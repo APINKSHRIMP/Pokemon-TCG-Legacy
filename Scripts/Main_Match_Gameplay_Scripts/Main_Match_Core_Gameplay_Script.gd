@@ -3038,11 +3038,21 @@ func _render_action_rows(holder: Control, rows: Array, is_opponent: bool) -> voi
 		col.set_anchors_preset(Control.PRESET_FULL_RECT)
 		holder.add_child(col)
 
+	var shine_i := 0
 	for r in rows:
 		if String(r.get("kind", "")) == "caption":
-			col.add_child(_make_caption_row(String(r.get("text", ""))))
+			var cap := _make_caption_row(String(r.get("text", "")))
+			col.add_child(cap)
+			_pulse_caption(cap)   # ISSUE #505
 			continue
-		col.add_child(_make_action_row(r, is_opponent))
+		var row_btn := _make_action_row(r, is_opponent)
+		col.add_child(row_btn)
+		# ISSUE #505: a choice an effect has just put on the panel (a "you may" option, Metronome's copy
+		# rows) gets a soft glint sweeping across it so it is obvious something is waiting to be pressed.
+		var rk := String(r.get("kind", ""))
+		if not is_opponent and bool(r.get("enabled", false)) and (rk == "option" or (rk == "copy" and copy_pick_active)):
+			_add_row_glint(row_btn, shine_i)
+			shine_i += 1
 
 
 ## AUDIT 2026-11-17: the question over an option pick's answer rows. Wraps onto as many lines as it needs.
@@ -3056,6 +3066,65 @@ func _make_caption_row(text: String) -> Control:
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return lbl
+
+
+## ISSUE #505 -- TWEAKABLE: the caption's slow breathe (scale, seconds per half) and the glint across the
+## answer rows (its width as a share of the row, sweep time, the rest between sweeps, the stagger per row).
+const CAPTION_PULSE_SCALE := 1.06
+const CAPTION_PULSE_HALF := 0.9
+const ROW_GLINT_WIDTH := 0.35
+const ROW_GLINT_SWEEP := 0.7
+const ROW_GLINT_REST := 1.6
+const ROW_GLINT_STAGGER := 0.12
+const ROW_GLINT_ALPHA := 0.35
+
+
+## ISSUE #505: the option pick's question grows and shrinks slowly.
+func _pulse_caption(lbl: Control) -> void:
+	if UITheme.motion_reduced():
+		return
+	print("ISSUE #505 FIX ACTIVE: option caption pulsing")
+	var centre_pivot := func():
+		if is_instance_valid(lbl):
+			lbl.pivot_offset = lbl.size * 0.5
+	lbl.resized.connect(centre_pivot)
+	centre_pivot.call()
+	var tw := lbl.create_tween().set_loops()
+	tw.tween_property(lbl, "scale", Vector2.ONE * CAPTION_PULSE_SCALE, CAPTION_PULSE_HALF).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(lbl, "scale", Vector2.ONE, CAPTION_PULSE_HALF).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## ISSUE #505: a soft white glint that sweeps left to right across an answer row, again and again.
+func _add_row_glint(btn: Control, index: int) -> void:
+	if UITheme.motion_reduced():
+		return
+	btn.clip_contents = true
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	grad.colors = PackedColorArray([Color(1, 1, 1, 0.0), Color(1, 1, 1, ROW_GLINT_ALPHA), Color(1, 1, 1, 0.0)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = grad
+	gt.width = 64
+	gt.height = 4
+	var glint := TextureRect.new()
+	glint.name = "RowGlint"
+	glint.texture = gt
+	glint.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	glint.stretch_mode = TextureRect.STRETCH_SCALE
+	glint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	btn.add_child(glint)
+	var run := func():
+		if not is_instance_valid(btn) or not is_instance_valid(glint):
+			return
+		var w: float = maxf(btn.size.x * ROW_GLINT_WIDTH, 24.0)
+		glint.size = Vector2(w, btn.size.y)
+		glint.position = Vector2(-w, 0.0)
+		var tw := glint.create_tween().set_loops()
+		tw.tween_interval(ROW_GLINT_STAGGER * float(index))
+		tw.tween_property(glint, "position:x", btn.size.x, ROW_GLINT_SWEEP).from(-w).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_interval(ROW_GLINT_REST)
+	# The row has no size until the container lays it out.
+	run.call_deferred()
 
 
 ## One row. A Button so it keeps focus, hover and the press-to-fire behaviour
@@ -5146,6 +5215,9 @@ func animate_retreat(old_active: card_object, new_active: card_object, discarded
 	var bench_container = opponent_bench_container if is_opponent else player_bench_container
 	var side_bench = opponent_bench if is_opponent else player_bench
 	var switcher_label = "OPPONENT" if is_opponent else "PLAYER"
+	# ISSUE #513: the callers swap the data first, so the opening message's cry_watch heard the NEW Active
+	# before anything had moved. Hold the watcher for the whole swap; the incoming Pokemon cries as it lands.
+	cry_watch_hold += 1
 
 	# ── ISSUE #7 FIX ACTIVE: forced switches (Whirlwind, Gust, Warp Point, Switch, Poké-Powers,
 	# etc.) read as ONE event: a single message, then the outgoing Pokémon glides down to the
@@ -5210,6 +5282,7 @@ func animate_retreat(old_active: card_object, new_active: card_object, discarded
 		# 5) Reveal the new Active
 		set_active_slot_visible(is_opponent, true)
 		display_active_pokemon_energies(is_opponent)
+		_retreat_cry_release(new_active)
 		return
 
 	# ── Voluntary retreat (ISSUE #7): the ONE exception to "message first". Announce the retreat,
@@ -5259,7 +5332,17 @@ func animate_retreat(old_active: card_object, new_active: card_object, discarded
 	# 5) Reveal the new Active, then the closing message (animation plays fully first)
 	set_active_slot_visible(is_opponent, true)
 	display_active_pokemon_energies(is_opponent)
+	_retreat_cry_release(new_active)
 	await show_message(switcher_label + " SET " + new_active.metadata["name"].to_upper() + " AS THEIR ACTIVE POKEMON!")
+
+## ISSUE #513: end of a retreat / switch animation - let the watcher go and cry for the Pokemon that has just
+## landed in the Active slot (the watcher already re-read the board while held, so it will not cry twice).
+func _retreat_cry_release(new_active: card_object) -> void:
+	cry_watch_hold = maxi(0, cry_watch_hold - 1)
+	cry_watch()
+	if cry_watch_armed and cry_watch_hold == 0 and new_active != null and not (cpu_ai != null and cpu_ai.attack_dry_run):
+		print("ISSUE #513 FIX ACTIVE: ", new_active.metadata.get("name", ""), " cries after the retreat animation")
+		SoundManagerScript.play_card_cry(new_active, 1.0, true)
 
 # Creates continuous sparkle particles around a given node, returns the node for manual cleanup
 func start_sparkle_effect(target_node: Control) -> CPUParticles2D:
@@ -7471,11 +7554,17 @@ func flip_coins_batch(n: int, flipper_is_opponent: bool) -> Array:
 	trainer_undo_commit("coin")
 	var res: Array = []
 	_esp_batch_depth += 1
-	for i in range(n):
-		res.append(await flip_coin(n > 1, flipper_is_opponent))
+	if n > 1:
+		res = await _flip_coin_group(n, flipper_is_opponent)
 		if _should_bail():
 			_esp_batch_depth -= 1
 			return res
+	else:
+		for i in range(n):
+			res.append(await flip_coin(false, flipper_is_opponent))
+			if _should_bail():
+				_esp_batch_depth -= 1
+				return res
 	_esp_batch_depth -= 1
 	var heads = res.count(true)
 	if n > 0 and heads < n and _esp_applies(flipper_is_opponent):
@@ -7490,10 +7579,95 @@ func flip_coins_batch(n: int, flipper_is_opponent: bool) -> Array:
 			await show_message("SABRINA'S ESP — RE-FLIPPING ALL " + str(n) + " COINS!")
 			res = []
 			_esp_batch_depth += 1
-			for i in range(n):
-				res.append(await flip_coin(n > 1, flipper_is_opponent))
+			res = await _flip_coin_group(n, flipper_is_opponent)
 			_esp_batch_depth -= 1
 	return res
+
+
+## ISSUE #510: a multi-coin attack ("Flip 3 coins...") flips every coin at once - side by side, each one
+## launched a moment after the one before - instead of one coin after another. TWEAKABLE.
+const COIN_GROUP_GAP := 36.0          # px between two coins' edges
+const COIN_GROUP_MAX_WIDTH := 1500.0  # the row shrinks its coins to fit this
+const COIN_GROUP_STAGGER := 0.12      # s between one coin's launch and the next (scaled by match speed)
+const COIN_GROUP_HOLD := 0.7          # s the landed row stays up before it clears
+
+## One coin's result: match rule override, CPU-foreseen future, or a fair roll. Counts the flip for medals
+## and League luck exactly like flip_coin.
+func _roll_coin(flipper_is_opponent: bool, counts_as_luck: bool = true) -> bool:
+	GameState.bump_counter("coin_flips_total")
+	var rule_override: String = match_effects.coin_override(flipper_is_opponent)
+	var result: bool = (rule_override == "heads") if rule_override != "" else (coin_future.pop_front() if not coin_future.is_empty() else (randi() % 2 == 0))
+	if not flipper_is_opponent and rule_override == "" and counts_as_luck:
+		league_stats.note_flip(result)
+	return result
+
+func _flip_coin_group(n: int, flipper_is_opponent: bool) -> Array:
+	irrevocable_steps += 1
+	trainer_undo_commit("coin")
+	var results: Array = []
+	for i in n:
+		results.append(_roll_coin(flipper_is_opponent))
+	print("ISSUE #510 FIX ACTIVE: ", n, " coins flipped together -> ", results)
+	var heads_tex = tex_opp_heads if (flipper_is_opponent and tex_opp_heads != null) else tex_heads
+	var proto: TextureRect = coin_texture
+	var parent: Node = proto.get_parent()
+	coin_container.visible = true
+	proto.visible = false
+	var side: float = minf(129.0, (COIN_GROUP_MAX_WIDTH - COIN_GROUP_GAP * (n - 1)) / n)
+	var row_w: float = side * n + COIN_GROUP_GAP * (n - 1)
+	# centre the row on where the single coin sits
+	var centre_x: float = proto.position.x + 64.5
+	var base_y: float = proto.position.y + (129.0 - side) / 2.0
+	var half_flip_time = GameState.match_time(0.04)
+	var flip_count := 12
+	var total_time = flip_count * half_flip_time * 1.5
+	var stagger: float = GameState.match_time(COIN_GROUP_STAGGER)
+	var rects: Array = []
+	var sparkles: Array = []
+	var last_tween: Tween = null
+	for i in n:
+		var r := TextureRect.new()
+		r.texture = heads_tex
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r.custom_minimum_size = Vector2(side, side)
+		r.size = Vector2(side, side)
+		r.pivot_offset = r.size / 2
+		r.position = Vector2(centre_x - row_w / 2.0 + i * (side + COIN_GROUP_GAP), base_y)
+		parent.add_child(r)
+		rects.append(r)
+		var delay: float = stagger * i
+		var landed: bool = results[i]
+		var pos_tween = create_tween()
+		pos_tween.tween_interval(delay)
+		pos_tween.tween_callback(SoundManagerScript.play_sfx.bind(SoundManagerScript.SFX_coin_flip_sound))
+		pos_tween.tween_property(r, "position:y", base_y - 400, total_time / 1.5).set_ease(Tween.EASE_OUT)
+		pos_tween.tween_property(r, "position:y", base_y, total_time / 1.5).set_ease(Tween.EASE_IN)
+		var flip_tween = create_tween()
+		flip_tween.tween_interval(delay)
+		var textures = [tex_tails, heads_tex]
+		for k in flip_count:
+			flip_tween.tween_property(r, "scale:y", 0.0, half_flip_time)
+			flip_tween.tween_callback(r.set.bind("texture", textures[k % 2]))
+			flip_tween.tween_property(r, "scale:y", 1.0, half_flip_time)
+		flip_tween.tween_callback(func():
+			if not is_instance_valid(r): return
+			SoundManagerScript.play_sfx(SoundManagerScript.SFX_coin_land_sound)
+			r.texture = heads_tex if landed else tex_tails
+			r.scale.y = 1.0
+			if landed:
+				sparkles.append(start_sparkle_effect(r)))
+		last_tween = flip_tween
+	if last_tween != null:
+		await last_tween.finished
+	await get_tree().create_timer(GameState.match_time(COIN_GROUP_HOLD)).timeout
+	for sp in sparkles:
+		if is_instance_valid(sp): sp.queue_free()
+	for r in rects:
+		if is_instance_valid(r): r.queue_free()
+	coin_container.visible = false
+	return results
 
 ## OLD ISSUE 375 CPU foresight: the next n coin results (rolled now, then used in order by flip_coin — the flips stay fair,
 ## only the CPU's KNOWLEDGE of them is the cheat). Empty while a match rule forces every flip.
@@ -13353,6 +13527,14 @@ func _input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			if cancel_button.visible and not cancel_button.disabled:
 				cancel_button.pressed.emit()
+			elif _multi_select_in_progress():
+				# ISSUE #509: a multi-pick keeps its picks - a right-click only un-picks the card under it.
+				var picked := _selected_card_under_mouse()
+				if picked != null:
+					print("ISSUE #509 FIX ACTIVE: right-click un-picked ", picked.metadata.get("name", ""))
+					_handle_card_click(picked)
+				else:
+					print("ISSUE #509 FIX ACTIVE: right-click on nothing kept the multi-select picks")
 			else:
 				clear_current_action_selection()
 			get_viewport().set_input_as_handled()
@@ -13389,7 +13571,39 @@ func _input(event: InputEvent) -> void:
 		# Previously multi-select modes either did a partial single-card clear (leaving cards visually
 		# selected while the button wrongly reset to "Select A Card") or bailed without clearing.
 		if not clicked_on_card:
+			# ISSUE #509: ...but only for a one-card pick. A pick-several screen keeps its picks on a
+			# blank click; un-pick a card by clicking it (left or right).
+			if _multi_select_in_progress():
+				print("ISSUE #509 FIX ACTIVE: blank click kept the multi-select picks")
+				return
 			clear_current_action_selection()
+
+
+## ISSUE #509: true while a pick-several screen is open (retreat paying 2+ Energy, a discard / search
+## needing 2+ cards, the Pokédex reorder). Blank / right clicks must not wipe those picks.
+func _multi_select_in_progress() -> bool:
+	if pokemon_preview_active or bench_view_active:
+		return false
+	if retreat_mode_active and get_retreat_cost(player_active_pokemon) > 1:
+		return true
+	if trainer_discard_selection_active and trainer_discard_cards_needed > 1:
+		return true
+	return trainer_reorder_active
+
+
+## ISSUE #509: the already-picked card (retreat Energy or multi-select pick) under the mouse, or null.
+func _selected_card_under_mouse() -> card_object:
+	var mouse_pos := get_global_mouse_position()
+	var picked: Array = []
+	if retreat_mode_active:
+		picked = retreat_energies_selected
+	elif trainer_discard_selection_active:
+		picked = trainer_discard_selected
+	for c in picked:
+		var ui = find_card_ui_for_object(c)
+		if ui != null and ui.is_visible_in_tree() and ui.get_global_rect().has_point(mouse_pos):
+			return c
+	return null
 
 
 # ── Dev debug cheat keys (in-match) ──────────────────────────────────────────────────────

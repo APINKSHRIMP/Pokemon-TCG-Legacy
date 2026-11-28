@@ -573,6 +573,15 @@ func _input(event: InputEvent) -> void:
 		if MapManager.handle_message_nav(UIInput.nav_direction(event)):
 			get_viewport().set_input_as_handled()
 			return
+	# ISSUE #501: WASD walk the player, so they move the docked action list (and the Yes / No
+	# highlight) too - they used to do nothing while a Pokémon's menu was up.
+	if MapManager.wants_message_input() and not MapManager._renaming and event is InputEventKey 			and event.pressed and not event.is_echo():
+		var wasd := {KEY_W: Vector2i.UP, KEY_S: Vector2i.DOWN, KEY_A: Vector2i.LEFT, KEY_D: Vector2i.RIGHT}
+		var kc: Key = (event as InputEventKey).keycode
+		if wasd.has(kc) and MapManager.handle_message_nav(wasd[kc]):
+			print("ISSUE #501 FIX ACTIVE: WASD moved the message menu/choice ", wasd[kc])
+			get_viewport().set_input_as_handled()
+			return
 
 	# A cutscene owns the screen: no main menu until it hands control back. The
 	# message-box branch above still runs first, so Escape keeps advancing the

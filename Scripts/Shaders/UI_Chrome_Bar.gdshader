@@ -1,5 +1,10 @@
 shader_type canvas_item;
 
+// Recording clock (Gif_Director): when >= 0 the stripes scroll by this instead of TIME,
+// so trailer clips cut together without the stripes jumping.
+global uniform float stripe_clock;
+float stripe_time(float t) { return stripe_clock >= 0.0 ? stripe_clock : t; }
+
 // ============================================================
 // UI CHROME BAR — the header and footer gradient plus its chevrons
 // ============================================================
@@ -103,7 +108,7 @@ void fragment() {
 	// along +X translates the whole pattern rightward at scroll_speed px/s.
 	float a = radians(angle_deg);
 	vec2  n = vec2(-sin(a), cos(a));
-	vec2  moved = p - vec2(TIME * scroll_speed, 0.0);
+	vec2  moved = p - vec2(stripe_time(TIME) * scroll_speed, 0.0);
 	float d = mod(dot(moved, n), period);
 
 	// A one-pixel smoothstep on each side keeps a 3px diagonal from crawling.

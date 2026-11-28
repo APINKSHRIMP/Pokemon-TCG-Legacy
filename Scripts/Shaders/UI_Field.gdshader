@@ -1,5 +1,10 @@
 shader_type canvas_item;
 
+// Recording clock (Gif_Director): when >= 0 the stripes scroll by this instead of TIME,
+// so trailer clips cut together without the stripes jumping.
+global uniform float stripe_clock;
+float stripe_time(float t) { return stripe_clock >= 0.0 ? stripe_clock : t; }
+
 // ============================================================
 // UI FIELD — the play area / content background
 // ============================================================
@@ -104,7 +109,7 @@ void fragment() {
 	vec2  p = UV * rect_size;
 	float a = radians(angle_deg);
 	vec2  n = vec2(-sin(a), cos(a));
-	float d = mod(dot(p - vec2(TIME * scroll_speed, 0.0), n), period);
+	float d = mod(dot(p - vec2(stripe_time(TIME) * scroll_speed, 0.0), n), period);
 	float edge = 1.0;
 	float ink = smoothstep(-edge, edge, d) - smoothstep(stripe_width - edge, stripe_width + edge, d);
 	if (stripes_only) {

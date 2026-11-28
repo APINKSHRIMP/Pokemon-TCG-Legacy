@@ -4522,8 +4522,9 @@ func execute_magnetic_lines(attacker: card_object, defender: card_object, is_opp
 # Dark Vileplume - Petal Whirlwind: Flip 3 coins, 30×heads, 2+ heads = self confused
 func execute_petal_whirlwind(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	var heads_count = 0
+	var _flips4524: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(3):
-		var coin = await main.flip_coin(true, is_opponent)
+		var coin = _flips4524[i]
 		if coin:
 			heads_count += 1
 
@@ -5567,8 +5568,9 @@ func execute_call_of_the_night(attacker: card_object, defender: card_object, is_
 func execute_double_coin_bonus(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, bonus: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var coin1 = await main.flip_coin(true, is_opponent)
-	var coin2 = await main.flip_coin(true, is_opponent)
+	var _flips5569: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
+	var coin1: bool = _flips5569[0]
+	var coin2: bool = _flips5569[1]
 	var dmg = base_damage
 	if coin1 and coin2:
 		dmg += bonus
@@ -5583,8 +5585,9 @@ func execute_double_coin_bonus(attacker: card_object, defender: card_object, is_
 func execute_drill_tackle(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var coin1 = await main.flip_coin(true, is_opponent)
-	var coin2 = await main.flip_coin(true, is_opponent)
+	var _flips5585: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
+	var coin1: bool = _flips5585[0]
+	var coin2: bool = _flips5585[1]
 	if coin1 and coin2:
 		await main.show_message("BOTH HEADS! " + str(base_damage) + " DAMAGE!")
 		if main._should_bail(): return
@@ -5724,8 +5727,9 @@ func execute_full_speed_charge(attacker: card_object, defender: card_object, is_
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
+	var _flips5726: Array = await main.flip_coins_batch(4, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(4):
-		var coin = await main.flip_coin(true, is_opponent)
+		var coin = _flips5726[i]
 		if coin:
 			heads += 1
 	var tails = 4 - heads
@@ -6540,8 +6544,9 @@ func execute_growth(attacker: card_object, is_opponent: bool, require_flip: bool
 func execute_summon_storm(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var coin1 = await main.flip_coin(true, is_opponent)
-	var coin2 = await main.flip_coin(true, is_opponent)
+	var _flips6542: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
+	var coin1: bool = _flips6542[0]
+	var coin2: bool = _flips6542[1]
 	if not (coin1 and coin2):
 		await main.show_message("NOT BOTH HEADS — SUMMON STORM DID NOTHING!")
 		if main._should_bail(): return
@@ -6905,8 +6910,9 @@ func execute_bonfire(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 		return
 	var heads = 0
+	var _flips6907: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(3):
-		var coin = await main.flip_coin(true, is_opponent)
+		var coin = _flips6907[i]
 		if coin:
 			heads += 1
 	var discarded = gym2_discard_energy(attacker, is_opponent, "Fire", heads)
@@ -7254,8 +7260,9 @@ func execute_flip_dynamic(attacker: card_object, defender: card_object, is_oppon
 	if flip_count > 0:
 		await main.show_message("FLIPPING " + str(flip_count) + " COINS!")
 		if main._should_bail(): return
+		var _flips7256: Array = await main.flip_coins_batch(flip_count, is_opponent)   # ISSUE #510: all coins at once
 		for i in range(flip_count):
-			if await main.flip_coin(true, is_opponent):
+			if _flips7256[i]:
 				heads += 1
 	var total = (base * heads) if multiplicative else (base + per_heads * heads)
 	if multiplicative and main.attack_vfx != null: main.attack_vfx.set_pending_hits(attacker, heads)   # ISSUE #385
@@ -7689,8 +7696,9 @@ func execute_call_wisp(attacker: card_object, is_opponent: bool) -> void:
 		await main.show_message("POKEMON TOWER! CANNOT RECOVER CARDS FROM DISCARD!")
 		return
 	var heads = 0
+	var _flips7691: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(3):
-		var coin = await main.flip_coin(true, is_opponent)
+		var coin = _flips7691[i]
 		if coin:
 			heads += 1
 	var discard_pile = main.opponent_discard_pile if is_opponent else main.player_discard_pile
@@ -7724,8 +7732,9 @@ func execute_flip2_both_heads_status(attacker: card_object, defender: card_objec
 	if defender == null or defender.current_hp <= 0:
 		await main.check_all_knockouts()
 		return
-	var coin1 = await main.flip_coin(true, is_opponent)
-	var coin2 = await main.flip_coin(true, is_opponent)
+	var _flips7726: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
+	var coin1: bool = _flips7726[0]
+	var coin2: bool = _flips7726[1]
 	if coin1 and coin2:
 		for s in statuses:
 			var effect = {"type": "status", "target": "defender", "status": s, "flip": "none"}
@@ -7826,8 +7835,9 @@ func execute_esp(attacker: card_object, defender: card_object, is_opponent: bool
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
+	var _flips7828: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(3):
-		var coin = await main.flip_coin(true, is_opponent)
+		var coin = _flips7828[i]
 		if coin:
 			heads += 1
 	if heads == 1:
@@ -10464,8 +10474,9 @@ func execute_neo1_fire_wind(attacker: card_object, defender: card_object, is_opp
 		await main.check_all_knockouts()
 		return
 	var heads = 0
+	var _flips10466: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
 	for _i in range(2):
-		if await main.flip_coin(true, is_opponent):
+		if _flips10466[_i]:
 			heads += 1
 	if main._should_bail(): return
 	var bench_damage = heads * 10
@@ -10656,9 +10667,10 @@ func execute_neo2_electric_bolt(attacker: card_object, defender: card_object, is
 	if await handle_attack_blind(attacker, is_opponent): return
 	var lock_on = attacker.lock_on_active
 	attacker.lock_on_active = false
-	var coin1 = await main.flip_coin(true, is_opponent)
+	var _flips10658: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
 	if main._should_bail(): return
-	var coin2 = await main.flip_coin(true, is_opponent)
+	var coin1: bool = _flips10658[0]
+	var coin2: bool = _flips10658[1]
 	if main._should_bail(): return
 	var both_heads = (coin1 or lock_on) and (coin2 or lock_on)
 	if not both_heads:
@@ -10726,8 +10738,9 @@ func execute_neo2_double_claw(attacker: card_object, defender: card_object, is_o
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
+	var _flips10728: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(2):
-		if await main.flip_coin(true, is_opponent):
+		if _flips10728[i]:
 			heads += 1
 	if main._should_bail(): return
 	var total = heads * 20
@@ -11124,8 +11137,9 @@ func execute_neo2_fury_cutter(attacker: card_object, defender: card_object, is_o
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
+	var _flips11126: Array = await main.flip_coins_batch(4, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(4):
-		if await main.flip_coin(true, is_opponent):
+		if _flips11126[i]:
 			heads += 1
 	if main._should_bail(): return
 	var bonus_table = [0, 10, 20, 40, 80]
@@ -11439,8 +11453,9 @@ func execute_neo2_politoed_doubleslap(attacker: card_object, defender: card_obje
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
+	var _flips11441: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(2):
-		if await main.flip_coin(true, is_opponent):
+		if _flips11441[i]:
 			heads += 1
 	if main._should_bail(): return
 	var base_damage = heads * 40
@@ -11567,8 +11582,9 @@ func execute_neo3_attract_current(attacker: card_object, defender: card_object, 
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 	var heads_count = 0
+	var _flips11569: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(3):
-		if await main.flip_coin(true, is_opponent):
+		if _flips11569[i]:
 			heads_count += 1
 	if main._should_bail(): return
 	if heads_count == 0:
@@ -11693,8 +11709,9 @@ func execute_neo3_cross_attack(attacker: card_object, defender: card_object, is_
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
+	var _flips11695: Array = await main.flip_coins_batch(4, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(4):
-		if await main.flip_coin(true, is_opponent):
+		if _flips11695[i]:
 			heads += 1
 	if main._should_bail(): return
 	var damage = heads * 20
@@ -11721,8 +11738,9 @@ func execute_neo3_present(attacker: card_object, defender: card_object, is_oppon
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
+	var _flips11723: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(3):
-		if await main.flip_coin(true, is_opponent):
+		if _flips11723[i]:
 			heads += 1
 	if main._should_bail(): return
 	if heads == 0:
@@ -12070,9 +12088,10 @@ func execute_neo3_aurora_wave(attacker: card_object, defender: card_object, is_o
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 	if not _ko_alive(defender): return
-	var coin1 = await main.flip_coin(true, is_opponent)
+	var _flips12072: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
 	if main._should_bail(): return
-	var coin2 = await main.flip_coin(true, is_opponent)
+	var coin1: bool = _flips12072[0]
+	var coin2: bool = _flips12072[1]
 	if main._should_bail(): return
 	var heads = (1 if coin1 else 0) + (1 if coin2 else 0)
 	if heads == 2:
@@ -12131,8 +12150,9 @@ func execute_neo3_mega_flame(attacker: card_object, defender: card_object, is_op
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 	var tails_count = 0
+	var _flips12133: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(2):
-		if not await main.flip_coin(true, is_opponent):
+		if not _flips12133[i]:
 			tails_count += 1
 	if main._should_bail(): return
 	# AUDIT 2026-11-18 #179: the owner picks which Fire Energy cards go (pick_own_energies: one screen for the player when
@@ -12172,9 +12192,10 @@ func execute_neo3_rainbow_burn(attacker: card_object, defender: card_object, is_
 func execute_neo3_twister(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var coin1 = await main.flip_coin(true, is_opponent)
+	var _flips12174: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
 	if main._should_bail(): return
-	var coin2 = await main.flip_coin(true, is_opponent)
+	var coin1: bool = _flips12174[0]
+	var coin2: bool = _flips12174[1]
 	if main._should_bail(): return
 	if not coin1 and not coin2:
 		await main.show_message("TWISTER: BOTH TAILS! NOTHING HAPPENS!")
@@ -12629,9 +12650,10 @@ func execute_neo3_high_speed_charge(attacker: card_object, defender: card_object
 func execute_neo3_horn_swipe(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var coin1 = await main.flip_coin(true, is_opponent)
+	var _flips12631: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
 	if main._should_bail(): return
-	var coin2 = await main.flip_coin(true, is_opponent)
+	var coin1: bool = _flips12631[0]
+	var coin2: bool = _flips12631[1]
 	if main._should_bail(): return
 	var damage = 20 + (40 if (coin1 and coin2) else 0)
 	await main.show_message("HORN SWIPE! " + ("BOTH HEADS! " if (coin1 and coin2) else "NOT BOTH HEADS — ") + str(damage) + " DAMAGE!")
@@ -15010,9 +15032,10 @@ func execute_neo4_giant_wave(attacker: card_object, defender: card_object, is_op
 func execute_neo4_egg_toss(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var c1 = await main.flip_coin(true, is_opponent)
+	var _flips15012: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
 	if main._should_bail(): return
-	var c2 = await main.flip_coin(true, is_opponent)
+	var c1: bool = _flips15012[0]
+	var c2: bool = _flips15012[1]
 	if main._should_bail(): return
 	if not (c1 and c2):
 		await main.show_message("EGG TOSS: NOT BOTH HEADS — ATTACK DOES NOTHING!")
@@ -16416,8 +16439,9 @@ func execute_ecard1_double_claw(attacker: card_object, defender: card_object, is
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
+	var _flips16418: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(2):
-		if await main.flip_coin(true, is_opponent):
+		if _flips16418[i]:
 			heads += 1
 	if main._should_bail(): return
 	var total = 30 + heads * 20
@@ -16438,8 +16462,9 @@ func execute_ecard1_doubleslap(attacker: card_object, defender: card_object, is_
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
+	var _flips16440: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(2):
-		if await main.flip_coin(true, is_opponent):
+		if _flips16440[i]:
 			heads += 1
 	if main._should_bail(): return
 	var total = heads * per_head
@@ -16808,8 +16833,9 @@ func execute_ecard2_minor_errand_running(attacker: card_object, is_opponent: boo
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
+	var _flips16810: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(2):
-		if await main.flip_coin(true, is_opponent): heads += 1
+		if _flips16810[i]: heads += 1
 	if main._should_bail(): return
 	if heads == 0:
 		await main.show_message("NO HEADS — NO EFFECT!")
@@ -16857,8 +16883,9 @@ func execute_ecard2_deep_dive(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
+	var _flips16859: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(3):
-		if await main.flip_coin(true, is_opponent): heads += 1
+		if _flips16859[i]: heads += 1
 	if main._should_bail(): return
 	var heal = heads * 10
 	if heal > 0:
@@ -17183,8 +17210,9 @@ func execute_ecard2_triple_spin(attacker: card_object, defender: card_object, is
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
+	var _flips17185: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(3):
-		if await main.flip_coin(true, is_opponent): heads += 1
+		if _flips17185[i]: heads += 1
 	if main._should_bail(): return
 	var total = heads * 20
 	await main.show_message(str(heads) + " HEADS — " + str(total) + " DAMAGE!")
@@ -17293,8 +17321,9 @@ func execute_ecard2_triple_bone(attacker: card_object, is_opponent: bool) -> voi
 		if main._should_bail(): return
 	if target == null: return
 	var heads = 0
+	var _flips17295: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(3):
-		if await main.flip_coin(true, is_opponent): heads += 1
+		if _flips17295[i]: heads += 1
 	if main._should_bail(): return
 	var total = heads * 10
 	if total > 0:
@@ -17450,8 +17479,9 @@ func execute_ecard2_rush(attacker: card_object, defender: card_object, is_oppone
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
+	var _flips17452: Array = await main.flip_coins_batch(5, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(5):
-		if await main.flip_coin(true, is_opponent): heads += 1
+		if _flips17452[i]: heads += 1
 	if main._should_bail(): return
 	var total = heads * 10   # OLD ISSUE 374: printed "10 damage times the number of heads" (was 20×)
 	await main.show_message(str(heads) + " HEADS — " + str(total) + " DAMAGE!")
@@ -17527,8 +17557,9 @@ func execute_ecard2_burning_sludge(attacker: card_object, defender: card_object,
 	if grass_count > 0:
 		await main.show_message("FLIPPING " + str(grass_count) + " COINS!")
 		if main._should_bail(): return
+		var _flips17529: Array = await main.flip_coins_batch(grass_count, is_opponent)   # ISSUE #510: all coins at once
 		for i in range(grass_count):
-			if await main.flip_coin(true, is_opponent): heads += 1
+			if _flips17529[i]: heads += 1
 	if heads > 0:
 		main.card_ops.apply_status(defender, "Poisoned", not is_opponent)
 		main.card_ops.apply_status(defender, "Burned", not is_opponent)   # OLD ISSUE 368: set is_burned directly (skipped status immunity)
@@ -17566,8 +17597,9 @@ func execute_ecard2_electric_tackle(attacker: card_object, defender: card_object
 func execute_ecard2_iron_smash(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var c1 = await main.flip_coin(true, is_opponent)
-	var c2 = await main.flip_coin(true, is_opponent)
+	var _flips17568: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
+	var c1: bool = _flips17568[0]
+	var c2: bool = _flips17568[1]
 	if main._should_bail(): return
 	var total = 0
 	if c1 and c2:
@@ -17591,8 +17623,9 @@ func execute_ecard2_iron_smash(attacker: card_object, defender: card_object, is_
 func execute_ecard2_super_slice(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var c1 = await main.flip_coin(true, is_opponent)
-	var c2 = await main.flip_coin(true, is_opponent)
+	var _flips17593: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
+	var c1: bool = _flips17593[0]
+	var c2: bool = _flips17593[1]
 	if main._should_bail(): return
 	if not (c1 and c2):
 		await main.show_message("NOT BOTH HEADS — SUPER SLICE DID NOTHING!")
@@ -17610,8 +17643,9 @@ func execute_ecard2_super_slice(attacker: card_object, defender: card_object, is
 func execute_ecard2_peck_attack(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var c1 = await main.flip_coin(true, is_opponent)
-	var c2 = await main.flip_coin(true, is_opponent)
+	var _flips17612: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
+	var c1: bool = _flips17612[0]
+	var c2: bool = _flips17612[1]
 	if main._should_bail(): return
 	var heads = int(c1) + int(c2)
 	var total = 0
@@ -17857,8 +17891,9 @@ func execute_ecard2_dual_burn(attacker: card_object, defender: card_object, is_o
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
 	var tails = 0
+	var _flips17859: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(2):
-		if not await main.flip_coin(true, is_opponent): tails += 1
+		if not _flips17859[i]: tails += 1
 	if main._should_bail(): return
 	var discarded = 0
 	for i in range(tails):
@@ -18382,8 +18417,9 @@ func execute_ecard3_healing_dust(attacker: card_object, is_opponent: bool) -> vo
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
+	var _flips18384: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(2):
-		if await main.flip_coin(true, is_opponent): heads += 1
+		if _flips18384[i]: heads += 1
 	if main._should_bail(): return
 	if heads == 0:
 		await main.show_message("NO HEADS — NO EFFECT!")
@@ -18942,8 +18978,9 @@ func execute_ex1_per_head_bonus(attacker: card_object, defender: card_object, is
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
 	var heads = 0
+	var _flips18944: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(2):
-		if await main.flip_coin(true, is_opponent): heads += 1
+		if _flips18944[i]: heads += 1
 	if main._should_bail(): return 0
 	var dmg = base_damage + (per_head * heads)
 	await main.show_message(str(heads) + " HEADS! " + str(dmg) + " DAMAGE!")
@@ -23827,8 +23864,9 @@ func execute_ex6_fury_cutter(attacker: card_object, defender: card_object, is_op
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
+	var _flips23829: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(3):
-		if await main.flip_coin(true, is_opponent):
+		if _flips23829[i]:
 			heads += 1
 	if main._should_bail(): return
 	var bonus_table = [0, 10, 20, 40]
@@ -28154,8 +28192,9 @@ func execute_ex10_hidden_power(attacker: card_object, defender: card_object, is_
 			if base > 0 and defender != null:
 				await gym1_hit_active(attacker, defender, is_opponent, base); did_damage = true
 			var heads = 0
+			var _flips28156: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
 			for i in range(3):
-				if await main.flip_coin(true, is_opponent): heads += 1
+				if _flips28156[i]: heads += 1
 			if defender != null and defender.current_hp > 0 and not defender.is_invincible:
 				if heads == 3: main.card_ops.apply_status(defender, "Paralyzed", not is_opponent); await main.show_message("3 HEADS! PARALYZED!")
 				elif heads == 2: main.card_ops.apply_status(defender, "Confused", not is_opponent); await main.show_message("2 HEADS! CONFUSED!")
@@ -32548,8 +32587,9 @@ func execute_pop_bustle(attacker: card_object, defender: card_object, is_opponen
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
 	var heads = 0
+	var _flips32550: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(2):
-		if await main.flip_coin(true, is_opponent): heads += 1
+		if _flips32550[i]: heads += 1
 	var dmg = 20 * heads
 	await main.show_message("GOT " + str(heads) + " HEADS! " + str(dmg) + " DAMAGE!")
 	if main._should_bail(): return dmg

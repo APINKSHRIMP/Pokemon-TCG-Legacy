@@ -36,6 +36,9 @@ var current_pokemon: Node = null
 ## YOUR POKÉMON talking: {"name", "portrait"} for the name pill, kept for the follow-up lines
 ## after a menu choice (the node may already be gone - dismissed, gone home). See _pokemon_say().
 var pokemon_speaker: Dictionary = {}
+## ISSUE #514: the next box(es) are the PLAYER talking (their name + portrait on the pill) - the juice
+## "delicious" line, the bed lines. Cleared when the box closes and on the next OK in a chain.
+var player_speaking: bool = false
 ## The docked action list on the message box (MessageActionMenu), while one is up.
 var _action_menu: MessageActionMenu = null
 ## The rename keyboard is up: the box is hidden but still owns the presses.
@@ -111,6 +114,7 @@ const MATCH_INTRO_SCENE := "res://Scenes/Main_Match_Gameplay_Scenes/Match_Start_
 # (if reward_coin is set) queues the gift display for the OK after that.
 # Keys: {text, reward_coin}
 var _pending_juice_result: Dictionary = {}
+var _juice_celebrate_next := false   # ISSUE #516: the rare blue coin's reveal gets confetti + applause
 
 # ISSUE #122 / ISSUE #129: the loose "Cash: $N" Label that used to float under the message
 # box (and sit permanently in the marts) is gone. The player's cash is now a chip on the
@@ -128,8 +132,9 @@ const JUICE_SILVER_CHANCE: int    = 40                # cups while silver is the
 const JUICE_SILVER_PITY: int      = 3
 const JUICE_GOLD_CHANCE: int      = 30                # cups while gold is the active tier
 const JUICE_GOLD_PITY: int        = 3
-const JUICE_BLUE_CHANCE: int      = 25                # cups while blue is the active tier
-const JUICE_BLUE_PITY: int        = 5
+# ISSUE #516: the rare coin is 20% harder (25% -> 20% a cup) and the guarantee comes twice as late (5 -> 10 cups).
+const JUICE_BLUE_CHANCE: int      = 20                # cups while blue is the active tier
+const JUICE_BLUE_PITY: int        = 10
 const JUICE_BROKE_MSG: String     = "Sorry, you don't have enough cash!"
 const JUICE_NORMAL_MSG: String    = "Mmmmm, that juice was delicious."
 const JUICE_COIN_MSG: String      = "Mmmmm, that juice was delicious...... Hey, there was a coin in the bottom of the cup!"
@@ -1404,6 +1409,17 @@ func _apply_actor_chips() -> void:
 		message_panel.set_chips([])
 		return
 
+	# ISSUE #514: the player's own thoughts ("Mmmmm, that juice was delicious", the bed).
+	if player_speaking:
+		var me := player_speaker()
+		message_panel.set_system_variant(false)
+		message_panel.apply_theme(str(me.get("colour", "")))
+		message_panel.set_right_chips([])
+		message_panel.set_name_pill(str(me.get("name", "")), str(me.get("sprite", "")))
+		message_panel.set_voice(str(me.get("sprite", "")))
+		message_panel.set_chips([])
+		return
+
 	# An overworld Pokémon: its name (your own one's nickname) and its little overworld
 	# portrait on the pill, nothing else; the pill and edge in its own colour (the most
 	# common colour in its sprite sheet - OverworldPokemonData.box_theme). No voice -- the speech blips are keyed by trainer
@@ -1656,6 +1672,7 @@ func _hide_message():
 	_hide_modifiers_box()
 	_close_action_menu()
 	pokemon_speaker = {}
+	player_speaking = false
 	message_panel.visible = false
 	message_panel.clear_chips()
 	_clear_gift_display()
@@ -1687,6 +1704,21 @@ func _hide_message():
 func show_interactable_message(text: String, font_size: int = 24) -> void:
 	if message_panel == null or message_panel.visible:
 		return
+	_show_message_with_ok(text, font_size)
+
+
+## ISSUE #514: the speaker block for the player (trainer name + worn sprite).
+func player_speaker() -> Dictionary:
+	var nm := GameState.get_player_name()
+	return {"name": nm if nm != "" else "You", "sprite": _player_worn_sprite(), "colour": ""}
+
+
+## ISSUE #514: an OK box spoken by the player rather than by the game.
+func show_player_thought(text: String, font_size: int = 24) -> void:
+	if message_panel == null or message_panel.visible:
+		return
+	print("ISSUE #514 FIX ACTIVE: player speaks: ", text.left(40))
+	player_speaking = true
 	_show_message_with_ok(text, font_size)
 
 # Shows an OK dialog then fires on_ok when the player dismisses it.
@@ -2203,6 +2235,7 @@ func _on_no_pressed():
 
 func _on_ok_pressed():
 	await _flush_after_emote()
+	player_speaking = false   # ISSUE #514: a player line lasts one box
 	# Juice result chain: greeting → "delicious..." message → optional coin reveal
 	if not _pending_juice_result.is_empty():
 		var jr = _pending_juice_result
@@ -2210,6 +2243,10 @@ func _on_ok_pressed():
 		# If a coin was won, queue the gift reveal to fire on the NEXT OK press
 		if jr["reward_coin"] != "":
 			_prepare_gift_display("coin", jr["reward_coin"])
+			_juice_celebrate_next = str(jr["reward_coin"]) == JUICE_COIN_BLUE
+		# ISSUE #514: the player says how good the juice was, not the juice lady.
+		print("ISSUE #514 FIX ACTIVE: juice line spoken by the player")
+		player_speaking = true
 		_show_message_with_ok(jr["text"])
 		return
 
@@ -2218,6 +2255,9 @@ func _on_ok_pressed():
 		var d = _pending_gift_display
 		_pending_gift_display = {}
 		_show_gift_display(d["text"], d["image_paths"], d["kind"])
+		if _juice_celebrate_next:
+			_juice_celebrate_next = false
+			_juice_blue_celebrate()
 		return
 
 	# If pack opening is queued, launch it (player stays movement-locked)
@@ -2742,13 +2782,14 @@ func confirm_sleep(do_sleep: Callable) -> void:
 		return
 	var prompt := GameState.sleep_prompt_text()
 	var homeless := PokemonHome.homeless_at_bedtime()
+	player_speaking = true   # ISSUE #514: "Should I go to sleep now?" is the player's own question
 	if homeless.is_empty():
 		show_interactable_confirm(prompt, do_sleep)
 		return
 	var names := PokemonHome.names_text(homeless)
 	var has := "has" if homeless.size() == 1 else "have"
 	var they := "it" if homeless.size() == 1 else "they"
-	show_interactable_confirm(("%s %s no bed in your room, so %s'll leave while you sleep.
+	show_interactable_confirm(("%s %s no bed in my room, so %s'll leave while I sleep.
 %s")
 			% [names, has, they, prompt], func():
 		var follower_left := GameState.get_follower() in homeless
@@ -3849,7 +3890,7 @@ func _handle_battle_return():
 # Tiered coin lottery sold by the Juicebar Woman.
 #   tier 1 (no silver yet) — Munchlax Silver,  40% per cup, pity at 3
 #   tier 2 (silver only)   — Munchlax Gold,    30% per cup, pity at 3
-#   tier 3 (silver+gold)   — Zz Munchlax Blue, 25% per cup, pity at 5
+#   tier 3 (silver+gold)   — Zz Munchlax Blue, 20% per cup, pity at 10 (ISSUE #516)
 #   tier 4 (all 3 won)     — no rewards, juice is half price
 # ============================================================
 
@@ -3870,12 +3911,13 @@ func _juice_greeting_text() -> String:
 	match _juice_current_tier():
 		"silver":
 			return "Welcome! Would you like a cup of juice? Just $" + str(JUICE_COST) + "!"
+		# ISSUE #515: every greeting says what a cup costs.
 		"gold":
-			return "You won a Silver Munchlax coin? Well done! Would you like a chance at another coin with another cup?"
+			return "You won a Silver Munchlax coin? Well done! Would you like a chance at another coin with another cup? Just $" + str(JUICE_COST) + "!"
 		"blue":
-			return "Wow you won both the silver and gold munchlax huh? You've only the Rare coin to find now! Would you like another cup?"
+			return "Wow you won both the silver and gold munchlax huh? You've only the Rare coin to find now! Would you like another cup? Just $" + str(JUICE_COST) + "!"
 		_:
-			return "Wow no way, you're so lucky, you've won all 3 juice coins! Congrats!!! Thanks for your ongoing support at our Juice bar! While we don't have any new coins for you to win, you do get 50% off all future juice!"
+			return "Wow no way, you're so lucky, you've won all 3 juice coins! Congrats!!! Thanks for your ongoing support at our Juice bar! While we don't have any new coins for you to win, you do get 50% off all future juice! Would you like a cup for just $" + str(JUICE_COST_DISCOUNT) + "?"
 
 # Called when the player clicks Yes on the juice greeting.
 # Runs the per-tier roll (with pity), deducts cash, awards the coin if any,
@@ -4326,16 +4368,35 @@ func _coinflip_celebrate() -> void:
 	_spawn_confetti_cannon(false)
 	await get_tree().create_timer(COINFLIP_CONFETTI_LAUNCH).timeout
 
+# ISSUE #516: the rare blue Munchlax coin from the juice bar gets the five-heads party: applause and a
+# confetti cannon from each side, over the coin reveal. The holder frees itself once the pixels are gone.
+func _juice_blue_celebrate() -> void:
+	if _ui_layer == null or not is_instance_valid(_ui_layer):
+		return
+	print("ISSUE #516 FIX ACTIVE: rare blue Munchlax coin - confetti + applause")
+	var holder := Control.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.z_index = 50
+	_ui_layer.add_child(holder)
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_confetti_applause)
+	_spawn_confetti_cannon(true, holder)
+	_spawn_confetti_cannon(false, holder)
+	get_tree().create_timer(COINFLIP_CONFETTI_LIFETIME + 0.5).timeout.connect(func():
+		if is_instance_valid(holder):
+			holder.queue_free())
+
 # One party-popper burst: every pixel leaves the muzzle at once (one_shot with
 # full explosiveness), angled across the screen and up, and gravity alone turns
 # the climb into an arc that drops off the bottom.
-func _spawn_confetti_cannon(from_left: bool) -> CPUParticles2D:
-	if _coinflip_container == null or not is_instance_valid(_coinflip_container):
+func _spawn_confetti_cannon(from_left: bool, parent: Node = null) -> CPUParticles2D:
+	if parent == null:
+		parent = _coinflip_container
+	if parent == null or not is_instance_valid(parent):
 		return null
 
 	var screen: Vector2 = get_viewport().get_visible_rect().size
 	var particles := CPUParticles2D.new()
-	_coinflip_container.add_child(particles)
+	parent.add_child(particles)
 
 	# Muzzle just off the edge, so the pixels fly IN rather than appearing mid-air.
 	particles.position = Vector2(

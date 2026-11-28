@@ -491,6 +491,26 @@ func status_damage_before_next_attack(pokemon: card_object, is_opponent: bool) -
 		total += 40 if (main.powers_and_bodies.is_fiery_aura_active() or main.is_stadium_in_play("ex12-74")) else 20
 	return total
 
+# ISSUE #519: does this attack cost the attacker something (a Special Condition on itself, recoil, discarding
+# its own Energy, a "can't attack next turn" lock)? Read from the printed text so every card is covered.
+func _cpu_attack_self_harm(attack: Dictionary, attacker: card_object) -> bool:
+	if attacker == null:
+		return false
+	var t: String = String(attack.get("text", "")).to_lower()
+	if t == "":
+		return false
+	var nm: String = String(attacker.metadata.get("name", "")).to_lower()
+	for cond in ["asleep", "confused", "paralyzed", "poisoned", "burned"]:
+		if (nm + " is now " + cond) in t or (nm + " are now " + cond) in t or (("and " + nm + " are now") in t and cond in t):
+			return true
+	if "damage to itself" in t or "damage to " + nm in t:
+		return true
+	if "discard" in t and "energy" in t and ("attached to " + nm in t or "attached to it" in t):
+		return true
+	if nm + " can't attack during your next turn" in t or "can't use this attack during your next turn" in t:
+		return true
+	return false
+
 # ISSUE #107: true when the CPU's Active dies to its own status alone, whatever the player does.
 # Nothing the CPU spends on it (Defender, Energy, PlusPower) can change that outcome.
 func cpu_active_dies_to_status() -> bool:
@@ -5079,6 +5099,25 @@ func cpu_phase_attack(cpu_eval: Dictionary) -> void:
 	if not _chosen_ko and not _ko_best.is_empty():
 		best_attack_index = int(_ko_best["index"])
 		best_attack_score = float(_ko_best["score"])
+	# ISSUE #519: the Defending Pokémon already dies to Poison/Burn between turns (poisoned Carvanha on 10 HP), so the
+	# Knock Out is coming whatever we use. Damage is wasted there - an attack that hurts our own Pokémon (Foul Odor
+	# confusing Gloom, recoil, discarding Energy, a lock on our next turn) loses to any payable attack that doesn't.
+	var _foe_now = main.player_active_pokemon
+	if _foe_now != null and status_damage_before_next_attack(_foe_now, false) >= _foe_now.current_hp \
+			and _cpu_attack_self_harm(attacks[best_attack_index], main.opponent_active_pokemon):
+		var _clean := {}
+		for entry in attack_score_log:
+			var ai := int(entry["index"])
+			if float(entry["score"]) <= -9000.0 or bool(entry.get("pointless", false)):
+				continue
+			if _cpu_attack_self_harm(attacks[ai], main.opponent_active_pokemon):
+				continue
+			if _clean.is_empty() or float(entry["score"]) > float(_clean["score"]):
+				_clean = entry
+		if not _clean.is_empty():
+			print("ISSUE #519 FIX ACTIVE: ", _foe_now.metadata.get("name", ""), " dies to its Special Condition anyway - ", _clean["name"], " instead of self-harming ", attacks[best_attack_index].get("name", ""))
+			best_attack_index = int(_clean["index"])
+			best_attack_score = float(_clean["score"])
 	# OLD ISSUE 375 branch replay: maybe use another usable attack instead.
 	var _b_opts: Array = attack_score_log.map(func(e): return int(e["index"]))
 	var _b_pick := CpuWeights.branch_point("attack", _b_opts.size(), _b_opts.find(best_attack_index), attack_score_log.map(func(e): return e["name"]))
@@ -7020,9 +7059,19 @@ func _cpu_score_pluspower() -> float:
 	var already_ko = false
 	var enables_ko = false
 	var fewer_hits = false
+	# ISSUE #523: a final stand. Our Active is Knocked Out next turn whatever happens, so a CHANCE at a Knock Out
+	# now (Twineedle's 2 heads + every PlusPower in hand) beats a sure hit that doesn't finish them. Counts every
+	# PlusPower still in hand, so the first one is played on the promise of the rest.
+	var doomed: bool = bool(evaluate_ko_threats().get("cpu_active_guaranteed_ko", false))
+	var pp_held: int = main.opponent_hand.filter(func(c): return String(c.metadata.get("name", "")) == "PlusPower").size()
+	var gamble_ko := false
 	for attack in active.metadata.get("attacks", []):
 		if get_unmet_energy_count(attack, active) > 0: continue
 		var dmg_range = main.attack_effects.estimate_attack_damage_range(attack, active, main.player_active_pokemon)
+		if doomed and pp_held > 0:
+			var best_case: int = int(main.calculate_final_damage(dmg_range["max"], types, main.player_active_pokemon, active)["damage"])
+			if best_case > 0 and best_case < hp and best_case + 10 * pp_held >= hp:
+				gamble_ko = true
 		var result_without = main.calculate_final_damage(dmg_range["min"], types, main.player_active_pokemon, active)
 		if result_without["damage"] <= 0:
 			continue  # a 0-damage attack gains nothing from PlusPower
@@ -7034,12 +7083,15 @@ func _cpu_score_pluspower() -> float:
 			enables_ko = true
 		elif ceili(float(hp) / float(now + 10)) < ceili(float(hp) / float(now)):
 			fewer_hits = true
-	if not has_damaging_attack:
+	if not has_damaging_attack and not gamble_ko:
 		return 0.0
 	if already_ko:
 		return 0.0
 	if enables_ko:
 		return 90.0
+	if gamble_ko:
+		print("ISSUE #523 FIX ACTIVE: final stand - PlusPower (", pp_held, " held) gives a chance to Knock Out ", main.player_active_pokemon.metadata.get("name", ""))
+		return 85.0
 	if fewer_hits:
 		# CPU v2 (think like a person): 3 hits -> 2 hits now is the same KO turn as saving it for the finishing blow, and a
 		# held PlusPower can still go on another attacker if this one retreats or falls. Play it only when this is the
@@ -9632,6 +9684,24 @@ func _cpu_score_draw_card(card: card_object) -> float:
 		return -100.0
 	if new_cards <= 0.0:
 		return -100.0
+	# ISSUE #508 (user rule): Steven's Advice draws one card per Pokémon the player has in play, so it is
+	# worth more the longer it is held. 3+ cards: any time. 2: only when losing badly (2+ Prizes behind), the
+	# hand is otherwise empty with no Energy attached yet, or the Active is about to be Knocked Out. 1: only
+	# as a last resort - a dead hand facing a guaranteed Knock Out.
+	if uid in ["ex5-92", "ex16-83"] and new_cards < 3.0:
+		var thr: Dictionary = evaluate_ko_threats()
+		var about_to_die: bool = bool(thr.get("cpu_active_guaranteed_ko", false))
+		var at_risk: bool = about_to_die or bool(thr.get("cpu_active_potential_ko", false))
+		var losing_badly: bool = main.opponent_prize_cards.size() - main.player_prize_cards.size() >= 2
+		var empty_no_energy: bool = hand_others == 0 and not main.opponent_energy_played_this_turn
+		var ok: bool
+		if new_cards >= 2.0:
+			ok = losing_badly or empty_no_energy or at_risk
+		else:
+			ok = about_to_die and cpu_hand_is_stuck(card)
+		print("ISSUE #508 FIX ACTIVE: Steven's Advice for ", int(new_cards), " card(s) -> ", "play" if ok else "hold", " (losing ", losing_badly, ", empty ", empty_no_energy, ", KO risk ", at_risk, ")")
+		if not ok:
+			return -100.0
 	var hand_after := float(hand_others) + new_cards
 	if mode in ["wipe", "shuffle"]:
 		hand_after = new_cards

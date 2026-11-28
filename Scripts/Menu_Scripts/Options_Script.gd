@@ -315,14 +315,14 @@ func _build_rows() -> void:
 			["modern_era_burn_rules", "EX era"],
 		])
 	_add_button_row(body, "walking", "Walking speed", [
-		["very_slow", "Very slow"],
+		# ISSUE #500: "Very slow" removed - Ctrl sneak covers slow walking now.
 		["slow",      "Slow"],
 		["normal",    "Normal"],
 		["fast",      "Fast"],
 	])
 	_add_button_row(body, "animation", "Animation speed", [
 		["slow",   "Slow"],
-		["medium", "Medium"],
+		["medium", "Normal"],   # ISSUE #500: shown as "Normal", like walking speed
 		["fast",   "Fast"],
 	])
 	# How fast a message box types its letters out. Its own row rather than a step on
@@ -331,7 +331,7 @@ func _build_rows() -> void:
 	# along with every other animation.
 	_add_button_row(body, "text_speed", "Text speed", [
 		["slow",   "Slow"],
-		["medium", "Medium"],
+		["medium", "Normal"],   # ISSUE #500: shown as "Normal", like walking speed
 		["fast",   "Fast"],
 	], "(how fast messages type out)")
 	# The stored value stays "where_possible" — it is the key GameState persists and

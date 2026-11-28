@@ -704,7 +704,7 @@
  },
  {
   "id": "crazy_damage",
-  "name": "Crazy Damage",
+  "name": "Crazy High Damage",
   "group": "Match Feats",
   "kind": "stat",
   "stat": "bonus:damage:5",

@@ -566,7 +566,10 @@ static func _show_next(map_root: Node) -> void:
 				line = left_line("hunger", str(note.get("name", "")), true)
 			MapManager._pokemon_say(str(note.get("species", "")), str(note.get("name", "")), line)
 			return
-	for id in PokemonHome.roster():
+	# ISSUE #504: level-up lines only ever come from the follower.
+	for id in [GameState.get_follower()]:
+		if str(id) == "":
+			continue
 		var line := take_level_up_line(str(id))
 		if line != "":
 			MapManager._pokemon_say(str(id), PokemonHome.name_of(str(id)), line)

@@ -455,6 +455,12 @@ func _register_ex4_validations() -> void:
 			var act = main.opponent_active_pokemon if opp else main.player_active_pokemon
 			if act == null or not (act in main.get_pokemon_that_may_evolve_now(opp)):
 				return "Your Active Pokémon can't evolve this turn!"
+			# ISSUE #507: with nothing in the deck that evolves from the Active the card does nothing at
+			# all, so it can't be played (the player lost a Supporter on a Sharpedo).
+			var deck = main.opponent_deck if opp else main.player_deck
+			if not deck.any(func(x): return x.metadata.get("supertype", "") == "Pokémon" and main.can_evolve_from(x, act)):
+				print("ISSUE #507 FIX ACTIVE: Wally's Training refused — no Evolution for ", act.metadata.get("name", ""), " in deck")
+				return "No card in your deck evolves from your Active Pokémon!"
 			return ""
 	for sid in ["ex4-69", "ex4-70"]:
 		_validator_dispatch[sid] = func(c, opp):
@@ -4611,7 +4617,12 @@ func gym1_end_of_turn_cleanup(side_is_opponent: bool) -> void:
 		if pokemon.has_effect("ex4_delayed_status"):
 			var ds = pokemon.get_effect_data("ex4_delayed_status")
 			pokemon.clear_effect("ex4_delayed_status")
-			if typeof(ds) == TYPE_DICTIONARY and pokemon.current_hp > 0:
+			# ISSUE #511/#521: the delayed status targets "the Defending Pokemon" — if it retreated /
+			# was switched to the Bench before the end of its turn, the effect fizzles (a Benched
+			# Pokemon can never be Asleep/Confused/Poisoned).
+			if pokemon != active:
+				print("ISSUE #511 FIX ACTIVE: delayed ", ds.get("status","") if typeof(ds) == TYPE_DICTIONARY else "", " fizzled — ", pokemon.metadata.get("name",""), " is no longer Active")
+			elif typeof(ds) == TYPE_DICTIONARY and pokemon.current_hp > 0:
 				var st = ds.get("status", "")
 				if st != "":
 					main.card_ops.apply_status(pokemon, st, side_is_opponent)
@@ -7247,6 +7258,14 @@ func neo1_attach_tool(card: card_object, is_opponent: bool, eligibility_filter: 
 		# OLD ISSUE 375: it took valid_targets[0] — and build_field_pokemon_array lists the BENCH first, so Tools went onto
 		# the first Benched Pokémon. The Active when it can take it (that's where the CPU valued the Tool), else the
 		# Benched Pokémon that benefits most.
+		# ISSUE #506: Team Aqua / Magma Belt only does anything on a Pokémon that has an Evolution left in the deck
+		# (it went onto Groudon, which can never evolve). The CPU scored the Belt for an evolvable holder, so
+		# only those are targets here.
+		if card.uid.to_lower() in ["ex4-76", "ex4-81"]:
+			var evolvable: Array = valid_targets.filter(func(p): return main.opponent_deck.any(func(c): return c.metadata.get("supertype", "") == "Pokémon" and main.can_evolve_from(c, p)))
+			print("ISSUE #506 FIX ACTIVE: Belt targets with an Evolution in deck: ", evolvable.map(func(p): return p.metadata.get("name", "")))
+			if not evolvable.is_empty():
+				valid_targets = evolvable
 		var oa = main.opponent_active_pokemon
 		if oa != null and oa in valid_targets:
 			target = oa
@@ -8061,8 +8080,9 @@ func effect_neo2_ruin_wall(is_opponent: bool) -> void:
 # ENERGY ARK (neo2-75): flip 2 — for each heads, search deck for a Basic Energy card to hand
 func effect_neo2_energy_ark(is_opponent: bool) -> void:
 	var heads = 0
+	var _flips8082: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(2):
-		if await main.flip_coin(true, is_opponent):
+		if _flips8082[i]:
 			heads += 1
 	if main._should_bail(): return
 	if heads == 0:
@@ -8267,9 +8287,10 @@ func effect_neo3_old_rod(card: card_object, is_opponent: bool) -> void:
 	var discard = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	# OLD ISSUE 375: play_trainer_card() has already moved the card to the discard pile — appending it again
 	# left two copies of the same card in the pile (found by the autotester).
-	var coin1 = await main.flip_coin(true, is_opponent)
+	var _flips8288: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
 	if main._should_bail(): return
-	var coin2 = await main.flip_coin(true, is_opponent)
+	var coin1: bool = _flips8288[0]
+	var coin2: bool = _flips8288[1]
 	if main._should_bail(): return
 	var own_hand = main.opponent_hand if is_opponent else main.player_hand
 	if coin1 and coin2:
@@ -9593,8 +9614,9 @@ func effect_ecard2_energy_switch(is_opponent: bool) -> void:
 
 # SUPER ENERGY REMOVAL 2 (ecard2-134): flip 2; both heads=discard all Defending Energy, both tails=discard all own Active Energy, mixed=nothing
 func effect_ecard2_super_energy_removal_2(is_opponent: bool) -> void:
-	var c1 = await main.flip_coin(true, is_opponent)
-	var c2 = await main.flip_coin(true, is_opponent)
+	var _flips9614: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
+	var c1: bool = _flips9614[0]
+	var c2: bool = _flips9614[1]
 	if main._should_bail(): return
 	if c1 and c2:
 		var defender = main.player_active_pokemon if is_opponent else main.opponent_active_pokemon
@@ -10175,8 +10197,9 @@ func effect_ecard3_hyper_potion(is_opponent: bool) -> void:
 # LURE BALL (ecard3-128): flip 3 coins, for each heads recover an Evolution card from discard to hand
 func effect_ecard3_lure_ball(is_opponent: bool) -> void:
 	var heads = 0
+	var _flips10196: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(3):
-		if await main.flip_coin(true, is_opponent): heads += 1
+		if _flips10196[i]: heads += 1
 	if main._should_bail(): return
 	if heads == 0:
 		await main.show_message("NO HEADS — NO EFFECT!")

@@ -118,7 +118,7 @@ def definitions():
                   "desc": desc, "emblem": emb})
     feats_once = [
         ("board_wipe", "Board Wipe", "bonus:board_wipe:1", "Knock Out 6 of your opponent's Pokemon in a single turn and win the match.", "glyph:board_wipe"),
-        ("crazy_damage", "Crazy Damage", "bonus:damage:5", "Do 500 or more damage with a single attack and win the match.", "glyph:burst"),
+        ("crazy_damage", "Crazy High Damage", "bonus:damage:5", "Do 500 or more damage with a single attack and win the match.", "glyph:burst"),
         ("ultra_healer", "Ultra Healer", "bonus:healer:4", "Heal 1,000 or more damage in a single match and win it.", "glyph:heart_plus"),
         ("super_comeback", "Super Comeback", "bonus:comeback:2", "Win a match after falling 5 Prize cards behind your opponent.", "glyph:comeback"),
         ("only_one", "Only One", "bonus:only_one:1", "Win a match with only one Pokemon ever played.\n• Never put a Pokemon on your Bench (evolving it is fine)", "glyph:one"),

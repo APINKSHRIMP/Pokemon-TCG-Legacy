@@ -223,7 +223,11 @@ static func add(species_key: String, amount: int) -> int:
 	var lvl := level_of_points(p)
 	if lvl > int(flags.get("announced_level", level_of_points(before))):
 		changes["announced_level"] = lvl
-		changes["level_up"] = lvl
+		# ISSUE #504: only the Pokémon following you announces a level; one at home levels up quietly.
+		if species_key == GameState.get_follower():
+			changes["level_up"] = lvl
+		else:
+			print("ISSUE #504 FIX ACTIVE: ", species_key, " reached affection level ", lvl, " at home - no message")
 		changes["pet_free"] = true
 	GameState.set_pokemon_flag_values(species_key, changes)
 	return p

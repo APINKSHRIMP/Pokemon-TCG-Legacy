@@ -2233,7 +2233,10 @@
       "costume_reward": "NECKBEARD",
       "stars": 3,
       "restrictions": {
-        "allowed_set_ids": ["gym1", "gym2"]
+        "allowed_set_ids": [
+          "gym1",
+          "gym2"
+        ]
       }
     },
     "Olly": {

@@ -8,4 +8,4 @@ func _init() -> void:
 
 
 func _boot() -> void:
-	root.add_child(load("res://Scripts/Utilities/Gif_Director.gd").new())
+	root.add_child(load("res://Scripts/Utilities/Trailer_Director.gd").new())

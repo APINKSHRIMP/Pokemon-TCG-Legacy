@@ -499,6 +499,23 @@ func _build_stage() -> void:
 			GameState.battle_display_name(str(_opponent_data.get("name", ""))),
 			str(_opponent_data.get("deck", "")))
 
+	# ISSUE #518: the opponent's League Rank under their deck name (it leaves with the name block).
+	if GameState.league_active():
+		var opp_rank: int = League.opponent_rank(str(_opponent_data.get("name", GameState.current_opponent_name)))
+		var dl: Label = _frame.opponent.deck_label
+		var rank_label := Label.new()
+		rank_label.text = "LEAGUE RANK %d" % opp_rank
+		rank_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		rank_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rank_label.add_theme_font_override("font", UITheme.font_at(UITheme.FONT_MONO_MEDIUM))
+		rank_label.add_theme_font_size_override("font_size", BattleFrame.DECK_FONT)
+		rank_label.add_theme_constant_override("font_spacing_glyph", int(round(BattleFrame.DECK_TRACK_EM * float(BattleFrame.DECK_FONT))))
+		rank_label.add_theme_color_override("font_color", UITheme.col("accent"))
+		rank_label.position = dl.position + Vector2(0.0, dl.size.y + 4.0)
+		rank_label.size = dl.size
+		_frame.opponent.name_anim.add_child(rank_label)
+		print("ISSUE #518 FIX ACTIVE: VS screen shows opponent League Rank ", opp_rank)
+
 	# The deck names leave the name blocks: they stay on screen after the names go.
 	for f in [_frame.player, _frame.opponent]:
 		var wrap := Control.new()

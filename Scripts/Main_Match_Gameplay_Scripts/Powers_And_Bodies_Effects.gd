@@ -11388,8 +11388,9 @@ func trigger_ecard3_energy_recharge(arcanine: card_object, is_opponent: bool) ->
 	var er_disc = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	if not await _r4_power_may(arcanine, is_opponent, "ENERGY RECHARGE", "Flip 3 coins? For each heads, attach a basic Energy from your discard pile to Arcanine.", er_disc.any(func(c): return main.attack_effects.gym1_is_basic_energy(c))): return
 	var heads = 0
+	var _flips11390: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(3):
-		if await main.flip_coin(true, is_opponent): heads += 1
+		if _flips11390[i]: heads += 1
 	if main._should_bail(): return
 	if heads == 0:
 		await main.show_message("ENERGY RECHARGE! NO HEADS — NO EFFECT!")
@@ -11466,8 +11467,9 @@ func trigger_ecard3_manipulate(gengar: card_object, is_opponent: bool) -> void:
 	main.display_pokemon(is_opponent)
 	main.update_discard_pile_display(is_opponent)
 	var heads = 0
+	var _flips11468: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(3):
-		if await main.flip_coin(true, is_opponent): heads += 1
+		if _flips11468[i]: heads += 1
 	if main._should_bail(): return
 	var attached_n = 0
 	var mp_picks: Array = []
@@ -11506,8 +11508,9 @@ func trigger_ecard3_flame_vapor(gyarados: card_object, is_opponent: bool) -> voi
 	if defender == null: return
 	if not await _r4_power_may(gyarados, is_opponent, "FLAME VAPOR", "Flip 2 coins? For each heads, discard an Energy attached to the Defending Pokémon.", not defender.attached_energies.is_empty()): return
 	var heads = 0
+	var _flips11508: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
 	for i in range(2):
-		if await main.flip_coin(true, is_opponent): heads += 1
+		if _flips11508[i]: heads += 1
 	if main._should_bail(): return
 	if heads == 0:
 		await main.show_message("FLAME VAPOR! NO HEADS — NO EFFECT!")

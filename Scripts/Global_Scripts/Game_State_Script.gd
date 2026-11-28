@@ -647,7 +647,6 @@ func _load_animation_speed() -> void:
 # preset up. Shift-to-run stacks on top of this (run_multiplier in Player_Object_Script.gd), so the
 # gap between slow and fast reads more clearly while walking than while sprinting.
 const WALKING_SPEED_PRESETS := {
-	"very_slow": 0.4,
 	"slow": 0.6,
 	"normal": 1.1,
 	"fast": 1.6,

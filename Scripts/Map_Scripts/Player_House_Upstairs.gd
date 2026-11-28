@@ -51,7 +51,8 @@ const BED_HOP_TIME := 0.28
 const BED_BOUNCES := [2.0, 1.0]
 const BED_BOUNCE_TIME := 0.07
 ## TWEAKABLE -- the pause in bed before the duvet goes over, and after it before the fade.
-const BED_PAUSE := 1.0
+# ISSUE #503: 20% shorter (1.0 -> 0.8).
+const BED_PAUSE := 0.8
 const DUVET_TO_FADE_PAUSE := 0.6
 ## TWEAKABLE -- morning: wait after the fade-in has finished, then the shuffle to the edge
 ## (steps, px per step, bob px, s per step).
@@ -65,6 +66,16 @@ const SHUFFLE_STEP_TIME := 0.16
 const BED_FOOT := Vector2(337, 182)
 const POKEMON_BED_HOP_HEIGHT := 9.0
 const POKEMON_BED_HOP_TIME := 0.32
+## ISSUE #503 -- TWEAKABLE: the beat between the duvet going over and a bed-sleeping Pokémon
+## hopping up (it already waits at the bed's bottom, so the old long arc is gone - half the wait).
+const DUVET_TO_POKEMON_HOP := 0.15
+## ISSUE #503 -- TWEAKABLE: where (its feet, map px) a bed-sleeping Pokémon waits beside the bed's
+## bottom while you hop in (x comes from the side you get in on), and where it lands getting off
+## in the morning (bottom-left, below where you land).
+const BED_BOTTOM_SIDE_Y := 182.0
+const POKEMON_WAKE_LAND := Vector2(309, 184)
+## ISSUE #503 -- TWEAKABLE: the pause after the Pokémon hops off before the duvet goes.
+const WAKE_POKEMON_TO_DUVET := 0.2
 ## The overlay fade BaseMapScene plays when you wake (keep in step with its 1.5s tween).
 const WAKE_OVERLAY_FADE := 1.5
 
@@ -147,7 +158,7 @@ func _on_bed_body_entered(body: Node2D) -> void:
 		# POKÉMON AT HOME: a follower with no bed blocks this until it is settled.
 		MapManager.confirm_sleep(_do_sleep)
 	else:
-		MapManager.show_interactable_message(BED_TOO_EARLY_TEXT.get(GameState.get_time(), BED_TOO_EARLY_TEXT["Evening"]))
+		MapManager.show_player_thought(BED_TOO_EARLY_TEXT.get(GameState.get_time(), BED_TOO_EARLY_TEXT["Evening"]))
 
 func _do_sleep() -> void:
 	if _going_to_bed:
@@ -175,11 +186,12 @@ func _do_sleep() -> void:
 	# Your follower goes to its bed space (everyone without one left at confirm_sleep) - unless
 	# it sleeps on yours, when it hops up after you.
 	PokemonHome.tuck_in_follower(self, FOLLOWER_TO_BED_TIME)
-	await _get_into_bed()
+	await _get_into_bed(_follower_node() if on_my_bed else null)
 	if on_my_bed:
 		var follower := _follower_node()
 		if follower != null:
 			follower.set_physics_process(false)
+			await get_tree().create_timer(DUVET_TO_POKEMON_HOP).timeout   # ISSUE #503
 			await _pokemon_hop(follower, _bed_foot_target(follower), true)
 	await get_tree().create_timer(DUVET_TO_FADE_PAUSE).timeout
 	if not is_inside_tree():
@@ -226,7 +238,12 @@ func bed_foot_global() -> Vector2:
 
 ## Where a Pokémon's centre goes so its feet sit on the bed's foot.
 func _bed_foot_target(pokemon: OverworldPokemon) -> Vector2:
-	return to_global(BED_FOOT) - Vector2(0, (pokemon.art_bottom + 1 - pokemon.cell.y * 0.5) * pokemon.draw_scale())
+	return _feet_target(pokemon, BED_FOOT)
+
+
+## ISSUE #503: where a Pokémon's centre goes so its feet stand on `feet_local` (map px).
+func _feet_target(pokemon: OverworldPokemon, feet_local: Vector2) -> Vector2:
+	return to_global(feet_local) - Vector2(0, (pokemon.art_bottom + 1 - pokemon.cell.y * 0.5) * pokemon.draw_scale())
 
 
 func _walk_player_to(target: Vector2) -> void:
@@ -273,7 +290,7 @@ func _bounce(node: Node2D, heights: Array, half_time: float) -> void:
 	await tw.finished
 
 
-func _get_into_bed() -> void:
+func _get_into_bed(bed_pokemon: OverworldPokemon = null) -> void:
 	if _player == null:
 		return
 	# Beside the bed, on the side nearer them; across first if they're standing on it.
@@ -283,6 +300,19 @@ func _get_into_bed() -> void:
 	await _walk_player_to(side)
 	_player.set_direction("down")
 	await get_tree().create_timer(0.15).timeout
+	# ISSUE #503: as the player hops in (from the top of the bed's side), the Pokémon that sleeps on
+	# the bed heads for the bottom of that side and waits there.
+	if bed_pokemon != null and is_instance_valid(bed_pokemon):
+		print("ISSUE #503 FIX ACTIVE: ", bed_pokemon.species, " waits at the bed's bottom")
+		bed_pokemon.set_physics_process(false)
+		var wait_at := _feet_target(bed_pokemon, Vector2(side.x, BED_BOTTOM_SIDE_Y))
+		bed_pokemon.face_vector(wait_at - bed_pokemon.global_position)
+		var pw := create_tween()
+		pw.tween_property(bed_pokemon, "global_position", wait_at,
+				maxf(0.15, bed_pokemon.global_position.distance_to(wait_at) / BED_WALK_SPEED))
+		pw.tween_callback(func():
+			if is_instance_valid(bed_pokemon):
+				bed_pokemon.face_vector(to_global(BED_FOOT) - bed_pokemon.global_position))
 	await _arc(_player, IN_BED_POS, BED_HOP_HEIGHT, BED_HOP_TIME)
 	await _bounce(_player, BED_BOUNCES, BED_BOUNCE_TIME)
 	await get_tree().create_timer(BED_PAUSE).timeout
@@ -326,9 +356,19 @@ func _wake_up() -> void:
 			follower.z_index = 2
 			follower.global_position = _bed_foot_target(follower)
 			follower.set_facing("down")
-	await get_tree().create_timer(WAKE_OVERLAY_FADE + WAKE_WAIT).timeout
+	# ISSUE #503: with a Pokémon on the bed, the moment the screen has faded in it hops off first
+	# (to the bottom-left of the bed), THEN the duvet goes, THEN you shuffle off above it.
+	await get_tree().create_timer(WAKE_OVERLAY_FADE + (0.0 if on_bed else WAKE_WAIT)).timeout
 	if not is_inside_tree() or not is_instance_valid(_player):
 		return
+	if on_bed and follower != null and is_instance_valid(follower):
+		print("ISSUE #503 FIX ACTIVE: ", follower.species, " hops off the bed before the duvet goes")
+		await _pokemon_hop(follower, _feet_target(follower, POKEMON_WAKE_LAND), false)
+		if is_instance_valid(follower):
+			follower.set_facing("right")
+		await get_tree().create_timer(WAKE_POKEMON_TO_DUVET).timeout
+		if not is_inside_tree() or not is_instance_valid(_player):
+			return
 	if _bedsheet != null:
 		_bedsheet.visible = false
 	# Shuffle to the left edge, a little bob each step.
@@ -346,10 +386,7 @@ func _wake_up() -> void:
 		return
 	_player.set_direction("left")
 	if follower != null and is_instance_valid(follower):
-		if on_bed:
-			await get_tree().create_timer(0.2).timeout
-			await _pokemon_hop(follower, _player.global_position + Vector2(PokemonFollower.FOLLOW_DISTANCE, 0), false)
-		follower._reset_trail()
+		follower._reset_trail()   # ISSUE #503: (an on-bed one already hopped off before the duvet went)
 		follower.set_physics_process(true)
 	_going_to_bed = false
 	if is_instance_valid(_player):

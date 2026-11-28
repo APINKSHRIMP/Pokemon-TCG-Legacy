@@ -60,12 +60,85 @@ const SHOP_NPC_TYPES := ["shop", "juice_vendor", "coin_flipper", "card_buyer",
 
 func _get_bubble_texture() -> Texture2D:
 	if npc_type in SHOP_NPC_TYPES:
+		# ISSUE #517: nothing of value left to buy -> the greyed-out shop bubble.
+		if _shop_has_nothing_left():
+			print("ISSUE #517 FIX ACTIVE: ", npc_name, " has nothing left - grey shop bubble")
+			return load(SHOP_EMPTY_BUBBLE)
 		return load("res://Image_Assets/Icons/Message_Icons/shop_talk.png")
 	var already_interacted = has_gift_been_given() if is_gift_npc() else has_been_met()
 	if already_interacted:
 		return load("res://Image_Assets/Icons/Message_Icons/old_talk.png")
 	else:
 		return load("res://Image_Assets/Icons/Message_Icons/new_talk.png")
+
+## ISSUE #517: the shop bubble with a grey bubble and a dark grey $.
+const SHOP_EMPTY_BUBBLE := "res://Image_Assets/Icons/Message_Icons/shop_talk_empty.png"
+const COSMETIC_INVENTORY_PATH := "res://NPC_and_Opponent_Data/cosmetic_shop_inventory.json"
+const _JUICE_COINS := ["Munchlax Silver", "Munchlax Gold", "Zz Munchlax Blue"]
+static var _cosmetic_inventory: Dictionary = {}
+
+## ISSUE #517: true when this seller has nothing of value left for the player - the juice bar after
+## all three Munchlax coins, the coin flipper after its prize, a sleeve/costume seller whose every
+## item is owned. (The Card Mart's closed day is Shopkeeper_Script's.)
+func _shop_has_nothing_left() -> bool:
+	match npc_type:
+		"juice_vendor":
+			return _JUICE_COINS.all(func(c): return GameState.has_coin(c))
+		"coin_flipper":
+			return bool(GameState.progress.get(MapManager.COINFLIP_WON_FLAG, false))
+		"sleeve_seller", "costume_seller":
+			return _cosmetic_sold_out(shop_id)
+	return false
+
+
+static func _cosmetic_sold_out(id: String) -> bool:
+	if _cosmetic_inventory.is_empty():
+		var f := FileAccess.open(COSMETIC_INVENTORY_PATH, FileAccess.READ)
+		if f == null:
+			return false
+		var parsed = JSON.parse_string(f.get_as_text())
+		f.close()
+		if not parsed is Dictionary:
+			return false
+		_cosmetic_inventory = parsed
+	var block = _cosmetic_inventory.get(id, null)
+	if not block is Dictionary or bool(block.get("fish_coins", false)):
+		return false   # unknown stock, or a Fish Shop shelf that unlocks over time
+	var default_kind := String(block.get("kind", "sleeve"))
+	var rows: Array = []
+	if block.get("pages") is Array:
+		for page in block["pages"]:
+			if page is Dictionary:
+				for r in page.get("items", []):
+					if r is Dictionary:
+						var rr: Dictionary = r.duplicate()
+						if not rr.has("kind"): rr["kind"] = String(page.get("kind", default_kind))
+						rows.append(rr)
+	else:
+		for r in block.get("items", []):
+			if r is Dictionary:
+				rows.append(r)
+	if rows.is_empty():
+		return false
+	var sleeves: Array = GameState.get_sleeves()
+	for r in rows:
+		if bool(r.get("not_for_sale", false)):
+			continue
+		if bool(r.get("rod", false)):
+			return false
+		var item := String(r.get("name", ""))
+		match String(r.get("kind", default_kind)):
+			"costume":
+				if not GameState.has_costume(item): return false
+			"coin":
+				if not GameState.has_coin(item): return false
+			"item":
+				if not GameState.has_item(item): return false
+			"pack":
+				return false   # consumable, always on sale
+			_:
+				if not item in sleeves: return false
+	return true
 
 # ============================================================
 # TRACKING

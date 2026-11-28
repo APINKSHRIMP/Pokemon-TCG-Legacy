@@ -293,6 +293,7 @@ func _ready() -> void:
 	_sounds = r.get("sounds", {})
 	_hue_shader = Shader.new()
 	_hue_shader.code = HUE_SHADER
+	_warm_materials()   # ISSUE #524
 	set_process(false)
 	# ISSUE #388: decks that loaded before this node existed.
 	if main.get("_vfx_prewarm_backlog") is Array and not (main._vfx_prewarm_backlog as Array).is_empty():
@@ -415,6 +416,73 @@ func _process(_delta: float) -> void:
 				list.append(entry["tex"][pth])
 			_frames_cache[key] = list
 			_prewarm_parts.erase(key)
+
+
+## ISSUE #524: the hue-shift shader and the additive blend compiled the first time an effect drew with them -
+## a hitch in the middle of that attack. Draw each once, invisibly, as the match opens.
+func _warm_materials() -> void:
+	var img := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	img.fill(Color(1, 1, 1, 1))
+	var tex := ImageTexture.create_from_image(img)
+	var warm: Array = []
+	var hue := ShaderMaterial.new()
+	hue.shader = _hue_shader
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	for mat in [hue, add]:
+		var spr := Sprite2D.new()
+		spr.texture = tex
+		spr.material = mat
+		spr.modulate = Color(1, 1, 1, 0.004)
+		spr.position = Vector2(-50, -50)
+		_layer.add_child(spr)
+		warm.append(spr)
+	var parts := CPUParticles2D.new()
+	parts.amount = 1
+	parts.modulate = Color(1, 1, 1, 0.004)
+	parts.position = Vector2(-50, -50)
+	_layer.add_child(parts)
+	warm.append(parts)
+	get_tree().create_timer(0.5).timeout.connect(func():
+		for n in warm:
+			if is_instance_valid(n): n.queue_free())
+
+
+## ISSUE #524: an effect nobody's deck had (every attack in the DEL tester, a copied attack, a Special Condition
+## overlay before its prewarm landed) used to load() each frame the moment its step began - mid-animation, one
+## hitch per part (Sheer Cold: 4 parts, 75 frames + its sound). Everything the recipe can show or play now loads
+## here, before the first step, so a cold start waits once up front and then runs smoothly.
+func _load_recipe_now(recipe: Dictionary, mega: bool) -> void:
+	var t0 := Time.get_ticks_usec()
+	var parts: Array = []
+	var clips: Array = [str(recipe.get("_sfx", "")), str(recipe.get("sfx", ""))]
+	var steps: Array = (recipe.get("steps", []) as Array).duplicate()
+	if recipe.has("bench_fx"):
+		steps.append(recipe["bench_fx"])
+	for st in steps:
+		if st is Dictionary:
+			parts.append(str(st.get("fx", "")))
+			clips.append(str(st.get("sfx", "")))
+	if mega:
+		parts.append_array(["Charge", "BlueRingsIn", "Explosion", "MiniExplosions"])
+		clips.append_array([MEGA_CHARGE_CLIP, MEGA_BOOM_CLIP, MEGA_RUMBLE_CLIP])
+	var loaded := 0
+	for part in parts:
+		if part != "" and not _frames_cache.has(part) and _manifest.has(part):
+			_frames(part, [])
+			_prewarm_parts.erase(part)
+			loaded += 1
+	for clip in clips:
+		if clip != "" and not _streams.has(clip) and _sfx.has(clip):
+			_sfx_stream(clip)
+			loaded += 1
+		var one := _one_hit(clip) if clip != "" else ""
+		if one != "" and not _streams.has(one):
+			_sfx_stream(one)
+			loaded += 1
+	if loaded > 0:
+		print("ISSUE #524 FIX ACTIVE: loaded ", loaded, " cold effect part(s)/sound(s) up front in ",
+			(Time.get_ticks_usec() - t0) / 1000, " ms")
 
 
 func _load_json(file: String) -> Dictionary:
@@ -801,6 +869,7 @@ func play(attacker: card_object, defender: card_object, recipe: Dictionary, reac
 	var mega := bool(recipe.get("_mega", false)) and not bool(recipe.get("_bench", false))
 	if mega:
 		recipe = _mega_recipe(recipe)
+	_load_recipe_now(recipe, mega)   # ISSUE #524
 	var ctx := _make_ctx(attacker, defender, recipe, react)
 	if ctx == null:
 		return
