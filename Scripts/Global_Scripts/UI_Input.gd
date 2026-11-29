@@ -200,6 +200,20 @@ static func is_run_held() -> bool:
 	return is_zoom_held()
 
 
+# ── Crouch / bug net ─────────────────────────────────────────────────────────
+# Hold Ctrl or pad RB in the overworld: sneak with the bug net raised; let go to swing.
+# Every connected pad counts (a Moonlight virtual pad is not always device 0).
+const SNEAK_PAD_BUTTON := JOY_BUTTON_RIGHT_SHOULDER
+
+static func is_sneak_held() -> bool:
+	if Input.is_key_pressed(KEY_CTRL):
+		return true
+	for id in Input.get_connected_joypads():
+		if Input.is_joy_button_pressed(id, SNEAK_PAD_BUTTON):
+			return true
+	return false
+
+
 # ── Phone map ────────────────────────────────────────────────────────────────
 # M, or the pad's Back / View button (that button is the message log in a match).
 const MAP_KEYS: Array[int] = [KEY_M]

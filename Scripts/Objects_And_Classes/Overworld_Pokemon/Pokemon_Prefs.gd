@@ -10,7 +10,8 @@ extends RefCounted
 ## sheet -- 019_Rattata, 019_Rattata_Alolan -- shares the row), "Food", "Bed", "Evolution",
 ## "Hunger" (hours until it is hungry; blank = never - PokemonCare), "Sleeps" (the ONE time
 ## slot it sleeps in: Morning / Afternoon / Evening / Night, blank = Night - PokemonCare;
-## Night includes after midnight). Other columns
+## Night includes after midnight), "Follower Rate" and "Eat And Run" (BUG NET, 2026-11-29:
+## percent chances, "35" or "35%" - see FollowingPokemon.net_follow_roll). Other columns
 ## are notes for the user. Names are matched ignoring case, and a bed may be written as its
 ## name ("Hay Bale") or its sprite file name ("Haybale", "Lily_Pad_Big").
 ##   * Food blank -> no food attracts it (only the debug SUPER FOOD).
@@ -55,6 +56,8 @@ static func _parse() -> Dictionary:
 	var evo_col: int = cols.get("evolution", -1)
 	var hunger_col: int = cols.get("hunger", -1)
 	var sleeps_col: int = cols.get("sleeps", -1)
+	var follow_col: int = cols.get("follower rate", cols.get("follow rate", -1))
+	var run_col: int = cols.get("eat and run", -1)
 	if name_col < 0:
 		push_error("PokemonPrefs: %s has no 'Pokemon' column" % CSV_PATH)
 		return out
@@ -71,6 +74,8 @@ static func _parse() -> Dictionary:
 			"evolution": line[evo_col].strip_edges() if evo_col >= 0 and line.size() > evo_col else "",
 			"hunger": line[hunger_col].strip_edges() if hunger_col >= 0 and line.size() > hunger_col else "",
 			"sleeps": line[sleeps_col].strip_edges() if sleeps_col >= 0 and line.size() > sleeps_col else "",
+			"follow_rate": line[follow_col].strip_edges() if follow_col >= 0 and line.size() > follow_col else "",
+			"eat_and_run": line[run_col].strip_edges() if run_col >= 0 and line.size() > run_col else "",
 		}
 	return out
 
@@ -106,6 +111,25 @@ static func evolution_of(species_key: String) -> String:
 static func hunger_of(species_key: String) -> float:
 	var cell := str(_row(species_key).get("hunger", ""))
 	return maxf(cell.to_float(), 0.0) if cell.is_valid_float() else 0.0
+
+
+## BUG NET: the CSV's "Follower Rate" cell - the % chance a caught Pokémon that smells a
+## food it likes in your bag eats it. Blank / not a number = `fallback` (the food's own
+## chance from Pokemon_Foods.json).
+static func follow_rate_of(species_key: String, fallback: float) -> float:
+	return _percent(str(_row(species_key).get("follow_rate", "")), fallback)
+
+
+## BUG NET: the CSV's "Eat And Run" cell - the % chance that, having eaten the food, it
+## runs off anyway instead of following you. Blank = 0 (it never runs).
+static func eat_and_run_of(species_key: String) -> float:
+	return _percent(str(_row(species_key).get("eat_and_run", "")), 0.0)
+
+
+## "35", "35%" or " 35.5 % " -> 35.0 (clamped 0-100); anything else -> `fallback`.
+static func _percent(cell: String, fallback: float) -> float:
+	var t := cell.replace("%", "").strip_edges()
+	return clampf(t.to_float(), 0.0, 100.0) if t.is_valid_float() else fallback
 
 
 ## The CSV's Sleeps cell: the time slot this species sleeps in ("Morning", "Afternoon",

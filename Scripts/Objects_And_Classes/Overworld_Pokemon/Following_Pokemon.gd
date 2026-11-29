@@ -5,9 +5,11 @@ extends RefCounted
 ## befriend roll, and putting the follower on a map. The walking is PokemonFollower.
 ##
 ## How a Pokémon starts following you:
-##   * Land: talk to a wild overworld Pokémon (Space) while a food it likes is in the
-##     bag -> "offer it some?" -> Yes rolls the food's `chance`. Skittish ones (rats)
-##     bolt unless you SNEAK up on them -- hold Ctrl (PlayerObject.is_sneaking()).
+##   * Land (BUG NET, 2026-11-29): catch a wild overworld Pokémon with the net (hold Ctrl /
+##     pad RB, let go to swing - BugNet). If a food it likes is in the bag it smells it:
+##     net_follow_roll rolls the CSV "Follower Rate" (it eats the food), then "Eat And Run"
+##     (it runs off anyway). Space no longer talks to wild Pokémon. Skittish ones (rats)
+##     bolt unless you SNEAK up on them -- the net is held crouched (PlayerObject.is_sneaking()).
 ##   * Fishing: land a fish while a food it likes is in the bag -> the same roll; on a
 ##     success it follows you instead of going to the FISH tanks or back in the water.
 ## One follower at a time; a new friend sends the old one to live at your house
@@ -144,6 +146,33 @@ static func try_befriend(food_name: String, fishing: bool = false) -> bool:
 	if success or consume_on_fail:
 		GameState.use_food(food_name)
 	return success
+
+
+## BUG NET: a caught Pokémon smells `food_name` (one it likes, in the bag). Two rolls:
+##   1. PokemonPrefs.follow_rate_of (CSV "Follower Rate"; blank = the food's own chance):
+##      fail -> "refuse" (the food is kept unless CONSUME_ON_FAIL).
+##   2. it eats the food (used up), then PokemonPrefs.eat_and_run_of (CSV "Eat And Run";
+##      blank = 0): hit -> "ran", else -> "follow".
+## SUPER FOOD always gives "follow" and is never used up.
+static func net_follow_roll(species_key: String, food_name: String) -> String:
+	if GameState.food_count(food_name) <= 0:
+		return "refuse"
+	if food_name == SUPER_FOOD:
+		if SUPER_FOOD_USED_UP:
+			GameState.use_food(food_name)
+		return "follow"
+	if _roll() >= PokemonPrefs.follow_rate_of(species_key, chance(food_name)):
+		if CONSUME_ON_FAIL:
+			GameState.use_food(food_name)
+		return "refuse"
+	GameState.use_food(food_name)
+	if _roll() < PokemonPrefs.eat_and_run_of(species_key):
+		return "ran"
+	return "follow"
+
+
+static func _roll() -> float:
+	return forced_roll if forced_roll >= 0.0 else randf() * 100.0
 
 
 static func has_super_food() -> bool:

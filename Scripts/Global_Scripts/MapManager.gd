@@ -2323,12 +2323,104 @@ func _on_player_pokemon_interact(pokemon: Node) -> void:
 	if pokemon is PokemonFollower or pokemon is PokemonHomeWanderer:
 		_open_pokemon_menu(pokemon)
 		return
-	var food := FollowingPokemon.liked_food_in_bag(str(pokemon.species))
-	if food != "":   # even a species you already have: you can own several of one
-		show_interactable_confirm("%s%s\nIt's sniffing at your %s. Offer it some?" % [pokemon.cry_text(), guide_note, food],
-				func(): _offer_food_to_pokemon(pokemon, food))
-		return
+	# BUG NET (2026-11-29): wild Pokémon are caught with the net (net_caught), not offered
+	# food here. The player no longer picks them as a Space target; this is the fallback.
 	_show_message_with_ok(pokemon.cry_text() + guide_note)
+
+
+# ============================================================
+# BUG NET -- a wild Pokémon caught in the net (Bug_Net.gd)
+# ============================================================
+# The swing hands over a FROZEN, hidden Pokémon whose copy wriggles in the net, the
+# player facing down holding it up. Here: "You caught a X!", then, only if a food it likes
+# is in the bag, "It smells your F!" and FollowingPokemon.net_follow_roll:
+#   refuse -> it wriggles free and runs off (the food is kept)
+#   ran    -> it eats the food, then runs off anyway
+#   follow -> it eats the food and becomes your follower (old one warned / sent home)
+# With no food it just wriggles free. Every ending puts the net away.
+
+## TWEAKABLE: the sound under "You caught a X!" (the fishing catch jingle).
+const NET_CATCH_JINGLE := "res://Audio/SFX/FishCaughtJingle.ogg"
+
+func net_caught(pokemon: OverworldPokemon, net: BugNet) -> void:
+	if not is_instance_valid(pokemon):
+		_net_done(pokemon, net)
+		_player.can_move = true
+		return
+	var species_key := pokemon.species
+	var species_name := pokemon.display_name
+	var guide_new := GameState.record_pokemon_met(species_key)
+	if ResourceLoader.exists(NET_CATCH_JINGLE):
+		SoundManagerScript.play_sfx_from_path(NET_CATCH_JINGLE)
+	var text := "You caught %s %s!" % [_a_or_an(species_name), species_name]
+	if guide_new:
+		text += "\n" + FIELD_GUIDE_NEW_NOTE
+	var food := FollowingPokemon.liked_food_in_bag(species_key)
+	if food == "":
+		show_message_then(text + "\nIt wriggled free and ran off!", func(): _net_finish(pokemon, net))
+		return
+	show_message_then(text + "\nIt smells your %s!" % food, func(): _net_food_roll(pokemon, net, food))
+
+
+func _net_food_roll(pokemon: OverworldPokemon, net: BugNet, food: String) -> void:
+	if not is_instance_valid(pokemon):
+		_net_finish(pokemon, net)
+		return
+	var species_name := pokemon.display_name
+	match FollowingPokemon.net_follow_roll(pokemon.species, food):
+		"refuse":
+			show_message_then("%s sniffed at your %s... but it isn't interested.\nIt wriggled free and ran off!"
+					% [species_name, food], func(): _net_finish(pokemon, net))
+		"ran":
+			show_message_then("%s gobbled up the %s...\nthen wriggled free and ran off!"
+					% [species_name, food], func(): _net_finish(pokemon, net))
+		_:
+			var line := "%s gobbled up the %s! It wants to come with you!" % [species_name, food]
+			# BEDS (user 2026-11-26): a follower that can't go home would leave for good - ask first.
+			var warning := PokemonHome.new_partner_warning()
+			if warning == "":
+				_net_keep(pokemon, net, line)
+				return
+			show_cutscene_choice("%s\n%s Take %s with you?" % [line, warning, species_name], {},
+					func(): _net_keep(pokemon, net, "%s is now following you!" % species_name),
+					func(): show_message_then("%s watched you go, then wandered off." % species_name,
+							func(): _net_finish(pokemon, net)))
+
+
+## The caught Pokémon becomes your follower, stepping out of the net.
+func _net_keep(pokemon: OverworldPokemon, net: BugNet, line: String) -> void:
+	if not is_instance_valid(pokemon):
+		_net_finish(pokemon, net)
+		return
+	var species_key := pokemon.species
+	var was_shiny := pokemon.shiny
+	var at: Vector2 = net.catch_global_position() if is_instance_valid(net) else pokemon.global_position
+	_net_done(pokemon, net)
+	SoundManagerScript.play_cry(species_key, SoundManagerScript.BEFRIEND_CRY_PITCH, true)
+	var old := FollowingPokemon.befriend(species_key, at, was_shiny)
+	if old != "":
+		line += "\n" + PokemonHome.old_follower_note(old)
+	show_message_then(line, _hide_message)
+
+
+## The last box of a catch is OK'd: net away, box down (the player can move again).
+func _net_finish(pokemon: Node, net: BugNet) -> void:
+	_net_done(pokemon, net)
+	_hide_message()
+
+
+## The net goes down and the wild one leaves the map (it ran off / joined you as a new node).
+func _net_done(pokemon: Node, net: BugNet) -> void:
+	if is_instance_valid(net):
+		net.put_away()
+	if is_instance_valid(pokemon):
+		pokemon.process_mode = Node.PROCESS_MODE_INHERIT
+		if pokemon.has_method("despawn"):
+			pokemon.despawn()
+
+
+func _a_or_an(word: String) -> String:
+	return "an" if word.length() > 0 and word.left(1).to_lower() in ["a", "e", "i", "o", "u"] else "a"
 
 
 ## FOLLOWING POKÉMON: Yes to "Offer it some?". The box is already down.

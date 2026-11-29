@@ -35,6 +35,7 @@ const KEYBOARD_ROWS := {
 	"overworld": [
 		["W A S D|Arrows", "Walk"],
 		["Shift", "Run (hold)"],
+		["Ctrl", "Crouch with the bug net (hold), let go to swing"],
 		["Space|Enter", "Talk, interact, confirm, answer yes"],
 		["Esc|Backspace", "Back, answer no"],
 		["Enter|Esc", "Open the menu"],
@@ -87,6 +88,7 @@ const PAD_ROWS := {
 		["lstick", "Walk"],
 		["dpad", "Walk"],
 		["lb", "Run (hold)"],
+		["rb", "Bug net: hold to crouch, let go to swing"],
 		["view", "Phone map"],
 		["menu", "Menu"],
 		["a", "Talk, interact, confirm, fishing"],

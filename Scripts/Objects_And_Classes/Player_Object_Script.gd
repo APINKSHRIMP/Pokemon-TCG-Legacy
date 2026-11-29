@@ -169,6 +169,7 @@ func _seed_existing_overlaps():
 	_update_active_candidate()
 
 func _physics_process(_delta):
+	_update_net()
 	if not can_move:
 		velocity = Vector2.ZERO
 		if is_moving:
@@ -455,12 +456,63 @@ func _apply_camera_room() -> void:
 func _zoom_floor() -> Vector2:
 	return DEBUG_WIDEST_ZOOM if DebugMode.is_enabled() else _widest_zoom
 
-## Ctrl held on the open map: creeping up on a skittish Pokémon (see the sneak note in
-## _physics_process). Ctrl+F / Ctrl+N stay the placement tool's.
+## Ctrl (pad RB) held on the open map: creeping up on a skittish Pokémon (see the sneak note
+## in _physics_process) with the BUG NET raised. Ctrl+F / Ctrl+N stay the placement tool's.
 func is_sneaking() -> bool:
-	return can_move and Input.is_key_pressed(KEY_CTRL)
+	return can_move and UIInput.is_sneak_held()
+
+# ============================================================
+# BUG NET (2026-11-29) -- see Bug_Net.gd
+# ============================================================
+# Hold Ctrl / pad RB: crouch (sneak) with the net up in your right hand, turning with you.
+# Let go: swing it. The player is held still for the swing; a catch hands over to
+# MapManager.net_caught (messages, the food roll), which puts the net away at the end.
+# Anything that takes control away mid-hold (a message, a menu, a cutscene) just lowers
+# the net -- no swing.
+var _net: BugNet = null
+
+func _update_net() -> void:
+	if _net != null and _net.is_busy():
+		return
+	var held: bool = can_move and UIInput.is_sneak_held()
+	var raised: bool = _net != null and _net.is_raised()
+	if held and not raised:
+		if _net == null or not is_instance_valid(_net):
+			_net = BugNet.make_for(self)
+		_net.raise(current_direction)
+	elif held:
+		_net.set_pose(current_direction)
+	elif raised:
+		if can_move:
+			_swing_net()
+		else:
+			_net.put_away()
+
+
+func _swing_net() -> void:
+	lock_movement()
+	_net.swing(current_direction)
+	var caught = await _net.swing_done
+	if not is_instance_valid(self):
+		return
+	if caught != null and is_instance_valid(caught):
+		MapManager.net_caught(caught, _net)
+	else:
+		unlock_movement()
+
+
+## BUG NET: wild Pokémon are caught with the net, not talked to, so Space skips them (and
+## they show no bubble). Your follower and the Pokémon at home still answer Space.
+func _is_wild_pokemon(body: Node) -> bool:
+	if not (body is OverworldPokemon) or not body.is_in_group("pokemon"):
+		return false
+	if body is PokemonFollower or body is PokemonHomeWanderer or body.is_in_group("follower"):
+		return false
+	return str((body as OverworldPokemon).pokemon_id) == ""
 
 func _is_interactable_body(body: Node) -> bool:
+	if _is_wild_pokemon(body):
+		return false
 	for group in INTERACT_GROUPS:
 		if body.is_in_group(group):
 			return true
