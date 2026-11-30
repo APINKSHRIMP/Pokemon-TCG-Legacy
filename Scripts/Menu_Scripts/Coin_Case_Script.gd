@@ -538,6 +538,7 @@ func _deselect_coin(rect: TextureRect) -> void:
 	rect.modulate     = Color(0.8, 0.8, 0.8)
 	rect.scale        = Vector2(1.0, 1.0)
 	rect.pivot_offset = COIN_SIZE / 2.0   # ISSUE #311
+	Spin3D.clear(rect)   # 3D COINS (2026-11-30): the old pick stops spinning, flat again
 
 
 ## ISSUE #264 (retest): TWEAKABLE - peak scale of the selected-coin pulse in the
@@ -546,6 +547,8 @@ func _deselect_coin(rect: TextureRect) -> void:
 ## the costume grid uses (SELECT_PULSE there, raised for this exact reason in
 ## #162) and the coin SHOP briefly had before it came back down to 1.08.
 const SELECT_PULSE := 1.2
+## 3D COINS: how fast the picked coin turns (rad/s). TWEAKABLE.
+const SELECT_SPIN_SPEED := 0.8
 
 func _apply_selected_animation(rect: TextureRect) -> void:
 	if _active_tween:
@@ -562,10 +565,14 @@ func _apply_selected_animation(rect: TextureRect) -> void:
 	tween.set_loops()
 	_active_tween = tween
 
+	# 3D COINS (user, 2026-11-30): the picked coin no longer grows and shrinks - it spins slowly on
+	# the spot as a solid coin (front, Back Basic, and a rim in the coin's own edge colour). The glow
+	# pulse and the sparkle stay.
+	var spin := Spin3D.overlay_on(rect, rect.texture,
+			SceneCache.cached_texture(COIN_FOLDER + "/" + COIN_BACK_IMAGE, "coin"))
+	spin.spin_speed = SELECT_SPIN_SPEED
 	tween.tween_property(rect, "modulate", Color.WHITE * 1.1, 0.2)
-	tween.parallel().tween_property(rect, "scale", Vector2(SELECT_PULSE, SELECT_PULSE), 0.2)
 	tween.tween_property(rect, "modulate", Color.WHITE * 1.0, 0.2)
-	tween.parallel().tween_property(rect, "scale", Vector2(1.0, 1.0), 0.2)
 
 
 # ─── Save / Cancel ───────────────────────────────────────────────────────────

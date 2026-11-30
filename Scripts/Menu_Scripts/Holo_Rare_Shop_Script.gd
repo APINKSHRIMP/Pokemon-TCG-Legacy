@@ -415,27 +415,25 @@ func _get_type_colour(type_name: String) -> Color:
 
 # ─── Flip animation (mirrored from Coin_Shop_Script.gd) ──────────────────────
 
+const REVEAL_CARD_SPIN_SPEED := 0.3   # rad/s, the bought card's slow turn (~21s a turn). TWEAKABLE.
+
 func _play_flip_animation(rect: TextureRect, back_tex: Texture2D, target_tex: Texture2D) -> void:
 	if rect == null or not is_instance_valid(rect):
 		return
 	if back_tex == null or target_tex == null:
 		return
 
-	rect.texture      = back_tex
-	rect.pivot_offset = rect.size / 2.0
-	rect.scale        = Vector2(1.0, 1.0)
-
-	var shrink_durations := [0.01, 0.02, 0.04, 0.06, 0.08, 0.1, 0.11, 0.12, 0.2]
-	var swaps := [target_tex, back_tex, target_tex, back_tex, target_tex, back_tex, target_tex, back_tex, target_tex]
-
+	# 3D CARDS (user, 2026-11-30): the bought card flips as a thin solid card (Spin3D "card"
+	# edge) from its back, then keeps turning super slowly until the reveal is dismissed.
+	rect.texture = target_tex
+	rect.scale   = Vector2.ONE
+	var spin := Spin3D.overlay_on(rect, target_tex, back_tex, "card")
+	spin.angle = PI
 	var tween := create_tween()
-	for i in shrink_durations.size():
-		var d : float = shrink_durations[i]
-		tween.tween_property(rect, "scale:x", 0.0, d)
-		tween.tween_callback(rect.set.bind("texture", swaps[i]))
-		tween.tween_property(rect, "scale:x", 1.0, d)
-
+	spin.turn_to(tween, 9, true, 1.48).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	await tween.finished
+	if is_instance_valid(spin):
+		spin.spin_speed = REVEAL_CARD_SPIN_SPEED
 
 
 # ─── Cancel / Escape ─────────────────────────────────────────────────────────

@@ -278,8 +278,11 @@ func _deselect(cell: Control) -> void:
 	cell.pivot_offset = cell.size / 2.0
 	var r := _get_inner_rect(cell)
 	if r:
+		Spin3D.clear(r)   # 3D COSTUMES (2026-11-30): the old pick stops spinning
 		r.modulate = Color(0.8, 0.8, 0.8)
 
+
+const SELECT_SPIN_SPEED := 0.8   # rad/s, the picked costume's slow 3D turn. TWEAKABLE.
 
 func _apply_selected_animation(cell: Control) -> void:
 	if _active_tween:
@@ -293,13 +296,15 @@ func _apply_selected_animation(cell: Control) -> void:
 	if r == null:
 		return
 
+	# 3D COSTUMES (user, 2026-11-30): the picked costume spins slowly on the spot as a thin
+	# cut-out (Spin3D) instead of growing and shrinking - as on the Costume screen. Glow kept.
+	cell.scale = Vector2.ONE
+	Spin3D.overlay_on(r, r.texture, null, "darken").spin_speed = SELECT_SPIN_SPEED
 	var tween := create_tween()
 	tween.set_loops()
 	_active_tween = tween
-	tween.tween_property(cell, "scale", Vector2(1.1, 1.1), 0.2)
-	tween.parallel().tween_property(r, "modulate", Color.WHITE * 1.1, 0.2)
-	tween.tween_property(cell, "scale", Vector2(1.0, 1.0), 0.2)
-	tween.parallel().tween_property(r, "modulate", Color.WHITE * 1.0, 0.2)
+	tween.tween_property(r, "modulate", Color.WHITE * 1.1, 0.2)
+	tween.tween_property(r, "modulate", Color.WHITE * 1.0, 0.2)
 
 
 # ─── Input validation ─────────────────────────────────────────────────────────

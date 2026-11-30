@@ -1086,7 +1086,7 @@ func _play_gift_sequence() -> void:
 		var img: Texture2D = load("res://Image_Assets/Coins/" + coin_name + ".png")
 		_show_gift(img, "coin")
 		var rect = _gift_container.get_child(0) as TextureRect
-		await _play_flip_anim(rect, load(COINBACK_PATH), img)
+		await _play_coin_flip_3d(rect, load(COINBACK_PATH), img)
 		_show_gift_message("You received the " + format_coin_name(coin_name) + "!")
 		await player_clicked
 		_hide_gift_message()
@@ -1097,7 +1097,7 @@ func _play_gift_sequence() -> void:
 		var img: Texture2D = load("res://Image_Assets/Card_Image_Library/" + split[0] + "/Large/" + AssetLookup.card_image_name(card_uid) + ".png")
 		_show_gift(img, "card")
 		var rect = _gift_container.get_child(0) as TextureRect
-		await _play_flip_anim(rect, load(CARDBACK_PATH), img)
+		await _play_card_flip_3d(rect, load(CARDBACK_PATH), img)
 		_show_gift_message("You received " + _get_card_display_name(card_uid) + "!")
 		await player_clicked
 		_hide_gift_message()
@@ -1108,7 +1108,7 @@ func _play_gift_sequence() -> void:
 		var img: Texture2D = GameState.costume_texture(costume_key)
 		_show_gift(img, "costume")
 		var rect = _gift_container.get_child(0) as TextureRect
-		await _play_costume_fadein_anim(rect)
+		await _play_costume_fadein_anim(rect, true)
 		_show_gift_message("You received the " + _format_costume_name(costume_key) + " costume!")
 		await player_clicked
 		_hide_gift_message()
@@ -1125,7 +1125,7 @@ func _play_gift_sequence() -> void:
 		# coin rewards use, and the one that suits a sleeve best.
 		_show_gift(img, "card")
 		var rect = _gift_container.get_child(0) as TextureRect
-		await _play_flip_anim(rect, load(CARDBACK_PATH), img)
+		await _play_card_flip_3d(rect, load(CARDBACK_PATH), img)
 		_show_gift_message("You received the " + _format_sleeve_name(sleeve_name) + " card sleeve!")
 		await player_clicked
 		_hide_gift_message()
@@ -1310,9 +1310,62 @@ func _play_flip_anim(rect: TextureRect, back_tex: Texture2D, front_tex: Texture2
 	_in_skippable_anim = false
 
 
-func _play_costume_fadein_anim(rect: TextureRect) -> void:
+## 3D COINS (user, 2026-11-30): a reward coin flips as a solid coin (Spin3D) - back first,
+## nine half-turns slowing to land face up - matching the overworld gift reveal.
+func _play_coin_flip_3d(rect: TextureRect, back_tex: Texture2D, front_tex: Texture2D) -> void:
+	if rect == null or not is_instance_valid(rect) or back_tex == null or front_tex == null:
+		return
+	rect.texture = front_tex
+	rect.scale   = Vector2.ONE
+	var spin := Spin3D.overlay_on(rect, front_tex, back_tex)
+	spin.angle = PI
+	var total := 0.0
+	for d in GIFT_FLIP_DURATIONS:
+		total += float(d) * 2.0
+	# ISSUE #34: click-skippable, ignores _force_skip_anim, Item speed (as _play_flip_anim).
+	_in_skippable_anim = true
+	_skip_anim = false
+	var tw := create_tween()
+	spin.turn_to(tw, 9, true, GameState.item_time(total)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	await _await_tween_or_skip(tw)
+	if is_instance_valid(spin):
+		spin.settle_spinning(REWARD_CARD_SPIN_SPEED)   # lands face up, then turns sloooowly
+	_in_skippable_anim = false
+
+
+## 3D CARDS (user, 2026-11-30): a reward card (or sleeve) flips as a thin solid card - back
+## first, ~9 half-turns easing out - then keeps turning super slowly while it is shown. A
+## click mid-flip lands it face up, still drifting round.
+const REWARD_CARD_SPIN_SPEED := 0.3   # rad/s (~21s a turn). TWEAKABLE.
+
+func _play_card_flip_3d(rect: TextureRect, back_tex: Texture2D, front_tex: Texture2D) -> void:
+	if rect == null or not is_instance_valid(rect) or back_tex == null or front_tex == null:
+		return
+	rect.texture = front_tex
+	rect.scale   = Vector2.ONE
+	var spin := Spin3D.overlay_on(rect, front_tex, back_tex, "card")
+	spin.angle = PI
+	var total := 0.0
+	for d in GIFT_FLIP_DURATIONS:
+		total += float(d) * 2.0
+	_in_skippable_anim = true
+	_skip_anim = false
+	var tw := create_tween()
+	spin.turn_to(tw, 9, true, GameState.item_time(total)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	await _await_tween_or_skip(tw)
+	if is_instance_valid(spin):
+		spin.settle_spinning(REWARD_CARD_SPIN_SPEED)
+	_in_skippable_anim = false
+
+
+const REWARD_COSTUME_SPIN_SPEED := 0.8   # rad/s, a reward costume's slow 3D turn. TWEAKABLE.
+
+func _play_costume_fadein_anim(rect: TextureRect, spin_3d: bool = false) -> void:
 	if rect == null or not is_instance_valid(rect):
 		return
+	# 3D COSTUMES (user, 2026-11-30): a costume spins on the spot as a thin cut-out while shown.
+	if spin_3d and rect.texture != null:
+		Spin3D.overlay_on(rect, rect.texture, null, "darken").spin_speed = REWARD_COSTUME_SPIN_SPEED
 	rect.modulate = Color(0, 0, 0, 1)
 	# ISSUE #34 FIX: the costume fade-in is click-skippable — a click snaps it to fully visible.
 	# As with the flip above, a reward reveal ignores _force_skip_anim and runs at Item speed.

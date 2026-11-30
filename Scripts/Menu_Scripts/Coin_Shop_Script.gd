@@ -252,6 +252,7 @@ func _deselect_coin(rect: TextureRect) -> void:
 	if _active_tween:
 		_active_tween.kill()
 		_active_tween = null
+	Spin3D.clear(rect)   # 3D COINS (2026-11-30): the old pick stops spinning, flat again
 	if _active_particles:
 		_active_particles.queue_free()
 		_active_particles = null
@@ -269,20 +270,26 @@ func _deselect_coin(rect: TextureRect) -> void:
 ## not visible at all; the costumes were raised to 1.2 for the same reason (#162).
 const SELECT_PULSE := 1.08
 
+const REVEAL_SLOW_SPIN := 0.3   # rad/s, the bought coin's turn once it has landed. TWEAKABLE.
+const SELECT_SPIN_SPEED := 0.8   # rad/s, the picked coin's slow 3D turn (as the Coin Case). TWEAKABLE.
+
+## 3D COINS (user, 2026-11-30): like the Coin Case, the picked coin spins slowly on the spot
+## as a solid coin (Spin3D) instead of growing and shrinking. The sparkle stays; the
+## brightness pulse runs on the overlay's modulate (the rect's self_modulate is what hides
+## its flat art, and the price pill child must not pulse).
 func _apply_selected_animation(rect: TextureRect) -> void:
 	if _active_tween:
 		_active_tween.kill()
 	rect.pivot_offset  = rect.size / 2.0
+	rect.scale         = Vector2.ONE
 	rect.self_modulate = Color.WHITE
+	var spin := Spin3D.overlay_on(rect, rect.texture, load(COINBACK_PATH) as Texture2D)
+	spin.spin_speed = SELECT_SPIN_SPEED
 	var tween := create_tween()
 	tween.set_loops()
 	_active_tween = tween
-	# self_modulate, not modulate — the pulse must not reach the price pill child. scale is
-	# left on the node itself on purpose, so the pill grows and shrinks with its coin.
-	tween.tween_property(rect, "self_modulate", Color.WHITE * 1.1, 0.2)
-	tween.parallel().tween_property(rect, "scale", Vector2(SELECT_PULSE, SELECT_PULSE), 0.2)
-	tween.tween_property(rect, "self_modulate", Color.WHITE * 1.0, 0.2)
-	tween.parallel().tween_property(rect, "scale", Vector2(1.0, 1.0), 0.2)
+	tween.tween_property(spin, "modulate", Color.WHITE * 1.1, 0.2)
+	tween.tween_property(spin, "modulate", Color.WHITE * 1.0, 0.2)
 
 
 # ─── Buy button ──────────────────────────────────────────────────────────────
@@ -392,6 +399,7 @@ func _show_purchase_display(coin_filename: String) -> void:
 		if _active_particles:
 			_active_particles.queue_free()
 			_active_particles = null
+		Spin3D.clear(purchased_rect)   # back to the flat, dimmed OWNED coin
 		purchased_rect.set_meta("is_owned", true)
 		purchased_rect.self_modulate = OWNED_DIM
 		purchased_rect.scale         = Vector2(1.0, 1.0)
@@ -492,21 +500,17 @@ func _play_flip_animation(rect: TextureRect, back_tex: Texture2D, target_tex: Te
 	if back_tex == null or target_tex == null:
 		return
 
-	rect.texture      = back_tex
-	rect.pivot_offset = rect.size / 2.0
-	rect.scale        = Vector2(1.0, 1.0)
-
-	var shrink_durations := [0.01, 0.02, 0.04, 0.06, 0.08, 0.1, 0.11, 0.12, 0.2]
-	var swaps := [target_tex, back_tex, target_tex, back_tex, target_tex, back_tex, target_tex, back_tex, target_tex]
-
+	# 3D COINS (user, 2026-11-30): the bought coin flips as a solid coin (Spin3D) - back
+	# first, nine half-turns slowing to land face up - like a gifted/rewarded coin.
+	rect.texture = target_tex
+	rect.scale   = Vector2.ONE
+	var spin := Spin3D.overlay_on(rect, target_tex, back_tex)
+	spin.angle = PI   # starts showing the back
 	var tween := create_tween()
-	for i in shrink_durations.size():
-		var d : float = shrink_durations[i]
-		tween.tween_property(rect, "scale:x", 0.0, d)
-		tween.tween_callback(rect.set.bind("texture", swaps[i]))
-		tween.tween_property(rect, "scale:x", 1.0, d)
-
+	spin.turn_to(tween, 9, true, 1.48).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	await tween.finished
+	if is_instance_valid(spin):
+		spin.spin_speed = REVEAL_SLOW_SPIN   # lands face up, then turns sloooowly
 
 
 # ─── Coin name formatting ────────────────────────────────────────────────────

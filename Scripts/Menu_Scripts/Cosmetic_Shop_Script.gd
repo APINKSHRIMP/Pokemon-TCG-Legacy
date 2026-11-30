@@ -132,6 +132,9 @@ const COSTUME_MAX_CELL := 320.0
 ## below letterboxes a square sprite inside it, exactly as the overworld gift reveal does.
 const REVEAL_SIZE      := Vector2(432.0, 594.0)
 const REVEAL_FADE      := 1.0   # seconds to fade from black to full colour
+const REVEAL_SLOW_SPIN := 0.3   # rad/s, a bought coin's turn once it has landed. TWEAKABLE.
+const REVEAL_SPIN_SPEED := 0.8  # rad/s: a bought costume's slow 3D turn (Spin3D). TWEAKABLE.
+const REVEAL_COIN_BACK  := "res://Image_Assets/Coins/Back Basic.png"
 
 ## ISSUE #163: TWEAKABLE - peak scale of the selected-item pulse. Raised from 1.02,
 ## which on a 400px sleeve was a 4px swell nobody could see. 1.10 grows a full-size
@@ -639,6 +642,7 @@ func _build_item_grid() -> void:
 ## every other shop puts a price. Dimming is done with self_modulate on the ART rect so the
 ## pill, which is also a child of the wrapper, keeps its own colour.
 func _mark_cell_owned(wrapper: Control) -> void:
+	Spin3D.clear(_art_rect(wrapper))   # back to flat before the OWNED dim
 	wrapper.set_meta("is_owned", true)
 	wrapper.modulate     = Color(1, 1, 1, 1)
 	wrapper.scale        = Vector2(1.0, 1.0)
@@ -759,6 +763,8 @@ func _deselect_item(cell: Control) -> void:
 	if _active_tween:
 		_active_tween.kill()
 		_active_tween = null
+	if is_instance_valid(cell):
+		Spin3D.clear(_art_rect(cell))   # 3D (2026-11-30): the old pick stops spinning
 	if is_instance_valid(cell) and not cell.get_meta("is_owned", false):
 		var art := _art_rect(cell)
 		if art != null:
@@ -775,6 +781,22 @@ func _apply_selected_animation(cell: Control) -> void:
 	if art == null:
 		return
 	art.self_modulate = Color.WHITE
+	# 3D COINS/COSTUMES (user, 2026-11-30): a picked coin or costume spins slowly on the spot
+	# (Spin3D) instead of growing and shrinking, as in the Coin Case / Costume screen. The
+	# glow pulses on the overlay (the art's self_modulate is what hides its flat drawing).
+	var kind := String(cell.get_meta("item_kind", shop_kind))
+	if (kind == KIND_COIN or kind == KIND_COSTUME) and art.texture != null:
+		var spin := Spin3D.overlay_on(art, art.texture,
+				load(REVEAL_COIN_BACK) as Texture2D if kind == KIND_COIN else null,
+				"average" if kind == KIND_COIN else "darken")
+		spin.spin_speed = REVEAL_SPIN_SPEED
+		cell.scale = Vector2.ONE
+		var glow := create_tween()
+		glow.set_loops()
+		_active_tween = glow
+		glow.tween_property(spin, "modulate", Color.WHITE * 1.1, 0.2)
+		glow.tween_property(spin, "modulate", Color.WHITE * 1.0, 0.2)
+		return
 	var tween := create_tween()
 	tween.set_loops()
 	_active_tween = tween
@@ -932,7 +954,7 @@ func _show_purchase_display(item_name: String, kind: String, display_name: Strin
 	UIKit.style_button(ok_btn, "good")
 	overlay_layer.add_child(ok_btn)
 
-	await _play_fadein(item_rect, label)
+	await _play_fadein(item_rect, label, kind)
 	ok_btn.visible = true
 	_reveal_ok_btn = ok_btn   # _input() presses this from the keyboard
 
@@ -972,9 +994,25 @@ func _show_purchase_display(item_name: String, kind: String, display_name: Strin
 ## The overworld version holds fully black for half a second before starting, which on a
 ## black dim overlay is just half a second of nothing — the item is invisible until the
 ## fade begins. Dropped here: the tween starts on the same frame the rect is spawned.
-func _play_fadein(rect: TextureRect, label: Label) -> void:
+func _play_fadein(rect: TextureRect, label: Label, kind: String = "") -> void:
 	if rect == null or not is_instance_valid(rect):
 		return
+	# 3D COINS/COSTUMES (user, 2026-11-30): match the gift/reward screens. A coin flips as a
+	# solid coin from its back; a costume fades up from black while spinning as a thin cut-out.
+	if kind == KIND_COIN and rect.texture != null:
+		label.modulate = Color(1, 1, 1, 0)
+		var spin := Spin3D.overlay_on(rect, rect.texture, load(REVEAL_COIN_BACK) as Texture2D)
+		spin.angle = PI
+		var flip := create_tween()
+		spin.turn_to(flip, 9, true, GameState.item_time(1.48)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		if is_instance_valid(label):
+			flip.parallel().tween_property(label, "modulate", Color(1, 1, 1, 1), GameState.item_time(REVEAL_FADE))
+		await flip.finished
+		if is_instance_valid(spin):
+			spin.spin_speed = REVEAL_SLOW_SPIN   # lands face up, then turns sloooowly
+		return
+	if kind == KIND_COSTUME and rect.texture != null:
+		Spin3D.overlay_on(rect, rect.texture, null, "darken").spin_speed = REVEAL_SPIN_SPEED
 	rect.modulate  = Color(0, 0, 0, 1)   # fully black, opaque
 	label.modulate = Color(1, 1, 1, 0)
 

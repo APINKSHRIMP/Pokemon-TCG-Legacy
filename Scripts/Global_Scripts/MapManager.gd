@@ -3521,10 +3521,12 @@ func _show_gift_display(text: String, image_paths: Array, kind: String) -> void:
 		var uid: String = sr["card_uid"]
 		match kind:
 			"coin":
-				_play_flip_animation(rect_ref, _coinback_texture, rect_ref.texture)
+				_play_coin_flip_3d(rect_ref, _coinback_texture, rect_ref.texture)
 			"card":
 				_play_card_flip_with_holo(rect_ref, _cardback_texture, rect_ref.texture, uid)
-			"costume", "sleeve", "item", "pack":
+			"costume":
+				_play_costume_fadein(rect_ref, true)
+			"sleeve", "item", "pack":
 				_play_costume_fadein(rect_ref)
 			"card_fly":
 				var i: int = spawned_rects.find(sr)
@@ -3591,6 +3593,12 @@ func _finalize_gift_reveal() -> void:
 	for f in _gift_reveal_finals:
 		var rect = f["rect"]
 		if rect != null and is_instance_valid(rect):
+			# 3D COINS: a skipped coin flip drops its spinning overlay and shows the flat face.
+			if f.get("spin3d", false):
+				Spin3D.clear(rect)
+			# 3D CARDS: a skipped card flip lands face up and keeps its slow turn.
+			if f.get("spin3d_card", false) and Spin3D.on(rect) != null:
+				Spin3D.on(rect).settle_spinning(GIFT_CARD_SPIN_SPEED)
 			if f["texture"] != null:
 				rect.texture = f["texture"]
 			rect.scale = Vector2(1.0, 1.0)
@@ -3671,10 +3679,53 @@ func _play_flip_animation(rect: TextureRect, back_tex: Texture2D, target_tex: Te
 
 	await tween.finished
 
+# 3D COINS (user, 2026-11-30): the gifted coin flips as a solid coin - a Spin3D overlay
+# turning about its vertical axis from the back to the front, fast then easing to a stop
+# (the same ~9 half-turns and total time as the old squash flip). Then the overlay goes
+# and the plain rect shows the face, identical at rest.
+const GIFT_COSTUME_SPIN_SPEED := 0.8   # rad/s, a gifted costume's slow turn. TWEAKABLE.
+
+func _play_coin_flip_3d(rect: TextureRect, back_tex: Texture2D, target_tex: Texture2D) -> void:
+	if rect == null or not is_instance_valid(rect) or back_tex == null or target_tex == null:
+		return
+	rect.texture = target_tex
+	rect.scale = Vector2.ONE
+	_gift_reveal_finals.append({"rect": rect, "texture": target_tex, "modulate": Color(1, 1, 1, 1), "spin3d_card": true})
+	var spin := Spin3D.overlay_on(rect, target_tex, back_tex)
+	spin.angle = PI   # starts showing the back
+	var tween := create_tween()
+	_gift_reveal_tweens.append(tween)   # ISSUE #34: killable on skip
+	spin.turn_to(tween, 9, true, GameState.item_time(1.48)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	await tween.finished
+	# Lands face up and keeps turning, sloooowly, while it is shown (user, 2026-11-30).
+	if is_instance_valid(spin):
+		spin.spin_speed = GIFT_CARD_SPIN_SPEED
+
 # Card-specific wrapper: runs the flip, then if the card is a Rare Holo,
 # starts the holo sparkle particle effect (same one Pack_Purchase uses).
+## 3D CARDS (user, 2026-11-30): a gifted card flips as a thin solid card (Spin3D "card" edge:
+## a hairline in its frame's colour) - back first, the same ~9 half-turns easing out - and
+## then KEEPS turning, super slowly, for as long as it is on screen. A skip lands it face up
+## still drifting round (_finalize_gift_reveal -> settle_spinning).
+const GIFT_CARD_SPIN_SPEED := 0.3   # rad/s, the landed card's slow turn (~21s a turn). TWEAKABLE.
+
+func _play_card_flip_3d(rect: TextureRect, back_tex: Texture2D, card_tex: Texture2D) -> void:
+	if rect == null or not is_instance_valid(rect) or back_tex == null or card_tex == null:
+		return
+	rect.texture = card_tex
+	rect.scale = Vector2.ONE
+	_gift_reveal_finals.append({"rect": rect, "texture": card_tex, "modulate": Color(1, 1, 1, 1), "spin3d_card": true})
+	var spin := Spin3D.overlay_on(rect, card_tex, back_tex, "card")
+	spin.angle = PI
+	var tween := create_tween()
+	_gift_reveal_tweens.append(tween)   # ISSUE #34: killable on skip
+	spin.turn_to(tween, 9, true, GameState.item_time(1.48)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	await tween.finished
+	if is_instance_valid(spin):
+		spin.spin_speed = GIFT_CARD_SPIN_SPEED
+
 func _play_card_flip_with_holo(rect: TextureRect, back_tex: Texture2D, card_tex: Texture2D, card_uid: String) -> void:
-	await _play_flip_animation(rect, back_tex, card_tex)
+	await _play_card_flip_3d(rect, back_tex, card_tex)
 	if rect == null or not is_instance_valid(rect):
 		return
 	# Check rarity post-flip
@@ -3703,11 +3754,17 @@ func _fly_in_stacked(node: Control, from: Vector2, to: Vector2, duration: float,
 	return move
 
 
-func _play_costume_fadein(rect: TextureRect) -> void:
+func _play_costume_fadein(rect: TextureRect, spin_3d: bool = false) -> void:
 	if rect == null or not is_instance_valid(rect):
 		return
 	# ISSUE #34: register final state for skip.
 	_gift_reveal_finals.append({"rect": rect, "texture": rect.texture, "modulate": Color(1, 1, 1, 1)})
+	# 3D COSTUMES (user, 2026-11-30): a gifted costume spins slowly on the spot as a thin cut-out
+	# (mirrored back, darkened edge) the whole time it is shown, fading up from black as before.
+	# Lives on the rect, so it goes when the gift display is freed.
+	if spin_3d:
+		var spin := Spin3D.overlay_on(rect, rect.texture, null, "darken")
+		spin.spin_speed = GIFT_COSTUME_SPIN_SPEED
 	rect.modulate = Color(0, 0, 0, 1)  # fully black, opaque
 	await get_tree().create_timer(GameState.item_time(0.5)).timeout
 	if rect == null or not is_instance_valid(rect):
@@ -4361,22 +4418,25 @@ func _coinflip_launch_one(rect: TextureRect, landed_heads: bool, flight: float) 
 	var heads_tex: Texture2D = load(COINFLIP_HEADS_PATH)
 	var tails_tex: Texture2D = _coinback_texture
 	var start_y: float = rect.position.y
-	var half_flip: float = flight / float(COINFLIP_SPINS * 2)
 
 	var pos_tween := create_tween()
 	pos_tween.tween_property(rect, "position:y", start_y - COINFLIP_ARC_HEIGHT, flight / 2.0).set_ease(Tween.EASE_OUT)
 	pos_tween.tween_property(rect, "position:y", start_y, flight / 2.0).set_ease(Tween.EASE_IN)
 
+	# 3D COINS (user, 2026-11-30): the coin tumbles end over end as a solid coin (Spin3D, horizontal
+	# axis) through the same COINFLIP_SPINS half-turns, landing on its rolled face.
+	var spin := Spin3D.overlay_on(rect, heads_tex, tails_tex, "average", true)
+	# A retry launches from whatever face the last go left up - a tails coin must not
+	# blink to heads as it takes off.
+	spin.angle = 0.0 if rect.texture == heads_tex else PI
+	print("ISSUE #534 FIX ACTIVE: coin re-flip starts from its shown face (", "heads" if spin.angle == 0.0 else "tails", ")")
 	var flip_tween := create_tween()
-	var faces := [tails_tex, heads_tex]
-	for i in COINFLIP_SPINS:
-		flip_tween.tween_property(rect, "scale:y", 0.0, half_flip)
-		flip_tween.tween_callback(rect.set.bind("texture", faces[i % 2]))
-		flip_tween.tween_property(rect, "scale:y", 1.0, half_flip)
+	spin.turn_to(flip_tween, COINFLIP_SPINS, landed_heads, flight)
 
 	await flip_tween.finished
 	if rect == null or not is_instance_valid(rect):
 		return
+	Spin3D.clear(rect)
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_coin_land_sound)
 
 	# The spin ends on whichever face the parity landed on, so the result face is

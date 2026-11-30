@@ -27,10 +27,10 @@ const ART_DIR := "res://Image_Assets/Theme_Decks/"
 
 ## TWEAKABLES
 const DEPTH_SHARE := 0.27       # box depth as a share of its width (theme deck boxes are slim)
-const SPIN_SPEED := 0.9         # rad/s for boxes with a back
+const SPIN_SPEED := 0.45        # rad/s for boxes with a back
 const TILT := -0.2              # rad tipped toward the camera so the top shows
 const WOBBLE := 0.42            # rad each way for backless (EX) boxes (~24 degrees)
-const WOBBLE_SPEED := 1.3       # rad/s through the wobble's sine
+const WOBBLE_SPEED := 0.65      # rad/s through the wobble's sine
 const CAM_DIST := 2.75
 const CAM_FOV := 28.0
 const SIDE_SHADE := 0.72        # side panels are a touch darker than the faces

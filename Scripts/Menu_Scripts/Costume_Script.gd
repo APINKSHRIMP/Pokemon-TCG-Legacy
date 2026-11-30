@@ -30,6 +30,8 @@ var SPRITE_SEPARATION_V  := SPRITE_SEPARATION_BASE
 const SPRITE_FIT         := 0.84
 ## ISSUE #163: TWEAKABLE - peak scale of the selected-costume pulse.
 const SELECT_PULSE       := 1.2
+## 3D COSTUMES: how fast the picked costume turns (rad/s). TWEAKABLE.
+const SELECT_SPIN_SPEED := 0.8
 
 # Inset of the grid inside the band between the two chrome bars, and the fixed
 # width of the owned-only toggle so it does not resize between its two labels.
@@ -481,6 +483,7 @@ func _deselect_character(rect: Control) -> void:
 		_active_tween.kill()
 		_active_tween = null
 	_costume_art(rect).modulate = Color(0.8, 0.8, 0.8)
+	Spin3D.clear(_costume_art(rect))   # 3D COSTUMES: the old pick stops spinning
 	rect.scale        = Vector2(1.0, 1.0)
 	rect.pivot_offset = rect.size / 2.0
 	_remove_select_ring(rect)
@@ -525,12 +528,14 @@ func _apply_selected_animation(rect: Control) -> void:
 	rect.set_meta("select_ring", ring)
 	print("ISSUE #450 FIX ACTIVE: ring round the picked costume's box")
 
+	# 3D COSTUMES (user, 2026-11-30): instead of the grow/shrink pulse the picked costume spins on
+	# the spot as a thin cut-out - the same art mirrored on the back, a thin edge in its own darkened
+	# colours. The ring and the glow pulse stay.
+	if art is TextureRect:
+		var spin := Spin3D.overlay_on(art, (art as TextureRect).texture, null, "darken")
+		spin.spin_speed = SELECT_SPIN_SPEED
 	tween.tween_property(art, "modulate", Color.WHITE * 1.1, 0.2)
-	# ISSUE #163: grows to SELECT_PULSE, up from 1.1 - a 10% pulse was too subtle
-	# to show which costume was picked.
-	tween.parallel().tween_property(rect, "scale", Vector2(SELECT_PULSE, SELECT_PULSE), 0.2)
 	tween.tween_property(art, "modulate", Color.WHITE * 1.0, 0.2)
-	tween.parallel().tween_property(rect, "scale", Vector2(1.0, 1.0), 0.2)
 
 
 # ─── Save button state ───────────────────────────────────────────────────────

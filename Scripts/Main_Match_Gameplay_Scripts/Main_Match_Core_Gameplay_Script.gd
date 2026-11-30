@@ -7644,15 +7644,15 @@ func _flip_coin_group(n: int, flipper_is_opponent: bool) -> Array:
 		pos_tween.tween_callback(SoundManagerScript.play_sfx.bind(SoundManagerScript.SFX_coin_flip_sound))
 		pos_tween.tween_property(r, "position:y", base_y - 400, total_time / 1.5).set_ease(Tween.EASE_OUT)
 		pos_tween.tween_property(r, "position:y", base_y, total_time / 1.5).set_ease(Tween.EASE_IN)
+		# 3D COINS (user, 2026-11-30): each coin tumbles end over end as a solid coin (Spin3D on the
+		# horizontal axis), the same flip_count half-turns in the same time, landing on its result.
+		var spin := Spin3D.overlay_on(r, heads_tex, tex_tails, "average", true)
 		var flip_tween = create_tween()
 		flip_tween.tween_interval(delay)
-		var textures = [tex_tails, heads_tex]
-		for k in flip_count:
-			flip_tween.tween_property(r, "scale:y", 0.0, half_flip_time)
-			flip_tween.tween_callback(r.set.bind("texture", textures[k % 2]))
-			flip_tween.tween_property(r, "scale:y", 1.0, half_flip_time)
+		spin.turn_to(flip_tween, flip_count, landed, half_flip_time * 2.0 * flip_count)
 		flip_tween.tween_callback(func():
 			if not is_instance_valid(r): return
+			Spin3D.clear(r)
 			SoundManagerScript.play_sfx(SoundManagerScript.SFX_coin_land_sound)
 			r.texture = heads_tex if landed else tex_tails
 			r.scale.y = 1.0
@@ -7819,15 +7819,16 @@ func flip_coin(silent: bool = false, flipper_is_opponent: bool = false, counts_a
 	pos_tween.tween_property(coin, "position:y", start_y - 400, total_time / 1.5).set_ease(Tween.EASE_OUT)
 	pos_tween.tween_property(coin, "position:y", start_y, total_time / 1.5).set_ease(Tween.EASE_IN)
 
-	# Flip tween: squish scale.y to 0, swap texture, unsquish back to 1
+	# 3D COINS (user, 2026-11-30): the coin tumbles end over end as a solid coin - a Spin3D overlay
+	# turning about the horizontal axis (the old flip squashed scale.y), the same flip_count half-turns
+	# in the same time, landing on the result. The overlay goes once it lands; the rect shows the face.
+	coin.scale.y = 1.0
+	var spin := Spin3D.overlay_on(coin, heads_tex, tex_tails, "average", true)
 	var flip_tween = create_tween()
-	var textures = [tex_tails, heads_tex]
-	for i in flip_count:
-		flip_tween.tween_property(coin, "scale:y", 0.0, half_flip_time)
-		flip_tween.tween_callback(coin.set.bind("texture", textures[i % 2]))
-		flip_tween.tween_property(coin, "scale:y", 1.0, half_flip_time)
+	spin.turn_to(flip_tween, flip_count, result, half_flip_time * 2.0 * flip_count)
 
 	await flip_tween.finished
+	Spin3D.clear(coin)
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_coin_land_sound)
 
 	# Set the final coin face to match the actual result
