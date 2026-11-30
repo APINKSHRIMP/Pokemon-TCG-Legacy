@@ -12,6 +12,12 @@ var PLAYER_DECKS_FOLDER: String:
 ## Debug mode only: where "Save as opponent deck" / "Load opponent deck" read and write.
 ## Written into res://, so this only sticks when running from the editor.
 const OPPONENT_DECKS_FOLDER := "res://NPC_and_Opponent_Data/Opponent_Deck_Data/"
+## Debug mode only: "Load theme deck" reads the official theme deck recipes from here.
+## One sub-folder per set (named after the set's set_name in Set_ID_Names_Dictionary.json,
+## e.g. "Rocket"), each holding "<Deck Name>.json" plus its box art "<Deck Name>.png".
+## READ ONLY: nothing on this screen ever writes here - Save goes to the player's decks and
+## "Save as opponent deck" to OPPONENT_DECKS_FOLDER, so the recipes can't be overwritten.
+const THEME_DECKS_FOLDER := "res://NPC_and_Opponent_Data/Theme_Decks/"
 
 # ── Chrome geometry (UI overhaul) ────────────────────────────────────────────
 # TWEAKABLE. The sidebar keeps its authored x band (1690..1916); only the grid and
@@ -339,6 +345,7 @@ const SEARCH_PREWARM_NOW := 60
 # Debug mode only (built in code, null otherwise): save/load straight to Opponent_Deck_Data.
 var _save_opp_btn : Button = null
 var _load_opp_btn : Button = null
+var _load_theme_btn : Button = null
 
 # Energy icon TextureRects in the scene — these show the current style's images
 @onready var grass_energy_icon     : TextureRect = $"ENERGY SECTION"/"ENERGY ICONS"/grass_energy_icon
@@ -560,7 +567,7 @@ func _compute_layout() -> void:
 ## Everything built in the sidebar band follows the right edge on a live resize
 ## (UIKit.follow_screen); the deck tools follow the bottom-right corner.
 func _pin_sidebar() -> void:
-	var tools: Array = [view_deck_btn, load_btn, empty_btn, _load_opp_btn, change_energy_btn]
+	var tools: Array = [view_deck_btn, load_btn, empty_btn, _load_opp_btn, _load_theme_btn, change_energy_btn]
 	for child in get_children():
 		if child is Control and (child as Control).position.x >= SIDE_X - 2.0:
 			UIKit.follow_screen(child as Control,
@@ -666,6 +673,11 @@ func _build_chrome() -> void:
 		add_child(_load_opp_btn)
 		_load_opp_btn.pressed.connect(_on_load_deck_pressed.bind(true))
 		tools.insert(1, _load_opp_btn)
+		_load_theme_btn = Button.new()
+		_load_theme_btn.text = "Load theme deck"
+		add_child(_load_theme_btn)
+		_load_theme_btn.pressed.connect(_on_load_deck_pressed.bind(false, true))
+		tools.insert(2, _load_theme_btn)
 	# Energy styles: the button only appears once the player owns a style beyond the Base Set floor -
 	# today that means the CHT.All_Energy_Styles cheat (user, 2026-11-16), later whatever grants
 	# them in play. It joins the top of the tool stack, restyled like the rest.
@@ -3859,6 +3871,8 @@ func _set_ui_visibility(visible_flag: bool) -> void:
 		nodes_to_toggle.append(_save_opp_btn)
 	if _load_opp_btn != null:
 		nodes_to_toggle.append(_load_opp_btn)
+	if _load_theme_btn != null:
+		nodes_to_toggle.append(_load_theme_btn)
 	if _energy_style_btn_shown:
 		nodes_to_toggle.append(change_energy_btn)
 
@@ -4065,6 +4079,7 @@ func _refresh_save_button() -> void:
 # dead band that used to sit under Load/Cancel is gone — the deck list carries SIZE_EXPAND_FILL now,
 # so leftover height goes into the list rather than pooling at the bottom of the panel.
 const LOAD_PANEL_W      := 700.0
+const THEME_BOX_W       := 420.0  # extra panel width for the Load theme deck popup's 3D box
 const LOAD_PANEL_H      := 680.0
 const LOAD_MARGIN_SIDE  := 40     # black space either side of every button
 const LOAD_MARGIN_TOP   := 34     # black space above "Load a Deck"
@@ -4375,29 +4390,31 @@ func _delete_deck(deck_name: String) -> void:
 ## `from_opponents` (debug "Load opponent deck" button) lists Opponent_Deck_Data
 ## instead, with no rename/delete buttons, and does not make the loaded deck the
 ## player's active deck.
-func _on_load_deck_pressed(from_opponents: bool = false) -> void:
+## `from_theme` (debug "Load theme deck" button) lists THEME_DECKS_FOLDER's set sub-folders
+## in set order (Base first, then Jungle, ... EX Power Keepers), each under a set heading.
+## Like opponent decks it never becomes the active deck, and it loads UNSAVED so the
+## player can Save it straight away as their own deck (or Save as opponent deck).
+func _on_load_deck_pressed(from_opponents: bool = false, from_theme: bool = false) -> void:
 	# Prevent opening multiple popups
 	if load_popup != null:
 		return
 
 	var folder := OPPONENT_DECKS_FOLDER if from_opponents else PLAYER_DECKS_FOLDER
 
-	# Read all .json files from the decks folder
-	var deck_files : Array = []
-	var dir := DirAccess.open(folder)
-	if dir == null:
-		push_error("DeckBuild: cannot open " + folder)
-		return
-	dir.list_dir_begin()
-	var fname := dir.get_next()
-	while fname != "":
-		if not dir.current_is_dir() and fname.ends_with(".json"):
-			deck_files.append(fname.trim_suffix(".json"))
-		fname = dir.get_next()
-	dir.list_dir_end()
-	deck_files.sort()
+	# One entry per deck: {name, folder, header}. `header` is the set name for theme decks
+	# (a heading row is drawn whenever it changes) and "" otherwise.
+	var deck_entries : Array = []
+	if from_theme:
+		deck_entries = _list_theme_decks()
+	else:
+		var deck_files : Array = _list_deck_jsons(folder)
+		if deck_files.is_empty() and DirAccess.open(folder) == null:
+			push_error("DeckBuild: cannot open " + folder)
+			return
+		for deck_file in deck_files:
+			deck_entries.append({"name": deck_file, "folder": folder, "header": ""})
 
-	if deck_files.is_empty():
+	if deck_entries.is_empty():
 		return
 
 	# ── Build the popup UI ──
@@ -4416,14 +4433,16 @@ func _on_load_deck_pressed(from_opponents: bool = false) -> void:
 	# Main panel — centered on screen. ISSUE #155: wider (500 -> LOAD_PANEL_W) and slightly taller
 	# (600 -> LOAD_PANEL_H).
 	var panel := UIKit.make_modal_panel()
-	panel.custom_minimum_size = Vector2(LOAD_PANEL_W, LOAD_PANEL_H)
+	# Theme decks: the panel widens to fit the turning 3D box beside the list.
+	var panel_w : float = LOAD_PANEL_W + (THEME_BOX_W if from_theme else 0.0)
+	panel.custom_minimum_size = Vector2(panel_w, LOAD_PANEL_H)
 	panel.anchor_left   = 0.5
 	panel.anchor_top    = 0.5
 	panel.anchor_right  = 0.5
 	panel.anchor_bottom = 0.5
-	panel.offset_left   = -LOAD_PANEL_W * 0.5
+	panel.offset_left   = -panel_w * 0.5
 	panel.offset_top    = -LOAD_PANEL_H * 0.5
-	panel.offset_right  = LOAD_PANEL_W * 0.5
+	panel.offset_right  = panel_w * 0.5
 	panel.offset_bottom = LOAD_PANEL_H * 0.5
 	load_popup.add_child(panel)
 
@@ -4445,7 +4464,7 @@ func _on_load_deck_pressed(from_opponents: bool = false) -> void:
 
 	# Title
 	var title_label := Label.new()
-	title_label.text = "Load an Opponent Deck" if from_opponents else "Load a Deck"
+	title_label.text = "Load a Theme Deck" if from_theme else ("Load an Opponent Deck" if from_opponents else "Load a Deck")
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_label.add_theme_font_size_override("font_size", LOAD_TITLE_FONT)
 	vbox.add_child(title_label)
@@ -4458,7 +4477,20 @@ func _on_load_deck_pressed(from_opponents: bool = false) -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.vertical_scroll_mode   = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.follow_focus = true   # the D-pad scrolls a long deck list along with the cursor
-	vbox.add_child(scroll)
+	# Theme decks: [list | 3D box], the box showing whichever deck is selected or focused.
+	var theme_box : ThemeDeckBox3D = null
+	if from_theme:
+		var split := HBoxContainer.new()
+		split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		split.add_theme_constant_override("separation", 16)
+		vbox.add_child(split)
+		split.add_child(scroll)
+		theme_box = ThemeDeckBox3D.new()
+		theme_box.custom_minimum_size = Vector2(THEME_BOX_W - 16.0, 0)
+		theme_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		split.add_child(theme_box)
+	else:
+		vbox.add_child(scroll)
 
 	var list_vbox := VBoxContainer.new()
 	list_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -4470,10 +4502,19 @@ func _on_load_deck_pressed(from_opponents: bool = false) -> void:
 	# but Strings by value — so a plain String variable updated in one lambda
 	# would not be visible to another lambda. The Dictionary acts as a shared
 	# mutable container that both lambdas can read and write.
-	var selection := {"deck_name": "", "button": null}
+	var selection := {"deck_name": "", "folder": folder, "button": null}
 
 	# One row per deck: the name button, then a square delete button (ISSUE #155).
-	for deck_name in deck_files:
+	var last_header := ""
+	for entry in deck_entries:
+		var deck_name : String = entry["name"]
+		var deck_folder : String = entry["folder"]
+		if entry["header"] != "" and entry["header"] != last_header:
+			last_header = entry["header"]
+			var heading := Label.new()
+			heading.text = last_header
+			UIKit.style_label(heading, "small_label", "field_mute", LOAD_ROW_FONT)
+			list_vbox.add_child(heading)
 		var row := HBoxContainer.new()
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_theme_constant_override("separation", 8)
@@ -4496,10 +4537,15 @@ func _on_load_deck_pressed(from_opponents: bool = false) -> void:
 				UIKit.style_button(btn, "selected")
 				selection["button"] = btn
 				selection["deck_name"] = deck_name
+				selection["folder"] = deck_folder
+				if theme_box != null:
+					theme_box.show_deck(entry["set_id"], deck_name)
 		)
+		if theme_box != null:
+			btn.focus_entered.connect(func(): theme_box.show_deck(entry["set_id"], deck_name))
 		row.add_child(btn)
 		# Rename/delete act on PLAYER_DECKS_FOLDER only.
-		if not from_opponents:
+		if not from_opponents and not from_theme:
 			row.add_child(_make_rename_deck_button(deck_name))
 			row.add_child(_make_delete_deck_button(deck_name))
 
@@ -4518,11 +4564,12 @@ func _on_load_deck_pressed(from_opponents: bool = false) -> void:
 		func():
 			if selection["deck_name"] != "":
 				var chosen_name : String = selection["deck_name"]
+				var chosen_folder : String = selection["folder"]
 				_close_load_popup()
 				# Load the chosen deck
 				current_deck_name = chosen_name
 				deck_name_edit.text = chosen_name.replace("_", " ")
-				_load_deck(chosen_name, folder)
+				_load_deck(chosen_name, chosen_folder)
 				_update_deck_count_label()
 
 				# Detect which energy style this deck uses by checking
@@ -4541,12 +4588,16 @@ func _on_load_deck_pressed(from_opponents: bool = false) -> void:
 				# Treat the loaded deck as already saved and active —
 				# write it as the player's active deck in player_data.json.
 				# An opponent deck has no player file, so it never becomes active.
-				if not from_opponents:
+				if not from_opponents and not from_theme:
 					_save_player_data(chosen_name)
 
 				# Snapshot for dirty-tracking so save button stays disabled
 				# until the player actually makes a change
 				_snapshot_deck_state()
+				# A theme deck isn't one of the player's decks yet, so it loads UNSAVED:
+				# Save works straight away (into the player's decks, never back over the recipe).
+				if from_theme:
+					_saved_deck_name = ""
 				_refresh_save_button()
 	)
 	btn_row.add_child(load_confirm_btn)
@@ -4565,6 +4616,52 @@ func _close_load_popup() -> void:
 	if load_popup != null:
 		load_popup.queue_free()
 		load_popup = null
+
+
+## Deck file names (no ".json") in `folder`, sorted. Empty if the folder can't be opened.
+func _list_deck_jsons(folder: String) -> Array:
+	var out : Array = []
+	var dir := DirAccess.open(folder)
+	if dir == null:
+		return out
+	dir.list_dir_begin()
+	var fname := dir.get_next()
+	while fname != "":
+		if not dir.current_is_dir() and fname.ends_with(".json"):
+			out.append(fname.trim_suffix(".json"))
+		fname = dir.get_next()
+	dir.list_dir_end()
+	out.sort_custom(func(a, b): return a.naturalnocasecmp_to(b) < 0)
+	return out
+
+
+## Every theme deck as {name, folder, header}: set folders in set_list order (Base, Jungle,
+## Fossil, Rocket, ... EX Power Keepers - any folder not in set_list goes last), decks
+## alphabetical inside each set.
+func _list_theme_decks() -> Array:
+	var set_rank : Dictionary = {}
+	var set_ids : Dictionary = {}   # set_name -> set_id, for the box art's "<set_id>_<Deck Name>.png"
+	for i in range(set_list.size()):
+		set_rank[str(set_list[i]["set_name"])] = i
+		set_ids[str(set_list[i]["set_name"])] = str(set_list[i]["set_id"])
+	var sets : Array = []
+	var dir := DirAccess.open(THEME_DECKS_FOLDER)
+	if dir == null:
+		push_error("DeckBuild: cannot open " + THEME_DECKS_FOLDER)
+		return []
+	for sub in dir.get_directories():
+		sets.append(sub)
+	sets.sort_custom(func(a, b):
+		var ra : int = set_rank.get(a, 9999)
+		var rb : int = set_rank.get(b, 9999)
+		return ra < rb if ra != rb else a < b)
+	var out : Array = []
+	for set_name in sets:
+		var sub_folder : String = THEME_DECKS_FOLDER + set_name + "/"
+		for deck_name in _list_deck_jsons(sub_folder):
+			out.append({"name": deck_name, "folder": sub_folder, "header": set_name,
+					"set_id": set_ids.get(set_name, "")})
+	return out
 
 
 # ============================================================

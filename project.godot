@@ -51,7 +51,6 @@ stripe_clock={
 "type": "float",
 "value": -1.0
 }
-
 tod_red={
 "type": "vec4",
 "value": Vector4(1, 0, 0, 0)

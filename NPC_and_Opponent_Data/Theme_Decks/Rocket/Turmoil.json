@@ -1,0 +1,70 @@
+[
+	{
+		"count": 12,
+		"id": "base1-100"
+	},
+	{
+		"count": 12,
+		"id": "base1-102"
+	},
+	{
+		"count": 4,
+		"id": "base1-26"
+	},
+	{
+		"count": 3,
+		"id": "base1-53"
+	},
+	{
+		"count": 4,
+		"id": "base1-63"
+	},
+	{
+		"count": 2,
+		"id": "base1-81"
+	},
+	{
+		"count": 3,
+		"id": "base1-91"
+	},
+	{
+		"count": 3,
+		"id": "base1-94"
+	},
+	{
+		"count": 3,
+		"id": "base2-60"
+	},
+	{
+		"count": 1,
+		"id": "base3-11"
+	},
+	{
+		"count": 2,
+		"id": "base3-56"
+	},
+	{
+		"count": 1,
+		"id": "base5-3"
+	},
+	{
+		"count": 2,
+		"id": "base5-33"
+	},
+	{
+		"count": 3,
+		"id": "base5-46"
+	},
+	{
+		"count": 2,
+		"id": "base5-73"
+	},
+	{
+		"count": 2,
+		"id": "base5-74"
+	},
+	{
+		"count": 1,
+		"id": "base5-83"
+	}
+]
