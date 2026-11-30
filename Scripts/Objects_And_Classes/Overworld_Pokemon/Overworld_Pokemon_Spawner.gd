@@ -27,6 +27,8 @@ const GROUP := "pokemon_spawner"
 
 ## The walker template is preloaded rather than named by class_name (the class-cache trap).
 const WalkerScript := preload("res://Scripts/Objects_And_Classes/Overworld_Pokemon/Pokemon_Walker.gd")
+## Same for the bird flock template.
+const FlockBirdScript := preload("res://Scripts/Objects_And_Classes/Overworld_Pokemon/Pokemon_Bird_Flock.gd")
 
 ## Template name -> a fresh node of its behaviour script, or null for an unknown
 ## name. (A match, not a const Dictionary: class names are not constant expressions.)
@@ -40,6 +42,7 @@ static func make_pokemon(template: String) -> OverworldPokemon:
 		"surfacing":    return PokemonSurfacer.new()
 		"static":       return PokemonStatic.new()
 		"walker":       return WalkerScript.new()
+		"bird_flock":   return FlockBirdScript.new()
 		"fish_tank":    return PokemonFishTank.new()
 	return null
 
@@ -115,6 +118,16 @@ const TANK_MIN_SEPARATION := 24.0
 ## Where a tank's fish draw when the map has no tank glass at all: above the ground,
 ## below most things. Only a tank placed on a map with no FishTankFront reaches this.
 const TANK_FALLBACK_Z := 1
+## BIRD FLOCKS. The members stand within this radius of the spawn point (world px):
+## FLOCK_SPREAD_BASE plus FLOCK_SPREAD_PER_BIRD for every bird, so a big flock spreads
+## wider. A bird may hop up to FLOCK_ROAM_EXTRA beyond it.
+const FLOCK_SPREAD_BASE := 8.0
+const FLOCK_SPREAD_PER_BIRD := 4.0
+const FLOCK_ROAM_EXTRA := 12.0
+## How far apart two birds would rather start, and spots tried per bird before taking the
+## least crowded.
+const FLOCK_MIN_SEPARATION := 16.0
+const FLOCK_PLACE_ATTEMPTS := 12
 # -----------------------------------------------------------------------------
 
 var map_data: String = ""
@@ -128,6 +141,9 @@ var _timers: Dictionary = {}
 ## tank point id -> the fish it put out. Kept apart from _live because a tank has many
 ## Pokémon out at once and they are not children of this node.
 var _tanks: Dictionary = {}
+## bird flock point id -> every bird it put out. The first one is also in _live (so the
+## marker, the elbow-room check and respawn see the point as "out"); the rest are only here.
+var _flocks: Dictionary = {}
 var _flyer_timer: float = 0.0
 ## Seconds since the last flock spawned, for the guaranteed flock.
 var _since_last_flock: float = 0.0
@@ -210,6 +226,9 @@ func clear_pokemon() -> void:
 	for id in _tanks.keys():
 		_clear_tank(str(id))
 	_tanks.clear()
+	for id in _flocks.keys():
+		_clear_flock(str(id))
+	_flocks.clear()
 	_live.clear()
 	_flyers.clear()
 
@@ -292,6 +311,8 @@ func respawn_point(id: String) -> void:
 	var existing = _live.get(id)
 	_live.erase(id)
 	_remove_pokemon(existing)
+	# A flock goes all together, not just the bird the point counts as "out".
+	_clear_flock(id)
 	var point := OverworldPokemonData.find_point(doc, id)
 	if point.is_empty() or OverworldPokemonData.NON_SPAWNING_TEMPLATES.has(str(point.get("template", ""))):
 		return
@@ -327,11 +348,81 @@ func _spawn_at(point: Dictionary, config: Dictionary) -> OverworldPokemon:
 	pokemon.can_cry = OverworldPokemonData.CRY_TEMPLATES.has(template)
 	var id := str(point.get("id", ""))
 	pokemon.gone.connect(_on_pokemon_gone.bind(id))
+	# A bird flock: this one is the first of the flock, standing at the first of the spots
+	# rather than bang on the point; the rest are put out by _spawn_flock below.
+	var flock_spots: Array[Vector2] = []
+	var flock: Array = []
+	var flock_radius := 0.0
+	if template == OverworldPokemonData.BIRD_FLOCK_TEMPLATE:
+		var size := OverworldPokemonData.flock_size(row)
+		flock_radius = FLOCK_SPREAD_BASE + FLOCK_SPREAD_PER_BIRD * size
+		flock_spots = _flock_spots(spawn_pos, flock_radius, size)
+		_join_flock(pokemon, flock, spawn_pos, flock_radius)
 	# A point with `in_tank` goes behind the glass of whichever tank it stands in,
 	# instead of into the spawner -- a bug in a tree, or an idle Pokemon, in an aquarium.
-	_place_pokemon(pokemon, point, spawn_pos)
+	_place_pokemon(pokemon, point, flock_spots[0] if not flock_spots.is_empty() else spawn_pos)
 	_live[id] = pokemon
+	if not flock_spots.is_empty():
+		_spawn_flock(id, point, species, flock, flock_spots, spawn_pos, flock_radius)
 	return pokemon
+
+
+# ============================================================
+# BIRD FLOCKS
+# ============================================================
+
+## The rest of a flock, after the first bird (already placed by _spawn_at, and already in
+## `flock`). Same species, each with its own shiny roll; all of them share `flock`.
+func _spawn_flock(id: String, point: Dictionary, species: String, flock: Array,
+		spots: Array[Vector2], centre: Vector2, radius: float) -> void:
+	for i in range(1, spots.size()):
+		var bird := make_pokemon(OverworldPokemonData.BIRD_FLOCK_TEMPLATE)
+		bird.configure(species, point)
+		bird.shiny = OverworldPokemonData.roll_shiny()
+		bird.size_scale = OverworldPokemonData.species_scale(species)
+		bird.can_cry = OverworldPokemonData.CRY_TEMPLATES.has(OverworldPokemonData.BIRD_FLOCK_TEMPLATE)
+		_join_flock(bird, flock, centre, radius)
+		_place_pokemon(bird, point, spots[i])
+	_flocks[id] = flock
+
+
+## Set a bird up as a member of `flock` before it goes into the world (its _template_ready
+## reads home). Netted or otherwise gone, it drops out of the list.
+func _join_flock(bird: OverworldPokemon, flock: Array, centre: Vector2, radius: float) -> void:
+	bird.set("flock", flock)
+	bird.set("home", centre)
+	bird.set("roam_radius", radius + FLOCK_ROAM_EXTRA)
+	flock.append(bird)
+	bird.gone.connect(func(_b: OverworldPokemon): flock.erase(bird))
+
+
+## Where each of `count` birds starts: spread inside `radius` of `centre`, each the
+## least crowded of a few random tries.
+func _flock_spots(centre: Vector2, radius: float, count: int) -> Array[Vector2]:
+	var spots: Array[Vector2] = []
+	for i in count:
+		var best := centre
+		var best_gap := -1.0
+		for attempt in FLOCK_PLACE_ATTEMPTS:
+			var candidate := centre + Vector2.from_angle(randf() * TAU) * radius * sqrt(randf())
+			var gap := INF
+			for other in spots:
+				gap = minf(gap, candidate.distance_to(other))
+			if gap >= FLOCK_MIN_SEPARATION:
+				best = candidate
+				break
+			if gap > best_gap:
+				best_gap = gap
+				best = candidate
+		spots.append(best.round())
+	return spots
+
+
+func _clear_flock(id: String) -> void:
+	# A copy: removing a bird fires `gone`, which erases it from the live list.
+	for bird in (_flocks.get(id, []) as Array).duplicate():
+		_remove_pokemon(bird)
+	_flocks.erase(id)
 
 
 ## True if a Pokémon of the same kind is already out within GROUND_SPACING of

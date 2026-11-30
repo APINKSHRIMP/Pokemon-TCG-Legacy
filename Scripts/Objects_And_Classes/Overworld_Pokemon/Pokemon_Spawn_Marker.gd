@@ -22,6 +22,7 @@ const TEMPLATE_COLOURS := {
 	"fishing_spot": Color(0.2, 0.45, 0.95),
 	"static": Color(0.9, 0.45, 0.9),
 	"walker": Color(1.0, 0.55, 0.75),
+	"bird_flock": Color(0.95, 0.88, 0.35),
 }
 
 var point: Dictionary = {}

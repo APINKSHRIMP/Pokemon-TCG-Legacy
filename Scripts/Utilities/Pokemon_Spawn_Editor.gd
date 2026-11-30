@@ -714,7 +714,7 @@ func _add_species(species: String) -> void:
 	if _is_tank():
 		# A tank row is how MANY of that fish, not how often it is picked.
 		entry = {"species": species, "count": OverworldPokemonData.DEFAULT_TANK_COUNT}
-	if _template == "flyer":
+	if OverworldPokemonData.FLOCK_TEMPLATES.has(_template):
 		_fill_flyer_defaults(entry)
 	_table.append(entry)
 	_rebuild_table()
@@ -801,6 +801,11 @@ func _rebuild_table() -> void:
 			_add_flyer_controls(row, entry)
 		elif _template == "skittish":
 			_add_wander_control(row, species)
+		elif _template == OverworldPokemonData.BIRD_FLOCK_TEMPLATE:
+			# Per ROW, like a flyer's: how many come out together, rolled between the two.
+			_fill_flyer_defaults(entry)
+			_range_pair(row, "Flock", entry, "min", "max", OverworldPokemonData.FLOCK_LIMIT,
+					FLOCK_SPIN_WIDTH, "flock of this species (how many stand about together)")
 		elif is_fishing:
 			# Rate and Scale (fish_size) feed the coin price too.
 			var reprice := _add_fish_controls(row, species, entry)
@@ -897,9 +902,10 @@ func _add_fish_controls(line: HBoxContainer, species: String, entry: Dictionary)
 ## Flock size for a flyer row that doesn't have one yet. (Speed, scale, spin and
 ## erratic are species-wide -- see _settings_for.)
 func _fill_flyer_defaults(entry: Dictionary) -> void:
+	var bird_flock := _template == OverworldPokemonData.BIRD_FLOCK_TEMPLATE
 	var defaults := {
-		"min": OverworldPokemonData.DEFAULT_FLOCK_MIN,
-		"max": OverworldPokemonData.DEFAULT_FLOCK_MAX,
+		"min": OverworldPokemonData.DEFAULT_BIRD_FLOCK_MIN if bird_flock else OverworldPokemonData.DEFAULT_FLOCK_MIN,
+		"max": OverworldPokemonData.DEFAULT_BIRD_FLOCK_MAX if bird_flock else OverworldPokemonData.DEFAULT_FLOCK_MAX,
 	}
 	for key in defaults:
 		if not entry.has(key):
@@ -1120,6 +1126,11 @@ func _problems() -> Array:
 		any_rows = true
 		if OverworldPokemonData.table_total(rows) <= 0.0:
 			out.append("%s: percentages are all 0" % time_name)
+		if _template == OverworldPokemonData.BIRD_FLOCK_TEMPLATE:
+			for row in rows:
+				if int(row.get("min", 1)) > int(row.get("max", 1)):
+					out.append("%s: %s flock min is bigger than max" % [time_name,
+							OverworldPokemonData.display_name(str(row.get("species", "")))])
 		if _template == "flyer":
 			for row in rows:
 				var bird := OverworldPokemonData.display_name(str(row.get("species", "")))
@@ -1207,6 +1218,9 @@ func _clean_rows(rows: Array) -> Array:
 		if _template == "flyer":
 			clean["min"] = int(row.get("min", OverworldPokemonData.DEFAULT_FLOCK_MIN))
 			clean["max"] = int(row.get("max", OverworldPokemonData.DEFAULT_FLOCK_MAX))
+		elif _template == OverworldPokemonData.BIRD_FLOCK_TEMPLATE:
+			clean["min"] = int(row.get("min", OverworldPokemonData.DEFAULT_BIRD_FLOCK_MIN))
+			clean["max"] = int(row.get("max", OverworldPokemonData.DEFAULT_BIRD_FLOCK_MAX))
 		# A fish row is only {species, percent}: the fight numbers are the SPECIES' own
 		# and go to the registry through _changed_species_settings(). Rebuilding the row
 		# from scratch here is what drops any that an older save left on it.
