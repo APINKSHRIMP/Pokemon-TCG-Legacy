@@ -17,6 +17,7 @@ const TEMPLATE_COLOURS := {
 	"swinging_bug": Color(0.75, 0.95, 0.4),
 	"skittish": Color(0.95, 0.65, 0.3),
 	"burying": Color(0.7, 0.5, 0.3),
+	"teleporting": Color(0.85, 0.45, 0.95),
 	"surfacing": Color(0.35, 0.65, 1.0),
 	"fish_tank": Color(0.3, 0.95, 0.85),
 	"fishing_spot": Color(0.2, 0.45, 0.95),

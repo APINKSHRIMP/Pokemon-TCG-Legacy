@@ -29,6 +29,7 @@ const GROUP := "pokemon_spawner"
 const WalkerScript := preload("res://Scripts/Objects_And_Classes/Overworld_Pokemon/Pokemon_Walker.gd")
 ## Same for the bird flock template.
 const FlockBirdScript := preload("res://Scripts/Objects_And_Classes/Overworld_Pokemon/Pokemon_Bird_Flock.gd")
+const TeleporterScript := preload("res://Scripts/Objects_And_Classes/Overworld_Pokemon/Pokemon_Teleporter.gd")
 
 ## Template name -> a fresh node of its behaviour script, or null for an unknown
 ## name. (A match, not a const Dictionary: class names are not constant expressions.)
@@ -39,6 +40,7 @@ static func make_pokemon(template: String) -> OverworldPokemon:
 		"swinging_bug": return PokemonSwingingBug.new()
 		"skittish":     return PokemonSkittish.new()
 		"burying":      return PokemonBurrower.new()
+		"teleporting":  return TeleporterScript.new()
 		"surfacing":    return PokemonSurfacer.new()
 		"static":       return PokemonStatic.new()
 		"walker":       return WalkerScript.new()

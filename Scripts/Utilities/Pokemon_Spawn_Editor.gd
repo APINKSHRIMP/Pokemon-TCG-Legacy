@@ -512,7 +512,7 @@ func _on_template_changed() -> void:
 	else:
 		_chance_label.text = "Chance per map load"
 	_rows["interval"].visible = OverworldPokemonData.TEMPLATE_USES_INTERVAL.has(_template)
-	_rows["up_time"].visible = _template == "burying"
+	_rows["up_time"].visible = _template in ["burying", "teleporting"]
 	_rows["pattern"].visible = is_static
 	var patrols := is_static and _option_value(_pattern_opt).begins_with("patrol")
 	_rows["distance"].visible = patrols
@@ -1251,7 +1251,7 @@ func _build_draft() -> Dictionary:
 	# An area template's rectangle is set in the world (V), not in this form -- keep it.
 	if OverworldPokemonData.REGION_TEMPLATES.has(_template) and _original.get("region") is Array:
 		point["region"] = (_original["region"] as Array).duplicate()
-	if _template == "burying" and _up_time.value > 0.0:
+	if _template in ["burying", "teleporting"] and _up_time.value > 0.0:
 		point["up_time"] = snappedf(_up_time.value, 0.1)
 	if _template == "skittish":
 		point["flee"] = _flee_selection()

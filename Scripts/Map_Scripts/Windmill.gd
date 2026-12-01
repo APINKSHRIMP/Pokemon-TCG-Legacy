@@ -20,12 +20,12 @@ const VANISHED_FLAG := "mewtwo_vanished"
 const LAST_WORD := "MEW"
 const TALK_BUBBLE := "res://Image_Assets/Icons/Message_Icons/new_talk.png"
 const DUST_SCRIPT := "res://Scripts/Objects_And_Classes/Windmill_Dust.gd"
+const TeleportFxScript := preload("res://Scripts/Objects_And_Classes/Teleport_Fx.gd")
 
 # TWEAKABLE — the vanish: he flares white, squeezes into a thin line and is gone.
 const VANISH_PAUSE := 0.4      # after the box closes, before he starts to go
 const VANISH_FLASH := 0.25     # flare up to white
 const VANISH_SQUEEZE := 0.35   # narrow to nothing
-const VANISH_STRETCH := 1.6    # how tall the line gets as he narrows
 const AFTER_BATTLE_PAUSE := 0.8   # back from beating him: the beat before "MEW"
 
 func get_scene_path() -> String:      return SCENE_PATH
@@ -76,11 +76,8 @@ func _say_last_word(mewtwo: Node2D) -> void:
 	await cs.wait(VANISH_PAUSE)
 	if is_instance_valid(mewtwo):
 		mewtwo.hide_bubble()
-		var tween := create_tween()
-		tween.tween_property(mewtwo, "modulate", Color(4.0, 4.0, 4.0, 1.0), VANISH_FLASH)
-		tween.tween_property(mewtwo, "scale", Vector2(0.0, VANISH_STRETCH), VANISH_SQUEEZE) \
-			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-		await tween.finished
+		# Shared with the overworld teleporting template (TeleportFx).
+		await TeleportFxScript.vanish(mewtwo, VANISH_FLASH, VANISH_SQUEEZE).finished
 		if is_instance_valid(mewtwo):
 			mewtwo.queue_free()
 	cs.finish()

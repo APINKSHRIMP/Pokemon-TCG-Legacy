@@ -17,7 +17,7 @@ const FIELD_GUIDE_DIR := "res://Image_Assets/Pokemon_Sprites/Field_Guide_Sprites
 ## Every template, in the order the editor lists them. A template is a behaviour
 ## script; adding one means a script, an entry here, and a line in
 ## OverworldPokemonSpawner.TEMPLATE_SCRIPTS.
-const TEMPLATES := ["flyer", "bug_tree", "swinging_bug", "skittish", "burying", "surfacing", "static", "walker", "bird_flock", "fish_tank", "fishing_spot"]
+const TEMPLATES := ["flyer", "bug_tree", "swinging_bug", "skittish", "burying", "teleporting", "surfacing", "static", "walker", "bird_flock", "fish_tank", "fishing_spot"]
 
 const TEMPLATE_LABELS := {
 	"flyer": "Flying (overhead, map-wide)",
@@ -25,6 +25,7 @@ const TEMPLATE_LABELS := {
 	"swinging_bug": "Swinging bug",
 	"skittish": "Skittish",
 	"burying": "Burying",
+	"teleporting": "Teleporting (Abra, Ralts...)",
 	"surfacing": "Surfacing",
 	"static": "Static / patrol",
 	"walker": "Walker (drawn route)",
@@ -39,6 +40,7 @@ const TEMPLATE_DESCRIPTIONS := {
 	"swinging_bug": "Rolled once per map load. Hangs on a short silk strand facing one way and sways in a slow U arc. No collision.",
 	"skittish": "Rolled once per map load. Wanders around its spawn point at its species' Wander speed. When the player gets close it bolts away from the player, in whichever of the four directions its spawn point allows (Runs away), passing behind trees, and fades out. Tick Jumps into water (Krabby, Psyduck) and instead of fading it stops at the first thing it runs into, pauses, leaps -- shadow and all -- and drops under the surface with a splash.",
 	"burying": "Every INTERVAL seconds, CHANCE% to pop out of the ground with a dirt burst, stay UP TIME seconds, then burrow back down.",
+	"teleporting": "Every INTERVAL seconds, CHANCE% to teleport in on the spawn point (Mewtwo's Windmill vanish played backwards: a white line widening out), look around for UP TIME seconds, then flare white, squeeze into a line and vanish.",
 	"surfacing": "Every INTERVAL seconds, CHANCE% to surface out of the water (blue depth tint, splash), drift a couple dozen pixels, then submerge. Give it a water area with V (4 corners) and it surfaces anywhere inside, swims towards the furthest edge, then submerges.",
 	"static": "Rolled once per map load. Collision, stands still or walks an existing pattern (idle cycle, patrol line, patrol square). Space to talk.",
 	"walker": "Rolled once per map load. Collision. Walks a route you draw in the placement tool -- select its spawn point and press E, then walk and press Q to drop points; pauses, idle patterns, speeds and loop / ping-pong / random are on the right-hand panel, the same as an NPC route. Stops while the player is in its way. Space to talk.",
@@ -56,7 +58,7 @@ const NON_SPAWNING_TEMPLATES := ["fishing_spot"]
 ## ones that actually put a Pokémon out -- anything the player can see, flying overhead
 ## or sitting in a tree, has the same small chance of calling out. Take a name out of
 ## this list to silence that template; nothing else needs to change.
-const CRY_TEMPLATES := ["flyer", "bug_tree", "swinging_bug", "skittish", "burying", "surfacing", "static", "walker", "bird_flock", "fish_tank"]
+const CRY_TEMPLATES := ["flyer", "bug_tree", "swinging_bug", "skittish", "burying", "teleporting", "surfacing", "static", "walker", "bird_flock", "fish_tank"]
 
 ## Rolled once when the map loads. Everything else rolls on a repeating timer.
 const ONE_SHOT_TEMPLATES := ["bug_tree", "swinging_bug", "skittish", "static", "walker", "bird_flock"]
@@ -78,10 +80,10 @@ static func flock_size(row: Dictionary) -> int:
 	var low := clampi(int(row.get("min", DEFAULT_FLOCK_MIN)), 1, FLOCK_LIMIT)
 	var high := clampi(int(row.get("max", low)), low, FLOCK_LIMIT)
 	return randi_range(low, high)
-const TIMED_TEMPLATES := ["burying", "surfacing"]
+const TIMED_TEMPLATES := ["burying", "teleporting", "surfacing"]
 
 ## Which knobs the editor shows per template.
-const TEMPLATE_USES_INTERVAL := ["flyer", "burying", "surfacing"]
+const TEMPLATE_USES_INTERVAL := ["flyer", "burying", "teleporting", "surfacing"]
 
 ## Templates whose spawn point is an AREA rather than a spot: the placement tool sends a
 ## new one straight into corner capture (V), the point's `at` becomes the centre of what
