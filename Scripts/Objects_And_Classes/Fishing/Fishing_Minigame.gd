@@ -1749,7 +1749,9 @@ func _show_catch_message() -> void:
 	if _befriended:
 		text += "\nIt loved your %s - it wants to come with you!" % befriend_food
 		if old_follower != "":
-			text += " " + PokemonHome.old_follower_note(old_follower)
+			# _ahead: the swap only happens on OK (_on_catch_message_ok), so the plain note would
+			# still see the old partner as "not at home" and wrongly say it went back to the wild.
+			text += " " + PokemonHome.old_follower_note_ahead(old_follower)
 	MapManager.show_message_then(text, Callable(self, "_on_catch_message_ok"))
 
 

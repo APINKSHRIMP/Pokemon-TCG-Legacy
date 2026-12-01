@@ -133,6 +133,21 @@ func load_card_image(card_passed_uid: String, card_target_size, card_object_ref:
 		under_uid = card_object_ref.ditto_original_uid
 	_set_underlying_flash(under_uid, card_target_size)
 
+	# CARD SHADOWS (2026-11-30): every card on the match board casts a soft shadow.
+	# Only in a match - the deck builder, shops and so on keep their flat cards.
+	# A card built off-tree (the bench / Active-focus slots are filled before the slot is
+	# added) can't see the board yet, so check again once it joins the tree.
+	if is_inside_tree():
+		if _board_owner() != null:
+			CardShadow.attach(self)
+	elif not tree_entered.is_connected(_attach_shadow_if_board):
+		tree_entered.connect(_attach_shadow_if_board, CONNECT_ONE_SHOT)
+
+
+func _attach_shadow_if_board() -> void:
+	if _board_owner() != null:
+		CardShadow.attach(self)
+
 
 ## ISSUE #439: shows (or, with "", removes) the periodic fade-in of the card underneath.
 func _set_underlying_flash(original_uid: String, card_target_size) -> void:

@@ -130,7 +130,8 @@
           "days": "8,12",
           "times": "A,E,N"
         }
-      ]
+      ],
+      "sleeve": "Aurorus"
     },
     "Card Expert Nathan": {
       "at": [3417, 1381],

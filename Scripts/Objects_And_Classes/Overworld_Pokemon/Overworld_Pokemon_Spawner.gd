@@ -587,6 +587,14 @@ func _clear_tank(id: String) -> void:
 
 func _on_pokemon_gone(pokemon: OverworldPokemon, id: String) -> void:
 	if _live.get(id) == pokemon:
+		# A flock stays "out" while any bird of it is left (netting the first bird must not
+		# let a second flock roll in on top of the rest): the next bird takes the point.
+		for bird in _flocks.get(id, []):
+			if bird != pokemon and is_instance_valid(bird) and not bird._is_gone:
+				_live[id] = bird
+				bird.gone.connect(_on_pokemon_gone.bind(id))
+				return
+		_flocks.erase(id)
 		_live.erase(id)
 		# A burrower that just went down waits a full interval before the next roll.
 		var point := OverworldPokemonData.find_point(doc, id)

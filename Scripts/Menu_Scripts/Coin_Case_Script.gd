@@ -14,7 +14,7 @@ var COIN_SEPARATION_V    := COIN_SEPARATION_BASE
 const COLUMNS_BASE       := 17
 var COLUMNS              := COLUMNS_BASE
 # ISSUE #311: room around the grid, inside the scroll clip, for the selected coin's
-# pulse. Must be at least COIN_SIZE * (SELECT_PULSE - 1) / 2 (10px at 1.2). TWEAKABLE.
+# glow and sparkle (it used to pulse to 1.2x; it spins in 3D now). TWEAKABLE.
 const PULSE_ROOM         := 12.0
 
 # Inset of the coin grid inside the band between the two chrome bars. TWEAKABLE.
@@ -287,7 +287,7 @@ func _load_player_data() -> void:
 func _wrap_grid_in_scroll_container() -> void:
 	var parent = grid.get_parent()
 
-	# ISSUE #311: the selected coin pulses to SELECT_PULSE, which pushed the coins
+	# ISSUE #311: the selected coin used to pulse to 1.2x, which pushed the coins
 	# on the top row and outer columns past the ScrollContainer's clip edge. The
 	# scroll box grows outward by PULSE_ROOM and a MarginContainer pads the grid
 	# back in by the same amount, so the grid sits where it always did but every
@@ -541,12 +541,6 @@ func _deselect_coin(rect: TextureRect) -> void:
 	Spin3D.clear(rect)   # 3D COINS (2026-11-30): the old pick stops spinning, flat again
 
 
-## ISSUE #264 (retest): TWEAKABLE - peak scale of the selected-coin pulse in the
-## COIN CASE, which is the screen the row was actually about. It was 1.02: two
-## pixels on a 100px coin, which is no feedback at all. 1.2 is the same 20% grow
-## the costume grid uses (SELECT_PULSE there, raised for this exact reason in
-## #162) and the coin SHOP briefly had before it came back down to 1.08.
-const SELECT_PULSE := 1.2
 ## 3D COINS: how fast the picked coin turns (rad/s). TWEAKABLE.
 const SELECT_SPIN_SPEED := 0.8
 

@@ -305,6 +305,7 @@ static func starve_loss(k: int) -> int:
 static func credit_hunger() -> void:
 	var now := PokemonAffection.now_hours()
 	var follower := GameState.get_follower()
+	GameState.hold_saves()   # one save for the whole roster (see GameState.hold_saves)
 	for id in PokemonHome.roster():
 		var species_key := str(id)
 		var flags := GameState.get_pokemon_flags(species_key)
@@ -357,15 +358,18 @@ static func credit_hunger() -> void:
 			GameState.set_pokemon_flag_values(species_key, changes)
 		if loss > 0 and PokemonAffection.add(species_key, -loss) <= 0:
 			GameState.set_pokemon_flag(species_key, "leave_reason", reason)
+	GameState.release_saves()
 
 
 ## After the night: every clock starts again from the morning (the night is not counted).
 static func restart_hunger_clocks() -> void:
 	var now := PokemonAffection.now_hours()
+	GameState.hold_saves()
 	for id in PokemonHome.roster():
 		if not GameState.get_pokemon_flags(str(id)).is_empty():
 			GameState.set_pokemon_flag(str(id), "hunger_clock", now)
 	note_following(GameState.get_follower())   # it woke up with you
+	GameState.release_saves()
 
 
 ## It has just eaten.
@@ -545,16 +549,21 @@ static func _show_next(map_root: Node) -> void:
 			if follower != null and is_instance_valid(follower) and follower.pokemon_id == species_key:
 				follower.despawn()
 			return
-		PokemonHome.release(species_key)
 		if in_house:
+			# Said BEFORE release(): its portrait reads its flags (shiny), which release() clears.
+			MapManager._pokemon_say(species_key, poke_name, left_line(reason, poke_name, true))
+			PokemonHome.release(species_key)
 			for node in tree.get_nodes_in_group(PokemonHomeWanderer.GROUP):
 				if (node as OverworldPokemon).pokemon_id == species_key:
 					(node as OverworldPokemon).despawn()
 			PokemonHome.refresh_house(MapManager._player.get_parent())
-			MapManager._pokemon_say(species, poke_name, left_line(reason, poke_name, true))
 			return
+		# Its portrait (shiny or not) is taken now: release() clears the flags it is read from.
+		var portrait := PokemonHome.portrait_path(species_key)
+		PokemonHome.release(species_key)
 		var notes := GameState.get_pokemon_left_notices()
-		notes.append({"name": poke_name, "species": species, "line": left_line(reason, poke_name, true)})
+		notes.append({"name": poke_name, "species": species, "portrait": portrait,
+				"line": left_line(reason, poke_name, true)})
 		GameState.set_pokemon_left_notices(notes)
 	if in_house:
 		var notes := GameState.get_pokemon_left_notices()
@@ -564,7 +573,8 @@ static func _show_next(map_root: Node) -> void:
 			var line := str(note.get("line", ""))
 			if line == "":
 				line = left_line("hunger", str(note.get("name", "")), true)
-			MapManager._pokemon_say(str(note.get("species", "")), str(note.get("name", "")), line)
+			MapManager._pokemon_say(str(note.get("species", "")), str(note.get("name", "")), line,
+					Callable(), str(note.get("portrait", "")))
 			return
 	# ISSUE #504: level-up lines only ever come from the follower.
 	for id in [GameState.get_follower()]:

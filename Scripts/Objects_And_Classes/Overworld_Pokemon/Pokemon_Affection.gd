@@ -308,8 +308,10 @@ static func start_clock(species_key: String) -> void:
 
 ## Every clock starts again from now (after the night: the night is not counted).
 static func start_all_clocks() -> void:
+	GameState.hold_saves()   # one save for the lot, not one per Pokemon
 	for id in PokemonHome.roster():
 		start_clock(str(id))
+	GameState.release_saves()
 
 
 ## Credits every Pokémon you own with every WHOLE hour since it was last credited -
@@ -318,6 +320,7 @@ static func start_all_clocks() -> void:
 static func credit_hours() -> void:
 	var follower := GameState.get_follower()
 	var now := now_hours()
+	GameState.hold_saves()   # one save for the whole roster (see GameState.hold_saves)
 	for id in PokemonHome.roster():
 		var species_key := str(id)
 		var flags := GameState.get_pokemon_flags(species_key)
@@ -334,15 +337,18 @@ static func credit_hours() -> void:
 			continue
 		GameState.set_pokemon_flag(species_key, "affection_clock", since + float(whole))
 		add(species_key, whole * (GAIN_PER_HOUR if species_key == follower else GAIN_PER_HOUR_HOME))
+	GameState.release_saves()
 
 
 ## Bedtime: GAIN_PER_NIGHT_IN_BED for everyone sleeping in a bed tonight (anyone without one
 ## has already left - MapManager.confirm_sleep).
 static func credit_night_in_bed() -> void:
 	var beds := PokemonHome.assignment()
+	GameState.hold_saves()
 	for id in PokemonHome.roster():
 		if beds.has(id) or PokemonHome.sleeps_on_player_bed(str(id)):
 			add(str(id), GAIN_PER_NIGHT_IN_BED)
+	GameState.release_saves()
 
 
 ## A match with it following you, won or lost: GAIN_PER_PRIZE per prize card you took, and

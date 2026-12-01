@@ -2649,8 +2649,11 @@ func _on_pokemon_menu_choice(pokemon: Node, id: String) -> void:
 
 ## A line about your Pokémon with ITS name and portrait on the pill, swapped into the box in
 ## place (or opening it). The name is handed in because the line can come after it has gone.
-func _pokemon_say(species_key: String, poke_name: String, text: String, on_ok: Callable = Callable()) -> void:
-	pokemon_speaker = {"name": poke_name, "portrait": PokemonHome.portrait_path(species_key)}
+## `portrait`: a sheet path taken earlier, for a Pokemon whose flags (shiny) are already gone.
+func _pokemon_say(species_key: String, poke_name: String, text: String, on_ok: Callable = Callable(),
+		portrait: String = "") -> void:
+	pokemon_speaker = {"name": poke_name,
+			"portrait": portrait if portrait != "" else PokemonHome.portrait_path(species_key)}
 	_pending_ok_action = on_ok
 	_show_message_with_ok(text)
 
@@ -2857,13 +2860,14 @@ func _confirm_dismiss_pokemon(pokemon: Node) -> void:
 
 func _dismiss_pokemon(pokemon: Node, species_key: String, poke_name: String) -> void:
 	var was_home := species_key in PokemonHome.home_pokemon()
+	# Said BEFORE release(): the portrait reads its flags (shiny), which release() clears.
+	_pokemon_say(species_key, poke_name, "%s went back to the wild. Bye for now!" % poke_name)
 	PokemonHome.release(species_key)
 	if is_instance_valid(pokemon):
 		(pokemon as OverworldPokemon).despawn()
 	# A bed it held may now go to someone else.
 	if was_home and PokemonHome.in_house(_map_scene_path):
 		PokemonHome.refresh_house(_player.get_parent())
-	_pokemon_say(species_key, poke_name, "%s went back to the wild. Bye for now!" % poke_name)
 
 
 ## THE BED (Player_House_Upstairs, at night). Beds only matter now: every Pokémon with no
@@ -4533,9 +4537,10 @@ func _juice_blue_celebrate() -> void:
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_confetti_applause)
 	_spawn_confetti_cannon(true, holder)
 	_spawn_confetti_cannon(false, holder)
-	get_tree().create_timer(COINFLIP_CONFETTI_LIFETIME + 0.5).timeout.connect(func():
-		if is_instance_valid(holder):
-			holder.queue_free())
+	# Bound to the holder, so a scene change that frees it can't leave a timer pointing at it.
+	var holder_tw := holder.create_tween()
+	holder_tw.tween_interval(COINFLIP_CONFETTI_LIFETIME + 0.5)
+	holder_tw.tween_callback(holder.queue_free)
 
 # One party-popper burst: every pixel leaves the muzzle at once (one_shot with
 # full explosiveness), angled across the screen and up, and gravity alone turns

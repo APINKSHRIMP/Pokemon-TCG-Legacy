@@ -1441,7 +1441,27 @@ var medals_dirty: bool = true
 
 func save_progress():
 	medals_dirty = true
+	if _save_hold > 0:
+		_save_pending = true   # written once, by the release_saves() that ends the batch
+		return
 	write_text_atomic(PROGRESS_PATH, JSON.stringify(progress, "\t"))
+
+
+## SAVE BATCHING (audit 2026-11-30): every set_pokemon_flag* call saves the WHOLE progress file
+## (~40KB, atomic: write + two renames). A loop over the roster used to do that 2-3 times per
+## Pokemon in one frame. hold_saves() ... release_saves() around such a loop makes it ONE write.
+## Pairs must match, with no await in between (the hold is global).
+var _save_hold: int = 0
+var _save_pending: bool = false
+
+func hold_saves() -> void:
+	_save_hold += 1
+
+func release_saves() -> void:
+	_save_hold = maxi(_save_hold - 1, 0)
+	if _save_hold == 0 and _save_pending:
+		_save_pending = false
+		save_progress()
 
 
 ## AUDIT 2026-11-24: SAFE SAVE. Writes `text` to `path` so a crash, power cut or full disk part-way through can

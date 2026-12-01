@@ -530,6 +530,16 @@ var board_nav: Node = null
 ## Hand_Drag: a dropped card's flight starts where it was dropped, not from its hand
 ## slot. {"card": card_object, "rect": {"position", "size"}} while a drop resolves.
 var play_from_rect_override: Dictionary = {}
+## CARD SHADOWS: the shadow lift the NEXT flight starts from (a dropped drag card is
+## still "held up"). Consumed by animate_card_a_to_b; -1 = none.
+var flight_start_lift: float = -1.0
+## MATCH FLAIR (2026-11-30): how the NEXT animate_card_a_to_b lands - "" (the plain way, or the
+## automatic "hover" for a card played from a hand without a mouse drag), "slam" (Evolution) or
+## "tuck" (onto a benched Pokemon; flight_tuck = {"target": Pokemon, "card": the attached card}).
+## Consumed by that call. See Match_Flair.gd.
+var flight_land_style: String = ""
+var flight_tuck: Dictionary = {}
+var match_flair: Node = null
 ## Hand_Drag: a retreat dragged onto a Bench Pokemon already knows its new Active,
 ## so the "choose the new Active" screen is skipped for it.
 var _retreat_preset_target: card_object = null
@@ -4227,6 +4237,12 @@ func _ensure_match_msgbox() -> DynamicMessageBox:
 	_match_msgbox.apply_theme(_match_msgbox_theme_key())
 	_match_msgbox.visible = true   # msgbox_container's visibility is what gates the box
 	msgbox_container.add_child(_match_msgbox)
+	# CARD SHADOWS v2 (2026-11-30): the box casts the same down-right shadow as the cards. Its panel
+	# rect is inflated by PANEL_SHADOW_PAD for its own glow, so the shadow is fitted to the box inside.
+	var box_shadow := CardShadow.attach(_match_msgbox._panel)
+	if box_shadow != null:
+		box_shadow.inset = DynamicMessageBox.PANEL_SHADOW_PAD
+		box_shadow.corner_px = DynamicMessageBox.PANEL_CORNER_R
 	msgbox_texture.visible = false
 	msgbox_label.visible   = false
 	return _match_msgbox
@@ -4477,6 +4493,7 @@ func update_deck_icon(is_opponent: bool) -> void:
 	widget.texture = null
 
 	if count == 0:
+		CardShadow.remove(widget)
 		return
 
 	var sleeve_tex: Texture2D = opponent_card_back_texture if is_opponent else card_back_texture
@@ -4513,6 +4530,8 @@ func update_deck_icon(is_opponent: bool) -> void:
 
 	# Keep count label rendered on top of all stacked cards
 	widget.move_child(count_label, -1)
+	# CARD SHADOWS: one shadow under the whole fanned stack (it peeks 2px right per layer).
+	CardShadow.attach(widget).extend = Vector2((stack_count - 1) * 2, 0)
 
 # ISSUE #43: a little riffle-shuffle animation on a deck icon. The deck is drawn as a stack of
 # card-back "sleeve_stack" borders (see update_deck_icon), each 2px to the right of the one below.
@@ -4545,7 +4564,8 @@ func animate_deck_shuffle(is_opponent: bool) -> void:
 				up_tween.tween_property(node, "offset_left",   node.offset_left - 2.0, step)
 				up_tween.tween_property(node, "offset_right",  node.offset_right - 2.0, step)
 			else:
-				node.z_index -= 1
+				# Evens stay put in z (only the odds rise): dropping them sank them under the
+				# deck's CardShadow, so half the riffle flickered behind the shadow.
 				up_tween.tween_property(node, "offset_left",  node.offset_left + 2.0, step)
 				up_tween.tween_property(node, "offset_right", node.offset_right + 2.0, step)
 		await up_tween.finished
@@ -4970,6 +4990,11 @@ func _anim_dest_size(to_node: Control, fallback: Vector2) -> Vector2:
 func animate_card_a_to_b(from_node: Control, to_node: Control, animation_speed: float = 0.8, custom_texture: Texture2D = null, custom_size: Vector2 = Vector2(83, 113), target_size: Vector2 = Vector2.ZERO, target_pos_override: Vector2 = _ANIM_POS_SENTINEL, arrive_behind: bool = false, from_pos_override: Vector2 = _ANIM_POS_SENTINEL, hold_time: float = 0.0) -> void:
 	trainer_undo_commit("card moved")
 	if GameState.autotest != null: GameState.autotest.note_flight(custom_texture)   # AUDIT 2026-11-17: flight check
+	# MATCH FLAIR: this call's landing style, taken before it can queue behind another flight.
+	var land_style: String = flight_land_style
+	var land_tuck: Dictionary = flight_tuck
+	flight_land_style = ""
+	flight_tuck = {}
 	# ISSUE #244: queue behind any flight already in the air.
 	while _anim_in_flight:
 		await get_tree().process_frame
@@ -5008,6 +5033,8 @@ func animate_card_a_to_b(from_node: Control, to_node: Control, animation_speed: 
 
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_card_draw_sound)
 	animation_blocker.visible = true
+	if match_flair != null:
+		match_flair.on_flight_start()
 	# ISSUE #242: fall back to the DESTINATION's own card size, not the source's.
 	var final_size: Vector2 = target_size if target_size != Vector2.ZERO \
 		else _anim_dest_size(to_node, custom_size)
@@ -5025,6 +5052,18 @@ func animate_card_a_to_b(from_node: Control, to_node: Control, animation_speed: 
 	# like the hand and the message box already are (#213).
 	card_image.z_index = UIKit.Z_CHROME + 20
 	add_child(card_image)
+	# CARD SHADOWS: the flying card is lifted off the board - see the tween below.
+	var shadow := CardShadow.attach(card_image)
+	var start_lift: float = CardShadow.HOLD_LIFT if hold_time > 0.0 else 0.0
+	# MATCH FLAIR: a card PLAYED from a hand without a mouse drag (pad, keys, a click, the CPU)
+	# hangs over its spot and drops in, like a dragged card is set down by hand.
+	if land_style == "" and flight_start_lift < 0.0 and match_flair != null \
+			and match_flair.is_play_flight(from_node, to_node):
+		land_style = "hover"
+	if flight_start_lift >= 0.0:
+		start_lift = flight_start_lift
+		flight_start_lift = -1.0
+	shadow.lift = start_lift
 
 	# ISSUE #281 / #283: start where the card actually IS, when the caller knows.
 	card_image.global_position = from_pos_override if from_pos_override != _ANIM_POS_SENTINEL 		else from_node.global_position
@@ -5035,6 +5074,14 @@ func animate_card_a_to_b(from_node: Control, to_node: Control, animation_speed: 
 		# Centre the card horizontally on the destination node. (The old code left-aligned the
 		# card at the node's mid-x, so it landed half a card-width to the right of centre.)
 		target_pos = to_node.global_position + Vector2(to_node.size.x / 2 - final_size.x / 2, 0)
+	# MATCH FLAIR: ANY card sliding in behind a benched Pokemon (a Tool, an Energy moved by a Power,
+	# Energy from the discard...) is tucked under it the same way as an Energy from the hand.
+	# (Over the automatic "hover" too: Rain Dance's Energy comes from a hand but is still tucked.)
+	if (land_style == "" or land_style == "hover") and arrive_behind and match_flair != null:
+		var guess: Dictionary = match_flair.guess_tuck(to_node, target_pos, custom_texture)
+		if not guess.is_empty():
+			land_style = "tuck"
+			land_tuck = guess
 
 	# ISSUE #251: distance decides the time. `animation_speed` is kept in the
 	# signature - 75 call sites pass it - but it is a RELATIVE nudge now rather
@@ -5051,9 +5098,37 @@ func animate_card_a_to_b(from_node: Control, to_node: Control, animation_speed: 
 	var base_time: float = clampf(distance / ANIM_PX_PER_SEC, ANIM_MIN_TIME, ANIM_MAX_TIME)
 	var duration = GameState.scaled_duration(base_time * (animation_speed / 0.3),
 		GameState.card_match_animation_speed)
+	# MATCH FLAIR: a landing style flies to its staging spot, then Match_Flair.land() does the rest.
+	var plan: Dictionary = {}
+	if land_style != "" and match_flair != null and not GameState.is_motion_reduced():
+		plan = match_flair.land_plan(land_style, target_pos, final_size, land_tuck)
+		if plan.is_empty() and land_style == "tuck":
+			land_style = "hover"
+			plan = match_flair.land_plan(land_style, target_pos, final_size, land_tuck)
+		if land_style == "slam" and evolution_card_awaiting_target != null:
+			plan["colour"] = get_pokemon_type_colour(evolution_card_awaiting_target)
+	if not plan.is_empty():
+		var travel := create_tween()
+		travel.set_parallel(true)
+		# The size morph happens inside travel_step (minimum size FIRST, then size): two separate size
+		# tweens left a held card stuck at its large size, clamped by the minimum.
+		travel.tween_method(match_flair.travel_step.bind(card_image, shadow, card_image.global_position,
+			plan["stage"], start_lift, plan["lift"], plan["grow"], card_image.size, final_size), 0.0, 1.0, duration) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await travel.finished
+		await match_flair.land(land_style, card_image, shadow, plan, arrive_behind)
+		if is_instance_valid(card_image):
+			card_image.queue_free()
+		animation_blocker.visible = false
+		_anim_in_flight = false
+		return
 	var tween = create_tween()
 	tween.set_parallel(true)
-	tween.tween_property(card_image, "global_position", target_pos, duration).set_ease(Tween.EASE_IN_OUT)
+	# CARD SHADOWS: same straight-line path as before, plus the lift arc - the card rises a few px
+	# and its shadow drifts out, grows and blurs, then both settle back as it lands.
+	var from_pos: Vector2 = card_image.global_position
+	tween.tween_method(_flight_step.bind(card_image, shadow, from_pos, target_pos, start_lift),
+		0.0, 1.0, duration)
 	if final_size != custom_size:
 		tween.tween_property(card_image, "size", final_size, duration).set_ease(Tween.EASE_IN_OUT)
 		tween.tween_property(card_image, "custom_minimum_size", final_size, duration).set_ease(Tween.EASE_IN_OUT)
@@ -5071,10 +5146,57 @@ func animate_card_a_to_b(from_node: Control, to_node: Control, animation_speed: 
 	_anim_in_flight = false
 
 
+## CARD SHADOWS v2: a round shadow under a tossed coin, lifting as the coin rises (TWEAKABLE
+## COIN_SHADOW_MAX_LIFT = the lift at the top of the toss; the toss is 400px high).
+const COIN_SHADOW_MAX_LIFT := 1.6
+func _coin_shadow_follow(coin: Control, base_y: float, dur: float, delay: float) -> void:
+	var sh := CardShadow.attach(coin)
+	if sh == null:
+		return
+	sh.round_shape = true
+	sh.lift = 0.0
+	var tw := create_tween()
+	if delay > 0.0:
+		tw.tween_interval(delay)
+	tw.tween_method(func(_t: float) -> void:
+		if is_instance_valid(coin) and is_instance_valid(sh):
+			sh.lift = clampf((base_y - coin.position.y) / 400.0, 0.0, 1.0) * COIN_SHADOW_MAX_LIFT
+			# The shadow narrows with the coin's visible face as it tumbles end over end.
+			var spin := Spin3D.on(coin)
+			var face: float = maxf(absf(cos(spin.angle)), 0.12) if spin != null else 1.0
+			sh.squash = Vector2(1.0, face),
+		0.0, 1.0, dur)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(sh):
+			sh.squash = Vector2.ONE
+			sh.lift = 0.0)
+
+
+## CARD SHADOWS: one frame of a flight - the straight-line position plus the lift arc.
+## v2: the card also grows a little at the top of the arc (CardShadow.FLIGHT_GROW) and shrinks back as it lands.
+func _flight_step(t: float, img: Control, shadow: CardShadow, from_pos: Vector2, to_pos: Vector2, start_lift: float) -> void:
+	if not is_instance_valid(img):
+		return
+	var arc: Vector2 = CardShadow.flight_curve(t, start_lift)
+	img.pivot_offset = img.size * 0.5
+	img.scale = Vector2.ONE * (1.0 + CardShadow.FLIGHT_GROW * arc.x)
+	var at: Vector2 = from_pos.lerp(to_pos, t) + Vector2(0.0, -CardShadow.flight_rise_px(img.size.x) * arc.x)
+	# In the PARENT's space, not via global_position (see Card_FX._sync): with a scale and pivot set,
+	# `position` is the un-scaled top-left, so the card grows about its centre on the path.
+	var par := img.get_parent() as CanvasItem
+	img.position = at if (img.top_level or par == null) else par.get_global_transform().affine_inverse() * at
+	if is_instance_valid(shadow):
+		shadow.lift = arc.y
+
+
 ## ISSUE #237: drops a moving card behind the board mid-flight.
 func _sink_behind_board(node: CanvasItem) -> void:
 	if node != null and is_instance_valid(node):
 		node.z_index = ANIM_BEHIND_Z
+		# CARD SHADOWS: tucked behind a Pokemon, it no longer casts its own shadow.
+		var sh := CardShadow.on(node)
+		if sh != null:
+			sh.fade = 0.0
 
 
 ## ISSUE #237: ONE PLACE THAT KNOWS WHERE AN ATTACHMENT LANDS.
@@ -5114,6 +5236,9 @@ func animate_attach_to_pokemon(card: card_object, target: card_object,
 
 	var bench_container = opponent_bench_container if is_opponent else player_bench_container
 	var loc := get_pokemon_screen_location(target)
+	# MATCH FLAIR: slid in under the benched Pokemon by hand (Match_Flair tuck).
+	flight_land_style = "tuck"
+	flight_tuck = {"target": target, "card": card}
 	await animate_card_a_to_b(from_node, bench_container, 0.3, texture, from_size,
 		loc.get("size", BENCH_CARD), loc.get("position", _ANIM_POS_SENTINEL), true, from_pos, hold)
 
@@ -5662,6 +5787,8 @@ func _hit_ghost(node: TextureRect) -> TextureRect:
 	g.size = node.size * node.get_global_transform().get_scale()
 	g.global_position = node.global_position
 	g.pivot_offset = g.size / 2.0
+	# CARD SHADOWS: the card it stands in for is hidden (and its shadow with it).
+	CardShadow.attach(g)
 	return g
 
 
@@ -6014,6 +6141,11 @@ func measure_and_hide_new_active_tool_slot(is_opponent: bool) -> Dictionary:
 	return rect
 
 func play_evolution_effect(pokemon: card_object) -> void:
+	# MATCH FLAIR (2026-11-30): the 720-degree spin and the new sparkle work. The old burst below
+	# is kept only as the fallback.
+	if match_flair != null:
+		await match_flair.evolution_effect(pokemon)
+		return
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_evolve_sound)
 	var loc = get_pokemon_screen_location(pokemon)
 	if loc.is_empty():
@@ -6077,6 +6209,10 @@ func play_energy_attach_sfx() -> void:
 
 # Plays a one-shot upward particle burst when energy is attached to a pokemon
 func play_energy_attached_effect(pokemon: card_object, energy_card: card_object) -> void:
+	# MATCH FLAIR (2026-11-30): the new glow / ring / motes. The old burst below is the fallback.
+	if match_flair != null:
+		await match_flair.energy_effect(pokemon, energy_card)
+		return
 	play_energy_attach_sfx()
 	var loc = get_pokemon_screen_location(pokemon)
 	if loc.is_empty():
@@ -6459,9 +6595,11 @@ func _fly_prize_card(target: Control, from: Control, tex: Texture2D, dur: float)
 	# Starts at prize size, centred on the deck pile, and lands on the slot exactly.
 	fly.size = to_rect.size
 	fly.position = from_rect.get_center() - to_rect.size * 0.5
+	# CARD SHADOWS: dealt with the same lift arc as every other flight.
+	var sh := CardShadow.attach(fly)
 	var tw := fly.create_tween().set_parallel(true)
 	tw.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tw.tween_property(fly, "position", to_rect.position, dur)
+	tw.tween_method(_flight_step.bind(fly, sh, fly.position, to_rect.position, 0.0), 0.0, 1.0, dur)
 	tw.chain().tween_callback(func() -> void:
 		if is_instance_valid(target):
 			target.modulate.a = 1.0
@@ -7294,6 +7432,9 @@ func perform_energy_attachment() -> void:
 		# ISSUE #20 FIX: fly the Energy to the ACTUAL benched Pokémon's slot position.
 		var bench_energy_loc = get_pokemon_screen_location(target_pokemon)
 		var energy_pos_override = bench_energy_loc.get("position", _ANIM_POS_SENTINEL)
+		# MATCH FLAIR: slid in under the benched Pokemon by hand (Match_Flair tuck).
+		flight_land_style = "tuck"
+		flight_tuck = {"target": target_pokemon, "card": energy_card}
 		await animate_card_a_to_b(player_hand_container, target_node, 0.2, energy_texture,
 			energy_from.get("size", card_scales[12]),
 			bench_energy_loc.get("size", BENCH_CARD), energy_pos_override, true,
@@ -7644,6 +7785,7 @@ func _flip_coin_group(n: int, flipper_is_opponent: bool) -> Array:
 		pos_tween.tween_callback(SoundManagerScript.play_sfx.bind(SoundManagerScript.SFX_coin_flip_sound))
 		pos_tween.tween_property(r, "position:y", base_y - 400, total_time / 1.5).set_ease(Tween.EASE_OUT)
 		pos_tween.tween_property(r, "position:y", base_y, total_time / 1.5).set_ease(Tween.EASE_IN)
+		_coin_shadow_follow(r, base_y, total_time / 1.5 * 2.0, delay)
 		# 3D COINS (user, 2026-11-30): each coin tumbles end over end as a solid coin (Spin3D on the
 		# horizontal axis), the same flip_count half-turns in the same time, landing on its result.
 		var spin := Spin3D.overlay_on(r, heads_tex, tex_tails, "average", true)
@@ -7818,6 +7960,7 @@ func flip_coin(silent: bool = false, flipper_is_opponent: bool = false, counts_a
 	var pos_tween = create_tween()
 	pos_tween.tween_property(coin, "position:y", start_y - 400, total_time / 1.5).set_ease(Tween.EASE_OUT)
 	pos_tween.tween_property(coin, "position:y", start_y, total_time / 1.5).set_ease(Tween.EASE_IN)
+	_coin_shadow_follow(coin, start_y, total_time / 1.5 * 2.0, 0.0)
 
 	# 3D COINS (user, 2026-11-30): the coin tumbles end over end as a solid coin - a Spin3D overlay
 	# turning about the horizontal axis (the old flip squashed scale.y), the same flip_count half-turns
@@ -12074,6 +12217,7 @@ func handle_action_evolution() -> void:
 	var evo_texture = get_card_texture(evo_card)
 	# ISSUE #20: land on the evolving Pokémon's actual slot at its real size
 	var evo_loc = get_pokemon_screen_location(evo_card)
+	flight_land_style = "slam"   # MATCH FLAIR: dropped and slammed onto the Pokemon
 	await animate_card_a_to_b(player_hand_container, target_node, 0.3, evo_texture,
 		evo_from.get("size", card_scale_to_animate),
 		evo_loc.get("size", card_scale_to_animate),
@@ -13749,6 +13893,12 @@ func _ready() -> void:
 	card_fx.set_script(preload("res://Scripts/Main_Match_Gameplay_Scripts/Card_FX.gd"))
 	add_child(card_fx)
 	card_fx.main = self
+
+	match_flair = Node.new()
+	match_flair.name = "MatchFlair"
+	match_flair.set_script(preload("res://Scripts/Main_Match_Gameplay_Scripts/Match_Flair.gd"))
+	match_flair.main = self
+	add_child(match_flair)
 
 	attack_vfx = Node.new()
 	attack_vfx.set_script(preload("res://Scripts/Main_Match_Gameplay_Scripts/Attack_VFX.gd"))

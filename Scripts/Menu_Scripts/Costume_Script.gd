@@ -28,8 +28,6 @@ var SPRITE_SEPARATION_V  := SPRITE_SEPARATION_BASE
 ## ISSUE #200: the sprite is drawn at this much of the cell, so it sits INSIDE its
 ## box with a margin rather than filling it edge to edge.
 const SPRITE_FIT         := 0.84
-## ISSUE #163: TWEAKABLE - peak scale of the selected-costume pulse.
-const SELECT_PULSE       := 1.2
 ## 3D COSTUMES: how fast the picked costume turns (rad/s). TWEAKABLE.
 const SELECT_SPIN_SPEED := 0.8
 

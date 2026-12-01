@@ -2415,6 +2415,9 @@ func cpu_phase_energy_attachment(cpu_eval: Dictionary) -> void:
 	else:
 		# ISSUE #20 / #284: the benched Pokemon's real slot rect, at its real size.
 		var bench_loc = main.get_pokemon_screen_location(target)
+		# MATCH FLAIR: slid in under the benched Pokemon by hand (Match_Flair tuck).
+		main.flight_land_style = "tuck"
+		main.flight_tuck = {"target": target, "card": energy}
 		await main.animate_card_a_to_b(main.opponent_hand_container, energy_target_node, 0.2,
 			energy_texture, energy_from.get("size", main.card_scales[12]),
 			bench_loc.get("size", main.BENCH_CARD),
@@ -5609,6 +5612,7 @@ func cpu_phase_evolution() -> void:
 		var evo_texture = main.get_card_texture(best["evo_card"])
 		# ISSUE #20: land on the evolving Pokémon's actual slot at its real size
 		var evo_loc = main.get_pokemon_screen_location(best["evo_card"])
+		main.flight_land_style = "slam"   # MATCH FLAIR: dropped and slammed onto the Pokemon
 		await main.animate_card_a_to_b(main.opponent_hand_container, evo_target_node, 0.3,
 			evo_texture, evo_from.get("size", evo_scale),
 			evo_loc.get("size", evo_scale),

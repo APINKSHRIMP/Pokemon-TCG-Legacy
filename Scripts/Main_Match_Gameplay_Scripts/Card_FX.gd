@@ -20,6 +20,8 @@ extends Node
 var main   # Main_Match_Core_Gameplay_Script
 
 const GHOST_Z := 140
+## CARD SHADOWS (TWEAKABLE): px a ghost must hop up for its shadow to reach lift 1.
+const GHOST_SHADOW_HOP_PX := 40.0
 
 # ── TWEAKABLE: Special Conditions (ISSUE #345) ─────────────────────────────────────────
 # Poison: a slow, smooth sway (sine: speeds up through the middle, slows to a stop at
@@ -169,6 +171,51 @@ func jolt(card: card_object, px: float, step: float, count: int) -> void:
 ## fn may set; all go back to rest when it ends. Several can run on one card at once (last write wins).
 func motion(card: card_object, dur: float, fn: Callable) -> void:
 	await _run(card, dur, fn)
+
+## MATCH FLAIR (2026-11-30): a small idle fidget (Match_Flair's bench/Active "body language").
+## Same as motion(), but quiet in the log and CANCELLABLE: cancel_idle() finishes every running
+## idle at once (a flight is starting, a card is being picked up), so nothing is left hidden.
+var _idle_tweens: Array = []
+
+func idle(card: card_object, dur: float, fn: Callable) -> void:
+	var e := _entry(card)
+	if e.is_empty():
+		return
+	e["users"] += 1
+	e["quiet"] = true
+	if dur > 0.0:
+		var tw := create_tween()
+		tw.tween_method(func(f: float): fn.call(e, f), 0.0, 1.0, dur)
+		_idle_tweens.append(tw)
+		await tw.finished
+		_idle_tweens.erase(tw)
+	e["offset"] = Vector2.ZERO
+	e["rot"] = 0.0
+	e["tint"] = Color.WHITE
+	e["scale"] = Vector2.ONE
+	e["alpha"] = 1.0
+	e["z"] = 0
+	_release(e)
+
+
+## Ends every running idle() now (each lands on its last frame, which is the rest pose).
+func cancel_idle() -> void:
+	for tw in _idle_tweens.duplicate():
+		if tw != null and (tw as Tween).is_valid():
+			(tw as Tween).custom_step(1000.0)
+
+
+func idle_running() -> bool:
+	return not _idle_tweens.is_empty()
+
+
+## The Zs over a sleeping card (Match_Flair's idle doze uses the same ones).
+func spawn_zs(card: card_object) -> void:
+	var e := _entry(card)
+	if e.is_empty():
+		return
+	_spawn_zs(e, card.is_owner_opp(main))
+
 
 ## The ghost currently standing in for `card` (afterimages copy it), or null.
 func ghost_of(card: card_object) -> TextureRect:
@@ -355,10 +402,13 @@ func _wait(seconds: float) -> void:
 
 ## Drives fn(entry, 0..1) over `dur` seconds on `card`'s ghost, then lets go of it.
 func _run(card: card_object, dur: float, fn: Callable) -> void:
+	# MATCH FLAIR: a real effect takes over from any idle fidget.
+	cancel_idle()
 	var e := _entry(card)
 	if e.is_empty():
 		return
 	e["users"] += 1
+	e["quiet"] = false
 	if dur > 0.0:
 		var tw := create_tween()
 		tw.tween_method(func(f: float): fn.call(e, f), 0.0, 1.0, dur)
@@ -392,6 +442,8 @@ func _entry(card: card_object) -> Dictionary:
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	g.z_index = GHOST_Z
 	main.add_child(g)
+	# CARD SHADOWS: the real card (and its shadow) is hidden while the ghost stands in.
+	CardShadow.attach(g)
 	var e := {"card": card, "ghost": g, "offset": Vector2.ZERO, "rot": 0.0, "tint": Color.WHITE,
 		"scale": Vector2.ONE, "alpha": 1.0, "z": 0, "users": 0, "ko": false}
 	_entries[id] = e
@@ -439,6 +491,10 @@ func _sync(e: Dictionary) -> void:
 	g.position = main.get_global_transform().affine_inverse() * (node.global_position + e["offset"])
 	var t: Color = e["tint"]
 	g.modulate = Color(t.r, t.g, t.b, t.a * float(e["alpha"]))
+	# CARD SHADOWS: a hop lifts the shadow with it (and this re-fits it to the turn).
+	var sh := CardShadow.on(g)
+	if sh != null:
+		sh.lift = clampf(-float(e["offset"].y) / GHOST_SHADOW_HOP_PX, 0.0, 1.5)
 
 
 func _release(e: Dictionary) -> void:
@@ -455,7 +511,8 @@ func _release(e: Dictionary) -> void:
 	var node = main.find_card_ui_for_object(card) if main != null else null
 	if node != null and is_instance_valid(node):
 		(node as CanvasItem).modulate.a = 1.0
-	print("CARD_FX GHOST RELEASE: ", _name(card), " restored (", e.get("hidden_nodes", []).size(), " node(s))")
+	if not e.get("quiet", false):
+		print("CARD_FX GHOST RELEASE: ", _name(card), " restored (", e.get("hidden_nodes", []).size(), " node(s))")
 	if is_instance_valid(e["ghost"]):
 		e["ghost"].queue_free()
 	_entries.erase(card.get_instance_id())

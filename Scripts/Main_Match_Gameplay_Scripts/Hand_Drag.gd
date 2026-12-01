@@ -85,6 +85,21 @@ var _swing_speed := 0.0      # smoothed px/s
 var _swing_vel := 0.0        # radians/s
 var _busy := false               # a drop is resolving (awaiting the play)
 
+# ── Lift shadow (CARD SHADOWS, 2026-11-30) ──────────────────────────────────
+# The dragged card's shadow (CardShadow) lifts the further the card is carried
+# from where it was picked up, as if it is being raised off the board. TWEAKABLE:
+## Lift the moment a drag starts (just picked up).
+const DRAG_MIN_LIFT := 0.7
+## Lift once the card is DRAG_LIFT_DIST px or more from its slot.
+const DRAG_MAX_LIFT := 1.8
+const DRAG_LIFT_DIST := 450.0
+## How fast the shown lift follows the distance, per second (smooths mouse jitter).
+const DRAG_LIFT_RATE := 12.0
+## v2: how much bigger the card grows by full distance (0.08 = 8%), about the grab point.
+const DRAG_GROW := 0.08
+var _drag_home := Vector2.ZERO   # centre of the slot the card came from
+var _drag_lift := 0.0
+
 var _layer: CanvasLayer = null
 
 
@@ -446,6 +461,7 @@ func _hand_node_for(card: card_object) -> CardDisplay:
 func _process(delta: float) -> void:
 	if _dragging and _floater != null and is_instance_valid(_floater) and delta > 0.0:
 		_swing(delta)
+		_update_drag_shadow(delta)
 	# A picked-up card is put down the moment the board stops being the player's -
 	# the hand redrawn under it, a message, the turn ending.
 	if bar_selected != null:
@@ -476,8 +492,26 @@ func _swing(delta: float) -> void:
 	_floater.rotation += _swing_vel * delta
 
 
+## The dragged card's shadow: lift by distance from home (see DRAG_*). Runs every
+## frame, which also keeps the shadow on the light's side as the card swings.
+func _update_drag_shadow(delta: float) -> void:
+	var sh := CardShadow.on(_floater)
+	if sh == null:
+		return
+	var centre: Vector2 = _floater.global_position + _floater.size * 0.5
+	var far: float = clampf(centre.distance_to(_drag_home) / DRAG_LIFT_DIST, 0.0, 1.0)
+	var want: float = lerpf(DRAG_MIN_LIFT, DRAG_MAX_LIFT, far)
+	_drag_lift = lerpf(_drag_lift, want, 1.0 - exp(-DRAG_LIFT_RATE * delta))
+	sh.lift = _drag_lift
+	var up: float = clampf((_drag_lift - DRAG_MIN_LIFT) / (DRAG_MAX_LIFT - DRAG_MIN_LIFT), 0.0, 1.0)
+	_floater.scale = Vector2.ONE * (1.0 + DRAG_GROW * up)
+
+
 func _begin_drag() -> void:
 	_dragging = true
+	# MATCH FLAIR: an idle fidget lets go of the card first (its ghost hides the real node).
+	if main.card_fx != null:
+		main.card_fx.cancel_idle()
 	var card: card_object = _press["card"]
 	if _press["kind"] == "hand" and card == bar_selected:
 		clear_bar_selection()
@@ -504,6 +538,10 @@ func _begin_drag() -> void:
 	# over the frame of the Pokemon it is hovering.
 	_floater.pivot_offset = _grab_offset
 	_floater.z_index = 10
+	# CARD SHADOWS: picked up off the board.
+	_drag_home = from.get_center()
+	_drag_lift = DRAG_MIN_LIFT
+	CardShadow.attach(_floater).lift = _drag_lift
 	_drag_dx = 0.0
 	_swing_speed = 0.0
 	_swing_vel = 0.0
@@ -741,13 +779,19 @@ func _resolve_drop(press: Dictionary, pos: Vector2) -> void:
 ## which starts from exactly where it was dropped.
 func _land_and(press: Dictionary, play: Callable) -> void:
 	var card: card_object = press["card"]
+	# v2: the rect as DRAWN - the card may be grown about its grab point (DRAG_GROW).
+	var sc: float = _floater.scale.x
 	main.play_from_rect_override = {"card": card,
-		"rect": {"position": _floater.global_position, "size": _floater.size}}
+		"rect": {"position": _floater.global_position + _floater.pivot_offset * (1.0 - sc),
+			"size": _floater.size * sc}}
+	# CARD SHADOWS: the landing flight starts from the height it was dropped at and sets it down.
+	main.flight_start_lift = _drag_lift
 	_drop_floater(press.get("node"), true)
 	_busy = true
 	await play.call()
 	_busy = false
 	main.play_from_rect_override = {}
+	main.flight_start_lift = -1.0
 	main.bench_drop_index = -1
 	main.trainer_drop_target = null   # ISSUE #421: never carried into a later play
 
@@ -785,6 +829,13 @@ func _fly_home(press: Dictionary, refused: bool) -> void:
 	t.parallel().tween_property(f, "size", home.size, RETURN_TIME) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	t.parallel().tween_property(f, "rotation", 0.0, RETURN_TIME) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	# CARD SHADOWS: set back down in its slot.
+	var sh := CardShadow.on(f)
+	if sh != null:
+		t.parallel().tween_property(sh, "lift", 0.0, RETURN_TIME) \
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(f, "scale", Vector2.ONE, RETURN_TIME) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	await t.finished
 	if is_instance_valid(f):

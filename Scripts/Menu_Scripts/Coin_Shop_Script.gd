@@ -262,14 +262,6 @@ func _deselect_coin(rect: TextureRect) -> void:
 		rect.pivot_offset  = rect.size / 2.0
 
 
-## ISSUE #264 (retest): 1.2 -> 1.08, i.e. 10% less. The user's original row was
-## about the COIN CASE, not this screen - see Coin_Case_Script.SELECT_PULSE - and
-## the shop only needed to come back down once the case was doing the shouting.
-## TWEAKABLE - peak scale of the selected-coin pulse, matched to the
-## costume grid's SELECT_PULSE. A 2% grow on a 100px coin is two pixels, which is
-## not visible at all; the costumes were raised to 1.2 for the same reason (#162).
-const SELECT_PULSE := 1.08
-
 const REVEAL_SLOW_SPIN := 0.3   # rad/s, the bought coin's turn once it has landed. TWEAKABLE.
 const SELECT_SPIN_SPEED := 0.8   # rad/s, the picked coin's slow 3D turn (as the Coin Case). TWEAKABLE.
 

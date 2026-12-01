@@ -54,6 +54,12 @@ func fly_card(card: card_object, from_zone: String, to_zone: String, side_from: 
 	var landed: Control = main.find_card_ui_for_object(card, true) if to_zone == "play" else null
 	if landed != null and is_instance_valid(landed):
 		landed.modulate.a = 0.0
+	# MATCH FLAIR: an Energy / Tool landing on a BENCHED Pokemon is tucked in under it by hand.
+	if to_zone == "attached" and main.match_flair != null:
+		var holder: card_object = _holder_of(card)
+		if holder != null and (holder in main.player_bench or holder in main.opponent_bench):
+			main.flight_land_style = "tuck"
+			main.flight_tuck = {"target": holder, "card": card}
 	await main.animate_card_a_to_b(from_node if from_node != null else to_node, to_node, speed, tex,
 		r_from.get("size", main.card_scales[10]), r_to.get("size", Vector2.ZERO),
 		r_to.get("position", main._ANIM_POS_SENTINEL), false, r_from.get("position", main._ANIM_POS_SENTINEL))

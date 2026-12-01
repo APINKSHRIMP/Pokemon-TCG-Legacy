@@ -62,6 +62,9 @@ const PLACEHOLDER_SIZE := Vector2(48, 40)
 static var _data: Dictionary = {}
 static var _loaded: bool = false
 static var _textures: Dictionary = {}
+## ID -> name (nickname included) of a follower make_follower just sent back to the wild,
+## for old_follower_note, which runs after its flags are cleared.
+static var _gone_names: Dictionary = {}
 
 
 static func data() -> Dictionary:
@@ -412,6 +415,9 @@ static func make_follower(species_key: String) -> String:
 			home = home_after
 	GameState.set_home_pokemon(home)
 	if old != "" and old != species_key and not old_goes_home:
+		# Its name (nickname included) for old_follower_note, read before the flags go.
+		_gone_names[old] = name_of(old)
+		forget_place(old)
 		GameState.clear_pokemon_flags(old)   # (release(): it's a wild one again)
 	elif old_goes_home and in_house(MapManager._map_scene_path):
 		place_here(old)   # it stays on this floor, where it was
@@ -452,6 +458,10 @@ static func evolve(old: String, into: String) -> String:
 	flags["species"] = into
 	GameState.clear_pokemon_flags(old)
 	GameState.set_pokemon_flags(new, flags)
+	# Keeps its spot in the house under the new ID.
+	if _layout.has(old):
+		_layout[new] = _layout[old]
+		_layout.erase(old)
 	var home := home_pokemon()
 	var i := home.find(old)
 	if i >= 0:
@@ -595,13 +605,25 @@ static func homeless_at_bedtime() -> Array:
 	return out
 
 
+## The same note, worked out BEFORE the swap (the fishing catch message is up before the new
+## partner joins): it goes home exactly when new_partner_warning() would not have warned.
+static func old_follower_note_ahead(old_species: String, new_follower: String = "") -> String:
+	if old_species == "":
+		return ""
+	var where := "your house" if cant_go_home_reason(new_follower) == "" else "the wild"
+	return "(%s went back to %s.)" % [name_of(old_species), where]
+
+
 ## What happened to the old follower when a new one replaced it, for the message box.
 static func old_follower_note(old_species: String) -> String:
 	if old_species == "":
 		return ""
-	var name := name_of(old_species)
 	if old_species in home_pokemon():
-		return "(%s went back to your house.)" % name
+		return "(%s went back to your house.)" % name_of(old_species)
+	# Gone back to the wild: its flags (and nickname) are already cleared, so use the name
+	# make_follower kept for it.
+	var name := str(_gone_names.get(old_species, name_of(old_species)))
+	_gone_names.erase(old_species)
 	return "(%s went back to the wild.)" % name
 
 

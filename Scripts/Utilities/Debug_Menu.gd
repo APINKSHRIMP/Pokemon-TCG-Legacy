@@ -581,7 +581,7 @@ func _befriend_duplicate() -> void:
 	for id in PokemonHome.roster():
 		if PokemonHome.species_of(str(id)) == PokemonHome.species_of(f):
 			copies += 1
-	_say("Another %s joined you (ID %s). You now have %d. %s" % [OverworldPokemonData.display_name(f),
+	_say("Another %s joined you (ID %s). You now have %d. %s" % [OverworldPokemonData.display_name(PokemonHome.species_of(f)),
 			GameState.get_follower(), copies, PokemonHome.old_follower_note(old)])
 
 
