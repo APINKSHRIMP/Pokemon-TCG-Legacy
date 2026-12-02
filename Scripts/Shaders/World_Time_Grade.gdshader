@@ -28,14 +28,357 @@ varying vec3 day_albedo;
 // screen. Multiplying them by it makes them fade with everything else.
 varying vec4 node_modulate;
 
+// =============================================================================================
+// WORLD FX -- wind, sea waves + surf, pond ripples, water glints, grass gusts.
+// Which tiles get what is decided per atlas tile by World_Tile_FX.gd (it builds fx_map, one texel
+// per tile). Nothing is rounded to whole sprite pixels: movement is continuous, so it glides in
+// screen-pixel steps (0.4 of a sprite pixel at the overworld zoom) instead of jumping.
+// =============================================================================================
+uniform bool has_fx = false;
+uniform sampler2D fx_map : filter_nearest, repeat_disable;
+// Painted tree walls (TreeLine*.png on a TextureRect / Sprite2D).
+uniform bool image_sway = false;
+
+// Sun glints, written by Time_Of_Day_Grade.apply_clock() from GLINT_KEYS (soft blue morning,
+// white-gold midday, warm sunset, none at night). rgb = colour, a = strength;
+// shape: x = how many (x density), y = typical size (0 = single pixel, 1 = big star),
+// z = size spread (0 = all alike, 1+ = a few much bigger ones among small ones).
+global uniform vec4 world_glint;
+global uniform vec4 world_glint_shape;
+// Wind strength through the day (Time_Of_Day_Grade WIND_KEYS): calmer morning, gustier night.
+global uniform float world_wind;
+// Sea strength through the day (Time_Of_Day_Grade WAVE_KEYS): 1 in the morning, rougher towards midnight.
+global uniform float world_wave;
+
+// TWEAKABLE -- wind (shared by trees, plants and tree walls so they move together).
+uniform float wind_wavelength = 640.0;   // world px between gusts as they roll across the map
+uniform float wind_travel = 0.09;        // how fast gusts roll across (gust lengths per second)
+uniform float wind_flutter = 1.3;        // speed of the gentle back-and-forth
+uniform float wind_lean = 0.6;           // how much a gust pushes everything one way
+uniform float canopy_px = 1.65;          // tree tops: sideways sway at the top of the tree (sprite px)
+uniform float bend_px = 1.05;            // flowers: sway at the top of the plant
+uniform float tree_wall_px = 0.68;      // painted tree walls: sway
+uniform float leaf_rustle = 0.10;        // light flickering over leaves as gusts pass (0 = off)
+// TWEAKABLE -- sea.
+uniform float sea_wave_length = 72.0;    // world px between wave crests
+uniform float sea_wave_speed = 0.75;     // how fast the crests roll north (towards the beach)
+uniform float sea_distort = 20.8;        // how much the waves warp the water pattern (x world_wave)
+uniform float sea_shade = 0.03;          // soft light/dark across each whole wave (x world_wave)
+uniform float sea_crest = 0.02;          // pale wash over each wave, fading smoothly to nothing between
+uniform float sea_glint_amount = 0.7;    // sun glints on the sea (x world_glint density)
+// TWEAKABLE -- surf on the beach.
+uniform float surf_reach_px = 3.5;       // how far a wave runs up the sand (sprite px)
+uniform float surf_foam = 0.9;           // whiteness of the foam line
+uniform float surf_wet = 0.12;           // how much darker sand looks right after a wave
+// TWEAKABLE -- ponds / rivers.
+uniform float pond_distort = 1.0;        // tiny ripple warp
+uniform float pond_rock_px = 0.6;        // gentle back-and-forth rocking of the pond pattern (sprite px)
+uniform float pond_night_boost = 0.3;    // share of the sea's night build-up the ponds get (0 = none)
+uniform float pond_glint_amount = 1.0;   // sun glints (x world_glint density)
+// TWEAKABLE -- glints in general.
+uniform float glint_density = 0.007;     // base share of water pixels that can sparkle
+uniform float glint_speed = 2.2;         // twinkle speed
+uniform float lamp_glint_density = 0.015;// sparkles where a lamp / the lighthouse beam lands at night
+uniform float lamp_glint_gain = 0.5;     // their brightness
+uniform float sea_lamp_glint = 2.0;      // x lamp sparkles on the sea + beach water (lighthouse beam)
+uniform float pond_lamp_glint = 1.25;    // x lamp sparkles on ponds / rivers
+// TWEAKABLE -- grass gusts.
+uniform float gust_strength = 0.075;     // brightness of wind patches rolling over the grass
+uniform float gust_speed = 60.0;         // world px per second
+uniform float gust_spacing = 380.0;      // world px between patches
+
+const int FX_CANOPY = 1;
+const int FX_BEND = 2;
+const int FX_SEA = 3;
+const int FX_POND = 4;
+const int FX_GUST = 5;
+const int FX_BEACH = 6;
+
+varying vec2 world_px;      // canvas position, so gusts and waves roll across the whole map
+varying float lamp_glint;   // fragment -> light(): sparkle a lamp's light can bring out
+
+// ---- noise ------------------------------------------------------------------------------------
+float hash11(float p) {
+	p = fract(p * 0.1031);
+	p *= p + 33.33;
+	p *= p + p;
+	return fract(p);
+}
+
+float hash12(vec2 p) {
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
+
+float noise1(float x) {
+	float i = floor(x);
+	float f = fract(x);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(hash11(i), hash11(i + 1.0), f);
+}
+
+float noise2(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = hash12(i);
+	float b = hash12(i + vec2(1.0, 0.0));
+	float c = hash12(i + vec2(0.0, 1.0));
+	float d = hash12(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+// ---- wind -------------------------------------------------------------------------------------
+// 0..1: how strong the gust is here right now. Gusts drift across the map and fade in and out.
+float gust_at(float x) {
+	return smoothstep(0.3, 0.9, noise1(x / wind_wavelength - TIME * wind_travel));
+}
+
+// Sideways push, roughly -0.5..1.2: a lean with each gust plus a soft flutter that never stops.
+float wind(float x) {
+	float g = gust_at(x);
+	float flutter = 0.55 * sin(TIME * wind_flutter + x * 0.043)
+			+ 0.45 * sin(TIME * wind_flutter * 1.71 + x * 0.019 + 1.3);
+	return world_wind * (wind_lean * g + (0.3 + 0.7 * g) * 0.5 * flutter);
+}
+
+// Soft moving light patches on leaves (multiplier around 1).
+float rustle(vec2 p, vec3 rgb) {
+	float g = gust_at(p.x);
+	float n = noise2(p * 0.09 + vec2(-TIME * 0.7, TIME * 0.25)) - 0.5;
+	float lum = dot(rgb, vec3(0.299, 0.587, 0.114));
+	return 1.0 + leaf_rustle * n * (0.35 + 0.65 * g) * smoothstep(0.15, 0.45, lum);
+}
+
+// ---- water ------------------------------------------------------------------------------------
+// Wave phase at a point: crests roll north (towards the beach); their lines wander a little.
+float swell_phase(vec2 p) {
+	float wander = (noise1(p.x * 0.006 + TIME * 0.03) - 0.5) * 5.0;
+	return p.y * TAU / sea_wave_length + TIME * sea_wave_speed + wander;
+}
+
+// Sea surface height (and the swell part alone, 0..1, peaking on crests).
+float sea_height(vec2 p, out float swell) {
+	swell = pow(0.5 + 0.5 * sin(swell_phase(p)), 2.0);
+	float chop = 0.5 * sin(dot(p, vec2(0.83, 0.55)) * 0.19 + TIME * 1.2)
+			+ 0.5 * sin(dot(p, vec2(-0.62, 0.78)) * 0.15 - TIME * 0.9);
+	float n = noise2(p * 0.055 + vec2(TIME * 0.11, -TIME * 0.21));
+	return swell + 0.25 * chop + 0.35 * n;
+}
+
+// Gentle pond surface: slow overlapping ripples, no swell.
+float pond_height(vec2 p) {
+	return 0.5 * noise2(p * 0.07 + vec2(TIME * 0.12, TIME * 0.05))
+			+ 0.5 * noise2(p * 0.11 + vec2(-TIME * 0.09, TIME * 0.13));
+}
+
+bool is_water(vec4 s) {
+	return s.a > 0.5 && s.b > s.r + 0.12 && s.b > 0.4;
+}
+
+// 0..1 twinkle of a sparkle spot at sprite pixel p. Spots re-pick themselves every twinkle, so
+// sparkles pop up in new places instead of blinking on the same pixels forever.
+float twinkle(vec2 p, float density, float seed) {
+	float h = hash12(p + seed);
+	float rate = glint_speed * (0.6 + 0.8 * h);
+	float cyc = TIME * rate + h * TAU;
+	if (hash12(p + seed * 1.7 + 13.1 * floor(cyc / TAU)) >= density) {
+		return 0.0;
+	}
+	return smoothstep(0.55, 1.0, sin(cyc));
+}
+
+// Each sparkle spot's own size: most stay near `size`, a few (more with `spread`) grow big.
+float spot_size(vec2 q, float size, float spread) {
+	float h = hash12(q + 5.31);
+	return clamp(size * (1.0 + spread * (3.0 * h * h * h * h - 0.4)), 0.0, 1.0);
+}
+
+// A sparkle at sprite pixel p: the spot's own twinkle, plus the arms of any big spot 1-2 px away.
+float sparkle(vec2 p, float density, float size, float spread, float seed) {
+	float g = twinkle(p, density, seed);
+	if (size <= 0.01) {
+		return g;
+	}
+	vec2 o[4] = vec2[4](vec2(1.0, 0.0), vec2(-1.0, 0.0), vec2(0.0, 1.0), vec2(0.0, -1.0));
+	for (int i = 0; i < 4; i++) {
+		vec2 q1 = p + o[i];
+		float s1 = spot_size(q1, size, spread);
+		if (s1 > 0.01) {
+			g = max(g, twinkle(q1, density, seed) * (0.2 + 0.5 * s1));
+		}
+		vec2 q2 = p + o[i] * 2.0;
+		float s2 = spot_size(q2, size, spread);
+		if (s2 > 0.55) {
+			g = max(g, twinkle(q2, density, seed) * (s2 - 0.55) * 0.9);
+		}
+	}
+	return g;
+}
+
+// ---- tile lookup ------------------------------------------------------------------------------
+vec4 fx_at(ivec2 tile) {
+	ivec2 size = textureSize(fx_map, 0);
+	if (tile.x < 0 || tile.y < 0 || tile.x >= size.x || tile.y >= size.y) {
+		return vec4(0.0);
+	}
+	return texelFetch(fx_map, tile, 0);
+}
+
+int fx_id(vec4 f) {
+	return int(f.r * 255.0 + 0.5);
+}
+
+// Texture sample at continuous tile-local position lp (0..tile_px) of atlas cell `cell`.
+vec4 tile_sample(sampler2D tex, vec2 tps, vec2 cell, vec2 lp) {
+	lp = clamp(lp, vec2(0.0), vec2(tile_px - 0.001));
+	return texture(tex, (cell * (tile_px + 2.0) + 1.0 + lp) * tps);
+}
+
 void vertex() {
 	node_modulate = COLOR;
+	world_px = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+	// Tree tops lean: each corner moves by the sway weight at its height, so the tree bends
+	// smoothly from a still trunk to a swaying top with no seams between tiles.
+	if (has_fx && atlas_padded) {
+		float cell_px = tile_px + 2.0;
+		vec2 px = UV / TEXTURE_PIXEL_SIZE;
+		vec2 cell = floor(px / cell_px);
+		vec4 f = fx_at(ivec2(cell));
+		if (fx_id(f) == FX_CANOPY) {
+			float top = (px.y - cell.y * cell_px) < cell_px * 0.5 ? 1.0 : 0.0;
+			float w = mix(f.b, f.g, top);
+			VERTEX.x += canopy_px * w * wind(world_px.x);
+		}
+	}
 }
 
 void fragment() {
 	vec4 c = COLOR;  // already texture * modulate in 4.6 -- multiplying by TEXTURE again squares it
+	lamp_glint = 0.0;
+	vec3 glint_add = vec3(0.0);   // sun glint, added AFTER the grade so it keeps its own colour
+	float sun = world_glint.a;
+	vec2 wp = world_px;
+	vec2 pc = floor(wp) + 0.5;   // this sprite pixel's centre: sparkles stay crisp pixels
+
+	if (has_fx && atlas_padded) {
+		float cell_px = tile_px + 2.0;
+		vec2 pcont = UV / TEXTURE_PIXEL_SIZE;
+		vec2 cell = floor(pcont / cell_px);
+		vec2 lp = pcont - cell * cell_px - 1.0;   // continuous, 0..tile_px inside the tile
+		vec4 f = fx_at(ivec2(cell));
+		int fx = fx_id(f);
+
+		if (fx == FX_CANOPY) {
+			c.rgb *= rustle(wp, c.rgb);
+		} else if (fx == FX_BEND) {
+			// Bottom of the plant still, top sways.
+			float w = mix(f.g, f.b, clamp(lp.y / tile_px, 0.0, 1.0));
+			float s = bend_px * w * wind(wp.x);
+			if (abs(s) > 0.01) {
+				c = tile_sample(TEXTURE, TEXTURE_PIXEL_SIZE, cell, vec2(lp.x - s, lp.y)) * node_modulate;
+			}
+		} else if (fx == FX_SEA) {
+			float swell;
+			float h0 = sea_height(wp, swell);
+			float sw2;
+			vec2 grad = vec2(sea_height(wp + vec2(1.0, 0.0), sw2) - h0, sea_height(wp + vec2(0.0, 1.0), sw2) - h0);
+			// Warp the water pattern. The maps place the sea tiles in no fixed order, but every
+			// open-water tile shares the same edge pixels, so wrapping inside the tile is seamless
+			// (f.g = 1). Edge-of-block tiles (f.g = 0) clamp instead.
+			vec2 sp = lp + grad * sea_distort * world_wave;
+			if (f.g > 0.5) {
+				sp = mod(sp, vec2(tile_px));
+			}
+			c = tile_sample(TEXTURE, TEXTURE_PIXEL_SIZE, cell, sp) * node_modulate;
+			// Light and shade follow the whole wave as one smooth sine, so there are no strips with
+			// edges: brightest on the crest, fading gradually to darkest in the trough.
+			float ph = swell_phase(wp);
+			c.rgb *= 1.0 + 0.5 * sea_shade * world_wave * cos(ph);
+			float crest_k = sea_crest * (1.0 + 0.4 * (world_wave - 1.0));
+			c.rgb = mix(c.rgb, vec3(0.9, 0.96, 1.0), crest_k * (0.5 + 0.5 * sin(ph)));
+			float gate = 0.35 + 0.65 * smoothstep(0.3, 0.9, swell);
+			glint_add = world_glint.rgb * sun * gate
+					* sparkle(pc, glint_density * sea_glint_amount * world_glint_shape.x, world_glint_shape.y, world_glint_shape.z, 0.0);
+			lamp_glint = gate * sparkle(pc, lamp_glint_density * sea_lamp_glint, 0.4, 0.6, 71.0);
+		} else if (fx == FX_POND) {
+			if (is_water(c)) {
+				// Gentle rocking (rows out of step, like soft waves) plus slow ripples. Only water
+				// pixels move and only water is pulled in, so the banks stay sharp.
+				float k = 1.0 + pond_night_boost * (world_wave - 1.0);
+				float h0 = pond_height(wp);
+				vec2 grad = vec2(pond_height(wp + vec2(1.0, 0.0)) - h0, pond_height(wp + vec2(0.0, 1.0)) - h0);
+				vec2 rock = pond_rock_px * vec2(sin(TIME * 0.9 + wp.y * TAU / 90.0),
+						0.5 * sin(TIME * 0.63 + wp.x * TAU / 153.0));
+				vec4 r = tile_sample(TEXTURE, TEXTURE_PIXEL_SIZE, cell, lp + (rock + grad * pond_distort * 4.0) * k) * node_modulate;
+				if (is_water(r)) {
+					c = r;
+				}
+				glint_add = world_glint.rgb * sun
+						* sparkle(pc, glint_density * pond_glint_amount * world_glint_shape.x, world_glint_shape.y, world_glint_shape.z, 0.0);
+				lamp_glint = sparkle(pc, lamp_glint_density * pond_lamp_glint, 0.4, 0.6, 71.0);
+			}
+		} else if (fx == FX_BEACH) {
+			// Sand edge with painted shallow water. Find how far this pixel is from the waterline.
+			bool water_here = is_water(c);
+			float d = 9.0;
+			for (int r = 1; r <= 5; r++) {
+				for (int k = 0; k < 8; k++) {
+					float a = float(k) * TAU / 8.0;
+					vec2 dir = vec2(cos(a), sin(a));
+					vec4 s = tile_sample(TEXTURE, TEXTURE_PIXEL_SIZE, cell, lp + dir * float(r));
+					if (is_water(s) != water_here) {
+						d = min(d, float(r));
+					}
+				}
+				if (d < 9.0) {
+					break;
+				}
+			}
+			// The wave arriving here (same rolling crests as the open sea).
+			float wave = 0.5 + 0.5 * sin(swell_phase(wp) - 0.6);
+			wave = smoothstep(0.0, 1.0, wave);
+			float reach = mix(-1.0, surf_reach_px * (1.0 + 0.5 * (world_wave - 1.0)), wave * wave);
+			float broken = smoothstep(0.25, 0.65, noise2(pc * 0.45 + vec2(TIME * 0.6, -TIME * 0.4)));
+			if (water_here) {
+				// Foam churning just off the sand as each wave breaks.
+				float foam = wave * (1.0 - smoothstep(0.0, 3.0, d)) * (0.5 + 0.5 * broken);
+				c.rgb = mix(c.rgb, vec3(0.97, 0.99, 1.0), foam * surf_foam);
+				lamp_glint = sparkle(pc, lamp_glint_density * sea_lamp_glint, 0.4, 0.6, 71.0);
+			} else if (d < 9.0) {
+				if (d <= reach) {
+					// Water running up the sand, with a white foam line at its front.
+					vec3 swash = mix(c.rgb, vec3(0.56, 0.80, 0.95), 0.6);
+					float front = 1.0 - smoothstep(0.3, 1.4, reach - d);
+					c.rgb = mix(swash, vec3(0.98, 0.99, 1.0), front * surf_foam * (0.65 + 0.35 * broken));
+				} else if (d <= surf_reach_px + 0.5) {
+					// Darker wet sand where the last wave reached, drying as it pulls back.
+					c.rgb *= 1.0 - surf_wet * (1.0 - wave) * (1.0 - d / (surf_reach_px + 1.0));
+				}
+			}
+		} else if (fx == FX_GUST) {
+			float d = dot(pc, vec2(0.94, 0.34)) - TIME * gust_speed;
+			float band = pow(max(sin(d * TAU / gust_spacing), 0.0), 4.0);
+			band *= 0.5 + 0.5 * noise2(pc * 0.02 + vec2(TIME * 0.05, 0.0));
+			c.rgb *= 1.0 + gust_strength * band;
+		}
+	}
+
+	if (image_sway) {
+		// Painted tree walls: soft patchy sway (no straight seams), trunks along the bottom still.
+		float w = 1.0 - smoothstep(0.82, 0.95, UV.y);
+		float patch = noise2(wp * 0.035 + vec2(TIME * 0.35, TIME * 0.1)) - 0.5;
+		float s = tree_wall_px * w * (0.6 * wind(wp.x) + 0.9 * patch);
+		vec2 uv = UV - vec2(s * TEXTURE_PIXEL_SIZE.x, 0.0);
+		if (abs(s) > 0.01) {
+			c = (uv.x < 0.0 || uv.x > 1.0) ? vec4(0.0) : texture(TEXTURE, uv) * node_modulate;
+		}
+		c.rgb *= rustle(wp, c.rgb);
+	}
+
 	day_albedo = c.rgb;
-	c.rgb = tod_grade(c.rgb);
+	c.rgb = tod_grade(c.rgb) + glint_add * c.a;
 	if (has_lights && tod_curve.w > 0.0) {
 		vec2 px = UV / TEXTURE_PIXEL_SIZE;
 		if (atlas_padded) {
@@ -53,7 +396,9 @@ void fragment() {
 	COLOR = c;
 }
 
-// Godot's default light() with day_albedo in place of the graded COLOR.
+// Godot's default light() with day_albedo in place of the graded COLOR, plus water sparkles
+// where the light lands (lamps by the ponds, the lighthouse beam sweeping the sea).
 void light() {
-	LIGHT = vec4(day_albedo * LIGHT_COLOR.rgb * LIGHT_ENERGY, LIGHT_COLOR.a);
+	vec3 lit = LIGHT_COLOR.rgb * LIGHT_ENERGY;
+	LIGHT = vec4(day_albedo * lit + lamp_glint * lamp_glint_gain * min(lit, vec3(1.5)), LIGHT_COLOR.a);
 }

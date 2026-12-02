@@ -264,6 +264,11 @@ position = Vector2(-526, -161)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
+[node name="ForestLamp59" parent="TILE_MAPS/POKEBALL_PLAZA/LIGHTS" unique_id=368895387 instance=ExtResource("6_3uusb")]
+position = Vector2(-300, -368)
+rotation = -3.1415925
+scale = Vector2(1, -1)
+
 [node name="POKEBALL_PLAZA_TREES" type="Control" parent="TILE_MAPS/POKEBALL_PLAZA" unique_id=1397309995]
 layout_mode = 3
 anchors_preset = 0
@@ -2647,7 +2652,7 @@ position = Vector2(3059, 315)
 position = Vector2(3104, 348)
 
 [node name="MediumTree70" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_TOP" unique_id=497245213 instance=ExtResource("8_6ll1i")]
-position = Vector2(3172, 348)
+position = Vector2(3136, 367)
 
 [node name="LightTree60" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_TOP" unique_id=71533223 instance=ExtResource("5_efv3c")]
 position = Vector2(3038, 366)
@@ -2776,7 +2781,7 @@ position = Vector2(2156, 525)
 position = Vector2(2142, 553)
 
 [node name="LightTree56" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_TOP" unique_id=1322079516 instance=ExtResource("5_efv3c")]
-position = Vector2(2084, 581)
+position = Vector2(2100, 565)
 
 [node name="MediumVinesTree51" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_TOP" unique_id=814388909 instance=ExtResource("9_x6xh7")]
 position = Vector2(2156, 599)
@@ -3824,22 +3829,27 @@ offset_right = 386.0
 offset_bottom = 1214.0
 
 [node name="ForestLamp55" parent="TILE_MAPS/PONDS/PIKACHU_POND/PIKACHU_POND_LIGHTS" unique_id=2122526003 instance=ExtResource("6_3uusb")]
-position = Vector2(1281, 15)
-rotation = -3.1415925
-scale = Vector2(1, -1)
-
-[node name="ForestLamp59" parent="TILE_MAPS/PONDS/PIKACHU_POND/PIKACHU_POND_LIGHTS" unique_id=1963192916 instance=ExtResource("6_3uusb")]
-position = Vector2(1281, -134)
+position = Vector2(1283, -129)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
 [node name="ForestLamp56" parent="TILE_MAPS/PONDS/PIKACHU_POND/PIKACHU_POND_LIGHTS" unique_id=1926323736 instance=ExtResource("6_3uusb")]
-position = Vector2(1591, -135)
+position = Vector2(1589, 21)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
-[node name="ForestLamp62" parent="TILE_MAPS/PONDS/PIKACHU_POND/PIKACHU_POND_LIGHTS" unique_id=1448977177 instance=ExtResource("6_3uusb")]
-position = Vector2(1592, 23)
+[node name="ForestLamp57" parent="TILE_MAPS/PONDS/PIKACHU_POND/PIKACHU_POND_LIGHTS" unique_id=530219491 instance=ExtResource("6_3uusb")]
+position = Vector2(1531, -313)
+rotation = -3.1415925
+scale = Vector2(1, -1)
+
+[node name="ForestLamp58" parent="TILE_MAPS/PONDS/PIKACHU_POND/PIKACHU_POND_LIGHTS" unique_id=2026498484 instance=ExtResource("6_3uusb")]
+position = Vector2(1340, -572)
+rotation = -3.1415925
+scale = Vector2(1, -1)
+
+[node name="ForestLamp59" parent="TILE_MAPS/PONDS/PIKACHU_POND/PIKACHU_POND_LIGHTS" unique_id=1669547216 instance=ExtResource("6_3uusb")]
+position = Vector2(1473, -794)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
@@ -4066,13 +4076,10 @@ position = Vector2(637, 773)
 position = Vector2(742, -112)
 
 [node name="MediumTree61" parent="TILE_MAPS/PONDS/PIKACHU_POND/PIKACHU_POND_TREES/PIKA_TREES_L" unique_id=287960520 instance=ExtResource("8_6ll1i")]
-position = Vector2(984, -3)
+position = Vector2(994, 4)
 
 [node name="LightTree58" parent="TILE_MAPS/PONDS/PIKACHU_POND/PIKACHU_POND_TREES/PIKA_TREES_L" unique_id=341608747 instance=ExtResource("5_efv3c")]
 position = Vector2(913, 9)
-
-[node name="LightTree87" parent="TILE_MAPS/PONDS/PIKACHU_POND/PIKACHU_POND_TREES/PIKA_TREES_L" unique_id=1120595073 instance=ExtResource("5_efv3c")]
-position = Vector2(1027, 23)
 
 [node name="LightVinesTree47" parent="TILE_MAPS/PONDS/PIKACHU_POND/PIKACHU_POND_TREES/PIKA_TREES_L" unique_id=429319253 instance=ExtResource("6_7yrxg")]
 position = Vector2(957, 49)
@@ -4198,7 +4205,7 @@ position = Vector2(388, -126)
 position = Vector2(442, -117)
 
 [node name="MediumVinesTree63" parent="TILE_MAPS/PONDS/PIKACHU_POND/PIKACHU_POND_TREES/PIKA_TREES_L" unique_id=151709443 instance=ExtResource("9_x6xh7")]
-position = Vector2(327, -116)
+position = Vector2(351, -107)
 
 [node name="MediumVinesTree97" parent="TILE_MAPS/PONDS/PIKACHU_POND/PIKACHU_POND_TREES/PIKA_TREES_L" unique_id=896035753 instance=ExtResource("9_x6xh7")]
 position = Vector2(341, -77)
@@ -4306,7 +4313,7 @@ position = Vector2(650, 1271)
 position = Vector2(886, 1270)
 
 [node name="LightTree27" parent="TILE_MAPS/PONDS/PIKACHU_POND/PIKACHU_POND_TREES/PIKA_TREES_L" unique_id=259186737 instance=ExtResource("5_efv3c")]
-position = Vector2(1034, 1459)
+position = Vector2(1034, 1375)
 
 [node name="LightTree22" parent="TILE_MAPS/PONDS/PIKACHU_POND/PIKACHU_POND_TREES/PIKA_TREES_L" unique_id=548995382 instance=ExtResource("5_efv3c")]
 position = Vector2(948, 1280)
@@ -4345,7 +4352,7 @@ position = Vector2(1187, 1303)
 position = Vector2(1015, 1288)
 
 [node name="DarkVinesTree76" parent="TILE_MAPS/PONDS/PIKACHU_POND/PIKACHU_POND_TREES/PIKA_TREES_L" unique_id=714136806 instance=ExtResource("7_442b1")]
-position = Vector2(1049, 1365)
+position = Vector2(1046, 1443)
 
 [node name="DarkVinesTree77" parent="TILE_MAPS/PONDS/PIKACHU_POND/PIKACHU_POND_TREES/PIKA_TREES_L" unique_id=1870310477 instance=ExtResource("7_442b1")]
 position = Vector2(1180, 1367)
@@ -5401,7 +5408,6 @@ tile_set = ExtResource("1_vnhbh")
 z_index = 15
 position = Vector2(449, 21)
 scale = Vector2(2, 2)
-tile_map_data = PackedByteArray("AAARAAIAAAAyAAAAAAARAAMAAAAyAAEAAAARAAQAAAAyAAIAAAASAAIAAAAzAAAAAAASAAMAAAAzAAEAAAATAAIAAAA0AAAAAAATAAMAAAA0AAEAAAAUAAIAAAA1AAAAAAAUAAMAAAA1AAEAAAAVAAIAAAA2AAAAAAAVAAMAAAA2AAEAAAAWAAIAAAA3AAAAAAAWAAMAAAA3AAEAAAAXAAIAAAA4AAAAAAAXAAMAAAA4AAEAAAAYAAIAAAA5AAAAAAAYAAMAAAA5AAEAAAAYAAQAAAA5AAIAAAA=")
 tile_set = ExtResource("1_vnhbh")
 
 [node name="Fences" type="TileMapLayer" parent="TILE_MAPS/GOLD_PLAZA" unique_id=479865035]
@@ -5410,22 +5416,32 @@ tile_map_data = PackedByteArray("AAAdAOH/AAAfAAkAAAAeAOH/AAAgAAkAAAAfAOH/AAAfAAk
 tile_set = ExtResource("1_vnhbh")
 
 [node name="ForestLamp63" parent="TILE_MAPS/GOLD_PLAZA" unique_id=1725930363 instance=ExtResource("6_3uusb")]
-position = Vector2(1222, -225)
+position = Vector2(1348, -230)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
-[node name="ForestLamp67" parent="TILE_MAPS/GOLD_PLAZA" unique_id=368895387 instance=ExtResource("6_3uusb")]
-position = Vector2(1037, -225)
+[node name="ForestLamp64" parent="TILE_MAPS/GOLD_PLAZA" unique_id=586789915 instance=ExtResource("6_3uusb")]
+position = Vector2(1624, -362)
+rotation = -3.1415925
+scale = Vector2(1, -1)
+
+[node name="ForestLamp68" parent="TILE_MAPS/GOLD_PLAZA" unique_id=2090395931 instance=ExtResource("6_3uusb")]
+position = Vector2(1998, -417)
+rotation = -3.1415925
+scale = Vector2(1, -1)
+
+[node name="ForestLamp67" parent="TILE_MAPS/GOLD_PLAZA" unique_id=526394777 instance=ExtResource("6_3uusb")]
+position = Vector2(913, -229)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
 [node name="ForestLamp66" parent="TILE_MAPS/GOLD_PLAZA" unique_id=422608484 instance=ExtResource("6_3uusb")]
-position = Vector2(1220, -487)
+position = Vector2(1349, -482)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
 [node name="ForestLamp65" parent="TILE_MAPS/GOLD_PLAZA" unique_id=1556538253 instance=ExtResource("6_3uusb")]
-position = Vector2(1033, -485)
+position = Vector2(910, -486)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
@@ -5637,7 +5653,12 @@ offset_right = 40.0
 offset_bottom = 40.0
 
 [node name="ForestLamp7" parent="TILE_MAPS/LIGHTS" unique_id=603987028 instance=ExtResource("6_3uusb")]
-position = Vector2(2371, 1441)
+position = Vector2(2322, 1319)
+rotation = -3.1415925
+scale = Vector2(1, -1)
+
+[node name="ForestLamp11" parent="TILE_MAPS/LIGHTS" unique_id=1552751579 instance=ExtResource("6_3uusb")]
+position = Vector2(2645, 1355)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
@@ -5646,13 +5667,28 @@ position = Vector2(2930, 1585)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
+[node name="ForestLamp9" parent="TILE_MAPS/LIGHTS" unique_id=277309109 instance=ExtResource("6_3uusb")]
+position = Vector2(2628, 1621)
+rotation = -3.1415925
+scale = Vector2(1, -1)
+
 [node name="ForestLamp10" parent="TILE_MAPS/LIGHTS" unique_id=1808440375 instance=ExtResource("6_3uusb")]
-position = Vector2(2597, 1011)
+position = Vector2(2794, 1112)
+rotation = -3.1415925
+scale = Vector2(1, -1)
+
+[node name="ForestLamp12" parent="TILE_MAPS/LIGHTS" unique_id=1134224074 instance=ExtResource("6_3uusb")]
+position = Vector2(2421, 993)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
 [node name="ForestLamp13" parent="TILE_MAPS/LIGHTS" unique_id=492505065 instance=ExtResource("6_3uusb")]
 position = Vector2(2613, 648)
+rotation = -3.1415925
+scale = Vector2(1, -1)
+
+[node name="ForestLamp15" parent="TILE_MAPS/LIGHTS" unique_id=204393579 instance=ExtResource("6_3uusb")]
+position = Vector2(2374, 773)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
@@ -5663,6 +5699,26 @@ scale = Vector2(1, -1)
 
 [node name="ForestLamp21" parent="TILE_MAPS/LIGHTS" unique_id=1642984986 instance=ExtResource("6_3uusb")]
 position = Vector2(1887, 1627)
+rotation = -3.1415925
+scale = Vector2(1, -1)
+
+[node name="ForestLamp36" parent="TILE_MAPS/LIGHTS" unique_id=1298990776 instance=ExtResource("6_3uusb")]
+position = Vector2(1702, 1342)
+rotation = -3.1415925
+scale = Vector2(1, -1)
+
+[node name="ForestLamp35" parent="TILE_MAPS/LIGHTS" unique_id=560441352 instance=ExtResource("6_3uusb")]
+position = Vector2(1747, 1845)
+rotation = -3.1415925
+scale = Vector2(1, -1)
+
+[node name="ForestLamp37" parent="TILE_MAPS/LIGHTS" unique_id=355458585 instance=ExtResource("6_3uusb")]
+position = Vector2(2283, 1636)
+rotation = -3.1415925
+scale = Vector2(1, -1)
+
+[node name="ForestLamp22" parent="TILE_MAPS/LIGHTS" unique_id=1828205906 instance=ExtResource("6_3uusb")]
+position = Vector2(1062, 1700)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
@@ -5677,7 +5733,7 @@ rotation = -3.1415925
 scale = Vector2(1, -1)
 
 [node name="ForestLamp23" parent="TILE_MAPS/LIGHTS" unique_id=923318292 instance=ExtResource("6_3uusb")]
-position = Vector2(1274, 1685)
+position = Vector2(1404, 1639)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
@@ -5687,12 +5743,12 @@ rotation = -3.1415925
 scale = Vector2(1, -1)
 
 [node name="ForestLamp28" parent="TILE_MAPS/LIGHTS" unique_id=2121002471 instance=ExtResource("6_3uusb")]
-position = Vector2(1345, 1425)
+position = Vector2(1231, 1299)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
 [node name="ForestLamp25" parent="TILE_MAPS/LIGHTS" unique_id=430439776 instance=ExtResource("6_3uusb")]
-position = Vector2(86, 1598)
+position = Vector2(-6, 1660)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
@@ -5722,17 +5778,37 @@ rotation = -3.1415925
 scale = Vector2(1, -1)
 
 [node name="ForestLamp44" parent="TILE_MAPS/LIGHTS" unique_id=758711227 instance=ExtResource("6_3uusb")]
-position = Vector2(953, 726)
+position = Vector2(945, 742)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
 [node name="ForestLamp46" parent="TILE_MAPS/LIGHTS" unique_id=1273870503 instance=ExtResource("6_3uusb")]
-position = Vector2(653, 485)
+position = Vector2(754, 527)
+rotation = -3.1415925
+scale = Vector2(1, -1)
+
+[node name="ForestLamp50" parent="TILE_MAPS/LIGHTS" unique_id=1605848163 instance=ExtResource("6_3uusb")]
+position = Vector2(430, 547)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
 [node name="ForestLamp47" parent="TILE_MAPS/LIGHTS" unique_id=285594691 instance=ExtResource("6_3uusb")]
 position = Vector2(987, 29)
+rotation = -3.1415925
+scale = Vector2(1, -1)
+
+[node name="ForestLamp51" parent="TILE_MAPS/LIGHTS" unique_id=186328158 instance=ExtResource("6_3uusb")]
+position = Vector2(1279, -45)
+rotation = -3.1415925
+scale = Vector2(1, -1)
+
+[node name="ForestLamp48" parent="TILE_MAPS/LIGHTS" unique_id=441842091 instance=ExtResource("6_3uusb")]
+position = Vector2(698, 113)
+rotation = -3.1415925
+scale = Vector2(1, -1)
+
+[node name="ForestLamp49" parent="TILE_MAPS/LIGHTS" unique_id=1545378158 instance=ExtResource("6_3uusb")]
+position = Vector2(974, 338)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
@@ -5742,7 +5818,7 @@ rotation = -3.1415925
 scale = Vector2(1, -1)
 
 [node name="ForestLamp32" parent="TILE_MAPS/LIGHTS" unique_id=970737891 instance=ExtResource("6_3uusb")]
-position = Vector2(-147, 1037)
+position = Vector2(-130, 1030)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
@@ -5751,13 +5827,18 @@ position = Vector2(-247, 592)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
+[node name="ForestLamp34" parent="TILE_MAPS/LIGHTS" unique_id=837738929 instance=ExtResource("6_3uusb")]
+position = Vector2(153, 397)
+rotation = -3.1415925
+scale = Vector2(1, -1)
+
 [node name="ForestLamp57" parent="TILE_MAPS/LIGHTS" unique_id=675452799 instance=ExtResource("6_3uusb")]
 position = Vector2(3259, 1392)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
-[node name="ForestLamp52" parent="TILE_MAPS/LIGHTS" unique_id=861493170 instance=ExtResource("6_3uusb")]
-position = Vector2(2200, -224)
+[node name="ForestLamp58" parent="TILE_MAPS/LIGHTS" unique_id=473815575 instance=ExtResource("6_3uusb")]
+position = Vector2(3293, 1652)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
@@ -5767,8 +5848,17 @@ position = Vector2(3708, 20)
 [node name="ForestLamp2" parent="TILE_MAPS/LIGHTS" unique_id=560149200 instance=ExtResource("6_3uusb")]
 position = Vector2(2954, 29)
 
+[node name="ForestLamp4" parent="TILE_MAPS/LIGHTS" unique_id=1824081605 instance=ExtResource("6_3uusb")]
+position = Vector2(3343, 10)
+
 [node name="ForestLamp3" parent="TILE_MAPS/LIGHTS" unique_id=1158333024 instance=ExtResource("6_3uusb")]
 position = Vector2(3640, 293)
+
+[node name="ForestLamp5" parent="TILE_MAPS/LIGHTS" unique_id=2015613074 instance=ExtResource("6_3uusb")]
+position = Vector2(3501, 541)
+
+[node name="ForestLamp6" parent="TILE_MAPS/LIGHTS" unique_id=1520047001 instance=ExtResource("6_3uusb")]
+position = Vector2(3222, 744)
 
 [node name="EMPTY LAYER6" type="TileMapLayer" parent="." unique_id=1150519741]
 position = Vector2(2928, 400)
@@ -5883,7 +5973,7 @@ position = Vector2(2932, 552)
 position = Vector2(3439, 20)
 
 [node name="ForestLamp" parent="Objects/Bins" unique_id=1802554800 instance=ExtResource("6_3uusb")]
-position = Vector2(838, 1512)
+position = Vector2(810, 1398)
 
 [node name="Benches" type="Control" parent="Objects" unique_id=1368748944]
 anchors_preset = 0
@@ -6066,7 +6156,7 @@ position = Vector2(2711, 145)
 position = Vector2(2312, 121)
 
 [node name="Rock40" parent="Objects/Rocks" unique_id=1179068411 instance=ExtResource("16_w8rq4")]
-position = Vector2(1698, 492)
+position = Vector2(1690, 498)
 
 [node name="Logs" type="Control" parent="Objects" unique_id=1592934998]
 anchors_preset = 0

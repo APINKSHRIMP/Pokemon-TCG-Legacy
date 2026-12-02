@@ -29,8 +29,8 @@ tile_map_data = PackedByteArray(0, 0, 196, 255, 221, 255, 0, 0, 37, 0, 2, 0, 0, 
 tile_set = ExtResource("1_yg3vm")
 
 [node name="PointLight2D2" type="PointLight2D" parent="." unique_id=1175959164]
-position = Vector2(8, -8)
-scale = Vector2(5.2968755, 5.3408933)
+position = Vector2(7.000003, 4.000002)
+scale = Vector2(6.275391, 6.3275404)
 color = Color(0.3883725, 0.34562916, 0.26624864, 0.56078434)
 energy = 16.0
 blend_mode = 2

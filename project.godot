@@ -67,3 +67,19 @@ tod_curve={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+world_glint={
+"type": "vec4",
+"value": Vector4(1, 0.98, 0.88, 1)
+}
+world_glint_shape={
+"type": "vec4",
+"value": Vector4(1, 0.4, 0, 0)
+}
+world_wind={
+"type": "float",
+"value": 1.0
+}
+world_wave={
+"type": "float",
+"value": 1.0
+}

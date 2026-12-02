@@ -71,6 +71,8 @@ Salad,"Vegetable, Leafy, Meal, Savoury, Crunchy, Raw, Cold, Big, Uncommon, Green
 Sandwich,"Bakery, Bread, Meal, Savoury, Cold, Big, Rare, Brown",110,10
 Scone,"Bakery, Sweet, Cooked, Cold, Small, Rare, Brown",45,5
 Soft Rock,"Rock, Raw, Cold, Big, Common, Grey",60,1
+Crunchy Rock (Warm),"Rock, Crunchy, Raw, Warm, Small, Uncommon, Amber",90,3
+Crunchy Rock (Cold),"Rock, Crunchy, Raw, Cold, Small, Uncommon, Teal",90,3
 Spicy Peppers,"Vegetable, Pepper, Spicy, Raw, Cold, Small, Uncommon, Red",25,2
 Steak (Fried),"Meat, Beef, Savoury, Cooked, Hot, Big, Uncommon, Brown",150,6
 Steak (Raw),"Meat, Beef, Savoury, Raw, Cold, Big, Uncommon, Red",120,4
