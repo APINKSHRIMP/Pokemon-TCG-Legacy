@@ -75,6 +75,13 @@ const KIND_COSTUME := "costume"
 const KIND_COIN    := "coin"
 const KIND_ITEM    := "item"
 const KIND_PACK    := "pack"
+## EVOLUTION ITEMS (2026-12-01): "name" is the Evo_Items.json id ("fire-stone"). Consumable
+## and stackable, so never OWNED -- buy as many as you like. Pixel art, spun in 3D like a costume.
+const KIND_EVO_ITEM := "evo_item"
+const EVO_ITEM_FOLDER := "res://Image_Assets/Evo_Items"
+## FOOD (2026-12-01): "name" is a bag food's name ("Sardine Bait", "Apple (Red)"), art from
+## FollowingPokemon.food_art_path. Consumable like an evo item: never OWNED, buy as many as you like.
+const KIND_FOOD := "food"
 const PACK_FOLDER  := "res://Image_Assets/Packs"
 
 ## TWEAKABLE — art this small in either direction is treated as a stand-in rather than a
@@ -374,6 +381,8 @@ func _default_title(kind: String) -> String:
 		KIND_COIN:    return "Coin Shop"
 		KIND_ITEM:    return "Shop"
 		KIND_PACK:    return "Pack Shop"
+		KIND_EVO_ITEM: return "Evolution Items"
+		KIND_FOOD:    return "Food"
 	return "Sleeve Shop"
 
 
@@ -403,6 +412,8 @@ func _is_owned(item_name: String, kind: String) -> bool:
 		KIND_COIN:    return GameState.has_coin(item_name)
 		KIND_ITEM:    return GameState.has_item(item_name)
 		KIND_PACK:    return false   # consumable: always on sale
+		KIND_EVO_ITEM: return false  # consumable: always on sale
+		KIND_FOOD:    return false   # consumable: always on sale
 	return _owned_items.has(item_name)
 
 
@@ -458,6 +469,10 @@ func _load_flat_texture(item_name: String, kind: String) -> Texture2D:
 		KIND_COIN: folder = COIN_FOLDER
 		KIND_ITEM: folder = ITEM_FOLDER
 		KIND_PACK: folder = PACK_FOLDER
+		KIND_EVO_ITEM: folder = EVO_ITEM_FOLDER
+		KIND_FOOD:
+			var food_path := FollowingPokemon.food_art_path(item_name)
+			return load(food_path) as Texture2D if food_path != "" else null
 	# EXPORT 2026-11-24: match the file's real case (the PCK is case-sensitive; rows are hand-typed).
 	var path := AssetLookup.resolve(folder, item_name, ".png")
 	if path != "" and ResourceLoader.exists(path):
@@ -527,6 +542,8 @@ func _build_item_grid() -> void:
 			cost      = FishingRods.discounted(full_cost, item_name)
 			fish_cost = FishingRods.discounted(full_fish_cost, item_name)
 		var label     : String = String(entry.get("label", _format_item_name(item_name)))
+		if kind == KIND_EVO_ITEM and not entry.has("label"):
+			label = EvoItems.label(item_name)
 		if item_name == "":
 			continue
 
@@ -570,7 +587,7 @@ func _build_item_grid() -> void:
 		var s : float = minf(cell_size.x / tex_size.x, cell_size.y / tex_size.y)
 		# Item art (rods, permits) is pixel art: snap an enlargement to a whole number so
 		# every pixel stays the same size. Stand-ins are left alone (they are hidden).
-		if kind == KIND_ITEM and s >= 1.0 and not is_stand_in:
+		if (kind == KIND_ITEM or kind == KIND_EVO_ITEM or kind == KIND_FOOD) and s >= 1.0 and not is_stand_in:
 			s = floorf(s)
 		var disp_size := Vector2(tex_size.x * s, tex_size.y * s)
 
@@ -578,6 +595,8 @@ func _build_item_grid() -> void:
 		rect.texture             = tex
 		rect.expand_mode         = TextureRect.EXPAND_IGNORE_SIZE
 		rect.stretch_mode        = TextureRect.STRETCH_SCALE
+		if kind == KIND_EVO_ITEM or kind == KIND_FOOD:
+			rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		rect.custom_minimum_size = disp_size
 		rect.size                = disp_size
 		rect.position            = (cell_size - disp_size) / 2.0
@@ -785,7 +804,7 @@ func _apply_selected_animation(cell: Control) -> void:
 	# (Spin3D) instead of growing and shrinking, as in the Coin Case / Costume screen. The
 	# glow pulses on the overlay (the art's self_modulate is what hides its flat drawing).
 	var kind := String(cell.get_meta("item_kind", shop_kind))
-	if (kind == KIND_COIN or kind == KIND_COSTUME) and art.texture != null:
+	if (kind == KIND_COIN or kind == KIND_COSTUME or kind == KIND_EVO_ITEM or kind == KIND_FOOD) and art.texture != null:
 		var spin := Spin3D.overlay_on(art, art.texture,
 				load(REVEAL_COIN_BACK) as Texture2D if kind == KIND_COIN else null,
 				"average" if kind == KIND_COIN else "darken")
@@ -850,6 +869,8 @@ func _on_buy_pressed() -> void:
 	match kind:
 		KIND_COSTUME: GameState.add_costume_to_collection(item_name)
 		KIND_COIN:    GameState.add_coin_to_collection(item_name)
+		KIND_EVO_ITEM: GameState.add_evo_item(item_name)
+		KIND_FOOD:    GameState.add_food(item_name, 1)
 		KIND_ITEM:
 			if bool(selected_cell.get_meta("is_rod", false)):
 				FishingRods.grant(item_name)   # and every worse rod with it
@@ -913,6 +934,8 @@ func _show_purchase_display(item_name: String, kind: String, display_name: Strin
 		var t_size := item_tex.get_size()
 		if t_size.x > 0.0 and t_size.y > 0.0:
 			var s : float = minf(REVEAL_SIZE.x / t_size.x, REVEAL_SIZE.y / t_size.y)
+			if (kind == KIND_EVO_ITEM or kind == KIND_FOOD) and s >= 1.0:
+				s = floorf(s)   # pixel art: whole-number enlargement
 			disp_size = Vector2(t_size.x * s, t_size.y * s)
 
 	# Centre the art inside the full REVEAL_SIZE box rather than on its own size, so a
@@ -932,6 +955,8 @@ func _show_purchase_display(item_name: String, kind: String, display_name: Strin
 	item_rect.position            = item_pos
 	item_rect.pivot_offset        = disp_size / 2.0
 	item_rect.mouse_filter        = Control.MOUSE_FILTER_IGNORE
+	if kind == KIND_EVO_ITEM or kind == KIND_FOOD:
+		item_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	overlay_layer.add_child(item_rect)
 
 	# Text label below the item
@@ -969,7 +994,10 @@ func _show_purchase_display(item_name: String, kind: String, display_name: Strin
 		if _active_tween:
 			_active_tween.kill()
 			_active_tween = null
-		_mark_cell_owned(purchased_cell)
+		if String(purchased_cell.get_meta("item_kind", shop_kind)) in [KIND_EVO_ITEM, KIND_FOOD]:
+			_deselect_item(purchased_cell)   # consumable: stays on sale
+		else:
+			_mark_cell_owned(purchased_cell)
 
 	selected_cell = null
 	ShopChrome.set_wallet_cash(wallet_chip, player_cash)
@@ -1011,7 +1039,7 @@ func _play_fadein(rect: TextureRect, label: Label, kind: String = "") -> void:
 		if is_instance_valid(spin):
 			spin.spin_speed = REVEAL_SLOW_SPIN   # lands face up, then turns sloooowly
 		return
-	if kind == KIND_COSTUME and rect.texture != null:
+	if (kind == KIND_COSTUME or kind == KIND_EVO_ITEM or kind == KIND_FOOD) and rect.texture != null:
 		Spin3D.overlay_on(rect, rect.texture, null, "darken").spin_speed = REVEAL_SPIN_SPEED
 	rect.modulate  = Color(0, 0, 0, 1)   # fully black, opaque
 	label.modulate = Color(1, 1, 1, 0)
@@ -1029,6 +1057,8 @@ func _purchase_caption(label: String, kind: String) -> String:
 		KIND_COSTUME: return "You got the " + _format_item_name(label) + " Costume"
 		KIND_COIN:    return "You got the " + _format_item_name(label) + " Coin"
 		KIND_ITEM:    return "You got the " + _format_item_name(label)
+		KIND_EVO_ITEM: return "You got " + EvoItems.phrase(label)
+		KIND_FOOD:    return "You got 1 " + label
 	return "You got the " + _format_item_name(label) + " Sleeve"
 
 

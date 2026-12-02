@@ -411,8 +411,15 @@ const JINGLE_AFTER_CRY_LEAD := 0.06
 ## ESCAPED_MESSAGE is the fallback for a fish that goes away without a reason of its own.
 const BREAK_MESSAGE := "The line snapped!"
 const SLACK_MESSAGE := "No tension on rod, the fish broke free!"
-const TOO_LATE_MESSAGE := "You reeled in too late, the fish stole the bait!"
+const TOO_LATE_MESSAGE := "You reeled in too late, the fish got away!"
 const ESCAPED_MESSAGE := "It got away..."
+## BAIT (user 2026-12-01): with bait on the hook. Struck while the fish was still sniffing
+## at it (before the bite) = the fish is lost but the bait is kept. Once it BITES the bait is
+## gone (used up at the bite), whether it is landed, struck too late or lost in the fight.
+const SCARED_KEPT_BAIT_MESSAGE := "The fish got scared off, but it didn't take my bait."
+const TOO_LATE_BAIT_MESSAGE := "You reeled in too late, the fish got away and stole my bait!!"
+const BREAK_BAIT_MESSAGE := "The line snapped! The fish got away and stole my bait!!"
+const SLACK_BAIT_MESSAGE := "No tension on rod, the fish broke free and stole my bait!!"
 # -----------------------------------------------------------------------------
 
 enum State {
@@ -476,6 +483,10 @@ var _side_min: float = -INF
 var _side_max: float = INF
 
 var _fish_species: String = ""
+## BAIT (2026-12-01): the bait on the hook ("" = none; FishingZone's hold-Space cards) and
+## whether a fish has taken it (used up at the bite).
+var _bait: String = ""
+var _bait_taken: bool = false
 ## This bite is shiny (OverworldPokemonData.roll_shiny, one roll per fish). Recruiting it keeps it.
 var _fish_shiny: bool = false
 ## The rolled row's weight on its table (its rarity, for the Fish Coin reward) and this
@@ -583,10 +594,11 @@ var _finished: bool = false
 # SETUP
 # ============================================================
 
-func setup(player: CharacterBody2D, direction: String, map_key: String) -> void:
+func setup(player: CharacterBody2D, direction: String, map_key: String, bait: String = "") -> void:
 	_player = player
 	water_dir = direction
 	map_data = map_key
+	_bait = bait
 
 
 func _ready() -> void:
@@ -786,9 +798,12 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	match _state:
 		State.CAST, State.WAIT, State.SINK:
-			# Yanked too early: the fish bolts, nothing is lost but the cast.
+			# Yanked too early: the fish bolts, nothing is lost but the cast - and the bait
+			# stays on the hook (said only when there was bait and a fish to scare).
+			var sniffing := _bait != "" and _fish != null and is_instance_valid(_fish) \
+					and _state != State.CAST
 			_scare_fish()
-			_begin_retract("")
+			_begin_retract(SCARED_KEPT_BAIT_MESSAGE if sniffing else "")
 		State.BITE:
 			_hook()
 		State.FIGHT:
@@ -1017,7 +1032,7 @@ func _tick_bobber_idle(delta: float) -> void:
 # ============================================================
 
 func _spawn_fish() -> void:
-	var row := FishingData.pick_fish_row(_spot)
+	var row := FishingData.pick_fish_row(_spot, _bait)
 	_fish_species = str(row.get("species", ""))
 	_fish_shiny = _fish_species != "" and OverworldPokemonData.roll_shiny()
 	_fish_rate = float(row.get("percent", 0.0))
@@ -1164,7 +1179,16 @@ func _process_sink(delta: float) -> void:
 	# Gone. One big boil of water at its mouth, and the window to strike opens.
 	_bobber.visible = false
 	_fish_splash("big")
+	_take_bait()
 	_set_state(State.BITE)
+
+
+## The fish has bitten: the bait on the hook is used up, whatever happens next.
+func _take_bait() -> void:
+	if _bait == "" or _bait_taken:
+		return
+	_bait_taken = true
+	GameState.use_food(_bait)
 
 
 func _process_bite(_delta: float) -> void:
@@ -1172,7 +1196,7 @@ func _process_bite(_delta: float) -> void:
 		return
 	# The strike window closed: it has taken the bait and gone.
 	_scare_fish()
-	_begin_retract(TOO_LATE_MESSAGE)
+	_begin_retract(TOO_LATE_BAIT_MESSAGE if _bait_taken else TOO_LATE_MESSAGE)
 
 
 ## Hooked in time: the line runs straight to the fish (the bobber is already under).
@@ -1293,7 +1317,10 @@ func _process_fight(delta: float) -> void:
 		_scare_fish()
 		# Which end of the line gave: red (pulled the wrong way until it snapped) or
 		# blue (let it go slack until the hook fell out).
-		_begin_retract(BREAK_MESSAGE if _tension > 0.0 else SLACK_MESSAGE)
+		if _bait_taken:
+			_begin_retract(BREAK_BAIT_MESSAGE if _tension > 0.0 else SLACK_BAIT_MESSAGE)
+		else:
+			_begin_retract(BREAK_MESSAGE if _tension > 0.0 else SLACK_MESSAGE)
 		return
 
 	# Side to side across the cast, and in and out along it between the leash and

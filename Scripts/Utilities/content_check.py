@@ -78,7 +78,7 @@ for d in ("down", "up", "left", "right"):
     MOVE_PATTERNS.add("idle_" + d)
     MOVE_PATTERNS.add("idle_" + d + "_random")
 # Gift types MapManager._give_gift() handles ("pack_of_cards" only warns -> not usable).
-GIFT_TYPES = {"card", "coin", "cash", "energy_style", "costume", "sleeve", "available_pack", "pack"}
+GIFT_TYPES = {"card", "coin", "cash", "energy_style", "costume", "sleeve", "available_pack", "pack", "evo_item", "food"}
 SAYS_KEYS = {"meet", "repeat", "first_win", "rematch_win", "loss"}
 TIME_LETTERS = set("MAENB")
 
@@ -789,6 +789,28 @@ def check_rules_block(where, kind, block):
                 R.err(where, "allowed_set_ids '%s' is no card set" % sid)
 
 
+def _evo_items():
+    d = load_json(os.path.join(DATA, "Pokemon", "Evo_Items.json"))
+    items = d.get("items", d) if isinstance(d, dict) else {}
+    return {str(k).lower() for k in items if not str(k).startswith("_")}
+
+
+def _foods():
+    import csv
+    out = set()
+    with open(os.path.join(DATA, "Pokemon", "Food_Categories.csv"), encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f):
+            out.add(r["Name"].strip().lower())
+    pf = load_json(os.path.join(DATA, "Pokemon", "Pokemon_Foods.json"))
+    for k in (pf.get("foods", pf) if isinstance(pf, dict) else {}):
+        out.add(str(k).lower())
+    return out
+
+
+EVO_ITEMS = _evo_items()
+FOODS = _foods()
+
+
 def check_shops():
     shops = load_json(os.path.join(DATA, "Shop_Config", "shops.json"))
     for sid, cfg in shops.items():
@@ -823,6 +845,12 @@ def check_shops():
                     R.err(w, "coin '%s' has no art" % n)
             elif k == "pack":
                 check_pack(w, n)
+            elif k == "evo_item":
+                if n.lower().replace(" ", "-") not in EVO_ITEMS:
+                    R.err(w, "evo item '%s' is not in Evo_Items.json" % n)
+            elif k == "food":
+                if n.lower() not in FOODS:
+                    R.err(w, "food '%s' is not a bag food (Food_Categories.csv / Pokemon_Foods.json)" % n)
             elif k == "item":
                 if n not in ITEMS and not it.get("label"):
                     R.err(w, "item '%s' has no art and no label" % n)

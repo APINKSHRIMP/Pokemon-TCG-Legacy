@@ -181,6 +181,7 @@ func _build_world_column(col: VBoxContainer) -> void:
 	var follow_row := _row(col)
 	_add_expanded(follow_row, _button("Give test foods", _give_test_foods))
 	_add_expanded(follow_row, _button("Release follower (to the wild)", _debug_send_follower_home))
+	col.add_child(_button("Set follower to ANY Pokémon...", _pick_any_follower))
 	col.add_child(_button("Add SUPER FOOD (capture any Pokémon)", _give_super_food))
 	col.add_child(_button("Befriend another of your follower's species", _befriend_duplicate))
 	col.add_child(_button("Shiny odds: 1 in %d / back to 1 in %d" % [DEBUG_SHINY_ODDS, OverworldPokemonData.SHINY_ODDS], _toggle_shiny_odds))
@@ -191,6 +192,15 @@ func _build_world_column(col: VBoxContainer) -> void:
 	col.add_child(_note("Beds: in the bedroom, Space at a bed space cycles EVERY bed (debug: beds from nowhere; empty spaces are pink dots). 'Give one of each bed' puts one of each in your spares for the real cycle. Who likes which food / bed: Pokemon_Food_And_Beds.csv."))
 	col.add_child(_note("3 of every food (the CSV's Food column + Pokemon_Foods.json). Talk to a Pokémon that likes one (Ctrl to sneak up on a skittish one), or fish with it in the bag."))
 
+	_heading(col, "Evolution items")
+	var evo_items_row := _row(col)
+	_add_expanded(evo_items_row, _button("Add every evo item to bag", _give_all_evo_items))
+	_add_expanded(evo_items_row, _button("Empty evo items from bag", _clear_evo_items))
+	var evo_items_row2 := _row(col)
+	_add_expanded(evo_items_row2, _button("Drop a random one here (not saved)", _drop_test_evo_item))
+	_add_expanded(evo_items_row2, _button("Reset found pickups", _reset_evo_pickups))
+	col.add_child(_note("One of each of the 26 items (Evo_Items.json) goes in the Bag. 'Drop' puts a random one at your feet: close this menu and press Space on it for the found reveal. Pickups placed in Evo_Item_Pickups.json stay gone once found; 'Reset' brings them back (re-enter the map)."))
+
 	_heading(col, "Affection + evolution (your follower)")
 	var aff_row := _row(col)
 	_add_expanded(aff_row, _button("Affection -1 level", func() -> void: _bump_affection(-PokemonAffection.LEVEL_SIZE)))
@@ -200,17 +210,21 @@ func _build_world_column(col: VBoxContainer) -> void:
 	_add_expanded(aff_row2, _button("Affection to max", func() -> void: _set_affection(PokemonAffection.MAX)))
 	col.add_child(_button("Show affection + evolutions", _show_affection))
 	var care_row := _row(col)
-	_add_expanded(care_row, _button("Follower hungry", func() -> void: _debug_hunger(1.0)))
-	_add_expanded(care_row, _button("Very hungry", func() -> void: _debug_hunger(1.0 + (PokemonCare.STARVING_FACTOR - 1.0) * PokemonCare.VERY_HUNGRY_FRACTION)))
-	_add_expanded(care_row, _button("Starving (free hour)", func() -> void: _debug_hunger(PokemonCare.STARVING_FACTOR)))
+	_add_expanded(care_row, _button("Belly 75% (can eat)", func() -> void: _debug_belly(PokemonCare.EAT_AT)))
+	_add_expanded(care_row, _button("50% (hungry)", func() -> void: _debug_belly(PokemonCare.HUNGRY_AT)))
+	_add_expanded(care_row, _button("25% (starving)", func() -> void: _debug_belly(PokemonCare.STARVING_AT)))
 	var care_row2 := _row(col)
-	_add_expanded(care_row2, _button("Starved (sad, -20)", func() -> void: _debug_hunger(PokemonCare.STARVING_FACTOR, float(PokemonCare.STARVE_GRACE_HOURS) + 0.05)))
-	_add_expanded(care_row2, _button("Follower fed", func() -> void: _debug_hunger(0.0)))
+	_add_expanded(care_row2, _button("10% (x2 loss)", func() -> void: _debug_belly(PokemonCare.DOUBLE_AT)))
+	_add_expanded(care_row2, _button("-9% (about to leave)", func() -> void: _debug_belly(PokemonCare.LEAVE_AT + 0.01)))
+	_add_expanded(care_row2, _button("Belly full", func() -> void: _debug_belly(1.0)))
 	_add_expanded(care_row2, _button("Ignored 6h (-10)", _debug_ignored))
 	_add_expanded(care_row2, _button("Next pet works", _debug_free_pet))
 	var evo_row := _row(col)
 	_add_expanded(evo_row, _button("Evolve follower now", _evolve_follower_now))
 	_add_expanded(evo_row, _button("Evolve after next win", _toggle_evolve_after_win))
+	var evo_rules_row := _row(col)
+	_add_expanded(evo_rules_row, _button("EVOLVE row ignores the rules", _toggle_evolve_ignore_rules))
+	_add_expanded(evo_rules_row, _button("Check my Evolution cells", _report_evolution_rules))
 	col.add_child(_button("Show a test medal (checks the input lock)", _show_test_medal))
 	col.add_child(_note("Affection: 0-700, a new level (0-7) every 100. Talk to your follower to see its level's reaction and line. Evolve now plays the full animation on this map; 'after next win' evolves it once you win a match (a T test match counts), after any medal."))
 
@@ -438,6 +452,40 @@ func _move_bed_spots() -> void:
 	BedSpotMover.open(map_root)
 
 
+func _give_all_evo_items() -> void:
+	GameState.add_all_evo_items(1)
+	_say("Added one of each evolution item (%d) to the bag." % EvoItems.ids().size())
+
+
+func _clear_evo_items() -> void:
+	GameState.progress["evo_items"] = {}
+	GameState.save_progress()
+	_say("Evolution items removed from the bag.")
+
+
+func _drop_test_evo_item() -> void:
+	if MapManager._player == null or not is_instance_valid(MapManager._player):
+		_say("Not on a map.", BAD_COLOUR)
+		return
+	var ids := EvoItems.ids()
+	var id := str(ids[randi() % ids.size()])
+	EvoItemPickup.drop_test(MapManager._player.get_parent(), MapManager._player.global_position + Vector2(0, 14), id)
+	_say("Dropped %s just below you." % EvoItems.label(id))
+
+
+func _reset_evo_pickups() -> void:
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(EvoItems.PICKUPS_PATH))
+	var n := 0
+	if parsed is Dictionary:
+		for map_name in parsed:
+			if parsed[map_name] is Array:
+				for entry in parsed[map_name]:
+					if entry is Dictionary and GameState.has_flag(EvoItems.FOUND_FLAG_PREFIX + str(entry.get("id", ""))):
+						GameState.set_flag(EvoItems.FOUND_FLAG_PREFIX + str(entry.get("id", "")), false)
+						n += 1
+	_say("%d found pickup(s) reset." % n)
+
+
 func _give_super_food() -> void:
 	if not FollowingPokemon.has_super_food():
 		GameState.add_food(FollowingPokemon.SUPER_FOOD, 1)
@@ -466,10 +514,10 @@ func _debug_follower() -> String:
 
 func _affection_text(f: String) -> String:
 	var p := PokemonAffection.points(f)
-	return "%s: affection %d / %d (level %d), pet chance %d%% | hunger stage %d | sleeps %s (now %s, kept up %.1fh)" % [
+	return "%s: affection %d / %d (level %d), pet chance %d%% | belly %d%% (stage %d) | sleeps %s (now %s, kept up %.1fh)" % [
 			PokemonHome.name_of(f), p, PokemonAffection.MAX,
 			PokemonAffection.level_of_points(p), roundi(PokemonAffection.pet_chance(f) * 100.0),
-			PokemonCare.hunger_stage(f), PokemonCare.sleep_slot(f), PokemonCare.current_slot(), PokemonCare.hours_kept_up(f)]
+			roundi(PokemonCare.belly(f) * 100.0), PokemonCare.hunger_stage(f), PokemonCare.sleep_slot(f), PokemonCare.current_slot(), PokemonCare.hours_kept_up(f)]
 
 
 func _bump_affection(amount: int) -> void:
@@ -480,22 +528,24 @@ func _bump_affection(amount: int) -> void:
 	_say(_affection_text(f))
 
 
-## Sets the follower's hunger to `times` its CSV Hunger hours (+ `extra` hours): 1 = hungry,
-## 2 = starving, 0 = fed. The next watch tick charges whatever that costs.
-func _debug_hunger(times: float, extra: float = 0.0) -> void:
+## BELLY: sets how full the follower's belly is (1.0 = full). The next watch tick goes on
+## emptying it from there.
+func _debug_belly(fraction: float) -> void:
 	var f := _debug_follower()
 	if f == "":
 		return
-	var limit := PokemonCare.hunger_limit(f)
-	if limit <= 0.0:
-		_say("%s has no Hunger hours in Pokemon_Food_And_Beds.csv, so it never gets hungry." % PokemonHome.name_of(f))
+	var size := PokemonCare.belly_size(f)
+	if size <= 0.0:
+		_say("%s has no Belly in Pokemon_Food_And_Beds.csv, so it never gets hungry." % PokemonHome.name_of(f))
 		return
-	GameState.set_pokemon_flag_values(f, {"hunger": limit * times + extra, "starve_paid": 0,
+	GameState.set_pokemon_flag_values(f, {"belly": fraction, "starve_owed": 0.0,
 			"hunger_clock": PokemonAffection.now_hours()})
-	_say("%s: hunger %.1f h (hungry at %.0f, very hungry at %.0f, starving at %.0f, sad + -20 an hour from %.0f)." % [
-			PokemonHome.name_of(f), limit * times + extra, limit,
-			limit + limit * (PokemonCare.STARVING_FACTOR - 1.0) * PokemonCare.VERY_HUNGRY_FRACTION,
-			limit * PokemonCare.STARVING_FACTOR, limit * PokemonCare.STARVING_FACTOR + PokemonCare.STARVE_GRACE_HOURS])
+	var per_hour := PokemonCare.belly_rate(f)
+	_say("%s: belly %d%% of %d (empties %.1f%% an hour: hungry in %.1fh, starving in %.1fh, leaves in %.1fh)." % [
+			PokemonHome.name_of(f), roundi(fraction * 100.0), roundi(size), per_hour * 100.0,
+			maxf(fraction - PokemonCare.HUNGRY_AT, 0.0) / maxf(per_hour, 0.0001),
+			maxf(fraction - PokemonCare.STARVING_AT, 0.0) / maxf(per_hour, 0.0001),
+			maxf(fraction - PokemonCare.LEAVE_AT, 0.0) / maxf(per_hour, 0.0001)])
 
 
 ## The follower has gone NEGLECT_FOLLOW_HOURS without a talk: the next watch tick takes the
@@ -532,10 +582,10 @@ func _show_affection() -> void:
 	var flags := GameState.get_pokemon_flags(f)
 	var evos: Array = []
 	for e in PokemonEvolution.evolutions_of(f):
-		evos.append(OverworldPokemonData.display_name(str(e)))
-	_say("%s | wins %d, pets %d, meals %d | evolves into: %s | CSV: '%s'" % [_affection_text(f),
-			int(flags.get("wins", 0)), int(flags.get("pets", 0)), int(flags.get("meals", 0)),
-			", ".join(evos) if not evos.is_empty() else "nothing", PokemonPrefs.evolution_of(PokemonHome.species_of(f))])
+		evos.append("%s '%s'" % [OverworldPokemonData.display_name(str(e)), PokemonPrefs.evolution_rule_of(str(e))])
+	_say("%s | wins %d (this stage %d), pets %d, meals %d | evolves into: %s" % [_affection_text(f),
+			int(flags.get("wins", 0)), int(flags.get("stage_wins", 0)), int(flags.get("pets", 0)),
+			int(flags.get("meals", 0)), ", ".join(evos) if not evos.is_empty() else "nothing"])
 
 
 func _evolve_follower_now() -> void:
@@ -557,6 +607,42 @@ func _evolve_follower_now() -> void:
 func _toggle_evolve_after_win() -> void:
 	PokemonEvolution.debug_after_next_win = not PokemonEvolution.debug_after_next_win
 	_say("Evolve after the next win: %s" % ("ON - win a match with your follower" if PokemonEvolution.debug_after_next_win else "off"))
+
+
+## EVOLUTION RULES: the EVOLVE row on every Pokémon with an evolution, rules not checked (so the
+## chooser and the question can be tried before the CSV is filled in).
+func _toggle_evolve_ignore_rules() -> void:
+	PokemonEvolution.debug_ignore_rules = not PokemonEvolution.debug_ignore_rules
+	_say("EVOLVE row ignores the rules: %s" % ("ON - talk to any Pokémon of yours that can evolve" if PokemonEvolution.debug_ignore_rules else "off"))
+
+
+## Reads every evolution target's CSV Evolution cell and says what it understood; words it
+## doesn't know go to the Output panel too.
+func _report_evolution_rules() -> void:
+	PokemonPrefs.reload()
+	var filled := 0
+	var blank := 0
+	var bad: Array = []
+	var seen := {}
+	for from in PokemonEvolution._evo_map_or_load().keys():
+		for into in PokemonEvolution.evolutions_of(str(from)):
+			if seen.has(into):
+				continue
+			seen[into] = true
+			var text := PokemonPrefs.evolution_rule_of(str(into))
+			var rule := PokemonEvolution.parse_rule(text)
+			if text.strip_edges() == "":
+				blank += 1
+			elif not (rule["unknown"] as Array).is_empty():
+				bad.append("%s: \"%s\"" % [OverworldPokemonData.guide_label(str(into)), text])
+			else:
+				filled += 1
+	var msg := "Evolution cells: %d understood, %d blank / MISSING." % [filled, blank]
+	if not bad.is_empty():
+		msg += " NOT understood (%d): %s" % [bad.size(), ", ".join(PackedStringArray(bad.slice(0, 8)))]
+		for line in bad:
+			print("EVOLUTION CELL NOT UNDERSTOOD: ", line)
+	_say(msg, BAD_COLOUR if not bad.is_empty() else GOOD_COLOUR)
 
 
 ## Queues one medal reveal without earning anything, through the same path a real one takes
@@ -583,6 +669,23 @@ func _befriend_duplicate() -> void:
 			copies += 1
 	_say("Another %s joined you (ID %s). You now have %d. %s" % [OverworldPokemonData.display_name(PokemonHome.species_of(f)),
 			GameState.get_follower(), copies, PokemonHome.old_follower_note(old)])
+
+
+## SET FOLLOWER (user 2026-12-01): a grid of every Pokémon in the game (forms included; type to
+## filter). The pick joins you as a NEW Pokémon and follows you; the old follower goes home if it
+## knows the way and has a bed, else back to the wild - the normal befriend rules.
+func _pick_any_follower() -> void:
+	var scene := get_tree().current_scene
+	MapManager.close_debug_menu()
+	var picker := AssetPickerOverlay.new()
+	scene.add_child(picker)
+	picker.picked.connect(func(species: String) -> void:
+		var old := FollowingPokemon.befriend(species, null, false)
+		GameState.set_pokemon_flag(GameState.get_follower(), "visited_home", true)
+		var note := PokemonHome.old_follower_note(old) if old != "" else ""
+		MapManager.show_interactable_message(("%s is now following you. %s" % [
+				OverworldPokemonData.display_name(species), note]).strip_edges()))
+	picker.setup(AssetPickerOverlay.Kind.POKEMON, PokemonHome.species_of(GameState.get_follower()))
 
 
 func _debug_send_follower_home() -> void:

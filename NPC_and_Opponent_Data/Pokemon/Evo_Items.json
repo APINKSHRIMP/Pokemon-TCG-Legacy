@@ -1,0 +1,31 @@
+{
+	"_help": "EVOLUTION ITEMS (2026-12-01). Key = item id = sprite basename in Image_Assets/Evo_Items. Listed in the order the bag shows them. 'evolves' is notes only (the evolution rules themselves are not built yet). How the player gets one: an NPC gift (gift_type 'evo_item', gift_value 'fire-stone' or 'fire-stone x2'), a match reward (opponent 'evo_item_reward': 'fire-stone, moon-stone', first win only), a League rank reward (kind 'evo_item'), a shop row (kind 'evo_item' in cosmetic_shop_inventory.json; never shows OWNED, you can buy more), a pickup lying on a map (Evo_Item_Pickups.json) or code: MapManager.give_evo_item(id, count, text, on_ok). Counts live in progress['evo_items'].",
+	"items": {
+		"fire-stone": {"name": "Fire Stone", "description": "A stone that burns warm to the touch.", "evolves": ["Vulpix → Ninetales", "Growlithe → Arcanine", "Eevee → Flareon"]},
+		"water-stone": {"name": "Water Stone", "description": "A clear blue stone with ripples sealed inside.", "evolves": ["Poliwhirl → Poliwrath", "Shellder → Cloyster", "Staryu → Starmie", "Eevee → Vaporeon", "Lombre → Ludicolo"]},
+		"thunder-stone": {"name": "Thunder Stone", "description": "A green stone that crackles faintly.", "evolves": ["Pikachu → Raichu", "Magneton → Magnezone", "Eevee → Jolteon", "Nosepass → Probopass", "Eelektrik → Eelektross", "Charjabug → Vikavolt"]},
+		"leaf-stone": {"name": "Leaf Stone", "description": "A stone marked with a leaf pattern.", "evolves": ["Gloom → Vileplume", "Weepinbell → Victreebel", "Exeggcute → Exeggutor (either form)", "Eevee → Leafeon", "Nuzleaf → Shiftry"]},
+		"moon-stone": {"name": "Moon Stone", "description": "A dark stone said to have fallen from the moon.", "evolves": ["Nidorina → Nidoqueen", "Nidorino → Nidoking", "Clefairy → Clefable", "Jigglypuff → Wigglytuff", "Skitty → Delcatty"]},
+		"sun-stone": {"name": "Sun Stone", "description": "A stone that glows like a little sun.", "evolves": ["Gloom → Bellossom", "Sunkern → Sunflora", "Petilil → Lilligant"]},
+		"ice-stone": {"name": "Ice Stone", "description": "A stone that never melts, cold as snow.", "evolves": ["Eevee → Glaceon", "Alolan Vulpix → Alolan Ninetales", "Alolan Sandshrew → Alolan Sandslash"]},
+		"dusk-stone": {"name": "Dusk Stone", "description": "A gloomy stone as dark as a moonless night.", "evolves": ["Murkrow → Honchkrow", "Misdreavus → Mismagius", "Lampent → Chandelure", "Doublade → Aegislash"]},
+		"shiny-stone": {"name": "Shiny Stone", "description": "A stone that sparkles with a dazzling light.", "evolves": ["Togetic → Togekiss", "Floette → Florges"]},
+		"dawn-stone": {"name": "Dawn Stone", "description": "A stone that shimmers like the first light of morning.", "evolves": ["Kirlia → Gallade (male)"]},
+		"oval-stone": {"name": "Oval Stone", "description": "A perfectly round, egg-shaped stone.", "evolves": ["Happiny → Chansey (hold it in the daytime)"]},
+		"razor-fang": {"name": "Razor Fang", "description": "A sharp fang that glints in the dark.", "evolves": ["Gligar → Gliscor (hold it at night)"]},
+		"cracked-pot": {"name": "Cracked Pot", "description": "An old teapot with a crack down one side.", "evolves": ["Sinistea → Polteageist"]},
+		"black-augurite": {"name": "Black Augurite", "description": "A glassy black stone that splits sharply.", "evolves": ["Scyther → Kleavor"]},
+		"peat-block": {"name": "Peat Block", "description": "A block of muddy peat that smells of the earth.", "evolves": ["Ursaring → Ursaluna (under a full moon)"]},
+		"linking-cord": {"name": "Linking Cord", "description": "A cord that lets two Pokémon share a special bond. Used for every trade evolution.", "evolves": ["Kadabra → Alakazam", "Graveler → Golem (either form)", "Haunter → Gengar", "With a held item: every trade evolution below"]},
+		"kings-rock": {"name": "King's Rock", "description": "A crown-shaped rock worn by royalty.", "evolves": ["Poliwhirl → Politoed (with Linking Cord)", "Slowpoke → Slowking (with Linking Cord)"]},
+		"metal-coat": {"name": "Metal Coat", "description": "A coating of strange, tough metal.", "evolves": ["Scyther → Scizor (with Linking Cord)"]},
+		"dragon-scale": {"name": "Dragon Scale", "description": "A thick, tough scale from a dragon.", "evolves": ["Seadra → Kingdra (with Linking Cord)"]},
+		"up-grade": {"name": "Up-Grade", "description": "A transparent device filled with strange data.", "evolves": ["Porygon → Porygon2 (with Linking Cord)"]},
+		"dubious-disc": {"name": "Dubious Disc", "description": "A transparent disc filled with very dubious data.", "evolves": ["Porygon2 → Porygon-Z (with Linking Cord)"]},
+		"prism-scale": {"name": "Prism Scale", "description": "A scale that shines in every colour of the rainbow.", "evolves": ["Feebas → Milotic (with Linking Cord)"]},
+		"reaper-cloth": {"name": "Reaper Cloth", "description": "A cloth woven from a spirit's touch.", "evolves": ["Dusclops → Dusknoir (with Linking Cord)"]},
+		"deep-sea-tooth": {"name": "Deep Sea Tooth", "description": "A fang that shines silver, from the deep sea.", "evolves": ["Clamperl → Huntail (with Linking Cord)"]},
+		"deep-sea-scale": {"name": "Deep Sea Scale", "description": "A scale that shines pink, from the deep sea.", "evolves": ["Clamperl → Gorebyss (with Linking Cord)"]},
+		"sachet": {"name": "Sachet", "description": "A little bag of strongly scented perfume.", "evolves": ["Spritzee → Aromatisse (with Linking Cord)"]}
+	}
+}

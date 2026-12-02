@@ -3089,6 +3089,47 @@ func add_food(food_name: String, amount: int = 1) -> void:
 	progress["foods"] = foods
 	save_progress()
 
+## EVOLUTION ITEMS (2026-12-01): progress["evo_items"] = {"fire-stone": 2, ...}, ids from
+## EvoItems (Evo_Items.json). Stackable and consumable like foods -- use_evo_item() is what the
+## evolution rules will call once they exist. Hand one over WITH the reveal through
+## MapManager.give_evo_item(); add_evo_item() alone is silent.
+func get_evo_items() -> Dictionary:
+	var items = progress.get("evo_items", {})
+	return (items as Dictionary).duplicate() if items is Dictionary else {}
+
+func evo_item_count(item_id: String) -> int:
+	return int(get_evo_items().get(EvoItems.normalise(item_id), 0))
+
+func has_evo_item(item_id: String) -> bool:
+	return evo_item_count(item_id) > 0
+
+func add_evo_item(item_id: String, amount: int = 1) -> void:
+	var id := EvoItems.normalise(item_id)
+	if id == "":
+		push_warning("GameState.add_evo_item: unknown item '%s'" % item_id)
+		return
+	var items := get_evo_items()
+	items[id] = maxi(0, int(items.get(id, 0)) + amount)
+	if int(items[id]) == 0:
+		items.erase(id)
+	progress["evo_items"] = items
+	save_progress()
+
+## Takes one out of the bag. False (and nothing changes) when there is none.
+func use_evo_item(item_id: String) -> bool:
+	if evo_item_count(item_id) <= 0:
+		return false
+	add_evo_item(item_id, -1)
+	return true
+
+## Debug: `amount` of every evolution item, one save.
+func add_all_evo_items(amount: int = 1) -> void:
+	var items := get_evo_items()
+	for id in EvoItems.ids():
+		items[id] = int(items.get(id, 0)) + amount
+	progress["evo_items"] = items
+	save_progress()
+
 ## POKÉMON AT HOME (PokemonHome has the rules).
 ##   progress["home_pokemon"] = the befriended Pokémon living in the house that are NOT
 ##                              following you, oldest first (the order beds are handed out in).

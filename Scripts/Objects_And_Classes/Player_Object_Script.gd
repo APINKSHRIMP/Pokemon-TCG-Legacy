@@ -10,7 +10,8 @@ signal pokemon_interact_pressed(pokemon)
 
 # Groups the InteractionArea treats as something Space can talk to.
 ## "bed_spots_talkable": a bedroom bed space Space can change (PokemonBedSpot).
-const INTERACT_GROUPS := ["opponents", "npcs", "pokemon", "bed_spots_talkable"]
+## "evo_item_pickups_talkable": an evolution item lying on the ground (EvoItemPickup).
+const INTERACT_GROUPS := ["opponents", "npcs", "pokemon", "bed_spots_talkable", "evo_item_pickups_talkable"]
 
 @export var move_speed: float = 160.0
 # Speed/animation multiplier while Shift is held. The debug value is used instead while
@@ -19,6 +20,9 @@ const INTERACT_GROUPS := ["opponents", "npcs", "pokemon", "bed_spots_talkable"]
 @export var run_multiplier: float = 2.0
 ## Walk speed while sneaking (Ctrl), as a fraction of the normal walk.
 const SNEAK_MULTIPLIER := 0.45
+## Walk speed with the BUG NET out (crouched, Space held), as a fraction of the CROUCH speed
+## (user 2026-12-01: half again).
+const NET_OUT_MULTIPLIER := 0.5
 @export var debug_run_multiplier: float = 2.0   # was 10.0 (2026-11-05: back to the normal run speed)
 
 var current_direction: String = "down"
@@ -207,6 +211,8 @@ func _physics_process(_delta):
 	# (Pokemon_Skittish.SNEAK_SCARE_DISTANCE). Running wins if both are held.
 	if not is_running and is_sneaking():
 		speed_scale = SNEAK_MULTIPLIER
+		if _net != null and is_instance_valid(_net) and _net.is_raised():
+			speed_scale *= NET_OUT_MULTIPLIER
 	# ISSUE #35: the global overworld walking-speed multiplier scales both walk and run (Options: slow
 	# 0.8, standard 1.0, fast 1.2).
 	var walk_mult: float = GameState.overworld_walking_speed
@@ -353,6 +359,10 @@ func _unhandled_input(event):
 		# to. The message-panel branch above stays ungated — dialogue is handled while frozen by design.
 		if not can_move:
 			return
+		# BUG NET: Space while crouched is the net (_update_net), never a talk.
+		if UIInput.is_sneak_held():
+			get_viewport().set_input_as_handled()
+			return
 
 		# DEBUG SUPER FOOD: standing on any Pokémon (flyers, bugs, burrowers... too) offers to
 		# make it your follower, ahead of whoever else is in talk range.
@@ -374,6 +384,8 @@ func _unhandled_input(event):
 				pokemon_interact_pressed.emit(_active_candidate)
 			elif _active_candidate is PokemonBedSpot:
 				(_active_candidate as PokemonBedSpot).interact()
+			elif _active_candidate is EvoItemPickup:
+				(_active_candidate as EvoItemPickup).interact()
 
 	if event is InputEventMouseButton:
 		# TOUCH / MOUSE DRAG: a left press on the open map (nothing on screen took it) starts the
@@ -408,8 +420,14 @@ func _unhandled_input(event):
 
 ## ISSUE #297: true while Space/Enter would talk to someone (an NPC, opponent or
 ## Pokemon). The FishingZone asks this first - talking always beats casting.
-func has_interact_candidate() -> bool:
-	return _active_candidate != null and is_instance_valid(_active_candidate)
+## `skip_follower`: your own following Pokémon doesn't count (it is ALWAYS in range, so a
+## fishing spot asking without it never cast while you had a follower - user 2026-12-01).
+func has_interact_candidate(skip_follower: bool = false) -> bool:
+	if _active_candidate == null or not is_instance_valid(_active_candidate):
+		return false
+	if skip_follower and (_active_candidate is PokemonFollower or _active_candidate.is_in_group("follower")):
+		return false
+	return true
 
 # ── Camera room (interiors) ─────────────────────────────────────────────────
 # An interior keeps the camera inside the room (BaseMapScene._apply_camera_room() hands
@@ -462,31 +480,40 @@ func is_sneaking() -> bool:
 	return can_move and UIInput.is_sneak_held()
 
 # ============================================================
-# BUG NET (2026-11-29) -- see Bug_Net.gd
+# BUG NET (2026-11-29, reworked 2026-12-01) -- see Bug_Net.gd
 # ============================================================
-# Hold Ctrl / pad RB: crouch (sneak) with the net up in your right hand, turning with you.
-# Let go: swing it. The player is held still for the swing; a catch hands over to
-# MapManager.net_caught (messages, the food roll), which puts the net away at the end.
-# Anything that takes control away mid-hold (a message, a menu, a cutscene) just lowers
-# the net -- no swing.
+# Hold Ctrl / pad RB: CROUCH -- slow, and skittish Pokémon let you get close. No net yet.
+# While crouched, PRESS and hold Space / pad A: the net comes out in your right hand (and
+# you creep at half the crouch speed). Let go of Space: swing it. Let go of Ctrl first:
+# the net goes away again, no swing. Space only counts when it is pressed AFTER the crouch
+# began (holding Space and then pressing Ctrl does nothing). The player is held still for
+# the swing; a catch hands over to MapManager.net_caught (messages, the food roll), which
+# puts the net away at the end. Anything that takes control away mid-hold (a message, a
+# menu, a cutscene) just lowers the net -- no swing.
 var _net: BugNet = null
+## Space / A was held last frame (the net needs a fresh PRESS while crouched).
+var _accept_was_held: bool = false
 
 func _update_net() -> void:
+	var accept_held := UIInput.is_accept_held()
+	var pressed_now := accept_held and not _accept_was_held
+	_accept_was_held = accept_held
 	if _net != null and _net.is_busy():
 		return
-	var held: bool = can_move and UIInput.is_sneak_held()
-	var raised: bool = _net != null and _net.is_raised()
-	if held and not raised:
-		if _net == null or not is_instance_valid(_net):
-			_net = BugNet.make_for(self)
-		_net.raise(current_direction)
-	elif held:
+	var crouched: bool = can_move and UIInput.is_sneak_held()
+	var raised: bool = _net != null and is_instance_valid(_net) and _net.is_raised()
+	if not raised:
+		if crouched and pressed_now:
+			if _net == null or not is_instance_valid(_net):
+				_net = BugNet.make_for(self)
+			_net.raise(current_direction)
+		return
+	if not crouched:
+		_net.put_away()          # Ctrl let go (or control taken away): no swing
+	elif not accept_held:
+		_swing_net()             # Space let go while still crouched: swing
+	else:
 		_net.set_pose(current_direction)
-	elif raised:
-		if can_move:
-			_swing_net()
-		else:
-			_net.put_away()
 
 
 func _swing_net() -> void:

@@ -53,6 +53,15 @@ const TRACK_EM     : float = 0.11    # letter spacing, the name pill's
 const IN_TIME      : float = 0.12    # fade/rise in
 const IN_RISE      : float = 8.0
 const DISABLED_ALPHA : float = 0.4   # an item with "disabled": true is drawn this faint
+## A "rainbow": true row (EVOLVE): the rainbow runs through the letters like the pack screen's
+## "Bonus!" (cycles a second, saturation, brightness) and each letter bobs in a Mexican wave.
+## WAVE_AMP is in tenths of a pixel (Godot's [wave]): 15 = 1.5px up and down.
+const RAINBOW_FREQ   : float = 0.8
+const RAINBOW_SAT    : float = 0.85
+const RAINBOW_VAL    : float = 1.0
+const RAINBOW_SPEED  : float = 1.0
+const WAVE_AMP       : float = 15.0
+const WAVE_FREQ      : float = 6.0
 
 var _box: DynamicMessageBox = null
 var _items: Array = []
@@ -68,7 +77,8 @@ var _done: bool = false
 
 
 ## Opens the menu on `box` (which must be in the tree and showing). `items` are
-## {"id": String, "label": String, "disabled": bool (optional: greyed out, still choosable)};
+## {"id": String, "label": String, "disabled": bool (optional: greyed out, still choosable),
+##  "rainbow": bool (optional: rainbow letters in a little wave - the EVOLVE row)};
 ## labels are cased by the theme (buttons are caps).
 static func open(box: DynamicMessageBox, items: Array, start_index: int = 0) -> MessageActionMenu:
 	var m := MessageActionMenu.new()
@@ -108,6 +118,12 @@ func _process(_delta: float) -> void:
 
 
 # ---- public: driven by the message-box routing ------------------------------
+
+## Arrow / D-pad from the message-box routing: Up / Down move; Left / Right do nothing here.
+func nav(dir: Vector2i) -> void:
+	if dir.y != 0:
+		move(dir.y)
+
 
 func move(step: int) -> void:
 	if _items.is_empty() or step == 0:
@@ -175,13 +191,7 @@ func _build() -> void:
 	add_child(_pill)
 
 	for i in n:
-		var lbl := Label.new()
-		lbl.text = _label_text(i)
-		lbl.add_theme_font_override("font", _font())
-		lbl.add_theme_font_size_override("font_size", FONT_SIZE)
-		lbl.add_theme_constant_override("font_spacing_glyph", _track())
-		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var lbl: Control = _make_rainbow_label(i) if bool(_items[i].get("rainbow", false)) else _make_label(i)
 		add_child(lbl)
 		_labels.append(lbl)
 
@@ -203,6 +213,40 @@ func _build() -> void:
 		_hits.append(hit)
 
 
+func _make_label(i: int) -> Label:
+	var lbl := Label.new()
+	lbl.text = _label_text(i)
+	lbl.add_theme_font_override("font", _font())
+	lbl.add_theme_font_size_override("font_size", FONT_SIZE)
+	lbl.add_theme_constant_override("font_spacing_glyph", _track())
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return lbl
+
+
+## The EVOLVE row: BBCode [wave] + [rainbow] (built in, animated by the label itself). The
+## letter spacing comes from a FontVariation, as a RichTextLabel has no glyph-spacing constant.
+func _make_rainbow_label(i: int) -> RichTextLabel:
+	var lbl := RichTextLabel.new()
+	lbl.bbcode_enabled = true
+	lbl.fit_content = true
+	lbl.scroll_active = false
+	lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	lbl.clip_contents = false
+	var fv := FontVariation.new()
+	fv.base_font = _font()
+	fv.spacing_glyph = _track()
+	lbl.add_theme_font_override("normal_font", fv)
+	lbl.add_theme_font_size_override("normal_font_size", FONT_SIZE)
+	lbl.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.55))
+	lbl.add_theme_constant_override("shadow_offset_x", 1)
+	lbl.add_theme_constant_override("shadow_offset_y", 1)
+	lbl.text = "[wave amp=%s freq=%s connected=0][rainbow freq=%s sat=%s val=%s speed=%s]%s[/rainbow][/wave]" % [
+			WAVE_AMP, WAVE_FREQ, RAINBOW_FREQ, RAINBOW_SAT, RAINBOW_VAL, RAINBOW_SPEED, _label_text(i)]
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return lbl
+
+
 func _row_rect(i: int) -> Rect2:
 	return Rect2(_inner.position + Vector2(PAD_L, PAD_Y + (ROW_H + ROW_GAP) * i),
 			Vector2(_inner.size.x - PAD_L - PAD_R, ROW_H))
@@ -218,9 +262,15 @@ func _dock() -> void:
 	_box.paint_side_panel(_panel)
 	for i in _labels.size():
 		var r := _row_rect(i)
-		var lbl: Label = _labels[i]
-		lbl.position = r.position + Vector2(LABEL_PAD_X, 0.0)
-		lbl.size = Vector2(r.size.x - LABEL_PAD_X * 2.0, r.size.y)
+		var lbl: Control = _labels[i]
+		if lbl is RichTextLabel:
+			# fit_content: as tall as one line, centred in the row by hand.
+			var line_h := _font().get_height(FONT_SIZE)
+			lbl.position = r.position + Vector2(LABEL_PAD_X, (r.size.y - line_h) * 0.5)
+			lbl.size = Vector2(r.size.x - LABEL_PAD_X * 2.0, line_h)
+		else:
+			lbl.position = r.position + Vector2(LABEL_PAD_X, 0.0)
+			lbl.size = Vector2(r.size.x - LABEL_PAD_X * 2.0, r.size.y)
 		var hit: Control = _hits[i]
 		hit.position = r.position
 		hit.size = r.size
@@ -234,6 +284,8 @@ func _set_cursor(i: int, _animate: bool = true) -> void:
 	var r := _row_rect(i)
 	_pill.position = r.position
 	for j in _labels.size():
+		if _labels[j] is RichTextLabel:
+			continue   # the rainbow row keeps its own colours (and its shadow) either way
 		var lbl: Label = _labels[j]
 		if j == i:
 			# The name pill's type treatment: white with a soft drop shadow on the colour.

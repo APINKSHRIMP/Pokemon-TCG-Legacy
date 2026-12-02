@@ -1,0 +1,5 @@
+{
+	"_help": "EVOLUTION ITEMS LYING ON THE GROUND. Top-level key = map data name (the same name as the map's character / spawn file, e.g. Celeste_Harbour). Each entry: id (unique, never reuse -- picking it up sets story flag 'evo_found_<id>' so it never comes back), item (an Evo_Items.json id) OR food (a bag food name, e.g. 'Sardine Bait' - 2026-12-01), at [x, y] world px, optional count (default 1) and optional requires (a story flag that must be set first). Space while standing on it picks it up with the 3D reveal.",
+	"Celeste_Harbour": [],
+	"Verdant_Forest": []
+}

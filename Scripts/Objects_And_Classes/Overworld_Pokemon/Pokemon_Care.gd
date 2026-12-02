@@ -4,22 +4,24 @@ extends RefCounted
 ## LOOKING AFTER YOUR POKÉMON (2026-11-25): hunger, being ignored, Pokémon leaving you, and
 ## the notices and talk lines about them. Everything here is per Pokémon ID, in its flags.
 ##
-## HUNGER (the CSV's "Hunger" column = hours until it is hungry, H; blank = it never gets
-## hungry, never starves, and can't be fed):
-##   * Every Pokémon you own (following you or at home) counts hours awake since it was last
-##     fed (flag "hunger"; "hunger_clock" = the hour last counted). The night you sleep through
-##     does NOT count (the bed's _do_sleep counts up to bedtime, then restarts the clocks).
-##   * Stages (hunger_stage), user 2026-11-25:
-##       1 HUNGRY       hunger >= H: it can be fed. No bubble - talking to it says so (HUNGER_LINES[0]).
-##       2 VERY HUNGRY  half way from hungry to starving: stronger lines.
-##       3 STARVING     hunger >= H * STARVING_FACTOR: a free STARVE_GRACE_HOURS (still the
-##                      very-hungry lines, no penalty).
-##       4 STARVED      past the free hour: each whole hour costs affection - the first
-##                      STARVE_EARLY_CHARGES hours STARVE_LOSS_EARLY, then STARVE_LOSS_LATE
-##                      each ("starve_paid" = hours charged). The sad bubble shows, and the
-##                      strongest lines.
-##   * A starving charge that leaves it at 0 affection -> it LEAVES (back to the wild).
-##   * Feeding it (its favourite food, only when hungry) puts hunger back to 0.
+## BELLY (user 2026-12-01; replaced the old "Hunger hours"). The CSV's "Belly" column is the
+## size of its belly (20-1000) and "Depletion" how much of it empties per in-game hour (blank
+## Belly = it never gets hungry, never starves and can't be fed). Flag "belly" is how full it
+## is as a FRACTION (1.0 = full; it keeps going below 0), so an evolution keeps how full it is.
+##   * Every Pokémon you own (following you or at home) empties while awake ("hunger_clock" =
+##     the hour last counted). The night you sleep through does NOT count (the bed's _do_sleep
+##     counts up to bedtime, then restarts the clocks).
+##   * Stages (hunger_stage):
+##       1 CAN EAT        belly <= EAT_AT (75%): FEED works. Nothing said yet.
+##       2 HUNGRY         belly <= HUNGRY_AT (50%): hunger lines, the warning cry.
+##       3 STARVING       belly <= STARVING_AT (25%): STARVE_LOSS_PER_HOUR affection an hour,
+##                        the sad bubble, the alert cry, stronger lines.
+##       4 STARVING BADLY belly <= DOUBLE_AT (10%): that loss x STARVE_DOUBLE_FACTOR.
+##     It goes on into minus numbers; at LEAVE_AT (-10%) it LEAVES you for good.
+##     Losses are counted to the minute ("starve_owed" carries the part not yet charged).
+##   * Feeding: one item adds its Belly Fill / belly size (capped at full) and its Quality
+##     (1-10) as affection, flat, per item. FEED can start at 75% and you can keep feeding
+##     until it's full.
 ##
 ## IGNORED (user 2026-11-25): hours awake without you talking to it (the menu opening counts).
 ##   Following you: NEGLECT_FOLLOW_LOSS per NEGLECT_FOLLOW_HOURS. At home: NEGLECT_HOME_LOSS
@@ -40,7 +42,8 @@ extends RefCounted
 ##   Flags: "follow_since" (the hour it last started following, or you woke up), "sleep_paid"
 ##   (hours charged) for the slot starting at "sleep_paid_at".
 ##
-## LEAVING: flag "leave_reason" ("hunger" / "neglect") is set by the charge that took it to 0.
+## LEAVING: flag "leave_reason" ("hunger" / "neglect") is set by the belly reaching LEAVE_AT, or
+## the ignored charge that took it to 0 affection.
 ##   Following you: told at once. At home: told when you're next in the house
 ##   (GameState pokemon_left_notices).
 ##
@@ -53,14 +56,16 @@ extends RefCounted
 ## cutscene, medal, evolution, battle return) - shows the next notice.
 
 # ---- TWEAKABLES -------------------------------------------------------------
-const STARVING_FACTOR := 2.0
-## 0.5 = "very hungry" from half way between hungry and starving.
-const VERY_HUNGRY_FRACTION := 0.5
-## Hours it can be starving before it costs anything (and before the sad bubble).
-const STARVE_GRACE_HOURS := 1
-const STARVE_LOSS_EARLY := 20
-const STARVE_EARLY_CHARGES := 2
-const STARVE_LOSS_LATE := 50
+## BELLY stages, as a share of a full belly (see BELLY above).
+const EAT_AT := 0.75
+const HUNGRY_AT := 0.5
+const STARVING_AT := 0.25
+const DOUBLE_AT := 0.10
+const LEAVE_AT := -0.10
+## Affection lost per in-game hour while starving (belly <= STARVING_AT), and the factor
+## below DOUBLE_AT.
+const STARVE_LOSS_PER_HOUR := 20.0
+const STARVE_DOUBLE_FACTOR := 2.0
 const NEGLECT_FOLLOW_HOURS := 6.0
 const NEGLECT_FOLLOW_LOSS := 10
 const NEGLECT_HOME_HOURS := 12.0
@@ -119,10 +124,10 @@ const LEVEL_UP_LINES := [
 	"%s feels a lot closer to you! It's asking you to pet it!",
 	"%s feels closer to you than ever!",
 ]
-## The talk line while it is hungry: hungry / very hungry (and the free starving hour) /
-## starved. One at random, %s = its name.
+## The talk line while it is hungry: hungry / starving / starving badly. One at random,
+## %s = its name. (At 75-50% it can eat but says nothing about it.)
 const HUNGER_LINES := [
-	[   # 1 hungry
+	[   # 2 hungry (50%)
 		"You can hear %s's belly rumble...",
 		"%s seems a bit peckish.",
 		"%s looks like it could use a bite to eat.",
@@ -131,7 +136,7 @@ const HUNGER_LINES := [
 		"%s keeps sniffing at your bag. It must be hungry.",
 		"%s's tummy gives a little growl.",
 	],
-	[   # 2 very hungry (and the free starving hour)
+	[   # 3 starving (25%)
 		"%s looks really hungry!",
 		"%s could really do with something to eat.",
 		"%s has stomach cramps from not eating.",
@@ -140,7 +145,7 @@ const HUNGER_LINES := [
 		"%s keeps looking at you, hoping for something to eat.",
 		"%s is getting weak with hunger.",
 	],
-	[   # 4 starved (stage 3, the free starving hour, uses the lines above)
+	[   # 4 starving badly (10%)
 		"%s is absolutely starving!",
 		"%s hasn't had anything to eat in a long time.",
 		"%s looks like it's going to pass out from starvation!",
@@ -188,44 +193,59 @@ static var _last_warn_poll_ms: int = 0
 
 # ---- hunger ---------------------------------------------------------------------
 
-## Hours until hungry (the CSV), 0 = never.
-static func hunger_limit(species_key: String) -> float:
-	return PokemonPrefs.hunger_of(PokemonHome.species_of(species_key))
+## Its belly size (the CSV), 0 = never hungry.
+static func belly_size(species_key: String) -> float:
+	return PokemonPrefs.belly_of(PokemonHome.species_of(species_key))
 
 
-static func hunger(species_key: String) -> float:
-	return float(GameState.get_pokemon_flags(species_key).get("hunger", 0.0))
+## How fast it empties, as a share of its belly per in-game hour.
+static func belly_rate(species_key: String) -> float:
+	var size := belly_size(species_key)
+	return PokemonPrefs.depletion_of(PokemonHome.species_of(species_key)) / size if size > 0.0 else 0.0
 
 
-## 0 fine, 1 hungry, 2 very hungry, 3 starving (the free hour), 4 starved (it's costing it).
+## How full it is: 1.0 full, 0.5 half... (below 0 when starving badly).
+static func belly(species_key: String) -> float:
+	return float(GameState.get_pokemon_flags(species_key).get("belly", 1.0))
+
+
+## 0 full, 1 can eat, 2 hungry, 3 starving (losing affection), 4 starving badly (double).
 static func hunger_stage(species_key: String) -> int:
-	var limit := hunger_limit(species_key)
-	if limit <= 0.0:
+	if belly_size(species_key) <= 0.0:
 		return 0
-	var h := hunger(species_key)
-	var starving := limit * STARVING_FACTOR
-	if h >= starving + float(STARVE_GRACE_HOURS):
+	var b := belly(species_key)
+	if b <= DOUBLE_AT:
 		return 4
-	if h >= starving:
+	if b <= STARVING_AT:
 		return 3
-	if h >= limit + (starving - limit) * VERY_HUNGRY_FRACTION:
+	if b <= HUNGRY_AT:
 		return 2
-	if h >= limit:
+	if b <= EAT_AT:
 		return 1
 	return 0
 
 
-static func is_hungry(species_key: String) -> bool:
+## FEED can start: it has a belly and is down to EAT_AT.
+static func can_eat(species_key: String) -> bool:
 	return hunger_stage(species_key) >= 1
+
+
+## Mid-meal: there is still room (it can keep eating until full).
+static func has_room(species_key: String) -> bool:
+	return belly_size(species_key) > 0.0 and belly(species_key) < 0.999
+
+
+static func is_hungry(species_key: String) -> bool:
+	return hunger_stage(species_key) >= 2
 
 
 static func is_starving(species_key: String) -> bool:
 	return hunger_stage(species_key) >= 3
 
 
-## The sad bubble: starved past the free hour, or a follower kept up past its bedtime.
+## The sad bubble: starving, or a follower kept up past its bedtime.
 static func is_unhappy(species_key: String) -> bool:
-	return hunger_stage(species_key) >= 4 or hours_kept_up(species_key) >= SLEEP_SAD_AFTER_HOURS
+	return hunger_stage(species_key) >= 3 or hours_kept_up(species_key) >= SLEEP_SAD_AFTER_HOURS
 
 
 # ---- sleep ----------------------------------------------------------------------
@@ -295,9 +315,14 @@ static func note_following(species_key: String) -> void:
 		GameState.set_pokemon_flag(species_key, "follow_since", PokemonAffection.now_hours())
 
 
-## What the k-th charged starving hour costs (k from 1).
-static func starve_loss(k: int) -> int:
-	return STARVE_LOSS_EARLY if k <= STARVE_EARLY_CHARGES else STARVE_LOSS_LATE
+## Hours, out of the `hours` it spent emptying from `from` at `rate` a hour, that its belly
+## was at or below `level`.
+static func _hours_below(from: float, rate: float, hours: float, level: float) -> float:
+	if hours <= 0.0:
+		return 0.0
+	if rate <= 0.0:
+		return hours if from <= level else 0.0
+	return clampf(hours - maxf((from - level) / rate, 0.0), 0.0, hours)
 
 
 ## Counts every Pokémon's hours since last time, and charges starving and ignored ones their
@@ -312,7 +337,6 @@ static func credit_hunger() -> void:
 		if flags.is_empty() or str(flags.get("leave_reason", "")) != "":
 			continue
 		var changes := {}
-		var h := float(flags.get("hunger", 0.0))
 		var delta := 0.0
 		if not flags.has("hunger_clock"):
 			changes["hunger_clock"] = now
@@ -320,25 +344,30 @@ static func credit_hunger() -> void:
 			delta = now - float(flags["hunger_clock"])
 			if delta != 0.0:
 				changes["hunger_clock"] = now
-				if delta > 0.0:   # (backwards = a debug time jump: just restart the count)
-					h += delta
-					changes["hunger"] = h
-				else:
+				if delta < 0.0:   # (backwards = a debug time jump: just restart the count)
 					delta = 0.0
 		var loss := 0
 		var reason := ""
-		# HUNGER
-		var limit := hunger_limit(species_key)
-		if limit > 0.0:
-			# Hours charged: the first at the end of the free hour(s), then one per hour.
-			var starved := h - limit * STARVING_FACTOR
-			var charged := int(floor(starved)) - STARVE_GRACE_HOURS + 1 if starved >= float(STARVE_GRACE_HOURS) else 0
-			var paid := int(flags.get("starve_paid", 0))
-			if charged > paid:
-				changes["starve_paid"] = charged
-				for k in range(paid + 1, charged + 1):
-					loss += starve_loss(k)
-				reason = "hunger"
+		# BELLY: it empties; starving hours cost affection; at LEAVE_AT it leaves you.
+		var leaves := false
+		if belly_size(species_key) > 0.0 and delta > 0.0:
+			var rate := belly_rate(species_key)
+			var b0 := float(flags.get("belly", 1.0))
+			var b1 := b0 - rate * delta
+			var hours := delta
+			if b1 <= LEAVE_AT:
+				leaves = true
+				hours = maxf((b0 - LEAVE_AT) / rate, 0.0) if rate > 0.0 else 0.0   # only up to when it left
+				b1 = LEAVE_AT
+			changes["belly"] = b1
+			var owed := float(flags.get("starve_owed", 0.0))
+			owed += _hours_below(b0, rate, hours, STARVING_AT) * STARVE_LOSS_PER_HOUR
+			owed += _hours_below(b0, rate, hours, DOUBLE_AT) * STARVE_LOSS_PER_HOUR * (STARVE_DOUBLE_FACTOR - 1.0)
+			var whole := int(floor(owed))
+			if whole > 0:
+				loss += whole
+				owed -= float(whole)
+			changes["starve_owed"] = owed
 		# IGNORED: hours awake since you last talked to it, following or at home.
 		var following := species_key == follower
 		var acc_key := "lonely_follow" if following else "lonely_home"
@@ -356,8 +385,12 @@ static func credit_hunger() -> void:
 				reason = "neglect"
 		if not changes.is_empty():
 			GameState.set_pokemon_flag_values(species_key, changes)
-		if loss > 0 and PokemonAffection.add(species_key, -loss) <= 0:
+		# Starving costs affection, but only the belly reaching LEAVE_AT makes it leave over
+		# hunger; being ignored down to 0 affection still does.
+		if loss > 0 and PokemonAffection.add(species_key, -loss) <= 0 and reason == "neglect":
 			GameState.set_pokemon_flag(species_key, "leave_reason", reason)
+		if leaves:
+			GameState.set_pokemon_flag(species_key, "leave_reason", "hunger")
 	GameState.release_saves()
 
 
@@ -372,10 +405,23 @@ static func restart_hunger_clocks() -> void:
 	GameState.release_saves()
 
 
-## It has just eaten.
-static func feed(species_key: String) -> void:
+## It eats ONE `food_name` (the caller takes it from the bag): its belly fills by the food's
+## Belly Fill (capped at full) and it gains the food's Quality (1-10) as affection. Returns
+## {"added": share of a belly filled, "affection": points gained, "full": bool}.
+static func feed(species_key: String, food_name: String) -> Dictionary:
+	credit_hunger()   # counted up to now first
+	var size := belly_size(species_key)
+	var before := belly(species_key)
+	var after := before
+	if size > 0.0:
+		after = minf(1.0, before + float(PokemonPrefs.belly_fill(food_name)) / size)
+	var added := maxf(after - before, 0.0)
+	var gain := PokemonPrefs.food_quality(food_name) if size > 0.0 else 0
 	GameState.set_pokemon_flag_values(species_key,
-			{"hunger": 0.0, "starve_paid": 0, "hunger_clock": PokemonAffection.now_hours()})
+			{"belly": after, "hunger_clock": PokemonAffection.now_hours()})
+	if gain > 0:
+		PokemonAffection.add(species_key, gain)
+	return {"added": added, "affection": gain, "full": after >= 0.999}
 
 
 ## You talked to it: the ignored counts start again. Returns true if it had been ignored long
@@ -404,8 +450,8 @@ static func is_leaving(species_key: String) -> bool:
 ## Call BEFORE note_talked_to (which clears the ignored count).
 static func care_line(species_key: String, poke_name: String, following: bool) -> String:
 	var stage := hunger_stage(species_key)
-	if stage > 0:
-		var lines: Array = HUNGER_LINES[[0, 0, 1, 1, 2][stage]]
+	if stage >= 2:
+		var lines: Array = HUNGER_LINES[[0, 0, 0, 1, 2][stage]]
 		return str(lines.pick_random()) % poke_name
 	if following and is_sleep_time(species_key):
 		return str(TIRED_LINES.pick_random()) % poke_name
@@ -448,19 +494,19 @@ static func watch(map_root: Node) -> void:
 			_show_next(map_root)
 
 
-## Does it need something the warning cry is about? Hungry (any stage), or your follower in
+## Does it need something the warning cry is about? Hungry (50% or less), or your follower in
 ## its sleep slot.
 static func needs_warning(species_key: String) -> bool:
 	if species_key == "" or GameState.get_pokemon_flags(species_key).is_empty() or is_leaving(species_key):
 		return false
-	return hunger_stage(species_key) >= 1 \
+	return hunger_stage(species_key) >= 2 \
 			or (species_key == GameState.get_follower() and is_sleep_time(species_key))
 
 
-## Is it losing affection over it right now? Starved (stage 4), or your follower kept up
+## Is it losing affection over it right now? Starving (stage 3+), or your follower kept up
 ## past the first charged hour of its sleep slot (credit_sleep's first charge).
 static func needs_alert(species_key: String) -> bool:
-	return hunger_stage(species_key) >= 4 or hours_kept_up(species_key) >= SLEEP_SAD_AFTER_HOURS + 1.0
+	return hunger_stage(species_key) >= 3 or hours_kept_up(species_key) >= SLEEP_SAD_AFTER_HOURS + 1.0
 
 
 ## THE WARNING CRY: every one of your Pokémon on this map that needs something cries (a part

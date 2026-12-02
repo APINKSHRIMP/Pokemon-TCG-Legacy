@@ -51,7 +51,7 @@ const HOME_SCENES := ["Player_House_Downstairs", "Player_House_Upstairs"]
 
 # ---- tweakables (Pokemon_Beds.json overrides the first three) -----------------
 const DEFAULT_SLOTS := 3
-const DEFAULT_BED := "Hay Bale"
+const DEFAULT_BED := "Hay Bale Pokemon Bed"
 const DEFAULT_SPOTS := [Vector2(60, 190), Vector2(130, 200), Vector2(200, 190)]
 ## A bed with no "seat": the sleeper's feet go this far down the bed's height.
 const DEFAULT_SEAT_FRACTION := 0.62
@@ -127,10 +127,10 @@ static func canonical_bed(written: String) -> String:
 	for bed_name in bed_names():
 		if _norm(str(bed_name)) == wanted or _norm(str(bed_info(str(bed_name)).get("sprite", ""))) == wanted:
 			return str(bed_name)
-	# "haybale" vs "hay bale"
-	wanted = wanted.replace(" ", "")
+	# "haybale" vs "hay bale"; and "Hay Bale" for "Hay Bale Pokemon Bed" (2026-12-01 rename)
+	wanted = wanted.replace(" ", "").replace("é", "e").trim_suffix("pokemonbed")
 	for bed_name in bed_names():
-		if _norm(str(bed_name)).replace(" ", "") == wanted:
+		if _norm(str(bed_name)).replace(" ", "").replace("é", "e").trim_suffix("pokemonbed") == wanted:
 			return str(bed_name)
 	return ""
 
@@ -155,8 +155,16 @@ static func bed_art(bed_name: String) -> Dictionary:
 	var size := PLACEHOLDER_SIZE
 	if tex != null:
 		size = Vector2(floorf(tex.get_width() / float(frames)), tex.get_height())
+	# TANKS (2026-12-01): "front" = the glass pane, drawn over whoever is in it (PokemonBedSpot).
+	var front: Texture2D = null
+	var front_top := 0.0
+	if str(info.get("front", "")) != "":
+		var fpath := AssetLookup.resolve(BED_ART_DIR, str(info["front"]), ".png")
+		front = load(fpath) if fpath != "" and ResourceLoader.exists(fpath) else null
+		if front != null:
+			front_top = float(front.get_image().get_used_rect().position.y)
 	var art := {"texture": tex, "frames": frames if tex != null else 1,
-			"fps": float(info.get("fps", 8.0)), "size": size}
+			"fps": float(info.get("fps", 8.0)), "size": size, "front": front, "front_top": front_top}
 	_textures[bed_name] = art
 	return art
 
@@ -437,11 +445,11 @@ static func _ensure_flags(species_key: String, shiny: bool) -> void:
 	if species_key == "" or not GameState.get_pokemon_flags(species_key).is_empty():
 		return
 	# The pet timer starts the moment it joins (user 2026-11-25: at level 0 that is 5 hours
-	# before a pet can work), and so does its hunger.
+	# before a pet can work), and its belly starts full.
 	var now := PokemonAffection.now_hours()
 	GameState.set_pokemon_flags(species_key, {
 		"species": species_of(species_key), "shiny": shiny, "name": "", "pets": 0, "meals": 0,
-		"affection": 0, "announced_level": 0, "pet_clock": now, "hunger": 0.0, "hunger_clock": now,
+		"affection": 0, "announced_level": 0, "pet_clock": now, "belly": 1.0, "hunger_clock": now,
 		"affection_clock": now,
 	})
 
@@ -456,6 +464,8 @@ static func evolve(old: String, into: String) -> String:
 	var new := new_id(into)
 	var flags := GameState.get_pokemon_flags(old)
 	flags["species"] = into
+	flags["stage_wins"] = 0   # EVOLUTION "Wins N" counts again from here
+	flags["stage_fish"] = 0   # ...and "Fish N"
 	GameState.clear_pokemon_flags(old)
 	GameState.set_pokemon_flags(new, flags)
 	# Keeps its spot in the house under the new ID.
@@ -471,6 +481,22 @@ static func evolve(old: String, into: String) -> String:
 		GameState.set_follower(new)
 	GameState.record_pokemon_met(into)
 	return new
+
+
+## SPARES (PokemonEvolution.grant_spares - Shedinja): a new Pokémon of `species_key` joins you
+## straight into the house. If you're in the house it goes on the OTHER floor. Returns its ID.
+static func add_spare(species_key: String) -> String:
+	var id := new_id(species_key)
+	_ensure_flags(id, false)
+	GameState.set_pokemon_flag(id, "visited_home", true)
+	var home := home_pokemon()
+	home.append(id)
+	GameState.set_home_pokemon(home)
+	GameState.record_pokemon_met(species_key)
+	var here := floor_of_scene(MapManager._map_scene_path)
+	if here != "":
+		_layout[id] = {"floor": FLOOR_UP if here == FLOOR_DOWN else FLOOR_DOWN, "pos": null, "near_player": false}
+	return id
 
 
 ## The follower stops following and lives at home.
@@ -501,6 +527,38 @@ static func release(species_key: String) -> void:
 		GameState.clear_follower()
 	# Back in the wild it is just a wild one again: a friend made later starts afresh.
 	GameState.clear_pokemon_flags(species_key)
+
+
+## GROUP EVOLUTION (user 2026-12-01: Diglett x3 -> Dugtrio, Beldum x2 -> Metang...): the
+## `partners` merge into `keeper` (the one you spoke to) just before it evolves, and leave.
+##   * Nickname: the keeper's own if it has one. Else the one partner nickname if only one
+##     partner has a name; if several do, the one on the partner with the most affection
+##     (ties picked at random).
+##   * Affection: the average of all of them.
+static func merge_group(keeper: String, partners: Array) -> void:
+	if keeper == "" or partners.is_empty():
+		return
+	var everyone: Array = [keeper]
+	everyone.append_array(partners)
+	var nick := GameState.get_pokemon_nickname(keeper)
+	if nick == "":
+		var named: Array = partners.filter(func(p: Variant) -> bool: return GameState.get_pokemon_nickname(str(p)) != "")
+		if not named.is_empty():
+			named.shuffle()
+			var best: String = str(named[0])
+			for p in named:
+				if PokemonAffection.points(str(p)) > PokemonAffection.points(best):
+					best = str(p)
+			nick = GameState.get_pokemon_nickname(best)
+	var total := 0
+	for id in everyone:
+		total += PokemonAffection.points(str(id))
+	var avg := int(round(float(total) / float(everyone.size())))
+	GameState.set_pokemon_flag_values(keeper, {"affection": avg, "name": nick,
+			"announced_level": maxi(int(GameState.get_pokemon_flags(keeper).get("announced_level", 0)),
+					PokemonAffection.level_of_points(avg))})
+	for p in partners:
+		release(str(p))
 
 
 ## TWEAKABLE (user 2026-11-26, was 7): from this affection level a Pokémon can sleep on your
@@ -700,6 +758,12 @@ static func place_here(species_key: String) -> void:
 			if id_of(node) == species_key:
 				at = (node as Node2D).global_position
 	_layout[species_key] = {"floor": here, "pos": at, "near_player": at == null}
+	# SAME ROOM (user 2026-12-01): others of its species already in the layout come to this
+	# floor too, so a species is never split between upstairs and downstairs.
+	var sp := species_of(species_key)
+	for other in _layout.keys():
+		if str(other) != species_key and species_of(str(other)) == sp and str(_layout[other]["floor"]) != here:
+			_layout[other] = {"floor": here, "pos": null, "near_player": false}
 
 
 static func forget_place(species_key: String) -> void:
@@ -739,6 +803,10 @@ static func refresh_house(map_root: Node, scene_path: String = "") -> void:
 			spots[(spot as PokemonBedSpot).slot] = spot
 			(spot as PokemonBedSpot).refresh()
 	var taken: Array = []   # spots handed out this refresh
+	# SAME ROOM (user 2026-12-01): the floor each species is on (one floor per species).
+	var species_floor := {}
+	for placed in _layout:
+		species_floor[species_of(str(placed))] = str(_layout[placed]["floor"])
 	for id in home_pokemon():
 		var species_key := str(id)
 		if not ResourceLoader.exists(OverworldPokemonData.sheet_path(species_of(species_key))):
@@ -749,7 +817,15 @@ static func refresh_house(map_root: Node, scene_path: String = "") -> void:
 		if water or (asleep and a.has(species_key)):
 			if here == FLOOR_UP and spots.has(int(a[species_key])):
 				var spot: PokemonBedSpot = spots[int(a[species_key])]
-				PokemonHomeWanderer.spawn_resting(map_root, species_key, spot.seat_global(), asleep)
+				var w := PokemonHomeWanderer.spawn_resting(map_root, species_key, spot.seat_global(), asleep)
+				# TANKS: just left here by you on this floor -> it jumps in from where it stood.
+				var came: Dictionary = _layout.get(species_key, {})
+				if water and str(came.get("floor", "")) == here and came.get("pos") is Vector2:
+					spot.jump_in(w, came["pos"])
+				else:
+					spot.cover(w)
+			if water:
+				_layout.erase(species_key)   # (a tank Pokémon never wanders: the jump is used up)
 			continue
 		if asleep and sleeps_on_player_bed(species_key):
 			if here == FLOOR_UP and map_root.has_method("bed_foot_global"):
@@ -759,8 +835,11 @@ static func refresh_house(map_root: Node, scene_path: String = "") -> void:
 		# Up and about (or dozing where it is, with no bed): wherever the layout puts it.
 		if not _layout.has(species_key):
 			var pick := here
-			if _layout_fresh:
+			if species_floor.has(species_of(species_key)):
+				pick = str(species_floor[species_of(species_key)])
+			elif _layout_fresh:
 				pick = FLOOR_UP if randf() < UPSTAIRS_CHANCE else FLOOR_DOWN
+			species_floor[species_of(species_key)] = pick
 			_layout[species_key] = {"floor": pick, "pos": null, "near_player": not _layout_fresh}
 		var place: Dictionary = _layout[species_key]
 		if str(place["floor"]) != here:

@@ -1,21 +1,65 @@
 {
-	"_help": "POKÉMON FOODS (2026-11-24). WHICH Pokémon likes which food is the 'Food' column of Pokemon_Food_And_Beds.csv (one food per Pokémon, many Pokémon per food). This file only holds each food's details: 'chance' = % a Pokémon that likes it befriends you when offered one (talking to it on land, or landing it on the rod while the food is in your bag), 'description' = bag/shop text, 'sprite' = file name in Image_Assets/Food (no .png; leave it out to use the food's own name). A food named in the CSV but missing here still works, with chance 50. Read by Scripts/Objects_And_Classes/Overworld_Pokemon/Following_Pokemon.gd. DEL menu 'Give test foods' gives 3 of every food.",
+	"_help": "POKÉMON FOODS. WHICH Pokémon eats what is Pokemon_Food_And_Beds.csv: the 'Food' column is a FOOD RULE over the names and tags in Food_Categories.csv ('/' = or, '+' = and, '!' = not, e.g. 'Meat + Cooked + Hot / Spicy'), plus one 'Bait' (fish) and one 'Seed' (hopping birds). This file is OPTIONAL per-item detail: 'chance' = % a Pokémon that likes it befriends you (default 50), 'description' = bag/shop text, 'sprite' = file name in Image_Assets/Food/Edible, /Bait or /Seeds (no .png; leave it out to use the item's own name). Read by Following_Pokemon.gd. DEL menu 'Give test foods' gives 3 of every food.",
 	"foods": {
-		"Rat Cheese": {
-			"chance": 50,
-			"description": "A pungent wedge of cheese. Small rodent Pokémon can't resist it."
+		"Earthworm Bait": {
+			"sprite": "Fish Fresh Bait (EarthWorm)",
+			"description": "A wriggly worm. Freshwater Pokémon that root in the mud go for it.",
+			"belly_fill": 15,
+			"quality": 1
 		},
-		"Luscious Leaves": {
-			"chance": 50,
-			"description": "Crisp, juicy leaves that bug Pokémon love to munch."
+		"Leech Bait": {
+			"sprite": "Fish Fresh Bait (Leech)",
+			"description": "A slippery leech. Freshwater hunters can't leave it alone.",
+			"belly_fill": 15,
+			"quality": 1
 		},
-		"Nutritious Bird Seed": {
-			"chance": 40,
-			"description": "A seed mix for bird Pokémon."
+		"Bug Bait": {
+			"sprite": "Fish Fresh Bait(Bugs)",
+			"description": "A pinch of bugs. Freshwater Pokémon that snap at the surface love it.",
+			"belly_fill": 15,
+			"quality": 1
 		},
-		"Fish Flakes": {
-			"chance": 25,
-			"description": "Flaky fish food. A fish that bites while you carry it may want to come with you."
+		"Sardine Bait": {
+			"sprite": "Fish Sea Bait (Sardine)",
+			"description": "A silver sardine. Saltwater hunters bite on it.",
+			"belly_fill": 20,
+			"quality": 1
+		},
+		"Shrimp Bait": {
+			"sprite": "Fish Sea Bait (Shrimp)",
+			"description": "A little shrimp. Small saltwater Pokémon and filter feeders go for it.",
+			"belly_fill": 20,
+			"quality": 1
+		},
+		"Squid Bait": {
+			"sprite": "Fish Sea Bait (Squid)",
+			"description": "A strip of squid. Deep and strange saltwater Pokémon bite on it.",
+			"belly_fill": 20,
+			"quality": 1
+		},
+		"Basic Seeds": {
+			"sprite": "Seeds (Brown)",
+			"description": "Plain bird seed. Everyday hopping birds peck at it.",
+			"belly_fill": 10,
+			"quality": 1
+		},
+		"Spicy Seeds": {
+			"sprite": "Seed Sack (Red)",
+			"description": "Seeds with a fiery kick. Fierce, fiery birds love them.",
+			"belly_fill": 10,
+			"quality": 2
+		},
+		"Salty Seeds": {
+			"sprite": "Seed Sack (Blue)",
+			"description": "Sea-salted seeds. Coastal birds swoop for them.",
+			"belly_fill": 10,
+			"quality": 2
+		},
+		"Luscious Seeds": {
+			"sprite": "Seed Packet (Flower)",
+			"description": "Rich, sweet seeds. Rare, fussy birds can't resist.",
+			"belly_fill": 15,
+			"quality": 3
 		}
 	}
 }

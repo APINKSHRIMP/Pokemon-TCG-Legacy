@@ -1,8 +1,8 @@
 class_name BugNet
 extends Node2D
 
-## BUG NET (2026-11-29). Hold Ctrl (pad RB) to crouch and raise the net in your RIGHT hand;
-## let go to swing it. A wild Pokémon in reach, on the side you face, is caught: it ends
+## BUG NET (2026-11-29). Hold Ctrl (pad RB) to crouch, then hold Space (pad A) to take the
+## net out in your RIGHT hand; let go of Space to swing it, of Ctrl to put it away (2026-12-01). A wild Pokémon in reach, on the side you face, is caught: it ends
 ## up in the netting and MapManager.net_caught() takes over (the message, the food roll).
 ## A miss plays a little "oh dear" and a sweat drop by the player's head.
 ##
@@ -43,13 +43,17 @@ const HOOP_CENTRE := {"front": Vector2(8, 8), "side": Vector2(7, 9), "back": Vec
 ## The swing, as [angle (degrees, clockwise), seconds] steps from the hold angle.
 ##   left/right: a small wind-up, a 120-degree slam down in front, a beat, back up.
 ##   up: counter-clockwise to 11 o'clock, back to 2 o'clock, settle.
-##   down: one full turn clockwise.
+##   down: one full turn ANTI-clockwise (user 2026-12-01).
+## These are the designed times; every one is divided by ANIM_SPEED.
 const SWINGS := {
 	"right": [[-45.0, 0.06], [95.0, 0.12], [95.0, 0.06], [-25.0, 0.22]],
 	"left":  [[45.0, 0.06], [-95.0, 0.12], [-95.0, 0.06], [25.0, 0.22]],
 	"up":    [[-30.0, 0.15], [60.0, 0.18], [20.0, 0.14]],
-	"down":  [[172.0, 0.2], [352.0, 0.22]],
+	"down":  [[-188.0, 0.2], [-368.0, 0.22]],
 }
+## How much faster than the times written here every net animation plays: the swing, the
+## miss sweat drop and the catch's wriggle (user 2026-12-01: double speed).
+const ANIM_SPEED := 2.0
 ## The step at whose END the net "contacts" (the catch is tested there).
 const CONTACT_STEP := {"right": 1, "left": 1, "up": 0, "down": 0}
 ## Draw over the player DURING the swing? (Facing left the net is held behind, but the
@@ -162,7 +166,7 @@ func swing(dir: String) -> void:
 		var step: Array = steps[i]
 		if i == contact:
 			_tween.tween_callback(_play_sfx.bind(SWING_SFX, randf_range(0.95, 1.08)))
-		var t := _tween.tween_property(self, "rotation_degrees", float(step[0]), float(step[1]))
+		var t := _tween.tween_property(self, "rotation_degrees", float(step[0]), float(step[1]) / ANIM_SPEED)
 		# the stroke that hits is a slam (speeds up); the rest ease in and out
 		if i == contact:
 			t.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -333,7 +337,7 @@ func _clear_copy() -> void:
 func _process(delta: float) -> void:
 	if _copy == null or not is_instance_valid(_copy) or _caught == null or not is_instance_valid(_caught):
 		return
-	_copy_time += delta * CATCH_WRIGGLE_FPS
+	_copy_time += delta * CATCH_WRIGGLE_FPS * ANIM_SPEED
 	var col := int(_copy_time) % 4
 	_copy.region_rect = Rect2(Vector2(col * _caught.cell.x, 0.0), _caught.cell)
 
@@ -355,9 +359,9 @@ func play_miss() -> void:
 	drop.z_index = 1
 	player.add_child(drop)
 	var tw := drop.create_tween()
-	tw.tween_property(drop, "scale", Vector2.ONE, DROP_POP_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(drop, "position:y", at.y + DROP_SLIDE, DROP_HOLD_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(drop, "modulate:a", 0.0, DROP_FADE_TIME)
+	tw.tween_property(drop, "scale", Vector2.ONE, DROP_POP_TIME / ANIM_SPEED).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(drop, "position:y", at.y + DROP_SLIDE, DROP_HOLD_TIME / ANIM_SPEED).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(drop, "modulate:a", 0.0, DROP_FADE_TIME / ANIM_SPEED)
 	tw.tween_callback(drop.queue_free)
 
 

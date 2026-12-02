@@ -10,7 +10,9 @@ extends Area2D
 ##   Fish_Down      water is below the player -- they end up facing down
 ##   Fish_Left_2    water is to the left; the _2 only keeps the node name unique
 ##
-## Pressing Space/Enter while standing inside one starts the cast.
+## Pressing Space/Enter while standing inside one starts the cast - when it is LET GO
+## (BAIT, 2026-12-01): a tap casts with no bait; holding it puts up the bait cards (see
+## BAIT PICKER below) and letting go casts with the one picked.
 ##
 ## That is ALL these rectangles do. The water the hooked fish then fights in, and the
 ## table of what bites there, belong to a `fishing_spot` spawn point -- placed and drawn
@@ -48,6 +50,26 @@ const AMBIENCE_PAUSE_FADE := 0.4   ## fading the sea out under the main menu, an
 const BOUNDS_NAME := "Fishing_Zone"
 
 var _player: Node2D = null
+
+## ---- BAIT PICKER (user 2026-12-01) ---------------------------------------------
+## Hold Space for BAIT_HOLD_TIME and glass cards come up (the evolution chooser's): "No Bait"
+## plus each of this water's baits you have (sea or fresh - FishingData.baits_for_spot).
+## Left / Right (A / D, d-pad) or a click picks one; letting go of Space casts with it.
+## Escape puts them away without casting. No baits on you = just the "No Bait" card.
+const BAIT_HOLD_TIME := 0.3
+const NO_BAIT_LABEL := "No Bait"
+## The cards' bottom edge, as a share of the screen's height.
+const BAIT_CARDS_BOTTOM := 0.86
+const BAIT_CARDS_GLOW := Color(0.35, 0.75, 1.0)
+
+## The bait picked last time (the cards open on it again while you still have some).
+static var _last_bait: String = ""
+## The water direction of a held Space ("" = none held).
+var _press_dir: String = ""
+var _press_time: float = 0.0
+var _bait_cards: EvolutionChooser = null
+## Per card: "" for No Bait, else the bait's item name.
+var _bait_options: Array = []
 
 var _ambience: AudioStreamPlayer = null
 var _ambience_level: float = 0.0
@@ -131,6 +153,7 @@ func _ensure_ambience() -> void:
 
 
 func _process(delta: float) -> void:
+	_tick_bait_press(delta)
 	if _map_sea() != null:
 		return
 	if _ambience_paused:
@@ -173,9 +196,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	var direction := direction_at(_player.global_position)
 	if direction == "":
 		return
+	# Crouched: holding Space is the bug net, not a cast.
+	if UIInput.is_sneak_held() or _press_dir != "":
+		return
 	# ISSUE #297: someone to talk to wins. Leave the press unhandled so it reaches
 	# the Player's own _unhandled_input, which starts the conversation.
-	if _player.has_method("has_interact_candidate") and _player.call("has_interact_candidate"):
+	# Your own follower never blocks a cast (it is always next to you).
+	if _player.has_method("has_interact_candidate") and _player.call("has_interact_candidate", true):
 		return
 	# Consume it so it can't also trigger an NPC or a sign behind us.
 	get_viewport().set_input_as_handled()
@@ -187,7 +214,97 @@ func _unhandled_input(event: InputEvent) -> void:
 	if GameState.fishing_too_late():
 		MapManager.show_interactable_message(TOO_LATE_TEXT)
 		return
-	MapManager.start_fishing(direction)
+	# The cast waits for Space to be let go (a tap = no bait, a hold = the bait cards).
+	_press_dir = direction
+	_press_time = 0.0
+	if _player.has_method("lock_movement"):
+		_player.call("lock_movement")   # (so Left / Right pick a bait instead of walking)
+
+
+# ============================================================
+# BAIT PICKER
+# ============================================================
+
+func _tick_bait_press(delta: float) -> void:
+	if _press_dir == "":
+		return
+	if not UIInput.is_accept_held():
+		_release_press()
+		return
+	_press_time += delta
+	if _bait_cards == null and _press_time >= BAIT_HOLD_TIME:
+		_open_bait_cards()
+
+
+## Left / Right while the cards are up, and Escape to put them away.
+func _input(event: InputEvent) -> void:
+	if _press_dir == "" or _bait_cards == null or not is_instance_valid(_bait_cards):
+		return
+	if UIInput.is_cancel(event):
+		get_viewport().set_input_as_handled()
+		_cancel_press()
+		return
+	var step := UIInput.nav_direction(event).x
+	if step == 0 and event is InputEventKey and event.pressed and not event.echo:
+		match (event as InputEventKey).keycode:
+			KEY_A: step = -1
+			KEY_D: step = 1
+	if step != 0:
+		get_viewport().set_input_as_handled()
+		_bait_cards.move(step)
+
+
+func _open_bait_cards() -> void:
+	var spot := FishingData.spot_at(MapManager.get_map_data(), _player.global_position)
+	_bait_options = [""]
+	var views: Array = [{"label": NO_BAIT_LABEL, "kind": ""}]
+	for bait in FishingData.baits_for_spot(spot):
+		var have := GameState.food_count(str(bait))
+		if have <= 0:
+			continue
+		_bait_options.append(str(bait))
+		views.append({"label": "%s x%d" % [bait, have], "kind": "", "art": FollowingPokemon.food_art_path(str(bait))})
+	var parent: Node = MapManager.message_panel.get_parent() if MapManager.message_panel != null \
+			and is_instance_valid(MapManager.message_panel) else get_tree().current_scene
+	var start := maxi(_bait_options.find(_last_bait), 0)
+	_bait_cards = EvolutionChooser.open_free(parent, views,
+			UIKit.screen_size().y * BAIT_CARDS_BOTTOM, BAIT_CARDS_GLOW, start)
+	_bait_cards.click_accepts = false
+
+
+func _close_bait_cards() -> void:
+	if _bait_cards != null and is_instance_valid(_bait_cards):
+		_bait_cards.close()
+	_bait_cards = null
+
+
+## Space let go: cast, with the picked bait if the cards were up.
+func _release_press() -> void:
+	var direction := _press_dir
+	var bait := ""
+	if _bait_cards != null and is_instance_valid(_bait_cards):
+		var i := _bait_cards.index()
+		bait = str(_bait_options[i]) if i >= 0 and i < _bait_options.size() else ""
+		_last_bait = bait
+	_close_bait_cards()
+	_press_dir = ""
+	if _player != null and is_instance_valid(_player) and _player.has_method("unlock_movement"):
+		_player.call("unlock_movement")
+	if bait != "" and GameState.food_count(bait) <= 0:
+		bait = ""
+	MapManager.start_fishing(direction, bait)
+
+
+func _cancel_press() -> void:
+	_close_bait_cards()
+	_press_dir = ""
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_minus_select)
+	if _player != null and is_instance_valid(_player) and _player.has_method("unlock_movement"):
+		_player.call("unlock_movement")
+
+
+func _exit_tree() -> void:
+	_close_bait_cards()
 
 
 ## The water direction of the fishing rect the world point falls inside, or "" if it is

@@ -67,7 +67,13 @@ static func current_table(spot: Dictionary) -> Array:
 ## The roll uses the CURRENT ROD's rates (FishingRods.adjusted_rate): big fish up or
 ## gone, small fish down. The row handed back is the table's own, untouched, so its
 ## `percent` -- and therefore the Fish Coin reward -- never depends on the rod.
-static func pick_fish_row(spot: Dictionary) -> Dictionary:
+##
+## BAIT (2026-12-01): with a `bait` on the hook, every species that bites on it (its CSV
+## Bait, PokemonPrefs.bait_of) has its weight x BAIT_MULTIPLIER before the roll, still
+## weighed against the rest. No bait = the table's own rates.
+const BAIT_MULTIPLIER := 5.0
+
+static func pick_fish_row(spot: Dictionary, bait: String = "") -> Dictionary:
 	var rows: Array = []
 	var weights: Array = []
 	var total := 0.0
@@ -79,6 +85,8 @@ static func pick_fish_row(spot: Dictionary) -> Dictionary:
 				OverworldPokemonData.species_big_fish(species))
 		if w <= 0.0:
 			continue
+		if bait != "" and PokemonPrefs.bait_of(species).to_lower() == bait.to_lower():
+			w *= BAIT_MULTIPLIER
 		rows.append(row)
 		weights.append(w)
 		total += w
@@ -90,6 +98,30 @@ static func pick_fish_row(spot: Dictionary) -> Dictionary:
 		if r <= 0.0:
 			return rows[i]
 	return rows[rows.size() - 1]
+
+
+## BAIT (2026-12-01): which baits work in a spot's water - PokemonPrefs.SEA_BAITS or
+## FRESH_BAITS, decided by the baits of the fish in ALL its tables (whichever kind most of
+## them bite on). [] for a spot with no baited fish.
+static func baits_for_spot(spot: Dictionary) -> Array:
+	var sea := 0
+	var fresh := 0
+	var tables = spot.get("tables")
+	if tables is Dictionary:
+		for slot in tables:
+			var table = tables[slot]
+			var rows = table.get("table", []) if table is Dictionary else []
+			for row in (rows if rows is Array else []):
+				if not row is Dictionary:
+					continue
+				var bait := PokemonPrefs.bait_of(str(row.get("species", "")))
+				if bait in PokemonPrefs.SEA_BAITS:
+					sea += 1
+				elif bait in PokemonPrefs.FRESH_BAITS:
+					fresh += 1
+	if sea == 0 and fresh == 0:
+		return []
+	return PokemonPrefs.SEA_BAITS.duplicate() if sea >= fresh else PokemonPrefs.FRESH_BAITS.duplicate()
 
 
 # ============================================================

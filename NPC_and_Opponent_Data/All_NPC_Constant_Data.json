@@ -2347,6 +2347,23 @@
       "cash_reward": "250",
       "coin_reward": "Primal Kyogre Blue",
       "stars": 5
+    },
+    "Taunie": {
+      "sprite": "Taunie",
+      "message_colour": "grey",
+      "deck": "Green Cyclone",
+      "music": "Calm Battle 2 (PMD Crystal_Cave)",
+      "prize_cards": 4,
+      "cash_reward": "250",
+      "stars": 3
+    },
+    "Urbain": {
+      "sprite": "Urbain",
+      "message_colour": "grey",
+      "deck": "Earth Shower",
+      "music": "Calm Battle 3 (PMDEoS Drenched Bluff)",
+      "prize_cards": 6,
+      "cash_reward": "250"
     }
   }
 }

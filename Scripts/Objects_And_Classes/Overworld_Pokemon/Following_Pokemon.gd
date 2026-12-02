@@ -31,6 +31,7 @@ const CONSUME_ON_FAIL_FISHING := false
 const DEFAULT_CHANCE := 50.0
 ## Food art for the bag: Image_Assets/Food/<sprite or food name>.png.
 const FOOD_ART_DIR := "res://Image_Assets/Food"
+const FOOD_ART_SUBDIRS := ["Edible", "Bait", "Seeds", ""]
 ## DEBUG (2026-11-24): SUPER FOOD is liked by every Pokémon, always works, and with it in
 ## the bag Space/click/A on ANY Pokémon you overlap (any template, flyers and bugs too)
 ## or any fish you land offers to make it your follower. Given by the DEL menu. Not in
@@ -96,20 +97,27 @@ static func food_description(food_name: String) -> String:
 	return str(food_info(food_name).get("description", ""))
 
 
-## The food's picture for the bag, "" until its art exists in Image_Assets/Food.
+## The food's picture for the bag, "" until its art exists. Looked for in each of
+## FOOD_ART_SUBDIRS (Edible / Bait / Seeds), then Image_Assets/Food itself.
 static func food_art_path(food_name: String) -> String:
-	if not DirAccess.dir_exists_absolute(FOOD_ART_DIR):
-		return ""
-	return AssetLookup.resolve(FOOD_ART_DIR, str(food_info(food_name).get("sprite", food_name)), ".png")
+	var file_name := str(food_info(food_name).get("sprite", food_name))
+	for sub in FOOD_ART_SUBDIRS:
+		var dir := FOOD_ART_DIR.path_join(sub) if sub != "" else FOOD_ART_DIR
+		if not DirAccess.dir_exists_absolute(dir):
+			continue
+		var path := AssetLookup.resolve(dir, file_name, ".png")
+		if path != "":
+			return path
+	return ""
 
 
-## Does `food_name` attract this species? Its ONE food is the CSV's "Food" column, matched
-## on display name, so every variant sheet ("019_Rattata", "019_Rattata_Alolan") counts.
+## Does `food_name` attract this species? The CSV's Food RULE (a food group, e.g. "Meat +
+## Cooked + Hot"), its Bait or its Seed - PokemonPrefs.likes_food. Matched on display name
+## (a regional form, "019_Rattata_Alolan", has its own row - PokemonPrefs._row).
 static func likes(species_key: String, food_name: String) -> bool:
 	if food_name == SUPER_FOOD:
 		return true
-	var liked := PokemonPrefs.food_of(species_key)
-	return liked != "" and liked.to_lower() == food_name.strip_edges().to_lower()
+	return PokemonPrefs.likes_food(species_key, food_name)
 
 
 static func chance(food_name: String) -> float:
@@ -131,6 +139,25 @@ static func liked_food_in_bag(species_key: String) -> String:
 			best = str(food_name)
 			best_chance = chance(str(food_name))
 	return best
+
+
+## FEEDING (2026-12-01): every food in the bag this species eats (its Food rule, its bait
+## or its seed), for the FEED list - eating foods A-Z first, then bait / seed. SUPER FOOD is
+## never eaten.
+static func meals_in_bag(species_key: String) -> Array:
+	var foods_list: Array = []
+	var extras: Array = []
+	for food_name in GameState.get_foods().keys():
+		var item := str(food_name)
+		if item == SUPER_FOOD or GameState.food_count(item) <= 0 or not PokemonPrefs.likes_food(species_key, item):
+			continue
+		if PokemonPrefs.food_tags(item).is_empty():
+			extras.append(item)
+		else:
+			foods_list.append(item)
+	foods_list.sort_custom(func(x, y): return str(x).naturalnocasecmp_to(str(y)) < 0)
+	extras.sort_custom(func(x, y): return str(x).naturalnocasecmp_to(str(y)) < 0)
+	return foods_list + extras
 
 
 ## Rolls the befriend chance for `food_name` and uses the food up as the tweakables say.

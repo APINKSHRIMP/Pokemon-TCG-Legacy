@@ -122,6 +122,8 @@ var _glow: Sprite2D = null
 var _glow_base: Vector2 = Vector2.ZERO
 var _glow_alpha: float = 0.0
 var _pulse_t: float = 0.0
+## A group merge already turned it white: the evolution starts from the silhouette.
+var _start_white: bool = false
 
 
 # ============================================================
@@ -132,6 +134,12 @@ var _pulse_t: float = 0.0
 ## EVOLUTIONS_PATH: built from the card data's evolvesFrom plus forms, babies and every line
 ## after the card era (2026-11-25), and hand-editable. Read once.
 const EVOLUTIONS_PATH := "res://NPC_and_Opponent_Data/Pokemon/Pokemon_Evolutions.json"
+
+## The whole map {from: [into...]} (the debug report walks it).
+static func _evo_map_or_load() -> Dictionary:
+	evolutions_of("")
+	return _evo_map
+
 
 static func evolutions_of(species_key: String) -> Array:
 	if not _evo_map_built:
@@ -156,10 +164,248 @@ static func can_evolve_into(species_key: String, into: String) -> bool:
 	return ResourceLoader.exists(OverworldPokemonData.sheet_path(into))
 
 
-## What `species_key` evolves into after a win, "" for nothing.
-## REQUIREMENTS GO HERE once the CSV's Evolution column is filled in
-## (PokemonPrefs.evolution_of(species_key) holds the cell's text; flags "wins", "pets",
-## "meals" and PokemonAffection.level() are already kept for it).
+# ============================================================
+# EVOLUTION RULES (2026-12-01) -- the "Legends Arceus" way
+# ============================================================
+# Nothing evolves on its own any more: when a Pokémon's rules are met, its action menu
+# (MapManager._pokemon_menu_items) grows a rainbow EVOLVE row. The rule for becoming T is
+# the CSV Evolution cell ON T's ROW (PokemonPrefs.evolution_rule_of), so a split line keeps
+# one rule per branch. A cell is one or more conditions joined by "+" "&" "and" ";" or ",",
+# ALL of which must hold:
+#   Fire Stone / Linking Cord / Up-Grade ...  that item is in the bag (used up on evolving).
+#                                    "Trade" and "Link Cable" mean the Linking Cord.
+#   Affection 5                      affection level 5 or more (0-7). "Affection" alone = AFFECTION_DEFAULT.
+#   Wins 10                          10 matches won with it following, since it last evolved.
+#   Morning / Afternoon / Evening / Night / Bedtime   only in that time slot; Day = Morning or
+#                                    Afternoon, Night includes Bedtime. Several = any of them.
+#   Group 3                          GROUP EVOLUTION (2026-12-01): you're in the house and N of
+#                                    this species (the one you speak to + N-1 more of YOURS) are in
+#                                    the room - a follower counts. They gather, cry, glow white and
+#                                    merge into one (PokemonHome.merge_group), then it evolves.
+#                                    Dugtrio = Group 3, Metang / Metagross = Group 2.
+#   Southern Island                  only on the Southern Island map (SOUTHERN_ISLAND_MAPS) - the
+#                                    Alolan split evolutions (Alolan Exeggutor / Marowak).
+#   Ice Map                          only on the ice map (ICE_MAPS) - the Hisuian split evolutions.
+#   With Remoraid                    at home, with one of YOUR Remoraid in the same room. Nobody
+#                                    merges (Mantyke -> Mantine). Any species name works.
+#   Fish 38                          38 fish landed with it following, since it last evolved
+#                                    (flag stage_fish - Finizen -> Palafin).
+#   Spare                            never from the menu: it comes free with another evolution
+#                                    (Shedinja turns up at home when Nincada evolves - SPARES).
+#   MISSING / blank                  never (special in-game situations still to be invented).
+# Anything else is reported once (push_warning) and counts as not met.
+
+## TWEAKABLE: the level "Affection" means when the cell gives no number.
+const AFFECTION_DEFAULT := 5
+## TWEAKABLE: the map data names that count as the Southern Island (the map isn't built yet,
+## so "Southern Island" rules can't be met until one of these exists).
+const SOUTHERN_ISLAND_MAPS := ["Southern_Island"]
+## TWEAKABLE: the map data names that count as the ice map (not built yet either).
+const ICE_MAPS := ["Ice_Map"]
+## DEL menu: the EVOLVE row offers every evolution with no rules checked (items not needed,
+## but used if you have one).
+static var debug_ignore_rules: bool = false
+static var _warned_rules: Dictionary = {}
+
+const _TIME_WORDS := {
+	"morning": ["Morning"], "afternoon": ["Afternoon"], "evening": ["Evening"],
+	"night": ["Night", "Bedtime"], "bedtime": ["Bedtime"], "day": ["Morning", "Afternoon"],
+	"daytime": ["Morning", "Afternoon"], "nighttime": ["Night", "Bedtime"],
+}
+
+
+## The CSV cell for becoming `target` read into
+## {"never": bool, "item": id or "", "affection": int, "wins": int, "times": [slots], "group": int,
+##  "unknown": [words]}.
+static func parse_rule(text: String) -> Dictionary:
+	var rule := {"never": false, "item": "", "affection": 0, "wins": 0, "times": [], "group": 0, "places": [], "with": "", "fish": 0, "unknown": []}
+	var t := text.strip_edges()
+	if t == "" or t.to_upper() == "MISSING":
+		rule["never"] = true
+		return rule
+	var spaced := t.replace("+", ",").replace("&", ",").replace(";", ",")
+	spaced = RegEx.create_from_string("(?i)\\s+and\\s+").sub(spaced, ",", true)
+	for raw in spaced.split(","):
+		var part := (raw as String).strip_edges()
+		if part == "":
+			continue
+		var low := part.to_lower()
+		var num_m := RegEx.create_from_string("(\\d+)").search(low)
+		var num := int(num_m.get_string(1)) if num_m != null else -1
+		var word := RegEx.create_from_string("[^a-z ]").sub(low, "", true).strip_edges()
+		if low == "missing":
+			rule["never"] = true
+		elif word.begins_with("affection") or word.begins_with("friendship") or word.begins_with("happiness") \
+				or word.ends_with("affection"):
+			rule["affection"] = num if num >= 0 else AFFECTION_DEFAULT
+		elif word.begins_with("win") or word.begins_with("won") or word.begins_with("battle") \
+				or word.begins_with("match") or word.ends_with("wins") or word.ends_with("battles"):
+			rule["wins"] = maxi(num, 1)
+		elif word.begins_with("group") or word.begins_with("together") or word.ends_with("together"):
+			rule["group"] = num if num > 0 else 3
+		elif word == "spare":
+			rule["never"] = true
+		elif word.begins_with("with "):
+			rule["with"] = part.substr(part.to_lower().find("with") + 4).strip_edges()
+		elif (word.begins_with("fish") or word.begins_with("catch") or word.begins_with("caught")) and num > 0:
+			rule["fish"] = num
+		elif word.replace(" ", "") in ["icemap", "icemaps"]:
+			(rule["places"] as Array).append_array(ICE_MAPS)
+		elif word.replace(" ", "") in ["southernisland", "southernislands", "southisland"]:
+			(rule["places"] as Array).append_array(SOUTHERN_ISLAND_MAPS)
+		elif _TIME_WORDS.has(word.replace(" ", "")):
+			for slot in _TIME_WORDS[word.replace(" ", "")]:
+				if not (slot in rule["times"]):
+					(rule["times"] as Array).append(slot)
+		elif word in ["trade", "link cable", "linkcable", "trading"]:
+			rule["item"] = "linking-cord"
+		elif EvoItems.normalise(part) != "":
+			rule["item"] = EvoItems.normalise(part)
+		else:
+			(rule["unknown"] as Array).append(part)
+	return rule
+
+
+static func rule_for(target: String) -> Dictionary:
+	var text := PokemonPrefs.evolution_rule_of(target)
+	var rule := parse_rule(text)
+	if not (rule["unknown"] as Array).is_empty() and not _warned_rules.has(target):
+		_warned_rules[target] = true
+		push_warning("PokemonEvolution: %s's Evolution cell \"%s\" has words I don't know: %s"
+				% [target, text, rule["unknown"]])
+	return rule
+
+
+## Does Pokémon `id` meet `rule` right now? The item only has to be in the bag.
+static func rule_met(id: String, rule: Dictionary) -> bool:
+	if bool(rule["never"]) or not (rule["unknown"] as Array).is_empty():
+		return false
+	if int(rule["group"]) > 1 and group_partners(id, int(rule["group"])).size() < int(rule["group"]) - 1:
+		return false
+	if not (rule["places"] as Array).is_empty() and not (MapManager.get_map_data() in rule["places"]):
+		return false
+	if str(rule["with"]) != "" and not companion_here(id, str(rule["with"])):
+		return false
+	if int(rule["fish"]) > 0 and int(GameState.get_pokemon_flags(id).get("stage_fish", 0)) < int(rule["fish"]):
+		return false
+	if str(rule["item"]) != "" and not GameState.has_evo_item(str(rule["item"])):
+		return false
+	if int(rule["affection"]) > 0 and PokemonAffection.level(id) < int(rule["affection"]):
+		return false
+	if int(rule["wins"]) > 0 and int(GameState.get_pokemon_flags(id).get("stage_wins", 0)) < int(rule["wins"]):
+		return false
+	if not (rule["times"] as Array).is_empty() and not (GameState.get_time() in rule["times"]):
+		return false
+	return true
+
+
+## GROUP EVOLUTION: up to n-1 OTHER Pokémon of yours of `id`'s species that are on this map
+## with it, in the house (home wanderers, sleepers and the follower). Fewer = not ready.
+static func group_partners(id: String, n: int) -> Array:
+	var out: Array = []
+	var tree := Engine.get_main_loop() as SceneTree
+	if n <= 1 or tree == null or not PokemonHome.in_house(MapManager._map_scene_path):
+		return out
+	var sp := PokemonHome.species_of(id)
+	var mine := PokemonHome.roster()
+	for group in [PokemonHomeWanderer.GROUP, PokemonFollower.GROUP]:
+		for node in tree.get_nodes_in_group(group):
+			if not (node is OverworldPokemon) or not is_instance_valid(node) or node.is_queued_for_deletion():
+				continue
+			var other := PokemonHome.id_of(node)
+			if other == id or other in out or not (other in mine) or PokemonHome.species_of(other) != sp:
+				continue
+			out.append(other)
+			if out.size() >= n - 1:
+				return out
+	return out
+
+
+# ---- SPARES (user 2026-12-01: Shedinja) ---------------------------------------------
+## A target whose Evolution cell is "Spare" is never offered: when its species evolves into
+## anything ELSE, one joins you for free, at home. In the house it turns up in the OTHER room
+## (you find it); anywhere else it's simply there when you get home.
+## TWEAKABLE: said by the evolved Pokémon when it happens in the house ("" = nothing).
+const SPARE_HOME_LINE := "%s glances toward the other room... Did something just move in there?"
+
+
+## Called right after `from_species` evolved into `into`. Returns the new Pokémon's IDs.
+static func grant_spares(from_species: String, into: String) -> Array:
+	var out: Array = []
+	for t in evolutions_of(from_species):
+		var target := str(t)
+		if target == into or not ResourceLoader.exists(OverworldPokemonData.sheet_path(target)):
+			continue
+		if PokemonPrefs.evolution_rule_of(target).strip_edges().to_lower() != "spare":
+			continue
+		out.append(PokemonHome.add_spare(target))
+	return out
+
+
+## "With Remoraid": you're in the house and one of YOUR Pokémon of that species (by name,
+## ignoring case - "Remoraid") is on this map with `id`.
+static func companion_here(id: String, species_name: String) -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or not PokemonHome.in_house(MapManager._map_scene_path):
+		return false
+	var mine := PokemonHome.roster()
+	for group in [PokemonHomeWanderer.GROUP, PokemonFollower.GROUP]:
+		for node in tree.get_nodes_in_group(group):
+			if not (node is OverworldPokemon) or not is_instance_valid(node) or node.is_queued_for_deletion():
+				continue
+			var other := PokemonHome.id_of(node)
+			if other != id and other in mine \
+					and OverworldPokemonData.display_name(other).to_lower() == species_name.to_lower():
+				return true
+	return false
+
+
+## Every evolution Pokémon `id` (one of yours) can do RIGHT NOW, as
+## [{"into": species, "item": id or ""}], in Pokemon_Evolutions.json order. Empty = no EVOLVE row.
+static func ready_targets(id: String) -> Array:
+	var out: Array = []
+	if id == "" or not (id in PokemonHome.roster()):
+		return out
+	for into in evolutions_of(id):
+		if not can_evolve_into(id, str(into)):
+			continue
+		var rule := rule_for(str(into))
+		if debug_ignore_rules:
+			var item := str(rule["item"])
+			out.append({"into": str(into), "item": item if GameState.has_evo_item(item) else ""})
+		elif rule_met(id, rule):
+			out.append({"into": str(into), "item": str(rule["item"])})
+	return out
+
+
+## The bag's USE: the evolutions your FOLLOWER can do right now with `item`.
+static func bag_targets(item: String) -> Array:
+	var follower := GameState.get_follower()
+	if follower == "" or is_busy():
+		return []
+	var key := EvoItems.normalise(item)
+	return ready_targets(follower).filter(func(o: Dictionary) -> bool: return str(o["item"]) == key)
+
+
+## The bag's USE button (the menus are already closed): asks on the map, through MapManager.
+static func use_from_bag(item: String) -> void:
+	var options := bag_targets(item)
+	if options.is_empty():
+		return
+	MapManager.offer_evolution(GameState.get_follower(), options)
+
+
+## Yes to "Allow X to evolve into Y?": the item goes, and the evolution plays on `map_root`.
+static func start_now(map_root: Node, id: String, into: String, item: String) -> void:
+	if item != "":
+		GameState.use_evo_item(item)
+	if queue(id, into):
+		run_pending(map_root)
+
+
+## DEBUG ONLY: what `species_key` evolves into after a win when DEL's "evolve after next win"
+## is on, "" otherwise. Real evolutions are player-chosen from the EVOLVE row, gated by the CSV
+## Evolution cell on the evolved species (rule_for / ready_targets).
 static func due_after_win(species_key: String) -> String:
 	if debug_after_next_win:
 		var targets := evolutions_of(species_key)
@@ -182,7 +428,13 @@ static func check_after_win(_test_match: bool) -> void:
 static func queue(species_key: String, into: String) -> bool:
 	if not can_evolve_into(species_key, into):
 		return false
-	_pending = {"id": species_key, "into": into}
+	var partners: Array = []
+	var n := int(rule_for(into)["group"])
+	if n > 1:
+		partners = group_partners(species_key, n)
+		if partners.size() < n - 1 and not debug_ignore_rules:
+			return false
+	_pending = {"id": species_key, "into": into, "partners": partners}
 	return true
 
 
@@ -229,9 +481,12 @@ static func run_pending(map_root: Node) -> void:
 		await tree.process_frame
 	_playing = true
 	if is_instance_valid(map_root) and map_root.is_inside_tree():
-		await _play(map_root, str(p["id"]), str(p["into"]))
+		await _play(map_root, str(p["id"]), str(p["into"]), p.get("partners", []))
 	else:
+		PokemonHome.merge_group(str(p["id"]), p.get("partners", []))
+		var gone_from := PokemonHome.species_of(str(p["id"]))
 		PokemonHome.evolve(str(p["id"]), str(p["into"]))   # the map went away: still evolve it
+		grant_spares(gone_from, str(p["into"]))
 	_playing = false
 	_pending = {}
 	_running = false
@@ -248,13 +503,13 @@ static func _must_wait() -> bool:
 
 
 ## `old` is your Pokémon's ID, `into` the species it becomes.
-static func _play(map_root: Node, old: String, into: String) -> void:
+static func _play(map_root: Node, old: String, into: String, partners: Array = []) -> void:
 	var tree := map_root.get_tree()
 	var name_before := PokemonHome.name_of(old)
 	var shiny := PokemonHome.is_shiny(old)
-	var follower: PokemonFollower = tree.get_first_node_in_group(PokemonFollower.GROUP) as PokemonFollower
-	if follower != null and (not is_instance_valid(follower) or PokemonHome.id_of(follower) != old or follower.sprite == null):
-		follower = null
+	# Your follower, or (2026-12-01, the EVOLVE row) one of the Pokémon at home.
+	var follower: OverworldPokemon = _node_for(tree, old)
+	var at_home := follower is PokemonHomeWanderer
 	if follower != null:
 		follower.set_facing("down")
 		# The player turns to watch it happen (user 2026-11-27).
@@ -263,7 +518,14 @@ static func _play(map_root: Node, old: String, into: String) -> void:
 			watcher.face_toward(follower.global_position)
 	if EVOLVING_LINE != "" and not silent:
 		await _say(tree, old, name_before, EVOLVING_LINE % name_before)
-	SoundManagerScript.play_cry(PokemonHome.species_of(old), 1.0, true)
+	var merged := false
+	if not partners.is_empty():
+		if follower != null and is_instance_valid(follower):
+			await _merge_in(map_root, follower, partners)
+			merged = true
+		PokemonHome.merge_group(old, partners)
+	if not merged:
+		SoundManagerScript.play_cry(PokemonHome.species_of(old), 1.0, true)
 
 	var at: Vector2 = Vector2.ZERO
 	var fx: PokemonEvolution = null
@@ -273,13 +535,24 @@ static func _play(map_root: Node, old: String, into: String) -> void:
 		map_root.add_child(fx)
 		fx.global_position = follower.sprite.global_position
 		fx._build(PokemonHome.species_of(old), into, shiny, follower.draw_scale())
+		fx._start_white = merged
 		follower.visible = false
 		follower.process_mode = Node.PROCESS_MODE_DISABLED
 		await fx._run()
 
 	# The data: it IS the new species from here on.
+	var old_species := PokemonHome.species_of(old)
 	var new_id := PokemonHome.evolve(old, into)
-	if follower != null:
+	var spares := grant_spares(old_species, into)
+	if follower != null and at_home:
+		# Back where it stood, as the new species (the house layout moved to its new ID).
+		if PokemonHome._layout.has(new_id) and PokemonHome._layout[new_id] is Dictionary:
+			PokemonHome._layout[new_id]["pos"] = at
+		if is_instance_valid(follower):
+			follower.remove_from_group(PokemonHomeWanderer.GROUP)
+			follower.queue_free()
+		PokemonHome.refresh_house(map_root)
+	elif follower != null:
 		var player := tree.get_first_node_in_group("player") as Node2D
 		PokemonFollower.spawn_for(map_root, player, at)
 	if fx != null and is_instance_valid(fx):
@@ -292,6 +565,93 @@ static func _play(map_root: Node, old: String, into: String) -> void:
 		return
 	await _say(tree, new_id, PokemonHome.name_of(new_id),
 			EVOLVED_LINE % [name_before, OverworldPokemonData.display_name(into)])
+	if not spares.is_empty() and PokemonHome.in_house(MapManager._map_scene_path) and SPARE_HOME_LINE != "":
+		await _say(tree, new_id, PokemonHome.name_of(new_id), SPARE_HOME_LINE % PokemonHome.name_of(new_id))
+
+
+# ---- GROUP MERGE (user 2026-12-01) -------------------------------------------------
+## TWEAKABLE: how fast the others walk over (world px / s), how far from the one you spoke to
+## they stop, the gap between the cries, how long the white-out and the merge take.
+const MERGE_WALK_SPEED := 45.0
+const MERGE_GATHER_GAP := 16.0
+const MERGE_CRY_GAP := 0.35
+const MERGE_WHITE_TIME := 0.6
+const MERGE_FUSE_TIME := 0.55
+const MERGE_HOLD := 0.35
+
+## The others come to `keeper`, everyone cries, they all go white and the others melt into it.
+## Leaves `keeper` white; the partner nodes are freed.
+static func _merge_in(map_root: Node, keeper: OverworldPokemon, partners: Array) -> void:
+	var tree := map_root.get_tree()
+	var nodes: Array = []
+	for id in partners:
+		var n := _node_for(tree, str(id))
+		if n != null:
+			nodes.append(n)
+	var everyone: Array = [keeper]
+	everyone.append_array(nodes)
+	for n in everyone:
+		var o := n as OverworldPokemon
+		o.set_physics_process(false)
+		if o is PokemonHomeWanderer:
+			var w := o as PokemonHomeWanderer
+			if w.asleep:
+				w.wake_up()
+			w.meeting = true
+		o.velocity = Vector2.ZERO
+	keeper.set_facing("down")
+	# 1. walk over: one each side, then below / above
+	var spots := [Vector2(-1, 0), Vector2(1, 0), Vector2(0, 1), Vector2(0, -1)]
+	if not nodes.is_empty():
+		var walk := keeper.create_tween().set_parallel(true)
+		for i in nodes.size():
+			var o := nodes[i] as OverworldPokemon
+			var dest: Vector2 = keeper.global_position + spots[i % spots.size()] * MERGE_GATHER_GAP
+			var time := clampf(o.global_position.distance_to(dest) / MERGE_WALK_SPEED, 0.3, 3.0)
+			o.animating = true
+			o.face_vector(dest - o.global_position)
+			walk.tween_property(o, "global_position", dest, time)
+		await walk.finished
+	for o in nodes:
+		(o as OverworldPokemon).face_vector(keeper.global_position - (o as Node2D).global_position)
+	# 2. everyone cries in turn
+	for o in everyone:
+		SoundManagerScript.play_cry(PokemonHome.species_of(PokemonHome.id_of(o)), 1.0, true)
+		await tree.create_timer(MERGE_CRY_GAP).timeout
+	# 3. all go white
+	var white := keeper.create_tween().set_parallel(true)
+	for o in everyone:
+		var mat := _flash_material()
+		(o as OverworldPokemon).sprite.material = mat
+		white.tween_method(func(v: float) -> void: mat.set_shader_parameter("flash", v),
+				0.0, 1.0, MERGE_WHITE_TIME)
+	await white.finished
+	# 4. the others melt into it
+	if not nodes.is_empty():
+		var base_scale := keeper.scale
+		var fuse := keeper.create_tween().set_parallel(true)
+		for o in nodes:
+			fuse.tween_property(o, "global_position", keeper.global_position, MERGE_FUSE_TIME) \
+					.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			fuse.tween_property(o, "modulate:a", 0.0, MERGE_FUSE_TIME)
+		fuse.tween_property(keeper, "scale", base_scale * 1.15, MERGE_FUSE_TIME * 0.5)
+		fuse.chain().tween_property(keeper, "scale", base_scale, MERGE_FUSE_TIME * 0.5)
+		await fuse.finished
+		for o in nodes:
+			if is_instance_valid(o):
+				(o as Node).remove_from_group(PokemonHomeWanderer.GROUP)
+				(o as Node).remove_from_group(PokemonFollower.GROUP)
+				(o as Node).queue_free()
+	await tree.create_timer(MERGE_HOLD).timeout
+
+
+## The node on the map for your Pokémon `id`: the follower or one at home; null if not here.
+static func _node_for(tree: SceneTree, id: String) -> OverworldPokemon:
+	for group in [PokemonFollower.GROUP, PokemonHomeWanderer.GROUP]:
+		for node in tree.get_nodes_in_group(group):
+			if node is OverworldPokemon and is_instance_valid(node) and not node.is_queued_for_deletion() 					and PokemonHome.id_of(node) == id and (node as OverworldPokemon).sprite != null:
+				return node as OverworldPokemon
+	return null
 
 
 ## One line with its name pill; returns once the player has closed it.
@@ -363,7 +723,7 @@ func _run() -> void:
 	# 1. white, and the glow builds
 	var tw := create_tween().set_parallel(true)
 	tw.tween_method(func(v: float) -> void: (_old.material as ShaderMaterial).set_shader_parameter("flash", v),
-			0.0, 1.0, FLASH_IN_TIME)
+			1.0 if _start_white else 0.0, 1.0, FLASH_IN_TIME)
 	tw.tween_property(self, "_glow_alpha", 0.85, FLASH_IN_TIME)
 	tw.tween_property(self, "_glow_base", rest, FLASH_IN_TIME).set_trans(Tween.TRANS_SINE)
 	await tw.finished

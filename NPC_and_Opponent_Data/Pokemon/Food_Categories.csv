@@ -1,0 +1,83 @@
+﻿Name,Categories,Belly Fill,Quality
+Apple (Green),"Fruit, Apple, Sour, Crunchy, Juicy, Raw, Cold, Big, Common, Green",50,2
+Apple (Red),"Fruit, Apple, Sweet, Crunchy, Juicy, Raw, Cold, Big, Common, Red",50,2
+Bacon (Fried),"Meat, Pork, Savoury, Crunchy, Cooked, Hot, Small, Common, Red",40,3
+Baguette,"Bakery, Bread, Savoury, Crunchy, Cooked, Cold, Big, Common, Brown",90,1
+Banana,"Fruit, Tropical, Sweet, Raw, Cold, Big, Common, Yellow",45,2
+Beef On The Bone (Fried),"Meat, Beef, Bone, Savoury, Cooked, Hot, Big, Uncommon, Brown",220,6
+Beef On The Bone (Raw),"Meat, Beef, Bone, Savoury, Raw, Cold, Big, Uncommon, Red",180,4
+Beef Soup,"Meat, Beef, Soup, Meal, Savoury, Cooked, Hot, Big, Uncommon, Brown",160,6
+Beetroot,"Vegetable, Root, Sweet, Raw, Cold, Small, Common, Purple",25,1
+Blueberries,"Fruit, Berry, Sweet, Juicy, Raw, Cold, Small, Common, Blue",20,2
+Blueberry Pie,"Bakery, Pie, Dessert, Berry, Sweet, Cooked, Hot, Big, Rare, Blue",140,6
+Bone,"Bone, Crunchy, Raw, Cold, Big, Common, White",30,1
+Bread Loaf,"Bakery, Bread, Savoury, Cooked, Cold, Big, Common, Brown",100,1
+Broccoli,"Vegetable, Bitter, Crunchy, Raw, Cold, Big, Common, Green",35,1
+Cabbage,"Vegetable, Leafy, Crunchy, Raw, Cold, Big, Common, Green",45,1
+Candy Cane,"Sweets, Festive, Sweet, Crunchy, Cold, Small, Uncommon, Red, White",20,3
+Carrot,"Vegetable, Root, Sweet, Crunchy, Raw, Cold, Big, Common, Orange",35,1
+Cauliflower,"Vegetable, Savoury, Crunchy, Raw, Cold, Big, Common, White",40,1
+Cheese (Blue),"Dairy, Cheese, Savoury, Stinky, Raw, Cold, Small, Rare, Blue, White",60,5
+Cheese (Cheddar),"Dairy, Cheese, Savoury, Raw, Cold, Small, Common, Yellow",50,2
+Cherries,"Fruit, Sweet, Juicy, Raw, Cold, Small, Common, Red",20,2
+Chilli Pepper,"Vegetable, Pepper, Spicy, Raw, Cold, Small, Uncommon, Red",15,2
+Chocolate Bar,"Sweets, Chocolate, Junk Food, Sweet, Cold, Small, Common, Brown",35,3
+Chocolate Strawberries,"Sweets, Chocolate, Fruit, Berry, Sweet, Cold, Small, Rare, Red, Brown",30,6
+Corn,"Vegetable, Sweet, Raw, Cold, Big, Common, Yellow",50,1
+Croissant,"Bakery, Bread, Savoury, Cooked, Cold, Small, Uncommon, Brown",40,3
+Cup Of Tea,"Drink, Bitter, Hot, Small, Common, Brown",15,2
+Donut,"Bakery, Sweets, Junk Food, Sweet, Cooked, Cold, Small, Common, Brown",40,3
+Dragon Fruit,"Fruit, Tropical, Sweet, Juicy, Raw, Cold, Big, Rare, Pink",60,8
+Ectoplasm,"Drink, Magic, Ghostly, Sticky, Cold, Small, Rare, Yellow",60,6
+Egg,"Egg, Raw, Cold, Small, Common, Brown",30,2
+Egg (Fried),"Egg, Savoury, Cooked, Hot, Small, Common, White, Yellow",40,3
+Fish (Raw),"Fish, Seafood, Savoury, Raw, Cold, Big, Common, Blue",80,2
+Fish Skewer (Fried),"Fish, Seafood, Savoury, Crunchy, Cooked, Hot, Small, Uncommon, Brown",60,3
+Fish Soup,"Fish, Seafood, Soup, Meal, Savoury, Cooked, Hot, Big, Uncommon, Brown",140,6
+Fish Steak (Fried),"Fish, Seafood, Savoury, Cooked, Hot, Big, Uncommon, Pink",120,4
+Fish Steak (Raw),"Fish, Seafood, Savoury, Raw, Cold, Big, Common, Orange",100,3
+Geode (Amethyst),"Rock, Geode, Gem, Crunchy, Raw, Cold, Big, Rare, Purple",150,10
+Geode (Jade),"Rock, Geode, Gem, Crunchy, Raw, Cold, Big, Rare, Green",150,5
+Grapefruit,"Fruit, Citrus, Sour, Bitter, Juicy, Raw, Cold, Big, Uncommon, Orange, Pink",45,3
+Grapes,"Fruit, Sweet, Juicy, Raw, Cold, Small, Common, Purple",25,2
+Green Onion,"Vegetable, Onion, Savoury, Raw, Cold, Small, Common, Green",20,1
+Ham Joint (Cooked),"Meat, Pork, Savoury, Cooked, Hot, Big, Uncommon, Pink",220,6
+Ham Joint (Raw),"Meat, Pork, Savoury, Raw, Cold, Big, Uncommon, Red",180,4
+Heart Cookie,"Bakery, Sweets, Sweet, Crunchy, Cooked, Cold, Small, Uncommon, Pink",25,4
+Honeycomb,"Sweets, Honey, Sweet, Sticky, Raw, Cold, Small, Rare, Yellow",40,5
+Hot Dog,"Meat, Bakery, Junk Food, Meal, Savoury, Cooked, Hot, Big, Common, Red, Brown",90,4
+Jam (Blueberry),"Preserve, Jam, Fruit, Berry, Sweet, Sticky, Cooked, Cold, Small, Uncommon, Blue",30,3
+Jam (Strawberry),"Preserve, Jam, Fruit, Berry, Sweet, Sticky, Cooked, Cold, Small, Uncommon, Red",30,3
+Jelly,"Sweets, Dessert, Sweet, Wobbly, Cold, Big, Uncommon, Red",50,4
+Leek,"Vegetable, Savoury, Raw, Cold, Big, Common, Green, White",40,1
+Meat On The Bone,"Meat, Bone, Savoury, Cooked, Hot, Big, Common, Brown",180,4
+Melon Slices,"Fruit, Sweet, Juicy, Raw, Cold, Small, Common, Red, Green",30,2
+Milk,"Dairy, Drink, Sweet, Cold, Small, Common, White",30,2
+Mince Pie,"Bakery, Pie, Dessert, Festive, Sweet, Cooked, Hot, Small, Uncommon, Brown",50,4
+Mushroom,"Vegetable, Fungus, Savoury, Raw, Cold, Small, Common, Brown",20,1
+Onion,"Vegetable, Savoury, Bitter, Raw, Cold, Small, Common, Brown",25,1
+Orange,"Fruit, Citrus, Sweet, Sour, Juicy, Raw, Cold, Big, Common, Orange",45,2
+Parsnip,"Vegetable, Root, Sweet, Raw, Cold, Big, Common, White",40,1
+Passion Fruit,"Fruit, Tropical, Sour, Juicy, Raw, Cold, Small, Uncommon, Purple",25,3
+Pear,"Fruit, Sweet, Juicy, Raw, Cold, Big, Common, Green",45,2
+Peas,"Vegetable, Sweet, Raw, Cold, Small, Common, Green",20,1
+Pizza Slice,"Bakery, Junk Food, Dairy, Savoury, Cooked, Hot, Small, Uncommon, Orange",70,4
+Potato,"Vegetable, Root, Savoury, Raw, Cold, Big, Common, Brown",60,1
+Potion (Red),"Drink, Potion, Magic, Medicine, Bitter, Cold, Small, Rare, Red",200,10
+Potion (Yellow),"Drink, Potion, Magic, Medicine, Bitter, Cold, Small, Rare, Yellow",200,10
+Radish,"Vegetable, Root, Spicy, Crunchy, Raw, Cold, Small, Common, Red",20,1
+Raspberries,"Fruit, Berry, Sweet, Sour, Juicy, Raw, Cold, Small, Common, Red",20,2
+Salad,"Vegetable, Leafy, Meal, Savoury, Crunchy, Raw, Cold, Big, Uncommon, Green",80,4
+Sandwich,"Bakery, Bread, Meal, Savoury, Cold, Big, Rare, Brown",110,10
+Scone,"Bakery, Sweet, Cooked, Cold, Small, Rare, Brown",45,5
+Soft Rock,"Rock, Raw, Cold, Big, Common, Grey",60,1
+Spicy Peppers,"Vegetable, Pepper, Spicy, Raw, Cold, Small, Uncommon, Red",25,2
+Steak (Fried),"Meat, Beef, Savoury, Cooked, Hot, Big, Uncommon, Brown",150,6
+Steak (Raw),"Meat, Beef, Savoury, Raw, Cold, Big, Uncommon, Red",120,4
+Strawberry,"Fruit, Berry, Sweet, Juicy, Raw, Cold, Small, Common, Red",20,2
+Tomato,"Vegetable, Savoury, Sour, Juicy, Raw, Cold, Big, Common, Red",35,1
+Turkey (Cooked),"Meat, Poultry, Festive, Meal, Savoury, Cooked, Hot, Big, Rare, Brown",250,8
+Turkey (Raw),"Meat, Poultry, Savoury, Raw, Cold, Big, Uncommon, Pink",200,4
+Turnip,"Vegetable, Root, Savoury, Raw, Cold, Small, Common, White, Purple",30,1
+Watermelon Ice Lolly,"Sweets, Dessert, Frozen, Sweet, Cold, Small, Uncommon, Red, Green",25,3
+Yule Log,"Bakery, Dessert, Chocolate, Festive, Sweet, Cooked, Cold, Big, Rare, Brown",150,8

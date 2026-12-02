@@ -106,6 +106,7 @@ var _coin_rewards_for_anim:    Array = []   # coin filename strings
 var _card_rewards_for_anim:    Array = []   # card UID strings
 var _costume_rewards_for_anim: Array = []   # costume key strings
 var _sleeve_rewards_for_anim:  Array = []   # sleeve basename strings
+var _evo_item_rewards_for_anim: Array = []  # [{"id", "count"}] evolution items (EvoItems)
 var _pack_rewards_for_anim:    Array = []   # pack ART basenames, e.g. "gym1_a"
 
 # Where the booster pack artwork lives. The name in an opponent's `pack_reward` is
@@ -237,6 +238,7 @@ func _ready() -> void:
 			and _card_rewards_for_anim.is_empty()
 			and _costume_rewards_for_anim.is_empty()
 			and _sleeve_rewards_for_anim.is_empty()
+			and _evo_item_rewards_for_anim.is_empty()
 			and _pack_rewards_for_anim.is_empty())
 	if GameState.is_transition_skipped() and not has_gifts:
 		# No win/loss jingle either — it would be cut off mid-note by the scene change below.
@@ -286,7 +288,7 @@ func _ready() -> void:
 	# Cash-only (no gift rewards) → exit immediately on the single click above
 	if _coin_rewards_for_anim.is_empty() and _card_rewards_for_anim.is_empty() \
 			and _costume_rewards_for_anim.is_empty() and _sleeve_rewards_for_anim.is_empty() \
-			and _pack_rewards_for_anim.is_empty():
+			and _evo_item_rewards_for_anim.is_empty() and _pack_rewards_for_anim.is_empty():
 		transition_back_to_map()
 		return
 
@@ -628,6 +630,17 @@ func build_rewards(is_first_win: bool) -> void:
 					_format_sleeve_name(sleeve_reward) + " Sleeve", card_icon_tex))
 			row_index += 1
 			_sleeve_rewards_for_anim.append(sleeve_reward)
+
+		# --- 5b. Evolution item reward (2026-12-01): "evo_item_reward": "fire-stone, moon-stone x2".
+		# Stackable, so unlike coins/costumes there is no "already owned" skip.
+		for e in EvoItems.parse_list(str(opponent_data.get("evo_item_reward", ""))):
+			GameState.add_evo_item(e["id"], int(e["count"]))
+			var evo_text := EvoItems.label(e["id"])
+			if int(e["count"]) > 1:
+				evo_text = "%s x%d" % [evo_text, int(e["count"])]
+			reward_rows.append(_reward_row(evo_text, load(EvoItems.art_path(e["id"])) as Texture2D))
+			row_index += 1
+			_evo_item_rewards_for_anim.append(e)
 
 		# --- 6. Booster pack reward (comma-separated art names) ---
 		# FIRST WIN ONLY, like every other reward in this block, and for a harder
@@ -1131,6 +1144,19 @@ func _play_gift_sequence() -> void:
 		_hide_gift_message()
 		_clear_gift()
 
+	# EVOLUTION ITEMS spin on the spot as thin 3D cut-outs, the same reveal as a costume.
+	for e in _evo_item_rewards_for_anim:
+		var img: Texture2D = load(EvoItems.art_path(e["id"]))
+		if img == null:
+			continue
+		_show_gift(img, "evo_item")
+		var rect = _gift_container.get_child(0) as TextureRect
+		await _play_costume_fadein_anim(rect, true)
+		_show_gift_message("You received " + EvoItems.phrase(e["id"], int(e["count"])) + "!")
+		await player_clicked
+		_hide_gift_message()
+		_clear_gift()
+
 	# Packs go LAST, after every other reveal is finished and cleared. Two reasons:
 	# the pack opening is the only reward that takes the screen away from this
 	# scene (PackOpeningManager builds its own overlay on the current scene), and
@@ -1238,6 +1264,7 @@ func _show_gift(tex: Texture2D, kind: String) -> void:
 		"card":    sz = Vector2(430, 600)
 		"costume": sz = Vector2(432, 594)
 		"pack":    sz = PACK_REVEAL_BOX
+		"evo_item": sz = Vector2(288, 288)   # 32px art x9, whole pixels
 		_:         sz = Vector2(300, 300)
 
 	# ISSUE #75 FIX: these boxes were used as fixed sizes with STRETCH_SCALE, so any texture whose
@@ -1266,6 +1293,8 @@ func _show_gift(tex: Texture2D, kind: String) -> void:
 	rect.offset_right        = cx + sz.x / 2.0
 	rect.offset_bottom       = cy + sz.y / 2.0
 	rect.mouse_filter        = Control.MOUSE_FILTER_IGNORE
+	if kind == "evo_item":
+		rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_gift_container.add_child(rect)
 
 	# Keep the gift message panel above the overlay (dialogue panel stays hidden here)

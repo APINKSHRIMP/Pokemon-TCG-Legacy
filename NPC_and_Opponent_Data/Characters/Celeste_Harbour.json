@@ -3142,6 +3142,32 @@
       "move": "idle_random",
       "times": "M,A,E,N",
       "at": [87, 741]
+    },
+    "Taunie": {
+      "says": {
+        "meet": "...",
+        "repeat": "...",
+        "first_win": "...",
+        "rematch_win": "...",
+        "loss": "..."
+      },
+      "sleeve": "Hyogonosuke_Sleepy_Venusaur",
+      "move": "idle_random",
+      "times": "M,A,E,N",
+      "at": [231, 770]
+    },
+    "Urbain": {
+      "says": {
+        "meet": "...",
+        "repeat": "..",
+        "first_win": "..",
+        "rematch_win": "..",
+        "loss": ".."
+      },
+      "sleeve": "Swampert",
+      "move": "idle_random",
+      "times": "M,A,E,N",
+      "at": [288, 761]
     }
   }
 }

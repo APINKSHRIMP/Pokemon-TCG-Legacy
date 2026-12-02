@@ -40,6 +40,10 @@ var highlighted: bool = false:
 		queue_redraw()
 
 var _sprite: Sprite2D = null
+## TANKS: the front glass (the bed's "front" art). Drawn by the spot while it's empty; whoever
+## is in it gets its own copy as its LAST child, so it sits behind the glass (cover()).
+var _front: Sprite2D = null
+var _front_top: float = 0.0
 var _shape: CollisionShape2D = null
 var _anim_time: float = 0.0
 var _frames: int = 1
@@ -77,6 +81,10 @@ func _ready() -> void:
 	_sprite.centered = false
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_sprite)
+	_front = Sprite2D.new()
+	_front.centered = false
+	_front.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(_front)
 	_shape = CollisionShape2D.new()
 	_shape.shape = RectangleShape2D.new()
 	add_child(_shape)
@@ -102,9 +110,15 @@ func refresh() -> void:
 		_sprite.region_enabled = _frames > 1
 		_sprite.region_rect = Rect2(Vector2.ZERO, size)
 		_sprite.position = Vector2(-floorf(size.x * 0.5), -size.y)
+		_front.texture = art["front"]
+		_front.visible = _front.texture != null
+		_front.position = _sprite.position
+		_front_top = float(art["front_top"])
 	else:
 		_sprite.texture = null
 		_sprite.visible = false
+		_front.texture = null
+		_front.visible = false
 	var body := Vector2(maxf(size.x, MIN_BODY.x), maxf(size.y, MIN_BODY.y))
 	(_shape.shape as RectangleShape2D).size = body
 	_shape.position = Vector2(0, -body.y * 0.5)
@@ -148,6 +162,74 @@ func _draw() -> void:
 		var body := (_shape.shape as RectangleShape2D).size
 		draw_rect(Rect2(Vector2(-body.x * 0.5, -body.y) - Vector2(2, 2), body + Vector2(4, 4)),
 				HIGHLIGHT_COLOUR, false, 1.0)
+
+
+# ---- TANKS (user 2026-12-01) ------------------------------------------------------
+## TWEAKABLE: the jump into a tank - seconds, and how high it rises over the tank's top edge.
+const JUMP_TIME := 0.65
+const JUMP_CLEARANCE := 14.0
+const SPLASH_SFX := "res://Audio/SFX/FishBobberSplash.ogg"
+
+
+## `pokemon` is in this bed: the front glass now draws over it (its own last child), and the
+## spot's copy hides until it leaves.
+func cover(pokemon: Node2D) -> void:
+	if _front == null or _front.texture == null or pokemon == null or not is_instance_valid(pokemon):
+		return
+	var old := pokemon.get_node_or_null("TankFront") as Node2D
+	if old != null:
+		old.global_position = _front.global_position.round()   # (pinned while it still moves)
+		return
+	var glass := Sprite2D.new()
+	glass.name = "TankFront"
+	glass.texture = _front.texture
+	glass.centered = false
+	glass.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pokemon.add_child(glass)
+	glass.global_position = _front.global_position.round()
+	_front.visible = false
+	var front_ref: WeakRef = weakref(_front)   # (the spot may go first, when the map unloads)
+	pokemon.tree_exiting.connect(func() -> void:
+		var f := front_ref.get_ref() as Sprite2D
+		if f != null and f.texture != null:
+			f.visible = true, CONNECT_ONE_SHOT)
+
+
+## It was standing at `from_global` (node position): it hops up over the tank's top edge and
+## drops in IN FRONT of the glass, going behind it the moment its feet pass the pane's top.
+func jump_in(pokemon: PokemonHomeWanderer, from_global: Vector2) -> void:
+	if pokemon == null or _front == null or _front.texture == null:
+		cover(pokemon)
+		return
+	var target := pokemon.global_position          # where spawn_resting put it (feet on the seat)
+	var feet_offset := seat_global().y - target.y   # node -> feet
+	var pane_top := _front.global_position.y + _front_top
+	var rim := _sprite.global_position.y           # the tank's top edge
+	var peak := minf(rim - JUMP_CLEARANCE - feet_offset, minf(from_global.y, target.y) - JUMP_CLEARANCE)
+	pokemon.global_position = from_global
+	pokemon.face_vector(target - from_global)
+	var covered := [false]
+	var tw := pokemon.create_tween()
+	tw.tween_method(func(t: float) -> void:
+		if not is_instance_valid(pokemon):
+			return
+		var x := lerpf(from_global.x, target.x, t)
+		# up to the peak, then down onto the seat (two half-sines meeting at the top)
+		var y := lerpf(from_global.y, peak, sin(t / 0.5 * PI * 0.5)) if t < 0.5 				else lerpf(peak, target.y, 1.0 - cos((t - 0.5) / 0.5 * PI * 0.5))
+		pokemon.global_position = Vector2(x, y)
+		if covered[0]:
+			cover(pokemon)   # keeps the glass where the tank is while it finishes falling
+		elif t >= 0.5 and y + feet_offset >= pane_top:
+			covered[0] = true
+			cover(pokemon)
+			if ResourceLoader.exists(SPLASH_SFX) and PokemonHome.is_water_bed(bed):
+				SoundManagerScript.play_sfx(load(SPLASH_SFX))
+		, 0.0, 1.0, JUMP_TIME)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(pokemon):
+			pokemon.global_position = target
+			pokemon.set_facing("down")
+			cover(pokemon))
 
 
 ## Where a Pokémon sleeping on this bed puts its feet (global).

@@ -201,7 +201,8 @@ static func is_run_held() -> bool:
 
 
 # ── Crouch / bug net ─────────────────────────────────────────────────────────
-# Hold Ctrl or pad RB in the overworld: sneak with the bug net raised; let go to swing.
+# Hold Ctrl or pad RB in the overworld: crouch (slow, Pokémon don't bolt). While crouched,
+# hold Space / pad A to take the bug net out; let go of Space to swing, let go of Ctrl to put it away.
 # Every connected pad counts (a Moonlight virtual pad is not always device 0).
 const SNEAK_PAD_BUTTON := JOY_BUTTON_RIGHT_SHOULDER
 
@@ -210,6 +211,18 @@ static func is_sneak_held() -> bool:
 		return true
 	for id in Input.get_connected_joypads():
 		if Input.is_joy_button_pressed(id, SNEAK_PAD_BUTTON):
+			return true
+	return false
+
+
+## Space / Enter / pad A held RIGHT NOW (polled, not an event): the bug net is out while it
+## is held during a crouch (Player_Object_Script._update_net).
+static func is_accept_held() -> bool:
+	for k in ACCEPT_KEYS:
+		if Input.is_key_pressed(k):
+			return true
+	for id in Input.get_connected_joypads():
+		if Input.is_joy_button_pressed(id, JOY_BUTTON_A):
 			return true
 	return false
 

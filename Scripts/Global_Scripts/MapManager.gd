@@ -40,7 +40,8 @@ var pokemon_speaker: Dictionary = {}
 ## "delicious" line, the bed lines. Cleared when the box closes and on the next OK in a chain.
 var player_speaking: bool = false
 ## The docked action list on the message box (MessageActionMenu), while one is up.
-var _action_menu: MessageActionMenu = null
+## (or the EvolutionChooser's cards: same nav / accept / cancel / close.)
+var _action_menu: Control = null
 ## The rename keyboard is up: the box is hidden but still owns the presses.
 var _renaming: bool = false
 
@@ -504,6 +505,9 @@ func initialise(
 	if map_data != "" and map_root != null \
 			and map_root.get_node_or_null("OVERWORLD_POKEMON") == null:
 		OverworldPokemonSpawner.attach(map_root, map_data, _player)
+	# EVOLUTION ITEMS lying on this map that have not been picked up (Evo_Item_Pickups.json).
+	if map_data != "" and map_root != null:
+		EvoItemPickup.spawn_for_map(map_root, map_data)
 	# FOLLOWING POKÉMON: the befriended Pokémon walks behind the player on every map.
 	if map_root != null and GameState.get_follower() != "":
 		PokemonFollower.spawn_for(map_root, _player)
@@ -1968,8 +1972,7 @@ func handle_message_nav(dir: Vector2i) -> bool:
 	if action_menu_open() and message_panel != null and message_panel.visible:
 		if _emote_busy:
 			return true
-		if dir.y != 0:
-			_action_menu.move(dir.y)
+		_action_menu.nav(dir)   # the list: Up / Down; the evolution cards: Left / Right too
 		return true
 	if dir.x == 0 or message_panel == null or not message_panel.visible or not message_panel.is_choice_mode():
 		return false
@@ -2531,6 +2534,7 @@ func _capture_with_super_food(pokemon: OverworldPokemon) -> void:
 const POKEMON_MENU_LABELS := {
 	"follow": "Follow me", "pet": "Pet", "feed": "Feed", "rename": "Rename",
 	"send_home": "Send home", "stay": "Stay home", "dismiss": "Say goodbye", "cancel": "Cancel",
+	"evolve": "Evolve",
 }
 ## TWEAKABLE: the cry pitch when you pet or feed it (1.0 = its normal cry; higher = happier).
 const PET_CRY_PITCH := 1.15
@@ -2557,7 +2561,15 @@ func _pokemon_menu_items(pokemon: Node) -> Array:
 		# (choosing it still explains why).
 		if id == "send_home" and not PokemonHome.has_visited_home(PokemonHome.id_of(pokemon)):
 			item["disabled"] = true
+		# BELLY (2026-12-01): FEED is greyed out until its belly is down to 75% (choosing it
+		# still says it isn't hungry).
+		if id == "feed" and not PokemonCare.can_eat(PokemonHome.id_of(pokemon)):
+			item["disabled"] = true
 		items.append(item)
+	# EVOLUTION (2026-12-01): a hidden last row, only while an evolution is possible right now
+	# (PokemonEvolution.ready_targets: the CSV rules). Rainbow letters in a little wave.
+	if not PokemonEvolution.is_busy() and not PokemonEvolution.ready_targets(PokemonHome.id_of(pokemon)).is_empty():
+		items.append({"id": "evolve", "label": POKEMON_MENU_LABELS["evolve"], "rainbow": true})
 	return items
 
 
@@ -2644,6 +2656,7 @@ func _on_pokemon_menu_choice(pokemon: Node, id: String) -> void:
 		"stay":      _leave_follower_home(pokemon)
 		"follow":    _take_home_pokemon_out(pokemon)
 		"dismiss":   _confirm_dismiss_pokemon(pokemon)
+		"evolve":    offer_evolution(PokemonHome.id_of(pokemon), [], pokemon)
 		_:           _hide_message()
 
 
@@ -2701,33 +2714,83 @@ func _pet_pokemon(pokemon: Node) -> void:
 	show_affection_hearts(species_key, before)
 
 
-## Its favourite food (the CSV's Food column) from the bag.
-func _feed_pokemon(pokemon: Node) -> void:
+## TWEAKABLE FEED lines (%s = its name; the food is the second %s where there is one).
+const FEED_ASK_LINE := "What will you give %s to eat?"
+const FEED_NOT_HUNGRY_LINE := "%s isn't hungry right now."
+const FEED_NOTHING_LINE := "You don't have anything %s likes to eat.\nIt likes: %s"
+const FEED_MORE_LINE := "%s gobbled up the %s! It could eat some more."
+const FEED_FULL_LINE := "%s gobbled up the %s! It's completely full now."
+const FEED_RAN_OUT_LINE := "%s gobbled up the %s! It could still eat more, but you've nothing else it likes."
+
+
+## FEED (BELLY, 2026-12-01): only once its belly is down to PokemonCare.EAT_AT (75%). The list
+## shows ONLY the foods in your bag it eats (its Food rule, bait or seed) with how many you
+## have; each pick eats one, and the list stays up until it's full, you run out, or you
+## cancel. `line` = the box text (mid-meal: what it just ate), `start_food` = the row to
+## highlight.
+func _feed_pokemon(pokemon: Node, line: String = "", start_food: String = "") -> void:
 	var species_key := PokemonHome.id_of(pokemon)   # its ID ("..#2")
 	var poke_name := str(pokemon.display_name)
-	if _is_asleep(pokemon):
+	var mid_meal := line != ""
+	if not mid_meal and _is_asleep(pokemon):
 		_pokemon_say(species_key, poke_name, "%s is fast asleep. Best let it rest." % poke_name)
 		return
-	var food := PokemonPrefs.food_of(PokemonHome.species_of(species_key))
-	# HUNGER (PokemonCare): only a hungry Pokémon eats.
+	var species := PokemonHome.species_of(species_key)
 	PokemonCare.credit_hunger()
-	if food == "" or not PokemonCare.is_hungry(species_key):
-		_pokemon_say(species_key, poke_name, "%s doesn't seem hungry right now." % poke_name)
+	if not mid_meal and not PokemonCare.can_eat(species_key):
+		_pokemon_say(species_key, poke_name, FEED_NOT_HUNGRY_LINE % poke_name)
 		show_affection_hearts(species_key)
 		return
-	if not GameState.use_food(food):
-		_pokemon_say(species_key, poke_name, "You don't have any %s. It's %s's favourite!" % [food, poke_name])
+	var foods := FollowingPokemon.meals_in_bag(species)
+	if foods.is_empty():
+		_pokemon_say(species_key, poke_name, FEED_NOTHING_LINE % [poke_name, _likes_text(species)])
 		show_affection_hearts(species_key)
+		return
+	var items: Array = []
+	var start := 0
+	for food in foods:
+		if str(food) == start_food:
+			start = items.size()
+		items.append({"id": "food:" + str(food), "label": "%s x%d" % [food, GameState.food_count(str(food))]})
+	items.append({"id": "cancel", "label": POKEMON_MENU_LABELS["cancel"]})
+	pokemon_speaker = {"name": poke_name, "portrait": PokemonHome.portrait_path(species_key)}
+	_show_message_with_menu(line if mid_meal else FEED_ASK_LINE % poke_name, items, start,
+			func(id: String) -> void: _feed_with(pokemon, id.trim_prefix("food:")))
+	show_affection_hearts(species_key)
+
+
+## What it eats, for "It likes: ..." - the Food rule, then its bait / seed.
+func _likes_text(species: String) -> String:
+	var parts: Array = []
+	for part in [PokemonPrefs.food_of(species), PokemonPrefs.bait_of(species), PokemonPrefs.seed_of(species)]:
+		if str(part) != "":
+			parts.append(str(part))
+	return " / ".join(PackedStringArray(parts))
+
+
+## It eats one `food` from the bag (PokemonCare.feed: belly + affection for its Quality).
+func _feed_with(pokemon: Node, food: String) -> void:
+	if not is_instance_valid(pokemon):
+		_hide_message()
+		return
+	var species_key := PokemonHome.id_of(pokemon)
+	var poke_name := str(pokemon.display_name)
+	if not GameState.use_food(food):
+		_feed_pokemon(pokemon, FEED_ASK_LINE % poke_name)
 		return
 	GameState.bump_pokemon_flag(species_key, "meals")
 	var before := PokemonAffection.points(species_key)
-	PokemonCare.feed(species_key)
-	PokemonAffection.add(species_key, PokemonAffection.GAIN_FAVOURITE_FOOD)   # it is always its favourite
+	var result := PokemonCare.feed(species_key, food)
 	if pokemon is OverworldPokemon:
-		(pokemon as OverworldPokemon).set_unhappy(false)
+		(pokemon as OverworldPokemon).set_unhappy(PokemonCare.is_unhappy(species_key))
 	SoundManagerScript.play_cry(PokemonHome.species_of(species_key), PET_CRY_PITCH, true)
 	_happy_hop(pokemon)
-	_pokemon_say(species_key, poke_name, "%s gobbled up the %s! It looks really happy." % [poke_name, food])
+	if bool(result["full"]):
+		_pokemon_say(species_key, poke_name, FEED_FULL_LINE % [poke_name, food])
+	elif FollowingPokemon.meals_in_bag(PokemonHome.species_of(species_key)).is_empty():
+		_pokemon_say(species_key, poke_name, FEED_RAN_OUT_LINE % [poke_name, food])
+	else:
+		_feed_pokemon(pokemon, FEED_MORE_LINE % [poke_name, food], food)
 	show_affection_hearts(species_key, before)
 
 
@@ -2845,6 +2908,123 @@ func _swap_in_home_pokemon(pokemon: Node, species_key: String, poke_name: String
 	if old != "":
 		line += "\n" + PokemonHome.old_follower_note(old)
 	_pokemon_say(species_key, poke_name, line)
+
+
+# ============================================================
+# EVOLVE (2026-12-01) -- the EVOLVE row, and the bag's USE
+# ============================================================
+# One evolution possible: straight to the question. Several (a split line with the items for
+# more than one branch): the EvolutionChooser's glass cards over the map first, only the
+# possible ones, then the question for the one picked:
+#   "Use Water Stone and allow Spike to evolve into Vaporeon?"   (an item is used up)
+#   "Allow Spike to evolve into Umbreon?"                          (no item)
+# Yes: the item goes and the evolution plays (PokemonEvolution.start_now). No, Escape or B on
+# the cards: the box closes, back to the map as normal.
+
+## TWEAKABLE: the lines.
+## GROUP EVOLUTION confirm: the one you spoke to, the others, what they become.
+const EVO_GROUP_LINE := "Allow %s to join together with %s and evolve into %s?"
+const EVO_CHOOSE_LINE := "How do you want to try and evolve %s?"
+const EVO_ALLOW_LINE := "Allow %s to evolve into %s?"
+const EVO_USE_LINE := "Use %s and allow %s to evolve into %s?"
+
+
+## `id` is your Pokémon; `options` PokemonEvolution.ready_targets() entries (empty = work them
+## out now); `pokemon` its node on the map if there is one (it stops and faces you).
+func offer_evolution(id: String, options: Array = [], pokemon: Node = null) -> void:
+	if message_panel == null or id == "" or PokemonEvolution.is_busy():
+		return
+	if options.is_empty():
+		options = PokemonEvolution.ready_targets(id)
+	if options.is_empty():
+		_hide_message()
+		return
+	if pokemon == null:
+		pokemon = PokemonEvolution._node_for(get_tree(), id)
+	if pokemon != null and is_instance_valid(pokemon) and _player != null:
+		current_pokemon = pokemon
+		pokemon.pause_and_face(_player.global_position)
+	_pending_ok_action = Callable()
+	_pending_confirm_yes = Callable()
+	_pending_confirm_no = Callable()
+	if options.size() == 1:
+		_confirm_evolution(id, options[0])
+		return
+	pokemon_speaker = {"name": PokemonHome.name_of(id), "portrait": PokemonHome.portrait_path(id)}
+	_hide_modifiers_box()
+	_close_action_menu()
+	_apply_actor_chips()
+	message_panel.set_mode("menu")          # the cards answer, like the action list
+	message_panel.show_advance_caret(false)
+	message_panel.set_body_text(EVO_CHOOSE_LINE % PokemonHome.name_of(id))
+	message_panel.visible = true
+	_player.can_move = false
+	var views: Array = []
+	for opt in options:
+		views.append(_evo_option_view(opt))
+	var chooser := EvolutionChooser.open(message_panel, views, id)
+	_action_menu = chooser
+	chooser.chosen.connect(func(index: String) -> void:
+		_action_menu = null
+		_confirm_evolution(id, options[int(index)]))
+	chooser.cancelled.connect(func() -> void:
+		_action_menu = null
+		_hide_message())
+
+
+## A card's label for one option: the item ("Use Water Stone" + its icon), else what the rule
+## asks for (a heart + "Affection", "Battle wins", the time of day).
+func _evo_option_view(opt: Dictionary) -> Dictionary:
+	var view := opt.duplicate()
+	var item := str(opt.get("item", ""))
+	if item != "":
+		view["label"] = "Use " + EvoItems.label(item)
+		view["kind"] = "item"
+		return view
+	var rule := PokemonEvolution.rule_for(str(opt.get("into", "")))
+	if int(rule["group"]) > 1:
+		view["label"] = "Together"
+		view["kind"] = ""
+	elif str(rule["with"]) != "":
+		view["label"] = "With " + str(rule["with"])
+		view["kind"] = ""
+	elif int(rule["fish"]) > 0:
+		view["label"] = "Fish caught"
+		view["kind"] = ""
+	elif int(rule["affection"]) > 0:
+		view["label"] = "Affection"
+		view["kind"] = "heart"
+	elif int(rule["wins"]) > 0:
+		view["label"] = "Battle wins"
+		view["kind"] = ""
+	elif not (rule["times"] as Array).is_empty():
+		view["label"] = str(rule["times"][0]) if (rule["times"] as Array).size() == 1 				else " / ".join(PackedStringArray(rule["times"]))
+		view["kind"] = ""
+	else:
+		view["label"] = "Evolve"
+		view["kind"] = ""
+	return view
+
+
+func _confirm_evolution(id: String, opt: Dictionary) -> void:
+	var into := str(opt.get("into", ""))
+	var item := str(opt.get("item", ""))
+	var nick := PokemonHome.name_of(id)
+	var into_name := OverworldPokemonData.display_name(into)
+	pokemon_speaker = {"name": nick, "portrait": PokemonHome.portrait_path(id)}
+	var ask := EVO_USE_LINE % [EvoItems.label(item), nick, into_name] if item != "" 			else EVO_ALLOW_LINE % [nick, into_name]
+	# GROUP EVOLUTION: say who it merges with.
+	var group_n := int(PokemonEvolution.rule_for(into)["group"])
+	if group_n > 1:
+		var partners := PokemonEvolution.group_partners(id, group_n)
+		var named: Array = partners.filter(func(o: Variant) -> bool: return GameState.get_pokemon_nickname(str(o)) != "")
+		var others := " and ".join(PackedStringArray(partners.map(func(o: Variant) -> String: return PokemonHome.name_of(str(o))))) 				if not named.is_empty() else ("the other " + OverworldPokemonData.display_name(id) if partners.size() == 1 				else "the other %d %s" % [partners.size(), OverworldPokemonData.display_name(id)])
+		ask = EVO_GROUP_LINE % [nick, others, into_name]
+	_show_message_with_choices(ask)
+	_pending_confirm_yes = func() -> void:
+		var map_root: Node = _player.get_parent() if _player != null else null
+		PokemonEvolution.start_now(map_root, id, into, item)
+	_pending_confirm_no = func() -> void: pass   # the box has closed: back to the map
 
 
 ## SAY GOODBYE asks first. No comes back to the list.
@@ -3169,6 +3349,70 @@ func show_pack_reveal(text: String, image_path: String, on_ok: Callable) -> void
 	_show_gift_display(text, paths, "pack")
 
 
+## EVOLUTION ITEMS (2026-12-01): bank `count` of an item AND show it on the gift overlay,
+## spinning as a thin 3D cut-out like a costume. The one call for anything that hands one
+## over -- a pickup on the ground, a cutscene, a reward. `text` "" = "You received a Fire Stone".
+func give_evo_item(item_id: String, count: int = 1, text: String = "", on_ok: Callable = Callable()) -> void:
+	var id := EvoItems.normalise(item_id)
+	if id == "":
+		push_warning("MapManager.give_evo_item: unknown item '%s'" % item_id)
+		if on_ok.is_valid():
+			on_ok.call()
+		return
+	GameState.add_evo_item(id, count)
+	_pending_ok_action = on_ok
+	if text == "":
+		text = "You received %s!" % EvoItems.phrase(id, count)
+	_show_gift_display(text, [EvoItems.art_path(id)], "evo_item")
+
+
+## FOOD (2026-12-01): `count` of the bag food `food_name` ("Sardine Bait", "Apple (Red)") goes
+## in the bag with the same spinning reveal as an evolution item.
+func give_food(food_name: String, count: int = 1, text: String = "", on_ok: Callable = Callable()) -> void:
+	if not (food_name in PokemonPrefs.food_names()):
+		push_warning("MapManager.give_food: unknown food '%s'" % food_name)
+		if on_ok.is_valid():
+			on_ok.call()
+		return
+	GameState.add_food(food_name, count)
+	_pending_ok_action = on_ok
+	if text == "":
+		text = "You received %s!" % food_phrase(food_name, count)
+	_show_gift_display(text, [FollowingPokemon.food_art_path(food_name)], "evo_item")
+
+
+## "3 Sardine Bait" / "an Apple (Red)".
+static func food_phrase(food_name: String, count: int) -> String:
+	if count > 1:
+		return "%d %s" % [count, food_name]
+	return ("an " if food_name.left(1).to_lower() in ["a", "e", "i", "o", "u"] else "a ") + food_name
+
+
+## A food gift's value: "Sardine Bait", "Sardine Bait x3" or "Leech Bait x2, Apple (Red)" ->
+## [{"name", "count"}]. Unknown foods are dropped with a warning.
+static func parse_food_list(value: String) -> Array:
+	var out: Array = []
+	var known: Array = PokemonPrefs.food_names()
+	for raw in value.split(","):
+		var part := raw.strip_edges()
+		if part == "":
+			continue
+		var count := 1
+		var m := RegEx.create_from_string("^(.*?)\\s+[xX](\\d+)$").search(part)
+		if m != null:
+			part = m.get_string(1).strip_edges()
+			count = maxi(1, int(m.get_string(2)))
+		var found := ""
+		for f in known:
+			if str(f).to_lower() == part.to_lower():
+				found = str(f)
+		if found == "":
+			push_warning("MapManager: unknown food '%s' in a gift" % part)
+			continue
+		out.append({"name": found, "count": count})
+	return out
+
+
 func show_item_reveal(text: String, image_path: String, on_ok: Callable) -> void:
 	_pending_ok_action = on_ok
 	var paths: Array = []
@@ -3237,6 +3481,7 @@ func _claim_league_rank_rewards(pending: Array) -> void:
 		"coin": GameState.add_coin_to_collection(id)
 		"costume": GameState.add_costume_to_collection(id)
 		"sleeve": GameState.add_sleeve_to_collection(id)
+		"evo_item": GameState.add_evo_item(id)
 	var rest: Array = pending.slice(1)
 	GameState.league_set_rank_claimed(int(item["rank"]) if not rest.is_empty() else GameState.league_rank())
 	_prepare_gift_display(kind, id)
@@ -3265,6 +3510,14 @@ func _give_gift(npc: Node):
 			GameState.add_costume_to_collection(npc.gift_value)
 		"sleeve":
 			GameState.add_sleeve_to_collection(npc.gift_value)
+		"evo_item":
+			# "fire-stone", "fire-stone x2" or "fire-stone, moon-stone" (EvoItems.parse_list)
+			for e in EvoItems.parse_list(npc.gift_value):
+				GameState.add_evo_item(e["id"], int(e["count"]))
+		"food":
+			# "Sardine Bait", "Sardine Bait x3" or "Leech Bait x2, Apple (Red)" (parse_food_list)
+			for e in parse_food_list(npc.gift_value):
+				GameState.add_food(str(e["name"]), int(e["count"]))
 		"available_pack":
 			if not GameState.progress.has("packs_unlocked"):
 				GameState.progress["packs_unlocked"] = []
@@ -3324,6 +3577,36 @@ func _prepare_gift_display(gift_type: String, gift_value: String) -> void:
 				"text": "You received the " + _format_sleeve_name(gift_value) + " card sleeve",
 				"image_paths": ["res://Image_Assets/Sleeves/small/" + gift_value + ".jpg"],
 				"kind": "sleeve",
+			}
+		"evo_item":
+			# Granted already (_give_gift / the League rewards); this is only the reveal.
+			var rows := EvoItems.parse_list(gift_value)
+			if rows.is_empty():
+				return
+			var names: Array = []
+			var art: Array = []
+			for e in rows:
+				names.append(EvoItems.phrase(e["id"], int(e["count"])))
+				art.append(EvoItems.art_path(e["id"]))
+			_pending_gift_display = {
+				"text": "You received " + ", ".join(names) + "!",
+				"image_paths": art,
+				"kind": "evo_item",
+			}
+		"food":
+			# Granted already (_give_gift); this is only the reveal (pixel art, like an evo item).
+			var foods := parse_food_list(gift_value)
+			if foods.is_empty():
+				return
+			var food_names: Array = []
+			var food_art: Array = []
+			for e in foods:
+				food_names.append(food_phrase(str(e["name"]), int(e["count"])))
+				food_art.append(FollowingPokemon.food_art_path(str(e["name"])))
+			_pending_gift_display = {
+				"text": "You received " + ", ".join(food_names) + "!",
+				"image_paths": food_art,
+				"kind": "evo_item",
 			}
 		"card":
 			# gift_value may be "base1-1" or "base1-1, base2-5, base3-1, base1-3"
@@ -3394,7 +3677,7 @@ func _show_gift_display(text: String, image_paths: Array, kind: String) -> void:
 	if kind == "coin":
 		target_box = GIFT_COIN_SIZE
 		center_y = GIFT_DISPLAY_CENTER_Y_COIN
-	elif kind == "item":
+	elif kind == "item" or kind == "evo_item":
 		target_box = GIFT_ITEM_SIZE
 		center_y = GIFT_DISPLAY_CENTER_Y_COSTUME
 	elif kind == "costume" or kind == "sleeve" or kind == "pack":
@@ -3437,7 +3720,7 @@ func _show_gift_display(text: String, image_paths: Array, kind: String) -> void:
 				var scale_factor: float = min(scale_x, scale_y)
 				# Key items are pixel art: a whole-number scale keeps every pixel the
 				# same size (a 200px permit stays 1x, a 24px rod goes 12x).
-				if kind == "item" and scale_factor >= 1.0:
+				if (kind == "item" or kind == "evo_item") and scale_factor >= 1.0:
 					scale_factor = floorf(scale_factor)
 				actual_size = Vector2(orig_w * scale_factor, orig_h * scale_factor)
 
@@ -3489,7 +3772,7 @@ func _show_gift_display(text: String, image_paths: Array, kind: String) -> void:
 		rect.position            = Vector2(cursor_x, top_y)
 		rect.pivot_offset        = sz / 2.0
 		rect.mouse_filter        = Control.MOUSE_FILTER_IGNORE
-		if kind == "item":
+		if kind == "item" or kind == "evo_item":
 			rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_gift_display_container.add_child(rect)
 		spawned_rects.append({"rect": rect, "card_uid": e["card_uid"]})
@@ -3528,7 +3811,8 @@ func _show_gift_display(text: String, image_paths: Array, kind: String) -> void:
 				_play_coin_flip_3d(rect_ref, _coinback_texture, rect_ref.texture)
 			"card":
 				_play_card_flip_with_holo(rect_ref, _cardback_texture, rect_ref.texture, uid)
-			"costume":
+			"costume", "evo_item":
+				# EVOLUTION ITEMS spin as a thin cut-out exactly like a costume.
 				_play_costume_fadein(rect_ref, true)
 			"sleeve", "item", "pack":
 				_play_costume_fadein(rect_ref)
@@ -3555,7 +3839,7 @@ func _show_gift_display(text: String, image_paths: Array, kind: String) -> void:
 
 	# Wait for the longest animation to complete (scaled by item animation speed) OR a skip click.
 	var total_duration: float = 0.0
-	if kind == "costume" or kind == "sleeve" or kind == "item" or kind == "pack":
+	if kind == "costume" or kind == "sleeve" or kind == "item" or kind == "pack" or kind == "evo_item":
 		total_duration = GIFT_COSTUME_TOTAL_DURATION
 	elif kind == "card" or kind == "coin":
 		total_duration = GIFT_FLIP_TOTAL_DURATION
@@ -4987,10 +5271,11 @@ func debug_open_placement_tool(mode: int) -> void:
 # ============================================================
 # FISHING
 # ============================================================
-# Started by a FishingZone when the player presses Space inside one of its rects.
-# The sequence node owns itself from there and calls finish_fishing() when it ends.
+# Started by a FishingZone when the player lets go of Space inside one of its rects
+# (`bait`: what they picked from the hold-Space cards, "" = none). The sequence node owns
+# itself from there and calls finish_fishing() when it ends.
 
-func start_fishing(direction: String) -> void:
+func start_fishing(direction: String, bait: String = "") -> void:
 	if _fishing != null and is_instance_valid(_fishing):
 		return
 	if _player == null or not is_instance_valid(_player):
@@ -5005,7 +5290,7 @@ func start_fishing(direction: String) -> void:
 	_player.lock_movement()
 	_fishing = FishingMinigame.new()
 	_fishing.name = "FISHING"
-	_fishing.setup(_player, direction, _map_data)
+	_fishing.setup(_player, direction, _map_data, bait)
 	map_root.add_child(_fishing)
 
 

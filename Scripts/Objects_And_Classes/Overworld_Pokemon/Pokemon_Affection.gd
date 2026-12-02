@@ -25,7 +25,7 @@ extends RefCounted
 ##     you, and GAIN_PER_WIN for a win.
 ##   * GAIN_PER_FISH for every fish you catch with it following you.
 ##   * GAIN_PET when it ACCEPTS a pet (a chance - PET CHANCE below); LOSS_FAILED_PET when it
-##     doesn't. GAIN_FAVOURITE_FOOD when you feed it (always its favourite food).
+##     doesn't. Feeding: the food's Quality (1-10) per item (PokemonCare.feed).
 ##   * Losses for hunger and being ignored: PokemonCare.
 ## Some Pokémon will evolve at a level (PokemonEvolution - the CSV's Evolution column).
 
@@ -40,7 +40,6 @@ const GAIN_PER_WIN := 5
 const GAIN_PER_FISH := 1
 const GAIN_PET := 2
 const LOSS_FAILED_PET := 1
-const GAIN_FAVOURITE_FOOD := 10
 
 ## PET CHANCE (user 2026-11-25): a pet can be tried any time, but whether it is accepted
 ## depends on its level and the in-game hours since the LAST TRY (pass or fail - every try
@@ -361,6 +360,8 @@ static func on_match_result(won: bool, prizes_taken: int) -> void:
 	var gain := maxi(prizes_taken, 0) * GAIN_PER_PRIZE
 	if won:
 		GameState.bump_pokemon_flag(follower, "wins")
+		# EVOLUTION "Wins N": wins since it last evolved (PokemonHome.evolve zeroes it).
+		GameState.bump_pokemon_flag(follower, "stage_wins")
 		gain += GAIN_PER_WIN
 	if gain > 0:
 		add(follower, gain)
@@ -371,6 +372,8 @@ static func on_fish_caught() -> void:
 	var follower := GameState.get_follower()
 	if follower != "" and not GameState.get_pokemon_flags(follower).is_empty():
 		add(follower, GAIN_PER_FISH)
+		# EVOLUTION "Fish N" (Finizen -> Palafin): fish landed with it following, this stage.
+		GameState.bump_pokemon_flag(follower, "stage_fish")
 
 
 # ---- talking to it -------------------------------------------------------------
