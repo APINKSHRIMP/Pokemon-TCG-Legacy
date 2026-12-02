@@ -23,6 +23,15 @@
       "period": 4
     }
   },
-  "npcs": {},
+  "npcs": {
+    "Fishing Captain": {
+      "at": [410, 250],
+      "move": "idle_random",
+      "says": {
+        "meet": "Arr, the fish be bitin' well out ere today. Say the word an' I'll sail ye back t' Celeste Harbour.",
+        "repeat": "Arr, the fish be bitin' well out ere today. Say the word an' I'll sail ye back t' Celeste Harbour."
+      }
+    }
+  },
   "opponents": {}
 }

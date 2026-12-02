@@ -21,6 +21,7 @@ extends Node2D
 # ============================================================
 
 const TimeOfDayGrade = preload("res://Scripts/Global_Scripts/Time_Of_Day_Grade.gd")
+const WorldBoatBob = preload("res://Scripts/Global_Scripts/World_Boat_Bob.gd")
 const OverworldClock = preload("res://Scripts/Global_Scripts/Overworld_Clock.gd")
 ## Ocean_Ambience.GROUP. Spelled out, not preloaded: a preload here would compile that script
 ## (and the autoloads it names) in the middle of the autoloads compiling this one.
@@ -805,6 +806,10 @@ func _setup_time_of_day_grade() -> void:
 		TimeOfDayGrade.apply_identity()
 		return
 	TimeOfDayGrade.apply_clock(GameState.clock_hours(), GameState.get_time(), interior)
+	# Boats rock on the sea, and whoever stands on a deck rocks with it (World_Boat_Bob.gd).
+	# Before grading, so the boat tiles it lifts into their own layers keep their boat material.
+	if not interior:
+		WorldBoatBob.setup(self)
 	TimeOfDayGrade.grade_tree(self, self)
 	get_tree().node_added.connect(_on_node_added_grade)
 

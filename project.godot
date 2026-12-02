@@ -83,3 +83,7 @@ world_wave={
 "type": "float",
 "value": 1.0
 }
+boat_time={
+"type": "float",
+"value": 0.0
+}

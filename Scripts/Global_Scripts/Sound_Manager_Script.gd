@@ -354,6 +354,12 @@ func cry_length(species: String) -> float:
 
 # TWEAKABLE -- how loud a cry plays with the Cries slider at 100%. The slider scales down from here.
 const CRY_LEVEL := 0.375
+## While the player is fishing every Pokémon cry plays at this share of its normal
+## volume (user 2026-12-02: 20% quieter so the fishing stays calm).
+const FISHING_CRY_VOLUME := 0.8   # TWEAKABLE
+
+func _cry_level() -> float:
+	return CRY_LEVEL * (FISHING_CRY_VOLUME if MapManager.is_fishing() else 1.0)
 
 # `species` is the sprite basename, e.g. "278_Wingull" -> res://Audio/Cries/278_Wingull.ogg.
 # Returns true if the cry started. `pitch` is speed AND pitch (1.25 = 25% faster).
@@ -386,6 +392,7 @@ func play_cry(species: String, pitch: float = 1.0, interrupt: bool = false) -> b
 		_cry_player.bus = CRIES_BUS
 		_cry_player.volume_db = linear_to_db(CRY_LEVEL)
 		add_child(_cry_player)
+	_cry_player.volume_db = linear_to_db(_cry_level())
 	_cry_player.stream = stream
 	_cry_player.pitch_scale = pitch
 	_cry_player.play()
@@ -423,7 +430,7 @@ func play_cry_part(species: String, pitch: float, fraction: float, level: float 
 		add_child(_warn_cry_player)
 	if _warn_cry_tween != null and _warn_cry_tween.is_valid():
 		_warn_cry_tween.kill()
-	var full_db := linear_to_db(CRY_LEVEL * level)
+	var full_db := linear_to_db(_cry_level() * level)
 	_warn_cry_player.stream = stream
 	_warn_cry_player.pitch_scale = pitch
 	_warn_cry_player.volume_db = full_db

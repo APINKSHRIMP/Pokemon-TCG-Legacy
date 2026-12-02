@@ -253,15 +253,20 @@ const WAVE_KEYS := [
 	[6.0,  1.0],
 	[8.0,  1.0],    # morning
 	[14.0, 1.2],
-	[18.0, 1.45],
-	[22.0, 1.7],
-	[24.0, 1.92],   # midnight: roughest
-	[30.0, 1.92],
+	# 2026-12-02: the evening -> midnight rise cut 20% (was 1.45 / 1.7 / 1.92).
+	[18.0, 1.36],
+	[22.0, 1.56],
+	[24.0, 1.74],   # midnight: roughest
+	[30.0, 1.74],
 ]
+
+## The current WAVE_KEYS value (World_Boat_Bob's riders read it; shaders read world_wave).
+static var wave_now := 1.0
 
 
 static func _apply_wave(hours: float) -> void:
-	RenderingServer.global_shader_parameter_set("world_wave", _keyed(WAVE_KEYS, hours))
+	wave_now = _keyed(WAVE_KEYS, hours)
+	RenderingServer.global_shader_parameter_set("world_wave", wave_now)
 
 
 ## Blends a [[hour, value], ...] table by the clock hour.

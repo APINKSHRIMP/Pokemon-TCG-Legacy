@@ -1,6 +1,10 @@
 class_name FishingMinigame
 extends Node2D
 
+## Moving boats: the rod, bobber and fish join "boat_riders", so on a deck they rock with it
+## (World_Boat_Bob.gd); the line's ends follow them via WorldBoatBob.offset_at().
+const WorldBoatBob = preload("res://Scripts/Global_Scripts/World_Boat_Bob.gd")
+
 ## The whole fishing sequence: pulling the rod out, the cast, a silhouette fish creeping
 ## up on the bobber, the bite window, the tug-of-war, and the catch.
 ##
@@ -681,6 +685,7 @@ func _build_rod() -> void:
 	_rod.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	# The node origin becomes the handle, so rotation pivots there.
 	_rod.offset = -FishingArt.rod_pivot(_vertical_rod)
+	_rod.add_to_group(WorldBoatBob.RIDER_GROUP)
 	add_child(_rod)
 
 
@@ -689,6 +694,7 @@ func _build_bobber() -> void:
 	_bobber.centered = false
 	_bobber.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_bobber.scale = Vector2(BOBBER_SCALE, BOBBER_SCALE)
+	_bobber.add_to_group(WorldBoatBob.RIDER_GROUP)
 	add_child(_bobber)
 	_set_bobber_frame(0)
 
@@ -1051,6 +1057,7 @@ func _spawn_fish() -> void:
 	_fish.centered = false
 	_fish.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_fish.modulate.a = 0.0
+	_fish.add_to_group(WorldBoatBob.RIDER_GROUP)
 	add_child(_fish)
 	move_child(_fish, 0)  # always under the rod, the line and the bobber
 	_set_fish_frame(0)
@@ -2107,10 +2114,16 @@ func _update_line() -> void:
 		return
 	var from := _rod_tip()
 	var to := from
+	var to_node: Node = _bobber
 	if _state == State.FIGHT and _fish != null and is_instance_valid(_fish):
 		to = _fish.global_position
+		to_node = _fish
 	else:
 		to = _bobber_tie()
+	# On a rocking deck the rod (and a landed fish) are drawn moved with the boat; keep the
+	# line's ends on them.
+	from += WorldBoatBob.offset_at(_rod, from)
+	to += WorldBoatBob.offset_at(to_node, to)
 	_line.points = PackedVector2Array([to_local(from), to_local(to)])
 	_line.default_color = _line_colour()
 

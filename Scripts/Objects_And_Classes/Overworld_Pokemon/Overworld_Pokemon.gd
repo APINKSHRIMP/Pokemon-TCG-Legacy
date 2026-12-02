@@ -31,6 +31,9 @@ const BUBBLE_Y_OFFSET := -19.0
 ## -- all of them, so a Caterpie in a tree is as likely to be heard as a bird overhead.
 const CRY_INTERVAL := 2.0
 const CRY_CHANCE := 5.0
+## While the player is fishing the roll above is this share of CRY_CHANCE (user
+## 2026-12-02: 60% fewer cries while fishing).
+const FISHING_CRY_CHANCE := 0.4   # TWEAKABLE
 # -----------------------------------------------------------------------------
 
 ## Every overworld Pokémon of every template (SUPER FOOD looks them up through it).
@@ -157,7 +160,8 @@ func _update_cry(delta: float) -> void:
 	if _cry_time < CRY_INTERVAL:
 		return
 	_cry_time -= CRY_INTERVAL
-	if randf() * 100.0 < CRY_CHANCE:
+	var chance := CRY_CHANCE * (FISHING_CRY_CHANCE if MapManager.is_fishing() else 1.0)
+	if randf() * 100.0 < chance:
 		SoundManagerScript.play_cry(species)
 
 

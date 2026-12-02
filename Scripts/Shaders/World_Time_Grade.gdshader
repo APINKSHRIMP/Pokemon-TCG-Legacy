@@ -62,12 +62,12 @@ uniform float leaf_rustle = 0.10;        // light flickering over leaves as gust
 // TWEAKABLE -- sea.
 uniform float sea_wave_length = 72.0;    // world px between wave crests
 uniform float sea_wave_speed = 0.75;     // how fast the crests roll north (towards the beach)
-uniform float sea_distort = 20.8;        // how much the waves warp the water pattern (x world_wave)
-uniform float sea_shade = 0.03;          // soft light/dark across each whole wave (x world_wave)
-uniform float sea_crest = 0.02;          // pale wash over each wave, fading smoothly to nothing between
+uniform float sea_distort = 33.28;        // how much the waves warp the water pattern (x world_wave)
+uniform float sea_shade = 0.024;          // soft light/dark across each whole wave (x world_wave)
+uniform float sea_crest = 0.016;          // pale wash over each wave, fading smoothly to nothing between
 uniform float sea_glint_amount = 0.7;    // sun glints on the sea (x world_glint density)
 // TWEAKABLE -- surf on the beach.
-uniform float surf_reach_px = 3.5;       // how far a wave runs up the sand (sprite px)
+uniform float surf_reach_px = 2.8;       // how far a wave runs up the sand (sprite px)
 uniform float surf_foam = 0.9;           // whiteness of the foam line
 uniform float surf_wet = 0.12;           // how much darker sand looks right after a wave
 // TWEAKABLE -- ponds / rivers.
@@ -79,7 +79,7 @@ uniform float pond_glint_amount = 1.0;   // sun glints (x world_glint density)
 uniform float glint_density = 0.007;     // base share of water pixels that can sparkle
 uniform float glint_speed = 2.2;         // twinkle speed
 uniform float lamp_glint_density = 0.015;// sparkles where a lamp / the lighthouse beam lands at night
-uniform float lamp_glint_gain = 0.5;     // their brightness
+uniform float lamp_glint_gain = 1.0;     // their brightness
 uniform float sea_lamp_glint = 2.0;      // x lamp sparkles on the sea + beach water (lighthouse beam)
 uniform float pond_lamp_glint = 1.25;    // x lamp sparkles on ponds / rivers
 // TWEAKABLE -- grass gusts.
@@ -96,6 +96,27 @@ const int FX_BEACH = 6;
 
 varying vec2 world_px;      // canvas position, so gusts and waves roll across the whole map
 varying float lamp_glint;   // fragment -> light(): sparkle a lamp's light can bring out
+
+// ---- BOATS (World_Boat_Bob.gd gives each moored boat its own copy of this material) ----------
+// The whole boat bobs as one piece around boat_pivot. The motion is worked out here rather than
+// by moving the node, so it can be truly fractional: the project snaps every vertex to whole
+// screen pixels, and boat_fix_uv hands back the part of the move that snapping rounded away.
+// Boat pixels are drawn with soft pixel edges (smooth_px), so sub-pixel moves glide.
+uniform bool boat = false;
+uniform vec2 boat_pivot;           // world px: the boat's centre
+uniform vec4 boat_amp;             // heave px, drift px, tilt (radians), size pulse (fraction)
+uniform vec4 boat_beat;            // heave rad/s, heave phase, drift rad/s, drift phase
+uniform vec2 boat_tilt_beat;       // tilt rad/s, tilt phase (its own beat: random side rock)
+uniform float boat_wave_share = 0.5;  // how much of the clock's sea build-up the boats feel
+// Riders (the player, Pokemon, NPCs, the rod... standing on a deck) wear a copy with the boat's
+// numbers, boat_mix easing 0..1 as they step on / off, and boat_soft off (their art is fine
+// enough that soft pixel edges would just blur it).
+uniform float boat_mix = 1.0;
+uniform bool boat_soft = true;
+// The boats' clock, written every frame by World_Boat_Bob.gd so its GDScript twin of this motion
+// (World_Boat_Bob.offset_at -- keep the two in step) lands on exactly the same spot.
+global uniform float boat_time;
+varying vec2 boat_fix_uv;
 
 // ---- noise ------------------------------------------------------------------------------------
 float hash11(float p) {
@@ -217,6 +238,29 @@ float sparkle(vec2 p, float density, float size, float spread, float seed) {
 	return g;
 }
 
+// Pixel art drawn with soft one-screen-pixel edges between texels instead of hard nearest steps,
+// so a sprite can sit (and glide) at fractional positions without its pixels popping.
+vec4 smooth_px(sampler2D tex, vec2 uv) {
+	ivec2 size = textureSize(tex, 0);
+	vec2 p = uv * vec2(size);
+	vec2 seam = floor(p + 0.5);
+	vec2 d = max(fwidth(p), vec2(0.0001));
+	vec2 w = clamp((p - seam) / d, -0.5, 0.5) + 0.5;
+	ivec2 i1 = ivec2(seam);
+	ivec2 i0 = i1 - ivec2(1);
+	ivec2 mx = size - ivec2(1);
+	vec4 a = texelFetch(tex, clamp(i0, ivec2(0), mx), 0);
+	vec4 b = texelFetch(tex, clamp(ivec2(i1.x, i0.y), ivec2(0), mx), 0);
+	vec4 c = texelFetch(tex, clamp(ivec2(i0.x, i1.y), ivec2(0), mx), 0);
+	vec4 e = texelFetch(tex, clamp(i1, ivec2(0), mx), 0);
+	a.rgb *= a.a; b.rgb *= b.a; c.rgb *= c.a; e.rgb *= e.a;   // premultiplied: no dark fringes
+	vec4 r = mix(mix(a, b, w.x), mix(c, e, w.x), w.y);
+	if (r.a > 0.0) {
+		r.rgb /= r.a;
+	}
+	return r;
+}
+
 // ---- tile lookup ------------------------------------------------------------------------------
 vec4 fx_at(ivec2 tile) {
 	ivec2 size = textureSize(fx_map, 0);
@@ -239,6 +283,36 @@ vec4 tile_sample(sampler2D tex, vec2 tps, vec2 cell, vec2 lp) {
 void vertex() {
 	node_modulate = COLOR;
 	world_px = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+	boat_fix_uv = vec2(0.0);
+	if (boat) {
+		float k = 1.0 + boat_wave_share * (world_wave - 1.0);
+		float t = boat_time;
+		float ph = t * boat_beat.x + boat_beat.y;
+		// Smooth sines only (they ease in and out at the top and bottom of every bob); a slow
+		// second swell keeps it from looking mechanical.
+		float heave = 0.8 * sin(ph) + 0.2 * sin(ph * 0.47 + boat_beat.w * 2.3);
+		float drift = sin(t * boat_beat.z + boat_beat.w);
+		float tilt = 0.7 * sin(t * boat_tilt_beat.x + boat_tilt_beat.y)
+				+ 0.3 * sin(t * boat_tilt_beat.x * 1.61 + boat_tilt_beat.y * 0.5);
+		float ang = boat_amp.z * tilt * k;
+		// Size pulse: a touch bigger riding up a swell, and a touch wider/narrower as it rocks.
+		float grow = boat_amp.w * k;
+		vec2 sc = vec2(1.0 + grow * (0.6 * sin(ph + 0.8) + 0.6 * tilt), 1.0 + grow * sin(ph + 0.8));
+		vec2 d = (world_px - boat_pivot) * sc;
+		d = vec2(d.x * cos(ang) - d.y * sin(ang), d.x * sin(ang) + d.y * cos(ang));
+		vec2 moved = boat_pivot + d + vec2(drift * boat_amp.y, heave * boat_amp.x) * k;
+		moved = mix(world_px, moved, boat_mix);
+		VERTEX = (inverse(MODEL_MATRIX) * vec4(moved, 0.0, 1.0)).xy;
+		// Pixel snap will round `moved` to whole screen pixels. Work out how far that is from where
+		// the boat should be (where the still boat would snap to, plus the exact bob), and shift the
+		// texture lookup by that much so the picture lands there.
+		vec2 s0 = (CANVAS_MATRIX * vec4(world_px, 0.0, 1.0)).xy;
+		vec2 s1 = (CANVAS_MATRIX * vec4(moved, 0.0, 1.0)).xy;
+		vec2 fix_px = floor(s1 + 0.5) - (floor(s0 + 0.5) + (s1 - s0));
+		mat4 to_screen = CANVAS_MATRIX * MODEL_MATRIX;
+		mat2 m = mat2(to_screen[0].xy, to_screen[1].xy);
+		boat_fix_uv = TEXTURE_PIXEL_SIZE * (inverse(m) * fix_px);
+	}
 	// Tree tops lean: each corner moves by the sway weight at its height, so the tree bends
 	// smoothly from a still trunk to a swaying top with no seams between tiles.
 	if (has_fx && atlas_padded) {
@@ -261,6 +335,10 @@ void fragment() {
 	float sun = world_glint.a;
 	vec2 wp = world_px;
 	vec2 pc = floor(wp) + 0.5;   // this sprite pixel's centre: sparkles stay crisp pixels
+	if (boat) {
+		c = boat_soft ? smooth_px(TEXTURE, UV + boat_fix_uv) : texture(TEXTURE, UV + boat_fix_uv);
+		c *= node_modulate;
+	}
 
 	if (has_fx && atlas_padded) {
 		float cell_px = tile_px + 2.0;
@@ -287,7 +365,20 @@ void fragment() {
 			// Warp the water pattern. The maps place the sea tiles in no fixed order, but every
 			// open-water tile shares the same edge pixels, so wrapping inside the tile is seamless
 			// (f.g = 1). Edge-of-block tiles (f.g = 0) clamp instead.
-			vec2 sp = lp + grad * sea_distort * world_wave;
+			// Movement per water shade (World_Tile_FX: b = this block's amount, a = at its rim,
+			// faded across the rim tiles towards their outer edges, so neighbouring shades meet
+			// at the same amount and there is no visible stop between them).
+			float shade_k = f.b;
+			int edge = int(f.g * 255.0 + 0.5);
+			if (edge < 255) {
+				float t = 0.0;
+				if ((edge & 1) != 0) { t = max(t, 1.0 - smoothstep(0.0, tile_px, lp.y)); }
+				if ((edge & 2) != 0) { t = max(t, 1.0 - smoothstep(0.0, tile_px, tile_px - lp.y)); }
+				if ((edge & 4) != 0) { t = max(t, 1.0 - smoothstep(0.0, tile_px, lp.x)); }
+				if ((edge & 8) != 0) { t = max(t, 1.0 - smoothstep(0.0, tile_px, tile_px - lp.x)); }
+				shade_k = mix(f.b, f.a, t);
+			}
+			vec2 sp = lp + grad * sea_distort * world_wave * shade_k;
 			if (f.g > 0.5) {
 				sp = mod(sp, vec2(tile_px));
 			}
@@ -295,8 +386,8 @@ void fragment() {
 			// Light and shade follow the whole wave as one smooth sine, so there are no strips with
 			// edges: brightest on the crest, fading gradually to darkest in the trough.
 			float ph = swell_phase(wp);
-			c.rgb *= 1.0 + 0.5 * sea_shade * world_wave * cos(ph);
-			float crest_k = sea_crest * (1.0 + 0.4 * (world_wave - 1.0));
+			c.rgb *= 1.0 + 0.5 * sea_shade * world_wave * shade_k * cos(ph);
+			float crest_k = sea_crest * shade_k * (1.0 + 0.4 * (world_wave - 1.0));
 			c.rgb = mix(c.rgb, vec3(0.9, 0.96, 1.0), crest_k * (0.5 + 0.5 * sin(ph)));
 			float gate = 0.35 + 0.65 * smoothstep(0.3, 0.9, swell);
 			glint_add = world_glint.rgb * sun * gate

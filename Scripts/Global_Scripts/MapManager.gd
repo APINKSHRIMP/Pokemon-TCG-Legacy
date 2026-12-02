@@ -1308,6 +1308,10 @@ const FISH_COIN_SHOP_IDS := ["fish_shop"]
 const FISHING_CAPTAIN_ASK := "Are ye looking to be going out t' fish int' deepest o' waters?"
 const DEEP_OCEAN_PERMIT := "Deep_Ocean_Fishing_Permit"
 const DEEP_OCEAN_SCENE := "res://Scenes/Map_Scenes/DeepOceanFishing.tscn"
+# The same captain also stands on the Deep Ocean boat (DeepOceanFishing.json); out there
+# he offers the trip BACK, no permit check, and Yes lands the player on the Celeste dock.
+const FISHING_CAPTAIN_RETURN_ASK := "Ready t' be sailin' back t' Celeste Harbour, are ye?"
+const CELESTE_HARBOUR_SCENE := "res://Scenes/Map_Scenes/Celeste_Harbour.tscn"
 
 # ISSUE #122: the NPCs that trade in cash -- the three marts and the coin/holo shops all run
 # through the "shop" state machine, the juice bar through its own path. Only these show the
@@ -2081,7 +2085,7 @@ func _on_yes_pressed():
 		return
 
 	if current_npc != null and current_npc.npc_type == "fishing_captain":
-		_sail_to_deep_ocean()
+		_sail_to(CELESTE_HARBOUR_SCENE if _map_scene_path == DEEP_OCEAN_SCENE else DEEP_OCEAN_SCENE)
 		return
 
 	# Juice vendor — handle purchase inline, bypass the shop/battle paths below
@@ -3118,7 +3122,9 @@ func _on_player_npc_interact(npc: Node):
 	if npc.npc_type == "fishing_captain":
 		npc.mark_as_met()
 		npc.refresh_bubble()
-		if GameState.has_item(DEEP_OCEAN_PERMIT):
+		if _map_scene_path == DEEP_OCEAN_SCENE:
+			_show_message_with_choices(FISHING_CAPTAIN_RETURN_ASK)
+		elif GameState.has_item(DEEP_OCEAN_PERMIT):
 			_show_message_with_choices(FISHING_CAPTAIN_ASK)
 		else:
 			_show_message_with_ok(npc.meet_text)
@@ -3269,8 +3275,9 @@ func _on_player_npc_interact(npc: Node):
 		_show_message_with_ok(npc.meet_text)
 
 # The captain's "Yes": the same hand-off BaseMapScene._on_door_entered() makes, so the
-# Deep Ocean map spawns the player beside its door back to this map.
-func _sail_to_deep_ocean() -> void:
+# map sailed to spawns the player beside its door back to this map (Deep Ocean's deck
+# going out, the Celeste dock coming back).
+func _sail_to(scene_path: String) -> void:
 	_hide_message()
 	if _player == null or not is_instance_valid(_player):
 		return
@@ -3279,7 +3286,7 @@ func _sail_to_deep_ocean() -> void:
 	GameState.entering_from = _map_scene_path.get_file().get_basename()
 	var tween := get_tree().current_scene.create_tween()
 	tween.tween_property(get_tree().current_scene, "modulate", Color.BLACK, 0.5)
-	tween.tween_callback(func(): SceneCache.change_scene(DEEP_OCEAN_SCENE))
+	tween.tween_callback(func(): SceneCache.change_scene(scene_path))
 
 
 # ============================================================

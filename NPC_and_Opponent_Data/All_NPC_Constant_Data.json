@@ -1104,6 +1104,11 @@
       "sprite": "OfficeWorker_M4",
       "message_colour": "light_blue",
       "friendly_name": "Town Hall Maintenance"
+    },
+    "Theme Deck Man": {
+      "sprite": "NPC303",
+      "message_colour": "dark_green",
+      "friendly_name": "Theme Deck Man"
     }
   },
   "opponents": {
@@ -2327,43 +2332,6 @@
       "cash_reward": "250",
       "coin_reward": "Primal Groudon Red",
       "stars": 5
-    },
-    "Team Magma Maxie": {
-      "sprite": "TeamMagmaMaxie",
-      "message_colour": "dark_red",
-      "deck": "Magma Groudon",
-      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)",
-      "prize_cards": 6,
-      "cash_reward": "250",
-      "coin_reward": "Groudon Red",
-      "stars": 5
-    },
-    "Team Aqua Archie": {
-      "sprite": "TeamAquaArchie",
-      "message_colour": "dark_blue",
-      "deck": "Aqua Kyogre",
-      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)",
-      "prize_cards": 6,
-      "cash_reward": "250",
-      "coin_reward": "Primal Kyogre Blue",
-      "stars": 5
-    },
-    "Taunie": {
-      "sprite": "Taunie",
-      "message_colour": "grey",
-      "deck": "Green Cyclone",
-      "music": "Calm Battle 2 (PMD Crystal_Cave)",
-      "prize_cards": 4,
-      "cash_reward": "250",
-      "stars": 3
-    },
-    "Urbain": {
-      "sprite": "Urbain",
-      "message_colour": "grey",
-      "deck": "Earth Shower",
-      "music": "Calm Battle 3 (PMDEoS Drenched Bluff)",
-      "prize_cards": 6,
-      "cash_reward": "250"
     }
   }
 }

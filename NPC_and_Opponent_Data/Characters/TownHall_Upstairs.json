@@ -32,7 +32,18 @@
       "period": 3
     }
   },
-  "npcs": {},
+  "npcs": {
+    "Theme Deck Man": {
+      "says": {
+        "meet": "Wanna play a theme deck match?",
+        "repeat": "Wanna play a theme deck match?"
+      },
+      "move": "idle_right",
+      "days": "8-10",
+      "times": "M,A,E,N,B",
+      "at": [-58, 72]
+    }
+  },
   "opponents": {
     "Card Elder Hamish": {
       "at": [319, 141],

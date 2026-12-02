@@ -21,6 +21,9 @@ extends RefCounted
 ##                   lamp / lighthouse glints at night. Use "sea" only for open-water tiles whose
 ##                   edge pixels match every neighbour (the pattern wraps inside the tile), and
 ##                   "sea_edge" for anything else (block borders, unchecked sheets).
+##                   Optional 6th/7th numbers: movement amount for that water shade (default 1.0)
+##                   and, for "sea_edge", the amount at the rect's outer rim (faded in over the
+##                   rim tiles) so a lighter shade next door meets it smoothly.
 ##   "pond"       -- fresh water: a very faint ripple plus sun glints on the blue pixels only
 ##                   (banks are skipped by colour). ("glint" is an old name for the same thing.)
 ##   "beach"      -- sand-edge tiles with shallow water painted in: waves run up the sand with a
@@ -64,10 +67,13 @@ const SHEETS := {
 		["bend_tiles", 42, 81, 42, 88],  # flower clumps column
 		["bend_tiles", 52, 86, 52, 86],  # potted flowers
 		# Sea (whole deep/shallow blocks incl. their edges), ponds, beach surf
-		["sea_edge", 0, 34, 7, 37],   # deep + shallow blocks incl. their rounded edges...
-		["sea", 1, 35, 2, 36],        # ...open deep water (overrides the line above)
-		["sea", 5, 35, 6, 36],        # ...open shallow water
-		["sea_edge", 24, 46, 25, 47], # light sea
+		# Last two numbers: how much the waves move here (1 = full), and at the block's rim -- the
+		# rim is the next-lighter shade, so it matches the shade next door and the two blend.
+		["sea_edge", 0, 34, 3, 37, 1.0, 0.75],   # darkest blue block incl. its rim...
+		["sea", 1, 35, 2, 36, 1.0],              # ...open darkest water (overrides the line above)
+		["sea_edge", 4, 34, 7, 37, 0.75, 0.5],   # medium blue block incl. its rim...
+		["sea", 5, 35, 6, 36, 0.75],             # ...open medium water: 25% less movement
+		["sea_edge", 24, 46, 25, 47, 0.5, 0.5],  # light blue by the sand: 50% less movement
 		["sea_edge", 5, 63, 6, 64],   # deep ocean (fishing trip)
 		["pond", 8, 54, 11, 57],      # pond
 		["pond", 14, 58, 15, 59],     # pond with rock
@@ -145,8 +151,17 @@ static func _paint(img: Image, entry: Array) -> void:
 					c.g = 1.0
 					c.b = 0.0
 				"sea", "sea_edge":
+					var k_in: float = entry[5] if entry.size() > 5 else 1.0
+					var k_out: float = entry[6] if entry.size() > 6 else k_in
 					c.r = FX_SEA / 255.0
-					c.g = 1.0 if kind == "sea" else 0.0   # 1 = pattern may wrap inside the tile
+					c.b = k_in    # wave movement for this shade
+					c.a = k_out   # ... at the rim
+					if kind == "sea":
+						c.g = 1.0   # pattern may wrap inside the tile
+					else:
+						# Which sides are the block's outer rim: 1 top, 2 bottom, 4 left, 8 right.
+						var rim := (1 if y == y0 else 0) | (2 if y == y1 else 0) 								| (4 if x == x0 else 0) | (8 if x == x1 else 0)
+						c.g = rim / 255.0
 				"pond", "glint":
 					c.r = FX_POND / 255.0
 				"beach":
