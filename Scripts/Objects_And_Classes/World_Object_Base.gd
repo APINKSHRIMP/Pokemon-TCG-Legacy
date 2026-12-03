@@ -404,8 +404,12 @@ func _physics_process(delta):
 	if movement_pattern == "route":
 		var target: int = _route.i
 		if _route.check_stuck(delta, get_real_velocity().length(), patrol_speed):
+			# The character's own name: the node is an unnamed "@CharacterBody2D@203".
+			var who: String = str(get("npc_name") if get("npc_name") != null else "")
+			if who == "":
+				who = str(get("opponent_name") if get("opponent_name") != null else name)
 			push_warning("%s: route point %d is blocked from where it was walking -- skipped it. Redraw that leg."
-					% [name, target])
+					% [who, target])
 
 # ============================================================
 # ROUTE

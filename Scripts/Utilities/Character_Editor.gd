@@ -34,7 +34,7 @@ const DEFAULT_SPRITE := "Roughneck"
 ## Preselected battle track for a new opponent. Most existing opponents still say
 ## "REPLACEMUSIC" or "TEST", neither of which resolves to a file, so they play nothing.
 ## Must be a name the picker offers -- i.e. a file in Audio/BGM with "battle" in it.
-const DEFAULT_MUSIC := "normal_battle (PTCG)"
+const DEFAULT_MUSIC := "normal_battle (PTCG Normal Duel)"
 const DEFAULT_PRIZE_CARDS := 6
 const DEFAULT_MESSAGE_COLOUR := "grey"
 const DEFAULT_CASH_REWARD := "100"
@@ -878,7 +878,7 @@ func _build_dialogue(col: VBoxContainer) -> void:
 ##
 ## This is what pushed the opponent form's right-hand column off the screen: an
 ## OptionButton defaults to fit_to_longest_item, so the music picker -- whose longest
-## entry is "Gym Leader Challenge Battle (Pokemon Card GB2 - Duel Vs Fortress Leader)"
+## entry is "Gym Leader Challenge Battle (PTCG2 Duel Vs Fortress Leader)"
 ## -- claimed a minimum width far past the column, and with horizontal scrolling disabled
 ## everything to its right went past 1920 and was clipped away. A Button or Label
 ## sized to its own text does the same thing more quietly.

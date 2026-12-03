@@ -804,6 +804,19 @@ func _open_bulk_sell_shop() -> void:
 	SceneCache.change_scene(BULK_SELL_SCENE)
 
 
+# THEME DECK BATTLE (Theme Deck Man, Town Hall upstairs): the picker screen remembers the map
+# spot like the card buyer's screen; its matches come back to the picker (GameState
+# THEME_BATTLE_SCENE) and its Cancel walks back here.
+func _open_theme_deck_battle() -> void:
+	_hide_message()
+	GameState.save_menu_return_state(
+		_map_scene_path,
+		_player.position,
+		_player.get_current_direction()
+	)
+	SceneCache.change_scene(GameState.THEME_BATTLE_SCENE)
+
+
 # The Weighed Pack Seller reuses the ordinary pack shop screen; the shop id is what puts it into
 # weighted mode (discounted prices, no rare slot) — see Pack_Purchase_Script.WEIGHTED_SHOP_ID.
 func _open_weighted_pack_shop() -> void:
@@ -2113,6 +2126,11 @@ func _on_yes_pressed():
 		_open_bulk_sell_shop()
 		return
 
+	# Theme Deck Man — his no-stakes theme deck matches run from their own picker screen
+	if current_npc != null and current_npc.npc_type == "theme_deck_battler":
+		_open_theme_deck_battle()
+		return
+
 	# Weighed pack seller — same, but his screen is the pack shop in weighted mode
 	if current_npc != null and current_npc.npc_type == "weighted_pack_seller":
 		_open_weighted_pack_shop()
@@ -3222,6 +3240,14 @@ func _on_player_npc_interact(npc: Node):
 		npc.mark_as_met()
 		npc.refresh_bubble()
 		_show_message_with_choices(npc.repeat_text if buyer_seen else npc.meet_text)
+		return
+
+	# Theme Deck Man (Town Hall upstairs): a Yes/No, then the theme deck battle picker.
+	if npc.npc_type == "theme_deck_battler":
+		var tdm_seen: bool = npc.has_been_met() and npc.repeat_text != ""
+		npc.mark_as_met()
+		npc.refresh_bubble()
+		_show_message_with_choices(npc.repeat_text if tdm_seen else npc.meet_text)
 		return
 
 	# Weighed pack seller: discounted packs with the rare slot swapped for an uncommon. Same

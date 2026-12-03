@@ -43,9 +43,69 @@ const STARTER_SLEEVES: Array = [
 # "which sleeves had to be earned". See get_sleeve_universe().
 const DEFAULT_SLEEVE_PREFIX := "1_Default"
 
+# ── THEME DECK BATTLE (2026-12-02) ────────────────────────────────────────────
+# The Theme Deck Man (Town Hall upstairs) opens Theme_Deck_Battle.tscn: both sides pick ANY
+# theme deck, a prize count and a music track, and play a no-stakes match. It rides on
+# test_match_mode (no saves, records, rewards, medals, affection or respawn), and the flag
+# below tells the few test-mode spots that differ: real decks from Theme_Decks/, the CPU's
+# hand stays hidden, no rewards row, the clock stands still, and the outro goes back to the
+# picker instead of the map. Runtime only - the picks are remembered while the game runs.
+const THEME_BATTLE_SCENE := "res://Scenes/Main_Menu_Scenes/Theme_Deck_Battle.tscn"
+const THEME_BATTLE_CPU_COIN := "Zzz Pokeball Red"
+const THEME_BATTLE_OPPONENT := "Theme Deck Man"   # name on the VS / outro screens + his NPC entry
+const THEME_BATTLE_CPU_SLEEVE := "Pokeball_2"
+const THEME_BATTLE_FALLBACK_SPRITE := "Baoba"     # used only if his NPC entry has no sprite
+const NPC_CONSTANT_DATA_PATH := "res://NPC_and_Opponent_Data/All_NPC_Constant_Data.json"
+var theme_battle_active: bool = false
+## {"name", "path", "set_id", "set_name"} for each side; set by the picker.
+var theme_battle_player: Dictionary = {}
+var theme_battle_cpu: Dictionary = {}
+var theme_battle_prizes: int = 6
+var theme_battle_music: String = ""
+
+## Leaves theme-battle mode (the picker's Cancel). The picks themselves are kept for next time.
+func end_theme_battle() -> void:
+	theme_battle_active = false
+	test_match_mode = false
+	returning_from_battle = false
+	battle_result = ""
+
+## Theme Deck Man's sprite comes straight from his NPC entry, so the VS / outro portrait
+## (In_Battle_Sprites/<sprite>.png) is always the one he wears in the overworld.
+func _theme_battle_sprite() -> String:
+	var f := FileAccess.open(NPC_CONSTANT_DATA_PATH, FileAccess.READ)
+	if f != null:
+		var data = JSON.parse_string(f.get_as_text())
+		f.close()
+		if data is Dictionary:
+			var entry = (data.get("npcs", {}) as Dictionary).get(THEME_BATTLE_OPPONENT, {})
+			if entry is Dictionary and str(entry.get("sprite", "")) != "":
+				return str(entry["sprite"])
+	return THEME_BATTLE_FALLBACK_SPRITE
+
+func _build_theme_battle_opponent_data() -> Dictionary:
+	var lines := "Good game! Pick another pair of decks and let's go again."
+	return {
+		"name": THEME_BATTLE_OPPONENT,
+		"deck": str(theme_battle_cpu.get("name", "")),
+		"sprite": _theme_battle_sprite(),
+		"music": theme_battle_music,
+		"prize_cards": clampi(theme_battle_prizes, 1, 6),
+		"coin_reward": THEME_BATTLE_CPU_COIN,   # only the CPU's flip coin: theme battles grant nothing
+		"cash_reward": 0,
+		"sleeve": THEME_BATTLE_CPU_SLEEVE,
+		"match_effects": [],
+		"restrictions": {},
+		"first_win_text": "Congrats, you won! " + lines,
+		"rematch_win_text": "Congrats, you won! " + lines,
+		"loss_text": "Unlucky, you lost! " + lines,
+	}
+
 # TEMP TESTING: synthetic opponent metadata used by the T-key TEST match so no
 # NPC JSON needs to exist. Sprite is left blank (intro skips a missing sprite).
 func build_test_opponent_data() -> Dictionary:
+	if theme_battle_active:
+		return _build_theme_battle_opponent_data()
 	return {
 		"name": "TEST OPPONENT",
 		"deck": "TEST",

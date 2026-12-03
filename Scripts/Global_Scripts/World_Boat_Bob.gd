@@ -285,8 +285,8 @@ static func _bake_tiles(layer: TileMapLayer) -> Sprite2D:
 	var sheets := {}   # Texture2D -> RGBA8 Image
 	for cell: Vector2i in layer.get_used_cells():
 		var src := layer.tile_set.get_source(layer.get_cell_source_id(cell)) as TileSetAtlasSource
-		if src == null or src.texture == null:
-			continue
+		if src == null or src.texture == null or not src.has_tile(layer.get_cell_atlas_coords(cell)):
+			continue   # (a cell naming no tile draws nothing in the game either)
 		if not sheets.has(src.texture):
 			var img := _image_of(src.texture)
 			if img == null:

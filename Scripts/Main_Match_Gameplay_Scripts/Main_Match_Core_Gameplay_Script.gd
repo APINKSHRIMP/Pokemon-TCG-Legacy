@@ -6349,6 +6349,9 @@ func setup_player():
 	
 	# Load the players CURRENT deck from saved files
 	var player_deck_path = GameState.PLAYER_DECKS_FOLDER+player_deck_name+".json"
+	# THEME DECK BATTLE: the picked theme deck's recipe, straight from Theme_Decks/.
+	if GameState.theme_battle_active:
+		player_deck_path = str(GameState.theme_battle_player.get("path", ""))
 	if GameState.autotest != null:
 		player_deck_path = GameState.autotest_player_deck_path
 
@@ -6377,6 +6380,8 @@ func setup_opponent(opponent_id: String):
 	# TEMP TESTING: T-key TEST match — opponent draws from the player's user:// "TEST" deck.
 	if GameState.test_match_mode:
 		opponent_deck_path = GameState.PLAYER_DECKS_FOLDER + "TEST.json"
+	if GameState.theme_battle_active:
+		opponent_deck_path = str(GameState.theme_battle_cpu.get("path", ""))
 	if GameState.autotest != null:
 		opponent_deck_path = GameState.autotest_opponent_deck_path
 
@@ -13990,7 +13995,10 @@ func _ready() -> void:
 	player_deck_name = pdata["deck"]
 	# TEMP TESTING: T-key TEST match — player draws from the "TEST" deck, and the
 	# opponent's hand + prize cards are shown face-up for inspection.
-	if GameState.test_match_mode:
+	if GameState.theme_battle_active:
+		# THEME DECK BATTLE: a real match in every way but the stakes - the CPU's hand stays hidden.
+		player_deck_name = str(GameState.theme_battle_player.get("name", ""))
+	elif GameState.test_match_mode:
 		player_deck_name = "TEST"
 		hide_hidden_cards = false
 		# ISSUE #5 FIX ACTIVE: tint the input blockers a pale red during TEST matches so gaps in

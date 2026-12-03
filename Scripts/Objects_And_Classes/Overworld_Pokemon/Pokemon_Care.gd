@@ -235,10 +235,6 @@ static func has_room(species_key: String) -> bool:
 	return belly_size(species_key) > 0.0 and belly(species_key) < 0.999
 
 
-static func is_hungry(species_key: String) -> bool:
-	return hunger_stage(species_key) >= 2
-
-
 static func is_starving(species_key: String) -> bool:
 	return hunger_stage(species_key) >= 3
 

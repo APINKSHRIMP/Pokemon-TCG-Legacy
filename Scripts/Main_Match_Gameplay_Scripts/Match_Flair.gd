@@ -487,6 +487,8 @@ func evolution_effect(pokemon: card_object) -> void:
 	_evo_rise(rect, col, pokemon)
 	if _reduced() or main.card_fx == null:
 		await get_tree().create_timer(GameState.match_time(0.8)).timeout
+		if not is_inside_tree():
+			return   # the match was left during the pause
 		_evo_burst(rect, col, pokemon)
 		return
 	var axis: int = randi() % 3     # 0 flat (face-on), 1 side over side, 2 end over end
@@ -1460,10 +1462,6 @@ func _card_flash(pokemon: card_object, rect: Rect2, col: Color, peak: float, dur
 	var node: TextureRect = main.find_card_ui_for_object(pokemon, true)
 	var tex: Texture2D = node.texture if node != null and is_instance_valid(node) else null
 	_flash_rect(rect, col, peak, dur, tex)
-
-
-func _card_flash_rect(rect: Rect2, col: Color, peak: float, dur: float) -> void:
-	_flash_rect(rect, col, peak, dur, null)
 
 
 func _flash_rect(rect: Rect2, col: Color, peak: float, dur: float, tex: Texture2D) -> void:

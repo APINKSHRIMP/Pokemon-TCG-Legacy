@@ -1347,6 +1347,182 @@ static func make_footer_button(text: String, variant: String = "secondary") -> B
 	return b
 
 
+## A themed drop-down (OptionButton) for game screens.
+##
+## The open list is built to read as the box EXPANDING, not a separate picker: it is
+## exactly the box's width, its left and right edges are the box's, it hangs off the
+## box's bottom edge (or sits on its top edge when there is more room above), it is
+## painted the box's own face colour, its rows are the box's height and touch edge to
+## edge, and the item text uses the box's font, size and left inset so each name sits
+## exactly where the box shows it. No radio circles: the current item is the
+## highlighted row. Godot's own placement (and the baked themes, which have no
+## PopupMenu art) cannot do any of that, so `_fit_dropdown_list` re-places the list
+## every time it opens. Call fit_dropdown_width() after adding items so the box is
+## wide enough for its longest one (the list can never be narrower than its text).
+## PopupMenu still reserves a check column for radio items even with the circles cleared
+## (its own spacing, not themeable); the list's text inset subtracts it so the names line
+## up with the box's text. Measured on 4.6.1.
+const DROPDOWN_CHECK_COLUMN := 16
+## Rows shown above the current item when a long list opens.
+const DROPDOWN_LEAD_ROWS := 2
+
+static func make_dropdown(min_w: float, text_role: String = "name",
+		max_list_frac: float = 0.72) -> OptionButton:
+	var ui := _ui()
+	var dd := OptionButton.new()
+	style_button(dd, "secondary")
+	dd.custom_minimum_size.x = min_w
+	dd.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	dd.clip_text = true
+	dd.fit_to_longest_item = false
+	dd.add_theme_font_override("font", ui.font(text_role))
+	dd.add_theme_font_size_override("font_size", ui.size(text_role))
+
+	var pop := dd.get_popup()
+	pop.add_theme_font_override("font", ui.font(text_role))
+	pop.add_theme_font_size_override("font_size", ui.size(text_role))
+	var face := _button_face_colour(dd)
+	var ink := ink_on(face)
+	pop.add_theme_color_override("font_color", ink)
+	pop.add_theme_color_override("font_hover_color", ink_on(selection_colour()))
+	pop.add_theme_color_override("font_separator_color", ink.lerp(face, 0.45))
+	# Set captions are full rows in the same face, only dimmer, so every row is one height.
+	pop.add_theme_font_override("font_separator", ui.font(text_role))
+	pop.add_theme_font_size_override("font_separator_size", ui.size(text_role))
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = face
+	panel.anti_aliasing = true
+	panel.set_content_margin_all(0)
+	pop.add_theme_stylebox_override("panel", panel)
+	var hover := StyleBoxFlat.new()
+	hover.bg_color = selection_colour()
+	pop.add_theme_stylebox_override("hover", hover)
+	var rule := StyleBoxLine.new()
+	rule.color = ink.lerp(face, 0.75)
+	rule.thickness = 1
+	for k in ["separator", "labeled_separator_left", "labeled_separator_right"]:
+		pop.add_theme_stylebox_override(k, rule)
+	# Radio circles out: a 1px clear icon and no gutter gap.
+	var clear := ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
+	for k in ["radio_checked", "radio_unchecked", "radio_checked_disabled", "radio_unchecked_disabled"]:
+		pop.add_theme_icon_override(k, clear)
+	pop.add_theme_constant_override("h_separation", 0)
+	pop.add_theme_constant_override("item_end_padding", 0)
+	# Row height and text inset follow the box, set before the list ever opens so its
+	# scroll range is right from the first frame.
+	dd.resized.connect(func() -> void: _match_dropdown_rows(dd))
+	pop.about_to_popup.connect(func() -> void:
+		_fit_dropdown_list.call_deferred(dd, max_list_frac))
+	return dd
+
+
+## Rows the box's height, touching; item text starting exactly where the box's does.
+static func _match_dropdown_rows(dd: OptionButton) -> void:
+	var pop := dd.get_popup()
+	var font := pop.get_theme_font("font")
+	var fsize := pop.get_theme_font_size("font_size")
+	pop.add_theme_constant_override("v_separation",
+			maxi(0, int(round(dd.size.y - font.get_height(fsize)))))
+	var sb := dd.get_theme_stylebox("normal")
+	pop.add_theme_constant_override("item_start_padding",
+			maxi(0, int(sb.get_margin(SIDE_LEFT)) - DROPDOWN_CHECK_COLUMN))
+
+
+## Widens a drop-down (never narrows it) so its longest item fits the box - and so the
+## open list, which is always the box's width, never has to grow past it.
+static func fit_dropdown_width(dd: OptionButton) -> void:
+	var font := dd.get_theme_font("font")
+	var fsize := dd.get_theme_font_size("font_size")
+	var longest := 0.0
+	for i in range(dd.item_count):
+		if not dd.get_popup().is_item_separator(i):
+			longest = maxf(longest, font.get_string_size(dd.get_item_text(i), HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x)
+	var sb := dd.get_theme_stylebox("normal")
+	var arrow := dd.get_theme_icon("arrow")
+	var need := longest + sb.get_margin(SIDE_LEFT) + sb.get_margin(SIDE_RIGHT) \
+			+ (arrow.get_width() if arrow != null else 0) + dd.get_theme_constant("arrow_margin") + 8.0
+	dd.custom_minimum_size.x = maxf(dd.custom_minimum_size.x, ceilf(need))
+
+
+## The colour a button's baked face SHOWS on the field (the middle of its art, which is
+## translucent, laid over the field colour), so the open list can be painted the same -
+## opaque, because the list covers other things.
+static func _button_face_colour(b: Button) -> Color:
+	var field: Color = _ui().col("field")
+	var face := field.lightened(0.10)
+	var sb := b.get_theme_stylebox("normal")
+	if sb is StyleBoxTexture and (sb as StyleBoxTexture).texture != null:
+		var img := (sb as StyleBoxTexture).texture.get_image()
+		if img != null:
+			if img.is_compressed():
+				img.decompress()
+			face = img.get_pixel(img.get_width() / 2, img.get_height() / 2)
+	elif sb is StyleBoxFlat:
+		face = (sb as StyleBoxFlat).bg_color
+	var out := field.lerp(Color(face, 1.0), face.a)
+	out.a = 1.0
+	return out
+
+
+## Places an opening list against its box (see make_dropdown).
+static func _fit_dropdown_list(dd: OptionButton, max_list_frac: float) -> void:
+	var pop := dd.get_popup()
+	if not is_instance_valid(dd) or not pop.visible:
+		return
+	# The box in the popup's coordinates: window pixels (after any content stretch), or
+	# desktop pixels when sub-windows are real OS windows.
+	var vp := dd.get_viewport()
+	var win := dd.get_window()
+	var box: Rect2 = (vp.get_final_transform() * dd.get_global_transform_with_canvas()) 			* Rect2(Vector2.ZERO, dd.size)
+	var vis := Rect2(Vector2.ZERO, Vector2(win.size))
+	if not vp.gui_embed_subwindows:
+		box.position += Vector2(win.position)
+		vis.position += Vector2(win.position)
+	_match_dropdown_rows(dd)
+	var font := pop.get_theme_font("font")
+	var fsize := pop.get_theme_font_size("font_size")
+	var row_gap := pop.get_theme_constant("v_separation")
+	pop.min_size = Vector2i(int(box.size.x), 0)
+	pop.max_size = Vector2i.ZERO
+	var full_h := pop.get_contents_minimum_size().y
+	var cap := vis.size.y * max_list_frac
+	var below: float = vis.end.y - box.end.y
+	var above: float = box.position.y - vis.position.y
+	var down: bool = full_h <= below or below >= above
+	var h := minf(full_h, minf(cap, below if down else above))
+	# Snap to whole rows so the list never ends on a sliced one.
+	var row_h := font.get_height(fsize) + row_gap
+	if h < full_h and row_h > 0.0:
+		h = maxf(row_h, floorf(h / row_h) * row_h)
+	var panel := pop.get_theme_stylebox("panel") as StyleBoxFlat
+	if panel != null:
+		var r: int = _ui().mi("panel_radius")
+		panel.corner_radius_top_left = 0 if down else r
+		panel.corner_radius_top_right = 0 if down else r
+		panel.corner_radius_bottom_left = r if down else 0
+		panel.corner_radius_bottom_right = r if down else 0
+	# wrap_controls keeps a PopupMenu at least its content height unless max_size caps it.
+	pop.max_size = Vector2i(int(box.size.x), int(h))
+	pop.size = Vector2i(int(box.size.x), int(h))
+	pop.position = Vector2i(int(box.position.x), int(box.end.y if down else box.position.y - h))
+	var cur := dd.selected
+	if cur >= 0:
+		pop.set_focused_item(cur)
+		# Scroll in whole rows (every row is one height) so no row is sliced, with the
+		# current item DROPDOWN_LEAD_ROWS from the top. Next frame, once the new size has
+		# laid out, or the scroll range is still the old one.
+		var top_row := maxi(0, cur - DROPDOWN_LEAD_ROWS)
+		dd.get_tree().process_frame.connect(func() -> void:
+			if not (is_instance_valid(pop) and pop.visible):
+				return
+			# PopupMenu's own scroller is an internal child (PanelContainer > ScrollContainer).
+			var scrollers := pop.find_children("*", "ScrollContainer", true, false)
+			if scrollers.is_empty():
+				pop.scroll_to_item(cur)
+			else:
+				(scrollers[0] as ScrollContainer).scroll_vertical = int(round(top_row * row_h)), CONNECT_ONE_SHOT)
+
+
 # ─── Controller / keyboard navigation for menu tiles ─────────────────────────
 #
 # Godot's own focus navigation already walks between Buttons with the arrows,

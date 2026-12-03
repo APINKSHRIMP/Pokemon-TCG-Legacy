@@ -219,8 +219,9 @@ func _ready() -> void:
 	else:
 		_result_dialogue = opponent_data.get("loss_text", "")
 
-	# Build reward rows (win only), passing is_first_win to avoid recomputing it
-	if battle_won:
+	# Build reward rows (win only), passing is_first_win to avoid recomputing it.
+	# THEME DECK BATTLE: no stakes, so no rewards (not even a $0 row).
+	if battle_won and not GameState.theme_battle_active:
 		build_league_rows(is_first_win)   # LEAGUE POINTS: granted here, flown in above the rewards
 		build_rewards(is_first_win)
 
@@ -418,6 +419,8 @@ func load_player_data() -> void:
 		return
 
 	player_data = json.data
+	if GameState.theme_battle_active:
+		player_data["deck"] = str(GameState.theme_battle_player.get("name", ""))   # THEME DECK BATTLE
 	GameDataManager.player_data = player_data
 
 # ============================================================
@@ -510,6 +513,8 @@ func _build_stats_row() -> void:
 
 	# record_opponent_result() has already counted the match just played, so this
 	# reads as the player expects: the score INCLUDING the game they just finished.
+	if GameState.theme_battle_active:
+		return   # THEME DECK BATTLE: nothing is recorded, so no "Record vs" stat
 	var record: Array = GameState.get_opponent_record(GameState.current_opponent_name)
 	var short_name := GameState.battle_display_name(str(opponent_data.get("name", GameState.current_opponent_name)))
 	row.add_child(frame.make_stat("Record vs %s" % short_name.replace("_", " "),
@@ -1601,7 +1606,9 @@ func transition_back_to_map() -> void:
 	# morning 3 are +10 each, won or lost - TownHallTrioCutscene).
 	var holds_clock: bool = bool(GameState.forced_opponent_overrides.get("no_time_advance", false))
 	var flat_points: int = int(GameState.forced_opponent_overrides.get("time_points", -1))
-	if CafeBreakfastCutscene.is_active():
+	if GameState.theme_battle_active:
+		pass   # THEME DECK BATTLE: no stakes - the clock stands still
+	elif CafeBreakfastCutscene.is_active():
 		GameState.score_cafe_morning_battle()
 	elif flat_points >= 0 and not holds_clock:
 		GameState.add_time_points(flat_points)
@@ -1632,8 +1639,11 @@ func transition_back_to_map() -> void:
 	GameState.battle_result = ""
 
 	var map_path = GameState.return_map_scene_path
+	# THEME DECK BATTLE: straight back to the deck picker for another go.
+	if GameState.theme_battle_active:
+		map_path = GameState.THEME_BATTLE_SCENE
 	if map_path == "":
-		map_path = "res://Scenes/Map_Scenes/World_Maps/World_Map_Base_Scene.tscn"
+		map_path = "res://Scenes/Map_Scenes/Celeste_Harbour.tscn"   # (the old World_Map_Base_Scene is gone)
 
 	# OLD: SceneCache.change_scene(map_path)
 	# The outro's content fades away leaving only the blurred backdrop, the map loads

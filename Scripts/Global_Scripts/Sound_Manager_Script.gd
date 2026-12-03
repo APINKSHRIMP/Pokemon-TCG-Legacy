@@ -151,7 +151,7 @@ const BGM_EXT := ".ogg"
 const BATTLE_BGM_MARKER := "battle"
 
 # --- The default battle track (the opponent music picker lists every "battle" file in BGM_DIR) ---
-const BGM_NORMAL_BATTLE                  := BGM_DIR + "normal_battle (PTCG)" + BGM_EXT
+const BGM_NORMAL_BATTLE                  := BGM_DIR + "normal_battle (PTCG Normal Duel)" + BGM_EXT
 
 # --- Maps with a track per time slot (BaseMapScene.get_time_bgm returns one of these tables) ---
 const BGM_HARBOUR_MORNING                := BGM_DIR + "Celeste Harbour Morning (ORAS Dewford Town)" + BGM_EXT
@@ -160,20 +160,20 @@ const BGM_HARBOUR_EVENING                := BGM_DIR + "Celeste Harbour Evening a
 const BGM_HARBOUR_NIGHT                  := BGM_DIR + "Celeste Harbour Night (HGSS Vermilion City)" + BGM_EXT
 const BGM_FOREST_MORNING                 := BGM_DIR + "Verdant Forest Morning (HGSS National Park)" + BGM_EXT
 const BGM_FOREST_AFTERNOON               := BGM_DIR + "Verdant Forest Afternoon (HGSS Viridian Forest)" + BGM_EXT
-const BGM_FOREST_EVENING                 := BGM_DIR + "Verdant Forest Evening (DPPT Lake)" + BGM_EXT
-const BGM_FOREST_NIGHT                   := BGM_DIR + "Verdant Forest Night (DPPT Eterna Forest)" + BGM_EXT
+const BGM_FOREST_EVENING                 := BGM_DIR + "Verdant Forest Evening (DP Lake)" + BGM_EXT
+const BGM_FOREST_NIGHT                   := BGM_DIR + "Verdant Forest Night (DP Eterna Forest)" + BGM_EXT
 const BGM_FOREST_BEDTIME                 := BGM_DIR + "TreeWind" + BGM_EXT
 const BGM_GYM_PLAZA_MORNING              := BGM_DIR + "Gym Plaza Morning (BW2 Opelucid City Gym)" + BGM_EXT
 const BGM_GYM_PLAZA_AFTERNOON            := BGM_DIR + "Gym Plaza Afternoon (BW2 Driftveil Gym)" + BGM_EXT
 const BGM_GYM_PLAZA_EVENING              := BGM_DIR + "Gym Plaza Evening (BW2 Humilau City Gym)" + BGM_EXT
 const BGM_GYM_PLAZA_NIGHT                := BGM_DIR + "Gym Plaza Night (BW2 Castelia City Gym)" + BGM_EXT
-const BGM_NEO_TOWN_MORNING               := BGM_DIR + "Neo Town Morning (DPPT Jubilife City)" + BGM_EXT
-const BGM_NEO_TOWN_AFTERNOON             := BGM_DIR + "Neo Town Afternoon (DPPT Hearthome City)" + BGM_EXT
+const BGM_NEO_TOWN_MORNING               := BGM_DIR + "Neo Town Morning (DP Jubilife City)" + BGM_EXT
+const BGM_NEO_TOWN_AFTERNOON             := BGM_DIR + "Neo Town Afternoon (DP Hearthome City)" + BGM_EXT
 const BGM_NEO_TOWN_EVENING               := BGM_DIR + "Neo Town Evening (HGSS Ecruteak City)" + BGM_EXT
 const BGM_NEO_TOWN_NIGHT                 := BGM_DIR + "Neo Town Night (HGSS Cianwood City)" + BGM_EXT
-const BGM_NEO_FOREST_MORNING             := BGM_DIR + "Neo Forest Morning (PMDEoS Waterfall Cave)" + BGM_EXT
+const BGM_NEO_FOREST_MORNING             := BGM_DIR + "Neo Forest Morning (PMDTD Waterfall Cave)" + BGM_EXT
 const BGM_NEO_FOREST_AFTERNOON           := BGM_DIR + "Neo Forest Afternoon (RGR Panula Cave)" + BGM_EXT
-const BGM_NEO_FOREST_EVENING             := BGM_DIR + "Neo Forest Evening (DPPT Mt Coronet)" + BGM_EXT
+const BGM_NEO_FOREST_EVENING             := BGM_DIR + "Neo Forest Evening (DP Mt Coronet)" + BGM_EXT
 const BGM_NEO_FOREST_NIGHT               := BGM_DIR + "Neo Forest Night (HGSS Ice Cave)" + BGM_EXT
 
 ## A slot a table leaves out: outdoors it is silence at Bedtime, indoors the Night track carries on.
@@ -215,9 +215,9 @@ const BGM_SEA_SOUNDS                     := BGM_DIR + "SEA SOUNDS_bgm" + BGM_EXT
 ## Until the 7th Gym Leader (Blaine) falls, then the FINAL one: only Giovanni is left.
 const BGM_GYM_CHALLENGE_HALL             := BGM_DIR + "Gym Challenge Hall (BW2 Nimbasa City Gym Runway)" + BGM_EXT
 const BGM_GYM_CHALLENGE_HALL_FINAL       := BGM_DIR + "Gym Challenge Hall Final (BW2 Nimbasa City Gym Stage)" + BGM_EXT
-const BGM_FISH_SHOP                      := BGM_DIR + "FISH (RGR Summertown)" + BGM_EXT
+const BGM_FISH_SHOP                      := BGM_DIR + "FISH (RGR Summerland)" + BGM_EXT
 const BGM_WINDMILL                       := BGM_DIR + "Windmill (HGSS Ruins of Alph)" + BGM_EXT
-const BGM_CAFE                           := BGM_DIR + "Cafe (PMD Spindas cafe)" + BGM_EXT
+const BGM_CAFE                           := BGM_DIR + "Cafe (PMDEoS Spindas Cafe)" + BGM_EXT
 const BGM_CARD_MART                      := BGM_DIR + "Card Mart (ORAS Poke Mart)" + BGM_EXT
 const BGM_HOTEL                          := BGM_DIR + "Hotel (ORAS Lilycove City)" + BGM_EXT
 ## Both floors. (Until 2026-11-10 this was the harbour's Evening track; that was the Cafe's before.)
@@ -236,7 +236,7 @@ const BGM_COIN_FLIP_GAME                 := BGM_DIR + "Coin Flip Game (HGSS Mt M
 ## The escape menu and its sub-menus: pick with menu_bgm(), never name this directly.
 const BGM_COIN_MODE                      := BGM_DIR + "coin_mode (PTCG Water Club)" + BGM_EXT
 # Hard Mode's draft: Olly's twelve packs opening only (the deck build after it uses the menu track).
-const BGM_DRAFT_TIME                     := BGM_DIR + "DraftTime (RSE Trick House)" + BGM_EXT
+const BGM_DRAFT_TIME                     := BGM_DIR + "DraftTime (RS Trick House)" + BGM_EXT
 # The PTCG main-menu theme. The FILE was renamed gym_plaza -> starting_menu when the
 # track moved off the Gym Plaza (ISSUE #211) and onto the boot splash and the
 # first-launch setup screen, but this constant kept pointing at the old name, so
@@ -629,6 +629,47 @@ func bgm_path(track_name: String) -> String:
 # Filename-driven on purpose: see the note above the registry.
 static func is_battle_bgm(track_name: String) -> bool:
 	return track_name.to_lower().contains(BATTLE_BGM_MARKER)
+
+# --- Source-game acronyms used inside track names' brackets ---
+# Each acronym is the game the arrangement FIRST appeared in (Sky re-used Time & Darkness
+# tracks, Platinum re-used Diamond & Pearl's, and so on); remakes with new arrangements keep
+# their own acronym (ORAS, HGSS, FRLG, PMDX).
+const BGM_GAME_NAMES := {
+	"PTCG": "Pokemon Trading Card Game",
+	"PTCG2": "Pokemon Trading Card Game 2",
+	"GS": "Pokemon Gold & Silver",
+	"RS": "Pokemon Ruby & Sapphire",
+	"FRLG": "Pokemon FireRed & LeafGreen",
+	"DP": "Pokemon Diamond & Pearl",
+	"HGSS": "Pokemon HeartGold & SoulSilver",
+	"BW": "Pokemon Black & White",
+	"BW2": "Pokemon Black & White 2",
+	"ORAS": "Pokemon Omega Ruby & Alpha Sapphire",
+	"PMDRT": "Pokemon Mystery Dungeon Red & Blue Rescue Team",
+	"PMDTD": "Pokemon Mystery Dungeon Explorers of Time & Darkness",
+	"PMDEoS": "Pokemon Mystery Dungeon Explorers of Sky",
+	"PMDX": "Pokemon Mystery Dungeon Rescue Team DX",
+	"RGR": "Pokemon Ranger",
+	"Pinball": "Pokemon Pinball",
+	"Undertale": "Undertale",
+}
+
+# --- Bare track name -> "Pokemon <Game> - <Song>" for pickers ---
+# Only names with "(...)" are translated: the bracket is "<ACRONYM> <Song>", everything
+# outside it (the in-game purpose) is dropped. Anything else comes back unchanged.
+static func bgm_display_name(track_name: String) -> String:
+	var open_i := track_name.rfind("(")
+	var close_i := track_name.rfind(")")
+	if open_i < 0 or close_i < open_i:
+		return track_name
+	var inner := track_name.substr(open_i + 1, close_i - open_i - 1).replace("_", " ").strip_edges()
+	var space_i := inner.find(" ")
+	var acronym := inner if space_i < 0 else inner.substr(0, space_i)
+	var song := "" if space_i < 0 else inner.substr(space_i + 1).strip_edges()
+	if not BGM_GAME_NAMES.has(acronym):
+		return inner
+	var game: String = BGM_GAME_NAMES[acronym]
+	return game if song.is_empty() else game + " - " + song
 
 # --- Every track in Audio/BGM/, bare names, natural sort ---
 # Reads the folder rather than the constants above so a track dropped in without a
