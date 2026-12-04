@@ -528,6 +528,26 @@ func play_card_cry(card, pitch: float = 1.0, queued: bool = false, as_original: 
 	_start_match_cry(stream, pitch)
 	return true
 
+## ISSUE #544: the card's own cry as a stream (null if it has none), for Attack_VFX to play through its
+## effect buses in place of a move clip that has some other Pokémon's cry baked into it.
+func cry_stream_for(card) -> AudioStream:
+	var dex := card_dex(card)
+	if dex <= 0:
+		return null
+	if _cry_by_dex.is_empty():
+		_build_cry_index()
+	var path: String = _cry_by_dex.get(dex, "")
+	if path == "":
+		return null
+	var stream = load(path)
+	if stream == null:
+		return null
+	if "loop" in stream and stream.loop:
+		stream = stream.duplicate()
+		stream.loop = false
+	_ensure_buses()
+	return stream
+
 func _start_match_cry(stream: AudioStream, pitch: float) -> void:
 	_match_cry_player.stop()
 	_match_cry_player.stream = stream
@@ -671,7 +691,36 @@ static func bgm_display_name(track_name: String) -> String:
 	var game: String = BGM_GAME_NAMES[acronym]
 	return game if song.is_empty() else game + " - " + song
 
-# --- Every track in Audio/BGM/, bare names, natural sort ---
+## A real piece of music, by the naming rule: its name ends in "(ACRONYM Song)" with an
+## acronym from BGM_GAME_NAMES. Ambience loops (OceanClose, OceanFar, SEA SOUNDS, TreeWind,
+## the UNUSED Sea files) have no source bracket, so no music picker ever offers them.
+static func is_music_track(track_name: String) -> bool:
+	return not bgm_game_name(track_name).is_empty()
+
+
+## The full name of the game a track comes from ("Pokemon HeartGold & SoulSilver"), or ""
+## when the name has no recognised "(ACRONYM ...)" bracket.
+static func bgm_game_name(track_name: String) -> String:
+	var open_i := track_name.rfind("(")
+	var close_i := track_name.rfind(")")
+	if open_i < 0 or close_i < open_i:
+		return ""
+	var inner := track_name.substr(open_i + 1, close_i - open_i - 1).replace("_", " ").strip_edges()
+	var space_i := inner.find(" ")
+	var acronym := inner if space_i < 0 else inner.substr(0, space_i)
+	return str(BGM_GAME_NAMES.get(acronym, ""))
+
+
+## Just the song part of a track's title ("Water Club"), or the display name when the
+## bracket holds no song.
+static func bgm_song_name(track_name: String) -> String:
+	var full := bgm_display_name(track_name)
+	var game := bgm_game_name(track_name)
+	if game.is_empty() or not full.begins_with(game + " - "):
+		return full
+	return full.substr(game.length() + 3)
+
+# --- Every music track in Audio/BGM/ (is_music_track: ambience left out), bare names, natural sort ---
 # Reads the folder rather than the constants above so a track dropped in without a
 # constant is still reachable. In an export the sources are replaced by .import/.remap
 # stubs, hence the trimming.
@@ -690,7 +739,7 @@ func list_bgm() -> Array[String]:
 				clean = clean.trim_suffix(".import")
 			elif clean.ends_with(".remap"):
 				clean = clean.trim_suffix(".remap")
-			if clean.ends_with(BGM_EXT):
+			if clean.ends_with(BGM_EXT) and is_music_track(clean.trim_suffix(BGM_EXT)):
 				names[clean.trim_suffix(BGM_EXT)] = true
 		fname = dir.get_next()
 	dir.list_dir_end()

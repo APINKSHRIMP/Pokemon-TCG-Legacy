@@ -73,6 +73,8 @@ var _pack_queue          : Array = []
 var _intro_fade_duration : float = 0.4
 # Applies to every pack in the current open_packs() call — the shops only ever queue one.
 var _weighted_pack       : bool  = false
+var _pack_total          : int   = 0   # ISSUE #527
+var _pack_number         : int   = 0
 
 # ── Overlay ────────────────────────────────────────────────
 var _overlay : CanvasLayer = null
@@ -109,6 +111,8 @@ func open_packs(pack_arts: Array, intro_fade_duration: float = 0.4, weighted: bo
 		return
 	_is_active           = true
 	_pack_queue          = pack_arts.duplicate()
+	_pack_total          = pack_arts.size()   # ISSUE #527
+	_pack_number         = 0
 	_intro_fade_duration = intro_fade_duration
 	_weighted_pack       = weighted
 	_create_overlay()
@@ -275,7 +279,29 @@ func _open_next_pack() -> void:
 		_finish_all()
 		return
 	_current_pack_art = _pack_queue.pop_front()
+	_pack_number += 1
+	_show_pack_counter()
 	_start_pack_opening()
+
+
+## ISSUE #527: "PACK x/TOTAL" chip at the top of the screen while a run of packs is opened (the hard-mode draft
+## opens a stack of them one after another). Not shown for a single pack. Freed with the pack visuals.
+const PACK_COUNTER_TOP : float = 28.0
+const PACK_COUNTER_FONT_SIZE : int = 30
+
+func _show_pack_counter() -> void:
+	if _pack_total <= 1 or _overlay == null:
+		return
+	var chip := UIKit.make_chip("PACK %d/%d" % [_pack_number, _pack_total], "on_field")
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip.z_index = PACK_Z_INDEX + 10
+	for l in chip.find_children("*", "Label", true, false):
+		(l as Label).add_theme_font_size_override("font_size", PACK_COUNTER_FONT_SIZE)
+	_overlay.add_child(chip)
+	chip.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	chip.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	chip.position.y = PACK_COUNTER_TOP
+	print("ISSUE #527 FIX ACTIVE: pack counter ", _pack_number, "/", _pack_total)
 
 
 func _on_summary_dismissed() -> void:

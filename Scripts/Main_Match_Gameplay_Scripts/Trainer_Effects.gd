@@ -2118,6 +2118,7 @@ func effect_computer_search(played_card: card_object, is_opponent: bool) -> void
 				hand.append(chosen)
 				# Animate card from deck to hand
 				var card_texture = main.get_card_texture(chosen)
+				main.card_ops.mark_pile_pull(chosen, "deck", false, "hand", false, card_texture)   # ISSUE #537
 				await main.animate_card_into_hand(chosen, false, main.player_deck_icon, {}, 0.3, card_texture)
 				if main._should_bail(): return
 		
@@ -2637,6 +2638,7 @@ func effect_pokemon_trader(played_card: card_object, is_opponent: bool) -> void:
 			await main.animate_card_out_of_hand(card_to_trade, false, trade_from, main.player_deck_icon, 0.2, trade_texture)
 			if main._should_bail(): return
 			var search_texture = main.get_card_texture(search_card)
+			main.card_ops.mark_pile_pull(search_card, "deck", false, "hand", false, search_texture)   # ISSUE #537
 			await main.animate_card_into_hand(search_card, false, main.player_deck_icon, {}, 0.3, search_texture)
 			if main._should_bail(): return
 			main.refresh_hand_display(false)
@@ -3804,6 +3806,7 @@ func effect_energy_search(is_opponent: bool) -> void:
 		var search_texture = main.opponent_card_back_texture if is_opponent else main.get_card_texture(chosen)
 		var deck_icon = main.opponent_deck_icon if is_opponent else main.player_deck_icon
 		var hand_container = main.opponent_hand_container if is_opponent else main.player_hand_container
+		main.card_ops.mark_pile_pull(chosen, "deck", is_opponent, "hand", is_opponent, search_texture)   # ISSUE #537 (before the icon re-reads the deck)
 		main.update_deck_icon(is_opponent)
 		await main.animate_card_into_hand(chosen, is_opponent, deck_icon, {}, 0.3, search_texture)
 		if main._should_bail(): return
@@ -5758,11 +5761,13 @@ func resolve_stadium_trainer(card: card_object, is_opponent: bool) -> void:
 	main.current_stadium_card = card
 	main.current_stadium_owner_is_opponent = is_opponent
 	display_stadium_card()
-	await main.show_message(card.metadata.get("name", "").to_upper() + " IS NOW IN PLAY!")
-	if main._should_bail(): return
-
 	# Rocket's Hideout (neo3): +20 max HP for Dark-named pokemon while in play
 	main.powers_and_bodies.refresh_rockets_hideout_hp()
+	# ISSUE #546: a Stadium changes the board (max HP, bench size, retreat costs, usable powers), so the
+	# board is redrawn the moment it lands rather than on whatever redraw happened next.
+	_redraw_board_for_stadium("played " + str(card.metadata.get("name", "")))
+	await main.show_message(card.metadata.get("name", "").to_upper() + " IS NOW IN PLAY!")
+	if main._should_bail(): return
 
 	# Run on-play effect (only Narrow Gym and Giant Stump need one)
 	var uid = card.uid.to_lower()
@@ -5770,6 +5775,15 @@ func resolve_stadium_trainer(card: card_object, is_opponent: bool) -> void:
 		await gym1_narrow_gym_on_play()
 	elif uid == "ex12-75":
 		await ex12_giant_stump_on_play(is_opponent)
+
+## ISSUE #546: redraw both sides plus the action panels after a Stadium arrives or leaves.
+func _redraw_board_for_stadium(why: String) -> void:
+	print("ISSUE #546 FIX ACTIVE: board redrawn - stadium ", why)
+	main.stadium_card_container.visible = true
+	main.display_pokemon(false)
+	main.display_pokemon(true)
+	main._refresh_action_panels()
+
 
 # Renders the current stadium card image inside the stadium_card_container node
 func display_stadium_card() -> void:
@@ -5803,6 +5817,7 @@ func remove_current_stadium(reason: String = "") -> void:
 	main.update_discard_pile_display(main.current_stadium_owner_is_opponent)
 	# Rocket's Hideout (neo3): clear the +20 max HP bonus now that the stadium is gone
 	main.powers_and_bodies.refresh_rockets_hideout_hp()
+	_redraw_board_for_stadium("removed")   # ISSUE #546
 	if reason != "":
 		print("STADIUM REMOVED (" + reason + "): " + stadium.metadata.get("name", ""))
 
@@ -9496,6 +9511,8 @@ func ecard2_healing_berry_check() -> void:
 			main.display_hp_circles_above_align(p, side)
 			display_attached_trainer_cards(side)
 			main.update_discard_pile_display(side)
+			main.display_pokemon(side)   # ISSUE #551 (sibling): Berry leaves the board now
+			print("ISSUE #551 FIX ACTIVE: board redrawn after a Berry was discarded")
 			await main.show_message("HEALING BERRY! " + p.metadata.get("name","").to_upper() + " HEALED AND THE BERRY WAS DISCARDED!")
 			if main._should_bail(): return
 
@@ -10429,6 +10446,8 @@ func ex1_lum_berry_check() -> void:
 			main.clear_all_statuses(p, side)
 			display_attached_trainer_cards(side)
 			main.update_discard_pile_display(side)
+			main.display_pokemon(side)   # ISSUE #551 (sibling): Berry leaves the board now
+			print("ISSUE #551 FIX ACTIVE: board redrawn after a Berry was discarded")
 			await main.show_message("LUM BERRY! " + p.metadata.get("name","").to_upper() + " CURED AND THE BERRY WAS DISCARDED!")
 			if main._should_bail(): return
 
@@ -10455,6 +10474,8 @@ func ex1_oran_berry_check() -> void:
 			main.display_hp_circles_above_align(p, side)
 			display_attached_trainer_cards(side)
 			main.update_discard_pile_display(side)
+			main.display_pokemon(side)   # ISSUE #551 (sibling): Berry leaves the board now
+			print("ISSUE #551 FIX ACTIVE: board redrawn after a Berry was discarded")
 			await main.show_message("ORAN BERRY! " + p.metadata.get("name","").to_upper() + " HEALED AND THE BERRY WAS DISCARDED!")
 			if main._should_bail(): return
 
@@ -10520,6 +10541,15 @@ func _ex2_do_evolution(evo_card: card_object, target: card_object, is_opponent: 
 	# used to copy only Energy and pre-evolutions across, so an attached Tool (Lum Berry, PlusPower...)
 	# vanished from the game (autotester CARD MISSING after Wally's Training), damage was measured from
 	# the printed HP and the "when you evolve" Powers never fired.
+	# ISSUE #537: the card is SEEN to come out of its real pile onto the Pokemon (deck split / discard / hand).
+	var from_zone := "hand"
+	if source_array == main.player_deck or source_array == main.opponent_deck:
+		from_zone = "deck"
+	elif source_array == main.player_discard_pile or source_array == main.opponent_discard_pile:
+		from_zone = "discard"
+	var from_r: Dictionary = main.card_ops.capture_rect(evo_card, "hand", is_opponent) if from_zone == "hand" else {}
+	await main.card_ops.fly_onto_pokemon(evo_card, from_zone, is_opponent, target, from_r)
+	if main._should_bail(): return
 	source_array.erase(evo_card)
 	var prev_evo = main.evolution_card_awaiting_target
 	var prev_sel = main.selected_card_for_action
@@ -10816,9 +10846,8 @@ func effect_ex4_schemer(is_opponent: bool, team: String) -> void:
 	var draw = 4 if bonus else 3
 	await main.card_ops.draw_n(is_opponent, draw)
 	if main._should_bail(): return
-	await main.show_message(team.to_upper() + " SCHEMER! DREW " + str(draw) + " CARDS!")
-	if main._should_bail(): return
-	print("TRAINER: ", team, " Schemer — drew ", draw)
+	# ISSUE #541: no closing "DREW X CARDS" box - the draw animation already shows it (Aqua and Magma alike).
+	print("ISSUE #541 FIX ACTIVE: ", team, " Schemer drew ", draw, " with no closing message")
 
 # Shared: place a chosen Team-named Pokemon from `candidates` onto the Bench, treating it as a Basic.
 # If it is a Stage 2 Pokemon, it comes in with 2 damage counters. Removes the card from whichever of
@@ -10878,9 +10907,10 @@ func effect_ex4_maxie(is_opponent: bool) -> void:
 # DUAL BALL (ex4-72, Item): flip 2 coins; for each heads, search deck for a Basic Pokemon to hand.
 func effect_ex4_dual_ball(is_opponent: bool) -> void:
 	var heads = 0
-	for i in range(2):
-		if await main.flip_coin(true, is_opponent): heads += 1
-		if main._should_bail(): return
+	var _flips_b1: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #535: all coins at once
+	if main._should_bail(): return
+	heads += _flips_b1.count(true)
+	print("ISSUE #535 FIX ACTIVE: {0} coins flipped together".format([2]))
 	await main.show_message("DUAL BALL! GOT " + str(heads) + " HEADS!")
 	if main._should_bail(): return
 	if heads > 0:
@@ -11736,9 +11766,10 @@ func _ex11_pay_discard_cost(is_opponent: bool) -> bool:
 # DUAL BALL (ex11-89, Item): flip 2 coins. For each heads, search your deck for a Basic Pokemon → hand.
 func effect_ex11_dual_ball(is_opponent: bool) -> void:
 	var heads = 0
-	for i in range(2):
-		if await main.flip_coin(true, is_opponent): heads += 1
-		if main._should_bail(): return
+	var _flips_b2: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #535: all coins at once
+	if main._should_bail(): return
+	heads += _flips_b2.count(true)
+	print("ISSUE #535 FIX ACTIVE: {0} coins flipped together".format([2]))
 	await main.show_message("DUAL BALL! " + str(heads) + " HEADS!")
 	if main._should_bail(): return
 	if heads == 0:

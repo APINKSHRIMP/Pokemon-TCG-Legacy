@@ -684,7 +684,17 @@ func is_power_usable(pokemon: card_object, ability: Dictionary) -> bool:
 		return false
 	if mt_moon_blocks_power(pokemon):
 		return false
+	# ISSUE #542: a once-a-turn Power already used this turn greys out. Only Powers whose text says
+	# "once during your turn" / "once per turn" - Rain Dance, Energy Trans, Damage Swap... never set the flag.
+	if pokemon.power_used_this_turn and _is_once_per_turn_power(ability):
+		return false
 	return true
+
+
+## ISSUE #542: TRUE when the Power's text limits it to once a turn.
+func _is_once_per_turn_power(ability: Dictionary) -> bool:
+	var t: String = str(ability.get("text", "")).to_lower()
+	return "once during your turn" in t or "once per turn" in t or "once during each of your turns" in t
 
 
 ## Every activatable power on one Pokemon, as { "pokemon", "ability" } entries.
@@ -939,6 +949,12 @@ func activate_power(pokemon: card_object, ability: Dictionary) -> void:
 		# EX14 Dark Eyes (Shiftry ex ex14-97): after the opponent's Pokemon uses a Poké-Power, the opposing
 		# Shiftry ex puts 2 damage counters on it.
 		await check_ex14_dark_eyes(pokemon)
+		# ISSUE #542: redraw the player's buttons so a once-a-turn Power just used greys out at once.
+		if not main.opponents_turn_active and not main._should_bail():
+			if pokemon != null and pokemon.power_used_this_turn and _is_once_per_turn_power(ability):
+				print("ISSUE #542 FIX ACTIVE: ", ability_name, " used - its button greys out")
+			main.display_pokemon(false)
+			main._refresh_action_panels()
 		return
 	await main.show_message("Power not implemented: " + ability_name)
 
@@ -958,7 +974,7 @@ func power_damage_swap(alakazam: card_object) -> void:
 		# Select source (pokemon with damage)
 		var sources = []
 		for p in all_pokemon:
-			if p.current_hp < p.get_max_hp():
+			if p.get_damage_counters() > 0:
 				sources.append(p)
 		if sources.size() == 0:
 			await main.show_message("No Pokemon with damage!")
@@ -990,7 +1006,7 @@ func power_damage_swap(alakazam: card_object) -> void:
 			break
 		
 		# Move 1 damage counter
-		source.current_hp += 10
+		source.current_hp = mini(source.get_max_hp(), source.current_hp + 10)   # ISSUE #563: never above max
 		dest.current_hp -= 10
 		main.display_hp_circles_above_align(main.player_active_pokemon, false)
 		main.display_pokemon(false)
@@ -1601,7 +1617,7 @@ func power_curse(gengar: card_object) -> void:
 	
 	var sources: Array = []
 	for p in opponent_pokemon:
-		if p.current_hp < p.get_max_hp():
+		if p.get_damage_counters() > 0:
 			sources.append(p)
 	
 	if sources.size() == 0:
@@ -1671,7 +1687,7 @@ func power_strange_behavior(slowbro: card_object) -> void:
 		for p in all_pokemon:
 			if p == slowbro:
 				continue
-			if p.current_hp < p.get_max_hp():
+			if p.get_damage_counters() > 0:
 				sources.append(p)
 		
 		if sources.size() == 0:
@@ -5581,6 +5597,8 @@ func process_turn_start_tools_and_counters(is_opponent: bool) -> void:
 						dp.append(tool)
 						await main.card_ops.fly_card(tool, "attached", "discard", is_opponent, -1, _fr1)   # AUDIT 2026-11-17: flight
 						main.update_discard_pile_display(is_opponent)
+						main.display_pokemon(is_opponent)   # ISSUE #551: the eaten Berry leaves the board now
+						print("ISSUE #551 FIX ACTIVE: board redrawn after " + tool_name + " was discarded")
 						await main.show_message("GOLD BERRY! " + pokemon.metadata.get("name","").to_upper() + " HEALED 40 HP!")
 						if main._should_bail(): return
 				elif tool_name == "Berry":
@@ -5596,6 +5614,8 @@ func process_turn_start_tools_and_counters(is_opponent: bool) -> void:
 						dp2.append(tool)
 						await main.card_ops.fly_card(tool, "attached", "discard", is_opponent, -1, _fr2)   # AUDIT 2026-11-17: flight
 						main.update_discard_pile_display(is_opponent)
+						main.display_pokemon(is_opponent)   # ISSUE #551: the eaten Berry leaves the board now
+						print("ISSUE #551 FIX ACTIVE: board redrawn after " + tool_name + " was discarded")
 						await main.show_message("BERRY! " + pokemon.metadata.get("name","").to_upper() + " HEALED 20 HP!")
 						if main._should_bail(): return
 				elif tool_name == "Miracle Berry":
@@ -5608,6 +5628,8 @@ func process_turn_start_tools_and_counters(is_opponent: bool) -> void:
 						dp3.append(tool)
 						await main.card_ops.fly_card(tool, "attached", "discard", is_opponent, -1, _fr3)   # AUDIT 2026-11-17: flight
 						main.update_discard_pile_display(is_opponent)
+						main.display_pokemon(is_opponent)   # ISSUE #551: the eaten Berry leaves the board now
+						print("ISSUE #551 FIX ACTIVE: board redrawn after " + tool_name + " was discarded")
 						await main.show_message("MIRACLE BERRY! " + pokemon.metadata.get("name","").to_upper() + " CURED OF ALL STATUS CONDITIONS!")
 						if main._should_bail(): return
 
@@ -8586,7 +8608,7 @@ func power_ecard1_chaos_move(gengar: card_object) -> void:
 		var bench_arr = main.opponent_bench if side else main.player_bench
 		if active != null: all_pokemon.append(active)
 		all_pokemon.append_array(bench_arr)
-	var sources = all_pokemon.filter(func(p): return p.current_hp < p.get_max_hp())
+	var sources = all_pokemon.filter(func(p): return p.get_damage_counters() > 0)
 	if sources.is_empty():
 		await main.show_message("NO POKEMON HAS DAMAGE TO MOVE!")
 		if main._should_bail(): return
@@ -8610,10 +8632,7 @@ func power_ecard1_chaos_move(gengar: card_object) -> void:
 		if main._should_bail(): return
 	if source == null or dest == null: return
 	gengar.power_used_this_turn = true
-	source.current_hp = min(source.get_max_hp(), source.current_hp + 10)
-	dest.current_hp = max(0, dest.current_hp - 10)
-	main.display_pokemon(false)
-	main.display_pokemon(true)
+	if move_damage_counters(source, dest, 1, "Chaos Move") <= 0: return
 	await main.show_message("CHAOS MOVE! DAMAGE COUNTER MOVED FROM " + source.metadata.get("name","").to_upper() + " TO " + dest.metadata.get("name","").to_upper() + "!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -18120,6 +18139,24 @@ func power_ex12_reactive_generator(huntail: card_object) -> void:
 	await main.show_message("REACTIVE GENERATOR! ATTACHED A REACT ENERGY TO HUNTAIL!")
 	if main._should_bail(): return
 
+## ISSUE #563: the one way a damage counter is MOVED. A counter is 10 damage: `src` loses up to `n` of its counters
+## (heals 10 each, never past its max) and `dst` takes the same number (10 each - this can Knock it Out). Only counters
+## `src` really has move, so nothing is invented when it has fewer than `n` (or less than 10 damage). Redraws both
+## sides. Returns how many moved.
+func move_damage_counters(src: card_object, dst: card_object, n: int, label: String = "") -> int:
+	if src == null or dst == null or src == dst:
+		return 0
+	var moved: int = mini(n, src.get_damage_counters())
+	if moved <= 0:
+		return 0
+	src.current_hp = mini(src.get_max_hp(), src.current_hp + moved * 10)
+	dst.current_hp = maxi(0, dst.current_hp - moved * 10)
+	if main.player_bench_container != null:   # the headless scenario board has no containers
+		main.display_pokemon(false)
+		main.display_pokemon(true)
+	return moved
+
+
 # SHADY MOVE (Banette ex ex12-85): if Banette ex is Active, move 1 damage counter from either player's
 # Pokemon to another Pokemon (yours or your opponent's).
 func power_ex12_shady_move(banette: card_object) -> void:
@@ -18158,13 +18195,12 @@ func power_ex12_shady_move(banette: card_object) -> void:
 		if main._should_bail(): return
 		if dst == null: return
 	banette.power_used_this_turn = true
-	src.current_hp = min(src.get_max_hp(), src.current_hp + 10)
-	var dst_is_opp = dst.is_owner_opp(main)
-	var src_is_opp = src.is_owner_opp(main)
-	dst.current_hp = max(0, dst.current_hp - 10)
-	main.display_hp_circles_above_align(src, src_is_opp)
-	main.display_hp_circles_above_align(dst, dst_is_opp)
-	await main.show_message("SHADY MOVE! MOVED A DAMAGE COUNTER!")
+	if move_damage_counters(src, dst, 1, "Shady Move") <= 0: return
+	# ISSUE #563: say exactly what moved where - "MOVED A DAMAGE COUNTER!" left a Knock Out looking like Shady Move
+	# had done 70 damage (the Seadra δ was already on 10 HP from the Burning Ball the turn before).
+	var who := func(p: card_object) -> String:
+		return ("YOUR " if not p.is_owner_opp(main) else "THE OPPONENT'S ") + p.metadata.get("name", "").to_upper()
+	await main.show_message("SHADY MOVE! 1 DAMAGE COUNTER MOVED FROM " + who.call(src) + " TO " + who.call(dst) + "!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return

@@ -46,6 +46,8 @@ const BURN_SWAY_PERIOD := 0.4
 const BURN_SWAY_CYCLES := 4
 # Confusion: the poison sway plus a small teeter, and two stars circling over the card.
 const CONFUSE_TEETER := 0.07        # radians
+const CONFUSE_SWAY_CYCLES := 1     # ISSUE #538: left-right wobbles when Confused (was POISON_SWAY_CYCLES 3)
+const CONFUSE_SWAY_PERIOD := 1.08  # seconds for that one left-right-left
 const CONFUSE_STAR_PERIOD := 0.8    # seconds per lap
 const CONFUSE_STAR_COLOUR := Color(1.0, 0.92, 0.3)
 const CONFUSE_STAR_SIZE := 9.0
@@ -346,7 +348,13 @@ func _confused(card: card_object) -> void:
 	ring.period = maxf(GameState.match_time(CONFUSE_STAR_PERIOD), 0.05)
 	e["ghost"].add_child(ring)
 	ring.size = e["ghost"].size
-	await _sway(card, POISON_SWAY_PX, POISON_SWAY_PERIOD, POISON_SWAY_CYCLES, Color.WHITE, CONFUSE_TEETER)
+	# ISSUE #538: one left-right wobble (was 3 sways with the teeter at double speed), the teeter in step with it.
+	print("ISSUE #538 FIX ACTIVE: Confusion wobbles ", CONFUSE_SWAY_CYCLES, " time(s)")
+	var dur: float = GameState.match_time(CONFUSE_SWAY_PERIOD * CONFUSE_SWAY_CYCLES)
+	await _run(card, dur, func(en: Dictionary, f: float):
+		var phase: float = f * float(CONFUSE_SWAY_CYCLES) * TAU
+		en["offset"] = Vector2(sin(phase) * POISON_SWAY_PX, 0.0)
+		en["rot"] = sin(phase) * CONFUSE_TEETER)
 	if is_instance_valid(ring):
 		ring.queue_free()
 
@@ -562,3 +570,94 @@ class _StarRing extends Control:
 		draw_colored_polygon(pts, colour)
 		pts.append(pts[0])
 		draw_polyline(pts, Color(0.35, 0.25, 0.0), 1.0)
+
+
+# ── ISSUE #537: PULLS FROM A PILE ─────────────────────────────────────────────────────────────────────────────────────
+# A card SEARCHED out of a deck: the deck splits in two (top half up, bottom half down), the card is drawn out from the
+# gap, and the halves close behind it. A card that is REVEALED on its way out of a hidden zone (deck, Prize) starts
+# showing its sleeve and turns over in 3D as it starts to move. Both are driven from Main.animate_card_a_to_b through
+# the one-shot main.flight_deck_split / main.flight_reveal_back, which Card_Ops.mark_pile_pull() sets - so every
+# effect that flies a card through Card_Ops.fly_card / Main.animate_card_into_hand gets them. TWEAKABLE below.
+const SPLIT_GAP := 0.42          # how far each half moves, as a share of the card's height
+const SPLIT_OPEN_TIME := 0.16    # seconds to open (match-time scaled)
+const SPLIT_CLOSE_TIME := 0.14
+const SPLIT_SKEW := 3.5          # degrees each half tilts as it opens
+const REVEAL_FLIP_TIME := 0.32   # seconds for the whole turn-over
+const REVEAL_FLIP_SWELL := 0.06  # the card bulges toward the viewer at edge-on, so it reads as 3D
+
+## Opens the deck: two sleeve halves over the pile slide apart. Returns them for deck_split_close().
+func deck_split_open(deck_node: Control, back: Texture2D) -> Array:
+	if deck_node == null or not is_instance_valid(deck_node) or back == null or GameState.is_motion_reduced():
+		return []
+	print("ISSUE #537 FIX ACTIVE: deck splits for a card pulled out of it")
+	var sz: Vector2 = deck_node.size if deck_node.size != Vector2.ZERO else main.card_scales[10]
+	var at: Vector2 = deck_node.global_position
+	var halves: Array = []
+	var t := GameState.match_time(SPLIT_OPEN_TIME)
+	for k in 2:
+		var h := TextureRect.new()
+		h.texture = back
+		h.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.top_level = true
+		h.size = sz
+		h.custom_minimum_size = sz
+		h.global_position = at
+		h.pivot_offset = sz * 0.5
+		h.z_index = UIKit.Z_CHROME + 19   # just under the flying card (Z_CHROME + 20)
+		main.add_child(h)
+		var sh := CardShadow.attach(h)
+		if sh != null:
+			sh.lift = 0.3
+		var dir: float = -1.0 if k == 0 else 1.0
+		var tw := h.create_tween().set_parallel(true)
+		tw.tween_property(h, "global_position", at + Vector2(0.0, dir * sz.y * SPLIT_GAP), t).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(h, "rotation_degrees", dir * SPLIT_SKEW, t)
+		h.set_meta("home", at)
+		h.set_meta("pile", deck_node)
+		halves.append(h)
+	deck_node.self_modulate.a = 0.0   # the pile itself is now the two halves
+	if t > 0.0:
+		await get_tree().create_timer(t).timeout
+	return halves
+
+## Closes the halves back onto the pile and frees them.
+func deck_split_close(halves: Array) -> void:
+	var t := GameState.match_time(SPLIT_CLOSE_TIME)
+	for h in halves:
+		if not is_instance_valid(h):
+			continue
+		var tw: Tween = h.create_tween().set_parallel(true)
+		tw.tween_property(h, "global_position", h.get_meta("home", h.global_position), t).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		tw.tween_property(h, "rotation_degrees", 0.0, t)
+		var pile = h.get_meta("pile", null)
+		tw.chain().tween_callback(func() -> void:
+			if pile != null and is_instance_valid(pile):
+				pile.self_modulate.a = 1.0
+			if is_instance_valid(h):
+				h.queue_free())
+
+## Turns a flying card from its sleeve to its face: squashes it edge-on (meta "flip_x", read by Main._flight_step),
+## swaps the texture at the edge, and opens it again with a slight swell.
+func reveal_flip(img: TextureRect, face: Texture2D) -> void:
+	if img == null or not is_instance_valid(img):
+		return
+	var t := GameState.match_time(REVEAL_FLIP_TIME)
+	if t <= 0.0:
+		img.texture = face
+		img.set_meta("flip_x", 1.0)
+		return
+	print("ISSUE #537 FIX ACTIVE: revealed card turns over as it leaves the pile")
+	var tw := img.create_tween()
+	tw.tween_method(func(v: float) -> void:
+		if not is_instance_valid(img):
+			return
+		if v >= 0.5 and img.texture != face:
+			img.texture = face
+		img.set_meta("flip_x", maxf(absf(cos(v * PI)), 0.02))
+		img.set_meta("flip_swell", 1.0 + REVEAL_FLIP_SWELL * sin(v * PI)), 0.0, 1.0, t).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(img):
+			img.texture = face
+			img.set_meta("flip_x", 1.0)
+			img.set_meta("flip_swell", 1.0))

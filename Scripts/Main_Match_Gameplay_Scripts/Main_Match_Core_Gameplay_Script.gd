@@ -539,6 +539,10 @@ var flight_start_lift: float = -1.0
 ## Consumed by that call. See Match_Flair.gd.
 var flight_land_style: String = ""
 var flight_tuck: Dictionary = {}
+## ISSUE #537: one-shot, consumed by the next animate_card_a_to_b - the deck icon to split open (a search pulls a card
+## out of the middle) and the sleeve a revealed card shows before it turns over. Set via Card_Ops.mark_pile_pull().
+var flight_deck_split: Control = null
+var flight_reveal_back: Texture2D = null
 var match_flair: Node = null
 ## Hand_Drag: a retreat dragged onto a Bench Pokemon already knows its new Active,
 ## so the "choose the new Active" screen is skipped for it.
@@ -2386,7 +2390,44 @@ func _on_stadium_slot_input(event: InputEvent) -> void:
 		return
 	if current_stadium_card == null or _stadium_overlay != null:
 		return
-	_show_stadium_detail()
+	# ISSUE #547: Shift previews the stadium now, so a click USES it: the card is shown like a played
+	# Trainer and asks "Play the effect of X?". A stadium with nothing to use right now ignores the click.
+	_stadium_click_play()
+
+
+## ISSUE #547: re-entry guard - a second click while the yes/no is up does nothing.
+var _stadium_click_busy := false
+
+func _stadium_click_play() -> void:
+	if _stadium_click_busy or not _player_can_act_now() or powers_and_bodies == null:
+		return
+	var actions: Array = powers_and_bodies.stadium_actions_for_player()
+	if actions.is_empty():
+		print("ISSUE #547 FIX ACTIVE: stadium clicked - no usable effect right now (Shift previews it)")
+		return
+	_stadium_click_busy = true
+	var st_name: String = str(current_stadium_card.metadata.get("name", "Stadium"))
+	set_card_showcase_visible(true)
+	var shown := TextureRect.new()
+	shown.set_script(card_display_script)
+	played_trainer_container.add_child(shown)
+	shown.load_card_image(current_stadium_card.uid, card_scales[1], current_stadium_card)
+	var chosen: Dictionary = {}
+	for ability in actions:
+		var label: String = st_name if actions.size() == 1 else str(ability.get("name", st_name))
+		if await pick_yes_no("Play the effect of " + label + "?", "Yes", "No"):
+			chosen = ability
+			break
+		if _should_bail():
+			break
+	for child in played_trainer_container.get_children():
+		played_trainer_container.remove_child(child)
+		child.queue_free()
+	set_card_showcase_visible(false)
+	print("ISSUE #547 FIX ACTIVE: stadium click -> ", "use " + str(chosen.get("name", "")) if not chosen.is_empty() else "declined")
+	if not chosen.is_empty() and not _should_bail():
+		await powers_and_bodies.activate_power(null, chosen)
+	_stadium_click_busy = false
 
 
 ## The stadium at a readable size, with its activatable ability (if any) as a
@@ -2628,6 +2669,15 @@ func _make_bench_power_button(mon: card_object, entry: Dictionary,
 	if usable:
 		btn.pressed.connect(func(): powers_and_bodies.activate_power(mon, ability))
 	return btn
+
+
+## ISSUE #561: while a selection screen is choosing cards (attaching Energy, retreating, an effect's picker)
+## the Power buttons on the bench and the action panel are not drawn at all.
+func _powers_hidden_for_selection() -> bool:
+	var hide: bool = card_selection_mode_enabled or is_pokemon_selection_mode_active()
+	if hide:
+		print("ISSUE #561 FIX ACTIVE: Power buttons hidden during a selection screen")
+	return hide
 
 
 ## ISSUE #218: TRUE only when it is the player's turn and no other screen owns
@@ -2908,7 +2958,7 @@ func _build_action_panel(is_opponent: bool) -> void:
 	var rows: Array = []
 
 	# ── Powers ──
-	if powers_and_bodies != null:
+	if powers_and_bodies != null and not (not is_opponent and _powers_hidden_for_selection()):
 		for entry in powers_and_bodies.printed_powers_for(mon):
 			var ability: Dictionary = entry["ability"]
 			var live: bool = (not is_opponent) and powers_and_bodies.is_power_usable(mon, ability)
@@ -3052,7 +3102,18 @@ func _render_action_rows(holder: Control, rows: Array, is_opponent: bool) -> voi
 	for r in rows:
 		if String(r.get("kind", "")) == "caption":
 			var cap := _make_caption_row(String(r.get("text", "")))
-			col.add_child(cap)
+			# ISSUE #562: the caption breathes up to CAPTION_PULSE_SCALE inside a scrolling (clipping) column, so
+			# at full width its grown edges were cropped. It sits inside a margin that leaves room for the swell.
+			var cap_pad := MarginContainer.new()
+			cap_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			cap_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			for side in ["margin_left", "margin_right"]:
+				cap_pad.add_theme_constant_override(side, CAPTION_PULSE_PAD_X)
+			for side in ["margin_top", "margin_bottom"]:
+				cap_pad.add_theme_constant_override(side, CAPTION_PULSE_PAD_Y)
+			cap_pad.add_child(cap)
+			col.add_child(cap_pad)
+			print("ISSUE #562 FIX ACTIVE: option caption padded for its pulse")
 			_pulse_caption(cap)   # ISSUE #505
 			continue
 		var row_btn := _make_action_row(r, is_opponent)
@@ -3082,6 +3143,9 @@ func _make_caption_row(text: String) -> Control:
 ## answer rows (its width as a share of the row, sweep time, the rest between sweeps, the stagger per row).
 const CAPTION_PULSE_SCALE := 1.06
 const CAPTION_PULSE_HALF := 0.9
+## ISSUE #562 -- TWEAKABLE: room left round the caption so its pulse is never cropped.
+const CAPTION_PULSE_PAD_X := 12
+const CAPTION_PULSE_PAD_Y := 6
 const ROW_GLINT_WIDTH := 0.35
 const ROW_GLINT_SWEEP := 0.7
 const ROW_GLINT_REST := 1.6
@@ -3859,7 +3923,7 @@ func build_pokemon_slot_with_energies_and_hp(card_obj: card_object, card_size: V
 	# without a power puts it.
 	var bench_power_btn: Button = null
 	if not _is_active and show_hp_and_energies and powers_and_bodies != null \
-			and card_obj in player_bench:
+			and card_obj in player_bench and not _powers_hidden_for_selection():   # ISSUE #561
 		var printed: Array = powers_and_bodies.printed_powers_for(card_obj)
 		if not printed.is_empty():
 			bench_power_btn = _make_bench_power_button(card_obj, printed[0], card_size)
@@ -3956,7 +4020,7 @@ func build_pokemon_slot_with_energies_and_hp(card_obj: card_object, card_size: V
 		# ONE BLOCK PER 10 HP, never a bar. Attacks and effects in this game key off
 		# the NUMBER of damage counters, so the blocks are information, not
 		# decoration — see UIKit.make_damage_counters.
-		var blocks := UIKit.make_damage_counters(current_hp, max_hp, true)
+		var blocks := UIKit.make_damage_counters(current_hp, max_hp, true, hp_bonus_of(card_obj))   # ISSUE #548
 		blocks.alignment = BoxContainer.ALIGNMENT_CENTER
 		if show_hp_number:
 			slot.add_child(blocks)
@@ -4075,7 +4139,7 @@ func display_hp_circles_above_align(active_pokemon: card_object, is_opponent: bo
 	hp_grid_container.add_child(hp_label)
 
 	# `false` = the ACTIVE block size (16x27), not the bench's smaller pair.
-	var blocks := UIKit.make_damage_counters(current_hp, max_hp, false)
+	var blocks := UIKit.make_damage_counters(current_hp, max_hp, false, hp_bonus_of(active_pokemon))   # ISSUE #548
 	blocks.alignment = inner_box
 	blocks.custom_minimum_size.x = ACTION_PANEL_W
 	blocks.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -4133,7 +4197,16 @@ func _maybe_animate_hp_deplete(blocks: HBoxContainer, hp_label: Label,
 	var prev: Dictionary = _hp_shown.get(side, {})
 	_hp_shown[side] = {"mon": mon, "hp": current_hp, "damaged": damaged_now, "total": total}
 
-	if prev.is_empty() or prev.get("mon") != mon or int(prev.get("total", -1)) != total:
+	if prev.is_empty() or prev.get("mon") != mon:
+		return
+	# ISSUE #548: the same Pokemon's max HP went UP (Rocket's Hideout, Energy Root...) - the new blocks
+	# pop in and the label counts up, instead of the row just being longer on the next redraw.
+	var total_was: int = int(prev.get("total", total))
+	if total > total_was:
+		print("ISSUE #548 FIX ACTIVE: max HP rose ", total_was * 10, " -> ", max_hp, " - blocks pop in")
+		_pop_new_hp_blocks(blocks, hp_label, total_was, total, int(prev.get("hp", current_hp)), current_hp, max_hp)
+		return
+	if total != total_was:
 		return
 	var damaged_was: int = int(prev.get("damaged", damaged_now))
 	if damaged_now <= damaged_was:
@@ -4181,10 +4254,56 @@ func _paint_hp_block(blocks: HBoxContainer, index: int, is_damaged: bool) -> voi
 	if not (block is Panel):
 		return
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = UITheme.col_a("accent_2", 0.30) if is_damaged else UITheme.col("good")
+	# ISSUE #548: same colours as make_damage_counters, bonus blocks included.
+	sb.bg_color = UIKit.hp_block_colour(index, blocks.get_child_count(), is_damaged,
+		int(blocks.get_meta(UIKit.HP_BONUS_META, 0)))
 	sb.set_corner_radius_all(2)
 	sb.anti_aliasing = true
 	(block as Panel).add_theme_stylebox_override("panel", sb)
+
+
+## ISSUE #548: HP an effect added on top of the printed HP (Rocket's Hideout, Low Pressure System,
+## Energy Root, a +HP match rule). These blocks are tinted cyan-green.
+func hp_bonus_of(mon: card_object) -> int:
+	if mon == null:
+		return 0
+	return maxi(mon.get_max_hp() - int(mon.metadata.get("hp", "0")), 0)
+
+
+## ISSUE #548: TWEAKABLE - how long each new HP block takes to grow in.
+const HP_BLOCK_POP_TIME := 0.18
+
+## The blocks past `total_was` grow in from nothing one after another, and the label counts up.
+## Not awaited: a redraw mid-way frees the row, which every step checks for.
+func _pop_new_hp_blocks(blocks: HBoxContainer, hp_label: Label, total_was: int, total: int,
+		from_hp: int, to_hp: int, max_hp: int) -> void:
+	var step: float = GameState.match_time(HP_BLOCK_STEP)
+	var grow: float = GameState.match_time(HP_BLOCK_POP_TIME)
+	if step <= 0.0 or blocks.get_child_count() < total:
+		return
+	for i in range(total_was, total):
+		var b := blocks.get_child(i) as Control
+		if b != null:
+			b.modulate.a = 0.0
+	if hp_label != null and is_instance_valid(hp_label):
+		hp_label.text = "%d / %d" % [from_hp, total_was * 10]
+	await get_tree().process_frame
+	var n: int = total - total_was
+	for k in range(n):
+		if not is_instance_valid(blocks):
+			return
+		var b := blocks.get_child(total_was + k) as Control
+		if b != null:
+			b.pivot_offset = b.size * 0.5
+			b.scale = Vector2(0.2, 0.2)
+			var tw := b.create_tween().set_parallel(true)
+			tw.tween_property(b, "modulate:a", 1.0, grow)
+			tw.tween_property(b, "scale", Vector2.ONE, grow).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if hp_label != null and is_instance_valid(hp_label):
+			var frac: float = float(k + 1) / float(n)
+			hp_label.text = "%d / %d" % [int(round(lerpf(float(from_hp), float(to_hp), frac))),
+				int(round(lerpf(float(total_was * 10), float(max_hp), frac)))]
+		await get_tree().create_timer(step).timeout
 
 
 # AUDIT 2026-11-24: removed the old attack-button row (show_attack_buttons, _render_attack_page, the MORE pager,
@@ -4485,6 +4604,8 @@ func update_deck_icon(is_opponent: bool) -> void:
 
 	var count_label = widget.get_node("opponent_deck_count_label") if is_opponent else widget.get_node("player_deck_count_label")
 	count_label.text = str(count)
+	if card_ops != null:
+		card_ops.note_deck_order(is_opponent)   # ISSUE #537: tells a search pull from a top-card pull
 
 	# Remove previously stacked sleeve children
 	for child in widget.get_children():
@@ -4995,6 +5116,11 @@ func animate_card_a_to_b(from_node: Control, to_node: Control, animation_speed: 
 	var land_tuck: Dictionary = flight_tuck
 	flight_land_style = ""
 	flight_tuck = {}
+	# ISSUE #537: a card pulled out of a pile - split the deck open / turn a revealed card over (Card_Ops.mark_pile_pull).
+	var split_pile: Control = flight_deck_split
+	var reveal_back: Texture2D = flight_reveal_back
+	flight_deck_split = null
+	flight_reveal_back = null
 	# ISSUE #244: queue behind any flight already in the air.
 	while _anim_in_flight:
 		await get_tree().process_frame
@@ -5051,6 +5177,14 @@ func animate_card_a_to_b(from_node: Control, to_node: Control, animation_speed: 
 	# disappeared behind one for the last third of its journey. Above the bars,
 	# like the hand and the message box already are (#213).
 	card_image.z_index = UIKit.Z_CHROME + 20
+	# ISSUE #537: the deck opens before the card comes out of it; a revealed card leaves showing its sleeve.
+	var split_halves: Array = []
+	if split_pile != null and is_instance_valid(split_pile) and card_fx != null:
+		split_halves = await card_fx.deck_split_open(split_pile, reveal_back if reveal_back != null else card_back_texture)
+	var reveal_face: Texture2D = null
+	if reveal_back != null and card_fx != null and not GameState.is_motion_reduced():
+		reveal_face = card_image.texture
+		card_image.texture = reveal_back
 	add_child(card_image)
 	# CARD SHADOWS: the flying card is lifted off the board - see the tween below.
 	var shadow := CardShadow.attach(card_image)
@@ -5098,6 +5232,10 @@ func animate_card_a_to_b(from_node: Control, to_node: Control, animation_speed: 
 	var base_time: float = clampf(distance / ANIM_PX_PER_SEC, ANIM_MIN_TIME, ANIM_MAX_TIME)
 	var duration = GameState.scaled_duration(base_time * (animation_speed / 0.3),
 		GameState.card_match_animation_speed)
+	if reveal_face != null:
+		card_fx.reveal_flip(card_image, reveal_face)
+	if not split_halves.is_empty():
+		_close_split_later(split_halves, duration * 0.45)
 	# MATCH FLAIR: a landing style flies to its staging spot, then Match_Flair.land() does the rest.
 	var plan: Dictionary = {}
 	if land_style != "" and match_flair != null and not GameState.is_motion_reduced():
@@ -5180,6 +5318,10 @@ func _flight_step(t: float, img: Control, shadow: CardShadow, from_pos: Vector2,
 	var arc: Vector2 = CardShadow.flight_curve(t, start_lift)
 	img.pivot_offset = img.size * 0.5
 	img.scale = Vector2.ONE * (1.0 + CardShadow.FLIGHT_GROW * arc.x)
+	# ISSUE #537: Card_FX.reveal_flip turns the card over mid-flight (edge-on squash + swell).
+	if img.has_meta("flip_x"):
+		var sw: float = float(img.get_meta("flip_swell", 1.0))
+		img.scale = Vector2(img.scale.x * float(img.get_meta("flip_x", 1.0)) * sw, img.scale.y * sw)
 	var at: Vector2 = from_pos.lerp(to_pos, t) + Vector2(0.0, -CardShadow.flight_rise_px(img.size.x) * arc.x)
 	# In the PARENT's space, not via global_position (see Card_FX._sync): with a scale and pivot set,
 	# `position` is the un-scaled top-left, so the card grows about its centre on the path.
@@ -5187,6 +5329,14 @@ func _flight_step(t: float, img: Control, shadow: CardShadow, from_pos: Vector2,
 	img.position = at if (img.top_level or par == null) else par.get_global_transform().affine_inverse() * at
 	if is_instance_valid(shadow):
 		shadow.lift = arc.y
+
+
+## ISSUE #537: the split deck closes once the pulled card is clear of it.
+func _close_split_later(halves: Array, after: float) -> void:
+	if after > 0.0:
+		await get_tree().create_timer(after).timeout
+	if card_fx != null:
+		card_fx.deck_split_close(halves)
 
 
 ## ISSUE #237: drops a moving card behind the board mid-flight.
@@ -7617,8 +7767,13 @@ func draw_card_from_deck(is_opponent: bool, speed_multiplier: float = 1.0) -> ca
 	var deck_icon = opponent_deck_icon if is_opponent else player_deck_icon
 	var back_tex = opponent_card_back_texture if is_opponent else card_back_texture
 	var speed: float = (0.2 if is_opponent else 0.3) * speed_multiplier
+	# ISSUE #537: your own draw leaves the deck face down and turns over on the way to your hand.
+	var draw_tex: Texture2D = back_tex
+	if not is_opponent and card_ops != null:
+		draw_tex = get_card_texture(drawn_card)
+		card_ops.mark_pile_pull(drawn_card, "deck", false, "hand", false, draw_tex)
 	await animate_card_into_hand(drawn_card, is_opponent, deck_icon,
-		{"position": deck_icon.global_position, "size": deck_icon.size}, speed, back_tex)
+		{"position": deck_icon.global_position, "size": deck_icon.size}, speed, draw_tex)
 	note_card_landed_in_hand()   # ISSUE #346
 
 	return drawn_card
@@ -7734,7 +7889,7 @@ func flip_coins_batch(n: int, flipper_is_opponent: bool) -> Array:
 ## launched a moment after the one before - instead of one coin after another. TWEAKABLE.
 const COIN_GROUP_GAP := 36.0          # px between two coins' edges
 const COIN_GROUP_MAX_WIDTH := 1500.0  # the row shrinks its coins to fit this
-const COIN_GROUP_STAGGER := 0.12      # s between one coin's launch and the next (scaled by match speed)
+const COIN_GROUP_STAGGER := 0.24      # s between one coin's launch and the next (scaled by match speed). ISSUE #529: doubled from 0.12
 const COIN_GROUP_HOLD := 0.7          # s the landed row stays up before it clears
 
 ## One coin's result: match rule override, CPU-foreseen future, or a fair roll. Counts the flip for medals
@@ -7768,6 +7923,7 @@ func _flip_coin_group(n: int, flipper_is_opponent: bool) -> Array:
 	var flip_count := 12
 	var total_time = flip_count * half_flip_time * 1.5
 	var stagger: float = GameState.match_time(COIN_GROUP_STAGGER)
+	print("ISSUE #529 FIX ACTIVE: coins land ", stagger, "s apart")
 	var rects: Array = []
 	var sparkles: Array = []
 	var last_tween: Tween = null
@@ -8136,6 +8292,8 @@ func take_prize_card(card: card_object, is_opponent: bool, from_rect: Dictionary
 
 	display_prize_cards(is_opponent)
 
+	if card_ops != null:
+		card_ops.mark_pile_pull(card, "prize", is_opponent, "hand", is_opponent, card_texture)   # ISSUE #537: your Prize turns over
 	await animate_card_into_hand(card, is_opponent, prize_container, prize_from, 0.3, card_texture)
 	note_card_landed_in_hand()   # ISSUE #346
 
@@ -11317,6 +11475,10 @@ func get_all_basic_pokemon(card_array: Array) -> Array:
 # hand evolution, CPU evolution and deck-search trainer goes through - knows about the alternates.
 # NOTE this is deliberately NOT given to Rocket's Scizor ex, which only ever evolves from Rocket's
 # Scyther ex.
+## ISSUE #543: a Pokémon's name for evolution purposes - the Delta Species "δ" mark dropped.
+static func evo_plain_name(n: String) -> String:
+	return n.replace(" δ", "").replace("δ", "").strip_edges()
+
 func can_evolve_from(evolving_pokemon: card_object, base_pokemon: card_object) -> bool:
 	# OLD ISSUE 305: a Shapeshifted Brock's Ninetales "can't evolve" (its name is now the form's name)
 	if base_pokemon.shapeshift_form_card != null:
@@ -11327,6 +11489,15 @@ func can_evolve_from(evolving_pokemon: card_object, base_pokemon: card_object) -
 	for alt in evolving_pokemon.metadata.get("evolvesFromAlso", []):
 		if str(alt) == base_name:
 			return true
+	# ISSUE #543: "δ" is not part of a Pokémon's name for evolving (Holon rules) - Gloom δ ("Evolves from Oddish")
+	# goes on Oddish δ, and a plain Gloom on Oddish δ too.
+	var base_plain: String = evo_plain_name(base_name)
+	if base_plain != base_name or evo_plain_name(evolving_pokemon.metadata.get("evolvesFrom", "")) != evolving_pokemon.metadata.get("evolvesFrom", ""):
+		if evo_plain_name(evolving_pokemon.metadata.get("evolvesFrom", "")) == base_plain and base_plain != "":
+			return true
+		for alt in evolving_pokemon.metadata.get("evolvesFromAlso", []):
+			if evo_plain_name(str(alt)) == base_plain:
+				return true
 	# 2026-11-21 BABY POKÉMON (Neo rule): a Baby evolves into the Basic Pokémon its card names ("evolvesTo": Pichu ->
 	# Pikachu, Tyrogue -> Hitmonlee / Hitmonchan / Hitmontop). That Basic can still be put on the Bench as normal.
 	if "Baby" in base_pokemon.metadata.get("subtypes", []) and not ("Baby" in evolving_pokemon.metadata.get("subtypes", [])) \
@@ -12528,7 +12699,19 @@ func cancel_button_pressed_hide_selection_mode() -> void:
 		# side the player did not call.
 		if tutorial.forces_opponent_first():
 			coin_future.push_front(not called_heads)
-		var who_starts = (await flip_coin(false, false, false)) == called_heads   # opening toss: not luck (user 2026-11-22)
+		var won_toss: bool = (await flip_coin(false, false, false)) == called_heads   # opening toss: not luck (user 2026-11-22)
+		# ISSUE #556: the toss WINNER chooses first or second (the tutorials keep the opponent going first).
+		var who_starts: bool = won_toss
+		if not tutorial.forces_opponent_first() and not _should_bail():
+			if won_toss:
+				print("ISSUE #556 FIX ACTIVE: player won the toss - choosing first or second")
+				who_starts = await pick_yes_no("You won the coin toss!\nDo you want to go first or second?", "First", "Second")
+			else:
+				var cpu_first: bool = cpu_ai.cpu_choose_go_first()
+				who_starts = not cpu_first
+				# ISSUE #559: no extra "Opponent won the coin toss..." line - straight to who is going first.
+				print("ISSUE #559 FIX ACTIVE: CPU's first/second choice goes straight to the turn message")
+			if _should_bail(): return
 
 		if who_starts:
 			await show_message("You are going first!")
@@ -13279,6 +13462,11 @@ func _process(_delta: float) -> void:
 		_last_anim_busy_ms = Time.get_ticks_msec()
 	_watch_hp_changes()
 	league_stats.poll(self)
+	# ISSUE #553: headers are set from upper-cased card names in many places; Δ (capital delta) draws
+	# as a triangle, so swap it back to the Delta Species δ wherever it lands.
+	if header_label != null and String(header_label.text).contains("Δ"):
+		header_label.text = String(header_label.text).replace("Δ", "δ")
+		print("ISSUE #553 FIX ACTIVE: header delta restored to δ")
 	# DEV: hold Ctrl to see the opponent's hand + Prize cards. Polled (not an input event) so it works at any moment —
 	# the CPU's turn, message boxes, input blockers, card previews — and alt-tab can't strand it.
 	if DebugMode.is_enabled() and GameState.autotest == null:
@@ -13303,11 +13491,33 @@ func _process(_delta: float) -> void:
 # through for a frame. Releasing the key is the only thing that closes the preview.
 func _refresh_card_zoom() -> void:
 	var card_node := _get_hovered_card_node()
+	if card_node == null:
+		# ISSUE #547: the Stadium is a plain TextureRect, not a CardDisplay, so the hit test never saw it.
+		var st := _hovered_stadium_image()
+		if st != null and not _stadium_zoomed:
+			print("ISSUE #547 FIX ACTIVE: Shift preview on the stadium")
+			_stadium_zoomed = true
+			_open_card_zoom(st, str(current_stadium_card.uid))
+		return
 	if card_node == zoomed_card_node:
 		return
-	if card_node == null:
-		return
+	_stadium_zoomed = false
 	_show_card_zoom(card_node)
+
+
+## ISSUE #547: TRUE while the Shift preview is showing the Stadium.
+var _stadium_zoomed := false
+
+## The stadium image under the mouse (or the board cursor on it), else null.
+func _hovered_stadium_image() -> TextureRect:
+	if current_stadium_card == null:
+		return null
+	var img := get_node_or_null("CARD_COLLECTIONS/stadium_card/stadium_card_image") as TextureRect
+	if img == null or not img.is_visible_in_tree():
+		return null
+	if img.get_global_rect().has_point(get_global_mouse_position()):
+		return img
+	return null
 
 
 # Returns the card display under the mouse, or null if there isn't one the player may see.
@@ -13384,8 +13594,11 @@ func _show_card_zoom(card_node: CardDisplay) -> void:
 	# Claimed before anything can fail below. _process re-runs this every frame while the key is
 	# held, so a card whose data is missing would otherwise re-fail — and re-log — forever.
 	zoomed_card_node = card_node
+	_open_card_zoom(card_node, str(card_node.card_uid))
 
-	var uid := str(card_node.card_uid)
+
+## The preview overlay for any card image on the board (a CardDisplay, or the Stadium - ISSUE #547).
+func _open_card_zoom(card_node: TextureRect, uid: String) -> void:
 	if uid.split("-").size() != 2:
 		return
 
@@ -13420,6 +13633,7 @@ func _hide_card_zoom() -> void:
 		return
 	is_zoomed = false
 	zoomed_card_node = null
+	_stadium_zoomed = false   # ISSUE #547
 	# The panel plays its close animation and frees the overlay itself.
 	if detail_panel != null and is_instance_valid(detail_panel):
 		detail_panel.close_and_free()

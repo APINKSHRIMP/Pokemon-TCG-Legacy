@@ -1,6 +1,11 @@
 class_name MatchTransition
 extends CanvasLayer
 
+## ISSUE #536: the opponent's League Rank stars on the VS screen. TWEAKABLE.
+const RANK_STAR_D := 30.0
+const RANK_STAR_GAP := 6.0
+const _Stars := preload("res://Scripts/Global_Scripts/Difficulty_Stars.gd")
+
 # ============================================================
 # MATCH TRANSITION - one unbroken flow from "Yes" to the opening hand
 # ============================================================
@@ -506,17 +511,24 @@ func _build_stage() -> void:
 	if GameState.league_active():
 		var opp_rank: int = League.opponent_rank(str(_opponent_data.get("name", GameState.current_opponent_name)))
 		var dl: Label = _frame.opponent.deck_label
-		var rank_label := Label.new()
-		rank_label.text = "LEAGUE RANK %d" % opp_rank
-		rank_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		rank_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		rank_label.add_theme_font_override("font", UITheme.font_at(UITheme.FONT_MONO_MEDIUM))
-		rank_label.add_theme_font_size_override("font_size", BattleFrame.DECK_FONT)
-		rank_label.add_theme_constant_override("font_spacing_glyph", int(round(BattleFrame.DECK_TRACK_EM * float(BattleFrame.DECK_FONT))))
-		rank_label.add_theme_color_override("font_color", UITheme.col("accent"))
-		rank_label.position = dl.position + Vector2(0.0, dl.size.y + 4.0)
-		rank_label.size = dl.size
-		_frame.opponent.name_anim.add_child(rank_label)
+		# ISSUE #536: as STARS (the same gold / secret orange-red-purple row as the challenge box), not "LEAGUE RANK n".
+		var rank_row := Control.new()
+		rank_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rank_row.position = dl.position + Vector2(0.0, dl.size.y + 6.0)
+		rank_row.size = Vector2(dl.size.x, RANK_STAR_D)
+		rank_row.draw.connect(func() -> void:
+			var shown: int = maxi(_Stars.NORMAL_STARS, opp_rank)
+			var total: float = RANK_STAR_D * shown + RANK_STAR_GAP * (shown - 1)
+			var x0: float = (rank_row.size.x - total) * 0.5
+			for n in range(shown):
+				var c := Vector2(x0 + n * (RANK_STAR_D + RANK_STAR_GAP) + RANK_STAR_D * 0.5, RANK_STAR_D * 0.5)
+				var pts: PackedVector2Array = _Stars.star_points(c, RANK_STAR_D * 0.5)
+				rank_row.draw_colored_polygon(pts, _Stars.colour_for(n + 1) if n < opp_rank else _Stars.EMPTY)
+				var ol := pts.duplicate()
+				ol.append(pts[0])
+				rank_row.draw_polyline(ol, _Stars.OUTLINE, 2.0, true))
+		_frame.opponent.name_anim.add_child(rank_row)
+		print("ISSUE #536 FIX ACTIVE: opponent League Rank drawn as ", opp_rank, " stars")
 		print("ISSUE #518 FIX ACTIVE: VS screen shows opponent League Rank ", opp_rank)
 
 	# The deck names leave the name blocks: they stay on screen after the names go.

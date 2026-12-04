@@ -42,12 +42,14 @@ func fly_card(card: card_object, from_zone: String, to_zone: String, side_from: 
 			var hand_tex: Texture2D = tex
 			if to_opp and main.hide_hidden_cards:
 				hand_tex = main.opponent_card_back_texture
+			mark_pile_pull(card, from_zone, side_from, to_zone, to_opp, hand_tex)   # ISSUE #537
 			await main.animate_card_into_hand(card, to_opp, from_node, src["rect"], speed, hand_tex)
 			return
 	var dst := _zone_rect(card, to_zone, to_opp, {}, false)
 	var to_node: Control = dst["node"]
 	if to_node == null or not is_instance_valid(to_node):
 		return
+	mark_pile_pull(card, from_zone, side_from, to_zone, to_opp, tex)   # ISSUE #537
 	var r_from: Dictionary = src["rect"]
 	var r_to: Dictionary = dst["rect"]
 	# A Pokemon landing in play is already drawn there (the caller redrew the board): hide it until it lands.
@@ -65,6 +67,66 @@ func fly_card(card: card_object, from_zone: String, to_zone: String, side_from: 
 		r_to.get("position", main._ANIM_POS_SENTINEL), false, r_from.get("position", main._ANIM_POS_SENTINEL))
 	if landed != null and is_instance_valid(landed):
 		landed.modulate.a = 1.0
+
+
+## ISSUE #537: the deck order as last drawn on screen, per side (false = player). Card_Ops.note_deck_order is called
+## by Main.update_deck_icon, so a card pulled out can be told apart from one taken off the top.
+var _deck_seen: Dictionary = {false: [], true: []}
+
+func note_deck_order(side_opp: bool) -> void:
+	_deck_seen[side_opp] = (main.opponent_deck if side_opp else main.player_deck).duplicate()
+
+
+## ISSUE #537: TRUE when `card` came from INSIDE the deck rather than off its top - some card that was above it when
+## the deck was last drawn is still in the deck. Milling / drawing the top N never counts; a search does.
+func _pulled_from_inside(card: card_object, side_opp: bool) -> bool:
+	var seen: Array = _deck_seen.get(side_opp, [])
+	var idx: int = seen.find(card)
+	if idx <= 0:
+		return false
+	var deck: Array = main.opponent_deck if side_opp else main.player_deck
+	for i in idx:
+		if seen[i] in deck:
+			return true
+	return false
+
+
+## ISSUE #537: THE ONE PLACE a pile pull is dressed up. Sets Main's one-shot flight flags for the next flight:
+##   - the deck splits open when the card is pulled from inside it (a search), not when it comes off the top;
+##   - a card leaving a HIDDEN zone (deck, Prize) that the player gets to see (`tex` is its face) starts as the
+##     owner's sleeve and turns over as it moves.
+## fly_card calls it for every flight; Main's draw / Prize paths and the direct deck-search flights call it too.
+func mark_pile_pull(card: card_object, from_zone: String, side_from: bool, to_zone: String, to_opp: bool, tex: Texture2D) -> void:
+	if card == null or not (from_zone in ["deck", "prize"]):
+		return
+	var back: Texture2D = main.opponent_card_back_texture if side_from else main.card_back_texture
+	if from_zone == "deck" and _pulled_from_inside(card, side_from):
+		main.flight_deck_split = main.opponent_deck_icon if side_from else main.player_deck_icon
+		print("ISSUE #537 FIX ACTIVE: ", card.metadata.get("name", ""), " pulled from inside the deck -> split")
+	if tex != null and tex != back and tex != main.opponent_card_back_texture and tex != main.card_back_texture:
+		main.flight_reveal_back = back
+
+
+## ISSUE #537: an Evolution (or any card) that goes straight from a pile / hand ONTO a Pokemon in play (Team Aqua/Magma
+## Belt, Wally's Training, Rare Candy from the deck, evolve-from-deck attacks...) flies from where it really was - out of
+## the split deck, turning over, or off the discard pile - and slams down on `target`. Call it BEFORE the card leaves
+## its array (`from_rect` for a hand card: capture_rect). Purely visual.
+func fly_onto_pokemon(card: card_object, from_zone: String, side_opp: bool, target: card_object, from_rect: Dictionary = {}) -> void:
+	if card == null or target == null or main._should_bail():
+		return
+	var src := _zone_rect(card, from_zone, side_opp, from_rect, true)
+	var loc: Dictionary = main.get_pokemon_screen_location(target)
+	if loc.is_empty():
+		return
+	var to_node: Control = main.opponent_active_container if side_opp else main.player_active_container
+	var tex: Texture2D = main.get_card_texture(card)
+	print("ISSUE #537 FIX ACTIVE: ", card.metadata.get("name", ""), " flies from the ", from_zone, " onto ", target.metadata.get("name", ""))
+	mark_pile_pull(card, from_zone, side_opp, "play", side_opp, tex)
+	main.flight_land_style = "slam"
+	var r_from: Dictionary = src["rect"]
+	await main.animate_card_a_to_b(src["node"] if src["node"] != null else to_node, to_node, FLY_SPEED, tex,
+		r_from.get("size", main.card_scales[10]), loc["size"], loc["position"], false,
+		r_from.get("position", main._ANIM_POS_SENTINEL))
 
 
 ## AUDIT 2026-11-17: a Pokemon in play leaving the board (to the hand, deck, discard...). Call it BEFORE the arrays
@@ -811,84 +873,92 @@ func heal_pokemon(pokemon: card_object, amount: int, is_opponent: bool) -> void:
 
 # ── Status Conditions ─────────────────────────────────────────────────────────────────────
 
-# Apply a named status condition to a pokemon and refresh its status icons.
-func apply_status(pokemon: card_object, status: String, is_opponent: bool) -> void:
+# ISSUE #557: every "this Special Condition can't land" rule apply_status() obeys, as one question, so the CPU can
+# ask it BEFORE attacking (an attack whose only effect is a blocked / already-present status is a wasted turn).
+func status_would_be_blocked(pokemon: card_object, status: String, is_opponent: bool) -> bool:
 	# MATCH EFFECT: no_status_effects — special conditions cannot be applied
 	if main.match_effects.status_blocked(is_opponent) and status != "":
-		return
+		return true
 	# NEO4 Flash Touch (Light Ledian): immune to special conditions while Active
 	if pokemon != null and pokemon.neo4_immune_to_status and status != "":
-		return
+		return true
 	# OLD ISSUE 317: Pollen Shield ("can't become affected by a Special Condition"), and an attack's Special
 	# Condition never lands on a Pokémon protected from that attack's effects (Agility, Transparency, Light Wave).
 	if pokemon != null and status != "":
 		if pokemon.has_effect("status_immune"):
-			return
+			return true
 		var ae = main.attack_effects
 		if ae != null and ae.is_attack_in_progress() and pokemon != ae.current_attacker \
 				and pokemon.is_owner_opp(main) != ae.current_attacker_is_opponent and ae.is_protected_from_effects(pokemon):
-			return
+			return true
 	# OLD ISSUE 304: Clefairy Doll / Mysterious Fossil "can't be Asleep, Confused, Paralyzed, or Poisoned",
 	# and Snorlax's Thick Skinned ("can't become Asleep, Confused, Paralyzed, or Poisoned"). Both were
 	# only checked in Main.apply_status_effect, so every effect that goes through THIS function (Strange
 	# Powder, Long-Distance Hypnosis, Pollen Stench, Sleep!, Petal Whirlwind...) ignored them.
 	if pokemon != null and status != "" and pokemon.is_bench_token:
-		return
+		return true
 	if pokemon != null and status in ["Asleep", "Confused", "Paralyzed", "Poisoned", "Toxic"] and pokemon.has_ability("Thick Skinned"):
 		if not pokemon.is_status_blocked() and not main.powers_and_bodies.is_power_blocked(pokemon):
-			return
+			return true
 	# EX16 Sidney's Stadium (ex16-82): each player's Darkness Pokemon can't be Asleep, Confused, or Paralyzed.
 	if pokemon != null and status in ["Asleep", "Confused", "Paralyzed"] and main.is_stadium_in_play(StadiumIds.SIDNEYS_STADIUM):
 		if "Darkness" in pokemon.get_effective_types():
-			return
+			return true
 	# ECARD2 Poison Resistance (Scizor): can't be Poisoned (Toxic counts as Poisoned here too)
 	if pokemon != null and (status == "Poisoned" or status == "Toxic") and not main.powers_and_bodies.is_power_blocked(pokemon):
 		if pokemon.has_ability("Poison Resistance"):
-			return
+			return true
 	# ECARD3 Immunity (Machamp): prevents all Special Conditions from opponent's attacks
 	if pokemon != null and status != "" and not main.powers_and_bodies.is_power_blocked(pokemon):
 		if pokemon.has_ability("Immunity"):
-			return
+			return true
 	# EX1 Protective Dust (Dustox): card text prevents ALL non-damage attack effects, simplified
 	# here to blocking Special Condition application — the same scope as Immunity/Poison
 	# Resistance above, which this codebase already treats as the standard depth for this class
 	# of "prevent effects from attacks" ability.
 	if pokemon != null and status != "" and not main.powers_and_bodies.is_power_blocked(pokemon):
 		if pokemon.has_ability("Protective Dust"):
-			return
+			return true
 	# EX3 Thick Skin (Roselia ex3-9): can't be affected by any Special Conditions
 	if pokemon != null and status != "" and not main.powers_and_bodies.is_power_blocked(pokemon):
 		if pokemon.has_ability("Thick Skin"):
-			return
+			return true
 	# EX5 Crystal Body (Regice ex ex5-97): prevents all effects of attacks except damage. Handled at
 	# the same scope as the rest of this ability class (Immunity / Thick Skin / Protective Dust) —
 	# the engine models "prevent non-damage attack effects" as blocking Special Condition application,
 	# which is the only non-damage attack effect surfaced through this central gate.
 	if pokemon != null and status != "" and main.powers_and_bodies.has_ex5_crystal_body(pokemon):
-		return
+		return true
 	# EX7 immunity bodies: Insomnia (no Asleep), Dark and Clear / Darkness Veil (all, while Darkness
 	# attached), Holy Shield (effects from a "Dark"-named attacker).
 	if pokemon != null and status != "" and main.powers_and_bodies.ex7_blocks_status(pokemon, status):
-		return
+		return true
 	# EX8 immunity bodies: Self-control (no Paralysis), Carefree (no Confusion), Dragon Aura (all
 	# non-damage effects while basic Fire + basic Lightning are attached).
 	if pokemon != null and status != "" and main.powers_and_bodies.ex8_blocks_status(pokemon, status):
-		return
+		return true
 	# EX9 immunity bodies: Magma Armor (no Asleep/Paralysis), Green Essence (your Active with Grass
 	# Energy can't get any Special Condition while a Sceptile with Green Essence is in play).
 	if pokemon != null and status != "" and main.powers_and_bodies.ex9_blocks_status(pokemon, status):
-		return
+		return true
 	# EX11 Holon Energy immunity: Holon Energy GL + basic Grass ("can't be affected by any Special
 	# Conditions"), or Holon Energy WP + basic Water ("prevent all effects, excluding damage, done by
 	# your opponent" — modeled here as blocking Special Conditions, the same scope as Crystal Body above).
 	if pokemon != null and status != "" and main.special_energy_effects.ex11_holon_status_immune(pokemon):
-		return
+		return true
 	# EX13 Clear Body (Regice/Regirock/Registeel): can't be affected by any Special Conditions.
 	if pokemon != null and status != "" and main.powers_and_bodies.ex13_blocks_status(pokemon, status):
-		return
+		return true
 	# POP Reactive Barrier (Mew pop4-4): while React Energy is attached, prevent Special Conditions
 	# from opponent attacks — the "prevent all effects, excluding damage" class (same scope as Crystal Body).
 	if pokemon != null and status != "" and main.powers_and_bodies.pop_blocks_status(pokemon):
+		return true
+	return false
+
+
+# Apply a named status condition to a pokemon and refresh its status icons.
+func apply_status(pokemon: card_object, status: String, is_opponent: bool) -> void:
+	if status_would_be_blocked(pokemon, status, is_opponent):
 		return
 	match status:
 		"Poisoned":

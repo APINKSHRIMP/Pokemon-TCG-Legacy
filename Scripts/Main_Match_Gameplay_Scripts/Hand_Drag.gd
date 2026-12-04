@@ -650,7 +650,10 @@ func trainer_drop_ok(card: card_object, mon: card_object) -> bool:
 	if kind == "bench" and mon not in main.player_bench:
 		return false
 	var text := _trainer_text(card)
-	if "damage counter" in text and ("remove" in text or "heal" in text) and mon.current_hp >= mon.get_max_hp():
+	# ISSUE #550: a Pokémon Tool's text ("...remove 2 damage counters and discard Berry") describes what it
+	# does LATER - a Berry is attached to a healthy Pokémon on purpose, so the full-HP rule is for heals only.
+	var is_tool: bool = "Pokémon Tool" in card.metadata.get("subtypes", []) or main.trainer_effects.is_attached_trainer(card)
+	if not is_tool and "damage counter" in text and ("remove" in text or "heal" in text) and mon.current_hp >= mon.get_max_hp():
 		return false
 	if "discard" in text and "energy card attached to" in text and mon.attached_energies.is_empty():
 		return false

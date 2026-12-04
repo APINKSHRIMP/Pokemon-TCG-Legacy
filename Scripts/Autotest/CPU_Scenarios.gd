@@ -716,3 +716,195 @@ func sc_fresh_from_hand_resets_damage() -> void:
 	k.current_hp = 10
 	m._fresh_from_hand(k)
 	check("A damaged card from the hand arrives at full HP", k.current_hp == k.get_max_hp(), "%d/%d" % [k.current_hp, k.get_max_hp()])
+
+# ── ISSUE #557: 0 damage after everything AND no effect that would land = don't attack ────────────────────────────────
+func sc_useless_attack_skipped() -> void:
+	cpu_active(mon("base1-47", ["base1-97"]))   # Diglett, 1 Fighting: Dig 10
+	cpu_bench(mon("base1-46"))
+	foe(mon("base1-57"))                        # Pidgey: Fighting resistance -30 -> Dig does 0
+	var a := dry_attack()
+	check("Dig into Pidgey's -30 Fighting resistance (0 damage, no effect) -> no attack", a == "", a)
+	_reset()
+	cpu_active(mon("base1-47", ["base1-97"]))
+	cpu_bench(mon("base1-46"))
+	foe(mon("base1-58"))                        # Pikachu: no resistance
+	a = dry_attack()
+	check("Dig into Pikachu still attacks", a == "Dig", a)
+	_reset()
+	cpu_active(mon("base3-46", ["base1-99"]))   # Ekans, 1 Grass: Spit Poison (0 damage, flip -> Poisoned)
+	cpu_bench(mon("base1-46"))
+	var p := foe(mon("base1-58"))
+	a = dry_attack()
+	check("Spit Poison on a healthy Pikachu -> used", a == "Spit Poison", a)
+	_reset()
+	cpu_active(mon("base3-46", ["base1-99"]))
+	cpu_bench(mon("base1-46"))
+	p = foe(mon("base1-58"))
+	p.is_poisoned = true
+	p.poison_damage = 10
+	a = dry_attack()
+	check("Spit Poison on an already Poisoned Pikachu (0 damage, nothing new) -> no attack", a == "", a)
+
+# ── ISSUE #558: Baltoy (Psychic) into Latias δ's -30 Psychic Resistance only scratches it on 2 heads -> walled ──────────
+func sc_baltoy_walled_by_latias() -> void:
+	cpu_active(mon("ex13-59", ["ex13-109", "ex13-107"]))   # Baltoy: Ram 10, Doubleslap 20x2 coins (Psychic + Water)
+	var odd := cpu_bench(mon("ex13-73", ["ex13-109"]))       # Oddish δ: Tackle 10 (Colorless)
+	foe(mon("ex13-21", ["ex13-110"]))                         # Latias δ 70, Psychic Resistance -30
+	var t = ai._cpu_walled_retreat_target()
+	check("Baltoy walled by Latias δ -> retreats into Oddish δ", t == odd, str(t.metadata.get("name", "") if t != null else "none"))
+
+# ── ISSUE #543: δ isn't part of the name for evolving ────────────────────────────────────────────────────────────────
+func sc_delta_evolves_from_delta() -> void:
+	var oddish_d := c("ex13-73")
+	var ok: bool = m.can_evolve_from(c("ex13-42"), oddish_d)
+	check("Gloom δ (Evolves from Oddish) can go on Oddish δ", ok, str(ok))
+
+# ── ISSUE #528: the Pokémon promoted after a KO is not one the CPU would Switch straight back out ──────────────────────
+func sc_promote_not_switched_out() -> void:
+	cpu_bench(mon("base2-5", ["base1-97"]))                  # Kangaskhan, 1 Energy: Fetch only
+	var chan := cpu_bench(mon("base1-7", ["base1-97"]))      # Hitmonchan, 1 Fighting: Jab 20
+	foe(mon("base1-63", [], 10))                              # Squirtle 30/40
+	m.opponent_active_pokemon = null
+	var pick = ai.pick_best_bench_replacement(m.opponent_bench, m.player_active_pokemon, ai.build_cpu_evaluation())
+	var again = ai._cpu_replacement_swap_target(pick)
+	check("Promoted Pokémon would not be swapped out next turn", again == null or again == pick, "%s -> %s" % [pick.metadata.get("name", ""), again.metadata.get("name", "") if again != null else "stay"])
+	check("...and it's Hitmonchan", pick == chan, pick.metadata.get("name", ""))
+
+# ── ISSUE #539: Switch waits while the Active can evolve from the hand ───────────────────────────────────────────────
+func sc_evolve_before_switch() -> void:
+	cpu_active(mon("base1-42", ["base1-102", "base1-102"]))    # Wartortle
+	cpu_bench(mon("base1-7", ["base1-97"]))
+	foe(mon("base1-58"))
+	m.opponent_active_pokemon.placed_on_field_this_turn = false
+	hand(["base1-2", "base1-95"])                               # Blastoise + Switch
+	check("Wartortle with Blastoise in hand -> evolve first", ai._cpu_active_evolves_from_hand(), "")
+	check("...so Switch scores 0 now", ai._cpu_score_switch() <= 0.0, str(ai._cpu_score_switch()))
+
+# ── ISSUE #540: a 3-Energy retreat isn't paid while the Active hits hard right now ──────────────────────────────────
+func sc_heavy_retreat_kept_in() -> void:
+	cpu_active(mon("base1-2", ["base1-102", "base1-102", "base1-102"], 40))   # Blastoise 60/100, 3 Water, retreat 3
+	cpu_bench(mon("base1-63", ["base1-102"]))
+	foe(mon("base1-6", ["base1-102", "base1-102", "base1-102"], 40))          # Gyarados 60/100
+	var ok: bool = ai.is_retreat_cost_worthwhile(ai.build_cpu_evaluation())
+	check("Blastoise (Hydro Pump 40) into a 60 HP Gyarados -> doesn't pay 3 Energy to retreat", not ok, str(ok))
+
+# ── ISSUE #532: Energy-starved Active + next card not an Energy -> Professor Oak even with Stage 2s held ─────────────
+func sc_oak_when_energy_starved() -> void:
+	cpu_active(mon("base1-52"))                                  # Machop, no Energy
+	foe(mon("base1-58", ["base1-100"]))
+	hand(["base1-88", "base1-8", "base1-8"])                     # Professor Oak + 2 Machamp
+	deck(["base1-58"], "base1-58", 25)                           # no Energy on top
+	var s: float = ai.cpu_score_trainer_for_play(find(m.opponent_hand, "Professor Oak"))
+	check("Starved Machop, top card no Energy -> Oak played", s > ai.CPU_TRAINER_PLAY_THRESHOLD, "score %d" % s)
+	_reset()
+	cpu_active(mon("base1-52"))
+	foe(mon("base1-58", ["base1-100"]))
+	hand(["base1-88", "base1-8", "base1-8"])
+	deck(["base1-97"], "base1-58", 25)                           # a Fighting Energy is next
+	ai.cpu_trainer_phase = "mid"
+	check("...but not when the next card is an Energy", not ai._cpu_energy_starved(), "")
+
+# ── ISSUE #555: Energy Search is played on sight unless the deck is thin ─────────────────────────────────────────────
+func sc_energy_search_rule() -> void:
+	cpu_active(mon("base1-58", ["base1-100"]))                  # Pikachu, ready (Gnaw)
+	foe(mon("base1-63"))
+	hand(["base1-91", "base1-100"])                              # Bill + a Lightning in hand (the scorer is asked directly)
+	deck(["base1-100"], "base1-58", 64)                          # 65 cards, 6 Prizes -> always
+	var s1: float = ai._cpu_score_energy_fetch(1, false)
+	deck(["base1-100"], "base1-58", 19)                          # 20 cards, 6 Prizes, not needed -> hold
+	var s2: float = ai._cpu_score_energy_fetch(1, false)
+	check("Energy Search: big deck -> play, thin deck & not needed -> hold", s1 > ai.CPU_TRAINER_PLAY_THRESHOLD and s2 < 0.0, "%d / %d" % [s1, s2])
+
+# ── ISSUE #550: a Berry (Pokémon Tool) can be dropped straight onto a full-HP Pokémon ────────────────────────────────
+func sc_berry_drop_on_full_hp() -> void:
+	var pika := foe(mon("base1-58"))                             # full HP
+	var hd = m.hand_drag
+	if hd == null:
+		hd = load("res://Scripts/Main_Match_Gameplay_Scripts/Hand_Drag.gd").new()
+		hd.main = m
+	check("Berry may be dropped on a full-HP Pikachu", hd.trainer_drop_ok(c("neo1-99"), pika), "")
+	check("...Potion still may not", not hd.trainer_drop_ok(c("base1-94"), pika), "")
+
+# ── ISSUE #548: effect-granted HP is counted and drawn in its own tint ──────────────────────────────────────────────
+func sc_bonus_hp_blocks() -> void:
+	var p := foe(mon("base1-58"))                                # Pikachu 40
+	p.max_hp_override = 60
+	p.current_hp = 60
+	check("+20 HP from an effect -> bonus 20", m.hp_bonus_of(p) == 20, str(m.hp_bonus_of(p)))
+	var row: HBoxContainer = UIKit.make_damage_counters(60, 60, false, 20)
+	check("...row tags its last 2 blocks as bonus", int(row.get_meta(UIKit.HP_BONUS_META, 0)) == 2, "")
+	check("...bonus fill differs from base fill", UIKit.hp_block_colour(5, 6, false, 2) != UIKit.hp_block_colour(0, 6, false, 2), "")
+	row.free()
+
+# ── ISSUE #542: a once-a-turn Power already used greys out; an any-number-of-times Power doesn't ─────────────────────
+func sc_used_power_greys_out() -> void:
+	var veno := foe(mon("base2-13"))                             # Venomoth - Shift, once during your turn
+	var shift: Dictionary = veno.metadata.get("abilities", [])[0]
+	var before: bool = m.powers_and_bodies.is_power_usable(veno, shift)
+	veno.power_used_this_turn = true
+	check("Shift usable, then greyed once used", before and not m.powers_and_bodies.is_power_usable(veno, shift), "")
+	var blas := foe(mon("base1-2"))                              # Blastoise - Rain Dance, as often as you like
+	blas.power_used_this_turn = true
+	var rd: Dictionary = blas.metadata.get("abilities", [])[0]
+	check("...Rain Dance stays usable", m.powers_and_bodies.is_power_usable(blas, rd), "")
+
+# ── ISSUE #556: the CPU picks first or second when it wins the opening toss ──────────────────────────────────────────
+func sc_cpu_first_or_second() -> void:
+	cpu_active(mon("base1-52"))                                  # Machop: Low Kick 20 for one Energy (x2 into Pikachu)
+	foe(mon("base1-58"))
+	check("Machop into Pikachu -> go SECOND and hit first", not ai.cpu_choose_go_first(), "")
+	_reset()
+	cpu_active(mon("base1-2"))                                   # Blastoise: nothing for one Energy
+	foe(mon("base1-63"))
+	check("Blastoise (no 1-Energy attack) -> go FIRST", ai.cpu_choose_go_first(), "")
+	_reset()
+	cpu_active(mon("base1-52"))
+	foe(mon("base1-58"))
+	hand(["base1-75", "base1-75"])                               # two Lass
+	check("...two Lass in hand -> go FIRST to disrupt", ai.cpu_choose_go_first(), "")
+
+# ── ISSUE #564: Professor Elm's Training Method fetches the missing middle stage ──────────────────────────────────────
+func sc_elm_fetches_middle_stage() -> void:
+	cpu_active(mon("neo1-81", ["base1-102"]))                    # Totodile
+	cpu_bench(mon("neo1-80"))                                    # Totodile
+	foe(mon("base1-58"))
+	hand(["neo1-5", "ex10-89"])                                  # Feraligatr + Elm's Training Method
+	deck(["neo1-31"], "base1-97", 30)                            # Croconaw in the deck
+	ai.cpu_trainer_phase = "mid"
+	var s: float = ai.cpu_score_trainer_for_play(find(m.opponent_hand, "Professor Elm's Training Method"))
+	check("Totodile + Feraligatr in hand, Croconaw in deck -> Elm played", s > ai.CPU_TRAINER_PLAY_THRESHOLD, "score %d" % s)
+
+# ── ISSUE #564 (the reported board): δ line - Totodile δ in play, Feraligatr δ in hand, Croconaw δ in the deck ─────────
+func sc_elm_fetches_delta_middle_stage() -> void:
+	cpu_active(mon("ex15-67", ["base1-102"]))                    # Totodile δ
+	foe(mon("base1-58"))
+	hand(["ex15-2", "ex15-79"])                                  # Feraligatr δ + Elm's Training Method
+	deck(["ex15-27"], "base1-97", 30)                            # Croconaw δ
+	ai.cpu_trainer_phase = "mid"
+	var s: float = ai.cpu_score_trainer_for_play(find(m.opponent_hand, "Professor Elm's Training Method"))
+	check("Totodile δ + Feraligatr δ, Croconaw δ in deck -> Elm played", s > ai.CPU_TRAINER_PLAY_THRESHOLD, "score %d" % s)
+
+# ── ISSUE #560: Buffer Piece only when the hit is over 20 and survivable after -20, or when it stops a Knock Out ───────
+func sc_buffer_piece_rule() -> void:
+	cpu_active(mon("base1-63"))                                  # Squirtle 40 (no Fighting Weakness)
+	foe(mon("base1-52"))                                         # Machop: Low Kick 20 at most
+	check("Against a 20-damage hitter -> Buffer Piece held", ai._cpu_score_buffer_piece() <= 0.0, str(ai._cpu_score_buffer_piece()))
+	_reset()
+	cpu_active(mon("base1-58"))
+	foe(mon("base1-58", ["base1-100"]))                          # Pikachu: Thunder Jolt 30 after one more Energy
+	check("...against a 30 hit on 40 HP -> played", ai._cpu_score_buffer_piece() > ai.CPU_TRAINER_PLAY_THRESHOLD, str(ai._cpu_score_buffer_piece()))
+	_reset()
+	cpu_active(mon("base1-58", [], 20))                          # Pikachu 20/40
+	foe(mon("base1-58", ["base1-100"]))
+	check("...30 into 20 HP: -20 stops the Knock Out -> played", ai._cpu_score_buffer_piece() >= 90.0, str(ai._cpu_score_buffer_piece()))
+
+# ── ISSUE #563: moving a damage counter moves DAMAGE: the source heals 10, the destination takes 10, nothing invented ──
+func sc_move_damage_counter() -> void:
+	var ralts := cpu_active(mon("ex15-61", [], 20))              # Ralts δ 30/50
+	var seadra := foe(mon("ex15-22"))                            # Seadra δ 70/70
+	var n: int = m.powers_and_bodies.move_damage_counters(ralts, seadra, 1, "test")
+	check("Ralts 30/50 -> Seadra 70/70: Ralts 40, Seadra 60", n == 1 and ralts.current_hp == 40 and seadra.current_hp == 60, "%d / %d" % [ralts.current_hp, seadra.current_hp])
+	var n2: int = m.powers_and_bodies.move_damage_counters(seadra, ralts, 3, "test")   # Seadra has only 1 counter
+	check("...moving 3 off a Pokémon with 1 moves just 1", n2 == 1 and seadra.current_hp == 70 and ralts.current_hp == 30, "%d / %d" % [seadra.current_hp, ralts.current_hp])
+	var n3: int = m.powers_and_bodies.move_damage_counters(seadra, ralts, 1, "test")   # Seadra is full
+	check("...nothing moves off a full-HP Pokémon", n3 == 0 and ralts.current_hp == 30, str(ralts.current_hp))

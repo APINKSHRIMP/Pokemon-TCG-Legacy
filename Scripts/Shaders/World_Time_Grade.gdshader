@@ -80,6 +80,7 @@ uniform float glint_density = 0.007;     // base share of water pixels that can 
 uniform float glint_speed = 2.2;         // twinkle speed
 uniform float lamp_glint_density = 0.015;// sparkles where a lamp / the lighthouse beam lands at night
 uniform float lamp_glint_gain = 1.0;     // their brightness
+uniform float lamp_evening_tint = 2.0;   // ISSUE #545: how fully lamp pools keep the evening tint (0 = reveal daytime colour)
 uniform float sea_lamp_glint = 2.0;      // x lamp sparkles on the sea + beach water (lighthouse beam)
 uniform float pond_lamp_glint = 1.25;    // x lamp sparkles on ponds / rivers
 // TWEAKABLE -- grass gusts.
@@ -491,5 +492,15 @@ void fragment() {
 // where the light lands (lamps by the ponds, the lighthouse beam sweeping the sea).
 void light() {
 	vec3 lit = LIGHT_COLOR.rgb * LIGHT_ENERGY;
-	LIGHT = vec4(day_albedo * lit + lamp_glint * lamp_glint_gain * min(lit, vec3(1.5)), LIGHT_COLOR.a);
+	// ISSUE #545: in the red evening a lamp revealing the plain daytime colour washed its pool WHITE over
+	// the sunset. While the grade is warm (red well above blue) the lamp lights the GRADED colour instead,
+	// raised back to its daytime brightness, so lit spots stay evening-tinted. Night (blue) and day are
+	// unchanged. lamp_evening_tint: how quickly the warm grade takes over (0 = old behaviour).
+	vec3 luma_w = vec3(0.299, 0.587, 0.114);
+	vec3 graded = tod_grade(day_albedo);
+	vec3 eve_albedo = graded * min(dot(day_albedo, luma_w) / max(dot(graded, luma_w), 0.02), 1.6);
+	vec3 mid = tod_grade(vec3(0.5));
+	float warm = clamp((mid.r - mid.b) / max(mid.r, 0.01) * lamp_evening_tint, 0.0, 1.0);
+	vec3 albedo = mix(day_albedo, eve_albedo, warm);
+	LIGHT = vec4(albedo * lit + lamp_glint * lamp_glint_gain * min(lit, vec3(1.5)), LIGHT_COLOR.a);
 }

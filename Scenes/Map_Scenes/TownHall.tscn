@@ -136,7 +136,7 @@ metadata/spawn_side = "above"
 position = Vector2(273, -1493)
 shape = SubResource("RectangleShape2D_e0b18")
 metadata/target_scene = "res://Scenes/Map_Scenes/TownHall_Upstairs.tscn"
-metadata/spawn_side = "above"
+metadata/spawn_side = "below"
 
 [node name="UILAYER" type="CanvasLayer" parent="." unique_id=1060825490]
 

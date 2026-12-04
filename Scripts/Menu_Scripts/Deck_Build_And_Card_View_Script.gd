@@ -516,7 +516,7 @@ func _ready() -> void:
 		var icon : TextureRect = energy_icons[energy_type]
 		icon.mouse_filter = Control.MOUSE_FILTER_STOP
 		icon.gui_input.connect(_on_energy_icon_gui_input.bind(energy_type))
-		UIKit.make_nav_tile(icon)   # A / Space adds one, pad X / X / Delete removes one
+		UIKit.make_nav_tile(icon, true, true)   # A / Space adds one, pad X / X / Delete removes one
 
 	# Refresh energy icon labels and animations from deck state
 	_refresh_energy_icons_from_deck()
@@ -1629,7 +1629,7 @@ func _on_change_energy_style_pressed() -> void:
 				)
 
 			if is_unlocked:
-				UIKit.make_nav_tile(card_rect)
+				UIKit.make_nav_tile(card_rect, true, true)
 			picker_grid.add_child(card_rect)
 			cards_in_row.append(card_rect)
 
@@ -1874,7 +1874,7 @@ func _build_viewer_contents(sorted_ids: Array) -> void:
 		row.mouse_filter = Control.MOUSE_FILTER_STOP
 		row.set_meta("card_id", card_id)
 		row.gui_input.connect(_on_viewer_card_gui_input.bind(String(card_id)))
-		UIKit.make_nav_tile(row)   # A / Space adds a copy, pad X / X / Delete removes one
+		UIKit.make_nav_tile(row, true, true)   # A / Space adds a copy, pad X / X / Delete removes one
 		col.add_child(row)
 
 		# ISSUE #191: the row text sat hard against the panel border on both
@@ -2020,7 +2020,7 @@ func _make_viewer_card_rect(cid: String, card_texture: Texture2D) -> TextureRect
 	card_rect.set_meta("card_id", cid)
 	card_rect.mouse_filter              = Control.MOUSE_FILTER_STOP
 	card_rect.gui_input.connect(_on_viewer_card_gui_input.bind(cid))
-	UIKit.make_nav_tile(card_rect)
+	UIKit.make_nav_tile(card_rect, true, true)
 	return card_rect
 
 
@@ -2468,13 +2468,13 @@ func _add_card_to_grid(card_data: Dictionary) -> void:
 		# ISSUE #452: the pad / keyboard cursor still lands on it, so the arrows move one slot
 		# at a time across the whole grid. Nothing is connected to it, so A / X do nothing here,
 		# and _get_hovered_card() refuses it (no zoom of a card the player does not own).
-		UIKit.make_nav_tile(card_rect, false)
+		UIKit.make_nav_tile(card_rect, false, true)
 	else:
 		card_rect.modulate     = Color.WHITE
 		card_rect.mouse_filter = Control.MOUSE_FILTER_STOP
 		card_rect.gui_input.connect(_on_card_gui_input.bind(card_rect))
 		# Pad / keyboard: A / Space = left click (add a copy), X / Delete = right click (remove).
-		UIKit.make_nav_tile(card_rect)
+		UIKit.make_nav_tile(card_rect, true, true)
 
 		if in_deck > 0:
 			_apply_selected_animation(card_rect as TextureRect)

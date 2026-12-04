@@ -60,7 +60,7 @@ var theme_battle_active: bool = false
 ## {"name", "path", "set_id", "set_name"} for each side; set by the picker.
 var theme_battle_player: Dictionary = {}
 var theme_battle_cpu: Dictionary = {}
-var theme_battle_prizes: int = 6
+var theme_battle_prizes: int = 4
 var theme_battle_music: String = ""
 
 ## Leaves theme-battle mode (the picker's Cancel). The picks themselves are kept for next time.

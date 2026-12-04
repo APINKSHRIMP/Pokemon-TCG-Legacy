@@ -929,6 +929,8 @@ func _normalise_damage_text(raw: String) -> String:
 # (damage carried by max HP, tools / PlusPower / Defender carried, on-evolve Powers, statuses cleared).
 func r3_evolve_with(target: card_object, evo: card_object, is_opponent: bool) -> void:
 	var deck = main.opponent_deck if is_opponent else main.player_deck
+	await main.card_ops.fly_onto_pokemon(evo, "deck", is_opponent, target)   # ISSUE #537: out of the split deck onto it
+	if main._should_bail(): return
 	deck.erase(evo)
 	main.evolution_card_awaiting_target = evo
 	main.selected_card_for_action = target
@@ -3425,9 +3427,10 @@ func execute_big_eggsplosion(attacker: card_object, defender: card_object, is_op
 	if main._should_bail(): return
 	
 	var heads = 0
-	var use_silent = energy_count > 1
-	for i in range(energy_count):
-		var coin = await main.flip_coin(use_silent, is_opponent)
+	# ISSUE #535: Team Magma's Aggron's Crush (a coin per Energy) still looped single flips - all coins at once now.
+	var _flips_crush: Array = await main.flip_coins_batch(energy_count, is_opponent)
+	print("ISSUE #535 FIX ACTIVE: ", energy_count, " per-Energy coins flipped together -> ", _flips_crush)
+	for coin in _flips_crush:
 		if coin:
 			heads += 1
 
@@ -3739,11 +3742,18 @@ func execute_swift(attacker: card_object, defender: card_object, is_opponent: bo
 		dmg = 0
 	if dmg <= 0:
 		return
+	# ISSUE #554: this hand-rolled damage path never reached play_attack_hit, so Swift (stars shot from the
+	# attacker to the defender - the "Swift" recipe) and every other "isn't affected by..." attack played no animation.
+	print("ISSUE #554 FIX ACTIVE: ", attacker.metadata.get("name", ""), " plays its attack animation through execute_swift")
+	if defender == (main.player_active_pokemon if is_opponent else main.opponent_active_pokemon):
+		await main.play_attack_hit(attacker, defender, dmg, mods.has("WEAKNESS"), false)
+		if main._should_bail(): return
 	defender.current_hp = max(0, defender.current_hp - dmg)
 	var label_pos = Vector2(530, 300) if is_opponent else Vector2(1030, 300)
 	main.show_floating_label("-" + str(dmg) + "HP", label_pos, Color.WHITE, true)
 	main.display_hp_circles_above_align(defender, not is_opponent)
-	SoundManagerScript.play_sfx(SoundManagerScript.SFX_damage_sound)
+	if main.attack_vfx == null or not main.attack_vfx.hit_sound_recent():   # ISSUE #554: no double thump after the VFX hit
+		SoundManagerScript.play_sfx(SoundManagerScript.SFX_damage_sound)
 	note_attack_damage(defender, dmg)
 	await main.powers_and_bodies.dispatch_on_damage(defender, attacker, dmg, not is_opponent)
 	if main._should_bail(): return
@@ -5683,11 +5693,10 @@ func execute_water_punch(attacker: card_object, defender: card_object, is_oppone
 		if "Water" in main.get_energy_provided_by_card(e):
 			water_count += 1
 	var heads = 0
-	var use_silent = water_count > 1
-	for i in range(water_count):
-		var coin = await main.flip_coin(use_silent, is_opponent)
-		if coin:
-			heads += 1
+	var _flips_b10: Array = await main.flip_coins_batch(water_count, is_opponent)   # ISSUE #535: all coins at once
+	if main._should_bail(): return
+	heads += _flips_b10.count(true)
+	print("ISSUE #535 FIX ACTIVE: {0} coins flipped together".format([water_count]))
 	var dmg = base_damage + (per_heads * heads)
 	await main.show_message("GOT " + str(heads) + " HEADS! " + str(dmg) + " DAMAGE!")
 	if main._should_bail(): return
@@ -13807,8 +13816,9 @@ func execute_neo4_ball_of_flame(attacker: card_object, defender: card_object, is
 	if await handle_attack_blind(attacker, is_opponent): return
 	await _neo4_deal(attacker, defender, 20, is_opponent)
 	if main._should_bail(): return
-	await main.check_all_knockouts()
-	if main._should_bail(): return
+	# ISSUE #549: the optional follow-up (Energy discard / Bench hit) resolves BEFORE Knock Outs, as the rules say -
+	# the KO, Prize and new Active came first and the bench hit landed after them.
+	print("ISSUE #549 FIX ACTIVE: execute_neo4_ball_of_flame effect resolves before Knock Outs")
 	var opp_bench = main.player_bench if is_opponent else main.opponent_bench
 	var fire: Array = attacker.attached_energies.filter(func(e): return "Fire" in main.get_energy_provided_by_card(e))
 	if fire.is_empty() or opp_bench.is_empty():
@@ -14553,10 +14563,10 @@ func execute_neo4_thunder_needle(attacker: card_object, defender: card_object, i
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	for i in range(3):
-		if await main.flip_coin(true, is_opponent):
-			heads += 1
-		if main._should_bail(): return
+	var _flips_b1: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #535: all coins at once
+	if main._should_bail(): return
+	heads += _flips_b1.count(true)
+	print("ISSUE #535 FIX ACTIVE: {0} coins flipped together".format([3]))
 	var dmg = heads * 20
 	await main.show_message("THUNDER NEEDLE! " + str(heads) + " HEADS — " + str(dmg) + " DAMAGE!")
 	if main._should_bail(): return
@@ -15241,10 +15251,10 @@ func execute_neo4_flashing_eyes(attacker: card_object, defender: card_object, is
 		await main.check_all_knockouts()
 		return
 	var heads = 0
-	for i in range(3):
-		if await main.flip_coin(true, is_opponent):
-			heads += 1
-		if main._should_bail(): return
+	var _flips_b2: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #535: all coins at once
+	if main._should_bail(): return
+	heads += _flips_b2.count(true)
+	print("ISSUE #535 FIX ACTIVE: {0} coins flipped together".format([3]))
 	if heads == 1:
 		main.card_ops.apply_status(defender, "Asleep", not is_opponent)
 		await main.show_message("FLASHING EYES! 1 HEAD — ASLEEP!")
@@ -21189,10 +21199,10 @@ func execute_ex3_fury_cutter(attacker: card_object, defender: card_object, is_op
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	for i in range(4):
-		if await main.flip_coin(true, is_opponent):
-			heads += 1
-		if main._should_bail(): return
+	var _flips_b3: Array = await main.flip_coins_batch(4, is_opponent)   # ISSUE #535: all coins at once
+	if main._should_bail(): return
+	heads += _flips_b3.count(true)
+	print("ISSUE #535 FIX ACTIVE: {0} coins flipped together".format([4]))
 	var total = 10 + (60 if heads == 4 else heads * 10)
 	await main.show_message("FURY CUTTER! " + str(heads) + " HEADS — " + str(total) + " DAMAGE!")
 	if main._should_bail(): return
@@ -21944,8 +21954,9 @@ func execute_ex4_flame_ball(attacker: card_object, defender: card_object, is_opp
 	if await handle_attack_blind(attacker, is_opponent): return
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
-	await main.check_all_knockouts()
-	if main._should_bail(): return
+	# ISSUE #549: the optional follow-up (Energy discard / Bench hit) resolves BEFORE Knock Outs, as the rules say -
+	# the KO, Prize and new Active came first and the bench hit landed after them.
+	print("ISSUE #549 FIX ACTIVE: execute_ex4_flame_ball effect resolves before Knock Outs")
 	var fire = attacker.attached_energies.filter(func(e): return "Fire" in main.get_energy_provided_by_card(e))
 	var bench = main.opponent_bench if is_opponent else main.player_bench
 	if fire.is_empty() or bench.is_empty(): return
@@ -22070,10 +22081,10 @@ func execute_ex4_psymist(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	for i in range(2):
-		var coin = await main.flip_coin(true, is_opponent)
-		if main._should_bail(): return
-		if coin: heads += 1
+	var _flips_b9: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #535: all coins at once
+	if main._should_bail(): return
+	heads += _flips_b9.count(true)
+	print("ISSUE #535 FIX ACTIVE: {0} coins flipped together".format([2]))
 	await main.show_message("PSYMIST! GOT " + str(heads) + " HEADS!")
 	if main._should_bail(): return
 	if heads > 0:
@@ -25038,10 +25049,10 @@ func execute_ex7_souvenir(attacker: card_object, defender: card_object, is_oppon
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	for i in range(3):
-		if await main.flip_coin(true, is_opponent):
-			heads += 1
-		if main._should_bail(): return
+	var _flips_b4: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #535: all coins at once
+	if main._should_bail(): return
+	heads += _flips_b4.count(true)
+	print("ISSUE #535 FIX ACTIVE: {0} coins flipped together".format([3]))
 	if defender == null:
 		return
 	var def_owner_opp = not is_opponent
@@ -25986,9 +25997,10 @@ func execute_ex8_psychic_removal(attacker: card_object, defender: card_object, i
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
 	var heads = 0
-	for i in range(2):
-		if await main.flip_coin(true, is_opponent): heads += 1
-		if main._should_bail(): return
+	var _flips_b5: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #535: all coins at once
+	if main._should_bail(): return
+	heads += _flips_b5.count(true)
+	print("ISSUE #535 FIX ACTIVE: {0} coins flipped together".format([2]))
 	if heads == 2 and defender != null and defender.current_hp > 0:
 		for e in defender.attached_energies.duplicate():
 			main.card_ops.discard_energy_from_pokemon(e, not is_opponent)
@@ -27401,9 +27413,10 @@ func execute_ex10_aeroblast(attacker: card_object, defender: card_object, is_opp
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
 	var heads = 0
-	for i in range(2):
-		if await main.flip_coin(true, is_opponent): heads += 1
-		if main._should_bail(): return 0
+	var _flips_b6: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #535: all coins at once
+	if main._should_bail(): return 0
+	heads += _flips_b6.count(true)
+	print("ISSUE #535 FIX ACTIVE: {0} coins flipped together".format([2]))
 	var dmg = base_damage + per * heads
 	await main.show_message("AEROBLAST! " + str(heads) + " HEADS — " + str(dmg) + " DAMAGE!")
 	if main._should_bail(): return dmg
@@ -27569,9 +27582,10 @@ func execute_ex10_double_shock(attacker: card_object, defender: card_object, is_
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	for i in range(2):
-		if await main.flip_coin(true, is_opponent): heads += 1
-		if main._should_bail(): return
+	var _flips_b7: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #535: all coins at once
+	if main._should_bail(): return
+	heads += _flips_b7.count(true)
+	print("ISSUE #535 FIX ACTIVE: {0} coins flipped together".format([2]))
 	var dmg = 10 * heads
 	await main.show_message("DOUBLE SHOCK! " + str(heads) + " HEADS — " + str(dmg) + " DAMAGE!")
 	if main._should_bail(): return
@@ -27700,9 +27714,10 @@ func execute_ex10_healing_milk(attacker: card_object, is_opponent: bool) -> void
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	for i in range(2):
-		if await main.flip_coin(true, is_opponent): heads += 1
-		if main._should_bail(): return
+	var _flips_b8: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #535: all coins at once
+	if main._should_bail(): return
+	heads += _flips_b8.count(true)
+	print("ISSUE #535 FIX ACTIVE: {0} coins flipped together".format([2]))
 	await main.show_message("HEALING MILK! " + str(heads) + " HEADS!")
 	if main._should_bail(): return
 	for h in range(heads):
@@ -31212,8 +31227,7 @@ func execute_ex14_ultra_pump(attacker: card_object, defender: card_object, is_op
 		dmg = 80
 	await gym1_hit_active(attacker, defender, is_opponent, dmg)
 	if main._should_bail(): return dmg
-	await main.check_all_knockouts()
-	if main._should_bail(): return dmg
+	print("ISSUE #549 FIX ACTIVE: Ultra Pump bench hit resolves before Knock Outs")
 	if do_it:
 		var opp_bench = main.player_bench if is_opponent else main.opponent_bench
 		if not opp_bench.is_empty():

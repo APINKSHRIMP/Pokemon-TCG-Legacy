@@ -1445,9 +1445,107 @@ func hit_sound_recent() -> bool:
 	return Time.get_ticks_msec() / 1000.0 - _last_hit_sound < 1.5
 
 
+## ISSUE #544: Gen 4 move clips that are really some Pokémon's cry. The ATTACKER's own cry plays instead,
+## treated per move. TWEAKABLE: pitch, db (on top of MOVE_DB), cut (seconds, 0 = whole cry), repeats,
+## gap, and the bus effects - drive (distortion 0..1), reverb (room 0..1), echo (delay seconds, 0 = none).
+const CRY_MOVES := {
+	"Growl":       {"pitch": 0.8,  "db": -3.0, "cut": 0.45},                                   # small, quick, lowered
+	"Roar":        {"pitch": 0.85, "db": 2.0,  "reverb": 0.9, "echo": 0.18},                    # long and echoey
+	"Hyper Voice": {"pitch": 1.0,  "db": 4.0,  "drive": 0.55},                                  # loud and distorted
+	"Uproar":      {"pitch": 1.1,  "db": 2.0,  "drive": 0.3, "repeats": 3, "gap": 0.22},       # a rowdy burst
+	"Howl":        {"pitch": 0.9,  "db": 0.0,  "reverb": 0.7},
+	"Chatter":     {"pitch": 1.35, "db": -1.0, "cut": 0.3, "repeats": 3, "gap": 0.14},
+	"Roar of Time": {"pitch": 0.7, "db": 3.0,  "drive": 0.35, "reverb": 0.95, "echo": 0.25},
+}
+
+
+## ISSUE #544: plays the attacker's cry for a CRY_MOVES clip. FALSE when the attacker has no cry, so the
+## move's own clip plays as before.
+func _play_attack_cry(ctx: _Ctx, clip: String) -> bool:
+	if ctx.attacker == null or not CRY_MOVES.has(clip):
+		return false
+	var stream: AudioStream = SoundManagerScript.cry_stream_for(ctx.attacker)
+	if stream == null:
+		return false
+	var spec: Dictionary = CRY_MOVES[clip]
+	var bus := _cry_fx_bus(clip, spec)
+	var pitch := float(spec.get("pitch", 1.0)) * float(ctx.recipe.get("sfx_pitch", 1.0))
+	var db := MOVE_DB + float(spec.get("db", 0.0))
+	var cut := float(spec.get("cut", 0.0))
+	var repeats := int(spec.get("repeats", 1))
+	print("ISSUE #544 FIX ACTIVE: ", clip, " -> ", ctx.attacker.metadata.get("name", ""), "'s own cry on bus ", bus)
+	_cry_burst(ctx, stream, bus, pitch, db, cut, repeats, float(spec.get("gap", 0.2)))
+	return true
+
+
+func _cry_burst(ctx: _Ctx, stream: AudioStream, bus: String, pitch: float, db: float, cut: float, repeats: int, gap: float) -> void:
+	for i in repeats:
+		if _voices >= MAX_VOICES or _bail():
+			return
+		var p := AudioStreamPlayer.new()
+		p.stream = stream
+		p.bus = bus
+		p.volume_db = db
+		p.pitch_scale = maxf(0.1, pitch * (1.0 + 0.05 * float(i % 2)))
+		add_child(p)
+		_voices += 1
+		p.finished.connect(func() -> void: _sfx_release(p))
+		p.play()
+		ctx.sfx_players.append(p)
+		var full: float = stream.get_length() / p.pitch_scale
+		var length: float = minf(cut, full) if cut > 0.0 else full
+		# The reverb / echo tail rings on after the voice itself, so an effected cry is held a little longer.
+		_sfx_stop_after(p, length + SFX_FADE + (0.6 if bus != SoundManagerScript.CRIES_BUS else 0.1))
+		if i < repeats - 1:
+			await get_tree().create_timer(maxf(GameState.match_time(gap), 0.05)).timeout
+
+
+## A bus per CRY_MOVES entry with its distortion / reverb / echo, sent to the Cries bus so the Options
+## "Cries" slider still sets the level. Built once; a plain entry just uses the Cries bus.
+func _cry_fx_bus(clip: String, spec: Dictionary) -> String:
+	var drive := float(spec.get("drive", 0.0))
+	var room := float(spec.get("reverb", 0.0))
+	var echo := float(spec.get("echo", 0.0))
+	if drive <= 0.0 and room <= 0.0 and echo <= 0.0:
+		return SoundManagerScript.CRIES_BUS
+	var bus_name := "AttackCry_" + clip.replace(" ", "")
+	if AudioServer.get_bus_index(bus_name) != -1:
+		return bus_name
+	AudioServer.add_bus()
+	var idx := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(idx, bus_name)
+	AudioServer.set_bus_send(idx, SoundManagerScript.CRIES_BUS)
+	if drive > 0.0:
+		var d := AudioEffectDistortion.new()
+		d.mode = AudioEffectDistortion.MODE_OVERDRIVE
+		d.drive = drive
+		d.post_gain = -4.0 * drive
+		AudioServer.add_bus_effect(idx, d)
+	if echo > 0.0:
+		var e := AudioEffectDelay.new()
+		e.tap1_active = true
+		e.tap1_delay_ms = echo * 1000.0
+		e.tap1_level_db = -8.0
+		e.tap2_active = true
+		e.tap2_delay_ms = echo * 2000.0
+		e.tap2_level_db = -14.0
+		e.feedback_active = false
+		AudioServer.add_bus_effect(idx, e)
+	if room > 0.0:
+		var r := AudioEffectReverb.new()
+		r.room_size = room
+		r.wet = 0.35 + 0.25 * room
+		r.dry = 1.0
+		AudioServer.add_bus_effect(idx, r)
+	return bus_name
+
+
 func _sfx_begin(ctx: _Ctx, steps: Array, body: String, contact: bool, est: float) -> void:
 	var clip := str(ctx.recipe.get("_sfx", ctx.recipe.get("sfx", "")))
 	if clip == "" or not _sfx.has(clip):
+		return
+	# ISSUE #544: a move clip that is a cry -> the attacker's own cry, treated for the move.
+	if _play_attack_cry(ctx, clip):
 		return
 	var info: Dictionary = _sfx[clip]
 	var pitch := float(ctx.recipe.get("sfx_pitch", 1.0))

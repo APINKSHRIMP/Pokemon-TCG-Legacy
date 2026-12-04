@@ -777,7 +777,7 @@ static func make_meter(value: float, maximum: float, width: float) -> Control:
 ## decoration. Always shown alongside a numeric current/max.
 ##
 ## `bench` picks the smaller block size used under a benched Pokemon.
-static func make_damage_counters(current_hp: int, max_hp: int, bench: bool = false) -> HBoxContainer:
+static func make_damage_counters(current_hp: int, max_hp: int, bench: bool = false, bonus_hp: int = 0) -> HBoxContainer:
 	var ui := _ui()
 	var bw: float = ui.m("dmg_bench_w" if bench else "dmg_active_w")
 	var bh: float = ui.m("dmg_bench_h" if bench else "dmg_active_h")
@@ -792,18 +792,39 @@ static func make_damage_counters(current_hp: int, max_hp: int, bench: bool = fal
 	# than as an almost-full row.
 	var damage: int = maxi(max_hp - current_hp, 0)
 	var damaged: int = mini(int(ceil(float(damage) / 10.0)), total)
+	# ISSUE #548: HP granted by an effect (Rocket's Hideout, Energy Root, a +HP match rule) is the
+	# LAST blocks of the row, drawn in their own tint full or empty, so damage eats the bonus first.
+	var bonus_blocks: int = clampi(int(floor(float(maxi(bonus_hp, 0)) / 10.0)), 0, total)
+	row.set_meta(HP_BONUS_META, bonus_blocks)
+	if bonus_blocks > 0:
+		print("ISSUE #548 FIX ACTIVE: ", bonus_blocks, " bonus HP block(s) tinted")
 
 	for i in total:
 		var block := Panel.new()
 		block.custom_minimum_size = Vector2(bw, bh)
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = ui.col("good") if i < (total - damaged) else ui.col_a("accent_2", 0.30)
+		sb.bg_color = hp_block_colour(i, total, i >= (total - damaged), bonus_blocks)
 		sb.set_corner_radius_all(2)
 		sb.anti_aliasing = true
 		block.add_theme_stylebox_override("panel", sb)
 		row.add_child(block)
 
 	return row
+
+
+## ISSUE #548: HP block colours. TWEAKABLE. Base fill is a touch less blue than the theme's "good" so
+## the bonus fill (bluish cyan-green) reads as different; an emptied bonus block has its own tint too.
+const HP_FILL := Color("72D88E")
+const HP_BONUS_FILL := Color("4FD9C6")
+const HP_BONUS_EMPTY := Color(0.31, 0.85, 0.78, 0.26)
+const HP_BONUS_META := "hp_bonus_blocks"
+
+## The fill of block `i` in a row of `total` whose last `bonus_blocks` are effect-granted HP.
+static func hp_block_colour(i: int, total: int, is_damaged: bool, bonus_blocks: int = 0) -> Color:
+	var is_bonus: bool = i >= total - bonus_blocks
+	if is_damaged:
+		return HP_BONUS_EMPTY if is_bonus else _ui().col_a("accent_2", 0.30)
+	return HP_BONUS_FILL if is_bonus else HP_FILL
 
 
 ## Lifts a shop item off the screen with a drop shadow.
@@ -1347,180 +1368,10 @@ static func make_footer_button(text: String, variant: String = "secondary") -> B
 	return b
 
 
-## A themed drop-down (OptionButton) for game screens.
-##
-## The open list is built to read as the box EXPANDING, not a separate picker: it is
-## exactly the box's width, its left and right edges are the box's, it hangs off the
-## box's bottom edge (or sits on its top edge when there is more room above), it is
-## painted the box's own face colour, its rows are the box's height and touch edge to
-## edge, and the item text uses the box's font, size and left inset so each name sits
-## exactly where the box shows it. No radio circles: the current item is the
-## highlighted row. Godot's own placement (and the baked themes, which have no
-## PopupMenu art) cannot do any of that, so `_fit_dropdown_list` re-places the list
-## every time it opens. Call fit_dropdown_width() after adding items so the box is
-## wide enough for its longest one (the list can never be narrower than its text).
-## PopupMenu still reserves a check column for radio items even with the circles cleared
-## (its own spacing, not themeable); the list's text inset subtracts it so the names line
-## up with the box's text. Measured on 4.6.1.
-const DROPDOWN_CHECK_COLUMN := 16
-## Rows shown above the current item when a long list opens.
-const DROPDOWN_LEAD_ROWS := 2
-
-static func make_dropdown(min_w: float, text_role: String = "name",
-		max_list_frac: float = 0.72) -> OptionButton:
-	var ui := _ui()
-	var dd := OptionButton.new()
-	style_button(dd, "secondary")
-	dd.custom_minimum_size.x = min_w
-	dd.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	dd.clip_text = true
-	dd.fit_to_longest_item = false
-	dd.add_theme_font_override("font", ui.font(text_role))
-	dd.add_theme_font_size_override("font_size", ui.size(text_role))
-
-	var pop := dd.get_popup()
-	pop.add_theme_font_override("font", ui.font(text_role))
-	pop.add_theme_font_size_override("font_size", ui.size(text_role))
-	var face := _button_face_colour(dd)
-	var ink := ink_on(face)
-	pop.add_theme_color_override("font_color", ink)
-	pop.add_theme_color_override("font_hover_color", ink_on(selection_colour()))
-	pop.add_theme_color_override("font_separator_color", ink.lerp(face, 0.45))
-	# Set captions are full rows in the same face, only dimmer, so every row is one height.
-	pop.add_theme_font_override("font_separator", ui.font(text_role))
-	pop.add_theme_font_size_override("font_separator_size", ui.size(text_role))
-	var panel := StyleBoxFlat.new()
-	panel.bg_color = face
-	panel.anti_aliasing = true
-	panel.set_content_margin_all(0)
-	pop.add_theme_stylebox_override("panel", panel)
-	var hover := StyleBoxFlat.new()
-	hover.bg_color = selection_colour()
-	pop.add_theme_stylebox_override("hover", hover)
-	var rule := StyleBoxLine.new()
-	rule.color = ink.lerp(face, 0.75)
-	rule.thickness = 1
-	for k in ["separator", "labeled_separator_left", "labeled_separator_right"]:
-		pop.add_theme_stylebox_override(k, rule)
-	# Radio circles out: a 1px clear icon and no gutter gap.
-	var clear := ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
-	for k in ["radio_checked", "radio_unchecked", "radio_checked_disabled", "radio_unchecked_disabled"]:
-		pop.add_theme_icon_override(k, clear)
-	pop.add_theme_constant_override("h_separation", 0)
-	pop.add_theme_constant_override("item_end_padding", 0)
-	# Row height and text inset follow the box, set before the list ever opens so its
-	# scroll range is right from the first frame.
-	dd.resized.connect(func() -> void: _match_dropdown_rows(dd))
-	pop.about_to_popup.connect(func() -> void:
-		_fit_dropdown_list.call_deferred(dd, max_list_frac))
-	return dd
-
-
-## Rows the box's height, touching; item text starting exactly where the box's does.
-static func _match_dropdown_rows(dd: OptionButton) -> void:
-	var pop := dd.get_popup()
-	var font := pop.get_theme_font("font")
-	var fsize := pop.get_theme_font_size("font_size")
-	pop.add_theme_constant_override("v_separation",
-			maxi(0, int(round(dd.size.y - font.get_height(fsize)))))
-	var sb := dd.get_theme_stylebox("normal")
-	pop.add_theme_constant_override("item_start_padding",
-			maxi(0, int(sb.get_margin(SIDE_LEFT)) - DROPDOWN_CHECK_COLUMN))
-
-
-## Widens a drop-down (never narrows it) so its longest item fits the box - and so the
-## open list, which is always the box's width, never has to grow past it.
-static func fit_dropdown_width(dd: OptionButton) -> void:
-	var font := dd.get_theme_font("font")
-	var fsize := dd.get_theme_font_size("font_size")
-	var longest := 0.0
-	for i in range(dd.item_count):
-		if not dd.get_popup().is_item_separator(i):
-			longest = maxf(longest, font.get_string_size(dd.get_item_text(i), HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x)
-	var sb := dd.get_theme_stylebox("normal")
-	var arrow := dd.get_theme_icon("arrow")
-	var need := longest + sb.get_margin(SIDE_LEFT) + sb.get_margin(SIDE_RIGHT) \
-			+ (arrow.get_width() if arrow != null else 0) + dd.get_theme_constant("arrow_margin") + 8.0
-	dd.custom_minimum_size.x = maxf(dd.custom_minimum_size.x, ceilf(need))
-
-
-## The colour a button's baked face SHOWS on the field (the middle of its art, which is
-## translucent, laid over the field colour), so the open list can be painted the same -
-## opaque, because the list covers other things.
-static func _button_face_colour(b: Button) -> Color:
-	var field: Color = _ui().col("field")
-	var face := field.lightened(0.10)
-	var sb := b.get_theme_stylebox("normal")
-	if sb is StyleBoxTexture and (sb as StyleBoxTexture).texture != null:
-		var img := (sb as StyleBoxTexture).texture.get_image()
-		if img != null:
-			if img.is_compressed():
-				img.decompress()
-			face = img.get_pixel(img.get_width() / 2, img.get_height() / 2)
-	elif sb is StyleBoxFlat:
-		face = (sb as StyleBoxFlat).bg_color
-	var out := field.lerp(Color(face, 1.0), face.a)
-	out.a = 1.0
-	return out
-
-
-## Places an opening list against its box (see make_dropdown).
-static func _fit_dropdown_list(dd: OptionButton, max_list_frac: float) -> void:
-	var pop := dd.get_popup()
-	if not is_instance_valid(dd) or not pop.visible:
-		return
-	# The box in the popup's coordinates: window pixels (after any content stretch), or
-	# desktop pixels when sub-windows are real OS windows.
-	var vp := dd.get_viewport()
-	var win := dd.get_window()
-	var box: Rect2 = (vp.get_final_transform() * dd.get_global_transform_with_canvas()) 			* Rect2(Vector2.ZERO, dd.size)
-	var vis := Rect2(Vector2.ZERO, Vector2(win.size))
-	if not vp.gui_embed_subwindows:
-		box.position += Vector2(win.position)
-		vis.position += Vector2(win.position)
-	_match_dropdown_rows(dd)
-	var font := pop.get_theme_font("font")
-	var fsize := pop.get_theme_font_size("font_size")
-	var row_gap := pop.get_theme_constant("v_separation")
-	pop.min_size = Vector2i(int(box.size.x), 0)
-	pop.max_size = Vector2i.ZERO
-	var full_h := pop.get_contents_minimum_size().y
-	var cap := vis.size.y * max_list_frac
-	var below: float = vis.end.y - box.end.y
-	var above: float = box.position.y - vis.position.y
-	var down: bool = full_h <= below or below >= above
-	var h := minf(full_h, minf(cap, below if down else above))
-	# Snap to whole rows so the list never ends on a sliced one.
-	var row_h := font.get_height(fsize) + row_gap
-	if h < full_h and row_h > 0.0:
-		h = maxf(row_h, floorf(h / row_h) * row_h)
-	var panel := pop.get_theme_stylebox("panel") as StyleBoxFlat
-	if panel != null:
-		var r: int = _ui().mi("panel_radius")
-		panel.corner_radius_top_left = 0 if down else r
-		panel.corner_radius_top_right = 0 if down else r
-		panel.corner_radius_bottom_left = r if down else 0
-		panel.corner_radius_bottom_right = r if down else 0
-	# wrap_controls keeps a PopupMenu at least its content height unless max_size caps it.
-	pop.max_size = Vector2i(int(box.size.x), int(h))
-	pop.size = Vector2i(int(box.size.x), int(h))
-	pop.position = Vector2i(int(box.position.x), int(box.end.y if down else box.position.y - h))
-	var cur := dd.selected
-	if cur >= 0:
-		pop.set_focused_item(cur)
-		# Scroll in whole rows (every row is one height) so no row is sliced, with the
-		# current item DROPDOWN_LEAD_ROWS from the top. Next frame, once the new size has
-		# laid out, or the scroll range is still the old one.
-		var top_row := maxi(0, cur - DROPDOWN_LEAD_ROWS)
-		dd.get_tree().process_frame.connect(func() -> void:
-			if not (is_instance_valid(pop) and pop.visible):
-				return
-			# PopupMenu's own scroller is an internal child (PanelContainer > ScrollContainer).
-			var scrollers := pop.find_children("*", "ScrollContainer", true, false)
-			if scrollers.is_empty():
-				pop.scroll_to_item(cur)
-			else:
-				(scrollers[0] as ScrollContainer).scroll_vertical = int(round(top_row * row_h)), CONNECT_ONE_SHOT)
+## A themed drop-down for game screens. The list is drawn on the screen itself and
+## grows out of the box - see UIDropdown (UI_Dropdown.gd). Add items, then fit_width().
+static func make_dropdown(min_w: float, text_role: String = "name") -> UIDropdown:
+	return UIDropdown.new(min_w, text_role)
 
 
 # ─── Controller / keyboard navigation for menu tiles ─────────────────────────
@@ -1544,11 +1395,17 @@ static func _fit_dropdown_list(dd: OptionButton, max_list_frac: float) -> void:
 #     tile scrolled out of view brings it into view.
 # The hold-to-zoom previews find the tile through pointer_control() below.
 const NAV_TILE_META := "nav_tile"
+## ISSUE #530/#531: Delete only means "remove one" (right click) on tiles that have a
+## right-click job (the deck builder). Everywhere else it is left alone, so the DEL
+## debug menu / REPORT BUG still opens while a tile (a coin) holds focus. X still works.
+const NAV_DELETE_META := "nav_tile_delete"
 
-static func make_nav_tile(c: Control, hover_echo: bool = true) -> void:
+static func make_nav_tile(c: Control, hover_echo: bool = true, delete_is_secondary: bool = false) -> void:
 	if c == null or c.has_meta(NAV_TILE_META):
 		return
 	c.set_meta(NAV_TILE_META, true)
+	if delete_is_secondary:
+		c.set_meta(NAV_DELETE_META, true)
 	c.focus_mode = Control.FOCUS_ALL
 	# A Button keeps its own focus face otherwise (drawn ON TOP of normal - see the
 	# UI overhaul notes); the gradient ring is the focus cue for tiles.
@@ -1623,6 +1480,10 @@ static func _nav_tile_input(event: InputEvent, c: Control) -> void:
 		c.accept_event()
 		synth_click(c, MOUSE_BUTTON_LEFT)
 	elif UIInput.is_secondary(event):
+		if event is InputEventKey and (event as InputEventKey).keycode == KEY_DELETE \
+				and not c.has_meta(NAV_DELETE_META):
+			print("ISSUE #530 FIX ACTIVE: Delete left for the debug menu on ", c.name)
+			return
 		c.accept_event()
 		synth_click(c, MOUSE_BUTTON_RIGHT)
 

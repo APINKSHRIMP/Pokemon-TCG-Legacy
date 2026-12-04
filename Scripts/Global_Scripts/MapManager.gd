@@ -4579,8 +4579,10 @@ func _handle_coinflip_entry() -> void:
 		_run_coinflip_sequence()
 		return
 	_coinflip_session_active = true
-	SoundManagerScript.crossfade_bgm(SoundManagerScript.BGM_COIN_FLIP_GAME,
+	# ISSUE #533: the flip-5 challenge plays the hard-mode draft's Trick House track (was HGSS Mt Moon).
+	SoundManagerScript.crossfade_bgm(SoundManagerScript.BGM_DRAFT_TIME,
 			COINFLIP_MUSIC_FADE_OUT, COINFLIP_MUSIC_FADE_IN)
+	print("ISSUE #533 FIX ACTIVE: coin flip challenge music = Trick House (draft) track")
 	# The box is shown AFTER the row is built so _apply_cash_chip() reads the
 	# post-payment balance and the panel ends up on top of the new overlay.
 	_pending_ok_action = _run_coinflip_sequence

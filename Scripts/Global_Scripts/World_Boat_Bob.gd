@@ -52,7 +52,7 @@ const BOAT_IMAGES := {
 ## pixels twice the size on screen) hide it, so they can tilt further.
 const STYLES := {
 	"boat": {     # the small jetty boats
-		"heave_px": 0.55, "drift_px": 0.3, "tilt_deg": 0.35, "grow": 0.0,
+		"heave_px": 0.6875, "drift_px": 0.375, "tilt_deg": 0.4375, "grow": 0.0,   # +25% 2026-12-03
 		"period": Vector2(4.5, 6.5),
 	},
 	"fishing": {  # the fishing boat (x4 2026-12-02)
@@ -131,6 +131,10 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	if _active == self:
 		_active = null
+		# The decoded sheets (the whole map tile sheet among them) were only for this map's
+		# deck tests; holding them (and their textures) across maps just kept the memory.
+		# Refilled lazily by _image_of if another map needs them.
+		_images.clear()
 	for id in _riders.keys():
 		_restore(_riders[id])
 	_riders.clear()

@@ -1261,6 +1261,12 @@ func set_body_text(text: String, max_font_size: int = -1, retype: bool = true) -
 	# parses the string - see _resolve_tokens() above. The RESOLVED text is what
 	# gets cached, so a relayout never re-substitutes.
 	text = _resolve_tokens(text)
+	# ISSUE #553: card names are upper-cased into messages ("VULPIX δ" -> "VULPIX Δ"), and the
+	# capital Δ is a plain triangle in Chakra Petch. No card text uses a capital delta, so put the
+	# Delta Species δ back (the system font fallback draws it).
+	if text.contains("Δ"):
+		text = text.replace("Δ", "δ")
+		print("ISSUE #553 FIX ACTIVE: upper-cased delta restored to δ in a message")
 	_body_text = text
 	_body_ceiling = max_font_size
 
