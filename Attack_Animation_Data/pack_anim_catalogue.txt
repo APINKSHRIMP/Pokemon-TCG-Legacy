@@ -1,0 +1,1482 @@
+Gen 9 Move Animation Project — 1453 animations, 572 sheets used, 5 missing sheets
+
+== Common (81)
+  Attract                                   18 fr  PRAS- Status.png                   
+  BanefulBunker                             32 fr  PRAS- Gyro Ball.png                
+  Bide                                      24 fr  PRAS- Bide.png                     
+  Bind                                      17 fr  PRAS- Wrapping.png                 
+  Burn                                       7 fr  PRAS- Status.png                   
+  Clamp                                     15 fr  PRAS- Shell Smash.png              
+  Confusion                                 17 fr  PRAS- Status.png                   
+  Covet                                     19 fr  PRAS- Covet.png                    
+  CraftyShield                              21 fr  PRAS- Crafty Shield.png            
+  Curse                                     30 fr  PRAS- Curse.png                     bg:PRAS- Curse BG.png
+  CurseNoGhost                              31 fr  PRAS- CURSE2.png                   
+  Dig charging                              22 fr  PRAS- Dig.png                      
+  Dive charging                             17 fr  PRAS- Dive.png                     
+  Drowsy                                    18 fr  PRAS- Status.png                   
+  EatBerry                                  22 fr  GEN8- Eat Berry.png                
+  ElectricTerrain                           23 fr  PRAS- Electric.png                  bg:PRAS- Electric Terrain BG.png
+  Fade in                                   10 fr                                     
+  Fade out                                  10 fr                                     
+  FireSpin                                  40 fr  PRAS- Fire Spin.png                
+  FocusPunch                                32 fr  PRAS- Focus Energy.png             
+  Frostbite                                  8 fr  PRAS- Status.png                   
+  Frozen                                     8 fr  PRAS- Status.png                   
+  GlitchT                                    1 fr                                      bg:PRAS- Black BG.png,PRAS- Flash FG.png,PRAS- Glitch BG.png,PRAS- Glitch2.png
+  GrassyTerrain                             43 fr  PRAS- Grass.png                     bg:PRAS- Giga Drain BG.png
+  Hail                                      30 fr  016-Ice01.png                      
+  HarshSun                                   1 fr  weather.png                         bg:PRAS- Sunny Day.png
+  HealingWish                               22 fr  PRAS- Healing Wish.png             
+  HealthDown                                 8 fr  !.png                              
+  HealthUp                                  10 fr  PRAS- Recovery.png                 
+  HeavyRain                                 35 fr  PRAS- Weather.png                  
+  Illusion                                  21 fr                                     
+  Infestation                               17 fr  PRAS- Struggle Bug.png             
+  KingsShield                               21 fr  PRAS- King's Shield.png            
+  LeechSeed                                 17 fr  PRAS- Absorption2.png              
+  LevelUp                                    8 fr  anim sheet.png                     
+  LunarDance                                20 fr  PRAS- Recovery.png                  bg:PRAS- Moonlight BG.png
+  MagmaStorm                                24 fr  PRAS- Magma Storm.png               bg:PRAS- Fire BG.png
+  MegaEvolution                             43 fr  PRAS- MegaEvo.png                   bg:PRAS- Flash FG.png,PRAS- MegaEvo BG.png
+  MegaEvolution2                             8 fr  GEN8- MegaEvolution.png             bg:PRAS- Flash FG.png
+  MistyTerrain                              29 fr  PRAS- Orbs.png                      bg:PRAS- Mist FG.png,PRAS- Misty Terrain BG.png
+  Obstruct                                  15 fr  GEN8- Obstruct.png                 
+  Octolock                                  11 fr  PRAS- Constrict.png                
+  Paralysis                                 13 fr  PRAS- Status.png                   
+  ParentalBound                              6 fr  PRAS- Strike.png                   
+  Poison                                    20 fr  PRAS- Status.png                   
+  Powder                                    20 fr  PRAS- Powder.png                   
+  PrimalGroudon                             43 fr  GEN8- PrimalGroudon1.png            bg:GEN8- PrimalGroudon BG.png,PRAS- Flash FG.png
+  PrimalGroudon2                             8 fr  GEN8- PrimalGroudon2.png            bg:PRAS- Flash FG.png
+  PrimalKyogre                              43 fr  GEN8- PrimalKyogre1.png             bg:GEN8- PrimalKyogre BG.png,PRAS- Flash FG.png
+  PrimalKyogre2                              8 fr  GEN8- PrimalKyogre2.png             bg:PRAS- Flash FG.png
+  Protect                                   16 fr  PRAS- Protect.png                  
+  PsychicTerrain                            43 fr  PRAS- Mirror Coat.png               bg:PRAS- Psychic Terrain BG.png
+  PulseEvolution                            43 fr  PRAS- MegaEvo.png                   bg:PRAS- Flash FG.png,PRAS- PulseEvo BG.png
+  QuickGuard                                23 fr  PRAS- Lucky Chant.png              
+  Rain                                      30 fr  PRAS- Weather.png                  
+  RainbowT                                  11 fr  PRAS- Struggle Bug.png              bg:PRAS- Rainbow.png
+  SaltCure                                   9 fr  Custom_Salt Cure.png               
+  SandTomb                                  24 fr  PRAS- Sand Tomb.png                
+  Sandstorm                                  1 fr  weather.png                         bg:PRAS- Sandstorm.png
+  ShellTrap                                 17 fr  PRAS- Shell Trap.png               
+  Shiny                                     11 fr  leech-seed.png                     
+  Sky Drop charging                         24 fr                                     
+  Sleep                                     18 fr  PRAS- Status.png                   
+  SnapTrap                                  10 fr  PRAS- Elemental Fangs.png          
+  Snow                                      30 fr  016-Ice01.png                      
+  SpikyShield                               15 fr  PRAS- Spiky Shield.png             
+  StatDown                                  20 fr  PRAS- Stats.png                    
+  StatUp                                    20 fr  PRAS- Stats.png                    
+  StrongWinds                               62 fr  PRAS- Gust.png                      bg:PRAS- Hurricane FG.png
+  Sun                                        1 fr  weather.png                         bg:PRAS- Sunny Day.png
+  SupremeOverlord                           15 fr  PRAS- Focus Energy.png             
+  ThunderCage                               15 fr  GEN8- Thundercage.png              
+  Toxic                                     16 fr  PRAS- Poison.png                   
+  UltraBurst                                43 fr  GEN8- UltraBurst1.png               bg:GEN8- UltraBurst BG.png,PRAS- Flash FG.png
+  UltraBurst2                                8 fr  GEN8- UltraBurst2.png               bg:PRAS- Flash FG.png
+  UseItem                                   20 fr  Custom_Use Item.png                
+  Whirlpool                                 16 fr  PRAS- Whirlpool.png                
+  WideGuard                                 11 fr  PRAS- Lucky Chant.png              
+  Wind                                       1 fr  weather.png                         bg:PRAS- Strong Winds.png
+  Wrap                                      17 fr  PRAS- Wrapping.png                 
+  ZPower                                    35 fr  PRAS- ZPower.png                   
+
+== Extra (multi-hit / charging / variants) (167)
+  10 mil tbolt placeholder                   1 fr                                     
+  Arm Thrust hit 2                          10 fr  PRAS- Strike.png                   
+  Arm Thrust hit 3                          10 fr  PRAS- Strike.png                   
+  Arm Thrust hit 4                          10 fr  PRAS- Strike.png                   
+  Arm Thrust hit 5                          10 fr  PRAS- Strike.png                   
+  Barrage hit 2                              7 fr  PRAS- Orbs.png                     
+  Barrage hit 3                              7 fr  PRAS- Orbs.png                     
+  Barrage hit 4                              7 fr  PRAS- Orbs.png                     
+  Barrage hit 5                              7 fr  PRAS- Orbs.png                     
+  Beak Blast charging                       40 fr  PRAS- Fire.png                     
+  Beat Up hit 2                              5 fr  PRAS- Strike.png                   
+  Beat Up hit 3                              5 fr  PRAS- Strike.png                   
+  Beat Up hit 4                              5 fr  PRAS- Strike.png                   
+  Beat Up hit 5                              5 fr  PRAS- Strike.png                   
+  Beat Up hit 6                              5 fr  PRAS- Strike.png                   
+  Bone Rush hit 2                           15 fr  PRAS- BoneMerang.png               
+  Bone Rush hit 3                           15 fr  PRAS- BoneMerang.png               
+  Bone Rush hit 4                           15 fr  PRAS- BoneMerang.png               
+  Bone Rush hit 5                           15 fr  PRAS- BoneMerang.png               
+  Bonemerang hit 2                          13 fr  PRAS- BoneMerang.png               
+  Bounce charging                           16 fr                                     
+  Brick Break screens                       35 fr  PRAS- Strike.png                   
+  Bullet Seed hit 2                         14 fr  PRAS- Grass.png                    
+  Bullet Seed hit 3                         14 fr  PRAS- Grass.png                    
+  Bullet Seed hit 4                         14 fr  PRAS- Grass.png                    
+  Bullet Seed hit 5                         14 fr  PRAS- Grass.png                    
+  Comet Punch hit 2                         10 fr  PRAS- Strike.png                   
+  Comet Punch hit 3                         10 fr  PRAS- Strike.png                   
+  Comet Punch hit 4                         10 fr  PRAS- Strike.png                   
+  Comet Punch hit 5                         10 fr  PRAS- Strike.png                   
+  Doom Desire charging                      16 fr  PRAS- Wish.png                     
+  Double Hit hit 2                          10 fr  PRAS- Strike.png                   
+  Double Iron Bash hit 2                    19 fr  GEN8- Double Iron Bash.png         
+  Double Kick hit 2                          6 fr  PRAS- Strike.png                   
+  Doubleslap hit 2                           7 fr  PRAS- Strike.png                   
+  Doubleslap hit 3                           7 fr  PRAS- Strike.png                   
+  Doubleslap hit 4                           7 fr  PRAS- Strike.png                   
+  Doubleslap hit 5                           7 fr  PRAS- Strike.png                   
+  Dragon Darts Shiny                        18 fr  GEN8- Dragon Darts Shiny.png       
+  Dragon Darts Shiny hit 2                  12 fr  GEN8- Dragon Darts Shiny.png       
+  Dragon Darts hit 2                        12 fr  GEN8- Dragon Darts.png             
+  Dual Chop hit 2                           10 fr  PRAS- Strike.png                   
+  Dual Wingbeat hit 2                       12 fr  PRAS- Slash.png                    
+  Electro Shot Charging                     17 fr  PRAS- Chatter.png                  
+  Fickle Beam all out                       45 fr  PRAS- Hyper Beam.png                bg:GEN9- Fickle Beam All Out bg.png
+  Fly charging                              18 fr  PRAS- Fly.png                      
+  Freeze Shock charging                     20 fr  PRAS- Freeze Shock.png             
+  Fury Attack hit 2                          8 fr  PRAS- Slash.png                    
+  Fury Attack hit 3                          8 fr  PRAS- Slash.png                    
+  Fury Attack hit 4                          8 fr  PRAS- Slash.png                    
+  Fury Attack hit 5                          8 fr  PRAS- Slash.png                    
+  Fury Swipes hit 2                         13 fr  PRAS- Slash.png                    
+  Fury Swipes hit 3                         13 fr  PRAS- Slash.png                    
+  Fury Swipes hit 4                         13 fr  PRAS- Slash.png                    
+  Fury Swipes hit 5                         13 fr  PRAS- Slash.png                    
+  Gear Grind hit 2                          22 fr  PRAS- Strike.png                   
+  Geomancy charging                         24 fr  PRAS- Geomancy.png                  bg:PRAS- Geomancy BG.png
+  Guardian of Alola Bulu                    66 fr  PRAS- GOA.png                      
+  Guardian of Alola Fini                    66 fr  PRAS- GOA.png                      
+  Guardian of Alola Lele                    66 fr  PRAS- GOA.png                      
+  Ice Burn charging                         38 fr  PRAS- Ice Burn.png                 
+  Icicle Spear hit 2                        18 fr  PRAS- Icicle Spear.png             
+  Icicle Spear hit 3                        18 fr  PRAS- Icicle Spear.png             
+  Icicle Spear hit 4                        18 fr  PRAS- Icicle Spear.png             
+  Icicle Spear hit 5                        18 fr  PRAS- Icicle Spear.png             
+  Meteor Beam Charging                      30 fr  PRAS- Rock.png                     
+  Opp Beak Blast charging                   40 fr  PRAS- Fire.png                     
+  Opp Bounce charging                       16 fr                                     
+  Opp Dragon Darts Shiny                    18 fr  GEN8- Dragon Darts Shiny.png       
+  Opp Dragon Darts Shiny hit 2              12 fr  GEN8- Dragon Darts Shiny.png       
+  Opp Dragon Darts hit 2                    12 fr  GEN8- Dragon Darts.png             
+  Opp Dual Wingbeat hit 2                   12 fr  PRAS- Slash.png                    
+  Opp Fly charging                          18 fr  PRAS- Fly.png                      
+  Opp Sky Attack charging                   35 fr                                     
+  OppTwineedle hit 2                        22 fr  PRAS- Megahorn.png                 
+  Order Up Curly                            15 fr  Gen 9 - Order Up.png               
+  Order Up Droopy                           15 fr  Gen 9 - Order Up.png               
+  Order Up Stretchy                         15 fr  Gen 9 - Order Up.png               
+  Phantom Force charging                    10 fr                                     
+  Pin Missile hit 2                         16 fr  PRAS- Leech Life.png               
+  Pin Missile hit 3                         16 fr  PRAS- Leech Life.png               
+  Pin Missile hit 4                         16 fr  PRAS- Leech Life.png               
+  Pin Missile hit 5                         16 fr  PRAS- Leech Life.png               
+  Raging Bull Fire                          31 fr  Gen9- Raging Bull Fire.png         
+  Raging Bull Fire Opp                      31 fr  Gen9- Raging Bull Fire.png         
+  Raging Bull Water                         31 fr  GEN9- Raging Bull Water.png        
+  Raging Bull Water Opp                     31 fr  GEN9- Raging Bull Water.png        
+  Razor Wind charging                       15 fr  PRAS- Gust.png                     
+  Rock Blast hit 2                          10 fr  PRAS- Rock.png                     
+  Rock Blast hit 3                          10 fr  PRAS- Rock.png                     
+  Rock Blast hit 4                          10 fr  PRAS- Rock.png                     
+  Rock Blast hit 5                          10 fr  PRAS- Rock.png                     
+  Scale Shot hit 2                          10 fr  GEN8- Scale Shot.png               
+  Scale Shot hit 3                          10 fr  GEN8- Scale Shot.png               
+  Scale Shot hit 4                          10 fr  GEN8- Scale Shot.png               
+  Scale Shot hit 5                          10 fr  GEN8- Scale Shot.png               
+  Shadow Force charging                     10 fr                                     
+  Shell Side Arm physical                   20 fr  PRAS- Elemental Punch.png          
+  Skull Bash charging                       10 fr                                     
+  Sky Attack charging                       35 fr                                     
+  Solar Beam charging                       25 fr  PRAS- Orbs.png                     
+  Solar Blade charging                      25 fr  PRAS- Orbs.png                     
+  Solar Blade charging opp                  25 fr  PRAS- Orbs.png                     
+  Spike Cannon hit 2                        15 fr  PRAS- Spike Cannon.png             
+  Spike Cannon hit 3                        15 fr  PRAS- Spike Cannon.png             
+  Spike Cannon hit 4                        15 fr  PRAS- Spike Cannon.png             
+  Spike Cannon hit 5                        15 fr  PRAS- Spike Cannon.png             
+  Surging Strikes hit 2                     22 fr  GEN8- Surging Strikes.png          
+  Surging Strikes hit 3                     22 fr  GEN8- Surging Strikes.png          
+  Tachyon Cutter Hit 2                      15 fr  Aerial Ace.png                     
+  Tail Slap hit 2                           12 fr  PRAS- Tail slap.png                
+  Tail Slap hit 3                           12 fr  PRAS- Tail slap.png                
+  Tail Slap hit 4                           12 fr  PRAS- Tail slap.png                
+  Tail Slap hit 5                           12 fr  PRAS- Tail slap.png                
+  Terrain Pulse Electric                    16 fr  PRAS- Soft Boil.png                
+  Terrain Pulse Grassy                      16 fr  PRAS- Soft Boil.png                
+  Terrain Pulse Misty                       16 fr  PRAS- Soft Boil.png                
+  Terrain Pulse Psychic                     16 fr  PRAS- Soft Boil.png                
+  Triple Axel hit 2                         18 fr  GEN8- Elemental Punch.png          
+  Triple Axel hit 3                         24 fr  GEN8- Elemental Punch.png          
+  Triple Dive Hit 2                         24 fr  PRAS- Water.png                    
+  Triple Dive Hit 3                         24 fr  PRAS- Water.png                    
+  Triple Kick hit 2                          7 fr  PRAS- Strike.png                   
+  Triple Kick hit 3                          7 fr  PRAS- Strike.png                   
+  Twin Beam hit 2                           28 fr  Gen9- TwinBeam.png                 
+  Twin Beam opp hit 2                       28 fr  Gen9- TwinBeam.png                 
+  Twineedle hit 2                           22 fr  PRAS- Megahorn.png                 
+  Water Shuriken hit 2                      12 fr  PRAS- Water Shuriken.png           
+  Water Shuriken hit 3                      12 fr  PRAS- Water Shuriken.png           
+  Water Shuriken hit 4                      12 fr  PRAS- Water Shuriken.png           
+  Water Shuriken hit 5                      12 fr  PRAS- Water Shuriken.png           
+  babby bad placeholder                      1 fr                                     
+  blazing torque placeholder                 1 fr                                     
+  bouncy bubble placeholder                  1 fr                                     
+  buzzy buzz placeholder                     1 fr                                     
+  combat torque placeholder                  1 fr                                     
+  floaty fall placeholder                    1 fr                                     
+  freezy frost placeholder                   1 fr                                     
+  glitzy glow placeholder                    1 fr                                     
+  hard press placeholder                     1 fr                                     
+  ivy cudgel fire placeholder                1 fr                                     
+  ivy cudgel grass placeholder               1 fr                                     
+  ivy cudgel rock placeholder                1 fr                                     
+  ivy cudgel water placeholder               1 fr                                     
+  magical torque placeholder                 1 fr                                     
+  noxious torque placeholder                 1 fr                                     
+  pika papow placeholder                     1 fr                                     
+  population bomb hit 10                     5 fr  PRAS- Slash.png                    
+  population bomb hit 2                      5 fr  PRAS- Slash.png                    
+  population bomb hit 3                      5 fr  PRAS- Slash.png                    
+  population bomb hit 4                      5 fr  PRAS- Slash.png                    
+  population bomb hit 5                      5 fr  PRAS- Slash.png                    
+  population bomb hit 6                      5 fr  PRAS- Slash.png                    
+  population bomb hit 7                      5 fr  PRAS- Slash.png                    
+  population bomb hit 8                      5 fr  PRAS- Slash.png                    
+  population bomb hit 9                      5 fr  PRAS- Slash.png                    
+  present heal placeholder                   9 fr  PRAS- Present.png                   bg:PRAS- Flash FG.png
+  sappy seed placeholder                     1 fr                                     
+  sizzly slide placeholder                   1 fr                                     
+  sparkly swirl placeholder                  1 fr                                     
+  splishy splash placeholder                 1 fr                                     
+  syrup bomb shiny                          11 fr  Gen 9 - Syrup Bomb.png             
+  syrup bomb shiny opp                      11 fr  Gen 9 - Syrup Bomb.png             
+  tera blast placeholder                     1 fr                                     
+  veevee volley placeholder                  1 fr                                     
+  wicked torque placeholder                  1 fr                                     
+  zippy zap placeholder                      1 fr                                     
+
+== Gen 1 Moves (165)
+  ABSORB                                    20 fr  PRAS- Absorption.png               
+  ACID                                      20 fr  PRAS- Poison.png                   
+  ACIDARMOR                                 16 fr  PRAS- Poison.png                   
+  AGILITY                                   15 fr  mixed.png                           bg:PRAS- Speed BG.png
+  AMNESIA                                   15 fr  PRAS- Amnesia.png                  
+  AURORABEAM                                30 fr  PRAS- Ice.png                       bg:PRAS- Aurora BG.png
+  BARRAGE                                    7 fr  PRAS- Orbs.png                     
+  BARRIER                                   20 fr  PRAS- Barrier.png                  
+  BIDE                                      17 fr  PRAS- Bide.png                     
+  BIND                                      17 fr  block.png                          
+  BITE                                      14 fr  PRAS- Bite.png                     
+  BLIZZARD                                  30 fr  PRAS- Ice.png                       bg:PRAS- Blizzard BG.png,PRAS- Blizzard FG.png
+  BODYSLAM                                  15 fr  PRAS- Strike.png                   
+  BONECLUB                                  20 fr  PRAS- BoneMerang.png               
+  BONEMERANG                                15 fr  PRAS- BoneMerang.png               
+  BUBBLE                                    30 fr  PRAS- Water.png                    
+  BUBBLEBEAM                                31 fr  PRAS- Water.png                    
+  CLAMP                                     15 fr  PRAS- Shell Smash.png              
+  COMETPUNCH                                10 fr  PRAS- Strike.png                   
+  CONFUSERAY                                30 fr  PRAS- Confuse Ray.png               bg:PRAS- Psychic BG.png
+  CONFUSION                                 29 fr                                      bg:PRAS- Confusion BG.png
+  CONSTRICT                                 21 fr  PRAS- Constrict.png                
+  CONVERSION                                17 fr  PRAS- Conversion.png               
+  COUNTER                                   14 fr  PRAS- Strike.png                   
+  CRABHAMMER                                12 fr  PRAS- Crabhammer.png               
+  CUT                                        8 fr  PRAS- Slash.png                    
+  DEFENSECURL                               14 fr  PRAS- Gyro Ball.png                
+  DIG                                       23 fr  PRAS- Dig.png                      
+  DISABLE                                   24 fr  PRAS- Disable.png                  
+  DIZZYPUNCH                                19 fr  PRAS- Elemental Punch.png          
+  DOUBLEEDGE                                30 fr  PRAS- Strike.png                   
+  DOUBLEKICK                                 6 fr  PRAS- Strike.png                   
+  DOUBLESLAP                                 7 fr  PRAS- Strike.png                   
+  DOUBLETEAM                                24 fr  PRAS- Stats.png                    
+  DRAGONRAGE                                20 fr  PRAS- Fire.png                     
+  DREAMEATER                                27 fr  PRAS- Dream Eater.png               bg:PRAS- Dream Eater BG.png
+  DRILLPECK                                 23 fr  PRAS- Strike.png                   
+  EARTHQUAKE                                33 fr  PRAS- Rock.png                      bg:PRAS- Earthquake BG.png,PRAS- Sandstorm.png
+  EGGBOMB                                   17 fr  PRAS- Egg Bomb.png                 
+  EMBER                                     14 fr  PRAS- Fire.png                     
+  EXPLOSION                                 65 fr  PRAS- Explosions.png                bg:PRAS- Fire BG.png,PRAS- Flash FG.png
+  FIREBLAST                                 59 fr  PRAS- Fire.png                      bg:PRAS- Fire BG.png
+  FIREPUNCH                                 15 fr  PRAS- Elemental Punch.png          
+  FIRESPIN                                  40 fr  PRAS- Fire Spin.png                
+  FISSURE                                   50 fr  PRAS- Fissure.png                  
+  FLAMETHROWER                              19 fr  PRAS- Fire.png                     
+  FLASH                                     14 fr  PRAS- Recovery.png                  bg:PRAS- Black BG.png,PRAS- Flash FG.png
+  FLY                                       25 fr  PRAS- Fly.png                      
+  FOCUSENERGY                               15 fr  PRAS- Focus Energy.png             
+  FURYATTACK                                 8 fr  PRAS- Slash.png                    
+  FURYSWIPES                                13 fr  PRAS- Slash.png                    
+  GLARE                                     32 fr  PRAS- Glare.png                     bg:PRAS- Glare BG.png
+  GROWL                                     14 fr  PRAS- Sound.png                    
+  GROWTH                                    20 fr  PRAS- Grass.png                    
+  GUILLOTINE                                43 fr  PRAS- Guillotine.png                bg:PRAS- Guillotine BG.png
+  GUST                                      23 fr  PRAS- Gust.png                     
+  HARDEN                                    11 fr  PRAS- Clear Smog.png               
+  HAZE                                      22 fr  PRAS- Smokescreen.png               bg:PRAS- Haze FG.png
+  HEADBUTT                                  16 fr  PRAS- Strike.png                   
+  HIGHJUMPKICK                              23 fr  PRAS- Strike.png                   
+  HORNATTACK                                17 fr  PRAS- Megahorn.png                 
+  HORNDRILL                                 58 fr  PRAS- Slash.png                     bg:PRAS- Guillotine BG.png,PRAS- Horn Drill BG.png
+  HYDROPUMP                                 28 fr  PRAS- Hydro Pump.png               
+  HYPERBEAM                                 55 fr  PRAS- Hyper Beam.png                bg:PRAS- Hyper Beam BG.png
+  HYPERFANG                                 11 fr  PRAS- Hyper Fang.png                bg:PRAS- Hyper Fang BG.png
+  HYPNOSIS                                  41 fr  PRAS- Confuse Ray.png              
+  ICEBEAM                                   28 fr  PRAS- Ice.png                      
+  ICEPUNCH                                  18 fr  PRAS- Elemental Punch.png          
+  JUMPKICK                                  16 fr  PRAS- Strike.png                   
+  KARATECHOP                                15 fr  PRAS- Strike.png                   
+  KINESIS                                   31 fr  PRAS- Kenesis.png                  
+  LEECHLIFE                                 19 fr  PRAS- Leech Life.png               
+  LEECHSEED                                 40 fr  PRAS- Leech Seed.png               
+  LEER                                       7 fr  PRAS- Leer.png                     
+  LICK                                      14 fr  PRAS- Sketch + Lick.png            
+  LIGHTSCREEN                               20 fr  PRAS- Light Screen.png             
+  LOVELYKISS                                20 fr  PRAS- Love.png                     
+  LOWKICK                                   14 fr  PRAS- Strike.png                   
+  MEDITATE                                  21 fr                                     
+  MEGADRAIN                                 34 fr  PRAS- Absorption.png               
+  MEGAKICK                                   8 fr  PRAS- Strike.png                    bg:PRAS- Mega Kick BG.png
+  MEGAPUNCH                                 12 fr  PRAS- Strike.png                   
+  METRONOME                                 17 fr  PRAS- Hands.png                    
+  MIMIC                                     20 fr                                     
+  MINIMIZE                                  33 fr                                     
+  MIRRORMOVE                                16 fr  PRAS- Mirror Shot.png              
+  MIST                                      21 fr  PRAS- Mist.png                      bg:PRAS- Mist FG.png
+  NIGHTSHADE                                23 fr  PRAS- Psychic BG.png                bg:PRAS- Ghost BG.png
+  PAYDAY                                    35 fr  PRAS- Pay Day.png                  
+  PECK                                      10 fr  PRAS- Strike.png                   
+  PETALDANCE                                39 fr  PRAS- Petal Dance.png               bg:PRAS- Petal BG.png
+  PINMISSILE                                16 fr  PRAS- Leech Life.png               
+  POISONGAS                                 16 fr  PRAS- Poison.png                   
+  POISONPOWDER                              30 fr  PRAS- Powders.png                  
+  POISONSTING                               26 fr  PRAS- Poison Sting.png             
+  POUND                                      9 fr  PRAS- Strike.png                   
+  PSYBEAM                                   20 fr  PRAS- Psybeam.png                   bg:PRAS- Psychic BG.png
+  PSYCHIC                                   19 fr  PRAS- Psycho Boost.png              bg:PRAS- Psychic BG.png
+  PSYWAVE                                   20 fr  PRAS- Psybeam.png                  
+  QUICKATTACK                               12 fr  PRAS- Strike.png                   
+  RAGE                                      14 fr  PRAS- Strike.png                   
+  RAZORLEAF                                 30 fr  PRAS- Grass.png                    
+  RAZORWIND                                 34 fr  PRAS- Air Cutter.png               
+  RECOVER                                   20 fr  PRAS- Recovery.png                 
+  REFLECT                                   20 fr  PRAS- Reflect.png                  
+  REST                                      11 fr  PRAS- Slack Off.png                
+  ROAR                                      21 fr  PRAS- Roar.png                     
+  ROCKSLIDE                                 32 fr  PRAS- Rock.png                     
+  ROCKTHROW                                 22 fr  PRAS- Rock.png                     
+  ROLLINGKICK                               11 fr  PRAS- Strike.png                   
+  SANDATTACK                                10 fr  PRAS- Sand Attack.png              
+  SCRATCH                                    7 fr  PRAS- Slash.png                    
+  SCREECH                                   26 fr  PRAS- Screech.png                  
+  SEISMICTOSS                               67 fr  PRAS- Seismic Toss.png              bg:PRAS- Speed Down BG.png,PRAS- Speed Up BG.png
+  SELFDESTRUCT                              56 fr  PRAS- Explosions.png               
+  SHARPEN                                   18 fr  PRAS- Sharpen.png                  
+  SING                                      49 fr  PRAS- Sound.png                    
+  SKULLBASH                                 15 fr  PRAS- Strike.png                   
+  SKYATTACK                                 32 fr  PRAS- Brave Bird.png               
+  SLAM                                      14 fr  PRAS- Orbs.png                     
+  SLASH                                     13 fr  PRAS- Slash.png                    
+  SLEEPPOWDER                               30 fr  PRAS- Powders.png                  
+  SLUDGE                                    22 fr  PRAS- Poison.png                   
+  SMOG                                      17 fr  PRAS- Smog.png                     
+  SMOKESCREEN                               16 fr  PRAS- Smokescreen.png              
+  SOFTBOILED                                29 fr  PRAS- Soft Boil.png                
+  SOLARBEAM                                 35 fr  PRAS- Orbs.png                      bg:PRAS- Flash FG.png
+  SONICBOOM                                 11 fr  PRAS- Air Cutter.png               
+  SPIKECANNON                               15 fr  PRAS- Spike Cannon.png             
+  SPLASH                                    24 fr  PRAS- Water.png                    
+  SPORE                                     30 fr  PRAS- Spore.png                    
+  STOMP                                     12 fr  PRAS- Strike.png                   
+  STRENGTH                                  15 fr  PRAS- Strike.png                   
+  STRINGSHOT                                17 fr  PRAS- String Shot.png              
+  STRUGGLE                                  15 fr  PRAS- Strike.png                   
+  STUNSPORE                                 30 fr  PRAS- Powders.png                  
+  SUBMISSION                                22 fr  PRAS- Strike.png                   
+  SUBSTITUTE                                13 fr  PRAS- Substitute.png               
+  SUPERFANG                                 17 fr  PRAS- Bite.png                     
+  SUPERSONIC                                26 fr  PRAS- Supersonic.png               
+  SURF                                      43 fr  PRAS- Surf.png                     
+  SWIFT                                     16 fr  PRAS- Swift.png                    
+  SWORDSDANCE                               21 fr  PRAS- Swords Dance + Signal Beam.png 
+  TACKLE                                     6 fr  PRAS- Strike.png                   
+  TAILWHIP                                  25 fr  PRAS- Tail Glow.png                
+  TAKEDOWN                                  20 fr  PRAS- Strike.png                   
+  TELEPORT                                  21 fr  PRAS- Teleport.png                 
+  THRASH                                    30 fr  PRAS- Strike.png                   
+  THUNDER                                   41 fr  PRAS- Electric.png                  bg:PRAS- Black BG.png,PRAS- Flash FG.png,PRAS- Thunder BG.png
+  THUNDERBOLT                               22 fr  PRAS- Electric.png                  bg:PRAS- Black BG.png,PRAS- Flash FG.png
+  THUNDERPUNCH                              16 fr  PRAS- Elemental Punch.png           bg:PRAS- Black BG.png,PRAS- Flash FG.png
+  THUNDERSHOCK                              15 fr  PRAS- Electric.png                 
+  THUNDERWAVE                               14 fr  PRAS- Electric.png                 
+  TOXIC                                     16 fr  PRAS- Poison.png                   
+  TRANSFORM                                  6 fr                                      bg:PRAS- Flash FG.png
+  TRIATTACK                                 68 fr  PRAS- Tri Attack.png                bg:PRAS- Glare BG.png
+  TWINEEDLE                                 22 fr  PRAS- Megahorn.png                 
+  VINEWHIP                                  14 fr  PRAS- Grass.png                    
+  VISEGRIP                                  14 fr  PRAS- Vice Grip.png                
+  WATERFALL                                 24 fr  PRAS- Water.png                    
+  WATERGUN                                  16 fr  PRAS- Water.png                    
+  WHIRLWIND                                 62 fr  PRAS- Twister.png                  
+  WINGATTACK                                12 fr  PRAS- Slash.png                    
+  WITHDRAW                                  21 fr  PRAS- Withdraw.png                 
+  WRAP                                      17 fr  PRAS- Wrapping.png                 
+
+== Gen 2 Moves (104)
+  AEROBLAST                                 85 fr  PRAS- Aeroblast.png                 bg:PRAS- Flash FG.png,PRAS- Thunder BG.png
+  ANCIENTPOWER                              34 fr  PRAS- Rock.png                     
+  ATTRACT                                   37 fr  PRAS- Love.png                      bg:PRAS- Attract BG.png
+  BATONPASS                                 31 fr  PRAS- Baton Pass.png               
+  BEATUP                                     5 fr  PRAS- Strike.png                   
+  BELLYDRUM                                 10 fr  PRAS- Strike.png                   
+  BONERUSH                                  15 fr  PRAS- BoneMerang.png               
+  CHARM                                     20 fr  PRAS- Love.png                     
+  CONVERSION2                               16 fr  PRAS- Conversion.png               
+  COTTONSPORE                               47 fr  PRAS- Cotton Spore.png             
+  CROSSCHOP                                 19 fr  PRAS- Strike.png                   
+  CRUNCH                                    15 fr  PRAS- Bite.png                     
+  CURSE                                     30 fr  PRAS- Curse.png                     bg:PRAS- Curse BG.png
+  DESTINYBOND                               37 fr  PRAS- Shadow Sneak.png              bg:PRAS- Black BG.png
+  DETECT                                    19 fr  PRAS- Detect.png                   
+  DRAGONBREATH                              14 fr  PRAS- Dragonbreath.png             
+  DYNAMICPUNCH                              16 fr  PRAS- Explosions.png               
+  ENCORE                                    21 fr  PRAS- Encore.png                   
+  ENDURE                                    12 fr                                     
+  EXTREMESPEED                              35 fr  PRAS- Strike.png                   
+  FALSESWIPE                                16 fr  PRAS- False Swipe.png              
+  FEINTATTACK                               30 fr  PRAS- Strike.png                   
+  FLAIL                                     36 fr  PRAS- Slash.png                    
+  FLAMEWHEEL                                22 fr  PRAS- Fire.png                     
+  FORESIGHT                                 40 fr  PRAS- Foresight.png                
+  FRUSTRATION                               25 fr  PRAS- Strike.png                   
+  FURYCUTTER                                 7 fr  PRAS- Slash.png                    
+  FUTUREDUMMY                               31 fr  PRAS- Swords Dance + Signal Beam.png  bg:PRAS- Psychic BG.png
+  FUTURESIGHT                               25 fr  PRAS- Kenesis.png                   bg:PRAS- Darkness BG.png
+  GIGADRAIN                                 50 fr  PRAS- Giga Drain.png                bg:PRAS- Giga Drain BG.png
+  HEALBELL                                  32 fr  PRAS- Heal Bell.png                
+  HIDDENPOWER                               17 fr  PRAS- Hidden Power.png             
+  HIDDENPOWERBUG                            17 fr  PRAS- Hidden Power.png             
+  HIDDENPOWERDARK                           17 fr  PRAS- Hidden Power.png             
+  HIDDENPOWERDRAGON                         17 fr  PRAS- Hidden Power.png             
+  HIDDENPOWERELECTRIC                       17 fr  PRAS- Hidden Power.png             
+  HIDDENPOWERFAIRY                          17 fr  PRAS- Hidden Power.png             
+  HIDDENPOWERFIGHTING                       17 fr  PRAS- Hidden Power.png             
+  HIDDENPOWERFIRE                           17 fr  PRAS- Hidden Power.png             
+  HIDDENPOWERFLYING                         17 fr  PRAS- Hidden Power.png             
+  HIDDENPOWERGHOST                          17 fr  PRAS- Hidden Power.png             
+  HIDDENPOWERGRASS                          17 fr  PRAS- Hidden Power.png             
+  HIDDENPOWERGROUND                         17 fr  PRAS- Hidden Power.png             
+  HIDDENPOWERICE                            17 fr  PRAS- Hidden Power.png             
+  HIDDENPOWERPOISON                         17 fr  PRAS- Hidden Power.png             
+  HIDDENPOWERPSYCHIC                        17 fr  PRAS- Hidden Power.png             
+  HIDDENPOWERROCK                           17 fr  PRAS- Hidden Power.png             
+  HIDDENPOWERSTEEL                          17 fr  PRAS- Hidden Power.png             
+  HIDDENPOWERWATER                          17 fr  PRAS- Hidden Power.png             
+  ICYWIND                                   18 fr  PRAS- Ice.png                       bg:PRAS- Ice Cave BG.png
+  IRONTAIL                                  21 fr  PRAS- Iron Tail.png                
+  LOCKON                                    40 fr  PRAS- Lock On.png                  
+  MACHPUNCH                                 11 fr  PRAS- Strike.png                   
+  MAGNITUDE                                  4 fr                                      bg:PRAS- Magnitude BG.png
+  MEANLOOK                                  23 fr  PRAS- Mean Look.png                 bg:PRAS- Black BG.png
+  MEGAHORN                                  14 fr  PRAS- Megahorn.png                  bg:PRAS- Megahorn BG.png
+  METALCLAW                                 15 fr  PRAS- Slash.png                    
+  MILKDRINK                                 35 fr  PRAS- Milk Drink.png               
+  MINDREADER                                23 fr  PRAS- Miracle Eye.png              
+  MIRRORCOAT                                23 fr  PRAS- Mirror Coat.png              
+  MOONLIGHT                                 21 fr  PRAS- Moonlight.png                 bg:PRAS- Moonlight BG.png
+  MORNINGSUN                                16 fr  PRAS- Recovery.png                  bg:PRAS- Sunny Day.png
+  MUDSLAP                                   17 fr  PRAS- Mud Slap.png                 
+  NIGHTMARE                                 44 fr  PRAS- Love.png                     
+  OCTAZOOKA                                 23 fr  PRAS- Octozooka.png                
+  OUTRAGE                                   27 fr  PRAS- Fire.png                      bg:PRAS- Outrage BG.png
+  PAINSPLIT                                 19 fr  PRAS- Bide.png                     
+  PERISHSONG                                32 fr  PRAS- Sound.png                     bg:PRAS- Black BG.png
+  POWDERSNOW                                17 fr  PRAS- Powder Snow.png              
+  PRESENT                                    9 fr  PRAS- Present.png                   bg:PRAS- Flash FG.png
+  PROTECT                                   21 fr  PRAS- Protect.png                  
+  PSYCHUP                                   23 fr  PRAS- Quiver Dance.png             
+  PURSUIT                                   44 fr  PRAS- Shadow Sneak.png             
+  RAINDANCE                                 26 fr  PRAS- Water.png                    
+  RAPIDSPIN                                 21 fr  PRAS- Dragon Dance.png             
+  RETURN                                    16 fr  PRAS- Love.png                     
+  REVERSAL                                  21 fr  PRAS- Strike.png                   
+  ROCKSMASH                                 18 fr  PRAS- Rock Smash.png               
+  ROLLOUT                                   43 fr  PRAS- Rollout.png                  
+  SACREDFIRE                                36 fr  PRAS- Fire.png                      bg:PRAS- Burning BG.png
+  SAFEGUARD                                 20 fr  PRAS- Safeguard.png                
+  SANDSTORM                                 24 fr  PRAS- sandstorm2.png               
+  SCARYFACE                                 20 fr  PRAS- Scary Face.png               
+  SHADOWBALL                                38 fr  PRAS- Shadow Ball.png              
+  SKETCH                                    48 fr  PRAS- Sketch + Lick.png            
+  SLEEPTALK                                 11 fr  PRAS- Sleep Talk.png               
+  SLUDGEBOMB                                30 fr  PRAS- Sludge Bomb.png              
+  SNORE                                     15 fr  PRAS- Sleep Talk.png               
+  SPARK                                     23 fr  PRAS- Electric.png                 
+  SPIDERWEB                                 33 fr  PRAS- Spider Web.png               
+  SPIKES                                    29 fr  PRAS- Spikes.png                   
+  SPITE                                     29 fr  PRAS- Spite.png                    
+  STEELWING                                 24 fr  PRAS- Slash.png                    
+  SUNNYDAY                                  13 fr  PRAS- SunnyDay.png                  bg:PRAS- Sunny Day BG.png
+  SWAGGER                                   40 fr  PRAS- Swagger.png                  
+  SWEETKISS                                 33 fr  PRAS- Love.png                     
+  SWEETSCENT                                34 fr  PRAS- Sweet Scent.png               bg:PRAS- Sweet Scent BG.png
+  SYNTHESIS                                 49 fr  PRAS- Orbs.png                     
+  THIEF                                     11 fr  PRAS- Strike.png                   
+  TRIPLEKICK                                 7 fr  PRAS- Strike.png                   
+  TWISTER                                   29 fr  PRAS- Twister.png                  
+  VITALTHROW                                23 fr  PRAS- Strike.png                   
+  WHIRLPOOL                                 16 fr  PRAS- Whirlpool.png                
+  ZAPCANNON                                 18 fr  PRAS- Electric.png                 
+
+== Gen 3 Moves (108)
+  AERIALACE                                 14 fr  PRAS- Slash.png                    
+  AIRCUTTER                                 14 fr  PRAS- Air Cutter.png               
+  ARMTHRUST                                 10 fr  PRAS- Strike.png                   
+  AROMATHERAPY                              45 fr  PRAS- Aromatherapy.png              bg:PRAS- Aromatherapy FG.png
+  ASSIST                                    30 fr  PRAS- Strike.png                   
+  ASTONISH                                   9 fr  PRAS- Shadow Sneak.png             
+  BLASTBURN                                 80 fr  PRAS- Fire.png                      bg:PRAS- Burning BG.png,PRAS- Flash FG.png
+  BLAZEKICK                                 13 fr  PRAS- Blaze Kick.png               
+  BLOCK                                     15 fr  PRAS- Recovery.png                 
+  BOUNCE                                    14 fr                                     
+  BRICKBREAK                                35 fr  PRAS- Strike.png                   
+  BULKUP                                    18 fr  PRAS- Hone Claws.png               
+  BULLETSEED                                14 fr  PRAS- Grass.png                    
+  CALMMIND                                  19 fr  PRAS- Screech.png                  
+  CAMOUFLAGE                                21 fr                                     
+  CHARGE                                    15 fr  PRAS- Electric.png                 
+  COSMICPOWER                               35 fr  PRAS- Stats.png                     bg:PRAS- Space BG.png
+  COVET                                     27 fr  PRAS- Covet.png                    
+  CRUSHCLAW                                 24 fr  PRAS- Slash.png                    
+  DIVE                                      23 fr  PRAS- Dive.png                     
+  DOOMDESIRE                                41 fr  GEN8- Doom Desire.png              
+  DOOMDUMMY                                 40 fr  PRAS- Doom Desire.png               bg:PRAS- White BG.png
+  DRAGONCLAW                                18 fr  PRAS- Dragon Claw.png              
+  DRAGONDANCE                               33 fr  PRAS- Dragon Dance.png             
+  ENDEAVOR                                  18 fr  PRAS- Strike.png                   
+  ERUPTION                                  51 fr  PRAS- Eruption.png                  bg:PRAS- Fire BG.png
+  EXTRASENSORY                              40 fr  PRAS- Uproar.png                   
+  FACADE                                    29 fr  PRAS- FAKE TEARS.png               
+  FAKEOUT                                   16 fr  PRAS- Strike.png                   
+  FAKETEARS                                 42 fr  PRAS- FAKE TEARS.png               
+  FEATHERDANCE                              44 fr  PRAS- Roost.png                    
+  FLATTER                                   22 fr  PRAS- Flatter.png                   bg:PRAS- Black BG.png
+  FOCUSPUNCH                                28 fr  PRAS- Strike.png                    bg:PRAS- Focus Punch BG.png
+  FOLLOWME                                  32 fr  PRAS- Follow Me.png                
+  FRENZYPLANT                               50 fr  PRAS- Frenzy Plant.png              bg:PRAS- Frenzy Plant BG.png
+  GRASSWHISTLE                              49 fr  PRAS- Sound.png                    
+  GRUDGE                                    24 fr  PRAS- Grudge.png                   
+  HAIL                                      13 fr  PRAS- Ice.png                      
+  HEATWAVE                                  26 fr  fly copy.png                        bg:PRAS- Heat Wave.png
+  HELPINGHAND                                9 fr  PRAS- Strike.png                   
+  HOWL                                      10 fr  PRAS- Howl.png                     
+  HYDROCANNON                               45 fr  PRAS- Hydro cannon.png              bg:PRAS- Hydro Cannon BG.png
+  HYPERVOICE                                42 fr  PRAS- Uproar.png                   
+  ICEBALL                                   28 fr  PRAS- Ice.png                       bg:PRAS- Ice BG.png
+  ICICLESPEAR                               18 fr  PRAS- Icicle Spear.png             
+  IMPRISON                                  23 fr  PRAS- Recovery.png                 
+  INGRAIN                                   27 fr  PRAS- Ingrain.png                  
+  IRONDEFENSE                               30 fr  PRAS- Ice.png                      
+  KNOCKOFF                                  18 fr  PRAS- Strike.png                   
+  LEAFBLADE                                 18 fr  PRAS- Grass.png                    
+  LUSTERPURGE                               39 fr  PRAS- Luster Purge.png              bg:PRAS- White BG.png
+  MAGICALLEAF                               29 fr  PRAS- Magical Leaf.png             
+  MAGICCOAT                                 20 fr  PRAS- Magic Coat.png               
+  MEMENTO                                   25 fr                                     
+  METALSOUND                                26 fr  PRAS- Metal Sound.png              
+  METEORMASH                                39 fr  PRAS- Meteor Mash.png               bg:PRAS- Space BG.png
+  MISTBALL                                  13 fr  PRAS- Water.png                     bg:PRAS- Mist FG.png
+  MUDDYWATER                                43 fr  PRAS- Surf.png                     
+  MUDSHOT                                   30 fr  PRAS- Mud Shot.png                 
+  MUDSPORT                                  25 fr  PRAS- Mud Sport.png                
+  NATUREPOWER                                1 fr                                     
+  NEEDLEARM                                 15 fr  PRAS- Needle Arm.png               
+  ODORSLEUTH                                20 fr  PRAS- Odor Sleuth.png              
+  OVERHEAT                                  28 fr  PRAS- Fire.png                      bg:PRAS- Fire BG.png
+  POISONFANG                                22 fr  PRAS- Elemental Fangs.png          
+  POISONTAIL                                30 fr  PRAS- Poison Tail.png              
+  PSYCHOBOOST                               65 fr  PRAS- Psycho Boost.png              bg:PRAS- Psycho Boost BG.png
+  RECYCLE                                   20 fr  PRAS- Recycle.png                  
+  REFRESH                                   15 fr  PRAS- Recovery.png                 
+  REVENGE                                   60 fr  PRAS- Revenge.png                  
+  ROCKBLAST                                 10 fr  PRAS- Rock.png                     
+  ROCKTOMB                                  41 fr  PRAS- Rock.png                     
+  ROLEPLAY                                  33 fr  PRAS- Curse.png                     bg:PRAS- Black BG.png
+  SANDTOMB                                  24 fr  PRAS- Sand Tomb.png                
+  SECRETPOWER                                1 fr  PRAS- Strike.png                   
+  SHADOWPUNCH                               17 fr  PRAS- Shadow Punch.png             
+  SHEERCOLD                                 35 fr  PRAS- Sheer Cold.png                bg:PRAS- Sheer Cold BG.png
+  SHOCKWAVE                                 32 fr  PRAS- Electric.png                 
+  SIGNALBEAM                                21 fr  PRAS- Swords Dance + Signal Beam.png 
+  SILVERWIND                                32 fr  PRAS- Silver Wind.png               bg:PRAS- Silver Wind BG.png
+  SKILLSWAP                                 38 fr  PRAS- Swap.png                     
+  SKYUPPERCUT                               24 fr  PRAS- Strike.png                    bg:PRAS- Sky Uppercut BG.png
+  SLACKOFF                                  18 fr  PRAS- Slack Off.png                
+  SMELLINGSALTS                             11 fr  PRAS- Strike.png                   
+  SNATCH                                    10 fr                                     
+  SPITUP                                    20 fr  PRAS- Strike.png                   
+  STOCKPILE                                 32 fr  PRAS- Swap.png                     
+  SUPERPOWER                                26 fr  PRAS- Strike.png                   
+  SWALLOW                                   23 fr  PRAS- Swap.png                     
+  TAILGLOW                                  43 fr  PRAS- Tail Glow.png                
+  TAUNT                                     34 fr  PRAS- Taunt.png                    
+  TEETERDANCE                               30 fr                                     
+  TICKLE                                    34 fr                                     
+  TORMENT                                   17 fr  PRAS- Torment.png                  
+  TRICK                                     19 fr  PRAS- Trick.png                    
+  UPROAR                                    27 fr  PRAS- Uproar.png                   
+  VOLTTACKLE                                28 fr  PRAS- Electric.png                 
+  WATERPULSE                                19 fr  PRAS- Water Pulse.png               bg:PRAS- Underwater BG.png
+  WATERSPORT                                27 fr  PRAS- Water.png                    
+  WATERSPOUT                                40 fr  PRAS- Water.png                    
+  WEATHERBALL                               39 fr  PRAS- Weatherball.png              
+  WEATHERBALLHAIL                           44 fr  PRAS- Weatherball.png              
+  WEATHERBALLRAIN                           43 fr  PRAS- Weatherball.png              
+  WEATHERBALLSAND                           42 fr  PRAS- Weatherball.png              
+  WEATHERBALLSUN                            41 fr  PRAS- Weatherball.png              
+  WILLOWISP                                 30 fr  PRAS- Will O Wisp.png              
+  WISH                                      17 fr  PRAS- Wish.png                      bg:PRAS- Starry BG.png
+  YAWN                                      16 fr  PRAS- Yawn.png                     
+
+== Gen 4 Moves (113)
+  ACUPRESSURE                               15 fr  PRAS- Hands.png                    
+  AIRSLASH                                  18 fr  PRAS- Air Slash.png                
+  AQUAJET                                   18 fr  PRAS- Aqua Jet.png                 
+  AQUARING                                  40 fr  PRAS- Water.png                    
+  AQUATAIL                                  14 fr  PRAS- Water.png                    
+  ASSURANCE                                 10 fr  PRAS- Strike.png                   
+  ATTACKORDER                               28 fr  PRAS- Struggle Bug.png             
+  AURASPHERE                                42 fr  PRAS- Aura Sphere.png              
+  AVALANCHE                                 17 fr  PRAS- Ice.png                       bg:PRAS- Ice BG.png
+  BRAVEBIRD                                 60 fr  PRAS- Brave Bird.png               
+  BRINE                                     25 fr  PRAS- Brine.png                    
+  BUGBITE                                   20 fr  PRAS- Bug Bite.png                 
+  BUGBUZZ                                   34 fr  PRAS- Bug Buzz.png                 
+  BULLETPUNCH                               10 fr  PRAS- Strike.png                   
+  CAPTIVATE                                 25 fr  PRAS- Love.png                     
+  CHARGEBEAM                                40 fr  PRAS- Charge Beam.png              
+  CHATTER                                   30 fr  PRAS- Chatter.png                  
+  CLOSECOMBAT                               36 fr  PRAS- Strike.png                    bg:PRAS- Spotlight BG.png
+  COPYCAT                                   30 fr  !.png                              
+  CROSSPOISON                               40 fr  PRAS- Cross Poison.png             
+  CRUSHGRIP                                 24 fr  PRAS- Crush Grip.png               
+  DARKPULSE                                 45 fr  PRAS- Dark Pulse.png               
+  DARKVOID                                  33 fr  PRAS- Dark void.png                 bg:PRAS- Dark Void BG.png
+  DEFENDORDER                               15 fr  PRAS- Struggle Bug.png             
+  DEFOG                                     20 fr  PRAS- Defog.png                    
+  DISCHARGE                                 35 fr  PRAS- Discharge.png                
+  DOUBLEHIT                                 10 fr  PRAS- Strike.png                   
+  DRACOMETEOR                               60 fr  PRAS- Rock.png                      bg:PRAS- Space BG.png
+  DRAGONPULSE                               52 fr  PRAS- Dragon Pulse.png             
+  DRAGONRUSH                                16 fr  PRAS- Strike.png                   
+  DRAINPUNCH                                16 fr  PRAS- Drain Punch.png              
+  EARTHPOWER                                48 fr  PRAS- Earth Power.png               bg:PRAS- Burning BG.png
+  EMBARGO                                   10 fr  PRAS- Trick.png                    
+  ENERGYBALL                                37 fr  PRAS- Energy Ball.png              
+  FEINT                                     15 fr  PRAS- Strike.png                    bg:PRAS- Flash FG.png
+  FIREFANG                                  17 fr  PRAS- Elemental Fangs.png          
+  FLAREBLITZ                                28 fr  PRAS- Fire.png                      bg:PRAS- Outrage BG.png
+  FLASHCANNON                               48 fr  PRAS- Flash Cannon.png             
+  FLING                                      9 fr  PRAS- Strike.png                   
+  FOCUSBLAST                                21 fr  PRAS- Tri Attack.png               
+  FORCEPALM                                 15 fr  PRAS- Force Palm.png               
+  GASTROACID                                43 fr  PRAS- Gastro Acid.png              
+  GIGAIMPACT                                30 fr  PRAS- Me First.png                  bg:PRAS- Giga Impact BG.png
+  GRASSKNOT                                 21 fr  PRAS- Grass Knot.png               
+  GRAVITY                                   45 fr  PRAS- Swap.png                      bg:PRAS- Gravity BG.png
+  GUARDSWAP                                 38 fr  PRAS- Swap.png                     
+  GUNKSHOT                                  60 fr  PRAS- Gunk Shot.png                
+  GYROBALL                                  29 fr  PRAS- Gyro Ball.png                
+  HAMMERARM                                 12 fr  PRAS- Strike.png                   
+  HEADSMASH                                 14 fr  PRAS- Rock.png                     
+  HEALBLOCK                                 36 fr  PRAS- Recovery.png                 
+  HEALINGWISH                               22 fr  PRAS- Healing Wish.png             
+  HEALORDER                                 31 fr  PRAS- Struggle Bug.png             
+  HEARTSWAP                                 38 fr  PRAS- Swap.png                     
+  ICEFANG                                   13 fr  PRAS- Elemental Fangs.png          
+  ICESHARD                                  18 fr  PRAS- Ice.png                      
+  IRONHEAD                                  16 fr  PRAS- Iron Head.png                
+  JUDGMENT                                  38 fr  PRAS- Judgement.png                 bg:PRAS- judgment BG.png
+  LASTRESORT                                40 fr  PRAS- Last Resort.png              
+  LAVAPLUME                                 24 fr  PRAS- Fire.png                     
+  LEAFSTORM                                 35 fr  PRAS- Grass.png                     bg:PRAS- Giga Drain BG.png
+  LUCKYCHANT                                34 fr  PRAS- Lucky Chant.png              
+  LUNARDANCE                                20 fr  PRAS- Recovery.png                  bg:PRAS- Moonlight BG.png
+  MAGMASTORM                                24 fr  PRAS- Magma Storm.png               bg:PRAS- Fire BG.png
+  MAGNETBOMB                                21 fr  PRAS- Magnet bomb.png              
+  MAGNETRISE                                18 fr  PRAS- Electric.png                 
+  MEFIRST                                   39 fr  PRAS- Me First.png                  bg:PRAS- Me first BG.png
+  METALBURST                                37 fr  PRAS- Metal Burst.png               bg:PRAS- Metal Burst BG.png
+  MIRACLEEYE                                30 fr  PRAS- Miracle Eye.png              
+  MIRRORSHOT                                20 fr  PRAS- Mirror Shot.png              
+  MUDBOMB                                   21 fr  PRAS- Mud Bomb.png                 
+  NASTYPLOT                                 30 fr  PRAS- Nasty Plot.png               
+  NATURALGIFT                               34 fr  PRAS- Strike.png                   
+  NIGHTSLASH                                17 fr  PRAS- Slash.png                    
+  OMINOUSWIND                               31 fr                                      bg:PRAS- Ominous Wind BG.png,PRAS- Ominous Wind FG.png
+  PAYBACK                                   24 fr  PRAS- Strike.png                   
+  PLUCK                                     14 fr  PRAS- Strike.png                   
+  POISONJAB                                 18 fr  PRAS- Poison Jab.png               
+  POWERGEM                                  19 fr  PRAS- Rock.png                     
+  POWERSWAP                                 38 fr  PRAS- Swap.png                     
+  POWERTRICK                                12 fr                                     
+  POWERWHIP                                 15 fr  PRAS- Grass.png                    
+  PSYCHOCUT                                 17 fr  PRAS- Psycho Cut.png               
+  PSYCHOSHIFT                               18 fr  PRAS- Psycho Shift.png             
+  PUNISHMENT                                20 fr  PRAS- Psycho Cut.png               
+  ROAROFTIME                                55 fr  PRAS- Uproar.png                    bg:PRAS- Flash FG.png
+  ROCKCLIMB                                 33 fr  PRAS- Rock.png                     
+  ROCKPOLISH                                22 fr  PRAS- Rock Polish.png              
+  ROCKWRECKER                               23 fr  PRAS- Rock.png                     
+  ROOST                                     25 fr  PRAS- Roost.png                    
+  SEEDBOMB                                  17 fr  PRAS- Seed Bomb.png                
+  SEEDFLARE                                 52 fr  PRAS- Grass.png                     bg:PRAS- Corrosive BG.png,PRAS- Flash FG.png,PRAS- Giga Drain BG.png
+  SHADOWCLAW                                12 fr  PRAS- Shadow Claw.png              
+  SHADOWFORCE                               15 fr  PRAS- Strike.png                    bg:PRAS- Dark Void BG.png
+  SHADOWSNEAK                               33 fr  PRAS- Shadow Sneak.png              bg:PRAS- Black BG.png
+  SPACIALREND                               64 fr  PRAS- Spacial Rend.png              bg:PRAS- Spacial Rend BG.png
+  STEALTHROCK                               40 fr  PRAS- Stealth Rock.png             
+  STONEEDGE                                 35 fr  PRAS- Stealth Rock.png             
+  SUCKERPUNCH                               25 fr  PRAS- Strike.png                   
+  SWITCHEROO                                15 fr  PRAS- Strike.png                   
+  TAILWIND                                  49 fr  PRAS- Tailwind.png                 
+  THUNDERFANG                               14 fr  PRAS- Elemental Fangs.png          
+  TOXICSPIKES                               29 fr  PRAS- Spikes.png                   
+  TRICKROOM                                  1 fr                                      bg:PRAS- Wonder Room BG.png
+  TRUMPCARD                                 18 fr  PRAS- Trump card.png               
+  UTURN                                     28 fr  PRAS- U-Turn.png                   
+  VACUUMWAVE                                22 fr  PRAS- Strike.png                   
+  WAKEUPSLAP                                17 fr  PRAS- Strike.png                   
+  WOODHAMMER                                11 fr  PRAS- Wood Hammer.png              
+  WORRYSEED                                 27 fr  PRAS- Worry Seed.png               
+  WRINGOUT                                  25 fr  PRAS- Strike.png                   
+  XSCISSOR                                  35 fr  PRAS- X Scissor.png                
+  ZENHEADBUTT                               16 fr  PRAS- Strike.png                   
+
+== Gen 5 Moves (92)
+  ACIDSPRAY                                 26 fr  PRAS- Poison.png                   
+  ACROBATICS                                30 fr  PRAS- Strike.png                   
+  AFTERYOU                                  25 fr                                     
+  ALLYSWITCH                                15 fr  Ancient-PowerFilesheet.png         
+  AUTOTOMIZE                                29 fr  PRAS- Autotomize.png               
+  BESTOW                                    15 fr  PRAS- Trick.png                    
+  BLUEFLARE                                 56 fr  PRAS- Fire.png                      bg:PRAS- Burning Blue BG.png
+  BOLTSTRIKE                                38 fr  PRAS- Electric.png                 
+  BULLDOZE                                  20 fr  PRAS- Rock.png                     
+  CHIPAWAY                                  15 fr  PRAS- Strike.png                   
+  CIRCLETHROW                               19 fr  PRAS- Strike.png                   
+  CLEARSMOG                                 30 fr  PRAS- Clear Smog.png               
+  COIL                                      42 fr  PRAS- Coil.png                     
+  COTTONGUARD                               20 fr  PRAS- Cotton Guard.png             
+  DRAGONTAIL                                20 fr  PRAS- Dragon Tail.png              
+  DRILLRUN                                  36 fr  PRAS- Strike.png                   
+  DUALCHOP                                  10 fr  PRAS- Strike.png                   
+  ECHOEDVOICE                               20 fr  PRAS- Sound.png                    
+  ELECTROBALL                               34 fr  PRAS- Electro Ball.png             
+  ELECTROWEB                                44 fr  PRAS- Electroweb.png               
+  ENTRAINMENT                               36 fr                                     
+  FIERYDANCE                                25 fr  PRAS- Fire.png                     
+  FINALGAMBIT                               51 fr  PRAS- Slash.png                    
+  FIREPLEDGE                                19 fr  PRAS- Fire.png                      bg:PRAS- Burning BG.png
+  FLAMEBURST                                29 fr  PRAS- Fire.png                     
+  FLAMECHARGE                               33 fr  PRAS- Fire.png                     
+  FOULPLAY                                  15 fr  PRAS- Strike.png                   
+  FREEZESHOCK                               40 fr  PRAS- Freeze Shock.png              bg:PRAS- Ice BG.png
+  FROSTBREATH                               23 fr  PRAS- Frost Breath.png             
+  FUSIONBOLT                                27 fr  GEN8- Fusion Bolt.png               bg:GEN8- Fusion Bolt BG.png
+  FUSIONFLARE                               51 fr  PRAS- Fusion Flare.png             
+  GEARGRIND                                 22 fr  PRAS- Strike.png                   
+  GLACIATE                                  63 fr  PRAS- Glaciate.png                  bg:PRAS- Glaciate BG.png
+  GRASSPLEDGE                               27 fr  PRAS- Grass.png                    
+  GUARDSPLIT                                28 fr  PRAS- Protect.png                  
+  HEADCHARGE                                21 fr  PRAS- Strike.png                   
+  HEALPULSE                                 50 fr  PRAS- Healing Wish.png             
+  HEARTSTAMP                                15 fr  PRAS- Love.png                     
+  HEATCRASH                                 19 fr  PRAS- Fire.png                     
+  HEAVYSLAM                                 19 fr  PRAS- Iron Head.png                
+  HEX                                       24 fr  PRAS- Grudge.png                    bg:PRAS- Ghost BG.png
+  HONECLAWS                                 16 fr  PRAS- Hone Claws.png               
+  HORNLEECH                                 33 fr  PRAS- Horn Leech.png                bg:PRAS- Giga Drain BG.png
+  HURRICANE                                 70 fr  PRAS- Gust.png                      bg:PRAS- Hurricane FG.png
+  ICEBURN                                   65 fr  PRAS- Ice Burn.png                  bg:PRAS- Ice Burn BG.png
+  ICICLECRASH                               16 fr  PRAS- Ice.png                      
+  INCINERATE                                21 fr  PRAS- Fire.png                     
+  INFERNO                                   48 fr  PRAS- Fire.png                      bg:PRAS- Fire BG.png
+  LEAFTORNADO                               54 fr  PRAS- Leaf Tornado.png             
+  LOWSWEEP                                   9 fr  PRAS- Strike.png                   
+  MAGICROOM                                  1 fr                                      bg:PRAS- Magic Room BG.png
+  NIGHTDAZE                                 42 fr  PRAS- Night Daze.png               
+  POWERSPLIT                                14 fr                                     
+  PSYSHOCK                                  25 fr  PRAS- Swords Dance + Signal Beam.png 
+  PSYSTRIKE                                 44 fr  PRAS- Psystrike.png                 bg:PRAS- Psystrike BG.png
+  QUASH                                     18 fr                                     
+  QUICKGUARD                                23 fr  PRAS- Lucky Chant.png              
+  QUIVERDANCE                               15 fr  PRAS- Quiver Dance.png             
+  RAGEPOWDER                                30 fr  PRAS- Rage Powder.png              
+  RAZORSHELL                                21 fr  PRAS- Razor Shell.png              
+  REFLECTTYPE                               35 fr  PRAS- Strike.png                   
+  RELICSONG                                 38 fr  PRAS- Sound.png                     bg:PRAS- Relic Song BG.png
+  RETALIATE                                 26 fr  PRAS- Retaliate.png                 bg:PRAS- Flash FG.png,PRAS- Retaliate BG.png
+  ROUND                                     29 fr  PRAS- Heal Bell.png                
+  SACREDSWORD                               25 fr  PRAS- Sacred Sword.png             
+  SCALD                                     19 fr  PRAS- Scald.png                    
+  SEARINGSHOT                               56 fr  PRAS- Fire.png                      bg:PRAS- Searing Shot BG.png,PRAS- Steam Eruption FG.png
+  SECRETSWORD                               30 fr  PRAS- Sacred Sword.png             
+  SHELLSMASH                                36 fr  PRAS- Shell Smash.png              
+  SHIFTGEAR                                 30 fr  PRAS- Strike.png                   
+  SIMPLEBEAM                                15 fr  PRAS- Orbs.png                     
+  SKYDROP                                   36 fr                                     
+  SLUDGEWAVE                                43 fr  PRAS- Surf.png                     
+  SMACKDOWN                                 11 fr  PRAS- Rock.png                     
+  SNARL                                     12 fr  PRAS- Sound.png                    
+  SOAK                                      25 fr  PRAS- Water.png                    
+  STEAMROLLER                               18 fr  PRAS- Steamroller.png              
+  STOREDPOWER                               34 fr  PRAS- Orbs.png                     
+  STORMTHROW                                26 fr  PRAS- Strike.png                   
+  STRUGGLEBUG                               23 fr  PRAS- Struggle Bug.png             
+  SYNCHRONOISE                              29 fr  PRAS- Strike.png                   
+  TAILSLAP                                  12 fr  PRAS- Tail slap.png                
+  TECHNOBLAST                               62 fr  PRAS- Techno Blast.png              bg:PRAS- Techno Blast Normal BG.png
+  TELEKINESIS                               29 fr                                     
+  VCREATE                                   44 fr  PRAS- Fire.png                      bg:PRAS- Fire BG.png
+  VENOSHOCK                                 40 fr  PRAS- Venoshock.png                
+  VOLTSWITCH                                26 fr  PRAS- Electric.png                 
+  WATERPLEDGE                               32 fr  PRAS- Water.png                    
+  WIDEGUARD                                 23 fr  PRAS- Lucky Chant.png              
+  WILDCHARGE                                26 fr  PRAS- Electric.png                 
+  WONDERROOM                                 1 fr                                      bg:PRAS- Trick Room BG.png
+  WORKUP                                    23 fr  PRAS- Revenge.png                  
+
+== Gen 6 Moves (62)
+  AROMATICMIST                               1 fr                                      bg:PRAS- Aromatherapy FG.png,PRAS- Mist FG.png
+  BABYDOLLEYES                              22 fr  PRAS- Baby Doll Eyes.png            bg:PRAS- Baby Doll Eyes BG.png
+  BELCH                                     32 fr  PRAS- Gastro Acid.png              
+  BOOMBURST                                 17 fr  PRAS- Sound.png                    
+  CELEBRATE                                 33 fr  PRAS- Encore.png                   
+  CONFIDE                                   22 fr                                     
+  CRAFTYSHIELD                              38 fr  PRAS- Crafty Shield.png            
+  DAZZLINGGLEAM                             40 fr  PRAS- Recovery.png                  bg:PRAS- Dazzling Gleam.png,PRAS- Flash FG.png
+  DIAMONDSTORM                              46 fr  PRAS- Ice.png                      
+  DISARMINGVOICE                            17 fr  PRAS- Sound.png                    
+  DRAGONASCENT                              50 fr  PRAS- Dragon Ascent.png             bg:PRAS- Dragon Ascent BG.png,PRAS- Dragon Ascent FG.png
+  DRAININGKISS                              16 fr  PRAS- Draining Kiss.png            
+  EERIEIMPULSE                              21 fr  PRAS- Sound.png                    
+  ELECTRICTERRAIN                           23 fr  PRAS- Electric.png                  bg:PRAS- Electric Terrain BG.png
+  ELECTRIFY                                 10 fr  PRAS- Electric.png                 
+  FAIRYLOCK                                 43 fr  PRAS- Fairy Lock.png               
+  FAIRYWIND                                 32 fr  PRAS- Fairy Wind.png                bg:PRAS- Fairy Wind BG.png
+  FELLSTINGER                               32 fr  PRAS- Fell Stinger.png              bg:PRAS- Black BG.png
+  FLOWERSHIELD                              28 fr  PRAS- Grass.png                    
+  FLYINGPRESS                               27 fr  PRAS- Strike.png                   
+  FORESTSCURSE                              50 fr  PRAS- Frenzy Plant.png             
+  FREEZEDRY                                 56 fr  PRAS- Freeze Dry.png                bg:PRAS- Ice Cave BG.png
+  GEOMANCY                                  52 fr  PRAS- Geomancy.png                  bg:PRAS- Geomancy BG.png
+  GRASSYTERRAIN                             43 fr  PRAS- Grass.png                     bg:PRAS- Giga Drain BG.png
+  HAPPYHOUR                                 15 fr  Happy Hour.png                     
+  HOLDBACK                                  23 fr  PRAS- Strike.png                   
+  HOLDHANDS                                 37 fr  GEN8- Hold Hands.png               
+  HYPERSPACEFURY                            80 fr  PRAS- Hyper Space Fury.png         
+  HYPERSPACEHOLE                            76 fr  PRAS- Hyperspace Hole.png          
+  INFESTATION                               17 fr  PRAS- Struggle Bug.png             
+  IONDELUGE                                 69 fr  PRAS- Electric.png                  bg:PRAS- Electric Terrain BG.png,PRAS- Ion Deluge FG.png
+  KINGSSHIELD                               21 fr  PRAS- King's Shield.png            
+  LANDSWRATH                                51 fr  GEN8- Land's Wrath.png             
+  LIGHTOFRUIN                               49 fr  PRAS- Strike.png                    bg:PRAS- Flash FG.png
+  MAGNETICFLUX                              60 fr  PRAS- Electric.png                  bg:PRAS- Electric Terrain BG.png
+  MATBLOCK                                  20 fr  PRAS- Mat Block.png                
+  MISTYTERRAIN                              29 fr  PRAS- Orbs.png                      bg:PRAS- Mist FG.png,PRAS- Misty Terrain BG.png
+  MOONBLAST                                 45 fr  PRAS- Moonblast.png                 bg:PRAS- Moonblast FG.png,PRAS- Starry BG.png
+  MYSTICALFIRE                              31 fr  PRAS- Mystical Fire.png            
+  NOBLEROAR                                 24 fr  PRAS- Sound.png                    
+  NUZZLE                                    18 fr  PRAS- Electric.png                 
+  OBLIVIONWING                              34 fr  GEN8- Moongeist Beam.png           
+  ORIGINPULSE                               64 fr  PRAS- Origin Pulse.png              bg:PRAS- Origin Pulse BG.png,PRAS- Origin Pulse FG.png
+  PARABOLICCHARGE                           20 fr  PRAS- Electric.png                 
+  PARTINGSHOT                               26 fr  PRAS- Sound.png                    
+  PETALBLIZZARD                             63 fr  PRAS- Petal Blizzard.png            bg:PRAS- Petal Blizzard BG.png,PRAS- Petal Blizzard FG.png
+  PHANTOMFORCE                              22 fr  PRAS- Shadow Sneak.png             
+  PLAYNICE                                  21 fr  PRAS- Love.png                     
+  PLAYROUGH                                 65 fr  PRAS- Love.png                     
+  POWDER                                    29 fr  PRAS- Powder.png                   
+  POWERUPPUNCH                              15 fr  PRAS- Strike.png                   
+  PRECIPICEBLADES                           28 fr  GEN8- Precipice Blades.png         
+  ROTOTILLER                                30 fr  PRAS- Rototiller .png              
+  SPIKYSHIELD                               35 fr  PRAS- Spiky Shield.png             
+  STEAMERUPTION                             72 fr  PRAS- Steam Eruption.png            bg:PRAS- Steam Eruption FG.png
+  STICKYWEB                                 34 fr  PRAS- Sticky Web.png               
+  THOUSANDARROWS                            74 fr  PRAS- ThousandWA.png                bg:PRAS- Thousand WA BG.png
+  THOUSANDWAVES                             77 fr  PRAS- ThousandWA.png                bg:PRAS- Thousand WA BG.png
+  TOPSYTURVY                                34 fr                                     
+  TRICKORTREAT                              21 fr  PRAS- Strike.png                   
+  VENOMDRENCH                               26 fr  PRAS- Venom Drench.png             
+  WATERSHURIKEN                             12 fr  PRAS- Water Shuriken.png           
+
+== Gen 7 Moves (55)
+  ACCELEROCK                                24 fr  PRAS- Rock Smash.png               
+  ANCHORSHOT                                41 fr  PRAS- Anchor Shot.png              
+  AURORAVEIL                                50 fr  PRAS- Weather.png                   bg:PRAS- Aurora BG.png,PRAS- Aurora Veil FG.png
+  BANEFULBUNKER                             32 fr  PRAS- Gyro Ball.png                
+  BEAKBLAST                                 38 fr  PRAS- Fire.png                     
+  BRUTALSWING                               56 fr  PRAS- Brutal Swing.png              bg:PRAS- Brutal Swing FG.png
+  BURNUP                                    80 fr  PRAS- Fire.png                     
+  CLANGINGSCALES                            27 fr  PRAS- Uproar.png                   
+  COREENFORCER                              59 fr  GEN8- Core Enforcer.png             bg:PRAS- Flash FG.png
+  DARKESTLARIAT                             49 fr  PRAS- Coil.png                     
+  DOUBLEIRONBASH                            19 fr  GEN8- Double Iron Bash.png         
+  DRAGONHAMMER                              21 fr  PRAS- Dragon Tail.png              
+  FIRELASH                                  20 fr  PRAS- Fire.png                     
+  FIRSTIMPRESSION                           15 fr  GEN8- First Impression.png         
+  FLEURCANNON                               35 fr  GEN8- Fleur Cannon.png             
+  FLORALHEALING                             41 fr  PRAS- Floral Healing.png           
+  GEARUP                                    60 fr  PRAS- Electric.png                 
+  HIGHHORSEPOWER                            31 fr  PRAS- High Horse Power.png         
+  ICEHAMMER                                 24 fr  PRAS- Ice Hammer.png               
+  INSTRUCT                                  60 fr  PRAS- Follow Me.png                
+  LASERFOCUS                                44 fr  PRAS- Leer.png                     
+  LEAFAGE                                   30 fr  PRAS- Grass.png                    
+  LIQUIDATION                               55 fr  PRAS- Water.png                    
+  LUNGE                                     18 fr  PRAS- Strike.png                   
+  MINDBLOWN                                 58 fr  PRAS- Mind Blown.png                bg:PRAS- Flash FG.png,PRAS- Mind Blown BG.png
+  MOONGEISTBEAM                             34 fr  GEN8- Moongeist Beam.png           
+  MULTIATTACK                               65 fr  PRAS- Multi Attack.png             
+  NATURESMADNESS                            65 fr                                      bg:PRAS- Natures Madness BG.png
+  PHOTONGEYSER                              57 fr  PRAS- Photon Guyser.png             bg:PRAS- Flash FG.png
+  PLASMAFISTS                               45 fr  PRAS- Plasma Fist.png               bg:PRAS- Plasma Fist BG.png
+  POLLENPUFF                                31 fr  PRAS- Powders.png                  
+  POWERTRIP                                 59 fr  PRAS- Swagger.png                  
+  PRISMATICLASER                            91 fr  PRAS- Prismatic Laser.png           bg:PRAS- Black BG.png
+  PSYCHICFANGS                              15 fr  PRAS- Bite.png                     
+  PSYCHICTERRAIN                            43 fr  PRAS- Mirror Coat.png               bg:PRAS- Psychic Terrain BG.png
+  PURIFY                                    47 fr  PRAS- Clear Smog.png               
+  REVELATIONDANCE                           38 fr  PRAS- Swap.png                     
+  SHADOWBONE                                35 fr  PRAS- Shadow Bone.png               bg:PRAS- Shadow Bone BG.png
+  SHELLTRAP                                 52 fr  PRAS- Shell Trap.png                bg:PRAS- Flash FG.png,PRAS- SHell Trap FG.png
+  SHOREUP                                   22 fr  PRAS- Shore Up.png                 
+  SMARTSTRIKE                               46 fr  PRAS- Lock On.png                   bg:PRAS- Black BG.png
+  SOLARBLADE                                26 fr  GEN8- Solar Blade.png              
+  SPARKLINGARIA                             33 fr  PRAS- Sparkling Aria.png           
+  SPECTRALTHIEF                             86 fr  PRAS- Spectral Thief.png            bg:PRAS- Spectral thief BG.png
+  SPEEDSWAP                                 38 fr  PRAS- Swap.png                     
+  SPIRITSHACKLE                             46 fr  PRAS- Spirit Shackle.png            bg:PRAS- Spirit Shackle BG.png
+  SPOTLIGHT                                 57 fr  PRAS- Follow Me.png                 bg:PRAS- Black BG.png
+  STOMPINGTANTRUM                           35 fr  PRAS- Stomping Tantrum.png         
+  STRENGTHSAP                               55 fr  PRAS- Absorption2.png              
+  SUNSTEELSTRIKE                            42 fr  GEN8- Sunsteel Strike.png          
+  TEARFULLOOK                               30 fr  PRAS- Baby Doll Eyes.png           
+  THROATCHOP                                37 fr  PRAS- Sound.png                     bg:PRAS- Black BG.png
+  TOXICTHREAD                               26 fr  PRAS- String Shot.png              
+  TROPKICK                                  32 fr  PRAS- Trop Kick.png                
+  ZINGZAP                                   41 fr  PRAS- Electric.png                 
+
+== Gen 8 Moves (89)
+  APPLEACID                                 26 fr  GEN8- Apple Acid.png               
+  ASTRALBARRAGE                             33 fr  GEN8- AstralBarrage.png             bg:GEN8- AstralBarrage_bg.png
+  AURAWHEEL                                 59 fr  GEN8- Aura Wheel Ally.png          
+  BARBBARRAGE                               29 fr  PRAS- Poison Sting.png             
+  BEHEMOTHBASH                              50 fr  GEN8- Behemoth Bash Sword.png      
+  BEHEMOTHBLADE                             50 fr  GEN8- Behemoth Bash Sword.png       bg:PRAS- Flash FG.png
+  BITTERMALICE                              28 fr  PRAS- Smog.png                     
+  BLEAKWINDSTORM                            26 fr  PRAS- Twister.png                   bg:PRAS- Blizzard BG.png
+  BODYPRESS                                 18 fr                                     
+  BOLTBEAK                                  16 fr  GEN8- Elemental Punch.png           bg:PRAS- Black BG.png,PRAS- Flash FG.png
+  BRANCHPOKE                                 8 fr  PRAS- Wood Hammer.png              
+  BREAKINGSWIPE                             15 fr  PRAS- Dragon Tail.png              
+  BURNINGJEALOUSY                           32 fr  PRAS- Fire.png                     
+  CEASELESSEDGE                             16 fr  PRAS- Slash.png                    
+  CHLOROBLAST                               45 fr  Custom_Chloroblast.png              bg:PRAS- Giga Drain BG.png
+  CLANGOROUSSOUL                            27 fr  PRAS- Uproar.png                   
+  COACHING                                  29 fr  PRAS- Strike.png                   
+  CORROSIVEGAS                              35 fr  PRAS- Poison.png                   
+  COURTCHANGE                               20 fr                                     
+  DECORATE                                  29 fr  GEN8- Decorate.png                 
+  DIRECLAW                                  27 fr  PRAS- Slash.png                     bg:EerieSpell_bg.png
+  DRAGONDARTS                               18 fr  GEN8- Dragon Darts.png             
+  DRAGONENERGY                              35 fr  GEN8- DragonEnergy.png              bg:GEN8- DragonEnergy_bg.png
+  DRUMBEATING                               34 fr  GEN8- Drum beating.png             
+  DUALWINGBEAT                              12 fr  PRAS- Slash.png                    
+  DYNAMAXCANNON                             55 fr  PRAS- Hyper Beam.png               
+  EERIESPELL                                42 fr  GEN8- EerieSpell.png               
+  ESPERWING                                 13 fr  PRAS- Psycho Cut.png               
+  ETERNABEAM                                55 fr  PRAS- Hyper Beam.png               
+  EXPANDINGFORCE                            40 fr  GEN8- EerieSpell.png               
+  FALSESURRENDER                             9 fr  GEN8- False Surrender.png          
+  FIERYWRATH                                47 fr  GEN8- Fiery.png                     bg:GEN8- Fiery_bg.png
+  FISHIOUSREND                              26 fr  PRAS- Elemental Fangs.png          
+  FLIPTURN                                  30 fr  PRAS- Water.png                    
+  FREEZINGGLARE                             55 fr  GEN8- FreezingGlare.png             bg:GEN8- FreezingGlare_bg.png
+  GLACIALLANCE                              21 fr  GEN8- Glacial Lance.png             bg:GEN8- Glacial Lance_bg.png
+  GRASSYGLIDE                               11 fr                                     
+  GRAVAPPLE                                 15 fr  GEN8- Grav Apple.png               
+  HEADLONGRUSH                              21 fr  PRAS- Strike.png                    bg:PRAS- Earthquake BG.png
+  INFERNALPARADE                            24 fr  PRAS- Grudge.png                   
+  JAWLOCK                                   21 fr  PRAS- Elemental Fangs.png          
+  JUNGLEHEALING                             40 fr  PRAS- Healing Wish.png              bg:PRAS- Flash FG.png,PRAS- Giga Drain BG.png
+  LASHOUT                                   32 fr  PRAS- Fire.png                     
+  LIFEDEW                                   20 fr  PRAS- Recovery.png                 
+  LUNARBLESSING                             15 fr  PRAS- Moonlight.png                
+  MAGICPOWDER                               19 fr  PRAS- Powder Snow.png              
+  METEORASSAULT                             35 fr  PRAS- Me First.png                  bg:GEN8- Meteor Assault BG.png
+  METEORBEAM                                59 fr  GEN8- Meteor Beam.png               bg:PRAS- Flash FG.png
+  MISTYEXPLOSION                            66 fr  GEN8- Misty Explosion.png           bg:PRAS- Flash FG.png,PRAS- Misty Terrain BG.png
+  MOUNTAINGALE                              32 fr  PRAS- Ice.png                      
+  MYSTICALPOWER                             24 fr  PRAS- Screech.png                  
+  NORETREAT                                 20 fr  GEN8- No Retreat.png               
+  OBSTRUCT                                  22 fr  GEN8- Obstruct.png                 
+  OCTOLOCK                                  21 fr  PRAS- Constrict.png                
+  OVERDRIVE                                 19 fr  PRAS- Sound.png                    
+  POLTERGEIST                               41 fr  PRAS- Fire.png                     
+  POWERSHIFT                                19 fr  PRAS- Swap.png                     
+  PSYSHIELDBASH                             16 fr  PRAS- Strike.png                   
+  PYROBALL                                  53 fr  GEN8- PyroBall.png                 
+  RAGINGFURY                                30 fr  fire5.png                          
+  RISINGVOLTAGE                             20 fr  PRAS- Electric.png                 
+  SANDSEARSTORM                             26 fr  Custom_Sandsear Storm.png           bg:PRAS- Earthquake BG.png
+  SCALESHOT                                 20 fr  GEN8- Scale Shot.png               
+  SCORCHINGSANDS                            16 fr  PRAS- Sand Attack.png              
+  SHELLSIDEARM                              16 fr  PRAS- Poison.png                   
+  SHELTER                                   18 fr  PRAS- Shell Smash.png              
+  SKITTERSMACK                              35 fr  PRAS- Slash.png                     bg:GEN8- Skitter Smack fg.png
+  SNAPTRAP                                  20 fr  PRAS- Elemental Fangs.png          
+  SNIPESHOT                                 15 fr  PRAS- Hydro Pump.png                bg:GEN8- Snipe Shot bg2.png
+  SPIRITBREAK                               27 fr  PRAS- Psystrike.png                
+  SPRINGTIDESTORM                           26 fr  Custom_Springtide Storm.png         bg:PRAS- Attract BG.png
+  STEELBEAM                                 40 fr  PRAS- Iron Head.png                
+  STEELROLLER                               43 fr  GEN8- Steel Roller.png             
+  STONEAXE                                  23 fr  GEN8- Stone Axe.png                
+  STRANGESTEAM                              17 fr  PRAS- Poison.png                   
+  STUFFCHEEKS                               40 fr  GEN8- Eat Berry.png                
+  SURGINGSTRIKES                            45 fr  GEN8- Surging Strikes.png          
+  TAKEHEART                                 18 fr  PRAS- Love.png                     
+  TARSHOT                                   21 fr  GEN8- Tar Shot.png                 
+  TEATIME                                   47 fr  GEN8- Tea Time.png                 
+  TERRAINPULSE                              16 fr  PRAS- Soft Boil.png                
+  THUNDERCAGE                               24 fr  GEN8- Thundercage.png              
+  THUNDEROUSKICK                            32 fr  Thunderous kick.png                 bg:GEN8- Thunderous kick_bg.png
+  TRIPLEARROWS                              25 fr  PRAS- Strike.png                   
+  TRIPLEAXEL                                13 fr  GEN8- Elemental Punch.png          
+  VICTORYDANCE                              29 fr  003-Attack01.png                   
+  WAVECRASH                                 30 fr  PRAS- Origin Pulse.png              bg:PRAS- Hydro Cannon BG.png
+  WICKEDBLOW                                20 fr  PRAS- Elemental Punch.png          
+  WILDBOLTSTORM                             26 fr  Custom_Wildbolt Storm.png           bg:PRAS- Electric Terrain BG.png
+
+== Gen 9 Moves (61)
+  ALLURINGVOICE                             22 fr  PRAS- Sound.png                    
+  AQUACUTTER                                 9 fr  PRAS- Water.png                    
+  AQUASTEP                                  42 fr  Gen9- Aqua Step.png                
+  ARMORCANNON                               18 fr  firepoison.png                      bg:PRAS- Burning BG.png
+  AXEKICK                                   14 fr  PRAS- Elemental Punch.png          
+  BITTERBLADE                               29 fr  Gen9- Bitter Blade.png              bg:PRAS- Shadow Bone BG.png
+  BLOODMOON                                 70 fr  Gen9- Blood Moon.png                bg:PRAS- Moonblast FG.png,PRAS- Starry BG.png
+  BURNINGBULWARK                            11 fr  015-Fire01.png                     
+  CHILLINGWATER                             25 fr  PRAS- Water.png                    
+  CHILLYRECEPTION                           29 fr  Custom_Chilly Reception.png        
+  COLLISIONCOURSE                           54 fr  Gen9- Collision Course.png         
+  COMEUPPANCE                               19 fr  022-Darkness01.png                 
+  DOODLE                                    30 fr  PRAS- Sketch + Lick.png            
+  DOUBLESHOCK                               80 fr  PRAS- Electric.png                 
+  DRAGONCHEER                               11 fr  PRAS- Sound.png                    
+  ELECTRODRIFT                              54 fr  Gen9- Electro Drift.png            
+  ELECTROSHOT                               32 fr  PRAS- Catastropika.png             
+  FICKLEBEAM                                45 fr  PRAS- Hyper Beam.png               
+  FILLETAWAY                                19 fr  PRAS- Swap.png                     
+  FLOWERTRICK                               45 fr  GEN9- Flower Trick.png              bg:uwu.png
+  GIGATONHAMMER                             22 fr  PRAS- Metal Burst.png              
+  GLAIVERUSH                                25 fr  PRAS- Devastating Drake.png        
+  HYDROSTEAM                                20 fr  PRAS- Scald.png                    
+  HYPERDRILL                                36 fr  PRAS- Strike.png                    bg:PRAS- judgment BG.png
+  ICESPINNER                                25 fr  PRAS- Ice.png                      
+  JETPUNCH                                  49 fr  PRAS- Water.png                    
+  KOWTOWCLEAVE                              26 fr  009-Weapon04.png                    bg:PRAS- Dark Void BG.png
+  LASTRESPECTS                              13 fr  Custom_Last Respects.png            bg:PRAS- Shadow Bone BG.png
+  LUMINACRASH                               28 fr  GEN8- AstralBarrage.png             bg:PRAS- Flash FG.png
+  MAKEITRAIN                                23 fr  PRAS- Pay Day.png                  
+  MALIGNANTCHAIN                            26 fr  Custom_Malignant Chain.png         
+  MATCHAGOTCHA                              22 fr  Custom_MatchaGotcha.png            
+  MIGHTYCLEAVE                              25 fr  009-Weapon04.png                   
+  MORTALSPIN                                30 fr  Gen 9 - Mortal Spin.png            
+  ORDERUP                                   15 fr  Gen 9 - Order Up.png               
+  POPULATIONBOMB                            25 fr  PRAS- Slash.png                    
+  POUNCE                                    43 fr                                     
+  PSYBLADE                                  13 fr  Custom_Psyblade.png                
+  PSYCHICNOISE                              26 fr  PRAS- Screech.png                  
+  RAGEFIST                                  37 fr  Gen9- Rage Fist.png                
+  RAGINGBULL                                31 fr  PRAS- Stomping Tantrum.png         
+  REVIVALBLESSING                           22 fr  PRAS- Healing Wish.png             
+  RUINATION                                 25 fr  grass2.png                         
+  SALTCURE                                  23 fr  Custom_Salt Cure.png               
+  SHEDTAIL                                  20 fr  Gen 9 - Shed Tail.png              
+  SILKTRAP                                  20 fr  PRAS- Sticky Web.png               
+  SNOWSCAPE                                 13 fr  PRAS- Ice.png                      
+  SPICYEXTRACT                              26 fr  Custom_Spicy Extract.png           
+  SPINOUT                                   73 fr  GEN8- Steel Roller.png             
+  SUPERCELLSLAM                             15 fr  PRAS- Electro Ball.png             
+  SYRUPBOMB                                 11 fr  Gen 9 - Syrup Bomb.png             
+  TACHYONCUTTER                             15 fr  Aerial Ace.png                     
+  TEMPERFLARE                               33 fr  Gen 9 - Temper Flare.png           
+  TERASTARSTORM                             21 fr  Custom_Tera Starstorm.png          
+  THUNDERCLAP                               13 fr  PRAS- Electro Ball.png             
+  TIDYUP                                    24 fr  PRAS- Rock Polish.png               bg:PRAS- Flash FG.png
+  TORCHSONG                                 68 fr  PRAS- Fire.png                     
+  TRAILBLAZE                                19 fr  PRAS- Leaf Tornado.png             
+  TRIPLEDIVE                                24 fr  PRAS- Water.png                    
+  TWINBEAM                                  28 fr  Gen9- TwinBeam.png                 
+  UPPERHAND                                 14 fr  PRAS- Crush Grip.png               
+
+== Opp versions (322)
+  ABSORB                                    20 fr  PRAS- Absorption.png               
+  ACID                                      20 fr  PRAS- Poison.png                   
+  ACIDSPRAY                                 26 fr  PRAS- Poison.png                   
+  ACROBATICS                                30 fr  PRAS- Strike.png                   
+  AEROBLAST                                 85 fr  PRAS- Aeroblast.png                 bg:PRAS- Flash FG.png
+  AFTERYOU                                  25 fr                                     
+  ALLOUTPUMMELING                           40 fr  PRAS- All Out Pummeling.png         bg:PRAS- All Out Pummeling BG.png
+  ANCIENTPOWER                              34 fr  PRAS- Rock.png                     
+  APPLEACID                                 26 fr  GEN8- Apple Acid.png               
+  AQUAJET                                   18 fr  PRAS- Aqua Jet.png                 
+  ARMTHRUST                                 10 fr  PRAS- Strike.png                   
+  ATTRACT                                   37 fr  PRAS- Love.png                      bg:PRAS- Attract BG.png
+  AURASPHERE                                42 fr  PRAS- Aura Sphere.png              
+  AURAWHEEL                                 59 fr  GEN8- Aura Wheel Opp.png           
+  AURORAVEIL                                50 fr  PRAS- Weather.png                   bg:PRAS- Aurora BG.png,PRAS- Aurora Veil Opp FG.png
+  AXEKICK                                   14 fr  PRAS- Elemental Punch.png          
+  BARRAGE                                    7 fr  PRAS- Orbs.png                     
+  BARRIER                                   20 fr  PRAS- Barrier.png                  
+  BATONPASS                                 35 fr  PRAS- Baton Pass.png               
+  BEAKBLAST                                 38 fr  PRAS- Fire.png                     
+  BEHEMOTHBLADE                             50 fr  GEN8- Behemoth Bash Sword.png       bg:PRAS- Flash FG.png
+  BELLYDRUM                                 10 fr  PRAS- Strike.png                   
+  BESTOW                                    15 fr  PRAS- Trick.png                    
+  BLACKHOLEECLIPSE                          77 fr  PRAS- Black Hole Eclipse.png        bg:PRAS- Black BG.png,PRAS- Black Hole Eclipse Opp BG.png,PRAS- Space BG.png
+  BLASTBURN                                 80 fr  PRAS- Fire.png                      bg:PRAS- Burning BG.png,PRAS- Flash FG.png
+  BLEAKWINDSTORM                            27 fr  PRAS- Twister.png                   bg:PRAS- Blizzard BG.png
+  BLOOMDOOM                                 45 fr  PRAS- Bloom Doom.png                bg:PRAS- Flash FG.png,PRAS- Petal BG.png
+  BLUEFLARE                                 56 fr  PRAS- Fire.png                      bg:PRAS- Burning Blue BG.png
+  BODYPRESS                                 18 fr                                     
+  BOLTBEAK                                  16 fr  GEN8- Elemental Punch.png           bg:PRAS- Black BG.png,PRAS- Flash FG.png
+  BONEMERANG                                14 fr  PRAS- BoneMerang.png               
+  BOOMBURST                                 17 fr  PRAS- Sound.png                    
+  BOUNCE                                    14 fr                                     
+  BREAKINGSWIPE                             15 fr  PRAS- Dragon Tail.png              
+  BRUTALSWING                               56 fr  PRAS- Brutal Swing.png              bg:PRAS- Brutal Swing FG Opp.png
+  BULLDOZE                                  20 fr  PRAS- Rock.png                     
+  BULLETSEED                                14 fr  PRAS- Grass.png                    
+  CHARGEBEAM                                40 fr  PRAS- Charge Beam.png              
+  CHATTER                                   30 fr  PRAS- Chatter.png                  
+  CHILLYRECEPTION                           29 fr  Custom_Chilly Reception.png        
+  CLANGOROUSSOULBLAZE                       69 fr  PRAS- Clanging Scales.png           bg:PRAS- Clangorous Soulblaze BG.png
+  CLOSECOMBAT                               37 fr  PRAS- Strike.png                    bg:PRAS- SpotlightOpp BG.png
+  CONVERSION2                               17 fr  PRAS- Conversion.png               
+  CRABHAMMER                                12 fr  PRAS- Crabhammer.png               
+  CRAFTYSHIELD                              38 fr  PRAS- Crafty Shield.png            
+  CROSSPOISON                               40 fr  PRAS- Cross Poison.png             
+  CRUSHCLAW                                 24 fr  PRAS- Slash.png                    
+  CRUSHGRIP                                 24 fr  PRAS- Crush Grip.png               
+  DARKPULSE                                 45 fr  PRAS- Dark Pulse.png               
+  DESTINYBOND                               37 fr  PRAS- Shadow Sneak.png              bg:PRAS- Black BG.png
+  DETECT                                    21 fr  PRAS- Detect.png                   
+  DEVASTATINGDRAKE                          55 fr  PRAS- Devastating Drake.png         bg:PRAS- Dragon Fire BG.png,PRAS- Flash FG.png
+  DISABLE                                   28 fr  PRAS- Disable.png                  
+  DISARMINGVOICE                            18 fr  PRAS- Sound.png                    
+  DOOMDUMMY                                 40 fr  PRAS- Doom Desire.png               bg:PRAS- White BG.png
+  DOUBLEHIT                                 10 fr  PRAS- Strike.png                   
+  DRAGONBREATH                              14 fr  PRAS- Dragonbreath.png             
+  DRAGONCLAW                                18 fr  PRAS- Dragon Claw.png              
+  DRAGONDARTS                               18 fr  GEN8- Dragon Darts.png             
+  DRAGONPULSE                               51 fr  PRAS- Dragon Pulse.png             
+  DRAGONTAIL                                20 fr  PRAS- Dragon Tail.png              
+  DRAINPUNCH                                16 fr  PRAS- Drain Punch.png              
+  DREAMEATER                                27 fr  PRAS- Dream Eater.png               bg:PRAS- Dream Eater BG.png
+  DRILLRUN                                  36 fr  PRAS- Strike.png                   
+  DRUMBEATING                               34 fr  GEN8- Drum beating.png             
+  DUALCHOP                                  10 fr  PRAS- Strike.png                   
+  DUALWINGBEAT                              12 fr  PRAS- Slash.png                    
+  EERIEIMPULSE                              20 fr  PRAS- Sound.png                    
+  EGGBOMB                                   17 fr  PRAS- Egg Bomb.png                 
+  ELECTRIFY                                 10 fr  PRAS- Electric.png                 
+  ELECTROBALL                               34 fr  PRAS- Electro Ball.png             
+  ENCORE                                    25 fr  PRAS- Encore.png                   
+  ENERGYBALL                                37 fr  PRAS- Energy Ball.png              
+  ERUPTION                                  51 fr  PRAS- Eruption.png                  bg:PRAS- Fire BG.png
+  ESPERWING                                 13 fr  PRAS- Psycho Cut.png               
+  EXTREMESPEED                              35 fr  PRAS- Strike.png                   
+  FALSESURRENDER                             9 fr  GEN8- False Surrender.png          
+  FEINT                                     15 fr  PRAS- Strike.png                    bg:PRAS- Flash FG.png
+  FELLSTINGER                               32 fr  PRAS- Fell Stinger.png              bg:PRAS- Black BG.png
+  FIERYDANCE                                25 fr  PRAS- Fire.png                     
+  FIREBLAST                                 59 fr  PRAS- Fire.png                      bg:PRAS- Fire BG.png
+  FIREPLEDGE                                18 fr  PRAS- Fire.png                      bg:PRAS- Burning BG.png
+  FLAMEBURST                                29 fr  PRAS- Fire.png                     
+  FLAMECHARGE                               34 fr  PRAS- Fire.png                     
+  FLAMETHROWER                              19 fr  PRAS- Fire.png                     
+  FLAMEWHEEL                                22 fr  PRAS- Fire.png                     
+  FLING                                      9 fr  PRAS- Strike.png                   
+  FLIPTURN                                  30 fr  PRAS- Water.png                    
+  FLY                                       25 fr  PRAS- Fly.png                      
+  FLYINGPRESS                               27 fr  PRAS- Strike.png                   
+  FOCUSPUNCH                                28 fr  PRAS- Strike.png                    bg:PRAS- Focus Punch Opp BG.png
+  FOLLOWME                                  32 fr  PRAS- Follow Me.png                
+  FORCEPALM                                 15 fr  PRAS- Force Palm.png               
+  FRENZYPLANT                               50 fr  PRAS- Frenzy Plant.png              bg:PRAS- Frenzy Plant BG.png
+  FROSTBREATH                               23 fr  PRAS- Frost Breath.png             
+  FURYATTACK                                 8 fr  PRAS- Slash.png                    
+  FUSIONBOLT                                27 fr  GEN8- Fusion Bolt.png               bg:GEN8- Fusion Bolt BG.png
+  FUSIONFLARE                               51 fr  PRAS- Fusion Flare.png             
+  GEARGRIND                                 22 fr  PRAS- Strike.png                   
+  GEARUP                                    60 fr  PRAS- Electric.png                 
+  GIGADRAIN                                 50 fr  PRAS- Giga Drain.png                bg:PRAS- Giga Drain BG.png
+  GIGAIMPACT                                30 fr  PRAS- Me First.png                  bg:PRAS- Giga Impact Opp BG.png
+  GIGAVOLTHAVOC                             43 fr  PRAS- Electric.png                  bg:PRAS- Flash FG.png,PRAS- Thunder BG.png
+  GLACIALLANCE                              21 fr  GEN8- Glacial Lance.png             bg:GEN8- Glacial Lance_bg.png
+  GLARE                                     32 fr  PRAS- Glare.png                     bg:PRAS- Glare BG.png
+  GRASSWHISTLE                              50 fr  PRAS- Sound.png                    
+  GRAVAPPLE                                 14 fr  GEN8- Grav Apple.png               
+  GROWL                                     14 fr  PRAS- Sound.png                    
+  GUARDSPLIT                                28 fr  PRAS- Protect.png                  
+  GUARDSWAP                                 38 fr  PRAS- Swap.png                     
+  GUNKSHOT                                  60 fr  PRAS- Gunk Shot.png                
+  HEADBUTT                                  16 fr  PRAS- Strike.png                   
+  HEALBELL                                  32 fr  PRAS- Heal Bell.png                
+  HEARTSTAMP                                15 fr  PRAS- Love.png                     
+  HEARTSWAP                                 38 fr  PRAS- Swap.png                     
+  HEATWAVE                                  27 fr  fly copy.png                        bg:PRAS- Heat Wave.png
+  HIGHHORSEPOWER                            31 fr  PRAS- High Horse Power.png         
+  HIGHJUMPKICK                              23 fr  PRAS- Strike.png                   
+  HOLDBACK                                  23 fr  PRAS- Strike.png                   
+  HORNATTACK                                17 fr  PRAS- Megahorn.png                 
+  HORNDRILL                                 58 fr  PRAS- Slash.png                     bg:PRAS- Guillotine BG.png,PRAS- Horn Drill BG.png
+  HORNLEECH                                 33 fr  PRAS- Horn Leech.png                bg:PRAS- Giga Drain BG.png
+  HOWL                                      10 fr  PRAS- Howl.png                     
+  HURRICANE                                 70 fr  PRAS- Gust.png                      bg:PRAS- Hurricane FG.png
+  HYDROCANNON                               45 fr  PRAS- Hydro cannon.png              bg:PRAS- Hydro Cannon BG.png
+  HYDROPUMP                                 28 fr  PRAS- Hydro Pump.png               
+  HYDROSTEAM                                20 fr  PRAS- Scald.png                    
+  HYDROVORTEX                               49 fr  PRAS- Water.png                     bg:PRAS- Surf FG Opp.png,PRAS- Underwater BG.png
+  HYPERBEAM                                 55 fr  PRAS- Hyper Beam.png                bg:PRAS- Hyper Beam BG.png
+  HYPERDRILL                                36 fr  PRAS- Strike.png                    bg:PRAS- judgment BG.png
+  HYPERFANG                                 11 fr  PRAS- Hyper Fang.png                bg:PRAS- Hyper Fang Opp BG.png
+  HYPERVOICE                                43 fr  PRAS- Uproar.png                   
+  HYPNOSIS                                  41 fr  PRAS- Confuse Ray.png              
+  ICEBEAM                                   28 fr  PRAS- Ice.png                      
+  ICESHARD                                  18 fr  PRAS- Ice.png                      
+  ICICLESPEAR                               18 fr  PRAS- Icicle Spear.png             
+  INFERNOOVERDRIVE                          46 fr  PRAS- Fire.png                      bg:PRAS- Burning BG.png,PRAS- Fire BG.png
+  IRONHEAD                                  16 fr  PRAS- Iron Head.png                
+  JUMPKICK                                  16 fr  PRAS- Strike.png                   
+  KINESIS                                   31 fr  PRAS- Kenesis.png                  
+  KINGSSHIELD                               21 fr  PRAS- King's Shield.png            
+  LASHOUT                                   32 fr  PRAS- Fire.png                     
+  LASTRESORT                                40 fr  PRAS- Last Resort.png              
+  LEAFAGE                                   30 fr  PRAS- Grass.png                    
+  LEAFBLADE                                 18 fr  PRAS- Grass.png                    
+  LEAFSTORM                                 35 fr  PRAS- Grass.png                     bg:PRAS- Giga Drain BG.png
+  LEECHSEED                                 40 fr  PRAS- Leech Seed.png               
+  LEER                                       7 fr  PRAS- Leer.png                     
+  LETSSNUGGLEFOREVER                       127 fr  PRAS- Lets Snuggle Forever.png     
+  LICK                                      14 fr  PRAS- Sketch + Lick.png             bg:PRAS- Sketch and Lick.png
+  LIGHTSCREEN                               20 fr  PRAS- Light Screen.png             
+  LIGHTTHATBURNSTHESKY                     114 fr  PRAS- Light that Burns the Sky.png  bg:PRAS- Black BG.png,PRAS- Fire BG.png,PRAS- Flash FG.png,PRAS- LTBTS BG1.png,PRAS- LTBTS BG2.png,PRAS- LTBTS BG3.png
+  LOCKON                                    40 fr  PRAS- Lock On.png                  
+  LOWKICK                                   14 fr  PRAS- Strike.png                   
+  LUNGE                                     18 fr  PRAS- Strike.png                   
+  MAGICALLEAF                               29 fr  PRAS- Magical Leaf.png             
+  MAGICCOAT                                 20 fr  PRAS- Magic Coat.png               
+  MAGNETICFLUX                              60 fr  PRAS- Electric.png                  bg:PRAS- Electric Terrain BG.png
+  MALIGNANTCHAIN                            26 fr  Custom_Malignant Chain.png         
+  MATBLOCK                                  20 fr  PRAS- Mat Block.png                
+  MATCHAGOTCHA                              22 fr  Custom_MatchaGotcha.png            
+  MEGADRAIN                                 33 fr  PRAS- Absorption.png               
+  MEGAHORN                                  14 fr  PRAS- Megahorn.png                  bg:PRAS- MegahornOpp BG.png
+  MEGAKICK                                   8 fr  PRAS- Strike.png                    bg:PRAS- Mega Kick Opp BG.png
+  MENACINGMOONRAZEMAELSTROM                 35 fr  PRAS- SunMoonZ.png                  bg:PRAS- Flash FG.png,PRAS- Space BG.png
+  METALBURST                                37 fr  PRAS- Metal Burst.png               bg:PRAS- Metal Burst BG.png
+  METALSOUND                                28 fr  PRAS- Metal Sound.png              
+  METEORASSAULT                             35 fr  PRAS- Me First.png                  bg:GEN8- Meteor Assault BG Opp.png
+  METRONOME                                 17 fr  PRAS- Hands.png                    
+  MINDBLOWN                                 58 fr  PRAS- Mind Blown.png                bg:PRAS- Flash FG.png,PRAS- Mind Blown BG.png
+  MIRRORCOAT                                23 fr  PRAS- Mirror Coat.png              
+  MIRRORMOVE                                16 fr  PRAS- Mirror Shot.png              
+  MIRRORSHOT                                20 fr  PRAS- Mirror Shot.png              
+  MOONBLAST                                 44 fr  PRAS- Moonblast.png                 bg:PRAS- Moonblast FG.png,PRAS- Starry BG.png
+  MOONGEISTBEAM                             35 fr  GEN8- Moongeist Beam.png           
+  MORTALSPIN                                30 fr  Gen 9 - Mortal Spin.png            
+  MUDBOMB                                   21 fr  PRAS- Mud Bomb.png                 
+  MUDDYWATER                                 1 fr                                      bg:PRAS- Muddy Water FG Opp.png
+  MUDSHOT                                   30 fr  PRAS- Mud Shot.png                 
+  MULTIATTACK                               65 fr  PRAS- Multi Attack.png             
+  MYSTICALFIRE                              31 fr  PRAS- Mystical Fire.png            
+  NIGHTDAZE                                 42 fr  PRAS- Night Daze.png               
+  NOBLEROAR                                 24 fr  PRAS- Sound.png                    
+  NUZZLE                                    18 fr  PRAS- Electric.png                 
+  OBLIVIONWING                              35 fr  GEN8- Moongeist Beam.png           
+  OBSTRUCT                                  22 fr  GEN8- Obstruct.png                 
+  OCEANICOPERETTA                           63 fr  PRAS- Oceanic Operetta.png          bg:PRAS- Oceanic Operetta BG.png
+  OCTAZOOKA                                 23 fr  PRAS- Octozooka.png                
+  ORIGINPULSE                               64 fr  PRAS- Origin Pulse.png              bg:PRAS- Origin Pulse BG.png,PRAS- Origin Pulse FG.png
+  OUTRAGE                                   27 fr  PRAS- Fire.png                      bg:PRAS- OutrageOpp BG.png
+  PARTINGSHOT                               26 fr  PRAS- Sound.png                    
+  PAYDAY                                    35 fr  PRAS- Pay Day.png                  
+  PETALBLIZZARD                             63 fr  PRAS- Petal Blizzard.png            bg:PRAS- Petal Blizzard BG.png,PRAS- Petal Blizzard FG.png
+  PETALDANCE                                40 fr  PRAS- Petal Dance.png               bg:PRAS- Petal BG.png
+  PHOTONGEYSER                              56 fr  PRAS- Photon Guyser.png             bg:PRAS- Flash FG.png
+  PINMISSILE                                16 fr  PRAS- Leech Life.png               
+  PLUCK                                     14 fr  PRAS- Strike.png                   
+  POISONJAB                                 18 fr  PRAS- Poison Jab.png               
+  POISONSTING                               26 fr  PRAS- Poison Sting.png             
+  POISONTAIL                                29 fr  PRAS- Poison Tail.png              
+  POLLENPUFF                                30 fr  PRAS- Powders.png                  
+  POWERSWAP                                 38 fr  PRAS- Swap.png                     
+  POWERWHIP                                 15 fr  PRAS- Grass.png                    
+  PRESENT                                    9 fr  PRAS- Present.png                   bg:PRAS- Flash FG.png
+  PROTECT                                   21 fr  PRAS- Protect.png                  
+  PSYBEAM                                   20 fr  PRAS- Psybeam.png                   bg:PRAS- Psychic BG.png
+  PSYCHOBOOST                               65 fr  PRAS- Psycho Boost.png              bg:PRAS- Psycho Boost Opp BG.png
+  PSYCHOCUT                                 17 fr  PRAS- Psycho Cut.png               
+  PSYSHIELDBASH                             16 fr  PRAS- Strike.png                   
+  PSYWAVE                                   20 fr  PRAS- Psybeam.png                  
+  PURIFY                                    50 fr  PRAS- Clear Smog.png               
+  PURSUIT                                   42 fr  PRAS- Shadow Sneak.png             
+  PYROBALL                                  53 fr  GEN8- PyroBall.png                 
+  QUICKATTACK                               13 fr  PRAS- Strike.png                   
+  QUICKGUARD                                23 fr  PRAS- Lucky Chant.png              
+  RAGINGBULL                                31 fr  PRAS- Stomping Tantrum.png         
+  RAZORLEAF                                 30 fr  PRAS- Grass.png                    
+  REFLECT                                   20 fr  PRAS- Reflect.png                  
+  REFLECTTYPE                               35 fr  PRAS- Strike.png                   
+  RETALIATE                                 25 fr  PRAS- Retaliate.png                 bg:PRAS- Flash FG.png,PRAS- Retaliate BG.png
+  REVENGE                                   60 fr  PRAS- Revenge.png                  
+  REVERSAL                                  21 fr  PRAS- Strike.png                   
+  ROAR                                      21 fr  PRAS- Roar.png                     
+  ROCKBLAST                                 10 fr  PRAS- Rock.png                     
+  ROCKCLIMB                                 33 fr  PRAS- Rock.png                     
+  ROCKSMASH                                 18 fr  PRAS- Rock Smash.png               
+  ROCKTHROW                                 22 fr  PRAS- Rock.png                     
+  ROCKWRECKER                               23 fr  PRAS- Rock.png                     
+  ROLEPLAY                                  33 fr  PRAS- Curse.png                     bg:PRAS- Black BG.png
+  ROLLINGKICK                               11 fr  PRAS- Strike.png                   
+  ROLLOUT                                   43 fr  PRAS- Rollout.png                  
+  ROUND                                     29 fr  PRAS- Heal Bell.png                
+  SACREDFIRE                                36 fr  PRAS- Fire.png                      bg:PRAS- Burning BG.png
+  SACREDSWORD                               25 fr  PRAS- Sacred Sword.png             
+  SANDATTACK                                11 fr  PRAS- Sand Attack.png              
+  SANDSEARSTORM                             27 fr  Custom_Sandsear Storm.png           bg:PRAS- Earthquake BG.png
+  SAVAGESPINOUT                             92 fr  PRAS- Savage Spin Out.png           bg:PRAS- Black BG.png,PRAS- Guillotine BG.png
+  SCALD                                     19 fr  PRAS- Scald.png                    
+  SCARYFACE                                 20 fr  PRAS- Scary Face.png               
+  SCREECH                                   28 fr  PRAS- Screech.png                  
+  SECRETSWORD                               30 fr  PRAS- Sacred Sword.png             
+  SEEDBOMB                                  17 fr  PRAS- Seed Bomb.png                
+  SEISMICTOSS                               66 fr  PRAS- Seismic Toss.png              bg:PRAS- Speed Down BG.png,PRAS- Speed Up BG.png
+  SHADOWBALL                                38 fr  PRAS- Shadow Ball.png              
+  SHADOWBONE                                35 fr  PRAS- Shadow Bone.png               bg:PRAS- Shadow Bone BG.png
+  SHADOWSNEAK                               33 fr  PRAS- Shadow Sneak.png              bg:PRAS- Black BG.png
+  SHEDTAIL                                  20 fr  Gen 9 - Shed Tail.png              
+  SHELLTRAP                                 52 fr  PRAS- Shell Trap.png                bg:PRAS- Flash FG.png,PRAS- SHell Trap FG.png
+  SHOCKWAVE                                 32 fr  PRAS- Electric.png                 
+  SIGNALBEAM                                21 fr  PRAS- Swords Dance + Signal Beam.png 
+  SIMPLEBEAM                                15 fr  PRAS- Orbs.png                     
+  SING                                      50 fr  PRAS- Sound.png                    
+  SINISTERARROWRAID                         40 fr  PRAS- Sinister Arrow Raid.png       bg:PRAS- Curse BG.png,PRAS- Flash FG.png,PRAS- Guillotine BG.png
+  SKILLSWAP                                 38 fr  PRAS- Swap.png                     
+  SKITTERSMACK                              35 fr  PRAS- Slash.png                     bg:GEN8- Skitter Smack fg.png
+  SKYATTACK                                 32 fr  PRAS- Brave Bird.png               
+  SLACKOFF                                  18 fr  PRAS- Slack Off.png                
+  SLAM                                      14 fr  PRAS- Orbs.png                     
+  SLUDGE                                    22 fr  PRAS- Poison.png                   
+  SLUDGEBOMB                                30 fr  PRAS- Sludge Bomb.png              
+  SLUDGEWAVE                                 1 fr                                      bg:PRAS- Sludge Wave FG Opp.png
+  SMACKDOWN                                 11 fr  PRAS- Rock.png                     
+  SMARTSTRIKE                               46 fr  PRAS- Lock On.png                   bg:PRAS- Black BG.png
+  SNARL                                     12 fr  PRAS- Sound.png                    
+  SOLARBLADE                                26 fr  GEN8- Solar Blade.png              
+  SONICBOOM                                 11 fr  PRAS- Air Cutter.png               
+  SPEEDSWAP                                 38 fr  PRAS- Swap.png                     
+  SPICYEXTRACT                              26 fr  Custom_Spicy Extract.png           
+  SPIKECANNON                               15 fr  PRAS- Spike Cannon.png             
+  SPIKES                                    30 fr  PRAS- Spikes.png                   
+  SPINOUT                                   73 fr  GEN8- Steel Roller.png             
+  SPIRITSHACKLE                             46 fr  PRAS- Spirit Shackle.png            bg:PRAS- Spirit Shackle BG.png
+  SPITUP                                    20 fr  PRAS- Strike.png                   
+  SPOTLIGHT                                 57 fr  PRAS- Follow Me.png                 bg:PRAS- Black BG.png
+  SPRINGTIDESTORM                           27 fr  Custom_Springtide Storm.png         bg:PRAS- Attract BG.png
+  STEALTHROCK                               40 fr  PRAS- Stealth Rock.png             
+  STEAMERUPTION                             75 fr  PRAS- Steam Eruption.png            bg:PRAS- Steam Eruption FG.png
+  STEELWING                                 24 fr  PRAS- Slash.png                    
+  STICKYWEB                                 34 fr  PRAS- Sticky Web.png               
+  STRENGTHSAP                               55 fr  PRAS- Absorption2.png              
+  STUFFCHEEKS                               40 fr  GEN8- Eat Berry.png                
+  SUBSTITUTE                                13 fr  PRAS- Substitute.png               
+  SUPERSONIC                                28 fr  PRAS- Supersonic.png               
+  SURF                                       1 fr                                      bg:PRAS- Surf FG Opp.png
+  SWAGGER                                   40 fr  PRAS- Swagger.png                  
+  SWALLOW                                   23 fr  PRAS- Swap.png                     
+  SWIFT                                     16 fr  PRAS- Swift.png                    
+  SWITCHEROO                                15 fr  PRAS- Strike.png                   
+  SYRUPBOMB                                 11 fr  Gen 9 - Syrup Bomb.png             
+  TAILGLOW                                  43 fr  PRAS- Tail Glow.png                
+  TAILWIND                                  50 fr  PRAS- Tailwind.png                 
+  TAKEDOWN                                  20 fr  PRAS- Strike.png                   
+  TARSHOT                                   26 fr  GEN8- Tar Shot.png                 
+  TAUNT                                     34 fr  PRAS- Taunt.png                    
+  TEARFULLOOK                               30 fr  PRAS- Baby Doll Eyes.png           
+  TECHNOBLAST                               62 fr  PRAS- Techno Blast.png              bg:PRAS- Techno Blast Normal Opp BG.png
+  TEMPERFLARE                               33 fr  Gen 9 - Temper Flare.png           
+  TERASTARSTORM                             21 fr  Custom_Tera Starstorm.png          
+  THROATCHOP                                37 fr  PRAS- Sound.png                     bg:PRAS- Black BG.png
+  THUNDERCLAP                               13 fr  PRAS- Electro Ball.png             
+  TORCHSONG                                 68 fr  PRAS- Fire.png                     
+  TOXICSPIKES                               30 fr  PRAS- Spikes.png                   
+  TRIATTACK                                 68 fr  PRAS- Tri Attack.png                bg:PRAS- Glare BG.png
+  TRICKORTREAT                              20 fr  PRAS- Strike.png                   
+  TRIPLEARROWS                              24 fr  PRAS- Strike.png                   
+  TWINBEAM                                  28 fr  Gen9- TwinBeam.png                 
+  TWINEEDLE                                 22 fr  PRAS- Megahorn.png                 
+  TWINKLETACKLE                             73 fr  PRAS- Twinkle Tackle.png            bg:PRAS- Attract BG.png,PRAS- Twinkle Tackle FG.png
+  UPPERHAND                                 14 fr  PRAS- Crush Grip.png               
+  VACUUMWAVE                                22 fr  PRAS- Strike.png                   
+  VOLTSWITCH                                26 fr  PRAS- Electric.png                 
+  WATERGUN                                  17 fr  PRAS- Water.png                    
+  WATERPULSE                                19 fr  PRAS- Water Pulse.png               bg:PRAS- Underwater BG.png
+  WATERSPOUT                                40 fr  PRAS- Water.png                    
+  WIDEGUARD                                 23 fr  PRAS- Lucky Chant.png              
+  WILDBOLTSTORM                             27 fr  Custom_Wildbolt Storm.png           bg:PRAS- Electric Terrain BG.png
+  WINGATTACK                                12 fr  PRAS- Slash.png                    
+  WORRYSEED                                 27 fr  PRAS- Worry Seed.png               
+  XSCISSOR                                  31 fr  PRAS- X Scissor.png                
+  YAWN                                      15 fr  PRAS- Yawn.png                     
+  ZAPCANNON                                 19 fr  PRAS- Electric.png                 
+  ZENHEADBUTT                               16 fr  PRAS- Strike.png                   
+
+== Z-Moves (34)
+  ACIDDOWNPOUR                              57 fr  PRAS- Acid Downpour.png             bg:PRAS- Acid Downpour BG1.png,PRAS- Acid Downpour FG1.png,PRAS- Acid Downpour FG2.png
+  ALLOUTPUMMELING                           40 fr  PRAS- All Out Pummeling.png         bg:PRAS- All Out Pummeling BG.png
+  BLACKHOLEECLIPSE                          77 fr  PRAS- Black Hole Eclipse.png        bg:PRAS- Black BG.png,PRAS- Black Hole Eclipse BG.png,PRAS- Space BG.png
+  BLOOMDOOM                                 45 fr  PRAS- Bloom Doom.png                bg:PRAS- Flash FG.png,PRAS- Petal BG.png
+  BREAKNECKBLITZ                            41 fr  PRAS- Breakneck Blitz.png           bg:PRAS- Earthquake BG.png,PRAS- Flash FG.png
+  CATASTROPIKA                              45 fr  PRAS- Catastropika.png              bg:PRAS- Flash FG.png,PRAS- Thunder BG.png
+  CLANGOROUSSOULBLAZE                       68 fr  PRAS- Clanging Scales.png           bg:PRAS- Clangorous Soulblaze BG.png
+  CONTINENTALCRUSH                          60 fr  PRAS- Rock.png                      bg:PRAS- Earthquake BG.png
+  CORKSCREWCRASH                           120 fr  PRAS- Corkscrew Crash.png          
+  DEVASTATINGDRAKE                          55 fr  PRAS- Devastating Drake.png         bg:PRAS- Dragon Fire BG.png,PRAS- Flash FG.png
+  EXTREMEEVOBOOST                           78 fr  PRAS- Extreme Evoboost.png         
+  GENESISSUPERNOVA                         115 fr  PRAS- Genesis Supernova.png         bg:PRAS- Black BG.png,PRAS- Dream Eater BG.png,PRAS- Genesis Supernova BG.png,PRAS- Space BG.png
+  GIGAVOLTHAVOC                             44 fr  PRAS- Electric.png                  bg:PRAS- Flash FG.png,PRAS- Thunder BG.png
+  GUARDIANOFALOLA                           66 fr  PRAS- GOA.png                      
+  HYDROVORTEX                               50 fr  PRAS- Water.png                     bg:PRAS- Surf FG.png,PRAS- Underwater BG.png
+  INFERNOOVERDRIVE                          45 fr  PRAS- Fire.png                      bg:PRAS- Burning BG.png,PRAS- Fire BG.png
+  LETSSNUGGLEFOREVER                       127 fr  PRAS- Lets Snuggle Forever.png     
+  LIGHTTHATBURNSTHESKY                     114 fr  PRAS- Light that Burns the Sky.png  bg:PRAS- Black BG.png,PRAS- Fire BG.png,PRAS- Flash FG.png,PRAS- LTBTS BG1.png,PRAS- LTBTS BG2.png,PRAS- LTBTS BG3.png
+  MALICIOUSMOONSAULT                        46 fr  PRAS- Fire.png                      bg:PRAS- Black BG.png,PRAS- Malicious Moonsault BG.png,PRAS- Speed Up BG.png
+  MENACINGMOONRAZEMAELSTROM                 35 fr  PRAS- SunMoonZ.png                  bg:PRAS- Flash FG.png,PRAS- Space BG.png
+  NEVERENDINGNIGHTMARE                      95 fr  PRAS- NeverEndingNightmare.png      bg:PRAS- Black BG.png,PRAS- NeverendingNightmare FG.png
+  OCEANICOPERETTA                           63 fr  PRAS- Oceanic Operetta.png          bg:PRAS- Oceanic Operetta BG.png
+  PULVERIZINGPANCAKE                        84 fr  PRAS- Pulverizing Pancake.png       bg:PRAS- Flash FG.png,PRAS- Pulverizing Pancake BG.png,PRAS- Pulverizing Pancake BG2.png,PRAS- Speed Down BG.png,PRAS- Speed Up BG.png
+  SAVAGESPINOUT                             92 fr  PRAS- Savage Spin Out.png           bg:PRAS- Black BG.png,PRAS- Guillotine BG.png
+  SEARINGSUNRAZESMASH                       47 fr  PRAS- SunMoonZ.png                  bg:PRAS- Fire BG.png,PRAS- Space BG.png
+  SHATTEREDPSYCHE                           60 fr  PRAS- Shattered Psyche.png          bg:PRAS- Black BG.png
+  SINISTERARROWRAID                         40 fr  PRAS- Sinister Arrow Raid.png       bg:PRAS- Curse BG.png,PRAS- Flash FG.png,PRAS- Guillotine BG.png
+  SOULSTEALING7STARSTRIKE                   90 fr  PRAS- Soul-Stealing 7-Star Strike.png  bg:PRAS- Soul-Stealing 7-Star Strike BG.png
+  SPLINTEREDSTORMSHARDS                     52 fr  PRAS- Splintered Stormshards.png    bg:PRAS- Flash FG.png,PRAS- Magnitude BG.png
+  STOKEDSPARKSURFER                        118 fr  PRAS- Electric.png                  bg:PRAS- Electric Terrain BG.png
+  SUBZEROSLAMMER                            50 fr  PRAS- Ice.png                       bg:PRAS- Blizzard FG.png,PRAS- Icy Wind BG.png
+  SUPERSONICSKYSTRIKE                       83 fr  PRAS- Brave Bird.png                bg:PRAS- Flash FG.png
+  TECTONICRAGE                              76 fr  PRAS- Tectonic Rage.png             bg:PRAS- Guillotine BG.png,PRAS- Tectonic Rage BG.png
+  TWINKLETACKLE                             69 fr  PRAS- Twinkle Tackle.png            bg:PRAS- Attract BG.png,PRAS- Twinkle Tackle FG.png
+
+MISSING SHEETS: PRAS- Darkness BG.png, PRAS- Giga Impact Opp BG.png, PRAS- Sketch and Lick.png, PRAS- White BG.png, uwu.png

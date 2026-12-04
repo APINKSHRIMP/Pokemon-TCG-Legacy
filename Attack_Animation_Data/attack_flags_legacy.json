@@ -1,0 +1,7444 @@
+{
+"3-D Attack": {
+"element": "normal"
+},
+"3-Pronged Tail": {
+"element": "normal"
+},
+"Absorb": {
+"element": "grass"
+},
+"Acid": {
+"element": "poison",
+"sfx_start": true
+},
+"Acidic Poison": {
+"element": "poison",
+"sfx_start": true,
+"status": [
+"Poisoned",
+"Burned"
+]
+},
+"Addictive Pollen": {
+"element": "grass"
+},
+"Advanced Armor": {
+"element": "metal"
+},
+"Aerial Maneuvers": {
+"element": "flying",
+"react": "squash"
+},
+"Aeroblast": {
+"element": "flying",
+"power": "heavy",
+"react": "spin"
+},
+"Aerowing": {
+"element": "flying"
+},
+"Aftermath": {
+"element": "ghost"
+},
+"Afternoon Nap": {
+"element": "heal"
+},
+"Agility": {
+"element": "normal"
+},
+"Air Cutter": {
+"element": "flying",
+"react": "spin"
+},
+"Air Slash": {
+"element": "flying",
+"react": "multi"
+},
+"Alert": {
+"element": "normal"
+},
+"All-out Blast": {
+"element": "normal",
+"power": "heavy"
+},
+"Alluring Kiss": {
+"element": "fairy"
+},
+"Alluring Smile": {
+"element": "fairy"
+},
+"Ambush": {
+"element": "dark"
+},
+"Amnesia": {
+"element": "psychic"
+},
+"Ancestral Memory": {
+"element": "rock"
+},
+"Ancient Mantra": {
+"element": "rock",
+"status": [
+"Confused"
+]
+},
+"Anger": {
+"element": "normal"
+},
+"Angry Horn": {
+"element": "bug",
+"power": "heavy"
+},
+"Antler Swipe": {
+"bench": true,
+"element": "normal"
+},
+"Aqua Beam": {
+"element": "water",
+"status": [
+"Confused"
+]
+},
+"Aqua Blast": {
+"element": "water",
+"power": "heavy"
+},
+"Aqua Call": {
+"element": "normal"
+},
+"Aqua Crush": {
+"element": "water",
+"power": "heavy",
+"react": "squash"
+},
+"Aqua Flower": {
+"element": "water"
+},
+"Aqua Reverse": {
+"bench": true,
+"element": "water",
+"react": "spin"
+},
+"Aqua Slash": {
+"element": "water"
+},
+"Aqua Smash": {
+"element": "water",
+"power": "heavy",
+"react": "squash"
+},
+"Aqua Sonic": {
+"element": "water"
+},
+"Aqua Supply": {
+"element": "normal"
+},
+"Aqua Trance": {
+"element": "water",
+"react": "multi",
+"sfx_start": true,
+"status": [
+"Asleep"
+]
+},
+"Aqua Trick": {
+"element": "water",
+"react": "multi",
+"sfx_start": true
+},
+"Aqua Trip": {
+"element": "water",
+"react": "multi",
+"sfx_start": true,
+"status": [
+"Asleep",
+"Confused"
+]
+},
+"Aqua Wave": {
+"element": "water"
+},
+"Aquabomb": {
+"element": "water",
+"power": "heavy",
+"react": "squash"
+},
+"Armor Up": {
+"element": "metal"
+},
+"Ascension": {
+"element": "fairy"
+},
+"Assist": {
+"element": "psychic"
+},
+"Attract": {
+"element": "fairy"
+},
+"Attract Current": {
+"element": "electric",
+"react": "jolt"
+},
+"Aurora Beam": {
+"element": "ice",
+"react": "freeze"
+},
+"Aurora Wave": {
+"element": "ice",
+"react": "freeze",
+"status": [
+"Paralyzed",
+"Asleep"
+]
+},
+"Auto Fire": {
+"element": "water",
+"react": "multi",
+"sfx_start": true
+},
+"Avalanche": {
+"element": "rock",
+"power": "heavy",
+"react": "squash"
+},
+"Baby Outing": {
+"element": "fairy"
+},
+"Back Burner": {
+"element": "fire"
+},
+"Backspin": {
+"element": "normal"
+},
+"Bad Dream": {
+"element": "ghost",
+"status": [
+"Asleep",
+"Confused"
+]
+},
+"Bad News": {
+"element": "normal"
+},
+"Ball of Flame": {
+"bench": true,
+"element": "fire"
+},
+"Barrier": {
+"element": "psychic"
+},
+"Barrier Attack": {
+"element": "psychic"
+},
+"Bass Control": {
+"bench": true,
+"choose": true,
+"element": "sound",
+"react": "shake"
+},
+"Baton Pass": {
+"element": "normal"
+},
+"Battle Blast": {
+"element": "normal",
+"power": "heavy"
+},
+"Battle Frenzy": {
+"element": "normal",
+"react": "multi"
+},
+"Bawl": {
+"element": "normal",
+"status": [
+"Confused"
+]
+},
+"Bay Dance": {
+"element": "fairy"
+},
+"Bear Hug": {
+"element": "normal",
+"react": "squeeze"
+},
+"Beat": {
+"element": "fighting"
+},
+"Beat Up": {
+"element": "normal",
+"react": "multi"
+},
+"Beatdown": {
+"element": "fighting",
+"react": "multi"
+},
+"Bellow": {
+"element": "sound",
+"react": "shake",
+"status": [
+"Paralyzed"
+]
+},
+"Belly Drum": {
+"element": "normal"
+},
+"Bench Manipulation": {
+"bench": true,
+"element": "normal"
+},
+"Bi-Blast": {
+"element": "normal"
+},
+"Big Bite": {
+"element": "dark"
+},
+"Big Eggsplosion": {
+"element": "normal"
+},
+"Big Explosion": {
+"element": "normal",
+"power": "heavy"
+},
+"Bind": {
+"element": "normal",
+"react": "squeeze",
+"status": [
+"Paralyzed"
+]
+},
+"Bind Wound": {
+"element": "heal"
+},
+"Birthday Surprise": {
+"element": "fairy"
+},
+"Bite": {
+"element": "dark"
+},
+"Bite Off": {
+"element": "dark"
+},
+"Black Cry": {
+"element": "sound",
+"react": "shake"
+},
+"Black Fang": {
+"element": "dark"
+},
+"Black Magic": {
+"bench": true,
+"element": "dark"
+},
+"Black Suction Cups": {
+"element": "poison",
+"react": "squeeze",
+"status": [
+"Paralyzed"
+]
+},
+"Blade Arms": {
+"element": "normal",
+"react": "multi"
+},
+"Blaze": {
+"bench": true,
+"element": "fire",
+"power": "heavy"
+},
+"Blaze Kick": {
+"element": "fire",
+"status": [
+"Burned"
+]
+},
+"Blinding Light": {
+"element": "normal",
+"status": [
+"Confused"
+]
+},
+"Blinding Scythe": {
+"element": "electric"
+},
+"Blindside": {
+"choose": true,
+"element": "dark"
+},
+"Blizzard": {
+"bench": true,
+"element": "ice",
+"power": "heavy",
+"react": "freeze"
+},
+"Block Signal": {
+"element": "normal",
+"status": [
+"Confused"
+]
+},
+"Blot": {
+"element": "poison"
+},
+"Blown Kiss": {
+"element": "fairy"
+},
+"Body Bolt": {
+"bench": true,
+"choose": true,
+"element": "electric",
+"react": "jolt"
+},
+"Body Slam": {
+"element": "normal",
+"power": "heavy",
+"react": "squash",
+"status": [
+"Paralyzed"
+]
+},
+"Bone Attack": {
+"element": "ground"
+},
+"Bone Rush": {
+"element": "ground",
+"react": "multi"
+},
+"Bone Smash": {
+"element": "ground"
+},
+"Bonemerang": {
+"element": "ground"
+},
+"Bonfire": {
+"element": "fire",
+"react": "spin"
+},
+"Bounce": {
+"element": "normal",
+"react": "squash"
+},
+"Bounce Off": {
+"element": "normal",
+"react": "squash"
+},
+"Bouncing Ball": {
+"element": "normal",
+"react": "squash"
+},
+"Bouncy Move": {
+"element": "normal",
+"react": "squash"
+},
+"Bound Crush": {
+"bench": true,
+"choose": true,
+"element": "fighting",
+"react": "squeeze"
+},
+"Boyfriends": {
+"element": "normal",
+"react": "multi"
+},
+"Break Powder": {
+"element": "poison",
+"status": [
+"Asleep"
+]
+},
+"Breakdown": {
+"element": "normal",
+"power": "heavy",
+"react": "squash",
+"recoil": true
+},
+"Breaking Impact": {
+"bench": true,
+"choose": true,
+"element": "normal",
+"power": "heavy",
+"react": "squash",
+"recoil": true
+},
+"Breaking Sound": {
+"bench": true,
+"element": "metal",
+"react": "shake"
+},
+"Brick Smash": {
+"element": "rock"
+},
+"Bright Flame": {
+"element": "fire",
+"power": "heavy"
+},
+"Brush Aside": {
+"element": "normal"
+},
+"Bubble": {
+"element": "water",
+"status": [
+"Paralyzed"
+]
+},
+"Bubble Bomb": {
+"element": "water",
+"react": "multi",
+"status": [
+"Paralyzed"
+]
+},
+"Bubble Jump": {
+"element": "water"
+},
+"Bubble Shower": {
+"bench": true,
+"element": "water",
+"react": "multi",
+"status": [
+"Paralyzed"
+]
+},
+"Bubblebeam": {
+"element": "water",
+"react": "multi",
+"status": [
+"Paralyzed"
+]
+},
+"Bubbles": {
+"element": "water"
+},
+"Burn Away": {
+"element": "fire",
+"power": "heavy"
+},
+"Burn Booster": {
+"element": "normal"
+},
+"Burn Down": {
+"element": "fire",
+"power": "heavy"
+},
+"Burn Off": {
+"element": "fire",
+"status": [
+"Burned"
+]
+},
+"Burn Up": {
+"element": "fire",
+"power": "heavy"
+},
+"Burning Ball": {
+"element": "fire",
+"status": [
+"Burned"
+]
+},
+"Burning Claw": {
+"element": "fire",
+"status": [
+"Burned"
+]
+},
+"Burning Fang": {
+"element": "fire",
+"status": [
+"Burned"
+]
+},
+"Burning Fire": {
+"element": "fire",
+"react": "multi",
+"sfx_start": true
+},
+"Burning Flame": {
+"element": "fire",
+"react": "multi",
+"sfx_start": true
+},
+"Burning Sensation": {
+"element": "fire",
+"react": "multi",
+"sfx_start": true,
+"status": [
+"Burned"
+]
+},
+"Burning Sludge": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Burning Tail": {
+"element": "fire"
+},
+"Burning Turn": {
+"element": "fire"
+},
+"Burning Venom": {
+"element": "poison",
+"status": [
+"Burned"
+]
+},
+"Burrow": {
+"element": "ground"
+},
+"Burst": {
+"bench": true,
+"element": "grass"
+},
+"Bursting Hand": {
+"element": "fighting"
+},
+"Bursting Inferno": {
+"element": "fire",
+"power": "heavy",
+"status": [
+"Burned"
+]
+},
+"Bustle": {
+"element": "electric",
+"react": "jolt",
+"status": [
+"Confused"
+]
+},
+"Call Back": {
+"bench": true,
+"element": "fairy"
+},
+"Call Will-o'-the-wisp": {
+"element": "ghost"
+},
+"Call for Family": {
+"element": "fairy"
+},
+"Call for Friend": {
+"element": "fairy"
+},
+"Call for Friends": {
+"element": "fairy"
+},
+"Call of the Night": {
+"element": "dark"
+},
+"Called Shot": {
+"bench": true,
+"choose": true,
+"element": "normal"
+},
+"Calm Mind": {
+"element": "psychic"
+},
+"Cannonball": {
+"element": "normal",
+"power": "heavy",
+"recoil": true
+},
+"Careless Tackle": {
+"element": "normal",
+"power": "heavy",
+"recoil": true
+},
+"Cat Fleas": {
+"element": "bug",
+"status": [
+"Confused"
+]
+},
+"Cat Kick": {
+"element": "fighting"
+},
+"Cat Punch": {
+"bench": true,
+"element": "fighting"
+},
+"Chain Lightning": {
+"bench": true,
+"element": "electric",
+"react": "jolt"
+},
+"Chakra Points": {
+"element": "psychic"
+},
+"Chaos Crush": {
+"element": "normal"
+},
+"Chaotic Noise": {
+"element": "sound",
+"react": "shake",
+"sfx_start": true,
+"status": [
+"Asleep",
+"Confused"
+]
+},
+"Char": {
+"element": "fire"
+},
+"Charge": {
+"element": "electric"
+},
+"Charge Up": {
+"element": "electric"
+},
+"Charging Horn": {
+"element": "bug",
+"power": "heavy"
+},
+"Charm": {
+"element": "fairy"
+},
+"Cheer On": {
+"element": "fairy",
+"sfx_start": true
+},
+"Cheer Up": {
+"element": "fairy"
+},
+"Child's Punch": {
+"element": "fighting"
+},
+"Chime": {
+"element": "fairy"
+},
+"Chomp": {
+"element": "dark"
+},
+"Chop": {
+"element": "fighting"
+},
+"Circular Steps": {
+"element": "normal",
+"react": "squash"
+},
+"Clamp": {
+"element": "water",
+"react": "squeeze",
+"status": [
+"Paralyzed"
+]
+},
+"Clamp Splash": {
+"element": "water",
+"react": "squeeze"
+},
+"Clamping Jaw": {
+"element": "dark"
+},
+"Claw": {
+"element": "normal"
+},
+"Claw Swipe": {
+"element": "normal"
+},
+"Clay Curse": {
+"element": "ghost"
+},
+"Clay Pulse": {
+"bench": true,
+"element": "psychic"
+},
+"Cling": {
+"element": "normal",
+"react": "squeeze"
+},
+"Clutch": {
+"element": "normal",
+"react": "squeeze"
+},
+"Coin Hurl": {
+"choose": true,
+"element": "normal"
+},
+"Cold Breath": {
+"element": "ice",
+"react": "freeze",
+"status": [
+"Asleep"
+]
+},
+"Cold Crush": {
+"element": "ice"
+},
+"Collapse": {
+"element": "ground",
+"power": "heavy",
+"react": "shake",
+"status": [
+"Asleep"
+]
+},
+"Collect": {
+"element": "normal"
+},
+"Collect Fire": {
+"element": "electric"
+},
+"Combustion": {
+"element": "fire"
+},
+"Comet Punch": {
+"element": "fighting",
+"react": "multi",
+"sfx_len": 0.28
+},
+"Comet Slap": {
+"element": "normal",
+"react": "multi"
+},
+"Conduction": {
+"element": "electric",
+"react": "jolt"
+},
+"Confuse Ray": {
+"element": "psychic",
+"react": "spin",
+"status": [
+"Confused"
+]
+},
+"Confusion Gas": {
+"element": "poison",
+"status": [
+"Confused"
+]
+},
+"Confusion Pulse": {
+"element": "sound",
+"react": "spin",
+"sfx_start": true,
+"status": [
+"Confused"
+]
+},
+"Confusion Wave": {
+"element": "sound",
+"react": "spin",
+"sfx_start": true,
+"status": [
+"Confused"
+]
+},
+"Constrict": {
+"element": "normal",
+"react": "squeeze",
+"status": [
+"Paralyzed"
+]
+},
+"Continuous Bite": {
+"element": "dark"
+},
+"Continuous Charge": {
+"element": "electric"
+},
+"Continuous Eggsplosion": {
+"element": "normal"
+},
+"Continuous Fireball": {
+"element": "fire"
+},
+"Continuous Headbutt": {
+"element": "normal"
+},
+"Continuous Tumble": {
+"element": "normal"
+},
+"Conversion 1": {
+"element": "normal"
+},
+"Conversion 2": {
+"element": "normal"
+},
+"Copy": {
+"element": "psychic"
+},
+"Coral Glow": {
+"element": "normal"
+},
+"Core Blast": {
+"element": "normal",
+"power": "heavy"
+},
+"Core Stream": {
+"element": "water",
+"power": "heavy"
+},
+"Corkscrew Punch": {
+"element": "fighting",
+"power": "heavy",
+"react": "spin"
+},
+"Corner": {
+"element": "dark"
+},
+"Corrosive Acid": {
+"element": "poison",
+"sfx_start": true,
+"status": [
+"Burned"
+]
+},
+"Cosmic Draw": {
+"element": "fairy"
+},
+"Cotton Punch": {
+"element": "fighting"
+},
+"Counter": {
+"element": "fighting"
+},
+"Crabhammer": {
+"element": "water",
+"react": "squeeze"
+},
+"Cracking Voice": {
+"element": "sound",
+"react": "shake",
+"status": [
+"Confused"
+]
+},
+"Critical Collection": {
+"element": "normal"
+},
+"Critical Crush": {
+"element": "normal",
+"power": "heavy",
+"react": "squash",
+"recoil": true
+},
+"Critical Move": {
+"element": "normal"
+},
+"Cross Attack": {
+"element": "normal",
+"status": [
+"Confused"
+]
+},
+"Cross Chop": {
+"element": "fighting",
+"power": "heavy"
+},
+"Cross Wind": {
+"element": "flying",
+"react": "spin"
+},
+"Cross-Cut": {
+"element": "normal"
+},
+"Crosscounter": {
+"element": "fighting"
+},
+"Crunch": {
+"element": "dark"
+},
+"Crush": {
+"element": "normal",
+"react": "squeeze"
+},
+"Crush and Burn": {
+"element": "fire",
+"power": "heavy"
+},
+"Crushing Blow": {
+"element": "normal",
+"power": "heavy",
+"react": "squash",
+"recoil": true
+},
+"Crushing Earth": {
+"bench": true,
+"element": "ground",
+"power": "heavy",
+"react": "shake"
+},
+"Crushing Flames": {
+"element": "fire",
+"react": "multi",
+"sfx_start": true,
+"status": [
+"Confused"
+]
+},
+"Crushing Ice": {
+"element": "ice"
+},
+"Crushing Lava": {
+"element": "fire",
+"power": "heavy",
+"status": [
+"Burned"
+]
+},
+"Crushing Magma": {
+"element": "fire",
+"power": "heavy"
+},
+"Crushing Mantle": {
+"element": "fire",
+"power": "heavy",
+"react": "shake"
+},
+"Crushing Step": {
+"element": "normal",
+"react": "squash"
+},
+"Crushing Wave": {
+"bench": true,
+"choose": true,
+"element": "water",
+"power": "heavy"
+},
+"Cry for Help": {
+"element": "normal"
+},
+"Crystal Beam": {
+"element": "ice",
+"react": "freeze"
+},
+"Crystal Laser": {
+"element": "ice",
+"react": "freeze"
+},
+"Crystal Wave": {
+"bench": true,
+"element": "ice",
+"react": "freeze"
+},
+"Cursed Reaction": {
+"element": "ghost"
+},
+"Curve Attack": {
+"element": "normal"
+},
+"Cutting Wind": {
+"element": "flying",
+"react": "spin"
+},
+"Damage Blast": {
+"element": "fighting"
+},
+"Damage Burn": {
+"element": "fire",
+"react": "multi",
+"sfx_start": true
+},
+"Damage Curse": {
+"element": "ghost"
+},
+"Damage Shift": {
+"element": "ghost"
+},
+"Dark Aid": {
+"element": "heal"
+},
+"Dark Bind": {
+"element": "normal",
+"react": "squeeze",
+"status": [
+"Paralyzed"
+]
+},
+"Dark Burst": {
+"element": "dark",
+"power": "heavy"
+},
+"Dark Drain": {
+"bench": true,
+"element": "ghost"
+},
+"Dark Fire": {
+"element": "dark"
+},
+"Dark Flame": {
+"element": "dark"
+},
+"Dark Hand": {
+"element": "dark",
+"react": "multi"
+},
+"Dark Horn": {
+"bench": true,
+"element": "bug",
+"power": "heavy"
+},
+"Dark Impact": {
+"element": "dark",
+"power": "heavy"
+},
+"Dark Link": {
+"element": "dark"
+},
+"Dark Mind": {
+"bench": true,
+"element": "dark"
+},
+"Dark Poison": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Dark Provide": {
+"element": "dark"
+},
+"Dark Ring": {
+"element": "dark"
+},
+"Dark Seed": {
+"element": "grass"
+},
+"Dark Shock": {
+"element": "electric",
+"react": "jolt",
+"status": [
+"Paralyzed"
+]
+},
+"Dark Slash": {
+"element": "dark"
+},
+"Dark Song": {
+"element": "dark",
+"status": [
+"Asleep",
+"Confused"
+]
+},
+"Dark Splash": {
+"element": "water",
+"react": "multi",
+"sfx_start": true
+},
+"Dark Streak": {
+"element": "dark",
+"status": [
+"Paralyzed"
+]
+},
+"Dark Swirl": {
+"element": "dark",
+"power": "heavy"
+},
+"Dark Tentacle": {
+"element": "poison",
+"react": "squeeze"
+},
+"Dark Wave": {
+"element": "dark"
+},
+"Darkness Blast": {
+"element": "dark",
+"power": "heavy"
+},
+"Darkness Call": {
+"element": "normal"
+},
+"Darkness Chant": {
+"element": "ghost"
+},
+"Darkness Charge": {
+"element": "dark"
+},
+"Darkness Fang": {
+"element": "dark",
+"power": "heavy"
+},
+"Darkness Shield": {
+"element": "normal"
+},
+"Darkness Switch": {
+"element": "normal"
+},
+"Data Retrieval": {
+"element": "normal"
+},
+"Data Sort": {
+"element": "normal"
+},
+"Dazzle Blast": {
+"element": "normal",
+"status": [
+"Confused"
+]
+},
+"Dazzle Dance": {
+"element": "normal",
+"status": [
+"Confused"
+]
+},
+"Deadly Poison": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Deafen": {
+"element": "sound",
+"react": "shake",
+"sfx_start": true
+},
+"Deceive": {
+"element": "normal"
+},
+"Deep Dive": {
+"element": "water",
+"power": "heavy",
+"react": "squash"
+},
+"Deep Impact": {
+"element": "normal",
+"power": "heavy",
+"react": "squash",
+"recoil": true,
+"status": [
+"Confused"
+]
+},
+"Defense Curl": {
+"element": "metal"
+},
+"Deflector": {
+"element": "normal"
+},
+"Delta Beam": {
+"element": "ice",
+"react": "freeze"
+},
+"Delta Blast": {
+"element": "fighting"
+},
+"Delta Call": {
+"element": "fairy"
+},
+"Delta Circle": {
+"element": "normal"
+},
+"Delta Copy": {
+"element": "psychic"
+},
+"Delta Crush": {
+"element": "dragon",
+"power": "heavy",
+"react": "multi"
+},
+"Delta Draw": {
+"element": "normal"
+},
+"Delta Edge": {
+"element": "electric"
+},
+"Delta Fang": {
+"element": "dark"
+},
+"Delta Mind": {
+"element": "dark"
+},
+"Delta Reduction": {
+"element": "psychic"
+},
+"Delta Search": {
+"element": "normal"
+},
+"Derail": {
+"element": "normal"
+},
+"Desert Burn": {
+"element": "ground",
+"react": "shake",
+"status": [
+"Burned"
+]
+},
+"Desperate Punch": {
+"element": "fighting",
+"power": "heavy"
+},
+"Destiny Bond": {
+"element": "ghost"
+},
+"Destructive Fire": {
+"element": "fire",
+"power": "heavy"
+},
+"Destructive Roar": {
+"element": "sound",
+"react": "shake"
+},
+"Detect": {
+"element": "normal"
+},
+"Detonate": {
+"bench": true,
+"element": "normal",
+"power": "heavy",
+"recoil": true
+},
+"Detonation": {
+"element": "normal",
+"power": "heavy",
+"recoil": true
+},
+"Detour": {
+"element": "normal"
+},
+"Devastate": {
+"bench": true,
+"element": "normal",
+"power": "heavy",
+"react": "squash",
+"recoil": true
+},
+"Devo Crush": {
+"element": "dragon",
+"power": "heavy",
+"react": "multi"
+},
+"Devolution Beam": {
+"element": "normal"
+},
+"Devolution Wave": {
+"element": "normal"
+},
+"Diamond Dust": {
+"bench": true,
+"element": "ice",
+"react": "freeze",
+"status": [
+"Paralyzed"
+]
+},
+"Dig": {
+"element": "ground"
+},
+"Dig Deep": {
+"element": "ground"
+},
+"Dig Drain": {
+"element": "grass"
+},
+"Dig Under": {
+"choose": true,
+"element": "ground"
+},
+"Dirge": {
+"bench": true,
+"element": "dark"
+},
+"Disable": {
+"element": "normal"
+},
+"Discharge": {
+"element": "electric",
+"react": "jolt"
+},
+"Disconnect": {
+"element": "normal"
+},
+"Disorder": {
+"element": "normal",
+"status": [
+"Confused"
+]
+},
+"Distorted Wave": {
+"element": "sound",
+"react": "spin",
+"sfx_start": true
+},
+"Distortion Beam": {
+"element": "psychic",
+"status": [
+"Asleep",
+"Confused"
+]
+},
+"Dive": {
+"element": "water",
+"power": "heavy",
+"react": "squash"
+},
+"Dive Bomb": {
+"element": "flying",
+"power": "heavy",
+"recoil": true
+},
+"Dizziness": {
+"element": "fighting",
+"react": "spin"
+},
+"Do the Wave": {
+"bench": true,
+"element": "water"
+},
+"Dodge": {
+"element": "normal"
+},
+"Dogpile": {
+"bench": true,
+"element": "normal",
+"react": "multi"
+},
+"Double Attack": {
+"bench": true,
+"element": "water"
+},
+"Double Bubble": {
+"element": "water",
+"status": [
+"Paralyzed"
+]
+},
+"Double Cannon": {
+"element": "water",
+"power": "heavy"
+},
+"Double Chop": {
+"element": "fighting",
+"power": "heavy"
+},
+"Double Claw": {
+"element": "normal",
+"react": "multi"
+},
+"Double Cross": {
+"element": "normal",
+"status": [
+"Confused"
+]
+},
+"Double Damage": {
+"element": "normal",
+"react": "multi"
+},
+"Double Headbutt": {
+"element": "normal"
+},
+"Double Kick": {
+"element": "fighting",
+"react": "multi"
+},
+"Double Lariat": {
+"element": "fighting",
+"power": "heavy"
+},
+"Double Metal Ball": {
+"element": "metal"
+},
+"Double Peck": {
+"element": "flying",
+"react": "multi"
+},
+"Double Pinchers": {
+"element": "normal",
+"react": "squeeze"
+},
+"Double Razor Leaf": {
+"element": "grass",
+"react": "multi"
+},
+"Double Scratch": {
+"element": "normal",
+"react": "multi"
+},
+"Double Shock": {
+"element": "electric",
+"react": "jolt",
+"status": [
+"Paralyzed"
+]
+},
+"Double Spin": {
+"element": "normal"
+},
+"Double Stab": {
+"element": "bug",
+"react": "multi"
+},
+"Double Tack": {
+"element": "normal"
+},
+"Double Tackle": {
+"element": "normal"
+},
+"Double Wing Attack": {
+"element": "flying"
+},
+"Double-edge": {
+"element": "normal",
+"power": "heavy",
+"recoil": true
+},
+"Doubleslap": {
+"element": "normal",
+"react": "multi"
+},
+"Doublslap": {
+"element": "normal",
+"react": "multi"
+},
+"Down Draw": {
+"element": "normal"
+},
+"Drag Off": {
+"bench": true,
+"element": "normal"
+},
+"Dragon Bind": {
+"element": "normal",
+"react": "squeeze",
+"status": [
+"Paralyzed"
+]
+},
+"Dragon Bond": {
+"element": "fairy"
+},
+"Dragon Burst": {
+"element": "dragon",
+"power": "heavy"
+},
+"Dragon Claw": {
+"element": "dragon",
+"power": "heavy",
+"react": "multi"
+},
+"Dragon Crush": {
+"element": "dragon",
+"power": "heavy",
+"react": "multi"
+},
+"Dragon Dance": {
+"element": "dragon"
+},
+"Dragon Dew": {
+"element": "heal"
+},
+"Dragon Eye": {
+"element": "dark",
+"status": [
+"Asleep"
+]
+},
+"Dragon Flame": {
+"element": "dragon"
+},
+"Dragon Mist": {
+"element": "normal"
+},
+"Dragon Rage": {
+"element": "dragon",
+"power": "heavy"
+},
+"Dragon Roar": {
+"bench": true,
+"element": "sound",
+"react": "shake"
+},
+"Dragon Smash": {
+"element": "dragon",
+"power": "heavy",
+"react": "multi"
+},
+"Dragon Song": {
+"element": "fairy",
+"status": [
+"Asleep"
+]
+},
+"Dragon Spark": {
+"bench": true,
+"element": "electric",
+"react": "jolt"
+},
+"Dragon Tail": {
+"element": "normal"
+},
+"Dragon Tornado": {
+"element": "flying",
+"react": "spin"
+},
+"Dragon Wave": {
+"element": "dragon",
+"power": "heavy"
+},
+"Dragon's Vengeance": {
+"element": "dragon",
+"power": "heavy"
+},
+"Dragonbreath": {
+"element": "dragon",
+"status": [
+"Paralyzed"
+]
+},
+"Draining Cut": {
+"element": "fighting"
+},
+"Drawup Power": {
+"element": "normal"
+},
+"Dream Dance": {
+"element": "psychic",
+"status": [
+"Asleep"
+]
+},
+"Dream Eater": {
+"element": "ghost"
+},
+"Drill Peck": {
+"element": "flying",
+"react": "multi"
+},
+"Drill Tackle": {
+"element": "normal",
+"power": "heavy"
+},
+"Drizzle": {
+"element": "water"
+},
+"Drool": {
+"element": "poison",
+"sfx_start": true
+},
+"Dual Burn": {
+"element": "fire",
+"power": "heavy"
+},
+"Dual Cut": {
+"element": "normal",
+"react": "multi"
+},
+"Dual Stream": {
+"bench": true,
+"element": "water",
+"power": "heavy"
+},
+"Dump and Draw": {
+"element": "normal"
+},
+"Dust Devil": {
+"element": "ground",
+"react": "shake"
+},
+"Dwindling Wave": {
+"element": "psychic"
+},
+"ESP": {
+"element": "psychic"
+},
+"Earth Bomb": {
+"bench": true,
+"element": "ground",
+"react": "shake"
+},
+"Earth Poison": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Earth Rift": {
+"bench": true,
+"element": "ground",
+"power": "heavy",
+"react": "shake"
+},
+"Earthdrill": {
+"element": "ground"
+},
+"Earthquake": {
+"bench": true,
+"element": "ground",
+"power": "heavy",
+"react": "shake"
+},
+"Eeeeeeek": {
+"element": "normal"
+},
+"Eek": {
+"element": "normal"
+},
+"Eerie Howl": {
+"element": "sound",
+"react": "shake"
+},
+"Eerie Light": {
+"element": "psychic",
+"react": "spin",
+"status": [
+"Confused"
+]
+},
+"Egg Bomb": {
+"element": "normal"
+},
+"Egg Surprise": {
+"element": "normal"
+},
+"Egg Toss": {
+"element": "normal"
+},
+"Eggsplosion": {
+"element": "normal"
+},
+"Electric Blast": {
+"bench": true,
+"element": "electric",
+"power": "heavy",
+"react": "jolt"
+},
+"Electric Bolt": {
+"element": "electric",
+"react": "jolt",
+"status": [
+"Paralyzed"
+]
+},
+"Electric Current": {
+"element": "electric",
+"react": "jolt"
+},
+"Electric Punch": {
+"element": "electric",
+"react": "jolt"
+},
+"Electric Shock": {
+"element": "electric",
+"react": "jolt"
+},
+"Electric Tackle": {
+"element": "electric",
+"react": "jolt"
+},
+"Electro Beam": {
+"element": "electric",
+"power": "heavy",
+"react": "jolt"
+},
+"Electroburn": {
+"element": "electric",
+"react": "jolt"
+},
+"Electromark": {
+"element": "normal"
+},
+"Electron Crush": {
+"element": "electric",
+"react": "jolt"
+},
+"Elemental Blast": {
+"element": "normal"
+},
+"Ember": {
+"element": "fire"
+},
+"Empathic Healing": {
+"element": "heal",
+"sfx_start": true
+},
+"Endure": {
+"element": "normal"
+},
+"Energy Absorption": {
+"element": "grass"
+},
+"Energy Ball": {
+"element": "grass"
+},
+"Energy Bomb": {
+"element": "fighting"
+},
+"Energy Bone": {
+"element": "ground"
+},
+"Energy Burst": {
+"element": "normal"
+},
+"Energy Call": {
+"element": "normal"
+},
+"Energy Cannon": {
+"element": "fighting"
+},
+"Energy Catch": {
+"element": "normal"
+},
+"Energy Control": {
+"element": "normal"
+},
+"Energy Conversion": {
+"element": "normal"
+},
+"Energy Crush": {
+"element": "normal"
+},
+"Energy Cycle": {
+"element": "normal"
+},
+"Energy Draw": {
+"element": "normal"
+},
+"Energy Flip": {
+"bench": true,
+"choose": true,
+"element": "normal"
+},
+"Energy Heal": {
+"element": "heal"
+},
+"Energy Healing": {
+"element": "heal"
+},
+"Energy Kick": {
+"element": "fighting",
+"power": "heavy"
+},
+"Energy Kiss": {
+"element": "fairy"
+},
+"Energy Link": {
+"element": "normal"
+},
+"Energy Loop": {
+"element": "normal"
+},
+"Energy Patch": {
+"element": "normal"
+},
+"Energy Plant": {
+"element": "grass"
+},
+"Energy Powder": {
+"element": "grass"
+},
+"Energy Press": {
+"element": "normal"
+},
+"Energy Punch": {
+"element": "fighting",
+"power": "heavy"
+},
+"Energy Recall": {
+"element": "normal"
+},
+"Energy Recycle": {
+"element": "normal"
+},
+"Energy Retrieval": {
+"element": "normal"
+},
+"Energy Shower": {
+"element": "water"
+},
+"Energy Splash": {
+"element": "water"
+},
+"Energy Stream": {
+"element": "water",
+"react": "multi",
+"sfx_start": true
+},
+"Energy Support": {
+"element": "normal"
+},
+"Enraged Linear Attack": {
+"bench": true,
+"choose": true,
+"element": "flying"
+},
+"Entagling Thread": {
+"element": "bug",
+"react": "squeeze",
+"status": [
+"Paralyzed"
+]
+},
+"Entangle": {
+"element": "grass",
+"react": "squeeze",
+"status": [
+"Paralyzed"
+]
+},
+"Entangling Thread": {
+"element": "bug",
+"react": "squeeze",
+"status": [
+"Paralyzed"
+]
+},
+"Entangling Vines": {
+"element": "grass",
+"react": "squeeze"
+},
+"Errand-Running": {
+"element": "normal"
+},
+"Eruption": {
+"element": "fire",
+"power": "heavy",
+"react": "shake"
+},
+"Ethereal Flame": {
+"element": "ghost"
+},
+"Even Game": {
+"element": "fairy",
+"sfx_start": true
+},
+"Evil Eye": {
+"choose": true,
+"element": "dark"
+},
+"Evolution Song": {
+"element": "fairy"
+},
+"Evolutionary Spore": {
+"element": "grass"
+},
+"Expand": {
+"element": "normal"
+},
+"Explosion": {
+"element": "normal",
+"power": "heavy"
+},
+"Explosive Evolution": {
+"element": "normal",
+"power": "heavy"
+},
+"Extra Ball": {
+"element": "fighting"
+},
+"Extra Call": {
+"element": "fairy"
+},
+"Extra Circuit": {
+"bench": true,
+"choose": true,
+"element": "electric"
+},
+"Extra Claws": {
+"element": "normal",
+"react": "multi"
+},
+"Extra Comet Punch": {
+"element": "fighting",
+"react": "multi",
+"sfx_len": 0.28
+},
+"Extra Crush": {
+"element": "normal"
+},
+"Extra Curse": {
+"element": "ghost"
+},
+"Extra Draw": {
+"element": "normal"
+},
+"Extra Flame": {
+"element": "fire",
+"power": "heavy"
+},
+"Extra Poison": {
+"element": "poison",
+"status": [
+"Asleep"
+]
+},
+"Fade Out": {
+"element": "psychic"
+},
+"Fairy Power": {
+"element": "fairy"
+},
+"Fake Out": {
+"element": "normal",
+"status": [
+"Paralyzed"
+]
+},
+"False Charity": {
+"element": "fairy",
+"sfx_start": true
+},
+"False Swipe": {
+"element": "normal"
+},
+"Fascinate": {
+"element": "fairy"
+},
+"Fast Evolution": {
+"element": "fairy"
+},
+"Fast Stream": {
+"element": "water",
+"react": "multi",
+"sfx_start": true
+},
+"Fast-Acting Poison": {
+"element": "poison",
+"status": [
+"Confused"
+]
+},
+"Fastwave": {
+"element": "psychic"
+},
+"Feedback": {
+"element": "ghost"
+},
+"Feint Attack": {
+"bench": true,
+"choose": true,
+"element": "dark"
+},
+"Fetch": {
+"element": "normal"
+},
+"Fickle Attack": {
+"element": "psychic",
+"react": "spin"
+},
+"Fidget": {
+"element": "normal"
+},
+"Fin Slap": {
+"element": "water"
+},
+"Fin Smack": {
+"element": "water"
+},
+"Final Blast": {
+"element": "normal",
+"power": "heavy"
+},
+"Final Blizzard": {
+"bench": true,
+"element": "ice",
+"power": "heavy",
+"react": "freeze"
+},
+"Final Laser": {
+"element": "normal",
+"power": "heavy"
+},
+"Fire Blast": {
+"element": "fire",
+"power": "heavy"
+},
+"Fire Blow": {
+"element": "fire"
+},
+"Fire Claws": {
+"element": "fire"
+},
+"Fire Dance": {
+"element": "fire",
+"react": "spin"
+},
+"Fire Force": {
+"element": "fire",
+"power": "heavy",
+"status": [
+"Confused"
+]
+},
+"Fire Mane": {
+"element": "fire"
+},
+"Fire Payback": {
+"bench": true,
+"element": "fire"
+},
+"Fire Punch": {
+"element": "fire"
+},
+"Fire Ring": {
+"bench": true,
+"element": "fire",
+"react": "spin"
+},
+"Fire Spin": {
+"element": "fire",
+"react": "spin"
+},
+"Fire Stream": {
+"bench": true,
+"element": "fire",
+"react": "multi",
+"sfx_start": true
+},
+"Fire Tackle": {
+"element": "fire"
+},
+"Fire Tail": {
+"element": "fire"
+},
+"Fire Tail Slap": {
+"element": "fire"
+},
+"Fire Wall": {
+"element": "fire"
+},
+"Fire Wind": {
+"bench": true,
+"element": "fire"
+},
+"Fire Wing": {
+"element": "fire"
+},
+"Fireball": {
+"element": "fire"
+},
+"Fireblast": {
+"element": "fire",
+"power": "heavy"
+},
+"Firebreathing": {
+"element": "fire",
+"react": "multi",
+"sfx_start": true
+},
+"Firestorm": {
+"element": "fire",
+"react": "spin"
+},
+"Fireworks": {
+"element": "normal",
+"react": "multi"
+},
+"First Aid": {
+"element": "heal"
+},
+"Fish Out": {
+"element": "normal",
+"react": "squeeze"
+},
+"Fishing Tail": {
+"element": "normal"
+},
+"Fissure": {
+"element": "ground",
+"power": "heavy",
+"react": "shake"
+},
+"Flail": {
+"element": "normal",
+"react": "multi"
+},
+"Flail Around": {
+"element": "normal",
+"react": "multi"
+},
+"Flame": {
+"element": "fire"
+},
+"Flame Ball": {
+"element": "fire"
+},
+"Flame Burst": {
+"element": "fire"
+},
+"Flame Gift": {
+"element": "electric"
+},
+"Flame Jet": {
+"choose": true,
+"element": "fire"
+},
+"Flame Pillar": {
+"bench": true,
+"element": "fire"
+},
+"Flame Screen": {
+"element": "fire"
+},
+"Flame Swirl": {
+"element": "fire",
+"react": "spin"
+},
+"Flame Tail": {
+"element": "fire"
+},
+"Flame Wheel": {
+"bench": true,
+"element": "fire"
+},
+"Flames of Rage": {
+"element": "fire",
+"power": "heavy"
+},
+"Flamethrower": {
+"element": "fire",
+"react": "multi",
+"sfx_start": true
+},
+"Flaming Punch": {
+"element": "fire",
+"status": [
+"Burned"
+]
+},
+"Flare": {
+"element": "fire"
+},
+"Flash Touch": {
+"element": "normal"
+},
+"Flashing Eyes": {
+"element": "normal",
+"status": [
+"Paralyzed",
+"Asleep",
+"Confused"
+]
+},
+"Flick Poison": {
+"element": "poison",
+"sfx_start": true,
+"status": [
+"Poisoned"
+]
+},
+"Flickering Flames": {
+"element": "fire",
+"status": [
+"Asleep"
+]
+},
+"Flickering Tail": {
+"element": "fire",
+"status": [
+"Asleep"
+]
+},
+"Fling": {
+"bench": true,
+"element": "normal",
+"react": "lift"
+},
+"Fling Away": {
+"bench": true,
+"element": "fighting",
+"power": "heavy",
+"react": "lift"
+},
+"Flip Over": {
+"element": "fighting",
+"power": "heavy",
+"react": "lift"
+},
+"Flipper Splash": {
+"element": "water"
+},
+"Flipper Stroke": {
+"element": "water"
+},
+"Flitter": {
+"choose": true,
+"element": "flying"
+},
+"Float": {
+"element": "normal"
+},
+"Flock Attack": {
+"bench": true,
+"element": "bug"
+},
+"Floodlight": {
+"element": "normal",
+"status": [
+"Paralyzed"
+]
+},
+"Flop": {
+"element": "water"
+},
+"Flower Dance": {
+"element": "grass"
+},
+"Flurries": {
+"element": "ice",
+"react": "freeze",
+"status": [
+"Paralyzed",
+"Asleep"
+]
+},
+"Flutter Trick": {
+"element": "flying"
+},
+"Fly": {
+"element": "flying",
+"react": "squash"
+},
+"Flytrap": {
+"bench": true,
+"element": "grass",
+"react": "squeeze"
+},
+"Focus Energy": {
+"element": "fighting"
+},
+"Forecast": {
+"element": "fire"
+},
+"Foresight": {
+"element": "normal"
+},
+"Fossil Charge": {
+"bench": true,
+"element": "rock"
+},
+"Foul Gas": {
+"element": "poison",
+"status": [
+"Poisoned",
+"Confused"
+]
+},
+"Foul Odor": {
+"element": "poison",
+"status": [
+"Confused"
+]
+},
+"Freeze": {
+"element": "ice",
+"react": "freeze"
+},
+"Freeze Dry": {
+"element": "ice",
+"react": "freeze",
+"status": [
+"Paralyzed"
+]
+},
+"Freeze Light": {
+"element": "ice",
+"react": "freeze",
+"status": [
+"Burned",
+"Paralyzed"
+]
+},
+"Freeze Lock": {
+"element": "ice",
+"react": "freeze"
+},
+"Freeze Solid": {
+"element": "ice",
+"react": "freeze"
+},
+"Freezing Breath": {
+"element": "ice",
+"react": "freeze",
+"status": [
+"Paralyzed",
+"Asleep"
+]
+},
+"Freezing Force": {
+"element": "ice",
+"power": "heavy",
+"react": "freeze",
+"status": [
+"Burned"
+]
+},
+"Freezing Kiss Goodnight": {
+"element": "fairy",
+"status": [
+"Asleep"
+]
+},
+"Freezing Wing": {
+"element": "ice",
+"status": [
+"Asleep"
+]
+},
+"Frenzied Attack": {
+"element": "normal",
+"react": "multi",
+"status": [
+"Confused"
+]
+},
+"Friend Search": {
+"element": "normal"
+},
+"Frog Hop": {
+"element": "normal",
+"react": "squash"
+},
+"Frostbite": {
+"element": "ice"
+},
+"Fruition": {
+"element": "grass"
+},
+"Full Bloom": {
+"element": "grass"
+},
+"Full Retaliation": {
+"element": "fighting"
+},
+"Full Speed Charge": {
+"element": "normal",
+"power": "heavy",
+"recoil": true
+},
+"Fury Attack": {
+"element": "flying",
+"react": "multi"
+},
+"Fury Cutter": {
+"element": "normal",
+"react": "multi"
+},
+"Fury Headbutt": {
+"element": "normal"
+},
+"Fury Punch": {
+"element": "fighting",
+"react": "multi"
+},
+"Fury Strikes": {
+"element": "flying",
+"react": "multi"
+},
+"Fury Swipes": {
+"element": "normal",
+"react": "multi"
+},
+"Gallop": {
+"element": "normal",
+"power": "heavy",
+"recoil": true
+},
+"Gang Up": {
+"element": "normal",
+"react": "multi"
+},
+"Gather Energy": {
+"element": "normal"
+},
+"Generate Cold": {
+"element": "ice",
+"react": "freeze",
+"status": [
+"Paralyzed"
+]
+},
+"Genetic Memory": {
+"element": "rock"
+},
+"Gentle Flames": {
+"element": "fire"
+},
+"Gentle Kick": {
+"element": "fighting"
+},
+"Gentle Slap": {
+"element": "normal"
+},
+"Gentle Song": {
+"element": "fairy",
+"status": [
+"Asleep"
+]
+},
+"Gentle Wrap": {
+"element": "normal",
+"react": "squeeze"
+},
+"Gesture": {
+"element": "fairy"
+},
+"Get Even": {
+"element": "fighting"
+},
+"Giant Claw": {
+"element": "dragon",
+"power": "heavy",
+"react": "multi"
+},
+"Giant Growth": {
+"bench": true,
+"element": "grass"
+},
+"Giant Horn": {
+"element": "bug",
+"power": "heavy"
+},
+"Giant Tail": {
+"element": "normal"
+},
+"Giant Tusk": {
+"element": "bug",
+"power": "heavy"
+},
+"Giant Wave": {
+"element": "water",
+"power": "heavy"
+},
+"Gift of Spite": {
+"element": "ghost"
+},
+"Gigacrush": {
+"element": "normal",
+"power": "heavy",
+"react": "squash",
+"recoil": true
+},
+"Gigashock": {
+"bench": true,
+"element": "electric",
+"power": "heavy",
+"react": "jolt"
+},
+"Gigaspark": {
+"bench": true,
+"element": "electric",
+"react": "jolt",
+"status": [
+"Paralyzed"
+]
+},
+"Gigavolt": {
+"element": "electric",
+"power": "heavy",
+"react": "jolt",
+"status": [
+"Paralyzed"
+]
+},
+"Glare": {
+"element": "dark",
+"status": [
+"Paralyzed"
+]
+},
+"Glide": {
+"element": "flying",
+"react": "squash"
+},
+"Gnaw": {
+"element": "dark"
+},
+"Gold Scale": {
+"element": "fairy"
+},
+"Good Morning": {
+"element": "fighting"
+},
+"Good Night": {
+"element": "fairy",
+"status": [
+"Asleep"
+]
+},
+"Good Night Song": {
+"element": "fairy",
+"status": [
+"Asleep"
+]
+},
+"Gooey Thread": {
+"element": "bug",
+"react": "squeeze"
+},
+"Gouge": {
+"element": "normal"
+},
+"Grab": {
+"element": "fighting",
+"react": "squeeze"
+},
+"Grand Loop": {
+"element": "normal"
+},
+"Granite Head": {
+"element": "normal"
+},
+"Grasping Vine": {
+"element": "grass",
+"react": "squeeze"
+},
+"Green Blast": {
+"element": "grass"
+},
+"Green Dance": {
+"element": "grass"
+},
+"Green Heal": {
+"element": "grass"
+},
+"Grind": {
+"element": "fighting"
+},
+"Ground Slash": {
+"element": "normal"
+},
+"Group Attack": {
+"bench": true,
+"element": "normal",
+"react": "multi"
+},
+"Group Therapy": {
+"element": "heal",
+"sfx_start": true
+},
+"Growl": {
+"bench": true,
+"element": "sound"
+},
+"Growth": {
+"element": "grass"
+},
+"Growth Spurt": {
+"element": "grass"
+},
+"Grudge": {
+"element": "ghost"
+},
+"Guiding Flame": {
+"element": "ghost"
+},
+"Guillotine": {
+"element": "normal",
+"power": "heavy"
+},
+"Gust": {
+"element": "flying",
+"react": "spin"
+},
+"Hailstone": {
+"bench": true,
+"element": "ice",
+"react": "multi"
+},
+"Hard Bone": {
+"element": "ground"
+},
+"Hard Plant": {
+"element": "grass"
+},
+"Harden": {
+"element": "metal"
+},
+"Harsh Fluid": {
+"element": "poison",
+"sfx_start": true
+},
+"Hatch": {
+"element": "normal"
+},
+"Haunt": {
+"element": "ghost"
+},
+"Headache": {
+"element": "psychic"
+},
+"Headbutt": {
+"element": "normal"
+},
+"Headlock": {
+"element": "normal",
+"react": "squeeze",
+"status": [
+"Paralyzed"
+]
+},
+"Headpress": {
+"element": "normal",
+"power": "heavy",
+"react": "squash",
+"status": [
+"Paralyzed"
+]
+},
+"Healing Dust": {
+"element": "grass"
+},
+"Healing Egg": {
+"element": "heal"
+},
+"Healing Light": {
+"element": "heal"
+},
+"Healing Milk": {
+"element": "heal"
+},
+"Healing Oasis": {
+"element": "grass"
+},
+"Healing Pollen": {
+"element": "grass"
+},
+"Healing Sound": {
+"element": "fairy",
+"status": [
+"Asleep"
+]
+},
+"Healing Steps": {
+"element": "heal"
+},
+"Healing Water": {
+"bench": true,
+"element": "water"
+},
+"Healing Wave": {
+"element": "water"
+},
+"Heat Blast": {
+"element": "fire"
+},
+"Heat Tackle": {
+"element": "fire"
+},
+"Heavy Blizzard": {
+"bench": true,
+"element": "ice",
+"power": "heavy",
+"react": "freeze"
+},
+"Heavy Blow": {
+"element": "normal"
+},
+"Heavy Impact": {
+"element": "normal",
+"power": "heavy",
+"react": "squash",
+"recoil": true
+},
+"Heavy Metal": {
+"element": "metal",
+"power": "heavy"
+},
+"Heavy Punch": {
+"bench": true,
+"element": "fighting",
+"power": "heavy"
+},
+"Heel Drop": {
+"element": "fighting",
+"power": "heavy"
+},
+"Helping Hand": {
+"choose": true,
+"element": "fairy"
+},
+"Hidden Power": {
+"bench": true,
+"element": "psychic",
+"status": [
+"Burned",
+"Paralyzed",
+"Asleep",
+"Confused"
+]
+},
+"Hide": {
+"element": "normal"
+},
+"Hide in Shadows": {
+"element": "normal"
+},
+"Hide in Shell": {
+"element": "metal"
+},
+"High Jump Kick": {
+"element": "fighting",
+"power": "heavy"
+},
+"High Voltage": {
+"element": "electric",
+"react": "jolt"
+},
+"High-Speed Charge": {
+"element": "normal",
+"power": "heavy",
+"recoil": true
+},
+"Hind Kick": {
+"element": "fighting"
+},
+"Hoard": {
+"element": "normal"
+},
+"Holon Blizzard": {
+"bench": true,
+"element": "ice",
+"power": "heavy",
+"react": "freeze"
+},
+"Holon Draw": {
+"element": "normal"
+},
+"Holon Search": {
+"element": "normal"
+},
+"Holon Splash": {
+"element": "water"
+},
+"Holy Flame": {
+"element": "fire",
+"power": "heavy"
+},
+"Holy Star": {
+"bench": true,
+"element": "normal"
+},
+"Hook": {
+"element": "normal"
+},
+"Hook Shot": {
+"element": "normal"
+},
+"Hop": {
+"element": "normal",
+"react": "squash"
+},
+"Horn Attack": {
+"element": "normal"
+},
+"Horn Charge": {
+"element": "bug",
+"power": "heavy"
+},
+"Horn Drill": {
+"element": "normal",
+"power": "heavy"
+},
+"Horn Grab": {
+"element": "fighting",
+"react": "squeeze",
+"status": [
+"Paralyzed"
+]
+},
+"Horn Hazard": {
+"element": "normal"
+},
+"Horn Rush": {
+"element": "bug",
+"power": "heavy"
+},
+"Horn Swipe": {
+"element": "normal"
+},
+"Horn Thrust": {
+"element": "normal"
+},
+"Horn Toss": {
+"bench": true,
+"element": "fighting",
+"power": "heavy",
+"react": "lift"
+},
+"Horrid Pollen": {
+"element": "poison",
+"status": [
+"Paralyzed",
+"Confused"
+]
+},
+"Hot Air": {
+"element": "fire"
+},
+"Hug": {
+"element": "normal",
+"react": "squeeze"
+},
+"Hurricane": {
+"element": "flying",
+"power": "heavy",
+"react": "spin"
+},
+"Hurricane Punch": {
+"element": "fighting",
+"react": "multi"
+},
+"Hustle Punch": {
+"element": "fighting"
+},
+"Hydro Pump": {
+"element": "water",
+"power": "heavy"
+},
+"Hydro Punch": {
+"element": "water"
+},
+"Hydro Reverse": {
+"element": "water",
+"react": "spin"
+},
+"Hydro Shot": {
+"bench": true,
+"choose": true,
+"element": "water",
+"react": "multi",
+"sfx_start": true
+},
+"Hydro Splash": {
+"element": "water"
+},
+"Hydro Wave": {
+"bench": true,
+"element": "water"
+},
+"Hydrocannon": {
+"element": "water",
+"power": "heavy"
+},
+"Hydrocutter": {
+"element": "water"
+},
+"Hydrokinesis": {
+"element": "water",
+"status": [
+"Burned",
+"Confused"
+]
+},
+"Hydrosplash": {
+"element": "water"
+},
+"Hyper Beam": {
+"element": "normal",
+"power": "heavy"
+},
+"Hyper Claws": {
+"element": "normal",
+"react": "multi"
+},
+"Hyper Fang": {
+"element": "dark",
+"power": "heavy"
+},
+"Hyper Flame": {
+"element": "fire",
+"power": "heavy"
+},
+"Hyper Healing": {
+"element": "heal"
+},
+"Hyper Needle": {
+"element": "bug",
+"react": "multi"
+},
+"Hyper Pump": {
+"element": "water",
+"power": "heavy"
+},
+"Hyper Reverse": {
+"element": "water",
+"react": "spin"
+},
+"Hyper Splash": {
+"element": "water"
+},
+"Hyper Tail": {
+"element": "normal"
+},
+"Hyper Voice": {
+"element": "sound",
+"react": "shake"
+},
+"Hyper Whirlpool": {
+"element": "water",
+"react": "spin"
+},
+"Hypno Splash": {
+"element": "psychic",
+"status": [
+"Asleep"
+]
+},
+"Hypno Wave": {
+"element": "psychic",
+"status": [
+"Asleep"
+]
+},
+"Hypnoblast": {
+"element": "psychic",
+"status": [
+"Asleep"
+]
+},
+"Hypnoshower": {
+"bench": true,
+"element": "psychic",
+"status": [
+"Asleep"
+]
+},
+"Hypnosis": {
+"element": "psychic",
+"status": [
+"Asleep"
+]
+},
+"Hypnosplash": {
+"element": "psychic",
+"status": [
+"Asleep"
+]
+},
+"Hypnotic Gaze": {
+"element": "dark",
+"status": [
+"Asleep"
+]
+},
+"Hypnotic Ray": {
+"element": "psychic",
+"status": [
+"Asleep"
+]
+},
+"Hypnotic Stare": {
+"element": "dark",
+"status": [
+"Paralyzed",
+"Asleep"
+]
+},
+"Ice Barrier": {
+"element": "ice",
+"react": "freeze"
+},
+"Ice Beam": {
+"element": "ice",
+"react": "freeze",
+"status": [
+"Paralyzed"
+]
+},
+"Ice Breath": {
+"element": "ice",
+"react": "freeze",
+"status": [
+"Paralyzed"
+]
+},
+"Ice Cyclone": {
+"bench": true,
+"element": "ice",
+"power": "heavy",
+"react": "freeze"
+},
+"Ice Generator": {
+"element": "ice",
+"react": "freeze"
+},
+"Ice Gift": {
+"element": "ice",
+"react": "freeze"
+},
+"Ice Pillar": {
+"element": "ice"
+},
+"Ice Punch": {
+"element": "ice",
+"status": [
+"Paralyzed"
+]
+},
+"Ice Throw": {
+"element": "ice"
+},
+"Ice Wing": {
+"element": "ice"
+},
+"Iceberg Crush": {
+"element": "ice"
+},
+"Icy Wind": {
+"element": "ice",
+"react": "freeze",
+"status": [
+"Asleep"
+]
+},
+"Ignite": {
+"element": "fire",
+"status": [
+"Burned"
+]
+},
+"Impaling Tusk": {
+"element": "bug",
+"power": "heavy"
+},
+"Important Errands": {
+"element": "normal"
+},
+"Incinerate": {
+"element": "fire",
+"power": "heavy"
+},
+"Influence": {
+"element": "fairy",
+"sfx_start": true
+},
+"Ink Blast": {
+"element": "water"
+},
+"Ink Spurt": {
+"element": "water"
+},
+"Intense Glare": {
+"element": "dark",
+"status": [
+"Burned"
+]
+},
+"Intimidate": {
+"element": "dark"
+},
+"Invigorate": {
+"bench": true,
+"element": "heal"
+},
+"Invisible Hand": {
+"element": "psychic",
+"react": "lift"
+},
+"Iron Defense": {
+"element": "metal"
+},
+"Iron Fist": {
+"element": "fighting",
+"power": "heavy",
+"react": "squash"
+},
+"Iron Head": {
+"element": "metal",
+"power": "heavy"
+},
+"Iron Smash": {
+"element": "metal",
+"power": "heavy"
+},
+"Iron Tail": {
+"element": "metal",
+"power": "heavy"
+},
+"Irongrip": {
+"element": "fighting",
+"react": "squeeze",
+"status": [
+"Paralyzed"
+]
+},
+"Jab": {
+"element": "fighting"
+},
+"Jaw Clamp": {
+"element": "dark"
+},
+"Jellyfish Pod": {
+"element": "poison",
+"react": "squeeze"
+},
+"Jellyfish Poison": {
+"element": "poison",
+"react": "squeeze",
+"status": [
+"Poisoned",
+"Confused"
+]
+},
+"Jellyfish Sting": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Jolt": {
+"element": "electric",
+"react": "jolt",
+"status": [
+"Paralyzed"
+]
+},
+"Judgement": {
+"element": "normal"
+},
+"Jump Catch": {
+"element": "normal",
+"react": "squash"
+},
+"Jump On": {
+"element": "normal",
+"power": "heavy",
+"react": "squash"
+},
+"Jump Over": {
+"bench": true,
+"element": "normal",
+"react": "squash"
+},
+"Juxtapose": {
+"element": "normal"
+},
+"Karate Chop": {
+"element": "fighting"
+},
+"Kerzap": {
+"element": "electric",
+"react": "jolt"
+},
+"Kick": {
+"element": "fighting"
+},
+"Kick Away": {
+"bench": true,
+"element": "fighting",
+"power": "heavy"
+},
+"Kindle": {
+"element": "fire"
+},
+"Knife Leaf": {
+"element": "grass",
+"react": "multi"
+},
+"Knock Away": {
+"element": "normal",
+"power": "heavy",
+"recoil": true
+},
+"Knock Back": {
+"bench": true,
+"element": "normal",
+"power": "heavy",
+"recoil": true
+},
+"Knock Down": {
+"element": "normal",
+"power": "heavy",
+"react": "squash"
+},
+"Knock Off": {
+"element": "normal"
+},
+"Knock Over": {
+"element": "normal",
+"power": "heavy",
+"react": "squash"
+},
+"Knockout Needle": {
+"element": "bug"
+},
+"Knuckle Punch": {
+"element": "fighting"
+},
+"Land Crush": {
+"element": "ground",
+"power": "heavy",
+"react": "shake"
+},
+"Land Sonic": {
+"element": "ground",
+"react": "shake",
+"status": [
+"Confused"
+]
+},
+"Land Stream": {
+"element": "water"
+},
+"Lap Up": {
+"element": "normal"
+},
+"Lariat": {
+"element": "fighting",
+"power": "heavy"
+},
+"Lateral Eggsplosion": {
+"bench": true,
+"element": "normal"
+},
+"Lava Burn": {
+"bench": true,
+"element": "fire",
+"power": "heavy"
+},
+"Lava Burst": {
+"element": "fire",
+"power": "heavy"
+},
+"Lava Flow": {
+"element": "fire",
+"power": "heavy"
+},
+"Lazy Attack": {
+"element": "normal",
+"status": [
+"Asleep"
+]
+},
+"Lazy Headbutt": {
+"element": "normal",
+"status": [
+"Asleep"
+]
+},
+"Lazy Punch": {
+"element": "fighting"
+},
+"Leaf Blade": {
+"element": "grass"
+},
+"Leaf Poison": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Leaf Shade": {
+"element": "normal"
+},
+"Leaf Slice": {
+"element": "grass"
+},
+"Leap": {
+"element": "normal",
+"react": "squash"
+},
+"Leap Out": {
+"element": "normal",
+"react": "squash"
+},
+"Leech Life": {
+"element": "bug"
+},
+"Leech Seed": {
+"element": "grass"
+},
+"Leek Jab": {
+"element": "normal"
+},
+"Leek Rush": {
+"element": "flying",
+"react": "multi"
+},
+"Leek Slap": {
+"element": "normal"
+},
+"Leer": {
+"element": "dark"
+},
+"Let's Play!": {
+"element": "fairy"
+},
+"Liability": {
+"element": "normal"
+},
+"Lick": {
+"element": "normal",
+"status": [
+"Paralyzed"
+]
+},
+"Lick Wounds": {
+"element": "heal"
+},
+"Lie Low": {
+"element": "metal"
+},
+"Life Drain": {
+"element": "grass"
+},
+"Light Kick": {
+"element": "fighting"
+},
+"Light Punch": {
+"element": "fighting"
+},
+"Light Screen": {
+"element": "psychic"
+},
+"Light Touch Throw": {
+"element": "fighting",
+"power": "heavy",
+"react": "lift"
+},
+"Light Wave": {
+"element": "normal"
+},
+"Lightning Ball": {
+"element": "electric",
+"react": "jolt"
+},
+"Lightning Bolt": {
+"element": "electric",
+"react": "jolt"
+},
+"Lightning Burn": {
+"bench": true,
+"element": "electric",
+"react": "jolt"
+},
+"Lightning Cut": {
+"bench": true,
+"element": "electric"
+},
+"Lightning Flash": {
+"element": "normal"
+},
+"Lightning Rod": {
+"element": "electric",
+"react": "jolt"
+},
+"Lightning Spark": {
+"bench": true,
+"element": "electric",
+"react": "jolt"
+},
+"Lightning Sphere": {
+"element": "electric",
+"react": "jolt"
+},
+"Lightning Storm": {
+"element": "electric",
+"power": "heavy",
+"react": "jolt"
+},
+"Lightning Strike": {
+"element": "electric",
+"power": "heavy",
+"react": "jolt"
+},
+"Lightning Tackle": {
+"element": "electric",
+"react": "jolt"
+},
+"Lightning Tail": {
+"element": "electric",
+"react": "jolt",
+"status": [
+"Paralyzed"
+]
+},
+"Lightning Turn": {
+"element": "electric",
+"react": "jolt"
+},
+"Lightning Wing": {
+"bench": true,
+"element": "electric",
+"react": "jolt"
+},
+"Limitation": {
+"element": "normal"
+},
+"Limited Delivery": {
+"element": "normal"
+},
+"Linear Attack": {
+"bench": true,
+"choose": true,
+"element": "flying"
+},
+"Link Blast": {
+"element": "normal"
+},
+"Link Needle": {
+"element": "bug",
+"react": "multi"
+},
+"Litter": {
+"element": "normal",
+"react": "lift"
+},
+"Lizard Poison": {
+"element": "poison",
+"status": [
+"Poisoned",
+"Asleep"
+]
+},
+"Lock-on": {
+"element": "normal"
+},
+"Lonely Fang": {
+"bench": true,
+"element": "dark"
+},
+"Long Tentacle": {
+"element": "poison",
+"react": "squeeze",
+"status": [
+"Confused"
+]
+},
+"Long Tongue": {
+"choose": true,
+"element": "normal"
+},
+"Look for Friends": {
+"element": "normal"
+},
+"Losing Control": {
+"element": "psychic",
+"react": "spin"
+},
+"Love Lariat": {
+"bench": true,
+"element": "fighting",
+"power": "heavy"
+},
+"Loving Draw": {
+"element": "normal"
+},
+"Low Kick": {
+"element": "fighting"
+},
+"Lucky Shot": {
+"bench": true,
+"choose": true,
+"element": "normal"
+},
+"Lullaby": {
+"element": "fairy",
+"status": [
+"Asleep"
+]
+},
+"Lunar Blast": {
+"element": "psychic"
+},
+"Lunar Power": {
+"element": "fairy"
+},
+"Lunge": {
+"element": "normal"
+},
+"Lunge Out": {
+"element": "normal"
+},
+"Lure": {
+"element": "fairy"
+},
+"Lure Poison": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Luring Antenna": {
+"bench": true,
+"element": "fairy"
+},
+"Luring Flame": {
+"element": "ghost",
+"status": [
+"Burned"
+]
+},
+"Luster Blast": {
+"element": "normal"
+},
+"Luster Purge": {
+"element": "psychic"
+},
+"MAX Burst": {
+"element": "normal",
+"power": "heavy"
+},
+"Mach Claw": {
+"element": "normal",
+"react": "multi"
+},
+"Mach Punch": {
+"bench": true,
+"element": "fighting"
+},
+"Machine Burst": {
+"element": "normal",
+"status": [
+"Asleep"
+]
+},
+"Magic Darts": {
+"choose": true,
+"element": "normal",
+"react": "multi"
+},
+"Magic Dust": {
+"element": "grass"
+},
+"Magic Pollen": {
+"element": "grass",
+"status": [
+"Asleep"
+]
+},
+"Magma Burn": {
+"element": "fire",
+"power": "heavy"
+},
+"Magma Jab": {
+"element": "fire"
+},
+"Magma Punch": {
+"element": "fire"
+},
+"Magma Ring": {
+"element": "fire",
+"react": "spin"
+},
+"Magma Spurt": {
+"element": "fire",
+"power": "heavy"
+},
+"Magnetic Blast": {
+"element": "electric",
+"react": "jolt"
+},
+"Magnetic Bomb": {
+"element": "electric",
+"react": "jolt"
+},
+"Magnetic Force": {
+"element": "electric",
+"react": "jolt"
+},
+"Magnetic Lines": {
+"element": "electric",
+"react": "jolt"
+},
+"Magnetic Pull": {
+"element": "electric",
+"react": "jolt"
+},
+"Magnetic Swirl": {
+"element": "electric",
+"react": "jolt"
+},
+"Magnetic Tackle": {
+"element": "electric",
+"react": "jolt"
+},
+"Magnetic Trip": {
+"element": "electric",
+"react": "jolt",
+"status": [
+"Confused"
+]
+},
+"Magnetic Wave": {
+"bench": true,
+"element": "electric",
+"react": "jolt"
+},
+"Magnetism": {
+"bench": true,
+"element": "electric",
+"react": "jolt"
+},
+"Magnitude": {
+"bench": true,
+"element": "ground",
+"react": "shake"
+},
+"Magnum Punch": {
+"element": "fighting",
+"power": "heavy"
+},
+"Major Earthquake": {
+"bench": true,
+"element": "ground",
+"power": "heavy",
+"react": "shake"
+},
+"Major Flood": {
+"bench": true,
+"element": "water",
+"power": "heavy"
+},
+"Make a Wish": {
+"element": "fairy"
+},
+"Mass Destruction": {
+"element": "dragon",
+"power": "heavy"
+},
+"Mass Explosion": {
+"element": "normal",
+"power": "heavy"
+},
+"Max Bubbles": {
+"element": "water",
+"react": "multi"
+},
+"Max Energy Source": {
+"element": "normal"
+},
+"Max Voltage": {
+"element": "electric",
+"react": "jolt"
+},
+"Mean Look": {
+"element": "dark"
+},
+"Meditate": {
+"element": "psychic"
+},
+"Mega Burn": {
+"element": "fire",
+"power": "heavy"
+},
+"Mega Drain": {
+"element": "grass"
+},
+"Mega Flame": {
+"element": "fire",
+"power": "heavy"
+},
+"Mega Impact": {
+"element": "normal",
+"power": "heavy",
+"react": "squash",
+"recoil": true
+},
+"Mega Kick": {
+"element": "fighting",
+"power": "heavy"
+},
+"Mega Peck": {
+"element": "flying",
+"react": "multi"
+},
+"Mega Punch": {
+"element": "fighting",
+"power": "heavy"
+},
+"Mega Shock": {
+"element": "electric",
+"react": "jolt"
+},
+"Mega Shot": {
+"bench": true,
+"choose": true,
+"element": "normal",
+"power": "heavy"
+},
+"Mega Thrash": {
+"element": "normal",
+"react": "multi"
+},
+"Mega Throw": {
+"element": "fighting",
+"power": "heavy",
+"react": "lift"
+},
+"Mega Thunderbolt": {
+"element": "electric",
+"power": "heavy",
+"react": "jolt"
+},
+"Megahorn": {
+"element": "bug",
+"power": "heavy"
+},
+"Melting Mountain": {
+"element": "fire",
+"power": "heavy",
+"react": "shake"
+},
+"Mend": {
+"element": "heal"
+},
+"Messenger": {
+"element": "normal"
+},
+"Meta Voltage": {
+"bench": true,
+"element": "electric",
+"react": "jolt"
+},
+"Metal Ball": {
+"element": "metal"
+},
+"Metal Burn": {
+"element": "fire",
+"power": "heavy"
+},
+"Metal Charge": {
+"element": "metal",
+"power": "heavy"
+},
+"Metal Claw": {
+"element": "metal"
+},
+"Metal Crush": {
+"element": "metal",
+"power": "heavy"
+},
+"Metal Crusher": {
+"element": "metal",
+"power": "heavy"
+},
+"Metal Hook": {
+"bench": true,
+"element": "metal"
+},
+"Metal Load": {
+"element": "metal"
+},
+"Metal Pincer": {
+"element": "normal",
+"react": "squeeze"
+},
+"Metal Reversal": {
+"bench": true,
+"element": "fighting"
+},
+"Metal Scoop": {
+"element": "metal"
+},
+"Metal Star": {
+"element": "normal"
+},
+"Metal Surge": {
+"bench": true,
+"element": "metal",
+"react": "shake"
+},
+"Metal Tail": {
+"element": "metal",
+"power": "heavy"
+},
+"Metallic Blow": {
+"element": "metal",
+"power": "heavy"
+},
+"Metallic Thunder": {
+"element": "electric",
+"power": "heavy",
+"react": "jolt"
+},
+"Metronome": {
+"element": "normal"
+},
+"Mid-air Crush": {
+"bench": true,
+"choose": true,
+"element": "flying",
+"power": "heavy",
+"recoil": true
+},
+"Migraine": {
+"element": "psychic",
+"status": [
+"Confused"
+]
+},
+"Milk Drink": {
+"element": "heal"
+},
+"Mimicry": {
+"element": "psychic"
+},
+"Mind Bend": {
+"element": "psychic",
+"status": [
+"Confused"
+]
+},
+"Mind Blast": {
+"element": "psychic",
+"power": "heavy",
+"react": "lift",
+"status": [
+"Confused"
+]
+},
+"Mind Play": {
+"element": "psychic"
+},
+"Mind Shock": {
+"element": "psychic"
+},
+"Mind Trip": {
+"element": "psychic",
+"status": [
+"Confused"
+]
+},
+"Mini-Metronome": {
+"element": "normal"
+},
+"Minimize": {
+"element": "normal"
+},
+"Mining": {
+"element": "ground"
+},
+"Minor Errand-Running": {
+"element": "normal"
+},
+"Minus Energy": {
+"element": "normal"
+},
+"Miracle": {
+"element": "fairy"
+},
+"Miracle Blow": {
+"element": "psychic",
+"power": "heavy",
+"react": "lift"
+},
+"Miracle Essence": {
+"element": "fairy"
+},
+"Miracle Leaf": {
+"element": "grass",
+"status": [
+"Asleep"
+]
+},
+"Miracle Powder": {
+"element": "grass"
+},
+"Miracle Tail": {
+"element": "normal"
+},
+"Miraculous Comeback": {
+"element": "fairy"
+},
+"Miraculous Light": {
+"element": "normal"
+},
+"Miraculous Thunder": {
+"element": "electric",
+"power": "heavy",
+"react": "jolt",
+"status": [
+"Burned"
+]
+},
+"Mirage": {
+"element": "normal"
+},
+"Mirror Move": {
+"element": "psychic"
+},
+"Mirror Shell": {
+"element": "normal"
+},
+"Mischief": {
+"element": "dark"
+},
+"Misfire": {
+"element": "normal"
+},
+"Mislead": {
+"element": "normal",
+"status": [
+"Confused"
+]
+},
+"Mist Attack": {
+"bench": true,
+"element": "normal"
+},
+"Mist Ball": {
+"element": "psychic"
+},
+"Mix-Up": {
+"element": "psychic",
+"react": "spin"
+},
+"Moon Guidance": {
+"element": "fairy"
+},
+"Moon Impact": {
+"element": "fairy"
+},
+"Moon Kick": {
+"element": "fighting",
+"power": "heavy"
+},
+"Moonwatching": {
+"element": "fairy"
+},
+"Mountain Crush": {
+"element": "rock",
+"power": "heavy",
+"react": "squash"
+},
+"Mountain Eater": {
+"element": "rock",
+"power": "heavy",
+"react": "squash"
+},
+"Mountain Smasher": {
+"element": "rock",
+"power": "heavy",
+"react": "squash"
+},
+"Mud Shot": {
+"element": "ground"
+},
+"Mud Slap": {
+"element": "ground"
+},
+"Mud Splash": {
+"bench": true,
+"element": "ground"
+},
+"Muddy Eye": {
+"element": "ground"
+},
+"Mudslide": {
+"bench": true,
+"choose": true,
+"element": "ground"
+},
+"Mug": {
+"element": "dark"
+},
+"Multi Bubble": {
+"element": "water",
+"react": "multi",
+"status": [
+"Asleep"
+]
+},
+"Multi Burn": {
+"element": "fire",
+"power": "heavy",
+"status": [
+"Burned"
+]
+},
+"Multi Pulse": {
+"element": "psychic",
+"status": [
+"Confused"
+]
+},
+"Multiple Force": {
+"element": "normal"
+},
+"Mysterious Light": {
+"element": "normal",
+"status": [
+"Asleep",
+"Confused"
+]
+},
+"Mysterious Powder": {
+"element": "grass",
+"status": [
+"Confused"
+]
+},
+"Mysterious Wing": {
+"element": "flying",
+"sfx_start": true
+},
+"Mystic Fang": {
+"element": "dark",
+"status": [
+"Confused"
+]
+},
+"Mystic Water": {
+"element": "water"
+},
+"Mystifying Horns": {
+"element": "normal",
+"status": [
+"Confused"
+]
+},
+"Nail Flick": {
+"element": "normal"
+},
+"Nap": {
+"element": "heal"
+},
+"Nap Time": {
+"element": "heal",
+"status": [
+"Asleep"
+]
+},
+"Naptime": {
+"element": "heal",
+"status": [
+"Asleep"
+]
+},
+"Nasty Goo": {
+"element": "poison",
+"status": [
+"Paralyzed"
+]
+},
+"Needle Ball": {
+"element": "grass",
+"react": "multi",
+"status": [
+"Poisoned"
+]
+},
+"Needle Rush": {
+"element": "bug",
+"react": "multi"
+},
+"Needle Storm": {
+"element": "bug",
+"react": "multi"
+},
+"Needles": {
+"element": "bug",
+"react": "multi",
+"status": [
+"Paralyzed"
+]
+},
+"Negative Ion": {
+"bench": true,
+"element": "electric"
+},
+"Negative Spark": {
+"element": "electric",
+"react": "jolt"
+},
+"Nerve Poison": {
+"element": "poison",
+"status": [
+"Paralyzed"
+]
+},
+"Night Ambush": {
+"bench": true,
+"element": "dark"
+},
+"Night Attack": {
+"element": "ghost"
+},
+"Night Eyes": {
+"element": "dark",
+"status": [
+"Asleep"
+]
+},
+"Night Murmurs": {
+"element": "fairy",
+"status": [
+"Confused"
+]
+},
+"Night Song": {
+"element": "dark",
+"status": [
+"Asleep"
+]
+},
+"Night Spirits": {
+"element": "ghost"
+},
+"Nightmare": {
+"element": "ghost",
+"status": [
+"Asleep"
+]
+},
+"Nosedive": {
+"element": "flying",
+"power": "heavy",
+"recoil": true
+},
+"Obscuring Gas": {
+"element": "normal"
+},
+"Octazooka": {
+"element": "water"
+},
+"One-Two Kick": {
+"element": "fighting",
+"react": "multi"
+},
+"One-Two Punch": {
+"element": "fighting",
+"react": "multi",
+"sfx_len": 0.28
+},
+"One-Two Strike": {
+"element": "fighting",
+"react": "multi",
+"sfx_len": 0.28
+},
+"Outrage": {
+"element": "dragon",
+"power": "heavy",
+"react": "multi"
+},
+"Overhead Toss": {
+"bench": true,
+"element": "fighting",
+"power": "heavy",
+"react": "lift"
+},
+"Overrun": {
+"bench": true,
+"element": "normal",
+"react": "multi"
+},
+"Ozone Flare": {
+"element": "dragon",
+"power": "heavy"
+},
+"Pain Amplifier": {
+"element": "ghost"
+},
+"Pain Split": {
+"element": "ghost"
+},
+"Paint": {
+"element": "normal"
+},
+"Paint Trick": {
+"element": "normal",
+"status": [
+"Confused"
+]
+},
+"Paradise Pollen": {
+"bench": true,
+"element": "grass"
+},
+"Parallel Gain": {
+"element": "grass"
+},
+"Paralyzing Gaze": {
+"element": "dark",
+"status": [
+"Paralyzed"
+]
+},
+"Paralyzing Kiss": {
+"element": "dark",
+"status": [
+"Paralyzed"
+]
+},
+"Paste": {
+"element": "poison"
+},
+"Pay Day": {
+"element": "normal"
+},
+"Pebble Hurl": {
+"element": "rock"
+},
+"Pebble Throw": {
+"bench": true,
+"choose": true,
+"element": "rock"
+},
+"Peck": {
+"element": "flying"
+},
+"Peck Attack": {
+"element": "flying",
+"status": [
+"Confused"
+]
+},
+"Pendulum Curse": {
+"element": "ghost"
+},
+"Perish Song": {
+"element": "ghost"
+},
+"Pester": {
+"element": "bug"
+},
+"Petal Dance": {
+"element": "grass",
+"status": [
+"Confused"
+]
+},
+"Petal Whirlwind": {
+"element": "grass",
+"status": [
+"Confused"
+]
+},
+"Phoenix Flame": {
+"element": "fire",
+"power": "heavy"
+},
+"Pick On": {
+"element": "dark"
+},
+"Pick and Choose": {
+"element": "normal"
+},
+"Pickup": {
+"element": "normal"
+},
+"Pickup Power": {
+"element": "normal"
+},
+"Pierce": {
+"element": "normal"
+},
+"Pika Ball": {
+"element": "electric",
+"react": "jolt"
+},
+"Pika Bolt": {
+"element": "electric",
+"react": "jolt"
+},
+"Pilfer": {
+"element": "dark"
+},
+"Pin Missile": {
+"element": "bug",
+"react": "multi"
+},
+"Pivot Throw": {
+"element": "fighting",
+"power": "heavy",
+"react": "lift"
+},
+"Plasma": {
+"element": "electric",
+"react": "jolt"
+},
+"Play Dead": {
+"element": "normal"
+},
+"Playing with Fire": {
+"element": "fire"
+},
+"Plunder": {
+"element": "dark"
+},
+"Plus Energy": {
+"element": "normal"
+},
+"Poison Antennae": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Poison Barb": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Poison Bind": {
+"element": "poison",
+"react": "squeeze",
+"status": [
+"Poisoned"
+]
+},
+"Poison Bite": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Poison Breath": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Poison Buildup": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Poison Claws": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Poison Fang": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Poison Flame": {
+"element": "poison",
+"status": [
+"Burned"
+]
+},
+"Poison Gas": {
+"element": "poison",
+"status": [
+"Poisoned",
+"Asleep"
+]
+},
+"Poison Horn": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Poison Needle": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Poison Needle Rush": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Poison Power": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Poison Pulse": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Poison Reaction": {
+"element": "poison"
+},
+"Poison Ring": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Poison Scent": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Poison Seed": {
+"element": "grass",
+"status": [
+"Poisoned"
+]
+},
+"Poison Sludge": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Poison Smog": {
+"bench": true,
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Poison Sound Wave": {
+"element": "sound",
+"react": "spin",
+"sfx_start": true,
+"status": [
+"Poisoned",
+"Confused"
+]
+},
+"Poison Spore": {
+"bench": true,
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Poison Spray": {
+"element": "poison",
+"sfx_start": true,
+"status": [
+"Poisoned"
+]
+},
+"Poison Spurt": {
+"element": "poison",
+"sfx_start": true,
+"status": [
+"Poisoned"
+]
+},
+"Poison Sting": {
+"element": "poison",
+"status": [
+"Poisoned",
+"Paralyzed"
+]
+},
+"Poison Sting Tackle": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Poison Tentacles": {
+"element": "poison",
+"react": "squeeze",
+"status": [
+"Poisoned"
+]
+},
+"Poison Thread": {
+"element": "bug",
+"react": "squeeze",
+"status": [
+"Poisoned"
+]
+},
+"Poison Vapor": {
+"bench": true,
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Poison Vine": {
+"element": "poison",
+"react": "squeeze",
+"status": [
+"Poisoned"
+]
+},
+"Poisonous Saliva": {
+"element": "poison",
+"sfx_start": true,
+"status": [
+"Poisoned"
+]
+},
+"Poisonpowder": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Pollen Hazard": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Pollen Shield": {
+"element": "normal"
+},
+"Poltergeist": {
+"element": "ghost"
+},
+"Pop": {
+"bench": true,
+"element": "normal"
+},
+"Positive Ion": {
+"element": "electric"
+},
+"Positive Spark": {
+"element": "electric",
+"react": "jolt"
+},
+"Pot Smash": {
+"element": "rock"
+},
+"Pounce": {
+"bench": true,
+"element": "normal",
+"react": "squash"
+},
+"Pound": {
+"element": "normal"
+},
+"Powder Snow": {
+"element": "ice",
+"react": "freeze",
+"status": [
+"Asleep"
+]
+},
+"Power Ball": {
+"element": "fighting"
+},
+"Power Blast": {
+"element": "fighting"
+},
+"Power Blow": {
+"element": "normal"
+},
+"Power Bolt": {
+"bench": true,
+"choose": true,
+"element": "electric",
+"react": "jolt"
+},
+"Power Count": {
+"element": "normal"
+},
+"Power Crush": {
+"element": "normal"
+},
+"Power Generation": {
+"element": "electric"
+},
+"Power Heal": {
+"element": "heal"
+},
+"Power Lariat": {
+"element": "fighting",
+"power": "heavy"
+},
+"Power Move": {
+"element": "normal"
+},
+"Power Poison": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Power Revenge": {
+"element": "fighting"
+},
+"Power Short": {
+"bench": true,
+"choose": true,
+"element": "electric",
+"react": "jolt"
+},
+"Powerful Hand": {
+"element": "fighting"
+},
+"Pranks": {
+"element": "dark"
+},
+"Prehistoric Water": {
+"element": "water",
+"power": "heavy"
+},
+"Present": {
+"element": "fairy"
+},
+"Prize Count": {
+"element": "normal"
+},
+"Prop-up Pinchers": {
+"element": "normal",
+"react": "squeeze"
+},
+"Prophecy": {
+"element": "psychic"
+},
+"Protective Flame": {
+"bench": true,
+"element": "fire"
+},
+"Protective Swirl": {
+"element": "psychic"
+},
+"Protective Wave": {
+"element": "psychic"
+},
+"Provoke": {
+"element": "dark"
+},
+"Psy Confuse": {
+"element": "psychic",
+"react": "spin",
+"status": [
+"Confused"
+]
+},
+"Psybeam": {
+"element": "psychic",
+"status": [
+"Confused"
+]
+},
+"Psyburn": {
+"element": "psychic",
+"power": "heavy",
+"react": "lift"
+},
+"Psyburst": {
+"element": "psychic",
+"power": "heavy",
+"react": "lift"
+},
+"Psyche": {
+"element": "psychic",
+"react": "lift"
+},
+"Psychic": {
+"element": "psychic",
+"react": "lift"
+},
+"Psychic Boom": {
+"element": "psychic",
+"power": "heavy",
+"react": "lift"
+},
+"Psychic Damage": {
+"element": "psychic"
+},
+"Psychic Erase": {
+"element": "normal"
+},
+"Psychic Exchange": {
+"element": "ghost"
+},
+"Psychic Force": {
+"element": "psychic",
+"react": "lift"
+},
+"Psychic Leaf": {
+"element": "grass"
+},
+"Psychic Option": {
+"element": "psychic"
+},
+"Psychic Pulse": {
+"bench": true,
+"element": "psychic"
+},
+"Psychic Rage": {
+"bench": true,
+"choose": true,
+"element": "dragon",
+"power": "heavy",
+"react": "multi"
+},
+"Psychic Removal": {
+"element": "normal"
+},
+"Psychic Select": {
+"element": "psychic"
+},
+"Psychic Shield": {
+"element": "psychic"
+},
+"Psychic Star": {
+"element": "normal"
+},
+"Psycho Waves": {
+"element": "psychic",
+"status": [
+"Confused"
+]
+},
+"Psyimpact": {
+"element": "psychic",
+"power": "heavy",
+"react": "lift"
+},
+"Psykiss": {
+"element": "fairy"
+},
+"Psyloop": {
+"element": "psychic"
+},
+"Psymist": {
+"element": "psychic"
+},
+"Psypunch": {
+"element": "psychic"
+},
+"Psyscan": {
+"element": "psychic"
+},
+"Psyshock": {
+"element": "psychic",
+"status": [
+"Paralyzed",
+"Confused"
+]
+},
+"Psyshot": {
+"element": "psychic"
+},
+"Psysplash": {
+"element": "psychic"
+},
+"Psystorm": {
+"element": "psychic",
+"power": "heavy",
+"react": "lift"
+},
+"Psywave": {
+"element": "psychic"
+},
+"Pull Away": {
+"element": "normal"
+},
+"Pull Down": {
+"element": "normal"
+},
+"Pull In": {
+"bench": true,
+"element": "normal",
+"status": [
+"Asleep"
+]
+},
+"Pulled Punch": {
+"element": "fighting"
+},
+"Pulse Blast": {
+"element": "fighting"
+},
+"Pulse Guard": {
+"element": "psychic"
+},
+"Pulverize": {
+"element": "rock"
+},
+"Pump Out": {
+"element": "water",
+"power": "heavy"
+},
+"Punch": {
+"element": "fighting"
+},
+"Punch and Run": {
+"element": "fighting"
+},
+"Pure Power": {
+"element": "normal"
+},
+"Pursuit": {
+"element": "dark"
+},
+"Push Aside": {
+"element": "normal"
+},
+"Push Away": {
+"element": "normal"
+},
+"Quick Attack": {
+"element": "normal"
+},
+"Quick Bind": {
+"choose": true,
+"element": "normal",
+"react": "squeeze"
+},
+"Quick Blow": {
+"element": "normal"
+},
+"Quick Change": {
+"element": "normal"
+},
+"Quick Charge": {
+"element": "electric"
+},
+"Quick Dive": {
+"choose": true,
+"element": "water",
+"power": "heavy",
+"react": "squash"
+},
+"Quick Tail Smash": {
+"element": "normal"
+},
+"Quick Touch": {
+"element": "normal"
+},
+"Quick Turn": {
+"element": "normal"
+},
+"Radar Jam": {
+"element": "normal"
+},
+"Rage": {
+"element": "normal",
+"react": "multi"
+},
+"Raging Charge": {
+"element": "normal",
+"power": "heavy",
+"recoil": true
+},
+"Raging Headbutt": {
+"element": "normal"
+},
+"Raging Thunder": {
+"element": "electric",
+"power": "heavy",
+"react": "jolt"
+},
+"Raging Tremble": {
+"element": "ground",
+"power": "heavy",
+"react": "shake"
+},
+"Rain Splash": {
+"element": "water"
+},
+"Rainbow Burn": {
+"element": "fire",
+"power": "heavy"
+},
+"Rainbow Moves": {
+"element": "normal"
+},
+"Rainbow Powder": {
+"element": "grass",
+"status": [
+"Poisoned",
+"Paralyzed"
+]
+},
+"Rainbow Star": {
+"element": "normal",
+"react": "multi"
+},
+"Rainbow Wave": {
+"bench": true,
+"element": "ice",
+"react": "freeze"
+},
+"Rainy Day Blues": {
+"element": "normal",
+"status": [
+"Confused"
+]
+},
+"Ram": {
+"bench": true,
+"element": "normal"
+},
+"Rampage": {
+"element": "normal",
+"react": "multi",
+"status": [
+"Confused"
+]
+},
+"Random Curse": {
+"element": "ghost"
+},
+"Random ESP": {
+"element": "psychic",
+"status": [
+"Confused"
+]
+},
+"Random Peck": {
+"element": "flying",
+"react": "multi"
+},
+"Random Spark": {
+"bench": true,
+"choose": true,
+"element": "electric",
+"react": "jolt"
+},
+"Rapid Evolution": {
+"element": "fairy"
+},
+"Rapid Spin": {
+"bench": true,
+"element": "normal"
+},
+"Rapids": {
+"element": "water"
+},
+"Rapture Pollen": {
+"element": "grass",
+"status": [
+"Asleep"
+]
+},
+"Razor Fin": {
+"element": "water"
+},
+"Razor Leaf": {
+"element": "grass",
+"react": "multi"
+},
+"Razor Wind": {
+"element": "flying"
+},
+"Razor Wing": {
+"element": "flying",
+"react": "multi"
+},
+"Reactive Beating": {
+"element": "fighting",
+"react": "multi",
+"status": [
+"Confused"
+]
+},
+"Reactive Blast": {
+"element": "fighting"
+},
+"Reactive Poison": {
+"element": "poison"
+},
+"Rear Kick": {
+"element": "fighting"
+},
+"Recharge": {
+"element": "electric"
+},
+"Reckless Charge": {
+"element": "normal",
+"power": "heavy",
+"recoil": true
+},
+"Recover": {
+"element": "heal"
+},
+"Reflect Energy": {
+"element": "normal"
+},
+"Reflect Shield": {
+"element": "normal"
+},
+"Reflected Beam": {
+"bench": true,
+"choose": true,
+"element": "normal"
+},
+"Reflected Sunlight": {
+"element": "grass",
+"power": "heavy"
+},
+"Rely on Friends": {
+"bench": true,
+"element": "normal",
+"react": "multi"
+},
+"Removal Beam": {
+"element": "normal"
+},
+"Removal Pulse": {
+"element": "normal"
+},
+"Rend": {
+"element": "normal",
+"react": "multi"
+},
+"Rending Jaws": {
+"element": "dark"
+},
+"Repeating Drill": {
+"element": "normal",
+"power": "heavy"
+},
+"Repeating Kick": {
+"element": "fighting",
+"react": "multi"
+},
+"Repulsion": {
+"element": "flying",
+"react": "spin"
+},
+"Resonate": {
+"element": "metal",
+"react": "shake"
+},
+"Rest": {
+"element": "heal",
+"status": [
+"Asleep"
+]
+},
+"Retaliate": {
+"element": "fighting"
+},
+"Retaliation": {
+"element": "fighting"
+},
+"Retro Cave": {
+"element": "rock"
+},
+"Return Attack": {
+"element": "fighting"
+},
+"Return Burn": {
+"element": "fire",
+"react": "multi",
+"sfx_start": true,
+"status": [
+"Burned"
+]
+},
+"Return Home": {
+"element": "psychic"
+},
+"Return Spark": {
+"bench": true,
+"element": "electric",
+"react": "jolt"
+},
+"Return Trance": {
+"element": "fairy",
+"status": [
+"Asleep"
+]
+},
+"Return Wave": {
+"element": "water"
+},
+"Revelation": {
+"element": "normal"
+},
+"Reverse Stream": {
+"element": "water",
+"react": "spin"
+},
+"Reverse Thrust": {
+"element": "normal"
+},
+"Ring of Fire": {
+"element": "fire",
+"react": "spin",
+"status": [
+"Burned"
+]
+},
+"Riptide": {
+"element": "water",
+"react": "spin"
+},
+"Rising Lunge": {
+"element": "normal",
+"power": "heavy",
+"recoil": true
+},
+"Risky Attack": {
+"element": "normal",
+"power": "heavy",
+"recoil": true
+},
+"Risky Kick": {
+"element": "fighting",
+"power": "heavy"
+},
+"Roar": {
+"bench": true,
+"element": "sound",
+"react": "shake"
+},
+"Roaring Flames": {
+"element": "fire",
+"power": "heavy"
+},
+"Roasting Heat": {
+"element": "fire"
+},
+"Rob": {
+"element": "dark"
+},
+"Rock Blast": {
+"element": "rock",
+"power": "heavy"
+},
+"Rock Hurl": {
+"element": "rock"
+},
+"Rock Slide": {
+"bench": true,
+"element": "rock",
+"react": "squash"
+},
+"Rock Smash": {
+"element": "rock"
+},
+"Rock Tackle": {
+"element": "normal"
+},
+"Rock Throw": {
+"element": "rock"
+},
+"Rock Toss": {
+"element": "rock"
+},
+"Rock Tumble": {
+"element": "normal"
+},
+"Rock Vengeance": {
+"element": "rock",
+"power": "heavy"
+},
+"Rocket Tackle": {
+"element": "normal",
+"power": "heavy",
+"react": "squash",
+"recoil": true
+},
+"Roll Over": {
+"element": "normal",
+"status": [
+"Asleep"
+]
+},
+"Rolling Attack": {
+"element": "normal"
+},
+"Rolling Kick": {
+"element": "fighting",
+"power": "heavy",
+"status": [
+"Paralyzed"
+]
+},
+"Rolling Tackle": {
+"element": "normal"
+},
+"Rolling Thunder": {
+"bench": true,
+"element": "electric",
+"power": "heavy",
+"react": "jolt"
+},
+"Rollout": {
+"element": "normal"
+},
+"Rotating Claws": {
+"element": "normal"
+},
+"Rumble": {
+"element": "ground",
+"react": "shake"
+},
+"Run Around": {
+"element": "normal"
+},
+"Rush": {
+"element": "normal"
+},
+"Rushing Flames": {
+"element": "fire"
+},
+"Rushing Magma": {
+"element": "fire",
+"power": "heavy"
+},
+"Sacred Fire": {
+"choose": true,
+"element": "fire",
+"power": "heavy"
+},
+"Sacred Wing": {
+"element": "fire",
+"power": "heavy"
+},
+"Salt Water": {
+"element": "water"
+},
+"Sand Attack": {
+"element": "ground"
+},
+"Sand Pit": {
+"element": "ground"
+},
+"Sand Swirl": {
+"element": "ground",
+"react": "shake"
+},
+"Sand Trap": {
+"bench": true,
+"element": "ground"
+},
+"Sand-attack": {
+"element": "ground"
+},
+"Sandstorm": {
+"element": "ground",
+"react": "shake"
+},
+"Scalding Steam": {
+"element": "water",
+"status": [
+"Burned"
+]
+},
+"Scam": {
+"element": "normal"
+},
+"Scanblast": {
+"bench": true,
+"element": "normal"
+},
+"Scary Face": {
+"element": "dark"
+},
+"Scatterbomb": {
+"bench": true,
+"element": "normal",
+"react": "multi"
+},
+"Scattered Shower": {
+"element": "water"
+},
+"Scavenge": {
+"element": "normal"
+},
+"Scorching Lava": {
+"element": "fire",
+"power": "heavy",
+"status": [
+"Burned"
+]
+},
+"Scorching Light": {
+"element": "fire",
+"status": [
+"Burned",
+"Paralyzed"
+]
+},
+"Scorching Smoke": {
+"element": "water",
+"status": [
+"Burned"
+]
+},
+"Scorching Whirlwind": {
+"element": "fire"
+},
+"Scorching Wing": {
+"element": "fire"
+},
+"Scout": {
+"element": "normal"
+},
+"Scramble Trip": {
+"element": "normal",
+"status": [
+"Confused"
+]
+},
+"Scratch": {
+"element": "normal"
+},
+"Scratch and Draw": {
+"element": "normal"
+},
+"Screaming Headbutt": {
+"element": "normal"
+},
+"Screech": {
+"element": "sound",
+"react": "shake",
+"sfx_start": true
+},
+"Screechy Voice": {
+"element": "sound",
+"react": "shake",
+"sfx_start": true,
+"status": [
+"Confused"
+]
+},
+"Scrunch": {
+"element": "normal",
+"react": "squeeze"
+},
+"Searchlight": {
+"element": "normal"
+},
+"Searing Flame": {
+"element": "fire",
+"react": "multi",
+"sfx_start": true,
+"status": [
+"Burned"
+]
+},
+"Searing Flames": {
+"element": "fire",
+"react": "multi",
+"sfx_start": true
+},
+"Second Bite": {
+"element": "dark"
+},
+"Second Strike": {
+"element": "fighting"
+},
+"Secrete Poison": {
+"bench": true,
+"element": "poison",
+"sfx_start": true,
+"status": [
+"Poisoned"
+]
+},
+"Seek Out": {
+"element": "normal"
+},
+"Seething Anger": {
+"element": "normal"
+},
+"Seismic Toss": {
+"element": "normal",
+"power": "heavy",
+"react": "toss"
+},
+"Self Charge": {
+"element": "electric"
+},
+"Selfdestruct": {
+"bench": true,
+"element": "normal",
+"power": "heavy",
+"recoil": true
+},
+"Set Song": {
+"element": "fairy"
+},
+"Shadow Attack": {
+"bench": true,
+"element": "dark"
+},
+"Shadow Beam": {
+"element": "dark",
+"power": "heavy"
+},
+"Shadow Bind": {
+"element": "dark"
+},
+"Shadow Chant": {
+"element": "dark"
+},
+"Shadow Crush": {
+"element": "dark"
+},
+"Shadow Hand": {
+"element": "dark",
+"react": "multi"
+},
+"Shadow Images": {
+"bench": true,
+"element": "normal"
+},
+"Shadow Steal": {
+"element": "dark"
+},
+"Shadow Tag": {
+"element": "dark"
+},
+"Shake": {
+"bench": true,
+"element": "normal"
+},
+"Shakedown": {
+"element": "dark"
+},
+"Sharp Beak": {
+"element": "flying"
+},
+"Sharp Claws": {
+"element": "dark"
+},
+"Sharp Fang": {
+"element": "dark"
+},
+"Sharp Fin": {
+"element": "water"
+},
+"Sharp Leaf": {
+"element": "grass",
+"react": "multi"
+},
+"Sharp Point": {
+"element": "bug"
+},
+"Sharp Sickle": {
+"element": "normal"
+},
+"Sharp Stinger": {
+"element": "bug",
+"status": [
+"Poisoned",
+"Paralyzed"
+]
+},
+"Sharp Teeth": {
+"element": "dark"
+},
+"Sharpen": {
+"element": "normal"
+},
+"Sharpshooter": {
+"choose": true,
+"element": "normal"
+},
+"Sharpshooting": {
+"choose": true,
+"element": "normal"
+},
+"Shatter": {
+"element": "normal"
+},
+"Shed": {
+"element": "normal"
+},
+"Sheer Cold": {
+"element": "ice",
+"power": "heavy",
+"react": "freeze"
+},
+"Shell Attack": {
+"element": "metal"
+},
+"Shell Grab": {
+"element": "water",
+"react": "squeeze",
+"status": [
+"Paralyzed"
+]
+},
+"Shell Rupture": {
+"bench": true,
+"element": "normal",
+"react": "multi"
+},
+"Shield Beam": {
+"element": "psychic"
+},
+"Shining Claws": {
+"element": "metal",
+"status": [
+"Confused"
+]
+},
+"Shining Fingers": {
+"element": "electric",
+"react": "jolt",
+"status": [
+"Asleep"
+]
+},
+"Shining Star": {
+"element": "normal"
+},
+"Shock Bolt": {
+"element": "electric",
+"react": "jolt"
+},
+"Shock-wave": {
+"element": "normal"
+},
+"Shockwave": {
+"bench": true,
+"element": "normal"
+},
+"Shoot Down": {
+"element": "normal",
+"status": [
+"Confused"
+]
+},
+"Shooting Star": {
+"element": "normal",
+"react": "multi"
+},
+"Shot Air": {
+"bench": true,
+"element": "flying",
+"react": "multi"
+},
+"Shove": {
+"element": "normal",
+"status": [
+"Paralyzed"
+]
+},
+"Shuffle Attack": {
+"element": "psychic"
+},
+"Signs of Evolution": {
+"element": "fairy"
+},
+"Silver Wind": {
+"element": "flying"
+},
+"Sing": {
+"element": "fairy",
+"status": [
+"Asleep"
+]
+},
+"Singe": {
+"element": "fire",
+"status": [
+"Burned"
+]
+},
+"Skedaddle": {
+"element": "normal"
+},
+"Sketch": {
+"element": "psychic"
+},
+"Skill Copy": {
+"element": "psychic"
+},
+"Skill Dive": {
+"bench": true,
+"choose": true,
+"element": "flying",
+"power": "heavy",
+"recoil": true
+},
+"Skill Hack": {
+"element": "normal"
+},
+"Skull Bash": {
+"element": "normal"
+},
+"Sky Kick": {
+"element": "fighting",
+"power": "heavy"
+},
+"Sky Uppercut": {
+"element": "fighting",
+"power": "heavy"
+},
+"Sky-high Claws": {
+"element": "normal",
+"react": "multi"
+},
+"Slack Off": {
+"element": "heal"
+},
+"Slam": {
+"element": "normal",
+"power": "heavy",
+"react": "squash"
+},
+"Slap": {
+"element": "normal"
+},
+"Slap Awake": {
+"element": "fighting"
+},
+"Slap Down": {
+"element": "fighting"
+},
+"Slap Push": {
+"element": "fighting"
+},
+"Slash": {
+"element": "normal"
+},
+"Slashing Strike": {
+"element": "normal"
+},
+"Sleep Bubble": {
+"element": "water",
+"status": [
+"Asleep"
+]
+},
+"Sleep Inducer": {
+"element": "psychic",
+"status": [
+"Asleep"
+]
+},
+"Sleep Pinchers": {
+"element": "normal",
+"react": "squeeze",
+"status": [
+"Asleep"
+]
+},
+"Sleep Poison": {
+"element": "poison",
+"status": [
+"Asleep"
+]
+},
+"Sleep Powder": {
+"element": "grass",
+"status": [
+"Asleep"
+]
+},
+"Sleep Sap": {
+"element": "grass",
+"status": [
+"Asleep"
+]
+},
+"Sleep Seed": {
+"element": "grass",
+"status": [
+"Asleep"
+]
+},
+"Sleep Spore": {
+"element": "grass",
+"status": [
+"Asleep"
+]
+},
+"Sleeping Gas": {
+"element": "poison",
+"status": [
+"Asleep"
+]
+},
+"Sleepy Ball": {
+"element": "water",
+"status": [
+"Asleep"
+]
+},
+"Sleepy Song": {
+"element": "fairy",
+"status": [
+"Asleep"
+]
+},
+"Sleight of Hand": {
+"element": "psychic",
+"react": "lift"
+},
+"Slicing Wind": {
+"element": "flying",
+"react": "spin"
+},
+"Slime": {
+"element": "poison"
+},
+"Slimy Water": {
+"element": "water"
+},
+"Slow Trip Gas": {
+"element": "poison",
+"status": [
+"Confused"
+]
+},
+"Slow-Acting Poison": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Sludge": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Sludge Grip": {
+"element": "poison",
+"react": "squeeze",
+"status": [
+"Poisoned"
+]
+},
+"Sludge Punch": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Sludge Toss": {
+"element": "poison"
+},
+"Sludge Whirlpool": {
+"element": "water",
+"react": "spin"
+},
+"Smack": {
+"element": "normal"
+},
+"Smash Bomber": {
+"element": "normal"
+},
+"Smash Kick": {
+"element": "fighting",
+"power": "heavy"
+},
+"Smash Punch": {
+"element": "fighting",
+"power": "heavy"
+},
+"Smash Turn": {
+"element": "normal",
+"power": "heavy",
+"react": "squash"
+},
+"Smelly Gas": {
+"bench": true,
+"element": "poison"
+},
+"Smog": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Smogscreen": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Smokescreen": {
+"element": "normal"
+},
+"Snap Tail": {
+"bench": true,
+"choose": true,
+"element": "normal"
+},
+"Snapping Pincers": {
+"element": "normal",
+"react": "squeeze"
+},
+"Snarl": {
+"element": "sound",
+"status": [
+"Paralyzed"
+]
+},
+"Snatch": {
+"bench": true,
+"element": "dark"
+},
+"Snatch and Run": {
+"element": "dark"
+},
+"Sniff Out": {
+"element": "normal"
+},
+"Snivel": {
+"bench": true,
+"element": "normal"
+},
+"Solar Blast": {
+"element": "grass",
+"power": "heavy"
+},
+"Solarbeam": {
+"element": "grass",
+"power": "heavy"
+},
+"Sonic Distortion": {
+"element": "sound",
+"react": "spin",
+"sfx_start": true,
+"status": [
+"Confused"
+]
+},
+"Sonic Noise": {
+"element": "sound",
+"react": "shake",
+"sfx_start": true,
+"status": [
+"Confused"
+]
+},
+"Sonic Scream": {
+"element": "sound",
+"react": "shake",
+"status": [
+"Confused"
+]
+},
+"Sonic Signal": {
+"bench": true,
+"element": "sound",
+"react": "spin",
+"sfx_start": true
+},
+"Sonic Wing": {
+"element": "flying"
+},
+"Sonicboom": {
+"element": "flying"
+},
+"Soothing Scent": {
+"element": "grass",
+"status": [
+"Asleep"
+]
+},
+"Soothing Wave": {
+"element": "fairy",
+"status": [
+"Asleep"
+]
+},
+"Sore Spot": {
+"element": "water",
+"power": "heavy",
+"react": "squash"
+},
+"Sound Waves": {
+"element": "sound",
+"react": "shake",
+"status": [
+"Confused"
+]
+},
+"Souvenir": {
+"element": "ghost"
+},
+"Spacing Out": {
+"element": "normal"
+},
+"Spark": {
+"bench": true,
+"element": "electric",
+"react": "jolt"
+},
+"Spearhead": {
+"element": "bug"
+},
+"Special Blow": {
+"element": "normal"
+},
+"Special Circuit": {
+"bench": true,
+"choose": true,
+"element": "electric"
+},
+"Special Formula": {
+"element": "normal",
+"status": [
+"Asleep",
+"Confused"
+]
+},
+"Special Punch": {
+"element": "fighting",
+"power": "heavy"
+},
+"Speed Ball": {
+"element": "fighting"
+},
+"Speed Growth": {
+"element": "grass"
+},
+"Speed Shot": {
+"choose": true,
+"element": "normal",
+"react": "multi"
+},
+"Speed Stroke": {
+"element": "normal"
+},
+"Speedy Uppercut": {
+"element": "fighting"
+},
+"Spider Force": {
+"element": "bug",
+"status": [
+"Paralyzed"
+]
+},
+"Spider Trap": {
+"element": "bug",
+"react": "squeeze",
+"status": [
+"Asleep"
+]
+},
+"Spider Web": {
+"element": "bug",
+"react": "squeeze"
+},
+"Spike Ball Tackle": {
+"element": "normal"
+},
+"Spike Barrage": {
+"element": "bug",
+"react": "multi"
+},
+"Spike Cannon": {
+"element": "bug",
+"react": "multi"
+},
+"Spike Rend": {
+"element": "normal",
+"react": "multi"
+},
+"Spike Stab": {
+"element": "bug",
+"status": [
+"Poisoned"
+]
+},
+"Spiky Shell": {
+"element": "metal"
+},
+"Spin Ball": {
+"element": "normal"
+},
+"Spin Tackle": {
+"element": "normal"
+},
+"Spinning Attack": {
+"element": "normal"
+},
+"Spinning Blow": {
+"bench": true,
+"element": "normal"
+},
+"Spinning Head": {
+"element": "normal"
+},
+"Spinning Horn": {
+"bench": true,
+"element": "normal",
+"power": "heavy"
+},
+"Spinning Tail": {
+"bench": true,
+"element": "normal"
+},
+"Spiral Attack": {
+"element": "normal",
+"status": [
+"Confused"
+]
+},
+"Spiral Aura": {
+"bench": true,
+"element": "psychic"
+},
+"Spiral Blast": {
+"element": "fighting"
+},
+"Spiral Dive": {
+"element": "flying",
+"power": "heavy",
+"recoil": true
+},
+"Spiral Drain": {
+"element": "grass"
+},
+"Spiral Growth": {
+"element": "grass"
+},
+"Spiral Kick": {
+"element": "fighting",
+"power": "heavy"
+},
+"Spiral Leaf": {
+"element": "grass",
+"power": "heavy",
+"react": "multi"
+},
+"Spiral Punch": {
+"element": "fighting",
+"power": "heavy",
+"react": "spin"
+},
+"Spiral Rush": {
+"element": "normal"
+},
+"Spiral Wave": {
+"element": "psychic"
+},
+"Spit Poison": {
+"element": "poison",
+"sfx_start": true,
+"status": [
+"Poisoned"
+]
+},
+"Spit Up": {
+"element": "poison"
+},
+"Splash": {
+"element": "water"
+},
+"Splash About": {
+"element": "water",
+"react": "multi",
+"sfx_start": true
+},
+"Splashing Turn": {
+"element": "water"
+},
+"Splatter": {
+"choose": true,
+"element": "poison"
+},
+"Split Blast": {
+"element": "normal"
+},
+"Split Bomb": {
+"bench": true,
+"element": "normal",
+"react": "multi"
+},
+"Split Kick": {
+"element": "fighting",
+"react": "multi"
+},
+"Split Spiral Punch": {
+"element": "fighting",
+"power": "heavy",
+"react": "spin",
+"status": [
+"Confused"
+]
+},
+"Spontaneous Explosion": {
+"element": "normal",
+"power": "heavy",
+"recoil": true
+},
+"Spook": {
+"element": "ghost"
+},
+"Sporadic Sponging": {
+"element": "grass"
+},
+"Spore": {
+"element": "grass",
+"status": [
+"Asleep"
+]
+},
+"Spore Evolution": {
+"element": "grass"
+},
+"Spread Poison": {
+"bench": true,
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Spring Back": {
+"element": "normal",
+"react": "squash",
+"status": [
+"Poisoned",
+"Asleep",
+"Confused"
+]
+},
+"Sprout": {
+"element": "grass"
+},
+"Sputter": {
+"element": "normal"
+},
+"Spy": {
+"element": "normal"
+},
+"Squared Attack": {
+"element": "normal"
+},
+"Squaredance": {
+"element": "normal",
+"react": "squash"
+},
+"Squeeze": {
+"element": "normal",
+"react": "squeeze",
+"status": [
+"Paralyzed"
+]
+},
+"Squirt": {
+"choose": true,
+"element": "water",
+"react": "multi",
+"sfx_start": true
+},
+"Stadium Play": {
+"bench": true,
+"element": "normal"
+},
+"Stadium Power": {
+"element": "normal"
+},
+"Stamp": {
+"bench": true,
+"element": "normal",
+"react": "squash"
+},
+"Stampede": {
+"element": "normal",
+"react": "multi"
+},
+"Standing By": {
+"element": "normal"
+},
+"Star Back": {
+"element": "fairy"
+},
+"Star Boomerang": {
+"element": "normal",
+"react": "multi"
+},
+"Star Freeze": {
+"element": "ice",
+"react": "freeze",
+"status": [
+"Paralyzed"
+]
+},
+"Stare": {
+"choose": true,
+"element": "normal"
+},
+"Static Electricity": {
+"element": "electric"
+},
+"Steady Firebreathing": {
+"element": "fire",
+"react": "multi",
+"sfx_start": true
+},
+"Steady Punch": {
+"element": "fighting"
+},
+"Steam Blast": {
+"element": "water"
+},
+"Steel Beak": {
+"element": "flying"
+},
+"Steel Generator": {
+"element": "metal"
+},
+"Steel Headbutt": {
+"element": "metal",
+"power": "heavy"
+},
+"Steel Wave": {
+"bench": true,
+"element": "metal",
+"react": "shake"
+},
+"Steel Wing": {
+"element": "metal"
+},
+"Steep Dive": {
+"element": "flying",
+"power": "heavy",
+"recoil": true
+},
+"Sticky Hands": {
+"element": "psychic",
+"react": "lift",
+"status": [
+"Paralyzed"
+]
+},
+"Sticky Nectar": {
+"element": "grass"
+},
+"Stiffen": {
+"element": "metal"
+},
+"Stifling Fluff": {
+"element": "grass",
+"status": [
+"Paralyzed"
+]
+},
+"Sting": {
+"element": "bug"
+},
+"Sting Turn": {
+"element": "bug",
+"status": [
+"Paralyzed"
+]
+},
+"Stockpile": {
+"element": "normal"
+},
+"Stoke": {
+"element": "fire"
+},
+"Stomp": {
+"element": "normal",
+"react": "squash"
+},
+"Stone Barrage": {
+"element": "rock",
+"react": "squash"
+},
+"Stone Crush": {
+"element": "rock"
+},
+"Stone Generator": {
+"element": "rock"
+},
+"Strange Dance": {
+"element": "psychic",
+"react": "spin",
+"status": [
+"Confused"
+]
+},
+"Strange Powder": {
+"element": "grass",
+"status": [
+"Asleep",
+"Confused"
+]
+},
+"Strange Rasping": {
+"element": "sound",
+"react": "shake",
+"sfx_start": true,
+"status": [
+"Confused"
+]
+},
+"Strange Scale": {
+"element": "flying",
+"status": [
+"Confused"
+]
+},
+"Strange Scent": {
+"element": "fairy"
+},
+"Strangle": {
+"element": "normal",
+"react": "squeeze"
+},
+"Strength in Numbers": {
+"bench": true,
+"element": "normal",
+"react": "multi"
+},
+"Stretch Claws": {
+"bench": true,
+"element": "normal"
+},
+"Stretch Kick": {
+"bench": true,
+"choose": true,
+"element": "fighting"
+},
+"Stretch Tail": {
+"bench": true,
+"choose": true,
+"element": "normal"
+},
+"Stretch Vine": {
+"bench": true,
+"choose": true,
+"element": "grass",
+"react": "multi"
+},
+"Strike and Run": {
+"element": "normal"
+},
+"String Pull": {
+"element": "bug",
+"react": "squeeze"
+},
+"String Shot": {
+"element": "bug",
+"react": "squeeze",
+"status": [
+"Paralyzed"
+]
+},
+"Strong Current": {
+"bench": true,
+"element": "water",
+"react": "spin"
+},
+"Stun Gas": {
+"element": "poison",
+"status": [
+"Poisoned",
+"Paralyzed"
+]
+},
+"Stun Needle": {
+"element": "bug",
+"status": [
+"Paralyzed"
+]
+},
+"Stun Poison": {
+"element": "poison",
+"status": [
+"Paralyzed"
+]
+},
+"Stun Spore": {
+"element": "grass",
+"status": [
+"Paralyzed"
+]
+},
+"Stun Wave": {
+"element": "electric",
+"react": "jolt"
+},
+"Submission": {
+"element": "fighting",
+"power": "heavy",
+"react": "squash"
+},
+"Sudden Charge": {
+"bench": true,
+"element": "normal",
+"power": "heavy",
+"recoil": true
+},
+"Sudden Flash": {
+"element": "normal",
+"status": [
+"Paralyzed"
+]
+},
+"Sudden Growth": {
+"element": "grass"
+},
+"Sudden Swipe": {
+"element": "normal"
+},
+"Suffocating Gas": {
+"element": "poison"
+},
+"Suggestion": {
+"element": "fairy",
+"sfx_start": true
+},
+"Summon Storm": {
+"element": "water"
+},
+"Sunbathe": {
+"element": "grass"
+},
+"Sunburn": {
+"element": "fire",
+"status": [
+"Burned"
+]
+},
+"Sunshine": {
+"element": "fire"
+},
+"Super Deep Dive": {
+"bench": true,
+"element": "water",
+"power": "heavy",
+"react": "squash"
+},
+"Super Eggsplosion": {
+"element": "normal"
+},
+"Super Fang": {
+"element": "dark",
+"power": "heavy"
+},
+"Super Hypno Wave": {
+"element": "psychic",
+"status": [
+"Asleep"
+]
+},
+"Super Hypnoblast": {
+"element": "psychic"
+},
+"Super Icy Wind": {
+"element": "ice",
+"react": "freeze"
+},
+"Super Metronome": {
+"element": "normal"
+},
+"Super Poison Breath": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Super Psy": {
+"element": "psychic",
+"power": "heavy",
+"react": "lift"
+},
+"Super Psy Bolt": {
+"element": "psychic",
+"power": "heavy",
+"react": "lift"
+},
+"Super Psywave": {
+"choose": true,
+"element": "psychic"
+},
+"Super Removal": {
+"element": "normal"
+},
+"Super Singe": {
+"element": "fire",
+"status": [
+"Burned"
+]
+},
+"Super Slap Push": {
+"element": "fighting"
+},
+"Super Slash": {
+"element": "normal"
+},
+"Super Slice": {
+"element": "normal"
+},
+"Super Speed": {
+"element": "normal"
+},
+"Super Thunder Wave": {
+"element": "electric",
+"react": "jolt",
+"status": [
+"Paralyzed"
+]
+},
+"Super Tidal Wave": {
+"element": "water",
+"power": "heavy"
+},
+"Supernatural": {
+"element": "psychic",
+"react": "lift"
+},
+"Supernatural Power": {
+"element": "psychic",
+"power": "heavy",
+"react": "lift"
+},
+"Supersonic": {
+"element": "sound",
+"react": "spin",
+"sfx_start": true,
+"status": [
+"Confused"
+]
+},
+"Supersonic Claws": {
+"element": "normal",
+"react": "multi"
+},
+"Supersonic Flight": {
+"element": "flying",
+"react": "squash"
+},
+"Supersonic Jab": {
+"element": "fighting"
+},
+"Surf": {
+"element": "water"
+},
+"Surge": {
+"element": "water"
+},
+"Surprise": {
+"element": "normal"
+},
+"Surprise Attack": {
+"element": "dark"
+},
+"Surprise Slash": {
+"element": "normal"
+},
+"Surprise Thunder": {
+"bench": true,
+"element": "electric",
+"power": "heavy",
+"react": "jolt"
+},
+"Surround": {
+"element": "psychic",
+"status": [
+"Asleep"
+]
+},
+"Swallow": {
+"element": "dark"
+},
+"Swallow Up": {
+"element": "dark"
+},
+"Sweep Away": {
+"element": "normal"
+},
+"Sweet Kiss": {
+"element": "fairy"
+},
+"Sweet Nectar": {
+"element": "grass"
+},
+"Sweet Scent": {
+"element": "fairy"
+},
+"Sweet Temptation": {
+"bench": true,
+"element": "fairy"
+},
+"Swift": {
+"element": "normal",
+"react": "multi"
+},
+"Swift Blow": {
+"element": "normal"
+},
+"Swift Turn": {
+"element": "normal"
+},
+"Swipe": {
+"element": "normal"
+},
+"Swords Dance": {
+"element": "normal"
+},
+"Synchronize": {
+"element": "psychic"
+},
+"Synchronized Search": {
+"element": "normal"
+},
+"Syncroblast": {
+"element": "fighting"
+},
+"Tackle": {
+"element": "normal"
+},
+"Tail Bite": {
+"element": "dark"
+},
+"Tail Crush": {
+"element": "normal"
+},
+"Tail Fan": {
+"element": "normal",
+"status": [
+"Confused"
+]
+},
+"Tail Punch": {
+"element": "fighting"
+},
+"Tail Rap": {
+"element": "normal"
+},
+"Tail Shake": {
+"element": "normal",
+"status": [
+"Asleep"
+]
+},
+"Tail Shock": {
+"bench": true,
+"element": "electric",
+"react": "jolt"
+},
+"Tail Slap": {
+"element": "normal"
+},
+"Tail Smash": {
+"element": "normal"
+},
+"Tail Snap": {
+"element": "normal"
+},
+"Tail Sting": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Tail Strike": {
+"element": "normal"
+},
+"Tail Wag": {
+"element": "normal"
+},
+"Tail Whap": {
+"element": "normal"
+},
+"Tail Whip": {
+"element": "normal"
+},
+"Tail Wrap": {
+"element": "normal",
+"react": "squeeze",
+"status": [
+"Paralyzed"
+]
+},
+"Take Away": {
+"element": "dark"
+},
+"Take Down": {
+"element": "normal",
+"power": "heavy",
+"recoil": true
+},
+"Tantrum": {
+"element": "normal",
+"react": "multi",
+"status": [
+"Confused"
+]
+},
+"Target Attack": {
+"bench": true,
+"choose": true,
+"element": "normal"
+},
+"Target Beam": {
+"element": "normal"
+},
+"Target Scorch": {
+"element": "normal",
+"status": [
+"Burned"
+]
+},
+"Target Slash": {
+"element": "normal"
+},
+"Taunt": {
+"element": "dark"
+},
+"Team Assembly": {
+"element": "fairy"
+},
+"Team Play": {
+"element": "normal",
+"react": "multi"
+},
+"Teary Eyes": {
+"element": "normal"
+},
+"Telekinesis": {
+"choose": true,
+"element": "psychic",
+"react": "lift"
+},
+"Teleport": {
+"element": "psychic"
+},
+"Teleport Blast": {
+"bench": true,
+"element": "psychic"
+},
+"Teleportation Burst": {
+"element": "psychic"
+},
+"Tempt": {
+"element": "fairy"
+},
+"Tempting Eyes": {
+"element": "fairy"
+},
+"Tender Tentacles": {
+"element": "poison",
+"react": "squeeze"
+},
+"Tentacle Grip": {
+"element": "poison",
+"react": "squeeze"
+},
+"Tentacle Wrap": {
+"element": "poison",
+"react": "squeeze",
+"status": [
+"Paralyzed"
+]
+},
+"Terror Strike": {
+"bench": true,
+"element": "dark"
+},
+"Terrorize": {
+"element": "dark"
+},
+"Texture Magic": {
+"element": "normal"
+},
+"The Hula-la": {
+"element": "normal",
+"react": "squash",
+"status": [
+"Confused"
+]
+},
+"The Third Eye": {
+"element": "psychic"
+},
+"Thermal Blast": {
+"bench": true,
+"element": "fire"
+},
+"Thick Poison": {
+"element": "poison",
+"status": [
+"Poisoned",
+"Confused"
+]
+},
+"Third Eye": {
+"element": "psychic"
+},
+"Thrash": {
+"element": "normal",
+"react": "multi"
+},
+"Threaten": {
+"element": "dark"
+},
+"Thrust": {
+"element": "normal"
+},
+"Thunder": {
+"element": "electric",
+"power": "heavy",
+"react": "jolt"
+},
+"Thunder Attack": {
+"element": "electric",
+"power": "heavy",
+"react": "jolt",
+"status": [
+"Paralyzed"
+]
+},
+"Thunder Blast": {
+"element": "electric",
+"power": "heavy",
+"react": "jolt"
+},
+"Thunder Flare": {
+"element": "electric",
+"react": "jolt"
+},
+"Thunder Force": {
+"bench": true,
+"element": "electric",
+"react": "jolt",
+"status": [
+"Asleep"
+]
+},
+"Thunder Gift": {
+"element": "electric"
+},
+"Thunder Jolt": {
+"element": "electric",
+"react": "jolt"
+},
+"Thunder Needle": {
+"element": "bug",
+"react": "multi",
+"status": [
+"Paralyzed"
+]
+},
+"Thunder Reflection": {
+"element": "electric",
+"react": "jolt"
+},
+"Thunder Slash": {
+"element": "electric",
+"status": [
+"Paralyzed"
+]
+},
+"Thunder Spear": {
+"bench": true,
+"choose": true,
+"element": "electric",
+"react": "jolt"
+},
+"Thunder Wave": {
+"element": "electric",
+"react": "jolt",
+"status": [
+"Paralyzed"
+]
+},
+"Thunderbolt": {
+"element": "electric",
+"react": "jolt"
+},
+"Thunderous Blow": {
+"element": "electric",
+"react": "jolt"
+},
+"Thunderous Roar": {
+"element": "sound",
+"react": "shake",
+"status": [
+"Confused"
+]
+},
+"Thunderpunch": {
+"element": "electric",
+"react": "jolt"
+},
+"Thundershock": {
+"element": "electric",
+"react": "jolt",
+"status": [
+"Paralyzed"
+]
+},
+"Thunderspark": {
+"bench": true,
+"element": "electric",
+"react": "jolt"
+},
+"Thundersquall": {
+"bench": true,
+"element": "electric",
+"power": "heavy",
+"react": "jolt"
+},
+"Thunderstorm": {
+"bench": true,
+"element": "electric",
+"power": "heavy",
+"react": "jolt"
+},
+"Thundertackle": {
+"element": "electric",
+"react": "jolt",
+"status": [
+"Paralyzed"
+]
+},
+"Tickling Vines": {
+"element": "grass",
+"react": "squeeze"
+},
+"Tidal Wave": {
+"element": "water",
+"power": "heavy"
+},
+"Tight Jaw": {
+"element": "dark",
+"status": [
+"Paralyzed"
+]
+},
+"Time Spiral": {
+"element": "normal"
+},
+"Time Trap": {
+"element": "psychic"
+},
+"Tongue Slap": {
+"element": "normal"
+},
+"Tongue Stretch": {
+"choose": true,
+"element": "normal"
+},
+"Tongue Whip": {
+"bench": true,
+"choose": true,
+"element": "normal"
+},
+"Tongue Wrap": {
+"element": "normal",
+"react": "squeeze",
+"status": [
+"Paralyzed"
+]
+},
+"Tonnage": {
+"element": "normal",
+"power": "heavy",
+"react": "squash"
+},
+"Toss": {
+"element": "fighting",
+"power": "heavy",
+"react": "lift"
+},
+"Toss and Turn": {
+"element": "fighting",
+"power": "heavy",
+"react": "lift"
+},
+"Toxic": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Toxic Claws": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Toxic Cloud": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Toxic Grip": {
+"element": "poison",
+"react": "squeeze",
+"status": [
+"Poisoned"
+]
+},
+"Toxic Saliva": {
+"element": "poison",
+"sfx_start": true,
+"status": [
+"Poisoned"
+]
+},
+"Toxic Secretion": {
+"element": "poison",
+"sfx_start": true,
+"status": [
+"Poisoned"
+]
+},
+"Toxic Sleep": {
+"element": "poison",
+"status": [
+"Asleep"
+]
+},
+"Toxic Spore": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Toxic Vibration": {
+"element": "poison",
+"status": [
+"Poisoned",
+"Asleep"
+]
+},
+"Trample": {
+"bench": true,
+"element": "normal",
+"react": "multi"
+},
+"Trembler": {
+"element": "ground",
+"react": "shake",
+"status": [
+"Paralyzed"
+]
+},
+"Tremor": {
+"bench": true,
+"element": "ground",
+"react": "shake"
+},
+"Tri Attack": {
+"element": "normal"
+},
+"Trick Tail": {
+"element": "normal"
+},
+"Triggered Poison": {
+"element": "poison"
+},
+"Trip Over": {
+"element": "normal"
+},
+"Triple Bone": {
+"bench": true,
+"choose": true,
+"element": "ground",
+"react": "multi"
+},
+"Triple Breach": {
+"bench": true,
+"element": "water",
+"react": "multi"
+},
+"Triple Cannon": {
+"element": "water",
+"power": "heavy"
+},
+"Triple Cutter": {
+"element": "normal",
+"react": "multi"
+},
+"Triple Headbutt": {
+"element": "normal"
+},
+"Triple Kick": {
+"element": "fighting",
+"react": "multi"
+},
+"Triple Needle": {
+"bench": true,
+"element": "bug",
+"react": "multi"
+},
+"Triple Poison": {
+"element": "poison",
+"status": [
+"Poisoned"
+]
+},
+"Triple Smash": {
+"element": "normal",
+"power": "heavy",
+"react": "squash"
+},
+"Triple Spin": {
+"bench": true,
+"element": "normal"
+},
+"Tripping Turn": {
+"element": "normal",
+"status": [
+"Confused"
+]
+},
+"Tsunami": {
+"bench": true,
+"element": "water",
+"power": "heavy"
+},
+"Tumbling Attack": {
+"element": "normal"
+},
+"Tunneling": {
+"bench": true,
+"element": "ground"
+},
+"Tusk Toss": {
+"element": "fighting",
+"power": "heavy",
+"react": "lift"
+},
+"Twiddle": {
+"element": "normal",
+"status": [
+"Asleep",
+"Confused"
+]
+},
+"Twin Play": {
+"element": "normal",
+"react": "multi"
+},
+"Twin-blade": {
+"element": "normal",
+"react": "multi"
+},
+"Twineedle": {
+"element": "bug",
+"react": "multi"
+},
+"Twister": {
+"element": "flying",
+"react": "spin"
+},
+"Type Match": {
+"element": "normal"
+},
+"Ultra Energy Source": {
+"element": "normal"
+},
+"Ultra Pump": {
+"bench": true,
+"element": "water",
+"power": "heavy"
+},
+"Undulate": {
+"element": "water"
+},
+"Upper Hand": {
+"element": "fighting"
+},
+"Upstream": {
+"element": "water",
+"react": "spin"
+},
+"Upward Kick": {
+"element": "fighting",
+"power": "heavy"
+},
+"Upward Lick": {
+"bench": true,
+"choose": true,
+"element": "normal"
+},
+"Vanish": {
+"element": "psychic"
+},
+"Vengeance": {
+"element": "fighting"
+},
+"Vengeful Spikes": {
+"element": "bug",
+"react": "multi"
+},
+"Venom Powder": {
+"element": "poison",
+"status": [
+"Confused"
+]
+},
+"Vile Smell": {
+"element": "poison",
+"status": [
+"Confused"
+]
+},
+"Vine Slap": {
+"element": "grass",
+"react": "multi"
+},
+"Vine Tease": {
+"element": "grass",
+"react": "squeeze"
+},
+"Vine Whip": {
+"element": "grass",
+"react": "multi"
+},
+"Violent Rage": {
+"element": "dragon",
+"power": "heavy",
+"react": "multi"
+},
+"Vital Drain": {
+"element": "grass"
+},
+"Vital Pinchers": {
+"element": "normal",
+"react": "squeeze"
+},
+"Volcanic Ash": {
+"bench": true,
+"choose": true,
+"element": "fire"
+},
+"Volcanic Flame": {
+"element": "fire",
+"power": "heavy",
+"react": "shake"
+},
+"Vortex Chop": {
+"element": "fighting",
+"power": "heavy"
+},
+"Wail": {
+"element": "normal"
+},
+"Warm Up": {
+"element": "normal"
+},
+"Warp Hole": {
+"element": "psychic"
+},
+"Warp Sounds": {
+"element": "sound",
+"react": "spin",
+"sfx_start": true,
+"status": [
+"Confused"
+]
+},
+"Wash Away": {
+"bench": true,
+"element": "water"
+},
+"Water Arrow": {
+"bench": true,
+"choose": true,
+"element": "water",
+"react": "multi",
+"sfx_start": true
+},
+"Water Bullet": {
+"element": "water",
+"react": "multi",
+"sfx_start": true
+},
+"Water Cannon": {
+"choose": true,
+"element": "water",
+"power": "heavy"
+},
+"Water Gun": {
+"element": "water",
+"react": "multi",
+"sfx_start": true
+},
+"Water Plant": {
+"element": "water"
+},
+"Water Punch": {
+"element": "water"
+},
+"Water Ring": {
+"bench": true,
+"element": "water"
+},
+"Water Slash": {
+"element": "water"
+},
+"Water Spray": {
+"element": "water",
+"react": "multi",
+"sfx_start": true
+},
+"Water of Evolution": {
+"element": "water"
+},
+"Waterfall": {
+"element": "water",
+"power": "heavy",
+"react": "squash"
+},
+"Wave Splash": {
+"element": "water"
+},
+"Whimsy Draw": {
+"element": "normal"
+},
+"Whirlpool": {
+"element": "water",
+"react": "spin"
+},
+"Whirlwind": {
+"bench": true,
+"element": "flying",
+"react": "spin"
+},
+"White Flames": {
+"element": "dragon"
+},
+"White Snow": {
+"element": "ice",
+"react": "freeze"
+},
+"White-hot Flame": {
+"element": "fire",
+"power": "heavy"
+},
+"Wide Laser": {
+"bench": true,
+"element": "normal",
+"power": "heavy"
+},
+"Wide Solarbeam": {
+"bench": true,
+"element": "grass",
+"power": "heavy"
+},
+"Wiggle": {
+"element": "normal",
+"status": [
+"Poisoned",
+"Confused"
+]
+},
+"Wild Kick": {
+"element": "fighting",
+"power": "heavy"
+},
+"Wildfire": {
+"element": "fire",
+"power": "heavy"
+},
+"Will-o'-the-wisp": {
+"element": "ghost"
+},
+"Wing Attack": {
+"element": "flying"
+},
+"Withdraw": {
+"element": "metal"
+},
+"Work Together": {
+"bench": true,
+"element": "normal",
+"react": "multi"
+},
+"Wrap": {
+"element": "normal",
+"react": "squeeze",
+"status": [
+"Paralyzed"
+]
+},
+"Wreck": {
+"element": "normal",
+"power": "heavy",
+"react": "squash",
+"recoil": true
+},
+"Yawn": {
+"element": "heal",
+"status": [
+"Asleep"
+]
+},
+"Zap Kick": {
+"element": "fighting"
+},
+"Zzzap": {
+"element": "electric",
+"react": "jolt"
+}
+}

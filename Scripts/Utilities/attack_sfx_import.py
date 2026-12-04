@@ -15,8 +15,8 @@ Writes  Audio/SFX/Attacks/<Move>.ogg            each clip trimmed of its leading
 Fire Blast's spinning-wheel pulses come before it, Tackle's thump IS it. Attack_VFX.gd plays the part
 before the hit as the animation builds up and cuts to the hit the moment the impact lands.
 
-Run it once after downloading the pack (or a new one); then run attack_vfx_build.py, which picks the
-clip for every recipe and attack out of sfx_manifest.json.
+Run it once after downloading the pack (or a new one); then run attack_anim_map.py, which picks the
+clip for every attack out of sfx_manifest.json.
 """
 import json, os, sys
 import numpy as np

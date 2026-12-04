@@ -1,0 +1,599 @@
+1760 attacks -> 594 different animations  (alias=1507, move=253)
+
+[FOLLOWME] 15: Aqua Call, Call for Family, Call for Friends, Cry for Help, Delta Call, Even Game, Extra Call, Friend Search, Jellyfish Pod, Let's Play!, Look for Friends, Sprout, Strike and Run, Team Assembly, Twin Play
+[CHARGE] 14: Attract Current, Charge, Charge Up, Energy Call, Energy Draw, Energy Retrieval, Gather Energy, Plasma, Power Generation, Quick Charge, Recharge, Self Charge, Static Electricity, Thunder Gift
+[RECYCLE] 13: Collect, Data Retrieval, Down Draw, Dump and Draw, Energy Catch, Energy Recall, Energy Recycle, Fishing Tail, Paste, Pickup, Pickup Power, Psychic Select, Scavenge
+[DISCHARGE] 10: Chain Lightning, Discharge, Gigashock, Multi Pulse, Negative Spark, Positive Spark, Strong Current, Tail Shock, Thunderspark, Zzzap
+[PSYCHIC] 10: Delta Mind, Powerful Hand, Psyche, Psychic, Psychic Damage, Psychic Force, Psychic Option, Psychic Rage, Psystorm, Super Psy
+[SURF] 10: Do the Wave, Giant Wave, Hydro Splash, Super Tidal Wave, Surf, Surge, Sweep Away, Tidal Wave, Tsunami, Wave Splash
+[TAILSLAP] 10: 3-Pronged Tail, Fin Smack, Flickering Tail, Snap Tail, Spinning Tail, Stretch Tail, Tail Punch, Tail Rap, Tail Slap, Tail Whap
+[TEETERDANCE] 10: Baby Outing, Circular Steps, Dazzle Dance, Fidget, Squaredance, Strange Dance, The Hula-la, Tripping Turn, Twiddle, Wiggle
+[TELEPORT] 10: Fade Out, Leap Out, Messenger, Return Home, Skedaddle, Take Away, Teleport, Teleport Blast, Teleportation Burst, Vanish
+[TOXIC] 10: Burning Venom, Deadly Poison, Pick and Choose, Poison Buildup, Special Formula, Toxic, Toxic Grip, Toxic Secretion, Toxic Sleep, Triple Poison
+[GROWTH] 9: Ascension, Drawup Power, Giant Growth, Growth, Growth Spurt, Signs of Evolution, Speed Growth, Spiral Growth, Sudden Growth
+[KNOCKOFF] 9: Bursting Hand, Dark Hand, Derail, Knock Off, Pick On, Push Aside, Push Away, Shakedown, Super Removal
+[POISONSTING] 9: Flick Poison, Jellyfish Poison, Jellyfish Sting, Poison Antennae, Poison Barb, Poison Needle, Poison Sting, Sharp Stinger, Sting
+[SING] 9: Dragon Song, Gentle Song, Good Night Song, Lullaby, Set Song, Sing, Sleepy Song, Soothing Wave, Surround
+[BEATUP] 8: Beat Up, Dogpile, Flock Attack, Gang Up, Group Attack, Reactive Beating, Strength in Numbers, Team Play
+[BOUNCE] 8: Bounce, Bouncy Move, Bubble Jump, Frog Hop, Hop, Jump On, Leap, Spring Back
+[LICK] 8: Lap Up, Lick, Lick Wounds, Long Tongue, Tongue Slap, Tongue Stretch, Tongue Whip, Upward Lick
+[POISONGAS] 8: Foul Odor, Poison Gas, Poison Smog, Smelly Gas, Stun Gas, Super Poison Breath, Toxic Cloud, Vile Smell
+[POISONJAB] 8: Fast-Acting Poison, Knockout Needle, Nerve Poison, Poison Horn, Poison Tentacles, Spike Stab, Stun Poison, Thrust
+[ROLLOUT] 8: Bouncing Ball, Continuous Tumble, Rock Tumble, Rolling Attack, Rolling Tackle, Rollout, Spin Tackle, Tumbling Attack
+[SNIPESHOT] 8: Called Shot, Energy Flip, Hydro Shot, Linear Attack, Lucky Shot, Sharpshooter, Sharpshooting, Water Arrow
+[WRAP] 8: Bind Wound, Dragon Bind, Gentle Wrap, Poison Bind, Tail Wrap, Tentacle Wrap, Tongue Wrap, Wrap
+[CRUNCH] 7: Big Bite, Crunch, Darkness Fang, Gigacrush, Rending Jaws, Second Bite, Sharp Fang
+[DIG] 7: Burrow, Dig, Dig Deep, Dig Drain, Dig Under, Lie Low, Tunneling
+[EGGBOMB] 7: Big Eggsplosion, Continuous Eggsplosion, Egg Bomb, Egg Toss, Eggsplosion, Lateral Eggsplosion, Super Eggsplosion
+[ERUPTION] 7: Eruption, Lava Burst, Magma Spurt, Melting Mountain, Rushing Magma, Volcanic Ash, Volcanic Flame
+[EXPLOSION] 7: All-out Blast, Big Explosion, Detonate, Explosion, Mass Destruction, Mass Explosion, Pop
+[FIREBLAST] 7: Extra Flame, Fire Blast, Fireblast, Firestorm, Mega Flame, Poison Flame, Roaring Flames
+[FIRELASH] 7: Burning Claw, Burning Tail, Fire Claws, Fire Tail, Fire Tail Slap, Flame Tail, Tail Snap
+[FIRESPIN] 7: Collect Fire, Fire Ring, Fire Spin, Flame Pillar, Flame Swirl, Ring of Fire, Scorching Whirlwind
+[FLAMEBURST] 7: Bonfire, Continuous Fireball, Fireworks, Flame Burst, Ignite, Kindle, Magma Burn
+[FLAMETHROWER] 7: Burning Flame, Combustion, Fire Stream, Firebreathing, Flamethrower, Multi Burn, Super Singe
+[GLARE] 7: Dragon Eye, Flashing Eyes, Glare, Hypnotic Stare, Intense Glare, Paralyzing Gaze, Stare
+[HEADBUTT] 7: Continuous Headbutt, Double Headbutt, Fury Headbutt, Headbutt, Lazy Headbutt, Raging Headbutt, Triple Headbutt
+[HELPINGHAND] 7: Boyfriends, Call for Friend, Cheer Up, Helping Hand, Plus Energy, Rely on Friends, Work Together
+[SHOCKWAVE] 7: Extra Circuit, Lightning Burn, Power Short, Random Spark, Shock-wave, Shockwave, Special Circuit
+[SNATCH] 7: Dark Aid, Dark Link, Invisible Hand, Skill Hack, Snatch, Snatch and Run, Sticky Hands
+[SPLASH] 7: Dizziness, Fish Out, Flipper Splash, Flop, Holon Splash, Splash, Splash About
+[STOREDPOWER] 7: Energy Burst, Energy Crush, Link Blast, Max Energy Source, Power Count, Psyloop, Ultra Energy Source
+[THUNDER] 7: Gigavolt, Lightning Strike, Rolling Thunder, Surprise Thunder, Thunder, Thunder Attack, Thundersquall
+[TRIATTACK] 7: 3-D Attack, Curve Attack, Elemental Blast, Multiple Force, Rainbow Burn, Scramble Trip, Tri Attack
+[WILLOWISP] 7: Burn Off, Call Will-o'-the-wisp, Flickering Flames, Luring Flame, Searing Flame, Singe, Will-o'-the-wisp
+[BUBBLE] 6: Bubble, Bubble Shower, Bubbles, Double Bubble, Sleep Bubble, Sleepy Ball
+[COVET] 6: False Charity, Fetch, Jump Catch, Minor Errand-Running, Pilfer, Spearhead
+[EMBER] 6: Char, Ember, Flame, Flare, Gentle Flames, Steady Firebreathing
+[FLAMEWHEEL] 6: Burning Turn, Fire Tackle, Flame Wheel, Heat Tackle, Overrun, Playing with Fire
+[FLASH] 6: Blinding Light, Flash Touch, Floodlight, Lightning Flash, Searchlight, Sudden Flash
+[FLASHCANNON] 6: Magnetic Blast, Magnetic Wave, Mega Burn, Metal Surge, Scanblast, Steel Wave
+[FORESIGHT] 6: Delta Draw, Foresight, Holon Search, Important Errands, Limited Delivery, Spy
+[FURYATTACK] 6: Fury Attack, Fury Strikes, Leek Rush, Random Peck, Repeating Drill, Squared Attack
+[HEATWAVE] 6: Blaze, Fire Wind, Heat Blast, Hot Air, Roasting Heat, Thermal Blast
+[HORNATTACK] 6: Angry Horn, Horn Attack, Horn Hazard, Horn Swipe, Horn Thrust, Sharp Point
+[HYPNOSIS] 6: Hypnoblast, Hypnoshower, Hypnosis, Hypnotic Gaze, Shining Fingers, Super Hypno Wave
+[MACHPUNCH] 6: Child's Punch, Hurricane Punch, Knuckle Punch, Mach Punch, Spiral Punch, Supersonic Jab
+[MAGNETBOMB] 6: Bounce Off, Double Metal Ball, Magnetic Bomb, Magnetic Swirl, Scatterbomb, Split Bomb
+[MEGAPUNCH] 6: Magnum Punch, Mega Punch, Pulled Punch, Punch, Smash Punch, Steady Punch
+[PINMISSILE] 6: Hyper Needle, Needle Rush, Pin Missile, Stun Needle, Thunder Needle, Triple Needle
+[PSYBEAM] 6: Devolution Beam, Distortion Beam, Hypnotic Ray, Psybeam, Psyshot, Removal Beam
+[PSYWAVE] 6: Confusion Wave, Distorted Wave, Hypno Wave, Psycho Waves, Psywave, Super Psywave
+[RAPIDSPIN] 6: Double Spin, Quick Turn, Rapid Spin, Spinning Attack, Spinning Head, Triple Spin
+[REST] 6: Afternoon Nap, Collapse, Nap, Nap Time, Rest, Roll Over
+[SCARYFACE] 6: Intimidate, Scary Face, Spook, Terror Strike, Terrorize, Threaten
+[SOLARBEAM] 6: Reflected Sunlight, Scorching Light, Solar Blast, Solarbeam, Target Beam, Wide Solarbeam
+[SPORE] 6: Evolutionary Spore, Poison Spore, Sleep Spore, Spore, Spore Evolution, Toxic Spore
+[SUNNYDAY] 6: Back Burner, Flame Gift, Stoke, Sunburn, Sunshine, Warm Up
+[SWEETSCENT] 6: Miracle Essence, Poison Scent, Soothing Scent, Sticky Nectar, Strange Scent, Sweet Scent
+[SWIFT] 6: Magic Darts, Rainbow Star, Star Boomerang, Swift, Swift Blow, Swift Turn
+[THIEF] 6: Grab, Mug, Plunder, Rob, Sudden Swipe, Swipe
+[TRICK] 6: Energy Loop, Flutter Trick, Mind Play, Pranks, Sleight of Hand, Trick Tail
+[VISEGRIP] 6: Horn Grab, Irongrip, Metal Pincer, Sleep Pinchers, Snapping Pincers, Vital Pinchers
+[WATERFALL] 6: Deep Impact, Hydro Punch, Rapids, Special Blow, Water Punch, Waterfall
+[WILDCHARGE] 6: Continuous Charge, Darkness Charge, Full Speed Charge, Gigaspark, Magnetic Tackle, Reckless Charge
+[YAWN] 6: Aqua Trance, Good Night, Lazy Attack, Sleep Inducer, Sleeping Gas, Yawn
+[ACID] 5: Acid, Drool, Poisonous Saliva, Spit Poison, Toxic Saliva
+[ANCIENTPOWER] 5: Ancestral Memory, Fossil Charge, Genetic Memory, Influence, Retro Cave
+[AQUARING] 5: Aqua Supply, Energy Healing, Stadium Play, Undulate, Water Plant
+[ATTRACT] 5: Attract, Fascinate, Lure, Sweet Temptation, Tempt
+[BIND] 5: Bear Hug, Bind, Clutch, Hug, Quick Bind
+[BITE] 5: Bite, Continuous Bite, Gnaw, Sharp Teeth, Tail Bite
+[BLIZZARD] 5: Blizzard, Final Blizzard, Heavy Blizzard, Holon Blizzard, White Snow
+[BUBBLEBEAM] 5: Aqua Beam, Bubble Bomb, Bubblebeam, Max Bubbles, Multi Bubble
+[CHARM] 5: Alluring Smile, Charm, Loving Draw, Tail Wag, Tempting Eyes
+[CONFUSERAY] 5: Confuse Ray, Confusion Pulse, Eerie Light, Mislead, Return Trance
+[CONFUSION] 5: Disorder, Mind Bend, Psy Confuse, Random ESP, Spiral Attack
+[CONSTRICT] 5: Constrict, Dark Tentacle, Long Tentacle, Tender Tentacles, Tentacle Grip
+[CRABHAMMER] 5: Aqua Crush, Crabhammer, Double Pinchers, Giant Claw, Prop-up Pinchers
+[CURSE] 5: Clay Curse, Cursed Reaction, Extra Curse, Pendulum Curse, Random Curse
+[DOUBLEKICK] 5: Double Kick, Hind Kick, One-Two Kick, Rear Kick, Split Kick
+[ELECTROBALL] 5: Energy Bomb, Lightning Ball, Lightning Sphere, Pika Ball, Speed Ball
+[FLAMECHARGE] 5: Burn Booster, Energy Press, Fire Mane, Fire Wing, Return Burn
+[FLAREBLITZ] 5: Destructive Fire, Fire Blow, Gallop, Power Crush, Rushing Flames
+[FLIPTURN] 5: Aqua Reverse, Flipper Stroke, Return Wave, Reverse Thrust, Splashing Turn
+[GYROBALL] 5: Backspin, Extra Ball, Metal Reversal, Spin Ball, Spinning Blow
+[HEAVYSLAM] 5: Bound Crush, Crush, Heavy Blow, Tonnage, Wreck
+[HEX] 5: Aftermath, Darkness Chant, Pain Amplifier, Pester, Shadow Chant
+[HIGHJUMPKICK] 5: High Jump Kick, Moon Kick, Risky Kick, Sky Kick, Upward Kick
+[HYDROCANNON] 5: Aqua Blast, Double Cannon, Hydro Reverse, Hydrocannon, Water Cannon
+[HYDROSTEAM] 5: Dual Stream, Hydrokinesis, Reverse Stream, Steam Blast, Upstream
+[IRONTAIL] 5: Hyper Tail, Iron Tail, Metal Tail, Tail Crush, Tail Strike
+[LEAFBLADE] 5: Knife Leaf, Leaf Blade, Leaf Slice, Slashing Strike, Super Slice
+[MEGAHORN] 5: Dark Horn, Giant Horn, Horn Rush, Megahorn, Pierce
+[MUDDYWATER] 5: Aqua Wave, Dwindling Wave, Hydro Wave, Mudslide, Slimy Water
+[SACREDFIRE] 5: Bright Flame, Guiding Flame, Holy Flame, Phoenix Flame, Sacred Fire
+[SELFDESTRUCT] 5: Burst, Earth Bomb, Misfire, Selfdestruct, Spontaneous Explosion
+[SLEEPPOWDER] 5: Rapture Pollen, Sleep Poison, Sleep Powder, Sleep Sap, Sleep Seed
+[SMOG] 5: Foul Gas, Poison Breath, Scorching Smoke, Smog, Suffocating Gas
+[SPIKECANNON] 5: Needle Ball, Needle Storm, Spike Ball Tackle, Spike Barrage, Spike Cannon
+[STOMP] 5: Crushing Step, Stamp, Stampede, Stomp, Trample
+[SUPERSONIC] 5: Magnetic Trip, Radar Jam, Sonic Distortion, Sonic Signal, Supersonic
+[THRASH] 5: Bustle, Frenzied Attack, Mega Thrash, Rampage, Thrash
+[THUNDERBOLT] 5: Electric Bolt, Lightning Bolt, Pika Bolt, Power Bolt, Thunderbolt
+[UTURN] 5: Grand Loop, Punch and Run, Quick Touch, Smash Turn, Sting Turn
+[VINEWHIP] 5: Entangling Vines, Grasping Vine, Stretch Vine, Vine Slap, Vine Whip
+[WATERGUN] 5: Rain Splash, Splatter, Squirt, Water Gun, Water Spray
+[WATERPULSE] 5: Aqua Sonic, Fast Stream, Hypno Splash, Mystic Water, Pulse Blast
+[WHIRLWIND] 5: Gesture, Pull In, Repulsion, Shake, Whirlwind
+[XSCISSOR] 5: Blinding Scythe, Cross Attack, Sharp Sickle, Spike Rend, Triple Cutter
+[ZAPCANNON] 5: Electric Blast, Kerzap, Mega Shock, Mega Shot, Thunder Blast
+[ABSORB] 4: Absorb, Energy Absorption, Parallel Gain, Sporadic Sponging
+[ACIDSPRAY] 4: Acidic Poison, Corrosive Acid, Harsh Fluid, Poison Spray
+[AERIALACE] 4: Aerial Maneuvers, Glide, Quick Dive, Skill Dive
+[AIRCUTTER] 4: Air Cutter, Cross Wind, Shot Air, Slicing Wind
+[AQUACUTTER] 4: Aqua Slash, Razor Fin, Sharp Fin, Water Slash
+[AQUATAIL] 4: Aqua Smash, Fin Slap, Quick Tail Smash, Tail Smash
+[AURORABEAM] 4: Aurora Beam, Aurora Wave, Crystal Beam, Freeze Light
+[BODYSLAM] 4: Body Slam, Knock Down, Knock Over, Triple Smash
+[CHARGEBEAM] 4: Electric Current, Electro Beam, Positive Ion, Thunder Reflection
+[CIRCLETHROW] 4: Fling Away, Horn Toss, Knock Back, Tusk Toss
+[CLAMP] 4: Clamp, Clamp Splash, Jaw Clamp, Shell Grab
+[COMETPUNCH] 4: Comet Punch, Comet Slap, Extra Comet Punch, Fury Punch
+[CRUSHCLAW] 4: Claw Swipe, Gouge, Rotating Claws, Sharp Claws
+[CRUSHGRIP] 4: Hook, Sore Spot, Squeeze, Strangle
+[DARKPULSE] 4: Black Magic, Dark Burst, Dark Ring, Darkness Blast
+[DOUBLESLAP] 4: Doubleslap, Doublslap, Gentle Slap, Slap
+[DRAGONCLAW] 4: Double Claw, Dragon Claw, Sky-high Claws, Supersonic Claws
+[DUALCHOP] 4: Double Chop, Dual Cut, One-Two Strike, Twin-blade
+[EARTHQUAKE] 4: Crushing Earth, Earthquake, Major Earthquake, Tremor
+[FIREPUNCH] 4: Fire Punch, Flaming Punch, Magma Jab, Magma Punch
+[FUTURESIGHT] 4: ESP, Prophecy, The Third Eye, Third Eye
+[HORNDRILL] 4: Giant Tusk, Horn Drill, Impaling Tusk, Spinning Horn
+[HYDROPUMP] 4: Devastate, Hydro Pump, Hyper Pump, Ultra Pump
+[ICYWIND] 4: Generate Cold, Ice Wing, Icy Wind, Super Icy Wind
+[IRONHEAD] 4: Heavy Metal, Iron Head, Metal Crush, Steel Headbutt
+[LAVAPLUME] 4: Crushing Lava, Lava Burn, Lava Flow, Scorching Lava
+[LOWKICK] 4: Cat Kick, Kick, Light Kick, Low Kick
+[MAGNETRISE] 4: Delta Search, Float, Lightning Rod, Magnetism
+[METALCLAW] 4: Extra Claws, Metal Claw, Metal Hook, Stretch Claws
+[METRONOME] 4: Metronome, Mini-Metronome, Super Metronome, Whimsy Draw
+[MOONLIGHT] 4: Fairy Power, Miraculous Light, Moon Guidance, Moonwatching
+[NIGHTSLASH] 4: Blade Arms, Cross-Cut, Dark Slash, Surprise Slash
+[OUTRAGE] 4: Battle Frenzy, Dragon's Vengeance, Losing Control, Outrage
+[PETALDANCE] 4: Dream Dance, Flower Dance, Green Dance, Petal Dance
+[POISONFANG] 4: Black Fang, Poison Bite, Poison Fang, Slow-Acting Poison
+[POUND] 4: Beat, Jab, Light Punch, Pound
+[POWDERSNOW] 4: Diamond Dust, Flurries, Ice Gift, Powder Snow
+[PSYSHOCK] 4: Mind Blast, Mind Shock, Psyburn, Psyshock
+[PSYSTRIKE] 4: Breaking Impact, Devo Crush, Psyburst, Super Psy Bolt
+[PYROBALL] 4: Ball of Flame, Burning Ball, Fireball, Flame Ball
+[RAINDANCE] 4: Bay Dance, Drizzle, Rainy Day Blues, Scattered Shower
+[ROAR] 4: Destructive Roar, Resonate, Roar, Wail
+[ROCKSLIDE] 4: Mountain Crush, Rock Slide, Rock Vengeance, Stone Crush
+[SCRATCH] 4: Claw, Nail Flick, Scratch, Scratch and Draw
+[SCREECH] 4: Eeeeeeek, Screech, Screechy Voice, Sonic Scream
+[SILVERWIND] 4: Flitter, Gold Scale, Mysterious Wing, Silver Wind
+[SLACKOFF] 4: Lazy Punch, Naptime, Slack Off, Spacing Out
+[SLAM] 4: Leek Slap, Pot Smash, Slam, Smack
+[SLASH] 4: Rend, Slash, Super Slash, Target Slash
+[SLUDGE] 4: Poison Sludge, Poison Spurt, Sludge, Sludge Grip
+[SMACKDOWN] 4: Pebble Throw, Pull Down, Shoot Down, Slap Down
+[SMOKESCREEN] 4: Obscuring Gas, Smogscreen, Smokescreen, Sputter
+[SNARL] 4: Black Cry, Deafen, Headache, Snarl
+[STRINGSHOT] 4: Entagling Thread, Gooey Thread, String Pull, String Shot
+[STUNSPORE] 4: Horrid Pollen, Pollen Hazard, Rainbow Powder, Stun Spore
+[THUNDERFANG] 4: Dark Shock, Minus Energy, Thunder Slash, Tight Jaw
+[THUNDERWAVE] 4: Jolt, Stun Wave, Super Thunder Wave, Thunder Wave
+[VENOSHOCK] 4: Extra Poison, Poison Pulse, Poison Reaction, Reactive Poison
+[VOLTTACKLE] 4: Body Bolt, Electric Tackle, Lightning Tackle, Thundertackle
+[WATERSHURIKEN] 4: Auto Fire, Triple Breach, Triple Cannon, Water Bullet
+[WATERSPOUT] 4: Energy Cannon, Energy Splash, Hydrosplash, Ozone Flare
+[WHIRLPOOL] 4: Hyper Whirlpool, Pull Away, Water Ring, Whirlpool
+[AGILITY] 3: Agility, Run Around, Super Speed
+[AIRSLASH] 3: Air Slash, Cutting Wind, Sonic Wing
+[AROMATHERAPY] 3: Group Therapy, Healing Dust, Paradise Pollen
+[ASTONISH] 3: Eek, Haunt, Surprise
+[BUGBUZZ] 3: Poison Sound Wave, Strange Rasping, Toxic Vibration
+[BURNINGBULWARK] 3: Fire Wall, Flame Screen, Protective Flame
+[CALMMIND] 3: Calm Mind, Chakra Points, Energy Support
+[CONVERSION] 3: Conversion 1, Energy Conversion, Type Match
+[CONVERSION2] 3: Conversion 2, Data Sort, Texture Magic
+[COSMICPOWER] 3: Cosmic Draw, Delta Circle, Power Move
+[CROSSPOISON] 3: Double Cross, Poison Claws, Toxic Claws
+[DARKESTLARIAT] 3: Double Lariat, Lariat, Power Lariat
+[DEFENSECURL] 3: Defense Curl, Expand, Scrunch
+[DISABLE] 3: Disable, Disconnect, Psychic Erase
+[DIVE] 3: Deep Dive, Dive, Super Deep Dive
+[DOUBLEHIT] 3: Double Attack, Double Damage, Double Tack
+[DOUBLETEAM] 3: Dodge, Mirage, Shadow Images
+[DRAGONBREATH] 3: Bi-Blast, Dragon Flame, Dragonbreath
+[DRAGONRUSH] 3: Dragon Crush, Power Blow, Supersonic Flight
+[DRAGONTAIL] 3: Drag Off, Dragon Tail, Giant Tail
+[DRILLPECK] 3: Drill Peck, Mega Peck, Sharp Beak
+[DRILLRUN] 3: Drill Tackle, Earthdrill, Spiral Rush
+[EERIEIMPULSE] 3: High Voltage, Negative Ion, Removal Pulse
+[EXPANDINGFORCE] 3: Psychic Boom, Psychic Pulse, Psysplash
+[FAKEOUT] 3: Cat Punch, Fake Out, Surprise Attack
+[FLING] 3: Fling, Litter, Toss
+[FLORALHEALING] 3: Green Heal, Healing Pollen, Sweet Nectar
+[FORCEPALM] 3: Shove, Slap Push, Super Slap Push
+[FREEZEDRY] 3: Freeze, Freeze Dry, Freeze Solid
+[FROSTBREATH] 3: Cold Breath, Freezing Breath, Ice Breath
+[FUSIONBOLT] 3: Shock Bolt, Thunder Flare, Thunder Force
+[FUSIONFLARE] 3: Dual Burn, Fire Force, White-hot Flame
+[GEOMANCY] 3: Fast Evolution, Rapid Evolution, Water of Evolution
+[GIGADRAIN] 3: Dark Drain, Hyper Reverse, Life Drain
+[GIGAIMPACT] 3: Critical Move, Mega Impact, Smash Bomber
+[GRUDGE] 3: Damage Curse, Grudge, Souvenir
+[HEADCHARGE] 3: Charging Horn, High-Speed Charge, Horn Charge
+[HEALBELL] 3: Cheer On, Chime, Healing Sound
+[HEALPULSE] 3: Empathic Healing, Energy Heal, Healing Wave
+[HYPERFANG] 3: Chomp, Hyper Fang, Lonely Fang
+[IRONDEFENSE] 3: Advanced Armor, Delta Reduction, Iron Defense
+[JUMPKICK] 3: Energy Kick, Stretch Kick, Wild Kick
+[LEECHLIFE] 3: Cling, Draining Cut, Leech Life
+[LIGHTSCREEN] 3: Light Screen, Psychic Shield, Shield Beam
+[LOCKON] 3: Electromark, Lock-on, Target Attack
+[LOVELYKISS] 3: Alluring Kiss, Freezing Kiss Goodnight, Paralyzing Kiss
+[LUNGE] 3: Lunge, Lunge Out, Rising Lunge
+[MAGICPOWDER] 3: Energy Powder, Magic Dust, Miracle Powder
+[MAGNITUDE] 3: Magnitude, Raging Tremble, Trembler
+[MEANLOOK] 3: Corner, Evil Eye, Mean Look
+[METEORMASH] 3: Flip Over, Iron Fist, Metal Crusher
+[MIRACLEEYE] 3: Psyscan, Revelation, Scout
+[MOONBLAST] 3: Lunar Blast, Moon Impact, Mysterious Light
+[MUDSLAP] 3: Blot, Mud Slap, Muddy Eye
+[OCTAZOOKA] 3: Ink Blast, Ink Spurt, Octazooka
+[ODORSLEUTH] 3: Extra Draw, Seek Out, Sniff Out
+[OMINOUSWIND] 3: Dark Streak, Devolution Wave, Night Murmurs
+[ORIGINPULSE] 3: Core Blast, Major Flood, Prehistoric Water
+[OVERHEAT] 3: Crushing Flames, Hyper Flame, Split Blast
+[PAINSPLIT] 3: Damage Shift, Juxtapose, Pain Split
+[PARABOLICCHARGE] 3: Conduction, Energy Stream, Vital Drain
+[PECK] 3: Double Peck, Peck, Peck Attack
+[PERISHSONG] 3: Dirge, Night Song, Perish Song
+[POISONPOWDER] 3: Leaf Poison, Poisonpowder, Venom Powder
+[POISONTAIL] 3: Lizard Poison, Poison Sting Tackle, Tail Sting
+[POWDER] 3: Break Powder, Mysterious Powder, Strange Powder
+[PRECIPICEBLADES] 3: Crushing Wave, Ground Slash, Power Blast
+[PRISMATICLASER] 3: Crystal Laser, Rainbow Wave, Wide Laser
+[PROTECT] 3: Play Dead, Protective Swirl, Protective Wave
+[PSYCHUP] 3: Bench Manipulation, Migraine, Synchronized Search
+[RAGEFIST] 3: Enraged Linear Attack, Seething Anger, Violent Rage
+[RAZORLEAF] 3: Double Razor Leaf, Razor Leaf, Sharp Leaf
+[REFLECT] 3: Deflector, Reflect Energy, Reflect Shield
+[ROCKBLAST] 3: Rock Blast, Rock Toss, Stone Barrage
+[ROCKTHROW] 3: Pebble Hurl, Rock Hurl, Rock Throw
+[ROLLINGKICK] 3: Gentle Kick, Rolling Kick, Spiral Kick
+[SANDSTORM] 3: Dust Devil, Sand Swirl, Sandstorm
+[SEARINGSHOT] 3: Flame Jet, Searing Flames, Target Scorch
+[SEISMICTOSS] 3: Mega Throw, Overhead Toss, Seismic Toss
+[SHADOWCLAW] 3: Hyper Claws, Mach Claw, Shining Claws
+[SKYATTACK] 3: Dive Bomb, Sacred Wing, Scorching Wing
+[SKYUPPERCUT] 3: Corkscrew Punch, Sky Uppercut, Speedy Uppercut
+[SLUDGEBOMB] 3: Poison Power, Power Poison, Sludge Toss
+[SLUDGEWAVE] 3: Burning Sludge, Sludge Whirlpool, Spread Poison
+[STEELWING] 3: Razor Wing, Steel Beak, Steel Wing
+[STOCKPILE] 3: Hoard, Standing By, Stockpile
+[SWEETKISS] 3: Blown Kiss, Psykiss, Sweet Kiss
+[SYNCHRONOISE] 3: Psyimpact, Synchronize, Syncroblast
+[TACKLE] 3: Careless Tackle, Double Tackle, Tackle
+[TAKEDOWN] 3: Ram, Sudden Charge, Take Down
+[THUNDERPUNCH] 3: Electric Punch, Thunderous Blow, Thunderpunch
+[THUNDERSHOCK] 3: Electric Shock, Thunder Jolt, Thundershock
+[TOXICSPIKES] 3: Poison Ring, Secrete Poison, Triggered Poison
+[TOXICTHREAD] 3: Lure Poison, Nasty Goo, Poison Thread
+[TWINEEDLE] 3: Double Stab, Poison Needle Rush, Twineedle
+[TWISTER] 3: Dragon Tornado, Spiral Wave, Twister
+[WAVECRASH] 3: Aquabomb, Hyper Splash, Riptide
+[ZINGZAP] 3: Dragon Spark, Speed Shot, Thunder Spear
+[ASSIST] 2: Assist, Detour
+[AURASPHERE] 2: Power Ball, Spiral Aura
+[BATONPASS] 2: Baton Pass, Errand-Running
+[BLASTBURN] 2: Burn Down, Dark Swirl
+[BONEMERANG] 2: Bonemerang, Energy Bone
+[BONERUSH] 2: Bone Rush, Triple Bone
+[BOOMBURST] 2: Bass Control, Sonic Noise
+[BRAVEBIRD] 2: Nosedive, Steep Dive
+[BRICKBREAK] 2: Brick Smash, Shatter
+[BRINE] 2: Dark Splash, Salt Water
+[BRUTALSWING] 2: Brush Aside, Knock Away
+[BULLDOZE] 2: Land Crush, Rumble
+[BULLETPUNCH] 2: Hook Shot, Metallic Blow
+[BURNUP] 2: Burn Away, Burn Up
+[CLANGINGSCALES] 2: Dragon Mist, Strange Scale
+[CLEARSMOG] 2: Confusion Gas, Slow Trip Gas
+[COPYCAT] 2: Delta Copy, Quick Change
+[CORROSIVEGAS] 2: Mist Attack, Poison Vapor
+[COTTONSPORE] 2: Cotton Punch, Stifling Fluff
+[COUNTER] 2: Counter, Crosscounter
+[CROSSCHOP] 2: Cross Chop, Vortex Chop
+[DARKVOID] 2: Bad Dream, Night Eyes
+[DAZZLINGGLEAM] 2: Dazzle Blast, Light Wave
+[DESTINYBOND] 2: Destiny Bond, Shadow Tag
+[DETECT] 2: Alert, Detect
+[DOOMDESIRE] 2: Holy Star, Metal Star
+[DOUBLEEDGE] 2: Double-edge, Risky Attack
+[DOUBLEIRONBASH] 2: Iron Smash, One-Two Punch
+[DRAGONASCENT] 2: Lightning Wing, Spiral Blast
+[DRAGONPULSE] 2: Dragon Wave, Reactive Blast
+[DRAGONRAGE] 2: Dragon Rage, Dragon Roar
+[DRAININGKISS] 2: Energy Kiss, Spiral Drain
+[DRAINPUNCH] 2: Beatdown, Sludge Punch
+[DREAMEATER] 2: Dream Eater, Super Hypnoblast
+[EARTHPOWER] 2: Clay Pulse, Land Sonic
+[ENERGYBALL] 2: Energy Ball, Green Blast
+[EXTRASENSORY] 2: Fastwave, Mystifying Horns
+[FAKETEARS] 2: Bawl, Snivel
+[FEINTATTACK] 2: Blindside, Feint Attack
+[FIERYDANCE] 2: Burning Fire, Fire Dance
+[FISSURE] 2: Earth Rift, Fissure
+[FLAIL] 2: Flail, Flail Around
+[FLY] 2: Fly, Jump Over
+[FOCUSBLAST] 2: Battle Blast, Damage Blast
+[FOCUSPUNCH] 2: Desperate Punch, Hustle Punch
+[FURYSWIPES] 2: Double Scratch, Fury Swipes
+[GEARUP] 2: Energy Patch, Energy Shower
+[GUNKSHOT] 2: Earth Poison, Thick Poison
+[HAMMERARM] 2: Crushing Blow, Heavy Punch
+[HARDEN] 2: Harden, Stiffen
+[HEADSMASH] 2: Granite Head, Rock Tackle
+[HURRICANE] 2: Hurricane, Summon Storm
+[HYPERVOICE] 2: Breaking Sound, Hyper Voice
+[ICEBEAM] 2: Ice Beam, Star Freeze
+[INCINERATE] 2: Damage Burn, Incinerate
+[INFERNO] 2: Bursting Inferno, Wildfire
+[JAWLOCK] 2: Bite Off, Clamping Jaw
+[KARATECHOP] 2: Chop, Karate Chop
+[LEAFTORNADO] 2: Petal Whirlwind, Spiral Leaf
+[LEECHSEED] 2: Dark Seed, Leech Seed
+[LIFEDEW] 2: Dragon Dew, Healing Water
+[LUSTERPURGE] 2: Luster Blast, Luster Purge
+[MAGICALLEAF] 2: Miracle Leaf, Psychic Leaf
+[MAGMASTORM] 2: Crushing Magma, Magma Ring
+[MAGNETICFLUX] 2: Magnetic Force, Magnetic Lines
+[MEDITATE] 2: Ancient Mantra, Meditate
+[MEGAKICK] 2: Mega Kick, Smash Kick
+[METALBURST] 2: Full Retaliation, Vengeance
+[METEORBEAM] 2: Delta Blast, Shining Star
+[MILKDRINK] 2: Healing Milk, Milk Drink
+[MIMIC] 2: Copy, Mimicry
+[MINDBLOWN] 2: Breakdown, Detonation
+[MINIMIZE] 2: Hide, Minimize
+[MIRRORCOAT] 2: Feedback, Mirror Shell
+[MIRRORMOVE] 2: Mirror Move, Rainbow Moves
+[MIRRORSHOT] 2: Metal Ball, Reflected Beam
+[MUDSHOT] 2: Mud Shot, Mud Splash
+[NASTYPLOT] 2: Dark Provide, Supernatural Power
+[NIGHTDAZE] 2: Dark Mind, Dark Wave
+[NIGHTSHADE] 2: Call of the Night, Night Attack
+[NOBLEROAR] 2: Bellow, Thunderous Roar
+[OVERDRIVE] 2: Crush and Burn, Electroburn
+[PARTINGSHOT] 2: Darkness Call, Darkness Switch
+[PAYBACK] 2: Critical Collection, Prize Count
+[PAYDAY] 2: Coin Hurl, Pay Day
+[POLLENPUFF] 2: Addictive Pollen, Magic Pollen
+[PRESENT] 2: Egg Surprise, Present
+[PSYCHICFANGS] 2: Delta Fang, Mystic Fang
+[PSYCHICNOISE] 2: Chaotic Noise, Warp Sounds
+[PSYCHOBOOST] 2: Mind Trip, Psychic Star
+[PSYCHOSHIFT] 2: Call Back, Psychic Removal
+[QUICKATTACK] 2: Quick Attack, Quick Blow
+[RAGE] 2: Anger, Rage
+[RECOVER] 2: First Aid, Recover
+[RETALIATE] 2: Retaliate, Retaliation
+[REVENGE] 2: Get Even, Power Revenge
+[REVIVALBLESSING] 2: Invigorate, Miraculous Comeback
+[ROCKWRECKER] 2: Final Blast, Mountain Smasher
+[SANDATTACK] 2: Sand Attack, Sand-attack
+[SANDTOMB] 2: Sand Pit, Sand Trap
+[SCALD] 2: Hypnosplash, Scalding Steam
+[SECRETPOWER] 2: Miracle, Miracle Blow
+[SHADOWBONE] 2: Bone Smash, Hard Bone
+[SHADOWPUNCH] 2: Psypunch, Shadow Hand
+[SHADOWSNEAK] 2: Hide in Shadows, Shadow Attack
+[SHEERCOLD] 2: Freeze Lock, Sheer Cold
+[SHIFTGEAR] 2: Metal Scoop, Steel Generator
+[SIGNALBEAM] 2: Delta Beam, Luring Antenna
+[SKETCH] 2: Paint Trick, Sketch
+[SKILLSWAP] 2: Energy Cycle, Psychic Exchange
+[SKYDROP] 2: Mid-air Crush, Spiral Dive
+[SPARK] 2: Lightning Spark, Spark
+[SPIDERWEB] 2: Spider Trap, Spider Web
+[SPIRITSHACKLE] 2: Dark Bind, Shadow Bind
+[STEELBEAM] 2: Final Laser, Metal Burn
+[STONEEDGE] 2: Critical Crush, Delta Crush
+[SUBMISSION] 2: Headlock, Submission
+[SUCKERPUNCH] 2: Ambush, Night Ambush
+[SUPERCELLSLAM] 2: Extra Crush, Metallic Thunder
+[SUPERFANG] 2: Liability, Super Fang
+[SUPERPOWER] 2: Pulverize, Pure Power
+[SWALLOW] 2: Swallow, Swallow Up
+[SYNTHESIS] 2: Fruition, Sunbathe
+[TAILGLOW] 2: Coral Glow, Miracle Tail
+[TAILWHIP] 2: Tail Shake, Tail Whip
+[TAUNT] 2: Provoke, Taunt
+[TECHNOBLAST] 2: Core Stream, Machine Burst
+[TICKLE] 2: Cat Fleas, Tickling Vines
+[TORMENT] 2: Deceive, Suggestion
+[TRIPLEKICK] 2: Repeating Kick, Triple Kick
+[UPROAR] 2: Cracking Voice, Sound Waves
+[VOLTSWITCH] 2: Lightning Turn, Return Spark
+[WAKEUPSLAP] 2: Good Morning, Slap Awake
+[WATERSPORT] 2: Aqua Trip, Wash Away
+[WEATHERBALL] 2: Forecast, Holon Draw
+[WILDBOLTSTORM] 2: Lightning Storm, Thunderstorm
+[WISH] 2: Make a Wish, Star Back
+[WITHDRAW] 2: Hide in Shell, Withdraw
+[ZENHEADBUTT] 2: Chaos Crush, Screaming Headbutt
+[ACIDARMOR] 1: Slime
+[AEROBLAST] 1: Aeroblast
+[AMNESIA] 1: Amnesia
+[AQUAJET] 1: Rocket Tackle
+[ARMTHRUST] 1: Rush
+[AROMATICMIST] 1: Aqua Flower
+[ASTRALBARRAGE] 1: Night Spirits
+[AURORAVEIL] 1: Ice Barrier
+[AUTOTOMIZE] 1: Metal Load
+[AVALANCHE] 1: Avalanche
+[AXEKICK] 1: Heel Drop
+[BARBBARRAGE] 1: Needles
+[BARRIER] 1: Barrier
+[BELLYDRUM] 1: Belly Drum
+[BLAZEKICK] 1: Blaze Kick
+[BLOCK] 1: Block Signal
+[BODYPRESS] 1: Headpress
+[BOLTSTRIKE] 1: Electron Crush
+[BONECLUB] 1: Bone Attack
+[BULKUP] 1: Mend
+[BURNINGJEALOUSY] 1: Burning Sensation
+[CATASTROPIKA] 1: Max Voltage
+[CELEBRATE] 1: Birthday Surprise
+[CLOSECOMBAT] 1: Second Strike
+[COTTONGUARD] 1: Pollen Shield
+[DIZZYPUNCH] 1: Split Spiral Punch
+[DOODLE] 1: Paint
+[DOUBLESHOCK] 1: Double Shock
+[DRACOMETEOR] 1: Shooting Star
+[DRAGONCHEER] 1: Dragon Bond
+[DRAGONDANCE] 1: Dragon Dance
+[DRAGONENERGY] 1: Dragon Burst
+[DRAGONHAMMER] 1: Dragon Smash
+[DUALWINGBEAT] 1: Double Wing Attack
+[DYNAMICPUNCH] 1: Special Punch
+[ELECTRICTERRAIN] 1: Pulse Guard
+[ELECTROWEB] 1: Magnetic Pull
+[EMBARGO] 1: Bad News
+[ENDURE] 1: Endure
+[ESPERWING] 1: Aerowing
+[EXTREMESPEED] 1: Speed Stroke
+[FALSESWIPE] 1: False Swipe
+[FEATHERDANCE] 1: Tail Fan
+[FEINT] 1: Scam
+[FELLSTINGER] 1: Link Needle
+[FICKLEBEAM] 1: Fickle Attack
+[FIERYWRATH] 1: Dark Fire
+[FIREFANG] 1: Burning Fang
+[FOCUSENERGY] 1: Focus Energy
+[FORESTSCURSE] 1: Leaf Shade
+[FOULPLAY] 1: Shuffle Attack
+[FREEZESHOCK] 1: Freezing Force
+[FREEZINGGLARE] 1: Freezing Wing
+[FRENZYPLANT] 1: Hard Plant
+[FURYCUTTER] 1: Fury Cutter
+[GEARGRIND] 1: Grind
+[GIGAVOLTHAVOC] 1: Mega Thunderbolt
+[GLACIALLANCE] 1: Iceberg Crush
+[GLACIATE] 1: Ice Cyclone
+[GRASSKNOT] 1: Entangle
+[GRASSWHISTLE] 1: Vine Tease
+[GRASSYTERRAIN] 1: Stadium Power
+[GROWL] 1: Growl
+[GUILLOTINE] 1: Guillotine
+[GUST] 1: Gust
+[HAIL] 1: Hailstone
+[HEADLONGRUSH] 1: Crushing Mantle
+[HEALINGWISH] 1: Hyper Healing
+[HEATCRASH] 1: Heavy Impact
+[HIDDENPOWER] 1: Hidden Power
+[HORNLEECH] 1: Antler Swipe
+[HOWL] 1: Eerie Howl
+[HYPERBEAM] 1: Hyper Beam
+[HYPERSPACEHOLE] 1: Warp Hole
+[ICEFANG] 1: Frostbite
+[ICEHAMMER] 1: Cold Crush
+[ICEPUNCH] 1: Ice Punch
+[ICESHARD] 1: Ice Throw
+[ICICLECRASH] 1: Crushing Ice
+[ICICLESPEAR] 1: Ice Pillar
+[IMPRISON] 1: Limitation
+[INFERNALPARADE] 1: Dark Flame
+[INGRAIN] 1: Energy Plant
+[JUDGMENT] 1: Judgement
+[LEER] 1: Leer
+[LOWSWEEP] 1: Trip Over
+[LUNARBLESSING] 1: Lunar Power
+[LUNARDANCE] 1: Healing Steps
+[MEFIRST] 1: Supernatural
+[MEGADRAIN] 1: Mega Drain
+[MIST] 1: Ice Generator
+[MISTBALL] 1: Mist Ball
+[MISTYEXPLOSION] 1: Explosive Evolution
+[MISTYTERRAIN] 1: Psymist
+[MOONGEISTBEAM] 1: Shadow Beam
+[MORNINGSUN] 1: Healing Light
+[MUDBOMB] 1: Pump Out
+[MYSTICALFIRE] 1: Ethereal Flame
+[NIGHTMARE] 1: Nightmare
+[NUZZLE] 1: Lightning Tail
+[OBSTRUCT] 1: Darkness Shield
+[OCTOLOCK] 1: Black Suction Cups
+[PETALBLIZZARD] 1: Full Bloom
+[PHOTONGEYSER] 1: MAX Burst
+[PLAYROUGH] 1: Love Lariat
+[POLTERGEIST] 1: Poltergeist
+[POUNCE] 1: Pounce
+[POWERGEM] 1: Crystal Wave
+[POWERSHIFT] 1: Energy Control
+[POWERUPPUNCH] 1: Energy Punch
+[POWERWHIP] 1: Poison Vine
+[PSYCHOCUT] 1: Lightning Cut
+[PSYSHIELDBASH] 1: Barrier Attack
+[PURSUIT] 1: Pursuit
+[RAGINGBULL] 1: Raging Charge
+[RAGINGFURY] 1: Flames of Rage
+[RAZORSHELL] 1: Hydrocutter
+[RAZORWIND] 1: Razor Wind
+[RETURN] 1: Return Attack
+[REVERSAL] 1: Power Heal
+[RISINGVOLTAGE] 1: Meta Voltage
+[ROAROFTIME] 1: Time Spiral
+[ROCKCLIMB] 1: Mining
+[ROCKSMASH] 1: Rock Smash
+[ROLEPLAY] 1: Skill Copy
+[ROUND] 1: Dark Song
+[SACREDSWORD] 1: Delta Edge
+[SANDSEARSTORM] 1: Land Stream
+[SCORCHINGSANDS] 1: Desert Burn
+[SEEDBOMB] 1: Poison Seed
+[SHADOWFORCE] 1: Shadow Crush
+[SHARPEN] 1: Sharpen
+[SHEDTAIL] 1: Shed
+[SHELLSIDEARM] 1: Shell Attack
+[SHELLSMASH] 1: Hatch
+[SHELLTRAP] 1: Shell Rupture
+[SHELTER] 1: Armor Up
+[SHOREUP] 1: Healing Oasis
+[SILKTRAP] 1: Entangling Thread
+[SKULLBASH] 1: Skull Bash
+[SMARTSTRIKE] 1: Leek Jab
+[SNAPTRAP] 1: Flytrap
+[SNORE] 1: Toss and Turn
+[SOAK] 1: Aqua Trick
+[SOFTBOILED] 1: Healing Egg
+[SONICBOOM] 1: Sonicboom
+[SPARKLINGARIA] 1: Evolution Song
+[SPECTRALTHIEF] 1: Shadow Steal
+[SPIKES] 1: Vengeful Spikes
+[SPIKYSHIELD] 1: Spiky Shell
+[SPITE] 1: Gift of Spite
+[SPITUP] 1: Spit Up
+[STEALTHROCK] 1: Stone Generator
+[STEAMROLLER] 1: Cannonball
+[STEELROLLER] 1: Metal Charge
+[STICKYWEB] 1: Spider Force
+[STOMPINGTANTRUM] 1: Tantrum
+[STONEAXE] 1: Mountain Eater
+[STORMTHROW] 1: Light Touch Throw
+[SWITCHEROO] 1: Mix-Up
+[SWORDSDANCE] 1: Swords Dance
+[TEARFULLOOK] 1: Teary Eyes
+[TELEKINESIS] 1: Telekinesis
+[TEMPERFLARE] 1: Fire Payback
+[THUNDERCAGE] 1: Miraculous Thunder
+[THUNDERCLAP] 1: Raging Thunder
+[THUNDEROUSKICK] 1: Zap Kick
+[TOPSYTURVY] 1: Mischief
+[TRANSFORM] 1: Energy Link
+[TRICKROOM] 1: Time Trap
+[TROPKICK] 1: Kick Away
+[UPPERHAND] 1: Upper Hand
+[VCREATE] 1: White Flames
+[VENOMDRENCH] 1: Dark Poison
+[VITALTHROW] 1: Pivot Throw
+[WICKEDBLOW] 1: Dark Impact
+[WINGATTACK] 1: Wing Attack
+
+Move animations not used by any attack (289):
+ACCELEROCK ACIDDOWNPOUR ACROBATICS ACUPRESSURE AFTERYOU ALLOUTPUMMELING ALLURINGVOICE ALLYSWITCH ANCHORSHOT APPLEACID AQUASTEP ARMORCANNON ASSURANCE ATTACKORDER AURAWHEEL BABYDOLLEYES BANEFULBUNKER BARRAGE BEAKBLAST BEHEMOTHBASH BEHEMOTHBLADE BELCH BESTOW BIDE BITTERBLADE BITTERMALICE BLACKHOLEECLIPSE BLEAKWINDSTORM BLOODMOON BLOOMDOOM BLUEFLARE BOLTBEAK BRANCHPOKE BREAKINGSWIPE BREAKNECKBLITZ BUGBITE BULLETSEED CAMOUFLAGE CAPTIVATE CEASELESSEDGE CHATTER CHILLINGWATER CHILLYRECEPTION CHIPAWAY CHLOROBLAST CLANGOROUSSOUL CLANGOROUSSOULBLAZE COACHING COIL COLLISIONCOURSE COMEUPPANCE CONFIDE CONTINENTALCRUSH COREENFORCER CORKSCREWCRASH COURTCHANGE CRAFTYSHIELD CUT DECORATE DEFENDORDER DEFOG DEVASTATINGDRAKE DIAMONDSTORM DIRECLAW DISARMINGVOICE DOOMDUMMY DRAGONDARTS DRUMBEATING DYNAMAXCANNON ECHOEDVOICE EERIESPELL ELECTRIFY ELECTRODRIFT ELECTROSHOT ENCORE ENDEAVOR ENTRAINMENT ETERNABEAM EXTREMEEVOBOOST FACADE FAIRYLOCK FAIRYWIND FALSESURRENDER FILLETAWAY FINALGAMBIT FIREPLEDGE FIRSTIMPRESSION FISHIOUSREND FLATTER FLEURCANNON FLOWERSHIELD FLOWERTRICK FLYINGPRESS FRUSTRATION FUTUREDUMMY GASTROACID GENESISSUPERNOVA GIGATONHAMMER GLAIVERUSH GRASSPLEDGE GRASSYGLIDE GRAVAPPLE GRAVITY GUARDIANOFALOLA GUARDSPLIT GUARDSWAP HAPPYHOUR HAZE HEALBLOCK HEALORDER HEARTSTAMP HEARTSWAP HIDDENPOWERBUG HIDDENPOWERDARK HIDDENPOWERDRAGON HIDDENPOWERELECTRIC HIDDENPOWERFAIRY HIDDENPOWERFIGHTING HIDDENPOWERFIRE HIDDENPOWERFLYING HIDDENPOWERGHOST HIDDENPOWERGRASS HIDDENPOWERGROUND HIDDENPOWERICE HIDDENPOWERPOISON HIDDENPOWERPSYCHIC HIDDENPOWERROCK HIDDENPOWERSTEEL HIDDENPOWERWATER HIGHHORSEPOWER HOLDBACK HOLDHANDS HONECLAWS HYDROVORTEX HYPERDRILL HYPERSPACEFURY ICEBALL ICEBURN ICESPINNER INFERNOOVERDRIVE INFESTATION INSTRUCT IONDELUGE JETPUNCH JUNGLEHEALING KINESIS KINGSSHIELD KOWTOWCLEAVE LANDSWRATH LASERFOCUS LASHOUT LASTRESORT LASTRESPECTS LEAFAGE LEAFSTORM LETSSNUGGLEFOREVER LIGHTOFRUIN LIGHTTHATBURNSTHESKY LIQUIDATION LUCKYCHANT LUMINACRASH MAGICCOAT MAGICROOM MAKEITRAIN MALICIOUSMOONSAULT MALIGNANTCHAIN MATBLOCK MATCHAGOTCHA MEMENTO MENACINGMOONRAZEMAELSTROM METALSOUND METEORASSAULT MIGHTYCLEAVE MINDREADER MORTALSPIN MOUNTAINGALE MUDSPORT MULTIATTACK MYSTICALPOWER NATURALGIFT NATUREPOWER NATURESMADNESS NEEDLEARM NEVERENDINGNIGHTMARE NORETREAT OBLIVIONWING OCEANICOPERETTA ORDERUP PHANTOMFORCE PLASMAFISTS PLAYNICE PLUCK POPULATIONBOMB POWERSPLIT POWERSWAP POWERTRICK POWERTRIP PSYBLADE PSYCHICTERRAIN PULVERIZINGPANCAKE PUNISHMENT PURIFY QUASH QUICKGUARD QUIVERDANCE RAGEPOWDER REFLECTTYPE REFRESH RELICSONG REVELATIONDANCE ROCKPOLISH ROCKTOMB ROOST ROTOTILLER RUINATION SAFEGUARD SALTCURE SAVAGESPINOUT SCALESHOT SEARINGSUNRAZESMASH SECRETSWORD SEEDFLARE SHADOWBALL SHATTEREDPSYCHE SIMPLEBEAM SINISTERARROWRAID SKITTERSMACK SLEEPTALK SMELLINGSALTS SNOWSCAPE SOLARBLADE SOULSTEALING7STARSTRIKE SPACIALREND SPEEDSWAP SPICYEXTRACT SPINOUT SPIRITBREAK SPLINTEREDSTORMSHARDS SPOTLIGHT SPRINGTIDESTORM STEAMERUPTION STOKEDSPARKSURFER STRANGESTEAM STRENGTH STRENGTHSAP STRUGGLE STRUGGLEBUG STUFFCHEEKS SUBSTITUTE SUBZEROSLAMMER SUNSTEELSTRIKE SUPERSONICSKYSTRIKE SURGINGSTRIKES SWAGGER SYRUPBOMB TACHYONCUTTER TAILWIND TAKEHEART TARSHOT TEATIME TECTONICRAGE TERASTARSTORM TERRAINPULSE THOUSANDARROWS THOUSANDWAVES THROATCHOP TIDYUP TORCHSONG TRAILBLAZE TRICKORTREAT TRIPLEARROWS TRIPLEAXEL TRIPLEDIVE TRUMPCARD TWINBEAM TWINKLETACKLE VACUUMWAVE VICTORYDANCE WATERPLEDGE WEATHERBALLHAIL WEATHERBALLRAIN WEATHERBALLSAND WEATHERBALLSUN WIDEGUARD WONDERROOM WOODHAMMER WORKUP WORRYSEED WRINGOUT

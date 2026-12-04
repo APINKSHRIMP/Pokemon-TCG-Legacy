@@ -1,0 +1,243 @@
+{
+ "elements": {
+  "normal": {
+   "glow": "#ffffff",
+   "flash": [
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "fire": {
+   "glow": "#ffa050",
+   "flash": [
+    3.0,
+    1.9,
+    1.1
+   ],
+   "linger": "#ff9060",
+   "linger_mode": "fade",
+   "linger_time": 0.9
+  },
+  "water": {
+   "glow": "#70b8ff",
+   "flash": [
+    1.7,
+    2.3,
+    3.0
+   ],
+   "linger": "#90c8ff",
+   "linger_mode": "fade",
+   "linger_time": 0.6
+  },
+  "electric": {
+   "glow": "#fff070",
+   "flash": [
+    3.0,
+    3.0,
+    1.5
+   ],
+   "linger": "#fff080",
+   "linger_mode": "flicker",
+   "linger_time": 0.8
+  },
+  "grass": {
+   "glow": "#90f070",
+   "flash": [
+    1.9,
+    3.0,
+    1.6
+   ],
+   "linger": "#b0f0a0",
+   "linger_mode": "fade",
+   "linger_time": 0.5
+  },
+  "ice": {
+   "glow": "#b0f4ff",
+   "flash": [
+    2.2,
+    3.0,
+    3.0
+   ],
+   "linger": "#a0e8ff",
+   "linger_mode": "fade",
+   "linger_time": 1.3
+  },
+  "fighting": {
+   "glow": "#ffb080",
+   "flash": [
+    3.0,
+    2.4,
+    2.0
+   ]
+  },
+  "psychic": {
+   "glow": "#ff90e0",
+   "flash": [
+    3.0,
+    1.9,
+    2.9
+   ],
+   "linger": "#f4b0ff",
+   "linger_mode": "pulse",
+   "linger_time": 0.8
+  },
+  "poison": {
+   "glow": "#c080ff",
+   "flash": [
+    2.5,
+    1.5,
+    3.0
+   ],
+   "linger": "#c890ff",
+   "linger_mode": "pulse",
+   "linger_time": 1.0
+  },
+  "dark": {
+   "glow": "#9070b0",
+   "flash": [
+    1.8,
+    1.5,
+    2.2
+   ],
+   "linger": "#6a6a80",
+   "linger_mode": "fade",
+   "linger_time": 0.9
+  },
+  "ghost": {
+   "glow": "#a890ff",
+   "flash": [
+    2.0,
+    1.7,
+    3.0
+   ],
+   "linger": "#9a8cd0",
+   "linger_mode": "fade",
+   "linger_time": 0.9
+  },
+  "metal": {
+   "glow": "#d8e0f8",
+   "flash": [
+    2.7,
+    2.9,
+    3.0
+   ],
+   "linger": "#d0d8f0",
+   "linger_mode": "fade",
+   "linger_time": 0.4
+  },
+  "dragon": {
+   "glow": "#9090ff",
+   "flash": [
+    2.1,
+    2.1,
+    3.0
+   ],
+   "linger": "#b0b0ff",
+   "linger_mode": "fade",
+   "linger_time": 0.6
+  },
+  "flying": {
+   "glow": "#e8f4ff",
+   "flash": [
+    3.0,
+    3.0,
+    3.0
+   ]
+  },
+  "ground": {
+   "glow": "#e0b070",
+   "flash": [
+    3.0,
+    2.5,
+    1.7
+   ],
+   "linger": "#e0c090",
+   "linger_mode": "fade",
+   "linger_time": 0.5
+  },
+  "rock": {
+   "glow": "#d0b890",
+   "flash": [
+    2.8,
+    2.5,
+    2.0
+   ]
+  },
+  "bug": {
+   "glow": "#c0e850",
+   "flash": [
+    2.5,
+    3.0,
+    1.5
+   ]
+  },
+  "fairy": {
+   "glow": "#ffc0e8",
+   "flash": [
+    3.0,
+    2.3,
+    2.8
+   ],
+   "linger": "#ffd0ec",
+   "linger_mode": "fade",
+   "linger_time": 0.6
+  },
+  "heal": {
+   "glow": "#90ffb0",
+   "flash": [
+    2.0,
+    3.0,
+    2.2
+   ]
+  },
+  "sound": {
+   "glow": "#ffe0b0",
+   "flash": [
+    3.0,
+    2.8,
+    2.4
+   ]
+  }
+ },
+ "sounds": {
+  "hit": "Hit Normal Damage",
+  "hit_weak": "Hit Super Effective",
+  "hit_resist": "Hit Weak Not Very Effective",
+  "bench": "Hit Normal Damage",
+  "stat_up": "Stat Rise Up",
+  "stat_down": "Stat Fall Down"
+ },
+ "status": {
+  "Poisoned": "Common:Poison",
+  "Toxic": "Common:Toxic",
+  "Burned": "Common:Burn",
+  "Paralyzed": "Common:Paralysis",
+  "Asleep": "Common:Sleep",
+  "Confused": "Common:Confusion"
+ },
+ "status_sfx": {
+  "Poisoned": "Status Poisoned",
+  "Toxic": "Status Poisoned",
+  "Burned": "Status Burned",
+  "Paralyzed": "Status Paralyzed",
+  "Asleep": "Status Sleep",
+  "Confused": "Status Confused"
+ },
+ "status_element": {
+  "Poisoned": "poison",
+  "Toxic": "poison",
+  "Burned": "fire",
+  "Paralyzed": "electric",
+  "Asleep": "normal",
+  "Confused": "psychic"
+ },
+ "special": {
+  "heal": "Common:HealthUp",
+  "power": "Move:FOCUSENERGY",
+  "power_sfx": "Focus Energy",
+  "mega_windup": "Move:FOCUSENERGY",
+  "mega_blast": "Move:EXPLOSION",
+  "bench_default": "Move:POUND"
+ }
+}

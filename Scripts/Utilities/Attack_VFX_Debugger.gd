@@ -3,7 +3,8 @@ extends CanvasLayer
 ## The in-match ATTACK ANIMATION TESTER. DEL during a match (debug builds only -- the match's own
 ## _input opens it behind DebugMode.is_enabled()).
 ##
-## Pick any attack in the game (or a raw effect recipe, or a Special Condition overlay) and press PLAY:
+## Pick any attack in the game (or any animation of the Gen 9 Move Animation Project pack, or a Special Condition)
+## and press PLAY:
 ## the tester hides, the animation plays from your Active to the opponent's, then back the other way,
 ## and the tester comes back with the same row selected. Nothing in the match changes.
 ##
@@ -77,14 +78,14 @@ func _build() -> void:
 	var modes := HBoxContainer.new()
 	modes.add_theme_constant_override("separation", 10)
 	left.add_child(modes)
-	for m in [[Mode.ATTACKS, "Attacks"], [Mode.EFFECTS, "Effect recipes"], [Mode.STATUS, "Conditions"], [Mode.SOUNDS, "Sound clips"]]:
+	for m in [[Mode.ATTACKS, "Attacks"], [Mode.EFFECTS, "All animations"], [Mode.STATUS, "Conditions"], [Mode.SOUNDS, "Sound clips"]]:
 		var b := _button(m[1], _set_mode.bind(m[0]))
 		b.toggle_mode = true
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		modes.add_child(b)
 		_mode_buttons.append(b)
 	_search = LineEdit.new()
-	_search.placeholder_text = "Search attacks, recipes or effects..."
+	_search.placeholder_text = "Search attacks, animations or sounds..."
 	_search.custom_minimum_size = Vector2(0, BUTTON_HEIGHT)
 	_search.add_theme_font_size_override("font_size", FONT_SIZE)
 	_search.text_changed.connect(func(_t): _fill())
@@ -154,10 +155,11 @@ func _fill() -> void:
 		var text := str(k)
 		if _mode == Mode.ATTACKS:
 			var info: Dictionary = vfx.attack_info(text)
-			var fx := str(info.get("fx", "?"))
-			if fx == "@type":
-				fx = "%s fallback" % info.get("type", "?")
-			text = "%s   ->   %s" % [k, fx]
+			text = "%s   ->   %s" % [k, str(info.get("anim", "?"))]
+		elif _mode == Mode.EFFECTS:
+			var n: int = vfx.anim_users(text).size()
+			if n > 0:
+				text = "%s   (%d attack%s)" % [k, n, "" if n == 1 else "s"]
 		if q != "" and not q in text.to_lower():
 			continue
 		_list.add_item(text)
@@ -193,19 +195,25 @@ func _show_info() -> void:
 			var info: Dictionary = vfx.attack_info(key)
 			recipe = vfx.recipe_by_name(key, str(info.get("type", "Colorless")), int(info.get("cost", 1)))
 			lines.append(key)
-			lines.append("Recipe: %s   (chosen by: %s)" % [recipe.get("_id", "?"), info.get("how", "?")])
+			lines.append("Animation: %s   (chosen by: %s)" % [recipe.get("anim", "?"), info.get("how", "?")])
 			lines.append("Main type: %s   Usual cost: %s   Damaging: %s" % [info.get("type", "?"), info.get("cost", "?"), "yes" if info.get("dmg", false) else "no"])
-			if info.has("by_type"):
-				lines.append("Per-type: %s" % JSON.stringify(info["by_type"]))
 			if info.has("status"):
 				lines.append("Then plays: %s" % ", ".join(info["status"]))
 			if info.get("bench", false):
 				lines.append("(This attack also damages the Bench.)")
 		Mode.EFFECTS:
 			recipe = vfx.recipe_by_id(key)
+			var pi: Dictionary = vfx.pack.info(key)
 			lines.append(key)
+			lines.append("%s   %d frames (%.2fs)   impact at frame %d%s   sheet: %s" % [pi.get("section", "?"), int(pi.get("frames", 0)),
+				float(pi.get("frames", 0)) / 20.0, int(pi.get("impact", 0)), "   (on itself)" if pi.get("self", false) else "",
+				pi.get("graphic", "-")])
+			var users: Array = vfx.anim_users(key)
+			if not users.is_empty():
+				lines.append("Used by: %s%s" % [", ".join(users.slice(0, 12)), " ..." if users.size() > 12 else ""])
+				lines.append("(Plays with the first one's element, reaction and sound.)")
 		Mode.STATUS:
-			lines.append(key + "  (overlay played when the condition lands)")
+			lines.append(key + "  (played when the condition lands)")
 		Mode.SOUNDS:
 			var si: Dictionary = vfx.sound_info(key)
 			lines.append(key)
@@ -215,17 +223,11 @@ func _show_info() -> void:
 		var snd := str(recipe.get("_sfx", recipe.get("sfx", "-")))
 		lines.append("Sound: %s%s" % [snd, "   (its own game move)" if recipe.has("_sfx") else ""])
 		lines.append("")
-		lines.append("Element: %s   Body: %s   Reaction: %s%s%s" % [recipe.get("element", "normal"), recipe.get("body", "none"),
-			recipe.get("react", "knock"), (" x%d" % int(recipe["hits"])) if recipe.has("hits") else "",
-			"   HEAVY" if str(recipe.get("power", "")) == "heavy" else ""])
-		if recipe.has("screen") or recipe.get("recoil", false):
-			lines.append("Screen: %s%s" % [JSON.stringify(recipe.get("screen", {})), "   + recoil" if recipe.get("recoil", false) else ""])
-		for s in recipe.get("steps", []):
-			var bits: Array = ["%s %s" % [s.get("at", "?"), s.get("fx", "")]]
-			for k in ["par", "count", "orient", "spin", "arc", "anchor", "hue", "hue_cycle", "tint", "loops", "delay"]:
-				if s.has(k):
-					bits.append("%s=%s" % [k, s[k]])
-			lines.append("  - " + "  ".join(bits))
+		lines.append("Element: %s   Reaction: %s%s%s%s" % [recipe.get("element", "normal"), recipe.get("react", "knock"),
+			(" x%d" % int(recipe["hits"])) if int(recipe.get("hits", 1)) > 1 else "",
+			"   HEAVY" if str(recipe.get("power", "")) == "heavy" else "", "   + recoil" if recipe.get("recoil", false) else ""])
+		for x in recipe.get("extras", []):
+			lines.append("  then: " + str(x))
 	_info.text = "\n".join(lines)
 
 

@@ -1417,7 +1417,9 @@ var DUEL_MID_Y       := DUEL_MID_Y_BASE
 const ACTIVE_COL_W   := 230.0
 const ACTIVE_CARD    := Vector2(265.0, 367.0)
 const DUEL_COL_ATTACH := 96.0
-const DUEL_COL_INFO   := 322.0
+## 2026-12-04 (user): 322 -> 290. The attack rows are only ACTION_PANEL_W (284) wide, so the column's spare 38px
+## sat between the attachment stacks and the buttons; it went to the centre (DUEL_COL_DIVIDE) instead.
+const DUEL_COL_INFO   := 290.0
 ## ISSUE #224: the attack rows are narrower than the info column they sit in, and
 ## ISSUE #217: they are pushed to the side of that column NEAREST the active
 ## Pokemon, which is what clears the attachment peek-stack out of their way.
@@ -1439,10 +1441,13 @@ const ATTACH_CAPTION_DY := 26.0     # how far above its row a caption sits
 const ATTACH_ENERGY_DY := ATTACH_CAPTION_DY
 const ATTACH_TOOL_DY   := 160.0 + ATTACH_CAPTION_DY
 ## ISSUE #240: attachment cards -10% (100x138 -> 90x124).
-const ATTACH_CARD_SIZE := Vector2(90.0, 124.0)
+## 2026-12-04: a touch smaller again (90x124 -> 84x116) to make room for the wider centre.
+const ATTACH_CARD_SIZE := Vector2(84.0, 116.0)
 ## How wide an attachment caption may run before it ellipsises.
 const ATTACH_CAPTION_W := 150.0
-const DUEL_COL_DIVIDE := 88.0
+## 2026-12-04 (user, Gen 9 attack animations): 88 -> 232 (+64 of it from the info columns). The two actives sit 80px further apart so the
+## attack animations have room to travel between them (144px more); everything beside them moves out to the edges.
+const DUEL_COL_DIVIDE := 232.0
 const DUEL_GAP        := 10.5
 
 ## Top and bottom bar furniture.
@@ -1465,11 +1470,13 @@ var OPP_HAND_W       := OPP_HAND_W_BASE
 ## to be in the header's top-right corner, ISSUE #267): the OPPONENT's slot above the
 ## top divider rule and YOURS below the bottom one, with the "Your / Their turn" label
 ## between. A Stadium is shown in the slot of whoever played it. TWEAKABLE.
-const STADIUM_SIZE   := Vector2(48.0, 66.0)
+## 2026-12-04: 48x66 -> 72x99 in the wider centre column; with STADIUM_RULE_GAP 18 the slots line up exactly
+## with the top and bottom edges of the active cards.
+const STADIUM_SIZE   := Vector2(72.0, 99.0)
 ## Gap between a divider rule and its stadium slot. Wide enough on the bottom side for
 ## your "Stadium" caption to sit between the rule and the slot; the top uses the same
 ## gap so the pair stays symmetric about the turn label.
-const STADIUM_RULE_GAP := 30.0
+const STADIUM_RULE_GAP := 18.0
 const STADIUM_CAPTION_GAP := 4.0   # caption bottom -> slot top
 const STADIUM_CAPTION_W := 120.0   # centred on the column; wider than the text needs
 
@@ -2321,7 +2328,7 @@ func _place_stadium_slots(mid_x: float) -> void:
 
 	var stadium := get_node_or_null("CARD_COLLECTIONS/stadium_card")
 	if stadium is Control:
-		# Clickable: at 48x66 the card is unreadable, so pressing it opens a full
+		# Clickable: at slot size the card is unreadable, so pressing it opens a full
 		# view with any activatable ability as a button — the same shape the bench
 		# power buttons use.
 		(stadium as Control).mouse_filter = Control.MOUSE_FILTER_STOP
@@ -2587,8 +2594,8 @@ var _issue517_logged := false
 const BENCH_POWER_FONT := 13
 
 ## The stadium reader opened by clicking the header slot.
-const STADIUM_DETAIL_SIZE := Vector2(400.0, 550.0)
-const STADIUM_DETAIL_Y_BASE := 210.0
+const STADIUM_DETAIL_SIZE := Vector2(440.0, 605.0)   # 2026-12-04: +10% (400x550)
+const STADIUM_DETAIL_Y_BASE := 190.0
 var STADIUM_DETAIL_Y      := STADIUM_DETAIL_Y_BASE
 const STADIUM_OVERLAY_Z   := 300
 
@@ -3880,8 +3887,10 @@ func display_active_pokemon_energies(is_opponent: bool = false) -> void:
 ## y (326..645) that band is completely empty - the rail's own occupants sit at
 ## y 132..239 and y 690..767. 160px was throwing away roughly twice as much free
 ## space as it was using, which is exactly what the retest said.
-const ATTACH_STACK_SPAN := 300.0
-const ATTACH_STACK_STEP := 80.0
+## 2026-12-04: 300 -> 246 and step 80 -> 66 - the duel row is 80px wider, so the stacks have that much less
+## band to fan into before the screen edge.
+const ATTACH_STACK_SPAN := 246.0
+const ATTACH_STACK_STEP := 66.0
 
 func _stack_offset(count: int, card_width: float) -> float:
 	if count <= 1:
