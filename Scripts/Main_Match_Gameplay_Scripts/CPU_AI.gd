@@ -73,10 +73,12 @@ func opponent_start_turn_checks() -> void:
 		return
 	# OLD ISSUE 309: Trainer locks now lift at the END of the locked side's turn (Trainer_Effects.tick_trainer_lock)
 	main.turn_number += 1
+	main._refresh_turn_divider()   # 2026-12-04: the turn number is on the divider label now
 	await main.turn_label_gap()   # ISSUE #369
 	if main._should_bail(): return
 	# ISSUE #282: the mirror of the player's "Start turn" - down out of the "Opponent" caption.
-	main.show_floating_label("Start turn", main._turn_float_anchor(true), Color.WHITE, false)
+	# 2026-12-04 (user): the Start / End turn floating labels are off - the divider label says whose turn it is.
+	#main.show_floating_label("Start turn", main._turn_float_anchor(true), Color.WHITE, false)
 	print("OPPONENT'S TURN START. TURN NUMBER IS ", main.turn_number)
 	await get_tree().create_timer(GameState.match_time(0.5)).timeout
 	if main._should_bail(): return

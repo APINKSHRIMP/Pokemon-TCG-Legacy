@@ -779,12 +779,13 @@ static func make_meter(value: float, maximum: float, width: float) -> Control:
 ## `bench` picks the smaller block size used under a benched Pokemon.
 static func make_damage_counters(current_hp: int, max_hp: int, bench: bool = false, bonus_hp: int = 0) -> HBoxContainer:
 	var ui := _ui()
+	# 2026-12-04: every block is a CIRCLE now, so it is square - the width decides both sides.
 	var bw: float = ui.m("dmg_bench_w" if bench else "dmg_active_w")
-	var bh: float = ui.m("dmg_bench_h" if bench else "dmg_active_h")
 	var gap: int = ui.mi("dmg_bench_gap" if bench else "dmg_active_gap")
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", gap)
+	row.set_meta(HP_BENCH_META, bench)
 
 	var total: int = int(ceil(maxf(float(max_hp), 0.0) / 10.0))
 	# Ceil the DAMAGE, not the remaining HP: a Pokemon on 5 of 50 has taken 45,
@@ -793,38 +794,71 @@ static func make_damage_counters(current_hp: int, max_hp: int, bench: bool = fal
 	var damage: int = maxi(max_hp - current_hp, 0)
 	var damaged: int = mini(int(ceil(float(damage) / 10.0)), total)
 	# ISSUE #548: HP granted by an effect (Rocket's Hideout, Energy Root, a +HP match rule) is the
-	# LAST blocks of the row, drawn in their own tint full or empty, so damage eats the bonus first.
+	# LAST blocks of the row, drawn in their own tint, so damage eats the bonus first.
 	var bonus_blocks: int = clampi(int(floor(float(maxi(bonus_hp, 0)) / 10.0)), 0, total)
 	row.set_meta(HP_BONUS_META, bonus_blocks)
 	if bonus_blocks > 0:
 		print("ISSUE #548 FIX ACTIVE: ", bonus_blocks, " bonus HP block(s) tinted")
 
 	for i in total:
-		var block := Panel.new()
-		block.custom_minimum_size = Vector2(bw, bh)
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = hp_block_colour(i, total, i >= (total - damaged), bonus_blocks)
-		sb.set_corner_radius_all(2)
-		sb.anti_aliasing = true
-		block.add_theme_stylebox_override("panel", sb)
+		var block := HPPip.new()
+		block.custom_minimum_size = Vector2(bw, bw)
+		block.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		block.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		paint_hp_block(block, i, total, i >= (total - damaged), bonus_blocks, bench)
 		row.add_child(block)
 
+	if not bench:
+		row.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.tooltip_text = "Pale circles: HP left.
+Red circles: damage counters - 10 damage each."
 	return row
 
 
-## ISSUE #548: HP block colours. TWEAKABLE. Base fill is a touch less blue than the theme's "good" so
-## the bonus fill (bluish cyan-green) reads as different; an emptied bonus block has its own tint too.
-const HP_FILL := Color("72D88E")
-const HP_BONUS_FILL := Color("4FD9C6")
-const HP_BONUS_EMPTY := Color(0.31, 0.85, 0.78, 0.26)
+## 2026-12-04: ONE BLOCK'S LOOK, built or repainted (the HP-loss animation repaints them one at a time).
+##
+## Both states are the same circle, so the row reads as one set of tokens - but HP LEFT is a pale, see-through
+## "glass" circle and a DAMAGE COUNTER is a solid, saturated red one. The damage is the thing that is drawn as a
+## solid object, which is the right way round: the old look (bright green full, faint empty) read as "the green
+## ones are the counters".
+static func paint_hp_block(block: Panel, i: int, total: int, is_damaged: bool, bonus_blocks: int = 0,
+		bench: bool = false) -> void:
+	var fill: Color = hp_block_colour(i, total, is_damaged, bonus_blocks)
+	var rim: Color = DMG_RIM
+	if not is_damaged:
+		rim = Color(HP_BONUS_FILL if i >= total - bonus_blocks else HP_FILL, HP_GLASS_RIM_ALPHA)
+	# The rim is a fixed SHARE of the circle, so a bench circle's rim is as thin, relatively, as an Active one's.
+	var rim_w: float = maxf(block.custom_minimum_size.x * HP_RIM_FRAC, 0.4)
+	if block is HPPip:
+		(block as HPPip).set_look(fill, rim, rim_w)
+		return
+	# Any plain Panel handed in still gets a circle-ish box.
+	var sb := StyleBoxFlat.new()
+	sb.anti_aliasing = true
+	sb.set_corner_radius_all(int(floor(block.custom_minimum_size.x * 0.5)))
+	sb.bg_color = fill
+	block.add_theme_stylebox_override("panel", sb)
+
+
+## ISSUE #548 / 2026-12-04 -- TWEAKABLE: the HP and damage-counter circles. HP left is the tint at
+## HP_GLASS_ALPHA with a rim at HP_GLASS_RIM_ALPHA; bonus HP (Rocket's Hideout, Energy Root...) uses its own
+## cyan tint the same way. A damage counter is DMG_FILL, fully opaque, with a darker DMG_RIM.
+const HP_FILL := Color("98DDAB")         # pale green, a touch of saturation
+const HP_BONUS_FILL := Color("9FDCD5")   # pale cyan for effect-granted HP
+const HP_GLASS_ALPHA := 0.26
+const HP_GLASS_RIM_ALPHA := 0.75
+const HP_RIM_FRAC := 0.075              # rim thickness as a share of the circle's diameter (1.5px on an Active)
+const DMG_FILL := Color("E8382B", 0.9)   # saturated red, a hair see-through
+const DMG_RIM := Color("9E1C14")
 const HP_BONUS_META := "hp_bonus_blocks"
+const HP_BENCH_META := "hp_bench"
 
 ## The fill of block `i` in a row of `total` whose last `bonus_blocks` are effect-granted HP.
 static func hp_block_colour(i: int, total: int, is_damaged: bool, bonus_blocks: int = 0) -> Color:
-	var is_bonus: bool = i >= total - bonus_blocks
+	# 2026-12-04: damage is a damage counter whatever HP it ate - bonus HP included.
 	if is_damaged:
-		return HP_BONUS_EMPTY if is_bonus else _ui().col_a("accent_2", 0.30)
-	return HP_BONUS_FILL if is_bonus else HP_FILL
+		return DMG_FILL
+	return Color(HP_BONUS_FILL if i >= total - bonus_blocks else HP_FILL, HP_GLASS_ALPHA)
 
 
 ## Lifts a shop item off the screen with a drop shadow.

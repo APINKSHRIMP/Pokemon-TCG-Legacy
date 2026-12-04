@@ -1170,10 +1170,11 @@ func display_hand_cards_array(hand: Array, hand_container, card_size: Vector2, f
 	# The two hands on the bars take the width their boxes actually have, which grows
 	# on a wider screen - so more cards sit side by side before they start to overlap.
 	if hand_container == player_hand_container or hand_container == opponent_hand_container:
-		var box_w: float = PLAYER_HAND_W if hand_container == player_hand_container else OPP_HAND_W - 20.0
-		max_hand_width = maxf(max_hand_width, box_w)
-		var fits: int = int(floor((box_w + HAND_SEPARATION) / maxf(card_size.x + HAND_SEPARATION, 1.0)))
-		max_before_overlap = maxi(max_before_overlap, fits)
+		var box_w: float = PLAYER_HAND_W if hand_container == player_hand_container else OPP_HAND_W
+		# 2026-12-04 (board overhaul): the box IS the cap - both hands are boxed in by the corners now, so the
+		# row overlaps as soon as it would outgrow its box (it used to take the larger of the two).
+		max_hand_width = box_w
+		max_before_overlap = maxi(int(floor((box_w + HAND_SEPARATION) / maxf(card_size.x + HAND_SEPARATION, 1.0))), 1)
 
 	if hand_container is HBoxContainer:
 		var is_inside_scroller = hand_container.get_parent() is ScrollContainer
@@ -1311,12 +1312,17 @@ var RIGHT_RAIL_X     := 1920.0 - RAIL_PAD - RAIL_W
 const PILE_SIZE      := Vector2(77.0, 107.0)
 ## ISSUE #221: 13 -> 24. The deck and the discard were nearly touching.
 const PILE_GAP       := 24.0
-const PILE_TOP_Y     := 132.0    # opponent's, in the left rail
+## 2026-12-04 (board overhaul): the bars are gone, so the opponent's piles sit in the TOP-LEFT corner and yours
+## in the BOTTOM-RIGHT, each PILE_EDGE_Y off its screen edge (the caption rides 26px above).
+const PILE_EDGE_Y    := 30.0
+## How far above a pile / prize row / the opponent's hand its caption sits.
+const RAIL_CAPTION_DY := 26.0
+const PILE_TOP_Y     := PILE_EDGE_Y
 ## ISSUE #262: yours drop to just above the footer, matching the bench. Derived
 ## from the footer so the two stay in step: pile bottom sits PILE_FOOT_GAP above
 ## the 162px match footer, and its caption rides 26px above the pile.
 const PILE_FOOT_GAP  := 5.0
-var PILE_BOT_Y       := 1080.0 - BOARD_BOT_H - PILE_FOOT_GAP - PILE_SIZE.y
+var PILE_BOT_Y       := 1080.0 - PILE_FOOT_GAP - PILE_SIZE.y
 
 ## Prize cards: 3 x 2 of the owner's sleeve. Taken ones stay in place, greyed -
 ## the count is spatial.
@@ -1350,14 +1356,14 @@ const PRIZE_EDGE_PAD := 8.0
 const PRIZE_COLUMNS  := 6   # ISSUE #261: one row, filled left to right
 ## How visible a taken prize's empty slot is.
 const PRIZE_TAKEN_ALPHA := 0.45
-const PRIZE_TOP_Y    := 132.0    # opponent's, in the right rail
+const PRIZE_TOP_Y    := PILE_EDGE_Y    # 2026-12-04: opponent's, top-right corner, level with their piles
 ## ISSUE #261 (retest): YOURS DROP TO THE FOOTER. At a fixed 690 the block sat
 ## mid-rail with 130px of dead field under it, while the opponent's was flush with
 ## the top of the screen - the two were not the mirror image they read as. Derived
 ## from the footer exactly like PILE_BOT_Y beside it, so a change to either the
 ## footer height or the card size keeps the gap.
 const PRIZE_FOOT_GAP := 5.0
-var PRIZE_BOT_Y      := 1080.0 - BOARD_BOT_H - PRIZE_FOOT_GAP - PRIZE_SIZE.y
+var PRIZE_BOT_Y      := 1080.0 - PRIZE_FOOT_GAP - PRIZE_SIZE.y   # 2026-12-04: yours, bottom-left corner
 ## ISSUE #248: how far each side's whole column - active card, HP, damage
 ## counters, status icons, action rows and attachment stacks - moves OUTWARD from
 ## the centre line. It buys clearance from the bench rows above and below, whose
@@ -1393,7 +1399,8 @@ const BENCH_GAP      := 22
 ## counters; BENCH_ROW_H is that plus room for a bench power button.
 const BENCH_ROW_H    := BENCH_CARD.y + 44.0
 ## ISSUE #260: +10.
-const OPP_BENCH_Y    := 116.0
+## 2026-12-04: 116 -> 52. Still leaves room above the cards for ~4 attached cards' peek stack.
+const OPP_BENCH_Y    := 52.0
 var PLAYER_BENCH_Y   := 1080.0 - BOARD_BOT_H - 5.0 - BENCH_ROW_H
 
 ## The duel row. Seven columns; see the diagram above. You are on the LEFT.
@@ -1401,7 +1408,7 @@ var PLAYER_BENCH_Y   := 1080.0 - BOARD_BOT_H - 5.0 - BENCH_ROW_H
 ## their cards (dmg_bench_drop) and the top of the active card was landing on
 ## them. There is spare field under the actives, so the whole duel row drops 16px
 ## rather than the counters moving up into the card art.
-const DUEL_MID_Y_BASE := 486.0
+const DUEL_MID_Y_BASE := 462.0   # 2026-12-04: 486 -> 462 with the opponent's bench raised
 ## On a taller screen it moves down by half the extra height, staying centred in the field.
 var DUEL_MID_Y       := DUEL_MID_Y_BASE
 ## ISSUE #268: THE CARD IS BIGGER THAN ITS COLUMN, ON PURPOSE.
@@ -1414,8 +1421,9 @@ var DUEL_MID_Y       := DUEL_MID_Y_BASE
 ## expanding OUTWARD across its own attack buttons, which is the opposite of what
 ## was asked. The extra 35px per side comes out of the 88px divider column and the
 ## widened DUEL_SIDE_SHIFT, leaving ~79px of clear centre for the turn divider.
-const ACTIVE_COL_W   := 230.0
-const ACTIVE_CARD    := Vector2(265.0, 367.0)
+## 2026-12-04 (board overhaul): 230/265x367 -> 265/300x415 - the space the corners gave back.
+const ACTIVE_COL_W   := 265.0
+const ACTIVE_CARD    := Vector2(300.0, 415.0)
 const DUEL_COL_ATTACH := 96.0
 ## 2026-12-04 (user): 322 -> 290. The attack rows are only ACTION_PANEL_W (284) wide, so the column's spare 38px
 ## sat between the attachment stacks and the buttons; it went to the centre (DUEL_COL_DIVIDE) instead.
@@ -1439,15 +1447,17 @@ const ATTACH_CAPTION_DY := 26.0     # how far above its row a caption sits
 ## with the top of the active card. It was the row that lined up, which put the
 ## caption 26px above the card and left it floating against the field.
 const ATTACH_ENERGY_DY := ATTACH_CAPTION_DY
-const ATTACH_TOOL_DY   := 160.0 + ATTACH_CAPTION_DY
+const ATTACH_TOOL_DY   := 180.0 + ATTACH_CAPTION_DY   # 2026-12-04: 160 -> 180 for the taller card
 ## ISSUE #240: attachment cards -10% (100x138 -> 90x124).
 ## 2026-12-04: a touch smaller again (90x124 -> 84x116) to make room for the wider centre.
-const ATTACH_CARD_SIZE := Vector2(84.0, 116.0)
+## 2026-12-04 (board overhaul): 84x116 -> 80x110 for the bigger actives.
+const ATTACH_CARD_SIZE := Vector2(80.0, 110.0)
 ## How wide an attachment caption may run before it ellipsises.
 const ATTACH_CAPTION_W := 150.0
 ## 2026-12-04 (user, Gen 9 attack animations): 88 -> 232 (+64 of it from the info columns). The two actives sit 80px further apart so the
 ## attack animations have room to travel between them (144px more); everything beside them moves out to the edges.
-const DUEL_COL_DIVIDE := 232.0
+## 2026-12-04 (board overhaul): 232 -> 243.
+const DUEL_COL_DIVIDE := 243.0
 const DUEL_GAP        := 10.5
 
 ## Top and bottom bar furniture.
@@ -1459,24 +1469,29 @@ var PLAYER_HAND_Y    := PLAYER_HAND_Y_BASE
 ## 270px left of the screen centre, which is the "might as well be central".
 ## On a wider screen the box takes ALL the extra width, so more cards fit before
 ## they start to overlap (display_hand_cards_array reads it).
-const PLAYER_HAND_W_BASE := 1300.0
-var PLAYER_HAND_W    := PLAYER_HAND_W_BASE
-var PLAYER_HAND_X    := (1920.0 - PLAYER_HAND_W) * 0.5
+## 2026-12-04 (board overhaul): CAPPED. The hand runs from HAND_PRIZE_GAP past the right end of your prizes to the
+## same distance from the right edge of the screen, so cards start overlapping before they reach the prizes.
+const HAND_PRIZE_GAP := 20.0
+var PLAYER_HAND_W    := 984.0
+var PLAYER_HAND_X    := 468.0
 ## The opponent's fan is centred on its own box the same way. It takes HALF the
 ## extra width - it runs from the top-left corner towards the turn chip in the middle.
-const OPP_HAND_W_BASE := 420.0
-var OPP_HAND_W       := OPP_HAND_W_BASE
+## 2026-12-04 (board overhaul): the opponent's fan sits right of their piles and runs to OPP_HAND_BENCH_GAP short
+## of their bench.
+const OPP_HAND_BENCH_GAP := 20.0
+var OPP_HAND_W       := 396.0
 ## The stadium sits in the centre column between the two Active Pokemon now (it used
 ## to be in the header's top-right corner, ISSUE #267): the OPPONENT's slot above the
 ## top divider rule and YOURS below the bottom one, with the "Your / Their turn" label
 ## between. A Stadium is shown in the slot of whoever played it. TWEAKABLE.
 ## 2026-12-04: 48x66 -> 72x99 in the wider centre column; with STADIUM_RULE_GAP 18 the slots line up exactly
 ## with the top and bottom edges of the active cards.
-const STADIUM_SIZE   := Vector2(72.0, 99.0)
+const STADIUM_SIZE   := Vector2(80.0, 110.0)   # 2026-12-04: 72x99 -> 80x110
 ## Gap between a divider rule and its stadium slot. Wide enough on the bottom side for
 ## your "Stadium" caption to sit between the rule and the slot; the top uses the same
 ## gap so the pair stays symmetric about the turn label.
-const STADIUM_RULE_GAP := 18.0
+## 2026-12-04: 18 -> 31.5 so the slots stay flush with the (taller) active cards' top and bottom edges.
+const STADIUM_RULE_GAP := 31.5
 const STADIUM_CAPTION_GAP := 4.0   # caption bottom -> slot top
 const STADIUM_CAPTION_W := 120.0   # centred on the column; wider than the text needs
 
@@ -1491,14 +1506,15 @@ const OPP_HAND_CARD  := Vector2(52.0, 73.0)
 ## is a derivation, not a number: whatever the card grows to, the header height
 ## left over is split evenly above and below it. A hardcoded 20 is what made
 ## every previous size step run out of room at the bottom of the 92px bar.
-const OPP_HAND_Y     := (BOARD_TOP_H - OPP_HAND_CARD.y) * 0.5
+const OPP_HAND_Y     := PILE_EDGE_Y   # 2026-12-04: top-aligned with their piles
 ## ISSUE #259 (retest): TOP LEFT, not top right. The fan is left-anchored inside
 ## its box and the box starts at HAND_X, so the first sleeve sits in the corner of
 ## the header and every card drawn after it is added to the RIGHT of the last -
 ## nothing already on screen ever moves. The right-hand corner belongs to the
 ## stadium slot and its caption (#266), which is why the fan was put there in the
 ## first place; it is out of their way entirely now.
-const OPP_HAND_X     := HAND_X
+## 2026-12-04: right of the opponent's piles (left rail pile row + PILE_GAP).
+const OPP_HAND_X     := LEFT_RAIL_X + (RAIL_W - PILE_SIZE.x * 2.0 - PILE_GAP) * 0.5 + PILE_SIZE.x * 2.0 + PILE_GAP * 2.0
 
 
 ## Sets every screen-dependent board value from the live canvas size. See the
@@ -1508,14 +1524,17 @@ func _compute_board_metrics() -> void:
 	var extra: Vector2 = UIKit.screen_extra()
 	FIELD_BOT = s.y - BOARD_BOT_H
 	RIGHT_RAIL_X = s.x - RAIL_PAD - RAIL_W
-	PILE_BOT_Y = s.y - BOARD_BOT_H - PILE_FOOT_GAP - PILE_SIZE.y
-	PRIZE_BOT_Y = s.y - BOARD_BOT_H - PRIZE_FOOT_GAP - PRIZE_SIZE.y
+	PILE_BOT_Y = s.y - PILE_FOOT_GAP - PILE_SIZE.y
+	PRIZE_BOT_Y = s.y - PRIZE_FOOT_GAP - PRIZE_SIZE.y
 	PLAYER_BENCH_Y = s.y - BOARD_BOT_H - 5.0 - BENCH_ROW_H
 	DUEL_MID_Y = DUEL_MID_Y_BASE + extra.y * 0.5
 	PLAYER_HAND_Y = PLAYER_HAND_Y_BASE + extra.y
-	PLAYER_HAND_W = PLAYER_HAND_W_BASE + extra.x
-	PLAYER_HAND_X = (s.x - PLAYER_HAND_W) * 0.5
-	OPP_HAND_W = OPP_HAND_W_BASE + extra.x * 0.5
+	# 2026-12-04: the hand starts HAND_PRIZE_GAP past your prizes' right end and stops as far from the right edge.
+	var prize_row_w := PRIZE_SIZE.x * float(PRIZE_COLUMNS) + PRIZE_GAP * float(PRIZE_COLUMNS - 1)
+	PLAYER_HAND_X = maxf(LEFT_RAIL_X + (RAIL_W - prize_row_w) * 0.5, PRIZE_EDGE_PAD) + prize_row_w + HAND_PRIZE_GAP
+	PLAYER_HAND_W = s.x - PLAYER_HAND_X * 2.0
+	var bench_x := (s.x - (BENCH_CARD.x * 5.0 + float(BENCH_GAP) * 4.0)) * 0.5
+	OPP_HAND_W = bench_x - OPP_HAND_BENCH_GAP - OPP_HAND_X
 	STADIUM_DETAIL_Y = STADIUM_DETAIL_Y_BASE + extra.y * 0.5
 	SELECT_ROW_RIGHT = s.x - 20.0
 	SELECT_ROW_MAX_W = s.x - 60.0
@@ -1899,15 +1918,17 @@ func _place_duel_row() -> void:
 	_set_rect($"ACTIVE_POKEMON/PLAYER/player_active_pokemon_hp_container",
 		Vector2(you_col_x, active_y), Vector2(ACTION_PANEL_W, 60.0))
 	_set_rect($"ACTIVE_POKEMON/PLAYER/player_active_pokemon_status_container",
-		Vector2(you_col_x, active_y + 76.0), Vector2(ACTION_PANEL_W, 60.0))
+		Vector2(you_col_x, active_y + STATUS_ROW_DY), Vector2(ACTION_PANEL_W, 60.0))
 	_set_rect($"ACTIVE_POKEMON/OPPONENT/opponent_active_pokemon_hp_container",
 		Vector2(opp_info_x, active_y), Vector2(ACTION_PANEL_W, 60.0))
 	_set_rect($"ACTIVE_POKEMON/OPPONENT/opponent_active_pokemon_status_container",
-		Vector2(opp_info_x, active_y + 76.0), Vector2(ACTION_PANEL_W, 60.0))
+		Vector2(opp_info_x, active_y + STATUS_ROW_DY), Vector2(ACTION_PANEL_W, 60.0))
 
 	# The action panels sit under the HP and status rows, filling the rest of the
 	# info column. They have room to grow downward and scroll past that.
-	var panel_top := active_y + ACTION_PANEL_TOP
+	# 2026-12-04: with the rows tucked STATUS_ROW_GAP under the status icons there is no room for the "Attacks"
+	# board label, so while board labels are on the rows drop by the caption's height.
+	var panel_top := active_y + ACTION_PANEL_TOP 		+ ((TUT_CAPTION_H + TUT_ATTACKS_GAP) if _board_labels_on else 0.0)
 	# ISSUE #248: THE COLUMN WAS SHORTER THAN THE ROWS IT PROMISES TO SHOW.
 	#
 	# ACTION_MAX_ROWS was 5, and five 44px rows with four 6px gaps need 244px - but
@@ -1925,6 +1946,7 @@ func _place_duel_row() -> void:
 		Vector2(ACTION_PANEL_W, panel_h))
 	_opp_action_panel = _make_action_holder(_opp_action_panel, Vector2(opp_info_x, panel_top),
 		Vector2(ACTION_PANEL_W, panel_h))
+	_place_end_turn_row()
 
 
 ## ISSUE #240: one caption over an attachment row.
@@ -1968,8 +1990,7 @@ func _add_attach_caption(text: String, row_x: float, row_y: float, is_opponent: 
 
 ## TWEAKABLE -- board label placement.
 const TUT_ATTACKS_GAP      := 4.0    # px between the "Attacks" caption and the top action row
-const TUT_OPP_HAND_SHIFT   := 170.0  # the opponent's hand moves this far right for its caption
-const TUT_HAND_LABEL_GAP   := 4.0    # px between "Your hand" and the footer
+const TUT_HAND_LABEL_GAP   := 4.0    # px between "Your hand" and the top of the hand
 const TUT_BENCH_LABEL_GAP  := 2.0    # px between a bench caption and its bench row
 const TUT_CAPTION_H        := 22.0
 
@@ -1984,17 +2005,27 @@ func _apply_board_labels() -> void:
 ## Re-reads the Options row and shows / hides every caption to match. Called at match
 ## start and again when the in-match options overlay closes.
 func refresh_board_labels() -> void:
+	var was_on := _board_labels_on
 	_board_labels_on = GameState.board_labels_on()
+	# 2026-12-04: the action rows make room for "Attacks" only while it is shown, so a change re-lays them.
+	if was_on != _board_labels_on and _player_action_panel != null:
+		_place_duel_row()
+		_place_attacks_captions()
 	var board_up: bool = not card_selection_mode_enabled and not _card_showcase_active
 	for cap in _attach_captions:
 		if cap != null and is_instance_valid(cap):
 			cap.visible = _board_labels_on and board_up
-	# The opponent's fan moves right only while its caption is there to make room for.
-	opponent_hand_container.position.x = OPP_HAND_X + (TUT_OPP_HAND_SHIFT if _board_labels_on else 0.0)
+	# 2026-12-04: the opponent's fan no longer moves for its caption - the caption sits above it.
+	opponent_hand_container.position.x = OPP_HAND_X
 
 
 func _build_board_labels() -> void:
-	# "Attacks", centred over each action panel, just above its first row.
+	_place_attacks_captions()
+	_build_hand_and_bench_labels()
+
+
+## "Attacks", centred over each action panel, just above its first row (also re-run when the panels move).
+func _place_attacks_captions() -> void:
 	var panel_keys := ["attacks_you", "attacks_opp"]
 	var panels := [_player_action_panel, _opp_action_panel]
 	for i in panels.size():
@@ -2005,15 +2036,18 @@ func _build_board_labels() -> void:
 			Vector2(panel.position.x, panel.position.y - TUT_CAPTION_H - TUT_ATTACKS_GAP),
 			panel.size.x, HORIZONTAL_ALIGNMENT_CENTER, "field_mute", false, panel_keys[i])
 
-	# "Opponent's hand" where the fan started; the fan moves right to make room.
-	_add_tutorial_caption("Opponent's hand",
-		Vector2(OPP_HAND_X, OPP_HAND_Y + (OPP_HAND_CARD.y - TUT_CAPTION_H) * 0.5),
-		TUT_OPP_HAND_SHIFT - 10.0, HORIZONTAL_ALIGNMENT_LEFT, "chrome_fg", true, "opp_hand")
 
-	# "Your hand", just above the footer, over the middle of the hand.
+func _build_hand_and_bench_labels() -> void:
+	# "Opponent's hand" above their fan, in line with the "Opponent" pile caption beside it.
+	_add_tutorial_caption("Opponent's hand",
+		Vector2(OPP_HAND_X, OPP_HAND_Y - RAIL_CAPTION_DY),
+		OPP_HAND_W, HORIZONTAL_ALIGNMENT_LEFT, "field_mute", true, "opp_hand")
+
+	# "Your hand", just above the hand at its LEFT end (2026-12-04): centred, it sat under the middle bench
+	# slot's Power button, which hangs down to the top of the hand.
 	_add_tutorial_caption("Your hand",
-		Vector2(PLAYER_HAND_X, UIKit.screen_h() - BOARD_BOT_H - TUT_CAPTION_H - TUT_HAND_LABEL_GAP),
-		PLAYER_HAND_W, HORIZONTAL_ALIGNMENT_CENTER, "field_mute", false, "your_hand")
+		Vector2(PLAYER_HAND_X, PLAYER_HAND_Y - TUT_CAPTION_H - TUT_HAND_LABEL_GAP),
+		PLAYER_HAND_W, HORIZONTAL_ALIGNMENT_LEFT, "field_mute", false, "your_hand")
 
 	# The benches: over the middle slot, drawn above whatever is attached there.
 	var row_w := BENCH_CARD.x * 5.0 + float(BENCH_GAP) * 4.0
@@ -2093,14 +2127,14 @@ func _place_rails() -> void:
 	# ISSUE #261 (retest): the two prize captions take PRIZE_LABEL_SCALE, so the
 	# heading shrinks by the same 20% the cards did and the block stays one object.
 	_place_rail_label($"SCREEN_LABELS/OPPONENT/opponent_prize_cards_label",
-		"Opponent's prizes", opp_prize_x, PRIZE_TOP_Y - 26.0, prize_row_w,
+		"Opponent's prizes", opp_prize_x, PRIZE_TOP_Y - RAIL_CAPTION_DY, prize_row_w,
 		PRIZE_LABEL_SCALE)   # ISSUE #252
 	_place_rail_label($"SCREEN_LABELS/PLAYER/player_prize_cards_label",
-		"Your prizes", you_prize_x, PRIZE_BOT_Y - 26.0, prize_row_w, PRIZE_LABEL_SCALE)
+		"Your prizes", you_prize_x, PRIZE_BOT_Y - RAIL_CAPTION_DY, prize_row_w, PRIZE_LABEL_SCALE)
 	_place_rail_label($"SCREEN_LABELS/OPPONENT/opponent_bench_cards_label",
-		"Opponent", LEFT_RAIL_X, PILE_TOP_Y - 26.0)
+		"Opponent", LEFT_RAIL_X, PILE_TOP_Y - RAIL_CAPTION_DY)
 	_place_rail_label($"SCREEN_LABELS/PLAYER/player_bench_cards_label",
-		"You", RIGHT_RAIL_X, PILE_BOT_Y - 26.0)
+		"You", RIGHT_RAIL_X, PILE_BOT_Y - RAIL_CAPTION_DY)
 
 
 func _place_rail_label(lbl: Label, text: String, x: float, y: float, w: float = RAIL_W,
@@ -2213,8 +2247,7 @@ func _place_bars() -> void:
 		var end_turn := main_buttons_container.get_node_or_null("button_main_endturn")
 		if end_turn is Button:
 			_end_turn_btn = end_turn as Button
-			_end_turn_btn.text = "End turn"
-			UIKit.adopt_button(_end_turn_btn, _board_footer.right, "primary")
+			_setup_end_turn_row()
 
 
 ## The big instruction and its hint, used by every selection and target screen.
@@ -2374,21 +2407,16 @@ func _refresh_turn_divider() -> void:
 	if _turn_divider_label == null or not is_instance_valid(_turn_divider_label):
 		return
 	var theirs := opponents_turn_active
+	# 2026-12-04 (board overhaul): the turn number rides on the label ("Your / turn 6"); the top-bar chip is gone.
 	UIKit.set_label(_turn_divider_label, "small_label",
-		TURN_LABEL_THEIRS if theirs else TURN_LABEL_YOURS,
+		(TURN_LABEL_THEIRS if theirs else TURN_LABEL_YOURS) + " %d" % maxi(turn_number, 1),
 		"accent_2" if theirs else "accent")
 
 
-## The "Turn 6" chip in the top bar.
+## Was the "Turn 6" chip in the top bar. 2026-12-04: the chip is gone and the number is on the divider label,
+## so every caller that bumped the chip now just repaints that label.
 func _refresh_turn_chip() -> void:
-	if _turn_chip_holder == null or not is_instance_valid(_turn_chip_holder):
-		return
-	if _turn_chip != null and is_instance_valid(_turn_chip):
-		_turn_chip.queue_free()
-	_turn_chip = UIKit.make_chip("Turn %d" % maxi(turn_number, 1), "on_chrome")
-	# ISSUE #213: a rebuilt chip must not reappear over a selection screen.
-	_turn_chip.visible = not card_selection_mode_enabled
-	_turn_chip_holder.add_child(_turn_chip)
+	_refresh_turn_divider()
 
 
 ## Opens the stadium reader. Called from the top-right slot.
@@ -2513,6 +2541,72 @@ func _make_action_holder(existing: Control, pos: Vector2, holder_size: Vector2) 
 	return holder
 
 
+## 2026-12-04 (board overhaul): END TURN LIVES UNDER YOUR ACTION ROWS, not in the footer.
+##
+## It is still the scene's own button (every enable / visible / pressed hook keeps working), lifted out of the
+## footer onto the board and skinned as an action row - but a PILL with a filled "good" face and an uppercase
+## label, so it never reads as a fifth attack. It sits END_TURN_GAP below the last row (Retreat, or the last
+## Metronome copy row), so the extra space is what stops a slip off Retreat from ending the turn.
+const END_TURN_GAP := 16.0      # TWEAKABLE: px between the last action row and End Turn
+const END_TURN_BORDER := 2      # TWEAKABLE: its border is heavier than an action row's 1px
+const END_TURN_FILL := 0.16     # TWEAKABLE: "good" fill alpha (hover END_TURN_FILL_HOVER)
+const END_TURN_FILL_HOVER := 0.30
+var _end_turn_col: Control = null   # the last rendered column of your action rows
+
+func _setup_end_turn_row() -> void:
+	if _end_turn_btn.get_parent() != null:
+		_end_turn_btn.get_parent().remove_child(_end_turn_btn)
+	add_child(_end_turn_btn)
+	_end_turn_btn.theme = null
+	_end_turn_btn.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_end_turn_btn.custom_minimum_size = Vector2.ZERO
+	_end_turn_btn.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+	_end_turn_btn.text = UITheme.cased("button", "End turn")
+	_end_turn_btn.add_theme_font_override("font", UITheme.font("button"))
+	_end_turn_btn.add_theme_font_size_override("font_size", ACTION_NAME_FONT + 1)
+	var good: Color = UITheme.col("good")
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		_end_turn_btn.add_theme_color_override(c, good)
+	_end_turn_btn.add_theme_color_override("font_disabled_color", UITheme.col_a("field_mute", 0.55))
+	_end_turn_btn.add_theme_stylebox_override("normal", _end_turn_box(true, false))
+	_end_turn_btn.add_theme_stylebox_override("hover", _end_turn_box(true, true))
+	_end_turn_btn.add_theme_stylebox_override("pressed", _end_turn_box(true, true))
+	_end_turn_btn.add_theme_stylebox_override("hover_pressed", _end_turn_box(true, true))
+	_end_turn_btn.add_theme_stylebox_override("disabled", _end_turn_box(false, false))
+	_end_turn_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	_place_end_turn_row()
+	print("BOARD OVERHAUL: End Turn moved under the action rows")
+
+
+func _end_turn_box(enabled: bool, hover: bool) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.set_corner_radius_all(int(ACTION_ROW_H * 0.5))   # a pill: the one row shape nothing else uses
+	sb.anti_aliasing = true
+	sb.set_border_width_all(END_TURN_BORDER)
+	if enabled:
+		sb.bg_color = UITheme.col_a("good", END_TURN_FILL_HOVER if hover else END_TURN_FILL)
+		sb.border_color = UITheme.col("good")
+	else:
+		sb.bg_color = UITheme.col("panel")
+		sb.border_color = UITheme.col("line")
+	return sb
+
+
+## Under the last row of your action panel. `rows` / `scrolls` come from the last _render_action_rows.
+func _place_end_turn_row() -> void:
+	if _end_turn_btn == null or not is_instance_valid(_end_turn_btn):
+		return
+	var p := _player_action_panel
+	if p == null or not is_instance_valid(p):
+		return
+	# The rows' own height (an option pick's wrapped caption included), never more than the panel holds.
+	var rows_h: float = 0.0
+	if _end_turn_col != null and is_instance_valid(_end_turn_col) and _end_turn_col.get_child_count() > 0:
+		rows_h = minf(_end_turn_col.get_combined_minimum_size().y, p.size.y)
+	_end_turn_btn.position = Vector2(p.position.x, p.position.y + rows_h + END_TURN_GAP)
+	_end_turn_btn.size = Vector2(p.size.x, ACTION_ROW_H)
+
+
 ## Absolute place-and-size for a board node. Every board node is a free-layout
 ## child, so anchors are cleared on the way through.
 func _set_rect(node: Control, pos: Vector2, node_size: Vector2) -> void:
@@ -2578,10 +2672,17 @@ const ACTION_DMG_FONT  := 19
 ## that are not unusual at all. Six covers effectively all real play; the
 ## ScrollContainer is still there for a Technical Machine or ex12 Versatile
 ## stacking extra attacks on top of that.
-const ACTION_MAX_ROWS  := 6
+## 2026-12-04 (board overhaul): 6 -> 7. Nothing sits under the action panels now the prizes and piles are in
+## the corners, so the column (and End Turn under it) can run further down before it has to scroll.
+const ACTION_MAX_ROWS  := 7
 ## Where the action column starts inside the info column, measured from the top
 ## of the active card — below the name, HP and status rows.
-const ACTION_PANEL_TOP := 140.0
+## 2026-12-04 (board overhaul): 140 -> 117. The rows start STATUS_ROW_GAP under the status icons, the same gap
+## the icons keep under the damage counters, instead of ~36px down.
+## Status row: its offset from the top of the active card, and the gap kept above and below it.
+const STATUS_ROW_DY := 76.0
+const STATUS_ROW_GAP := 12.0
+const ACTION_PANEL_TOP := STATUS_ROW_DY + 28.5 + STATUS_ROW_GAP   # 28.5 = STATUS_ICON_H
 ## How far past the bottom of the active card the column may run before it
 ## scrolls. Kept clear of the bench rows above and below.
 const ACTION_PANEL_OVERHANG := 56.0
@@ -3083,7 +3184,8 @@ func _render_action_rows(holder: Control, rows: Array, is_opponent: bool) -> voi
 
 	# AUDIT 2026-11-17: an option pick's caption wraps to any height, so its column always scrolls rather
 	# than spilling out of the panel.
-	if rows.size() > ACTION_MAX_ROWS or rows.any(func(r): return String(r.get("kind", "")) == "caption"):
+	var scrolls: bool = rows.size() > ACTION_MAX_ROWS or rows.any(func(r): return String(r.get("kind", "")) == "caption")
+	if scrolls:
 		var scroll := ScrollContainer.new()
 		scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -3131,6 +3233,9 @@ func _render_action_rows(holder: Control, rows: Array, is_opponent: bool) -> voi
 		if not is_opponent and bool(r.get("enabled", false)) and (rk == "option" or (rk == "copy" and copy_pick_active)):
 			_add_row_glint(row_btn, shine_i)
 			shine_i += 1
+	if not is_opponent:
+		_end_turn_col = col
+		_place_end_turn_row()
 
 
 ## AUDIT 2026-11-17: the question over an option pick's answer rows. Wraps onto as many lines as it needs.
@@ -3889,8 +3994,9 @@ func display_active_pokemon_energies(is_opponent: bool = false) -> void:
 ## space as it was using, which is exactly what the retest said.
 ## 2026-12-04: 300 -> 246 and step 80 -> 66 - the duel row is 80px wider, so the stacks have that much less
 ## band to fan into before the screen edge.
-const ATTACH_STACK_SPAN := 246.0
-const ATTACH_STACK_STEP := 66.0
+## 2026-12-04 (board overhaul): 246/66 -> 210/56 so the bigger actives fit.
+const ATTACH_STACK_SPAN := 210.0
+const ATTACH_STACK_STEP := 56.0
 
 func _stack_offset(count: int, card_width: float) -> float:
 	if count <= 1:
@@ -4194,7 +4300,8 @@ func _status_fx_diff(pokemon: card_object) -> void:
 ## TWEAKABLE - the gap between blocks, scaled by the match animation-speed preset
 ## like every other in-match beat (#34), so "slow" spreads it out and reduce
 ## motion collapses it to nothing.
-const HP_BLOCK_STEP := 0.14
+## 2026-12-04 (user): 0.14 -> 0.196 (+40%), for damage and healing alike.
+const HP_BLOCK_STEP := 0.196
 
 var _hp_shown: Dictionary = {}
 
@@ -4218,11 +4325,16 @@ func _maybe_animate_hp_deplete(blocks: HBoxContainer, hp_label: Label,
 	if total != total_was:
 		return
 	var damaged_was: int = int(prev.get("damaged", damaged_now))
-	if damaged_now <= damaged_was:
+	if damaged_now == damaged_was:
 		return
 	var step: float = GameState.match_time(HP_BLOCK_STEP)
 	if step <= 0.0:
 		return   # reduce motion / instant preset: the row is already correct
+	# 2026-12-04: a HEAL animates too - each counter spins off and the HP circle comes back with a sparkle.
+	if damaged_now < damaged_was:
+		_heal_hp_blocks(blocks, hp_label, total, damaged_was, damaged_now,
+			int(prev.get("hp", current_hp)), current_hp, max_hp, step)
+		return
 
 	_deplete_hp_blocks(blocks, hp_label, total, damaged_was, damaged_now,
 		int(prev.get("hp", current_hp)), current_hp, max_hp, step)
@@ -4247,28 +4359,144 @@ func _deplete_hp_blocks(blocks: HBoxContainer, hp_label: Label, total: int,
 		await get_tree().create_timer(step).timeout
 		if not is_instance_valid(blocks):
 			return
-		_paint_hp_block(blocks, total - 1 - (from_damaged + i), true)
+		_paint_hp_block(blocks, total - 1 - (from_damaged + i), true, true)
 		if hp_label != null and is_instance_valid(hp_label):
 			var frac: float = float(i + 1) / float(steps)
 			hp_label.text = "%d / %d" % [
 				int(round(lerpf(float(from_hp), float(to_hp), frac))), max_hp]
 
 
-## One block's fill. Same two colours make_damage_counters uses, so the animated
-## row and a freshly built one are indistinguishable once it settles.
-func _paint_hp_block(blocks: HBoxContainer, index: int, is_damaged: bool) -> void:
+## 2026-12-04: a healed run of counters goes back one at a time, FRONT counter first (the red run is the tail
+## of the row, so its first block is the one nearest the remaining HP). Each spins off (_flip_counter_out) and its
+## HP circle returns with a little sparkle. Not awaited by the caller, same as _deplete_hp_blocks.
+func _heal_hp_blocks(blocks: HBoxContainer, hp_label: Label, total: int,
+		from_damaged: int, to_damaged: int, from_hp: int, to_hp: int, max_hp: int,
+		step: float) -> void:
+	for i in range(to_damaged, from_damaged):
+		_paint_hp_block(blocks, total - 1 - i, true)
+	if hp_label != null and is_instance_valid(hp_label):
+		hp_label.text = "%d / %d" % [from_hp, max_hp]
+	var steps: int = from_damaged - to_damaged
+	print("HP COUNTERS: ", steps, " damage counter(s) healed - spinning off")
+	for i in range(steps):
+		await get_tree().create_timer(step).timeout
+		if not is_instance_valid(blocks):
+			return
+		_flip_counter_out(blocks, total - from_damaged + i)
+		if hp_label != null and is_instance_valid(hp_label):
+			var frac: float = float(i + 1) / float(steps)
+			hp_label.text = "%d / %d" % [
+				int(round(lerpf(float(from_hp), float(to_hp), frac))), max_hp]
+
+
+## 2026-12-04 -- TWEAKABLE: the damage counter flip. It turns HP_COUNTER_FLIPS times on the spot (its width
+## squeezing to nothing and back, like a coin) over HP_COUNTER_FLIP_TIME, starting HP_COUNTER_FLIP_TALL times
+## its height, then settles with a small HP_COUNTER_SETTLE bounce. A heal plays it backwards and the red fades
+## off HP_COUNTER_FADE_GROW times its size while HP_SPARKLES dots fly out HP_SPARKLE_REACH px.
+const HP_COUNTER_FLIPS := 3
+const HP_COUNTER_FLIP_TIME := 0.55
+const HP_COUNTER_FLIP_TALL := 1.3
+const HP_COUNTER_SETTLE := 1.15
+const HP_COUNTER_SETTLE_TIME := 0.16
+const HP_COUNTER_FADE_TIME := 0.3
+const HP_COUNTER_FADE_GROW := 1.6
+const HP_SPARKLES := 6
+const HP_SPARKLE_REACH := 15.0
+const HP_SPARKLE_SIZE := 4.0
+const HP_SPARKLE_TIME := 0.4
+const HP_SPARKLE_COLOUR := Color(0.85, 1.0, 0.9)
+
+
+## One block's fill. Same painter make_damage_counters uses, so the animated row and a freshly built one are
+## indistinguishable once it settles. `flip` (2026-12-04): a new counter flips into place.
+func _paint_hp_block(blocks: HBoxContainer, index: int, is_damaged: bool, flip: bool = false) -> void:
 	if not is_instance_valid(blocks) or index < 0 or index >= blocks.get_child_count():
 		return
 	var block := blocks.get_child(index)
 	if not (block is Panel):
 		return
-	var sb := StyleBoxFlat.new()
-	# ISSUE #548: same colours as make_damage_counters, bonus blocks included.
-	sb.bg_color = UIKit.hp_block_colour(index, blocks.get_child_count(), is_damaged,
-		int(blocks.get_meta(UIKit.HP_BONUS_META, 0)))
-	sb.set_corner_radius_all(2)
-	sb.anti_aliasing = true
-	(block as Panel).add_theme_stylebox_override("panel", sb)
+	# ISSUE #548 / 2026-12-04: the same painter make_damage_counters uses, bonus blocks included.
+	UIKit.paint_hp_block(block as Panel, index, blocks.get_child_count(), is_damaged,
+		int(blocks.get_meta(UIKit.HP_BONUS_META, 0)), bool(blocks.get_meta(UIKit.HP_BENCH_META, false)))
+	if is_damaged and flip and not UITheme.motion_reduced():
+		_flip_tween(block as Panel, true)
+
+
+## The coin-flip spin: width 0 -> full -> 0 ... ending full. `appearing` starts it tall and shrinks it to size;
+## a heal (appearing = false) grows it tall instead, ready to fade off.
+func _flip_tween(pb: Panel, appearing: bool) -> Tween:
+	pb.pivot_offset = pb.size * 0.5
+	var t_flip: float = GameState.match_time(HP_COUNTER_FLIP_TIME)
+	var halves: int = HP_COUNTER_FLIPS * 2 - 1
+	var half: float = t_flip / float(halves)
+	pb.scale = Vector2(0.0 if appearing else 1.0, HP_COUNTER_FLIP_TALL if appearing else 1.0)
+	var tw := pb.create_tween()
+	tw.tween_property(pb, "scale:y", 1.0 if appearing else HP_COUNTER_FLIP_TALL, t_flip) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var seq := pb.create_tween()
+	var x_to: float = 1.0 if appearing else 0.0
+	for k in halves:
+		seq.tween_property(pb, "scale:x", x_to, half).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		x_to = 1.0 - x_to
+	if not appearing:
+		seq.tween_property(pb, "scale:x", 1.0, half).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if appearing:
+		var t_settle: float = GameState.match_time(HP_COUNTER_SETTLE_TIME)
+		seq.tween_property(pb, "scale", Vector2.ONE * HP_COUNTER_SETTLE, t_settle * 0.4)
+		seq.tween_property(pb, "scale", Vector2.ONE, t_settle * 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	return seq
+
+
+## A heal: the counter spins (the flip in reverse), then the HP circle is painted back under a red ghost that
+## swells and fades, with a ring of little sparkles.
+func _flip_counter_out(blocks: HBoxContainer, index: int) -> void:
+	if not is_instance_valid(blocks) or index < 0 or index >= blocks.get_child_count():
+		return
+	var pb := blocks.get_child(index) as Panel
+	if pb == null:
+		return
+	if UITheme.motion_reduced():
+		_paint_hp_block(blocks, index, false)
+		return
+	var seq := _flip_tween(pb, false)
+	seq.tween_callback(func():
+		if not is_instance_valid(pb) or not is_instance_valid(blocks):
+			return
+		_paint_hp_block(blocks, index, false)
+		pb.scale = Vector2.ONE
+		_heal_flare(pb))
+
+
+func _heal_flare(pb: Panel) -> void:
+	var d: Vector2 = pb.size
+	var ghost := HPPip.new()
+	ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ghost.custom_minimum_size = d   # the painter sizes the rim from this
+	ghost.size = d
+	ghost.pivot_offset = d * 0.5
+	pb.add_child(ghost)
+	UIKit.paint_hp_block(ghost, 0, 1, true, 0, false)
+	var t_fade: float = GameState.match_time(HP_COUNTER_FADE_TIME)
+	var gt := ghost.create_tween().set_parallel(true)
+	gt.tween_property(ghost, "scale", Vector2.ONE * HP_COUNTER_FADE_GROW, t_fade).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	gt.tween_property(ghost, "modulate:a", 0.0, t_fade)
+	gt.chain().tween_callback(ghost.queue_free)
+	var t_sp: float = GameState.match_time(HP_SPARKLE_TIME)
+	for k in HP_SPARKLES:
+		var sp := HPPip.new()
+		sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sp.size = Vector2.ONE * HP_SPARKLE_SIZE
+		sp.set_look(HP_SPARKLE_COLOUR, Color.TRANSPARENT, 0.0)
+		var centre: Vector2 = d * 0.5 - sp.size * 0.5
+		sp.position = centre
+		pb.add_child(sp)
+		var ang: float = TAU * float(k) / float(HP_SPARKLES) + randf() * 0.4
+		var st := sp.create_tween().set_parallel(true)
+		st.tween_property(sp, "position", centre + Vector2.from_angle(ang) * HP_SPARKLE_REACH, t_sp) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		st.tween_property(sp, "modulate:a", 0.0, t_sp).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		st.tween_property(sp, "scale", Vector2.ONE * 0.4, t_sp)
+		st.chain().tween_callback(sp.queue_free)
 
 
 ## ISSUE #548: HP an effect added on top of the printed HP (Rocket's Hideout, Low Pressure System,
@@ -5751,13 +5979,14 @@ const TURN_FLOAT_GAP := 46.0
 ## top-left rail (_place_rails draws it at (LEFT_RAIL_X, PILE_TOP_Y - 26)) and
 ## drift DOWN, the way yours rise up out of "You". TWEAKABLE: the offset from
 ## the caption's top (positive = lower down the screen).
-const OPP_TURN_FLOAT_GAP := 0.0
+const OPP_TURN_FLOAT_GAP := 8.0
 func _turn_float_anchor(is_opponent: bool = false) -> Vector2:
 	if is_opponent:
+		# 2026-12-04: the caption is at the very top of the screen now, so this rises out from under the piles.
 		return Vector2(LEFT_RAIL_X + RAIL_W * 0.5 - 150.0,
-			PILE_TOP_Y - 26.0 + OPP_TURN_FLOAT_GAP)
+			PILE_TOP_Y + PILE_SIZE.y + OPP_TURN_FLOAT_GAP)
 	return Vector2(RIGHT_RAIL_X + RAIL_W * 0.5 - 150.0,
-		PILE_BOT_Y - 26.0 - TURN_FLOAT_GAP)
+		PILE_BOT_Y - RAIL_CAPTION_DY - TURN_FLOAT_GAP)
 
 # ============================================================
 # ATTACK HIT — the attacker lunges and bumps the defender
@@ -8366,7 +8595,8 @@ func player_start_turn_checks() -> void:
 		player_turn_start_running = false
 		return
 	# ISSUE #282: up out of the player's corner, exactly like "End turn".
-	show_floating_label("Start turn", _turn_float_anchor(), Color.WHITE, true)
+	# 2026-12-04 (user): the Start / End turn floating labels are off - the divider label says whose turn it is.
+	#show_floating_label("Start turn", _turn_float_anchor(), Color.WHITE, true)
 	turn_number += 1
 	_refresh_turn_chip()
 	print("PLAYER'S TURN START. TURN NUMBER IS ", turn_number)
@@ -8440,7 +8670,8 @@ func player_end_turn_checks() -> void:
 	_refresh_turn_divider()
 	update_main_screen_buttons()
 	# ISSUE #282: the same anchor "Start turn" now uses.
-	show_floating_label("End turn", _turn_float_anchor(), Color.WHITE, true)
+	# 2026-12-04 (user): off, see "Start turn".
+	#show_floating_label("End turn", _turn_float_anchor(), Color.WHITE, true)
 	
 	await check_all_knockouts()
 	
@@ -8466,8 +8697,9 @@ func inbetween_turn_checks(player_turn_just_ended: bool = true) -> void:
 	# ISSUE #282: every way the CPU's turn ends comes through here, so this is the
 	# one place its "End turn" can be shown (the player's own is in
 	# player_end_turn_checks). Drifts DOWN out of the "Opponent" caption.
-	if not player_turn_just_ended and not game_is_over:
-		show_floating_label("End turn", _turn_float_anchor(true), Color.WHITE, false)
+	# 2026-12-04 (user): off, see "Start turn".
+	#if not player_turn_just_ended and not game_is_over:
+	#	show_floating_label("End turn", _turn_float_anchor(true), Color.WHITE, false)
 	# OLD ISSUE 291: no attack is in progress between turns (safety net for any attack exit path that
 	# didn't close its context) — Fortitude and Transparency rely on this being accurate.
 	attack_effects.end_attack()
