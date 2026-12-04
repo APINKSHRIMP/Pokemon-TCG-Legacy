@@ -35,7 +35,6 @@ Everything else is the field names you already know.
   "_help": [ ... ],                  // cheat sheet, ignored by the game
   "map": "Celeste_Harbour",
   "calendar": { "opens": 1, "authored_through": 8, "loop": { "from": 5, "period": 4 } },
-  "dressing": { ... },               // optional, rotating scenery
   "npcs":      { "Name": { ... } },
   "opponents": { "Name": { ... } }
 }
@@ -245,34 +244,12 @@ stop existing afterwards.
 
 ---
 
-## Dressing
+## Parked cars and moored boats
 
-Rotating scenery, on its own cycle, independent of the cast cycle.
-
-```jsonc
-"dressing": {
-  "cycle": { "from": 2, "period": 4 },
-  "days": {
-    "1": ["TILE_MAPS/JETTY/DAY 1 Boats"],
-    "2": ["TILE_MAPS/JETTY/DAY 2 Boats", "TILE_MAPS/OBJECTS/CAR PARK CARS/CARS DAY 2"]
-  }
-}
-```
-
-The cycle starts at **2**, not 1: day 1 is the intro day and has boats but no cars,
-so a cycle including it emptied the car park every fifth day. Day 1 now resolves
-only to itself and days 2–5 rotate forever.
-
-> **Watch the period against the map's cast cycle.** Celeste Harbour's cast also
-> runs period 4, so the two are currently in lockstep — day 9 looks exactly like
-> day 5, scenery and people both. Giving dressing a period that shares no factor
-> with the cast's (5 against 4) makes every day a different combination and hides
-> the loop, which needs a fifth entry in `days`.
-
-Nodes listed for the resolved day are shown; everything named anywhere in the
-block and not listed for today is hidden. Permanent unlocks (the forest gate, beach
-cones, the SS Anne) are **not** dressing — they follow the real date and
-never come back.
+Not in these files any more. Each map with them has a `ROTATING BOATS` / `ROTATING CARS`
+node (script `Scripts/Global_Scripts/Vehicle_Rotation.gd`) whose children are spots, each
+holding the vehicles that can stand there; the script picks them from the date and time
+slot. See the top of that script.
 
 ---
 

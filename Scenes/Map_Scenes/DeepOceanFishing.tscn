@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://benpkgfkhrtkn"]
 
-[ext_resource type="Script" path="res://Scripts/Map_Scripts/Deep_Ocean_Fishing.gd" id="1_wbkbu"]
+[ext_resource type="Script" uid="uid://ca33y6vp3liaq" path="res://Scripts/Map_Scripts/Deep_Ocean_Fishing.gd" id="1_wbkbu"]
 [ext_resource type="TileSet" uid="uid://bws8g1h8clkgq" path="res://Image_Assets/Map_Sheets/Tile_Sets/Celeste_Harbour.tres" id="4_cnx4p"]
 [ext_resource type="PackedScene" uid="uid://bprufyh8mxqom" path="res://Scenes/Objects/Player_Object_Scene.tscn" id="4_n7p1c"]
 [ext_resource type="Texture2D" uid="uid://3yd2uxgvhb43" path="res://Image_Assets/Map_Objects/FishingBoat.png" id="4_wbkbu"]
@@ -11,6 +11,15 @@ size = Vector2(113.375, 40.3125)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_377ug"]
 size = Vector2(24.96875, 22)
+
+[sub_resource type="Gradient" id="Gradient_bf13f"]
+offsets = PackedFloat32Array(0.094339624, 0.4811321)
+colors = PackedColorArray(1, 1, 1, 0.49019608, 1.1540799, 1.1540799, 1.1540799, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_wbkbu"]
+gradient = SubResource("Gradient_bf13f")
+fill = 1
+fill_from = Vector2(0.4764706, 0.48235294)
 
 [node name="DeepOcean" type="Node2D" unique_id=1007463427]
 position = Vector2(2, 55)
@@ -100,9 +109,42 @@ position = Vector2(346, 335)
 position = Vector2(-37, 1468)
 
 [node name="DoorArea_CelesteHarbour" type="CollisionShape2D" parent="Door Areas" unique_id=2119147692]
-position = Vector2(677, -1134)
+position = Vector2(623, -1156)
 shape = SubResource("RectangleShape2D_377ug")
 metadata/target_scene = "res://Scenes/Map_Scenes/Celeste_Harbour.tscn"
 metadata/spawn_side = "left"
 
 [node name="UILAYER" type="CanvasLayer" parent="." unique_id=1060825490]
+
+[node name="PointLight2D100" type="PointLight2D" parent="." unique_id=1037693379]
+position = Vector2(571.00006, 338.99997)
+scale = Vector2(0.37500238, 0.59374946)
+color = Color(5.0615087, 2.9599407, 0, 0.6392157)
+energy = 0.72
+range_z_min = -961
+range_z_max = 584
+shadow_enabled = true
+shadow_color = Color(0, 0, 0, 0.79607844)
+texture = SubResource("GradientTexture2D_wbkbu")
+
+[node name="PointLight2D101" type="PointLight2D" parent="." unique_id=1261260728]
+position = Vector2(600.50006, 342.51364)
+scale = Vector2(0.51562524, 0.52977586)
+color = Color(5.0615087, 2.9599407, 0, 0.6392157)
+energy = 0.72
+range_z_min = -961
+range_z_max = 584
+shadow_enabled = true
+shadow_color = Color(0, 0, 0, 0.79607844)
+texture = SubResource("GradientTexture2D_wbkbu")
+
+[node name="PointLight2D102" type="PointLight2D" parent="." unique_id=1103275185]
+position = Vector2(585.00006, 342.4813)
+scale = Vector2(0.5625011, 0.5326882)
+color = Color(5.0615087, 2.9599407, 0, 0.6392157)
+energy = 0.72
+range_z_min = -961
+range_z_max = 584
+shadow_enabled = true
+shadow_color = Color(0, 0, 0, 0.79607844)
+texture = SubResource("GradientTexture2D_wbkbu")

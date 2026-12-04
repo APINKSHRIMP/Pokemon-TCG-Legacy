@@ -433,7 +433,15 @@ def check_requires(where, req, maps_flags_used):
 
 CONDITION_TYPES = {"opponent_defeated", "opponent_not_defeated", "all_opponents_defeated",
                    "not_all_opponents_defeated", "any_opponent_defeated", "all", "any",
-                   "npc_met", "npc_not_met", "flag_set", "flag_not_set"}
+                   "npc_met", "npc_not_met", "flag_set", "flag_not_set",
+                   # IF -> THEN (Npc_Conditions.gd, 2026-12-04)
+                   "medal", "wearing_costume", "following", "owns_card", "owns_costume",
+                   "owns_coin", "owns_sleeve", "league_rank", "cash", "beaten_count"}
+SELF = "@self"   # "this NPC" inside a reaction rule
+try:
+    MEDAL_IDS = {m.get("id") for m in load_json(os.path.join(ROOT, "NPC_and_Opponent_Data", "Medals.json"))}
+except Exception:
+    MEDAL_IDS = set()
 
 
 def check_condition_dict(where, cond, maps_flags_used):
@@ -447,6 +455,8 @@ def check_condition_dict(where, cond, maps_flags_used):
             if isinstance(sub, dict):
                 check_condition_dict(where, sub, maps_flags_used)
     elif t in ("opponent_defeated", "opponent_not_defeated"):
+        if cond.get("target") == SELF:
+            return
         if str(cond.get("target", "")).lower() not in ALL_OPP_NAMES:
             R.err(where, "condition target '%s' is no opponent" % cond.get("target"))
     elif t.endswith("opponents_defeated") or t == "any_opponent_defeated":
@@ -455,10 +465,68 @@ def check_condition_dict(where, cond, maps_flags_used):
                 R.err(where, "condition target '%s' is no opponent" % x)
     elif t in ("npc_met", "npc_not_met"):
         x = str(cond.get("target", "")).lower()
-        if x not in ALL_NPC_NAMES and x not in ALL_OPP_NAMES:
+        if cond.get("target") != SELF and x not in ALL_NPC_NAMES and x not in ALL_OPP_NAMES:
             R.err(where, "condition target '%s' is no NPC" % cond.get("target"))
     elif t in ("flag_set", "flag_not_set"):
         maps_flags_used.append((where, cond.get("flag", "")))
+    elif t == "medal":
+        if MEDAL_IDS and cond.get("medal") not in MEDAL_IDS:
+            R.err(where, "condition medal '%s' is not in Medals.json" % cond.get("medal"))
+    elif t in ("wearing_costume", "owns_costume"):
+        check_costume(where + " condition", str(cond.get("target", "")))
+    elif t == "owns_coin":
+        check_coin(where + " condition", str(cond.get("target", "")))
+    elif t == "owns_sleeve":
+        check_sleeve(where + " condition", str(cond.get("target", "")))
+    elif t == "owns_card":
+        check_card_id(where + " condition", str(cond.get("card", "")))
+
+
+def check_trade(where, trade):
+    """{"give": {card_id: n}, "receive": {...}} -- 1 to 4 cards a side (Trade_Screen.gd)."""
+    if not isinstance(trade, dict):
+        R.err(where, "trade must be {give: {...}, receive: {...}}")
+        return
+    for side in ("give", "receive"):
+        cards = trade.get(side)
+        if not isinstance(cards, dict) or not cards:
+            R.err(where, "trade has no '%s' cards" % side)
+            continue
+        total = 0
+        for cid, n in cards.items():
+            check_card_id("%s trade %s" % (where, side), cid)
+            total += int(n)
+        if total > 4:
+            R.err(where, "trade %s is %d cards (the screen shows at most 4 a side)" % (side, total))
+
+
+def check_reactions(where, rules, flags_used, name, coin_givers):
+    """`reactions`: IF -> THEN rules, checked every talk (MapManager._handle_npc_reactions)."""
+    if not isinstance(rules, list):
+        R.err(where, "reactions must be a list of rules")
+        return
+    ids = set()
+    for i, rule in enumerate(rules):
+        w = "%s rule %d" % (where, i + 1)
+        if not isinstance(rule, dict):
+            R.err(w, "is not an object")
+            continue
+        rid = rule.get("id", "r%d" % i)
+        if rid in ids:
+            R.err(w, "id '%s' is used twice (the save tracks rules by id)" % rid)
+        ids.add(rid)
+        for c in rule.get("if", []):
+            if isinstance(c, dict):
+                check_condition_dict(w, c, flags_used)
+            else:
+                R.err(w, "a condition is not an object")
+        for k in ("first", "after"):
+            if k in rule:
+                check_text("%s %s" % (w, k), rule[k])
+        if rule.get("gift_type"):
+            check_gift(w, rule.get("gift_type"), str(rule.get("gift_value", "")), name, coin_givers)
+        if "trade" in rule:
+            check_trade(w, rule["trade"])
 
 
 def main():
@@ -676,7 +744,7 @@ def check_character(where, name, body, const, is_opp, flags_used, coin_givers):
                     if k not in SAYS_KEYS:
                         R.err(w, "says key '%s' is never read (use %s)" % (k, ", ".join(sorted(SAYS_KEYS))))
                     check_text("%s says.%s" % (w, k), v)
-        for k in ("meet_text", "repeat_text", "costume_match_text"):
+        for k in ("meet_text", "repeat_text"):
             if k in rule:
                 check_text("%s %s" % (w, k), rule[k])
         for k in ("match_effects", "restrictions"):
@@ -684,7 +752,7 @@ def check_character(where, name, body, const, is_opp, flags_used, coin_givers):
                 check_rules_block(w, k, rule[k])
         if "sleeve_reward" in rule and rule["sleeve_reward"]:
             check_sleeve(w, str(rule["sleeve_reward"]))
-    for k in ("meet_text", "repeat_text", "costume_match_text"):
+    for k in ("meet_text", "repeat_text"):
         if k in const:
             check_text("%s (constants) %s" % (where, k), const[k])
     for k in ("match_effects", "restrictions"):
@@ -694,6 +762,23 @@ def check_character(where, name, body, const, is_opp, flags_used, coin_givers):
     # gifts / service NPCs
     gt = merged.get("gift_type", "")
     gv = str(merged.get("gift_value", ""))
+    check_gift(where, gt, gv, name, coin_givers)
+    if merged.get("trade"):
+        check_trade(where, merged["trade"])
+    for rname, rule in iter_rules(body):
+        if "reactions" in rule:
+            check_reactions("%s %s" % (where, rname) if rname != "defaults" else where,
+                            rule["reactions"], flags_used, name, coin_givers)
+    for old in ("required_costume", "costume_match_text"):
+        if old in merged:
+            R.err(where, "'%s' is no longer read - make it an IF -> THEN rule (reactions)" % old)
+
+    if not is_opp:
+        return
+    check_opponent(where, name, merged, coin_givers)
+
+
+def check_gift(where, gt, gv, name, coin_givers):
     if gt:
         if gt not in GIFT_TYPES:
             R.err(where, "gift_type '%s' is not handled (MapManager._give_gift: %s)" % (gt, ", ".join(sorted(GIFT_TYPES))))
@@ -717,13 +802,9 @@ def check_character(where, name, body, const, is_opp, flags_used, coin_givers):
             sets = {p.rsplit("_", 1)[0] for p in PACKS}
             if gv not in sets and gv + ".json" not in os.listdir(CARD_DIR):
                 R.err(where, "available_pack '%s' is no pack set" % gv)
-    rc = merged.get("required_costume", "")
-    if rc:
-        check_costume(where + " required_costume", rc)
 
-    if not is_opp:
-        return
 
+def check_opponent(where, name, merged, coin_givers):
     # ---- opponent-only fields (Main.load_opponent_data_by_name + Match_End_Outro rewards)
     deck = merged.get("deck", "")
     if not deck:

@@ -20,33 +20,6 @@
       "period": 4
     }
   },
-  "dressing": {
-    "cycle": {
-      "from": 2,
-      "period": 4
-    },
-    "days": {
-      "1": [
-        "TILE_MAPS/JETTY/DAY 1 Boats"
-      ],
-      "2": [
-        "TILE_MAPS/JETTY/DAY 2 Boats",
-        "TILE_MAPS/OBJECTS/CAR PARK CARS/CARS DAY 2"
-      ],
-      "3": [
-        "TILE_MAPS/JETTY/DAY 3 Boats",
-        "TILE_MAPS/OBJECTS/CAR PARK CARS/CARS DAY 3"
-      ],
-      "4": [
-        "TILE_MAPS/JETTY/DAY 4 Boats",
-        "TILE_MAPS/OBJECTS/CAR PARK CARS/CARS DAY 4"
-      ],
-      "5": [
-        "TILE_MAPS/JETTY/DAY 5 Boats",
-        "TILE_MAPS/OBJECTS/CAR PARK CARS/CARS DAY 5"
-      ]
-    }
-  },
   "npcs": {
     "Fishing Captain": {
       "at": [-2013, 1061],

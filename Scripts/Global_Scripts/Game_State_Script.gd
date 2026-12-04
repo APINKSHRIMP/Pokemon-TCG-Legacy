@@ -2739,6 +2739,115 @@ func mark_npc_met(npc_name: String) -> void:
 		save_progress()
 
 # ============================================================
+# IF -> THEN NPC REACTIONS + TRADES (2026-12-04)
+# ============================================================
+# progress["npc_reactions"]  {npc_name: [rule id, ...]}  an IF->THEN rule that has fired at least once.
+#                            A "once" rule stays on for good after that; any rule uses it to pick its
+#                            first-time line vs its every-time-after line.
+# progress["npc_trades"]     {npc_name: [trade key, ...]}  "default" or a rule id - that trade is done.
+# progress["npcs_gone"]      [npc_name, ...]  despawned by a rule; never spawned again on any map.
+
+func has_reaction_fired(npc_name: String, rule_id: String) -> bool:
+	return rule_id in (progress.get("npc_reactions", {}) as Dictionary).get(npc_name, [])
+
+func mark_reaction_fired(npc_name: String, rule_id: String) -> void:
+	if has_reaction_fired(npc_name, rule_id):
+		return
+	var all: Dictionary = progress.get("npc_reactions", {})
+	var ids: Array = all.get(npc_name, [])
+	ids.append(rule_id)
+	all[npc_name] = ids
+	progress["npc_reactions"] = all
+	save_progress()
+
+func has_traded(npc_name: String, trade_key: String) -> bool:
+	return trade_key in (progress.get("npc_trades", {}) as Dictionary).get(npc_name, [])
+
+func mark_traded(npc_name: String, trade_key: String) -> void:
+	if has_traded(npc_name, trade_key):
+		return
+	var all: Dictionary = progress.get("npc_trades", {})
+	var keys: Array = all.get(npc_name, [])
+	keys.append(trade_key)
+	all[npc_name] = keys
+	progress["npc_trades"] = all
+	save_progress()
+
+func is_npc_gone(npc_name: String) -> bool:
+	return npc_name in progress.get("npcs_gone", [])
+
+func mark_npc_gone(npc_name: String) -> void:
+	if is_npc_gone(npc_name):
+		return
+	var gone: Array = progress.get("npcs_gone", [])
+	gone.append(npc_name)
+	progress["npcs_gone"] = gone
+	save_progress()
+
+## Copies of one card in the collection ("base2-68" -> 2). Reads that set's file.
+func owned_card_count(card_id: String) -> int:
+	var dash := card_id.find("-")
+	if dash <= 0:
+		return 0
+	var set_id := card_id.substr(0, dash).to_lower()
+	var f := FileAccess.open(OWNED_CARDS_FOLDER + set_id + "_player_owned_cards.json", FileAccess.READ)
+	if f == null:
+		return 0
+	var data = JSON.parse_string(f.get_as_text())
+	f.close()
+	if not data is Dictionary:
+		return 0
+	for entry in data.get("owned_cards", []):
+		if entry is Dictionary and str(entry.get("card_id", "")) == card_id:
+			return int(entry.get("owned", 0))
+	return 0
+
+## A card trade: `give` ({card_id: count}) leaves the collection, `receive` arrives, then every
+## saved deck that now asks for more copies of a given card than the player owns is cut down to
+## what they own (the user's rule 2026-12-04: trades go through even for the last copy).
+func trade_cards(give: Dictionary, receive: Dictionary) -> void:
+	remove_cards(give)
+	var csv: Array = []
+	for cid in receive:
+		for i in int(receive[cid]):
+			csv.append(str(cid))
+	if not csv.is_empty():
+		give_cards(", ".join(csv))
+	trim_decks_to_owned(give.keys())
+
+## Cap each saved deck's count of these cards at the copies owned (dropping a row at 0).
+func trim_decks_to_owned(card_ids: Array) -> void:
+	if card_ids.is_empty():
+		return
+	var owned: Dictionary = {}
+	for cid in card_ids:
+		owned[str(cid)] = owned_card_count(str(cid))
+	var dir := DirAccess.open(PLAYER_DECKS_FOLDER)
+	if dir == null:
+		return
+	for fname in dir.get_files():
+		if not fname.ends_with(".json"):
+			continue
+		var path: String = PLAYER_DECKS_FOLDER + fname
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not parsed is Array:
+			continue
+		var changed := false
+		var kept: Array = []
+		for row in parsed:
+			if row is Dictionary and owned.has(str(row.get("id", ""))):
+				var cap: int = int(owned[str(row["id"])])
+				if int(row.get("count", 0)) > cap:
+					changed = true
+					if cap <= 0:
+						continue
+					row["count"] = cap
+			kept.append(row)
+		if changed:
+			write_text_atomic(path, JSON.stringify(kept, "\t"))
+			print("GameState.trim_decks_to_owned: trimmed deck ", fname)
+
+# ============================================================
 # GIFT TRACKING
 # ============================================================
 

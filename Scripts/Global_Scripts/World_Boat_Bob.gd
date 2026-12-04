@@ -32,7 +32,7 @@ const TimeOfDayGrade = preload("res://Scripts/Global_Scripts/Time_Of_Day_Grade.g
 
 ## Tile boats, by the name of the node their layers sit under (any case). (Matching by atlas
 ## tile would also catch the windmill / leaf tunnel that reuse those tiles in Verdant Forest.)
-##   contains "boats" -> "boat"    ("DAY 1 Boats" ... "DAY 6 Boats", "ALL BOATS2" in Celeste)
+##   contains "boats" -> "boat"    (the "Boats A" vehicles under Celeste's ROTATING BOATS moorings)
 ##   exactly  "boat"  -> "fishing" (the fishing boat: Celeste jetty, Deep Ocean, future maps)
 const BOAT_LAYER_PARENT_WORD := "boats"
 const FISHING_BOAT_PARENT := "boat"

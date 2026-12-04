@@ -1066,6 +1066,9 @@ func _load_and_spawn_npcs(entries: Array):
 				entry[key] = consts[key]
 		if not _evaluate_condition(entry.get("condition", {})):
 			continue
+		# IF -> THEN: an NPC a rule despawned stays gone (the placement tool still shows them).
+		if GameState.is_npc_gone(str(entry.get("name", ""))) and not _debug_show_gone:
+			continue
 		if entry.get("placeholder", false):
 			continue
 		if not entry.has("position"):
@@ -1121,15 +1124,17 @@ func _configure_npc_node(npc: Node, entry: Dictionary, is_shop: bool) -> void:
 	# inventory file. Defaults to the slugified tracking name either way.
 	npc.shop_id = entry.get("shop_id", npc.npc_name.to_lower().replace(" ", "_"))
 
-	# Costume-gating fields live only on NPC_Object_Script, not the
+	# IF -> THEN rules + trades live only on NPC_Object_Script, not the
 	# shopkeeper script — assign them to non-shop NPCs only.
 	if not is_shop:
-		npc.required_costume   = entry.get("required_costume", "")
-		npc.costume_match_text = entry.get("costume_match_text", "")
+		npc.reactions = (entry.get("reactions", []) as Array).duplicate(true) if entry.get("reactions") is Array else []
+		npc.trade = (entry.get("trade", {}) as Dictionary).duplicate(true) if entry.get("trade") is Dictionary else {}
 
 ## Placement-tool preview in progress: spawn at authored spots, skip the position cache
 ## and the returning-from-battle respawn.
 var _debug_authored_spawn: bool = false
+## Placement-tool respawn: show NPCs a rule despawned, so they can still be edited.
+var _debug_show_gone: bool = false
 
 ## Debug tooling (PlacementTool's day / time preview, and its refresh after a save):
 ## throw away every scheduled character on the map -- anything carrying a `source` meta;
@@ -1162,8 +1167,10 @@ func debug_respawn_cast(day: int, time_of_day: String) -> void:
 	_constant_data_loaded = false
 	var was_returning: bool = GameState.returning_from_battle
 	GameState.returning_from_battle = false
+	_debug_show_gone = true
 	_load_and_spawn_opponents(cast.get("opponents", []))
 	_load_and_spawn_npcs(cast.get("npcs", []))
+	_debug_show_gone = false
 	GameState.returning_from_battle = was_returning
 	_debug_authored_spawn = false
 
@@ -1216,7 +1223,14 @@ func evaluate_condition(condition: Dictionary) -> bool:
 func _evaluate_condition(condition: Dictionary) -> bool:
 	if condition.is_empty():
 		return true
+	# IF -> THEN (2026-12-04): any condition can carry "not": true.
+	if bool(condition.get("not", false)):
+		var plain: Dictionary = condition.duplicate()
+		plain.erase("not")
+		return not _evaluate_condition(plain)
 	var ctype = condition.get("type", "")
+	if ctype in NpcConditions.EXTRA_TYPES:
+		return NpcConditions.evaluate_extra(condition)
 	if GameState.returning_from_battle:
 		var just_beaten = GameState.current_opponent_name
 		if ctype == "opponent_not_defeated" and condition.get("target", "") == just_beaten:
@@ -1698,6 +1712,9 @@ func _hide_message():
 	message_panel.clear_chips()
 	_clear_gift_display()
 	_clear_coinflip_display()
+	if not _trade_session.is_empty():
+		_cancel_trade()
+	yes_button.modulate.a = 1.0
 	if _coinflip_session_active:   # e.g. OK on "not enough cash" part-way through a session
 		_coinflip_end_session()
 	_pending_confirm_yes = Callable()
@@ -1731,7 +1748,7 @@ func show_interactable_message(text: String, font_size: int = 24) -> void:
 ## ISSUE #514: the speaker block for the player (trainer name + worn sprite).
 func player_speaker() -> Dictionary:
 	var nm := GameState.get_player_name()
-	return {"name": nm if nm != "" else "You", "sprite": _player_worn_sprite(), "colour": ""}
+	return {"name": nm if nm != "" else "You", "sprite": NpcConditions.worn_sprite(), "colour": ""}
 
 
 ## ISSUE #514: an OK box spoken by the player rather than by the game.
@@ -2089,6 +2106,10 @@ func _on_player_interact(opponent: Node):
 
 func _on_yes_pressed():
 	await _flush_after_emote()
+	# A card trade on screen: YES swaps (and does nothing while cards are missing).
+	if not _trade_session.is_empty():
+		_confirm_trade()
+		return
 	# Generic interactable confirm (bed, etc.) — runs before opponent/NPC logic
 	if _pending_confirm_yes.is_valid():
 		var cb: Callable = _pending_confirm_yes
@@ -2252,6 +2273,8 @@ func _on_no_pressed():
 	if _coinflip_session_active:
 		await _coinflip_walk_away()
 		return
+	if not _trade_session.is_empty():
+		_cancel_trade()
 	if current_opponent != null:
 		current_opponent.refresh_bubble()
 	if current_npc != null:
@@ -3271,11 +3294,17 @@ func _on_player_npc_interact(npc: Node):
 		_show_message_with_choices(npc.repeat_text if cosmetic_seen else npc.meet_text)
 		return
 
-	# Costume-gated NPC: special greeting + gift only while the player wears
-	# the required costume. Checked before the generic gift path because such
-	# NPCs also carry a gift_type.
-	if npc.required_costume != "":
-		_handle_costume_gated_npc(npc)
+	# IF -> THEN rules (2026-12-04): checked NOW, on every talk, never at map load -- the player
+	# may have put on a costume, earned a medal or picked up a follower since. The first rule
+	# whose IF passes (or a "once" rule that has already fired) replaces everything below.
+	if not npc.reactions.is_empty() and _handle_npc_reactions(npc):
+		return
+
+	# A plain card trade: the meet line + trade screen every time until it is done, then
+	# the repeat line (the text-only path below) from then on.
+	if npc.has_open_trade():
+		npc.mark_as_met()
+		_open_trade(npc, npc.trade, "default", npc.meet_text, npc.repeat_text, false)
 		return
 
 	# Gift NPC: detected by gift_type field being non-empty
@@ -3455,50 +3484,198 @@ func show_item_reveal(text: String, image_path: String, on_ok: Callable) -> void
 
 
 # ============================================================
-# COSTUME-GATED NPCs
+# IF -> THEN NPC RULES (2026-12-04)
 # ============================================================
+# Format: NpcConditions (top of Npc_Conditions.gd). Replaced the costume-gated NPC code.
 
-# Reads the player's currently-equipped costume sprite from
-# Player_Current_Data.json (the "sprite" field, no extension).
-func _player_worn_sprite() -> String:
-	var f := FileAccess.open(GameState.PLAYER_CURRENT_DATA_PATH, FileAccess.READ)
-	if f == null:
-		return ""
-	var parsed = JSON.parse_string(f.get_as_text())
-	f.close()
-	if parsed is Dictionary:
-		return String(parsed.get("sprite", ""))
-	return ""
+## Every condition of a rule's IF, "@self" meaning this NPC. Empty = always true.
+func _rule_conditions_pass(npc: Node, rule: Dictionary) -> bool:
+	var conds = NpcConditions.with_self(rule.get("if", []), npc.npc_name)
+	if not conds is Array:
+		return true
+	for c in conds:
+		if c is Dictionary and not _evaluate_condition(c):
+			return false
+	return true
 
-# Handles an NPC with a required_costume. The player gets the special
-# greeting + gift only while wearing that costume; otherwise it's an
-# ordinary text interaction with no gift (they can return later).
-func _handle_costume_gated_npc(npc: Node) -> void:
-	var was_met: bool = npc.has_been_met()
-	var worn: String = _player_worn_sprite().strip_edges().to_lower()
-	var required: String = String(npc.required_costume).strip_edges().to_lower()
-	var matches: bool = worn != "" and worn == required
+## Runs the first rule that applies; false when none does (the NPC's default behaviour runs).
+func _handle_npc_reactions(npc: Node) -> bool:
+	for i in npc.reactions.size():
+		var rule = npc.reactions[i]
+		if not rule is Dictionary:
+			continue
+		var rule_id := str(rule.get("id", "r%d" % i))
+		var fired := GameState.has_reaction_fired(npc.npc_name, rule_id)
+		var every_time := bool(rule.get("every_time", false))
+		# Checked before mark_as_met(), so "has talked to THIS NPC" is false on the very first talk.
+		var passes := _rule_conditions_pass(npc, rule)
+		if not passes and not (fired and not every_time):
+			continue
+		print("NPC RULE: ", npc.npc_name, " -> ", rule_id, " (first time: ", not fired, ")")
+		npc.mark_as_met()
+		GameState.mark_reaction_fired(npc.npc_name, rule_id)
+		var first_text := str(rule.get("first", ""))
+		var after_text := str(rule.get("after", ""))
+		if first_text == "":
+			first_text = npc.meet_text
+		if after_text == "":
+			after_text = first_text
+		var despawn := bool(rule.get("despawn", false))
 
-	npc.mark_as_met()
-	npc.refresh_bubble()
+		# A gated trade: the rule's first line + trade screen until done, its after line from then on.
+		var trade = rule.get("trade", {})
+		if trade is Dictionary and not trade.is_empty():
+			if not GameState.has_traded(npc.npc_name, rule_id):
+				_open_trade(npc, trade, rule_id, first_text, after_text, despawn)
+				return true
+			_say_then_maybe_despawn(npc, after_text, false)
+			return true
 
-	if matches and npc.is_gift_npc() and not npc.has_gift_been_given():
-		# Right costume, gift not yet collected — hand it over.
-		_give_gift(npc)
+		var text := after_text if fired else first_text
+		var gift_type := str(rule.get("gift_type", ""))
+		if not fired and gift_type != "" and gift_type != "none":
+			# The rule's gift, once (it is tied to the rule firing, not the NPC's own gift).
+			_grant_gift(gift_type, str(rule.get("gift_value", "")), npc.npc_name)
+			_prepare_gift_display(gift_type, str(rule.get("gift_value", "")))
 		npc.refresh_bubble()
-		_prepare_gift_display(npc.gift_type, npc.gift_value)
-		_show_message_with_ok(npc.costume_match_text)
-		return
+		_say_then_maybe_despawn(npc, text, despawn)
+		return true
+	return false
 
-	if matches:
-		# Right costume, but the gift was already collected (or none exists).
-		var matched_txt: String = npc.costume_match_text if npc.costume_match_text != "" else npc.meet_text
-		_show_message_with_ok(matched_txt)
-		return
+## An OK box; with `despawn` the NPC fades away once it (and any gift reveal) is cleared, for good.
+func _say_then_maybe_despawn(npc: Node, text: String, despawn: bool) -> void:
+	if despawn:
+		GameState.mark_npc_gone(npc.npc_name)
+		var who: Node = npc
+		_pending_ok_action = func():
+			_hide_message()
+			_fade_out_npc(who)
+	_show_message_with_ok(text)
 
-	# Wrong / no costume — ordinary chatter, no gift handed over.
-	var plain_txt: String = npc.repeat_text if (was_met and npc.repeat_text != "") else npc.meet_text
-	_show_message_with_ok(plain_txt)
+## TWEAKABLE: how long a despawned NPC takes to fade away.
+const NPC_DESPAWN_FADE := 0.6
+func _fade_out_npc(npc: Node) -> void:
+	if npc == null or not is_instance_valid(npc):
+		return
+	var tw := npc.create_tween()
+	tw.tween_property(npc, "modulate:a", 0.0, 0.0 if GameState.is_motion_reduced() else NPC_DESPAWN_FADE)
+	tw.tween_callback(npc.queue_free)
+
+# ============================================================
+# CARD TRADES (2026-12-04)
+# ============================================================
+# The trade screen (TradeScreen) opens behind the NPC's Yes/No box. YES (only while the player owns
+# every card asked for) swaps the cards, plays the swap, fades out and says `after_text`. NO closes it.
+# A trade is {"give": {card_id: n}, "receive": {card_id: n}} -- "give" is what the PLAYER hands over.
+
+var _trade_session: Dictionary = {}
+var _trade_screen: TradeScreen = null
+
+func _open_trade(npc: Node, trade: Dictionary, key: String, before_text: String, after_text: String, despawn: bool) -> void:
+	var give := _trade_rows(trade.get("give", {}))
+	var receive := _trade_rows(trade.get("receive", {}))
+	if give.is_empty() or receive.is_empty():
+		push_warning("MapManager: trade on %s has nothing to give or receive" % npc.npc_name)
+		_show_message_with_ok(before_text)
+		return
+	var affordable := true
+	var short_names: Array = []
+	for row in give:
+		if int(row["owned"]) < int(row["count"]):
+			affordable = false
+			short_names.append(str(row["name"]))
+	var ask: String = before_text if before_text != "" else TRADE_DEFAULT_ASK
+	if not affordable:
+		ask += "\n" + TRADE_SHORT_TEXT % ", ".join(short_names)
+	var session := {"npc": npc, "trade": trade, "key": key, "after": after_text,
+			"despawn": despawn, "affordable": affordable}
+	_trade_session = session
+	_clear_trade_screen()
+	_trade_screen = TradeScreen.new()
+	_trade_screen.setup(give, receive)
+	_ui_layer.add_child(_trade_screen)
+	# Under the message box, which was added to the same layer first.
+	_ui_layer.move_child(_trade_screen, message_panel.get_index())
+	_trade_screen.open()
+	npc.refresh_bubble()
+	await _show_message_with_choices(ask)
+	# Not enough cards: YES is dimmed and does nothing (the screen shows Needed / Owned). Dimmed
+	# rather than disabled - the disabled style is an empty outline with no word on it. Only if
+	# this trade is still open: a NO during the box's opening must not leave the next box dimmed.
+	if _trade_session == session:
+		yes_button.modulate.a = 1.0 if affordable else TRADE_YES_DIM
+
+## TWEAKABLE: what a trader says when their line is left empty.
+const TRADE_DEFAULT_ASK := "Want to trade?"
+## TWEAKABLE: added under the trader's line when the player can't afford it (%s = the short cards).
+const TRADE_SHORT_TEXT := "(You don't have enough %s to trade yet.)"
+const TRADE_YES_DIM := 0.35
+const TRADE_DEFAULT_THANKS := "Thanks for the trade!"
+
+## {card_id: n} -> [{id, count, name, owned, texture}] for the screen.
+func _trade_rows(counts: Variant) -> Array:
+	var out: Array = []
+	if not counts is Dictionary:
+		return out
+	for cid in counts:
+		var id := str(cid)
+		out.append({"id": id, "count": maxi(1, int(counts[cid])), "name": card_friendly_name(id),
+				"owned": GameState.owned_card_count(id),
+				"texture": _load_card_image_with_fallback(_get_card_image_path(id))})
+	return out
+
+## "Jungle Victreebel" -- the set's name then the card's, no id (what the player sees).
+func card_friendly_name(card_uid: String) -> String:
+	var split := card_uid.split("-")
+	if split.size() != 2:
+		return card_uid
+	_ensure_card_set_loaded(split[0])
+	var data = _card_data_cache.get(card_uid, null)
+	var card_name: String = str(data.get("name", card_uid)) if data is Dictionary else card_uid
+	var set_name := _get_set_name(split[0])
+	return (set_name + " " + card_name) if set_name != "" else card_name
+
+func _confirm_trade() -> void:
+	var s := _trade_session
+	# Not enough cards, or YES already pressed (Space twice must never trade twice).
+	if not bool(s.get("affordable", false)) or bool(s.get("confirmed", false)):
+		return
+	s["confirmed"] = true
+	var npc: Node = s["npc"]
+	var trade: Dictionary = s["trade"]
+	var give: Dictionary = trade.get("give", {})
+	var receive: Dictionary = trade.get("receive", {})
+	GameState.trade_cards(give, receive)
+	GameState.mark_traded(npc.npc_name, str(s["key"]))
+	print("TRADE: ", npc.npc_name, " [", s["key"], "] gave ", give, " got ", receive)
+	# (The gift sound plays from the screen, as the first card lands.)
+	message_panel.visible = false
+	yes_button.modulate.a = 1.0
+	if _trade_screen != null and is_instance_valid(_trade_screen):
+		await _trade_screen.play_swap()
+		await _trade_screen.close()
+	_trade_screen = null
+	_trade_session = {}
+	if npc != null and is_instance_valid(npc):
+		npc.refresh_bubble()
+	var after := str(s["after"])
+	_say_then_maybe_despawn(npc, after if after != "" else TRADE_DEFAULT_THANKS, bool(s["despawn"]))
+
+func _cancel_trade() -> void:
+	# The swap is already paid for and playing: let it finish (it clears the session itself).
+	if bool(_trade_session.get("confirmed", false)):
+		return
+	_trade_session = {}
+	yes_button.modulate.a = 1.0
+	if _trade_screen != null and is_instance_valid(_trade_screen):
+		var screen := _trade_screen
+		_trade_screen = null
+		screen.close()
+
+func _clear_trade_screen() -> void:
+	if _trade_screen != null and is_instance_valid(_trade_screen):
+		_trade_screen.queue_free()
+	_trade_screen = null
 
 # ============================================================
 # GIFT GIVING
@@ -3526,49 +3703,54 @@ func _claim_league_rank_rewards(pending: Array) -> void:
 
 
 func _give_gift(npc: Node):
-	match npc.gift_type:
+	_grant_gift(npc.gift_type, npc.gift_value, npc.npc_name)
+	GameState.mark_gift_received(npc.npc_name)
+
+
+## Hands one gift over (no tracking -- the caller records it). `who` is only for the error text.
+func _grant_gift(gift_type: String, gift_value: String, who: String) -> void:
+	match gift_type:
 		"card":
-			GameState.give_cards(npc.gift_value)
+			GameState.give_cards(gift_value)
 		"coin":
-			GameState.add_coin_to_collection(npc.gift_value)
+			GameState.add_coin_to_collection(gift_value)
 		"cash":
-			GameState.add_cash(int(npc.gift_value))
+			GameState.add_cash(int(gift_value))
 		"energy_style":
 			if not GameState.progress.has("energy_styles"):
 				GameState.progress["energy_styles"] = []
-			if not (npc.gift_value in GameState.progress["energy_styles"]):
-				GameState.progress["energy_styles"].append(npc.gift_value)
+			if not (gift_value in GameState.progress["energy_styles"]):
+				GameState.progress["energy_styles"].append(gift_value)
 			GameState.save_progress()
 		"costume":
-			GameState.add_costume_to_collection(npc.gift_value)
+			GameState.add_costume_to_collection(gift_value)
 		"sleeve":
-			GameState.add_sleeve_to_collection(npc.gift_value)
+			GameState.add_sleeve_to_collection(gift_value)
 		"evo_item":
 			# "fire-stone", "fire-stone x2" or "fire-stone, moon-stone" (EvoItems.parse_list)
-			for e in EvoItems.parse_list(npc.gift_value):
+			for e in EvoItems.parse_list(gift_value):
 				GameState.add_evo_item(e["id"], int(e["count"]))
 		"food":
 			# "Sardine Bait", "Sardine Bait x3" or "Leech Bait x2, Apple (Red)" (parse_food_list)
-			for e in parse_food_list(npc.gift_value):
+			for e in parse_food_list(gift_value):
 				GameState.add_food(str(e["name"]), int(e["count"]))
 		"available_pack":
 			if not GameState.progress.has("packs_unlocked"):
 				GameState.progress["packs_unlocked"] = []
-			if not (npc.gift_value in GameState.progress["packs_unlocked"]):
-				GameState.progress["packs_unlocked"].append(npc.gift_value)
+			if not (gift_value in GameState.progress["packs_unlocked"]):
+				GameState.progress["packs_unlocked"].append(gift_value)
 			GameState.save_progress()
 		"pack":
 			var pack_arts: Array = []
-			for raw in npc.gift_value.split(","):
+			for raw in gift_value.split(","):
 				var art: String = raw.strip_edges()
 				if art != "":
 					pack_arts.append(art)
 			queue_pack_gift(pack_arts)
 		"pack_of_cards":
-			push_warning("MapManager: pack_of_cards gift not yet implemented for: " + npc.gift_value)
+			push_warning("MapManager: pack_of_cards gift not yet implemented for: " + gift_value)
 		_:
-			push_error("MapManager: Unknown gift_type '" + npc.gift_type + "' on NPC: " + npc.npc_name)
-	GameState.mark_gift_received(npc.npc_name)
+			push_error("MapManager: Unknown gift_type '" + gift_type + "' on NPC: " + who)
 
 
 # Queues a pack opening sequence to trigger on the next OK press.

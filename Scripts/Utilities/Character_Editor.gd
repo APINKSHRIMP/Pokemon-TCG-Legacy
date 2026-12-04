@@ -72,6 +72,8 @@ const DECK_DIR := "res://NPC_and_Opponent_Data/Opponent_Deck_Data/"
 ## The "Deck rules" + "Match effects" sections (restrictions / match_effects). Preloaded, no
 ## class_name, so a fresh checkout never trips the editor's class cache.
 const RulesEditor := preload("res://Scripts/Utilities/Opponent_Rules_Editor.gd")
+## The IF -> THEN section (map-load gate + talk-time rules + trades), 2026-12-04.
+const NpcRulesEditor := preload("res://Scripts/Utilities/Npc_Rules_Editor.gd")
 const CONSTANTS_PATH := "res://NPC_and_Opponent_Data/All_NPC_Constant_Data.json"
 const COIN_SHOP_PATH := "res://NPC_and_Opponent_Data/coin_shop_inventory.json"
 const COSMETIC_SHOP_PATH := "res://NPC_and_Opponent_Data/cosmetic_shop_inventory.json"
@@ -80,7 +82,7 @@ const PROGRESS_SEED_PATH := "res://Player_Data/Player_Game_Progress.json"
 ## Gift types the form offers. `cash` and `energy_style` are deliberately left out
 ## -- cash gifts were dropped, and the five energy styles are years from being
 ## reachable. `pack_of_cards` is out because MapManager only push_warning()s it.
-const GIFT_TYPES := ["none", "card", "coin", "costume", "sleeve", "pack", "available_pack"]
+const GIFT_TYPES := ["none", "card", "coin", "costume", "sleeve", "pack", "available_pack", "trade"]
 const GIFT_HINTS := {
 	"none": "",
 	"card": "Card ids, like  base1-4, base2-5",
@@ -89,13 +91,14 @@ const GIFT_HINTS := {
 	"sleeve": "Pick the sleeve below.",
 	"pack": "Packs they hand over to open, like  base5_a, base5_b",
 	"available_pack": "A pack to unlock in the shop, like  base4",
+	"trade": "A card trade: their first line + the trade screen every talk until it is done, then the after line.",
 }
 
 ## Which file each field belongs in. Anything in CONSTANT_FIELDS_* goes to
 ## All_NPC_Constant_Data.json unless the character file already overrides it;
 ## everything else is character-file only.
 const CONSTANT_FIELDS_NPC := ["friendly_name", "sprite", "message_colour",
-		"gift_type", "gift_value"]
+		"gift_type", "gift_value", "trade"]
 const CONSTANT_FIELDS_OPP := ["sprite", "message_colour", "deck", "music",
 		"prize_cards", "cash_reward", "coin_reward", "card_reward", "pack_reward",
 		"costume_reward", "match_format", "stars", "restrictions", "match_effects"]
@@ -103,10 +106,10 @@ const CONSTANT_FIELDS_OPP := ["sprite", "message_colour", "deck", "music",
 ## Optional fields that can legitimately be emptied. An empty box writes nothing
 ## rather than an empty string, so without this list clearing a reward in edit mode
 ## would look like it worked and leave the old value in the file.
-const CLEARABLE_FIELDS_NPC := ["gift_type", "gift_value", "fishing"]
+const CLEARABLE_FIELDS_NPC := ["gift_type", "gift_value", "fishing", "trade", "reactions", "requires"]
 const CLEARABLE_FIELDS_OPP := ["coin_reward", "card_reward", "pack_reward",
 		"costume_reward", "match_format", "sleeve_reward", "fishing", "stars",
-		"restrictions", "match_effects"]
+		"restrictions", "match_effects", "requires"]
 
 ## The Difficulty dropdown. Index 0 = auto (the deck test decides, Opponent_Ratings.gd);
 ## 1-5 set it by hand; 6, 7 and 8 are the secret orange, red and purple stars
@@ -385,6 +388,30 @@ func _read_json(path: String) -> Dictionary:
 
 ## friendly -> a key nothing else uses. Follows the convention already in the data:
 ## Badman 1 / Badman 2, Gym Receptionist 1-4.
+## Every character key (proper case), for the IF section's "Has talked to / Has beaten" lists.
+func _all_character_names() -> Array:
+	var seen: Dictionary = {}
+	var consts := _read_json(CONSTANTS_PATH)
+	for section in ["npcs", "opponents"]:
+		for name in consts.get(section, {}):
+			seen[str(name)] = true
+	for map_name in _character_files():
+		var doc := _read_json(CharacterSchedule.DIR + map_name + ".json")
+		for section in ["npcs", "opponents"]:
+			for name in doc.get(section, {}):
+				seen[str(name)] = true
+	seen.erase(_existing_name)   # offered as THIS NPC instead
+	return seen.keys()
+
+
+## Clearing the map gate while editing a `when` setup that has its own gate AND the character has one
+## too: the save would erase both (PlacementTool clears a field everywhere), so it is refused instead.
+func _requires_clear_is_shared() -> bool:
+	if _mode != Mode.EDIT or _w["if_then"].requires() != null:
+		return false
+	return _overridden_in_rule("requires") and _character_raw.has("requires")
+
+
 func _derive_unique_name(friendly: String) -> String:
 	var base := friendly.strip_edges()
 	if base == "":
@@ -521,9 +548,12 @@ func _build_form() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_root.add_child(scroll)
 
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 24)
+	scroll.add_child(page)
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", COLUMN_GAP)
-	scroll.add_child(columns)
+	page.add_child(columns)
 
 	var left := VBoxContainer.new()
 	left.custom_minimum_size = Vector2(COLUMN_WIDTH, 0)
@@ -547,6 +577,14 @@ func _build_form() -> void:
 		_build_npc_gift(left)
 	_build_dialogue(right)
 	_clamp_widths(columns)
+
+	# IF -> THEN, full width under both columns.
+	var if_then = NpcRulesEditor.new()
+	if_then.custom_minimum_size = Vector2(COLUMN_WIDTH * 2 + COLUMN_GAP, 0)
+	if_then.setup(_is_opponent(), _existing_name, _all_character_names())
+	if_then.changed.connect(_revalidate)
+	page.add_child(if_then)
+	_w["if_then"] = if_then
 
 	_status = Label.new()
 	_status.position = Vector2(FORM_MARGIN, FOOTER_TOP)
@@ -837,7 +875,7 @@ func _build_npc_gift(col: VBoxContainer) -> void:
 	grid.add_theme_constant_override("h_separation", 20)
 	for gift in GIFT_TYPES:
 		var cb := CheckBox.new()
-		cb.text = {"none": "Nothing", "card": "Cards", "coin": "Coin", "costume": "Costume", "sleeve": "Sleeve", "pack": "Packs", "available_pack": "Shop unlock"}.get(str(gift), str(gift))
+		cb.text = {"none": "Nothing", "card": "Cards", "coin": "Coin", "costume": "Costume", "sleeve": "Sleeve", "pack": "Packs", "available_pack": "Shop unlock", "trade": "Trade"}.get(str(gift), str(gift))
 		cb.button_group = _gift_group
 		cb.add_theme_font_size_override("font_size", FORM_FONT_SIZE)
 		cb.set_meta("gift", str(gift))
@@ -859,6 +897,13 @@ func _build_npc_gift(col: VBoxContainer) -> void:
 	_add_row(col, "Gift value", value)
 
 	_w["gift_asset"] = _add_asset_row(col, "Gift asset", AssetPickerOverlay.Kind.COIN)
+
+	# Trade: what the player gives / gets ("base2-68 x2, base3-50"), with the friendly names.
+	var tf: Dictionary = NpcRulesEditor.make_trade_fields(_revalidate)
+	_w["trade_box"] = tf["box"]
+	_w["trade_give"] = tf["give"]
+	_w["trade_receive"] = tf["receive"]
+	col.add_child(tf["box"])
 	_set_gift_visibility()
 
 
@@ -1164,6 +1209,7 @@ func _set_gift_visibility() -> void:
 	var uses_picker := _gift_type in ["coin", "costume", "sleeve"]
 	var uses_text := _gift_type in ["card", "pack", "available_pack"]
 	_w["gift_value"].get_parent().visible = uses_text
+	_w["trade_box"].visible = _gift_type == "trade"
 	_w["gift_asset"].get_parent().get_parent().visible = uses_picker
 	_w["gift_hint"].text = str(GIFT_HINTS.get(_gift_type, ""))
 	if uses_picker:
@@ -1359,6 +1405,13 @@ func _load_values_into_form() -> void:
 		var gift := str(body.get("gift_type", "none"))
 		if gift == "" or not (gift in GIFT_TYPES):
 			gift = "none"
+		var trade = body.get("trade", {})
+		if trade is Dictionary and not trade.is_empty():
+			gift = "trade"
+			_w["trade_give"].text = NpcRulesEditor.cards_text(trade.get("give", {}))
+			_w["trade_receive"].text = NpcRulesEditor.cards_text(trade.get("receive", {}))
+			_w["trade_give"].text_changed.emit(_w["trade_give"].text)
+			_w["trade_receive"].text_changed.emit(_w["trade_receive"].text)
 		for cb in _gift_group.get_buttons():
 			cb.button_pressed = str(cb.get_meta("gift", "")) == gift
 		_gift_type = gift
@@ -1366,8 +1419,9 @@ func _load_values_into_form() -> void:
 		var gift_value := str(body.get("gift_value", ""))
 		if gift in ["coin", "costume", "sleeve"]:
 			_set_asset(_w["gift_asset"], gift_value)
-		else:
+		elif gift != "trade":
 			_w["gift_value"].text = gift_value
+	_w["if_then"].load_from(body.get("requires"), body.get("reactions", []))
 
 
 ## get_item_text(-1) is an error, and an OptionButton whose folder listing came back
@@ -1472,6 +1526,15 @@ func _problems() -> Array:
 		if _gift_type in ["card", "pack", "available_pack"] \
 				and _w["gift_value"].text.strip_edges() == "":
 			out.append("what the gift is")
+		if _gift_type == "trade":
+			for side in ["trade_give", "trade_receive"]:
+				var p: String = NpcRulesEditor.trade_problem(_w[side].text)
+				if p != "":
+					out.append("trade: %s (%s)" % [p, "player gives" if side == "trade_give" else "player gets"])
+	if _w.has("if_then"):
+		out.append_array(_w["if_then"].problems())
+		if _requires_clear_is_shared():
+			out.append("a map condition (this setup shares its gate with the others - clear it in the file)")
 	return out
 
 
@@ -1544,12 +1607,25 @@ func _collect_values() -> Dictionary:
 			v["match_effects"] = effects
 	else:
 		v["friendly_name"] = _typed_name()
-		if _gift_type != "none":
+		if _gift_type == "trade":
+			v["trade"] = {"give": NpcRulesEditor.parse_cards(_w["trade_give"].text),
+					"receive": NpcRulesEditor.parse_cards(_w["trade_receive"].text)}
+		elif _gift_type != "none":
 			v["gift_type"] = _gift_type
 			if _gift_type in ["coin", "costume", "sleeve"]:
 				v["gift_value"] = _asset_value("gift_asset")
 			else:
 				v["gift_value"] = _w["gift_value"].text.strip_edges()
+
+	# IF -> THEN: the map-load gate and the talk-time rules (both map-file fields).
+	if _w.has("if_then"):
+		var req = _w["if_then"].requires()
+		if req != null:
+			v["requires"] = req
+		if not _is_opponent():
+			var rules: Array = _w["if_then"].reactions()
+			if not rules.is_empty():
+				v["reactions"] = rules
 
 	for key in v.keys():
 		if v[key] is String and str(v[key]) == "":
@@ -1561,6 +1637,8 @@ func _collect_values() -> Dictionary:
 ## character's defaults and the rule that matched.
 func _build_draft() -> Dictionary:
 	var name := _existing_name if _mode == Mode.EDIT else _derive_unique_name(_typed_name())
+	# "THIS NPC" in the map-load gate is written as the real key, which a new character only has now.
+	_w["if_then"].set_self_name(name)
 	var values := _collect_values()
 	var constant_fields: Array = CONSTANT_FIELDS_OPP if _is_opponent() else CONSTANT_FIELDS_NPC
 

@@ -275,12 +275,16 @@ static func _rename_gates(character: Dictionary, old_name: String, new_name: Str
 	if character.get("when") is Array:
 		holders.append_array(character["when"])
 	for holder in holders:
-		if not (holder is Dictionary) or not holder.has("requires"):
+		if not (holder is Dictionary):
 			continue
-		var renamed = _rename_in_gate(holder["requires"], old_name, new_name)
-		if JSON.stringify(renamed) != JSON.stringify(holder["requires"]):
-			holder["requires"] = renamed
-			changed = true
+		# `reactions` (IF -> THEN rules) name other characters in their conditions too.
+		for key in ["requires", "reactions"]:
+			if not holder.has(key):
+				continue
+			var renamed = _rename_in_gate(holder[key], old_name, new_name)
+			if JSON.stringify(renamed) != JSON.stringify(holder[key]):
+				holder[key] = renamed
+				changed = true
 	return changed
 
 

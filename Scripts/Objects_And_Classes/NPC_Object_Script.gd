@@ -36,12 +36,13 @@ var gift_value: String = ""
 # slugified npc_name, so two sellers of the same kind can carry different shelves.
 var shop_id: String = ""
 
-# Costume-gated interaction. When required_costume is set, the NPC shows a
-# different greeting (costume_match_text) and hands over its gift ONLY while
-# the player is wearing that costume sprite. Otherwise it acts as an ordinary
-# text NPC (meet_text / repeat_text) and gives nothing.
-var required_costume: String = ""
-var costume_match_text: String = ""
+# IF -> THEN rules (2026-12-04, replaced the old required_costume / costume_match_text pair):
+# a list checked every time the player talks to them -- see NpcConditions for the format and
+# MapManager._handle_npc_reactions for how they run.
+var reactions: Array = []
+# A card trade offered with no IF: {"give": {card_id: n}, "receive": {card_id: n}} -- "give" is
+# what the PLAYER hands over. meet_text is said (with the trade screen) until it is done.
+var trade: Dictionary = {}
 
 func _ready():
 	add_to_group("npcs")
@@ -66,6 +67,8 @@ func _get_bubble_texture() -> Texture2D:
 			return load(SHOP_EMPTY_BUBBLE)
 		return load("res://Image_Assets/Icons/Message_Icons/shop_talk.png")
 	var already_interacted = has_gift_been_given() if is_gift_npc() else has_been_met()
+	if has_open_trade():
+		already_interacted = false   # a trade still on offer keeps the "new" bubble
 	if already_interacted:
 		return load("res://Image_Assets/Icons/Message_Icons/old_talk.png")
 	else:
@@ -152,6 +155,10 @@ func has_gift_been_given() -> bool:
 
 func has_been_met() -> bool:
 	return GameState.has_met_npc(npc_name)
+
+## The plain (no IF) trade is set up and not done yet.
+func has_open_trade() -> bool:
+	return not trade.is_empty() and not GameState.has_traded(npc_name, "default")
 
 func mark_as_met() -> void:
 	GameState.mark_npc_met(npc_name)

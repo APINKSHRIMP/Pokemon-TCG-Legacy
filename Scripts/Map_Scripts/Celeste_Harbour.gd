@@ -359,7 +359,6 @@ func _scene_setup():
 	var date: int = GameState.get_date()
 	set_time_of_day(time_of_day)
 	apply_permanent_unlocks(date)
-	apply_daily_dressing(date)
 
 # Colours come from the time-of-day grade (BaseMapScene); this only handles what the time
 # switches on or off.
@@ -372,8 +371,6 @@ func set_time_of_day(time: String) -> void:
 	else:
 		$LIGHTS.queue_free()
 	_set_taxi_lights(time)
-	if GameState.is_night_time(time):
-		$"TILE_MAPS/OBJECTS/CAR PARK CARS".visible = false
 
 # Gates and blocks that open once and stay open. These read the REAL date, never a
 # looped one -- a loop that resolved day 12 back to day 3 would otherwise rebuild
@@ -393,15 +390,5 @@ func apply_permanent_unlocks(date: int) -> void:
 	$"TILE_MAPS/JETTY2/SSANNE".visible = date >= 3
 
 
-# Rotating scenery -- boats on the jetty, cars in the car park. Driven by the
-# `dressing` block in this map's character file so the rotation is a data edit, and
-# resolved through its own cycle, which deliberately drifts against the cast cycle
-# so no two days look like the same combination.
-func apply_daily_dressing(date: int) -> void:
-	var dressing := CharacterSchedule.dressing_for(get_map_data_name(), date)
-	var show: Array = dressing.get("show", [])
-	for node_path in dressing.get("all", []):
-		if has_node(NodePath(node_path)):
-			get_node(NodePath(node_path)).visible = show.has(node_path)
-		else:
-			push_warning("Celeste_Harbour: dressing node missing: " + str(node_path))
+# The jetty's boats and the car park's cars are picked by Vehicle_Rotation.gd (on the
+# "ROTATING BOATS" / "ROTATING CARS" nodes) from the date and time slot.

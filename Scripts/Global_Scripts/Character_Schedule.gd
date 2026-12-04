@@ -501,22 +501,3 @@ static func merge_constants(entry: Dictionary, section: String, name: String) ->
 		if not merged.has(key):
 			merged[key] = consts[key]
 	return merged
-
-
-## Scene-relative node paths that should be visible today. Rotating scenery runs on
-## its own cycle so it drifts against the cast cycle -- every day ends up a
-## different combination, which hides the loop.
-static func dressing_for(map_name: String, day: int) -> Dictionary:
-	var doc := load_map(map_name)
-	var dressing: Dictionary = doc.get("dressing", {})
-	var result := {"show": [], "all": []}
-	if dressing.is_empty():
-		return result
-	var days: Dictionary = dressing.get("days", {})
-	for key in days:
-		for node_path in days[key]:
-			if not result["all"].has(node_path):
-				result["all"].append(node_path)
-	var resolved := resolve_day({"loop": dressing.get("cycle", {})}, day)
-	result["show"] = days.get(str(resolved), [])
-	return result
