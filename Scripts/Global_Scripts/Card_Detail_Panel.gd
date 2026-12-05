@@ -31,9 +31,10 @@ extends Control
 #
 # ── THE BOXES ARE MESSAGE BOXES ────────────────────
 # Every box is UI_Dialogue_Panel in its character variant, exactly as an
-# overworld dialogue box is: translucent dark glass, a white hairline round it,
-# and the accent on the LEFT EDGE ONLY. The accent is the card's type colour and
-# every box in the stack carries it, so the type reads down the whole column.
+# overworld dialogue box is: translucent dark glass with a rounded coloured frame
+# ALL THE WAY ROUND - thick down both sides, thin top and bottom (2026-12-04; the old
+# left-edge-only spine is gone). The frame is the card's type colour and every box in
+# the stack carries it, so the type reads down the whole column.
 #
 # USAGE
 #   var panel := CardDetailPanel.new()
@@ -92,14 +93,14 @@ const PANEL_MARGIN_RIGHT  : float = 22.0   # last box -> screen edge
 const BOX_GAP    : float = 9.0    # vertical gap between one box and the next
 const BOX_PAD_X  : float = 44.0   # box edge -> content
 const BOX_PAD_Y  : float = 17.0   # clear space above and below a box's content
-const CORNER_R   : float = 18.0   # the message box's radius
+const CORNER_R   : float = 22.0   # a touch under the message box's 24 - these boxes are shorter
 
 # ── The glass box ──────────────────────────────────────
 # The same component as a message box: UI_Dialogue_Panel in its CHARACTER
-# variant — a translucent dark fill, a white hairline all the way round, and the
-# colour on the LEFT EDGE ONLY. Here the spine takes the card's type colour
-# rather than a speaker's, and EVERY box in the stack carries it, so the type
-# reads down the whole column rather than off the header alone.
+# variant — a translucent dark fill and the coloured frame all the way round. Here
+# the frame takes the card's type colour rather than a speaker's, and EVERY box in
+# the stack carries it, so the type reads down the whole column rather than off the
+# header alone.
 #
 # The shader draws its shadow and glow OUTSIDE the panel, so the ColorRect is
 # inflated by SHADOW_PAD on all four sides and the content is parented to a
@@ -117,7 +118,18 @@ const CORNER_R   : float = 18.0   # the message box's radius
 const SPINE_MIN_V : float = 0.46   # minimum HSV value for a spine on the glass
 
 const SHADOW_PAD  : float = 26.0   # rect inflation; must clear SHADOW_DY + blur
-const SPINE_W     : float = 8.0    # the accent bar, left edge only
+# The frame, as on the message box: thick down both sides, thin top and bottom.
+const FRAME_SIDE_W : float = 15.0
+const FRAME_TB_W   : float = 3.0
+# TWEAKABLE: the frame diagonal, stronger than the message box's (0.24) because it runs
+# once down the whole column - dark at the top, light at the bottom.
+const FRAME_DIAG   : float = 0.40
+## True: the diagonal runs ONCE down the whole column of boxes (top-left of the first
+## box to bottom-right of the last). False: every box has its own little gradient.
+static var stack_gradient_shared: bool = true
+# Set by _build() for _make_box(): the column's rect, so each box knows where it sits in it.
+var _stack_origin: Vector2 = Vector2.ZERO
+var _stack_size: Vector2 = Vector2.ZERO
 const BORDER_W    : float = 1.0
 const SHADOW_DY   : float = 4.0
 const SHADOW_BLUR : float = 14.0
@@ -629,6 +641,11 @@ func _build(card: Dictionary) -> void:
 	var fit := measure_stack(card)
 	var accent := _border_color(card)
 	var y := MARGIN_TOP
+	var stack_h := BOX_GAP * float(maxi(fit["boxes"].size() - 1, 0))
+	for m in fit["boxes"]:
+		stack_h += float(m["height"])
+	_stack_origin = Vector2(panel_x0(), MARGIN_TOP)
+	_stack_size = Vector2(panel_x1() - panel_x0(), stack_h)
 	for m in fit["boxes"]:
 		var h := float(m["height"])
 		var box := _make_box(Vector2(panel_x0(), y), Vector2(panel_x1() - panel_x0(), h), accent)
@@ -1531,10 +1548,17 @@ func _make_box(pos: Vector2, size: Vector2, accent: Color) -> Control:
 	mat.set_shader_parameter("border_w",      BORDER_W)
 	mat.set_shader_parameter("border_grad",   0.0)
 	mat.set_shader_parameter("top_strip_w",   0.0)
-	# The card's type colour, left edge only, on every box in the stack.
-	mat.set_shader_parameter("spine_w",       SPINE_W)
+	# The card's type colour, as a frame all the way round, on every box in the stack.
+	mat.set_shader_parameter("spine_w",       0.0)
 	var spine := _spine_colour(accent)
-	mat.set_shader_parameter("spine_col",     spine)
+	mat.set_shader_parameter("frame_side_w",  FRAME_SIDE_W)
+	mat.set_shader_parameter("frame_tb_w",    FRAME_TB_W)
+	mat.set_shader_parameter("frame_grad",    0.0)
+	mat.set_shader_parameter("frame_col",     spine)
+	mat.set_shader_parameter("frame_diag",    FRAME_DIAG)
+	if stack_gradient_shared and _stack_size.y > 0.0:
+		mat.set_shader_parameter("frame_span_offset", pos - _stack_origin)
+		mat.set_shader_parameter("frame_span_size",   _stack_size)
 	mat.set_shader_parameter("glow_col",      Color(spine.r, spine.g, spine.b, GLOW_ALPHA))
 	mat.set_shader_parameter("glow_blur",     GLOW_BLUR)
 	mat.set_shader_parameter("glow_spread",   GLOW_SPREAD)

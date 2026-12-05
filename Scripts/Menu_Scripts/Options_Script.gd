@@ -192,6 +192,7 @@ func _ready() -> void:
 		# SCRAPPED: "hide_bars" - see UITheme.BARS_ALWAYS_HIDDEN.
 		# "hide_bars":    GameState.set_hide_bars,
 		"board_labels": GameState.set_board_labels,
+		"msgbox_style": GameState.set_msgbox_style,
 		# "overworld_clock": GameState.set_overworld_clock,   # HIDDEN, see _build_rows()
 		"tutorial_next_match": GameState.set_tutorial_next_match,
 		"window_mode":  GameState.set_window_mode,
@@ -373,6 +374,11 @@ func _build_rows() -> void:
 	_add_slider_row(body, "sfx_volume", "Sound effects")
 	_add_slider_row(body, "cries_volume", "Cries")
 	_add_theme_row(body)
+	# Only the dialogue box's own fill - the rest of the game keeps its dark field.
+	_add_button_row(body, "msgbox_style", "Message box", [
+		["dark",  "Dark"],
+		["light", "Light"],
+	], "(the dialogue box only)")
 	# SCRAPPED 2026-10-26: the header/footer are always hidden now, in favour of one
 	# consistent look with no colour bars. The feature still works - to offer it again,
 	# set UITheme.BARS_ALWAYS_HIDDEN false and uncomment this row and every "hide_bars"
@@ -580,6 +586,7 @@ func _current_values() -> Dictionary:
 		"ui_theme":      GameState.ui_theme_setting,
 		# "hide_bars":     GameState.hide_bars_setting,   # SCRAPPED, see _build_rows()
 		"board_labels":  GameState.board_labels_setting,
+		"msgbox_style":  GameState.msgbox_style_setting,
 		# "overworld_clock": GameState.overworld_clock_setting,   # HIDDEN, see _build_rows()
 		"window_mode":   GameState.window_mode_setting,
 		"window_size":   GameState.window_size_setting,

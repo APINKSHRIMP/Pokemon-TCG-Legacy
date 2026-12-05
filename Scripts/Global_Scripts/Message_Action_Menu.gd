@@ -294,7 +294,7 @@ func _set_cursor(i: int, _animate: bool = true) -> void:
 			lbl.add_theme_constant_override("shadow_offset_x", 1)
 			lbl.add_theme_constant_override("shadow_offset_y", 1)
 		else:
-			lbl.add_theme_color_override("font_color", _ui().col("field_fg"))
+			lbl.add_theme_color_override("font_color", _box.ink_colour())
 			lbl.remove_theme_color_override("font_shadow_color")
 		# A "disabled" item is greyed out (still choosable: the caller explains why it can't).
 		lbl.modulate.a = DISABLED_ALPHA if bool(_items[j].get("disabled", false)) else 1.0

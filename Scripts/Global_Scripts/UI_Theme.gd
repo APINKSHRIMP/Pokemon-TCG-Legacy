@@ -1025,8 +1025,26 @@ func msgbox_col(key: String) -> Color:
 			# A cast shadow is an absence of light, not a colour. It stays black on
 			# a light theme too — a "light shadow" is not a thing.
 			return Color(0.0, 0.0, 0.0, 0.60)
+		# The DIALOGUE box's own fill and text, which follow the Options "Message box"
+		# row (GameState.msgbox_style_setting). "bg" above is the dark glass that other
+		# panels share (card detail, evolution chooser) and never flips.
+		"fill":
+			return MSGBOX_LIGHT_FILL if msgbox_light() else msgbox_col("bg")
+		"ink":
+			return MSGBOX_LIGHT_INK if msgbox_light() else col("field_fg")
 	push_warning("UITheme: no msgbox colour '%s'" % key)
 	return Color.MAGENTA
+
+
+# TWEAKABLE: the light message box. A pale, slightly warm glass rather than pure
+# white, see-through enough that the map still reads behind it, with near-black ink.
+const MSGBOX_LIGHT_FILL := Color(0.975, 0.965, 0.99, 0.82)
+const MSGBOX_LIGHT_INK  := Color(0.09, 0.07, 0.13)
+
+## True when the player picked the light message box in Options.
+func msgbox_light() -> bool:
+	var gs := get_node_or_null("/root/GameState")
+	return gs != null and "msgbox_style_setting" in gs and String(gs.get("msgbox_style_setting")) == "light"
 
 
 ## Shop cash pill — "top", "bot", "fg".

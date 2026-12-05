@@ -37,6 +37,9 @@ const PREVIEW_DAMAGE := 30        # what the debugger's knock-back pretends a da
 
 
 const PACK_PLAYER := preload("res://Scripts/Main_Match_Gameplay_Scripts/Pack_Anim_Player.gd")
+## 2026-12-05 (user): the OLD Mystery Dungeon animations, for attacks swapped back to them (see OLD / NEW SWAPS below).
+const LEGACY_PLAYER := preload("res://Scripts/Main_Match_Gameplay_Scripts/Legacy_Attack_VFX.gd")
+const SWAPS_FILE := "attack_anim_swaps.json"
 ## An attack the map doesn't know (a new card) plays its type's animation.
 const TYPE_FALLBACK := {"Grass": "Move:RAZORLEAF", "Fire": "Move:EMBER", "Water": "Move:WATERGUN",
 	"Lightning": "Move:THUNDERSHOCK", "Psychic": "Move:CONFUSION", "Fighting": "Move:KARATECHOP",
@@ -202,6 +205,9 @@ var _special: Dictionary = {}      # "heal" / "power" / "mega_windup" / "mega_bl
 var _by_anim: Dictionary = {}      # anim -> every attack that plays it, A-Z (debugger)
 var _layer: Node2D = null
 var pack   # Pack_Anim_Player
+var legacy   # Legacy_Attack_VFX -- the old animations, for swapped attacks (null if its data is missing)
+var _swaps: Dictionary = {}       # attack name -> true: plays its OLD animation in game
+var _declared: Dictionary = {}    # {"name", "turn"} of the last attack declared (set_pending)
 ## {"attacker", "attack", "turn", "played"} -- see the header.
 var _pending: Dictionary = {}
 ## The attack playing right now -- bench hits copy its effect. {"recipe", "attacker", "turn"}
@@ -275,6 +281,7 @@ func _ready() -> void:
 			(_by_anim[an] as Array).append(n)
 	_warm_materials()   # ISSUE #524
 	set_process(false)
+	_setup_legacy()
 	# ISSUE #388: decks that loaded before this node existed.
 	if main.get("_vfx_prewarm_backlog") is Array and not (main._vfx_prewarm_backlog as Array).is_empty():
 		prewarm_uids(main._vfx_prewarm_backlog)
@@ -321,6 +328,8 @@ func prewarm_uids(uids: Array) -> void:
 		_prewarm_recipe(r)
 	print("ISSUE #388 FIX ACTIVE: prewarming ", _prewarm_queue.size() - before, " attack sheets/sounds")
 	set_process(true)
+	if legacy != null and not _swaps.is_empty():
+		legacy.prewarm_uids(uids)   # only the swapped attacks' old frames
 
 
 func _prewarm_recipe(r: Dictionary) -> void:
@@ -435,6 +444,12 @@ func _load_json(file: String) -> Dictionary:
 ## The attack has just been declared. Remember it for the hit that follows.
 func set_pending(attacker: card_object, attack: Dictionary) -> void:
 	_pending = {"attacker": attacker, "attack": attack, "turn": main.turn_number, "played": false}
+	_declared = {"name": str(attack.get("name", "")).strip_edges(), "turn": main.turn_number}
+	if legacy != null:
+		if is_swapped(_declared["name"]):
+			legacy.set_pending(attacker, attack)
+		else:
+			legacy._pending = {}
 
 
 ## ISSUE #385: a "flip N coins, X damage times the number of heads" attack tells the pending attack how
@@ -445,6 +460,8 @@ func set_pending_hits(attacker: card_object, heads: int) -> void:
 		return
 	_pending["hits"] = maxi(0, heads)
 	print("ISSUE #385 FIX ACTIVE: ", _pending["attack"].get("name", ""), " plays ", heads, " hit(s)")
+	if legacy != null:
+		legacy.set_pending_hits(attacker, heads)
 
 
 ## ISSUE #396: true when all of the attack's damage goes to a Pokemon the attacker chooses (map "choose").
@@ -480,6 +497,12 @@ func take_pending(attacker: card_object, defender: card_object) -> Dictionary:
 func play_intent(attacker: card_object, defender: card_object, attack: Dictionary) -> bool:
 	if not _enabled():
 		return false
+	if _use_legacy(attack):
+		if not _pending.is_empty() and _pending["attacker"] == attacker:
+			_pending["played"] = true
+		_last_play = {}
+		print("ATTACK VFX: intent '", attack.get("name", ""), "' -> OLD animation (swapped)")
+		return await legacy.play_intent(attacker, defender, attack)
 	var recipe := recipe_for(attacker, attack)
 	if recipe.is_empty():
 		return false
@@ -499,6 +522,11 @@ func play_hit(attacker: card_object, defender: card_object, pend: Dictionary, da
 		"drama": drama_of(pend.get("attack", {}), damage, weak)}
 	if not _enabled():
 		await main.attack_hit_motion(attacker, defender, damage, weak, resisted, true)
+		return
+	if _use_legacy(pend.get("attack", {})):
+		legacy.take_pending(attacker, defender)   # its own copy of this attack is used up too
+		_last_play = {}
+		await legacy.play_hit(attacker, defender, pend, damage, weak, resisted)
 		return
 	# Scripted attacks: their own routine instead of a recipe (see DO THE WAVE below).
 	if str(pend["attack"].get("name", "")).to_lower() in WAVE_ATTACKS:
@@ -542,6 +570,13 @@ static func drama_of(attack: Dictionary, damage: int, weak: bool) -> float:
 ## BENCH_GAP after the previous bench hit started, so a whole bench goes off one card at a time.
 func bench_hit(pokemon: card_object, damage: int, from_attack: bool) -> void:
 	if not _enabled() or pokemon == null:
+		return
+	# A swapped attack's bench hits are the old small copies of its old effect.
+	if from_attack and legacy != null and int(_declared.get("turn", -1)) == main.turn_number and is_swapped(str(_declared.get("name", ""))):
+		if not _pending.is_empty() and not bool(_pending.get("played", false)) and _pending["attacker"] != pokemon \
+				and is_chosen_target_attack(_pending["attack"]):
+			_pending = {}   # ISSUE #396: legacy plays the whole chosen-target effect from its own copy
+		await legacy.bench_hit(pokemon, damage, from_attack)
 		return
 	var now := Time.get_ticks_msec() / 1000.0
 	var start := maxf(now, _bench_next)
@@ -620,7 +655,13 @@ func play_heal(card: card_object) -> void:
 
 ## The debugger: `name` exactly as the map has it, played with the attack's own type and cost, then its
 ## first Special Condition. Ignores reduce-motion so it can always be seen.
-func preview_attack(name: String, attacker: card_object, defender: card_object) -> void:
+## `which`: "new" / "old" plays that version; "" plays whichever the game uses (its swap).
+func preview_attack(name: String, attacker: card_object, defender: card_object, which: String = "") -> void:
+	if which == "old" or (which == "" and is_swapped(name)):
+		if legacy != null:
+			print("ATTACK VFX: preview '", name, "' -> OLD animation")
+			await legacy.preview_attack(name, attacker, defender)
+		return
 	if name.to_lower() in WAVE_ATTACKS:
 		print("ATTACK VFX: preview '", name, "' -> scripted Do the Wave")
 		await play_do_the_wave(attacker, defender, {"damage": PREVIEW_DAMAGE})
@@ -657,6 +698,77 @@ func preview_status(card: card_object, kind: String) -> void:
 func _enabled() -> bool:
 	return main != null and not _map.is_empty() and not GameState.is_motion_reduced() \
 		and GameState.match_time(1.0) > 0.02
+
+
+# ============================================================
+# OLD / NEW SWAPS (2026-12-05, user)
+# ============================================================
+# The pre-Gen 9 Mystery Dungeon animations live on in Legacy_Attack_VFX.gd (the old Attack_VFX, frozen). An
+# attack listed in Attack_Animation_Data/attack_anim_swaps.json plays its OLD animation in game: its declare
+# beat, hit, bench hits and Do the Wave all go to `legacy`. Statuses, powers and heals always play the new ones.
+# The DEL attack animation tester plays both versions and toggles the swap (it writes the file -- a dev tool,
+# res:// is only writable from the editor).
+
+func _setup_legacy() -> void:
+	var sw := _load_json(SWAPS_FILE)
+	for n in sw.get("swapped", []):
+		_swaps[str(n)] = true
+	if not FileAccess.file_exists(DATA_DIR + "vfx_recipes.json"):
+		return
+	legacy = LEGACY_PLAYER.new()
+	legacy.name = "LegacyAttackVFX"
+	legacy.main = main
+	legacy.owner_vfx = self
+	add_child(legacy)
+	if not _swaps.is_empty():
+		print("ATTACK VFX: ", _swaps.size(), " attack(s) swapped to their OLD animation: ", ", ".join(swapped_names()))
+
+
+func is_swapped(name: String) -> bool:
+	return _swaps.has(name.strip_edges())
+
+
+func _use_legacy(attack: Dictionary) -> bool:
+	return legacy != null and is_swapped(str(attack.get("name", "")))
+
+
+func swapped_names() -> Array:
+	var k := _swaps.keys()
+	k.sort_custom(func(a, b): return str(a).naturalnocasecmp_to(str(b)) < 0)
+	return k
+
+
+func has_legacy() -> bool:
+	return legacy != null
+
+
+## Debugger: the OLD recipe an attack plays (its id, body, reaction...), with the attack's own type and cost.
+func legacy_recipe(name: String) -> Dictionary:
+	if legacy == null:
+		return {}
+	var info: Dictionary = _map.get(name, {})
+	var old_info: Dictionary = legacy.attack_info(name)
+	var t := str(info.get("type", old_info.get("type", "Colorless")))
+	var c := int(info.get("cost", old_info.get("cost", 1)))
+	return legacy.recipe_by_name(name, t, c)
+
+
+## Turns an attack's swap on / off and saves the list.
+func set_swapped(name: String, on: bool) -> bool:
+	name = name.strip_edges()
+	if on:
+		_swaps[name] = true
+	else:
+		_swaps.erase(name)
+	var f := FileAccess.open(DATA_DIR + SWAPS_FILE, FileAccess.WRITE)
+	if f == null:
+		push_warning("ATTACK VFX: can't write " + DATA_DIR + SWAPS_FILE + " (" + error_string(FileAccess.get_open_error()) + ")")
+		return false
+	f.store_string(JSON.stringify({"_note": "Attacks that play their OLD (pre-Gen 9) animation. Toggled in the DEL attack animation tester.",
+		"swapped": swapped_names()}, "\t"))
+	f.close()
+	print("ATTACK VFX: '", name, "' now plays its ", "OLD" if on else "NEW", " animation")
+	return true
 
 
 # ============================================================
@@ -1153,6 +1265,8 @@ func audition(clip: String) -> void:
 
 ## True if a hit thump played in the last moment (main's generic damage sound would double it).
 func hit_sound_recent() -> bool:
+	if legacy != null and legacy.hit_sound_recent():
+		return true
 	return Time.get_ticks_msec() / 1000.0 - _last_hit_sound < 1.5
 
 

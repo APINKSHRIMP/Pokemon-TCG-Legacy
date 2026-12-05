@@ -4,7 +4,11 @@ extends CanvasLayer
 ## _input opens it behind DebugMode.is_enabled()).
 ##
 ## Pick any attack in the game (or any animation of the Gen 9 Move Animation Project pack, or a Special Condition)
-## and press PLAY:
+## and press PLAY.
+## OLD vs NEW (2026-12-05): every attack also has its OLD (pre-Gen 9 Mystery Dungeon) animation. "Play NEW" /
+## "Play OLD" play either, and "Use OLD in game" swaps the attack to its old one (Attack_VFX.set_swapped ->
+## Attack_Animation_Data/attack_anim_swaps.json); the "Swapped" tab lists them, "Old anims" every old recipe.
+## When playing:
 ## the tester hides, the animation plays from your Active to the opponent's, then back the other way,
 ## and the tester comes back with the same row selected. Nothing in the match changes.
 ##
@@ -21,14 +25,16 @@ const BUTTON_HEIGHT := 50
 const LIST_WIDTH := 1060
 const PANEL_TOP := 120
 const PANEL_HEIGHT := 860
+const INFO_MIN_HEIGHT := 300
 const PAUSE_BETWEEN := 0.45      # seconds between the two directions
 const HEADING_COLOUR := Color(1.0, 0.85, 0.4)
 const INFO_COLOUR := Color(0.45, 0.85, 1.0)
 const NOTE_COLOUR := Color(0.8, 0.84, 0.92)
 const BAD_COLOUR := Color(1.0, 0.55, 0.45)
+const OLD_COLOUR := Color(1.0, 0.72, 0.35)    # rows / text for attacks swapped to their OLD animation
 # -----------------------------------------------------------------------------
 
-enum Mode { ATTACKS, EFFECTS, STATUS, SOUNDS }
+enum Mode { ATTACKS, SWAPPED, EFFECTS, OLD_EFFECTS, STATUS, SOUNDS }
 
 var main   # Main_Match_Core_Gameplay_Script
 var _mode: int = Mode.ATTACKS
@@ -38,6 +44,8 @@ var _info: Label
 var _status: Label
 var _both_ways: CheckBox
 var _mode_buttons: Array = []
+var _old_new_box: VBoxContainer   # Play NEW / Play OLD / swap -- attack tabs only
+var _swap_btn: Button
 var _rows: Array = []        # the key behind each visible row
 var _playing := false
 var _last_key := {}          # mode -> last played key, so reopening lands on it
@@ -78,7 +86,8 @@ func _build() -> void:
 	var modes := HBoxContainer.new()
 	modes.add_theme_constant_override("separation", 10)
 	left.add_child(modes)
-	for m in [[Mode.ATTACKS, "Attacks"], [Mode.EFFECTS, "All animations"], [Mode.STATUS, "Conditions"], [Mode.SOUNDS, "Sound clips"]]:
+	for m in [[Mode.ATTACKS, "Attacks"], [Mode.SWAPPED, "Swapped"], [Mode.EFFECTS, "New anims"], [Mode.OLD_EFFECTS, "Old anims"],
+			[Mode.STATUS, "Conditions"], [Mode.SOUNDS, "Sounds"]]:
 		var b := _button(m[1], _set_mode.bind(m[0]))
 		b.toggle_mode = true
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -107,7 +116,7 @@ func _build() -> void:
 	right.add_child(_label("Selected", FONT_SIZE, HEADING_COLOUR))
 	_info = _label("", NOTE_FONT_SIZE, NOTE_COLOUR)
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info.custom_minimum_size = Vector2(0, 470)
+	_info.custom_minimum_size = Vector2(0, INFO_MIN_HEIGHT)
 	_info.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(_info)
 	_both_ways = CheckBox.new()
@@ -116,9 +125,21 @@ func _build() -> void:
 	_both_ways.focus_mode = Control.FOCUS_NONE
 	_both_ways.add_theme_font_size_override("font_size", NOTE_FONT_SIZE)
 	right.add_child(_both_ways)
-	var play_btn := _button("Play", _play_selected)
+	var play_btn := _button("Play (what the game uses)", _play_selected)
 	play_btn.theme_type_variation = "PrimaryButton"
 	right.add_child(play_btn)
+	_old_new_box = VBoxContainer.new()
+	_old_new_box.add_theme_constant_override("separation", 12)
+	right.add_child(_old_new_box)
+	var pair := HBoxContainer.new()
+	pair.add_theme_constant_override("separation", 12)
+	_old_new_box.add_child(pair)
+	for w in [["Play NEW", "new"], ["Play OLD", "old"]]:
+		var b := _button(w[0], _play_selected.bind(w[1]))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pair.add_child(b)
+	_swap_btn = _button("Use OLD in game", _toggle_swap)
+	_old_new_box.add_child(_swap_btn)
 	right.add_child(_button("Play the next one", _play_next))
 	right.add_child(_button("Close", close))
 	_status = _label("", NOTE_FONT_SIZE, INFO_COLOUR)
@@ -148,14 +169,20 @@ func _fill() -> void:
 	var keys: Array = []
 	match _mode:
 		Mode.ATTACKS: keys = vfx.attack_names()
+		Mode.SWAPPED: keys = vfx.swapped_names()
 		Mode.EFFECTS: keys = vfx.recipe_ids()
+		Mode.OLD_EFFECTS: keys = vfx.legacy.recipe_ids() if vfx.has_legacy() else []
 		Mode.STATUS: keys = vfx.status_kinds()
 		Mode.SOUNDS: keys = vfx.sound_clips()
 	for k in keys:
 		var text := str(k)
-		if _mode == Mode.ATTACKS:
+		var swapped := false
+		if _is_attack_mode():
 			var info: Dictionary = vfx.attack_info(text)
+			swapped = vfx.is_swapped(text)
 			text = "%s   ->   %s" % [k, str(info.get("anim", "?"))]
+			if swapped:
+				text += "   [OLD in game]"
 		elif _mode == Mode.EFFECTS:
 			var n: int = vfx.anim_users(text).size()
 			if n > 0:
@@ -163,6 +190,8 @@ func _fill() -> void:
 		if q != "" and not q in text.to_lower():
 			continue
 		_list.add_item(text)
+		if swapped:
+			_list.set_item_custom_fg_color(_list.item_count - 1, OLD_COLOUR)
 		_rows.append(str(k))
 	var want := str(_last_key.get(_mode, ""))
 	var idx := _rows.find(want)
@@ -172,6 +201,8 @@ func _fill() -> void:
 		_list.select(idx)
 		_list.ensure_current_is_visible()
 	_status.text = "%d shown" % _rows.size()
+	if _mode == Mode.OLD_EFFECTS and not vfx.has_legacy():
+		_status.text = "The old animations' data is missing (Attack_Animation_Data/vfx_recipes.json)."
 	_show_info()
 
 
@@ -182,20 +213,36 @@ func _selected_key() -> String:
 	return _rows[sel[0]]
 
 
+func _is_attack_mode() -> bool:
+	return _mode == Mode.ATTACKS or _mode == Mode.SWAPPED
+
+
 func _show_info() -> void:
 	var key := _selected_key()
 	var vfx = main.attack_vfx
+	if _old_new_box != null and vfx != null:
+		_old_new_box.visible = _is_attack_mode() and vfx.has_legacy()
+		if key != "" and _is_attack_mode():
+			var sw: bool = vfx.is_swapped(key)
+			_swap_btn.text = "Swap back: use NEW in game" if sw else "Swap: use OLD in game"
+			_swap_btn.add_theme_color_override("font_color", OLD_COLOUR if sw else DebugFormTheme.ON_BACKDROP)
 	if key == "" or vfx == null:
 		_info.text = ""
 		return
 	var lines: Array = []
 	var recipe: Dictionary = {}
 	match _mode:
-		Mode.ATTACKS:
+		Mode.ATTACKS, Mode.SWAPPED:
 			var info: Dictionary = vfx.attack_info(key)
 			recipe = vfx.recipe_by_name(key, str(info.get("type", "Colorless")), int(info.get("cost", 1)))
 			lines.append(key)
-			lines.append("Animation: %s   (chosen by: %s)" % [recipe.get("anim", "?"), info.get("how", "?")])
+			lines.append("IN GAME: %s animation" % ("OLD" if vfx.is_swapped(key) else "NEW"))
+			lines.append("New animation: %s   (chosen by: %s)" % [recipe.get("anim", "?"), info.get("how", "?")])
+			var old: Dictionary = vfx.legacy_recipe(key)
+			if not old.is_empty():
+				var oi: Dictionary = vfx.legacy.attack_info(key)
+				lines.append("Old animation: %s   (chosen by: %s)   body %s, reaction %s, element %s" % [old.get("_id", "?"),
+					oi.get("how", "type fallback"), old.get("body", "none"), old.get("react", "knock"), old.get("element", "normal")])
 			lines.append("Main type: %s   Usual cost: %s   Damaging: %s" % [info.get("type", "?"), info.get("cost", "?"), "yes" if info.get("dmg", false) else "no"])
 			if info.has("status"):
 				lines.append("Then plays: %s" % ", ".join(info["status"]))
@@ -212,6 +259,12 @@ func _show_info() -> void:
 			if not users.is_empty():
 				lines.append("Used by: %s%s" % [", ".join(users.slice(0, 12)), " ..." if users.size() > 12 else ""])
 				lines.append("(Plays with the first one's element, reaction and sound.)")
+		Mode.OLD_EFFECTS:
+			var old: Dictionary = vfx.legacy.recipe_by_id(key)
+			lines.append(key + "   (OLD Mystery Dungeon recipe)")
+			lines.append("Body %s   Reaction %s   Element %s   %d step(s)" % [old.get("body", "none"), old.get("react", "knock"),
+				old.get("element", "normal"), (old.get("steps", []) as Array).size()])
+			lines.append("Swap an attack to its old animation from the Attacks tab.")
 		Mode.STATUS:
 			lines.append(key + "  (played when the condition lands)")
 		Mode.SOUNDS:
@@ -246,7 +299,8 @@ func _play_next() -> void:
 	_play_selected()
 
 
-func _play_selected() -> void:
+## `which`: "new" / "old" plays that version of an attack; "" plays the one the game uses.
+func _play_selected(which: String = "") -> void:
 	if _playing:
 		return
 	var key := _selected_key()
@@ -266,25 +320,48 @@ func _play_selected() -> void:
 	_last_key[_mode] = key
 	_playing = true
 	visible = false
-	await _play_one_way(key, a, d)
+	await _play_one_way(key, a, d, which)
 	if _both_ways.button_pressed and is_inside_tree():
 		await get_tree().create_timer(PAUSE_BETWEEN).timeout
-		await _play_one_way(key, d, a)
+		await _play_one_way(key, d, a, which)
 	_playing = false
 	if is_inside_tree():
 		visible = true
-		_status.text = "Played: " + key
+		var ver := ""
+		if _is_attack_mode():
+			var w: String = which if which != "" else ("old" if main.attack_vfx.is_swapped(key) else "new")
+			ver = "  (%s animation)" % w.to_upper()
+		_status.text = "Played: " + key + ver
 
 
-func _play_one_way(key: String, attacker: card_object, defender: card_object) -> void:
+func _play_one_way(key: String, attacker: card_object, defender: card_object, which: String = "") -> void:
 	var vfx = main.attack_vfx
 	match _mode:
-		Mode.ATTACKS:
-			await vfx.preview_attack(key, attacker, defender)
+		Mode.ATTACKS, Mode.SWAPPED:
+			await vfx.preview_attack(key, attacker, defender, which)
 		Mode.EFFECTS:
 			await vfx.play(attacker, defender, vfx.recipe_by_id(key), {"damage": vfx.PREVIEW_DAMAGE})
+		Mode.OLD_EFFECTS:
+			await vfx.legacy.play(attacker, defender, vfx.legacy.recipe_by_id(key), {"damage": vfx.PREVIEW_DAMAGE})
 		Mode.STATUS:
 			await vfx.preview_status(defender, key)
+
+
+## Swaps the selected attack between its NEW and OLD animation in game (saved at once).
+func _toggle_swap() -> void:
+	var key := _selected_key()
+	var vfx = main.attack_vfx
+	if _playing or key == "" or not _is_attack_mode() or not vfx.has_legacy():
+		return
+	var on: bool = not vfx.is_swapped(key)
+	if not vfx.set_swapped(key, on):
+		_status.text = "Couldn't save the swap (attack_anim_swaps.json is only writable when run from the editor)."
+		_status.add_theme_color_override("font_color", BAD_COLOUR)
+		return
+	_last_key[_mode] = key
+	_fill()   # the row's tag / the Swapped tab
+	_status.add_theme_color_override("font_color", INFO_COLOUR)
+	_status.text = "%s now uses its %s animation in game." % [key, "OLD" if on else "NEW"]
 
 
 func close() -> void:

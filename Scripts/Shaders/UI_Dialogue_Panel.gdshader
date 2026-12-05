@@ -48,6 +48,29 @@ uniform float top_strip_w    = 0.0;    // gradient hairline along the top edge
 uniform float spine_w        = 0.0;    // solid colour bar down the left edge
 uniform vec4  spine_col      : source_color = vec4(1.0, 0.5, 0.77, 1.0);
 
+// ── THE FRAME (2026-12-04) ──
+// A coloured ring all the way round the box, THICK down both sides and THIN along
+// the top and bottom, with the inner edge rounded too so each side swells out of the
+// corners like a crescent. This is the message box's look now; the left-only spine
+// above is no longer set by anything (2026-12-04) and stays only as a fallback.
+// frame_grad = 1 samples the three theme stops across the width instead of frame_col.
+uniform float frame_side_w   = 0.0;    // left and right thickness; 0 = no frame
+uniform float frame_tb_w     = 0.0;    // top and bottom thickness
+uniform vec4  frame_col      : source_color = vec4(1.0, 0.5, 0.77, 1.0);
+uniform float frame_grad     = 0.0;
+// How much lighter the frame is along its top than its bottom - a faint sheen, so
+// the ring reads as a moulded rim rather than a flat stroke.
+uniform float frame_sheen    = 0.14;
+// A barely-there diagonal across the frame: top-left a touch DARKER and MORE
+// saturated, bottom-right a touch LIGHTER and LESS saturated. 0 = flat.
+uniform float frame_diag     = 0.0;
+// Which rectangle the diagonal runs across. By default the box itself; a stack of
+// boxes (the card detail column) passes the whole column's size here and each box's
+// offset inside it, so the gradient runs ONCE down the stack instead of restarting
+// in every box.
+uniform vec2  frame_span_offset = vec2(0.0);
+uniform vec2  frame_span_size   = vec2(0.0);   // 0 = this box's own size
+
 // Outer glow. `glow_spread` SHRINKS the glow shape before blurring, exactly as a
 // negative CSS spread does — it is what keeps the halo tight enough to read as a
 // suggestion of colour rather than an outline.
@@ -73,6 +96,19 @@ vec4 over(vec4 dst, vec4 src) {
 		return vec4(0.0);
 	}
 	return vec4((src.rgb * src.a + dst.rgb * dst.a * (1.0 - src.a)) / a, a);
+}
+
+vec3 rgb2hsv(vec3 c) {
+	vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+	vec4 pp = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
+	vec4 q  = mix(vec4(pp.xyw, c.r), vec4(c.r, pp.yzx), step(pp.x, c.r));
+	float d = q.x - min(q.w, q.y);
+	return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1e-10)), d / (q.x + 1e-10), q.x);
+}
+
+vec3 hsv2rgb(vec3 c) {
+	vec3 p = abs(fract(c.xxx + vec3(1.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
+	return c.z * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), c.y);
 }
 
 vec3 three_stop(float t) {
@@ -123,6 +159,30 @@ void fragment() {
 		float strip = cov * (1.0 - smoothstep(
 			pad + top_strip_w - 0.75, pad + top_strip_w + 0.75, p.y));
 		out_col = over(out_col, vec4(three_stop(grad_t), strip));
+	}
+
+	// ── The frame ──
+	if (frame_side_w > 0.0) {
+		vec2  b_in  = max(b - vec2(frame_side_w, frame_tb_w), vec2(0.001));
+		float r_in  = max(r - frame_tb_w, 1.0);
+		float sd_in = rr(p - half, b_in, r_in);
+		float fr    = cov * smoothstep(-0.75, 0.75, sd_in);
+		vec3  f_rgb = frame_grad > 0.5 ? three_stop(grad_t) : frame_col.rgb;
+		float v     = clamp((p.y - pad) / max(rect_size.y - pad * 2.0, 1.0), 0.0, 1.0);
+		f_rgb = mix(f_rgb, vec3(1.0), frame_sheen * (1.0 - v));
+		if (frame_diag > 0.0) {
+			vec2 box_sz  = rect_size - vec2(pad * 2.0);
+			vec2 span    = (frame_span_size.x > 0.0) ? frame_span_size : box_sz;
+			vec2 q       = (p - vec2(pad) + frame_span_offset) / max(span, vec2(1.0));
+			float d      = clamp((q.x + q.y) * 0.5, 0.0, 1.0) * 2.0 - 1.0;   // -1 TL .. +1 BR
+			vec3 hsv     = rgb2hsv(f_rgb);
+			// Saturation shift capped, so a strong diagonal goes lighter rather than grey.
+			hsv.y = clamp(hsv.y * (1.0 - d * min(frame_diag * 1.6, 0.4)), 0.0, 1.0);
+			hsv.z = clamp(d < 0.0 ? hsv.z * (1.0 + d * frame_diag)
+					: hsv.z + (1.0 - hsv.z) * d * frame_diag, 0.0, 1.0);
+			f_rgb = hsv2rgb(hsv);
+		}
+		out_col = over(out_col, vec4(f_rgb, (frame_grad > 0.5 ? 1.0 : frame_col.a) * fr));
 	}
 
 	// ── Left spine ──

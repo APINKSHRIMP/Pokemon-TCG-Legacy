@@ -3,8 +3,9 @@ extends Control
 # ============================================================
 # AFFECTION HEARTS (2026-11-25) -- your Pokémon's affection on its message box
 # ============================================================
-# Seven hearts straddling the box's top edge, each a touch bigger than the last, like the
-# opponents' rank stars (Difficulty_Stars.gd). One heart = one affection level
+# Seven hearts in a small capsule badge straddling the box's top edge - the same badge as
+# the opponents' rank stars (Difficulty_Stars.gd, 2026-12-04): the box's own fill, a ring
+# in the speaker's colour, one heart size, thin outlines. One heart = one affection level
 # (PokemonAffection.LEVEL_SIZE points), and each fills from the left like a bar, so half way
 # to the next level shows that heart half full. Right-aligned at the box's right end - or,
 # while the action menu is docked there, just left of the menu.
@@ -13,16 +14,22 @@ extends Control
 # ============================================================
 
 # TWEAKABLE
-## Width of each heart, 1st to 7th (screen px).
-const HEART_SIZES := [28.0, 30.0, 32.0, 34.0, 36.0, 38.0, 40.0]
-const GAP := 5.0
+## Width of each heart, 1st to 7th (screen px). One size, like the stars.
+const HEART_SIZES := [22.0, 22.0, 22.0, 22.0, 22.0, 22.0, 22.0]
+const GAP := 3.0
+## The capsule round the hearts - the stars' numbers, so the two badges match.
+const CAPSULE_PAD_X := 11.0
+const CAPSULE_PAD_Y := 6.0
+const CAPSULE_RING := 2.0
+## Empty hearts are the box's ink at this alpha, so they read on Dark and Light.
+const EMPTY_ALPHA := 0.22
+## Filled hearts are outlined in a darker shade of their own fill.
+const OUTLINE_DARKEN := 0.45
 ## Distance in from the box's right edge (no menu), and the gap left of the menu.
 const INSET_RIGHT := 28.0
 const MENU_GAP := 4.0
 const FILL := Color(1.0, 0.33, 0.52)
-const EMPTY := Color(1.0, 1.0, 1.0, 0.28)
-const OUTLINE := Color(0.08, 0.06, 0.1, 0.9)
-const OUTLINE_WIDTH := 2.5
+const OUTLINE_WIDTH := 1.2
 const FADE_IN := 0.15
 ## The slide from the old fill to the new one.
 const FILL_DELAY := 0.25
@@ -83,32 +90,51 @@ func _place() -> void:
 		w += d + GAP
 		h = maxf(h, d)
 	w -= GAP
-	size = Vector2(w, h)
+	size = Vector2(w + CAPSULE_PAD_X * 2.0, h + CAPSULE_PAD_Y * 2.0)
 	var right := _right_edge()
 	var top: float = (_box.call("panel_top_right") as Vector2).y
 	_placed_at = Vector2(right, top)
-	# Bottoms line up; the row's middle sits on the box's top edge.
-	position = Vector2(right - w, top - h * 0.5)
+	# The capsule's middle sits on the box's top edge.
+	position = Vector2(right - size.x, top - size.y * 0.5)
 	queue_redraw()
 
 
 func _draw() -> void:
-	var x := 0.0
+	var ui: Node = Engine.get_main_loop().get_root().get_node_or_null("/root/UITheme")
+	var box_fill: Color = ui.msgbox_col("fill") if ui != null else Color(0.08, 0.06, 0.13, 0.94)
+	box_fill.a = maxf(box_fill.a, 0.92)
+	var ink: Color = ui.msgbox_col("ink") if ui != null else Color.WHITE
+	var ring: Color = _box.call("speaker_colour") if _box.has_method("speaker_colour") else FILL
+	_draw_capsule(Rect2(Vector2.ZERO, size), ring)
+	_draw_capsule(Rect2(Vector2(CAPSULE_RING, CAPSULE_RING),
+			size - Vector2(CAPSULE_RING, CAPSULE_RING) * 2.0), box_fill)
+
+	var empty := ink
+	empty.a = EMPTY_ALPHA
+	var x := CAPSULE_PAD_X
 	for n in HEART_SIZES.size():
 		var d: float = HEART_SIZES[n]
-		var origin := Vector2(x, size.y - d)
+		var origin := Vector2(x, (size.y - d) * 0.5)
 		var pts := heart_points(origin, d)
-		draw_colored_polygon(pts, EMPTY)
 		var fill := clampf(_value - float(n), 0.0, 1.0)
+		if fill < 1.0:
+			draw_colored_polygon(pts, empty)
 		if fill > 0.0:
 			var clip := PackedVector2Array([origin, origin + Vector2(d * fill, 0.0),
 					origin + Vector2(d * fill, d), origin + Vector2(0.0, d)])
 			for part in Geometry2D.intersect_polygons(pts, clip):
 				draw_colored_polygon(part, FILL)
-		var outline := pts.duplicate()
-		outline.append(pts[0])
-		draw_polyline(outline, OUTLINE, OUTLINE_WIDTH, true)
+			var outline := pts.duplicate()
+			outline.append(pts[0])
+			draw_polyline(outline, FILL.darkened(OUTLINE_DARKEN), OUTLINE_WIDTH, true)
 		x += d + GAP
+
+
+func _draw_capsule(r: Rect2, colour: Color) -> void:
+	var rad := r.size.y * 0.5
+	draw_rect(Rect2(r.position + Vector2(rad, 0.0), Vector2(maxf(r.size.x - rad * 2.0, 0.0), r.size.y)), colour)
+	draw_circle(r.position + Vector2(rad, rad), rad, colour)
+	draw_circle(r.position + Vector2(r.size.x - rad, rad), rad, colour)
 
 
 ## A heart filling the square `size` x `size` at `origin` (top-left).

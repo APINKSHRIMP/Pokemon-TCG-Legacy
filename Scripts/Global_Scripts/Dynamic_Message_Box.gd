@@ -13,16 +13,18 @@ extends Control
 # radius, shadow, padding, the caret, the buttons - is shared.
 #
 #   CHARACTER (the default) - someone is speaking.
-#       An 8px spine down the LEFT EDGE ONLY in the speaker's colour, a name
-#       pill straddling the top edge with their portrait in it, the deck and
-#       prize chips to its right, and a very faint outer glow in the same
-#       colour. A full coloured border round a dark box reads as a warning
-#       dialog, which is why the colour lives on one edge.
+#       A rounded frame ALL THE WAY ROUND in the speaker's colour - thick down
+#       both sides, thin along the top and bottom (2026-12-04, back towards the
+#       original concept art; the old left-only spine read as generic AI UI), a
+#       name pill straddling the top edge with their portrait in it, the deck and
+#       prize chips to its right, and a very faint outer glow in the same colour.
 #
 #   SYSTEM - the game is speaking. Every in-match message uses this.
-#       No pill, no portrait, no chips, no spine. The theme gradient runs round
-#       all four edges with a thicker hairline along the top, and the text is
-#       centred and larger.
+#       No pill, no portrait, no chips. The same frame shape, in the theme
+#       gradient, and the text is centred and larger.
+#
+# The box's FILL follows the Options "Message box" row: dark (standard) or a pale
+# see-through light box with dark ink - UITheme.msgbox_col("fill") / ("ink").
 #
 # Structure (bottom of a 1920x1080 reference screen):
 #
@@ -72,13 +74,18 @@ const PANEL_BOTTOM_Y   : float = SCREEN_H - PANEL_BOTTOM_INSET
 # the box). Both positions are the same now - the buttons moved INSIDE the box, so
 # there is nothing below it to make room for.
 const PANEL_BOTTOM_NO_BUTTONS : float = PANEL_BOTTOM_Y
-const PANEL_CORNER_R   : float = 18.0
-const PANEL_SPINE_W    : float = 8.0     # left edge only, in the speaker's colour
+const PANEL_CORNER_R   : float = 24.0
+# TWEAKABLE: the coloured frame round the box. Thick at both sides, thin top and
+# bottom; the inner edge is rounded too so the sides swell out of the corners.
+const FRAME_SIDE_W     : float = 16.0
+const FRAME_TB_W       : float = 3.0
+# TWEAKABLE: the frame's barely-there diagonal - top-left darker and more saturated,
+# bottom-right lighter and less saturated. 0 = a flat frame.
+const FRAME_DIAG       : float = 0.24
 # Border weight, per variant. The system variant's gradient is the SAME weight on
 # all four edges - a heavier top with hairline sides read as a mistake rather than
 # as emphasis.
-const PANEL_BORDER_W   : float = 1.0     # character variant, white at 15%
-const PANEL_SYS_BORDER : float = 5.0     # system variant, the theme gradient
+const PANEL_BORDER_W   : float = 1.0     # the hairline under the frame, white at 15%
 # The shader draws the shadow and glow OUTSIDE the panel, so its ColorRect is
 # inflated by this on all four sides. Must clear shadow_dy + shadow_blur/2.
 const PANEL_SHADOW_PAD : float = 60.0
@@ -89,14 +96,14 @@ const PANEL_SHADOW_BLUR: float = 36.0
 # is invisible on your screen; if you can see a distinct ring, it is too strong.
 const PANEL_GLOW_BLUR  : float = 42.0
 const PANEL_GLOW_SPREAD: float = 13.0
-const PANEL_GLOW_ALPHA : float = 0.55
+const PANEL_GLOW_ALPHA : float = 0.45
 
 # Text padding, per variant
 const PAD_TOP          : float = 29.0
-const PAD_X            : float = 35.0
+const PAD_X            : float = 38.0
 const PAD_BOTTOM       : float = 27.0
 const SYS_PAD_Y        : float = 40.0
-const SYS_PAD_X        : float = 42.0
+const SYS_PAD_X        : float = 46.0
 
 # Body text
 const BODY_FONT_SIZE   : int   = 22      # character variant
@@ -128,12 +135,13 @@ const PILL_PAD         : float = 5.0
 const PILL_PAD_R       : float = 19.0
 const PORTRAIT_D       : float = 38.0    # the round well every icon sits in
 const PORTRAIT_WELL_BG : Color = Color(0.0, 0.0, 0.0, 0.42)
-# Fraction of the well an icon is fitted into, as a SQUARE, so a tall card icon
-# and a square trophy both stay clear of the circle's edge.
-const ICON_FIT         : float = 0.80
+# Size of an icon relative to the well, fitted as a SQUARE. Over 1.0 on purpose
+# (2026-12-04): the icon is bigger than its circle and peeks out of it, top and
+# sides, rather than sitting shut inside. Its bottom stays on the well's bottom.
+const ICON_FIT         : float = 1.18
 const PILL_FONT_SIZE   : int   = 22
 const PILL_MIN_FONT    : int   = 16      # shrink floor when a row would overflow
-const PILL_TRACK_EM    : float = 0.11
+const PILL_TRACK_EM    : float = 0.02   # normal case now, so barely any tracking
 
 # Cash pill - top right, same row as the name pill
 const CASH_FONT_SIZE   : int   = 17
@@ -559,7 +567,16 @@ func make_side_panel() -> ColorRect:
 func paint_side_panel(rect: ColorRect) -> void:
 	_paint_panel(rect)
 
-## The speaker's own colour (the name pill's, the spine's).
+## The body text colour for the current Dark / Light message box, for anything
+## drawn ON the box (the action menu's rows, the rank stars' empty slots).
+func ink_colour() -> Color:
+	return _ui().msgbox_col("ink")
+
+## True when the box is the pale Light style.
+func is_light() -> bool:
+	return _ui().msgbox_light()
+
+## The speaker's own colour (the name pill's, the frame's).
 func speaker_colour() -> Color:
 	return MessageBoxTheme.chip_color(_theme_key, 0)
 
@@ -587,11 +604,18 @@ func _paint_panel(rect: ColorRect) -> void:
 	mat.set_shader_parameter("rect_size", rect.size)
 	mat.set_shader_parameter("pad", PANEL_SHADOW_PAD)
 	mat.set_shader_parameter("corner_radius", PANEL_CORNER_R)
-	var fill: Color = ui.msgbox_col("bg")
+	var fill: Color = ui.msgbox_col("fill")
 	if _fill_alpha >= 0.0:
-		fill.a = _fill_alpha
+		# The light box stays see-through whatever a caller asks; a solid white slab
+		# over the board was never the brief.
+		fill.a = minf(_fill_alpha, fill.a) if ui.msgbox_light() else _fill_alpha
 	mat.set_shader_parameter("fill", fill)
 	mat.set_shader_parameter("border_col", ui.msgbox_col("border"))
+	mat.set_shader_parameter("spine_w", 0.0)
+	mat.set_shader_parameter("top_strip_w", 0.0)
+	mat.set_shader_parameter("frame_side_w", FRAME_SIDE_W)
+	mat.set_shader_parameter("frame_tb_w", FRAME_TB_W)
+	mat.set_shader_parameter("frame_diag", FRAME_DIAG)
 	mat.set_shader_parameter("grad_a", ui.col("chrome_grad_a"))
 	mat.set_shader_parameter("grad_b", ui.col("chrome_grad_b"))
 	mat.set_shader_parameter("grad_c", ui.col("chrome_grad_c"))
@@ -602,21 +626,16 @@ func _paint_panel(rect: ColorRect) -> void:
 	mat.set_shader_parameter("glow_blur", PANEL_GLOW_BLUR)
 	mat.set_shader_parameter("glow_spread", PANEL_GLOW_SPREAD)
 
+	mat.set_shader_parameter("border_grad", 0.0)
+	mat.set_shader_parameter("border_w", PANEL_BORDER_W)
 	if _system_variant:
-		# The gradient IS the identity here, at ONE weight on all four edges.
-		mat.set_shader_parameter("border_grad", 1.0)
-		mat.set_shader_parameter("border_w", PANEL_SYS_BORDER)
-		mat.set_shader_parameter("top_strip_w", 0.0)
-		mat.set_shader_parameter("spine_w", 0.0)
+		# The game talking: the same frame, in the theme gradient.
+		mat.set_shader_parameter("frame_grad", 1.0)
 		mat.set_shader_parameter("glow_col", Color(0.0, 0.0, 0.0, 0.0))
 	else:
-		# The speaker's colour appears in exactly three places and nowhere else:
-		# the spine, the name pill's fill, and this glow.
-		mat.set_shader_parameter("border_grad", 0.0)
-		mat.set_shader_parameter("border_w", PANEL_BORDER_W)
-		mat.set_shader_parameter("top_strip_w", 0.0)
-		mat.set_shader_parameter("spine_w", PANEL_SPINE_W)
-		mat.set_shader_parameter("spine_col", speaker)
+		# The speaker's colour: the frame, the name pill's fill, and this glow.
+		mat.set_shader_parameter("frame_grad", 0.0)
+		mat.set_shader_parameter("frame_col", speaker)
 		var glow := speaker
 		glow.a = PANEL_GLOW_ALPHA
 		mat.set_shader_parameter("glow_col", glow)
@@ -750,6 +769,10 @@ func _make_button(text: String, variant: String) -> Button:
 	# so the text goes on BEFORE and the width AFTER.
 	btn.text = text
 	UIKit.style_button(btn, variant)
+	# Normal case on the box's own buttons ("Yes" / "No", 2026-12-04), to match the
+	# pills - style_button upper-cases every button, so the text goes back on after.
+	# restyle_buttons() keeps whatever text a button already has, so it stays.
+	btn.text = text
 	btn.custom_minimum_size = Vector2(BUTTON_MIN_W, BUTTON_H)
 	btn.visible = false
 	_button_row.add_child(btn)
@@ -904,7 +927,8 @@ func _rebuild_chips() -> void:
 	# object rather than three unrelated widgets at three sizes.
 	var entries: Array = []
 	if _name_text != "":
-		entries.append({ "text": _name_text.to_upper(), "sprite": _name_sprite })
+		# Normal case (2026-12-04) - the pills used to shout in capitals.
+		entries.append({ "text": _name_text, "sprite": _name_sprite })
 	for c in _chips:
 		entries.append(c)
 
@@ -981,7 +1005,11 @@ func _build_pill(m: Dictionary, ramp_i: int, ramp_len: int, x: float,
 			icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			icon.size = Vector2(tex_size.x * s, tex_size.y * s)
-			icon.position = well.position + (Vector2(PORTRAIT_D, PORTRAIT_D) - icon.size) * 0.5
+			# Centred across, sat on the well's floor: anything over the circle
+			# pokes out of the top, which is the look.
+			icon.position = well.position + Vector2(
+					(PORTRAIT_D - icon.size.x) * 0.5,
+					PORTRAIT_D - icon.size.y - 1.0)
 			_chip_row.add_child(icon)
 
 	if String(m["text"]) != "":
@@ -1547,7 +1575,7 @@ func _apply_body_font(size: int) -> void:
 	label.add_theme_font_size_override("normal_font_size",  size)
 	label.add_theme_font_size_override("bold_font_size",    size)
 	label.add_theme_font_size_override("italics_font_size", size)
-	label.add_theme_color_override("default_color", ui.col("field_fg"))
+	label.add_theme_color_override("default_color", ui.msgbox_col("ink"))
 	label.add_theme_constant_override("line_separation", _line_gap(size))
 
 

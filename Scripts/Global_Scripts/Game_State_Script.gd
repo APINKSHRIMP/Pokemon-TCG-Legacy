@@ -334,6 +334,26 @@ func set_board_labels(choice: String, save: bool = true) -> void:
 func board_labels_on() -> bool:
 	return board_labels_setting == "on"
 
+# "Message box": the dialogue box's own fill. "dark" is the standard deep box with
+# light text; "light" swaps ONLY the box for a pale see-through one with dark text.
+# Nothing else in the game changes - the field, the chrome and the pills stay put.
+# UITheme.msgbox_col("fill") / ("ink") read it; DynamicMessageBox repaints on the
+# theme_changed this emits.
+const MSGBOX_STYLE_OPTIONS := ["dark", "light"]
+const DEFAULT_MSGBOX_STYLE := "dark"
+var msgbox_style_setting: String = DEFAULT_MSGBOX_STYLE
+
+func set_msgbox_style(choice: String, save: bool = true) -> void:
+	if not choice in MSGBOX_STYLE_OPTIONS:
+		push_warning("GameState: unknown message box style '" + choice + "'")
+		return
+	msgbox_style_setting = choice
+	var ui := get_node_or_null("/root/UITheme")
+	if ui != null:
+		ui.theme_changed.emit()
+	if save:
+		_save_setting_field("msgbox_style", msgbox_style_setting)
+
 # "Overworld clock": shows or hides the clock in the corner of the overworld. The clock
 # keeps time either way; this only decides whether it is drawn.
 const OVERWORLD_CLOCK_OPTIONS := ["off", "on"]
@@ -690,6 +710,9 @@ func _load_animation_speed() -> void:
 	if not bars in HIDE_BARS_OPTIONS:
 		bars = DEFAULT_HIDE_BARS
 	set_hide_bars(bars, false)
+
+	var box_style: String = str(data.get("msgbox_style", DEFAULT_MSGBOX_STYLE))
+	set_msgbox_style(box_style if box_style in MSGBOX_STYLE_OPTIONS else DEFAULT_MSGBOX_STYLE, false)
 
 	var labels: String = str(data.get("board_labels", DEFAULT_BOARD_LABELS))
 	set_board_labels(labels if labels in BOARD_LABELS_OPTIONS else DEFAULT_BOARD_LABELS, false)

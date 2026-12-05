@@ -1393,8 +1393,8 @@ func _apply_cash_chip() -> void:
 # a pill and inferring "so the reward is still there" is work, and a first win is the
 # one thing about an opponent worth walking across town for. Once they have been
 # beaten there is no reward left to announce, so the slot is free for the score.
-const RECORD_NEW_TEXT      := "NEW"
-const RECORD_UNBEATEN_TEXT := "UNBEATEN"
+const RECORD_NEW_TEXT      := "New"
+const RECORD_UNBEATEN_TEXT := "Unbeaten"
 
 # The pill icons are a SEPARATE SET from the two head bubbles, even though they say
 # the same thing -- *_pill.png is drawn to sit in a small dark well next to text,
@@ -1406,9 +1406,9 @@ const RECORD_ICON_OLD  := MSG_ICON_DIR + "old_battle_pill.png"
 # The two rule-warning pills. Both are presence-only: the pill says a rule exists,
 # the pre-match validation screen and the match itself say what it is.
 const RESTRICTIONS_ICON := MSG_ICON_DIR + "restricted_card_pill.png"
-const RESTRICTIONS_TEXT := "RESTRICTIONS"
+const RESTRICTIONS_TEXT := "Restrictions"
 const MODIFIERS_ICON    := MSG_ICON_DIR + "modifier_card_pill.png"
-const MODIFIERS_TEXT    := "MODIFIERS"
+const MODIFIERS_TEXT    := "Modifiers"
 
 func _record_chip(opponent_name: String) -> Dictionary:
 	var beaten: bool = GameState.has_beaten_opponent(opponent_name)
@@ -1487,7 +1487,7 @@ func _apply_actor_chips() -> void:
 		# itself does not: every in-match box is the system variant, which is silent.
 		message_panel.set_voice(current_opponent.sprite)
 		var opponent_chips: Array = [
-			{ "text": String(current_opponent.deck).to_upper(),
+			{ "text": String(current_opponent.deck),
 			  "icon_path": MSG_ICON_DIR + "deck.png" },
 			{ "text": str(current_opponent.prize_cards),
 			  "icon_path": MSG_ICON_DIR + "prizes.png" },
