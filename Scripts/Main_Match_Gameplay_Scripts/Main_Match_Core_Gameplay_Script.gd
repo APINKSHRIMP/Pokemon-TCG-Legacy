@@ -5028,6 +5028,171 @@ const STATUS_ICON_GAP := 6
 ## ISSUE #225: the active's "30 / 50" readout, a little larger than the bench's.
 const ACTIVE_HP_FONT := 24
 
+## 2026-12-05: EVERY BADGE THE ACTIVE POKEMON SHOULD WEAR, in row order.
+##
+## Special Conditions first, then the hidden "next turn" effects that used to be
+## invisible (a Pokemon that can't retreat looked exactly like one that can), then
+## the Energy-tinted TYPE / WEAKNESS / RESISTANCE badges. Plain entries are file
+## names; the Energy-tinted ones are {file, energy}. The art comes from
+## Scripts/Utilities/make_status_icons.py. Only effects aimed at ONE Pokemon get a
+## badge - board-wide locks (Power blockers, Trainer locks) are left to their cards.
+func _status_badges_for(pokemon: card_object, is_opponent: bool) -> Array:
+	var b: Array = []
+	if pokemon == null:
+		return b
+	var foe: card_object = player_active_pokemon if is_opponent else opponent_active_pokemon
+	var my_id := pokemon.get_instance_id()
+	var foe_id := foe.get_instance_id() if foe != null else -2
+
+	# ── Special Conditions ──
+	if pokemon.special_condition == "Paralyzed":
+		b.append("status_paralyzed.png")
+	if pokemon.special_condition == "Asleep":
+		b.append("status_asleep.png")
+	if pokemon.special_condition == "Confused":
+		b.append("status_confused.png")
+	if pokemon.is_poisoned and pokemon.poison_damage == 10:
+		b.append("status_poisoned.png")
+	if pokemon.is_poisoned and pokemon.poison_damage == 20:
+		b.append("status_toxic.png")
+	if pokemon.is_burned:
+		b.append("status_burned.png")
+
+	# ── Can't ... ──
+	# Same tests can_retreat() / attack_unusable_reason() / the evolve filter use.
+	var retreat_flag: bool = opponent_retreat_disabled if is_opponent else player_retreat_disabled
+	var rl_locked := false
+	if pokemon.has_effect("retreat_locked"):
+		var rl_src := int(pokemon.get_effect_data("retreat_locked"))
+		rl_locked = rl_src == -1 or rl_src == foe_id
+	if pokemon.jaw_clamp_locked or rl_locked or retreat_flag:
+		b.append("status_cant_retreat.png")
+	if pokemon.has_effect("cant_attack_next_turn") or pokemon.has_effect("cant_attack_until_benched") \
+			or (pokemon.attack_blocked_next_turn and pokemon.attack_blocked_by_id == foe_id):
+		b.append("status_cant_attack.png")
+	if pokemon.neo4_cant_evolve_next_turn:
+		b.append("status_cant_evolve.png")
+	if not pokemon.disabled_attacks.is_empty():
+		b.append("status_disabled.png")
+
+	# ── Must flip to attack (Sand-attack, Smokescreen, Octazooka, Ink Spurt) ──
+	if pokemon.is_blind or pokemon.attack_flip_blocked or pokemon.ink_spurt_blind \
+			or pokemon.has_effect("neo3_octazooka"):
+		b.append("status_blind.png")
+
+	# ── Its next attack hits harder ──
+	if pokemon.swords_dance_active or pokemon.focus_energy_active or pokemon.gym2_focus_energy_active \
+			or pokemon.lock_on_active:
+		b.append("status_focused.png")
+	else:
+		for k in ["ex1_stockpile", "ex3_dragon_dance", "ex2_vigoroth_focus", "ex14_hjk_focus",
+				"pop_swellow_focus", "ex11_glide_boost", "ex10_standing_by", "ex5_extra_comet"]:
+			if pokemon.has_effect(k):
+				b.append("status_focused.png")
+				break
+
+	# ── Its attacks do less damage ──
+	# Growl-style cuts are stored on the Pokemon that USED them, keyed to the one
+	# they weaken, so they are read off the opposing Active.
+	var dmg_down := pokemon.has_effect("neo_charm")
+	if pokemon.has_effect("ex8_hustle_punch"):
+		var hp_data = pokemon.get_effect_data("ex8_hustle_punch")
+		if hp_data is Dictionary and int(hp_data.get("stamp", -99)) + 2 >= turn_number:
+			dmg_down = true
+	if foe != null:
+		if foe.has_effect("neo_growl"):
+			var g = foe.get_effect_data("neo_growl")
+			var g_src := int(g.get("source", -1)) if g is Dictionary else -1
+			dmg_down = dmg_down or g_src == -1 or g_src == my_id
+		if foe.damage_reduction_next_turn > 0 and (foe.damage_reduction_source_id == -1 or foe.damage_reduction_source_id == my_id):
+			dmg_down = true
+		if foe.damage_halved_next_turn or foe.has_effect("r4_pre_wr_reduction"):
+			dmg_down = true
+	if dmg_down:
+		b.append("status_damage_down.png")
+
+	# ── It takes more damage ──
+	# Silver Wind's marker is only tidied away the next time the Pokemon is hit, so
+	# its window (up to the end of the Silver Wind user's next turn) is read here.
+	var silver_wind := false
+	if pokemon.has_effect("ex5_silver_wind"):
+		var sw = pokemon.get_effect_data("ex5_silver_wind")
+		silver_wind = sw is Dictionary and turn_number <= int(sw.get("turn", -99)) + 2
+	if pokemon.screech_damage_bonus > 0 or pokemon.lightning_rod_marked \
+			or pokemon.has_effect("ex8_pivot_throw") or silver_wind:
+		b.append("status_weakened.png")
+
+	# ── Hitting it hurts the attacker / it may dodge ──
+	if pokemon.mirror_shell_active or pokemon.counter_attack_double or pokemon.counter_attack_fixed > 0 \
+			or pokemon.counter_active or pokemon.secrete_poison_active or pokemon.neo4_counter_flip_20:
+		b.append("status_counter.png")
+	if pokemon.dodge_active or pokemon.slime_active or pokemon.has_effect("neo4_dodge") or pokemon.neo4_counter_flip_20:
+		b.append("status_may_evade.png")
+
+	# ── Protection ──
+	if pokemon.is_invincible:
+		b.append("status_invincible.png")
+	if pokemon.has_no_damage:
+		b.append("status_no_damage.png")
+	if pokemon.shielded_damage_threshold > 0:
+		b.append("status_shielded_damage.png")
+	if pokemon.has_effect("neo4_light_wave"):
+		b.append("status_effect_proof.png")
+	if pokemon.has_effect("status_immune") or pokemon.neo4_immune_to_status:
+		b.append("status_condition_proof.png")
+	if pokemon.endure_active or pokemon.has_effect("neo4_armor_up"):
+		b.append("status_endure.png")
+	if pokemon.has_destiny_bond:
+		b.append("status_destiny_bond.png")
+
+	# ISSUE #304: CHANGED TYPE / WEAKNESS / RESISTANCE GET A BADGE TOO.
+	#
+	# Each is the TYPE / WEAKNESS / RESISTANCE art with the Energy icon of the type
+	# involved drawn into its empty glyph well (see _add_status_energy_overlay).
+	# The "NONE_..." values are internal sentinels for "no Weakness/Resistance for
+	# this attack" (Weakness Guard, Rock Hurl, Aqua Sonic), not a type, so they never badge.
+	var printed_types: Array = pokemon.metadata.get("types", ["Colorless"])
+	for t in pokemon.get_effective_types():
+		if t not in printed_types:
+			b.append({"file": "status_type.png", "energy": t})
+	if pokemon.temporary_weakness != "" and not pokemon.temporary_weakness.begins_with("NONE_"):
+		b.append({"file": "status_weak.png", "energy": pokemon.temporary_weakness})
+	if pokemon.temporary_resistance != "" and not pokemon.temporary_resistance.begins_with("NONE_"):
+		b.append({"file": "status_resist.png", "energy": pokemon.temporary_resistance})
+	return b
+
+
+## 2026-12-05: THE BADGE ROW FOLLOWS THE EFFECTS ON ITS OWN.
+##
+## Dozens of effects set and expire in their own corners of the engine without
+## calling update_status_icons() (a Growl wearing off, Swords Dance being spent),
+## so the row is compared every frame against what it last drew, and rebuilt only
+## when the Active or its badge list changed - or when the row it drew has been
+## wiped by something else (the KO paths clear the container directly). Two
+## Actives and a few dozen flag reads a frame - nothing.
+var _status_badge_sig := {true: "", false: ""}
+var _status_badge_row := {true: null, false: null}
+
+func _status_badge_signature(pokemon: card_object, badges: Array) -> String:
+	if pokemon == null:
+		return ""
+	return str(pokemon.get_instance_id()) + ":" + str(badges)
+
+func _poll_status_badges() -> void:
+	for is_opp in [false, true]:
+		var mon: card_object = opponent_active_pokemon if is_opp else player_active_pokemon
+		if mon == null:
+			continue
+		var container = opponent_status_container if is_opp else player_status_container
+		if container == null or not is_instance_valid(container) or not container.visible:
+			continue
+		var row = _status_badge_row[is_opp]
+		var row_gone: bool = not is_instance_valid(row) or row.is_queued_for_deletion() \
+			or row.get_parent() != container
+		var sig := _status_badge_signature(mon, _status_badges_for(mon, is_opp))
+		if sig != _status_badge_sig[is_opp] or row_gone:
+			update_status_icons(mon, is_opp)
+
 # Clears and rebuilds status condition icons for a pokemon's status container
 func update_status_icons(pokemon: card_object, is_opponent: bool) -> void:
 	_status_fx_diff(pokemon)
@@ -5037,47 +5202,14 @@ func update_status_icons(pokemon: card_object, is_opponent: bool) -> void:
 	for child in container.get_children():
 		child.queue_free()
 
-	var icons_to_show: Array = []
-
-	if pokemon.special_condition == "Paralyzed":
-		icons_to_show.append("status_paralyzed.png")
-	if pokemon.special_condition == "Asleep":
-		icons_to_show.append("status_asleep.png")
-	if pokemon.special_condition == "Confused":
-		icons_to_show.append("status_confused.png")
-	if pokemon.is_poisoned and pokemon.poison_damage == 10:
-		icons_to_show.append("status_poisoned.png")
-	if pokemon.is_poisoned and pokemon.poison_damage == 20:
-		icons_to_show.append("status_toxic.png")
-	if pokemon.is_burned:
-		icons_to_show.append("status_burned.png")
-	if pokemon.is_blind:
-		icons_to_show.append("status_blind.png")
-	if pokemon.has_no_damage:
-		icons_to_show.append("status_no_damage.png")
-	if pokemon.is_invincible:
-		icons_to_show.append("status_invincible.png")
-	if pokemon.has_destiny_bond:
-		icons_to_show.append("status_destiny_bond.png")
-	if pokemon.shielded_damage_threshold > 0:
-		icons_to_show.append("status_shielded_damage.png")
-
-	# ISSUE #304: CHANGED TYPE / WEAKNESS / RESISTANCE GET A BADGE TOO.
-	#
-	# Each is the TYPE / WEAK / RESIST status art with the Energy icon of the type
-	# involved drawn into its blank left end (see _add_status_energy_overlay).
-	# Entries are {file, energy} dictionaries; the plain conditions above stay
-	# bare file names. The "NONE_..." values are internal sentinels for "no
-	# Weakness/Resistance for this attack" (Weakness Guard, Rock Hurl, Aqua Sonic),
-	# not a type, so they never badge.
-	var printed_types: Array = pokemon.metadata.get("types", ["Colorless"])
-	for t in pokemon.get_effective_types():
-		if t not in printed_types:
-			icons_to_show.append({"file": "status_type.png", "energy": t})
-	if pokemon.temporary_weakness != "" and not pokemon.temporary_weakness.begins_with("NONE_"):
-		icons_to_show.append({"file": "status_weak.png", "energy": pokemon.temporary_weakness})
-	if pokemon.temporary_resistance != "" and not pokemon.temporary_resistance.begins_with("NONE_"):
-		icons_to_show.append({"file": "status_resist.png", "energy": pokemon.temporary_resistance})
+	# 2026-12-05: the row only ever describes the ACTIVE Pokemon. Effects that land
+	# on a Benched one still call this (for the animation above), and used to paint
+	# that Benched Pokemon's badges beside the Active card.
+	var row_mon: card_object = opponent_active_pokemon if is_opponent else player_active_pokemon
+	if row_mon != null:
+		pokemon = row_mon
+	var icons_to_show: Array = _status_badges_for(pokemon, is_opponent)
+	_status_badge_sig[is_opponent] = _status_badge_signature(pokemon, icons_to_show)
 
 	# ISSUE #219: the icons were forced into a 100x30 box — three times wider than
 	# they are tall — so every one of them was stretched into a smear across the
@@ -5104,25 +5236,45 @@ func update_status_icons(pokemon: card_object, is_opponent: bool) -> void:
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	container.add_child(row)
+	_status_badge_row[is_opponent] = row
 
+	# 2026-12-05: THE BADGES ARE FULL WORDS NOW ("PARALYZED", not "PAR"), all one
+	# width, and two fit the row at STATUS_ICON_H. The row cannot wrap - the
+	# attack rows sit STATUS_ROW_GAP under it - so when a third or fourth badge
+	# would run past the column, every badge in the row shrinks by the same amount
+	# until they fit. One or two badges always show at full size.
+	var loaded: Array = []
+	var row_w := 0.0
 	for entry in icons_to_show:
 		var icon_file: String = entry["file"] if entry is Dictionary else entry
 		var tex: Texture2D = load("res://Image_Assets/Icons/Status_Icons/" + icon_file)
 		if tex == null:
 			continue
 		var t := tex.get_size()
-		var w: float = STATUS_ICON_H * (t.x / maxf(t.y, 1.0))
+		row_w += STATUS_ICON_H * (t.x / maxf(t.y, 1.0))
+		loaded.append([entry, tex])
+	var row_fit := 1.0
+	if loaded.size() > 1:
+		var avail: float = ACTION_PANEL_W - STATUS_ICON_GAP * (loaded.size() - 1)
+		row_fit = minf(1.0, avail / maxf(row_w, 1.0))
+	var icon_h: float = STATUS_ICON_H * row_fit
+
+	for pair in loaded:
+		var entry = pair[0]
+		var tex: Texture2D = pair[1]
+		var t := tex.get_size()
+		var w: float = icon_h * (t.x / maxf(t.y, 1.0))
 		var icon = TextureRect.new()
 		icon.texture = tex
 		icon.expand_mode  = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_SCALE
-		icon.custom_minimum_size = Vector2(w, STATUS_ICON_H)
+		icon.custom_minimum_size = Vector2(w, icon_h)
 		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(icon)
 		if entry is Dictionary:
-			_add_status_energy_overlay(icon, Vector2(w, STATUS_ICON_H), str(entry["energy"]))
+			_add_status_energy_overlay(icon, Vector2(w, icon_h), str(entry["energy"]))
 
 
 ## ISSUE #394: AN ELECTRODE ATTACHED AS ENERGY (Buzzap) READS AS ENERGY.
@@ -5164,14 +5316,15 @@ var _issue520_icon_logged := false
 
 ## ISSUE #304: THE ENERGY ICON INSIDE A TYPE / WEAK / RESIST BADGE.
 ##
-## The three badge PNGs leave their left end blank (the word starts ~100-136px
-## into the 303px art) for exactly this. The icon is a square child of the badge,
-## centred in that blank strip, so it scales with STATUS_ICON_H automatically.
+## Every badge (Scripts/Utilities/make_status_icons.py) has a round glyph well at
+## its left end; on these three it is left empty for exactly this. The icon is a
+## square child of the badge, centred in the well, so it scales with the badge.
 ## TWEAKABLE: STATUS_ENERGY_ICON_SCALE is the icon's height as a fraction of the
-## badge's; STATUS_ENERGY_ICON_CENTRE_X is where its centre sits, as a fraction
-## of the badge's width (0.165 = the middle of the narrowest blank strip, RESIST).
+## badge's; STATUS_ENERGY_ICON_CENTRE_X_H is where its centre sits, as a fraction
+## of the badge's HEIGHT (the generator's WELL_CX_H - change both together). It is
+## measured off the height so the badge art can change width without moving it.
 const STATUS_ENERGY_ICON_SCALE := 0.8
-const STATUS_ENERGY_ICON_CENTRE_X := 0.165
+const STATUS_ENERGY_ICON_CENTRE_X_H := 0.5225
 func _add_status_energy_overlay(badge: Control, badge_size: Vector2, energy_type: String) -> void:
 	var path := "res://Image_Assets/Icons/Energy_Icons/color_icon_" + energy_type.to_lower() + ".png"
 	if not ResourceLoader.exists(path):
@@ -5183,7 +5336,7 @@ func _add_status_energy_overlay(badge: Control, badge_size: Vector2, energy_type
 	e_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	e_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	e_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	e_icon.position = Vector2(badge_size.x * STATUS_ENERGY_ICON_CENTRE_X - side * 0.5,
+	e_icon.position = Vector2(badge_size.y * STATUS_ENERGY_ICON_CENTRE_X_H - side * 0.5,
 		(badge_size.y - side) * 0.5)
 	e_icon.size = Vector2(side, side)
 	badge.add_child(e_icon)
@@ -13702,6 +13855,7 @@ func _process(_delta: float) -> void:
 	if animation_blocker.visible or _anim_in_flight:
 		_last_anim_busy_ms = Time.get_ticks_msec()
 	_watch_hp_changes()
+	_poll_status_badges()
 	league_stats.poll(self)
 	# ISSUE #553: headers are set from upper-cased card names in many places; Δ (capital delta) draws
 	# as a triangle, so swap it back to the Delta Species δ wherever it lands.
