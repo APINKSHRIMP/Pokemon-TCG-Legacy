@@ -908,3 +908,106 @@ func sc_move_damage_counter() -> void:
 	check("...moving 3 off a Pokémon with 1 moves just 1", n2 == 1 and seadra.current_hp == 70 and ralts.current_hp == 30, "%d / %d" % [seadra.current_hp, ralts.current_hp])
 	var n3: int = m.powers_and_bodies.move_damage_counters(seadra, ralts, 1, "test")   # Seadra is full
 	check("...nothing moves off a full-HP Pokémon", n3 == 0 and ralts.current_hp == 30, str(ralts.current_hp))
+
+func foe_bench(p: card_object) -> card_object:
+	p.current_location = "bench"
+	m.player_bench.append(p)
+	return p
+
+# ── ISSUE #572 / #575: a sure hit or a sure Special Condition beats a coin-flip Paralysis ────────────────────────────
+func sc_sure_damage_over_flip_paralysis() -> void:
+	cpu_active(mon("ex13-70", ["ex13-106", "ex13-106"], 20))   # Mankey δ 30/50: Paralyzing Gaze (flip) / Low Kick 20
+	cpu_bench(mon("ex13-55"))
+	cpu_bench(mon("ex13-75"))
+	foe(mon("ex13-59", ["ex13-109"]))                          # Baltoy 50/50, 1 Psychic
+	foe_bench(mon("ex13-22", ["ex13-107"]))
+	var a := dry_attack()
+	check("Mankey δ vs Baltoy 50/50 -> Low Kick (20 sure) over Paralyzing Gaze (flip)", a == "Low Kick", a)
+
+func sc_sure_poison_over_flip_paralysis() -> void:
+	cpu_active(mon("ex12-52", ["ex9-105"]))                    # Gastly: Lick (flip Paralysis) / Smog (Poisoned)
+	cpu_bench(mon("ex12-64", ["ex9-103"], 20))                 # Skitty 30/50
+	foe(mon("ex12-47", ["ex9-101", "ex9-101", "ex9-106"]))      # Weepinbell 70/70
+	foe_bench(mon("ex12-80"))
+	var a := dry_attack()
+	check("Gastly vs Weepinbell 70/70 -> Smog (sure Poison) over Lick (flip Paralysis)", a == "Smog", a)
+
+# ── ISSUE #573: don't flee a threat when this turn's Energy unlocks a sure Knock Out ─────────────────────────────────
+func sc_attach_unlocks_ko_no_retreat() -> void:
+	cpu_active(mon("ex13-55", ["ex13-110", "ex13-106"], 40))   # Whiscash 40/80: Earthquake 60 needs F+C+C
+	cpu_bench(mon("ex13-75"))
+	cpu_bench(mon("ex13-70", ["ex13-110"]))
+	cpu_bench(mon("ex13-65"))
+	foe(mon("ex13-59", ["ex13-109", "ex13-109"], 20))          # Baltoy 30/50: Doubleslap can KO on 2 heads
+	hand(["ex13-106", "ex13-50"])
+	var ev: Dictionary = ai.build_cpu_evaluation()
+	var go: bool = ai.evaluate_retreat_reasons(ev) and ai.is_retreat_cost_worthwhile(ev)
+	check("Whiscash + Fire in hand -> Earthquake KOs Baltoy, so no retreat", not go, str(go))
+
+# ── ISSUE #581: don't pay the only Energy to retreat into a Pokémon that can't attack, from a threat that may not land ──
+func sc_no_retreat_into_idle_bench() -> void:
+	cpu_active(mon("ex10-74", ["ex9-101"]))                    # Snubbull: Lick 10 + flip Paralysis
+	cpu_bench(mon("ex10-74", ["ex9-101"]))
+	cpu_bench(mon("ex10-75"))                                  # Spinarak, no Energy
+	foe(mon("ex10-70", ["ex9-106", "ex9-102"]))                # Pupitar: Rock Throw 40 (x2 on Snubbull) 1 Energy away
+	foe_bench(mon("ex10-79"))
+	hand(["ex10-95", "ex10-9", "ex10-64"])                     # no Energy in hand
+	var ev: Dictionary = ai.build_cpu_evaluation()
+	var go: bool = ai.evaluate_retreat_reasons(ev) and ai.is_retreat_cost_worthwhile(ev)
+	check("Snubbull (Lick) stays rather than paying its Energy for an Energy-less Spinarak", not go, str(go))
+
+# ── ISSUE #574: promote the Pokémon a Potion in hand saves from the Knock Out ────────────────────────────────────────
+func sc_promote_potion_saved() -> void:
+	var skitty := cpu_bench(mon("ex12-64", [], 20))            # Skitty 30/50
+	cpu_bench(mon("ex12-52", ["ex9-105"]))                     # Gastly 40/40
+	foe(mon("ex12-47", ["ex9-101", "ex9-101", "ex9-106"]))      # Weepinbell: Vine Whip 40
+	hand(["ex11-101", "ex9-103", "ex11-101", "ex12-65", "ex12-76"])
+	m.opponent_active_pokemon = null
+	var pick = ai.pick_best_bench_replacement(m.opponent_bench, m.player_active_pokemon, ai.build_cpu_evaluation())
+	check("Gastly 40/40 or Skitty 30/50 + Potion vs Vine Whip 40 -> Skitty", pick == skitty, nm(pick))
+
+# ── ISSUE #576: Potion the Benched Pokémon that's next in line (doomed Active) or in range of Bench damage ──────────────
+func sc_potion_next_in_line() -> void:
+	cpu_active(mon("ex12-52", ["ex9-105"]))                    # Gastly 40/40: Vine Whip 40 KOs it
+	var skitty := cpu_bench(mon("ex12-64", ["ex9-103"], 20))   # Skitty 30/50 comes up next
+	foe(mon("ex12-47", ["ex9-101", "ex9-101", "ex9-106"]))
+	hand(["ex11-101"])
+	var s: float = ai.cpu_score_trainer_for_play(find(m.opponent_hand, "Potion"))
+	var t = ai.cpu_pick_heal_target(ai.get_all_cpu_field_pokemon(), 20)
+	check("Doomed Gastly, Skitty 30/50 next -> Potion played on Skitty", s > ai.CPU_TRAINER_PLAY_THRESHOLD and t == skitty, "score %d on %s" % [s, nm(t)])
+	_reset()
+	cpu_active(mon("base1-63"))                                # Squirtle 40/40, safe
+	var pika := cpu_bench(mon("base1-58", [], 20))             # Pikachu 20/40 on the Bench
+	foe(mon("ex13-65", ["ex13-110", "ex13-110"]))              # Exeggcute δ: Pebble Throw 20 to a Benched Pokémon
+	hand(["ex11-101"])
+	s = ai.cpu_score_trainer_for_play(find(m.opponent_hand, "Potion"))
+	t = ai.cpu_pick_heal_target(ai.get_all_cpu_field_pokemon(), 20)
+	check("Bench Pikachu 20/40 in range of Pebble Throw 20 -> Potion played on it", s > ai.CPU_TRAINER_PLAY_THRESHOLD and t == pika, "score %d on %s" % [s, nm(t)])
+	_reset()
+	cpu_active(mon("base1-63"))
+	cpu_bench(mon("base1-58", [], 20))
+	foe(mon("base1-63", ["base1-102"]))                        # Squirtle: no Bench damage
+	hand(["ex11-101"])
+	s = ai.cpu_score_trainer_for_play(find(m.opponent_hand, "Potion"))
+	check("...no Bench damage and a safe Active -> Potion still held", s <= ai.CPU_TRAINER_PLAY_THRESHOLD, "score %d" % s)
+
+# ISSUE #581 as played: the lookahead picked Spinarak (no Energy, none in hand) over staying with Snubbull's Lick
+func sc_lookahead_retreat_veto_581() -> void:
+	var saved_fs: float = CpuWeights.cheat_cards
+	CpuWeights.cheat_cards = 0.0   # the game's setting: no foresight (with it, the player's held Fighting makes the KO certain)
+	cpu_active(mon("ex10-74", ["ex9-101"]))
+	cpu_bench(mon("ex10-74", ["ex9-101"]))
+	var sp := cpu_bench(mon("ex10-75"))
+	var berry := c("ex10-85"); berry.current_location = "attached"; sp.attached_cards.append(berry)
+	cpu_bench(mon("ex10-64"))
+	foe(mon("ex10-70", ["ex9-106", "ex9-102"]))
+	foe_bench(mon("ex10-79"))
+	foe_bench(mon("ex10-54", [], 30))
+	hand(["ex10-95", "ex10-9"])
+	m.player_hand = cards(["ex9-102", "ex10-73", "ex10-61", "ex10-82", "ex9-106"])
+	m.turn_number = 11
+	var ev: Dictionary = ai.build_cpu_evaluation()
+	var la: Dictionary = ai._la().retreat_choice()
+	var why: String = ai._cpu_stay_and_fight_reason(ev, la.get("best")) if la.get("best") != null else "no lookahead pick"
+	check("Lookahead's retreat into Energy-less Spinarak is vetoed (Snubbull stays to Lick)", why != "" or nm(la.get("best")) == "Snubbull", "%s / %s" % [nm(la.get("best")), why])
+	CpuWeights.cheat_cards = saved_fs

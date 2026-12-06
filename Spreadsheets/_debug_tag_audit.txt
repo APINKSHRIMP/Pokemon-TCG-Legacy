@@ -1,8 +1,8 @@
 ==============================================================================
 ISSUE DEBUG-TAG AUDIT
 ==============================================================================
-issues with tags in code : 483
-issues with live prints  : 147
+issues with tags in code : 498
+issues with live prints  : 156
 rows in Game_Issues          : 903
 
 ------------------------------------------------------------------------------
@@ -13,32 +13,32 @@ rows in Game_Issues          : 903
 ------------------------------------------------------------------------------
 [2] ORPHAN TAGS — tag number not present in the log (21)
 ------------------------------------------------------------------------------
-  ISSUE #423: 2 print(s) — Scripts/Main_Match_Gameplay_Scripts/Attack_Effects.gd:14169, Scripts/Main_Match_Gameplay_Scripts/Main_Match_Core_Gameplay_Script.gd:8680
-  ISSUE #424: 2 print(s) — Scripts/Main_Match_Gameplay_Scripts/Trainer_Effects.gd:3516, Scripts/Main_Match_Gameplay_Scripts/Trainer_Effects.gd:6071
+  ISSUE #423: 2 print(s) — Scripts/Main_Match_Gameplay_Scripts/Attack_Effects.gd:14169, Scripts/Main_Match_Gameplay_Scripts/Main_Match_Core_Gameplay_Script.gd:9140
+  ISSUE #424: 2 print(s) — Scripts/Main_Match_Gameplay_Scripts/Trainer_Effects.gd:3516, Scripts/Main_Match_Gameplay_Scripts/Trainer_Effects.gd:6080
   ISSUE #425: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Powers_And_Bodies_Effects.gd:524
   ISSUE #426: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Trainer_Effects.gd:3481
-  ISSUE #427: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Powers_And_Bodies_Effects.gd:10695
-  ISSUE #428: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/CPU_AI.gd:5612
-  ISSUE #429: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Main_Match_Core_Gameplay_Script.gd:10938
-  ISSUE #430: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Powers_And_Bodies_Effects.gd:18032
-  ISSUE #431: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Main_Match_Core_Gameplay_Script.gd:10363
+  ISSUE #427: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Powers_And_Bodies_Effects.gd:10706
+  ISSUE #428: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/CPU_AI.gd:5754
+  ISSUE #429: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Main_Match_Core_Gameplay_Script.gd:11398
+  ISSUE #430: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Powers_And_Bodies_Effects.gd:18043
+  ISSUE #431: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Main_Match_Core_Gameplay_Script.gd:10823
   ISSUE #433: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Attack_Effects.gd:6624
-  ISSUE #434: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Main_Match_Core_Gameplay_Script.gd:11540
+  ISSUE #434: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Main_Match_Core_Gameplay_Script.gd:12000
   ISSUE #435: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Attack_Effects.gd:882
-  ISSUE #490: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Powers_And_Bodies_Effects.gd:10189
-  ISSUE #491: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Main_Match_Core_Gameplay_Script.gd:2706
+  ISSUE #490: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Powers_And_Bodies_Effects.gd:10200
+  ISSUE #491: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Main_Match_Core_Gameplay_Script.gd:2846
   ISSUE #492: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Attack_Effects.gd:506
-  ISSUE #493: 5 print(s) — Scripts/Main_Match_Gameplay_Scripts/CPU_AI.gd:7643, Scripts/Main_Match_Gameplay_Scripts/CPU_AI.gd:7660, Scripts/Main_Match_Gameplay_Scripts/CPU_AI.gd:7664, Scripts/Main_Match_Gameplay_Scripts/CPU_AI.gd:7686, Scripts/Main_Match_Gameplay_Scripts/Trainer_Effects.gd:9593
+  ISSUE #493: 5 print(s) — Scripts/Main_Match_Gameplay_Scripts/CPU_AI.gd:7790, Scripts/Main_Match_Gameplay_Scripts/CPU_AI.gd:7807, Scripts/Main_Match_Gameplay_Scripts/CPU_AI.gd:7811, Scripts/Main_Match_Gameplay_Scripts/CPU_AI.gd:7833, Scripts/Main_Match_Gameplay_Scripts/Trainer_Effects.gd:9602
   ISSUE #494: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Trainer_Effects.gd:5482
-  ISSUE #495: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/CPU_AI.gd:3720
-  ISSUE #497: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Powers_And_Bodies_Effects.gd:2134
-  ISSUE #498: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Powers_And_Bodies_Effects.gd:10830
+  ISSUE #495: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/CPU_AI.gd:3821
+  ISSUE #497: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Powers_And_Bodies_Effects.gd:2142
+  ISSUE #498: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Powers_And_Bodies_Effects.gd:10841
   ISSUE #499: 1 print(s) — Scripts/Main_Match_Gameplay_Scripts/Attack_Effects.gd:1502
 
 ------------------------------------------------------------------------------
-[3] KEEP — prints on issues still open/untested (126)
+[3] KEEP — prints on issues still open/untested (135)
 ------------------------------------------------------------------------------
-  #304 (Untested Fix, 2), #383 (Untested Fix, 1), #384 (Untested Fix, 1), #385 (Untested Fix, 1), #387 (Untested Fix, 2), #388 (Untested Fix, 1), #389 (Untested Fix, 1), #390 (Untested Fix, 1), #391 (Untested Fix, 1), #394 (Untested Fix, 6), #395 (Untested Fix, 1), #396 (Untested Fix, 2), #397 (Untested Fix, 1), #398 (Untested Fix, 3), #399 (Untested Fix, 2), #400 (Untested Fix, 2), #401 (Untested Fix, 1), #402 (Untested Fix, 2), #403 (Untested Fix, 1), #404 (Untested Fix, 1), #405 (Untested Fix, 1), #406 (Untested Fix, 1), #407 (Untested Fix, 1), #410 (Untested Fix, 2), #411 (Untested Fix, 1), #412 (Untested Fix, 1), #413 (Untested Fix, 1), #414 (Untested Fix, 2), #415 (Untested Fix, 1), #416 (Untested Fix, 1), #418 (Untested Fix, 1), #419 (Untested Fix, 2), #420 (Untested Fix, 2), #421 (Untested Fix, 2), #422 (Untested Fix, 1), #436 (Untested Fix, 1), #439 (Untested Fix, 1), #440 (Untested Fix, 3), #443 (Untested Fix, 1), #444 (Untested Fix, 1), #445 (Untested Fix, 1), #446 (Untested Fix, 2), #447 (Untested Fix, 1), #448 (Untested Fix, 1), #450 (Untested Fix, 1), #452 (Untested Fix, 1), #453 (Untested Fix, 2), #454 (Untested Fix, 1), #455 (Untested Fix, 3), #456 (Untested Fix, 1), #457 (Untested Fix, 1), #458 (Untested Fix, 1), #459 (Untested Fix, 1), #460 (Untested Fix, 2), #461 (Untested Fix, 1), #462 (Untested Fix, 1), #463 (Untested Fix, 1), #464 (Untested Fix, 1), #465 (Untested Fix, 1), #466 (Untested Fix, 1), #467 (Untested Fix, 1), #468 (Untested Fix, 1), #469 (Untested Fix, 1), #470 (Untested Fix, 1), #472 (Untested Fix, 1), #473 (Untested Fix, 1), #474 (Untested Fix, 2), #475 (Untested Fix, 1), #476 (Untested Fix, 1), #477 (Untested Fix, 1), #479 (Untested Fix, 1), #480 (Untested Fix, 1), #482 (Untested Fix, 1), #483 (Untested Fix, 2), #484 (Untested Fix, 1), #485 (Untested Fix, 1), #486 (Untested Fix, 3), #487 (Untested Fix, 1), #488 (Untested Fix, 1), #489 (Untested Fix, 1), #501 (Untested Fix, 1), #502 (Untested Fix, 1), #503 (Untested Fix, 2), #504 (Untested Fix, 1), #505 (Untested Fix, 1), #506 (Untested Fix, 1), #507 (Untested Fix, 1), #508 (Untested Fix, 1), #509 (Untested Fix, 3), #510 (Untested Fix, 1), #511 (Untested Fix, 1), #513 (Untested Fix, 1), #514 (Untested Fix, 2), #516 (Untested Fix, 1), #517 (Untested Fix, 2), #518 (Untested Fix, 1), #519 (Untested Fix, 1), #523 (Untested Fix, 1), #524 (Untested Fix, 1), #527 (Untested Fix, 1), #529 (Untested Fix, 1), #530 (Untested Fix, 1), #532 (Untested Fix, 1), #533 (Untested Fix, 1), #534 (Untested Fix, 1), #535 (Untested Fix, 13), #536 (Untested Fix, 1), #537 (Untested Fix, 4), #538 (Untested Fix, 1), #539 (Untested Fix, 1), #540 (Untested Fix, 1), #541 (Untested Fix, 1), #542 (Untested Fix, 1), #544 (Untested Fix, 1), #546 (Untested Fix, 1), #547 (Untested Fix, 3), #548 (Untested Fix, 2), #549 (Untested Fix, 3), #551 (Untested Fix, 6), #553 (Untested Fix, 2), #554 (Untested Fix, 1), #556 (Untested Fix, 2), #558 (Untested Fix, 1), #559 (Untested Fix, 1), #561 (Untested Fix, 1), #562 (Untested Fix, 1)
+  #304 (Untested Fix, 2), #383 (Untested Fix, 2), #384 (Untested Fix, 2), #385 (Untested Fix, 2), #387 (Untested Fix, 2), #388 (Untested Fix, 2), #389 (Untested Fix, 1), #390 (Untested Fix, 1), #391 (Untested Fix, 1), #394 (Untested Fix, 6), #395 (Untested Fix, 1), #396 (Untested Fix, 3), #397 (Untested Fix, 1), #398 (Untested Fix, 3), #399 (Untested Fix, 2), #400 (Untested Fix, 2), #401 (Untested Fix, 1), #402 (Untested Fix, 2), #403 (Untested Fix, 1), #404 (Untested Fix, 1), #405 (Untested Fix, 1), #406 (Untested Fix, 1), #407 (Untested Fix, 1), #410 (Untested Fix, 2), #411 (Untested Fix, 1), #412 (Untested Fix, 1), #413 (Untested Fix, 1), #414 (Untested Fix, 2), #415 (Untested Fix, 1), #416 (Untested Fix, 1), #418 (Untested Fix, 1), #419 (Untested Fix, 2), #420 (Untested Fix, 2), #421 (Untested Fix, 2), #422 (Untested Fix, 1), #436 (Untested Fix, 1), #439 (Untested Fix, 1), #440 (Untested Fix, 3), #443 (Untested Fix, 1), #444 (Untested Fix, 1), #445 (Untested Fix, 1), #446 (Untested Fix, 2), #447 (Untested Fix, 1), #448 (Untested Fix, 1), #450 (Untested Fix, 1), #452 (Untested Fix, 1), #453 (Untested Fix, 2), #454 (Untested Fix, 1), #455 (Untested Fix, 3), #456 (Untested Fix, 1), #457 (Untested Fix, 1), #458 (Untested Fix, 1), #459 (Untested Fix, 1), #460 (Untested Fix, 2), #461 (Untested Fix, 1), #462 (Untested Fix, 1), #463 (Untested Fix, 1), #464 (Untested Fix, 2), #465 (Untested Fix, 1), #466 (Untested Fix, 1), #467 (Untested Fix, 1), #468 (Untested Fix, 1), #469 (Untested Fix, 1), #470 (Untested Fix, 1), #472 (Untested Fix, 1), #473 (Untested Fix, 1), #474 (Untested Fix, 2), #475 (Untested Fix, 1), #476 (Untested Fix, 1), #477 (Untested Fix, 1), #479 (Untested Fix, 1), #480 (Untested Fix, 1), #482 (Untested Fix, 1), #483 (Untested Fix, 2), #484 (Untested Fix, 1), #485 (Untested Fix, 1), #486 (Untested Fix, 3), #487 (Untested Fix, 2), #488 (Untested Fix, 1), #489 (Untested Fix, 1), #501 (Untested Fix, 1), #502 (Untested Fix, 1), #503 (Untested Fix, 2), #504 (Untested Fix, 1), #505 (Untested Fix, 1), #506 (Untested Fix, 1), #507 (Untested Fix, 1), #508 (Untested Fix, 1), #509 (Untested Fix, 3), #510 (Untested Fix, 1), #511 (Untested Fix, 1), #513 (Untested Fix, 1), #514 (Untested Fix, 2), #516 (Untested Fix, 1), #517 (Untested Fix, 2), #518 (Untested Fix, 1), #519 (Untested Fix, 1), #523 (Untested Fix, 1), #524 (Untested Fix, 2), #527 (Untested Fix, 1), #529 (Untested Fix, 1), #530 (Untested Fix, 1), #532 (Untested Fix, 1), #533 (Untested Fix, 1), #534 (Untested Fix, 1), #535 (Untested Fix, 13), #536 (Untested Fix, 1), #537 (Untested Fix, 4), #538 (Untested Fix, 1), #539 (Untested Fix, 1), #540 (Untested Fix, 1), #541 (Untested Fix, 1), #542 (Untested Fix, 1), #544 (Untested Fix, 2), #546 (Untested Fix, 1), #547 (Untested Fix, 3), #548 (Untested Fix, 2), #549 (Untested Fix, 3), #551 (Untested Fix, 6), #553 (Untested Fix, 2), #554 (Untested Fix, 1), #556 (Untested Fix, 2), #558 (Untested Fix, 1), #559 (Untested Fix, 1), #561 (Untested Fix, 1), #562 (Untested Fix, 1), #565 (Untested Fix, 1), #567 (Untested Fix, 3), #568 (Untested Fix, 1), #569 (Untested Fix, 1), #570 (Untested Fix, 1), #571 (Untested Fix, 1), #577 (Untested Fix, 3), #578 (Untested Fix, 1), #579 (Untested Fix, 1)
 
 NOTE: `# ISSUE #n ...` comments are permanent documentation and are NOT
       reported here. Only executable print/push_error lines are.

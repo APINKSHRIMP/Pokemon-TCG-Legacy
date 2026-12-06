@@ -790,6 +790,14 @@ func stadium_actions_for_player() -> Array:
 	if main.trainer_effects.underground_lake_active(false):
 		out.append({"name": "Underground Lake", "type": "Stadium", "text": "Put an Omanyte or Kabuto from your discard pile onto your Bench."})
 
+	# ISSUE #577/#579/#580: these three used to be a forced yes/no at the start of the turn - now used like the rest.
+	if main.trainer_effects.holon_ruins_has_target(false):
+		out.append({"name": "Holon Ruins", "type": "Stadium", "text": "Draw a card, then discard a card."})
+	if main.trainer_effects.ex12_power_tree_has_target(false):
+		out.append({"name": "Power Tree", "type": "Stadium", "text": "Put a basic Energy card from your discard pile into your hand."})
+	if main.trainer_effects.ex12_strange_cave_has_target(false):
+		out.append({"name": "Strange Cave", "type": "Stadium", "text": "Put an Omanyte, Kabuto, Aerodactyl, Lileep or Anorith from your hand onto your Bench."})
+
 	return out
 
 
@@ -9685,6 +9693,9 @@ func _register_ecard2_powers() -> void:
 	_power_dispatch["Ancient Ruins"]      = func(p): await main.trainer_effects.ancient_ruins_activate(false)
 	_power_dispatch["Mystery Zone"]       = func(p): await main.trainer_effects.mystery_zone_activate(false)
 	_power_dispatch["Underground Lake"]   = func(p): await main.trainer_effects.underground_lake_activate(false)
+	_power_dispatch["Holon Ruins"]        = func(p): await main.trainer_effects.holon_ruins_offer_draw(false)   # ISSUE #577/#579/#580
+	_power_dispatch["Power Tree"]         = func(p): await main.trainer_effects.ex12_power_tree_offer(false)
+	_power_dispatch["Strange Cave"]       = func(p): await main.trainer_effects.ex12_strange_cave_offer(false)
 	# Extreme Speed/Heavyweight/Lightweight/Conductive Body/Gluey Slime (retreat cost),
 	# Pure Body/Poison Resistance/Anti-Lightning (attach/status blocks), Dense Body/Energy Barrier
 	# (damage reduction), Fluff (on-damage), Suction Cups (on-retreat), Enervating Pollen

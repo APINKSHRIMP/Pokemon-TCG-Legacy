@@ -77,6 +77,8 @@ const RIDER_GROUPS := ["player", "pokemon", "npcs", "opponents", RIDER_GROUP]
 const RIDE_EASE := 0.4
 ## Must match World_Time_Grade.gdshader's boat_wave_share default.
 const WAVE_SHARE := 0.5
+## ISSUE #566: must match World_Time_Grade.gdshader's boat_gain default (+10% rock, all day; rises with the waves).
+const BOAT_GAIN := 1.1
 
 const TILE := 16
 const JOIN_GAP := 2.0   # world px: tiles closer than this belong to the same boat
@@ -91,12 +93,15 @@ var _t := 0.0
 var _boats: Array = []
 ## instance id -> {node, boat (index or -1), mix, mat, swapped: {CanvasItem: Material}}
 var _riders := {}
+## ISSUE #568: PointLight2Ds sitting on a boat ride it: [light, its still global position, boat params].
+var _boat_lights: Array = []
 
 
 ## Finds every boat under `map_root`, sets it bobbing and starts watching for riders. Call before
 ## the time-of-day grade walks the tree (the boats get their materials here, and the grade skips
 ## nodes that already have one).
 static func setup(map_root: Node) -> void:
+	print("ISSUE #565/#566 FIX ACTIVE: sea waves -20% intensity +20% speed, boat rock x", BOAT_GAIN, " (World_Time_Grade.gdshader)")
 	var bob := new()
 	bob.name = "WorldBoatBob"
 	bob._map = map_root
@@ -109,6 +114,7 @@ static func setup(map_root: Node) -> void:
 	if bob._boats.is_empty():
 		bob.free()
 		return
+	bob._attach_lights(map_root)
 	bob.process_mode = Node.PROCESS_MODE_ALWAYS
 	map_root.add_child.call_deferred(bob)
 
@@ -143,6 +149,10 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	RenderingServer.global_shader_parameter_set("boat_time", _t)
+	for bl in _boat_lights:   # ISSUE #568: lamps on a boat bob with it
+		var light: PointLight2D = bl[0]
+		if is_instance_valid(light):
+			light.global_position = bl[1] + _displacement(bl[2], bl[1])
 	_update_riders(delta)
 
 
@@ -183,7 +193,12 @@ func _setup_image_boat(item: CanvasItem) -> void:
 		centre = (item as Node2D).global_position
 	var params := _params_for(style, centre)
 	item.material = _boat_material(TimeOfDayGrade._shared_world_material(), params)
-	_boats.append({"params": params, "decks": [item]})
+	var bounds := Rect2(centre, Vector2.ZERO)
+	if item is Control:
+		bounds = (item as Control).get_global_rect()
+	elif item is Sprite2D:
+		bounds = (item as Sprite2D).get_global_transform() * (item as Sprite2D).get_rect()
+	_boats.append({"params": params, "decks": [item], "bounds": bounds})
 
 
 func _split_tile_boats(layers: Array) -> void:
@@ -266,38 +281,55 @@ func _build_tile_boat(group: Array) -> void:
 		layer.add_child(boat)
 		var pic := _bake_tiles(boat)
 		if pic != null:
-			pic.material = mat
+			# ISSUE #569: the sheet's window lights (_Open_Lights / _Closed_Lights) are baked into a matching picture
+			# and drawn by this layer's copy of the boat material - over the hull, and bobbing with it. (The bake used
+			# the plain world material, so the lights overlay the tile sheet's own material drew was lost.)
+			var lit := _bake_tiles(boat, true)
+			if lit != null:
+				var lmat := mat.duplicate() as ShaderMaterial
+				lmat.set_shader_parameter("has_lights", true)
+				lmat.set_shader_parameter("lights_texture", lit.texture)
+				lmat.set_shader_parameter("atlas_padded", false)
+				pic.material = lmat
+				lit.free()
+				print("ISSUE #569 FIX ACTIVE: window lights baked onto ", layer.name, " (", _layer_style(layer), " boat)")
+			else:
+				pic.material = mat
 			pic.light_mask = layer.light_mask
 			layer.add_child(pic)
 		# Only the hull / deck layers count as somewhere to stand -- not the overhanging tops
 		# (z 10, drawn over the player), which can reach out over a pier.
 		if layer.z_index <= 0:
 			decks.append(boat)
-	_boats.append({"params": params, "decks": decks})
+	_boats.append({"params": params, "decks": decks, "bounds": bounds})
 
 
 ## One picture of every tile on `layer`, as a Sprite2D to add beside it (same parent layer, so
 ## it keeps that layer's scale and z). A transparent texel of padding all round lets the
 ## soft-edged drawing fade the outline, like the image ships' own margins.
-static func _bake_tiles(layer: TileMapLayer) -> Sprite2D:
+## ISSUE #569: `lights` = bake from each sheet's lights sheet instead (same layout); null when no sheet has one.
+static func _bake_tiles(layer: TileMapLayer, lights: bool = false) -> Sprite2D:
 	var used := layer.get_used_rect()
 	if used.size == Vector2i.ZERO:
 		return null
 	const PAD := 1
 	var pic := Image.create(used.size.x * TILE + PAD * 2, used.size.y * TILE + PAD * 2,
 		false, Image.FORMAT_RGBA8)
-	var sheets := {}   # Texture2D -> RGBA8 Image
+	var sheets := {}   # Texture2D -> RGBA8 Image (null: no lights sheet for it)
+	var any := false
 	for cell: Vector2i in layer.get_used_cells():
 		var src := layer.tile_set.get_source(layer.get_cell_source_id(cell)) as TileSetAtlasSource
 		if src == null or src.texture == null or not src.has_tile(layer.get_cell_atlas_coords(cell)):
 			continue   # (a cell naming no tile draws nothing in the game either)
 		if not sheets.has(src.texture):
-			var img := _image_of(src.texture)
-			if img == null:
-				continue
-			img = img.duplicate()
-			img.convert(Image.FORMAT_RGBA8)
+			var img := _lights_image_for(src.texture) if lights else _image_of(src.texture)
+			if img != null:
+				img = img.duplicate()
+				img.convert(Image.FORMAT_RGBA8)
 			sheets[src.texture] = img
+		if sheets[src.texture] == null:
+			continue
+		any = true
 		var sheet: Image = sheets[src.texture]
 		var region := src.get_tile_texture_region(layer.get_cell_atlas_coords(cell))
 		var alt := layer.get_cell_alternative_tile(cell)
@@ -319,6 +351,8 @@ static func _bake_tiles(layer: TileMapLayer) -> Sprite2D:
 					sy = region.size.y - 1 - sy
 				pic.set_pixel(at.x + x, at.y + y,
 					sheet.get_pixel(region.position.x + sx, region.position.y + sy))
+	if lights and not any:
+		return null
 	var sprite := Sprite2D.new()
 	sprite.name = "BoatPicture"
 	sprite.texture = ImageTexture.create_from_image(pic)
@@ -362,7 +396,7 @@ func _displacement(params: Dictionary, p: Vector2) -> Vector2:
 	var beat: Vector4 = params["beat"]
 	var tb: Vector2 = params["tilt"]
 	var pivot: Vector2 = params["pivot"]
-	var k := 1.0 + WAVE_SHARE * (TimeOfDayGrade.wave_now - 1.0)
+	var k := BOAT_GAIN * (1.0 + WAVE_SHARE * (TimeOfDayGrade.wave_now - 1.0))   # ISSUE #566
 	var ph := _t * beat.x + beat.y
 	var heave := 0.8 * sin(ph) + 0.2 * sin(ph * 0.47 + beat.w * 2.3)
 	var drift := sin(_t * beat.z + beat.w)
@@ -498,6 +532,29 @@ func _image_opaque(item: CanvasItem, p: Vector2) -> bool:
 	var x := clampi(int(uv.x * img.get_width()), 0, img.get_width() - 1)
 	var y := clampi(int(uv.y * img.get_height()), 0, img.get_height() - 1)
 	return img.get_pixel(x, y).a > 0.5
+
+
+## ISSUE #569: the lights sheet beside a tile sheet ("X_Open_Lights.png", or "_Closed_Lights.png" at Bedtime), as an Image.
+static func _lights_image_for(tex: Texture2D) -> Image:
+	var base := tex.resource_path.get_basename()
+	var path := base + TimeOfDayGrade._lights_suffix
+	if not ResourceLoader.exists(path):
+		path = base + TimeOfDayGrade.OPEN_LIGHTS_SUFFIX
+	if not ResourceLoader.exists(path):
+		return null
+	return _image_of(load(path) as Texture2D)
+
+
+## ISSUE #568: every PointLight2D standing on a boat (inside its area) rides that boat from now on.
+func _attach_lights(map_root: Node) -> void:
+	for node in map_root.find_children("*", "PointLight2D", true, false):
+		var light := node as PointLight2D
+		for b in _boats:
+			if (b.get("bounds", Rect2()) as Rect2).has_point(light.global_position):
+				_boat_lights.append([light, light.global_position, b["params"]])
+				break
+	if not _boat_lights.is_empty():
+		print("ISSUE #568 FIX ACTIVE: ", _boat_lights.size(), " light(s) bob with their boat")
 
 
 static func _image_of(tex: Texture2D) -> Image:

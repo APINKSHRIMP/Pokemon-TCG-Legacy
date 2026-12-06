@@ -289,6 +289,9 @@ var opponent_ancient_ruins_used_this_turn: bool = false
 var player_mystery_zone_used_this_turn: bool = false        # ecard3-137 Mystery Zone
 var opponent_mystery_zone_used_this_turn: bool = false
 var player_underground_lake_used_this_turn: bool = false    # ecard3-141 Underground Lake
+## ISSUE #577/#579/#580: Holon Ruins / Power Tree / Strange Cave once-per-turn use (only one Stadium is in play, so one flag a side).
+var player_turn_stadium_used_this_turn: bool = false
+var opponent_turn_stadium_used_this_turn: bool = false
 var opponent_underground_lake_used_this_turn: bool = false
 var player_fuchsia_used_this_turn: bool = false      # gym2-114 Fuchsia City Gym — once-per-turn-per-player Koga shuffle
 var opponent_fuchsia_used_this_turn: bool = false
@@ -2402,6 +2405,15 @@ func place_stadium_card(is_opponent: bool) -> void:
 			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+## 2026-12-05 (user): TURN HAND-OVER PULSE. When the side to move flips, the middle
+## "Your Turn" / "Opponent's Turn" label grows and shrinks back once - the only
+## turn-change cue (the floating Start/End turn labels are off). TWEAKABLE.
+const TURN_PULSE_SCALE  := 1.4
+const TURN_PULSE_GROW   := 0.28   # seconds, x the match speed (never slower than this). 2026-12-05: halved speed (was 0.14)
+const TURN_PULSE_SHRINK := 0.48   # was 0.24
+var _turn_divider_side := -1      # -1 = not painted yet (the first paint never pulses)
+var _turn_pulse_tween: Tween = null
+
 ## Repaints the divider label for whoever is to move.
 func _refresh_turn_divider() -> void:
 	if _turn_divider_label == null or not is_instance_valid(_turn_divider_label):
@@ -2411,6 +2423,26 @@ func _refresh_turn_divider() -> void:
 	UIKit.set_label(_turn_divider_label, "small_label",
 		(TURN_LABEL_THEIRS if theirs else TURN_LABEL_YOURS) + " %d" % maxi(turn_number, 1),
 		"accent_2" if theirs else "accent")
+	var side := 1 if theirs else 0
+	if _turn_divider_side != -1 and side != _turn_divider_side:
+		_pulse_turn_divider()
+	_turn_divider_side = side
+
+
+func _pulse_turn_divider() -> void:
+	if GameState.is_motion_reduced():
+		return
+	var lbl := _turn_divider_label
+	if _turn_pulse_tween != null and _turn_pulse_tween.is_valid():
+		_turn_pulse_tween.kill()
+	lbl.pivot_offset = lbl.size * 0.5
+	lbl.scale = Vector2.ONE
+	var k: float = minf(GameState.match_time(1.0), 1.0)
+	_turn_pulse_tween = lbl.create_tween()
+	_turn_pulse_tween.tween_property(lbl, "scale", Vector2.ONE * TURN_PULSE_SCALE, TURN_PULSE_GROW * k) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_turn_pulse_tween.tween_property(lbl, "scale", Vector2.ONE, TURN_PULSE_SHRINK * k) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 ## Was the "Turn 6" chip in the top bar. 2026-12-04: the chip is gone and the number is on the divider label,
@@ -5390,11 +5422,13 @@ func show_floating_label(message: String, spawn_position: Vector2, label_color: 
 	
 	# Apply kenney theme for the pixel font, then override colour and size
 	label.theme = theme_disabled
+	label.add_theme_font_override("font", UIKit.float_font())   # 2026-12-05: Chakra Petch Bold
 	label.add_theme_color_override("font_color", label_color)
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", outline)
 	label.add_theme_font_size_override("font_size", font_size)
-	
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
 	add_child(label)
 	
 	var tween = create_tween()
@@ -5576,6 +5610,12 @@ func animate_card_a_to_b(from_node: Control, to_node: Control, animation_speed: 
 		reveal_face = card_image.texture
 		card_image.texture = reveal_back
 	add_child(card_image)
+	# ISSUE #570: an Energy landing on the ACTIVE goes UNDER the Pokemon but OVER the Energy already attached (the
+	# newest is drawn in front). Sinking it behind the whole board put it behind those Energy for a moment, then the
+	# redraw popped it in front - so for this flight the Active card is lifted over it instead of the card sinking.
+	_sink_raise = {}
+	if arrive_behind and (to_node == player_energy_container or to_node == opponent_energy_container):
+		_sink_raise = {"img": card_image, "node": player_active_container if to_node == player_energy_container else opponent_active_container}
 	# CARD SHADOWS: the flying card is lifted off the board - see the tween below.
 	var shadow := CardShadow.attach(card_image)
 	var start_lift: float = CardShadow.HOLD_LIFT if hold_time > 0.0 else 0.0
@@ -5647,6 +5687,7 @@ func animate_card_a_to_b(from_node: Control, to_node: Control, animation_speed: 
 		await match_flair.land(land_style, card_image, shadow, plan, arrive_behind)
 		if is_instance_valid(card_image):
 			card_image.queue_free()
+		_sink_raise_restore()
 		animation_blocker.visible = false
 		_anim_in_flight = false
 		return
@@ -5670,6 +5711,7 @@ func animate_card_a_to_b(from_node: Control, to_node: Control, animation_speed: 
 	tween.set_parallel(false)
 	tween.tween_callback(card_image.queue_free)
 	await tween.finished
+	_sink_raise_restore()
 	animation_blocker.visible = false
 	_anim_in_flight = false
 
@@ -5729,8 +5771,40 @@ func _close_split_later(halves: Array, after: float) -> void:
 		card_fx.deck_split_close(halves)
 
 
+## ISSUE #570: {"img": the flying card, "node": the Active card lifted over it, "z": its own z} for this flight.
+var _sink_raise: Dictionary = {}
+
+## ISSUE #570: a CanvasItem's effective z (its own plus every relative parent's).
+static func _abs_z_of(n: CanvasItem) -> int:
+	var z: int = 0
+	var c: Node = n
+	while c != null and c is CanvasItem:
+		var ci := c as CanvasItem
+		z += ci.z_index
+		if not ci.z_as_relative:
+			break
+		c = c.get_parent()
+	return z
+
+func _sink_raise_restore() -> void:
+	if _sink_raise.has("z") and is_instance_valid(_sink_raise.get("node")):
+		(_sink_raise["node"] as CanvasItem).z_index = int(_sink_raise["z"])
+	_sink_raise = {}
+
 ## ISSUE #237: drops a moving card behind the board mid-flight.
 func _sink_behind_board(node: CanvasItem) -> void:
+	if node != null and is_instance_valid(node) and _sink_raise.get("img") == node and is_instance_valid(_sink_raise.get("node")):
+		# ISSUE #570: lift the Active over the flying Energy instead of sinking the Energy behind its older ones.
+		var act := _sink_raise["node"] as CanvasItem
+		if not _sink_raise.has("z"):
+			_sink_raise["z"] = act.z_index
+			var par := act.get_parent() as CanvasItem
+			act.z_index = _abs_z_of(node) + 5 - (_abs_z_of(par) if par != null else 0)
+			print("ISSUE #570 FIX ACTIVE: Energy lands over the attached Energy, under the Active")
+		var sh0 := CardShadow.on(node)
+		if sh0 != null:
+			sh0.fade = 0.0
+		return
 	if node != null and is_instance_valid(node):
 		node.z_index = ANIM_BEHIND_Z
 		# CARD SHADOWS: tucked behind a Pokemon, it no longer casts its own shadow.
@@ -8784,16 +8858,9 @@ func player_start_turn_checks() -> void:
 	await powers_and_bodies.process_turn_start_tools_and_counters(false)
 	if _should_bail(): return
 
-	# EX11 Holon Ruins (ex11-96 Stadium): once per turn, a player with a δ Pokemon in play may draw a
-	# card, then discard a card. Offered at the start of the turn.
-	await trainer_effects.holon_ruins_offer_draw(false)
-	if _should_bail(): return
-
-	# EX12 Power Tree / Strange Cave (Stadiums): once-per-turn optional actions, offered at turn start.
-	await trainer_effects.ex12_power_tree_offer(false)
-	if _should_bail(): return
-	await trainer_effects.ex12_strange_cave_offer(false)
-	if _should_bail(): return
+	# ISSUE #577/#579/#580 (user): Holon Ruins / Power Tree / Strange Cave are no longer a forced yes/no at turn start for
+	# the player - click the Stadium (or its Stadium row) to use it, once per turn, whenever it helps.
+	print("ISSUE #577/#579/#580 FIX ACTIVE: no turn-start Stadium pop-up - click the Stadium to use it")
 	await tutorial.on_player_turn_start()
 
 ## ISSUE #218: End Turn, with the board committed before anything else runs.
@@ -8818,14 +8885,17 @@ func player_end_turn_checks() -> void:
 	# message — the match is already over.
 	if game_is_over:
 		return
+	# ISSUE #571: the match log gets a line for the player ending their turn - logged before opponents_turn_active
+	# flips, so it sits in the player's half of the round (a turn where nothing was done used to leave no trace).
+	if not opponents_turn_active:
+		print("ISSUE #571 FIX ACTIVE: 'You ended your turn' logged")
+		_log_match_message("You ended your turn")
 	opponent_blocker.visible = true
 	opponents_turn_active = true
 	_refresh_turn_divider()
 	update_main_screen_buttons()
-	# ISSUE #282: the same anchor "Start turn" now uses.
-	# 2026-12-04 (user): off, see "Start turn".
-	#show_floating_label("End turn", _turn_float_anchor(), Color.WHITE, true)
-	
+	# 2026-12-04/05 (user): no "End turn" label - the middle turn label pulses instead (_refresh_turn_divider).
+
 	await check_all_knockouts()
 	
 	if _should_bail():
@@ -8847,12 +8917,6 @@ func _clear_power_disable(p: card_object) -> void:
 func inbetween_turn_checks(player_turn_just_ended: bool = true) -> void:
 	if _should_bail():
 		return
-	# ISSUE #282: every way the CPU's turn ends comes through here, so this is the
-	# one place its "End turn" can be shown (the player's own is in
-	# player_end_turn_checks). Drifts DOWN out of the "Opponent" caption.
-	# 2026-12-04 (user): off, see "Start turn".
-	#if not player_turn_just_ended and not game_is_over:
-	#	show_floating_label("End turn", _turn_float_anchor(true), Color.WHITE, false)
 	# OLD ISSUE 291: no attack is in progress between turns (safety net for any attack exit path that
 	# didn't close its context) — Fortitude and Transparency rely on this being accurate.
 	attack_effects.end_attack()
@@ -8938,6 +9002,7 @@ func inbetween_turn_checks(player_turn_just_ended: bool = true) -> void:
 		player_saffron_used_this_turn = false
 		player_healing_field_used_this_turn = false
 		player_neo4_stadium_used_this_turn = false
+		player_turn_stadium_used_this_turn = false
 	else:
 		opponent_celadon_used_this_turn = false
 		opponent_fuchsia_used_this_turn = false
@@ -8951,6 +9016,7 @@ func inbetween_turn_checks(player_turn_just_ended: bool = true) -> void:
 		opponent_saffron_used_this_turn = false
 		opponent_healing_field_used_this_turn = false
 		opponent_neo4_stadium_used_this_turn = false
+		opponent_turn_stadium_used_this_turn = false
 	
 	player_attacked_turn_just_ended = player_attacked_this_turn   # AUDIT 2026-11-19
 	opponent_attacked_turn_just_ended = opponent_attacked_this_turn

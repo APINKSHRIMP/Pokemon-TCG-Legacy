@@ -380,6 +380,7 @@ func _spawn_zs(e: Dictionary, is_opp: bool) -> void:
 		z.text = "Z"
 		z.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		z.z_index = GHOST_Z + 1
+		z.add_theme_font_override("font", UIKit.float_font())   # 2026-12-05: Chakra Petch Bold
 		z.add_theme_font_size_override("font_size", SLEEP_Z_FONT)
 		z.add_theme_color_override("font_color", Color.BLACK)
 		z.add_theme_color_override("font_outline_color", Color(1, 1, 1, 0.8))

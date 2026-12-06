@@ -1664,7 +1664,17 @@ func _cpu_active_can_ko_player_active(active_data: Dictionary) -> bool:
 			return true
 	return false
 
+## ISSUE #573 / #581: the retreat reasons below, then the stay-and-fight veto - a person stays in when this turn's Energy
+## unlocks a sure Knock Out, or when the threat may not land and the Pokémon coming up couldn't attack this turn.
 func evaluate_retreat_reasons(cpu_eval: Dictionary) -> bool:
+	if not _evaluate_retreat_reasons_raw(cpu_eval):
+		return false
+	var _stay := _cpu_stay_and_fight_reason(cpu_eval)
+	if _stay != "":
+		return false
+	return true
+
+func _evaluate_retreat_reasons_raw(cpu_eval: Dictionary) -> bool:
 	var active_key = main.opponent_active_pokemon.get_instance_id()
 	var active_data = cpu_eval["pokemon_data"].get(active_key, {})
 	var can_attack = active_data.get("can_attack", false)
@@ -1758,6 +1768,80 @@ func evaluate_retreat_reasons(cpu_eval: Dictionary) -> bool:
 		return true
 
 	return false
+
+## ISSUE #573: the most damage `form` is SURE to deal to the player's Active this turn (minimum roll, after W/R), with its
+## Energy now or with one Energy from the hand attached (when this turn's attachment is still free).
+func _cpu_sure_damage_with_attach(form: card_object) -> int:
+	var foe = main.player_active_pokemon
+	if form == null or foe == null:
+		return 0
+	var pools: Array = [form.attached_energies]
+	if not main.opponent_energy_played_this_turn:
+		for h in main.opponent_hand:
+			if h.metadata.get("supertype", "") == "Energy":
+				pools.append(form.attached_energies + [h])
+	var saved: Array = form.attached_energies
+	var best := 0
+	for pool in pools:
+		form.attached_energies = pool
+		for a in main.get_attacks_for_card(form):
+			if get_unmet_energy_count(a, form) > 0 or main.is_attack_disabled(form, a.get("name", "")):
+				continue
+			var mn := int(main.attack_effects.estimate_attack_damage_range(a, form, foe).get("min", 0))
+			if mn > 0:
+				mn = int(main.calculate_final_damage(mn, form.get_effective_types(), foe, form).get("damage", mn))
+			best = maxi(best, mn)
+	form.attached_energies = saved
+	return best
+
+## ISSUE #573 / #581: why the Active should stay in and attack rather than retreat ("" = no reason to stay).
+##   #573: this turn's attack - with the Energy attached this turn - is a sure Knock Out of the player's Active.
+##   #581: the threat is only possible (not certain), the Active can attack, and the Pokémon that would come up
+##         (`incoming`, or the usual replacement pick) can't attack this turn even with this turn's Energy - retreating
+##         pays Energy to put up a Pokémon that just sits there.
+func _cpu_stay_and_fight_reason(cpu_eval: Dictionary, incoming: card_object = null) -> String:
+	var act = main.opponent_active_pokemon
+	var foe = main.player_active_pokemon
+	if act == null or foe == null or act.special_condition in ["Paralyzed", "Asleep"]:
+		return ""
+	var poison_kills: bool = act.is_poisoned and act.current_hp <= act.poison_damage
+	if poison_kills:
+		return ""                                          # retreating is what saves it
+	var foe_hp := _player_active_hp_to_ko()
+	if foe_hp > 0 and _cpu_sure_damage_with_attach(act) >= foe_hp and _cpu_bench_ko_retreat_target() == null:
+		return act.metadata.get("name", "") + " Knocks Out " + foe.metadata.get("name", "") + " this turn"
+	if bool(cpu_eval.get("cpu_active_guaranteed_ko", false)):
+		return ""
+	if not bool(cpu_eval.get("cpu_active_potential_ko", false)) and not bool(cpu_eval.get("player_bench_ko_threat", false)):
+		return ""
+	var act_data: Dictionary = cpu_eval.get("pokemon_data", {}).get(act.get_instance_id(), {})
+	if not bool(act_data.get("can_attack", false)):
+		return ""
+	if incoming == null:
+		incoming = pick_best_bench_replacement(main.opponent_bench, foe, cpu_eval)
+	if incoming == null or _cpu_can_attack_with_attach(incoming):
+		return ""
+	return "the threat may not land and " + incoming.metadata.get("name", "") + " couldn't attack this turn"
+
+## ISSUE #581: can `form` use any attack (damaging or not) this turn, with one Energy from the hand if still allowed?
+func _cpu_can_attack_with_attach(form: card_object) -> bool:
+	var pools: Array = [form.attached_energies]
+	if not main.opponent_energy_played_this_turn:
+		for h in main.opponent_hand:
+			if h.metadata.get("supertype", "") == "Energy":
+				pools.append(form.attached_energies + [h])
+	var saved: Array = form.attached_energies
+	var ok := false
+	for pool in pools:
+		form.attached_energies = pool
+		for a in main.get_attacks_for_card(form):
+			if get_unmet_energy_count(a, form) == 0 and not main.is_attack_disabled(form, a.get("name", "")):
+				ok = true
+				break
+		if ok:
+			break
+	form.attached_energies = saved
+	return ok
 
 # OLD ISSUE 373: is the Active worth retreating purely to clear its Special Condition?
 func _cpu_status_escape_retreat(active_data: Dictionary) -> bool:
@@ -1917,7 +2001,7 @@ func cpu_phase_retreat_first_pass(cpu_eval: Dictionary) -> bool:
 			var rules_go: bool = evaluate_retreat_reasons(cpu_eval) and is_retreat_cost_worthwhile(cpu_eval)
 			if rules_go and v_stay - v_go >= margin:
 				return false
-			if not rules_go and rc != null and v_go - v_stay >= margin and rc in main.opponent_bench:
+			if not rules_go and rc != null and v_go - v_stay >= margin and rc in main.opponent_bench 				and _cpu_stay_and_fight_reason(cpu_eval, rc) == "":   # ISSUE #573/#581
 				_la_forced_replacement = rc
 				await execute_cpu_retreat(cpu_eval)
 				_la_forced_replacement = null
@@ -1932,6 +2016,9 @@ func cpu_phase_retreat_first_pass(cpu_eval: Dictionary) -> bool:
 		if rules_would and delta < -CpuWeights.g("look.retreat_stay_margin", 60.0):
 			return false
 		if not rules_would and delta > CpuWeights.g("look.retreat_go_margin", 120.0) and la.get("best") != null:
+			var _stay_la := _cpu_stay_and_fight_reason(cpu_eval, la["best"])   # ISSUE #573/#581: the rules' stay-and-fight veto holds here too
+			if _stay_la != "":
+				return false
 			_la_forced_replacement = la["best"]
 			await execute_cpu_retreat(cpu_eval)
 			_la_forced_replacement = null
@@ -2162,6 +2249,18 @@ func pick_best_bench_replacement(bench: Array, against_pokemon: card_object, cpu
 	var candidates = bench
 	if against_pokemon != null:
 		var survivors = bench.filter(func(p): return not _is_guaranteed_ko_by(p, against_pokemon))
+		# ISSUE #574: promoting after a Knock Out with a Potion in hand - a Pokémon the Potion lifts out of the KO counts
+		# as a survivor (Skitty 30/50 + Potion survives Vine Whip 40; Gastly 40/40 doesn't).
+		if survivors.is_empty() and main.opponent_active_pokemon == null and against_pokemon == main.player_active_pokemon:
+			for p in bench:
+				var h := _cpu_hand_heal_for(p)
+				if h <= 0:
+					continue
+				p.current_hp += h
+				var ok: bool = not _is_guaranteed_ko_by(p, against_pokemon)
+				p.current_hp -= h
+				if ok:
+					survivors.append(p)
 		if CpuWeights.on("rule.replace_survivor") and not survivors.is_empty() and survivors.size() < bench.size():
 			candidates = survivors
 
@@ -5175,7 +5274,22 @@ func cpu_phase_attack(cpu_eval: Dictionary) -> void:
 		# ISSUE #557: 0 damage after EVERYTHING (W/R, Defender-type tools, Bodies, match effects - the real
 		# calculate_final_damage) and no effect that would land = a wasted attack that can only backfire.
 		var does_nothing: bool = _cpu_attack_does_nothing(damage_source_attack, parsed_effects, int(effective_max_damage), float(utility))
-		attack_score_log.append({"name": attack.get("name", ""), "score": score, "exp": effective_exp_damage, "index": i, "ko": sure_ko, "pointless": pointless_switch, "useless": does_nothing})
+		# ISSUE #572 / #575: does the attack gamble on a coin for its Special Condition, or land one for sure?
+		var flip_status := false
+		var sure_status := false
+		for e in parsed_effects:
+			if e.get("type", "") != "status" or e.get("target", "") != "defender":
+				continue
+			var e_st: String = e.get("status", "")
+			var e_has: bool = (main.player_active_pokemon.special_condition == e_st) if e_st in ["Paralyzed", "Asleep", "Confused"] 				else (main.player_active_pokemon.is_poisoned if e_st == "Poisoned" else (main.player_active_pokemon.is_burned if e_st == "Burned" else false))
+			if e_has:
+				continue
+			if String(e.get("flip", "none")) != "none":
+				flip_status = true
+			else:
+				sure_status = true
+		attack_score_log.append({"name": attack.get("name", ""), "score": score, "exp": effective_exp_damage, "index": i, "ko": sure_ko, "pointless": pointless_switch, "useless": does_nothing,
+			"min": int(effective_min_damage), "flip_status": flip_status, "sure_status": sure_status})
 		if score > best_attack_score:
 			best_attack_score = score
 			best_attack_index = i
@@ -5266,6 +5380,32 @@ func cpu_phase_attack(cpu_eval: Dictionary) -> void:
 				return
 			best_attack_index = int(_useful["index"])
 			best_attack_score = float(_useful["score"])
+	# ISSUE #572 / #575 (user): a coin-flip Special Condition is a gamble. A person takes sure damage (Low Kick's 20 over
+	# Paralyzing Gaze) or a sure condition (Smog's Poison over Lick's 50% Paralysis) instead - even when the Active is
+	# going down anyway. Only a pick that isn't a sure Knock Out, and only for a payable attack that doesn't hurt us.
+	if not _scripted_attack:
+		var _gamble := {}
+		for entry in attack_score_log:
+			if int(entry["index"]) == best_attack_index:
+				_gamble = entry
+		if not _gamble.is_empty() and bool(_gamble.get("flip_status", false)) and not bool(_gamble.get("sure_status", false)) 				and not bool(_gamble.get("ko", false)):
+			var _sure := {}
+			for entry in attack_score_log:
+				if int(entry["index"]) == best_attack_index or float(entry["score"]) <= -9000.0 						or bool(entry.get("useless", false)) or bool(entry.get("pointless", false)):
+					continue
+				if bool(entry.get("flip_status", false)) and not bool(entry.get("sure_status", false)):
+					continue
+				if _cpu_attack_self_harm(attacks[int(entry["index"])], main.opponent_active_pokemon):
+					continue
+				var more_dmg: bool = int(entry.get("min", 0)) > int(_gamble.get("min", 0))
+				var sure_cond: bool = bool(entry.get("sure_status", false)) and int(entry.get("min", 0)) >= int(_gamble.get("min", 0))
+				if not (more_dmg or sure_cond):
+					continue
+				if _sure.is_empty() or float(entry["score"]) > float(_sure["score"]):
+					_sure = entry
+			if not _sure.is_empty():
+				best_attack_index = int(_sure["index"])
+				best_attack_score = float(_sure["score"])
 	# AUDIT 2026-11-16: a no-damage draw attack that empties our own deck loses the game at the next draw (Lap Up with 1
 	# card left) - a person ends the turn instead. Even the only payable attack is skipped.
 	if not _scripted_attack and _cpu_attack_decks_out(attacks[best_attack_index]):
@@ -7497,6 +7637,11 @@ func _cpu_score_heal_item(amount: int, costs_energy: bool) -> float:
 		pool = pool.filter(func(p): return not p.attached_energies.is_empty())
 	var best = cpu_pick_heal_target(pool, amount)
 	if best == null: return -50.0
+	# ISSUE #576: a Benched Pokémon the heal rescues - from the player's Bench damage, or as the next Active behind a doomed one.
+	if best != act:
+		var why := _cpu_bench_heal_rescue(best, mini(amount, best.get_max_hp() - best.current_hp))
+		if why != "":
+			return 70.0
 	var threats := evaluate_ko_threats()
 	# OLD ISSUE 375 LOOKAHEAD: heal when it turns "KO'd by their reply" into "survives" — and only then.
 	if best == act and CpuWeights.on("rule.lookahead") and CpuWeights.g("look.heal", 1.0) > 0.0:
@@ -8704,6 +8849,8 @@ func cpu_rank_heal_target(pokemon: card_object, heal_amount: int) -> float:
 		else:
 			score += 120.0        # the Active is simply the Pokemon in the firing line
 
+	elif _cpu_bench_heal_rescue(pokemon, effective) != "":
+		score += 500.0        # ISSUE #576: it saves a Benched Pokémon from a Knock Out that is coming for it
 	score += _cpu_threat_score(pokemon) * 0.5
 	# The damage FRACTION is the tiebreak, not the headline — a nearly-dead bench
 	# Pokemon nobody can reach is not an emergency.
@@ -8732,6 +8879,72 @@ func _cpu_heal_prevents_ko(pokemon: card_object, heal: int) -> bool:
 			return false
 	return true
 
+
+## ISSUE #576: the most damage the player's Active can put on one of OUR Benched Pokémon next turn ("does 20 damage to
+## 1 of your opponent's Benched Pokémon", "10 damage to each of your opponent's Benched Pokémon"...). Attacks payable now,
+## or 1 Energy away when the Active already has Energy. Read from the wording, so every set is covered.
+func _player_bench_hit() -> int:
+	var pa = main.player_active_pokemon
+	if pa == null:
+		return 0
+	var re := RegEx.create_from_string("([0-9]+) damage to (?:each of|1 of|2 of|3 of|that|each|any)")
+	var best := 0
+	for atk in main.get_attacks_for_card(pa):
+		var unmet: int = get_unmet_energy_count(atk, pa)
+		if unmet > 1 or (unmet == 1 and pa.attached_energies.is_empty()):
+			continue
+		var t := String(atk.get("text", "")).to_lower()
+		var to_our_bench: bool = "your opponent's benched" in t or "each player's bench" in t or "both yours and your opponent's" in t 			or ("1 of your opponent's pokémon" in t and "damage to that" in t)
+		if not to_our_bench:
+			continue
+		var r = re.search(t)
+		if r != null:
+			best = maxi(best, int(r.get_string(1)))
+	return best
+
+## ISSUE #576: why healing `p` (a Benched Pokémon) by `heal` saves it ("" = it doesn't):
+##   - the player's Bench damage would Knock it Out where it sits, and the heal lifts it out of range;
+##   - our Active is a sure Knock Out, `p` is the Pokémon we'd promote, and the heal lets it survive the same attack.
+func _cpu_bench_heal_rescue(p: card_object, heal: int) -> String:
+	if p == null or heal <= 0 or p == main.opponent_active_pokemon or not (p in main.opponent_bench):
+		return ""
+	var hit := _player_bench_hit()
+	if hit > 0 and hit >= p.current_hp and hit < p.current_hp + heal:
+		return "out of reach of " + str(hit) + " Bench damage"
+	var foe = main.player_active_pokemon
+	if foe == null or main.opponent_active_pokemon == null:
+		return ""
+	if not bool(evaluate_ko_threats().get("cpu_active_guaranteed_ko", false)):
+		return ""
+	if not _is_guaranteed_ko_by(p, foe):
+		return ""
+	p.current_hp += heal
+	var survives: bool = not _is_guaranteed_ko_by(p, foe)
+	var next_up = pick_best_bench_replacement(main.opponent_bench, foe, get_cpu_evaluation()) if survives else null
+	p.current_hp -= heal
+	if survives and next_up == p:
+		return "it comes up next and survives " + foe.metadata.get("name", "") + "'s attack"
+	return ""
+
+## ISSUE #574: how much a heal Trainer in the CPU's hand can take off `p` right now (Potion and the like; 0 = none).
+func _cpu_hand_heal_for(p: card_object) -> int:
+	var re := RegEx.create_from_string("remove (?:up to )?([0-9]+) damage counters? from (?:1 of your|that|your own)")
+	var best := 0
+	for c in main.opponent_hand:
+		if c.metadata.get("supertype", "") != "Trainer":
+			continue
+		var t := " ".join(PackedStringArray(c.metadata.get("rules", []))).to_lower()
+		if "flip" in t or "each of your" in t:
+			continue
+		var r = re.search(t)
+		if r == null:
+			continue
+		if "discard" in t and p.attached_energies.is_empty():
+			continue
+		if main.trainer_effects.validate_trainer_can_be_played(c, true) != "":
+			continue
+		best = maxi(best, int(r.get_string(1)) * 10)
+	return mini(best, p.get_max_hp() - p.current_hp)
 
 # ISSUE #165: the best of `pool` to heal, or null when nothing can benefit.
 func cpu_pick_heal_target(pool: Array, heal_amount: int) -> card_object:

@@ -9,9 +9,6 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_47xlm"]
 size = Vector2(113.375, 40.3125)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_377ug"]
-size = Vector2(24.96875, 22)
-
 [sub_resource type="Gradient" id="Gradient_bf13f"]
 offsets = PackedFloat32Array(0.094339624, 0.4811321)
 colors = PackedColorArray(1, 1, 1, 0.49019608, 1.1540799, 1.1540799, 1.1540799, 0)
@@ -107,12 +104,6 @@ position = Vector2(346, 335)
 
 [node name="Door Areas" type="Area2D" parent="." unique_id=207957012]
 position = Vector2(-37, 1468)
-
-[node name="DoorArea_CelesteHarbour" type="CollisionShape2D" parent="Door Areas" unique_id=2119147692]
-position = Vector2(623, -1156)
-shape = SubResource("RectangleShape2D_377ug")
-metadata/target_scene = "res://Scenes/Map_Scenes/Celeste_Harbour.tscn"
-metadata/spawn_side = "left"
 
 [node name="UILAYER" type="CanvasLayer" parent="." unique_id=1060825490]
 

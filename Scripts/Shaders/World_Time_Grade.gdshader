@@ -61,13 +61,13 @@ uniform float tree_wall_px = 0.68;      // painted tree walls: sway
 uniform float leaf_rustle = 0.10;        // light flickering over leaves as gusts pass (0 = off)
 // TWEAKABLE -- sea.
 uniform float sea_wave_length = 72.0;    // world px between wave crests
-uniform float sea_wave_speed = 0.75;     // how fast the crests roll north (towards the beach)
-uniform float sea_distort = 33.28;        // how much the waves warp the water pattern (x world_wave)
-uniform float sea_shade = 0.024;          // soft light/dark across each whole wave (x world_wave)
-uniform float sea_crest = 0.016;          // pale wash over each wave, fading smoothly to nothing between
+uniform float sea_wave_speed = 0.9;      // how fast the crests roll north (towards the beach). ISSUE #565: +20% (was 0.75)
+uniform float sea_distort = 26.62;        // how much the waves warp the water pattern (x world_wave). ISSUE #565: -20% (was 33.28)
+uniform float sea_shade = 0.0192;         // soft light/dark across each whole wave (x world_wave). ISSUE #565: -20% (was 0.024)
+uniform float sea_crest = 0.0128;         // pale wash over each wave, fading smoothly to nothing between. ISSUE #565: -20% (was 0.016)
 uniform float sea_glint_amount = 0.7;    // sun glints on the sea (x world_glint density)
 // TWEAKABLE -- surf on the beach.
-uniform float surf_reach_px = 2.8;       // how far a wave runs up the sand (sprite px)
+uniform float surf_reach_px = 2.24;      // how far a wave runs up the sand (sprite px). ISSUE #565: -20% (was 2.8)
 uniform float surf_foam = 0.9;           // whiteness of the foam line
 uniform float surf_wet = 0.12;           // how much darker sand looks right after a wave
 // TWEAKABLE -- ponds / rivers.
@@ -109,6 +109,7 @@ uniform vec4 boat_amp;             // heave px, drift px, tilt (radians), size p
 uniform vec4 boat_beat;            // heave rad/s, heave phase, drift rad/s, drift phase
 uniform vec2 boat_tilt_beat;       // tilt rad/s, tilt phase (its own beat: random side rock)
 uniform float boat_wave_share = 0.5;  // how much of the clock's sea build-up the boats feel
+uniform float boat_gain = 1.1;        // ISSUE #566: every boat's rock x1.1 at every hour (the evening build-up scales with it)
 // Riders (the player, Pokemon, NPCs, the rod... standing on a deck) wear a copy with the boat's
 // numbers, boat_mix easing 0..1 as they step on / off, and boat_soft off (their art is fine
 // enough that soft pixel edges would just blur it).
@@ -286,7 +287,7 @@ void vertex() {
 	world_px = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 	boat_fix_uv = vec2(0.0);
 	if (boat) {
-		float k = 1.0 + boat_wave_share * (world_wave - 1.0);
+		float k = boat_gain * (1.0 + boat_wave_share * (world_wave - 1.0));
 		float t = boat_time;
 		float ph = t * boat_beat.x + boat_beat.y;
 		// Smooth sines only (they ease in and out at the top and bottom of every bob); a slow
@@ -472,7 +473,7 @@ void fragment() {
 	day_albedo = c.rgb;
 	c.rgb = tod_grade(c.rgb) + glint_add * c.a;
 	if (has_lights && tod_curve.w > 0.0) {
-		vec2 px = UV / TEXTURE_PIXEL_SIZE;
+		vec2 px = (boat ? UV + boat_fix_uv : UV) / TEXTURE_PIXEL_SIZE;   // ISSUE #569: a baked boat's lights follow its bob
 		if (atlas_padded) {
 			px -= floor(px / (tile_px + 2.0)) * 2.0 + 1.0;
 		}

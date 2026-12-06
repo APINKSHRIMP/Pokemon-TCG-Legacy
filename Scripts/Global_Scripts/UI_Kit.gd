@@ -261,7 +261,9 @@ class ShaderRect extends ColorRect:
 	func refresh_motion() -> void:
 		if not tracks_motion or not (material is ShaderMaterial):
 			return
-		var ui := get_node_or_null("/root/UITheme")
+		# 2026-12-06: through the SceneTree root, not get_node - a backdrop built before it is added to the tree
+		# (Card_Detail_Panel._init -> Match_Backdrop.add_field) raised "absolute paths from outside the active scene tree".
+		var ui := (Engine.get_main_loop() as SceneTree).root.get_node_or_null("UITheme")
 		var stopped: bool = ui != null and ui.motion_reduced()
 		(material as ShaderMaterial).set_shader_parameter(
 			"scroll_speed", 0.0 if stopped else base_speed)
@@ -1264,6 +1266,13 @@ static func button_theme(variant: String = "secondary") -> Theme:
 		push_error("UIKit: no button theme '%s' for theme '%s' — run Build_UI_Themes.gd"
 			% [variant, ui.current])
 	return t
+
+
+## 2026-12-05 (user): EVERY FLOATING LABEL IS CHAKRA PETCH BOLD - "NO DAMAGE", "-10HP",
+## "WEAK x2", "NEW!", "+1", the END TURN banner. They used to embolden the button theme's
+## kenvector_future default font. One getter, so a floater can never drift back to it.
+static func float_font() -> Font:
+	return _ui().font_at(_ui().FONT_UI_BOLD)
 
 
 ## The screen-root Theme for the current theme: fonts, sizes and the neutral

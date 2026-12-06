@@ -5138,12 +5138,6 @@ shape = SubResource("RectangleShape2D_njjmc")
 metadata/target_scene = "res://Scenes/Map_Scenes/Fish_Shop.tscn"
 metadata/spawn_side = "below"
 
-[node name="DoorArea_DeepOceanFishing" type="CollisionShape2D" parent="Door Areas" unique_id=1406899974]
-position = Vector2(-1976, -432)
-shape = SubResource("RectangleShape2D_njjmc")
-metadata/target_scene = "res://Scenes/Map_Scenes/DeepOceanFishing.tscn"
-metadata/spawn_side = "below"
-
 [node name="DoorArea_VerdantForest" type="CollisionShape2D" parent="Door Areas" unique_id=271657158]
 position = Vector2(960, -1035)
 shape = SubResource("RectangleShape2D_h0m0o")

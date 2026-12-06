@@ -1339,6 +1339,9 @@ const DEEP_OCEAN_SCENE := "res://Scenes/Map_Scenes/DeepOceanFishing.tscn"
 # he offers the trip BACK, no permit check, and Yes lands the player on the Celeste dock.
 const FISHING_CAPTAIN_RETURN_ASK := "Ready t' be sailin' back t' Celeste Harbour, are ye?"
 const CELESTE_HARBOUR_SCENE := "res://Scenes/Map_Scenes/Celeste_Harbour.tscn"
+## ISSUE #567: the Deep Ocean has no walk-in door any more - sailing with the captain is the only way, and the player
+## lands just under the captain on the far side (BaseMapScene._sail_arrival reads and clears this).
+var sail_arrival_pending := false
 
 # ISSUE #122: the NPCs that trade in cash -- the three marts and the coin/holo shops all run
 # through the "shop" state machine, the juice bar through its own path. Only these show the
@@ -3338,7 +3341,9 @@ func _sail_to(scene_path: String) -> void:
 		return
 	GameState.save_player_direction(_player.get_current_direction())
 	_player.lock_movement()
-	GameState.entering_from = _map_scene_path.get_file().get_basename()
+	GameState.entering_from = ""          # ISSUE #567: no door - the arrival is beside the captain
+	sail_arrival_pending = true
+	print("ISSUE #567 FIX ACTIVE: sailing to ", scene_path.get_file(), " - arriving under the Fishing Captain")
 	var tween := get_tree().current_scene.create_tween()
 	tween.tween_property(get_tree().current_scene, "modulate", Color.BLACK, 0.5)
 	tween.tween_callback(func(): SceneCache.change_scene(scene_path))

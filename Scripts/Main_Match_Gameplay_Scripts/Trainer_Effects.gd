@@ -5741,22 +5741,13 @@ func gym1_effect_trash_exchange(is_opponent: bool) -> void:
 # Main entry point for playing any Stadium card. Discards any existing stadium to its owner's pile,
 # installs the new card in the stadium zone, refreshes the display, and runs any on-play effect.
 func resolve_stadium_trainer(card: card_object, is_opponent: bool) -> void:
-	# Discard the existing stadium to its OWNER's discard pile (not the new player's pile)
-	if main.current_stadium_card != null:
-		var prev = main.current_stadium_card
-		var prev_owner_discard = main.opponent_discard_pile if main.current_stadium_owner_is_opponent else main.player_discard_pile
-		var prev_owner_discard_node = main.opponent_discard_icon if main.current_stadium_owner_is_opponent else main.player_discard_icon
-		prev.current_location = "discard"
-		prev_owner_discard.append(prev)
-		var prev_texture = main.get_card_texture(prev)
-		await main.animate_card_a_to_b(main.stadium_card_container, prev_owner_discard_node, 0.25, prev_texture, main.card_scales[10])
-		if main._should_bail(): return
-		await main.show_message(prev.metadata.get("name", "") + " WAS DISCARDED!")
-		if main._should_bail(): return
-		main.current_stadium_card = null
-		main.update_discard_pile_display(main.current_stadium_owner_is_opponent)
+	# ISSUE #578 (user): replacing a Stadium goes "You played X" -> X flies to its slot -> X shows there and the board
+	# refreshes -> the OLD Stadium flies straight to its owner's discard pile -> only once it is there, "Y WAS DISCARDED!".
+	# (It used to discard the old one first, with its message, while the new card waited off to the side.)
+	var prev: card_object = main.current_stadium_card
+	var prev_owner_is_opp: bool = main.current_stadium_owner_is_opponent
 
-	# Install new stadium
+	# Install the new stadium first - it appears where it just landed.
 	card.current_location = "stadium"
 	main.current_stadium_card = card
 	main.current_stadium_owner_is_opponent = is_opponent
@@ -5766,8 +5757,26 @@ func resolve_stadium_trainer(card: card_object, is_opponent: bool) -> void:
 	# ISSUE #546: a Stadium changes the board (max HP, bench size, retreat costs, usable powers), so the
 	# board is redrawn the moment it lands rather than on whatever redraw happened next.
 	_redraw_board_for_stadium("played " + str(card.metadata.get("name", "")))
-	await main.show_message(card.metadata.get("name", "").to_upper() + " IS NOW IN PLAY!")
-	if main._should_bail(): return
+
+	if prev != null:
+		# Discard the replaced stadium to its OWNER's discard pile (not the new player's pile), flying from its old slot.
+		var prev_owner_discard = main.opponent_discard_pile if prev_owner_is_opp else main.player_discard_pile
+		var prev_owner_discard_node = main.opponent_discard_icon if prev_owner_is_opp else main.player_discard_icon
+		var from_slot: Control = main.stadium_slot_for(prev_owner_is_opp)
+		var from: Dictionary = main.landing_rect_node(from_slot, main.STADIUM_SIZE)
+		var land: Dictionary = main.landing_rect_node(prev_owner_discard_node)
+		prev.current_location = "discard"
+		prev_owner_discard.append(prev)
+		print("ISSUE #578 FIX ACTIVE: ", card.metadata.get("name", ""), " in place - ", prev.metadata.get("name", ""), " flies to the discard pile, then its message")
+		await main.animate_card_a_to_b(from_slot, prev_owner_discard_node, 0.25, main.get_card_texture(prev), from["size"],
+			land["size"], land["position"], false, from["position"])
+		if main._should_bail(): return
+		main.update_discard_pile_display(prev_owner_is_opp)
+		await main.show_message(prev.metadata.get("name", "").to_upper() + " WAS DISCARDED!")
+		if main._should_bail(): return
+	else:
+		await main.show_message(card.metadata.get("name", "").to_upper() + " IS NOW IN PLAY!")
+		if main._should_bail(): return
 
 	# Run on-play effect (only Narrow Gym and Giant Stump need one)
 	var uid = card.uid.to_lower()
@@ -11965,27 +11974,32 @@ func effect_ex11_holon_transceiver(is_opponent: bool) -> void:
 	await main.show_message("HOLON TRANSCEIVER! ADDED A HOLON SUPPORTER TO YOUR HAND!")
 	if main._should_bail(): return
 
-# HOLON RUINS (ex11-96 Stadium): once during his or her turn, a player with any δ Pokemon in play may
-# draw a card; if the player does, he or she discards a card. Offered at the start of the turn.
-func holon_ruins_offer_draw(is_opponent: bool) -> void:
-	if not main.is_stadium_in_play("ex11-96"):
-		return
-	if not main.card_ops.get_all_pokemon_in_play(is_opponent).any(func(p): return p.is_delta()):
-		return
-	var deck = main.opponent_deck if is_opponent else main.player_deck
-	var hand = main.opponent_hand if is_opponent else main.player_hand
-	if deck.is_empty():
-		return
-	var do_it = false
+## ISSUE #577/#579/#580: Holon Ruins / Power Tree / Strange Cave share one once-per-turn flag per side.
+func _turn_stadium_used(is_opponent: bool) -> bool:
+	return main.opponent_turn_stadium_used_this_turn if is_opponent else main.player_turn_stadium_used_this_turn
+
+func _mark_turn_stadium_used(is_opponent: bool) -> void:
 	if is_opponent:
-		do_it = true
+		main.opponent_turn_stadium_used_this_turn = true
 	else:
-		var anchor = main.player_active_pokemon
-		if anchor == null: return
-		do_it = await gym1_prompt_yes_no(anchor, "HOLON RUINS", "Draw a card, then discard a card?", "YES", "NO")
-		if main._should_bail(): return
-	if not do_it:
+		main.player_turn_stadium_used_this_turn = true
+
+# HOLON RUINS (ex11-96 Stadium): once during his or her turn, a player with any δ Pokemon in play may
+# draw a card; if the player does, he or she discards a card. The CPU uses it at the start of its turn; the player
+# clicks the Stadium (ISSUE #577/#579/#580).
+func holon_ruins_has_target(is_opponent: bool) -> bool:
+	if not main.is_stadium_in_play("ex11-96") or _turn_stadium_used(is_opponent):
+		return false
+	if not main.card_ops.get_all_pokemon_in_play(is_opponent).any(func(p): return p.is_delta()):
+		return false
+	return not (main.opponent_deck if is_opponent else main.player_deck).is_empty()
+
+func holon_ruins_offer_draw(is_opponent: bool) -> void:
+	if not holon_ruins_has_target(is_opponent):
 		return
+	var hand = main.opponent_hand if is_opponent else main.player_hand
+	_mark_turn_stadium_used(is_opponent)
+	print("ISSUE #577/#579/#580 FIX ACTIVE: Holon Ruins used (once this turn)")
 	await main.card_ops.draw_n(is_opponent, 1)
 	if main._should_bail(): return
 	if not hand.is_empty():
@@ -12168,28 +12182,32 @@ func _ex12_stump_trim(side_is_opp: bool) -> void:
 
 # POWER TREE (ex12-76, Stadium): once during each player's turn, if that player has NO Special Energy
 # cards in their discard pile, they may search the discard for a basic Energy card and put it into hand.
-func ex12_power_tree_offer(is_opponent: bool) -> void:
-	if not main.is_stadium_in_play("ex12-76"):
-		return
+func _power_tree_pool(is_opponent: bool) -> Array:
+	if not main.is_stadium_in_play("ex12-76") or _turn_stadium_used(is_opponent):
+		return []
 	var discard = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	for c in discard:
 		if c.metadata.get("supertype","") == "Energy" and "Special" in c.metadata.get("subtypes", []):
-			return
-	var pool = discard.filter(func(c): return c.metadata.get("supertype","") == "Energy" and "Basic" in c.metadata.get("subtypes", []))
+			return []
+	return discard.filter(func(c): return c.metadata.get("supertype","") == "Energy" and "Basic" in c.metadata.get("subtypes", []))
+
+func ex12_power_tree_has_target(is_opponent: bool) -> bool:
+	return not _power_tree_pool(is_opponent).is_empty()
+
+## The CPU calls this at the start of its turn; the player by clicking the Stadium (ISSUE #577: no forced yes/no).
+func ex12_power_tree_offer(is_opponent: bool) -> void:
+	var pool := _power_tree_pool(is_opponent)
 	if pool.is_empty():
 		return
 	var chosen: card_object = null
 	if is_opponent:
 		chosen = main.cpu_ai.cpu_pick_best_keep(pool)
 	else:
-		var anchor = main.player_active_pokemon
-		if anchor == null: return
-		var do_it = await gym1_prompt_yes_no(anchor, "POWER TREE", "Take a basic Energy from your discard pile into your hand?", "YES", "NO")
-		if main._should_bail(): return
-		if not do_it: return
 		chosen = await main.card_ops.choose_card(pool, false, "POWER TREE", "Choose a basic Energy to put into your hand", "SELECT", false, Callable(), true)
 		if main._should_bail(): return
 		if chosen == null: return
+	_mark_turn_stadium_used(is_opponent)
+	print("ISSUE #577 FIX ACTIVE: Power Tree used (once this turn) -> ", chosen.metadata.get("name", ""))
 	await main.card_ops.recover_to_hand(chosen, is_opponent)
 	if main._should_bail(): return
 	await main.show_message("POWER TREE! PUT " + chosen.metadata.get("name","").to_upper() + " INTO HAND!")
@@ -12197,29 +12215,35 @@ func ex12_power_tree_offer(is_opponent: bool) -> void:
 
 # STRANGE CAVE (ex12-77, Stadium): once during each player's turn, that player may put an Omanyte, Kabuto,
 # Aerodactyl, Aerodactyl ex, Lileep, or Anorith onto their Bench from their hand (treated as a Basic).
-func ex12_strange_cave_offer(is_opponent: bool) -> void:
-	if not main.is_stadium_in_play("ex12-77"):
-		return
+func _strange_cave_pool(is_opponent: bool) -> Array:
+	if not main.is_stadium_in_play("ex12-77") or _turn_stadium_used(is_opponent):
+		return []
 	var bench = main.opponent_bench if is_opponent else main.player_bench
 	if bench.size() >= main.get_max_bench_size():
-		return
+		return []
 	var hand = main.opponent_hand if is_opponent else main.player_hand
 	var names = ["Omanyte", "Kabuto", "Aerodactyl", "Aerodactyl ex", "Lileep", "Anorith"]
-	var pool = hand.filter(func(c): return c.metadata.get("name","") in names)
+	return hand.filter(func(c): return c.metadata.get("name","") in names)
+
+func ex12_strange_cave_has_target(is_opponent: bool) -> bool:
+	return not _strange_cave_pool(is_opponent).is_empty()
+
+## The CPU calls this at the start of its turn; the player by clicking the Stadium (ISSUE #579/#580: no forced yes/no).
+func ex12_strange_cave_offer(is_opponent: bool) -> void:
+	var pool := _strange_cave_pool(is_opponent)
 	if pool.is_empty():
 		return
+	var bench = main.opponent_bench if is_opponent else main.player_bench
+	var hand = main.opponent_hand if is_opponent else main.player_hand
 	var chosen: card_object = null
 	if is_opponent:
 		chosen = main.cpu_ai.cpu_pick_best_keep(pool)
 	else:
-		var anchor = main.player_active_pokemon
-		if anchor == null: return
-		var do_it = await gym1_prompt_yes_no(anchor, "STRANGE CAVE", "Put a fossil-line Pokemon from your hand onto your Bench?", "YES", "NO")
-		if main._should_bail(): return
-		if not do_it: return
 		chosen = await main.card_ops.choose_card(pool, false, "STRANGE CAVE", "Choose a Pokemon to put on your Bench", "SELECT", true)
 		if main._should_bail(): return
 		if chosen == null: return
+	_mark_turn_stadium_used(is_opponent)
+	print("ISSUE #579/#580 FIX ACTIVE: Strange Cave used (once this turn) -> ", chosen.metadata.get("name", ""))
 	var _fr1: Dictionary = main.card_ops.capture_rect(chosen, "hand", is_opponent)   # AUDIT 2026-11-17: flight
 	hand.erase(chosen)
 	chosen.placed_on_field_this_turn = true

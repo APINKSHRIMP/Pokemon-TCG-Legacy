@@ -3943,28 +3943,13 @@ const MSG_SAVED_COLOUR   := Color(0.45, 1.0, 0.55)
 # this must beat 260. Keep it ahead of CONTENT_Z if either number is ever changed.
 const MSG_Z_INDEX        := 300
 
-# kenvector_future.ttf ships in a single weight with no bold face, so "bold" is synthesised with a
-# FontVariation — it thickens the strokes without changing glyph advances, so the text bolds in
-# place and its measured width is unchanged. Same approach and same strength as the NEW! / Bonus!
-# floating labels in Pack_Opening_Manager.
-const MSG_EMBOLDEN       := 0.6     # 0.0 is the plain face, ~0.6 reads as bold
 
 var _deck_message_label: Label = null
-var _msg_bold_font: FontVariation = null
 
 
-## The emboldened theme font, built once and reused. Returns null if the theme has no default font,
-## in which case the caller just leaves the label on the plain face.
-func _get_msg_bold_font() -> FontVariation:
-	if _msg_bold_font != null:
-		return _msg_bold_font
-	var theme_res = UIKit.button_theme("secondary")
-	if theme_res == null or theme_res.default_font == null:
-		return null
-	_msg_bold_font = FontVariation.new()
-	_msg_bold_font.base_font          = theme_res.default_font
-	_msg_bold_font.variation_embolden = MSG_EMBOLDEN
-	return _msg_bold_font
+## 2026-12-05 (user): every floating label is Chakra Petch Bold now (UIKit.float_font).
+func _get_msg_bold_font() -> Font:
+	return UIKit.float_font()
 
 ## Shows a short message that rises and fades near the bottom of the screen, in the same style as the
 ## in-match floating labels. Calling it again replaces any message still on screen so rapid clicks

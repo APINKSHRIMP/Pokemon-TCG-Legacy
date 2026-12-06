@@ -41,6 +41,22 @@ func get_scene_path() -> String:
 	push_error("BaseMapScene: get_scene_path() not overridden in " + name)
 	return ""
 
+## ISSUE #567: how far under the Fishing Captain a sailing arrival stands (world px: about one tile).
+const SAIL_ARRIVAL_GAP := 18.0
+
+## ISSUE #567: arriving by the Fishing Captain's boat - stand just under him, facing down (no door on either side).
+func _sail_arrival() -> void:
+	for npc in get_tree().get_nodes_in_group("npcs"):
+		if not is_ancestor_of(npc) or str(npc.get("npc_type")) != "fishing_captain":
+			continue
+		_player.global_position = (npc as Node2D).global_position + Vector2(0.0, SAIL_ARRIVAL_GAP)
+		_player.set_direction("down")
+		_apply_camera_room()
+		GameState.save_current_location(get_scene_path(), _player.position)
+		print("ISSUE #567 FIX ACTIVE: arrived under the Fishing Captain at ", _player.global_position)
+		return
+	push_warning("ISSUE #567: no Fishing Captain on " + get_scene_path().get_file() + " - default spawn kept")
+
 # Fallback spawn (in this scene's local space) when no arrival door matches — a first
 # load or an unknown entering_from. Default: beside the first door in "Door Areas".
 func get_default_spawn() -> Vector2:
@@ -317,6 +333,10 @@ func _ready():
 		scene_path,
 		[]
 	)
+
+	if MapManager.sail_arrival_pending:   # ISSUE #567
+		MapManager.sail_arrival_pending = false
+		_sail_arrival()
 
 	# AFFECTION: the follower is paid for every whole hour it has spent with you since last time.
 	PokemonAffection.credit_hours()

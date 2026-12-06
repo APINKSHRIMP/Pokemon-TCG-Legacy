@@ -1010,24 +1010,9 @@ func _get_type_colour(type_name: String) -> Color:
 
 
 # ── Floating labels (NEW! / Bonus!) ───────────────────────
-# The theme font (kenvector_future.ttf) ships in a single weight with no bold face, so "bold" has to
-# be synthesised: a FontVariation emboldens the strokes without changing glyph advances, so the text
-# thickens in place and the measured width is unchanged. Built once and reused by both labels.
-const LABEL_EMBOLDEN : float = 0.6   # TWEAKABLE — 0.0 is the plain face, ~0.6 reads as bold
-
-var _bold_font_cache : FontVariation = null
-
-func _get_bold_font() -> FontVariation:
-	if _bold_font_cache != null:
-		return _bold_font_cache
-	var base : Font = _theme_kenney.default_font
-	if base == null:
-		return null
-	var variation := FontVariation.new()
-	variation.base_font          = base
-	variation.variation_embolden = LABEL_EMBOLDEN
-	_bold_font_cache = variation
-	return _bold_font_cache
+## 2026-12-05 (user): every floating label is Chakra Petch Bold now (UIKit.float_font).
+func _get_bold_font() -> Font:
+	return UIKit.float_font()
 
 
 # ── NEW label ─────────────────────────────────────────────
@@ -1053,7 +1038,7 @@ func _show_new_label(card_rect: TextureRect) -> void:
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", NEW_LABEL_OUTLINE)
 	label.add_theme_font_size_override("font_size", NEW_LABEL_FONT_SIZE)
-	var bold : FontVariation = _get_bold_font()
+	var bold : Font = _get_bold_font()
 	if bold != null:
 		label.add_theme_font_override("font", bold)
 	label.theme    = _theme_kenney
@@ -1102,7 +1087,7 @@ func _show_bonus_label(card_rect: TextureRect) -> void:
 	label.add_theme_font_size_override("normal_font_size", BONUS_LABEL_FONT_SIZE)
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", BONUS_LABEL_OUTLINE)
-	var bold : FontVariation = _get_bold_font()
+	var bold : Font = _get_bold_font()
 	if bold != null:
 		label.add_theme_font_override("normal_font", bold)
 	label.theme        = _theme_kenney

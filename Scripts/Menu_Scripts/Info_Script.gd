@@ -1005,10 +1005,6 @@ const CHEAT_RISE_TIME    : float = 4.0
 const CHEAT_FADE_TIME    : float = 4.0
 const CHEAT_FONT_SIZE    : int   = 64
 const CHEAT_OUTLINE_SIZE : int   = 10
-# kenvector_future.ttf ships in one weight with no bold face, so "bold" is synthesised: a
-# FontVariation thickens the strokes without changing glyph advances, so the measured width is
-# unchanged. Same value and same reasoning as Pack_Opening_Manager.LABEL_EMBOLDEN.
-const CHEAT_EMBOLDEN     : float = 0.6
 # Rainbow settings copied from the pack "Bonus!" label so the two read as the same effect.
 const CHEAT_RAINBOW_FREQ : float = 1.0   # colour cycles per second
 const CHEAT_RAINBOW_SAT  : float = 0.9   # 0 = white, 1 = fully saturated hues
@@ -1058,12 +1054,8 @@ func _flash_cheat_message(message: String, rainbow: bool = true) -> void:
 	label.add_theme_constant_override("outline_size", CHEAT_OUTLINE_SIZE)
 	if theme_kenney != null:
 		label.theme = theme_kenney
-		var base_font : Font = theme_kenney.default_font
-		if base_font != null:
-			var bold := FontVariation.new()
-			bold.base_font          = base_font
-			bold.variation_embolden = CHEAT_EMBOLDEN
-			label.add_theme_font_override("normal_font", bold)
+	# 2026-12-05 (user): every floating label is Chakra Petch Bold (UIKit.float_font).
+	label.add_theme_font_override("normal_font", UIKit.float_font())
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if rainbow:
 		label.text = "[center][rainbow freq=%s sat=%s val=%s]%s[/rainbow][/center]" % [

@@ -13,3 +13,8 @@ func get_bgm_path() -> String:        return SoundManagerScript.BGM_SEA_SOUNDS
 func get_map_data_name() -> String:   return "DeepOceanFishing"
 func uses_time_of_day() -> bool:      return true
 
+## ISSUE #567: no doors here any more (the captain sails you in and out), so the fallback spawn is the scene's own
+## Player position - a sailing arrival then moves the player under the captain.
+func get_default_spawn() -> Vector2:
+	return _player.position
+

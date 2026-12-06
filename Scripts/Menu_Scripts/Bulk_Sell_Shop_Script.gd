@@ -169,7 +169,6 @@ const SALE_SFX_EVERY   := 4       # play the tick SFX on every Nth card, not all
 const FLOAT_RAINBOW_FREQ := 1.0
 const FLOAT_RAINBOW_SAT  := 0.9
 const FLOAT_RAINBOW_VAL  := 1.0
-const FLOAT_EMBOLDEN     := 0.6
 
 const CARD_LABEL_FONT      := 40
 const CARD_LABEL_OUTLINE   := 6
@@ -221,7 +220,6 @@ var _meta_cache : Dictionary = {}
 ## Texture cache for the sell grid — a 400-card sale is only ~100 distinct images.
 var _texture_cache : Dictionary = {}
 
-var _bold_font : FontVariation = null
 
 # Sell list screen
 var _list_band      : int        = BAND_ALL
@@ -1071,17 +1069,9 @@ func _spawn_float_label(text: String, centre: Vector2, font_size: int, outline: 
 	tw.finished.connect(label.queue_free)
 
 
-func _get_bold_font() -> FontVariation:
-	if _bold_font != null:
-		return _bold_font
-	var theme_res = UIKit.button_theme("secondary")
-	var base : Font = theme_res.default_font if theme_res != null else null
-	if base == null:
-		return null
-	_bold_font = FontVariation.new()
-	_bold_font.base_font          = base
-	_bold_font.variation_embolden = FLOAT_EMBOLDEN
-	return _bold_font
+## 2026-12-05 (user): every floating label is Chakra Petch Bold now (UIKit.float_font).
+func _get_bold_font() -> Font:
+	return UIKit.float_font()
 
 
 # ─── Leaving ─────────────────────────────────────────────────────────────────
