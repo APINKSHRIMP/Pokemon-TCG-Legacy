@@ -101,7 +101,6 @@ var _boat_lights: Array = []
 ## the time-of-day grade walks the tree (the boats get their materials here, and the grade skips
 ## nodes that already have one).
 static func setup(map_root: Node) -> void:
-	print("ISSUE #565/#566 FIX ACTIVE: sea waves -20% intensity +20% speed, boat rock x", BOAT_GAIN, " (World_Time_Grade.gdshader)")
 	var bob := new()
 	bob.name = "WorldBoatBob"
 	bob._map = map_root
@@ -292,7 +291,6 @@ func _build_tile_boat(group: Array) -> void:
 				lmat.set_shader_parameter("atlas_padded", false)
 				pic.material = lmat
 				lit.free()
-				print("ISSUE #569 FIX ACTIVE: window lights baked onto ", layer.name, " (", _layer_style(layer), " boat)")
 			else:
 				pic.material = mat
 			pic.light_mask = layer.light_mask
@@ -554,7 +552,7 @@ func _attach_lights(map_root: Node) -> void:
 				_boat_lights.append([light, light.global_position, b["params"]])
 				break
 	if not _boat_lights.is_empty():
-		print("ISSUE #568 FIX ACTIVE: ", _boat_lights.size(), " light(s) bob with their boat")
+		pass
 
 
 static func _image_of(tex: Texture2D) -> Image:

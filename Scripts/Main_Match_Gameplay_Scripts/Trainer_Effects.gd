@@ -2455,7 +2455,6 @@ func effect_pokemon_breeder(is_opponent: bool) -> void:
 			# For Breeder, we need the Basic that the Stage 2 ultimately comes from
 			# Check all pokemon in play to see if any Basic matches
 			var all_in_play: Array = main.get_pokemon_that_may_evolve_now(true)   # ISSUE #403
-			print("ISSUE #403 FIX ACTIVE: Breeder targets limited to Pokemon that may evolve now (", all_in_play.size(), ")")
 
 			for pokemon in all_in_play:
 				if not main.is_basic_pokemon(pokemon):
@@ -2804,7 +2803,6 @@ func effect_super_energy_removal(is_opponent: bool) -> void:
 		var energy = main.cpu_ai.cpu_pick_own_energy_to_discard(source)
 		if energy == null: energy = source.attached_energies.back()
 		# ISSUE #410: every discarded Energy flies from its own slot to the discard pile (shared retreat/KO path).
-		print("ISSUE #410 FIX ACTIVE: Super Energy Removal animates its discards")
 		await main.animate_energies_to_discard([energy], source, true)
 		if main._should_bail(): return
 
@@ -3342,7 +3340,6 @@ func effect_energy_removal(is_opponent: bool) -> void:
 		if energy == null: energy = target.attached_energies.back()
 		# ISSUE #410: the Energy flies from its own slot to the discard pile - the shared retreat/KO flight (the old one
 		# started from the Pokemon's node after the Energy had already been taken off it).
-		print("ISSUE #410 FIX ACTIVE: Energy Removal animates ", energy.metadata.get("name", ""), " to the discard pile")
 		await main.animate_energies_to_discard([energy], target, false)
 		if main._should_bail(): return
 		main.display_active_pokemon_energies(false)
@@ -4127,7 +4124,6 @@ func effect_digger(is_opponent: bool) -> void:
 				if main.card_fx != null:
 					main.card_fx.shake(target)
 				var owner = "THE OPPONENT'S " if target_is_opp else "YOUR "
-				print("ISSUE #405 FIX ACTIVE: Digger 10 damage to ", target.metadata.get("name", ""), " (", target.current_hp, " HP left)")
 				await main.show_message("TAILS! 10 DAMAGE TO " + owner + target.metadata.get("name", "").to_upper() + "!")
 				if main._should_bail(): return
 			break
@@ -4624,7 +4620,7 @@ func gym1_end_of_turn_cleanup(side_is_opponent: bool) -> void:
 			# was switched to the Bench before the end of its turn, the effect fizzles (a Benched
 			# Pokemon can never be Asleep/Confused/Poisoned).
 			if pokemon != active:
-				print("ISSUE #511 FIX ACTIVE: delayed ", ds.get("status","") if typeof(ds) == TYPE_DICTIONARY else "", " fizzled — ", pokemon.metadata.get("name",""), " is no longer Active")
+				pass
 			elif typeof(ds) == TYPE_DICTIONARY and pokemon.current_hp > 0:
 				var st = ds.get("status", "")
 				if st != "":
@@ -5767,7 +5763,6 @@ func resolve_stadium_trainer(card: card_object, is_opponent: bool) -> void:
 		var land: Dictionary = main.landing_rect_node(prev_owner_discard_node)
 		prev.current_location = "discard"
 		prev_owner_discard.append(prev)
-		print("ISSUE #578 FIX ACTIVE: ", card.metadata.get("name", ""), " in place - ", prev.metadata.get("name", ""), " flies to the discard pile, then its message")
 		await main.animate_card_a_to_b(from_slot, prev_owner_discard_node, 0.25, main.get_card_texture(prev), from["size"],
 			land["size"], land["position"], false, from["position"])
 		if main._should_bail(): return
@@ -5787,7 +5782,6 @@ func resolve_stadium_trainer(card: card_object, is_opponent: bool) -> void:
 
 ## ISSUE #546: redraw both sides plus the action panels after a Stadium arrives or leaves.
 func _redraw_board_for_stadium(why: String) -> void:
-	print("ISSUE #546 FIX ACTIVE: board redrawn - stadium ", why)
 	main.stadium_card_container.visible = true
 	main.display_pokemon(false)
 	main.display_pokemon(true)
@@ -7287,7 +7281,6 @@ func neo1_attach_tool(card: card_object, is_opponent: bool, eligibility_filter: 
 		# only those are targets here.
 		if card.uid.to_lower() in ["ex4-76", "ex4-81"]:
 			var evolvable: Array = valid_targets.filter(func(p): return main.opponent_deck.any(func(c): return c.metadata.get("supertype", "") == "Pokémon" and main.can_evolve_from(c, p)))
-			print("ISSUE #506 FIX ACTIVE: Belt targets with an Evolution in deck: ", evolvable.map(func(p): return p.metadata.get("name", "")))
 			if not evolvable.is_empty():
 				valid_targets = evolvable
 		var oa = main.opponent_active_pokemon
@@ -10856,7 +10849,6 @@ func effect_ex4_schemer(is_opponent: bool, team: String) -> void:
 	await main.card_ops.draw_n(is_opponent, draw)
 	if main._should_bail(): return
 	# ISSUE #541: no closing "DREW X CARDS" box - the draw animation already shows it (Aqua and Magma alike).
-	print("ISSUE #541 FIX ACTIVE: ", team, " Schemer drew ", draw, " with no closing message")
 
 # Shared: place a chosen Team-named Pokemon from `candidates` onto the Bench, treating it as a Basic.
 # If it is a Stage 2 Pokemon, it comes in with 2 damage counters. Removes the card from whichever of
@@ -10919,7 +10911,6 @@ func effect_ex4_dual_ball(is_opponent: bool) -> void:
 	var _flips_b1: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #535: all coins at once
 	if main._should_bail(): return
 	heads += _flips_b1.count(true)
-	print("ISSUE #535 FIX ACTIVE: {0} coins flipped together".format([2]))
 	await main.show_message("DUAL BALL! GOT " + str(heads) + " HEADS!")
 	if main._should_bail(): return
 	if heads > 0:
@@ -11778,7 +11769,6 @@ func effect_ex11_dual_ball(is_opponent: bool) -> void:
 	var _flips_b2: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #535: all coins at once
 	if main._should_bail(): return
 	heads += _flips_b2.count(true)
-	print("ISSUE #535 FIX ACTIVE: {0} coins flipped together".format([2]))
 	await main.show_message("DUAL BALL! " + str(heads) + " HEADS!")
 	if main._should_bail(): return
 	if heads == 0:

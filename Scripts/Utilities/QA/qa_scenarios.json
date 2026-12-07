@@ -1,0 +1,1794 @@
+{
+	"385": {
+		"title": "Fury Swipes: one slash per heads",
+		"covers": [
+			385
+		],
+		"do": [
+			"Attack with Primeape's Fury Swipes.",
+			"Next turn, optionally retreat into Kangaskhan and use Comet Punch."
+		],
+		"look": "The hit plays once per heads (3 heads = 3 slashes, 0 heads = no hit). Comet Punch: one punch sound per heads.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base2-43",
+					"energy": [
+						"base1-97*2"
+					]
+				},
+				"bench": [
+					{
+						"id": "base2-5",
+						"energy": [
+							"base1-96*2"
+						]
+					}
+				],
+				"hand": [
+					"base1-97*2"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": [
+					"base1-102*3"
+				]
+			}
+		}
+	},
+	"510": {
+		"title": "Group coin flips (Aggron's Crush)",
+		"covers": [
+			510,
+			529,
+			535
+		],
+		"do": [
+			"Attack with Team Magma's Aggron's Crush (4 Energy attached)."
+		],
+		"look": "All 4 coins appear side by side and launch one after another, about a quarter-second apart, and all 4 results stay on screen together.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "ex4-7",
+					"energy": [
+						"base1-97*4"
+					]
+				},
+				"bench": [],
+				"hand": []
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"397": {
+		"title": "Poison and Confusion sway",
+		"covers": [
+			397,
+			538
+		],
+		"do": [
+			"Press DEL in the match, choose the status animations and play Poisoned, then Confused, on the opponent.",
+			"Or just end your turn: the opponent's Active is Poisoned and Confused already."
+		],
+		"look": "Poison: a single slow left-right sway (was 3 quicker ones). Confusion: one sway each way, not two.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-44",
+					"energy": [
+						"base1-99*2"
+					]
+				},
+				"bench": [],
+				"hand": []
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3",
+					"status": [
+						"Poisoned",
+						"Confused"
+					]
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"401": {
+		"title": "Continuous Fireball discards fly to the discard pile",
+		"covers": [
+			401
+		],
+		"do": [
+			"Attack with Dark Charizard's Continuous Fireball (5 Fire attached)."
+		],
+		"look": "One hit per heads, and each discarded Fire Energy visibly flies from Dark Charizard to your discard pile.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base5-4",
+					"energy": [
+						"base1-98*5"
+					]
+				},
+				"bench": [],
+				"hand": []
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"407": {
+		"title": "Energy Absorption pulls from the discard pile",
+		"covers": [
+			407
+		],
+		"do": [
+			"Attack with Mewtwo's Energy Absorption and pick 2 Psychic Energy."
+		],
+		"look": "Each picked Energy flies out of YOUR discard pile and lands in Mewtwo's Energy row.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "basep-3",
+					"energy": [
+						"base1-101"
+					]
+				},
+				"bench": [],
+				"hand": [],
+				"discard": [
+					"base1-101*3",
+					"base1-98"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"410": {
+		"title": "Energy Removal flights",
+		"covers": [
+			410
+		],
+		"do": [
+			"Play Energy Removal on the opponent's Active.",
+			"Play Super Energy Removal (discard 1 of your Fire, then up to 2 of theirs)."
+		],
+		"look": "Every removed Energy flies from its own slot to the right discard pile (not from the Pokemon after it already vanished).",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98*2"
+					]
+				},
+				"bench": [],
+				"hand": [
+					"base1-92",
+					"base1-79"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-2",
+					"energy": [
+						"base1-102*4"
+					]
+				},
+				"bench": [
+					{
+						"id": "base1-63",
+						"energy": [
+							"base1-102*2"
+						]
+					}
+				],
+				"hand": []
+			}
+		}
+	},
+	"412": {
+		"title": "Rattata's Trickery swap animation",
+		"covers": [
+			412
+		],
+		"do": [
+			"Use Trickery (Rattata's Pokemon Power, on your Bench).",
+			"End your turn: the opponent's Rattata may use it too."
+		],
+		"look": "The chosen Prize flies face down onto your deck, then the top card flies into that Prize slot. Prize row and deck count update.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98"
+					]
+				},
+				"bench": [
+					{
+						"id": "base5-66"
+					}
+				],
+				"hand": []
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [
+					{
+						"id": "base5-66"
+					}
+				],
+				"hand": []
+			}
+		}
+	},
+	"436": {
+		"title": "Promo Pikachu Recharge",
+		"covers": [
+			436
+		],
+		"do": [
+			"Attack with Pikachu's Recharge."
+		],
+		"look": "Your DECK glows yellow and a Lightning Energy flies from the deck to Pikachu's Energy row. The defender does NOT turn yellow.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "basep-4",
+					"energy": [
+						"base1-100"
+					]
+				},
+				"bench": [],
+				"hand": [],
+				"deck": [
+					"base1-100*6",
+					"base1-58*4"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"384": {
+		"title": "Potion heal animation on the healed card",
+		"covers": [
+			384,
+			464
+		],
+		"do": [
+			"Play Potion on your damaged Active.",
+			"Play Super Potion on your damaged Active, then Potion on the damaged Benched Pokemon."
+		],
+		"look": "A heal animation plays on the healed card's own board spot every time, never in the middle of the screen.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98*2"
+					],
+					"damage": 40
+				},
+				"bench": [
+					{
+						"id": "base1-24",
+						"damage": 30
+					}
+				],
+				"hand": [
+					"base1-94*2",
+					"base1-90"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"387": {
+		"title": "Tail Wag greys out the attack",
+		"covers": [
+			387
+		],
+		"do": [
+			"End your turn. The opponent's Eevee can only use Tail Wag (it's a coin flip; if it fails, end turns until it lands).",
+			"On your next turn, look at Charmander's attack row and press it."
+		],
+		"look": "The attack row is greyed out; pressing it says Charmander can't attack Eevee, and your turn does NOT end.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98*2"
+					]
+				},
+				"bench": [],
+				"hand": []
+			},
+			"cpu": {
+				"active": {
+					"id": "base2-51",
+					"energy": [
+						"base1-102"
+					]
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"396": {
+		"title": "Stare plays on the chosen Benched Pokemon",
+		"covers": [
+			396
+		],
+		"do": [
+			"Attack with Dark Arbok's Stare and choose one of the opponent's Benched Pokemon."
+		],
+		"look": "The effect plays ONCE, on the Benched Pokemon you chose, not first on the Active. No stat-down arrows or stat-down sound.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base5-2",
+					"energy": [
+						"base1-99*2"
+					]
+				},
+				"bench": [],
+				"hand": []
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [
+					{
+						"id": "base1-58"
+					},
+					{
+						"id": "base1-63"
+					}
+				],
+				"hand": []
+			}
+		}
+	},
+	"554": {
+		"title": "Swift animation",
+		"covers": [
+			554
+		],
+		"do": [
+			"Attack with Scyther's Swift."
+		],
+		"look": "An attack animation plays from Scyther to the defender before the damage.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "ecard2-106",
+					"energy": [
+						"base1-99*2"
+					]
+				},
+				"bench": [],
+				"hand": []
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"487": {
+		"title": "Seismic Toss launch",
+		"covers": [
+			487
+		],
+		"do": [
+			"Attack with Machamp's Seismic Toss."
+		],
+		"look": "Swing, the defender shoots off the top spinning, is gone about 1s, spins back into its spot, rocks on landing, screen shake and a bang.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-8",
+					"energy": [
+						"base1-97*4"
+					]
+				},
+				"bench": [],
+				"hand": []
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [
+					{
+						"id": "base1-58"
+					}
+				],
+				"hand": []
+			}
+		}
+	},
+	"524": {
+		"title": "Sheer Cold plays smoothly",
+		"covers": [
+			524
+		],
+		"do": [
+			"Attack with Walrein's Sheer Cold (first big attack of the match)."
+		],
+		"look": "No stutter or frame drops while the animation plays.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "ex5-15",
+					"energy": [
+						"base1-102*3"
+					]
+				},
+				"bench": [],
+				"hand": []
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"570": {
+		"title": "Attached Energy stays in front",
+		"covers": [
+			570
+		],
+		"do": [
+			"Drag a Fire Energy from your hand onto Charmeleon (it already has 2)."
+		],
+		"look": "The new Energy flies in and stays IN FRONT the whole time; it never pops behind the others.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-24",
+					"energy": [
+						"base1-98*2"
+					]
+				},
+				"bench": [
+					{
+						"id": "base1-46",
+						"energy": [
+							"base1-98"
+						]
+					}
+				],
+				"hand": [
+					"base1-98*3"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"542": {
+		"title": "Bench Power button: placement, greying, hidden while picking",
+		"covers": [
+			391,
+			542,
+			561
+		],
+		"do": [
+			"Look at the Power button on Venomoth (Bench) - it has 3 Energy stacked behind it.",
+			"Use Shift once, then look at the button again.",
+			"Start attaching an Energy (drag it), and start a retreat - watch the Power buttons."
+		],
+		"look": "The button sits UNDER the HP, doesn't push the card down or hide behind the Energy (#391); after one Shift it is greyed out (#542); no Power buttons show while you're picking a card for an Energy or retreat (#561).",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98*2"
+					]
+				},
+				"bench": [
+					{
+						"id": "base2-13",
+						"energy": [
+							"base1-99*3"
+						]
+					},
+					{
+						"id": "base1-58"
+					}
+				],
+				"hand": [
+					"base1-98*2"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"395": {
+		"title": "Defender on a self-damaging attack",
+		"covers": [
+			395
+		],
+		"do": [
+			"Play Defender on Chansey.",
+			"Attack with Double-edge (80 to the defender, 80 to Chansey itself)."
+		],
+		"look": "A 'DEFENDER -20' label floats over Chansey for the recoil, then the reduced recoil shows as a normal damage label - not 'dealt 0 damage to itself'.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-3",
+					"energy": [
+						"base1-96*2"
+					]
+				},
+				"bench": [
+					{
+						"id": "base1-58"
+					}
+				],
+				"hand": [
+					"base1-80"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [
+					{
+						"id": "base1-63"
+					}
+				],
+				"hand": []
+			}
+		}
+	},
+	"399": {
+		"title": "Rainbow Energy counting (Rocket's Zapdos)",
+		"covers": [
+			399
+		],
+		"do": [
+			"Look at Electroburn's row (2 Rainbow + 1 Lightning attached).",
+			"Use Plasma."
+		],
+		"look": "Electroburn is greyed out (Rainbow counts as ONE Energy each, so 3 isn't enough for LLLC). Plasma attaches the Lightning Energy from your discard, never the Rainbow.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "gym2-15",
+					"energy": [
+						"base5-17*2",
+						"base1-100"
+					]
+				},
+				"bench": [
+					{
+						"id": "base1-58"
+					}
+				],
+				"hand": [],
+				"discard": [
+					"base5-17",
+					"base1-100"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"403": {
+		"title": "Pokemon Breeder only on something that can evolve",
+		"covers": [
+			403
+		],
+		"do": [
+			"Play the Charmander from your hand onto the Bench.",
+			"Try Pokemon Breeder (Charizard) on that new Charmander.",
+			"Then try it on the Active Charmander."
+		],
+		"look": "Breeder refuses the Charmander played this turn, and works on the Active one (been in play since before this turn).",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98"
+					]
+				},
+				"bench": [],
+				"hand": [
+					"base1-46",
+					"base1-76",
+					"base1-4"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"507": {
+		"title": "Wally's Training refuses when nothing evolves",
+		"covers": [
+			507
+		],
+		"do": [
+			"Try to play Wally's Training (your deck has no evolution of your Active Squirtle)."
+		],
+		"look": "It can't be played - a message says no card in your deck evolves from your Active Pokemon - and it stays in your hand.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-63",
+					"energy": [
+						"base1-102"
+					]
+				},
+				"bench": [],
+				"hand": [
+					"ex2-89"
+				],
+				"deck": [
+					"base1-102*10",
+					"base1-58*5"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"473": {
+		"title": "Multi-pick numbers, blank clicks and deck split",
+		"covers": [
+			473,
+			509,
+			537
+		],
+		"do": [
+			"Play Energy Retrieval: discard 1 card, then pick 2 Energy from the discard - while picking, click on empty space.",
+			"Play Computer Search: discard 2 cards, pick the Charizard (it's deep in the deck)."
+		],
+		"look": "Big '1', '2' numbers on picked cards (#473). Clicking empty space does NOT clear your picks; right-clicking a picked card un-picks just that one (#509). The searched card comes out between the two halves of a split deck (#537).",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98"
+					]
+				},
+				"bench": [],
+				"hand": [
+					"base1-81",
+					"base1-71",
+					"base1-91*2",
+					"base1-58"
+				],
+				"discard": [
+					"base1-98*2",
+					"base1-97*2"
+				],
+				"deck": [
+					"base1-102*15",
+					"base1-4",
+					"base1-102*10"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"513": {
+		"title": "Retreat first, then the new Active's cry",
+		"covers": [
+			513
+		],
+		"do": [
+			"Retreat Charmander (pay 1 Fire) into Pikachu."
+		],
+		"look": "The retreat animation plays and Pikachu is revealed as Active, and only THEN Pikachu's cry plays.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98*2"
+					]
+				},
+				"bench": [
+					{
+						"id": "base1-58"
+					}
+				],
+				"hand": []
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"546": {
+		"title": "Rocket's Hideout: instant board update + bonus HP colour",
+		"covers": [
+			546,
+			548
+		],
+		"do": [
+			"Play Rocket's Hideout."
+		],
+		"look": "The Stadium shows the moment it lands (#546). Dark Golbat and the opponent's Dark Weezing jump to +20 HP at once: the new HP blocks pop in a cyan-green colour and the x/x label counts up (#548).",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base5-7",
+					"energy": [
+						"base1-101*2"
+					],
+					"damage": 20
+				},
+				"bench": [],
+				"hand": [
+					"neo3-63"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base5-14"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"578": {
+		"title": "Replacing a Stadium",
+		"covers": [
+			578
+		],
+		"do": [
+			"Play Strange Cave while the opponent's Power Tree is in play."
+		],
+		"look": "Strange Cave flies to the Stadium spot and shows there first; THEN Power Tree flies to the opponent's discard pile; only then 'POWER TREE WAS DISCARDED!'.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98"
+					]
+				},
+				"bench": [],
+				"hand": [
+					"ex12-77"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			},
+			"stadium": {
+				"id": "ex12-76",
+				"owner": "cpu"
+			}
+		}
+	},
+	"577": {
+		"title": "Click-to-use Stadiums (Power Tree, Strange Cave)",
+		"covers": [
+			577,
+			579,
+			580
+		],
+		"do": [
+			"Start of turn: no yes/no pops up for Power Tree.",
+			"Click Power Tree, say yes, take a basic Energy from your discard. Try clicking it again.",
+			"Play Strange Cave from your hand, then click it and bench the Kabuto."
+		],
+		"look": "Nothing is forced at turn start; each Stadium is used by clicking it, once per turn (a second click does nothing); Strange Cave can be played and then activated.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98"
+					]
+				},
+				"bench": [],
+				"hand": [
+					"ex12-77",
+					"base3-50"
+				],
+				"discard": [
+					"base1-98*2"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			},
+			"stadium": {
+				"id": "ex12-76",
+				"owner": "player"
+			}
+		}
+	},
+	"571": {
+		"title": "Match log line for ending your turn",
+		"covers": [
+			571
+		],
+		"do": [
+			"End your turn straight away, doing nothing.",
+			"Open the match message log."
+		],
+		"look": "The log has a 'You ended your turn' line before the opponent's turn.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98"
+					]
+				},
+				"bench": [],
+				"hand": []
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"304": {
+		"title": "Porygon Conversion badges",
+		"covers": [
+			304
+		],
+		"do": [
+			"Use Conversion 1 on the opponent's Chansey (pick a Weakness type). Next turn, use Conversion 2 (pick a Resistance)."
+		],
+		"look": "A WEAK badge with that type's Energy icon appears in Chansey's status row; after Conversion 2 a RESIST badge with its icon appears on Porygon.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-39",
+					"energy": [
+						"base1-96"
+					]
+				},
+				"bench": [
+					{
+						"id": "base1-58"
+					}
+				],
+				"hand": []
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"551": {
+		"title": "Berry clears off the board when used",
+		"covers": [
+			551
+		],
+		"do": [
+			"Attach Berry to Charmander (30 damage), end your turn."
+		],
+		"look": "Between turns / at the start of your turn Berry removes 2 counters and is discarded - the board shows it gone straight away, not still attached.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98"
+					],
+					"damage": 30
+				},
+				"bench": [],
+				"hand": [
+					"neo1-99"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"394": {
+		"title": "Buzzap without neo sets",
+		"covers": [
+			394
+		],
+		"do": [
+			"This save owns no neo cards. Use Electrode's Buzzap (Bench) and attach it to Charmander."
+		],
+		"look": "The type list has NO Darkness or Metal. 'ELECTRODE WAS KNOCKED OUT' (only its attachments go to the discard), the opponent takes a Prize, 'ELECTRODE BECAME <TYPE> ENERGY', and the card flies onto Charmander's Energy row as 2 Energy.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98"
+					]
+				},
+				"bench": [
+					{
+						"id": "base1-21",
+						"energy": [
+							"base1-100"
+						]
+					},
+					{
+						"id": "base1-58"
+					}
+				],
+				"hand": []
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			},
+			"slot": {
+				"stock": false
+			}
+		}
+	},
+	"404": {
+		"title": "A Knocked Out Pokemon comes back healthy",
+		"covers": [
+			404
+		],
+		"do": [
+			"End your turn. The opponent's Machop KOs Charmander (10 HP left). Promote Pikachu.",
+			"On your turn, play Revive on Charmander."
+		],
+		"look": "Charmander comes back on the Bench with 20 damage (30 HP left). It does NOT sit at 0 HP or faint later.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98"
+					],
+					"damage": 40
+				},
+				"bench": [
+					{
+						"id": "base1-58"
+					}
+				],
+				"hand": [
+					"base1-89"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-52",
+					"energy": [
+						"base1-97"
+					]
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"405": {
+		"title": "Digger message and damage",
+		"covers": [
+			405
+		],
+		"do": [
+			"Play Digger (you have 2). The opponent has one too and may play it on their turn."
+		],
+		"look": "Each 10 damage really lands, and the message names the Pokemon from YOUR side: '10 DAMAGE TO YOUR CHARMANDER' / 'TO THE OPPONENT'S CHANSEY'.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98"
+					]
+				},
+				"bench": [],
+				"hand": [
+					"base5-75*2"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": [
+					"base5-75"
+				]
+			}
+		}
+	},
+	"406": {
+		"title": "CPU Dark Golbat: card first, then Sneak Attack",
+		"covers": [
+			406
+		],
+		"do": [
+			"End your turn. The opponent evolves Zubat into Dark Golbat."
+		],
+		"look": "'Opponent evolved' and the card flight play first, THEN Sneak Attack does 10 to one of your Pokemon.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98"
+					]
+				},
+				"bench": [
+					{
+						"id": "base1-58"
+					}
+				],
+				"hand": []
+			},
+			"cpu": {
+				"active": {
+					"id": "base5-70",
+					"energy": [
+						"base1-99"
+					]
+				},
+				"bench": [],
+				"hand": [
+					"base5-7"
+				]
+			}
+		}
+	},
+	"549": {
+		"title": "Ball of Flame: bench pick before the KO",
+		"covers": [
+			549
+		],
+		"do": [
+			"Attack with Dark Magcargo's Ball of Flame, discard a Fire, and pick a Benched Pokemon."
+		],
+		"look": "You discard + pick the Bench target FIRST; only then the opponent's Active (10 HP) is Knocked Out and you take the Prize.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "neo4-18",
+					"energy": [
+						"base1-98*3"
+					]
+				},
+				"bench": [],
+				"hand": []
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-46",
+					"damage": 40
+				},
+				"bench": [
+					{
+						"id": "base1-58"
+					},
+					{
+						"id": "base1-63"
+					}
+				],
+				"hand": []
+			}
+		}
+	},
+	"511": {
+		"title": "Delayed Poison fizzles after a retreat",
+		"covers": [
+			511,
+			521
+		],
+		"do": [
+			"End your turn. The opponent's Carvanha uses Slow-Acting Poison on Charmander.",
+			"On your turn, retreat Charmander into Pikachu, then end your turn."
+		],
+		"look": "At the end of your turn NOBODY gets Poisoned: not Charmander on the Bench, not Pikachu.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98*2"
+					]
+				},
+				"bench": [
+					{
+						"id": "base1-58"
+					}
+				],
+				"hand": []
+			},
+			"cpu": {
+				"active": {
+					"id": "ex4-25",
+					"energy": [
+						"base1-102*2"
+					]
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"439": {
+		"title": "Ditto flash + 'cards underneath' viewer",
+		"covers": [
+			439,
+			440
+		],
+		"do": [
+			"Watch your Active Ditto (it looks like Chansey).",
+			"Evolve the Benched Charmander into Charmeleon.",
+			"Click Ditto, then Charmeleon, to open the viewer."
+		],
+		"look": "The real Ditto card fades in and out over Ditto's copied face every few seconds (#439). The viewer moves the Energies up with a 'Transformed from' Ditto row / 'Evolved from' Charmander row underneath, smaller (#440).",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base3-3",
+					"energy": [
+						"base1-96"
+					]
+				},
+				"bench": [
+					{
+						"id": "base1-46",
+						"energy": [
+							"base1-98"
+						]
+					}
+				],
+				"hand": [
+					"base1-24"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"505": {
+		"title": "Metronome choice rows pulse and glint",
+		"covers": [
+			505
+		],
+		"do": [
+			"Attack with Clefairy's Metronome."
+		],
+		"look": "When the copy-attack choices show, the caption grows and shrinks slowly and a light glint sweeps across each option row.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-5",
+					"energy": [
+						"base1-101*3"
+					]
+				},
+				"bench": [],
+				"hand": []
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98*2"
+					]
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"544": {
+		"title": "Cry attacks use the attacker's own cry",
+		"covers": [
+			544,
+			388
+		],
+		"do": [
+			"Attack with Whismur's Hyper Voice.",
+			"Next turn: Switch to Houndour and use Roar. Next turn: Switch to Pikachu and use Growl."
+		],
+		"look": "Each plays the ATTACKER's own cry: loud + distorted (Hyper Voice), slow + echoey (Roar), short + low (Growl), never another Pokemon's cry. No stutter as the animations play (#388).",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "ex14-69",
+					"energy": [
+						"base1-102*3"
+					]
+				},
+				"bench": [
+					{
+						"id": "ex3-59",
+						"energy": [
+							"base1-102"
+						]
+					},
+					{
+						"id": "basep-1",
+						"energy": [
+							"base1-100"
+						]
+					}
+				],
+				"hand": [
+					"base1-95*2"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [
+					{
+						"id": "base1-58"
+					}
+				],
+				"hand": []
+			}
+		}
+	},
+	"547": {
+		"title": "Shift preview on the Stadium + delta names",
+		"covers": [
+			547,
+			553
+		],
+		"do": [
+			"Hold Shift and hover the Stadium (Rocket's Hideout).",
+			"Bench Snorlax δ from your hand and read the message box / match header."
+		],
+		"look": "Shift-hover zooms the Stadium like any other card (#547). The name shows a real 'δ', not a triangle (#553).",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98"
+					]
+				},
+				"bench": [],
+				"hand": [
+					"ex15-10"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			},
+			"stadium": {
+				"id": "neo3-63",
+				"owner": "cpu"
+			}
+		}
+	},
+	"414": {
+		"title": "Evolving with Space doesn't lose the card",
+		"covers": [
+			414
+		],
+		"do": [
+			"With the keyboard/pad cursor, pick Sabrina's Alakazam in your hand and press Space/A to evolve Sabrina's Kadabra."
+		],
+		"look": "Alakazam lands on Kadabra and stays. It never vanishes.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "gym2-58",
+					"energy": [
+						"base1-101*2"
+					]
+				},
+				"bench": [],
+				"hand": [
+					"gym2-16"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"421": {
+		"title": "Drag Trainers onto targets",
+		"covers": [
+			421,
+			422,
+			454
+		],
+		"do": [
+			"Click a hand card (listen), then drag Potion onto the damaged Benched Pikachu - it highlights before you let go.",
+			"Drag PlusPower onto Charmander. Drag Bill just above your hand and release."
+		],
+		"look": "Each Trainer applies to the Pokemon it's dropped on (#421). Bill plays when released only just above the hand (#422). Pressing a hand card gives a soft blip on PRESS, no click (#454).",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98"
+					],
+					"damage": 30
+				},
+				"bench": [
+					{
+						"id": "base1-58",
+						"damage": 20
+					}
+				],
+				"hand": [
+					"base1-94",
+					"base1-84",
+					"base1-91",
+					"base1-98"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			}
+		}
+	},
+	"568": {
+		"title": "Fishing boat lights ride the boat (night)",
+		"covers": [
+			568,
+			569
+		],
+		"do": [
+			"You start by the Fishing Captain at night. Look at the fishing boat for ~10 s."
+		],
+		"look": "The 3 point lights next to each other bob up and down WITH the boat (#568). The 3 window lights are drawn OVER the boat and move with it (#569).",
+		"setup": {
+			"kind": "overworld",
+			"map": "Celeste_Harbour",
+			"slot": {
+				"time": "Night",
+				"date": 5
+			},
+			"pos": [
+				-2013,
+				1110
+			],
+			"facing": "up"
+		}
+	},
+	"565": {
+		"title": "Sea waves and boat wobble (morning)",
+		"covers": [
+			565,
+			566
+		],
+		"do": [
+			"Morning in the harbour: watch the sea and a moored boat. (Optional: let time pass to evening/night to see it build.)"
+		],
+		"look": "Waves move a bit faster but distort a bit less than before (#565). Boats rock slightly more (+10%) and more again as the day goes on (#566).",
+		"setup": {
+			"kind": "overworld",
+			"map": "Celeste_Harbour",
+			"slot": {
+				"time": "Morning",
+				"date": 5
+			},
+			"pos": [
+				-2013,
+				1110
+			],
+			"facing": "up"
+		}
+	},
+	"415": {
+		"title": "Glowing Pokemon light sits on them (night)",
+		"covers": [
+			415
+		],
+		"do": [
+			"Night in the harbour. Walk to the shore and wait for a Tynamo/Chinchou to surface (they spawn often at night, e.g. the south-west shore)."
+		],
+		"look": "The glow sits directly over the Pokemon, not half a sprite to its left.",
+		"setup": {
+			"kind": "overworld",
+			"map": "Celeste_Harbour",
+			"slot": {
+				"time": "Night",
+				"date": 5
+			},
+			"pos": [
+				-2013,
+				1110
+			],
+			"facing": "down"
+		}
+	},
+	"545": {
+		"title": "Lamps stay evening-red",
+		"covers": [
+			545
+		],
+		"do": [
+			"Evening in Verdant Forest: walk past the forest lamps."
+		],
+		"look": "Lamp pools stay red/warm with the evening colour - not bright white patches. (Night and day lamps look as before.)",
+		"setup": {
+			"kind": "overworld",
+			"map": "Verdant_Forest",
+			"slot": {
+				"time": "Evening",
+				"date": 5
+			}
+		}
+	},
+	"488": {
+		"title": "Interiors darker at night",
+		"covers": [
+			488
+		],
+		"do": [
+			"Night, inside your house. Then step outside and back in, or compare with the café."
+		],
+		"look": "Interiors are noticeably darker at night (about 25% more than before), and morning/evening tints are a little stronger.",
+		"setup": {
+			"kind": "overworld",
+			"map": "Player_House_Downstairs",
+			"slot": {
+				"time": "Night",
+				"date": 5
+			}
+		}
+	},
+	"459": {
+		"title": "'I know the rules' arrival: harbour music timing",
+		"covers": [
+			459
+		],
+		"do": [
+			"Play the evening taxi arrival (the 'rules' intro) through."
+		],
+		"look": "The harbour BGM starts as soon as you turn back up and start walking to the house after the taxi leaves.",
+		"setup": {
+			"kind": "cutscene",
+			"cutscene": "taxi_rules"
+		}
+	},
+	"443": {
+		"title": "Olly's intro: deck deal, energy gift, deck walkthrough",
+		"covers": [
+			443,
+			444,
+			466,
+			469
+		],
+		"do": [
+			"Fresh save, 'I know the rules' intro: pick a starter deck pair, battle Olly (or concede), then watch his gift + deck walkthrough + Energy + coin case."
+		],
+		"look": "#443: each deck's cards deal out right as THAT deck lands (while the next is still flying in). #444: gift Energies fly up neatly as a stack stepping right, pop just above the pile, no left/right wobble, faster. #466: cards fly into the deck folder 5x faster, 1s longer pause on the menu, then EVERY card in the set flies in, one every 0.1s. #469: green +1 / red -1 float off cards as Olly edits the deck.",
+		"setup": {
+			"kind": "cutscene",
+			"cutscene": "olly_rules",
+			"slot": {
+				"fresh": true
+			}
+		}
+	},
+	"476": {
+		"title": "Café breakfast opening: who looks where",
+		"covers": [
+			476
+		],
+		"do": [
+			"Play the café breakfast opening."
+		],
+		"look": "Alexander faces DOWN (at you) for 'front row seats'; Olly faces UP (at Ellie) for 'nearly everything is shut'.",
+		"setup": {
+			"kind": "cutscene",
+			"cutscene": "cafe_with_olly"
+		}
+	},
+	"479": {
+		"title": "Café ending: Alexander's small talk + watching them leave",
+		"covers": [
+			479,
+			480
+		],
+		"do": [
+			"Play the café ending after Alexander's match."
+		],
+		"look": "While Ellie is inside paying, Alexander says 'So… Uh... You read any good books lately?', then she comes back out (#479). As they walk off left, you turn left to watch them after ~1.5 s (#480).",
+		"setup": {
+			"kind": "cutscene",
+			"cutscene": "cafe_end_w_w"
+		}
+	},
+	"450": {
+		"title": "Menu cursor ring + blips",
+		"covers": [
+			447,
+			450,
+			451
+		],
+		"do": [
+			"Plug in / use the controller. Press Escape/Start for the menu; move around with the D-pad; open Costumes and pick one."
+		],
+		"look": "#447: a soft blip on each cursor move; the ring frames each tile's art. #451: the ring is thick, spins and breathes brighter/darker - easy to see. #450: the picked costume gets the gradient ring round its box.",
+		"setup": {
+			"kind": "overworld",
+			"map": "Celeste_Harbour",
+			"slot": {
+				"time": "Afternoon",
+				"date": 5
+			}
+		}
+	},
+	"458": {
+		"title": "Soft blip for every cursor move",
+		"covers": [
+			458
+		],
+		"do": [
+			"From the title: move between save slots with the arrows/D-pad. Start a New Game and move around the on-screen name keyboard.",
+			"(The match board cursor is covered too: any arrow move in a match.)"
+		],
+		"look": "Every move plays the soft menu blip, never the high click.",
+		"setup": {
+			"kind": "title"
+		}
+	},
+	"503": {
+		"title": "Going to sleep with a level-7 follower",
+		"covers": [
+			503
+		],
+		"do": [
+			"Bedtime, your bedroom, Rattata (affection level 7) following. Walk to your bed and go to sleep; watch the morning wake-up too."
+		],
+		"look": "The pause after you jump in before the duvet goes over is a bit shorter (-20%). Rattata hops onto the FOOT of the bed right after you. Waking: Rattata hops off first, a short pause, then the duvet comes off and you get out.",
+		"setup": {
+			"kind": "overworld",
+			"map": "Player_House_Upstairs",
+			"pos": [
+				309,
+				200
+			],
+			"facing": "up",
+			"slot": {
+				"time": "Bedtime",
+				"progress": {
+					"follower": "019_Rattata",
+					"befriended": [
+						"019_Rattata"
+					],
+					"pokemon_flags": {
+						"019_Rattata": {
+							"affection": 700,
+							"announced_level": 7,
+							"visited_home": true
+						}
+					}
+				}
+			}
+		}
+	},
+	"481": {
+		"title": "Map (TCG Tracker App) bought from the Town Hall",
+		"covers": [
+			481
+		],
+		"do": [
+			"You don't own the Map. Press M (or pad Back): nothing should open.",
+			"Talk to the Town Hall receptionist, pay the $50, then press M again."
+		],
+		"look": "M/Back does nothing before; the receptionist sells it for $50 (lines split to fit, incl. the TCG Tracker App line); afterwards M opens the map.",
+		"setup": {
+			"kind": "overworld",
+			"map": "TownHall",
+			"slot": {
+				"progress": {
+					"items": []
+				}
+			}
+		}
+	},
+	"484": {
+		"title": "Scroll the match log with a controller",
+		"covers": [
+			484
+		],
+		"do": [
+			"With a controller: open the match message log and hold the D-pad / stick up and down; try LT/RT."
+		],
+		"look": "The log scrolls smoothly while held; LT/RT page up/down.",
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-46",
+					"energy": [
+						"base1-98"
+					]
+				},
+				"bench": [],
+				"hand": []
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [],
+				"hand": []
+			},
+			"at_turn": 5
+		}
+	}
+}

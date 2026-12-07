@@ -514,7 +514,6 @@ func apply_display() -> void:
 				var deco: Vector2i = DisplayServer.window_get_position() - DisplayServer.window_get_position_with_decorations()
 				var pos := whole.position + Vector2i((whole.size.x - want.x) / 2, maxi(0, deco.y))
 				DisplayServer.window_set_position(pos)
-				print("ISSUE #456 FIX ACTIVE: full-screen-sized window ", want, " placed at ", pos, " (title bar ", deco.y, "px)")
 	_apply_canvas_shape(window_mode_setting != "windowed" and fullscreen_size_setting != FULLSCREEN_SIZE_NATIVE)
 	print("DISPLAY: ", window_mode_setting, " ", window_size_setting, " screen area ", fullscreen_size_setting,
 		" -> canvas ", get_tree().root.get_visible_rect().size if is_inside_tree() else Vector2.ZERO)
@@ -644,7 +643,6 @@ func set_ui_theme(theme_name: String, save: bool = true) -> void:
 	var name := theme_name
 	# ISSUE #482: themes are hidden - a save that picked another one is put back on the default.
 	if ui.THEME_PICKER_HIDDEN and name != ui.DEFAULT_THEME:
-		print("ISSUE #482 FIX ACTIVE: theme '", name, "' ignored, picker hidden -> ", ui.DEFAULT_THEME)
 		name = ui.DEFAULT_THEME
 	if name == "" or not ui.THEMES.has(name):
 		if name != "":
@@ -828,7 +826,6 @@ func neo_unlocked() -> bool:
 	for set_id in NEO_SET_IDS:
 		if owns_any_card_in_set(set_id):
 			return true
-	print("ISSUE #394 FIX ACTIVE: no neo card owned - Darkness/Metal hidden from type pickers")
 	return false
 
 # Reads both saved rule choices out of Player_Current_Data.json. Called once on boot.

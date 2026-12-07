@@ -438,7 +438,6 @@ func _move(dir: Vector2i) -> void:
 	if _rows.is_empty():
 		return
 	# ISSUE #458: moving the key cursor is the menus' soft blip, not the high click.
-	print("ISSUE #458 FIX ACTIVE: OSK move blip")
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 	if dir.x != 0:
 		var n: int = (_rows[_row] as Array).size()

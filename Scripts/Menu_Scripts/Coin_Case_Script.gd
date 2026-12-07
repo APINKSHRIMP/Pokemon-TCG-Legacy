@@ -385,7 +385,6 @@ func _add_coin_to_grid(file_name: String) -> void:
 		rect.modulate = Color(0.8, 0.8, 0.8)
 		# ISSUE #470: Olly's walkthrough is about to fly this coin in - no copy sat in the slot under it.
 		if file_name in GameState.coin_walk_hide:
-			print("ISSUE #470 FIX ACTIVE: ", file_name, " built hidden for the walkthrough")
 			rect.modulate.a = 0.0
 		rect.gui_input.connect(_on_coin_clicked.bind(rect))
 		UIKit.make_nav_tile(rect)   # D-pad / arrows land on it, A / Space picks it

@@ -229,7 +229,6 @@ func _on_press(mb: InputEventMouseButton) -> void:
 	if not hand_hit.is_empty():
 		_press = {"kind": "hand", "card": hand_hit["card"], "node": hand_hit["node"], "start": pos}
 		# ISSUE #454: the quiet blip, on the PRESS - a click and the start of a drag sound the same.
-		print("ISSUE #454 FIX ACTIVE: hand card press blip")
 		# The same blip the keyboard / pad cursor makes when it moves.
 		SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 		get_viewport().set_input_as_handled()
@@ -237,7 +236,6 @@ func _on_press(mb: InputEventMouseButton) -> void:
 	# ISSUE #419: a click on the hand bar that misses every card (the gaps, the bar's edge) used to
 	# fall through to the old handler and open the large hand view. Alt + click is the way to it now.
 	if _on_hand_bar(pos):
-		print("ISSUE #419 FIX ACTIVE: click on the hand bar between cards - large hand not opened (Alt + click opens it)")
 		if bar_selected != null:
 			clear_bar_selection()
 		get_viewport().set_input_as_handled()
@@ -725,7 +723,6 @@ func _resolve_drop(press: Dictionary, pos: Vector2) -> void:
 
 	var action := String(main.get_card_action(card).get("action", ""))
 	var above_line := pos.y < play_line_y()   # ISSUE #422: just above the hand
-	print("ISSUE #422 FIX ACTIVE: drop at y ", int(pos.y), " vs play line ", int(play_line_y()), " -> ", "above" if above_line else "in the hand")
 	match action:
 		"ATTACH_ENERGY":
 			var target := pokemon_at(pos)
@@ -771,7 +768,6 @@ func _resolve_drop(press: Dictionary, pos: Vector2) -> void:
 					return
 			main.bench_drop_index = slot
 			if on_target:
-				print("ISSUE #421 FIX ACTIVE: ", card.metadata.get("name", ""), " dropped on ", drop_mon.metadata.get("name", ""))
 				main.trainer_drop_target = drop_mon
 			_land_and(press, func(): return await main.play_hand_card_from_board(card))
 		_:

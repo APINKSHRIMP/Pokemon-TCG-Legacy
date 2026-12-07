@@ -220,7 +220,6 @@ static func capturable(pokemon: Node) -> bool:
 	# ISSUE #502: never one you already own - the follower (whatever node it is right now, e.g. just
 	# after waking up) or a Pokémon living at home. Standing on it offered it SUPER FOOD like a wild one.
 	if p is PokemonFollower or p is PokemonHomeWanderer or p.is_in_group(PokemonFollower.GROUP) or str(p.pokemon_id) != "":
-		print("ISSUE #502 FIX ACTIVE: ", p.species, " is yours - not capturable")
 		return false
 	return true
 

@@ -176,7 +176,6 @@ func _do_sleep() -> void:
 	var on_my_bed := PokemonHome.sleeps_on_player_bed(GameState.get_follower())
 	# ISSUE #489: the bedroom music stops DEAD (no fade) and the goodnight sound plays on its own; the
 	# new day's track starts once "The next morning..." has gone (BaseMapScene._ready, WAKE_BGM_FADE_IN).
-	print("ISSUE #489 FIX ACTIVE: bedroom BGM stopped at once for the goodnight sound")
 	SoundManagerScript.stop_bgm()
 	if ResourceLoader.exists(BEDTIME_SFX_PATH):
 		SoundManagerScript.play_sfx_from_path(BEDTIME_SFX_PATH)

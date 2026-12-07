@@ -110,7 +110,6 @@ func status(card: card_object, kind: String) -> void:
 		main.attack_vfx.play_status(card, kind)
 	match kind:
 		"Poisoned", "Toxic":
-			print("ISSUE #397 FIX ACTIVE: poison sway x", POISON_STATUS_SWAY_CYCLES, " @ ", POISON_STATUS_SWAY_PERIOD, "s")
 			await _sway(card, POISON_SWAY_PX, POISON_STATUS_SWAY_PERIOD, POISON_STATUS_SWAY_CYCLES, POISON_TINT, 0.0)
 		"Paralyzed":
 			await _jolt(card, PARALYSIS_SHAKE_PX, PARALYSIS_SHAKE_STEP, PARALYSIS_SHAKES, PARALYSIS_TINT)
@@ -349,7 +348,6 @@ func _confused(card: card_object) -> void:
 	e["ghost"].add_child(ring)
 	ring.size = e["ghost"].size
 	# ISSUE #538: one left-right wobble (was 3 sways with the teeter at double speed), the teeter in step with it.
-	print("ISSUE #538 FIX ACTIVE: Confusion wobbles ", CONFUSE_SWAY_CYCLES, " time(s)")
 	var dur: float = GameState.match_time(CONFUSE_SWAY_PERIOD * CONFUSE_SWAY_CYCLES)
 	await _run(card, dur, func(en: Dictionary, f: float):
 		var phase: float = f * float(CONFUSE_SWAY_CYCLES) * TAU
@@ -590,7 +588,6 @@ const REVEAL_FLIP_SWELL := 0.06  # the card bulges toward the viewer at edge-on,
 func deck_split_open(deck_node: Control, back: Texture2D) -> Array:
 	if deck_node == null or not is_instance_valid(deck_node) or back == null or GameState.is_motion_reduced():
 		return []
-	print("ISSUE #537 FIX ACTIVE: deck splits for a card pulled out of it")
 	var sz: Vector2 = deck_node.size if deck_node.size != Vector2.ZERO else main.card_scales[10]
 	var at: Vector2 = deck_node.global_position
 	var halves: Array = []
@@ -648,7 +645,6 @@ func reveal_flip(img: TextureRect, face: Texture2D) -> void:
 		img.texture = face
 		img.set_meta("flip_x", 1.0)
 		return
-	print("ISSUE #537 FIX ACTIVE: revealed card turns over as it leaves the pile")
 	var tw := img.create_tween()
 	tw.tween_method(func(v: float) -> void:
 		if not is_instance_valid(img):

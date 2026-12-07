@@ -880,7 +880,6 @@ func _assign_actor_position(actor: Node2D, actor_name: String, default_pos: Vect
 			if _actor_positions.has(k0):
 				snap_key = k0
 				actor.position = _actor_positions[k0]
-				print("ISSUE #483 FIX ACTIVE: ", actor_name, " restored from the pre-battle slot (", t0, ")")
 	# ISSUE #474: the opponent just fought stands exactly where the player spoke to them.
 	var battled: bool = GameState.returning_from_battle and not GameState.test_match_mode 		and actor_name != "" and actor_name == GameState.current_opponent_name
 	if battled:
@@ -888,7 +887,6 @@ func _assign_actor_position(actor: Node2D, actor_name: String, default_pos: Vect
 		if lbe2.get("position") is Vector2:
 			actor.position = lbe2["position"]
 		actor.set_meta("battle_hold", true)
-		print("ISSUE #474 FIX ACTIVE: ", actor_name, " back on the spot they were fought at ", actor.position)
 	# ISSUE #57 (retest): stash the captured facing as a meta the actor applies at the END of its own
 	# _ready() (after _init_movement sets a pattern default), so the restored direction wins.
 	if _actor_facings.has(snap_key):
@@ -1758,7 +1756,6 @@ func player_speaker() -> Dictionary:
 func show_player_thought(text: String, font_size: int = 24) -> void:
 	if message_panel == null or message_panel.visible:
 		return
-	print("ISSUE #514 FIX ACTIVE: player speaks: ", text.left(40))
 	player_speaking = true
 	_show_message_with_ok(text, font_size)
 
@@ -1977,7 +1974,6 @@ func handle_message_accept() -> void:
 	elif message_panel.is_choice_mode():
 		# ISSUE #460: A answers whichever button is highlighted (Yes unless the player moved to No).
 		if message_panel.choice_cursor == 1:
-			print("ISSUE #460 FIX ACTIVE: accept on highlighted NO")
 			_on_no_pressed()
 		else:
 			_on_yes_pressed()
@@ -2296,7 +2292,6 @@ func _on_ok_pressed():
 			_prepare_gift_display("coin", jr["reward_coin"])
 			_juice_celebrate_next = str(jr["reward_coin"]) == JUICE_COIN_BLUE
 		# ISSUE #514: the player says how good the juice was, not the juice lady.
-		print("ISSUE #514 FIX ACTIVE: juice line spoken by the player")
 		player_speaking = true
 		_show_message_with_ok(jr["text"])
 		return
@@ -3343,7 +3338,6 @@ func _sail_to(scene_path: String) -> void:
 	_player.lock_movement()
 	GameState.entering_from = ""          # ISSUE #567: no door - the arrival is beside the captain
 	sail_arrival_pending = true
-	print("ISSUE #567 FIX ACTIVE: sailing to ", scene_path.get_file(), " - arriving under the Fishing Captain")
 	var tween := get_tree().current_scene.create_tween()
 	tween.tween_property(get_tree().current_scene, "modulate", Color.BLACK, 0.5)
 	tween.tween_callback(func(): SceneCache.change_scene(scene_path))
@@ -4040,7 +4034,6 @@ func _show_gift_display(text: String, image_paths: Array, kind: String) -> void:
 				var i: int = spawned_rects.find(sr)
 				var rest: Vector2 = rect_ref.position
 				var column_delay: float = CARD_FLY_STAGGER * i
-				print("ISSUE #444 FIX ACTIVE: stacked energy fly-in, column ", i)
 				# The trail: copies under the front card, the last to arrive at the bottom of the pile.
 				for k in range(1, CARD_FLY_TRAIL + 1):
 					var copy := rect_ref.duplicate() as TextureRect
@@ -4769,7 +4762,6 @@ func _handle_coinflip_entry() -> void:
 	# ISSUE #533: the flip-5 challenge plays the hard-mode draft's Trick House track (was HGSS Mt Moon).
 	SoundManagerScript.crossfade_bgm(SoundManagerScript.BGM_DRAFT_TIME,
 			COINFLIP_MUSIC_FADE_OUT, COINFLIP_MUSIC_FADE_IN)
-	print("ISSUE #533 FIX ACTIVE: coin flip challenge music = Trick House (draft) track")
 	# The box is shown AFTER the row is built so _apply_cash_chip() reads the
 	# post-payment balance and the panel ends up on top of the new overlay.
 	_pending_ok_action = _run_coinflip_sequence
@@ -5035,7 +5027,6 @@ func _coinflip_celebrate() -> void:
 func _juice_blue_celebrate() -> void:
 	if _ui_layer == null or not is_instance_valid(_ui_layer):
 		return
-	print("ISSUE #516 FIX ACTIVE: rare blue Munchlax coin - confetti + applause")
 	var holder := Control.new()
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.z_index = 50

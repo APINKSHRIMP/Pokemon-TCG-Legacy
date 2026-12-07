@@ -181,7 +181,6 @@ func _run_taxi_intro() -> void:
 	# ISSUE #459: "I know the rules a bit" (the evening arrival, Olly meets the player outside): the
 	# harbour's music starts as the player turns back up and sets off for the house.
 	if GameState.get_intro_profile().get("olly_meets", "door") == "taxi":
-		print("ISSUE #459 FIX ACTIVE: harbour BGM starts on the walk to the house")
 		_start_map_bgm()
 
 	await _scripted_walk("up", 90.0)

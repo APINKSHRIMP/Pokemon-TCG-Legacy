@@ -606,7 +606,6 @@ func _move_cursor(btn: Button) -> void:
 	if btn == _cursor:
 		return
 	_cursor = btn
-	print("ISSUE #457 FIX ACTIVE: save-select cursor -> ", "slots" if btn == null else btn.name)
 	for b in [_cancel_btn, _primary_btn, _bin]:
 		(b as Button).focus_mode = Control.FOCUS_ALL if b == btn else Control.FOCUS_NONE
 	if btn != null:

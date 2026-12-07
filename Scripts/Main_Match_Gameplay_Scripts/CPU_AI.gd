@@ -281,7 +281,6 @@ func cpu_turn_orchestrator() -> void:
 	while _redevelop_rounds < 4 and main.opponent_hand.any(func(c): return not hand_before_mid.has(c)):
 		_redevelop_rounds += 1
 		hand_before_mid = main.opponent_hand.duplicate()
-		print("ISSUE #398 FIX ACTIVE: re-developing with cards drawn since the mid phase (round ", _redevelop_rounds, ")")
 		await cpu_phase_evolution()
 		if main._should_bail(): return
 		await cpu_phase_bench_play()
@@ -1017,7 +1016,7 @@ func _cpu_active_walled(me: card_object, foe: card_object) -> bool:
 		if int(main.calculate_final_damage(avg, me.get_effective_types(), foe, me).get("damage", 0)) > 0:
 			return false
 		if hi > avg and int(main.calculate_final_damage(hi, me.get_effective_types(), foe, me).get("damage", 0)) > 0:
-			print("ISSUE #558 FIX ACTIVE: ", attack.get("name", ""), " only gets through ", foe.metadata.get("name", ""), " on a lucky max roll - counts as walled")
+			pass
 	return any_damaging
 
 ## ISSUE #411: the Benched Pokemon to bring in when the Active is walled - the one that does the most damage it can
@@ -1037,7 +1036,7 @@ func _cpu_walled_retreat_target() -> card_object:
 			best_dmg = d
 			best = b
 	if best != null:
-		print("ISSUE #411 FIX ACTIVE: ", me.metadata.get("name", ""), " is walled by ", foe.metadata.get("name", ""), " - ", best.metadata.get("name", ""), " can do ", best_dmg)
+		pass
 	return best
 
 # ISSUE #371: the damage the CPU's attack needs to Knock Out the player's Active this turn -- its HP
@@ -1883,7 +1882,6 @@ func is_retreat_cost_worthwhile(cpu_eval: Dictionary) -> bool:
 		var hit: int = _best_usable_damage_against(active, main.player_active_pokemon)
 		var foe_left: int = _player_active_hp_to_ko()
 		if hit >= int(CpuWeights.g("retreat.heavy_keep_damage", 30.0)) or (hit > 0 and hit * 2 >= foe_left):
-			print("ISSUE #540 FIX ACTIVE: not paying ", retreat_cost, " Energy to retreat ", active.metadata.get("name", ""), " - it hits for ", hit, " (foe has ", foe_left, " left)")
 			return false
 
 	# ISSUE #70: an offensive-upgrade retreat is worthwhile regardless of the energy lost by the
@@ -3636,7 +3634,6 @@ func score_parsed_effects(effects: Array, defender: card_object) -> float:
 					pass   # nobody to switch to: the effect does nothing either way
 				elif gain <= GUST_MIN_GAIN:
 					score -= GUST_POINTLESS_PENALTY * flip_mult
-					print("ISSUE #455 FIX ACTIVE: switch-the-Defending attack - switching the Defending Pokemon gains nothing (", int(gain), "), scored down")
 				else:
 					score += clampf(gain * 0.1, 10.0, 60.0) * flip_mult
 			else:
@@ -5329,7 +5326,6 @@ func cpu_phase_attack(cpu_eval: Dictionary) -> void:
 			if _clean.is_empty() or float(entry["score"]) > float(_clean["score"]):
 				_clean = entry
 		if not _clean.is_empty():
-			print("ISSUE #519 FIX ACTIVE: ", _foe_now.metadata.get("name", ""), " dies to its Special Condition anyway - ", _clean["name"], " instead of self-harming ", attacks[best_attack_index].get("name", ""))
 			best_attack_index = int(_clean["index"])
 			best_attack_score = float(_clean["score"])
 	# OLD ISSUE 375 branch replay: maybe use another usable attack instead.
@@ -5360,7 +5356,6 @@ func cpu_phase_attack(cpu_eval: Dictionary) -> void:
 	if not _scripted_attack:
 		for entry in attack_score_log:
 			if int(entry["index"]) == best_attack_index and bool(entry.get("pointless", false)):
-				print("ISSUE #455 FIX ACTIVE: CPU skips ", entry["name"], " - no Benched Pokemon is a better target than the Active; ending the turn")
 				cpu_skip_reason = "pointless_switch"
 				return
 	# ISSUE #557: the pick does 0 damage and nothing else would land (status already there / blocked, effects
@@ -5892,7 +5887,6 @@ func cpu_phase_evolution() -> void:
 		main.evolution_card_awaiting_target = null
 		main.selected_card_for_action = null
 
-		print("ISSUE #406 FIX ACTIVE: on-evolve Powers for ", best["evo_card"].metadata["name"], " run after it has landed")
 		await main._after_evolution(best["evo_card"], best["target"], true)
 		if main._should_bail(): return
 		invalidate_cpu_evaluation()
@@ -7219,12 +7213,9 @@ func _er_trade_score(card_name: String, n_discard: int, n_take: int) -> float:
 	var hand_energy: int = others.filter(func(c): return c.metadata.get("supertype", "") == "Energy" and not (c in picks)).size()
 	if taken.size() == 1:
 		if hand_energy > 0 or not _er_energy_finishes_attack(taken[0]):
-			print("ISSUE #486 FIX ACTIVE: Energy Retrieval held - one Energy in discard, not needed for an attack (or Energy in hand)")
 			return 0.0
 	if gain <= lost_value:
-		print("ISSUE #486 FIX ACTIVE: Energy Retrieval held - discarding ", lost.metadata.get("name", "?"), " (", lost_value, ") is worth more than the Energy back (", gain, ")")
 		return 0.0
-	print("ISSUE #486 FIX ACTIVE: Energy Retrieval worth it - lose ", lost.metadata.get("name", "?"), " (", lost_value, ") for ", taken.size(), " Energy (", gain, ")")
 	return clampf(30.0 + (gain - lost_value) * 0.8, 20.0, 75.0)
 
 
@@ -7391,7 +7382,6 @@ func _cpu_score_pluspower() -> float:
 	if enables_ko:
 		return 90.0
 	if gamble_ko:
-		print("ISSUE #523 FIX ACTIVE: final stand - PlusPower (", pp_held, " held) gives a chance to Knock Out ", main.player_active_pokemon.metadata.get("name", ""))
 		return 85.0
 	if fewer_hits:
 		# CPU v2 (think like a person): 3 hits -> 2 hits now is the same KO turn as saving it for the finishing blow, and a
@@ -7689,7 +7679,6 @@ func _cpu_score_switch() -> float:
 	# ISSUE #539: an evolution in hand for the Active comes FIRST (it used to Switch Wartortle out in the early
 	# Trainer pass, then evolve it on the Bench). The mid/late passes look at Switch again on the evolved board.
 	if _cpu_active_evolves_from_hand():
-		print("ISSUE #539 FIX ACTIVE: Switch held - ", act.metadata.get("name", ""), " evolves from the hand first")
 		return 0.0
 	invalidate_cpu_evaluation()
 	var cpu_eval = get_cpu_evaluation()
@@ -8141,7 +8130,6 @@ func cpu_phase_play_trainer_cards_remaining() -> void:
 				# before any further Trainer - it used to loop straight into a second Oak.
 				cpu_undeveloped_draw = true
 				cpu_replacers_this_turn += 1  # CPU v2
-				print("ISSUE #398 FIX ACTIVE: ", best_card.metadata["name"], " refilled the hand - developing before more Trainers")
 				return
 			played = true
 
@@ -8793,7 +8781,6 @@ func _score_utility_energy(pokemon: card_object, energy_card: card_object,
 	# ISSUE #402: with nothing to heal / cure, a basic Energy in hand that does the same job goes down instead -
 	# the utility card is saved for the turn its effect lands.
 	if cpu_hand_has_useful_basic(pokemon, energy_card):
-		print("ISSUE #402 FIX ACTIVE: holding ", energy_name, " - a basic Energy in hand does the job and nothing needs its effect")
 		return -150.0
 	if energy_needed:
 		# The Colorless is wanted, but a plain basic would do the same job without
@@ -10109,7 +10096,6 @@ func _cpu_score_draw_card(card: card_object) -> float:
 			ok = losing_badly or empty_no_energy or at_risk
 		else:
 			ok = about_to_die and cpu_hand_is_stuck(card)
-		print("ISSUE #508 FIX ACTIVE: Steven's Advice for ", int(new_cards), " card(s) -> ", "play" if ok else "hold", " (losing ", losing_badly, ", empty ", empty_no_energy, ", KO risk ", at_risk, ")")
 		if not ok:
 			return -100.0
 	var hand_after := float(hand_others) + new_cards
@@ -10181,7 +10167,6 @@ func cpu_score_trainer_for_play(card: card_object) -> float:
 	# Technical Machines) are scored against the board as it is NOW - played before evolving / attaching / retreating
 	# they backed a Pokemon that then changed (PlusPower on an Active that then evolved and couldn't attack).
 	if cpu_trainer_phase != "late" and cpu_is_attach_for_turn(card):
-		print("ISSUE #413 FIX ACTIVE: CPU holds ", card.metadata.get("name", ""), " (", int(s), ") until evolving/Energy/retreat are done")
 		return -50.0
 	# CPU v2 (think like a person): Computer Search that would throw away an Energy we could attach this turn waits until
 	# the attach is done (attach one, then discard the spares) - unless what it fetches IS Energy (a DCE must come first).
@@ -10213,7 +10198,6 @@ func cpu_score_trainer_for_play(card: card_object) -> float:
 		# yet - Oak straight into a second Oak threw away the Pokemon/Energy it had just drawn.
 		elif cpu_undeveloped_draw and not stuck:
 			reason = "play the cards it just drew first"
-			print("ISSUE #398 FIX ACTIVE: holding ", card.metadata.get("name", ""), " - new hand not developed yet")
 		else:
 			for c in main.opponent_hand:
 				if c == card or not main.trainer_effects.is_trainer_card(c) or c.uid == LASS_UID or cpu_is_hand_replacer(c):
@@ -12146,7 +12130,6 @@ func _cpu_score_professor_oak_v2(card: card_object) -> float:
 	# lets the CPU peek here) the next card isn't an Energy either. Waiting another turn just feeds the Active to the
 	# player; a fresh seven is worth the held evolutions (the two Golems).
 	if _cpu_energy_starved():
-		print("ISSUE #532 FIX ACTIVE: Energy-starved - Professor Oak over holding the hand")
 		return 90.0
 	var in_play: Array = []
 	for p in get_all_cpu_field_pokemon():
@@ -12389,5 +12372,4 @@ func cpu_choose_go_first() -> bool:
 		score += CpuWeights.g("first.per_disruption", 2.0) * disrupt + (CpuWeights.g("first.disruption_pile", 3.0) if disrupt >= 2 else 0.0)
 		why.append("%d hand-disruption card(s)" % disrupt)
 	var go_first: bool = score > 0.0
-	print("ISSUE #556 FIX ACTIVE: CPU chooses to go ", "FIRST" if go_first else "SECOND", " (score %.1f: %s)" % [score, ", ".join(why) if not why.is_empty() else "default lean"])
 	return go_first

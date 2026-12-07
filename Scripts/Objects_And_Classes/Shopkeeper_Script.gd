@@ -68,7 +68,6 @@ func _load_shop_config():
 func _get_bubble_texture() -> Texture2D:
 	# ISSUE #517: on a day the Card Mart has nothing to sell (day 1), the greyed-out shop bubble.
 	if not _shop_config.get("always_open", false) and GameState.get_date() <= 1:
-		print("ISSUE #517 FIX ACTIVE: Card Mart closed today - grey shop bubble")
 		return load("res://Image_Assets/Icons/Message_Icons/shop_talk_empty.png")
 	return load("res://Image_Assets/Icons/Message_Icons/shop_talk.png")
 

@@ -2470,7 +2470,6 @@ func _stadium_click_play() -> void:
 		return
 	var actions: Array = powers_and_bodies.stadium_actions_for_player()
 	if actions.is_empty():
-		print("ISSUE #547 FIX ACTIVE: stadium clicked - no usable effect right now (Shift previews it)")
 		return
 	_stadium_click_busy = true
 	var st_name: String = str(current_stadium_card.metadata.get("name", "Stadium"))
@@ -2491,7 +2490,6 @@ func _stadium_click_play() -> void:
 		played_trainer_container.remove_child(child)
 		child.queue_free()
 	set_card_showcase_visible(false)
-	print("ISSUE #547 FIX ACTIVE: stadium click -> ", "use " + str(chosen.get("name", "")) if not chosen.is_empty() else "declined")
 	if not chosen.is_empty() and not _should_bail():
 		await powers_and_bodies.activate_power(null, chosen)
 	_stadium_click_busy = false
@@ -2816,7 +2814,7 @@ func _make_bench_power_button(mon: card_object, entry: Dictionary,
 func _powers_hidden_for_selection() -> bool:
 	var hide: bool = card_selection_mode_enabled or is_pokemon_selection_mode_active()
 	if hide:
-		print("ISSUE #561 FIX ACTIVE: Power buttons hidden during a selection screen")
+		pass
 	return hide
 
 
@@ -3254,7 +3252,6 @@ func _render_action_rows(holder: Control, rows: Array, is_opponent: bool) -> voi
 				cap_pad.add_theme_constant_override(side, CAPTION_PULSE_PAD_Y)
 			cap_pad.add_child(cap)
 			col.add_child(cap_pad)
-			print("ISSUE #562 FIX ACTIVE: option caption padded for its pulse")
 			_pulse_caption(cap)   # ISSUE #505
 			continue
 		var row_btn := _make_action_row(r, is_opponent)
@@ -3301,7 +3298,6 @@ const ROW_GLINT_ALPHA := 0.35
 func _pulse_caption(lbl: Control) -> void:
 	if UITheme.motion_reduced():
 		return
-	print("ISSUE #505 FIX ACTIVE: option caption pulsing")
 	var centre_pivot := func():
 		if is_instance_valid(lbl):
 			lbl.pivot_offset = lbl.size * 0.5
@@ -3674,7 +3670,7 @@ func display_pokemon(is_opponent: bool) -> void:
 		var after_p: String = player_active_pokemon.uid if player_active_pokemon != null else ""
 		var after_o: String = opponent_active_pokemon.uid if opponent_active_pokemon != null else ""
 		if before_p != after_p or before_o != after_o:
-			print("ISSUE #440 FIX ACTIVE: Ditto re-synced on board redraw")
+			pass
 		_sync_clairvoyance_hand()   # AUDIT 2026-11-16
 	cry_watch()   # MATCH CRIES: a Pokemon that just came into play / evolved / became Active calls out
 	var active_pokemon = opponent_active_pokemon if is_opponent else player_active_pokemon
@@ -4200,7 +4196,6 @@ func build_pokemon_slot_with_energies_and_hp(card_obj: card_object, card_size: V
 		slot.add_child(power_holder)
 		if not _issue517_logged:
 			_issue517_logged = true
-			print("ISSUE #391 FIX ACTIVE: bench power button placed under the HP counters")
 
 	return slot
 
@@ -4351,7 +4346,6 @@ func _maybe_animate_hp_deplete(blocks: HBoxContainer, hp_label: Label,
 	# pop in and the label counts up, instead of the row just being longer on the next redraw.
 	var total_was: int = int(prev.get("total", total))
 	if total > total_was:
-		print("ISSUE #548 FIX ACTIVE: max HP rose ", total_was * 10, " -> ", max_hp, " - blocks pop in")
 		_pop_new_hp_blocks(blocks, hp_label, total_was, total, int(prev.get("hp", current_hp)), current_hp, max_hp)
 		return
 	if total != total_was:
@@ -4680,7 +4674,7 @@ func fix_plurals(text: String) -> String:
 		return text
 	out += text.substr(last)
 	if OS.is_debug_build() and out != text:
-		print("ISSUE #389 FIX ACTIVE: plural fixed -> ", out)
+		pass
 	return out
 
 
@@ -5342,7 +5336,6 @@ func _decorate_electrode_energy(display: Control, energy: card_object, card_size
 		display.add_child(icon)
 	if not _issue520_icon_logged:
 		_issue520_icon_logged = true
-		print("ISSUE #394 FIX ACTIVE: Electrode-as-Energy drawn dark with 2 ", energy.electrode_energy_type, " icons")
 var _issue520_icon_logged := false
 
 
@@ -5360,7 +5353,6 @@ const STATUS_ENERGY_ICON_CENTRE_X_H := 0.5225
 func _add_status_energy_overlay(badge: Control, badge_size: Vector2, energy_type: String) -> void:
 	var path := "res://Image_Assets/Icons/Energy_Icons/color_icon_" + energy_type.to_lower() + ".png"
 	if not ResourceLoader.exists(path):
-		print("ISSUE #304: no energy icon for type '", energy_type, "'")
 		return
 	var side: float = badge_size.y * STATUS_ENERGY_ICON_SCALE
 	var e_icon := TextureRect.new()
@@ -5372,7 +5364,6 @@ func _add_status_energy_overlay(badge: Control, badge_size: Vector2, energy_type
 		(badge_size.y - side) * 0.5)
 	e_icon.size = Vector2(side, side)
 	badge.add_child(e_icon)
-	print("ISSUE #304 FIX ACTIVE: ", energy_type, " badge drawn")
 
 ############################################################### END DISPLAY FUNCTIONS ################################################################
 ######################################################################################################################################################
@@ -5800,7 +5791,6 @@ func _sink_behind_board(node: CanvasItem) -> void:
 			_sink_raise["z"] = act.z_index
 			var par := act.get_parent() as CanvasItem
 			act.z_index = _abs_z_of(node) + 5 - (_abs_z_of(par) if par != null else 0)
-			print("ISSUE #570 FIX ACTIVE: Energy lands over the attached Energy, under the Active")
 		var sh0 := CardShadow.on(node)
 		if sh0 != null:
 			sh0.fade = 0.0
@@ -6080,7 +6070,6 @@ func _retreat_cry_release(new_active: card_object) -> void:
 	cry_watch_hold = maxi(0, cry_watch_hold - 1)
 	cry_watch()
 	if cry_watch_armed and cry_watch_hold == 0 and new_active != null and not (cpu_ai != null and cpu_ai.attack_dry_run):
-		print("ISSUE #513 FIX ACTIVE: ", new_active.metadata.get("name", ""), " cries after the retreat animation")
 		SoundManagerScript.play_card_cry(new_active, 1.0, true)
 
 # Creates continuous sparkle particles around a given node, returns the node for manual cleanup
@@ -6259,7 +6248,6 @@ func play_attack_intent(attacker: card_object, defender: card_object, attack: Di
 	# keeps its effect for that Pokemon - played by Attack_VFX.play_hit / bench_hit once it is chosen -
 	# instead of playing it on the Defending Pokemon at the declare beat first.
 	if attack_vfx != null and attack_vfx.is_chosen_target_attack(attack):
-		print("ISSUE #396 FIX ACTIVE: ", attack.get("name", ""), " effect held for the chosen Pokemon")
 		return
 	if attack_vfx != null:
 		var played: bool = await attack_vfx.play_intent(attacker, defender, attack)
@@ -8373,7 +8361,6 @@ func _flip_coin_group(n: int, flipper_is_opponent: bool) -> Array:
 	var results: Array = []
 	for i in n:
 		results.append(_roll_coin(flipper_is_opponent))
-	print("ISSUE #510 FIX ACTIVE: ", n, " coins flipped together -> ", results)
 	var heads_tex = tex_opp_heads if (flipper_is_opponent and tex_opp_heads != null) else tex_heads
 	var proto: TextureRect = coin_texture
 	var parent: Node = proto.get_parent()
@@ -8388,7 +8375,6 @@ func _flip_coin_group(n: int, flipper_is_opponent: bool) -> Array:
 	var flip_count := 12
 	var total_time = flip_count * half_flip_time * 1.5
 	var stagger: float = GameState.match_time(COIN_GROUP_STAGGER)
-	print("ISSUE #529 FIX ACTIVE: coins land ", stagger, "s apart")
 	var rects: Array = []
 	var sparkles: Array = []
 	var last_tween: Tween = null
@@ -8683,7 +8669,6 @@ func send_card_to_discard(card: card_object, is_opponent: bool) -> void:
 	# Reel In, Nightly Garbage Run, Revive...) and benched again was "Knocked Out" at the next KO check - Margot's
 	# Slowpoke fainting on the bench after her Zubat's Ram. Leaving play wipes damage. (The Buzzap path re-sets 0.)
 	if card.metadata.get("supertype", "") == "Pokémon" and card.current_hp != card.get_max_hp():
-		print("ISSUE #404 FIX ACTIVE: ", card.metadata.get("name", ""), " HP reset ", card.current_hp, " -> ", card.get_max_hp(), " as it goes to the discard pile")
 		card.max_hp_override = 0
 		card.current_hp = card.get_max_hp()
 	
@@ -8888,7 +8873,6 @@ func player_end_turn_checks() -> void:
 	# ISSUE #571: the match log gets a line for the player ending their turn - logged before opponents_turn_active
 	# flips, so it sits in the player's half of the round (a turn where nothing was done used to leave no trace).
 	if not opponents_turn_active:
-		print("ISSUE #571 FIX ACTIVE: 'You ended your turn' logged")
 		_log_match_message("You ended your turn")
 	opponent_blocker.visible = true
 	opponents_turn_active = true
@@ -9457,7 +9441,6 @@ func perform_evolution(is_opponent: bool, defer_after: bool = false) -> void:
 	var _side_active = opponent_active_pokemon if is_opponent else player_active_pokemon
 	var _side_bench = opponent_bench if is_opponent else player_bench
 	if target_card == evo_card or (target_card != _side_active and target_card not in _side_bench):
-		push_error("ISSUE #414 FIX ACTIVE: perform_evolution refused - " + str(target_card.metadata.get("name", "")) + " is not in play")
 		return
 
 	# Calculate damage taken on the pre-evolution to carry over.
@@ -10201,7 +10184,6 @@ func get_energy_units(energy_card: card_object) -> Array:
 		if nm in SINGLE_UNIT_MULTI_TYPE_ENERGY or "Basic" in energy_card.metadata.get("subtypes", []):
 			if not _issue525_logged:
 				_issue525_logged = true
-				print("ISSUE #399 FIX ACTIVE: ", nm, " counts as ONE Energy of ", provided)
 			return [provided]
 	var units: Array = []
 	for t in provided:
@@ -10576,7 +10558,6 @@ func perform_attack(attack_index: int) -> void:
 		await show_message(unusable_reason.to_upper())
 		hide_attack_buttons()
 		opponent_blocker.visible = false   # ISSUE #387: the turn goes on - don't leave input blocked
-		print("ISSUE #387 FIX ACTIVE: refused attack, input blocker cleared")
 		return
 
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_attack_sound)
@@ -11138,7 +11119,6 @@ func show_self_damage_modifiers(pokemon: card_object, damage: int, is_opponent: 
 		mods.append("DEFENDER -" + str(reduction))
 	if mods.is_empty() or get_pokemon_screen_location(pokemon).is_empty():
 		return
-	print("ISSUE #395 FIX ACTIVE: self-damage modifiers on ", pokemon.metadata.get("name", ""), " ", mods)
 	for m in mods:
 		float_label_over(pokemon, m, Color.WHITE, is_opponent)
 		await get_tree().create_timer(GameState.match_time(0.5)).timeout
@@ -11324,7 +11304,6 @@ func _handle_knockout(pokemon: card_object, is_opponent: bool) -> bool:
 		update_discard_pile_display(is_opponent)
 		display_pokemon(is_opponent)
 		if card_fx != null: card_fx.end_ko(pokemon)
-		print("ISSUE #394 FIX ACTIVE: Buzzap knockout - attachments discarded, Electrode stays in play for now")
 		cpu_ai.invalidate_cpu_evaluation()
 		return true
 	
@@ -11597,7 +11576,6 @@ func handle_post_knockout(is_opponent: bool) -> void:
 		display_active_pokemon_energies(false)
 		display_active_pokemon_energies(true)
 		opponent_blocker.visible = ko_restore_blocker
-		print("ISSUE #394 FIX ACTIVE: new Active chosen, input blocker restored to ", ko_restore_blocker)
 	
 	# Update Ditto Transform after new active is set
 	powers_and_bodies.update_ditto_transform(is_opponent)
@@ -12818,7 +12796,6 @@ func handle_action_evolution() -> void:
 	# it vanished from the game.
 	if evo_card == null or target_card == null or target_card == evo_card \
 			or target_card not in get_valid_evolution_targets(evo_card, false):
-		print("ISSUE #414 FIX ACTIVE: evolve refused - target ", target_card.metadata.get("name", "") if target_card != null else "none", " is not a legal Pokemon in play")
 		SoundManagerScript.play_sfx(SoundManagerScript.SFX_minus_select)
 		if evolution_mode_active and evo_card != null:
 			selected_card_for_action = null
@@ -13164,13 +13141,11 @@ func cancel_button_pressed_hide_selection_mode() -> void:
 		var who_starts: bool = won_toss
 		if not tutorial.forces_opponent_first() and not _should_bail():
 			if won_toss:
-				print("ISSUE #556 FIX ACTIVE: player won the toss - choosing first or second")
 				who_starts = await pick_yes_no("You won the coin toss!\nDo you want to go first or second?", "First", "Second")
 			else:
 				var cpu_first: bool = cpu_ai.cpu_choose_go_first()
 				who_starts = not cpu_first
 				# ISSUE #559: no extra "Opponent won the coin toss..." line - straight to who is going first.
-				print("ISSUE #559 FIX ACTIVE: CPU's first/second choice goes straight to the turn message")
 			if _should_bail(): return
 
 		if who_starts:
@@ -13291,7 +13266,6 @@ func _add_preview_under_row(pokemon: card_object) -> void:
 			base = fd.custom_minimum_size / 1.5
 	if base == Vector2.ZERO:
 		return
-	print("ISSUE #440 FIX ACTIVE: preview shows ", under.size(), " card(s) underneath ", pokemon.uid)
 
 	var column := VBoxContainer.new()
 	column.size_flags_vertical = Control.SIZE_SHRINK_END
@@ -13744,7 +13718,7 @@ func _refresh_multi_pick_numbers() -> void:
 		if ui != null:
 			add_pick_number_label(ui, i + 1)
 	if not trainer_discard_selected.is_empty():
-		print("ISSUE #473 FIX ACTIVE: numbered ", trainer_discard_selected.size(), " pick(s)")
+		pass
 
 
 func refresh_multi_select_labels() -> void:
@@ -13913,7 +13887,6 @@ func nav_input_settling() -> bool:
 	var busy: bool = player_turn_start_running or animation_blocker.visible or _anim_in_flight 		or Time.get_ticks_msec() - _last_anim_busy_ms < INPUT_SETTLE_MS
 	if busy and Time.get_ticks_msec() - _issue465_logged_ms > 1000:
 		_issue465_logged_ms = Time.get_ticks_msec()
-		print("ISSUE #465 FIX ACTIVE: board input held (turn start ", player_turn_start_running, ", anim ", animation_blocker.visible or _anim_in_flight, ")")
 	return busy
 
 
@@ -13927,7 +13900,6 @@ func _process(_delta: float) -> void:
 	# as a triangle, so swap it back to the Delta Species δ wherever it lands.
 	if header_label != null and String(header_label.text).contains("Δ"):
 		header_label.text = String(header_label.text).replace("Δ", "δ")
-		print("ISSUE #553 FIX ACTIVE: header delta restored to δ")
 	# DEV: hold Ctrl to see the opponent's hand + Prize cards. Polled (not an input event) so it works at any moment —
 	# the CPU's turn, message boxes, input blockers, card previews — and alt-tab can't strand it.
 	if DebugMode.is_enabled() and GameState.autotest == null:
@@ -13956,7 +13928,6 @@ func _refresh_card_zoom() -> void:
 		# ISSUE #547: the Stadium is a plain TextureRect, not a CardDisplay, so the hit test never saw it.
 		var st := _hovered_stadium_image()
 		if st != null and not _stadium_zoomed:
-			print("ISSUE #547 FIX ACTIVE: Shift preview on the stadium")
 			_stadium_zoomed = true
 			_open_card_zoom(st, str(current_stadium_card.uid))
 		return
@@ -14356,10 +14327,9 @@ func _input(event: InputEvent) -> void:
 				# ISSUE #509: a multi-pick keeps its picks - a right-click only un-picks the card under it.
 				var picked := _selected_card_under_mouse()
 				if picked != null:
-					print("ISSUE #509 FIX ACTIVE: right-click un-picked ", picked.metadata.get("name", ""))
 					_handle_card_click(picked)
 				else:
-					print("ISSUE #509 FIX ACTIVE: right-click on nothing kept the multi-select picks")
+					pass
 			else:
 				clear_current_action_selection()
 			get_viewport().set_input_as_handled()
@@ -14399,7 +14369,6 @@ func _input(event: InputEvent) -> void:
 			# ISSUE #509: ...but only for a one-card pick. A pick-several screen keeps its picks on a
 			# blank click; un-pick a card by clicking it (left or right).
 			if _multi_select_in_progress():
-				print("ISSUE #509 FIX ACTIVE: blank click kept the multi-select picks")
 				return
 			clear_current_action_selection()
 

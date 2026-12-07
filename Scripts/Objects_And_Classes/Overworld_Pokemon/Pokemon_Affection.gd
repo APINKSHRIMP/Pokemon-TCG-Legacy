@@ -226,7 +226,7 @@ static func add(species_key: String, amount: int) -> int:
 		if species_key == GameState.get_follower():
 			changes["level_up"] = lvl
 		else:
-			print("ISSUE #504 FIX ACTIVE: ", species_key, " reached affection level ", lvl, " at home - no message")
+			pass
 		changes["pet_free"] = true
 	GameState.set_pokemon_flag_values(species_key, changes)
 	return p

@@ -1294,7 +1294,6 @@ func set_body_text(text: String, max_font_size: int = -1, retype: bool = true) -
 	# Delta Species δ back (the system font fallback draws it).
 	if text.contains("Δ"):
 		text = text.replace("Δ", "δ")
-		print("ISSUE #553 FIX ACTIVE: upper-cased delta restored to δ in a message")
 	_body_text = text
 	_body_ceiling = max_font_size
 

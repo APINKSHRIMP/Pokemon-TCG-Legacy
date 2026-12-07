@@ -120,7 +120,6 @@ func _play_entrance() -> void:
 	# Then the cards: out from behind each box, left to right, fading in as they go.
 	# ISSUE #443: each fan deals the moment ITS deck lands, overlapping the next
 	# deck's flight, so there is no pause after the last deck.
-	print("ISSUE #443 FIX ACTIVE: per-deck card deal, decks=", _groups.size())
 	var armed_at: float = DIM_FADE_TIME
 	for f in _cards.size():
 		var fan: Array = _cards[f]
@@ -268,7 +267,6 @@ func _input(event: InputEvent) -> void:
 		if event.keycode == KEY_A: dir = Vector2i.LEFT
 		elif event.keycode == KEY_D: dir = Vector2i.RIGHT
 	if dir.x != 0:
-		print("ISSUE #460 FIX ACTIVE: deck choice nav ", dir.x)
 		_set_hovered(wrapi(_hovered + dir.x, 0, _groups.size()) if _hovered >= 0 else (0 if dir.x > 0 else _groups.size() - 1))
 	elif UIInput.is_accept(event):
 		if _hovered >= 0:

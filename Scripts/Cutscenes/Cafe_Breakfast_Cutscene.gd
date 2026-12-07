@@ -424,7 +424,6 @@ static func block_cafe_door(target_scene: String) -> bool:
 		return false
 	for child in container.get_children():
 		if child.is_in_group("opponents") and child.opponent_name == ELLIE_NAME:
-			print("ISSUE #477 FIX ACTIVE: café door blocked - Ellie calls the player back")
 			MapManager.current_opponent = child
 			child.pause_and_face(child.global_position + Vector2.UP * 10.0)
 			if child.animated_sprite.sprite_frames != null and child.animated_sprite.sprite_frames.has_animation("idle_up"):
@@ -539,7 +538,6 @@ func _play_opening() -> void:
 	# ISSUE #476: Alexander looks down at the player (sat below him) for his line.
 	if _alex != null and is_instance_valid(_alex):
 		_alex.face("down")
-	print("ISSUE #476 FIX ACTIVE: Alexander faces the player, Olly looks up at Ellie")
 	await say(_sp_alex, OPEN_ALEX_1)
 	await say_all(_sp_ellie, OPEN_ELLIE_2)
 	if with_olly:
@@ -712,7 +710,6 @@ func _play_after_alex() -> void:
 	await fade_in_door.finished
 	# ISSUE #479: an awkward moment while she's in there, then she comes back out.
 	await wait(ELLIE_INSIDE_TIME * 0.5)
-	print("ISSUE #479 FIX ACTIVE: Alexander's small talk while Ellie pays")
 	await say(_sp_alex, ALEX_WHILE_ELLIE_INSIDE)
 	close_box()
 	await wait(ELLIE_INSIDE_TIME * 0.5)
@@ -751,7 +748,6 @@ func _play_after_alex() -> void:
 	var watch := func() -> void:
 		await wait(PLAYER_WATCH_LEAVE_DELAY)
 		if is_inside_tree():
-			print("ISSUE #480 FIX ACTIVE: player turns to watch Ellie and Alexander leave")
 			player_face("left")
 	watch.call()
 	await wait(0.05)

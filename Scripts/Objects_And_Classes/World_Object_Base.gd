@@ -141,7 +141,6 @@ func _start_battle_hold() -> void:
 	if direction_timer != null:
 		direction_timer.stop()
 	set_process(true)
-	print("ISSUE #474 FIX ACTIVE: ", name, " held facing the player after the battle")
 
 
 func _process(delta: float) -> void:
@@ -160,7 +159,6 @@ func _process(delta: float) -> void:
 		return
 	_battle_hold = false
 	set_process(false)
-	print("ISSUE #483 FIX ACTIVE: ", name, " released from the post-battle hold after ", snappedf(_battle_hold_t, 0.1), "s")
 	resume_movement()
 
 

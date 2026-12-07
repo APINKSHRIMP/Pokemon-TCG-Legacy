@@ -109,7 +109,6 @@ static func attach(host: Node, target: Node2D, species: String,
 	glow.top_level = true
 	host.add_child(glow)
 	glow.global_position = glow._follow_point() + glow._offset_now()
-	print("ISSUE #415 FIX ACTIVE: ", species, " glow centred on its drawn art (sprite centered=", (target as Sprite2D).centered if target is Sprite2D else true, ")")
 	# Somewhere in the middle of the breath, so two of them side by side are not in step.
 	glow._pulse = randf() * PULSE_PERIOD
 	return glow

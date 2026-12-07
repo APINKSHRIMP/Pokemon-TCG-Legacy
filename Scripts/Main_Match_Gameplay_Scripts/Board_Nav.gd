@@ -615,7 +615,6 @@ func handle_input(event: InputEvent) -> bool:
 	if not answers_at_once and not _ring_showing() \
 			and (UIInput.is_accept(event) or UIInput.is_hand_jump(event) or UIInput.is_end_turn_jump(event) \
 				or UIInput.is_attack_jump(event)):
-		print("ISSUE #419 FIX ACTIVE: first key press only shows the cursor (nothing activated)")
 		if UIInput.is_hand_jump(event) and mode == "board":
 			_focus_key = "hand"
 			_mode = mode
@@ -717,7 +716,6 @@ func _on_cancel(event: InputEvent, mode: String) -> bool:
 			# ISSUE #472: pad B IS Done there (the user asked for it - B is "finished" on a controller).
 			if main.bench_setup_phase_active:
 				if event is InputEventJoypadButton and main.cancel_button.visible and not main.cancel_button.disabled:
-					print("ISSUE #472 FIX ACTIVE: pad B pressed bench-setup Done")
 					main.cancel_button.pressed.emit()
 					return true
 				return not _is_escape(event)
@@ -861,13 +859,11 @@ func _process(_delta: float) -> void:
 ## redraw carried over) is cleared - only the cursor's own pulse is left.
 func _drop_mouse_selection() -> void:
 	if hand_drag != null and hand_drag.bar_selected != null:
-		print("ISSUE #420 FIX ACTIVE: cursor up - mouse-picked ", hand_drag.bar_selected.metadata.get("name", ""), " put down")
 		hand_drag.clear_bar_selection()
 	if _mode_now() != "board" or main.player_hand_container == null:
 		return
 	for child in main.player_hand_container.get_children():
 		if child is CardDisplay and (child as CardDisplay).is_selected:
-			print("ISSUE #420 FIX ACTIVE: stale selected hand card cleared")
 			(child as CardDisplay).set_selected(false)
 
 
@@ -900,7 +896,6 @@ func preview_step(dir: Vector2i) -> void:
 			break
 		next = after
 		guard += 1
-	print("ISSUE #463 FIX ACTIVE: preview cursor ", dir, " -> ", targets[next]["key"])
 	_preview_moved = true
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 	_focus_key = targets[next]["key"]

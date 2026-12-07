@@ -133,6 +133,9 @@ var current_bot: Node = null
 var match_index := -1
 var match_seed := 0
 var match_done := false
+## 2026-12-07: a director (QA_Director) has handed the match to a person - the stall / time / turn watchdogs and the
+## card checks stop, so a player who steps away isn't "soft-locked" and the game isn't shut down under them.
+var handed_over := false
 var match_result := ""
 var match_events: Array = []
 var match_messages: Array = []
@@ -1524,7 +1527,7 @@ func snap_now(tag: String) -> void:
 
 
 func _watch(delta: float) -> void:
-	if match_done or not is_instance_valid(current_main):
+	if match_done or handed_over or not is_instance_valid(current_main):
 		return
 	_drain_errors()
 	var m = current_main

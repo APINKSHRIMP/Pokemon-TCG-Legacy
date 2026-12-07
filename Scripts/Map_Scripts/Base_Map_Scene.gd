@@ -53,9 +53,7 @@ func _sail_arrival() -> void:
 		_player.set_direction("down")
 		_apply_camera_room()
 		GameState.save_current_location(get_scene_path(), _player.position)
-		print("ISSUE #567 FIX ACTIVE: arrived under the Fishing Captain at ", _player.global_position)
 		return
-	push_warning("ISSUE #567: no Fishing Captain on " + get_scene_path().get_file() + " - default spawn kept")
 
 # Fallback spawn (in this scene's local space) when no arrival door matches — a first
 # load or an unknown entering_from. Default: beside the first door in "Door Areas".
@@ -600,7 +598,6 @@ func _input(event: InputEvent) -> void:
 		var wasd := {KEY_W: Vector2i.UP, KEY_S: Vector2i.DOWN, KEY_A: Vector2i.LEFT, KEY_D: Vector2i.RIGHT}
 		var kc: Key = (event as InputEventKey).keycode
 		if wasd.has(kc) and MapManager.handle_message_nav(wasd[kc]):
-			print("ISSUE #501 FIX ACTIVE: WASD moved the message menu/choice ", wasd[kc])
 			get_viewport().set_input_as_handled()
 			return
 

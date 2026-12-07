@@ -202,7 +202,7 @@ static func apply_clock(hours: float, slot: String, interior: bool = false) -> v
 			break
 	var t := clampf(inverse_lerp(float(low[0]), float(high[0]), hours), 0.0, 1.0)
 	if interior:
-		print("ISSUE #488 FIX ACTIVE: interior grade ", GameState.clock_label(hours), " between ", low[1], " and ", high[1])
+		pass
 	var a := _resolved_grade(String(low[1]), interior)
 	var b := _resolved_grade(String(high[1]), interior)
 	var c: Vector3 = (a["curve"] as Vector3).lerp(b["curve"], t)

@@ -694,7 +694,6 @@ func _on_theme_part_pressed(section: String, option: String) -> void:
 	# ISSUE #462: the rebuild freed the focused button, so the next pad press grabbed the first control
 	# (the Controls button). Put the cursor back on the button that was just pressed.
 	if InputDevice.using_nav() and section_buttons.has(section) and section_buttons[section].has(option):
-		print("ISSUE #462 FIX ACTIVE: refocusing theme button ", option, " after rebuild")
 		(section_buttons[section][option] as Control).grab_focus.call_deferred()
 
 
@@ -726,7 +725,7 @@ func _refresh_section(section: String) -> void:
 		var row: Control = section_rows["window_size"]
 		var windowed: bool = String(pending["window_mode"]) == "windowed"
 		if row.visible != windowed:
-			print("ISSUE #416 FIX ACTIVE: window size row ", "shown" if windowed else "hidden", " (", pending["window_mode"], ")")
+			pass
 		row.visible = windowed
 		# The Screen area row is the other half: shown for Fullscreen / Borderless only.
 		if section_rows.has("fullscreen_size"):

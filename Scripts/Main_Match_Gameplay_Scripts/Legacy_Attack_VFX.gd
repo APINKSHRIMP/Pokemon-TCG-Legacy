@@ -346,7 +346,7 @@ func prewarm_uids(uids: Array) -> void:
 	for r in recipes:
 		_prewarm_recipe(r)
 	if _prewarm_queue.size() > before:
-		print("ISSUE #388 FIX ACTIVE: prewarming ", _prewarm_queue.size() - before, " LEGACY attack effect frames/sounds")
+		pass
 	set_process(true)
 
 
@@ -490,8 +490,7 @@ func _load_recipe_now(recipe: Dictionary, mega: bool) -> void:
 			_sfx_stream(one)
 			loaded += 1
 	if loaded > 0:
-		print("ISSUE #524 FIX ACTIVE: loaded ", loaded, " cold effect part(s)/sound(s) up front in ",
-			(Time.get_ticks_usec() - t0) / 1000, " ms")
+		pass
 
 
 func _load_json(file: String) -> Dictionary:
@@ -519,7 +518,6 @@ func set_pending_hits(attacker: card_object, heads: int) -> void:
 	if _pending.is_empty() or _pending["attacker"] != attacker:
 		return
 	_pending["hits"] = maxi(0, heads)
-	print("ISSUE #385 FIX ACTIVE: ", _pending["attack"].get("name", ""), " plays ", heads, " hit(s)")
 
 
 ## ISSUE #396: true when all of the attack's damage goes to a Pokemon the attacker chooses (map "choose").
@@ -652,7 +650,6 @@ func bench_hit(pokemon: card_object, damage: int, from_attack: bool) -> void:
 		var full := recipe_for(pend["attacker"], pend["attack"])
 		if not full.is_empty():
 			_last_play = {"recipe": full, "attacker": pend["attacker"], "turn": main.turn_number}
-			print("ISSUE #396 FIX ACTIVE: '", pend["attack"].get("name", ""), "' plays on chosen ", pokemon.metadata.get("name", "?"))
 			await play(pend["attacker"], pokemon, full, {"damage": damage})
 			return
 	var src: Dictionary = {}
@@ -730,7 +727,6 @@ func play_heal(card: card_object) -> void:
 	recipe.erase("sfx")
 	recipe.erase("_sfx")
 	recipe["_id"] = "heal " + HEAL_RECIPE
-	print("ISSUE #384 FIX ACTIVE: heal effect on ", card.metadata.get("name", "?"))
 	await play(card, card, recipe, {})
 
 
@@ -1374,7 +1370,6 @@ func _toss_landing(ctx: _Ctx) -> void:
 	await get_tree().create_timer(GameState.match_time(TOSS_LAND)).timeout
 	if _bail():
 		return
-	print("ISSUE #487 FIX ACTIVE: Seismic Toss lands - shake + bench jolt")
 	_screen_shake(ctx, TOSS_SHAKE)
 	_sfx_play(TOSS_BANG_CLIP, 0.0, -1.0, HIT_DB, 0.9)
 	var fx = main.card_fx
@@ -1482,7 +1477,6 @@ func _play_attack_cry(ctx: _Ctx, clip: String) -> bool:
 	var db := MOVE_DB + float(spec.get("db", 0.0))
 	var cut := float(spec.get("cut", 0.0))
 	var repeats := int(spec.get("repeats", 1))
-	print("ISSUE #544 FIX ACTIVE: ", clip, " -> ", ctx.attacker.metadata.get("name", ""), "'s own cry on bus ", bus)
 	_cry_burst(ctx, stream, bus, pitch, db, cut, repeats, float(spec.get("gap", 0.2)))
 	return true
 
@@ -1690,7 +1684,7 @@ func _sfx_later(clip: String, delay: float, db: float, pitch: float) -> void:
 ## ISSUE #383: `length` > 0 cuts each repeat to that many seconds (Comet Punch: one punch per head).
 func _sfx_repeat(clip: String, hits: int, pitch: float, db: float, length: float = -1.0, ctx: _Ctx = null) -> void:
 	if length > 0.0:
-		print("ISSUE #383 FIX ACTIVE: ", clip, " x", hits, " cut to ", length, "s each")
+		pass
 	# AUDIT 2026-11-19: a "1hit" clip with a lead-in before its hit (Pin Missile 1hit 0.93 s, Double Slap 1hit
 	# 0.58 s) starts at that hit, so every repeat lands on its reaction hit instead of that late.
 	var from := 0.0
@@ -2328,7 +2322,7 @@ func _card_rect(card: card_object) -> Rect2:
 	if node == null or not is_instance_valid(node) or not node.is_visible_in_tree():
 		node = main.find_card_ui_for_object(card)
 		if node != null and is_instance_valid(node) and node.is_visible_in_tree():
-			print("ISSUE #464 FIX ACTIVE: VFX on ", card.metadata.get("name", "?"), " fell back to its selection-screen copy")
+			pass
 	if node == null or not is_instance_valid(node) or not node.is_visible_in_tree():
 		return Rect2()
 	var sz: Vector2 = node.size * node.get_global_transform().get_scale()

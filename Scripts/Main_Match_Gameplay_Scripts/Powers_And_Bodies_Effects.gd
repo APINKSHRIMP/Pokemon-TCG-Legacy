@@ -960,7 +960,7 @@ func activate_power(pokemon: card_object, ability: Dictionary) -> void:
 		# ISSUE #542: redraw the player's buttons so a once-a-turn Power just used greys out at once.
 		if not main.opponents_turn_active and not main._should_bail():
 			if pokemon != null and pokemon.power_used_this_turn and _is_once_per_turn_power(ability):
-				print("ISSUE #542 FIX ACTIVE: ", ability_name, " used - its button greys out")
+				pass
 			main.display_pokemon(false)
 			main._refresh_action_panels()
 		return
@@ -1242,7 +1242,6 @@ func buzzap_knock_out_and_attach(electrode: card_object, target: card_object, en
 	electrode.set_meta("buzzap_type", energy_type)
 	electrode.current_hp = 0
 	main.display_hp_circles_above_align(electrode, is_opp)
-	print("ISSUE #394 FIX ACTIVE: Buzzap - ", electrode.metadata.get("name", ""), " knocked out, becomes ", energy_type, " Energy for ", target.metadata.get("name", ""))
 	await main.check_all_knockouts()
 	if electrode.has_meta("buzzap_type"):
 		electrode.remove_meta("buzzap_type")
@@ -1909,7 +1908,6 @@ func project_ditto(ditto: card_object, onto: card_object) -> card_object:
 	if _ditto_projection_cache.size() > 64:
 		_ditto_projection_cache.clear()
 	_ditto_projection_cache[key] = [sig, clone]
-	print("ISSUE #440 FIX ACTIVE: CPU projects Ditto as a copy of ", onto.metadata.get("name", ""))
 	return clone
 
 # Called when Ditto leaves play (KO, Scoop Up, Mr. Fuji, etc.) to ensure clean revert
@@ -2743,7 +2741,6 @@ func cpu_phase_activate_powers() -> void:
 				main.display_pokemon(true)
 				main.display_active_pokemon_energies(true)
 				main.cpu_ai.invalidate_cpu_evaluation()
-				print("ISSUE #400 FIX ACTIVE: CPU Gather Fire ", best_source.metadata.get("name", ""), " -> ", charmander.metadata.get("name", ""), ", board redrawn")
 	
 	# Long-Distance Hypnosis (Drowzee): Flip for sleep
 	var drowzee = _find_cpu_pokemon_with_power("Long-Distance Hypnosis")
@@ -3636,7 +3633,6 @@ func animate_prize_deck_swap(is_opponent: bool, prize_idx: int) -> void:
 	var d_pos: Vector2 = deck_icon.global_position
 	var d_size: Vector2 = deck_icon.size
 	slot.modulate.a = 0.0   # the slot is "empty" while its card is in the air
-	print("ISSUE #412 FIX ACTIVE: Prize ", prize_idx + 1, " <-> top of deck flight")
 	await main.animate_card_a_to_b(deck_icon, deck_icon, 0.3, back, p_size, d_size, d_pos, false, p_pos)
 	if main._should_bail(): return
 	await main.animate_card_a_to_b(deck_icon, cont, 0.3, back, d_size, p_size, p_pos, false, d_pos)
@@ -5058,7 +5054,7 @@ func _cpu_type_surplus(p: card_object, energy_type: String) -> int:
 		spare += 1
 	p.attached_energies = saved
 	if spare < by_type:
-		print("ISSUE #400 FIX ACTIVE: ", p.metadata.get("name", ""), " can spare ", spare, " ", energy_type, " (type count said ", by_type, ")")
+		pass
 	return spare
 
 

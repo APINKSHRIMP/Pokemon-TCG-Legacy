@@ -42,7 +42,6 @@ var suspended: bool = false
 
 func set_suspended(on: bool) -> void:
 	suspended = on
-	print("ISSUE #468 FIX ACTIVE: menu cursor ", "suspended" if on else "back")
 	if on:
 		var f: Control = get_viewport().gui_get_focus_owner()
 		if f != null:
@@ -166,7 +165,7 @@ func _on_window_input(event: InputEvent) -> void:
 		if (event as InputEventKey).pressed and not UIInput.is_mouse_companion_key(event as InputEventKey):
 			now = KEYBOARD
 		elif (event as InputEventKey).pressed and not (event as InputEventKey).echo and last == MOUSE:
-			print("ISSUE #418 FIX ACTIVE: ", OS.get_keycode_string((event as InputEventKey).keycode), " kept mouse mode")
+			pass
 	elif event is InputEventJoypadButton:
 		if (event as InputEventJoypadButton).pressed:
 			now = PAD
@@ -203,7 +202,6 @@ func _input(event: InputEvent) -> void:
 		return
 	var target := _grid_step(f, dir)
 	if target != null:
-		print("ISSUE #452 FIX ACTIVE: grid step ", dir, " -> ", target.name)
 		target.grab_focus()
 		get_viewport().set_input_as_handled()
 		return
@@ -229,7 +227,7 @@ func _swallow_stick_drift(event: InputEvent) -> void:
 	if root == null or _is_match(root) or not root.is_ancestor_of(f):
 		return
 	if absf((event as InputEventJoypadMotion).axis_value) >= 0.5:
-		print("ISSUE #461 FIX ACTIVE: swallowed stick axis ", (event as InputEventJoypadMotion).axis, " drift ", snappedf((event as InputEventJoypadMotion).axis_value, 0.01))
+		pass
 	get_viewport().set_input_as_handled()
 
 
@@ -468,7 +466,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			# cursor to some other primary-styled button instead. Else the old main-action pick.
 			var main_btn: Control = _save_like_button()
 			if main_btn != null:
-				print("ISSUE #485 FIX ACTIVE: Start -> save-like button ", main_btn.name)
+				pass
 			else:
 				main_btn = _primary_action_button()
 			if main_btn != null:

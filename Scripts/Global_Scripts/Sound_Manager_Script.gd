@@ -579,7 +579,6 @@ var hold_world_bgm: bool = false
 
 func play_bgm(path: String, loop: bool = true) -> void:
 	if hold_world_bgm and path == BGM_COIN_MODE:
-		print("ISSUE #467 FIX ACTIVE: menu track skipped, the overworld BGM plays on")
 		return
 	# A new track always wins over a fade_out_bgm() still on its way down: one player, no overlap.
 	if _stop_when_faded:
@@ -615,7 +614,6 @@ func play_menu_family_bgm() -> bool:
 	var host: Node = GameState.menu_overlay_host
 	if host == null or not is_instance_valid(host):
 		return false
-	print("ISSUE #446 FIX ACTIVE: shared menu BGM (", _current_bgm_path == menu_bgm(), " already on)")
 	play_bgm(menu_bgm())
 	return true
 

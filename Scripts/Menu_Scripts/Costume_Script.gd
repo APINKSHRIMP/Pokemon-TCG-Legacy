@@ -524,7 +524,6 @@ func _apply_selected_animation(rect: Control) -> void:
 	ring.size = rect.size + Vector2(inset, inset) * 2.0
 	UIKit.strengthen_ring(ring)   # ISSUE #451
 	rect.set_meta("select_ring", ring)
-	print("ISSUE #450 FIX ACTIVE: ring round the picked costume's box")
 
 	# 3D COSTUMES (user, 2026-11-30): instead of the grow/shrink pulse the picked costume spins on
 	# the spot as a thin cut-out - the same art mirrored on the back, a thin edge in its own darkened

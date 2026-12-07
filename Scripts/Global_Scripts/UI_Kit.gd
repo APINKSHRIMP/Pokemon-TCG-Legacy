@@ -800,7 +800,7 @@ static func make_damage_counters(current_hp: int, max_hp: int, bench: bool = fal
 	var bonus_blocks: int = clampi(int(floor(float(maxi(bonus_hp, 0)) / 10.0)), 0, total)
 	row.set_meta(HP_BONUS_META, bonus_blocks)
 	if bonus_blocks > 0:
-		print("ISSUE #548 FIX ACTIVE: ", bonus_blocks, " bonus HP block(s) tinted")
+		pass
 
 	for i in total:
 		var block := HPPip.new()
@@ -845,8 +845,8 @@ static func paint_hp_block(block: Panel, i: int, total: int, is_damaged: bool, b
 ## ISSUE #548 / 2026-12-04 -- TWEAKABLE: the HP and damage-counter circles. HP left is the tint at
 ## HP_GLASS_ALPHA with a rim at HP_GLASS_RIM_ALPHA; bonus HP (Rocket's Hideout, Energy Root...) uses its own
 ## cyan tint the same way. A damage counter is DMG_FILL, fully opaque, with a darker DMG_RIM.
-const HP_FILL := Color("98DDAB")         # pale green, a touch of saturation
-const HP_BONUS_FILL := Color("9FDCD5")   # pale cyan for effect-granted HP
+const HP_FILL := Color("90E09E")         # pale green, a touch of saturation (2026-12-07: a little greener, was 98DDAB)
+const HP_BONUS_FILL := Color("9AD3E8")   # pale cyan-blue for effect-granted HP (2026-12-07: a little bluer, was 9FDCD5)
 const HP_GLASS_ALPHA := 0.26
 const HP_GLASS_RIM_ALPHA := 0.75
 const HP_RIM_FRAC := 0.075              # rim thickness as a share of the circle's diameter (1.5px on an Active)
@@ -1504,7 +1504,6 @@ static func focus_and_reveal(c: Control) -> void:
 			(p as ScrollContainer).ensure_control_visible(c)
 			break
 		p = p.get_parent()
-	print("ISSUE #453 FIX ACTIVE: opened on the current pick ", c.name)
 
 
 static func _follow_focus_above(c: Control) -> void:
@@ -1525,7 +1524,6 @@ static func _nav_tile_input(event: InputEvent, c: Control) -> void:
 	elif UIInput.is_secondary(event):
 		if event is InputEventKey and (event as InputEventKey).keycode == KEY_DELETE \
 				and not c.has_meta(NAV_DELETE_META):
-			print("ISSUE #530 FIX ACTIVE: Delete left for the debug menu on ", c.name)
 			return
 		c.accept_event()
 		synth_click(c, MOUSE_BUTTON_RIGHT)

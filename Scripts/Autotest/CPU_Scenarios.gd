@@ -1011,3 +1011,147 @@ func sc_lookahead_retreat_veto_581() -> void:
 	var why: String = ai._cpu_stay_and_fight_reason(ev, la.get("best")) if la.get("best") != null else "no lookahead pick"
 	check("Lookahead's retreat into Energy-less Spinarak is vetoed (Snubbull stays to Lick)", why != "" or nm(la.get("best")) == "Snubbull", "%s / %s" % [nm(la.get("best")), why])
 	CpuWeights.cheat_cards = saved_fs
+
+
+# ═══ QA retest 2026-12-07: CPU rows proven headless ════════════════════════════════════════════════════════════════════
+# ISSUE #398: hand-replacing draws (Oak) wait until the hand is used, not first thing.
+func sc_qa398_oak_held_early() -> void:
+	cpu_active(mon("base1-46", ["base1-98"]))
+	foe(mon("base1-52", ["base1-97"]))
+	hand(["base1-88", "base1-98", "base1-58", "base1-94"])
+	deck(["base1-99"], "base1-99", 30)
+	ai.cpu_trainer_phase = "early"
+	var s: float = ai.cpu_score_trainer_for_play(find(m.opponent_hand, "Professor Oak"))
+	check("#398 Oak with Energy + a Basic still to play, early phase -> held", s <= ai.CPU_TRAINER_PLAY_THRESHOLD, "score %d" % s)
+
+# ISSUE #413: PlusPower waits for the late phase (after evolving / Energy / retreat).
+func sc_qa413_pluspower_late_only() -> void:
+	cpu_active(mon("base1-46", ["base1-98", "base1-97"]))
+	foe(mon("base1-52", ["base1-97"], 10))   # Machop 40 HP, Ember 30 -> PlusPower makes the KO
+	hand(["base1-84"])
+	deck(["base1-99"])
+	var pp := find(m.opponent_hand, "PlusPower")
+	ai.cpu_trainer_phase = "early"
+	var early: float = ai.cpu_score_trainer_for_play(pp)
+	ai.cpu_trainer_phase = "late"
+	var late: float = ai.cpu_score_trainer_for_play(pp)
+	check("#413 PlusPower held early, played late", early <= ai.CPU_TRAINER_PLAY_THRESHOLD and late > ai.CPU_TRAINER_PLAY_THRESHOLD, "early %d late %d" % [early, late])
+
+# ISSUE #400: a type 'surplus' must keep every usable attack usable (Colorless part counted).
+func sc_qa400_type_surplus_keeps_attack() -> void:
+	var two := cpu_active(mon("base1-46", ["base1-98", "base1-98"]))   # Ember [R][C] paid by 2 Fire
+	foe(mon("base1-52"))
+	var s2: int = m.powers_and_bodies._cpu_type_surplus(two, "Fire")
+	_reset()
+	var three := cpu_active(mon("base1-46", ["base1-98", "base1-98", "base1-98"]))
+	foe(mon("base1-52"))
+	var s3: int = m.powers_and_bodies._cpu_type_surplus(three, "Fire")
+	check("#400 Charmander 2 Fire -> 0 spare (Ember needs both); 3 Fire -> 1 spare", s2 == 0 and s3 == 1, "2F=%d 3F=%d" % [s2, s3])
+
+# ISSUE #402: Potion / Full Heal Energy aren't attached when nothing needs them and a useful basic is held.
+func sc_qa402_utility_energy_vs_basic() -> void:
+	cpu_active(mon("base1-46"))
+	foe(mon("base1-52"))
+	hand(["base5-82", "base1-98"])
+	deck(["base1-97"])
+	var b := best_attach()
+	_reset()
+	cpu_active(mon("base1-46"))
+	foe(mon("base1-52"))
+	hand(["base5-81", "base1-98"])
+	deck(["base1-97"])
+	var b2 := best_attach()
+	check("#402 undamaged, no status, Fire in hand -> Fire over Potion Energy and over Full Heal Energy", nm(b["energy"]) == "Fire Energy" and nm(b2["energy"]) == "Fire Energy", "%s / %s" % [nm(b["energy"]), nm(b2["energy"])])
+
+# ISSUE #411: Mewtwo walled by Mr. Mime's Invisible Wall retreats into something that can do damage.
+func sc_qa411_walled_retreats() -> void:
+	cpu_active(mon("basep-3", ["base1-101", "base1-101"]))   # Psyburn 40 -> 0 through Invisible Wall
+	var pika := cpu_bench(mon("base1-58", ["base1-100"]))     # Gnaw 10 gets through
+	foe(mon("base2-6", ["base1-101"]))
+	hand([])
+	deck(["base1-97"])
+	var tgt = ai._cpu_walled_retreat_target()
+	var ev: Dictionary = ai.build_cpu_evaluation()
+	var go: bool = ai.evaluate_retreat_reasons(ev) and ai.is_retreat_cost_worthwhile(ev)
+	check("#411 walled Mewtwo -> retreat into Pikachu", tgt == pika and go, "target %s, retreat %s" % [nm(tgt), go])
+
+# ISSUE #455: Lure only when the Benched Pokemon is a better target.
+func sc_qa455_lure_only_when_better() -> void:
+	# Lure does no damage, so a Bench Pokemon is only a better Defending Pokemon if it gets stranded there
+	# (can't attack, costly to retreat) while the current one is a live attacker - or the reverse = pointless.
+	var nine := cpu_active(mon("base1-12", ["base1-98", "base1-98"]))
+	foe(mon("base1-3"))                                   # Chansey, no Energy: already stranded
+	foe_bench(mon("base1-58", ["base1-100"]))             # Pikachu, can Gnaw
+	var bad: float = ai.cpu_gust_gain(nine, 0)
+	_reset()
+	nine = cpu_active(mon("base1-12", ["base1-98", "base1-98"]))
+	foe(mon("base1-58", ["base1-100"]))                   # live attacker Active
+	foe_bench(mon("base1-3"))                             # Chansey, no Energy, Retreat 1 -> stranded if dragged up
+	var good: float = ai.cpu_gust_gain(nine, 0)
+	check("#455 Lure gain: stranded foe already Active -> <= min (skip); stranded foe on the Bench -> > min (use)", bad <= ai.GUST_MIN_GAIN and good > ai.GUST_MIN_GAIN, "bad %.0f good %.0f" % [bad, good])
+
+# ISSUE #486: Energy Retrieval for one unneeded Energy while holding one we need -> held.
+func sc_qa486_energy_retrieval_trade() -> void:
+	cpu_active(mon("base1-46", ["base1-98"]))   # Charmander needs 1 more for Ember
+	foe(mon("base1-52"))
+	hand(["base1-81", "base1-98"])
+	m.opponent_discard_pile = cards(["base1-99"])
+	deck(["base1-97"])
+	var s: float = ai.cpu_score_trainer_for_play(find(m.opponent_hand, "Energy Retrieval"))
+	check("#486 ER: discard the Fire we need for one Grass we don't -> held", s <= ai.CPU_TRAINER_PLAY_THRESHOLD, "score %d" % s)
+
+# ISSUE #506: Team Magma Belt is worthless on a Pokemon with no Evolution in the deck.
+func sc_qa506_belt_needs_evolution() -> void:
+	cpu_active(mon("ex4-9", ["base1-98"]))       # Team Magma's Groudon - never evolves
+	foe(mon("base1-52"))
+	hand(["ex4-81"])
+	deck(["base1-97"])
+	var none: float = ai._cpu_score_ex4_belt("Team Magma")
+	_reset()
+	cpu_active(mon("ex4-9", ["base1-98"]))
+	cpu_bench(mon("ex4-64"))                     # Team Magma's Numel, Camerupt in the deck
+	foe(mon("base1-52"))
+	hand(["ex4-81"])
+	deck(["ex4-19"])
+	var some: float = ai._cpu_score_ex4_belt("Team Magma")
+	check("#506 Belt: only Groudon -> not played; Numel + Camerupt in deck -> playable", none <= ai.CPU_TRAINER_PLAY_THRESHOLD and some > ai.CPU_TRAINER_PLAY_THRESHOLD, "groudon %d numel %d" % [none, some])
+
+# ISSUE #508: Steven's Advice for 1-2 cards is held unless losing / empty hand / KO risk.
+func sc_qa508_steven_held() -> void:
+	cpu_active(mon("base1-46", ["base1-98"]))
+	foe(mon("base1-52"))                          # 1 Pokemon -> draws 1
+	hand(["ex5-92", "base1-98", "base1-94"])
+	deck(["base1-97"], "base1-97", 30)
+	m.turn_number = 2
+	var s1: float = ai.cpu_score_trainer_for_play(find(m.opponent_hand, "Steven's Advice"))
+	_reset()
+	cpu_active(mon("base1-46", ["base1-98"]))
+	foe(mon("base1-52"))
+	foe_bench(mon("base1-58"))                    # 2 Pokemon -> draws 2, and the CPU is 3 Prizes behind
+	hand(["ex5-92", "base1-98", "base1-94"])
+	deck(["base1-97"], "base1-97", 30)
+	_prizes("player_", 3)
+	var s2: float = ai.cpu_score_trainer_for_play(find(m.opponent_hand, "Steven's Advice"))
+	check("#508 Steven for 1 card early -> held; for 2 while 3 Prizes behind -> played", s1 <= ai.CPU_TRAINER_PLAY_THRESHOLD and s2 > ai.CPU_TRAINER_PLAY_THRESHOLD, "1 card %d / 2 cards losing %d" % [s1, s2])
+
+# ISSUE #519: Foul Odor (confuses Gloom too) counts as self-harm; Poisonpowder doesn't.
+func sc_qa519_self_harm() -> void:
+	var gloom := cpu_active(mon("base2-37", ["base1-99", "base1-99"]))
+	var atks: Array = gloom.metadata.get("attacks", [])
+	var harm := {}
+	for a in atks:
+		harm[a.get("name", "")] = ai._cpu_attack_self_harm(a, gloom)
+	var foe_p := foe(mon("ex4-25", [], 40))     # Carvanha on 10 HP, Poisoned
+	foe_p.is_poisoned = true
+	foe_p.poison_damage = 10
+	var dies: bool = ai.status_damage_before_next_attack(foe_p, false) >= foe_p.current_hp
+	check("#519 Foul Odor = self-harm, Poisonpowder not; poisoned 10 HP Carvanha dies anyway", bool(harm.get("Foul Odor", false)) and not bool(harm.get("Poisonpowder", true)) and dies, "%s dies %s" % [str(harm), dies])
+
+# ISSUE #523: a doomed Beedrill gambles PlusPower on Twineedle for the KO.
+func sc_qa523_pluspower_final_stand() -> void:
+	cpu_active(mon("base1-17", ["base1-99", "base1-99", "base1-99"], 50))   # Beedrill on 30 HP
+	foe(mon("base1-8", ["base1-97", "base1-97", "base1-97", "base1-97"], 30))   # Machamp 70 HP left, Seismic Toss 60
+	hand(["base1-84", "base1-84"])
+	deck(["base1-97"])
+	var s: float = ai._cpu_score_pluspower()
+	check("#523 doomed Beedrill, Twineedle max 60 + 2 PlusPower >= 70 -> gamble (85)", s >= 85.0, "score %d" % s)

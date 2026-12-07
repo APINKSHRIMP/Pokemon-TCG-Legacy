@@ -565,7 +565,6 @@ func _process(delta: float) -> void:
 		return
 	if not _pad_scroll_logged:
 		_pad_scroll_logged = true
-		print("ISSUE #484 FIX ACTIVE: pad scrolling the match log, dir ", signf(v))
 	_pad_scroll_carry += v * PAD_SCROLL_SPEED * delta
 	var whole := int(_pad_scroll_carry)
 	if whole != 0:

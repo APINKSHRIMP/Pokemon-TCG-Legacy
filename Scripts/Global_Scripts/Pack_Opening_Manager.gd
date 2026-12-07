@@ -301,7 +301,6 @@ func _show_pack_counter() -> void:
 	chip.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	chip.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	chip.position.y = PACK_COUNTER_TOP
-	print("ISSUE #527 FIX ACTIVE: pack counter ", _pack_number, "/", _pack_total)
 
 
 func _on_summary_dismissed() -> void:

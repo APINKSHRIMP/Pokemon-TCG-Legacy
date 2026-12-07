@@ -1,0 +1,2922 @@
+{
+	"448": {
+		"title": "Pause menu: two-column D-pad navigation",
+		"covers": [
+			448
+		],
+		"setup": {
+			"kind": "overworld",
+			"map": "Celeste_Harbour",
+			"pos": [
+				1000,
+				900
+			],
+			"facing": "down"
+		},
+		"steps": [
+			{
+				"pad": "START"
+			},
+			{
+				"wait": 1.2
+			},
+			{
+				"until": "focus() != ''",
+				"timeout": 3,
+				"label": "menu opens with a focused tile"
+			},
+			{
+				"expect": "focus() == 'deck_mode_background'",
+				"show": "focus()",
+				"label": "opens on Cards & Deck"
+			},
+			{
+				"pad": "DOWN"
+			},
+			{
+				"expect": "focus() == 'options_mode_background'",
+				"show": "focus()",
+				"label": "down -> Options"
+			},
+			{
+				"pad": "DOWN"
+			},
+			{
+				"expect": "focus() == 'map_mode_background'",
+				"show": "focus()",
+				"label": "down -> Close"
+			},
+			{
+				"pad": "DOWN"
+			},
+			{
+				"expect": "focus() == 'map_mode_background'",
+				"show": "focus()",
+				"label": "down at the bottom stays on Close"
+			},
+			{
+				"pad": "RIGHT"
+			},
+			{
+				"expect": "focus() == 'exit_game_button'",
+				"show": "focus()",
+				"label": "right from Close -> Exit"
+			},
+			{
+				"pad": "UP"
+			},
+			{
+				"expect": "focus() == 'sleeves_mode_background'",
+				"show": "focus()",
+				"label": "up -> Sleeves"
+			},
+			{
+				"pad": "LEFT"
+			},
+			{
+				"expect": "focus() == 'options_mode_background'",
+				"show": "focus()",
+				"label": "left from Sleeves -> Options"
+			},
+			{
+				"pad": "RIGHT"
+			},
+			{
+				"expect": "focus() == 'sleeves_mode_background'",
+				"show": "focus()",
+				"label": "right from Options -> Sleeves"
+			},
+			{
+				"pad": "UP"
+			},
+			{
+				"expect": "focus() == 'coin_case_mode_background'",
+				"show": "focus()",
+				"label": "up -> Coin Case"
+			},
+			{
+				"pad": "LEFT"
+			},
+			{
+				"expect": "focus() == 'deck_mode_background'",
+				"show": "focus()",
+				"label": "left from Coin Case -> Cards & Deck"
+			},
+			{
+				"pad": "RIGHT"
+			},
+			{
+				"expect": "focus() == 'info_mode_background'",
+				"show": "focus()",
+				"label": "right from Cards & Deck -> Info"
+			},
+			{
+				"pad": "DOWN"
+			},
+			{
+				"expect": "focus() == 'costume_mode_background'",
+				"show": "focus()",
+				"label": "down -> Costumes"
+			},
+			{
+				"pad": "LEFT"
+			},
+			{
+				"expect": "focus() == 'deck_mode_background'",
+				"show": "focus()",
+				"label": "left from Costumes -> Cards & Deck"
+			},
+			{
+				"shot": "menu"
+			}
+		]
+	},
+	"446": {
+		"title": "Coin case: pad nav, opens on current coin, grid steps, one menu BGM, DEL works",
+		"covers": [
+			446,
+			449,
+			452,
+			453,
+			530,
+			531
+		],
+		"setup": {
+			"kind": "overworld",
+			"map": "Celeste_Harbour",
+			"pos": [
+				1000,
+				900
+			],
+			"facing": "down"
+		},
+		"steps": [
+			{
+				"until": "bgm() != ''",
+				"timeout": 6,
+				"soft": true
+			},
+			{
+				"note": "bgm()",
+				"label": "map BGM before the menu"
+			},
+			{
+				"pad": "START"
+			},
+			{
+				"wait": 1.2
+			},
+			{
+				"expect": "bgm().begins_with('coin_mode')",
+				"show": "str(bgm_all())",
+				"label": "#446 pause menu plays coin_mode on the global player"
+			},
+			{
+				"pad": "RIGHT"
+			},
+			{
+				"pad": "DOWN"
+			},
+			{
+				"pad": "DOWN"
+			},
+			{
+				"expect": "focus() == 'coin_case_mode_background'",
+				"show": "focus()",
+				"label": "cursor on Coin Case"
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"wait": 2.0
+			},
+			{
+				"until": "submenu() != null and focus() != ''",
+				"timeout": 6,
+				"label": "coin case open with a focused tile"
+			},
+			{
+				"expect": "focus_meta('coin_name') == 'Charizard Red.png'",
+				"show": "focus_meta('coin_name')",
+				"label": "#453 opens on the equipped coin (Charizard Red)"
+			},
+			{
+				"expect": "music().size() == 1 and bgm().begins_with('coin_mode')",
+				"show": "str(music())",
+				"label": "#446 coin case keeps the same single track"
+			},
+			{
+				"call": "set_var(self, '_i0', focus_cell_index())"
+			},
+			{
+				"pad": "RIGHT"
+			},
+			{
+				"expect": "focus_cell_index() == _i0 + 1",
+				"show": "str(focus_cell_index()) + ' from ' + str(_i0)",
+				"label": "#449/#452 D-pad right = next cell"
+			},
+			{
+				"call": "set_var(self, '_i0', focus_cell_index())"
+			},
+			{
+				"pad": "DOWN"
+			},
+			{
+				"expect": "focus_cell_index() == _i0 + focus_grid_columns()",
+				"show": "str(focus_cell_index()) + ' from ' + str(_i0) + ' cols ' + str(focus_grid_columns())",
+				"label": "#452 D-pad down = one whole row"
+			},
+			{
+				"pad": "LEFT"
+			},
+			{
+				"expect": "focus_cell_index() == _i0 + focus_grid_columns() - 1",
+				"show": "str(focus_cell_index())",
+				"label": "#452 D-pad left = previous cell"
+			},
+			{
+				"shot": "coin_case"
+			},
+			{
+				"key": "DELETE"
+			},
+			{
+				"wait": 1.0
+			},
+			{
+				"expect": "debug_open()",
+				"label": "#530/#531 DEL opens the debug/report menu in the coin case"
+			},
+			{
+				"shot": "coin_case_del"
+			},
+			{
+				"key": "DELETE"
+			},
+			{
+				"wait": 0.6
+			},
+			{
+				"pad": "B"
+			},
+			{
+				"wait": 1.2
+			},
+			{
+				"expect": "submenu() == null",
+				"label": "B leaves the coin case"
+			},
+			{
+				"expect": "bgm().begins_with('coin_mode')",
+				"show": "str(bgm_all())",
+				"label": "#446 still the menu track back on the pause menu"
+			},
+			{
+				"pad": "B"
+			},
+			{
+				"wait": 1.5
+			},
+			{
+				"expect": "pause_menu() == null",
+				"label": "B closes the pause menu"
+			},
+			{
+				"expect": "not bgm().begins_with('coin_mode')",
+				"show": "str(bgm_all())",
+				"label": "#446 menu track stops when the menu closes"
+			}
+		],
+		"log_expect": [
+			"ISSUE #452 FIX ACTIVE: grid step",
+			"ISSUE #453 FIX ACTIVE"
+		]
+	},
+	"449s": {
+		"title": "Sleeves + Costumes: pad nav, open on current pick",
+		"covers": [
+			449,
+			452,
+			453,
+			450
+		],
+		"setup": {
+			"kind": "overworld",
+			"map": "Celeste_Harbour",
+			"pos": [
+				1000,
+				900
+			],
+			"facing": "down"
+		},
+		"steps": [
+			{
+				"pad": "START"
+			},
+			{
+				"wait": 1.2
+			},
+			{
+				"pad": "RIGHT"
+			},
+			{
+				"pad": "DOWN",
+				"times": 3
+			},
+			{
+				"expect": "focus() == 'sleeves_mode_background'",
+				"show": "focus()",
+				"label": "cursor on Sleeves"
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"wait": 2.0
+			},
+			{
+				"until": "submenu() != null and focus() != ''",
+				"timeout": 6,
+				"label": "sleeves open with a focused tile"
+			},
+			{
+				"expect": "focus_meta('sleeve_name') == '151_ETB'",
+				"show": "focus_meta('sleeve_name')",
+				"label": "#453 sleeves open on the equipped sleeve"
+			},
+			{
+				"call": "set_var(self, '_i0', focus_cell_index())"
+			},
+			{
+				"pad": "RIGHT"
+			},
+			{
+				"expect": "focus_cell_index() == _i0 + 1",
+				"show": "str(focus_cell_index()) + ' from ' + str(_i0)",
+				"label": "#449/#452 sleeves: right = next cell"
+			},
+			{
+				"shot": "sleeves"
+			},
+			{
+				"pad": "B"
+			},
+			{
+				"wait": 1.2
+			},
+			{
+				"pad": "RIGHT"
+			},
+			{
+				"pad": "DOWN"
+			},
+			{
+				"expect": "focus() == 'costume_mode_background'",
+				"show": "focus()",
+				"label": "cursor on Costumes"
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"wait": 2.0
+			},
+			{
+				"until": "submenu() != null and focus() != ''",
+				"timeout": 6,
+				"label": "costumes open with a focused tile"
+			},
+			{
+				"expect": "focus_meta('sprite_name').to_lower().begins_with('1hilbert')",
+				"show": "focus_meta('sprite_name')",
+				"label": "#453 costumes open on the worn costume"
+			},
+			{
+				"call": "set_var(self, '_i0', focus_cell_index())"
+			},
+			{
+				"pad": "RIGHT"
+			},
+			{
+				"expect": "focus_cell_index() == _i0 + 1",
+				"show": "str(focus_cell_index()) + ' from ' + str(_i0)",
+				"label": "#449/#452 costumes: right = next cell"
+			},
+			{
+				"shot": "costumes"
+			}
+		]
+	},
+	"390": {
+		"title": "Deck builder: opens on first owned card, grid steps, set chip hides, deck rules, Start -> Save",
+		"covers": [
+			390,
+			449,
+			452,
+			453,
+			475,
+			485
+		],
+		"setup": {
+			"kind": "overworld",
+			"map": "Celeste_Harbour",
+			"pos": [
+				1000,
+				900
+			],
+			"facing": "down"
+		},
+		"steps": [
+			{
+				"pad": "START"
+			},
+			{
+				"wait": 1.2
+			},
+			{
+				"expect": "focus() == 'deck_mode_background'",
+				"show": "focus()",
+				"label": "cursor on Cards & Deck"
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"wait": 3.0
+			},
+			{
+				"until": "submenu() != null and grid_cell(focus_node()) != null",
+				"timeout": 12,
+				"label": "deck builder open, cursor in the card grid"
+			},
+			{
+				"wait": 1.0
+			},
+			{
+				"expect": "int(focus_meta('owned')) > 0 or focus_meta('owned') == ''",
+				"show": "focus().get_basename() + ' owned=' + focus_meta('owned') + ' idx=' + str(focus_cell_index())",
+				"label": "#453 opens on an owned card"
+			},
+			{
+				"call": "set_var(self, '_i0', focus_cell_index())"
+			},
+			{
+				"pad": "RIGHT"
+			},
+			{
+				"expect": "focus_cell_index() == _i0 + 1",
+				"show": "str(focus_cell_index()) + ' from ' + str(_i0)",
+				"label": "#449/#452 right = next card slot"
+			},
+			{
+				"call": "set_var(self, '_i0', focus_cell_index())"
+			},
+			{
+				"pad": "DOWN"
+			},
+			{
+				"expect": "focus_cell_index() == _i0 + focus_grid_columns()",
+				"show": "str(focus_cell_index()) + ' from ' + str(_i0) + ' cols ' + str(focus_grid_columns())",
+				"label": "#452 down = one row"
+			},
+			{
+				"expect": "submenu()._collection_chip != null and submenu()._collection_chip.visible",
+				"label": "#390 set chip shows while browsing a set"
+			},
+			{
+				"shot": "deck_browse"
+			},
+			{
+				"expect": "submenu()._get_max_for_card('base1-46', 99) <= 4",
+				"show": "submenu()._get_max_for_card('base1-46', 99)",
+				"label": "#475 max 4 copies of a card even with 99 owned (debug build)"
+			},
+			{
+				"expect": "submenu()._get_max_for_card('base1-46', 2) <= 2",
+				"show": "submenu()._get_max_for_card('base1-46', 2)",
+				"label": "#475 never more copies than owned"
+			},
+			{
+				"expect": "submenu()._deck_save_blocker() != ''",
+				"show": "submenu()._deck_save_blocker()",
+				"label": "#475 an under-60 deck can't be saved"
+			},
+			{
+				"pad": "START"
+			},
+			{
+				"wait": 0.5
+			},
+			{
+				"expect": "focus() == 'deck_save_button'",
+				"show": "focus()",
+				"label": "#485 Start jumps to Save"
+			},
+			{
+				"pad": "START"
+			},
+			{
+				"wait": 1.0
+			},
+			{
+				"expect": "has_text('60 cards required') or has_text('enough cards')",
+				"label": "#485 second Start presses Save (it explains why the empty deck can't save)"
+			},
+			{
+				"shot": "deck_start_save"
+			},
+			{
+				"wait": 2.0
+			},
+			{
+				"click_node": "submenu().search_btn",
+				"label": "click SEARCH"
+			},
+			{
+				"wait": 1.5
+			},
+			{
+				"call": "submenu()._on_search_confirmed({'sets': ['base1']})"
+			},
+			{
+				"until": "submenu().search_active",
+				"timeout": 15,
+				"label": "search results showing"
+			},
+			{
+				"wait": 1.0
+			},
+			{
+				"expect": "submenu()._collection_chip == null or not submenu()._collection_chip.visible",
+				"label": "#390 set chip hidden in search results"
+			},
+			{
+				"shot": "deck_search"
+			}
+		],
+		"log_expect": [
+			"ISSUE #475 FIX ACTIVE",
+			"ISSUE #453 FIX ACTIVE: deck builder opened on its first owned card"
+		]
+	},
+	"416": {
+		"title": "Options: window size row only in Windowed, 1920x1080 offered, stick drift, theme picker",
+		"covers": [
+			416,
+			456,
+			461,
+			462
+		],
+		"setup": {
+			"kind": "overworld",
+			"map": "Celeste_Harbour",
+			"pos": [
+				1000,
+				900
+			],
+			"facing": "down"
+		},
+		"steps": [
+			{
+				"pad": "START"
+			},
+			{
+				"wait": 1.2
+			},
+			{
+				"pad": "DOWN"
+			},
+			{
+				"expect": "focus() == 'options_mode_background'",
+				"show": "focus()",
+				"label": "cursor on Options"
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"wait": 2.0
+			},
+			{
+				"until": "submenu() != null and submenu().get('section_buttons') != null",
+				"timeout": 8,
+				"label": "options open"
+			},
+			{
+				"expect": "GS.window_size_options_fitting().has('1920x1080')",
+				"show": "str(GS.window_size_options_fitting())",
+				"label": "#456 1920x1080 is offered on a 1080p monitor"
+			},
+			{
+				"expect": "submenu().section_buttons['window_size'].has('1920x1080')",
+				"show": "str(submenu().section_buttons['window_size'].keys())",
+				"label": "#456 the Window size row has a 1920 x 1080 button"
+			},
+			{
+				"click_node": "submenu().section_buttons['window_mode']['fullscreen']"
+			},
+			{
+				"wait": 0.4
+			},
+			{
+				"expect": "not submenu().section_rows['window_size'].visible",
+				"label": "#416 Fullscreen hides the Window size row"
+			},
+			{
+				"shot": "options_fullscreen"
+			},
+			{
+				"click_node": "submenu().section_buttons['window_mode']['borderless']"
+			},
+			{
+				"wait": 0.4
+			},
+			{
+				"expect": "not submenu().section_rows['window_size'].visible",
+				"label": "#416 Borderless hides it too"
+			},
+			{
+				"click_node": "submenu().section_buttons['window_mode']['windowed']"
+			},
+			{
+				"wait": 0.4
+			},
+			{
+				"expect": "submenu().section_rows['window_size'].visible",
+				"label": "#416 Windowed shows it again"
+			},
+			{
+				"shot": "options_windowed"
+			},
+			{
+				"call": "grab(submenu().section_buttons['window_mode']['fullscreen'])"
+			},
+			{
+				"wait": 0.3
+			},
+			{
+				"call": "set_var(self, '_f0', focus_y())"
+			},
+			{
+				"call": "set_var(self, '_s0', focus())"
+			},
+			{
+				"axis_raw": [
+					0,
+					0.9
+				]
+			},
+			{
+				"axis_raw": [
+					0,
+					0.95
+				]
+			},
+			{
+				"axis_raw": [
+					1,
+					0.52
+				]
+			},
+			{
+				"axis_raw": [
+					1,
+					0.0
+				]
+			},
+			{
+				"axis_raw": [
+					0,
+					0.0
+				]
+			},
+			{
+				"wait": 0.3
+			},
+			{
+				"expect": "absf(focus_y() - _f0) < 4.0",
+				"show": "focus() + ' y ' + str(focus_y()) + ' was ' + str(_f0)",
+				"label": "#461 stick right with drift stays on the same row"
+			},
+			{
+				"expect": "focus() == str(submenu().section_buttons['window_mode']['borderless'].name)",
+				"show": "focus()",
+				"label": "#461 one stick push = exactly one step right (Fullscreen -> Borderless)"
+			},
+			{
+				"expect": "not submenu().section_buttons.has('theme_look')",
+				"show": "str(submenu().section_buttons.keys())",
+				"label": "#462 moot: the theme picker is hidden (#482), so the A-on-theme refocus can't happen"
+			},
+			{
+				"click_node": "submenu().section_buttons['window_mode']['fullscreen']"
+			}
+		],
+		"log_expect": [
+			"ISSUE #416 FIX ACTIVE",
+			"ISSUE #461 FIX ACTIVE"
+		]
+	},
+	"457": {
+		"title": "Save select: pad cursor reaches the bin, Cancel and Continue",
+		"covers": [
+			457
+		],
+		"setup": {
+			"kind": "title",
+			"settle": 1.0
+		},
+		"timeout": 120,
+		"steps": [
+			{
+				"until": "S != null and S.get('_state') == 'title'",
+				"timeout": 40,
+				"label": "title screen up"
+			},
+			{
+				"wait": 0.5
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"until": "S.get('_state') == 'slots' and S._save_select.active",
+				"timeout": 10,
+				"label": "save select open"
+			},
+			{
+				"call": "set_var(self, '_i0', S._save_select._selected)"
+			},
+			{
+				"expect": "S._save_select._cursor == null",
+				"label": "cursor starts on the slots"
+			},
+			{
+				"pad": "RIGHT"
+			},
+			{
+				"expect": "S._save_select._selected != _i0",
+				"show": "str(S._save_select._selected) + ' was ' + str(_i0)",
+				"label": "right picks the next slot"
+			},
+			{
+				"pad": "LEFT"
+			},
+			{
+				"expect": "S._save_select._selected == _i0",
+				"show": "str(S._save_select._selected)",
+				"label": "left goes back (slot 2 has a save)"
+			},
+			{
+				"pad": "DOWN"
+			},
+			{
+				"expect": "S._save_select._cursor == S._save_select._primary_btn and focus_node() == S._save_select._primary_btn",
+				"show": "focus() + ' / ' + focus_text()",
+				"label": "down -> main button (Continue), focused"
+			},
+			{
+				"shot": "primary"
+			},
+			{
+				"pad": "LEFT"
+			},
+			{
+				"expect": "S._save_select._cursor == S._save_select._cancel_btn and focus_node() == S._save_select._cancel_btn",
+				"show": "focus() + ' / ' + focus_text()",
+				"label": "left -> Cancel"
+			},
+			{
+				"pad": "RIGHT"
+			},
+			{
+				"expect": "S._save_select._cursor == S._save_select._primary_btn",
+				"label": "right -> main button again"
+			},
+			{
+				"pad": "UP"
+			},
+			{
+				"expect": "S._save_select._cursor == null",
+				"label": "up -> back to the slots"
+			},
+			{
+				"pad": "UP"
+			},
+			{
+				"expect": "S._save_select._cursor == S._save_select._bin and focus_node() == S._save_select._bin",
+				"show": "focus()",
+				"label": "up from a saved slot -> the delete bin"
+			},
+			{
+				"shot": "bin"
+			},
+			{
+				"pad": "DOWN"
+			},
+			{
+				"expect": "S._save_select._cursor == null",
+				"label": "down from the bin -> slots"
+			},
+			{
+				"pad": "DOWN"
+			},
+			{
+				"pad": "LEFT"
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"wait": 1.5
+			},
+			{
+				"expect": "S.get('_state') == 'title' or S.get('_state') == 'to_title'",
+				"show": "S.get('_state')",
+				"label": "A on Cancel returns to the title"
+			}
+		],
+		"log_expect": [
+			"ISSUE #457 FIX ACTIVE"
+		]
+	},
+	"467": {
+		"title": "Olly's menu walkthrough: map BGM kept, cursor suspended, coins not duplicated",
+		"covers": [
+			467,
+			468,
+			470
+		],
+		"setup": {
+			"kind": "cutscene",
+			"cutscene": "olly_after_new",
+			"settle": 2.0
+		},
+		"timeout": 330,
+		"steps": [
+			{
+				"watch": "submenu() != null",
+				"check": "ID.suspended",
+				"label": "#468 menu cursor suspended while the walkthrough drives a sub-menu"
+			},
+			{
+				"watch": "submenu() != null or pause_menu() != null",
+				"check": "music().size() > 0 and not str(music()).contains('coin_mode') and not str(music()).contains('PTCG Menu')",
+				"show": "str(music())",
+				"label": "#467 overworld BGM kept under the walkthrough menus"
+			},
+			{
+				"watch": "pause_menu() != null",
+				"check": "focus() == ''",
+				"show": "focus()",
+				"label": "#470 no tile auto-focused (Cards & Deck not highlighted)"
+			},
+			{
+				"repeat": [
+					{
+						"pad": "A"
+					},
+					{
+						"wait": 0.6
+					},
+					{
+						"pad": "DOWN"
+					},
+					{
+						"wait": 0.4
+					}
+				],
+				"until": "submenu() != null",
+				"timeout": 120,
+				"label": "walkthrough reaches the deck builder"
+			},
+			{
+				"shot": "walk_deck"
+			},
+			{
+				"repeat": [
+					{
+						"pad": "A"
+					},
+					{
+						"wait": 0.6
+					},
+					{
+						"pad": "RIGHT"
+					},
+					{
+						"wait": 0.4
+					}
+				],
+				"until": "submenu() != null and submenu().get('walkthrough_active') != null",
+				"timeout": 180,
+				"label": "walkthrough reaches the coin case"
+			},
+			{
+				"shot": "walk_coins"
+			},
+			{
+				"repeat": [
+					{
+						"pad": "A"
+					},
+					{
+						"wait": 0.7
+					}
+				],
+				"until": "submenu() == null and pause_menu() == null",
+				"timeout": 90,
+				"label": "walkthrough ends"
+			},
+			{
+				"expect": "true",
+				"label": "walkthrough completed"
+			}
+		],
+		"log_expect": [
+			"ISSUE #470 FIX ACTIVE"
+		]
+	},
+	"552": {
+		"title": "Town Hall stairs: arrive facing down, below the stairs, both ways",
+		"covers": [
+			552
+		],
+		"setup": {
+			"kind": "overworld",
+			"map": "TownHall",
+			"pos": [
+				236,
+				60
+			],
+			"facing": "up"
+		},
+		"steps": [
+			{
+				"call": "place_player(shape_pos('Door Areas/DoorArea_Upstairs'), Vector2(0, 6), 'up')"
+			},
+			{
+				"wait": 0.4
+			},
+			{
+				"key": "UP",
+				"hold": 0.08
+			},
+			{
+				"until": "scene_name() == 'TownHall_Upstairs' and P != null",
+				"timeout": 10,
+				"label": "walking up the stairs loads TownHall_Upstairs"
+			},
+			{
+				"wait": 1.5
+			},
+			{
+				"expect": "facing() == 'down'",
+				"show": "facing()",
+				"label": "upstairs: player comes out facing DOWN"
+			},
+			{
+				"expect": "ppos().y > shape_pos('Door Areas/DoorArea_Downstairs').y",
+				"show": "str(ppos()) + ' door ' + str(shape_pos('Door Areas/DoorArea_Downstairs'))",
+				"label": "upstairs: player is BELOW the stairs"
+			},
+			{
+				"shot": "upstairs"
+			},
+			{
+				"call": "place_player(shape_pos('Door Areas/DoorArea_Downstairs'), Vector2(0, 6), 'up')"
+			},
+			{
+				"wait": 0.4
+			},
+			{
+				"key": "UP",
+				"hold": 0.08
+			},
+			{
+				"until": "scene_name() == 'TownHall' and P != null",
+				"timeout": 10,
+				"label": "walking into the stairs upstairs loads TownHall"
+			},
+			{
+				"wait": 1.5
+			},
+			{
+				"expect": "facing() == 'down'",
+				"show": "facing()",
+				"label": "downstairs: player comes out facing DOWN"
+			},
+			{
+				"expect": "ppos().y > shape_pos('Door Areas/DoorArea_Upstairs').y",
+				"show": "str(ppos()) + ' door ' + str(shape_pos('Door Areas/DoorArea_Upstairs'))",
+				"label": "downstairs: player is BELOW the stairs"
+			},
+			{
+				"shot": "downstairs"
+			}
+		],
+		"note": "The stairs are roped off in the slot's story state, so the player is put on the stair door area directly (a short UP tap). Holding UP through the load walks straight back into the arrival stairs."
+	},
+	"567": {
+		"title": "Fishing Captain sails both ways, arriving under him; overworld Yes/No cursor",
+		"covers": [
+			567,
+			460
+		],
+		"setup": {
+			"kind": "overworld",
+			"map": "Celeste_Harbour",
+			"pos": [
+				1000,
+				900
+			],
+			"facing": "down",
+			"pre": [
+				"GS.progress['items'].append('Deep_Ocean_Fishing_Permit')"
+			]
+		},
+		"steps": [
+			{
+				"until": "npc_of_type('fishing_captain') != null",
+				"timeout": 8,
+				"label": "Fishing Captain is on the harbour"
+			},
+			{
+				"expect": "doors_to('DeepOcean') == 0",
+				"show": "doors_to('DeepOcean')",
+				"label": "#567 no door area to Deep Ocean any more"
+			},
+			{
+				"call": "place_player(npc_of_type('fishing_captain'), Vector2(0, 30), 'up')"
+			},
+			{
+				"wait": 0.5
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"wait": 1.2
+			},
+			{
+				"repeat": [
+					{
+						"pad": "A"
+					},
+					{
+						"wait": 0.8
+					}
+				],
+				"until": "MM.message_panel.visible and MM.message_panel.choice_cursor >= 0",
+				"timeout": 10,
+				"label": "captain asks a Yes/No"
+			},
+			{
+				"expect": "MM.message_panel.choice_cursor == 0",
+				"show": "MM.message_panel.choice_cursor",
+				"label": "#460 the Yes/No opens with YES ringed"
+			},
+			{
+				"pad": "RIGHT"
+			},
+			{
+				"expect": "MM.message_panel.choice_cursor == 1",
+				"show": "MM.message_panel.choice_cursor",
+				"label": "#460 right moves the ring to NO"
+			},
+			{
+				"shot": "yes_no_on_no"
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"wait": 1.5
+			},
+			{
+				"expect": "scene_name() == 'Celeste_Harbour' and not MM.message_panel.visible",
+				"show": "scene_name()",
+				"label": "#460 A on the ringed NO answers No (no sailing)"
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"wait": 1.2
+			},
+			{
+				"repeat": [
+					{
+						"pad": "A"
+					},
+					{
+						"wait": 0.8
+					}
+				],
+				"until": "MM.message_panel.visible and MM.message_panel.choice_cursor >= 0",
+				"timeout": 10,
+				"label": "captain asks again"
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"until": "scene_name() == 'DeepOceanFishing' and P != null",
+				"timeout": 12,
+				"label": "#460 A on YES sails to Deep Ocean"
+			},
+			{
+				"wait": 2.0
+			},
+			{
+				"expect": "facing() == 'down' and absf(ppos().x - npc_of_type('fishing_captain').global_position.x) < 6.0 and ppos().y > npc_of_type('fishing_captain').global_position.y",
+				"show": "facing() + ' ' + str(ppos()) + ' captain ' + str(npc_of_type('fishing_captain').global_position)",
+				"label": "#567 Deep Ocean: arrive just below the captain, facing down"
+			},
+			{
+				"expect": "doors_to('Celeste_Harbour') == 0",
+				"label": "#567 Deep Ocean has no door back to the harbour"
+			},
+			{
+				"shot": "deep_ocean"
+			},
+			{
+				"call": "place_player(npc_of_type('fishing_captain'), Vector2(0, 30), 'up')"
+			},
+			{
+				"wait": 0.5
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"wait": 1.2
+			},
+			{
+				"repeat": [
+					{
+						"pad": "A"
+					},
+					{
+						"wait": 0.8
+					}
+				],
+				"until": "MM.message_panel.visible and MM.message_panel.choice_cursor >= 0",
+				"timeout": 10,
+				"label": "Deep Ocean captain asks"
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"until": "scene_name() == 'Celeste_Harbour' and P != null",
+				"timeout": 12,
+				"label": "sails back to the harbour"
+			},
+			{
+				"wait": 2.0
+			},
+			{
+				"expect": "facing() == 'down' and absf(ppos().x - npc_of_type('fishing_captain').global_position.x) < 6.0 and ppos().y > npc_of_type('fishing_captain').global_position.y",
+				"show": "facing() + ' ' + str(ppos()) + ' captain ' + str(npc_of_type('fishing_captain').global_position)",
+				"label": "#567 harbour: arrive just below the captain, facing down"
+			},
+			{
+				"shot": "harbour_back"
+			}
+		],
+		"log_expect": [
+			"ISSUE #567 FIX ACTIVE: arrived under the Fishing Captain"
+		]
+	},
+	"517": {
+		"title": "Grey shop bubble when a shop is sold out (juice bar, coin flipper)",
+		"covers": [
+			517
+		],
+		"setup": {
+			"kind": "overworld",
+			"map": "Celeste_Harbour",
+			"pos": [
+				1000,
+				900
+			],
+			"facing": "down",
+			"slot": {
+				"date": 10,
+				"time": "Afternoon"
+			}
+		},
+		"steps": [
+			{
+				"until": "npc_of_type('juice_vendor') != null",
+				"timeout": 8,
+				"label": "juice vendor on the map"
+			},
+			{
+				"expect": "bubble('juice_vendor') == 'shop_talk_empty.png'",
+				"show": "bubble('juice_vendor')",
+				"label": "juice bar with all 3 Munchlax coins owned -> grey bubble"
+			},
+			{
+				"call": "place_player(npc_of_type('juice_vendor'), Vector2(0, 30), 'up')"
+			},
+			{
+				"wait": 0.8
+			},
+			{
+				"shot": "juice_bubble"
+			},
+			{
+				"call": "go('Gym_Plaza')"
+			},
+			{
+				"until": "scene_name() == 'Gym_Plaza' and P != null",
+				"timeout": 10
+			},
+			{
+				"wait": 1.5
+			},
+			{
+				"until": "npc_of_type('coin_flipper') != null",
+				"timeout": 6,
+				"label": "coin flipper on Gym Plaza"
+			},
+			{
+				"expect": "bubble('coin_flipper') == 'shop_talk.png'",
+				"show": "bubble('coin_flipper')",
+				"label": "coin flipper not yet won -> normal bubble"
+			},
+			{
+				"call": "GS.progress.set('coinflip_prize_won', true)"
+			},
+			{
+				"expect": "bubble('coin_flipper') == 'shop_talk_empty.png'",
+				"show": "bubble('coin_flipper')",
+				"label": "coin flipper after its prize -> grey bubble"
+			}
+		],
+		"log_expect": [
+			"ISSUE #517 FIX ACTIVE"
+		]
+	},
+	"516": {
+		"title": "Juice bar: rare blue coin at the 10-cup pity, confetti; juice line spoken by the player",
+		"covers": [
+			516,
+			514
+		],
+		"setup": {
+			"kind": "overworld",
+			"map": "Celeste_Harbour",
+			"pos": [
+				1000,
+				900
+			],
+			"facing": "down",
+			"pre": [
+				"GS.progress['coins'].erase('Zz Munchlax Blue.png')",
+				"GS.progress.set('juice_blue_attempts', 9)",
+				"GS.save_progress()"
+			]
+		},
+		"steps": [
+			{
+				"expect": "const_of(MM, 'JUICE_BLUE_CHANCE') == 20 and const_of(MM, 'JUICE_BLUE_PITY') == 10",
+				"show": "str(const_of(MM, 'JUICE_BLUE_CHANCE')) + '% pity ' + str(const_of(MM, 'JUICE_BLUE_PITY'))",
+				"label": "#516 odds 20% a cup, guaranteed at 10 cups"
+			},
+			{
+				"until": "npc_of_type('juice_vendor') != null",
+				"timeout": 8,
+				"label": "juice vendor on the map"
+			},
+			{
+				"expect": "not npc_of_type('juice_vendor')._get_bubble_texture().resource_path.ends_with('shop_talk_empty.png')",
+				"label": "#517 blue coin still to win -> normal shop bubble"
+			},
+			{
+				"call": "place_player(npc_of_type('juice_vendor'), Vector2(0, 30), 'up')"
+			},
+			{
+				"wait": 0.5
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"wait": 1.2
+			},
+			{
+				"repeat": [
+					{
+						"pad": "A"
+					},
+					{
+						"wait": 0.8
+					}
+				],
+				"until": "MM.message_panel.visible and MM.message_panel.choice_cursor >= 0",
+				"timeout": 10,
+				"label": "juice greeting Yes/No"
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"wait": 1.5
+			},
+			{
+				"until": "message().contains('delicious')",
+				"timeout": 6,
+				"label": "the 'delicious' line"
+			},
+			{
+				"expect": "MM.player_speaking and has_text('Red')",
+				"show": "message()",
+				"label": "#514 the juice line is spoken by the player (name pill 'Red')"
+			},
+			{
+				"shot": "juice_line"
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"wait": 1.5
+			},
+			{
+				"expect": "GS.has_coin('Zz Munchlax Blue')",
+				"label": "10th cup gives the rare blue coin"
+			},
+			{
+				"shot": "blue_coin_confetti"
+			}
+		],
+		"log_expect": [
+			"ISSUE #516 FIX ACTIVE: rare blue Munchlax coin - confetti + applause",
+			"ISSUE #514 FIX ACTIVE: juice line spoken by the player"
+		]
+	},
+	"489": {
+		"title": "Bed: too-early thought and sleep question spoken by the player; bedroom BGM stops dead",
+		"covers": [
+			489,
+			514
+		],
+		"setup": {
+			"kind": "overworld",
+			"map": "Player_House_Upstairs",
+			"pos": [
+				300,
+				300
+			],
+			"facing": "down",
+			"slot": {
+				"time": "Night"
+			}
+		},
+		"steps": [
+			{
+				"until": "bgm() != ''",
+				"timeout": 6,
+				"label": "bedroom music playing"
+			},
+			{
+				"note": "bgm()",
+				"label": "bedroom BGM"
+			},
+			{
+				"call": "place_player(shape_pos('Interactables'), Vector2(0, 0), 'up')"
+			},
+			{
+				"until": "MM.message_panel.visible and MM.message_panel.choice_cursor >= 0",
+				"timeout": 6,
+				"label": "sleep question"
+			},
+			{
+				"expect": "MM.player_speaking and has_text('Red')",
+				"show": "message()",
+				"label": "#514 'go to sleep?' asked by the player"
+			},
+			{
+				"shot": "sleep_q"
+			},
+			{
+				"repeat": [
+					{
+						"pad": "A"
+					},
+					{
+						"frames": 2
+					}
+				],
+				"until": "GS.going_to_bed",
+				"timeout": 6,
+				"label": "Yes to sleep"
+			},
+			{
+				"frames": 3
+			},
+			{
+				"expect": "bgm() == ''",
+				"show": "str(bgm_all())",
+				"label": "#489 bedroom BGM stopped at once (no fade) when sleeping"
+			}
+		],
+		"log_expect": [
+			"ISSUE #489 FIX ACTIVE"
+		]
+	},
+	"514b": {
+		"title": "Bed in the afternoon: 'too early' is the player's thought",
+		"covers": [
+			514
+		],
+		"setup": {
+			"kind": "overworld",
+			"map": "Player_House_Upstairs",
+			"pos": [
+				300,
+				300
+			],
+			"facing": "down"
+		},
+		"steps": [
+			{
+				"call": "place_player(shape_pos('Interactables'), Vector2(0, 0), 'up')"
+			},
+			{
+				"until": "MM.message_panel.visible",
+				"timeout": 6,
+				"label": "bed message"
+			},
+			{
+				"expect": "MM.player_speaking and has_text('Red')",
+				"show": "message()",
+				"label": "#514 the bed's 'not now' line is the player's own thought (name pill = player)"
+			},
+			{
+				"shot": "too_early"
+			}
+		],
+		"log_expect": [
+			"ISSUE #514 FIX ACTIVE: player speaks"
+		]
+	},
+	"417": {
+		"title": "Bedtime: outdoor maps silent, sea ambience kept",
+		"covers": [
+			417
+		],
+		"setup": {
+			"kind": "overworld",
+			"map": "Celeste_Harbour",
+			"pos": [
+				1000,
+				900
+			],
+			"facing": "down",
+			"slot": {
+				"time": "Bedtime"
+			}
+		},
+		"steps": [
+			{
+				"wait": 2.0
+			},
+			{
+				"expect": "GS.get_time() == 'Bedtime'",
+				"show": "GS.get_time()",
+				"label": "it is Bedtime"
+			},
+			{
+				"expect": "music().is_empty()",
+				"show": "str(bgm_all())",
+				"label": "Celeste Harbour: no music at Bedtime"
+			},
+			{
+				"call": "go('Verdant_Forest')"
+			},
+			{
+				"until": "scene_name() == 'Verdant_Forest' and P != null",
+				"timeout": 10
+			},
+			{
+				"wait": 2.0
+			},
+			{
+				"expect": "music().is_empty()",
+				"show": "str(bgm_all())",
+				"label": "Verdant Forest: no music at Bedtime"
+			},
+			{
+				"call": "go('Gym_Plaza')"
+			},
+			{
+				"until": "scene_name() == 'Gym_Plaza' and P != null",
+				"timeout": 10
+			},
+			{
+				"wait": 2.0
+			},
+			{
+				"expect": "music().is_empty()",
+				"show": "str(bgm_all())",
+				"label": "Gym Plaza: no music at Bedtime"
+			},
+			{
+				"call": "go('DeepOceanFishing')"
+			},
+			{
+				"until": "scene_name() == 'DeepOceanFishing' and P != null",
+				"timeout": 10
+			},
+			{
+				"wait": 2.0
+			},
+			{
+				"expect": "str(bgm_all()).contains('SEA SOUNDS') or str(bgm_all()).contains('Ocean')",
+				"show": "str(bgm_all())",
+				"label": "Deep Ocean keeps its sea sounds"
+			},
+			{
+				"call": "go('Card_Mart')"
+			},
+			{
+				"until": "scene_name() == 'Card_Mart' and P != null",
+				"timeout": 10
+			},
+			{
+				"wait": 2.0
+			},
+			{
+				"note": "str(bgm_all())",
+				"label": "Card Mart (interior) at Bedtime plays"
+			}
+		]
+	},
+	"478": {
+		"title": "Time-of-day sign stays up about twice as long",
+		"covers": [
+			478
+		],
+		"setup": {
+			"kind": "overworld",
+			"map": "Celeste_Harbour",
+			"pos": [
+				1000,
+				900
+			],
+			"facing": "down",
+			"pre": [
+				"set_var(GS, 'last_seen_time', 'Morning')"
+			],
+			"settle": 0.0
+		},
+		"steps": [
+			{
+				"until": "has_text('Afternoon')",
+				"timeout": 8,
+				"label": "'Afternoon' sign appears"
+			},
+			{
+				"stamp": "sign"
+			},
+			{
+				"until": "not has_text('Afternoon')",
+				"timeout": 25,
+				"label": "sign goes away"
+			},
+			{
+				"expect": "since('sign') >= 5.5",
+				"show": "str(since('sign')) + 's on screen (in+hold+out)'",
+				"label": "sign on screen for HOLD 5s (+ slide in/out), was ~3.7s"
+			}
+		]
+	},
+	"533": {
+		"title": "Flip-5 coin challenge: Trick House music, re-flips start from the shown face",
+		"covers": [
+			533,
+			534
+		],
+		"setup": {
+			"kind": "overworld",
+			"map": "Gym_Plaza",
+			"pos": [
+				600,
+				600
+			],
+			"facing": "down",
+			"slot": {
+				"date": 10,
+				"time": "Afternoon"
+			}
+		},
+		"timeout": 200,
+		"steps": [
+			{
+				"until": "npc_of_type('coin_flipper') != null",
+				"timeout": 8,
+				"label": "coin flipper on Gym Plaza"
+			},
+			{
+				"call": "place_player(npc_of_type('coin_flipper'), Vector2(0, 30), 'up')"
+			},
+			{
+				"wait": 0.6
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"wait": 1.0
+			},
+			{
+				"repeat": [
+					{
+						"pad": "A"
+					},
+					{
+						"wait": 0.8
+					}
+				],
+				"until": "MM.message_panel.visible and MM.message_panel.choice_cursor >= 0",
+				"timeout": 10,
+				"label": "coin flipper asks"
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"repeat": [
+					{
+						"wait": 0.5
+					},
+					{
+						"pad": "A"
+					}
+				],
+				"until": "MM._coinflip_rects.size() == 5 and MM.message_panel.visible and MM.message_panel.choice_cursor >= 0",
+				"timeout": 40,
+				"label": "first go flipped, result + 'try again?'"
+			},
+			{
+				"expect": "bgm().contains('DraftTime')",
+				"show": "str(bgm_all())",
+				"label": "#533 the challenge plays the Trick House (draft) track"
+			},
+			{
+				"note": "coin_mark()",
+				"label": "tails after the first go"
+			},
+			{
+				"shot": "first_go"
+			},
+			{
+				"watch": "true",
+				"check": "coin_sample()",
+				"label": "(sampling coin launch angles)"
+			},
+			{
+				"repeat": [
+					{
+						"pad": "A"
+					},
+					{
+						"wait": 0.5
+					}
+				],
+				"until": "not MM.message_panel.visible",
+				"timeout": 10,
+				"label": "Yes to 'try again?' starts the re-flip"
+			},
+			{
+				"wait": 4.0
+			},
+			{
+				"expect": "coin_ok()",
+				"show": "coin_report()",
+				"label": "#534 every tails coin re-flips starting from TAILS (angle ~PI), not snapped to heads"
+			},
+			{
+				"shot": "retry"
+			}
+		],
+		"log_expect": [
+			"ISSUE #533 FIX ACTIVE",
+			"ISSUE #534 FIX ACTIVE: coin re-flip starts from its shown face (tails)"
+		]
+	},
+	"536": {
+		"title": "Real match start from the overworld: rank stars, pad B = bench Done, toss winner picks first/second, settle after the draw",
+		"covers": [
+			536,
+			472,
+			556,
+			562,
+			465
+		],
+		"timeout": 240,
+		"setup": {
+			"kind": "overworld",
+			"map": "Celeste_Harbour",
+			"pos": [
+				1000,
+				900
+			],
+			"facing": "down",
+			"pre": [
+				"GS.progress['items'].append('Map')",
+				"seed_deck('QA Deck', 'Better Deck')"
+			],
+			"slot": {
+				"current_data": {
+					"deck": "QA Deck"
+				}
+			}
+		},
+		"steps": [
+			{
+				"until": "opp_any() != null",
+				"timeout": 8,
+				"label": "an opponent on the map"
+			},
+			{
+				"note": "opp_any().opponent_name",
+				"label": "opponent"
+			},
+			{
+				"call": "place_player(opp_any(), Vector2(0, 30), 'up')"
+			},
+			{
+				"wait": 0.6
+			},
+			{
+				"repeat": [
+					{
+						"pad": "A"
+					},
+					{
+						"wait": 0.5
+					}
+				],
+				"until": "transition_up()",
+				"timeout": 20,
+				"label": "talking to the opponent starts the match transition"
+			},
+			{
+				"wait": 2.2
+			},
+			{
+				"shot": "vs_screen"
+			},
+			{
+				"expect": "not has_text('LEAGUE RANK')",
+				"label": "#536 no 'LEAGUE RANK n' text on the VS screen"
+			},
+			{
+				"until": "match_main() != null",
+				"timeout": 30,
+				"label": "match scene loaded"
+			},
+			{
+				"call": "rig_toss(true)"
+			},
+			{
+				"repeat": [
+					{
+						"wait": 0.6
+					}
+				],
+				"until": "match_main().card_selection_mode_enabled and match_main().board_nav._active()",
+				"timeout": 30,
+				"label": "opening Active pick on screen"
+			},
+			{
+				"pad": "RIGHT"
+			},
+			{
+				"repeat": [
+					{
+						"pad": "RIGHT"
+					},
+					{
+						"wait": 0.25
+					}
+				],
+				"until": "focus_basic()",
+				"timeout": 10,
+				"label": "pad cursor on a Basic Pokémon"
+			},
+			{
+				"repeat": [
+					{
+						"pad": "A"
+					},
+					{
+						"wait": 0.7
+					}
+				],
+				"until": "match_main().bench_setup_phase_active",
+				"timeout": 15,
+				"label": "Active chosen with the pad, bench setup reached"
+			},
+			{
+				"wait": 0.6
+			},
+			{
+				"shot": "bench_setup"
+			},
+			{
+				"key": "BackSpace"
+			},
+			{
+				"wait": 0.4
+			},
+			{
+				"expect": "match_main().bench_setup_phase_active",
+				"label": "#472 keyboard Backspace does NOT press Done"
+			},
+			{
+				"pad": "B"
+			},
+			{
+				"wait": 0.6
+			},
+			{
+				"expect": "not match_main().bench_setup_phase_active",
+				"label": "#472 pad B pressed bench-setup Done"
+			},
+			{
+				"repeat": [
+					{
+						"if": "match_main().msgbox_container.visible and not match_main().yes_no_prompt_active",
+						"then": [
+							{
+								"pad": "A"
+							}
+						]
+					},
+					{
+						"wait": 0.4
+					}
+				],
+				"until": "match_main().board_nav._mode_now() == 'coins'",
+				"timeout": 30,
+				"label": "coin call screen"
+			},
+			{
+				"repeat": [
+					{
+						"pad": "A"
+					},
+					{
+						"wait": 0.6
+					}
+				],
+				"until": "match_main().board_nav._mode_now() != 'coins'",
+				"timeout": 10,
+				"label": "coin called with the pad"
+			},
+			{
+				"repeat": [
+					{
+						"if": "match_main().msgbox_container.visible and not has_text('go first or second')",
+						"then": [
+							{
+								"pad": "A"
+							}
+						]
+					},
+					{
+						"wait": 0.4
+					}
+				],
+				"until": "has_text('go first or second')",
+				"timeout": 20,
+				"label": "#556 toss won -> 'first or second?' prompt"
+			},
+			{
+				"wait": 1.0
+			},
+			{
+				"expect": "has_text('go first or second')",
+				"label": "#556 the question asks first or second"
+			},
+			{
+				"expect": "has_text('First') and has_text('Second')",
+				"label": "#556 options First / Second"
+			},
+			{
+				"expect": "pulse_clip('go first or second', 1.06) == ''",
+				"show": "pulse_clip('go first or second', 1.06)",
+				"label": "#562 the pulsing caption's text fits its clipping box at full swell (x1.06)"
+			},
+			{
+				"shot": "first_or_second"
+			},
+			{
+				"watch": "match_main() != null and match_main().player_turn_start_running",
+				"check": "match_main().board_nav._mode_now() != 'selection' and not match_main().board_nav._active()",
+				"label": "#465 no cursor / hand opening during the turn-start draw"
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"repeat": [
+					{
+						"pad": "A",
+						"hold": 0.04,
+						"gap": 0.08
+					}
+				],
+				"until": "match_main().turn_number >= 1 and not match_main().player_turn_start_running and not match_main().nav_input_settling() and not match_main().msgbox_container.visible",
+				"timeout": 25,
+				"label": "player's first turn, draw landed (A mashed through it)"
+			},
+			{
+				"wait": 0.4
+			},
+			{
+				"expect": "match_main().board_nav._mode_now() == 'board'",
+				"show": "match_main().board_nav._mode_now()",
+				"label": "#465 mashing A through the draw did not open the hand"
+			},
+			{
+				"shot": "first_turn"
+			}
+		],
+		"log_expect": [
+			"ISSUE #536 FIX ACTIVE",
+			"ISSUE #472 FIX ACTIVE",
+			"ISSUE #556 FIX ACTIVE",
+			"ISSUE #562 FIX ACTIVE"
+		]
+	},
+	"418": {
+		"title": "Match input devices: companion keys keep mouse mode, first Space only shows the cursor, cursor drops a mouse pick, preview walks the board",
+		"covers": [
+			418,
+			419,
+			420,
+			463
+		],
+		"timeout": 180,
+		"setup": {
+			"kind": "match",
+			"player": {
+				"active": {
+					"id": "base1-58",
+					"energy": [
+						"base1-100*1"
+					]
+				},
+				"bench": [
+					{
+						"id": "base1-63"
+					},
+					{
+						"id": "base1-46"
+					}
+				],
+				"hand": [
+					"base1-91",
+					"base1-92",
+					"base1-93",
+					"base1-100*2"
+				]
+			},
+			"cpu": {
+				"active": {
+					"id": "base1-3"
+				},
+				"bench": [
+					{
+						"id": "base1-63"
+					}
+				],
+				"hand": [
+					"base1-102*3"
+				]
+			}
+		},
+		"steps": [
+			{
+				"move": [
+					960,
+					300
+				]
+			},
+			{
+				"move": [
+					980,
+					320
+				]
+			},
+			{
+				"wait": 0.4
+			},
+			{
+				"expect": "ID.last == 0",
+				"show": "ID.last",
+				"label": "mouse mode to start"
+			},
+			{
+				"key": "Shift"
+			},
+			{
+				"expect": "ID.last == 0",
+				"show": "ID.last",
+				"label": "#418 Shift keeps mouse mode"
+			},
+			{
+				"key": "Ctrl"
+			},
+			{
+				"expect": "ID.last == 0",
+				"show": "ID.last",
+				"label": "#418 Ctrl keeps mouse mode"
+			},
+			{
+				"key": "Alt"
+			},
+			{
+				"expect": "ID.last == 0",
+				"show": "ID.last",
+				"label": "#418 Alt keeps mouse mode"
+			},
+			{
+				"key": "CapsLock"
+			},
+			{
+				"wait": 0.3
+			},
+			{
+				"key": "CapsLock"
+			},
+			{
+				"wait": 0.3
+			},
+			{
+				"expect": "ID.last == 0",
+				"show": "ID.last",
+				"label": "#418 Caps Lock (log key) keeps mouse mode"
+			},
+			{
+				"key": "Right"
+			},
+			{
+				"wait": 0.2
+			},
+			{
+				"expect": "ID.last == 1",
+				"show": "ID.last",
+				"label": "control: an arrow key does switch to keyboard"
+			},
+			{
+				"move": [
+					960,
+					300
+				]
+			},
+			{
+				"move": [
+					990,
+					330
+				]
+			},
+			{
+				"wait": 0.4
+			},
+			{
+				"expect": "ID.last == 0 and not match_main().board_nav._ring_showing()",
+				"show": "str(ID.last) + ' ring ' + str(match_main().board_nav._ring_showing())",
+				"label": "back on the mouse, cursor hidden"
+			},
+			{
+				"key": "Space"
+			},
+			{
+				"wait": 0.4
+			},
+			{
+				"expect": "match_main().board_nav._mode_now() == 'board'",
+				"show": "match_main().board_nav._mode_now()",
+				"label": "#419 Space with the cursor hidden does NOT open the hand"
+			},
+			{
+				"expect": "match_main().board_nav._ring_showing()",
+				"label": "#419 ...it only brings the cursor back"
+			},
+			{
+				"move": [
+					960,
+					300
+				]
+			},
+			{
+				"move": [
+					990,
+					330
+				]
+			},
+			{
+				"wait": 0.4
+			},
+			{
+				"click_node": "match_main().player_hand_container.get_child(0)"
+			},
+			{
+				"wait": 0.5
+			},
+			{
+				"expect": "match_main().hand_drag.bar_selected != null",
+				"label": "a mouse click picks a hand card"
+			},
+			{
+				"shot": "mouse_pick"
+			},
+			{
+				"key": "Right"
+			},
+			{
+				"wait": 0.3
+			},
+			{
+				"expect": "match_main().hand_drag.bar_selected == null",
+				"label": "#420 cursor up -> the mouse-picked card is put down"
+			},
+			{
+				"shot": "cursor_after_pick"
+			},
+			{
+				"call": "set_var(match_main().board_nav, '_focus_key', 'active')"
+			},
+			{
+				"wait": 0.3
+			},
+			{
+				"key_down": "Shift"
+			},
+			{
+				"wait": 0.6
+			},
+			{
+				"expect": "match_main().is_zoomed",
+				"label": "#463 Shift held -> card preview"
+			},
+			{
+				"call": "set_var(self, '_i0', zoom_id())"
+			},
+			{
+				"shot": "preview_1"
+			},
+			{
+				"key": "Up"
+			},
+			{
+				"wait": 0.5
+			},
+			{
+				"expect": "match_main().is_zoomed and zoom_id() != 0 and zoom_id() != _i0",
+				"label": "#463 Up under the preview moves the cursor Active -> opponent's Active and the preview follows"
+			},
+			{
+				"shot": "preview_2"
+			},
+			{
+				"key_up": "Shift"
+			},
+			{
+				"wait": 0.5
+			},
+			{
+				"expect": "not match_main().is_zoomed",
+				"label": "releasing Shift closes the preview"
+			}
+		],
+		"log_expect": [
+			"ISSUE #419 FIX ACTIVE",
+			"ISSUE #463 FIX ACTIVE"
+		],
+		"note": "#420's own print does not fire here: the existing device_changed clear puts the card down first; the behaviour (no mouse pick left under the cursor) is what is checked. #463 starts with the cursor put on your Active (setup only); the press under the preview is real."
+	},
+	"474": {
+		"title": "After a battle the walking opponent is back where they were fought, held facing you, then walks on",
+		"covers": [
+			474,
+			483
+		],
+		"timeout": 260,
+		"setup": {
+			"kind": "overworld",
+			"map": "Celeste_Harbour",
+			"pos": [
+				1000,
+				900
+			],
+			"facing": "down"
+		},
+		"note": "The slot has no deck chosen, so the match is lost at once (empty hand) - the quickest real battle round trip.",
+		"steps": [
+			{
+				"until": "opp_mover() != null",
+				"timeout": 8,
+				"label": "a walking opponent on the map"
+			},
+			{
+				"call": "set_var(self, '_s0', opp_mover().opponent_name)"
+			},
+			{
+				"note": "_s0 + ' ' + opp_mover().movement_pattern",
+				"label": "opponent"
+			},
+			{
+				"wait": 2.5
+			},
+			{
+				"call": "place_player(opp_named(_s0), Vector2(0, 26), 'up')"
+			},
+			{
+				"wait": 0.15
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"wait": 0.4
+			},
+			{
+				"call": "set_var(self, '_v0', opp_named(_s0).position)"
+			},
+			{
+				"note": "_v0",
+				"label": "spoken to at"
+			},
+			{
+				"repeat": [
+					{
+						"pad": "A"
+					},
+					{
+						"wait": 0.5
+					}
+				],
+				"until": "transition_up() or match_main() != null",
+				"timeout": 20,
+				"label": "the battle starts"
+			},
+			{
+				"until": "match_main() != null",
+				"timeout": 30,
+				"label": "match loaded"
+			},
+			{
+				"repeat": [
+					{
+						"wait": 0.7
+					},
+					{
+						"if": "scene_name() != 'Celeste_Harbour'",
+						"then": [
+							{
+								"pad": "A"
+							}
+						]
+					}
+				],
+				"until": "scene_name() == 'Celeste_Harbour' and P != null and not transition_up() and opp_named(_s0) != null",
+				"timeout": 120,
+				"label": "back on the harbour after the match"
+			},
+			{
+				"wait": 0.4
+			},
+			{
+				"expect": "opp_named(_s0).position.distance_to(_v0) < 3.0",
+				"show": "str(opp_named(_s0).position) + ' vs spoken-to ' + str(_v0)",
+				"label": "#474 the opponent is back on the exact spot they were fought on"
+			},
+			{
+				"expect": "opp_named(_s0)._battle_hold",
+				"label": "#474 ...and held there"
+			},
+			{
+				"shot": "back_held"
+			},
+			{
+				"wait": 1.2
+			},
+			{
+				"expect": "opp_named(_s0)._battle_hold and opp_named(_s0).position.distance_to(_v0) < 3.0",
+				"label": "#474 still held while the player stands next to them (past the 0.5s)"
+			},
+			{
+				"key": "Down",
+				"hold": 1.4
+			},
+			{
+				"key": "Right",
+				"hold": 0.6
+			},
+			{
+				"wait": 1.0
+			},
+			{
+				"expect": "not opp_named(_s0)._battle_hold",
+				"label": "#483 released once the player walks away"
+			},
+			{
+				"wait": 3.0
+			},
+			{
+				"expect": "opp_named(_s0).position.distance_to(_v0) > 4.0",
+				"show": "str(opp_named(_s0).position)",
+				"label": "#483 ...and walking their route/wander again"
+			},
+			{
+				"shot": "walking_again"
+			}
+		],
+		"log_expect": [
+			"ISSUE #474 FIX ACTIVE"
+		]
+	},
+	"502": {
+		"title": "Your follower: never 'use food?', its menu moves with WASD; affection level-ups at home are silent",
+		"covers": [
+			502,
+			501,
+			504
+		],
+		"timeout": 150,
+		"setup": {
+			"kind": "overworld",
+			"map": "Celeste_Harbour",
+			"pos": [
+				1000,
+				900
+			],
+			"facing": "down",
+			"pre": [
+				"GS.set_pokemon_flag_values('019_Rattata', {'affection': 0, 'announced_level': 0})",
+				"GS.set_pokemon_flag_values('016_Pidgey', {'affection': 0, 'announced_level': 0})",
+				"GS.set_follower('019_Rattata')"
+			]
+		},
+		"steps": [
+			{
+				"until": "follower() != null",
+				"timeout": 8,
+				"label": "the follower Rattata is walking behind the player"
+			},
+			{
+				"wait": 1.0
+			},
+			{
+				"expect": "not follower_capturable()",
+				"label": "#502 FollowingPokemon.capturable() refuses your own follower"
+			},
+			{
+				"call": "place_player(follower(), Vector2(0, 0), 'down')"
+			},
+			{
+				"wait": 0.1
+			},
+			{
+				"call": "place_player(follower(), Vector2(0, 2), 'up')"
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"wait": 1.0
+			},
+			{
+				"expect": "not message().to_lower().contains('food')",
+				"show": "message()",
+				"label": "#502 pressing A standing ON the follower: no wild 'use food?' prompt"
+			},
+			{
+				"shot": "on_follower"
+			},
+			{
+				"repeat": [
+					{
+						"pad": "A"
+					},
+					{
+						"wait": 0.6
+					}
+				],
+				"until": "action_cursor() >= 0",
+				"timeout": 6,
+				"soft": true,
+				"label": "follower menu open"
+			},
+			{
+				"if": "action_cursor() < 0",
+				"then": [
+					{
+						"call": "place_player(follower(), Vector2(0, 22), 'up')"
+					},
+					{
+						"wait": 0.2
+					},
+					{
+						"repeat": [
+							{
+								"pad": "A"
+							},
+							{
+								"wait": 0.6
+							}
+						],
+						"until": "action_cursor() >= 0",
+						"timeout": 6,
+						"label": "follower menu open (talking to it from beside)"
+					}
+				]
+			},
+			{
+				"call": "set_var(self, '_i0', action_cursor())"
+			},
+			{
+				"shot": "follower_menu"
+			},
+			{
+				"key": "S"
+			},
+			{
+				"wait": 0.3
+			},
+			{
+				"expect": "action_cursor() == _i0 + 1",
+				"show": "str(_i0) + ' -> ' + str(action_cursor())",
+				"label": "#501 S moves the follower menu down"
+			},
+			{
+				"key": "W"
+			},
+			{
+				"wait": 0.3
+			},
+			{
+				"expect": "action_cursor() == _i0",
+				"show": "action_cursor()",
+				"label": "#501 W moves it back up"
+			},
+			{
+				"key": "Escape"
+			},
+			{
+				"wait": 0.6
+			},
+			{
+				"call": "affection_add('016_Pidgey', 400)"
+			},
+			{
+				"expect": "not GS.get_pokemon_flags('016_Pidgey').has('level_up')",
+				"show": "str(GS.get_pokemon_flags('016_Pidgey'))",
+				"label": "#504 a Pokémon at home levels up affection with no message flag"
+			},
+			{
+				"call": "affection_add('019_Rattata', 400)"
+			},
+			{
+				"expect": "GS.get_pokemon_flags('019_Rattata').has('level_up')",
+				"show": "str(GS.get_pokemon_flags('019_Rattata'))",
+				"label": "#504 control: the follower's level-up IS flagged for its message"
+			}
+		],
+		"log_expect": [
+			"ISSUE #501 FIX ACTIVE",
+			"ISSUE #504 FIX ACTIVE"
+		]
+	},
+	"445": {
+		"title": "Pause menu keeps its tile size and re-centres when the window/resolution changes",
+		"covers": [
+			445
+		],
+		"timeout": 120,
+		"setup": {
+			"kind": "overworld",
+			"map": "Celeste_Harbour",
+			"pos": [
+				1000,
+				900
+			],
+			"facing": "down"
+		},
+		"steps": [
+			{
+				"key": "Escape"
+			},
+			{
+				"until": "pause_menu() != null",
+				"timeout": 5,
+				"label": "pause menu open"
+			},
+			{
+				"wait": 1.2
+			},
+			{
+				"call": "set_var(self, '_v0', tiles_rect().size)"
+			},
+			{
+				"call": "set_var(self, '_v1', tiles_off())"
+			},
+			{
+				"note": "str(canvas_size()) + ' tiles ' + str(tiles_rect())",
+				"label": "1920x1080 canvas / mosaic"
+			},
+			{
+				"shot": "1920x1080"
+			},
+			{
+				"call": "window_size(2560, 1080)"
+			},
+			{
+				"wait": 1.5
+			},
+			{
+				"note": "str(canvas_size()) + ' tiles ' + str(tiles_rect())",
+				"label": "2560x1080 canvas / mosaic"
+			},
+			{
+				"expect": "tiles_off_screen() == ''",
+				"label": "#445 2560x1080: whole pause menu on screen",
+				"show": "tiles_off_screen()"
+			},
+			{
+				"expect": "tiles_rect().size.distance_to(_v0) < 2.0",
+				"show": "str(tiles_rect().size) + ' vs ' + str(_v0)",
+				"label": "#445 2560x1080: tiles keep their authored size"
+			},
+			{
+				"expect": "tiles_off().distance_to(_v1) < 3.0",
+				"show": "str(tiles_off()) + ' vs ' + str(_v1)",
+				"label": "#445 2560x1080: mosaic stays centred"
+			},
+			{
+				"shot": "2560x1080"
+			},
+			{
+				"call": "window_size(1920, 1440)"
+			},
+			{
+				"wait": 1.5
+			},
+			{
+				"note": "str(canvas_size()) + ' tiles ' + str(tiles_rect())",
+				"label": "1920x1440 canvas / mosaic"
+			},
+			{
+				"expect": "tiles_off_screen() == ''",
+				"label": "#445 1920x1440: whole pause menu on screen",
+				"show": "tiles_off_screen()"
+			},
+			{
+				"expect": "tiles_rect().size.distance_to(_v0) < 2.0",
+				"show": "str(tiles_rect().size) + ' vs ' + str(_v0)",
+				"label": "#445 1920x1440: tiles keep their authored size"
+			},
+			{
+				"expect": "tiles_off().distance_to(_v1) < 3.0",
+				"show": "str(tiles_off()) + ' vs ' + str(_v1)",
+				"label": "#445 1920x1440: mosaic stays centred"
+			},
+			{
+				"shot": "1920x1440"
+			},
+			{
+				"call": "window_size(1280, 720)"
+			},
+			{
+				"wait": 1.5
+			},
+			{
+				"note": "str(canvas_size()) + ' tiles ' + str(tiles_rect())",
+				"label": "1280x720 canvas / mosaic"
+			},
+			{
+				"expect": "tiles_off_screen() == ''",
+				"label": "#445 1280x720: whole pause menu on screen",
+				"show": "tiles_off_screen()"
+			},
+			{
+				"expect": "tiles_rect().size.distance_to(_v0) < 2.0",
+				"show": "str(tiles_rect().size) + ' vs ' + str(_v0)",
+				"label": "#445 1280x720: tiles keep their authored size"
+			},
+			{
+				"expect": "tiles_off().distance_to(_v1) < 3.0",
+				"show": "str(tiles_off()) + ' vs ' + str(_v1)",
+				"label": "#445 1280x720: mosaic stays centred"
+			},
+			{
+				"shot": "1280x720"
+			},
+			{
+				"call": "window_size(1920, 1080)"
+			},
+			{
+				"wait": 1.5
+			},
+			{
+				"note": "str(canvas_size()) + ' tiles ' + str(tiles_rect())",
+				"label": "1920x1080 canvas / mosaic"
+			},
+			{
+				"expect": "tiles_off_screen() == ''",
+				"label": "#445 1920x1080: whole pause menu on screen",
+				"show": "tiles_off_screen()"
+			},
+			{
+				"expect": "tiles_rect().size.distance_to(_v0) < 2.0",
+				"show": "str(tiles_rect().size) + ' vs ' + str(_v0)",
+				"label": "#445 1920x1080: tiles keep their authored size"
+			},
+			{
+				"expect": "tiles_off().distance_to(_v1) < 3.0",
+				"show": "str(tiles_off()) + ' vs ' + str(_v1)",
+				"label": "#445 1920x1080: mosaic stays centred"
+			},
+			{
+				"shot": "back_1920x1080"
+			}
+		],
+		"log_expect": [
+			"ISSUE #445 FIX ACTIVE"
+		]
+	},
+	"460": {
+		"title": "Olly intro deck choice works on the pad (first A highlights, d-pad moves, A picks)",
+		"covers": [
+			460
+		],
+		"timeout": 150,
+		"setup": {
+			"kind": "cutscene",
+			"cutscene": "olly_played",
+			"settle": 2.0
+		},
+		"steps": [
+			{
+				"repeat": [
+					{
+						"if": "deck_choice() == null",
+						"then": [
+							{
+								"pad": "A"
+							}
+						]
+					},
+					{
+						"wait": 0.6
+					}
+				],
+				"until": "deck_choice() != null and deck_choice()._armed",
+				"timeout": 100,
+				"label": "deck choice on screen"
+			},
+			{
+				"wait": 0.4
+			},
+			{
+				"expect": "deck_choice()._hovered == -1",
+				"show": "deck_choice()._hovered",
+				"label": "nothing highlighted at first"
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"wait": 0.3
+			},
+			{
+				"expect": "deck_choice() != null and deck_choice()._hovered == 0",
+				"label": "#460 first A only highlights the first deck"
+			},
+			{
+				"pad": "RIGHT"
+			},
+			{
+				"wait": 0.3
+			},
+			{
+				"expect": "deck_choice()._hovered == 1",
+				"show": "deck_choice()._hovered",
+				"label": "#460 d-pad Right moves to the next deck"
+			},
+			{
+				"axis_raw": [
+					0,
+					-1.0
+				]
+			},
+			{
+				"wait": 0.2
+			},
+			{
+				"axis_raw": [
+					0,
+					0.0
+				]
+			},
+			{
+				"wait": 0.3
+			},
+			{
+				"expect": "deck_choice()._hovered == 0",
+				"show": "deck_choice()._hovered",
+				"label": "#460 left stick moves back"
+			},
+			{
+				"shot": "deck_choice"
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"wait": 0.8
+			},
+			{
+				"expect": "deck_choice() == null",
+				"label": "#460 A picks the highlighted deck"
+			},
+			{
+				"until": "MM.message_panel.visible and MM.message_panel.choice_cursor >= 0",
+				"timeout": 8,
+				"soft": true
+			},
+			{
+				"if": "MM.message_panel.visible and MM.message_panel.choice_cursor >= 0",
+				"then": [
+					{
+						"expect": "MM.message_panel.choice_cursor == 0",
+						"label": "#460 the 'are you sure?' Yes/No opens with YES ringed"
+					},
+					{
+						"shot": "sure_yes_no"
+					}
+				]
+			}
+		],
+		"log_expect": [
+			"ISSUE #460 FIX ACTIVE: deck choice nav"
+		]
+	},
+	"527": {
+		"title": "Hard-mode draft: 'PACK x/TOTAL' counter while the packs open",
+		"covers": [
+			527
+		],
+		"timeout": 200,
+		"setup": {
+			"kind": "cutscene",
+			"cutscene": "olly_hard",
+			"settle": 2.0
+		},
+		"steps": [
+			{
+				"repeat": [
+					{
+						"pad": "A"
+					},
+					{
+						"wait": 0.6
+					}
+				],
+				"until": "pack_chip_text() != ''",
+				"timeout": 120,
+				"label": "draft pack opening with a counter chip"
+			},
+			{
+				"expect": "pack_chip_text().begins_with('PACK 1/')",
+				"show": "pack_chip_text()",
+				"label": "#527 the first pack shows PACK 1/TOTAL"
+			},
+			{
+				"note": "str(const_of(GS, 'HARD_MODE_DRAFT_PACKS').size())",
+				"label": "draft pack count"
+			},
+			{
+				"expect": "pack_chip_text() == 'PACK 1/' + str(const_of(GS, 'HARD_MODE_DRAFT_PACKS').size())",
+				"show": "pack_chip_text()",
+				"label": "#527 TOTAL = the number of draft packs"
+			},
+			{
+				"shot": "pack_1"
+			},
+			{
+				"repeat": [
+					{
+						"pad": "A"
+					},
+					{
+						"wait": 0.5
+					}
+				],
+				"until": "pack_chip_text().begins_with('PACK 2/')",
+				"timeout": 60,
+				"label": "#527 the counter moves on to PACK 2/ for the next pack"
+			},
+			{
+				"shot": "pack_2"
+			}
+		],
+		"log_expect": [
+			"ISSUE #527 FIX ACTIVE: pack counter 1/",
+			"ISSUE #527 FIX ACTIVE: pack counter 2/"
+		]
+	},
+	"477": {
+		"title": "Café morning: walking into the café door while the trio sit outside - Ellie calls you back",
+		"covers": [
+			477
+		],
+		"timeout": 90,
+		"setup": {
+			"kind": "overworld",
+			"map": "Celeste_Harbour",
+			"pos": [
+				1000,
+				900
+			],
+			"facing": "down",
+			"slot": {
+				"date": 2,
+				"time": "Morning"
+			},
+			"pre": [
+				"GS.progress.erase('cafe_stage')"
+			]
+		},
+		"steps": [
+			{
+				"until": "opp_names().contains('Ellie')",
+				"timeout": 8,
+				"label": "Ellie sat outside the café"
+			},
+			{
+				"note": "opp_names()",
+				"label": "opponents on the map"
+			},
+			{
+				"call": "place_player(shape_pos('Door Areas/DoorArea_Cafe'), Vector2(0, 14), 'up')"
+			},
+			{
+				"wait": 0.2
+			},
+			{
+				"key": "Up",
+				"hold": 0.5
+			},
+			{
+				"wait": 1.2
+			},
+			{
+				"expect": "scene_name() == 'Celeste_Harbour'",
+				"show": "scene_name()",
+				"label": "#477 the café door does not open"
+			},
+			{
+				"expect": "message().contains('walked right past')",
+				"show": "message()",
+				"label": "#477 Ellie: 'Hey! We're over here, you walked right past us...'"
+			},
+			{
+				"expect": "str(opp_named('Ellie 3').get('current_facing')) == 'up'",
+				"show": "str(opp_named('Ellie 3').get('current_facing'))",
+				"label": "#477 Ellie turns up toward the door"
+			},
+			{
+				"shot": "ellie_calls"
+			}
+		],
+		"log_expect": [
+			"ISSUE #477 FIX ACTIVE"
+		]
+	},
+	"484": {
+		"title": "Match log scrolls with the d-pad",
+		"covers": [
+			484
+		],
+		"manual": [
+			484
+		],
+		"why": "needs a real connected controller: the log polls Input.get_connected_joypads() every frame, which injected pad events cannot fake",
+		"setup": {
+			"kind": "none"
+		},
+		"steps": []
+	}
+}

@@ -102,7 +102,6 @@ func mark_pile_pull(card: card_object, from_zone: String, side_from: bool, to_zo
 	var back: Texture2D = main.opponent_card_back_texture if side_from else main.card_back_texture
 	if from_zone == "deck" and _pulled_from_inside(card, side_from):
 		main.flight_deck_split = main.opponent_deck_icon if side_from else main.player_deck_icon
-		print("ISSUE #537 FIX ACTIVE: ", card.metadata.get("name", ""), " pulled from inside the deck -> split")
 	if tex != null and tex != back and tex != main.opponent_card_back_texture and tex != main.card_back_texture:
 		main.flight_reveal_back = back
 
@@ -120,7 +119,6 @@ func fly_onto_pokemon(card: card_object, from_zone: String, side_opp: bool, targ
 		return
 	var to_node: Control = main.opponent_active_container if side_opp else main.player_active_container
 	var tex: Texture2D = main.get_card_texture(card)
-	print("ISSUE #537 FIX ACTIVE: ", card.metadata.get("name", ""), " flies from the ", from_zone, " onto ", target.metadata.get("name", ""))
 	mark_pile_pull(card, from_zone, side_opp, "play", side_opp, tex)
 	main.flight_land_style = "slam"
 	var r_from: Dictionary = src["rect"]
@@ -799,7 +797,6 @@ func attach_energy_from_pile_animated(energy: card_object, target: card_object, 
 		var tw_in := icon.create_tween()
 		tw_in.tween_property(icon, "modulate", glow_from.lerp(col.lightened(0.25), DECK_GLOW_STRENGTH), GameState.scaled_duration(DECK_GLOW_IN, GameState.card_match_animation_speed))
 		await tw_in.finished
-		print("ISSUE #436 FIX ACTIVE: ", energy.metadata.get("name", ""), " flies from the deck to ", target.metadata.get("name", ""))
 	pile.erase(energy)
 	energy.current_location = "attached"
 	target.attached_energies.append(energy)
@@ -1387,7 +1384,6 @@ func prompt_select_card(pool: Array, header: String, hint: String, btn_text: Str
 		main.trainer_drop_target = null
 		var own_in_play := func(c): return c == main.player_active_pokemon or c in main.player_bench
 		if dropped in pool and pool.all(own_in_play):
-			print("ISSUE #421 FIX ACTIVE: ", header, " answered by the drop on ", dropped.metadata.get("name", ""))
 			main.trainer_undo_commit("answered by a drop")
 			main.selected_card_for_action = dropped
 			return dropped

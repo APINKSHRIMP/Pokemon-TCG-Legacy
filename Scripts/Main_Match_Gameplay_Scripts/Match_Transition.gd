@@ -528,8 +528,6 @@ func _build_stage() -> void:
 				ol.append(pts[0])
 				rank_row.draw_polyline(ol, _Stars.OUTLINE, 2.0, true))
 		_frame.opponent.name_anim.add_child(rank_row)
-		print("ISSUE #536 FIX ACTIVE: opponent League Rank drawn as ", opp_rank, " stars")
-		print("ISSUE #518 FIX ACTIVE: VS screen shows opponent League Rank ", opp_rank)
 
 	# The deck names leave the name blocks: they stay on screen after the names go.
 	for f in [_frame.player, _frame.opponent]:

@@ -63,7 +63,6 @@ func _get_bubble_texture() -> Texture2D:
 	if npc_type in SHOP_NPC_TYPES:
 		# ISSUE #517: nothing of value left to buy -> the greyed-out shop bubble.
 		if _shop_has_nothing_left():
-			print("ISSUE #517 FIX ACTIVE: ", npc_name, " has nothing left - grey shop bubble")
 			return load(SHOP_EMPTY_BUBBLE)
 		return load("res://Image_Assets/Icons/Message_Icons/shop_talk.png")
 	var already_interacted = has_gift_been_given() if is_gift_npc() else has_been_met()

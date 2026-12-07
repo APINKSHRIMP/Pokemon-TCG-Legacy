@@ -2363,7 +2363,6 @@ func _focus_first_grid_card() -> void:
 		if child is Control and child.has_meta(UIKit.NAV_TILE_META) and not child.is_queued_for_deletion() \
 				and int(child.get_meta("owned", 1)) > 0:
 			(child as Control).grab_focus()
-			print("ISSUE #453 FIX ACTIVE: deck builder opened on its first owned card")
 			return
 
 
@@ -2862,7 +2861,6 @@ func _restore_set_browsing_chrome() -> void:
 func _set_collection_chip_visible(on: bool) -> void:
 	if _collection_chip != null and is_instance_valid(_collection_chip):
 		_collection_chip.visible = on
-		print("ISSUE #390 FIX ACTIVE: collection chip visible = ", on)
 
 
 func _close_search_overlay() -> void:
@@ -4011,7 +4009,6 @@ func _show_deck_message(text: String, colour: Color = MSG_COLOUR) -> void:
 func _deck_save_blocker() -> String:
 	if DebugMode.is_enabled() and not DEBUG_UNLIMITED_DECKS and not _issue475_logged:
 		_issue475_logged = true
-		print("ISSUE #475 FIX ACTIVE: debug mode keeps the normal deck rules (owned copies, 60 cards)")
 	if DEBUG_UNLIMITED_DECKS and DebugMode.is_enabled():
 		if total_deck_count < 1:
 			return "Deck is empty"
@@ -5092,7 +5089,6 @@ func _walk_hold_all(set_id: String) -> Array:
 ## CONTINUOUSLY with the launches (interpolated between one card's row and the next), eased, so the
 ## view glides down at a steady pace instead of hopping a row at a time.
 func _walk_fly_entries(entries: Array) -> void:
-	print("ISSUE #466 FIX ACTIVE: flying ", entries.size(), " owned cards in together")
 	if entries.is_empty():
 		return
 	var scroll = grid.get_parent()
@@ -5210,7 +5206,6 @@ func _walk_change_count(cid: String, delta: int) -> void:
 		if String(cell.get_meta("card_id", "")) != cid:
 			continue
 		await _walk_scroll_to_row(int(i / COLUMNS), WALK_CONVERT_ROW_SCROLL)
-		print("ISSUE #469 FIX ACTIVE: ", "+1 " if delta > 0 else "-1 ", cid)
 		_walk_delta_label(cell, delta)
 		cell.set_meta("in_deck", now)
 		var lbl: Label = cell.get_meta("count_label")

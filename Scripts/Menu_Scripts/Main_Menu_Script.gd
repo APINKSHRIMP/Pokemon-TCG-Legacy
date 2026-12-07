@@ -127,7 +127,6 @@ func _fit_tiles_to_screen() -> void:
 		if not _tile_base_pos.has(c):
 			_tile_base_pos[c] = c.position
 		c.position = _tile_base_pos[c] + shift
-	print("ISSUE #445 FIX ACTIVE: pause menu tiles kept at authored size, centred by ", shift)
 
 
 func _ready() -> void:
@@ -149,7 +148,6 @@ func _ready() -> void:
 		# ISSUE #446: the escape menu plays the same track as all its sub-menus, on the
 		# global player, so the music never changes between them (host is set after _ready,
 		# hence is_overlay rather than play_menu_family_bgm()).
-		print("ISSUE #446 FIX ACTIVE: escape menu plays the shared sub-menu track")
 		SoundManagerScript.play_bgm(SoundManagerScript.menu_bgm())
 	else:
 		var audio_stream = load(SoundManagerScript.BGM_MAIN_MENU)
@@ -307,7 +305,6 @@ func _show_tile_ring(rect: TextureRect, radius_frac: float) -> void:
 	ring.visible = InputDevice.using_nav()
 	_tile_ring = ring
 	_tile_ring_for = rect
-	print("ISSUE #447 FIX ACTIVE: pause menu ring drawn under ", rect.name, "'s icon")
 
 
 ## Olly's intro walkthrough (OllyIntroCutscene._open_menu_on): the tile at `path` shows its own
@@ -373,7 +370,6 @@ func _wire_menu_navigation() -> void:
 		else:
 			a.focus_neighbor_right = a.get_path_to(b)
 			a.focus_neighbor_left = a.get_path_to(a)
-	print("ISSUE #448 FIX ACTIVE: pause menu focus wired as two columns")
 
 
 func _on_mode_hover(container: Control, hovered: bool) -> void:

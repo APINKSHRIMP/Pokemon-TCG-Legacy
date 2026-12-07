@@ -174,7 +174,6 @@ func _set_underlying_flash(original_uid: String, card_target_size) -> void:
 		_under_flash.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		_under_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		add_child(_under_flash)
-		print("ISSUE #439 FIX ACTIVE: underlying-card flash on ", card_uid, " (really ", original_uid, ")")
 	_under_flash.texture = tex
 	_under_flash.modulate.a = _under_flash_alpha()
 	set_process(true)
