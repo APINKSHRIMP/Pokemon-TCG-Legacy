@@ -62,7 +62,7 @@ func _ready() -> void:
 			_audio.play()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UIKit.base_theme()
-	UIKit.add_field(self)
+	MenuBackdrop.add_field(self)   # blurred overworld behind the menu (plain field with no capture)
 	var header := UIKit.add_header(self)
 	var footer := UIKit.add_footer(self)
 	var title := Label.new()

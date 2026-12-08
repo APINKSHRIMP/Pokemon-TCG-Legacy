@@ -161,7 +161,7 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	UIKit.add_field(self)
+	MenuBackdrop.add_field(self)   # blurred overworld behind the menu (plain field with no capture)
 
 	var header := UIKit.add_header(self)
 	var title := Label.new()

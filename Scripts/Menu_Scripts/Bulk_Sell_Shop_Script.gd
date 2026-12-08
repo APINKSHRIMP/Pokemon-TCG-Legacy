@@ -1082,7 +1082,7 @@ func _on_leave_pressed() -> void:
 	SoundManagerScript.stop_bgm()
 	var target : String = GameState.menu_return_scene_path if GameState.has_menu_return_state \
 		else GYM_PLAZA
-	SceneCache.change_scene(target)
+	MenuTransition.return_to_scene(target)   # un-zooms back into the map
 
 
 ## Escape backs out one layer at a time — the card preview first, then the sell list, then

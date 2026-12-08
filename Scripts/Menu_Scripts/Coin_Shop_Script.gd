@@ -414,7 +414,7 @@ func _on_cancel_pressed() -> void:
 	if _in_purchase_seq:
 		return
 	SoundManagerScript.stop_bgm()
-	SceneCache.change_scene(CELESTE_HARBOUR)
+	MenuTransition.return_to_scene(CELESTE_HARBOUR)   # un-zooms back into the map
 
 
 func _input(event: InputEvent) -> void:

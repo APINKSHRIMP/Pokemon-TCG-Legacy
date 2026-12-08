@@ -68,7 +68,13 @@ static func capture(viewport: Viewport, focus_px: Vector2) -> void:
 
 ## A full-screen rect drawing the screenshot at `progress` (0 = the overworld as it
 ## was, 1 = the finished backdrop). Tween "material:shader_parameter/progress".
-static func make_rect(progress: float = 1.0) -> ColorRect:
+## `src` / `fcs` default to the match's own capture; MenuBackdrop passes its own
+## screenshot so a menu never overwrites the one the match return cross-fades from.
+static func make_rect(progress: float = 1.0, src: Texture2D = null, fcs: Vector2 = Vector2(-1.0, -1.0)) -> ColorRect:
+	if src == null:
+		src = source
+	if fcs.x < 0.0:
+		fcs = focus
 	var rect := ColorRect.new()
 	rect.name = "match_backdrop"
 	rect.color = Color.BLACK
@@ -76,14 +82,16 @@ static func make_rect(progress: float = 1.0) -> ColorRect:
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
-	mat.set_shader_parameter("source", source)
-	_set_blur_params(mat, progress)
+	mat.set_shader_parameter("source", src)
+	_set_blur_params(mat, progress, fcs)
 	rect.material = mat
 	return rect
 
 
-static func _set_blur_params(mat: ShaderMaterial, progress: float) -> void:
-	mat.set_shader_parameter("focus", focus)
+static func _set_blur_params(mat: ShaderMaterial, progress: float, fcs: Vector2 = Vector2(-1.0, -1.0)) -> void:
+	if fcs.x < 0.0:
+		fcs = focus
+	mat.set_shader_parameter("focus", fcs)
 	mat.set_shader_parameter("progress", progress)
 	mat.set_shader_parameter("zoom_max", ZOOM_MAX)
 	mat.set_shader_parameter("streak", STREAK)
@@ -116,11 +124,11 @@ static func _paint_stripes(mat: ShaderMaterial) -> void:
 
 ## The LIVE screen underneath through the same zoom blur - the way back to the
 ## overworld blurs the real map with it so the old screenshot can cross-fade in.
-static func make_live_rect(progress: float = 1.0) -> ColorRect:
-	var rect := make_rect(progress)
+static func make_live_rect(progress: float = 1.0, fcs: Vector2 = Vector2(-1.0, -1.0)) -> ColorRect:
+	var rect := make_rect(progress, null, fcs)
 	rect.name = "match_backdrop_live"
 	(rect.material as ShaderMaterial).shader = LIVE_SHADER
-	_set_blur_params(rect.material as ShaderMaterial, progress)
+	_set_blur_params(rect.material as ShaderMaterial, progress, fcs)
 	return rect
 
 

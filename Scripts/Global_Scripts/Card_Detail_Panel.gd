@@ -378,7 +378,7 @@ func _init(match_ground: bool = false) -> void:
 	if match_ground:
 		MatchBackdrop.add_field(self)
 	else:
-		UIKit.add_field(self)
+		MenuBackdrop.add_field(self)
 	for c in get_children():
 		_ground_nodes.append(c)
 

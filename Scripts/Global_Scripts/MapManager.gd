@@ -478,6 +478,8 @@ func initialise(
 	# A fresh map is never paused: the flag belongs to a menu overlay over the OLD
 	# map, and a scene change out of that menu never runs _close_menu_overlay().
 	overworld_paused = false
+	# Back on a map: a menu / shop screenshot from before belongs to the old visit.
+	MenuBackdrop.clear()
 
 	_build_message_box()
 	if not GameState.returning_from_battle:
@@ -794,6 +796,14 @@ const PACK_PURCHASE_SCENE: String = "res://Scenes/Main_Menu_Scenes/Pack_Purchase
 const WEIGHTED_SHOP_ID: String = "weighted_mart"
 const COSMETIC_SHOP_SCENE: String = "res://Scenes/Main_Menu_Scenes/Cosmetic_Shop.tscn"
 
+## Every shop / service screen opens with the match zoom: the map is screenshotted, zoomed in on
+## the player and blurred, and the screen is swapped in under that picture (its own ground is the
+## same picture - MenuBackdrop). Its Cancel un-zooms back (MenuTransition.return_to_scene).
+func _zoom_to_menu_scene(path: String) -> void:
+	if _player != null and is_instance_valid(_player) and _player.has_method("lock_movement"):
+		_player.lock_movement()   # held keys must not walk the player during the zoom
+	MenuTransition.zoom_into_scene(_player, path)
+
 func _open_bulk_sell_shop() -> void:
 	_hide_message()
 	GameState.save_menu_return_state(
@@ -801,7 +811,7 @@ func _open_bulk_sell_shop() -> void:
 		_player.position,
 		_player.get_current_direction()
 	)
-	SceneCache.change_scene(BULK_SELL_SCENE)
+	_zoom_to_menu_scene(BULK_SELL_SCENE)
 
 
 # THEME DECK BATTLE (Theme Deck Man, Town Hall upstairs): the picker screen remembers the map
@@ -814,7 +824,7 @@ func _open_theme_deck_battle() -> void:
 		_player.position,
 		_player.get_current_direction()
 	)
-	SceneCache.change_scene(GameState.THEME_BATTLE_SCENE)
+	_zoom_to_menu_scene(GameState.THEME_BATTLE_SCENE)
 
 
 # The Weighed Pack Seller reuses the ordinary pack shop screen; the shop id is what puts it into
@@ -827,7 +837,7 @@ func _open_weighted_pack_shop() -> void:
 		_player.position,
 		_player.get_current_direction()
 	)
-	SceneCache.change_scene(PACK_PURCHASE_SCENE)
+	_zoom_to_menu_scene(PACK_PURCHASE_SCENE)
 
 
 # A cosmetic seller's whole offer is his own screen. His shop_id picks the stock block in
@@ -842,7 +852,7 @@ func _open_cosmetic_shop(npc: Node) -> void:
 		_player.position,
 		_player.get_current_direction()
 	)
-	SceneCache.change_scene(COSMETIC_SHOP_SCENE)
+	_zoom_to_menu_scene(COSMETIC_SHOP_SCENE)
 
 # ============================================================
 # OPPONENT SPAWNING
@@ -2181,7 +2191,7 @@ func _on_yes_pressed():
 			GameState.save_player_direction(_player.get_current_direction())
 			GameState.spawn_position = _player.position
 			GameState.use_spawn_position = true
-		SceneCache.change_scene(shop_cfg["menu_scene"])
+		_zoom_to_menu_scene(shop_cfg["menu_scene"])
 		return
 
 	# Opponent battle

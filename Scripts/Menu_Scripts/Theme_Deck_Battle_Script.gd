@@ -85,7 +85,7 @@ func _ready() -> void:
 	_decks = _list_theme_decks()
 	_tracks = _list_tracks()
 
-	UIKit.add_field(self)
+	MenuBackdrop.add_field(self)   # blurred overworld behind the menu (plain field with no capture)
 	var header := UIKit.add_header(self)
 	var footer := UIKit.add_footer(self)
 	var title := Label.new()
@@ -554,7 +554,7 @@ func _on_cancel_pressed() -> void:
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_minus_select)
 	SoundManagerScript.stop_bgm()
 	var target: String = GameState.menu_return_scene_path if GameState.has_menu_return_state else DEFAULT_MAP
-	SceneCache.change_scene(target)
+	MenuTransition.return_to_scene(target)   # un-zooms back into the map
 
 
 func _dropdowns() -> Array:

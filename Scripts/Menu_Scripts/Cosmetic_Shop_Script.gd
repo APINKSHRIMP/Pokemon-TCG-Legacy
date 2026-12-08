@@ -1077,7 +1077,7 @@ func _on_cancel_pressed() -> void:
 	SoundManagerScript.stop_bgm()
 	var target : String = GameState.menu_return_scene_path if GameState.has_menu_return_state \
 		else GYM_PLAZA
-	SceneCache.change_scene(target)
+	MenuTransition.return_to_scene(target)   # un-zooms back into the map
 
 
 ## The second-currency icon is a ShopChrome static: put the Fish Coin back for the next shop.

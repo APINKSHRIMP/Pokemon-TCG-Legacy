@@ -519,7 +519,7 @@ static func convert_legacy_screen(root: Control, title: String) -> Dictionary:
 		root.remove_child(old_bg)
 		old_bg.free()
 
-	add_field(root)
+	MenuBackdrop.add_field(root)   # the blurred overworld when opened from the map, else the plain field
 	var header := add_header(root)
 	var footer := add_footer(root)
 

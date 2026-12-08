@@ -617,7 +617,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if is_enter and MapManager.wants_message_input():
 		return
-	if _menu_canvas_layer != null:
+	if _menu_canvas_layer != null or _menu_opening or MenuTransition.is_active():
 		return   # the open menu handles its own Escape (never swallowed by the lock below)
 	# A medal waiting to be shown / an evolution: no menu until it is over.
 	if MapManager.is_hard_locked():
@@ -702,6 +702,20 @@ func _open_menu_overlay() -> void:
 	# MapManager.initialise().
 	MapManager.set_overworld_paused(true)
 
+	# The match zoom: the map is screenshotted, zoomed in on the player and blurred, then the
+	# menu is built UNDER that picture (its own ground is the same picture - MenuBackdrop) and
+	# the overlay fades away, so only the tiles appear. Awaitable: callers that need
+	# _menu_instance straight after (the intro walkthrough) await this.
+	_menu_opening = true
+	await MenuTransition.zoom_in(_player, _build_menu_overlay)
+	_menu_opening = false
+
+
+var _menu_opening: bool = false
+var _menu_closing: bool = false
+
+
+func _build_menu_overlay() -> void:
 	_menu_canvas_layer = CanvasLayer.new()
 	_menu_canvas_layer.layer = 10
 	add_child(_menu_canvas_layer)
@@ -721,10 +735,17 @@ func _open_menu_overlay() -> void:
 	GameState.menu_overlay_host = self
 
 func _close_menu_overlay() -> void:
-	close_submenu_overlay(false)
+	# The blurred backdrop covers the menu, the menu goes, then the picture un-zooms back into
+	# the paused (so unchanged) map. Everything below runs once the map is back in view.
+	if _menu_closing:
+		return
+	_menu_closing = true
 	if _menu_canvas_layer != null and is_instance_valid(_menu_canvas_layer):
-		_menu_canvas_layer.queue_free()
-		_menu_canvas_layer = null
+		await MenuTransition.zoom_out_overlay(_free_menu_layers)
+	else:
+		MenuBackdrop.clear()
+	_menu_closing = false
+	_free_menu_layers()   # no-op after the transition; the fallback when there was no backdrop
 	_menu_instance = null
 	if GameState.menu_overlay_host == self:
 		GameState.menu_overlay_host = null
@@ -757,6 +778,15 @@ func _close_menu_overlay() -> void:
 # refreshed in case the Costume menu changed it.
 
 var _submenu_canvas_layer: CanvasLayer = null
+
+
+## Tears down the main menu and any sub-menu over it (no animation).
+func _free_menu_layers() -> void:
+	close_submenu_overlay(false)
+	if _menu_canvas_layer != null and is_instance_valid(_menu_canvas_layer):
+		_menu_canvas_layer.queue_free()
+		_menu_canvas_layer = null
+	_menu_instance = null
 
 func open_submenu_overlay(scene_path: String) -> void:
 	if scene_path == "":

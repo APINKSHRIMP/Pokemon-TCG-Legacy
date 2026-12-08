@@ -121,7 +121,7 @@ func _fit_tiles_to_screen() -> void:
 	# run, so re-running on a resolution change re-centres instead of shifting again - and a
 	# change back to 1920x1080 puts everything back where it was.
 	for group in get_children():
-		if not (group is Control) or group == bg:
+		if not (group is Control) or group == bg or group.name in ["ui_field", "menu_backdrop"]:
 			continue
 		var c := group as Control
 		if not _tile_base_pos.has(c):
@@ -156,6 +156,14 @@ func _ready() -> void:
 		if audio_stream != null:
 			audio_stream.loop = true
 			audio_player.play()
+
+	# Over the map, the tiles sit on the blurred, zoomed overworld (MenuTransition's picture)
+	# instead of the black dim - the same ground every sub-menu then builds behind itself.
+	if is_overlay and MenuBackdrop.has() and (self as Node) is Control:
+		var dim := get_node_or_null("black_background") as CanvasItem
+		if dim != null:
+			dim.visible = false
+		MenuBackdrop.add_field(self as Node as Control)
 
 	_fit_tiles_to_screen()
 	# ISSUE #445 (retest): a resolution change (Options, or the window resized) re-centres the

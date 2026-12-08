@@ -769,7 +769,7 @@ func _walk_say(text: String) -> void:
 ## every other tile dimmed. Its own keys are switched off and nothing in it can take focus.
 func _open_menu_on(tile: String) -> Node:
 	if map._menu_instance == null or not is_instance_valid(map._menu_instance):
-		map._open_menu_overlay()
+		await map._open_menu_overlay()   # zooms in first (MenuTransition)
 	player.lock_movement()
 	var menu: Node = map._menu_instance
 	menu.set_process_input(false)
@@ -781,7 +781,7 @@ func _open_menu_on(tile: String) -> Node:
 		return menu
 	var tile_box := target.get_parent() as Control
 	for child in menu.get_children():
-		if child is Control and child != tile_box and child.name != "black_background":
+		if child is Control and child != tile_box and not (child.name in ["black_background", "ui_field", "menu_backdrop"]):
 			(child as Control).modulate = WALK_DIM
 		elif child == tile_box:
 			(child as Control).modulate = Color.WHITE
@@ -839,7 +839,7 @@ func _close_walk_menu() -> void:
 		if is_instance_valid(pair[0]):
 			(pair[0] as Control).focus_mode = pair[1]
 	_walk_focus_saved.clear()
-	map._close_menu_overlay()
+	await map._close_menu_overlay()   # un-zooms back to the map first (MenuTransition)
 	# Closing the menu hands the player back; the cutscene still owns them.
 	player.lock_movement()
 	_walk_lock(false)
