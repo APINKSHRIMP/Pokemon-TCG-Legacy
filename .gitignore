@@ -27,3 +27,6 @@ audit_out/
 Scripts/Utilities/audit/
 AUDIT_FINDINGS_*.md
 Scripts/Utilities/attack_sfx_timing_audit.py
+
+# Python bytecode
+__pycache__/

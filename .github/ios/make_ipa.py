@@ -28,6 +28,7 @@ OUT_DIR = Path(r"C:\PKM TCG LEGACY\iOS Builds")
 APP = "PokemonTCGLegacy"
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.dont_write_bytecode = True  # keep __pycache__ out of .github/ios
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from inject_preset import inject  # noqa: E402
 
