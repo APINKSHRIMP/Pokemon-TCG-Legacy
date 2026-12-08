@@ -1,0 +1,97 @@
+# Builds the iOS app SHELL on a free GitHub Mac runner: the Godot engine compiled by
+# Xcode with your project settings (name, orientation, icon), but with NO game data.
+# It checks out only project.godot, the export presets, the icon and this folder, so it
+# never needs the game's assets or their .import files.
+#
+# Your PC then puts the real game data into the shell with .github/ios/make_ipa.py, and
+# Sideloadly signs and installs it with your free Apple ID. See Docs/iOS_Sideload_Guide.md.
+#
+# You only need to re-run this when the Godot version or project.godot's display settings
+# change. Ordinary game updates only need make_ipa.py.
+#
+# Run it from GitHub: Actions tab -> "iOS shell build" -> Run workflow.
+# The shell .ipa is under "Artifacts" at the bottom of the finished run.
+
+name: iOS shell build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ios-shell:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      GODOT_VERSION: "4.6.1"
+      APP: PokemonTCGLegacy
+      ICON: res://Image_Assets/Intro_And_Splash_Screen/icon.png
+
+    steps:
+      - name: Check out project settings only (no assets)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/
+            /project.godot
+            /export_presets.cfg
+            /Image_Assets/Intro_And_Splash_Screen/icon.png
+
+      - name: Install Godot ${{ env.GODOT_VERSION }} + iOS export template
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          curl -fsSL -o "$RUNNER_TEMP/godot.zip" "$base/Godot_v${GODOT_VERSION}-stable_macos.universal.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          echo "GODOT=$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+
+          curl -fsSL -o "$RUNNER_TEMP/templates.tpz" "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          tdir="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$tdir"
+          unzip -j -q "$RUNNER_TEMP/templates.tpz" templates/ios.zip templates/version.txt -d "$tdir"
+          ls -la "$tdir"
+
+      - name: Add the iOS export preset
+        run: python3 .github/ios/inject_preset.py . --icon "$ICON"
+
+      - name: Export the Xcode project from Godot
+        run: |
+          # Autoload/scene errors here are expected: those scripts aren't checked out.
+          "$GODOT" --headless --path . --import > /dev/null 2>&1 || true
+          mkdir -p build/ios
+          "$GODOT" --headless --path . --export-release "iOS" "build/ios/${APP}.ipa" 2>&1 | grep -iE "export|error" | tail -40 || true
+          test -d "build/ios/${APP}.xcodeproj" || { echo "::error::Godot did not produce an Xcode project"; ls -la build/ios; exit 1; }
+          ls -la build/ios
+
+      - name: Compile with Xcode (no signing)
+        working-directory: build/ios
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project "${APP}.xcodeproj" \
+            -scheme "${APP}" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+            build | grep -E "error:|\*\* BUILD" | tail -80
+
+      - name: Package the shell .ipa
+        run: |
+          app=$(find "$RUNNER_TEMP/dd/Build/Products" -maxdepth 2 -name "*.app" -type d | head -1)
+          test -n "$app" || { echo "::error::No .app was built"; exit 1; }
+          echo "Built $app"
+          ls -la "$app"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$app" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa" && zip -qry -9 "$RUNNER_TEMP/${APP}_shell.ipa" Payload
+          ls -lh "$RUNNER_TEMP/${APP}_shell.ipa"
+
+      - name: Upload the shell .ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APP }}-shell
+          path: ${{ runner.temp }}/${{ env.APP }}_shell.ipa
+          retention-days: 30
+          if-no-files-found: error
