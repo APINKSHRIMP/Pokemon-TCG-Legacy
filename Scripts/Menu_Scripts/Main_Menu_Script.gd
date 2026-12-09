@@ -80,6 +80,30 @@ func _input(event: InputEvent) -> void:
 			_return_to_world_map()
 
 
+## TEMPORARY (2026-12-09, user): a plain [MAP] button so the phone map opens without the M key
+## (touch play). Bottom-left, in the free space beside "Return". Only over the map, and only once
+## the player has the map app (MapManager.TRACKER_ITEM). FOCUS_NONE: the pad / keyboard cursor
+## never lands on it (M / pad Back already do the job). To be replaced by a proper phone button.
+const TEMP_MAP_BTN_RECT := Rect2(31.0, 1003.0, 200.0, 54.0)
+
+func _add_temp_map_button() -> void:
+	if not is_overlay or not close_overlay_callback.is_valid() \
+			or not GameState.has_item(MapManager.TRACKER_ITEM) or not ((self as Node) is Control):
+		return
+	var b := Button.new()
+	b.name = "temp_map_button"
+	b.text = "[MAP]"
+	UIKit.style_button(b, "secondary")
+	b.focus_mode = Control.FOCUS_NONE
+	b.position = TEMP_MAP_BTN_RECT.position
+	b.size = TEMP_MAP_BTN_RECT.size
+	b.pressed.connect(func() -> void:
+		if _quitting or quit_dialog != null:
+			return
+		MapManager.open_world_map_from_menu(close_overlay_callback))
+	(self as Node as Control).add_child(b)
+
+
 func _return_to_world_map() -> void:
 	var target: String = GameState.menu_return_scene_path if GameState.has_menu_return_state else DEFAULT_MAP_SCENE
 	SceneCache.change_scene(target)
@@ -165,6 +189,7 @@ func _ready() -> void:
 			dim.visible = false
 		MenuBackdrop.add_field(self as Node as Control)
 
+	_add_temp_map_button()
 	_fit_tiles_to_screen()
 	# ISSUE #445 (retest): a resolution change (Options, or the window resized) re-centres the
 	# tiles. Deferred one frame so UIKit's screen size has caught up with the new window.

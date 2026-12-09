@@ -486,6 +486,7 @@ const MATCH_MSGBOX_THEME: String = "match"
 var _match_log: Array = []
 var _match_log_panel: MatchLogPanel = null
 var _match_log_layer: CanvasLayer = null
+var _match_log_close_x: Button = null   # 2026-12-09: the log's on-screen way out (touch)
 var match_log_open: bool = false
 # Oldest entries are dropped past this. A long match with a lot of Powers can run
 # to several hundred messages and the panel rebuilds the whole list on open.
@@ -4840,6 +4841,21 @@ func _open_match_log() -> void:
 	_match_log_panel.configure(log_key if log_key != "" else _match_msgbox_theme_key(), GameState.battle_display_name(GameState.current_opponent_name))
 	_match_log_panel.set_entries(_match_log)
 	_match_log_panel.scroll_to_bottom()
+	# [X] in the screen's very corner (the panel starts 46px in). The log branch of _input eats
+	# every event before the GUI, so the press is caught there - the Button is the picture.
+	var x_holder := Control.new()
+	x_holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	x_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_match_log_layer.add_child(x_holder)
+	_match_log_close_x = UIKit.add_close_x(x_holder, _close_match_log, 0.0)
+
+
+## A left press on the log's [X] (the log owns every event, so its Button never sees one).
+func _match_log_x_pressed(event: InputEvent) -> bool:
+	if not (event is InputEventMouseButton):
+		return false
+	var mb := event as InputEventMouseButton
+	return mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and _match_log_close_x != null 			and is_instance_valid(_match_log_close_x) 			and _match_log_close_x.get_global_rect().has_point(mb.position)
 
 
 func _close_match_log() -> void:
@@ -4848,6 +4864,7 @@ func _close_match_log() -> void:
 	match_log_open = false
 	CardDisplay.input_blocked = false
 	_match_log_panel = null
+	_match_log_close_x = null
 	if _match_log_layer != null and is_instance_valid(_match_log_layer):
 		_match_log_layer.queue_free()
 	_match_log_layer = null
@@ -14141,7 +14158,7 @@ func _input(event: InputEvent) -> void:
 	# the note in Match_Log_Panel.gd. That is what makes the wheel work with the
 	# cursor anywhere on screen instead of only over the panel.
 	if match_log_open:
-		if UIInput.is_cancel(event):
+		if UIInput.is_cancel(event) or _match_log_x_pressed(event):
 			_close_match_log()
 			get_viewport().set_input_as_handled()
 			return

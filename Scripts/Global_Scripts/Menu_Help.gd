@@ -162,6 +162,8 @@ func _attach(host: Node) -> void:
 	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_content)
 	_build()
+	# A click anywhere closes the panel (_input), so the [X] is just the visible way out.
+	UIKit.add_close_x(_root, close)
 	InputDevice.device_changed.connect(_on_device_changed)
 	_root.modulate.a = 0.0
 	create_tween().tween_property(_root, "modulate:a", 1.0, FADE)
@@ -308,13 +310,11 @@ func _input(event: InputEvent) -> void:
 			return
 		close()
 		return
-	# The controls panel.
-	if UIInput.is_help_toggle(event):
+	# The controls panel. 2026-12-09 (user): the first visit is no longer help-key-only (a touch
+	# player has no Caps Lock and was stuck): the help key, accept (Enter / Space / A), back and
+	# a click / tap all close it, first visit or not.
+	if UIInput.is_help_toggle(event) or UIInput.is_accept(event) or UIInput.is_cancel(event) or click:
 		close()
-	elif not _strict and (UIInput.is_cancel(event) or click):
-		close()
-	elif _box != null and _box.is_typing() and (UIInput.is_accept(event) or click):
-		_box.finish_typing()
 
 
 func close() -> void:

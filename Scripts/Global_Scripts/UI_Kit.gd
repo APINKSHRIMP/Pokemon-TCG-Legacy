@@ -1326,6 +1326,30 @@ static func style_button(button: Button, variant: String = "secondary") -> void:
 	button.text = ui.cased("button", button.text)
 
 
+## 2026-12-09 (user): EVERY SCREEN HAS A WAY OUT ON SCREEN, even if it is only a bare [X] -
+## touch play has no Escape key. Pinned to `parent`'s top-right corner; pressing it calls
+## `on_press` (the screen's own Escape / back handler). Deliberately plain: screens that want
+## a nicer back button will replace it one by one. FOCUS_NONE so the keyboard / pad cursor
+## never lands on it - their Escape / B already does the same job.
+const CLOSE_X_SIZE := 44.0
+
+static func add_close_x(parent: Control, on_press: Callable, margin: float = 12.0) -> Button:
+	var b := Button.new()
+	b.name = "CloseX"
+	b.text = "X"
+	style_button(b, "secondary")
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(CLOSE_X_SIZE, CLOSE_X_SIZE)
+	b.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	b.offset_left = -margin - CLOSE_X_SIZE
+	b.offset_right = -margin
+	b.offset_top = margin
+	b.offset_bottom = margin + CLOSE_X_SIZE
+	b.pressed.connect(on_press)
+	parent.add_child(b)
+	return b
+
+
 ## Repoints every Button under `root` at the current theme's baked art, keeping
 ## whichever variant each one already had. This is what a screen calls when the
 ## theme changes under it.
@@ -1491,6 +1515,23 @@ static func make_nav_tile(c: Control, hover_echo: bool = true, delete_is_seconda
 	else:
 		# Built before being added to its grid: catch the scroll box once it is.
 		c.tree_entered.connect(_follow_focus_above.bind(c), CONNECT_ONE_SHOT)
+
+
+## TOUCH RIGHT-CLICK (2026-12-09, user): a TWO-FINGER TAP whose first finger landed on a tile
+## marked here is a right click on that tile (deck builder: remove a copy) instead of the usual
+## Escape (Touch_Gestures). Godot's own GUI picking decides which tile the first finger pressed
+## (top-most, clipped, nothing over it), so it is recorded from the tile's own gui_input.
+## The tile's LEFT action must happen on release, not press: the first finger's release is
+## swallowed by the gesture, so a press-time add would land and the right click undo it.
+static var touch_secondary_tile: Control = null
+static var touch_secondary_ms: int = -1
+
+static func mark_touch_secondary(c: Control) -> void:
+	c.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and (event as InputEventMouseButton).pressed \
+				and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			touch_secondary_tile = c
+			touch_secondary_ms = Time.get_ticks_msec())
 
 
 ## A one-press shortcut for a menu button: `pad` (a JOY_BUTTON_*, or -1) and `keys` (KEY_*s)

@@ -5266,6 +5266,18 @@ func _can_open_world_map() -> bool:
 	return not ("can_move" in _player) or _player.can_move
 
 
+## TEMPORARY [MAP] button on the Escape menu (2026-12-09, user: touch play has no M key; a proper
+## "phone" button with apps will replace it). `close_menu` is the menu overlay's close callback:
+## the menu zooms back out to the map first, then the phone map opens - if it still may.
+## Lives here, not on the menu, because the menu is freed while the close runs.
+func open_world_map_from_menu(close_menu: Callable) -> void:
+	if close_menu.is_valid():
+		await close_menu.call()
+	await get_tree().process_frame
+	if _can_open_world_map():
+		WorldMap.open(get_tree().current_scene, _player)
+
+
 ## Open the debug placement editor in one of PlacementTool.Mode's modes. It closes
 ## itself and restores the camera, the player's movement and any grabbed actor's
 ## collision on the way out.

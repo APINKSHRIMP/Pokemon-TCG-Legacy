@@ -183,6 +183,7 @@ static var _offset_cache: Dictionary = {}
 var _dim: ColorRect = null
 var _rig: Control = null
 var _screen: Control = null
+var _close_x: Button = null        # 2026-12-09: the on-screen way out (touch has no M / Escape)
 var _content: Control = null
 var _blips: Control = null
 var _cover: Control = null
@@ -284,6 +285,13 @@ func _build() -> void:
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_dim.modulate.a = 0.0
 	add_child(_dim)
+	# [X] in the screen's top-right corner. This layer's _input eats every event before the GUI
+	# sees it, so the press is caught there (_input, MOUSE_BUTTON_LEFT) - the Button is the picture.
+	var x_holder := Control.new()
+	x_holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	x_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(x_holder)
+	_close_x = UIKit.add_close_x(x_holder, close)
 
 	var phone_tex: Texture2D = load(PHONE_ART) if ResourceLoader.exists(PHONE_ART) else null
 	if phone_tex == null:
@@ -658,6 +666,8 @@ func _offscreen_y() -> float:
 func hold_for_message() -> void:
 	_held = true
 	_dragging = false
+	if _close_x != null:
+		_close_x.visible = false   # the gift notice owns the screen until release_hold()
 	if _dim != null:
 		_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -666,6 +676,8 @@ func release_hold() -> void:
 	_held = false
 	if _dim != null:
 		_dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	if _close_x != null:
+		_close_x.visible = true
 
 
 ## Everything is eaten while the map is up, so nothing reaches the world or the main-menu shortcut.
@@ -691,6 +703,9 @@ func _input(event: InputEvent) -> void:
 				if mb.pressed:
 					_zoom_at(1.0 / ZOOM_STEP, _screen.get_local_mouse_position())
 			MOUSE_BUTTON_LEFT:
+				if mb.pressed and _close_x != null and _close_x.is_visible_in_tree() 						and _close_x.get_global_rect().has_point(mb.position):
+					close()
+					return
 				_dragging = mb.pressed
 		return
 	if event is InputEventMouseMotion and _dragging:

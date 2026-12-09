@@ -39,10 +39,12 @@ var _touch_down: Dictionary = {}   # finger index -> start position
 var _two_ms: int = -1              # when the second finger landed (-1 = none)
 var _two_cancelled := false
 var _two_fired := false            # the tap went through: swallow the first finger's release
+var _first_down_ms: int = 0        # when the gesture's first finger landed
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_disable_native_touch_scroll()
 
 
 func _process(_delta: float) -> void:
@@ -155,7 +157,9 @@ func _set_pointer_visible(show: bool) -> void:
 func _on_touch(t: InputEventScreenTouch) -> void:
 	if t.pressed:
 		_touch_down[t.index] = t.position
-		if _touch_down.size() == 2:
+		if _touch_down.size() == 1:
+			_first_down_ms = Time.get_ticks_msec()
+		elif _touch_down.size() == 2:
 			_two_ms = Time.get_ticks_msec()
 			_two_cancelled = false
 			_press_ms = -1   # a second finger is never a long press
@@ -166,11 +170,20 @@ func _on_touch(t: InputEventScreenTouch) -> void:
 	if _touch_down.is_empty() and _two_ms >= 0:
 		var quick: bool = Time.get_ticks_msec() - _two_ms <= int(TWO_FINGER_TIME * 1000.0)
 		if quick and not _two_cancelled:
-			print("TOUCH: two-finger tap -> back")
 			_two_fired = true
-			# Deferred: the first finger's mouse release is still on its way and the match
-			# ignores Escape mid-click - send it once that release has gone through.
-			_send_back.call_deferred()
+			# 2026-12-09: first finger on a right-clickable tile (UIKit.mark_touch_secondary - the
+			# deck builder's cards / energy icons / viewer rows) = a right click there, else back.
+			var tile: Control = UIKit.touch_secondary_tile
+			if tile != null and is_instance_valid(tile) and tile.is_visible_in_tree() \
+					and UIKit.touch_secondary_ms >= _first_down_ms:
+				print("TOUCH: two-finger tap -> right click on ", tile.name)
+				UIKit.touch_secondary_tile = null
+				_send_secondary.call_deferred(tile)
+			else:
+				print("TOUCH: two-finger tap -> back")
+				# Deferred: the first finger's mouse release is still on its way and the match
+				# ignores Escape mid-click - send it once that release has gone through.
+				_send_back.call_deferred()
 		_two_ms = -1
 
 
@@ -178,9 +191,25 @@ func _on_touch(t: InputEventScreenTouch) -> void:
 ## slides past LONG_PRESS_MOVE drags it - up / down and left / right - the content following
 ## the finger like a phone. The release is swallowed, so a scroll never presses the card or
 ## button it started on. Holding still is still the long-press preview; tapping still clicks.
-## Not started on sliders or text boxes (they drag / select themselves), and not where Godot
-## already drag-scrolls a touchscreen by itself (it would scroll twice).
+## Not started on sliders or text boxes (they drag / select themselves).
+## 2026-12-09 (user, iPad): this used to stand down on a real touchscreen and leave it to Godot's
+## own touch drag-scroll - but that only works on the gaps between items (a Button or card tile
+## swallows the drag), so lists could not be scrolled at all. Now this does it everywhere, and on
+## a touchscreen Godot's own drag-scroll is switched off (_disable_native_touch_scroll) so a drag
+## over a gap does not scroll twice. Mouse / Moonlight play is unchanged.
 const SCROLL_SPEED := 1.0          # TWEAKABLE: content px moved per finger px
+const NATIVE_SCROLL_OFF := 1000000  # scroll_deadzone that Godot's own touch drag never passes
+
+
+## Touchscreen only: every ScrollContainer, now and later, gets a deadzone no drag can pass.
+func _disable_native_touch_scroll() -> void:
+	if not DisplayServer.is_touchscreen_available():
+		return
+	for s in get_tree().root.find_children("*", "ScrollContainer", true, false):
+		(s as ScrollContainer).scroll_deadzone = NATIVE_SCROLL_OFF
+	get_tree().node_added.connect(func(n: Node) -> void:
+		if n is ScrollContainer:
+			(n as ScrollContainer).scroll_deadzone = NATIVE_SCROLL_OFF)
 
 var _scrolling := false
 var _scroll_box: ScrollContainer = null
@@ -191,8 +220,6 @@ var _scroll_rest := Vector2.ZERO   # sub-pixel remainder (scroll values are whol
 ## under the pointer, else the last-drawn visible one that holds the point (popups are added
 ## after the screen under them, so last = top-most). It must have something to scroll.
 func _scroll_box_under(at: Vector2) -> ScrollContainer:
-	if DisplayServer.is_touchscreen_available():
-		return null
 	# A finger's tap arrives with no motion before it, so the hovered control can still be the
 	# one under the LAST tap - only trust it when it is really under this press.
 	var hovered: Control = get_viewport().gui_get_hovered_control()
@@ -289,6 +316,12 @@ func _send_key(key: int, down: bool) -> void:
 	e.physical_keycode = key
 	e.pressed = down
 	Input.parse_input_event(e)
+
+
+func _send_secondary(tile: Control) -> void:
+	await get_tree().process_frame
+	if is_instance_valid(tile) and tile.is_visible_in_tree():
+		UIKit.synth_click(tile, MOUSE_BUTTON_RIGHT)
 
 
 func _send_back() -> void:

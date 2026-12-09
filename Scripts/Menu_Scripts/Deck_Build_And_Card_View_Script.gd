@@ -517,6 +517,7 @@ func _ready() -> void:
 		icon.mouse_filter = Control.MOUSE_FILTER_STOP
 		icon.gui_input.connect(_on_energy_icon_gui_input.bind(energy_type))
 		UIKit.make_nav_tile(icon, true, true)   # A / Space adds one, pad X / X / Delete removes one
+		UIKit.mark_touch_secondary(icon)        # two-finger tap removes one
 
 	# Refresh energy icon labels and animations from deck state
 	_refresh_energy_icons_from_deck()
@@ -1399,7 +1400,13 @@ func _remove_energy_icon_animation(energy_type: String, icon: TextureRect) -> vo
 ## The card_id used comes from the current energy style, so switching
 ## styles later will use different set-specific IDs.
 func _on_energy_icon_gui_input(event: InputEvent, energy_type: String) -> void:
-	if not event is InputEventMouseButton or not event.pressed:
+	# TOUCH (2026-12-09): a LEFT click adds on RELEASE (over the control), a RIGHT click removes on
+	# press - the two-finger tap's right click (UIKit.mark_touch_secondary) must not follow an add.
+	if not event is InputEventMouseButton:
+		return
+	if (event.button_index == MOUSE_BUTTON_LEFT) == event.pressed:
+		return
+	if event.button_index == MOUSE_BUTTON_LEFT and not Rect2(Vector2.ZERO, energy_icons[energy_type].size).has_point(event.position):
 		return
 
 	# Look up which card_id this energy type maps to in the current style
@@ -1875,6 +1882,7 @@ func _build_viewer_contents(sorted_ids: Array) -> void:
 		row.set_meta("card_id", card_id)
 		row.gui_input.connect(_on_viewer_card_gui_input.bind(String(card_id)))
 		UIKit.make_nav_tile(row, true, true)   # A / Space adds a copy, pad X / X / Delete removes one
+		UIKit.mark_touch_secondary(row)        # two-finger tap removes one
 		col.add_child(row)
 
 		# ISSUE #191: the row text sat hard against the panel border on both
@@ -1914,9 +1922,15 @@ func _set_viewer_row_count(card_id: String, n: int) -> void:
 
 ## Deck viewer clicks, on a card image or a Contents row.
 func _on_viewer_card_gui_input(event: InputEvent, card_id: String) -> void:
-	if not event is InputEventMouseButton or not event.pressed:
+	# TOUCH (2026-12-09): a LEFT click adds on RELEASE (over the control), a RIGHT click removes on
+	# press - the two-finger tap's right click (UIKit.mark_touch_secondary) must not follow an add.
+	if not event is InputEventMouseButton:
+		return
+	if (event.button_index == MOUSE_BUTTON_LEFT) == event.pressed:
 		return
 	if event.button_index == MOUSE_BUTTON_LEFT:
+		if event.position.x < 0.0 or event.position.y < 0.0:
+			return   # a gesture moved its release off-screen
 		_viewer_change_count(card_id, 1)
 	elif event.button_index == MOUSE_BUTTON_RIGHT:
 		_viewer_change_count(card_id, -1)
@@ -2021,6 +2035,7 @@ func _make_viewer_card_rect(cid: String, card_texture: Texture2D) -> TextureRect
 	card_rect.mouse_filter              = Control.MOUSE_FILTER_STOP
 	card_rect.gui_input.connect(_on_viewer_card_gui_input.bind(cid))
 	UIKit.make_nav_tile(card_rect, true, true)
+	UIKit.mark_touch_secondary(card_rect)   # two-finger tap removes one
 	return card_rect
 
 
@@ -2474,6 +2489,7 @@ func _add_card_to_grid(card_data: Dictionary) -> void:
 		card_rect.gui_input.connect(_on_card_gui_input.bind(card_rect))
 		# Pad / keyboard: A / Space = left click (add a copy), X / Delete = right click (remove).
 		UIKit.make_nav_tile(card_rect, true, true)
+		UIKit.mark_touch_secondary(card_rect)   # touch: two-finger tap = right click (remove)
 
 		if in_deck > 0:
 			_apply_selected_animation(card_rect as TextureRect)
