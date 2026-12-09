@@ -1110,6 +1110,12 @@
       "message_colour": "dark_red",
       "friendly_name": "Theme Deck Man",
       "npc_type": "theme_deck_battler"
+    },
+    "MR.DEBUG": {
+      "sprite": "NPC303",
+      "message_colour": "white",
+      "friendly_name": "MR.DEBUG",
+      "npc_type": "debug_menu"
     }
   },
   "opponents": {

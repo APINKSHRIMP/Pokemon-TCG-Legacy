@@ -191,8 +191,10 @@ var _actor_movement: Dictionary = {}
 # Debug-only placement editor, built on demand by the F key. Never constructed in
 # a release build -- see DebugMode.is_enabled().
 var _placement_tool: PlacementTool = null
-# Debug-only DEL menu (Debug_Menu.gd), same gate as the placement tool.
+# Debug-only DEL menu (Debug_Menu.gd), same gate as the placement tool. Mr.Debug
+# (npc_type "debug_menu") opens it too, and can switch debug mode on to do so.
 var _debug_menu: DebugMenu = null
+const MR_DEBUG_ASK := "Open the debug menu?"
 
 ## The running fishing sequence, or null. See start_fishing().
 var _fishing: FishingMinigame = null
@@ -2156,6 +2158,14 @@ func _on_yes_pressed():
 		_open_bulk_sell_shop()
 		return
 
+	# Mr.Debug — switch debug mode on (even in a release build, see DebugMode.enter())
+	# and open the DEL menu, for devices with no DEL key.
+	if current_npc != null and current_npc.npc_type == "debug_menu":
+		_hide_message()
+		if DebugMode.enter():
+			_open_debug_menu()
+		return
+
 	# Theme Deck Man — his no-stakes theme deck matches run from their own picker screen
 	if current_npc != null and current_npc.npc_type == "theme_deck_battler":
 		_open_theme_deck_battle()
@@ -3271,6 +3281,17 @@ func _on_player_npc_interact(npc: Node):
 		npc.mark_as_met()
 		npc.refresh_bubble()
 		_show_message_with_choices(npc.repeat_text if buyer_seen else npc.meet_text)
+		return
+
+	# Mr.Debug (Celeste Harbour): his line, then a Yes/No into the DEL debug menu. When
+	# DebugMode won't let a release build in (RELEASE_ENTRY_ALLOWED off) he only says his line.
+	if npc.npc_type == "debug_menu":
+		npc.mark_as_met()
+		npc.refresh_bubble()
+		var debug_steps: Array = [{"text": npc.meet_text}]
+		if DebugMode.can_enter():
+			debug_steps.append({"text": MR_DEBUG_ASK, "ask": true})
+		_run_npc_steps(debug_steps, 0)
 		return
 
 	# Theme Deck Man (Town Hall upstairs): a Yes/No, then the theme deck battle picker.

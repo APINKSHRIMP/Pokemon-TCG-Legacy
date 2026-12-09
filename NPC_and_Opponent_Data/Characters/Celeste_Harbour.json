@@ -1951,6 +1951,15 @@
         }
       ],
       "at": [2497, 1727]
+    },
+    "MR.DEBUG": {
+      "says": {
+        "meet": "I AM MR.DEBUG",
+        "repeat": "I AM MR.DEBUG"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "at": [-837, 1619]
     }
   },
   "opponents": {

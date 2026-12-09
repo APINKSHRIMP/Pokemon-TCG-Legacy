@@ -44,6 +44,14 @@ extends RefCounted
 #    to switch them off, without re-exporting. Only useful when MODE is AUTO;
 #    a forced MODE deliberately ignores the command line.
 #
+# 4) Mr.Debug, for a release build on a device with no keyboard (iPad)
+#    While RELEASE_ENTRY_ALLOWED is true, talking to MR.DEBUG in Celeste Harbour
+#    and answering Yes calls enter(), which switches debug mode ON for the rest
+#    of that run (every gated feature above, not just the menu) and opens the
+#    DEL menu. Set it to false to lock release builds down again; Mr.Debug then
+#    just says his line. Delete him from Celeste_Harbour.json and
+#    All_NPC_Constant_Data.json when he is no longer wanted.
+#
 # Everything is resolved once on first use and cached, so calling is_enabled()
 # inside _physics_process() or a per-card loop is free.
 # ============================================================
@@ -56,6 +64,10 @@ enum Mode {
 
 ## The switch. Leave on AUTO unless you are deliberately testing the other side.
 const MODE: Mode = Mode.AUTO
+
+## Lets Mr.Debug switch debug mode on in a release export (see 4 above).
+## Set to false to make release builds player-only again.
+const RELEASE_ENTRY_ALLOWED := true
 
 const CMDLINE_ENABLE  := "--debug-mode"
 const CMDLINE_DISABLE := "--no-debug-mode"
@@ -71,6 +83,23 @@ static func is_enabled() -> bool:
 		_resolved = 1 if _resolve() else 0
 		print("DEBUG MODE: ", "ON" if _resolved == 1 else "OFF", " (", _reason(), ")")
 	return _resolved == 1
+
+
+## True when debug mode is already on, or enter() would switch it on.
+static func can_enter() -> bool:
+	return is_enabled() or RELEASE_ENTRY_ALLOWED
+
+
+## Switches debug mode on for the rest of this run, if allowed (Mr.Debug's Yes).
+## Returns whether it is now on.
+static func enter() -> bool:
+	if is_enabled():
+		return true
+	if not RELEASE_ENTRY_ALLOWED:
+		return false
+	_resolved = 1
+	print("DEBUG MODE: ON (entered in-game via Mr.Debug)")
+	return true
 
 
 static func _resolve() -> bool:
