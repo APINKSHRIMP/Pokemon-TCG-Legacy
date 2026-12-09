@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "Image_Assets", "Icons", "Effect_Icons")
-FONT = os.path.join(ROOT, "UI_Themes", "ChakraPetch-Bold.ttf")
+FONT = os.path.join(ROOT, "UI_Themes", "Baloo2-ExtraBold.ttf")
 sys.path.insert(0, os.path.dirname(__file__))
 from card_effect_tags_build import CATEGORIES  # noqa: E402
 

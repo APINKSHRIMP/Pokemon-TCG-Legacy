@@ -1009,7 +1009,7 @@ func _get_type_colour(type_name: String) -> Color:
 
 
 # ── Floating labels (NEW! / Bonus!) ───────────────────────
-## 2026-12-05 (user): every floating label is Chakra Petch Bold now (UIKit.float_font).
+## 2026-12-05 (user): every floating label is Baloo 2 ExtraBold now (UIKit.float_font).
 func _get_bold_font() -> Font:
 	return UIKit.float_font()
 

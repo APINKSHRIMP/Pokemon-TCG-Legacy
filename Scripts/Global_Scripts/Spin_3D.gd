@@ -36,6 +36,14 @@ const SLICES := 12                 # fewest rim slices; more are added edge-on (
 const MAX_SLICES := 160
 const DARKEN := 0.5                # "darken" edge: art brightness on the rim
 const EDGE_RING := 0.1             # "average" edge: outer share of the radius sampled
+## SPEED RAMP (user, 2026-12-09): a flat thing faked as 3D only looks right face-on, so
+## the turn LINGERS on the front/back and WHIPS through edge-on. `angle` stays the true,
+## evenly-moving angle (spin_speed and turn_to tweens are unchanged, and a flip still
+## lands exactly on its face); what is DRAWN is shown_angle(angle), which runs at
+## (1 - SPIN_EASE) x the speed face-on and (1 + SPIN_EASE) x edge-on - 0.85 makes the
+## edge pass ~12x faster than the faces. The average speed, and so every spin's period,
+## is unchanged. 0 = the old even spin; must stay below 1.
+const SPIN_EASE := 0.85
 
 var front: Texture2D:
 	set(v):
@@ -144,12 +152,21 @@ func turn_to(tween: Tween, half_turns: int, land_front: bool, duration: float) -
 
 # ------------------------------------------------------------ drawing
 
+## The angle actually drawn for a true angle `a` - see SPIN_EASE. Monotonic, and equal
+## to `a` at every quarter turn, so faces and edges land where they always did; in
+## between, the slope is 1 - SPIN_EASE * cos(2a): slow face-on, fast edge-on.
+## Also used by MedalCoin3D.
+static func shown_angle(a: float) -> float:
+	return a - SPIN_EASE * 0.5 * sin(2.0 * a)
+
+
 func _draw() -> void:
 	if front == null:
 		return
 	_ensure_rim()
-	var c := cos(angle)
-	var s := sin(angle)
+	var shown := shown_angle(angle)
+	var c := cos(shown)
+	var s := sin(shown)
 	var shade := 0.55 + 0.45 * pow(absf(c), 0.6)
 	# The art fitted (aspect kept) into this control.
 	var ts := front.get_size()

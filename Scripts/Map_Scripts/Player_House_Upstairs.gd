@@ -20,7 +20,7 @@ const BED_TOO_EARLY_TEXT := {
 	"Afternoon": "I'd love an afternoon nap... but I'd end up sleeping for hours...",
 	"Evening":   "Nothing wrong with an early night but it's far too early to go to sleep now!",
 }
-const NEXT_MORNING_FONT := "res://UI_Themes/ChakraPetch-Bold.ttf"
+const NEXT_MORNING_FONT := "res://UI_Themes/Baloo2-ExtraBold.ttf"
 ## TWEAKABLE -- seconds the follower takes to walk onto its bed when you go to sleep.
 const FOLLOWER_TO_BED_TIME := 0.8
 

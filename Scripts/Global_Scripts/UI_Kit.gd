@@ -327,9 +327,9 @@ static func paint_field(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("tint_top", ui.col("field_glow_top"))
 	mat.set_shader_parameter("tint_bottom", ui.col("field_glow_bottom"))
 	mat.set_shader_parameter("stripe_color", ui.col("field_texture"))
-	mat.set_shader_parameter("angle_deg", ui.CHEVRON_ANGLE_DEG)
-	mat.set_shader_parameter("stripe_width", ui.CHEVRON_FIELD_STRIPE)
-	mat.set_shader_parameter("period", ui.CHEVRON_FIELD_PERIOD)
+	mat.set_shader_parameter("ring_cell", ui.RING_FIELD_CELL)
+	mat.set_shader_parameter("ring_diameter", ui.RING_FIELD_DIAMETER)
+	mat.set_shader_parameter("ring_spin_period", ui.RING_SPIN_PERIOD)
 
 
 ## The chrome bar equivalent of paint_field().
@@ -345,9 +345,9 @@ static func paint_bar(mat: ShaderMaterial, line_at_bottom: bool = true) -> void:
 	mat.set_shader_parameter("grad_b", stops[1])
 	mat.set_shader_parameter("grad_c", stops[2])
 	mat.set_shader_parameter("stripe_color", ui.col("chrome_pattern"))
-	mat.set_shader_parameter("angle_deg", ui.CHEVRON_ANGLE_DEG)
-	mat.set_shader_parameter("stripe_width", ui.CHEVRON_BAR_STRIPE)
-	mat.set_shader_parameter("period", ui.CHEVRON_BAR_PERIOD)
+	mat.set_shader_parameter("ring_cell", ui.RING_BAR_CELL)
+	mat.set_shader_parameter("ring_diameter", ui.RING_BAR_DIAMETER)
+	mat.set_shader_parameter("ring_spin_period", ui.RING_SPIN_PERIOD)
 	mat.set_shader_parameter("line_color", ui.col("chrome_line"))
 	mat.set_shader_parameter("line_px", ui.CHROME_LINE_PX)
 	mat.set_shader_parameter("line_at_bottom", line_at_bottom)
@@ -372,7 +372,7 @@ static func add_field(parent: Control) -> ShaderRect:
 
 	# Negative: the field scrolls LEFT while the bars scroll RIGHT. The
 	# counter-motion is the point — it is what stops a static board feeling dead.
-	rect.base_speed = -(ui.CHEVRON_FIELD_LOOP / ui.CHEVRON_FIELD_TIME)
+	rect.base_speed = -ui.PATTERN_FIELD_SPEED
 
 	parent.add_child(rect)
 	parent.move_child(rect, 0)
@@ -419,7 +419,7 @@ static func _add_bar(parent: Control, bar_h: float, at_top: bool) -> ChromeBar:
 	bar.painter = func(m: ShaderMaterial) -> void: paint_bar(m, at_top)
 	bar.material = mat
 	paint_bar(mat, at_top)
-	bar.base_speed = ui.CHEVRON_BAR_LOOP / ui.CHEVRON_BAR_TIME   # positive: RIGHT
+	bar.base_speed = ui.PATTERN_BAR_SPEED   # positive: RIGHT
 
 	# Three columns: left (1fr) | centre (auto) | right (1fr).
 	#
@@ -584,18 +584,37 @@ static func adopt_button(button: Button, slot: Control, variant: String,
 
 # ─── Content components ──────────────────────────────────────────────────────
 
-## The standard surface: panel fill, 1px line border, 15px radius, no drop
-## shadow. Everything that groups content sits on one of these.
+## 2026-12-09 (user): THE GLASS LOOK IS GONE. Every surface that used to be a
+## translucent white panel with a hairline is now a SOLID TILE (SolidTileStyle):
+## opaque, the field lightened 10%, 12px radius, a 5px darker bottom edge like the
+## buttons and a 1px lighter top lip - the Legacy UI Lab mockup's "Solid tile".
+const TILE_LIGHTEN := 0.10
+const TILE_RADIUS  := 12.0
+
+## The tile colour for the current theme: color-mix(field, white 10%).
+static func tile_fill() -> Color:
+	var f: Color = _ui().col("field")
+	return Color(f.r + (1.0 - f.r) * TILE_LIGHTEN, f.g + (1.0 - f.g) * TILE_LIGHTEN,
+		f.b + (1.0 - f.b) * TILE_LIGHTEN, 1.0)
+
+
+## A solid-tile StyleBox. `margin` is the content inset on all four sides; the
+## default 1 matches the old 1px-bordered glass panel so no layout moves.
+static func make_tile_style(margin: float = 1.0, radius: float = TILE_RADIUS) -> StyleBox:
+	var sb := SolidTileStyle.new()
+	sb.fill = tile_fill()
+	sb.radius = radius
+	sb.content_margin_left = margin
+	sb.content_margin_right = margin
+	sb.content_margin_top = margin
+	sb.content_margin_bottom = margin
+	return sb
+
+
+## The standard surface. Everything that groups content sits on one of these.
 static func make_panel() -> PanelContainer:
-	var ui := _ui()
 	var p := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = ui.col("panel")
-	sb.set_border_width_all(1)
-	sb.border_color = ui.col("line")
-	sb.set_corner_radius_all(ui.mi("panel_radius"))
-	sb.anti_aliasing = true
-	p.add_theme_stylebox_override("panel", sb)
+	p.add_theme_stylebox_override("panel", make_tile_style())
 	return p
 
 
@@ -1180,7 +1199,12 @@ static func style_label(label: Label, role: String, colour_key: String = "field_
 
 	label.add_theme_font_override("font", ui.font(role))
 	label.add_theme_font_size_override("font_size", ui.size(role) if size_px < 0 else size_px)
-	label.add_theme_color_override("font_color", ui.col(visible_colour(colour_key)))
+	var ink: Color = ui.col(visible_colour(colour_key))
+	# 2026-12-09 (user): a Sentence-case small label is "a little brighter" than the old mono
+	# caps - the mockup's color-mix(field_fg 72%, field_mute) in place of plain field_mute.
+	if role == "small_label" and colour_key == "field_mute":
+		ink = ui.col("field_mute").lerp(ui.col("field_fg"), 0.72)
+	label.add_theme_color_override("font_color", ink)
 	var track: int = ui.tracking_px(role)
 	if track != 0:
 		label.add_theme_constant_override("font_spacing_glyph", track)
@@ -1268,7 +1292,7 @@ static func button_theme(variant: String = "secondary") -> Theme:
 	return t
 
 
-## 2026-12-05 (user): EVERY FLOATING LABEL IS CHAKRA PETCH BOLD - "NO DAMAGE", "-10HP",
+## 2026-12-05 (user): EVERY FLOATING LABEL IS THE BOLD DISPLAY FACE (Baloo 2 ExtraBold since 2026-12-09) - "NO DAMAGE", "-10HP",
 ## "WEAK x2", "NEW!", "+1", the END TURN banner. They used to embolden the button theme's
 ## kenvector_future default font. One getter, so a floater can never drift back to it.
 static func float_font() -> Font:

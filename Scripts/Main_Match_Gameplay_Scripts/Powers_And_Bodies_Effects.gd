@@ -1195,9 +1195,9 @@ func power_buzzap(electrode: card_object) -> void:
 	
 	main.energy_type_selection_active = true
 	main.show_enlarged_array_selection_mode(type_options)
-	main.header_label.text = "BUZZAP - CHOOSE ENERGY TYPE"
+	main.header_label.text = "Buzzap - choose energy type"
 	main.hint_label.text = "Select what type of Energy Electrode will become"
-	main.action_button.text = "SELECT TYPE"
+	main.action_button.text = "Select type"
 	main.action_button.disabled = true
 	main.action_button.theme = main.theme_disabled
 	main.cancel_button.visible = true
@@ -1328,9 +1328,9 @@ func power_bench_token_discard(token: card_object) -> void:
 		main.knockout_bench_selection_active = true
 		main.show_enlarged_array_selection_mode(main.player_bench)
 		main.cancel_button.visible = false
-		main.header_label.text = "CHOOSE NEW ACTIVE POKEMON"
+		main.header_label.text = "Choose new active Pokémon"
 		main.hint_label.text = "Your active was discarded - select a replacement"
-		main.action_button.text = "SET ACTIVE"
+		main.action_button.text = "Set active"
 		main.action_button.disabled = true
 		main.action_button.theme = main.theme_disabled
 		await main.knockout_replacement_chosen
@@ -1423,9 +1423,9 @@ func power_shift(venomoth: card_object) -> void:
 	main.energy_type_selection_active = true
 	main.show_enlarged_array_selection_mode(type_options)
 	main.cancel_button.visible = true
-	main.header_label.text = "SHIFT: CHOOSE NEW TYPE"
+	main.header_label.text = "Shift: choose new type"
 	main.hint_label.text = "Select the type Venomoth will become"
-	main.action_button.text = "SHIFT"
+	main.action_button.text = "Shift"
 	main.action_button.disabled = true
 	main.action_button.theme = main.theme_disabled
 	await main.energy_type_selected

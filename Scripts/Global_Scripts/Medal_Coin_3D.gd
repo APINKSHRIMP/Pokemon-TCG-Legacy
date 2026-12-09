@@ -90,8 +90,10 @@ func _draw() -> void:
 	if _tex == null or _diameter < 2.0:
 		return
 	var centre := size * 0.5
-	var c := cos(_angle)
-	var s := sin(_angle)
+	# 2026-12-09 (user): the speed ramp - linger face-on, whip through edge-on (Spin3D.SPIN_EASE).
+	var shown := Spin3D.shown_angle(_angle)
+	var c := cos(shown)
+	var s := sin(shown)
 	var w := maxf(_diameter * absf(c), 1.0)
 	var h := _diameter
 	var thick := _diameter * THICKNESS

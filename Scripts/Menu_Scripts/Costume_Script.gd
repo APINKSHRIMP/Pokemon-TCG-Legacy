@@ -316,9 +316,7 @@ func _load_characters() -> void:
 ## TextureRect - the box, the sprite and the click target are three different
 ## things and only the wrapper is allowed to be the cell.
 ##
-## EVERY costume gets a box now, owned or not. The boxes used to appear only on
-## the silhouettes, so the default costumes - which are always owned - sat in
-## empty space while everything around them was framed.
+## 2026-12-09 (user): costumes have NO box any more (the old glass box was removed).
 func _add_character_to_grid(file_name: String) -> void:
 	# Usually already in memory: the pause menu prewarms every owned costume.
 	var texture := SceneCache.cached_texture(SPRITE_FOLDER + "/" + file_name, "costume")   # ISSUE #319: own pool
@@ -342,12 +340,8 @@ func _add_character_to_grid(file_name: String) -> void:
 	# The zoom preview reads the art off the cell rather than reaching into it.
 	cell.set_meta("costume_texture", texture)
 
-	# The box. A child of the cell drawn behind everything else, sized to the cell
-	# in real pixels - an anchored slot would still be 0x0 on this frame.
-	var slot := UIKit.make_slot(CELL_SIZE)
-	slot.position = Vector2.ZERO
-	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cell.add_child(slot)
+	# 2026-12-09 (user): NO BOX. The glass box that framed every costume is gone; the
+	# sprites sit straight on the field, sized and placed exactly as before.
 
 	# The sprite: explicit fit maths, never the layout engine. minf, not maxf -
 	# a costume must be wholly visible, not cropped to fill.

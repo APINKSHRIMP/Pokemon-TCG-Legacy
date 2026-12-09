@@ -2256,11 +2256,11 @@ func execute_conversion(attacker: card_object, defender: card_object, is_opponen
 			main.show_enlarged_array_selection_mode(energy_cards)
 			main.cancel_button.visible = false
 			if is_conversion_1:
-				main.header_label.text = "CONVERSION 1: CHANGE OPPONENT'S WEAKNESS"
+				main.header_label.text = "Conversion 1: change opponent's weakness"
 			else:
-				main.header_label.text = "CONVERSION 2: CHANGE YOUR RESISTANCE"
+				main.header_label.text = "Conversion 2: change your resistance"
 			main.hint_label.text = "Select an energy type"
-			main.action_button.text = "SELECT TYPE"
+			main.action_button.text = "Select type"
 			main.action_button.disabled = true
 			main.action_button.theme = main.theme_disabled
 			await main.energy_type_selected
@@ -2853,9 +2853,9 @@ func apply_energy_discard_defender(effect: Dictionary, defender: card_object, is
 		main.defender_energy_discard_active = true
 		main.show_enlarged_array_selection_mode(defender.attached_energies)
 		main.cancel_button.visible = false
-		main.header_label.text = "DISCARD AN ENERGY FROM " + name.to_upper()
+		main.header_label.text = "Discard an energy from " + name
 		main.hint_label.text = "Choose an energy card to discard from the defending Pokemon"
-		main.action_button.text = "DISCARD"
+		main.action_button.text = "Discard"
 		main.action_button.disabled = true
 		main.action_button.theme = main.theme_disabled
 		await main.defender_energy_chosen
@@ -3115,9 +3115,9 @@ func apply_force_switch(effect: Dictionary, is_opponent_attacking: bool) -> void
 			main.forced_switch_selection_active = true
 			main.show_enlarged_array_selection_mode(main.opponent_bench)
 			main.cancel_button.visible = false
-			main.header_label.text = "CHOOSE A POKEMON TO SWITCH IN!"
+			main.header_label.text = "Choose a Pokémon to switch in!"
 			main.hint_label.text = "Select an opponent's bench Pokemon to force into active"
-			main.action_button.text = "FORCE SWITCH"
+			main.action_button.text = "Force switch"
 			main.action_button.disabled = true
 			main.action_button.theme = main.theme_disabled
 			await main.forced_switch_chosen
@@ -3167,9 +3167,9 @@ func apply_force_switch(effect: Dictionary, is_opponent_attacking: bool) -> void
 			main.forced_switch_selection_active = true
 			main.show_enlarged_array_selection_mode(main.player_bench)
 			main.cancel_button.visible = false
-			main.header_label.text = "FORCED SWITCH!"
+			main.header_label.text = "Forced switch!"
 			main.hint_label.text = "Choose a bench Pokemon to switch in as your new active"
-			main.action_button.text = "SWITCH IN"
+			main.action_button.text = "Switch in"
 			main.action_button.disabled = true
 			main.action_button.theme = main.theme_disabled
 			await main.forced_switch_chosen
@@ -3247,9 +3247,9 @@ func apply_self_switch(attacker: card_object, is_opponent_attacking: bool, optio
 		main.forced_switch_selection_active = true
 		main.show_enlarged_array_selection_mode(bench)
 		main.cancel_button.visible = false   # OLD ISSUE 312: the switch is mandatory
-		main.header_label.text = "TELEPORT: CHOOSE REPLACEMENT"
+		main.header_label.text = "Teleport: choose replacement"
 		main.hint_label.text = "Select a bench Pokemon to switch in"
-		main.action_button.text = "SWITCH"
+		main.action_button.text = "Switch"
 		main.action_button.disabled = true
 		main.action_button.theme = main.theme_disabled
 		await main.forced_switch_chosen

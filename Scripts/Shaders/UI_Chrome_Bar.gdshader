@@ -4,6 +4,7 @@ shader_type canvas_item;
 // so trailer clips cut together without the stripes jumping.
 global uniform float stripe_clock;
 float stripe_time(float t) { return stripe_clock >= 0.0 ? stripe_clock : t; }
+#include "res://Scripts/Shaders/Split_Rings.gdshaderinc"
 
 // ============================================================
 // UI CHROME BAR — the header and footer gradient plus its chevrons
@@ -54,12 +55,12 @@ uniform vec4  grad_b      : source_color = vec4(0.910, 0.271, 0.608, 1.0);  // E
 uniform vec4  grad_c      : source_color = vec4(0.961, 0.475, 0.231, 1.0);  // F5793B
 uniform float grad_b_pos  = 0.52;
 
-// Chevrons
+// Split rings (2026-12-09, user: they replaced the chevrons) — Split_Rings.gdshaderinc.
 uniform vec4  stripe_color : source_color = vec4(1.0, 1.0, 1.0, 0.06);
-uniform float angle_deg    = 115.0;
-uniform float stripe_width = 3.0;     // px of ink
-uniform float period       = 17.0;    // px from one stripe's start to the next
-uniform float scroll_speed = 5.517;   // px/s along +X; negative scrolls left
+uniform vec2  ring_cell        = vec2(46.0, 46.0);
+uniform float ring_diameter    = 14.0;
+uniform float ring_spin_period = 5.0;
+uniform float scroll_speed = 5.517;   // px/s along +X; negative drifts left
 
 // ── THE INNER KEYLINE ────────────────────────────────────────
 // A 1px rule along the edge of the bar that faces the content: the BOTTOM of the
@@ -102,19 +103,8 @@ void fragment() {
 		? mix(grad_a.rgb, grad_b.rgb, t / max(grad_b_pos, 0.0001))
 		: mix(grad_b.rgb, grad_c.rgb, (t - grad_b_pos) / max(1.0 - grad_b_pos, 0.0001));
 
-	// ── Chevrons ──
-	// n is the unit normal to the stripe direction, so dot(p, n) is the
-	// perpendicular distance across the stripes. Subtracting the scroll from p
-	// along +X translates the whole pattern rightward at scroll_speed px/s.
-	float a = radians(angle_deg);
-	vec2  n = vec2(-sin(a), cos(a));
-	vec2  moved = p - vec2(stripe_time(TIME) * scroll_speed, 0.0);
-	float d = mod(dot(moved, n), period);
-
-	// A one-pixel smoothstep on each side keeps a 3px diagonal from crawling.
-	// Two bands so the stripe nearest d == period also antialiases correctly.
-	float edge = 1.0;
-	float ink = smoothstep(-edge, edge, d) - smoothstep(stripe_width - edge, stripe_width + edge, d);
+	// ── Split rings ──
+	float ink = split_ring_ink(p, stripe_time(TIME), scroll_speed, ring_cell, ring_diameter, ring_spin_period);
 
 	vec3 col = mix(grad, stripe_color.rgb, ink * stripe_color.a);
 

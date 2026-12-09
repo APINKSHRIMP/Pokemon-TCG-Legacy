@@ -9,9 +9,9 @@ extends Control
 # Only the possible ones are shown (Eevee with a Water and a Fire Stone = two cards).
 #
 #   +-----------+  +-----------+
-#   |           |  |           |    frosted GLASS cards: the map behind is blurred through
-#   |  (art)    |  |  (art)    |    them, tinted with the message box's own fill, with a soft
-#   |           |  |           |    sheen and a hairline edge
+#   |           |  |           |    SOLID TILE cards (2026-12-09, were frosted glass):
+#   |  (art)    |  |  (art)    |    opaque, with the tile's dark bottom edge and light lip
+#   |           |  |           |
 #   | o Use ... |  | o Use ... |    the picked one lifts, its edge GLOWS (breathing) in the
 #   +-----------+  +-----------+    speaker's colour and wears the theme's selection ring
 #
@@ -38,7 +38,7 @@ const CARD_H        : float = 270.0
 const CARD_GAP      : float = 22.0
 const SIDE_MARGIN   : float = 60.0    # screen edge -> outermost card, at the least
 const DOCK_GAP      : float = 34.0    # cards' bottom -> the message box's top
-const RADIUS        : float = 18.0
+const RADIUS        : float = 12.0   # 2026-12-09: the solid tile radius (was 18)
 const PORTRAIT_PX   : float = 96.0    # the Field Guide portraits' size
 const ART_MAX_SCALE : float = 2.0
 const ART_TOP       : float = 14.0    # card top -> art
@@ -46,9 +46,6 @@ const LABEL_FONT    : int   = 21
 const LABEL_BOTTOM  : float = 12.0    # card bottom -> the label row
 const ICON_PX       : float = 40.0    # the item / heart icon beside the label (the 32px item art has a wide margin)
 const ICON_GAP      : float = 8.0
-const BLUR_LOD      : float = 3.2     # how blurred the map is through the glass (mip level)
-const TINT_ALPHA    : float = 0.45    # how much of the message box's fill tints the glass
-const SHEEN         : float = 0.10    # the lighter top of the glass
 const GLOW_PX       : float = 16.0    # how far the picked card's glow spreads
 const GLOW_PULSE    : float = 1.2     # seconds per breath of the glow
 const PICK_LIFT     : float = 10.0    # the picked card rises this much
@@ -61,19 +58,23 @@ const ART_ITEM_MAX_SCALE : float = 4.0   # an "art" option (bait): its picture u
 const SILHOUETTE    := Color(0.0, 0.0, 0.0, 1.0)
 const HEART_COLOUR  := Color(1.0, 0.33, 0.52)   # Affection_Hearts.FILL
 
-const GLASS_SHADER := """
+## 2026-12-09 (user): SOLID TILES, NOT FROSTED GLASS. The blurred map, the sheen, the
+## diagonal light bands and the resting hairline are gone; a card is the opaque "solid
+## tile" (UIKit.make_tile_style - field lightened 10%, dark 5px bottom edge, 1px light
+## top lip). The picked card's glowing edge is kept: it is the selection, not glass.
+const TILE_SHADER := """
 shader_type canvas_item;
-uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap, repeat_disable;
 uniform vec2 rect_size = vec2(200.0, 200.0);
 uniform float pad = 16.0;
-uniform float radius = 18.0;
-uniform vec4 tint : source_color = vec4(0.1, 0.08, 0.16, 0.4);
-uniform vec4 edge_col : source_color = vec4(1.0, 1.0, 1.0, 0.35);
+uniform float radius = 12.0;
+uniform vec4 fill : source_color = vec4(0.2, 0.2, 0.2, 1.0);
+uniform float edge_px = 5.0;
+uniform float edge_alpha = 0.28;
+uniform float lip_px = 1.0;
+uniform float lip_alpha = 0.08;
 uniform vec4 glow_col : source_color = vec4(1.0, 0.4, 0.8, 1.0);
 uniform float glow = 0.0;
 uniform float glow_px = 16.0;
-uniform float blur_lod = 3.2;
-uniform float sheen = 0.1;
 
 float sd_round(vec2 p, vec2 b, float r) {
 	vec2 q = abs(p) - b + vec2(r);
@@ -83,27 +84,18 @@ float sd_round(vec2 p, vec2 b, float r) {
 void fragment() {
 	vec2 full = rect_size + vec2(pad * 2.0);
 	vec2 p = UV * full - full * 0.5;
-	float d = sd_round(p, rect_size * 0.5, radius);
+	vec2 b = rect_size * 0.5;
+	float d = sd_round(p, b, radius);
 	float aa = max(fwidth(d), 0.75);
 	float inside = 1.0 - smoothstep(-aa, aa, d);
-	// the map behind, frosted: a few soft taps from a blurred mip level
-	vec2 o = SCREEN_PIXEL_SIZE * 7.0;
-	vec3 bg = textureLod(screen_tex, SCREEN_UV, blur_lod).rgb * 0.36;
-	bg += textureLod(screen_tex, SCREEN_UV + vec2(o.x, 0.0), blur_lod).rgb * 0.16;
-	bg += textureLod(screen_tex, SCREEN_UV - vec2(o.x, 0.0), blur_lod).rgb * 0.16;
-	bg += textureLod(screen_tex, SCREEN_UV + vec2(0.0, o.y), blur_lod).rgb * 0.16;
-	bg += textureLod(screen_tex, SCREEN_UV - vec2(0.0, o.y), blur_lod).rgb * 0.16;
-	vec3 col = mix(bg, tint.rgb, tint.a);
-	// a lighter top, fading down
-	float t = clamp((p.y + rect_size.y * 0.5) / rect_size.y, 0.0, 1.0);
-	col += vec3(sheen) * (1.0 - t) * (1.0 - t);
-	// two faint diagonal light bands across the glass
-	float diag = fract((p.x + p.y * 0.6) / (rect_size.x * 0.9));
-	col += vec3(0.035) * smoothstep(0.0, 0.08, diag) * (1.0 - smoothstep(0.18, 0.26, diag));
-	// the hairline edge, brighter (and in the glow colour) when picked
+	vec3 col = fill.rgb;
+	// the dark bottom edge and the light top lip: inside the card, outside a copy of it
+	// lifted by the edge / dropped by the lip (CSS inset box-shadows)
+	col = mix(col, vec3(0.0), edge_alpha * smoothstep(-aa, aa, sd_round(p + vec2(0.0, edge_px), b, radius)));
+	col = mix(col, vec3(1.0), lip_alpha * smoothstep(-aa, aa, sd_round(p - vec2(0.0, lip_px), b, radius)));
+	// the picked card's edge, in the glow colour
 	float edge = 1.0 - smoothstep(0.0, 1.6, abs(d + 1.0));
-	vec3 edge_rgb = mix(edge_col.rgb, glow_col.rgb, glow);
-	col = mix(col, edge_rgb, edge * mix(edge_col.a, 1.0, glow));
+	col = mix(col, glow_col.rgb, edge * glow);
 	// the glow outside the edge
 	float g = glow * exp(-max(d, 0.0) / max(glow_px * 0.45, 0.001)) * (1.0 - inside);
 	vec3 rgb = mix(glow_col.rgb, col, inside);
@@ -228,7 +220,7 @@ func panel_left() -> float:
 static func _glass_shader() -> Shader:
 	if _shader == null:
 		_shader = Shader.new()
-		_shader.code = GLASS_SHADER
+		_shader.code = TILE_SHADER
 	return _shader
 
 
@@ -281,19 +273,14 @@ func _make_card(i: int, rest: Vector2) -> Dictionary:
 	var mat := ShaderMaterial.new()
 	mat.shader = _glass_shader()
 	var ui := _ui()
-	var fill: Color = ui.msgbox_col("bg")
 	mat.set_shader_parameter("rect_size", _card_size)
 	mat.set_shader_parameter("pad", GLOW_PX)
 	mat.set_shader_parameter("radius", RADIUS)
-	mat.set_shader_parameter("tint", Color(fill.r, fill.g, fill.b, TINT_ALPHA))
-	var edge: Color = ui.msgbox_col("border")
-	mat.set_shader_parameter("edge_col", Color(edge.r, edge.g, edge.b, 0.55))
+	mat.set_shader_parameter("fill", UIKit.tile_fill())
 	var glow_col: Color = _box.speaker_colour() if _box != null else (_glow if _glow.a > 0.0 else ui.col("accent"))
 	mat.set_shader_parameter("glow_col", glow_col)
 	mat.set_shader_parameter("glow", 0.0)
 	mat.set_shader_parameter("glow_px", GLOW_PX)
-	mat.set_shader_parameter("blur_lod", BLUR_LOD)
-	mat.set_shader_parameter("sheen", SHEEN)
 	glass.material = mat
 	root.add_child(glass)
 

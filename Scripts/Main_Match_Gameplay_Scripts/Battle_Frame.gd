@@ -83,7 +83,7 @@ const RULE_H          : float = 3.0
 const RULE_W_FRACTION : float = 0.70
 const RULE_GAP        : float = 10.0
 const DECK_FONT       : int   = 16
-const DECK_TRACK_EM   : float = 0.19
+const DECK_TRACK_EM   : float = 0.0   # 2026-12-09: unused since the deck label went Sentence case (was 0.19)
 const DECK_GAP        : float = 10.0
 const NAME_BLOCK_W    : float = 620.0
 
@@ -372,10 +372,9 @@ func _build_fighter(centre_x: float, is_player: bool) -> Fighter:
 	f.deck_label = Label.new()
 	f.deck_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	f.deck_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	f.deck_label.add_theme_font_override("font", ui.font_at(ui.FONT_MONO_MEDIUM))
+	# 2026-12-09 (user): a small label in Sentence case, the display face, no caps tracking.
+	f.deck_label.add_theme_font_override("font", ui.font("small_label"))
 	f.deck_label.add_theme_font_size_override("font_size", DECK_FONT)
-	f.deck_label.add_theme_constant_override("font_spacing_glyph",
-			int(round(DECK_TRACK_EM * float(DECK_FONT))))
 	f.deck_label.add_theme_color_override("font_color", ui.col("field_mute"))
 	f.deck_label.position = Vector2(block_l, y)
 	f.deck_label.size = Vector2(NAME_BLOCK_W, DECK_FONT + 8.0)
@@ -411,7 +410,7 @@ func set_trainer(f: Fighter, tex: Texture2D, trainer_name: String, deck_name: St
 		_add_sprite_shadow(f.sprite)
 
 	f.name_label.text = ui.cased("name", trainer_name.replace("_", " "))
-	f.deck_label.text = deck_name.replace("_", " ").to_upper()
+	f.deck_label.text = deck_name.replace("_", " ")
 
 
 ## Greys and dims one trainer. The winner is untouched, which is what lets the
@@ -749,12 +748,11 @@ func make_stat(stat_label: String, value: String) -> VBoxContainer:
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 
 	var k := Label.new()
-	k.text = stat_label.to_upper()
+	k.text = stat_label   # 2026-12-09: small labels are Sentence case
 	k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	k.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	k.add_theme_font_override("font", ui.font_at(ui.FONT_MONO_MEDIUM))
-	k.add_theme_font_size_override("font_size", 14)
-	k.add_theme_constant_override("font_spacing_glyph", int(round(0.17 * 14.0)))
+	k.add_theme_font_override("font", ui.font("small_label"))
+	k.add_theme_font_size_override("font_size", ui.size("small_label"))
 	k.add_theme_color_override("font_color", ui.col("field_mute"))
 	box.add_child(k)
 

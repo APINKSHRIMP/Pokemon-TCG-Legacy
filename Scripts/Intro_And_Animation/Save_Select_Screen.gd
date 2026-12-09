@@ -287,7 +287,7 @@ func _fill_empty_slot(holder: Control, slot: int) -> void:
 	plus.draw.connect(func() -> void: plus.draw_colored_polygon(points, plus_col))
 	holder.add_child(plus)
 
-	var empty := _make_label("EMPTY", UITheme.FONT_UI_BOLD, EMPTY_FONT, UITheme.col("field_fg"))
+	var empty := _make_label("Empty", UITheme.FONT_UI_BOLD, EMPTY_FONT, UITheme.col("field_fg"))
 	empty.position = Vector2(0.0, TOP_H + PANEL_GAP)
 	empty.size = Vector2(SLOT_W, BOT_H)
 	holder.add_child(empty)
@@ -412,7 +412,7 @@ func _build_buttons() -> void:
 	_cancel_btn.pressed.connect(_on_cancel_pressed)
 	add_child(_cancel_holder)
 
-	_primary_holder = _host._make_button("New Game", w,
+	_primary_holder = _host._make_button("New game", w,
 		UITheme.splash_col("new_game_top"), UITheme.splash_col("new_game_bot"),
 		UITheme.splash_col("new_game_fg"))
 	_primary_holder.position = Vector2(UIKit.screen_w() * 0.5 + gap * 0.5, y)
@@ -425,7 +425,7 @@ func _build_buttons() -> void:
 ## for an empty slot. Same button, repainted.
 func _set_primary(has_save: bool) -> void:
 	var prefix := "continue" if has_save else "new_game"
-	_primary_btn.text = ("Continue Game" if has_save else "New Game").to_upper()
+	_primary_btn.text = "Continue game" if has_save else "New game"   # 2026-12-09: buttons are Normal case
 	var mat: ShaderMaterial = (_primary_holder.get_node("face") as CanvasItem).material
 	mat.set_shader_parameter("fill_top", UITheme.splash_col(prefix + "_top"))
 	mat.set_shader_parameter("fill_bot", UITheme.splash_col(prefix + "_bot"))

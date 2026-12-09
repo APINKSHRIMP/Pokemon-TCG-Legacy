@@ -4,7 +4,7 @@
 
 timeline.json:
 {
-  "fps": 30, "size": [1280, 720], "font": "UI_Themes/ChakraPetch-Bold.ttf",
+  "fps": 30, "size": [1280, 720], "font": "UI_Themes/Baloo2-ExtraBold.ttf",
   "music": "Audio/BGM/x.ogg", "music_start": 0, "xfade": 0.4,
   "segments": [
     {"frames": "C:/rec/battle", "start": 120, "dur": 6.0,
@@ -107,7 +107,7 @@ def main():
     cfg.setdefault("size", [1280, 720])
     xf = float(cfg.get("xfade", 0.4))
     work = tempfile.mkdtemp(prefix="trailer_")
-    shutil.copy(cfg.get("font", "UI_Themes/ChakraPetch-Bold.ttf"), os.path.join(work, "font.ttf"))
+    shutil.copy(cfg.get("font", "UI_Themes/Baloo2-ExtraBold.ttf"), os.path.join(work, "font.ttf"))
     segs = cfg["segments"]
     files = []
     for i, s in enumerate(segs):

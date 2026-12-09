@@ -142,7 +142,7 @@ offset_right = 1913.0
 offset_bottom = 182.0
 theme = ExtResource("7_r4yq8")
 theme_override_font_sizes/font_size = 18
-text = "EMPTY DECK"
+text = "Empty deck"
 
 [node name="load_deck_button" type="Button" parent="." unique_id=68475397]
 z_index = 300

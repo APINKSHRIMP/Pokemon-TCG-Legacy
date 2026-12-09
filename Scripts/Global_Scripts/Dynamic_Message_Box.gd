@@ -328,7 +328,7 @@ static var _sprite_icon_cache: Dictionary = {}
 # ============================================================
 # THE ADVANCE CARET
 # ============================================================
-# Drawn rather than typed: neither Chakra Petch nor IBM Plex Mono carries U+25BC,
+# Drawn rather than typed: Baloo 2 (like Chakra Petch before it) carries no U+25BC,
 # the same class of missing glyph as the seven the card text needs a system
 # fallback for. A triangle is three points; a font fallback is a dependency.
 class AdvanceCaret extends Control:
@@ -1578,7 +1578,7 @@ func _apply_body_font(size: int) -> void:
 	label.add_theme_constant_override("line_separation", _line_gap(size))
 
 
-# Extra leading needed to hit the variant's line-height ratio. Chakra Petch packs
+# Extra leading needed to hit the variant's line-height ratio. Baloo 2 (trimmed to 1.25em) packs
 # its lines tighter than 1.5, so this is the DIFFERENCE rather than the whole
 # value - and _measured_text_height() adds the same figure per gap, which is what
 # keeps the vertical centring honest.

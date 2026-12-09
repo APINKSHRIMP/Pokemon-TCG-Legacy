@@ -12,13 +12,14 @@ const OWNED_CARDS_SUFFIX := "_player_owned_cards.json"
 # GameState (COIN_ASSET_FOLDER / COSTUME_ASSET_FOLDER / SLEEVE_SMALL_FOLDER / COIN_BACK_IMAGE /
 # DEFAULT_SLEEVE_PREFIX), so the X / Y counters below and the CHT.All_* cheats read one list.
 
-# Target display sizes — uniform regardless of source image dimensions.
-## ISSUE #201: the costume's fit box went 230x300 -> 322x420 -> 386x504, and is
-## now DERIVED rather than written down at all — see SPRITE_SIZE further down,
-## which takes whatever the top panel has left after the name field and the dates.
-
-# ── Layout (UI overhaul) ─────────────────────────────────────────────────────
-# TWEAKABLE. Left column is the trainer; the right column carries every stat.
+# ── Layout: THE BLUE CARD (2026-12-09, user) ─────────────────────────────────
+# The glass-panel dashboard is gone. The screen is one drawn trainer card again
+# (TrainerCardArt - the old Trainer_card_blue.png's shapes), laid out as the
+# "Legacy UI Lab" mockup's trainer card: the trainer standing on the arrow bar
+# beside the old half-triangle emblem, sleeve and coin under them, name / birthday
+# / cash / League rank on the pale plate, and every stat as a row down the right.
+# All positions are in CARD coordinates (1540x800, card top left = 0,0) and read
+# straight off the mockup; the card is centred on screen.
 const SET_DICT_PATH := "res://Player_Data/Player_Owned_Cards/Set_ID_Names_Dictionary.json"
 
 ## basep (Wizard Promos) and np (EX Promos) are gift-only, so they can never be
@@ -26,140 +27,52 @@ const SET_DICT_PATH := "res://Player_Data/Player_Owned_Cards/Set_ID_Names_Dictio
 const PROMO_SET_IDS := ["basep", "np"]
 const NEAREST_SETS  := 3
 
-## ISSUE #202 (retest): THE LEFT COLUMN IS 50% WIDER (300 -> 450) AND THE RIGHT
-## ONE GIVES UP EXACTLY THAT WIDTH. The name box had 264px of usable width for a
-## 21-character name at font 36, so a long name ran straight off the end of the
-## box; widening the column is what actually fixes that, and it also makes room
-## for the 40%-bigger costume sprite (#200). The right column keeps the same
-## 34px gutter on both sides, so nothing else on the screen has to move.
-const PANEL_PAD      := 18.0
-const LEFT_X         := 34.0
-const LEFT_W         := 450.0
-const LEFT_Y         := 104.0
-## ISSUE #201 (retest 2): 800 -> 880. A 504px sprite plus the name box, the dates
-## and the equipped pair does not fit in an 800px panel however tight the gaps
-## get, and the room the fix asks for is genuinely there: the content band runs to
-## UIKit.CONTENT_BOTTOM (988) and the right column's last panel stops at 904, so
-## the left panel can reach 984 without touching anything on the screen.
-## ISSUE #201 (retest 3): THE LEFT COLUMN IS TWO BOXES, NOT ONE.
-##
-## The user asked for the trainer half and the equipped half to be separate
-## panels, each lining up with a panel opposite it in the right column - so the
-## screen reads as a 2x3 grid of boxes rather than one tall slab beside three
-## short ones. Both are DERIVED from the right column's own constants, because
-## "in line with" is the whole point: nudge BOX_Y or SETS_Y and the left column
-## follows instead of quietly drifting out of alignment.
-##
-##   TOP box    LEFT_Y .. bottom of the "Matches won" box   (BOX_Y + BOX_H)
-##   BOTTOM box exactly the "Set completion" band           (SETS_Y .. + SETS_H)
-##
-## LEFT_H is gone: neither box is 880 tall and nothing else used it.
-const LEFT_TOP_Y     := LEFT_Y
-const LEFT_TOP_H     := BOX_Y + BOX_H - LEFT_Y
-const LEFT_BOT_Y     := SETS_Y
-const LEFT_BOT_H     := SETS_H
-const RIGHT_X        := 518.0
-## Live: the right column takes all of a wider screen's extra width (see _ready).
-var RIGHT_W          := 1368.0 + UIKit.screen_extra().x
-
-## ISSUE #204: EVERY font on this screen is 50% larger except the "Trainer card"
-## title in the header and the button labels — those two are chrome and take their
-## roles straight from UITheme. Read the sizes through _stat_font() rather than
-## writing numbers, so the multiplier stays in one place.
-##
-## The panels below were re-measured to hold the bigger type: every row, panel and
-## band grew with it, and the three panels still stack inside the 104..904 band.
-const STAT_FONT_SCALE := 1.5
-
-const METER_Y        := 104.0
-## SEVEN rows now, not six — "Pokemon met" joined the panel. The band between
-## METER_Y and BOX_Y is 406px and cannot grow (the left column's top box is
-## derived from BOX_Y), so the extra row is paid for out of the row height:
-## 7 * 54 + PANEL_PAD = 396, and the panel stops 6px clear of the stat boxes.
-const METER_H        := 400.0
-const METER_ROW_H    := 54.0
-const METER_LABEL_W  := 300.0
-const METER_VALUE_W  := 180.0
-const METER_ROW_H_TXT := 32.0    # height of a row's label / value box
-
-const BOX_Y          := 510.0
-const BOX_H          := 158.0
-const BOX_GAP        := 18.0
-const BOX_VALUE_FONT := 60
-
-const SETS_Y         := 688.0
-const SETS_H         := 216.0
-
-## The left panel's vertical rhythm, top to bottom. ALL TWEAKABLE — every gap in
-## _build_left_panel is one of these, so the stack can be retuned from here
-## without reading the builder.
-## ISSUE #201 (retest 3): SPRITE_TOP_GAP 20 -> 10 is the "move the sprite, the
-## name box and the dates up 10 pixels" - the three are one measured stack, so
-## lifting its head lifts all of it and the gaps between them are untouched.
-const SPRITE_TOP_GAP := 10.0   # top box top -> top of the costume art (ISSUE #201)
-const NAME_TOP_GAP   := 10.0   # bottom of the ART -> name box     (ISSUE #201)
-const DOB_H          := 56.0   # height of the "DOB / $" block (two lines; ISSUE #320 dropped "Trainer since")
-const EQUIP_TOP_GAP  := 14.0   # bottom box top -> thumbnails      (ISSUE #201)
-## ISSUE #201 (retest 3): "move the sleeve and coin down 10 pixels", inside their
-## own box. 14 + 10 = 24 off the top, which leaves 26 under the captions - the
-## pair sits very nearly centred in the band.
-const EQUIP_DOWN_NUDGE := 10.0
-
-## Equipped thumbnails under the costume sprite. The "Equipped" heading that used
-## to sit over them was removed in #200 — each thumbnail captions itself.
-## ISSUE #201 (retest 2): EQUIP_GAP 18 -> 28. (retest 4): 28 -> 140 - the user
-## said 28 looked no different from 18, and it did not: 10px between two 96px
-## thumbnails is inside the noise. 140 puts them at opposite ends of the box
-## instead of side by side. The pair is 2*96 + 140 = 332 wide, centred in the
-## 450px panel, so 59px of margin each side.
-const EQUIP_SIZE     := Vector2(96.0, 132.0)
-const EQUIP_GAP      := 140.0
+## The trainer's fit box. The mockup's 14x22 stand-in stood at x 340..522 with its
+## feet on the arrow bar (y 392); real costumes are mostly square, so the box is
+## wider and the art is fitted inside it, centred on the same x, feet on the bar.
+const SPRITE_BOX    := Vector2(300.0, 340.0)
+const SPRITE_FOOT   := Vector2(431.0, 390.0)   # bottom centre of the fit box
+const SPRITE_SIZE   := SPRITE_BOX
+## Equipped sleeve and coin, each with its caption underneath (mockup positions).
+const SLEEVE_POS    := Vector2(318.0, 458.0)
+const SLEEVE_SIZE   := Vector2(74.0, 104.0)
+const COIN_POS      := Vector2(438.0, 470.0)   # bottom level with the sleeve, so the captions line up
+const COIN_SIZE     := Vector2(92.0, 92.0)
+const THUMB_CAPTION_GAP := 8.0
+## The name plate's text block: the plate rect, inset 34px either side, two lines
+## centred in it - the name (with League rank stars at the right), then the
+## birthday and cash (with League Points at the right).
+const PLATE_RECT    := Rect2(158.0, 642.0, 431.0, 124.0)
+const PLATE_PAD_X   := 34.0
+const PLATE_GAP     := 4.0
+const NAME_FONT     := 40          # shrinks to fit a long name, never below NAME_FONT_MIN
+const NAME_FONT_MIN := 22
+const NAME_ROW_H    := 44.0
+const PLATE_SUB_FONT := 18
+const PLATE_SUB_H   := 22.0
+const RANK_STAR_PX  := 19.0
+const RANK_STAR_GAP := 3.0
+## The stat column on the right of the card.
+const STATS_RECT    := Rect2(712.0, 44.0, 784.0, 712.0)
+const ROW_H         := 38.0
+const ROW_GAP       := 8.0
+const ROW_PAIR_GAP  := 12.0
+const ROW_RADIUS    := 7
+const ROW_PAD_X     := 16.0
+const ROW_FONT      := 18
+const SECTION_MARGIN_TOP := 8
+const SECTION_MARGIN_BOTTOM := 2
+const MAX_NAME_LENGTH_HINT := MAX_NAME_LENGTH
+const BAG_SCENE      := "res://Scenes/Main_Menu_Scenes/Bag_Scene.tscn"
 const MEDALS_BTN_W   := 240.0
-## Wider than Medals only because "View FIELD GUIDE" is a longer string.
 const GUIDE_BTN_W    := 300.0
 const BAG_BTN_W      := 220.0
-const BAG_SCENE      := "res://Scenes/Main_Menu_Scenes/Bag_Scene.tscn"
-const NAME_BOX_H     := 62.0
-## ISSUE #204: +50% (24 -> 36). ISSUE #202 (retest): -25% again (36 -> 27) - at
-## 36 a full-length name overran the box no matter how wide it was.
-const NAME_FONT      := 27
-## ISSUE #202 (retest): how far the name box overhangs the panel padding on EACH
-## side. Small on purpose: it is a text field, not a panel.
-const NAME_BOX_BLEED := 5.0
-## ISSUE #205: gap between the name box and the "Trainer since" / cash lines. It
-## was 10px and the two read as one block. ISSUE #201 (retest 2): -5 (24 -> 19).
-const DOB_GAP        := 19.0
 
-## ISSUE #201 (retest 3): THE FIT BOX IS WHATEVER IS LEFT, NOT A NUMBER.
-##
-## The top box is now pinned top and bottom (LEFT_TOP_H), and the name field, the
-## dates and the gaps between them are fixed heights - so the costume art gets the
-## remainder, and it is computed rather than guessed. That is the honest cost of
-## the alignment the redesign asks for: at 504 tall the sprite alone was most of a
-## 564px box, so it comes down to ~389.
-##
-## Only the BOX has a shape of its own - _apply_fit_size letterboxes the real art
-## inside it and keeps the art's aspect, which is what #200 was logged for.
-const SPRITE_FIT_H  := LEFT_TOP_H - (SPRITE_TOP_GAP + NAME_TOP_GAP
-	+ NAME_BOX_H + DOB_GAP + DOB_H + PANEL_PAD)
-
-## ISSUE #201 (retest 4): +25%, AND IT IS THE *WIDTH* THAT DELIVERS IT.
-##
-## Nearly every in-battle sprite on disk is SQUARE (160x160, 180x180, 928x928 -
-## 250 of the 258 files). Fitted into the 298x389 portrait box the previous pass
-## derived, a square sprite letterboxes on WIDTH and renders 298x298, leaving
-## ~91px of dead space underneath it. So making the BOX taller would have changed
-## nothing on screen at all, and the box could not get taller anyway without
-## breaking the alignment with the Matches won panel that the same row asked for.
-##
-## 298 * 1.25 = 372. That fits the panel's 414px of inner width (450 - 2*18), and
-## it is still under SPRITE_FIT_H, so the +25% costs the top box nothing and its
-## bottom edge stays exactly level with Matches won.
-##
-## The name field and the dates need no numbers of their own: _build_left_panel
-## measures them from the BOTTOM OF THE ART, so they move down 74px by themselves.
-const SPRITE_FIT_W  := 372.0
-const SPRITE_SIZE   := Vector2(SPRITE_FIT_W, SPRITE_FIT_H)
+## The card's top left on screen, set in _ready (the card is centred).
+var _card_origin := Vector2.ZERO
+var _card_art: TrainerCardArt = null
+## The League stars and LP line on the plate (rebuilt with the stats).
+var _plate_extras: Array = []
 
 var PLAYER_DATA_PATH: String:
 	get: return GameState.PLAYER_CURRENT_DATA_PATH
@@ -208,12 +121,14 @@ func _ready() -> void:
 	# measured from the bottom of the ART, and the art's real height is not known
 	# until its texture has been loaded and fitted — so _build_chrome (which calls
 	# _build_left_panel) has to run after the sprite exists, not before it.
+	var screen := UIKit.screen_size()
+	_card_origin = ((screen - TrainerCardArt.CARD_SIZE) * 0.5).round()
 	_load_player_data()
 	_build_chrome()
 
 	name_box.max_length = MAX_NAME_LENGTH
-	name_box.alignment  = HORIZONTAL_ALIGNMENT_CENTER
 	name_box.text_changed.connect(_on_name_changed)
+	_fit_name_font()
 	# Renamed through the on-screen keyboard: click the name, or put the menu cursor on
 	# it and press Space / Enter / pad A. Done closes it; Save still saves.
 	OnScreenKeyboard.attach(name_box, {"title": "Trainer name", "submit": false})
@@ -225,16 +140,12 @@ func _ready() -> void:
 	_populate_stats()
 
 
-## Swaps the old chrome for the Spectrum Night bars and lays out the left column.
-##
-## THE TRAINER CARD ARTWORK IS GONE. This screen used to be a drawn card with the
-## stat rows painted onto bars in the image and five colour variants the player
-## cycled by clicking it. All of it was retired in the UI overhaul; the stats are
-## real controls now, which is what let them become meters and boxes.
+## The bars, the header/footer buttons, and the card with everything on its left half.
 func _build_chrome() -> void:
 	var bars := UIKit.convert_legacy_screen(self, "Trainer card")
 
 	# Medals chart (Medals_Script.gd); wired to _on_medals_pressed below.
+	medals_btn.text = "View medals"
 	UIKit.adopt_button(medals_btn, bars["header"].right, "neutral", false)   # ISSUE #292
 	medals_btn.custom_minimum_size.x = MEDALS_BTN_W
 	medals_btn.pressed.connect(_on_medals_pressed)
@@ -243,7 +154,7 @@ func _build_chrome() -> void:
 	# than in the scene -- it is a plain button and the header slot lays it out.
 	var bag_btn := Button.new()
 	bag_btn.name = "bag_button"
-	bag_btn.text = "View Bag"
+	bag_btn.text = "View bag"
 	UIKit.adopt_button(bag_btn, bars["header"].right, "neutral", false)   # ISSUE #292
 	bag_btn.custom_minimum_size.x = BAG_BTN_W
 	bag_btn.pressed.connect(_on_bag_pressed)
@@ -252,133 +163,100 @@ func _build_chrome() -> void:
 	UIKit.set_shortcut(guide_btn, UIInput.MENU_PAD_ALT, [KEY_G])
 	UIKit.set_shortcut(medals_btn, UIInput.MENU_PAD_LOAD, [KEY_M])
 
-	# The Field Guide sits beside Medals in the same header slot. Unlike Medals it
-	# HAS a screen behind it, so it is wired up.
+	guide_btn.text = "View field guide"
 	UIKit.adopt_button(guide_btn, bars["header"].right, "neutral", false)   # ISSUE #292
 	guide_btn.custom_minimum_size.x = GUIDE_BTN_W
 	guide_btn.pressed.connect(_on_field_guide_pressed)
 
+	cancel_btn.text = "Close"
+	save_btn.text = "Save"
 	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")   # ISSUE #292: Cancel is the negative colour
 	UIKit.adopt_button(save_btn, bars["footer"].centre, "primary")
 
-	# stats_control is the parent every stat panel is added to; it spans the whole
-	# content band now rather than the nine painted bars it used to sit on.
+	# The card itself, just above the field and under everything printed on it.
+	_card_art = TrainerCardArt.new()
+	_card_art.position = _card_origin
+	add_child(_card_art)
+	move_child(_card_art, 1)
+
+	# stats_control holds the stat column; it is cleared and rebuilt by _populate_stats.
 	stats_control.position = Vector2.ZERO
 	stats_control.size = UIKit.screen_size()
-	# ISSUE #202: THIS IS WHY THE NAME BOX COULD NOT BE CLICKED. stats_control now
-	# spans the whole screen, it is a later sibling than player_name, and Godot
-	# picks GUI input by walking siblings in REVERSE order — so a Control with the
-	# default MOUSE_FILTER_STOP sitting over everything swallowed every click on
-	# the box beneath it. Its panels are already IGNORE; the container was not.
+	# ISSUE #202: a full-screen Control later than player_name swallows its clicks
+	# unless it ignores the mouse.
 	stats_control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	_build_left_panel()
+	_build_card_left()
 
 
-## The trainer: costume sprite, name, date, cash — and beneath the sprite, the
-## other two equipped cosmetics.
-##
-## The costume is NOT repeated in an equipped row. It is already the sprite at the
-## top of this panel, and showing it twice was the thing the user flagged; the
-## sleeve and coin sit under it instead.
-func _build_left_panel() -> void:
-	# ISSUE #201 (retest 3): TWO panels, both in the same UIKit.make_panel() style
-	# as the three opposite them. The top one ends level with the "Matches won"
-	# box; the bottom one occupies exactly the "Set completion" band, top and
-	# bottom. See LEFT_TOP_H / LEFT_BOT_Y - both are derived from the right
-	# column, so the alignment cannot drift.
-	var top_panel := UIKit.make_panel()
-	top_panel.position = Vector2(LEFT_X, LEFT_TOP_Y)
-	top_panel.size = Vector2(LEFT_W, LEFT_TOP_H)
-	top_panel.custom_minimum_size = top_panel.size
-	top_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(top_panel)
-
-	var bot_panel := UIKit.make_panel()
-	bot_panel.position = Vector2(LEFT_X, LEFT_BOT_Y)
-	bot_panel.size = Vector2(LEFT_W, LEFT_BOT_H)
-	bot_panel.custom_minimum_size = bot_panel.size
-	bot_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bot_panel)
-
-	var centre_x := LEFT_X + LEFT_W * 0.5
-
-	# ISSUE #201/#201/#202: ONE VERTICAL STACK, measured top-down, so the sprite and
-	# the wider column cannot push the dates out of the bottom of the panel. Every
-	# gap below is a named constant, and SPRITE_FIT_H is the remainder after them -
-	# so the sum fits LEFT_TOP_H by construction rather than by luck.
-	var sprite_y := LEFT_TOP_Y + SPRITE_TOP_GAP
-
-	# The scene left scale = (2,2) on this node, from when the sprite was drawn
-	# small onto the card art and doubled. It is sized to a real box now, so the
-	# doubling has to go or it bursts out of the panel.
-	# The scene left scale = (2,2) on this node. Sized to a real box now, so it goes.
-	# _load_player_data has already fitted the art inside SPRITE_SIZE (see _ready),
-	# so its size is left alone here — overwriting it with the full box is the
-	# stretch #200 started out as. Only a save with no costume falls back to the box.
+## The left half of the card: the trainer on the arrow bar, sleeve and coin, and
+## the name plate's name and birthday/cash lines.
+func _build_card_left() -> void:
+	# The scene left scale = (2,2) on the sprite from the old card art; it is fitted now.
 	player_sprite.scale = Vector2.ONE
 	if player_sprite.texture == null:
 		player_sprite.size = SPRITE_SIZE
-		player_sprite.custom_minimum_size = SPRITE_SIZE
-	player_sprite.position = Vector2(centre_x - player_sprite.size.x * 0.5, sprite_y)
+	player_sprite.position = _card_origin + SPRITE_FOOT - Vector2(player_sprite.size.x * 0.5, player_sprite.size.y)
 
-	# ISSUE #201 (retest 2): the name box rides NAME_TOP_GAP under the BOTTOM OF THE
-	# ART, not under the bottom of the fit BOX. A portrait sprite letterboxed into
-	# this box can leave 80px of empty space beneath it, and measuring from the box
-	# put the name that far adrift of the costume.
-	var art_bottom: float = sprite_y + SPRITE_SIZE.y
-	if player_sprite.texture != null and player_sprite.size.y > 1.0:
-		art_bottom = player_sprite.position.y + player_sprite.size.y
-	var name_y := art_bottom + NAME_TOP_GAP
-	# ISSUE #202: NAME_BOX_BLEED wider on each side than the panel padding.
-	name_box.position = Vector2(LEFT_X + PANEL_PAD - NAME_BOX_BLEED, name_y)
-	name_box.size = Vector2(LEFT_W - PANEL_PAD * 2.0 + NAME_BOX_BLEED * 2.0, NAME_BOX_H)
-	name_box.custom_minimum_size = name_box.size
-	name_box.theme = null
-	# field_fg, not white: on a light theme the trainer name was white on a white
-	# pill and completely unreadable.
-	name_box.add_theme_color_override("font_color", UITheme.col("field_fg"))
-	name_box.add_theme_font_override("font", UITheme.font("name"))
-	name_box.add_theme_font_size_override("font_size", NAME_FONT)
-
-	dob_cash_lbl.theme = null
-	# ISSUE #204: +50%. ISSUE #205: DOB_GAP below the name box, not 10px.
-	UIKit.style_label(dob_cash_lbl, "small_label", "field_mute", _stat_font("small_label"))
-	dob_cash_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var dob_y := name_y + NAME_BOX_H + DOB_GAP
-	dob_cash_lbl.position = Vector2(LEFT_X + PANEL_PAD, dob_y)
-	dob_cash_lbl.size = Vector2(LEFT_W - PANEL_PAD * 2.0, DOB_H)
-
-	# ── Equipped: sleeve and coin ──
-	# ISSUE #201 (retest 2): THE "EQUIPPED" HEADING IS GONE. Each thumbnail already
-	# carries its own caption ("Sleeve", "Coin"), so the heading was labelling two
-	# things that were labelled, and it was the row that had pushed the captions
-	# out of the bottom of the panel when the thumbnails moved down for #202.
-	# Removing it is what buys the space back.
 	var data := _read_current_data()
-	# ISSUE #201 (retest 3): the pair lives in the BOTTOM panel now and is measured
-	# from that panel's own top, not from the bottom of the dates in the panel
-	# above - the two boxes are independent, which is the point of splitting them.
-	var total_w := EQUIP_SIZE.x * 2.0 + EQUIP_GAP
-	var x := centre_x - total_w * 0.5
-	var thumb_y := LEFT_BOT_Y + EQUIP_TOP_GAP + EQUIP_DOWN_NUDGE
-
 	var sleeve := String(data.get("sleeve", ""))
 	if sleeve != "":
 		_add_equipped_thumb(GameState.SLEEVE_SMALL_FOLDER + "/" + sleeve + ".jpg",
-			Vector2(x, thumb_y), "Sleeve")
-	x += EQUIP_SIZE.x + EQUIP_GAP
-
+			_card_origin + SLEEVE_POS, SLEEVE_SIZE, "Sleeve")
 	var coin := String(data.get("coin", ""))
 	if coin != "":
 		if not coin.ends_with(".png"):
 			coin += ".png"
 		_add_equipped_thumb(GameState.COIN_ASSET_FOLDER + "/" + coin,
-			Vector2(x, thumb_y), "Coin")
+			_card_origin + COIN_POS, COIN_SIZE, "Coin")
+
+	# The name, printed on the plate. Still the editable LineEdit (click it, or
+	# Space / Enter / pad A on it, for the on-screen keyboard) - just with no box.
+	var text_x := PLATE_RECT.position.x + PLATE_PAD_X
+	var text_w := PLATE_RECT.size.x - PLATE_PAD_X * 2.0
+	var block_h := NAME_ROW_H + PLATE_GAP + PLATE_SUB_H
+	var top := PLATE_RECT.position.y + (PLATE_RECT.size.y - block_h) * 0.5
+	name_box.theme = null
+	name_box.position = _card_origin + Vector2(text_x, top)
+	name_box.size = Vector2(text_w, NAME_ROW_H)
+	name_box.custom_minimum_size = name_box.size
+	name_box.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	for state in ["normal", "focus", "read_only"]:
+		var empty := StyleBoxEmpty.new()
+		name_box.add_theme_stylebox_override(state, empty)
+	name_box.add_theme_color_override("font_color", TrainerCardArt.C_INK)
+	name_box.add_theme_color_override("caret_color", TrainerCardArt.C_INK)
+	name_box.add_theme_color_override("selection_color", Color(TrainerCardArt.C_INK, 0.25))
+	name_box.add_theme_font_override("font", UITheme.font("name"))
+	name_box.add_theme_font_size_override("font_size", NAME_FONT)
+
+	dob_cash_lbl.theme = null
+	UIKit.style_label(dob_cash_lbl, "body")
+	dob_cash_lbl.add_theme_font_override("font", UITheme.font_at(UITheme.FONT_UI_SEMIBOLD))
+	dob_cash_lbl.add_theme_font_size_override("font_size", PLATE_SUB_FONT)
+	dob_cash_lbl.add_theme_color_override("font_color", TrainerCardArt.C_INK)
+	dob_cash_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	dob_cash_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	dob_cash_lbl.position = _card_origin + Vector2(text_x, top + NAME_ROW_H + PLATE_GAP)
+	dob_cash_lbl.size = Vector2(text_w, PLATE_SUB_H)
 
 
-## One equipped-cosmetic thumbnail with its caption underneath.
-func _add_equipped_thumb(path: String, pos: Vector2, caption: String) -> void:
+## Shrinks the name until it fits beside the rank stars (a 21-character name at 40px
+## would run off the plate).
+func _fit_name_font() -> void:
+	var avail: float = name_box.size.x - 8.0
+	if GameState.league_active():
+		avail -= RANK_STAR_PX * 5.0 + RANK_STAR_GAP * 4.0 + 12.0
+	var f: Font = UITheme.font("name")
+	var fs := NAME_FONT
+	var t: String = name_box.text if name_box.text != "" else " "
+	while fs > NAME_FONT_MIN and f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > avail:
+		fs -= 1
+	name_box.add_theme_font_size_override("font_size", fs)
+
+
+## One equipped-cosmetic thumbnail with its caption underneath, on the card.
+func _add_equipped_thumb(path: String, pos: Vector2, box: Vector2, caption: String) -> void:
 	if not ResourceLoader.exists(path):
 		return
 	var rect := TextureRect.new()
@@ -386,16 +264,23 @@ func _add_equipped_thumb(path: String, pos: Vector2, caption: String) -> void:
 	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	rect.position = pos
-	rect.size = EQUIP_SIZE
+	rect.size = box
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(rect)
 
 	var lbl := Label.new()
-	UIKit.set_label(lbl, "small_label", caption, "field_mute", _stat_font("small_label"))
+	_card_label(lbl, caption)
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.position = Vector2(pos.x, pos.y + EQUIP_SIZE.y + 4.0)
-	lbl.size = Vector2(EQUIP_SIZE.x, 30.0)
+	lbl.position = Vector2(pos.x - 20.0, pos.y + box.y + THUMB_CAPTION_GAP)
+	lbl.size = Vector2(box.x + 40.0, 22.0)
 	add_child(lbl)
+
+
+## A small label printed on the card: the Sentence-case label role, in card ink.
+func _card_label(lbl: Label, text: String) -> void:
+	UIKit.set_label(lbl, "small_label", text)
+	lbl.add_theme_color_override("font_color", TrainerCardArt.C_INK)
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 ## Player_Current_Data.json as a Dictionary, or empty on failure.
@@ -429,8 +314,9 @@ func _load_player_data() -> void:
 	# DOB and cash share one centred Label under the name box.
 	# ISSUE #320: the "Trainer since" line is gone - the card shows the birthday only.
 	var dob: String = data.get("date_of_birth", "")
-	dob_cash_lbl.text = "DOB: " + (dob if dob != "" else "--/--") \
-		+ "\n$" + str(GameState.get_cash())
+	# 2026-12-09: one line on the plate, as the mockup prints it.
+	dob_cash_lbl.text = "Born " + (dob if dob != "" else "--/--") \
+		+ " · $" + _thousands(GameState.get_cash())
 
 	# Battle sprite — fit inside SPRITE_SIZE so different-shaped sprites all appear the same size
 	var sprite_name: String = data.get("sprite", "")
@@ -443,18 +329,9 @@ func _load_player_data() -> void:
 		tex = UIKit.visible_sprite(tex)
 		if tex:
 			_apply_fit_size(player_sprite, tex, SPRITE_SIZE)
-			# ISSUE #201: recentre in BOTH axes. A wide sprite fitted into the
-			# taller box leaves letterboxing at the bottom, which used to read as
-			# the sprite sitting high in the panel.
-			player_sprite.position.x = LEFT_X + LEFT_W * 0.5 - player_sprite.size.x * 0.5
-			# ISSUE #201 (retest 2): the art is TOP-aligned in its fit box now, not
-			# centred — "the top of the sprite about 20 pixels under the top of the
-			# box". Centring it in a box a fifth taller than the art pushed a wide
-			# costume down into the name field.
-			player_sprite.position.y = LEFT_Y + SPRITE_TOP_GAP
-
-
-# ─── DOB / cash label ─────────────────────────────────────
+			# Feet on the arrow bar, centred on the mockup trainer's x.
+			player_sprite.position = _card_origin + SPRITE_FOOT \
+				- Vector2(player_sprite.size.x * 0.5, player_sprite.size.y)
 
 
 
@@ -468,13 +345,6 @@ func _load_player_data() -> void:
 
 
 
-
-
-## ISSUE #204: a type role's size, scaled up for this screen only. Pass the result
-## as style_label / set_label's `size_px` so the face, tracking and casing of the
-## role are all kept — only the size changes.
-func _stat_font(role: String) -> int:
-	return int(round(float(UITheme.size(role)) * STAT_FONT_SCALE))
 
 
 # ─── Uniform image sizing ────────────────────────────────────────────────────
@@ -499,6 +369,7 @@ func _apply_fit_size(rect: TextureRect, tex: Texture2D, target: Vector2) -> void
 # ─── Name box ────────────────────────────────────────────────────────────────
 
 func _on_name_changed(_new_text: String) -> void:
+	_fit_name_font()
 	_refresh_save_button_state()
 
 
@@ -633,118 +504,174 @@ func _populate_stats() -> void:
 		["Unique cards",  int(cards["unique"]),  int(cards["collectible"])],
 		["Sets unlocked", sets_unlocked,         sets_total],
 		["Sets completed", int(cards["sets_completed"]), sets_total],
-		["Pokemon met", GameState.get_met_species_total(), _species_total()],
+		["Pokémon met", GameState.get_met_species_total(), _species_total()],
 		["Coins",    _count_owned(coin_universe, GameState.get_coins()),       coin_universe.size()],
 		["Costumes", _count_owned(costume_universe, GameState.get_costumes()), costume_universe.size()],
 		["Sleeves",  _count_owned(sleeve_universe, GameState.get_sleeves()),   sleeve_universe.size()],
 	]
-	var boxes := [
-		["Matches won",  str(matches_won)],
-		["Packs opened", str(packs_opened)],
-		["Cards owned",  str(cards["total"])],
+	var record := [
+		["Matches won",  _thousands(matches_won)],
+		["Packs opened", _thousands(packs_opened)],
+		["Cards owned",  _thousands(int(cards["total"]))],
 		["Decks built",  str(_count_decks())],
-		["Fish caught",  str(GameState.get_fish_caught())],
+		["Fish caught",  _thousands(GameState.get_fish_caught())],
 	]
-	# LEAGUE RANK (once registered): the player's rank as stars (gold 1-5, then the secret orange / red), with the
-	# lifetime League Points beneath. Third entry = rank, fourth = the small line.
-	if GameState.league_active():
-		var lxp: int = GameState.league_xp()
-		var lrank: int = League.rank_for_xp(lxp)
-		var next_xp: int = League.next_visible_rank_xp(lxp)   # 2026-11-21: ranks 6-7 are secret - no "/ target" from rank 5 up
-		var lsub := "%s LP" % _thousands(lxp)
-		if next_xp > 0:
-			lsub += "  /  %s" % _thousands(next_xp)
-		boxes.append(["League Rank", "", lrank, lsub])
-
-	_build_meter_panel(meters)
-	_build_stat_boxes(boxes)
-	_build_nearest_sets(cards["per_set"])
+	_build_stat_column(meters, record, _nearest_sets(cards["per_set"]))
+	_build_league_plate()
 
 
-## Seven fraction rows, each a label, a meter and its n / N.
-func _build_meter_panel(rows: Array) -> void:
-	var panel := UIKit.make_panel()
-	panel.position = Vector2(RIGHT_X, METER_Y)
-	panel.size = Vector2(RIGHT_W, METER_H)
-	panel.custom_minimum_size = panel.size
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stats_control.add_child(panel)
+## The right half of the card: three sections of rows, centred top to bottom.
+## FRACTIONS GET A FILL, whole numbers do not - a row with no ceiling has nothing
+## to fill towards. Record rows go two to a line; an odd one out takes a full line.
+func _build_stat_column(meters: Array, record: Array, nearest: Array) -> void:
+	var col := VBoxContainer.new()
+	col.position = _card_origin + STATS_RECT.position
+	col.size = STATS_RECT.size
+	col.custom_minimum_size = STATS_RECT.size
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", int(ROW_GAP))
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stats_control.add_child(col)
 
-	var y := METER_Y + PANEL_PAD
-	for r in rows:
-		var label := Label.new()
-		UIKit.set_label(label, "small_label", String(r[0]), "field_fg",
-			_stat_font("small_label"))    # ISSUE #204
-		label.position = Vector2(RIGHT_X + PANEL_PAD, y + 2.0)
-		label.size = Vector2(METER_LABEL_W, METER_ROW_H_TXT)
-		stats_control.add_child(label)
+	var full_w := STATS_RECT.size.x
+	col.add_child(_section_label("Collection"))
+	for m in meters:
+		col.add_child(_stat_row(String(m[0]), _fraction(int(m[1]), int(m[2])),
+			float(m[1]) / maxf(float(m[2]), 1.0), full_w))
 
-		var meter_x := RIGHT_X + PANEL_PAD + METER_LABEL_W + PANEL_PAD
-		var meter_w := RIGHT_W - (meter_x - RIGHT_X) - PANEL_PAD - METER_VALUE_W - PANEL_PAD
-		var holder := UIKit.make_meter(float(r[1]), float(r[2]), meter_w)
-		holder.position = Vector2(meter_x, y + 12.0)
-		stats_control.add_child(holder)
+	col.add_child(_section_label("Record"))
+	var half_w := (full_w - ROW_PAIR_GAP) * 0.5
+	var i := 0
+	while i < record.size():
+		if i + 1 < record.size():
+			var pair := HBoxContainer.new()
+			pair.add_theme_constant_override("separation", int(ROW_PAIR_GAP))
+			pair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			pair.add_child(_stat_row(String(record[i][0]), String(record[i][1]), -1.0, half_w))
+			pair.add_child(_stat_row(String(record[i + 1][0]), String(record[i + 1][1]), -1.0, half_w))
+			col.add_child(pair)
+			i += 2
+		else:
+			col.add_child(_stat_row(String(record[i][0]), String(record[i][1]), -1.0, full_w))
+			i += 1
 
-		var value := Label.new()
-		UIKit.set_label(value, "hp", _fraction(int(r[1]), int(r[2])), "field_fg",
-			_stat_font("hp"))             # ISSUE #204
-		value.position = Vector2(RIGHT_X + RIGHT_W - PANEL_PAD - METER_VALUE_W, y)
-		value.size = Vector2(METER_VALUE_W, METER_ROW_H_TXT)
-		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		stats_control.add_child(value)
-
-		y += METER_ROW_H
+	col.add_child(_section_label("Nearest sets to completion"))
+	if nearest.is_empty():
+		col.add_child(_stat_row("Every unlocked set is complete", "", -1.0, full_w))
+	for n in nearest:
+		col.add_child(_stat_row(String(n["name"]), _fraction(int(n["owned"]), int(n["total"])),
+			float(n["owned"]) / maxf(float(n["total"]), 1.0), full_w))
 
 
-## Five whole-number boxes across the width: a big numeral under a small label.
-## The row divides RIGHT_W by however many it is given, so adding one makes them
-## all narrower rather than pushing the last off the panel.
-func _build_stat_boxes(boxes: Array) -> void:
-	var gap := BOX_GAP
-	var w: float = (RIGHT_W - gap * float(boxes.size() - 1)) / float(boxes.size())
-	for i in boxes.size():
-		var x: float = RIGHT_X + float(i) * (w + gap)
+## A section heading on the card, with a little air above it.
+func _section_label(text: String) -> Control:
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_top", SECTION_MARGIN_TOP)
+	m.add_theme_constant_override("margin_bottom", SECTION_MARGIN_BOTTOM)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var lbl := Label.new()
+	_card_label(lbl, text)
+	m.add_child(lbl)
+	return m
 
-		var panel := UIKit.make_panel()
-		panel.position = Vector2(x, BOX_Y)
-		panel.size = Vector2(w, BOX_H)
-		panel.custom_minimum_size = panel.size
-		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		stats_control.add_child(panel)
 
-		# ISSUE #274: heading AND numeral centred in the box. Both labels are already
-		# the full inner width of the panel, so this is one alignment each - a
-		# left-aligned caption over a left-aligned numeral read as text that had
-		# been pushed into the corner rather than as a stat tile.
-		var caption := Label.new()
-		UIKit.set_label(caption, "small_label", String(boxes[i][0]), "field_mute",
-			_stat_font("small_label"))    # ISSUE #204
-		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		caption.position = Vector2(x + PANEL_PAD, BOX_Y + PANEL_PAD)
-		caption.size = Vector2(w - PANEL_PAD * 2.0, 30.0)
-		stats_control.add_child(caption)
+## One stat row: the pale bar with its name on the left and value on the right.
+## `frac` >= 0 fills it from the left that far; < 0 is a whole number, no fill.
+func _stat_row(label_text: String, value_text: String, frac: float, w: float) -> Control:
+	var row := Panel.new()
+	row.custom_minimum_size = Vector2(w, ROW_H)
+	row.size = row.custom_minimum_size
+	row.clip_contents = true
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = TrainerCardArt.C_ROW
+	sb.set_corner_radius_all(ROW_RADIUS)
+	sb.anti_aliasing = true
+	row.add_theme_stylebox_override("panel", sb)
 
-		if boxes[i].size() >= 3:
-			# the League Rank box: stars instead of a number, the LP line under them
-			var stars := RankStars.new()
-			stars.rank = int(boxes[i][2])
-			stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			stars.position = Vector2(x + PANEL_PAD, BOX_Y + PANEL_PAD + 40.0)
-			stars.size = Vector2(w - PANEL_PAD * 2.0, 52.0)
-			stats_control.add_child(stars)
-			var sub := Label.new()
-			UIKit.set_label(sub, "small_label", String(boxes[i][3]), "field_mute", _stat_font("small_label"))
-			sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			sub.position = Vector2(x + PANEL_PAD, BOX_Y + BOX_H - PANEL_PAD - 30.0)
-			sub.size = Vector2(w - PANEL_PAD * 2.0, 26.0)
-			stats_control.add_child(sub)
-			continue
-		var value := Label.new()
-		UIKit.set_label(value, "title", String(boxes[i][1]), "field_fg", BOX_VALUE_FONT)
-		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		value.position = Vector2(x + PANEL_PAD, BOX_Y + PANEL_PAD + 34.0)
-		value.size = Vector2(w - PANEL_PAD * 2.0, float(BOX_VALUE_FONT) + 12.0)
-		stats_control.add_child(value)
+	if frac > 0.0:
+		var fill := Panel.new()
+		fill.position = Vector2.ZERO
+		fill.size = Vector2(w * clampf(frac, 0.0, 1.0), ROW_H)
+		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var fsb := StyleBoxFlat.new()
+		fsb.bg_color = TrainerCardArt.C_FILL
+		fsb.corner_radius_top_left = ROW_RADIUS
+		fsb.corner_radius_bottom_left = ROW_RADIUS
+		if frac >= 1.0:
+			fsb.corner_radius_top_right = ROW_RADIUS
+			fsb.corner_radius_bottom_right = ROW_RADIUS
+		fsb.anti_aliasing = true
+		fill.add_theme_stylebox_override("panel", fsb)
+		row.add_child(fill)
+
+	var name_lbl := Label.new()
+	name_lbl.text = label_text
+	name_lbl.add_theme_font_override("font", UITheme.font_at(UITheme.FONT_UI_BOLD))
+	name_lbl.add_theme_font_size_override("font_size", ROW_FONT)
+	name_lbl.add_theme_color_override("font_color", TrainerCardArt.C_INK)
+	name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	name_lbl.clip_text = true
+	name_lbl.position = Vector2(ROW_PAD_X, 0.0)
+	name_lbl.size = Vector2(w - ROW_PAD_X * 2.0, ROW_H)
+	name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(name_lbl)
+
+	var val := Label.new()
+	val.text = value_text
+	val.add_theme_font_override("font", UITheme.font_at(UITheme.FONT_MONO))
+	val.add_theme_font_size_override("font_size", ROW_FONT)
+	val.add_theme_color_override("font_color", TrainerCardArt.C_INK)
+	val.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	val.position = Vector2(ROW_PAD_X, 0.0)
+	val.size = Vector2(w - ROW_PAD_X * 2.0, ROW_H)
+	val.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(val)
+	return row
+
+
+## LEAGUE RANK (once registered), on the plate: the rank as stars at the end of the
+## name line, the League Points at the end of the birthday line.
+func _build_league_plate() -> void:
+	for n in _plate_extras:
+		if is_instance_valid(n):
+			n.queue_free()
+	_plate_extras.clear()
+	if not GameState.league_active():
+		return
+	var lxp: int = GameState.league_xp()
+	var lrank: int = League.rank_for_xp(lxp)
+	var next_xp: int = League.next_visible_rank_xp(lxp)   # 2026-11-21: ranks 6-7 are secret - no "/ target" from rank 5 up
+	var lp := "%s LP" % _thousands(lxp)
+	if next_xp > 0:
+		lp = "%s / %s LP" % [_thousands(lxp), _thousands(next_xp)]
+
+	var stars := InkStars.new()
+	stars.rank = lrank
+	stars.star_px = RANK_STAR_PX
+	stars.gap = RANK_STAR_GAP
+	stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var shown: int = maxi(5, lrank)
+	stars.size = Vector2(RANK_STAR_PX * shown + RANK_STAR_GAP * (shown - 1), RANK_STAR_PX)
+	stars.position = Vector2(name_box.position.x + name_box.size.x - stars.size.x,
+		name_box.position.y + (name_box.size.y - stars.size.y) * 0.5)
+	add_child(stars)
+	_plate_extras.append(stars)
+
+	var lp_lbl := Label.new()
+	lp_lbl.text = lp
+	lp_lbl.add_theme_font_override("font", UITheme.font_at(UITheme.FONT_MONO))
+	lp_lbl.add_theme_font_size_override("font_size", PLATE_SUB_FONT)
+	lp_lbl.add_theme_color_override("font_color", TrainerCardArt.C_INK)
+	lp_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	lp_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lp_lbl.position = dob_cash_lbl.position
+	lp_lbl.size = dob_cash_lbl.size
+	lp_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(lp_lbl)
+	_plate_extras.append(lp_lbl)
+	_fit_name_font()
 
 
 ## 12345 -> "12,345"
@@ -758,28 +685,24 @@ func _thousands(n: int) -> String:
 	return out
 
 
-## The player's League Rank as a row of stars: gold for ranks 1-5, then the secret orange (6) and red (7), the
-## ones above the rank drawn dim (up to the normal five), like the opponents' rank stars.
-class RankStars extends Control:
+## The League rank printed on the card: filled stars in card ink up to the rank,
+## outlines after it (up to the usual five), as the mockup draws them.
+class InkStars extends Control:
 	const DifficultyStars := preload("res://Scripts/Global_Scripts/Difficulty_Stars.gd")
 	var rank := 1
+	var star_px := 19.0
+	var gap := 3.0
 
 	func _draw() -> void:
 		var shown: int = maxi(DifficultyStars.NORMAL_STARS, rank)
-		var gap := 6.0
-		var d: float = minf(44.0, (size.x - gap * float(shown - 1)) / float(shown))
-		var total: float = d * float(shown) + gap * float(shown - 1)
-		var x0: float = (size.x - total) * 0.5
 		for n in range(shown):
-			var centre := Vector2(x0 + float(n) * (d + gap) + d * 0.5, size.y * 0.5)
-			var colour: Color = DifficultyStars.EMPTY
+			var centre := Vector2(float(n) * (star_px + gap) + star_px * 0.5, size.y * 0.5)
+			var pts: PackedVector2Array = DifficultyStars.star_points(centre, star_px * 0.5)
 			if n < rank:
-				colour = DifficultyStars.colour_for(n + 1)
-			var pts: PackedVector2Array = DifficultyStars.star_points(centre, d * 0.5)
-			draw_colored_polygon(pts, colour)
+				draw_colored_polygon(pts, TrainerCardArt.C_INK)
 			var outline := pts.duplicate()
 			outline.append(pts[0])
-			draw_polyline(outline, DifficultyStars.OUTLINE, 2.0, true)
+			draw_polyline(outline, TrainerCardArt.C_INK, 1.6, true)
 
 
 ## The three sets closest to being finished.
@@ -792,26 +715,9 @@ class RankStars extends Control:
 ## working on), already-complete sets are skipped, and PROMOS are excluded
 ## outright — basep and np are gift-only, so they can never be completed by
 ## playing and would sit at the top of the list forever.
-func _build_nearest_sets(per_set: Dictionary) -> void:
-	var panel := UIKit.make_panel()
-	panel.position = Vector2(RIGHT_X, SETS_Y)
-	panel.size = Vector2(RIGHT_W, SETS_H)
-	panel.custom_minimum_size = panel.size
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stats_control.add_child(panel)
-
-	var heading := Label.new()
-	# ISSUE #204: +50%. ISSUE #203/#189: headings are centred.
-	UIKit.set_label(heading, "small_label", "Nearest sets to completion", "field_mute",
-		_stat_font("small_label"))
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.position = Vector2(RIGHT_X + PANEL_PAD, SETS_Y + PANEL_PAD)
-	heading.size = Vector2(RIGHT_W - PANEL_PAD * 2.0, 30.0)
-	stats_control.add_child(heading)
-
+func _nearest_sets(per_set: Dictionary) -> Array:
 	var unlocked: Array = GameState.get_unlocked_set_ids()
 	var names := _set_name_map()
-
 	var candidates: Array = []
 	for set_id in per_set:
 		var sid := String(set_id)
@@ -824,47 +730,10 @@ func _build_nearest_sets(per_set: Dictionary) -> void:
 		var owned: int = int(d["owned"])
 		if total <= 0 or owned >= total:
 			continue
-		candidates.append({ "id": sid, "owned": owned, "total": total,
-			"frac": float(owned) / float(total) })
-
+		candidates.append({ "id": sid, "name": String(names.get(sid, sid)), "owned": owned,
+			"total": total, "frac": float(owned) / float(total) })
 	candidates.sort_custom(func(a, b): return a["frac"] > b["frac"])
-
-	if candidates.is_empty():
-		var none := Label.new()
-		UIKit.set_label(none, "attack_name",
-			"Every unlocked set is complete.", "field_mute", _stat_font("attack_name"))
-		none.position = Vector2(RIGHT_X + PANEL_PAD, SETS_Y + PANEL_PAD + 42.0)
-		none.size = Vector2(RIGHT_W - PANEL_PAD * 2.0, 34.0)
-		stats_control.add_child(none)
-		return
-
-	var y := SETS_Y + PANEL_PAD + 40.0
-	for i in mini(NEAREST_SETS, candidates.size()):
-		var c: Dictionary = candidates[i]
-
-		# The set name sits on the SAME row as its bar, per the user's note.
-		var label := Label.new()
-		UIKit.set_label(label, "small_label", String(names.get(c["id"], c["id"])), "field_fg",
-			_stat_font("small_label"))    # ISSUE #204
-		label.position = Vector2(RIGHT_X + PANEL_PAD, y + 2.0)
-		label.size = Vector2(METER_LABEL_W, METER_ROW_H_TXT)
-		stats_control.add_child(label)
-
-		var meter_x := RIGHT_X + PANEL_PAD + METER_LABEL_W + PANEL_PAD
-		var meter_w := RIGHT_W - (meter_x - RIGHT_X) - PANEL_PAD - METER_VALUE_W - PANEL_PAD
-		var holder := UIKit.make_meter(float(c["owned"]), float(c["total"]), meter_w)
-		holder.position = Vector2(meter_x, y + 12.0)
-		stats_control.add_child(holder)
-
-		var value := Label.new()
-		UIKit.set_label(value, "hp", _fraction(int(c["owned"]), int(c["total"])), "field_fg",
-			_stat_font("hp"))             # ISSUE #204
-		value.position = Vector2(RIGHT_X + RIGHT_W - PANEL_PAD - METER_VALUE_W, y)
-		value.size = Vector2(METER_VALUE_W, METER_ROW_H_TXT)
-		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		stats_control.add_child(value)
-
-		y += METER_ROW_H
+	return candidates.slice(0, NEAREST_SETS)
 
 
 ## set_id -> display name, from the dictionary the deck builder and shops share.
@@ -908,7 +777,7 @@ func _count_decks() -> int:
 
 # "12 / 37" — used by every X / Y counter so they all format identically.
 func _fraction(owned: int, total: int) -> String:
-	return str(owned) + " / " + str(total)
+	return _thousands(owned) + " / " + _thousands(total)
 
 
 
@@ -1054,7 +923,7 @@ func _flash_cheat_message(message: String, rainbow: bool = true) -> void:
 	label.add_theme_constant_override("outline_size", CHEAT_OUTLINE_SIZE)
 	if theme_kenney != null:
 		label.theme = theme_kenney
-	# 2026-12-05 (user): every floating label is Chakra Petch Bold (UIKit.float_font).
+	# 2026-12-05 (user): every floating label is Baloo 2 ExtraBold (UIKit.float_font).
 	label.add_theme_font_override("normal_font", UIKit.float_font())
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if rainbow:

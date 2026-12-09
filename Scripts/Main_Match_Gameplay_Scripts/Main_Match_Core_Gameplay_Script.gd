@@ -254,7 +254,7 @@ var trainer_discard_validator: Callable = Callable()
 # MULTI-SELECT: the caller's hint ("Choose up to 3 benched Pokémon") and its confirm word for a
 # single pick ("TAKE", "ATTACH"), kept so refresh_multi_select_labels can add the running count.
 var multi_select_hint_base: String = ""
-var multi_select_btn_text: String = "CONFIRM"
+var multi_select_btn_text: String = "Confirm"
 var trainer_discard_selected: Array = []
 var trainer_deck_search_active: bool = false
 var trainer_pokemon_selection_active: bool = false
@@ -2617,8 +2617,8 @@ func _end_turn_box(enabled: bool, hover: bool) -> StyleBoxFlat:
 		sb.bg_color = UITheme.col_a("good", END_TURN_FILL_HOVER if hover else END_TURN_FILL)
 		sb.border_color = UITheme.col("good")
 	else:
-		sb.bg_color = UITheme.col("panel")
-		sb.border_color = UITheme.col("line")
+		sb.bg_color = UIKit.tile_fill()   # 2026-12-09: solid, was the glass panel
+		sb.border_color = sb.bg_color.darkened(0.28)
 	return sb
 
 
@@ -3474,29 +3474,24 @@ func _all_buttons_under(node: Node) -> Array:
 
 ## Border and fill per row kind. Powers take accent_2; attacks AND Retreat share
 ## the accent look (ISSUE #312: the old muted Retreat border read as disabled).
-func _action_row_box(kind: String, enabled: bool, hover: bool) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.set_corner_radius_all(UITheme.mi("corner_radius"))
-	sb.anti_aliasing = true
+func _action_row_box(kind: String, enabled: bool, hover: bool) -> StyleBox:
+	# 2026-12-09 (user): a SOLID TILE, not glass (see UIKit.make_tile_style). The 1px
+	# ring stays only where it MEANS something - a usable row - in the row's own colour.
+	var sb: SolidTileStyle = UIKit.make_tile_style(0.0, UITheme.m("corner_radius"))
 	sb.content_margin_left = ACTION_PAD
 	sb.content_margin_right = ACTION_PAD
 	sb.content_margin_top = 4
 	sb.content_margin_bottom = 4
-	sb.set_border_width_all(1)
-
-	match kind:
-		"power", "stadium":
-			sb.bg_color = UITheme.col_a("accent_2", 0.10 if hover else 0.04)
-			sb.border_color = UITheme.col_a("accent_2", 0.85 if enabled else 0.35)
-		_:
-			# ISSUE #312: "retreat" used to have its own dim line/field_mute branch here,
-			# so a live Retreat row looked disabled next to a payable attack. It now
-			# falls through to the attack styling.
-			if kind == "retreat" and enabled and not hover:
-				pass
-			sb.bg_color = UITheme.col("panel") if not hover else UITheme.col_a("accent", 0.10)
-			# A PAYABLE attack takes the accent border; the rest keep the quiet line.
-			sb.border_color = UITheme.col("accent") if enabled else UITheme.col("line")
+	sb.outline_px = 1
+	var tint_key := "accent_2" if kind in ["power", "stadium"] else "accent"
+	# ISSUE #312: Retreat shares the attack look, so a live Retreat row never reads as disabled.
+	if hover:
+		sb.fill = sb.fill.lerp(UITheme.col(tint_key), 0.10)
+	if kind in ["power", "stadium"]:
+		sb.outline = UITheme.col_a("accent_2", 0.85 if enabled else 0.35)
+	else:
+		# A PAYABLE attack takes the accent ring; the rest have none.
+		sb.outline = UITheme.col("accent") if enabled else Color(0, 0, 0, 0)
 	return sb
 
 
@@ -3822,7 +3817,7 @@ func update_action_button() -> void:
 	if action_type == "SET_POKEMON" and not match_just_started_basic_pokemon_required:
 		if player_bench.size() >= get_max_bench_size():
 			action_button.disabled = true
-			action_button.text = "BENCH FULL"
+			action_button.text = "Bench full"
 			# If no card is selected, disable the button and change the colour to show it can't be clicked	
 			action_button.theme = theme_disabled
 			return
@@ -3844,7 +3839,7 @@ func update_action_button() -> void:
 	elif match_just_started_basic_pokemon_required and is_basic_pokemon(selected_card_for_action):
 		
 		# Match just started AND a basic pokemon is selected so card is set to active
-		action_button.text = "SET AS ACTIVE POKEMON"
+		action_button.text = "Set as active Pokémon"
 		
 		# Enable the button and change the colour
 		action_button.disabled = false
@@ -3864,22 +3859,22 @@ func update_action_button() -> void:
 	elif action_info["action"] == "ATTACH_ENERGY":
 		# Energy card is selected and we're ready to attach it
 		if player_energy_played_this_turn:
-			action_button.text = "ENERGY PLAYED"
+			action_button.text = "Energy played"
 			action_button.disabled = true
 			action_button.theme = theme_disabled
 		else:
-			action_button.text = "ATTACH ENERGY"
+			action_button.text = "Attach energy"
 			action_button.disabled = false
 			action_button.theme = theme_green
 	
 	elif action_info["action"] == "EVOLVE":
 		var valid_targets = get_valid_evolution_targets(selected_card_for_action, false)
 		if valid_targets.size() > 0:
-			action_button.text = "EVOLVE"
+			action_button.text = "Evolve"
 			action_button.disabled = false
 			action_button.theme = theme_green
 		else:
-			action_button.text = "CANNOT EVOLVE"
+			action_button.text = "Cannot evolve"
 			action_button.disabled = true
 			action_button.theme = theme_disabled
 	
@@ -5413,7 +5408,7 @@ func show_floating_label(message: String, spawn_position: Vector2, label_color: 
 	
 	# Apply kenney theme for the pixel font, then override colour and size
 	label.theme = theme_disabled
-	label.add_theme_font_override("font", UIKit.float_font())   # 2026-12-05: Chakra Petch Bold
+	label.add_theme_font_override("font", UIKit.float_font())   # 2026-12-05: Baloo 2 ExtraBold
 	label.add_theme_color_override("font_color", label_color)
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", outline)
@@ -7909,11 +7904,11 @@ func start_energy_attachment() -> void:
 	
 	# Update labels for energy attachment context
 	var energy_name = energy_card_awaiting_target.metadata.get("name", "Unknown Energy")
-	header_label.text = "ATTACHING " + energy_name.to_upper()
+	header_label.text = "Attaching " + energy_name
 	hint_label.text = "Select a Pokémon to attach " + energy_name + " to"
 	
 	# Update action button text
-	action_button.text = "ATTACH ENERGY"
+	action_button.text = "Attach energy"
 	tutorial.on_attach_screen(energy_card_awaiting_target)
 
 # Add this new function after start_energy_attachment()
@@ -8752,7 +8747,7 @@ func take_prize_card(card: card_object, is_opponent: bool, from_rect: Dictionary
 func player_pick_prize_card() -> void:
 	prize_card_selection_active = true
 	show_enlarged_array_selection_mode(player_prize_cards)
-	header_label.text = "TAKE A PRIZE CARD"
+	header_label.text = "Take a prize card"
 	hint_label.text = "Select a prize card to add to your hand"
 	# Hide cancel and re-centre the action button.
 	# show_enlarged_array_selection_mode already ran its button layout, so we must
@@ -8760,7 +8755,7 @@ func player_pick_prize_card() -> void:
 	cancel_button.visible = false
 	action_button.offset_left = action_button_default_offset_left
 	action_button.offset_right = action_button_default_offset_right
-	action_button.text = "TAKE PRIZE"
+	action_button.text = "Take prize"
 	action_button.disabled = true
 	action_button.theme = theme_disabled
 	tutorial.on_prize_shown()
@@ -9421,10 +9416,10 @@ func start_evolution() -> void:
 	show_enlarged_array_selection_mode(valid_targets)
 
 	var evo_name = evolution_card_awaiting_target.metadata.get("name", "Unknown")
-	header_label.text = "EVOLVING INTO " + evo_name.to_upper()
+	header_label.text = "Evolving into " + evo_name
 	hint_label.text = "Select a Pokémon to evolve into " + evo_name
 	
-	action_button.text = "EVOLVE"
+	action_button.text = "Evolve"
 	action_button.disabled = true
 	action_button.theme = theme_disabled
 
@@ -9727,7 +9722,7 @@ func start_retreat() -> void:
 
 	show_enlarged_array_selection_mode(display_array)
 
-	header_label.text = "RETREAT - SELECT ENERGY TO DISCARD"
+	header_label.text = "Retreat - select energy to discard"
 	hint_label.text = fix_plurals("Select " + str(retreat_cost_remaining) + " energy card(s) to discard")   # ISSUE #389
 	action_button.text = str(retreat_cost_remaining) + " ENERGY REMAINING"
 	action_button.disabled = true
@@ -9750,9 +9745,9 @@ func start_retreat_bench_selection() -> void:
 
 	show_enlarged_array_selection_mode(player_bench)
 	
-	header_label.text = "SELECT NEW ACTIVE POKEMON"
+	header_label.text = "Select new active Pokémon"
 	hint_label.text = "Choose a bench Pokemon to switch into the active spot"
-	action_button.text = "MAKE ACTIVE"
+	action_button.text = "Make active"
 	action_button.disabled = true
 	action_button.theme = theme_disabled
 	tutorial.on_retreat_bench_shown()
@@ -11562,9 +11557,9 @@ func handle_post_knockout(is_opponent: bool) -> void:
 		knockout_bench_selection_active = true
 		show_enlarged_array_selection_mode(player_bench)
 		cancel_button.visible = false
-		header_label.text = "YOUR ACTIVE POKEMON WAS KNOCKED OUT"
+		header_label.text = "Your active Pokémon was knocked out"
 		hint_label.text = "Choose a bench Pokemon to set as your new active"
-		action_button.text = "SELECT POKEMON"
+		action_button.text = "Select Pokémon"
 		action_button.disabled = true
 		# ISSUE #394: put the blocker back as it WAS. It was forced on, which is right during the
 		# opponent's attack but froze the player's own turn when their Active was knocked out by
@@ -12799,7 +12794,7 @@ func handle_action_evolution() -> void:
 		SoundManagerScript.play_sfx(SoundManagerScript.SFX_minus_select)
 		if evolution_mode_active and evo_card != null:
 			selected_card_for_action = null
-			action_button.text = "EVOLVE"
+			action_button.text = "Evolve"
 			action_button.disabled = true
 			action_button.theme = theme_disabled
 		return
@@ -13201,12 +13196,12 @@ func show_pokemon_preview(pokemon: card_object) -> void:
 	display_array.append_array(pokemon.attached_cards)
 	display_array.append(pokemon)
 	show_enlarged_array_selection_mode(display_array)
-	header_label.text = pokemon.metadata.get("name", "").to_upper()
+	header_label.text = pokemon.metadata.get("name", "")   # 2026-12-09: titles are Normal case
 	var extras := pokemon.attached_energies.size() + pokemon.attached_cards.size()
 	hint_label.text = fix_plurals(str(extras) + " attached card(s)") if extras > 0 else "No attached cards"   # ISSUE #389
 	action_button.visible = false
 	cancel_button.visible = true
-	cancel_button.text = "CLOSE"
+	cancel_button.text = "Close"
 	cancel_button.theme = theme_green
 	cancel_button.offset_left = -219.0
 	cancel_button.offset_right = 219.0
@@ -13481,7 +13476,7 @@ func _handle_card_click(clicked_card: card_object) -> void:
 			print("Selected target Pokemon for energy attachment: ", selected_card_for_action.metadata["name"])
 			
 			# Update button to show it's ready to attach
-			action_button.text = "ATTACH ENERGY"
+			action_button.text = "Attach energy"
 			action_button.disabled = false
 			action_button.theme = theme_green
 			return
@@ -13492,7 +13487,7 @@ func _handle_card_click(clicked_card: card_object) -> void:
 			
 			print("Selected evolution target: ", selected_card_for_action.metadata["name"])
 			
-			action_button.text = "EVOLVE"
+			action_button.text = "Evolve"
 			action_button.disabled = false
 			action_button.theme = theme_green
 			return
@@ -13523,7 +13518,7 @@ func _handle_card_click(clicked_card: card_object) -> void:
 			hint_label.text = fix_plurals("Select " + str(retreat_cost_remaining) + " energy card(s) to discard")   # ISSUE #389
 			
 			if retreat_cost_remaining <= 0:
-				action_button.text = "DISCARD & RETREAT"
+				action_button.text = "Discard & retreat"
 				action_button.disabled = false
 				action_button.theme = theme_green
 			else:
@@ -13535,7 +13530,7 @@ func _handle_card_click(clicked_card: card_object) -> void:
 		elif retreat_bench_selection_active or knockout_bench_selection_active:
 			select_card_in_ui(clicked_card)
 			
-			action_button.text = "SET AS ACTIVE"
+			action_button.text = "Set as active"
 			action_button.disabled = false
 			action_button.theme = theme_green
 			return
@@ -13543,7 +13538,7 @@ func _handle_card_click(clicked_card: card_object) -> void:
 		# FORCED SWITCH MODE
 		elif forced_switch_selection_active:
 			select_card_in_ui(clicked_card)
-			action_button.text = "SWITCH IN"
+			action_button.text = "Switch in"
 			action_button.disabled = false
 			action_button.theme = theme_green
 			return
@@ -13551,7 +13546,7 @@ func _handle_card_click(clicked_card: card_object) -> void:
 		# DEFENDER ENERGY DISCARD MODE
 		elif defender_energy_discard_active:
 			select_card_in_ui(clicked_card)
-			action_button.text = "DISCARD ENERGY"
+			action_button.text = "Discard energy"
 			action_button.disabled = false
 			action_button.theme = theme_red
 			return
@@ -13559,7 +13554,7 @@ func _handle_card_click(clicked_card: card_object) -> void:
 		# ENERGY TYPE SELECTION MODE (Porygon Conversion)
 		elif energy_type_selection_active:
 			select_card_in_ui(clicked_card)
-			action_button.text = "SELECT TYPE"
+			action_button.text = "Select type"
 			action_button.disabled = false
 			action_button.theme = theme_blue
 			return
@@ -13588,7 +13583,7 @@ func _handle_card_click(clicked_card: card_object) -> void:
 				
 				var position_num = pokedex_reorder_result.size()
 				hint_label.text = str(position_num) + "/" + str(pokedex_cards.size()) + " cards ordered"
-				action_button.text = str(position_num) + "/" + str(pokedex_cards.size()) + " SELECTED"
+				action_button.text = str(position_num) + "/" + str(pokedex_cards.size()) + " selected"
 				action_button.disabled = true
 				action_button.theme = theme_disabled
 				return
@@ -13608,11 +13603,11 @@ func _handle_card_click(clicked_card: card_object) -> void:
 			
 			if pokedex_reorder_result.size() >= pokedex_cards.size():
 				# All cards numbered - enable confirm button
-				action_button.text = "CONFIRM ORDER"
+				action_button.text = "Confirm order"
 				action_button.disabled = false
 				action_button.theme = theme_green
 			else:
-				action_button.text = str(position_num) + "/" + str(pokedex_cards.size()) + " SELECTED"
+				action_button.text = str(position_num) + "/" + str(pokedex_cards.size()) + " selected"
 				action_button.disabled = true
 				action_button.theme = theme_disabled
 			return
@@ -13735,7 +13730,7 @@ func refresh_multi_select_labels() -> void:
 		action_button.disabled = true
 		action_button.theme = theme_disabled
 	else:
-		action_button.text = "SKIP" if picked == 0 else ("CONFIRM (" + str(picked) + ")" if need > 1 else multi_select_btn_text)
+		action_button.text = "Skip" if picked == 0 else ("Confirm (" + str(picked) + ")" if need > 1 else multi_select_btn_text)
 		action_button.disabled = false
 		action_button.theme = theme_green
 
@@ -13785,7 +13780,7 @@ func clear_current_action_selection() -> void:
 				c_ui.modulate = Color(1.0, 1.0, 1.0, 1.0)
 		pokedex_reorder_result.clear()
 		hint_label.text = "0/" + str(pokedex_cards.size()) + " cards ordered"
-		action_button.text = "0/" + str(pokedex_cards.size()) + " SELECTED"
+		action_button.text = "0/" + str(pokedex_cards.size()) + " selected"
 		action_button.disabled = true
 		action_button.theme = theme_disabled
 		return

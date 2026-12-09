@@ -516,7 +516,7 @@ func _build_backdrop() -> void:
 func _build_header() -> void:
 	var title := Label.new()
 	title.theme = _theme_white
-	title.text = "CARD SEARCH"
+	title.text = "Card search"
 	title.add_theme_font_size_override("font_size", TITLE_FONT)
 	title.add_theme_color_override("font_color", UITheme.col("field_fg"))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -604,7 +604,7 @@ func _build_rows() -> void:
 
 func _build_name_row(y: float) -> float:
 	var h := NAME_H
-	_add_row_label("NAME", y, h)
+	_add_row_label("Name", y, h)
 
 	_name_edit = LineEdit.new()
 	_name_edit.theme = _theme_white
@@ -630,7 +630,7 @@ func _build_name_row(y: float) -> float:
 
 
 func _build_type_row(y: float) -> float:
-	_add_row_label("POKEMON TYPE", y, CHIP_H)
+	_add_row_label("Pokémon type", y, CHIP_H)
 
 	# The type chips are the one row that carries COLOUR, because here hue is data
 	# rather than decoration - see UITheme.ENERGY_COLOUR. Everything else on this
@@ -694,13 +694,13 @@ func _build_set_row(y: float) -> float:
 
 	# The label is added AFTER the flow, because only now is the block's real
 	# height known — with everything unlocked the ex era alone wraps three times.
-	_add_row_label("SET", y, line_y - CHIP_GAP_Y - y)
+	_add_row_label("Set", y, line_y - CHIP_GAP_Y - y)
 
 	return line_y - CHIP_GAP_Y + ROW_GAP
 
 
 func _build_card_type_row(y: float) -> float:
-	_add_row_label("CARD TYPE", y, BTN_H)
+	_add_row_label("Card type", y, BTN_H)
 
 	var x := CTRL_X
 	for entry in CARD_TYPES:
@@ -718,7 +718,7 @@ func _build_stage_row(y: float) -> float:
 	if shown.is_empty():
 		return y
 
-	_add_row_label("POKEMON STAGE", y, BTN_H)
+	_add_row_label("Pokémon stage", y, BTN_H)
 
 	var x := CTRL_X
 	for entry in shown:
@@ -736,7 +736,7 @@ func _build_trainer_sub_row(y: float) -> float:
 	if shown.is_empty():
 		return y
 
-	_add_row_label("TRAINER SUB TYPE", y, BTN_H)
+	_add_row_label("Trainer sub type", y, BTN_H)
 
 	# ISSUE #144: "TECHNICAL MACHINE" is ONE line. ISSUE #148 (retest): BTN_W is sized off it, so it
 	# now fits at the same font as every other button and needs no special case at all.
@@ -756,7 +756,7 @@ func _build_pokemon_sub_row(y: float) -> float:
 	if shown.is_empty():
 		return y
 
-	_add_row_label("POKEMON SUB TYPE", y, CHIP_H)
+	_add_row_label("Pokémon sub type", y, CHIP_H)
 	return _flow_chips(shown, y, "pokemon_sub", _sub_icons) + ROW_GAP
 
 
@@ -769,7 +769,7 @@ func _build_power_row(y: float) -> float:
 	if shown.is_empty():
 		return y
 
-	_add_row_label("HAS POWER OR BODY", y, CHIP_H)
+	_add_row_label("Has power or body", y, CHIP_H)
 	return _flow_chips(shown, y, "power", _power_icons) + ROW_GAP
 
 
@@ -778,7 +778,7 @@ func _build_power_row(y: float) -> float:
 ## Ken Ikuji-Hirayama. Deliberately free text rather than a picker: there are 89 distinct artists in
 ## the card data, far too many for an icon or button row.
 func _build_illustrator_row(y: float) -> float:
-	_add_row_label("ILLUSTRATOR", y, ILLUS_H)
+	_add_row_label("Illustrator", y, ILLUS_H)
 
 	_illus_edit = LineEdit.new()
 	_illus_edit.theme = _theme_white
@@ -803,7 +803,7 @@ func _build_illustrator_row(y: float) -> float:
 ## Rarity is a whole-card property (Pokemon, Trainer and Energy all carry one), so unlike the stage
 ## and sub type rows it takes no part in the Pokemon/Trainer supertype lock.
 func _build_rarity_row(y: float) -> float:
-	_add_row_label("RARITY", y, CHIP_H)
+	_add_row_label("Rarity", y, CHIP_H)
 	return _flow_chips(RARITIES, y, "rarity", _rarity_icons) + ROW_GAP
 
 
@@ -812,7 +812,7 @@ func _build_rarity_row(y: float) -> float:
 func _build_effect_row(y: float) -> float:
 	if EffectTags.keys_present_in_sets(_unlocked).is_empty():
 		return y
-	_add_row_label("EFFECTS", y, BTN_H)
+	_add_row_label("Effects", y, BTN_H)
 	_effect_row_y = y
 
 	_effect_btn = _make_button("CHOOSE EFFECTS", CTRL_X, y, EFFECT_BTN_W, BTN_FONT)
@@ -835,7 +835,7 @@ func _refresh_effect_row() -> void:
 	if _effect_btn == null:
 		return
 	var n := _sel_effects.size()
-	_effect_btn.text = "CHOOSE EFFECTS" if n == 0 else "EFFECTS (%d)" % n
+	_effect_btn.text = "Choose effects" if n == 0 else "Effects (%d)" % n
 	_set_button_selected(_effect_btn, n > 0, _theme_green)
 
 	for c in _effect_summary.get_children():
@@ -962,7 +962,7 @@ func _on_effects_changed() -> void:
 
 
 func _build_sort_row(y: float) -> float:
-	_add_row_label("SORT BY", y, BTN_H)
+	_add_row_label("Sort by", y, BTN_H)
 
 	var x := CTRL_X
 	for entry in SORT_MODES:
@@ -1090,7 +1090,7 @@ func _tighten(btn: Button, pad_x: float, pad_y: float) -> void:
 ## Width a chip needs for its label, floored so the short ones do not look starved.
 func _chip_width(text: String) -> float:
 	var f: Font = UITheme.font("button")
-	var w: float = f.get_string_size(text.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1,
+	var w: float = f.get_string_size(UITheme.cased("button", text), HORIZONTAL_ALIGNMENT_LEFT, -1,
 		CHIP_FONT).x + CHIP_PAD_X * 2.0
 	return maxf(w, CHIP_MIN_W)
 
@@ -1689,7 +1689,7 @@ func _refresh_confirm_button() -> void:
 	_clear_button_overrides(_confirm_btn)
 	# ISSUE #306: an empty screen over a search that is showing confirms as CLEAR.
 	var can_clear := not can_search and not _applied.is_empty()
-	_confirm_btn.text = "CLEAR" if can_clear else "SEARCH"
+	_confirm_btn.text = "Clear" if can_clear else "Search"
 	if can_search or can_clear:
 		_confirm_btn.disabled = false
 		UIKit.style_button(_confirm_btn, "primary")

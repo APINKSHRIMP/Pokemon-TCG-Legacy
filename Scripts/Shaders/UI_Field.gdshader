@@ -4,13 +4,14 @@ shader_type canvas_item;
 // so trailer clips cut together without the stripes jumping.
 global uniform float stripe_clock;
 float stripe_time(float t) { return stripe_clock >= 0.0 ? stripe_clock : t; }
+#include "res://Scripts/Shaders/Split_Rings.gdshaderinc"
 
 // ============================================================
 // UI FIELD — the play area / content background
 // ============================================================
 // The dark ground every screen sits on: a base fill, four soft radial glows
 // that keep it from reading as flat black, and the counter-scrolling chevron
-// texture. Replaces the white and light-blue-dot backgrounds.
+// texture (split rings since 2026-12-09). Replaces the white and light-blue-dot backgrounds.
 //
 // One node, one draw. The glows are ellipses in UV space (they are meant to
 // stretch with the screen, unlike the stripes, which are pixel-locked) and are
@@ -46,21 +47,20 @@ uniform vec4  tint_bottom     : source_color = vec4(0.961, 0.475, 0.231, 0.16); 
 uniform vec2  tint_bottom_centre = vec2(0.50, 1.12);
 uniform vec2  tint_bottom_radius = vec2(1.05, 0.80);
 
-// Chevrons — larger and slower than the bars' so the two layers read as separate
-// planes rather than one moving surface. Hard-edged, antialiased by one pixel;
-// see the note at the top of UI_Chrome_Bar.gdshader for why the edge is hard and
-// what the one pixel is for.
+// Split rings (2026-12-09, user: they replaced the chevrons) — see Split_Rings.gdshaderinc.
+// Same colour and alpha the chevrons had; bigger and sparser than the bars' rings so the
+// two layers read as separate planes.
 uniform vec4  stripe_color : source_color = vec4(1.0, 1.0, 1.0, 0.026);
-uniform float angle_deg    = 115.0;
-uniform float stripe_width = 18.0;    // px of ink
-uniform float period       = 74.0;    // px from one stripe's start to the next
-uniform float scroll_speed = -5.833;  // px/s along +X; negative scrolls LEFT
+uniform vec2  ring_cell        = vec2(150.0, 130.0);   // px between rings, x and y
+uniform float ring_diameter    = 38.0;                 // px
+uniform float ring_spin_period = 5.0;                  // seconds per turn
+uniform float scroll_speed = -5.833;  // px/s along +X; negative drifts LEFT
 
 uniform vec2 rect_size = vec2(1920.0, 1080.0);
 
-// MATCH BACKDROP MODE (MatchBackdrop.add_field): draw ONLY the chevrons, on a
+// MATCH BACKDROP MODE (MatchBackdrop.add_field): draw ONLY the rings, on a
 // transparent ground, so the blurred overworld screenshot behind shows through.
-// stripe_boost multiplies the chevron alpha - the theme's 2-3% ink disappears on a
+// stripe_boost multiplies the pattern alpha - the theme's 2-3% ink disappears on a
 // brighter photographic backdrop. The scroll uses the global shader TIME, so every
 // field on every scene shows the stripes at the same place at the same moment -
 // nothing jumps when one scene hands over to the next.
@@ -105,13 +105,9 @@ void fragment() {
 	col = mix(col, tint_top.rgb,    radial(UV, tint_top_centre,    tint_top_radius,    TINT_STOP) * tint_top.a);
 	col = mix(col, tint_bottom.rgb, radial(UV, tint_bottom_centre, tint_bottom_radius, TINT_STOP) * tint_bottom.a);
 
-	// Chevrons, in pixel space so they never stretch with the rect.
+	// Split rings, in pixel space so they never stretch with the rect.
 	vec2  p = UV * rect_size;
-	float a = radians(angle_deg);
-	vec2  n = vec2(-sin(a), cos(a));
-	float d = mod(dot(p - vec2(stripe_time(TIME) * scroll_speed, 0.0), n), period);
-	float edge = 1.0;
-	float ink = smoothstep(-edge, edge, d) - smoothstep(stripe_width - edge, stripe_width + edge, d);
+	float ink = split_ring_ink(p, stripe_time(TIME), scroll_speed, ring_cell, ring_diameter, ring_spin_period);
 	if (stripes_only) {
 		// x COLOR.a: the rect's modulate, so fading the stripes in or out actually works.
 		COLOR = vec4(stripe_color.rgb, clamp(ink * stripe_color.a * stripe_boost, 0.0, 1.0) * COLOR.a);

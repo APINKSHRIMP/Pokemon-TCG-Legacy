@@ -75,11 +75,12 @@ const MARK_CENTRE := Vector2(CENTRE_X + MARK_HALF_W, CENTRE_Y)
 
 # ─── The wordmark ────────────────────────────────────────────────────────────
 # Cap heights read out of the font files themselves (OS/2 sCapHeight / unitsPerEm):
-# Chakra Petch is 0.700 em, IBM Plex Mono 0.698. They are here because the spec
+# Baloo 2 is 0.602 em in every weight (2026-12-09; was Chakra Petch 0.700, IBM Plex Mono
+# 0.698). They are here because the spec
 # positions the type by its CAPS, and Godot positions a Label by its baseline —
 # these two ratios are the conversion, and every word on this screen is caps.
-const CAP_RATIO_UI   := 0.700
-const CAP_RATIO_MONO := 0.698
+const CAP_RATIO_UI   := 0.602
+const CAP_RATIO_MONO := 0.602
 
 const POKEMON_SIZE  := 108
 const POKEMON_TRACK := 0.19        # em
@@ -127,7 +128,7 @@ const FADE_REDUCED   := 0.15     # every crossfade, under Reduce motion
 # _make_button() — see SaveSelectScreen._build_buttons().
 
 const BTN_TEXT_SIZE := 29
-const BTN_TRACK     := 0.13
+const BTN_TRACK     := 0.0    # 2026-12-09: no caps, so no caps tracking (was 0.13)
 const BTN_PAD_V     := 22.0
 const BTN_PAD_H     := 65.0
 const BTN_RADIUS    := 12.0
@@ -987,7 +988,7 @@ func _button_height() -> float:
 func _button_width(text: String) -> float:
 	var track: int = int(round(BTN_TEXT_SIZE * BTN_TRACK))
 	var font := _tracked_font(UITheme.FONT_UI_BOLD, track)
-	return _ink_width(font, text.to_upper(), BTN_TEXT_SIZE, track) + BTN_PAD_H * 2.0
+	return _ink_width(font, text, BTN_TEXT_SIZE, track) + BTN_PAD_H * 2.0   # 2026-12-09: Normal case
 
 
 ## A menu button: a shader-drawn face with a transparent Button on top of it.
@@ -1019,7 +1020,7 @@ func _make_button(text: String, width: float, fill_top: Color, fill_bot: Color,
 	var track: int = int(round(BTN_TEXT_SIZE * BTN_TRACK))
 	var btn := Button.new()
 	btn.name = "btn"
-	btn.text = text.to_upper()
+	btn.text = text   # 2026-12-09 (user): buttons are Normal case, as written
 	btn.size = size
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS

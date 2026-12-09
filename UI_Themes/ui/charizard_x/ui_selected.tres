@@ -1,0 +1,64 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="Texture2D" path="res://UI_Themes/ui/charizard_x/btn_disabled.png" id="1_r2pyn"]
+[ext_resource type="Texture2D" path="res://UI_Themes/ui/charizard_x/btn_selected_hover.png" id="2_0eh0i"]
+[ext_resource type="Texture2D" path="res://UI_Themes/ui/charizard_x/btn_selected.png" id="3_ghhvf"]
+[ext_resource type="Texture2D" path="res://UI_Themes/ui/charizard_x/btn_selected_pressed.png" id="4_vr3mv"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_cn0gu"]
+content_margin_left = 29.0
+content_margin_top = 10.6
+content_margin_right = 29.0
+content_margin_bottom = 10.6
+texture = ExtResource("1_r2pyn")
+texture_margin_left = 13.0
+texture_margin_top = 13.0
+texture_margin_right = 13.0
+texture_margin_bottom = 13.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_a2afb"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_cnh5s"]
+content_margin_left = 29.0
+content_margin_top = 10.6
+content_margin_right = 29.0
+content_margin_bottom = 10.6
+texture = ExtResource("2_0eh0i")
+texture_margin_left = 13.0
+texture_margin_top = 13.0
+texture_margin_right = 13.0
+texture_margin_bottom = 13.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_xjf42"]
+content_margin_left = 29.0
+content_margin_top = 10.6
+content_margin_right = 29.0
+content_margin_bottom = 10.6
+texture = ExtResource("3_ghhvf")
+texture_margin_left = 13.0
+texture_margin_top = 13.0
+texture_margin_right = 13.0
+texture_margin_bottom = 13.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_fi62p"]
+content_margin_left = 29.0
+content_margin_top = 10.6
+content_margin_right = 29.0
+content_margin_bottom = 10.6
+texture = ExtResource("4_vr3mv")
+texture_margin_left = 13.0
+texture_margin_top = 13.0
+texture_margin_right = 13.0
+texture_margin_bottom = 13.0
+
+[resource]
+Button/colors/font_color = Color(0.08496428, 0.10399999, 0.13, 1)
+Button/colors/font_disabled_color = Color(0.08496428, 0.10399999, 0.13, 0.4)
+Button/colors/font_focus_color = Color(0.08496428, 0.10399999, 0.13, 1)
+Button/colors/font_hover_color = Color(0.08496428, 0.10399999, 0.13, 1)
+Button/colors/font_pressed_color = Color(0.08496428, 0.10399999, 0.13, 1)
+Button/styles/disabled = SubResource("StyleBoxTexture_cn0gu")
+Button/styles/focus = SubResource("StyleBoxEmpty_a2afb")
+Button/styles/hover = SubResource("StyleBoxTexture_cnh5s")
+Button/styles/normal = SubResource("StyleBoxTexture_xjf42")
+Button/styles/pressed = SubResource("StyleBoxTexture_fi62p")

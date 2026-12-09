@@ -783,7 +783,7 @@ func _build_rewards_block() -> void:
 		row.size = Vector2(REWARD_BLOCK_W, REWARD_LABEL_H)
 		_league_header_anim.add_child(row)
 		_league_header_label = Label.new()
-		_league_header_label.text = "LEAGUE POINTS EARNED"
+		_league_header_label.text = "League points earned"
 		_league_header_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_league_header_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_league_header_label.add_theme_font_override("font", UITheme.font_at(UITheme.FONT_MONO_MEDIUM))
@@ -819,7 +819,7 @@ func _build_rewards_block() -> void:
 	block.add_child(_header_anim)
 
 	_header_label = Label.new()
-	_header_label.text = "REWARDS"
+	_header_label.text = "Rewards"
 	_header_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_header_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_header_label.add_theme_font_override("font", UITheme.font_at(UITheme.FONT_MONO_MEDIUM))

@@ -1044,9 +1044,9 @@ func remove_one_energy(target: card_object, target_owner_is_opponent: bool,
 		var restore_opponent_blocker: bool = main.opponent_blocker.visible
 		main.opponent_blocker.visible = false
 		main.show_enlarged_array_selection_mode(target.attached_energies)
-		main.header_label.text = "DISCARD AN ENERGY"
+		main.header_label.text = "Discard an energy"
 		main.hint_label.text = "Choose which energy to discard"
-		main.action_button.text = "DISCARD"
+		main.action_button.text = "Discard"
 		main.action_button.disabled = true
 		main.action_button.theme = main.theme_red
 		main.cancel_button.visible = cancelable
@@ -1404,9 +1404,9 @@ func prompt_select_card(pool: Array, header: String, hint: String, btn_text: Str
 	main.cancel_button.visible = cancelable
 	# ISSUE #302: the shared bottom-bar layout (was a hand-copied block here - base1-2 Rain Dance bug).
 	main.queue_bottom_buttons_layout()
-	main.header_label.text = header
+	main.header_label.text = UITheme.normal_case(header)   # 2026-12-09: Normal case
 	main.hint_label.text = main.fix_plurals(hint)   # ISSUE #389
-	main.action_button.text = btn_text
+	main.action_button.text = UITheme.normal_case(btn_text)
 	main.action_button.disabled = true
 	main.action_button.theme = main.theme_disabled
 	await main.trainer_target_selected
@@ -1477,10 +1477,10 @@ func prompt_select_cards(pool: Array, min_n: int, max_n: int, header: String, hi
 	main.trainer_discard_cards_min = min_n
 	main.trainer_discard_validator = validator
 	main.multi_select_hint_base = main.fix_plurals(hint)   # ISSUE #389
-	main.multi_select_btn_text = btn_text
+	main.multi_select_btn_text = UITheme.normal_case(btn_text)
 	main.trainer_discard_selection_active = true
 	main.show_enlarged_array_selection_mode(pool)
-	main.header_label.text = header
+	main.header_label.text = UITheme.normal_case(header)   # 2026-12-09: Normal case
 	main.cancel_button.visible = cancelable
 	# ISSUE #302: the shared bottom-bar layout.
 	main.queue_bottom_buttons_layout()
@@ -1493,7 +1493,7 @@ func prompt_select_cards(pool: Array, min_n: int, max_n: int, header: String, hi
 	main.trainer_discard_cards_min = -1
 	main.trainer_discard_validator = Callable()
 	main.multi_select_hint_base = ""
-	main.multi_select_btn_text = "CONFIRM"
+	main.multi_select_btn_text = "Confirm"
 	main.hide_selection_mode_display_main()
 	main.opponent_blocker.visible = restore_opponent_blocker
 	print("MULTI-SELECT: ", header, " -> ", chosen.size(), " of ", min_n, "..", max_n)
@@ -1510,9 +1510,9 @@ func prompt_reorder_cards(cards: Array, header: String, hint: String = "Click th
 	main.pokedex_reorder_result.clear()
 	main.trainer_reorder_active = true
 	main.show_enlarged_array_selection_mode(main.pokedex_cards)
-	main.header_label.text = header
+	main.header_label.text = UITheme.normal_case(header)   # 2026-12-09: Normal case
 	main.hint_label.text = hint
-	main.action_button.text = "0/" + str(cards.size()) + " SELECTED"
+	main.action_button.text = "0/" + str(cards.size()) + " selected"
 	main.action_button.disabled = true
 	main.action_button.theme = main.theme_disabled
 	main.cancel_button.visible = false

@@ -3945,7 +3945,7 @@ const MSG_Z_INDEX        := 300
 var _deck_message_label: Label = null
 
 
-## 2026-12-05 (user): every floating label is Chakra Petch Bold now (UIKit.float_font).
+## 2026-12-05 (user): every floating label is Baloo 2 ExtraBold now (UIKit.float_font).
 func _get_msg_bold_font() -> Font:
 	return UIKit.float_font()
 

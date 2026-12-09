@@ -119,7 +119,8 @@ static func make_stripes_only(field: ColorRect) -> void:
 static func _paint_stripes(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("stripes_only", true)
 	mat.set_shader_parameter("stripe_boost", STRIPE_BOOST)
-	mat.set_shader_parameter("stripe_width", UITheme.CHEVRON_FIELD_STRIPE * STRIPE_WIDTH_MULT)
+	# 2026-12-09: the chevrons became split rings; the "10% wider" now makes the rings 10% bigger.
+	mat.set_shader_parameter("ring_diameter", UITheme.RING_FIELD_DIAMETER * STRIPE_WIDTH_MULT)
 
 
 ## The LIVE screen underneath through the same zoom blur - the way back to the

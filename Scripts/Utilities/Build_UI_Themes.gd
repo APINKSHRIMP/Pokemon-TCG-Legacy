@@ -403,7 +403,13 @@ func _write_base_theme() -> bool:
 	t.set_stylebox("normal", "LineEdit", _text_box(TOK["chip_bg"], TOK["line"]))
 	t.set_stylebox("focus", "LineEdit", _text_box(TOK["chip_bg"], TOK["accent"]))
 
-	t.set_stylebox("panel", "PanelContainer", _flat(TOK["panel"], TOK["line"], 1, 15.0))
+	# 2026-12-09 (user): the default panel is the SOLID TILE, not glass - same values as
+	# UIKit.make_tile_style() (field lightened 10%, 12px radius, 5px dark edge, 1px lip).
+	var tile: StyleBox = load("res://Scripts/Global_Scripts/Solid_Tile_Style.gd").new()
+	var fld: Color = TOK["field"]
+	tile.set("fill", Color(fld.r + (1.0 - fld.r) * 0.10, fld.g + (1.0 - fld.g) * 0.10, fld.b + (1.0 - fld.b) * 0.10, 1.0))
+	tile.set_content_margin_all(1.0)
+	t.set_stylebox("panel", "PanelContainer", tile)
 
 	# Scrollbars. Godot's default is a flat grey that belongs to no theme, and the
 	# Options screen scrolls now, so it was the one unthemed thing on the page.

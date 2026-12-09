@@ -52,7 +52,7 @@ extends Control
 # ============================================================
 
 const SHADER_PATH := "res://Scripts/Shaders/Rounded_Message_Panel.gdshader"
-const FONT_PATH   := "res://UI_Themes/ChakraPetch-Medium.ttf"
+const FONT_PATH   := "res://UI_Themes/Baloo2-Medium.ttf"
 
 # Reference screen, same space every offset below is written in.
 const SCREEN_W : float = 1920.0
@@ -135,7 +135,7 @@ var _pad_scroll_logged: bool = false
 # ══════════════════════════════════════════════════════════════════════════
 
 var _theme_key: String = MessageBoxTheme.DEFAULT_THEME
-var _opponent_label: String = "OPPONENT"
+var _opponent_label: String = "Opponent"
 
 var _panel: ColorRect = null
 var _header: Control = null
@@ -155,9 +155,9 @@ var _font_bold: FontVariation = null
 #                   dividers. Falls back to "OPPONENT" when empty.
 func configure(theme_key: String, opponent_label: String) -> void:
 	_theme_key = theme_key if MessageBoxTheme.has_theme(theme_key) else MessageBoxTheme.DEFAULT_THEME
-	_opponent_label = opponent_label.strip_edges().to_upper()
+	_opponent_label = opponent_label.strip_edges()   # 2026-12-09: labels are no longer capitals
 	if _opponent_label == "":
-		_opponent_label = "OPPONENT"
+		_opponent_label = "Opponent"
 
 	offset_left   = 0.0
 	offset_top    = 0.0
@@ -410,7 +410,7 @@ func _make_divider(turn: int, opp: bool, first: bool) -> Control:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wrap.add_child(row)
 
-	var who: String = _opponent_label if opp else "YOU"
+	var who: String = _opponent_label if opp else "You"
 	var lbl := Label.new()
 	# turn_number only increments at the PLAYER's turn start (see
 	# player_start_turn_checks), so it reads as a round number and both sides of

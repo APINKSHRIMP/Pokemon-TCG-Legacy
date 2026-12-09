@@ -2375,11 +2375,11 @@ func effect_lass(is_opponent: bool) -> void:
 		var display_container = main.large_selection_container if main.opponent_hand.size() > 7 else main.small_selection_container
 		var display_size = main.card_scales[5] if main.opponent_hand.size() > 7 else main.card_scales[main.opponent_hand.size()]
 		main.display_hand_cards_array(main.opponent_hand, display_container, display_size, false)
-		main.header_label.text = "OPPONENT'S HAND REVEALED"
+		main.header_label.text = "Opponent's hand revealed"
 		main.hint_label.text = main.fix_plurals(str(o_trainers.size()) + " Trainer card(s) will be shuffled into deck")   # ISSUE #389
 		main.action_button.visible = false
 		main.cancel_button.visible = true
-		main.cancel_button.text = "DONE"
+		main.cancel_button.text = "Done"
 		main.cancel_button.theme = main.theme_green
 		main.cancel_button.offset_left = -219.0
 		main.cancel_button.offset_right = 219.0
@@ -2755,9 +2755,9 @@ func effect_scoop_up(is_opponent: bool) -> void:
 			main.knockout_bench_selection_active = true
 			main.show_enlarged_array_selection_mode(main.player_bench)
 			main.cancel_button.visible = false
-			main.header_label.text = "CHOOSE NEW ACTIVE POKEMON"
+			main.header_label.text = "Choose new active Pokémon"
 			main.hint_label.text = "Your active was scooped up - select a replacement"
-			main.action_button.text = "SET ACTIVE"
+			main.action_button.text = "Set active"
 			main.action_button.disabled = true
 			main.action_button.theme = main.theme_disabled
 			await main.knockout_replacement_chosen
@@ -2837,9 +2837,9 @@ func effect_super_energy_removal(is_opponent: bool) -> void:
 		main.defender_energy_discard_active = true
 		main.show_enlarged_array_selection_mode(source.attached_energies)
 		main.cancel_button.visible = false
-		main.header_label.text = "DISCARD YOUR ENERGY"
+		main.header_label.text = "Discard your energy"
 		main.hint_label.text = "Select 1 energy to discard"
-		main.action_button.text = "DISCARD"
+		main.action_button.text = "Discard"
 		main.action_button.disabled = true
 		main.action_button.theme = main.theme_disabled
 		await main.defender_energy_chosen
@@ -3173,9 +3173,9 @@ func effect_pokedex(is_opponent: bool) -> void:
 		main.trainer_reorder_active = true
 		
 		main.show_enlarged_array_selection_mode(main.pokedex_cards)
-		main.header_label.text = "POKEDEX - CLICK CARDS IN ORDER"
+		main.header_label.text = "Pokédex - click cards in order"
 		main.hint_label.text = "Click cards in the order you want them (top of deck first)"
-		main.action_button.text = "0/" + str(count) + " SELECTED"
+		main.action_button.text = "0/" + str(count) + " selected"
 		main.action_button.disabled = true
 		main.action_button.theme = main.theme_disabled
 		main.cancel_button.visible = false
@@ -3354,9 +3354,9 @@ func effect_energy_removal(is_opponent: bool) -> void:
 			main.defender_energy_discard_active = true
 			main.show_enlarged_array_selection_mode(target.attached_energies)
 			main.cancel_button.visible = false
-			main.header_label.text = "CHOOSE ENERGY TO REMOVE"
+			main.header_label.text = "Choose energy to remove"
 			main.hint_label.text = "Select an energy card to discard"
-			main.action_button.text = "DISCARD"
+			main.action_button.text = "Discard"
 			main.action_button.disabled = true
 			main.action_button.theme = main.theme_disabled
 			await main.defender_energy_chosen
@@ -4284,11 +4284,11 @@ func gym1_reveal_hand(reveal_to_opponent: bool, header_text: String, hint_text: 
 	var display_container = main.large_selection_container if opp_hand.size() > 7 else main.small_selection_container
 	var display_size = main.card_scales[5] if opp_hand.size() > 7 else main.card_scales[opp_hand.size()]
 	main.display_hand_cards_array(opp_hand, display_container, display_size, false)
-	main.header_label.text = header_text
+	main.header_label.text = UITheme.normal_case(header_text)   # 2026-12-09: Normal case
 	main.hint_label.text = hint_text
 	main.action_button.visible = false
 	main.cancel_button.visible = true
-	main.cancel_button.text = "DONE"
+	main.cancel_button.text = "Done"
 	main.cancel_button.theme = main.theme_green
 	main.cancel_button.offset_left = -219.0
 	main.cancel_button.offset_right = 219.0
@@ -5954,9 +5954,9 @@ func gym1_celadon_activate(is_opponent: bool) -> void:
 		# Player chooses which energy to discard
 		main.defender_energy_discard_active = true
 		main.show_enlarged_array_selection_mode(target.attached_energies)
-		main.header_label.text = "CHOOSE ENERGY TO DISCARD"
+		main.header_label.text = "Choose energy to discard"
 		main.hint_label.text = "Select an energy to discard from " + target.metadata.get("name", "")
-		main.action_button.text = "DISCARD"
+		main.action_button.text = "Discard"
 		main.action_button.disabled = true
 		main.action_button.theme = main.theme_disabled
 		main.cancel_button.visible = true
@@ -7151,9 +7151,9 @@ func gym2_saffron_activate(is_opponent: bool) -> void:
 				basic_energies.append(e)
 		main.defender_energy_discard_active = true
 		main.show_enlarged_array_selection_mode(basic_energies)
-		main.header_label.text = "CHOOSE ENERGY TO RETURN"
+		main.header_label.text = "Choose energy to return"
 		main.hint_label.text = "Select a basic Energy to return to your hand"
-		main.action_button.text = "RETURN"
+		main.action_button.text = "Return"
 		main.action_button.disabled = true
 		main.action_button.theme = main.theme_disabled
 		main.cancel_button.visible = true
@@ -11115,9 +11115,9 @@ func effect_ex6_handy909(is_opponent: bool) -> void:
 		main.pokedex_reorder_result.clear()
 		main.trainer_reorder_active = true
 		main.show_enlarged_array_selection_mode(main.pokedex_cards)
-		main.header_label.text = "HANDY909 - CLICK CARDS IN ORDER"
+		main.header_label.text = "Handy909 - click cards in order"
 		main.hint_label.text = "Click cards in the order you want them (top of deck first)"
-		main.action_button.text = "0/" + str(look_count) + " SELECTED"
+		main.action_button.text = "0/" + str(look_count) + " selected"
 		main.action_button.disabled = true
 		main.action_button.theme = main.theme_disabled
 		main.cancel_button.visible = false

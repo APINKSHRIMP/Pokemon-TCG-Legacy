@@ -109,7 +109,7 @@ func focus_first() -> void:
 func _build_header() -> void:
 	var title := Label.new()
 	title.theme = _theme_white
-	title.text = "CARD EFFECTS"
+	title.text = "Card effects"
 	title.add_theme_font_size_override("font_size", TITLE_FONT)
 	title.add_theme_color_override("font_color", UITheme.col("field_fg"))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -121,7 +121,7 @@ func _build_header() -> void:
 
 	var clear := Button.new()
 	UIKit.style_button(clear, "negative")
-	clear.text = "CLEAR EFFECTS"
+	clear.text = "Clear effects"
 	clear.add_theme_font_size_override("font_size", BTN_FONT)
 	clear.position = Vector2(UIKit.screen_w() - 360.0, 21.0)
 	clear.size = Vector2(300, 54)
@@ -132,14 +132,14 @@ func _build_header() -> void:
 
 func _build_controls() -> void:
 	var x := SIDE_X
-	x = _ctrl_label("MATCH", x)
+	x = _ctrl_label("Match", x)
 	for entry in [["any", "ANY OF THEM"], ["all", "ALL OF THEM"]]:
 		var b := _make_btn(entry[1], x, CTRL_Y, 190.0)
 		b.pressed.connect(_on_mode_pressed.bind(entry[0]))
 		_mode_btn[entry[0]] = b
 		x += 190.0 + 14.0
 	x += 50.0
-	x = _ctrl_label("FOUND ON", x)
+	x = _ctrl_label("Found on", x)
 	for entry in [[EffectTags.SRC_ATTACK, "ATTACKS"], [EffectTags.SRC_POWER, "POWERS & BODIES"],
 			[EffectTags.SRC_CARD, "TRAINERS & ENERGY"]]:
 		var b2 := _make_btn(entry[1], x, CTRL_Y, 230.0)
@@ -253,7 +253,7 @@ func _make_chip(c: Dictionary) -> Button:
 
 func _chip_width(text: String) -> float:
 	var f: Font = UITheme.font("button")
-	return f.get_string_size(text.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, CHIP_FONT).x \
+	return f.get_string_size(UITheme.cased("button", text), HORIZONTAL_ALIGNMENT_LEFT, -1, CHIP_FONT).x \
 		+ CHIP_PAD_X * 2.0 + ICON_PX + 8.0
 
 
@@ -300,7 +300,7 @@ func _build_footer(sections_bottom: float) -> void:
 
 	_done_btn = Button.new()
 	UIKit.style_button(_done_btn, "primary")
-	_done_btn.text = "DONE"
+	_done_btn.text = "Done"
 	_done_btn.add_theme_font_size_override("font_size", BTN_FONT)
 	_done_btn.size = Vector2(FOOT_BTN_W, FOOT_BTN_H)
 	_done_btn.custom_minimum_size = _done_btn.size
@@ -404,4 +404,4 @@ func _show_desc(key: String) -> void:
 				"ALL of them" if String(_state.get("mode", "any")) == "all" else "ANY of them"]
 		return
 	var c := EffectTags.category(key)
-	_desc.text = "%s  -  %s" % [String(c.get("label", key)).to_upper(), String(c.get("desc", ""))]
+	_desc.text = "%s  -  %s" % [String(c.get("label", key)), String(c.get("desc", ""))]

@@ -1,7 +1,7 @@
 """Generates the match status badges (Image_Assets/Icons/Status_Icons).
 
 Spectrum Night style: 3-stop left->right gradient pill, glossy top sheen, darker
-rim, a dark glyph well on the left and a Chakra Petch Bold label on the right.
+rim, a dark glyph well on the left and a Baloo 2 ExtraBold label on the right.
 
 EVERY badge is the same width (the width the longest label needs), because they sit
 side by side in one row on the match board and mixed widths look ragged.
@@ -28,7 +28,7 @@ MIN_W = 304                # narrowest a badge may be
 # 28.5px tall (2 x 139 + 6px gap). A label too long for this sets in smaller type.
 MAX_W = 468
 ROOT = Path(__file__).resolve().parents[2]
-FONT = str(ROOT / "UI_Themes" / "ChakraPetch-Bold.ttf")
+FONT = str(ROOT / "UI_Themes" / "Baloo2-ExtraBold.ttf")
 DEFAULT_OUT = ROOT / "Image_Assets" / "Icons" / "Status_Icons"
 FONT_PX = 50               # final label size
 RADIUS = 26                # final corner radius

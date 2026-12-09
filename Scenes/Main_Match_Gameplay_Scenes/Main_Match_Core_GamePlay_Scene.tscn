@@ -49,7 +49,7 @@ grow_horizontal = 2
 grow_vertical = 0
 size_flags_vertical = 8
 theme = ExtResource("4_oru8a")
-text = "CANCEL"
+text = "Cancel"
 
 [node name="BUTTONS" type="Control" parent="." unique_id=1976155471]
 anchors_preset = 0
@@ -72,28 +72,28 @@ custom_minimum_size = Vector2(350, 50)
 layout_mode = 2
 size_flags_horizontal = 0
 theme = ExtResource("5_4djes")
-text = "ATTACK"
+text = "Attack"
 
 [node name="button_main_power" type="Button" parent="BUTTONS/main_screen_buttons_container" unique_id=1708163814]
 custom_minimum_size = Vector2(350, 50)
 layout_mode = 2
 size_flags_horizontal = 0
 theme = ExtResource("5_4djes")
-text = "POWER"
+text = "Power"
 
 [node name="button_main_retreat" type="Button" parent="BUTTONS/main_screen_buttons_container" unique_id=1372514433]
 custom_minimum_size = Vector2(350, 50)
 layout_mode = 2
 size_flags_horizontal = 0
 theme = ExtResource("5_4djes")
-text = "RETREAT"
+text = "Retreat"
 
 [node name="button_main_endturn" type="Button" parent="BUTTONS/main_screen_buttons_container" unique_id=1088940764]
 custom_minimum_size = Vector2(350, 50)
 layout_mode = 2
 size_flags_horizontal = 0
 theme = ExtResource("5_4djes")
-text = "END TURN"
+text = "End turn"
 
 [node name="main_screen_attack_buttons_container" type="HBoxContainer" parent="BUTTONS" unique_id=755028055]
 custom_minimum_size = Vector2(280, 0)
@@ -109,7 +109,7 @@ custom_minimum_size = Vector2(350, 72)
 layout_mode = 2
 size_flags_vertical = 8
 theme = ExtResource("4_oru8a")
-text = "CANCEL"
+text = "Cancel"
 
 [node name="SELECTION_BUTTONS" type="Control" parent="BUTTONS" unique_id=81093730]
 anchors_preset = 0
@@ -131,7 +131,7 @@ offset_bottom = 35.0
 grow_horizontal = 2
 grow_vertical = 0
 theme = ExtResource("6_qlbwx")
-text = "SET"
+text = "Set"
 
 [node name="CARD_COLLECTIONS" type="Control" parent="." unique_id=354240131]
 anchors_preset = 0
@@ -382,7 +382,7 @@ theme_override_constants/shadow_offset_y = 1
 theme_override_constants/shadow_outline_size = 3
 theme_override_font_sizes/font_size = 23
 theme_override_styles/normal = SubResource("StyleBoxLine_1cpm0")
-text = "BENCH"
+text = "Bench"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -400,7 +400,7 @@ theme_override_constants/shadow_offset_y = 1
 theme_override_constants/shadow_outline_size = 3
 theme_override_font_sizes/font_size = 23
 theme_override_styles/normal = SubResource("StyleBoxLine_1cpm0")
-text = "PRIZE CARDS"
+text = "Prize cards"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -423,7 +423,7 @@ theme_override_constants/shadow_offset_y = 1
 theme_override_constants/shadow_outline_size = 3
 theme_override_font_sizes/font_size = 23
 theme_override_styles/normal = SubResource("StyleBoxLine_1cpm0")
-text = "BENCH"
+text = "Bench"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -441,7 +441,7 @@ theme_override_constants/shadow_offset_y = 1
 theme_override_constants/shadow_outline_size = 3
 theme_override_font_sizes/font_size = 23
 theme_override_styles/normal = SubResource("StyleBoxLine_1cpm0")
-text = "PRIZE CARDS"
+text = "Prize cards"
 horizontal_alignment = 1
 vertical_alignment = 1
 

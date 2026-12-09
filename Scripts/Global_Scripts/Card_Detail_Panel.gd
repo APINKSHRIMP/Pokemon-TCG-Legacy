@@ -55,8 +55,8 @@ extends Control
 # ============================================================
 
 const SHADER_PATH    := "res://Scripts/Shaders/UI_Dialogue_Panel.gdshader"
-const FONT_PATH      := "res://UI_Themes/ChakraPetch-Medium.ttf"
-const FONT_BOLD_PATH := "res://UI_Themes/ChakraPetch-SemiBold.ttf"
+const FONT_PATH      := "res://UI_Themes/Baloo2-Medium.ttf"
+const FONT_BOLD_PATH := "res://UI_Themes/Baloo2-SemiBold.ttf"
 
 const ENERGY_ICON_DIR  := "res://Image_Assets/Icons/Energy_Icons/"
 const SUBTYPE_ICON_DIR := "res://Image_Assets/Icons/Subtype_Icons/"
@@ -1543,7 +1543,12 @@ func _make_box(pos: Vector2, size: Vector2, accent: Color) -> Control:
 	mat.set_shader_parameter("rect_size",     rect.size)
 	mat.set_shader_parameter("pad",           SHADOW_PAD)
 	mat.set_shader_parameter("corner_radius", CORNER_R)
-	mat.set_shader_parameter("fill",          _msgbox_col("bg", GLASS_FALLBACK))
+	# 2026-12-09 (user): a SOLID TILE, not glass - the opaque tile colour with the
+	# tile's dark bottom edge and light top lip (UIKit.make_tile_style). The type-colour
+	# frame, glow and shadow are unchanged.
+	mat.set_shader_parameter("fill",          UIKit.tile_fill() if _theme() != null else GLASS_FALLBACK)
+	mat.set_shader_parameter("tile_edge_px",  5.0)
+	mat.set_shader_parameter("tile_lip_px",   1.0)
 	mat.set_shader_parameter("border_col",    _msgbox_col("border", LINE_FALLBACK))
 	mat.set_shader_parameter("border_w",      BORDER_W)
 	mat.set_shader_parameter("border_grad",   0.0)

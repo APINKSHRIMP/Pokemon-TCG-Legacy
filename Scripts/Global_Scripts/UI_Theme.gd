@@ -37,19 +37,27 @@ extends Node
 signal theme_changed
 
 # ─── Fonts ───────────────────────────────────────────────────────────────────
-# Chakra Petch is the display/UI face; IBM Plex Mono carries anything where
-# digits must line up in a column (counts, HP, prices, small caps labels).
+# 2026-12-09 (user): BALOO 2 IS THE ONE FACE, game-wide. It replaced Chakra Petch
+# (display/UI) AND IBM Plex Mono (numbers, small caps labels), following the
+# "Legacy UI Lab" mockup's Baloo 2 setting: display 800, body 500, numbers 700.
 #
-# NEITHER FACE HAS  δ ★ ♀ ♂ α β γ  — verified with fontTools, and they are the
-# same seven glyphs kenvector_future was missing. Card text containing them
-# still needs the system-font fallback chain; see font_card().
+# The four files are static cuts of Google's Baloo2[wght] variable font (OFL,
+# Baloo2-OFL.txt). Their vertical metrics were trimmed with fontTools to a
+# 1.25em line (ascent 902, descent 348) - Baloo ships a 1.6em line box for its
+# Devanagari, which would have made every label and button ~25% taller. 902 is
+# where CSS line-height 1.25 puts the baseline, so text sits as in the mockup.
+#
+# NO FACE HERE HAS  δ ★ ♀ ♂ α β γ  — verified with fontTools. Card text
+# containing them still needs the system-font fallback chain; see font_card().
 const FONT_DIR := "res://UI_Themes/"
 
-const FONT_UI_MEDIUM   := FONT_DIR + "ChakraPetch-Medium.ttf"     # weight 500
-const FONT_UI_SEMIBOLD := FONT_DIR + "ChakraPetch-SemiBold.ttf"   # weight 600
-const FONT_UI_BOLD     := FONT_DIR + "ChakraPetch-Bold.ttf"       # weight 700
-const FONT_MONO        := FONT_DIR + "IBMPlexMono-Regular.ttf"    # weight 400
-const FONT_MONO_MEDIUM := FONT_DIR + "IBMPlexMono-Medium.ttf"     # weight 500
+const FONT_UI_MEDIUM   := FONT_DIR + "Baloo2-Medium.ttf"      # weight 500 - body
+const FONT_UI_SEMIBOLD := FONT_DIR + "Baloo2-SemiBold.ttf"    # weight 600 - attack names, subtitles
+const FONT_UI_BOLD     := FONT_DIR + "Baloo2-ExtraBold.ttf"   # weight 800 - titles, names, buttons, labels
+# The old mono slots. Same file for both: numbers are Baloo 2 Bold with tabular
+# digits switched on in font_at(), so counts still line up in a column.
+const FONT_MONO        := FONT_DIR + "Baloo2-Bold.ttf"        # weight 700 - numbers
+const FONT_MONO_MEDIUM := FONT_DIR + "Baloo2-Bold.ttf"        # weight 700 - numbers
 
 # The only font on a stock Windows install carrying all seven missing glyphs.
 # Chained as a FontVariation fallback rather than used directly. If this is ever
@@ -99,6 +107,9 @@ const BAR_STOPS := {
 	"code":      [Color("05070C"), Color("05070C"), Color("05070C")],
 	"umbreon":   [Color("18191D"), Color("18191D"), Color("18191D")],
 	"sharpedo":  [Color("121D35"), Color("223A63"), Color("121D35")],
+	# 2026-12-09: the two new looks copy their parent's bar (Charizard X <- Umbreon, Ceruledge <- Sharpedo).
+	"charizard_x": [Color("18191D"), Color("18191D"), Color("18191D")],
+	"ceruledge":   [Color("121D35"), Color("223A63"), Color("121D35")],
 }
 
 const THEMES := {
@@ -164,116 +175,6 @@ const THEMES := {
 		"btn_primary_fg":     Color("FFFFFF"),
 		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.100),
 		"btn_secondary_fg":   Color("D9CBEC"),
-		"btn_edge":           Color(0.000, 0.000, 0.000, 0.300),
-
-		# Locked collection tiles
-		"silhouette_invert":  false,
-		"silhouette_alpha":   0.34,
-	},
-
-	"lotad": {
-
-		# Chrome — the header and footer bars
-		"chrome_grad_a":      Color("4143BB"),
-		"chrome_grad_b":      Color("157179"),
-		"chrome_grad_c":      Color("217524"),
-		"chrome_fg":          Color("FFFFFF"),
-		"chrome_pattern":     Color(1.000, 1.000, 1.000, 0.060),
-		"chrome_line":        Color(0.0, 0.0, 0.0, 0.0),
-		# Field — the play area / content background
-		"field":              Color("1A2943"),   # ISSUE #392
-		"field_glow_top":     Color(0.294, 0.294, 0.867, 0.153),
-		"field_glow_bottom":  Color(0.208, 0.761, 0.208, 0.136),
-		"field_glow_left":    Color("1C2850"),   # ISSUE #392
-		"field_glow_right":   Color("132413"),
-		"field_texture":      Color(1.000, 1.000, 1.000, 0.026),
-		"field_fg":           Color("F1F8F8"),
-		"field_mute":         Color("A2C1C3"),
-
-		# Surfaces and lines
-		"panel":              Color(1.000, 1.000, 1.000, 0.065),
-		"line":               Color(1.000, 1.000, 1.000, 0.140),
-		"slot":               Color(1.000, 1.000, 1.000, 0.160),
-		"slot_fill":          Color(1.000, 1.000, 1.000, 0.030),
-		"chip_bg":            Color(0.055, 0.102, 0.106, 0.620),
-		"chip_line":          Color(1.000, 1.000, 1.000, 0.180),
-		"chip_fg":            Color("D7E9EA"),
-
-		# Accents and semantics
-		"accent":             Color("7BE0EA"),
-		"accent_2":           Color("86DF86"),
-		"good":               Color("67D79B"),
-		"danger":             Color("EF6065"),
-		"warn":               Color("EFC44F"),
-
-		# Status conditions
-		"status_psn":         Color("C93A9B"),
-		"status_cnf":         Color("E07A2E"),
-		"status_par":         Color("D8A82A"),
-		"status_asl":         Color("6E7BC4"),
-		"status_brn":         Color("E2603A"),
-
-		# Buttons
-		"btn_primary_top":    Color("16838C"),
-		"btn_primary_bot":    Color("4B4BDD"),
-		"btn_primary_fg":     Color("FFFFFF"),
-		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.100),
-		"btn_secondary_fg":   Color("CCDFE0"),
-		"btn_edge":           Color(0.000, 0.000, 0.000, 0.300),
-
-		# Locked collection tiles
-		"silhouette_invert":  false,
-		"silhouette_alpha":   0.34,
-	},
-
-	"ludicolo": {
-
-		# Chrome — the header and footer bars
-		"chrome_grad_a":      Color("2DA99F"),
-		"chrome_grad_b":      Color("4BAE37"),
-		"chrome_grad_c":      Color("EDBA21"),
-		"chrome_fg":          Color("10131A"),
-		"chrome_pattern":     Color(1.000, 1.000, 1.000, 0.060),
-		"chrome_line":        Color(0.0, 0.0, 0.0, 0.0),
-		# Field — the play area / content background
-		"field":              Color("1E3219"),   # ISSUE #392
-		"field_glow_top":     Color(0.176, 0.663, 0.624, 0.153),
-		"field_glow_bottom":  Color(0.960, 0.800, 0.250, 0.200),   # ISSUE #392
-		"field_glow_left":    Color("0D2422"),
-		"field_glow_right":   Color("33291A"),   # ISSUE #392
-		"field_texture":      Color(1.000, 1.000, 1.000, 0.026),
-		"field_fg":           Color("F2F8F1"),
-		"field_mute":         Color("A7C3A2"),
-
-		# Surfaces and lines
-		"panel":              Color(1.000, 1.000, 1.000, 0.065),
-		"line":               Color(1.000, 1.000, 1.000, 0.140),
-		"slot":               Color(1.000, 1.000, 1.000, 0.160),
-		"slot_fill":          Color(1.000, 1.000, 1.000, 0.030),
-		"chip_bg":            Color(0.063, 0.106, 0.055, 0.620),
-		"chip_line":          Color(1.000, 1.000, 1.000, 0.180),
-		"chip_fg":            Color("DAEAD7"),
-
-		# Accents and semantics
-		"accent":             Color("98DA8B"),
-		"accent_2":           Color("F4D371"),
-		"good":               Color("67D79B"),
-		"danger":             Color("EF6065"),
-		"warn":               Color("EFC44F"),
-
-		# Status conditions
-		"status_psn":         Color("C93A9B"),
-		"status_cnf":         Color("E07A2E"),
-		"status_par":         Color("D8A82A"),
-		"status_asl":         Color("6E7BC4"),
-		"status_brn":         Color("E2603A"),
-
-		# Buttons
-		"btn_primary_top":    Color("3A862B"),
-		"btn_primary_bot":    Color("23837C"),
-		"btn_primary_fg":     Color("FFFFFF"),
-		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.100),
-		"btn_secondary_fg":   Color("CFE0CC"),
 		"btn_edge":           Color(0.000, 0.000, 0.000, 0.300),
 
 		# Locked collection tiles
@@ -445,13 +346,124 @@ const THEMES := {
 		"silhouette_invert":  false,
 		"silhouette_alpha":   0.34,
 	},
+
+	"charizard_x": {
+
+		# Chrome — the header and footer bars
+		"chrome_grad_a":      Color("262A30"),   # ISSUE #392
+		"chrome_grad_b":      Color("31353C"),   # ISSUE #392
+		"chrome_grad_c":      Color("214D96"),   # 2026-12-09: Umbreon yellow -> Sharpedo blue
+		"chrome_fg":          Color("FFFFFF"),
+		"chrome_pattern":     Color(0.941, 0.906, 0.831, 0.050),
+		"chrome_line":        Color(0.129, 0.302, 0.588, 0.700),   # 2026-12-09: Umbreon yellow -> Sharpedo blue
+		# Field — the play area / content background
+		"field":              Color("111214"),   # ISSUE #392
+		"field_glow_top":     Color(0.560, 0.580, 0.610, 0.085),   # ISSUE #392
+		"field_glow_bottom":  Color(0.129, 0.302, 0.588, 0.128),   # 2026-12-09: Umbreon yellow -> Sharpedo blue
+		"field_glow_left":    Color("191B1F"),   # ISSUE #392
+		"field_glow_right":   Color("1D1916"),
+		"field_texture":      Color(0.941, 0.906, 0.831, 0.030),
+		"field_fg":           Color("F1EADB"),
+		"field_mute":         Color("9A9382"),
+
+		# Surfaces and lines
+		"panel":              Color(1.000, 1.000, 1.000, 0.065),
+		"line":               Color(1.000, 1.000, 1.000, 0.140),
+		"slot":               Color(1.000, 1.000, 1.000, 0.160),
+		"slot_fill":          Color(1.000, 1.000, 1.000, 0.030),
+		"chip_bg":            Color(0.047, 0.059, 0.078, 0.620),
+		"chip_line":          Color(1.000, 1.000, 1.000, 0.180),
+		"chip_fg":            Color("E8DCC0"),
+
+		# Accents and semantics
+		"accent":             Color("7FA8E0"),   # 2026-12-09: Umbreon yellow -> Sharpedo blue
+		"accent_2":           Color("A9AFB8"),   # ISSUE #392
+		"good":               Color("67D79B"),
+		"danger":             Color("EF6065"),
+		"warn":               Color("EFC44F"),
+
+		# Status conditions
+		"status_psn":         Color("C93A9B"),
+		"status_cnf":         Color("E07A2E"),
+		"status_par":         Color("D8A82A"),
+		"status_asl":         Color("6E7BC4"),
+		"status_brn":         Color("E2603A"),
+
+		# Buttons
+		"btn_primary_top":    Color("214D96"),   # 2026-12-09: Umbreon yellow -> Sharpedo blue
+		"btn_primary_bot":    Color("1F3C77"),   # 2026-12-09: Umbreon yellow -> Sharpedo blue
+		"btn_primary_fg":     Color("FFFFFF"),   # 2026-12-09: Umbreon yellow -> Sharpedo blue
+		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.100),
+		"btn_secondary_fg":   Color("D8CDB4"),
+		"btn_edge":           Color(0.000, 0.000, 0.000, 0.300),
+
+		# Locked collection tiles
+		"silhouette_invert":  false,
+		"silhouette_alpha":   0.34,
+	},
+
+	"ceruledge": {
+
+		# Chrome — the header and footer bars
+		"chrome_grad_a":      Color("1F3C77"),   # ISSUE #392
+		"chrome_grad_b":      Color("214D96"),   # ISSUE #392
+		"chrome_grad_c":      Color("4E2887"),   # 2026-12-09: Sharpedo yellow -> darker Gengar purple
+		"chrome_fg":          Color("FFFFFF"),
+		"chrome_pattern":     Color(1.000, 1.000, 1.000, 0.060),
+		"chrome_line":        Color(0.306, 0.157, 0.529, 0.700),   # 2026-12-09: Sharpedo yellow -> darker Gengar purple
+		# Field — the play area / content background
+		"field":              Color("12161E"),
+		"field_glow_top":     Color(0.498, 0.659, 0.878, 0.128),
+		"field_glow_bottom":  Color(0.306, 0.157, 0.529, 0.145),   # 2026-12-09: Sharpedo yellow -> darker Gengar purple
+		"field_glow_left":    Color("0F1727"),
+		"field_glow_right":   Color("1F1A0F"),   # ISSUE #392
+		"field_texture":      Color(0.824, 0.902, 1.000, 0.030),
+		"field_fg":           Color("F2F4F7"),
+		"field_mute":         Color("A3AEC2"),
+
+		# Surfaces and lines
+		"panel":              Color(1.000, 1.000, 1.000, 0.065),
+		"line":               Color(1.000, 1.000, 1.000, 0.140),
+		"slot":               Color(1.000, 1.000, 1.000, 0.160),
+		"slot_fill":          Color(1.000, 1.000, 1.000, 0.030),
+		"chip_bg":            Color(0.051, 0.067, 0.086, 0.620),
+		"chip_line":          Color(1.000, 1.000, 1.000, 0.180),
+		"chip_fg":            Color("D8DEE8"),
+
+		# Accents and semantics
+		"accent":             Color("4E2887"),   # 2026-12-09: Sharpedo yellow -> darker Gengar purple
+		"accent_2":           Color("7FA8E0"),
+		"good":               Color("67D79B"),
+		"danger":             Color("EF6065"),
+		"warn":               Color("EFC44F"),
+
+		# Status conditions
+		"status_psn":         Color("C93A9B"),
+		"status_cnf":         Color("E07A2E"),
+		"status_par":         Color("D8A82A"),
+		"status_asl":         Color("6E7BC4"),
+		"status_brn":         Color("E2603A"),
+
+		# Buttons
+		"btn_primary_top":    Color("4E2887"),   # 2026-12-09: Sharpedo yellow -> darker Gengar purple
+		"btn_primary_bot":    Color("30184F"),   # 2026-12-09: Sharpedo yellow -> darker Gengar purple
+		"btn_primary_fg":     Color("FFFFFF"),   # 2026-12-09: Sharpedo yellow -> darker Gengar purple
+		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.100),
+		"btn_secondary_fg":   Color("CED4DE"),
+		"btn_edge":           Color(0.000, 0.000, 0.000, 0.300),
+
+		# Locked collection tiles
+		"silhouette_invert":  false,
+		"silhouette_alpha":   0.34,
+	},
 }
 
 # sunset_dark is the look the game shipped in, under its old name spectrum_night.
-const DEFAULT_THEME := "gengar"   # ISSUE #392: was sunset_dark (renamed)
-## ISSUE #482: the theme picker is hidden and every save is held on DEFAULT_THEME. The other themes and
-## all the switching code are still here - set this false to offer them again.
-const THEME_PICKER_HIDDEN := true
+## 2026-12-09 (user): Charizard X is the default now (was Gengar, ISSUE #392).
+const DEFAULT_THEME := "charizard_x"
+## ISSUE #482 hid the theme picker and held every save on DEFAULT_THEME. 2026-12-09 (user): offered
+## again - Gengar, Code, Umbreon, Sharpedo, Charizard X and Ceruledge (Lotad and Ludicolo were deleted).
+const THEME_PICKER_HIDDEN := false
 
 # ─── Display names ───────────────────────────────────────────────────────────
 # DELIBERATELY EMPTY. theme_display_name() title-cases an id, so every current
@@ -605,13 +617,17 @@ const SPLASH := {
 # only. Anything the player has to READ — dialogue, attack text, card effects —
 # is sentence case. That is the whole point of leaving Kenney behind, so do not
 # reintroduce to_upper() on body text. Use cased() and let the role decide.
+## 2026-12-09 (user, from the Legacy UI Lab mockup): NO ROLE IS UPPERCASED ANY MORE.
+## Titles, names and buttons are Normal case (shown as written); small labels are
+## Sentence case in the display face. The letter-spacing only ever existed to air
+## out capitals, so it went with them - the mockup applies tracking only in caps.
 const TYPE := {
-	"title":         { "size": 29.0,  "face": FONT_UI_BOLD,     "track": 0.11, "upper": true  },
-	"subtitle":      { "size": 18.0,  "face": FONT_UI_SEMIBOLD, "track": 0.09, "upper": true  },
-	"name":          { "size": 19.0,  "face": FONT_UI_BOLD,     "track": 0.09, "upper": true  },
-	"button":        { "size": 17.0,  "face": FONT_UI_BOLD,     "track": 0.12, "upper": true  },
-	"chip":          { "size": 17.0,  "face": FONT_UI_SEMIBOLD, "track": 0.07, "upper": false },
-	"attack_name":   { "size": 16.0,  "face": FONT_UI_SEMIBOLD, "track": 0.03, "upper": false },
+	"title":         { "size": 29.0,  "face": FONT_UI_BOLD,     "track": 0.0,  "upper": false },
+	"subtitle":      { "size": 18.0,  "face": FONT_UI_SEMIBOLD, "track": 0.0,  "upper": false },
+	"name":          { "size": 19.0,  "face": FONT_UI_BOLD,     "track": 0.0,  "upper": false },
+	"button":        { "size": 17.0,  "face": FONT_UI_BOLD,     "track": 0.0,  "upper": false },
+	"chip":          { "size": 17.0,  "face": FONT_UI_BOLD,     "track": 0.0,  "upper": false },
+	"attack_name":   { "size": 16.0,  "face": FONT_UI_SEMIBOLD, "track": 0.0,  "upper": false },
 	"attack_damage": { "size": 19.0,  "face": FONT_MONO_MEDIUM, "track": 0.0,  "upper": false },
 	"hp":            { "size": 17.0,  "face": FONT_MONO_MEDIUM, "track": 0.0,  "upper": false },
 	# ISSUE #233: the caption face was IBM Plex Mono REGULAR (weight 400) at 13.5px
@@ -619,7 +635,9 @@ const TYPE := {
 	# fix named ("YOU", "OPPONENT", "YOUR PRIZES", the turn label) is this role.
 	# MEDIUM (weight 500) at 14 is the "make it bold" half; font_at() is the
 	# native half.
-	"small_label":   { "size": 14.0,  "face": FONT_MONO_MEDIUM, "track": 0.19, "upper": true  },
+	# 2026-12-09: the mockup's "Sentence case" label - the display face at 16px,
+	# 0.01em, replacing the 14px spaced mono capitals.
+	"small_label":   { "size": 16.0,  "face": FONT_UI_BOLD,     "track": 0.01, "upper": false },
 	"body":          { "size": 22.0,  "face": FONT_UI_MEDIUM,   "track": 0.0,  "upper": false },
 }
 
@@ -695,39 +713,26 @@ const SEL_SCALE_TIME  := 0.15    # seconds, ease-out
 const SEL_RING_PX     := 4.0     # ring thickness
 const SEL_RING_PERIOD := 3.0     # seconds per revolution
 
-# ─── Chevrons ────────────────────────────────────────────────────────────────
-# Thin diagonal stripes crossing both chrome bars and the field, counter-
-# scrolling. Shared by every theme — a theme changes their COLOUR
-# (chrome_pattern, field_texture), never their geometry.
+# ─── Split rings (were chevrons) ─────────────────────────────────────────────
+# 2026-12-09 (user): the diagonal chevron stripes were replaced by SPLIT RINGS,
+# from the Legacy UI Lab mockup - a ring cut across the middle with a hole in the
+# centre, each spinning in place while the grid drifts. Geometry is the mockup's,
+# drawn by Scripts/Shaders/Split_Rings.gdshaderinc. Shared by every theme - a
+# theme changes their COLOUR (chrome_pattern, field_texture), never their shape;
+# the alpha is exactly what the chevrons had (user: "don't increase").
 #
-# They are a fine TEXTURE, not broad bands of light: 3px of ink every 17px on the
-# bars, 18px every 74px on the field, hard-edged with a single pixel of
-# antialiasing. Roughly 113 cross a bar and 26 cross the screen.
-#
-# IF THEY EVER READ AS TOO BUSY, LOWER THE ALPHA. Widening them and spacing them
-# further apart was tried and reverted — it turns the texture into slow sweeping
-# bands and loses the design.
-#
-# ── THE SPEEDS LOOK ODD, AND THEY ARE CORRECT ────────────────
-# _TIME is how often a stripe passes a fixed point, which is the thing the eye
-# actually reads. But the pattern is translated along +X while the stripes lie at
-# 115 degrees, so a horizontal shift of d only advances the pattern by
-# d * sin(115°) = d * 0.9063 across the stripes. The loop distances below are
-# therefore the period DIVIDED by that factor — 17 / 0.9063 = 18.76, and
-# 74 / 0.9063 = 81.65 — which is what makes a stripe arrive every 3.4s and 14s
-# rather than every 3.75s and 15.4s.
-#
-# The pattern is generated by mod() against the period, so it is periodic by
-# construction and there is no wrap seam at any offset.
-const CHEVRON_ANGLE_DEG    := 115.0
-const CHEVRON_BAR_STRIPE   := 3.0
-const CHEVRON_BAR_PERIOD   := 17.0
-const CHEVRON_BAR_LOOP     := 18.76   # 1 period, corrected for the 115 degree angle
-const CHEVRON_BAR_TIME     := 3.4     # a stripe every 3.4s -> 5.52 px/s in x, scrolls RIGHT
-const CHEVRON_FIELD_STRIPE := 18.0
-const CHEVRON_FIELD_PERIOD := 74.0
-const CHEVRON_FIELD_LOOP   := 81.65   # 1 period, corrected for the 115 degree angle
-const CHEVRON_FIELD_TIME   := 14.0    # a stripe every 14s -> 5.83 px/s in x, scrolls LEFT
+# Kept from the chevrons, as the user asked: the DIRECTION and SPEED. The field
+# drifts LEFT at 5.83 px/s and the bars RIGHT at 5.52 px/s (the old stripe loop
+# distance / stripe time). The rings roll the way they drift - anticlockwise on
+# the field, clockwise on the bars - one turn every RING_SPIN_PERIOD seconds,
+# each from its own random start angle.
+const RING_FIELD_CELL     := Vector2(150.0, 130.0)   # px between ring centres; odd rows shifted half a cell
+const RING_FIELD_DIAMETER := 38.0
+const RING_BAR_CELL       := Vector2(46.0, 46.0)
+const RING_BAR_DIAMETER   := 14.0
+const RING_SPIN_PERIOD    := 5.0      # seconds per turn
+const PATTERN_FIELD_SPEED := 81.65 / 14.0   # 5.83 px/s, drifts LEFT (the old chevron field speed)
+const PATTERN_BAR_SPEED   := 18.76 / 3.4    # 5.52 px/s, drifts RIGHT (the old chevron bar speed)
 
 # ─── The chrome keyline ──────────────────────────────────────────────────────
 # A 1px rule along the bar edge that faces the content. Its colour is the
@@ -1169,6 +1174,33 @@ func is_upper(role: String) -> bool:
 	return bool(TYPE[role]["upper"])
 
 
+## 2026-12-09 (user): titles and buttons are NORMAL CASE. Hundreds of match prompts were
+## authored in ALL CAPS (with card and attack names uppercased into them) because the
+## old roles uppercased everything anyway, so the ones that reach the screen through a
+## shared path - the match header, the select prompts' buttons - pass through here.
+## Text holding ANY lower-case letter is returned untouched: it was written in the case
+## it should show in. All-caps text comes back in Title Case, which keeps card, attack
+## and Trainer names right ("SUPER REMOVAL: CHARIZARD" -> "Super Removal: Charizard"),
+## with "Pokémon"/"Pokédex" accented and short joining words in lower case.
+const _NORMAL_CASE_SMALL := ["a", "an", "and", "as", "at", "by", "for", "from", "in", "into",
+	"of", "on", "or", "the", "to", "with"]
+
+static func normal_case(text: String) -> String:
+	if text.to_lower() == text or text.to_upper() != text:
+		return text
+	var words := text.split(" ")
+	for i in words.size():
+		var w: String = words[i].to_lower()
+		if w.begins_with("pokemon") or w.begins_with("pokémon"):
+			w = "Pokémon" + w.substr(7)
+		elif w.begins_with("pokedex") or w.begins_with("pokédex"):
+			w = "Pokédex" + w.substr(7)
+		elif w.length() > 0 and not (i > 0 and w in _NORMAL_CASE_SMALL):
+			w = w.substr(0, 1).to_upper() + w.substr(1)
+		words[i] = w
+	return " ".join(words)
+
+
 ## Applies a role's casing to a string. Body, attack and chip text passes
 ## through untouched; titles, buttons and names come back uppercased.
 func cased(role: String, text: String) -> String:
@@ -1225,6 +1257,14 @@ func font_at(path: String) -> Font:
 		ff.force_autohinter = FONT_AUTOHINT
 		ff.subpixel_positioning = FONT_SUBPIXEL
 		ff.multichannel_signed_distance_field = false
+	# 2026-12-09: the numbers face turns on Baloo 2's tabular digits ("tnum"), the
+	# job IBM Plex Mono used to do by being monospaced - HP, counts and prices
+	# keep their columns. The mockup sets them the same way (tabular-nums).
+	if path == FONT_MONO:
+		var tab := FontVariation.new()
+		tab.base_font = f
+		tab.opentype_features = {TextServerManager.get_primary_interface().name_to_tag("tnum"): 1}
+		f = tab
 	_font_cache[path] = f
 	return f
 
@@ -1232,7 +1272,7 @@ func font_at(path: String) -> Font:
 ## The face to use for CARD TEXT specifically — attack names, ability text,
 ## Pokemon names, anything read out of the set JSON.
 ##
-## Chakra Petch has no  δ ★ ♀ ♂ α β γ  (verified with fontTools), exactly like
+## Baloo 2 (like Chakra Petch before it) has no  δ ★ ♀ ♂ α β γ  (verified with fontTools), like
 ## kenvector_future before it, and all seven appear in real card data: δ on
 ## every Delta Species card, ★ on every Pokemon Star, ♀/♂ on Nidoran. Godot's
 ## built-in fallback covers δ α β γ but not ★ ♀ ♂, so a system font is chained
@@ -1336,16 +1376,24 @@ func theme_display_name(theme_id: String) -> String:
 # Both halves are derived by walking THEMES. Adding a look, or a third mode, is
 # still a data change with no edit to the picker.
 
-## The look half of an id. "umbreon_dark" -> "umbreon".
+## The look half of an id. Since ISSUE #519 every id IS a bare look ("umbreon"), and
+## 2026-12-09 "charizard_x" made splitting on "_" wrong (it read as look "charizard",
+## mode "x"), so an id is only split when its tail is a real mode name.
+const THEME_MODE_NAMES := ["dark", "light"]
+
 func theme_look_of(theme_id: String) -> String:
 	var cut := theme_id.rfind("_")
-	return theme_id.substr(0, cut) if cut > 0 else theme_id
+	if cut > 0 and theme_id.substr(cut + 1) in THEME_MODE_NAMES:
+		return theme_id.substr(0, cut)
+	return theme_id
 
 
-## The mode half of an id. "umbreon_dark" -> "dark".
+## The mode half of an id. "umbreon_dark" -> "dark"; a bare look has none.
 func theme_mode_of(theme_id: String) -> String:
 	var cut := theme_id.rfind("_")
-	return theme_id.substr(cut + 1) if cut > 0 else ""
+	if cut > 0 and theme_id.substr(cut + 1) in THEME_MODE_NAMES:
+		return theme_id.substr(cut + 1)
+	return ""
 
 
 ## Every look, once each, in declaration order.

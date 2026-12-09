@@ -78,6 +78,15 @@ uniform vec4  glow_col       : source_color = vec4(0.0, 0.0, 0.0, 0.0);
 uniform float glow_blur      = 42.0;
 uniform float glow_spread    = 13.0;
 
+// ── SOLID TILE INSETS (2026-12-09) ──
+// The "solid tile" look's two inset shadows (UIKit.make_tile_style / SolidTileStyle):
+// a darker band along the inside of the bottom edge and a 1px lighter lip along the
+// top. 0 = off, which is every message box; the card detail boxes turn them on.
+uniform float tile_edge_px    = 0.0;
+uniform float tile_edge_alpha = 0.28;
+uniform float tile_lip_px     = 0.0;
+uniform float tile_lip_alpha  = 0.08;
+
 uniform vec4  shadow_col     : source_color = vec4(0.0, 0.0, 0.0, 0.60);
 uniform float shadow_dy      = 11.0;
 uniform float shadow_blur    = 36.0;
@@ -139,6 +148,16 @@ void fragment() {
 	// ── Panel body ──
 	float cov = 1.0 - smoothstep(-0.75, 0.75, sd);
 	out_col = over(out_col, vec4(fill.rgb, fill.a * cov));
+	// Inside the box but outside a copy of it lifted by the edge = the bottom band;
+	// outside a copy dropped by the lip = the top lip. Exactly CSS inset box-shadows.
+	if (tile_edge_px > 0.0) {
+		float sd_up = rr(p - half + vec2(0.0, tile_edge_px), b, r);
+		out_col = over(out_col, vec4(0.0, 0.0, 0.0, tile_edge_alpha * cov * smoothstep(-0.75, 0.75, sd_up)));
+	}
+	if (tile_lip_px > 0.0) {
+		float sd_dn = rr(p - half - vec2(0.0, tile_lip_px), b, r);
+		out_col = over(out_col, vec4(1.0, 1.0, 1.0, tile_lip_alpha * cov * smoothstep(-0.75, 0.75, sd_dn)));
+	}
 
 	// The gradient runs across the PANEL, not the inflated rect, so the stops
 	// land where the design put them regardless of how much padding is in play.
