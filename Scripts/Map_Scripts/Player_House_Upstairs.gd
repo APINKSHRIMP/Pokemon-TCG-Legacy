@@ -51,8 +51,8 @@ const BED_HOP_TIME := 0.28
 const BED_BOUNCES := [2.0, 1.0]
 const BED_BOUNCE_TIME := 0.07
 ## TWEAKABLE -- the pause in bed before the duvet goes over, and after it before the fade.
-# ISSUE #503: 20% shorter (1.0 -> 0.8).
-const BED_PAUSE := 0.8
+# ISSUE #503: 20% shorter (1.0 -> 0.8), then halved on the retest (0.8 -> 0.4).
+const BED_PAUSE := 0.4
 const DUVET_TO_FADE_PAUSE := 0.6
 ## TWEAKABLE -- morning: wait after the fade-in has finished, then the shuffle to the edge
 ## (steps, px per step, bob px, s per step).
@@ -325,16 +325,31 @@ func _pokemon_hop(pokemon: OverworldPokemon, to_global: Vector2, on_bed: bool) -
 		return
 	pokemon.face_vector(to_global - pokemon.global_position)
 	pokemon.z_as_relative = false
-	pokemon.z_index = 2 if on_bed else 1
+	pokemon.z_index = 2   # ISSUE #503 (retest): over the duvet (z 1) for the whole hop, on or off
 	var from := pokemon.global_position
 	var step := func(t: float) -> void:
 		if is_instance_valid(pokemon):
 			pokemon.global_position = from.lerp(to_global, t) + Vector2(0, -sin(PI * t) * POKEMON_BED_HOP_HEIGHT)
+	_set_pokemon_still(pokemon, false)
 	var tw := create_tween()
 	tw.tween_method(step, 0.0, 1.0, POKEMON_BED_HOP_TIME)
 	await tw.finished
 	if on_bed and is_instance_valid(pokemon):
 		pokemon.set_facing("down")
+		_set_pokemon_still(pokemon, true)
+	elif is_instance_valid(pokemon):
+		pokemon.z_index = 1   # ISSUE #503: down to floor depth only once it has LANDED (it hid behind the duvet mid-hop)
+
+
+## ISSUE #503 (retest): a Pokémon lying on the bed is still - no walk/idle frames, no hover bob - until it hops off.
+func _set_pokemon_still(pokemon: OverworldPokemon, still: bool) -> void:
+	if pokemon == null or not is_instance_valid(pokemon):
+		return
+	pokemon.animating = not still
+	pokemon.set_process(not still)
+	pokemon._apply_region()
+	if still:
+		print("ISSUE #503 FIX ACTIVE: ", pokemon.species, " lies still on the bed")
 
 
 ## The morning: in bed under the duvet, a PLAYER_BED_LEVEL follower at the foot.
@@ -355,6 +370,7 @@ func _wake_up() -> void:
 			follower.z_index = 2
 			follower.global_position = _bed_foot_target(follower)
 			follower.set_facing("down")
+			_set_pokemon_still(follower, true)   # ISSUE #503 (retest)
 	# ISSUE #503: with a Pokémon on the bed, the moment the screen has faded in it hops off first
 	# (to the bottom-left of the bed), THEN the duvet goes, THEN you shuffle off above it.
 	await get_tree().create_timer(WAKE_OVERLAY_FADE + (0.0 if on_bed else WAKE_WAIT)).timeout

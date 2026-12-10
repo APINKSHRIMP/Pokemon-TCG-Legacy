@@ -429,6 +429,9 @@ func register_on_damage_hooks(powers: Node) -> void:
 	powers.register_on_damage_hook(func(def, atk, dmg, is_def_opp): await gym1_check_counters(def, atk, dmg, is_def_opp))
 
 func dispatch_attack(attack: Dictionary, attacker: card_object, defender: card_object, is_opponent: bool) -> bool:
+	# ISSUE #590: a lock this attack puts on a card remembers it ("Eevee's Tail Wag").
+	if attacker != null:
+		card_object.set_source(String(attacker.metadata.get("name", "")) + "'s " + String(attack.get("name", "")), attacker.get_instance_id())
 	_ensure_dispatch_ready()
 	var attack_name = attack.get("name", "")
 	if GameState.autotest != null: GameState.autotest.note("attack", attacker.uid, attack_name, is_opponent)
@@ -467,7 +470,7 @@ func dispatch_attack(attack: Dictionary, attacker: card_object, defender: card_o
 	# Mega Burn: locked for one turn after use
 	if an == "mega burn" and attacker.disabled_attacks.has("Mega Burn"):
 		if not is_opponent:
-			await main.show_message("MEGA BURN CAN'T BE USED AGAIN THIS SOON!")
+			await main.show_message(("MEGA BURN CAN'T BE USED AGAIN THIS SOON" + attacker.due_to("attack:mega burn")).to_upper() + "!")
 		await _attack_finish(false, 0, attack, types, is_opponent)
 		return true
 
@@ -573,6 +576,7 @@ func end_attack() -> void:
 	current_attacker = null
 	current_defender = null
 	_prechecked_attacker = null
+	_confusion_passed = {}   # ISSUE #583
 	_transparency_results.clear()
 
 func is_attack_in_progress() -> bool:
@@ -696,17 +700,17 @@ func run_attack_prechecks(attacker: card_object, defender: card_object, is_oppon
 	# either Pokemon ends it, which shows up here as a defender that is no longer the one recorded.
 	if attacker.attack_blocked_next_turn:
 		if defender != null and defender.get_instance_id() == attacker.attack_blocked_by_id:
-			await main.show_message(name_u + " CAN'T ATTACK " + defender.metadata.get("name", "").to_upper() + "!")
+			await main.show_message(name_u + " CAN'T ATTACK " + defender.metadata.get("name", "").to_upper() + attacker.due_to("attack_blocked_next_turn").to_upper() + "!")
 			return true
 		attacker.attack_blocked_next_turn = false
 		attacker.attack_blocked_by_id = -1
 	# Suggestion (gym1-92 Sabrina's Drowzee): "can't attack during your opponent's next turn" — any target.
 	if attacker.has_effect("cant_attack_next_turn"):
-		await main.show_message(name_u + " CAN'T ATTACK THIS TURN!")
+		await main.show_message(name_u + " CAN'T ATTACK THIS TURN" + attacker.due_to("cant_attack_next_turn").to_upper() + "!")
 		return true
 	# OLD ISSUE 316: Freeze (neo1-44) — "can't attack" until it is Benched or evolves.
 	if attacker.has_effect("cant_attack_until_benched"):
-		await main.show_message(name_u + " IS FROZEN AND CAN'T ATTACK!")
+		await main.show_message(name_u + " IS FROZEN AND CAN'T ATTACK" + attacker.due_to("cant_attack_until_benched").to_upper() + "!")
 		return true
 	# Legacy coin-flip block (a few later-set attacks still set it instead of is_blind).
 	# OLD ISSUE 371: + neo3 Octazooka, which lasts until the Pokémon is Benched or evolves.
@@ -715,7 +719,7 @@ func run_attack_prechecks(attacker: card_object, defender: card_object, is_oppon
 		var coin = await main.flip_coin(false, is_opponent)
 		if main._should_bail(): return true
 		if not coin:
-			await main.show_message(name_u + " CAN'T ATTACK! (TAILS)")
+			await main.show_message(name_u + " CAN'T ATTACK! (TAILS)" + (attacker.due_to("neo3_octazooka") if attacker.has_effect("neo3_octazooka") else attacker.due_to("attack_flip_blocked")).to_upper())
 			return true
 		await main.show_message("HEADS! " + name_u + " CAN ATTACK!")
 		if main._should_bail(): return true
@@ -753,7 +757,8 @@ func attack_unusable_reason(attack: Dictionary, attacker: card_object) -> String
 	# OLD ISSUE 316: "can't attack" locks (Suggestion, Scary Face, Tickling Vines, Leer, Freeze) — the attack row is
 	# disabled instead of letting the attack be picked and then fail.
 	if attacker.has_effect("cant_attack_next_turn") or attacker.has_effect("cant_attack_until_benched"):
-		return attacker.metadata.get("name", "") + " can't attack this turn!"
+		main.note_590("can't-attack reason: " + String(attacker.metadata.get("name", "")))
+		return attacker.metadata.get("name", "") + " can't attack this turn" + attacker.due_to("cant_attack_next_turn" if attacker.has_effect("cant_attack_next_turn") else "cant_attack_until_benched") + "!"
 	# ISSUE #387: Tail Wag / Leer / Intimidate ("can't attack <the Pokemon that used it>") was only
 	# caught in run_attack_prechecks, AFTER the press - the row looked usable, and pressing it wasted
 	# the turn. Same test as the precheck: blocked only while that Pokemon is still the Defender.
@@ -761,7 +766,7 @@ func attack_unusable_reason(attack: Dictionary, attacker: card_object) -> String
 		var is_opp_b: bool = attacker.is_owner_opp(main)
 		var blocker_mon = main.player_active_pokemon if is_opp_b else main.opponent_active_pokemon
 		if blocker_mon != null and blocker_mon.get_instance_id() == attacker.attack_blocked_by_id:
-			return attacker.metadata.get("name", "") + " can't attack " + blocker_mon.metadata.get("name", "") + "!"
+			return attacker.metadata.get("name", "") + " can't attack " + blocker_mon.metadata.get("name", "") + attacker.due_to("attack_blocked_next_turn") + "!"
 	var t: String = attack.get("text", "").to_lower()
 	if t == "":
 		return ""
@@ -1671,16 +1676,44 @@ func check_baby_rule(defender: card_object, is_opponent: bool) -> bool:
 	return false
 
 # Evaluates KO threats from the player against the CPU's active pokemon (1.1, 1.2, 1.3)
+## ISSUE #583: the confusion flip for an attack, run BEFORE the attack is declared ("X used Y" + its animation).
+## Heads: remembered for this attacker this turn so the prechecks don't flip again. Returns true when the attack
+## FAILS (tails - the self-damage is done).
+var _confusion_passed: Dictionary = {}
+
+func confusion_before_declare(attacker: card_object, is_opponent: bool) -> bool:
+	if attacker == null or attacker.special_condition != "Confused":
+		return false
+	print("ISSUE #583 FIX ACTIVE: confusion flip before the attack is declared")
+	if await handle_attack_confusion(attacker, is_opponent):
+		return true
+	_confusion_passed = {"id": attacker.get_instance_id(), "turn": main.turn_number}
+	return false
+
+
 func handle_attack_confusion(attacker: card_object, is_opponent: bool) -> bool:
 	# OLD ISSUE 291: already resolved by run_attack_prechecks for this attack — never flip twice.
 	if attacker == _prechecked_attacker:
 		return false
 	if attacker.special_condition != "Confused":
 		return false
+	# ISSUE #583: already flipped (heads) before the attack was declared.
+	if not _confusion_passed.is_empty() and int(_confusion_passed.get("id", -1)) == attacker.get_instance_id() 			and int(_confusion_passed.get("turn", -1)) == main.turn_number:
+		return false
 	if main.card_fx != null: main.card_fx.status(attacker, "Confused")   # ISSUE #345
+	# ISSUE #583: the coin flips AT THE SAME TIME as the "is confused" animation + message (it used to wait for
+	# the message to be dismissed). The flip runs alongside; the result is read once both are done.
+	var flip := {"done": false, "coin": false}
+	var run_flip := func():
+		flip["coin"] = await main.flip_coin(false, is_opponent)
+		flip["done"] = true
+	run_flip.call()
 	await main.show_message(attacker.metadata["name"].to_upper() + " IS CONFUSED! FLIPPING COIN...")
+	while not flip["done"]:
+		if main._should_bail(): return true
+		await main.get_tree().process_frame
 	if main._should_bail(): return true   # OLD ISSUE 375: a bail STOPS the attack (was: let it run on a finished game)
-	var coin = await main.flip_coin(false, is_opponent)
+	var coin: bool = flip["coin"]
 	if coin:
 		return false
 	var self_damage = 20
@@ -1845,10 +1878,10 @@ func resolve_attack_variable_damage(attack: Dictionary, attacker: card_object, d
 		if "can't use this attack again" in text:
 			var attack_name = attack.get("name", "")
 			if "as long as" in text and "stays in play" in text:
-				attacker.disabled_attacks[attack_name] = "while_in_play"
+				attacker.disable_attack(attack_name, "while_in_play")
 				print("ATTACK DISABLED: ", attack_name, " disabled while ", attacker_name, " is in play")
 			else:
-				attacker.disabled_attacks[attack_name] = "entire_game"
+				attacker.disable_attack(attack_name, "entire_game")
 		return {"damage": resolved_damage, "messages": messages, "flip_result": flip_result, "attack_failed": attack_failed}
 	
 	# ---- HEADS/TAILS BONUS DAMAGE (Nidoking Thrash "30+", Electabuzz Thunderpunch) ----
@@ -2204,7 +2237,7 @@ func execute_amnesia(attacker: card_object, defender: card_object, is_opponent: 
 		chosen_attack_name = defender_attacks[amn_idx].get("name", "")
 
 	if chosen_attack_name != "":
-		defender.disabled_attacks[chosen_attack_name] = "end_of_turn"
+		defender.disable_attack(chosen_attack_name, "end_of_turn")
 		await main.show_message(defender.metadata["name"].to_upper() + " FORGOT HOW TO USE " + chosen_attack_name.to_upper() + "!")
 		if main._should_bail(): return
 		print("AMNESIA: Disabled ", chosen_attack_name, " on ", defender.metadata["name"])
@@ -2224,11 +2257,7 @@ func execute_conversion(attacker: card_object, defender: card_object, is_opponen
 			if main._should_bail(): return
 			return
 	
-	# OLD ISSUE 365: Conversion 1 is "you MAY change it" — the player can decline before picking a type.
-	if is_conversion_1 and not is_opponent:
-		var cv_yes = await main.trainer_effects.gym1_prompt_yes_no(attacker, "CONVERSION 1", "Change the Defending Pokémon's Weakness?", "CHANGE", "NO")
-		if main._should_bail(): return
-		if not cv_yes: return
+	# ISSUE #595 (user): no "change it?" yes/no - choosing Conversion IS choosing to change it; straight to the type.
 	if is_opponent:
 		# OLD ISSUE 300: Porygon is Colorless, so the old "attacker's own type" pick always fell through to
 		# Fighting. Conversion 1 now makes the player's Weakness the type the CPU's side hits hardest with;
@@ -2238,38 +2267,12 @@ func execute_conversion(attacker: card_object, defender: card_object, is_opponen
 		else:
 			chosen_type = main.cpu_ai.cpu_dominant_attack_type(false, energy_types)
 	else:
-		var cv_uid_of := {"Fighting": "base1-97", "Fire": "base1-98", "Grass": "base1-99", "Lightning": "base1-100",
-			"Psychic": "base1-101", "Water": "base1-102", "Darkness": "neo1-104", "Metal": "neo1-19"}
-		var energy_uids: Array = []
-		for cv_t in energy_types:
-			energy_uids.append(cv_uid_of[cv_t])
-		var energy_cards: Array = []
-		for uid in energy_uids:
-			var meta = main.get_card_metadata(uid)
-			if meta != null:
-				var card = card_object.new(uid, meta)
-				energy_cards.append(card)
-		
-		if energy_cards.size() > 0:
-			main.energy_type_selection_active = true
-			var _cv_ob: bool = _lower_attack_blocker()   # FIX 2026-11-16
-			main.show_enlarged_array_selection_mode(energy_cards)
-			main.cancel_button.visible = false
-			if is_conversion_1:
-				main.header_label.text = "Conversion 1: change opponent's weakness"
-			else:
-				main.header_label.text = "Conversion 2: change your resistance"
-			main.hint_label.text = "Select an energy type"
-			main.action_button.text = "Select type"
-			main.action_button.disabled = true
-			main.action_button.theme = main.theme_disabled
-			await main.energy_type_selected
-			if main._should_bail(): return
-			chosen_type = main.selected_card_for_action.metadata.get("name", "").replace(" Energy", "").strip_edges() if main.selected_card_for_action else ""
-			main.energy_type_selection_active = false
-			main.hide_selection_mode_display_main()
-			main.opponent_blocker.visible = _cv_ob
-	
+		# ISSUE #595: the Energy icon picker (was fake Energy cards).
+		chosen_type = await main.pick_energy_type(energy_types,
+			"Conversion 1: change the Defending Pokémon's Weakness" if is_conversion_1 else "Conversion 2: change your Resistance",
+			"Choose a type")
+		if main._should_bail(): return
+
 	if chosen_type != "" and chosen_type != "Colorless":
 		if is_conversion_1:
 			defender.temporary_weakness = chosen_type
@@ -3011,7 +3014,7 @@ func execute_mega_burn(attacker: card_object, defender: card_object, is_opponent
 		if main._should_bail(): return
 	# OLD ISSUE 291: the old flag was cleared at the end of the OPPONENT's turn (before Alakazam's next turn
 	# could be blocked). skip_one_turn survives exactly the owner's next turn, like Screaming Headbutt.
-	attacker.disabled_attacks["Mega Burn"] = "skip_one_turn"
+	attacker.disable_attack("Mega Burn", "skip_one_turn")
 	await main.show_message("MEGA BURN! " + attacker.metadata.get("name", "").to_upper() + " CAN'T USE THIS ATTACK NEXT TURN!")
 	if main._should_bail(): return
 
@@ -3306,7 +3309,12 @@ func apply_leech_seed(attacker: card_object, defender: card_object, is_opponent_
 	var max_hp = attacker.get_max_hp()   # AUDIT 2026-11-24: get_max_hp (Energy Root / Giant Growth / match HP rules) - was the printed HP
 	# MATCH EFFECTS: no_healing / healing_multiplier gate
 	var rule_heal = main.match_effects.modify_heal_amount(10, is_opponent_attacking)
-	if rule_heal > 0 and attacker.current_hp < max_hp and defender.current_hp > 0:
+	# ISSUE #586: "unless ALL damage from this attack is prevented" - judged on damage actually done, NOT on the
+	# Defender surviving. It used to skip the heal whenever the hit Knocked Out the Defender. This runs in the
+	# effect pass, right after the damage and BEFORE the Knock Out is resolved.
+	var dealt: bool = attack_damage_dealt_so_far() > 0 if current_attacker != null else defender.current_hp < defender.get_max_hp()
+	if rule_heal > 0 and attacker.current_hp < max_hp and dealt:
+		print("ISSUE #586 FIX ACTIVE: Leech Seed heals before the Knock Out")
 		var actual_heal = min(rule_heal, max_hp - attacker.current_hp)
 		attacker.current_hp = min(max_hp, attacker.current_hp + rule_heal)
 		main.display_hp_circles_above_align(attacker, is_opponent_attacking)
@@ -4276,11 +4284,10 @@ func execute_continuous_fireball(attacker: card_object, defender: card_object, i
 		return
 	
 	var flip_count = fire_energies.size()
-	var heads_count = 0
-	for i in range(flip_count):
-		var coin = await main.flip_coin(flip_count > 1, is_opponent)
-		if coin:
-			heads_count += 1
+	# ISSUE #401 (retest): all the coins at once, the normal group flip (was one at a time).
+	var heads_count: int = (await main.flip_coins_batch(flip_count, is_opponent)).count(true)
+	if main._should_bail(): return
+	print("ISSUE #401 FIX ACTIVE: Continuous Fireball flips ", flip_count, " coins as one group")
 
 	var total_damage = 50 * heads_count
 	if main.attack_vfx != null: main.attack_vfx.set_pending_hits(attacker, heads_count)   # ISSUE #385
@@ -5360,7 +5367,7 @@ func gym1_check_counters(damaged: card_object, attacker: card_object, damage_dea
 				counter_dmg = max(0, counter_dmg - main.get_defender_reduction(attacker, counter_dmg))
 				attacker.current_hp = max(0, attacker.current_hp - counter_dmg)
 				main.display_hp_circles_above_align(attacker, !is_damaged_opponent)
-				SoundManagerScript.play_sfx(SoundManagerScript.SFX_damage_sound)
+				main._announce_hp_change(attacker, counter_dmg, !is_damaged_opponent)   # ISSUE #596 sibling: one sound + shake
 				await main.show_message("CROSSCOUNTER! " + str(counter_dmg) + " DAMAGE RETURNED!")
 				if main._should_bail(): return
 		else:
@@ -5375,7 +5382,7 @@ func gym1_check_counters(damaged: card_object, attacker: card_object, damage_dea
 			var res = main.calculate_final_damage(fixed, dtypes, attacker, damaged)
 			attacker.current_hp = max(0, attacker.current_hp - res["damage"])
 			main.display_hp_circles_above_align(attacker, !is_damaged_opponent)
-			SoundManagerScript.play_sfx(SoundManagerScript.SFX_damage_sound)
+			main._announce_hp_change(attacker, res["damage"], !is_damaged_opponent)   # ISSUE #596 sibling: one sound + shake
 			await main.show_message("FIRE WALL! " + str(res["damage"]) + " DAMAGE RETURNED!")
 			if main._should_bail(): return
 
@@ -5620,7 +5627,7 @@ func execute_bench_choose_spread(attacker: card_object, defender: card_object, i
 			if main._should_bail(): return
 	if self_disable:
 		for atk in main.get_attacks_for_card(attacker):
-			attacker.disabled_attacks[atk.get("name", "")] = "skip_one_turn"
+			attacker.disable_attack(atk.get("name", ""), "skip_one_turn")
 		await main.show_message(attacker.metadata.get("name", "").to_upper() + " CAN'T ATTACK NEXT TURN!")
 		if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -5883,7 +5890,7 @@ func execute_screaming_headbutt(attacker: card_object, defender: card_object, is
 	if await handle_attack_blind(attacker, is_opponent): return
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
-	attacker.disabled_attacks[attack_name] = "skip_one_turn"
+	attacker.disable_attack(attack_name, "skip_one_turn")
 	await main.show_message(attack_name.to_upper() + " CAN'T BE USED NEXT TURN!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -7236,10 +7243,8 @@ func execute_flip_bonus_per_heads(attacker: card_object, defender: card_object, 
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	for i in range(flip_count):
-		var coin = await main.flip_coin(flip_count > 1, is_opponent)
-		if coin:
-			heads += 1
+	if flip_count > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+		heads += (await main.flip_coins_batch(flip_count, is_opponent)).count(true)
 	var dmg = base_damage + per_heads * heads
 	# ISSUE #385: a pure "X times the number of heads" attack (no base) shows one hit per head.
 	if base_damage <= 0 and main.attack_vfx != null: main.attack_vfx.set_pending_hits(attacker, heads)
@@ -7826,7 +7831,7 @@ func execute_bubbles(attacker: card_object, defender: card_object, is_opponent: 
 	if main._should_bail(): return
 	var coin = await main.flip_coin(false, is_opponent)
 	if not coin:
-		attacker.disabled_attacks[attack_name] = "skip_one_turn"
+		attacker.disable_attack(attack_name, "skip_one_turn")
 		await main.show_message("TAILS! " + attack_name.to_upper() + " CAN'T BE USED NEXT TURN!")
 		if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -8243,11 +8248,9 @@ func execute_tentacle_grip(attacker: card_object, is_opponent: bool) -> void:
 	if main._should_bail(): return
 
 	var heads_total = 0
-	for i in range(water_count):
-		var coin = await main.flip_coin(water_count > 1, is_opponent)
-		if main._should_bail(): return
-		if coin:
-			heads_total += 1
+	if water_count > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+		heads_total += (await main.flip_coins_batch(water_count, is_opponent)).count(true)
+	if main._should_bail(): return
 
 	if heads_total == 0:
 		await main.show_message("ALL TAILS — NO CARDS DRAWN!")
@@ -8343,10 +8346,9 @@ func execute_sharpshooter(attacker: card_object, is_opponent: bool) -> void:
 	if main._should_bail(): return
 
 	var heads = 0
-	for i in range(grass_count):
-		if await main.flip_coin(grass_count > 1, is_opponent):
-			heads += 1
-		if main._should_bail(): return
+	if grass_count > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+		heads += (await main.flip_coins_batch(grass_count, is_opponent)).count(true)
+	if main._should_bail(): return
 
 	var damage = heads * 10
 	if damage == 0:
@@ -10153,16 +10155,19 @@ func execute_neo1_leech_seed(attacker: card_object, defender: card_object, is_op
 		if main._should_bail(): return
 	# OLD ISSUE 312: "Unless ALL damage from this attack is prevented" — judged on damage actually done
 	final_d = attack_damage_dealt_so_far() - ls_before
-	await main.check_all_knockouts()
-	if main._should_bail(): return
+	# ISSUE #586: heal FIRST, straight after the hit - before the Knock Out (it used to wait for the KO sequence).
 	# MATCH EFFECTS: no_healing / healing_multiplier gate
 	var rule_heal = main.match_effects.modify_heal_amount(10, is_opponent)
 	if rule_heal > 0 and final_d > 0 and attacker.current_hp < attacker.get_max_hp():
+		print("ISSUE #586 FIX ACTIVE: Leech Seed (Jumpluff) heals before the Knock Out")
 		var actual_heal = min(rule_heal, attacker.get_max_hp() - attacker.current_hp)
 		attacker.current_hp = min(attacker.get_max_hp(), attacker.current_hp + rule_heal)
 		main.display_hp_circles_above_align(attacker, is_opponent)
+		SoundManagerScript.play_sfx(SoundManagerScript.SFX_heal_sound)
 		await main.show_message("LEECH SEED! " + attacker.metadata.get("name","").to_upper() + " HEALED " + str(actual_heal) + " HP!")
 		if main._should_bail(): return
+	await main.check_all_knockouts()
+	if main._should_bail(): return
 	print("ATTACK EXECUTED: Leech Seed")
 
 # FREEZE (neo1-44 Piloswine): 10 damage, flip — heads: defending can't attack next turn
@@ -10700,9 +10705,8 @@ func execute_neo2_hydrocutter(attacker: card_object, defender: card_object, is_o
 	# OLD ISSUE 325: ex2 Kabutops ex counts the AMOUNT of Energy (Double Colorless = 2); neo2 counts cards.
 	var flip_count = min(3, r4_energy_amount(attacker) if by_amount else attacker.attached_energies.size())
 	var heads = 0
-	for i in range(flip_count):
-		if await main.flip_coin(flip_count > 1, is_opponent):
-			heads += 1
+	if flip_count > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+		heads += (await main.flip_coins_batch(flip_count, is_opponent)).count(true)
 	if main._should_bail(): return
 	var total = heads * 40
 	await main.show_message("HYDROCUTTER! " + str(flip_count) + " FLIPS, " + str(heads) + " HEADS — " + str(total) + " DAMAGE!")
@@ -10882,13 +10886,14 @@ func execute_neo2_hyper_reverse(attacker: card_object, defender: card_object, is
 		await main.display_and_apply_attack_damage(attacker, defender, fd, result["modifiers"], is_opponent, base)
 		if main._should_bail(): return
 	fd = attack_damage_dealt_so_far() - hr_before   # OLD ISSUE 318: heal by the damage actually done
-	await main.check_all_knockouts()
-	if main._should_bail(): return
+	# ISSUE #586 (sibling): the heal comes straight after the hit, BEFORE the Knock Out.
 	if fd > 0:
 		await main.card_ops.heal_pokemon(attacker, fd, is_opponent)
 		if main._should_bail(): return
 		await main.show_message("HYPER REVERSE HEALED " + attacker.metadata.get("name","").to_upper() + " FOR " + str(fd) + " HP!")
 		if main._should_bail(): return
+	await main.check_all_knockouts()
+	if main._should_bail(): return
 	print("ATTACK EXECUTED: Hyper Reverse — ", fd, " damage/heal")
 
 # TRAMPLE (neo2-12/31 Tyranitar: 50+30; ecard3-24 Piloswine: 40+20): base damage to active + flip
@@ -11065,9 +11070,8 @@ func execute_neo2_spike_barrage(attacker: card_object, defender: card_object, is
 		if "Water" in main.get_energy_provided_by_card(e):
 			water_count += 1
 	var heads = 0
-	for i in range(water_count):
-		if await main.flip_coin(water_count > 1, is_opponent):
-			heads += 1
+	if water_count > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+		heads += (await main.flip_coins_batch(water_count, is_opponent)).count(true)
 	if main._should_bail(): return
 	var total = 20 + (heads * 20)
 	await main.show_message("SPIKE BARRAGE! " + str(water_count) + " WATER ENERGY — " + str(heads) + " HEADS — " + str(total) + " DAMAGE!")
@@ -11934,9 +11938,8 @@ func execute_neo3_black_fang(attacker: card_object, defender: card_object, is_op
 		print("ATTACK EXECUTED: Black Fang — 30 damage (no Darkness)")
 		return
 	var heads = 0
-	for i in range(darkness_count):
-		if await main.flip_coin(darkness_count > 1, is_opponent):
-			heads += 1
+	if darkness_count > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+		heads += (await main.flip_coins_batch(darkness_count, is_opponent)).count(true)
 	if main._should_bail(): return
 	var damage = 30 + heads * 10
 	await main.show_message("BLACK FANG! " + str(darkness_count) + " FLIPS, " + str(heads) + " HEADS — " + str(damage) + " DAMAGE!")
@@ -12113,9 +12116,8 @@ func execute_neo3_psychic_leaf(attacker: card_object, defender: card_object, is_
 	if await handle_attack_blind(attacker, is_opponent): return
 	var flip_count = defender.attached_energies.size() if defender != null else 0
 	var bonus = 0
-	for i in range(flip_count):
-		if await main.flip_coin(flip_count > 1, is_opponent):
-			bonus += 10
+	if flip_count > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+		bonus += (await main.flip_coins_batch(flip_count, is_opponent)).count(true) * 10
 	if main._should_bail(): return
 	var total = 10 + bonus
 	var types = attacker.metadata.get("types", ["Colorless"])
@@ -12127,9 +12129,7 @@ func execute_neo3_psychic_leaf(attacker: card_object, defender: card_object, is_
 		await main.display_and_apply_attack_damage(attacker, defender, fd, result["modifiers"], is_opponent, total)
 		if main._should_bail(): return
 	actual_damage = attack_damage_dealt_so_far() - pl_before   # OLD ISSUE 319: damage actually done
-	await main.check_all_knockouts()
-	if main._should_bail(): return
-	# Heal self equal to damage dealt
+	# ISSUE #586 (sibling): heal self equal to damage dealt, straight after the hit - BEFORE the Knock Out.
 	if actual_damage > 0 and attacker != null:
 		var healed = min(actual_damage, attacker.get_max_hp() - attacker.current_hp)
 		if healed > 0:
@@ -12137,6 +12137,8 @@ func execute_neo3_psychic_leaf(attacker: card_object, defender: card_object, is_
 			main.display_hp_circles_above_align(attacker, is_opponent)
 			await main.show_message("PSYCHIC LEAF! " + str(total) + " DAMAGE! HEALED " + str(healed) + " HP!")
 			if main._should_bail(): return
+	await main.check_all_knockouts()
+	if main._should_bail(): return
 	print("ATTACK EXECUTED: Psychic Leaf — ", total, " damage + self heal")
 
 # MEGA FLAME (neo3-17 Entei Rare): 50 + flip 2; each tails = discard 1 Fire from Entei if any
@@ -12641,7 +12643,7 @@ func execute_neo3_high_speed_charge(attacker: card_object, defender: card_object
 	if main._should_bail(): return
 	# OLD ISSUE 316: "can't use this attack during your next turn" — skip_one_turn survives the owner's next turn
 	# (end_of_turn was cleared the moment this turn ended).
-	attacker.disabled_attacks["High-Speed Charge"] = "skip_one_turn"
+	attacker.disable_attack("High-Speed Charge", "skip_one_turn")
 	await main.show_message("HIGH-SPEED CHARGE RECOIL! " + attacker.metadata.get("name","").to_upper() + " TAKES 30 DAMAGE AND CAN'T USE THIS ATTACK NEXT TURN!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -12704,7 +12706,7 @@ func execute_neo3_terrorize(attacker: card_object, defender: card_object, is_opp
 		chosen = await choose_attack_from_pool(def_attacks, false, Callable(), false)
 		if chosen.is_empty(): chosen = def_attacks[0]
 	# OLD ISSUE 316: keyed by the printed name (a lowercased key never matched, so nothing was disabled).
-	defender.disabled_attacks[chosen.get("name", "")] = "end_of_turn"
+	defender.disable_attack(chosen.get("name", ""), "end_of_turn")
 	await main.show_message("TERRORIZE! " + defender.metadata.get("name","").to_upper() + " CAN'T USE " + chosen.get("name","").to_upper() + " NEXT TURN!")
 	if main._should_bail(): return
 
@@ -12793,7 +12795,7 @@ func execute_neo3_leek_jab(attacker: card_object, defender: card_object, is_oppo
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	attacker.disabled_attacks["Leek Jab"] = "skip_one_turn"   # OLD ISSUE 316: survives the owner's next turn
+	attacker.disable_attack("Leek Jab", "skip_one_turn")   # OLD ISSUE 316: survives the owner's next turn
 	await main.show_message("LEEK JAB! CAN'T USE THIS ATTACK NEXT TURN!")
 	if main._should_bail(): return
 	print("ATTACK EXECUTED: Leek Jab — ", base_damage, " damage")
@@ -12808,9 +12810,8 @@ func execute_neo3_flock_attack(attacker: card_object, defender: card_object, is_
 		if "Murkrow" in bp.metadata.get("name",""):
 			murkrow_count += 1
 	var bonus = 0
-	for i in range(murkrow_count):
-		if await main.flip_coin(murkrow_count > 1, is_opponent):
-			bonus += 10
+	if murkrow_count > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+		bonus += (await main.flip_coins_batch(murkrow_count, is_opponent)).count(true) * 10
 	if main._should_bail(): return
 	var damage = 10 + bonus
 	await main.show_message("FLOCK ATTACK! " + str(murkrow_count) + " MURKROW, " + str(bonus/10 if murkrow_count > 0 else 0) + " HEADS — " + str(damage) + " DAMAGE!")
@@ -13595,10 +13596,9 @@ func execute_neo4_mountain_smasher(attacker: card_object, defender: card_object,
 		if main._should_bail(): return
 		return
 	var heads = 0
-	for i in range(fighting):
-		if await main.flip_coin(fighting > 1, is_opponent):
-			heads += 1
-		if main._should_bail(): return
+	if fighting > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+		heads += (await main.flip_coins_batch(fighting, is_opponent)).count(true)
+	if main._should_bail(): return
 	var dmg = heads * 20
 	await main.show_message("MOUNTAIN SMASHER! " + str(heads) + " HEADS — " + str(dmg) + " DAMAGE!")
 	if main._should_bail(): return
@@ -14293,7 +14293,7 @@ func execute_neo4_rock_tackle(attacker: card_object, defender: card_object, is_o
 	await _neo4_deal(attacker, defender, 40, is_opponent)
 	if main._should_bail(): return
 	await gym2_self_damage(attacker, is_opponent, 10)
-	attacker.disabled_attacks["Rock Tackle"] = "skip_one_turn"   # OLD ISSUE 316: lasts through the owner's next turn
+	attacker.disable_attack("Rock Tackle", "skip_one_turn")   # OLD ISSUE 316: lasts through the owner's next turn
 	await main.show_message("ROCK TACKLE! 10 RECOIL DAMAGE!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -15024,7 +15024,7 @@ func execute_neo4_giant_wave(attacker: card_object, defender: card_object, is_op
 	if main._should_bail(): return
 	# OLD ISSUE 316: "can't ATTACK during your next turn" — every attack, through the owner's next turn.
 	for ga in main.get_attacks_for_card(attacker):
-		attacker.disabled_attacks[ga.get("name", "")] = "skip_one_turn"
+		attacker.disable_attack(ga.get("name", ""), "skip_one_turn")
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 	print("ATTACK EXECUTED: Giant Wave")
@@ -15133,10 +15133,9 @@ func execute_neo4_miracle_leaf(attacker: card_object, defender: card_object, is_
 		return
 	var flips = defender.attached_energies.size()
 	var heads = 0
-	for i in range(flips):
-		if await main.flip_coin(flips > 1, is_opponent):
-			heads += 1
-		if main._should_bail(): return
+	if flips > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+		heads += (await main.flip_coins_batch(flips, is_opponent)).count(true)
+	if main._should_bail(): return
 	if heads >= 1:
 		var ml_allowed = ["Asleep", "Confused", "Poisoned"]
 		var status = await choose_special_condition(is_opponent, "MIRACLE LEAF!", r3_cpu_best_condition(defender, ml_allowed), ml_allowed)
@@ -15294,7 +15293,7 @@ func execute_neo4_crushing_earth(attacker: card_object, defender: card_object, i
 		await main.show_message("CRUSHING EARTH: TAILS — ATTACK DOES NOTHING!")
 		# OLD ISSUE 316: "Either way, Shining Steelix can't attack during your next turn" — every attack.
 		for ce in main.get_attacks_for_card(attacker):
-			attacker.disabled_attacks[ce.get("name", "")] = "skip_one_turn"
+			attacker.disable_attack(ce.get("name", ""), "skip_one_turn")
 		if main._should_bail(): return
 		return
 	await _neo4_deal(attacker, defender, 80, is_opponent)
@@ -15306,7 +15305,7 @@ func execute_neo4_crushing_earth(attacker: card_object, defender: card_object, i
 	main.display_pokemon(false)
 	main.display_pokemon(true)
 	for ce2 in main.get_attacks_for_card(attacker):
-		attacker.disabled_attacks[ce2.get("name", "")] = "skip_one_turn"
+		attacker.disable_attack(ce2.get("name", ""), "skip_one_turn")
 	await main.show_message("CRUSHING EARTH! HEADS! 80 + 10 TO EACH BENCHED!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -15355,10 +15354,9 @@ func execute_neo4_destructive_fire(attacker: card_object, defender: card_object,
 			fire.append(e)
 	var flips = fire.size()
 	var heads = 0
-	for i in range(flips):
-		if await main.flip_coin(flips > 1, is_opponent):
-			heads += 1
-		if main._should_bail(): return
+	if flips > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+		heads += (await main.flip_coins_batch(flips, is_opponent)).count(true)
+	if main._should_bail(): return
 	# Discard a Fire from self per head
 	for i in range(min(heads, fire.size())):
 		main.card_ops.discard_energy_from_pokemon(fire[i], is_opponent)
@@ -17490,7 +17488,7 @@ func execute_ecard2_rush(attacker: card_object, defender: card_object, is_oppone
 		await gym1_hit_active(attacker, defender, is_opponent, total)
 		if main._should_bail(): return
 	for atk_name in main.get_attacks_for_card(attacker):
-		attacker.disabled_attacks[atk_name.get("name","")] = "skip_one_turn"
+		attacker.disable_attack(atk_name.get("name",""), "skip_one_turn")
 	await main.show_message(attacker.metadata.get("name","").to_upper() + " CAN'T ATTACK NEXT TURN!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -17685,7 +17683,7 @@ func execute_ecard2_earth_rift(attacker: card_object, defender: card_object, is_
 	var coin = await main.flip_coin(false, is_opponent)
 	if main._should_bail(): return
 	if not coin:
-		attacker.disabled_attacks["Earth Rift"] = "skip_one_turn"
+		attacker.disable_attack("Earth Rift", "skip_one_turn")
 		await main.show_message("TAILS! EARTH RIFT CAN'T BE USED NEXT TURN!")
 		if main._should_bail(): return
 
@@ -18780,7 +18778,7 @@ func execute_ex1_critical_move(attacker: card_object, defender: card_object, is_
 	await gym1_hit_active(attacker, defender, is_opponent, 100)
 	if main._should_bail(): return
 	for atk_name in main.get_attacks_for_card(attacker):
-		attacker.disabled_attacks[atk_name.get("name","")] = "skip_one_turn"
+		attacker.disable_attack(atk_name.get("name",""), "skip_one_turn")
 	await main.show_message(attacker.metadata.get("name","").to_upper() + " CAN'T ATTACK NEXT TURN!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -19176,7 +19174,7 @@ func execute_ex1_slack_off(attacker: card_object, is_opponent: bool) -> void:
 	await main.card_ops.heal_pokemon(attacker, attacker.get_max_hp(), is_opponent)
 	if main._should_bail(): return
 	for atk_name in main.get_attacks_for_card(attacker):
-		attacker.disabled_attacks[atk_name.get("name","")] = "skip_one_turn"
+		attacker.disable_attack(atk_name.get("name",""), "skip_one_turn")
 	await main.show_message(attacker.metadata.get("name","").to_upper() + " CAN'T ATTACK NEXT TURN!")
 	if main._should_bail(): return
 	print("ATTACK EXECUTED: Slack Off")
@@ -19676,10 +19674,9 @@ func execute_ex2_max_bubbles(attacker: card_object, defender: card_object, is_op
 	for p in main.card_ops.get_active_pokemon(is_opponent):
 		energy_count += p.attached_energies.size()
 	var heads = 0
-	for i in range(energy_count):
-		if await main.flip_coin(energy_count > 1, is_opponent):
-			heads += 1
-		if main._should_bail(): return 0
+	if energy_count > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+		heads += (await main.flip_coins_batch(energy_count, is_opponent)).count(true)
+	if main._should_bail(): return 0
 	var dmg = 30 * heads
 	await main.show_message("MAX BUBBLES! " + str(heads) + " HEADS — " + str(dmg) + " DAMAGE!")
 	if main._should_bail(): return dmg
@@ -20137,7 +20134,7 @@ func execute_ex2_lazy_punch(attacker: card_object, is_opponent: bool, defender: 
 		if main._should_bail(): return
 		if not _ko_alive(attacker): return
 	for atk in main.get_attacks_for_card(attacker):
-		attacker.disabled_attacks[atk.get("name","")] = "skip_one_turn"
+		attacker.disable_attack(atk.get("name",""), "skip_one_turn")
 	await main.show_message(attacker.metadata.get("name","").to_upper() + " CAN'T ATTACK NEXT TURN!")
 	if main._should_bail(): return
 
@@ -21615,7 +21612,7 @@ func execute_ex4_self_lock_all(attacker: card_object, defender: card_object, is_
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
 	for atk_name in main.get_attacks_for_card(attacker):
-		attacker.disabled_attacks[atk_name.get("name","")] = "skip_one_turn"
+		attacker.disable_attack(atk_name.get("name",""), "skip_one_turn")
 	await main.show_message(attacker.metadata.get("name","").to_upper() + " CAN'T ATTACK NEXT TURN!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -21627,7 +21624,7 @@ func execute_ex4_self_lock_one(attacker: card_object, defender: card_object, is_
 	if await handle_attack_blind(attacker, is_opponent): return
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
-	attacker.disabled_attacks[attack_name] = "skip_one_turn"
+	attacker.disable_attack(attack_name, "skip_one_turn")
 	await main.show_message(attacker.metadata.get("name","").to_upper() + " CAN'T USE " + attack_name.to_upper() + " NEXT TURN!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -22877,7 +22874,7 @@ func execute_ex5_sheer_cold(attacker: card_object, defender: card_object, is_opp
 	if main._should_bail(): return
 	if coin and defender != null and defender.current_hp > 0:
 		for atk in main.get_attacks_for_card(defender):
-			defender.disabled_attacks[atk.get("name","")] = "skip_one_turn"
+			defender.disable_attack(atk.get("name",""), "skip_one_turn")
 		await main.show_message("SHEER COLD! THE DEFENDING POKEMON CAN'T ATTACK NEXT TURN!")
 		if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -24066,7 +24063,7 @@ func execute_ex6_conditional_poison(attacker: card_object, defender: card_object
 func execute_ex6_bound_crush(attacker: card_object, defender: card_object, is_opponent: bool, dmg: int) -> void:
 	await execute_ex3_choose_snipe(attacker, is_opponent, dmg, false)
 	if main._should_bail(): return
-	attacker.disabled_attacks["Bound Crush"] = "skip_one_turn"
+	attacker.disable_attack("Bound Crush", "skip_one_turn")
 	await main.show_message(attacker.metadata.get("name","").to_upper() + " CAN'T USE BOUND CRUSH NEXT TURN!")
 	if main._should_bail(): return
 
@@ -25197,7 +25194,7 @@ func execute_ex7_thunder_slash(attacker: card_object, defender: card_object, is_
 		main.card_ops.apply_status(defender, "Paralyzed", not is_opponent)
 		await main.show_message("THE DEFENDING BASIC POKÉMON IS NOW PARALYZED!")
 		if main._should_bail(): return
-	attacker.disabled_attacks["Thunder Slash"] = "skip_one_turn"
+	attacker.disable_attack("Thunder Slash", "skip_one_turn")
 	await main.check_all_knockouts()
 
 # NIGHT AMBUSH (ex7-34 Dark Golbat): 30 to 1 of the opponent's Pokémon (no W/R for Bench); the attacker
@@ -25208,7 +25205,7 @@ func execute_ex7_night_ambush(attacker: card_object, is_opponent: bool, dmg: int
 	await execute_ex3_choose_snipe(attacker, is_opponent, dmg, false)
 	if main._should_bail(): return
 	for at in main.get_attacks_for_card(attacker):
-		attacker.disabled_attacks[at.get("name","")] = "skip_one_turn"
+		attacker.disable_attack(at.get("name",""), "skip_one_turn")
 	await main.show_message(attacker.metadata.get("name","").to_upper() + " CAN'T ATTACK NEXT TURN!")
 	if main._should_bail(): return
 
@@ -29180,7 +29177,7 @@ func execute_ex11_disable(attacker: card_object, defender: card_object, is_oppon
 	# Disable isn't a copy — every attack stays selectable, including copy attacks (see ISSUE #14).
 	var chosen = await choose_attack_from_pool(atks, is_opponent, cpu_rank, false)
 	if chosen == null or chosen.is_empty(): return
-	defender.disabled_attacks[chosen.get("name","")] = "skip_one_turn"
+	defender.disable_attack(chosen.get("name",""), "skip_one_turn")
 	await main.show_message(defender.metadata.get("name","").to_upper() + "'S " + chosen.get("name","").to_upper() + " IS DISABLED NEXT TURN!")
 	if main._should_bail(): return
 
@@ -32562,7 +32559,7 @@ func execute_pop_hard_plant(attacker: card_object, defender: card_object, is_opp
 	if await handle_attack_blind(attacker, is_opponent): return
 	await gym1_hit_active(attacker, defender, is_opponent, base)
 	if main._should_bail(): return
-	attacker.disabled_attacks["Hard Plant"] = "skip_one_turn"
+	attacker.disable_attack("Hard Plant", "skip_one_turn")
 	await main.show_message(attacker.metadata.get("name","").to_upper() + " CAN'T USE HARD PLANT NEXT TURN!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -34350,7 +34347,7 @@ func r4_slashing_strike_flip(atk, a, d, opp) -> int:
 	await gym1_hit_active(a, d, opp, b)
 	if main._should_bail(): return b
 	if not await main.flip_coin(false, opp):
-		a.disabled_attacks[atk.get("name", "Slashing Strike")] = "skip_one_turn"
+		a.disable_attack(atk.get("name", "Slashing Strike"), "skip_one_turn")
 		await main.show_message("TAILS! " + a.metadata.get("name", "").to_upper() + " CAN'T USE SLASHING STRIKE NEXT TURN!")
 	else:
 		await main.show_message("HEADS! SLASHING STRIKE CAN BE USED AGAIN!")

@@ -364,6 +364,10 @@ static func page_step(event: InputEvent) -> int:
 # reveal), Alt (Alt + click), the other modifiers, Caps Lock (log), Escape (pause) and Delete
 # (debug menu). Pressing one never switches InputDevice to the keyboard, so no cursor ring
 # appears and nothing gets "selected" by the keyboard cursor.
+## ISSUE #607: the device id Touch_Gestures stamps on the keys it presses for a finger (held Space for the bait
+## cards / bug net, Ctrl for crouch, arrows for the bait slide). InputDevice ignores them - a finger is not a keyboard.
+const TOUCH_KEY_DEVICE := 607
+
 const MOUSE_COMPANION_KEYS: Array[int] = [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META, KEY_CAPSLOCK, KEY_ESCAPE, KEY_DELETE]
 
 static func is_mouse_companion_key(event: InputEventKey) -> bool:

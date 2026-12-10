@@ -87,6 +87,7 @@ func _ready() -> void:
 	monitoring = false
 	monitorable = false
 	_player = get_parent().get_node_or_null("Player") as Node2D
+	add_to_group("fishing_zone")   # ISSUE #607: Touch_Gestures' long press finds the water through this
 
 
 # ============================================================
@@ -270,6 +271,11 @@ func _open_bait_cards() -> void:
 	_bait_cards = EvolutionChooser.open_free(parent, views,
 			UIKit.screen_size().y * BAIT_CARDS_BOTTOM, BAIT_CARDS_GLOW, start)
 	_bait_cards.click_accepts = false
+
+
+## ISSUE #607: the bait cards are up (Touch_Gestures turns the held finger's slide into Left / Right).
+func bait_cards_open() -> bool:
+	return _press_dir != "" and _bait_cards != null and is_instance_valid(_bait_cards)
 
 
 func _close_bait_cards() -> void:

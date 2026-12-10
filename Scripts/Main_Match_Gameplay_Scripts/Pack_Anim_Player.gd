@@ -220,6 +220,7 @@ class _Run extends RefCounted:
 	var no_planes := false
 	var no_alpha := false
 	var hue := 0.0
+	var all_front := false   # ISSUE #597: every cell over the cards
 
 
 ## Plays `a` laid out in `g`. opts: on_impact (Callable, fired once at the impact frame); only_target (bench hits:
@@ -239,6 +240,7 @@ func play(a: Dictionary, g: Dictionary, opts: Dictionary = {}) -> void:
 	r.fps = _fps(a)
 	r.only_target = bool(opts.get("only_target", false))
 	r.no_planes = r.only_target or bool(opts.get("no_planes", false))
+	r.all_front = bool(opts.get("all_front", false))
 	# The Common: animations (Special Conditions, heal...) often leave the battler "invisible": only the moves
 	# (Fly, Dig, Phantom Force...) may hide a card.
 	r.no_alpha = str(a.get("name", "")).begins_with("Common:")
@@ -264,10 +266,14 @@ func play(a: Dictionary, g: Dictionary, opts: Dictionary = {}) -> void:
 		var user: card_object = opts.get("user", null)
 		var target: card_object = opts.get("target", null)
 		var hold: Callable = opts.get("target_hold", Callable())
-		if user != null:
-			_body(user, r, total, "u", ED_USER, Callable())
-		if target != null and target != user:
-			_body(target, r, total, "t", ED_TARGET, hold)
+		if bool(opts.get("self_t", false)) and user != null:
+			# ISSUE #582: a self move keyed to the target cell - that motion is the USER's; the target stays put.
+			_body(user, r, total, "t", ED_TARGET, Callable())
+		else:
+			if user != null:
+				_body(user, r, total, "u", ED_USER, Callable())
+			if target != null and target != user:
+				_body(target, r, total, "t", ED_TARGET, hold)
 	var tw := create_tween()
 	tw.tween_method(func(f: float) -> void:
 		var i := mini(int(f), frames.size() - 1)
@@ -377,7 +383,7 @@ func _apply(r: _Run, spr: Sprite2D, c: Array, tex: Texture2D) -> void:
 	spr.flip_h = (int(c[6]) != 0) != flip
 	spr.modulate = Color(1, 1, 1, float(c[9]) / 255.0)
 	var prio := int(c[10])
-	spr.z_index = Z_BEHIND if prio == 0 or prio == 2 else Z_FRONT
+	spr.z_index = Z_FRONT if r.all_front else (Z_BEHIND if prio == 0 or prio == 2 else Z_FRONT)
 	spr.visible = true
 	_material(r, spr, int(c[7]), c[11], c[12])
 

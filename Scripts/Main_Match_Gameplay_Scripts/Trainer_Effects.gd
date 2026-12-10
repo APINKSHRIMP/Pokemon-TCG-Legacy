@@ -80,7 +80,10 @@ func effect_ex9_mr_stones_project(is_opponent: bool) -> void:
 	if not from_discard:
 		var found = await main.card_ops.search_deck_to_hand(is_opponent, energy_filter, "MR. STONE'S PROJECT: CHOOSE UP TO 2 BASIC ENERGY", 2)
 		if main._should_bail(): return
-		await main.show_message("MR. STONE'S PROJECT! ADDED " + str(found.size()) + " ENERGY TO HAND!" if found.size() > 0 else "NO BASIC ENERGY IN DECK!")
+		if found.is_empty():   # ISSUE #592: nothing fits - the deck is still shown (the card is used)
+			await main.card_ops.reveal_nothing_fits(is_opponent, (main.opponent_deck if is_opponent else main.player_deck), "NO BASIC ENERGY IN DECK!")
+		else:
+			await main.show_message("MR. STONE'S PROJECT! ADDED " + str(found.size()) + " ENERGY TO HAND!")
 		if main._should_bail(): return
 	else:
 		var discard = main.opponent_discard_pile if is_opponent else main.player_discard_pile
@@ -120,7 +123,10 @@ func effect_ex9_scott(is_opponent: bool) -> void:
 		return "Supporter" in st or "Stadium" in st
 	var found = await main.card_ops.search_deck_to_hand(is_opponent, filter_fn, "SCOTT: CHOOSE UP TO 3 SUPPORTER/STADIUM CARDS", 3)
 	if main._should_bail(): return
-	await main.show_message("SCOTT! ADDED " + str(found.size()) + " CARD(S) TO HAND!" if found.size() > 0 else "NO SUPPORTER/STADIUM CARDS IN DECK!")
+	if found.is_empty():   # ISSUE #592: nothing fits - the deck is still shown (the card is used)
+		await main.card_ops.reveal_nothing_fits(is_opponent, (main.opponent_deck if is_opponent else main.player_deck), "NO SUPPORTER/STADIUM CARDS IN DECK!")
+	else:
+		await main.show_message("SCOTT! ADDED " + str(found.size()) + " CARD(S) TO HAND!")
 	if main._should_bail(): return
 	print("TRAINER: Scott — found ", found.size())
 
@@ -455,12 +461,8 @@ func _register_ex4_validations() -> void:
 			var act = main.opponent_active_pokemon if opp else main.player_active_pokemon
 			if act == null or not (act in main.get_pokemon_that_may_evolve_now(opp)):
 				return "Your Active Pokémon can't evolve this turn!"
-			# ISSUE #507: with nothing in the deck that evolves from the Active the card does nothing at
-			# all, so it can't be played (the player lost a Supporter on a Sharpedo).
-			var deck = main.opponent_deck if opp else main.player_deck
-			if not deck.any(func(x): return x.metadata.get("supertype", "") == "Pokémon" and main.can_evolve_from(x, act)):
-				print("ISSUE #507 FIX ACTIVE: Wally's Training refused — no Evolution for ", act.metadata.get("name", ""), " in deck")
-				return "No card in your deck evolves from your Active Pokémon!"
+			# ISSUE #507/#592 (retest): NO deck peek here - the deck is hidden. With nothing in it that evolves from the
+			# Active the card is still played and used: the deck is shown, nothing can be picked (effect_ex2_wallys_training).
 			return ""
 	for sid in ["ex4-69", "ex4-70"]:
 		_validator_dispatch[sid] = func(c, opp):
@@ -574,8 +576,7 @@ func _register_base_validations() -> void:
 		var hand = main.opponent_hand if opp else main.player_hand
 		var deck = main.opponent_deck if opp else main.player_deck
 		if hand.filter(func(x): return x != c and x.metadata.get("supertype","").to_lower() == "pokémon").is_empty(): return "No Pokemon in hand to trade!"
-		if deck.filter(func(x): return x.metadata.get("supertype","").to_lower() == "pokémon").is_empty(): return "No Pokemon in deck to trade for!"
-		return ""
+		return ""   # ISSUE #592: no deck peek (hidden) - an empty search is shown inside the effect
 
 	# OLD ISSUE 309: "Look at your opponent's hand. IF he or she has any Trainer cards..." — playable even when
 	# there are none (you still get to look); the validator used to read the hidden hand and refuse.
@@ -584,11 +585,7 @@ func _register_base_validations() -> void:
 	_validator_dispatch["base5-16"] = fn_rsa_v;  _validator_dispatch["base5-72"] = fn_rsa_v
 
 	_validator_dispatch["base5-73"] = func(c, opp):  # The Boss's Way
-		var deck = main.opponent_deck if opp else main.player_deck
-		for x in deck:
-			var st = x.metadata.get("subtypes",[])
-			if x.metadata.get("name","").begins_with("Dark ") and x.metadata.get("supertype","") == "Pokémon" and ("Stage 1" in st or "Stage 2" in st): return ""
-		return "No Dark evolution cards in deck!"
+		return ""   # ISSUE #592: no deck peek (hidden) - an empty search is shown inside the effect
 
 	_validator_dispatch["base5-76"] = func(c, opp):  # Imposter Oak's Revenge
 		var others = (main.opponent_hand if opp else main.player_hand).filter(func(x): return x != c)
@@ -632,14 +629,13 @@ func _register_gym1_validations() -> void:
 		return "" if hand.filter(func(x): return x != c).is_empty() else "You may only play this when no other cards are in hand!"
 
 	_validator_dispatch["gym1-106"] = func(c, opp):  # Brock's Training Method
-		var deck = main.opponent_deck if opp else main.player_deck
-		return "" if deck.any(func(x): return x.metadata.get("supertype","") == "Pokémon" and "Brock" in x.metadata.get("name","")) else "No Brock Pokemon in deck!"
+		return ""   # ISSUE #592: no deck peek (hidden) - an empty search is shown inside the effect
 
 	_validator_dispatch["gym1-109"] = func(c, opp):  # Erika's Maids
 		var hand = main.opponent_hand if opp else main.player_hand
 		var deck = main.opponent_deck if opp else main.player_deck
 		if hand.filter(func(x): return x != c).size() < 2: return "Need at least 2 other cards to discard!"
-		return "" if deck.any(func(x): return x.metadata.get("supertype","") == "Pokémon" and "Erika" in x.metadata.get("name","")) else "No Erika Pokemon in deck!"
+		return ""   # ISSUE #592: no deck peek (hidden) - an empty search is shown inside the effect
 
 	_validator_dispatch["gym1-110"] = func(c, opp):  # Erika's Perfume
 		var opp_hand = main.player_hand if opp else main.opponent_hand
@@ -650,7 +646,7 @@ func _register_gym1_validations() -> void:
 		var deck = main.opponent_deck if opp else main.player_deck
 		for x in hand:
 			if x != c and main.is_basic_pokemon(x): return "You can't play this with a Basic Pokemon in hand!"
-		return "" if deck.any(func(x): return main.is_basic_pokemon(x)) else "No Basic Pokemon in deck!"
+		return ""   # ISSUE #592: no deck peek (hidden) - an empty search is shown inside the effect
 
 	_validator_dispatch["gym1-113"] = func(c, opp): return ""  # Minion — always playable
 
@@ -758,7 +754,7 @@ func _register_gym2_validations() -> void:
 		var hand = main.opponent_hand if opp else main.player_hand
 		var deck = main.opponent_deck if opp else main.player_deck
 		if hand.filter(func(x): return x != c).is_empty(): return "Need at least 1 other card to discard!"
-		return "" if deck.any(func(x): return x.metadata.get("supertype","") == "Energy" and x.metadata.get("name","") == "Water Energy") else "No Water Energy in deck!"
+		return ""   # ISSUE #592: no deck peek (hidden) - an empty search is shown inside the effect
 
 	_validator_dispatch["gym2-121"] = func(c, opp):  # Sabrina's Psychic Control
 		var opp_discard = main.player_discard_pile if opp else main.opponent_discard_pile
@@ -774,17 +770,35 @@ func _register_gym2_validations() -> void:
 		return "" if (main.player_bench.size() > 0 or main.opponent_bench.size() > 0) else "Neither player has benched Pokemon!"
 
 # Trainer lock flags (Psyduck Headache)
-var player_trainer_locked: bool = false
-var opponent_trainer_locked: bool = false
+var player_trainer_locked: bool = false:
+	set(x):
+		player_trainer_locked = x
+		if x and main != null: main.note_side_cause("player_trainer_locked")   # ISSUE #590
+var opponent_trainer_locked: bool = false:
+	set(x):
+		opponent_trainer_locked = x
+		if x and main != null: main.note_side_cause("opponent_trainer_locked")   # ISSUE #590
 # OLD ISSUE 309: extra END-OF-OWN-TURN boundaries a lock survives. 0 = lifts at the end of the locked side's
 # next/current turn (Headache, High Voltage, "no more Trainers this turn"); 1 = Rocket's Secret Experiment
 # ("until the end of your NEXT turn", set during your own turn).
 var player_trainer_lock_extra_turns: int = 0
 var opponent_trainer_lock_extra_turns: int = 0
-var player_supporter_locked: bool = false   # ecard2 Addictive Pollen (Vileplume) — no Supporter cards this turn
-var opponent_supporter_locked: bool = false
-var player_trainer_except_supporter_locked: bool = false   # ex8 Disconnect (Manectric ex) — no non-Supporter Trainers this turn
-var opponent_trainer_except_supporter_locked: bool = false
+var player_supporter_locked: bool = false:   # ecard2 Addictive Pollen (Vileplume) — no Supporter cards this turn
+	set(x):
+		player_supporter_locked = x
+		if x and main != null: main.note_side_cause("player_supporter_locked")   # ISSUE #590
+var opponent_supporter_locked: bool = false:
+	set(x):
+		opponent_supporter_locked = x
+		if x and main != null: main.note_side_cause("opponent_supporter_locked")   # ISSUE #590
+var player_trainer_except_supporter_locked: bool = false:   # ex8 Disconnect (Manectric ex) — no non-Supporter Trainers this turn
+	set(x):
+		player_trainer_except_supporter_locked = x
+		if x and main != null: main.note_side_cause("player_trainer_except_supporter_locked")   # ISSUE #590
+var opponent_trainer_except_supporter_locked: bool = false:
+	set(x):
+		opponent_trainer_except_supporter_locked = x
+		if x and main != null: main.note_side_cause("opponent_trainer_except_supporter_locked")   # ISSUE #590
 
 # EX1+: real TCG rule — only 1 Supporter card per turn. Retroactively covers every existing
 # Supporter (ecard1-3 onward); reset at the start of each side's own turn.
@@ -1268,23 +1282,24 @@ func validate_trainer_can_be_played(card: card_object, is_opponent: bool) -> Str
 func play_trainer_card(card: card_object, is_opponent: bool) -> void:
 	if GameState.autotest != null: GameState.autotest.note("trainer", card.uid, card.metadata.get("name", ""), is_opponent)
 	# Check trainer lock (Psyduck Headache)
+	# ISSUE #590 (user): every lock message names the card / effect that set it.
 	if is_opponent and opponent_trainer_locked:
-		await main.show_message("TRAINER CARDS ARE LOCKED THIS TURN!")
+		await main.show_message(("You can't play Trainer cards this turn" + main.side_due_to("opponent_trainer_locked") + "!").to_upper())
 		if main._should_bail(): return
 		return
 	if not is_opponent and player_trainer_locked:
-		await main.show_message("TRAINER CARDS ARE LOCKED THIS TURN!")
+		await main.show_message(("You can't play Trainer cards this turn" + main.side_due_to("player_trainer_locked") + "!").to_upper())
 		if main._should_bail(): return
 		return
 	# ecard2 Addictive Pollen: blocks Supporter cards specifically, for one turn
 	if "Supporter" in card.metadata.get("subtypes", []):
 		if (is_opponent and opponent_supporter_locked) or (not is_opponent and player_supporter_locked):
-			await main.show_message("ADDICTIVE POLLEN: SUPPORTER CARDS ARE LOCKED THIS TURN!")
+			await main.show_message(("You can't play Supporter cards this turn" + main.side_due_to("opponent_supporter_locked" if is_opponent else "player_supporter_locked") + "!").to_upper())
 			if main._should_bail(): return
 			return
 		# ex2 Primal Veil (Armaldo): while an Armaldo is Active, NO player can play Supporters
 		if main.powers_and_bodies.is_ex2_primal_veil_active():
-			await main.show_message("PRIMAL VEIL: NO PLAYER CAN PLAY SUPPORTER CARDS!")
+			await main.show_message(("No player can play Supporter cards due to " + main.powers_and_bodies.lock_cause_text(["Primal Veil"], [], "Armaldo's Primal Veil") + "!").to_upper())
 			if main._should_bail(): return
 			return
 		# EX1+: only 1 Supporter card per turn
@@ -1295,25 +1310,25 @@ func play_trainer_card(card: card_object, is_opponent: bool) -> void:
 
 	# ex2 Primal Lock (Aerodactyl ex): the opponent can't play Pokémon Tool cards
 	if "Pokémon Tool" in card.metadata.get("subtypes", []) and main.powers_and_bodies.is_ex2_primal_lock_blocking(is_opponent):
-		await main.show_message("PRIMAL LOCK: YOU CAN'T PLAY POKÉMON TOOL CARDS!")
+		await main.show_message(("You can't play Pokémon Tool cards due to " + main.powers_and_bodies.lock_cause_text(["Primal Lock"], [], "Aerodactyl ex's Primal Lock") + "!").to_upper())
 		if main._should_bail(): return
 		return
 
 	# ex5 Block Dust (Vileplume ex ex5-100): opponent can't play non-Supporter Trainer cards
 	if "Supporter" not in card.metadata.get("subtypes", []) and main.powers_and_bodies.is_ex5_block_dust_blocking(is_opponent):
-		await main.show_message("BLOCK DUST: YOU CAN'T PLAY TRAINER CARDS (EXCEPT SUPPORTERS)!")
+		await main.show_message(("You can't play Trainer cards (except Supporters) due to " + main.powers_and_bodies.lock_cause_text(["Block Dust"], [], "Vileplume ex's Block Dust") + "!").to_upper())
 		if main._should_bail(): return
 		return
 
 	# ex8 Commanding Aura (Hariyama ex ex8-100): opponent can't play Stadium cards
 	if "Stadium" in card.metadata.get("subtypes", []) and main.powers_and_bodies.is_ex8_commanding_aura_active(is_opponent):
-		await main.show_message("COMMANDING AURA: YOU CAN'T PLAY STADIUM CARDS!")
+		await main.show_message(("You can't play Stadium cards due to " + main.powers_and_bodies.lock_cause_text(["Commanding Aura"], [], "Hariyama ex's Commanding Aura") + "!").to_upper())
 		if main._should_bail(): return
 		return
 
 	# ex8 Disconnect (Manectric ex ex8-101): non-Supporter Trainer lock for one turn
 	if "Supporter" not in card.metadata.get("subtypes", []) and ((is_opponent and opponent_trainer_except_supporter_locked) or (not is_opponent and player_trainer_except_supporter_locked)):
-		await main.show_message("DISCONNECT: YOU CAN'T PLAY TRAINER CARDS (EXCEPT SUPPORTERS) THIS TURN!")
+		await main.show_message(("You can't play Trainer cards (except Supporters) this turn" + main.side_due_to("opponent_trainer_except_supporter_locked" if is_opponent else "player_trainer_except_supporter_locked") + "!").to_upper())
 		if main._should_bail(): return
 		return
 
@@ -1321,6 +1336,7 @@ func play_trainer_card(card: card_object, is_opponent: bool) -> void:
 	var discard = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	var who = "Opponent" if is_opponent else "You"
 	var card_name = card.metadata.get("name", "Unknown")
+	card_object.set_source(String(card_name), -1)   # ISSUE #590: a lock this Trainer sets names it
 	# TRAINER UNDO: the player may take this card back (see main.trainer_undo_open). Where it sat in
 	# the hand, and the coin count, so "You played X!" can tell whether anything happened first.
 	var can_undo: bool = not is_opponent and GameState.autotest == null
@@ -2559,9 +2575,16 @@ func effect_pokemon_trader(played_card: card_object, is_opponent: bool) -> void:
 		if card.metadata.get("supertype", "").to_lower() == "pokémon":
 			pokemon_in_deck.append(card)
 	
-	if pokemon_in_hand.size() == 0 or pokemon_in_deck.size() == 0:
+	if pokemon_in_hand.size() == 0:
 		await main.show_message("Cannot trade - need Pokemon in both hand and deck!")
 		if main._should_bail(): return
+		return
+	if pokemon_in_deck.size() == 0:
+		# ISSUE #592: the deck is hidden - the card is played, the deck is shown, nothing can be traded for.
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "Pokémon Trader: no Pokémon in your deck to trade for")
+		if main._should_bail(): return
+		deck.shuffle()
+		main.update_deck_icon(is_opponent)
 		return
 	
 	if is_opponent:
@@ -3596,7 +3619,7 @@ func effect_poke_ball(is_opponent: bool) -> void:
 				matching.append(card)
 	
 	if matching.size() == 0:
-		await main.show_message("NO POKEMON FOUND IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "NO POKEMON FOUND IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		deck.shuffle()
 		return
@@ -3765,7 +3788,7 @@ func effect_energy_search(is_opponent: bool) -> void:
 				basic_energies.append(card)
 	
 	if basic_energies.size() == 0:
-		await main.show_message("NO BASIC ENERGY IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "NO BASIC ENERGY IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		deck.shuffle()
 		return
@@ -3980,7 +4003,7 @@ func effect_the_boss_way(is_opponent: bool) -> void:
 				dark_evolutions.append(card)
 	
 	if dark_evolutions.size() == 0:
-		await main.show_message("NO DARK EVOLUTION CARDS IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "NO DARK EVOLUTION CARDS IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		deck.shuffle()
 		return
@@ -4120,9 +4143,10 @@ func effect_digger(is_opponent: bool) -> void:
 				# ISSUE #405: the hit is shown on the card, and the message names whose Active took it from the
 				# PLAYER's point of view - "YOUR" used to mean "the card player's", so the CPU's Digger read as
 				# damage to the player's Active that never appeared.
-				SoundManagerScript.play_sfx(SoundManagerScript.SFX_damage_sound)
-				if main.card_fx != null:
-					main.card_fx.shake(target)
+				# ISSUE #596: ONE sound + shake (+ the -10HP label) through the shared HP feedback - playing them here as
+				# well left the change "unannounced", so the HP watcher played a second sound + shake.
+				main._announce_hp_change(target, 10, target_is_opp)
+				print("ISSUE #596 FIX ACTIVE: Digger hit announced once")
 				var owner = "THE OPPONENT'S " if target_is_opp else "YOUR "
 				await main.show_message("TAILS! 10 DAMAGE TO " + owner + target.metadata.get("name", "").to_upper() + "!")
 				if main._should_bail(): return
@@ -4813,6 +4837,28 @@ func prompt_option_buttons(message: String, labels: Array, back_index: int = -1)
 	if main._should_bail():
 		return -1
 	var strs: Array = labels.map(func(l): return str(l))
+	# ISSUE #595 (user): a choice between Energy TYPES is the Energy icon picker (one other button - "Don't change" -
+	# rides along under the icons).
+	var type_names := ["Grass", "Fire", "Water", "Lightning", "Psychic", "Fighting", "Darkness", "Metal", "Colorless"]
+	var ty: Array = []
+	var other: Array = []
+	for i in strs.size():
+		var nm: String = String(strs[i]).capitalize()
+		if nm in type_names:
+			ty.append(nm)
+		else:
+			other.append(i)
+	if ty.size() >= 2 and other.size() <= 1:
+		var extra: String = UITheme.normal_case(strs[other[0]]) if other.size() == 1 else ""
+		var got: String = await main.pick_energy_type(ty, UITheme.normal_case(message), "", false, extra)
+		if got == "":
+			return back_index
+		if extra != "" and got == extra:
+			return int(other[0])
+		for i in strs.size():
+			if String(strs[i]).capitalize() == got:
+				return i
+		return back_index
 	return await main.pick_option(message, strs, back_index)
 
 # OLD ISSUE 308: "draw up to N" for either side. Player picks 0..max_n from buttons; the CPU draws as many as
@@ -5111,7 +5157,7 @@ func gym1_search_deck_by_name_substring(is_opponent: bool, substr: String, heade
 			candidates.append(c)
 
 	if candidates.size() == 0:
-		await main.show_message("NO MATCHING POKEMON IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "NO MATCHING POKEMON IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		deck.shuffle()
 		return
@@ -5240,7 +5286,7 @@ func gym1_effect_good_manners(is_opponent: bool) -> void:
 		if main.is_basic_pokemon(c):
 			basics.append(c)
 	if basics.size() == 0:
-		await main.show_message("NO BASICS IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "NO BASICS IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		deck.shuffle()
 		return
@@ -5747,6 +5793,7 @@ func resolve_stadium_trainer(card: card_object, is_opponent: bool) -> void:
 	card.current_location = "stadium"
 	main.current_stadium_card = card
 	main.current_stadium_owner_is_opponent = is_opponent
+	main.reset_stadium_turn_flags()   # ISSUE #579/#580: the new Stadium can be used this turn
 	display_stadium_card()
 	# Rocket's Hideout (neo3): +20 max HP for Dark-named pokemon while in play
 	main.powers_and_bodies.refresh_rockets_hideout_hp()
@@ -6725,6 +6772,8 @@ func gym2_effect_mistys_tears(played_card: card_object, is_opponent: bool) -> vo
 		if c.metadata.get("supertype", "") == "Energy" and c.metadata.get("name", "") == "Water Energy":
 			waters.append(c)
 	if waters.size() == 0:
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "Misty's Tears: no Water Energy in your deck")   # ISSUE #592
+		if main._should_bail(): return
 		deck.shuffle()
 		return
 	var picks: Array = []
@@ -8082,7 +8131,7 @@ func effect_neo2_ruin_wall(is_opponent: bool) -> void:
 	var found = await main.card_ops.search_deck_to_hand(is_opponent, func(c): return "Unown" in c.metadata.get("name","") and main.is_basic_pokemon(c), "RUIN WALL: CHOOSE AN UNOWN FROM DECK", 1)
 	if main._should_bail(): return
 	if found.is_empty():
-		await main.show_message("RUIN WALL: NO UNOWN FOUND IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, (main.opponent_deck if is_opponent else main.player_deck), "RUIN WALL: NO UNOWN FOUND IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		return
 	var unown = found[0]
@@ -9199,7 +9248,7 @@ func effect_ecard1_professor_elms_training_method(is_opponent: bool) -> void:
 	var found = await main.card_ops.search_deck_to_hand(is_opponent, filter_fn, "PROFESSOR ELM'S TRAINING METHOD: CHOOSE AN EVOLUTION CARD", 1)
 	if main._should_bail(): return
 	if found.is_empty():
-		await main.show_message("NO EVOLUTION CARDS IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, (main.opponent_deck if is_opponent else main.player_deck), "NO EVOLUTION CARDS IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		return
 	await main.show_message("ADDED " + found[0].metadata.get("name","").to_upper() + " TO HAND!")
@@ -9327,7 +9376,7 @@ func apricorn_forest_activate(is_opponent: bool) -> void:
 	var deck = main.opponent_deck if is_opponent else main.player_deck
 	var candidates = deck.filter(func(c): return "Basic" in c.metadata.get("subtypes",[]) and "Baby" not in c.metadata.get("subtypes",[]) and not energy_type.filter(func(t): return t in c.metadata.get("types",[])).is_empty())
 	if candidates.is_empty():
-		await main.show_message("APRICORN FOREST! NO MATCHING BASIC POKEMON IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "APRICORN FOREST! NO MATCHING BASIC POKEMON IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		deck.shuffle()
 		return
@@ -9835,7 +9884,7 @@ func effect_ecard2_traveling_salesman(is_opponent: bool) -> void:
 	var found = await main.card_ops.search_deck_to_hand(is_opponent, filter_fn, "TRAVELING SALESMAN: CHOOSE UP TO 2 TM/TOOL CARDS", 2)
 	if main._should_bail(): return
 	if found.is_empty():
-		await main.show_message("NO TECHNICAL MACHINE OR POKEMON TOOL CARDS IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, (main.opponent_deck if is_opponent else main.player_deck), "NO TECHNICAL MACHINE OR POKEMON TOOL CARDS IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		return
 	await main.show_message("TRAVELING SALESMAN! ADDED " + str(found.size()) + " CARD(S) TO HAND!")
@@ -10046,7 +10095,10 @@ func effect_ecard3_relic_hunter(is_opponent: bool) -> void:
 	var filter_fn = func(c): return "Supporter" in c.metadata.get("subtypes",[]) or "Stadium" in c.metadata.get("subtypes",[])
 	var found = await main.card_ops.search_deck_to_hand(is_opponent, filter_fn, "RELIC HUNTER: CHOOSE UP TO 2 SUPPORTER/STADIUM CARDS", 2)
 	if main._should_bail(): return
-	await main.show_message("RELIC HUNTER! ADDED " + str(found.size()) + " CARD(S) TO HAND!" if found.size() > 0 else "NO MATCHING CARDS IN DECK!")
+	if found.is_empty():   # ISSUE #592: nothing fits - the deck is still shown (the card is used)
+		await main.card_ops.reveal_nothing_fits(is_opponent, (main.opponent_deck if is_opponent else main.player_deck), "NO MATCHING CARDS IN DECK!")
+	else:
+		await main.show_message("RELIC HUNTER! ADDED " + str(found.size()) + " CARD(S) TO HAND!")
 	if main._should_bail(): return
 	print("TRAINER: Relic Hunter — found ", found.size())
 
@@ -10055,7 +10107,10 @@ func effect_ecard3_apricorn_maker(is_opponent: bool) -> void:
 	var filter_fn = func(c): return c.metadata.get("supertype","") == "Trainer" and "Ball" in c.metadata.get("name","")
 	var found = await main.card_ops.search_deck_to_hand(is_opponent, filter_fn, "APRICORN MAKER: CHOOSE UP TO 2 BALL CARDS", 2)
 	if main._should_bail(): return
-	await main.show_message("APRICORN MAKER! ADDED " + str(found.size()) + " CARD(S) TO HAND!" if found.size() > 0 else "NO BALL CARDS IN DECK!")
+	if found.is_empty():   # ISSUE #592: nothing fits - the deck is still shown (the card is used)
+		await main.card_ops.reveal_nothing_fits(is_opponent, (main.opponent_deck if is_opponent else main.player_deck), "NO BALL CARDS IN DECK!")
+	else:
+		await main.show_message("APRICORN MAKER! ADDED " + str(found.size()) + " CARD(S) TO HAND!")
 	if main._should_bail(): return
 	print("TRAINER: Apricorn Maker — found ", found.size())
 
@@ -10162,7 +10217,10 @@ func effect_ecard3_friend_ball(is_opponent: bool) -> void:
 	var filter_fn = func(c): return c.metadata.get("supertype","") == "Pokémon" and not c.metadata.get("types",[]).filter(func(t): return t in target_types).is_empty()
 	var found = await main.card_ops.search_deck_to_hand(is_opponent, filter_fn, "FRIEND BALL: CHOOSE A MATCHING-TYPE POKEMON", 1)
 	if main._should_bail(): return
-	await main.show_message("FRIEND BALL! FOUND " + found[0].metadata.get("name","").to_upper() + "!" if found.size() > 0 else "NO MATCHING POKEMON IN DECK!")
+	if found.is_empty():   # ISSUE #592: nothing fits - the deck is still shown (the card is used)
+		await main.card_ops.reveal_nothing_fits(is_opponent, (main.opponent_deck if is_opponent else main.player_deck), "NO MATCHING POKEMON IN DECK!")
+	else:
+		await main.show_message("FRIEND BALL! FOUND " + found[0].metadata.get("name","").to_upper() + "!")
 	if main._should_bail(): return
 	print("TRAINER: Friend Ball — found ", found.size())
 
@@ -10358,7 +10416,7 @@ func effect_ex1_lady_outing(is_opponent: bool) -> void:
 		seen_types.append(t)
 		candidates.append(c)
 	if candidates.is_empty():
-		await main.show_message("LADY OUTING: NO BASIC ENERGY IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "LADY OUTING: NO BASIC ENERGY IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		return
 	var filter_fn = func(c): return c in candidates
@@ -10513,7 +10571,7 @@ func effect_ex2_lanettes_net_search(is_opponent: bool) -> void:
 	var candidates: Array = deck.filter(func(c): return main.is_basic_pokemon(c) and "Baby" not in c.metadata.get("subtypes", []) \
 		and not c.metadata.get("types", []).is_empty())
 	if candidates.is_empty():
-		await main.show_message("LANETTE'S NET SEARCH: NO BASIC POKEMON IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "LANETTE'S NET SEARCH: NO BASIC POKEMON IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		deck.shuffle()
 		return
@@ -10633,7 +10691,8 @@ func effect_ex2_wallys_training(is_opponent: bool) -> void:
 		return
 	var evos = deck.filter(func(c): return c.metadata.get("supertype","") == "Pokémon" and main.can_evolve_from(c, active))
 	if evos.is_empty():
-		await main.show_message("WALLY'S TRAINING: NO EVOLUTION FOR " + active.metadata.get("name","").to_upper() + " IN DECK!")
+		print("ISSUE #507 FIX ACTIVE: Wally's Training played - nothing evolves from ", active.metadata.get("name",""), "; deck shown, card used")
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "Wally's Training: no cards can evolve from " + active.metadata.get("name",""))   # ISSUE #592
 		if main._should_bail(): return
 		deck.shuffle()
 		return
@@ -11054,7 +11113,10 @@ func effect_ex6_celios_network(is_opponent: bool) -> void:
 		return "Basic" in st or "Stage 1" in st or "Stage 2" in st
 	var found = await main.card_ops.search_deck_to_hand(is_opponent, filter_fn, "CELIO'S NETWORK: CHOOSE A POKEMON", 1)
 	if main._should_bail(): return
-	await main.show_message("CELIO'S NETWORK! ADDED " + str(found.size()) + " CARD TO HAND!" if found.size() > 0 else "NO ELIGIBLE POKEMON IN DECK!")
+	if found.is_empty():   # ISSUE #592: nothing fits - the deck is still shown (the card is used)
+		await main.card_ops.reveal_nothing_fits(is_opponent, (main.opponent_deck if is_opponent else main.player_deck), "NO ELIGIBLE POKEMON IN DECK!")
+	else:
+		await main.show_message("CELIO'S NETWORK! ADDED " + str(found.size()) + " CARD TO HAND!")
 	if main._should_bail(): return
 	print("TRAINER: Celio's Network")
 
@@ -11426,7 +11488,10 @@ func effect_ex7_rockets_poke_ball(is_opponent: bool) -> void:
 	var filter_fn = func(c): return c.metadata.get("supertype","") == "Pokémon" and "Dark" in c.metadata.get("name","")
 	var found = await main.card_ops.search_deck_to_hand(is_opponent, filter_fn, "ROCKET'S POKÉ BALL: CHOOSE A 'DARK' POKÉMON", 1)
 	if main._should_bail(): return
-	await main.show_message("ROCKET'S POKÉ BALL! ADDED " + str(found.size()) + " CARD TO HAND!" if found.size() > 0 else "NO 'DARK' POKÉMON IN DECK!")
+	if found.is_empty():   # ISSUE #592: nothing fits - the deck is still shown (the card is used)
+		await main.card_ops.reveal_nothing_fits(is_opponent, (main.opponent_deck if is_opponent else main.player_deck), "NO 'DARK' POKÉMON IN DECK!")
+	else:
+		await main.show_message("ROCKET'S POKÉ BALL! ADDED " + str(found.size()) + " CARD TO HAND!")
 	if main._should_bail(): return
 	print("TRAINER: Rocket's Poké Ball")
 
@@ -11563,7 +11628,7 @@ func effect_ex7_swoop_teleporter(is_opponent: bool) -> void:
 		return
 	var deck_basics = deck.filter(func(c): return c.metadata.get("supertype","") == "Pokémon" and "Basic" in c.metadata.get("subtypes", []) and not main.is_ex_pokemon(c))
 	if deck_basics.is_empty():
-		await main.show_message("SWOOP! TELEPORTER: NO BASIC POKÉMON IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "SWOOP! TELEPORTER: NO BASIC POKÉMON IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		return
 	var target: card_object = null
@@ -11905,7 +11970,10 @@ func effect_ex11_holon_researcher(is_opponent: bool) -> void:
 		return c.metadata.get("supertype","") == "Pokémon" and c.is_delta()
 	var found = await main.card_ops.search_deck_to_hand(is_opponent, filter_fn, "HOLON RESEARCHER: CHOOSE A METAL ENERGY OR δ POKEMON", 1)
 	if main._should_bail(): return
-	await main.show_message("HOLON RESEARCHER! ADDED A CARD TO HAND!" if found.size() > 0 else "NO MATCHING CARD IN DECK!")
+	if found.is_empty():   # ISSUE #592: nothing fits - the deck is still shown (the card is used)
+		await main.card_ops.reveal_nothing_fits(is_opponent, (main.opponent_deck if is_opponent else main.player_deck), "NO MATCHING CARD IN DECK!")
+	else:
+		await main.show_message("HOLON RESEARCHER! ADDED A CARD TO HAND!")
 	if main._should_bail(): return
 
 # HOLON SCIENTIST (ex11-97, Supporter): discard a card; if you have fewer cards in hand than your
@@ -11989,7 +12057,7 @@ func holon_ruins_offer_draw(is_opponent: bool) -> void:
 		return
 	var hand = main.opponent_hand if is_opponent else main.player_hand
 	_mark_turn_stadium_used(is_opponent)
-	print("ISSUE #577/#579/#580 FIX ACTIVE: Holon Ruins used (once this turn)")
+	print("ISSUE #577 / ISSUE #579 / ISSUE #580 FIX ACTIVE: Holon Ruins used (once this turn)")
 	await main.card_ops.draw_n(is_opponent, 1)
 	if main._should_bail(): return
 	if not hand.is_empty():
@@ -12233,7 +12301,7 @@ func ex12_strange_cave_offer(is_opponent: bool) -> void:
 		if main._should_bail(): return
 		if chosen == null: return
 	_mark_turn_stadium_used(is_opponent)
-	print("ISSUE #579/#580 FIX ACTIVE: Strange Cave used (once this turn) -> ", chosen.metadata.get("name", ""))
+	print("ISSUE #579 / ISSUE #580 FIX ACTIVE: Strange Cave used (once this turn) -> ", chosen.metadata.get("name", ""))
 	var _fr1: Dictionary = main.card_ops.capture_rect(chosen, "hand", is_opponent)   # AUDIT 2026-11-17: flight
 	hand.erase(chosen)
 	chosen.placed_on_field_this_turn = true

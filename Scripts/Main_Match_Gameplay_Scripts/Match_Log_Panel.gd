@@ -159,11 +159,11 @@ func configure(theme_key: String, opponent_label: String) -> void:
 	if _opponent_label == "":
 		_opponent_label = "Opponent"
 
-	offset_left   = 0.0
-	offset_top    = 0.0
-	offset_right  = UIKit.screen_w()
-	offset_bottom = UIKit.screen_h()
+	# ISSUE #594: ANCHORED to the live canvas (every edge below too), not sized once from screen_w() - the log
+	# follows any resolution / aspect / a resize while it is open, like the rest of the match UI.
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter  = Control.MOUSE_FILTER_IGNORE
+	print("ISSUE #594 FIX ACTIVE: match log anchored to the screen edges")
 
 	_font = load(FONT_PATH)
 	_font_bold = FontVariation.new()
@@ -173,20 +173,31 @@ func configure(theme_key: String, opponent_label: String) -> void:
 	# ── Backdrop ─────────────────────────────────────────────
 	var backdrop := ColorRect.new()
 	backdrop.color = Color(0, 0, 0, BACKDROP_ALPHA)
-	backdrop.offset_right  = UIKit.screen_w()
-	backdrop.offset_bottom = UIKit.screen_h()
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop.mouse_filter  = Control.MOUSE_FILTER_IGNORE
 	add_child(backdrop)
 
 	# ── Panel ────────────────────────────────────────────────
-	var panel_h := (UIKit.screen_h() - PANEL_TOP_Y) - PANEL_TOP_Y
 	_panel = _make_shader_rect()
-	_panel.position = Vector2(PANEL_MARGIN_X, PANEL_TOP_Y)
-	_panel.size     = Vector2(UIKit.screen_w() - PANEL_MARGIN_X * 2.0, panel_h)
+	_panel.anchor_right  = 1.0
+	_panel.anchor_bottom = 1.0
+	_panel.offset_left   = PANEL_MARGIN_X
+	_panel.offset_top    = PANEL_TOP_Y
+	_panel.offset_right  = -PANEL_MARGIN_X
+	_panel.offset_bottom = -PANEL_TOP_Y
 	var edge := MessageBoxTheme.panel_edge_color(_theme_key)
-	_apply_shader(_panel, edge, edge, Color.WHITE,
-				  PANEL_CORNER_R, PANEL_EDGE_SOLID, PANEL_EDGE_FADE)
 	add_child(_panel)
+	_apply_shader(_panel, edge, edge, _panel_fill(),
+				  PANEL_CORNER_R, PANEL_EDGE_SOLID, PANEL_EDGE_FADE)
+	# Before the first layout pass the anchored size is not known yet. Setting _panel.size here made Godot
+	# warn about non-equal opposite anchors, so the shader is handed the size it is about to get instead.
+	(_panel.material as ShaderMaterial).set_shader_parameter("rect_size",
+		UIKit.screen_size() - Vector2(PANEL_MARGIN_X, PANEL_TOP_Y) * 2.0)
+	print("ISSUE #610 FIX ACTIVE: match log drawn in the ", "Light" if UITheme.msgbox_light() else "Dark", " message box style")
+	# The shader draws its rounded edge from rect_size - keep it in step with the anchored size.
+	_panel.resized.connect(func() -> void:
+		if _panel.material is ShaderMaterial:
+			(_panel.material as ShaderMaterial).set_shader_parameter("rect_size", _panel.size))
 
 	var content_l := PANEL_MARGIN_X + CONTENT_PAD_X
 	var content_r := UIKit.screen_w() - PANEL_MARGIN_X - CONTENT_PAD_X
@@ -194,9 +205,10 @@ func configure(theme_key: String, opponent_label: String) -> void:
 	# ── Header ───────────────────────────────────────────────
 	_header = Control.new()
 	_header.mouse_filter  = Control.MOUSE_FILTER_IGNORE
+	_header.anchor_right  = 1.0
 	_header.offset_left   = content_l
 	_header.offset_top    = PANEL_TOP_Y + CONTENT_PAD_T
-	_header.offset_right  = content_r
+	_header.offset_right  = -content_l
 	_header.offset_bottom = PANEL_TOP_Y + CONTENT_PAD_T + HEADER_H
 	add_child(_header)
 	_build_header(content_r - content_l)
@@ -205,10 +217,12 @@ func configure(theme_key: String, opponent_label: String) -> void:
 	var list_top := PANEL_TOP_Y + CONTENT_PAD_T + HEADER_H + HEADER_RULE_GAP
 
 	_scroller = ScrollContainer.new()
+	_scroller.anchor_right  = 1.0
+	_scroller.anchor_bottom = 1.0
 	_scroller.offset_left   = content_l
 	_scroller.offset_top    = list_top
-	_scroller.offset_right  = content_r
-	_scroller.offset_bottom = (UIKit.screen_h() - PANEL_TOP_Y) - CONTENT_PAD_B
+	_scroller.offset_right  = -content_l
+	_scroller.offset_bottom = -(PANEL_TOP_Y + CONTENT_PAD_B)
 	_scroller.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	# The wheel is driven by hand (see the header note), so the container never
 	# needs to be hovered — and it must not eat clicks meant for the match.
@@ -242,12 +256,14 @@ func _build_header(header_w: float) -> void:
 		hint.text = "%s to close" % String(diagram.button_name("view", InputDevice.pad_family())).to_upper()
 	hint.add_theme_font_override("font", _font)
 	hint.add_theme_font_size_override("font_size", HEADER_HINT_SIZE)
-	hint.add_theme_color_override("font_color", Color(0.42, 0.42, 0.46, 1.0))
+	hint.add_theme_color_override("font_color", _muted_ink())   # ISSUE #610
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint.vertical_alignment   = VERTICAL_ALIGNMENT_CENTER
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hint.offset_left   = header_w - 420.0
-	hint.offset_right  = header_w
+	hint.anchor_left   = 1.0   # ISSUE #594: pinned to the header's right edge
+	hint.anchor_right  = 1.0
+	hint.offset_left   = -420.0
+	hint.offset_right  = 0.0
 	hint.offset_top    = 0.0
 	hint.offset_bottom = HEADER_PILL_H
 	_header.add_child(hint)
@@ -255,8 +271,9 @@ func _build_header(header_w: float) -> void:
 	var rule := ColorRect.new()
 	rule.color = MessageBoxTheme.chip_color(_theme_key, 0)
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rule.anchor_right  = 1.0   # ISSUE #594
 	rule.offset_left   = 0.0
-	rule.offset_right  = header_w
+	rule.offset_right  = 0.0
 	rule.offset_top    = HEADER_H - HEADER_RULE_H
 	rule.offset_bottom = HEADER_H
 	_header.add_child(rule)
@@ -386,7 +403,7 @@ func _make_empty_state() -> Control:
 	lbl.text = "No messages yet this match."
 	lbl.add_theme_font_override("font", _font)
 	lbl.add_theme_font_size_override("font_size", ROW_FONT_SIZE)
-	lbl.add_theme_color_override("font_color", Color(0.42, 0.42, 0.46, 1.0))
+	lbl.add_theme_color_override("font_color", _muted_ink())   # ISSUE #610
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return lbl
 
@@ -444,16 +461,20 @@ func _make_divider(turn: int, opp: bool, first: bool) -> Control:
 # The opponent's turns are drawn in their own colour; yours in a neutral grey.
 # Same asymmetry as the row stripe, and for the same reason.
 func _divider_color(opp: bool) -> Color:
+	# ISSUE #610: lifted rather than deepened on the dark box, or both would sink into it.
 	if opp:
-		return MessageBoxTheme.chip_color(_theme_key, 0).darkened(0.15)
-	return Color(0.38, 0.38, 0.43, 1.0)
+		var own := MessageBoxTheme.chip_color(_theme_key, 0)
+		return own.lightened(0.25) if _dark() else own.darkened(0.15)
+	return Color(0.72, 0.72, 0.78, 1.0) if _dark() else Color(0.38, 0.38, 0.43, 1.0)
 
 
 # One message. A PanelContainer carries both the alternating wash and the left
 # stripe — StyleBoxFlat's border_width_left IS the stripe, so no extra node.
 func _make_row(text: String, opp: bool, index: int, kind: String = "") -> Control:
 	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0, 0, 0, ROW_TINT_ALPHA if index % 2 == 1 else 0.0)
+	# ISSUE #610: the alternating wash is a white one on the dark box (black would vanish into it).
+	var wash := Color(1, 1, 1, ROW_TINT_ALPHA * 1.4) if _dark() else Color(0, 0, 0, ROW_TINT_ALPHA)
+	box.bg_color = wash if index % 2 == 1 else Color(0, 0, 0, 0)
 	# A tutorial help message: a tinted row with a thick accent stripe and a bold TUTORIAL tag,
 	# so the hints stand out from the play-by-play at a glance. (ISSUE #354: was "HELP".)
 	if kind == "tutorial":
@@ -491,7 +512,7 @@ func _make_row(text: String, opp: bool, index: int, kind: String = "") -> Contro
 	lbl.add_theme_font_override("bold_font",   _font_bold)
 	lbl.add_theme_font_size_override("normal_font_size", ROW_FONT_SIZE)
 	lbl.add_theme_font_size_override("bold_font_size",   ROW_FONT_SIZE)
-	lbl.add_theme_color_override("default_color", Color(0, 0, 0, 1))
+	lbl.add_theme_color_override("default_color", _ink())   # ISSUE #610
 	lbl.text = text
 	panel.add_child(lbl)
 
@@ -591,6 +612,35 @@ func _scroll_max() -> int:
 	if bar == null:
 		return 0
 	return maxi(0, int(bar.max_value - bar.page))
+
+
+# ============================================================
+# LIGHT / DARK (ISSUE #610)
+# ============================================================
+# The log follows the Options "Message box" row like the live box does: Dark = the box's deep
+# fill with its light ink, Light = the white sheet with black text it always was. Read on every
+# open (configure runs per open), so a change in Options shows the next time it is opened.
+const DARK_PANEL_ALPHA : float = 0.97   # a long read; nearly solid so the board does not fight the text
+
+func _dark() -> bool:
+	return not UITheme.msgbox_light()
+
+func _panel_fill() -> Color:
+	if not _dark():
+		return Color.WHITE
+	var c: Color = UITheme.msgbox_col("fill")
+	c.a = DARK_PANEL_ALPHA
+	return c
+
+func _ink() -> Color:
+	return UITheme.msgbox_col("ink") if _dark() else Color(0, 0, 0, 1)
+
+func _muted_ink() -> Color:
+	if _dark():
+		var c := _ink()
+		c.a = 0.62
+		return c
+	return Color(0.42, 0.42, 0.46, 1.0)
 
 
 # ============================================================

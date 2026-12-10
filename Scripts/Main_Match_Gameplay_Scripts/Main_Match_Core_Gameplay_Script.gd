@@ -59,6 +59,10 @@ func _should_bail() -> bool:
 #   3. A picker showing hidden cards (deck, prizes, the opponent's hand) has no Cancel at all - once
 #      the deck is seen the card is used. Card_Ops._undo_cancel_state() applies 2 and 3.
 var trainer_undo_open: bool = false        # the Trainer being resolved can still be taken back
+## ISSUE #607: touch screens get an Undo button beside "You played X!" (right-click / Esc / B everywhere else).
+const TOUCH_UNDO_SIZE := Vector2(150.0, 60.0)   # TWEAKABLE
+const TOUCH_UNDO_GAP := 12.0                     # TWEAKABLE: px above the message box
+var _touch_undo_btn: Button = null
 var trainer_undo_requested: bool = false   # its first public picker was cancelled
 var msg_cancel_window: bool = false        # the open message accepts cancel (the "You played" one)
 var msg_cancelled: bool = false
@@ -67,6 +71,25 @@ var irrevocable_steps: int = 0             # coins flipped this match (the "You 
 
 ## Something happened (a message, a coin, a draw, a card moving, a hidden picker): the Trainer
 ## being resolved can no longer be taken back.
+func _sync_touch_undo() -> void:
+	var want: bool = msgbox_container != null and msgbox_container.visible and msg_cancel_window and UIKit.touch_ui()
+	if not want:
+		if _touch_undo_btn != null:
+			_touch_undo_btn.visible = false
+		return
+	if _touch_undo_btn == null:
+		_touch_undo_btn = Button.new()
+		_touch_undo_btn.name = "TouchUndo"
+		_touch_undo_btn.text = "Undo"
+		_touch_undo_btn.focus_mode = Control.FOCUS_NONE
+		UIKit.style_button(_touch_undo_btn, "danger")
+		_touch_undo_btn.z_index = 200
+		add_child(_touch_undo_btn)
+	var box: Rect2 = (msgbox_container as Control).get_global_rect()
+	_touch_undo_btn.size = TOUCH_UNDO_SIZE
+	_touch_undo_btn.global_position = Vector2(box.end.x - TOUCH_UNDO_SIZE.x, box.position.y - TOUCH_UNDO_GAP - TOUCH_UNDO_SIZE.y)
+	_touch_undo_btn.visible = true
+
 func trainer_undo_commit(why: String) -> void:
 	if trainer_undo_open:
 		trainer_undo_open = false
@@ -162,8 +185,14 @@ var _disabled_reason_showing: bool = false
 const DOUBLE_CLICK_MS := 400   # TWEAKABLE: max gap between the two clicks of a double-click
 var _last_click_card: card_object = null
 var _last_click_msec: int = -100000
-var player_retreat_disabled: bool = false
-var opponent_retreat_disabled: bool = false
+var player_retreat_disabled: bool = false:
+	set(x):
+		player_retreat_disabled = x
+		if x: note_side_cause("player_retreat_disabled")   # ISSUE #590
+var opponent_retreat_disabled: bool = false:
+	set(x):
+		opponent_retreat_disabled = x
+		if x: note_side_cause("opponent_retreat_disabled")   # ISSUE #590
 
 # ISSUE #83: bench viewing / single-card preview. `bench_view_active` = the enlarged all-bench VIEW is
 # up (view-only, no action button); clicking a card there opens the single-card preview.
@@ -305,6 +334,18 @@ var opponent_healing_field_used_this_turn: bool = false
 var player_neo4_stadium_used_this_turn: bool = false
 var opponent_neo4_stadium_used_this_turn: bool = false
 
+## ISSUE #579/#580: "once during each player's turn" belongs to the Stadium CARD in play. A new Stadium (one that
+## replaces another) starts unused for both players, even if the one it replaced was used this turn.
+const STADIUM_TURN_FLAGS := ["celadon", "apricorn_forest", "undersea_ruins", "power_plant", "ancient_ruins",
+	"mystery_zone", "underground_lake", "turn_stadium", "fuchsia", "lucky_stadium", "saffron", "healing_field",
+	"neo4_stadium"]
+
+func reset_stadium_turn_flags() -> void:
+	for f in STADIUM_TURN_FLAGS:
+		set("player_" + f + "_used_this_turn", false)
+		set("opponent_" + f + "_used_this_turn", false)
+	print("ISSUE #579 / ISSUE #580 FIX ACTIVE: new Stadium - its once-a-turn effect is unused")
+
 # Stadium one-shot attack modifiers — gym1-120 Vermilion City Gym (Lt. Surge attacker coin flip)
 var vermilion_lt_surge_bonus_damage: int = 0          # +10 added by calculate_final_damage when set, cleared after read
 var vermilion_lt_surge_self_damage_pending: int = 0   # 10 applied to attacker after damage resolves
@@ -321,10 +362,19 @@ var energy_trans_mode_active: bool = false
 var special_energy_effects: Node
 
 # BASE5 (TEAM ROCKET) VARIABLES
-var goop_gas_active: bool = false
+var goop_gas_active: bool = false:
+	set(x):
+		goop_gas_active = x
+		if x: note_side_cause("goop_gas_active")   # ISSUE #590
 # OLD ISSUE 338: Shield Beam (Jirachi ex ex14-94) — that side can't use Poke-Powers during its next turn.
-var shield_beam_lock_player: bool = false
-var shield_beam_lock_opp: bool = false
+var shield_beam_lock_player: bool = false:
+	set(x):
+		shield_beam_lock_player = x
+		if x: note_side_cause("shield_beam_lock_player")   # ISSUE #590
+var shield_beam_lock_opp: bool = false:
+	set(x):
+		shield_beam_lock_opp = x
+		if x: note_side_cause("shield_beam_lock_opp")   # ISSUE #590
 var goop_gas_owner_is_opponent: bool = false
 var goop_gas_expire_turn: int = -1   # OLD ISSUE 317: Sputter lasts "until the end of YOUR next turn" (turn number it ends on)
 var player_prizes_face_up: bool = false   # OLD ISSUE 375: Here Comes Team Rocket! — read by prize_is_face_up()
@@ -2452,57 +2502,52 @@ func _refresh_turn_chip() -> void:
 	_refresh_turn_divider()
 
 
-## Opens the stadium reader. Called from the top-right slot.
+## Opens the stadium screen. Called from the top-right slot.
 func _on_stadium_slot_input(event: InputEvent) -> void:
 	if not UIInput.is_click(event):
 		return
 	if current_stadium_card == null or _stadium_overlay != null:
 		return
-	# ISSUE #547: Shift previews the stadium now, so a click USES it: the card is shown like a played
-	# Trainer and asks "Play the effect of X?". A stadium with nothing to use right now ignores the click.
+	# ISSUE #547 / #593: Shift previews the stadium, a click opens the ONE Stadium screen.
 	_stadium_click_play()
 
 
-## ISSUE #547: re-entry guard - a second click while the yes/no is up does nothing.
-var _stadium_click_busy := false
-
+## ISSUE #593: a click on the Stadium card. Same screen as the Stadium action button.
 func _stadium_click_play() -> void:
-	if _stadium_click_busy or not _player_can_act_now() or powers_and_bodies == null:
-		return
-	var actions: Array = powers_and_bodies.stadium_actions_for_player()
-	if actions.is_empty():
-		return
-	_stadium_click_busy = true
-	var st_name: String = str(current_stadium_card.metadata.get("name", "Stadium"))
-	set_card_showcase_visible(true)
-	var shown := TextureRect.new()
-	shown.set_script(card_display_script)
-	played_trainer_container.add_child(shown)
-	shown.load_card_image(current_stadium_card.uid, card_scales[1], current_stadium_card)
-	var chosen: Dictionary = {}
-	for ability in actions:
-		var label: String = st_name if actions.size() == 1 else str(ability.get("name", st_name))
-		if await pick_yes_no("Play the effect of " + label + "?", "Yes", "No"):
-			chosen = ability
-			break
-		if _should_bail():
-			break
-	for child in played_trainer_container.get_children():
-		played_trainer_container.remove_child(child)
-		child.queue_free()
-	set_card_showcase_visible(false)
-	if not chosen.is_empty() and not _should_bail():
-		await powers_and_bodies.activate_power(null, chosen)
-	_stadium_click_busy = false
+	open_stadium_use()
 
 
-## The stadium at a readable size, with its activatable ability (if any) as a
-## button above it.
-##
-## At 48x66 in the header the card is a coloured stamp — legible enough to say
-## "a stadium is in play", nowhere near enough to read its rules text. This is
-## where you read it.
+## Board_Nav (pad / keys) "activates" the Stadium through this name - the same screen.
 func _show_stadium_detail() -> void:
+	open_stadium_use()
+
+
+## ISSUE #593: ONE flow for using a Stadium. The action button above the attacks AND a click on the Stadium card
+## both land here. The Stadium is shown big, like a played Trainer, under "Use the effect of X?", with a
+## horizontal green Yes / red No pair (mouse, keys and pad). No goes back, Yes runs the effect. Once used this
+## turn (or blocked) the header says why, Yes is greyed, and pressing it says why again.
+## `entry` is one of powers_and_bodies.stadium_action_entries_for_player(); empty = the Stadium's first action.
+func open_stadium_use(entry: Dictionary = {}) -> void:
+	if current_stadium_card == null or powers_and_bodies == null:
+		return
+	if _stadium_overlay != null and is_instance_valid(_stadium_overlay):
+		return
+	if opponents_turn_active:
+		return   # nothing to use on the CPU's turn - the click is ignored
+	var entries: Array = powers_and_bodies.stadium_action_entries_for_player()
+	if entries.is_empty():
+		return   # a Stadium with no click-to-use effect (a passive one)
+	if entry.is_empty():
+		entry = entries[0]
+		for e in entries:
+			if e.get("usable", false):
+				entry = e
+				break
+	print("ISSUE #593 FIX ACTIVE: Stadium screen opened (usable=", entry.get("usable", false), " reason='", entry.get("reason", ""), "')")
+	var st_name: String = str(current_stadium_card.metadata.get("name", "Stadium"))
+	var usable: bool = bool(entry.get("usable", false))
+	var reason: String = str(entry.get("reason", ""))
+
 	_stadium_overlay = Control.new()
 	_stadium_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_stadium_overlay.z_index = STADIUM_OVERLAY_Z
@@ -2514,6 +2559,15 @@ func _show_stadium_detail() -> void:
 	dim.gui_input.connect(func(e): if UIInput.is_click(e): _close_stadium_detail())
 	_stadium_overlay.add_child(dim)
 
+	var header := Label.new()
+	UIKit.set_label(header, "title", ("Use the effect of " + st_name + "?") if usable else reason, "field_fg")
+	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	header.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	header.size = Vector2(STADIUM_DETAIL_SIZE.x * 2.0, 60.0)
+	header.position = Vector2((UIKit.screen_w() - header.size.x) * 0.5, STADIUM_DETAIL_Y - 76.0)
+	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stadium_overlay.add_child(header)
+
 	var card := TextureRect.new()
 	card.texture = get_card_texture(current_stadium_card)
 	card.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -2523,31 +2577,126 @@ func _show_stadium_detail() -> void:
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stadium_overlay.add_child(card)
 
-	# Any activatable ability, in the same accent_2 row style the bench uses.
-	var y := STADIUM_DETAIL_Y - 70.0
-	if powers_and_bodies != null:
-		# AUDIT 2026-11-17: the Stadium's real actions (stadium_actions_for_player) - a Stadium card has no
-		# printed abilities, so the old printed_powers_for() loop here never drew a single button.
-		for st_ability in powers_and_bodies.stadium_actions_for_player():
-			var entry := {"pokemon": null, "ability": st_ability}
-			var btn := _make_bench_power_button(null, entry,
-				Vector2(STADIUM_DETAIL_SIZE.x, 0.0))
-			var st_usable: bool = _player_can_act_now()
-			btn.disabled = not st_usable
-			if st_usable:
-				btn.pressed.connect(func(): powers_and_bodies.activate_power(null, st_ability))
-			btn.custom_minimum_size = Vector2(STADIUM_DETAIL_SIZE.x, 48.0)
-			btn.position = Vector2(card.position.x, y)
-			btn.size = Vector2(STADIUM_DETAIL_SIZE.x, 48.0)
-			btn.pressed.connect(_close_stadium_detail)
-			_stadium_overlay.add_child(btn)
-			y -= 56.0
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", STADIUM_USE_BTN_GAP)
+	_stadium_overlay.add_child(row)
+	var yes := UIKit.make_footer_button("Yes", "good" if usable else "primary")
+	if not usable:
+		yes.modulate = Color(1, 1, 1, 0.55)   # greyed, still answers a press
+	var no := UIKit.make_footer_button("No", "danger")
+	row.add_child(yes)
+	row.add_child(no)
+	row.size = Vector2(UIKit.FOOTER_BTN_W * 2.0 + STADIUM_USE_BTN_GAP, 0.0)
+	row.position = Vector2((UIKit.screen_w() - row.size.x) * 0.5, STADIUM_DETAIL_Y + STADIUM_DETAIL_SIZE.y + 24.0)
+	no.pressed.connect(_close_stadium_detail)
+	var ability: Dictionary = entry.get("ability", {})
+	yes.pressed.connect(func():
+		if not usable:
+			# Greyed, but still answers: say why again.
+			var why: String = ("You have already used the effect of " + st_name + " this turn") 				if bool(entry.get("used", false)) else reason
+			UIKit.set_label(header, "title", why, "field_fg")
+			SoundManagerScript.play_sfx(SoundManagerScript.SFX_minus_select)
+			return
+		_close_stadium_detail()
+		await powers_and_bodies.activate_power(null, ability)
+		_refresh_action_panels())
+	if InputDevice.using_nav():
+		(yes if usable else no).grab_focus()
 
-	var close := UIKit.make_footer_button("Close", "negative")   # ISSUE #292
-	close.position = Vector2((UIKit.screen_w() - UIKit.FOOTER_BTN_W) * 0.5,
-		STADIUM_DETAIL_Y + STADIUM_DETAIL_SIZE.y + 24.0)
-	close.pressed.connect(_close_stadium_detail)
-	_stadium_overlay.add_child(close)
+
+## ISSUE #595 (user): THE TYPE PICKER. Every "choose a type" effect (Conversion 1/2, Buzzap, Shift, Paint, Texture Magic,
+## Core Stream...) shows the Energy ICONS, all at once in two rows, instead of fake Energy cards or a column of words.
+## Returns the chosen type, or `extra_label` when that button (e.g. "Don't change") is pressed, or "" on Cancel.
+## TWEAKABLE: TYPE_PICK_ICON (icon px), TYPE_PICK_BTN (button px), TYPE_PICK_GAP (px between buttons).
+const TYPE_PICK_ICON := 84.0
+const TYPE_PICK_BTN  := Vector2(150.0, 150.0)
+const TYPE_PICK_GAP  := 22
+signal _type_pick_done(choice: String)
+var type_pick_open := false   # ISSUE #591: the type picker counts as a selection screen
+
+func pick_energy_type(types: Array, header_text: String, hint_text: String = "", cancelable: bool = false,
+		extra_label: String = "") -> String:
+	if types.is_empty():
+		return ""
+	print("ISSUE #595 FIX ACTIVE: Energy icon type picker - ", types.size(), " types")
+	if GameState.autotest != null:
+		return String(types[randi() % types.size()])   # the autotester's bot doesn't drive this overlay
+	var was_blocker: bool = opponent_blocker.visible
+	opponent_blocker.visible = false
+	type_pick_open = true
+	var ov := Control.new()
+	ov.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ov.z_index = STADIUM_OVERLAY_Z
+	add_child(ov)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.78)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ov.add_child(dim)
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 22)
+	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	box.grow_vertical = Control.GROW_DIRECTION_BOTH
+	ov.add_child(box)
+	var head := Label.new()
+	UIKit.set_label(head, "title", header_text, "field_fg")
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(head)
+	if hint_text != "":
+		var hint := Label.new()
+		UIKit.set_label(hint, "body", hint_text, "field_mute")
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(hint)
+	var grid := GridContainer.new()
+	grid.columns = int(ceil(types.size() / 2.0)) if types.size() > 2 else types.size()
+	grid.add_theme_constant_override("h_separation", TYPE_PICK_GAP)
+	grid.add_theme_constant_override("v_separation", TYPE_PICK_GAP)
+	var grid_row := HBoxContainer.new()
+	grid_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	grid_row.add_child(grid)
+	box.add_child(grid_row)
+	var first: Button = null
+	for t in types:
+		var b := Button.new()
+		b.text = String(t)
+		UIKit.style_button(b, "secondary")
+		var path: String = ENERGY_ICON_DIR + "color_icon_" + String(t).to_lower() + ".png"
+		if ResourceLoader.exists(path):
+			b.icon = load(path)
+		b.expand_icon = true
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.add_theme_constant_override("icon_max_width", int(TYPE_PICK_ICON))
+		b.custom_minimum_size = TYPE_PICK_BTN
+		var tt: String = String(t)
+		b.pressed.connect(func(): _type_pick_done.emit(tt))
+		grid.add_child(b)
+		if first == null:
+			first = b
+	if extra_label != "" or cancelable:
+		var foot := HBoxContainer.new()
+		foot.alignment = BoxContainer.ALIGNMENT_CENTER
+		foot.add_theme_constant_override("separation", STADIUM_USE_BTN_GAP)
+		box.add_child(foot)
+		if extra_label != "":
+			var ex := UIKit.make_footer_button(extra_label, "primary")
+			ex.pressed.connect(func(): _type_pick_done.emit(extra_label))
+			foot.add_child(ex)
+		if cancelable:
+			var cn := UIKit.make_footer_button("Cancel", "danger")
+			cn.pressed.connect(func(): _type_pick_done.emit(""))
+			foot.add_child(cn)
+			dim.gui_input.connect(func(e): if UIInput.is_click(e): _type_pick_done.emit(""))
+	if InputDevice.using_nav() and first != null:
+		first.grab_focus()
+	var choice: String = await _type_pick_done
+	type_pick_open = false
+	if is_instance_valid(ov):
+		ov.queue_free()
+	opponent_blocker.visible = was_blocker
+	return choice
 
 
 func _close_stadium_detail() -> void:
@@ -2730,6 +2879,7 @@ const STADIUM_DETAIL_SIZE := Vector2(440.0, 605.0)   # 2026-12-04: +10% (400x550
 const STADIUM_DETAIL_Y_BASE := 190.0
 var STADIUM_DETAIL_Y      := STADIUM_DETAIL_Y_BASE
 const STADIUM_OVERLAY_Z   := 300
+const STADIUM_USE_BTN_GAP := 24   # ISSUE #593 TWEAKABLE: gap between the Stadium screen's Yes and No
 
 ## The selection screens' title and hint, just below the header bar.
 ## ISSUE #212: how far the BUTTONS node lifts so its children centre on the
@@ -2777,13 +2927,10 @@ const TURN_LABEL_THEIRS := "Opponent\nturn"
 func _make_bench_power_button(mon: card_object, entry: Dictionary,
 		card_size: Vector2) -> Button:
 	var ability: Dictionary = entry["ability"]
-	var usable: bool = powers_and_bodies.is_power_usable(mon, ability) \
-		and not opponents_turn_active
 
 	var btn := Button.new()
 	btn.text = String(ability.get("name", "Power"))
 	btn.custom_minimum_size = Vector2(card_size.x, BENCH_POWER_H)
-	btn.disabled = not usable
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	btn.clip_text = true
@@ -2792,7 +2939,29 @@ func _make_bench_power_button(mon: card_object, entry: Dictionary,
 	btn.add_theme_color_override("font_color", UITheme.col("accent_2"))
 	btn.add_theme_color_override("font_disabled_color",
 		UITheme.col_a("accent_2", 0.35))
+	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	_style_bench_power_button(btn, mon, ability)
+	# ISSUE #599/#600: usability is checked again on press (the state baked in when the bench was drawn went stale).
+	btn.pressed.connect(func():
+		if powers_and_bodies.is_power_usable(mon, ability) and not opponents_turn_active:
+			powers_and_bodies.activate_power(mon, ability))
+	_bench_power_btns.append([btn, mon, ability])
+	return btn
 
+## ISSUE #599/#600: every Bench Power button on screen, [button, Pokemon, ability] - restyled on every turn change /
+## mode change (_refresh_action_panels), not only when the bench is redrawn.
+var _bench_power_btns: Array = []
+
+func _style_bench_power_button(btn: Button, mon: card_object, ability: Dictionary) -> void:
+	var usable: bool = powers_and_bodies.is_power_usable(mon, ability) 		and not opponents_turn_active
+	btn.disabled = not usable
+	# ISSUE #590: a greyed Bench Power says why when pressed.
+	var old_c = btn.get_node_or_null("disabled_reason_catcher")
+	if old_c != null:
+		btn.remove_child(old_c)
+		old_c.queue_free()
+	if not usable and _player_can_act_now():
+		_add_disabled_reason_catcher(btn, powers_and_bodies.power_block_reason(mon, ability))
 	for state in ["normal", "hover", "pressed", "disabled"]:
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = UITheme.col_a("accent_2", 0.16 if (state == "hover" and usable) else 0.06)
@@ -2803,11 +2972,21 @@ func _make_bench_power_button(mon: card_object, entry: Dictionary,
 		sb.content_margin_left = 4
 		sb.content_margin_right = 4
 		btn.add_theme_stylebox_override(state, sb)
-	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
-	if usable:
-		btn.pressed.connect(func(): powers_and_bodies.activate_power(mon, ability))
-	return btn
+func _refresh_bench_power_buttons() -> void:
+	var kept: Array = []
+	for e in _bench_power_btns:
+		var b = e[0]
+		if b == null or not is_instance_valid(b) or b.is_queued_for_deletion():
+			continue
+		_style_bench_power_button(b, e[1], e[2])
+		kept.append(e)
+	_bench_power_btns = kept
+	if not _issue599_logged and not kept.is_empty():
+		_issue599_logged = true
+		print("ISSUE #599 / ISSUE #600 FIX ACTIVE: Bench Power buttons re-checked on turn / mode change")
+
+var _issue599_logged := false
 
 
 ## ISSUE #561: while a selection screen is choosing cards (attaching Energy, retreating, an effect's picker)
@@ -2888,7 +3067,7 @@ func _attack_row_reason(mon: card_object, attack: Dictionary, attack_name: Strin
 	# Card-specific first. An attack shut off by an effect is a different sentence
 	# from one the Pokemon simply cannot pay for.
 	if is_attack_disabled(mon, attack_name):
-		return attack_name.to_upper() + " is disabled and can't be used!"
+		return mon.metadata.get("name", "") + " can't use " + attack_name + mon.due_to("attack:" + attack_name.to_lower()) + "!"   # ISSUE #590
 	if not check_attack_requirements(attack, mon):
 		return "Energy requirements not met to use " + attack_name.to_upper() + "!"
 	# OLD ISSUE 292: the attack's own printed "can't be used" condition.
@@ -3105,17 +3284,21 @@ func _build_action_panel(is_opponent: bool) -> void:
 				"kind": "power",
 				"text": String(ability.get("name", "Power")),
 				"enabled": live,
+				# ISSUE #590: a greyed Power says why when pressed.
+				"disabled_reason": powers_and_bodies.power_block_reason(mon, ability) if (not live and not is_opponent and _player_can_act_now()) else "",
 				"action": func(): await powers_and_bodies.activate_power(mon, ability),
 			})
 		# AUDIT 2026-11-17: the Stadium's own once-a-turn action (Lucky Stadium, Radio Tower, Ancient Ruins...).
 		# Nothing a person could press reached these before - they were only in the unused Power menu.
+		# ISSUE #593: the row stays on the board GREYED when the Stadium can't be used (used this turn / blocked),
+		# and pressing it opens the same Stadium screen as clicking the Stadium card.
 		if not is_opponent:
-			for st_ability in powers_and_bodies.stadium_actions_for_player():
+			for st_entry in powers_and_bodies.stadium_action_entries_for_player():
 				rows.append({
 					"kind": "stadium",
-					"text": String(st_ability.get("name", "Stadium")),
-					"enabled": _player_can_act_now(),
-					"action": func(): await powers_and_bodies.activate_power(null, st_ability),
+					"text": String(st_entry["ability"].get("name", "Stadium")),
+					"enabled": bool(st_entry.get("usable", false)),
+					"action": func(): open_stadium_use(st_entry),
 				})
 
 	# ── Attacks ──
@@ -3398,7 +3581,9 @@ func _add_disabled_reason_catcher(btn: Button, reason: String) -> void:
 	var catcher := Control.new()
 	catcher.name = "disabled_reason_catcher"
 	catcher.set_anchors_preset(Control.PRESET_FULL_RECT)
-	catcher.mouse_filter = Control.MOUSE_FILTER_STOP
+	# ISSUE #590: PASS, not STOP - when the button is live again (the action button is reused for the next card) the
+	# catcher ignores the click and it reaches the button underneath.
+	catcher.mouse_filter = Control.MOUSE_FILTER_PASS
 	catcher.set_meta("disabled_reason", reason)
 	catcher.gui_input.connect(_on_disabled_row_input.bind(catcher))
 	btn.add_child(catcher)
@@ -3410,6 +3595,9 @@ func _on_disabled_row_input(event: InputEvent, catcher: Control) -> void:
 	# event too, and scrolling a long action panel must not fire this.
 	if not UIInput.is_click(event):
 		return
+	var host = catcher.get_parent()
+	if host is BaseButton and not (host as BaseButton).disabled:
+		return   # ISSUE #590: live again - let the button have the click
 	catcher.accept_event()
 	if _disabled_reason_showing:
 		return
@@ -3809,6 +3997,10 @@ func update_selection_mode_labels(array_displayed: Array, is_starting_game: bool
 
 # Function to change the text, enabled mode and function of the action button.
 func update_action_button() -> void:
+	var stale_c = action_button.get_node_or_null("disabled_reason_catcher") if action_button != null else null
+	if stale_c != null:   # ISSUE #590: a "Cannot evolve" reason from the last card
+		action_button.remove_child(stale_c)
+		stale_c.queue_free()
 	
 	# We need to see what the button can do by running the function get_card_action
 	var action_info = get_card_action(selected_card_for_action)
@@ -3878,6 +4070,10 @@ func update_action_button() -> void:
 			action_button.text = "Cannot evolve"
 			action_button.disabled = true
 			action_button.theme = theme_disabled
+			# ISSUE #590 (user): pressing it says WHY, naming the card / effect.
+			var evo_why: String = evolve_block_reason(selected_card_for_action)
+			note_590("Cannot evolve: " + evo_why)
+			_add_disabled_reason_catcher(action_button, evo_why)
 	
 	# For 99% of other cases, if a card has been selected from the hand AND it isn't turn 1 requiring a basic, then display the action the card can take	
 	else:
@@ -5020,6 +5216,7 @@ func update_main_screen_buttons() -> void:
 
 ## ISSUE #218: rebuild both action panels against the CURRENT turn state.
 func _refresh_action_panels() -> void:
+	_refresh_bench_power_buttons()   # ISSUE #599/#600
 	if _player_action_panel == null or not is_instance_valid(_player_action_panel):
 		return
 	_build_action_panel(false)
@@ -7180,6 +7377,20 @@ func _play_prize_draw() -> void:
 		# The grids lay the new cards out on the next frame; their rects are wrong until then.
 		await get_tree().process_frame
 		await get_tree().process_frame
+		# ISSUE #609: each waiting card keeps the glassy empty slot drawn where it will land, until the
+		# card comes to rest on it (_fly_prize_card frees it). Top-level so the grid does not lay it out.
+		for c in mine + theirs:
+			if not is_instance_valid(c):
+				continue
+			var card := c as Control
+			var slot := UIKit.make_slot(card.size)
+			slot.modulate.a = PRIZE_TAKEN_ALPHA
+			slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			slot.top_level = true
+			card.get_parent().add_child(slot)
+			slot.global_position = card.global_position
+			card.set_meta("deal_slot", slot)
+		print("ISSUE #609 FIX ACTIVE: ", (mine + theirs).size(), " prize placeholder slot(s) shown until each card lands")
 
 		var was_blocking: bool = animation_blocker.visible
 		animation_blocker.visible = true
@@ -7223,6 +7434,12 @@ func _fly_prize_card(target: Control, from: Control, tex: Texture2D, dur: float)
 	tw.chain().tween_callback(func() -> void:
 		if is_instance_valid(target):
 			target.modulate.a = 1.0
+			# ISSUE #609: the placeholder under it goes as the card comes to rest.
+			if target.has_meta("deal_slot"):
+				var slot: Variant = target.get_meta("deal_slot")
+				if is_instance_valid(slot):
+					(slot as Node).queue_free()
+				target.remove_meta("deal_slot")
 		fly.queue_free())
 
 ############################################################### END GAME LOAD FUNCTIONS ##############################################################
@@ -8851,13 +9068,12 @@ func player_start_turn_checks() -> void:
 	powers_and_bodies.update_ditto_transform(false)
 	powers_and_bodies.update_ditto_transform(true)
 
-	# NEO1: process turn-start tools (Gold Berry, Berry, Miracle Berry) and Char counters for player's side
-	await powers_and_bodies.process_turn_start_tools_and_counters(false)
-	if _should_bail(): return
+	# ISSUE #551: Gold Berry / Berry / Miracle Berry moved to the between-turns checkup (inbetween_turn_checks),
+	# both sides, after EVERY turn - the card text is "at any time between turns".
 
 	# ISSUE #577/#579/#580 (user): Holon Ruins / Power Tree / Strange Cave are no longer a forced yes/no at turn start for
 	# the player - click the Stadium (or its Stadium row) to use it, once per turn, whenever it helps.
-	print("ISSUE #577/#579/#580 FIX ACTIVE: no turn-start Stadium pop-up - click the Stadium to use it")
+	print("ISSUE #577 / ISSUE #579 / ISSUE #580 FIX ACTIVE: no turn-start Stadium pop-up - click the Stadium to use it")
 	await tutorial.on_player_turn_start()
 
 ## ISSUE #218: End Turn, with the board committed before anything else runs.
@@ -8913,6 +9129,7 @@ func _clear_power_disable(p: card_object) -> void:
 func inbetween_turn_checks(player_turn_just_ended: bool = true) -> void:
 	if _should_bail():
 		return
+	card_object.set_source("", -1)   # ISSUE #590: nothing is resolving between turns
 	# OLD ISSUE 291: no attack is in progress between turns (safety net for any attack exit path that
 	# didn't close its context) — Fortitude and Transparency rely on this being accurate.
 	attack_effects.end_attack()
@@ -9153,6 +9370,15 @@ func inbetween_turn_checks(player_turn_just_ended: bool = true) -> void:
 	if _should_bail():
 		return
 	await powers_and_bodies.process_char_counters_between_turns()   # AUDIT 2026-11-18 #28
+	if _should_bail():
+		return
+	# ISSUE #551: Berries are "at any time between turns" - checked after every turn for BOTH sides (they used to
+	# run only at the start of their owner's turn, so a Berry never fired at the end of its owner's own turn).
+	print("ISSUE #551 FIX ACTIVE: Berry check between turns (both sides)")
+	for berry_side in [false, true]:
+		await powers_and_bodies.process_turn_start_tools_and_counters(berry_side)
+		if _should_bail():
+			return
 
 	if _should_bail():
 		return
@@ -9413,7 +9639,7 @@ func start_evolution() -> void:
 	
 	# Check Aerodactyl's Prehistoric Power
 	if powers_and_bodies.is_prehistoric_power_active():
-		await show_message("PREHISTORIC POWER: EVOLUTION IS BLOCKED!")
+		await show_message(evolve_block_reason(selected_card_for_action if selected_card_for_action != null else evolution_card_awaiting_target).to_upper())   # ISSUE #590
 		if _should_bail(): return
 		return
 	
@@ -9658,6 +9884,59 @@ func _after_evolution(evo_card: card_object, target_card: card_object, is_oppone
 
 ########################################################### Retreat functions ##############################################################
 
+# ── ISSUE #590: WHY a whole SIDE is locked (retreat, Goop Gas, Shield Beam, Trainer locks) ───────────────────
+# The side-wide lock flags record card_object.effect_source when they switch on (see their setters).
+var side_lock_causes: Dictionary = {}
+
+var _590_seen: Dictionary = {}
+## ISSUE #590's debug line - once per distinct message, since the reasons are worked out on every redraw.
+func note_590(msg: String) -> void:
+	if not _590_seen.has(msg):
+		_590_seen[msg] = true
+		print("ISSUE #590 FIX ACTIVE: ", msg)
+
+func note_side_cause(key: String) -> void:
+	if card_object.effect_source != "":
+		side_lock_causes[key] = card_object.effect_source
+
+## " due to Croconaw's Jaw Clamp", or "".
+func side_due_to(key: String) -> String:
+	var c: String = String(side_lock_causes.get(key, ""))
+	return (" due to " + c) if c != "" else ""
+
+## ISSUE #590 (user): why the PLAYER can't evolve anything into `evo_card` right now, naming the card/effect.
+func evolve_block_reason(evo_card: card_object) -> String:
+	if evo_card == null:
+		return ""
+	var evo_name: String = String(evo_card.metadata.get("name", ""))
+	var pre: String = powers_and_bodies.lock_cause_text(["Prehistoric Power"])
+	if pre != "":
+		return "No Pokémon can evolve due to " + pre + "!"
+	var from: String = String(evo_card.metadata.get("evolvesFrom", ""))
+	var mine: Array = card_ops.get_all_pokemon_in_play(false)
+	var cands: Array = mine.filter(func(p): return can_evolve_from(evo_card, p))
+	if cands.is_empty():
+		return "You have no " + (from if from != "" else "Pokémon") + " in play to evolve into " + evo_name + "!"
+	var foe_active: card_object = opponent_active_pokemon
+	for p in cands:
+		var nm: String = String(p.metadata.get("name", ""))
+		var gio: bool = p.gym2_giovanni_evolve_anywhere
+		if turn_number <= 2 and not gio:
+			return "You can't evolve a Pokémon on your first turn!"
+		if p.placed_on_field_this_turn and not gio:
+			return nm + " was put into play this turn - it can't evolve until your next turn!"
+		if p.neo4_cant_evolve_next_turn:
+			return nm + " can't evolve this turn" + p.due_to("neo4_cant_evolve_next_turn") + "!"
+		if p != player_active_pokemon:
+			var aura: String = powers_and_bodies.lock_cause_text(["Primal Aura"], [player_active_pokemon, opponent_active_pokemon])
+			if aura != "":
+				return nm + " can't evolve on the Bench due to " + aura + "!"
+		else:
+			var act_lock: String = powers_and_bodies.lock_cause_text(["Primal Stare", "Primal Vibes", "Binding Aura"], [foe_active])
+			if act_lock != "":
+				return nm + " can't evolve due to " + act_lock + "!"
+	return evo_name + " can't evolve anything right now!"
+
 # Checks if a Pokemon can retreat, returning a dictionary with "can_retreat" and "reason" if blocked
 func can_retreat(is_opponent: bool) -> Dictionary:
 	var active = opponent_active_pokemon if is_opponent else player_active_pokemon
@@ -9677,14 +9956,14 @@ func can_retreat(is_opponent: bool) -> Dictionary:
 	if bench.size() == 0:
 		return {"can_retreat": false, "reason": "Cannot retreat with no Pokemon on your bench!"}
 	if is_disabled:
-		return {"can_retreat": false, "reason": "You have been prevented from retreating!"}
+		return {"can_retreat": false, "reason": "You have been prevented from retreating" + side_due_to("opponent_retreat_disabled" if is_opponent else "player_retreat_disabled") + "!"}
 	# OLD ISSUE 316: lasting locks — Spider Web (until it is Benched or evolves), Mean Look (while that Pokémon
 	# stays the opponent's Active).
 	if active.has_effect("retreat_locked"):
 		var rl_src := int(active.get_effect_data("retreat_locked"))
 		var foe_active = player_active_pokemon if is_opponent else opponent_active_pokemon
 		if rl_src == -1 or (foe_active != null and foe_active.get_instance_id() == rl_src):
-			return {"can_retreat": false, "reason": active.metadata.get("name", "") + " can't retreat!"}
+			return {"can_retreat": false, "reason": active.metadata.get("name", "") + " can't retreat" + active.due_to("retreat_locked") + "!"}
 		active.clear_effect("retreat_locked")
 	# EX5 Fast Feet (Dodrio ex5-33): can retreat even when Asleep or Paralyzed
 	var fast_feet = active.has_ability("Fast Feet") and not powers_and_bodies.is_power_blocked(active)
@@ -9697,11 +9976,11 @@ func can_retreat(is_opponent: bool) -> Dictionary:
 
 	# Snorlax Guard (basep-49): opposing active Snorlax blocks retreat
 	if powers_and_bodies.check_guard_body(is_opponent):
-		return {"can_retreat": false, "reason": "Guard! The opposing Pokemon prevents you from retreating!"}
+		return {"can_retreat": false, "reason": active.metadata.get("name", "") + " can't retreat due to " + powers_and_bodies.lock_cause_text(["Guard"], [player_active_pokemon if is_opponent else opponent_active_pokemon], "the opposing Snorlax's Guard") + "!"}
 
 	# EX6 Spiral (Poliwrath ex6-11): while opposing Poliwrath is Active, a Confused Active can't retreat
 	if powers_and_bodies.is_ex6_spiral_blocking(active):
-		return {"can_retreat": false, "reason": "Spiral! Your Confused Pokemon can't retreat!"}
+		return {"can_retreat": false, "reason": active.metadata.get("name", "") + " is Confused and can't retreat due to " + powers_and_bodies.lock_cause_text(["Spiral"], [player_active_pokemon if is_opponent else opponent_active_pokemon], "Poliwrath's Spiral") + "!"}
 
 	# EX8 Boost Energy (ex8-93): the Pokemon it's attached to can't retreat.
 	for e in active.attached_energies:
@@ -9838,7 +10117,7 @@ func drag_evolve(evo: card_object, target: card_object) -> void:
 		return
 	# start_evolution()'s one check that is not about the target.
 	if powers_and_bodies.is_prehistoric_power_active():
-		await show_message("PREHISTORIC POWER: EVOLUTION IS BLOCKED!")
+		await show_message(evolve_block_reason(evo).to_upper())   # ISSUE #590: names the Aerodactyl
 		return
 	if _rec() != null:
 		_rec().decision("play_card", {"card": evo.uid, "card_name": evo.metadata.get("name", "")})
@@ -10570,6 +10849,17 @@ func perform_attack(attack_index: int) -> void:
 		await show_message(unusable_reason.to_upper())
 		hide_attack_buttons()
 		opponent_blocker.visible = false   # ISSUE #387: the turn goes on - don't leave input blocked
+		return
+
+	# ISSUE #583: a Confused attacker flips FIRST - before "X USED Y" and the attack animation. Tails ends it there.
+	if await attack_effects.confusion_before_declare(player_active_pokemon, false):
+		if _should_bail(): return
+		player_attacked_this_turn = true
+		hide_attack_buttons()
+		await get_tree().create_timer(GameState.match_time(0.5)).timeout
+		player_end_turn_checks()
+		return
+	if _should_bail() or player_active_pokemon == null:
 		return
 
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_attack_sound)
@@ -11760,7 +12050,9 @@ func process_status_between_turns(pokemon: card_object, is_opponent: bool) -> vo
 				print("BETWEEN TURNS: ", pokemon_name, " still asleep (tails)")
 
 # Checks confusion retreat rules at the given phase, returns true if retreat should proceed
-func check_confused_retreat(pokemon: card_object, is_opponent: bool, phase: String) -> bool:
+## ISSUE #584: `retreat_energies` = the Energy chosen to pay the retreat cost. Base Set rules: tails on the
+## confusion flip still DISCARDS it (the cruel rule) - it used to only say so.
+func check_confused_retreat(pokemon: card_object, is_opponent: bool, phase: String, retreat_energies: Array = []) -> bool:
 	if pokemon.special_condition != "Confused":
 		return true
 	if confusion_rules == "modern_era_confusion_rules":
@@ -11794,6 +12086,12 @@ func check_confused_retreat(pokemon: card_object, is_opponent: bool, phase: Stri
 		await show_message(pokemon_name.to_upper() + " IS CONFUSED! FLIPPING COIN TO RETREAT...")
 		var coin = await flip_coin(false, is_opponent)
 		if not coin:
+			if not retreat_energies.is_empty():
+				print("ISSUE #584 FIX ACTIVE: confused retreat failed - discarding ", retreat_energies.size(), " Energy")
+				await animate_energies_to_discard(retreat_energies.duplicate(), pokemon, is_opponent)
+				if _should_bail(): return false
+				display_active_pokemon_energies(is_opponent)
+				update_discard_pile_display(is_opponent)
 			await show_message("RETREAT FAILED! ENERGY WAS STILL DISCARDED!")
 			if is_opponent:
 				opponent_retreated_this_turn = true
@@ -12681,10 +12979,11 @@ func handle_action_retreat_bench() -> void:
 		display_pokemon(false)
 		return
 
-	var post_check = await check_confused_retreat(player_active_pokemon, false, "post_energy")
+	var post_check = await check_confused_retreat(player_active_pokemon, false, "post_energy", retreat_energies_selected)
 	if not post_check:
 		retreat_bench_selection_active = false
 		selected_card_for_action = null
+		retreat_energies_selected.clear()   # ISSUE #584: already paid (discarded) on the failed flip
 		hide_selection_mode_display_main()
 		display_pokemon(false)
 		display_active_pokemon_energies(false)
@@ -13903,6 +14202,7 @@ func nav_input_settling() -> bool:
 
 
 func _process(_delta: float) -> void:
+	_sync_touch_undo()   # ISSUE #607
 	if animation_blocker.visible or _anim_in_flight:
 		_last_anim_busy_ms = Time.get_ticks_msec()
 	_watch_hp_changes()
@@ -14314,6 +14614,13 @@ func _input(event: InputEvent) -> void:
 			return
 
 		# TRAINER UNDO: right-click on "You played X!" takes the card back.
+		# ISSUE #607: so does a tap on the touch Undo button (this handler sees the click before the button does).
+		if msgbox_container.visible and msg_cancel_window and event.button_index == MOUSE_BUTTON_LEFT 				and event.pressed and _touch_undo_btn != null and _touch_undo_btn.visible 				and _touch_undo_btn.get_global_rect().has_point(event.position):
+			get_viewport().set_input_as_handled()
+			print("ISSUE #607 FIX ACTIVE: touch Undo - Trainer taken back")
+			msg_cancelled = true
+			message_acknowledged.emit()
+			return
 		if msgbox_container.visible and msg_cancel_window and event.button_index == MOUSE_BUTTON_RIGHT:
 			get_viewport().set_input_as_handled()
 			msg_cancelled = true

@@ -118,9 +118,7 @@ func opponent_start_turn_checks() -> void:
 	if GameState.autotest != null: GameState.autotest.cpu_turn_start(main)   # AUTOTEST: what the CPU could play
 	if main._rec() != null: main._rec().turn_start(true)   # OLD ISSUE 375 DEV: match recorder
 
-	# NEO1: process turn-start tools (Gold Berry, Berry, Miracle Berry) and Char counters for CPU's side
-	await main.powers_and_bodies.process_turn_start_tools_and_counters(true)
-	if main._should_bail(): return
+	# ISSUE #551: Berries now run in main.inbetween_turn_checks (both sides, after every turn).
 
 	# EX11 Holon Ruins (ex11-96 Stadium): once per turn, a player with a δ Pokemon in play may draw a
 	# card, then discard a card.
@@ -1803,6 +1801,12 @@ func _cpu_stay_and_fight_reason(cpu_eval: Dictionary, incoming: card_object = nu
 	var foe = main.player_active_pokemon
 	if act == null or foe == null or act.special_condition in ["Paralyzed", "Asleep"]:
 		return ""
+	# ISSUE #589 (user): a Knock Out that WINS THE GAME is worth a gamble. 1 Prize left, Magneton's Triple Smash needs one
+	# heads in three (87.5%) to KO Bagon - a person swings for the win rather than retreat to a weaker Pokemon (the
+	# Magneton was going down anyway).
+	var win_odds: float = _cpu_game_winning_ko_chance(act, foe)
+	if win_odds >= WIN_GAMBLE_MIN_CHANCE:
+		return act.metadata.get("name", "") + " has a " + str(int(win_odds * 100.0)) + "% shot at the game-winning Knock Out"
 	var poison_kills: bool = act.is_poisoned and act.current_hp <= act.poison_damage
 	if poison_kills:
 		return ""                                          # retreating is what saves it
@@ -1821,6 +1825,81 @@ func _cpu_stay_and_fight_reason(cpu_eval: Dictionary, incoming: card_object = nu
 	if incoming == null or _cpu_can_attack_with_attach(incoming):
 		return ""
 	return "the threat may not land and " + incoming.metadata.get("name", "") + " couldn't attack this turn"
+
+## ISSUE #589 TWEAKABLE: the smallest chance of a game-winning Knock Out that keeps the Active in to swing for it.
+const WIN_GAMBLE_MIN_CHANCE := 0.5
+
+## ISSUE #589: the chance (0..1) that `act` Knocks Out `foe` THIS turn with its best payable attack (one Energy from hand
+## if this turn's attachment isn't spent) - but only when that Knock Out wins the game (the CPU's last Prize(s), or the
+## player's last Pokemon). 0.0 otherwise.
+func _cpu_game_winning_ko_chance(act: card_object, foe: card_object) -> float:
+	if act == null or foe == null:
+		return 0.0
+	var prizes_for_ko := 2 if main.is_ex_pokemon(foe) else 1
+	if prizes_for_ko < main.opponent_prize_cards.size() and not main.player_bench.is_empty():
+		return 0.0
+	var hp := _player_active_hp_to_ko()
+	if hp <= 0:
+		return 0.0
+	var trials: Array = [null]
+	if not main.opponent_energy_played_this_turn:
+		for h in main.opponent_hand:
+			if h.metadata.get("supertype", "") == "Energy":
+				trials.append(h)
+	var best := 0.0
+	for e in trials:
+		if e != null:
+			act.attached_energies.append(e)
+		for atk in main.get_attacks_for_card(act):
+			if get_unmet_energy_count(atk, act) > 0 or main.is_attack_disabled(act, atk.get("name", "")):
+				continue
+			best = maxf(best, _cpu_ko_chance(atk, act, foe, hp))
+		if e != null:
+			act.attached_energies.erase(e)
+	return best
+
+## ISSUE #589: P(this attack does at least `hp` to `foe`), after Weakness/Resistance. Exact for "flip N coins: base + X per
+## heads" and "N coins: X × heads" (and one-coin "+X if heads"); otherwise from the min / max / expected estimate.
+func _cpu_ko_chance(atk: Dictionary, act: card_object, foe: card_object, hp: int) -> float:
+	var types = act.metadata.get("types", ["Colorless"])
+	var fin = func(d: int) -> int: return int(main.calculate_final_damage(d, types, foe, act)["damage"]) if d > 0 else 0
+	var rng: Dictionary = main.attack_effects.estimate_attack_damage_range(atk, act, foe)
+	var lo: int = fin.call(int(rng.get("min", 0)))
+	var hi: int = fin.call(int(rng.get("max", 0)))
+	if lo >= hp:
+		return 1.0
+	if hi < hp:
+		return 0.0
+	var t := String(atk.get("text", "")).to_lower()
+	var base: int = main.attack_effects.parse_attack_base_damage(atk)
+	var ds := String(atk.get("damage", ""))
+	var n := 0
+	var words := {"a": 1, "1": 1, "2": 2, "two": 2, "3": 3, "three": 3, "4": 4, "four": 4, "5": 5, "five": 5}
+	var rx := RegEx.new()
+	rx.compile("flip (a|[0-9]|two|three|four|five) coins?")
+	var mt := rx.search(t)
+	if mt != null:
+		n = int(words.get(mt.get_string(1), 0))
+	var per := 0
+	var times := "×" in ds or "x" in ds
+	if not times and n > 0:
+		per = main.attack_effects.extract_number_before(t, "more damage for each heads")
+		if per <= 0 and n == 1:
+			per = main.attack_effects.extract_number_before(t, "more damage")
+	if n > 0 and (times or per > 0):
+		var p := 0.0
+		for k in range(n + 1):
+			var dmg: int = base * k if times else base + per * k
+			if fin.call(dmg) >= hp:
+				p += float(_binom(n, k)) / pow(2.0, n)
+		return p
+	return 0.5 if fin.call(int(rng.get("expected", 0))) >= hp else 0.25
+
+func _binom(n: int, k: int) -> int:
+	var r := 1
+	for i in range(1, k + 1):
+		r = r * (n - k + i) / i
+	return r
 
 ## ISSUE #581: can `form` use any attack (damaging or not) this turn, with one Energy from the hand if still allowed?
 func _cpu_can_attack_with_attach(form: card_object) -> bool:
@@ -2160,7 +2239,7 @@ func execute_cpu_retreat(cpu_eval: Dictionary) -> void:
 	var discarded_energies = cpu_own_energy_discard_order(
 		main.opponent_active_pokemon, retreat_cost)
 
-	var post_check = await main.check_confused_retreat(main.opponent_active_pokemon, true, "post_energy")
+	var post_check = await main.check_confused_retreat(main.opponent_active_pokemon, true, "post_energy", discarded_energies)   # ISSUE #584
 	if not post_check:
 		main.display_pokemon(true)
 		main.display_active_pokemon_energies(true)
@@ -2316,6 +2395,42 @@ func _is_guaranteed_ko_by(target_pokemon: card_object, against_pokemon: card_obj
 			return true
 	return false
 
+## ISSUE #587 TWEAKABLE: share of the "can attack now" bonus a Pokemon gets when one Energy from hand makes an attack
+## payable next turn, and points per point of the best damage it would do then (after W/R).
+const REPLACE_NEXT_TURN_SHARE := 0.85
+const REPLACE_SOON_DAMAGE_WEIGHT := 3.0
+
+## ISSUE #587: the best damage `p` could do to `against` on our next attack - with what it has now, or with ONE Energy
+## card from the CPU's hand attached first (unless this turn's attachment is already spent). {"damage", "payable"}.
+func _cpu_damage_soon(p: card_object, against: card_object) -> Dictionary:
+	var out := {"damage": 0.0, "payable": false}
+	if p == null:
+		return out
+	var trials: Array = [null]
+	if not (main.opponents_turn_active and main.opponent_energy_played_this_turn):
+		var seen := {}
+		for e in main.opponent_hand:
+			if String(e.metadata.get("supertype", "")) == "Energy" and not seen.has(e.uid):
+				seen[e.uid] = true
+				trials.append(e)
+	var types = p.metadata.get("types", ["Colorless"])
+	for e in trials:
+		if e != null:
+			p.attached_energies.append(e)
+		for attack in main.get_attacks_for_card(p):
+			if get_unmet_energy_count(attack, p) > 0:
+				continue
+			out["payable"] = true
+			var rng: Dictionary = main.attack_effects.estimate_attack_damage_range(attack, p, against)
+			var dmg: float = float(rng.get("expected", rng.get("min", 0)))
+			if against != null and dmg > 0.0:
+				dmg = float(main.calculate_final_damage(int(dmg), types, against, p)["damage"])
+			out["damage"] = maxf(float(out["damage"]), dmg)
+		if e != null:
+			p.attached_energies.erase(e)
+	return out
+
+
 # Scores a single bench pokemon as a potential active replacement considering attacks, survivability, and type matchups
 func score_bench_as_replacement(bench_pokemon: card_object, against_pokemon: card_object, cpu_eval: Dictionary) -> float:
 	var score = 0.0
@@ -2340,6 +2455,15 @@ func score_bench_as_replacement(bench_pokemon: card_object, against_pokemon: car
 			if result["damage"] >= against_pokemon.current_hp:
 				score += CpuWeights.g("replace.can_ko", 150.0)
 				break
+
+	# ISSUE #587: think one turn ahead like a person - with the Energy in hand attached next turn, what does this Pokemon
+	# hit for? A Lanturn (Lightning + Water, Lightning in hand) that can Floodlight for 20-30 next turn beats a Totodile
+	# that can only Bite for 10 now, at the same HP and more max HP. The flat "can attack now" bonus never looked at
+	# HOW MUCH it hits for, nor at a payable-next-turn attack.
+	var soon: Dictionary = _cpu_damage_soon(bench_pokemon, against_pokemon)
+	if not bench_data.get("can_attack", false) and bool(soon["payable"]):
+		score += CpuWeights.g("replace.can_attack", 200.0) * REPLACE_NEXT_TURN_SHARE
+	score += float(soon["damage"]) * REPLACE_SOON_DAMAGE_WEIGHT
 
 	# Closest to attacking if can't attack yet
 	if not bench_data.get("can_attack", false):
@@ -3455,7 +3579,9 @@ func _defender_prevents_poison(defender: card_object) -> bool:
 ## found NO effect in the text, so an attack the parser doesn't understand is never written off as useless.
 const _USELESS_UNKNOWN_EFFECT_WORDS := ["draw", "attach", "search", "heal", "remove", "bench", "switch", "shuffle",
 	"prevent", "can't", "cannot", "discard", "put ", "return", "look", "choose", "move", "devolve", "energy card",
-	"poison", "paraly", "asleep", "confus", "burn", "damage counter", "your opponent", "hand", "deck", "prize"]
+	"poison", "paraly", "asleep", "confus", "burn", "damage counter", "your opponent", "hand", "deck", "prize",
+	# ISSUE #585: set-up attacks for a later hit (Screech / Crunch-style "does 20 more damage" until next turn).
+	"more damage", "next turn"]
 
 ## ISSUE #557: true when `attack` would do NOTHING to the board: `max_damage` (the real calculate_final_damage, best
 ## coin luck) is 0 and none of its effects would land on the current Defending Pokémon -- a Special Condition it
@@ -5420,6 +5546,13 @@ func cpu_phase_attack(cpu_eval: Dictionary) -> void:
 		for entry in attack_score_log:
 			if entry["name"] != chosen_name:
 				print("  - " + entry["name"] + " (Score: " + str(int(entry["score"])) + ")")
+
+	# ISSUE #583: a Confused attacker flips FIRST - before "used X" and the attack animation. Tails ends it there.
+	if await main.attack_effects.confusion_before_declare(main.opponent_active_pokemon, true):
+		main.opponent_attacked_this_turn = true
+		main.display_active_pokemon_energies(true)
+		return
+	if main._should_bail() or main.opponent_active_pokemon == null: return
 
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_attack_sound)
 	if main.card_fx != null: main.card_fx.attack_declared(main.opponent_active_pokemon)   # ISSUE #348

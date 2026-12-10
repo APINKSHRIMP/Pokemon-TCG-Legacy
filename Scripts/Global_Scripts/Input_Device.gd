@@ -150,6 +150,9 @@ func _on_window_input(event: InputEvent) -> void:
 	# keyboard, and the arrow keys move its caret, not the paused menu's focus.
 	if BugReport.is_box_open():
 		return
+	# ISSUE #607: a key Touch_Gestures pressed for a finger - still touch, not the keyboard.
+	if event is InputEventKey and event.device == UIInput.TOUCH_KEY_DEVICE:
+		return
 	if UIInput.nav_direction(event) != Vector2i.ZERO:
 		_last_nav_press_ms = Time.get_ticks_msec()
 	var now := last

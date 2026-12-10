@@ -110,6 +110,16 @@ const BAR_STOPS := {
 	# 2026-12-09: the two new looks copy their parent's bar (Charizard X <- Umbreon, Ceruledge <- Sharpedo).
 	"charizard_x": [Color("18191D"), Color("18191D"), Color("18191D")],
 	"ceruledge":   [Color("121D35"), Color("223A63"), Color("121D35")],
+	# ISSUE #602 (user): black bars - the red/white (red/blue) lives in the accents, the selection and the splash mark.
+	"pokeball":      [Color("141416"), Color("1B1B1E"), Color("141416")],
+	"ruby_sapphire": [Color("141416"), Color("1B1B1E"), Color("141416")],
+}
+
+## ISSUE #602: the splash mark's two arms per theme, where the chrome gradient can't say it (a Poke Ball is red on top,
+## white underneath). {theme: [upper_a, upper_b, lower_a, lower_b]}. Outside THEMES so the key contract does not move.
+const SPLASH_MARK_OVERRIDES := {
+	"pokeball":      [Color("C62828"), Color("E53935"), Color("F2F2F2"), Color("FFFFFF")],
+	"ruby_sapphire": [Color("C62828"), Color("E53935"), Color("214D96"), Color("3A6CC0")],
 }
 
 const THEMES := {
@@ -150,7 +160,7 @@ const THEMES := {
 		"panel":              Color(1.000, 1.000, 1.000, 0.065),
 		"line":               Color(1.000, 1.000, 1.000, 0.140),
 		"slot":               Color(1.000, 1.000, 1.000, 0.160),
-		"slot_fill":          Color(1.000, 1.000, 1.000, 0.030),
+		"slot_fill":          Color(1.000, 1.000, 1.000, 0.060),   # 2026-12-09 (user): half as see-through (alpha x2)
 		"chip_bg":            Color(0.078, 0.047, 0.133, 0.620),
 		"chip_line":          Color(1.000, 1.000, 1.000, 0.180),
 		"chip_fg":            Color("E7DCF5"),
@@ -173,7 +183,7 @@ const THEMES := {
 		"btn_primary_top":    Color("E8459B"),
 		"btn_primary_bot":    Color("7B3FD4"),
 		"btn_primary_fg":     Color("FFFFFF"),
-		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.100),
+		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.200),   # 2026-12-09 (user): half as see-through (alpha x2)
 		"btn_secondary_fg":   Color("D9CBEC"),
 		"btn_edge":           Color(0.000, 0.000, 0.000, 0.300),
 
@@ -205,7 +215,7 @@ const THEMES := {
 		"panel":              Color(1.000, 1.000, 1.000, 0.065),
 		"line":               Color(1.000, 1.000, 1.000, 0.140),
 		"slot":               Color(1.000, 1.000, 1.000, 0.160),
-		"slot_fill":          Color(1.000, 1.000, 1.000, 0.030),
+		"slot_fill":          Color(1.000, 1.000, 1.000, 0.060),   # 2026-12-09 (user): half as see-through (alpha x2)
 		"chip_bg":            Color(0.024, 0.035, 0.059, 0.620),
 		"chip_line":          Color(1.000, 1.000, 1.000, 0.180),
 		"chip_fg":            Color("9BEDE6"),
@@ -228,7 +238,7 @@ const THEMES := {
 		"btn_primary_top":    Color("00E5D4"),
 		"btn_primary_bot":    Color("007F76"),
 		"btn_primary_fg":     Color("0D0D12"),
-		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.100),
+		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.200),   # 2026-12-09 (user): half as see-through (alpha x2)
 		"btn_secondary_fg":   Color("9BEDE6"),
 		"btn_edge":           Color(0.000, 0.000, 0.000, 0.300),
 
@@ -260,7 +270,7 @@ const THEMES := {
 		"panel":              Color(1.000, 1.000, 1.000, 0.065),
 		"line":               Color(1.000, 1.000, 1.000, 0.140),
 		"slot":               Color(1.000, 1.000, 1.000, 0.160),
-		"slot_fill":          Color(1.000, 1.000, 1.000, 0.030),
+		"slot_fill":          Color(1.000, 1.000, 1.000, 0.060),   # 2026-12-09 (user): half as see-through (alpha x2)
 		"chip_bg":            Color(0.047, 0.059, 0.078, 0.620),
 		"chip_line":          Color(1.000, 1.000, 1.000, 0.180),
 		"chip_fg":            Color("E8DCC0"),
@@ -283,7 +293,7 @@ const THEMES := {
 		"btn_primary_top":    Color("C8A24A"),
 		"btn_primary_bot":    Color("846828"),
 		"btn_primary_fg":     Color("0D0D12"),
-		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.100),
+		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.200),   # 2026-12-09 (user): half as see-through (alpha x2)
 		"btn_secondary_fg":   Color("D8CDB4"),
 		"btn_edge":           Color(0.000, 0.000, 0.000, 0.300),
 
@@ -315,7 +325,7 @@ const THEMES := {
 		"panel":              Color(1.000, 1.000, 1.000, 0.065),
 		"line":               Color(1.000, 1.000, 1.000, 0.140),
 		"slot":               Color(1.000, 1.000, 1.000, 0.160),
-		"slot_fill":          Color(1.000, 1.000, 1.000, 0.030),
+		"slot_fill":          Color(1.000, 1.000, 1.000, 0.060),   # 2026-12-09 (user): half as see-through (alpha x2)
 		"chip_bg":            Color(0.051, 0.067, 0.086, 0.620),
 		"chip_line":          Color(1.000, 1.000, 1.000, 0.180),
 		"chip_fg":            Color("D8DEE8"),
@@ -338,7 +348,7 @@ const THEMES := {
 		"btn_primary_top":    Color("E0B23C"),   # ISSUE #392
 		"btn_primary_bot":    Color("8A6418"),   # ISSUE #392
 		"btn_primary_fg":     Color("0D0D12"),   # ISSUE #392: dark ink on the new yellow button
-		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.100),
+		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.200),   # 2026-12-09 (user): half as see-through (alpha x2)
 		"btn_secondary_fg":   Color("CED4DE"),
 		"btn_edge":           Color(0.000, 0.000, 0.000, 0.300),
 
@@ -370,7 +380,7 @@ const THEMES := {
 		"panel":              Color(1.000, 1.000, 1.000, 0.065),
 		"line":               Color(1.000, 1.000, 1.000, 0.140),
 		"slot":               Color(1.000, 1.000, 1.000, 0.160),
-		"slot_fill":          Color(1.000, 1.000, 1.000, 0.030),
+		"slot_fill":          Color(1.000, 1.000, 1.000, 0.060),   # 2026-12-09 (user): half as see-through (alpha x2)
 		"chip_bg":            Color(0.047, 0.059, 0.078, 0.620),
 		"chip_line":          Color(1.000, 1.000, 1.000, 0.180),
 		"chip_fg":            Color("E8DCC0"),
@@ -393,7 +403,7 @@ const THEMES := {
 		"btn_primary_top":    Color("214D96"),   # 2026-12-09: Umbreon yellow -> Sharpedo blue
 		"btn_primary_bot":    Color("1F3C77"),   # 2026-12-09: Umbreon yellow -> Sharpedo blue
 		"btn_primary_fg":     Color("FFFFFF"),   # 2026-12-09: Umbreon yellow -> Sharpedo blue
-		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.100),
+		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.200),   # 2026-12-09 (user): half as see-through (alpha x2)
 		"btn_secondary_fg":   Color("D8CDB4"),
 		"btn_edge":           Color(0.000, 0.000, 0.000, 0.300),
 
@@ -425,7 +435,7 @@ const THEMES := {
 		"panel":              Color(1.000, 1.000, 1.000, 0.065),
 		"line":               Color(1.000, 1.000, 1.000, 0.140),
 		"slot":               Color(1.000, 1.000, 1.000, 0.160),
-		"slot_fill":          Color(1.000, 1.000, 1.000, 0.030),
+		"slot_fill":          Color(1.000, 1.000, 1.000, 0.060),   # 2026-12-09 (user): half as see-through (alpha x2)
 		"chip_bg":            Color(0.051, 0.067, 0.086, 0.620),
 		"chip_line":          Color(1.000, 1.000, 1.000, 0.180),
 		"chip_fg":            Color("D8DEE8"),
@@ -448,7 +458,117 @@ const THEMES := {
 		"btn_primary_top":    Color("4E2887"),   # 2026-12-09: Sharpedo yellow -> darker Gengar purple
 		"btn_primary_bot":    Color("30184F"),   # 2026-12-09: Sharpedo yellow -> darker Gengar purple
 		"btn_primary_fg":     Color("FFFFFF"),   # 2026-12-09: Sharpedo yellow -> darker Gengar purple
-		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.100),
+		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.200),   # 2026-12-09 (user): half as see-through (alpha x2)
+		"btn_secondary_fg":   Color("CED4DE"),
+		"btn_edge":           Color(0.000, 0.000, 0.000, 0.300),
+
+		# Locked collection tiles
+		"silhouette_invert":  false,
+		"silhouette_alpha":   0.34,
+	},
+
+	"pokeball": {   # ISSUE #602 (user): duplicated from Ceruledge
+
+		# Chrome — the header and footer bars
+		"chrome_grad_a":      Color("C4C4C8"),   # red is secondary (user 2026-12-09)
+		"chrome_grad_b":      Color("F2F2F2"),   # red is secondary (user 2026-12-09)
+		"chrome_grad_c":      Color("D32F2F"),   # red is secondary (user 2026-12-09)
+		"chrome_fg":          Color("FFFFFF"),
+		"chrome_pattern":     Color(1.000, 1.000, 1.000, 0.050),   # ISSUE #602
+		"chrome_line":        Color(0.950, 0.950, 0.950, 0.700),   # red is secondary (user 2026-12-09)
+		# Field — the play area / content background
+		"field":              Color("0E0E10"),   # ISSUE #602
+		"field_glow_top":     Color(0.827, 0.184, 0.184, 0.130),   # red is secondary (user 2026-12-09)
+		"field_glow_bottom":  Color(0.950, 0.950, 0.950, 0.060),   # red is secondary (user 2026-12-09)
+		"field_glow_left":    Color("151517"),   # ISSUE #602
+		"field_glow_right":   Color("1A1313"),   # ISSUE #602
+		"field_texture":      Color(1.000, 1.000, 1.000, 0.030),   # ISSUE #602
+		"field_fg":           Color("F2F2F2"),   # ISSUE #602
+		"field_mute":         Color("A8A8AC"),   # ISSUE #602
+
+		# Surfaces and lines
+		"panel":              Color(1.000, 1.000, 1.000, 0.065),
+		"line":               Color(1.000, 1.000, 1.000, 0.140),
+		"slot":               Color(1.000, 1.000, 1.000, 0.160),
+		"slot_fill":          Color(1.000, 1.000, 1.000, 0.060),   # 2026-12-09 (user): half as see-through (alpha x2)
+		"chip_bg":            Color(0.051, 0.067, 0.086, 0.620),
+		"chip_line":          Color(1.000, 1.000, 1.000, 0.180),
+		"chip_fg":            Color("E6E6E6"),   # ISSUE #602
+
+		# Accents and semantics
+		"accent":             Color("F2F2F2"),   # red is secondary (user 2026-12-09)
+		"accent_2":           Color("E53935"),   # red is secondary (user 2026-12-09)
+		"good":               Color("67D79B"),
+		"danger":             Color("EF6065"),
+		"warn":               Color("EFC44F"),
+
+		# Status conditions
+		"status_psn":         Color("C93A9B"),
+		"status_cnf":         Color("E07A2E"),
+		"status_par":         Color("D8A82A"),
+		"status_asl":         Color("6E7BC4"),
+		"status_brn":         Color("E2603A"),
+
+		# Buttons
+		"btn_primary_top":    Color("F2F2F2"),   # red is secondary (user 2026-12-09)
+		"btn_primary_bot":    Color("C4C4C8"),   # red is secondary (user 2026-12-09)
+		"btn_primary_fg":     Color("1A1A1A"),   # red is secondary (user 2026-12-09)
+		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.200),   # 2026-12-09 (user): half as see-through (alpha x2)
+		"btn_secondary_fg":   Color("CED4DE"),
+		"btn_edge":           Color(0.000, 0.000, 0.000, 0.300),
+
+		# Locked collection tiles
+		"silhouette_invert":  false,
+		"silhouette_alpha":   0.34,
+	},
+
+	"ruby_sapphire": {   # ISSUE #602 (user): duplicated from Ceruledge
+
+		# Chrome — the header and footer bars
+		"chrome_grad_a":      Color("173064"),   # red is secondary (user 2026-12-09)
+		"chrome_grad_b":      Color("214D96"),   # red is secondary (user 2026-12-09)
+		"chrome_grad_c":      Color("D32F2F"),   # red is secondary (user 2026-12-09)
+		"chrome_fg":          Color("FFFFFF"),
+		"chrome_pattern":     Color(1.000, 1.000, 1.000, 0.050),   # ISSUE #602
+		"chrome_line":        Color(0.129, 0.302, 0.588, 0.700),   # red is secondary (user 2026-12-09)
+		# Field — the play area / content background
+		"field":              Color("0E0E10"),   # ISSUE #602
+		"field_glow_top":     Color(0.129, 0.302, 0.588, 0.140),   # red is secondary (user 2026-12-09)
+		"field_glow_bottom":  Color(0.827, 0.184, 0.184, 0.090),   # red is secondary (user 2026-12-09)
+		"field_glow_left":    Color("1A1313"),   # ISSUE #602
+		"field_glow_right":   Color("10141C"),   # ISSUE #602
+		"field_texture":      Color(0.900, 0.930, 1.000, 0.030),   # ISSUE #602
+		"field_fg":           Color("F2F2F2"),   # ISSUE #602
+		"field_mute":         Color("A6ABB6"),   # ISSUE #602
+
+		# Surfaces and lines
+		"panel":              Color(1.000, 1.000, 1.000, 0.065),
+		"line":               Color(1.000, 1.000, 1.000, 0.140),
+		"slot":               Color(1.000, 1.000, 1.000, 0.160),
+		"slot_fill":          Color(1.000, 1.000, 1.000, 0.060),   # 2026-12-09 (user): half as see-through (alpha x2)
+		"chip_bg":            Color(0.051, 0.067, 0.086, 0.620),
+		"chip_line":          Color(1.000, 1.000, 1.000, 0.180),
+		"chip_fg":            Color("E2E4EA"),   # ISSUE #602
+
+		# Accents and semantics
+		"accent":             Color("7FA8E0"),   # red is secondary (user 2026-12-09)
+		"accent_2":           Color("E53935"),   # red is secondary (user 2026-12-09)
+		"good":               Color("67D79B"),
+		"danger":             Color("EF6065"),
+		"warn":               Color("EFC44F"),
+
+		# Status conditions
+		"status_psn":         Color("C93A9B"),
+		"status_cnf":         Color("E07A2E"),
+		"status_par":         Color("D8A82A"),
+		"status_asl":         Color("6E7BC4"),
+		"status_brn":         Color("E2603A"),
+
+		# Buttons
+		"btn_primary_top":    Color("3A6CC0"),   # red is secondary (user 2026-12-09)
+		"btn_primary_bot":    Color("1F4A8C"),   # red is secondary (user 2026-12-09)
+		"btn_primary_fg":     Color("FFFFFF"),   # red is secondary (user 2026-12-09)
+		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.200),   # 2026-12-09 (user): half as see-through (alpha x2)
 		"btn_secondary_fg":   Color("CED4DE"),
 		"btn_edge":           Color(0.000, 0.000, 0.000, 0.300),
 
@@ -1072,10 +1192,10 @@ func splash_col(key: String) -> Color:
 		# ISSUE #292: ...unless a stop would vanish into the field. The flat dark-chrome
 		# themes (Gengar, Code, Umbreon, Sharpedo) have three near-black stops, which
 		# drew the whole mark black on black - see _splash_stop().
-		"mark_upper_a": return _splash_stop("chrome_grad_a")
-		"mark_upper_b": return _splash_stop("chrome_grad_b")
-		"mark_lower_a": return _splash_stop("chrome_grad_b")
-		"mark_lower_b": return _splash_stop("chrome_grad_c")
+		"mark_upper_a": return _splash_mark(0, "chrome_grad_a")
+		"mark_upper_b": return _splash_mark(1, "chrome_grad_b")
+		"mark_lower_a": return _splash_mark(2, "chrome_grad_b")
+		"mark_lower_b": return _splash_mark(3, "chrome_grad_c")
 
 		# The rule. One near colour at the TCG cap, then each segment fades out
 		# through its own side's stop at 35%.
@@ -1116,6 +1236,18 @@ func splash_col(key: String) -> Color:
 ## - grad_a -> accent, grad_b -> halfway between, grad_c -> accent_2 - so the
 ## lockup keeps a three-colour ramp in that theme's colours. TWEAKABLE.
 const SPLASH_MIN_CONTRAST := 2.0
+
+var _issue602_logged := false
+
+## ISSUE #602: a SPLASH_MARK_OVERRIDES stop for the current theme, else the chrome stop.
+func _splash_mark(i: int, stop_key: String) -> Color:
+	if SPLASH_MARK_OVERRIDES.has(current):
+		if not _issue602_logged:
+			_issue602_logged = true
+			print("ISSUE #602 FIX ACTIVE: ", current, " splash mark (two-colour arms)")
+		return SPLASH_MARK_OVERRIDES[current][i]
+	return _splash_stop(stop_key)
+
 
 func _splash_stop(stop_key: String) -> Color:
 	var c: Color = col(stop_key)

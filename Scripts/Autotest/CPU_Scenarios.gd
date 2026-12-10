@@ -1155,3 +1155,67 @@ func sc_qa523_pluspower_final_stand() -> void:
 	deck(["base1-97"])
 	var s: float = ai._cpu_score_pluspower()
 	check("#523 doomed Beedrill, Twineedle max 60 + 2 PlusPower >= 70 -> gamble (85)", s >= 85.0, "score %d" % s)
+
+# ISSUE #585: Croconaw (neo1-31) with Water + Lightning can only pay Screech (Jaw Clamp needs W W C). Screech sets up
+# +20 on the next hit - it was written off as "does nothing" (0 damage, no parsed effect) and the CPU passed.
+func sc_qa585_screech_used() -> void:
+	cpu_active(mon("neo1-31", ["base1-102", "base1-100"]))
+	foe(mon("neo1-23"))                           # Magby
+	deck(["base1-102"], "base1-102", 20)
+	var a := dry_attack()
+	check("#585 Croconaw W+L -> uses Screech (not pass)", a == "Screech", "picked '%s' skip=%s" % [a, ai.cpu_skip_reason])
+
+# ISSUE #587: after a Knock Out, promote Lanturn (40/70, Lightning + Water, Lightning in hand -> Floodlight next turn)
+# over Totodile (40/40, one Lightning - only Bite for 10) and Mantine (no Energy).
+func sc_qa587_promote_lanturn() -> void:
+	foe(mon("neo1-49"))                                  # Skiploom
+	var toto := cpu_bench(mon("neo1-80", ["base1-100"]))
+	cpu_bench(mon("neo1-64"))                            # Mantine
+	var lan := cpu_bench(mon("neo1-38", ["base1-100", "base1-102"], 30))
+	hand(["base1-100"])
+	deck(["base1-102"], "base1-102", 20)
+	m.opponent_active_pokemon = null
+	var pick = ai.pick_best_bench_replacement(m.opponent_bench, m.player_active_pokemon, ai.build_cpu_evaluation())
+	check("#587 promote Lanturn (Floodlight next turn) over Totodile (Bite 10)", pick == lan, "picked %s" % (pick.metadata.get("name", "") if pick != null else "none"))
+
+# ISSUE #589: 1 Prize left vs 3. Magneton (10 HP, Burned) can Triple Smash Bagon (40 HP): one heads in three wins the game
+# (87.5%). It retreated to Nincada instead - it must stay in and swing.
+func sc_qa589_swing_for_the_win() -> void:
+	var mag := cpu_active(mon("ex3-35", ["ex1-109", "ex1-109", "ex1-104"], 70))
+	mag.is_burned = true
+	cpu_bench(mon("ex3-66", ["ex1-104"]))
+	cpu_bench(mon("ex3-57", ["ex1-104"], 10))
+	foe(mon("ex3-49", ["ex1-106", "ex1-108"]))
+	foe_bench(mon("ex3-52", ["ex1-106", "ex1-106"]))
+	hand(["ex1-109"])
+	deck(["ex1-104"], "ex1-104", 20)
+	_prizes("opponent_", 1)
+	_prizes("player_", 3)
+	var odds: float = ai._cpu_game_winning_ko_chance(m.opponent_active_pokemon, m.player_active_pokemon)
+	var go: bool = ai.evaluate_retreat_reasons(ai.build_cpu_evaluation())
+	check("#589 1 Prize left, Triple Smash 87.5% to KO -> no retreat", not go and absf(odds - 0.875) < 0.01, "odds %.3f retreat %s" % [odds, go])
+
+
+## ISSUE #590: every "can't" names the card + effect behind it. Locks are placed the way dispatch_attack /
+## activate_power do it (source first), then the player-facing reason texts are read back.
+func sc_qa590_cant_names_cause() -> void:
+	var poli := cpu_active(mon("base1-38", ["base1-102", "base1-102"]))
+	var pika := foe(mon("base1-58", ["base1-100"]))
+	foe_bench(mon("basep-1"))
+	card_object.set_source("Poliwhirl's Amnesia", poli.get_instance_id())
+	pika.set_effect("cant_attack_next_turn", "end_of_turn")
+	card_object.set_source("", -1)
+	var r1: String = m.attack_effects.attack_unusable_reason(pika.metadata["attacks"][0], pika)
+	check("#590 can't attack -> due to Poliwhirl's Amnesia", "due to Poliwhirl's Amnesia" in r1, r1)
+	card_object.set_source("Pikachu's Gnaw", pika.get_instance_id())
+	pika.disable_attack("Gnaw", "skip_one_turn")
+	card_object.set_source("", -1)
+	check("#590 own lock -> it used Gnaw last turn", pika.due_to("attack:gnaw") == " (it used Gnaw last turn)", pika.due_to("attack:gnaw"))
+	card_object.set_source("Spinarak's String Shot", poli.get_instance_id())
+	pika.set_effect("retreat_locked", "until_benched", -1)
+	card_object.set_source("", -1)
+	var rr: Dictionary = m.can_retreat(false)
+	check("#590 retreat lock -> due to Spinarak's String Shot", "due to Spinarak's String Shot" in String(rr.get("reason", "")), String(rr.get("reason", "")))
+	cpu_bench(mon("base3-1"))
+	var ev: String = m.evolve_block_reason(c("base1-14"))
+	check("#590 evolve -> due to Aerodactyl's Prehistoric Power", "due to Aerodactyl's Prehistoric Power" in ev, ev)

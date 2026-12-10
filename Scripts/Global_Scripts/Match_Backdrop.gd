@@ -31,8 +31,9 @@ const STREAK       : float = 0.35
 ## Mip level of the final soft blur. Higher = softer. 4.5 is roughly a 20px blur.
 const SOFT_LOD     : float = 4.5
 ## Brightness left at the end (1.0 = not darkened at all).
-const DARKEN       : float = 0.42
+const DARKEN       : float = 0.42    # 2026-12-09 (user): back to this morning's value (ISSUE #603's 0.336 and the later 0.3024 undone)
 ## Share of the colour taken out at the end.
+static var _issue603_logged := false
 const DESAT        : float = 0.15
 ## The theme's chevron alpha is multiplied by this over the backdrop.
 const STRIPE_BOOST : float = 4.4    # 2026-11-05: 4.0 -> 4.4 (10% less transparent)
@@ -97,6 +98,9 @@ static func _set_blur_params(mat: ShaderMaterial, progress: float, fcs: Vector2 
 	mat.set_shader_parameter("streak", STREAK)
 	mat.set_shader_parameter("soft_lod", SOFT_LOD)
 	mat.set_shader_parameter("darken", DARKEN)
+	if not _issue603_logged:
+		_issue603_logged = true
+		print("ISSUE #603 FIX ACTIVE: backdrop darkened to ", DARKEN)
 	mat.set_shader_parameter("desat", DESAT)
 
 

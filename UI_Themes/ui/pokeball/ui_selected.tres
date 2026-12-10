@@ -1,0 +1,64 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="Texture2D" path="res://UI_Themes/ui/pokeball/btn_disabled.png" id="1_xv2h2"]
+[ext_resource type="Texture2D" path="res://UI_Themes/ui/pokeball/btn_selected_hover.png" id="2_7w6k5"]
+[ext_resource type="Texture2D" path="res://UI_Themes/ui/pokeball/btn_selected.png" id="3_aa7pt"]
+[ext_resource type="Texture2D" path="res://UI_Themes/ui/pokeball/btn_selected_pressed.png" id="4_hkc05"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hgb7h"]
+content_margin_left = 29.0
+content_margin_top = 10.6
+content_margin_right = 29.0
+content_margin_bottom = 10.6
+texture = ExtResource("1_xv2h2")
+texture_margin_left = 13.0
+texture_margin_top = 13.0
+texture_margin_right = 13.0
+texture_margin_bottom = 13.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bup2v"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_wi31c"]
+content_margin_left = 29.0
+content_margin_top = 10.6
+content_margin_right = 29.0
+content_margin_bottom = 10.6
+texture = ExtResource("2_7w6k5")
+texture_margin_left = 13.0
+texture_margin_top = 13.0
+texture_margin_right = 13.0
+texture_margin_bottom = 13.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lp62y"]
+content_margin_left = 29.0
+content_margin_top = 10.6
+content_margin_right = 29.0
+content_margin_bottom = 10.6
+texture = ExtResource("3_aa7pt")
+texture_margin_left = 13.0
+texture_margin_top = 13.0
+texture_margin_right = 13.0
+texture_margin_bottom = 13.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_7bix1"]
+content_margin_left = 29.0
+content_margin_top = 10.6
+content_margin_right = 29.0
+content_margin_bottom = 10.6
+texture = ExtResource("4_hkc05")
+texture_margin_left = 13.0
+texture_margin_top = 13.0
+texture_margin_right = 13.0
+texture_margin_bottom = 13.0
+
+[resource]
+Button/colors/font_color = Color(0.13, 0.13, 0.13, 1)
+Button/colors/font_disabled_color = Color(0.13, 0.13, 0.13, 0.4)
+Button/colors/font_focus_color = Color(0.13, 0.13, 0.13, 1)
+Button/colors/font_hover_color = Color(0.13, 0.13, 0.13, 1)
+Button/colors/font_pressed_color = Color(0.13, 0.13, 0.13, 1)
+Button/styles/disabled = SubResource("StyleBoxTexture_hgb7h")
+Button/styles/focus = SubResource("StyleBoxEmpty_bup2v")
+Button/styles/hover = SubResource("StyleBoxTexture_wi31c")
+Button/styles/normal = SubResource("StyleBoxTexture_lp62y")
+Button/styles/pressed = SubResource("StyleBoxTexture_7bix1")

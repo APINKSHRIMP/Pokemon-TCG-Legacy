@@ -634,6 +634,8 @@ func _ready() -> void:
 	if _zone != null and is_instance_valid(_zone):
 		_zone.set_ambience(SEA_FISHING_LEVEL, BGM_FADE_OUT)
 	_set_state(State.SHAKE)
+	add_to_group("fishing_minigame")   # ISSUE #607
+	_build_touch_x()
 
 
 ## Works the whole cast out of the fishing SPOT the player is casting from -- the nearest
@@ -753,6 +755,7 @@ func _apply_depth() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_process_touch_release()   # ISSUE #607
 	match _state:
 		State.SHAKE: _process_shake()
 		State.TURN_AWAY, State.TURN_BACK: _process_turn()
@@ -799,9 +802,16 @@ func _input(event: InputEvent) -> void:
 			_scare_fish()
 			_begin_retract("")
 		return
+	if _touch_input(event):
+		return
 	if not UIInput.is_accept(event):
 		return
 	get_viewport().set_input_as_handled()
+	_on_accept()
+
+
+## Space / A (or a tap, ISSUE #607): hook, reel, or yank too early.
+func _on_accept() -> void:
 	match _state:
 		State.CAST, State.WAIT, State.SINK:
 			# Yanked too early: the fish bolts, nothing is lost but the cast - and the bait
@@ -1529,7 +1539,71 @@ func _axis_input() -> float:
 		value += 1.0
 	if _held(low):
 		value -= 1.0
-	return value
+	value += float(_touch_pull)   # ISSUE #607: a finger held on one half of the screen
+	return clampf(value, -1.0, 1.0)
+
+
+# ============================================================
+# ISSUE #607 -- TOUCH
+# ============================================================
+# A finger (Godot's emulated left mouse button): a quick TAP anywhere = Space / A (hook, reel...). In the
+# FIGHT, holding a finger on the left / right half of the screen (top / bottom when the cast runs sideways)
+# pulls that way, like holding the arrow. The [X] (touch screens only) bails out like Escape.
+const TOUCH_TAP_MS := 250   # TWEAKABLE: a press shorter than this is a tap (= A)
+var _touch_pull: int = 0
+var _touch_down_ms: int = -1
+var _touch_x: Button = null
+var _touch_layer: CanvasLayer = null
+
+## TRUE when `event` was the finger and has been dealt with.
+func _touch_input(event: InputEvent) -> bool:
+	if not (event is InputEventMouseButton):
+		return false
+	var mb := event as InputEventMouseButton
+	if mb.button_index != MOUSE_BUTTON_LEFT:
+		return false
+	if _touch_x != null and is_instance_valid(_touch_x) and _touch_x.visible 			and _touch_x.get_global_rect().has_point(mb.position):
+		return false   # the [X] button takes it
+	get_viewport().set_input_as_handled()
+	if mb.pressed:
+		_touch_down_ms = Time.get_ticks_msec()
+		if _state == State.FIGHT:
+			var view: Vector2 = get_viewport().get_visible_rect().size
+			if _perp == Vector2.RIGHT:
+				_touch_pull = 1 if mb.position.x > view.x * 0.5 else -1
+			else:
+				_touch_pull = 1 if mb.position.y > view.y * 0.5 else -1
+			print("ISSUE #607 FIX ACTIVE: fishing - finger pull ", _touch_pull)
+		return true
+	var quick: bool = _touch_down_ms >= 0 and Time.get_ticks_msec() - _touch_down_ms <= TOUCH_TAP_MS
+	_touch_pull = 0
+	_touch_down_ms = -1
+	if quick:
+		print("ISSUE #607 FIX ACTIVE: fishing - tap = A")
+		_on_accept()
+	return true
+
+
+func _process_touch_release() -> void:
+	# The finger left without a release reaching us (a message box took over): stop pulling.
+	if _touch_pull != 0 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_touch_pull = 0
+
+
+func _build_touch_x() -> void:
+	if not UIKit.touch_ui():
+		return
+	_touch_layer = CanvasLayer.new()
+	_touch_layer.layer = 95
+	add_child(_touch_layer)
+	var holder := Control.new()
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_touch_layer.add_child(holder)
+	_touch_x = UIKit.add_close_x(holder, func():
+		if _state in [State.CAST, State.WAIT, State.SINK, State.BITE, State.FIGHT]:
+			_scare_fish()
+			_begin_retract(""))
 
 
 func _held(direction: String) -> bool:

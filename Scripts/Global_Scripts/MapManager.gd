@@ -4784,8 +4784,19 @@ func _handle_coinflip_entry() -> void:
 	GameState.progress[COINFLIP_ATTEMPTS_KEY] = \
 		int(GameState.progress.get(COINFLIP_ATTEMPTS_KEY, 0)) + 1
 	GameState.add_cash(-COINFLIP_COST)   # saves progress itself
-	_build_coinflip_display()
 	# Yes to "try again?": they have already been wished luck, so straight back to flipping.
+	# ISSUE #534: a retry KEEPS the coins already on screen (showing the last go's faces) so each
+	# tails coin tumbles up from tails. Rebuilding here reset every coin to heads before launch.
+	if _coinflip_session_active and _coinflip_rects.size() == COINFLIP_COIN_COUNT \
+			and _coinflip_container != null and is_instance_valid(_coinflip_container):
+		for child in _coinflip_container.get_children():
+			if child is CPUParticles2D:   # last go's heads sparkles
+				child.queue_free()
+		if message_panel != null and message_panel.get_parent() == _ui_layer:
+			_ui_layer.move_child(message_panel, _ui_layer.get_child_count() - 1)
+		_run_coinflip_sequence()
+		return
+	_build_coinflip_display()
 	if _coinflip_session_active:
 		_run_coinflip_sequence()
 		return
@@ -4962,7 +4973,6 @@ func _coinflip_launch_one(rect: TextureRect, landed_heads: bool, flight: float) 
 	# A retry launches from whatever face the last go left up - a tails coin must not
 	# blink to heads as it takes off.
 	spin.angle = 0.0 if rect.texture == heads_tex else PI
-	print("ISSUE #534 FIX ACTIVE: coin re-flip starts from its shown face (", "heads" if spin.angle == 0.0 else "tails", ")")
 	var flip_tween := create_tween()
 	spin.turn_to(flip_tween, COINFLIP_SPINS, landed_heads, flight)
 

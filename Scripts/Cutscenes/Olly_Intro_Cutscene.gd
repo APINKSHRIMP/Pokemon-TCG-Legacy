@@ -14,9 +14,9 @@ extends Cutscene
 #   "rules"   arrives home on EVENING 1 and Olly comes straight round to the taxi (no night,
 #             no house). Pick a Starter Deck. Guided tutorial match (retries until won), then the
 #             pair's bonus pack (bonus1_a/b/c), the energy cards and the coin talk.
-#   "played"  pick a full Deck, Olly plays the weaker one. One chance, then the energy.
-#   "expert"  pick a full Deck, Olly plays the stronger one. One chance, then the energy.
-#   Hard Mode twelve draft packs, the energy, the deck builder (no way out but saving),
+#   "played"  pick a full Deck, Olly plays the weaker one. One chance, then the Town Hall (no energy talk, #606).
+#   "expert"  pick a full Deck, Olly plays the stronger one. One chance, then the Town Hall (no energy talk, #606).
+#   Hard Mode twelve draft packs, the deck builder (no way out but saving),
 #             then "Let me test ya" with 6 prizes. One chance.
 #
 # Crossing a scene boundary (the deck builder, the match) frees this object, so the
@@ -115,8 +115,9 @@ const LINES_HARD_PACKS := [
 	"It's annoying that I couldn't get a hold of a deck in the end either, but it's kind of fun that we will just have to build one with what we have.",
 	"Here, we'll split the packs 50/50, you take this half and I'll keep this half. Let's open them together now!",
 ]
-const LINE_HARD_AFTER_PACKS := "Wow!! We both got some really good cards there. I got a load of each energy card too so we'll never run out. Here."
-# After the energy cards have been shown and put away.
+# ISSUE #606: the energy-card part is gone on the harder difficulties (no energy showcase there).
+const LINE_HARD_AFTER_PACKS := "Wow!! We both got some really good cards there."
+# After the packs are opened.
 const LINES_HARD_BUILD := [
 	"Hey, let's try building a deck right now! I bet we could put something together.",
 	"Let's both each build a deck with these cards now and then have a match.",
@@ -165,7 +166,8 @@ const LINE_TOWN_HALL_TOMORROW := "The official registration service starts at th
 const LINES_DAY3_TOWN_HALL := [
 	"El and Alexander are probably already waiting in line at the Town Hall right now trying to register with the league.",
 	"Me? I'll have to call in later, I don't have time to queue up all morning like they do.",
-	"You should call at the Town Hall now ASAP too, you might be able to jump in line with those two.",
+	# ISSUE #606: say plainly where to go and who to meet.
+	"Head to the Town Hall now and meet El and Alexander there, they're expecting you! You might even be able to jump in line with those two.",
 	"Catch ya later.",
 ]
 const LINES_NEW_GOODBYE := [
@@ -178,7 +180,6 @@ const LINES_RULES_GOODBYE := [
 	"Catch ya later.",
 ]
 const LINE_GET_PACKS := "I'm going to get some packs from the card mart later, I need to make my deck stronger! You should go and get some packs from the card mart too."
-const LINE_ENERGY_ADVANCED := "I also got a load of each energy card so we'll never run out. Here."
 # "played" only (it wakes up on morning 2, the café breakfast -- CafeBreakfastCutscene): said
 # after the energy, before the goodbye. He is not at the café himself for this save.
 const LINES_CAFE_MORNING := [
@@ -358,7 +359,6 @@ func _play_handover() -> void:
 			else:
 				SoundManagerScript.stop_bgm()
 			await say(_speaker, LINE_HARD_AFTER_PACKS)
-			await _reveal_cards(TEXT_ENERGY, ENERGY_SHOWCASE)
 			await say_all(_speaker, LINES_HARD_BUILD)
 			_go_build_deck()
 			return
@@ -522,8 +522,7 @@ func _play_after_battle() -> void:
 			await say_all(_speaker, LINES_RULES_GOODBYE)
 		"advanced":
 			await say(_speaker, LINE_GET_PACKS)
-			await say(_speaker, LINE_ENERGY_ADVANCED)
-			await _reveal_cards(TEXT_ENERGY, ENERGY_SHOWCASE)
+			# ISSUE #606: no energy line/showcase on the harder difficulties.
 			if GameState.get_familiarity() == GameState.FAMILIARITY_PLAYED:
 				# The Town Hall line names "Ellie" in full -- the only time Olly does -- so it comes
 				# before the café lines, which call her "El".
@@ -533,7 +532,7 @@ func _play_after_battle() -> void:
 			else:
 				await _say_day3_goodbye()
 		"packs":
-			# The energy came before the deck builder. Hard Mode is "expert": registration morning.
+			# Hard Mode is "expert": registration morning.
 			await say(_speaker, LINE_GET_PACKS)
 			await _say_day3_goodbye()
 	close_box()

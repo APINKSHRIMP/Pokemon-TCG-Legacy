@@ -22,6 +22,16 @@ extends Node
 #
 # Escape and Shift are "mouse companion" keys (UIInput), so neither flips the game into
 # keyboard mode and no cursor rings appear.
+#
+# ISSUE #607 (touch - full feature set), on top of the above:
+#   HOLD = SPACE on the open map at a fishing spot or while crouched: a long press holds a virtual Space
+#     until the finger lifts. Fishing: the bait cards open as with a held Space, SLIDE left / right picks a
+#     bait, slide DOWN puts the cards away, lift = cast. Crouched: the net comes up, lift = swing.
+#   CROUCH button (bottom-left of the open map, touch only) toggles a held Ctrl.
+#   DOUBLE TAP in a match = Alt+click (the Active / Bench viewer, the large hand).
+#   PINCH = the mouse wheel at the fingers' midpoint (world map + overworld camera zoom).
+#   The fishing minigame reads the finger itself (Fishing_Minigame._touch_input), and the match shows an
+#   Undo button on "You played X!" (Main_Match _sync_touch_undo).
 # ============================================================
 
 # -- TWEAKABLE ------------------------------------------------
@@ -41,6 +51,26 @@ var _two_cancelled := false
 var _two_fired := false            # the tap went through: swallow the first finger's release
 var _first_down_ms: int = 0        # when the gesture's first finger landed
 
+# -- ISSUE #607 -------------------------------------------------
+const DOUBLE_TAP_TIME := 0.30      # TWEAKABLE: seconds between two taps for a double tap (= Alt+click in a match)
+const DOUBLE_TAP_MOVE := 40.0      # TWEAKABLE: px the second tap may land from the first
+const BAIT_SLIDE_STEP := 70.0      # TWEAKABLE: finger px per bait card while holding at a fishing spot
+const BAIT_CANCEL_SLIDE := 140.0   # TWEAKABLE: finger px slid DOWN that puts the bait cards away
+const PINCH_STEP := 1.12           # TWEAKABLE: finger spread ratio per mouse-wheel notch
+const CROUCH_BTN_SIZE := Vector2(150.0, 64.0)   # TWEAKABLE
+const CROUCH_BTN_MARGIN := 24.0                 # TWEAKABLE: px from the bottom-left corner
+
+var _hold_space := false           # a long press is holding a virtual Space (fishing / bug net)
+var _hold_slide := Vector2.ZERO
+var _last_tap_ms: int = -100000
+var _last_tap_at := Vector2.ZERO
+var _alt_release := false          # the release of a double tap gets Alt too
+var _touch_pos: Dictionary = {}    # finger index -> where it is now (pinch)
+var _pinch_last := -1.0
+var _crouch_on := false
+var _hud: CanvasLayer = null
+var _crouch_btn: Button = null
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -53,7 +83,10 @@ func _process(_delta: float) -> void:
 	# every input while it runs, a scene change, an alt-tab): disarm, and let go of the virtual
 	# Shift if it was holding a preview open - otherwise the preview sticks and follows the
 	# finger round the hand.
+	_sync_crouch_hud()
 	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		if _hold_space:
+			_end_space_hold()
 		if _long_fired:
 			print("TOUCH: release missed - closing the preview")
 			_send_key(KEY_SHIFT, false)
@@ -86,9 +119,14 @@ func _input(event: InputEvent) -> void:
 		var d := event as InputEventScreenDrag
 		if _touch_down.has(d.index) and d.position.distance_to(_touch_down[d.index]) > TWO_FINGER_MOVE:
 			_two_cancelled = true
+		_touch_pos[d.index] = d.position
+		_pinch()
 		return
 	if event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
+		if _hold_space:
+			_slide_bait(mm.relative)
+			return
 		if _press_ms >= 0 and not _long_fired and mm.position.distance_to(_press_at) > LONG_PRESS_MOVE:
 			_press_ms = -1   # it moved: a drag, not a long press
 			if _scroll_box != null and not _scrolling and _two_ms < 0:
@@ -108,6 +146,7 @@ func _input(event: InputEvent) -> void:
 	if mb.button_index != MOUSE_BUTTON_LEFT:
 		return
 	if mb.pressed:
+		_double_tap_alt(mb)
 		# Never start a new gesture with the last one's virtual Shift still down.
 		if _long_fired:
 			_send_key(KEY_SHIFT, false)
@@ -120,6 +159,11 @@ func _input(event: InputEvent) -> void:
 	# Left release. Godot sends the first finger's mouse release BEFORE its touch release, so a
 	# two-finger gesture still in progress (_two_ms set) must swallow it too, or the tap lands as
 	# a click under the first finger. A drag that scrolled is not a click either.
+	if _alt_release:
+		mb.alt_pressed = true
+		_alt_release = false
+	if _hold_space:
+		_end_space_hold()
 	var swallow := _long_fired or _long_menu or _two_fired or _two_ms >= 0 or _scrolling
 	_scrolling = false
 	_scroll_box = null
@@ -155,7 +199,9 @@ func _set_pointer_visible(show: bool) -> void:
 
 
 func _on_touch(t: InputEventScreenTouch) -> void:
+	_pinch_last = -1.0
 	if t.pressed:
+		_touch_pos[t.index] = t.position
 		_touch_down[t.index] = t.position
 		if _touch_down.size() == 1:
 			_first_down_ms = Time.get_ticks_msec()
@@ -167,6 +213,7 @@ func _on_touch(t: InputEventScreenTouch) -> void:
 			_two_cancelled = true
 		return
 	_touch_down.erase(t.index)
+	_touch_pos.erase(t.index)
 	if _touch_down.is_empty() and _two_ms >= 0:
 		var quick: bool = Time.get_ticks_msec() - _two_ms <= int(TWO_FINGER_TIME * 1000.0)
 		if quick and not _two_cancelled:
@@ -270,12 +317,25 @@ func _fire_long_press() -> void:
 	if MatchTransition.is_active() or MatchTransition.is_returning():
 		_press_ms = -1
 		return
+	# ISSUE #607: the fishing minigame reads the finger itself - no preview / menu over it.
+	if not get_tree().get_nodes_in_group("fishing_minigame").is_empty():
+		_press_ms = -1
+		return
 	# On the open overworld map (player free to walk) a still hold OPENS THE MENU - the touch
 	# stand-in for Escape. (A preview means nothing there, and its virtual Shift would make the
 	# player run.) The lift that follows is swallowed, so it cannot tap a menu tile.
 	var pl = MapManager.get("_player")
 	if pl != null and is_instance_valid(pl) and pl.is_inside_tree() and pl.get("can_move") == true \
 			and not MapManager.overworld_paused:
+		# ISSUE #607: at a fishing spot, or crouched, the hold is a held SPACE (bait cards / bug net).
+		if _wants_space_hold(pl):
+			_press_ms = -1
+			_long_menu = true   # the lift is not a tap
+			_hold_space = true
+			_hold_slide = Vector2.ZERO
+			print("ISSUE #607 FIX ACTIVE: long press -> held Space (", "net" if UIInput.is_sneak_held() else "fishing", ")")
+			_send_key(KEY_SPACE, true)
+			return
 		_press_ms = -1
 		_long_menu = true
 		print("TOUCH: long press on the map -> menu")
@@ -315,7 +375,137 @@ func _send_key(key: int, down: bool) -> void:
 	e.keycode = key
 	e.physical_keycode = key
 	e.pressed = down
+	e.device = UIInput.TOUCH_KEY_DEVICE   # ISSUE #607: InputDevice keeps treating this as touch
 	Input.parse_input_event(e)
+
+
+# ============================================================
+# ISSUE #607 - TOUCH: FULL FEATURE SET
+# ============================================================
+
+## A long press on the open map holds Space here: crouched (the bug net) or standing in fishing water.
+func _wants_space_hold(pl: Node) -> bool:
+	if UIInput.is_sneak_held():
+		return true
+	for z in get_tree().get_nodes_in_group("fishing_zone"):
+		if z.has_method("direction_at") and String(z.call("direction_at", pl.global_position)) != "":
+			return true
+	return false
+
+
+func _end_space_hold() -> void:
+	_hold_space = false
+	_send_key(KEY_SPACE, false)
+
+
+## While Space is held for the bait cards: slide left / right = previous / next bait, slide down = put them away.
+func _slide_bait(rel: Vector2) -> void:
+	var open_zone: Node = null
+	for z in get_tree().get_nodes_in_group("fishing_zone"):
+		if z.has_method("bait_cards_open") and z.call("bait_cards_open"):
+			open_zone = z
+	if open_zone == null:
+		_hold_slide = Vector2.ZERO
+		return
+	_hold_slide += rel
+	while _hold_slide.x >= BAIT_SLIDE_STEP:
+		_hold_slide.x -= BAIT_SLIDE_STEP
+		_tap_key(KEY_RIGHT)
+	while _hold_slide.x <= -BAIT_SLIDE_STEP:
+		_hold_slide.x += BAIT_SLIDE_STEP
+		_tap_key(KEY_LEFT)
+	if _hold_slide.y >= BAIT_CANCEL_SLIDE:
+		_hold_slide = Vector2.ZERO
+		print("ISSUE #607 FIX ACTIVE: slid down - bait cards put away")
+		_tap_key(KEY_ESCAPE)
+
+
+func _tap_key(key: int) -> void:
+	_send_key(key, true)
+	_send_key(key, false)
+
+
+## In a match, a second tap close to the first one quickly = that tap with Alt held (the viewers).
+func _double_tap_alt(mb: InputEventMouseButton) -> void:
+	if mb.device != InputEvent.DEVICE_ID_EMULATION:
+		return   # a real mouse: Alt is the Alt key
+	var now := Time.get_ticks_msec()
+	var scene := get_tree().current_scene
+	var in_match: bool = scene != null and scene.get("hand_drag") != null
+	if in_match and now - _last_tap_ms <= int(DOUBLE_TAP_TIME * 1000.0) \
+			and mb.position.distance_to(_last_tap_at) <= DOUBLE_TAP_MOVE:
+		mb.alt_pressed = true
+		_alt_release = true
+		_last_tap_ms = -100000
+		print("ISSUE #607 FIX ACTIVE: double tap -> Alt+click")
+		return
+	_last_tap_ms = now
+	_last_tap_at = mb.position
+
+
+## Two fingers spreading / closing = mouse wheel notches at their midpoint (map and camera zoom).
+func _pinch() -> void:
+	if _touch_pos.size() != 2:
+		_pinch_last = -1.0
+		return
+	var pts: Array = _touch_pos.values()
+	var a: Vector2 = pts[0]
+	var b: Vector2 = pts[1]
+	var dist := a.distance_to(b)
+	if dist < 1.0:
+		return
+	if _pinch_last < 0.0:
+		_pinch_last = dist
+		return
+	var ratio := dist / _pinch_last
+	if ratio >= PINCH_STEP or ratio <= 1.0 / PINCH_STEP:
+		var btn := MOUSE_BUTTON_WHEEL_UP if ratio > 1.0 else MOUSE_BUTTON_WHEEL_DOWN
+		_pinch_last = dist
+		print("ISSUE #607 FIX ACTIVE: pinch -> ", "zoom in" if ratio > 1.0 else "zoom out")
+		for down in [true, false]:
+			var w := InputEventMouseButton.new()
+			w.button_index = btn
+			w.pressed = down
+			w.position = (a + b) * 0.5
+			w.global_position = w.position
+			w.factor = 1.0
+			Input.parse_input_event(w)
+
+
+## The CROUCH toggle: bottom-left of the open map on a touch screen. On = Ctrl held.
+func _sync_crouch_hud() -> void:
+	var pl = MapManager.get("_player")
+	var on_map: bool = pl != null and is_instance_valid(pl) and pl.is_inside_tree()
+	var free: bool = on_map and pl.get("can_move") == true and not MapManager.overworld_paused
+	if not on_map and _crouch_on:
+		_set_crouch(false)   # left the map: let go of Ctrl
+	var want: bool = UIKit.touch_ui() and (free or (on_map and _crouch_on))
+	if not want and _crouch_btn == null:
+		return
+	if _crouch_btn == null:
+		_hud = CanvasLayer.new()
+		_hud.layer = 90
+		add_child(_hud)
+		_crouch_btn = Button.new()
+		_crouch_btn.name = "TouchCrouch"
+		_crouch_btn.focus_mode = Control.FOCUS_NONE
+		_crouch_btn.custom_minimum_size = CROUCH_BTN_SIZE
+		UIKit.style_button(_crouch_btn, "secondary")
+		_crouch_btn.pressed.connect(func(): _set_crouch(not _crouch_on))
+		_hud.add_child(_crouch_btn)
+	_crouch_btn.visible = want
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	_crouch_btn.size = CROUCH_BTN_SIZE
+	_crouch_btn.position = Vector2(CROUCH_BTN_MARGIN, view.y - CROUCH_BTN_MARGIN - CROUCH_BTN_SIZE.y)
+	_crouch_btn.text = "Stand up" if _crouch_on else "Crouch"
+
+
+func _set_crouch(on: bool) -> void:
+	if on == _crouch_on:
+		return
+	_crouch_on = on
+	print("ISSUE #607 FIX ACTIVE: touch crouch ", "on" if on else "off")
+	_send_key(KEY_CTRL, on)
 
 
 func _send_secondary(tile: Control) -> void:

@@ -191,8 +191,8 @@ var current_shop_id: String = "card_mart"
 # The match intro/outro has NO multiplier — see INTRO_OUTRO_OPTIONS below.
 var card_match_animation_speed: float = 1.0
 var item_animation_speed: float = 1.0
-var pack_animation_speed: float = 0.5    # PACK_SPEED_PRESETS["slow"], the boot default
-var overworld_walking_speed: float = 0.6
+var pack_animation_speed: float = 0.75   # PACK_SPEED_PRESETS["medium"], the boot default (ISSUE #604)
+var overworld_walking_speed: float = 1.1   # WALKING_SPEED_PRESETS["normal"] (ISSUE #604)
 
 # The one ladder the player picks from. Three steps, in this order — the Options row is built from
 # this array, so adding a step here adds the button.
@@ -287,8 +287,8 @@ const SKIP_MULTIPLIER := 100.0
 # reduce motion keeps the screen and collapses its animations. See is_transition_skipped().
 const INTRO_OUTRO_OPTIONS := ["play", "skip"]
 
-const DEFAULT_TEXT_SPEED      := "slow"
-const DEFAULT_ANIMATION_SPEED := "slow"
+const DEFAULT_TEXT_SPEED      := "medium"   # ISSUE #604: a fresh game starts on Normal (medium), not slow
+const DEFAULT_ANIMATION_SPEED := "medium"   # ISSUE #604
 const DEFAULT_REDUCE_MOTION   := "off"
 const DEFAULT_INTRO_OUTRO     := "play"
 
@@ -732,7 +732,7 @@ const WALKING_SPEED_PRESETS := {
 	"normal": 1.1,
 	"fast": 1.6,
 }
-const DEFAULT_WALKING_SPEED := "slow"
+const DEFAULT_WALKING_SPEED := "normal"   # ISSUE #604
 
 # The player's currently selected preset key. Persisted in Player_Current_Data.json.
 var walking_speed_setting: String = DEFAULT_WALKING_SPEED
@@ -1259,6 +1259,7 @@ func get_player_direction() -> String:
 
 
 func _ready():
+	FrostGlass.watch_buttons(get_tree())   # 2026-12-09 (user): translucent buttons are frosted glass
 	_load_animation_speed()   # ISSUE #35: apply the saved Options animation-speed preset
 	_load_display()
 	_load_walking_speed()     # ISSUE #35: apply the saved Options overworld walking-speed preset

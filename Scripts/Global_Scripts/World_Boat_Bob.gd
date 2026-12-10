@@ -148,10 +148,18 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	RenderingServer.global_shader_parameter_set("boat_time", _t)
-	for bl in _boat_lights:   # ISSUE #568: lamps on a boat bob with it
-		var light: PointLight2D = bl[0]
-		if is_instance_valid(light):
-			light.global_position = bl[1] + _displacement(bl[2], bl[1])
+	# ISSUE #568: lamps on a boat bob with it.
+	# ISSUE #598: a freed lamp (rotating boats are swapped on load) must be tested BEFORE it goes into
+	# a typed variable -- assigning a freed instance to `var light: PointLight2D` is itself the
+	# "previously freed instance" error. Dead entries are dropped.
+	var i := _boat_lights.size() - 1
+	while i >= 0:
+		var bl: Array = _boat_lights[i]
+		if not is_instance_valid(bl[0]):
+			_boat_lights.remove_at(i)
+		else:
+			(bl[0] as PointLight2D).global_position = bl[1] + _displacement(bl[2], bl[1])
+		i -= 1
 	_update_riders(delta)
 
 

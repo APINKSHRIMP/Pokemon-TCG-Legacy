@@ -48,6 +48,12 @@ const TYPE_ELEMENT := {"Grass": "grass", "Fire": "fire", "Water": "water", "Ligh
 	"Psychic": "psychic", "Fighting": "fighting", "Darkness": "dark", "Metal": "metal", "Colorless": "normal",
 	"Dragon": "dragon"}
 ## Ground-shaking moves: every other Pokémon in play jolts for QUAKE_TIME while they play.
+## ISSUE #582: pack moves that act on the USER but whose battler motion sits on the target cell ("t") in the pack data
+## (Minimize - Hide / Minimize shrank the DEFENDING Pokemon). Their "t" motion is played on the attacker instead.
+const SELF_T_MOVES := ["MINIMIZE"]
+## ISSUE #597: pack moves whose cells are flagged "behind" in the pack data but must be drawn OVER the cards (Metronome's
+## waving hands went behind Clefairy).
+const FRONT_MOVES := ["METRONOME"]
 const QUAKE_MOVES := ["EARTHQUAKE", "MAGNITUDE", "FISSURE", "BULLDOZE", "PRECIPICEBLADES", "HIGHHORSEPOWER",
 	"STOMPINGTANTRUM", "TECTONICRAGE"]
 const QUAKE_TIME := 0.8
@@ -795,7 +801,11 @@ func _recipe_from(m: Dictionary) -> Dictionary:
 	if anim == "":
 		return {}
 	var extras: Array = m.get("hits", [])
-	var r := {"_id": anim, "anim": anim, "extras": extras.duplicate(), "hits": 1 + extras.size(),
+	# ISSUE #608: a card attack lands ONCE unless it says otherwise. The "X hit 2..N" extras of a multi-hit
+	# move (Tail Slap, Fury Swipes...) are only played when a coin-flip attack reports its heads through
+	# set_pending_hits() -> _apply_hits(). Before, every attack aliased to such a move (Tail Whap, Tail Rap,
+	# Fin Smack, Snap Tail...) played all 5 hits.
+	var r := {"_id": anim, "anim": anim, "extras": extras.duplicate(), "hits": 1,
 		"element": str(m.get("element", "normal")), "react": str(m.get("react", "knock")), "move": str(m.get("move", ""))}
 	for k in ["power", "recoil", "sfx_start"]:
 		if m.has(k):
@@ -921,6 +931,8 @@ func play(attacker: card_object, defender: card_object, recipe: Dictionary, reac
 	var a: Dictionary = pack.anim(str(recipe.get("anim", "")))
 	var self_only: bool = ctx.defender == ctx.attacker or bool(a.get("self", false))
 	var extras := _extras_for(recipe)
+	if not (recipe.get("extras", []) as Array).is_empty():
+		print("ISSUE #608 FIX ACTIVE: '", recipe.get("_id", "?"), "' plays ", 1 + extras.size(), " hit(s) (multi-hit extras only on coin heads)")
 	var est: float = pack.length_of(a)
 	for x in extras:
 		est += pack.length_of(pack.anim(x))
@@ -940,8 +952,14 @@ func play(attacker: card_object, defender: card_object, recipe: Dictionary, reac
 	var damaging := not ctx.react.is_empty() and ctx.defender != ctx.attacker
 	var user: card_object = null if bench else ctx.attacker
 	var target: card_object = ctx.defender if ctx.defender != ctx.attacker else null
+	var self_t: bool = str(recipe.get("move", "")) in SELF_T_MOVES and not bench   # ISSUE #582
+	if self_t:
+		print("ISSUE #582 FIX ACTIVE: ", recipe.get("move", ""), " moves the user only")
+	if str(recipe.get("move", "")) in FRONT_MOVES:
+		print("ISSUE #597 FIX ACTIVE: ", recipe.get("move", ""), " drawn over the cards")
 	await pack.play(a, g, {"on_impact": func() -> void: _impact(ctx), "user": user, "target": target,
-		"only_target": bench, "target_hold": func() -> bool: return damaging and ctx.impact_done})
+		"only_target": bench, "target_hold": func() -> bool: return damaging and ctx.impact_done, "self_t": self_t,
+		"all_front": str(recipe.get("move", "")) in FRONT_MOVES})   # ISSUE #597
 	for x in extras:
 		if _bail():
 			break

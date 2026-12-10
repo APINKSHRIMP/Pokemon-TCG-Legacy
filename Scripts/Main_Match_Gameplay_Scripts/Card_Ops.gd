@@ -323,11 +323,9 @@ func discard_energy_animated(energy: card_object, is_owner_opp: bool) -> void:
 	# 2026-11-21: already discarded by something else (no holder, in the pile) - nothing to move or fly.
 	if holder == null and energy in (main.opponent_discard_pile if is_owner_opp else main.player_discard_pile):
 		return
-	var from_node: Control = main.find_card_ui_for_object(holder) if holder != null else null
-	if from_node == null:
-		from_node = main.opponent_active_container if is_owner_opp else main.player_active_container
-	var from_pos: Vector2 = from_node.global_position if from_node != null else Vector2.ZERO
-	var tex: Texture2D = main.get_card_texture(energy)
+	# ISSUE #401 (retest): measured from the Energy card ITSELF (its strip on the Active; its holder only when the Energy
+	# isn't drawn, e.g. on the Bench) - it used to leave from the Active's corner whatever card it was.
+	var fly_rect: Dictionary = capture_rect(energy, "attached", is_owner_opp)
 	discard_energy_from_pokemon(energy, is_owner_opp, false, false)   # flies below
 	if holder != null:
 		main.display_active_pokemon_energies(is_owner_opp)
@@ -335,12 +333,8 @@ func discard_energy_animated(energy: card_object, is_owner_opp: bool) -> void:
 			main.display_pokemon(is_owner_opp)
 	if energy.current_location != "discard":
 		return
-	var discard_node: Control = main.opponent_discard_icon if is_owner_opp else main.player_discard_icon
-	print("ISSUE #401 FIX ACTIVE: ", energy.metadata.get("name", ""), " flies to the discard pile")
-	if from_node != null and is_instance_valid(from_node):
-		await main.animate_card_a_to_b(from_node, discard_node, ENERGY_DISCARD_FLIGHT, tex, main.card_scales[10])
-	else:
-		await main.animate_card_a_to_b(discard_node, discard_node, ENERGY_DISCARD_FLIGHT, tex, main.card_scales[10], Vector2.ZERO, main._ANIM_POS_SENTINEL, false, from_pos)
+	print("ISSUE #401 FIX ACTIVE: ", energy.metadata.get("name", ""), " flies from its own slot to the discard pile")
+	await fly_card(energy, "attached", "discard", is_owner_opp, -1, fly_rect, ENERGY_DISCARD_FLIGHT)
 	main.update_discard_pile_display(is_owner_opp)
 
 ## ISSUE #401: seconds for an attack-cost Energy card to fly to the discard pile.
@@ -1543,6 +1537,18 @@ func pick_from_looked_at(all_cards: Array, eligible_fn: Callable, min_n: int, ma
 		return []
 	return await prompt_select_cards(all_cards.duplicate(), mini(min_n, eligible.size()), mini(max_n, eligible.size()), header, hint, btn_text, false, false,
 		func(c, _picked): return bool(eligible_fn.call(c)))
+
+# ISSUE #507/#592 - THE HIDDEN-INFORMATION RULE: an effect that searched a hidden zone (deck, Prizes) and found nothing that
+# fits is still USED - the player is shown the zone with `message` ("No cards can evolve from Squirtle"), Confirm can
+# never be enabled (nothing is pickable), Cancel closes it. The CPU just gets the message. No-op picker when the zone is
+# empty (the message alone).
+func reveal_nothing_fits(is_opponent: bool, cards: Array, message: String, header: String = "Your deck") -> void:
+	if is_opponent or GameState.autotest != null or cards.is_empty():
+		await main.show_message(message)
+		return
+	print("ISSUE #592 FIX ACTIVE: ", message, " - zone shown, nothing pickable, card/Power stays used")
+	await prompt_select_cards(cards.duplicate(), 1, 1, header, UITheme.normal_case(message), "Confirm", true, true,
+		func(_c, _picked): return false)
 
 # OLD ISSUE 367: show a group of cards face up so the player can read them (OK / Cancel closes it). Always a COPY of the
 # array, so an opponent's hand isn't drawn face down by the identity check in show_enlarged_array_selection_mode.

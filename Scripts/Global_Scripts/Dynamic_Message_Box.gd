@@ -401,6 +401,8 @@ func configure(box_height: float = 138.0,
 	mat.shader = load(PANEL_SHADER)
 	_panel.material = mat
 	add_child(_panel)
+	# 2026-12-09 (user): frosted glass - the screen under the box, blurred, behind its fill.
+	FrostGlass.add_to(_panel, PANEL_CORNER_R, PANEL_SHADOW_PAD, true)
 
 	# -- Body text --------------------------------------------
 	# A plain Control marking out the usable text area. The label inside it is given
@@ -561,6 +563,7 @@ func make_side_panel() -> ColorRect:
 	var mat := ShaderMaterial.new()
 	mat.shader = load(PANEL_SHADER)
 	rect.material = mat
+	FrostGlass.add_to(rect, PANEL_CORNER_R, PANEL_SHADOW_PAD, true)   # 2026-12-09 (user): frosted, like the box
 	return rect
 
 ## Paints `rect` (already sized, including the shadow pad) to match the box right now.

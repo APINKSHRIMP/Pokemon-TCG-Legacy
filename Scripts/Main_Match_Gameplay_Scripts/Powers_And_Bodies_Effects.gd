@@ -311,6 +311,74 @@ func check_koga_poison(defender: card_object, attacker: card_object, is_def_opp:
 
 # EX6 Mt. Moon (ex6-94 Stadium): any Pokemon (both players) with maximum HP less than 70 can't use
 # any Poke-Powers. Bodies are unaffected. Gated in open_power_menu (player) and activate_power (both).
+# ── ISSUE #590 (user): every "can't" names the card and effect causing it ────────────────────────────────────
+## Poké-Powers / Bodies whose holder locks something (Powers, evolving, retreating...).
+const POWER_LOCK_ABILITIES := ["Toxic Gas", "Dark Gaze", "Lazy", "Overpowering Fang", "Intimidating Ring",
+	"Intimidating Armor", "Wise Aura", "Extra Liquid", "Stench", "Rear Sensor", "Sol Shade", "Luna Shade",
+	"Delta Reserve", "Dual Aura", "Scare"]
+
+## "Aerodactyl's Prehistoric Power" for the first Pokemon in `among` (default: everything in play, Actives first)
+## that has one of `abilities` working; `fallback` when none does.
+func lock_cause_text(abilities: Array, among: Array = [], fallback: String = "") -> String:
+	var pool: Array = among
+	if pool.is_empty():
+		for mon in [main.player_active_pokemon, main.opponent_active_pokemon]:
+			if mon != null: pool.append(mon)
+		pool.append_array(main.player_bench)
+		pool.append_array(main.opponent_bench)
+	for p in pool:
+		if p == null:
+			continue
+		for ab in abilities:
+			if p.has_ability(ab) and not r4_status_blocks_ability(p):
+				return String(p.metadata.get("name", "")) + "'s " + String(ab)
+	return fallback
+
+## Why `pokemon` can't use `ability` right now, naming the card / effect ("" when it can).
+func power_block_reason(pokemon: card_object, ability: Dictionary) -> String:
+	if pokemon == null:
+		return ""
+	var nm: String = String(pokemon.metadata.get("name", ""))
+	var an: String = String(ability.get("name", "this Power"))
+	var head: String = nm + " can't use " + an
+	main.note_590("Power reason: " + nm + " / " + an)
+	var exempt: bool = an in ["[Bear]", "[Yield]", "[Search]", "[Tell]"]
+	if pokemon.power_used_this_turn and _is_once_per_turn_power(ability):
+		return nm + " has already used " + an + " this turn!"
+	if not exempt and r4_status_blocks_ability(pokemon):
+		var cond: String = String(pokemon.special_condition)
+		if cond == "" or cond == "None":
+			cond = "Poisoned" if pokemon.is_poisoned else ("Burned" if pokemon.is_burned else "affected by a Special Condition")
+		return nm + " is " + cond + " and can't use " + an + "!"
+	if mt_moon_blocks_power(pokemon):
+		return head + " due to the Mt. Moon Stadium (Pokémon with less than 70 HP)!"
+	if pokemon.power_disabled_until_end_of_next_turn:
+		return head + pokemon.due_to("power_disabled_until_end_of_next_turn") + "!"
+	if pokemon.has_effect("ex10_power_lock"):
+		return head + pokemon.due_to("ex10_power_lock") + "!"
+	if pokemon.imprison_markers > 0:
+		return head + " due to an Imprison marker!"
+	if pokemon.gaze_suppressed:
+		return head + pokemon.due_to("gaze_suppressed") + "!"
+	for ac in pokemon.attached_cards:
+		if ac.uid.to_lower() == "ex10-83":
+			return head + " due to Energy Root!"
+	if main.goop_gas_active:
+		return head + main.side_due_to("goop_gas_active") + "!"
+	var is_opp: bool = pokemon.is_owner_opp(main)
+	if main.shield_beam_lock_opp if is_opp else main.shield_beam_lock_player:
+		return head + main.side_due_to("shield_beam_lock_opp" if is_opp else "shield_beam_lock_player") + "!"
+	if is_cessation_crystal_active():
+		return head + " due to Cessation Crystal!"
+	if is_ex15_holon_legacy_active() and pokemon.is_delta():
+		return head + " due to the Holon Legacy Stadium!"
+	if battle_frontier_disables(pokemon):
+		return head + " due to the Battle Frontier Stadium!"
+	var lock: String = lock_cause_text(POWER_LOCK_ABILITIES)
+	if lock != "":
+		return head + " due to " + lock + "!"
+	return head + " right now!"
+
 func mt_moon_blocks_power(pokemon: card_object) -> bool:
 	if pokemon == null:
 		return false
@@ -801,6 +869,96 @@ func stadium_actions_for_player() -> Array:
 	return out
 
 
+## ISSUE #593: every click-to-use Stadium's action, keyed by card uid - whether or not it can be used right now.
+const STADIUM_ACTION_NAMES := {
+	"gym1-107": "Celadon City Gym", "gym2-114": "Fuchsia City Gym", "gym2-122": "Saffron City Gym",
+	"basep-41": "Lucky Stadium", "neo3-61": "Healing Field", "neo4-95": "Radio Tower",
+	"neo4-99": "Energy Stadium", "neo4-100": "Lucky Stadium", "ecard2-118": "Apricorn Forest",
+	"ecard2-138": "Undersea Ruins", "ecard2-139": "Power Plant", "ecard3-119": "Ancient Ruins",
+	"ecard3-137": "Mystery Zone", "ecard3-141": "Underground Lake", "ex11-96": "Holon Ruins",
+	"ex12-76": "Power Tree", "ex12-77": "Strange Cave",
+}
+
+## ISSUE #593: the Stadium in play's action(s) for the PLAYER, usable or not:
+## [{"ability": Dictionary, "usable": bool, "used": bool, "reason": String}]. Empty when the Stadium has no
+## click-to-use effect. `reason` says why it can't be used (empty when it can). The action button stays on the
+## board GREYED when it can't be used, and the Stadium screen shows the reason.
+func stadium_action_entries_for_player() -> Array:
+	var out: Array = []
+	var st: card_object = main.current_stadium_card
+	if st == null:
+		return out
+	var uid: String = st.uid.to_lower()
+	if not STADIUM_ACTION_NAMES.has(uid):
+		return out
+	var st_name: String = str(st.metadata.get("name", STADIUM_ACTION_NAMES[uid]))
+	var action_name: String = STADIUM_ACTION_NAMES[uid]
+	var live: Dictionary = {}
+	for ab in stadium_actions_for_player():
+		if str(ab.get("name", "")) == action_name:
+			live = ab
+	var ability: Dictionary = live if not live.is_empty() else {"name": action_name, "type": "Stadium", "text": ""}
+	var used: bool = _player_stadium_used(uid)
+	var reason := ""
+	if not main._player_can_act_now():
+		reason = "You can't use " + st_name + " right now"
+	elif used:
+		reason = st_name + " effect already used this turn"
+	elif live.is_empty():
+		reason = _stadium_block_reason(uid, st_name)
+	out.append({"ability": ability, "usable": reason == "", "used": used, "reason": reason})
+	return out
+
+
+## ISSUE #593: has the player used this Stadium's once-a-turn effect this turn?
+func _player_stadium_used(uid: String) -> bool:
+	match uid:
+		"gym1-107": return main.player_celadon_used_this_turn
+		"gym2-114": return main.player_fuchsia_used_this_turn
+		"basep-41": return main.player_lucky_stadium_used_this_turn
+		"neo3-61": return main.player_healing_field_used_this_turn
+		"neo4-95", "neo4-99", "neo4-100": return main.player_neo4_stadium_used_this_turn
+		"ecard2-118": return main.player_apricorn_forest_used_this_turn
+		"ecard2-138": return main.player_undersea_ruins_used_this_turn
+		"ecard2-139": return main.player_power_plant_used_this_turn
+		"ecard3-119": return main.player_ancient_ruins_used_this_turn
+		"ecard3-137": return main.player_mystery_zone_used_this_turn
+		"ecard3-141": return main.player_underground_lake_used_this_turn
+		"ex11-96", "ex12-76", "ex12-77": return main.player_turn_stadium_used_this_turn
+	return false
+
+
+## ISSUE #593: why a Stadium that has NOT been used this turn still can't be used. Public information only
+## (board, discard, the player's own hand) - never the deck or Prizes.
+func _stadium_block_reason(uid: String, st_name: String) -> String:
+	var discard: Array = main.player_discard_pile
+	match uid:
+		"ex12-76":
+			for c in discard:
+				if c.metadata.get("supertype", "") == "Energy" and "Special" in c.metadata.get("subtypes", []):
+					return "You have a Special Energy card in your discard pile"
+			return "There's no basic Energy card in your discard pile"
+		"ex12-77":
+			if main.player_bench.size() >= main.get_max_bench_size():
+				return "Your Bench is full"
+			return "You have no Omanyte, Kabuto, Aerodactyl, Lileep or Anorith in your hand"
+		"ex11-96":
+			if not main.card_ops.get_all_pokemon_in_play(false).any(func(p): return p.is_delta()):
+				return "You have no δ Pokémon in play"
+			return "Your deck is empty"
+		"ecard3-141":
+			if main.player_bench.size() >= main.get_max_bench_size():
+				return "Your Bench is full"
+			return "There's no Omanyte or Kabuto in your discard pile"
+		"gym1-107":
+			return "None of your Erika's Pokémon can use it right now"
+		"gym2-114":
+			return "You have no Koga's Pokémon in play"
+		"gym2-122":
+			return "None of your Sabrina's Pokémon has a basic Energy attached"
+	return "Nothing can use " + st_name + " right now"
+
+
 ## AUDIT 2026-11-17: the "discard this from play" actions that are not printed as Powers - Clefairy Doll /
 ## Mysterious Fossil style tokens ("Discard") and Brock's Ninetales' Shapeshift form ("Discard Form"). Shown as
 ## rows on the Pokemon itself (printed_powers_for), like a Power.
@@ -938,21 +1096,40 @@ func activate_power(pokemon: card_object, ability: Dictionary) -> void:
 	# EX6 Mt. Moon: HP < 70 Pokemon can't use Poke-Powers (guards both player and CPU execution).
 	if mt_moon_blocks_power(pokemon):
 		if not main.opponents_turn_active:
-			await main.show_message("MT. MOON PREVENTS " + pokemon.metadata.get("name","").to_upper() + " FROM USING POKE-POWERS!")
+			await main.show_message(power_block_reason(pokemon, ability).to_upper())   # ISSUE #590
 		return
 	var ability_name = ability.get("name", "")
 	# AUDIT 2026-11-18 #23: the same Power-lock gate for every activation (player and CPU). Rules actions exempt.
 	if pokemon != null and ability_name not in [main.card_ops.SECRET_PLAN_FLIP, "Discard", "Discard Form"] 			and str(ability.get("type", "")) in ["Pokémon Power", "Pokemon Power", "Poké-Power", "Poke-Power"] 			and is_power_blocked(pokemon, ability_name in ["[Bear]", "[Yield]", "[Search]", "[Tell]"]):
 		print("AUDIT 2026-11-18 #23: ", ability_name, " is locked - not used")
 		if not main.opponents_turn_active:
-			await main.show_message(ability_name.to_upper() + " CAN'T BE USED RIGHT NOW!")
+			await main.show_message(power_block_reason(pokemon, ability).to_upper())   # ISSUE #590
 		return
 	if GameState.autotest != null: GameState.autotest.note("power", pokemon.uid if pokemon != null else "stadium", ability_name, main.opponents_turn_active)
+	# ISSUE #590: any lock this Power puts on a card remembers it ("Dark Arbok's Stare").
+	card_object.set_source((String(pokemon.metadata.get("name", "")) + "'s " if pokemon != null else "") + String(ability_name),
+		pokemon.get_instance_id() if pokemon != null else -1)
 	if pokemon != null and main.card_fx != null and not main.opponents_turn_active: main.card_fx.power_used(pokemon)   # ISSUE #348
-	if pokemon != null and main.attack_vfx != null and not main.opponents_turn_active: main.attack_vfx.play_power(pokemon)   # AUDIT 2026-11-17: animation + sound
 	if _power_dispatch.has(ability_name):
 		neo3_power_resolving = true   # OLD ISSUE 374: Allergic Pollen shields discard piles from Pokémon Powers
-		await _power_dispatch[ability_name].call(pokemon)
+		# ISSUE #591 (user): the PLAYER's Power - start the effect first; if it opens a selection screen straight away
+		# (Venomoth's Shift, Rain Dance's Energy pick...) the activation animation is skipped instead of playing over it.
+		# Otherwise it plays as before (animation + sound).
+		var pw_done := [false]
+		var pw_run := func() -> void:
+			await _power_dispatch[ability_name].call(pokemon)
+			pw_done[0] = true
+		pw_run.call()   # runs up to its first wait, this frame
+		if pokemon != null and main.attack_vfx != null and not main.opponents_turn_active:
+			if _selection_screen_open():
+				print("ISSUE #591 FIX ACTIVE: ", ability_name, " opened a screen at once - no activation animation")
+			else:
+				main.attack_vfx.play_power(pokemon)   # AUDIT 2026-11-17: animation + sound
+		while not pw_done[0]:
+			await main.get_tree().process_frame
+			if main._should_bail():
+				neo3_power_resolving = false
+				return
 		neo3_power_resolving = false
 		# EX14 Dark Eyes (Shiftry ex ex14-97): after the opponent's Pokemon uses a Poké-Power, the opposing
 		# Shiftry ex puts 2 damage counters on it.
@@ -1182,33 +1359,11 @@ func power_buzzap(electrode: card_object) -> void:
 	# Select energy type
 	# ISSUE #394: Darkness and Metal only once the player owns a neo card (main.available_energy_types).
 	var energy_types: Array = main.available_energy_types(true)
-	# Use simple message-based selection for type
-	# For simplicity, create a selection of fake energy cards
-	var type_options = []
-	# OLD ISSUE 365: every option used base1-96's picture, so all 7 choices looked identical. Each type now shows its
-	# own Energy card (Colorless = Double Colorless Energy art).
-	var bz_uids = {"Fire": "base1-98", "Water": "base1-102", "Grass": "base1-99", "Lightning": "base1-100", "Psychic": "base1-101", "Fighting": "base1-97", "Darkness": "neo1-104", "Metal": "neo1-19", "Colorless": "base1-96"}
-	for etype in energy_types:
-		# Create a temporary card_object to represent each type
-		var temp = card_object.new(bz_uids.get(etype, "base1-96"), {"name": etype + " Energy", "supertype": "Energy"})
-		type_options.append(temp)
-	
-	main.energy_type_selection_active = true
-	main.show_enlarged_array_selection_mode(type_options)
-	main.header_label.text = "Buzzap - choose energy type"
-	main.hint_label.text = "Select what type of Energy Electrode will become"
-	main.action_button.text = "Select type"
-	main.action_button.disabled = true
-	main.action_button.theme = main.theme_disabled
-	main.cancel_button.visible = true
-	await main.energy_type_selected
+	# ISSUE #595 (user): the Energy icon picker (was fake Energy cards).
+	var chosen_type: String = await main.pick_energy_type(energy_types, "Buzzap - choose an Energy type",
+		"The type of Energy Electrode will become", true)
 	if main._should_bail(): return
-	var chosen_type = ""
-	if main.selected_card_for_action != null:
-		chosen_type = main.selected_card_for_action.metadata.get("name", "").replace(" Energy", "")
-	main.energy_type_selection_active = false
-	main.hide_selection_mode_display_main()
-	
+
 	# Temp type_options are RefCounted and will be freed automatically when out of scope
 	
 	if chosen_type == "":
@@ -1412,33 +1567,13 @@ func power_shift(venomoth: card_object) -> void:
 		if main._should_bail(): return
 		return
 	
-	# Create type selection using energy card representations
-	# OLD ISSUE 365: each type now shows its own Energy card (every option used base1-96's picture).
-	var sh_uids = {"Fire": "base1-98", "Water": "base1-102", "Grass": "base1-99", "Lightning": "base1-100", "Psychic": "base1-101", "Fighting": "base1-97", "Darkness": "neo1-104", "Metal": "neo1-19"}
-	var type_options = []
-	for etype in available_types:
-		var temp = card_object.new(sh_uids.get(etype, "base1-96"), {"name": etype + " Energy", "supertype": "Energy"})
-		type_options.append(temp)
-	
-	main.energy_type_selection_active = true
-	main.show_enlarged_array_selection_mode(type_options)
-	main.cancel_button.visible = true
-	main.header_label.text = "Shift: choose new type"
-	main.hint_label.text = "Select the type Venomoth will become"
-	main.action_button.text = "Shift"
-	main.action_button.disabled = true
-	main.action_button.theme = main.theme_disabled
-	await main.energy_type_selected
+	# ISSUE #595 (user): the Energy icon picker (was fake Energy cards).
+	var chosen_type: String = await main.pick_energy_type(available_types, "Shift: choose a new type",
+		"The type Venomoth will become", true)
 	if main._should_bail(): return
-	var chosen_type = ""
-	if main.selected_card_for_action != null:
-		chosen_type = main.selected_card_for_action.metadata.get("name", "").replace(" Energy", "")
-	main.energy_type_selection_active = false
-	main.hide_selection_mode_display_main()
-	
 	if chosen_type == "":
 		return
-	
+
 	venomoth.temporary_type = chosen_type
 	venomoth.power_used_this_turn = true
 	await main.show_message("VENOMOTH SHIFTED TO " + chosen_type.to_upper() + " TYPE!")
@@ -2996,13 +3131,22 @@ func _damage_swap_best_destination(exclude: card_object) -> card_object:
 #   4. animate    — heal/damage/draw/energy-move visuals
 #
 # Call this FIRST, before any flip or state change, in every CPU power branch.
+## ISSUE #591: is a selection screen up right now (a card / Pokemon / option / type pick)?
+func _selection_screen_open() -> bool:
+	return main.card_selection_mode_enabled or main.is_pokemon_selection_mode_active() or main.option_pick_active() 		or main.trainer_discard_selection_active or main.trainer_deck_search_active or main.trainer_pokemon_selection_active 		or main.energy_type_selection_active or main.type_pick_open
+
 func announce_cpu_power(pokemon: card_object, power_name: String) -> void:
 	if pokemon == null:
 		return
 	if GameState.autotest != null: GameState.autotest.note("power", pokemon.uid, power_name, true)
 	var pokemon_name: String = pokemon.metadata.get("name", "POKEMON")
+	card_object.set_source(String(pokemon_name) + "'s " + power_name, pokemon.get_instance_id())   # ISSUE #590
 	if main.card_fx != null: main.card_fx.power_used(pokemon)   # ISSUE #348
-	if main.attack_vfx != null: main.attack_vfx.play_power(pokemon)   # AUDIT 2026-11-17: animation + sound
+	# ISSUE #591 (user): the CPU's Power animation plays OUT first; only then the message and the effect (a screen it
+	# opens, its resolution).
+	if main.attack_vfx != null:
+		await main.attack_vfx.play_power(pokemon)   # AUDIT 2026-11-17: animation + sound
+		if main._should_bail(): return
 	await main.show_message("OPPONENT USED " + pokemon_name.to_upper() + "'S " + power_name.to_upper() + " POWER!")
 
 func _find_cpu_pokemon_with_power(power_name: String) -> card_object:
@@ -3305,7 +3449,7 @@ func trigger_summon_minions(dragonite: card_object, is_opponent: bool) -> void:
 			basics.append(card)
 	
 	if basics.size() == 0:
-		await main.show_message("NO BASIC POKÉMON IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "NO BASIC POKÉMON IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		return
 	
@@ -3430,7 +3574,8 @@ func power_evolutionary_light(pokemon: card_object) -> void:
 			evolutions.append(card)
 	
 	if evolutions.size() == 0:
-		await main.show_message("NO EVOLUTION CARDS IN DECK!")
+		pokemon.power_used_this_turn = true   # ISSUE #592: the deck was looked at - the Power is used
+		await main.card_ops.reveal_nothing_fits(false, deck, "NO EVOLUTION CARDS IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		return
 	
@@ -4737,7 +4882,8 @@ func power_emerge(kakuna: card_object) -> void:
 			beedrills.append(c)
 	if beedrills.size() == 0:
 		if not is_opp:
-			await main.show_message("NO KOGA'S BEEDRILL IN DECK!")
+			kakuna.power_used_this_turn = true   # ISSUE #592: the deck was looked at - the Power is used
+			await main.card_ops.reveal_nothing_fits(is_opp, deck, "NO KOGA'S BEEDRILL IN DECK!")   # ISSUE #592
 		return
 	kakuna.power_used_this_turn = true
 	var coin = await main.flip_coin(false, is_opp)   # OLD ISSUE 303: the Power's OWNER flips (was the other side, and silent for the CPU)
@@ -5571,7 +5717,8 @@ func process_char_counters_between_turns() -> void:
 				if main._should_bail(): return
 	await main.check_all_knockouts()
 
-# Process Pokemon Tools at start of turn: Gold Berry, Miracle Berry, Berry
+# Process Pokemon Tools between turns: Gold Berry, Miracle Berry, Berry. ISSUE #551: called for BOTH sides from
+# main.inbetween_turn_checks after every turn (name kept from when it ran at the owner's turn start).
 func process_turn_start_tools_and_counters(is_opponent: bool) -> void:
 	var all_poke: Array = []
 	var active = main.opponent_active_pokemon if is_opponent else main.player_active_pokemon
@@ -5602,6 +5749,7 @@ func process_turn_start_tools_and_counters(is_opponent: bool) -> void:
 						await main.card_ops.fly_card(tool, "attached", "discard", is_opponent, -1, _fr1)   # AUDIT 2026-11-17: flight
 						main.update_discard_pile_display(is_opponent)
 						main.display_pokemon(is_opponent)   # ISSUE #551: the eaten Berry leaves the board now
+						main.trainer_effects.display_attached_trainer_cards(is_opponent)   # ISSUE #551: the Active's tool strip too
 						print("ISSUE #551 FIX ACTIVE: board redrawn after " + tool_name + " was discarded")
 						await main.show_message("GOLD BERRY! " + pokemon.metadata.get("name","").to_upper() + " HEALED 40 HP!")
 						if main._should_bail(): return
@@ -5619,6 +5767,7 @@ func process_turn_start_tools_and_counters(is_opponent: bool) -> void:
 						await main.card_ops.fly_card(tool, "attached", "discard", is_opponent, -1, _fr2)   # AUDIT 2026-11-17: flight
 						main.update_discard_pile_display(is_opponent)
 						main.display_pokemon(is_opponent)   # ISSUE #551: the eaten Berry leaves the board now
+						main.trainer_effects.display_attached_trainer_cards(is_opponent)   # ISSUE #551: the Active's tool strip too
 						print("ISSUE #551 FIX ACTIVE: board redrawn after " + tool_name + " was discarded")
 						await main.show_message("BERRY! " + pokemon.metadata.get("name","").to_upper() + " HEALED 20 HP!")
 						if main._should_bail(): return
@@ -5633,6 +5782,7 @@ func process_turn_start_tools_and_counters(is_opponent: bool) -> void:
 						await main.card_ops.fly_card(tool, "attached", "discard", is_opponent, -1, _fr3)   # AUDIT 2026-11-17: flight
 						main.update_discard_pile_display(is_opponent)
 						main.display_pokemon(is_opponent)   # ISSUE #551: the eaten Berry leaves the board now
+						main.trainer_effects.display_attached_trainer_cards(is_opponent)   # ISSUE #551: the Active's tool strip too
 						print("ISSUE #551 FIX ACTIVE: board redrawn after " + tool_name + " was discarded")
 						await main.show_message("MIRACLE BERRY! " + pokemon.metadata.get("name","").to_upper() + " CURED OF ALL STATUS CONDITIONS!")
 						if main._should_bail(): return
@@ -5747,7 +5897,7 @@ func trigger_neo1_fire_boost(pokemon: card_object, is_opp: bool) -> void:
 		if main.is_typed_energy_card(c, "Fire"):
 			fire_in_deck.append(c)
 	if fire_in_deck.size() == 0:
-		await main.show_message("FIRE BOOST: HEADS! BUT NO FIRE ENERGY IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opp, deck, "FIRE BOOST: HEADS! BUT NO FIRE ENERGY IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		return
 	# AUDIT 2026-11-18 #130: "up to 4" - the player picks on one screen (any number, 0-4); the CPU takes 4.
@@ -6198,7 +6348,7 @@ func check_energy_evolution(eevee: card_object, energy: card_object, is_opponent
 	var found = await main.card_ops.search_deck_to_hand(is_opponent, evo_filter, "ENERGY EVOLUTION: CHOOSE EVO OF MATCHING TYPE", 1)
 	if main._should_bail(): return
 	if found.is_empty():
-		await main.show_message("NO MATCHING EVOLUTION FOUND IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, (main.opponent_deck if is_opponent else main.player_deck), "NO MATCHING EVOLUTION FOUND IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		return
 	var evo_card: card_object = found[0]
@@ -6230,7 +6380,7 @@ func power_neo2_unown_find(unown_f: card_object) -> void:
 	var found = await main.card_ops.search_deck_to_hand(false, func(c): return c.metadata.get("supertype","") == "Trainer", "[FIND]: CHOOSE A TRAINER CARD", 1)
 	if main._should_bail(): return
 	if found.is_empty():
-		await main.show_message("NO TRAINER CARD FOUND IN DECK!")
+		await main.card_ops.reveal_nothing_fits(false, main.player_deck, "NO TRAINER CARD FOUND IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		return
 	await main.show_message("[FIND]! TRAINER CARD ADDED TO HAND!")
@@ -6347,7 +6497,7 @@ func power_neo2_revive_friends(kabuto: card_object) -> void:
 	var found = await main.card_ops.search_deck_to_hand(is_opponent, func(c): return c.metadata.get("name","") == "Kabuto" and c.metadata.get("supertype","") == "Pokémon", "REVIVE FRIENDS: CHOOSE KABUTO TO BENCH", 1)
 	if main._should_bail(): return
 	if found.is_empty():
-		await main.show_message("NO KABUTO FOUND IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, (main.opponent_deck if is_opponent else main.player_deck), "NO KABUTO FOUND IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		return
 	var new_kabuto = found[0]
@@ -6381,7 +6531,7 @@ func power_neo2_revive_fossil(omanyte: card_object) -> void:
 	var found = await main.card_ops.search_deck_to_hand(is_opponent, fossil_filter, "REVIVE FOSSIL: CHOOSE FOSSIL POKEMON TO BENCH", 1)
 	if main._should_bail(): return
 	if found.is_empty():
-		await main.show_message("NO FOSSIL POKEMON FOUND IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, (main.opponent_deck if is_opponent else main.player_deck), "NO FOSSIL POKEMON FOUND IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		return
 	var fossil_poke = found[0]
@@ -7357,7 +7507,7 @@ func power_neo4_give(pokemon: card_object) -> void:
 	var give_pool = deck.filter(func(c): return c.metadata.get("supertype","") == "Energy" and "Basic" in c.metadata.get("subtypes",[]))
 	if give_pool.is_empty():
 		deck.shuffle(); main.update_deck_icon(is_opponent)
-		await main.show_message("[GIVE]: NO BASIC ENERGY IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "[GIVE]: NO BASIC ENERGY IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		return
 	# OLD ISSUE 365: the first basic Energy in the deck was taken — the player now searches and picks the card.
@@ -7954,7 +8104,7 @@ func power_magnetic_call(beldum: card_object) -> void:
 		if "Basic" in subtypes and "Metal" in types:
 			metal_basics.append(c)
 	if metal_basics.is_empty():
-		await main.show_message("HEADS! BUT NO METAL BASIC POKÉMON IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "HEADS! BUT NO METAL BASIC POKÉMON IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		deck.shuffle(); main.update_deck_icon(is_opponent)   # OLD ISSUE 373: card_ops.shuffle_deck never existed (runtime crash)
 		return
@@ -8816,7 +8966,7 @@ func power_ecard1_heat_up(typhlosion: card_object) -> void:
 	var deck = main.opponent_deck if is_opponent else main.player_deck
 	var fire_energies = deck.filter(func(c): return c.metadata.get("name","") == "Fire Energy")
 	if fire_energies.is_empty():
-		await main.show_message("HEAT UP! NO FIRE ENERGY IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "HEAT UP! NO FIRE ENERGY IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		deck.shuffle()
 		return
@@ -9013,7 +9163,7 @@ func power_ecard1_moonlight(clefable: card_object) -> void:
 	main.update_deck_icon(is_opponent)
 	var basic_energies = deck.filter(func(c): return c.metadata.get("supertype","") == "Energy" and "Special" not in c.metadata.get("subtypes",[]))
 	if basic_energies.is_empty():
-		await main.show_message("MOONLIGHT! NO BASIC ENERGY IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "MOONLIGHT! NO BASIC ENERGY IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		deck.shuffle()
 		main.update_deck_icon(is_opponent)
@@ -10555,7 +10705,7 @@ func power_ecard2_scavenger_hunt(furret: card_object) -> void:
 	main.update_deck_icon(is_opponent)
 	var energies = deck.filter(func(c): return c.metadata.get("supertype","") == "Energy")
 	if energies.is_empty():
-		await main.show_message("SCAVENGER HUNT! NO ENERGY CARDS IN DECK!")
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "SCAVENGER HUNT! NO ENERGY CARDS IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		return
 	var chosen: card_object = energies[0]
@@ -11100,7 +11250,8 @@ func power_ecard3_evolution_helper(nidoqueen: card_object) -> void:
 	# ISSUE #432: shared evolve rule (covers evolvesFromAlso), not a plain name match.
 	var candidates = deck.filter(func(c): return c.metadata.get("supertype", "") == "Pokémon" and main.can_evolve_from(c, active))
 	if candidates.is_empty():
-		await main.show_message("NO EVOLUTION CARD FOR " + active_name.to_upper() + " IN DECK!")
+		nidoqueen.power_used_this_turn = true   # ISSUE #592: the deck was looked at - the Power is used
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "NO EVOLUTION CARD FOR " + active_name.to_upper() + " IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		return
 	nidoqueen.power_used_this_turn = true
@@ -11341,7 +11492,8 @@ func power_ecard3_reconstruction(fossil: card_object) -> void:
 	var deck = main.opponent_deck if is_opponent else main.player_deck
 	var candidates = deck.filter(func(c): return c.metadata.get("name","") in ["Omanyte","Kabuto"])
 	if candidates.is_empty():
-		await main.show_message("NO OMANYTE OR KABUTO IN DECK!")
+		fossil.power_used_this_turn = true   # ISSUE #592: the deck was looked at - the Power is used
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "NO OMANYTE OR KABUTO IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		return
 	fossil.power_used_this_turn = true
@@ -14602,7 +14754,8 @@ func power_ex7_darkness_navigation(pokemon: card_object) -> void:
 	var deck = main.opponent_deck if is_opponent else main.player_deck
 	var pool = deck.filter(func(c): return main.is_typed_energy_card(c, "Darkness"))
 	if pool.is_empty():
-		await main.show_message("NO DARKNESS ENERGY IN DECK!")
+		pokemon.power_used_this_turn = true   # ISSUE #592: the deck was looked at - the Power is used
+		await main.card_ops.reveal_nothing_fits(is_opponent, deck, "NO DARKNESS ENERGY IN DECK!")   # ISSUE #592
 		if main._should_bail(): return
 		return
 	pokemon.power_used_this_turn = true
@@ -16268,7 +16421,10 @@ func power_ex10_item_search(slowking: card_object) -> void:
 	slowking.power_used_this_turn = true
 	var found = await main.card_ops.search_deck_to_hand(is_opp, func(c): return "Pokémon Tool" in c.metadata.get("subtypes", []), "ITEM SEARCH: CHOOSE A POKÉMON TOOL", 1)
 	if main._should_bail(): return
-	await main.show_message("ITEM SEARCH! ADDED A POKÉMON TOOL TO HAND!" if found.size() > 0 else "NO POKÉMON TOOL IN DECK!")
+	if found.is_empty():   # ISSUE #592: nothing fits - the deck is still shown (the card is used)
+		await main.card_ops.reveal_nothing_fits(is_opp, (main.opponent_deck if is_opp else main.player_deck), "NO POKÉMON TOOL IN DECK!")
+	else:
+		await main.show_message("ITEM SEARCH! ADDED A POKÉMON TOOL TO HAND!")
 	if main._should_bail(): return
 
 # 3-D RESET (Porygon2 ex10-12): as often as you like, return a Pokémon Tool attached to 1 of your
@@ -16516,7 +16672,10 @@ func power_ex10_night_cry(persian: card_object) -> void:
 	persian.power_used_this_turn = true
 	var found = await main.card_ops.search_deck_to_hand(is_opp, func(c): return c.metadata.get("supertype","") == "Pokémon" and ("Dark" in c.metadata.get("name","") or "Rocket's" in c.metadata.get("name","")), "NIGHT CRY: CHOOSE A DARK/ROCKET'S POKÉMON", 1)
 	if main._should_bail(): return
-	await main.show_message("NIGHT CRY! ADDED A POKÉMON TO HAND!" if found.size() > 0 else "NO MATCHING POKÉMON IN DECK!")
+	if found.is_empty():   # ISSUE #592: nothing fits - the deck is still shown (the card is used)
+		await main.card_ops.reveal_nothing_fits(is_opp, (main.opponent_deck if is_opp else main.player_deck), "NO MATCHING POKÉMON IN DECK!")
+	else:
+		await main.show_message("NIGHT CRY! ADDED A POKÉMON TO HAND!")
 	if main._should_bail(): return
 
 # SHUFFLE (Unown ex10-A…): once per turn, search your deck for another Unown and switch it with this
@@ -16536,7 +16695,8 @@ func power_ex10_shuffle(unown: card_object) -> void:
 	var deck = main.player_deck
 	var pool = deck.filter(func(c): return "Unown" in c.metadata.get("name","") and c.uid != unown.uid)
 	if pool.is_empty():
-		await main.show_message("NO OTHER UNOWN IN DECK!")
+		unown.power_used_this_turn = true   # ISSUE #592: the deck was looked at - the Power is used
+		await main.card_ops.reveal_nothing_fits(is_opp, deck, "NO OTHER UNOWN IN DECK!")   # ISSUE #592
 		deck.shuffle(); main.update_deck_icon(is_opp)
 		if main._should_bail(): return
 		return

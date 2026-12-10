@@ -319,6 +319,11 @@ class ChromeBar extends ShaderRect:
 ## costs nothing and it means one function is the whole answer to "what does the
 ## field shader need", rather than the colours living here and the geometry
 ## living at the call site where a later edit would miss it.
+## ISSUE #601 TWEAKABLE: multiplier on the field rings' alpha (1.0 = the theme's own; 0.75 = 25% fainter).
+## 2026-12-09 (user): 25% more transparent (0.75 -> 0.5625), then halved again to 0.3.
+const FIELD_RING_ALPHA_MULT := 0.3
+static var _issue601_logged := false
+
 static func paint_field(mat: ShaderMaterial) -> void:
 	var ui := _ui()
 	mat.set_shader_parameter("base_color", ui.col("field"))
@@ -326,7 +331,13 @@ static func paint_field(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("wash_right", ui.col("field_glow_right"))
 	mat.set_shader_parameter("tint_top", ui.col("field_glow_top"))
 	mat.set_shader_parameter("tint_bottom", ui.col("field_glow_bottom"))
-	mat.set_shader_parameter("stripe_color", ui.col("field_texture"))
+	# ISSUE #601 (user): the field's spinning rings ~25% less visible everywhere (menus, shops, the match backdrop).
+	var ring_col: Color = ui.col("field_texture")
+	ring_col.a *= FIELD_RING_ALPHA_MULT
+	if not _issue601_logged:
+		_issue601_logged = true
+		print("ISSUE #601 FIX ACTIVE: field rings at ", FIELD_RING_ALPHA_MULT, "x alpha")
+	mat.set_shader_parameter("stripe_color", ring_col)
 	mat.set_shader_parameter("ring_cell", ui.RING_FIELD_CELL)
 	mat.set_shader_parameter("ring_diameter", ui.RING_FIELD_DIAMETER)
 	mat.set_shader_parameter("ring_spin_period", ui.RING_SPIN_PERIOD)
@@ -678,6 +689,8 @@ static func make_chip(text: String, variant: String = "on_field",
 			sb.border_color = ui.col("chip_line")
 			fg = ui.col("chip_fg")
 	chip.add_theme_stylebox_override("panel", sb)
+	if sb.bg_color.a < 1.0:
+		FrostGlass.add_to(chip, ui.mi("corner_radius"))   # 2026-12-09 (user): translucent = frosted
 
 	var label := Label.new()
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -749,6 +762,7 @@ static func make_slot(slot_size: Vector2, circular: bool = false) -> ShaderRect:
 	s.material = mat
 	s.painter.call(mat)
 	mat.set_shader_parameter("rect_size", slot_size)
+	FrostGlass.add_to(s, minf(radius, minf(slot_size.x, slot_size.y) * 0.5))   # 2026-12-09 (user): frosted
 	return s
 
 
@@ -1322,6 +1336,11 @@ static func style_button(button: Button, variant: String = "secondary") -> void:
 		return
 	button.theme = t
 	button.set_meta("ui_variant", variant)
+	# 2026-12-09 (user): the translucent button is frosted glass; the solid ones are not.
+	if variant == "secondary":
+		FrostGlass.add_to(button, ui.m("btn_radius"))
+	else:
+		FrostGlass.remove_from(button)
 	button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	button.text = ui.cased("button", button.text)
 
@@ -1332,6 +1351,14 @@ static func style_button(button: Button, variant: String = "secondary") -> void:
 ## a nicer back button will replace it one by one. FOCUS_NONE so the keyboard / pad cursor
 ## never lands on it - their Escape / B already does the same job.
 const CLOSE_X_SIZE := 44.0
+
+## ISSUE #607: show the touch-only buttons (Crouch, Undo, the fishing [X])? A touchscreen, a phone / tablet build,
+## or force_touch_ui (set it from the debugger to try them with a mouse).
+static var force_touch_ui := false
+
+static func touch_ui() -> bool:
+	return force_touch_ui or DisplayServer.is_touchscreen_available() or OS.has_feature("ios") or OS.has_feature("android")
+
 
 static func add_close_x(parent: Control, on_press: Callable, margin: float = 12.0) -> Button:
 	var b := Button.new()

@@ -76,7 +76,10 @@ var boost_set_turn: int = -1   # turn a "during your next turn" self-boost was s
 
 # Tail Wag / Leer: if true, the defending pokemon can't attack this pokemon next turn
 # Benching either pokemon ends the effect
-var attack_blocked_next_turn: bool = false
+var attack_blocked_next_turn: bool = false:
+	set(v):
+		attack_blocked_next_turn = v
+		if v: note_cause("attack_blocked_next_turn")   # ISSUE #590
 var attack_blocked_by_id: int = -1  # instance_id of the pokemon that set the block
 
 # Venomoth Shift: temporary type override (persists until changed or leaves play)
@@ -96,7 +99,10 @@ var ditto_transform_uid: String = ""         # UID of the copied card (for image
 
 # BASE5 (Team Rocket) properties
 var mirror_shell_active: bool = false                    # Dark Wartortle Mirror Shell counter-attack
-var power_disabled_until_end_of_next_turn: bool = false  # Dark Arbok Stare power disable
+var power_disabled_until_end_of_next_turn: bool = false:  # Dark Arbok Stare power disable
+	set(v):
+		power_disabled_until_end_of_next_turn = v
+		if v: note_cause("power_disabled_until_end_of_next_turn")   # ISSUE #590
 
 # GYM1 (Gym Heroes) properties
 var counter_attack_double: bool = false   # Rocket's Hitmonchan Crosscounter — coin flip, heads = counter double the damage taken
@@ -113,7 +119,10 @@ var screech_damage_bonus: int = 0      # neo1-31/69 Screech: +20 damage from nex
 var screech_set_turn: int = -1         # OLD ISSUE 316: turn the Screech/Crunch bonus was placed (it lasts until the end of the attacker's NEXT turn)
 var has_char_counter: bool = false     # neo1-47 Quilava Char: each turn owner flips; tails = 20 damage
 var endure_active: bool = false        # neo1-43 Phanpy Endure: survive KO at 10 HP one time
-var jaw_clamp_locked: bool = false     # neo1-31 Croconaw Jaw Clamp: target can't retreat next turn
+var jaw_clamp_locked: bool = false:     # neo1-31 Croconaw Jaw Clamp: target can't retreat next turn
+	set(v):
+		jaw_clamp_locked = v
+		if v: note_cause("jaw_clamp_locked")   # ISSUE #590
 
 # NEO2 (Neo Discovery) properties
 var lock_on_active: bool = false           # neo2-7/26 Magnemite: next Electric Bolt treats tails as heads
@@ -134,7 +143,10 @@ var neo4_immune_to_status: bool = false        # neo4-24 Light Ledian Flash Touc
 var neo4_prevent_high_damage: int = 0          # neo4-48 Light Jolteon Pulse Guard: prevent incoming damage >= this value next turn
 var neo4_prevent_bench_damage: bool = false    # neo4-45 Light Dewgong Ice Pillar: prevent attack damage to your benched next turn
 var neo4_counter_flip_20: bool = false         # neo4-109 Shining Mewtwo Reflect Shield: flip to prevent damage + 20 to attacker
-var neo4_cant_evolve_next_turn: bool = false   # neo4-19 Dark Omastar Dark Tentacle: defender can't evolve next turn
+var neo4_cant_evolve_next_turn: bool = false:   # neo4-19 Dark Omastar Dark Tentacle: defender can't evolve next turn
+	set(v):
+		neo4_cant_evolve_next_turn = v
+		if v: note_cause("neo4_cant_evolve_next_turn")   # ISSUE #590
 var perform_damage_stored: int = 0             # neo4-58 Unown [P] [Perform]: damage received while Active last opponent turn
 
 # GYM2 (Gym Challenge) properties
@@ -164,7 +176,10 @@ var shockwave_markers: int = 0
 
 # Coin-flip attack block (Sand-attack, Smokescreen, Lightning Flash, Sandstorm, Mirage)
 # When set, the pokemon must flip before attacking: tails = attack fails
-var attack_flip_blocked: bool = false      # If true, this pokemon must flip before attacking next turn
+var attack_flip_blocked: bool = false:      # If true, this pokemon must flip before attacking next turn
+	set(v):
+		attack_flip_blocked = v
+		if v: note_cause("attack_flip_blocked")   # ISSUE #590
 # gym2-87 Misty's Horsea Ink Spurt: unlike Sand-attack this does NOT wear off after one turn — every
 # attack this Pokemon tries needs a coin flip until it evolves or is Benched (clear_all_statuses).
 var ink_spurt_blind: bool = false
@@ -197,6 +212,39 @@ var active_effects: Dictionary = {}
 
 func set_effect(effect_id: String, duration: String, data = null) -> void:
 	active_effects[effect_id] = {"duration": duration, "data": data}
+	note_cause(effect_id)
+
+# ── ISSUE #590: WHO CAUSED A LOCK ─────────────────────────────────────────────────────────────────────────
+# While an attack / Power / Trainer resolves, the match sets effect_source ("Eevee's Tail Wag") and
+# effect_source_id (that Pokemon's instance id, -1 for a Trainer). Every lock put on a card in that time
+# (set_effect, the lock flags' setters, disable_attack) remembers it, so a "can't" message can say why.
+static var effect_source: String = ""
+static var effect_source_id: int = -1
+var lock_causes: Dictionary = {}   # lock key -> {"text": "Eevee's Tail Wag", "id": source instance id}
+
+static func set_source(text: String, src_id: int = -1) -> void:
+	effect_source = text
+	effect_source_id = src_id
+
+func note_cause(key: String) -> void:
+	if effect_source != "":
+		lock_causes[key] = {"text": effect_source, "id": effect_source_id}
+
+## " due to Eevee's Tail Wag", " (it used Leek Jab last turn)" for its own lock, or "" when unknown.
+func due_to(key: String) -> String:
+	var c: Dictionary = lock_causes.get(key, {})
+	if c.is_empty():
+		return ""
+	if int(c.get("id", -1)) == get_instance_id():
+		var own: String = String(c["text"])
+		var cut: int = own.find("'s ")
+		return " (it used " + (own.substr(cut + 3) if cut >= 0 else own) + " last turn)"
+	return " due to " + String(c["text"])
+
+## disabled_attacks[name] = duration, remembering what did it (ISSUE #590).
+func disable_attack(attack_name: String, duration: String) -> void:
+	disabled_attacks[attack_name] = duration
+	note_cause("attack:" + attack_name.to_lower())
 
 func has_effect(effect_id: String) -> bool:
 	return active_effects.has(effect_id)
