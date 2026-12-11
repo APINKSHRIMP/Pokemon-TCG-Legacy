@@ -278,6 +278,21 @@ func set_board_labels(choice: String, save: bool = true) -> void:
 func board_labels_on() -> bool:
 	return board_labels_setting == "on"
 
+# "Recent actions": the last few match messages listed under the opponent's Active.
+const ACTION_FEED_OPTIONS := ["off", "on"]
+const DEFAULT_ACTION_FEED := "on"
+var action_feed_setting: String = DEFAULT_ACTION_FEED
+
+func set_action_feed(choice: String, save: bool = true) -> void:
+	if not choice in ACTION_FEED_OPTIONS:
+		return
+	action_feed_setting = choice
+	if save:
+		_save_setting_field("action_feed", action_feed_setting)
+
+func action_feed_on() -> bool:
+	return action_feed_setting == "on"
+
 # "Message box": the dialogue box's own fill.
 const MSGBOX_STYLE_OPTIONS := ["dark", "light"]
 const DEFAULT_MSGBOX_STYLE := "dark"
@@ -601,6 +616,9 @@ func _load_animation_speed() -> void:
 
 	var labels: String = str(data.get("board_labels", DEFAULT_BOARD_LABELS))
 	set_board_labels(labels if labels in BOARD_LABELS_OPTIONS else DEFAULT_BOARD_LABELS, false)
+
+	var feed: String = str(data.get("action_feed", DEFAULT_ACTION_FEED))
+	set_action_feed(feed if feed in ACTION_FEED_OPTIONS else DEFAULT_ACTION_FEED, false)
 
 	var clock_choice: String = str(data.get("overworld_clock", DEFAULT_OVERWORLD_CLOCK))
 	if OVERWORLD_CLOCK_OPTION_HIDDEN:

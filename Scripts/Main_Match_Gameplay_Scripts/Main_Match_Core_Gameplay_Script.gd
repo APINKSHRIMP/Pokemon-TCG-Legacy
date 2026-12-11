@@ -514,9 +514,10 @@ var _stadium_slots : Array = []
 var _stadium_captions : Array = []
 var _turn_divider_rules : Array = []
 
-# The two action-panel holders, filled by _build_action_panel().
+# Your action-row holder, filled by _build_action_panel().
 var _player_action_panel : Control = null
-var _opp_action_panel : Control = null
+# Recent-actions feed under the opponent's Active (Options "Recent actions").
+var _action_feed : Control = null
 var _stadium_overlay : Control = null
 var _end_turn_btn : Button = null
 
@@ -661,10 +662,7 @@ func show_enlarged_array_selection_mode(card_array: Array) -> void:
 	opponent_status_container.visible = false
 	player_bench_container.visible = false
 	opponent_bench_container.visible = false
-	$SCREEN_LABELS/OPPONENT/opponent_bench_cards_label.visible = false
-	$SCREEN_LABELS/PLAYER/player_bench_cards_label.visible = false
-	$SCREEN_LABELS/OPPONENT/opponent_prize_cards_label.visible = false
-	$SCREEN_LABELS/PLAYER/player_prize_cards_label.visible = false
+	_set_rail_labels_visible(false)
 	opponent_prize_container.visible = false
 	player_prize_container.visible = false
 	player_deck_icon.visible = false
@@ -923,7 +921,7 @@ func _board_screen_nodes() -> Array:
 		player_deck_icon, opponent_deck_icon, player_discard_icon, opponent_discard_icon,
 		player_attached_cards_container, opponent_attached_cards_container,
 		_turn_chip, _turn_divider_label,
-		_player_action_panel, _opp_action_panel, _end_turn_btn,
+		_player_action_panel, _action_feed, _end_turn_btn,
 		get_node_or_null("CARD_COLLECTIONS/stadium_card")]
 	nodes.append_array(_turn_divider_rules)
 	nodes.append_array(_stadium_slots)
@@ -1035,11 +1033,7 @@ func hide_selection_mode_display_main() -> void:
 	player_bench_container.visible = true
 	opponent_bench_container.visible = true
 	
-	$SCREEN_LABELS/OPPONENT/opponent_bench_cards_label.visible = true
-	$SCREEN_LABELS/PLAYER/player_bench_cards_label.visible = true
-	
-	$SCREEN_LABELS/OPPONENT/opponent_prize_cards_label.visible = true
-	$SCREEN_LABELS/PLAYER/player_prize_cards_label.visible = true
+	_set_rail_labels_visible(GameState.board_labels_on() and not _card_showcase_active)
 	
 	opponent_prize_container.visible = true
 	player_prize_container.visible = true
@@ -1055,6 +1049,8 @@ func hide_selection_mode_display_main() -> void:
 	
 	update_deck_icon(false)
 	update_deck_icon(true)
+	update_discard_pile_display(false)
+	update_discard_pile_display(true)
 	
 	# We do however want to show the header and hint labels
 	hint_label.visible = false
@@ -1207,8 +1203,8 @@ const RAIL_PAD       := 29.0
 const LEFT_RAIL_X    := RAIL_PAD
 var RIGHT_RAIL_X     := 1920.0 - RAIL_PAD - RAIL_W
 
-## Deck and discard piles: SIDE BY SIDE, never stacked. 77x107 with 13 between.
-const PILE_SIZE      := Vector2(77.0, 107.0)
+## Deck and discard piles: SIDE BY SIDE, never stacked.
+const PILE_SIZE      := Vector2(96.0, 134.0)
 ## The deck and the discard were nearly touching.
 const PILE_GAP       := 24.0
 const PILE_EDGE_Y    := 30.0
@@ -1221,12 +1217,8 @@ const PILE_TOP_Y     := PILE_EDGE_Y
 const PILE_FOOT_GAP  := 5.0
 var PILE_BOT_Y       := 1080.0 - PILE_FOOT_GAP - PILE_SIZE.y
 
-## Prize cards: 3 x 2 of the owner's sleeve.
-##
-## Two rows of three stood 206px tall, and the opponent's block (top right, from y
-## 132) reached down to y 338 - straight into their attachment row, which starts at
-## y 326 and fans right across the same corner.
-const PRIZE_SIZE     := Vector2(70.0, 97.0)
+## Prize cards: one row of six of the owner's sleeve.
+const PRIZE_SIZE     := Vector2(83.0, 114.0)
 ## Kept as a constant rather than deleted - it is the one dial if the prize
 ## headings ever need to differ from the rest again.
 const PRIZE_LABEL_SCALE := 1.0
@@ -1235,7 +1227,6 @@ const PRIZE_GAP      := 4.0
 const PRIZE_EDGE_PAD := 8.0
 const PRIZE_COLUMNS  := 6
 ## How visible a taken prize's empty slot is.
-const PRIZE_TAKEN_ALPHA := 0.45
 const PRIZE_TOP_Y    := PILE_EDGE_Y
 ## At a fixed 690 the block sat mid-rail with 130px of dead field under it, while
 ## the opponent's was flush with the top of the screen - the two were not the
@@ -1274,22 +1265,28 @@ const DUEL_COL_ATTACH := 96.0
 ## The attack rows are only ACTION_PANEL_W (284) wide, so the column's spare 38px sat between the attachment
 ## stacks and the buttons; it went to the centre (DUEL_COL_DIVIDE) instead.
 const DUEL_COL_INFO   := 290.0
+## Width of the HP / status rows in the info column.
 const ACTION_PANEL_W  := 284.0
-const ATTACH_CAPTION_DY := 26.0     # how far above its row a caption sits
-## It was the row that lined up, which put the caption 26px above the card and
-## left it floating against the field.
-const ATTACH_ENERGY_DY := ATTACH_CAPTION_DY
-const ATTACH_TOOL_DY   := 180.0 + ATTACH_CAPTION_DY
-const ATTACH_CARD_SIZE := Vector2(80.0, 110.0)
-## How wide an attachment caption may run before it ellipsises.
-const ATTACH_CAPTION_W := 150.0
+## Energy row: beside the Active (ATTACH_SIDE_GAP off its edge), just under the last status row (_energy_dy).
+const ATTACH_BELOW_STATUS_GAP := 8.0
+const ATTACH_SIDE_GAP  := 10.0
+const ATTACH_CARD_SIZE := Vector2(95.0, 131.0)
+## Tools sit on top of the Energy row, their bottom level with the Active's.
+const ATTACH_TOOL_DY   := ACTIVE_CARD.y - ATTACH_CARD_SIZE.y
+const ATTACH_CAPTION_W := 200.0
+const ATTACH_CAPTION_GAP := 4.0
 const DUEL_COL_DIVIDE := 243.0
 const DUEL_GAP        := 10.5
 
 ## Top and bottom bar furniture.
 const HAND_X         := 40.0
-const PLAYER_HAND_Y_BASE := 936.0
-var PLAYER_HAND_Y    := PLAYER_HAND_Y_BASE
+## Hand cards: the larger size while no benched Pokemon of yours shows a power button
+## (that button sits where the bigger cards would reach).
+const HAND_CARD_SMALL := Vector2(100.0, 138.0)
+const HAND_CARD_LARGE := Vector2(110.0, 151.0)
+## Gap between the bottom of your hand cards and the screen edge.
+const HAND_FOOT_GAP  := 6.0
+var PLAYER_HAND_Y    := 1080.0 - HAND_FOOT_GAP - HAND_CARD_SMALL.y
 ## It was laid out as a 1300px box at x=40, so its middle sat at x=690 - 270px left of the screen centre, which is
 ## the "might as well be central".
 const HAND_PRIZE_GAP := 20.0
@@ -1305,9 +1302,9 @@ const STADIUM_RULE_GAP := 31.5
 const STADIUM_CAPTION_GAP := 4.0   # caption bottom -> slot top
 const STADIUM_CAPTION_W := 120.0   # centred on the column; wider than the text needs
 
-## The opponent's hand is a fan of face-down sleeves on the top bar, so it is
+## The opponent's hand is a fan of face-down sleeves in the top-left corner, so it is
 ## smaller than yours.
-const OPP_HAND_CARD  := Vector2(52.0, 73.0)
+const OPP_HAND_CARD  := Vector2(65.0, 91.0)
 ## A hardcoded 20 is what made every previous size step run out of room at the
 ## bottom of the 92px bar.
 const OPP_HAND_Y     := PILE_EDGE_Y
@@ -1327,7 +1324,7 @@ func _compute_board_metrics() -> void:
 	PRIZE_BOT_Y = s.y - PRIZE_FOOT_GAP - PRIZE_SIZE.y
 	PLAYER_BENCH_Y = s.y - BOARD_BOT_H - 5.0 - BENCH_ROW_H
 	DUEL_MID_Y = DUEL_MID_Y_BASE + extra.y * 0.5
-	PLAYER_HAND_Y = PLAYER_HAND_Y_BASE + extra.y
+	PLAYER_HAND_Y = s.y - HAND_FOOT_GAP - player_hand_card_size().y
 	var prize_row_w := PRIZE_SIZE.x * float(PRIZE_COLUMNS) + PRIZE_GAP * float(PRIZE_COLUMNS - 1)
 	PLAYER_HAND_X = maxf(LEFT_RAIL_X + (RAIL_W - prize_row_w) * 0.5, PRIZE_EDGE_PAD) + prize_row_w + HAND_PRIZE_GAP
 	PLAYER_HAND_W = s.x - PLAYER_HAND_X * 2.0
@@ -1548,13 +1545,7 @@ func set_card_showcase_visible(shown: bool) -> void:
 		if node != null and is_instance_valid(node):
 			node.visible = board_visible
 
-	for label_path in ["SCREEN_LABELS/OPPONENT/opponent_bench_cards_label",
-			"SCREEN_LABELS/PLAYER/player_bench_cards_label",
-			"SCREEN_LABELS/OPPONENT/opponent_prize_cards_label",
-			"SCREEN_LABELS/PLAYER/player_prize_cards_label"]:
-		var lbl := get_node_or_null(label_path)
-		if lbl is Control:
-			(lbl as Control).visible = board_visible
+	_refresh_rail_labels()
 
 	trainer_block_container.visible = shown
 
@@ -1568,9 +1559,11 @@ func set_card_showcase_visible(shown: bool) -> void:
 ## show_enlarged_array_selection_mode() and hide_selection_mode_display_main().
 func _set_board_furniture_visible(shown: bool) -> void:
 	for node in [_turn_chip, _turn_divider_label,
-			_player_action_panel, _opp_action_panel] + _stadium_slots:
+			_player_action_panel] + _stadium_slots:
 		if node != null and is_instance_valid(node):
 			node.visible = shown
+	if _action_feed != null and is_instance_valid(_action_feed):
+		_action_feed.visible = shown and GameState.action_feed_on()
 	for rule in _turn_divider_rules:
 		if rule != null and is_instance_valid(rule):
 			rule.visible = shown
@@ -1586,6 +1579,10 @@ func _set_board_furniture_visible(shown: bool) -> void:
 	var stadium := get_node_or_null("CARD_COLLECTIONS/stadium_card")
 	if stadium is Control:
 		(stadium as Control).visible = shown and current_stadium_card != null
+
+
+func _active_top_y() -> float:
+	return DUEL_MID_Y - ACTIVE_CARD.y * 0.5
 
 
 ## The seven duel columns.
@@ -1614,7 +1611,7 @@ func _place_duel_row() -> void:
 	x += DUEL_COL_INFO + DUEL_GAP
 	var opp_attach_x := x + DUEL_SIDE_SHIFT
 
-	var active_y := DUEL_MID_Y - ACTIVE_CARD.y * 0.5
+	var active_y := _active_top_y()
 
 	# Yours keeps its left edge and grows right; theirs keeps its RIGHT edge (column
 	# x + old column width) and grows left.
@@ -1623,63 +1620,71 @@ func _place_duel_row() -> void:
 	_set_rect(opponent_active_container,
 		Vector2(opp_active_x - active_overhang, active_y), ACTIVE_CARD)
 
-	# Attachments keep the existing peek-stack rendering (the mockup's two-group
-	# whole-card layout was dropped); they just move to the outboard columns.
-	var you_attach_row_x := you_attach_x + 4.0
-	var opp_attach_row_x := opp_attach_x + 18.0
+	# Energy fans out from each Active's outer edge; Tools sit on top of it, a little lower.
+	var you_attach_row_x := you_active_x - ATTACH_SIDE_GAP - ATTACH_CARD_SIZE.x
+	var opp_attach_row_x := opp_active_x + ACTIVE_COL_W + ATTACH_SIDE_GAP
 	_set_rect($"ACTIVE_POKEMON/PLAYER/player_active_pokemon_energies",
-		Vector2(you_attach_row_x, active_y + ATTACH_ENERGY_DY), Vector2(43, 28))
+		Vector2(you_attach_row_x, active_y + _energy_dy(_status_rows[false])), Vector2(43, 28))
 	_set_rect($"ACTIVE_POKEMON/PLAYER/player_active_pokemon_attached_cards",
 		Vector2(you_attach_row_x, active_y + ATTACH_TOOL_DY), Vector2(43, 28))
 	_set_rect($"ACTIVE_POKEMON/OPPONENT/opponent_active_pokemon_energies",
-		Vector2(opp_attach_row_x, active_y + ATTACH_ENERGY_DY), Vector2(43, 28))
+		Vector2(opp_attach_row_x, active_y + _energy_dy(_status_rows[true])), Vector2(43, 28))
 	_set_rect($"ACTIVE_POKEMON/OPPONENT/opponent_active_pokemon_attached_cards",
 		Vector2(opp_attach_row_x, active_y + ATTACH_TOOL_DY), Vector2(43, 28))
 
-	# Without one a lone Rainbow Energy beside the active reads as a loose card
-	# rather than as "what is attached to this Pokemon".
-	_add_attach_caption("Energy cards", you_attach_row_x, active_y + ATTACH_ENERGY_DY, false, "you_energy")
-	_add_attach_caption("Tools", you_attach_row_x, active_y + ATTACH_TOOL_DY, false, "you_tools")
-	_add_attach_caption("Energy cards", opp_attach_row_x, active_y + ATTACH_ENERGY_DY, true, "opp_energy")
-	_add_attach_caption("Tools", opp_attach_row_x, active_y + ATTACH_TOOL_DY, true, "opp_tools")
+	# Board-labels caption under each stack.
+	var caption_y := active_y + ATTACH_TOOL_DY + ATTACH_CARD_SIZE.y + ATTACH_CAPTION_GAP
+	_add_attach_caption("Energy & Tools", you_active_x - ATTACH_SIDE_GAP - ATTACH_CAPTION_W, caption_y, false, "you_attach")
+	_add_attach_caption("Energy & Tools", opp_attach_row_x, caption_y, true, "opp_attach")
 
 	var you_col_x := you_info_x + DUEL_COL_INFO - ACTION_PANEL_W
 	_set_rect($"ACTIVE_POKEMON/PLAYER/player_active_pokemon_hp_container",
 		Vector2(you_col_x, active_y), Vector2(ACTION_PANEL_W, 60.0))
 	_set_rect($"ACTIVE_POKEMON/PLAYER/player_active_pokemon_status_container",
-		Vector2(you_col_x, active_y + STATUS_ROW_DY), Vector2(ACTION_PANEL_W, 60.0))
+		Vector2(you_active_x - ATTACH_SIDE_GAP - STATUS_ROW_W, active_y + STATUS_ROW_DY),
+		Vector2(STATUS_ROW_W, STATUS_BADGE_H))
 	_set_rect($"ACTIVE_POKEMON/OPPONENT/opponent_active_pokemon_hp_container",
 		Vector2(opp_info_x, active_y), Vector2(ACTION_PANEL_W, 60.0))
 	_set_rect($"ACTIVE_POKEMON/OPPONENT/opponent_active_pokemon_status_container",
-		Vector2(opp_info_x, active_y + STATUS_ROW_DY), Vector2(ACTION_PANEL_W, 60.0))
+		Vector2(opp_attach_row_x, active_y + STATUS_ROW_DY), Vector2(STATUS_ROW_W, STATUS_BADGE_H))
 
-	# The action panels sit under the HP and status rows, filling the rest of the info column.
-	var panel_top := active_y + ACTION_PANEL_TOP 		+ ((TUT_CAPTION_H + TUT_ATTACKS_GAP) if _board_labels_on else 0.0)
-	#
-	# ACTION_MAX_ROWS was 5, and five 44px rows with four 6px gaps need 244px - but
-	# the holder was 235 (card height minus the top inset plus a fixed overhang) and
-	# clip_contents is on, so the bottom of the fifth row (usually Retreat) was
-	# sliced off.
-	var rows_h: float = ACTION_ROW_H * float(ACTION_MAX_ROWS) \
-		+ float(ACTION_ROW_GAP) * float(ACTION_MAX_ROWS - 1) + ACTION_ROW_SLACK
-	var panel_h := maxf(ACTIVE_CARD.y - ACTION_PANEL_TOP + ACTION_PANEL_OVERHANG, rows_h)
-	_player_action_panel = _make_action_holder(_player_action_panel,
-		Vector2(you_info_x + DUEL_COL_INFO - ACTION_PANEL_W, panel_top),
-		Vector2(ACTION_PANEL_W, panel_h))
-	_opp_action_panel = _make_action_holder(_opp_action_panel, Vector2(opp_info_x, panel_top),
-		Vector2(ACTION_PANEL_W, panel_h))
+	# Your action rows: a column above your prizes, filling down towards End Turn.
+	var col := _action_column_rect()
+	_player_action_panel = _make_action_holder(_player_action_panel, col.position, col.size)
 	_place_end_turn_row()
+	_place_action_feed()
+
+
+## Your prize row (bottom-left) or the opponent's (top-right).
+func _prize_row_rect(is_opponent: bool) -> Rect2:
+	var w := PRIZE_SIZE.x * float(PRIZE_COLUMNS) + PRIZE_GAP * float(PRIZE_COLUMNS - 1)
+	if is_opponent:
+		var ox: float = minf(RIGHT_RAIL_X + (RAIL_W - w) * 0.5, UIKit.screen_w() - PRIZE_EDGE_PAD - w)
+		return Rect2(Vector2(ox, PRIZE_TOP_Y), Vector2(w, PRIZE_SIZE.y))
+	var x: float = maxf(LEFT_RAIL_X + (RAIL_W - w) * 0.5, PRIZE_EDGE_PAD)
+	return Rect2(Vector2(x, PRIZE_BOT_Y), Vector2(w, PRIZE_SIZE.y))
+
+
+## End Turn: centred over your prizes.
+func _end_turn_rect() -> Rect2:
+	var pr := _prize_row_rect(false)
+	return Rect2(Vector2(pr.position.x + (pr.size.x - END_TURN_SIZE.x) * 0.5,
+		pr.position.y - END_TURN_PRIZE_GAP - END_TURN_SIZE.y), END_TURN_SIZE)
+
+
+## Your action column: prize-row wide, ACTION_VISIBLE_ROWS rows tall, ending just above End Turn.
+func _action_column_rect() -> Rect2:
+	var pr := _prize_row_rect(false)
+	var h := ACTION_ROW_H * float(ACTION_VISIBLE_ROWS) + float(ACTION_ROW_GAP) * float(ACTION_VISIBLE_ROWS - 1)
+	var bottom := _end_turn_rect().position.y - ACTION_END_TURN_GAP
+	return Rect2(Vector2(pr.position.x, bottom - h), Vector2(pr.size.x, h))
 
 
 ##
-## The stacks fan AWAY from the active Pokemon - left for you, right for the
-## opponent - so the caption is anchored at the row origin and grows the same
-## way, or it would sit over the board on one side and off the screen on the
-## other.
-func _add_attach_caption(text: String, row_x: float, row_y: float, is_opponent: bool,
+## Caption under an attachment stack, aligned to the Active's side.
+func _add_attach_caption(text: String, x: float, y: float, is_opponent: bool,
 		key: String) -> void:
-	var pos := Vector2(row_x if is_opponent else row_x + ATTACH_CARD_SIZE.x - ATTACH_CAPTION_W,
-		row_y - ATTACH_CAPTION_DY)
+	var pos := Vector2(x, y)
 	if _board_captions.has(key) and is_instance_valid(_board_captions[key]):
 		(_board_captions[key] as Control).position = pos
 		return
@@ -1722,16 +1727,16 @@ func _apply_board_labels() -> void:
 
 ## Re-reads the Options row and shows / hides every caption to match.
 func refresh_board_labels() -> void:
-	var was_on := _board_labels_on
 	_board_labels_on = GameState.board_labels_on()
-	if was_on != _board_labels_on and _player_action_panel != null:
-		_place_duel_row()
-		_place_attacks_captions()
 	var board_up: bool = not card_selection_mode_enabled and not _card_showcase_active
 	for cap in _attach_captions:
 		if cap != null and is_instance_valid(cap):
 			cap.visible = _board_labels_on and board_up
 	opponent_hand_container.position.x = OPP_HAND_X
+	_refresh_rail_labels()
+	if _action_feed != null and is_instance_valid(_action_feed):
+		_action_feed.visible = GameState.action_feed_on() and board_up
+		_refresh_action_feed()
 
 
 func _build_board_labels() -> void:
@@ -1739,17 +1744,14 @@ func _build_board_labels() -> void:
 	_build_hand_and_bench_labels()
 
 
-## "Attacks", centred over each action panel, just above its first row (also re-run when the panels move).
+## "Attacks", centred over your action column, just above its first row.
 func _place_attacks_captions() -> void:
-	var panel_keys := ["attacks_you", "attacks_opp"]
-	var panels := [_player_action_panel, _opp_action_panel]
-	for i in panels.size():
-		var panel: Control = panels[i]
-		if panel == null or not is_instance_valid(panel):
-			continue
-		_add_tutorial_caption("Attacks",
-			Vector2(panel.position.x, panel.position.y - TUT_CAPTION_H - TUT_ATTACKS_GAP),
-			panel.size.x, HORIZONTAL_ALIGNMENT_CENTER, "field_mute", false, panel_keys[i])
+	var panel := _player_action_panel
+	if panel == null or not is_instance_valid(panel):
+		return
+	_add_tutorial_caption("Attacks",
+		Vector2(panel.position.x, panel.position.y - TUT_CAPTION_H - TUT_ATTACKS_GAP),
+		panel.size.x, HORIZONTAL_ALIGNMENT_CENTER, "field_mute", false, "attacks_you")
 
 
 func _build_hand_and_bench_labels() -> void:
@@ -1818,27 +1820,40 @@ func _place_rails() -> void:
 			(pc as GridContainer).add_theme_constant_override("h_separation", int(PRIZE_GAP))
 			(pc as GridContainer).add_theme_constant_override("v_separation", int(PRIZE_GAP))
 
-	var prize_row_w := PRIZE_SIZE.x * float(PRIZE_COLUMNS) + PRIZE_GAP * float(PRIZE_COLUMNS - 1)
-	var prize_h := PRIZE_SIZE.y
-	# OPPONENT's prizes top RIGHT, yours bottom LEFT.
-	var opp_prize_x: float = minf(RIGHT_RAIL_X + (RAIL_W - prize_row_w) * 0.5,
-		UIKit.screen_w() - PRIZE_EDGE_PAD - prize_row_w)
-	var you_prize_x: float = maxf(LEFT_RAIL_X + (RAIL_W - prize_row_w) * 0.5, PRIZE_EDGE_PAD)
-	_set_rect(opponent_prize_container, Vector2(opp_prize_x, PRIZE_TOP_Y),
-		Vector2(prize_row_w, prize_h))
-	_set_rect(player_prize_container, Vector2(you_prize_x, PRIZE_BOT_Y),
-		Vector2(prize_row_w, prize_h))
+	var opp_pr := _prize_row_rect(true)
+	var you_pr := _prize_row_rect(false)
+	_set_rect(opponent_prize_container, opp_pr.position, opp_pr.size)
+	_set_rect(player_prize_container, you_pr.position, you_pr.size)
 
-	# The four rail captions.
+	# The four corner captions, shown only while Board labels is on.
 	_place_rail_label($"SCREEN_LABELS/OPPONENT/opponent_prize_cards_label",
-		"Opponent's prizes", opp_prize_x, PRIZE_TOP_Y - RAIL_CAPTION_DY, prize_row_w,
+		"Opponent's prizes", opp_pr.position.x, PRIZE_TOP_Y - RAIL_CAPTION_DY, opp_pr.size.x,
 		PRIZE_LABEL_SCALE)
 	_place_rail_label($"SCREEN_LABELS/PLAYER/player_prize_cards_label",
-		"Your prizes", you_prize_x, PRIZE_BOT_Y - RAIL_CAPTION_DY, prize_row_w, PRIZE_LABEL_SCALE)
+		"Your prizes", you_pr.position.x, PRIZE_BOT_Y - RAIL_CAPTION_DY, you_pr.size.x, PRIZE_LABEL_SCALE)
 	_place_rail_label($"SCREEN_LABELS/OPPONENT/opponent_bench_cards_label",
-		"Opponent", LEFT_RAIL_X, PILE_TOP_Y - RAIL_CAPTION_DY)
+		"Opponent", left_pile_x, PILE_TOP_Y - RAIL_CAPTION_DY, pile_row_w)
 	_place_rail_label($"SCREEN_LABELS/PLAYER/player_bench_cards_label",
-		"You", RIGHT_RAIL_X, PILE_BOT_Y - RAIL_CAPTION_DY)
+		"You", right_pile_x, PILE_BOT_Y - RAIL_CAPTION_DY, pile_row_w)
+	_refresh_rail_labels()
+
+
+const RAIL_LABEL_PATHS := ["SCREEN_LABELS/OPPONENT/opponent_bench_cards_label",
+	"SCREEN_LABELS/PLAYER/player_bench_cards_label",
+	"SCREEN_LABELS/OPPONENT/opponent_prize_cards_label",
+	"SCREEN_LABELS/PLAYER/player_prize_cards_label"]
+
+## "You" / "Opponent" / the two prize captions follow Board labels and hide with the board.
+func _refresh_rail_labels() -> void:
+	_set_rail_labels_visible(GameState.board_labels_on() and not _card_showcase_active
+		and not card_selection_mode_enabled)
+
+
+func _set_rail_labels_visible(shown: bool) -> void:
+	for label_path in RAIL_LABEL_PATHS:
+		var lbl := get_node_or_null(label_path)
+		if lbl is Control:
+			(lbl as Control).visible = shown
 
 
 func _place_rail_label(lbl: Label, text: String, x: float, y: float, w: float = RAIL_W,
@@ -1871,14 +1886,38 @@ func _place_benches() -> void:
 
 var _bars_styled := false
 
+## Your hand cards' size right now (picked up whenever the hand is redrawn).
+func player_hand_card_size() -> Vector2:
+	return HAND_CARD_SMALL if _bench_shows_power_button() else HAND_CARD_LARGE
+
+
+## True while any of your benched Pokemon has a power button over it.
+func _bench_shows_power_button() -> bool:
+	if powers_and_bodies == null:
+		return false
+	for mon in player_bench:
+		if mon != null and not powers_and_bodies.printed_powers_for(mon).is_empty():
+			return true
+	return false
+
+
+## Your hand box, bottom-anchored so a size change grows or shrinks it upward.
+func _place_player_hand_box() -> void:
+	var h: float = player_hand_card_size().y
+	PLAYER_HAND_Y = UIKit.screen_h() - HAND_FOOT_GAP - h
+	_set_rect(player_hand_container, Vector2(PLAYER_HAND_X, PLAYER_HAND_Y), Vector2(PLAYER_HAND_W, h))
+	var cap = _board_captions.get("your_hand")
+	if is_instance_valid(cap) and cap is Control:
+		(cap as Control).position.y = PLAYER_HAND_Y - TUT_CAPTION_H - TUT_HAND_LABEL_GAP
+
+
 ## Hands, turn chip and stadium, on the two chrome bars.
 func _place_bars() -> void:
 	# Both halves are needed - a centred box whose HBox still starts at its left
 	# edge only moves the problem.
 	_set_rect(opponent_hand_container, Vector2(OPP_HAND_X, OPP_HAND_Y),
 		Vector2(OPP_HAND_W, OPP_HAND_CARD.y))
-	_set_rect(player_hand_container, Vector2(PLAYER_HAND_X, PLAYER_HAND_Y),
-		Vector2(PLAYER_HAND_W, 140.0))
+	_place_player_hand_box()
 	if player_hand_container is HBoxContainer:
 		(player_hand_container as HBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
 	if opponent_hand_container is HBoxContainer:
@@ -2332,11 +2371,12 @@ func _make_action_holder(existing: Control, pos: Vector2, holder_size: Vector2) 
 ## It is still the scene's own button (every enable / visible / pressed hook keeps working), lifted out of the
 ## footer onto the board and skinned as an action row - but a PILL with a filled "good" face and an uppercase
 ## label, so it never reads as a fifth attack.
-const END_TURN_GAP := 16.0
+const END_TURN_SIZE := Vector2(320.0, 46.0)
+const END_TURN_PRIZE_GAP := 12.0   # End Turn bottom -> your prize row
+const ACTION_END_TURN_GAP := 12.0  # last action row -> End Turn
 const END_TURN_BORDER := 2
 const END_TURN_FILL := 0.16
 const END_TURN_FILL_HOVER := 0.30
-var _end_turn_col: Control = null   # the last rendered column of your action rows
 
 func _setup_end_turn_row() -> void:
 	if _end_turn_btn.get_parent() != null:
@@ -2364,7 +2404,7 @@ func _setup_end_turn_row() -> void:
 
 func _end_turn_box(enabled: bool, hover: bool) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.set_corner_radius_all(int(ACTION_ROW_H * 0.5))   # a pill: the one row shape nothing else uses
+	sb.set_corner_radius_all(int(END_TURN_SIZE.y * 0.5))   # a pill: the one row shape nothing else uses
 	sb.anti_aliasing = true
 	sb.set_border_width_all(END_TURN_BORDER)
 	if enabled:
@@ -2376,19 +2416,103 @@ func _end_turn_box(enabled: bool, hover: bool) -> StyleBoxFlat:
 	return sb
 
 
-## Under the last row of your action panel.
+## Fixed, centred over your prizes.
 func _place_end_turn_row() -> void:
 	if _end_turn_btn == null or not is_instance_valid(_end_turn_btn):
 		return
-	var p := _player_action_panel
-	if p == null or not is_instance_valid(p):
+	var r := _end_turn_rect()
+	_end_turn_btn.position = r.position
+	_end_turn_btn.size = r.size
+
+
+## RECENT ACTIONS: the last few match-log lines, newest at the bottom, in the space under the
+## opponent's Active (the mirror of your action column). Options "Recent actions" turns it off.
+const FEED_MAX_LINES := 6
+const FEED_FONT := 15
+const FEED_ROW_GAP := 6
+const FEED_STRIPE_W := 3.0
+const FEED_STRIPE_SEP := 8
+const FEED_OLDEST_ALPHA := 0.18
+## Extra push right on top of the bench-mirrored gap.
+const FEED_NUDGE := 24.0
+var _action_feed_rows: VBoxContainer = null
+var _feed_bbcode := RegEx.create_from_string("\\[[^\\]]*\\]")
+
+## Same top and height as your action column; its left edge sits FEED_NUDGE further past the bench
+## than the column's right edge sits before it.
+func _place_action_feed() -> void:
+	var col := _action_column_rect()
+	var bench_w := BENCH_CARD.x * float(BENCH_SLOTS) + float(BENCH_GAP) * float(BENCH_SLOTS - 1)
+	var bench_x := (UIKit.screen_w() - bench_w) * 0.5
+	var x := bench_x + bench_w + (bench_x - (col.position.x + col.size.x)) + FEED_NUDGE
+	var r := Rect2(Vector2(x, col.position.y), Vector2(UIKit.screen_w() - PRIZE_EDGE_PAD - x, col.size.y))
+	if _action_feed == null or not is_instance_valid(_action_feed):
+		_action_feed = Control.new()
+		_action_feed.clip_contents = true
+		_action_feed.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_action_feed)
+		_action_feed_rows = VBoxContainer.new()
+		_action_feed_rows.add_theme_constant_override("separation", FEED_ROW_GAP)
+		_action_feed_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_action_feed_rows.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+		_action_feed.add_child(_action_feed_rows)
+		_action_feed.visible = GameState.action_feed_on()
+	_set_rect(_action_feed, r.position, r.size)
+	_refresh_action_feed()
+
+
+func _refresh_action_feed() -> void:
+	if _action_feed_rows == null or not is_instance_valid(_action_feed_rows):
 		return
-	# The rows' own height (an option pick's wrapped caption included), never more than the panel holds.
-	var rows_h: float = 0.0
-	if _end_turn_col != null and is_instance_valid(_end_turn_col) and _end_turn_col.get_child_count() > 0:
-		rows_h = minf(_end_turn_col.get_combined_minimum_size().y, p.size.y)
-	_end_turn_btn.position = Vector2(p.position.x, p.position.y + rows_h + END_TURN_GAP)
-	_end_turn_btn.size = Vector2(p.size.x, ACTION_ROW_H)
+	for c in _action_feed_rows.get_children():
+		_action_feed_rows.remove_child(c)
+		c.queue_free()
+	if not GameState.action_feed_on():
+		return
+	# Newest entries first until FEED_MAX_LINES wrapped lines (or the column height) are used; the
+	# top line sits level with your first action row.
+	var font: Font = UITheme.font("small_label")
+	var line_h: float = font.get_height(FEED_FONT)
+	var text_w: float = maxf(_action_feed.size.x - FEED_STRIPE_W - FEED_STRIPE_SEP, 40.0)
+	var lines_left: int = FEED_MAX_LINES
+	var h_left: float = _action_feed.size.y
+	var shown: Array = []
+	var opp_flags: Array = []
+	for i in range(_match_log.size() - 1, -1, -1):
+		var e: Dictionary = _match_log[i]
+		if String(e.get("kind", "")) == "tutorial":
+			continue
+		var text: String = _feed_bbcode.sub(String(e.get("text", "")), "", true)
+		var lines: int = maxi(1, roundi(font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT,
+			text_w, FEED_FONT).y / line_h))
+		var row_h: float = lines * line_h + (0.0 if shown.is_empty() else float(FEED_ROW_GAP))
+		if lines > lines_left or row_h > h_left:
+			break
+		lines_left -= lines
+		h_left -= row_h
+		shown.push_front(text)
+		opp_flags.push_front(bool(e.get("opp", false)))
+	for i in shown.size():
+		var newest: bool = i == shown.size() - 1
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", FEED_STRIPE_SEP)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var stripe := ColorRect.new()
+		stripe.color = UITheme.col("accent_2" if opp_flags[i] else "accent")
+		stripe.custom_minimum_size = Vector2(FEED_STRIPE_W, 0.0)
+		stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(stripe)
+		var lbl := Label.new()
+		UIKit.style_label(lbl, "small_label", "field_fg" if newest else "field_mute", FEED_FONT)
+		lbl.text = shown[i]
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.add_theme_constant_override("line_spacing", 0)
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(lbl)
+		var age: float = float(shown.size() - 1 - i) / float(maxi(shown.size() - 1, 1))
+		row.modulate.a = lerpf(1.0, FEED_OLDEST_ALPHA, age)
+		_action_feed_rows.add_child(row)
 
 
 ## Absolute place-and-size for a board node.
@@ -2426,25 +2550,18 @@ func _set_rect(node: Control, pos: Vector2, node_size: Vector2) -> void:
 
 ## Rows are as wide as the info column so nearly every attack name fits on one
 ## line — the whole point of moving them off a crowded horizontal footer.
-const ACTION_ROW_H     := 41.8
-## Only applied when the column actually scrolls.
-const ACTION_SCROLL_PAD := 4
-const ACTION_ROW_SLACK := 4.0
-const ACTION_ROW_GAP   := 6
+const ACTION_ROW_H     := 44.0
+## Only applied when the column actually scrolls (room for the scrollbar).
+const ACTION_SCROLL_PAD := 10
+const ACTION_ROW_GAP   := 7
 const ACTION_PAD       := 10.0
 const ACTION_PIP       := 20.0
 const ACTION_PIP_GAP   := 3.0
 const ACTION_NAME_FONT := 16
-## Beyond this the column scrolls instead of running into the bench.
-const ACTION_MAX_ROWS  := 7
-## The rows start STATUS_ROW_GAP under the status icons, the same gap the icons keep under the damage counters,
-## instead of ~36px down.
+## Rows the column shows; more than this and it scrolls.
+const ACTION_VISIBLE_ROWS := 4
+## The status row sits this far under the top of the Active.
 const STATUS_ROW_DY := 76.0
-const STATUS_ROW_GAP := 12.0
-const ACTION_PANEL_TOP := STATUS_ROW_DY + 28.5 + STATUS_ROW_GAP   # 28.5 = STATUS_ICON_H
-## How far past the bottom of the active card the column may run before it
-## scrolls.
-const ACTION_PANEL_OVERHANG := 56.0
 
 ## The power button above a benched Pokemon.
 const BENCH_POWER_H    := 22.0
@@ -2773,15 +2890,15 @@ func _copy_pick_menu_open() -> bool:
 		or (forfeit_dialog != null and is_instance_valid(forfeit_dialog))
 
 
-func _build_action_panel(is_opponent: bool) -> void:
-	var holder: Control = _opp_action_panel if is_opponent else _player_action_panel
+func _build_action_panel() -> void:
+	var holder: Control = _player_action_panel
 	if holder == null or not is_instance_valid(holder):
 		return
 	for c in holder.get_children():
 		holder.remove_child(c)
 		c.queue_free()
 
-	if not is_opponent and option_pick_active():
+	if option_pick_active():
 		var opt_rows: Array = [{"kind": "caption", "text": option_pick_caption, "enabled": false}]
 		for idx in option_pick_labels.size():
 			opt_rows.append({
@@ -2790,51 +2907,48 @@ func _build_action_panel(is_opponent: bool) -> void:
 				"enabled": true,
 				"action": func(): special_attack_selected.emit(idx),
 			})
-		_render_action_rows(holder, opt_rows, false)
+		_render_action_rows(holder, opt_rows)
 		return
 
-	var mon: card_object = opponent_active_pokemon if is_opponent else player_active_pokemon
+	var mon: card_object = player_active_pokemon
 	if mon == null:
 		return
 
 	var rows: Array = []
 
 	# ── Powers ──
-	if powers_and_bodies != null and not (not is_opponent and _powers_hidden_for_selection()):
+	if powers_and_bodies != null and not _powers_hidden_for_selection():
 		for entry in powers_and_bodies.printed_powers_for(mon):
 			var ability: Dictionary = entry["ability"]
-			var live: bool = (not is_opponent) and powers_and_bodies.is_power_usable(mon, ability)
+			var live: bool = powers_and_bodies.is_power_usable(mon, ability)
 			rows.append({
 				"kind": "power",
 				"text": String(ability.get("name", "Power")),
 				"enabled": live,
-				"disabled_reason": powers_and_bodies.power_block_reason(mon, ability) if (not live and not is_opponent and _player_can_act_now()) else "",
+				"disabled_reason": powers_and_bodies.power_block_reason(mon, ability) if (not live and _player_can_act_now()) else "",
 				"action": func(): await powers_and_bodies.activate_power(mon, ability),
 			})
 		# Nothing a person could press reached these before - they were only in the unused Power menu.
-		if not is_opponent:
-			for st_entry in powers_and_bodies.stadium_action_entries_for_player():
-				rows.append({
-					"kind": "stadium",
-					"text": String(st_entry["ability"].get("name", "Stadium")),
-					"enabled": bool(st_entry.get("usable", false)),
-					"action": func(): open_stadium_use(st_entry),
-				})
+		for st_entry in powers_and_bodies.stadium_action_entries_for_player():
+			rows.append({
+				"kind": "stadium",
+				"text": String(st_entry["ability"].get("name", "Stadium")),
+				"enabled": bool(st_entry.get("usable", false)),
+				"action": func(): open_stadium_use(st_entry),
+			})
 
 	# ── Attacks ──
 	var attacks := get_attacks_for_card(mon)
 	for i in attacks.size():
 		var attack: Dictionary = attacks[i]
 		var attack_name: String = attack.get("name", "Attack")
-		var usable := false
 		var why := ""
-		if not is_opponent:
-			usable = (_player_can_attack_now()
-				and (not is_attack_disabled(mon, attack_name))
-				and check_attack_requirements(attack, mon)
-				and attack_effects.attack_unusable_reason(attack, mon) == "")
-			if not usable:
-				why = _attack_row_reason(mon, attack, attack_name)
+		var usable: bool = (_player_can_attack_now()
+			and (not is_attack_disabled(mon, attack_name))
+			and check_attack_requirements(attack, mon)
+			and attack_effects.attack_unusable_reason(attack, mon) == "")
+		if not usable:
+			why = _attack_row_reason(mon, attack, attack_name)
 		rows.append({
 			"kind": "attack",
 			"text": attack_name,
@@ -2847,77 +2961,72 @@ func _build_action_panel(is_opponent: bool) -> void:
 	var copy_rows: Array = []   # added after Retreat, so the panel reads attacks, Retreat, then copies
 	# ── Copy rows ── Metronome and every other "choose an attack" effect.
 	# Before it is used: the attacks a Metronome-style attack could copy, listed but dead.
-	if not is_opponent:
-		if copy_pick_active:
-			for r in rows:
-				r["enabled"] = false
-				r["disabled_reason"] = ""
-			for idx in copy_pick_pool.size():
-				var pick: Dictionary = copy_pick_pool[idx]
+	if copy_pick_active:
+		for r in rows:
+			r["enabled"] = false
+			r["disabled_reason"] = ""
+		for idx in copy_pick_pool.size():
+			var pick: Dictionary = copy_pick_pool[idx]
+			copy_rows.append({
+				"kind": "copy",
+				"text": "Copy · " + String(pick.get("name", "Attack")),
+				"attack": pick,
+				"enabled": true,
+				"action": func(): special_attack_selected.emit(idx),
+			})
+	else:
+		var source_name := ""
+		for a in attacks:
+			if attack_effects.is_copy_attack(a) and not copy_preview_pool_for(mon, a).is_empty():
+				source_name = String(a.get("name", ""))
+				break
+		if source_name != "":
+			for pick in copy_preview_pool_all(mon):
 				copy_rows.append({
 					"kind": "copy",
 					"text": "Copy · " + String(pick.get("name", "Attack")),
 					"attack": pick,
-					"enabled": true,
-					"action": func(): special_attack_selected.emit(idx),
+					"enabled": false,
+					"disabled_reason": "Use " + source_name + " first, then choose the attack to copy.",
 				})
-		else:
-			var source_name := ""
-			for a in attacks:
-				if attack_effects.is_copy_attack(a) and not copy_preview_pool_for(mon, a).is_empty():
-					source_name = String(a.get("name", ""))
-					break
-			if source_name != "":
-				for pick in copy_preview_pool_all(mon):
-					copy_rows.append({
-						"kind": "copy",
-						"text": "Copy · " + String(pick.get("name", "Attack")),
-						"attack": pick,
-						"enabled": false,
-						"disabled_reason": "Use " + source_name + " first, then choose the attack to copy.",
-					})
 
-	# ── Retreat ── the opponent's panel has none: it is not your decision.
-	if not is_opponent:
-		#
-		var retreat_ok := _player_can_act_now()
-		var retreat_why := ""
-		if retreat_ok:
-			var rc := can_retreat(false)
-			retreat_ok = bool(rc["can_retreat"])
-			if not retreat_ok:
-				retreat_why = String(rc["reason"])
-		rows.append({
-			"kind": "retreat",
-			"text": "Retreat",
-			"enabled": retreat_ok,
-			"disabled_reason": retreat_why,
-			"action": start_retreat,
-		})
+	# ── Retreat ──
+	var retreat_ok := _player_can_act_now()
+	var retreat_why := ""
+	if retreat_ok:
+		var rc := can_retreat(false)
+		retreat_ok = bool(rc["can_retreat"])
+		if not retreat_ok:
+			retreat_why = String(rc["reason"])
+	rows.append({
+		"kind": "retreat",
+		"text": "Retreat",
+		"enabled": retreat_ok,
+		"disabled_reason": retreat_why,
+		"action": start_retreat,
+	})
 
 	rows.append_array(copy_rows)
-	_render_action_rows(holder, rows, is_opponent)
+	_render_action_rows(holder, rows)
 
 
 ## Lays the rows out, wrapping them in a scroller once there are too many to fit.
-func _render_action_rows(holder: Control, rows: Array, is_opponent: bool) -> void:
+func _render_action_rows(holder: Control, rows: Array) -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", ACTION_ROW_GAP)
 
-	var scrolls: bool = rows.size() > ACTION_MAX_ROWS or rows.any(func(r): return String(r.get("kind", "")) == "caption")
+	var scrolls: bool = rows.size() > ACTION_VISIBLE_ROWS or rows.any(func(r): return String(r.get("kind", "")) == "caption")
+	var scroll: ScrollContainer = null
 	if scrolls:
-		var scroll := ScrollContainer.new()
+		scroll = ScrollContainer.new()
 		scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 		holder.add_child(scroll)
-		# The rows pull back ACTION_SCROLL_PAD from whichever edge that is for this
-		# side.
 		var pad := MarginContainer.new()
 		pad.set_anchors_preset(Control.PRESET_FULL_RECT)
 		pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pad.add_theme_constant_override(
-			"margin_left" if is_opponent else "margin_right", ACTION_SCROLL_PAD)
+		pad.add_theme_constant_override("margin_right", ACTION_SCROLL_PAD)
 		scroll.add_child(pad)
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pad.add_child(col)
@@ -2941,15 +3050,80 @@ func _render_action_rows(holder: Control, rows: Array, is_opponent: bool) -> voi
 			col.add_child(cap_pad)
 			_pulse_caption(cap)
 			continue
-		var row_btn := _make_action_row(r, is_opponent)
+		var row_btn := _make_action_row(r)
+		if scrolls:
+			# In a scrolling list a row fires on RELEASE, so a drag that scrolls never presses it
+			# (Touch_Gestures swallows the release of a drag-scroll).
+			row_btn.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
+			var catcher := row_btn.get_node_or_null("disabled_reason_catcher")
+			if catcher != null:
+				catcher.set_meta("on_release", true)
 		col.add_child(row_btn)
 		var rk := String(r.get("kind", ""))
-		if not is_opponent and bool(r.get("enabled", false)) and (rk == "option" or (rk == "copy" and copy_pick_active)):
+		if bool(r.get("enabled", false)) and (rk == "option" or (rk == "copy" and copy_pick_active)):
 			_add_row_glint(row_btn, shine_i)
 			shine_i += 1
-	if not is_opponent:
-		_end_turn_col = col
-		_place_end_turn_row()
+	if scroll != null:
+		var hint := ActionScrollHint.new()
+		hint.set_anchors_preset(Control.PRESET_FULL_RECT)
+		hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.add_child(hint)
+		hint.watch(scroll, UITheme.col("accent"))
+
+
+## "More rows" cue over a scrolling action column: a shade and a chevron at whichever end has
+## rows hidden past it.
+class ActionScrollHint extends Control:
+	const SHADE_H := 40.0
+	const CHEVRON_W := 22.0
+	const CHEVRON_H := 11.0
+	const CHEVRON_PAD := 8.0
+	const BOB_PX := 3.0
+	var _scroll: ScrollContainer = null
+	var _ink := Color.WHITE
+	var _more_up := false
+	var _more_down := false
+	var _bob := 0.0
+
+	func watch(scroll: ScrollContainer, ink: Color) -> void:
+		_scroll = scroll
+		_ink = ink
+		var bar := scroll.get_v_scroll_bar()
+		bar.value_changed.connect(func(_v: float) -> void: _refresh())
+		bar.changed.connect(_refresh)
+		_refresh.call_deferred()
+
+	func _process(delta: float) -> void:
+		if _more_down or _more_up:
+			_bob = fmod(_bob + delta * 2.4, TAU)
+			queue_redraw()
+
+	func _refresh() -> void:
+		if _scroll == null or not is_instance_valid(_scroll):
+			return
+		var bar := _scroll.get_v_scroll_bar()
+		_more_up = bar.value > 0.5
+		_more_down = bar.value + bar.page < bar.max_value - 0.5
+		queue_redraw()
+
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		var shade := Color(0, 0, 0, 0.55)
+		var clear := Color(0, 0, 0, 0)
+		var lift := sin(_bob) * BOB_PX
+		if _more_down:
+			draw_polygon(PackedVector2Array([Vector2(0, h - SHADE_H), Vector2(w, h - SHADE_H), Vector2(w, h), Vector2(0, h)]),
+				PackedColorArray([clear, clear, shade, shade]))
+			var cy := h - CHEVRON_PAD - CHEVRON_H + lift
+			draw_polyline(PackedVector2Array([Vector2(w * 0.5 - CHEVRON_W * 0.5, cy),
+				Vector2(w * 0.5, cy + CHEVRON_H), Vector2(w * 0.5 + CHEVRON_W * 0.5, cy)]), _ink, 4.0, true)
+		if _more_up:
+			draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, SHADE_H), Vector2(0, SHADE_H)]),
+				PackedColorArray([shade, shade, clear, clear]))
+			var uy := CHEVRON_PAD + CHEVRON_H - lift
+			draw_polyline(PackedVector2Array([Vector2(w * 0.5 - CHEVRON_W * 0.5, uy),
+				Vector2(w * 0.5, uy - CHEVRON_H), Vector2(w * 0.5 + CHEVRON_W * 0.5, uy)]), _ink, 4.0, true)
 
 
 ## Wraps onto as many lines as it needs.
@@ -3022,9 +3196,9 @@ func _add_row_glint(btn: Control, index: int) -> void:
 
 
 ## One row.
-func _make_action_row(row: Dictionary, is_opponent: bool) -> Button:
+func _make_action_row(row: Dictionary) -> Button:
 	var kind: String = row["kind"]
-	var enabled: bool = bool(row["enabled"]) and not is_opponent
+	var enabled: bool = bool(row["enabled"])
 
 	var btn := Button.new()
 	btn.text = ""
@@ -3040,11 +3214,7 @@ func _make_action_row(row: Dictionary, is_opponent: bool) -> Button:
 	btn.add_theme_stylebox_override("pressed", _action_row_box(kind, enabled, true))
 	btn.add_theme_stylebox_override("disabled", _action_row_box(kind, false, false))
 	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	# The opponent's rows exist to be READ, never pressed.
-	if is_opponent:
-		btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		btn.modulate.a = 0.75
-	elif enabled and row.has("action"):
+	if enabled and row.has("action"):
 		# The blocker fix above closes the hole properly, but the press itself must
 		# not be repeatable either: a disabled Button emits no `pressed` at all, so
 		# killing the whole row set on the way IN is a hard stop that does not depend
@@ -3079,7 +3249,12 @@ func _add_disabled_reason_catcher(btn: Button, reason: String) -> void:
 func _on_disabled_row_input(event: InputEvent, catcher: Control) -> void:
 	# UIInput.is_click, never a raw button test - the mouse WHEEL is a mouse button
 	# event too, and scrolling a long action panel must not fire this.
-	if not UIInput.is_click(event):
+	if bool(catcher.get_meta("on_release", false)):
+		# A scrolling column answers on release, so a drag-scroll that starts here says nothing.
+		if not (event is InputEventMouseButton) or (event as InputEventMouseButton).pressed \
+				or (event as InputEventMouseButton).button_index != MOUSE_BUTTON_LEFT:
+			return
+	elif not UIInput.is_click(event):
 		return
 	var host = catcher.get_parent()
 	if host is BaseButton and not (host as BaseButton).disabled:
@@ -3127,11 +3302,10 @@ func _run_action_row(row: Dictionary) -> void:
 ## Also used by End Turn: pressing it commits the turn, so the rows must go dead
 ## at the same instant rather than staying live through the hand-over.
 func set_action_rows_disabled(off: bool) -> void:
-	for panel in [_player_action_panel, _opp_action_panel]:
-		if panel == null or not is_instance_valid(panel):
-			continue
-		for btn in _all_buttons_under(panel):
-			btn.disabled = off
+	if _player_action_panel == null or not is_instance_valid(_player_action_panel):
+		return
+	for btn in _all_buttons_under(_player_action_panel):
+		btn.disabled = off
 
 
 func _all_buttons_under(node: Node) -> Array:
@@ -3294,7 +3468,8 @@ func refresh_hand_display(is_opponent: bool) -> void:
 		_clairvoyance_shown = _clairvoyance_on()
 		display_hand_cards_array(opponent_hand, opponent_hand_container, OPP_HAND_CARD, hide_hidden_cards and not _clairvoyance_shown, 400, 7, opponent_sleeve_small)
 	else:
-		display_hand_cards_array(player_hand, player_hand_container, card_scales[11])
+		_place_player_hand_box()
+		display_hand_cards_array(player_hand, player_hand_container, player_hand_card_size())
 
 ## While the player's Omanyte has it working, the CPU's hand is drawn face up.
 var _clairvoyance_shown := false
@@ -3374,8 +3549,9 @@ func display_pokemon(is_opponent: bool) -> void:
 	# Display HP circles for active Pokemon
 	display_hp_circles_above_align(active_pokemon, is_opponent)
 
-	# Attacks, powers and retreat live on the Pokemon now.
-	_build_action_panel(is_opponent)
+	# Your attacks, powers and retreat.
+	if not is_opponent:
+		_build_action_panel()
 
 ##
 ## A BoxContainer stretches its children on the cross axis, so the outline was
@@ -3598,7 +3774,6 @@ func display_prize_cards(is_opponent: bool) -> void:
 	var slots_needed: int = maxi(started_with, PRIZE_COLUMNS)
 	for _i in range(slots_needed - prize_cards.size()):
 		var taken := UIKit.make_slot(PRIZE_SIZE)
-		taken.modulate.a = PRIZE_TAKEN_ALPHA
 		taken.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		prize_cards_container.add_child(taken)
 
@@ -3641,8 +3816,8 @@ func display_active_pokemon_energies(is_opponent: bool = false) -> void:
 ##
 ## The whole stack is now held inside ATTACH_STACK_SPAN however many cards are on it, so the fan gets
 ## tighter rather than longer.
-const ATTACH_STACK_SPAN := 210.0
-const ATTACH_STACK_STEP := 56.0
+const ATTACH_STACK_SPAN := STATUS_ROW_W
+const ATTACH_STACK_STEP := 70.0
 
 func _stack_offset(count: int, card_width: float) -> float:
 	if count <= 1:
@@ -3800,7 +3975,7 @@ func set_active_slot_visible(is_opponent: bool, is_slot_visible: bool) -> void:
 	var active_container = opponent_active_container if is_opponent else player_active_container
 	var hp_container = opponent_hp_container if is_opponent else player_hp_container
 	var status_container = opponent_status_container if is_opponent else player_status_container
-	var panel: Control = _opp_action_panel if is_opponent else _player_action_panel
+	var panel: Control = null if is_opponent else _player_action_panel
 	active_container.visible = is_slot_visible
 	hp_container.visible = is_slot_visible
 	status_container.visible = is_slot_visible
@@ -4328,6 +4503,18 @@ func _log_match_message(message_text: String, kind: String = "") -> void:
 	})
 	if _match_log.size() > MATCH_LOG_MAX_ENTRIES:
 		_match_log = _match_log.slice(_match_log.size() - MATCH_LOG_MAX_ENTRIES)
+	_refresh_action_feed()
+
+
+## This match's special rules and the opponent's deck restrictions, for the top of the log.
+func match_rule_lines() -> Array:
+	var lines: Array = []
+	if match_effects != null:
+		lines.append_array(match_effects.get_announcement_lines())
+	var restrictions = opponent_data.get("restrictions", {}) if opponent_data is Dictionary else {}
+	if restrictions is Dictionary:
+		lines.append_array(DeckValidationHelper.describe_restrictions(restrictions))
+	return lines
 
 
 func _toggle_match_log() -> void:
@@ -4352,7 +4539,7 @@ func _open_match_log() -> void:
 	_match_log_layer.add_child(_match_log_panel)
 	var log_key := str(opponent_data.get("message_colour", ""))
 	_match_log_panel.configure(log_key if log_key != "" else _match_msgbox_theme_key(), GameState.battle_display_name(GameState.current_opponent_name))
-	_match_log_panel.set_entries(_match_log)
+	_match_log_panel.set_entries(_match_log, match_rule_lines())
 	_match_log_panel.scroll_to_bottom()
 	# [X] in the screen's very corner (the panel starts 46px in).
 	var x_holder := Control.new()
@@ -4383,6 +4570,17 @@ func _close_match_log() -> void:
 
 
 # Changes the deck icon to show how many cards remain.
+## An empty deck or discard shows the same frosted glass slot as an empty bench space, under its count.
+func _add_empty_pile_slot(pile: Control, count_label: Control) -> void:
+	var slot := UIKit.make_slot(PILE_SIZE)
+	slot.set_meta("empty_pile", true)
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pile.add_child(slot)
+	slot.position = Vector2.ZERO
+	if count_label != null:
+		pile.move_child(count_label, -1)
+
+
 func update_deck_icon(is_opponent: bool) -> void:
 	var deck = opponent_deck if is_opponent else player_deck
 	var widget = opponent_deck_icon if is_opponent else player_deck_icon
@@ -4394,12 +4592,13 @@ func update_deck_icon(is_opponent: bool) -> void:
 		card_ops.note_deck_order(is_opponent)
 
 	for child in widget.get_children():
-		if child.get_meta("sleeve_stack", false):
+		if child.get_meta("sleeve_stack", false) or child.has_meta("empty_pile"):
 			child.queue_free()
 	widget.texture = null
 
 	if count == 0:
 		CardShadow.remove(widget)
+		_add_empty_pile_slot(widget, count_label)
 		return
 
 	var sleeve_tex: Texture2D = opponent_card_back_texture if is_opponent else card_back_texture
@@ -4520,8 +4719,7 @@ func _refresh_action_panels() -> void:
 	_refresh_bench_power_buttons()
 	if _player_action_panel == null or not is_instance_valid(_player_action_panel):
 		return
-	_build_action_panel(false)
-	_build_action_panel(true)
+	_build_action_panel()
 
 # Updates the discard pile icon to show the top card and count for the specified player
 func update_discard_pile_display(is_opponent: bool) -> void:
@@ -4532,10 +4730,11 @@ func update_discard_pile_display(is_opponent: bool) -> void:
 	icon.get_node(label_name).text = str(discard.size())
 	
 	for child in icon.get_children():
-		if child is TextureRect:
+		if child is TextureRect or child.has_meta("empty_pile"):
 			child.queue_free()
 	
 	if discard.size() == 0:
+		_add_empty_pile_slot(icon, icon.get_node(label_name))
 		return
 	
 	
@@ -4547,9 +4746,17 @@ func update_discard_pile_display(is_opponent: bool) -> void:
 	top_display.load_card_image(top_card.uid, PILE_SIZE, top_card)
 	icon.move_child(icon.get_node(label_name), -1)
 
-## The width is derived from the art so nothing is ever stretched.
-const STATUS_ICON_H := 28.5
-const STATUS_ICON_GAP := 6
+## Badges are one fixed size, STATUS_PER_ROW to a row across STATUS_ROW_W, wrapping onto as many rows as
+## needed. Your rows hug the Active from the right, the opponent's from the left.
+const STATUS_ROW_W := 520.0
+const STATUS_PER_ROW := 4
+const STATUS_ICON_GAP := 6.0
+const STATUS_ROW_GAP := 5.0
+const STATUS_BADGE_ASPECT := 468.0 / 96.0
+const STATUS_BADGE_W := (STATUS_ROW_W - STATUS_ICON_GAP * (STATUS_PER_ROW - 1)) / STATUS_PER_ROW
+const STATUS_BADGE_H := STATUS_BADGE_W / STATUS_BADGE_ASPECT
+const STATUS_ANIM_T := 0.16
+const STATUS_ANIM_RISE := 10.0
 
 const ACTIVE_HP_FONT := 24
 
@@ -4686,6 +4893,10 @@ func _status_badges_for(pokemon: card_object, is_opponent: bool) -> Array:
 ## wiped by something else (the KO paths clear the container directly).
 var _status_badge_sig := {true: "", false: ""}
 var _status_badge_row := {true: null, false: null}
+var _status_badge_mon := {true: -1, false: -1}
+## Status rows each side currently shows (at least 1); the Energy row sits under the last one.
+var _status_rows := {true: 1, false: 1}
+var _energy_shift_tween := {true: null, false: null}
 
 func _status_badge_signature(pokemon: card_object, badges: Array) -> String:
 	if pokemon == null:
@@ -4707,14 +4918,25 @@ func _poll_status_badges() -> void:
 		if sig != _status_badge_sig[is_opp] or row_gone:
 			update_status_icons(mon, is_opp)
 
-# Clears and rebuilds status condition icons for a pokemon's status container
+func _status_badge_key(entry) -> String:
+	return str(entry["file"]) + "|" + str(entry["energy"]) if entry is Dictionary else str(entry)
+
+func _status_slot_pos(index: int, count: int, is_opponent: bool) -> Vector2:
+	var row: int = index / STATUS_PER_ROW
+	var col: int = index % STATUS_PER_ROW
+	var in_row: int = mini(STATUS_PER_ROW, count - row * STATUS_PER_ROW)
+	var y: float = row * (STATUS_BADGE_H + STATUS_ROW_GAP)
+	if is_opponent:
+		return Vector2(col * (STATUS_BADGE_W + STATUS_ICON_GAP), y)
+	return Vector2(STATUS_ROW_W - (in_row - col) * (STATUS_BADGE_W + STATUS_ICON_GAP) + STATUS_ICON_GAP, y)
+
+## Badges slide down into place, fading in with a small pop; leaving ones lift and fade out; the rest
+## glide to their new slots. A different Active (or a wiped layer) redraws without any of that.
 func update_status_icons(pokemon: card_object, is_opponent: bool) -> void:
 	_status_fx_diff(pokemon)
 	if not is_opponent:
 		_sync_clairvoyance_hand()
 	var container = opponent_status_container if is_opponent else player_status_container
-	for child in container.get_children():
-		child.queue_free()
 
 	var row_mon: card_object = opponent_active_pokemon if is_opponent else player_active_pokemon
 	if row_mon != null:
@@ -4722,56 +4944,112 @@ func update_status_icons(pokemon: card_object, is_opponent: bool) -> void:
 	var icons_to_show: Array = _status_badges_for(pokemon, is_opponent)
 	_status_badge_sig[is_opponent] = _status_badge_signature(pokemon, icons_to_show)
 
-	# The HEIGHT is fixed now and the width follows the art's own aspect, which is
-	# the same rule the card-search chips and the match log's sprite use.
-	#
-	# Two changes: the icons go in a centred HBox ROW (several conditions at once
-	# read as a row of badges, not a stack taller than the panel it lives in), and
-	# every icon is SHRINK_CENTER so the layout engine has nothing left to stretch.
-	var row := HBoxContainer.new()
-	row.alignment = (BoxContainer.ALIGNMENT_BEGIN if is_opponent
-		else BoxContainer.ALIGNMENT_END)
-	row.add_theme_constant_override("separation", STATUS_ICON_GAP)
-	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	container.add_child(row)
-	_status_badge_row[is_opponent] = row
+	var layer = _status_badge_row[is_opponent]
+	var mon_id: int = pokemon.get_instance_id() if pokemon != null else -1
+	var animate := true
+	if not is_instance_valid(layer) or layer.is_queued_for_deletion() or layer.get_parent() != container:
+		for child in container.get_children():
+			child.queue_free()
+		layer = Control.new()
+		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.custom_minimum_size = Vector2(STATUS_ROW_W, STATUS_BADGE_H)
+		container.add_child(layer)
+		_status_badge_row[is_opponent] = layer
+		animate = false
+	if mon_id != _status_badge_mon[is_opponent]:
+		animate = false
+	_status_badge_mon[is_opponent] = mon_id
 
-	# The row cannot wrap - the attack rows sit STATUS_ROW_GAP under it - so when a
-	# third or fourth badge would run past the column, every badge in the row
-	# shrinks by the same amount until they fit.
-	var loaded: Array = []
-	var row_w := 0.0
+	var shown: Dictionary = {}
+	for child in layer.get_children():
+		if child.has_meta("status_key") and not child.get_meta("leaving", false):
+			shown[child.get_meta("status_key")] = child
+
+	var wanted: Array = []
 	for entry in icons_to_show:
 		var icon_file: String = entry["file"] if entry is Dictionary else entry
 		var tex: Texture2D = load("res://Image_Assets/Icons/Status_Icons/" + icon_file)
-		if tex == null:
-			continue
-		var t := tex.get_size()
-		row_w += STATUS_ICON_H * (t.x / maxf(t.y, 1.0))
-		loaded.append([entry, tex])
-	var row_fit := 1.0
-	if loaded.size() > 1:
-		var avail: float = ACTION_PANEL_W - STATUS_ICON_GAP * (loaded.size() - 1)
-		row_fit = minf(1.0, avail / maxf(row_w, 1.0))
-	var icon_h: float = STATUS_ICON_H * row_fit
+		if tex != null:
+			wanted.append([entry, tex])
+	var keys: Array = []
+	for pair in wanted:
+		keys.append(_status_badge_key(pair[0]))
 
-	for pair in loaded:
-		var entry = pair[0]
-		var tex: Texture2D = pair[1]
-		var t := tex.get_size()
-		var w: float = icon_h * (t.x / maxf(t.y, 1.0))
-		var icon = TextureRect.new()
-		icon.texture = tex
-		icon.expand_mode  = TextureRect.EXPAND_IGNORE_SIZE
+	for key in shown:
+		if key in keys:
+			continue
+		var gone: Control = shown[key]
+		if not animate:
+			gone.queue_free()
+			continue
+		gone.set_meta("leaving", true)
+		var tw := gone.create_tween().set_parallel(true).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		tw.tween_property(gone, "position:y", gone.position.y - STATUS_ANIM_RISE, STATUS_ANIM_T)
+		tw.tween_property(gone, "modulate:a", 0.0, STATUS_ANIM_T)
+		tw.chain().tween_callback(gone.queue_free)
+
+	var badge_size := Vector2(STATUS_BADGE_W, STATUS_BADGE_H)
+	for i in wanted.size():
+		var entry = wanted[i][0]
+		var key: String = keys[i]
+		var slot := _status_slot_pos(i, wanted.size(), is_opponent)
+		if shown.has(key):
+			var kept: Control = shown[key]
+			if animate and kept.position != slot:
+				kept.create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC) \
+					.tween_property(kept, "position", slot, STATUS_ANIM_T)
+			else:
+				kept.position = slot
+			continue
+		var icon := TextureRect.new()
+		icon.texture = wanted[i][1]
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_SCALE
-		icon.custom_minimum_size = Vector2(w, icon_h)
-		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		icon.size = badge_size
+		icon.pivot_offset = badge_size * 0.5
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(icon)
+		icon.set_meta("status_key", key)
+		layer.add_child(icon)
 		if entry is Dictionary:
-			_add_status_energy_overlay(icon, Vector2(w, icon_h), str(entry["energy"]))
+			_add_status_energy_overlay(icon, badge_size, str(entry["energy"]))
+		if not animate:
+			icon.position = slot
+			continue
+		icon.position = slot - Vector2(0.0, STATUS_ANIM_RISE)
+		icon.modulate.a = 0.0
+		icon.scale = Vector2(0.9, 0.9)
+		var tw := icon.create_tween().set_parallel(true).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		tw.tween_property(icon, "position", slot, STATUS_ANIM_T)
+		tw.tween_property(icon, "modulate:a", 1.0, STATUS_ANIM_T)
+		tw.tween_property(icon, "scale", Vector2(1.06, 1.06), STATUS_ANIM_T)
+		tw.chain().tween_property(icon, "scale", Vector2.ONE, 0.08)
+
+	var rows: int = maxi(1, ceili(float(wanted.size()) / float(STATUS_PER_ROW)))
+	layer.custom_minimum_size = Vector2(STATUS_ROW_W, rows * STATUS_BADGE_H + (rows - 1) * STATUS_ROW_GAP)
+	_set_status_rows(is_opponent, rows, animate)
+
+
+## The Energy row's top for a given number of status rows, relative to the Active's top.
+func _energy_dy(rows: int) -> float:
+	return STATUS_ROW_DY + rows * STATUS_BADGE_H + (rows - 1) * STATUS_ROW_GAP + ATTACH_BELOW_STATUS_GAP
+
+func _set_status_rows(is_opponent: bool, rows: int, animate: bool) -> void:
+	if rows == _status_rows[is_opponent] and animate:
+		return
+	_status_rows[is_opponent] = rows
+	var energies: Control = opponent_energy_container if is_opponent else player_energy_container
+	if energies == null or not is_instance_valid(energies):
+		return
+	var y: float = _active_top_y() + _energy_dy(rows)
+	var old_tw = _energy_shift_tween[is_opponent]
+	if old_tw is Tween and (old_tw as Tween).is_valid():
+		(old_tw as Tween).kill()
+	if not animate:
+		energies.position.y = y
+		return
+	var tw := energies.create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_property(energies, "position:y", y, STATUS_ANIM_T + 0.06)
+	_energy_shift_tween[is_opponent] = tw
 
 
 ## The card is darkened and two icons of the Energy type it provides (it provides 2) sit in its top band - the
@@ -4940,7 +5218,7 @@ func _anim_dest_size(to_node: Control, fallback: Vector2) -> Vector2:
 			or to_node == opponent_attached_cards_container:
 		return ATTACH_CARD_SIZE
 	if to_node == player_hand_container:
-		return card_scales[11]
+		return player_hand_card_size()
 	if to_node == opponent_hand_container:
 		return OPP_HAND_CARD
 	if to_node == player_prize_container or to_node == opponent_prize_container:
@@ -6199,7 +6477,8 @@ func setup_player():
 	player_hand = draw_opening_hand(player_deck, "Player", match_effects.opening_hand_size(false))
 	
 	# Display the hand on the main screen at the top centre
-	display_hand_cards_array(player_hand, player_hand_container, card_scales[11])
+	_place_player_hand_box()
+	display_hand_cards_array(player_hand, player_hand_container, player_hand_card_size())
 
 # Main function to set up the opponents's deck and hand at match start.
 func setup_opponent(opponent_id: String):
@@ -6222,7 +6501,7 @@ func setup_opponent(opponent_id: String):
 	opponent_hand = draw_opening_hand(opponent_deck, "Opponent", match_effects.opening_hand_size(true))
 	
 	# Display the cards in the top right in tiny size just for visual cue
-	display_hand_cards_array(opponent_hand, opponent_hand_container, card_scales[11.55], hide_hidden_cards, 1300.0, 12, opponent_sleeve_small)
+	display_hand_cards_array(opponent_hand, opponent_hand_container, OPP_HAND_CARD, hide_hidden_cards, 1300.0, 12, opponent_sleeve_small)
 
 # Function to draw opening hand with mulligan logic for both player and opponent
 # hand_size -1 = use the default (amount_of_cards_to_draw); otherwise the opening_hand_size match effect override
@@ -6396,7 +6675,6 @@ func _play_prize_draw() -> void:
 				continue
 			var card := c as Control
 			var slot := UIKit.make_slot(card.size)
-			slot.modulate.a = PRIZE_TAKEN_ALPHA
 			slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			slot.top_level = true
 			card.get_parent().add_child(slot)
@@ -10303,6 +10581,7 @@ func _handle_knockout(pokemon: card_object, is_opponent: bool) -> bool:
 	var status_container = opponent_status_container if is_opponent else player_status_container
 	for child in status_container.get_children():
 		child.queue_free()
+	_set_status_rows(is_opponent, 1, false)
 	
 	display_pokemon(is_opponent)
 	

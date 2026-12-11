@@ -148,6 +148,7 @@ func _ready() -> void:
 		"cries_volume": func(percent: int) -> void: GameState.set_cries_volume(percent / 100.0),
 		"ui_theme":     GameState.set_ui_theme,
 		"board_labels": GameState.set_board_labels,
+		"action_feed":  GameState.set_action_feed,
 		"msgbox_style": GameState.set_msgbox_style,
 		# "overworld_clock": GameState.set_overworld_clock,   # HIDDEN, see _build_rows()
 		"tutorial_next_match": GameState.set_tutorial_next_match,
@@ -308,7 +309,11 @@ func _build_rows() -> void:
 	_add_button_row(body, "board_labels", "Board labels", [
 		["off", "Off"],
 		["on",  "On"],
-	], "(names the hands, benches, attacks...)")
+	], "(names the hands, benches, prizes...)")
+	_add_button_row(body, "action_feed", "Recent actions", [
+		["off", "Off"],
+		["on",  "On"],
+	], "(the last few moves, beside the board)")
 	# Overworld clock row is hidden (GameState.OVERWORLD_CLOCK_OPTION_HIDDEN).
 	# One match only: it switches itself back off when that match ends.
 	_add_button_row(body, "tutorial_next_match", "Tutorial messages for next match", [
@@ -480,6 +485,7 @@ func _current_values() -> Dictionary:
 		"cries_volume":  _to_percent(GameState.cries_volume_setting),
 		"ui_theme":      GameState.ui_theme_setting,
 		"board_labels":  GameState.board_labels_setting,
+		"action_feed":   GameState.action_feed_setting,
 		"msgbox_style":  GameState.msgbox_style_setting,
 		# "overworld_clock": GameState.overworld_clock_setting,   # HIDDEN, see _build_rows()
 		"window_mode":   GameState.window_mode_setting,

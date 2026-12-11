@@ -78,9 +78,10 @@ static func _on_node_added(n: Node) -> void:
 	_check_button.call_deferred(b)
 
 
-static func _check_button(b: Control) -> void:
-	if not is_instance_valid(b) or not b.is_inside_tree():
+static func _check_button(node) -> void:
+	if not is_instance_valid(node) or not (node is Control) or not (node as Control).is_inside_tree():
 		return
+	var b := node as Control
 	var sb := b.get_theme_stylebox("normal")
 	var tex: Texture2D = (sb as StyleBoxTexture).texture if sb is StyleBoxTexture else null
 	if tex != null and tex.resource_path.ends_with("/btn_secondary.png"):

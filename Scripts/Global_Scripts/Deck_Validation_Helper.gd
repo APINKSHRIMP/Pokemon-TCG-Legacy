@@ -122,30 +122,7 @@ static func validate(deck_path: String, restrictions: Dictionary) -> Dictionary:
 	var allowed_name_prefixes := _normalise_string_array(restrictions.get("allowed_pokemon_name_prefixes", []))
 	var banned_name_prefixes  := _normalise_string_array(restrictions.get("banned_pokemon_name_prefixes", []))
 
-	if no_trainers:
-		rule_lines.append("No Trainer cards allowed.")
-	if no_special_energies:
-		rule_lines.append("No Special Energy cards allowed.")
-	if special_energies_only:
-		rule_lines.append("Only Special Energy cards allowed (no basic energies).")
-	if basic_pokemon_only:
-		rule_lines.append("Only Basic Pokémon allowed.")
-	if max_hp > 0:
-		rule_lines.append("Only Pokémon with HP %d or under allowed." % max_hp)
-	if not allowed_pokemon_types.is_empty():
-		rule_lines.append("Only %s Pokémon allowed." % _join_types_pretty(allowed_pokemon_types))
-	if not allowed_energy_types.is_empty():
-		rule_lines.append("Only %s Energy cards allowed." % _join_types_pretty(allowed_energy_types))
-	if not allowed_set_ids.is_empty():
-		rule_lines.append("Only cards from these sets allowed: %s (basic Energy from any set is fine)." % ", ".join(allowed_set_ids))
-	if delta_species_only:
-		rule_lines.append("Only Delta Species Pokémon (δ) allowed.")
-	if no_ex_cards:
-		rule_lines.append("No Pokémon-ex cards allowed.")
-	if not allowed_name_prefixes.is_empty():
-		rule_lines.append("Only Pokémon named \"%s…\" allowed." % "\", \"".join(allowed_name_prefixes))
-	if not banned_name_prefixes.is_empty():
-		rule_lines.append("No Pokémon named \"%s…\" allowed." % "\", \"".join(banned_name_prefixes))
+	rule_lines.assign(_structural_rule_lines(restrictions))
 
 	for entry in deck_entries:
 		var cid: String = entry["id"]
@@ -509,6 +486,71 @@ static func _join_types_pretty(types: Array) -> String:
 		# Capitalise first character only for display; types are stored lower.
 		out.append(s.substr(0, 1).to_upper() + s.substr(1))
 	return " / ".join(out)
+
+# Every rule in a restrictions block as a short line, for the match log ("Match rules").
+static func describe_restrictions(restrictions: Dictionary) -> Array:
+	var lines: Array = []
+	if restrictions == null or restrictions.is_empty():
+		return lines
+	var banned: Array = []
+	banned.append_array(restrictions.get("banned_card_names", []))
+	banned.append_array(restrictions.get("banned_card_ids", []))
+	if not banned.is_empty():
+		lines.append("Banned: %s." % ", ".join(banned.map(func(x): return String(x))))
+	lines.append_array(_structural_rule_lines(restrictions))
+	for req in restrictions.get("required_card_names", []):
+		if req is Dictionary:
+			lines.append("Decks need at least %d× %s." % [int(req.get("min", 1)), String(req.get("name", ""))])
+	for req in restrictions.get("required_card_ids", []):
+		if req is Dictionary:
+			lines.append("Decks need at least %d× %s." % [int(req.get("min", 1)), String(req.get("id", ""))])
+	var min_stage_2: int = int(restrictions.get("min_stage_2_pokemon", 0))
+	if min_stage_2 > 0:
+		lines.append("Decks need at least %d Stage 2 Pokémon." % min_stage_2)
+	return lines
+
+
+# One line per deck-building rule (bans and required cards excluded).
+static func _structural_rule_lines(restrictions: Dictionary) -> Array[String]:
+	var rule_lines: Array[String] = []
+	var no_trainers: bool          = bool(restrictions.get("no_trainers", false))
+	var no_special_energies: bool  = bool(restrictions.get("no_special_energies", false))
+	var special_energies_only:bool = bool(restrictions.get("special_energies_only", false))
+	var basic_pokemon_only: bool   = bool(restrictions.get("basic_pokemon_only", false))
+	var max_hp: int                = int(restrictions.get("max_hp", 0))
+	var delta_species_only: bool   = bool(restrictions.get("delta_species_only", false))
+	var no_ex_cards: bool          = bool(restrictions.get("no_ex_cards", false))
+	var allowed_pokemon_types := _normalise_string_array(restrictions.get("allowed_pokemon_types", []))
+	var allowed_energy_types  := _normalise_string_array(restrictions.get("allowed_energy_types", []))
+	var allowed_set_ids       := _normalise_string_array(restrictions.get("allowed_set_ids", []))
+	var allowed_name_prefixes := _normalise_string_array(restrictions.get("allowed_pokemon_name_prefixes", []))
+	var banned_name_prefixes  := _normalise_string_array(restrictions.get("banned_pokemon_name_prefixes", []))
+
+	if no_trainers:
+		rule_lines.append("No Trainer cards allowed.")
+	if no_special_energies:
+		rule_lines.append("No Special Energy cards allowed.")
+	if special_energies_only:
+		rule_lines.append("Only Special Energy cards allowed (no basic energies).")
+	if basic_pokemon_only:
+		rule_lines.append("Only Basic Pokémon allowed.")
+	if max_hp > 0:
+		rule_lines.append("Only Pokémon with HP %d or under allowed." % max_hp)
+	if not allowed_pokemon_types.is_empty():
+		rule_lines.append("Only %s Pokémon allowed." % _join_types_pretty(allowed_pokemon_types))
+	if not allowed_energy_types.is_empty():
+		rule_lines.append("Only %s Energy cards allowed." % _join_types_pretty(allowed_energy_types))
+	if not allowed_set_ids.is_empty():
+		rule_lines.append("Only cards from these sets allowed: %s (basic Energy from any set is fine)." % ", ".join(allowed_set_ids))
+	if delta_species_only:
+		rule_lines.append("Only Delta Species Pokémon (δ) allowed.")
+	if no_ex_cards:
+		rule_lines.append("No Pokémon-ex cards allowed.")
+	if not allowed_name_prefixes.is_empty():
+		rule_lines.append("Only Pokémon named \"%s…\" allowed." % "\", \"".join(allowed_name_prefixes))
+	if not banned_name_prefixes.is_empty():
+		rule_lines.append("No Pokémon named \"%s…\" allowed." % "\", \"".join(banned_name_prefixes))
+	return rule_lines
 
 # Returns the absolute card image path used by the popup.
 static func card_image_path(card_id: String) -> String:

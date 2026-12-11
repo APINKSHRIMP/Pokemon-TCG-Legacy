@@ -333,24 +333,31 @@ func _pill_text_color(col: Color) -> Color:
 # Rebuilt wholesale on every open rather than appended to live: a match can fire
 # thousands of messages and none of that work is worth doing while the board is
 # running.
-func set_entries(entries: Array) -> void:
+# rules — this match's special rules and deck restrictions, pinned above the first turn.
+func set_entries(entries: Array, rules: Array = []) -> void:
 	for child in _rows.get_children():
 		child.queue_free()
 
+	if not rules.is_empty():
+		_rows.add_child(_make_heading("MATCH RULES", true))
+		for line in rules:
+			_rows.add_child(_make_row(str(line), false, 0, "rule"))
+
 	if entries.is_empty():
-		_rows.add_child(_make_empty_state())
+		if rules.is_empty():
+			_rows.add_child(_make_empty_state())
 		return
 
 	var last_turn: int = -1
 	var last_opp: bool = false
-	var have_last: bool = false
+	var have_last: bool = not rules.is_empty()
 	var stripe_index: int = 0
 
 	for entry in entries:
 		var turn: int = int(entry.get("turn", 0))
 		var opp: bool = bool(entry.get("opp", false))
 
-		if not have_last or turn != last_turn or opp != last_opp:
+		if last_turn == -1 or turn != last_turn or opp != last_opp:
 			_rows.add_child(_make_divider(turn, opp, not have_last))
 			last_turn = turn
 			last_opp = opp
@@ -375,6 +382,14 @@ func _make_empty_state() -> Control:
 # "── TURN 4 · YOU ─────────" — the label sits left, a hairline rule fills the
 # rest of the width.
 func _make_divider(turn: int, opp: bool, first: bool) -> Control:
+	var who: String = _opponent_label if opp else "You"
+	# turn_number only increments at the PLAYER's turn start, so both sides of a round share it.
+	return _make_heading("TURN %d  ·  %s" % [turn, who], first, _divider_color(opp))
+
+
+func _make_heading(text: String, first: bool, colour: Color = Color(0, 0, 0, 0)) -> Control:
+	if colour.a == 0.0:
+		colour = UIKit.selection_colour()
 	var wrap := VBoxContainer.new()
 	wrap.add_theme_constant_override("separation", 0)
 	wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -390,20 +405,16 @@ func _make_divider(turn: int, opp: bool, first: bool) -> Control:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wrap.add_child(row)
 
-	var who: String = _opponent_label if opp else "You"
 	var lbl := Label.new()
-	# turn_number only increments at the PLAYER's turn start (see
-	# player_start_turn_checks), so it reads as a round number and both sides of
-	# a round share it — which is exactly what you want written on a divider.
-	lbl.text = "TURN %d  ·  %s" % [turn, who]
+	lbl.text = text
 	lbl.add_theme_font_override("font", _font_bold)
 	lbl.add_theme_font_size_override("font_size", DIVIDER_FONT_SIZE)
-	lbl.add_theme_color_override("font_color", _divider_color(opp))
+	lbl.add_theme_color_override("font_color", colour)
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(lbl)
 
-	var rule_col := _divider_color(opp)
+	var rule_col := colour
 	rule_col.a = 0.35
 	var rule := ColorRect.new()
 	rule.color = rule_col
@@ -436,17 +447,18 @@ func _make_row(text: String, opp: bool, index: int, kind: String = "") -> Contro
 	box.bg_color = wash if index % 2 == 1 else Color(0, 0, 0, 0)
 	# A tutorial help message: a tinted row with a thick accent stripe and a bold TUTORIAL tag,
 	# so the hints stand out from the play-by-play at a glance.
-	if kind == "tutorial":
+	if kind == "tutorial" or kind == "rule":
 		var accent: Color = UIKit.selection_colour()
 		box.bg_color = Color(accent.r, accent.g, accent.b, TUTORIAL_ROW_ALPHA)
 		box.border_width_left = TUTORIAL_STRIPE_W
 		box.border_color = accent
-		text = "[b]TUTORIAL[/b]   " + text
+		if kind == "tutorial":
+			text = "[b]TUTORIAL[/b]   " + text
 	box.content_margin_left   = ROW_PAD_X
 	box.content_margin_right  = ROW_PAD_X
 	box.content_margin_top    = ROW_PAD_Y
 	box.content_margin_bottom = ROW_PAD_Y
-	if kind == "tutorial":
+	if kind == "tutorial" or kind == "rule":
 		pass
 	elif opp:
 		box.border_width_left = ROW_STRIPE_W

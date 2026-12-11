@@ -943,7 +943,7 @@ func display_attached_trainer_cards(is_opponent: bool) -> void:
 	if active == null:
 		return
 	
-	var card_size = main.card_scales[11]  # Same size as energy cards
+	var card_size: Vector2 = main.ATTACH_CARD_SIZE
 	var overlap_offset = main._stack_offset(active.attached_cards.size(), card_size.x)
 	for i in range(active.attached_cards.size()):
 		var attached = active.attached_cards[i]
