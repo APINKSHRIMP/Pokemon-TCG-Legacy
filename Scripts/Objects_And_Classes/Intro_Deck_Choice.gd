@@ -212,7 +212,7 @@ func _build_prompt() -> void:
 
 func _card_path(card_id: String) -> String:
 	var set_code: String = card_id.split("-")[0]
-	return "res://Image_Assets/Card_Image_Library/" + set_code + "/Large/" + AssetLookup.card_image_name(card_id) + ".png"
+	return "res://Image_Assets/Card_Image_Library/" + set_code + "/Large/" + AssetLookup.card_image_name(card_id) + ".webp"
 
 
 # ── Hover: the whole group breathes ─────────────────────────────────────────

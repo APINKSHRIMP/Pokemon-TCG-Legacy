@@ -206,7 +206,7 @@ var _budget_start_usec: int = 0
 ## The small-image path for a card id ("base1-4").
 static func small_card_path(card_id: String) -> String:
 	var card_set := card_id.split("-")[0]
-	return CARD_LIBRARY_DIR + card_set + "/Small/" + AssetLookup.card_image_name(card_id) + ".png"
+	return CARD_LIBRARY_DIR + card_set + "/Small/" + AssetLookup.card_image_name(card_id) + ".webp"
 
 
 ## A small card image, from memory when it has been loaded before.

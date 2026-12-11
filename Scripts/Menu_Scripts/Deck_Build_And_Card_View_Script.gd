@@ -1211,7 +1211,7 @@ func _update_energy_icons() -> void:
 		var energy_type : String = ENERGY_TYPES[i]
 		var card_id     : String = card_ids[i]
 		var card_set := card_id.split("-")[0]
-		var image_path := "res://Image_Assets/Card_Image_Library/" + card_set + "/Large/" + AssetLookup.card_image_name(card_id) + ".png"
+		var image_path := "res://Image_Assets/Card_Image_Library/" + card_set + "/Large/" + AssetLookup.card_image_name(card_id) + ".webp"
 		var tex = _load_card_texture_with_fallback(image_path)
 		if tex != null:
 			energy_icons[energy_type].texture = tex

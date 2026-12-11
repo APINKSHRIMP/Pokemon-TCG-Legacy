@@ -653,7 +653,7 @@ func _build_card_pool() -> void:
 				clean = clean.trim_suffix(".import")
 			elif clean.ends_with(".remap"):
 				clean = clean.trim_suffix(".remap")
-			if clean.ends_with(".png"):
+			if clean.ends_with(".webp"):
 				found[small_dir + clean] = true
 
 	_card_pool = PackedStringArray(found.keys())

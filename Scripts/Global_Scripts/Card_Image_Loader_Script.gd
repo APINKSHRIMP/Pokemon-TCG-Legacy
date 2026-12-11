@@ -68,12 +68,12 @@ func load_card_image(card_passed_uid: String, card_target_size, card_object_ref:
 		if face_down:
 			card_image_path = sleeve_path if sleeve_path != "" else "res://Image_Assets/Sleeves/1_Default_English.webp"
 		else:
-			card_image_path="res://Image_Assets/Card_Image_Library/"+card_set+"/Small/"+AssetLookup.card_image_name(card_passed_uid)+".png"
+			card_image_path="res://Image_Assets/Card_Image_Library/"+card_set+"/Small/"+AssetLookup.card_image_name(card_passed_uid)+".webp"
 	else:
 		if face_down:
 			card_image_path = sleeve_path if sleeve_path != "" else "res://Image_Assets/Sleeves/1_Default_English.webp"
 		else:
-			card_image_path="res://Image_Assets/Card_Image_Library/"+card_set+"/Large/"+AssetLookup.card_image_name(card_passed_uid)+".png"
+			card_image_path="res://Image_Assets/Card_Image_Library/"+card_set+"/Large/"+AssetLookup.card_image_name(card_passed_uid)+".webp"
 	
 	# Now find the image from the path provided.
 	var card_texture = SceneCache.card_texture(card_image_path) if "/Small/" in card_image_path else load(card_image_path)
@@ -144,7 +144,7 @@ func _set_underlying_flash(original_uid: String, card_target_size) -> void:
 	if split_uid.size() != 2:
 		return
 	var size_dir: String = "Small" if (card_target_size.x < 250 or card_target_size.y < 350) else "Large"
-	var path: String = "res://Image_Assets/Card_Image_Library/" + split_uid[0] + "/" + size_dir + "/" 			+ AssetLookup.card_image_name(original_uid) + ".png"
+	var path: String = "res://Image_Assets/Card_Image_Library/" + split_uid[0] + "/" + size_dir + "/" 			+ AssetLookup.card_image_name(original_uid) + ".webp"
 	var tex: Texture2D = SceneCache.card_texture(path) if size_dir == "Small" else load(path)
 	if tex == null:
 		return

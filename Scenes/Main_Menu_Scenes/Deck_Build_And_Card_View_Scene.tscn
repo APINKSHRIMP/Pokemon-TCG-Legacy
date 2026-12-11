@@ -11,12 +11,12 @@
 [ext_resource type="Theme" uid="uid://mbsg4xqnedxi" path="res://UI_Themes/kenneyUI-red.tres" id="7_r4yq8"]
 [ext_resource type="Theme" uid="uid://bb6vwl0h1flws" path="res://UI_Themes/kenneyUI-blue.tres" id="8_wo1ju"]
 [ext_resource type="Theme" uid="uid://h1f7iqhh7ycb" path="res://UI_Themes/kenneyUI-yellow.tres" id="9_c438k"]
-[ext_resource type="Texture2D" uid="uid://iysbowkj1prm" path="res://Image_Assets/Card_Image_Library/base1/Small/base1-97.png" id="9_rqox2"]
-[ext_resource type="Texture2D" uid="uid://b7vg0qsb6ujfx" path="res://Image_Assets/Card_Image_Library/base1/Small/base1-98.png" id="10_jtl0e"]
-[ext_resource type="Texture2D" uid="uid://5bbo7dgoecv4" path="res://Image_Assets/Card_Image_Library/base1/Small/base1-99.png" id="11_knbg0"]
-[ext_resource type="Texture2D" uid="uid://c0ajtwvguppu" path="res://Image_Assets/Card_Image_Library/base1/Small/base1-100.png" id="12_stlcy"]
-[ext_resource type="Texture2D" uid="uid://bxde4dsu018d7" path="res://Image_Assets/Card_Image_Library/base1/Small/base1-101.png" id="13_u6eey"]
-[ext_resource type="Texture2D" uid="uid://4jq4itcs7pxr" path="res://Image_Assets/Card_Image_Library/base1/Small/base1-102.png" id="14_ongeh"]
+[ext_resource type="Texture2D" uid="uid://bgcw3gc5bfuip" path="res://Image_Assets/Card_Image_Library/base1/Small/base1-97.webp" id="9_rqox2"]
+[ext_resource type="Texture2D" uid="uid://cmw32rpj4ehwp" path="res://Image_Assets/Card_Image_Library/base1/Small/base1-98.webp" id="10_jtl0e"]
+[ext_resource type="Texture2D" uid="uid://dks38mk0bsj0j" path="res://Image_Assets/Card_Image_Library/base1/Small/base1-99.webp" id="11_knbg0"]
+[ext_resource type="Texture2D" uid="uid://it01rrlp8rs8" path="res://Image_Assets/Card_Image_Library/base1/Small/base1-100.webp" id="12_stlcy"]
+[ext_resource type="Texture2D" uid="uid://cel56h3b86fvk" path="res://Image_Assets/Card_Image_Library/base1/Small/base1-101.webp" id="13_u6eey"]
+[ext_resource type="Texture2D" uid="uid://doohd5siiir5u" path="res://Image_Assets/Card_Image_Library/base1/Small/base1-102.webp" id="14_ongeh"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2qd32"]
 shader = ExtResource("4_1jy02")

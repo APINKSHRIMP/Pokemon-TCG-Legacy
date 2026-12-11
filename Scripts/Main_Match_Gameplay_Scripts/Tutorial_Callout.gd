@@ -56,7 +56,7 @@ func start(card_node: TextureRect, uid: String, region: Rect2, grow: float, floo
 	var tex: Texture2D = null
 	var parts := uid.split("-")
 	if parts.size() == 2:
-		var path := CARD_IMAGE_DIR + parts[0] + "/Large/" + uid + ".png"
+		var path := CARD_IMAGE_DIR + parts[0] + "/Large/" + uid + ".webp"
 		if ResourceLoader.exists(path):
 			tex = load(path)
 	if tex == null and card_node != null:

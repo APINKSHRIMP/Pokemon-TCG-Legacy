@@ -3659,7 +3659,7 @@ func _show_gift_display(text: String, image_paths: Array, kind: String) -> void:
 		# later for the holo sparkle effect (cards only — empty for others).
 		var card_uid: String = ""
 		if kind == "card" or kind == "card_fly":
-			card_uid = String(path).get_file().trim_suffix(".png")
+			card_uid = String(path).get_file().get_basename()
 
 		entries.append({"texture": tex, "size": actual_size, "card_uid": card_uid})
 
@@ -4107,7 +4107,7 @@ func _get_card_image_path(card_uid: String) -> String:
 	if split.size() != 2:
 		return ""
 	var set_code: String = split[0]
-	return "res://Image_Assets/Card_Image_Library/" + set_code + "/Large/" + AssetLookup.card_image_name(card_uid) + ".png"
+	return "res://Image_Assets/Card_Image_Library/" + set_code + "/Large/" + AssetLookup.card_image_name(card_uid) + ".webp"
 
 func _get_card_display_name(card_uid: String) -> String:
 	var split = card_uid.split("-")
