@@ -186,12 +186,12 @@ func _build_card_left() -> void:
 	var data := _read_current_data()
 	var sleeve := String(data.get("sleeve", ""))
 	if sleeve != "":
-		_add_equipped_thumb(GameState.SLEEVE_SMALL_FOLDER + "/" + sleeve + ".jpg",
+		_add_equipped_thumb(GameState.SLEEVE_SMALL_FOLDER + "/" + sleeve + ".webp",
 			_card_origin + SLEEVE_POS, SLEEVE_SIZE, "Sleeve")
 	var coin := String(data.get("coin", ""))
 	if coin != "":
-		if not coin.ends_with(".png"):
-			coin += ".png"
+		if not coin.ends_with(".webp"):
+			coin += ".webp"
 		_add_equipped_thumb(GameState.COIN_ASSET_FOLDER + "/" + coin,
 			_card_origin + COIN_POS, COIN_SIZE, "Coin")
 
@@ -302,8 +302,8 @@ func _load_player_data() -> void:
 	# Battle sprite — fit inside SPRITE_SIZE so different-shaped sprites all appear the same size
 	var sprite_name: String = data.get("sprite", "")
 	if sprite_name != "":
-		if not sprite_name.ends_with(".png"):
-			sprite_name += ".png"
+		if not sprite_name.ends_with(".webp"):
+			sprite_name += ".webp"
 		var tex := GameState.costume_texture(sprite_name)
 		tex = UIKit.visible_sprite(tex)
 		if tex:

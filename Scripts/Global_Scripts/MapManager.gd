@@ -172,8 +172,8 @@ const MR_DEBUG_ASK := "Open the debug menu?"
 var _fishing: FishingMinigame = null
 
 # Preloaded back textures used during the gift reveal animation
-const _CARDBACK_PATH := "res://Image_Assets/Sleeves/1_Default_English.png"
-const _COINBACK_PATH := "res://Image_Assets/Coins/Back Basic.png"
+const _CARDBACK_PATH := "res://Image_Assets/Sleeves/1_Default_English.webp"
+const _COINBACK_PATH := "res://Image_Assets/Coins/Back Basic.webp"
 var _cardback_texture: Texture2D = null
 var _coinback_texture: Texture2D = null
 
@@ -235,7 +235,7 @@ const COINFLIP_COST: int          = 50
 const COINFLIP_COIN_COUNT: int    = 5
 # The coin being flipped IS the prize, so the same art does both jobs.
 const COINFLIP_PRIZE_COIN: String = "Zzz Pokeball Gold"
-const COINFLIP_HEADS_PATH: String = "res://Image_Assets/Coins/" + COINFLIP_PRIZE_COIN + ".png"
+const COINFLIP_HEADS_PATH: String = "res://Image_Assets/Coins/" + COINFLIP_PRIZE_COIN + ".webp"
 # Progress key, not has_coin() — the All_Coins cheat hands out every coin in the
 # folder, and that must not silently retire the game.
 const COINFLIP_WON_FLAG: String   = "coinflip_prize_won"
@@ -3499,7 +3499,7 @@ func _prepare_gift_display(gift_type: String, gift_value: String) -> void:
 			# Coins are always single-value
 			_pending_gift_display = {
 				"text": "You received the " + _format_coin_name(gift_value),
-				"image_paths": ["res://Image_Assets/Coins/" + gift_value + ".png"],
+				"image_paths": ["res://Image_Assets/Coins/" + gift_value + ".webp"],
 				"kind": "coin",
 			}
 		"costume":
@@ -3513,7 +3513,7 @@ func _prepare_gift_display(gift_type: String, gift_value: String) -> void:
 			# Sleeves are always single-value.
 			_pending_gift_display = {
 				"text": "You received the " + _format_sleeve_name(gift_value) + " card sleeve",
-				"image_paths": ["res://Image_Assets/Sleeves/small/" + gift_value + ".jpg"],
+				"image_paths": ["res://Image_Assets/Sleeves/small/" + gift_value + ".webp"],
 				"kind": "sleeve",
 			}
 		"evo_item":
@@ -4043,7 +4043,7 @@ func _load_card_image_with_fallback(path: String) -> Texture2D:
 # ============================================================
 
 func _format_coin_name(raw: String) -> String:
-	var base    := raw.trim_suffix(".png")
+	var base    := raw.trim_suffix(".webp")
 	var is_rare := false
 	for prefix in ["Zzzz ", "Zzz ", "Zz "]:
 		if base.begins_with(prefix):
@@ -4082,7 +4082,7 @@ func _format_coin_name(raw: String) -> String:
 # ============================================================
 
 func _format_costume_name(raw: String) -> String:
-	var name_str: String = raw.replace(".png", "")
+	var name_str: String = raw.replace(".webp", "")
 	var parts = name_str.split("_")
 	var result_parts: Array = []
 	for p in parts:

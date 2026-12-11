@@ -95,9 +95,9 @@ var confusion_rules: String = "base_set_confusion_rules" # "base_set_confusion_r
 
 # Customisable in game textures
 # Load coin textures
-var tex_heads = load("res://Image_Assets/Coins/Pikachu Silver.png")
+var tex_heads = load("res://Image_Assets/Coins/Pikachu Silver.webp")
 var tex_opp_heads = null   # loaded after opponent_data is available; falls back to tex_heads
-var tex_tails = load("res://Image_Assets/Coins/Back Basic.png")
+var tex_tails = load("res://Image_Assets/Coins/Back Basic.webp")
 
 # Game Variables
 var turn_number: int = 0
@@ -11652,16 +11652,14 @@ func get_pokemon_type_colour(pokemon: card_object) -> Color:
 
 # Function to get lowest cost attack for a pokemon by looping through all attacks.
 func _resolve_sleeve_path(sleeve_name: String, small: bool) -> String:
-	var default_path = "res://Image_Assets/Sleeves/1_Default_English.png"
+	var default_path = "res://Image_Assets/Sleeves/1_Default_English.webp"
 	if sleeve_name == "" or sleeve_name == "default":
 		return default_path
-	# Sleeves are stored by name with no extension; the originals are a mix of .jpg and .png, so
-	# try both.
-	for ext in [".jpg", ".png"]:
-		var path = "res://Image_Assets/Sleeves/" + sleeve_name + ext
-		# Verify the asset is actually loadable — files may not be imported yet
-		if ResourceLoader.exists(path) and load(path) != null:
-			return path
+	# Sleeves are stored by name with no extension.
+	var path = "res://Image_Assets/Sleeves/" + sleeve_name + ".webp"
+	# Verify the asset is actually loadable — files may not be imported yet
+	if ResourceLoader.exists(path) and load(path) != null:
+		return path
 	return default_path
 
 # Samples the right-center edge pixel of a sleeve texture and returns it darkened 50%.
@@ -13541,7 +13539,7 @@ func _ready() -> void:
 	
 	if GameDataManager.player_data.has("coin"):
 		var coin_loaded_text = GameDataManager.player_data["coin"]
-		var _coin_tex = load("res://Image_Assets/Coins/" + coin_loaded_text + ".png")
+		var _coin_tex = load("res://Image_Assets/Coins/" + coin_loaded_text + ".webp")
 		if _coin_tex != null:
 			tex_heads = _coin_tex
 		
@@ -13590,7 +13588,7 @@ func _ready() -> void:
 	# Load the opponent's coin texture for "opponent flips" animations.
 	var _opp_coin_name: String = opponent_data.get("coin_reward", "")
 	if _opp_coin_name != "":
-		var _opp_tex = load("res://Image_Assets/Coins/" + _opp_coin_name + ".png")
+		var _opp_tex = load("res://Image_Assets/Coins/" + _opp_coin_name + ".webp")
 		if _opp_tex != null:
 			tex_opp_heads = _opp_tex
 

@@ -179,7 +179,7 @@ func _make_field(placeholder: String, max_len: int, w: float, y: float,
 func _load_sprites() -> void:
 	var files: Array = []
 	for fname in GameState.list_asset_files(SPRITE_FOLDER):
-		if String(fname).to_lower().begins_with("1") and String(fname).ends_with(".png"):
+		if String(fname).to_lower().begins_with("1") and String(fname).ends_with(".webp"):
 			files.append(fname)
 
 	files.sort()
@@ -368,7 +368,7 @@ func _start_game() -> void:
 		data = {}
 
 	data["name"]          = _name_box.text.strip_edges()
-	data["sprite"]        = (_selected_cell.get_meta("sprite_name", "") as String).trim_suffix(".png")
+	data["sprite"]        = (_selected_cell.get_meta("sprite_name", "") as String).trim_suffix(".webp")
 	data["date_of_birth"] = _dob_box.text
 
 	if not GameState.write_text_atomic(data_path, JSON.stringify(data, "\t")):
@@ -379,7 +379,7 @@ func _start_game() -> void:
 	var costumes: Array = GameState.progress.get("costumes", [])
 	for fname in GameState.list_asset_files(SPRITE_FOLDER):
 		var f := String(fname)
-		if f.to_lower().begins_with("1") and f.ends_with(".png"):
+		if f.to_lower().begins_with("1") and f.ends_with(".webp"):
 			var key := f.to_lower()
 			if key not in costumes:
 				costumes.append(key)

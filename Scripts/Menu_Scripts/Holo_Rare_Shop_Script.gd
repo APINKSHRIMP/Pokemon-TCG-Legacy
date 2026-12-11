@@ -10,7 +10,7 @@ var CARD_SIZE         := Vector2(265, 364) * UIKit.item_scale()
 const CARD_SEPARATION := 3
 const REVEAL_SIZE     := Vector2(477, 655.5)
 const CELESTE_HARBOUR := "res://Scenes/Map_Scenes/Celeste_Harbour.tscn"
-const CARD_BACK_PATH  := "res://Image_Assets/Sleeves/1_Default_English.png"
+const CARD_BACK_PATH  := "res://Image_Assets/Sleeves/1_Default_English.webp"
 
 # ─── State ───────────────────────────────────────────────────────────────────
 

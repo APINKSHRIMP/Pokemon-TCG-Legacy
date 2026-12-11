@@ -1069,7 +1069,7 @@ static func sprite_icon(sprite_name: String) -> Texture2D:
 
 	# A full res:// path is taken as-is: an owned Pokémon's portrait is its overworld sheet
 	# (OverworldPokemonData.sheet_path), which is the same 4x4 layout with down-idle at 0,0.
-	var path := sprite_name if sprite_name.begins_with("res://") else SPRITE_DIR + sprite_name + ".png"
+	var path := sprite_name if sprite_name.begins_with("res://") else SPRITE_DIR + sprite_name + ".webp"
 	if not ResourceLoader.exists(path):
 		_sprite_icon_cache[sprite_name] = null
 		return null

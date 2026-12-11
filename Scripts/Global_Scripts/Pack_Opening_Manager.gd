@@ -17,7 +17,7 @@ signal all_packs_opened
 
 const CARD_DISPLAY_SIZE  := Vector2(563, 788)
 const PACK_IMAGES_FOLDER := "res://Image_Assets/Packs/"
-const CARDBACK_PATH      := "res://Image_Assets/Sleeves/1_Default_English.png"
+const CARDBACK_PATH      := "res://Image_Assets/Sleeves/1_Default_English.webp"
 const CARD_SET_DATA_PATH := "res://Card_Set_Data/"
 
 # The pack sits exactly this many pixels proud of the revealed card on every side, so it fully
@@ -164,7 +164,7 @@ func _get_cardback_texture() -> Texture2D:
 	return tex
 
 
-const DEFAULT_CARDBACK_PATH := "res://Image_Assets/Sleeves/1_Default_English.png"
+const DEFAULT_CARDBACK_PATH := "res://Image_Assets/Sleeves/1_Default_English.webp"
 
 
 ## Centred rect the revealed cards occupy — the cardback aspect fitted inside CARD_DISPLAY_SIZE.

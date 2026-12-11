@@ -275,7 +275,7 @@ static func all_species() -> Array:
 	while fname != "":
 		if not dir.current_is_dir():
 			var clean := fname.trim_suffix(".import").trim_suffix(".remap")
-			if clean.ends_with(".png"):
+			if clean.ends_with(".webp"):
 				var base := clean.get_basename()
 				if not base.ends_with("_Shiny"):
 					names[base] = true
@@ -304,10 +304,10 @@ static func roll_shiny() -> bool:
 static func sheet_path(species: String, shiny: bool = false) -> String:
 	species = species_of(species)
 	if shiny:
-		var shiny_path := SPRITE_DIR + species + "_Shiny.png"
+		var shiny_path := SPRITE_DIR + species + "_Shiny.webp"
 		if ResourceLoader.exists(shiny_path):
 			return shiny_path
-	return SPRITE_DIR + species + ".png"
+	return SPRITE_DIR + species + ".webp"
 
 
 # ============================================================
@@ -388,7 +388,7 @@ static func box_theme(path: String) -> String:
 # always test the path before loading one.
 
 static func field_guide_path(species: String, shiny: bool = false) -> String:
-	return FIELD_GUIDE_DIR + species + ("_Shiny" if shiny else "") + ".png"
+	return FIELD_GUIDE_DIR + species + ("_Shiny" if shiny else "") + ".webp"
 
 
 ## "019_Rattata_Alolan" -> 19. 0 when the basename does not start with a number.

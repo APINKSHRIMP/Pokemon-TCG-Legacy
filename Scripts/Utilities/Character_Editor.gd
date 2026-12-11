@@ -254,8 +254,8 @@ func _scan_body_for_coins(body: Dictionary) -> void:
 func _note_coin(value: Variant) -> void:
 	var text := str(value).strip_edges()
 	# The data writes coins without an extension, but be forgiving either way --
-	# a stray ".png" would otherwise let the same coin through twice.
-	if text.ends_with(".png"):
+	# a stray ".webp" would otherwise let the same coin through twice.
+	if text.ends_with(".webp"):
 		text = text.get_basename()
 	if text != "":
 		_taken_coins[text] = true
@@ -314,7 +314,7 @@ func _scan_body_for_sleeves(body: Dictionary, who: String) -> void:
 
 func _note_sleeve(value: Variant, where: String) -> void:
 	var text := str(value).strip_edges()
-	if text.ends_with(".png") or text.ends_with(".jpg"):
+	if text.ends_with(".webp"):
 		text = text.get_basename()
 	if text == "":
 		return
@@ -1083,10 +1083,9 @@ func _preview_texture(kind: int, value: String) -> Texture2D:
 
 
 func _load_first(folder: String, value: String) -> Texture2D:
-	for ext in [".png", ".jpg"]:
-		var path: String = folder + value + ext
-		if ResourceLoader.exists(path):
-			return load(path)
+	var path: String = folder + value + ".webp"
+	if ResourceLoader.exists(path):
+		return load(path)
 	return null
 
 

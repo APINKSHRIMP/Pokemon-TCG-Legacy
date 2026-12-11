@@ -13,7 +13,7 @@ const FRAME_MAP = {
 
 
 static func load_sprite_frames(sprite_name: String) -> SpriteFrames:
-	var path = "res://Image_Assets/Character_Sprites/Overworld_Sprites/" + sprite_name + ".png"
+	var path = "res://Image_Assets/Character_Sprites/Overworld_Sprites/" + sprite_name + ".webp"
 	var sheet_texture = load(path) as Texture2D
 	
 	if sheet_texture == null:

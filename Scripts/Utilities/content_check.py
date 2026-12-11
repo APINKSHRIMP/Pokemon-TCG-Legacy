@@ -155,11 +155,11 @@ CARDS = load_cards()
 CONST = load_json(os.path.join(DATA, "All_NPC_Constant_Data.json"))
 C_OPP = CONST.get("opponents", {})
 C_NPC = CONST.get("npcs", {})
-COINS = files_in(COIN_DIR, {".png"})
-BATTLE_SPRITES = files_in(BATTLE_SPRITE_DIR, {".png"})
+COINS = files_in(COIN_DIR, {".webp"})
+BATTLE_SPRITES = files_in(BATTLE_SPRITE_DIR, {".webp"})
 BATTLE_SPRITES_LC = lower_map(BATTLE_SPRITES)
-OVERWORLD_SPRITES = files_in(OVERWORLD_SPRITE_DIR, {".png"})
-SLEEVES_SMALL = files_in(SLEEVE_SMALL_DIR, {".jpg"})
+OVERWORLD_SPRITES = files_in(OVERWORLD_SPRITE_DIR, {".webp"})
+SLEEVES_SMALL = files_in(SLEEVE_SMALL_DIR, {".webp"})
 PACKS = files_in(PACK_DIR, {".png"})
 ITEMS = files_in(ITEM_DIR, {".png"})
 BGM = files_in(BGM_DIR, {".ogg", ".mp3", ".wav"})
@@ -229,16 +229,16 @@ def check_coin(where, name, todo_group="Coin rewards with no art"):
         return
     near = [c for c in COINS if c.lower() == name.lower()]
     if near:
-        R.err(where, "coin '%s' differs only in capitals from the file '%s.png' (fails in an exported build)" % (name, near[0]))
+        R.err(where, "coin '%s' differs only in capitals from the file '%s.webp' (fails in an exported build)" % (name, near[0]))
     elif suggest(name, COINS, 0.85):
         R.err(where, "coin '%s' has no art%s" % (name, suggest(name, COINS, 0.85)))
     else:
-        R.td(todo_group, "%s -> '%s' (no Image_Assets/Coins/%s.png%s)" % (where, name, name, suggest(name, COINS, 0.6)))
+        R.td(todo_group, "%s -> '%s' (no Image_Assets/Coins/%s.webp%s)" % (where, name, name, suggest(name, COINS, 0.6)))
 
 
 def check_costume(where, name):
     # GameState lowercases both sides when matching costumes (add_costume_to_collection).
-    base = name[:-4] if name.lower().endswith(".png") else name
+    base = name[:-5] if name.lower().endswith(".webp") else name
     if base.lower() not in BATTLE_SPRITES_LC:
         R.err(where, "costume '%s' has no In_Battle_Sprites image%s" % (name, suggest(base, BATTLE_SPRITES)))
 
@@ -249,7 +249,7 @@ def check_sleeve(where, name):
         if near:
             R.err(where, "sleeve '%s' differs in capitals from '%s'" % (name, near[0]))
         else:
-            R.err(where, "sleeve '%s' has no Image_Assets/Sleeves/small/%s.jpg%s" % (name, name, suggest(name, SLEEVES_SMALL)))
+            R.err(where, "sleeve '%s' has no Image_Assets/Sleeves/small/%s.webp%s" % (name, name, suggest(name, SLEEVES_SMALL)))
 
 
 def check_pack(where, art):
@@ -606,8 +606,8 @@ def main():
     try:
         for row in load_json(os.path.join(DATA, "coin_shop_inventory.json")).get("coins", []):
             fn = row.get("filename", "")
-            shop_coins.add(fn[:-4] if fn.endswith(".png") else fn)
-            if (fn[:-4] if fn.endswith(".png") else fn) not in COINS:
+            shop_coins.add(fn[:-5] if fn.endswith(".webp") else fn)
+            if (fn[:-5] if fn.endswith(".webp") else fn) not in COINS:
                 R.err("coin_shop_inventory.json", "coin '%s' has no art" % fn)
     except FileNotFoundError:
         pass
@@ -710,9 +710,9 @@ def check_character(where, name, body, const, is_opp, flags_used, coin_givers):
     elif sprite and sprite not in OVERWORLD_SPRITES:
         near = [s for s in OVERWORLD_SPRITES if s.lower() == str(sprite).lower()]
         if near:
-            R.err(where, "sprite '%s' differs in capitals from Overworld_Sprites/%s.png" % (sprite, near[0]))
+            R.err(where, "sprite '%s' differs in capitals from Overworld_Sprites/%s.webp" % (sprite, near[0]))
         else:
-            R.err(where, "sprite '%s' has no Overworld_Sprites/%s.png%s" % (sprite, sprite, suggest(sprite, OVERWORLD_SPRITES)))
+            R.err(where, "sprite '%s' has no Overworld_Sprites/%s.webp%s" % (sprite, sprite, suggest(sprite, OVERWORLD_SPRITES)))
     if is_opp and sprite and str(sprite).lower() not in BATTLE_SPRITES_LC:
         R.err(where, "sprite '%s' has no In_Battle_Sprites portrait (the match shows no trainer)" % sprite)
     col = merged.get("message_colour", "")

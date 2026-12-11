@@ -51,7 +51,7 @@ var _last_clicked_rect      : Control = null
 
 var _loading_overlay        : MenuLoadingOverlay = MenuLoadingOverlay.new()
 
-# Flat set of owned costume filenames e.g. {"1dawn_platinum.png": true}
+# Flat set of owned costume filenames e.g. {"1dawn_platinum.webp": true}
 # Using a Dictionary as a set gives O(1) lookups vs iterating an Array
 var _owned_costumes         : Dictionary = {}
 
@@ -170,8 +170,8 @@ func _load_player_data() -> void:
 
 	if data.has("sprite"):
 		var raw : String = data["sprite"]
-		if not raw.ends_with(".png"):
-			raw = raw + ".png"
+		if not raw.ends_with(".webp"):
+			raw = raw + ".webp"
 		saved_sprite_name = raw
 
 
@@ -523,11 +523,11 @@ func _on_save_pressed() -> void:
 		push_error("TrainerCard: player_data.json is malformed")
 		return
 
-	# Save sprite — strip .png to stay consistent with existing json format
+	# Save sprite — strip .webp to stay consistent with existing json format
 	if selected_character_rect != null:
 		var new_sprite : String = selected_character_rect.get_meta("sprite_name", "")
 		if new_sprite != "":
-			data["sprite"]    = new_sprite.trim_suffix(".png")
+			data["sprite"]    = new_sprite.trim_suffix(".webp")
 			saved_sprite_name = new_sprite
 
 	if not GameState.write_text_atomic(PLAYER_DATA_PATH, JSON.stringify(data, "\t")):

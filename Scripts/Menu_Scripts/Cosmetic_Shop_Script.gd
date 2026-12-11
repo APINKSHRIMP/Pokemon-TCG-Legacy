@@ -109,7 +109,7 @@ const REVEAL_SIZE      := Vector2(432.0, 594.0)
 const REVEAL_FADE      := 1.0   # seconds to fade from black to full colour
 const REVEAL_SLOW_SPIN := 0.3
 const REVEAL_SPIN_SPEED := 0.8
-const REVEAL_COIN_BACK  := "res://Image_Assets/Coins/Back Basic.png"
+const REVEAL_COIN_BACK  := "res://Image_Assets/Coins/Back Basic.webp"
 
 ## Raised from 1.02, which on a 400px sleeve was a 4px swell nobody could see. 1.10
 ## grows a full-size cell by ~20px a side, still inside the 60px CELL_SEP so
@@ -351,7 +351,7 @@ func _item_kind(entry: Dictionary) -> String:
 func _load_player_data() -> void:
 	player_cash = GameState.get_cash()
 	player_fish_coins = GameState.league_lp() if uses_league_points else GameState.get_fish_coins()
-	# Costume filenames are stored lower-cased and with the .png suffix; sleeves are stored
+	# Costume filenames are stored lower-cased and with the .webp suffix; sleeves are stored
 	# as bare basenames. _is_owned() does the per-kind lookup, so nothing is cached here for
 	# costumes — GameState is already the single source of truth for both.
 	for item_name in GameState.get_sleeves():
@@ -396,12 +396,11 @@ func _load_item_texture_full(item_name: String, kind: String) -> Texture2D:
 	if kind != KIND_SLEEVE:
 		return _load_flat_texture(item_name, kind)
 
-	for ext in [".png", ".jpg"]:
-		var full_path : String = SLEEVE_FOLDER + "/" + item_name + String(ext)
-		if ResourceLoader.exists(full_path):
-			var full_tex := load(full_path) as Texture2D
-			if full_tex != null:
-				return full_tex
+	var full_path : String = SLEEVE_FOLDER + "/" + item_name + ".webp"
+	if ResourceLoader.exists(full_path):
+		var full_tex := load(full_path) as Texture2D
+		if full_tex != null:
+			return full_tex
 	push_warning("CosmeticShop: no texture found for sleeve " + item_name)
 	return null
 
@@ -418,7 +417,7 @@ func _load_flat_texture(item_name: String, kind: String) -> Texture2D:
 		KIND_FOOD:
 			var food_path := FollowingPokemon.food_art_path(item_name)
 			return load(food_path) as Texture2D if food_path != "" else null
-	var path := AssetLookup.resolve(folder, item_name, ".png")
+	var path := AssetLookup.resolve(folder, item_name, ".webp")
 	if path != "" and ResourceLoader.exists(path):
 		var tex := load(path) as Texture2D
 		if tex != null:
@@ -790,7 +789,7 @@ func _on_buy_pressed() -> void:
 		_open_bought_pack(item_name)
 		return
 	# Each kind banks into its own collection; GameState is the only place that knows how
-	# each one is stored (costumes lower-cased with .png, coins with .png, the rest bare).
+	# each one is stored (costumes lower-cased with .webp, coins with .webp, the rest bare).
 	match kind:
 		KIND_COSTUME: GameState.add_costume_to_collection(item_name)
 		KIND_COIN:    GameState.add_coin_to_collection(item_name)

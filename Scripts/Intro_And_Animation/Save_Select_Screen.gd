@@ -198,13 +198,13 @@ func _fill_saved_slot(holder: Control, summary: Dictionary) -> void:
 
 	var sleeve: String = summary["sleeve"]
 	if sleeve != "":
-		_add_thumb(holder, GameState.SLEEVE_SMALL_FOLDER + "/" + sleeve + ".jpg", Vector2(x, thumb_y))
+		_add_thumb(holder, GameState.SLEEVE_SMALL_FOLDER + "/" + sleeve + ".webp", Vector2(x, thumb_y))
 	x += EQUIP_SIZE.x + EQUIP_GAP
 
 	var coin: String = summary["coin"]
 	if coin != "":
-		if not coin.ends_with(".png"):
-			coin += ".png"
+		if not coin.ends_with(".webp"):
+			coin += ".webp"
 		_add_thumb(holder, GameState.COIN_ASSET_FOLDER + "/" + coin, Vector2(x, thumb_y))
 
 	# Name and deck, centred as one block in the lower panel.
@@ -229,8 +229,8 @@ func _fill_saved_slot(holder: Control, summary: Dictionary) -> void:
 	var fit := Vector2(inner_w, thumb_y - SPRITE_GAP - y)
 	var sprite_name: String = summary["sprite"]
 	if sprite_name != "":
-		if not sprite_name.ends_with(".png"):
-			sprite_name += ".png"
+		if not sprite_name.ends_with(".webp"):
+			sprite_name += ".webp"
 		var path := GameState.costume_path(sprite_name)
 		if path != "" and ResourceLoader.exists(path):
 			# Fit the CHARACTER, not its padded canvas (same as the trainer card, #399).

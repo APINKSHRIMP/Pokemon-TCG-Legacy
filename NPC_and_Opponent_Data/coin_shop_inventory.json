@@ -1,14 +1,14 @@
 {
 	"coins": [
-		{"filename": "Arceus Silver.png", "cost": 100},
-		{"filename": "Gardevoir Silver 2.png", "cost": 100},
-		{"filename": "Hydreigon Silver.png", "cost": 100},
-		{"filename": "Pikachu Charizard Mewtwo Silver.png", "cost": 100},
-		{"filename": "Terapagos Blue.png", "cost": 100},
-		{"filename": "Urshifu Blue.png", "cost": 100},
-		{"filename": "Urshifu Red.png", "cost": 100},
-		{"filename": "Wooloo Silver.png", "cost": 100},
-		{"filename": "Xerneas Silver.png", "cost": 100},
-		{"filename": "Yveltal Silver.png", "cost": 100}
+		{"filename": "Arceus Silver.webp", "cost": 100},
+		{"filename": "Gardevoir Silver 2.webp", "cost": 100},
+		{"filename": "Hydreigon Silver.webp", "cost": 100},
+		{"filename": "Pikachu Charizard Mewtwo Silver.webp", "cost": 100},
+		{"filename": "Terapagos Blue.webp", "cost": 100},
+		{"filename": "Urshifu Blue.webp", "cost": 100},
+		{"filename": "Urshifu Red.webp", "cost": 100},
+		{"filename": "Wooloo Silver.webp", "cost": 100},
+		{"filename": "Xerneas Silver.webp", "cost": 100},
+		{"filename": "Yveltal Silver.webp", "cost": 100}
 	]
 }

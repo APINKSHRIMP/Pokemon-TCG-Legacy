@@ -2,8 +2,8 @@ extends Control
 
 # ─── Constants ───────────────────────────────────────────────────────────────
 
-const SLEEVE_FOLDER  := "res://Image_Assets/Sleeves"          # full-size originals (.jpg or .png)
-const SLEEVE_SMALL_FOLDER := "res://Image_Assets/Sleeves/small" # 412px-tall .jpg copies used for the grid
+const SLEEVE_FOLDER  := "res://Image_Assets/Sleeves"          # full-size sleeves
+const SLEEVE_SMALL_FOLDER := "res://Image_Assets/Sleeves/small" # 412px-tall copies used for the grid
 const COLUMNS_BASE   := 8
 var COLUMNS          := COLUMNS_BASE   # live, see _apply_grid_layout()
 const CELL_SIZE_BASE := Vector2(234, 327)
@@ -563,12 +563,9 @@ func _get_hovered_sleeve() -> Control:
 
 # Resolves a sleeve's full-size original.
 func _large_sleeve_texture(base_name: String) -> Texture2D:
-	for ext: String in [".jpg", ".png"]:
-		var path := SLEEVE_FOLDER + "/" + base_name + ext
-		if ResourceLoader.exists(path):
-			var tex := load(path) as Texture2D
-			if tex != null:
-				return tex
+	var path := SLEEVE_FOLDER + "/" + base_name + ".webp"
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
 	return null
 
 

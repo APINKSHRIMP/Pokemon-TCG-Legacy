@@ -687,7 +687,7 @@ func _say_coin_lines() -> void:
 	_walk_lock(true)
 	var coins: Array = []
 	for c in GameState.progress.get("coins", []):
-		coins.append(String(c) if String(c).ends_with(".png") else String(c) + ".png")
+		coins.append(String(c) if String(c).ends_with(".webp") else String(c) + ".webp")
 	GameState.coin_walk_hide = coins.duplicate()
 	await _open_menu_on(COIN_MENU_TILE)
 	await _walk_say(LINE_COIN_CASE)

@@ -21,7 +21,7 @@ const THEME_DECKS_FOLDER := "res://NPC_and_Opponent_Data/Theme_Decks/"
 const SET_DICT_PATH := "res://Player_Data/Player_Owned_Cards/Set_ID_Names_Dictionary.json"
 const DEFAULT_MAP := "res://Scenes/Map_Scenes/TownHall_Upstairs.tscn"
 const DEFAULT_MUSIC := "normal_battle (PTCG Normal Duel)"
-const PRIZE_BACK := "res://Image_Assets/Sleeves/1_Default_English.png"
+const PRIZE_BACK := "res://Image_Assets/Sleeves/1_Default_English.webp"
 const GLOW_SHADER := "res://Scripts/Shaders/UI_Floor_Glow.gdshader"
 const MAX_PRIZES := 6
 

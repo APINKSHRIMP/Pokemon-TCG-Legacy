@@ -1231,7 +1231,7 @@ func shot_fishing() -> void:
 ## --which=coins|costumes|sleeves --own=0.7 --step=200 --hold=0.28 --steps=7
 func shot_cosmetics() -> void:
 	stock_slot()
-	var keep_always := ["Charizard Red.png", "1hilbert.png", "151_ETB", "Charizard Red"]
+	var keep_always := ["Charizard Red.webp", "1hilbert.webp", "151_ETB", "Charizard Red"]
 	for key in ["coins", "costumes", "sleeves"]:
 		var arr: Array = GameState.progress.get(key, [])
 		var kept: Array = []

@@ -60,7 +60,7 @@ func end_theme_battle() -> void:
 	battle_result = ""
 
 ## Theme Deck Man's sprite comes straight from his NPC entry, so the VS / outro portrait
-## (In_Battle_Sprites/<sprite>.png) is always the one he wears in the overworld.
+## (In_Battle_Sprites/<sprite>.webp) is always the one he wears in the overworld.
 func _theme_battle_sprite() -> String:
 	var f := FileAccess.open(NPC_CONSTANT_DATA_PATH, FileAccess.READ)
 	if f != null:
@@ -1310,16 +1310,6 @@ func load_progress():
 	if not progress.has("sleeves"):
 		progress["sleeves"] = STARTER_SLEEVES.duplicate()
 
-	# Migrate old coin filenames from "coin_pikachu_gold.png" to "Pikachu Gold.png"
-	var coins_arr : Array = progress.get("coins", [])
-	var migrated_any := false
-	for i in coins_arr.size():
-		if (coins_arr[i] as String).begins_with("coin_"):
-			coins_arr[i] = _migrate_old_coin_name(coins_arr[i])
-			migrated_any = true
-	if migrated_any:
-		progress["coins"] = coins_arr
-
 	save_progress()
 
 ## MEDALS: set whenever something that could earn a medal was written (progress saved, cards given or
@@ -1966,17 +1956,6 @@ func _reset_all_owned_cards() -> void:
 		fname = dir.get_next()
 	dir.list_dir_end()
 
-# Converts old "coin_pikachu_gold_1.png" format to "Pikachu Gold 1.png".
-func _migrate_old_coin_name(old: String) -> String:
-	var base := old.replace("coin_", "").replace(".png", "")
-	for team in ["teamplasma", "teamrocket", "teamaqua", "teammagma"]:
-		base = base.replace(team, team.substr(0, 4) + "_" + team.substr(4))
-	var parts := base.split("_")
-	var titled : Array = []
-	for p in parts:
-		if p.length() > 0:
-			titled.append(p.substr(0, 1).to_upper() + p.substr(1))
-	return " ".join(titled) + ".png"
 
 # ============================================================
 # CASH
@@ -2606,7 +2585,7 @@ func mark_gift_received(npc_name: String):
 # ============================================================
 
 const COIN_ASSET_FOLDER    := "res://Image_Assets/Coins"
-const COIN_BACK_IMAGE      := "Back Basic.png"   # placeholder art for unowned coins, not a collectible
+const COIN_BACK_IMAGE      := "Back Basic.webp"   # placeholder art for unowned coins, not a collectible
 const COSTUME_ASSET_FOLDER := "res://Image_Assets/Character_Sprites/In_Battle_Sprites"
 const SLEEVE_SMALL_FOLDER  := "res://Image_Assets/Sleeves/small"  # what the sleeve grid lists
 
@@ -2631,7 +2610,7 @@ func list_asset_files(folder: String) -> Dictionary:
 	dir.list_dir_end()
 	return out
 
-# progress["coins"] holds filenames: "Pikachu Gold.png"
+# progress["coins"] holds filenames: "Pikachu Gold.webp"
 func get_coin_universe() -> Dictionary:
 	var out: Dictionary = {}
 	for fname in list_asset_files(COIN_ASSET_FOLDER):
@@ -2639,13 +2618,13 @@ func get_coin_universe() -> Dictionary:
 			out[fname] = true
 	return out
 
-## Costume keys are stored lower-cased ("1ash.png") but the files are capitalised ("1Ash.png");
+## Costume keys are stored lower-cased ("1ash.webp") but the files are capitalised ("1Ash.webp");
 ## NTFS hides that in the editor, the exported PCK does not.
 func costume_path(costume_name: String) -> String:
 	var base := costume_name.strip_edges()
-	if base.to_lower().ends_with(".png"):
-		base = base.substr(0, base.length() - 4)
-	return AssetLookup.resolve(COSTUME_ASSET_FOLDER, base, ".png")
+	if base.to_lower().ends_with(".webp"):
+		base = base.substr(0, base.length() - 5)
+	return AssetLookup.resolve(COSTUME_ASSET_FOLDER, base, ".webp")
 
 ## The costume / battle portrait texture (case-insensitive, see costume_path), or null.
 func costume_texture(costume_name: String) -> Texture2D:
@@ -2654,7 +2633,7 @@ func costume_texture(costume_name: String) -> Texture2D:
 		return null
 	return load(path) as Texture2D
 
-# progress["costumes"] holds lowercased filenames: "1ash.png"
+# progress["costumes"] holds lowercased filenames: "1ash.webp"
 func get_costume_universe() -> Dictionary:
 	var out: Dictionary = {}
 	for fname in list_asset_files(COSTUME_ASSET_FOLDER):
@@ -2825,7 +2804,7 @@ func add_energy_styles_to_collection(style_names: Array) -> int:
 
 func add_coin_to_collection(coin_name: String):
 	var coins = progress.get("coins", [])
-	var coin_filename = coin_name if coin_name.ends_with(".png") else coin_name + ".png"
+	var coin_filename = coin_name if coin_name.ends_with(".webp") else coin_name + ".webp"
 	if coin_filename not in coins:
 		coins.append(coin_filename)
 		progress["coins"] = coins
@@ -2833,7 +2812,7 @@ func add_coin_to_collection(coin_name: String):
 
 func has_coin(coin_name: String) -> bool:
 	var coins = progress.get("coins", [])
-	var coin_filename = coin_name if coin_name.ends_with(".png") else coin_name + ".png"
+	var coin_filename = coin_name if coin_name.ends_with(".webp") else coin_name + ".webp"
 	return coin_filename in coins
 
 func get_coins() -> Array:
@@ -2846,8 +2825,8 @@ func add_coins_to_collection(coin_names: Array) -> int:
 	var added := 0
 	for raw in coin_names:
 		var coin_filename := String(raw)
-		if not coin_filename.ends_with(".png"):
-			coin_filename += ".png"
+		if not coin_filename.ends_with(".webp"):
+			coin_filename += ".webp"
 		if coin_filename not in coins:
 			coins.append(coin_filename)
 			added += 1
@@ -2862,12 +2841,12 @@ func add_coins_to_collection(coin_names: Array) -> int:
 
 func has_costume(battle_sprite: String) -> bool:
 	var costumes = progress.get("costumes", [])
-	var costume_filename = battle_sprite.to_lower() + ".png"
+	var costume_filename = battle_sprite.to_lower() + ".webp"
 	return costume_filename in costumes
 
 func add_costume_to_collection(battle_sprite: String) -> void:
 	var costumes = progress.get("costumes", [])
-	var costume_filename = battle_sprite.to_lower() + ".png"
+	var costume_filename = battle_sprite.to_lower() + ".webp"
 	if costume_filename not in costumes:
 		costumes.append(costume_filename)
 		progress["costumes"] = costumes
@@ -2882,8 +2861,8 @@ func add_costumes_to_collection(battle_sprites: Array) -> int:
 	var added := 0
 	for raw in battle_sprites:
 		var costume_filename := String(raw).to_lower()
-		if not costume_filename.ends_with(".png"):
-			costume_filename += ".png"
+		if not costume_filename.ends_with(".webp"):
+			costume_filename += ".webp"
 		if costume_filename not in costumes:
 			costumes.append(costume_filename)
 			added += 1

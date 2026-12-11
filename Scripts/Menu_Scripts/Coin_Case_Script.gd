@@ -3,7 +3,7 @@ extends Control
 # ─── Constants ───────────────────────────────────────────────────────────────
 
 const COIN_FOLDER        := "res://Image_Assets/Coins"
-const COIN_BACK_IMAGE    := "Back Basic.png"
+const COIN_BACK_IMAGE    := "Back Basic.webp"
 const COIN_SIZE_BASE     := Vector2(100, 100)
 ## Live coin size, columns and gap: the design numbers above grown and fitted to the
 ## screen by UIKit.fit_grid() in _apply_grid_layout().
@@ -45,7 +45,7 @@ var _last_clicked_rect   : TextureRect = null
 
 var _loading_overlay     : MenuLoadingOverlay = MenuLoadingOverlay.new()
 
-# Flat set of owned coin filenames e.g. {"Pikachu Gold 1.png": true}
+# Flat set of owned coin filenames e.g. {"Pikachu Gold 1.webp": true}
 # Using a Dictionary as a set gives O(1) lookups vs iterating an Array
 var _owned_coins         : Dictionary = {}
 
@@ -250,10 +250,10 @@ func _load_player_data() -> void:
 	# JSON.parse_string returns a Variant — we cast to Dictionary after checking
 	var data = JSON.parse_string(json_text)
 	if data is Dictionary and data.has("coin"):
-		# player_data stores the name without extension, so we append .png
+		# player_data stores the name without extension, so we append .webp
 		var raw : String = data["coin"]
-		if not raw.ends_with(".png"):
-			raw = raw + ".png"
+		if not raw.ends_with(".webp"):
+			raw = raw + ".webp"
 		saved_coin_name = raw
 
 
@@ -545,8 +545,8 @@ func _on_save_pressed() -> void:
 		push_error("CoinCase: player_data.json is malformed")
 		return
 
-	# Strip .png to stay consistent with how player_data.json stores the value
-	data["coin"] = new_coin_name.trim_suffix(".png")
+	# Strip .webp to stay consistent with how player_data.json stores the value
+	data["coin"] = new_coin_name.trim_suffix(".webp")
 
 	if not GameState.write_text_atomic(PLAYER_DATA_PATH, JSON.stringify(data, "\t")):
 		push_error("CoinCase: cannot write " + PLAYER_DATA_PATH)

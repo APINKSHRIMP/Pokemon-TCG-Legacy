@@ -47,7 +47,7 @@ const _Stars := preload("res://Scripts/Global_Scripts/Difficulty_Stars.gd")
 
 const MATCH_SCENE := "res://Scenes/Main_Match_Gameplay_Scenes/Main_Match_Core_GamePlay_Scene.tscn"
 const BATTLE_SPRITE_DIR := "res://Image_Assets/Character_Sprites/In_Battle_Sprites/"
-const DEFAULT_SLEEVE := "res://Image_Assets/Sleeves/1_Default_English.png"
+const DEFAULT_SLEEVE := "res://Image_Assets/Sleeves/1_Default_English.webp"
 
 enum Mode { OVERWORLD, VS, DECKS, RETURN }
 
@@ -962,7 +962,7 @@ func _sprite_for(data: Dictionary) -> Texture2D:
 	if key == "":
 		return null
 	# Resolve the real case.
-	var path := AssetLookup.resolve(BATTLE_SPRITE_DIR, key, ".png")
+	var path := AssetLookup.resolve(BATTLE_SPRITE_DIR, key, ".webp")
 	if path == "" or not ResourceLoader.exists(path):
 		return null
 	return load(path)
@@ -971,12 +971,11 @@ func _sprite_for(data: Dictionary) -> Texture2D:
 ## Same resolution as Main_Match_Core._resolve_sleeve_path(small = false).
 func _sleeve_texture(sleeve_name: String) -> Texture2D:
 	if sleeve_name != "" and sleeve_name != "default":
-		for ext in [".jpg", ".png"]:
-			var path: String = "res://Image_Assets/Sleeves/" + sleeve_name + ext
-			if ResourceLoader.exists(path):
-				var tex: Texture2D = load(path)
-				if tex != null:
-					return tex
+		var path: String = "res://Image_Assets/Sleeves/" + sleeve_name + ".webp"
+		if ResourceLoader.exists(path):
+			var tex: Texture2D = load(path)
+			if tex != null:
+				return tex
 	return load(DEFAULT_SLEEVE)
 
 

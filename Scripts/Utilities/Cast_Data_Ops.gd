@@ -380,9 +380,9 @@ static func _unused_sprite() -> String:
 	var dir := DirAccess.open(SPRITE_DIR)
 	if dir != null:
 		for f in dir.get_files():
-			if not f.ends_with(".png"):
+			if not f.ends_with(".webp"):
 				continue
-			var base := f.trim_suffix(".png")
+			var base := f.trim_suffix(".webp")
 			all.append(base)
 			if not used.has(base):
 				free.append(base)

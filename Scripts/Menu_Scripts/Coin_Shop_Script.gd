@@ -4,7 +4,7 @@ extends Control
 
 const INVENTORY_PATH   := "res://NPC_and_Opponent_Data/coin_shop_inventory.json"
 const COIN_FOLDER      := "res://Image_Assets/Coins"
-const COINBACK_PATH    := "res://Image_Assets/Coins/Back Basic.png"
+const COINBACK_PATH    := "res://Image_Assets/Coins/Back Basic.webp"
 const CELESTE_HARBOUR  := "res://Scenes/Map_Scenes/Celeste_Harbour.tscn"
 ## Grown from 200/100 when the "Your money / Coin cost" label block was replaced by the wallet chip
 ## and per-coin price pills (see ShopChrome): the freed band across the bottom of the screen let
@@ -480,7 +480,7 @@ func _play_flip_animation(rect: TextureRect, back_tex: Texture2D, target_tex: Te
 # Reorders colour to front and appends "Coin", number goes last.
 
 func _format_coin_name(raw: String) -> String:
-	var base   := raw.trim_suffix(".png")
+	var base   := raw.trim_suffix(".webp")
 	var is_rare := false
 	for prefix in ["Zzzz ", "Zzz ", "Zz "]:
 		if base.begins_with(prefix):

@@ -103,7 +103,7 @@ static func worn_sprite() -> String:
 
 
 static func _norm(sprite: String) -> String:
-	return sprite.strip_edges().to_lower().trim_suffix(".png")
+	return sprite.strip_edges().to_lower().trim_suffix(".webp")
 
 
 ## A copy of `cond` (and anything nested in it) with "@self" swapped for `who`.

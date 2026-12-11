@@ -126,8 +126,8 @@ const DIALOGUE_BOX_HEIGHT: float = 138.0
 const GIFT_BOX_HEIGHT: float = 156.0
 const GIFT_FONT_SIZE:  int   = 45
 
-const CARDBACK_PATH = "res://Image_Assets/Sleeves/1_Default_English.png"
-const COINBACK_PATH = "res://Image_Assets/Coins/Back Basic.png"
+const CARDBACK_PATH = "res://Image_Assets/Sleeves/1_Default_English.webp"
+const COINBACK_PATH = "res://Image_Assets/Coins/Back Basic.webp"
 const GIFT_FLIP_DURATIONS = [0.01, 0.02, 0.04, 0.06, 0.08, 0.1, 0.11, 0.12, 0.2]
 
 # Click gating
@@ -472,7 +472,7 @@ func _sprite_for(data: Dictionary) -> Texture2D:
 	if key == "":
 		return null
 	# Resolve the real case.
-	var path := AssetLookup.resolve(BATTLE_SPRITE_DIR, key, ".png")
+	var path := AssetLookup.resolve(BATTLE_SPRITE_DIR, key, ".webp")
 	if path == "" or not ResourceLoader.exists(path):
 		return null
 	return load(path)
@@ -996,7 +996,7 @@ func _hide_gift_message() -> void:
 
 func _play_gift_sequence() -> void:
 	for coin_name in _coin_rewards_for_anim:
-		var img: Texture2D = load("res://Image_Assets/Coins/" + coin_name + ".png")
+		var img: Texture2D = load("res://Image_Assets/Coins/" + coin_name + ".webp")
 		_show_gift(img, "coin")
 		var rect = _gift_container.get_child(0) as TextureRect
 		await _play_coin_flip_3d(rect, load(COINBACK_PATH), img)
@@ -1115,10 +1115,9 @@ func _format_sleeve_name(raw: String) -> String:
 
 
 func _load_sleeve_texture(sleeve_name: String) -> Texture2D:
-	for ext in [".jpg", ".png"]:
-		var path: String = "res://Image_Assets/Sleeves/" + sleeve_name + ext
-		if ResourceLoader.exists(path):
-			return load(path)
+	var path: String = "res://Image_Assets/Sleeves/" + sleeve_name + ".webp"
+	if ResourceLoader.exists(path):
+		return load(path)
 	push_warning("Match outro: sleeve reward image not found: " + sleeve_name)
 	return null
 
@@ -1263,7 +1262,7 @@ func _play_costume_fadein_anim(rect: TextureRect, spin_3d: bool = false) -> void
 
 # Converts e.g.
 func format_coin_name(raw: String) -> String:
-	var base    := raw.trim_suffix(".png")
+	var base    := raw.trim_suffix(".webp")
 	var is_rare := false
 	for prefix in ["Zzzz ", "Zzz ", "Zz "]:
 		if base.begins_with(prefix):
@@ -1308,7 +1307,7 @@ func capitalise_words(text: String) -> String:
 
 # "fisherman_m1" → "Fisherman M1"
 func _format_costume_name(raw: String) -> String:
-	var parts = raw.replace(".png", "").split("_")
+	var parts = raw.replace(".webp", "").split("_")
 	var out: Array = []
 	for p in parts:
 		if p.length() > 0:

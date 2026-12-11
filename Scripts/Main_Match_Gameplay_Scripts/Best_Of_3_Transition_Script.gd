@@ -256,7 +256,7 @@ func _sprite_for(data: Dictionary) -> Texture2D:
 	if key == "":
 		return null
 	# Resolve the real case.
-	var path := AssetLookup.resolve(BATTLE_SPRITE_DIR, key, ".png")
+	var path := AssetLookup.resolve(BATTLE_SPRITE_DIR, key, ".webp")
 	if path == "" or not ResourceLoader.exists(path):
 		return null
 	return load(path)

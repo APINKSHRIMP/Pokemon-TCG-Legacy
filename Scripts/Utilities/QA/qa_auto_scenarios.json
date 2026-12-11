@@ -197,7 +197,7 @@
 				"label": "coin case open with a focused tile"
 			},
 			{
-				"expect": "focus_meta('coin_name') == 'Charizard Red.png'",
+				"expect": "focus_meta('coin_name') == 'Charizard Red.webp'",
 				"show": "focus_meta('coin_name')",
 				"label": "#453 opens on the equipped coin (Charizard Red)"
 			},
@@ -1253,7 +1253,7 @@
 			],
 			"facing": "down",
 			"pre": [
-				"GS.progress['coins'].erase('Zz Munchlax Blue.png')",
+				"GS.progress['coins'].erase('Zz Munchlax Blue.webp')",
 				"GS.progress.set('juice_blue_attempts', 9)",
 				"GS.save_progress()"
 			]

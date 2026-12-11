@@ -245,7 +245,7 @@ func _values() -> Array:
 			elif clean.ends_with(".remap"):
 				clean = clean.trim_suffix(".remap")
 			# "Back Basic" is the unowned-coin placeholder art, not a collectible.
-			if not (_kind == Kind.COIN and clean == "Back Basic.png"):
+			if not (_kind == Kind.COIN and clean == "Back Basic.webp"):
 				names[clean.get_basename()] = true
 		fname = dir.get_next()
 	dir.list_dir_end()
@@ -260,10 +260,9 @@ func _texture_for(value: String) -> Texture2D:
 		return sprite_frame(value)
 	if _kind == Kind.POKEMON:
 		return pokemon_frame(value)
-	for ext in [".png", ".jpg"]:
-		var path: String = _folder() + value + ext
-		if ResourceLoader.exists(path):
-			return load(path)
+	var path: String = _folder() + value + ".webp"
+	if ResourceLoader.exists(path):
+		return load(path)
 	return null
 
 
@@ -275,7 +274,7 @@ func _texture_for(value: String) -> Texture2D:
 static func sprite_frame(sprite_name: String) -> Texture2D:
 	if _sprite_frame_cache.has(sprite_name):
 		return _sprite_frame_cache[sprite_name]
-	var path := SPRITE_DIR + sprite_name + ".png"
+	var path := SPRITE_DIR + sprite_name + ".webp"
 	if not ResourceLoader.exists(path):
 		_sprite_frame_cache[sprite_name] = null
 		return null
@@ -310,11 +309,7 @@ static func pokemon_frame(species: String) -> Texture2D:
 
 ## True when this overworld sprite has a matching in-battle portrait.
 static func has_battle_portrait(sprite_name: String) -> bool:
-	for ext in [".png", ".jpg"]:
-		var portrait: String = PORTRAIT_DIR + sprite_name.to_lower() + ext
-		if ResourceLoader.exists(portrait):
-			return true
-	return false
+	return ResourceLoader.exists(PORTRAIT_DIR + sprite_name.to_lower() + ".webp")
 
 
 # ============================================================
