@@ -4,7 +4,7 @@ extends RefCounted
 ## Resolves a map's character file into the cast for one (day, time-of-day) slot.
 ##
 ## Character files live in NPC_and_Opponent_Data/Characters/ -- one per map, each
-## character defined once with a `when` rule list. See that folder's README.md.
+## character defined once with a `when` rule list.
 ##
 ## The entries handed back are in the same shape MapManager has always spawned, so
 ## everything downstream (constants merge, condition evaluation, actor setup) is
@@ -16,14 +16,11 @@ const TIME_LETTERS := {
 	"M": "Morning", "A": "Afternoon", "E": "Evening", "N": "Night", "B": "Bedtime",
 }
 
-## Bedtime is opt-in: nobody is out that late unless their times name "B". An empty
-## or "*" times spec means the four daytime slots, never this one.
+## Bedtime is opt-in: nobody is out that late unless their times name "B".
 const OPT_IN_TIMES := ["Bedtime"]
 
-## TWEAKABLE: interiors whose people stay put at Bedtime. Anyone with no Bedtime rule of their own
-## reads their Night rule instead, so a match that ends in Bedtime doesn't empty the room around
-## the player. Left out on purpose: the Gym Challenge Hall (empties at Bedtime) and the Gym
-## Challenge Reception (its Bedtime cast and lines are written out in its own file).
+## Anyone with no Bedtime rule of their own reads their Night rule instead, so a match that ends in
+## Bedtime doesn't empty the room around the player.
 const BEDTIME_KEEPS_NIGHT_CAST := [
 	"Cafe", "Card_Mart", "Fish_Shop", "Fish_Shop_Downstairs", "Hotel", "Rocket_Mart", "TrainStation",
 	"TownHall", "TownHall_Upstairs", "Windmill", "Ellie_House_Downstairs", "Ellie_House_Upstairs",
@@ -36,7 +33,7 @@ const SCHEDULE_KEYS := ["when", "days", "times", "loop", "kind"]
 static var _cache: Dictionary = {}
 
 
-## Load and cache one map's character file. Returns {} when the map has none.
+## Load and cache one map's character file.
 static func load_map(map_name: String) -> Dictionary:
 	if _cache.has(map_name):
 		return _cache[map_name]
@@ -55,8 +52,7 @@ static func load_map(map_name: String) -> Dictionary:
 	return doc
 
 
-## Drop the cache so an edited file is picked up without restarting. Used by the
-## in-game placement tool after it saves.
+## Drop the cache so an edited file is picked up without restarting.
 static func invalidate(map_name: String = "") -> void:
 	if map_name == "":
 		_cache.clear()
@@ -64,9 +60,7 @@ static func invalidate(map_name: String = "") -> void:
 		_cache.erase(map_name)
 
 
-## Map a real date onto the authored day it repeats. Days before the loop starts
-## are authored literally; from there on the block repeats forever, so the player
-## can reach day 900 without running out of content.
+## Map a real date onto the authored day it repeats.
 static func resolve_day(calendar: Dictionary, day: int) -> int:
 	var loop: Dictionary = calendar.get("loop", {})
 	if loop.is_empty():
@@ -78,7 +72,7 @@ static func resolve_day(calendar: Dictionary, day: int) -> int:
 	return from + ((day - from) % period)
 
 
-## "3-6" | "1,3,5" | "2-8/2" | "4". An empty spec matches every day.
+## "3-6" | "1,3,5" | "2-8/2" | "4".
 static func days_match(spec: Variant, day: int) -> bool:
 	if spec == null:
 		return true
@@ -106,8 +100,7 @@ static func days_match(spec: Variant, day: int) -> bool:
 	return false
 
 
-## "M,A" | "MAEN" | "E" | "B". An empty spec matches every time of day except Bedtime,
-## which has to be named.
+## "M,A" | "MAEN" | "E" | "B".
 static func times_match(spec: Variant, time_of_day: String) -> bool:
 	if spec == null:
 		return not OPT_IN_TIMES.has(time_of_day)
@@ -125,14 +118,9 @@ static func times_match(spec: Variant, time_of_day: String) -> bool:
 ## MapManager so rule selection can take progress into account.
 ##
 ## Without it a rule is chosen on days/times alone, and two rules covering the same
-## slot but gated on opposite states -- "spread across the forest until you beat
-## me" / "clustered by the gate once you have" -- could never both work: the first
-## would always win and the second would never be reachable. The same applies to
-## the three gym-leader phases, which are gated on progress rather than the date.
-## `inherited_requires` is the character's own gate. A rule that states no
-## `requires` of its own inherits it, exactly as it inherits `at`, `move` and
-## `says` -- otherwise a character whose default is gated would have every rule
-## match unconditionally, and the first would swallow the rest.
+## slot but gated on opposite states -- "spread across the forest until you beat me"
+## / "clustered by the gate once you have" -- could never both work: the first would
+## always win and the second would never be reachable.
 static func _rule_matches(rule: Dictionary, day: int, time_of_day: String,
 		condition_eval: Callable = Callable(), inherited_requires: Variant = null) -> bool:
 	if not days_match(rule.get("days"), day):
@@ -150,8 +138,7 @@ static func _rule_matches(rule: Dictionary, day: int, time_of_day: String,
 
 
 ## Turn the readable `requires` shorthand back into the condition dictionary
-## MapManager._evaluate_condition already understands. A dictionary that isn't one
-## of the list forms passes straight through, so compound all/any still work.
+## MapManager._evaluate_condition already understands.
 static func to_condition(req: Variant) -> Dictionary:
 	if req == null:
 		return {}
@@ -199,9 +186,6 @@ static func _rule_sets(character: Dictionary, rule_index: int, field: String) ->
 
 
 ## Expand one character body into the legacy entry shape the spawner consumes.
-## Public because the character editor rebuilds the same entry when it respawns an
-## edited actor -- expanding `move` by hand a second time there is how a patrol line
-## goes missing the moment somebody edits the dialogue.
 static func to_entry(name: String, body: Dictionary) -> Dictionary:
 	var entry: Dictionary = {"name": name}
 
@@ -248,17 +232,11 @@ static func to_entry(name: String, body: Dictionary) -> Dictionary:
 
 ## Rewrite one character's schedule from a list of {days, times} slots.
 ##
-## One pair describes a rectangle -- those days, at those times -- and a real
-## schedule often is not one ("day 2 mornings, day 3 evenings"). That is why 247 of
-## the 344 when-rules across the character files carry nothing but days and times. So
-## a single slot stays a plain pair on whatever owns it, and a longer list becomes
-## that many rules, each carrying the same overrides the group already shared.
+## One pair describes a rectangle -- those days, at those times -- and a real schedule
+## often is not one ("day 2 mornings, day 3 evenings").
 ##
 ## `group` is the rule indices the slots currently occupy -- one variant's rules, as
-## the character editor grouped them. Returns { old rule index: new rule index },
-## empty when no rule moved: splicing the list shifts everything after it, and the
-## placement tool still has positional writes holding the indices the map spawned
-## with.
+## the character editor grouped them.
 ##
 ## Lives here rather than in the placement tool because this is the class that owns
 ## the schedule format, and because it is free of autoloads and can therefore be
@@ -272,9 +250,7 @@ static func apply_schedule(character: Dictionary, schedule: Dictionary) -> Dicti
 
 	if rules is Array and not rules.is_empty():
 		if group.is_empty():
-			# The editor always names the rules it owns. Without them there is no way
-			# to tell this variant's rules from another's, and guessing would delete
-			# somebody else's dialogue.
+			# The editor always names the rules it owns.
 			push_warning("CharacterSchedule: schedule named no owning rules, rule list left alone")
 			return {}
 		return _splice_rules(character, rules, slots, group)
@@ -282,9 +258,7 @@ static func apply_schedule(character: Dictionary, schedule: Dictionary) -> Dicti
 	if slots.size() == 1:
 		_write_slot(character, slots[0])
 		return {}
-	# More slots than one pair can state. The character's own fields stay exactly
-	# where they are and become the defaults these rules inherit; only the schedule
-	# itself moves down into them.
+	# More slots than one pair can state.
 	character.erase("days")
 	character.erase("times")
 	var fresh: Array = []
@@ -299,15 +273,10 @@ static func apply_schedule(character: Dictionary, schedule: Dictionary) -> Dicti
 ## Slots are laid into the group's existing positions in order, so a rule that is not
 ## part of the group never moves relative to the ones that are -- `when` is evaluated
 ## top to bottom, first match wins, and shuffling it changes which variant answers.
-## Extra slots are inserted straight after the group's last position; spare positions
-## are dropped.
 static func _splice_rules(character: Dictionary, rules: Array, slots: Array,
 		group: Array) -> Dictionary:
-	# Every rule in the group states the same overrides -- that is what made it a
-	# group -- so all the new rules are built from the first one's. The whole rule is
-	# copied, days and times included, and _write_slot then overwrites those two in
-	# place: a key assigned over keeps its position, so a rule whose schedule changed
-	# comes back out of JSON.stringify in the order it went in rather than reshuffled.
+	# Every rule in the group states the same overrides -- that is what made it a group
+	# -- so all the new rules are built from the first one's.
 	var content: Dictionary = {}
 	var first: int = int(group[0])
 	if first >= 0 and first < rules.size() and rules[first] is Dictionary:
@@ -331,9 +300,7 @@ static func _splice_rules(character: Dictionary, rules: Array, slots: Array,
 			out.append(built[used])
 			used += 1
 		else:
-			# The variant now needs fewer rules than it had. Anything still pointing
-			# at a dropped one follows the group's first surviving rule rather than
-			# being left aimed at a stranger.
+			# The variant now needs fewer rules than it had.
 			remap[i] = int(remap.get(first, 0))
 		if i == last_owned:
 			while used < built.size():
@@ -348,8 +315,7 @@ static func _splice_rules(character: Dictionary, rules: Array, slots: Array,
 	return remap
 
 
-## Put one {days, times} pair onto a dictionary. An empty spec means "always", which
-## the data spells as the key simply not being there.
+## Put one {days, times} pair onto a dictionary.
 static func _write_slot(target: Dictionary, slot: Variant) -> Dictionary:
 	var pair: Dictionary = slot if slot is Dictionary else {}
 	for key in ["days", "times"]:
@@ -391,8 +357,6 @@ static func cast_for(map_name: String, day: int, time_of_day: String,
 					body[key] = character[key]
 
 			# -1 means the character's own top-level fields matched with no rule.
-			# The placement tool uses this to write an edited position back to the
-			# exact rule it came from rather than guessing.
 			var rule_index := -1
 			var rules = character.get("when")
 			if rules is Array:
@@ -435,15 +399,8 @@ static func cast_for(map_name: String, day: int, time_of_day: String,
 				"npc":      target = "npcs"
 				"opponent": target = "opponents"
 			var built := to_entry(name, body)
-			# `at_owner` / `move_owner` record where the value actually came from: the
-			# rule index if that rule overrode it, or -1 for the character's defaults.
-			# The placement tool edits the field where it LIVES, so moving a character
-			# whose rules only describe *when* they appear moves them everywhere,
-			# instead of fragmenting one shared position into a per-rule copy.
-			# `section` is where the character LIVES in the file; `spawned_as` is what this
-			# rule made it today -- an "npcs" character whose rule says "kind": "opponent"
-			# (Psychic Brienne at night) spawns as an opponent, and the editor must open the
-			# opponent form for it.
+			# `at_owner` / `move_owner` record where the value actually came from: the rule
+			# index if that rule overrode it, or -1 for the character's defaults.
 			built["_source"] = {
 				"section": section, "spawned_as": target, "name": name, "rule": rule_index,
 				"at_owner": rule_index if _rule_sets(character, rule_index, "at") else -1,
@@ -453,9 +410,6 @@ static func cast_for(map_name: String, day: int, time_of_day: String,
 	return out
 
 
-## Today's entry for one opponent on one map, already merged with
-## All_NPC_Constant_Data.json -- the shape the match scripts used to build by
-## opening the day file and searching it by name.
 ## Day and time are passed in rather than read from GameState so this whole class
 ## stays a pure function of its data -- which is what lets verify_schedule.gd
 ## exercise it headlessly, with no autoloads and no save file.
@@ -482,8 +436,7 @@ static func find_opponent(map_name: String, opponent_name: String,
 	return {}
 
 
-## Layer All_NPC_Constant_Data.json underneath an entry. Anything the entry
-## already states wins, exactly as the old day-file merge did.
+## Layer All_NPC_Constant_Data.json underneath an entry.
 static func merge_constants(entry: Dictionary, section: String, name: String) -> Dictionary:
 	var file := FileAccess.open("res://NPC_and_Opponent_Data/All_NPC_Constant_Data.json",
 			FileAccess.READ)

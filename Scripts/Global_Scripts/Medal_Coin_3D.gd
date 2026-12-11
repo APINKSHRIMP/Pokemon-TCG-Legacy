@@ -4,15 +4,14 @@ extends Control
 # ============================================================
 # MEDAL COIN 3D - a medal drawn as a real spinning coin (the reveal and the medal screen's preview use this node).
 # begin() starts the show: the coin grows from nothing (or from `grow_from` of full size) while spinning fast about
-# its vertical axis; the spin bleeds off to a slow turn on the spot. It is a disc: a stack of flat-colour rim
-# slices between the two faces, the visible face shaded by how face-on it is. Never stack slices of the FACE art -
-# its lit-rim pixels flash white edge-on (the rim uses a flat silhouette, see _silhouette).
+# its vertical axis; the spin bleeds off to a slow turn on the spot. Never stack slices of the FACE art - its lit-
+# rim pixels flash white edge-on (the rim uses a flat silhouette, see _silhouette).
 # ============================================================
 
 ## TWEAKABLES (the gift reveal's feel - the reveal's size is in Medal_Reveal.gd)
 const GROW_TIME := 0.85             # seconds to full size (eased out)
 const SPIN_START := 28.0            # rad/s at the start (about 4.5 turns a second)
-const SPIN_TAU := 0.75              # seconds for the fast spin to bleed off (settles in half the time it used to)
+const SPIN_TAU := 0.75
 const SPIN_REST := 0.9              # rad/s of the slow spin it settles into
 const THICKNESS := 0.075            # rim thickness as a share of the diameter
 const SLICES := 14                  # rim slices
@@ -90,7 +89,6 @@ func _draw() -> void:
 	if _tex == null or _diameter < 2.0:
 		return
 	var centre := size * 0.5
-	# 2026-12-09 (user): the speed ramp - linger face-on, whip through edge-on (Spin3D.SPIN_EASE).
 	var shown := Spin3D.shown_angle(_angle)
 	var c := cos(shown)
 	var s := sin(shown)

@@ -5,23 +5,14 @@ extends Control
 # DYNAMIC MESSAGE BOX
 # ============================================================
 # Every message box in the game - overworld dialogue, in-match messages, the
-# outro's closing line and gift notices. Built entirely in code so it can
-# resize, recolour and grow extra info chips at runtime.
+# outro's closing line and gift notices.
 #
 # -- TWO VARIANTS, ONE COMPONENT ------------------------------
-# set_system_variant() is the speaker flag. Everything else - insets, fill,
-# radius, shadow, padding, the caret, the buttons - is shared.
+# set_system_variant() is the speaker flag.
 #
-#   CHARACTER (the default) - someone is speaking.
-#       A rounded frame ALL THE WAY ROUND in the speaker's colour - thick down
-#       both sides, thin along the top and bottom (2026-12-04, back towards the
-#       original concept art; the old left-only spine read as generic AI UI), a
-#       name pill straddling the top edge with their portrait in it, the deck and
-#       prize chips to its right, and a very faint outer glow in the same colour.
+# CHARACTER (the default) - someone is speaking.
 #
-#   SYSTEM - the game is speaking. Every in-match message uses this.
-#       No pill, no portrait, no chips. The same frame shape, in the theme
-#       gradient, and the text is centred and larger.
+# SYSTEM - the game is speaking.
 #
 # The box's FILL follows the Options "Message box" row: dark (standard) or a pale
 # see-through light box with dark ink - UITheme.msgbox_col("fill") / ("ink").
@@ -35,9 +26,7 @@ extends Control
 #   +----------------------------------------------------------+
 #
 # -- ADDING A NEW CHIP ----------------------------------------
-# Nothing here is hardcoded to a chip count. Call set_chips() with as many
-# entries as you like and the row lays itself out, auto-sizing each chip to its
-# own icon + text and stepping the colour ramp one notch per chip:
+# Nothing here is hardcoded to a chip count.
 #
 #     box.set_chips([
 #         { "text": "RAIN DANCE", "icon_path": ICON_DIR + "deck.png" },
@@ -61,39 +50,28 @@ const CHIP_SHADER   := "res://Scripts/Shaders/Rounded_Message_Panel.gdshader"
 const ICON_DIR      := "res://Image_Assets/Icons/Message_Icons/"
 const SPRITE_DIR    := "res://Image_Assets/Character_Sprites/Overworld_Sprites/"
 
-# Reference screen. Every offset below is an absolute pixel in this space.
+# Reference screen.
 const SCREEN_W : float = 1920.0
 const SCREEN_H : float = 1080.0
 
-# -- TWEAKABLE LAYOUT -----------------------------------------
 # The box
 const PANEL_MARGIN_X   : float = 46.0    # gap to the screen edge, both sides
 const PANEL_BOTTOM_INSET : float = 46.0  # gap from the box's bottom to the screen's
 const PANEL_BOTTOM_Y   : float = SCREEN_H - PANEL_BOTTOM_INSET
-# Kept for the callers that still read them (Match_Log_Panel lines itself up with
-# the box). Both positions are the same now - the buttons moved INSIDE the box, so
-# there is nothing below it to make room for.
-const PANEL_BOTTOM_NO_BUTTONS : float = PANEL_BOTTOM_Y
 const PANEL_CORNER_R   : float = 24.0
-# TWEAKABLE: the coloured frame round the box. Thick at both sides, thin top and
-# bottom; the inner edge is rounded too so the sides swell out of the corners.
+# Thick at both sides, thin top and bottom; the inner edge is rounded too so the
+# sides swell out of the corners.
 const FRAME_SIDE_W     : float = 16.0
 const FRAME_TB_W       : float = 3.0
-# TWEAKABLE: the frame's barely-there diagonal - top-left darker and more saturated,
-# bottom-right lighter and less saturated. 0 = a flat frame.
 const FRAME_DIAG       : float = 0.24
-# Border weight, per variant. The system variant's gradient is the SAME weight on
-# all four edges - a heavier top with hairline sides read as a mistake rather than
-# as emphasis.
+# Border weight, per variant.
 const PANEL_BORDER_W   : float = 1.0     # the hairline under the frame, white at 15%
 # The shader draws the shadow and glow OUTSIDE the panel, so its ColorRect is
-# inflated by this on all four sides. Must clear shadow_dy + shadow_blur/2.
+# inflated by this on all four sides.
 const PANEL_SHADOW_PAD : float = 60.0
 const PANEL_SHADOW_DY  : float = 11.0
 const PANEL_SHADOW_BLUR: float = 36.0
-# Outer glow in the speaker's colour. GLOW_SPREAD shrinks the glow shape before
-# blurring, which is what keeps it from reading as a halo. Raise GLOW_ALPHA if it
-# is invisible on your screen; if you can see a distinct ring, it is too strong.
+# Outer glow in the speaker's colour.
 const PANEL_GLOW_BLUR  : float = 42.0
 const PANEL_GLOW_SPREAD: float = 13.0
 const PANEL_GLOW_ALPHA : float = 0.45
@@ -117,16 +95,12 @@ const BODY_MIN_FONT    : int   = 17
 const PANEL_MAX_H      : float = 430.0
 
 # Buttons - horizontally centred, STRADDLING the box's bottom edge exactly as the
-# name pill straddles its top. That symmetry is the point: the buttons take no
-# height inside the box, so a Yes/No box and a plain one have the same text area,
-# the same font size and the same amount of screen under them.
+# name pill straddles its top.
 const BUTTON_SEPARATION: int   = 19
 const BUTTON_MIN_W     : float = 150.0
 const BUTTON_H         : float = 48.0
 
-# The pill row - straddles the box's top edge. NAME, DECK and PRIZE COUNT are all
-# the SAME pill: a dark circular well holding an icon, then a label. One height,
-# one font, one colour, one padding; only the fill steps along the speaker's ramp.
+# The pill row - straddles the box's top edge.
 const PILL_RISE        : float = 28.0    # pill's top, above the box's top edge
 const PILL_INSET_L     : float = 23.0    # first pill's left, in from the box's left
 const PILL_INSET_R     : float = 23.0    # cash pill's right, in from the box's right
@@ -135,9 +109,7 @@ const PILL_PAD         : float = 5.0
 const PILL_PAD_R       : float = 19.0
 const PORTRAIT_D       : float = 38.0    # the round well every icon sits in
 const PORTRAIT_WELL_BG : Color = Color(0.0, 0.0, 0.0, 0.42)
-# Size of an icon relative to the well, fitted as a SQUARE. Over 1.0 on purpose
-# (2026-12-04): the icon is bigger than its circle and peeks out of it, top and
-# sides, rather than sitting shut inside. Its bottom stays on the well's bottom.
+# Size of an icon relative to the well, fitted as a SQUARE.
 const ICON_FIT         : float = 1.18
 const PILL_FONT_SIZE   : int   = 22
 const PILL_MIN_FONT    : int   = 16      # shrink floor when a row would overflow
@@ -179,20 +151,19 @@ var _text_box: Control = null
 var _chip_row: Control = null
 var _button_row: HBoxContainer = null
 # A small notice chip sitting where the Yes/No buttons would be ("No rematches on Hard
-# Mode"). See set_button_notice(); set_mode() clears it.
+# Mode").
 var _button_notice: Control = null
 var _caret: Control = null
 var _caret_tween: Tween = null
 
 var _theme_key: String = MessageBoxTheme.DEFAULT_THEME
 var _chips: Array = []
-# Chips pinned to the RIGHT end of the same row - the vendor cash readout. Same
-# entry format; it is drawn as the gold pill rather than from the colour ramp.
+# Chips pinned to the RIGHT end of the same row - the vendor cash readout.
 var _right_chips: Array = []
 var _name_text: String = ""
 var _name_sprite: String = ""
 var _system_variant: bool = false
-# The panel fill's opacity; -1 = the theme's (UITheme.msgbox_col("bg"), 94%). See set_fill_alpha().
+# The panel fill's opacity; -1 = the theme's (UITheme.msgbox_col("bg"), 94%).
 var _fill_alpha: float = -1.0
 
 var _panel_min_height: float = 138.0   # the height configure() asked for
@@ -204,10 +175,8 @@ var _bottom_from_screen: bool = true
 
 
 # ── ANY SCREEN SHAPE ─────────────────────────────────────────
-# The canvas can be wider or taller than 1920x1080 (UIKit.screen_size()). The box
-# spans the screen less PANEL_MARGIN_X each side, capped at PANEL_MAX_W and centred.
-## TWEAKABLE: the widest the box gets on a wide screen; 0 = no cap, it always spans
-## the screen. Long lines on a 32:9 monitor are the price of no cap.
+# The canvas can be wider or taller than 1920x1080 (UIKit.screen_size()).
+## Long lines on a 32:9 monitor are the price of no cap.
 const PANEL_MAX_W : float = 1920.0 - PANEL_MARGIN_X * 2.0
 
 func _box_w() -> float:
@@ -234,9 +203,7 @@ func _on_screen_resized() -> void:
 		set_body_text(_body_text, _body_ceiling, false)
 	else:
 		_layout_panel()
-# -1 means "the variant decides" (22 for character, 31 for system). A caller that
-# passes a real size to configure() keeps it in BOTH variants - the outro's gift
-# notice is the system variant at 45pt, which is not the system default.
+# -1 means "the variant decides" (22 for character, 31 for system).
 var _body_font_size: int = -1
 
 # Extra text padding handed in by configure(), kept so the panel can be re-laid out.
@@ -249,18 +216,13 @@ var _body_text: String = ""
 var _body_ceiling: int = -1
 
 # Which kind of box this currently is - "ok" (dismiss only), "choices" (Yes/No)
-# or "none". THERE IS NO OK BUTTON: a plain message is dismissed by clicking
-# anywhere or by Space/Enter/Escape, so callers ask is_ok_mode() rather than
-# testing a button's visibility.
+# or "none".
 var _mode: String = "none"
 # For OK boxes that must ignore a dismiss for a while (the gift reveal animates first).
 var ok_armed: bool = true
 
 # ── TYPEWRITER ────────────────────────────────────
-# Every message types itself out one letter at a time. The text is set in FULL and the reveal is
-# done with RichTextLabel.visible_characters, which means nothing about layout changes: the panel
-# is still sized, the font still fitted and the label still centred against the WHOLE line, so the
-# box does not grow or reflow as the letters land.
+# Every message types itself out one letter at a time.
 #
 # The pace is GameState.text_letter_delay (seconds per letter), which the Options "Text speed" row
 # drives and reduce motion collapses to 0.0 = instant.
@@ -271,16 +233,9 @@ var _typing: bool = false
 var _type_progress: float = 0.0
 var _type_total: int = 0
 
-# Punctuation pauses (speech only -- see _build_pauses). A mid-line "." "!" or "?" (followed by a space and more text) holds the reveal
-# for GameState.text_punctuation_pause seconds, so "Hey! Nice to see you." beats after "Hey!". Line-
-# final punctuation never pauses — the message is done. The positions are visible_characters values
-# worked out once per line in _build_pauses(); a click still finishes the whole line at once.
-# TWEAKABLE — which characters end a sentence (a run like "..." or "?!" pauses once, after the run).
+# Punctuation pauses (speech only -- see _build_pauses).
 const PAUSE_PUNCTUATION := ".!?…"
-# TWEAKABLE — a mid-line comma holds for this fraction of the full beat (0.5 = half a second on slow).
 const COMMA_PAUSE_FRACTION := 0.5
-# TWEAKABLE — a run of two or more sentence marks ("...", "?!", "!!") or a "…" holds this many beats
-# (2.0 = two seconds on slow).
 const MULTI_MARK_PAUSE_FRACTION := 2.0
 # Closing marks that may trail the punctuation before the space: `"Hey!" she said` pauses after the quote.
 const PAUSE_CLOSERS := "\"')]"
@@ -290,12 +245,10 @@ var _pause_scale: Array[float] = []
 var _pause_cursor: int = 0
 var _pause_left: float = 0.0
 
-# TWEAKABLE — letters between blips at rate 1.0. 3 is roughly a syllable; 2 is
-# chattier, 4 is sparse and deliberate. A speaker's "rate" divides this, so a
-# rate of 1.5 blips every 2 letters and a rate of 0.75 every 4.
+# A speaker's "rate" divides this, so a rate of 1.5 blips every 2 letters and a
+# rate of 0.75 every 4.
 const BLIP_EVERY_LETTERS : float = 3.0
-# TWEAKABLE — the shortest gap in seconds between two blips, whatever the letter
-# count says. Stops the fastest text speed from fusing the ticks into a tone.
+# Stops the fastest text speed from fusing the ticks into a tone.
 const BLIP_MIN_GAP : float = 0.045
 
 # -- THE SPEECH BLIP ------------------------------------------
@@ -303,25 +256,18 @@ const BLIP_MIN_GAP : float = 0.045
 # as the letters land, pitched and paced to the person speaking.
 #
 # It is OPT-IN and it is per-speaker: set_voice() arms it with a sprite name and
-# NOTHING plays until something does. That is deliberate — it means a system box
-# is silent without every caller in the game having to remember to mute it. The
-# system variant is the game talking rather than a person, so set_system_variant()
-# and show_as_plain() disarm the voice on the way past, which covers every in-match
-# message, the sign, the TV, the bed and the gift notice for free.
+# NOTHING plays until something does.
 #
 # Cadence is counted in LETTERS, not seconds, so the blip follows the player's
 # Animation-speed option automatically: faster text ticks faster, exactly as it
-# should. BLIP_MIN_GAP is the one concession to time — at the fastest text speed a
-# per-letter count alone would fuse into a buzz.
+# should.
 var _voice_sprite: String = ""
 var _voice_pitch: float = 1.0
 var _voice_rate: float = 1.0
 var _blip_countdown: float = 0.0
 var _blip_last_time: float = 0.0
 
-# sprite name -> cropped idle-down AtlasTexture. Built once per sprite sheet;
-# the opaque-bounds scan is cheap but there is no reason to redo it every time
-# the player talks to the same person.
+# sprite name -> cropped idle-down AtlasTexture.
 static var _sprite_icon_cache: Dictionary = {}
 
 
@@ -329,8 +275,8 @@ static var _sprite_icon_cache: Dictionary = {}
 # THE ADVANCE CARET
 # ============================================================
 # Drawn rather than typed: Baloo 2 (like Chakra Petch before it) carries no U+25BC,
-# the same class of missing glyph as the seven the card text needs a system
-# fallback for. A triangle is three points; a font fallback is a dependency.
+# the same class of missing glyph as the seven the card text needs a system fallback
+# for.
 class AdvanceCaret extends Control:
 	var colour: Color = Color.WHITE:
 		set(value):
@@ -348,9 +294,7 @@ class AdvanceCaret extends Control:
 # ============================================================
 # THE PORTRAIT WELL
 # ============================================================
-# A filled circle behind the speaker's overworld sprite. A plain dark disc rather
-# than a cut-out: the sprites are already trimmed to their opaque pixels and vary
-# wildly in shape, so a mask would clip some of them and float others.
+# A filled circle behind the speaker's overworld sprite.
 class PortraitWell extends Control:
 	var fill: Color = Color(0.0, 0.0, 0.0, 0.42)
 
@@ -401,13 +345,10 @@ func configure(box_height: float = 138.0,
 	mat.shader = load(PANEL_SHADER)
 	_panel.material = mat
 	add_child(_panel)
-	# 2026-12-09 (user): frosted glass - the screen under the box, blurred, behind its fill.
 	FrostGlass.add_to(_panel, PANEL_CORNER_R, PANEL_SHADOW_PAD, true)
 
 	# -- Body text --------------------------------------------
-	# A plain Control marking out the usable text area. The label inside it is given
-	# an explicit rect by _place_body_label() on every set_body_text() - see the note
-	# there for why this is not a fit_content label in a centred VBox.
+	# A plain Control marking out the usable text area.
 	_text_box = Control.new()
 	_text_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_text_box)
@@ -418,8 +359,7 @@ func configure(box_height: float = 138.0,
 	label.fit_content    = false
 	label.mouse_filter   = Control.MOUSE_FILTER_IGNORE
 	# AFTER_SHAPING, not the default BEFORE_SHAPING: the line breaks are worked out from the full
-	# text and the reveal only trims what is drawn. With the default, each new letter re-wraps the
-	# paragraph and the words jump about as the message types itself.
+	# text and the reveal only trims what is drawn.
 	label.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 	_text_box.add_child(label)
 	# The typewriter is the only thing this node processes, and it arms itself in _start_typing().
@@ -441,10 +381,10 @@ func configure(box_height: float = 138.0,
 		add_child(_button_row)
 
 		yes_button = _make_button("Yes", "primary")
-		no_button  = _make_button("No",  "negative")   # ISSUE #292: was translucent, read as disabled
+		no_button  = _make_button("No",  "negative")
 		# The OK button is gone as a control but kept as a node, so the handful of
 		# callers that still connect to it do not have to guard. Never made visible.
-		ok_button  = _make_button("OK",  "primary")   # ISSUE #292: OK is a positive answer
+		ok_button  = _make_button("OK",  "primary")
 
 	# -- Pill / chip row --------------------------------------
 	# Added LAST so it draws over the panel's top edge, hiding the seam where the
@@ -457,9 +397,7 @@ func configure(box_height: float = 138.0,
 	_layout_panel()
 
 
-## The speaker flag. False (the default) is the character variant - spine, name
-## pill, left-aligned. True is the system variant - gradient border all round,
-## no pill, centred and larger. See the header.
+## The speaker flag.
 func set_system_variant(is_system: bool) -> void:
 	if _system_variant == is_system:
 		return
@@ -469,9 +407,7 @@ func set_system_variant(is_system: bool) -> void:
 		_right_chips = []
 		_name_text = ""
 		_name_sprite = ""
-		# The system box is the GAME talking, and the game has no voice. Clearing it
-		# here rather than at each call site is what keeps every in-match message,
-		# sign, TV and gift notice silent without any of them knowing the blip exists.
+		# The system box is the GAME talking, and the game has no voice.
 		set_voice("")
 	apply_theme(_theme_key)
 	if _body_text != "":
@@ -496,9 +432,7 @@ func _pad_side() -> float:
 	return SYS_PAD_X if _system_variant else PAD_X
 
 
-# The vertical space the Yes/No row takes INSIDE the box. Always zero: the buttons
-# straddle the bottom edge, half in and half out, so a Yes/No box has exactly the
-# same text area as a plain one and neither has to shrink its type to fit.
+# The vertical space the Yes/No row takes INSIDE the box.
 #
 # Kept as a function rather than deleted because the text area, the panel height
 # and the fitting loop all read it, and a box that DOES want to reserve room would
@@ -508,7 +442,7 @@ func _button_block_h() -> float:
 
 
 # Positions the panel, the text area, the buttons and the caret from the CURRENT
-# _panel_bottom / _panel_height. Run whenever any of those change.
+# _panel_bottom / _panel_height.
 func _layout_panel() -> void:
 	if _panel == null:
 		return
@@ -550,10 +484,9 @@ func _apply_panel_shader() -> void:
 
 
 # ── SIDE PANELS ──────────────────────────────────────────────
-# Anything docked against the box (the Pokémon action menu) is built from the SAME
-# panel - same fill, hairline, spine, glow and shadow, in the current speaker's colour -
-# so it reads as part of the box rather than a second widget. The rect is inflated by
-# PANEL_SHADOW_PAD on every side, exactly like the box's own: place it with that in mind.
+# Anything docked against the box (the Pokémon action menu) is built from the SAME panel -
+# same fill, hairline, spine, glow and shadow, in the current speaker's colour - so it
+# reads as part of the box rather than a second widget.
 
 ## A blank panel rect; size it, add it, then paint_side_panel() it.
 func make_side_panel() -> ColorRect:
@@ -563,7 +496,7 @@ func make_side_panel() -> ColorRect:
 	var mat := ShaderMaterial.new()
 	mat.shader = load(PANEL_SHADER)
 	rect.material = mat
-	FrostGlass.add_to(rect, PANEL_CORNER_R, PANEL_SHADOW_PAD, true)   # 2026-12-09 (user): frosted, like the box
+	FrostGlass.add_to(rect, PANEL_CORNER_R, PANEL_SHADOW_PAD, true)
 	return rect
 
 ## Paints `rect` (already sized, including the shadow pad) to match the box right now.
@@ -575,9 +508,6 @@ func paint_side_panel(rect: ColorRect) -> void:
 func ink_colour() -> Color:
 	return _ui().msgbox_col("ink")
 
-## True when the box is the pale Light style.
-func is_light() -> bool:
-	return _ui().msgbox_light()
 
 ## The speaker's own colour (the name pill's, the frame's).
 func speaker_colour() -> Color:
@@ -644,8 +574,7 @@ func _paint_panel(rect: ColorRect) -> void:
 		mat.set_shader_parameter("glow_col", glow)
 
 
-## Overrides how see-through the panel is (0..1). The match uses a more solid box so
-## the board does not show through the text.
+## Overrides how see-through the panel is (0..1).
 func set_fill_alpha(alpha: float) -> void:
 	_fill_alpha = alpha
 	_apply_panel_shader()
@@ -667,10 +596,8 @@ func set_panel_bottom(new_bottom: float) -> void:
 # MODE
 # ============================================================
 # "choices" - Yes/No buttons inside the box, which therefore grows to hold them,
-#             and NO caret: the caret means "press to continue" and would
-#             contradict a question.
-# "ok"      - no button at all. Dismissed by a click anywhere or by
-#             Space / Enter / Escape, and the caret says so.
+# and NO caret: the caret means "press to continue" and would contradict a
+# question.
 func set_mode(mode: String) -> void:
 	_mode = mode
 	ok_armed = true
@@ -680,13 +607,10 @@ func set_mode(mode: String) -> void:
 	if no_button  != null: no_button.visible  = wants_buttons
 	if ok_button  != null: ok_button.visible  = false
 	_set_caret_visible(not wants_buttons)
-	# ISSUE #460: a question always opens with YES highlighted, so A / Space answers it as before;
-	# Left / Right move the highlight (set_choice_cursor) and A then answers whichever is ringed.
 	set_choice_cursor(0 if wants_buttons else -1)
 
 
-## ISSUE #460: which Yes/No button the keyboard / pad answer goes to - 0 = Yes, 1 = No, -1 = none
-## (not a question). The chosen one wears the selection ring.
+## The chosen one wears the selection ring.
 var choice_cursor: int = -1
 
 func set_choice_cursor(index: int) -> void:
@@ -712,8 +636,7 @@ func set_choice_cursor(index: int) -> void:
 
 
 ## A small chip in the Yes/No buttons' place, for a question the player is NOT being
-## asked -- Hard Mode's beaten opponent shows "No rematches on Hard Mode" there. Call it
-## after set_mode("ok"); "" removes it.
+## asked -- Hard Mode's beaten opponent shows "No rematches on Hard Mode" there.
 func set_button_notice(text: String) -> void:
 	if _button_notice != null and is_instance_valid(_button_notice):
 		_button_notice.queue_free()
@@ -726,9 +649,8 @@ func set_button_notice(text: String) -> void:
 
 
 ## Shows or hides the advance caret WITHOUT changing the mode. set_mode() decides it for every
-## ordinary box; this is for the handful that are dismissed by something other than the player -
-## a timed phone call advances itself, so the caret would be promising an input that does nothing.
-## Call it AFTER set_mode(), which re-derives the caret from the mode.
+## ordinary box; this is for the handful that are dismissed by something other than the player - a
+## timed phone call advances itself, so the caret would be promising an input that does nothing.
 func show_advance_caret(shown: bool) -> void:
 	_set_caret_visible(shown)
 
@@ -750,8 +672,7 @@ func _set_caret_visible(shown: bool) -> void:
 		_caret_tween = null
 	if not shown:
 		return
-	# A Tween needs the node in the tree. The box is often configured before it is
-	# added to a scene, so the bob is armed again by _enter_tree() below.
+	# A Tween needs the node in the tree.
 	if not is_inside_tree():
 		return
 	# The one loop in this component, and it is an affordance rather than
@@ -772,9 +693,6 @@ func _make_button(text: String, variant: String) -> Button:
 	# so the text goes on BEFORE and the width AFTER.
 	btn.text = text
 	UIKit.style_button(btn, variant)
-	# Normal case on the box's own buttons ("Yes" / "No", 2026-12-04), to match the
-	# pills - style_button upper-cases every button, so the text goes back on after.
-	# restyle_buttons() keeps whatever text a button already has, so it stays.
 	btn.text = text
 	btn.custom_minimum_size = Vector2(BUTTON_MIN_W, BUTTON_H)
 	btn.visible = false
@@ -782,8 +700,7 @@ func _make_button(text: String, variant: String) -> Button:
 	return btn
 
 
-# A ColorRect carrying its own chip-shader instance. Every rect needs its own
-# material - the uniforms are per-rect (size, colours, falloff).
+# A ColorRect carrying its own chip-shader instance.
 func _make_chip_rect() -> ColorRect:
 	var rect := ColorRect.new()
 	var mat := ShaderMaterial.new()
@@ -812,13 +729,10 @@ func _apply_chip_shader(rect: ColorRect, col_l: Color, col_r: Color, fill: Color
 # THEMING
 # ============================================================
 # Called on every show() with the CURRENT speaker's colour, so one box can be
-# recoloured for each actor in turn without being rebuilt. Pass the actor's
-# message_colour; "" (nobody is speaking - an interactable) falls back to the
-# default theme rather than leaving the last speaker's colour on screen.
+# recoloured for each actor in turn without being rebuilt.
 func apply_theme(theme_key: String = "") -> void:
 	if not MessageBoxTheme.has_theme(theme_key):
-		# "" is the legitimate no-speaker case. Anything else is a typo in the
-		# data - same visual fallback, but say so rather than swallowing it.
+		# "" is the legitimate no-speaker case.
 		if theme_key != "":
 			push_warning("DynamicMessageBox: unknown message_colour '%s'" % theme_key)
 		theme_key = MessageBoxTheme.DEFAULT_THEME
@@ -831,12 +745,9 @@ func apply_theme(theme_key: String = "") -> void:
 	_rebuild_chips()
 
 
-# The no-speaker look. Used by any box that is the GAME talking rather than a
-# person: the "You received X" gift notice, signs, the TV, the bed.
+# The no-speaker look.
 #
-# That is the SYSTEM variant - the same box every in-match message uses. It used to
-# be a grey character box, which said "somebody colourless is speaking" rather than
-# "nobody is".
+# That is the SYSTEM variant - the same box every in-match message uses.
 func show_as_plain() -> void:
 	_chips = []
 	_right_chips = []
@@ -854,9 +765,7 @@ func show_as_plain() -> void:
 # NAME PILL AND CHIPS
 # ============================================================
 
-## The speaker's name and portrait. `sprite` is an overworld sprite-sheet name;
-## its idle-down frame is cropped to its opaque pixels and dropped in the well.
-## Pass "" for both to remove the pill.
+## The speaker's name and portrait.
 func set_name_pill(display_name: String, sprite: String = "") -> void:
 	# "Ellie 3" reads "Ellie": the number only tells repeat encounters apart.
 	_name_text = GameState.battle_display_name(display_name) if display_name != "" else ""
@@ -864,8 +773,7 @@ func set_name_pill(display_name: String, sprite: String = "") -> void:
 	_rebuild_chips()
 
 
-## Arms the dialogue blip for one speaker. `sprite` is the same overworld sprite-sheet
-## name set_name_pill() takes, and "" disarms it — the box is then silent.
+## Arms the dialogue blip for one speaker.
 ##
 ## Call it wherever a PERSON is speaking: an overworld NPC or opponent, a cutscene
 ## actor, a phone caller, the beaten opponent's closing line. Do NOT call it for the
@@ -873,7 +781,7 @@ func set_name_pill(display_name: String, sprite: String = "") -> void:
 ## TV, gift notices and every in-match message tick along in silence.
 ##
 ## The pitch and cadence come from Speech_Voice.gd, which reads them out of
-## speech_voices.json. Resolved once, here, rather than per letter.
+## speech_voices.json.
 func set_voice(sprite: String) -> void:
 	_voice_sprite = sprite
 	if sprite == "":
@@ -888,9 +796,7 @@ func set_chips(chips: Array) -> void:
 	_rebuild_chips()
 
 
-## The right-hand end of the same row. Same entry format as set_chips(); the last
-## entry ends flush with the box's right inset. Currently one chip - the vendor's
-## cash readout - which is drawn as the gold pill rather than from the colour ramp.
+## The right-hand end of the same row.
 func set_right_chips(chips: Array) -> void:
 	_right_chips = chips
 	_rebuild_chips()
@@ -923,14 +829,10 @@ func _rebuild_chips() -> void:
 	var pill_top := panel_top - PILL_RISE
 	var pill_h := PORTRAIT_D + PILL_PAD * 2.0
 
-	# Everything on this row is the SAME PILL: a dark circular well holding an
-	# icon, then a label. The name pill's icon is the speaker's overworld portrait,
-	# the deck pill's is a card and the prize pill's is a trophy - but the shape,
-	# the well, the type and the padding are identical, so the row reads as one
-	# object rather than three unrelated widgets at three sizes.
+	# Everything on this row is the SAME PILL: a dark circular well holding an icon,
+	# then a label.
 	var entries: Array = []
 	if _name_text != "":
-		# Normal case (2026-12-04) - the pills used to shout in capitals.
 		entries.append({ "text": _name_text, "sprite": _name_sprite })
 	for c in _chips:
 		entries.append(c)
@@ -940,8 +842,7 @@ func _rebuild_chips() -> void:
 	if cash_w > 0.0:
 		right_limit -= PILL_GAP
 
-	# Shrink the shared font if the row would run into the cash pill. One size for
-	# the whole row - a name that has to shrink takes its chips with it.
+	# Shrink the shared font if the row would run into the cash pill.
 	var font_size := PILL_FONT_SIZE
 	var measured: Array = []
 	var x := _box_l() + PILL_INSET_L
@@ -964,9 +865,6 @@ func _rebuild_chips() -> void:
 
 
 # One pill: the coloured capsule, the dark well, the icon inside it and the label.
-# `ramp_i` is its position along the speaker's colour ramp - 0 is the name, which
-# is the speaker's own colour, and every chip after it steps one notch, exactly as
-# the chips have always been coloured.
 func _build_pill(m: Dictionary, ramp_i: int, ramp_len: int, x: float,
 				 top: float, h: float, font_size: int) -> void:
 	var own := MessageBoxTheme.chip_color(_theme_key, ramp_i)
@@ -983,9 +881,7 @@ func _build_pill(m: Dictionary, ramp_i: int, ramp_len: int, x: float,
 	_chip_row.add_child(pill)
 	_apply_chip_shader(pill, col_l, col_r, col_l, h * 0.5)
 
-	# The well. A plain dark disc rather than a mask: the icons are trimmed to
-	# their opaque pixels and vary wildly in shape, so a mask would clip some of
-	# them and leave others floating.
+	# The well.
 	var well := PortraitWell.new()
 	well.fill = PORTRAIT_WELL_BG
 	well.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1061,8 +957,7 @@ func _measure_pills(entries: Array, font_size: int) -> Array:
 
 
 # The right-hand pills: normally just the vendor's cash, plus the Fish Coin pill to
-# its LEFT at the Fish Shop. Entries are laid out left to right in array order, the
-# last one flush with the box's right inset; an entry with no text is skipped.
+# its LEFT at the Fish Shop.
 func _right_entries() -> Array:
 	var out: Array = []
 	for entry in _right_chips:
@@ -1094,7 +989,6 @@ func _measure_right_pill(entry: Dictionary) -> float:
 
 
 # Measured separately from the build so the pill row knows where it has to stop.
-# The whole right-hand group, gaps included.
 func _measure_cash_pill() -> float:
 	var entries := _right_entries()
 	var total := 0.0
@@ -1105,9 +999,7 @@ func _measure_cash_pill() -> float:
 	return total
 
 
-# The shop's money readout. Gold rather than a ramp colour on purpose - money is
-# neither the speaker nor the UI, and it is the one figure on the box the player
-# is looking for rather than reading.
+# The shop's money readout.
 func _build_cash_pill(x: float, top: float, h: float) -> void:
 	for entry in _right_entries():
 		var w := _measure_right_pill(entry)
@@ -1170,8 +1062,7 @@ func _resolve_icon(entry: Dictionary) -> Texture2D:
 # ============================================================
 # Takes the idle-down frame (grid cell 0,0 of the 4x4 sheet - see
 # SpriteSheetLoader.FRAME_MAP) and trims it to its opaque pixels, so a portrait is
-# the character and not the transparent padding around them. Without the trim
-# every icon would render small and off-centre inside its 64x64 cell.
+# the character and not the transparent padding around them.
 static func sprite_icon(sprite_name: String) -> Texture2D:
 	if _sprite_icon_cache.has(sprite_name):
 		return _sprite_icon_cache[sprite_name]
@@ -1232,10 +1123,9 @@ static func sprite_icon(sprite_name: String) -> Texture2D:
 # DIALOGUE TOKENS
 # ============================================================
 # Authored dialogue may carry tokens that only resolve at the moment the line is
-# shown. They are substituted HERE, in the one funnel every message in the game
-# passes through, so no caller and no map script has to know they exist:
+# shown.
 #
-#     "Good [TIME]! How's it going [NAME]?"  ->  "Good Morning! How's it going Olly?"
+# "Good [TIME]!
 #
 # Write them in the `says` blocks of NPC_and_Opponent_Data/Characters/*.json.
 #
@@ -1252,15 +1142,12 @@ static func sprite_icon(sprite_name: String) -> Texture2D:
 #   2. An UNKNOWN token is left exactly as written. A typo must show up as a
 #      visible "[TIEM]" in game, never as a blanked-out line of dialogue.
 #
-# Adding a token is one entry in _resolve_tokens(). Keep the list short - every
-# token is another thing the writer has to remember.
+# Adding a token is one entry in _resolve_tokens().
 const TOKEN_TIME_UPPER := "[TIME]"
 const TOKEN_TIME_LOWER := "[time]"
 const TOKEN_NAME       := "[NAME]"
 
-## Replaces every known dialogue token in `text`. Unknown tokens pass through
-## untouched. Each lookup is skipped entirely unless its token is present, so a
-## line with no tokens costs one `contains()` per token and no file I/O.
+## Replaces every known dialogue token in `text`.
 func _resolve_tokens(text: String) -> String:
 	if not text.contains("["):
 		return text
@@ -1285,16 +1172,13 @@ func _resolve_tokens(text: String) -> String:
 
 
 ## `retype` is false only for the internal re-layout paths (a variant switch, a panel move), which
-## re-run this with the text that is already on screen. Restarting the typewriter there would rewind
-## a message the player is half-way through reading.
+## re-run this with the text that is already on screen.
 func set_body_text(text: String, max_font_size: int = -1, retype: bool = true) -> void:
 	# Dialogue tokens ([TIME], [NAME]) resolve here, before anything measures or
-	# parses the string - see _resolve_tokens() above. The RESOLVED text is what
-	# gets cached, so a relayout never re-substitutes.
+	# parses the string - see _resolve_tokens() above.
 	text = _resolve_tokens(text)
-	# ISSUE #553: card names are upper-cased into messages ("VULPIX δ" -> "VULPIX Δ"), and the
-	# capital Δ is a plain triangle in Chakra Petch. No card text uses a capital delta, so put the
-	# Delta Species δ back (the system font fallback draws it).
+	# No card text uses a capital delta, so put the Delta Species δ back (the system font fallback
+	# draws it).
 	if text.contains("Δ"):
 		text = text.replace("Δ", "δ")
 	_body_text = text
@@ -1307,9 +1191,7 @@ func set_body_text(text: String, max_font_size: int = -1, retype: bool = true) -
 	_panel_height = float(measured["height"])
 	_apply_body_font(size)
 
-	# The system variant centres its text. Doing it here rather than asking the
-	# callers keeps "which variant centres" in one place; an existing [center] tag
-	# from a caller is harmless inside it.
+	# The system variant centres its text.
 	label.text = ("[center]%s[/center]" % text) if _system_variant else text
 
 	_layout_panel()
@@ -1323,8 +1205,7 @@ func set_body_text(text: String, max_font_size: int = -1, retype: bool = true) -
 
 ## How tall the panel would be for this text, and at what font size, worked out without touching
 ## anything on screen. set_body_text() lays out from this, and PhoneCall asks it AHEAD of the call
-## so it can park the phone a fixed distance above the tallest box the call will ever show. One
-## copy of the sizing rule, so the two can never disagree.
+## so it can park the phone a fixed distance above the tallest box the call will ever show.
 ##
 ## `text` must already have had its tokens resolved - set_body_text() does that before it calls in.
 func _measure_for(text: String, max_font_size: int) -> Dictionary:
@@ -1354,8 +1235,7 @@ func _measure_for(text: String, max_font_size: int) -> Dictionary:
 	}
 
 
-## The height this text WOULD make the panel, without showing it. The box's top edge is
-## PANEL_BOTTOM_Y minus this, which is what anything positioning itself above the box needs.
+## The height this text WOULD make the panel, without showing it.
 func measure_panel_height(text: String, max_font_size: int = -1) -> float:
 	return float(_measure_for(_resolve_tokens(text), max_font_size)["height"])
 
@@ -1364,17 +1244,14 @@ func measure_panel_height(text: String, max_font_size: int = -1) -> float:
 # TYPEWRITER
 # ============================================================
 
-## Begins revealing the current body text one letter at a time. Called by every set_body_text(),
-## which is the single funnel every message in the game goes through - overworld, NPC, opponent,
-## system and in-match alike.
+## Begins revealing the current body text one letter at a time.
 func _start_typing() -> void:
 	if label == null:
 		return
 	_type_total = label.get_total_character_count()
 	_type_progress = 0.0
 	# The blip counter restarts with the line rather than carrying over, so the first
-	# letter of every message ticks. A message that opens on silence reads as a
-	# dropped sound, not as a pause.
+	# letter of every message ticks.
 	_blip_countdown = 0.0
 	_blip_last_time = 0.0
 	_build_pauses()
@@ -1389,8 +1266,7 @@ func _start_typing() -> void:
 	set_process(true)
 
 
-## A re-layout with the same text. The character COUNT can change (a variant switch re-wraps the
-## bbcode), so the cap is re-read, but the progress is kept exactly where it was.
+## A re-layout with the same text.
 func _preserve_typing() -> void:
 	if label == null:
 		return
@@ -1412,9 +1288,7 @@ func _build_pauses() -> void:
 	_pause_at.clear()
 	_pause_scale.clear()
 	# Only SPEECH pauses for breath: a box with a speaker's name pill (NPCs, opponents,
-	# shopkeepers, cutscene characters, phone callers, the outro's closing line). The game's
-	# own voice -- system boxes, signs, gift notices, every in-match message -- types straight
-	# through.
+	# shopkeepers, cutscene characters, phone callers, the outro's closing line).
 	if _system_variant or _name_text == "":
 		return
 	var parsed := label.get_parsed_text()
@@ -1458,8 +1332,7 @@ func _process(delta: float) -> void:
 	if delay <= 0.0:
 		finish_typing()
 		return
-	# Holding on a punctuation beat. Any time left over from the frame that ends it carries straight
-	# into the letters, so the pause costs exactly its length.
+	# Holding on a punctuation beat.
 	if _pause_left > 0.0:
 		_pause_left -= delta
 		if _pause_left > 0.0:
@@ -1483,8 +1356,6 @@ func _process(delta: float) -> void:
 
 
 ## Counts `letters` off the blip cadence and plays the sample each time it runs out.
-## Counting letters rather than seconds is what makes the tick follow the player's
-## Animation-speed option for free — faster text, faster blips.
 ##
 ## Silent unless set_voice() has armed a speaker, which is how every system box,
 ## in-match message, sign and TV stays quiet without its caller doing anything.
@@ -1511,14 +1382,12 @@ func _tick_blip(letters: int) -> void:
 		sound.play_speech_blip(_voice_pitch)
 
 
-## True while letters are still landing. The advance handlers ask this so the first click or key
-## press finishes the line instead of dismissing a message that has not been read yet.
+## True while letters are still landing.
 func is_typing() -> bool:
 	return _typing
 
 
-## True while the reveal is holding on a punctuation beat. Still is_typing() (a click finishes the
-## line), but nothing is being said - the phone call closes the caller's mouth on this.
+## True while the reveal is holding on a punctuation beat.
 func is_pausing() -> bool:
 	return _typing and _pause_left > 0.0
 
@@ -1532,9 +1401,8 @@ func finish_typing() -> void:
 		label.visible_characters = -1
 
 
-## The one call an advance handler needs: if the box is still typing, finish the line and report
-## that the input was spent on that. Returns false when there was nothing to skip, in which case the
-## caller carries on and dismisses the box as it always did.
+## The one call an advance handler needs: if the box is still typing, finish the line and report that
+## the input was spent on that.
 func advance_consumed() -> bool:
 	if visible and _typing:
 		finish_typing()
@@ -1542,9 +1410,7 @@ func advance_consumed() -> bool:
 	return false
 
 
-## Seconds per letter. Read fresh every frame so a change in Options applies to a live box, and
-## reached through the main loop rather than the GameState identifier for the same reason _ui() is -
-## a box is routinely configured before it is in the tree.
+## Seconds per letter.
 func _letter_delay() -> float:
 	var loop := Engine.get_main_loop()
 	if loop == null:
@@ -1581,10 +1447,7 @@ func _apply_body_font(size: int) -> void:
 	label.add_theme_constant_override("line_separation", _line_gap(size))
 
 
-# Extra leading needed to hit the variant's line-height ratio. Baloo 2 (trimmed to 1.25em) packs
-# its lines tighter than 1.5, so this is the DIFFERENCE rather than the whole
-# value - and _measured_text_height() adds the same figure per gap, which is what
-# keeps the vertical centring honest.
+# Extra leading needed to hit the variant's line-height ratio.
 func _line_gap(size: int) -> int:
 	var ratio: float = SYS_LINE_HEIGHT if _system_variant else BODY_LINE_HEIGHT
 	var natural: float = _ui().font_card("body").get_height(size)
@@ -1597,11 +1460,11 @@ func _strip_bbcode(text: String) -> String:
 	return RegEx.create_from_string("\\[[^\\]]*\\]").sub(text, "", true)
 
 
-# Centre the body text vertically by MEASURING it and placing the label, rather
-# than leaving it to RichTextLabel.fit_content inside a centred VBox. fit_content's
-# content height is recomputed lazily, so on the frame a box is shown it still
-# reads ~0: a VBox then centres a zero-height label and the text hangs DOWN from
-# the middle of the panel. One deterministic measurement avoids that.
+# Centre the body text vertically by MEASURING it and placing the label, rather than
+# leaving it to RichTextLabel.fit_content inside a centred VBox. fit_content's
+# content height is recomputed lazily, so on the frame a box is shown it still reads
+# ~0: a VBox then centres a zero-height label and the text hangs DOWN from the
+# middle of the panel.
 func _place_body_label(plain: String, size: int) -> void:
 	if _text_box == null or label == null:
 		return
@@ -1631,25 +1494,19 @@ func _measured_text_height(plain: String, wrap_w: float, size: int) -> float:
 # ============================================================
 
 
-
 # NOT get_node("/root/UITheme"): configure() runs BEFORE the box is added to a
-# scene, and a node outside the tree cannot resolve an absolute path. Reached
-# through the main loop instead, exactly as UIKit does.
+# scene, and a node outside the tree cannot resolve an absolute path.
 func _ui() -> Node:
 	return Engine.get_main_loop().get_root().get_node_or_null("/root/UITheme")
 
 
-# The caret's bob is a Tween, and a Tween needs the node in the tree. Boxes are
-# routinely configured and put into "ok" mode before being added to a scene, so
-# the bob is armed here rather than only at set_mode() time.
+# The caret's bob is a Tween, and a Tween needs the node in the tree.
 func _enter_tree() -> void:
 	if _caret != null and _caret.visible:
 		_set_caret_visible(true)
 
 
-# The advance caret is the speaker's colour on a character box. On a system box
-# there is no speaker, so it takes the UI accent - which is also exactly what the
-# in-match "match" theme's base colour already is, so nothing in a match changes.
+# The advance caret is the speaker's colour on a character box.
 func _caret_colour() -> Color:
 	if _system_variant:
 		return _ui().col("accent")

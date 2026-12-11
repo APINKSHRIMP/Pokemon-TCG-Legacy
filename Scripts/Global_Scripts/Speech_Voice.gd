@@ -10,18 +10,11 @@ class_name SpeechVoice
 # -- WHY THE SPRITE IS THE KEY --------------------------------
 # A voice belongs to the ARCHETYPE, not to the placement. "Biker1".."Biker4" in
 # All_NPC_Constant_Data.json are four entries pointing at one sprite, and they
-# must not be four different voices by accident. The overworld sprite name is
-# also the only identifier all three speaking paths share — overworld NPCs and
-# opponents (MapManager), phone callers (PhoneCall) and the post-match line
-# (Match_End_Outro) every one of them already passes a sprite into the name
-# pill — so keying on it means no schema change to the 237 NPC entries, the
-# opponent files or the N/M character editor, and a newly placed character that
-# reuses an existing sprite is voiced the moment it is placed.
+# must not be four different voices by accident.
 #
 # -- THE TABLE ------------------------------------------------
 # Scripts do not own the numbers; NPC_and_Opponent_Data/speech_voices.json does,
 # so the voices can be tuned by hand during a play test without touching code.
-# Each row is one sprite BASE name:
 #
 #     "Biker": { "pitch": 0.74, "rate": 0.88 }
 #
@@ -33,33 +26,27 @@ class_name SpeechVoice
 #          option — only how often the sample retriggers as it does.
 #
 # -- RESOLVING A SPRITE ---------------------------------------
-# The sprite folder holds 1,249 files but only ~318 distinct archetypes: the
-# rest are numbered alternates (Beauty5) and second walk frames (NPCMan_2). Both
-# suffixes are stripped on the way in, so one row covers every variant of a
-# character and only genuinely new archetypes need a new row. Anything still
-# unmatched falls back on its _F/_M suffix, then on the neutral default, so an
-# unlisted sprite is never silent and never wrong-sounding by much.
+# The sprite folder holds 1,249 files but only ~318 distinct archetypes: the rest
+# are numbered alternates (Beauty5) and second walk frames (NPCMan_2). Anything
+# still unmatched falls back on its _F/_M suffix, then on the neutral default, so
+# an unlisted sprite is never silent and never wrong-sounding by much.
 # ============================================================
 
 const VOICE_DATA_PATH := "res://NPC_and_Opponent_Data/speech_voices.json"
 
-# The voice a sprite that matches nothing at all gets. Overridden by the
-# "defaults" block in the JSON; these are the last resort if the file is missing.
+# The voice a sprite that matches nothing at all gets.
 const FALLBACK_NEUTRAL := { "pitch": 1.0, "rate": 1.0 }
 
-# Guard rails on hand-edited data. A pitch of 0 would stop the sample dead and a
-# rate of 0 would divide by zero in the cadence, so both are clamped on load
-# rather than trusted.
+# Guard rails on hand-edited data.
 const PITCH_MIN := 0.4
 const PITCH_MAX := 2.2
 const RATE_MIN  := 0.3
 const RATE_MAX  := 2.5
 
-# Parsed once per run. The table is small and every message box asks for a voice,
-# so it is not worth re-reading the file per conversation.
+# Parsed once per run.
 static var _voices: Dictionary = {}
 static var _defaults: Dictionary = {}
-# Name PREFIX -> the voices key to use. Longest prefix wins. See _ensure_loaded().
+# Name PREFIX -> the voices key to use.
 static var _aliases: Dictionary = {}
 static var _loaded: bool = false
 
@@ -107,11 +94,7 @@ static func _sanitise(row) -> Dictionary:
 
 
 ## Strips the two variant suffixes the sprite folder uses, so every alternate of a
-## character resolves to the one row that names it. "_2" (a second walk frame or a
-## costume swap) comes off first, then trailing digits ("Beauty5" -> "Beauty",
-## "AceTrainer_F3" -> "AceTrainer_F"). A name that is ONLY digits after the prefix
-## — "NPC27" — keeps them: those are distinct characters, not variants, and they
-## have their own rows.
+## character resolves to the one row that names it.
 static func _base_name(sprite: String) -> String:
 	var name := sprite
 	var underscore := name.rfind("_")
@@ -142,17 +125,12 @@ static func for_sprite(sprite: String) -> Dictionary:
 	if _voices.has(base):
 		return _voices[base]
 
-	# NOT every sprite a speaker carries is an overworld sprite. A phone call names a
-	# TALKING-HEAD costume ("Rival_Ellie_Call_Dress_Clutch_Happy_2") and a handful of
-	# in-battle sprites are named differently from their overworld twin, so those names
-	# resolve through a prefix alias instead - one alias row covers every costume,
-	# expression and mouth frame a character will ever have.
+	# NOT every sprite a speaker carries is an overworld sprite.
 	var alias := _alias_for(sprite)
 	if alias != "":
 		return _voices[alias]
 
-	# Nothing named this character. The suffix is the last real information in the
-	# name, and it is the one thing worth guessing from.
+	# Nothing named this character.
 	if base.ends_with("_F") or base.ends_with("Girl") or base.ends_with("Lady"):
 		return _default_row("F")
 	if base.ends_with("_M") or base.ends_with("Boy") or base.ends_with("Man"):
@@ -160,8 +138,7 @@ static func for_sprite(sprite: String) -> Dictionary:
 	return _default_row("neutral")
 
 
-## The longest alias prefix this name starts with, or "" for none. Longest wins so a
-## specific costume can override the character it belongs to.
+## The longest alias prefix this name starts with, or "" for none.
 static func _alias_for(sprite: String) -> String:
 	var best := ""
 	for prefix in _aliases:
@@ -176,8 +153,7 @@ static func _default_row(key: String) -> Dictionary:
 	return FALLBACK_NEUTRAL.duplicate()
 
 
-## Drops the parsed table so the next lookup re-reads the file. For tuning the
-## numbers with the game running; nothing in normal play needs it.
+## Drops the parsed table so the next lookup re-reads the file.
 static func reload() -> void:
 	_loaded = false
 	_voices = {}

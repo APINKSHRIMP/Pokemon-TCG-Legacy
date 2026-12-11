@@ -1,16 +1,9 @@
 extends CanvasLayer
 
-## The in-match ATTACK ANIMATION TESTER. DEL during a match (debug builds only -- the match's own
-## _input opens it behind DebugMode.is_enabled()).
+## The in-match ATTACK ANIMATION TESTER.
 ##
 ## Pick any attack in the game (or any animation of the Gen 9 Move Animation Project pack, or a Special Condition)
 ## and press PLAY.
-## OLD vs NEW (2026-12-05): every attack also has its OLD (pre-Gen 9 Mystery Dungeon) animation. "Play NEW" /
-## "Play OLD" play either, and "Use OLD in game" swaps the attack to its old one (Attack_VFX.set_swapped ->
-## Attack_Animation_Data/attack_anim_swaps.json); the "Swapped" tab lists them, "Old anims" every old recipe.
-## When playing:
-## the tester hides, the animation plays from your Active to the opponent's, then back the other way,
-## and the tester comes back with the same row selected. Nothing in the match changes.
 ##
 ##   type to search    Enter / double-click = PLAY    DEL / Escape = close
 

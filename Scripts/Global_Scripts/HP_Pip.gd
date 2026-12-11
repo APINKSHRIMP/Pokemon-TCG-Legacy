@@ -1,6 +1,5 @@
 class_name HPPip
 extends Panel
-## 2026-12-04: one HP / damage-counter circle (UIKit.make_damage_counters / paint_hp_block).
 ##
 ## Drawn with draw_circle rather than a rounded StyleBoxFlat: a StyleBoxFlat overlaps its own pieces, so a
 ## TRANSLUCENT fill (the "glass" HP circle) showed a darker seam down the middle.

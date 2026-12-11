@@ -3,25 +3,16 @@ extends CanvasLayer
 # ============================================================
 # TUTORIAL GUIDE -- "this one": a gold glow + a small arrow on whatever the tutorial wants pressed
 # ============================================================
-# 2026-11-12 (user): every time Olly's newby tutorial tells the player to do something, the
-# thing to press -- the hand card, the Pokémon it goes on, the attack row, Retreat, End Turn,
-# Done -- glows gold and slowly grows and shrinks. Mouse, keyboard and pad alike (it is drawn
-# whatever the device).
+# Mouse, keyboard and pad alike (it is drawn whatever the device).
 #
-# 2026-11-12 (user): deliberately NOT the cursor's gradient ring -- the two were too alike to
-# tell apart. The guide is a warm gold glow that breathes slowly, plus one small rounded
-# chevron that bobs over the FIRST target (the thing to press first).
+# The guide is a warm gold glow that breathes slowly, plus one small rounded chevron that bobs
+# over the FIRST target (the thing to press first).
 #
-# Preloaded (no class_name). Tutorial_Director makes one in newby mode and this asks it,
-# EVERY FRAME, what to show (director.guide_targets()). Nothing is cached, so a board redraw,
-# a hand opening or a selection screen appearing is simply picked up on the next frame.
+# Preloaded (no class_name).
 #
 # Each target is {"node": Control, "kind": "card" | "button" | "zone", "pulse": float}.
-# A "zone" (the empty Bench) glows but is not pulsed. A node something else is already
-# pulsing (Board_Nav's cursor, a selected card) keeps that pulse and only gets the glow.
 # ============================================================
 
-# TWEAKABLE
 const LAYER := 95                 # over the board, under Hand_Drag (96, the dragged card) and Board_Nav (97)
 const PULSE_SCALE := 1.07         # how big a highlighted card / button grows (a selected card is 1.03)
 const PULSE_PERIOD := 2.2         # seconds for one slow grow-and-shrink (glow and arrow ride the same beat)
@@ -31,7 +22,7 @@ const FADE_IN := 0.35             # seconds for the glow / arrow to fade in when
 
 const GLOW_PAD := 30.0            # px of halo room outside the target's edge (was 22)
 const GLOW_LINE_PX := 2.5         # the gold outline's thickness
-const GLOW_LINE_ALPHA := 0.3      # 2026-11-12 (user): the outline is only a hint now (was ~1.0)...
+const GLOW_LINE_ALPHA := 0.3
 const GLOW_HALO_ALPHA := 1.0      # ...and the halo itself carries the highlight (was 0.9, narrower)
 const GLOW_SPREAD := 0.45         # halo falloff, as a share of GLOW_PAD (higher = wider, softer)
 const GLOW_COLOR := Color(1.0, 0.74, 0.18)      # the halo: warm gold
@@ -119,7 +110,7 @@ func _process(delta: float) -> void:
 		if kind == "zone" and (r.size.x < MIN_ZONE_PX or r.size.y < MIN_ZONE_PX):
 			continue
 		# This layer sits over the message box, so a glow under the box would draw across
-		# its text. It waits until the box closes; the pulse carries on.
+		# its text.
 		if msg_rect.has_area() and r.intersects(msg_rect):
 			continue
 		var radius: float = float(UITheme.m("corner_radius")) if kind == "button" else CORNER_CARD
@@ -128,7 +119,6 @@ func _process(delta: float) -> void:
 		if not arrow_rect.has_area():
 			arrow_rect = r   # the first target is the thing to press first
 
-	# Anything no longer highlighted goes back to its own size.
 	for n in _scaled:
 		if not still_scaled.has(n) and is_instance_valid(n):
 			(n as Control).scale = Vector2.ONE
@@ -180,7 +170,7 @@ func _place_glow(g: ColorRect, r: Rect2, radius: float, beat: float) -> void:
 
 # ── The arrow ────────────────────────────────────────────────────────────────
 # A small rounded chevron over the target, pointing at it (under it, pointing up, when there
-# is no room above). It drifts a few px towards the target and back on the same slow beat.
+# is no room above).
 
 func _place_arrow(r: Rect2, beat: float, fade: float) -> void:
 	if not r.has_area():

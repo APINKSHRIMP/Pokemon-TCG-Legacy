@@ -7,12 +7,10 @@ extends Node2D
 ##
 ## Drawn with _draw() for the same reason PixelBurst is -- the look is a handful of
 ## crisp circles a pixel or two across, and "stop at this exact height and pop" is not
-## something a particle system says nicely. Fired at the mouth's GLOBAL position with
-## the water's surface height, so the bubbles rise in the world rather than following
-## the fish that let them go.
+## something a particle system says nicely.
 
 # ---- tweakables -------------------------------------------------------------
-## World pixels a second a bubble rises. Slow: they are meant to drift, not shoot up.
+## World pixels a second a bubble rises.
 const RISE_SPEED_MIN := 9.0
 const RISE_SPEED_MAX := 16.0
 ## Side-to-side wander on the way up (world px either way, and how fast it weaves).
@@ -42,14 +40,9 @@ var _bubbles: Array = []
 
 
 ## `global_pos` is the mouth, `surface_y` the GLOBAL y of the top of the water.
-## `size` scales the bubbles with the fish that blew them.
 ##
 ## `parent` is the fish's OWN PARENT, never the fish: the bubbles have to stay where they
-## were let go of, and a child would be towed along. `top_level` would do that too and was
-## what this used at first -- but a top_level CanvasItem is re-parented to the canvas in
-## the renderer, which takes it out of the scene tree's draw order and floats it over the
-## tank's glass. Being a plain sibling of the fish is what keeps the two together; the
-## caller slots it in at the fish's own index (PokemonFishTank._process_bubbles).
+## were let go of, and a child would be towed along.
 static func fire(parent: Node, global_pos: Vector2, surface_y: float, count: int = 3,
 		size: float = 1.0) -> FishBubbles:
 	var node := FishBubbles.new()

@@ -51,14 +51,9 @@ func _ready() -> void:
 	await _load_sprites()
 
 
-# ISSUE #211: the PTCG main-menu theme that used to play in the Gym Plaza. The two
-# swapped: the plaza now shares the Gym Challenge Hall track it adjoins.
+# The two swapped: the plaza now shares the Gym Challenge Hall track it adjoins.
 #
-# Routed through SoundManagerScript rather than a local player ON PURPOSE. The
-# splash starts this same track the moment its menu buttons appear, and play_bgm()
-# no-ops when the requested path is already playing — so pressing New Game there
-# carries the music across the scene change unbroken. A local AudioStreamPlayer
-# would restart it from the top and make the transition audible.
+# Routed through SoundManagerScript rather than a local player ON PURPOSE.
 func _play_bgm() -> void:
 	SoundManagerScript.play_bgm(SoundManagerScript.BGM_STARTING_MENU)
 
@@ -78,11 +73,9 @@ func _fade_in() -> void:
 
 # ─── UI construction ─────────────────────────────────────────────────────────
 #
-# ISSUE #193: THIS SCREEN IS CONVERTED NOW. It had the new buttons, boxes and font
-# but was still drawing the pre-overhaul chrome — the blue/black scrolling borders
-# and the light background — because it was the one screen that never went through
-# UIKit.convert_legacy_screen(). It does now, which frees the scene's BACKGROUND
-# node and lays in the field plus both gradient bars.
+# It had the new buttons, boxes and font but was still drawing the pre-overhaul
+# chrome — the blue/black scrolling borders and the light background — because it
+# was the one screen that never went through UIKit.convert_legacy_screen().
 #
 # Layout (1920x1080, centred on x=960), inside the 92..988 content band:
 #   Name box   x=660  w=600   y=132
@@ -99,12 +92,10 @@ const SAVE_BTN_W    := 420.0
 const FIELD_FONT    := 30
 
 func _build_ui() -> void:
-	# ISSUE #193: the chrome. Must run FIRST — it frees BACKGROUND and forces the
-	# 40x40 scene root to full-rect, which everything below is positioned against.
+	# Must run FIRST — it frees BACKGROUND and forces the 40x40 scene root to full-
+	# rect, which everything below is positioned against.
 	var bars := UIKit.convert_legacy_screen(self, "New trainer")
 
-	# ISSUE #438: the per-page prompt IS the centre header now; the old corner
-	# chip ("Choose your name, birthday and look") was redundant and is gone.
 	_header_label = bars["header"].centre.get_child(0) as Label
 	_set_header_text(HEADER_TEXT[0])
 
@@ -118,9 +109,7 @@ func _build_ui() -> void:
 	_dob_box = _make_field("Birthday  DD / MM", 5, DOB_W, DOB_Y, FIELD_FONT - 2)
 
 	# Both boxes are typed through the on-screen keyboard (keyboard, mouse, touch or
-	# pad). The birthday uses its digit pad: the player enters four digits and the
-	# "/" is put in for them. Done on the name moves straight on to the birthday,
-	# and Done on the birthday puts the cursor on the sprite grid.
+	# pad).
 	OnScreenKeyboard.attach(_name_box, _name_kb_opts())
 	OnScreenKeyboard.attach(_dob_box, _dob_kb_opts())
 
@@ -148,8 +137,7 @@ func _build_ui() -> void:
 
 	# ── Footer buttons ───────────────────────────────────────
 	# On the footer bar, and CHILDREN of it: a sibling floated over a chrome bar is
-	# one z-order slip from invisible. Back is hidden on the first page; Next reads
-	# "Start New Game" on whichever page is the last for the answers given.
+	# one z-order slip from invisible.
 	_back_btn = UIKit.make_footer_button("Back", "negative")
 	_back_btn.custom_minimum_size.x = SAVE_BTN_W
 	_back_btn.pressed.connect(_on_back_pressed)
@@ -166,8 +154,7 @@ func _build_ui() -> void:
 	_build_hard_mode_page()
 
 
-## One centred text field on the field background. ISSUE #193: white text, not the
-## black these two carried from the light background they used to sit on.
+## One centred text field on the field background.
 func _make_field(placeholder: String, max_len: int, w: float, y: float,
 		font_size: int) -> LineEdit:
 	var box := LineEdit.new()
@@ -190,9 +177,6 @@ func _make_field(placeholder: String, max_len: int, w: float, y: float,
 # ─── Sprite loading ───────────────────────────────────────────────────────────
 
 func _load_sprites() -> void:
-	# EXPORT 2026-11-24: an exported build holds only "X.png.import" here (no X.png), so the old
-	# "skip .import, keep .png" loop listed NOTHING and the first-boot sprite grid came up empty.
-	# list_asset_files() strips .import / .remap in both the editor and an export.
 	var files: Array = []
 	for fname in GameState.list_asset_files(SPRITE_FOLDER):
 		if String(fname).to_lower().begins_with("1") and String(fname).ends_with(".png"):
@@ -210,14 +194,10 @@ func _add_sprite_to_grid(file_name: String) -> void:
 	if texture == null:
 		return
 
-	# ISSUE #293: FIT THE CHARACTER, NOT THE CANVAS.
 	# Fitting the whole image made every canvas the same size, but the canvases are
 	# not padded alike: the Black/White sprites (Hilda, Hilbert, Rosa, Nate) are
 	# 128px squares with the character in barely half of it, so they came out at
-	# about half the height of everyone else. The sprite is cropped to its visible
-	# (non-transparent) pixels first, and THAT is what gets fitted to the cell.
-	# ISSUE #310: the crop moved to UIKit.visible_sprite so the trainer info and
-	# costume screens share it.
+	# about half the height of everyone else.
 	texture = UIKit.visible_sprite(texture)
 	var tex_size  := texture.get_size()
 	var s         := minf(CELL_SIZE.x / tex_size.x, CELL_SIZE.y / tex_size.y)
@@ -231,7 +211,6 @@ func _add_sprite_to_grid(file_name: String) -> void:
 	UIKit.make_nav_tile(cell)   # D-pad / arrows move onto it, A / Space picks it
 
 	# TextureRect is explicitly sized and centred — no anchors, no expand mode tricks.
-	# STRETCH_SCALE fills exactly rect.size (which we already set to the correct proportion).
 	var rect := TextureRect.new()
 	rect.texture      = texture
 	rect.expand_mode  = TextureRect.EXPAND_IGNORE_SIZE
@@ -278,11 +257,11 @@ func _deselect(cell: Control) -> void:
 	cell.pivot_offset = cell.size / 2.0
 	var r := _get_inner_rect(cell)
 	if r:
-		Spin3D.clear(r)   # 3D COSTUMES (2026-11-30): the old pick stops spinning
+		Spin3D.clear(r)
 		r.modulate = Color(0.8, 0.8, 0.8)
 
 
-const SELECT_SPIN_SPEED := 0.8   # rad/s, the picked costume's slow 3D turn. TWEAKABLE.
+const SELECT_SPIN_SPEED := 0.8
 
 func _apply_selected_animation(cell: Control) -> void:
 	if _active_tween:
@@ -296,8 +275,7 @@ func _apply_selected_animation(cell: Control) -> void:
 	if r == null:
 		return
 
-	# 3D COSTUMES (user, 2026-11-30): the picked costume spins slowly on the spot as a thin
-	# cut-out (Spin3D) instead of growing and shrinking - as on the Costume screen. Glow kept.
+	# Glow kept.
 	cell.scale = Vector2.ONE
 	Spin3D.overlay_on(r, r.texture, null, "darken").spin_speed = SELECT_SPIN_SPEED
 	var tween := create_tween()
@@ -367,7 +345,6 @@ func _refresh_save_btn() -> void:
 	var all_ok    := name_ok and dob_ok and sprite_ok
 
 	_save_btn.disabled = not all_ok
-	# ISSUE #193: through UIKit so the button keeps press-to-fire and the casing.
 	UIKit.style_button(_save_btn, "primary" if all_ok else "secondary")
 
 
@@ -394,13 +371,12 @@ func _start_game() -> void:
 	data["sprite"]        = (_selected_cell.get_meta("sprite_name", "") as String).trim_suffix(".png")
 	data["date_of_birth"] = _dob_box.text
 
-	if not GameState.write_text_atomic(data_path, JSON.stringify(data, "\t")):   # AUDIT 2026-11-24: safe save
+	if not GameState.write_text_atomic(data_path, JSON.stringify(data, "\t")):
 		push_error("FirstBootSetup: cannot write " + data_path)
 		return
 
 	# Batch-add all "1"-prefixed sprites to owned costumes (single save at end)
 	var costumes: Array = GameState.progress.get("costumes", [])
-	# EXPORT 2026-11-24: export-safe listing (see _load_sprites).
 	for fname in GameState.list_asset_files(SPRITE_FOLDER):
 		var f := String(fname)
 		if f.to_lower().begins_with("1") and f.ends_with(".png"):
@@ -435,18 +411,13 @@ func _start_game() -> void:
 # ============================================================
 # NEW-GAME QUESTIONS — familiarity, then Hard Mode
 # ============================================================
-# Two question pages after the name/birthday/look page, in the same chrome. Each
-# answer is a column built from the translucent panel the save slots use; the
-# selected one wears the rotating ring and the rest dim. The rows inside the
-# columns are the SAME rows in the SAME order, so they read straight across like
-# a table without needing its grid lines.
+# Two question pages after the name/birthday/look page, in the same chrome.
 #
-# What each answer changes behind the scenes (start day/time, call, deck,
-# cutscene) lives in GameState.INTRO_PROFILES. The start time is a hidden mechanic
-# and is deliberately never shown here.
+# What each answer changes behind the scenes (start day/time, call, deck, cutscene)
+# lives in GameState.INTRO_PROFILES.
 #
 # Keys on the question pages: Left / Right pick, Enter / Space / pad A go forward,
-# Escape / pad B go back. Double-click an answer to pick it and go forward.
+# Escape / pad B go back.
 
 const HEADER_TEXT := [
 	"Enter your Name, Birthday and choose your look",
@@ -568,7 +539,7 @@ func _build_hard_mode_page() -> void:
 	_add_heading(page, "Would you like to enable Hard Mode?")
 
 	# The familiarity answer, repeated as a quiet chip so the player can see why
-	# they are being asked. Filled in each time the page opens.
+	# they are being asked.
 	var chip_row := CenterContainer.new()
 	chip_row.position = Vector2(0.0, MODE_CHIP_Y)
 	chip_row.size = Vector2(UIKit.screen_w(), 40.0)
@@ -621,8 +592,7 @@ func _add_heading(page: Control, text: String) -> void:
 
 
 ## One answer: a translucent panel with a coloured pill along the top, the answer
-## itself in bold, a divider, then its rows. A transparent catcher Button is added
-## LAST so it is what receives the click.
+## itself in bold, a divider, then its rows.
 func _build_answer_column(col_size: Vector2, accent: Color, title: String,
 		title_size: int, rows: Array, on_click: Callable) -> Control:
 	var holder := Control.new()
@@ -757,7 +727,6 @@ func _ring(layer: Control, old_ring: Control, target: Control) -> Control:
 func _select_familiarity(index: int, with_sound: bool = true) -> void:
 	_familiarity = index
 	if with_sound:
-		# ISSUE #437: picking an answer uses the press-any-button sound.
 		SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 	for i in _fam_holders.size():
 		_fam_holders[i].modulate = Color.WHITE if i == index else Color(DIM, DIM, DIM)
@@ -769,7 +738,6 @@ func _select_familiarity(index: int, with_sound: bool = true) -> void:
 func _select_mode(hard: bool, with_sound: bool = true) -> void:
 	_hard_mode = hard
 	if with_sound:
-		# ISSUE #437: same press-any-button sound as the familiarity pick.
 		SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 	var index: int = 1 if hard else 0
 	for i in _mode_holders.size():
@@ -807,12 +775,11 @@ func _on_next_pressed() -> void:
 		return
 	match _page:
 		0:
-			# ISSUE #437: Next uses the click the save-slot select used to make.
 			SoundManagerScript.play_sfx(SoundManagerScript.SFX_select_button)
 			_show_page(1)
 		1:
 			if _offers_hard_mode():
-				SoundManagerScript.play_sfx(SoundManagerScript.SFX_select_button)  # ISSUE #437
+				SoundManagerScript.play_sfx(SoundManagerScript.SFX_select_button)
 				_show_page(2)
 			else:
 				_start_game()
@@ -853,8 +820,7 @@ func _show_page(index: int) -> void:
 	_switching = false
 
 
-## Back only after the first page. The forward button says "Start New Game" on
-## whichever page is the last one for the answers given.
+## Back only after the first page.
 func _refresh_footer() -> void:
 	_back_btn.visible = _page > 0
 	if _page == 0:

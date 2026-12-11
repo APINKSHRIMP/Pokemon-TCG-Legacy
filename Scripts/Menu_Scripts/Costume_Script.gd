@@ -4,7 +4,6 @@ extends Control
 
 const SPRITE_FOLDER      := "res://Image_Assets/Character_Sprites/In_Battle_Sprites"
 
-# ISSUE #200: SQUARE CELLS, EXPLICIT SIZES, NO EXPAND_FILL.
 #
 # The old cell was a 100x200 portrait TextureRect with SIZE_EXPAND_FILL and
 # EXPAND_FIT_WIDTH_PROPORTIONAL, which is three separate ways of letting the
@@ -25,10 +24,8 @@ var CELL_SIZE            := CELL_SIZE_BASE
 const SPRITE_SEPARATION_BASE := 12
 var SPRITE_SEPARATION    := SPRITE_SEPARATION_BASE
 var SPRITE_SEPARATION_V  := SPRITE_SEPARATION_BASE
-## ISSUE #200: the sprite is drawn at this much of the cell, so it sits INSIDE its
-## box with a margin rather than filling it edge to edge.
 const SPRITE_FIT         := 0.84
-## 3D COSTUMES: how fast the picked costume turns (rad/s). TWEAKABLE.
+## 3D COSTUMES: how fast the picked costume turns (rad/s).
 const SELECT_SPIN_SPEED := 0.8
 
 # Inset of the grid inside the band between the two chrome bars, and the fixed
@@ -47,13 +44,11 @@ var PLAYER_PROGRESS_PATH: String:
 var selected_character_path : String = ""
 var selected_character_rect : Control = null
 
-# The sprite name stored in player_data.json on load — used to detect unsaved changes
 var saved_sprite_name       : String = ""
 
 var _active_tween           : Tween = null
 var _last_clicked_rect      : Control = null
 
-# ISSUE #33: input-blocking loading overlay shown while the costume grid builds.
 var _loading_overlay        : MenuLoadingOverlay = MenuLoadingOverlay.new()
 
 # Flat set of owned costume filenames e.g. {"1dawn_platinum.png": true}
@@ -62,9 +57,7 @@ var _owned_costumes         : Dictionary = {}
 
 # ─── Owned-only filter ───────────────────────────────────────────────────────
 # The scene always opens with unowned costumes hidden so the grid only builds the handful
-# the player actually owns rather than hundreds of black silhouettes. Deliberately NOT
-# persisted or cached — every visit starts hidden and the player presses Show if they
-# want the full wardrobe.
+# the player actually owns rather than hundreds of black silhouettes.
 var _hide_unowned           : bool = true
 var _is_rebuilding          : bool = false
 
@@ -77,9 +70,8 @@ var _total_costumes         : int = 0
 var zoom_overlay        : CanvasLayer = null
 var is_zoomed           : bool = false
 var last_zoomed_costume : Control = null
-# ISSUE #102: hold-to-preview, matching the deck builder. While Shift is held _process re-reads the
-# hovered costume every frame; the preview is sticky over the gaps between cells so sliding across
-# the grid never flashes the UI back on. Only releasing Space closes it.
+# While Shift is held _process re-reads the hovered costume every frame; the preview is sticky over
+# the gaps between cells so sliding across the grid never flashes the UI back on.
 var zoom_held          : bool = false
 var zoomed_costume      : Control = null
 var zoom_image          : TextureRect = null
@@ -95,7 +87,7 @@ var zoom_image          : TextureRect = null
 # ─── Lifecycle ───────────────────────────────────────────────────────────────
 
 func _ready() -> void:
-	MenuHelp.cosmetic_first_time(self)   # 2026-11-12: "change your Coin, Costume and Sleeve..." once
+	MenuHelp.cosmetic_first_time(self)
 	# Shortcut: H / pad Back toggles Show all / Show owned only (UIKit.set_shortcut).
 	UIKit.set_shortcut(hide_btn, UIInput.MENU_PAD_ALT, [KEY_H])
 	add_child(audio_player)
@@ -104,7 +96,7 @@ func _ready() -> void:
 	audio_player.stream = audio_stream
 	audio_player.bus = SoundManagerScript.MUSIC_BUS
 	audio_player.stream.loop = true
-	if not SoundManagerScript.play_menu_family_bgm():   # ISSUE #446
+	if not SoundManagerScript.play_menu_family_bgm():
 		audio_player.play()
 
 	_load_owned_costumes_list()
@@ -120,9 +112,7 @@ func _ready() -> void:
 	_wrap_grid_in_scroll_container()
 	_apply_grid_layout()
 	UIKit.on_screen_resized(_on_screen_resized)
-	# ISSUE #33: block input behind a loading overlay while the (potentially large) costume grid builds.
 	# Retest: shrink the blocker 142px top / 134px bottom so the banner buttons (Cancel) stay clickable.
-	# The hide button sits in that unblocked top strip, so disable it outright while a build runs.
 	hide_btn.disabled = true
 	_loading_overlay.show_for_library(self)
 	await get_tree().process_frame
@@ -142,19 +132,15 @@ func _ready() -> void:
 # ─── Data loading ────────────────────────────────────────────────────────────
 
 # Reads the "Costumes" array from Player_Game_Progress.json into _owned_costumes dictionary.
-# Each entry is a costume filename, e.g. "1dawnplatinum.png"
 func _load_owned_costumes_list() -> void:
-	print("DEBUG TrainerCard: opening ", PLAYER_PROGRESS_PATH)
 	var file := FileAccess.open(PLAYER_PROGRESS_PATH, FileAccess.READ)
 	if file == null:
 		push_error("TrainerCard: cannot open " + PLAYER_PROGRESS_PATH + " | error: " + str(FileAccess.get_open_error()))
 		return
 	var raw_text := file.get_as_text()
 	file.close()
-	print("DEBUG TrainerCard: raw JSON length=", raw_text.length(), " preview=", raw_text.left(100))
 
 	var data = JSON.parse_string(raw_text)
-	print("DEBUG TrainerCard: parsed type=", typeof(data), " value=", data)
 
 	if not data is Dictionary:
 		push_error("TrainerCard: JSON did not parse to Dictionary, got: " + str(data))
@@ -163,13 +149,10 @@ func _load_owned_costumes_list() -> void:
 		push_error("TrainerCard: 'Costumes' key missing. Keys found: " + str(data.keys()))
 		return
 
-	print("DEBUG TrainerCard: Costumes array=", data["costumes"])
 	# Costume filenames are stored lower-cased by GameState.add_costume_to_collection,
-	# but the sprite folder uses mixed-case filenames. Key the set lower-cased (and
-	# look up lower-cased in _add_character_to_grid) so matching is case-insensitive.
+	# but the sprite folder uses mixed-case filenames.
 	for costume_name in data["costumes"]:
 		_owned_costumes[String(costume_name).to_lower()] = true
-	print("DEBUG TrainerCard: _owned_costumes populated=", _owned_costumes)
 
 
 func _load_player_data() -> void:
@@ -195,8 +178,7 @@ func _load_player_data() -> void:
 # ─── Scroll container setup ──────────────────────────────────────────────────
 
 ## Swaps the old bordered chrome for the Spectrum Night bars and moves this
-## screen's own controls into them. Runs BEFORE _wrap_grid_in_scroll_container(),
-## which copies the grid's position and size onto the ScrollContainer it makes.
+## screen's own controls into them.
 func _build_chrome() -> void:
 	var bars := UIKit.convert_legacy_screen(self, "Costumes")
 
@@ -207,11 +189,11 @@ func _build_chrome() -> void:
 	_count_chip_holder = bars["header"].left
 	_refresh_count_chip()
 
-	UIKit.adopt_button(hide_btn, bars["header"].right, "neutral", false)   # ISSUE #292
+	UIKit.adopt_button(hide_btn, bars["header"].right, "neutral", false)
 	hide_btn.custom_minimum_size.x = FILTER_BTN_W
 
 	# Cancel first: the footer slot is an HBox, so insertion order is left-to-right.
-	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")   # ISSUE #292: Cancel is the negative colour
+	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")
 	UIKit.adopt_button(save_btn, bars["footer"].centre, "primary")
 
 	grid.position = Vector2(GRID_INSET_X, UIKit.CONTENT_TOP + GRID_INSET_Y)
@@ -235,7 +217,6 @@ func _grid_area() -> Vector2:
 
 ## Cell size, columns and gaps for the live screen: cells grow with
 ## UIKit.item_scale() and as many columns fit as the width holds (UIKit.fit_grid).
-## On a resize the grid is rebuilt, since each cell's art is sized when it is made.
 func _apply_grid_layout(rebuild: bool = false) -> void:
 	var area := _grid_area()
 	var fit := UIKit.fit_grid(Vector2(area.x - 24.0, area.y), CELL_SIZE_BASE,
@@ -251,8 +232,6 @@ func _apply_grid_layout(rebuild: bool = false) -> void:
 	grid.columns = COLUMNS
 	grid.add_theme_constant_override("h_separation", SPRITE_SEPARATION)
 	grid.add_theme_constant_override("v_separation", SPRITE_SEPARATION_V)
-	print("SCREEN LAYOUT: costumes ", COLUMNS, " columns of ", CELL_SIZE, " (item scale ",
-		snappedf(UIKit.item_scale(), 0.01), ")")
 	if rebuild and not _is_rebuilding and grid.get_child_count() > 0:
 		_rebuild_grid()
 
@@ -279,16 +258,12 @@ func _wrap_grid_in_scroll_container() -> void:
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.columns = COLUMNS
 	grid.add_theme_constant_override("h_separation", SPRITE_SEPARATION)
-	# ISSUE #146 FIX: the scroll container spans the full 1920 and the columns share the leftover
-	# width (see the EXPAND_FILL in _add_character_to_grid), so the last costume in a row finishes
-	# against the scrollbar instead of ~120px short of it.
 	grid.add_theme_constant_override("v_separation", SPRITE_SEPARATION_V)
 
 
 # ─── Character loading ───────────────────────────────────────────────────────
 
 func _load_characters() -> void:
-	# EXPORT 2026-11-24: export-safe listing (an exported folder holds only "X.png.import").
 	var files : Array = []
 	for f in GameState.list_asset_files(SPRITE_FOLDER):
 		files.append(String(f))
@@ -301,7 +276,6 @@ func _load_characters() -> void:
 
 	SceneCache.start_build_budget()
 	for fname in files:
-		# ISSUE #33 FIX: bail if the scene was cancelled/freed mid-load (get_tree() would be null).
 		if not is_inside_tree():
 			return
 		# Owned-only mode skips unowned costumes before the per-item frame yield below. That yield is
@@ -312,17 +286,15 @@ func _load_characters() -> void:
 		await SceneCache.yield_if_over_budget()
 
 
-## ISSUE #200: one square cell. The grid child is a WRAPPER Control, not the
-## TextureRect - the box, the sprite and the click target are three different
-## things and only the wrapper is allowed to be the cell.
+## The grid child is a WRAPPER Control, not the TextureRect - the box, the
+## sprite and the click target are three different things and only the wrapper
+## is allowed to be the cell.
 ##
-## 2026-12-09 (user): costumes have NO box any more (the old glass box was removed).
 func _add_character_to_grid(file_name: String) -> void:
 	# Usually already in memory: the pause menu prewarms every owned costume.
-	var texture := SceneCache.cached_texture(SPRITE_FOLDER + "/" + file_name, "costume")   # ISSUE #319: own pool
+	var texture := SceneCache.cached_texture(SPRITE_FOLDER + "/" + file_name, "costume")
 	if texture == null:
 		return
-	# ISSUE #310: fit the CHARACTER, not its padded canvas (same as the intro, #380).
 	# The cropped texture also goes into the costume_texture meta, so the zoom matches.
 	texture = UIKit.visible_sprite(texture)
 
@@ -340,8 +312,8 @@ func _add_character_to_grid(file_name: String) -> void:
 	# The zoom preview reads the art off the cell rather than reaching into it.
 	cell.set_meta("costume_texture", texture)
 
-	# 2026-12-09 (user): NO BOX. The glass box that framed every costume is gone; the
-	# sprites sit straight on the field, sized and placed exactly as before.
+	# The glass box that framed every costume is gone; the sprites sit straight on the
+	# field, sized and placed exactly as before.
 
 	# The sprite: explicit fit maths, never the layout engine. minf, not maxf -
 	# a costume must be wholly visible, not cropped to fill.
@@ -369,9 +341,7 @@ func _add_character_to_grid(file_name: String) -> void:
 		UIKit.make_nav_tile(cell)   # D-pad / arrows land on it, A / Space picks it
 	else:
 		# Keep the real texture but zero out all RGB channels - that turns the
-		# sprite into a solid silhouette with no texture swap needed. It is the
-		# SPRITE that is blacked out, never the cell: modulate propagates to
-		# children and would take the box outline with it.
+		# sprite into a solid silhouette with no texture swap needed.
 		rect.self_modulate = Color(0, 0, 0, 1)
 		cell.mouse_filter  = Control.MOUSE_FILTER_IGNORE
 
@@ -382,7 +352,7 @@ func _select_character_by_name(sprite_name: String) -> void:
 	for child in grid.get_children():
 		if child.has_meta("sprite_name") and String(child.get_meta("sprite_name", "")).to_lower() == sprite_name.to_lower():
 			_select_character(child)
-			UIKit.focus_and_reveal(child)   # ISSUE #453
+			UIKit.focus_and_reveal(child)
 			return
 
 
@@ -391,7 +361,7 @@ func _select_character_by_name(sprite_name: String) -> void:
 # Blue "Show" while the unowned silhouettes are filtered out, yellow "Hide" while everything is on show.
 func _refresh_hide_button() -> void:
 	hide_btn.text = "Show all costumes" if _hide_unowned else "Show owned only"
-	UIKit.style_button(hide_btn, "neutral")   # ISSUE #292
+	UIKit.style_button(hide_btn, "neutral")
 
 
 func _on_hide_pressed() -> void:
@@ -403,9 +373,7 @@ func _on_hide_pressed() -> void:
 	await _rebuild_grid()
 
 
-# Tears the grid down and rebuilds it under the current filter. The player's pending pick
-# survives: only owned costumes are selectable and hiding never removes an owned costume, so
-# we just re-select it by name once the new rects exist.
+# Tears the grid down and rebuilds it under the current filter.
 func _rebuild_grid() -> void:
 	_is_rebuilding    = true
 	hide_btn.disabled = true
@@ -481,7 +449,6 @@ func _deselect_character(rect: Control) -> void:
 	_remove_select_ring(rect)
 
 
-## ISSUE #450: the picked costume's ring (see _apply_selected_animation).
 func _remove_select_ring(rect: Control) -> void:
 	var ring = rect.get_meta("select_ring", null)
 	if ring != null and is_instance_valid(ring):
@@ -489,8 +456,7 @@ func _remove_select_ring(rect: Control) -> void:
 	rect.remove_meta("select_ring")
 
 
-## The TextureRect inside a costume cell. Falls back to the cell so a caller can
-## never end up with null.
+## The TextureRect inside a costume cell.
 func _costume_art(cell: Control) -> Control:
 	var art = cell.get_meta("art_node", null)
 	return art if (art != null and is_instance_valid(art)) else cell
@@ -508,20 +474,17 @@ func _apply_selected_animation(rect: Control) -> void:
 	tween.set_loops()
 	_active_tween = tween
 
-	# ISSUE #450: the gradient ring goes round the picked costume's BOX (the slot outline), as a
-	# child of the cell so it rides the cell's pulse. Removed in _deselect_character.
+	# Removed in _deselect_character.
 	_remove_select_ring(rect)
 	rect.scale = Vector2.ONE
 	var ring := UIKit.add_selection_ring_rect(rect, rect.get_global_rect())
 	var inset: float = UITheme.SEL_RING_PX + 2.0
 	ring.position = -Vector2(inset, inset)
 	ring.size = rect.size + Vector2(inset, inset) * 2.0
-	UIKit.strengthen_ring(ring)   # ISSUE #451
+	UIKit.strengthen_ring(ring)
 	rect.set_meta("select_ring", ring)
 
-	# 3D COSTUMES (user, 2026-11-30): instead of the grow/shrink pulse the picked costume spins on
-	# the spot as a thin cut-out - the same art mirrored on the back, a thin edge in its own darkened
-	# colours. The ring and the glow pulse stay.
+	# The ring and the glow pulse stay.
 	if art is TextureRect:
 		var spin := Spin3D.overlay_on(art, (art as TextureRect).texture, null, "darken")
 		spin.spin_speed = SELECT_SPIN_SPEED
@@ -532,8 +495,6 @@ func _apply_selected_animation(rect: Control) -> void:
 # ─── Save button state ───────────────────────────────────────────────────────
 
 # Called whenever the sprite selection or name box changes.
-# The save button is enabled if either the chosen sprite OR the typed name
-# differs from what is currently stored in player_data.json.
 func _refresh_save_button_state() -> void:
 	var sprite_changed := false
 	if selected_character_rect != null:
@@ -569,7 +530,7 @@ func _on_save_pressed() -> void:
 			data["sprite"]    = new_sprite.trim_suffix(".png")
 			saved_sprite_name = new_sprite
 
-	if not GameState.write_text_atomic(PLAYER_DATA_PATH, JSON.stringify(data, "\t")):   # AUDIT 2026-11-24: safe save
+	if not GameState.write_text_atomic(PLAYER_DATA_PATH, JSON.stringify(data, "\t")):
 		push_error("TrainerCard: cannot write " + PLAYER_DATA_PATH)
 		return
 
@@ -580,7 +541,7 @@ func _on_save_pressed() -> void:
 
 
 func _on_cancel_pressed() -> void:
-	if GameState.close_sub_menu(): return   # ISSUE #53: map is still loaded behind us — just pop this overlay
+	if GameState.close_sub_menu(): return
 	SceneCache.change_scene("res://Scenes/Main_Menu_Scenes/Main_Menu_Scene.tscn")
 
 
@@ -588,9 +549,7 @@ func _on_cancel_pressed() -> void:
 
 func _input(event: InputEvent) -> void:
 	# ── Hold-to-preview ──
-	# Shift, not Space. Space is the accept key (ISSUE #101: an unhandled press fell through to
-	# "ui_accept" and re-pressed whichever button still had focus). Shift has no other job here,
-	# so nothing needs consuming. Tested before the InputEventKey branch so a pad reaches it too.
+	# Shift, not Space.
 	if UIInput.is_zoom_start(event):
 		zoom_held = true
 		_refresh_hover_preview()
@@ -603,10 +562,10 @@ func _input(event: InputEvent) -> void:
 	# UIInput: Escape, Backspace or pad B.
 	if UIInput.is_cancel(event):
 		if is_zoomed:
-			zoom_held = false   # ISSUE #102: drop the hold too, or _process re-opens the preview
+			zoom_held = false
 			_hide_zoom()
 			return
-		if GameState.close_sub_menu(): return   # ISSUE #53: map is still loaded behind us — just pop this overlay
+		if GameState.close_sub_menu(): return
 		SceneCache.change_scene("res://Scenes/Main_Menu_Scenes/Main_Menu_Scene.tscn")
 		return
 
@@ -616,8 +575,7 @@ func _input(event: InputEvent) -> void:
 		call_deferred("_check_click_miss")
 
 
-# ISSUE #102: while the zoom key is held, keep the preview locked to whatever costume the mouse is
-# over. The is_zoom_held() re-check catches an alt-tab that swallowed the key release, which would
+# The is_zoom_held() re-check catches an alt-tab that swallowed the key release, which would
 # otherwise leave the preview stuck open.
 func _process(_delta: float) -> void:
 	if not zoom_held:
@@ -661,8 +619,6 @@ func _get_hovered_costume() -> Control:
 
 
 func _show_zoom(rect: Control) -> void:
-	# ISSUE #200: the grid child is a wrapper Control now, so the art comes off a
-	# meta rather than off the node.
 	var art: Texture2D = rect.get_meta("costume_texture", null)
 	if art == null:
 		return
@@ -670,8 +626,6 @@ func _show_zoom(rect: Control) -> void:
 	last_zoomed_costume = rect
 	zoomed_costume      = rect
 
-	# ISSUE #102: overlay already up — swap the image in place rather than rebuilding the CanvasLayer,
-	# which flashed the bright costume grid through for a frame on every hover change.
 	if is_zoomed and zoom_image != null and is_instance_valid(zoom_image):
 		_apply_zoom_texture(art)
 		return

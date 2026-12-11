@@ -1,26 +1,17 @@
 extends Control
 
-## THEME DECK BATTLE - the Theme Deck Man's screen (Town Hall upstairs, 2026-12-02; restyled
-## 2026-12-03 to sit with the battle intro).
 ##
-## Under the header, centred: MUSIC (a drop-down of every music track in Audio/BGM, split by
-## source game under a caption per game like the deck list's sets - ambience loops never
-## listed, see SoundManagerScript.is_music_track; the picked track plays here as a preview)
-## and PRIZE CARDS (< > with the card backs centred between the arrows; no number - the row
-## is centred on the screen and never changes width). Below, YOUR DECK and OPPONENT'S DECK either side of a faint divider (the
-## VS badge and gradient line come right after OK, on the VS screen): each side has the intro's
-## name block (bold caption, a rule in that side's colour), its theme deck as the spinning 3D box
-## (ThemeDeckBox3D) on a floor glow in the side's colour, < > to step through every theme deck
-## in NPC_and_Opponent_Data/Theme_Decks (set order, as the deck builder lists them), and the
-## deck name as a drop-down to jump straight to any deck. OK starts a normal match with no
-## stakes; Cancel walks back to the map.
+## Under the header, centred: MUSIC (a drop-down of every music track in Audio/BGM, split by source game under a caption per
+## game like the deck list's sets - ambience loops never listed, see SoundManagerScript.is_music_track; the picked track plays
+## here as a preview) and PRIZE CARDS (< > with the card backs centred between the arrows; no number - the row is centred on
+## the screen and never changes width).
 ##
 ## Everything here is drawn to read over a busy backdrop (the overworld, blurred and zoomed,
 ## like the VS screen) - nothing relies on the plain field behind it.
 ##
 ## The match runs in test_match_mode + GameState.theme_battle_active: nothing is saved, nothing
 ## is won, the clock stands still, the player flips their own coin and the CPU the Zzz Pokeball
-## Red. The outro comes straight back here, picks intact (GameState.theme_battle_*).
+## Red.
 ##
 ## Controls: arrows / D-pad move between the controls, A / Space / Enter presses (and opens a
 ## drop-down), the mouse wheel over a deck box (or the prize row) steps it, B / Esc / Cancel
@@ -34,7 +25,6 @@ const PRIZE_BACK := "res://Image_Assets/Sleeves/1_Default_English.png"
 const GLOW_SHADER := "res://Scripts/Shaders/UI_Floor_Glow.gdshader"
 const MAX_PRIZES := 6
 
-## TWEAKABLE - design (1920x1080) sizes; they grow with UIKit.item_scale().
 const BAND_TOP := 6.0            # header -> MUSIC caption
 const CAPTION_GAP := 6.0         # caption -> its control
 const ROW_GAP := 22.0            # music box -> PRIZE CARDS caption
@@ -234,8 +224,6 @@ func _build_band() -> void:
 	_prize_row.add_theme_constant_override("separation", 14)
 	_prize_row.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_prize_row)
-	# < [cards] > - no number; the cards sit centred in a box as wide as MAX_PRIZES cards, so
-	# the arrows never move and the cards grow / shrink from the middle (user, 2026-12-03).
 	var prev := _step_button("<", func() -> void: _step_prizes(-1))
 	var next := _step_button(">", func() -> void: _step_prizes(1))
 	var cards := HBoxContainer.new()

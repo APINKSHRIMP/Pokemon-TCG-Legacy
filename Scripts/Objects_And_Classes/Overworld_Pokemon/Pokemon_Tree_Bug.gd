@@ -1,9 +1,7 @@
 class_name PokemonTreeBug
 extends OverworldPokemon
 
-## BUG IN TREE template -- Caterpie, Weedle, Combee... Sits at its spawn point in a
-## tree canopy, glancing in random directions, and every few seconds shuffles a
-## pixel or three before settling again. No collision.
+## BUG IN TREE template -- Caterpie, Weedle, Combee...
 
 # ---- tweakables -------------------------------------------------------------
 ## Above tree canopy tiles (z 10-20 on the maps).

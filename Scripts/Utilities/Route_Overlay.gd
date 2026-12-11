@@ -2,12 +2,10 @@ extends Node2D
 
 ## Debug-only drawing for the F placement tool: every character's route (a line through
 ## its numbered points, pauses written under them, arrows for the walking direction) and
-## every wanderer's radius (a translucent circle). The selected character is drawn
-## bright, everyone else faint. Owned by PlacementTool, which frees it on close.
+## every wanderer's radius (a translucent circle).
 ##
 ## top_level, so it draws in global coordinates whatever the NPC container's offset is.
 
-## TWEAKABLE: look of the guides (world px; the camera zooms them 2.5x on screen).
 const LINE_WIDTH := 1.5
 const POINT_RADIUS := 3.0
 const SELECTED_POINT_RADIUS := 5.0
@@ -19,7 +17,6 @@ const SELECTED_STEP_COLOUR := Color(1.0, 0.85, 0.2)
 const TARGET_COLOUR := Color(1.0, 0.3, 0.8)
 const WANDER_COLOUR := Color(0.55, 1.0, 0.45)
 const PENDING_COLOUR := Color(1.0, 1.0, 1.0, 0.7)
-## TWEAKABLE: ghosts (H) -- other days' / times' spots.
 const GHOST_ALPHA := 0.32
 const GHOST_TINT := Color(0.6, 0.8, 1.0)
 const GHOST_FONT_SIZE := 6
@@ -96,9 +93,7 @@ func _draw_route(actor: Node2D, container: Node2D, alpha: float, editing: bool) 
 	for i in nodes.size():
 		pts.append(container.to_global(actor.route_node_position(i)))
 	var colour := Color(ROUTE_COLOUR, alpha)
-	# Legs, with an arrow in the middle of each pointing the way it is walked. A random
-	# route walks between ANY two points, so its drawn path is dashed with no arrows and
-	# each point's speed (used by every leg into it) is shown at the point.
+	# Legs, with an arrow in the middle of each pointing the way it is walked.
 	var random: bool = actor.route_mode == "random"
 	for i in range(1, pts.size()):
 		if random:

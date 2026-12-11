@@ -1,6 +1,5 @@
 extends VBoxContainer
 
-## The character form's IF -> THEN section (CharacterEditor, N/M in the F placement tool), 2026-12-04.
 ## Preloaded, no class_name, like Opponent_Rules_Editor.
 ##
 ##   setup(is_opponent, self_name, names)   names = every character key (for "Has talked to / beaten")
@@ -10,10 +9,7 @@ extends VBoxContainer
 ##   problems() -> Array                    what is still missing, for the form's status line
 ##   signal changed
 ##
-## Two parts:
-##   ON THE MAP ONLY IF  - `requires`, checked when the map loads (spawn / despawn). Opponents get only this.
-##   IF -> THEN          - `reactions`, checked every time the player talks to them (NPCs only).
-## Formats: Npc_Conditions.gd. Trades: "base2-68 x2, base3-50" in the two boxes (1-4 cards a side).
+## Two parts: ON THE MAP ONLY IF  - `requires`, checked when the map loads (spawn / despawn).
 
 signal changed
 
@@ -231,7 +227,6 @@ static func cards_preview(text: String) -> String:
 
 
 ## Two boxes (player gives / player gets) with a live preview of the friendly names.
-## Returns {"box", "give", "receive"}.
 static func make_trade_fields(on_change: Callable) -> Dictionary:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
@@ -400,8 +395,7 @@ func _build_value(row: HBoxContainer, type: String, cond: Dictionary) -> void:
 			row.set_meta("value", flag)
 
 
-## The row as a condition dict. `for_spawn`: THIS NPC is written as the real name (the map-load gate
-## is evaluated without knowing who it belongs to); in a rule it stays "@self".
+## The row as a condition dict.
 func _read_condition(row: Node, for_spawn: bool) -> Dictionary:
 	if row.is_queued_for_deletion() or not row.has_meta("type"):
 		return {}

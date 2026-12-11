@@ -8,27 +8,18 @@ class_name DeckValidationHelper
 #
 # Restriction schema — all keys are optional, can mix and match:
 #
-# "restrictions": {
-#   "banned_card_ids":    ["base1-88", "base1-89"],           # strict blacklist by id
-#   "banned_card_names":  ["Professor Oak", "Bill"],          # blacklist by NAME (cross-set)
-#   "required_card_ids":   [{"id": "base1-1",      "min": 4}],
-#   "required_card_names": [{"name": "Alakazam",     "min": 4},
-#                           {"name": "Psychic Energy","min": 10}],
-#   "allowed_pokemon_types": ["Fire"],   # Pokémon must have at least one of these types
-#   "allowed_energy_types":  ["Fire"],   # Energy cards must match (by name e.g. "Fire Energy")
-#   "no_trainers":          true,
-#   "no_special_energies":  true,
-#   "special_energies_only": true,        # any Basic energy is invalid
-#   "basic_pokemon_only":   true,         # Stage 1 / Stage 2 forbidden
-#   "max_hp":               60,           # Pokémon HP cap
+# "restrictions": { "banned_card_ids":    ["base1-88", "base1-89"],           # strict blacklist
+# by id "banned_card_names":  ["Professor Oak", "Bill"],          # blacklist by NAME (cross-
+# set) "required_card_ids":   [{"id": "base1-1",      "min": 4}], "required_card_names":
+# [{"name": "Alakazam",     "min": 4}, {"name": "Psychic Energy","min": 10}],
+# "allowed_pokemon_types": ["Fire"],   # Pokémon must have at least one of these types
+# "allowed_energy_types":  ["Fire"],   # Energy cards must match (by name e.g.
 #
-#   "allowed_set_ids":              ["base1","base2"],     # card id prefix must match one of these sets (basic Energy exempt)
-#   "delta_species_only":           true,                   # Pokémon must have " δ" in their name
-#   "no_ex_cards":                  true,                   # any card whose subtypes include "ex" is invalid
-#   "allowed_pokemon_name_prefixes":["Dark "],              # Pokémon name must start with one of these
-#   "banned_pokemon_name_prefixes": ["Dark "],              # Pokémon name must NOT start with these
-#   "min_stage_2_pokemon":          4                       # require at least N Stage-2 Pokémon (text-only)
-# }
+# "allowed_set_ids": ["base1","base2"], # card id prefix must match one of these sets (basic Energy exempt)
+# "delta_species_only": true, # Pokémon must have " δ" in their name "no_ex_cards": true, # any card whose subtypes include
+# "ex" is invalid "allowed_pokemon_name_prefixes":["Dark "], # Pokémon name must start with one of these
+# "banned_pokemon_name_prefixes": ["Dark "], # Pokémon name must NOT start with these "min_stage_2_pokemon": 4 # require at
+# least N Stage-2 Pokémon (text-only) }
 #
 # Result Dictionary:
 #   { "passed": bool,
@@ -38,9 +29,7 @@ class_name DeckValidationHelper
 #     "missing_lines":  Array[String],   # human-readable lines (mode=="missing")
 #     "rule_lines":     Array[String] }  # short summary of every rule that failed
 #
-# Display priority is banned → invalid → missing. If multiple
-# categories fail simultaneously, the caller surfaces the highest-
-# priority one first; the player can re-attempt after fixing.
+# Display priority is banned → invalid → missing.
 # ============================================================
 
 const POKEMON_SUPERTYPE := "pokémon"
@@ -55,14 +44,11 @@ static var _set_cache: Dictionary = {}
 # PUBLIC ENTRY POINT
 # ============================================================
 
-# Returns true when the restrictions dict has any keys. The argument is the
-# restrictions block itself (as stored on Opponent_Object.restrictions), NOT
-# the full opponent entry — MapManager passes the dict directly.
+# Returns true when the restrictions dict has any keys.
 static func opponent_has_restrictions(restrictions: Dictionary) -> bool:
 	return not restrictions.is_empty()
 
 # Validates the given player deck file path against the restrictions dict.
-# `deck_path` is e.g. "user://Player_Decks/Your First Deck.json".
 static func validate(deck_path: String, restrictions: Dictionary) -> Dictionary:
 	var result := {
 		"passed":         true,
@@ -179,8 +165,7 @@ static func validate(deck_path: String, restrictions: Dictionary) -> Dictionary:
 		result["passed"] = false
 		result["mode"] = "invalid"
 		# Don't return yet — fall through to also collect missing-requirement
-		# text so the popup can also describe required cards. The mode stays
-		# "invalid" so the caller renders the grid.
+		# text so the popup can also describe required cards.
 
 	# ---- 3) REQUIRED CARDS (quantities) -----------------------
 	var missing_lines: Array[String] = []
@@ -262,9 +247,7 @@ static func _card_violates(meta: Dictionary,
 		types = meta["types"]
 	var card_name := String(meta.get("name", ""))
 
-	# Set membership applies to Pokémon, Trainers and Special Energy. Basic Energy is the
-	# same card in every set, so a "Gym sets only" rule still takes Base Set Fire Energy
-	# (the gym-only opponent decks run it themselves).
+	# Set membership applies to Pokémon, Trainers and Special Energy.
 	var is_basic_energy := super_type == "energy" and "Basic" in subtypes
 	if not allowed_set_ids.is_empty() and not is_basic_energy:
 		var set_prefix := _card_set_id(card_id)
@@ -300,8 +283,7 @@ static func _card_violates(meta: Dictionary,
 		if special_energies_only and not is_special:
 			return true
 		if not allowed_energy_types.is_empty():
-			# Match energy type from the card NAME (e.g. "Fire Energy" → "fire"),
-			# NOT the id — different sets share the same "Fire Energy" name.
+			# Match energy type from the card NAME (e.g.
 			var energy_type := _energy_type_from_name(card_name)
 			if energy_type == "" or energy_type not in allowed_energy_types:
 				return true
@@ -364,9 +346,7 @@ static func _card_set_id(card_id: String) -> String:
 static func _name_is_delta(card_name: String) -> bool:
 	return card_name.find(" δ") != -1
 
-# Lower-cases and trims a name array. Energy types are stored in
-# the data with a capital first letter ("Fire", "Water", etc.) so
-# everything is compared in lowercase to avoid surprises.
+# Lower-cases and trims a name array.
 static func _normalise_string_array(arr) -> Array[String]:
 	var out: Array[String] = []
 	if not (arr is Array):
@@ -379,7 +359,7 @@ static func _normalise_string_array(arr) -> Array[String]:
 
 # "Fire Energy" → "fire" ; "Double Colorless Energy" → "double colorless"
 # Used so allowed_energy_types matching is done by NAME, not id, so the same
-# rule (e.g. Fire-only) admits Fire Energies from any set.
+# rule (e.g.
 static func _energy_type_from_name(name: String) -> String:
 	var n := name.to_lower().strip_edges()
 	if n.ends_with(" energy"):

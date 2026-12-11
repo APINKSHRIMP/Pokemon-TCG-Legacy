@@ -1,10 +1,8 @@
 extends BaseMapScene
 
 # ============================================================
-# GYM CHALLENGE HALL — interior
-# Reached from the Gym Challenge Reception. The base class
-# auto-creates the OPPONENTS container at runtime since no
-# such node exists in the .tscn.
+# GYM CHALLENGE HALL — interior Reached from the Gym
+# Challenge Reception.
 # ============================================================
 
 const SCENE_PATH = "res://Scenes/Map_Scenes/Gym_Challenge_Hall.tscn"

@@ -4,17 +4,13 @@ extends CanvasLayer
 # ============================================================
 # MENU HELP - a darkened controls panel over a menu, and one-off first-visit notices
 # ============================================================
-# 2026-11-12 (user). Two shapes, both a CanvasLayer added to the MENU (its last child), so
+# Two shapes, both a CanvasLayer added to the MENU (its last child), so
 # its _input runs before the menu's own and before InputDevice's shortcuts / cursor moves:
 # while it is up, nothing behind it can be pressed.
 #
-#   open_controls(host, title, rows_km, rows_pad, first_time)
-#       The controls panel: key chips and what they do, for the mouse & keyboard or the
-#       pad - whichever the player is using, rebuilt live if they switch. Toggled by
-#       UIInput.is_help_toggle (Caps Lock / pad left stick in). On the FIRST visit it
-#       carries a message box ("Press [CAPS LOCK] to view and hide this help menu") and
-#       only the help key closes it; later, Back / B / a click close it too.
-#       Used by the deck builder (Deck_Build_And_Card_View_Script HELP_ROWS_*).
+# open_controls(host, title, rows_km, rows_pad, first_time) The controls panel: key
+# chips and what they do, for the mouse & keyboard or the pad - whichever the player is
+# using, rebuilt live if they switch.
 #
 #   notice(host, text_km, text_pad)
 #       One message box over a light dim, dismissed with a click / A / Space / B.
@@ -25,14 +21,11 @@ extends CanvasLayer
 #       and never while a cutscene is driving the menu (walkthrough_active /
 #       InputDevice.suspended: Olly's deck builder and coin case walkthroughs).
 #
-# Rows are [keys, action]. Keyboard keys: "|" separates alternatives, "+" joins a combo
-# (as Controls_Screen). Pad keys: Controller_Diagram ids ("a", "lb", "view"...) plus
-# "l3" / "r3" for the sticks pressed in, "|"-separated.
+# Rows are [keys, action].
 # ============================================================
 
 const ControllerDiagram := preload("res://Scripts/Menu_Scripts/Controller_Diagram.gd")
 
-# -- TWEAKABLE ---------------------------------------------------------------------
 const LAYER := 120                 # over menus (100/101), under the cursor ring (140) and card zoom (150)
 const DIM_CONTROLS := 0.84         # how dark the controls panel's backdrop is
 const DIM_NOTICE := 0.55           # how dark a notice's backdrop is
@@ -310,9 +303,6 @@ func _input(event: InputEvent) -> void:
 			return
 		close()
 		return
-	# The controls panel. 2026-12-09 (user): the first visit is no longer help-key-only (a touch
-	# player has no Caps Lock and was stuck): the help key, accept (Enter / Space / A), back and
-	# a click / tap all close it, first visit or not.
 	if UIInput.is_help_toggle(event) or UIInput.is_accept(event) or UIInput.is_cancel(event) or click:
 		close()
 

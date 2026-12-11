@@ -16,7 +16,6 @@ extends Node
 #
 # The shots play on save slot GIF_SLOT, which each shot rebuilds as it needs
 # (cheats for a full collection, story flags so nothing first-time pops up).
-# THAT SLOT IS OVERWRITTEN — back it up first if it holds a game you care about.
 # ============================================================
 
 const GIF_SLOT := 3
@@ -234,7 +233,7 @@ func stock_slot() -> void:
 		GameState.set_flag(f)
 	GameState.save_progress()
 	write_current_data({})
-	# Recording pace: animations at medium, text fast. Not written to Settings.json.
+	# Recording pace: animations at medium, text fast.
 	GameState.set_animation_speed(_args.get("anim", "fast"), false)
 	GameState.set_text_speed(_args.get("text", "fast"), false)
 
@@ -281,8 +280,7 @@ func wait_loaded(s: Node, min_secs: float = 1.0) -> void:
 	await wait(0.5)
 
 
-## Mouse-wheel style: a short glide of `step` px, then a hold. Small gifs come from
-## still frames, and a real scroll looks like this anyway.
+## Mouse-wheel style: a short glide of `step` px, then a hold.
 func wheel_scroll(sc: ScrollContainer, step: int, hold: float, max_steps: int = 99, up := false) -> void:
 	for _i in max_steps:
 		var bottom := int(sc.get_v_scroll_bar().max_value - sc.size.y)
@@ -697,7 +695,7 @@ func shot_taxi() -> void:
 func shot_times() -> void:
 	stock_slot()
 	# Loaded at Evening: in the day the harbour frees its lamps ($LIGHTS) on load, and they
-	# could never come on. The clock is wound back to 8am below (lamps fade with the hour).
+	# could never come on.
 	story_state(6, "Evening")
 	var s := await go_map("res://Scenes/Map_Scenes/Celeste_Harbour.tscn", Vector2(0, 0), "down", 1.0)
 	GameState.progress["time"] = "Morning"
@@ -720,7 +718,7 @@ func shot_times() -> void:
 	var h_to := 27.0
 	var secs := float(_args.get("secs", "7"))
 	# Two flocks crossing the whole timelapse: bottom-left heading right, top-right heading
-	# left. Every time the slot changes, each bird turns into that slot's species mid-flight.
+	# left.
 	var spawner := find_first_script(s, "OverworldPokemonSpawner")
 	var flocks: Array = []
 	var cur_slot := "Morning"
@@ -842,7 +840,7 @@ func _reroll_flock(spawner: Node, flock: Array, species: String) -> Array:
 
 
 ## TRAILER/README: walking with a shiny follower, then it evolves (no message lines - the
-## player turns to watch). Frames are kept full size so the gif can crop in on the player.
+## player turns to watch).
 func shot_evolve() -> void:
 	stock_slot()
 	story_state(5, "Afternoon")
@@ -905,7 +903,7 @@ func deck_array(d: Dictionary) -> Array:
 
 
 ## A whole CPU-vs-bot match (the autotester's runner, watched at real speed) with two
-## hand-built base-era decks. Every frame is kept; pick the stretch for the gif after.
+## hand-built base-era decks.
 func shot_battle() -> void:
 	stock_slot()
 	_jpg = true
@@ -1119,8 +1117,6 @@ func shot_staged() -> void:
 # ============================================================
 # A real match switched onto a staged final turn, then played by hand: real mouse drags
 # and clicks with a visible cursor, a pause after every click, animations at "medium".
-# Machop to the Bench, the last Fighting Energy onto Machamp, Seismic Toss for the win
-# against a Blastoise with three Water Energy. --pause=<s> sets the beat between clicks.
 
 func _stage_seismic(m: Node) -> void:
 	for side in ["player_", "opponent_"]:
@@ -1248,20 +1244,20 @@ func shot_seismic() -> void:
 	await wait_board_free(m)
 	rec(true)
 	await wait(1.2)
-	# 1. Machop onto the Bench (--machop=0 skips it: energy + knockout only).
+	# 1.
 	if _args.get("machop", "1") != "0":
 		var bench_to: Vector2 = m.hand_drag._bench_slot(3).get_center()
 		await drag(_hand_card_pos(m, "base1-52"), bench_to, 0.55)
 		await wait(pause)
 		await wait_board_free(m)
 		await wait(pause)
-	# 2. The last Fighting Energy onto Machamp.
+	# 2.
 	var champ: Vector2 = m.hand_drag.pokemon_rect(m.player_active_pokemon).get_center()
 	await drag(_hand_card_pos(m, "base1-97"), champ, 0.6)
 	await wait(pause)
 	await wait_board_free(m)
 	await wait(pause)
-	# 3. Seismic Toss.
+	# 3.
 	var row: BaseButton = null
 	for b in m._all_buttons_under(m._player_action_panel):
 		if String(b.get_meta("row_kind", "")) == "attack":

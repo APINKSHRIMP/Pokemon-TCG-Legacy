@@ -6,10 +6,7 @@ extends Control
 # ============================================================
 # A game pad drawn in code with a callout line from every button that does
 # something to a label saying what it does - the "button map" diagram every pad
-# game ships with. Drawn rather than an image so it follows the colour theme, has
-# no artwork licence to worry about, and can switch between the Xbox and the
-# PlayStation layout (sticks and D-pad swap places, the face buttons change from
-# letters to shapes) with nothing but a redraw.
+# game ships with.
 #
 #   set_map(entries, family)
 #     entries  Array of [button_id, action_text]; only these buttons get callouts.
@@ -17,11 +14,10 @@ extends Control
 #     family   "xbox" or "playstation"
 #
 # Everything is laid out on a PAD_BOX design box, scaled by PAD_SCALE, with the
-# label columns either side. The whole control is DESIGN_SIZE and centres its
-# content in whatever size it is given.
+# label columns either side.
 # ============================================================
 
-## TWEAKABLE. The pad outline is authored in this box (x from the centre line).
+## The pad outline is authored in this box (x from the centre line).
 const PAD_BOX := Vector2(640.0, 420.0)
 const PAD_SCALE := 1.15
 ## Gap between the pad's outer edge and the label columns.
@@ -36,8 +32,7 @@ const LINE_W := 2.0
 const BUTTON_NAME_SIZE := 15
 const ACTION_SIZE := 20
 
-## Face-button colours. Xbox: A green, B red, X blue, Y yellow. PlayStation is the
-## symbol colours on a dark button.
+## Face-button colours.
 const XBOX_FACE := {"a": Color("5DBB4C"), "b": Color("E2463F"), "x": Color("3C7BE0"), "y": Color("F1C232")}
 const PS_SYMBOL := {"a": Color("8AA9E8"), "b": Color("E86A72"), "x": Color("D88AC8"), "y": Color("5BC6A6")}
 
@@ -251,17 +246,14 @@ func _draw_round_rect(r: Rect2, radius: float, fill: Color, line: Color) -> void
 
 # ── Callouts ─────────────────────────────────────────────────────────────────
 
-## Which column each button's label goes in. View and Menu sit in the middle of the
-## pad, where a line out to either side would cut across the face buttons or the
-## sticks, so their labels go ABOVE the pad instead.
+## Which column each button's label goes in.
 const SIDE := {
 	"lb": "left", "lt": "left", "lstick": "left", "dpad": "left", "view": "top",
 	"menu": "top", "y": "right", "x": "right", "b": "right", "a": "right",
 	"rb": "right", "rt": "right", "rstick": "right",
 }
 ## Buttons whose line climbs straight up first and then runs out sideways, because a
-## straight run would cross a neighbour (X sits directly left of B). Their label is
-## ordered as if the button were this high (PAD_BOX units).
+## straight run would cross a neighbour (X sits directly left of B).
 const CLIMB_FIRST := {"x": 70.0}
 ## How far above the pad's top edge the View / Menu labels sit, and how far each
 ## leans out from its button.
@@ -270,7 +262,6 @@ const TOP_LABEL_LEAN := 80.0
 
 
 ## For every entry: the polyline from its button to its label, and the label's rect.
-## Labels in one column are kept LABEL_MIN_GAP apart, in the order of their buttons.
 func _callouts() -> Array:
 	var pad_left: float = _pad_origin().x
 	var pad_right: float = pad_left + PAD_BOX.x * PAD_SCALE

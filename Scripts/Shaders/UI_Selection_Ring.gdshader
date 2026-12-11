@@ -6,15 +6,13 @@ shader_type canvas_item;
 // Applies to every selectable thing in the game: cards in a strip, collection
 // tiles, shop items, deck cells, bench Pokemon.
 //
-// This is an ADDITION to the existing grow/shrink, not a replacement. The
-// scale tween is how selection has always read in this game and it stays.
+// This is an ADDITION to the existing grow/shrink, not a replacement.
 //
 // ── HOW IT IS MOUNTED ────────────────────────────────────────
 // A ColorRect sized a little LARGER than the item, sitting BEHIND it, so the
 // ring straddles the item's edge and the item itself is never tinted. Crucially
 // the ring must NOT be a child of the item — the selection tween scales the
 // item, and a child ring would scale with it and grow thicker as it pulses.
-// Mount it as a sibling on the same flat layer the shop price pills use.
 //
 // ── THE GRADIENT IS ANGULAR AND CYCLIC ───────────────────────
 // The chrome gradient (purple -> pink -> orange) is mapped around the shape by
@@ -35,7 +33,7 @@ uniform float ring_width    = 4.0;    // px of ink
 uniform float inset         = 4.0;    // px from the rect edge to the ring's centreline
 uniform float corner_radius = 11.0;
 
-// Radians per second. One revolution every 3s is TAU / 3 = 2.0944.
+// Radians per second.
 uniform float spin_speed = 2.0944;
 
 // Signed distance to a rounded rect. 0 on the border, negative inside.

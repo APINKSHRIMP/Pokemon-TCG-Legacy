@@ -6,8 +6,6 @@ extends RefCounted
 ######################################################################################################################################################
 #
 # Named constants for all stadium card UIDs used in game logic.
-# Use these everywhere instead of raw string literals so a rename is one-line.
-# Access as StadiumIds.CONSTANT_NAME (class_name makes these globally available).
 #
 
 # ── Gym Heroes (gym1) ─────────────────────────────────────────────────────────

@@ -1,10 +1,8 @@
 extends BaseMapScene
 
 # ============================================================
-# GYM PLAZA — outdoor map
-# Structurally similar to Verdant Forest: reuses its tilesets
-# and tree-wall art. Connects back to Verdant Forest and inward
-# to the Gym Challenge Reception interior.
+# GYM PLAZA — outdoor map Structurally similar to Verdant
+# Forest: reuses its tilesets and tree-wall art.
 # ============================================================
 
 const SCENE_PATH = "res://Scenes/Map_Scenes/Gym_Plaza.tscn"
@@ -13,7 +11,7 @@ const DEFAULT_SPAWN_POSITION             = Vector2(1763, 1810)
 
 func get_scene_path() -> String:     return SCENE_PATH
 ## The same tracks as the Gym Challenge Reception, so the music runs on through the door, plus
-## the forest's wind at Bedtime. The Hall behind it has its own music (Gym_Challenge_Hall.gd).
+## the forest's wind at Bedtime.
 func get_time_bgm() -> Dictionary:   return SoundManagerScript.TIME_BGM_GYM_PLAZA
 func get_default_spawn() -> Vector2: return DEFAULT_SPAWN_POSITION
 func get_map_data_name() -> String: return "Gym_Plaza"

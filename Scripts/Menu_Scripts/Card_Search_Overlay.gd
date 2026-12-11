@@ -4,9 +4,7 @@ extends Control
 # Full-screen card search / filter screen for the deck builder.
 #
 # Built entirely in code (like the energy style picker) and parented under the deck build Control,
-# so it renders above the right-hand banner but inside the same scene. The deck builder hides its
-# own UI while this is up, then does the actual filtering itself — this screen only collects the
-# player's choices and hands them back as a criteria Dictionary.
+# so it renders above the right-hand banner but inside the same scene.
 #
 # Usage:
 #   var overlay := CardSearchOverlay.new()
@@ -25,32 +23,20 @@ extends Control
 
 signal search_confirmed(criteria: Dictionary)
 signal search_cancelled()
-## RESET was pressed. The screen has already blanked its own selections; the listener is expected to
-## drop any search currently applied to the grid behind, so the two can't disagree.
+## RESET was pressed.
 signal search_reset()
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# TWEAKABLE VALUES — all screen geometry lives here
-# ══════════════════════════════════════════════════════════════════════════════
-
-# ══════════════════════════════════════════════════════════════════════════════
-# LAYOUT, rebuilt 2026-08-24 for ISSUES #142 / #145 / #146 / #147. Read this before tuning
-# anything below it.
+# Read this before tuning anything below it.
 #
-# #141 hides the deck screen's ~300px right-hand card banner while this screen is up, so the
-# rows own the FULL 1920 rather than stopping short of it (#142). Every row is laid out
-# left-aligned from CTRL_X; icon rows spread across CTRL_W via _row_pitch(), button rows step by a
-# fixed BTN_W + BTN_GAP.
+# #141 hides the deck screen's ~300px right-hand card banner while this screen is up, so the rows
+# own the FULL 1920 rather than stopping short of it (#142).
 #
-# RETEST PASS 2026-08-24 (#145 / #146 follow-ups). Two icon rows are sized by HEIGHT now, not by a
-# square cell: icon_power/icon_body are ~4.15:1 strips, so drawing them KEEP_ASPECT_CENTERED in a
-# 124x124 box rendered them 124x30 with ~47px of dead air above AND below — "almost an entire row
-# of space". _make_icon_h() fixes the rendered HEIGHT and derives the width from the art's aspect,
-# so the row box is exactly as tall as what is drawn in it. The same helper gives the POKEMON SUB
-# TYPE row a uniform icon height (the four glyphs range from 0.96:1 to 1.42:1, so in a square cell
-# they came out visibly different heights). Reclaiming the power row's dead 94px is what let
-# ROW_GAP go back up from 8 to 16.
+# Two icon rows are sized by HEIGHT now, not by a square cell: icon_power/icon_body are ~4.15:1
+# strips, so drawing them KEEP_ASPECT_CENTERED in a 124x124 box rendered them 124x30 with ~47px of
+# dead air above AND below — "almost an entire row of space". _make_icon_h() fixes the rendered
+# HEIGHT and derives the width from the art's aspect, so the row box is exactly as tall as what is
+# drawn in it.
 #
 # #146 then shrank almost everything to buy back the vertical space #147's five set rows need:
 #   name / illustrator boxes   -25% (height and font)
@@ -63,20 +49,14 @@ signal search_reset()
 # ...against #145, which DOUBLED the Has Power / Has Body icons. With every set unlocked the rows
 # finish at y = 984 against a FOOTER_TOP of 996, so there is about 12px of slack and no more.
 #
-# CONSEQUENCE WORTH KNOWING: the ~180px of headroom that used to be reserved for the EFFECT row
-# (see EFFECT_FILTERS) is gone. Populating that row now needs vertical space found elsewhere. The
-# SET block is far and away the biggest thing on the screen at 269px with all five generation
-# lines showing, so an EFFECT row most likely means shrinking SET_ICON or reclaiming ROW_GAP.
-# ══════════════════════════════════════════════════════════════════════════════
+# Populating that row now needs vertical space found elsewhere.
 
 # Header / footer bands and the vertical strip the filter rows flow down
 const HEADER_H      := 96.0
-# ISSUE #148 (retest): +4px so the NAME box does not sit hard against the bottom of the top border.
 const CONTENT_TOP   := 108.0
 const FOOTER_TOP_BASE := 996.0
 var FOOTER_TOP        := FOOTER_TOP_BASE   # live, see _compute_layout()
 
-# ISSUE #144: how much clear space is left at the right-hand edge of the screen.
 const RIGHT_MARGIN := 40.0
 
 # Backdrop dim behind the header / footer bands. 1.0 = solid black; the deck background shows
@@ -93,45 +73,27 @@ const SHOW_FILTER_PANEL := false
 const PANEL_COLOR := Color(0.93, 0.93, 0.94, 1.0)
 
 # Left-hand label column, and the x the controls start at.
-# ISSUE #144: every row label is ONE line now (they used to break "POKEMON\nSUB TYPE" and friends
-# over two). LABEL_W is sized off the longest of them — "HAS POWER OR BODY", ~304px in the Kenney
-# font at 24pt — so none of them wrap or clip. Widening this pushes CTRL_X right; keep the two in
-# step or the labels will run under the controls.
-# ISSUE #179: the label column gives up 20px and the controls start 20px further
-# left, which is where the extra room for the wrapped chip rows comes from.
 const LABEL_X     := 20.0
 const LABEL_W     := 300.0
 const LABEL_FONT  := 24
-# ISSUE #178: white, not black. The light filter panel these were authored against
-# (SHOW_FILTER_PANEL) has been off since the overhaul, so a near-black label was
-# sitting on the dark field.
+# The light filter panel these were authored against (SHOW_FILTER_PANEL) has been
+# off since the overhaul, so a near-black label was sitting on the dark field.
 const LABEL_COLOR := Color(0.957, 0.929, 0.980, 1.0)
 const CTRL_X      := 330.0
 
-# ISSUE #144: the width every row has to play with — CTRL_X across to the right margin. 1530px.
 var CTRL_W := 1920.0 - RIGHT_MARGIN - CTRL_X   # live: runs to the right edge
 
 # Vertical gap left between one filter row and the next.
-# ISSUE #147 (retest): back up to 16 (it had been cut to 8) — killing the power row's dead 94px
-# paid for it. This is the value to raise first if more breathing room is ever wanted; every 1px
-# here costs 11px of screen.
 ## Cut from 16 when the icon rows became wrapping chips: the SET block alone grew
-## from 5 fixed lines to 7, and at 16 the SORT BY row ran under the footer. Every
-## 1px here costs ~12px of screen across the twelve rows.
+## from 5 fixed lines to 7, and at 16 the SORT BY row ran under the footer.
 const ROW_GAP_BASE := 9.0
 ## Live: a taller screen shares its extra height out between the rows.
 var ROW_GAP := ROW_GAP_BASE
 
-# ISSUE #144 spreading, for the ICON rows only — the button rows use the fixed BTN_W/BTN_GAP pair
-# below (ISSUE #148 retest asked for consistent button sizing and spacing, which a fill-the-width
-# spread cannot give). An icon row fills CTRL_W when it has enough cells to, and otherwise falls
-# back to "cell + this much gap": a two-icon row flung to opposite ends of a 1530px strip is not
-# using the width, it is just broken. Raise this to spread the sparse icon rows further apart.
-const MAX_ICON_GAP := 56.0
 
 # -- Filter chips (UI overhaul) ----------------------------------------------
-# TWEAKABLE. Chips are sized to their own text and the rows WRAP, so a long row
-# grows downward instead of squeezing its pitch.
+# Chips are sized to their own text and the rows WRAP, so a long row grows
+# downward instead of squeezing its pitch.
 const CHIP_H      := 38.0
 const CHIP_FONT   := 15
 const CHIP_PAD_X  := 13.0
@@ -139,71 +101,38 @@ const CHIP_MIN_W  := 58.0
 const CHIP_GAP_X  := 10.0
 const CHIP_GAP_Y  := 10.0
 
-# ISSUE #179: THE ROWS OVERLAPPED BECAUSE A CHIP IS NOT CHIP_H TALL.
 # Every chip and text button on this screen is a themed Button, and the shared
-# button face carries btn_pad_v (13px) top AND bottom as CONTENT MARGINS. That is
-# a MINIMUM size Godot enforces, so a "38px" chip actually drew at ~48px and every
-# row ran into the one below it. _tighten() re-margins the button's four state
-# boxes so the authored height is the real height. Re-apply it after ANY
-# UIKit.style_button() call, because that swaps the theme back.
+# button face carries btn_pad_v (13px) top AND bottom as CONTENT MARGINS.
 const CHIP_PAD_Y  := 4.0
 const BTN_PAD_Y   := 5.0
 
-# Pokemon type icon row (single line, 9 icons). ISSUE #148: -10%.
+# Pokemon type icon row (single line, 9 icons).
 const TYPE_ICON  := 49.0
 
-# Set icon rows. Icons are drawn into a square cell with the aspect preserved, because the source
-# art ranges from 41x21 (Base) to 128x128 (Southern Islands).
-# ISSUE #148: -10%. ISSUE #149: the rows are the fixed generation groups in SET_ROW_GROUPS now,
-# not an automatic one-or-two-line split, so SET_SINGLE_LINE_MAX is gone.
+# Set icon rows.
 const SET_ICON      := 49.0
-const SET_LINE_GAP  := 6.0
 
-# Pokemon sub type icons (ex / shining-star / delta / dual type) — bigger, they read as glyphs
-# rather than badges. ISSUE #148: -10%.
-# ISSUE #148 (retest): this is now a RENDERED HEIGHT, not a square cell. The four source images
-# run from 0.96:1 (delta) to 1.42:1 (ex), so a square cell drew them at four different heights and
-# dual type looked taller than the rest. _make_icon_h() pins the height and lets the width follow
-# the art, so the row reads as one set of glyphs.
-const SUB_ICON  := 56.0
 
-# Has Power / Has Body icons (ISSUE #142).
-# ISSUE #147: DOUBLED — the two ability glyphs are the hardest icons on the screen to read at a
-# glance, and unlike the sub type row above them there are only two, so the width is free.
-# ISSUE #147 (retest): expressed as a RENDERED HEIGHT now. icon_power is 288x70 and icon_body
-# 302x72 — ~4.15:1 strips — so 30px tall works out at ~124px wide, exactly the doubled size, but
-# the row box is 30px instead of 124px. That removed ~94px of dead air above and below the icons.
-# Raising this grows the icons in BOTH directions; the width follows the art.
-const POWER_ICON  := 30.0
-
-# Illustrator free-text row (ISSUE #145). Height matches the NAME box so the screen's two text
-# fields read as a pair. ISSUE #148: height and font -25%. ISSUE #144: full width.
+# Height matches the NAME box so the screen's two text fields read as a pair.
 const ILLUS_H    := 54.0
 var ILLUS_W      := CTRL_W
 const ILLUS_FONT := 22
 
-# Name free-text row. ISSUE #148: height and font -25%. ISSUE #144: full width.
+# Name free-text row.
 const NAME_H    := 54.0
 var NAME_W      := CTRL_W
 const NAME_FONT := 22
 
-# Rarity symbol icons. ISSUE #148: -40%, the biggest cut on the screen — they are pure symbols
-# with no fine detail to lose.
+# Rarity symbol icons.
 const RARITY_ICON  := 32.0
 
-# EFFECTS row (2026-11-23). One button that opens the full-screen effect picker
-# (Card_Effect_Picker.gd), followed by a one-line summary of what is picked: an icon chip per effect
-# until the line is full, then "+N MORE". The ~60 categories themselves never sit on this screen.
+# One button that opens the full-screen effect picker (Card_Effect_Picker.gd), followed by a one-line
+# summary of what is picked: an icon chip per effect until the line is full, then "+N MORE".
 const EFFECT_BTN_W     := 236.0   # same as BTN_W, so it lines up with the button rows above
 const EFFECT_GLYPH     := 24      # icon size on a summary chip
 const EFFECT_SUMMARY_GAP := 24.0  # gap between the button and the first summary chip
 
-# Kenney text buttons. ISSUE #148: height and font -25%.
-# ISSUE #148 (retest): ONE width and ONE gap for all four button rows (card type / pokemon stage /
-# trainer sub type / sort by) rather than four different widths. 250 is set by the longest label,
-# "TECHNICAL MACHINE" (~205px at 16pt plus ~21px of Kenney stylebox margin), which also means it
-# fits on one line at the same font size as everything else — the old BTN_FONT_SMALL special case
-# is gone. The busiest row is 4 buttons: 4*250 + 3*80 = 1240 of the 1530 available.
+# Kenney text buttons.
 const BTN_H     := 40.0
 const BTN_W     := 236.0
 const BTN_GAP   := 60.0
@@ -223,19 +152,14 @@ const FOOT_BTN_H := 56.0
 var SEARCH_X     := 600.0    # live: shifted by half the extra width
 var CANCEL_X     := 1100.0
 
-# ISSUE #143 (retest): z for everything the player interacts with. The deck scene's
-# `filter_border` — the patterned strip this screen now shows across the top — is an OPAQUE
-# TextureRect at z_index 200, and z accumulates down the tree, so the header's RESET button and
-# the "CARD SEARCH" title (overlay z 10 + their old z 55 = 60) were being painted over by it.
-# 250 puts them at an effective 260, safely in front. The backdrop and panel deliberately stay
-# BELOW 200 so the border still draws over them and remains visible — that was the whole point of
-# showing it.
+# The deck scene's `filter_border` — the patterned strip this screen now shows across the top — is
+# an OPAQUE TextureRect at z_index 200, and z accumulates down the tree, so the header's RESET
+# button and the "CARD SEARCH" title (overlay z 10 + their old z 55 = 60) were being painted over
+# by it. 250 puts them at an effective 260, safely in front.
 const CONTENT_Z := 250
 
 # Selected-icon pulse (matches the card / energy icon animation used elsewhere)
 const PULSE_SCALE   := 1.12
-const PULSE_SECONDS := 0.5
-const PULSE_BRIGHT  := 1.4
 
 # How far a blocked-out icon is dimmed
 const BLOCKED_ICON_ALPHA := 0.30
@@ -245,13 +169,8 @@ const BLOCKED_ICON_ALPHA := 0.30
 # Filter option tables
 # ══════════════════════════════════════════════════════════════════════════════
 
-const ENERGY_ICON_PATH  := "res://Image_Assets/Icons/Energy_Icons/"
-const SET_ICON_PATH     := "res://Image_Assets/Icons/Set_Icons/"
-const SUBTYPE_ICON_PATH := "res://Image_Assets/Icons/Subtype_Icons/"
-const RARITY_ICON_PATH  := "res://Image_Assets/Icons/Rarity_Icons/"
 
-# Pokemon types, in the order they appear on screen. The value is the icon file stem, so the
-# unselected art is "icon_<stem>.png" and the selected art is "color_icon_<stem>.png".
+# Pokemon types, in the order they appear on screen.
 const POKEMON_TYPES : Array = [
 	{"key": "Grass",     "icon": "grass"},
 	{"key": "Fire",      "icon": "fire"},
@@ -264,15 +183,14 @@ const POKEMON_TYPES : Array = [
 	{"key": "Metal",     "icon": "metal"},
 ]
 
-# Card supertypes. The keys are the exact strings used in the card JSON.
+# Card supertypes.
 const CARD_TYPES : Array = [
 	{"key": "Pokémon", "label": "POKEMON"},
 	{"key": "Trainer", "label": "TRAINER"},
 	{"key": "Energy",  "label": "ENERGY"},
 ]
 
-# Pokemon stages. Keys are exact subtype strings. Baby cards carry ONLY "Baby" (never "Basic"),
-# so the four stages are genuinely exclusive buckets.
+# Pokemon stages.
 const STAGES : Array = [
 	{"key": "Baby",    "label": "BABY",    "gate": "neo1"},
 	{"key": "Basic",   "label": "BASIC",   "gate": ""},
@@ -280,9 +198,7 @@ const STAGES : Array = [
 	{"key": "Stage 2", "label": "STAGE 2", "gate": ""},
 ]
 
-# Trainer sub types. Keys are exact subtype strings.
-# Gates are the first NON-PROMO set that contains one — promo cards (basep/np) are handed out at
-# scripted story points, so a player never holds one before the matching main set is unlocked.
+# Trainer sub types.
 const TRAINER_SUBS : Array = [
 	{"key": "Pokémon Tool",      "label": "TOOL",              "gate": "neo1"},
 	{"key": "Supporter",         "label": "SUPPORTER",         "gate": "ecard1"},
@@ -304,38 +220,17 @@ const POKEMON_SUBS : Array = [
 	{"key": "dualtype", "icon": "dualtype", "tip": "Dual Type",       "gate": "ex4"},
 ]
 
-# ISSUE #142: "does this card have an ability, and of which kind".
-#   power -> a "Poké-Power" OR the older "Pokémon Power". Base Set through Neo printed every
-#            ability as "Pokémon Power"; e-Card split it into the activated Poké-Power and the
-#            passive Poké-Body, so the old name belongs with Power, not Body. 463 cards.
-#   body  -> a "Poké-Body". 385 cards. First printed in ecard1, hence the gate — basep has one
-#            promo with a Body, but promos are handed out at scripted story points and so are
-#            deliberately ignored for gating (same rule as TRAINER_SUBS above).
+# Base Set through Neo printed every ability as "Pokémon Power"; e-Card split it into the
+# activated Poké-Power and the passive Poké-Body, so the old name belongs with Power, not Body.
+# 463 cards. body  -> a "Poké-Body". 385 cards.
 #
-# NOT part of the Pokemon/Trainer supertype lock, unlike the rows above it. Eight Trainers
-# (Claw Fossil and Root Fossil in ex2/ex12/ex13/ex16) carry a real Poké-Body, so forcing
-# Card Type = Pokemon here would hide cards that genuinely match. It behaves like RARITY: a
-# whole-card property that simply ANDs with whatever else is selected.
+# NOT part of the Pokemon/Trainer supertype lock, unlike the rows above it.
 const POWER_FILTERS : Array = [
-	# ISSUE #180: the chip is labelled with its `tip`, so these are the button
-	# labels now, not tooltips — "Has a Pokemon Power / Poke-Power" was a sentence
-	# sitting in a chip row.
-	# ISSUE #180 (retest): "there should be a SECOND button for Poke-Body". There
-	# always was one - it was GATED on owning ecard1 (Expedition), the set that
-	# introduced Poke-Bodies, so on a save without that set the row drew a single
-	# chip and the two searches looked merged into one. The two are separate
-	# filters keyed on separate booleans (_card_matches_power) and always were;
-	# what was wrong is that only one of them was ever on screen. UNGATED now, so
-	# the pair is always offered - a search that returns nothing is a clearer
-	# answer than a missing control.
 	{"key": "power", "icon": "power", "tip": "Poke-Power", "gate": ""},
 	{"key": "body",  "icon": "body",  "tip": "Poke-Body",  "gate": ""},
 ]
 
 # Card rarity, in the order the player asked for: common -> uncommon -> rare -> holo rare.
-# "holorare" deliberately swallows every other Rare variant in the data — Rare Holo, Rare Holo EX,
-# Rare Holo Star, Rare Shining and Rare Secret (the secret rares are all holofoil cards).
-# No unlock gates: all four rarities exist from Base Set onwards.
 const RARITIES : Array = [
 	{"key": "common",   "icon": "common",   "tip": "Common"},
 	{"key": "uncommon", "icon": "uncommon", "tip": "Uncommon"},
@@ -343,25 +238,20 @@ const RARITIES : Array = [
 	{"key": "holorare", "icon": "holorare", "tip": "Holo Rare"},
 ]
 
-# The card-EFFECT filter (2026-11-23). The categories are NOT listed here: they come from the
-# generated Card_Set_Data/Effect_Tags/Card_Effect_Tags.json (built by
-# Scripts/Utilities/card_effect_tags_build.py), read through Card_Effect_Tags.gd. Picking happens on
-# the full-screen Card_Effect_Picker; this screen shows one EFFECTS row. Matching lives in
-# Deck_Build_And_Card_View_Script._card_matches_effect().
+# The categories are NOT listed here: they come from the generated
+# Card_Set_Data/Effect_Tags/Card_Effect_Tags.json (built by
+# Scripts/Utilities/card_effect_tags_build.py), read through Card_Effect_Tags.gd.
 #
 # Effects are a whole-card property like RARITY, so they take no part in the supertype lock.
 const EffectTags = preload("res://Scripts/Global_Scripts/Card_Effect_Tags.gd")
 const EffectPicker = preload("res://Scripts/Menu_Scripts/Card_Effect_Picker.gd")
 
-# ISSUE #149: which line of the SET row each set sits on, one entry per line, in the order the
-# player asked for. Only sets the player has UNLOCKED are drawn, and a line whose sets are all
-# still locked is skipped entirely — so a new save shows one short line and the rows below it
-# close the gap, exactly like a fully gated-off filter row.
+# Only sets the player has UNLOCKED are drawn, and a line whose sets are all still locked is
+# skipped entirely — so a new save shows one short line and the rows below it close the gap,
+# exactly like a fully gated-off filter row.
 #
 # Order WITHIN a line comes from _set_list (release order), not from this table, so listing a set
-# in the wrong place here changes its line but never its position among its neighbours. "np" is
-# EX Promos, hence its place at the end of the EX line. Any set missing from this table is drawn
-# on a trailing line of its own with a warning rather than silently disappearing.
+# in the wrong place here changes its line but never its position among its neighbours.
 const SET_ROW_GROUPS : Array = [
 	["base1", "base2", "base3", "base5", "basep", "gym1", "gym2"],
 	["neo1", "neo2", "neo3", "neo4", "si1"],
@@ -371,12 +261,8 @@ const SET_ROW_GROUPS : Array = [
 	["pop1", "pop2", "pop3", "pop4", "pop5"],
 ]
 
-## ISSUE #226: "type" sorts Pokemon by energy type first (in the ENERGY_ORDER
-## below), then Trainers, then Energy cards. The ordering itself lives in the deck
-## builder's _sort_cards — this table only names the modes.
-## "owned" sorts by how many copies the player owns, most first.
-## The sorts STACK: the newest pick sorts first and each earlier pick breaks its ties
-## (_sort_chain), so TYPE then # OWNED gives "most owned first, by type within each count".
+## The ordering itself lives in the deck builder's _sort_cards — this table only names the
+## modes.
 const SORT_MODES : Array = [
 	{"key": "set",   "label": "SET"},
 	{"key": "name",  "label": "NAME"},
@@ -392,7 +278,7 @@ const SORT_MODES : Array = [
 var _set_list : Array = []      # [{set_id, set_name}, ...] in release order
 var _unlocked : Array = []      # set_ids the player has unlocked
 
-# Current selections. Each is a set-like Dictionary of key -> true.
+# Current selections.
 var _sel_types        : Dictionary = {}
 var _sel_sets         : Dictionary = {}
 var _sel_card_types   : Dictionary = {}
@@ -400,15 +286,14 @@ var _sel_stages       : Dictionary = {}
 var _sel_trainer_subs : Dictionary = {}
 var _sel_pokemon_subs : Dictionary = {}
 var _sel_rarities     : Dictionary = {}
-var _sel_powers       : Dictionary = {}   # ISSUE #142
+var _sel_powers       : Dictionary = {}
 var _sel_effects      : Dictionary = {}
 ## MATCH any/all and the FOUND ON source mask, edited in place by the effect picker.
 var _effect_state     : Dictionary = {"mode": "any", "scope": EffectTags.SRC_ALL}
 var _sort_mode        : String     = "set"
 var _sort_chain       : Array      = ["set"]   # sort picks, newest first (see SORT_MODES)
 
-# Card types the player picked by hand. A card type that was only auto-selected by a Pokemon-only
-# or Trainer-only row gets cleared again when that row empties; a hand-picked one never does.
+# Card types the player picked by hand.
 var _manual_card_types : Dictionary = {}
 
 # Node lookups, keyed by the same keys as the selection dictionaries
@@ -416,14 +301,14 @@ var _type_icons    : Dictionary = {}
 var _set_icons     : Dictionary = {}
 var _sub_icons     : Dictionary = {}
 var _rarity_icons  : Dictionary = {}
-var _power_icons   : Dictionary = {}   # ISSUE #142
+var _power_icons   : Dictionary = {}
 var _card_type_btn : Dictionary = {}
 var _stage_btn     : Dictionary = {}
 var _trainer_btn   : Dictionary = {}
 var _sort_btn      : Dictionary = {}
 
 var _name_edit    : LineEdit = null
-var _illus_edit   : LineEdit = null   # ISSUE #145
+var _illus_edit   : LineEdit = null
 var _effect_btn     : Button  = null   # EFFECTS row: opens the picker
 var _effect_summary : Control = null   # EFFECTS row: the picked-effects chips
 var _effect_row_y   : float   = 0.0
@@ -442,21 +327,17 @@ var _theme_red   : Theme = null
 # Build
 # ══════════════════════════════════════════════════════════════════════════════
 
-## Builds the whole screen. Call once, immediately after add_child().
-## unlocked_set_ids drives both which set icons appear and which gated options are shown.
+## Builds the whole screen.
 func setup(unlocked_set_ids: Array, set_list: Array) -> void:
 	_unlocked = unlocked_set_ids
 	_set_list = set_list
 
 	_theme_white = UIKit.button_theme("secondary")
-	# ISSUE #255: "green" and "blue" are STALE NAMES kept only so the call sites
-	# below read the way they always did — every one of them loads ui_selected,
-	# i.e. the same pink the Options buttons use. Nothing on this screen paints a
-	# selected state any other colour; green is save/confirm only.
+	# Nothing on this screen paints a selected state any other colour; green is
+	# save/confirm only.
 	_theme_green = UIKit.button_theme("selected")
 	_theme_blue  = UIKit.button_theme("selected")
 	# Reset and Cancel back out; they do not destroy anything.
-	# ISSUE #292: the negative face (softened red) - the translucent one read as disabled.
 	_theme_red   = UIKit.button_theme("negative")
 
 	# A plain Control (not a CanvasLayer) so it sits in the normal z order: above the deck screen's
@@ -473,9 +354,7 @@ func setup(unlocked_set_ids: Array, set_list: Array) -> void:
 	_refresh_confirm_button()
 
 
-## Screen-dependent geometry, from the live canvas (UIKit.screen_size()). The filter
-## controls keep their size; wider screens give the icon rows more width to spread
-## across, taller ones more space between the rows. Built once per open.
+## Screen-dependent geometry, from the live canvas (UIKit.screen_size()).
 func _compute_layout() -> void:
 	var extra := UIKit.screen_extra()
 	CTRL_W = UIKit.screen_w() - RIGHT_MARGIN - CTRL_X
@@ -501,9 +380,7 @@ func _build_backdrop() -> void:
 	add_child(backdrop)
 
 	# Light panel behind the filter rows only — the header and footer bands keep the dark backdrop,
-	# so the white title and the coloured action buttons still read against them. Currently switched
-	# off (SHOW_FILTER_PANEL), which makes it TRANSPARENT rather than hidden: a hidden Control is
-	# dropped from input picking entirely, so it would stop swallowing clicks over the filter rows.
+	# so the white title and the coloured action buttons still read against them.
 	var panel := ColorRect.new()
 	panel.color = PANEL_COLOR if SHOW_FILTER_PANEL else Color(0.0, 0.0, 0.0, 0.0)
 	panel.position = Vector2(0.0, HEADER_H)
@@ -535,7 +412,6 @@ func _build_header() -> void:
 	reset.size     = Vector2(RESET_W, RESET_H)
 	reset.custom_minimum_size = Vector2(RESET_W, RESET_H)
 	reset.z_index  = CONTENT_Z
-	# ISSUE #227: fire on press like every other button in the game.
 	reset.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	reset.pressed.connect(_on_reset_pressed)
 	add_child(reset)
@@ -561,14 +437,13 @@ func _build_footer() -> void:
 	cancel.size     = Vector2(FOOT_BTN_W, FOOT_BTN_H)
 	cancel.custom_minimum_size = Vector2(FOOT_BTN_W, FOOT_BTN_H)
 	cancel.z_index  = CONTENT_Z
-	cancel.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS   # ISSUE #227
+	cancel.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	cancel.pressed.connect(_on_cancel_pressed)
 	add_child(cancel)
 
 
-## Lays the filter rows out top to bottom with a running y cursor, so a row that is entirely
-## gated off (no unlocked options) simply isn't drawn and the rows below close the gap.
-## Pad / keys: the cursor starts on the top field (the card name box's proxy), not on Reset in the header.
+## Lays the filter rows out top to bottom with a running y cursor, so a row that is entirely gated off (no
+## unlocked options) simply isn't drawn and the rows below close the gap.
 func focus_first_field() -> void:
 	if _name_edit == null or not is_instance_valid(_name_edit):
 		return
@@ -587,17 +462,14 @@ func _build_rows() -> void:
 	y = _build_stage_row(y)
 	y = _build_trainer_sub_row(y)
 	y = _build_pokemon_sub_row(y)
-	y = _build_power_row(y)          # ISSUE #142 — sits directly under the sub type row
+	y = _build_power_row(y)
 	y = _build_rarity_row(y)
 	y = _build_effect_row(y)
-	y = _build_illustrator_row(y)    # ISSUE #145 — last filter before the sort buttons
+	y = _build_illustrator_row(y)
 	y = _build_sort_row(y)
 
-	# ISSUE #149 asked for the layout to be re-checked once the five set rows went in. With every
-	# set unlocked (the tallest the screen ever gets) the rows finish at y=984 against a FOOTER_TOP
-	# of 996 — about 12px of slack, so this screen is close to full. The guard below is the standing
-	# tripwire: if it ever fires, shrink ROW_GAP, SET_ICON or the SET block rather than letting the
-	# rows overlap the footer buttons.
+	# With every set unlocked (the tallest the screen ever gets) the rows finish at y=984 against a
+	# FOOTER_TOP of 996 — about 12px of slack, so this screen is close to full.
 	if y > FOOTER_TOP:
 		push_warning("CardSearch: filter rows overflow the footer by %d px" % int(y - FOOTER_TOP))
 
@@ -612,17 +484,15 @@ func _build_name_row(y: float) -> float:
 	_name_edit.size     = Vector2(NAME_W, h)
 	_name_edit.custom_minimum_size = Vector2(NAME_W, h)
 	_name_edit.add_theme_font_size_override("font_size", NAME_FONT)
-	# ISSUE #182: pure white. Black was left over from the light filter panel.
+	# Black was left over from the light filter panel.
 	_name_edit.add_theme_color_override("font_color", UITheme.col("field_fg"))
 	_name_edit.placeholder_text = "Card name..... (comma-separate for several)"
-	# ISSUE #151: no length cap — a comma-separated list of card names runs well past 30 characters.
 	_name_edit.z_index = CONTENT_Z
 	_name_edit.text_changed.connect(_on_name_changed)
 	# Enter in the name box runs the search, as long as something is actually filled in
 	_name_edit.text_submitted.connect(func(_t: String): _on_confirm_pressed())
 	add_child(_name_edit)
-	# On-screen keyboard (any device). Done only closes it - SEARCH runs the search, so a
-	# pad player can type a name and then carry on setting other filters.
+	# On-screen keyboard (any device).
 	OnScreenKeyboard.attach(_name_edit, {"title": "Card name (comma-separate for several)",
 		"submit": false})
 
@@ -633,8 +503,7 @@ func _build_type_row(y: float) -> float:
 	_add_row_label("Pokémon type", y, CHIP_H)
 
 	# The type chips are the one row that carries COLOUR, because here hue is data
-	# rather than decoration - see UITheme.ENERGY_COLOUR. Everything else on this
-	# screen is a neutral chip that only goes pink when selected.
+	# rather than decoration - see UITheme.ENERGY_COLOUR.
 	var rows : Array = []
 	for entry in POKEMON_TYPES:
 		rows.append({ "key": entry["key"], "tip": entry["key"] })
@@ -645,13 +514,11 @@ func _build_type_row(y: float) -> float:
 	return end_y + ROW_GAP
 
 
-## ISSUE #149: one line per card-set generation instead of the old "split everything over one or
-## two balanced lines". Only unlocked sets are drawn and a line with nothing unlocked on it is not
-## drawn at all, so the block grows with the player's collection: one short line on a new save,
-## five once everything is open. See SET_ROW_GROUPS for the grouping and its ordering rules.
+## Only unlocked sets are drawn and a line with nothing unlocked on it is not drawn at all, so the
+## block grows with the player's collection: one short line on a new save, five once everything is
+## open.
 func _build_set_row(y: float) -> float:
-	# Bucket the unlocked sets into their generation lines. Iterating _set_list (release order)
-	# inside each group is what keeps the icons in release order along a line.
+	# Bucket the unlocked sets into their generation lines.
 	var rows   : Array      = []
 	var placed : Dictionary = {}
 	for group in SET_ROW_GROUPS:
@@ -738,8 +605,6 @@ func _build_trainer_sub_row(y: float) -> float:
 
 	_add_row_label("Trainer sub type", y, BTN_H)
 
-	# ISSUE #144: "TECHNICAL MACHINE" is ONE line. ISSUE #148 (retest): BTN_W is sized off it, so it
-	# now fits at the same font as every other button and needs no special case at all.
 	var x := CTRL_X
 	for entry in shown:
 		var key : String = entry["key"]
@@ -760,10 +625,8 @@ func _build_pokemon_sub_row(y: float) -> float:
 	return _flow_chips(shown, y, "pokemon_sub", _sub_icons) + ROW_GAP
 
 
-## ISSUE #142: "HAS POWER / BODY". Built exactly like the sub type row above it — same _make_icon
-## call, so the greyed icon_ art, the color_icon_ swap and the grow-and-glow pulse all come for free.
-## Like RARITY (and unlike the sub type row it sits under) it takes no part in the supertype lock;
-## see POWER_FILTERS for why.
+## Built exactly like the sub type row above it — same _make_icon call, so the greyed icon_ art, the
+## color_icon_ swap and the grow-and-glow pulse all come for free.
 func _build_power_row(y: float) -> float:
 	var shown := _visible_options(POWER_FILTERS)
 	if shown.is_empty():
@@ -773,10 +636,8 @@ func _build_power_row(y: float) -> float:
 	return _flow_chips(shown, y, "power", _power_icons) + ROW_GAP
 
 
-## ISSUE #145: free-text illustrator box. Always an AND against every other filter, matched as a
-## case-insensitive substring, so "sugimori" finds every Ken Sugimori card and "ken" finds his plus
-## Ken Ikuji-Hirayama. Deliberately free text rather than a picker: there are 89 distinct artists in
-## the card data, far too many for an icon or button row.
+## Always an AND against every other filter, matched as a case-insensitive substring, so "sugimori"
+## finds every Ken Sugimori card and "ken" finds his plus Ken Ikuji-Hirayama.
 func _build_illustrator_row(y: float) -> float:
 	_add_row_label("Illustrator", y, ILLUS_H)
 
@@ -786,10 +647,8 @@ func _build_illustrator_row(y: float) -> float:
 	_illus_edit.size     = Vector2(ILLUS_W, ILLUS_H)
 	_illus_edit.custom_minimum_size = Vector2(ILLUS_W, ILLUS_H)
 	_illus_edit.add_theme_font_size_override("font_size", ILLUS_FONT)
-	# ISSUE #182
 	_illus_edit.add_theme_color_override("font_color", UITheme.col("field_fg"))
 	_illus_edit.placeholder_text = "Illustrator name..... (comma-separate for several)"
-	# ISSUE #151: no length cap, same as the name box.
 	_illus_edit.z_index = CONTENT_Z
 	_illus_edit.text_changed.connect(_on_name_changed)
 	_illus_edit.text_submitted.connect(func(_t: String): _on_confirm_pressed())
@@ -808,7 +667,6 @@ func _build_rarity_row(y: float) -> float:
 
 
 ## EFFECTS row: one button that opens the effect picker, then a single line summarising the picks.
-## Like a gated option row, it is not drawn at all if no unlocked set has a single card effect.
 func _build_effect_row(y: float) -> float:
 	if EffectTags.keys_present_in_sets(_unlocked).is_empty():
 		return y
@@ -830,7 +688,7 @@ func _build_effect_row(y: float) -> float:
 
 
 ## Repaints the EFFECTS row from _sel_effects / _effect_state: the button's label and colour, and the
-## summary chips. Picks show in CATEGORY order (not click order) so the row reads the same each time.
+## summary chips.
 func _refresh_effect_row() -> void:
 	if _effect_btn == null:
 		return
@@ -884,7 +742,7 @@ func _refresh_effect_row() -> void:
 		_summary_text_chip(scope_txt, x, true)
 
 
-## A plain read-only chip in the summary line. Returns its right edge.
+## A plain read-only chip in the summary line.
 func _summary_text_chip(text: String, x: float, on: bool) -> float:
 	var chip := Button.new()
 	chip.text = text
@@ -923,8 +781,7 @@ func open_effects_picker() -> void:
 		return
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 	# The picker has no background of its own: it shows THIS screen's backdrop (the deck's animated
-	# stripes + gradient, dimmed) so going in and out is seamless and nothing is re-generated. The
-	# filter rows / header / footer are hidden underneath it instead.
+	# stripes + gradient, dimmed) so going in and out is seamless and nothing is re-generated.
 	_hidden_for_picker.clear()
 	for c in get_children():
 		if c is CanvasItem and c != _backdrop_rect and (c as CanvasItem).visible:
@@ -980,12 +837,10 @@ func _build_sort_row(y: float) -> float:
 # Build helpers
 # ══════════════════════════════════════════════════════════════════════════════
 
-# AUDIT 2026-11-24: removed _row_pitch() and _make_icon_h() (no callers left: the rows are chips sized by
-# their text now, see _make_icon). The notes above that name them are the layout's history.
+# The notes above that name them are the layout's history.
 
 
 ## Filters an option table down to the entries whose unlock gate has been met.
-## An entry with no "gate" (or an empty one) is always shown.
 func _visible_options(table: Array) -> Array:
 	var out : Array = []
 	for entry in table:
@@ -1009,15 +864,10 @@ func _add_row_label(text: String, y: float, h: float) -> void:
 	add_child(lbl)
 
 
-## Creates one unselected filter icon. The art is drawn into a SQUARE cell with its aspect ratio
-## preserved — set icons range from 41x21 (Base) to 128x128 (Southern Islands), so a fixed cell plus
-## KEEP_ASPECT_CENTERED is what keeps the row visually even.
+## Creates one unselected filter icon.
 func _make_icon(folder: String, stem: String, cell: float, pos: Vector2, tip: String) -> Control:
 	# `folder`, `stem` and `cell` stay in the signature and in the metas so every
-	# call site reads the way it did, but no art is loaded any more. The rows this
-	# feeds were grids of icon art; they are text chips now, because a 49px set
-	# symbol is not readable and a player hunting "Team Rocket" was being asked to
-	# recognise a logo.
+	# call site reads the way it did, but no art is loaded any more.
 	var chip := Button.new()
 	chip.text = tip
 	chip.position = pos
@@ -1040,11 +890,9 @@ func _make_icon(folder: String, stem: String, cell: float, pos: Vector2, tip: St
 	return chip
 
 
-## ISSUE #179: style a chip AND put its real height back where the layout thinks
-## it is. UIKit.style_button() points the button at a variant theme whose face
-## carries btn_pad_v as a content margin — 13px top and bottom, which forces a
-## ~48px minimum on a 38px chip. Duplicating the four state boxes and re-margining
-## them is the only way to shrink it without giving up the baked pill art.
+## UIKit.style_button() points the button at a variant theme whose face carries
+## btn_pad_v as a content margin — 13px top and bottom, which forces a ~48px
+## minimum on a 38px chip.
 ##
 ## ALWAYS use this instead of style_button() on this screen, including on re-style
 ## (selection swaps the theme back and the overrides would then draw the wrong
@@ -1057,15 +905,10 @@ func _apply_chip_style(btn: Button, variant: String) -> void:
 
 ## Re-margins a themed button's normal/hover/pressed/disabled faces in place.
 ##
-## ISSUE #255 (retest 3): THIS IS WHY THE CHIPS NEVER TURNED PINK. It clears its
-## own overrides before reading, and it MUST.
+## It clears its own overrides before reading, and it MUST.
 ##
 ## get_theme_stylebox() checks local stylebox OVERRIDES before it looks at the
-## button's theme. This function writes overrides. So the first call baked the
-## secondary (white) faces in as overrides, and every later call - including the
-## one right after style_button() had just pointed the button at ui_selected -
-## read those same stale white boxes straight back out and re-wrote them. The
-## theme swap happened, was correct, and was invisible: an override always wins.
+## button's theme.
 ##
 ## The buttons that DID go pink were the ones that never came through here with a
 ## stale override on them - _set_button_locked_on writes a fresh StyleBoxFlat of
@@ -1096,11 +939,9 @@ func _chip_width(text: String) -> float:
 
 
 ## Lays a run of chips left to right from CTRL_X, wrapping to a new line when the
-## next one would pass the right margin. Returns the y AFTER the last line.
+## next one would pass the right margin.
 ##
-## This replaces the fixed-pitch maths every icon row used. A pitch only works
-## when every cell is the same width; chips are as wide as their words, and the
-## SET row in particular runs from "Base" to "EX Team Magma vs Team Aqua".
+## This replaces the fixed-pitch maths every icon row used.
 func _flow_chips(entries: Array, y: float, category: String, store: Dictionary) -> float:
 	var x := CTRL_X
 	var line_y := y
@@ -1121,16 +962,13 @@ func _make_button(text: String, x: float, y: float, w: float, font_size: int) ->
 	var btn := Button.new()
 	btn.theme = _theme_white
 	btn.text  = text
-	# ISSUE #227: these are built by hand rather than through UIKit.style_button,
-	# so they kept Godot's fire-on-RELEASE default while every other button in the
-	# game fires on press.
 	btn.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	btn.add_theme_font_size_override("font_size", font_size)
 	btn.position = Vector2(x, y)
 	btn.size     = Vector2(w, BTN_H)
 	btn.custom_minimum_size = Vector2(w, BTN_H)
 	btn.z_index  = CONTENT_Z
-	_tighten(btn, 10.0, BTN_PAD_Y)   # ISSUE #179
+	_tighten(btn, 10.0, BTN_PAD_Y)
 	add_child(btn)
 	return btn
 
@@ -1145,13 +983,6 @@ func _make_button(text: String, x: float, y: float, w: float, font_size: int) ->
 ## _apply_lock re-asserts every icon's look after each click, so this early-outs when the icon is
 ## already in the requested state — otherwise every selected icon's pulse would restart (and visibly
 ## snap back to full size) each time the player touched any other icon on the screen.
-## Paints a type chip in its energy colour. The selected state keeps the colour
-## and gains the accent border, so the row still reads as a colour key when a
-## type is chosen.
-## ISSUE #255 (retest 3): the idle type chip, as a fraction of the real type
-## colour. Saturation 0.8 is "20% more desaturated than it was"; the alpha is
-## unchanged at 0.45. A SELECTED chip is neither - it is the type colour at full
-## saturation and full opacity. Both TWEAKABLE.
 const CHIP_IDLE_SAT   := 0.8
 const CHIP_IDLE_ALPHA := 0.45
 
@@ -1159,11 +990,9 @@ func _tint_type_chip(chip: Control, type_key: String, selected: bool) -> void:
 	if not (chip is Button):
 		return
 	var b := chip as Button
-	# ISSUE #255 (retest 3): THE TYPE CHIPS ARE THE ONE EXCEPTION AND STAY THEIR
-	# OWN COLOUR. Retest 2 painted them pink along with everything else, which was
-	# wrong: this row is a colour KEY, and a key that turns every entry the same
-	# colour when picked has stopped being one. So the type is what changes state
-	# here - it goes from a washed-out hint of itself to the full article.
+	# Retest 2 painted them pink along with everything else, which was wrong: this
+	# row is a colour KEY, and a key that turns every entry the same colour when
+	# picked has stopped being one.
 	#
 	#   idle      CHIP_IDLE_SAT of the type colour, at CHIP_IDLE_ALPHA
 	#   selected  the type colour exactly - full saturation, fully opaque
@@ -1201,8 +1030,6 @@ func _set_icon_selected(icon: Control, selected: bool, force: bool = false) -> v
 		if _type_icons.has(type_key):
 			_tint_type_chip(icon, type_key, selected)
 		else:
-			# ISSUE #179: _apply_chip_style, not style_button — it re-tightens the
-			# state boxes the theme swap just brought back at full padding.
 			_apply_chip_style(icon as Button, "selected" if selected else "secondary")
 		(icon as Button).add_theme_font_size_override("font_size", CHIP_FONT)
 
@@ -1214,13 +1041,10 @@ func _set_icon_selected(icon: Control, selected: bool, force: bool = false) -> v
 	icon.scale = Vector2.ONE
 	icon.modulate = Color.WHITE
 
-	# ISSUE #255: NO PULSE. A chip that grows and shrinks forever is the only
-	# control in the game that does, and it fights the thing it is trying to say -
-	# a filter is either on or off, which is a STATE, and the rest of the game
-	# spells a state out with the "selected" button skin. The chips already switch
-	# to it above (and type chips to their own filled colour), so the animation was
-	# doing nothing the colour was not doing better. Options buttons behave exactly
-	# this way and always have.
+	# A chip that grows and shrinks forever is the only control in the game that
+	# does, and it fights the thing it is trying to say - a filter is either on or
+	# off, which is a STATE, and the rest of the game spells a state out with the
+	# "selected" button skin.
 	if selected:
 		var skin := "<not a button>"
 		if icon is Button and (icon as Button).theme != null:
@@ -1249,7 +1073,7 @@ func _set_icon_blocked(icon: Control, blocked: bool, selected: bool) -> void:
 func _set_button_selected(btn: Button, selected: bool, selected_theme: Theme) -> void:
 	btn.disabled = false
 	btn.theme = selected_theme if selected else _theme_white
-	_tighten(btn, 10.0, BTN_PAD_Y)   # ISSUE #179 — the theme swap restores full padding
+	_tighten(btn, 10.0, BTN_PAD_Y)
 
 
 ## A card type button that is forced on by another row's selection: it stays in the
@@ -1257,16 +1081,13 @@ func _set_button_selected(btn: Button, selected: bool, selected_theme: Theme) ->
 ## isn't the player's choice to make while the row that implied it still has
 ## something in it.
 ##
-## ISSUE #255 (retest): the fill was a hardcoded green, the one control on this
-## screen that never went pink. It is UIKit.selection_colour() now — the same
-## pink the Options buttons use, from the same token, so a colour-scheme change
-## carries it.
+## It is UIKit.selection_colour() now — the same pink the Options buttons use,
+## from the same token, so a colour-scheme change carries it.
 func _set_button_locked_on(btn: Button) -> void:
 	btn.theme = _theme_green
 	btn.disabled = true
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = UIKit.selection_colour()
-	# ISSUE #185 / #178: match the pill radius and the tightened row height.
 	sb.set_corner_radius_all(UITheme.mi("btn_radius"))
 	sb.anti_aliasing = true
 	sb.content_margin_left   = 10.0
@@ -1284,7 +1105,6 @@ func _set_button_blocked(btn: Button) -> void:
 	btn.disabled = true
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.67, 0.67, 0.67, 1.0)
-	# ISSUE #185 / #178: match the pill radius and the tightened row height.
 	sb.set_corner_radius_all(UITheme.mi("btn_radius"))
 	sb.anti_aliasing = true
 	sb.content_margin_left   = 10.0
@@ -1304,10 +1124,9 @@ func _clear_button_overrides(btn: Button) -> void:
 # Input handling
 # ══════════════════════════════════════════════════════════════════════════════
 
-## Shared click handler for every filter icon (type / set / pokemon sub / effect).
-## ISSUE #102-style guard: a mouse WHEEL event is also an InputEventMouseButton, so the button index
-## is checked explicitly rather than trusting `pressed` alone — scrolling over an icon must not
-## toggle it.
+## Shared click handler for every filter icon (type / set / pokemon sub / effect). style guard: a
+## mouse WHEEL event is also an InputEventMouseButton, so the button index is checked explicitly
+## rather than trusting `pressed` alone — scrolling over an icon must not toggle it.
 func _on_icon_input(event: InputEvent, icon: Control, category: String, key: String) -> void:
 	if not event is InputEventMouseButton:
 		return
@@ -1431,14 +1250,13 @@ func _on_reset_pressed() -> void:
 	_apply_lock()
 	_refresh_confirm_button()
 
-	# ISSUE #306: RESET only blanks THIS screen now. The search behind it is cleared
-	# when the player confirms the empty screen (the SEARCH button reads CLEAR then),
-	# and CANCEL brings the old filters straight back - see _on_cancel_pressed.
+	# The search behind it is cleared when the player confirms the empty screen (the
+	# SEARCH button reads CLEAR then), and CANCEL brings the old filters straight back
+	# - see _on_cancel_pressed.
 
 
 func _on_confirm_pressed() -> void:
 	if not _has_any_filter():
-		# ISSUE #306: an empty screen over a live search = "clear the search".
 		if _applied.is_empty():
 			return
 		SoundManagerScript.play_sfx(SoundManagerScript.SFX_minus_select)
@@ -1452,15 +1270,11 @@ func _on_confirm_pressed() -> void:
 
 func _on_cancel_pressed() -> void:
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_minus_select)
-	# ISSUE #306: whatever was changed here since the search that is showing - a
-	# RESET included - is thrown away, so the screen reopens on the filters the
-	# grid is actually showing.
 	if not _applied.is_empty():
 		_restore(_applied)
 	search_cancelled.emit()
 
 
-## ISSUE #306: THE FILTERS THE GRID IS SHOWING.
 ##
 ## _pending is snapshotted the moment SEARCH is pressed; the deck builder calls
 ## commit_applied() only once that search actually found cards (a search that
@@ -1544,14 +1358,10 @@ func _selection_store(category: String) -> Dictionary:
 # ══════════════════════════════════════════════════════════════════════════════
 
 # Rows that can only ever describe a Pokemon, and rows that can only ever describe a Trainer.
-# Selecting anything in either group locks the Card Type row to that supertype and blocks the
-# opposite group, because the combination could never match a card.
 #
-# CHANGED 2026-08-24 — this now works in BOTH directions. It used to be deliberately one-way (a sub
-# type implied a card type, but never the reverse), which left "Trainer" selectable alongside a live
-# POKEMON SUB TYPE row: a combination that can match nothing, offered as though it were valid.
-# Picking a Card Type by hand now greys out the rows that supertype can never have — Trainer or
-# Energy greys the three Pokemon-only rows, Pokemon or Energy greys TRAINER SUB TYPE.
+# It used to be deliberately one-way (a sub type implied a card type, but never the reverse), which
+# left "Trainer" selectable alongside a live POKEMON SUB TYPE row: a combination that can match
+# nothing, offered as though it were valid.
 #
 # The two directions stay distinct in the UI, and the difference is deliberate:
 #   * a FORCED card type (implied by a sub-row) goes green-and-DISABLED — the player cannot undo it
@@ -1576,15 +1386,12 @@ func _trainer_rows_selected() -> bool:
 var _last_lock_state : Array = []
 
 
-## Can a card of this supertype still be in the results? True when the player has picked no card
-## type at all (no restriction yet) or has picked this one among their choices. Drives which rows
-## are greyed out; see the note above for why both directions matter.
+## Can a card of this supertype still be in the results?
 func _supertype_possible(key: String) -> bool:
 	return _sel_card_types.is_empty() or _sel_card_types.has(key)
 
 
 ## "" when nothing is locked, otherwise the supertype that is being forced.
-## Only one can ever be active, because whichever lock engages first blocks the other group's rows.
 func _current_lock() -> String:
 	if _trainer_rows_selected():
 		return "Trainer"
@@ -1593,8 +1400,7 @@ func _current_lock() -> String:
 	return ""
 
 
-## Re-applies the whole lock state from scratch. Called after every selection change so it never has
-## to reason about what changed — it just reads the current selections and makes the UI agree.
+## Re-applies the whole lock state from scratch.
 func _apply_lock() -> void:
 	var lock := _current_lock()
 
@@ -1605,11 +1411,7 @@ func _apply_lock() -> void:
 		_clear_button_overrides(btn)
 
 		if lock == "":
-			# Nothing is forcing a card type. Drop any type that was only auto-selected; a type the
-			# player picked by hand survives. SELECTION still flows one way only — a sub type
-			# implies a card type, but a card type never implies or clears a sub type. What changed
-			# in 2026-08-24 is BLOCKING, which now flows both ways: a hand-picked card type greys
-			# out the rows it excludes without ever touching what is selected in them.
+			# Nothing is forcing a card type.
 			if _sel_card_types.has(key) and not _manual_card_types.has(key):
 				_sel_card_types.erase(key)
 			_set_button_selected(btn, _sel_card_types.has(key), _theme_green)
@@ -1657,8 +1459,6 @@ func _apply_lock() -> void:
 	var state := [lock, block_pokemon, block_trainer]
 	if state != _last_lock_state:
 		_last_lock_state = state
-		print("SUPERTYPE LOCK: card types ", _sel_card_types.keys(), " forced=\"", lock,
-			"\" -> pokemon rows blocked=", block_pokemon, ", trainer sub type blocked=", block_trainer)
 
 
 func _refresh_sort_buttons() -> void:
@@ -1669,8 +1469,7 @@ func _refresh_sort_buttons() -> void:
 			_set_button_selected(_sort_btn[key], _sort_mode == key, _theme_blue)
 
 
-## True when at least one actual filter is set. The sort mode deliberately doesn't count — sorting
-## nothing is still nothing.
+## True when at least one actual filter is set.
 func _has_any_filter() -> bool:
 	if _name_edit != null and _name_edit.text.strip_edges() != "":
 		return true
@@ -1687,7 +1486,6 @@ func _refresh_confirm_button() -> void:
 		return
 	var can_search := _has_any_filter()
 	_clear_button_overrides(_confirm_btn)
-	# ISSUE #306: an empty screen over a search that is showing confirms as CLEAR.
 	var can_clear := not can_search and not _applied.is_empty()
 	_confirm_btn.text = "Clear" if can_clear else "Search"
 	if can_search or can_clear:
@@ -1724,27 +1522,18 @@ func build_criteria() -> Dictionary:
 	}
 
 
-## ISSUE #151: splits one free-text box into OR terms on a COMMA.
 ##
-## The separator was " OR " originally, which needed a pile of failsafes: "or" is a substring of
-## real card names (Voltorb, Porygon, Electrode), so the parser had to distinguish a separator from
-## a search term and had to define what a box holding nothing but separators meant. A comma has
-## none of that ambiguity — **not one of the ~2,000 cards in any of the 37 sets has a comma in its
-## name** — so a comma is only ever a separator and every one of those failsafes is gone with it.
+## A comma has none of that ambiguity — **not one of the ~2,000 cards in any of the 37 sets has a
+## comma in its name** — so a comma is only ever a separator and every one of those failsafes is
+## gone with it.
 ##
-## Returns a plain Array of lower-cased, non-empty terms. The caller ORs them together and ANDs the
-## result with every other filter, exactly as a single substring used to behave. An empty array
-## means no filter on this box, which now also covers the degenerate ",,," case: nothing to search
-## for, so nothing is excluded.
+## Returns a plain Array of lower-cased, non-empty terms.
 ##
 ## Spacing around the comma is free — terms are stripped — so "Dratini,Dragonite" and
 ## "Dratini, Dragonite" are the same search, and a trailing "Dratini," just drops the empty tail.
 ##
 ## ONE KNOWN WRINKLE, in the illustrator box only: 24 cards in neo1-neo4 carry a collaborator
-## credit of the form "K. Hoshiba, CR CG gangs", so their artist string does contain a comma.
-## Searching "Hoshiba" or "CR CG gangs" still works (each is one term, matched as a substring);
-## only pasting the full comma-containing string verbatim widens the search, and even then the
-## result is a superset of what was wanted. Card names are unaffected.
+## credit of the form "K.
 static func parse_search_terms(raw: String) -> Array:
 	var terms : Array = []
 	for part in raw.to_lower().split(","):

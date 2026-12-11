@@ -2,11 +2,11 @@ extends BaseMapScene
 
 ## FISH's basement, down the stairs from the shop floor (Fish_Shop.gd), open once Verdant
 ## Forest is -- the stairs' DownstairsBlock upstairs is what keeps the player out before
-## then. Its tanks hold the forest's fish.
+## then.
 ##
 ## FishShopFloor keeps the Interior_<N>s the player has reached: Interior_0 until 50 fish
 ## have been sent, then Interior_50 INSTEAD of it (replace_at in Fish_Shop_Tanks.json),
-## and fills the tanks. The tanks outside both interiors are permanent.
+## and fills the tanks.
 
 const SCENE_PATH = "res://Scenes/Map_Scenes/Fish_Shop_Downstairs.tscn"
 

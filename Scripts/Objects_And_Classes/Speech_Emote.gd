@@ -8,8 +8,7 @@ extends Sprite2D
 ##   await SpeechEmote.play(npc, "!")
 ##
 ## Written into dialogue as a tag at the very START or very END of a line; MapManager
-## strips the tag and plays this (see MapManager.split_emote_tags). Works on anything
-## with a global_position -- an overworld NPC or opponent, a CutsceneActor.
+## strips the tag and plays this (see MapManager.split_emote_tags).
 
 const ICONS := {
 	"!": "res://Image_Assets/Icons/Message_Icons/exclamation.png",
@@ -20,7 +19,6 @@ const SOUNDS := {
 	"?": "res://Audio/SFX/Question.ogg",
 }
 
-## TWEAKABLE -- world px and seconds.
 const Y_OFFSET := -19.0     ## same spot as the talk bubble (WorldObjectBase.BUBBLE_Y_OFFSET)
 const POP_TIME := 0.12      ## scale 0 -> POP_OVERSHOOT -> 1
 const POP_OVERSHOOT := 1.35
@@ -30,7 +28,7 @@ const RISE := 2.0           ## drifts up this much while it holds
 const Z := 101              ## just over the talk bubble
 
 
-## Plays the emote over `target` and returns when it has gone. `kind` is "!" or "?".
+## Plays the emote over `target` and returns when it has gone.
 static func play(target: Node2D, kind: String) -> void:
 	if target == null or not is_instance_valid(target) or not ICONS.has(kind):
 		return

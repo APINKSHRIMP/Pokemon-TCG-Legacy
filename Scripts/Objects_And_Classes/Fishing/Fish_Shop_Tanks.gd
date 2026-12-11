@@ -17,14 +17,14 @@ extends RefCounted
 
 const DATA_PATH := "res://NPC_and_Opponent_Data/Pokemon/Fish_Shop_Tanks.json"
 
-## Map data name -> scene. The floors FISH is made of.
+## Map data name -> scene.
 const FLOOR_SCENES := {
 	"Fish_Shop": "res://Scenes/Map_Scenes/Fish_Shop.tscn",
 	"Fish_Shop_Downstairs": "res://Scenes/Map_Scenes/Fish_Shop_Downstairs.tscn",
 }
 const DOWNSTAIRS := "Fish_Shop_Downstairs"
 
-## "Interior_25" -> 25. Anything after a space is ignored ("Interior_0 (START)").
+## "Interior_25" -> 25.
 const INTERIOR_PATTERN := "^Interior_(\\d+)(\\s.*)?$"
 
 static var _data: Dictionary = {}
@@ -64,7 +64,7 @@ static func floor_config(floor_name: String) -> Dictionary:
 
 
 ## The downstairs is closed until Verdant Forest opens (the same real-date gate the
-## stairs' DownstairsBlock uses). A closed floor holds no fish.
+## stairs' DownstairsBlock uses).
 static func floor_open(floor_name: String) -> bool:
 	if floor_name == DOWNSTAIRS:
 		return GameState.get_date() >= FishShopDialogue.VERDANT_OPEN_DATE
@@ -122,9 +122,9 @@ static func has_room(species: String) -> bool:
 	return GameState.fish_sent_count(species) < cap(species)
 
 
-## How many of each row to actually put in the tanks: the species' sent count poured
-## into its rows in order (floor order, then the file's tank order), each row taking up
-## to its max. Returns floor -> tank -> [{species, pattern, count}] with count > 0 only.
+## How many of each row to actually put in the tanks: the species' sent count poured into
+## its rows in order (floor order, then the file's tank order), each row taking up to its
+## max.
 static func shown_counts() -> Dictionary:
 	var left: Dictionary = {}
 	var out: Dictionary = {}
@@ -162,8 +162,7 @@ static func interior_number(node_name: String) -> int:
 	return int(m.get_string(1)) if m != null else -1
 
 
-## Every Interior_<N> number in a floor's scene file, sorted. Read from the PackedScene's
-## state, so the scene is never instanced (and it is usually already in SceneCache).
+## Every Interior_<N> number in a floor's scene file, sorted.
 static func scene_interiors(floor_name: String) -> Array:
 	if _scene_interiors.has(floor_name):
 		return _scene_interiors[floor_name]
@@ -193,9 +192,7 @@ static func expansion_milestones() -> Array:
 	return out
 
 
-## Which of `numbers` (a floor's Interior_<N>s) should exist with `sent` fish sent. Each
-## one reached is added on top of the ones below it -- unless it is in the floor's
-## replace_at, in which case everything below it goes. A closed floor shows its lowest.
+## Which of `numbers` (a floor's Interior_<N>s) should exist with `sent` fish sent.
 static func interiors_to_keep(floor_name: String, numbers: Array, sent: int = -1) -> Array:
 	if sent < 0:
 		sent = GameState.fish_sent_total()

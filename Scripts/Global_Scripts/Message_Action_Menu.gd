@@ -5,8 +5,7 @@ extends Control
 # MESSAGE ACTION MENU - a short list docked to the message box
 # ============================================================
 # A vertical list of actions that sits on the message box's TOP-RIGHT corner while the
-# box says who you are talking to - the classic "what will you do?" list. First user:
-# talking to your own Pokémon (Pet / Feed / Rename / Send home / Dismiss / Cancel).
+# box says who you are talking to - the classic "what will you do?" list.
 #
 #     +-----------+
 #     | > PET     |   <- the highlighted row wears the speaker's colour (the name
@@ -55,7 +54,6 @@ const IN_RISE      : float = 8.0
 const DISABLED_ALPHA : float = 0.4   # an item with "disabled": true is drawn this faint
 ## A "rainbow": true row (EVOLVE): the rainbow runs through the letters like the pack screen's
 ## "Bonus!" (cycles a second, saturation, brightness) and each letter bobs in a Mexican wave.
-## WAVE_AMP is in tenths of a pixel (Godot's [wave]): 15 = 1.5px up and down.
 const RAINBOW_FREQ   : float = 0.8
 const RAINBOW_SAT    : float = 0.85
 const RAINBOW_VAL    : float = 1.0
@@ -76,10 +74,7 @@ var _docked_at: Vector2 = Vector2(-1, -1)
 var _done: bool = false
 
 
-## Opens the menu on `box` (which must be in the tree and showing). `items` are
-## {"id": String, "label": String, "disabled": bool (optional: greyed out, still choosable),
-##  "rainbow": bool (optional: rainbow letters in a little wave - the EVOLVE row)};
-## labels are cased by the theme (buttons are caps).
+## Opens the menu on `box` (which must be in the tree and showing).
 static func open(box: DynamicMessageBox, items: Array, start_index: int = 0) -> MessageActionMenu:
 	var m := MessageActionMenu.new()
 	m.name = "MessageActionMenu"
@@ -147,10 +142,6 @@ func cancel() -> void:
 ## The left edge of the menu's panel on screen (the affection hearts stop short of it).
 func panel_left() -> float:
 	return _panel.position.x + position.x if _panel != null else INF
-
-
-func selected_id() -> String:
-	return String(_items[_cursor].get("id", "")) if not _items.is_empty() else ""
 
 
 ## Takes the menu down without a choice (the box is closing under it).
@@ -224,8 +215,7 @@ func _make_label(i: int) -> Label:
 	return lbl
 
 
-## The EVOLVE row: BBCode [wave] + [rainbow] (built in, animated by the label itself). The
-## letter spacing comes from a FontVariation, as a RichTextLabel has no glyph-spacing constant.
+## The EVOLVE row: BBCode [wave] + [rainbow] (built in, animated by the label itself).
 func _make_rainbow_label(i: int) -> RichTextLabel:
 	var lbl := RichTextLabel.new()
 	lbl.bbcode_enabled = true

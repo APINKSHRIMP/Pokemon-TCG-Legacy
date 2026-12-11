@@ -3,10 +3,6 @@ extends Node
 
 # ============================================================
 # MEDAL REVEAL - "you earned a medal", granted like a gift.
-# The same look as every other gift: the black 80% dim, the item (here a spinning 3D coin - MedalCoin3D) at the gift
-# coin's spot, and the game's own message box with its OK. Press accept / cancel, click ANYWHERE or a pad button to
-# dismiss it (this node forwards that press to the box, so the player never has to hit the box itself); with several
-# medals earned at once each one follows the last on the same screen.
 #
 #   await MedalReveal.play(host_node, awards)      awards = MedalData.take_new_awards()
 # ============================================================
@@ -14,7 +10,6 @@ extends Node
 signal finished
 signal _acked
 
-## TWEAKABLE: the coin's resting size is the gift coin's (MapManager.GIFT_COIN_SIZE) times this.
 const GROW_TO := 1.25
 ## Presses this soon after a medal appears are ignored, so a button mashed through the last box can't skip it.
 const MIN_HOLD := 0.7

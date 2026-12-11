@@ -38,8 +38,7 @@ var _owned_sleeves    : Dictionary = {}
 
 # ─── Owned-only filter ───────────────────────────────────────────────────────
 # The scene always opens with unowned sleeves hidden so the grid only builds the handful
-# the player actually owns rather than ~593 black placeholders. Deliberately NOT persisted
-# or cached — every visit starts hidden and the player presses Show if they want the lot.
+# the player actually owns rather than ~593 black placeholders.
 var _hide_unowned     : bool = true
 var _is_rebuilding    : bool = false
 
@@ -52,14 +51,13 @@ var _total_sleeves     : int = 0
 var zoom_overlay       : CanvasLayer = null
 var is_zoomed          : bool = false
 var last_zoomed_sleeve : Control = null
-# ISSUE #102: hold-to-preview, matching the deck builder. While Shift is held _process re-reads the
-# hovered sleeve every frame; the preview is sticky over the gaps between sleeves so sliding across
-# the grid never flashes the UI back on. Only releasing Space closes it.
+# While Shift is held _process re-reads the hovered sleeve every frame; the preview is sticky over
+# the gaps between sleeves so sliding across the grid never flashes the UI back on.
 var zoom_held         : bool = false
 var zoomed_sleeve      : Control = null
 var zoom_image         : TextureRect = null
 
-# ─── Loading state (ISSUE #33) ────────────────────────────────────────────────
+# ─── Loading state ────────────────────────────────────────────────
 var _loading_overlay   : MenuLoadingOverlay = MenuLoadingOverlay.new()
 var _is_loading        : bool = false
 var _load_cancelled    : bool = false
@@ -75,7 +73,7 @@ var _load_cancelled    : bool = false
 # ─── Lifecycle ───────────────────────────────────────────────────────────────
 
 func _ready() -> void:
-	MenuHelp.cosmetic_first_time(self)   # 2026-11-12: "change your Coin, Costume and Sleeve..." once
+	MenuHelp.cosmetic_first_time(self)
 	# Shortcut: H / pad Back toggles Show all / Show owned only (UIKit.set_shortcut).
 	UIKit.set_shortcut(hide_btn, UIInput.MENU_PAD_ALT, [KEY_H])
 	add_child(audio_player)
@@ -83,7 +81,7 @@ func _ready() -> void:
 	audio_player.stream = audio_stream
 	audio_player.bus = SoundManagerScript.MUSIC_BUS
 	audio_player.stream.loop = true
-	if not SoundManagerScript.play_menu_family_bgm():   # ISSUE #446
+	if not SoundManagerScript.play_menu_family_bgm():
 		audio_player.play()
 
 	_load_owned_sleeves_list()
@@ -99,7 +97,6 @@ func _ready() -> void:
 	_wrap_grid_in_scroll_container()
 	_apply_grid_layout()
 	UIKit.on_screen_resized(_on_screen_resized)
-	# ISSUE #33: block input behind a loading overlay while the (potentially large) sleeve grid builds.
 	# The hide button sits in the overlay's unblocked top strip, so disable it while a build runs.
 	hide_btn.disabled = true
 	_show_loading_overlay()
@@ -114,13 +111,9 @@ func _ready() -> void:
 		_select_sleeve_by_name(saved_sleeve_name)
 
 
-# ─── Loading overlay (ISSUE #33) ──────────────────────────────────────────────
+# ─── Loading overlay ──────────────────────────────────────────────
 
-# Semi-transparent black box with a spinning square, shown while the grid loads. Blocks mouse input
-# (the dim ColorRect uses MOUSE_FILTER_STOP); Escape still cancels via _input.
-# ISSUE #33 (retest): this was an inline copy of the overlay that the other three library menus got
-# via MenuLoadingOverlay, so every geometry/opacity tweak had to be made twice and the two drifted.
-# Sleeves now uses the shared class as well — all tuning lives in Menu_Loading_Overlay.gd.
+# Semi-transparent black box with a spinning square, shown while the grid loads.
 func _show_loading_overlay() -> void:
 	_is_loading = true
 	_load_cancelled = false
@@ -169,8 +162,7 @@ func _load_player_data() -> void:
 # ─── Scroll container setup ──────────────────────────────────────────────────
 
 ## Swaps the old bordered chrome for the Spectrum Night bars and moves this
-## screen's own controls into them. Runs BEFORE _wrap_grid_in_scroll_container(),
-## which copies the grid's position and size onto the ScrollContainer it makes.
+## screen's own controls into them.
 func _build_chrome() -> void:
 	var bars := UIKit.convert_legacy_screen(self, "Sleeves")
 
@@ -181,11 +173,11 @@ func _build_chrome() -> void:
 	_count_chip_holder = bars["header"].left
 	_refresh_count_chip()
 
-	UIKit.adopt_button(hide_btn, bars["header"].right, "neutral", false)   # ISSUE #292
+	UIKit.adopt_button(hide_btn, bars["header"].right, "neutral", false)
 	hide_btn.custom_minimum_size.x = FILTER_BTN_W
 
 	# Cancel first: the footer slot is an HBox, so insertion order is left-to-right.
-	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")   # ISSUE #292: Cancel is the negative colour
+	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")
 	UIKit.adopt_button(save_btn, bars["footer"].centre, "primary")
 
 	grid.position = Vector2(GRID_INSET_X, UIKit.CONTENT_TOP + GRID_INSET_Y)
@@ -209,7 +201,6 @@ func _grid_area() -> Vector2:
 
 ## Cell size, columns and gaps for the live screen: sleeves grow with
 ## UIKit.item_scale() and as many columns fit as the width holds (UIKit.fit_grid).
-## On a resize the grid is rebuilt, since each sleeve's crop is sized when it is made.
 func _apply_grid_layout(rebuild: bool = false) -> void:
 	var area := _grid_area()
 	var fit := UIKit.fit_grid(area, CELL_SIZE_BASE, Vector2(H_SEP_BASE, V_SEP_BASE))
@@ -224,8 +215,6 @@ func _apply_grid_layout(rebuild: bool = false) -> void:
 	grid.columns = COLUMNS
 	grid.add_theme_constant_override("h_separation", H_SEP)
 	grid.add_theme_constant_override("v_separation", V_SEP)
-	print("SCREEN LAYOUT: sleeves ", COLUMNS, " columns of ", CELL_SIZE, " (item scale ",
-		snappedf(UIKit.item_scale(), 0.01), ")")
 	if rebuild and not _is_rebuilding and grid.get_child_count() > 0:
 		_rebuild_grid()
 
@@ -258,12 +247,6 @@ func _wrap_grid_in_scroll_container() -> void:
 # ─── Sleeve loading ───────────────────────────────────────────────────────────
 
 func _load_sleeves() -> void:
-	# The small/ folder is the LISTING - the canonical set of sleeve names and what
-	# the count chip measures against - and, again (ISSUE #309), what each cell draws.
-	# EXPORT 2026-11-24: export-safe listing (an exported folder holds only "X.png.import").
-	# ISSUE #131: the "1_Default*" card backs are listed too (the player is granted three real
-	# ones on a new save); they are still excluded from the trainer card's collection counter
-	# (Info_Script._sleeve_universe) -- freebies shouldn't count as collected.
 	var files : Array = []
 	for f in GameState.list_asset_files(SLEEVE_SMALL_FOLDER):
 		files.append(String(f))
@@ -276,8 +259,6 @@ func _load_sleeves() -> void:
 
 	SceneCache.start_build_budget()
 	for fname in files:
-		# ISSUE #33 FIX: bail out cleanly if the player cancelled/escaped (the scene is being freed) —
-		# calling get_tree() on a node that has left the tree is what crashed the game before.
 		if _load_cancelled or not is_inside_tree():
 			return
 		# Owned-only mode skips unowned sleeves before the per-item frame yield below. That yield is
@@ -292,15 +273,10 @@ func _add_sleeve_to_grid(file_name: String) -> void:
 	var base_name : String = file_name.get_basename()
 	var is_owned  : bool   = _owned_sleeves.has(base_name)
 
-	# ISSUE #309: BACK TO THE SMALL COPY (reverses #274).
 	#
 	# #274 swapped the grid to the full-size originals on the theory that only the
-	# cell COUNT made this screen slow. In play the load got noticeably longer, so
-	# the grid is built from small/ again and the full-size original is loaded only
-	# by the hold-Shift zoom (_show_zoom -> _large_sleeve_texture). The original
-	# stays as the fallback for a sleeve with no small copy.
-	# Usually already in memory: the pause menu prewarms every owned sleeve.
-	var texture := SceneCache.cached_texture(SLEEVE_SMALL_FOLDER + "/" + file_name, "sleeve")   # ISSUE #319: own pool
+	# cell COUNT made this screen slow.
+	var texture := SceneCache.cached_texture(SLEEVE_SMALL_FOLDER + "/" + file_name, "sleeve")
 	if texture == null:
 		texture = _large_sleeve_texture(base_name)
 	if texture == null:
@@ -333,10 +309,6 @@ func _add_sleeve_to_grid(file_name: String) -> void:
 		wrapper.gui_input.connect(_on_sleeve_clicked.bind(wrapper))
 		UIKit.make_nav_tile(wrapper)   # D-pad / arrows land on it, A / Space picks it
 	else:
-		# An unowned sleeve used to be a solid black tile. It is an EMPTY SLOT
-		# outline now — the art is hidden outright rather than blacked out, and
-		# the outline sits on top at the cell's own size, so the wall reads as a
-		# set of gaps to fill rather than a wall of holes.
 		rect.visible = false
 		var slot := UIKit.make_slot(CELL_SIZE)
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -350,7 +322,7 @@ func _select_sleeve_by_name(sleeve_name: String) -> void:
 	for child in grid.get_children():
 		if child is Control and child.get_meta("sleeve_name", "") == sleeve_name:
 			_select_sleeve(child)
-			UIKit.focus_and_reveal(child)   # ISSUE #453
+			UIKit.focus_and_reveal(child)
 			return
 
 
@@ -359,7 +331,7 @@ func _select_sleeve_by_name(sleeve_name: String) -> void:
 # Blue "Show" while the unowned placeholders are filtered out, yellow "Hide" while all are on show.
 func _refresh_hide_button() -> void:
 	hide_btn.text = "Show all sleeves" if _hide_unowned else "Show owned only"
-	UIKit.style_button(hide_btn, "neutral")   # ISSUE #292
+	UIKit.style_button(hide_btn, "neutral")
 
 
 func _on_hide_pressed() -> void:
@@ -371,9 +343,7 @@ func _on_hide_pressed() -> void:
 	await _rebuild_grid()
 
 
-# Tears the grid down and rebuilds it under the current filter. The player's pending pick
-# survives: only owned sleeves are selectable and hiding never removes an owned sleeve, so
-# we just re-select it by name once the new wrappers exist.
+# Tears the grid down and rebuilds it under the current filter.
 func _rebuild_grid() -> void:
 	_is_rebuilding    = true
 	hide_btn.disabled = true
@@ -502,7 +472,7 @@ func _on_save_pressed() -> void:
 
 	data["sleeve"] = new_sleeve_name
 
-	if not GameState.write_text_atomic(PLAYER_DATA_PATH, JSON.stringify(data, "\t")):   # AUDIT 2026-11-24: safe save
+	if not GameState.write_text_atomic(PLAYER_DATA_PATH, JSON.stringify(data, "\t")):
 		push_error("Sleeves: cannot write " + PLAYER_DATA_PATH)
 		return
 
@@ -512,8 +482,8 @@ func _on_save_pressed() -> void:
 
 
 func _on_cancel_pressed() -> void:
-	_load_cancelled = true   # ISSUE #33: stop the load loop before the scene is freed
-	if GameState.close_sub_menu(): return   # ISSUE #53: map is still loaded behind us — just pop this overlay
+	_load_cancelled = true
+	if GameState.close_sub_menu(): return
 	SceneCache.change_scene("res://Scenes/Main_Menu_Scenes/Main_Menu_Scene.tscn")
 
 
@@ -521,9 +491,7 @@ func _on_cancel_pressed() -> void:
 
 func _input(event: InputEvent) -> void:
 	# ── Hold-to-preview ──
-	# Shift, not Space. Space is the accept key (ISSUE #101: an unhandled press fell through to
-	# "ui_accept" and re-pressed whichever button still had focus). Shift has no other job here,
-	# so nothing needs consuming. Tested before the InputEventKey branch so a pad reaches it too.
+	# Shift, not Space.
 	if UIInput.is_zoom_start(event):
 		zoom_held = true
 		_refresh_hover_preview()
@@ -536,11 +504,11 @@ func _input(event: InputEvent) -> void:
 	# UIInput: Escape, Backspace or pad B.
 	if UIInput.is_cancel(event):
 		if is_zoomed:
-			zoom_held = false   # ISSUE #102: drop the hold too, or _process re-opens the preview
+			zoom_held = false
 			_hide_zoom()
 			return
-		_load_cancelled = true   # ISSUE #33: stop the load loop before the scene is freed
-		if GameState.close_sub_menu(): return   # ISSUE #53: map is still loaded behind us — just pop this overlay
+		_load_cancelled = true
+		if GameState.close_sub_menu(): return
 		SceneCache.change_scene("res://Scenes/Main_Menu_Scenes/Main_Menu_Scene.tscn")
 		return
 
@@ -550,8 +518,7 @@ func _input(event: InputEvent) -> void:
 		call_deferred("_check_click_miss")
 
 
-# ISSUE #102: while the zoom key is held, keep the preview locked to whatever sleeve the mouse is
-# over. The is_zoom_held() re-check catches an alt-tab that swallowed the key release, which would
+# The is_zoom_held() re-check catches an alt-tab that swallowed the key release, which would
 # otherwise leave the preview stuck open.
 func _process(_delta: float) -> void:
 	if not zoom_held:
@@ -594,8 +561,7 @@ func _get_hovered_sleeve() -> Control:
 	return null
 
 
-# Resolves a sleeve's full-size original. The grid images all live in small/ as .jpg, but the
-# originals are a mix of .jpg and .png, so try both.
+# Resolves a sleeve's full-size original.
 func _large_sleeve_texture(base_name: String) -> Texture2D:
 	for ext: String in [".jpg", ".png"]:
 		var path := SLEEVE_FOLDER + "/" + base_name + ext
@@ -623,8 +589,6 @@ func _show_zoom(wrapper: Control) -> void:
 	last_zoomed_sleeve = wrapper
 	zoomed_sleeve      = wrapper
 
-	# ISSUE #102: overlay already up — swap the image in place rather than rebuilding the CanvasLayer,
-	# which flashed the bright sleeve grid through for a frame on every hover change.
 	if is_zoomed and zoom_image != null and is_instance_valid(zoom_image):
 		_apply_zoom_texture(zoom_texture)
 		return

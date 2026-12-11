@@ -4,8 +4,7 @@ shader_type canvas_item;
 // SPLASH RULE — one half of the horizontal line through the mark's gap
 // ============================================================
 // Two of these make the rule: a left segment and a right segment, each running
-// OUTWARD from the TCG cap at the centre of the screen. `from_right` flips
-// which end is the near one, so both segments share this shader.
+// OUTWARD from the TCG cap at the centre of the screen.
 //
 // Three stops along the segment, measured from the near (TCG) end:
 //   0%    col_near   fully opaque
@@ -13,8 +12,7 @@ shader_type canvas_item;
 //   100%  col_mid    at zero alpha
 //
 // The gradient is in the node's LOCAL space, so it scales with the segment
-// during the six-second growth rather than sliding through it. That is what
-// makes the rule read as being drawn outward from the centre.
+// during the six-second growth rather than sliding through it.
 // ============================================================
 
 uniform vec4  col_near : source_color = vec4(1.0, 0.435, 0.745, 1.0);
@@ -40,9 +38,7 @@ void fragment() {
 		c = mix(col_mid, vec4(col_mid.rgb, 0.0), (t - mid_stop) / (1.0 - mid_stop));
 	}
 
-	// Rounded-rect coverage. Cheaper than a texture and it cannot be faceted by
-	// the project's snap_2d_vertices_to_pixel, which is what rules StyleBoxFlat
-	// out for small radii here.
+	// Rounded-rect coverage.
 	vec2  h  = rect_size * 0.5;
 	vec2  d  = abs(p - h) - (h - vec2(radius));
 	float sd = length(max(d, vec2(0.0))) + min(max(d.x, d.y), 0.0) - radius;

@@ -21,7 +21,6 @@ extends Node
 #                       untested attack costs (the rest of that Energy is drawn next; the Prizes get filler). Use to
 #                       reach expensive attacks a shuffled deck rarely powers up, e.g. --stack=ex15-100 --matches=10
 #   --real              the CPU plays every REAL opponent in turn (deck, sprite, Prize count, match_effects from
-#                       NPC_and_Opponent_Data); the bot plays decks from user://Player_Decks. Writes balance_report.txt.
 #   --bot=smart         the bot plays a sensible plan (evolve, attach to what needs it, best attack) instead of randomly
 #   --stress            the bot's deck is an extreme recipe (1 Basic + 59 Energy, Trainer flood, 60 Basics, ...)
 #   --strict            also check for duplicated cards after EVERY in-game message, and name the message where a
@@ -30,13 +29,11 @@ extends Node
 #   --reset-usage       start the cumulative CPU-usage tally from zero (the old cpu_usage.json is archived with a date)
 #   --opponent=NAME     with --real: only that opponent (the placement tool's DECK TEST)
 #   --vs=benchmark|PATH with --real: the bot's decks -- every starter deck in turn (the difficulty benchmark),
-#                       or one deck file (res:// or user:// path)
 #   --per=N             with --real and no --opponent: N matches against EVERY real opponent in turn
 #   --rate              at the end, write each opponent's CPU win rate to Opponent_Ratings.json
 #                       (only a --vs=benchmark run sets their stars)
 #   --progress=PATH     after every match write {done, total, opponent} there; at the end {finished: true}
 #   --replay=RUN:N      replay match N of an earlier run exactly (same decks + seed), e.g.
-#                       --replay=2026-10-09T11-17-10:16   (RUN is the folder name under autotest/runs/)
 #
 # Output: %APPDATA%/Godot/app_userdata/Pokemon_TCG_Legacy/autotest/
 #   runs/<stamp>/summary.txt   — what broke, grouped, with the seed that reproduces each problem
@@ -75,11 +72,11 @@ var opt_weights_path := ""         # --weights=<abs path>: CPU weight multiplier
 var opt_result_path := ""          # --result=<abs path>: one JSON line per match, then {"done": true}
 var opt_synergy_path := ""        # --synergy=<abs path>: learned synergy table for this job ("" = none)
 var opt_branch_plan: Dictionary = {}   # --branch-plan=<abs path>: {"seed": decision number to branch at} (lab)
-var opt_cheat_cards := 0.0        # --cheat-cards=0..1: CPU sees Prizes + player hand/next draw (OLD ISSUE 375)
-var opt_cheat_coins := 0.0         # --cheat-coins=0..1: CPU knows its coin results (OLD ISSUE 375)
+var opt_cheat_cards := 0.0
+var opt_cheat_coins := 0.0
 var opt_counters_path := ""        # --counters=<abs path>: learned counter table for this job
 var opt_record := false            # --record: also run the dev match recorder (to test it)
-var opt_plan_turns := 0            # --plan-turns=N: CPU multi-turn planner depth (OLD ISSUE 375 phase 3)
+var opt_plan_turns := 0
 var opt_era_mix := 0.0             # --era-mix=0..1: share of --real matches played with GENERATED era-pure decks
 const ERA_SETS := {"neo": ["neo1", "neo2", "neo3", "neo4", "np", "basep", "si1"], "ecard": ["ecard1", "ecard2", "ecard3"],
 	"ex": ["ex1", "ex2", "ex3", "ex4", "ex5", "ex6", "ex7", "ex8", "ex9", "ex10", "ex11", "ex12", "ex13", "ex14", "ex15", "ex16",
@@ -90,8 +87,7 @@ var _ex_list: Array = []           # tune mode: finished exchanges this match
 var opt_explore := 0.0             # --explore=<0..1>: random free fetch choices (synergy exploration jobs)
 var opt_worker := "0"              # --worker=<id>: keeps parallel jobs' scratch files apart
 # --tutorial=newby: Olly's newby tutorial match, both decks stacked by the real Tutorial_Director,
-# the CPU on its normal AI and Autotest_Tutorial_Bot making the player's scripted moves. Writes
-# the board at every player turn to tutorial_newby.txt, to check the CPU follows the script.
+# the CPU on its normal AI and Autotest_Tutorial_Bot making the player's scripted moves.
 var opt_tutorial := ""
 var opt_opponent := ""             # --opponent=NAME: --real against this one opponent only
 var opt_vs := ""                   # --vs=benchmark|PATH: the bot's decks for --real
@@ -99,9 +95,7 @@ var opt_bot_all := false           # --bot-decks=all: the bot plays a RANDOM dec
 var opt_per := 0                   # --per=N: N matches per real opponent
 var opt_rate := false              # --rate: record win rates in Opponent_Ratings.json
 var opt_progress_path := ""        # --progress=PATH: a progress file for the placement tool
-# AUDIT 2026-11-17: --input=signal|mix|mouse|keys|pad - how the bot answers prompts. "mix" picks one per answer.
-# Anything but "signal" sends REAL input events (Input.parse_input_event) and reports INPUT IGNORED / NAV UNREACHABLE /
-# FORCED PROMPT SKIPPED. --flights reports card moves (deck/hand/discard/prizes/play) that had no card flight.
+# "mix" picks one per answer.
 var opt_input := "signal"
 var opt_flights := false
 var real_input_now := false        # Board_Nav stands up while the bot is driving it with real keys / pad
@@ -133,8 +127,6 @@ var current_bot: Node = null
 var match_index := -1
 var match_seed := 0
 var match_done := false
-## 2026-12-07: a director (QA_Director) has handed the match to a person - the stall / time / turn watchdogs and the
-## card checks stop, so a player who steps away isn't "soft-locked" and the game isn't shut down under them.
 var handed_over := false
 var match_result := ""
 var match_events: Array = []
@@ -149,9 +141,6 @@ var _last_checked_turn := -1
 
 var all_problems: Array = []
 var results := {"win": 0, "loss": 0, "draw": 0, "aborted": 0}
-## MATCH FEATS check (2026-11-22): every bot WIN's stats go through League.game_bonuses (LP rows tallied here) and
-## GameState.record_match_feats (in memory - the autotester never saves), so summary.txt shows which bonuses and
-## Match Feats medals real matches produce, plus FEATS sanity problems.
 var feat_rows: Dictionary = {}     # bonus label -> times
 var feat_lp: Array = []            # bonus LP per bot win
 var feat_max := {"lp": 0, "match": 0, "rows": ""}
@@ -209,8 +198,6 @@ func _ready() -> void:
 	if not opt_watch:
 		GameState.card_match_animation_speed = GameState.SKIP_MULTIPLIER
 		GameState.text_letter_delay = 0.0
-	# 2026-11-21: parallel runs never share scratch files (the overnight sim's 14 workers all read and wrote one
-	# player.json / opponent.json and played each other's decks). --worker=<id> keeps every process apart.
 	run_dir = OUT_DIR + "runs/" + Time.get_datetime_string_from_system().replace(":", "-") + ("" if opt_worker == "0" else "_w" + opt_worker) + "/"
 	if opt_tune:
 		run_dir = OUT_DIR + "tuner/work/w" + opt_worker + "/"
@@ -308,7 +295,7 @@ func _parse_args() -> void:
 			"real": opt_real = true
 			"bot":
 				opt_bot_smart = v in ["smart", "cpu"]
-				opt_bot_cpu = v == "cpu"   # 2026-11-21: CPU vs CPU
+				opt_bot_cpu = v == "cpu"
 			"jobs": opt_jobs_path = v
 			"stress": opt_stress = true
 			"tutorial": opt_tutorial = v
@@ -327,7 +314,7 @@ func _parse_args() -> void:
 				DirAccess.remove_absolute(OUT_DIR + "coverage.json")
 			"reset-usage":
 				# Start the CPU-usage tally fresh (it is cumulative, so after CPU changes the report mixes old and new
-				# behaviour). The old file is kept as cpu_usage_<timestamp>.json, never deleted.
+				# behaviour).
 				if FileAccess.file_exists(OUT_DIR + "cpu_usage.json"):
 					var stamp := Time.get_datetime_string_from_system().replace(":", "-")
 					DirAccess.rename_absolute(OUT_DIR + "cpu_usage.json", OUT_DIR + "cpu_usage_" + stamp + ".json")
@@ -375,12 +362,9 @@ func _run_all() -> void:
 
 # ───────────────────────────── one match ─────────────────────────────
 
-# ───────────────────────────── --jobs (2026-11-21): fixed match-ups, best-of-N series ─────────────────────────────
-# A JSON array of {"tag", "cpu", "bot_deck", "bot": "cpu"|"smart"|"random", "series": 3, "seed",
-# "rules": "entry"|"plain", "prizes": 6, "alternate": bool}. "cpu" is an opponent label (rules "entry": their deck,
-# Prizes and match rules) or a deck name (rules "plain"). "bot": "cpu" = CPU vs CPU - a second CPU_AI plays the bot's
-# side (CPU_AI.mirror_next_action). A series stops once one side has won a majority. "alternate": the two decks swap
-# sides every other game (CPU vs CPU fairness). Needs --tune (one result line per game, with "job" and "game").
+# ───────────────────────────── --jobs : fixed match-ups, best-of-N series ─────────────────────────────
+# A JSON array of {"tag", "cpu", "bot_deck", "bot": "cpu"|"smart"|"random", "series": 3, "seed", "rules":
+# "entry"|"plain", "prizes": 6, "alternate": bool}.
 var opt_jobs_path := ""
 var opt_bot_cpu := false
 var job: Dictionary = {}
@@ -495,7 +479,6 @@ func _play_match(i: int) -> void:
 		var era_rng := RandomNumberGenerator.new()
 		era_rng.seed = match_seed * 31337 + 1
 		if opt_real and opt_era_mix > 0.0 and era_rng.randf() < opt_era_mix:
-			# OLD ISSUE 375: a generated era-pure match (Neo / e-Card / EX), the CPU's deck and — 80% — the bot's from that era.
 			var eras: Array = ERA_SETS.keys()
 			var era: String = eras[era_rng.randi() % eras.size()]
 			var keep_sets := opt_sets
@@ -530,7 +513,7 @@ func _play_match(i: int) -> void:
 			opp_data = {"name": "Olly", "tutorial": "newby", "prize_cards": 4}
 			tutorial_note("===== match %d (seed %d) =====" % [i + 1, match_seed])
 		elif opt_tutorial == "rules":
-			# Each pair in turn. The pair lives in progress, in memory only (test mode never saves).
+			# Each pair in turn.
 			var pair: String = GameState.STARTER_DECK_PAIRS[i % GameState.STARTER_DECK_PAIRS.size()]
 			GameState.progress[GameState.INTRO_PAIR_KEY] = pair
 			p_deck = _read_deck_file("res://Player_Data/Starter_Decks/" + pair + " Starter Deck.json")
@@ -545,7 +528,6 @@ func _play_match(i: int) -> void:
 	current_opponent_label = String(opp_data.get("name", "TEST OPPONENT"))
 	current_match_effects = opp_data.get("match_effects", [])
 	GameState.autotest_opponent_data = opp_data
-	# 2026-11-21: a real opponent ticked "Coin foresight" in the placement tool foresees its coins here too.
 	if opt_tune and opt_cheat_coins <= 0.0 and float(opp_data.get("cpu_cheat_coins", 0.0)) > 0.0:
 		CpuWeights.cheat_coins = clampf(float(opp_data["cpu_cheat_coins"]), 0.0, 1.0)
 	var p_path := run_dir + "player.json"
@@ -566,7 +548,7 @@ func _play_match(i: int) -> void:
 	print("AUTOTEST: ===== match %d / %d (seed %d) =====" % [i + 1, opt_matches, match_seed])
 	current_main = match_scene.instantiate()
 	if not current_main.has_method("perform_attack"):
-		# The match script failed to compile — every match would hang. Stop with the reason on screen.
+		# The match script failed to compile — every match would hang.
 		print("AUTOTEST FATAL: the match script did not load (a Parse Error above). Stopping.")
 		_logger.take_errors()
 		get_tree().quit(1)
@@ -735,7 +717,7 @@ func _write_match_log(n: int, rec: Dictionary) -> void:
 
 # ───────────────────────────── CPU usage (offered vs used) ─────────────────────────────
 
-## Hook: start of every CPU turn, after its draw. Closes the previous turn, then records what the CPU could play now.
+## Hook: start of every CPU turn, after its draw.
 func cpu_turn_start(m) -> void:
 	_cpu_close_turn()   # judge the PREVIOUS turn before its KO list / Energy snapshot are reset
 	if opt_tune:
@@ -796,16 +778,12 @@ func cpu_attack_phase(m) -> void:
 				var o_ir: bool = o_iw or "isn't affected by resistance" in at_txt
 				mn = int(m.calculate_final_damage(mn, mon.get_effective_types(), foe, mon, false, o_iw, o_ir).get("damage", mn))
 			var fx: Array = m.attack_effects.parse_card_text_effects(a.get("text", ""), mon.metadata.get("name", ""))
-			# 2026-11-21: a sure Poison on a Pokémon with 10 HP left is a Knock Out at Pokémon Checkup - the CPU counts
-			# it (ISSUE #11 credit), so the oracle does too (Gloom's Poisonpowder on a 10 HP Magikarp).
 			for e in fx:
 				if e.get("type", "") == "status" and e.get("target", "") == "defender" and e.get("status", "") == "Poisoned" \
 						and e.get("flip", "none") == "none" and not foe.is_poisoned and not m.cpu_ai._defender_prevents_poison(foe):
 					mn += 10
 					break
 			if mn >= foe.current_hp:
-				# 2026-11-21: a Knock Out whose recoil could also KO the CPU's Active is only "missed" when the CPU's
-				# self-KO rules say it should have been taken (Double-edge at 20 HP with no reason to trade is fine).
 				if ko_threats.is_empty():
 					ko_threats = m.cpu_ai.evaluate_ko_threats()
 				var o_other: int = m.cpu_ai._cpu_best_other_damage(all_attacks, ai, mon.get_effective_types())
@@ -825,7 +803,6 @@ func _cpu_close_turn() -> void:
 	for k in _cpu_used:
 		if k.begins_with("attack|"):
 			used_attack = k.get_slice("|", 2)
-	# OLD ISSUE 375 smartness checks — flagged as "CPU DECISION" for review, with the CPU's own reasoning in problems.txt.
 	var offered_attacks: Array = _cpu_offered.keys().filter(func(k): return k.begins_with("attack|"))
 	# The CPU won the game on this turn, or began an attack (Confusion, a "can't attack X" block): not a missed KO.
 	var cpu_won: bool = match_done and match_result == "loss"
@@ -835,8 +812,6 @@ func _cpu_close_turn() -> void:
 	_cpu_ko_target = null
 	if not _cpu_ko_attacks.is_empty() and used_attack not in _cpu_ko_attacks and not cpu_won and not target_ko and not (used_attack == "(no attack)" and _cpu_attempted):
 		_problem("CPU DECISION: MISSED KO", "used %s when %s was a guaranteed Knock Out" % [used_attack, ", ".join(_cpu_ko_attacks)], "mko" + str(match_index) + str(_cpu_ko_attacks))
-	# ISSUE #455: a CPU that ends its turn rather than use a switch attack that helps nobody (Lure with
-	# no better target) is deliberate - CPU_AI sets cpu_skip_reason for exactly that.
 	elif not offered_attacks.is_empty() and used_attack == "(no attack)" and not _cpu_attempted and is_instance_valid(current_main) and not current_main.game_is_over \
 			and String(current_main.cpu_ai.cpu_skip_reason) == "":
 		_problem("CPU DECISION: SKIPPED ATTACK", "could use %s but ended the turn without attacking" % ", ".join(offered_attacks.map(func(k): return k.get_slice("|", 2))), "skip" + str(match_index) + str(offered_attacks))
@@ -919,8 +894,7 @@ var stack_attack_name := ""
 
 
 ## --stack: called by Main.setup_player() on the bot's freshly shuffled deck (before the opening hand and Prizes are
-## drawn, both from the FRONT). Order: [0..6] opening hand = the target's line + Energy for its untested attack,
-## [7..12] filler for the Prizes, then the rest of that Energy, then everything else.
+## drawn, both from the FRONT).
 func stack_player_deck(deck: Array) -> void:
 	if opt_stack == "" or not cards.has(opt_stack):
 		return
@@ -986,7 +960,7 @@ var opt_real := false
 var opt_bot_smart := false
 var opt_stress := false
 var real_entries: Array = []          # every opponent entry in the game: {label, deck, sprite, prize_cards, match_effects}
-var player_deck_files: Array = []     # user://Player_Decks/*.json — the editable copies + the player's own decks
+var player_deck_files: Array = []
 var current_opponent_label := ""
 var current_match_effects: Array = []
 var balance: Dictionary = {}          # label -> {"games", "cpu_wins", "bot_wins", "turns"}
@@ -1039,7 +1013,7 @@ func _read_deck_file(path: String) -> Array:
 	return data if data is Array else []
 
 
-## The opponent data the match should load (Main.load_opponent_data_by_name reads it). Empty = the plain test opponent.
+## The opponent data the match should load (Main.load_opponent_data_by_name reads it).
 func real_opponent_data_for(entry: Dictionary) -> Dictionary:
 	return {"name": entry["label"], "deck": entry["deck"], "sprite": entry["sprite"], "music": "",
 		"prize_cards": entry["prize_cards"], "coin_reward": "", "sleeve": "", "match_effects": entry["match_effects"], "restrictions": {},
@@ -1117,8 +1091,7 @@ func attack_begin(attack: Dictionary, attacker, defender, is_opponent: bool) -> 
 		return
 	oracle_pending = {"kind": kind, "attack": attack, "attacker": attacker, "defender": defender, "is_opp": is_opponent,
 		"hp_before": defender.current_hp, "clean": _oracle_clean(attacker, defender),
-		# 2026-11-21: Conversion 1 / 2 change the Weakness / Resistance TYPE (temporary_weakness/resistance). Snapshotted
-		# here because a Knocked Out defender has them cleared before attack_end runs.
+		# Snapshotted here because a Knocked Out defender has them cleared before attack_end runs.
 		"tw": String(defender.temporary_weakness), "tr": String(defender.temporary_resistance),
 		"hand_before": (m.opponent_hand if is_opponent else m.player_hand).size(),
 		"deck_before": (m.opponent_deck if is_opponent else m.player_deck).size(), "text": text}
@@ -1135,13 +1108,12 @@ func _oracle_clean(attacker, defender) -> bool:
 	# Side-wide next-turn buffs (Dragon Dance +30/+40) live on main, not on the Pokémon.
 	if int(m.player_dragon_dance_active) > 0 or int(m.opponent_dragon_dance_active) > 0:
 		return false
-	# 2026-11-21: Misty (+20 for a Misty's attacker) and Bay Dance are side-wide too (CPU vs CPU found the Misty one).
 	if m.player_misty_boost_active or m.opponent_misty_boost_active or m.player_ex8_bay_dance_active or m.opponent_ex8_bay_dance_active:
 		return false
 	for p in [attacker, defender]:
 		if not p.attached_cards.is_empty() or not p.active_effects.is_empty() or p.is_invincible \
 				or p.shielded_damage_threshold > 0 or p.defender_count > 0 or p.pluspower_count > 0 or p.damage_reduction_next_turn > 0 \
-				or p.neo4_prevent_high_damage > 0:   # AUDIT 2026-11-16: Pulse Guard (Light Jolteon) - its 0 damage is correct
+				or p.neo4_prevent_high_damage > 0:
 			return false
 		# Any other set flag (Scrunch, Swords Dance, Focus Energy, Tail Wag, Giant Growth...) or a Special Energy
 		# (Aqua / Magma Energy +10...) can change the damage — the oracle only judges plain board states.
@@ -1209,8 +1181,6 @@ func attack_end() -> void:
 			var hand: Array = m.opponent_hand if o["is_opp"] else m.player_hand
 			var got: int = hand.size() - int(o["hand_before"])
 			var want_n: int = mini(n, int(o["deck_before"]))
-			# AUDIT 2026-11-16: like the status check - a Confused attacker that hurts itself draws nothing, which is
-			# right; only judge clean boards (match 46: Lap Up "drew 0" after a tails Confusion flip).
 			if got != want_n and not o["clean"]:
 				return
 			oracle_stats["draw"][0] += 1
@@ -1310,7 +1280,7 @@ func _timing_and_oracle_report() -> PackedStringArray:
 
 ## --opponent / --vs / --per, applied once the real opponents are loaded.
 var all_deck_files: Array = []
-var cur_bot_deck := ""   # tune records: the bot deck file / CPU deck of the match in progress (CPU audit by matchup)
+var cur_bot_deck := ""
 var cur_cpu_deck := ""
 
 func _apply_rating_options() -> void:
@@ -1342,8 +1312,7 @@ func _apply_rating_options() -> void:
 	print("AUTOTEST: rating options -- %d opponent(s), %d opposing deck(s), %d matches" % [real_entries.size(), player_deck_files.size(), opt_matches])
 
 
-## --rate: each opponent's CPU win rate goes into Opponent_Ratings.json. Only a benchmark
-## run (every starter deck) sets their stars; a run against one chosen deck is kept apart.
+## --rate: each opponent's CPU win rate goes into Opponent_Ratings.json.
 func _record_ratings() -> void:
 	var results: Dictionary = {}
 	if opt_rate:
@@ -1374,7 +1343,6 @@ func _write_balance_report() -> void:
 
 
 ## Called by game_end_logic() instead of moving to the outro.
-## CPU audit: every problem the match raised with its detail (CPU DECISION: MISSED KO / SKIPPED ATTACK and the rest), capped.
 func _cpu_decision_notes() -> Array:
 	var out: Array = []
 	for p in match_problems:
@@ -1431,7 +1399,6 @@ func log_message(text: String, turn: int, opp_turn: bool) -> void:
 		_cpu_attempted = true   # the CPU chose an attack and the game blocked it
 	# The CPU announces its attack ("Opponent's X used Y!") BEFORE the checks that can stop it without a
 	# "can't attack" line: the Baby rule's tails, Scare, Rebellion, Pattern Distraction, Holon Circle.
-	# Those were flagged as SKIPPED ATTACK (2026-11-06 batch: Bounce into a Cleffa, tails).
 	if opp_turn and text.begins_with("Opponent's ") and " used " in text:
 		_cpu_attempted = true
 	_scan_log_text(text)
@@ -1531,8 +1498,6 @@ func _watch(delta: float) -> void:
 		return
 	_drain_errors()
 	var m = current_main
-	# AUDIT 2026-11-17: while the bot is sending real input it waits on REAL-time windows (the cursor's settle and
-	# accept grace) that cover hundreds of headless frames - that is not the game stalling, so the clocks hold.
 	var bot_waiting: bool = current_bot != null and is_instance_valid(current_bot) and (bool(current_bot.get("_async_busy")) or bool(current_bot.get("_input_waiting")))
 	if bot_waiting:
 		delta = 0.0
@@ -1860,8 +1825,7 @@ func _build_deck(rng: RandomNumberGenerator) -> Array:
 		if _count(deck) >= 18:
 			break
 		deck[uid] = mini(4, int(deck.get(uid, 0)) + 2)
-	# Every deck must be able to open: at least 8 Basic Pokémon (any type if none of the deck's types fit). A deck with
-	# none made draw_opening_hand mulligan forever and froze the whole run.
+	# Every deck must be able to open: at least 8 Basic Pokémon (any type if none of the deck's types fit).
 	var all_basics := pokemon.filter(func(u): return "Basic" in cards[u].get("subtypes", []))
 	var pool_b: Array = fitting_basics if not fitting_basics.is_empty() else all_basics
 	var guard := 0
@@ -2078,11 +2042,9 @@ func _write_summary() -> void:
 	print("\n".join(s))
 
 
-# ───────────────────────────── AUDIT 2026-11-17: flight check ─────────────────────────────
+# ───────────────────────────── flight check ─────────────────────────────
 # Every card that changes zone (deck / hand / discard / prizes / in play / attached / stadium) must have a card flight
-# (Main.animate_card_a_to_b, which every flight helper ends in) within FLIGHT_WINDOW game-seconds of the move. Flights
-# carry no card identity, so they are matched by time: a move with no flight left to pair with is reported, against
-# the effect that was resolving (the last note()).
+# (Main.animate_card_a_to_b, which every flight helper ends in) within FLIGHT_WINDOW game-seconds of the move.
 const FLIGHT_WINDOW := 3.0
 var _last_zone: Dictionary = {}
 var _pending_moves: Array = []      # [time, instance_id, from, to, ctx]

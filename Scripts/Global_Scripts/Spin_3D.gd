@@ -2,26 +2,16 @@ class_name Spin3D
 extends Control
 
 # ============================================================
-# SPIN 3D - a flat thing (coin, costume) drawn as a thin solid that turns (2026-11-30).
 #
 # Same trick as MedalCoin3D, generalised: the visible face is the art squashed by
 # cos(angle), and behind it sits a stack of rim slices - the art's silhouette in an
 # edge colour - offset by sin(angle), so mid-turn you see a real edge with thickness.
-# Past 90 degrees the BACK shows (its own art, or the front mirrored for a cut-out
-# like a costume).
 #
-# Edge colour (`edge`):
-#   "average" - every rim slice is ONE colour, the average of the art's outer ring
-#               (coins: their coloured edge; zz rares with no coloured edge just
-#               average whatever is there). Cheap, like the theme box's edges.
-#   "darken"  - the rim is the art itself darkened, so each part of a costume gets
-#               a matching edge colour.
-#   "card"    - one colour, the average of a rectangle's outer border band (a card's
-#               yellow/silver frame), on a hairline CARD_THICKNESS edge.
+# Edge colour (`edge`): "average" - every rim slice is ONE colour, the average of the
+# art's outer ring (coins: their coloured edge; zz rares with no coloured edge just
+# average whatever is there).
 #
-# Spins about the vertical axis by default (turning left/right). `axis_x` tumbles it
-# end over end instead - the in-match and overworld coin tosses, which always
-# squashed vertically.
+# Spins about the vertical axis by default (turning left/right).
 #
 # Use it standalone, or as an OVERLAY on an existing TextureRect (overlay_on / clear),
 # which hides the rect's own drawing and leaves its layout, tweens and meta alone -
@@ -36,13 +26,10 @@ const SLICES := 12                 # fewest rim slices; more are added edge-on (
 const MAX_SLICES := 160
 const DARKEN := 0.5                # "darken" edge: art brightness on the rim
 const EDGE_RING := 0.1             # "average" edge: outer share of the radius sampled
-## SPEED RAMP (user, 2026-12-09): a flat thing faked as 3D only looks right face-on, so
-## the turn LINGERS on the front/back and WHIPS through edge-on. `angle` stays the true,
-## evenly-moving angle (spin_speed and turn_to tweens are unchanged, and a flip still
-## lands exactly on its face); what is DRAWN is shown_angle(angle), which runs at
-## (1 - SPIN_EASE) x the speed face-on and (1 + SPIN_EASE) x edge-on - 0.85 makes the
-## edge pass ~12x faster than the faces. The average speed, and so every spin's period,
-## is unchanged. 0 = the old even spin; must stay below 1.
+## `angle` stays the true, evenly-moving angle (spin_speed and turn_to tweens are
+## unchanged, and a flip still lands exactly on its face); what is DRAWN is
+## shown_angle(angle), which runs at (1 - SPIN_EASE) x the speed face-on and (1 +
+## SPIN_EASE) x edge-on - 0.85 makes the edge pass ~12x faster than the faces.
 const SPIN_EASE := 0.85
 
 var front: Texture2D:
@@ -66,7 +53,7 @@ var angle := 0.0:
 
 ## A UIKit drop shadow, re-drawn here so it TURNS with the silhouette (the host's own flat
 ## "drop_shadow" child is hidden while the overlay is up - a still, round shadow behind a
-## coin seen edge-on gives the game away). Shares of the host's size, as UIKit places it.
+## coin seen edge-on gives the game away).
 var shadow_alpha := 0.0
 var shadow_scale := Vector2.ONE       # shadow size / host size
 var shadow_shift := Vector2.ZERO      # shadow centre - host centre, as a share of host size
@@ -86,8 +73,7 @@ func _process(delta: float) -> void:
 		angle = fmod(angle + spin_speed * delta, TAU * 64.0)
 
 
-## Lays a Spin3D over `host` (filling it) and hides the host's own art. The host keeps
-## its size, position, tweens and meta. Returns the overlay; clear(host) undoes it.
+## Lays a Spin3D over `host` (filling it) and hides the host's own art.
 static func overlay_on(host: Control, front_tex: Texture2D, back_tex: Texture2D = null,
 		edge_mode: String = "average", tumble: bool = false) -> Spin3D:
 	clear(host)
@@ -140,7 +126,7 @@ static func on(host: Control) -> Spin3D:
 
 
 ## Tween `angle` so the coin turns `half_turns` half-turns and comes to rest on
-## heads (front, `land_front`) or tails. Even half-turns from 0 rest on the front.
+## heads (front, `land_front`) or tails.
 func turn_to(tween: Tween, half_turns: int, land_front: bool, duration: float) -> Tweener:
 	var start := snappedf(angle / PI, 1.0) * PI
 	var n := half_turns
@@ -152,10 +138,7 @@ func turn_to(tween: Tween, half_turns: int, land_front: bool, duration: float) -
 
 # ------------------------------------------------------------ drawing
 
-## The angle actually drawn for a true angle `a` - see SPIN_EASE. Monotonic, and equal
-## to `a` at every quarter turn, so faces and edges land where they always did; in
-## between, the slope is 1 - SPIN_EASE * cos(2a): slow face-on, fast edge-on.
-## Also used by MedalCoin3D.
+## The angle actually drawn for a true angle `a` - see SPIN_EASE.
 static func shown_angle(a: float) -> float:
 	return a - SPIN_EASE * 0.5 * sin(2.0 * a)
 
@@ -185,10 +168,9 @@ func _draw() -> void:
 		var sh_size := face * shadow_scale
 		var sh_rect := Rect2(centre + shadow_shift * size - sh_size * 0.5, sh_size)
 		_draw_art(front, sh_rect, Color(0, 0, 0, shadow_alpha), mirror)
-	# SOLID EDGE (user, 2026-11-30: "you can kinda look through it like glass"): the slices
-	# must OVERLAP. Edge-on the face is only a pixel or two wide, so a fixed 12 slices
-	# spread over a big coin's rim leave background stripes between them. Enough slices
-	# that neighbours sit at most half a face-width (and never more than a pixel) apart.
+	# Edge-on the face is only a pixel or two wide, so a fixed 12 slices spread over a big
+	# coin's rim leave background stripes between them. Enough slices that neighbours sit at
+	# most half a face-width (and never more than a pixel) apart.
 	var face_w := face.y if axis_x else face.x
 	var step := clampf(face_w * 0.5, 0.35, 1.0)
 	var slices := clampi(int(ceil(absf(vis) * 2.0 / step)) + 1, SLICES, MAX_SLICES)
@@ -283,7 +265,7 @@ static func _border_average(img: Image) -> Color:
 
 
 ## Leaves a turning overlay resting face up and drifting round at `speed` - where a
-## skipped flip jumps to. Snaps to the nearest front-facing whole turn.
+## skipped flip jumps to.
 func settle_spinning(speed: float) -> void:
 	angle = round(angle / TAU) * TAU
 	spin_speed = speed

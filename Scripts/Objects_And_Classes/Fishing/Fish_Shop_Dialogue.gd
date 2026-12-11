@@ -4,7 +4,7 @@ extends RefCounted
 ## What Olly and Alexander say when the player talks to them at the counter.
 ##
 ## Every visit opens with the keeper's greeting ("Hey [NAME]!" / "Hey [NAME],") as part of
-## the FIRST box. Then:
+## the FIRST box.
 ##
 ##   * MILESTONES the keeper has not told the player about yet, in MILESTONE_ORDER, each
 ##     its own block of lines. Each keeper says each block once; the other keeper still
@@ -17,12 +17,9 @@ extends RefCounted
 ## The last box asks Yes/No and Yes opens the shop -- unless the visit ended on an
 ## unlock notice, in which case the conversation simply ends (talk again to shop).
 ##
-## Only the Verdant Forest milestone is said over the counter now. The fish-count ones
-## (10, 25, 50, 75, 100, 200 fish SENT TO FISH) are PHONE CALLS that ring the moment the
-## number is reached -- see FishShopCalls and the fish_shop_* entries in Phone_Calls.json.
+## Only the Verdant Forest milestone is said over the counter now.
 ##
-## [NAME] is substituted by the message box. "[!]" / "[?]" at the start or end of a line
-## pop over the keeper's head (MapManager.split_emote_tags).
+## [NAME] is substituted by the message box.
 
 ## npc_name in Characters/Fish_Shop.json -> keeper id.
 const KEEPERS := {
@@ -37,8 +34,7 @@ const GREETING := {
 
 const MILESTONE_ORDER := ["verdant"]
 
-## Milestone -> the item its notice puts on the shelf. (The fish-count unlocks are
-## FishShopCalls.ITEM_UNLOCKS.)
+## Milestone -> the item its notice puts on the shelf.
 const UNLOCKS := {
 	"verdant": "Verdant_Forest_Fishing_Permit",
 }
@@ -64,7 +60,7 @@ const LINES := {
 }
 
 ## The everyday line once nothing new is waiting, by fish SENT TO FISH: the highest
-## threshold reached wins. Full lines, greeting included.
+## threshold reached wins.
 const REGULAR := {
 	"olly": [
 		[200, "Hey [NAME]! Celeste Harbour's greatest fisher is back! What FISH gear can I get you today?"],
@@ -93,8 +89,7 @@ static func reached(milestone: String) -> bool:
 	return false
 
 
-## True when the notice for `item_name` has played, i.e. it may be sold. Items that no
-## milestone unlocks are always available.
+## True when the notice for `item_name` has played, i.e. it may be sold.
 static func item_unlocked(item_name: String) -> bool:
 	for milestone in UNLOCKS:
 		if UNLOCKS[milestone] == item_name:
@@ -105,9 +100,7 @@ static func item_unlocked(item_name: String) -> bool:
 	return true
 
 
-## This visit's boxes, in order. Each step is {text} with optional
-## {reveal_id, reveal_text, reveal_image} (a notice to play after it) and, on the last
-## one only, {ask: true} (Yes/No into the shop). Marks the blocks used as heard.
+## This visit's boxes, in order.
 static func build(npc_name: String) -> Array:
 	var keeper: String = KEEPERS.get(npc_name, "olly")
 	var heard := GameState.fish_shop_heard(keeper)

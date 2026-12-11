@@ -1,14 +1,8 @@
 extends Node
 
-## Autoload "BugReport" -- the REPORT BUG button on every DEL debug menu. Debug builds only.
+## Autoload "BugReport" -- the REPORT BUG button on every DEL debug menu.
 ##
-## Every DEL debug menu shows REPORT BUG in the same spot, top right. It hides the menu,
-## pauses the game and shows only a white text box with SAVE / CANCEL over the screen DEL
-## was pressed on. SAVE adds the text as a new row at the bottom of the Game_Issues tab of
-## Spreadsheets/Issue_Log.xlsx: next free number, the text as the Issue, Status "New Issue",
-## today as Logged, and a snapshot of the game in the hidden column K "Report Context"
-## (screen, menus, player position, last inputs, match log file + turn, end of the Godot log).
-## Category / Sub Cat stay blank: "fix issues" fills them in.
+## Every DEL debug menu shows REPORT BUG in the same spot, top right.
 ##
 ## Screens with no debug menu of their own (deck builder, the Esc menu, shops, cutscenes...)
 ## get a bare one from here holding just REPORT BUG, so DEL works everywhere.
@@ -17,8 +11,7 @@ extends Node
 ##
 ## Writing the .xlsx: each report is appended to Spreadsheets/_pending_bug_reports.jsonl,
 ## then Scripts/Utilities/bug_report_import.py (openpyxl) moves everything in that file
-## into the sheet. If Excel has the workbook open the save fails and the report waits in
-## the pending file until the next report, or until "fix issues" runs the script.
+## into the sheet.
 ##
 ##   Ctrl + Enter = SAVE    Esc = CANCEL    (the bare menu: Del / Esc closes)
 
@@ -33,7 +26,7 @@ const MARGIN_TOP := 24
 const BUTTON_SIZE := Vector2(190, 44)
 ## Width the debug menus leave free at the top right for the button (its width + a gap).
 const BUTTON_RESERVE := 208.0
-const BOX_SIZE := Vector2(1000, 220)   # half height (2026-11-23), so more of the screen shows around it
+const BOX_SIZE := Vector2(1000, 220)
 const BOX_FONT_SIZE := 24
 const BUTTON_FONT_SIZE := 19
 const INPUT_HISTORY := 30
@@ -86,8 +79,7 @@ func _ready() -> void:
 # PUBLIC
 # ============================================================
 
-## A debug menu calls this when it opens. `close_action` closes it (used after SAVE);
-## `kind` names it in the report.
+## A debug menu calls this when it opens.
 func register_menu(menu: Node, close_action: Callable, kind: String) -> void:
 	if not DebugMode.is_enabled():
 		return
@@ -95,8 +87,7 @@ func register_menu(menu: Node, close_action: Callable, kind: String) -> void:
 	_menus.append({"menu": menu, "close": close_action, "kind": kind})
 
 
-## True while the white text box is up. InputDevice checks it so its arrow-key focus
-## moves leave the text box alone.
+## True while the white text box is up.
 func is_box_open() -> bool:
 	return _box_open
 
@@ -309,7 +300,6 @@ func _write_report(text: String, context: String) -> Array:
 	for chunk in output:
 		out += str(chunk)
 	out = out.strip_edges()
-	print("BUG REPORT: importer exit ", code, ": ", out)
 	if code == 0:
 		var numbers := PackedStringArray()
 		for line in out.split("\n"):

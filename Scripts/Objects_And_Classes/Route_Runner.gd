@@ -1,13 +1,9 @@
 extends RefCounted
 
 ## Walks a drawn route: the points, the pauses at them and the idle patterns during
-## those pauses. Shared by NPCs / opponents (WorldObjectBase) and the walker Pokémon
-## template, so both walk a route exactly the same way and the placement tool edits
-## both with the same keys. Preloaded, not a class_name (see the class-cache trap).
+## those pauses.
 ##
-## The host owns the body and the sprite. Each physics frame it calls tick() and gets a
-## velocity back (ZERO = standing); `facing` and `walk_anim` say what to show. After
-## move_and_slide() it calls check_stuck() with how fast it really moved.
+## The host owns the body and the sprite.
 ##
 ## Route data, as in the character / spawn files:
 ##   steps: [{"to": [dx, dy]}            walk to this point (offset from the anchor)
@@ -17,11 +13,8 @@ extends RefCounted
 ##   mode:  "loop" (back to the start after the last point), "pingpong", or "random"
 ##          (after each point's pauses, walk straight to any other point, start included)
 
-## TWEAKABLE: seconds a leg may make no progress before the point is skipped.
 const STUCK_TIME := 1.5
-## TWEAKABLE: how often a look-around pause looks somewhere new, in seconds (min, max).
 const LOOK_AROUND_TIME := Vector2(0.8, 2.0)
-## TWEAKABLE: an idle_<dir>_random pause waits this long between glances, and glances for this long.
 const GLANCE_GAP := Vector2(1.0, 3.0)
 const GLANCE_LENGTH := Vector2(0.5, 1.2)
 ## A point counts as reached this close (px).
@@ -94,8 +87,7 @@ func restart() -> void:
 	_start_pause()
 
 
-## Replace the steps and carry on. The node it was heading for is kept where it still
-## exists, so an edit doesn't snap the walker back to the start.
+## Replace the steps and carry on.
 func set_steps(route_steps: Array, route_mode: String) -> void:
 	steps = route_steps.duplicate(true)
 	mode = route_mode
@@ -114,8 +106,7 @@ func node_position(n: int) -> Vector2:
 	return anchor + (nodes[n]["pos"] as Vector2)
 
 
-## One physics step. `blocked` = something (the player) is in the way: stand and wait.
-## `speed` is the host's route speed; a leg may override it.
+## One physics step.
 func tick(delta: float, pos: Vector2, blocked: bool, speed: float) -> Vector2:
 	snap_to = null
 	if nodes.is_empty():
@@ -140,8 +131,7 @@ func tick(delta: float, pos: Vector2, blocked: bool, speed: float) -> Vector2:
 	return d * minf(_leg_speed(speed), to_target.length() / maxf(delta, 0.0001))
 
 
-## After the host has moved. Returns true when the leg was given up as blocked (so the
-## host can warn once); the walker carries on to the next point.
+## After the host has moved.
 func check_stuck(delta: float, real_speed: float, speed: float) -> bool:
 	if not walking:
 		_stuck_t = 0.0
@@ -209,9 +199,9 @@ func _next_node() -> int:
 	return (i + 1) % n
 
 
-## A leg's speed is stored on the point the leg was DRAWN towards: walking forwards (or a
-## loop's walk back to the start) that is the target; walking a pingpong route backwards
-## it is the point being left. A random route uses the target's speed. 0 = the route's own speed.
+## A leg's speed is stored on the point the leg was DRAWN towards: walking forwards (or a loop's
+## walk back to the start) that is the target; walking a pingpong route backwards it is the point
+## being left.
 func _leg_speed(speed: float) -> float:
 	var forward := mode == "random" or i == from + 1 or (i == 0 and mode != "pingpong")
 	var leg := i if forward else from

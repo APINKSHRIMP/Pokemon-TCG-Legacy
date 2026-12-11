@@ -1,10 +1,8 @@
 extends Node
 
 # ============================================================
-# MATCH FLAIR - the little bits of life on the match board (2026-11-30)
 # ============================================================
-# Not Easter eggs: small touches so a match never sits dead still. Everything here is
-# cosmetic. None of it changes a game state, and all of it stands down for reduced motion.
+# Not Easter eggs: small touches so a match never sits dead still.
 #
 #   LANDINGS (called by animate_card_a_to_b once a card has travelled):
 #     "hover" - a card played WITHOUT a mouse drag (pad, keys, a click, the CPU) flies to a
@@ -106,8 +104,7 @@ const TUCK_SETTLE_TIME := 0.2
 
 # ── TWEAKABLE: idle fidgets ──────────────────────────────────────────────────
 ## Each Pokemon waits a random IDLE_GAP_MIN..MAX seconds between fidgets, and the whole board
-## waits IDLE_BOARD_GAP between any two. Nothing starts until the board has been still for
-## IDLE_SETTLE_MS.
+## waits IDLE_BOARD_GAP between any two.
 const IDLE_GAP_MIN := 8.0
 const IDLE_GAP_MAX := 20.0
 const IDLE_BOARD_GAP := 1.8
@@ -116,7 +113,7 @@ const IDLE_SETTLE_MS := 1200
 const HOP_PX := 5.0
 const HOP_TIME := 0.24
 const HOP_MAX := 6
-## Damaged but above half: one quick shake. Half or below: one slow sway.
+## Damaged but above half: one quick shake.
 const HURT_SHAKE_PX := 4.0
 const HURT_SHAKE_TIME := 0.22
 const LOW_SWAY_PX := 6.0
@@ -208,8 +205,6 @@ func guess_tuck(to_node: Control, target_pos: Vector2, tex: Texture2D) -> Dictio
 			for i in range(list.size() - 1, -1, -1):
 				if card == null and tex != null and main.get_card_texture(list[i]) == tex:
 					card = list[i]
-		print("MATCH FLAIR: bench tuck inferred onto ", p.metadata.get("name", "?"),
-			" (", card.metadata.get("name", "?") if card != null else "card unknown", ")")
 		return {"target": p, "card": card}
 	return {}
 
@@ -363,7 +358,7 @@ func _tuck_plan(tuck: Dictionary, final_size: Vector2) -> Dictionary:
 	var h: float = r.size.y
 	# The bench slot builder's stacking (build_pokemon_slot_with_energies_and_hp): each Energy
 	# shows a strip 12% of the card tall, 1% less per extra Energy (min 10px), going UP; tools
-	# sit above the Energy. The newest card is the top one, drawn furthest back.
+	# sit above the Energy.
 	var n_e: int = target.attached_energies.size()
 	var e_off: float = 0.0
 	if n_e > 0:
@@ -494,7 +489,6 @@ func evolution_effect(pokemon: card_object) -> void:
 	var axis: int = randi() % 3     # 0 flat (face-on), 1 side over side, 2 end over end
 	var back: Texture2D = main.opponent_card_back_texture if pokemon.is_owner_opp(main) else main.card_back_texture
 	var turns: float = EVO_SPIN_TURNS
-	print("MATCH FLAIR: evolution spin axis ", ["z", "y", "x"][axis], " for ", pokemon.metadata.get("name", "?"))
 	await main.card_fx.motion(pokemon, GameState.match_time(EVO_SPIN_TIME), func(e: Dictionary, f: float) -> void:
 		var k: float = 1.0 - pow(1.0 - f, 3.0)          # fast start, eases out to a stop
 		var ang: float = TAU * turns * k
@@ -541,15 +535,14 @@ func energy_effect(pokemon: card_object, energy_card: card_object) -> void:
 	var k: float = clampf(rect.size.x / 120.0, 0.6, 2.2)
 	var reduced: bool = _reduced()
 	var dark: bool = kind == "Darkness"
-	print("MATCH FLAIR: energy power-up (", kind, ") on ", pokemon.metadata.get("name", "?"))
-	# 1. The charge: motes spiral in from all round and vanish into the card.
+	# 1.
 	if not reduced:
 		_charge(rect, col, k, ENERGY_CHARGE_TIME, kind == "Rainbow")
 		_card_flash(pokemon, rect, col, 0.3, ENERGY_CHARGE_TIME * 1.4)
 		await get_tree().create_timer(GameState.match_time(ENERGY_CHARGE_TIME)).timeout
 		if not is_inside_tree():
 			return
-	# 2. The power up every type shares.
+	# 2.
 	_card_flash(pokemon, rect, col, 0.5 if dark else 0.85, 0.55)
 	_card_flash(pokemon, rect, Color(1, 1, 1), 0.2 if dark else 0.55, 0.18)
 	var c := rect.get_center()
@@ -561,10 +554,10 @@ func energy_effect(pokemon: card_object, energy_card: card_object) -> void:
 	else:
 		_ring(c, rect.size.x * 0.22, rect.size.x * 0.95, 0.45, col, 4.0 * k, 1.0)
 		_ring(c, rect.size.x * 0.15, rect.size.x * 0.7, 0.5, Color(1, 1, 1), 2.0 * k, 0.4 if dark else 0.85, 0.07)
-	# 3. The type's own flair.
+	# 3.
 	if not reduced:
 		_type_flair(kind, rect, col, k)
-	# 4. The card moves with the power (the rest of the sparkle plays on without waiting).
+	# 4.
 	if reduced or main.card_fx == null:
 		await get_tree().create_timer(GameState.match_time(ENERGY_PULSE_TIME)).timeout
 		return
@@ -1093,8 +1086,6 @@ func _orbit_orbs(rect: Rect2, col: Color, k: float) -> void:
 
 
 ## Things travelling a spiral round a vertical axis (seen from slightly above): grass leaves, psychic orbs.
-## Each item: [start angle, size px, colour, delay 0..1, start spin, flutter phase]. Ones round the back
-## are drawn first, smaller and dimmer.
 class _Helix extends Control:
 	var tex: Texture2D
 	var items: Array = []
@@ -1410,7 +1401,6 @@ func _evo_burst(rect: Rect2, col: Color, pokemon: card_object) -> void:
 
 
 ## A card landing: a soft ring along the board and a puff of dust out of the sides.
-## `strength` 0..1 (0.45 for a played card, 1 for the evolution slam).
 func impact(rect: Rect2, strength: float, col: Color) -> void:
 	if _reduced() or main == null:
 		return
@@ -1570,7 +1560,7 @@ func _emitter(at: Vector2, tex: Texture2D, additive: bool) -> CPUParticles2D:
 func _free_later(n: Node, seconds: float) -> void:
 	# A tween ON the node, never a SceneTreeTimer: a timer outlives the match scene, and its lambda
 	# then fired on the freed node during the NEXT match's setup ("Lambda capture at index 0 was
-	# freed" - the autotester's only problem, ~1 a match). A node-bound tween dies with the node.
+	# freed" - the autotester's only problem, ~1 a match).
 	if n == null or not n.is_inside_tree():
 		if n != null:
 			n.queue_free()
@@ -1844,8 +1834,7 @@ func _idle_allowed() -> bool:
 	return true
 
 
-## Picks one fidget for `p` from what is going on with it. False when it has nothing to show
-## (no Energy, no damage, no Special Condition: it keeps still).
+## Picks one fidget for `p` from what is going on with it.
 func _fidget(p: card_object) -> bool:
 	var opts: Array = []   # [kind, weight]
 	var n_e: int = p.attached_energies.size()
@@ -1932,7 +1921,6 @@ func _maybe_wave(now: float) -> void:
 	var cards: Array = rows[randi() % rows.size()]
 	if randf() < 0.5:
 		cards.reverse()
-	print("MATCH FLAIR: Mexican wave across ", cards.size(), " cards")
 	for i in cards.size():
 		var n: Control = cards[i]
 		var base_y: float = n.position.y

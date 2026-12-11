@@ -1,8 +1,7 @@
 extends RefCounted
 
 ## Whole-character file operations for the F placement tool: clone, delete, move to
-## another map, rename everywhere, and random filler NPCs. Debug tooling, preloaded by
-## PlacementTool (not a class_name).
+## another map, rename everywhere, and random filler NPCs.
 ##
 ## Everything here works on the files on disk and writes through the tool's own JSON
 ## writer (`writer`), so a write never churns the rest of a file -- numbers stay ints,
@@ -15,8 +14,6 @@ const SECTIONS := ["npcs", "opponents"]
 ## `requires` shorthand prefixes that name a character.
 const GATE_PREFIXES := ["not beaten: ", "beaten: ", "not met: ", "met: "]
 
-## TWEAKABLE: what a random filler NPC is called (a number is added to keep it unique)
-## and the lines it may say. [TIME] becomes "morning" / "afternoon" / ...
 const FILLER_NAMES := [
 	"Tourist", "Local", "Hiker", "Sailor", "Fisher", "Jogger", "Shopper", "Student",
 	"Traveller", "Dock Worker", "Painter", "Birdwatcher", "Gardener", "Collector",
@@ -116,8 +113,7 @@ static func unique_name(base: String, also_taken: Array = []) -> String:
 # ── clone ─────────────────────────────────────────────────────────────────────
 
 ## A draft for PlacementTool that copies a character -- every rule, line, schedule and
-## constant -- under a new name. Coins must stay one-per-giver, so a coin reward or a
-## coin gift is left off the copy (`dropped` lists what was).
+## constant -- under a new name.
 static func clone_draft(map_name: String, section: String, constants_section: String,
 		name: String, new_name: String) -> Dictionary:
 	var doc := read_json(CharacterSchedule.DIR + map_name + ".json")
@@ -155,8 +151,7 @@ static func _drop_unique_rewards(body: Dictionary, dropped: Array) -> void:
 
 # ── delete ────────────────────────────────────────────────────────────────────
 
-## Remove a character from this map's file. Their constants go too unless another map
-## still has someone by that name; their deck file is always kept. Returns a summary.
+## Remove a character from this map's file.
 func delete_character(map_name: String, section: String, name: String) -> Dictionary:
 	var path: String = CharacterSchedule.DIR + map_name + ".json"
 	var doc := read_json(path)
@@ -187,7 +182,7 @@ func delete_character(map_name: String, section: String, name: String) -> Dictio
 # ── move to another map ───────────────────────────────────────────────────────
 
 ## Take a character out of one map file and put them in another, schedule, lines and
-## position untouched (walk there and place them). Refuses a name the target already has.
+## position untouched (walk there and place them).
 func move_to_map(from_map: String, to_map: String, section: String, name: String) -> String:
 	if from_map == to_map:
 		return "they are already on %s" % to_map
@@ -218,9 +213,8 @@ func move_to_map(from_map: String, to_map: String, section: String, name: String
 
 # ── rename everywhere ─────────────────────────────────────────────────────────
 
-## Rename a character key in every map file, the constants file and the ratings file,
-## and in every `requires` gate that names them. Scripts that mention the old name are
-## LISTED in `code_hits`, never edited. Returns {error} or {files: [...], code_hits: [...]}.
+## Rename a character key in every map file, the constants file and the ratings file, and in
+## every `requires` gate that names them.
 func rename_everywhere(old_name: String, new_name: String) -> Dictionary:
 	if new_name.strip_edges() == "" or old_name == new_name:
 		return {"error": "no new name"}
@@ -343,7 +337,7 @@ static func _scan_code(folder: String, needle: String, out: Array) -> void:
 # ── random filler NPC ─────────────────────────────────────────────────────────
 
 ## A draft for a throwaway crowd NPC: a sprite nobody else uses, a generic name and
-## generic lines, on this one day and time. Placed like any new character.
+## generic lines, on this one day and time.
 static func filler_draft(day: int, time_of_day: String, also_taken: Array = []) -> Dictionary:
 	var sprite := _unused_sprite()
 	var friendly: String = FILLER_NAMES[randi() % FILLER_NAMES.size()]

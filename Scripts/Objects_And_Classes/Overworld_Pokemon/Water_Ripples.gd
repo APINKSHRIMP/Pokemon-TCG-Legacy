@@ -5,11 +5,10 @@ extends Node2D
 ## splash pixels: the surface reacting to whatever just broke it, where the pixels are
 ## the water thrown into the air.
 ##
-## Drawn with _draw() rather than a texture or a shader for the same reason PixelBurst
-## is: the look is a handful of crisp pixels, and every point on a ring is SNAPPED to the
-## world pixel grid before it is drawn, so a ring reads as the same chunky grain as the
-## sprite art rather than as a smooth vector circle. Duplicate snapped points are dropped,
-## which is also what gives a ring its uneven, hand-drawn dotting as it grows.
+## Drawn with _draw() rather than a texture or a shader for the same reason PixelBurst is:
+## the look is a handful of crisp pixels, and every point on a ring is SNAPPED to the world
+## pixel grid before it is drawn, so a ring reads as the same chunky grain as the sprite
+## art rather than as a smooth vector circle.
 ##
 ## The view is top-down-ish, so a ring is an ELLIPSE squashed vertically, not a circle.
 
@@ -21,8 +20,7 @@ const PIXEL_SIZE := 1.0
 ## A ring starts this far out rather than at nothing, so the first frame is a ring and
 ## not a single dot.
 const START_RADIUS := 1.5
-## Points sampled around a ring before snapping. Generous: snapping collapses most of
-## them on a small ring and the survivors are what draw.
+## Points sampled around a ring before snapping.
 const SAMPLES := 64
 ## Rings per burst, and how long each one lasts, scaled by the burst's `strength`.
 const RING_LIFE_MIN := 0.45
@@ -93,9 +91,7 @@ func _draw() -> void:
 		_draw_ring(radius, colour)
 
 
-## One ellipse, sampled and SNAPPED to whole world pixels. Snapping is the whole point:
-## it is what makes a ring look drawn by the same hand as the sprites, and what makes a
-## small ring a few dots instead of a smooth curve.
+## One ellipse, sampled and SNAPPED to whole world pixels.
 func _draw_ring(radius: float, colour: Color) -> void:
 	var drawn: Dictionary = {}
 	for i in SAMPLES:

@@ -19,13 +19,11 @@ extends PointLight2D
 ##
 ## Written as a FOLLOWER rather than an ordinary child: `top_level` is on, so the light
 ## never inherits the host sprite's scale (a caught Pokémon hangs at half scale) or its
-## rotation (it is turned a quarter turn on the rod). It frees itself when whatever it is
-## following goes away.
+## rotation (it is turned a quarter turn on the rod).
 
 # ---- tweakables -------------------------------------------------------------
 ## `radius` is in WORLD px and `energy` is the PointLight2D energy at the TOP of the
-## breath. `offset` is where the light sits relative to the sprite's origin, also in
-## world px; its x is "BEHIND", and is mirrored for whichever way the Pokémon faces.
+## breath.
 const CENTRED := Vector2.ZERO
 ## Down and behind: a firefly's tail, not its head.
 const TAIL := Vector2(3.5, 4.0)
@@ -50,29 +48,25 @@ const GLOWS := {
 	"604_Eelektross": YELLOW_SMALL,
 }
 
-## The breath: it sinks to PULSE_DEPTH below full over half a period and comes back up
-## over the other half, so 5.0 here is "dimmest 2.5 seconds after brightest".
-## ONE global light control (2026-11-24): a glow is as strong as the street lamps are --
-## Time_Of_Day_Grade.lights_strength(clock): off all day, fading up from LIGHTS_START_HOUR
-## (4pm) to full at LIGHTS_PEAK_HOUR (8pm), full until bed. Tune it THERE, not here.
+## The breath: it sinks to PULSE_DEPTH below full over half a period and comes back up over
+## the other half, so 5.0 here is "dimmest 2.5 seconds after brightest".
 const TimeOfDayGrade = preload("res://Scripts/Global_Scripts/Time_Of_Day_Grade.gd")
 
 const PULSE_PERIOD := 5.0
 const PULSE_DEPTH := 0.2
 
 ## The light texture is built once and shared: a plain radial white-to-nothing gradient,
-## the same shape the harbour's street lamps use. LIGHT_TEXTURE_SIZE only sets its
-## resolution -- how far the light actually falls is texture_scale, off `radius`.
+## the same shape the harbour's street lamps use.
 const LIGHT_TEXTURE_SIZE := 64
 # -----------------------------------------------------------------------------
 
 static var _light_texture_cache: GradientTexture2D = null
 
-## What this light is stuck to, and where on it. Gone -> the light frees itself.
+## What this light is stuck to, and where on it.
 var follow: Node2D = null
 var follow_offset: Vector2 = Vector2.ZERO
 ## When set, follow_offset.x is read as "behind" and flipped to match this Pokémon's
-## facing. Left null the offset is taken literally.
+## facing.
 var face_source: OverworldPokemon = null
 
 var _base_energy: float = 1.0
@@ -84,11 +78,7 @@ static func glows(species: String) -> bool:
 	return GLOWS.has(species)
 
 
-## Lights `target` up, if its species is one of the few. `host` is where the light lives
-## in the tree -- anything that outlives the beat; the light positions itself in global
-## space regardless. `face_from` is the Pokémon whose facing mirrors a tail light; leave
-## it null for a centred one or for anything that has no facing (a hooked fish on a rod).
-## Returns null for every other species, which is the normal case.
+## Lights `target` up, if its species is one of the few.
 static func attach(host: Node, target: Node2D, species: String,
 		face_from: OverworldPokemon = null) -> PokemonGlow:
 	if host == null or target == null or not GLOWS.has(species):
@@ -134,8 +124,6 @@ func _process(delta: float) -> void:
 ## The offset matters because a Sprite2D's offset moves what is DRAWN without moving the
 ## node -- which is exactly how the caught Pokémon's hop back into the sea is animated, so
 ## a light tracking global_position alone stayed on the ground while the Pokémon jumped.
-## Every overworld Pokémon leaves its sprite offset at zero, so this changes nothing for
-## them.
 func _follow_point() -> Vector2:
 	if follow == null or not is_instance_valid(follow):
 		return global_position
@@ -143,7 +131,7 @@ func _follow_point() -> Vector2:
 	if sprite == null:
 		return follow.global_position
 	var local := sprite.offset
-	# ISSUE #415: a clipped overworld Pokemon (the surfacing template - Tynamo, Chinchou...) draws with
+	# a clipped overworld Pokemon (the surfacing template - Tynamo, Chinchou...) draws with
 	# centered = false and its node at the art's TOP-LEFT, so the light sat half a sprite to the left. Aim at
 	# the middle of what is actually drawn.
 	if not sprite.centered:
@@ -154,9 +142,7 @@ func _follow_point() -> Vector2:
 	return follow.global_position + follow.get_global_transform().basis_xform(local)
 
 
-## Where the light sits this frame. A tail light hangs behind the Pokémon, so its
-## sideways part follows the facing: behind a right-facing one is to its left. Facing up
-## or down there is no side to be on, so it just hangs low.
+## Where the light sits this frame.
 func _offset_now() -> Vector2:
 	if face_source == null or not is_instance_valid(face_source):
 		return follow_offset
@@ -168,10 +154,7 @@ func _offset_now() -> Vector2:
 	return Vector2(0.0, follow_offset.y)
 
 
-## A radial white-to-transparent gradient, built once and shared by every glow. The core
-## is held reasonably solid part of the way out rather than falling off immediately, which
-## is what makes a light read as a lit BODY rather than a haze around one -- but not so
-## solid that it washes the Pokémon out.
+## A radial white-to-transparent gradient, built once and shared by every glow.
 static func _light_texture() -> GradientTexture2D:
 	if _light_texture_cache != null:
 		return _light_texture_cache

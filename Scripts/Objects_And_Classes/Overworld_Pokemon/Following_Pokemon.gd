@@ -1,14 +1,11 @@
 class_name FollowingPokemon
 extends RefCounted
 
-## FOLLOWING POKÉMON (2026-11-24) -- the rules side: which foods a species likes, the
-## befriend roll, and putting the follower on a map. The walking is PokemonFollower.
+## The walking is PokemonFollower.
 ##
 ## How a Pokémon starts following you:
-##   * Land (BUG NET, 2026-11-29): catch a wild overworld Pokémon with the net (hold Ctrl /
 ##     pad RB, let go to swing - BugNet). If a food it likes is in the bag it smells it:
 ##     net_follow_roll rolls the CSV "Follower Rate" (it eats the food), then "Eat And Run"
-##     (it runs off anyway). Space no longer talks to wild Pokémon. Skittish ones (rats)
 ##     bolt unless you SNEAK up on them -- the net is held crouched (PlayerObject.is_sneaking()).
 ##   * Fishing: land a fish while a food it likes is in the bag -> the same roll; on a
 ##     success it follows you instead of going to the FISH tanks or back in the water.
@@ -18,24 +15,20 @@ extends RefCounted
 ##
 ## Data: which food each Pokémon likes = Pokemon_Food_And_Beds.csv (PokemonPrefs);
 ## each food's chance / description / sprite = Pokemon_Foods.json.
-## Save: GameState.get_follower / set_follower / food_count / add_food / use_food.
 
 const FOODS_PATH := "res://NPC_and_Opponent_Data/Pokemon/Pokemon_Foods.json"
 
 # ---- tweakables -------------------------------------------------------------
 ## Does a failed offer still eat the food? false = only a success uses it up.
 const CONSUME_ON_FAIL := false
-## Does a failed FISHING roll eat the food? (The fish bit the bait either way.)
+## Does a failed FISHING roll eat the food?
 const CONSUME_ON_FAIL_FISHING := false
 ## Chance used when a food entry has no `chance`.
 const DEFAULT_CHANCE := 50.0
 ## Food art for the bag: Image_Assets/Food/<sprite or food name>.png.
 const FOOD_ART_DIR := "res://Image_Assets/Food"
 const FOOD_ART_SUBDIRS := ["Edible", "Bait", "Seeds", ""]
-## DEBUG (2026-11-24): SUPER FOOD is liked by every Pokémon, always works, and with it in
-## the bag Space/click/A on ANY Pokémon you overlap (any template, flyers and bugs too)
-## or any fish you land offers to make it your follower. Given by the DEL menu. Not in
-## Pokemon_Foods.json on purpose.
+## Given by the DEL menu.
 const SUPER_FOOD := "SUPER FOOD"
 ## Does capturing with SUPER FOOD use one up? false = one in the bag lasts forever.
 const SUPER_FOOD_USED_UP := false
@@ -93,12 +86,7 @@ static func food_info(food_name: String) -> Dictionary:
 	return entry if entry is Dictionary else {}
 
 
-static func food_description(food_name: String) -> String:
-	return str(food_info(food_name).get("description", ""))
-
-
-## The food's picture for the bag, "" until its art exists. Looked for in each of
-## FOOD_ART_SUBDIRS (Edible / Bait / Seeds), then Image_Assets/Food itself.
+## The food's picture for the bag, "" until its art exists.
 static func food_art_path(food_name: String) -> String:
 	var file_name := str(food_info(food_name).get("sprite", food_name))
 	for sub in FOOD_ART_SUBDIRS:
@@ -111,9 +99,7 @@ static func food_art_path(food_name: String) -> String:
 	return ""
 
 
-## Does `food_name` attract this species? The CSV's Food RULE (a food group, e.g. "Meat +
-## Cooked + Hot"), its Bait or its Seed - PokemonPrefs.likes_food. Matched on display name
-## (a regional form, "019_Rattata_Alolan", has its own row - PokemonPrefs._row).
+## Does `food_name` attract this species?
 static func likes(species_key: String, food_name: String) -> bool:
 	if food_name == SUPER_FOOD:
 		return true
@@ -141,9 +127,7 @@ static func liked_food_in_bag(species_key: String) -> String:
 	return best
 
 
-## FEEDING (2026-12-01): every food in the bag this species eats (its Food rule, its bait
-## or its seed), for the FEED list - eating foods A-Z first, then bait / seed. SUPER FOOD is
-## never eaten.
+## SUPER FOOD is never eaten.
 static func meals_in_bag(species_key: String) -> Array:
 	var foods_list: Array = []
 	var extras: Array = []
@@ -206,8 +190,7 @@ static func has_super_food() -> bool:
 	return GameState.food_count(SUPER_FOOD) > 0
 
 
-## Can SUPER FOOD take this Pokémon? Any live, visible overworld Pokémon but your own
-## follower and the FISH tank fish.
+## Can SUPER FOOD take this Pokémon?
 static func capturable(pokemon: Node) -> bool:
 	if not (pokemon is OverworldPokemon) or not is_instance_valid(pokemon) or pokemon.is_queued_for_deletion():
 		return false
@@ -217,8 +200,8 @@ static func capturable(pokemon: Node) -> bool:
 	var script: Script = p.get_script()
 	if script != null and script.get_global_name() in UNCAPTURABLE_TEMPLATES:
 		return false
-	# ISSUE #502: never one you already own - the follower (whatever node it is right now, e.g. just
-	# after waking up) or a Pokémon living at home. Standing on it offered it SUPER FOOD like a wild one.
+	# never one you already own - the follower (whatever node it is right now, e.g. just after waking up)
+	# or a Pokémon living at home.
 	if p is PokemonFollower or p is PokemonHomeWanderer or p.is_in_group(PokemonFollower.GROUP) or str(p.pokemon_id) != "":
 		return false
 	return true
@@ -268,10 +251,6 @@ static func super_food_target(player: Node2D) -> OverworldPokemon:
 
 ## A NEW `species_key` joins you (always a new one, even if you already have that species -
 ## PokemonHome.recruit gives it its own ID) and walks behind the player on the current map.
-## Any follower already there goes to live at your house if it can (been there + a free bed,
-## PokemonHome.can_live_at_home), else back to the wild - callers warn first with
-## PokemonHome.new_partner_warning(). Returns the old follower's ID, "" if none.
-## `shiny` goes into its flags (PokemonHome.is_shiny): the wild one's.
 static func befriend(species_key: String, at_global: Variant = null, shiny: bool = false) -> String:
 	var old := PokemonHome.recruit(species_key, shiny)
 	_put_follower_on_map(at_global)
@@ -279,7 +258,6 @@ static func befriend(species_key: String, at_global: Variant = null, shiny: bool
 
 
 ## FOLLOW ME: your Pokémon `pokemon_id` (living at home) swaps places with the follower.
-## Returns the old follower's ID, "" if none.
 static func take_out(pokemon_id: String, at_global: Variant = null) -> String:
 	var old := PokemonHome.make_follower(pokemon_id)
 	_put_follower_on_map(at_global)
@@ -296,7 +274,7 @@ static func _put_follower_on_map(at_global: Variant) -> void:
 
 
 ## The follower goes back to the WILD: off your heels and out of the house for good
-## (PokemonHome.release). Leaving it at home instead is MapManager._leave_follower_home.
+## (PokemonHome.release).
 static func send_home() -> void:
 	PokemonHome.release(GameState.get_follower())
 	var player := _player()

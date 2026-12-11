@@ -5,8 +5,7 @@ extends RefCounted
 ##
 ## A fishing SPOT is a spawn point like any other -- template `fishing_spot`, placed and
 ## given its water rectangle with V in the placement tool (DEL -> NEW NPC / OPPONENT /
-## POKÉMON -> Fishing spot). It spawns nothing: what it carries is the water and the
-## four tables.
+## POKÉMON -> Fishing spot).
 ##
 ##   { "id": "fishing_spot_1", "template": "fishing_spot", "at": [-715, 3009],
 ##     "region": [-1056, 2799, -374, 3218],
@@ -15,18 +14,14 @@ extends RefCounted
 ##
 ## A map may have as many as it likes and they fish differently: a cast uses the spot
 ## whose water the player is standing in, or failing that the nearest one
-## (OverworldPokemonData.nearest_fishing_spot). The Fish_* rects in the map scene still
-## say only which way the player faces to cast -- they name no spot and need no edits.
+## (OverworldPokemonData.nearest_fishing_spot).
 ##
-## Percentages are WEIGHTS, not probabilities -- the same convention as every other
-## table in the spawn file. A cast always rolls exactly one fish, so unlike a spawn point
-## there is no `chance` and no `interval`. An empty table means nothing bites at that
-## time of day and the player has to reel in by hand.
+## Percentages are WEIGHTS, not probabilities -- the same convention as every other table
+## in the spawn file.
 ##
-## The six numbers that make up a fish's fight (energy, line strength, recharge time,
-## reel step, initial distance, lateral speed) are NOT here: they belong to the species,
-## in Overworld_Pokemon.json, so a species fights the same way at every spot and time of
-## day. They are edited on the same form and read through OverworldPokemonData.fish_stats().
+## The six numbers that make up a fish's fight (energy, line strength, recharge time, reel
+## step, initial distance, lateral speed) are NOT here: they belong to the species, in
+## Overworld_Pokemon.json, so a species fights the same way at every spot and time of day.
 
 static var _cache: Dictionary = {}
 
@@ -60,17 +55,12 @@ static func current_table(spot: Dictionary) -> Array:
 
 
 ## One row rolled off a spot's current table -- {species, percent} -- or {} when nothing
-## is listed. The row and not just the species, because its `percent` is the fish's
-## rarity on THIS table and feeds its Fish Coin reward. How the fish FIGHTS is not here:
-## it belongs to the species, in the registry -- see OverworldPokemonData.fish_stats().
+## is listed.
 ##
 ## The roll uses the CURRENT ROD's rates (FishingRods.adjusted_rate): big fish up or
-## gone, small fish down. The row handed back is the table's own, untouched, so its
-## `percent` -- and therefore the Fish Coin reward -- never depends on the rod.
+## gone, small fish down.
 ##
-## BAIT (2026-12-01): with a `bait` on the hook, every species that bites on it (its CSV
-## Bait, PokemonPrefs.bait_of) has its weight x BAIT_MULTIPLIER before the roll, still
-## weighed against the rest. No bait = the table's own rates.
+## No bait = the table's own rates.
 const BAIT_MULTIPLIER := 5.0
 
 static func pick_fish_row(spot: Dictionary, bait: String = "") -> Dictionary:
@@ -100,9 +90,6 @@ static func pick_fish_row(spot: Dictionary, bait: String = "") -> Dictionary:
 	return rows[rows.size() - 1]
 
 
-## BAIT (2026-12-01): which baits work in a spot's water - PokemonPrefs.SEA_BAITS or
-## FRESH_BAITS, decided by the baits of the fish in ALL its tables (whichever kind most of
-## them bite on). [] for a spot with no baited fish.
 static func baits_for_spot(spot: Dictionary) -> Array:
 	var sea := 0
 	var fresh := 0
@@ -128,8 +115,7 @@ static func baits_for_spot(spot: Dictionary) -> Array:
 # FISH COINS
 # ============================================================
 # Every landed fish pays out Fish Coins, scaled by how rare it is and how hard it is to
-# land. The formula is the one in Spreadsheets/Fish_Export.xlsx (columns S..AC) -- keep
-# the two in step. Every term reads a fish stat from the registry, plus the row's rate:
+# land.
 #
 #   rarity      200 - rate * 4             commoner fish pay less (can go negative)
 #   big         +150 if a big silhouette
@@ -143,11 +129,9 @@ static func baits_for_spot(spot: Dictionary) -> Array:
 #
 #   coins = round(sum / FISH_COIN_DIVISOR * size_roll), at least 1.
 #
-# `size_roll` is the same 0.8..1.2 the minigame drew the fish at, so a big one of its
-# kind is worth more. At the /20 divisor: Magikarp at rate 35 lands ~14-20, Wailord ~55-80.
+# `size_roll` is the same 0.8..1.2 the minigame drew the fish at, so a big one of its kind
+# is worth more.
 
-## TWEAKABLE. The spreadsheet's AC column divides by 10; halved to 20 on 2026-10-07 (keep the
-## sheet in step if it is used for tuning).
 const FISH_COIN_DIVISOR := 20.0
 const FISH_COIN_BIG_BONUS := 150.0
 ## Per-catch size roll -- the fish is drawn this much bigger or smaller than its species'
@@ -155,8 +139,7 @@ const FISH_COIN_BIG_BONUS := 150.0
 const FISH_SIZE_ROLL_MIN := 0.8
 const FISH_SIZE_ROLL_MAX := 1.2
 ## The flat bonus for a catch that is SENT TO FISH (there was room in its tanks) --
-## paid on top of the catch reward, never instead of it. A catch with no room is not
-## penalised: it just misses the bonus. "Big" is the registry's big-silhouette flag.
+## paid on top of the catch reward, never instead of it.
 const FISH_SHOP_BONUS_SMALL := 10
 const FISH_SHOP_BONUS_BIG := 25
 
@@ -166,7 +149,7 @@ static func roll_fish_size() -> float:
 
 
 ## The un-rolled reward sum for a species caught off a row of rate `rate` -- the
-## spreadsheet's CALCULATION column. Exposed on its own for tuning tools.
+## spreadsheet's CALCULATION column.
 static func fish_coin_points(species: String, rate: float) -> float:
 	return fish_coin_points_for(OverworldPokemonData.fish_stats(species), rate,
 			OverworldPokemonData.species_big_fish(species))
@@ -198,7 +181,7 @@ static func fish_coin_reward(species: String, rate: float, size_roll: float) -> 
 
 
 ## The AVERAGE reward for a catch with these stats -- a size roll of 1.0, the middle of
-## FISH_SIZE_ROLL_MIN..MAX. Excludes the sent-to-FISH bonus.
+## FISH_SIZE_ROLL_MIN..MAX.
 static func average_fish_coin_reward(stats: Dictionary, rate: float, big: bool) -> int:
 	return maxi(1, int(round(fish_coin_points_for(stats, rate, big) / FISH_COIN_DIVISOR)))
 

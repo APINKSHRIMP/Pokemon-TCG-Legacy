@@ -1,12 +1,10 @@
 shader_type canvas_item;
 
 // ============================================================
-// UI FROST - frosted glass behind a translucent surface (2026-12-09, user)
 // ============================================================
 // Drawn BEHIND a see-through panel, chip, slot or button (FrostGlass puts it there
 // with show_behind_parent): whatever is on screen under the rect, blurred, in a
-// rounded mask. The surface's own translucent fill then draws over it, so the
-// result reads as frosted glass rather than clear glass.
+// rounded mask.
 //
 // The blur is a lower mip level of the screen copy plus a 9-tap tent around it,
 // so it is soft without the blocky look a single low mip has.

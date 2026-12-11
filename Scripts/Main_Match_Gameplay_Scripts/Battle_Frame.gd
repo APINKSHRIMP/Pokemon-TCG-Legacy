@@ -5,9 +5,7 @@ extends Control
 # BATTLE FRAME - the shared stage behind the intro, the outro and best-of-three
 # ============================================================
 # All three screens are the same picture with different content in the middle
-# column, so all three are built from this. Anything that appears on more than
-# one of them lives here; anything that appears on exactly one lives in that
-# screen's own script.
+# column, so all three are built from this.
 #
 # WHAT THIS OWNS
 #   * The Spectrum Night field, with its four radial glows and drifting chevrons.
@@ -19,22 +17,14 @@ extends Control
 #         below_badge  - 21px under it: the prize count or the rewards
 #   * The one-shot entrance animation, and snapping it to rest.
 #
-# WHAT THIS DOES NOT OWN
-#   The badge itself, the stats, the rewards, the round chips, the message box.
-#   Those differ per screen.
+# WHAT THIS DOES NOT OWN The badge itself, the stats, the rewards, the round
+# chips, the message box.
 #
 # -- THE CENTRING TRAP ----------------------------------------
-# Centre with LAYOUT; animate with TRANSFORM; never both on the same node. Every
-# animated element here is a bare wrapper Control whose only job is to be moved,
-# with the laid-out content as its child. That is why there are two nodes where
-# one would seem to do - and it is also what lets a sprite's floor glow travel
-# through both movement phases, because the glow is a child of the drift wrapper
-# rather than a sibling of the sprite.
+# Centre with LAYOUT; animate with TRANSFORM; never both on the same node.
 #
 # -- ONE SHOT, NOT A LOOP -------------------------------------
-# Nothing here repeats. Every element travels once and rests. The only thing
-# still moving after the screen settles is the badge ring's rotation and the
-# field's chevron drift, and reduce motion stops both.
+# Nothing here repeats.
 # ============================================================
 
 const SCREEN_W : float = 1920.0
@@ -46,28 +36,19 @@ const TEXT_SHADER  := "res://Scripts/Shaders/UI_Gradient_Text.gdshader"
 const DESAT_SHADER := "res://Scripts/Shaders/UI_Desaturate.gdshader"
 const RING_SHADER  := "res://Scripts/Shaders/UI_Selection_Ring.gdshader"
 
-# -- TWEAKABLE LAYOUT -----------------------------------------
-# Bands. Height is a fraction of the screen; the overhang is EXTRA on top of it,
-# pushed off the screen edge so the second, slow phase of the entrance cannot
-# drag the band's far edge into view and open a gap.
+# Bands.
 const BAND_H_FRACTION : float = 0.215
 const BAND_OVERHANG   : float = 38.0
 # The slant, as a fraction of the band's own height, at the left and right edges.
 const BAND_TOP_CUT    : Vector2 = Vector2(1.00, 0.66)
 const BAND_BOTTOM_CUT : Vector2 = Vector2(0.34, 0.00)
 
-# Stage
-const STAGE_PAD_X     : float = 96.0
 const STAGE_CENTRE_Y  : float = 540.0
 const SPRITE_H        : float = 365.0
-# Sprite drop shadow. A straight offset silhouette rather than a real blur - the
-# same treatment every other sprite in the game gets, and at 15px on a 365px
-# figure the difference between this and a 27px blur is not visible.
+# Sprite drop shadow.
 const SPRITE_SHADOW_OFF : Vector2 = Vector2(0.0, 15.0)
-# Column centres. The badge column is the screen's centre line; the two trainer
-# columns sit either side of it, inside the stage padding.
+# Column centres.
 const COL_PLAYER_X    : float = 445.0
-const COL_BADGE_X     : float = 960.0
 const COL_OPPONENT_X  : float = 1475.0
 
 # Floor glow, under the sprite's feet
@@ -83,7 +64,6 @@ const RULE_H          : float = 3.0
 const RULE_W_FRACTION : float = 0.70
 const RULE_GAP        : float = 10.0
 const DECK_FONT       : int   = 16
-const DECK_TRACK_EM   : float = 0.0   # 2026-12-09: unused since the deck label went Sentence case (was 0.19)
 const DECK_GAP        : float = 10.0
 const NAME_BLOCK_W    : float = 620.0
 
@@ -103,10 +83,7 @@ const TOP_SLOT_H        : float = 120.0
 const DESAT_GREY      : float = 0.80
 const DESAT_BRIGHT    : float = 0.55
 
-# -- TWEAKABLE TIMING -----------------------------------------
-# These are the FAST numbers. GameState.transition_time() stretches every one of
-# them by 1.5 at medium and 2 at slow, and collapses them all to zero under
-# reduce motion, so the ratios between elements never need retuning.
+# These are the FAST numbers.
 const P1_TIME         : float = 0.55    # fast phase, everything that has one
 const P2_TIME         : float = 1.90    # slow continued travel
 const SPRITE_P1_DELAY : float = 0.10
@@ -153,26 +130,22 @@ var bottom_band_drift: Control = null
 var player: Fighter = null
 var opponent: Fighter = null
 
-## The middle column, at the badge's own size. Screens add their VS wheel or
-## their three round chips to this.
+## The middle column, at the badge's own size.
 var badge_slot: Control = null
-## Centred under the badge. The intro's prize count, the win screen's rewards.
+## Centred under the badge.
 var below_badge: VBoxContainer = null
-## 19% down, full width, centred. The stats row, or the round title.
+## 19% down, full width, centred.
 var top_slot: Control = null
 
 var _top_slot_anim: Control = null
 var _below_badge_anim: Control = null
 var _kind: String = "intro"
-## Set BEFORE setup(). The match intro doubles its entrance (2.0) and, because its
-## background dissolves in under a pixel mask instead of the whole screen fading up
-## from black, fades the trainers and the badge in themselves (fade_foreground).
+## Set BEFORE setup().
 var entrance_scale: float = 1.0
 var fade_foreground: bool = false
-## Set BEFORE setup(). False = the plain theme field (which the caller hides) rather
-## than the match backdrop - Match_Transition.gd draws the ground itself.
+## Set BEFORE setup().
 var own_ground: bool = true
-## Set BEFORE setup(). The two slanted header/footer bands; hidden by default.
+## Set BEFORE setup().
 var show_bands: bool = false
 var _band_mats: Array = []
 
@@ -181,13 +154,11 @@ var _band_mats: Array = []
 # BUILD
 # ============================================================
 # `kind` is "intro", "win" or "loss" - the one word that picks the band and
-# badge-ring gradient. Best-of-three passes "win" or "loss" for the latest
-# round's result and re-calls set_kind() when that changes.
+# badge-ring gradient.
 func setup(kind: String) -> void:
 	_kind = kind
-	# FULL_RECT anchors plus non-zero offsets would ADD to the parent size - a
-	# full-rect Control with offset_right = 1920 comes out 3840 wide. Anchors do the
-	# sizing here; every offset stays at zero.
+	# FULL_RECT anchors plus non-zero offsets would ADD to the parent size - a full-
+	# rect Control with offset_right = 1920 comes out 3840 wide.
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	offset_left = 0.0
 	offset_top = 0.0
@@ -195,14 +166,11 @@ func setup(kind: String) -> void:
 	offset_bottom = 0.0
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	# OLD: field = UIKit.add_field(self)
-	# The blurred overworld screenshot + stripes (MatchBackdrop), so the outro and
-	# best-of-three screens stand on the same ground as the match. The transition
-	# overlay draws its own ground and sets own_ground = false.
+	# The blurred overworld screenshot + stripes
+	# (MatchBackdrop), so the outro and best-of-three screens stand on the same
+	# ground as the match.
 	field = MatchBackdrop.add_field(self) if own_ground else UIKit.add_field(self)
 	_build_bands()
-	# 2026-11-05: the slanted bands are HIDDEN on every screen (outro, best-of-three,
-	# the transition overlay) so the blurred overworld backdrop reads uninterrupted.
 	# Still built, coloured and animated as before - set show_bands = true before
 	# setup() to bring them back.
 	top_band_fast.visible = show_bands
@@ -216,8 +184,7 @@ func setup(kind: String) -> void:
 	prepare_entrance()
 
 
-## Recolours the bands. Best-of-three calls this when the newest result flips the
-## screen from green to red or back.
+## Recolours the bands.
 func set_kind(kind: String) -> void:
 	_kind = kind
 	var stops: Array = _ui().outcome_grad(kind)
@@ -236,10 +203,7 @@ func _build_bands() -> void:
 	# slow second phase from dragging its far edge into view.
 	var band_h := _sh() * BAND_H_FRACTION + BAND_OVERHANG
 	# Phase 1 starts the band 65px BEHIND rest, which is further than the overhang
-	# covers. Rather than change the authored overhang, the RECT is extended off
-	# the screen by the whole entrance travel and the cut fractions are remapped so
-	# the slanted edge lands in exactly the same place. Nothing visible moves; the
-	# band simply has more of itself off-screen to give.
+	# covers.
 	var extra := BAND_P1_PX + BAND_P2_PX
 	var full_h := band_h + extra
 
@@ -337,10 +301,7 @@ func _build_fighter(centre_x: float, is_player: bool) -> Fighter:
 	f.sprite.size = Vector2(0.0, SPRITE_H)
 	f.drift.add_child(f.sprite)
 
-	# -- Name block. Its own wrapper: it drops in on its own delay, and BOTH
-	# blocks drop DOWN now that the opponent's sits below their sprite too.
-	# No glow behind it - the floor glow belongs to the sprite alone, and putting
-	# one here is what made the deck name unreadable.
+	# -- Name block.
 	f.name_anim = Control.new()
 	f.name_anim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(f.name_anim)
@@ -372,7 +333,6 @@ func _build_fighter(centre_x: float, is_player: bool) -> Fighter:
 	f.deck_label = Label.new()
 	f.deck_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	f.deck_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# 2026-12-09 (user): a small label in Sentence case, the display face, no caps tracking.
 	f.deck_label.add_theme_font_override("font", ui.font("small_label"))
 	f.deck_label.add_theme_font_size_override("font_size", DECK_FONT)
 	f.deck_label.add_theme_color_override("font_color", ui.col("field_mute"))
@@ -383,16 +343,11 @@ func _build_fighter(centre_x: float, is_player: bool) -> Fighter:
 	return f
 
 
-## Fills one trainer's column. `tex` is an In_Battle_Sprites texture; it is scaled
-## to SPRITE_H and centred on its column, so sprites of different aspect ratios
-## still stand on the same floor.
+## Fills one trainer's column.
 func set_trainer(f: Fighter, tex: Texture2D, trainer_name: String, deck_name: String) -> void:
 	var ui := _ui()
-	# ISSUE #310: fit the CHARACTER, not its padded canvas. The Black/White sprites
-	# fill about half their 128px square, so scaling the whole canvas to SPRITE_H
-	# drew them at half everyone else's height. Same crop as the trainer card,
-	# costume grid and setup screen. Covers the VS intro, the outro and the
-	# best-of-three screen, which all build their trainers through here.
+	# The Black/White sprites fill about half their 128px square, so scaling the
+	# whole canvas to SPRITE_H drew them at half everyone else's height.
 	tex = UIKit.visible_sprite(tex)
 	if tex != null and tex.get_height() > 0:
 		var w := tex.get_width() * (SPRITE_H / float(tex.get_height()))
@@ -413,16 +368,14 @@ func set_trainer(f: Fighter, tex: Texture2D, trainer_name: String, deck_name: St
 	f.deck_label.text = deck_name.replace("_", " ")
 
 
-## Greys and dims one trainer. The winner is untouched, which is what lets the
-## outcome read before the word does. Never called on the best-of-three screen.
+## Greys and dims one trainer. Never called on the best-of-three screen.
 func desaturate(f: Fighter) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = load(DESAT_SHADER)
 	mat.set_shader_parameter("grey_amount", DESAT_GREY)
 	mat.set_shader_parameter("brightness", DESAT_BRIGHT)
 	f.sprite.material = mat
-	# The floor glow goes with them. A bright pad under a grey trainer reads as
-	# a rendering mistake rather than a result.
+	# The floor glow goes with them.
 	f.glow.modulate = Color(1.0, 1.0, 1.0, 0.35)
 
 
@@ -464,9 +417,6 @@ func _build_top_slot() -> void:
 
 
 ## The VS / WIN / LOSS wheel: a dark well, a rotating gradient ring and the word.
-## The ring is the SAME shader as the card selection ring at a larger radius -
-## one effect, two uses, which is what makes the badge read as part of the game
-## rather than a title card.
 ##
 ## `text_kind` picks the word's own gradient: "intro", "win" or "loss".
 func make_badge(text: String, text_kind: String, font_size: int) -> Control:
@@ -484,10 +434,7 @@ func make_badge(text: String, text_kind: String, font_size: int) -> Control:
 
 	holder.add_child(make_ring(Vector2(BADGE_D, BADGE_D), _kind, true))
 
-	# The label is sized to the TEXT, not to the badge, and centred by position. The
-	# gradient shader ramps across the whole control, so a 211px-wide label holding a
-	# 90px word would leave the glyphs sampling only the middle of the ramp - which
-	# reads as one flat colour instead of a sweep.
+	# The label is sized to the TEXT, not to the badge, and centred by position.
 	var font: Font = ui.font("title")
 	var text_w: float = font.get_string_size(
 			text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
@@ -508,8 +455,7 @@ func make_badge(text: String, text_kind: String, font_size: int) -> Control:
 
 
 ## A ring on its own, at any size - the badge uses one, the best-of-three chips
-## use one each. `spinning` false leaves a static gradient, which is how the
-## older round chips are told apart from the newest one.
+## use one each.
 func make_ring(ring_size: Vector2, grad_kind: String, spinning: bool,
 			   width: float = BADGE_RING_W, inset: float = BADGE_RING_INSET) -> ColorRect:
 	var ui := _ui()
@@ -537,9 +483,7 @@ func make_ring(ring_size: Vector2, grad_kind: String, spinning: bool,
 	return ring
 
 
-## Fills a label's glyphs with one of the badge gradients. `width` must be the
-## label's real width - the shader ramps across the whole control, and a wrong
-## width clamps every letter to one end of the ramp.
+## Fills a label's glyphs with one of the badge gradients.
 func _apply_text_gradient(lbl: Label, grad_kind: String, width: float) -> void:
 	var stops: Array = _ui().outcome_text_grad(grad_kind)
 	var mat := ShaderMaterial.new()
@@ -552,7 +496,7 @@ func _apply_text_gradient(lbl: Label, grad_kind: String, width: float) -> void:
 	lbl.material = mat
 
 
-# A plain filled circle. Used for the badge well and the best-of-three discs.
+# A plain filled circle.
 class _Disc extends Control:
 	var fill: Color = Color(0.0, 0.0, 0.0, 0.55)
 
@@ -565,8 +509,7 @@ class _Disc extends Control:
 ## Called at the end of setup(), which is the whole point: the screen fades in from
 ## black BEFORE play_entrance() runs, and if the elements were still at rest during
 ## that fade the player would watch the finished picture appear and then jump back
-## to the start when the tweens began. Parking first means the fade reveals the
-## pre-animation state, which is what the entrance then moves away from.
+## to the start when the tweens began.
 func prepare_entrance() -> void:
 	var gs := _gs()
 	if gs.transition_time(P1_TIME) <= 0.0:
@@ -583,11 +526,9 @@ func prepare_entrance() -> void:
 	player.drift.position = Vector2.ZERO
 	opponent.drift.position = Vector2.ZERO
 
-	# ISSUE #290: parked INVISIBLE as well as parked offset. Everything that flies
-	# in was fully opaque and stationary while the screen faded up, so the eye had
-	# already read the finished picture before anything moved and the entrance
-	# looked like a twitch rather than an arrival. Same reasoning as
-	# prepare_entrance itself, applied to opacity instead of position.
+	# Everything that flies in was fully opaque and stationary while the screen
+	# faded up, so the eye had already read the finished picture before anything
+	# moved and the entrance looked like a twitch rather than an arrival.
 	for anim in [player.name_anim, opponent.name_anim, _top_slot_anim, _below_badge_anim]:
 		anim.position = Vector2(0.0, -BLOCK_DROP_PX)
 		anim.modulate.a = 0.0
@@ -600,16 +541,12 @@ func prepare_entrance() -> void:
 # THE ENTRANCE
 # ============================================================
 # Four elements move in two chained phases - fast in, then slow continued travel
-# in the SAME direction, easing to a stop. Everything else is a single move down.
+# in the SAME direction, easing to a stop.
 #
 # Phase 1 is a hard deceleration (EXPO out), phase 2 a gentle settle (CUBIC out).
-# Those are the closest Godot curves to the two beziers in the design, and the
-# feel they carry is "momentum bleeding off" rather than "a hard landing".
 #
 # Everything starts from where prepare_entrance() parked it, so this never moves
 # anything instantly - a jump here is what the two-step split exists to avoid.
-# The screen's own fade from black covers the opacity ramp; there is deliberately
-# no second fade on this node.
 #
 # Awaiting this returns when the whole sequence has finished. It is safe to not
 # await it: every tween is bound to a node, so a scene change kills them.
@@ -621,7 +558,7 @@ func play_entrance() -> void:
 	var total: float = sprite_delay + p1 + p2
 
 	# Reduce motion collapses every duration to zero, so the whole screen is at
-	# rest on the first frame. Nothing is skipped, it simply does not move.
+	# rest on the first frame.
 	if total <= 0.0:
 		snap_to_rest()
 		return
@@ -635,8 +572,7 @@ func play_entrance() -> void:
 	_two_phase(opponent.fast, opponent.drift, Vector2(-SPRITE_P1_PX, 0.0),
 			Vector2(SPRITE_P2_PX, 0.0), sprite_delay, p1, p2)
 
-	# Both name blocks move DOWN. The opponent's used to move up because it sat
-	# above their sprite; it sits below now, so the two match.
+	# Both name blocks move DOWN.
 	var name_delay: float = gs.transition_time(NAME_DELAY) * entrance_scale
 	drop_in(player.name_anim, name_delay, p1)
 	drop_in(opponent.name_anim, name_delay, p1)
@@ -657,16 +593,10 @@ func play_entrance() -> void:
 	await get_tree().create_timer(total).timeout
 
 
-## One element's single-phase drop. Public because the screens reuse it for the
-## pieces they own - the REWARDS label, a round title.
+## One element's single-phase drop.
 ##
-## ISSUE #290: the element FADES UP AS IT TRAVELS. It starts fully transparent and
-## reaches full opacity as it lands, so a line of text arrives rather than being
-## already there and then jumping. The fade runs on its own tween in parallel with
-## the move: putting both on one sequential tween would play them one after the
-## other, and a tween bound to the node dies with it either way.
-## FADE_SHARE is how much of the travel the fade takes - finishing slightly early
-## keeps the last of the movement readable rather than still half-invisible.
+## It starts fully transparent and reaches full opacity as it lands, so a line of
+## text arrives rather than being already there and then jumping.
 const DROP_FADE_SHARE := 0.75
 
 func drop_in(node: Control, delay: float, duration: float = -1.0,
@@ -693,9 +623,7 @@ func drop_in(node: Control, delay: float, duration: float = -1.0,
 	fade.tween_property(node, "modulate:a", 1.0, maxf(dur * DROP_FADE_SHARE, 0.01))
 
 
-# Sets up one element's two chained phases. `from` is where the FAST wrapper
-# starts relative to rest; `carry` is how much further the DRIFT wrapper travels
-# afterwards, in the same direction.
+# Sets up one element's two chained phases.
 func _two_phase(fast: Control, drift: Control, from: Vector2, carry: Vector2,
 				delay: float, p1: float, p2: float) -> void:
 	fast.position = from
@@ -713,8 +641,7 @@ func _two_phase(fast: Control, drift: Control, from: Vector2, carry: Vector2,
 	tw2.tween_property(drift, "position", carry, p2)
 
 
-## Everything at its final resting position, immediately. Used by reduce motion
-## and by anything that needs the screen settled without waiting for it.
+## Everything at its final resting position, immediately.
 func snap_to_rest() -> void:
 	modulate.a = 1.0
 	top_band_fast.position = Vector2.ZERO
@@ -725,8 +652,6 @@ func snap_to_rest() -> void:
 	player.drift.position = Vector2(-SPRITE_P2_PX, 0.0)
 	opponent.fast.position = Vector2.ZERO
 	opponent.drift.position = Vector2(SPRITE_P2_PX, 0.0)
-	# ISSUE #290: at rest is fully opaque - reduce motion and click-to-skip both
-	# land here, and neither may leave an element invisible.
 	for anim in [player.name_anim, opponent.name_anim, _top_slot_anim, _below_badge_anim]:
 		anim.position = Vector2.ZERO
 		anim.modulate.a = 1.0
@@ -738,9 +663,7 @@ func snap_to_rest() -> void:
 # SHARED CONTENT HELPERS
 # ============================================================
 
-## One item of the stats row: a small mono label over a big value. Used by both
-## the win and the loss screen, in the identical position, because they are the
-## same frame with different content.
+## One item of the stats row: a small mono label over a big value.
 func make_stat(stat_label: String, value: String) -> VBoxContainer:
 	var ui := _ui()
 	var box := VBoxContainer.new()
@@ -748,7 +671,7 @@ func make_stat(stat_label: String, value: String) -> VBoxContainer:
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 
 	var k := Label.new()
-	k.text = stat_label   # 2026-12-09: small labels are Sentence case
+	k.text = stat_label
 	k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	k.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	k.add_theme_font_override("font", ui.font("small_label"))
@@ -769,10 +692,7 @@ func make_stat(stat_label: String, value: String) -> VBoxContainer:
 
 
 # ── ANY SCREEN SHAPE ─────────────────────────────────────────
-# The layout constants above are the 1920x1080 design. On a wider canvas the two
-# trainer columns spread out by the same fraction of the screen and the badge stays
-# on the centre line; on a taller one the bands (a fraction of the height) grow and
-# the stage and badge stay centred in the middle.
+# The layout constants above are the 1920x1080 design.
 func _sw() -> float:
 	return UIKit.screen_w()
 
@@ -802,9 +722,6 @@ func _gs() -> Node:
 
 
 # The sprite's own drop shadow: the same silhouette, offset down, drawn behind.
-# Not UIKit.add_drop_shadow(), which places its shadow by ANCHOR FRACTIONS so the
-# offset scales with the item - right for a grid of packs and coins, wrong here,
-# where the design asks for the same 15px under trainers of very different heights.
 func _add_sprite_shadow(item: TextureRect) -> void:
 	if item.texture == null:
 		return
@@ -824,9 +741,7 @@ func _add_sprite_shadow(item: TextureRect) -> void:
 
 
 ## How long a screen should SIT there once it has settled, at the player's speed
-## preset. Same multiplier as every duration, but it never collapses to zero:
-## reduce motion removes the movement, not the screen, so the player is still
-## told who they are fighting or how the match went.
+## preset.
 func hold_time(base_seconds: float) -> float:
 	var gs := _gs()
 	var mult: float = float(gs.TRANSITION_SPEED_PRESETS.get(gs.animation_speed_setting, 1.0))

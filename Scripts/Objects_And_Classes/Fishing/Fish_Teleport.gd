@@ -1,7 +1,7 @@
 class_name FishTeleport
 extends Node2D
 
-## A caught Pokémon being sent off to its fish tank, Poké Ball style. Three beats:
+## A caught Pokémon being sent off to its fish tank, Poké Ball style.
 ##
 ##   1. WHITEN   the Pokémon floods white from its own colours, its edge picking up a
 ##               blue gradient (blue at the outline, white EDGE_DEPTH texels in) and a
@@ -9,7 +9,6 @@ extends Node2D
 ##   2. HOLD     a moment lit up like that.
 ##   3. DISSOLVE the silhouette comes apart one texel at a time, TOP ROW FIRST, each
 ##               texel rising away as a white/blue speck -- data being beamed up. (There
-##               was a light column over it too; removed on request, 2026-10-07.)
 ##
 ## Everything is drawn by hand from the sprite's own pixels (the same approach PixelBurst
 ## and DripLayer take), so beat 1 and beat 3 are the same texels and the hand-over is
@@ -19,17 +18,13 @@ extends Node2D
 ##   fx.finished.connect(...)
 ##
 ## The sprite must be an upright Sprite2D (rotation 0) showing an AtlasTexture frame or a
-## plain texture, with a uniform scale. It is hidden, never freed -- that is the caller's.
+## plain texture, with a uniform scale.
 
 signal finished
 
 # -----------------------------------------------------------------------------
-# TWEAKABLE -- times are seconds, distances WORLD px (screen = world x 2.5)
 # -----------------------------------------------------------------------------
-## How fast the whole effect plays back. Every time below is authored at 1.0 and the
-## effect's clock runs this many times faster, so the look (how far the specks rise, how
-## the rows break up) is identical and only the duration changes: 4.0 = a quarter of the
-## time from start to finish (~0.6 s instead of ~2.4 s).
+## How fast the whole effect plays back.
 const PLAYBACK_SPEED := 4.0
 const WHITEN_TIME := 0.45
 const HOLD_TIME := 0.25
@@ -85,8 +80,7 @@ var _glow_alpha := PackedFloat32Array()
 var _done: bool = false
 
 
-## Builds the effect over `sprite`, hides the sprite and returns the effect. Returns null
-## (and leaves the sprite alone) if its pixels cannot be read.
+## Builds the effect over `sprite`, hides the sprite and returns the effect.
 static func fire(parent: Node, sprite: Sprite2D, z: int) -> FishTeleport:
 	if parent == null or sprite == null or sprite.texture == null:
 		return null
@@ -158,8 +152,7 @@ func _build(sprite: Sprite2D) -> bool:
 	var scale_x := absf(sprite.scale.x)
 	_texel = scale_x * chunk
 	_size = Vector2(region.size) * scale_x
-	# Top-left of the drawn frame in world space. Sprite2D draws `centered` frames about
-	# their middle, then shifts them by `offset`, all in texture px.
+	# Top-left of the drawn frame in world space.
 	var top_left := sprite.offset
 	if sprite.centered:
 		top_left -= Vector2(region.size) * 0.5
@@ -188,8 +181,7 @@ func _build(sprite: Sprite2D) -> bool:
 	return true
 
 
-## One chunk's colour: the first solid texel in it, or transparent. A chunk of 1 is just
-## that texel. Coordinates outside the region read as transparent (the glow padding).
+## One chunk's colour: the first solid texel in it, or transparent.
 static func _sample(img: Image, region: Rect2i, gx: int, gy: int, chunk: int) -> Color:
 	if gx < 0 or gy < 0:
 		return Color(0, 0, 0, 0)

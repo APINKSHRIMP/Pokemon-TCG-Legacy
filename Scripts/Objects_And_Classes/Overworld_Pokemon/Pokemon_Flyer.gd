@@ -1,22 +1,17 @@
 class_name PokemonFlyer
 extends OverworldPokemon
 
-## FLYER template -- Pidgey, Wingull, Swellow... Spawned by OverworldPokemonSpawner
-## just off the left or right edge of the camera, flies straight across above
-## everything (no collision), and despawns once it passes the far edge of the map.
-## A flyer whose table row has `"spin": true` cycles its facings as it goes, so it
-## turns round and round while drifting across -- faster the faster it flies.
+## FLYER template -- Pidgey, Wingull, Swellow...
 
 # ---- tweakables -------------------------------------------------------------
-## World pixels per second. The map is ~7500px wide, so a full crossing is minutes.
+## World pixels per second.
 const SPEED := 40.0
 ## Each FLOCK gets one speed within +/- this fraction of SPEED (the spawner rolls it
 ## once and hands it to every member, so a flock stays together).
 const SPEED_VARIANCE := 0.12
 ## Drawn above tree canopies (z 10-20) and everything else on the map.
 const Z := 60
-## Seconds per facing while spinning, for a flyer moving at SPEED. Scaled by
-## SPEED / speed, so one flying twice as fast spins twice as fast.
+## Seconds per facing while spinning, for a flyer moving at SPEED.
 const SPIN_STEP := 0.3
 ## The walk/flap cycle speeds up and slows down with the flyer's travelling speed
 ## (SPEED = normal), but never by more than this fraction either way: 0.5 = between
@@ -28,30 +23,25 @@ const ANIM_SPEED_RANGE := 0.5
 const DESPAWN_DISTANCE := 600.0
 const SPIN_ORDER := ["down", "left", "up", "right"]
 ## Ground shadow: a black copy of the current frame, offset down-right (sun from the
-## top left). World pixels -- the overworld camera is zoomed 2.5x, so on screen it
-## is 2.5x further.
+## top left).
 const SHADOW_OFFSET := Vector2(30, 180)
 const SHADOW_ALPHA := 0.2
 ## Just under tree canopies (z 10-20), so the shadow passes beneath them.
 const SHADOW_Z := 9
 ## Up-and-down bob of the bird itself (the shadow stays level, which is what sells
-## the height). World pixels of travel above/below the flight line, and seconds per
-## full bob. Each bird starts at a random point so a flock doesn't bob in step.
+## the height).
 const BOB_PIXELS := 3.0
 const BOB_PERIOD := 1.2
 ## Erratic flyers (Zubat, Golbat): a much bigger bob made of a slow swoop plus a fast
-## flutter at an unrelated period, so it never settles into a smooth wave -- the
-## jerky up-and-down of a bat. ERRATIC_FLUTTER_SHARE is how much of the height is
-## the flutter (0 = one smooth big wave, 1 = all flutter).
+## flutter at an unrelated period, so it never settles into a smooth wave -- the jerky
+## up-and-down of a bat.
 const ERRATIC_BOB_PIXELS := 14.0
 const ERRATIC_BOB_PERIOD := 0.9
 const ERRATIC_FLUTTER_PERIOD := 0.33
 const ERRATIC_FLUTTER_SHARE := 0.35
 ## Bug flyers (butterflies, Ledyba, Cutiefly): the erratic bob made a little smaller
 ## and smoother -- a lower peak, a slower flutter that is less of the height -- plus a
-## smooth surge forward / hang back as they go. BUG_SPEED_WOBBLE is the fraction of
-## forward speed either way (0.4 = 40% faster to 40% slower), one full smooth cycle
-## every BUG_SPEED_PERIOD seconds.
+## smooth surge forward / hang back as they go.
 const BUG_BOB_PIXELS := 10.0
 const BUG_BOB_PERIOD := 1.1
 const BUG_FLUTTER_PERIOD := 0.45
@@ -59,9 +49,7 @@ const BUG_FLUTTER_SHARE := 0.25
 const BUG_SPEED_WOBBLE := 0.4
 const BUG_SPEED_PERIOD := 2.5
 ## Ghost flyers (Shedinja, Gastly): the bug's forward surge made wider and far slower,
-## a slow float instead of a flutter, and they fade out and back in. Shown for
-## GHOST_VISIBLE_MIN..MAX seconds, fade out over GHOST_FADE_TIME, hidden for
-## GHOST_HIDDEN_MIN..MAX, fade back in, repeat.
+## a slow float instead of a flutter, and they fade out and back in.
 const GHOST_SPEED_WOBBLE := 0.6
 const GHOST_SPEED_PERIOD := 9.0
 const GHOST_BOB_PIXELS := 6.0
@@ -71,11 +59,7 @@ const GHOST_VISIBLE_MAX := 15.0
 const GHOST_HIDDEN_MIN := 5.0
 const GHOST_HIDDEN_MAX := 15.0
 const GHOST_FADE_TIME := 2.0
-## Erratic forward speed -- jagged where bug's is smooth. Every ERRATIC_SPEED_STEP_MIN..MAX
-## seconds it picks a new speed up to ERRATIC_SPEED_WOBBLE either way and lurches to it
-## (ERRATIC_SPEED_SNAP: higher = more sudden). Each pick leans back towards where the
-## bird would be at its steady speed, so it never drifts more than about
-## ERRATIC_DRIFT_LIMIT world pixels ahead of or behind its flock.
+## Erratic forward speed -- jagged where bug's is smooth.
 const ERRATIC_SPEED_WOBBLE := 0.5
 const ERRATIC_SPEED_STEP_MIN := 0.2
 const ERRATIC_SPEED_STEP_MAX := 0.6
@@ -83,23 +67,20 @@ const ERRATIC_SPEED_SNAP := 14.0
 const ERRATIC_DRIFT_LIMIT := 24.0
 # -----------------------------------------------------------------------------
 
-## +1 flies right, -1 flies left. Set by the spawner before add_child().
+## +1 flies right, -1 flies left.
 var direction: float = 1.0
-## Global x past which the flyer is gone. Set by the spawner.
+## Global x past which the flyer is gone.
 var end_x: float = 0.0
-## World pixels per second. The spawner sets one value for the whole flock; <= 0
-## rolls a speed of its own.
+## World pixels per second.
 var speed: float = 0.0
-## Turns round and round as it flies. Set by the spawner from the table row.
+## Turns round and round as it flies.
 var spins: bool = false
-## Big jerky bob instead of the gentle one. Set by the spawner from the table row.
+## Big jerky bob instead of the gentle one.
 var erratic: bool = false
-## The smaller, smoother bug wobble with butterfly speed changes. Set by the spawner;
-## wins over `erratic` if both are somehow on.
+## The smaller, smoother bug wobble with butterfly speed changes.
 var bug: bool = false
 var _speed_phase: float = 0.0
-## Slow wide drift that fades out and back in. Set by the spawner; wins over bug and
-## erratic if more than one is somehow on.
+## Slow wide drift that fades out and back in.
 var ghost: bool = false
 enum GhostPhase { SHOWN, FADING_OUT, HIDDEN, FADING_IN }
 var _ghost_phase: int = GhostPhase.SHOWN
@@ -160,9 +141,7 @@ func _template_process(delta: float) -> void:
 		despawn()
 
 
-## Moves only the sprite child, never the node, so the shadow child stays put. Runs
-## every frame AFTER any set_facing(): _apply_region() resets sprite.position to zero
-## whenever the frame changes. Rounded to whole pixels so the art stays crisp.
+## Moves only the sprite child, never the node, so the shadow child stays put.
 func _bob(delta: float) -> void:
 	if sprite == null:
 		return
@@ -184,7 +163,6 @@ func _bob(delta: float) -> void:
 
 
 ## Ghosts: shown for a while, fade out, stay gone for a while, fade back in, forever.
-## The whole node fades, so the shadow goes with it (its own 20% black multiplies in).
 func _update_ghost(delta: float) -> void:
 	if not ghost:
 		return
@@ -210,10 +188,8 @@ func _update_ghost(delta: float) -> void:
 				_ghost_timer = randf_range(GHOST_VISIBLE_MIN, GHOST_VISIBLE_MAX)
 
 
-## Multiplier on forward speed this frame. Bug: a smooth surge and hang-back, like a
-## butterfly. Erratic: sudden lurches to random speeds, like a bat. Everything else
-## flies at a steady speed. The flap and spin rates stay tied to the flock's base
-## speed, so the wings don't flicker with it.
+## Multiplier on forward speed this frame. The flap and spin rates stay tied to the
+## flock's base speed, so the wings don't flicker with it.
 func _speed_factor(delta: float) -> float:
 	if ghost:
 		return 1.0 + GHOST_SPEED_WOBBLE * sin(TAU * _bob_time / GHOST_SPEED_PERIOD + _speed_phase)

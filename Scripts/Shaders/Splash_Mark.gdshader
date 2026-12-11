@@ -4,14 +4,10 @@ shader_type canvas_item;
 // SPLASH MARK — the two-armed chevron on the boot splash
 // ============================================================
 // Drawn analytically rather than as a sprite so it stays crisp at any scale.
-// The mark grows from 0.52 to 1.0 over the six-second load; a bitmap would be
-// resampled the whole way, and the arms are flat gradients with hard edges,
-// which is exactly the case an SDF wins.
 //
 // ── THE DESIGN SPACE IS 100 WIDE x 200 TALL ──────────────────
 // Every constant below is in that space and UV is mapped onto it, so the
-// numbers here read the same as the ones in the spec. The node's own rect
-// (346 x 691 at full growth) does the scaling.
+// numbers here read the same as the ones in the spec.
 //
 //   Upper arm:  (0, 0)   -> (100, 92)  -> (INNER, 92)  -> (0, 60)
 //   Lower arm:  (0, 200) -> (100, 108) -> (INNER, 108) -> (0, 140)
@@ -22,8 +18,7 @@ shader_type canvas_item;
 // ── INNER IS DERIVED, NOT EYEBALLED ──────────────────────────
 // INNER = 100 * (tip - thickness) / tip keeps each arm's inner edge PARALLEL
 // to its outer edge, which is what makes the bar an even thickness along its
-// whole length. Change gap_half or thickness and it recomputes; hand-set it
-// and the arms taper into triangles.
+// whole length.
 // ============================================================
 
 uniform vec4 upper_a : source_color = vec4(0.482, 0.247, 0.831, 1.0);  // 7B3FD4
@@ -31,15 +26,13 @@ uniform vec4 upper_b : source_color = vec4(0.910, 0.271, 0.608, 1.0);  // E8459B
 uniform vec4 lower_a : source_color = vec4(0.910, 0.271, 0.608, 1.0);  // E8459B
 uniform vec4 lower_b : source_color = vec4(0.961, 0.475, 0.231, 1.0);  // F5793B
 
-// TWEAKABLE — the gap between the two tips is 2 x gap_half; thickness is the
-// arm's vertical depth at the left edge. Both in design units.
+// Both in design units.
 uniform float gap_half  = 8.0;
 uniform float thickness = 60.0;
 
 const vec2 DESIGN = vec2(100.0, 200.0);
 
-// Signed distance from a point to the line through v0 -> v1. Positive on the
-// left of the edge, which is the inside for this winding.
+// Signed distance from a point to the line through v0 -> v1.
 float edge_dist(vec2 p, vec2 v0, vec2 v1) {
 	vec2 e = v1 - v0;
 	return (e.x * (p.y - v0.y) - e.y * (p.x - v0.x)) / length(e);

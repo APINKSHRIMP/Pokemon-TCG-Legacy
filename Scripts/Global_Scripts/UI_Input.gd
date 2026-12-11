@@ -13,9 +13,7 @@ class_name UIInput
 #   is_log_toggle(e)   "show / hide the in-match message history"
 #
 # Every message box, dialogue and yes/no prompt in the game routes its key
-# handling through here rather than testing keycodes itself. Adding controller
-# support later is then a change to these three functions and nothing else —
-# the pad buttons are already wired below, so a connected pad works today.
+# handling through here rather than testing keycodes itself.
 #
 # Bindings (the keyboard emulates every pad button, so the game plays the same
 # on either - Options > Controls lists them for the player):
@@ -36,9 +34,7 @@ class_name UIInput
 #     can't dismiss it.
 #
 # NOTE: Space and Enter are also Godot's built-in "ui_accept" action, which
-# presses whatever Control currently has focus. Callers that act on an accept
-# must consume the event (get_viewport().set_input_as_handled()) or a focused
-# button will fire a second time off the same keypress.
+# presses whatever Control currently has focus.
 # ============================================================
 
 const ACCEPT_KEYS: Array[int] = [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]
@@ -71,16 +67,11 @@ static func is_advance(event: InputEvent) -> bool:
 	return is_accept(event) or is_cancel(event)
 
 # ── Message history ──────────────────────────────────────────────────────────
-# Caps Lock opens and closes the in-match message log. It follows Shift (hold to
-# preview a card) as the second "look at something without touching the board"
-# key, and it is the only key on the board with no other job in the whole
-# project — nothing anywhere reads KEY_CAPSLOCK.
+# Caps Lock opens and closes the in-match message log.
 #
 # Two things to know about it. It is a TOGGLE key at the OS level, so pressing it
 # also flips the machine's caps state; that is harmless here because a match has
-# no text fields, but do not reuse this key on a screen that does. And it is
-# edge-tested on the press only, exactly like accept/cancel, so holding it cannot
-# strobe the panel open and shut.
+# no text fields, but do not reuse this key on a screen that does.
 static func is_log_toggle(event: InputEvent) -> bool:
 	if event is InputEventKey:
 		return _key_pressed(event) and event.keycode in LOG_KEYS
@@ -90,7 +81,7 @@ static func is_log_toggle(event: InputEvent) -> bool:
 
 
 ## A menu's controls help panel (MenuHelp): Caps Lock, or pressing the LEFT STICK in on a pad
-## (View is already Search in the deck builder). Same press-only edge as the log key above.
+## (View is already Search in the deck builder).
 static func is_help_toggle(event: InputEvent) -> bool:
 	if event is InputEventKey:
 		return _key_pressed(event) and event.keycode in LOG_KEYS
@@ -99,13 +90,12 @@ static func is_help_toggle(event: InputEvent) -> bool:
 	return false
 
 # ── Mouse ────────────────────────────────────────────────────────────────────
-# ISSUE #137: Godot delivers every mouse-wheel notch as an InputEventMouseButton with
+# Godot delivers every mouse-wheel notch as an InputEventMouseButton with
 # pressed == true, so the natural-looking test
 #
 #     if event is InputEventMouseButton and event.pressed:
 #
-# treats SCROLLING as a click. Anywhere a click dismisses a message box that meant a
-# single flick of the wheel silently ate the message the player was still reading.
+# treats SCROLLING as a click.
 #
 # is_click() is that test done properly and is the only form that should appear anywhere
 # in the game: a real button went down, and it was not the wheel.
@@ -119,9 +109,7 @@ static func is_scroll(event: InputEvent) -> bool:
 
 # The middle button is excluded for the same reason as the wheel: it has no job
 # anywhere in the game, and without this it falls through as a plain left-click —
-# middle-clicking would acknowledge a message box or pick up a card. It is on the
-# same physical control as the wheel, so a slightly heavy scroll press would fire
-# an action the player never asked for.
+# middle-clicking would acknowledge a message box or pick up a card.
 static func is_inert_mouse_button(event: InputEvent) -> bool:
 	if not (event is InputEventMouseButton):
 		return false
@@ -138,11 +126,6 @@ static func is_click(event: InputEvent) -> bool:
 
 # ── Hold-to-zoom ─────────────────────────────────────────────────────────────
 # Every enlarge-a-card/coin/sleeve preview in the game is held on Shift, not Space.
-# Space is the accept key above, so the two used to fight over the same press: holding
-# it to preview a card also fired "ui_accept" on whichever button had focus, and in a
-# match it would have advanced the message box you were trying to read the card for.
-# Shift has no other job outside the overworld run key, so a preview can be opened at
-# any moment — mid-message, mid-prompt — without disturbing what is on screen.
 #
 # Unlike accept/cancel these are edge tests on BOTH directions of one key, so they are
 # deliberately not routed through _key_pressed: repeats (is_echo) are dropped on the
@@ -162,9 +145,9 @@ static func is_zoom_end(event: InputEvent) -> bool:
 		return not event.pressed and event.button_index == JOY_BUTTON_LEFT_SHOULDER
 	return false
 
-# Polled rather than event-driven, for the one case events can't cover: alt-tabbing
-# away while the key is down eats the release, which would strand the preview overlay
-# on screen. Callers check this each frame and close the preview if it comes back false.
+# Polled rather than event-driven, for the one case events can't cover: alt-tabbing away
+# while the key is down eats the release, which would strand the preview overlay on
+# screen.
 static func is_zoom_held() -> bool:
 	if Input.is_key_pressed(KEY_SHIFT):
 		return true
@@ -184,9 +167,7 @@ static func _text_field_focused() -> bool:
 
 
 # ── Pause / Start ────────────────────────────────────────────────────────────
-# The pad's Start (Menu / Options) button. The keyboard has no key of its own for
-# it: Escape is B, and each screen falls back to "pause" when B has nothing left to
-# back out of.
+# The pad's Start (Menu / Options) button.
 static func is_pause(event: InputEvent) -> bool:
 	if event is InputEventJoypadButton:
 		return event.pressed and event.button_index == JOY_BUTTON_START
@@ -195,15 +176,13 @@ static func is_pause(event: InputEvent) -> bool:
 
 # ── Run ──────────────────────────────────────────────────────────────────────
 # Hold-to-run in the overworld is the SAME button as hold-to-zoom everywhere else
-# (Shift / pad L1): one binding, two contexts. Named for what the overworld does.
+# (Shift / pad L1): one binding, two contexts.
 static func is_run_held() -> bool:
 	return is_zoom_held()
 
 
 # ── Crouch / bug net ─────────────────────────────────────────────────────────
-# Hold Ctrl or pad RB in the overworld: crouch (slow, Pokémon don't bolt). While crouched,
-# hold Space / pad A to take the bug net out; let go of Space to swing, let go of Ctrl to put it away.
-# Every connected pad counts (a Moonlight virtual pad is not always device 0).
+# Hold Ctrl or pad RB in the overworld: crouch (slow, Pokémon don't bolt).
 const SNEAK_PAD_BUTTON := JOY_BUTTON_RIGHT_SHOULDER
 
 static func is_sneak_held() -> bool:
@@ -241,12 +220,10 @@ static func is_world_map(event: InputEvent) -> bool:
 
 # ── Match cursor shortcuts ───────────────────────────────────────────────────
 # Pad X / Tab jumps the board cursor to your hand; pad Y / Q jumps it to End Turn
-# (A then presses it - one button never ends a turn on its own). Neither key has
-# another job in a match.
-const HAND_JUMP_KEYS: Array[int] = [KEY_TAB, KEY_H]   # H added 2026-11-05 (H for Hand)
+# (A then presses it - one button never ends a turn on its own).
+const HAND_JUMP_KEYS: Array[int] = [KEY_TAB, KEY_H]
 const END_TURN_JUMP_KEYS: Array[int] = [KEY_Q]
 
-# 2026-11-05: three more match shortcuts on the pad's spare buttons.
 #   F / pad RB       - jump the cursor to your Active's first action row (its attacks, Power,
 #                      Retreat); A then opens / uses it. Falls back to your Active.
 #   V / pad R3       - open YOUR Active's viewer (its Energy, tools, what it evolved from).
@@ -278,12 +255,7 @@ static func is_view_opp_active(event: InputEvent) -> bool:
 
 # ── Menu button shortcuts ────────────────────────────────────────────────────
 # A menu button tagged with UIKit.set_shortcut(button, pad, keys) is pressed by that pad
-# button or any of those keys while its screen is up (InputDevice does the pressing). The pad
-# buttons mean the same thing on every screen:
-#   MENU_PAD_ALT  (Back / View / Create) - the screen's other view: Show all / owned, Search,
-#                                          Controls, Field Guide
-#   MENU_PAD_VIEW (RB / R1)              - "view": View Deck, View Bag
-#   MENU_PAD_LOAD (R3)                   - "load": Load Deck, View Medals
+# button or any of those keys while its screen is up (InputDevice does the pressing).
 const MENU_PAD_ALT := JOY_BUTTON_BACK
 const MENU_PAD_VIEW := JOY_BUTTON_RIGHT_SHOULDER
 const MENU_PAD_LOAD := JOY_BUTTON_RIGHT_STICK
@@ -305,9 +277,7 @@ static func is_end_turn_jump(event: InputEvent) -> bool:
 
 # ── Menu secondary action ────────────────────────────────────────────────────
 # The pad / keyboard stand-in for a RIGHT click on a menu tile (the deck builder's
-# "remove one copy"). Pad X, or X / Delete on the keyboard. Only tiles made with
-# UIKit.make_nav_tile() listen for it, and only while they hold focus, so it never
-# fights the match's X = "jump to hand" (the board has its own cursor).
+# "remove one copy").
 const SECONDARY_KEYS: Array[int] = [KEY_X, KEY_DELETE]
 
 static func is_secondary(event: InputEvent) -> bool:
@@ -320,10 +290,7 @@ static func is_secondary(event: InputEvent) -> bool:
 
 # ── Page step ────────────────────────────────────────────────────────────────
 # "Previous / next page" on screens that page through something (the deck builder's
-# card sets). Page Up / Page Down, or the pad's triggers (LT / RT, L2 / R2). The
-# triggers are AXES in Godot, so they are edge-detected like the stick: one step per
-# squeeze, re-armed once the trigger is let back out.
-# Returns -1 (previous), +1 (next) or 0.
+# card sets).
 const TRIGGER_PRESS := 0.6
 const TRIGGER_RELEASE := 0.3
 static var _trigger_down := {JOY_AXIS_TRIGGER_LEFT: false, JOY_AXIS_TRIGGER_RIGHT: false}
@@ -360,12 +327,9 @@ static func page_step(event: InputEvent) -> int:
 
 
 # ── Keys that belong to the mouse ────────────────────────────────────────────
-# ISSUE #418: keys a mouse player presses WITH the mouse - Shift (hold to zoom), Ctrl (debug
-# reveal), Alt (Alt + click), the other modifiers, Caps Lock (log), Escape (pause) and Delete
-# (debug menu). Pressing one never switches InputDevice to the keyboard, so no cursor ring
-# appears and nothing gets "selected" by the keyboard cursor.
-## ISSUE #607: the device id Touch_Gestures stamps on the keys it presses for a finger (held Space for the bait
-## cards / bug net, Ctrl for crouch, arrows for the bait slide). InputDevice ignores them - a finger is not a keyboard.
+# Pressing one never switches InputDevice to the keyboard, so no cursor ring appears and
+# nothing gets "selected" by the keyboard cursor.
+## InputDevice ignores them - a finger is not a keyboard.
 const TOUCH_KEY_DEVICE := 607
 
 const MOUSE_COMPANION_KEYS: Array[int] = [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META, KEY_CAPSLOCK, KEY_ESCAPE, KEY_DELETE]
@@ -376,13 +340,11 @@ static func is_mouse_companion_key(event: InputEventKey) -> bool:
 
 # ── Cursor movement ──────────────────────────────────────────────────────────
 # One step of cursor movement from any device: an arrow key (key repeat allowed,
-# so holding one keeps moving), the D-pad, or a flick of the left stick. Returns
-# Vector2i.ZERO for anything else.
+# so holding one keeps moving), the D-pad, or a flick of the left stick.
 #
 # The stick is edge-detected: one step when it crosses STICK_PRESS, re-armed once
 # it falls back under STICK_RELEASE - so a flick is one step, not one per motion
-# event. Several listeners may ask about the same motion event, so the answer is
-# cached per event and the edge is only spent once.
+# event.
 const STICK_PRESS := 0.55
 const STICK_RELEASE := 0.3
 

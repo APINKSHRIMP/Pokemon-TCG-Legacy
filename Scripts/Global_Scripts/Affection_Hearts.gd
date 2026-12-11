@@ -1,20 +1,12 @@
 extends Control
 
 # ============================================================
-# AFFECTION HEARTS (2026-11-25) -- your Pokémon's affection on its message box
 # ============================================================
-# Seven hearts in a small capsule badge straddling the box's top edge - the same badge as
-# the opponents' rank stars (Difficulty_Stars.gd, 2026-12-04): the box's own fill, a ring
-# in the speaker's colour, one heart size, thin outlines. One heart = one affection level
-# (PokemonAffection.LEVEL_SIZE points), and each fills from the left like a bar, so half way
-# to the next level shows that heart half full. Right-aligned at the box's right end - or,
-# while the action menu is docked there, just left of the menu.
-# When it was built with a "from" value (a pet, a meal), the fill slides up to the new one.
-# A child of the message box, so it goes when the box goes. MapManager.show_affection_hearts().
+# One heart = one affection level (PokemonAffection.LEVEL_SIZE points), and each fills from the
+# left like a bar, so half way to the next level shows that heart half full.
 # ============================================================
 
-# TWEAKABLE
-## Width of each heart, 1st to 7th (screen px). One size, like the stars.
+## Width of each heart, 1st to 7th (screen px).
 const HEART_SIZES := [22.0, 22.0, 22.0, 22.0, 22.0, 22.0, 22.0]
 const GAP := 3.0
 ## The capsule round the hearts - the stars' numbers, so the two badges match.

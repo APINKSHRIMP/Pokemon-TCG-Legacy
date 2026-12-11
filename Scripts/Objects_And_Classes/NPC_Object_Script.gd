@@ -4,18 +4,10 @@ extends WorldObjectBase
 # NPC OBJECT SCRIPT
 # ============================================================
 # Gift NPCs are detected automatically: if gift_type != "" the
-# NPC is treated as a gift NPC. No npc_type field needed.
-# All NPCs (gift or text-only) use repeat_text for their
-# second-and-beyond interaction text.
+# NPC is treated as a gift NPC.
 #
-# Gift types:
-#   "card"           - gift_value = comma-separated card IDs
-#   "coin"           - gift_value = coin filename e.g. "Pikachu Gold 1"
-#   "cash"           - gift_value = amount as string e.g. "250"
-#   "energy_style"   - gift_value = style name e.g. "Base1"
-#   "costume"        - gift_value = costume filename e.g. "lass.png"
-#   "available_pack" - gift_value = pack name e.g. "base4"
-#   "pack_of_cards"  - gift_value = pack set name e.g. "base1"
+# Gift types: "card"           - gift_value = comma-separated card IDs
+# "coin"           - gift_value = coin filename e.g.
 # ============================================================
 
 var npc_name: String = ""
@@ -24,7 +16,7 @@ var npc_name: String = ""
 # never shown to the player. friendly_name is what the message box header reads.
 var friendly_name: String = ""
 # Message box colour theme for this NPC — a key from MessageBoxTheme.THEMES, set on their entry
-# in All_NPC_Constant_Data.json. Empty falls back to MessageBoxTheme.DEFAULT_THEME.
+# in All_NPC_Constant_Data.json.
 var message_colour: String = ""
 var npc_type: String = "text_only"   # kept for bubble icon: "text_only" | "shop"
 var meet_text: String = ""
@@ -32,13 +24,9 @@ var repeat_text: String = ""
 var gift_type: String = ""
 var gift_value: String = ""
 # Which block of stock a service NPC sells, for the types whose wares are data-driven
-# ("sleeve_seller" and "costume_seller"). Set from All_NPC_Constant_Data.json, defaulting to the
-# slugified npc_name, so two sellers of the same kind can carry different shelves.
+# ("sleeve_seller" and "costume_seller").
 var shop_id: String = ""
 
-# IF -> THEN rules (2026-12-04, replaced the old required_costume / costume_match_text pair):
-# a list checked every time the player talks to them -- see NpcConditions for the format and
-# MapManager._handle_npc_reactions for how they run.
 var reactions: Array = []
 # A card trade offered with no IF: {"give": {card_id: n}, "receive": {card_id: n}} -- "give" is
 # what the PLAYER hands over. meet_text is said (with the trade screen) until it is done.
@@ -48,20 +36,16 @@ func _ready():
 	add_to_group("npcs")
 	super._ready()
 
-## ISSUE #167: EVERY NPC THAT SELLS SOMETHING GETS THE SHOP BUBBLE.
 ##
-## The test used to be npc_type == "shop", which is only the original pack
-## shopkeepers. Every service NPC added since — the coin flipper, the card buyer,
-## the weighed-pack seller, the sleeve and costume sellers, the juice vendor — has
-## its own npc_type, so they all fell through to the plain talk bubble and looked
-## like ordinary townsfolk. SHOP_NPC_TYPES is the one list; add a new seller's type
-## here when you add it to MapManager's interaction routing.
+## Every service NPC added since — the coin flipper, the card buyer, the weighed-
+## pack seller, the sleeve and costume sellers, the juice vendor — has its own
+## npc_type, so they all fell through to the plain talk bubble and looked like
+## ordinary townsfolk.
 const SHOP_NPC_TYPES := ["shop", "juice_vendor", "coin_flipper", "card_buyer",
 	"weighted_pack_seller", "sleeve_seller", "costume_seller"]
 
 func _get_bubble_texture() -> Texture2D:
 	if npc_type in SHOP_NPC_TYPES:
-		# ISSUE #517: nothing of value left to buy -> the greyed-out shop bubble.
 		if _shop_has_nothing_left():
 			return load(SHOP_EMPTY_BUBBLE)
 		return load("res://Image_Assets/Icons/Message_Icons/shop_talk.png")
@@ -73,15 +57,12 @@ func _get_bubble_texture() -> Texture2D:
 	else:
 		return load("res://Image_Assets/Icons/Message_Icons/new_talk.png")
 
-## ISSUE #517: the shop bubble with a grey bubble and a dark grey $.
 const SHOP_EMPTY_BUBBLE := "res://Image_Assets/Icons/Message_Icons/shop_talk_empty.png"
 const COSMETIC_INVENTORY_PATH := "res://NPC_and_Opponent_Data/cosmetic_shop_inventory.json"
 const _JUICE_COINS := ["Munchlax Silver", "Munchlax Gold", "Zz Munchlax Blue"]
 static var _cosmetic_inventory: Dictionary = {}
 
-## ISSUE #517: true when this seller has nothing of value left for the player - the juice bar after
-## all three Munchlax coins, the coin flipper after its prize, a sleeve/costume seller whose every
-## item is owned. (The Card Mart's closed day is Shopkeeper_Script's.)
+## (The Card Mart's closed day is Shopkeeper_Script's.)
 func _shop_has_nothing_left() -> bool:
 	match npc_type:
 		"juice_vendor":

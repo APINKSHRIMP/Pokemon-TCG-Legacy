@@ -5,19 +5,15 @@ extends Control
 # CONTROLS (a sub-screen of Options)
 # ============================================================
 # Opened by the "Controls" button in the top right of Options, drawn on top of it
-# and closed back to it with Back / Escape / B. Built in code like Options itself.
+# and closed back to it with Back / Escape / B.
 #
 # Two steppers pick the page, the same < name > shape the deck builder uses for sets:
 #   device   Keyboard & Mouse  |  Controller
 #   context  Overworld         |  In match
 #
-# Keyboard pages are a two-column list of key chips and what they do. Controller
-# pages are a drawn pad with callout lines (ControllerDiagram), labelled for an Xbox
-# or a PlayStation pad depending on which is plugged in (InputDevice.pad_family()).
+# Keyboard pages are a two-column list of key chips and what they do.
 #
-# THE LISTS BELOW ARE DOCUMENTATION, NOT BINDINGS. The bindings live in UIInput
-# (and the match cursor in Board_Nav.gd / Hand_Drag.gd); change one there and the
-# matching line here by hand.
+# THE LISTS BELOW ARE DOCUMENTATION, NOT BINDINGS.
 # ============================================================
 
 signal closed
@@ -29,8 +25,7 @@ const DEVICE_NAMES := {"keyboard": "Keyboard & Mouse", "controller": "Controller
 const CONTEXTS := ["overworld", "match", "menus"]
 const CONTEXT_NAMES := {"overworld": "Overworld", "match": "In match", "menus": "Menus"}
 
-## Keyboard rows: [keys, action]. In `keys`, "|" separates alternatives (shown with a
-## slash between them) and "+" joins keys pressed together.
+## Keyboard rows: [keys, action].
 const KEYBOARD_ROWS := {
 	"overworld": [
 		["W A S D|Arrows", "Walk"],
@@ -83,7 +78,7 @@ const KEYBOARD_ROWS := {
 	],
 }
 
-## Controller rows: [button id, action]. Ids are ControllerDiagram's.
+## Controller rows: [button id, action].
 const PAD_ROWS := {
 	"overworld": [
 		["lstick", "Walk"],
@@ -202,7 +197,7 @@ func _build() -> void:
 	_refresh()
 
 
-## One "<  name  >" stepper. `step` is called with -1 or +1.
+## One "<  name  >" stepper.
 func _make_stepper(name_w: float, role: String, size_px: int, step: Callable) -> Dictionary:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER

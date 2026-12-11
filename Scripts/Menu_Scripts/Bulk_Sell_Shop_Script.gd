@@ -3,28 +3,19 @@ extends Control
 # ============================================================
 # CARD BUYER — BULK SELL SHOP
 # ============================================================
-# The Gym Plaza Card Buyer's full screen. Buys every copy of a card the player owns
-# BEYOND the fourth, which is the most any legal deck can hold — so nothing sellable
-# here can ever be a card the player still needs.
+# The Gym Plaza Card Buyer's full screen.
 #
 # TWO SCREENS in one Control, toggled by _show_home() / _show_list():
 #
-#   HOME  — three fanned card groups (commons / uncommons / rares), the per-card price
-#           under each, a button per rarity plus a "sell all", and the player's cash.
-#           Chrome is the standard shop look: horizontal top and bottom borders over a
-#           scrolling background.
+# HOME  — three fanned card groups (commons / uncommons / rares), the per-card price
+# under each, a button per rarity plus a "sell all", and the player's cash.
 #
-#   LIST  — every spare copy the chosen button covers, laid out exactly as the deck
-#           builder's "view deck" screen lays out a deck: same 9-column grid, same card
-#           size, same right-hand INDIVIDUAL / CATEGORIES bar, same top-and-right border
-#           chrome. The ordering and the bar both come from CardViewerList, which the
-#           deck viewer also uses, so the two screens cannot drift apart.
+# LIST  — every spare copy the chosen button covers, laid out exactly as the deck
+# builder's "view deck" screen lays out a deck: same 9-column grid, same card size, same
+# right-hand INDIVIDUAL / CATEGORIES bar, same top-and-right border chrome.
 #
-# THE ECONOMY, for context (the user's figures): a base1 pack costs $150 and contains
-# 6 commons + 3 uncommons + 1 rare, which sells back for 6*5 + 3*10 + 25 = $85. Even a
-# pack that rolls its 25% bonus rare only returns $110. Selling bulk is always a loss
-# against buying packs, which is the point — it is a way to turn dead duplicates into
-# some cash, not an income source.
+# THE ECONOMY, for context (the user's figures): a base1 pack costs $150 and contains 6
+# commons + 3 uncommons + 1 rare, which sells back for 6*5 + 3*10 + 25 = $85.
 # ============================================================
 
 
@@ -34,16 +25,14 @@ const GYM_PLAZA := "res://Scenes/Map_Scenes/Gym_Plaza.tscn"
 const CARD_SET_FOLDER := "res://Card_Set_Data/"
 const CARD_IMAGE_FOLDER := "res://Image_Assets/Card_Image_Library/"
 
-## Copies of any one card the player always keeps. Four is the deck-building cap, so
-## everything above it is genuinely spare.
+## Copies of any one card the player always keeps.
 const KEEP_PER_CARD := 4
 
-## TWEAKABLE — what the Card Buyer pays per card, by rarity band.
 const PRICE_COMMON   := 5
 const PRICE_UNCOMMON := 10
 const PRICE_RARE     := 25
 
-# Rarity bands. BAND_NONE is "he won't buy it" — see _band_for_card().
+# Rarity bands.
 const BAND_NONE      := -1
 const BAND_COMMON    := 0
 const BAND_UNCOMMON  := 1
@@ -56,8 +45,7 @@ const BAND_PRICE := {
 	BAND_RARE:     PRICE_RARE,
 }
 
-## Word used in the sell screen's header, per band. BAND_ALL has none by design —
-## "Selling 96 Cards For $640" reads better than inventing a word for "everything".
+## Word used in the sell screen's header, per band.
 const BAND_WORD := {
 	BAND_COMMON:   "Common",
 	BAND_UNCOMMON: "Uncommon",
@@ -66,32 +54,22 @@ const BAND_WORD := {
 }
 
 # ── Home screen card fans ────────────────────────────────────────────────────
-# TWEAKABLE. Three groups of three overlapping cards, one group per rarity band, in a
-# fixed Fire / Grass / Water order left to right so all three read the same way. The
-# left card is tilted anticlockwise, the right one clockwise, the middle one square,
-# and the stacking runs left-over-middle-over-right in every group.
+# Three groups of three overlapping cards, one group per rarity band, in a fixed Fire
+# / Grass / Water order left to right so all three read the same way.
 ## Down 20% from the original 300x416, and FAN_X_STEP with it so the overlap keeps its
-## proportions. At the old size a rotated card's corners reached about 20px past its box
-## and the outer cards of neighbouring groups just clipped each other; the 148px of clear
-## air between groups at this size absorbs that with room to spare.
+## proportions.
 const FAN_CARD_SIZE_BASE := Vector2(240, 333)
 ## Live: grown with UIKit.item_scale() (the fans, their labels and buttons spread with the
 ## screen too - see _layout_home_for_screen()).
 var FAN_CARD_SIZE      := FAN_CARD_SIZE_BASE * UIKit.item_scale()
 var FAN_X_STEP       := 116.0 * UIKit.item_scale()    # horizontal gap between one card's left edge and the next
 ## 220, down 30 from the original 190, with the price labels and all four sell buttons
-## moved 30 the other way in the scene. Shrinking the cards left ~94px of dead air in the
-## middle of the screen; closing it from both sides puts the whole cluster — fans at
-## 211..566 once the outer cards' rotation is counted, labels at 600, buttons ending at
-## 870 — centred on y 541. The content band it is centred against used to end at the money
-## row's 985; that row is now the wallet chip up on the header border, so the band runs to
-## the bottom border at 977 and the centre barely moved (533). Left as is.
+## moved 30 the other way in the scene.
 const FAN_TOP_Y      := 220.0
 const FAN_CENTERS    := [340.0, 960.0, 1580.0]   # x centre of each group
 const FAN_TILT_DEG   := 7.0       # left card gets -this, right card +this, middle 0
 
-## Fire / Grass / Water, in band order. Base Set starters only — the whole point of
-## the picture is that they read instantly as "commons / uncommons / rares".
+## Fire / Grass / Water, in band order.
 const FAN_CARDS := [
 	["base1-46", "base1-44", "base1-63"],   # Charmander  Bulbasaur  Squirtle
 	["base1-24", "base1-30", "base1-42"],   # Charmeleon  Ivysaur    Wartortle
@@ -103,51 +81,31 @@ const FAN_CARDS := [
 # _on_view_deck_pressed) so the two screens are indistinguishable.
 ## HALF the deck viewer's 183x254 — this screen routinely shows hundreds or thousands of
 ## cards where the viewer shows sixty, so it does not follow the viewer's card size.
-## Halving each SIDE quarters the area, so about four times as many cards fit on screen
-## (9 columns x ~3.8 rows = ~34 visible, now 18 x ~7.6 = ~136), not double. If double was
-## the target, 129x179 at 12 columns is the size that gives it.
-## COLUMNS is derived, not guessed: 18*91 + 17*2 separation = 1672, just inside the
-## 1676-wide scroller. Change one and the other has to follow.
 const LIST_CARD_SIZE_BASE := Vector2(91, 126)
 var LIST_CARD_SIZE     := LIST_CARD_SIZE_BASE   # live, see _compute_list_layout()
-## ISSUE #210: 18 -> 17. At 18 the grid was 1672px wide from x=5, so its last
-## column ended at 1681 and ran under the sale panel at PANEL_X 1652 — which only
-## became visible once that panel grew to 248px to fix its text padding. 17
-## columns are 1547 + 32 separation = 1579, ending at 1584, a clear 68px short of
-## the panel. Derived rather than guessed: LIST_SCROLL_SIZE follows it below.
+## At 18 the grid was 1672px wide from x=5, so its last column ended at 1681 and
+## ran under the sale panel at PANEL_X 1652 — which only became visible once that
+## panel grew to 248px to fix its text padding. 17 columns are 1547 + 32
+## separation = 1579, ending at 1584, a clear 68px short of the panel.
 const LIST_COLUMNS_BASE := 17
 var LIST_COLUMNS       := LIST_COLUMNS_BASE
 const LIST_H_SEP       := 2
 const LIST_V_SEP       := 2
-## ISSUE #195: the confirm grid runs the full band BETWEEN the two chrome bars,
-## exactly like the deck builder's. It used to start 18px late (a black strip above
-## the first row) and run to y=1079, which hid the bottom rows behind the footer.
 const LIST_SCROLL_POS  := Vector2(5, UIKit.CONTENT_TOP)
 var LIST_SCROLL_SIZE := Vector2(
 	LIST_CARD_SIZE_BASE.x * float(LIST_COLUMNS_BASE) + float(LIST_H_SEP) * float(LIST_COLUMNS_BASE - 1) + 5.0,
 	UIKit.CONTENT_H)
 ## The side list stops higher than the deck viewer's 990 because this screen stacks TWO
 ## buttons under it (sell + cancel) where the viewer has only Close.
-## The design list width (17 columns of 91 + gaps + 5), which fixes the sale panel band.
 const LIST_SCROLL_SIZE_BASE_W := 1584.0
-const LIST_SIDE_BOTTOM := 930.0
-## Cards added to the grid between frames. The deck viewer adds one per frame, which is
-## fine for 60 cards and hopeless for the thousands this screen can be asked for. Three
-## rows a frame: the fill happens behind the loading overlay now, so there is no
-## progressive reveal to preserve and only throughput matters. At 3,000 cards this is
-## about a second where one-per-frame would be nearly a minute.
+## Cards added to the grid between frames.
 const LIST_BUILD_BATCH := 54
 
 # ── Confirm screen's sale panel ──────────────────────────────────────────────
-# TWEAKABLE. Sits to the right of the card grid, above the two footer buttons.
-## ISSUE #210: WIDER, AND WITH REAL PADDING. At 200px every row's text ran into
-## the panel border on both sides, because a PanelContainer has no padding of its
-## own and the rows were parented straight into it. The inset is a MarginContainer
-## now (see _build_sale_panel) and the box grew to pay for it.
-## ISSUE #210 (retest 2): 10px wider again, and PANEL_X is DERIVED so the gap to
-## the right of the box (box -> screen edge) is exactly the gap to its left (last
-## card column -> box). Hardcoding x meant every change to LIST_COLUMNS or PANEL_W
-## silently unbalanced it; now the two gaps cannot drift apart.
+# Sits to the right of the card grid, above the two footer buttons.
+## At 200px every row's text ran into the panel border on both sides, because a
+## PanelContainer has no padding of its own and the rows were parented straight
+## into it.
 const PANEL_W       := 258.0
 var LIST_RIGHT_EDGE   := LIST_SCROLL_POS.x + LIST_SCROLL_SIZE.x
 var PANEL_X         := LIST_RIGHT_EDGE + (UIKit.SCREEN_W - LIST_RIGHT_EDGE - PANEL_W) * 0.5
@@ -156,8 +114,8 @@ const PANEL_PAD     := 18.0
 const PANEL_ROW_GAP := 14
 
 # ── Sale animation ───────────────────────────────────────────────────────────
-# TWEAKABLE. Cards vanish one at a time from the bottom-right of the grid, walking right
-# to left and bottom to top, each one throwing a floating price label as it goes.
+# Cards vanish one at a time from the bottom-right of the grid, walking right to left and
+# bottom to top, each one throwing a floating price label as it goes.
 const VANISH_STAGGER   := 0.02    # delay between one card starting to vanish and the next
 const VANISH_TIME      := 0.28    # how long a single card takes to shrink away
 const SCROLL_MARGIN    := 20.0    # px of clearance when scrolling the next card into view
@@ -177,44 +135,27 @@ const CARD_LABEL_RISE_PX   := 70.0
 const CARD_LABEL_RISE_TIME := 1.7
 const CARD_LABEL_FADE_TIME := 1.4
 
-## ISSUE #209: HALF SIZE, AND IT FALLS FROM THE WALLET CHIP.
-## The cash readout used to live in the bottom right of the screen, so the payout
-## rose out of it. The new UI puts the balance in a pill in the top-right corner of
-## the header, so the figure now drops DOWNWARD out of that pill instead — a
-## negative rise in _spawn_float_label — and 96px was a shout next to a 54px pill.
-## ISSUE #209 (retest): -20% again (48 -> 38).
 const TOTAL_LABEL_FONT      := 38
 const TOTAL_LABEL_OUTLINE   := 6
 const TOTAL_LABEL_SIZE      := Vector2(700, 90)
 const TOTAL_LABEL_RISE_PX   := -120.0
 const TOTAL_LABEL_RISE_TIME := 4.0
 const TOTAL_LABEL_FADE_TIME := 3.6
-## ISSUE #209 (retest): the anchor is MEASURED off the wallet chip at spawn time
-## rather than guessed. 1560 was ~200px left of the pill, because the pill's width
-## depends on how many digits the balance has — there is no fixed x to hardcode.
-## _wallet_drop_anchor() reads the chip's live rect; this is only the fallback for
-## the frame before the chip exists.
 const TOTAL_LABEL_ANCHOR := Vector2(1780, 132)
 ## Clearance between the bottom of the wallet pill and the top of the falling
-## label, so the two never overlap on the first frame. TWEAKABLE.
+## label, so the two never overlap on the first frame.
 const TOTAL_LABEL_PILL_GAP := 10.0
-## ISSUE #209 (retest 3): 10 -> 30. The figure sits 30px right of the pill's own
-## centre. TWEAKABLE.
-## ISSUE #209 (retest 3): back to 0. It was walked out to 30 chasing a label that
-## was never moving for an unrelated reason (see _wallet_drop_anchor); now the
-## anchor is genuinely the pill's centre, a nudge would only push it back off it.
+## The figure sits 30px right of the pill's own centre.
 const TOTAL_LABEL_X_NUDGE := 0.0
 
 
 # ─── State ───────────────────────────────────────────────────────────────────
 
 ## card_id -> { "count": int, "band": int } for every card the player owns more than
-## KEEP_PER_CARD of and the buyer will take. Rebuilt from disk after every sale.
+## KEEP_PER_CARD of and the buyer will take.
 var _spares : Dictionary = {}
 
 ## Card metadata cache, card_id -> {name, supertype, subtypes, types, evolvesFrom, rarity}.
-## Plus a "<set_id>-loaded" marker per set. Private to this screen; the deck builder keeps
-## its own because it stores extra fields the search screen needs.
 var _meta_cache : Dictionary = {}
 
 ## Texture cache for the sell grid — a 400-card sale is only ~100 distinct images.
@@ -233,15 +174,11 @@ var _float_layer    : Control         = null
 var _on_list_screen : bool = false
 var _selling        : bool = false      # a sale animation is running; all input is dead
 
-## Dim + spinner shown while the sell grid builds. The deck-screen geometry is exactly
-## right here: it stops 237px short of the right edge, which is precisely the side banner,
-## so the sell and cancel buttons stay visible and clickable while the middle is blocked.
-## The sell BUTTON is disabled separately — see _open_sell_list — because the overlay
-## deliberately leaves that corner of the screen live for cancel.
+## Dim + spinner shown while the sell grid builds.
 var _loading : MenuLoadingOverlay = MenuLoadingOverlay.new()
 
 # Hold-Shift card preview, mirrored from the deck builder so this grid behaves like that
-# one. See _refresh_hover_preview().
+# one.
 var _zoom_held    : bool            = false
 var _is_zoomed    : bool            = false
 var _zoom_overlay : CanvasLayer     = null
@@ -253,12 +190,11 @@ var _detail_panel : CardDetailPanel = null
 
 
 # Footer button band: the 92px footer runs 988..1080, so a 64px button centred in
-# it starts at 1002. TWEAKABLE.
+# it starts at 1002.
 const FOOTER_BTN_Y := 1002.0
 const FOOTER_BTN_H := 64.0
 
-## Header slot holding the confirm screen's "214 cards" chip. Empty on the home
-## screen, which has no count to show.
+## Header slot holding the confirm screen's "214 cards" chip.
 var _count_chip_holder : Control = null
 
 @onready var header_label : Label   = $large_header_text_label
@@ -276,10 +212,7 @@ var _count_chip_holder : Control = null
 @onready var sell_all_btn        : Button  = $"HOME BUTTONS"/sell_all_button
 @onready var home_cancel_btn     : Button  = $"HOME BUTTONS"/home_cancel_button
 
-## The top-right cash pill, built at runtime by ShopChrome. Replaces the font-61 "Your money"
-## pair that used to sit bottom-right, on top of the bottom border. Nothing on this screen is
-## priced per item — the three bands are sell rates, not purchases — so there are no price
-## pills here, only the wallet.
+## The top-right cash pill, built at runtime by ShopChrome.
 var wallet_chip : Control = null
 
 @onready var list_buttons    : Control = $"LIST BUTTONS"
@@ -324,15 +257,11 @@ func _ready() -> void:
 
 ## Swaps the old bordered chrome for the Spectrum Night bars.
 ##
-## This screen used to carry TWO sets of border art — the shop look for the home
-## screen and the deck-viewer look for the sell list — shown and hidden as the
-## player moved between them. Both are gone: the new chrome is the same on both
-## screens, so only the header title and which footer buttons are visible change.
+## Both are gone: the new chrome is the same on both screens, so only the header
+## title and which footer buttons are visible change.
 ##
 ## The sell/cancel buttons DELIBERATELY stay inside their HOME BUTTONS and LIST
-## BUTTONS parents rather than being reparented into the footer slot. Those two
-## containers are what the existing screen switching shows and hides, and moving
-## the buttons out would mean rewriting that; only their geometry moves here.
+## BUTTONS parents rather than being reparented into the footer slot.
 func _build_chrome() -> void:
 	var bars := UIKit.convert_legacy_screen(self, "")
 	UIKit.adopt_label(header_label, bars["header"].centre)
@@ -347,10 +276,10 @@ func _build_chrome() -> void:
 	# footer, and take their theme from the scene rather than from this script —
 	# so they need restyling by hand or they stay Kenney blue.
 	#
-	# ISSUE #256: ALL FOUR ARE PRIMARY. Three of them were "secondary" (the
-	# transparent skin) and only "sell all spare bulk" was filled, which read as
-	# one real button and three labels — but they are four equal choices doing the
-	# same job at four different scopes, so they get the same weight.
+	# Three of them were "secondary" (the transparent skin) and only "sell all
+	# spare bulk" was filled, which read as one real button and three labels — but
+	# they are four equal choices doing the same job at four different scopes, so
+	# they get the same weight.
 	#
 	# The wording is set here rather than in the scene so the four read as a set:
 	# only the commons button said "only", which made the other two look like they
@@ -369,8 +298,7 @@ func _build_chrome() -> void:
 		UIKit.style_label(l, "name", "field_mute")
 
 
-## Positions a button on the footer's centre line. `slot` is -1 left of centre,
-## 0 dead centre, 1 right of centre.
+## Positions a button on the footer's centre line.
 func _place_footer_button(btn: Button, variant: String, slot: int) -> void:
 	UIKit.style_button(btn, variant)
 	var w := UIKit.FOOTER_BTN_W
@@ -390,9 +318,7 @@ func _place_footer_button(btn: Button, variant: String, slot: int) -> void:
 
 # ─── Card metadata ───────────────────────────────────────────────────────────
 
-## Loads one set's card JSON into the cache. Only the fields the sort, the side list and
-## the rarity banding actually read — keeping 3,340 whole card records in memory to look
-## up six strings each would be wasteful.
+## Loads one set's card JSON into the cache.
 func _ensure_set_loaded(set_id: String) -> void:
 	if _meta_cache.has(set_id + "-loaded"):
 		return
@@ -423,8 +349,7 @@ func _ensure_set_loaded(set_id: String) -> void:
 	_meta_cache[set_id + "-loaded"] = true
 
 
-## Metadata for a card_id, or null. Handed to CardViewerList as a Callable, which is how
-## the shared sorting and side-list code reaches this screen's cache without owning it.
+## Metadata for a card_id, or null.
 func _get_card_meta(card_id: String) -> Variant:
 	if _meta_cache.has(card_id):
 		return _meta_cache[card_id]
@@ -449,9 +374,7 @@ func _get_card_meta(card_id: String) -> Variant:
 ##   count on it, which makes the owned figure meaningless — selling against it would be
 ##   selling nothing.
 ##
-##   PROMOS (all 54 basep cards, rarity "Promo") are excluded by the user's decision.
-##   They are gift-only — basep is not a purchasable pack — so a spare promo is a
-##   keepsake, not bulk. base5's one "Rare Secret" DOES sell, at the rare price.
+## PROMOS (all 54 basep cards, rarity "Promo") are excluded by the user's decision.
 func _band_for_card(card_id: String) -> int:
 	var meta = _get_card_meta(card_id)
 	if meta == null:
@@ -474,8 +397,7 @@ func _band_for_card(card_id: String) -> int:
 
 # ─── Spare scanning ──────────────────────────────────────────────────────────
 
-## Rebuilds _spares from the owned-card files on disk. Called on entry and again after
-## every sale, so the home screen's totals are never a stale copy of what was just sold.
+## Rebuilds _spares from the owned-card files on disk.
 func _scan_spares() -> void:
 	_spares.clear()
 
@@ -491,8 +413,6 @@ func _scan_spares() -> void:
 			_scan_one_set_file(GameState.OWNED_CARDS_FOLDER + fname)
 		fname = dir.get_next()
 	dir.list_dir_end()
-
-	print("BULK SELL: ", _spares.size(), " distinct cards with spare copies")
 
 
 func _scan_one_set_file(path: String) -> void:
@@ -548,8 +468,7 @@ func _copies_in(selection: Dictionary) -> int:
 # ── ANY SCREEN SHAPE ─────────────────────────────────────────
 # Home: the three fans sit at the same FRACTION of the screen width they do at 1920,
 # the cards grow with UIKit.item_scale(), and the whole cluster (fans, rate labels,
-# sell buttons) stays centred in the height. List: the card grid takes everything left
-# of the sale panel, which keeps its width on the right edge.
+# sell buttons) stays centred in the height.
 
 func _fan_centre_x(group_idx: int) -> float:
 	return float(FAN_CENTERS[group_idx]) / UIKit.SCREEN_W * UIKit.screen_w()
@@ -564,7 +483,7 @@ func _fan_top_y() -> float:
 	return FAN_TOP_Y + UIKit.screen_extra().y * 0.5 - _fan_growth() * 0.5
 
 
-## Moves the scene-authored rate labels and sell buttons under their fans. Runs once.
+## Moves the scene-authored rate labels and sell buttons under their fans.
 func _layout_home_for_screen() -> void:
 	var dy: float = UIKit.screen_extra().y * 0.5 + _fan_growth() * 0.5
 	var per_group := [[common_price_label, sell_common_btn],
@@ -591,12 +510,9 @@ func _compute_list_layout() -> void:
 		+ float(LIST_H_SEP) * float(LIST_COLUMNS - 1) + 5.0, UIKit.content_h())
 	LIST_RIGHT_EDGE = LIST_SCROLL_POS.x + LIST_SCROLL_SIZE.x
 	PANEL_X = UIKit.screen_w() - panel_band + (panel_band - PANEL_W) * 0.5
-	print("SCREEN LAYOUT: bulk sell list ", LIST_COLUMNS, " columns of ", LIST_CARD_SIZE)
 
 
-## Builds the three fanned card groups. Done in code rather than the scene because the
-## per-card rotation, pivot and draw order are all derived from the card's position in
-## its group, and hand-writing nine rotated nodes into the .tscn invites them to drift.
+## Builds the three fanned card groups.
 func _build_card_fans() -> void:
 	for group_idx in FAN_CARDS.size():
 		var ids : Array = FAN_CARDS[group_idx]
@@ -632,9 +548,7 @@ func _build_card_fans() -> void:
 func _show_home() -> void:
 	_on_list_screen = false
 	# The preview belongs to the grid that is about to go away — drop it before the chrome
-	# swaps, or it would hang over the home screen with nothing behind it. Same for the
-	# spinner: cancelling part-way through a build has to take it down immediately rather
-	# than waiting for the fill loop to notice on its next batch.
+	# swaps, or it would hang over the home screen with nothing behind it.
 	_zoom_held = false
 	_hide_zoom()
 	_loading.hide()
@@ -660,7 +574,7 @@ func _show_home() -> void:
 
 
 ## Greys out any band the player has nothing spare in, so a button never opens an empty
-## sell screen. "Sell all" is off only when all three are.
+## sell screen.
 func _refresh_home_buttons() -> void:
 	var has_common   := not _selection_for_band(BAND_COMMON).is_empty()
 	var has_uncommon := not _selection_for_band(BAND_UNCOMMON).is_empty()
@@ -704,16 +618,12 @@ func _open_sell_list(band: int, selection: Dictionary) -> void:
 	# meaningless without the balance before it sitting in the header.
 	wallet_chip.visible  = true
 	list_buttons.visible = true
-	# Sell stays dead until the last card is in the grid. Pressing it mid-build used to sell
-	# only what had rendered so far while the rest kept appearing behind the animation.
-	# Cancel stays live throughout — backing out of a slow build must always be possible.
+	# Sell stays dead until the last card is in the grid.
 	list_sell_btn.disabled   = true
 	list_cancel_btn.disabled = false
 
 	# "Selling 24 Common Cards For $120" — the rarity word is dropped for a whole-collection
 	# sale, where naming one rarity would be a lie.
-	# The header names the ACT and the count; the money maths moved to the side
-	# panel, where "you receive" and "balance after" can sit next to each other.
 	var word : String = String(BAND_WORD.get(band, ""))
 	var copies := _copies_in(selection)
 	header_label.text = "Confirm sale" if word == "" else "Confirm sale - %s" % word
@@ -740,7 +650,6 @@ func _open_sell_list(band: int, selection: Dictionary) -> void:
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	margin.add_theme_constant_override("margin_left",   0)
 	margin.add_theme_constant_override("margin_right",  0)
-	# ISSUE #195: zero — the 10px inset was the black band above the first row.
 	margin.add_theme_constant_override("margin_top",    0)
 	margin.add_theme_constant_override("margin_bottom", 0)
 	_list_scroll.add_child(margin)
@@ -768,10 +677,7 @@ func _open_sell_list(band: int, selection: Dictionary) -> void:
 		list_sell_btn.disabled = false
 
 
-## One TextureRect per COPY being sold, in the shared viewer order. Each carries the cash
-## it is worth as metadata, so the sale animation does not have to look its band up again.
-## Shows or clears the header count chip. Passing "" empties the slot, which is
-## what the home screen wants.
+## One TextureRect per COPY being sold, in the shared viewer order.
 func _set_count_chip(text: String) -> void:
 	if _count_chip_holder == null or not is_instance_valid(_count_chip_holder):
 		return
@@ -784,9 +690,6 @@ func _set_count_chip(text: String) -> void:
 ## The sale's arithmetic, down the right-hand side of the confirm screen.
 ##
 ## This REPLACES CardViewerList's INDIVIDUAL / CATEGORIES bar on this screen only.
-## The deck viewer still uses it — the two screens were deliberately identical, and
-## this is the one place they now diverge, because a sale wants the money laid out
-## rather than a second listing of cards the grid is already showing.
 func _build_sale_panel(band: int, copies: int) -> void:
 	var rate : int = int(BAND_PRICE.get(band, 0))
 	var balance := GameState.get_cash()
@@ -797,7 +700,6 @@ func _build_sale_panel(band: int, copies: int) -> void:
 	panel.size = Vector2(PANEL_W, 0.0)
 	_list_overlay.add_child(panel)
 
-	# ISSUE #210: the inset every row sits inside.
 	var pad := MarginContainer.new()
 	for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
 		pad.add_theme_constant_override(side, int(PANEL_PAD))
@@ -865,7 +767,7 @@ func _fill_sell_grid(sorted_ids: Array) -> void:
 			card_rect.set_meta("sell_value", value)
 			card_rect.mouse_filter          = Control.MOUSE_FILTER_STOP
 			# Focusable so a pad / keyboard player can step through the cards being sold and
-			# hold the zoom button (L1 / Shift) to preview them. Pressing A does nothing here.
+			# hold the zoom button (L1 / Shift) to preview them.
 			UIKit.make_nav_tile(card_rect, false)
 			_list_grid.add_child(card_rect)
 
@@ -898,9 +800,7 @@ func _on_list_cancel_pressed() -> void:
 # ─── The sale ────────────────────────────────────────────────────────────────
 
 ## Vanishes every card on screen from the bottom right, walking right to left and bottom
-## to top, each throwing a floating rainbow price label as it goes. The cards are left in
-## the grid at zero scale rather than freed — a GridContainer re-flows the moment a child
-## leaves it, and every remaining card would jump a slot each time one went.
+## to top, each throwing a floating rainbow price label as it goes.
 func _on_list_sell_pressed() -> void:
 	if _selling or _list_grid == null:
 		return
@@ -959,13 +859,8 @@ func _on_list_sell_pressed() -> void:
 		TOTAL_LABEL_FONT, TOTAL_LABEL_OUTLINE, TOTAL_LABEL_SIZE,
 		TOTAL_LABEL_RISE_PX, TOTAL_LABEL_RISE_TIME, TOTAL_LABEL_FADE_TIME)
 
-	print("BULK SELL: sold ", _copies_in(_selection), " cards for $", payout,
-		" — balance now $", GameState.get_cash())
 
-
-## Shrinks one card away in place. Left in the tree at zero scale and zero alpha: a
-## Container skips invisible children and re-lays out when one is freed, so either would
-## make the whole grid jump every 0.05s.
+## Shrinks one card away in place.
 func _vanish_card(rect: Control) -> void:
 	rect.pivot_offset = rect.size / 2.0
 	var tw := rect.create_tween()
@@ -976,13 +871,10 @@ func _vanish_card(rect: Control) -> void:
 
 
 ## Keeps the card that is about to vanish inside the scroller, so a sale that starts at
-## the bottom of a 4,000-card grid is actually visible. Walks upward with the animation.
+## the bottom of a 4,000-card grid is actually visible.
 ##
 ## Returns where the card will BE on screen once that scroll takes effect, worked out
-## arithmetically rather than by waiting a frame for the container to re-lay-out. That
-## wait used to sit in the sale loop, and at the old 0.05s stagger it hid inside the
-## timer; at 0.02s a frame is most of the gap again and would have made the real spacing
-## nearly twice what the constant says.
+## arithmetically rather than by waiting a frame for the container to re-lay-out.
 func _scroll_into_view(rect: Control) -> Vector2:
 	var here : Vector2 = rect.global_position
 	if _list_scroll == null or not is_instance_valid(_list_scroll):
@@ -1007,27 +899,15 @@ func _scroll_into_view(rect: Control) -> Vector2:
 
 # ─── Floating rainbow labels ─────────────────────────────────────────────────
 
-## A drifting, fading, rainbow-cycling label centred on `centre`. RichTextLabel rather
-## than Label purely for BBCode's [rainbow], which offsets the hue per character and
-## advances it every frame — that is the colour wave running through the text.
-## Adapted from Pack_Opening_Manager._show_bonus_label.
-## ISSUE #209: where the payout figure starts — directly under the wallet pill,
-## touching neither it nor the header border.
+## A drifting, fading, rainbow-cycling label centred on `centre`.
 ##
 ## Returns the CENTRE of the label's box, which is what _spawn_float_label wants:
 ## the pill's centre x so the figure falls straight out of the number it changes,
 ## and far enough down that the box's top edge clears the pill's bottom.
-## ISSUE #209 (retest 3) - WHY THREE NUDGES CHANGED NOTHING.
 ##
 ## `wallet_chip` is the HOLDER add_wallet_chip returns, and that holder is never
 ## given a size: the pill is a child placed at absolute coordinates inside it, so
-## the holder's rect is (0,0) 0x0. `wallet_chip.get_global_rect().size.x` was
-## therefore always 0, the guard below always tripped, and the function returned
-## the HARDCODED fallback every single time. The "measured off the wallet chip"
-## description was never true in a running build, which is why the label sat in
-## the same place through 1560 -> 1750 -> 1760 -> 1780. ShopChrome.wallet_pill_rect
-## asks the pill itself, so the measurement finally works and the figure falls out
-## of the centre of the number it changes whatever the balance is.
+## the holder's rect is (0,0) 0x0.
 func _wallet_drop_anchor() -> Vector2:
 	var pill := ShopChrome.wallet_pill_rect(wallet_chip)
 	if pill.size.x <= 1.0:
@@ -1069,7 +949,6 @@ func _spawn_float_label(text: String, centre: Vector2, font_size: int, outline: 
 	tw.finished.connect(label.queue_free)
 
 
-## 2026-12-05 (user): every floating label is Baloo 2 ExtraBold now (UIKit.float_font).
 func _get_bold_font() -> Font:
 	return UIKit.float_font()
 
@@ -1086,8 +965,7 @@ func _on_leave_pressed() -> void:
 
 
 ## Escape backs out one layer at a time — the card preview first, then the sell list, then
-## the shop. Routed through UIInput rather than raw keycodes, like every other dialog in
-## the game. Shift starts and ends the hold-to-preview.
+## the shop.
 func _input(event: InputEvent) -> void:
 	if _selling:
 		return
@@ -1117,13 +995,10 @@ func _input(event: InputEvent) -> void:
 
 
 # ─── Hold-Shift card preview ─────────────────────────────────────────────────
-# Mirrored from Deck_Build_And_Card_View_Script.gd (ISSUE #13 / #98 / #151) so a card in
-# the sell grid previews exactly as the same card does in the deck viewer. Worth having
-# here in particular: the grid is the last look at cards that are about to be sold.
+# Worth having here in particular: the grid is the last look at cards that are about to
+# be sold.
 
 ## While the zoom key is held, keeps the preview locked to whatever card the mouse is over.
-## The is_zoom_held() re-check covers the one case the key events miss — alt-tabbing away
-## with the key down eats the release, which would leave the preview stuck open.
 func _process(_delta: float) -> void:
 	if not _zoom_held:
 		return
@@ -1135,9 +1010,6 @@ func _process(_delta: float) -> void:
 
 
 ## STICKY on purpose: the preview only ever changes to ANOTHER card, never to nothing.
-## Sliding between two adjacent cards crosses the couple of pixels of grid separation, and
-## tearing the overlay down there showed one frame of the bright screen underneath — read
-## as a white flash between cards.
 func _refresh_hover_preview() -> void:
 	var card := _get_hovered_card()
 	if card == _zoomed_card or card == null:
@@ -1145,9 +1017,7 @@ func _refresh_hover_preview() -> void:
 	_show_zoom(card)
 
 
-## The card TextureRect under the cursor, or null. The mouse may land on a child node
-## rather than the card itself, so walk up looking for the "card_id" metadata every card
-## in the grid carries.
+## The card TextureRect under the cursor, or null.
 func _get_hovered_card() -> TextureRect:
 	var hovered = UIKit.pointer_control(self)   # focused tile on keys / pad, else the mouse's
 	if hovered == null:

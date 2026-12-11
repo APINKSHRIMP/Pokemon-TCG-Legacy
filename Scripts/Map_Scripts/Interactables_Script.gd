@@ -4,14 +4,10 @@ extends Area2D
 # INTERACTABLES — attached to the "Interactables" Area2D node
 # ============================================================
 # Each CollisionShape2D child of this node is an interaction
-# zone. Pressing the interact key (Space) while the player
-# stands inside a shape triggers a response based on the
-# shape's NAME:
+# zone.
 #
-#   "TV"   -> cycling news headlines (see _interact_tv)
-# (The bed lives in Player_House_Upstairs.gd. AUDIT 2026-11-24: removed this script's old
-# _interact_bed / _do_sleep copy - _trigger() stopped routing "Bed" here long ago.)
-#   other  -> flavour text looked up in Interactables_Data.json
+# "TV"   -> cycling news headlines (see _interact_tv) (The bed lives in
+# Player_House_Upstairs.gd.
 #
 # To add a plain flavour-text interactable: add a named
 # CollisionShape2D under this node in the scene, then add a
@@ -85,8 +81,7 @@ func _load_flavour_text(scene_key: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_accept"):
 		return
-	# A dialog is already open — let the player / MapManager handle it. Also covers
-	# the validation popup and an in-flight gift reveal, which own the press too.
+	# A dialog is already open — let the player / MapManager handle it.
 	if MapManager.wants_message_input():
 		return
 	if _player == null or not is_instance_valid(_player) or not _player.can_move:

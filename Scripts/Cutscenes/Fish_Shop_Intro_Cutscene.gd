@@ -5,21 +5,13 @@ extends Cutscene
 # FISH SHOP -- OLLY'S OPENING SCENE
 # ============================================================
 # Plays the first time the player walks into the Fish Shop (story flag
-# GameState.FISH_SHOP_INTRO_FLAG). Whoever is behind the counter today -- Olly or
-# Alexander, by the rota in Characters/Fish_Shop.json -- is at the back facing the wall,
-# greets whoever came in without looking, turns, recognises the player [!], and the two
-# meet across the counter. They give the Proto Rod and the Celeste Harbour Fishing Permit,
-# explain the Fish Coin deal, and the scene ends with the shop open as normal.
+# GameState.FISH_SHOP_INTRO_FLAG).
 #
-# Olly tells it in the first person (it is his research and his rods). Alexander tells
-# the same story about Olly -- LINES_*_ALEXANDER. The scheduled keeper is hidden while a
-# cutscene copy of them plays the scene, then shown again where they stand.
+# Olly tells it in the first person (it is his research and his rods).
 #
-# STAGING comes off the room's collision, so moving the counter moves the scene:
-#   "DeskTop"    if the scene has one, Olly starts with his head at its BOTTOM edge;
-#                otherwise the back wall "Wall H" stands in for it.
-#   "DeskBottom" if the scene has one, else "Desk": Olly ends with his feet on its TOP
-#                edge, the player with their head on its BOTTOM edge, both centred on it.
+# STAGING comes off the room's collision, so moving the counter moves the scene: "DeskTop"
+# if the scene has one, Olly starts with his head at its BOTTOM edge; otherwise the back
+# wall "Wall H" stands in for it.
 
 # Fallback when no keeper is scheduled (should not happen: one is in at every time slot).
 const OLLY_NAME := "Olly"
@@ -29,20 +21,17 @@ const OLLY_COLOUR := "aqua"
 const PROTO_ROD := "Proto_Rod"
 const CELESTE_PERMIT := "Celeste_Harbour_Fishing_Permit"
 
-## TWEAKABLE -- world px from a character's origin to the top of its head / its feet.
 ## The 64px chibi sheets at 0.5 scale span about -9 .. +13.5; the player's collision box
 ## top is at -9.5 (Player_Object_Scene: 16x23 at (0, 2)).
 const OLLY_HEAD := 9.0
 const OLLY_FEET := 13.5
 const PLAYER_HEAD := 9.5
 
-## TWEAKABLE -- pacing.
 const OPEN_PAUSE := 0.6
 const TURN_PAUSE := 0.4
 const OLLY_WALK_SPEED := 40.0
 const PLAYER_WALK_SPEED_HERE := 70.0
 
-## Fallback geometry if the nodes are missing (Fish_Shop.tscn as of 2026-10-06).
 const FALLBACK_TOP := Rect2(0.0, -22.0, 462.0, 20.0)   # Wall H
 const FALLBACK_DESK := Rect2(146.0, 49.0, 165.0, 8.0)  # Desk
 
@@ -153,8 +142,7 @@ func run() -> void:
 	finish()
 
 
-## The rod / permit fading up on the gift overlay, with the box under it. Returns once
-## the player has cleared it, with the overlay taken down for the next line.
+## The rod / permit fading up on the gift overlay, with the box under it.
 func _reveal(text: String, item_name: String) -> void:
 	MapManager.show_item_reveal(text, FishShopDialogue.item_image(item_name),
 			func(): line_advanced.emit())

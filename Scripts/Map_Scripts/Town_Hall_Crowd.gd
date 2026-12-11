@@ -3,8 +3,7 @@ extends RefCounted
 
 ## THE CARD ELDER CHALLENGE CROWD -- who is playing which Elder in the Town Hall this slot.
 ##
-## The spectators themselves are hand-written in TownHall.json. This class reworks that
-## slot's cast before it spawns (Town_Hall.adjust_cast, and World_Map for the phone dots):
+## The spectators themselves are hand-written in TownHall.json.
 ##
 ##   1. Nobody spawns on top of the player (back from a match, the crowd has moved on
 ##      around them, never onto them).
@@ -24,10 +23,8 @@ extends RefCounted
 ##      just fought. If a hand-placed character already plays one of the Elders the rule
 ##      would pick from, no random challenger is added -- the other one stays free.
 ##
-## The roll is made once per day + time slot and saved (progress STATE_KEY), so walking
-## out and back in never re-rolls it. A slot with no spectators gets no random challenger,
-## which is how the challenge winds down after day 12. A slot with no Elder in it gets none
-## either (before the challenge starts on day 6).
+## The roll is made once per day + time slot and saved (progress STATE_KEY), so walking out
+## and back in never re-rolls it.
 
 const MAP_NAME := "TownHall"
 const STATE_KEY := "town_hall_crowd"
@@ -38,11 +35,9 @@ const FRONT_SPOTS := {
 	"Card Elder Rayne":   Vector2(271, 83.5),
 	"Card Elder Waverly": Vector2(335, 83.5),
 }
-## TWEAKABLE: a character this close to a FRONT_SPOT is playing that Elder.
 const SPOT_RADIUS := 12.0
-## TWEAKABLE: nobody spawns this close to the player.
 const PLAYER_CLEARANCE := 18.0
-## The challenger pool: "Elder Challenger 1" .. CHALLENGER_COUNT in All_NPC_Constant_Data.
+## The challenger pool: "Elder Challenger 1" ..
 const CHALLENGER_PREFIX := "Elder Challenger "
 const CHALLENGER_COUNT := 10
 ## Never counted as spectators.
@@ -80,8 +75,7 @@ const DEFEATED_BUSY_LINES := {
 }
 
 
-## The slot's cast, reworked. `player_pos` is the player in NPC-container coordinates, or
-## null when there is no player in the room (the phone map asking).
+## The slot's cast, reworked.
 static func apply(cast: Dictionary, date: int, time: String, player_pos) -> Dictionary:
 	# Only the slot being played -- the saved roll is for now, and nothing else asks.
 	if date != GameState.get_date() or time != GameState.get_time():
@@ -94,9 +88,6 @@ static func apply(cast: Dictionary, date: int, time: String, player_pos) -> Dict
 	# After the Gym Challenge the Elders are upstairs: no challenge down here.
 	if GameState.has_flag(GameState.GYM_CHALLENGE_COMPLETE_FLAG):
 		return cast
-	# 2026-11-12 (user): no Elder in the hall this slot (before the challenge starts - e.g. day 3,
-	# where Ellie, Alexander and the queue counted as "spectators") = nobody to play, so no random
-	# "Elder Challenger" is put on a card mat.
 	if not _elders_in_cast(cast):
 		return cast
 	_add_extra_spectators(cast, date, time, player_pos)
@@ -119,19 +110,15 @@ static func _elders_in_cast(cast: Dictionary) -> bool:
 
 # ── the growing crowd ─────────────────────────────────────────────────────────
 
-## TWEAKABLE: each Elder beaten adds this much on top of the slot's authored crowd (2 beaten:
-## x1.4). A multiplier, so a slot with a thin crowd stays thin and an empty one stays empty.
+## A multiplier, so a slot with a thin crowd stays thin and an empty one stays empty.
 const ELDER_CROWD_BONUS := 0.2
-## TWEAKABLE: two people are never placed closer together than this.
 const CROWD_SPACING := 14.0
 const SPECTATOR_PREFIX := "Town Hall Spectator "
 ## Any spot the file has ever stood one of these on is open floor, so the extras reuse them.
 const CROWD_SPOT_PREFIXES := [SPECTATOR_PREFIX, "Plaza Challenger "]
 
 
-## Brings in spectators who were not due this slot, each on a free authored spot. Seeded by the
-## day, slot and Elders beaten, so a slot's crowd does not reshuffle every time the player walks
-## out and back in.
+## Brings in spectators who were not due this slot, each on a free authored spot.
 static func _add_extra_spectators(cast: Dictionary, date: int, time: String, player_pos) -> void:
 	var npcs: Array = cast.get("npcs", [])
 	var present: Dictionary = {}

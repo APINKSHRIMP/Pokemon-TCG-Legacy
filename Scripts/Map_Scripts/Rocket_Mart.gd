@@ -1,7 +1,6 @@
 extends BaseMapScene
 
-## The Rocket Mart interior, off Verdant Forest. Its one shopkeeper sells the special
-## packs (shop_id "rocket_mart"); see NPC_and_Opponent_Data/Characters/Rocket_Mart.json.
+## The Rocket Mart interior, off Verdant Forest.
 
 const SCENE_PATH = "res://Scenes/Map_Scenes/Rocket_Mart.tscn"
 

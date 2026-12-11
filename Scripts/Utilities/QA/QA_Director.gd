@@ -12,14 +12,7 @@ extends Node
 #
 # (qa.py builds that line for you: `py -3 Scripts/Utilities/QA/qa.py launch 385`.)
 #
-# Scenarios live in qa_scenarios.json, keyed by issue number. Each has a `setup`:
-#   kind "match"     - a real match. The autotester's bot plays the opening at speed, then
-#                      lets go on the player's turn `at_turn`; the board is swapped for
-#                      the scenario's and a person plays from there.
-#   kind "overworld" - a map, at a spot, on a day and time.
-#   kind "cutscene"  - one entry of the DEL debug cutscene menu (DebugCutscenes.launch).
-#   kind "title"     - the normal title screen.
-# Every kind first rebuilds QA_SLOT (all three save slots are test-only, never backed up).
+# Scenarios live in qa_scenarios.json, keyed by issue number.
 # ============================================================
 
 const SCENARIOS_PATH := "res://Scripts/Utilities/QA/qa_scenarios.json"
@@ -27,15 +20,13 @@ const QA_SLOT := 3
 const MAPS := "res://Scenes/Map_Scenes/"
 const RUNNER := "res://Scripts/Autotest/Autotest_Runner.gd"
 
-## TWEAKABLE: how fast the bot plays the opening before the hand-over (1 = real speed). Animations
-## are skipped during it anyway; this speeds up the waits between actions.
+## Animations are skipped during it anyway; this speeds up the waits between actions.
 const WARMUP_TIMESCALE := 4.0
 ## The turn number a staged match continues from (3 = past the first-turn rules).
 const MIN_TURN := 3
 ## What the CPU's deck is filled with when a scenario doesn't give one: Wartortle, which it can't
 ## play without a Squirtle in play, so its draws change nothing.
 const CPU_DEAD_CARD := "base1-42"
-## TWEAKABLE: the scenario card in the top-left corner.
 const CARD_WIDTH := 520.0
 const CARD_FONT := 17
 const HIDE_KEY := KEY_F9
@@ -138,8 +129,7 @@ func _smoke_report() -> void:
 # SAVE SLOT
 # ============================================================
 
-## Rebuilds QA_SLOT. Defaults: a stocked mid-game save (every card, coin, sleeve, costume,
-## cash), every story beat done, day 5 afternoon. `fresh: true` = a brand-new game instead.
+## Rebuilds QA_SLOT.
 func _prep_slot(spec: Dictionary) -> void:
 	GameState.start_new_game(QA_SLOT)
 	if bool(spec.get("fresh", false)):
@@ -260,7 +250,7 @@ func _setup_match(setup: Dictionary) -> void:
 	GameState.text_letter_delay = letter_delay
 	m.hide_hidden_cards = not bool(setup.get("show_cpu_hand", false))
 	# Handed over on the first turn that is the player's; the counter jumps on so the first-turns rules
-	# (no evolving on turns 1-2, no attack on turn 1) don't apply. `turn` in the setup overrides it.
+	# (no evolving on turns 1-2, no attack on turn 1) don't apply.
 	m.turn_number = maxi(int(m.turn_number), int(setup.get("turn", MIN_TURN)))
 	_stage(m, setup)
 	_show_cover(false)
@@ -326,8 +316,7 @@ func _cards(m: Node, ids: Array, where: String) -> Array:
 	return out
 
 
-## Swaps the live board for the scenario's. Anything a side's spec leaves out keeps what
-## the opening dealt (so a scenario can name just the hand, say).
+## Swaps the live board for the scenario's.
 func _stage(m: Node, setup: Dictionary) -> void:
 	for side in ["player", "cpu"]:
 		if not setup.has(side):

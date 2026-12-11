@@ -1,18 +1,12 @@
 class_name FrostGlass
 extends ColorRect
-## 2026-12-09 (user): FROSTED GLASS behind every translucent surface - message box,
-## side panels, chips, slots and the translucent (secondary) buttons.
 ##
 ## A child of the surface, drawn BEHIND it (show_behind_parent) and filling it, inset
 ## by `inset` px on every side (the message box's rect is inflated for its shadow).
-## It shows the screen under it blurred (UI_Frost.gdshader); the surface's own
-## translucent fill then draws on top, so see-through becomes frosted.
 ##
-## Build one with FrostGlass.add_to(surface, radius, inset). Nothing else to call:
-## it follows the parent's size by itself.
+## Build one with FrostGlass.add_to(surface, radius, inset).
 
 const SHADER := "res://Scripts/Shaders/UI_Frost.gdshader"
-## TWEAKABLE: blur strength (screen mip level; each +1 doubles the blur) and tap spread.
 const BLUR_LOD := 3.5
 const TAP_PX := 6.0
 
@@ -67,8 +61,7 @@ static func add_to(surface: Control, radius: float = 12.0, inset: float = 0.0,
 
 ## Every Button that ends up wearing the translucent secondary face gets frosted, however
 ## its theme arrived - UIKit.style_button, or one of the screens that assign
-## UIKit.button_theme("secondary") to a button or a whole container. Called once, by
-## GameState on boot.
+## UIKit.button_theme("secondary") to a button or a whole container.
 static func watch_buttons(tree: SceneTree) -> void:
 	if tree.node_added.is_connected(_on_node_added):
 		return

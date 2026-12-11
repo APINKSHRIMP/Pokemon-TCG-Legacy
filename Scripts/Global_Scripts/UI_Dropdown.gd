@@ -4,20 +4,12 @@ extends Button
 ## A themed drop-down for game screens (UIKit.make_dropdown builds one).
 ##
 ## Why not OptionButton: its list is a PopupMenu - a separate Window - placed in window
-## coordinates. Under the project's canvas_items stretch that placement drifted half a
-## screen sideways at some window sizes (the list "flew off screen"), and a PopupMenu
-## cannot centre its item text. This list is an ordinary Control drawn on the screen
-## itself, so it lines up with its box at any resolution.
+## coordinates.
 ##
-## The open list reads as the box EXPANDING (the user's requirement, 2026-12-03): exactly
-## the box's width and edges, flush against its bottom edge (or its top edge when there
-## is more room above), painted the box's own face colour, rows the box's height touching
-## edge to edge, text in the box's font and size, centred like the box's, set captions as
-## full rows. It grows out of the box, scrolls in whole rows, and opens with the current
-## item LEAD_ROWS from the top.
+## It grows out of the box, scrolls in whole rows, and opens with the current item
+## LEAD_ROWS from the top.
 ##
 ## Mouse: click the box to open, a row to pick, anywhere else to close; the wheel scrolls.
-## Keys / pad: A / Enter opens, the arrows walk the rows, A / Enter picks, B / Esc closes.
 
 signal item_selected(id: int)
 
@@ -74,10 +66,6 @@ func select_id(id: int) -> void:
 			return
 
 
-func get_selected_id() -> int:
-	return int(_items[_selected]["id"]) if _selected >= 0 else -1
-
-
 func is_open() -> bool:
 	return _layer != null
 
@@ -106,13 +94,6 @@ func _draw() -> void:
 	col.a *= 0.85
 	draw_polyline(PackedVector2Array([c + Vector2(-CHEVRON_W * 0.5, -h), c + Vector2(0.0, h),
 			c + Vector2(CHEVRON_W * 0.5, -h)]), col, 2.0, true)
-
-
-func _pressed() -> void:
-	if is_open():
-		close()
-	else:
-		open()
 
 
 func _notification(what: int) -> void:

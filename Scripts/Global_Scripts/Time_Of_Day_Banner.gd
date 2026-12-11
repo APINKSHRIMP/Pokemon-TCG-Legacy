@@ -4,14 +4,10 @@ extends RefCounted
 # ============================================================
 # TIME OF DAY BANNER — "MORNING" / "AFTERNOON" / ... pop-down
 # ============================================================
-#   TimeOfDayBanner.play(ui_layer, GameState.get_time())
-# A small rounded panel (the message box's shape) with a drawn icon and the slot's
-# name. It fades in moving down from above the top-left corner, sits there, then
-# fades out moving back up and frees itself. BaseMapScene plays it on any map load
-# where the time slot has changed since the player last saw a map.
+# TimeOfDayBanner.play(ui_layer, GameState.get_time()) A small rounded panel (the
+# message box's shape) with a drawn icon and the slot's name.
 # ============================================================
 
-## TWEAKABLE — the look, per slot: panel colour and what it says.
 const STYLE := {
 	"Morning":   {"text": "Morning",   "bg": Color("7cc4ee"), "icon": "sun"},
 	"Afternoon": {"text": "Afternoon", "bg": Color("f2c53d"), "icon": "sun"},
@@ -20,14 +16,12 @@ const STYLE := {
 	"Bedtime":   {"text": "Midnight",  "bg": Color("161f4d"), "icon": "moon_stars"},
 }
 
-## TWEAKABLE — where it rests (screen px from the top-left), sizes and timings (seconds).
 ## REST_POS.x is the left edge of the WIDEST sign; shorter ones centre on the same column.
 const REST_POS := Vector2(28.0, 28.0)
 const DROP_FROM := 70.0          # starts this far above its resting spot
 const DELAY := 0.6               # after the map loads, so the scene fade-in is done first
-# ISSUE #379: fly-in and stay are 2.5x their old values (0.35 -> 0.875, 1.0 -> 2.5).
 const IN_TIME := 0.875
-const HOLD_TIME := 5.0   # ISSUE #478: doubled (was 2.5)
+const HOLD_TIME := 5.0
 const OUT_TIME := 0.35
 const FONT_SIZE := 30
 const ICON_SIZE := 34.0
@@ -54,16 +48,10 @@ static func centre_x(ui_layer: Node) -> float:
 	return REST_POS.x + _widest_width * 0.5
 
 
-## `rest_y`: how far down the screen it settles. BaseMapScene passes a spot just below the clock.
-## It always sits centred on centre_x(), whatever its own width.
-## `clock`: the overworld clock, if it is switched on. The banner then hands itself to the clock
-## once it has landed, and the two slide away TOGETHER: the clock stays up for at least HOLD_TIME
-## and the banner stays as long as the clock does. Without one it leaves after HOLD_TIME.
+## `rest_y`: how far down the screen it settles.
 static func play(ui_layer: Node, time_name: String, rest_y: float = REST_POS.y, clock: Node = null) -> void:
 	if ui_layer == null or not is_instance_valid(ui_layer):
 		return
-	# 2026-11-12 (user): with the clock on, the clock OWNS the sign -- they slide in together, leave
-	# together, and the sign is carried through doors with the clock (Overworld_Clock.show_banner).
 	if clock != null and is_instance_valid(clock) and GameState.overworld_clock_on() and clock.has_method("show_banner"):
 		clock.show_banner(time_name, HOLD_TIME)
 		return
@@ -86,7 +74,7 @@ static func build(ui_layer: Node, time_name: String, rest_y: float) -> Control:
 	return panel
 
 
-## Drops a built sign onto its resting spot after `delay` (`instant`: put it there now). Returns the tween.
+## Drops a built sign onto its resting spot after `delay` (`instant`: put it there now).
 static func drop_in(panel: Control, delay: float = 0.0, instant: bool = false) -> Tween:
 	var rest_y: float = float(panel.get_meta("rest_y", REST_POS.y))
 	var tween := panel.create_tween()
@@ -103,8 +91,7 @@ static func drop_in(panel: Control, delay: float = 0.0, instant: bool = false) -
 	return tween
 
 
-## Slide a banner back up and free it. The clock calls this as it slides away itself (which can
-## be for the pause menu, so this runs while paused).
+## Slide a banner back up and free it.
 static func leave(panel: Control) -> void:
 	if panel == null or not is_instance_valid(panel) or panel.has_meta("leaving"):
 		return
@@ -164,7 +151,7 @@ static func _build_panel(time_name: String) -> PanelContainer:
 
 
 ## The little picture on the left: a sun, a sun on the horizon, a crescent moon, or a
-## crescent with two stars. Drawn, so it needs no art and takes the panel's ink colour.
+## crescent with two stars.
 class _Glyph extends Control:
 	var kind: String = "sun"
 	var ink: Color = Color.WHITE

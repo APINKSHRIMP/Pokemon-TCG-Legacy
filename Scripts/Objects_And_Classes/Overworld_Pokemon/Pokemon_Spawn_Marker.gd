@@ -2,8 +2,7 @@ class_name PokemonSpawnMarker
 extends Node2D
 
 ## A spawn point drawn on the map while the placement tool is open: a coloured ring
-## per template with the point's id and chance above it. The placement tool treats
-## it like an actor -- Tab selects it, G grabs it, Ctrl+arrows nudge, M edits.
+## per template with the point's id and chance above it.
 ##
 ## `point` is a reference into the tool's working copy of the spawn file, so the
 ## tool writes the new position straight into it.
@@ -28,7 +27,7 @@ const TEMPLATE_COLOURS := {
 
 var point: Dictionary = {}
 ## Corners picked so far while the placement tool is capturing this point's water area
-## (world positions), drawn as dots. Not saved.
+## (world positions), drawn as dots.
 var pending_corners: Array = []
 
 const RouteRunner := preload("res://Scripts/Objects_And_Classes/Route_Runner.gd")
@@ -36,10 +35,7 @@ const RouteRunner := preload("res://Scripts/Objects_And_Classes/Route_Runner.gd"
 
 # ── route host (walker template) ──────────────────────────────────────────────
 # A walker's route is drawn on its MARKER with the same keys as an NPC's: the placement
-# tool and its overlay talk to anything with this little API. Positions here are in the
-# marker's parent space, the same space `at` is in. The route lives in the point's
-# `route` block, so editing it edits the working copy of the spawn file directly, and
-# the Pokémon out on the map is handed the new steps at once.
+# tool and its overlay talk to anything with this little API.
 
 var movement_pattern: String:
 	get: return "route" if is_walker() else ""

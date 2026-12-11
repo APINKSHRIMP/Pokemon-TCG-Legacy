@@ -1,13 +1,9 @@
 extends BaseMapScene
 
-## The Fish Shop interior, off the Celeste Harbour road. A mart-shaped room: a counter
-## with a shopkeeper behind it and aquariums along the walls (their fish come from
-## Pokemon/Spawns/Fish_Shop.json -- see the fish_tank spawn template).
+## The Fish Shop interior, off the Celeste Harbour road.
 ##
 ## Who is behind the counter is Olly or Alexander on an 8-day rota that loops with
 ## Celeste Harbour's calendar -- see NPC_and_Opponent_Data/Characters/Fish_Shop.json.
-## What they say is FishShopDialogue. The first visit ever plays Olly's opening scene
-## (FishShopIntroCutscene).
 
 const SCENE_PATH = "res://Scenes/Map_Scenes/Fish_Shop.tscn"
 

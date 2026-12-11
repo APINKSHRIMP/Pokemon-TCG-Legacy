@@ -1,21 +1,15 @@
 extends RefCounted
-## OLD ISSUE 375 — CPU MULTI-TURN PLANNER (lookahead phase 3).
 ##
 ## A fast abstract model of the match (Pokémon, HP, attached Energy types, status, hands, decks, Prizes) that whole turns
 ## are applied to, searched N turns deep: CPU turn → player's best reply → CPU turn → … The plan's FIRST turn steers the
 ## real CPU's choices (Energy target, retreat / stay, Gust target, attack); the existing card logic carries them out.
 ##
-## Knowledge — two CPUs, one switch (CpuWeights.cheat_cards):
-##   FAIR    : knows its own deck CONTENTS (not order, not which are Prizes), its hand, the board, the player's public
-##             cards. Its future draws are averaged over several shuffles of its unseen cards; the player's hand is
-##             unknown apart from the chance they can attach an Energy.
-##   CHEATER : knows both decks' order (next draws), both sides' Prize cards and the player's hand — it plays out what the
-##             player CAN do with the cards they really have.
-## Coin results are never assumed (expected values), unless the separate coin dial is on.
+## Knowledge — two CPUs, one switch (CpuWeights.cheat_cards): FAIR    : knows its own deck CONTENTS (not order, not which
+## are Prizes), its hand, the board, the player's public cards.
 ##
 ## Modelled: draw, evolve, bench, Energy attach, retreat, attack (damage incl. coin maths, Weakness/Resistance, PlusPower,
-## Defender, status, recoil, bench damage), KOs + Prizes + promotion, poison/burn/sleep/paralysis, and the common
-## Base–Gym Trainers. Unmodelled cards are simply not played in the model.
+## Defender, status, recoil, bench damage), KOs + Prizes + promotion, poison/burn/sleep/paralysis, and the common Base–Gym
+## Trainers.
 
 const CpuWeights = preload("res://Scripts/Main_Match_Gameplay_Scripts/CPU_Weights.gd")
 
@@ -57,7 +51,7 @@ func _mon_from_hand(card) -> Dictionary:
 		"energy": [], "status": "", "poison": 0, "defender": 0, "plus": 0, "new": true, "ex": bool(main.is_ex_pokemon(card))}
 
 
-## The current real board as a model state. `cpu_side_draws` / `op_draws`: ordered future draws (known or sampled).
+## The current real board as a model state.
 func snapshot(cheater: bool) -> Dictionary:
 	var me := {"active": _mon_from(main.opponent_active_pokemon) if main.opponent_active_pokemon != null else null,
 		"bench": main.opponent_bench.map(func(c): return _mon_from(c)),
@@ -407,8 +401,7 @@ func _prelude(st: Dictionary, s_key: String) -> void:
 			hand.erase(c)
 
 
-## Every candidate way this side could play its turn: [{"desc": {...}, "state": result}]. The side's own greedy plays
-## (draw, evolve, bench, heal) happen first; the branch is over Energy target × retreat × Gust × attack.
+## Every candidate way this side could play its turn: [{"desc": {...}, "state": result}].
 func gen_turns(st: Dictionary, s_key: String, wide: bool) -> Array:
 	var o_key := "op" if s_key == "me" else "me"
 	var base := copy_state(st)
@@ -619,8 +612,6 @@ func _search(st: Dictionary, ply: int, max_ply: int, beams: Array) -> float:
 
 
 ## The CPU's best plan for THIS turn, looking `turns` full turns ahead (CPU + player each = 1 turn).
-## Returns {"energy": target card_object | "none" | null, "retreat": card_object | "stay" | null,
-##          "gust": card_object | null, "attack": name, "value": v, "ms": time}
 func plan(turns: int) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
 	nodes = 0

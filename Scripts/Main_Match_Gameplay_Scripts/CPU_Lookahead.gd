@@ -1,5 +1,4 @@
 extends RefCounted
-## OLD ISSUE 375 — CPU LOOKAHEAD (phase 1).
 ##
 ## The CPU's priority code scores each option on its own, one move at a time. This module plays out the next EXCHANGE
 ## for an option — my move → the player's best reply → my next turn — and values the result in Prizes, using the same
@@ -64,8 +63,7 @@ func player_energy_next() -> float:
 	return CpuWeights.g("look.player_energy_chance", 0.75) if main.player_hand.size() >= 3 else 0.5
 
 
-## OLD ISSUE 375 FORESIGHT: the cards the player will hold at the start of their next turn (hand + normal turn-start draw).
-## Empty without card foresight. Their coin flips and anything their own searches / shuffles bring are NOT known.
+## Empty without card foresight.
 func player_known_next() -> Array:
 	if not CpuWeights.cheating_cards():
 		return []
@@ -95,8 +93,7 @@ func dmg_as(form, holder, defender, extra: int) -> Dictionary:
 	return best
 
 
-## Chance `foe` KOs `target` (with `target_hp` left) on its next turn. With card foresight this includes evolving
-## `foe` with a card the player holds or is about to draw.
+## Chance `foe` KOs `target` (with `target_hp` left) on its next turn.
 func reply_ko(foe, target, target_hp: int, p_energy: float) -> float:
 	if foe == null or target == null:
 		return 0.0
@@ -190,12 +187,11 @@ func attack_value(attack: Dictionary, me, foe) -> float:
 	if my_hp <= 0:
 		die_a = 1.0
 		die_b = 1.0
-	# OLD ISSUE 375 FORESIGHT: no Bench and nothing to bench next turn — Knocking Out their Active next turn wins the game.
 	if player_out_of_backups():
 		gamma *= CpuWeights.g("look.win_next", 4.0)
-	# ISSUE #333: the Prize taken NOW counts too. Without it a KO-now attack scored 0 here while a
-	# chip attack that only sets up next turn's KO scored pk_next * pv * gamma (+160) -- so "KO
-	# later" outranked "KO now" and the CPU passed up guaranteed Knock Outs.
+	# Without it a KO-now attack scored 0 here while a chip attack that only sets up next turn's KO
+	# scored pk_next * pv * gamma (+160) -- so "KO later" outranked "KO now" and the CPU passed up
+	# guaranteed Knock Outs.
 	var v := pk * foe_prizes * pv \
 		+ (1.0 - pk) * (1.0 - die_a) * pk_next * foe_prizes * pv * gamma \
 		- ((1.0 - pk) * die_a + pk * die_b) * my_prizes * pv
@@ -215,7 +211,6 @@ func active_value(cand, foe, is_current: bool) -> float:
 func exchange(cand, foe, is_current: bool, extra: int) -> float:
 	if cand == null or foe == null:
 		return 0.0
-	# ISSUE #440: a Transform Ditto on either side copies whoever it ends up facing.
 	var real_foe = foe
 	foe = ai._foe_vs(cand, foe)
 	cand = ai._self_vs(cand, real_foe)
@@ -262,8 +257,7 @@ func _attach_left() -> int:
 	return 1 if (not main.opponent_energy_played_this_turn and main.opponent_hand.any(func(c): return c.metadata.get("supertype", "") == "Energy")) else 0
 
 
-## What attaching `energy` to `pokemon` does to the next exchange. On the Active: the exchange with vs without it. On a
-## Benched Pokémon: how much readier it is to take over, weighted by the chance the Active falls this exchange.
+## What attaching `energy` to `pokemon` does to the next exchange.
 func energy_value(pokemon, energy) -> float:
 	var me = main.opponent_active_pokemon
 	var foe = main.player_active_pokemon

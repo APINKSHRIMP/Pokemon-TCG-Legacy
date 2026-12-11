@@ -1,21 +1,15 @@
 class_name PokemonSpawnEditor
 extends CanvasLayer
 
-## In-game form for overworld Pokémon spawns. Debug builds only -- reached from the
-## placement tool, which the DEL debug menu opens: NEW NPC / OPPONENT / POKÉMON ->
-## POKÉMON for a new spawn point, FLYER TABLES for the map's four time-of-day flyer
-## tables, or EDIT CURRENT NPCS -> EDIT NPC (M) on a selected spawn-point marker.
+## In-game form for overworld Pokémon spawns.
 ##
-## Like the character editor it writes nothing itself. Confirm hands a draft back to
-## PlacementTool, which places a new point at the player, lets you grab it, and
-## writes NPC_and_Opponent_Data/Pokemon/Spawns/<Map>.json on Enter.
+## Like the character editor it writes nothing itself.
 ##
 ##   Escape   cancel
 
 signal confirmed(draft: Dictionary)
 signal cancelled
-## Flyer tables only: SAVE. The placement tool writes the file and answers with
-## notify_saved(); the form stays open.
+## Flyer tables only: SAVE.
 signal save_requested(draft: Dictionary)
 
 # ---- tweakables -------------------------------------------------------------
@@ -26,15 +20,14 @@ const TITLE_FONT_SIZE := 28
 const LABEL_WIDTH := 170
 const FORM_MARGIN := 40
 ## The left column only holds a handful of settings; the species table on the right
-## needs the room (a flyer row's second line runs to ~1000px). Together with the gap
-## and the scrollbar they fill the 1840px between the margins.
+## needs the room (a flyer row's second line runs to ~1000px).
 const LEFT_COLUMN_WIDTH := 520
 const RIGHT_COLUMN_WIDTH := 1270
 const COLUMN_GAP := 36
 const ROW_GAP := 6
 const ICON_SIZE := Vector2(40, 40)
 ## A species row is one line: icon, name, Rate, Scale, (flyers: Flock, Speed, Spin,
-## Erratic), REMOVE. Every piece has a fixed width so the columns line up row to row.
+## Erratic), REMOVE.
 const NAME_WIDTH := 150
 const ROW_ITEM_GAP := 8
 ## Width of the Rate (%) box.
@@ -50,11 +43,9 @@ const FLOCK_SPIN_WIDTH := 58
 const SPEED_SPIN_WIDTH := 70
 ## Width of the Scale box on every species row.
 const SCALE_SPIN_WIDTH := 90
-## A FISHING SPOT hangs six more number boxes off the end of the species row, so the
-## whole row -- name, Rate, Scale, all six fight stats and the bin -- has to fit inside
-## RIGHT_COLUMN_WIDTH on ONE line. Everything about a fish row is therefore tighter than
-## the others: shorter captions (FISH_STAT_LABELS), narrower boxes and a smaller gap.
-## _add_fish_controls is measured by probe; go over RIGHT_COLUMN_WIDTH and the bin falls off.
+## A FISHING SPOT hangs six more number boxes off the end of the species row, so the whole row
+## -- name, Rate, Scale, all six fight stats and the bin -- has to fit inside
+## RIGHT_COLUMN_WIDTH on ONE line.
 const FISH_STAT_SPIN_WIDTH := 66
 const FISH_STAT_GAP := 3
 ## Rate and Scale shrink too on a fish row; Scale loses its "x" suffix for the room.
@@ -89,11 +80,10 @@ var _is_new: bool = true
 var _known_additions: Dictionary = {}
 
 var _template: String = DEFAULT_TEMPLATE
-## [{species, percent}] (+ min, max for flyers) of the time of day on screen. This IS
-## the array inside the active tables dictionary, so edits land there directly.
+## [{species, percent}] (+ min, max for flyers) of the time of day on screen.
 var _table: Array = []
 ## Working copies of the four time-of-day tables: the map's flyers, and this point's
-## own. Kept apart so switching template between the two never mixes them.
+## own.
 var _flyer_tables: Dictionary = {}
 ## FISH TANK mode: the one point template with a single table instead of four (an
 ## aquarium indoors has no time of day) and no chance at all -- every row in it is put
@@ -102,9 +92,6 @@ var _flyer_tables: Dictionary = {}
 var _tank_table: Array = []
 var _point_tables: Dictionary = {}
 ## species -> {speed_min, speed_max, scale}: the species-wide settings being edited.
-## Seeded from the registry (and any unsaved edits the placement tool is holding), so a
-## speed set on the Morning table is already there on the Night table. Only the ones
-## that differ from the registry go into the draft.
 var _species_settings: Dictionary = {}
 ## Which time of day's table is on screen.
 var _table_time: String = ""
@@ -145,8 +132,7 @@ var _picker: AssetPickerOverlay = null
 # SETUP
 # ============================================================
 
-## `point` is the spawn point being edited, or {} for a new one. `open_flyers` opens
-## straight onto the map's flyer tables (N -> FLYER TABLES).
+## `point` is the spawn point being edited, or {} for a new one.
 func setup(map_data: String, working_doc: Dictionary, point: Dictionary,
 		known_additions: Dictionary = {}, open_flyers: bool = false,
 		species_settings: Dictionary = {}) -> void:
@@ -256,7 +242,7 @@ func _build() -> void:
 
 	_heading(left, "How often")
 	# Which of the four time-of-day tables the chance, interval and species list below
-	# belong to. Every template has four.
+	# belong to.
 	_time_opt = OptionButton.new()
 	_time_opt.fit_to_longest_item = false
 	_time_opt.add_theme_font_size_override("font_size", FORM_FONT_SIZE)
@@ -299,8 +285,7 @@ func _build() -> void:
 		_axis_opt.set_item_metadata(_axis_opt.item_count - 1, axis)
 	_rows["axis"] = _add_row(left, "Patrol axis", _axis_opt)
 
-	# Skittish only: which ways it is ALLOWED to bolt when the player gets close. Out of
-	# the ticked ones it takes whichever heads away from the player.
+	# Skittish only: which ways it is ALLOWED to bolt when the player gets close.
 	var flee_line := HBoxContainer.new()
 	flee_line.add_theme_constant_override("separation", 12)
 	for direction in OverworldPokemonData.SKITTISH_FLEE_DIRECTIONS:
@@ -318,12 +303,7 @@ func _build() -> void:
 	_into_water.add_theme_font_size_override("font_size", FORM_FONT_SIZE)
 	_rows["into_water"] = _add_row(left, "Jumps into water", _into_water)
 
-	# ANY template: put this point's Pokémon INSIDE the aquarium it stands in. Indoors
-	# nothing has a z_index -- the glass, the sand and the player are all z 0 and the
-	# scene tree's order is the draw order -- so a ticked point is parented one place
-	# before that tank's glass at z 0 instead of over the whole map. Which tank is worked
-	# out from where the point is (OverworldPokemonSpawner._tank_front_at). A fish tank
-	# is always in one, so the box is hidden for that template.
+	# ANY template: put this point's Pokémon INSIDE the aquarium it stands in.
 	_in_tank = CheckBox.new()
 	_in_tank.tooltip_text = "Draw this point's Pokémon behind the glass of the fish tank it stands " \
 			+ "in, instead of over the map -- for putting a bug, an idle Pokémon or a patrol inside " \
@@ -473,7 +453,7 @@ func _option_value(option: OptionButton) -> String:
 
 ## The flyer tables are the map's and a point's tables are its own, so crossing
 ## between flyer and a point template swaps which set is on screen (edits to both are
-## kept). Point template to point template keeps the same tables.
+## kept).
 func _on_template_switched(previous: String) -> void:
 	# Crossing between the map's flyer tables, a point's four time tables and a tank's
 	# single one swaps which table is on screen; the ones left behind keep their edits.
@@ -521,17 +501,15 @@ func _on_template_changed() -> void:
 	_rows["flee"].visible = _template == "skittish"
 	_rows["into_water"].visible = _template == "skittish"
 	# A tank has one table and puts every row of it out: no time of day, no chance.
-	# Any template can be put in a tank; a fish tank is in one by definition.
 	_rows["in_tank"].visible = not is_flyer and not _is_tank() and not is_fishing
 	_rows["time"].visible = not _is_tank()
 	# A cast always hooks exactly one fish, so a fishing spot has no spawn chance: an
-	# empty table just means nothing bites at that time. It keeps the four times.
+	# empty table just means nothing bites at that time.
 	_rows["chance"].visible = not _is_tank() and not is_fishing
 	_rebuild_table()
 
 
-## How many spawn points share the edited point's group, itself included. Confirming
-## rewrites the rules of every one of them (PlacementTool._on_pokemon_editor_confirmed).
+## How many spawn points share the edited point's group, itself included.
 func _group_size() -> int:
 	var group := str(_original.get("group", _original.get("id", "")))
 	var count := 0
@@ -552,19 +530,19 @@ func _tables_for(template: String) -> Dictionary:
 
 
 ## A fish tank: one table, no time of day, no chance -- everything in the table is put
-## out at once. Enough of this form works differently for it to be worth asking.
+## out at once.
 func _is_tank() -> bool:
 	return _template == OverworldPokemonData.TANK_TEMPLATE
 
 
 ## A fishing spot: four time tables of species rows and nothing else -- no chance, no
-## interval, no Pokémon put on the map. Its rows carry the six fight boxes.
+## interval, no Pokémon put on the map.
 func _is_fishing() -> bool:
 	return _template == OverworldPokemonData.FISHING_TEMPLATE
 
 
 ## Flyer and fish tables belong to the map and have nowhere to be placed, so SAVE writes
-## the file straight away and the form stays open. A spawn point is handed to the tool.
+## the file straight away and the form stays open.
 func _saves_in_place() -> bool:
 	return _template == "flyer"
 
@@ -645,8 +623,7 @@ func _all_rows() -> Array:
 	return out
 
 
-## The four tables as the file stores them. `interval` is only kept where the
-## template rolls on a timer.
+## The four tables as the file stores them.
 func _draft_tables() -> Dictionary:
 	var tables := _tables_for(_template)
 	_store_time_table(tables)
@@ -674,8 +651,7 @@ func _draft_tables() -> Dictionary:
 func _template_species() -> Array:
 	var names: Dictionary = {}
 	# A fishing spot has no species of its own in the registry -- nothing is ever written
-	# under it (see _registry_additions). ADD FROM TEMPLATE offers the water Pokémon
-	# instead, which is the list a fish table almost always wants; ADD ANY has the rest.
+	# under it (see _registry_additions).
 	var source := "surfacing" if _is_fishing() else _template
 	for species in OverworldPokemonData.species_for_template(source):
 		names[species] = true
@@ -730,8 +706,7 @@ func _rebuild_table() -> void:
 	for i in _table.size():
 		var entry: Dictionary = _table[i]
 		var species := str(entry.get("species", ""))
-		# One line per species. Every piece before REMOVE has a fixed width, so each
-		# box sits at the same x on every row.
+		# One line per species.
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", FISH_STAT_GAP if is_fishing else ROW_ITEM_GAP)
 
@@ -755,7 +730,7 @@ func _rebuild_table() -> void:
 
 		var rate_box: SpinBox = null
 		if _is_tank():
-			# No rate: a tank puts out every row. The number is how many of them.
+			# No rate: a tank puts out every row.
 			_caption(row, "Count")
 			var count := _spin(1, OverworldPokemonData.TANK_COUNT_LIMIT, 1,
 					float(entry.get("count", OverworldPokemonData.DEFAULT_TANK_COUNT)))
@@ -844,16 +819,13 @@ func _rebuild_table() -> void:
 
 
 ## The fish-only part of a species row, added in place after Scale: one captioned number
-## box per fight stat. Like Scale and a flyer's Speed these write the SPECIES' settings,
-## not the row -- the same fight on every table, map and time of day. Distances and
-## speeds are world pixels: on-screen pixels / 2.5, the overworld's zoom.
+## box per fight stat.
 ##
 ## Ends with the row's AVERAGE Fish Coin reward (coin icon + number), worked out live
-## from the row's Rate and the species' unsaved settings. Returns the Callable that
-## re-prices it; _rebuild_table hooks Rate and Scale to it, this hooks Big and the six.
+## from the row's Rate and the species' unsaved settings.
 func _add_fish_controls(line: HBoxContainer, species: String, entry: Dictionary) -> Callable:
 	var settings := _settings_for(species)
-	# Which of the two silhouette sets it is hooked as. Species-wide like the rest.
+	# Which of the two silhouette sets it is hooked as.
 	var big_box := _flag_box(line, settings, "big", "Big",
 			"Hooks as one of the BIG fish silhouettes instead of the small ones. Same on every table and map.")
 	var boxes: Array = []
@@ -899,8 +871,7 @@ func _add_fish_controls(line: HBoxContainer, species: String, entry: Dictionary)
 	return refresh
 
 
-## Flock size for a flyer row that doesn't have one yet. (Speed, scale, spin and
-## erratic are species-wide -- see _settings_for.)
+## Flock size for a flyer row that doesn't have one yet.
 func _fill_flyer_defaults(entry: Dictionary) -> void:
 	var bird_flock := _template == OverworldPokemonData.BIRD_FLOCK_TEMPLATE
 	var defaults := {
@@ -946,7 +917,7 @@ func _add_flyer_controls(line: HBoxContainer, entry: Dictionary) -> void:
 
 
 ## The species-wide settings for `species`, filled in from the registry the first time
-## it is asked for. The boxes write straight into this dictionary.
+## it is asked for.
 func _settings_for(species: String) -> Dictionary:
 	var settings: Dictionary = _species_settings.get(species, {})
 	var speed_range := OverworldPokemonData.species_speed_range(species)
@@ -998,9 +969,7 @@ func _changed_species_settings() -> Dictionary:
 		for flag in ["spin", "erratic", "bug", "ghost", "big"]:
 			if bool(settings[flag]) != bool(info.get(flag, false)):
 				changes[flag] = bool(settings[flag])
-		# Fishing. Written out whenever the species HAS an entry for them or the box has
-		# been moved off the default, so a fish that was never edited stays absent from
-		# the registry rather than gaining six keys it does not need.
+		# Fishing.
 		var fighting := OverworldPokemonData.fish_stats(str(species))
 		for key in fighting:
 			var now := snappedf(float(settings[key]), 0.1)
@@ -1012,7 +981,7 @@ func _changed_species_settings() -> Dictionary:
 
 
 ## Skittish rows: the species' wandering speed (world px/s), the same on every table and
-## map. Running away is always the fixed, faster-than-the-player FLEE_SPEED.
+## map.
 func _add_wander_control(line: HBoxContainer, species: String) -> void:
 	var settings := _settings_for(species)
 	_caption(line, "Wander")
@@ -1023,9 +992,8 @@ func _add_wander_control(line: HBoxContainer, species: String) -> void:
 	line.add_child(box)
 
 
-## Fish tank rows: the species' cruising speed in the tank (world px/s), the same in
-## every aquarium. Size is the Scale box, also species-wide -- the only thing that differs
-## between two fish of a species is the small size wobble the spawner gives each one.
+## Fish tank rows: the species' cruising speed in the tank (world px/s), the same in every
+## aquarium.
 func _add_tank_control(line: HBoxContainer, species: String) -> void:
 	var settings := _settings_for(species)
 	_caption(line, "Swim")
@@ -1058,8 +1026,7 @@ func _caption(line: HBoxContainer, text: String) -> Label:
 	return label
 
 
-## The ticked "Runs away" directions, in SKITTISH_FLEE_DIRECTIONS order. None ticked is
-## no constraint at all rather than "it cannot run", so it saves all four.
+## The ticked "Runs away" directions, in SKITTISH_FLEE_DIRECTIONS order.
 func _flee_selection() -> Array:
 	var allowed: Array = []
 	for direction in OverworldPokemonData.SKITTISH_FLEE_DIRECTIONS:
@@ -1140,7 +1107,7 @@ func _problems() -> Array:
 				if int(speeds["speed_min"]) > int(speeds["speed_max"]):
 					out.append("%s: %s speed min is bigger than max" % [time_name, bird])
 	# A map with no flyers is fine, and so is a fishing spot nothing bites at yet -- the
-	# water it draws is the useful half. A spawn point that can never spawn is not.
+	# water it draws is the useful half.
 	if not any_rows and not _saves_in_place() and not _is_fishing():
 		out.append("add a Pokémon to at least one time of day")
 	return out
@@ -1179,11 +1146,9 @@ func _revalidate() -> void:
 		_confirm_btn.disabled = not problems.is_empty()
 
 
-## Species in the table that this template doesn't list yet -> [template]. The
-## placement tool appends them to Overworld_Pokemon.json when it saves.
+## Species in the table that this template doesn't list yet -> [template].
 func _registry_additions() -> Dictionary:
-	# A fishing spot writes NONE. A fish table may list any Pokémon at all, and recording
-	# them would put them under the surfacing template -- which would put them in the sea.
+	# A fishing spot writes NONE.
 	if _is_fishing():
 		return {}
 	var known := _template_species()
@@ -1195,8 +1160,7 @@ func _registry_additions() -> Dictionary:
 	return out
 
 
-## A tank's rows as the file stores them: species and count, nothing else. Speed and
-## size belong to the species, so they go to the registry, not onto the point.
+## A tank's rows as the file stores them: species and count, nothing else.
 func _clean_tank_rows() -> Array:
 	var out: Array = []
 	for row in _tank_table:
@@ -1222,8 +1186,7 @@ func _clean_rows(rows: Array) -> Array:
 			clean["min"] = int(row.get("min", OverworldPokemonData.DEFAULT_BIRD_FLOCK_MIN))
 			clean["max"] = int(row.get("max", OverworldPokemonData.DEFAULT_BIRD_FLOCK_MAX))
 		# A fish row is only {species, percent}: the fight numbers are the SPECIES' own
-		# and go to the registry through _changed_species_settings(). Rebuilding the row
-		# from scratch here is what drops any that an older save left on it.
+		# and go to the registry through _changed_species_settings().
 		out.append(clean)
 	return out
 
@@ -1272,8 +1235,7 @@ func _build_draft() -> Dictionary:
 		point["fish_table"] = _clean_tank_rows()
 	else:
 		point["tables"] = tables
-	# Any template may be put inside a tank. A fish tank always is, so it does not carry
-	# the key, and an unticked point leaves it off altogether rather than writing false.
+	# Any template may be put inside a tank.
 	if _in_tank.button_pressed and not _is_tank():
 		point["in_tank"] = true
 	return {
@@ -1323,7 +1285,6 @@ func notify_saved(ok: bool) -> void:
 	_flyer_saved_json = _flyer_json()
 	_close_armed = false
 	# Species added with ADD ANY are in the registry now: drop their "(new to template)".
-	# Before the status line, which the rebuild's revalidate would overwrite.
 	_rebuild_table()
 	_status.text = "Saved to Pokemon/Spawns/%s.json." % _map_data
 	_status.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))

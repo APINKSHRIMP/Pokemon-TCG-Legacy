@@ -1,34 +1,12 @@
 extends RefCounted
-## WORLD TILE FX -- which tiles on each map sheet sway in the wind, ripple like sea, sparkle like
-## a sunny pond or shimmer like windswept grass. Effects are PER TILE (by atlas position), not per
-## layer, so a mixed layer such as "Plants and Trees" still works: only the tagged tiles move.
+## WORLD TILE FX -- which tiles on each map sheet sway in the wind, ripple like sea, sparkle like a
+## sunny pond or shimmer like windswept grass.
 ##
 ## Time_Of_Day_Grade.gd turns each sheet's list into a tiny lookup texture (one pixel per atlas
-## tile) and hands it to World_Time_Grade.gdshader, which does the actual movement. Every number
-## that controls HOW MUCH things move lives in that shader (see its "TWEAKABLE" uniforms).
+## tile) and hands it to World_Time_Grade.gdshader, which does the actual movement.
 ##
-## Adding tiles: find the tile's atlas column/row (Godot's TileSet editor shows it, or count
-## 16px squares in the sheet) and add a line below. Rect = [first col, first row, last col, last row],
-## inclusive.
-##   "canopy"     -- trees. The tree leans smoothly in the wind: the BOTTOM edge of the rect never
-##                   moves and the top moves most, so give the rect the whole tree (trunk included).
-##                   Leaves also get a soft light rustle as gusts pass.
-##   "bend"       -- flowers / bushes / tall grass. Pixels bend inside the tile: the bottom of the
-##                   rect stays put, the top sways. Side-by-side plants can share one rect.
-##   "bend_tiles" -- like "bend" but every tile is its own little plant (a column of different
-##                   flower tiles stacked in the sheet).
-##   "sea"        -- open sea: wave crests roll north, the pattern ripples, sun glints on crests,
-##                   lamp / lighthouse glints at night. Use "sea" only for open-water tiles whose
-##                   edge pixels match every neighbour (the pattern wraps inside the tile), and
-##                   "sea_edge" for anything else (block borders, unchecked sheets).
-##                   Optional 6th/7th numbers: movement amount for that water shade (default 1.0)
-##                   and, for "sea_edge", the amount at the rect's outer rim (faded in over the
-##                   rim tiles) so a lighter shade next door meets it smoothly.
-##   "pond"       -- fresh water: a very faint ripple plus sun glints on the blue pixels only
-##                   (banks are skipped by colour). ("glint" is an old name for the same thing.)
-##   "beach"      -- sand-edge tiles with shallow water painted in: waves run up the sand with a
-##                   foam line and leave it darker and wet as they pull back.
-##   "gust"       -- ground grass: soft bright patches of wind roll across it.
+## Adding tiles: find the tile's atlas column/row (Godot's TileSet editor shows it, or count 16px
+## squares in the sheet) and add a line below.
 ##
 ## Used via preload (no class_name):
 ##   const WorldTileFX = preload("res://Scripts/Global_Scripts/World_Tile_FX.gd")

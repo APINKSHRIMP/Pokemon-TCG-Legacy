@@ -4,9 +4,6 @@ extends Node
 # PACK OPENING MANAGER - Autoload singleton
 # ============================================================
 # Full pack opening animation (split, card flip-through, summary).
-# Called by Pack_Purchase_Script for bought packs and by
-# MapManager for gifted packs. All animation logic lives here
-# so updating the sequence only requires editing this file.
 #
 # Usage:
 #   PackOpeningManager.open_packs(["base1_a", "base5_c"])
@@ -20,7 +17,7 @@ signal all_packs_opened
 
 const CARD_DISPLAY_SIZE  := Vector2(563, 788)
 const PACK_IMAGES_FOLDER := "res://Image_Assets/Packs/"
-const CARDBACK_PATH      := "res://Image_Assets/Sleeves/1_Default_English.png"  # ISSUE #51: was cardback.png which doesn't exist -> null texture crash
+const CARDBACK_PATH      := "res://Image_Assets/Sleeves/1_Default_English.png"
 const CARD_SET_DATA_PATH := "res://Card_Set_Data/"
 
 # The pack sits exactly this many pixels proud of the revealed card on every side, so it fully
@@ -52,28 +49,23 @@ const GOD_PACK_CHANCE    : float = 0.005   # 0.5% per pack once unlocked
 const GOD_PACK_GUARANTEE : int   = 100     # Every Nth pack is guaranteed
 const GOD_PACK_SIZE      : int   = 10      # Cards per god pack
 
-# Weighted packs — the Weighed Pack Seller's discounted stock. Same 10 cards, but the rare
-# slot is another uncommon and none of the bonus rolls apply. See _generate_pack_cards().
+# Weighted packs — the Weighed Pack Seller's discounted stock.
 const WEIGHTED_COMMONS   : int   = 6
 const WEIGHTED_UNCOMMONS : int   = 4
 
-# A GETTER, not a stored resource. Two reasons: an autoload member initialiser
-# runs during autoload construction, before another autoload is safe to reach;
-# and a stored Theme would go stale the moment the player changes theme.
-# load() hits Godot's resource cache, so this is not a per-call disk read.
+# A GETTER, not a stored resource.
 var _theme_kenney : Theme:
 	get: return UIKit.button_theme("secondary")
 
 # ── Session state ──────────────────────────────────────────
 var _is_active           : bool  = false
-# TWEAKABLE: the most cards the end-of-pack summary puts on one row before wrapping.
 const SUMMARY_MAX_PER_ROW := 10
 
 var _pack_queue          : Array = []
 var _intro_fade_duration : float = 0.4
 # Applies to every pack in the current open_packs() call — the shops only ever queue one.
 var _weighted_pack       : bool  = false
-var _pack_total          : int   = 0   # ISSUE #527
+var _pack_total          : int   = 0
 var _pack_number         : int   = 0
 
 # ── Overlay ────────────────────────────────────────────────
@@ -97,7 +89,7 @@ var _active_particles    : CPUParticles2D  = null
 var _stack_rects         : Array           = []
 var _new_card_ids        : Dictionary      = {}
 # Indices into _pack_cards that earned the "Bonus!" flourish: the extra rare slot on a standard
-# pack, or every card of a god pack. Populated by _generate_pack_cards().
+# pack, or every card of a god pack.
 var _bonus_indices       : Dictionary      = {}
 
 
@@ -111,7 +103,7 @@ func open_packs(pack_arts: Array, intro_fade_duration: float = 0.4, weighted: bo
 		return
 	_is_active           = true
 	_pack_queue          = pack_arts.duplicate()
-	_pack_total          = pack_arts.size()   # ISSUE #527
+	_pack_total          = pack_arts.size()
 	_pack_number         = 0
 	_intro_fade_duration = intro_fade_duration
 	_weighted_pack       = weighted
@@ -130,10 +122,9 @@ func is_active() -> bool:
 ## Public because Pack_Purchase_Script tweens its bought pack into exactly this rect before handing
 ## over — matching the start rect here to the shop's end rect is what keeps the handoff snap-free.
 ##
-## 2026-11-12: the pack keeps its art's own aspect (it used to be stretched to the card shape,
-## which widened it). It is as wide as the card + margin, and since pack art is taller than a card,
-## the extra height goes ABOVE the cards: pack bottom lines up with card bottom (+margin), leaving
-## empty pack space over the cards. Pass the pack texture so its exact aspect is used.
+## It is as wide as the card + margin, and since pack art is taller than a card, the extra height
+## goes ABOVE the cards: pack bottom lines up with card bottom (+margin), leaving empty pack space
+## over the cards.
 func get_pack_target_rect(pack_tex: Texture2D = null) -> Rect2:
 	var card_rect : Rect2 = _compute_card_layout()
 	var aspect    : float = DEFAULT_PACK_ASPECT
@@ -153,8 +144,7 @@ func get_pack_target_rect(pack_tex: Texture2D = null) -> Rect2:
 const DEFAULT_PACK_ASPECT : float = 455.0 / 726.0
 
 
-## 2026-11-12: everything from the pack heading to the centre up to the first card flipping face-up
-## runs at this fraction of its base time (0.75 = 25% quicker). Callers' handoff glides use it too.
+## Callers' handoff glides use it too.
 const OPEN_SPEEDUP : float = 0.75
 
 func open_time(base_seconds: float) -> float:
@@ -163,11 +153,10 @@ func open_time(base_seconds: float) -> float:
 
 ## Cardback texture for the reveal: ALWAYS the default back.
 ##
-## ISSUE #207: this used to be the player's equipped sleeve (ISSUE #51), matching
-## the match board. A sleeve is something you put YOUR deck in — the cards coming
-## out of a freshly opened booster are not in it yet, so the pack reveal shows the
-## printed back. _resolve_player_cardback_path() is kept below for the fallback
-## chain's default path and in case a future screen wants the sleeve again.
+## A sleeve is something you put YOUR deck in — the cards coming out of a freshly
+## opened booster are not in it yet, so the pack reveal shows the printed back.
+## _resolve_player_cardback_path() is kept below for the fallback chain's default
+## path and in case a future screen wants the sleeve again.
 func _get_cardback_texture() -> Texture2D:
 	var tex : Texture2D = _load_texture(DEFAULT_CARDBACK_PATH)
 	if tex == null:
@@ -175,12 +164,10 @@ func _get_cardback_texture() -> Texture2D:
 	return tex
 
 
-## ISSUE #207: the printed card back every unopened booster card shows.
 const DEFAULT_CARDBACK_PATH := "res://Image_Assets/Sleeves/1_Default_English.png"
 
 
 ## Centred rect the revealed cards occupy — the cardback aspect fitted inside CARD_DISPLAY_SIZE.
-## Also caches into _actual_card_size / _card_pos for the reveal itself.
 func _compute_card_layout() -> Rect2:
 	var viewport_size : Vector2   = get_viewport().get_visible_rect().size
 	var cardback_tex  : Texture2D = _get_cardback_texture()
@@ -208,7 +195,7 @@ func _input(event: InputEvent) -> void:
 		return
 
 	# Space/Enter/Escape (and pad A/B) all advance, same as a click — the same keys
-	# that step through every other message in the game. Was Space-only.
+	# that step through every other message in the game.
 	if _showing_summary:
 		var is_key   : bool = UIInput.is_advance(event)
 		var is_click : bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
@@ -284,8 +271,7 @@ func _open_next_pack() -> void:
 	_start_pack_opening()
 
 
-## ISSUE #527: "PACK x/TOTAL" chip at the top of the screen while a run of packs is opened (the hard-mode draft
-## opens a stack of them one after another). Not shown for a single pack. Freed with the pack visuals.
+## Not shown for a single pack.
 const PACK_COUNTER_TOP : float = 28.0
 const PACK_COUNTER_FONT_SIZE : int = 30
 
@@ -324,7 +310,7 @@ func _start_pack_opening() -> void:
 
 	# ── Generate and grant the cards up front ──
 	# Hoisted above the animation so the skipped path below grants exactly the same cards as the
-	# animated one. Nothing between here and the reveal depends on the animation having played.
+	# animated one.
 	if GameState.FIXED_PACKS.has(_current_pack_art):
 		_open_fixed_pack(_current_pack_art)
 	else:
@@ -333,10 +319,8 @@ func _start_pack_opening() -> void:
 		_new_card_ids = _save_cards_to_player(pack_id_for_set, _pack_cards)
 	_current_card_index = 0
 
-	# ISSUE #35: Options "Pack Opening Animation Speed" = skip. Go straight from the buy press to the
-	# finished row of cards — no fade-in, no tear, no cardback flip, no clicking through one card at
-	# a time. The overlay is already up (the buy button hid the shop as normal) and a click on the
-	# row dismisses it exactly as it does after the full animation.
+	# Go straight from the buy press to the finished row of cards — no fade-in, no tear, no cardback
+	# flip, no clicking through one card at a time.
 	if GameState.is_pack_skipped():
 		_show_card_summary()
 		return
@@ -539,8 +523,7 @@ func _advance_card_reveal() -> void:
 			new_particles = _start_holo_sparkle(_stack_rects[next_index], _pack_cards[next_index])
 
 	# Fly current card off screen (non-blocking) on a random upward heading with a random spin, so
-	# no two cards leave the same way. The heading is measured from straight up, and the travel
-	# distance is derived from it so the card always clears the top edge regardless of the angle.
+	# no two cards leave the same way.
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_card_draw_sound)
 	var flying_card : TextureRect = _face_card_rect
 	_flying_card_rects.append(flying_card)
@@ -549,9 +532,6 @@ func _advance_card_reveal() -> void:
 	var heading  : float = deg_to_rad(randf_range(-CARD_FLY_ANGLE_MAX_DEG, CARD_FLY_ANGLE_MAX_DEG))
 
 	# Travel only as far as it takes to leave by whichever edge the heading actually reaches first.
-	# Solving for the top edge alone would send a steeply-angled card down a far longer path in the
-	# same time, so the steeper the throw the faster it would appear to move. Measured from the
-	# card's centre, using its half-diagonal as its reach so a spinning corner can never clip back in.
 	var viewport_size : Vector2 = get_viewport().get_visible_rect().size
 	var centre : Vector2 = flying_card.position + _actual_card_size / 2.0
 	var reach  : float   = (_actual_card_size.length() / 2.0) + CARD_FLY_CLEARANCE
@@ -623,8 +603,7 @@ func _show_card_summary() -> void:
 	var card_count         : int     = _pack_cards.size()
 	var gap                : float   = 8.0
 	var horizontal_padding : float   = 40.0
-	# A normal booster is one row of 10. The bigger one-off packs (Olly's bonus packs, up
-	# to 18 cards) wrap onto as many rows as SUMMARY_MAX_PER_ROW needs, evenly filled.
+	# A normal booster is one row of 10.
 	var rows               : int     = int(ceil(float(card_count) / float(SUMMARY_MAX_PER_ROW)))
 	var per_row            : int     = int(ceil(float(card_count) / float(rows)))
 	var available_w        : float   = viewport_size.x - (horizontal_padding * 2.0) - (gap * (per_row - 1))
@@ -678,7 +657,6 @@ func _show_card_summary() -> void:
 # ── Card generation ────────────────────────────────────────
 
 ## A one-off pack with fixed contents (GameState.FIXED_PACKS, keyed by the art id).
-## The cards are looked up in their own sets and saved set by set, in pack order.
 func _open_fixed_pack(art_id: String) -> void:
 	_bonus_indices.clear()
 	_pack_cards = []
@@ -744,10 +722,7 @@ func _generate_pack_cards(set_id: String) -> Array:
 	# packs_opened_total is the lifetime stat the trainer card shows: EVERY pack counts,
 	# weighted ones included.
 	#
-	# packs_opened_standard drives the god pack, and only full-price packs move it. If the
-	# discounted weighted packs counted, a player could walk the odometer up to 99 on cheap
-	# rare-less packs and then buy their guaranteed 100th at full price — the god pack has to
-	# be earned by the packs that could actually have contained it.
+	# packs_opened_standard drives the god pack, and only full-price packs move it.
 	var pack_number: int = int(GameState.progress.get("packs_opened_total", 0)) + 1
 	GameState.progress["packs_opened_total"] = pack_number
 
@@ -761,7 +736,7 @@ func _generate_pack_cards(set_id: String) -> Array:
 
 	# ── Weighted pack ───────────────────────────────────────────
 	# The Weighed Pack Seller's discounted stock: still 10 cards, but the rare slot becomes a
-	# fourth uncommon. No rare, no bonus rare, no god pack — that is what the discount buys.
+	# fourth uncommon.
 	if _weighted_pack:
 		var w_result   : Array      = []
 		var w_used     : Dictionary = {}
@@ -777,20 +752,17 @@ func _generate_pack_cards(set_id: String) -> Array:
 
 	# ── God-pack check ──────────────────────────────────────────
 	# Every Nth standard pack (N = GOD_PACK_GUARANTEE) is a guaranteed god pack; otherwise a
-	# flat GOD_PACK_CHANCE roll per pack. The natural roll does NOT reset the modulo cadence —
-	# pack 100, 200, 300… are always god packs no matter how lucky the player was beforehand.
+	# flat GOD_PACK_CHANCE roll per pack.
 	#
 	# A new-player lockout gates the whole feature: god packs are unavailable for the first
 	# GOD_PACK_UNLOCK_AT packs so beginners don't stumble into one before they understand the
-	# game. The counter still ticks from pack 1, so the first guaranteed god pack still lands
-	# at pack 100 (80 packs after the lockout lifts at pack 20).
+	# game.
 	var god_pack_available: bool = standard_number > GOD_PACK_UNLOCK_AT
 	var is_god_pack: bool = god_pack_available \
 			and ((standard_number % GOD_PACK_GUARANTEE == 0) or (randf() < GOD_PACK_CHANCE))
 
 	if is_god_pack and holo_rares.size() > 0:
 		GameState.bump_counter("god_packs_opened")   # MEDALS: the secret "Super Lucky!" medal
-		print("PACK_OPENING: GOD PACK at standard pack #", standard_number, " (", holo_rares.size(), " unique Rare Holos in set)")
 		var god_result : Array = []
 		var god_used   : Dictionary = {}
 		for _i in range(GOD_PACK_SIZE):
@@ -802,13 +774,7 @@ func _generate_pack_cards(set_id: String) -> Array:
 		return god_result
 
 	# ── Standard pack ───────────────────────────────────────────
-	# ISSUE #197: A PACK IS ALWAYS TEN CARDS.
 	#
-	# The bonus rare used to be an ELEVENTH card bolted onto a full pack, at a 25%
-	# roll. It is half as likely now, and it REPLACES a common rather than adding
-	# to the pack — so a lucky pack is 5 commons, 3 uncommons, the normal rare and
-	# then the bonus rare, in that order, and every pack the player opens has the
-	# same number of cards in it whatever it rolled.
 	var bonus_rare : bool  = randf() < BONUS_RARE_CHANCE and rare_pool.size() > 0
 	var result     : Array = []
 	var used_ids   : Dictionary = {}
@@ -840,10 +806,7 @@ func _generate_pack_cards(set_id: String) -> Array:
 	return result
 
 
-## ISSUE #197: the standard pack's shape, and the bonus-rare roll.
-## Halved from 0.25. The bonus rare no longer makes an 11th card — it takes a
-## common's slot, so PACK_COMMONS drops to 5 on a pack that rolls it and the pack
-## is ten cards either way.
+## Halved from 0.25.
 const BONUS_RARE_CHANCE := 0.125
 const PACK_COMMONS      := 6
 const PACK_UNCOMMONS    := 3
@@ -907,7 +870,7 @@ func _save_cards_to_player(set_id: String, cards: Array) -> Dictionary:
 
 	data["set_unlocked"] = true
 	GameState.invalidate_set_unlocks()   # MEDALS + the one set-unlock check
-	# AUDIT 2026-11-24: safe save - a crash mid-write must not lose the set's collection.
+	# safe save - a crash mid-write must not lose the set's collection.
 	if not GameState.write_text_atomic(json_path, JSON.stringify(data, "\t")):
 		push_error("PackOpeningManager: cannot write " + json_path)
 	return new_card_ids
@@ -1009,15 +972,12 @@ func _get_type_colour(type_name: String) -> Color:
 
 
 # ── Floating labels (NEW! / Bonus!) ───────────────────────
-## 2026-12-05 (user): every floating label is Baloo 2 ExtraBold now (UIKit.float_font).
 func _get_bold_font() -> Font:
 	return UIKit.float_font()
 
 
 # ── NEW label ─────────────────────────────────────────────
-# TWEAKABLE. Rise distance and rise time set the drift SPEED between them (88 / 1.25 = 70 px/sec).
-# To change how long the label lives without changing how fast it drifts, scale RISE_PX and
-# RISE_TIME by the same factor — that ratio is the speed.
+# Rise distance and rise time set the drift SPEED between them (88 / 1.25 = 70 px/sec).
 const NEW_LABEL_RISE_PX   : float   = 88.0
 const NEW_LABEL_RISE_TIME : float   = 1.25
 const NEW_LABEL_FADE_TIME : float   = 0.9
@@ -1058,16 +1018,13 @@ func _show_new_label(card_rect: TextureRect) -> void:
 
 # ── Bonus label ───────────────────────────────────────────
 # Shown on the extra rare a standard pack sometimes rolls (always the last card revealed) and on
-# every card of a god pack. Same drift and fade as the NEW! label, half again the font size, and a
-# rainbow that travels through the word while it rises.
-# TWEAKABLE — RISE_PX / RISE_TIME is the drift speed, as with the NEW! label above.
+# every card of a god pack.
 const BONUS_LABEL_RISE_PX   : float   = 88.0
 const BONUS_LABEL_RISE_TIME : float   = 1.25
 const BONUS_LABEL_FADE_TIME : float   = 0.9
 const BONUS_LABEL_FONT_SIZE : int     = 117               # NEW_LABEL_FONT_SIZE + 50%
 const BONUS_LABEL_OUTLINE   : int     = 10
-# "Bonus!" at 117 measures 555 x 133. RichTextLabel clips to its own rect, unlike Label — at the
-# old 520 width the "!" fell outside the box and was cut off entirely, so keep real headroom here.
+# "Bonus!" at 117 measures 555 x 133.
 const BONUS_LABEL_SIZE      : Vector2 = Vector2(620, 170)
 const BONUS_LABEL_TOP_INSET : float   = 130.0             # Sits below NEW!, so both can show at once
 const BONUS_RAINBOW_FREQ    : float   = 1.0               # Colour cycles per second

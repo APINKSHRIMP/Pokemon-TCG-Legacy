@@ -1,22 +1,14 @@
 extends BaseMapScene
 
 # ============================================================
-# GYM CHALLENGE RECEPTION — interior
-# Reached from Gym Plaza; leads onward to the Gym Challenge Hall.
-# The base class auto-creates the OPPONENTS container at runtime
-# since no such node exists in the .tscn.
+# GYM CHALLENGE RECEPTION — interior Reached from Gym Plaza; leads
+# onward to the Gym Challenge Hall.
 #
-# THE HALL DOOR. Gym Security 1 stands in front of it until the player pays the $100
-# entry at Gym Receptionist 1 (MapManager npc_type "gym_registrar"), which needs the
-# Medal of Elders. The door itself is locked by BaseMapScene._locked_door_text() until
-# then too, so slipping past the guard changes nothing. Paying calls
-# refresh_hall_access(), which walks the guard aside live -- his two spots and lines are
-# the two rules in Gym_Challenge_Reception.json.
+# THE HALL DOOR.
 # ============================================================
 
 const SCENE_PATH = "res://Scenes/Map_Scenes/Gym_Challenge_Reception.tscn"
 const GUARD_NAME := "Gym Security 1"
-## TWEAKABLE: seconds the guard takes to step aside after the player pays.
 const GUARD_STEP_ASIDE_TIME := 0.6
 
 

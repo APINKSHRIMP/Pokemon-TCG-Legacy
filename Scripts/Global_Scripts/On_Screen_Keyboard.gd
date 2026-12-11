@@ -5,7 +5,7 @@ extends CanvasLayer
 # ON-SCREEN KEYBOARD
 # ============================================================
 # The one way text is entered anywhere in the game: trainer name, birthday, deck
-# name, deck rename, card search. Every input device drives the same panel:
+# name, deck rename, card search.
 #
 #   KEYBOARD  type straight onto it - letters, digits, Space, Backspace. Enter is
 #             Done, Escape closes it. Press an ARROW and the selection ring appears
@@ -18,22 +18,12 @@ extends CanvasLayer
 #             X types a space, Y toggles capitals, Start is Done.
 #
 # Usage - a screen calls ONE of these per text field:
-#   OnScreenKeyboard.attach(line_edit, opts)  makes the field open the keyboard when
-#       it is clicked, or pressed with Space / Enter / A while the menu cursor is on
-#       it. The LineEdit itself becomes a display: it no longer takes focus or keys,
-#       a focusable proxy laid over it does (so the D-pad can move off it - a live
-#       LineEdit keeps Left / Right for its caret and traps the cursor).
-#   OnScreenKeyboard.open(line_edit, opts)    opens it straight away (the rename box).
+# OnScreenKeyboard.attach(line_edit, opts)  makes the field open the keyboard when it
+# is clicked, or pressed with Space / Enter / A while the menu cursor is on it.
 #
-# opts (all optional):
-#   "title"    heading over the preview (default: the field's placeholder text)
-#   "mode"     "text" (default) or "date" - a digit pad for DD/MM with the "/" built
-#              in: the player only ever enters four digits.
-#   "submit"   true (default): Done emits the field's text_submitted, exactly like
-#              pressing Enter in a LineEdit did. false: Done just closes.
-#   "replace"  true: the first key pressed replaces the existing text (the rename
-#              box's old select-all behaviour).
-#   "on_done"  Callable run after Done (after text_submitted).
+# opts (all optional): "title"    heading over the preview (default: the field's
+# placeholder text) "mode"     "text" (default) or "date" - a digit pad for DD/MM
+# with the "/" built in: the player only ever enters four digits.
 #
 # While open the text is written into the LineEdit LIVE, and text_changed is emitted
 # for every edit, so screens that react to typing (save button, validity checks)
@@ -65,8 +55,7 @@ const SECTION_GAP     := 16.0
 const DIM_ALPHA       := 0.6      # the screen behind the keyboard
 const CARET_BLINK     := 0.5      # seconds per caret on/off
 
-## Keys, one row per line. A plain string is a 1-unit character key; an
-## [id, units] pair is a wider control key.
+## Keys, one row per line.
 const TEXT_ROWS := [
 	["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
 	["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
@@ -123,7 +112,6 @@ static func attach(field: LineEdit, opts: Dictionary = {}) -> Control:
 	field.virtual_keyboard_enabled = false
 	# A non-editable LineEdit draws in its dimmed "uneditable" colour - it is only
 	# non-editable because the keyboard does the editing, so keep the real colour.
-	# Deferred: screens often style the field (font_color) AFTER attaching it.
 	var sync_colour := func() -> void:
 		if is_instance_valid(field):
 			field.add_theme_color_override("font_uneditable_color", field.get_theme_color("font_color"))
@@ -424,7 +412,7 @@ func _process(delta: float) -> void:
 	_refresh_hint()
 
 
-## Pad: always. Keyboard: after an arrow press, until a letter is typed. Mouse: never.
+## Pad: always. Mouse: never.
 func _ring_showing() -> bool:
 	var dev: Node = get_tree().root.get_node_or_null("/root/InputDevice")
 	if dev == null:
@@ -437,7 +425,6 @@ func _ring_showing() -> bool:
 func _move(dir: Vector2i) -> void:
 	if _rows.is_empty():
 		return
-	# ISSUE #458: moving the key cursor is the menus' soft blip, not the high click.
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 	if dir.x != 0:
 		var n: int = (_rows[_row] as Array).size()

@@ -1,10 +1,7 @@
 extends Node
-## CPU v2 (2026-11-14) SCENARIO TESTS: hand-built boards from the user's examples, checking what the CPU decides.
-## Run (project folder, Git Bash):
-##   "C:/Godot/Godot_v4.6.1-stable_win64_console.exe" --headless --path . res://Scenes/Autotest/CPU_Scenarios.tscn
-## Prints PASS / FAIL per scenario and a summary line "SCENARIOS: n passed, m failed". The match scene is never
-## opened: Main's script is loaded onto a bare Control (out of the tree, so _ready never runs) with its helper nodes,
-## and only the CPU's synchronous scorers are called. Foresight is ON here unless --fair is passed (the game default is off).
+## Run (project folder, Git Bash): "C:/Godot/Godot_v4.6.1-stable_win64_console.exe" --headless --path .
+## res://Scenes/Autotest/CPU_Scenarios.tscn Prints PASS / FAIL per scenario and a summary line "SCENARIOS: n passed, m
+## failed".
 
 const MAIN := "res://Scripts/Main_Match_Gameplay_Scripts/Main_Match_Core_Gameplay_Script.gd"
 const HELPERS := {
@@ -15,7 +12,7 @@ const HELPERS := {
 	"special_energy_effects": "res://Scripts/Main_Match_Gameplay_Scripts/Special_Energy_Effects.gd",
 	"card_ops": "res://Scripts/Main_Match_Gameplay_Scripts/Card_Ops.gd",
 	"match_effects": "res://Scripts/Main_Match_Gameplay_Scripts/Match_Effects.gd",
-	"tutorial": "res://Scripts/Main_Match_Gameplay_Scripts/Tutorial_Director.gd",   # 2026-11-24: read by cpu_phase_attack (dry_attack)
+	"tutorial": "res://Scripts/Main_Match_Gameplay_Scripts/Tutorial_Director.gd",
 }
 const CpuWeights = preload("res://Scripts/Main_Match_Gameplay_Scripts/CPU_Weights.gd")
 
@@ -442,7 +439,6 @@ func sc_no_energy_on_clefairy_doll() -> void:
 	var dead: bool = ai._cpu_energy_dead_target(doll, m.opponent_hand[0])
 	check("Clefairy Doll is never an Energy target", dead, "dead %s" % dead)
 
-# ── AUDIT 2026-11-16 ─────────────────────────────────────────────────────────────────────────────────────────────────
 func sc_power_saver_still_takes_energy() -> void:
 	var g := cpu_active(mon("ex4-9"))   # Team Magma's Groudon: Power Saver locks its attacks for now
 	foe(mon("base1-61"))
@@ -480,7 +476,6 @@ func sc_cs_waits_for_attach() -> void:
 	var s: float = ai.cpu_score_trainer_for_play(find(m.opponent_hand, "Computer Search"))
 	check("CS + 3 Energy, Energy not attached yet -> waits for the attach", s <= ai.CPU_TRAINER_PLAY_THRESHOLD, "score %d" % s)
 
-# ---- 2026-11-21 SELF-KO RULES (CPU_AI.self_ko_verdict, the user's soft rules) ----
 func _verdict(attack_name: String, attack_kos: bool, other_ko: bool, doomed: bool = false) -> Dictionary:
 	var me = m.opponent_active_pokemon
 	var atk: Dictionary = {}
@@ -606,7 +601,6 @@ func sc_selfko_overkill_rule() -> void:
 	var big2: Dictionary = ai._self_ko_big_target(m.opponent_active_pokemon, m.player_active_pokemon, 40, 10)
 	check("a 40-damage self-KO on the same 30 HP Pokemon -> big (our 10-damage chip needs 3 turns)", bool(big2["big"]), str(big2))
 
-# ---- 2026-11-21 BABY POKÉMON EVOLUTION (Neo rule) ----
 func sc_baby_can_evolve_from() -> void:
 	var pichu := mon("neo1-12")
 	var tyrogue := mon("neo2-66")
@@ -627,7 +621,6 @@ func sc_baby_cpu_evolves_pichu() -> void:
 	pichu.placed_on_field_this_turn = true
 	check("...but not onto a Pichu put into play this turn", m.get_valid_evolution_targets(pk[0], true).is_empty())
 
-# ---- 2026-11-21 DOUBLE DISCARD (Continuous Fireball after Energy Drain) ----
 func sc_energy_never_discarded_twice() -> void:
 	var p := cpu_active(mon("base1-4", ["base1-98", "base1-98", "base1-98"]))   # Charizard, 3 Fire
 	foe(mon("base1-58"))
@@ -637,7 +630,6 @@ func sc_energy_never_discarded_twice() -> void:
 	var n: int = m.opponent_discard_pile.count(e)
 	check("An Energy discarded twice lands in the discard pile once", n == 1 and p.attached_energies.size() == 2, "in pile %d, attached %d" % [n, p.attached_energies.size()])
 
-# ---- 2026-11-23 deck test: Pokémon Flute bait + Sabrina's Gaze on a dead hand ----
 func _flute_board() -> void:
 	cpu_active(mon("base1-20", ["base1-100", "base1-100"]))      # Electabuzz, Thunderpunch 30+ ready
 	foe(mon("base1-8"))                                           # Machamp 100 HP: no KO on the Active
@@ -686,7 +678,7 @@ func sc_gaze_held_on_live_hand() -> void:
 	var s: float = ai.cpu_score_trainer_for_play(find(m.opponent_hand, "Sabrina's Gaze"))
 	check("Sabrina's Gaze on a hand that can all be played -> held", s <= ai.CPU_TRAINER_PLAY_THRESHOLD, "score %d" % s)
 
-# ── 2026-11-24 match-log check: when a free attack already KOs, don't pay Energy for overkill ─────────────────────────
+# ── match-log check: when a free attack already KOs, don't pay Energy for overkill ─────────────────────────
 ## The real attack scorer, dry run: the name of the attack the CPU would use ("" = none).
 func dry_attack() -> String:
 	ai.attack_dry_run = true
@@ -710,14 +702,14 @@ func sc_ko_fire_punch_over_flamethrower() -> void:
 	var a := dry_attack()
 	check("Both KO, Flamethrower discards -> Fire Punch", a == "Fire Punch", a)
 
-# ── 2026-11-24 audit: a Pokémon played from the hand is a fresh card (ISSUE #404 class) ────────────────────────────────
+# ── audit: a Pokémon played from the hand is a fresh card class) ────────────────────────────────
 func sc_fresh_from_hand_resets_damage() -> void:
 	var k := c("base1-58")                  # Pikachu 40 HP, carrying 30 stale damage from an earlier stint in play
 	k.current_hp = 10
 	m._fresh_from_hand(k)
 	check("A damaged card from the hand arrives at full HP", k.current_hp == k.get_max_hp(), "%d/%d" % [k.current_hp, k.get_max_hp()])
 
-# ── ISSUE #557: 0 damage after everything AND no effect that would land = don't attack ────────────────────────────────
+# ── 0 damage after everything AND no effect that would land = don't attack ────────────────────────────────
 func sc_useless_attack_skipped() -> void:
 	cpu_active(mon("base1-47", ["base1-97"]))   # Diglett, 1 Fighting: Dig 10
 	cpu_bench(mon("base1-46"))
@@ -745,7 +737,7 @@ func sc_useless_attack_skipped() -> void:
 	a = dry_attack()
 	check("Spit Poison on an already Poisoned Pikachu (0 damage, nothing new) -> no attack", a == "", a)
 
-# ── ISSUE #558: Baltoy (Psychic) into Latias δ's -30 Psychic Resistance only scratches it on 2 heads -> walled ──────────
+# ── Baltoy (Psychic) into Latias δ's -30 Psychic Resistance only scratches it on 2 heads -> walled ──────────
 func sc_baltoy_walled_by_latias() -> void:
 	cpu_active(mon("ex13-59", ["ex13-109", "ex13-107"]))   # Baltoy: Ram 10, Doubleslap 20x2 coins (Psychic + Water)
 	var odd := cpu_bench(mon("ex13-73", ["ex13-109"]))       # Oddish δ: Tackle 10 (Colorless)
@@ -753,13 +745,13 @@ func sc_baltoy_walled_by_latias() -> void:
 	var t = ai._cpu_walled_retreat_target()
 	check("Baltoy walled by Latias δ -> retreats into Oddish δ", t == odd, str(t.metadata.get("name", "") if t != null else "none"))
 
-# ── ISSUE #543: δ isn't part of the name for evolving ────────────────────────────────────────────────────────────────
+# ── δ isn't part of the name for evolving ────────────────────────────────────────────────────────────────
 func sc_delta_evolves_from_delta() -> void:
 	var oddish_d := c("ex13-73")
 	var ok: bool = m.can_evolve_from(c("ex13-42"), oddish_d)
 	check("Gloom δ (Evolves from Oddish) can go on Oddish δ", ok, str(ok))
 
-# ── ISSUE #528: the Pokémon promoted after a KO is not one the CPU would Switch straight back out ──────────────────────
+# ── the Pokémon promoted after a KO is not one the CPU would Switch straight back out ──────────────────────
 func sc_promote_not_switched_out() -> void:
 	cpu_bench(mon("base2-5", ["base1-97"]))                  # Kangaskhan, 1 Energy: Fetch only
 	var chan := cpu_bench(mon("base1-7", ["base1-97"]))      # Hitmonchan, 1 Fighting: Jab 20
@@ -770,7 +762,7 @@ func sc_promote_not_switched_out() -> void:
 	check("Promoted Pokémon would not be swapped out next turn", again == null or again == pick, "%s -> %s" % [pick.metadata.get("name", ""), again.metadata.get("name", "") if again != null else "stay"])
 	check("...and it's Hitmonchan", pick == chan, pick.metadata.get("name", ""))
 
-# ── ISSUE #539: Switch waits while the Active can evolve from the hand ───────────────────────────────────────────────
+# ── Switch waits while the Active can evolve from the hand ───────────────────────────────────────────────
 func sc_evolve_before_switch() -> void:
 	cpu_active(mon("base1-42", ["base1-102", "base1-102"]))    # Wartortle
 	cpu_bench(mon("base1-7", ["base1-97"]))
@@ -780,7 +772,7 @@ func sc_evolve_before_switch() -> void:
 	check("Wartortle with Blastoise in hand -> evolve first", ai._cpu_active_evolves_from_hand(), "")
 	check("...so Switch scores 0 now", ai._cpu_score_switch() <= 0.0, str(ai._cpu_score_switch()))
 
-# ── ISSUE #540: a 3-Energy retreat isn't paid while the Active hits hard right now ──────────────────────────────────
+# ── a 3-Energy retreat isn't paid while the Active hits hard right now ──────────────────────────────────
 func sc_heavy_retreat_kept_in() -> void:
 	cpu_active(mon("base1-2", ["base1-102", "base1-102", "base1-102"], 40))   # Blastoise 60/100, 3 Water, retreat 3
 	cpu_bench(mon("base1-63", ["base1-102"]))
@@ -788,7 +780,7 @@ func sc_heavy_retreat_kept_in() -> void:
 	var ok: bool = ai.is_retreat_cost_worthwhile(ai.build_cpu_evaluation())
 	check("Blastoise (Hydro Pump 40) into a 60 HP Gyarados -> doesn't pay 3 Energy to retreat", not ok, str(ok))
 
-# ── ISSUE #532: Energy-starved Active + next card not an Energy -> Professor Oak even with Stage 2s held ─────────────
+# ── Energy-starved Active + next card not an Energy -> Professor Oak even with Stage 2s held ─────────────
 func sc_oak_when_energy_starved() -> void:
 	cpu_active(mon("base1-52"))                                  # Machop, no Energy
 	foe(mon("base1-58", ["base1-100"]))
@@ -804,7 +796,7 @@ func sc_oak_when_energy_starved() -> void:
 	ai.cpu_trainer_phase = "mid"
 	check("...but not when the next card is an Energy", not ai._cpu_energy_starved(), "")
 
-# ── ISSUE #555: Energy Search is played on sight unless the deck is thin ─────────────────────────────────────────────
+# ── Energy Search is played on sight unless the deck is thin ─────────────────────────────────────────────
 func sc_energy_search_rule() -> void:
 	cpu_active(mon("base1-58", ["base1-100"]))                  # Pikachu, ready (Gnaw)
 	foe(mon("base1-63"))
@@ -815,7 +807,7 @@ func sc_energy_search_rule() -> void:
 	var s2: float = ai._cpu_score_energy_fetch(1, false)
 	check("Energy Search: big deck -> play, thin deck & not needed -> hold", s1 > ai.CPU_TRAINER_PLAY_THRESHOLD and s2 < 0.0, "%d / %d" % [s1, s2])
 
-# ── ISSUE #550: a Berry (Pokémon Tool) can be dropped straight onto a full-HP Pokémon ────────────────────────────────
+# ── a Berry (Pokémon Tool) can be dropped straight onto a full-HP Pokémon ────────────────────────────────
 func sc_berry_drop_on_full_hp() -> void:
 	var pika := foe(mon("base1-58"))                             # full HP
 	var hd = m.hand_drag
@@ -825,7 +817,7 @@ func sc_berry_drop_on_full_hp() -> void:
 	check("Berry may be dropped on a full-HP Pikachu", hd.trainer_drop_ok(c("neo1-99"), pika), "")
 	check("...Potion still may not", not hd.trainer_drop_ok(c("base1-94"), pika), "")
 
-# ── ISSUE #548: effect-granted HP is counted and drawn in its own tint ──────────────────────────────────────────────
+# ── effect-granted HP is counted and drawn in its own tint ──────────────────────────────────────────────
 func sc_bonus_hp_blocks() -> void:
 	var p := foe(mon("base1-58"))                                # Pikachu 40
 	p.max_hp_override = 60
@@ -836,7 +828,7 @@ func sc_bonus_hp_blocks() -> void:
 	check("...bonus fill differs from base fill", UIKit.hp_block_colour(5, 6, false, 2) != UIKit.hp_block_colour(0, 6, false, 2), "")
 	row.free()
 
-# ── ISSUE #542: a once-a-turn Power already used greys out; an any-number-of-times Power doesn't ─────────────────────
+# ── a once-a-turn Power already used greys out; an any-number-of-times Power doesn't ─────────────────────
 func sc_used_power_greys_out() -> void:
 	var veno := foe(mon("base2-13"))                             # Venomoth - Shift, once during your turn
 	var shift: Dictionary = veno.metadata.get("abilities", [])[0]
@@ -848,7 +840,7 @@ func sc_used_power_greys_out() -> void:
 	var rd: Dictionary = blas.metadata.get("abilities", [])[0]
 	check("...Rain Dance stays usable", m.powers_and_bodies.is_power_usable(blas, rd), "")
 
-# ── ISSUE #556: the CPU picks first or second when it wins the opening toss ──────────────────────────────────────────
+# ── the CPU picks first or second when it wins the opening toss ──────────────────────────────────────────
 func sc_cpu_first_or_second() -> void:
 	cpu_active(mon("base1-52"))                                  # Machop: Low Kick 20 for one Energy (x2 into Pikachu)
 	foe(mon("base1-58"))
@@ -863,7 +855,7 @@ func sc_cpu_first_or_second() -> void:
 	hand(["base1-75", "base1-75"])                               # two Lass
 	check("...two Lass in hand -> go FIRST to disrupt", ai.cpu_choose_go_first(), "")
 
-# ── ISSUE #564: Professor Elm's Training Method fetches the missing middle stage ──────────────────────────────────────
+# ── Professor Elm's Training Method fetches the missing middle stage ──────────────────────────────────────
 func sc_elm_fetches_middle_stage() -> void:
 	cpu_active(mon("neo1-81", ["base1-102"]))                    # Totodile
 	cpu_bench(mon("neo1-80"))                                    # Totodile
@@ -874,7 +866,7 @@ func sc_elm_fetches_middle_stage() -> void:
 	var s: float = ai.cpu_score_trainer_for_play(find(m.opponent_hand, "Professor Elm's Training Method"))
 	check("Totodile + Feraligatr in hand, Croconaw in deck -> Elm played", s > ai.CPU_TRAINER_PLAY_THRESHOLD, "score %d" % s)
 
-# ── ISSUE #564 (the reported board): δ line - Totodile δ in play, Feraligatr δ in hand, Croconaw δ in the deck ─────────
+# ── (the reported board): δ line - Totodile δ in play, Feraligatr δ in hand, Croconaw δ in the deck ─────────
 func sc_elm_fetches_delta_middle_stage() -> void:
 	cpu_active(mon("ex15-67", ["base1-102"]))                    # Totodile δ
 	foe(mon("base1-58"))
@@ -884,7 +876,7 @@ func sc_elm_fetches_delta_middle_stage() -> void:
 	var s: float = ai.cpu_score_trainer_for_play(find(m.opponent_hand, "Professor Elm's Training Method"))
 	check("Totodile δ + Feraligatr δ, Croconaw δ in deck -> Elm played", s > ai.CPU_TRAINER_PLAY_THRESHOLD, "score %d" % s)
 
-# ── ISSUE #560: Buffer Piece only when the hit is over 20 and survivable after -20, or when it stops a Knock Out ───────
+# ── Buffer Piece only when the hit is over 20 and survivable after -20, or when it stops a Knock Out ───────
 func sc_buffer_piece_rule() -> void:
 	cpu_active(mon("base1-63"))                                  # Squirtle 40 (no Fighting Weakness)
 	foe(mon("base1-52"))                                         # Machop: Low Kick 20 at most
@@ -898,7 +890,7 @@ func sc_buffer_piece_rule() -> void:
 	foe(mon("base1-58", ["base1-100"]))
 	check("...30 into 20 HP: -20 stops the Knock Out -> played", ai._cpu_score_buffer_piece() >= 90.0, str(ai._cpu_score_buffer_piece()))
 
-# ── ISSUE #563: moving a damage counter moves DAMAGE: the source heals 10, the destination takes 10, nothing invented ──
+# ── moving a damage counter moves DAMAGE: the source heals 10, the destination takes 10, nothing invented ──
 func sc_move_damage_counter() -> void:
 	var ralts := cpu_active(mon("ex15-61", [], 20))              # Ralts δ 30/50
 	var seadra := foe(mon("ex15-22"))                            # Seadra δ 70/70
@@ -914,7 +906,7 @@ func foe_bench(p: card_object) -> card_object:
 	m.player_bench.append(p)
 	return p
 
-# ── ISSUE #572 / #575: a sure hit or a sure Special Condition beats a coin-flip Paralysis ────────────────────────────
+# ── a sure hit or a sure Special Condition beats a coin-flip Paralysis ────────────────────────────
 func sc_sure_damage_over_flip_paralysis() -> void:
 	cpu_active(mon("ex13-70", ["ex13-106", "ex13-106"], 20))   # Mankey δ 30/50: Paralyzing Gaze (flip) / Low Kick 20
 	cpu_bench(mon("ex13-55"))
@@ -932,7 +924,7 @@ func sc_sure_poison_over_flip_paralysis() -> void:
 	var a := dry_attack()
 	check("Gastly vs Weepinbell 70/70 -> Smog (sure Poison) over Lick (flip Paralysis)", a == "Smog", a)
 
-# ── ISSUE #573: don't flee a threat when this turn's Energy unlocks a sure Knock Out ─────────────────────────────────
+# ── don't flee a threat when this turn's Energy unlocks a sure Knock Out ─────────────────────────────────
 func sc_attach_unlocks_ko_no_retreat() -> void:
 	cpu_active(mon("ex13-55", ["ex13-110", "ex13-106"], 40))   # Whiscash 40/80: Earthquake 60 needs F+C+C
 	cpu_bench(mon("ex13-75"))
@@ -944,7 +936,7 @@ func sc_attach_unlocks_ko_no_retreat() -> void:
 	var go: bool = ai.evaluate_retreat_reasons(ev) and ai.is_retreat_cost_worthwhile(ev)
 	check("Whiscash + Fire in hand -> Earthquake KOs Baltoy, so no retreat", not go, str(go))
 
-# ── ISSUE #581: don't pay the only Energy to retreat into a Pokémon that can't attack, from a threat that may not land ──
+# ── don't pay the only Energy to retreat into a Pokémon that can't attack, from a threat that may not land ──
 func sc_no_retreat_into_idle_bench() -> void:
 	cpu_active(mon("ex10-74", ["ex9-101"]))                    # Snubbull: Lick 10 + flip Paralysis
 	cpu_bench(mon("ex10-74", ["ex9-101"]))
@@ -956,7 +948,7 @@ func sc_no_retreat_into_idle_bench() -> void:
 	var go: bool = ai.evaluate_retreat_reasons(ev) and ai.is_retreat_cost_worthwhile(ev)
 	check("Snubbull (Lick) stays rather than paying its Energy for an Energy-less Spinarak", not go, str(go))
 
-# ── ISSUE #574: promote the Pokémon a Potion in hand saves from the Knock Out ────────────────────────────────────────
+# ── promote the Pokémon a Potion in hand saves from the Knock Out ────────────────────────────────────────
 func sc_promote_potion_saved() -> void:
 	var skitty := cpu_bench(mon("ex12-64", [], 20))            # Skitty 30/50
 	cpu_bench(mon("ex12-52", ["ex9-105"]))                     # Gastly 40/40
@@ -966,7 +958,7 @@ func sc_promote_potion_saved() -> void:
 	var pick = ai.pick_best_bench_replacement(m.opponent_bench, m.player_active_pokemon, ai.build_cpu_evaluation())
 	check("Gastly 40/40 or Skitty 30/50 + Potion vs Vine Whip 40 -> Skitty", pick == skitty, nm(pick))
 
-# ── ISSUE #576: Potion the Benched Pokémon that's next in line (doomed Active) or in range of Bench damage ──────────────
+# ── Potion the Benched Pokémon that's next in line (doomed Active) or in range of Bench damage ──────────────
 func sc_potion_next_in_line() -> void:
 	cpu_active(mon("ex12-52", ["ex9-105"]))                    # Gastly 40/40: Vine Whip 40 KOs it
 	var skitty := cpu_bench(mon("ex12-64", ["ex9-103"], 20))   # Skitty 30/50 comes up next
@@ -991,7 +983,6 @@ func sc_potion_next_in_line() -> void:
 	s = ai.cpu_score_trainer_for_play(find(m.opponent_hand, "Potion"))
 	check("...no Bench damage and a safe Active -> Potion still held", s <= ai.CPU_TRAINER_PLAY_THRESHOLD, "score %d" % s)
 
-# ISSUE #581 as played: the lookahead picked Spinarak (no Energy, none in hand) over staying with Snubbull's Lick
 func sc_lookahead_retreat_veto_581() -> void:
 	var saved_fs: float = CpuWeights.cheat_cards
 	CpuWeights.cheat_cards = 0.0   # the game's setting: no foresight (with it, the player's held Fighting makes the KO certain)
@@ -1013,8 +1004,6 @@ func sc_lookahead_retreat_veto_581() -> void:
 	CpuWeights.cheat_cards = saved_fs
 
 
-# ═══ QA retest 2026-12-07: CPU rows proven headless ════════════════════════════════════════════════════════════════════
-# ISSUE #398: hand-replacing draws (Oak) wait until the hand is used, not first thing.
 func sc_qa398_oak_held_early() -> void:
 	cpu_active(mon("base1-46", ["base1-98"]))
 	foe(mon("base1-52", ["base1-97"]))
@@ -1024,7 +1013,6 @@ func sc_qa398_oak_held_early() -> void:
 	var s: float = ai.cpu_score_trainer_for_play(find(m.opponent_hand, "Professor Oak"))
 	check("#398 Oak with Energy + a Basic still to play, early phase -> held", s <= ai.CPU_TRAINER_PLAY_THRESHOLD, "score %d" % s)
 
-# ISSUE #413: PlusPower waits for the late phase (after evolving / Energy / retreat).
 func sc_qa413_pluspower_late_only() -> void:
 	cpu_active(mon("base1-46", ["base1-98", "base1-97"]))
 	foe(mon("base1-52", ["base1-97"], 10))   # Machop 40 HP, Ember 30 -> PlusPower makes the KO
@@ -1037,7 +1025,6 @@ func sc_qa413_pluspower_late_only() -> void:
 	var late: float = ai.cpu_score_trainer_for_play(pp)
 	check("#413 PlusPower held early, played late", early <= ai.CPU_TRAINER_PLAY_THRESHOLD and late > ai.CPU_TRAINER_PLAY_THRESHOLD, "early %d late %d" % [early, late])
 
-# ISSUE #400: a type 'surplus' must keep every usable attack usable (Colorless part counted).
 func sc_qa400_type_surplus_keeps_attack() -> void:
 	var two := cpu_active(mon("base1-46", ["base1-98", "base1-98"]))   # Ember [R][C] paid by 2 Fire
 	foe(mon("base1-52"))
@@ -1048,7 +1035,6 @@ func sc_qa400_type_surplus_keeps_attack() -> void:
 	var s3: int = m.powers_and_bodies._cpu_type_surplus(three, "Fire")
 	check("#400 Charmander 2 Fire -> 0 spare (Ember needs both); 3 Fire -> 1 spare", s2 == 0 and s3 == 1, "2F=%d 3F=%d" % [s2, s3])
 
-# ISSUE #402: Potion / Full Heal Energy aren't attached when nothing needs them and a useful basic is held.
 func sc_qa402_utility_energy_vs_basic() -> void:
 	cpu_active(mon("base1-46"))
 	foe(mon("base1-52"))
@@ -1063,9 +1049,9 @@ func sc_qa402_utility_energy_vs_basic() -> void:
 	var b2 := best_attach()
 	check("#402 undamaged, no status, Fire in hand -> Fire over Potion Energy and over Full Heal Energy", nm(b["energy"]) == "Fire Energy" and nm(b2["energy"]) == "Fire Energy", "%s / %s" % [nm(b["energy"]), nm(b2["energy"])])
 
-# ISSUE #411: Mewtwo walled by Mr. Mime's Invisible Wall retreats into something that can do damage.
+# Mime's Invisible Wall retreats into something that can do damage.
 func sc_qa411_walled_retreats() -> void:
-	cpu_active(mon("basep-3", ["base1-101", "base1-101"]))   # Psyburn 40 -> 0 through Invisible Wall
+	cpu_active(mon("basep-3", ["base1-101", "base1-101"]))
 	var pika := cpu_bench(mon("base1-58", ["base1-100"]))     # Gnaw 10 gets through
 	foe(mon("base2-6", ["base1-101"]))
 	hand([])
@@ -1075,7 +1061,6 @@ func sc_qa411_walled_retreats() -> void:
 	var go: bool = ai.evaluate_retreat_reasons(ev) and ai.is_retreat_cost_worthwhile(ev)
 	check("#411 walled Mewtwo -> retreat into Pikachu", tgt == pika and go, "target %s, retreat %s" % [nm(tgt), go])
 
-# ISSUE #455: Lure only when the Benched Pokemon is a better target.
 func sc_qa455_lure_only_when_better() -> void:
 	# Lure does no damage, so a Bench Pokemon is only a better Defending Pokemon if it gets stranded there
 	# (can't attack, costly to retreat) while the current one is a live attacker - or the reverse = pointless.
@@ -1090,7 +1075,6 @@ func sc_qa455_lure_only_when_better() -> void:
 	var good: float = ai.cpu_gust_gain(nine, 0)
 	check("#455 Lure gain: stranded foe already Active -> <= min (skip); stranded foe on the Bench -> > min (use)", bad <= ai.GUST_MIN_GAIN and good > ai.GUST_MIN_GAIN, "bad %.0f good %.0f" % [bad, good])
 
-# ISSUE #486: Energy Retrieval for one unneeded Energy while holding one we need -> held.
 func sc_qa486_energy_retrieval_trade() -> void:
 	cpu_active(mon("base1-46", ["base1-98"]))   # Charmander needs 1 more for Ember
 	foe(mon("base1-52"))
@@ -1100,7 +1084,6 @@ func sc_qa486_energy_retrieval_trade() -> void:
 	var s: float = ai.cpu_score_trainer_for_play(find(m.opponent_hand, "Energy Retrieval"))
 	check("#486 ER: discard the Fire we need for one Grass we don't -> held", s <= ai.CPU_TRAINER_PLAY_THRESHOLD, "score %d" % s)
 
-# ISSUE #506: Team Magma Belt is worthless on a Pokemon with no Evolution in the deck.
 func sc_qa506_belt_needs_evolution() -> void:
 	cpu_active(mon("ex4-9", ["base1-98"]))       # Team Magma's Groudon - never evolves
 	foe(mon("base1-52"))
@@ -1116,7 +1099,6 @@ func sc_qa506_belt_needs_evolution() -> void:
 	var some: float = ai._cpu_score_ex4_belt("Team Magma")
 	check("#506 Belt: only Groudon -> not played; Numel + Camerupt in deck -> playable", none <= ai.CPU_TRAINER_PLAY_THRESHOLD and some > ai.CPU_TRAINER_PLAY_THRESHOLD, "groudon %d numel %d" % [none, some])
 
-# ISSUE #508: Steven's Advice for 1-2 cards is held unless losing / empty hand / KO risk.
 func sc_qa508_steven_held() -> void:
 	cpu_active(mon("base1-46", ["base1-98"]))
 	foe(mon("base1-52"))                          # 1 Pokemon -> draws 1
@@ -1134,7 +1116,6 @@ func sc_qa508_steven_held() -> void:
 	var s2: float = ai.cpu_score_trainer_for_play(find(m.opponent_hand, "Steven's Advice"))
 	check("#508 Steven for 1 card early -> held; for 2 while 3 Prizes behind -> played", s1 <= ai.CPU_TRAINER_PLAY_THRESHOLD and s2 > ai.CPU_TRAINER_PLAY_THRESHOLD, "1 card %d / 2 cards losing %d" % [s1, s2])
 
-# ISSUE #519: Foul Odor (confuses Gloom too) counts as self-harm; Poisonpowder doesn't.
 func sc_qa519_self_harm() -> void:
 	var gloom := cpu_active(mon("base2-37", ["base1-99", "base1-99"]))
 	var atks: Array = gloom.metadata.get("attacks", [])
@@ -1147,7 +1128,6 @@ func sc_qa519_self_harm() -> void:
 	var dies: bool = ai.status_damage_before_next_attack(foe_p, false) >= foe_p.current_hp
 	check("#519 Foul Odor = self-harm, Poisonpowder not; poisoned 10 HP Carvanha dies anyway", bool(harm.get("Foul Odor", false)) and not bool(harm.get("Poisonpowder", true)) and dies, "%s dies %s" % [str(harm), dies])
 
-# ISSUE #523: a doomed Beedrill gambles PlusPower on Twineedle for the KO.
 func sc_qa523_pluspower_final_stand() -> void:
 	cpu_active(mon("base1-17", ["base1-99", "base1-99", "base1-99"], 50))   # Beedrill on 30 HP
 	foe(mon("base1-8", ["base1-97", "base1-97", "base1-97", "base1-97"], 30))   # Machamp 70 HP left, Seismic Toss 60
@@ -1156,8 +1136,8 @@ func sc_qa523_pluspower_final_stand() -> void:
 	var s: float = ai._cpu_score_pluspower()
 	check("#523 doomed Beedrill, Twineedle max 60 + 2 PlusPower >= 70 -> gamble (85)", s >= 85.0, "score %d" % s)
 
-# ISSUE #585: Croconaw (neo1-31) with Water + Lightning can only pay Screech (Jaw Clamp needs W W C). Screech sets up
-# +20 on the next hit - it was written off as "does nothing" (0 damage, no parsed effect) and the CPU passed.
+# Screech sets up +20 on the next hit - it was written off as "does nothing" (0 damage, no parsed effect) and the CPU
+# passed.
 func sc_qa585_screech_used() -> void:
 	cpu_active(mon("neo1-31", ["base1-102", "base1-100"]))
 	foe(mon("neo1-23"))                           # Magby
@@ -1165,8 +1145,6 @@ func sc_qa585_screech_used() -> void:
 	var a := dry_attack()
 	check("#585 Croconaw W+L -> uses Screech (not pass)", a == "Screech", "picked '%s' skip=%s" % [a, ai.cpu_skip_reason])
 
-# ISSUE #587: after a Knock Out, promote Lanturn (40/70, Lightning + Water, Lightning in hand -> Floodlight next turn)
-# over Totodile (40/40, one Lightning - only Bite for 10) and Mantine (no Energy).
 func sc_qa587_promote_lanturn() -> void:
 	foe(mon("neo1-49"))                                  # Skiploom
 	var toto := cpu_bench(mon("neo1-80", ["base1-100"]))
@@ -1178,8 +1156,7 @@ func sc_qa587_promote_lanturn() -> void:
 	var pick = ai.pick_best_bench_replacement(m.opponent_bench, m.player_active_pokemon, ai.build_cpu_evaluation())
 	check("#587 promote Lanturn (Floodlight next turn) over Totodile (Bite 10)", pick == lan, "picked %s" % (pick.metadata.get("name", "") if pick != null else "none"))
 
-# ISSUE #589: 1 Prize left vs 3. Magneton (10 HP, Burned) can Triple Smash Bagon (40 HP): one heads in three wins the game
-# (87.5%). It retreated to Nincada instead - it must stay in and swing.
+# Magneton (10 HP, Burned) can Triple Smash Bagon (40 HP): one heads in three wins the game (87.5%).
 func sc_qa589_swing_for_the_win() -> void:
 	var mag := cpu_active(mon("ex3-35", ["ex1-109", "ex1-109", "ex1-104"], 70))
 	mag.is_burned = true
@@ -1196,8 +1173,8 @@ func sc_qa589_swing_for_the_win() -> void:
 	check("#589 1 Prize left, Triple Smash 87.5% to KO -> no retreat", not go and absf(odds - 0.875) < 0.01, "odds %.3f retreat %s" % [odds, go])
 
 
-## ISSUE #590: every "can't" names the card + effect behind it. Locks are placed the way dispatch_attack /
-## activate_power do it (source first), then the player-facing reason texts are read back.
+## Locks are placed the way dispatch_attack / activate_power do it (source first), then the player-facing
+## reason texts are read back.
 func sc_qa590_cant_names_cause() -> void:
 	var poli := cpu_active(mon("base1-38", ["base1-102", "base1-102"]))
 	var pika := foe(mon("base1-58", ["base1-100"]))

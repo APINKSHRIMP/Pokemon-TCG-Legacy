@@ -10,14 +10,9 @@ extends RefCounted
 #
 # It lives here rather than in the deck builder because the Card Buyer's bulk-sell
 # screen shows the exact same thing for a different set of cards, and the two must
-# never drift apart. Nothing in here reads deck state or touches the tree beyond the
-# parent it is handed.
+# never drift apart.
 #
-# CARD METADATA is NOT owned here. Every entry point takes a `meta_fn` Callable of the
-# shape `func(card_id: String) -> Variant` returning the card's metadata dictionary
-# (name / supertype / subtypes / types / evolvesFrom / rarity) or null. The deck
-# builder passes its own cache, which carries extra fields the search screen needs;
-# the sell screen passes a smaller one. Neither has to know about the other.
+# CARD METADATA is NOT owned here.
 # ============================================================
 
 
@@ -93,9 +88,8 @@ static func sort_trainers(trainer_ids: Array, meta_fn: Callable) -> Array:
 	return trainer_ids
 
 
-## Groups Pokémon in one type bucket into evolution families, then sorts:
-##   Segments ordered by max_stage DESC; standalones before families of same max_stage.
-##   Within a family: Stage 2 → Stage 1 → Basic → Baby.
+## Groups Pokémon in one type bucket into evolution families, then sorts: Segments
+## ordered by max_stage DESC; standalones before families of same max_stage.
 static func sort_type_group_pokemon(type_ids: Array, meta_fn: Callable) -> Array:
 	if type_ids.is_empty():
 		return type_ids
@@ -184,7 +178,6 @@ static func sort_type_group_pokemon(type_ids: Array, meta_fn: Callable) -> Array
 
 
 ## Returns the full sorted card_id list, ready for the viewer grid.
-## Order: Pokémon by type → Trainers (Normal/Stadium/Tool) → Energy (Special/Basic).
 static func sort_ids(card_ids: Array, meta_fn: Callable) -> Array:
 	var pokemon_by_type : Dictionary = {}
 	var trainer_ids     : Array      = []
@@ -214,7 +207,3 @@ static func sort_ids(card_ids: Array, meta_fn: Callable) -> Array:
 	result.append_array(sort_energy(energy_ids, meta_fn))
 	return result
 
-
-# AUDIT 2026-11-24: removed the right-hand text list (ISSUE #154): build_side_list() and its font fits /
-# constants. The deck viewer replaced it with boxed rows (_build_viewer_contents) and the bulk-sell screen
-# no longer calls it, so nothing used any of it.

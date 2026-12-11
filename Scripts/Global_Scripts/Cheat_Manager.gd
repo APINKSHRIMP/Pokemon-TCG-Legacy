@@ -1,8 +1,8 @@
 class_name CheatManager
 extends RefCounted
 
-# The old Card Mart starter set (no longer sold). CHT.Add_Starter_Set also reads the Basic
-# Starter Deck straight from GameState (Player_Data/Starter_Decks), so it cannot drift.
+# CHT.Add_Starter_Set also reads the Basic Starter Deck straight from GameState
+# (Player_Data/Starter_Decks), so it cannot drift.
 const _SHOP_STARTER_CARDS  := "base1-49, base1-49, base1-48, base1-48, base1-96, base1-95, base1-95, base1-93, base1-93, base1-91, base1-83, base1-83, base1-77, base1-65, base1-65, base1-63, base1-63, base1-59, base1-59, base1-58, base1-58, base1-69, base1-69, base1-54, base1-53, base1-53, base1-46, base1-46, base1-45, base1-45, base1-44, base1-44, base1-43, base1-43, base1-42, base1-36, base1-33, base1-34, base1-32, base1-30, base1-28, base1-28, base1-24, base1-19"
 
 const _CHEAT_LABELS := {
@@ -14,23 +14,19 @@ const _CHEAT_LABELS := {
 	"CHT.Add_Starter_Set":  "Starter set added",
 	"CHT.Add_Shop_Set":     "Shop set added",
 	"CHT.Remove_All_Cards": "Remove all cards cheat activated",
-	# ISSUE #136: cosmetic collections. "All" means every file the matching grid screen lists —
-	# the universes come from GameState so these can never disagree with the trainer card counters.
+	# "All" means every file the matching grid screen lists — the universes come from GameState so
+	# these can never disagree with the trainer card counters.
 	"CHT.All_Coins":        "All coins cheat activated",
 	"CHT.All_Costumes":     "All costumes cheat activated",
 	"CHT.All_Sleeves":      "All sleeves cheat activated",
-	# ISSUE #156: every basic-Energy printing the deck builder's style picker can offer.
 	"CHT.All_Energy_Styles": "All energy styles cheat activated",
 	# Every medal at its top grade; the map reveals just one of them (MedalData.debug_grant_all).
 	"CHT.All_Medals":       "All medals cheat activated",
 	"CHT.Real_Medals":      "Medals back to what this save really earned",
-	# ISSUE #298: the old "Fairer retreat" Options button, now a cheat - and its undo.
 	"CHT_Retreat.Confused":  "Fairer confusion retreat rules enabled",
 	"CHT_Vanilla.Confusion": "Confusion rules set to vanilla",
 }
 
-# ISSUE #103: the four groups between them must cover EVERY set in Card_Set_Data/ — the promo sets
-# (basep, si1, np) and the five POP sets were missing entirely, so no cheat could ever unlock them.
 # Each promo set is grouped with the era it belongs to.
 const _SET_GROUPS := {
 	"CHT.All_Cards_1": ["base1", "base2", "base3", "base5", "gym1", "gym2", "basep", "si1"],
@@ -43,11 +39,9 @@ const _SET_GROUPS := {
 # Returns the display message if `name` is a recognised cheat code and the
 # cheat was applied, or an empty string if it is not a cheat code.
 #
-# ISSUE #133 FIX: matching is CASE-INSENSITIVE. The codes are typed into the trainer-card name
-# box, an ordinary free-text field with no hint that "CHT.All_Cards_1" has to be capitalised
-# exactly like that -- so "cht.all_cards_1" and "CHT.ALL_CARDS_1" now work too. The canonical
-# spelling from _CHEAT_LABELS is what gets applied and reported back, so the confirmation popup
-# reads identically however it was typed.
+# The codes are typed into the trainer-card name box, an ordinary free-text field with no hint
+# that "CHT.All_Cards_1" has to be capitalised exactly like that -- so "cht.all_cards_1" and
+# "CHT.ALL_CARDS_1" now work too.
 static func check_and_apply(player_name: String) -> String:
 	var typed := player_name.strip_edges().to_lower()
 	if typed == "":
@@ -64,7 +58,7 @@ static func codes() -> Array:
 	return _CHEAT_LABELS.keys()
 
 
-## Apply one code directly -- the debug menu's buttons. Returns its confirmation text.
+## Apply one code directly -- the debug menu's buttons.
 static func apply_code(code: String) -> String:
 	return check_and_apply(code)
 
@@ -92,8 +86,6 @@ static func _apply(code: String) -> void:
 			var costumes := GameState.get_costume_universe().keys()
 			var new_costumes := GameState.add_costumes_to_collection(costumes)
 		"CHT.All_Energy_Styles":
-			# ISSUE #156: the universe comes from GameState.ENERGY_STYLES, the same table the deck
-			# builder's picker is built from, so this can never grant a style the picker won't show.
 			var styles := GameState.get_energy_style_universe()
 			var new_styles := GameState.add_energy_styles_to_collection(styles)
 		"CHT.All_Sleeves":
@@ -133,13 +125,9 @@ static func _set_cards_in_set(set_id: String, count: int) -> void:
 		_mark_pack_unlocked(set_id)
 
 
-# ISSUE #135 FIX: "Card Sets Unlocked" on the trainer card counts progress["packs_unlocked"], NOT
-# the per-set `set_unlocked` flag the card cheats were writing -- so a cheat could hand the player
-# every card in a set (pushing "Sets Completed" up) while "Card Sets Unlocked" never moved. The two
-# stores mean different things (owned_cards.set_unlocked = "the deck builder may browse this set";
-# packs_unlocked = "this set's pack is buyable in the shop"), but granting a whole set implies
-# both, so the cheat now writes both. Every other unlock path already does this by hand -- see
-# Player_House_Upstairs._on_box_step3() and MapManager's pack-gift branch.
+# The two stores mean different things (owned_cards.set_unlocked = "the deck builder may browse this
+# set"; packs_unlocked = "this set's pack is buyable in the shop"), but granting a whole set implies
+# both, so the cheat now writes both.
 #
 # Deliberately one-way: CHT.Remove_All_Cards zeroes the counts but does not re-lock the packs,
 # matching the existing behaviour of never clearing `set_unlocked` on the way down either.

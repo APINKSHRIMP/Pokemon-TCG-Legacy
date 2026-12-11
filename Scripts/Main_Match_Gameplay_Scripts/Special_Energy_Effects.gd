@@ -29,7 +29,6 @@ var main: Node
 ######################################################################################################################################################
 
 # Returns the energy types this special energy card provides while attached/in play.
-# This is called by Main_Match_Core_Gameplay_Script.get_energy_provided_by_card() for special energies.
 func get_energy_types_provided(card_name: String) -> Array:
 	# MIRACULOUS WIND (neo4-14 Light Dragonite): all Special Energy becomes Colorless while active
 	if main.powers_and_bodies.is_miraculous_wind_active():
@@ -55,8 +54,6 @@ func get_energy_types_provided(card_name: String) -> Array:
 			return ["Colorless"]
 		"Multi Energy":
 			# EX6 Multi Energy: provides every type of Energy but only 1 at a time (like Rainbow).
-			# The "provides Colorless when the Pokemon already has another Special Energy attached"
-			# rule needs the holder, so Main.get_energy_provided_by_card applies it before this.
 			return ["Fire", "Water", "Grass", "Lightning", "Psychic", "Fighting", "Darkness", "Metal"]
 		"Aqua Energy":
 			# Provides Water + Darkness (2 Energy at a time); attach only to Team Aqua Pokemon
@@ -68,10 +65,10 @@ func get_energy_types_provided(card_name: String) -> Array:
 			# EX7: provides Darkness and Metal, but only 1 Energy at a time (like Rainbow/Multi).
 			return ["Darkness", "Metal"]
 		"R Energy":
-			# EX7: provides 2 Darkness Energy. Attach only to a "Dark"/"Rocket's" Pokémon.
+			# EX7: provides 2 Darkness Energy.
 			return ["Darkness", "Darkness"]
 		"Boost Energy":
-			# EX8: provides 3 Colorless. Attach only to Evolved; discard at end of the turn attached.
+			# EX8: provides 3 Colorless.
 			return ["Colorless", "Colorless", "Colorless"]
 		"Heal Energy":
 			# EX8: provides 1 Colorless (on-attach heal handled in apply_on_attach_effects).
@@ -88,22 +85,14 @@ func get_energy_types_provided(card_name: String) -> Array:
 			# ecard2/ex10/ex16: provides 1 Colorless (on-attach self-switch handled in apply_on_attach_effects).
 			return ["Colorless"]
 		"Holon Energy FF", "Holon Energy GL", "Holon Energy WP":
-			# EX11: each provides 1 Colorless. The conditional bonuses (no Weakness / no Resistance /
-			# status immunity / free retreat / -10 from opp ex) are passive and gated on a matching
-			# basic Energy also being attached — see the ex11_holon_* helpers below.
+			# EX11: each provides 1 Colorless.
 			return ["Colorless"]
 		"React Energy":
-			# EX12: provides 1 Colorless. Its whole identity is being a countable "React Energy" card
-			# (many ex12 cards search/count/move it). The Gorebyss "Reactive Booster" upgrade (React on a
-			# Huntail/Gorebyss provides 2 of every type) needs holder context and is resolved in
-			# Main.get_energy_provided_by_card.
+			# EX12: provides 1 Colorless.
 			return ["Colorless"]
 		"δ Rainbow Energy":
-			# EX13: provides 1 Colorless. While attached to a Pokémon that has δ on its card it provides
-			# every type of Energy (1 at a time) — that δ upgrade needs holder context and is resolved in
-			# Main.get_energy_provided_by_card. This fallback (no holder known) is the Colorless base.
+			# EX13: provides 1 Colorless.
 			return ["Colorless"]
-		# OLD ISSUE 372: four Special Energy cards had no implementation at all (they provided nothing).
 		"Bounce Energy":
 			# ecard3-142: provides Colorless Colorless (on-attach: return a basic Energy from that Pokémon to hand).
 			return ["Colorless", "Colorless"]
@@ -128,8 +117,7 @@ func is_known_special_energy(card_name: String) -> bool:
 ############################################### ATTACHMENT RESTRICTIONS (can this energy be attached to this pokemon?) ################################
 ######################################################################################################################################################
 
-# Returns {"allowed": bool, "reason": String}
-# Called BEFORE the energy is attached. If not allowed, the attachment is blocked.
+# Returns {"allowed": bool, "reason": String} Called BEFORE the energy is attached.
 func can_attach_to(energy_card: card_object, target_pokemon: card_object) -> Dictionary:
 	var card_name = energy_card.metadata.get("name", "")
 
@@ -156,13 +144,8 @@ func can_attach_to(energy_card: card_object, target_pokemon: card_object) -> Dic
 	return type_lock_check(energy_card, target_pokemon)
 
 
-## ISSUE #341: the part of can_attach_to() that is about WHICH Pokémon can hold this Energy at all
-## (R / Aqua / Magma / Miracle by name, Boost / Scramble / Double Rainbow by stage and ex). These
-## hold for as long as the card stays attached, so discard_now_illegal() re-runs just this when the
-## Pokémon changes (evolving into a Pokémon-ex); the attach-time rules above (Cursed Glare, Pure
-## Body) don't apply there.
-## AUDIT 2026-11-16: "Evolved Pokémon" was tested as "not a Basic", so a Clefairy Doll / Mysterious Fossil (Trainer
-## cards in play) passed and took Boost / Scramble / Double Rainbow Energy. Evolved = a real Stage 1 / Stage 2 Pokémon.
+## These hold for as long as the card stays attached, so discard_now_illegal() re-runs just this when the Pokémon
+## changes (evolving into a Pokémon-ex); the attach-time rules above (Cursed Glare, Pure Body) don't apply there.
 func _is_evolved_pokemon(p: card_object) -> bool:
 	if p == null or p.is_bench_token or not String(p.metadata.get("supertype", "")).begins_with("Pok"):
 		return false
@@ -203,30 +186,20 @@ func type_lock_check(energy_card: card_object, target_pokemon: card_object) -> D
 				return {"allowed": false, "reason": "DOUBLE RAINBOW ENERGY CAN ONLY BE ATTACHED TO AN EVOLVED POKEMON (NOT ex)!"}
 			return {"allowed": true, "reason": ""}
 		"Bounce Energy":
-			# OLD ISSUE 372: "You can attach this card to your Pokémon that has basic Energy cards attached to it."
 			if not target_pokemon.attached_energies.any(func(e): return "Basic" in e.metadata.get("subtypes", []) and e.metadata.get("supertype","") == "Energy"):
 				return {"allowed": false, "reason": "BOUNCE ENERGY NEEDS A POKEMON WITH BASIC ENERGY ATTACHED!"}
 			return {"allowed": true, "reason": ""}
 		"Miracle Energy":
-			# OLD ISSUE 372: "Attach Miracle Energy to 1 of your Shining or Light Pokémon."
 			var mname = target_pokemon.metadata.get("name", "")
 			if not mname.begins_with("Shining ") and not mname.begins_with("Light "):
 				return {"allowed": false, "reason": "MIRACLE ENERGY CAN ONLY BE ATTACHED TO A SHINING OR LIGHT POKEMON!"}
 			return {"allowed": true, "reason": ""}
-		# --- FUTURE SETS: Add type-locked energies below ---
-		# "Boost Energy":
-		#	var subtypes = target_pokemon.metadata.get("subtypes", [])
-		#	if "Stage 2" not in subtypes:
-		#		return {"allowed": false, "reason": "Boost Energy can only be attached to Stage 2 Pokémon!"}
-		#	return {"allowed": true, "reason": ""}
 		_:
 			# Unknown special energy — allow by default
 			return {"allowed": true, "reason": ""}
 	return {"allowed": true, "reason": ""}
 
 
-## ISSUE #341: discards every attached Special Energy that `pokemon` may no longer hold (Scramble /
-## Double Rainbow on a Pokémon that just evolved into a Pokémon-ex, R Energy on a non-Dark evolution...).
 ## Returns the names discarded.
 func discard_now_illegal(pokemon: card_object, is_owner_opp: bool) -> Array:
 	var dropped: Array = []
@@ -235,20 +208,18 @@ func discard_now_illegal(pokemon: card_object, is_owner_opp: bool) -> Array:
 	for e in pokemon.attached_energies.duplicate():
 		if not ("Special" in e.metadata.get("subtypes", [])):
 			continue
-		# Bounce Energy's rule ("needs basic Energy attached") is checked when it is attached
-		# only - losing that basic Energy later doesn't discard it (ISSUE #429 sweep).
 		if e.metadata.get("name", "") == "Bounce Energy":
 			continue
 		if not bool(type_lock_check(e, pokemon).get("allowed", true)):
 			# Detached here: mid-evolution the new card is not on the board yet, so the shared
 			# helper (which detaches from Pokémon in play) would leave it attached.
-			var il_r: Dictionary = main.card_ops.capture_rect(e, "attached", is_owner_opp)   # AUDIT 2026-11-17: flight
+			var il_r: Dictionary = main.card_ops.capture_rect(e, "attached", is_owner_opp)
 			if il_r.is_empty():
 				il_r = main.card_ops.capture_rect(pokemon, "play", is_owner_opp)
 			pokemon.attached_energies.erase(e)
 			main.card_ops.discard_energy_from_pokemon(e, is_owner_opp, true)
 			if e in (main.opponent_discard_pile if is_owner_opp else main.player_discard_pile):
-				main.card_ops.fly_card(e, "attached", "discard", is_owner_opp, -1, il_r)   # AUDIT 2026-11-17: flight (queued)
+				main.card_ops.fly_card(e, "attached", "discard", is_owner_opp, -1, il_r)
 			dropped.append(e.metadata.get("name", ""))
 	if not dropped.is_empty():
 		pass
@@ -258,8 +229,7 @@ func discard_now_illegal(pokemon: card_object, is_owner_opp: bool) -> Array:
 ############################################### ON-ATTACH EFFECTS (triggered when played from hand onto a pokemon) ###################################
 ######################################################################################################################################################
 
-# Applies any on-attach effects. Called AFTER the energy is successfully attached.
-# Returns true if an effect was applied (for UI messaging purposes).
+# Applies any on-attach effects.
 func apply_on_attach_effects(energy_card: card_object, target_pokemon: card_object, is_opponent: bool) -> bool:
 	if GameState.autotest != null: GameState.autotest.note("energy", energy_card.uid, energy_card.metadata.get("name", ""), is_opponent)
 	var card_name = energy_card.metadata.get("name", "")
@@ -269,10 +239,6 @@ func apply_on_attach_effects(energy_card: card_object, target_pokemon: card_obje
 		"Rainbow Energy":
 			# 10 damage to the pokemon it's attached to (no W/R)
 			target_pokemon.current_hp = max(0, target_pokemon.current_hp - 10)
-			# ISSUE #174: the BENCH is a legal Rainbow Energy target, and both of
-			# these used to be hardwired to the active slot — so attaching it to a
-			# benched Pokemon dealt the damage correctly but drew the loss on the
-			# active, whose readout then showed the bench Pokemon's HP.
 			main.refresh_pokemon_hp_display(target_pokemon, is_opponent)
 			main.float_label_over(target_pokemon, "-10HP", Color.RED, is_opponent)
 			await main.show_message("RAINBOW ENERGY DEALT 10 DAMAGE TO " + pokemon_name + "!")
@@ -294,13 +260,11 @@ func apply_on_attach_effects(energy_card: card_object, target_pokemon: card_obje
 		"Potion Energy":
 			# Heal 1 damage counter (10 HP) when played from hand
 			# MATCH EFFECTS: no_healing / healing_multiplier gate
-			var max_hp = target_pokemon.get_max_hp()   # AUDIT 2026-11-24: get_max_hp (Energy Root / Giant Growth / match HP rules) - was the printed HP
+			var max_hp = target_pokemon.get_max_hp()
 			var rule_heal = main.match_effects.modify_heal_amount(10, is_opponent)
 			if rule_heal > 0 and target_pokemon.current_hp < max_hp:
 				var actual_heal = min(rule_heal, max_hp - target_pokemon.current_hp)
 				target_pokemon.current_hp = min(max_hp, target_pokemon.current_hp + rule_heal)
-				# ISSUE #174: same fix as Rainbow Energy — Potion Energy can be
-				# attached to a benched Pokemon too.
 				main.refresh_pokemon_hp_display(target_pokemon, is_opponent)
 				SoundManagerScript.play_sfx(SoundManagerScript.SFX_heal_sound)
 				main.float_label_over(target_pokemon, "+" + str(actual_heal) + "HP",
@@ -312,7 +276,6 @@ func apply_on_attach_effects(energy_card: card_object, target_pokemon: card_obje
 		
 		"Heal Energy":
 			# EX8: when attached from hand, remove 1 damage counter and all Special Conditions.
-			# If attached to a Pokemon-ex, Heal Energy has no effect other than providing Energy.
 			if main.is_ex_pokemon(target_pokemon):
 				return false
 			var applied = false
@@ -325,7 +288,7 @@ func apply_on_attach_effects(energy_card: card_object, target_pokemon: card_obje
 			var rule_heal = main.match_effects.modify_heal_amount(10, is_opponent)
 			if rule_heal > 0 and target_pokemon.current_hp < heal_max_hp:
 				target_pokemon.current_hp = min(heal_max_hp, target_pokemon.current_hp + rule_heal)
-				main.refresh_pokemon_hp_display(target_pokemon, is_opponent)   # ISSUE #174
+				main.refresh_pokemon_hp_display(target_pokemon, is_opponent)
 				applied = true
 			if applied:
 				await main.show_message("HEAL ENERGY! REMOVED 1 DAMAGE COUNTER AND ALL SPECIAL CONDITIONS FROM " + pokemon_name + "!")
@@ -333,9 +296,6 @@ func apply_on_attach_effects(energy_card: card_object, target_pokemon: card_obje
 			return applied
 
 		"Warp Energy":
-			# OLD ISSUE 365: printed "When you attach this card from your hand to your ACTIVE Pokémon, switch that Pokémon
-			# with 1 of your Benched Pokémon." — mandatory, Active only, both sides. It used to be a "may", also fired
-			# when attached to a Benched Pokémon, and the CPU never switched.
 			var w_active = main.opponent_active_pokemon if is_opponent else main.player_active_pokemon
 			if target_pokemon != w_active: return false
 			var w_bench = main.opponent_bench if is_opponent else main.player_bench
@@ -347,9 +307,7 @@ func apply_on_attach_effects(energy_card: card_object, target_pokemon: card_obje
 			return true
 
 		"Cyclone Energy":
-			# OLD ISSUE 365: printed "When you attach this card from your hand to your Active Pokémon, switch 1 of the
-			# Defending Pokémon with 1 of your opponent's Benched Pokémon. Your OPPONENT chooses the Benched Pokémon."
-			# Mandatory, both sides. It was a "may", the attacher picked, and the CPU never used it.
+			# Your OPPONENT chooses the Benched Pokémon." Mandatory, both sides.
 			var c_active = main.opponent_active_pokemon if is_opponent else main.player_active_pokemon
 			if target_pokemon != c_active: return false
 			var c_bench = main.player_bench if is_opponent else main.opponent_bench
@@ -361,16 +319,15 @@ func apply_on_attach_effects(energy_card: card_object, target_pokemon: card_obje
 			return true
 
 		"Bounce Energy":
-			# OLD ISSUE 372: "return a basic Energy card attached to that Pokémon to your hand" (mandatory; owner picks which).
 			var be_pool: Array = target_pokemon.attached_energies.filter(func(e): return e != energy_card and "Basic" in e.metadata.get("subtypes", []) and e.metadata.get("supertype","") == "Energy")
 			if be_pool.is_empty(): return false
 			var be_pick = await main.attack_effects.r4_pick_own_energy(target_pokemon, be_pool, is_opponent, "BOUNCE ENERGY: RETURN A BASIC ENERGY TO YOUR HAND")
 			if main._should_bail(): return true
-			var be_r: Dictionary = main.card_ops.capture_rect(be_pick, "attached", is_opponent)   # AUDIT 2026-11-17: flight
+			var be_r: Dictionary = main.card_ops.capture_rect(be_pick, "attached", is_opponent)
 			target_pokemon.attached_energies.erase(be_pick)
 			be_pick.current_location = "hand"
 			(main.opponent_hand if is_opponent else main.player_hand).append(be_pick)
-			await main.card_ops.fly_card(be_pick, "attached", "hand", is_opponent, -1, be_r)   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(be_pick, "attached", "hand", is_opponent, -1, be_r)
 			if main._should_bail(): return true
 			main.refresh_hand_display(is_opponent)
 			main.display_pokemon(is_opponent)
@@ -380,8 +337,6 @@ func apply_on_attach_effects(energy_card: card_object, target_pokemon: card_obje
 			return true
 
 		"Retro Energy":
-			# OLD ISSUE 372: on an Evolved Pokémon, "you MAY remove up to 2 damage counters from that Pokémon and discard
-			# the top card from it (this counts as devolving it)".
 			if target_pokemon.attached_pre_evolutions.is_empty(): return false
 			var re_yes := false
 			if is_opponent:
@@ -400,16 +355,6 @@ func apply_on_attach_effects(energy_card: card_object, target_pokemon: card_obje
 			await main.check_all_knockouts()
 			return true
 
-		# --- FUTURE SETS: Add on-attach effects below ---
-		# "Boost Energy":
-		#	# No on-attach effect, but must be discarded at end of turn
-		#	return false
-		# "Darkness Energy":
-		#	# No on-attach effect — damage modifier is passive
-		#	return false
-		# "Metal Energy":
-		#	# No on-attach effect — damage modifier is passive
-		#	return false
 	
 	return false
 
@@ -427,17 +372,12 @@ func must_discard_end_of_turn(card_name: String) -> bool:
 			# EX8: "Discard Boost Energy at the end of the turn it was attached."
 			return true
 		"Miracle Energy":
-			# OLD ISSUE 372: neo4-16 — "At the end of your turn, discard Miracle Energy."
 			return true
 		_:
 			return false
 
-# Called during end-of-turn processing. Scans all pokemon on one side and discards
-# any special energies flagged for end-of-turn removal.
-# AUDIT 2026-11-16: this was never called, and it read a field cards don't have (attached_this_turn),
-# so R / Boost / Miracle Energy stayed attached forever. Now run from inbetween_turn_checks for the side
-# whose turn just ended. Each of these can only be attached during its owner's own turn, so "the end of
-# the turn it was attached" and "when your turn ends" are both "the end of the owner's turn".
+# Called during end-of-turn processing. this was never called, and it read a field cards don't have
+# (attached_this_turn), so R / Boost / Miracle Energy stayed attached forever.
 func process_end_of_turn_discards(is_opponent: bool) -> void:
 	var all_pokemon: Array = []
 	var active = main.opponent_active_pokemon if is_opponent else main.player_active_pokemon
@@ -456,12 +396,11 @@ func process_end_of_turn_discards(is_opponent: bool) -> void:
 				to_remove.append(energy)
 
 		for energy in to_remove:
-			var _fr1: Dictionary = main.card_ops.capture_rect(energy, "attached", is_opponent)   # AUDIT 2026-11-17: flight
+			var _fr1: Dictionary = main.card_ops.capture_rect(energy, "attached", is_opponent)
 			pokemon.attached_energies.erase(energy)
 			energy.current_location = "discard"
 			discard_pile.append(energy)
-			await main.card_ops.fly_card(energy, "attached", "discard", is_opponent, -1, _fr1)   # AUDIT 2026-11-17: flight
-			print("AUDIT 2026-11-16 FIX ACTIVE: end-of-turn discard of ", energy.metadata.get("name", ""), " from ", pokemon.metadata.get("name", ""))
+			await main.card_ops.fly_card(energy, "attached", "discard", is_opponent, -1, _fr1)
 			main.display_active_pokemon_energies(is_opponent)
 			main.display_pokemon(is_opponent)
 			main.update_discard_pile_display(is_opponent)
@@ -472,11 +411,6 @@ func process_end_of_turn_discards(is_opponent: bool) -> void:
 ############################################### PASSIVE DAMAGE MODIFIERS (Darkness/Metal bonus/reduction while attached) #############################
 ######################################################################################################################################################
 
-# OLD ISSUE 362: Darkness Energy (+10), R Energy (+10), Double Rainbow Energy (-10) and Metal Energy (-10 taken; -10 dealt
-# by a non-Metal holder on the older printings) were never applied — get_outgoing_damage_modifier /
-# get_incoming_damage_reduction below had no callers. main.calculate_final_damage now calls this twice: pre_wr=true
-# before Weakness/Resistance and pre_wr=false after, and each printing is applied in the step its own text names
-# ("before/after applying Weakness and Resistance"), with its own type condition.
 func r4_energy_damage_mod(attacker: card_object, defender: card_object, pre_wr: bool) -> int:
 	if attacker == null or defender == null:
 		return 0
@@ -514,8 +448,6 @@ func r4_energy_damage_mod(attacker: card_object, defender: card_object, pre_wr: 
 			mod -= 10
 	return mod
 
-# AUDIT 2026-11-24: removed get_outgoing_damage_modifier() / get_incoming_damage_reduction() - never called
-# (r4_energy_damage_mod above replaced them), and their flat +10/-10 ignored the W/R step and type conditions.
 
 ######################################################################################################################################################
 ############################################### CPU AI SCORING (how valuable is attaching this special energy?) ######################################
@@ -548,9 +480,7 @@ func score_special_energy_attachment(energy_card: card_object, target_pokemon: c
 				if main.cpu_ai.get_unmet_energy_count(attack, target_pokemon) == 1:
 					score += 40.0
 					break
-			# ISSUE #402: Rainbow costs 10 HP - a basic Energy in hand that fills the same need goes down instead
-			# (2 Fire in hand, so no Rainbow on the Charmander). Fine when no basic in hand fits (needs Lightning,
-			# holds only Fire).
+			# Fine when no basic in hand fits (needs Lightning, holds only Fire).
 			if main.cpu_ai.cpu_hand_has_useful_basic(target_pokemon, energy_card):
 				score -= 200.0
 		
@@ -565,13 +495,13 @@ func score_special_energy_attachment(energy_card: card_object, target_pokemon: c
 		
 		"Potion Energy":
 			# Colorless + heals 10
-			var max_hp = target_pokemon.get_max_hp()   # AUDIT 2026-11-24: get_max_hp - with Energy Root the printed HP said "not damaged"
+			var max_hp = target_pokemon.get_max_hp()
 			if target_pokemon.current_hp < max_hp:
 				score += 15.0  # Heal is a nice bonus
 			score += 5.0  # Colorless baseline
 		
 		"Multi Energy":
-			# EX6 Multi Energy: matches any single type, no drawback. Best when it unlocks an attack.
+			# EX6 Multi Energy: matches any single type, no drawback.
 			score += 25.0
 			if is_active:
 				score += 10.0
@@ -699,7 +629,7 @@ func score_special_energy_attachment(energy_card: card_object, target_pokemon: c
 ############################################### EX11 (EX DELTA SPECIES) HOLON ENERGY HELPERS #########################################################
 ######################################################################################################################################################
 # Holon Energy FF/GL/WP each provide 1 Colorless and grant a conditional passive bonus if a matching
-# basic Energy is ALSO attached. All bonuses are ignored while attached to a Pokemon-ex.
+# basic Energy is ALSO attached.
 
 func _has_holon_energy(pokemon: card_object, holon_name: String) -> bool:
 	if pokemon == null: return false
@@ -715,7 +645,7 @@ func _has_basic_energy_type(pokemon: card_object, type_name: String) -> bool:
 			return true
 	return false
 
-# Holon Energy FF + basic Fire: the holder has no Weakness. (Consulted in has_no_weakness_body.)
+# Holon Energy FF + basic Fire: the holder has no Weakness.
 func ex11_holon_ff_no_weakness(pokemon: card_object) -> bool:
 	if pokemon == null or main.is_ex_pokemon(pokemon): return false
 	return _has_holon_energy(pokemon, "Holon Energy FF") and _has_basic_energy_type(pokemon, "Fire")
@@ -726,8 +656,7 @@ func ex11_holon_ff_ignore_resistance(pokemon: card_object) -> bool:
 	return _has_holon_energy(pokemon, "Holon Energy FF") and _has_basic_energy_type(pokemon, "Fighting")
 
 # Holon Energy GL + basic Grass ("can't be affected by any Special Conditions") OR Holon Energy WP +
-# basic Water ("prevent all effects, excluding damage, done by your opponent"). Both modeled as
-# Special-Condition immunity (the engine's central scope for "prevent non-damage effects").
+# basic Water ("prevent all effects, excluding damage, done by your opponent").
 func ex11_holon_status_immune(pokemon: card_object) -> bool:
 	if pokemon == null or main.is_ex_pokemon(pokemon): return false
 	if _has_holon_energy(pokemon, "Holon Energy GL") and _has_basic_energy_type(pokemon, "Grass"):

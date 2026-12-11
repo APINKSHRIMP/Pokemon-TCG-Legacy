@@ -1,20 +1,16 @@
 extends Node2D
 ## VEHICLE ROTATION -- parked cars and moored boats, picked in code from the date and time slot.
 ##
-## Children of this node are SPOTS (one parking bay / one mooring each). A spot's children are
-## the VEHICLES that can stand there; they overlap, so at most one is kept. Every map load works
-## out, per spot, which vehicle (or none) is there and FREES the rest before the map's own
-## _ready runs, so the boat bob / time-of-day grade only ever see what is on show.
+## Children of this node are SPOTS (one parking bay / one mooring each).
 ##
 ## The picks are seeded by map + this node + day (counted from the day the map opens) and
 ## replayed slot by slot from Morning, so a slot always looks the same when you come back to
 ## it, and each slot is the previous one with a few changes -- not a fresh shuffle.
 ##
-##   kind "boats": a day's moorings are filled at random; each later slot one or two boats come
-##                 or go (BOAT_CHANGES).
-##   kind "cars":  CAR_SHARE of the day's peak per slot -- Morning a little quieter, Afternoon
-##                 the peak, Evening quieter, Night a few -- plus a car or two swapping out each
-##                 slot. Bedtime keeps one or two, vans first.
+## kind "boats": a day's moorings are filled at random; each later slot one or two boats come or
+## go (BOAT_CHANGES). kind "cars":  CAR_SHARE of the day's peak per slot -- Morning a little
+## quieter, Afternoon the peak, Evening quieter, Night a few -- plus a car or two swapping out
+## each slot.
 ##
 ## Editing in Godot:
 ##   - more choice in a bay: duplicate any vehicle into that spot and move it over the others.
@@ -31,21 +27,13 @@ extends Node2D
 
 const TIMES := ["Morning", "Afternoon", "Evening", "Night", "Bedtime"]
 
-## TWEAKABLE -- share of moorings with a boat in them, rolled per day (min, max).
 const BOAT_FILL := Vector2(0.55, 0.8)
-## TWEAKABLE -- how many moorings change (a boat leaves / arrives) at each new slot (min, max).
 const BOAT_CHANGES := Vector2i(1, 2)
-## TWEAKABLE -- share of bays taken at the Afternoon peak, rolled per day (min, max).
 const CAR_PEAK := Vector2(0.82, 0.95)
-## TWEAKABLE -- each slot's car count as a share of that day's peak.
 const CAR_SHARE := {"Morning": 0.85, "Afternoon": 1.0, "Evening": 0.55, "Night": 0.07}
-## TWEAKABLE -- fewest cars left out at Night (a big car park never empties to nothing).
 const CAR_NIGHT_MIN := 2
-## TWEAKABLE -- vehicles left at Bedtime (min, max); vans are kept first.
 const CAR_BEDTIME := Vector2i(1, 2)
-## TWEAKABLE -- cars that leave while different ones arrive at each new slot (min, max).
 const CAR_SWAPS := Vector2i(1, 2)
-## TWEAKABLE -- chance a placed car is repainted as another car of the same shape.
 const REPAINT_CHANCE := 0.6
 
 var _rng := RandomNumberGenerator.new()

@@ -1,13 +1,8 @@
 class_name PokemonHomeWanderer
 extends OverworldPokemon
 
-## HOME template (2026-11-24) -- a Pokémon living in your house, not following you.
 ## It potters about near where it was put: walk a short way, stand a while, walk again,
-## bumping off walls and furniture (it collides like a route walker). Space to talk:
-## MapManager offers to take it out with you (PokemonHome has the rules).
-## RESTING (spawn_resting): it stays put on its bed in the bedroom instead -- asleep at night
-## (still, with a floating "z"), or swimming in a water tank by day.
-## Spawned by PokemonHome.refresh_house() from MapManager.initialise() in the house.
+## bumping off walls and furniture (it collides like a route walker).
 
 const GROUP := "home_pokemon"
 
@@ -32,10 +27,6 @@ const SLEEP_Z_PERIOD := 1.8
 const SLEEP_Z_RISE := 10.0
 const SLEEP_Z_FONT_SIZE := 9
 
-## MEETINGS (user 2026-11-26): two wanderers that bump into each other turn to face each
-## other and take turns doing a little move (MEET_MOVES), MEET_TURNS_MIN..MAX turns in all,
-## then go separate ways: each walks AWAY from the other for its next AVOID_MOVES walks and
-## can't meet anyone again for MEET_COOLDOWN_MIN..MAX seconds.
 ## How close (world px, centre to centre) counts as bumping.
 const BUMP_DISTANCE := 18.0
 const MEET_TURNS_MIN := 2
@@ -52,7 +43,7 @@ const AVOID_SPREAD_DEG := 60.0
 const MEET_FACE_PAUSE := 0.3
 const MEET_GAP := 0.12
 const MEET_END_PAUSE := 0.35
-## The moves. HOP: height (its own drawn px) and time per half-hop.
+## The moves.
 const MEET_HOP_PX := 4.0
 const MEET_HOP_HALF := 0.12
 ## WIGGLE: side px, swings, seconds per swing.
@@ -62,9 +53,7 @@ const MEET_WIGGLE_TIME := 0.06
 ## LOOK AROUND / LOOK AWAY: seconds held per look.
 const MEET_LOOK_TIME := 0.25
 const MEET_LOOK_AWAY_TIME := 0.45
-## The meeting cry (user 2026-11-26): as each one does its move it gives the first
-## MEET_CRY_FRACTION of its cry at MEET_CRY_PITCH (pitch AND speed: 1.25 = 25% higher and
-## faster). MEET_CRY_EVERY_TURN false = only on each one's first move.
+## MEET_CRY_EVERY_TURN false = only on each one's first move.
 const MEET_CRY_FRACTION := 1.0 / 3.0
 const MEET_CRY_PITCH := 1.25
 const MEET_CRY_LEVEL := 0.85
@@ -79,7 +68,7 @@ var _target: Vector2 = Vector2.ZERO
 var _walking: bool = false
 var _timer: float = 0.0
 var _talking: bool = false
-## On a bed: never moves. `seat` = where its feet go (global).
+## On a bed: never moves.
 var resting: bool = false
 var asleep: bool = false
 var seat: Vector2 = Vector2.ZERO
@@ -137,7 +126,6 @@ func fall_asleep() -> void:
 		_start_sleep_z()
 
 
-## Talked to while asleep (user 2026-11-25): it wakes up, but stays on its bed.
 func wake_up() -> void:
 	if not asleep:
 		return
@@ -276,8 +264,7 @@ func _bumped_into() -> PokemonHomeWanderer:
 	return null
 
 
-## The meeting: face each other, take turns doing a move, then go separate ways. Talking to
-## either of them (or one leaving) ends it early.
+## The meeting: face each other, take turns doing a move, then go separate ways.
 static func _meet(a: PokemonHomeWanderer, b: PokemonHomeWanderer) -> void:
 	for p in [a, b]:
 		p.meeting = true
@@ -323,7 +310,7 @@ static func _still_meeting(p: PokemonHomeWanderer) -> bool:
 	return is_instance_valid(p) and p.is_inside_tree() and not p._is_gone and not p._talking and p.meeting
 
 
-## One move, facing `other` again at the end. Each takes about 0.4-1.2 s.
+## One move, facing `other` again at the end.
 func _do_meet_move(move: String, other: PokemonHomeWanderer) -> void:
 	var toward := other.global_position - global_position
 	match move:

@@ -1,9 +1,8 @@
 class_name PokemonTeleporter
 extends OverworldPokemon
 
-## TELEPORTING template (2026-12-01) -- Abra, Kadabra, Alakazam, Ralts, Natu... The timed
-## twin of BURYING: every INTERVAL seconds, CHANCE% to blink in at the spawn point with
-## Mewtwo's teleport played in reverse (a white line widening out, the white draining
+## The timed twin of BURYING: every INTERVAL seconds, CHANCE% to blink in at the spawn point
+## with Mewtwo's teleport played in reverse (a white line widening out, the white draining
 ## away -- TeleportFxScript.appear), look about for its up time, then blink out with the same
 ## vanish Mewtwo uses in the Windmill (TeleportFxScript.vanish).
 ##

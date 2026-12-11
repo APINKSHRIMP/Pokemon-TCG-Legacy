@@ -1,15 +1,10 @@
 extends Control
 
 ## L in the F placement tool: everyone on this map, against every day and time they
-## are on it, and a CASH tab for the whole game. Debug tooling, preloaded (not a
-## class_name).
+## are on it, and a CASH tab for the whole game.
 ##
 ## CAST: one row per character -- kind, deck, cash, stars, beaten -- then a cell per day
-## and time slot, lit where they appear. Click a lit cell to preview that day / time in
-## the tool with that character selected.
-## CASH: for every day, the opponents the player can battle for the FIRST time that day
-## (across every map) and what their first wins pay -- cash_reward x3, the first-win
-## multiplier -- with a running total.
+## and time slot, lit where they appear.
 ##
 ## Presence ignores story gates (`requires`): it shows where a character CAN be, so a
 ## rule gated on progress may light a cell the player only sees later.
@@ -20,7 +15,6 @@ signal slot_chosen(day: int, time_of_day: String, character: String)
 const OpponentRatings := preload("res://Scripts/Global_Scripts/Opponent_Ratings.gd")
 const CONSTANTS_PATH := "res://NPC_and_Opponent_Data/All_NPC_Constant_Data.json"
 
-# TWEAKABLE: layout (screen px) and the first-win multiplier the CASH tab uses.
 const FIRST_WIN_MULTIPLIER := 3
 const MARGIN := 40.0
 const TOP_H := 128.0

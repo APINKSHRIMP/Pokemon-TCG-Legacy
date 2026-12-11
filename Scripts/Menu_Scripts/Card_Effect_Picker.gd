@@ -1,13 +1,9 @@
 extends Control
 
-# ══════════════════════════════════════════════════════════════════════════════
-# CARD EFFECT PICKER — the full-screen "EFFECTS" sub-panel of the card search.
-# ══════════════════════════════════════════════════════════════════════════════
-# Opened from the EFFECTS row on CardSearchOverlay. There are ~60 effect categories, far too many
-# for one row of a screen that was already full, so the row is a single button plus a summary of
-# what is picked, and the picking happens here: every category as an icon + label chip, grouped
-# under section headers (the modern Yu-Gi-Oh "Genre" list, laid out as a grid so it needs no
-# scrolling at 1080p).
+# ══════════════════════════════════════════════════════════════════════════════ CARD EFFECT
+# PICKER — the full-screen "EFFECTS" sub-panel of the card search.
+# ══════════════════════════════════════════════════════════════════════════════ Opened from the
+# EFFECTS row on CardSearchOverlay.
 #
 #   MATCH ANY / ALL      ANY = card has at least one picked effect (the screen-wide OR-within-a-row
 #                        rule, so it is the default); ALL = card has every picked effect.
@@ -16,7 +12,6 @@ extends Control
 #
 # The picker edits the overlay's own selection Dictionary IN PLACE (Dictionaries are references),
 # and emits `changed` after every click so the overlay's summary row and SEARCH button keep up.
-# DONE, Escape and pad B all just close it — there is nothing to cancel, the row shows the result.
 #
 # No class_name: preloaded by Card_Search_Overlay.gd (see Card_Effect_Tags.gd for why).
 # ══════════════════════════════════════════════════════════════════════════════
@@ -163,7 +158,7 @@ func _ctrl_label(text: String, x: float) -> float:
 	return x + w + 14.0
 
 
-## One section per group, in the order the categories come in. Returns the y under the last one.
+## One section per group, in the order the categories come in.
 func _build_sections() -> float:
 	var groups : Array = []
 	var by_group : Dictionary = {}
@@ -316,7 +311,6 @@ func _build_footer(sections_bottom: float) -> void:
 # ══════════════════════════════════════════════════════════════════════════════
 
 func _on_chip_input(event: InputEvent, key: String) -> void:
-	# Mouse WHEEL is also an InputEventMouseButton — check the button index (ISSUE #102 rule).
 	if not (event is InputEventMouseButton) or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
 		return
 	var on := not _sel.has(key)

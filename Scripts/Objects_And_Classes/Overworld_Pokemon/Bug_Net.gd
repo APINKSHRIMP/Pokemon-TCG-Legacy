@@ -1,18 +1,12 @@
 class_name BugNet
 extends Node2D
 
-## BUG NET (2026-11-29). Hold Ctrl (pad RB) to crouch, then hold Space (pad A) to take the
-## net out in your RIGHT hand; let go of Space to swing it, of Ctrl to put it away (2026-12-01). A wild Pokémon in reach, on the side you face, is caught: it ends
-## up in the netting and MapManager.net_caught() takes over (the message, the food roll).
-## A miss plays a little "oh dear" and a sweat drop by the player's head.
 ##
 ## This node is the PIVOT: it sits on the player's hand and rotates; the net art is a child
-## Sprite2D offset so the grip is on the pivot. It is a child of the player, and is moved
-## before or after the player's AnimatedSprite2D in the tree to draw behind or in front.
-## Made and driven by the player (Player_Object_Script: _update_net).
+## Sprite2D offset so the grip is on the pivot.
 ##
 ## Art: Image_Assets/Bug_Net/Bug_Net_{Front,Side,Back}.png, 1 texture px = 1 world px (the
-## player's own art pixel). Side art has the bag trailing LEFT, i.e. drawn for facing right.
+## player's own art pixel).
 
 signal swing_done(caught: OverworldPokemon)   ## null = a miss
 
@@ -35,15 +29,11 @@ const POSES := {
 	"right": {"tex": "side",  "flip": false, "hand": Vector2(-1, 8), "hold": -25.0, "front": true},
 	"up":    {"tex": "back",  "flip": false, "hand": Vector2(8, 8),  "hold": 20.0,  "front": false},
 }
-## The texture pixel held in the hand (on the taped grip), per art. Mirrored for flip.
+## The texture pixel held in the hand (on the taped grip), per art.
 const GRIP := {"front": Vector2(8, 25), "side": Vector2(14, 25), "back": Vector2(8, 25)}
 ## The middle of the netting in each art: where a caught Pokémon is drawn.
 const HOOP_CENTRE := {"front": Vector2(8, 8), "side": Vector2(7, 9), "back": Vector2(8, 8)}
 
-## The swing, as [angle (degrees, clockwise), seconds] steps from the hold angle.
-##   left/right: a small wind-up, a 120-degree slam down in front, a beat, back up.
-##   up: counter-clockwise to 11 o'clock, back to 2 o'clock, settle.
-##   down: one full turn ANTI-clockwise (user 2026-12-01).
 ## These are the designed times; every one is divided by ANIM_SPEED.
 const SWINGS := {
 	"right": [[-45.0, 0.06], [95.0, 0.12], [95.0, 0.06], [-25.0, 0.22]],
@@ -51,17 +41,14 @@ const SWINGS := {
 	"up":    [[-30.0, 0.15], [60.0, 0.18], [20.0, 0.14]],
 	"down":  [[-188.0, 0.2], [-368.0, 0.22]],
 }
-## How much faster than the times written here every net animation plays: the swing, the
-## miss sweat drop and the catch's wriggle (user 2026-12-01: double speed).
 const ANIM_SPEED := 2.0
 ## The step at whose END the net "contacts" (the catch is tested there).
 const CONTACT_STEP := {"right": 1, "left": 1, "up": 0, "down": 0}
-## Draw over the player DURING the swing? (Facing left the net is held behind, but the
-## slam comes round in front.)
+## Draw over the player DURING the swing?
 const SWING_IN_FRONT := {"right": true, "left": true, "up": false, "down": true}
 
 ## Reach of a swing, world px: past the player's body box in the facing direction, and
-## out to each side of it. A Pokémon's drawn art must touch that box.
+## out to each side of it.
 const REACH := 22.0
 const SIDE_REACH := 8.0
 ## A Pokémon whose middle is more than this many px BEHIND the player's centre (against the
@@ -238,8 +225,7 @@ static func catch_rect(player_node: Node2D, dir: String) -> Rect2:
 	return body.grow_individual(SIDE_REACH, 0.0, SIDE_REACH, REACH)
 
 
-## The wild Pokémon a swing facing `dir` would catch (nearest first), null for none. Any
-## FollowingPokemon.capturable() one - never your follower, a home Pokémon or a tank fish.
+## The wild Pokémon a swing facing `dir` would catch (nearest first), null for none.
 static func find_target(player_node: Node2D, dir: String) -> OverworldPokemon:
 	var box := catch_rect(player_node, dir)
 	var ahead: Vector2 = OverworldPokemon.DIR_VECTORS.get(dir, Vector2.DOWN)
@@ -303,8 +289,8 @@ func _set_in_front(in_front: bool) -> void:
 		parent.move_child(self, theirs)
 
 
-## A copy of the caught Pokémon (its down-facing frames) in the middle of the netting,
-## over the net, wriggling. The real one is hidden and stays frozen until MapManager is done.
+## A copy of the caught Pokémon (its down-facing frames) in the middle of the netting, over
+## the net, wriggling.
 func _put_catch_in_net() -> void:
 	var p := _caught
 	if p == null or not is_instance_valid(p) or p.sprite == null:

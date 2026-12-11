@@ -9,23 +9,17 @@ float stripe_time(float t) { return stripe_clock >= 0.0 ? stripe_clock : t; }
 // ============================================================
 // UI FIELD — the play area / content background
 // ============================================================
-// The dark ground every screen sits on: a base fill, four soft radial glows
-// that keep it from reading as flat black, and the counter-scrolling chevron
-// texture (split rings since 2026-12-09). Replaces the white and light-blue-dot backgrounds.
+// Replaces the white and light-blue-dot backgrounds.
 //
-// One node, one draw. The glows are ellipses in UV space (they are meant to
-// stretch with the screen, unlike the stripes, which are pixel-locked) and are
-// composited in the order the design layers them:
+// One node, one draw.
 //
 //     base  ->  left wash  ->  right wash  ->  top tint  ->  bottom tint
 //
 // The two washes are OPAQUE colours fading to nothing, so they recolour large
 // areas; the two tints are low-alpha accent colours that only warm the edges.
-// Getting that order wrong makes the field muddy rather than deep.
 //
 // Counter-scrolling is deliberate: this scrolls LEFT while the chrome bars
-// scroll RIGHT, which is what stops a static board feeling dead. Set
-// scroll_speed to 0.0 for reduced motion.
+// scroll RIGHT, which is what stops a static board feeling dead.
 // ============================================================
 
 uniform vec4 base_color : source_color = vec4(0.090, 0.067, 0.149, 1.0);   // 171126
@@ -47,10 +41,9 @@ uniform vec4  tint_bottom     : source_color = vec4(0.961, 0.475, 0.231, 0.16); 
 uniform vec2  tint_bottom_centre = vec2(0.50, 1.12);
 uniform vec2  tint_bottom_radius = vec2(1.05, 0.80);
 
-// Split rings (2026-12-09, user: they replaced the chevrons) — see Split_Rings.gdshaderinc.
-// Same colour and alpha the chevrons had; bigger and sparser than the bars' rings so the
-// two layers read as separate planes.
-uniform vec4  stripe_color : source_color = vec4(1.0, 1.0, 1.0, 0.026);
+// Same colour and alpha the chevrons had; bigger and sparser than the bars' rings so the two
+// layers read as separate planes.
+uniform vec4  stripe_color : source_color = vec4(1.0, 1.0, 1.0, 0.04);
 uniform vec2  ring_cell        = vec2(150.0, 130.0);   // px between rings, x and y
 uniform float ring_diameter    = 38.0;                 // px
 uniform float ring_spin_period = 5.0;                  // seconds per turn
@@ -60,26 +53,14 @@ uniform vec2 rect_size = vec2(1920.0, 1080.0);
 
 // MATCH BACKDROP MODE (MatchBackdrop.add_field): draw ONLY the rings, on a
 // transparent ground, so the blurred overworld screenshot behind shows through.
-// stripe_boost multiplies the pattern alpha - the theme's 2-3% ink disappears on a
-// brighter photographic backdrop. The scroll uses the global shader TIME, so every
-// field on every scene shows the stripes at the same place at the same moment -
-// nothing jumps when one scene hands over to the next.
 uniform bool  stripes_only = false;
-uniform float stripe_boost = 1.0;
 
 // Falloff of a radial in UV space. 1.0 at the centre, 0.0 once `stop` of the way
 // across the ellipse.
 //
 // ── LINEAR, NOT SMOOTHSTEP, AND IT STOPS EARLY ───────────────
-// This used to be `1 - smoothstep(0, 1, length(d))`, which was wrong twice over
-// and was the single biggest reason the field read as an even haze instead of
-// four distinct pools of light.
 //
-// Smoothstep eases in AND out, so a crisp centre became a soft dome. And running
-// the ramp all the way to the ellipse edge made every wash about 1.5x wider than
-// intended and correspondingly weaker at its core. A linear ramp that reaches
-// zero at 65% of the radius (62% for the tints) is what the design actually
-// specifies. Centres and radii are unchanged.
+// Smoothstep eases in AND out, so a crisp centre became a soft dome.
 float radial(vec2 uv, vec2 centre, vec2 radius, float stop) {
 	vec2 d = (uv - centre) / max(radius * stop, vec2(0.0001));
 	return clamp(1.0 - length(d), 0.0, 1.0);
@@ -94,14 +75,11 @@ void fragment() {
 
 	// Washes: opaque colour, so mix by the falloff alone.
 	//
-	// RIGHT FIRST, THEN LEFT. The order decides which one wins where they
-	// overlap, and it used to be the other way round — which is why the lower
-	// left of the field came out colder than it should on every theme.
+	// RIGHT FIRST, THEN LEFT.
 	col = mix(col, wash_right.rgb, radial(UV, wash_right_centre, wash_right_radius, WASH_STOP) * wash_right.a);
 	col = mix(col, wash_left.rgb,  radial(UV, wash_left_centre,  wash_left_radius,  WASH_STOP) * wash_left.a);
 
-	// Tints: alpha-over, so the falloff multiplies the colour's own alpha. Top
-	// before bottom, so the bottom wins the overlap.
+	// Tints: alpha-over, so the falloff multiplies the colour's own alpha.
 	col = mix(col, tint_top.rgb,    radial(UV, tint_top_centre,    tint_top_radius,    TINT_STOP) * tint_top.a);
 	col = mix(col, tint_bottom.rgb, radial(UV, tint_bottom_centre, tint_bottom_radius, TINT_STOP) * tint_bottom.a);
 
@@ -110,7 +88,7 @@ void fragment() {
 	float ink = split_ring_ink(p, stripe_time(TIME), scroll_speed, ring_cell, ring_diameter, ring_spin_period);
 	if (stripes_only) {
 		// x COLOR.a: the rect's modulate, so fading the stripes in or out actually works.
-		COLOR = vec4(stripe_color.rgb, clamp(ink * stripe_color.a * stripe_boost, 0.0, 1.0) * COLOR.a);
+		COLOR = vec4(stripe_color.rgb, clamp(ink * stripe_color.a, 0.0, 1.0) * COLOR.a);
 	} else {
 		col = mix(col, stripe_color.rgb, ink * stripe_color.a);
 		COLOR = vec4(col, 1.0);

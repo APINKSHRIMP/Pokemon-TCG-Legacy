@@ -7,23 +7,16 @@ const DEFAULT_SPAWN_POSITION             = Vector2(-600, 1500)
 const TAXI_START_POS := Vector2(2573.0, 1816.0)
 const TAXI_END_POS   := Vector2(-742.0, 1828.0)
 
-# The intro phone call. Olly rings while the taxi is still driving in, so the two play together and
-# the drive-by is what he is talking about ("I think I can see you"). Which call rings depends on
-# the new-game answers (GameState.INTRO_PROFILES call_id).
+# The intro phone call.
 #
 # It is an ORDINARY call - the player clicks through her lines at their own pace - so the cutscene
-# cannot assume any particular length for it. It waits once, on the doorstep; see the doorstep wait
-# in _run_taxi_intro().
+# cannot assume any particular length for it.
 #
-# TWEAKABLE. The delay is measured from the first frame of the cutscene: long enough for the 3s fade
-# from black to be well under way, early enough that the whole call lands before the taxi stops. The
-# call is roughly 17.5s at the default text speed and the drive is 20s, so there is room either way -
-# and if a slow text speed overruns it, _run_taxi_intro() waits for it rather than talking over the
-# player's first steps. See Phone_Call.gd for the call itself and Phone_Calls.json for the script.
+# The delay is measured from the first frame of the cutscene: long enough for the 3s fade from black
+# to be well under way, early enough that the whole call lands before the taxi stops.
 const INTRO_CALL_ID    := "intro_call_new"   # fallback; the save's intro profile names the real one
 const INTRO_CALL_DELAY := 1.2
 
-# TWEAKABLE - the drive itself.
 #   DRIVE_TIME  the long constant-speed run in. Raising it slows the taxi down; the distance is
 #               fixed, so time and speed are the same dial.
 #   STOP_TIME   the deceleration to a halt.
@@ -47,7 +40,6 @@ var _taxi_bob_timer: float  = 0.0
 var _taxi_current_bob: float = 0.0
 var _intro_call: PhoneCall = null
 
-## ISSUE #477: on the café morning the café door calls the player back to the table.
 func _on_before_door_transition(_body: Node2D, target: String) -> bool:
 	if CafeBreakfastCutscene.block_cafe_door(target):
 		return false
@@ -73,7 +65,7 @@ func _ready() -> void:
 		$Taxi.visible = false
 		# The café breakfast (morning 2): a quit part-way through one of its matches is
 		# settled first -- it can move the clock to the afternoon, which changes the cast
-		# super._ready() is about to build. Read returning_from_battle before it clears.
+		# super._ready() is about to build.
 		var from_battle: bool = GameState.returning_from_battle
 		CafeBreakfastCutscene.settle_after_load(from_battle)
 		var cafe_resume: bool = CafeBreakfastCutscene.should_resume(from_battle)
@@ -96,8 +88,7 @@ func _ready() -> void:
 	modulate = Color.BLACK
 	_setup_doors()
 	# The time-of-day colour grade and the light styling, exactly as BaseMapScene._ready()
-	# applies them. This path never calls it, which went unnoticed while the intro was set in
-	# the morning (no grade); every start now arrives at evening or night.
+	# applies them.
 	_setup_time_of_day_grade()
 	_scene_setup()
 	TimeOfDayGrade.style_lights(self, GameState.clock_hours())
@@ -133,10 +124,7 @@ func _process(delta: float) -> void:
 
 func _run_taxi_intro() -> void:
 	_cutscene_active = true
-	# ISSUE #32 FIX: do NOT clear taxi_intro_pending here. If the player quits partway through the
-	# cutscene the flag must stay set so the taxi animation replays in full on the next load (name/
-	# sprite entry is already skipped via first_launch_complete). The flag is cleared only once the
-	# cutscene finishes and the player is sent into their house (see below).
+	# do NOT clear taxi_intro_pending here.
 
 	$Taxi.visible = true
 	_taxi_base_pos = TAXI_START_POS
@@ -152,7 +140,7 @@ func _run_taxi_intro() -> void:
 	# Started, not awaited: the taxi keeps driving underneath the call.
 	_start_intro_phone_call()
 
-	# Phase 1 — constant speed. See DRIVE_SPEED_MATCH for why the hand-over sits where it does.
+	# Phase 1 — constant speed.
 	var phase1_end := TAXI_START_POS.lerp(TAXI_END_POS, DRIVE_SPEED_MATCH)
 	var move_tween := create_tween()
 	move_tween.tween_property(self, "_taxi_base_pos", phase1_end, DRIVE_TIME) \
@@ -178,20 +166,10 @@ func _run_taxi_intro() -> void:
 
 	await get_tree().create_timer(2.0).timeout
 
-	# ISSUE #459: "I know the rules a bit" (the evening arrival, Olly meets the player outside): the
-	# harbour's music starts as the player turns back up and sets off for the house.
 	if GameState.get_intro_profile().get("olly_meets", "door") == "taxi":
 		_start_map_bgm()
 
 	await _scripted_walk("up", 90.0)
-	# ISSUE #294: THE WALK IS AIMED AT THE REAL FRONT DOOR.
-	# It used to be "right 115, up 180, up 70" - hand-measured to the house's OLD
-	# spot, so once the house moved the player walked through the fence into the
-	# empty plot where it used to be. The route is now read off the house's own
-	# door (DoorArea_PlayerHouse, via the same _spawn_beside_door() maths that
-	# places the player when they come back OUT of it): across to the door's
-	# column, then up to the doorstep, a pause, then up into the door. Moving the
-	# door moves the walk.
 	var doorstep := _intro_doorstep()
 	# "rules" (an evening arrival): Olly comes straight round, so the walk stops a few steps
 	# short of the door and he meets the player there instead of them going in.
@@ -208,10 +186,7 @@ func _run_taxi_intro() -> void:
 		return
 
 	# -- THE DOORSTEP --------------------------------------------------------------------
-	# The call advances on a click, so the player decides how long it takes. Still on the phone
-	# when they reach the door: they turn round (head down, talking) until it hangs up and the
-	# phone has flown off, then look back up at the door, a short pause, and in. A player who
-	# has already finished the call walks straight in without stopping.
+	# The call advances on a click, so the player decides how long it takes.
 	#
 	# THIS IS THE ONLY PLACE THE CUTSCENE WAITS. is_finished() before the await, never just
 	# is_instance_valid(): the call frees itself the moment it emits, so awaiting one that has
@@ -226,8 +201,6 @@ func _run_taxi_intro() -> void:
 
 	# Fade to black and enter the player house
 	_player.lock_movement()
-	# ISSUE #32 FIX: the cutscene has fully played and the player is now being forced into their
-	# house — this is the point at which the taxi intro is genuinely "done", so clear the flag here.
 	GameState.progress["taxi_intro_pending"] = false
 	GameState.progress["show_intro_house_message"] = true
 	GameState.save_progress()
@@ -245,10 +218,7 @@ func _run_taxi_intro() -> void:
 # STORY CUTSCENES
 # ============================================================
 # Everything about Olly's first morning -- where he runs, what he says, the deck he
-# hands over and the match -- lives in Scripts/Cutscenes/Olly_Intro_Cutscene.gd. All
-# the map has to do is ask whether it is due and hand the scene over; the cutscene
-# object adds itself to this scene, takes the player's input, and frees itself when
-# it is done. Add further cutscenes the same way.
+# hands over and the match -- lives in Scripts/Cutscenes/Olly_Intro_Cutscene.gd.
 
 func _start_olly_intro() -> void:
 	var cutscene := OllyIntroCutscene.new()
@@ -256,16 +226,14 @@ func _start_olly_intro() -> void:
 	cutscene.run()
 
 
-## Back from one of the café breakfast matches, still sat at the table. Talking to the
-## table is wired separately (CafeBreakfastCutscene.register).
+## Back from one of the café breakfast matches, still sat at the table.
 func _start_cafe_after_battle() -> void:
 	var cutscene := CafeBreakfastCutscene.new()
 	cutscene.install(self)
 	cutscene.run_after_battle()
 
 
-## Rings Olly up a couple of seconds into the drive. Fire-and-forget: it returns as soon as the
-## call has been started, and the cutscene carries on around it.
+## Rings Olly up a couple of seconds into the drive.
 func _start_intro_phone_call() -> void:
 	await get_tree().create_timer(INTRO_CALL_DELAY).timeout
 	# The player can quit out of the cutscene; do not build a call into a scene that has gone.
@@ -276,8 +244,7 @@ func _start_intro_phone_call() -> void:
 
 
 ## "rules": the player waits a few steps short of the door, still looking up at it, until
-## the call ends; they look down as Olly hangs up and he comes running round. The intro is
-## done from here, so a reload resumes with Olly running up again (OllyIntroCutscene).
+## the call ends; they look down as Olly hangs up and he comes running round.
 func _hand_over_to_olly() -> void:
 	_player.set_direction("up")
 	if _intro_call != null and is_instance_valid(_intro_call) and not _intro_call.is_finished():
@@ -290,14 +257,12 @@ func _hand_over_to_olly() -> void:
 
 
 ## The taxi's headlights (PointLight2D children of Taxi) follow the street lights: on at
-## Evening, Night and Bedtime only. The intro always drives home at bedtime, but this keeps
-## them right if that ever changes.
+## Evening, Night and Bedtime only.
 func _set_taxi_lights(time: String) -> void:
 	var dark: bool = time == "Evening" or GameState.is_night_time(time)
 	for child in $Taxi.get_children():
 		if child is PointLight2D:
 			child.visible = dark
-	# ISSUE #442: headlight energy doubled in Celeste_Harbour.tscn (1.33 -> 2.8).
 
 
 func _drive_taxi_off() -> void:
@@ -313,15 +278,13 @@ func _drive_taxi_off() -> void:
 	)
 
 
-## TWEAKABLE - the doorstep. How long the player holds after a call that was still going
-## ends, and how far the last step carries them past the doorstep onto the door.
-## "rules": how far short of the door (world px below the doorstep) the player stops for Olly.
+## How long the player holds after a call that was still going ends, and how far the last step
+## carries them past the doorstep onto the door.
 const INTRO_MEET_SHORT_OF_DOOR := 40.0
 const INTRO_AFTER_CALL_PAUSE := 0.4
 const INTRO_DOOR_STEP_IN     := 20.0
 
-## The doorstep of the player's house: where a player leaving it stands. Falls back
-## to the old hand-measured spot only if the door node has gone missing.
+## The doorstep of the player's house: where a player leaving it stands.
 func _intro_doorstep() -> Vector2:
 	var door := _find_arrival_door("Player_House_Downstairs")
 	if door == null:
@@ -371,9 +334,7 @@ func set_time_of_day(time: String) -> void:
 		$LIGHTS.queue_free()
 	_set_taxi_lights(time)
 
-# Gates and blocks that open once and stay open. These read the REAL date, never a
-# looped one -- a loop that resolved day 12 back to day 3 would otherwise rebuild
-# the forest gate long after the player walked through it.
+# Gates and blocks that open once and stay open.
 func apply_permanent_unlocks(date: int) -> void:
 	var beach_open := date > 1
 	$"TILE_MAPS/PLAYER ROAD BLOCKS/Cone Blocks".visible = not beach_open

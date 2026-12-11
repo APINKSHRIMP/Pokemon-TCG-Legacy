@@ -1,14 +1,10 @@
 extends CanvasLayer
 
 ## DECK TEST: runs the autotester in a second, headless copy of the game, in the
-## background, and shows its progress in the bottom-right corner. Debug tooling,
-## preloaded (not a class_name). Lives under MapManager, so it carries on across map
-## changes and with the placement tool closed.
+## background, and shows its progress in the bottom-right corner.
 ##
 ## The opponent's REAL CPU plays their deck (Prize count and match rules as in the game)
-## against the autotester's smart bot. Against the BENCHMARK -- every starter deck in
-## turn -- the CPU's win rate becomes their difficulty stars (Opponent_Ratings.gd).
-## Against one chosen deck it is just reported, and kept apart from the rating.
+## against the autotester's smart bot.
 ##
 ## The save file is never touched: the autotester plays in test_match_mode.
 
@@ -19,7 +15,6 @@ const PROGRESS_PATH := "user://autotest/deck_test_progress.json"
 const OpponentRatings := preload("res://Scripts/Global_Scripts/Opponent_Ratings.gd")
 const NODE_NAME := "DeckTestRunner"
 
-## TWEAKABLE: how often progress is read, and how long the result stays on screen.
 const POLL_SECONDS := 0.5
 const RESULT_SECONDS := 12.0
 const FONT_SIZE := 20
@@ -64,7 +59,7 @@ func is_running() -> bool:
 	return _pid > 0 and OS.is_process_running(_pid)
 
 
-## Test one opponent. `vs` = "benchmark" or a deck file path.
+## Test one opponent.
 func test_opponent(opponent: String, vs: String, matches: int) -> String:
 	return _launch(["--opponent=" + opponent, "--matches=%d" % matches],
 			vs, "%s vs %s" % [opponent, _vs_label(vs)])

@@ -3,53 +3,25 @@ extends Node
 # ============================================================
 # TUTORIAL DIRECTOR — every tutorial message, block and stacked deck in one place
 # ============================================================
-# Created by the match core in _ready() like the other helpers (main.tutorial). With
-# no tutorial running every call here is a no-op, so the core calls it freely.
+# Created by the match core in _ready() like the other helpers (main.tutorial).
 #
-# THREE MODES
-#   "newby"   Olly's match for "I'm completely new". Both decks are stacked, the coin
-#             goes to the opponent, and the player is walked through the match step by
-#             step: actions that are not the next step are BLOCKED with a message.
-#             (NewbyTutorialMatch.txt)
-#   "rules"   Olly's match for "I know the rules a bit". Both decks are stacked, the
-#             coin goes to the opponent, the CPU's Active is swapped to one that is weak
-#             to the player's, and the CPU cannot retreat for its first 3 turns. The
-#             GENERIC messages play; nothing is blocked except End Turn before the hand
-#             is first opened. (KnowRulesTutorialMatch.txt)
-#   "generic" Options > "Tutorial messages for next match". The generic messages in any
-#             match, no stacking, no overrides. The option switches itself off when the
-#             match ends. (Board labels are their own Options row now - see labels_on().)
-#   The newby player's SECOND match (after Olly's scripted one) is "generic" too, with
-#             _newby_followup set (ISSUE #359 -- it used to be a "tips" mode with only the key
-#             tips). Armed by GameState.TUTORIAL_TIPS_KEY, cleared when the match ends. Its
-#             first turn opens on the Shift tip, then Caps Lock on the next quiet turn (#475).
+# THREE MODES "newby"   Olly's match for "I'm completely new".
 #
 # WHERE THE TEXT LIVES: the GENERIC_* and NEWBY_* consts below. [POKEMON], [ATTACK] and
 # friends are filled in when the message plays.
 #
 # HOW A MESSAGE TRIGGERS: the core calls an on_*() hook at the moment in question, and
-# an awaited hook returns once the player has clicked through. Blocks are gate(): the
-# core asks before End Turn / an action row / playing a card / attaching an Energy,
-# and a non-empty answer is shown instead of doing it.
+# an awaited hook returns once the player has clicked through.
 #
-# TWO CONTROL SCHEMES. When the tutorial starts (setup()) it looks at the device the
-# player last used (InputDevice.last) and locks itself into one of them for the match:
-#   "km"   mouse + keyboard. Cards are DRAGGED straight off the hand bar (Hand_Drag.gd),
-#          so nothing waits for the hand to be opened: every line says what to drag
-#          where. Alt + click still opens the large hand view.
-#   "pad"  a controller. The hand is one cursor stop that A opens (Board_Nav.gd), so the
-#          old "open your hand first" steps and blocks stay.
-# Every line that differs is a *_KM / *_PAD pair picked by _cm(). Pad button names are
-# written as [PAD_A], [PAD_LB]... and become "[A]" / "[CROSS]" etc. for the connected
-# pad's family when the line is shown (_keys()).
+# TWO CONTROL SCHEMES.
 
 const ControllerDiagram := preload("res://Scripts/Menu_Scripts/Controller_Diagram.gd")
 
 var main: Node = null
 var mode: String = ""
-## "km" or "pad" -- locked in setup() for the whole match. See TWO CONTROL SCHEMES above.
+## "km" or "pad" -- locked in setup() for the whole match.
 var controls: String = "km"
-var _newby_followup: bool = false   # ISSUE #359: the newby's second match
+var _newby_followup: bool = false
 
 # Message keys already played this match ("once" messages).
 var _seen: Dictionary = {}
@@ -95,10 +67,8 @@ func setup(main_node: Node) -> void:
 	# The control scheme the whole tutorial speaks in (a pad user gets the pad lines).
 	controls = "pad" if InputDevice.last == InputDevice.PAD else "km"
 	if mode != "":
-		print("TUTORIAL: mode ", mode, " (controls: ", controls, ")")
-	# ISSUE #344: Options shows the tutorial row locked On while a must-finish tutorial runs.
+		pass
 	GameState.mandatory_tutorial_running = mode in ["newby", "rules"] or _newby_followup
-	# 2026-11-12: the newby match rings and pulses whatever it asks the player to press.
 	if mode == "newby" and GameState.autotest == null:
 		_guide = Guide.new()
 		_guide.director = self
@@ -110,20 +80,13 @@ func active() -> bool:
 	return mode in ["newby", "rules", "generic"]
 
 
-## Board labels ("Your hand", "Attacks", the bench captions, Energy/Tools, Stadium) are
-## NOT tied to the tutorial any more: they are their own Options row, "Board labels",
-## which a new game defaults from the intro profile. Kept so a tutorial line can ask.
-func labels_on() -> bool:
-	return GameState.board_labels_on()
-
-
 func _stacked() -> bool:
 	return mode == "newby" or mode == "rules"
 
 
 ## The match is over: a one-shot "next match" tutorial has been spent.
 func on_match_end() -> void:
-	GameState.mandatory_tutorial_running = false   # ISSUE #344
+	GameState.mandatory_tutorial_running = false
 	_clear_callouts()
 	if _guide != null and is_instance_valid(_guide):
 		_guide.queue_free()
@@ -138,11 +101,9 @@ func on_match_end() -> void:
 # ============================================================
 # STACKED DECKS
 # ============================================================
-# Each order is: the 7-card opening hand, then the cards drawn in order. The Prize
-# cards are pulled out separately and dealt straight after the hand, which is where
-# draw_prize_cards() takes them from. Whatever the lists do not name follows in the
-# order Energy, then Pokemon, then Trainers -- so the Trainers are hopefully never
-# drawn. A card the deck has run out of is skipped (with a warning), never invented.
+# Each order is: the 7-card opening hand, then the cards drawn in order. Whatever the
+# lists do not name follows in the order Energy, then Pokemon, then Trainers -- so
+# the Trainers are hopefully never drawn.
 #
 # Names are matched loosely: case, spaces and punctuation are ignored, and a bare
 # type ("Fighting") means that basic Energy.
@@ -162,8 +123,6 @@ const NEWBY_OPPONENT := {
 	"prizes": ["Water", "Water", "Water", "Water"],
 	# T1 Diglett | T2 Bill (-> Fighting x2) | T3 Professor Oak (-> Fighting x5, Rattata,
 	# Energy Removal) | T4 Rattata | T5 Rattata | T6 Defender | T7 Dratini | T8 Dratini.
-	# The Energy Removal (in place of one of the deck's Water) is played on turn 7, before
-	# Dratini's Pound, taking an Energy off Machop: so Machoke still needs another next turn.
 	"draws":  ["Diglett", "Bill", "Fighting", "Fighting", "Professor Oak",
 		"Fighting", "Fighting", "Fighting", "Fighting", "Fighting", "Rattata", "Energy Removal",
 		"Rattata", "Rattata", "Defender", "Dratini", "Dratini"],
@@ -219,7 +178,7 @@ const RULES_OPPONENT := {
 
 
 ## Reorders `deck` in place (it is the freshly loaded, shuffled deck) before the
-## opening hand is drawn. Only the two stacked modes touch it.
+## opening hand is drawn.
 func stack_deck(deck: Array, is_opponent: bool) -> void:
 	if is_opponent and _olly_stack:
 		_stack_olly_opening(deck)
@@ -256,9 +215,7 @@ func stack_deck(deck: Array, is_opponent: bool) -> void:
 # ------------------------------------------------------------
 # No tutorial, but Olly's opening is fixed (profile key "olly_stack"): his hand holds
 # exactly 2 Basic Pokemon, a Stage 1 that evolves from one of them and a Bill, the rest
-# filled with non-Pokemon cards. Every Professor Oak goes to the bottom of the deck and one
-# is put on top at the start of his OLLY_OAK_TURN-th turn, so he draws it then (Bill on
-# turn 1, then three turns). Everything else stays in its shuffled order.
+# filled with non-Pokemon cards.
 const OLLY_OAK_TURN := 4
 var _olly_stack: bool = false
 
@@ -313,7 +270,6 @@ func _stack_olly_opening(deck: Array) -> void:
 	deck.append_array(hand)
 	deck.append_array(pool)
 	deck.append_array(oaks)
-	print("OLLY STACK: hand ", hand.map(func(c): return c.metadata.get("name", "")), ", ", oaks.size(), " Oak at the bottom")
 
 
 ## Start of Olly's OLLY_OAK_TURN-th turn, before his draw: a Professor Oak on top.
@@ -324,7 +280,6 @@ func _olly_oak_to_top() -> void:
 			var oak = deck[i]
 			deck.remove_at(i)
 			deck.push_front(oak)
-			print("OLLY STACK: Professor Oak put on top for CPU turn ", _cpu_turns)
 			return
 
 
@@ -406,7 +361,6 @@ func on_player_active_set() -> void:
 	candidate.current_location = "active"
 	main.opponent_active_pokemon = candidate
 	main.display_pokemon(true)
-	print("TUTORIAL: CPU Active swapped to ", candidate.metadata.get("name", ""), " (weak to ", my_type, ")")
 
 
 func _weak_to(card, type: String) -> bool:
@@ -566,7 +520,7 @@ func _say(lines: Array, fills: Dictionary = {}) -> void:
 	_busy = false
 
 
-## Plays `lines` once per match under `key`. Returns true if it played.
+## Plays `lines` once per match under `key`.
 func _once(key: String, lines: Array, fills: Dictionary = {}) -> bool:
 	if _seen.has(key):
 		return false
@@ -575,11 +529,10 @@ func _once(key: String, lines: Array, fills: Dictionary = {}) -> bool:
 	return true
 
 
-## A block's explanation. One at a time: a second press while it is up is ignored.
+## A block's explanation.
 func show_block(text: String) -> void:
 	if _block_showing:
 		return
-	print("TUTORIAL BLOCK (step '", _step, "'): ", text)
 	_block_showing = true
 	await main.show_message(_keys(text), true, "tutorial")
 	_block_showing = false
@@ -626,7 +579,7 @@ const G_CLICK_HAND_PAD := [
 	"Your cursor starts on your hand every turn. Press [PAD_A] to open it and see every card you're holding.",
 ]
 # The newby's SECOND match already knows dragging (Olly's match taught it): its first turn only
-# adds the one thing it has not seen. One line each.
+# adds the one thing it has not seen.
 const FOLLOWUP_CLICK_HAND_KM := ["As well as dragging cards from your hand to play them, you can hold [ALT] and click your hand to open it and play cards from there."]
 const FOLLOWUP_CLICK_HAND_PAD := ["[PAD_X] jumps the cursor to your hand, [PAD_Y] to End Turn and [PAD_RB] to your Active's attacks. [PAD_B] backs out of most screens."]
 const G_BLOCK_END_BEFORE_HAND_KM := "You don't want to end your turn yet. Drag a card from your hand to play it first."
@@ -637,8 +590,8 @@ const G_HAND_OPENED_PAD := ["Move the cursor onto a card to select it and press 
 const G_CAN_ATTACK_KM := ["[POKEMON] can now use [ATTACK]. Click the [ATTACK] button to attack your opponent's [DEFENDER]!"]
 const G_CAN_ATTACK_PAD := ["[POKEMON] can now use [ATTACK]. Press [PAD_RB], then [PAD_A] on [ATTACK] to attack your opponent's [DEFENDER]!"]
 const G_WEAKNESS_DEALT := ["[DEFENDER] is weak to your [POKEMON]'s [TYPE] type so it takes double damage!"]
-# 2026-11-12: two lines, never on the first turn, never once the player has retreated by
-# themselves, and never when the Pokemon at risk can evolve (the evolution line goes instead).
+# two lines, never on the first turn, never once the player has retreated by themselves, and
+# never when the Pokemon at risk can evolve (the evolution line goes instead).
 const G_AT_RISK_KM := [
 	"Your [POKEMON] is at risk of being knocked out. If your Active Pokémon is knocked out with no Benched Pokémon, you instantly lose the match!",
 	"If you have a Benched Pokémon, you can retreat [POKEMON] by dragging it onto your Bench, or by clicking Retreat.",
@@ -669,7 +622,6 @@ const G_RESISTANCE_SOME := [
 	"[DEFENDER] has a [TYPE] resistance so [ATTACKER] did less damage!",
 	"All resistances reduce damage dealt by 30.",
 ]
-# 2026-11-12: only once the evolution is legal RIGHT NOW (never turn 1), naming the two cards.
 const G_EVOLUTION_KM := [
 	"[EVO] can evolve from your [BASIC]. Drag [EVO] onto your [BASIC] to evolve it.",
 	"Pokémon can't evolve on the same turn they were played or already evolved.",
@@ -682,9 +634,7 @@ const G_END_TURN_HINT_KM := ["If you can't attack or play any more cards, finish
 const G_END_TURN_HINT_PAD := ["If you can't attack or play any more cards, press [PAD_Y] to jump to End Turn, then [PAD_A]."]
 
 # One per player turn from the 2nd, each pushed back a turn whenever another message
-# already played at that turn's start. Keyed so the two schemes can have their own
-# lists and orders (the mouse has an extra "Alt + click" tip). "attached" and "alt"
-# come before "log" (the Caps Lock / View tip) on purpose.
+# already played at that turn's start.
 const G_TIPS_KM := {
 	"preview": ["Hover over a card and hold the [SHIFT] key to make it larger and examine it in greater detail...",
 		"You can keep hold of the [SHIFT] key and move around the screen to hover over other cards."],
@@ -713,11 +663,6 @@ const G_TIPS_PAD := {
 }
 const G_TIP_ORDER_KM := ["preview", "quick", "alt", "attached", "log", "forfeit"]
 const G_TIP_ORDER_PAD := ["preview", "quick", "attached", "log", "forfeit"]
-## ISSUE #349: the newby's second match starts on the preview tip (first turn), then the
-## rest. The "alt" / "attached" tips now come before the log tip here too.
-## 2026-11-12: the preview (Shift) tip is no longer said on turn 1 -- turn 1 is the hand line only
-## (FOLLOWUP_CLICK_HAND_*, which now carries the Alt tip / the pad's jump keys). Tips start turn 2,
-## one per quiet turn start.
 const FOLLOWUP_TIP_ORDER_KM := ["preview", "attached", "log", "quick", "forfeit"]
 const FOLLOWUP_TIP_ORDER_PAD := ["preview", "attached", "log", "forfeit"]
 
@@ -748,7 +693,7 @@ func _caps_hint() -> String:
 
 func on_setup_screen() -> void:
 	# First thing in any match with tutorial help.
-	# ISSUE #349: not the Caps Lock hint for the newby (it comes after "click your hand" now) nor
+	# not the Caps Lock hint for the newby (it comes after "click your hand" now) nor
 	# for their second match (Caps Lock is one of its turn tips).
 	if mode == "":
 		return
@@ -776,8 +721,6 @@ func on_player_turn_pre_draw() -> void:
 
 
 ## The player's turn, after the draw and every turn-start effect.
-## ISSUE #349: the newby's second match takes the tips in this order -- Shift on the very first
-## turn (as the first card is drawn), then Caps Lock on the next turn nothing else is said.
 
 
 ## The turn tip under `key` for this control scheme.
@@ -803,8 +746,6 @@ func on_player_turn_start() -> void:
 	await _one_turn_start_message(_cm(G_TIP_ORDER_KM, G_TIP_ORDER_PAD))
 
 
-## ISSUE #349 / #485: the newby's second match. 2026-11-12: turn 1 is ONE line (the Alt / pad jump
-## tip); every later turn start says at most one thing (_one_turn_start_message).
 func _followup_turn_start() -> void:
 	if _player_turns <= 1:
 		await _once("g_click_hand", _cm(FOLLOWUP_CLICK_HAND_KM, FOLLOWUP_CLICK_HAND_PAD))
@@ -812,7 +753,7 @@ func _followup_turn_start() -> void:
 	await _one_turn_start_message(_cm(FOLLOWUP_TIP_ORDER_KM, FOLLOWUP_TIP_ORDER_PAD))
 
 
-## 2026-11-12 (user: "don't play multiple messages at once"): a turn start says ONE thing, the most
+## (user: "don't play multiple messages at once"): a turn start says ONE thing, the most
 ## useful one, and anything else waits for a later turn start that is quiet:
 ##   1. the evolution line, when an evolution is legal right now (an Active that is at risk AND can
 ##      evolve gets this, not the retreat line -- evolving is the better answer);
@@ -848,7 +789,7 @@ func _risk_message_due(evo: Array) -> bool:
 	return true
 
 
-## Any pile, hand or bench clicked open. Not awaited by the core.
+## Any pile, hand or bench clicked open.
 func on_pile_viewed(card_array: Array) -> void:
 	if not active():
 		return
@@ -865,8 +806,7 @@ func on_pile_viewed(card_array: Array) -> void:
 	elif card_array == main.opponent_prize_cards: key = "opponent_prizes"
 	if key == "":
 		return
-	# Until the player's first turn is over, every click explains the pile again. After
-	# that, only a pile they have not had explained yet (once, then never again).
+	# Until the player's first turn is over, every click explains the pile again.
 	var first_turn_over: bool = _player_turns > 1 or (_player_turns == 1 and main.opponents_turn_active)
 	if not first_turn_over:
 		_seen["pile_" + key] = true
@@ -893,8 +833,6 @@ func _note_hand_used() -> void:
 
 
 ## The Energy attach screen has just opened.
-## Nothing is said here any more: in the newby match the screen only lists the Pokemon the
-## Energy may go on (filter_attach_targets), so it cannot go wrong. Kept as the core's hook.
 func on_attach_screen(_energy) -> void:
 	pass
 
@@ -974,7 +912,7 @@ func on_attack_damage(attacker, defender, final_damage: int, modifiers: Array, a
 		await _once("g_resist", G_RESISTANCE if final_damage <= 0 else G_RESISTANCE_SOME, fills)
 
 
-## The prize selection screen has opened. Not awaited by the core.
+## The prize selection screen has opened.
 func on_prize_shown() -> void:
 	if active():
 		_deferred_once("g_prize", NEWBY_PRIZE if mode == "newby" else G_PRIZE)
@@ -986,7 +924,7 @@ func note_knockout(pokemon, owner_is_player: bool) -> void:
 		_last_player_ko_name = _name(pokemon)
 
 
-## The player's Active is gone. `has_bench` false means the match is about to be lost.
+## The player's Active is gone.
 func on_player_active_ko(has_bench: bool) -> void:
 	if not active():
 		return
@@ -1002,22 +940,20 @@ func on_player_active_ko(has_bench: bool) -> void:
 		await _once("g_ko_bench", G_KO_WITH_BENCH, fills)
 
 
-## Retreat's Energy is paid and the bench is up to pick the new Active. Not awaited.
+## Retreat's Energy is paid and the bench is up to pick the new Active.
 func on_retreat_bench_shown() -> void:
 	if mode == "newby" and _step == "t5_retreat":
 		_step = "t5_pick"
 		_deferred_once("n_retreat_pick", NEWBY_T5_PICK)
 
 
-## The retreat's Energy-to-discard screen has opened. Not awaited.
+## The retreat's Energy-to-discard screen has opened.
 func on_retreat_energy_shown() -> void:
 	if mode == "newby" and _step == "t5_retreat":
 		_deferred_once("n_retreat_cost", NEWBY_T5_COST)
 
 
 ## The retreat swap has finished animating.
-## A mouse retreat by DRAGGING Ponyta onto Machop picks the new Active itself, so the
-## bench screen (and "t5_pick") never comes: "t5_retreat" finishes the beat as well.
 func on_retreat_done() -> void:
 	if not main.opponents_turn_active:
 		_player_ever_retreated = true
@@ -1118,10 +1054,7 @@ func _maybe_evolution_message() -> bool:
 # same cards. _step names the beat inside a turn; _newby_gate() reads it to decide what
 # is blocked and with which line.
 
-# EVERY LINE IS ONE OR TWO LINES OF THE MESSAGE BOX AT MOST (user, 2026-11-12, after a play
-# test: the old script was overwhelming). Keep new lines that short. [PAD_*] tokens: see _keys().
-# Each beat locks the board to the ONE thing the player should do next (_newby_allows), for the
-# mouse, the keys and the pad alike -- anything else shows that beat's hint (_step_hint) instead.
+# Keep new lines that short. [PAD_*] tokens: see _keys().
 
 const NEWBY_SETUP_KM := ["At the start of a match, choose 1 Basic Pokémon in your hand to be your Active Pokémon. Double click Voltorb, or click it then the button below."]
 const NEWBY_SETUP_PAD := ["At the start of a match, choose 1 Basic Pokémon in your hand to be your Active Pokémon. Select Voltorb and press [PAD_A]."]
@@ -1281,7 +1214,7 @@ const NEWBY_T8_ENERGY_PAD := ["Press [PAD_RB], then [PAD_A] on Karate Chop to ta
 # CALLOUTS -- a piece of a card grown and ringed while a line talks about it
 # ------------------------------------------------------------
 # Regions are in the card art's pixels on a 600 x 825 card (every Base Set card lays its
-# Weakness / Resistance / type symbol out in the same place). Attack boxes differ per card.
+# Weakness / Resistance / type symbol out in the same place).
 const Callout := preload("res://Scripts/Main_Match_Gameplay_Scripts/Tutorial_Callout.gd")
 const REGION_WEAKNESS   := Rect2(35, 686, 130, 58)
 const REGION_RESISTANCE := Rect2(245, 686, 135, 58)
@@ -1291,7 +1224,6 @@ const ATTACK_REGIONS := {
 	"base1-60:Smash Kick": Rect2(28, 492, 548, 86),   # Ponyta
 	"base1-60:Flame Tail": Rect2(28, 590, 548, 88),   # Ponyta
 }
-# TWEAKABLE: how many times bigger each callout grows.
 const CALLOUT_GROW := 3.0
 const CALLOUT_GROW_ATTACK := 2.0
 var _callouts: Array = []
@@ -1338,20 +1270,16 @@ func _clear_callouts() -> void:
 # ------------------------------------------------------------
 # THE GUIDE -- the gold glow, arrow + slow pulse on whatever the newby is told to press (Tutorial_Guide.gd)
 # ------------------------------------------------------------
-# 2026-11-12 (user): at every step the thing to press wears the selected look, for the mouse,
 # the keys and the pad: the hand card AND where it goes (the Pokémon, or the Bench), the attack
 # row, Retreat, End Turn, Done. Worked out fresh every frame from _step (guide_targets), so it
 # follows the board through every redraw, the pad's hand view and the target screens.
 #   _guide_quiet   true while a line is talking about something else (the step's ring waits)
 #   _guide_extra   Callables returning a node to ring while a line talks about it (Defender)
 const Guide := preload("res://Scripts/Main_Match_Gameplay_Scripts/Tutorial_Guide.gd")
-## TWEAKABLE: how much a small attached card (Defender) grows while it is talked about.
 const GUIDE_SMALL_PULSE := 1.15
 var _guide: Node = null
 var _guide_quiet: bool = false
 var _guide_extra: Array = []
-## TWEAKABLE: seconds the board must be free of messages / flights (and the step unchanged)
-## before the glow fades in.
 const GUIDE_SETTLE := 0.35
 var _guide_sig: String = ""
 var _guide_hold_until: int = 0
@@ -1368,11 +1296,8 @@ func guide_targets() -> Array:
 			out.append({"node": n, "kind": "card", "pulse": GUIDE_SMALL_PULSE})
 	if _guide_quiet or main.is_zoomed:
 		return out
-	# The step's glow waits for the message telling the player about it to finish. 2026-11-12
-	# (user): it used to pop in, vanish when the line appeared, then pop back - show_message()
-	# settles for a moment BEFORE the box shows, so _busy (set before that) holds it too. Any
-	# message, block, card in flight or step change restarts GUIDE_SETTLE; the glow (and its
-	# arrow) only fade in once the board has been quiet that long.
+	# Any message, block, card in flight or step change restarts GUIDE_SETTLE; the glow (and
+	# its arrow) only fade in once the board has been quiet that long.
 	var now := Time.get_ticks_msec()
 	var sig := "%s|%d" % [_step, _player_turns]
 	if _busy or _block_showing or main.msgbox_container.visible or main.animation_blocker.visible \
@@ -1548,7 +1473,7 @@ func _opp_defender_node():
 
 
 ## Lines with actions between them: a String is said (and clicked through), a Callable is
-## run on the spot. Once per match under `key`.
+## run on the spot.
 func _once_script(key: String, items: Array, fills: Dictionary = {}) -> void:
 	if _seen.has(key):
 		return
@@ -1568,8 +1493,7 @@ func _once_script(key: String, items: Array, fills: Dictionary = {}) -> void:
 	_guide_extra = []
 
 
-## The CPU has chosen its attack and is about to announce it (CPU_AI). Magikarp's Flail is
-## grown while "used Flail!" is up.
+## The CPU has chosen its attack and is about to announce it (CPU_AI).
 func on_cpu_attack_declared(attacker, attack_name: String) -> void:
 	if mode != "newby" or _seen.has("n_flail"):
 		return
@@ -1604,9 +1528,6 @@ func _newby_turn_start() -> void:
 			await _once("n_t5", _cm(NEWBY_T5_START_KM, NEWBY_T5_START_PAD))
 		6:
 			_step = "t6_pluspower"
-			# 2026-11-12 (user): Rattata's Weakness grows for the Weakness line (as Magikarp's did on
-			# turn 1), the Defender on it rings and pulses for the Defender line, and PlusPower in
-			# the hand only lights up for the line that says to play it.
 			var lines: Array = _cm(NEWBY_T6_START_KM, NEWBY_T6_START_PAD)
 			var rattata = main.opponent_active_pokemon
 			await _once_script("n_t6", [
@@ -1795,10 +1716,7 @@ func _newby_weakness(attacker, defender) -> void:
 const NEWBY_BLOCK_POTION_PONYTA := "Save your Potions for Machoke."
 
 
-## What the newby player may not do right now, and why. "" = allowed.
-## WHITELIST: each beat names the only things allowed; anything else is refused with the
-## beat's hint. Every play path asks this -- drag, double click, the hand view, the pad --
-## and the Energy target screen only lists the allowed Pokemon (filter_attach_targets).
+## What the newby player may not do right now, and why.
 func _newby_gate(kind: String, data: Dictionary) -> String:
 	if kind == "heal":
 		return NEWBY_BLOCK_POTION_PONYTA if _name(data.get("target", null)) == "Ponyta" else ""
@@ -1820,8 +1738,7 @@ func _newby_allows(kind: String, data: Dictionary) -> bool:
 	var energy_done: bool = main.player_energy_played_this_turn
 	var is_bench := func(n: String) -> bool: return kind == "play" and action == "SET_POKEMON" and cname == n
 	var is_trainer := func(n: String) -> bool: return kind == "play" and action == "PLAY_TRAINER" and cname == n
-	# An Energy of `type` ("" = any) onto a Pokemon `want` accepts. Picking the Energy itself
-	# (the target is not known yet) only checks the type; the target screen is filtered.
+	# An Energy of `type` ("" = any) onto a Pokemon `want` accepts.
 	var attach_ok := func(type: String, want: Callable) -> bool:
 		if attach_play:
 			return type == "" or etype == type

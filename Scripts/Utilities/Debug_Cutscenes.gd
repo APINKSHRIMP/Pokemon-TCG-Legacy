@@ -2,10 +2,7 @@ class_name DebugCutscenes
 extends RefCounted
 
 ## The debug menu's CUTSCENES page: every cutscene in the game, every variation, one
-## button each. A button resets the story state that cutscene reads (so it plays as if it
-## had never been triggered), sets the date, time and intro answers it needs, and loads
-## its map with the player where it starts. Cutscenes that begin when the player talks to
-## someone (the café table) are started for them once the map is up.
+## button each.
 ##
 ## THIS REWRITES THE OPEN SAVE'S STORY STATE (intro answers, story flags, the date) --
 ## use a throwaway save slot.
@@ -18,19 +15,14 @@ const CARD_MART := "res://Scenes/Map_Scenes/Card_Mart.tscn"
 const FISH_SHOP := "res://Scenes/Map_Scenes/Fish_Shop.tscn"
 const WINDMILL := "res://Scenes/Map_Scenes/Windmill.tscn"
 const TOWN_HALL := "res://Scenes/Map_Scenes/TownHall.tscn"
-## TWEAKABLE — Town Hall root-local spots beside the queue (NPC container + (121, 59)): just
-## right of Alexander [127, 103] and just left of Ellie [97, 103].
 const TOWN_HALL_BESIDE_ALEX := Vector2(271.0, 162.0)
 const TOWN_HALL_BESIDE_ELLIE := Vector2(195.0, 162.0)
 
-## TWEAKABLE — where the player stands for the Mewtwo vanish (Windmill root-local: just
-## below Mewtwo at [229, 10] in the NPCS container).
 const WINDMILL_PLAYER_POS := Vector2(350.0, 115.0)
 ## Seconds after the new map appears before a talk-started cutscene is kicked off.
 const AUTO_START_DELAY := 0.7
 
-## Every story key a cutscene reads. Wiped before each launch so nothing from an earlier
-## run (or the real playthrough) leaks in; each launcher then sets only what it needs.
+## Every story key a cutscene reads.
 const STORY_KEYS := [
 	"taxi_intro_pending", "show_intro_house_message", GameState.ARRIVAL_NIGHT_KEY,
 	OllyIntroCutscene.STAGE_KEY, OllyIntroCutscene.MEET_KEY, OllyIntroCutscene.GIFT_DONE_KEY,
@@ -124,8 +116,7 @@ static func entries() -> Array:
 	]
 
 
-## One button per FISH milestone call in Phone_Calls.json, per keeper who has one. Built from
-## FishShopCalls.milestones() so a new Interior_<N> or call shows up here on its own.
+## One button per FISH milestone call in Phone_Calls.json, per keeper who has one.
 static func _fish_call_entries() -> Array:
 	var out: Array = []
 	for n in FishShopCalls.milestones():
@@ -245,7 +236,7 @@ static func launch(id: String) -> void:
 					GameState.progress[TownHallTrioCutscene.ELLIE_RESULT_KEY] = "won" if id.ends_with("won") else "lost"
 					GameState.progress["time_points"] = TownHallTrioCutscene.REGISTERED_POINTS + TownHallTrioCutscene.MATCH_POINTS
 				_:
-					# The ending: both matches played, it's 12pm. Results are the PLAYER's side.
+					# The ending: both matches played, it's 12pm.
 					GameState.progress[TownHallTrioCutscene.STAGE_KEY] = TownHallTrioCutscene.STAGE_ALEX_BATTLE
 					GameState.progress[TownHallTrioCutscene.ELLIE_RESULT_KEY] = "won"
 					GameState.progress[TownHallTrioCutscene.ALEX_RESULT_KEY] = "lost" if id == "reg_end_alex_won" else "won"
@@ -281,7 +272,6 @@ static func launch(id: String) -> void:
 			else:
 				push_error("DebugCutscenes: no launcher for '%s'" % id)
 				return
-	print("DEBUG CUTSCENE: ", id)
 
 
 # ============================================================
@@ -313,7 +303,7 @@ static func _answers(kind: String) -> Array:
 
 
 ## The intro answers set and the clock on the moment Olly meets them: the morning after a
-## bedtime arrival, or the "rules" arrival evening itself. The arrival night is over.
+## bedtime arrival, or the "rules" arrival evening itself.
 static func _olly_morning(kind: String) -> void:
 	var answers := _answers(kind)
 	GameState.apply_new_game_answers(answers[0], answers[1])
@@ -363,8 +353,6 @@ static func _cafe_back_from(battle_stage: String, opponent: String, results: Dic
 
 ## "fish_call_<N>_<keeper>": exactly N fish sent, every milestone below N already rung (its
 ## item on the shelf), N itself due -- then the harbour loads and it rings, as after a catch.
-## The keeper is picked by the clock (see _fish_shop_shift).
-## NOTE: this rewrites the save's fish-sent total, like the DEL menu's own "fish sent" box.
 static func _fish_milestone_call(familiarity: String, id: String) -> void:
 	var parts := id.trim_prefix("fish_call_").split("_")
 	var n := int(parts[0])
@@ -377,8 +365,6 @@ static func _fish_milestone_call(familiarity: String, id: String) -> void:
 
 
 ## A plain post-story day with `keeper` ("olly" / "alexander") behind the FISH counter.
-## Characters/Fish_Shop.json: Olly has Morning + Afternoon and Alexander Evening + Night from
-## day 2 on -- but day 1 is Olly ALL day, and day 3 morning is registration, so FISH_DAY is 4.
 const FISH_DAY := 4
 static func _fish_shop_shift(familiarity: String, keeper: String) -> void:
 	_post_intro(familiarity, FISH_DAY, "Morning" if keeper == "olly" else "Evening")
@@ -430,9 +416,7 @@ static func _go_at(scene: String, pos: Vector2, facing: String, after: Callable 
 		after.call(tree.current_scene)
 
 
-## Morning 3 with Olly's intro long done ("new" - Olly told them on day 1). `registered`: the
-## TCG Tracker App is held and the queue scene's flag is up (the matches part of the scene);
-## otherwise neither, so the queue and the locked morning are back.
+## Morning 3 with Olly's intro long done ("new" - Olly told them on day 1).
 static func _registration_morning(familiarity: String, registered: bool) -> void:
 	_post_intro(familiarity, TownHallTrioCutscene.DAY, TownHallTrioCutscene.MORNING)
 	GameState.progress[CafeBreakfastCutscene.STAGE_KEY] = CafeBreakfastCutscene.STAGE_DONE

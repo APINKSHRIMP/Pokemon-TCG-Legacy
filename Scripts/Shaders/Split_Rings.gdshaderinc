@@ -1,7 +1,6 @@
 // ============================================================
-// SPLIT RINGS (2026-12-09, user) — the background pattern that replaced the chevrons
 // ============================================================
-// Shared by UI_Field.gdshader and UI_Chrome_Bar.gdshader. Taken literally from the
+// Used by UI_Field.gdshader. Taken literally from the
 // Legacy UI Lab mockup's "Split rings" background:
 //
 //   * a ring (outer radius = dia/2, hole radius = 0.2 * dia) cut across the middle

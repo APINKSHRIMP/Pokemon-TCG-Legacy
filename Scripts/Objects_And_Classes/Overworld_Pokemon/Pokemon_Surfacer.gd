@@ -1,8 +1,7 @@
 class_name PokemonSurfacer
 extends OverworldPokemon
 
-## SURFACING template -- Magikarp, Tentacool, Mantine... The spawn point (or water area)
-## is on the water, and the Pokémon is always drawn in full with a waterline through it:
+## SURFACING template -- Magikarp, Tentacool, Mantine...
 ##
 ##   above the waterline   its own colours, tinted towards the sea's blue near the water
 ##                         (ABOVE_TINT at the waterline, none TINT_ROWS rows up)
@@ -10,14 +9,11 @@ extends OverworldPokemon
 ##                         FADE_ROWS rows fading out, so it reads as seen through water
 ##
 ## SURFACING: the dark shape fades in from its top down; halfway through that fade it
-## starts rising through the waterline (with a splash). As soon as it is up it swims
-## (DRIFT). SUBMERGING is the same in reverse: it sinks at once (with a splash) and,
-## part-way down, fades out from its bottom up.
+## starts rising through the waterline (with a splash).
 
 # ---- tweakables -------------------------------------------------------------
 const Z := 1
-## The sea blue (sampled from the reference swatch: 54, 108, 158). Used for the tint on
-## the part above the water and for the splash.
+## The sea blue (sampled from the reference swatch: 54, 108, 158).
 const WATER_COLOUR := Color8(54, 108, 158)
 ## How blue the row touching the water gets (0 = none, 1 = fully the sea colour).
 const ABOVE_TINT := 0.5
@@ -35,8 +31,7 @@ const SHOWN_FRACTION := 0.75
 ## moving edge is, in sprite rows.
 const REVEAL_TIME := 0.6
 const REVEAL_SOFT_ROWS := 4.0
-## How far through the fade-in it starts rising (0.5 = halfway). The same share of the
-## fade-out is left when it finishes sinking.
+## How far through the fade-in it starts rising (0.5 = halfway).
 const RISE_START := 0.5
 ## Seconds to fully surface / submerge.
 const RISE_TIME := 0.7
@@ -50,12 +45,9 @@ const DRIFT_SPEED := 7.0
 const SWIM_ANIM_MIN := 0.25
 const SWIM_ANIM_MAX := 2.0
 const DRIFT_ANIM_SPEED := 0.5
-## With a water area: it swims towards one of the two edges with the most room --
-## picked at random -- covering a random REGION_DRIFT_FRACTION_MIN..1 of the way there,
-## so no two swims are the same length. Rolling near 1 takes it right up to the water's
-## edge, where it submerges like anywhere else. There is deliberately no fixed ceiling
-## on the distance: capping it made every swim in a pond bigger than the cap exactly
-## the cap long, which is what "they all travel the same distance" was.
+## With a water area: it swims towards one of the two edges with the most room -- picked
+## at random -- covering a random REGION_DRIFT_FRACTION_MIN..1 of the way there, so no
+## two swims are the same length.
 const REGION_DRIFT_FRACTION_MIN := 0.5
 const SPLASH_COLOURS := [Color8(54, 108, 158), Color8(120, 170, 214), Color8(220, 236, 248)]
 const SPLASH_COUNT := 18
@@ -102,9 +94,7 @@ enum Phase { SURFACING, DRIFT, SUBMERGING }
 static var _shader: Shader = null
 
 
-## The water shader, compiled once and shared. PokemonSkittish's "jumps into water"
-## escape uses the same one, so a Pokemon going under looks the same wherever it happens
-## -- same blue, same fade into the depths.
+## The water shader, compiled once and shared.
 static func water_shader() -> Shader:
 	if _shader == null:
 		_shader = Shader.new()
@@ -157,10 +147,7 @@ func _template_ready() -> void:
 	_set_reveal(0.0)
 
 
-## The base class clips the art to the rows above the waterline. A surfacer draws ALL of
-## it -- the shader turns the rows below the waterline into the dark underwater shape --
-## so the clip is widened back to the full art here, keeping the base's placement of the
-## waterline on local y = 0.
+## The base class clips the art to the rows above the waterline.
 func _on_region_applied(cell_origin: Vector2, rows_shown: int) -> void:
 	sprite.visible = true
 	sprite.region_rect = Rect2(cell_origin.x, cell_origin.y + art_top, cell.x, art_height())
@@ -176,8 +163,7 @@ func _on_region_applied(cell_origin: Vector2, rows_shown: int) -> void:
 		_set_reveal(_reveal)
 
 
-## 0..1 of the sprite shown, from its top down. The soft edge starts above the art so 0
-## really is nothing, and ends below it so 1 really is everything.
+## 0..1 of the sprite shown, from its top down.
 func _set_reveal(amount: float) -> void:
 	_reveal = clampf(amount, 0.0, 1.0)
 	if _material != null:
@@ -230,11 +216,7 @@ func _template_process(delta: float) -> void:
 
 
 ## Surfaced somewhere inside its water area: head, in a straight line, towards one of the
-## TWO edges with the most room -- picked at random, a coin flip between them. In the
-## top-right of a pond that is down or left; in the bottom-left, up or right. (In a pond
-## far wider than it is tall the two roomiest edges are nearly always left and right, so
-## it will look horizontal unless it surfaces near one end.) How far it goes is rolled
-## against the room it has that way, so it never swims out of the water.
+## TWO edges with the most room -- picked at random, a coin flip between them.
 func _aim_at_furthest_edge(region: Rect2) -> void:
 	var pos := global_position
 	var room := [
@@ -247,9 +229,7 @@ func _aim_at_furthest_edge(region: Rect2) -> void:
 	var choice: Array = room[randi() % 2]
 	_drift_vec = choice[0]
 	# How far it could go before running out of water this way, and how far it actually
-	# does: at least REGION_DRIFT_FRACTION_MIN of it, at most all of it. The fraction
-	# multiplies the room it HAS, so a big pond gives long swims and a puddle short ones;
-	# clamping after the roll instead pinned every roomy pond to the same length.
+	# does: at least REGION_DRIFT_FRACTION_MIN of it, at most all of it.
 	var available := maxf(float(choice[1]), 0.0)
 	_drift_left = randf_range(REGION_DRIFT_FRACTION_MIN, 1.0) * available
 

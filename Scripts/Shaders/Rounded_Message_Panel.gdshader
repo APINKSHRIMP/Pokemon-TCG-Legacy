@@ -9,18 +9,12 @@ shader_type canvas_item;
 //                drops off sharply to white, so body text never sits on
 //                colour.
 //
-//   Chip       — a solid pill. Same shader with the bands set huge, so the
-//                falloff never begins and the whole rect is edge colour.
+// Chip       — a solid pill.
 //
 // edge_solid / edge_fade are vec2 and DELIBERATELY not square: .x governs the
-// left and right edges, .y the top and bottom. The reference design has a wide
-// colour band down each side but only a hairline along the top and bottom —
-// a uniform inset would eat most of a short, wide panel and leave barely any
-// white for the text to sit on.
+// left and right edges, .y the top and bottom.
 //
 // color_left / color_right give every rect a subtle horizontal gradient.
-// Chips use it to shade a little toward the neighbour on each side; the main
-// panel normally passes the same colour twice.
 //
 // rect_size MUST be kept in sync with the node's pixel size — the maths works
 // in pixels so the radius and bands stay resolution-honest instead of
@@ -34,8 +28,7 @@ uniform vec2  rect_size     = vec2(100.0, 100.0);
 uniform float corner_radius = 24.0;
 uniform vec2  edge_solid    = vec2(26.0, 2.0);   // px of pure colour: x = sides, y = top/bottom
 uniform vec2  edge_fade     = vec2(12.0, 4.0);   // px each band takes to reach fill_color
-// 0 ramps color_left -> color_right ACROSS the rect, 1 ramps it DOWN. The message
-// box's chips want horizontal; the gold cash pill is the one caller wanting vertical.
+// 0 ramps color_left -> color_right ACROSS the rect, 1 ramps it DOWN.
 uniform float grad_vertical = 0.0;
 
 void fragment() {
@@ -43,8 +36,6 @@ void fragment() {
 	vec2 hs = rect_size * 0.5;
 
 	// Signed distance to a rounded rect: 0 on the border, negative inside.
-	// The radius is clamped so a short rect degrades to a pill rather than
-	// folding in on itself. Used for the silhouette and its antialiasing.
 	float r = min(corner_radius, min(hs.x, hs.y));
 	vec2  d = abs(p - hs) - (hs - r);
 	float sd = length(max(d, vec2(0.0))) + min(max(d.x, d.y), 0.0) - r;

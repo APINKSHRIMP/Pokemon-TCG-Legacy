@@ -2,7 +2,6 @@ class_name NpcConditions
 extends RefCounted
 
 # ============================================================
-# NPC IF -> THEN CONDITIONS (2026-12-04)
 # ============================================================
 # One condition is a dictionary {"type": ..., <its value keys>, "not": true?}. The same shape is used
 #   - in a character's `requires` (who is on the map at all - checked when the map loads), and
@@ -11,15 +10,13 @@ extends RefCounted
 # everything listed in EXTRA_TYPES to evaluate_extra() here. `"not": true` flips any of them.
 #
 # A reaction rule (character file, key `reactions`, a list - the first rule whose IF passes wins):
-#   {"id": "r1",                 stable key the save remembers the rule by
-#    "if": [cond, ...],          ALL must be true (empty = always)
-#    "every_time": true,         true  = only while the IF is true right now
-#                                false = once it has fired it stays on for good
-#    "first": "...",             said the first time the rule fires
-#    "after": "...",             said every time after that ("" = say `first` again)
-#    "gift_type": "...", "gift_value": "...",   handed over once, on the first firing
-#    "trade": {"give": {id: n}, "receive": {id: n}},  offered until it is done (see MapManager)
-#    "despawn": true}            fades out after the box closes and never comes back
+# {"id": "r1", stable key the save remembers the rule by "if": [cond, ...], ALL must be true (empty
+# = always) "every_time": true, true = only while the IF is true right now false = once it has
+# fired it stays on for good "first": "...", said the first time the rule fires "after": "...",
+# said every time after that ("" = say `first` again) "gift_type": "...", "gift_value": "...",
+# handed over once, on the first firing "trade": {"give": {id: n}, "receive": {id: n}}, offered
+# until it is done (see MapManager) "despawn": true} fades out after the box closes and never comes
+# back
 #
 # "@self" as a target means the character the rule belongs to (so renaming them never breaks it).
 
@@ -57,7 +54,7 @@ const NEGATED_ALIASES := {
 }
 
 
-## evaluate_extra: true/false for the types above. Called with "not" already stripped.
+## evaluate_extra: true/false for the types above.
 static func evaluate_extra(cond: Dictionary) -> bool:
 	match str(cond.get("type", "")):
 		"medal":
@@ -127,8 +124,7 @@ static func with_self(cond: Variant, who: String) -> Variant:
 
 
 ## Turn a stored `requires` (string shorthand, a dict, a single condition or an "all" of
-## conditions) into the editor's row list. Returns null when it cannot be shown as rows
-## (an "any" / any_beaten gate) - the editor then keeps it untouched.
+## conditions) into the editor's row list.
 static func requires_to_rows(req: Variant) -> Variant:
 	if req == null or (req is String and str(req).strip_edges() == ""):
 		return []
@@ -168,7 +164,7 @@ static func _cond_to_rows(cond: Dictionary) -> Variant:
 
 
 ## The editor's rows back into what the file stores: the readable shorthand for one simple
-## row ("not beaten: Pikachu Fan Leaf"), otherwise a dict ("all" for several). Empty = null.
+## row ("not beaten: Pikachu Fan Leaf"), otherwise a dict ("all" for several).
 static func rows_to_requires(rows: Array) -> Variant:
 	if rows.is_empty():
 		return null

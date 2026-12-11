@@ -3,12 +3,9 @@ shader_type canvas_item;
 // ============================================================
 // UI DESATURATE — the defeated trainer on the win / loss screen
 // ============================================================
-// Greys and dims a sprite so the outcome reads before the word does. Applied to
-// the LOSER only: the opponent on a win, the player on a loss.
+// Greys and dims a sprite so the outcome reads before the word does.
 //
-// Deliberately NOT used on the best-of-three screen. Desaturation is how the
-// final screen says "this is settled"; using it between rounds would tell the
-// player the match is over when it is not.
+// Deliberately NOT used on the best-of-three screen.
 //
 // Rec. 601 luma, the same weighting the message box uses to pick chip text
 // colour — green carries most of the perceived brightness.

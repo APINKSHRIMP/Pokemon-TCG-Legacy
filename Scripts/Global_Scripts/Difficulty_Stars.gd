@@ -3,21 +3,14 @@ extends Control
 # ============================================================
 # LEAGUE RANK (the opponent's difficulty stars) -- shown on their Yes/No challenge box
 # ============================================================
-# A row of stars in a small capsule badge straddling the message box's top edge at its
-# right-hand end (see TWEAKABLE). 1-5 are gold, with the ones not earned drawn dim so the
-# scale can be read. The 6th (orange), 7th (red) and 8th (purple) are secret and a step
-# larger: they only appear on the opponents that have them -- the Card Elders (6), the gym
-# leaders (7), and Mewtwo alone (8). Rank is how far up the league an opponent has come: it
-# tracks difficulty closely but does not dictate it. (2026-11-20: was 1-7 + 8/9/10.)
-# A child of the message box, so it goes when the box goes. MapManager builds one per
-# challenge (_show_difficulty_stars); the rating is Opponent_Ratings.stars_for().
+# The 6th (orange), 7th (red) and 8th (purple) are secret and a step larger: they only
+# appear on the opponents that have them -- the Card Elders (6), the gym leaders (7), and
+# Mewtwo alone (8).
 # ============================================================
 
-# TWEAKABLE
-# 2026-12-04: compact and modern. The stars sit in a small capsule of the box's own
-# fill (Dark or Light), ringed in the speaker's colour, straddling the box's top edge at
-# its right-hand end - a little badge rather than a row of big loose shapes. All five
-# normal stars are one size; the secret ones are a touch larger. Thin outlines.
+# The stars sit in a small capsule of the box's own fill (Dark or Light), ringed in the
+# speaker's colour, straddling the box's top edge at its right-hand end - a little badge
+# rather than a row of big loose shapes.
 ## Outer diameter of each star, 1st to 8th (screen px).
 const STAR_SIZES := [22.0, 22.0, 22.0, 22.0, 22.0, 25.0, 25.0, 25.0]
 ## How many stars are the normal (gold) scale; the rest are the secret colours.
@@ -33,8 +26,7 @@ const GOLD := Color(1.0, 0.82, 0.25)
 const ORANGE := Color(1.0, 0.55, 0.12)
 const RED := Color(0.95, 0.18, 0.18)
 const PURPLE := Color(0.7, 0.3, 1.0)
-## The empty slot, for callers drawing on a dark ground (the match intro, Info). On the
-## box itself the empty slot takes the box's ink instead, so it reads on Light too.
+## The empty slot, for callers drawing on a dark ground (the match intro, Info).
 const EMPTY := Color(1.0, 1.0, 1.0, 0.28)
 const EMPTY_ALPHA := 0.22
 ## Kept for other callers; the box's own stars outline in a darker shade of their fill.
@@ -42,8 +34,7 @@ const OUTLINE := Color(0.08, 0.06, 0.1, 0.9)
 const OUTLINE_WIDTH := 1.2
 const OUTLINE_DARKEN := 0.45
 const FADE_IN := 0.15
-## Inner radius of the star's points as a share of the outer. A touch plumper than a
-## classic star, which is what makes them read as soft at this small size.
+## Inner radius of the star's points as a share of the outer.
 const INNER_RATIO := 0.5
 
 var stars: int = 0
@@ -135,7 +126,7 @@ static func colour_for(nth: int) -> Color:
 	return [ORANGE, RED, PURPLE][clampi(nth - NORMAL_STARS - 1, 0, 2)]
 
 
-## A five-pointed star's outline. Static so the placement tool's star picker draws the same shape.
+## A five-pointed star's outline.
 static func star_points(centre: Vector2, outer: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()
 	for k in 10:

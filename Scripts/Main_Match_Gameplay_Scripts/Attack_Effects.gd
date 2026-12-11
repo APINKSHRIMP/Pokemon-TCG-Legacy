@@ -5,15 +5,12 @@ extends Node
 ######################################################################################################################################################
 #
 # This file contains all attack effect parsing, application, and special attack execution.
-# All game state, signals, and node references are accessed through the main back-reference.
 #
 
 var main: Node
 
 # ── Attack dispatch registry ──────────────────────────────────────────────────
 # Maps lowercased attack name → async Callable(attack, attacker, defender, is_opponent).
-# Each entry handles the full execute + _attack_finish for that attack.
-# Add new set registrations by calling _register_<set>_attacks() from _ensure_dispatch_ready().
 var _attack_dispatch: Dictionary = {}
 var _attack_dispatch_ready := false
 
@@ -51,13 +48,11 @@ func _ensure_dispatch_ready() -> void:
 	_register_ex15_attacks()
 	_register_ex16_attacks()
 	_register_pop_attacks()
-	_register_r3_fixes()   # OLD ISSUE 320/#321/#322: wraps whatever the sets registered
-	_register_r4_fixes()   # OLD ISSUE 324+: ex/pop audit — must stay LAST
+	_register_r3_fixes()
+	_register_r4_fixes()
 	_validate_attack_dispatch()
 
-# Cheap load-time integrity check (no UID refactor, per project decision). Confirms every registered attack
-# handler is a valid Callable and logs the final handler count, so a future regression that mass-drops or
-# nulls handlers (e.g. a plain reassignment silently shadowing a name key) is visible in the console.
+# Cheap load-time integrity check (no UID refactor, per project decision).
 func _validate_attack_dispatch() -> void:
 	var bad := 0
 	for k in _attack_dispatch.keys():
@@ -65,7 +60,6 @@ func _validate_attack_dispatch() -> void:
 		if not (h is Callable) or not (h as Callable).is_valid():
 			push_warning("ATTACK DISPATCH: invalid handler for '" + str(k) + "'")
 			bad += 1
-	print("ATTACK DISPATCH READY: ", _attack_dispatch.size(), " handlers, ", bad, " invalid")
 
 func _register_si1_attacks() -> void:
 	_attack_dispatch["rainbow wave"]    = func(atk, a, d, opp): await execute_rainbow_wave(a, opp);            await _attack_finish(false, 0,   atk, a.metadata.get("types",["Colorless"]), opp)
@@ -255,7 +249,6 @@ func _register_gym1_attacks() -> void:
 				await apply_card_text_effects(fx, a, d, opp, "")  # Erika's Gloom: flip 1, remove 4 from self
 			if main._should_bail(): return
 		await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
-	# OLD ISSUE 296: effects that previously did nothing at all (the generic parser had no rule for them).
 	_attack_dispatch["knock down"]          = func(atk, a, d, opp): var kd_b = await execute_knock_down(a, d, opp, parse_attack_base_damage(atk)); await _attack_finish(true, kd_b, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["crystal beam"]        = func(atk, a, d, opp): var cb_b=parse_attack_base_damage(atk); await execute_crystal_beam(a, d, opp, cb_b); await _attack_finish(true, cb_b, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["suggestion"]          = func(atk, a, d, opp): await execute_suggestion(a, d, opp); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
@@ -268,13 +261,11 @@ func _register_gym1_attacks() -> void:
 	_attack_dispatch["mud splash"]          = func(atk, a, d, opp): var b=parse_attack_base_damage(atk); await execute_mud_splash(a, d, opp, b);                                                 await _attack_finish(true,  b,   atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["swift"]               = func(atk, a, d, opp): var b=parse_attack_base_damage(atk); await execute_swift(a, d, opp, b);                                                     await _attack_finish(true,  b,   atk, a.metadata.get("types",["Colorless"]), opp)
 	# "Focus Energy" exists in GYM1 (Gnaw boost), GYM2 (Quick Attack boost), and ECARD3 (Mega
-	# Punch boost) — differentiate by text. Gnaw and Mega Punch share the gym1-style
-	# focus_energy_active flag (see the 2 damage-doubling check sites in Main/CPU_AI).
+	# Punch boost) — differentiate by text.
 	_attack_dispatch["focus energy"]        = func(atk, a, d, opp):
 		var fe_text = atk.get("text","").to_lower()
 		if "slash" in fe_text:
-			# ex2 Vigoroth: next turn, Slash's base damage is 90 instead of 40. Consumed on the next
-			# Slash use (only 1 attack per turn, so consume-on-first-use is behaviorally equivalent).
+			# ex2 Vigoroth: next turn, Slash's base damage is 90 instead of 40.
 			a.set_effect("ex2_vigoroth_focus", "until_leaves_play")
 			a.boost_set_turn = main.turn_number
 			if opp: await main.show_message("OPPONENT'S " + a.metadata.get("name","").to_upper() + " IS FOCUSING ITS ENERGY!")
@@ -283,7 +274,7 @@ func _register_gym1_attacks() -> void:
 			await execute_focus_energy(a, opp)                    # GYM1-style: sets focus_energy_active
 		else:
 			a.gym2_focus_energy_active = true                     # GYM2: sets gym2_focus_energy_active
-			a.boost_set_turn = main.turn_number                   # OLD ISSUE 312: lasts only through your next turn
+			a.boost_set_turn = main.turn_number
 			if opp: await main.show_message("OPPONENT'S " + a.metadata.get("name","").to_upper() + " IS FOCUSING ITS ENERGY!")
 			else:   await main.show_message(a.metadata.get("name","").to_upper() + " IS FOCUSING ITS ENERGY!")
 		await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
@@ -318,10 +309,8 @@ func _register_base_attacks() -> void:
 	_attack_dispatch["continuous fireball"]= func(atk, a, d, opp): await execute_continuous_fireball(a, d, opp);                                          await _attack_finish(true,  0,  atk, a.metadata.get("types",["Colorless"]), opp)
 	# NOTE: "fling" is deliberately NOT re-registered here — the smart text-sniffing branch
 	# registered in _register_gym2_attacks() already has an identical else-fallback to
-	# execute_fling() for this exact case. A duplicate unconditional registration used to live
-	# here and silently overwrote the gym2 branch (later registration wins), permanently dead-
-	# ending the basep Machamp Fling force-switch path. Fixed 2026-07-02 while wiring ecard3's
-	# Granbull/Machop Fling (20 damage) — do not re-add a plain "fling" entry here.
+	# execute_fling() for this exact case. Fixed while wiring ecard3's Granbull/Machop Fling
+	# (20 damage) — do not re-add a plain "fling" entry here.
 	_attack_dispatch["magnetic lines"]     = func(atk, a, d, opp):
 		var text = atk.get("text","").to_lower()
 		var b = parse_attack_base_damage(atk)
@@ -376,10 +365,10 @@ func _register_base_attacks() -> void:
 		else:                   await execute_call_for_pokemon(a, opp, [], "Fighting")
 		await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 
-	# Earthdrill: pre-registry special case handles the lock; damage is generic path. Entry here only for audit visibility.
+	# Earthdrill: pre-registry special case handles the lock; damage is generic path.
 	_attack_dispatch["earthdrill"] = func(_atk, _a, _d, _opp): pass  # always intercepted above; never reached
 	# ── Newly-implemented effects (base1–base5, gym1, gym2) ────────────────────
-	# Super Fang: half HP damage (Raticate, Lt. Surge's Raticate)
+	# Super Fang: half HP damage (Raticate, Lt.
 	_attack_dispatch["super fang"]   = func(atk, a, d, opp): await execute_super_fang(a, d, opp);          await _attack_finish(true,  0,   atk, a.metadata.get("types",["Colorless"]), opp)
 	# Mind Shock: damage ignoring W/R (Dark Alakazam, Dark Kadabra, Sabrina's Drowzee)
 	_attack_dispatch["mind shock"]   = func(atk, a, d, opp): var b=parse_attack_base_damage(atk); await execute_mind_shock(a, d, opp, b);   await _attack_finish(true,  b,   atk, a.metadata.get("types",["Colorless"]), opp)
@@ -394,11 +383,8 @@ func _register_base_attacks() -> void:
 		if "Hoppip" in a.metadata.get("name",""): await execute_hoppip_sprout(a, opp)
 		else: await execute_oddish_sprout(a, opp)
 		await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
-	# Dark Alakazam Teleport Blast: damage first, then self switch (both already parse via text, explicit dispatch for clarity)
-	# 2026-11-21: was ONE line - `if not invincible: ...; if main._should_bail(): return; await apply_self_switch(...);
-	# await _attack_finish(...)`. In GDScript everything after an inline `if x:` on the same line is that if's body,
-	# so the switch and the turn end only ran when bailing: the attack dealt its damage and the turn never ended
-	# (the player was left under the attack blocker). Split into real lines.
+	# In GDScript everything after an inline `if x:` on the same line is that if's body, so the switch and the turn end only ran
+	# when bailing: the attack dealt its damage and the turn never ended (the player was left under the attack blocker).
 	_attack_dispatch["teleport blast"] = func(atk, a, d, opp):
 		var b = parse_attack_base_damage(atk)
 		var types = a.metadata.get("types", ["Colorless"])
@@ -416,20 +402,14 @@ func _register_base_attacks() -> void:
 ######################################################################################################################################################
 #
 # dispatch_attack: single entry point for both player and CPU attack execution.
-# Handles GYM2 (name-based), GYM1 (name-based), and Base1-5 (text-based) special attacks.
-# Returns true if the attack was fully handled (including post-attack cleanup via _attack_finish).
-# Returns false to fall through to the generic damage/text-effects path in perform_attack.
 #
 
 # Called from Main._ready() after powers_and_bodies is initialised.
-# Registers attack-effects on-damage hooks into the powers event bus so Main's
-# apply_damage can call a single dispatch_on_damage instead of individual check_ calls.
 func register_on_damage_hooks(powers: Node) -> void:
 	powers.register_on_damage_hook(func(def, atk, dmg, is_def_opp): await check_mirror_shell(def, atk, dmg, is_def_opp))
 	powers.register_on_damage_hook(func(def, atk, dmg, is_def_opp): await gym1_check_counters(def, atk, dmg, is_def_opp))
 
 func dispatch_attack(attack: Dictionary, attacker: card_object, defender: card_object, is_opponent: bool) -> bool:
-	# ISSUE #590: a lock this attack puts on a card remembers it ("Eevee's Tail Wag").
 	if attacker != null:
 		card_object.set_source(String(attacker.metadata.get("name", "")) + "'s " + String(attack.get("name", "")), attacker.get_instance_id())
 	_ensure_dispatch_ready()
@@ -437,7 +417,7 @@ func dispatch_attack(attack: Dictionary, attacker: card_object, defender: card_o
 	if GameState.autotest != null: GameState.autotest.note("attack", attacker.uid, attack_name, is_opponent)
 	var an = attack_name.to_lower()
 	var text_lower = attack.get("text", "").to_lower()
-	main.card_ops.reveal_context_text = attack.get("text", "")   # ISSUE #314
+	main.card_ops.reveal_context_text = attack.get("text", "")
 	var base = parse_attack_base_damage(attack)
 	var types = attacker.metadata.get("types", ["Colorless"])
 
@@ -495,18 +475,16 @@ func dispatch_attack(attack: Dictionary, attacker: card_object, defender: card_o
 	return false
 
 
-## ISSUE #492: "was it Knocked Out?" after `await main.check_all_knockouts()`. HP alone can't
-## answer that any more: a Knocked Out Pokémon goes to the discard pile with its HP reset to full
-## (#404), so `current_hp > 0` read TRUE for it and the rest of the attack ran on a card in the
-## discard pile - Belly Drum attached 2 Energy from the deck to a Poliwhirl that had just knocked
-## itself out (the autotester found the Energy "in no zone"). Alive = still in play AND HP left.
+## HP alone can't answer that any more: a Knocked Out Pokémon goes to the discard pile with its HP
+## reset to full (#404), so `current_hp > 0` read TRUE for it and the rest of the attack ran on a
+## card in the discard pile - Belly Drum attached 2 Energy from the deck to a Poliwhirl that had
+## just knocked itself out (the autotester found the Energy "in no zone").
 func _ko_alive(p) -> bool:
 	if p == null or not (p is card_object) or p.current_hp <= 0:
 		return false
 	if p == main.player_active_pokemon or p == main.opponent_active_pokemon \
 			or p in main.player_bench or p in main.opponent_bench:
 		return true
-	print("ISSUE #492 FIX ACTIVE: ", p.metadata.get("name", "?"), " left play during the attack - its follow-up effect is skipped")
 	return false
 
 
@@ -516,8 +494,6 @@ func _ko_alive(p) -> bool:
 #   - display_active_pokemon_energies
 #   - Player: hide_attack_buttons + end-of-turn delay + player_end_turn_checks
 func _attack_finish(is_damage: bool, base_dmg: int, attack: Dictionary, types: Array, is_opponent: bool) -> void:
-	# OLD ISSUE 298: every attack counts as "attacked this turn", damaging or not (Swords Dance, Withdraw...).
-	# The flag only used to be set for damaging attacks, so a non-damaging dispatched attack left it false.
 	if is_opponent:
 		main.opponent_attacked_this_turn = true
 	else:
@@ -536,20 +512,11 @@ func _attack_finish(is_damage: bool, base_dmg: int, attack: Dictionary, types: A
 		main.player_end_turn_checks()
 
 # ── Attack-in-progress context ────────────────────────────────────────────────────────────────
-# OLD ISSUE 291: every attack — dispatched or generic, player or CPU — runs the SAME pre-attack checks
-# before any effect code: Leer / Tail Wag / Intimidate ("can't attack <that Pokemon>"), Suggestion
-# ("can't attack"), the legacy coin-flip block, Confusion and Blindness. They used to live only on the
-# GENERIC path, after dispatch_attack() had already returned false, so every dispatched attack (well
-# over half of Base/Gym) ignored Leer, Tail Wag, Intimidate and Smokescreen outright, and the dispatch
-# lambdas that never call handle_attack_confusion (Teleport Blast, Swords Dance, Focus Energy, Petal
-# Whirlwind, Mass Explosion, Energy Bomb...) ignored Confusion too.
 var current_attacker: card_object = null
 var current_attacker_is_opponent: bool = false
 var current_defender: card_object = null
 var attack_serial: int = 0
 var _prechecked_attacker: card_object = null
-# OLD ISSUE 299: Transparency is flipped ONCE per attack ("whenever an attack does anything to Haunter")
-# and its result then governs the damage AND every other effect of that attack.
 var _transparency_results: Dictionary = {}
 
 func begin_attack(attack: Dictionary, attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -560,8 +527,6 @@ func begin_attack(attack: Dictionary, attacker: card_object, defender: card_obje
 	current_defender = defender
 	_prechecked_attacker = null
 	_transparency_results.clear()
-	# OLD ISSUE 298: Mirror Move needs to know WHICH Pokemon this attack was aimed at and what it finally
-	# did to it, so a fresh record is opened here and filled in as damage actually lands.
 	var rec := {"attack": attack, "damage": 0, "defender_id": (defender.get_instance_id() if defender != null else -1),
 		"attacker_id": (attacker.get_instance_id() if attacker != null else -1),
 		"attacker_types": attacker.get_effective_types() if attacker != null else ["Colorless"],
@@ -576,40 +541,32 @@ func end_attack() -> void:
 	current_attacker = null
 	current_defender = null
 	_prechecked_attacker = null
-	_confusion_passed = {}   # ISSUE #583
+	_confusion_passed = {}
 	_transparency_results.clear()
 
 func is_attack_in_progress() -> bool:
 	return current_attacker != null
 
-# OLD ISSUE 299: true when this attack has already been stopped by Transparency on `pokemon` (no new flip).
 func is_transparency_blocked(pokemon: card_object) -> bool:
 	if pokemon == null:
 		return false
 	return bool(_transparency_results.get(pokemon.get_instance_id(), false))
 
-# OLD ISSUE 299: "prevent all effects of attacks" protections on `pokemon` for the attack in progress —
-# Agility-style invincibility or a Transparency heads. Effects aimed at it must be skipped.
+# Effects aimed at it must be skipped.
 func is_protected_from_effects(pokemon: card_object) -> bool:
 	if pokemon == null:
 		return false
-	# OLD ISSUE 317: Light Wave (neo4-14) — "prevent all effects of attacks, other than damage".
 	return pokemon.is_invincible or is_transparency_blocked(pokemon) or pokemon.has_effect("neo4_light_wave") \
 		or r4_attack_effect_shield(pokemon) or _protective_flame_benched(pokemon)
 
-# AUDIT 2026-11-18 #4: Protective Flame (basep-34) - "prevent all effects of attacks, including damage, done to your
-# Benched Pokémon" during the opponent's next turn. Only while the Pokémon is still on the Bench.
+# Only while the Pokémon is still on the Bench.
 func _protective_flame_benched(pokemon: card_object) -> bool:
 	if pokemon == null or not pokemon.has_effect("basep_protective_flame"):
 		return false
 	return main.player_bench.has(pokemon) or main.opponent_bench.has(pokemon)
 
-# OLD ISSUE 344: "Prevent all effects of attacks (including / except damage) done to X by <some attackers>" — Safeguard,
-# Wonder Guard, Holy Shield, Fast Protection, Beacon/Extra/Reactive Shield, Solid Shell, Psychic Shield, Advanced Armor,
-# ex Shield, Mysterious Shard; and the except-damage class (Protective Dust, Crystal Body, Darkness Veil, Dragon Aura,
-# Stages of Evolution, Reactive Barrier, Holon Energy WP). Their damage halves already live in the damage-modifier
-# hooks; the EFFECT halves only ever blocked Special Conditions (or nothing), so gusts, Energy removal, counters,
-# "can't attack" etc. still landed. Judged against the attack in progress (current_attacker).
+# Their damage halves already live in the damage-modifier hooks; the EFFECT halves only ever blocked Special Conditions
+# (or nothing), so gusts, Energy removal, counters, "can't attack" etc. still landed.
 func r4_attack_effect_shield(p: card_object) -> bool:
 	var a = current_attacker
 	if a == null or p == null or a == p or not is_attack_in_progress():
@@ -623,12 +580,12 @@ func r4_attack_effect_shield(p: card_object) -> bool:
 	var a_evolved: bool = not a.attached_pre_evolutions.is_empty() or "Stage 1" in a.metadata.get("subtypes", []) or "Stage 2" in a.metadata.get("subtypes", [])
 	var a_dark: bool = "Dark" in a.metadata.get("name", "")
 	# — including damage —
-	if p.has_effect("ecard2_fluff_heads") and int(p.get_effect_data("ecard2_fluff_heads")) == attack_serial:   # ISSUE #427
+	if p.has_effect("ecard2_fluff_heads") and int(p.get_effect_data("ecard2_fluff_heads")) == attack_serial:
 		return true
 	if a_ex and (body.call("Safeguard") or p.has_effect("ex8_psychic_shield") or p.has_effect("ex12_ex_shield")): return true
 	if (a_evolved or a_ex) and body.call("Wonder Guard"): return true
 	if a_dark and body.call("Holy Shield"): return true
-	if main.is_basic_pokemon(a) and body.call("Fast Protection"): return true   # AUDIT 2026-11-18 #114: a Basic Pokémon-ex is a Basic Pokémon too
+	if main.is_basic_pokemon(a) and body.call("Fast Protection"): return true
 	if a_dark and body.call("Beacon Protection") and pb._ex2_named_in_play(p_opp, "Volbeat"): return true
 	if a_ex and body.call("Extra Protection") and pb._ex2_named_in_play(p_opp, "Illumise"): return true
 	if a_evolved and p.has_effect("ex8_advanced_armor"): return true
@@ -651,13 +608,10 @@ func r4_attack_effect_shield(p: card_object) -> bool:
 	if not main.is_ex_pokemon(p) and main.special_energy_effects._has_holon_energy(p, "Holon Energy WP") and main.special_energy_effects._has_basic_energy_type(p, "Water"): return true
 	return false
 
-# OLD ISSUE 317: Jaw Clamp / Sticky Nectar / Poison Bind — "if the effect of an attack, Pokémon Power, or Trainer
-# card would change that player's Active Pokémon, that part of the effect does nothing".
 func active_switch_locked(side_is_opp: bool) -> bool:
 	var act = main.opponent_active_pokemon if side_is_opp else main.player_active_pokemon
 	return act != null and act.jaw_clamp_locked
 
-# OLD ISSUE 298: called by Main.display_and_apply_attack_damage whenever attack damage really lands.
 func note_attack_damage(defender: card_object, final_damage: int) -> void:
 	if current_attacker == null or defender == null or final_damage <= 0:
 		return
@@ -665,16 +619,14 @@ func note_attack_damage(defender: card_object, final_damage: int) -> void:
 	if rec.get("defender_id", -1) == defender.get_instance_id():
 		rec["damage"] = int(rec.get("damage", 0)) + final_damage
 
-# OLD ISSUE 312: total attack damage that has actually landed on the Pokemon this attack is aimed at, as
-# recorded by note_attack_damage (after W/R, Defender, shields, Transparency, Shadow Images...). Heal-from-
-# damage attacks (Mega Drain, Leech Life, Absorb, Leech Seed) read the difference around their hit.
+# Heal-from- damage attacks (Mega Drain, Leech Life, Absorb, Leech Seed) read the difference around their
+# hit.
 func attack_damage_dealt_so_far() -> int:
 	if current_attacker == null:
 		return 0
 	var rec: Dictionary = main.mirror_record_on_player if current_attacker_is_opponent else main.mirror_record_on_opponent
 	return int(rec.get("damage", 0))
 
-# OLD ISSUE 298: a Special Condition the attack in progress actually put on the Pokemon it was aimed at.
 func note_attack_status(target: card_object, status: String) -> void:
 	if current_attacker == null or target == null:
 		return
@@ -686,8 +638,8 @@ func note_attack_status(target: card_object, status: String) -> void:
 func run_attack_prechecks(attacker: card_object, defender: card_object, is_opponent: bool) -> bool:
 	if attacker == null:
 		return true
-	# OLD ISSUE 309: Lt. Surge's Secret Plan — a face-down Active (Defending) card is flipped as soon as an
-	# attack is aimed at it; if it wasn't a Basic, the new Active becomes the Defending Pokémon.
+	# Surge's Secret Plan — a face-down Active (Defending) card is flipped as soon as an attack is aimed at
+	# it; if it wasn't a Basic, the new Active becomes the Defending Pokémon.
 	if defender != null and defender.secret_plan_face_down:
 		await main.card_ops.reveal_pending_secret_plans()
 		if main._should_bail(): return true
@@ -696,8 +648,7 @@ func run_attack_prechecks(attacker: card_object, defender: card_object, is_oppon
 		var rec0: Dictionary = main.mirror_record_on_player if is_opponent else main.mirror_record_on_opponent
 		if defender != null: rec0["defender_id"] = defender.get_instance_id()
 	var name_u: String = attacker.metadata.get("name", "").to_upper()
-	# Leer / Tail Wag / Intimidate: "can't attack <the Pokemon that used it>". Benching (or evolving)
-	# either Pokemon ends it, which shows up here as a defender that is no longer the one recorded.
+	# Leer / Tail Wag / Intimidate: "can't attack <the Pokemon that used it>".
 	if attacker.attack_blocked_next_turn:
 		if defender != null and defender.get_instance_id() == attacker.attack_blocked_by_id:
 			await main.show_message(name_u + " CAN'T ATTACK " + defender.metadata.get("name", "").to_upper() + attacker.due_to("attack_blocked_next_turn").to_upper() + "!")
@@ -708,12 +659,10 @@ func run_attack_prechecks(attacker: card_object, defender: card_object, is_oppon
 	if attacker.has_effect("cant_attack_next_turn"):
 		await main.show_message(name_u + " CAN'T ATTACK THIS TURN" + attacker.due_to("cant_attack_next_turn").to_upper() + "!")
 		return true
-	# OLD ISSUE 316: Freeze (neo1-44) — "can't attack" until it is Benched or evolves.
 	if attacker.has_effect("cant_attack_until_benched"):
 		await main.show_message(name_u + " IS FROZEN AND CAN'T ATTACK" + attacker.due_to("cant_attack_until_benched").to_upper() + "!")
 		return true
 	# Legacy coin-flip block (a few later-set attacks still set it instead of is_blind).
-	# OLD ISSUE 371: + neo3 Octazooka, which lasts until the Pokémon is Benched or evolves.
 	if attacker.attack_flip_blocked or attacker.has_effect("neo3_octazooka"):
 		attacker.attack_flip_blocked = false
 		var coin = await main.flip_coin(false, is_opponent)
@@ -728,16 +677,11 @@ func run_attack_prechecks(attacker: card_object, defender: card_object, is_oppon
 	if await handle_attack_blind(attacker, is_opponent):
 		return true
 	_prechecked_attacker = attacker
-	# ISSUE #427: Fluff (Jumpluff ecard2-H13) - "if Jumpluff would be damaged or affected by an
-	# opponent's attack and it already has at least 1 damage counter on it, flip a coin. If heads,
-	# prevent all effects of that attack (including damage)". Flipped BEFORE anything lands; heads
-	# marks it for this attack only (read by r4_attack_effect_shield + the Fluff damage hook).
+	# If heads, prevent all effects of that attack (including damage)".
 	if defender != null:
 		await main.powers_and_bodies.ecard2_fluff_precheck(defender, not is_opponent, attack_serial)
 		if main._should_bail(): return true
-	# OLD ISSUE 309: Koga's Ninja Trick — "When your opponent attacks, you may switch this Pokémon with 1 of your
-	# Benched Pokémon (before damage or other effects of attacks)". It used to be offered only inside the
-	# damage step, i.e. AFTER pre-damage effects and never for attacks that do no damage.
+	# AFTER pre-damage effects and never for attacks that do no damage.
 	if defender != null and defender.gym2_koga_ninja_trick_attached:
 		var def_is_opp = not is_opponent
 		if await main.trainer_effects.gym2_koga_ninja_trick_offer_switch(defender, def_is_opp):
@@ -747,21 +691,14 @@ func run_attack_prechecks(attacker: card_object, defender: card_object, is_oppon
 			if nd != null: rec["defender_id"] = nd.get_instance_id()
 	return false
 
-# OLD ISSUE 292: an attack whose own text says it can't be used right now. The player's attack row is
-# disabled with this reason and the CPU never picks it. Before, these were selectable and simply
-# wasted the turn ("ATTACK FAILED") — or worse, ran anyway (Brock's Zubat's Alert drew a card with an
-# empty Bench, Erika's Weepinbell's Flytrap hit with nothing to drag in).
+# The player's attack row is disabled with this reason and the CPU never picks it.
 func attack_unusable_reason(attack: Dictionary, attacker: card_object) -> String:
 	if attacker == null:
 		return ""
-	# OLD ISSUE 316: "can't attack" locks (Suggestion, Scary Face, Tickling Vines, Leer, Freeze) — the attack row is
-	# disabled instead of letting the attack be picked and then fail.
 	if attacker.has_effect("cant_attack_next_turn") or attacker.has_effect("cant_attack_until_benched"):
 		main.note_590("can't-attack reason: " + String(attacker.metadata.get("name", "")))
 		return attacker.metadata.get("name", "") + " can't attack this turn" + attacker.due_to("cant_attack_next_turn" if attacker.has_effect("cant_attack_next_turn") else "cant_attack_until_benched") + "!"
-	# ISSUE #387: Tail Wag / Leer / Intimidate ("can't attack <the Pokemon that used it>") was only
-	# caught in run_attack_prechecks, AFTER the press - the row looked usable, and pressing it wasted
-	# the turn. Same test as the precheck: blocked only while that Pokemon is still the Defender.
+	# Same test as the precheck: blocked only while that Pokemon is still the Defender.
 	if attacker.attack_blocked_next_turn:
 		var is_opp_b: bool = attacker.is_owner_opp(main)
 		var blocker_mon = main.player_active_pokemon if is_opp_b else main.opponent_active_pokemon
@@ -792,9 +729,8 @@ func attack_unusable_reason(attack: Dictionary, attacker: card_object) -> String
 		return attacker.metadata.get("name", "") + " has no damage counters!"
 	if ("unless " + nm + " has 2 or more damage counters") in t and attacker.get_damage_counters() < 2:
 		return attacker.metadata.get("name", "") + " needs 2 or more damage counters!"
-	# AUDIT 2026-11-20: "Discard N <Type> Energy card(s) attached to X in order to use this attack" is a cost. The attack is
-	# payable with Double Rainbow Energy (counts as 2 of any type) yet only real <Type> Energy cards can be discarded, so
-	# Typhlosion's Flame Wheel showed as usable and then did nothing. Disable the row when too few qualifying cards are attached.
+	# The attack is payable with Double Rainbow Energy (counts as 2 of any type) yet only real <Type> Energy cards can be
+	# discarded, so Typhlosion's Flame Wheel showed as usable and then did nothing.
 	var disc_re := RegEx.new()
 	disc_re.compile("discard (\\d+|an?) (?:(fire|water|grass|lightning|psychic|fighting|darkness|metal) )?energy cards? attached to [^.]*?in order to use this attack")
 	var disc_m := disc_re.search(t)
@@ -869,10 +805,10 @@ func extract_number_before(text: String, keyword: String) -> int:
 														######### Effects from text ##########
 																
 # Applies self-damage from an attack effect to the attacker
-## ISSUE #435: "Choose 1 of your opponent's Pokémon. This attack does N damage to that Pokémon"
-## attacks whose API damage field is BLANK (the number is only in the text). parse_attack_base_damage
-## alone returned 0, so ex10 Natu / Xatu Telekinesis, Splatter (Totodile / Croconaw ecard2, ex10)
-## and Long Tongue (ecard2 Lickitung) did no damage at all - the same class as Flitter / Coin Hurl.
+## This attack does N damage to that Pokémon" attacks whose API damage field is BLANK (the number is
+## only in the text). parse_attack_base_damage alone returned 0, so ex10 Natu / Xatu Telekinesis,
+## Splatter (Totodile / Croconaw ecard2, ex10) and Long Tongue (ecard2 Lickitung) did no damage at all
+## - the same class as Flitter / Coin Hurl.
 func snipe_damage(attack: Dictionary) -> int:
 	var b := parse_attack_base_damage(attack)
 	if b > 0:
@@ -883,7 +819,7 @@ func snipe_damage(attack: Dictionary) -> int:
 		var m := RegEx.create_from_string("does ([0-9]+) damage").search(t)
 		b = int(m.get_string(1)) if m != null else 0
 	if b > 0:
-		print("ISSUE #435 FIX ACTIVE: ", attack.get("name", ""), " reads ", b, " damage from its text")
+		pass
 	return b
 
 
@@ -895,12 +831,9 @@ func parse_attack_base_damage(attack: Dictionary) -> int:
 			numeric_damage += character
 	return int(numeric_damage) if numeric_damage != "" else 0
 
-# Handles the confusion coin flip when an attacker is confused
-# Returns true if the attack FAILS (attacker hurt itself), false if the attack can proceed
-# ISSUE #99: number of coins an attack flips, parsed from "flip N coins" for ANY N. The old code
-# only understood 2 and 3 by hardcoded string match, so Kangaskhan's "flip 4 coins" (and every other
-# 4+/5-coin attack: Fury Attack, Barrage, Pin Missile, Spike Cannon…) silently fell through to a
-# generic ×2 guess. Returns 0 when the text doesn't flip a fixed number of coins.
+# The old code only understood 2 and 3 by hardcoded string match, so Kangaskhan's "flip 4 coins" (and
+# every other 4+/5-coin attack: Fury Attack, Barrage, Pin Missile, Spike Cannon…) silently fell
+# through to a generic ×2 guess.
 func parse_coin_flip_count(text: String) -> int:
 	var lower := text.to_lower()
 	var idx := lower.find("flip ")
@@ -917,23 +850,18 @@ func parse_coin_flip_count(text: String) -> int:
 		idx = lower.find("flip ", idx + 5)
 	return 0
 
-# OLD ISSUE 322: alternate wordings mapped onto the ones the damage resolver understands —
-# "plus 10 damage for each Energy ... not used to pay" (ecard2 Slowbro Energy Cannon) and "Damage from this
-# attack is reduced by 10 for each damage counter on X" (ecard2 Primeape Karate Chop).
 func _normalise_damage_text(raw: String) -> String:
 	var t := raw.to_lower()
 	t = t.replace(" damage for each energy", " more damage for each energy").replace("more more damage", "more damage")
 	t = t.replace("if tails this attack does nothing", "if tails, this attack does nothing")   # ecard2-110 Claw (no comma)
-	t = t.replace("add more then ", "add more than ")   # OLD ISSUE 370: ex6-4 Energy Ball / ex12-19 Water Gun typo — the damage cap was ignored
+	t = t.replace("add more then ", "add more than ")
 	if "reduced by" in t and "for each damage counter on" in t and "damage from this attack" in t:
 		t = t.replace("is reduced by", "minus").replace("for each damage counter", "damage for each damage counter")
 	return t
 
-# OLD ISSUE 318: "This counts as evolving" — evolve `target` with `evo` through the real evolution path
-# (damage carried by max HP, tools / PlusPower / Defender carried, on-evolve Powers, statuses cleared).
 func r3_evolve_with(target: card_object, evo: card_object, is_opponent: bool) -> void:
 	var deck = main.opponent_deck if is_opponent else main.player_deck
-	await main.card_ops.fly_onto_pokemon(evo, "deck", is_opponent, target)   # ISSUE #537: out of the split deck onto it
+	await main.card_ops.fly_onto_pokemon(evo, "deck", is_opponent, target)
 	if main._should_bail(): return
 	deck.erase(evo)
 	main.evolution_card_awaiting_target = evo
@@ -945,7 +873,6 @@ func r3_evolve_with(target: card_object, evo: card_object, is_opponent: bool) ->
 	main.display_pokemon(is_opponent)
 	main.display_active_pokemon_energies(is_opponent)
 
-# OLD ISSUE 318: the player picks a number 0..max_n (labels "0".."N"); the CPU's number is passed in.
 func r3_choose_count(is_opponent: bool, message: String, max_n: int, cpu_n: int) -> int:
 	if max_n <= 0:
 		return 0
@@ -957,8 +884,6 @@ func r3_choose_count(is_opponent: bool, message: String, max_n: int, cpu_n: int)
 	var idx: int = await main.trainer_effects.prompt_option_buttons(message, labels)
 	return clampi(idx, 0, max_n)
 
-# OLD ISSUE 318: CPU's pick of a Special Condition for "your choice" effects — Paralyzed locks the Pokémon
-# down hardest, then Asleep, then Poisoned (lasting damage), then Confused/Burned.
 func r3_cpu_best_condition(defender: card_object, allowed: Array) -> String:
 	if defender == null:
 		return allowed[0]
@@ -974,9 +899,6 @@ func r3_cpu_best_condition(defender: card_object, allowed: Array) -> String:
 		return s
 	return allowed[0]
 
-# OLD ISSUE 318: an Energy card attached to the Defending Pokémon chosen by the ATTACKER (player prompt / the
-# CPU takes the player's most valuable one).
-## AUDIT 2026-11-17: "choose N Energy attached to the Defending Pokemon" on ONE screen (the multi-select rule).
 ## The CPU takes its N best (cpu_pick_energy_to_discard_from, one at a time from what is left).
 func r3_pick_defender_energies(defender: card_object, n: int, is_opponent: bool, header: String, pool: Array = []) -> Array:
 	if pool.is_empty():
@@ -1019,16 +941,12 @@ func r3_pick_defender_energy(defender: card_object, is_opponent: bool, header: S
 	var e = await main.card_ops.prompt_select_card(pool, header, "Choose an Energy card attached to " + defender.metadata.get("name", ""), "SELECT", false)
 	return e if e != null else pool[0]
 
-# ISSUE #99: public entry point. Wraps the raw min/max estimator and adds an "expected" key — the
-# average damage the attack actually deals, accounting for coin flips.
+# Wraps the raw min/max estimator and adds an "expected" key — the average damage the attack
+# actually deals, accounting for coin flips.
 #
 # WHY: the CPU's attack scorer credits base damage from `min`, and `min` is 0 for every coin-flip
-# attack. So a Kangaskhan holding 4 Energy scored Comet Punch ("flip 4 coins, 20× heads", average 40)
-# at ZERO and used Fetch (draw 1 card, score 15) instead. `min`/`max` are still the right numbers for
-# "guaranteed KO" / "could KO" tests, so they are untouched; scoring now reads `expected`.
+# attack.
 func estimate_attack_damage_range(attack: Dictionary, attacker: card_object = null, defender: card_object = null) -> Dictionary:
-	# OLD ISSUE 311: attacks whose coin count / multiplier comes from the board were estimated as a generic
-	# "×2" (or their printed base), so the CPU badly mis-valued them.
 	var special := _estimate_board_scaled(attack, attacker, defender)
 	if special.is_empty():
 		special = _r3_estimate(attack, attacker, defender)
@@ -1038,7 +956,7 @@ func estimate_attack_damage_range(attack: Dictionary, attacker: card_object = nu
 	result["expected"] = _expected_damage_for(attack, result)
 	return result
 
-# OLD ISSUE 311: board-dependent damage (base–Gym era). Returns {} when the attack isn't one of these.
+# Returns {} when the attack isn't one of these.
 func _estimate_board_scaled(attack: Dictionary, attacker: card_object, defender: card_object) -> Dictionary:
 	var text: String = attack.get("text", "").to_lower()
 	var base := parse_attack_base_damage(attack)
@@ -1114,9 +1032,8 @@ func _estimate_board_scaled(attack: Dictionary, attacker: card_object, defender:
 		var kb := extract_number_before(text, "more damage")
 		if kb <= 0: kb = 20
 		return mk.call(base, base + kb, base + kb / 2.0)
-	# OLD ISSUE 375: "plus N more damage for each Energy attached to <this Pokémon>" (Power Blow and 25 more). The generic
-	# estimate read these as the bare base, so the CPU never picked them over a flat attack (autotester CPU-usage report:
-	# Breloom's Power Blow scored 20 vs Body Slam's 120 with 3 Energy attached).
+	# The generic estimate read these as the bare base, so the CPU never picked them over a flat attack (autotester CPU-
+	# usage report: Breloom's Power Blow scored 20 vs Body Slam's 120 with 3 Energy attached).
 	if attacker != null and ("more damage for each energy attached to " + attacker.metadata.get("name", "").to_lower()) in text \
 			and "not used to pay" not in text:
 		var per_e := extract_number_before(text, "more damage for each energy")
@@ -1125,7 +1042,6 @@ func _estimate_board_scaled(attack: Dictionary, attacker: card_object, defender:
 		for e in attacker.attached_energies: units += max(1, main.get_energy_unit_count(e))
 		var tot := base + per_e * units
 		return mk.call(tot, tot, tot)
-	# OLD ISSUE 375: Ultra Energy Source — × basic Energy cards on BOTH Active Pokémon.
 	if times and "basic energy cards attached to all of the active pokémon" in text:
 		var nb := 0
 		for act in [main.player_active_pokemon, main.opponent_active_pokemon]:
@@ -1148,8 +1064,7 @@ func _estimate_board_scaled(attack: Dictionary, attacker: card_object, defender:
 		return mk.call(base + per3 * nm, base + per3 * nm, base + per3 * nm)
 	return {}
 
-# OLD ISSUE 323: neo1-4 / ecard1-3 damage the generic estimator misreads (board-scaled, coin tables, "instead of",
-# conditional bonuses). Returns {} for any other attack. min / max drive the KO tests, expected the score.
+# Returns {} for any other attack. min / max drive the KO tests, expected the score.
 func _r3_estimate(attack: Dictionary, attacker: card_object, defender: card_object) -> Dictionary:
 	if attacker == null:
 		return {}
@@ -1165,11 +1080,7 @@ func _r3_estimate(attack: Dictionary, attacker: card_object, defender: card_obje
 	var d_en: int = defender.attached_energies.size() if defender != null else 0
 	var own_bench: Array = main.opponent_bench if own else main.player_bench
 	var opp_bench: Array = main.player_bench if own else main.opponent_bench
-	# AUDIT 2026-11-18 #99-#106: conditional "+N more damage" wordings the estimate used to miss (it saw only the printed
-	# base, so the CPU under-rated these and missed KOs): Dark Ring, Hyper Splash, Spring Back, Bite Off, Second Strike,
-	# Swallow Up and every other card printed the same way.
 	var cond_more := extract_number_before(t, "more damage")
-	# AUDIT 2026-11-18 #112: "N× ... times the number of your opponent's Benched Pokémon" (ex7 Dark Hypno Black Magic).
 	if "does " + str(b) + " damage times the number of your opponent's benched pokémon" in t:
 		var bm: int = b * opp_bench.size()
 		return mk.call(bm, bm, bm)
@@ -1185,21 +1096,21 @@ func _r3_estimate(attack: Dictionary, attacker: card_object, defender: card_obje
 			hit = 1 if defender.get_damage_counters() >= 2 else 0
 		elif "has fewer remaining hp than" in t:
 			hit = 1 if defender.current_hp < attacker.current_hp else 0
-		elif "if you have less benched pokémon than your opponent" in t:   # AUDIT 2026-11-18 #108 Fire Payback
+		elif "if you have less benched pokémon than your opponent" in t:
 			hit = 1 if own_bench.size() < opp_bench.size() else 0
-		elif "you may discard a fire energy or darkness energy" in t:   # AUDIT 2026-11-18 #111 ex7 Dark Fire (optional discard)
+		elif "you may discard a fire energy or darkness energy" in t:
 			hit = 1 if attacker.attached_energies.any(func(e): return "Fire" in main.get_energy_provided_by_card(e) or "Darkness" in main.get_energy_provided_by_card(e)) else 0
-		elif "more damage for each basic energy card attached to all of your active pokémon" in t:   # AUDIT 2026-11-18 #109
+		elif "more damage for each basic energy card attached to all of your active pokémon" in t:
 			hit = 0
 			for ap in main.card_ops.get_active_pokemon(own):
 				hit += ap.attached_energies.filter(func(e): return gym1_is_basic_energy(e)).size()
-		elif "for each prize card more than your opponent" in t:   # AUDIT 2026-11-18 #110 Get Even
+		elif "for each prize card more than your opponent" in t:
 			var my_p: int = (main.opponent_prize_cards if own else main.player_prize_cards).size()
 			var th_p: int = (main.player_prize_cards if own else main.opponent_prize_cards).size()
 			hit = maxi(0, my_p - th_p)
 		elif "more damage times the number of your opponent's benched pokémon" in t:   # ex11 Black Magic
 			hit = opp_bench.size()
-		elif "pokémon tool cards and rocket's secret machine cards from your hand" in t:   # AUDIT 2026-11-18 #113 Litter
+		elif "pokémon tool cards and rocket's secret machine cards from your hand" in t:
 			var hand_l: Array = main.opponent_hand if own else main.player_hand
 			hit = mini(2, hand_l.filter(func(c): return "Pokémon Tool" in c.metadata.get("subtypes", []) or "Rocket's Secret Machine" in c.metadata.get("name", "")).size())
 		if hit >= 0:
@@ -1226,7 +1137,7 @@ func _r3_estimate(attack: Dictionary, attacker: card_object, defender: card_obje
 			return mk.call(10, 10 + 10 * k, 10 + 5 * k)
 		"rainbow burn":
 			if b == 30:
-				var nty := _ex10_distinct_basic_types(attacker)   # AUDIT 2026-11-18 #30
+				var nty := _ex10_distinct_basic_types(attacker)
 				return mk.call(30 + 10 * nty, 30 + 10 * nty, 30 + 10 * nty)
 		"lava flow":
 			if "fire energy card you discarded" in t:
@@ -1450,7 +1361,7 @@ func _r3_estimate(attack: Dictionary, attacker: card_object, defender: card_obje
 			return mk.call(0, 60, 22)
 	return {}
 
-# Average damage for scoring purposes. Coin-flip attacks are worth their mean roll, not their floor.
+# Average damage for scoring purposes.
 func _expected_damage_for(attack: Dictionary, range_result: Dictionary) -> int:
 	var dmg_min: int = range_result["min"]
 	var dmg_max: int = range_result["max"]
@@ -1469,7 +1380,7 @@ func _expected_damage_for(attack: Dictionary, range_result: Dictionary) -> int:
 		if "flip a coin until" in text:
 			return base_damage   # expected heads before the first tails is exactly 1
 
-	# Single coin gating the whole attack. ISSUE #499: "...does no damage" (Risky Attack, Random ESP) is the same gate.
+	# Single coin gating the whole attack.
 	if "if tails, this attack does nothing" in text or "if tails, this attack does no damage" in text:
 		return int(round(base_damage / 2.0))
 
@@ -1492,18 +1403,14 @@ func _estimate_attack_damage_range_raw(attack: Dictionary, attacker: card_object
 			return {"min": 0, "max": base_damage * 10}
 		if "flip a coin until" in text:
 			return {"min": 0, "max": base_damage * 5}
-		# ISSUE #99: any "flip N coins", not just the hardcoded 2 and 3.
 		var coin_count := parse_coin_flip_count(text)
 		if coin_count > 0:
 			return {"min": 0, "max": base_damage * coin_count}
 		return {"min": 0, "max": base_damage * 2}
 
-	# --- "IF TAILS, DOES NOTHING" ---
-	# ISSUE #499: "If tails, this attack does no damage (to the Defending Pokemon) and <it> does N damage to itself"
-	# (Giovanni's Machoke Risky Attack, Sabrina's Abra Random ESP) read as a sure hit - min was the full damage.
 	if "if tails, this attack does nothing" in text or "if tails, this attack does no damage" in text:
 		if "does no damage" in text:
-			print("ISSUE #499 FIX ACTIVE: coin-gated damage range 0-", base_damage)
+			pass
 		return {"min": 0, "max": base_damage}
 	
 	# --- HALF HP (Raticate Super Fang) ---
@@ -1553,7 +1460,7 @@ func _estimate_attack_damage_range_raw(attack: Dictionary, attacker: card_object
 		if extracted > 0:
 			per = extracted
 		if attacker:
-			var type_keywords = ["water", "fire", "grass", "lightning", "psychic", "fighting", "metal", "darkness"]   # OLD ISSUE 342
+			var type_keywords = ["water", "fire", "grass", "lightning", "psychic", "fighting", "metal", "darkness"]
 			var bonus_type = ""
 			for tkw in type_keywords:
 				if tkw + " energy attached" in text:
@@ -1581,7 +1488,6 @@ func _estimate_attack_damage_range_raw(attack: Dictionary, attacker: card_object
 							break
 					if cap_num != "":
 						cap = int(cap_num)
-						print("ISSUE base1-2 FIX ACTIVE (extra-energy damage cap): parsed cap=", cap, " from '", after_text, "' extra=", extra)
 				elif "can't add more than" in text and "damage in this way" in text:
 					var cap_dmg = extract_number_before(text, "damage in this way")
 					if cap_dmg > 0:
@@ -1655,8 +1561,6 @@ func _estimate_attack_damage_range_raw(attack: Dictionary, attacker: card_object
 	return {"min": min_dmg, "max": max_dmg}
 
 # BABY POKEMON RULE: the attacking side must flip a coin before attacking a Baby Pokemon.
-# Returns true if the attack is blocked (tails) and the turn should end, false if it proceeds.
-# Call this AFTER announcing the attack, BEFORE any other pre-attack checks.
 func check_baby_rule(defender: card_object, is_opponent: bool) -> bool:
 	if defender == null:
 		return false
@@ -1676,15 +1580,12 @@ func check_baby_rule(defender: card_object, is_opponent: bool) -> bool:
 	return false
 
 # Evaluates KO threats from the player against the CPU's active pokemon (1.1, 1.2, 1.3)
-## ISSUE #583: the confusion flip for an attack, run BEFORE the attack is declared ("X used Y" + its animation).
-## Heads: remembered for this attacker this turn so the prechecks don't flip again. Returns true when the attack
-## FAILS (tails - the self-damage is done).
+## Heads: remembered for this attacker this turn so the prechecks don't flip again.
 var _confusion_passed: Dictionary = {}
 
 func confusion_before_declare(attacker: card_object, is_opponent: bool) -> bool:
 	if attacker == null or attacker.special_condition != "Confused":
 		return false
-	print("ISSUE #583 FIX ACTIVE: confusion flip before the attack is declared")
 	if await handle_attack_confusion(attacker, is_opponent):
 		return true
 	_confusion_passed = {"id": attacker.get_instance_id(), "turn": main.turn_number}
@@ -1692,17 +1593,14 @@ func confusion_before_declare(attacker: card_object, is_opponent: bool) -> bool:
 
 
 func handle_attack_confusion(attacker: card_object, is_opponent: bool) -> bool:
-	# OLD ISSUE 291: already resolved by run_attack_prechecks for this attack — never flip twice.
 	if attacker == _prechecked_attacker:
 		return false
 	if attacker.special_condition != "Confused":
 		return false
-	# ISSUE #583: already flipped (heads) before the attack was declared.
 	if not _confusion_passed.is_empty() and int(_confusion_passed.get("id", -1)) == attacker.get_instance_id() 			and int(_confusion_passed.get("turn", -1)) == main.turn_number:
 		return false
-	if main.card_fx != null: main.card_fx.status(attacker, "Confused")   # ISSUE #345
-	# ISSUE #583: the coin flips AT THE SAME TIME as the "is confused" animation + message (it used to wait for
-	# the message to be dismissed). The flip runs alongside; the result is read once both are done.
+	if main.card_fx != null: main.card_fx.status(attacker, "Confused")
+	# The flip runs alongside; the result is read once both are done.
 	var flip := {"done": false, "coin": false}
 	var run_flip := func():
 		flip["coin"] = await main.flip_coin(false, is_opponent)
@@ -1712,7 +1610,7 @@ func handle_attack_confusion(attacker: card_object, is_opponent: bool) -> bool:
 	while not flip["done"]:
 		if main._should_bail(): return true
 		await main.get_tree().process_frame
-	if main._should_bail(): return true   # OLD ISSUE 375: a bail STOPS the attack (was: let it run on a finished game)
+	if main._should_bail(): return true
 	var coin: bool = flip["coin"]
 	if coin:
 		return false
@@ -1721,26 +1619,24 @@ func handle_attack_confusion(attacker: card_object, is_opponent: bool) -> bool:
 		self_damage = 30
 	if main.confusion_rules == "base_set_confusion_rules":
 		var self_types = attacker.metadata.get("types", ["Colorless"])
-		# is_self_damage=true: Weakness/Resistance only. PlusPower (ISSUE #85) and Defender (ISSUE #61)
+		# is_self_damage=true: Weakness/Resistance only. PlusPower and Defender
 		# are applied once below — passing the attacker as the defender used to apply Defender here AND
 		# again on the next line, double-reducing confusion self-damage.
 		var result = main.calculate_final_damage(self_damage, self_types, attacker, null, true)
 		self_damage = result["damage"]
 	# Dark Primeape Frenzy: +30 damage when confused (even to self)
 	self_damage += main.powers_and_bodies.check_frenzy_bonus(attacker)
-	# ISSUE #85 / ISSUE #61: PlusPower (+10 each) then Defender (-20 each) on confusion self-damage.
 	self_damage = main.apply_self_damage_modifiers(attacker, self_damage)
 	attacker.current_hp = max(0, attacker.current_hp - self_damage)
 	if attacker.current_hp <= 0:
 		main.league_stats.mark_status_ko(attacker, "confusion")   # LEAGUE: "Why are you hitting yourself?"
 	await main.show_message("THE ATTACK FAILED! " + attacker.metadata["name"].to_upper() + " HURT ITSELF FOR " + str(self_damage) + " DAMAGE!")
-	if main._should_bail(): return true   # OLD ISSUE 375: a bail STOPS the attack (was: let it run on a finished game)
+	if main._should_bail(): return true
 	var attacker_label_pos = Vector2(1030, 300) if is_opponent else Vector2(530, 300)
 	main.show_floating_label("-" + str(self_damage) + "HP", attacker_label_pos, Color.YELLOW, true)
 	main.display_hp_circles_above_align(attacker, is_opponent)
-	print("CONFUSED: ", attacker.metadata["name"], " hurt itself for ", self_damage)
 	await main.check_all_knockouts()
-	if main._should_bail(): return true   # OLD ISSUE 375: a bail STOPS the attack (was: let it run on a finished game)
+	if main._should_bail(): return true
 	return true
 
 # Handles the blind coin flip when an attacker cannot see
@@ -1750,23 +1646,21 @@ func handle_attack_blind(attacker: card_object, is_opponent: bool) -> bool:
 		return false
 	if attacker.is_blind:
 		await main.show_message(attacker.metadata["name"].to_upper() + " CAN'T SEE! FLIPPING COIN...")
-		if main._should_bail(): return true   # OLD ISSUE 375: a bail STOPS the attack (was: let it run on a finished game)
+		if main._should_bail(): return true
 		var blind_coin = await main.flip_coin(false, is_opponent)
 		attacker.is_blind = false
 		main.update_status_icons(attacker, is_opponent)
 		if not blind_coin:
 			await main.show_message("THE ATTACK FAILED!")
-			if main._should_bail(): return true   # OLD ISSUE 375: a bail STOPS the attack (was: let it run on a finished game)
+			if main._should_bail(): return true
 			return true
-	# OLD ISSUE 301: Ink Spurt (gym2-87) lasts until the Pokemon evolves or is Benched — it is NOT used up
-	# by one attack the way Sand-attack/Smokescreen are, so the flag is left in place.
 	if attacker.ink_spurt_blind:
 		await main.show_message(attacker.metadata["name"].to_upper() + " IS COVERED IN INK! FLIPPING COIN...")
-		if main._should_bail(): return true   # OLD ISSUE 375: a bail STOPS the attack (was: let it run on a finished game)
+		if main._should_bail(): return true
 		var ink_coin = await main.flip_coin(false, is_opponent)
 		if not ink_coin:
 			await main.show_message("TAILS! THE ATTACK DOES NOTHING!")
-			if main._should_bail(): return true   # OLD ISSUE 375: a bail STOPS the attack (was: let it run on a finished game)
+			if main._should_bail(): return true
 			return true
 	return false
 
@@ -1838,8 +1732,6 @@ func resolve_attack_variable_damage(attack: Dictionary, attacker: card_object, d
 		if "flip a coin until you get tails" in text:
 			flip_until_tails = true
 		else:
-			# OLD ISSUE 312: any "flip N coin(s)" — "Flip 1 coin" (Lt. Surge's Voltorb Spin Ball) used to match
-			# nothing and always did 0 damage.
 			flip_count = parse_coin_flip_count(text)
 			if flip_count <= 0 and "flip a coin" in text:
 				flip_count = 1
@@ -1859,7 +1751,7 @@ func resolve_attack_variable_damage(attack: Dictionary, attacker: card_object, d
 			heads_count = (await main.flip_coins_batch(flip_count, is_opponent)).count(true)
 		
 		resolved_damage = base_damage * heads_count
-		if main.attack_vfx != null: main.attack_vfx.set_pending_hits(attacker, heads_count)   # ISSUE #385
+		if main.attack_vfx != null: main.attack_vfx.set_pending_hits(attacker, heads_count)
 		# Always show the final summary as a message
 		messages.append("GOT " + str(heads_count) + " HEADS! " + str(resolved_damage) + " DAMAGE!")
 		return {"damage": resolved_damage, "messages": messages, "flip_result": flip_result, "attack_failed": attack_failed}
@@ -1879,7 +1771,6 @@ func resolve_attack_variable_damage(attack: Dictionary, attacker: card_object, d
 			var attack_name = attack.get("name", "")
 			if "as long as" in text and "stays in play" in text:
 				attacker.disable_attack(attack_name, "while_in_play")
-				print("ATTACK DISABLED: ", attack_name, " disabled while ", attacker_name, " is in play")
 			else:
 				attacker.disable_attack(attack_name, "entire_game")
 		return {"damage": resolved_damage, "messages": messages, "flip_result": flip_result, "attack_failed": attack_failed}
@@ -1893,7 +1784,6 @@ func resolve_attack_variable_damage(attack: Dictionary, attacker: card_object, d
 		if coin:
 			resolved_damage = base_damage + bonus
 			flip_result = "heads"
-			print("COIN BONUS: +", bonus, " damage")
 		else:
 			flip_result = "tails"
 	
@@ -1901,7 +1791,6 @@ func resolve_attack_variable_damage(attack: Dictionary, attacker: card_object, d
 	if "equal to half" in text and "remaining hp" in text:
 		var half_hp = defender.current_hp / 2.0
 		resolved_damage = int(ceil(half_hp / 10.0)) * 10
-		print("SUPER FANG: ", resolved_damage, " damage (half of ", defender.current_hp, " HP)")
 		return {"damage": resolved_damage, "messages": messages, "flip_result": flip_result, "attack_failed": attack_failed}
 	
 	# ---- PER DEFENDER ENERGY (Mewtwo Psychic) ----
@@ -1915,12 +1804,11 @@ func resolve_attack_variable_damage(attack: Dictionary, attacker: card_object, d
 		var energy_count = defender.attached_energies.size()
 		var bonus = per_energy * energy_count
 		resolved_damage += bonus
-		print("PER DEFENDER ENERGY: +", bonus, " (", energy_count, " energies)")
 	
 	# ---- EXTRA ENERGY BEYOND COST (Poliwag Water Gun, Blastoise Hydro Pump) ----
 	if "more damage for each" in text and "not used to pay" in text:
 		var bonus_energy_type = ""
-		var type_keywords = ["water", "fire", "grass", "lightning", "psychic", "fighting", "metal", "darkness"]   # OLD ISSUE 342
+		var type_keywords = ["water", "fire", "grass", "lightning", "psychic", "fighting", "metal", "darkness"]
 		for tkw in type_keywords:
 			if tkw + " energy attached" in text and "not used to pay" in text:
 				bonus_energy_type = tkw.capitalize()
@@ -1969,7 +1857,6 @@ func resolve_attack_variable_damage(attack: Dictionary, attacker: card_object, d
 					# "after the 2nd" counts EXTRA energy (energy already excluded from the cost),
 					# so the parsed number IS the cap - do not subtract used_for_cost.
 					cap = int(cap_num)
-					print("ISSUE base1-2 FIX ACTIVE (resolver cap): cap=", cap, " extra=", extra_count, " used_for_cost=", used_for_cost)
 			elif "can't add more than" in text and "damage in this way" in text:
 				var cap_dmg = extract_number_before(text, "damage in this way")
 				if cap_dmg > 0:
@@ -1988,13 +1875,12 @@ func resolve_attack_variable_damage(attack: Dictionary, attacker: card_object, d
 			
 			var bonus = per_energy_bonus * extra_count
 			resolved_damage += bonus
-			print("EXTRA ENERGY: +", bonus, " (", extra_count, " extra ", bonus_energy_type, " beyond ", used_for_cost, " used for cost)")
 		else:
 			# ---- UNTYPED EXTRA ENERGY (Marill Water Gun — any Energy beyond cost, capped) ----
 			if attacker:
 				var cost_count = attack.get("cost", []).size()
 				var extra_count = max(0, r4_energy_amount(attacker) - cost_count)
-				# OLD ISSUE 342: "for each BASIC Energy ... not used to pay" (ex Hyper Pump) — Special Energy pay first and
+				# "for each BASIC Energy ... not used to pay" (ex Hyper Pump) — Special Energy pay first and
 				# never count toward the bonus.
 				if "each basic energy" in text:
 					var hp_basic = attacker.attached_energies.filter(func(e): return gym1_is_basic_energy(e)).size()
@@ -2014,7 +1900,6 @@ func resolve_attack_variable_damage(attack: Dictionary, attacker: card_object, d
 					per_energy_bonus = 10
 				var bonus = per_energy_bonus * extra_count
 				resolved_damage += bonus
-				print("UNTYPED EXTRA ENERGY: +", bonus, " (", extra_count, " extra beyond cost)")
 
 	# ---- PER DAMAGE COUNTER ON DEFENDING (Jynx Meditate, Mr. Mime Meditate) ----
 	if "for each damage counter on the defending" in text:
@@ -2025,7 +1910,6 @@ func resolve_attack_variable_damage(attack: Dictionary, attacker: card_object, d
 		var damage_counters = defender.get_damage_counters()
 		var bonus = per_counter * damage_counters
 		resolved_damage += bonus
-		print("DEFENDER COUNTERS: +", bonus, " (", damage_counters, " counters)")
 	
 	# ---- PER DAMAGE COUNTER ON SELF - ADDITIONAL (Tauros Rampage) ----
 	if ("for each damage counter on " + attacker_name) in text and "minus" not in text and "defending" not in text:
@@ -2036,7 +1920,6 @@ func resolve_attack_variable_damage(attack: Dictionary, attacker: card_object, d
 		var damage_counters = attacker.get_damage_counters()
 		var bonus = per_counter * damage_counters
 		resolved_damage += bonus
-		print("SELF COUNTERS: +", bonus, " (", damage_counters, " counters)")
 	
 	# ---- MINUS PER DAMAGE COUNTER ON SELF (Machoke Karate Chop "50-") ----
 	if "-" in damage_str and ("minus" in text or "damage minus" in text) and "damage counter" in text:
@@ -2047,7 +1930,6 @@ func resolve_attack_variable_damage(attack: Dictionary, attacker: card_object, d
 		var damage_counters = attacker.get_damage_counters()
 		var reduction = per_counter * damage_counters
 		resolved_damage = max(0, base_damage - reduction)
-		print("KARATE CHOP: -", reduction, " (", damage_counters, " counters)")
 	
 	# ---- PER BENCHED POKEMON (Wigglytuff Do the Wave) ----
 	if "for each of your benched" in text:
@@ -2058,7 +1940,6 @@ func resolve_attack_variable_damage(attack: Dictionary, attacker: card_object, d
 		var bench = main.opponent_bench if is_opponent else main.player_bench
 		var bonus = per_bench * bench.size()
 		resolved_damage += bonus
-		print("BENCH BONUS: +", bonus, " (", bench.size(), " benched)")
 	
 	# ---- ADDITIONAL DAMAGE IF DEFENDER HAS STATUS ----
 	if "if the defending pokémon is poisoned" in text and "more damage" in text:
@@ -2066,33 +1947,25 @@ func resolve_attack_variable_damage(attack: Dictionary, attacker: card_object, d
 			var bonus = extract_number_before(text, "more damage")
 			if bonus > 0:
 				resolved_damage += bonus
-				print("STATUS BONUS: +", bonus, " (poisoned)")
 	if "if the defending pokémon is confused" in text and "more damage" in text:
 		if defender.special_condition == "Confused":
 			var bonus = extract_number_before(text, "more damage")
 			if bonus > 0:
 				resolved_damage += bonus
-				print("STATUS BONUS: +", bonus, " (confused)")
 	
 	return {"damage": resolved_damage, "messages": messages, "flip_result": flip_result, "attack_failed": attack_failed}
 
-# Displays modifier floating labels, the damage floating label, applies HP reduction,
-# and updates the HP circles for the defender
-# Shared pool-gather + choose step for any "copy one of the defender's attacks" effect
-# (Metronome, ESP's 3-heads effect, Super Metronome). Returns {} if there's nothing to copy.
+# Displays modifier floating labels, the damage floating label, applies HP reduction, and
+# updates the HP circles for the defender Shared pool-gather + choose step for any "copy one
+# of the defender's attacks" effect (Metronome, ESP's 3-heads effect, Super Metronome).
 func _choose_metronome_copy(attacker: card_object, defender: card_object, is_opponent: bool) -> Dictionary:
 	var defender_attacks = main.get_attacks_for_card(defender)
 	if defender_attacks.is_empty():
 		return {}
 	var cpu_types = attacker.metadata.get("types", ["Colorless"])
-	# ISSUE #9 FIX ACTIVE: Metronome ignores Energy costs entirely (per its card text), so every
-	# one of the defender's attacks is always a legal copy — the pool is deliberately unfiltered.
 	# What was wrong was the ranking. score_parsed_effects is calibrated for picking among a
 	# Pokemon's OWN attacks turn after turn, where board control (force_switch, retreat_lock...)
-	# pays off later. A copy is a one-off the CPU can't build on, so raw damage is worth more here
-	# than a situational rider: Butterfree's Whirlwind (20 + a 25pt force_switch bonus = 45) was
-	# beating Mega Drain (40) despite doing half the damage. Weighting damage and crediting KOs
-	# the same way cpu_phase_attack does fixes the ordering.
+	# pays off later.
 	var cpu_rank = func(atk: Dictionary) -> float:
 		var dmg_range = estimate_attack_damage_range(atk, attacker, defender)
 		var min_result = main.calculate_final_damage(dmg_range["min"], cpu_types, defender)
@@ -2108,10 +1981,8 @@ func _choose_metronome_copy(attacker: card_object, defender: card_object, is_opp
 	return await choose_attack_from_pool(defender_attacks, is_opponent, cpu_rank)
 
 # Top-level Metronome, chosen directly as the player's own attack (mini-metronome / metronome
-# dispatch entries). Self-finishing: execute_copied_attack guarantees _attack_finish fires exactly
-# once internally (dispatch-registered copied attacks self-finish via their own lambda; the
-# generic fallback path self-finishes via execute_generic_copied_attack). Do NOT call
-# _attack_finish again after this, here or in the dispatch registration.
+# dispatch entries). Do NOT call _attack_finish again after this, here or in the dispatch
+# registration.
 func execute_metronome(attacker: card_object, defender: card_object, is_opponent: bool, source_attack: Dictionary) -> void:
 	var chosen_attack = await _choose_metronome_copy(attacker, defender, is_opponent)
 	if chosen_attack.is_empty():
@@ -2160,11 +2031,8 @@ func execute_metronome_copy_no_finish(attacker: card_object, defender: card_obje
 
 # MIRROR MOVE (Pidgeotto): Replay the last attack received
 func execute_mirror_move(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
-	# OLD ISSUE 298: "If Pidgeotto was attacked last turn, do the final result of that attack on Pidgeotto to
-	# the Defending Pokémon." Uses the per-attack record opened in begin_attack: it must be the opponent's
-	# attack from the IMMEDIATELY previous turn and aimed at THIS Pokemon. The old version mirrored
-	# whatever last hit any Pokemon on this side (even turns ago), re-flipped its coins and also re-applied
-	# the attack's self-effects (recoil etc.) to Pidgeotto.
+	# The old version mirrored whatever last hit any Pokemon on this side (even turns ago), re-flipped its
+	# coins and also re-applied the attack's self-effects (recoil etc.) to Pidgeotto.
 	var rec: Dictionary = main.mirror_record_on_opponent if is_opponent else main.mirror_record_on_player
 	var valid = not rec.is_empty() and rec.get("defender_id", -1) == attacker.get_instance_id() \
 		and int(rec.get("turn", -99)) == main.turn_number - 1
@@ -2195,14 +2063,6 @@ func execute_mirror_move(attacker: card_object, defender: card_object, is_oppone
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 
-# AMNESIA (Poliwhirl): Disable one of the opponent's attacks for next turn
-## FIX 2026-11-16: perform_attack() raises the full-screen opponent_blocker the moment the player picks an attack, so
-## any button row / picker the attack then opens for the player sat UNDER it and couldn't be clicked (the ISSUE #3
-## Metronome trap; Dark Bind's yes/no). Lower it while the player chooses; the caller restores the returned state.
-func _lower_attack_blocker() -> bool:
-	var was: bool = main.opponent_blocker.visible
-	main.opponent_blocker.visible = false
-	return was
 
 func execute_amnesia(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	var defender_attacks = main.get_attacks_for_card(defender)
@@ -2220,8 +2080,6 @@ func execute_amnesia(attacker: card_object, defender: card_object, is_opponent: 
 			var dmg_range = estimate_attack_damage_range(attack, defender, attacker)
 			var result = main.calculate_final_damage(dmg_range["max"], defender_types, attacker)
 			var score = float(result["damage"])
-			# OLD ISSUE 300: an attack the player can't pay for next turn (even with one more attachment)
-			# is not worth disabling — weight by how close it is to usable.
 			var unmet = main.cpu_ai.get_unmet_energy_count(attack, defender)
 			if unmet == 0: score += 30.0
 			elif unmet == 1: score *= 0.8
@@ -2230,7 +2088,6 @@ func execute_amnesia(attacker: card_object, defender: card_object, is_opponent: 
 				best_score = score
 				chosen_attack_name = attack.get("name", "")
 	else:
-		# AUDIT 2026-11-17: option rows in the action panel (main.pick_option), forced.
 		var amn_labels: Array = defender_attacks.map(func(a): return "Disable: " + String(a.get("name", "Attack")))
 		var amn_idx: int = await main.pick_option("AMNESIA: CHOOSE 1 OF " + defender.metadata.get("name", "").to_upper() + "'S ATTACKS", amn_labels)
 		if main._should_bail(): return
@@ -2240,12 +2097,9 @@ func execute_amnesia(attacker: card_object, defender: card_object, is_opponent: 
 		defender.disable_attack(chosen_attack_name, "end_of_turn")
 		await main.show_message(defender.metadata["name"].to_upper() + " FORGOT HOW TO USE " + chosen_attack_name.to_upper() + "!")
 		if main._should_bail(): return
-		print("AMNESIA: Disabled ", chosen_attack_name, " on ", defender.metadata["name"])
 
 # CONVERSION (Porygon): Change weakness (1) or resistance (2) type
 func execute_conversion(attacker: card_object, defender: card_object, is_opponent: bool, is_conversion_1: bool) -> void:
-	# OLD ISSUE 365: "a type of your choice other than Colorless" — Darkness and Metal were missing.
-	# ISSUE #394: Darkness / Metal only once the player owns a neo card (the CPU always has all eight).
 	var energy_types: Array = main.available_energy_types(false, is_opponent)
 	var chosen_type: String = ""
 	
@@ -2257,17 +2111,14 @@ func execute_conversion(attacker: card_object, defender: card_object, is_opponen
 			if main._should_bail(): return
 			return
 	
-	# ISSUE #595 (user): no "change it?" yes/no - choosing Conversion IS choosing to change it; straight to the type.
 	if is_opponent:
-		# OLD ISSUE 300: Porygon is Colorless, so the old "attacker's own type" pick always fell through to
-		# Fighting. Conversion 1 now makes the player's Weakness the type the CPU's side hits hardest with;
-		# Conversion 2 makes Porygon resist the type the player's side attacks with most.
+		# Conversion 1 now makes the player's Weakness the type the CPU's side hits hardest with; Conversion
+		# 2 makes Porygon resist the type the player's side attacks with most.
 		if is_conversion_1:
 			chosen_type = main.cpu_ai.cpu_dominant_attack_type(true, energy_types)
 		else:
 			chosen_type = main.cpu_ai.cpu_dominant_attack_type(false, energy_types)
 	else:
-		# ISSUE #595: the Energy icon picker (was fake Energy cards).
 		chosen_type = await main.pick_energy_type(energy_types,
 			"Conversion 1: change the Defending Pokémon's Weakness" if is_conversion_1 else "Conversion 2: change your Resistance",
 			"Choose a type")
@@ -2295,12 +2146,8 @@ func parse_card_text_effects(attack_text: String, attacker_name: String) -> Arra
 
 	var effects: Array = []
 	var text = attack_text.to_lower()
-	# δ (Delta) Pokémon carry "δ" in their NAME (e.g. "Horsea δ") but their attack text refers to the base
-	# species name ("Switch Horsea with…", "Remove 2 damage counters from Ralts"). Strip the δ so the
-	# self-referential name matches below (self_switch / self_heal / per-counter / destiny_bond) resolve.
+	# δ (Delta) Pokémon carry "δ" in their NAME (e.g.
 	var lower_name = attacker_name.to_lower().replace(" δ", "").replace("δ", "").strip_edges()
-	# OLD ISSUE 342: Star Pokémon are printed "Torchic Star" in their text but named "Torchic ★" in the data, so no
-	# self-referential clause (Fireworks, Ground Slash...) ever matched.
 	lower_name = lower_name.replace("★", "star").strip_edges()
 	var has_defender_prefix = "the defending pokémon is now" in text
 
@@ -2311,19 +2158,15 @@ func parse_card_text_effects(attack_text: String, attacker_name: String) -> Arra
 		if pos != -1:
 			var flip = get_flip_context(text, pos)
 			effects.append({"type": "status", "target": "defender", "status": status.capitalize(), "flip": flip})
-			print("EFFECT PARSED: Status -> Defender ", status.capitalize(), " | Flip: ", flip)
 
-	# --- STATUS: EACH DEFENDING POKÉMON (ex-series double-battle wording) ---
-	# Single battles have exactly 1 Defending Pokemon, so this behaves identically to the
-	# "defender" target above today. Dispatched separately (target "each_defending") so that
-	# a future Double Battle mode can apply the status to every Defending Pokemon via
-	# card_ops.get_defending_pokemon() without any change to this parsing.
+	# --- STATUS: EACH DEFENDING POKÉMON (ex-series double-battle wording) --- Single battles
+	# have exactly 1 Defending Pokemon, so this behaves identically to the "defender" target
+	# above today.
 	for status in defender_statuses:
 		var each_pos = text.find("each defending pokémon is now " + status)
 		if each_pos != -1:
 			var flip = get_flip_context(text, each_pos)
 			effects.append({"type": "status", "target": "each_defending", "status": status.capitalize(), "flip": flip})
-			print("EFFECT PARSED: Status -> Each Defending ", status.capitalize(), " | Flip: ", flip)
 
 	# --- STATUS: Self-inflicted status ---
 	var self_statuses = ["confused", "asleep", "poisoned", "paralyzed", "burned"]
@@ -2332,13 +2175,11 @@ func parse_card_text_effects(attack_text: String, attacker_name: String) -> Arra
 			var pos = text.find(lower_name + " is now " + status)
 			var flip = get_flip_context(text, pos)
 			effects.append({"type": "status", "target": "self", "status": status.capitalize(), "flip": flip})
-			print("EFFECT PARSED: Status -> Self ", status.capitalize(), " | Flip: ", flip)
 
 	# --- TOXIC: Enhanced poison (20 instead of 10) ---
 	if "20 poison damage instead of 10" in text or "put 2 damage counters instead of 1" in text:
 		var flip = get_flip_context(text, text.find("instead"))
 		effects.append({"type": "toxic", "target": "defender", "flip": flip})
-		print("EFFECT PARSED: Toxic upgrade | Flip: ", flip)
 
 	# --- SELF DAMAGE: Attacker damages itself ---
 	if lower_name in text and "damage to itself" in text:
@@ -2346,7 +2187,6 @@ func parse_card_text_effects(attack_text: String, attacker_name: String) -> Arra
 		if damage > 0:
 			var flip = get_flip_context(text, text.find("damage to itself"))
 			effects.append({"type": "self_damage", "target": "self", "damage": damage, "flip": flip})
-			print("EFFECT PARSED: Self Damage -> ", damage, " | Flip: ", flip)
 
 	# --- ENERGY DISCARD SELF: Attacker discards own energy ---
 	if "discard" in text and "energy" in text and ("attached to " + lower_name) in text:
@@ -2370,7 +2210,6 @@ func parse_card_text_effects(attack_text: String, attacker_name: String) -> Arra
 				energy_type = type_name.capitalize()
 				break
 		effects.append({"type": "energy_discard_self", "target": "self", "count": count, "energy_type": energy_type, "flip": flip})
-		print("EFFECT PARSED: Energy Discard Self -> Count: ", count, " Type: ", energy_type, " | Flip: ", flip)
 
 	# --- ENERGY DISCARD DEFENDER: Remove energy from defending pokemon ---
 	if "discard" in text and "energy" in text and "attached to" in text:
@@ -2385,19 +2224,15 @@ func parse_card_text_effects(attack_text: String, attacker_name: String) -> Arra
 			var discard_pos = text.find("discard")
 			var flip = get_flip_context(text, discard_pos)
 			effects.append({"type": "energy_discard_defender", "target": "defender", "count": 1, "flip": flip})
-			print("EFFECT PARSED: Energy Discard Defender | Flip: ", flip)
 
 	# --- BENCH DAMAGE: Damage to benched pokemon ---
 	if "damage to each" in text and "bench" in text:
-		# Special case: Articuno-style where heads = opponent bench, tails = own bench
-		# OLD ISSUE 322: Rolling Thunder words the tails half "each of your Benched Pokémon".
 		if "your opponent's benched" in text and ("your own benched" in text or ("each of your benched" in text and "if tails" in text)):
 			var damage = extract_number_before(text, "damage to each")
 			if damage <= 0:
 				damage = 10
 			effects.append({"type": "bench_damage", "target": "main.opponent_bench", "damage": damage, "flip": "heads"})
 			effects.append({"type": "bench_damage", "target": "own_bench", "damage": damage, "flip": "tails"})
-			print("EFFECT PARSED: Bench Damage -> COIN FLIP: heads=opponent, tails=own for ", damage)
 		else:
 			var bench_target = "all_benches"
 			if "your opponent's benched" in text or "opponent's benched" in text:
@@ -2411,80 +2246,53 @@ func parse_card_text_effects(attack_text: String, attacker_name: String) -> Arra
 				damage = 10
 			var flip = get_flip_context(text, text.find("damage to each"))
 			effects.append({"type": "bench_damage", "target": bench_target, "damage": damage, "flip": flip})
-			print("EFFECT PARSED: Bench Damage -> ", bench_target, " for ", damage, " | Flip: ", flip)
 
-	# --- BLIND / SMOKESCREEN: Defender must flip to attack next turn ---
-	# ISSUE #49 FIX: the `blind` (is_blind) system and the `flip_attack_block`
-	# (attack_flip_blocked) system below are the SAME mechanic and are BOTH checked
-	# in the generic attack path (Main_Match_Core ~4272 & ~4309, CPU ~3961 & ~3994),
-	# so Sand-Attack/Smokescreen text matched both and armed two flags -> two "must
-	# flip" messages AND two coin flips. is_blind has the broadest coverage (it's
-	# also checked inside dispatched attacks), so we keep ONLY it here and make
-	# flip_attack_block yield when blind already matched (see _blind_parsed below).
 	var _blind_parsed := false
 	if "tries to attack" in text and "if tails" in text and "does nothing" in text:
 		effects.append({"type": "blind", "target": "defender", "flip": "none"})
 		_blind_parsed = true
-		print("EFFECT PARSED: Blind / Smokescreen -> Defender")
 
-	# --- INVINCIBLE: Prevent all effects including damage next turn ---
-	# "of attacks" (plural, older wording) or "of an attack" (singular, ex-series wording, e.g. Agility)
+	# --- INVINCIBLE: Prevent all effects including damage next turn --- "of attacks" (plural, older
+	# wording) or "of an attack" (singular, ex-series wording, e.g.
 	if "prevent all effects of attacks, including damage" in text or "prevent all effects of an attack, including damage" in text:
 		var flip = get_flip_context(text, text.find("prevent all effects"))
 		effects.append({"type": "invincible", "target": "self", "flip": flip})
-		print("EFFECT PARSED: Invincible -> Self | Flip: ", flip)
 
-	# --- NO DAMAGE: Prevent damage only next turn (other effects still happen) ---
-	# OLD ISSUE 322: also "prevent all damage done BY ATTACKS to <name>" (Curve Attack, Burrow).
 	if ("prevent all damage done to" in text or "prevent all damage done by attacks to" in text) and "prevent all effects of" not in text:
 		var flip = get_flip_context(text, text.find("prevent all damage"))
 		effects.append({"type": "no_damage", "target": "self", "flip": flip})
-		print("EFFECT PARSED: No Damage -> Self | Flip: ", flip)
 
 	# --- RETREAT LOCK: Defender can't retreat ---
 	if "can't retreat" in text and "defending" in text:
 		var flip = get_flip_context(text, text.find("can't retreat"))
 		effects.append({"type": "retreat_lock", "target": "defender", "flip": flip})
-		print("EFFECT PARSED: Retreat Lock -> Defender | Flip: ", flip)
 
-	# --- DRAW CARDS ---
-	# ISSUE #65 FIX: honour a "Flip a coin. If heads/tails, draw ..." gate (e.g. Meowth's Pay Day)
-	# instead of always drawing. get_flip_context reads any if-heads/if-tails clause before the draw.
+	# If heads/tails, draw ..." gate (e.g.
 	if "draw a card" in text and "your opponent" not in text:
 		var draw_flip = get_flip_context(text, text.find("draw a card"))
 		effects.append({"type": "draw", "target": "self", "count": 1, "flip": draw_flip})
-		print("EFFECT PARSED: Draw 1 card | Flip: ", draw_flip)
 	elif "draw " in text and "cards" in text and "your opponent" not in text:
 		var count = extract_number_before(text, "cards")
 		if count > 0:
 			var draw_flip2 = get_flip_context(text, text.find("draw "))
 			effects.append({"type": "draw", "target": "self", "count": count, "flip": draw_flip2})
-			print("EFFECT PARSED: Draw ", count, " cards | Flip: ", draw_flip2)
 
 	# --- SELF HEAL ALL: Remove all damage from attacker ---
 	if "remove all damage counters from " + lower_name in text:
 		var flip = get_flip_context(text, text.find("remove all damage"))
 		effects.append({"type": "self_heal", "target": "self", "amount": -1, "flip": flip})
-		print("EFFECT PARSED: Self Heal All | Flip: ", flip)
 
-	# --- SELF HEAL PARTIAL: Remove X damage counters from attacker ---
-	# OLD ISSUE 296: only a "remove ALL damage counters from <name>" text is the full-heal case above; the
-	# trailing "...fewer damage counters than that, remove all of them" (Erika's Gloom Healing Pollen)
-	# used to suppress this rule, so those heals did nothing.
 	if "remove" in text and "damage counter" in text and lower_name in text and ("remove all damage counters from " + lower_name) not in text:
 		var amount = extract_number_before(text, "damage counter")
-		# OLD ISSUE 322: "Remove a damage counter from Kabutops" (Draining Cut)
 		if amount <= 0 and ("remove a damage counter from " + lower_name) in text:
 			amount = 1
 		if amount > 0:
 			var flip = get_flip_context(text, text.find("remove"))
 			effects.append({"type": "self_heal", "target": "self", "amount": amount, "flip": flip})
-			print("EFFECT PARSED: Self Heal ", amount, " counters | Flip: ", flip)
 
 	# --- DESTINY BOND ---
 	if "knocks out " + lower_name in text and "knock out that" in text:
 		effects.append({"type": "destiny_bond", "target": "self", "flip": "none"})
-		print("EFFECT PARSED: Destiny Bond -> Self")
 
 	# --- SHIELDED DAMAGE (Onix Harden): Prevent damage at or below threshold ---
 	# "During your opponent's next turn, whenever 30 or less damage is done to Onix, prevent that damage."
@@ -2492,7 +2300,6 @@ func parse_card_text_effects(attack_text: String, attacker_name: String) -> Arra
 		var threshold = extract_number_before(text, "or less damage")
 		if threshold > 0:
 			effects.append({"type": "shielded_damage", "target": "self", "threshold": threshold, "flip": "none"})
-			print("EFFECT PARSED: Shielded Damage -> threshold ", threshold)
 
 	# --- FORCE SWITCH (Pidgey/Pidgeotto Whirlwind, Ninetales Lure) ---
 	# Whirlwind: "he or she chooses 1" = defender picks
@@ -2505,15 +2312,10 @@ func parse_card_text_effects(attack_text: String, attacker_name: String) -> Arra
 			# Otherwise attacker picks (Lure)
 			if "he or she chooses" not in text and "they choose" not in text:
 				chooser = "attacker"
-			# ISSUE #455: "you may ... switch" - the attacker can decline (the CPU does when it gains nothing).
 			var sw_at: int = text.find("switch")
 			var may_at: int = text.rfind("you may", sw_at)
 			var optional: bool = may_at != -1 and text.rfind(".", sw_at) < may_at
 			effects.append({"type": "force_switch", "target": "defender", "chooser": chooser, "flip": flip, "optional": optional})
-			print("EFFECT PARSED: Force Switch -> Defender | Chooser: ", chooser, " | Flip: ", flip)
-	# OLD ISSUE 322: "Your opponent switches the Defending Pokémon with 1 of his or her Benched Pokémon" (Shake,
-	# Sudden Charge) and "choose 1 of your opponent's Benched Pokémon and switch the Defending Pokémon with
-	# it" (Attract) matched none of the wordings above.
 	if not effects.any(func(e): return e["type"] == "force_switch"):
 		if "your opponent switches the defending pokémon with 1 of his or her benched" in text:
 			effects.append({"type": "force_switch", "target": "defender", "chooser": "defender", "flip": get_flip_context(text, text.find("your opponent switches"))})
@@ -2539,29 +2341,20 @@ func parse_card_text_effects(attack_text: String, attacker_name: String) -> Arra
 					reduction = int(num_str)
 		if reduction <= 0:
 			reduction = 20
-		# OLD ISSUE 312: Pounce/Snivel only reduce damage from the Pokémon that was Defending ("If the Defending
-		# Pokémon attacks ..."); Minimize/Barrier Attack reduce damage from any attack.
 		effects.append({"type": "damage_reduction", "target": "self", "amount": reduction, "flip": "none",
 			"only_vs_defender": "if the defending pokémon attacks" in text})
-		print("EFFECT PARSED: Damage Reduction -> Self ", reduction)
 
 	# --- ATTACK BLOCK NEXT TURN (Tail Wag, Leer) ---
 	if "can't attack" in text and lower_name in text and "next turn" in text:
 		var flip = get_flip_context(text, text.find("can't attack"))
 		effects.append({"type": "attack_block", "target": "defender", "flip": flip})
-		print("EFFECT PARSED: Attack Block -> Defender | Flip: ", flip)
-	# OLD ISSUE 322: "the Defending Pokémon can't attack during your opponent's next turn" with no named target
-	# (neo4-70 Leer, ecard2-112 Tickling Vines) — it can't attack anything.
 	elif "the defending pokémon can't attack during your opponent's next turn" in text:
 		var flip_ab = get_flip_context(text, text.find("can't attack"))
 		effects.append({"type": "attack_block_any", "target": "defender", "flip": flip_ab})
 
-	# --- SELF SWITCH (Exeggutor Teleport) ---
-	# OLD ISSUE 322: honour a coin gate ("Flip a coin. If heads, switch Skarmory with..." — Spinning Head).
+	# If heads, switch Skarmory with..." — Spinning Head).
 	if "switch " + lower_name + " with" in text and "benched" in text:
-		# OLD ISSUE 326: "you MAY switch" (Bounce, Teleport Blast, Strike and Run, Smash Turn...) is optional.
 		effects.append({"type": "self_switch", "target": "self", "flip": get_flip_context(text, text.find("switch " + lower_name)), "optional": "you may switch" in text})
-		print("EFFECT PARSED: Self Switch -> Self")
 
 	# --- BENCH DAMAGE SINGLE (Pikachu Spark) ---
 	if "choose 1 of them" in text and "damage to it" in text and "bench" in text and "damage to each" not in text:
@@ -2569,52 +2362,43 @@ func parse_card_text_effects(attack_text: String, attacker_name: String) -> Arra
 		if damage <= 0:
 			damage = 10
 		effects.append({"type": "bench_damage_single", "target": "opponent_bench", "damage": damage, "flip": "none"})
-		print("EFFECT PARSED: Bench Damage Single -> ", damage)
 
-	# --- COIN-FLIP ATTACK BLOCK (Sand-attack, Smokescreen, Lightning Flash, Mirage) ---
-	# "If the Defending Pokémon tries to attack during your opponent's next turn,
-	#  your opponent flips a coin. If tails, that attack does nothing."
-	# ISSUE #49 FIX: only arm this if the blind (is_blind) system above didn't already
-	# arm for the same text — otherwise Sand-Attack/Smokescreen flips twice & double-messages.
+	# --- COIN-FLIP ATTACK BLOCK (Sand-attack, Smokescreen, Lightning Flash, Mirage) --- "If
+	# the Defending Pokémon tries to attack during your opponent's next turn, your opponent
+	# flips a coin.
 	if not _blind_parsed and "tries to attack" in text and ("flips a coin" in text or "flip a coin" in text) and "does nothing" in text:
 		effects.append({"type": "flip_attack_block", "target": "defender", "flip": "none"})
 
 	# --- TRAINER LOCK (Psyduck Headache) ---
 	if "can't play trainer" in text and "next turn" in text:
 		effects.append({"type": "trainer_lock", "target": "opponent", "flip": "none"})
-		print("EFFECT PARSED: Trainer Lock -> Opponent")
 
 	# --- LEECH SEED (Exeggcute) ---
 	if "unless all damage" in text and "is prevented" in text and "remove 1 damage counter" in text:
 		effects.append({"type": "leech_seed", "target": "self", "flip": "none"})
-		print("EFFECT PARSED: Leech Seed heal")
 
 	# --- FOUL ODOR: Both pokemon confused ---
 	if "both" in text and "defending" in text and lower_name in text and "confused" in text:
 		effects.append({"type": "status", "target": "defender", "status": "Confused", "flip": "none"})
 		effects.append({"type": "status", "target": "self", "status": "Confused", "flip": "none"})
-		print("EFFECT PARSED: Foul Odor -> Both Confused")
 
 	# --- DREAM DANCE: Both pokemon asleep (Erika's Gloom) ---
 	if "both" in text and "defending" in text and lower_name in text and "asleep" in text:
 		effects.append({"type": "status", "target": "defender", "status": "Asleep", "flip": "none"})
 		effects.append({"type": "status", "target": "self", "status": "Asleep", "flip": "none"})
-		print("EFFECT PARSED: Dream Dance -> Both Asleep")
 
 	# --- WAKE DEFENDER: Cure the Defending Pokemon of Asleep (Sabrina's Jynx Good Morning) ---
 	if "it is no longer asleep" in text:
 		effects.append({"type": "wake_defender", "target": "defender", "flip": "none"})
-		print("EFFECT PARSED: Wake Defender")
 
 	# --- SELF HEAL "REMOVE 1 OF THEM/THOSE" (Erika's Oddish Blot / Sporadic Sponging) ---
 	if lower_name in text and ("remove 1 of them" in text or "remove 1 of those damage counter" in text):
 		var blot_pos = text.find("remove 1 of")
 		var blot_flip = get_flip_context(text, blot_pos)
 		effects.append({"type": "self_heal", "target": "self", "amount": 1, "flip": blot_flip})
-		print("EFFECT PARSED: Self Heal 1 counter (remove 1 of them) | Flip: ", blot_flip)
 
 	if effects.size() == 0:
-		print("EFFECT PARSED: No recognised effects in: ", text.left(80))
+		pass
 
 	return effects
 	
@@ -2624,9 +2408,7 @@ func apply_card_text_effects(effects: Array, attacker: card_object, defender: ca
 	var flip_result: String = pre_flip_result
 	var needs_flip: bool = false
 	
-	# OLD ISSUE 297: "If the Defending Pokémon has any Energy cards attached to it, flip a coin" (Removal Pulse,
-	# Rapids, Removal Beam) — with no Energy attached there is no flip at all. (Brock's Protection still
-	# flips — the card is there — and apply_energy_discard_defender then keeps it on.)
+	# (Brock's Protection still flips — the card is there — and apply_energy_discard_defender then keeps it on.)
 	if defender != null and defender.attached_energies.is_empty():
 		var kept: Array = []
 		for ef in effects:
@@ -2648,19 +2430,13 @@ func apply_card_text_effects(effects: Array, attacker: card_object, defender: ca
 	for effect in effects:
 		var required_flip = effect.get("flip", "none")
 		if required_flip != "none" and flip_result != required_flip:
-			print("EFFECT SKIPPED: Needed ", required_flip, " but got ", flip_result)
 			continue
 
-		# OLD ISSUE 375: the Defending Pokémon can be gone before the effects resolve (Knocked Out / removed by an
-		# on-damage Power mid-attack — the caller then passes a null Active). Its effects have nothing to land on.
+		# Its effects have nothing to land on.
 		if effect.get("target") == "defender" and defender == null:
 			continue
 		if effect.get("target") == "defender" and defender.is_invincible:
-			print("EFFECT BLOCKED: Defender is invincible - skipping ", effect["type"])
 			continue
-		# OLD ISSUE 299: a Transparency heads earlier in this attack prevents ALL its effects on Haunter, and a
-		# Defending Pokemon that has left the Active spot mid-attack (Flee, Scram, Cowardice...) is no
-		# longer affected by the rest of the attack.
 		if effect.get("target") == "defender":
 			var live_def = main.player_active_pokemon if is_opponent_attacking else main.opponent_active_pokemon
 			if is_transparency_blocked(defender) or defender != live_def:
@@ -2768,11 +2544,8 @@ func apply_card_text_effects(effects: Array, attacker: card_object, defender: ca
 func apply_self_damage(effect: Dictionary, attacker: card_object, is_opponent_attacking: bool) -> void:
 	var damage = effect.get("damage", 0)
 	var raw_damage: int = damage
-	# ISSUE #85 / ISSUE #61: PlusPower (+10 each) then Defender (-20 each) on attack self-damage.
 	damage = main.apply_self_damage_modifiers(attacker, damage)
 	var name = attacker.metadata.get("name", "Unknown")
-	# ISSUE #395: show the Defender / PlusPower maths as floating labels over the attacker (as an
-	# opponent's attack would), and the result as a normal damage label - not "-0HP" at a fixed spot.
 	await main.show_self_damage_modifiers(attacker, raw_damage, is_opponent_attacking)
 	if main._should_bail(): return
 	attacker.current_hp = max(0, attacker.current_hp - damage)
@@ -2784,7 +2557,6 @@ func apply_self_damage(effect: Dictionary, attacker: card_object, is_opponent_at
 	else:
 		await main.show_message(name.to_upper() + " DEALT " + str(damage) + " DAMAGE TO ITSELF!")
 	if main._should_bail(): return
-	print("EFFECT APPLIED: ", name, " took ", damage, " self-damage. HP: ", attacker.current_hp)
 
 # Discards energy from the attacker as an attack cost
 func apply_energy_discard_self(effect: Dictionary, attacker: card_object, is_opponent_attacking: bool) -> void:
@@ -2795,13 +2567,10 @@ func apply_energy_discard_self(effect: Dictionary, attacker: card_object, is_opp
 	var pool: Array = attacker.attached_energies.filter(func(e): return energy_type == "any" or energy_type in main.get_energy_provided_by_card(e))
 
 	if count == -1:
-		# OLD ISSUE 296: "discard all Fire Energy cards" (Burn Up) discards only the Fire ones — it used to
-		# strip every Energy card regardless of type.
 		to_discard = pool
 	elif pool.size() <= count:
 		to_discard = pool
 	elif is_opponent_attacking:
-		# OLD ISSUE 297: the CPU gives up its least valuable matching Energy (never one an attack still needs)
 		for e in main.cpu_ai.cpu_own_energy_discard_order(attacker, attacker.attached_energies.size()):
 			if e in pool and to_discard.size() < count:
 				to_discard.append(e)
@@ -2809,7 +2578,6 @@ func apply_energy_discard_self(effect: Dictionary, attacker: card_object, is_opp
 			if to_discard.size() >= count: break
 			if e not in to_discard: to_discard.append(e)
 	else:
-		# OLD ISSUE 297: the player chooses which Energy card(s) to discard when it matters (mixed cards).
 		var names := {}
 		for e in pool: names[e.metadata.get("name", "")] = true
 		if names.size() <= 1:
@@ -2834,12 +2602,10 @@ func apply_energy_discard_self(effect: Dictionary, attacker: card_object, is_opp
 	# Update discard pile display immediately (no message box)
 	main.update_discard_pile_display(is_opponent_attacking)
 	main.display_active_pokemon_energies(is_opponent_attacking)
-	print("EFFECT APPLIED: ", name, " discarded ", to_discard.size(), " energy cards")
 
 # Discards energy from the defending pokemon - with selection UI for choosing which energy
 func apply_energy_discard_defender(effect: Dictionary, defender: card_object, is_opponent_attacking: bool) -> void:
 	if defender.attached_energies.size() == 0:
-		print("EFFECT SKIPPED: Defender has no energy to discard")
 		return
 	if main.card_ops.energy_removal_blocked(defender, not is_opponent_attacking, is_opponent_attacking):
 		return
@@ -2866,11 +2632,10 @@ func apply_energy_discard_defender(effect: Dictionary, defender: card_object, is
 		energy_to_discard = main.selected_card_for_action
 		main.defender_energy_discard_active = false
 		main.hide_selection_mode_display_main()
-		main.opponent_blocker.visible = _ob_keep2786   # AUDIT 2026-11-17: restore, not force on (Dragon Wind left the board blocked)
+		main.opponent_blocker.visible = _ob_keep2786
 	elif is_defender_player:
 		# Opponent (CPU) is attacking — the ATTACKER chooses which Energy to discard (per card text,
-		# e.g. Whirlpool: "choose 1 of them and discard it"). ISSUE #25 FIX: the CPU picks the player's
-		# most valuable Energy instead of the player being prompted to discard their own.
+		# e.g.
 		energy_to_discard = main.cpu_ai.cpu_pick_energy_to_discard_from(defender)
 	
 	if energy_to_discard != null:
@@ -2881,11 +2646,6 @@ func apply_energy_discard_defender(effect: Dictionary, defender: card_object, is
 			from_node = main.opponent_active_container if defender_is_opp else main.player_active_container
 		var discard_node = main.opponent_discard_icon if defender_is_opp else main.player_discard_icon
 
-		# ISSUE #25 FIX (retest): a discarded card must only ever be visible in ONE place. Announce the
-		# discard first, then remove the energy from the Pokemon and REFRESH the board so it vanishes
-		# from the Pokemon BEFORE the fly-to-discard animation starts (previously the energy stayed
-		# stacked on the Pokemon while a copy flew to the discard, showing it in two places). After the
-		# card lands in the discard pile, refresh the discard pile and the Pokemon's energies again.
 		await main.show_message("AN ENERGY WAS DISCARDED FROM " + name.to_upper() + "!")
 		if main._should_bail(): return
 
@@ -2901,7 +2661,6 @@ func apply_energy_discard_defender(effect: Dictionary, defender: card_object, is
 		main.card_ops.discard_energy_from_pokemon(energy_to_discard, defender_is_opp, false, false)   # flown above
 		main.update_discard_pile_display(defender_is_opp)
 		main.display_active_pokemon_energies(defender_is_opp)
-		print("EFFECT APPLIED: Discarded energy from ", name)
 
 # Applies damage to benched pokemon based on target scope
 # Applies damage to benched pokemon based on target scope, showing floating labels sequentially
@@ -2926,16 +2685,9 @@ func apply_bench_damage(effect: Dictionary, is_opponent_attacking: bool) -> void
 
 	for bench_info in benches_to_hit:
 		var bench_owner_is_opp = bench_info["is_opponent"]
-		# OLD ISSUE 294: one bench-damage path (card_ops.apply_bench_damage) — Transparent Walls, Bench
-		# Guard, Defender, Relaxing Scent and every bench-prevention Body live there now. This copy used
-		# to know only the first three.
 		for pokemon in bench_info["bench"].duplicate():
 			await main.card_ops.apply_bench_damage(pokemon, damage, bench_owner_is_opp)
 			if main._should_bail(): return
-			print("BENCH DAMAGE: ", pokemon.metadata.get("name", ""), " HP now ", pokemon.current_hp)
-			# ISSUE #39 FIX: stagger bench-damage labels by 0.4s (scaled by the card-match animation
-			# speed) so a multi-target hit like Earthquake reads as a "Mexican wave" the player can
-			# follow, instead of all labels flashing almost at once. (0.2 -> 0.3 -> 0.4 per retests.)
 			await get_tree().create_timer(GameState.match_time(0.4)).timeout
 			if main._should_bail(): return
 
@@ -2946,19 +2698,16 @@ func apply_blind_effect(defender: card_object, is_opponent_attacking: bool) -> v
 	main.update_status_icons(defender, is_def_opponent)
 	await main.show_message(defender.metadata.get("name", "").to_upper() + " CAN'T SEE! MUST FLIP TO ATTACK!")
 	if main._should_bail(): return
-	print("EFFECT APPLIED: ", defender.metadata.get("name", ""), " is now Blind")
 
 # Sets the no_damage flag on the attacker and updates icons
 func apply_no_damage_effect(attacker: card_object, is_opponent_attacking: bool) -> void:
 	attacker.has_no_damage = true
 	main.update_status_icons(attacker, is_opponent_attacking)
-	print("EFFECT APPLIED: ", attacker.metadata.get("name", ""), " has no_damage shield")
 
 # Sets the invincible flag on the attacker and updates icons
 func apply_invincible_effect(attacker: card_object, is_opponent_attacking: bool) -> void:
 	attacker.is_invincible = true
 	main.update_status_icons(attacker, is_opponent_attacking)
-	print("EFFECT APPLIED: ", attacker.metadata.get("name", ""), " is invincible")
 
 # Sets the retreat lock on the defending pokemon
 func apply_retreat_lock(defender: card_object, is_opponent_attacking: bool) -> void:
@@ -2968,7 +2717,6 @@ func apply_retreat_lock(defender: card_object, is_opponent_attacking: bool) -> v
 		main.opponent_retreat_disabled = true
 	await main.show_message(defender.metadata.get("name", "").to_upper() + " CAN'T RETREAT!")
 	if main._should_bail(): return
-	print("EFFECT APPLIED: Retreat locked for ", defender.metadata.get("name", ""))
 
 # Coin-flip attack block (Sand-attack, Smokescreen) — defender must flip before attacking next turn
 func apply_flip_attack_block(defender: card_object, is_opponent_attacking: bool) -> void:
@@ -2979,16 +2727,13 @@ func apply_flip_attack_block(defender: card_object, is_opponent_attacking: bool)
 	main.update_status_icons(defender, not is_opponent_attacking)
 	await main.show_message(defender.metadata.get("name", "").to_upper() + " MUST FLIP BEFORE ATTACKING NEXT TURN!")
 	if main._should_bail(): return
-	print("EFFECT APPLIED: Coin-flip attack block on ", defender.metadata.get("name", ""))
 
-# SUPER FANG (Raticate, Lt. Surge's Raticate): damage = half defender's remaining HP, rounded up to 10
+# SUPER FANG (Raticate, Lt.
 func execute_super_fang(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	if defender == null or defender.current_hp <= 0:
 		return
-	# OLD ISSUE 294: the half-HP figure is the attack's BASE damage — Weakness, Resistance, PlusPower and
-	# Defender then apply as normal (it used to be applied raw, ignoring all of them).
 	var base = int(ceil(defender.current_hp / 2.0 / 10.0)) * 10
 	await gym1_hit_active(attacker, defender, is_opponent, base)
 	if main._should_bail(): return
@@ -2997,7 +2742,6 @@ func execute_super_fang(attacker: card_object, defender: card_object, is_opponen
 func execute_mind_shock(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 294: no W/R, all other modifiers apply (was raw damage that skipped PlusPower/Defender/Harden).
 	await hit_active_no_wr(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
 
@@ -3012,8 +2756,6 @@ func execute_mega_burn(attacker: card_object, defender: card_object, is_opponent
 		final_damage = main.apply_defender_no_damage_shield(defender, final_damage, not is_opponent)
 		await main.display_and_apply_attack_damage(attacker, defender, final_damage, result["modifiers"], is_opponent, base_damage)
 		if main._should_bail(): return
-	# OLD ISSUE 291: the old flag was cleared at the end of the OPPONENT's turn (before Alakazam's next turn
-	# could be blocked). skip_one_turn survives exactly the owner's next turn, like Screaming Headbutt.
 	attacker.disable_attack("Mega Burn", "skip_one_turn")
 	await main.show_message("MEGA BURN! " + attacker.metadata.get("name", "").to_upper() + " CAN'T USE THIS ATTACK NEXT TURN!")
 	if main._should_bail(): return
@@ -3022,8 +2764,6 @@ func execute_mega_burn(attacker: card_object, defender: card_object, is_opponent
 func execute_hook_shot(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 294: skip Resistance via the calculator's flag (the old "add the resistance value back"
-	# trick double-counted under Resistance Gym / Enervating Pollen and used metadata types).
 	var result = main.calculate_final_damage(base_damage, attacker.get_effective_types(), defender, attacker, false, false, true)
 	if not main.check_defender_invincible(defender, not is_opponent):
 		var final_damage = main.apply_defender_no_damage_shield(defender, result["damage"], not is_opponent)
@@ -3038,21 +2778,14 @@ func apply_draw_effect(effect: Dictionary, is_opponent_attacking: bool) -> void:
 	var who = "CPU" if is_opponent_attacking else "Player"
 	await main.show_message(who.to_upper() + " DREW " + str(count) + " CARD(S)!")
 	if main._should_bail(): return
-	print("EFFECT APPLIED: ", who, " drew ", count, " card(s)")
 
 # Heals damage from the attacker
 func apply_self_heal(effect: Dictionary, attacker: card_object, is_opponent_attacking: bool) -> void:
 	var name = attacker.metadata.get("name", "Unknown")
 	var amount = effect.get("amount", -1)
 
-	# ISSUE #23a FIX ACTIVE: route EVERY generic self-heal (full "remove all damage" and partial
-	# "remove N counters" alike) through card_ops.heal_pokemon so the healing animation always
-	# plays — the floating "+N HP" label and the HP circles restored one at a time — instead of
-	# snapping current_hp silently. heal_pokemon also applies the match-effect heal modifiers, so
-	# we pass the RAW requested amount here and let it do the clamping/gating.
 	var heal_request = (attacker.get_max_hp() - attacker.current_hp) if amount == -1 else amount * 10
 	if heal_request <= 0:
-		print("EFFECT SKIPPED: ", name, " already at full HP")
 		return
 	var before_hp = attacker.current_hp
 	await main.card_ops.heal_pokemon(attacker, heal_request, is_opponent_attacking)
@@ -3061,12 +2794,10 @@ func apply_self_heal(effect: Dictionary, attacker: card_object, is_opponent_atta
 	if healed > 0:
 		await main.show_message(name.to_upper() + " HEALED " + str(healed) + " HP!")
 		if main._should_bail(): return
-		print("EFFECT APPLIED: ", name, " healed ", healed, " HP. Now at: ", attacker.current_hp)
 
 # Applies the toxic upgrade setting poison damage to 20
 func apply_toxic(defender: card_object, is_opponent_attacking: bool) -> void:
 	main.card_ops.apply_status(defender, "Toxic", not is_opponent_attacking)
-	print("EFFECT APPLIED: ", defender.metadata.get("name", ""), " poison upgraded to Toxic (20 damage)")
 
 # Sets destiny bond flag on the attacker
 func apply_destiny_bond(attacker: card_object, is_opponent_attacking: bool) -> void:
@@ -3074,14 +2805,12 @@ func apply_destiny_bond(attacker: card_object, is_opponent_attacking: bool) -> v
 	main.update_status_icons(attacker, is_opponent_attacking)
 	await main.show_message(attacker.metadata.get("name", "").to_upper() + " IS BOUND BY DESTINY!")
 	if main._should_bail(): return
-	print("EFFECT APPLIED: ", attacker.metadata.get("name", ""), " has Destiny Bond")
 
 # Sets the shielded damage threshold on the attacker (Onix Harden)
 func apply_shielded_damage(effect: Dictionary, attacker: card_object, is_opponent_attacking: bool) -> void:
 	var threshold = effect.get("threshold", 30)
 	attacker.shielded_damage_threshold = threshold
 	main.update_status_icons(attacker, is_opponent_attacking)
-	print("EFFECT APPLIED: ", attacker.metadata.get("name", ""), " shielded damage threshold = ", threshold)
 
 # Forces the defending player to switch their active pokemon with a bench pokemon
 # chooser: "defender" = defender picks (Whirlwind), "attacker" = attacker picks (Lure)
@@ -3089,14 +2818,11 @@ func apply_force_switch(effect: Dictionary, is_opponent_attacking: bool) -> void
 	var target_bench = main.player_bench if is_opponent_attacking else main.opponent_bench
 	var is_target_opponent = !is_opponent_attacking
 	var chooser = effect.get("chooser", "defender")
-	# OLD ISSUE 312: switching the Defending Pokémon out is an effect of the attack — Agility-style protection
-	# or a Transparency heads stops it (Lure, Whirlwind, Taunt, Dragon Tornado, Sludge Grip...).
 	var fs_def = main.player_active_pokemon if is_opponent_attacking else main.opponent_active_pokemon
 	if is_attack_in_progress() and is_protected_from_effects(fs_def):
 		return
 
 	if target_bench.size() == 0:
-		print("FORCE SWITCH: No bench pokemon available")
 		return
 	if active_switch_locked(is_target_opponent):
 		await main.show_message(fs_def.metadata.get("name", "").to_upper() + " IS HELD IN PLACE — IT CAN'T BE SWITCHED!")
@@ -3107,10 +2833,6 @@ func apply_force_switch(effect: Dictionary, is_opponent_attacking: bool) -> void
 	if is_target_opponent:
 		# Target is the opponent (CPU)
 		if chooser == "attacker":
-			# Lure: PLAYER picks from opponent's bench
-			# ISSUE base2-33 FIX ACTIVE: let the damage label finish floating up before covering
-			# the screen with the selection array.
-			print("ISSUE base2-33 FIX ACTIVE (apply_force_switch/Lure): waiting 1s before showing bench array")
 			await main.get_tree().create_timer(GameState.match_time(1.0)).timeout
 			if main._should_bail(): return
 			var _ob_keep3047: bool = main.opponent_blocker.visible
@@ -3128,7 +2850,7 @@ func apply_force_switch(effect: Dictionary, is_opponent_attacking: bool) -> void
 			new_active = main.selected_card_for_action
 			main.forced_switch_selection_active = false
 			main.hide_selection_mode_display_main()
-			main.opponent_blocker.visible = _ob_keep3047   # AUDIT 2026-11-17: restore, not force on (Dragon Wind left the board blocked)
+			main.opponent_blocker.visible = _ob_keep3047
 		else:
 			# Whirlwind: CPU picks its own bench replacement
 			var cpu_eval = main.cpu_ai.build_cpu_evaluation()
@@ -3138,8 +2860,6 @@ func apply_force_switch(effect: Dictionary, is_opponent_attacking: bool) -> void
 		
 		if new_active != null:
 			var old_active = main.opponent_active_pokemon
-			# ISSUE #7: animate_retreat now owns the single message, the sequenced swap animation,
-			# the data swap and the board refresh — so we no longer pre-announce or swap here.
 			await main.animate_retreat(old_active, new_active, [], true, true)
 			if main._should_bail(): return
 			# NEO2 Spikes (Forretress): 10 damage when opponent's bench→active via forced switch
@@ -3150,19 +2870,12 @@ func apply_force_switch(effect: Dictionary, is_opponent_attacking: bool) -> void
 	else:
 		# Target is the player
 		if chooser == "attacker":
-			# ISSUE #455: a "you may switch" the CPU declines when no Benched Pokemon is a better
-			# Defending Pokemon for it than the current one.
 			if effect.get("optional", false) and main.cpu_ai.cpu_gust_gain(main.opponent_active_pokemon) <= main.cpu_ai.GUST_MIN_GAIN:
 				return
-			# OLD ISSUE 300: Lure — strand the player's worst-placed Pokémon (see cpu_pick_gust_target)
 			new_active = main.cpu_ai.cpu_pick_gust_target(main.player_bench, 0, main.opponent_active_pokemon)
 			if new_active == null:
 				new_active = main.player_bench[0]
 		else:
-			# Whirlwind: Player picks their own bench replacement
-			# ISSUE base2-33 FIX ACTIVE: let the damage label finish floating up before covering
-			# the screen with the selection array.
-			print("ISSUE base2-33 FIX ACTIVE (apply_force_switch/Whirlwind): waiting 1s before showing bench array")
 			await main.get_tree().create_timer(GameState.match_time(1.0)).timeout
 			if main._should_bail(): return
 			var _ob_keep3099: bool = main.opponent_blocker.visible
@@ -3180,11 +2893,10 @@ func apply_force_switch(effect: Dictionary, is_opponent_attacking: bool) -> void
 			new_active = main.selected_card_for_action
 			main.forced_switch_selection_active = false
 			main.hide_selection_mode_display_main()
-			main.opponent_blocker.visible = _ob_keep3099   # AUDIT 2026-11-17: restore, not force on (Dragon Wind left the board blocked)
+			main.opponent_blocker.visible = _ob_keep3099
 		
 		if new_active != null:
 			var old_active = main.player_active_pokemon
-			# ISSUE #7: animate_retreat owns the message, sequenced swap animation, data swap and refresh.
 			await main.animate_retreat(old_active, new_active, [], false, true)
 			if main._should_bail(): return
 			# NEO2 Spikes (Forretress): 10 damage when player's bench→active via forced switch
@@ -3200,7 +2912,6 @@ func apply_damage_reduction(effect: Dictionary, attacker: card_object, is_oppone
 	main.update_status_icons(attacker, is_opponent_attacking)
 	await main.show_message(attacker.metadata.get("name", "").to_upper() + " REDUCES DAMAGE BY " + str(amount) + " NEXT TURN!")
 	if main._should_bail(): return
-	print("EFFECT APPLIED: ", attacker.metadata.get("name", ""), " damage reduction = ", amount)
 
 # Applies attack block for next turn (Tail Wag/Leer)
 func apply_attack_block(effect: Dictionary, attacker: card_object, defender: card_object, is_opponent_attacking: bool) -> void:
@@ -3208,7 +2919,6 @@ func apply_attack_block(effect: Dictionary, attacker: card_object, defender: car
 	defender.attack_blocked_by_id = attacker.get_instance_id()
 	await main.show_message(defender.metadata.get("name", "").to_upper() + " CAN'T ATTACK " + attacker.metadata.get("name", "").to_upper() + " NEXT TURN!")
 	if main._should_bail(): return
-	print("EFFECT APPLIED: ", defender.metadata.get("name", ""), " can't attack ", attacker.metadata.get("name", ""))
 
 # Self switch with bench (Exeggutor Teleport)
 func apply_self_switch(attacker: card_object, is_opponent_attacking: bool, optional: bool = false) -> void:
@@ -3220,8 +2930,6 @@ func apply_self_switch(attacker: card_object, is_opponent_attacking: bool, optio
 		return
 	if attacker == null or attacker.current_hp <= 0:
 		return
-	# OLD ISSUE 326: "you MAY switch" — the player is asked; the CPU switches out only when its Active is in KO range
-	# (or badly hurt / under a Special Condition) and it has a better Benched Pokémon to bring in.
 	if optional:
 		var want := false
 		if is_opponent_attacking:
@@ -3249,7 +2957,7 @@ func apply_self_switch(attacker: card_object, is_opponent_attacking: bool, optio
 		main.opponent_blocker.visible = false
 		main.forced_switch_selection_active = true
 		main.show_enlarged_array_selection_mode(bench)
-		main.cancel_button.visible = false   # OLD ISSUE 312: the switch is mandatory
+		main.cancel_button.visible = false
 		main.header_label.text = "Teleport: choose replacement"
 		main.hint_label.text = "Select a bench Pokemon to switch in"
 		main.action_button.text = "Switch"
@@ -3260,13 +2968,12 @@ func apply_self_switch(attacker: card_object, is_opponent_attacking: bool, optio
 		new_active = main.selected_card_for_action
 		main.forced_switch_selection_active = false
 		main.hide_selection_mode_display_main()
-		main.opponent_blocker.visible = _ob_keep3178   # AUDIT 2026-11-17: restore, not force on (Dragon Wind left the board blocked)
+		main.opponent_blocker.visible = _ob_keep3178
 	
 	if new_active == null:
 		return
 	
 	var old_active = attacker
-	# ISSUE #7: animate_retreat owns the single message, sequenced swap animation, data swap and refresh.
 	await main.animate_retreat(old_active, new_active, [], is_opponent_attacking, true)
 	if main._should_bail(): return
 
@@ -3277,7 +2984,6 @@ func apply_bench_damage_single(effect: Dictionary, is_opponent_attacking: bool) 
 	var is_target_opponent = !is_opponent_attacking
 	
 	if target_bench.size() == 0:
-		print("BENCH DAMAGE SINGLE: No bench targets")
 		return
 	
 	var target: card_object = null
@@ -3288,48 +2994,38 @@ func apply_bench_damage_single(effect: Dictionary, is_opponent_attacking: bool) 
 		target = await main.card_ops.prompt_select_card(target_bench, "CHOOSE A BENCHED POKEMON", "This attack does " + str(damage) + " damage to 1 benched Pokemon", "DEAL DAMAGE", false)
 		if main._should_bail(): return
 	else:
-		# OLD ISSUE 300: the CPU picks the target the damage does the most good against (a KO — an ex
-		# above all — else the biggest threat) instead of blindly the lowest current HP.
 		target = main.cpu_ai.cpu_pick_snipe_target(target_bench, damage)
 		if target == null and target_bench.size() > 0:
 			target = target_bench[0]
 
 	if target != null:
-		# OLD ISSUE 294: Transparent Walls / Bench Guard / Defender / prevention Bodies all in one place.
 		var hp_before = target.current_hp
 		await main.card_ops.apply_bench_damage(target, damage, is_target_opponent)
 		if main._should_bail(): return
 		var effective_damage = hp_before - target.current_hp
 		await main.show_message(target.metadata.get("name", "").to_upper() + " TOOK " + str(effective_damage) + " BENCH DAMAGE!")
 		if main._should_bail(): return
-		print("BENCH DAMAGE SINGLE: ", target.metadata.get("name", ""), " took ", effective_damage)
 
 # Leech Seed: heal 1 damage counter from attacker if damage was dealt
 func apply_leech_seed(attacker: card_object, defender: card_object, is_opponent_attacking: bool) -> void:
-	var max_hp = attacker.get_max_hp()   # AUDIT 2026-11-24: get_max_hp (Energy Root / Giant Growth / match HP rules) - was the printed HP
+	var max_hp = attacker.get_max_hp()
 	# MATCH EFFECTS: no_healing / healing_multiplier gate
 	var rule_heal = main.match_effects.modify_heal_amount(10, is_opponent_attacking)
-	# ISSUE #586: "unless ALL damage from this attack is prevented" - judged on damage actually done, NOT on the
-	# Defender surviving. It used to skip the heal whenever the hit Knocked Out the Defender. This runs in the
-	# effect pass, right after the damage and BEFORE the Knock Out is resolved.
 	var dealt: bool = attack_damage_dealt_so_far() > 0 if current_attacker != null else defender.current_hp < defender.get_max_hp()
 	if rule_heal > 0 and attacker.current_hp < max_hp and dealt:
-		print("ISSUE #586 FIX ACTIVE: Leech Seed heals before the Knock Out")
 		var actual_heal = min(rule_heal, max_hp - attacker.current_hp)
 		attacker.current_hp = min(max_hp, attacker.current_hp + rule_heal)
 		main.display_hp_circles_above_align(attacker, is_opponent_attacking)
 		SoundManagerScript.play_sfx(SoundManagerScript.SFX_heal_sound)
 		await main.show_message(attacker.metadata.get("name", "").to_upper() + " HEALED " + str(actual_heal) + " HP!")
 		if main._should_bail(): return
-		print("LEECH SEED: ", attacker.metadata.get("name", ""), " healed 10 HP")
 
 # SWORDS DANCE: Set flag to boost Slash next turn
 func execute_swords_dance(attacker: card_object, is_opponent: bool) -> void:
 	attacker.swords_dance_active = true
-	attacker.boost_set_turn = main.turn_number   # OLD ISSUE 312: expires after your next turn
+	attacker.boost_set_turn = main.turn_number
 	await main.show_message(attacker.metadata.get("name", "").to_upper() + " USED SWORDS DANCE! SLASH POWERED UP!")
 	if main._should_bail(): return
-	print("SWORDS DANCE: ", attacker.metadata.get("name", ""), " Slash buffed for next turn")
 
 # HURRICANE: Deal 30 damage, return defender to hand unless KO'd
 func execute_hurricane(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -3351,9 +3047,6 @@ func execute_hurricane(attacker: card_object, defender: card_object, is_opponent
 	await main.display_and_apply_attack_damage(attacker, defender, final_damage, result["modifiers"], is_opponent, 30)
 	if main._should_bail(): return
 	
-	# If defender is NOT KO'd, return it and all attached cards to hand
-	# OLD ISSUE 299/#301: a Transparency heads prevents ALL effects (no bounce); the bounce now uses the
-	# shared helper so attached Trainer cards (PlusPower, Defender, tools) go back to hand too.
 	if defender.current_hp > 0 and not is_transparency_blocked(defender):
 		gym1_return_pokemon_to_hand(defender, !is_opponent)
 		await main.show_message(defender.metadata.get("name", "").to_upper() + " WAS RETURNED TO HAND!")
@@ -3380,7 +3073,6 @@ func execute_chain_lightning(attacker: card_object, defender: card_object, is_op
 	var result = main.calculate_final_damage(20, attacking_types, defender, attacker)
 	var final_damage = result["damage"]
 	
-	# OLD ISSUE 294: an invincible Defender only stops ITS damage — the bench part still happens.
 	if not main.check_defender_invincible(defender, !is_opponent):
 		final_damage = main.apply_defender_no_damage_shield(defender, final_damage, !is_opponent)
 		await main.display_and_apply_attack_damage(attacker, defender, final_damage, result["modifiers"], is_opponent, 20)
@@ -3419,7 +3111,6 @@ func execute_big_eggsplosion(attacker: card_object, defender: card_object, is_op
 	if await handle_attack_blind(attacker, is_opponent):
 		return
 	
-	# OLD ISSUE 301: Energy (not Energy CARDS) — a Double Colorless Energy is 2 coins.
 	var energy_count := 0
 	for e in attacker.attached_energies:
 		energy_count += max(1, main.get_energy_unit_count(e))
@@ -3432,7 +3123,6 @@ func execute_big_eggsplosion(attacker: card_object, defender: card_object, is_op
 	if main._should_bail(): return
 	
 	var heads = 0
-	# ISSUE #535: Team Magma's Aggron's Crush (a coin per Energy) still looped single flips - all coins at once now.
 	var _flips_crush: Array = await main.flip_coins_batch(energy_count, is_opponent)
 	for coin in _flips_crush:
 		if coin:
@@ -3508,8 +3198,6 @@ func execute_mega_drain(attacker: card_object, defender: card_object, is_opponen
 	await main.display_and_apply_attack_damage(attacker, defender, final_damage, result["modifiers"], is_opponent, base_damage)
 	if main._should_bail(): return
 
-	# OLD ISSUE 312: half the damage ACTUALLY done (rounded up to 10) — a hit stopped by Transparency /
-	# Shadow Images / a shield used to heal anyway.
 	var actual_damage = attack_damage_dealt_so_far() - dealt_before
 	var heal_amount = int(ceil(actual_damage / 2.0 / 10.0)) * 10
 	if heal_amount > 0:
@@ -3539,7 +3227,6 @@ func execute_leech_life(attacker: card_object, defender: card_object, is_opponen
 	await main.display_and_apply_attack_damage(attacker, defender, final_damage, result["modifiers"], is_opponent, base_damage)
 	if main._should_bail(): return
 
-	# OLD ISSUE 312: heal equal to the damage ACTUALLY done (was the computed figure even when it was blocked)
 	final_damage = attack_damage_dealt_so_far() - ll_before
 	if final_damage > 0:
 		await main.card_ops.heal_pokemon(attacker, final_damage, is_opponent)
@@ -3572,7 +3259,7 @@ func execute_oddish_sprout(attacker: card_object, is_opponent: bool) -> void:
 		await main.show_message("BENCH IS FULL!")
 		if main._should_bail(): return
 		return
-	var filter = func(c): return main.is_basic_pokemon(c) and c.metadata.get("name", "") == "Oddish"   # OLD ISSUE 312: named Oddish (not Erika's Oddish)
+	var filter = func(c): return main.is_basic_pokemon(c) and c.metadata.get("name", "") == "Oddish"
 	var found = await main.card_ops.search_deck_to_hand(is_opponent, filter, "SEARCH FOR ODDISH", 1)
 	if main._should_bail(): return
 	if found.is_empty():
@@ -3631,7 +3318,7 @@ func execute_call_for_pokemon(attacker: card_object, is_opponent: bool, search_n
 		var subtypes = card.metadata.get("subtypes", [])
 		if "Basic" not in subtypes:
 			continue
-		if card.metadata.get("supertype", "") != "Pokémon":   # AUDIT 2026-11-18 #20: basic Energy is "Basic" too
+		if card.metadata.get("supertype", "") != "Pokémon":
 			continue
 		var card_name = card.metadata.get("name", "")
 		if search_names.size() > 0:
@@ -3651,8 +3338,6 @@ func execute_call_for_pokemon(attacker: card_object, is_opponent: bool, search_n
 		deck.shuffle()
 		return
 	
-	# AUDIT 2026-11-18 #98: "up to N" is picked on ONE screen (choose_cards), capped by the free Bench slots - it used to
-	# loop single searches (shuffling in between). OLD ISSUE 338: CPU keep-value first, HP breaks ties.
 	var take_n: int = mini(maxi(1, max_n), main.get_max_bench_size() - bench.size())
 	var cpu_rank = func(card): return main.cpu_ai.cpu_rank_keep_value(card) + float(int(card.metadata.get("hp", "0"))) * 0.05
 	var picks: Array = await main.card_ops.choose_cards(valid_cards, is_opponent, 0, take_n, "CHOOSE A POKEMON FROM YOUR DECK",
@@ -3690,7 +3375,6 @@ func apply_trainer_lock(is_opponent_attacking: bool) -> void:
 		main.trainer_effects.opponent_trainer_locked = true
 	await main.show_message("OPPONENT CAN'T PLAY TRAINER CARDS NEXT TURN!")
 	if main._should_bail(): return
-	print("EFFECT APPLIED: Trainer lock for next turn")
 
 # SONICBOOM (Magneton): Fixed damage ignoring Weakness and Resistance
 func execute_sonicboom(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -3700,23 +3384,18 @@ func execute_sonicboom(attacker: card_object, defender: card_object, is_opponent
 		return
 	if await handle_attack_blind(attacker, is_opponent):
 		return
-	# OLD ISSUE 294: no W/R, but every other modifier (PlusPower, Defender, Harden, Invisible Wall...) still
-	# applies — "any other effects that would happen after applying W/R still happen". Was raw damage.
+	# Was raw damage.
 	await hit_active_no_wr(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
 
-# SWIFT (Misty's Staryu gym1-90, Brock's Sandslash gym2-36): "This attack's damage isn't affected by
-# Weakness, Resistance, Pokémon Powers, or any other effects on the Defending Pokémon." OLD ISSUE 294: it used
-# to share Sonicboom's code. Now only the ATTACKER's side modifies it (PlusPower, Misty's boost, match
-# rules); Defender, Agility/invincible, Withdraw-style shields, Harden, Invisible Wall, Shadow Images,
-# Transparency etc. are all ignored.
+# Now only the ATTACKER's side modifies it (PlusPower, Misty's boost, match rules); Defender,
+# Agility/invincible, Withdraw-style shields, Harden, Invisible Wall, Shadow Images, Transparency etc. are all
+# ignored.
 func execute_swift(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, apply_weakness: bool = false) -> void:
 	if attacker == null or defender == null:
 		return
 	var dmg := base_damage
 	var mods: Array = []
-	# OLD ISSUE 333: Dragon Mist / Fastwave / ex Brick Smash — "isn't affected by Resistance, Poké-Powers, Poké-Bodies or
-	# any other effects on the Defending Pokémon" but Weakness still applies (only to the Active).
 	if apply_weakness and defender == (main.player_active_pokemon if is_opponent else main.opponent_active_pokemon):
 		var at_types = attacker.get_effective_types()
 		for weakness in defender.metadata.get("weaknesses", []):
@@ -3735,7 +3414,7 @@ func execute_swift(attacker: card_object, defender: card_object, is_opponent: bo
 		mods.append("MISTY +20")
 		if is_opponent: main.opponent_misty_boost_active = false
 		else: main.player_misty_boost_active = false
-	if main.vermilion_lt_surge_bonus_damage > 0 and attacker == main.vermilion_lt_surge_attacker:   # AUDIT 2026-11-18 #24
+	if main.vermilion_lt_surge_bonus_damage > 0 and attacker == main.vermilion_lt_surge_attacker:
 		dmg += main.vermilion_lt_surge_bonus_damage
 		mods.append("VERMILION +" + str(main.vermilion_lt_surge_bonus_damage))
 	var rule_bonus = main.match_effects.attack_damage_bonus(attacker, is_opponent)
@@ -3746,8 +3425,6 @@ func execute_swift(attacker: card_object, defender: card_object, is_opponent: bo
 		dmg = 0
 	if dmg <= 0:
 		return
-	# ISSUE #554: this hand-rolled damage path never reached play_attack_hit, so Swift (stars shot from the
-	# attacker to the defender - the "Swift" recipe) and every other "isn't affected by..." attack played no animation.
 	if defender == (main.player_active_pokemon if is_opponent else main.opponent_active_pokemon):
 		await main.play_attack_hit(attacker, defender, dmg, mods.has("WEAKNESS"), false)
 		if main._should_bail(): return
@@ -3755,7 +3432,7 @@ func execute_swift(attacker: card_object, defender: card_object, is_opponent: bo
 	var label_pos = Vector2(530, 300) if is_opponent else Vector2(1030, 300)
 	main.show_floating_label("-" + str(dmg) + "HP", label_pos, Color.WHITE, true)
 	main.display_hp_circles_above_align(defender, not is_opponent)
-	if main.attack_vfx == null or not main.attack_vfx.hit_sound_recent():   # ISSUE #554: no double thump after the VFX hit
+	if main.attack_vfx == null or not main.attack_vfx.hit_sound_recent():
 		SoundManagerScript.play_sfx(SoundManagerScript.SFX_damage_sound)
 	note_attack_damage(defender, dmg)
 	await main.powers_and_bodies.dispatch_on_damage(defender, attacker, dmg, not is_opponent)
@@ -3767,7 +3444,6 @@ func execute_swift(attacker: card_object, defender: card_object, is_opponent: bo
 func execute_wildfire(attacker: card_object, is_opponent: bool) -> void:
 	if attacker == null:
 		return
-	# OLD ISSUE 366: Confusion / Smokescreen were never checked for Wildfire.
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	
@@ -3790,9 +3466,8 @@ func execute_wildfire(attacker: card_object, is_opponent: bool) -> void:
 		# CPU strategy: discard all fire energy for maximum mill damage
 		# unless it would cripple attack readiness
 		var target_deck = main.player_deck
-		# OLD ISSUE 300: discarding every Fire Energy crippled Moltres' Dive Bomb. Mill everything only when it
-		# empties the player's deck (they lose at their next draw); otherwise keep the Fire its most
-		# expensive attack needs and discard only the surplus.
+		# Mill everything only when it empties the player's deck (they lose at their next draw); otherwise keep
+		# the Fire its most expensive attack needs and discard only the surplus.
 		if fire_energies.size() >= target_deck.size():
 			discard_count = target_deck.size()
 		else:
@@ -3809,10 +3484,9 @@ func execute_wildfire(attacker: card_object, is_opponent: bool) -> void:
 			if main._should_bail(): return
 			return
 		for i in range(discard_count):
-			main.card_ops.discard_energy_from_pokemon(fire_energies[i], true)   # AUDIT 2026-11-17: flight (was a silent erase/append)
+			main.card_ops.discard_energy_from_pokemon(fire_energies[i], true)
 		main.display_active_pokemon_energies(true)
 	else:
-		# OLD ISSUE 366: "any number" on ONE screen (it looped one card at a time with a cancel to stop).
 		var wf_picks: Array = await main.card_ops.prompt_select_cards(fire_energies, 0, fire_energies.size(), "WILDFIRE", "Discard any number of Fire Energy (each mills 1 card from your opponent's deck)", "DISCARD")
 		if main._should_bail(): return
 		for selected in wf_picks:
@@ -3833,13 +3507,12 @@ func execute_wildfire(attacker: card_object, is_opponent: bool) -> void:
 		var card = target_deck.pop_front()
 		card.current_location = "discard"
 		target_discard.append(card)
-		await main.card_ops.fly_card(card, "deck", "discard", not (is_opponent), -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(card, "deck", "discard", not (is_opponent), -1, {})
 	
 	main.update_discard_pile_display(!is_opponent)
 	main.update_discard_pile_display(is_opponent)
 	await main.show_message("WILDFIRE: DISCARDED " + str(milled) + " CARDS FROM OPPONENT'S DECK!")
 	if main._should_bail(): return
-	print("WILDFIRE: Milled ", milled, " cards from opponent deck")
 
 # GIGASHOCK (Raichu): 30 damage + 10 to up to 3 opponent bench Pokemon
 func execute_gigashock(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -3855,7 +3528,6 @@ func execute_gigashock(attacker: card_object, defender: card_object, is_opponent
 	var result = main.calculate_final_damage(30, attacking_types, defender, attacker)
 	var final_damage = result["damage"]
 	
-	# OLD ISSUE 294: an invincible Defender only stops ITS damage — the bench part still happens.
 	if not main.check_defender_invincible(defender, !is_opponent):
 		final_damage = main.apply_defender_no_damage_shield(defender, final_damage, !is_opponent)
 		await main.display_and_apply_attack_damage(attacker, defender, final_damage, result["modifiers"], is_opponent, 30)
@@ -3866,7 +3538,6 @@ func execute_gigashock(attacker: card_object, defender: card_object, is_opponent
 	var is_target_opponent = !is_opponent
 	
 	if target_bench.size() == 0:
-		print("GIGASHOCK: No bench targets")
 		return
 	
 	if target_bench.size() <= 3:
@@ -3911,7 +3582,6 @@ func execute_thunderstorm(attacker: card_object, defender: card_object, is_oppon
 	var result = main.calculate_final_damage(40, attacking_types, defender, attacker)
 	var final_damage = result["damage"]
 	
-	# OLD ISSUE 294: an invincible Defender only stops the 40 — the bench flips and recoil still happen.
 	if not main.check_defender_invincible(defender, !is_opponent):
 		final_damage = main.apply_defender_no_damage_shield(defender, final_damage, !is_opponent)
 		await main.display_and_apply_attack_damage(attacker, defender, final_damage, result["modifiers"], is_opponent, 40)
@@ -3927,18 +3597,14 @@ func execute_thunderstorm(attacker: card_object, defender: card_object, is_oppon
 			var coin = await main.flip_coin(use_silent, is_opponent)
 			if main._should_bail(): return
 			if coin:
-				# OLD ISSUE 294: through card_ops so Defender / Transparent Walls / bench Bodies apply.
 				await main.card_ops.apply_bench_damage(bp, 20, not is_opponent)
-				print("THUNDERSTORM: ", bp.metadata.get("name", ""), " took 20 bench damage (heads)")
 			else:
 				tails_count += 1
-				print("THUNDERSTORM: Tails for ", bp.metadata.get("name", ""))
 		await main.show_message("THUNDERSTORM: " + str(target_bench.size() - tails_count) + " HEADS, " + str(tails_count) + " TAILS!")
 		if main._should_bail(): return
 	
 	# Self-damage: 10 × number of tails
 	if tails_count > 0:
-		# ISSUE #85 / ISSUE #61: PlusPower +10 each, Defender -20 each (shared self-damage helper).
 		var self_damage = main.apply_self_damage_modifiers(attacker, tails_count * 10)
 		attacker.current_hp = max(0, attacker.current_hp - self_damage)
 		var label_x = 1030 if is_opponent else 530
@@ -3957,9 +3623,6 @@ func execute_prophecy(attacker: card_object, is_opponent: bool) -> void:
 		return
 	
 	if is_opponent:
-		# AUDIT 2026-11-18 #38: the CPU looks at the deck where rearranging gains most - its own (best card to the top)
-		# or the player's (their best card off the top, worst on top) - via r3_reorder_top. It used to look only at
-		# its own deck and move Energy up when the Active lacked some.
 		var ai = main.cpu_ai
 		var own_top: Array = main.opponent_deck.slice(0, mini(3, main.opponent_deck.size()))
 		var opp_top: Array = main.player_deck.slice(0, mini(3, main.player_deck.size()))
@@ -3976,13 +3639,9 @@ func execute_prophecy(attacker: card_object, is_opponent: bool) -> void:
 		if own_top.size() < 2 and opp_top.size() < 2:
 			return
 		var use_opp: bool = opp_gain > own_gain
-		print("AUDIT 2026-11-18 #38: Prophecy own gain ", own_gain, " / player gain ", opp_gain, " -> ", ("player's" if use_opp else "own"), " deck")
 		await r3_reorder_top(use_opp == false, 3, true, "PROPHECY")
 		if main._should_bail(): return
 	else:
-		# Player chooses which deck to look at, then rearranges
-		# Step 1: Choose deck
-		# AUDIT 2026-11-17: option rows in the action panel (main.pick_option), forced.
 		var deck_choice: int = await main.pick_option("PROPHECY: CHOOSE A DECK TO LOOK AT", ["Your deck", "Opponent's deck"])
 		if main._should_bail(): return
 
@@ -4010,13 +3669,11 @@ func execute_prophecy(attacker: card_object, is_opponent: bool) -> void:
 		
 		await main.show_message("PROPHECY: REARRANGED TOP " + str(count) + " CARDS OF " + deck_name + " DECK!")
 		if main._should_bail(): return
-		print("PROPHECY: Player rearranged top ", count, " cards of ", deck_name, " deck")
 
 # ENERGY CONVERSION (Gastly): Retrieve up to 2 Energy cards from discard, 10 self damage
 func execute_energy_conversion(attacker: card_object, is_opponent: bool) -> void:
 	if attacker == null:
 		return
-	# AUDIT 2026-11-18 #142: Pokémon Tower only stops the Energy going to the hand - the 10 self-damage still happens.
 	var ec_tower: bool = main.trainer_effects.check_pokemon_tower_blocks_recovery()
 	if ec_tower:
 		await main.show_message("POKEMON TOWER! CANNOT RECOVER CARDS FROM DISCARD!")
@@ -4039,8 +3696,6 @@ func execute_energy_conversion(attacker: card_object, is_opponent: bool) -> void
 		var retrieve_count = min(2, energy_in_discard.size())
 		
 		if is_opponent:
-			# OLD ISSUE 300: CPU picks the Energy its Pokémon need most (special Energy valued higher) —
-			# it used to take whatever was first in the discard pile.
 			energy_in_discard.sort_custom(func(x, y):
 				return main.cpu_ai.cpu_energy_need_value(x) > main.cpu_ai.cpu_energy_need_value(y))
 			for i in range(retrieve_count):
@@ -4050,7 +3705,7 @@ func execute_energy_conversion(attacker: card_object, is_opponent: bool) -> void
 				discard.erase(chosen)
 				chosen.current_location = "hand"
 				hand.append(chosen)
-				await main.card_ops.fly_card(chosen, "discard", "hand", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+				await main.card_ops.fly_card(chosen, "discard", "hand", is_opponent, -1, {})
 				energy_in_discard.erase(chosen)
 			main.refresh_hand_display(true)
 			main.update_discard_pile_display(true)
@@ -4059,13 +3714,13 @@ func execute_energy_conversion(attacker: card_object, is_opponent: bool) -> void
 		else:
 			# Player selects up to 2 energy cards from discard
 			var retrieved = 0
-			var picks: Array = await main.card_ops.prompt_select_cards(energy_in_discard, 0, retrieve_count, "ENERGY CONVERSION", "Choose up to 2 Energy cards to add to your hand", "RETRIEVE")   # OLD ISSUE 366: "up to" min 0 / exact count
+			var picks: Array = await main.card_ops.prompt_select_cards(energy_in_discard, 0, retrieve_count, "ENERGY CONVERSION", "Choose up to 2 Energy cards to add to your hand", "RETRIEVE")
 			if main._should_bail(): return
 			for chosen in picks:
 				discard.erase(chosen)
 				chosen.current_location = "hand"
 				hand.append(chosen)
-				await main.card_ops.fly_card(chosen, "discard", "hand", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+				await main.card_ops.fly_card(chosen, "discard", "hand", is_opponent, -1, {})
 				energy_in_discard.erase(chosen)
 				retrieved += 1
 			main.refresh_hand_display(false)
@@ -4074,8 +3729,6 @@ func execute_energy_conversion(attacker: card_object, is_opponent: bool) -> void
 				await main.show_message("ENERGY CONVERSION: RETRIEVED " + str(retrieved) + " ENERGY!")
 				if main._should_bail(): return
 	
-	# Self damage: 10 to Gastly
-	# ISSUE #85 / ISSUE #61: PlusPower +10 each, Defender -20 each (shared self-damage helper).
 	var gastly_self = main.apply_self_damage_modifiers(attacker, 10)
 	attacker.current_hp = max(0, attacker.current_hp - gastly_self)
 	var label_x = 1030 if is_opponent else 530
@@ -4083,14 +3736,13 @@ func execute_energy_conversion(attacker: card_object, is_opponent: bool) -> void
 	main.display_hp_circles_above_align(attacker, is_opponent)
 	await main.show_message(attacker.metadata.get("name", "").to_upper() + " TOOK 10 RECOIL DAMAGE!")
 	if main._should_bail(): return
-	print("ENERGY CONVERSION: Retrieved energy, 10 self damage")
 
-# SPACING OUT (Slowpoke): Flip, heads = remove 1 damage counter. Can't use if no damage.
+# SPACING OUT (Slowpoke): Flip, heads = remove 1 damage counter.
 func execute_spacing_out(attacker: card_object, is_opponent: bool) -> void:
 	if attacker == null:
 		return
 	
-	var max_hp = attacker.get_max_hp()   # AUDIT 2026-11-24: get_max_hp (Energy Root / Giant Growth / match HP rules) - was the printed HP
+	var max_hp = attacker.get_max_hp()
 	if attacker.current_hp >= max_hp:
 		await main.show_message("SPACING OUT FAILED! NO DAMAGE TO HEAL!")
 		if main._should_bail(): return
@@ -4105,7 +3757,6 @@ func execute_spacing_out(attacker: card_object, is_opponent: bool) -> void:
 	else:
 		await main.show_message("SPACING OUT: TAILS! NOTHING HAPPENED!")
 		if main._should_bail(): return
-	print("SPACING OUT: coin=", "heads" if coin else "tails")
 
 # SCAVENGE (Slowpoke): Discard 1 Psychic Energy, retrieve a Trainer from discard
 func execute_scavenge(attacker: card_object, is_opponent: bool) -> void:
@@ -4143,7 +3794,6 @@ func execute_scavenge(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 		return
 	
-	# Discard the Psychic Energy (OLD ISSUE 368: the owner picks which, when they differ)
 	var sc_pool: Array = attacker.attached_energies.filter(func(e): return "Psychic" in main.get_energy_provided_by_card(e))
 	var sc_pick: Array = await pick_own_energies(attacker, sc_pool, 1, is_opponent, "SCAVENGE: DISCARD A PSYCHIC ENERGY")
 	if main._should_bail(): return
@@ -4170,12 +3820,11 @@ func execute_scavenge(attacker: card_object, is_opponent: bool) -> void:
 		discard.erase(chosen)
 		chosen.current_location = "hand"
 		hand.append(chosen)
-		await main.card_ops.fly_card(chosen, "discard", "hand", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(chosen, "discard", "hand", is_opponent, -1, {})
 		main.refresh_hand_display(is_opponent)
 		main.update_discard_pile_display(is_opponent)
 		await main.show_message("SCAVENGE: RETRIEVED " + chosen.metadata.get("name", "").to_upper() + "!")
 		if main._should_bail(): return
-		print("SCAVENGE: Retrieved ", chosen.metadata.get("name", ""))
 
 # ABSORB (Kabutops): 40 damage, heal half of damage dealt (rounded up to nearest 10)
 # This is identical to execute_mega_drain — reuse it directly via routing
@@ -4207,7 +3856,6 @@ func execute_stare(attacker: card_object, defender: card_object, is_opponent: bo
 					break
 	if selected == null:
 		return
-	# OLD ISSUE 294: 10 damage, no W/R, through the shared path (Defender/bench protection now apply).
 	await hit_no_wr(attacker, selected, is_opponent, 10)
 	if main._should_bail(): return
 	await main.show_message("STARE DEALT 10 DAMAGE TO " + selected.metadata.get("name", "").to_upper() + "!")
@@ -4222,7 +3870,6 @@ func execute_stare(attacker: card_object, defender: card_object, is_opponent: bo
 				break
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Stare on ", selected.metadata.get("name", ""))
 
 # Dark Golbat - Flitter / Diglett - Dig Under / Meowth - Coin Hurl: Choose opponent Pokemon, X damage no W/R
 func execute_snipe_no_wr(attacker: card_object, defender: card_object, is_opponent: bool, damage: int, requires_flip: bool = false, flip_before_choose: bool = false) -> void:
@@ -4231,8 +3878,7 @@ func execute_snipe_no_wr(attacker: card_object, defender: card_object, is_oppone
 		await main.show_message("NO VALID TARGETS!")
 		if main._should_bail(): return
 		return
-	# OLD ISSUE 294: card text order matters — Flame Jet flips first ("Flip a coin. If heads, choose..."),
-	# Coin Hurl chooses first ("Choose 1 ... and flip a coin").
+	# If heads, choose..."), Coin Hurl chooses first ("Choose 1 ... and flip a coin").
 	if requires_flip and flip_before_choose:
 		var early = await main.flip_coin(false, is_opponent)
 		if main._should_bail(): return
@@ -4258,18 +3904,15 @@ func execute_snipe_no_wr(attacker: card_object, defender: card_object, is_oppone
 			await main.show_message("TAILS! ATTACK MISSED!")
 			if main._should_bail(): return
 			return
-	# OLD ISSUE 294: was a raw HP subtraction — now Defender/Agility/bench protection etc. apply.
 	await hit_no_wr(attacker, selected, is_opponent, damage)
 	if main._should_bail(): return
 	await main.show_message(str(damage) + " DAMAGE TO " + selected.metadata.get("name", "").to_upper() + "!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Snipe no W/R ", damage, " on ", selected.metadata.get("name", ""))
 
 # Dark Charizard - Continuous Fireball: Flip coins = Fire Energy count, 50×heads, discard heads Fire Energy
 func execute_continuous_fireball(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
-	# OLD ISSUE 368: Confusion / Smokescreen were never checked for Continuous Fireball.
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var fire_energies: Array = []
@@ -4284,13 +3927,11 @@ func execute_continuous_fireball(attacker: card_object, defender: card_object, i
 		return
 	
 	var flip_count = fire_energies.size()
-	# ISSUE #401 (retest): all the coins at once, the normal group flip (was one at a time).
 	var heads_count: int = (await main.flip_coins_batch(flip_count, is_opponent)).count(true)
 	if main._should_bail(): return
-	print("ISSUE #401 FIX ACTIVE: Continuous Fireball flips ", flip_count, " coins as one group")
 
 	var total_damage = 50 * heads_count
-	if main.attack_vfx != null: main.attack_vfx.set_pending_hits(attacker, heads_count)   # ISSUE #385
+	if main.attack_vfx != null: main.attack_vfx.set_pending_hits(attacker, heads_count)
 	await main.show_message("GOT " + str(heads_count) + " HEADS! " + str(total_damage) + " DAMAGE!")
 	if main._should_bail(): return
 	
@@ -4314,7 +3955,7 @@ func execute_continuous_fireball(attacker: card_object, defender: card_object, i
 	var cf_picks: Array = await pick_own_energies(attacker, fire_energies, to_discard, is_opponent, "CONTINUOUS FIREBALL: DISCARD " + str(to_discard) + " FIRE ENERGY")
 	if main._should_bail(): return
 	for energy in cf_picks:
-		await main.card_ops.discard_energy_animated(energy, is_opponent)   # ISSUE #401
+		await main.card_ops.discard_energy_animated(energy, is_opponent)
 		if main._should_bail(): return
 	
 	main.display_active_pokemon_energies(is_opponent)
@@ -4334,7 +3975,6 @@ func execute_continuous_fireball(attacker: card_object, defender: card_object, i
 	
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Continuous Fireball - ", heads_count, " heads, ", total_damage, " damage")
 
 # Dark Hypno - Bench Manipulation: Opponent flips coins = bench count, 20×tails to active, no W/R
 func execute_bench_manipulation(attacker: card_object, defender: card_object, is_opponent: bool, per_tails: int = 20) -> void:
@@ -4353,18 +3993,16 @@ func execute_bench_manipulation(attacker: card_object, defender: card_object, is
 		if not coin:
 			tails_count += 1
 
-	var total_damage = per_tails * tails_count   # OLD ISSUE 325: ex16 Banette = 40 per tails
+	var total_damage = per_tails * tails_count
 	await main.show_message(str(tails_count) + " TAILS! " + str(total_damage) + " DAMAGE!")
 	if main._should_bail(): return
 	
 	if total_damage > 0:
-		# OLD ISSUE 294: no W/R, every other modifier applies (was raw HP subtraction).
 		await hit_active_no_wr(attacker, defender, is_opponent, total_damage)
 		if main._should_bail(): return
 	
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Bench Manipulation - ", tails_count, " tails, ", total_damage, " damage")
 
 # Dark Machamp - Fling: Shuffle opponent's active + attached cards into deck
 func execute_fling(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -4374,7 +4012,6 @@ func execute_fling(attacker: card_object, defender: card_object, is_opponent: bo
 		await main.show_message("CAN'T USE FLING! OPPONENT HAS NO BENCH!")
 		if main._should_bail(): return
 		return
-	# OLD ISSUE 312: an effect on the Defending Pokémon — Agility-style protection / Transparency stop it
 	if is_protected_from_effects(defender) or await main.powers_and_bodies.check_transparency(defender):
 		return
 
@@ -4391,7 +4028,7 @@ func execute_fling(attacker: card_object, defender: card_object, is_opponent: bo
 		return
 	
 	var name = target_active.metadata.get("name", "")
-	main.card_ops.fly_pokemon_leaving(target_active, "deck", not is_opponent)   # AUDIT 2026-11-17: flight (rects measured now, flights queue)
+	main.card_ops.fly_pokemon_leaving(target_active, "deck", not is_opponent)
 	
 	# Shuffle all attached energies back into deck
 	for e in target_active.attached_energies:
@@ -4403,7 +4040,7 @@ func execute_fling(attacker: card_object, defender: card_object, is_opponent: bo
 	for pre in target_active.attached_pre_evolutions:
 		pre.current_location = "deck"
 		target_deck.append(pre)
-	main.card_ops.release_special_forms(target_active, not is_opponent, "deck")   # 2026-11-21: Ditto Transform / Shapeshift form leave play too
+	main.card_ops.release_special_forms(target_active, not is_opponent, "deck")
 	target_active.attached_pre_evolutions.clear()
 	
 	# Shuffle attached trainer cards back into deck
@@ -4437,7 +4074,6 @@ func execute_fling(attacker: card_object, defender: card_object, is_opponent: bo
 	# Force opponent to choose new active from bench
 	await main.handle_post_knockout(!is_opponent)
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Fling shuffled ", name, " into deck")
 
 # Dark Magneton / ecard3 Magnemite - Magnetic Lines: damage, then move 1 basic Energy from
 # Defender to one of the Defender's OWN Benched Pokemon. base_damage/require_flip parameterized
@@ -4494,13 +4130,11 @@ func execute_magnetic_lines(attacker: card_object, defender: card_object, is_opp
 	var chosen_energy: card_object = null
 	var chosen_bench: card_object = null
 
-	# OLD ISSUE 297/#299: an Agility/Transparency-protected Defender or Brock's Protection keeps its Energy.
 	if is_protected_from_effects(defender) or main.card_ops.energy_removal_blocked(defender, not is_opponent, is_opponent):
 		await main.check_all_knockouts()
 		return
 
 	if not is_opponent:
-		# OLD ISSUE 297: the player chooses WHICH basic Energy (was always the first) and the recipient.
 		chosen_energy = basic_energies[0]
 		if basic_energies.size() > 1:
 			chosen_energy = await main.card_ops.prompt_select_card(basic_energies, "MAGNETIC LINES: CHOOSE AN ENERGY", "Choose a basic Energy card on the Defending Pokemon", "SELECT", false)
@@ -4509,18 +4143,16 @@ func execute_magnetic_lines(attacker: card_object, defender: card_object, is_opp
 		chosen_bench = await main.card_ops.prompt_select_card(target_bench, "CHOOSE BENCH POKÉMON TO RECEIVE ENERGY", "", "SELECT", false)
 		if main._should_bail(): return
 	else:
-		# OLD ISSUE 300: take the player's most useful basic Energy and park it on the Benched Pokémon that
-		# can use it least (no attack needs that type, and the least threatening).
 		chosen_energy = main.cpu_ai.cpu_pick_energy_to_discard_from(defender)
 		if chosen_energy == null or chosen_energy not in basic_energies:
 			chosen_energy = basic_energies[0]
 		chosen_bench = main.cpu_ai.cpu_pick_energy_dump_target(target_bench, chosen_energy)
 
 	if chosen_energy != null and chosen_bench != null:
-		var _emr_4432: Dictionary = main.card_ops.capture_rect(chosen_energy, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+		var _emr_4432: Dictionary = main.card_ops.capture_rect(chosen_energy, "attached", false)
 		defender.attached_energies.erase(chosen_energy)
 		chosen_bench.attached_energies.append(chosen_energy)
-		await main.card_ops.fly_attach(chosen_energy, "attached", _emr_4432)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+		await main.card_ops.fly_attach(chosen_energy, "attached", _emr_4432)
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 		main.display_active_pokemon_energies(!is_opponent)
@@ -4529,12 +4161,11 @@ func execute_magnetic_lines(attacker: card_object, defender: card_object, is_opp
 
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Magnetic Lines")
 
 # Dark Vileplume - Petal Whirlwind: Flip 3 coins, 30×heads, 2+ heads = self confused
 func execute_petal_whirlwind(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	var heads_count = 0
-	var _flips4524: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
+	var _flips4524: Array = await main.flip_coins_batch(3, is_opponent)
 	for i in range(3):
 		var coin = _flips4524[i]
 		if coin:
@@ -4570,7 +4201,6 @@ func execute_petal_whirlwind(attacker: card_object, defender: card_object, is_op
 	
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Petal Whirlwind - ", heads_count, " heads")
 
 # Dark Weezing - Mass Explosion: 20× total Koffing/Weezing/Dark Weezing in play, then 20 to each
 func execute_mass_explosion(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -4605,9 +4235,7 @@ func execute_mass_explosion(attacker: card_object, defender: card_object, is_opp
 		await gym1_hit_active(attacker, defender, is_opponent, total_damage)
 		if main._should_bail(): return
 
-	# Then 20 damage to each Koffing/Weezing/Dark Weezing (no W/R, even own)
-	# OLD ISSUE 294: routed through gym1_hit_raw — Bench -> card_ops rules, the opposing Active -> no-W/R
-	# hit (Defender/Agility apply), Dark Weezing itself -> recoil. Was a raw HP subtraction on all of them.
+	# Was a raw HP subtraction on all of them.
 	for match_info in all_matching:
 		var target = match_info["pokemon"]
 		if target.current_hp <= 0:
@@ -4621,7 +4249,6 @@ func execute_mass_explosion(attacker: card_object, defender: card_object, is_opp
 	
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Mass Explosion - ", count, " matching pokemon")
 
 # Dark Electrode - Energy Bomb: 30 damage, then move all energy to bench
 func execute_energy_bomb(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -4651,11 +4278,11 @@ func execute_energy_bomb(attacker: card_object, defender: card_object, is_oppone
 	if bench.size() == 0:
 		# No bench - discard all energy
 		for e in attacker.attached_energies.duplicate():
-			var _fr1: Dictionary = main.card_ops.capture_rect(e, "attached", is_opponent)   # AUDIT 2026-11-17: flight
+			var _fr1: Dictionary = main.card_ops.capture_rect(e, "attached", is_opponent)
 			attacker.attached_energies.erase(e)
 			e.current_location = "discard"
 			discard_pile.append(e)
-			await main.card_ops.fly_card(e, "attached", "discard", is_opponent, -1, _fr1)   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(e, "attached", "discard", is_opponent, -1, _fr1)
 		main.display_active_pokemon_energies(is_opponent)
 		main.update_discard_pile_display(is_opponent)
 		await main.show_message("NO BENCH! ALL ENERGY DISCARDED!")
@@ -4663,15 +4290,12 @@ func execute_energy_bomb(attacker: card_object, defender: card_object, is_oppone
 	else:
 		# Distribute energy to bench pokemon
 		var energies = attacker.attached_energies.duplicate()
-		# AUDIT 2026-11-18 #39: each Energy flies from Dark Electrode to its new holder (they used to teleport).
 		var eb_rects: Dictionary = {}
 		for e in energies:
 			eb_rects[e] = main.card_ops.capture_rect(e, "attached", is_opponent)
 		attacker.attached_energies.clear()
 		
 		if not is_opponent:
-			# OLD ISSUE 297: "attach them to your Benched Pokémon (in any way you choose)" — the player picks a
-			# Benched Pokémon for every Energy card (was forced round-robin).
 			for e in energies:
 				var dest: card_object = bench[0]
 				if bench.size() > 1:
@@ -4679,7 +4303,7 @@ func execute_energy_bomb(attacker: card_object, defender: card_object, is_oppone
 					if main._should_bail(): return
 					if dest == null: dest = bench[0]
 				dest.attached_energies.append(e)
-				await main.card_ops.fly_attach(e, "attached", eb_rects.get(e, {}))   # AUDIT 2026-11-18 #39
+				await main.card_ops.fly_attach(e, "attached", eb_rects.get(e, {}))
 				if main._should_bail(): return
 				main.play_energy_attach_sfx()
 				main.display_pokemon(is_opponent)
@@ -4690,7 +4314,7 @@ func execute_energy_bomb(attacker: card_object, defender: card_object, is_oppone
 				if best_target == null:
 					best_target = bench[0]
 				best_target.attached_energies.append(e)
-				await main.card_ops.fly_attach(e, "attached", eb_rects.get(e, {}))   # AUDIT 2026-11-18 #39
+				await main.card_ops.fly_attach(e, "attached", eb_rects.get(e, {}))
 				if main._should_bail(): return
 				main.play_energy_attach_sfx()
 		
@@ -4701,7 +4325,6 @@ func execute_energy_bomb(attacker: card_object, defender: card_object, is_oppone
 	
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Energy Bomb")
 
 # Dark Golduck - Third Eye: Discard 1 energy to draw up to 3 cards
 func execute_third_eye(attacker: card_object, is_opponent: bool) -> void:
@@ -4710,7 +4333,6 @@ func execute_third_eye(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 		return
 	
-	# OLD ISSUE 297: the player picks which Energy card to discard; the CPU its least valuable one.
 	var energy: card_object = null
 	if is_opponent:
 		energy = main.cpu_ai.cpu_pick_own_energy_to_discard(attacker)
@@ -4719,40 +4341,34 @@ func execute_third_eye(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 	if energy == null:
 		energy = attacker.attached_energies[attacker.attached_energies.size() - 1]
-	var _fr1: Dictionary = main.card_ops.capture_rect(energy, "attached", is_opponent)   # AUDIT 2026-11-17: flight
+	var _fr1: Dictionary = main.card_ops.capture_rect(energy, "attached", is_opponent)
 	attacker.attached_energies.erase(energy)
 	energy.current_location = "discard"
 	var discard_pile = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	discard_pile.append(energy)
-	await main.card_ops.fly_card(energy, "attached", "discard", is_opponent, -1, _fr1)   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_card(energy, "attached", "discard", is_opponent, -1, _fr1)
 	main.display_active_pokemon_energies(is_opponent)
 	main.update_discard_pile_display(is_opponent)
 	
 	await main.show_message("DISCARDED 1 ENERGY!")
 	if main._should_bail(): return
 	
-	# Draw UP TO 3 cards — the player chooses 0-3, the CPU never empties its own deck (OLD ISSUE 297)
 	var draw_count = await main.trainer_effects.choose_up_to_draw_count(3, is_opponent, "THIRD EYE")
 	if main._should_bail(): return
 	await main.card_ops.draw_n(is_opponent, draw_count)
 	if main._should_bail(): return
 	await main.show_message("DREW " + str(draw_count) + " CARD(S)!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Third Eye - drew ", draw_count, " cards")
 
-# Dark Machoke - Drag Off: Switch bench->active before damage, then 20 damage
-# Swap a bench pokemon from the TARGET side (opposite of attacker) into the active slot.
-# Clears statuses on the demoted active and refreshes display for that side.
+# Dark Machoke - Drag Off: Switch bench->active before damage, then 20 damage Swap a
+# bench pokemon from the TARGET side (opposite of attacker) into the active slot.
 func _force_bench_to_active(selected: card_object, attacker_is_opp: bool) -> void:
 	var target_is_opp = not attacker_is_opp
-	if active_switch_locked(target_is_opp):   # OLD ISSUE 317
+	if active_switch_locked(target_is_opp):
 		return
 	var old_active = main.opponent_active_pokemon if target_is_opp else main.player_active_pokemon
 	if old_active == null or selected == null:
 		return
-	# AUDIT 2026-11-17: the shared forced-switch animation (one message, the old Active glides to the Bench, the new
-	# one up) - it swaps the arrays, clears the old Active's conditions and redraws the board itself. The swap used
-	# to just happen with no movement.
 	await main.animate_retreat(old_active, selected, [], target_is_opp, true)
 
 func execute_drag_off(attacker: card_object, defender: card_object, is_opponent: bool, base: int = 20) -> void:
@@ -4765,11 +4381,7 @@ func execute_drag_off(attacker: card_object, defender: card_object, is_opponent:
 	
 	var selected: card_object = null
 	
-	# OLD ISSUE 312: Agility-style protection / Transparency on the Defending Pokémon stop the switch (and the
-	# damage, which then has nowhere else to go).
 	if is_protected_from_effects(defender) or await main.powers_and_bodies.check_transparency(defender):
-		# OLD ISSUE 344: the switch is prevented; the damage still goes to the Defending Pokemon (an Agility-style
-		# shield then blocks that too, inside the hit).
 		if base > 0 and defender != null and not defender.is_invincible:
 			await gym1_hit_active(attacker, defender, is_opponent, base)
 			if main._should_bail(): return
@@ -4779,8 +4391,6 @@ func execute_drag_off(attacker: card_object, defender: card_object, is_opponent:
 		selected = await main.card_ops.prompt_select_card(target_bench, "CHOOSE BENCH POKÉMON TO DRAG OUT", "", "SELECT", false)
 		if main._should_bail(): return
 	else:
-		# OLD ISSUE 300: CPU gust choice — a KO with the follow-up damage first, else a Pokémon that gets
-		# stranded Active (can't attack, expensive retreat) — see CPU_AI.cpu_pick_gust_target.
 		selected = main.cpu_ai.cpu_pick_gust_target(target_bench, base, attacker)
 
 	if selected == null:
@@ -4799,7 +4409,6 @@ func execute_drag_off(attacker: card_object, defender: card_object, is_opponent:
 
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Drag Off - dragged ", selected.metadata.get("name", ""))
 
 # Dark Persian - Fascinate: Flip heads = switch opponent bench with active (no damage)
 func execute_fascinate(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -4815,7 +4424,6 @@ func execute_fascinate(attacker: card_object, defender: card_object, is_opponent
 		await main.show_message("TAILS! FASCINATE FAILED!")
 		if main._should_bail(): return
 		return
-	# OLD ISSUE 312: protection on the Defending Pokémon stops the switch
 	if is_protected_from_effects(defender) or await main.powers_and_bodies.check_transparency(defender):
 		return
 
@@ -4825,7 +4433,6 @@ func execute_fascinate(attacker: card_object, defender: card_object, is_opponent
 		selected = await main.card_ops.prompt_select_card(target_bench, "CHOOSE BENCH POKÉMON TO SWITCH IN", "", "SELECT", false)
 		if main._should_bail(): return
 	else:
-		# OLD ISSUE 312: shared gust scorer (KO set-up / stranded Pokémon) instead of the snipe scorer
 		selected = main.cpu_ai.cpu_pick_gust_target(target_bench, main.cpu_ai.cpu_best_damage_vs_any(), attacker)
 
 	if selected == null:
@@ -4834,11 +4441,10 @@ func execute_fascinate(attacker: card_object, defender: card_object, is_opponent
 	await _force_bench_to_active(selected, is_opponent)
 	await main.show_message(selected.metadata.get("name", "").to_upper() + " WAS SWITCHED IN!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Fascinate - switched in ", selected.metadata.get("name", ""))
 
 # Dark Rapidash - Flame Pillar: 30 damage, optionally discard 1 Fire to do 10 bench damage
 func execute_flame_pillar(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
-	if await handle_attack_confusion(attacker, is_opponent): return   # OLD ISSUE 371: never checked
+	if await handle_attack_confusion(attacker, is_opponent): return   # never checked
 	if await handle_attack_blind(attacker, is_opponent): return
 	# Do 30 damage
 	var attacking_types = attacker.metadata.get("types", ["Colorless"])
@@ -4871,18 +4477,15 @@ func execute_flame_pillar(attacker: card_object, defender: card_object, is_oppon
 	if fire_energies.size() > 0 and target_bench.size() > 0:
 		var do_discard = false
 		if is_opponent:
-			# OLD ISSUE 300: CPU discards when the 10 knocks out a Benched Pokémon, or when Dark Rapidash is
-			# about to be KO'd anyway (the Energy would be lost regardless). Otherwise it keeps the Energy.
+			# Otherwise it keeps the Energy.
 			var ko_threats = main.cpu_ai.evaluate_ko_threats()
 			var bench_ko = target_bench.any(func(bp): return bp.current_hp <= 10)
 			do_discard = bench_ko or ko_threats.get("cpu_active_guaranteed_ko", false)
 		else:
-			# AUDIT 2026-11-17: a yes / no in the action panel (main.pick_yes_no).
 			do_discard = await main.pick_yes_no("FLAME PILLAR: DISCARD A FIRE ENERGY FOR 10 DAMAGE TO 1 BENCHED POKEMON?", "Yes, discard", "No")
 			if main._should_bail(): return
 
 		if do_discard:
-			# OLD ISSUE 371: the owner picks which Fire Energy card (a basic one was picked automatically).
 			var energy = await r4_pick_own_energy(attacker, fire_energies, is_opponent, "FLAME PILLAR: DISCARD A FIRE ENERGY")
 			if main._should_bail(): return
 			main.card_ops.discard_energy_from_pokemon(energy, is_opponent)
@@ -4898,7 +4501,6 @@ func execute_flame_pillar(attacker: card_object, defender: card_object, is_oppon
 				bench_target = main.cpu_ai.cpu_pick_snipe_target(target_bench, 10)
 
 			if bench_target != null:
-				# OLD ISSUE 294: bench rules (Defender, Transparent Walls, bench Bodies) via card_ops.
 				await main.card_ops.apply_bench_damage(bench_target, 10, not is_opponent)
 				if main._should_bail(): return
 				await main.show_message("10 DAMAGE TO " + bench_target.metadata.get("name", "").to_upper() + "!")
@@ -4906,14 +4508,12 @@ func execute_flame_pillar(attacker: card_object, defender: card_object, is_oppon
 	
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Flame Pillar")
 
 # Dark Wartortle - Mirror Shell: Counter attack for equal damage next turn
 func execute_mirror_shell(attacker: card_object, is_opponent: bool) -> void:
 	attacker.mirror_shell_active = true
 	await main.show_message(attacker.metadata.get("name", "").to_upper() + " SET UP MIRROR SHELL!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Mirror Shell active on ", attacker.metadata.get("name", ""))
 
 # Magikarp - Rapid Evolution: Search deck for Gyarados or Dark Gyarados and evolve
 func execute_rapid_evolution(attacker: card_object, is_opponent: bool) -> void:
@@ -4939,15 +4539,12 @@ func execute_rapid_evolution(attacker: card_object, is_opponent: bool) -> void:
 			chosen = await main.card_ops.prompt_select_card(valid_evolutions, "CHOOSE EVOLUTION", "", "SELECT", false)
 			if main._should_bail(): return
 	else:
-		# OLD ISSUE 300: CPU takes the stronger evolution (was simply the first found)
 		chosen = main.cpu_ai.cpu_search_deck_for_best_pokemon(valid_evolutions)
 		if chosen == null: chosen = valid_evolutions[0]
 
 	if chosen == null:
 		return
 
-	# OLD ISSUE 301: evolve through the real evolution path (statuses cleared, tools/PlusPower/Defender carried,
-	# Viridian City Gym, match rules, on-evolve Powers). It used to overwrite Magikarp's metadata in place.
 	deck.erase(chosen)
 	main.evolution_card_awaiting_target = chosen
 	main.selected_card_for_action = attacker
@@ -4962,7 +4559,6 @@ func execute_rapid_evolution(attacker: card_object, is_opponent: bool) -> void:
 	await main.play_evolution_effect(chosen)
 	await main.show_message("MAGIKARP EVOLVED INTO " + chosen.metadata.get("name", "").to_upper() + "!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Rapid Evolution into ", chosen.metadata.get("name", ""))
 
 # Abra - Vanish: Shuffle Abra and all attached cards into deck
 func execute_vanish(attacker: card_object, is_opponent: bool) -> void:
@@ -4973,20 +4569,20 @@ func execute_vanish(attacker: card_object, is_opponent: bool) -> void:
 	for e in attacker.attached_energies:
 		e.current_location = "discard"
 		discard.append(e)
-		await main.card_ops.fly_card(e, "attached", "discard", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(e, "attached", "discard", is_opponent, -1, {})
 	attacker.attached_energies.clear()
 	
 	for pre in attacker.attached_pre_evolutions:
 		pre.current_location = "discard"
 		discard.append(pre)
-		await main.card_ops.fly_card(pre, "attached", "discard", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
-	main.card_ops.release_special_forms(attacker, is_opponent, "discard")   # 2026-11-21: Ditto Transform / Shapeshift form leave play too
+		await main.card_ops.fly_card(pre, "attached", "discard", is_opponent, -1, {})
+	main.card_ops.release_special_forms(attacker, is_opponent, "discard")
 	attacker.attached_pre_evolutions.clear()
 	
 	for ac in attacker.attached_cards:
 		ac.current_location = "discard"
 		discard.append(ac)
-		await main.card_ops.fly_card(ac, "attached", "discard", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(ac, "attached", "discard", is_opponent, -1, {})
 	attacker.attached_cards.clear()
 	
 	# Shuffle Abra into deck
@@ -4995,7 +4591,7 @@ func execute_vanish(attacker: card_object, is_opponent: bool) -> void:
 	attacker.current_hp = attacker.get_max_hp()
 	attacker.current_location = "deck"
 	deck.append(attacker)
-	main.card_ops.fly_card(attacker, "play", "deck", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+	main.card_ops.fly_card(attacker, "play", "deck", is_opponent, -1, {})
 	
 	var is_active = false
 	if is_opponent:
@@ -5024,7 +4620,6 @@ func execute_vanish(attacker: card_object, is_opponent: bool) -> void:
 		await main.handle_post_knockout(is_opponent)
 		if main._should_bail(): return
 	
-	print("ATTACK EXECUTED: Vanish")
 
 # Mankey - Mischief: Shuffle opponent's deck
 func execute_mischief(attacker: card_object, is_opponent: bool) -> void:
@@ -5032,11 +4627,10 @@ func execute_mischief(attacker: card_object, is_opponent: bool) -> void:
 	target_deck.shuffle()
 	await main.show_message("OPPONENT'S DECK WAS SHUFFLED!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Mischief - shuffled opponent deck")
 
 # Slowpoke - Afternoon Nap: Search deck for Psychic Energy, attach to self
 func execute_afternoon_nap(attacker: card_object, is_opponent: bool) -> void:
-	if await handle_attack_confusion(attacker, is_opponent): return   # OLD ISSUE 368: never checked
+	if await handle_attack_confusion(attacker, is_opponent): return   # never checked
 	if await handle_attack_blind(attacker, is_opponent): return
 	var deck = main.opponent_deck if is_opponent else main.player_deck
 	var psychic_energies: Array = []
@@ -5051,13 +4645,12 @@ func execute_afternoon_nap(attacker: card_object, is_opponent: bool) -> void:
 		deck.shuffle()
 		return
 	
-	# OLD ISSUE 368: "Search your deck" — the player searches and picks (the first match was taken automatically).
 	var chosen = await pick_one_from_pile(psychic_energies, is_opponent, "AFTERNOON NAP", "Choose a Psychic Energy card to attach to " + attacker.metadata.get("name",""), true)
 	if main._should_bail(): return
 	deck.erase(chosen)
 	chosen.current_location = "attached"
 	attacker.attached_energies.append(chosen)
-	await main.card_ops.fly_attach(chosen, "deck", {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_attach(chosen, "deck", {})
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	deck.shuffle()
@@ -5066,7 +4659,6 @@ func execute_afternoon_nap(attacker: card_object, is_opponent: bool) -> void:
 	main.update_deck_icon(is_opponent)
 	await main.show_message("ATTACHED PSYCHIC ENERGY TO " + attacker.metadata.get("name", "").to_upper() + "!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Afternoon Nap")
 
 # Dark Raichu - Surprise Thunder: 30 damage + double flip for bench spread
 func execute_surprise_thunder(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -5100,7 +4692,6 @@ func execute_surprise_thunder(attacker: card_object, defender: card_object, is_o
 		await main.show_message(("HEADS AGAIN! " if coin2 else "TAILS! ") + str(bench_damage) + " TO EACH BENCH!")
 		if main._should_bail(): return
 		
-		# OLD ISSUE 294: bench rules via card_ops (was raw HP subtraction).
 		await main.card_ops.apply_bench_damage_wave(target_bench.duplicate(), bench_damage)
 		if main._should_bail(): return
 	else:
@@ -5109,7 +4700,6 @@ func execute_surprise_thunder(attacker: card_object, defender: card_object, is_o
 	
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Surprise Thunder")
 
 
 # Check and apply Mirror Shell counter damage
@@ -5125,23 +4715,18 @@ func check_mirror_shell(damaged_pokemon: card_object, attacker: card_object, dam
 	if attacker.is_invincible:
 		await main.show_message("MIRROR SHELL BLOCKED! TARGET IS INVINCIBLE!")
 		if main._should_bail(): return
-		print("EFFECT: Mirror Shell blocked by invincibility")
 		return
 	if attacker.has_no_damage:
 		await main.show_message("MIRROR SHELL BLOCKED! NO DAMAGE SHIELD!")
 		if main._should_bail(): return
-		print("EFFECT: Mirror Shell blocked by no-damage shield")
 		return
 	
-	# Counter equal damage to attacker (no W/R, just raw)
-	# ISSUE #61: reflected damage is still damage TO the attacker, so a Defender on it reduces the hit.
 	# PlusPower deliberately does NOT apply — the DEFENDER is dealing this damage, not the attacker.
 	damage_dealt = max(0, damage_dealt - main.get_defender_reduction(attacker, damage_dealt))
 	attacker.current_hp = max(0, attacker.current_hp - damage_dealt)
 	main.display_hp_circles_above_align(attacker, !is_damaged_opponent)
 	await main.show_message("MIRROR SHELL! " + str(damage_dealt) + " DAMAGE REFLECTED!")
 	if main._should_bail(): return
-	print("EFFECT: Mirror Shell reflected ", damage_dealt, " damage")
 
 
 # MAGNETISM (Magnemite): 10 + 10 per Magnemite/Magneton/Dark Magneton on bench
@@ -5173,7 +4758,6 @@ func execute_magnetism(attacker: card_object, defender: card_object, is_opponent
 	
 	await main.display_and_apply_attack_damage(attacker, defender, final_damage, result["modifiers"], is_opponent, total_damage)
 	if main._should_bail(): return
-	print("MAGNETISM: ", total_damage, " damage (", count, " bench magnets)")
 
 ######################################################################################################################################################
 ##################################################### GYM1 (GYM HEROES) ATTACK EFFECTS ##############################################################
@@ -5189,14 +4773,6 @@ func gym1_hit_active(attacker: card_object, defender: card_object, is_opponent: 
 	final_damage = main.apply_defender_no_damage_shield(defender, final_damage, !is_opponent)
 	await main.display_and_apply_attack_damage(attacker, defender, final_damage, result["modifiers"], is_opponent, base_damage)
 
-# Helper: deal raw damage (no W/R) to a single Pokemon, showing a floating label and refreshing HP
-# OLD ISSUE 294: attack damage with Weakness and Resistance NOT applied. This used to be a bare
-# `current_hp -= amount`, so the ~50 attacks that use it (Rock Slide, Tunneling, Stamp, Detonate,
-# Bonfire, Spiral Dive, Summon Storm, Magic Darts, Lucky Shot, Mud Splash, Shadow Attack, Overhead
-# Toss, Water Ring, Blaze...) ignored Defender, Transparent Walls, Bench Guard and every bench-
-# prevention Body on a Benched target, and Agility / Withdraw / Harden / Minimize / Invisible Wall /
-# Kabuto Armor / Shell Armor on an Active one. Benched targets now go through card_ops'
-# apply_bench_damage; an Active target through hit_active_no_wr.
 func gym1_hit_raw(pokemon: card_object, amount: int, is_pokemon_opponent: bool, attacker: card_object = null) -> void:
 	if pokemon == null or amount <= 0:
 		return
@@ -5215,33 +4791,27 @@ func gym1_hit_raw(pokemon: card_object, amount: int, is_pokemon_opponent: bool, 
 		attacker = current_attacker
 	await hit_active_no_wr(attacker, pokemon, not is_pokemon_opponent, amount)
 
-# OLD ISSUE 294: "put N damage counters on ..." — counters are NOT damage, so Defender, PlusPower, Bench
-# Guard, Harden etc. never touch them. Only "prevent all effects of attacks" (Agility-style invincible,
-# Transparency, Neutral Shield are checked by the caller's attack path) stops them on the opponent's side.
+# "put N damage counters on ..." — counters are NOT damage, so Defender, PlusPower, Bench
+# Guard, Harden etc. never touch them.
 func gym1_place_counters(pokemon: card_object, amount: int, is_pokemon_opponent: bool) -> void:
 	if pokemon == null or amount <= 0:
 		return
-	if pokemon.secret_plan_face_down:   # OLD ISSUE 309
+	if pokemon.secret_plan_face_down:
 		pokemon = await main.card_ops.reveal_secret_plan(pokemon, is_pokemon_opponent)
 		if pokemon == null or main._should_bail():
 			return
 	if pokemon != current_attacker and pokemon.is_invincible:
 		return
-	# AUDIT 2026-11-18 #159: during an attack, counters on the OPPOSING side obey every "prevent all effects of attacks"
-	# shield (is_protected_from_effects), not only is_invincible - fixes Haunt and every counter-placing attack.
 	if is_attack_in_progress() and pokemon != current_attacker and pokemon.is_owner_opp(main) != current_attacker_is_opponent \
 			and is_protected_from_effects(pokemon):
 		return
 	pokemon.current_hp = max(0, pokemon.current_hp - amount)
 	var loc = main.get_pokemon_screen_location(pokemon)
 	if not loc.is_empty():
-		main.float_label_over(pokemon, "-" + str(amount), Color.RED, pokemon.is_owner_opp(main))   # ISSUE #375: centred
+		main.float_label_over(pokemon, "-" + str(amount), Color.RED, pokemon.is_owner_opp(main))
 	main.display_hp_circles_above_align(pokemon, is_pokemon_opponent)
 
-# OLD ISSUE 294: attack damage to an ACTIVE Pokemon with no Weakness/Resistance. `is_opponent` is the
-# ATTACKER's side, like everywhere else in this file. Every other modifier still applies: PlusPower on
-# the attacker; Defender, Minimize, Harden, Invisible Wall, Kabuto/Shell Armor, Relaxing Scent on the
-# target; Agility and Withdraw-style shields; and the on-damage Powers (Strikes Back, Pollen Defense...).
+# `is_opponent` is the ATTACKER's side, like everywhere else in this file.
 func hit_active_no_wr(attacker: card_object, target: card_object, is_opponent: bool, amount: int) -> void:
 	if target == null or amount <= 0:
 		return
@@ -5256,8 +4826,8 @@ func hit_active_no_wr(attacker: card_object, target: card_object, is_opponent: b
 		target.current_hp = max(0, target.current_hp - fd)
 		main.display_hp_circles_above_align(target, not is_opponent)
 
-# OLD ISSUE 294: "Choose 1 of your opponent's Pokémon. This attack does N damage to that Pokémon. Don't
-# apply Weakness and Resistance" — routes to the Active or Bench rules depending on where the target is.
+# This attack does N damage to that Pokémon. Don't apply Weakness and Resistance" — routes to the Active
+# or Bench rules depending on where the target is.
 func hit_no_wr(attacker: card_object, target: card_object, is_opponent: bool, amount: int) -> void:
 	if target == null:
 		return
@@ -5274,31 +4844,31 @@ func gym1_is_basic_energy(card: card_object) -> bool:
 		return false
 	return "Basic" in card.metadata.get("subtypes", [])
 
-# Helper: shuffle a Pokemon and everything attached to it into its owner's deck. Returns true if it was the Active.
+# Helper: shuffle a Pokemon and everything attached to it into its owner's deck.
 func gym1_shuffle_into_deck(pokemon: card_object, is_pokemon_opponent: bool) -> bool:
-	pokemon = main.card_ops.unwrap_secret_plan(pokemon, is_pokemon_opponent)   # OLD ISSUE 375
+	pokemon = main.card_ops.unwrap_secret_plan(pokemon, is_pokemon_opponent)
 	var deck = main.opponent_deck if is_pokemon_opponent else main.player_deck
 	for e in pokemon.attached_energies:
 		e.current_location = "deck"
 		deck.append(e)
-		main.card_ops.fly_card(e, "attached", "deck", is_pokemon_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		main.card_ops.fly_card(e, "attached", "deck", is_pokemon_opponent, -1, {})
 	pokemon.attached_energies.clear()
 	for pre in pokemon.attached_pre_evolutions:
 		pre.current_location = "deck"
 		deck.append(pre)
-		main.card_ops.fly_card(pre, "attached", "deck", is_pokemon_opponent, -1, {})   # AUDIT 2026-11-17: flight
-	main.card_ops.release_special_forms(pokemon, is_pokemon_opponent, "deck")   # 2026-11-21: Ditto Transform / Shapeshift form leave play too
+		main.card_ops.fly_card(pre, "attached", "deck", is_pokemon_opponent, -1, {})
+	main.card_ops.release_special_forms(pokemon, is_pokemon_opponent, "deck")
 	pokemon.attached_pre_evolutions.clear()
 	for ac in pokemon.attached_cards:
 		ac.current_location = "deck"
 		deck.append(ac)
-		main.card_ops.fly_card(ac, "attached", "deck", is_pokemon_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		main.card_ops.fly_card(ac, "attached", "deck", is_pokemon_opponent, -1, {})
 	pokemon.attached_cards.clear()
 	main.clear_all_statuses(pokemon, is_pokemon_opponent)
 	pokemon.current_hp = pokemon.get_max_hp()
 	pokemon.current_location = "deck"
 	deck.append(pokemon)
-	main.card_ops.fly_card(pokemon, "play", "deck", is_pokemon_opponent, -1, {})   # AUDIT 2026-11-17: flight
+	main.card_ops.fly_card(pokemon, "play", "deck", is_pokemon_opponent, -1, {})
 	var was_active = false
 	if is_pokemon_opponent:
 		if main.opponent_active_pokemon == pokemon:
@@ -5335,8 +4905,6 @@ func gym1_choose_bench_targets(bench: Array, max_count: int, is_bench_opponent: 
 			chosen.append(pick)
 			remaining_pool.erase(pick)
 		return chosen
-	# Player selects all targets on one screen ("up to" = at least 1, may stop early)
-	# AUDIT 2026-11-18 #174: an attack printed "choose UP TO N" (Rock Slide gym1-20, Tunneling) may pick none at all.
 	var cbt_rec: Dictionary = main.mirror_record_on_player if is_opponent_attacking else main.mirror_record_on_opponent
 	var cbt_text: String = str(cbt_rec.get("attack", {}).get("text", "")).to_lower() if is_attack_in_progress() else ""
 	var cbt_min: int = 1 if allow_fewer else limit
@@ -5361,13 +4929,11 @@ func gym1_check_counters(damaged: card_object, attacker: card_object, damage_dea
 				await main.show_message("CROSSCOUNTER BLOCKED!")
 				if main._should_bail(): return
 			else:
-				# ISSUE #61: Defender on the attacker reduces this counter hit (no PlusPower — the
-				# defending Pokemon is dealing it).
 				var counter_dmg = damage_dealt * 2
 				counter_dmg = max(0, counter_dmg - main.get_defender_reduction(attacker, counter_dmg))
 				attacker.current_hp = max(0, attacker.current_hp - counter_dmg)
 				main.display_hp_circles_above_align(attacker, !is_damaged_opponent)
-				main._announce_hp_change(attacker, counter_dmg, !is_damaged_opponent)   # ISSUE #596 sibling: one sound + shake
+				main._announce_hp_change(attacker, counter_dmg, !is_damaged_opponent)
 				await main.show_message("CROSSCOUNTER! " + str(counter_dmg) + " DAMAGE RETURNED!")
 				if main._should_bail(): return
 		else:
@@ -5382,7 +4948,7 @@ func gym1_check_counters(damaged: card_object, attacker: card_object, damage_dea
 			var res = main.calculate_final_damage(fixed, dtypes, attacker, damaged)
 			attacker.current_hp = max(0, attacker.current_hp - res["damage"])
 			main.display_hp_circles_above_align(attacker, !is_damaged_opponent)
-			main._announce_hp_change(attacker, res["damage"], !is_damaged_opponent)   # ISSUE #596 sibling: one sound + shake
+			main._announce_hp_change(attacker, res["damage"], !is_damaged_opponent)
 			await main.show_message("FIRE WALL! " + str(res["damage"]) + " DAMAGE RETURNED!")
 			if main._should_bail(): return
 
@@ -5394,7 +4960,7 @@ func execute_phoenix_flame(attacker: card_object, defender: card_object, is_oppo
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	if not _ko_alive(attacker): return   # 2026-11-21: KO'd mid-attack (Final Beam, Fire Wall...) - never move a discarded card back into play
+	if not _ko_alive(attacker): return
 	var coin = await main.flip_coin(false, is_opponent)
 	if coin:
 		await main.show_message("HEADS! BLAINE'S MOLTRES STAYS IN PLAY!")
@@ -5414,7 +4980,6 @@ func execute_take_away(attacker: card_object, defender: card_object, is_opponent
 	await main.show_message(attacker.metadata.get("name", "").to_upper() + " IS SHUFFLED INTO THE DECK!")
 	if main._should_bail(): return
 	var attacker_was_active = gym1_shuffle_into_deck(attacker, is_opponent)
-	# OLD ISSUE 312: the opponent's half is an effect on the Defending Pokémon (blocked by protection)
 	if defender != null and (is_protected_from_effects(defender) or await main.powers_and_bodies.check_transparency(defender)):
 		defender = null
 	if defender != null:
@@ -5427,7 +4992,7 @@ func execute_take_away(attacker: card_object, defender: card_object, is_opponent
 		await main.handle_post_knockout(is_opponent)
 		if main._should_bail(): return
 
-# DISCHARGE (Lt. Surge's Electabuzz): discard all Lightning Energy, flip that many coins, 30 damage x heads
+# DISCHARGE (Lt.
 func execute_discharge(attacker: card_object, defender: card_object, is_opponent: bool, per_heads: int = 30) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -5444,7 +5009,6 @@ func execute_discharge(attacker: card_object, defender: card_object, is_opponent
 	if main._should_bail(): return
 	var heads: int = (await main.flip_coins_batch(lightning.size(), is_opponent)).count(true)
 	if main._should_bail(): return
-	# OLD ISSUE 321: the per-heads damage is the card's (ecard2 Lightning Cube 01 = 40; was always 30).
 	var dmg = per_heads * heads
 	await main.show_message("GOT " + str(heads) + " HEADS! " + str(dmg) + " DAMAGE!")
 	if main._should_bail(): return
@@ -5452,14 +5016,13 @@ func execute_discharge(attacker: card_object, defender: card_object, is_opponent
 		await gym1_hit_active(attacker, defender, is_opponent, dmg)
 		if main._should_bail(): return
 
-# CHARGE (Lt. Surge's Electabuzz / Pikachu): take up to N Lightning Energy from discard, attach to self
+# CHARGE (Lt.
 func execute_charge_recover(attacker: card_object, is_opponent: bool, max_count: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	if await _allergic_pollen_guard(): return   # OLD ISSUE 374
+	if await _allergic_pollen_guard(): return
 	var discard_pile = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	var lightning: Array = []
-	# OLD ISSUE 295: "Lightning Energy cards" means basic Lightning Energy — not Rainbow/Multi/DCE-style specials.
 	for c in discard_pile:
 		if gym1_is_basic_energy(c) and "Lightning" in main.get_energy_provided_by_card(c):
 			lightning.append(c)
@@ -5476,7 +5039,7 @@ func execute_charge_recover(attacker: card_object, is_opponent: bool, max_count:
 			discard_pile.erase(e)
 			e.current_location = "attached"
 			attacker.attached_energies.append(e)
-			await main.card_ops.fly_attach(e, "discard", {})   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_attach(e, "discard", {})
 			if main._should_bail(): return
 			main.play_energy_attach_sfx()
 			taken += 1
@@ -5487,7 +5050,7 @@ func execute_charge_recover(attacker: card_object, is_opponent: bool, max_count:
 			discard_pile.erase(sel)
 			sel.current_location = "attached"
 			attacker.attached_energies.append(sel)
-			await main.card_ops.fly_attach(sel, "discard", {})   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_attach(sel, "discard", {})
 			if main._should_bail(): return
 			main.play_energy_attach_sfx()
 			taken += 1
@@ -5559,10 +5122,9 @@ func execute_call_of_the_night(attacker: card_object, defender: card_object, is_
 	if defender == null or defender.current_hp <= 0:
 		await main.check_all_knockouts()
 		return
-	var _two = await main.flip_coins_batch(2, is_opponent)   # OLD ISSUE 309: ESP re-flips both
+	var _two = await main.flip_coins_batch(2, is_opponent)
 	var coin1: bool = _two[0]
 	var coin2: bool = _two[1]
-	# AUDIT 2026-11-18 #124: an effect shield / Transparency stops the shuffle (as for Take Away).
 	if coin1 and coin2 and (is_protected_from_effects(defender) or await main.powers_and_bodies.check_transparency(defender)):
 		await main.show_message("BOTH HEADS! BUT " + defender.metadata.get("name", "").to_upper() + " IS PROTECTED!")
 		if main._should_bail(): return
@@ -5580,7 +5142,7 @@ func execute_call_of_the_night(attacker: card_object, defender: card_object, is_
 func execute_double_coin_bonus(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, bonus: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var _flips5569: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
+	var _flips5569: Array = await main.flip_coins_batch(2, is_opponent)
 	var coin1: bool = _flips5569[0]
 	var coin2: bool = _flips5569[1]
 	var dmg = base_damage
@@ -5597,7 +5159,7 @@ func execute_double_coin_bonus(attacker: card_object, defender: card_object, is_
 func execute_drill_tackle(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var _flips5585: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
+	var _flips5585: Array = await main.flip_coins_batch(2, is_opponent)
 	var coin1: bool = _flips5585[0]
 	var coin2: bool = _flips5585[1]
 	if coin1 and coin2:
@@ -5642,7 +5204,7 @@ func execute_water_ring(attacker: card_object, defender: card_object, is_opponen
 	var hit = 0
 	for entry in [{"bench": main.player_bench, "opp": false}, {"bench": main.opponent_bench, "opp": true}]:
 		for bp in entry["bench"]:
-			if "Water" not in bp.get_effective_types():   # OLD ISSUE 312: effective types
+			if "Water" not in bp.get_effective_types():
 				await gym1_hit_raw(bp, 10, entry["opp"])
 				hit += 1
 	if hit > 0:
@@ -5660,7 +5222,7 @@ func execute_typed_bench_damage(attacker: card_object, defender: card_object, is
 	var opp_bench = main.player_bench if is_opponent else main.opponent_bench
 	var hit = 0
 	for bp in opp_bench:
-		if type_filter in bp.get_effective_types():   # OLD ISSUE 312: effective types
+		if type_filter in bp.get_effective_types():
 			await gym1_hit_raw(bp, 10, !is_opponent)
 			hit += 1
 	if hit > 0:
@@ -5695,7 +5257,7 @@ func execute_water_punch(attacker: card_object, defender: card_object, is_oppone
 		if "Water" in main.get_energy_provided_by_card(e):
 			water_count += 1
 	var heads = 0
-	var _flips_b10: Array = await main.flip_coins_batch(water_count, is_opponent)   # ISSUE #535: all coins at once
+	var _flips_b10: Array = await main.flip_coins_batch(water_count, is_opponent)
 	if main._should_bail(): return
 	heads += _flips_b10.count(true)
 	var dmg = base_damage + (per_heads * heads)
@@ -5723,7 +5285,6 @@ func execute_night_spirits(attacker: card_object, defender: card_object, is_oppo
 		await main.show_message("NO SABRINA'S GHOSTS IN PLAY! 0 DAMAGE!")
 		if main._should_bail(): return
 		return
-	# OLD ISSUE 309: batch flip so Sabrina's ESP can re-flip ALL the coins
 	var heads = (await main.flip_coins_batch(flip_count, is_opponent)).count(true)
 	var dmg = per_heads * heads
 	await main.show_message("GOT " + str(heads) + " HEADS! " + str(dmg) + " DAMAGE!")
@@ -5737,7 +5298,7 @@ func execute_full_speed_charge(attacker: card_object, defender: card_object, is_
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips5726: Array = await main.flip_coins_batch(4, is_opponent)   # ISSUE #510: all coins at once
+	var _flips5726: Array = await main.flip_coins_batch(4, is_opponent)
 	for i in range(4):
 		var coin = _flips5726[i]
 		if coin:
@@ -5751,7 +5312,6 @@ func execute_full_speed_charge(attacker: card_object, defender: card_object, is_
 		await gym1_hit_active(attacker, defender, is_opponent, dmg)
 		if main._should_bail(): return
 	if self_dmg > 0:
-		# ISSUE #85 / ISSUE #61: PlusPower +10 each, Defender -20 each (shared self-damage helper).
 		self_dmg = main.apply_self_damage_modifiers(attacker, self_dmg)
 		attacker.current_hp = max(0, attacker.current_hp - self_dmg)
 		var label_x = 1030 if is_opponent else 530
@@ -5774,7 +5334,7 @@ func execute_lava_burst(attacker: card_object, defender: card_object, is_opponen
 		var card = deck.pop_front()
 		card.current_location = "discard"
 		discard_pile.append(card)
-		await main.card_ops.fly_card(card, "deck", "discard", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(card, "deck", "discard", is_opponent, -1, {})
 		if card.metadata.get("supertype", "") == "Energy" and "Fire" in main.get_energy_provided_by_card(card):
 			fire_count += 1
 	main.update_discard_pile_display(is_opponent)
@@ -5832,7 +5392,7 @@ func execute_mud_splash(attacker: card_object, defender: card_object, is_opponen
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 
-# ELECTRIC CURRENT (Lt. Surge's Electabuzz): 20 damage, move 1 Lightning Energy from self to a benched Pokemon
+# ELECTRIC CURRENT (Lt.
 func execute_electric_current(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -5848,12 +5408,12 @@ func execute_electric_current(attacker: card_object, defender: card_object, is_o
 		return
 	var own_bench = main.opponent_bench if is_opponent else main.player_bench
 	if own_bench.size() == 0:
-		var _fr1: Dictionary = main.card_ops.capture_rect(lightning, "attached", is_opponent)   # AUDIT 2026-11-17: flight
+		var _fr1: Dictionary = main.card_ops.capture_rect(lightning, "attached", is_opponent)
 		attacker.attached_energies.erase(lightning)
 		lightning.current_location = "discard"
 		var discard_pile = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 		discard_pile.append(lightning)
-		await main.card_ops.fly_card(lightning, "attached", "discard", is_opponent, -1, _fr1)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(lightning, "attached", "discard", is_opponent, -1, _fr1)
 		main.display_active_pokemon_energies(is_opponent)
 		main.update_discard_pile_display(is_opponent)
 		await main.show_message("NO BENCHED POKEMON — LIGHTNING ENERGY DISCARDED!")
@@ -5861,7 +5421,6 @@ func execute_electric_current(attacker: card_object, defender: card_object, is_o
 	else:
 		var target: card_object = null
 		if is_opponent:
-			# OLD ISSUE 300: the Benched Pokémon this Energy helps most (closest to an attack it needs it for).
 			target = main.cpu_ai.cpu_pick_benefit_recipient(own_bench, "energy", lightning)
 			if target == null:
 				target = main.cpu_ai.pick_best_bench_replacement(own_bench, main.player_active_pokemon, main.cpu_ai.build_cpu_evaluation())
@@ -5871,10 +5430,10 @@ func execute_electric_current(attacker: card_object, defender: card_object, is_o
 			target = await main.card_ops.prompt_select_card(own_bench, "MOVE LIGHTNING ENERGY", "Choose a benched Pokemon to receive the energy", "ATTACH", false)
 			if main._should_bail(): return
 		if target != null:
-			var _emr_5808: Dictionary = main.card_ops.capture_rect(lightning, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+			var _emr_5808: Dictionary = main.card_ops.capture_rect(lightning, "attached", false)
 			attacker.attached_energies.erase(lightning)
 			target.attached_energies.append(lightning)
-			await main.card_ops.fly_attach(lightning, "attached", _emr_5808)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+			await main.card_ops.fly_attach(lightning, "attached", _emr_5808)
 			if main._should_bail(): return
 			main.play_energy_attach_sfx()
 			main.display_active_pokemon_energies(is_opponent)
@@ -5914,8 +5473,6 @@ func execute_magic_pollen(attacker: card_object, defender: card_object, is_oppon
 	var statuses = ["Asleep", "Confused", "Paralyzed", "Poisoned"]
 	var chosen = "Paralyzed"
 	if is_opponent:
-		# OLD ISSUE 300: Poison finishes a Pokémon on 10 HP between turns; otherwise Paralysis (no attack,
-		# no retreat next turn) unless it can't attack anyway, in which case Poison keeps chipping it.
 		var can_attack := false
 		for atk in main.get_attacks_for_card(defender):
 			if main.cpu_ai.get_unmet_energy_count(atk, defender) <= 1:
@@ -5928,7 +5485,6 @@ func execute_magic_pollen(attacker: card_object, defender: card_object, is_oppon
 		else:
 			chosen = "Paralyzed"
 	else:
-		# AUDIT 2026-11-17: option rows in the action panel (main.pick_option), forced.
 		var st_idx: int = await main.pick_option("HEADS! CHOOSE A SPECIAL CONDITION", statuses.map(func(x): return String(x)))
 		if main._should_bail(): return
 		chosen = statuses[st_idx]
@@ -5948,9 +5504,6 @@ func execute_fairy_power(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 		return
 	if is_opponent:
-		# OLD ISSUE 300: the CPU returns Pokémon that are at half HP or less and carry at most 1 Energy (cheap
-		# to replay, and a full heal) — but always keeps at least one Pokémon in play, and only returns
-		# its Active if a Benched Pokémon can take over. It used to never use the effect.
 		var field = main.cpu_ai.get_all_cpu_field_pokemon()
 		var to_return: Array = []
 		for p in field:
@@ -5994,30 +5547,30 @@ func execute_fairy_power(attacker: card_object, is_opponent: bool) -> void:
 
 # Helper: return a Pokemon and everything attached to it to its owner's hand
 func gym1_return_pokemon_to_hand(pokemon: card_object, is_pokemon_opponent: bool) -> void:
-	pokemon = main.card_ops.unwrap_secret_plan(pokemon, is_pokemon_opponent)   # OLD ISSUE 375
+	pokemon = main.card_ops.unwrap_secret_plan(pokemon, is_pokemon_opponent)
 	var hand = main.opponent_hand if is_pokemon_opponent else main.player_hand
 	for e in pokemon.attached_energies:
 		e.current_location = "hand"
 		hand.append(e)
-		main.card_ops.fly_card(e, "attached", "hand", is_pokemon_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		main.card_ops.fly_card(e, "attached", "hand", is_pokemon_opponent, -1, {})
 	pokemon.attached_energies.clear()
 	for pre in pokemon.attached_pre_evolutions:
 		pre.current_location = "hand"
-		pre.current_hp = pre.get_max_hp()   # OLD ISSUE 375: a card back in the hand is undamaged
+		pre.current_hp = pre.get_max_hp()
 		hand.append(pre)
-		main.card_ops.fly_card(pre, "attached", "hand", is_pokemon_opponent, -1, {})   # AUDIT 2026-11-17: flight
-	main.card_ops.release_special_forms(pokemon, is_pokemon_opponent, "hand")   # 2026-11-21: Ditto Transform / Shapeshift form leave play too
+		main.card_ops.fly_card(pre, "attached", "hand", is_pokemon_opponent, -1, {})
+	main.card_ops.release_special_forms(pokemon, is_pokemon_opponent, "hand")
 	pokemon.attached_pre_evolutions.clear()
 	for ac in pokemon.attached_cards:
 		ac.current_location = "hand"
 		hand.append(ac)
-		main.card_ops.fly_card(ac, "attached", "hand", is_pokemon_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		main.card_ops.fly_card(ac, "attached", "hand", is_pokemon_opponent, -1, {})
 	pokemon.attached_cards.clear()
 	main.clear_all_statuses(pokemon, is_pokemon_opponent)
 	pokemon.current_hp = pokemon.get_max_hp()
 	pokemon.current_location = "hand"
 	hand.append(pokemon)
-	main.card_ops.fly_card(pokemon, "play", "hand", is_pokemon_opponent, -1, {})   # AUDIT 2026-11-17: flight
+	main.card_ops.fly_card(pokemon, "play", "hand", is_pokemon_opponent, -1, {})
 	if is_pokemon_opponent:
 		if main.opponent_active_pokemon == pokemon:
 			main.opponent_active_pokemon = null
@@ -6031,8 +5584,7 @@ func gym1_return_pokemon_to_hand(pokemon: card_object, is_pokemon_opponent: bool
 	main.display_pokemon(is_pokemon_opponent)
 	main.display_active_pokemon_energies(is_pokemon_opponent)
 
-# KNOCK DOWN (base5-6 Dark Dugtrio): "Your opponent flips a coin. If tails, this attack does 20 damage plus
-# 20 more damage; if heads, this attack does 20 damage." OLD ISSUE 296 — was unimplemented (flat 20).
+# KNOCK DOWN (base5-6 Dark Dugtrio): "Your opponent flips a coin.
 func execute_knock_down(attacker: card_object, defender: card_object, is_opponent: bool, base: int) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
@@ -6047,8 +5599,7 @@ func execute_knock_down(attacker: card_object, defender: card_object, is_opponen
 	return dmg
 
 # CRYSTAL BEAM (gym1-57 Misty's Tentacool): damage, then flip — heads: the opponent can't attach Energy cards
-# to the Defending Pokémon during their next turn. OLD ISSUE 296 — the lock was never applied. Uses the same
-# per-Pokémon "ex5_energy_lock" marker every attach path (manual, CPU, Rain Dance) already honours.
+# to the Defending Pokémon during their next turn.
 func execute_crystal_beam(attacker: card_object, defender: card_object, is_opponent: bool, base: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -6065,8 +5616,7 @@ func execute_crystal_beam(attacker: card_object, defender: card_object, is_oppon
 	await main.check_all_knockouts()
 
 # SUGGESTION (gym1-92 Sabrina's Drowzee): flip — heads: the Defending Pokémon can't attack during the
-# opponent's next turn. OLD ISSUE 296 — the generic parser only knew "can't attack <attacker's name>" (Leer).
-# The block itself is enforced by run_attack_prechecks via has_effect("cant_attack_next_turn").
+# opponent's next turn.
 func execute_suggestion(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -6084,8 +5634,7 @@ func execute_suggestion(attacker: card_object, defender: card_object, is_opponen
 	if main._should_bail(): return
 
 # NAPTIME (gym1-60 Sabrina's Slowbro): flip — heads: remove up to N damage counters and Slowbro is now
-# Asleep. OLD ISSUE 296 — the parser's self-heal rule was suppressed by "remove all of them" and the
-# self-Asleep part was never parsed, so Naptime did nothing.
+# Asleep.
 func execute_naptime(attacker: card_object, is_opponent: bool, counters: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -6104,8 +5653,6 @@ func execute_naptime(attacker: card_object, is_opponent: bool, counters: int) ->
 	await main.show_message(attacker.metadata.get("name","").to_upper() + " TOOK A NAP" + (" AND HEALED " + str(heal) + " HP!" if heal > 0 else "!"))
 	if main._should_bail(): return
 
-# MEGA THRASH (gym2-35 Brock's Primeape): damage, recoil, then "If there is a Stadium card in play, discard it."
-# OLD ISSUE 296 — the Stadium discard was missing.
 func execute_mega_thrash(attacker: card_object, defender: card_object, is_opponent: bool, base: int, recoil: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -6146,12 +5693,12 @@ func execute_energy_loop(attacker: card_object, defender: card_object, is_oppone
 			psychic = e
 			break
 	if psychic != null:
-		var _fr1: Dictionary = main.card_ops.capture_rect(psychic, "attached", is_opponent)   # AUDIT 2026-11-17: flight
+		var _fr1: Dictionary = main.card_ops.capture_rect(psychic, "attached", is_opponent)
 		attacker.attached_energies.erase(psychic)
 		psychic.current_location = "hand"
 		var hand = main.opponent_hand if is_opponent else main.player_hand
 		hand.append(psychic)
-		await main.card_ops.fly_card(psychic, "attached", "hand", is_opponent, -1, _fr1)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(psychic, "attached", "hand", is_opponent, -1, _fr1)
 		main.display_active_pokemon_energies(is_opponent)
 		main.refresh_hand_display(is_opponent)
 		await main.show_message("RETURNED A PSYCHIC ENERGY TO HAND!")
@@ -6165,7 +5712,7 @@ func execute_psychic_exchange(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_blind(attacker, is_opponent): return
 	var hand = main.opponent_hand if is_opponent else main.player_hand
 	var deck = main.opponent_deck if is_opponent else main.player_deck
-	await main.card_ops.shuffle_hand_into_deck(is_opponent)   # AUDIT 2026-11-17: flight
+	await main.card_ops.shuffle_hand_into_deck(is_opponent)
 	if main._should_bail(): return
 	await main.card_ops.draw_n(is_opponent, 5)
 	if main._should_bail(): return
@@ -6189,7 +5736,6 @@ func execute_search_basic_energy_to_hand(attacker: card_object, is_opponent: boo
 		return
 	var chosen: card_object = null
 	if is_opponent:
-		# OLD ISSUE 312: the basic Energy its side needs most
 		var mw_best := -INF
 		for b in basics:
 			var v = main.cpu_ai.cpu_energy_need_value(b)
@@ -6203,8 +5749,8 @@ func execute_search_basic_energy_to_hand(attacker: card_object, is_opponent: boo
 		deck.erase(chosen)
 		chosen.current_location = "hand"
 		hand.append(chosen)
-		await main.card_ops.fly_card(chosen, "deck", "hand", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
-		await main.card_ops.reveal_searched_cards([chosen], is_opponent)   # ISSUE #314: show it if the text says so
+		await main.card_ops.fly_card(chosen, "deck", "hand", is_opponent, -1, {})
+		await main.card_ops.reveal_searched_cards([chosen], is_opponent)
 		if main._should_bail(): return
 		main.refresh_hand_display(is_opponent)
 		await main.show_message("PUT " + chosen.metadata.get("name", "").to_upper() + " INTO HAND!")
@@ -6238,8 +5784,8 @@ func execute_jellyfish_pod(attacker: card_object, is_opponent: bool, names: Arra
 		deck.erase(c)
 		c.current_location = "hand"
 		hand.append(c)
-		await main.card_ops.fly_card(c, "deck", "hand", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
-	await main.card_ops.reveal_searched_cards(taken, is_opponent)   # ISSUE #314: show it if the text says so
+		await main.card_ops.fly_card(c, "deck", "hand", is_opponent, -1, {})
+	await main.card_ops.reveal_searched_cards(taken, is_opponent)
 	if main._should_bail(): return
 	deck.shuffle()
 	main.refresh_hand_display(is_opponent)
@@ -6252,7 +5798,6 @@ func execute_jellyfish_pod(attacker: card_object, is_opponent: bool, names: Arra
 func execute_team_heal_flip(attacker: card_object, is_opponent: bool, flip_count: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 309: batch flip so Sabrina's ESP can re-flip ALL the coins
 	var heads = (await main.flip_coins_batch(flip_count, is_opponent)).count(true)
 	await main.show_message("GOT " + str(heads) + " HEADS!")
 	if main._should_bail(): return
@@ -6268,7 +5813,7 @@ func execute_team_heal_flip(attacker: card_object, is_opponent: bool, flip_count
 	var heal = main.match_effects.modify_heal_amount(heads * 10, is_opponent)
 	var healed_any = false
 	for p in all_own:
-		var max_hp = p.get_max_hp()   # AUDIT 2026-11-24: get_max_hp (Energy Root / Giant Growth / match HP rules) - was the printed HP
+		var max_hp = p.get_max_hp()
 		if heal > 0 and p.current_hp < max_hp:
 			p.current_hp = min(max_hp, p.current_hp + heal)
 			healed_any = true
@@ -6323,7 +5868,7 @@ func execute_call_for_named_basic(attacker: card_object, is_opponent: bool, name
 	deck.shuffle()
 	main.update_deck_icon(is_opponent)
 
-# SLEIGHT OF HAND (Sabrina's Mr. Mime): put up to 3 hand cards on top of deck, search that many basic Energy to hand
+# SLEIGHT OF HAND (Sabrina's Mr.
 func execute_sleight_of_hand(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -6331,8 +5876,6 @@ func execute_sleight_of_hand(attacker: card_object, is_opponent: bool) -> void:
 	var deck = main.opponent_deck if is_opponent else main.player_deck
 	var put_back: Array = []
 	if is_opponent:
-		# OLD ISSUE 312: trade its least useful hand cards for basic Energy only while it still has Energy needs
-		# (it used to put back up to 3 Trainers no matter what they were).
 		var need := 0
 		for p in main.cpu_ai.get_all_cpu_field_pokemon():
 			need = max(need, main.powers_and_bodies._cpu_unmet_energy(p))
@@ -6346,11 +5889,11 @@ func execute_sleight_of_hand(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 	var count = put_back.size()
 	for c in put_back:
-		var _fr1: Dictionary = main.card_ops.capture_rect(c, "hand", is_opponent)   # AUDIT 2026-11-17: flight
+		var _fr1: Dictionary = main.card_ops.capture_rect(c, "hand", is_opponent)
 		hand.erase(c)
 		c.current_location = "deck"
 		deck.push_front(c)
-		await main.card_ops.fly_card(c, "hand", "deck", is_opponent, -1, _fr1)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(c, "hand", "deck", is_opponent, -1, _fr1)
 	main.refresh_hand_display(is_opponent)
 	if count == 0:
 		await main.show_message("NO CARDS PUT BACK — SLEIGHT OF HAND DID NOTHING.")
@@ -6372,8 +5915,8 @@ func execute_sleight_of_hand(attacker: card_object, is_opponent: bool) -> void:
 		deck.erase(c)
 		c.current_location = "hand"
 		hand.append(c)
-		await main.card_ops.fly_card(c, "deck", "hand", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
-	await main.card_ops.reveal_searched_cards(taken, is_opponent)   # ISSUE #314: show it if the text says so
+		await main.card_ops.fly_card(c, "deck", "hand", is_opponent, -1, {})
+	await main.card_ops.reveal_searched_cards(taken, is_opponent)
 	if main._should_bail(): return
 	deck.shuffle()
 	main.refresh_hand_display(is_opponent)
@@ -6390,12 +5933,12 @@ func execute_deflector(attacker: card_object, is_opponent: bool) -> void:
 	await main.show_message(attacker.metadata.get("name", "").to_upper() + " RAISED A DEFLECTOR!")
 	if main._should_bail(): return
 
-# FOCUS ENERGY (Lt. Surge's Rattata): Gnaw's base damage is doubled next turn
+# FOCUS ENERGY (Lt.
 func execute_focus_energy(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	attacker.focus_energy_active = true
-	attacker.boost_set_turn = main.turn_number   # OLD ISSUE 312
+	attacker.boost_set_turn = main.turn_number
 	await main.show_message(attacker.metadata.get("name", "").to_upper() + " IS FOCUSING ITS ENERGY!")
 	if main._should_bail(): return
 
@@ -6408,7 +5951,7 @@ func execute_flip2_any_heads_status(attacker: card_object, defender: card_object
 		if main._should_bail(): return
 	if defender == null or defender.current_hp <= 0:
 		return
-	var _two = await main.flip_coins_batch(2, is_opponent)   # OLD ISSUE 309: ESP re-flips both
+	var _two = await main.flip_coins_batch(2, is_opponent)
 	var coin1: bool = _two[0]
 	var coin2: bool = _two[1]
 	if coin1 or coin2:
@@ -6427,18 +5970,15 @@ func execute_flip2_any_heads_status(attacker: card_object, defender: card_object
 func gym2_self_damage(attacker: card_object, is_opponent: bool, amount: int) -> void:
 	if amount <= 0 or attacker == null:
 		return
-	# ISSUE #85 / ISSUE #61: this is the shared helper behind every recoil/self-damage attack in the
-	# engine, so applying the modifiers here covers the whole family in one place (PlusPower +10 each,
-	# Defender -20 each). Previously it applied neither.
 	var raw_amount := amount
 	amount = main.apply_self_damage_modifiers(attacker, amount)
-	await main.show_self_damage_modifiers(attacker, raw_amount, is_opponent)   # ISSUE #395
+	await main.show_self_damage_modifiers(attacker, raw_amount, is_opponent)
 	if main._should_bail(): return
 	if amount <= 0:
 		await main.show_message(attacker.metadata.get("name", "").to_upper() + " TOOK NO DAMAGE!")
 		return
 	attacker.current_hp = max(0, attacker.current_hp - amount)
-	main.float_label_over(attacker, "-" + str(amount) + "HP", Color.YELLOW, is_opponent)   # ISSUE #395
+	main.float_label_over(attacker, "-" + str(amount) + "HP", Color.YELLOW, is_opponent)
 	main.display_hp_circles_above_align(attacker, is_opponent)
 	await main.show_message(attacker.metadata.get("name", "").to_upper() + " TOOK " + str(amount) + " DAMAGE!")
 
@@ -6452,7 +5992,6 @@ func gym2_discard_energy(pokemon: card_object, is_pokemon_opponent: bool, type_f
 	var discard_pile = main.opponent_discard_pile if is_pokemon_opponent else main.player_discard_pile
 	for i in range(n):
 		var e = matching[i]
-		# ISSUE #401: animated (fire and forget - this helper is synchronous; the data moves at once).
 		main.card_ops.discard_energy_animated(e, is_pokemon_opponent)
 	main.display_active_pokemon_energies(is_pokemon_opponent)
 	main.update_discard_pile_display(is_pokemon_opponent)
@@ -6487,11 +6026,11 @@ func execute_roaring_flames(attacker: card_object, defender: card_object, is_opp
 			to_discard.append(e)
 	var discard_pile = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	for e in to_discard:
-		var _fr1: Dictionary = main.card_ops.capture_rect(e, "attached", is_opponent)   # AUDIT 2026-11-17: flight
+		var _fr1: Dictionary = main.card_ops.capture_rect(e, "attached", is_opponent)
 		attacker.attached_energies.erase(e)
 		e.current_location = "discard"
 		discard_pile.append(e)
-		await main.card_ops.fly_card(e, "attached", "discard", is_opponent, -1, _fr1)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(e, "attached", "discard", is_opponent, -1, _fr1)
 	main.display_active_pokemon_energies(is_opponent)
 	main.update_discard_pile_display(is_opponent)
 	var dmg = 20 + 20 * fire_count
@@ -6525,23 +6064,23 @@ func execute_growth(attacker: card_object, is_opponent: bool, require_flip: bool
 	if is_opponent:
 		for i in range(min(max_n, grass.size())):
 			var e = grass[i]
-			var _atr_6453: Dictionary = main.card_ops.capture_rect_any(e)   # AUDIT 2026-11-17: flight
+			var _atr_6453: Dictionary = main.card_ops.capture_rect_any(e)
 			hand.erase(e)
 			e.current_location = "attached"
 			attacker.attached_energies.append(e)
-			await main.card_ops.fly_attach(e, "hand", _atr_6453)   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_attach(e, "hand", _atr_6453)
 			if main._should_bail(): return
 			main.play_energy_attach_sfx()
 			attached += 1
 	else:
-		var picks: Array = await main.card_ops.prompt_select_cards(grass, (0 if max_n > 1 else 1), max_n, "GROWTH", "Choose up to " + str(max_n) + " Grass Energy to attach", "ATTACH")   # OLD ISSUE 366: "up to" min 0 / exact count
+		var picks: Array = await main.card_ops.prompt_select_cards(grass, (0 if max_n > 1 else 1), max_n, "GROWTH", "Choose up to " + str(max_n) + " Grass Energy to attach", "ATTACH")
 		if main._should_bail(): return
 		for sel in picks:
-			var _atr_6462: Dictionary = main.card_ops.capture_rect_any(sel)   # AUDIT 2026-11-17: flight
+			var _atr_6462: Dictionary = main.card_ops.capture_rect_any(sel)
 			hand.erase(sel)
 			sel.current_location = "attached"
 			attacker.attached_energies.append(sel)
-			await main.card_ops.fly_attach(sel, "hand", _atr_6462)   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_attach(sel, "hand", _atr_6462)
 			if main._should_bail(): return
 			main.play_energy_attach_sfx()
 			attached += 1
@@ -6554,7 +6093,7 @@ func execute_growth(attacker: card_object, is_opponent: bool, require_flip: bool
 func execute_summon_storm(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var _flips6542: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
+	var _flips6542: Array = await main.flip_coins_batch(2, is_opponent)
 	var coin1: bool = _flips6542[0]
 	var coin2: bool = _flips6542[1]
 	if not (coin1 and coin2):
@@ -6621,14 +6160,13 @@ func execute_giant_growth(attacker: card_object, is_opponent: bool) -> void:
 	var damage = attacker.get_max_hp() - attacker.current_hp
 	attacker.ditto_giant_growth = true
 	attacker.max_hp_override = 80
-	attacker.current_hp = max(1, attacker.get_max_hp() - damage)   # ISSUE #433: + any match HP shift
-	print("ISSUE #433 FIX ACTIVE: Giant Growth max HP ", attacker.get_max_hp())
+	attacker.current_hp = max(1, attacker.get_max_hp() - damage)
 	main.display_hp_circles_above_align(attacker, is_opponent)
 	main.display_pokemon(is_opponent)
 	await main.show_message("HEADS! KOGA'S DITTO GREW — MAX HP IS NOW 80!")
 	if main._should_bail(): return
 
-# KERZAP (Lt. Surge's Raichu): flip — heads does 50 and discards all Lightning Energy; tails does 20
+# KERZAP (Lt.
 func execute_kerzap(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -6673,19 +6211,18 @@ func execute_super_removal(attacker: card_object, is_opponent: bool) -> void:
 			continue
 		var chosen: card_object = null
 		if is_opponent:
-			# OLD ISSUE 300: the player's most valuable Energy on each Pokémon (was always the first attached)
 			chosen = main.cpu_ai.cpu_pick_energy_to_discard_from(t)
 		else:
 			chosen = await main.card_ops.prompt_select_card(t.attached_energies, "SUPER REMOVAL: " + t.metadata.get("name", "").to_upper(), "Choose an Energy to discard", "DISCARD", false)
 			if main._should_bail(): return
 		if chosen == null:
 			chosen = t.attached_energies[0]
-		var _fr1: Dictionary = main.card_ops.capture_rect(chosen, "attached", !is_opponent)   # AUDIT 2026-11-17: flight
+		var _fr1: Dictionary = main.card_ops.capture_rect(chosen, "attached", !is_opponent)
 		t.attached_energies.erase(chosen)
 		chosen.current_location = "discard"
 		var dp = main.opponent_discard_pile if !is_opponent else main.player_discard_pile
 		dp.append(chosen)
-		await main.card_ops.fly_card(chosen, "attached", "discard", !is_opponent, -1, _fr1)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(chosen, "attached", "discard", !is_opponent, -1, _fr1)
 		removed += 1
 	main.display_active_pokemon_energies(!is_opponent)
 	main.display_pokemon(!is_opponent)
@@ -6704,7 +6241,6 @@ func execute_juxtapose(attacker: card_object, defender: card_object, is_opponent
 		return
 	if defender == null:
 		return
-	# OLD ISSUE 299: Agility-style protection / Transparency prevent the swap (it's an effect on the Defender)
 	if main.check_defender_invincible(defender, not is_opponent) or await main.powers_and_bodies.check_transparency(defender):
 		return
 	var a_damage = attacker.get_max_hp() - attacker.current_hp
@@ -6738,13 +6274,12 @@ func execute_plasma(attacker: card_object, defender: card_object, is_opponent: b
 			if main._should_bail(): return
 			lightning = null
 	if lightning != null:
-		# OLD ISSUE 368: the first Lightning-providing card was taken — the player picks which one.
 		lightning = await pick_one_from_pile(pl_pool, is_opponent, "PLASMA", "Choose a Lightning Energy from your discard pile to attach", false)
 		if main._should_bail(): return
 		discard_pile.erase(lightning)
 		lightning.current_location = "attached"
 		attacker.attached_energies.append(lightning)
-		await main.card_ops.fly_attach(lightning, "discard", {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(lightning, "discard", {})
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 		main.display_active_pokemon_energies(is_opponent)
@@ -6797,12 +6332,10 @@ func execute_overhead_toss(attacker: card_object, defender: card_object, is_oppo
 	if main._should_bail(): return
 	var own_bench = main.opponent_bench if is_opponent else main.player_bench
 	if own_bench.size() > 0:
-		# AUDIT 2026-11-19: ex12 Pinsir has NO coin ("Does 20 damage to 1 of your Benched Pokémon") - the bench hit always happens.
 		var coin = (await main.flip_coin(false, is_opponent)) if needs_flip else false
 		if not coin:
 			var target: card_object = null
 			if is_opponent:
-				# OLD ISSUE 312: a Pokémon that survives the hit, and the least valuable of those
 				var best_s := -INF
 				for bp in own_bench:
 					var s: float = -float(main.cpu_ai.cpu_rank_keep_value(bp))
@@ -6839,7 +6372,7 @@ func execute_poison_power(attacker: card_object, defender: card_object, is_oppon
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 
-# THUNDER FLARE (Lt. Surge's Jolteon): 30 + 10 per self damage counter, then flip — tails does 30 self damage
+# THUNDER FLARE (Lt.
 func execute_thunder_flare(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -6868,9 +6401,8 @@ func execute_dark_wave(attacker: card_object, defender: card_object, is_opponent
 		all_pokemon.append(main.opponent_active_pokemon)
 	all_pokemon.append_array(main.player_bench)
 	all_pokemon.append_array(main.opponent_bench)
-	# OLD ISSUE 312: global until the end of the opponent's next turn (same timing as Goop Gas Attack). The
-	# per-Pokémon flag missed Pokémon put into play afterwards and lifted on the attacker's side when ITS
-	# turn ended.
+	# The per-Pokémon flag missed Pokémon put into play afterwards and lifted on the attacker's side when
+	# ITS turn ended.
 	main.goop_gas_active = true
 	main.goop_gas_owner_is_opponent = is_opponent
 	main.goop_gas_expire_turn = -1
@@ -6890,8 +6422,6 @@ func execute_damage_shift(attacker: card_object, defender: card_object, is_oppon
 		own.append(own_active)
 	own.append_array(own_bench)
 	var moved = 0
-	# OLD ISSUE 299: if the Defender is protected from the attack's effects the counters can't be placed,
-	# so none are moved off your Pokemon either.
 	if defender == null or defender.is_invincible or await main.powers_and_bodies.check_transparency(defender):
 		await main.show_message("DAMAGE SHIFT HAD NO EFFECT!")
 		if main._should_bail(): return
@@ -6919,7 +6449,7 @@ func execute_bonfire(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 		return
 	var heads = 0
-	var _flips6907: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
+	var _flips6907: Array = await main.flip_coins_batch(3, is_opponent)
 	for i in range(3):
 		var coin = _flips6907[i]
 		if coin:
@@ -7018,7 +6548,7 @@ func execute_false_charity(attacker: card_object, is_opponent: bool) -> void:
 		top.current_location = "discard"
 		var dp = main.player_discard_pile if is_opponent else main.opponent_discard_pile
 		dp.append(top)
-		await main.card_ops.fly_card(top, "deck", "discard", not (is_opponent), -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(top, "deck", "discard", not (is_opponent), -1, {})
 		main.update_discard_pile_display(!is_opponent)
 		await main.show_message("HEADS! " + card_name.to_upper() + " WAS A TRAINER — DISCARDED IT!")
 		if main._should_bail(): return
@@ -7026,7 +6556,7 @@ func execute_false_charity(attacker: card_object, is_opponent: bool) -> void:
 		top.current_location = "hand"
 		var hand = main.player_hand if is_opponent else main.opponent_hand
 		hand.append(top)
-		await main.card_ops.fly_card(top, "deck", "hand", not (is_opponent), -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(top, "deck", "hand", not (is_opponent), -1, {})
 		main.refresh_hand_display(!is_opponent)
 		await main.show_message("HEADS! " + card_name.to_upper() + " WENT TO THE OPPONENT'S HAND.")
 		if main._should_bail(): return
@@ -7053,7 +6583,7 @@ func execute_obscuring_gas(attacker: card_object, defender: card_object, is_oppo
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	if not _ko_alive(attacker): return   # 2026-11-21: KO'd mid-attack (Final Beam, Fire Wall...) - never move a discarded card back into play
+	if not _ko_alive(attacker): return
 	var coin = await main.flip_coin(false, is_opponent)
 	if coin:
 		await main.show_message("HEADS! " + attacker.metadata.get("name", "").to_upper() + " IS SHUFFLED INTO THE DECK!")
@@ -7082,7 +6612,7 @@ func execute_messenger(attacker: card_object, is_opponent: bool) -> void:
 	if valid.size() > 0:
 		var chosen: card_object = null
 		if is_opponent:
-			chosen = main.cpu_ai.cpu_search_deck_for_best_pokemon(valid)   # OLD ISSUE 312 (was highest printed HP)
+			chosen = main.cpu_ai.cpu_search_deck_for_best_pokemon(valid)
 			if chosen == null: chosen = valid[0]
 		else:
 			chosen = await main.card_ops.prompt_select_card(valid, "MESSENGER: SEARCH YOUR DECK", "Choose a Pokemon to put into your hand", "TAKE", false, true)
@@ -7091,8 +6621,8 @@ func execute_messenger(attacker: card_object, is_opponent: bool) -> void:
 			deck.erase(chosen)
 			chosen.current_location = "hand"
 			hand.append(chosen)
-			await main.card_ops.fly_card(chosen, "deck", "hand", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
-			await main.card_ops.reveal_searched_cards([chosen], is_opponent)   # ISSUE #314: show it if the text says so
+			await main.card_ops.fly_card(chosen, "deck", "hand", is_opponent, -1, {})
+			await main.card_ops.reveal_searched_cards([chosen], is_opponent)
 			if main._should_bail(): return
 			main.refresh_hand_display(is_opponent)
 			await main.show_message("PUT " + chosen.metadata.get("name", "").to_upper() + " INTO HAND!")
@@ -7151,8 +6681,7 @@ func execute_lunar_power(attacker: card_object, is_opponent: bool) -> void:
 		if target == null:
 			target = targets[0]
 	deck.erase(chosen_evo)
-	# OLD ISSUE 312: "This counts as evolving" — the real evolution path (tools/PlusPower/Defender carried,
-	# Viridian City Gym, match rules, on-evolve Powers). The old helper dropped attached Trainers.
+	# The old helper dropped attached Trainers.
 	main.evolution_card_awaiting_target = chosen_evo
 	main.selected_card_for_action = target
 	await main.perform_evolution(is_opponent)
@@ -7188,7 +6717,6 @@ func execute_errand_running(attacker: card_object, is_opponent: bool) -> void:
 		return
 	var chosen: card_object = null
 	if is_opponent:
-		# OLD ISSUE 300: the Trainer the CPU would score highest to play (was the first one in the deck).
 		var best_s := -INF
 		for t in trainers:
 			var sc = main.cpu_ai.cpu_score_trainer_card(t) + main.cpu_ai.cpu_rank_keep_value(t) * 0.1
@@ -7202,8 +6730,8 @@ func execute_errand_running(attacker: card_object, is_opponent: bool) -> void:
 		deck.erase(chosen)
 		chosen.current_location = "hand"
 		hand.append(chosen)
-		await main.card_ops.fly_card(chosen, "deck", "hand", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
-		await main.card_ops.reveal_searched_cards([chosen], is_opponent)   # ISSUE #314: show it if the text says so
+		await main.card_ops.fly_card(chosen, "deck", "hand", is_opponent, -1, {})
+		await main.card_ops.reveal_searched_cards([chosen], is_opponent)
 		if main._should_bail(): return
 		main.refresh_hand_display(is_opponent)
 		await main.show_message("HEADS! PUT " + chosen.metadata.get("name", "").to_upper() + " INTO HAND!")
@@ -7211,7 +6739,7 @@ func execute_errand_running(attacker: card_object, is_opponent: bool) -> void:
 	deck.shuffle()
 	main.update_deck_icon(is_opponent)
 
-# SURPRISE (Lt. Surge's Eevee): a random card from the opponent's hand is shuffled into their deck
+# SURPRISE (Lt.
 func execute_surprise(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -7223,30 +6751,28 @@ func execute_surprise(attacker: card_object, is_opponent: bool) -> void:
 		return
 	var picked = opp_hand[randi() % opp_hand.size()]
 	var picked_name = picked.metadata.get("name", "")
-	var _fr1: Dictionary = main.card_ops.capture_rect(picked, "hand", not (is_opponent))   # AUDIT 2026-11-17: flight
+	var _fr1: Dictionary = main.card_ops.capture_rect(picked, "hand", not (is_opponent))
 	opp_hand.erase(picked)
 	picked.current_location = "deck"
 	opp_deck.append(picked)
-	await main.card_ops.fly_card(picked, "hand", "deck", not (is_opponent), -1, _fr1)   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_card(picked, "hand", "deck", not (is_opponent), -1, _fr1)
 	opp_deck.shuffle()
 	main.refresh_hand_display(!is_opponent)
 	main.update_deck_icon(!is_opponent)
 	if is_opponent:
-		# OLD ISSUE 301: it's the player's own card — name it.
 		await main.show_message("SURPRISE! YOUR " + picked_name.to_upper() + " WAS SHUFFLED INTO YOUR DECK!")
 	else:
 		await main.show_message("SURPRISE! " + picked_name.to_upper() + " WAS SHUFFLED INTO THE OPPONENT'S DECK!")
 	if main._should_bail(): return
 
-# FLIP-COUNTED BONUS DAMAGE (Lt. Surge's Electrode Power Ball): base + per-heads bonus
+# FLIP-COUNTED BONUS DAMAGE (Lt.
 func execute_flip_bonus_per_heads(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, flip_count: int, per_heads: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	if flip_count > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+	if flip_count > 0:
 		heads += (await main.flip_coins_batch(flip_count, is_opponent)).count(true)
 	var dmg = base_damage + per_heads * heads
-	# ISSUE #385: a pure "X times the number of heads" attack (no base) shows one hit per head.
 	if base_damage <= 0 and main.attack_vfx != null: main.attack_vfx.set_pending_hits(attacker, heads)
 	await main.show_message("GOT " + str(heads) + " HEADS! " + str(dmg) + " DAMAGE!")
 	if main._should_bail(): return
@@ -7267,12 +6793,12 @@ func execute_flip_dynamic(attacker: card_object, defender: card_object, is_oppon
 	if flip_count > 0:
 		await main.show_message("FLIPPING " + str(flip_count) + " COINS!")
 		if main._should_bail(): return
-		var _flips7256: Array = await main.flip_coins_batch(flip_count, is_opponent)   # ISSUE #510: all coins at once
+		var _flips7256: Array = await main.flip_coins_batch(flip_count, is_opponent)
 		for i in range(flip_count):
 			if _flips7256[i]:
 				heads += 1
 	var total = (base * heads) if multiplicative else (base + per_heads * heads)
-	if multiplicative and main.attack_vfx != null: main.attack_vfx.set_pending_hits(attacker, heads)   # ISSUE #385
+	if multiplicative and main.attack_vfx != null: main.attack_vfx.set_pending_hits(attacker, heads)
 	await main.show_message(str(heads) + " HEADS — " + str(total) + " DAMAGE!")
 	if main._should_bail(): return
 	if total > 0:
@@ -7280,9 +6806,8 @@ func execute_flip_dynamic(attacker: card_object, defender: card_object, is_oppon
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: dynamic flip — ", total, " damage (", heads, "/", flip_count, " heads)")
 
-# DOUBLE-EDGE BOOSTED (Lt. Surge's Raticate, after Focus Energy): doubled base damage and self damage
+# DOUBLE-EDGE BOOSTED (Lt.
 func execute_double_edge_boosted(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -7365,8 +6890,6 @@ func execute_invigorate(attacker: card_object, is_opponent: bool) -> void:
 					best_hp = hp
 					chosen = c
 		if chosen == null:
-			# OLD ISSUE 312: none of its own — it must still choose one of the player's, so it picks the one that
-			# comes back weakest (an easy Prize) and least useful, not the strongest.
 			var worst_s := INF
 			for c in candidates:
 				var mh = c.get_max_hp()
@@ -7389,7 +6912,7 @@ func execute_invigorate(attacker: card_object, is_opponent: bool) -> void:
 	chosen.current_location = "bench"
 	chosen.placed_on_field_this_turn = true
 	bench.append(chosen)
-	await main.card_ops.fly_card(chosen, "discard", "play", owner_is_opp, -1, {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_card(chosen, "discard", "play", owner_is_opp, -1, {})
 	main.display_pokemon(owner_is_opp)
 	main.update_discard_pile_display(owner_is_opp)
 	await main.show_message("INVIGORATE PUT " + chosen.metadata.get("name", "").to_upper() + " ONTO THE BENCH!")
@@ -7404,7 +6927,6 @@ func execute_pendulum_curse(attacker: card_object, defender: card_object, is_opp
 		await main.show_message("THE DEFENDER HAS NO DAMAGE COUNTERS — 0 DAMAGE!")
 		if main._should_bail(): return
 		return
-	# OLD ISSUE 309: batch flip so Sabrina's ESP can re-flip ALL the coins
 	var heads = (await main.flip_coins_batch(flips, is_opponent)).count(true)
 	var dmg = 20 * heads
 	await main.show_message("GOT " + str(heads) + " HEADS! " + str(dmg) + " DAMAGE!")
@@ -7435,9 +6957,6 @@ func execute_helping_hand(attacker: card_object, is_opponent: bool) -> void:
 	var chosen: card_object = null
 	var count := 0
 	if is_opponent:
-		# OLD ISSUE 300: the CPU trades healing for cards when it's cheap — it heals a player Pokémon that
-		# isn't a threat (never the Active it could KO next), keeps 1 card in its deck and won't overfill
-		# its hand. It used to always decline.
 		var hand_room = max(0, 8 - main.opponent_hand.size())
 		var deck_room = max(0, my_deck.size() - 1)
 		var best_s := -INF
@@ -7490,7 +7009,6 @@ func execute_life_drain(attacker: card_object, defender: card_object, is_opponen
 		await main.show_message("TAILS! LIFE DRAIN FAILED!")
 		if main._should_bail(): return
 		return
-	# OLD ISSUE 299: counters are an effect of the attack — blocked by Agility-style protection / Transparency
 	if defender != null and not main.check_defender_invincible(defender, not is_opponent) and not await main.powers_and_bodies.check_transparency(defender):
 		defender.current_hp = min(defender.current_hp, 10)
 		main.display_hp_circles_above_align(defender, !is_opponent)
@@ -7499,7 +7017,7 @@ func execute_life_drain(attacker: card_object, defender: card_object, is_opponen
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 
-# MAGIC DARTS (Sabrina's Mr. Mime): choose an opponent Pokemon, flip 3, 10× heads, no W/R
+# MAGIC DARTS (Sabrina's Mr.
 func execute_magic_darts(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -7513,7 +7031,6 @@ func execute_magic_darts(attacker: card_object, is_opponent: bool) -> void:
 		return
 	var target: card_object = null
 	if is_opponent:
-		# OLD ISSUE 300: expected 10-30 — a likely KO (ex first) else the biggest threat, not just lowest HP
 		target = main.cpu_ai.cpu_pick_snipe_target(pool, 20)
 		if target == null: target = opp_active
 	else:
@@ -7521,7 +7038,6 @@ func execute_magic_darts(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 		if target == null:
 			target = opp_active
-	# OLD ISSUE 309: batch flip so Sabrina's ESP can re-flip ALL the coins
 	var heads = (await main.flip_coins_batch(3, is_opponent)).count(true)
 	var dmg = 10 * heads
 	await main.show_message("GOT " + str(heads) + " HEADS! " + str(dmg) + " DAMAGE!")
@@ -7554,7 +7070,7 @@ func execute_stoke(attacker: card_object, is_opponent: bool) -> void:
 	deck.erase(chosen)
 	chosen.current_location = "attached"
 	attacker.attached_energies.append(chosen)
-	await main.card_ops.fly_attach(chosen, "deck", {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_attach(chosen, "deck", {})
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	deck.shuffle()
@@ -7587,8 +7103,8 @@ func execute_search_typed_energy_to_hand(attacker: card_object, is_opponent: boo
 	deck.erase(chosen)
 	chosen.current_location = "hand"
 	hand.append(chosen)
-	await main.card_ops.fly_card(chosen, "deck", "hand", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
-	await main.card_ops.reveal_searched_cards([chosen], is_opponent)   # ISSUE #314: show it if the text says so
+	await main.card_ops.fly_card(chosen, "deck", "hand", is_opponent, -1, {})
+	await main.card_ops.reveal_searched_cards([chosen], is_opponent)
 	if main._should_bail(): return
 	deck.shuffle()
 	main.refresh_hand_display(is_opponent)
@@ -7613,7 +7129,6 @@ func execute_pranks(attacker: card_object, is_opponent: bool) -> void:
 		return
 	var chosen: card_object = null
 	if is_opponent:
-		# OLD ISSUE 300: the player will draw this next — give them the least useful card (was the last one).
 		var worst_s := INF
 		for c in opp_discard:
 			var sc = main.cpu_ai.cpu_rank_keep_value(c)
@@ -7628,7 +7143,7 @@ func execute_pranks(attacker: card_object, is_opponent: bool) -> void:
 	opp_discard.erase(chosen)
 	chosen.current_location = "deck"
 	opp_deck.push_front(chosen)
-	await main.card_ops.fly_card(chosen, "discard", "deck", not (is_opponent), -1, {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_card(chosen, "discard", "deck", not (is_opponent), -1, {})
 	main.update_discard_pile_display(!is_opponent)
 	main.update_deck_icon(!is_opponent)
 	await main.show_message("HEADS! " + chosen.metadata.get("name", "").to_upper() + " WAS PUT ON TOP OF THE OPPONENT'S DECK.")
@@ -7699,11 +7214,11 @@ func execute_hind_kick(attacker: card_object, defender: card_object, is_opponent
 func execute_call_wisp(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	if main.trainer_effects.check_pokemon_tower_blocks_recovery():   # OLD ISSUE 312: same rule as Scavenge
+	if main.trainer_effects.check_pokemon_tower_blocks_recovery():
 		await main.show_message("POKEMON TOWER! CANNOT RECOVER CARDS FROM DISCARD!")
 		return
 	var heads = 0
-	var _flips7691: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
+	var _flips7691: Array = await main.flip_coins_batch(3, is_opponent)
 	for i in range(3):
 		var coin = _flips7691[i]
 		if coin:
@@ -7722,7 +7237,7 @@ func execute_call_wisp(attacker: card_object, is_opponent: bool) -> void:
 		discard_pile.erase(fire)
 		fire.current_location = "hand"
 		hand.append(fire)
-		await main.card_ops.fly_card(fire, "discard", "hand", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(fire, "discard", "hand", is_opponent, -1, {})
 		recovered += 1
 	main.refresh_hand_display(is_opponent)
 	main.update_discard_pile_display(is_opponent)
@@ -7739,7 +7254,7 @@ func execute_flip2_both_heads_status(attacker: card_object, defender: card_objec
 	if defender == null or defender.current_hp <= 0:
 		await main.check_all_knockouts()
 		return
-	var _flips7726: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
+	var _flips7726: Array = await main.flip_coins_batch(2, is_opponent)
 	var coin1: bool = _flips7726[0]
 	var coin2: bool = _flips7726[1]
 	if coin1 and coin2:
@@ -7842,7 +7357,7 @@ func execute_esp(attacker: card_object, defender: card_object, is_opponent: bool
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips7828: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
+	var _flips7828: Array = await main.flip_coins_batch(3, is_opponent)
 	for i in range(3):
 		var coin = _flips7828[i]
 		if coin:
@@ -7878,7 +7393,7 @@ func execute_star_boomerang(attacker: card_object, defender: card_object, is_opp
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	if not _ko_alive(attacker): return   # 2026-11-21: KO'd mid-attack (Final Beam, Fire Wall...) - never move a discarded card back into play
+	if not _ko_alive(attacker): return
 	var coin = await main.flip_coin(false, is_opponent)
 	if coin:
 		await main.show_message("HEADS! " + attacker.metadata.get("name", "").to_upper() + " RETURNS TO YOUR HAND!")
@@ -7901,33 +7416,33 @@ func execute_fade_out(attacker: card_object, defender: card_object, is_opponent:
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	if not _ko_alive(attacker): return   # 2026-11-21: KO'd mid-attack (Final Beam, Fire Wall...) - never move a discarded card back into play
+	if not _ko_alive(attacker): return
 	var hand = main.opponent_hand if is_opponent else main.player_hand
 	var discard_pile = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	# Discard pre-evolutions and other attached cards
 	for pre in attacker.attached_pre_evolutions:
 		pre.current_location = "discard"
 		discard_pile.append(pre)
-		await main.card_ops.fly_card(pre, "attached", "discard", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
-	main.card_ops.release_special_forms(attacker, is_opponent, "discard")   # 2026-11-21: Ditto Transform / Shapeshift form leave play too
+		await main.card_ops.fly_card(pre, "attached", "discard", is_opponent, -1, {})
+	main.card_ops.release_special_forms(attacker, is_opponent, "discard")
 	attacker.attached_pre_evolutions.clear()
 	for ac in attacker.attached_cards:
 		ac.current_location = "discard"
 		discard_pile.append(ac)
-		await main.card_ops.fly_card(ac, "attached", "discard", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(ac, "attached", "discard", is_opponent, -1, {})
 	attacker.attached_cards.clear()
 	# Return Gastly + its Energy to hand
 	for e in attacker.attached_energies:
 		e.current_location = "hand"
 		hand.append(e)
-		await main.card_ops.fly_card(e, "attached", "hand", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(e, "attached", "hand", is_opponent, -1, {})
 	attacker.attached_energies.clear()
 	main.clear_all_statuses(attacker, is_opponent)
 	attacker.pluspower_count = 0
 	attacker.current_hp = attacker.get_max_hp()
 	attacker.current_location = "hand"
 	hand.append(attacker)
-	main.card_ops.fly_card(attacker, "play", "hand", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+	main.card_ops.fly_card(attacker, "play", "hand", is_opponent, -1, {})
 	var was_active = false
 	if is_opponent:
 		if main.opponent_active_pokemon == attacker:
@@ -8000,8 +7515,6 @@ func execute_ink_spurt(attacker: card_object, defender: card_object, is_opponent
 	if defender != null and defender.current_hp > 0:
 		var coin = await main.flip_coin(false, is_opponent)
 		if coin and not is_protected_from_effects(defender):
-			# OLD ISSUE 301: a persistent marker cleared by clear_all_statuses (evolve / bench), checked by
-			# handle_attack_blind / run_attack_prechecks — apply_blind_effect only lasted one turn.
 			defender.ink_spurt_blind = true
 			main.update_status_icons(defender, not is_opponent)
 			await main.show_message("INK SPURT! " + defender.metadata.get("name", "").to_upper() + " MAY MISS WHENEVER IT ATTACKS!")
@@ -8038,7 +7551,6 @@ func execute_psyscan(attacker: card_object, is_opponent: bool) -> void:
 		await main.show_message("THE OPPONENT HAS NO CARDS IN HAND!")
 		if main._should_bail(): return
 		return
-	# OLD ISSUE 367: the hand array itself made the screen draw the cards FACE DOWN — "look at" showed nothing.
 	await _reveal_opp_hand(false, "PSYSCAN")
 	if main._should_bail(): return
 
@@ -8069,7 +7581,7 @@ func execute_lie_low(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	attacker.damage_reduction_next_turn = 20
-	attacker.damage_reduction_source_id = -1   # OLD ISSUE 312: "All damage done to Brock's Dugtrio"
+	attacker.damage_reduction_source_id = -1
 	attacker.gym2_lie_low_counter = 2
 	main.update_status_icons(attacker, is_opponent)
 	await main.show_message(attacker.metadata.get("name", "").to_upper() + " LIES LOW — DAMAGE REDUCED BY 20 NEXT TURN!")
@@ -8164,8 +7676,7 @@ func execute_rainbow_wave(attacker: card_object, is_opponent: bool) -> void:
 	await main.show_message("RAINBOW WAVE HITS " + str(targets.size()) + " " + chosen_type.to_upper() + " POKÉMON FOR 20 EACH!")
 	if main._should_bail(): return
 
-# IVYSAUR — Strange Scent: Each player flips a coin. Each player who gets heads removes
-# 3 damage counters from their own Pokémon (or all if fewer than 3 total).
+# IVYSAUR — Strange Scent: Each player flips a coin.
 func execute_strange_scent(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -8215,8 +7726,6 @@ func _strange_scent_heal_side(is_opp: bool, counters_to_remove: int) -> void:
 				if main._should_bail(): return
 				remaining -= removable
 	else:
-		# OLD ISSUE 370: "chooses a total of 3 damage counters from among his or her Pokémon" — the player picks where each
-		# counter comes off (they were auto-removed from the most damaged Pokémon).
 		while remaining > 0:
 			var hurt = all_p.filter(func(p): return p.current_hp < p.get_max_hp())
 			if hurt.is_empty(): break
@@ -8230,7 +7739,7 @@ func _strange_scent_heal_side(is_opp: bool, counters_to_remove: int) -> void:
 	await main.show_message(("OPPONENT" if is_opp else "YOU") + " REMOVED " + str((counters_to_remove - remaining)) + " DAMAGE COUNTER(S)!")
 	if main._should_bail(): return
 
-# TENTACRUEL — Tentacle Grip: Flip N coins (N = Water Energy on Tentacruel). Each heads = draw 2 cards.
+# TENTACRUEL — Tentacle Grip: Flip N coins (N = Water Energy on Tentacruel).
 func execute_tentacle_grip(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -8248,7 +7757,7 @@ func execute_tentacle_grip(attacker: card_object, is_opponent: bool) -> void:
 	if main._should_bail(): return
 
 	var heads_total = 0
-	if water_count > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+	if water_count > 0:
 		heads_total += (await main.flip_coins_batch(water_count, is_opponent)).count(true)
 	if main._should_bail(): return
 
@@ -8286,7 +7795,6 @@ func execute_squirt(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 	if target == null: return
 
-	# OLD ISSUE 370: the Active hit was a raw HP subtraction (Defender / Agility-style shields ignored) — hit_no_wr applies them.
 	await hit_no_wr(attacker, target, is_opponent, 10)
 	if main._should_bail(): return
 
@@ -8308,8 +7816,7 @@ func execute_gentle_song(attacker: card_object, defender: card_object, is_oppone
 	await main.show_message("GENTLE SONG: BOTH POKÉMON SOOTHED. OPPONENT IS NOW ASLEEP!")
 	if main._should_bail(): return
 
-# EXEGGUTOR — Sharpshooter: Choose target. Flip N coins (N = Grass Energy on Exeggutor).
-# 10 damage per heads to chosen target, no W/R.
+# EXEGGUTOR — Sharpshooter: Choose target.
 func execute_sharpshooter(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -8346,7 +7853,7 @@ func execute_sharpshooter(attacker: card_object, is_opponent: bool) -> void:
 	if main._should_bail(): return
 
 	var heads = 0
-	if grass_count > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+	if grass_count > 0:
 		heads += (await main.flip_coins_batch(grass_count, is_opponent)).count(true)
 	if main._should_bail(): return
 
@@ -8356,7 +7863,7 @@ func execute_sharpshooter(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 		return
 
-	await hit_no_wr(attacker, target, is_opponent, damage)   # OLD ISSUE 370: was a raw HP subtraction on the Active
+	await hit_no_wr(attacker, target, is_opponent, damage)
 	if main._should_bail(): return
 
 	await main.check_all_knockouts()
@@ -8364,7 +7871,7 @@ func execute_sharpshooter(attacker: card_object, is_opponent: bool) -> void:
 	await main.show_message(str(heads) + " HEADS! " + str(damage) + " DAMAGE TO " + target.metadata.get("name", "").to_upper() + "!")
 	if main._should_bail(): return
 
-# SLOWKING — Revelation: Flip coin. Heads = search deck for a Trainer card, add to hand.
+# SLOWKING — Revelation: Flip coin.
 func execute_revelation(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -8385,8 +7892,7 @@ func execute_revelation(attacker: card_object, is_opponent: bool) -> void:
 		await main.show_message("HEADS! FOUND " + found[0].metadata.get("name", "").to_upper() + "!")
 	if main._should_bail(): return
 
-# LICKITUNG — Lick Wounds: Flip coin. Heads = choose any Pokémon from either side
-# with damage counters → remove 2 damage counters (or 1 if only 1 remains).
+# LICKITUNG — Lick Wounds: Flip coin.
 func execute_lick_wounds(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -8433,7 +7939,7 @@ func execute_lick_wounds(attacker: card_object, is_opponent: bool) -> void:
 	await main.show_message("LICK WOUNDS HEALED " + target.metadata.get("name", "").to_upper() + " FOR " + str(heal) + " HP!")
 	if main._should_bail(): return
 
-# LICKITUNG — Tongue Stretch: Flip coin. Heads = choose any opponent Pokémon → 20 damage, no W/R.
+# LICKITUNG — Tongue Stretch: Flip coin.
 func execute_tongue_stretch(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -8461,7 +7967,7 @@ func execute_tongue_stretch(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 	if target == null: return
 
-	await hit_no_wr(attacker, target, is_opponent, 20)   # OLD ISSUE 370: was a raw HP subtraction on the Active
+	await hit_no_wr(attacker, target, is_opponent, 20)
 	if main._should_bail(): return
 
 	await main.check_all_knockouts()
@@ -8469,8 +7975,7 @@ func execute_tongue_stretch(attacker: card_object, is_opponent: bool) -> void:
 	await main.show_message("TONGUE STRETCH! 20 DAMAGE TO " + target.metadata.get("name", "").to_upper() + "!")
 	if main._should_bail(): return
 
-# VILEPLUME — Paradise Pollen: Flip coin. Heads = heal Vileplume 20 HP, then optionally
-# heal one benched Pokémon 20 HP.
+# VILEPLUME — Paradise Pollen: Flip coin.
 func execute_paradise_pollen(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -8545,7 +8050,7 @@ func execute_rampage(attacker: card_object, defender: card_object, is_opponent: 
 func execute_energy_absorption(attacker: card_object, is_opponent: bool, max_count: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	if await _allergic_pollen_guard(): return   # OLD ISSUE 374
+	if await _allergic_pollen_guard(): return
 	var discard_pile = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	var energy_cards: Array = []
 	for c in discard_pile:
@@ -8558,17 +8063,16 @@ func execute_energy_absorption(attacker: card_object, is_opponent: bool, max_cou
 	var taken = 0
 	if is_opponent:
 		var n = min(max_count, energy_cards.size())
-		energy_cards.sort_custom(func(x, y): return main.cpu_ai.cpu_rank_benefit_recipient(attacker, "energy", x) > main.cpu_ai.cpu_rank_benefit_recipient(attacker, "energy", y))   # OLD ISSUE 325
-		# ISSUE #407: each Energy visibly flies out of the discard pile onto the attacker.
+		energy_cards.sort_custom(func(x, y): return main.cpu_ai.cpu_rank_benefit_recipient(attacker, "energy", x) > main.cpu_ai.cpu_rank_benefit_recipient(attacker, "energy", y))
 		for i in range(n):
 			await main.card_ops.attach_energy_from_discard_animated(energy_cards[i], attacker, is_opponent)
 			if main._should_bail(): return
 			taken += 1
 	else:
-		var ea_picks: Array = await main.card_ops.prompt_select_cards(energy_cards, (0 if max_count > 1 else 1), max_count, "ENERGY ABSORPTION", "Choose up to " + str(max_count) + " Energy to attach", "ATTACH")   # OLD ISSUE 366: "up to" min 0 / exact count
+		var ea_picks: Array = await main.card_ops.prompt_select_cards(energy_cards, (0 if max_count > 1 else 1), max_count, "ENERGY ABSORPTION", "Choose up to " + str(max_count) + " Energy to attach", "ATTACH")
 		if main._should_bail(): return
 		for sel in ea_picks:
-			await main.card_ops.attach_energy_from_discard_animated(sel, attacker, is_opponent)   # ISSUE #407
+			await main.card_ops.attach_energy_from_discard_animated(sel, attacker, is_opponent)
 			if main._should_bail(): return
 			taken += 1
 	if taken > 0:
@@ -8578,7 +8082,6 @@ func execute_energy_absorption(attacker: card_object, is_opponent: bool, max_cou
 	if taken > 0:
 		await main.show_message("ENERGY ABSORPTION! ATTACHED " + str(taken) + " ENERGY TO " + attacker.metadata.get("name", "").to_upper() + "!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Energy Absorption - attached ", taken, " energy")
 
 # RECHARGE (basep-4 Pikachu): search deck for a Lightning Energy card, attach to self
 func execute_basep_recharge(attacker: card_object, is_opponent: bool) -> void:
@@ -8600,14 +8103,12 @@ func execute_basep_recharge(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 		if chosen == null:
 			chosen = matches[0]
-	# ISSUE #436: pulled out of the (yellow-glowing) deck and flown to its energy slot.
 	await main.card_ops.attach_energy_from_deck_animated(chosen, attacker, is_opponent)
 	if main._should_bail(): return
 	deck.shuffle()
 	main.update_deck_icon(is_opponent)
 	await main.show_message("RECHARGE! LIGHTNING ENERGY ATTACHED TO " + attacker.metadata.get("name", "").to_upper() + "!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Recharge - Lightning Energy attached from deck")
 
 # FLAMES OF RAGE (basep-6 Arcanine): discard 2 Fire Energy, 40 + 10 per damage counter on Arcanine
 func execute_flames_of_rage(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -8634,7 +8135,6 @@ func execute_flames_of_rage(attacker: card_object, defender: card_object, is_opp
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Flames of Rage - ", counters, " counters, ", total, " damage")
 
 # DEVOLUTION BEAM (basep-8/9 Mew): choose any evolved Pokemon, return its top evolution to its player's hand
 func execute_devolution_beam(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -8677,7 +8177,7 @@ func execute_devolution_beam(attacker: card_object, defender: card_object, is_op
 			return
 	var target_is_opp: bool = owner_map.get(target, false)
 	var target_hand = main.opponent_hand if target_is_opp else main.player_hand
-	var dv_rect: Dictionary = main.card_ops.capture_rect(target, "play", target_is_opp)   # AUDIT 2026-11-17: flight
+	var dv_rect: Dictionary = main.card_ops.capture_rect(target, "play", target_is_opp)
 	# The highest-stage card is target itself; devolve one step back
 	var new_form: card_object = target.attached_pre_evolutions.back()
 	target.attached_pre_evolutions.erase(new_form)
@@ -8691,8 +8191,8 @@ func execute_devolution_beam(attacker: card_object, defender: card_object, is_op
 	# Carry damage over
 	var old_max = target.get_max_hp()
 	var damage_taken = old_max - target.current_hp
-	var new_max = new_form.get_max_hp()   # OLD ISSUE 375: real max HP (Tools moved over, overrides), not printed HP
-	new_form.current_hp = max(0, new_max - damage_taken)   # OLD ISSUE 324: carried damage can KO the lower Stage
+	var new_max = new_form.get_max_hp()
+	new_form.current_hp = max(0, new_max - damage_taken)
 	new_form.current_location = target.current_location
 	main.clear_all_statuses(new_form, target_is_opp)
 	# Replace target in active or bench slot
@@ -8709,13 +8209,12 @@ func execute_devolution_beam(attacker: card_object, defender: card_object, is_op
 	# Return the evolution card to hand
 	target.current_location = "hand"
 	target_hand.append(target)
-	main.card_ops.fly_card(target, "play", "hand", target_is_opp, -1, dv_rect)   # AUDIT 2026-11-17: flight
+	main.card_ops.fly_card(target, "play", "hand", target_is_opp, -1, dv_rect)
 	main.display_pokemon(target_is_opp)
 	main.display_active_pokemon_energies(target_is_opp)
 	main.refresh_hand_display(target_is_opp)
 	await main.show_message("DEVOLUTION BEAM! " + target.metadata.get("name", "").to_upper() + " RETURNED TO " + ("OPPONENT'S" if target_is_opp else "YOUR") + " HAND!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Devolution Beam - ", target.metadata.get("name", ""), " returned to hand")
 
 # CAT PUNCH (basep-10 Meowth): flip coin — heads 20 to active; tails 20 to a chosen bench Pokemon
 func execute_cat_punch(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -8736,8 +8235,7 @@ func execute_cat_punch(attacker: card_object, defender: card_object, is_opponent
 			return
 		var targets = opp_bench.duplicate()
 		var target_pokemon: card_object
-		# OLD ISSUE 370: "he or she chooses 1 of them" — the DEFENDING player picks (the attacker used to). The human picks
-		# when the CPU uses Cat Punch; the CPU puts the 20 where it hurts least.
+		# The human picks when the CPU uses Cat Punch; the CPU puts the 20 where it hurts least.
 		if is_opponent:
 			target_pokemon = await main.card_ops.prompt_select_card(targets, "CAT PUNCH — YOUR CHOICE", "Choose 1 of your Benched Pokémon to take 20 damage", "SELECT", false)
 			if main._should_bail(): return
@@ -8755,7 +8253,6 @@ func execute_cat_punch(attacker: card_object, defender: card_object, is_opponent
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Cat Punch")
 
 # ENERGY CONTROL (basep-12 Mewtwo): flip coin — heads: move 1 basic energy from one opponent Pokemon to another
 func execute_energy_control(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -8774,7 +8271,6 @@ func execute_energy_control(attacker: card_object, defender: card_object, is_opp
 	if opp_active != null:
 		all_opp.append(opp_active)
 	all_opp.append_array(opp_bench)
-	# Find a Pokemon with a basic energy attached (OLD ISSUE 368: "a BASIC Energy card" — any Energy could move)
 	var is_basic_e = func(e): return "Basic" in e.metadata.get("subtypes", []) and e.metadata.get("supertype","") == "Energy"
 	var sources_with_energy: Array = all_opp.filter(func(p): return p.attached_energies.any(is_basic_e))
 	if sources_with_energy.size() == 0 or all_opp.size() < 2:
@@ -8785,7 +8281,6 @@ func execute_energy_control(attacker: card_object, defender: card_object, is_opp
 	var source_pokemon: card_object
 	var dest_pokemon: card_object
 	if is_opponent:
-		# OLD ISSUE 368: strip Energy off the player's Active (or best-powered Pokémon) onto a Benched one that can't use it.
 		source_pokemon = sources_with_energy[0]
 		for p in sources_with_energy:
 			if p == main.player_active_pokemon: source_pokemon = p
@@ -8805,43 +8300,37 @@ func execute_energy_control(attacker: card_object, defender: card_object, is_opp
 		if main._should_bail(): return
 		if dest_pokemon == null:
 			return
-	# OLD ISSUE 368: the player chooses WHICH basic Energy card (it moved attached_energies[0], basic or not).
 	var ec_pool: Array = source_pokemon.attached_energies.filter(is_basic_e)
 	var energy: card_object = ec_pool[0]
 	if not is_opponent and ec_pool.size() > 1:
 		energy = await main.card_ops.prompt_select_card(ec_pool, "ENERGY CONTROL: WHICH ENERGY?", "Choose a basic Energy card to move", "MOVE", false)
 		if main._should_bail(): return
 		if energy == null: energy = ec_pool[0]
-	var _emr_8765: Dictionary = main.card_ops.capture_rect(energy, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+	var _emr_8765: Dictionary = main.card_ops.capture_rect(energy, "attached", false)
 	source_pokemon.attached_energies.erase(energy)
 	energy.current_location = "active" if dest_pokemon == (main.player_active_pokemon if opp_is == false else main.opponent_active_pokemon) else "bench"
 	dest_pokemon.attached_energies.append(energy)
-	await main.card_ops.fly_attach(energy, "attached", _emr_8765)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+	await main.card_ops.fly_attach(energy, "attached", _emr_8765)
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	main.display_active_pokemon_energies(opp_is)
 	main.display_pokemon(opp_is)
 	await main.show_message("ENERGY CONTROL! MOVED ENERGY FROM " + source_pokemon.metadata.get("name","").to_upper() + " TO " + dest_pokemon.metadata.get("name","").to_upper() + "!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Energy Control")
 
 # TEXTURE MAGIC (basep-15 Cool Porygon): change Porygon's resistance and/or defender's weakness
 # Simplified: uses attacker's own type as the new weakness on defender, and applies resistance to self
 func execute_texture_magic(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var types: Array = main.available_energy_types(false, is_opponent)   # ISSUE #394
+	var types: Array = main.available_energy_types(false, is_opponent)
 	if is_opponent:
-		# AUDIT 2026-11-18 #40: Resistance to the type the player's side attacks with most; the Defender's Weakness only
-		# changes if it HAS one, to the type the CPU's side attacks with most (it used to be Porygon's own type or a
-		# hard-coded Lightning, set even on a Pokémon with no Weakness).
 		if not types.is_empty():
 			attacker.temporary_resistance = main.cpu_ai.cpu_dominant_attack_type(false, types)
 			if defender != null and defender.metadata.get("weaknesses", []).size() > 0:
 				defender.temporary_weakness = main.cpu_ai.cpu_dominant_attack_type(true, types)
 	else:
-		# OLD ISSUE 364: the player's types were RANDOM. Printed: "you MAY change Cool Porygon's Resistance to a type of
-		# your choice ... If the Defending Pokémon has a Weakness, you MAY change it to a type of your choice".
+		# Printed: "you MAY change Cool Porygon's Resistance to a type of your choice ...
 		var tm_labels: Array = types.duplicate()
 		tm_labels.append("DON'T CHANGE")
 		var tm_r: int = await main.trainer_effects.prompt_option_buttons("TEXTURE MAGIC: CHANGE " + attacker.metadata.get("name","").to_upper() + "'S RESISTANCE TO?", tm_labels)
@@ -8855,7 +8344,6 @@ func execute_texture_magic(attacker: card_object, defender: card_object, is_oppo
 				defender.temporary_weakness = types[tm_w]
 	await main.show_message("TEXTURE MAGIC! " + ("RESISTANCE: " + attacker.temporary_resistance.to_upper() if attacker.temporary_resistance != "" else "RESISTANCE UNCHANGED") + (" / WEAKNESS: " + defender.temporary_weakness.to_upper() if defender != null and defender.temporary_weakness != "" else ""))
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Texture Magic - resistance/weakness changed")
 
 # MIRACULOUS COMEBACK (basep-18 Team Rocket's Meowth): flip coins = Pokemon in play count; 10×heads to active, 10×tails to self
 func execute_miraculous_comeback(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -8887,11 +8375,8 @@ func execute_miraculous_comeback(attacker: card_object, defender: card_object, i
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Miraculous Comeback - ", active_damage, " to active, ", self_damage, " self-damage")
 
-# HYPER FLAME (basep-21 Moltres): 60 damage; heads = discard 1 Fire, tails = discard all energy
-# AUDIT 2026-11-18 #41: flip FIRST - "If you can't discard Energy cards, this attack does nothing" (heads with no Fire
-# Energy card used to keep the 60). The owner picks which Fire Energy card goes. Returns the damage done (0 or 60).
+# The owner picks which Fire Energy card goes.
 func execute_hyper_flame(attacker: card_object, defender: card_object, is_opponent: bool) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
@@ -8922,7 +8407,6 @@ func execute_hyper_flame(attacker: card_object, defender: card_object, is_oppone
 	if main._should_bail(): return 60
 	await main.check_all_knockouts()
 	if main._should_bail(): return 60
-	print("ATTACK EXECUTED: Hyper Flame")
 	return 60
 
 # LIGHTNING BURN (basep-23 Zapdos): 30 damage; heads = 30 to chosen bench; tails = 30 to self
@@ -8952,7 +8436,6 @@ func execute_lightning_burn(attacker: card_object, defender: card_object, is_opp
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Lightning Burn")
 
 
 # PAINT (basep-32 Smeargle): flip coin; heads = change defending Pokemon's type
@@ -8965,14 +8448,11 @@ func execute_paint(attacker: card_object, defender: card_object, is_opponent: bo
 		await main.show_message("TAILS! PAINT FAILED!")
 		if main._should_bail(): return
 		return
-	var types: Array = main.available_energy_types(false, is_opponent)   # ISSUE #394
+	var types: Array = main.available_energy_types(false, is_opponent)
 	var chosen_type: String
 	if is_opponent:
-		# AUDIT 2026-11-18 #42: Paint changes the Defender's TYPE - pick the type none of the CPU's Pokémon are weak to
-		# and as many as possible resist (it used to pick the Defender's own Weakness type, which means nothing).
 		chosen_type = _cpu_paint_type(types)
 	else:
-		# OLD ISSUE 364: "choose a type (other than Colorless)" — the player's type was RANDOM (and announced twice).
 		var pt_i: int = await main.trainer_effects.prompt_option_buttons("PAINT: MAKE THE DEFENDING POKEMON WHICH TYPE?", types)
 		if main._should_bail(): return
 		chosen_type = types[clampi(pt_i, 0, types.size() - 1)]
@@ -8981,10 +8461,7 @@ func execute_paint(attacker: card_object, defender: card_object, is_opponent: bo
 		main.update_status_icons(defender, !is_opponent)
 	await main.show_message("PAINT! THE DEFENDING POKEMON IS NOW " + chosen_type.to_upper() + " TYPE!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Paint - defender type changed to ", chosen_type)
 
-# AUDIT 2026-11-18 #42: the best type to paint the player's Defending Pokémon for the CPU's side: -2 per CPU Pokémon
-# weak to it, +1 per CPU Pokémon resisting it (Active counted double).
 func _cpu_paint_type(types: Array) -> String:
 	if types.is_empty():
 		return "Colorless"
@@ -9004,7 +8481,6 @@ func _cpu_paint_type(types: Array) -> String:
 			best = t
 	return best
 
-# AUDIT 2026-11-18 #42: is the player's Active currently hitting a CPU Pokémon's Weakness (Paint worth using)?
 func cpu_paint_useful() -> bool:
 	var foe = main.player_active_pokemon
 	if foe == null:
@@ -9024,17 +8500,14 @@ func execute_protective_flame(attacker: card_object, defender: card_object, is_o
 	if main._should_bail(): return
 	# Mark all own bench pokemon as invincible for next turn (bench protection)
 	var own_bench = main.opponent_bench if is_opponent else main.player_bench
-	# AUDIT 2026-11-18 #4: a timed effect (cleared when the opponent's next turn ends), read only while the
-	# Pokémon is on the Bench - is_invincible was only ever cleared on the Active, so the Bench stayed immune.
 	for bp in own_bench:
 		bp.set_effect("basep_protective_flame", "end_of_opponent_turn")
 	await main.show_message("PROTECTIVE FLAME! YOUR BENCH IS PROTECTED NEXT TURN!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Protective Flame - 50 damage + bench protected")
 
-# LET'S PLAY! (basep-35 Pichu): search your deck for a Baby Pokemon and bench it
+# LET'S PLAY!
 func execute_lets_play(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -9060,13 +8533,12 @@ func execute_lets_play(attacker: card_object, is_opponent: bool) -> void:
 	chosen.current_location = "bench"
 	chosen.placed_on_field_this_turn = true
 	bench.append(chosen)
-	await main.card_ops.fly_card(chosen, "deck", "play", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_card(chosen, "deck", "play", is_opponent, -1, {})
 	deck.shuffle()
 	main.display_pokemon(is_opponent)
 	main.update_deck_icon(is_opponent)
 	await main.show_message("LET'S PLAY! " + chosen.metadata.get("name","").to_upper() + " JOINED THE BENCH!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Let's Play! - ", chosen.metadata.get("name",""), " benched")
 
 # RAPID SPIN (basep-37 Hitmontop): 30 damage; opponent switches active, then attacker switches
 func execute_rapid_spin(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int = 30) -> void:
@@ -9085,7 +8557,7 @@ func execute_rapid_spin(attacker: card_object, defender: card_object, is_opponen
 		var effect = {"type": "force_switch", "target": "defender", "chooser": "defender", "flip": "none"}
 		await apply_force_switch(effect, is_opponent)
 		if main._should_bail(): return
-	if not _ko_alive(attacker): return   # 2026-11-21: KO'd mid-attack (Final Beam, Fire Wall...) - never move a discarded card back into play
+	if not _ko_alive(attacker): return
 	# Attacker switches their active (they choose)
 	var own_bench = main.opponent_bench if is_opponent else main.player_bench
 	if own_bench.size() > 0:
@@ -9094,7 +8566,6 @@ func execute_rapid_spin(attacker: card_object, defender: card_object, is_opponen
 		var self_effect = {"type": "self_switch", "target": "self", "flip": "none"}
 		await apply_self_switch(attacker, is_opponent)
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Rapid Spin - 30 damage + both switch")
 
 # PAIN SPLIT (basep-39 Misdreavus): put 1 damage counter on defender for each damage counter on Misdreavus
 func execute_pain_split(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -9117,7 +8588,6 @@ func execute_pain_split(attacker: card_object, defender: card_object, is_opponen
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Pain Split - ", counters, " counters, ", damage, " damage")
 
 # SEETHING ANGER (basep-43 Machamp): flip coins = damage counter count; 20 + 10 per heads
 func execute_seething_anger(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -9138,7 +8608,6 @@ func execute_seething_anger(attacker: card_object, defender: card_object, is_opp
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Seething Anger - ", heads, " heads, ", total, " damage")
 
 # BASEP FLING (basep-43 Machamp): 50 damage + opponent switches bench to active
 func execute_basep_fling(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int = 50) -> void:
@@ -9146,8 +8615,7 @@ func execute_basep_fling(attacker: card_object, defender: card_object, is_oppone
 	if await handle_attack_blind(attacker, is_opponent): return
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
-	# AUDIT 2026-11-18 #155: KO check FIRST - a Knocked Out Defender was swapped to the Bench (a pointless switch prompt);
-	# and a Defender protected from the attack's effects stays. (Same order as execute_ex5_gust_opp_choose.)
+	# (Same order as execute_ex5_gust_opp_choose.)
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 	var opp_bench = main.player_bench if is_opponent else main.opponent_bench
@@ -9158,7 +8626,6 @@ func execute_basep_fling(attacker: card_object, defender: card_object, is_oppone
 		var effect = {"type": "force_switch", "target": "defender", "chooser": "defender", "flip": "none"}
 		await apply_force_switch(effect, is_opponent)
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Basep Fling - ", base_damage, " damage + force switch")
 
 # BURNING FIRE (basep-44 Magmar): 10 + discard any number of Fire Energy from any own Pokemon, +10 per discarded
 func execute_burning_fire(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -9181,8 +8648,6 @@ func execute_burning_fire(attacker: card_object, defender: card_object, is_oppon
 		await main.show_message("NO FIRE ENERGY TO DISCARD!")
 		if main._should_bail(): return
 	elif is_opponent:
-		# AUDIT 2026-11-18 #43: the CPU discards only the fewest Fire Energy that Knock Out the Defender (Benched
-		# Pokémon's first, the Active's last), and none when no KO is reachable - it used to strip its whole board.
 		var need := -1
 		for k in range(all_fire.size() + 1):
 			if r4_would_ko(attacker, defender, 10 + 10 * k):
@@ -9191,14 +8656,13 @@ func execute_burning_fire(attacker: card_object, defender: card_object, is_oppon
 		var bf_order: Array = all_fire.filter(func(en): return en["owner"] != own_active)
 		bf_order.append_array(all_fire.filter(func(en): return en["owner"] == own_active))
 		var bf_use: Array = bf_order.slice(0, maxi(0, need))
-		print("AUDIT 2026-11-18 #43: Burning Fire CPU discards ", bf_use.size(), " of ", all_fire.size(), " Fire Energy")
 		for entry in bf_use:
 			var e = entry["card"]
-			var bf_r: Dictionary = main.card_ops.capture_rect(e, "attached", is_opponent)   # AUDIT 2026-11-17: flight
+			var bf_r: Dictionary = main.card_ops.capture_rect(e, "attached", is_opponent)
 			entry["owner"].attached_energies.erase(e)
 			e.current_location = "discard"
 			discard_pile.append(e)
-			await main.card_ops.fly_card(e, "attached", "discard", is_opponent, -1, bf_r)   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(e, "attached", "discard", is_opponent, -1, bf_r)
 			discarded += 1
 	else:
 		# Player chooses which Fire Energy to discard
@@ -9208,11 +8672,11 @@ func execute_burning_fire(attacker: card_object, defender: card_object, is_oppon
 		for sel in bf_picks:
 			for entry in all_fire:
 				if entry["card"] == sel:
-					var bf_r2: Dictionary = main.card_ops.capture_rect(sel, "attached", is_opponent)   # AUDIT 2026-11-17: flight
+					var bf_r2: Dictionary = main.card_ops.capture_rect(sel, "attached", is_opponent)
 					entry["owner"].attached_energies.erase(sel)
 					sel.current_location = "discard"
 					discard_pile.append(sel)
-					await main.card_ops.fly_card(sel, "attached", "discard", is_opponent, -1, bf_r2)   # AUDIT 2026-11-17: flight
+					await main.card_ops.fly_card(sel, "attached", "discard", is_opponent, -1, bf_r2)
 					discarded += 1
 					break
 	var total = 10 + discarded * 10
@@ -9225,7 +8689,6 @@ func execute_burning_fire(attacker: card_object, defender: card_object, is_oppon
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Burning Fire - discarded ", discarded, " Fire, ", total, " damage")
 
 # LIGHTNING ROD (basep-46 Electabuzz): place a Lightning Rod marker on one of the opponent's Pokemon
 func execute_lightning_rod(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -9259,7 +8722,6 @@ func execute_lightning_rod(attacker: card_object, defender: card_object, is_oppo
 	target.lightning_rod_marked = true
 	await main.show_message("LIGHTNING ROD MARKER PLACED ON " + target.metadata.get("name","").to_upper() + "!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Lightning Rod - marked ", target.metadata.get("name",""))
 
 # LIGHTNING BOLT (basep-46 Electabuzz): 10 damage + 20 to the marked Pokemon (if any)
 func execute_lightning_bolt(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -9280,8 +8742,7 @@ func execute_lightning_bolt(attacker: card_object, defender: card_object, is_opp
 			marked = p
 			break
 	if marked != null:
-		# AUDIT 2026-11-18 #44: through the shared damage paths (hooks, Defender, bench protection, labels) - it was a raw
-		# HP subtraction. W/R apply to a Benched one too ("Apply Weakness and Resistance"). The marker stays.
+		# W/R apply to a Benched one too ("Apply Weakness and Resistance").
 		if marked == opp_active:
 			await gym1_hit_active(attacker, marked, is_opponent, 20)
 		else:
@@ -9292,7 +8753,6 @@ func execute_lightning_bolt(attacker: card_object, defender: card_object, is_opp
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Lightning Bolt - 10 active + 20 to marked")
 
 # SACRED WING (basep-52 Ho-oh): flip coin — heads 60 damage, tails 20 damage
 func execute_sacred_wing(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -9307,7 +8767,6 @@ func execute_sacred_wing(attacker: card_object, defender: card_object, is_oppone
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Sacred Wing - ", damage, " damage")
 
 # JUMP OVER (basep-51 Rapidash): choose a benched opponent Pokemon, flip coin, 20 damage on heads
 func execute_jump_over(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -9338,7 +8797,6 @@ func execute_jump_over(attacker: card_object, defender: card_object, is_opponent
 	else:
 		await main.show_message("TAILS! JUMP OVER MISSED!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Jump Over")
 
 ######################################################################################################################################################
 ############################################################## NEO1 (NEO GENESIS) EFFECTS #############################################################
@@ -9389,7 +8847,6 @@ func _register_neo1_attacks() -> void:
 			await main.show_message("TAILS! SUPER METRONOME FAILED!")
 			await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 			return
-		# OLD ISSUE 370: "choose an attack on 1 of your opponent's Pokémon" — only the Defending Pokémon was offered.
 		var sm_pool: Array = []
 		for p in main.card_ops.get_all_pokemon_in_play(not opp):
 			for x in p.metadata.get("attacks", []):
@@ -9431,7 +8888,7 @@ func _register_neo1_attacks() -> void:
 	# Electric Current: all versions (GYM1 Magneton, neo1 Flaaffy) do damage + move lightning to bench
 	_attack_dispatch["electric current"]   = func(atk, a, d, opp):
 		var b=parse_attack_base_damage(atk)
-		# OLD ISSUE 295: gym1-27 Lt. Surge's Electabuzz discards the Energy with no Bench — the neo1 version doesn't.
+		# Surge's Electabuzz discards the Energy with no Bench — the neo1 version doesn't.
 		if "discard that energy card" in atk.get("text","").to_lower():
 			await execute_electric_current(a, d, opp, b)
 		else:
@@ -9446,8 +8903,6 @@ func _register_neo1_attacks() -> void:
 	_attack_dispatch["fire wind"]          = func(atk, a, d, opp): var b=parse_attack_base_damage(atk); await execute_neo1_fire_wind(a, d, opp, b); await _attack_finish(true, b, atk, a.metadata.get("types",["Colorless"]), opp)
 	# Growl (Chikorita neo1-54): 0 damage, reduce incoming damage by 10 next turn
 	_attack_dispatch["growl"]             = func(atk, a, d, opp):
-		# AUDIT 2026-11-18 #3: basep-1 Pikachu's Growl reduces AFTER Weakness/Resistance (the Pounce/Snivel
-		# reduction, source-gated, ends when either is Benched); neo1 Chikorita's is before W/R.
 		if "after applying weakness and resistance" in str(atk.get("text", "")).to_lower():
 			if not await handle_attack_confusion(a, opp) and not await handle_attack_blind(a, opp):
 				a.damage_reduction_next_turn = 10
@@ -9467,7 +8922,6 @@ func execute_neo1_flower_dance(attacker: card_object, defender: card_object, is_
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var count = 0
-	# OLD ISSUE 318: "that YOU have in play" — the opponent's Bellossom used to count too.
 	for p in main.card_ops.get_all_pokemon_in_play(is_opponent):
 		if "Bellossom" in p.metadata.get("name", ""):
 			count += 1
@@ -9482,7 +8936,6 @@ func execute_neo1_flower_dance(attacker: card_object, defender: card_object, is_
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Flower Dance - ", count, " Bellossom, ", total, " damage")
 
 # RIPTIDE (neo1-5 Feraligatr): 10 + 10× water energy in discard, then shuffle water back
 func execute_neo1_riptide(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -9512,14 +8965,13 @@ func execute_neo1_riptide(attacker: card_object, defender: card_object, is_oppon
 		discard.erase(e)
 		e.current_location = "deck"
 		deck.append(e)
-		await main.card_ops.fly_card(e, "discard", "deck", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(e, "discard", "deck", is_opponent, -1, {})
 	if water_in_discard.size() > 0:
 		deck.shuffle()
 		main.update_discard_pile_display(is_opponent)
 		main.update_deck_icon(is_opponent)
 		await main.show_message("SHUFFLED " + str(water_in_discard.size()) + " WATER ENERGY BACK INTO DECK!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Riptide - ", count, " water energy, ", total, " damage")
 
 # FLAME WHEEL (neo1-18 Typhlosion): discard 3 Fire, 80 damage to active + 20 to each bench
 func execute_neo1_flame_wheel(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -9543,12 +8995,10 @@ func execute_neo1_flame_wheel(attacker: card_object, defender: card_object, is_o
 	# 20 to each bench on both sides
 	await main.show_message("FLAME WHEEL! 20 DAMAGE TO EACH BENCHED POKEMON!")
 	if main._should_bail(): return
-	# ISSUE #39: staggered "Mexican wave" across both benches.
 	await main.card_ops.apply_bench_damage_wave(main.player_bench.duplicate() + main.opponent_bench.duplicate(), 20)
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Flame Wheel")
 
 # ZZZAP (neo1-12 Pichu: Powers only; ecard3-27 Raichu: Powers AND Bodies): 20 to each qualifying
 # Pokemon in play, no W/R
@@ -9576,7 +9026,6 @@ func execute_neo1_zzzap(attacker: card_object, is_opponent: bool, include_bodies
 				has_power = true
 				break
 		if has_power:
-			# OLD ISSUE 318: real damage (Defender, bench protection, Agility...) — was a raw HP subtraction.
 			await gym1_hit_raw(p, 20, entry["opp"])
 			if main._should_bail(): return
 			hit_count += 1
@@ -9587,7 +9036,6 @@ func execute_neo1_zzzap(attacker: card_object, is_opponent: bool, include_bodies
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Zzzap - hit ", hit_count, " pokemon")
 
 # EARTHQUAKE (neo1-45 Quagsire): 60 to active + 10 to each own bench
 func execute_neo1_earthquake(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -9599,12 +9047,10 @@ func execute_neo1_earthquake(attacker: card_object, defender: card_object, is_op
 	if own_bench.size() > 0:
 		await main.show_message("EARTHQUAKE! 10 DAMAGE TO EACH OF YOUR OWN BENCHED POKEMON!")
 		if main._should_bail(): return
-		# ISSUE #39: staggered "Mexican wave" of labels even though it's a single side's bench.
 		await main.card_ops.apply_bench_damage_wave(own_bench.duplicate(), 10)
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Earthquake")
 
 # JAW CLAMP (neo1-31 Croconaw): 30 damage + target can't retreat next turn
 func execute_neo1_jaw_clamp(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -9622,7 +9068,6 @@ func execute_neo1_jaw_clamp(attacker: card_object, defender: card_object, is_opp
 			main.opponent_retreat_disabled = true
 		await main.show_message("JAW CLAMP! " + defender.metadata.get("name","").to_upper() + " CAN'T RETREAT NEXT TURN!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Jaw Clamp")
 
 # CHAR (neo1-47 Quilava): damage + place Char counter; owner flips each turn — tails = 20 damage
 func execute_neo1_char(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -9647,7 +9092,6 @@ func execute_neo1_char(attacker: card_object, defender: card_object, is_opponent
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Char")
 
 # ENDURE (neo1-43 Phanpy): flip — heads: if KO'd by attack next turn, survive with 10 HP
 func execute_neo1_endure(attacker: card_object, is_opponent: bool) -> void:
@@ -9662,7 +9106,6 @@ func execute_neo1_endure(attacker: card_object, is_opponent: bool) -> void:
 	else:
 		await main.show_message("TAILS! ENDURE FAILED!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Endure")
 
 # EEEEEEEK (neo1-20 Cleffa): shuffle hand into deck, draw 7
 func execute_neo1_eeeeeeek(attacker: card_object, is_opponent: bool, draw_n: int = 7) -> void:
@@ -9670,14 +9113,13 @@ func execute_neo1_eeeeeeek(attacker: card_object, is_opponent: bool, draw_n: int
 	if await handle_attack_blind(attacker, is_opponent): return
 	var hand = main.opponent_hand if is_opponent else main.player_hand
 	var deck = main.opponent_deck if is_opponent else main.player_deck
-	await main.card_ops.shuffle_hand_into_deck(is_opponent)   # AUDIT 2026-11-17: flight
+	await main.card_ops.shuffle_hand_into_deck(is_opponent)
 	if main._should_bail(): return
-	await main.show_message("EEEEEEEK! SHUFFLED HAND AND DRAWING " + str(draw_n) + "!")   # OLD ISSUE 325: ex10 Cleffa = 6
+	await main.show_message("EEEEEEEK! SHUFFLED HAND AND DRAWING " + str(draw_n) + "!")
 	if main._should_bail(): return
 	await main.card_ops.draw_n(is_opponent, draw_n)
 	if main._should_bail(): return
 	main.refresh_hand_display(is_opponent)
-	print("ATTACK EXECUTED: Eeeeeeek")
 
 # PILFER (neo1-26 Aipom): shuffle self+attached into deck, flip — heads: shuffle 1 from own discard into deck
 func execute_neo1_pilfer(attacker: card_object, is_opponent: bool) -> void:
@@ -9688,25 +9130,24 @@ func execute_neo1_pilfer(attacker: card_object, is_opponent: bool) -> void:
 	var discard = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	# Shuffle Aipom + attached into deck
 	for e in attacker.attached_energies.duplicate():
-		var _fr1: Dictionary = main.card_ops.capture_rect(e, "attached", is_opponent)   # AUDIT 2026-11-17: flight
+		var _fr1: Dictionary = main.card_ops.capture_rect(e, "attached", is_opponent)
 		attacker.attached_energies.erase(e)
 		e.current_location = "deck"
 		deck.append(e)
-		await main.card_ops.fly_card(e, "attached", "deck", is_opponent, -1, _fr1)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(e, "attached", "deck", is_opponent, -1, _fr1)
 	for pre in attacker.attached_pre_evolutions.duplicate():
-		var _fr2: Dictionary = main.card_ops.capture_rect(pre, "attached", is_opponent)   # AUDIT 2026-11-17: flight
+		var _fr2: Dictionary = main.card_ops.capture_rect(pre, "attached", is_opponent)
 		attacker.attached_pre_evolutions.erase(pre)
 		pre.current_location = "deck"
-		main.card_ops.reset_returned_pokemon(pre, is_opponent)   # AUDIT 2026-11-24: leaves play as a fresh card
+		main.card_ops.reset_returned_pokemon(pre, is_opponent)
 		deck.append(pre)
-		await main.card_ops.fly_card(pre, "attached", "deck", is_opponent, -1, _fr2)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(pre, "attached", "deck", is_opponent, -1, _fr2)
 	var bench = main.opponent_bench if is_opponent else main.player_bench
 	var is_active = (attacker == (main.opponent_active_pokemon if is_opponent else main.player_active_pokemon))
 	attacker.current_location = "deck"
-	# AUDIT 2026-11-24: ISSUE #404/#301 rule - shuffled back with its damage, a deck search could bench it hurt.
 	main.card_ops.reset_returned_pokemon(attacker, is_opponent)
 	deck.append(attacker)
-	main.card_ops.fly_card(attacker, "play", "deck", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+	main.card_ops.fly_card(attacker, "play", "deck", is_opponent, -1, {})
 	if is_active:
 		if is_opponent: main.opponent_active_pokemon = null
 		else: main.player_active_pokemon = null
@@ -9722,12 +9163,12 @@ func execute_neo1_pilfer(attacker: card_object, is_opponent: bool) -> void:
 	if main._should_bail(): return
 	if coin and discard.size() > 0:
 		if is_opponent:
-			var picked = main.cpu_ai.cpu_pick_best_keep(discard)   # OLD ISSUE 318: was a random card
+			var picked = main.cpu_ai.cpu_pick_best_keep(discard)
 			if picked == null: picked = discard[0]
 			discard.erase(picked)
 			picked.current_location = "deck"
 			deck.append(picked)
-			await main.card_ops.fly_card(picked, "discard", "deck", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(picked, "discard", "deck", is_opponent, -1, {})
 			deck.shuffle()
 		else:
 			var picked = await main.card_ops.prompt_select_card(discard, "PILFER: CHOOSE CARD", "Choose 1 card from your discard to shuffle into your deck", "SELECT", false)
@@ -9736,7 +9177,7 @@ func execute_neo1_pilfer(attacker: card_object, is_opponent: bool) -> void:
 				discard.erase(picked)
 				picked.current_location = "deck"
 				deck.append(picked)
-				await main.card_ops.fly_card(picked, "discard", "deck", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+				await main.card_ops.fly_card(picked, "discard", "deck", is_opponent, -1, {})
 				deck.shuffle()
 		main.update_discard_pile_display(is_opponent)
 		main.update_deck_icon(is_opponent)
@@ -9747,7 +9188,6 @@ func execute_neo1_pilfer(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 	if is_active:
 		await main.handle_post_knockout(is_opponent)
-	print("ATTACK EXECUTED: Pilfer")
 
 # SQUAREDANCE (neo1-30 Clefairy): flip per pokemon in play; for each heads, search deck for a basic Energy → hand
 func execute_neo1_squaredance(attacker: card_object, is_opponent: bool) -> void:
@@ -9793,8 +9233,8 @@ func execute_neo1_squaredance(attacker: card_object, is_opponent: bool) -> void:
 		deck.erase(pick)
 		pick.current_location = "hand"
 		hand.append(pick)
-		await main.card_ops.fly_card(pick, "deck", "hand", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
-		await main.card_ops.reveal_searched_cards([pick], is_opponent)   # ISSUE #314: show it if the text says so
+		await main.card_ops.fly_card(pick, "deck", "hand", is_opponent, -1, {})
+		await main.card_ops.reveal_searched_cards([pick], is_opponent)
 		if main._should_bail(): return
 		found += 1
 	deck.shuffle()
@@ -9802,7 +9242,6 @@ func execute_neo1_squaredance(attacker: card_object, is_opponent: bool) -> void:
 	main.refresh_hand_display(is_opponent)
 	await main.show_message("SQUAREDANCE: FOUND " + str(found) + " BASIC ENERGY!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Squaredance — ", found, " energy found")
 
 # SPIDER WEB (neo1-27 Ariados): flip — heads: defending can't retreat
 func execute_neo1_spider_web(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -9816,25 +9255,21 @@ func execute_neo1_spider_web(attacker: card_object, defender: card_object, is_op
 		var coin = await main.flip_coin(false, is_opponent)
 		if main._should_bail(): return
 		if coin and not is_protected_from_effects(defender):
-			# OLD ISSUE 316: "can't retreat (Benching or evolving that Pokémon ends this effect)" — no turn limit.
 			defender.set_effect("retreat_locked", "until_benched", -1)
 			await main.show_message("HEADS! " + defender.metadata.get("name","").to_upper() + " IS CAUGHT IN A SPIDER WEB AND CAN'T RETREAT!")
 			if main._should_bail(): return
 		elif not coin:
 			await main.show_message("TAILS! SPIDER WEB FAILED!")
 			if main._should_bail(): return
-	print("ATTACK EXECUTED: Spider Web")
 
 # MEAN LOOK (neo1-24 Murkrow): defending can't retreat while Murkrow is active
 func execute_neo1_mean_look(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	if defender != null and not is_protected_from_effects(defender):
-		# OLD ISSUE 316: "can't retreat as long as Murkrow remains your Active Pokémon" — tied to this Murkrow.
 		defender.set_effect("retreat_locked", "until_benched", attacker.get_instance_id())
 		await main.show_message("MEAN LOOK! " + defender.metadata.get("name","").to_upper() + " CAN'T RETREAT WHILE " + attacker.metadata.get("name","").to_upper() + " IS ACTIVE!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Mean Look")
 
 # STATIC ELECTRICITY (neo1-65 Mareep): search deck for 1 Lightning Energy per Mareep in play
 func execute_neo1_static_electricity(attacker: card_object, is_opponent: bool) -> void:
@@ -9872,7 +9307,7 @@ func execute_neo1_static_electricity(attacker: card_object, is_opponent: bool) -
 			deck.erase(e)
 			e.current_location = "attached"
 			attacker.attached_energies.append(e)
-			await main.card_ops.fly_attach(e, "deck", {})   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_attach(e, "deck", {})
 			if main._should_bail(): return
 			main.play_energy_attach_sfx()
 	else:
@@ -9882,7 +9317,7 @@ func execute_neo1_static_electricity(attacker: card_object, is_opponent: bool) -
 			deck.erase(pick)
 			pick.current_location = "attached"
 			attacker.attached_energies.append(pick)
-			await main.card_ops.fly_attach(pick, "deck", {})   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_attach(pick, "deck", {})
 			if main._should_bail(): return
 			main.play_energy_attach_sfx()
 	deck.shuffle()
@@ -9890,7 +9325,6 @@ func execute_neo1_static_electricity(attacker: card_object, is_opponent: bool) -
 	main.update_deck_icon(is_opponent)
 	await main.show_message("ATTACHED " + str(min(picks, attacker.attached_energies.size())) + " LIGHTNING ENERGY TO MAREEP!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Static Electricity")
 
 # SPUTTER (neo1-23 Magby): stop all Pokemon Powers until end of next turn
 func execute_neo1_sputter(attacker: card_object, is_opponent: bool) -> void:
@@ -9898,8 +9332,6 @@ func execute_neo1_sputter(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_blind(attacker, is_opponent): return
 	await gym1_hit_active(attacker, main.player_active_pokemon if is_opponent else main.opponent_active_pokemon, is_opponent, 10)
 	if main._should_bail(): return
-	# OLD ISSUE 318: "until the end of YOUR next turn" — the lock had no owner and no end turn, so it lifted at
-	# whichever side's turn end the previous Goop Gas owner implied.
 	main.goop_gas_active = true
 	main.goop_gas_owner_is_opponent = is_opponent
 	main.goop_gas_expire_turn = main.turn_number + 2
@@ -9932,7 +9364,6 @@ func execute_neo1_poison_bite(attacker: card_object, defender: card_object, is_o
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Poison Bite")
 
 # BATON PASS (neo1-39 Ledian): remove all Grass energy from Ledian, attach to bench Grass pokemon, switch
 func execute_neo1_baton_pass(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -9952,7 +9383,6 @@ func execute_neo1_baton_pass(attacker: card_object, defender: card_object, is_op
 		await main.show_message(attacker.metadata.get("name","").to_upper() + " IS HELD IN PLACE — IT CAN'T SWITCH!")
 		return
 	if is_opponent:
-		# OLD ISSUE 318: the Grass Pokémon that becomes the best Active with those Energy (was the first one)
 		target = main.cpu_ai.cpu_pick_benefit_recipient(grass_bench, "energy")
 		if target == null: target = grass_bench[0]
 	else:
@@ -9966,7 +9396,7 @@ func execute_neo1_baton_pass(attacker: card_object, defender: card_object, is_op
 	# Move all Grass energies from Ledian to target
 	var grass_e: Array = attacker.attached_energies.filter(func(e): return "Grass" in main.get_energy_provided_by_card(e))
 	for e in grass_e:
-		var bp_r: Dictionary = main.card_ops.capture_rect(e, "attached", is_opponent)   # AUDIT 2026-11-18 #132: flight
+		var bp_r: Dictionary = main.card_ops.capture_rect(e, "attached", is_opponent)
 		attacker.attached_energies.erase(e)
 		target.attached_energies.append(e)
 		await main.card_ops.fly_attach(e, "attached", bp_r)
@@ -9975,10 +9405,8 @@ func execute_neo1_baton_pass(attacker: card_object, defender: card_object, is_op
 	main.display_active_pokemon_energies(is_opponent)
 	await main.show_message("BATON PASS! MOVED " + str(grass_e.size()) + " GRASS ENERGY TO " + target.metadata.get("name","").to_upper() + "!")
 	if main._should_bail(): return
-	# Switch Ledian out, target in - AUDIT 2026-11-17: the shared switch animation (swap, clear conditions, redraw).
 	await main.animate_retreat(attacker, target, [], is_opponent, true)
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Baton Pass")
 
 # SWEET NECTAR (neo1-3 Bellossom): flip — heads: remove all damage from 1 of your pokemon
 func execute_neo1_sweet_nectar(attacker: card_object, is_opponent: bool) -> void:
@@ -10011,12 +9439,10 @@ func execute_neo1_sweet_nectar(attacker: card_object, is_opponent: bool) -> void
 			if main._should_bail(): return
 	if target == null:
 		return
-	# ISSUE #23a: play the healing animation (floating +HP + circles one at a time)
 	await main.card_ops.heal_pokemon(target, target.get_max_hp() - target.current_hp, is_opponent)
 	if main._should_bail(): return
 	await main.show_message("HEADS! " + target.metadata.get("name","").to_upper() + " WAS FULLY HEALED!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Sweet Nectar - fully healed ", target.metadata.get("name",""))
 
 # MILK DRINK (neo1-41 Miltank): flip 2 coins, remove 2 damage counters × heads
 func execute_neo1_milk_drink(attacker: card_object, is_opponent: bool) -> void:
@@ -10041,7 +9467,6 @@ func execute_neo1_milk_drink(attacker: card_object, is_opponent: bool) -> void:
 	else:
 		await main.show_message("TAILS! MILK DRINK FAILED!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Milk Drink - healed ", heal_amount)
 
 # RAGING CHARGE (neo1-37 Granbull): 10 + 10×own damage counters + 20 to self
 func execute_neo1_raging_charge(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -10064,7 +9489,6 @@ func execute_neo1_raging_charge(attacker: card_object, defender: card_object, is
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Raging Charge")
 
 # POLLEN SHIELD (neo1-28 Bayleef): 30, then self immune to status next turn
 func execute_neo1_pollen_shield(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -10074,8 +9498,6 @@ func execute_neo1_pollen_shield(attacker: card_object, defender: card_object, is
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	# OLD ISSUE 318: the immunity was never applied (only a message). card_ops.apply_status honours it; it
-	# expires when the opponent's next turn ends.
 	attacker.set_effect("status_immune", "end_of_opponent_turn")
 	main.update_status_icons(attacker, is_opponent)
 	await main.show_message("POLLEN SHIELD! " + attacker.metadata.get("name","").to_upper() + " CAN'T BE AFFECTED BY SPECIAL CONDITIONS NEXT TURN!")
@@ -10098,7 +9520,6 @@ func execute_neo1_sticky_nectar(attacker: card_object, defender: card_object, is
 		else: main.opponent_retreat_disabled = true
 		await main.show_message("HEADS! " + str(total) + " DAMAGE AND TARGET CAN'T RETREAT NEXT TURN!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Sticky Nectar")
 
 # DUAL KICK (neo1-25 Sneasel Beat Up): flip per pokemon in play, 20 per heads
 func execute_neo1_dual_kick(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -10123,7 +9544,6 @@ func execute_neo1_dual_kick(attacker: card_object, defender: card_object, is_opp
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Beat Up")
 
 # SCREECH (neo1-31/69): set screech_damage_bonus on defender — +20 to next attack received
 func execute_neo1_screech(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -10136,10 +9556,9 @@ func execute_neo1_screech(attacker: card_object, defender: card_object, is_oppon
 		if main._should_bail(): return
 	if _ko_alive(defender) and not is_protected_from_effects(defender):
 		defender.screech_damage_bonus = 20
-		defender.screech_set_turn = main.turn_number   # OLD ISSUE 316: lasts until the end of the attacker's next turn
+		defender.screech_set_turn = main.turn_number
 		await main.show_message("SCREECH! NEXT ATTACK AGAINST " + defender.metadata.get("name","").to_upper() + " DOES 20 MORE DAMAGE!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Screech")
 
 # LEECH SEED (neo1-7 Jumpluff): 20 damage, if damage dealt remove 1 counter from self
 func execute_neo1_leech_seed(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -10153,13 +9572,10 @@ func execute_neo1_leech_seed(attacker: card_object, defender: card_object, is_op
 		final_d = main.apply_defender_no_damage_shield(defender, final_d, not is_opponent)
 		await main.display_and_apply_attack_damage(attacker, defender, final_d, result["modifiers"], is_opponent, base_damage)
 		if main._should_bail(): return
-	# OLD ISSUE 312: "Unless ALL damage from this attack is prevented" — judged on damage actually done
 	final_d = attack_damage_dealt_so_far() - ls_before
-	# ISSUE #586: heal FIRST, straight after the hit - before the Knock Out (it used to wait for the KO sequence).
 	# MATCH EFFECTS: no_healing / healing_multiplier gate
 	var rule_heal = main.match_effects.modify_heal_amount(10, is_opponent)
 	if rule_heal > 0 and final_d > 0 and attacker.current_hp < attacker.get_max_hp():
-		print("ISSUE #586 FIX ACTIVE: Leech Seed (Jumpluff) heals before the Knock Out")
 		var actual_heal = min(rule_heal, attacker.get_max_hp() - attacker.current_hp)
 		attacker.current_hp = min(attacker.get_max_hp(), attacker.current_hp + rule_heal)
 		main.display_hp_circles_above_align(attacker, is_opponent)
@@ -10168,7 +9584,6 @@ func execute_neo1_leech_seed(attacker: card_object, defender: card_object, is_op
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Leech Seed")
 
 # FREEZE (neo1-44 Piloswine): 10 damage, flip — heads: defending can't attack next turn
 func execute_neo1_freeze(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -10182,8 +9597,6 @@ func execute_neo1_freeze(attacker: card_object, defender: card_object, is_oppone
 		var coin = await main.flip_coin(false, is_opponent)
 		if main._should_bail(): return
 		if coin and not is_protected_from_effects(defender):
-			# OLD ISSUE 316: "can't attack (Benching or evolving the Defending Pokémon ends this effect)" — any
-			# target and no turn limit. It used to be a one-turn Leer that only stopped attacks on Piloswine.
 			defender.set_effect("cant_attack_until_benched", "until_benched")
 			main.update_status_icons(defender, not is_opponent)
 			await main.show_message("HEADS! " + defender.metadata.get("name","").to_upper() + " IS FROZEN AND CAN'T ATTACK!")
@@ -10191,7 +9604,6 @@ func execute_neo1_freeze(attacker: card_object, defender: card_object, is_oppone
 		else:
 			await main.show_message("TAILS! FREEZE FAILED!")
 			if main._should_bail(): return
-	print("ATTACK EXECUTED: Freeze")
 
 # STRANGE POWDER (neo1-36 Gloom): flip — heads: confused, tails: asleep
 func execute_neo1_strange_powder(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -10204,11 +9616,9 @@ func execute_neo1_strange_powder(attacker: card_object, defender: card_object, i
 	if _ko_alive(defender):
 		var coin = await main.flip_coin(false, is_opponent)
 		if main._should_bail(): return
-		# OLD ISSUE 312: via apply_status_effect (Agility, Transparency, Thick Skinned, Mirror Move record)
 		var sp_status = "Confused" if coin else "Asleep"
 		await main.apply_status_effect({"type": "status", "target": "defender", "status": sp_status, "flip": "none"}, attacker, defender, is_opponent)
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Strange Powder")
 
 # BLIZZARD (neo1-44 Piloswine): 30 + heads: 10 to each opponent bench, tails: 10 to each own bench
 func execute_neo1_blizzard(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -10233,7 +9643,6 @@ func execute_neo1_blizzard(attacker: card_object, defender: card_object, is_oppo
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Blizzard (Piloswine)")
 
 # ELEMENTAL BLAST (neo1-9 Lugia): 90 — discard 1 Fire, 1 Water, 1 Lightning energy
 func execute_neo1_elemental_blast(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -10250,8 +9659,7 @@ func execute_neo1_elemental_blast(attacker: card_object, defender: card_object, 
 		if not is_opponent: await main.show_message("ELEMENTAL BLAST REQUIRES FIRE, WATER, AND LIGHTNING ENERGY!")
 		if main._should_bail(): return
 		return
-	# OLD ISSUE 368: a Rainbow / Multi Energy could be any of the three — the owner picks the card for each type in turn.
-	var eb_used: Array = await pick_energy_per_type(attacker, ["Fire", "Water", "Lightning"], is_opponent, "ELEMENTAL BLAST: DISCARD A FIRE, A WATER AND A LIGHTNING ENERGY")   # AUDIT 2026-11-17: one screen for every type (was one prompt per type)
+	var eb_used: Array = await pick_energy_per_type(attacker, ["Fire", "Water", "Lightning"], is_opponent, "ELEMENTAL BLAST: DISCARD A FIRE, A WATER AND A LIGHTNING ENERGY")
 	if main._should_bail(): return
 	for e in eb_used:
 		main.card_ops.discard_energy_from_pokemon(e, is_opponent)
@@ -10263,7 +9671,6 @@ func execute_neo1_elemental_blast(attacker: card_object, defender: card_object, 
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Elemental Blast")
 
 # CHOMP (neo1-4 Feraligatr): 50 + flip × damage_counters × 10
 func execute_neo1_chomp(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -10283,7 +9690,6 @@ func execute_neo1_chomp(attacker: card_object, defender: card_object, is_opponen
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Chomp - ", heads, " heads, ", total, " damage")
 
 # ELECTRIC CURRENT (neo1-34 Flaaffy): 20 damage + move 1 Lightning from Flaaffy to a benched pokemon
 func execute_neo1_electric_current(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -10318,16 +9724,15 @@ func execute_neo1_electric_current(attacker: card_object, defender: card_object,
 			if main._should_bail(): return
 	if target == null:
 		return
-	var _emr_10193: Dictionary = main.card_ops.capture_rect(lightning_e, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+	var _emr_10193: Dictionary = main.card_ops.capture_rect(lightning_e, "attached", false)
 	attacker.attached_energies.erase(lightning_e)
 	target.attached_energies.append(lightning_e)
-	await main.card_ops.fly_attach(lightning_e, "attached", _emr_10193)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+	await main.card_ops.fly_attach(lightning_e, "attached", _emr_10193)
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	main.display_active_pokemon_energies(is_opponent)
 	await main.show_message("ELECTRIC CURRENT! LIGHTNING ENERGY MOVED TO " + target.metadata.get("name","").to_upper() + "!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Electric Current (Flaaffy neo1)")
 
 # MEGAHORN (neo1-6 Heracross): flip — heads: 60 damage (120 if Final Blow is active and HP ≤ 20)
 func execute_neo1_megahorn(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -10350,7 +9755,6 @@ func execute_neo1_megahorn(attacker: card_object, defender: card_object, is_oppo
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Megahorn - ", base_damage, " damage")
 
 # FLOODLIGHT (neo1-38 Lanturn): 20 damage + Hydroelectric Power bonus; flip — heads: Paralyzed
 func execute_neo1_floodlight(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -10379,7 +9783,6 @@ func execute_neo1_floodlight(attacker: card_object, defender: card_object, is_op
 		else:
 			await main.show_message("TAILS! FLOODLIGHT DIDN'T PARALYZE!")
 			if main._should_bail(): return
-	print("ATTACK EXECUTED: Floodlight - ", total, " damage")
 
 # BIRTHDAY SURPRISE (basep-24 _____'s Pikachu): birthday challenge always treated as denied — always 30 damage
 func execute_birthday_surprise(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -10391,15 +9794,12 @@ func execute_birthday_surprise(attacker: card_object, defender: card_object, is_
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Birthday Surprise — 30 damage")
 
 # FIN SLAP (neo1-62 Horsea): 20 damage; +10 if Horsea was damaged during opponent's last turn
 func execute_neo1_fin_slap(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 318: "If an attack damaged Horsea during your opponent's last turn" — read the per-attack record
-	# (aimed at THIS Horsea, last turn, damage landed). The side-level last_attack counted any hit on any
-	# Pokémon, however long ago.
+	# The side-level last_attack counted any hit on any Pokémon, however long ago.
 	var rec: Dictionary = main.mirror_record_on_opponent if is_opponent else main.mirror_record_on_player
 	var was_damaged = not rec.is_empty() and rec.get("defender_id", -1) == attacker.get_instance_id() \
 		and int(rec.get("turn", -99)) == main.turn_number - 1 and int(rec.get("damage", 0)) > 0
@@ -10419,7 +9819,6 @@ func execute_neo1_scary_face(attacker: card_object, defender: card_object, is_op
 	var coin = await main.flip_coin(false, is_opponent)
 	if main._should_bail(): return
 	if coin and defender != null and not is_protected_from_effects(defender):
-		# OLD ISSUE 316: "can't attack or retreat" — any attack, not just one aimed at this Pokémon (Leer-style).
 		defender.set_effect("cant_attack_next_turn", "end_of_own_turn", {})
 		if is_opponent:
 			main.player_retreat_disabled = true
@@ -10431,7 +9830,6 @@ func execute_neo1_scary_face(attacker: card_object, defender: card_object, is_op
 	elif not coin:
 		await main.show_message("TAILS! SCARY FACE HAD NO EFFECT!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Scary Face")
 
 # SWEEP AWAY (neo1-32 Croconaw): 50 damage + discard top 3 cards from attacker's own deck
 func execute_neo1_sweep_away(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -10447,17 +9845,16 @@ func execute_neo1_sweep_away(attacker: card_object, defender: card_object, is_op
 	for _i in range(3):
 		if own_deck.is_empty():
 			break
-		var top = own_deck.pop_front()   # OLD ISSUE 318: the top of the deck is index 0 (it milled the bottom)
+		var top = own_deck.pop_front()
 		top.current_location = "discard"
 		own_discard.append(top)
-		await main.card_ops.fly_card(top, "deck", "discard", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(top, "deck", "discard", is_opponent, -1, {})
 		count += 1
 	if count > 0:
 		main.update_discard_pile_display(is_opponent)
 		main.update_deck_icon(is_opponent)
 		await main.show_message("SWEEP AWAY! DISCARDED TOP " + str(count) + " CARDS FROM OWN DECK!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Sweep Away — ", base_damage, " damage, milled ", count, " own cards")
 
 # FIRE WIND (neo1-46 Quilava): 20 to active + flip 2 coins, 10×heads to a chosen opposing bench Pokemon (no W/R)
 func execute_neo1_fire_wind(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -10469,7 +9866,6 @@ func execute_neo1_fire_wind(attacker: card_object, defender: card_object, is_opp
 	if opp_bench.is_empty():
 		await main.check_all_knockouts()
 		if main._should_bail(): return
-		print("ATTACK EXECUTED: Fire Wind — ", base_damage, " damage, no bench targets")
 		return
 	var target: card_object = null
 	if is_opponent:
@@ -10481,7 +9877,7 @@ func execute_neo1_fire_wind(attacker: card_object, defender: card_object, is_opp
 		await main.check_all_knockouts()
 		return
 	var heads = 0
-	var _flips10466: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
+	var _flips10466: Array = await main.flip_coins_batch(2, is_opponent)
 	for _i in range(2):
 		if _flips10466[_i]:
 			heads += 1
@@ -10493,14 +9889,12 @@ func execute_neo1_fire_wind(attacker: card_object, defender: card_object, is_opp
 		await main.card_ops.apply_bench_damage(target, bench_damage, not is_opponent)
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Fire Wind — ", base_damage, " active, ", bench_damage, " bench")
 
 # GROWL (Chikorita neo1-54): reduce all damage done to Chikorita by 10 next turn
 func execute_neo1_growl(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 317: only damage from THE DEFENDING POKÉMON, reduced BEFORE Weakness/Resistance; ends if either
-	# Pokémon is Benched. (Was a flat after-W/R cut against any attacker.)
+	# (Was a flat after-W/R cut against any attacker.)
 	attacker.set_effect("neo_growl", "end_of_opponent_turn", {"source": defender.get_instance_id() if defender != null else -1, "amount": 10})
 	main.update_status_icons(attacker, is_opponent)
 	await main.show_message(attacker.metadata.get("name","").to_upper() + " GROWLED! DAMAGE FROM " + (defender.metadata.get("name","").to_upper() if defender != null else "IT") + " IS REDUCED BY 10 NEXT TURN!")
@@ -10518,7 +9912,6 @@ func execute_neo1_steel_wing(attacker: card_object, defender: card_object, is_op
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	# OLD ISSUE 325: ex10 Scizor ex / ex11 Skarmory have no coin flip.
 	var coin = true
 	if needs_flip:
 		await main.show_message("STEEL WING! FLIPPING COIN FOR DEFENSE...")
@@ -10531,7 +9924,6 @@ func execute_neo1_steel_wing(attacker: card_object, defender: card_object, is_op
 	else:
 		await main.show_message("TAILS! NO REDUCTION.")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Steel Wing — ", base_damage, " damage, heads=", coin)
 
 # SWEET SCENT (Bayleef neo1-29): flip — heads: remove 2 damage counters from one of YOUR Pokémon
 #                                         tails: remove 2 damage counters from one of OPPONENT's Pokémon
@@ -10540,9 +9932,8 @@ func execute_neo1_sweet_scent(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_blind(attacker, is_opponent): return
 	var coin = await main.flip_coin(false, is_opponent)
 	if main._should_bail(): return
-	# OLD ISSUE 318: heads = one of YOUR Pokémon, tails = one of your OPPONENT's — relative to the attacker.
 	# It used absolute sides, so the CPU's heads healed the PLAYER and the player was prompted on the CPU's
-	# attack. The attacker chooses either way ("choose 1 of them").
+	# attack.
 	var heal_side_is_opp: bool = is_opponent if coin else not is_opponent
 	var candidates: Array = main.card_ops.get_all_pokemon_in_play(heal_side_is_opp).filter(func(p): return p.current_hp < p.get_max_hp())
 	if candidates.is_empty():
@@ -10632,8 +10023,6 @@ func _register_neo2_attacks() -> void:
 		var b = parse_attack_base_damage(atk)
 		var text = atk.get("text","").to_lower()
 		if "or this attack does nothing" in text:
-			# AUDIT 2026-11-18 #177: every Fire-providing card is a candidate; the owner picks (r4_pick_own_energy: the
-			# player chooses when they differ, the CPU throws its least useful one) - it took the first one found.
 			var fire_e: Array = a.attached_energies.filter(func(e): return "Fire" in main.get_energy_provided_by_card(e))
 			if fire_e.is_empty():
 				if not opp: await main.show_message(a.metadata.get("name","").to_upper() + "'S FLAMETHROWER FIZZLED — NO FIRE ENERGY TO DISCARD!")
@@ -10642,7 +10031,7 @@ func _register_neo2_attacks() -> void:
 			var ft_pick = await r4_pick_own_energy(a, fire_e, opp, "FLAMETHROWER: DISCARD A FIRE ENERGY")
 			if main._should_bail(): return
 			if ft_pick == null: ft_pick = fire_e[0]
-			await main.card_ops.discard_energy_animated(ft_pick, opp)   # ISSUE #401
+			await main.card_ops.discard_energy_animated(ft_pick, opp)
 			main.display_active_pokemon_energies(opp)
 			main.update_discard_pile_display(opp)
 		var result = main.calculate_final_damage(b, types, d, a)
@@ -10662,11 +10051,10 @@ func execute_neo2_lock_on(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	attacker.lock_on_active = true
-	attacker.boost_set_turn = main.turn_number   # OLD ISSUE 316: lasts through the owner's NEXT turn
+	attacker.boost_set_turn = main.turn_number
 	var name = attacker.metadata.get("name","").to_upper()
 	await main.show_message(name + " IS LOCKED ON! NEXT ELECTRIC BOLT CANNOT MISS!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Lock-on — Electric Bolt will auto-hit next turn")
 
 # ELECTRIC BOLT (neo2-7/26 Magnemite): flip 2 — both heads = 50 + Paralyzed; any tails = nothing (Lock-on overrides)
 func execute_neo2_electric_bolt(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -10674,7 +10062,7 @@ func execute_neo2_electric_bolt(attacker: card_object, defender: card_object, is
 	if await handle_attack_blind(attacker, is_opponent): return
 	var lock_on = attacker.lock_on_active
 	attacker.lock_on_active = false
-	var _flips10658: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
+	var _flips10658: Array = await main.flip_coins_batch(2, is_opponent)
 	if main._should_bail(): return
 	var coin1: bool = _flips10658[0]
 	var coin2: bool = _flips10658[1]
@@ -10696,16 +10084,14 @@ func execute_neo2_electric_bolt(attacker: card_object, defender: card_object, is
 		main.card_ops.apply_status(defender, "Paralyzed", not is_opponent)
 		await main.show_message("BOTH HEADS! " + defender.metadata.get("name","").to_upper() + " IS PARALYZED!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Electric Bolt — 50 damage + Paralyzed")
 
 # HYDROCUTTER (neo2-6/25 Kabutops): flip min(3, energy_count) coins, 40×heads
 func execute_neo2_hydrocutter(attacker: card_object, defender: card_object, is_opponent: bool, by_amount: bool = false) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 325: ex2 Kabutops ex counts the AMOUNT of Energy (Double Colorless = 2); neo2 counts cards.
 	var flip_count = min(3, r4_energy_amount(attacker) if by_amount else attacker.attached_energies.size())
 	var heads = 0
-	if flip_count > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+	if flip_count > 0:
 		heads += (await main.flip_coins_batch(flip_count, is_opponent)).count(true)
 	if main._should_bail(): return
 	var total = heads * 40
@@ -10720,7 +10106,6 @@ func execute_neo2_hydrocutter(attacker: card_object, defender: card_object, is_o
 			if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Hydrocutter — ", flip_count, " flips, ", total, " damage")
 
 # FALSE SWIPE (neo2-10/29 Scizor): damage = half defender's remaining HP, rounded down to nearest 10
 func execute_neo2_false_swipe(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -10728,8 +10113,7 @@ func execute_neo2_false_swipe(attacker: card_object, defender: card_object, is_o
 	if await handle_attack_blind(attacker, is_opponent): return
 	if defender == null:
 		return
-	# OLD ISSUE 318: half the remaining HP (rounded DOWN to 10) is the attack's base damage — Weakness,
-	# Resistance, PlusPower and Defender apply. It was a raw HP cut with a minimum of 10.
+	# It was a raw HP cut with a minimum of 10.
 	var half_hp = int(defender.current_hp / 2.0 / 10.0) * 10
 	await main.show_message("FALSE SWIPE! " + str(defender.current_hp) + " HP — HALF IS " + str(half_hp) + "!")
 	if main._should_bail(): return
@@ -10744,7 +10128,7 @@ func execute_neo2_double_claw(attacker: card_object, defender: card_object, is_o
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips10728: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
+	var _flips10728: Array = await main.flip_coins_batch(2, is_opponent)
 	for i in range(2):
 		if _flips10728[i]:
 			heads += 1
@@ -10761,7 +10145,6 @@ func execute_neo2_double_claw(attacker: card_object, defender: card_object, is_o
 			if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Double Claw — ", total, " damage")
 
 # CRUNCH (neo2-4/23 Houndoom): 30 damage + next attack on defending pokemon deals +20
 func execute_neo2_crunch(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -10777,10 +10160,9 @@ func execute_neo2_crunch(attacker: card_object, defender: card_object, is_oppone
 	if main._should_bail(): return
 	if _ko_alive(defender) and not is_protected_from_effects(defender):
 		defender.screech_damage_bonus = 20
-		defender.screech_set_turn = main.turn_number   # OLD ISSUE 316: until the end of the attacker's next turn
+		defender.screech_set_turn = main.turn_number
 		await main.show_message("CRUNCH! NEXT ATTACK ON " + defender.metadata.get("name","").to_upper() + " DEALS +20!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Crunch — ", base_damage, " damage + crunch bonus")
 
 # COLLECT FIRE (neo2-5/24 Houndour): 20 damage + attach 1 Fire Energy from discard to self
 func execute_neo2_collect_fire(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -10794,7 +10176,7 @@ func execute_neo2_collect_fire(attacker: card_object, defender: card_object, is_
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	if not _ko_alive(attacker): return   # 2026-11-21: a counter-attack (Fire Wall, Crosscounter) KO'd the attacker - never attach to a discarded card
+	if not _ko_alive(attacker): return
 	var discard = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	var fire_e: card_object = null
 	for c in discard:
@@ -10807,7 +10189,7 @@ func execute_neo2_collect_fire(attacker: card_object, defender: card_object, is_
 		return
 	discard.erase(fire_e)
 	attacker.attached_energies.append(fire_e)
-	await main.card_ops.fly_attach(fire_e, "discard", {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_attach(fire_e, "discard", {})
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	fire_e.current_location = "active" if attacker.current_location == "active" else "bench"
@@ -10815,7 +10197,6 @@ func execute_neo2_collect_fire(attacker: card_object, defender: card_object, is_
 	main.display_active_pokemon_energies(is_opponent)
 	await main.show_message("COLLECT FIRE! ATTACHED FIRE ENERGY FROM DISCARD!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Collect Fire — ", base_damage, " damage + Fire Energy attached")
 
 # TRIPLE POISON (neo2-18 Beedrill): 10 damage + flip — heads: Poisoned with 3 damage counters per turn
 func execute_neo2_triple_poison(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int = 10) -> void:
@@ -10829,7 +10210,6 @@ func execute_neo2_triple_poison(attacker: card_object, defender: card_object, is
 		var coin = await main.flip_coin(false, is_opponent)
 		if main._should_bail(): return
 		if coin:
-			# OLD ISSUE 318: through the status gate (protection / immunities), then 3 counters per check-up.
 			main.card_ops.apply_status(defender, "Poisoned", not is_opponent)
 			if defender.is_poisoned:
 				defender.poison_damage = 30
@@ -10839,7 +10219,6 @@ func execute_neo2_triple_poison(attacker: card_object, defender: card_object, is
 		else:
 			await main.show_message("TAILS! NO TRIPLE POISON!")
 			if main._should_bail(): return
-	print("ATTACK EXECUTED: Triple Poison")
 
 # MAGIC DUST (neo2-19 Butterfree): 20 damage + flip — if heads, player chooses: Asleep/Confused/Paralyzed/Poisoned
 func execute_neo2_magic_dust(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -10858,7 +10237,6 @@ func execute_neo2_magic_dust(attacker: card_object, defender: card_object, is_op
 		if main._should_bail(): return
 		return
 	var allowed = ["Asleep", "Confused", "Paralyzed", "Poisoned"]
-	# OLD ISSUE 318: the CPU's pick was random; it now takes the condition that hurts most right now.
 	var chosen_status = await choose_special_condition(is_opponent, "MAGIC DUST!", r3_cpu_best_condition(defender, allowed), allowed)
 	if main._should_bail(): return
 	main.card_ops.apply_status(defender, chosen_status, not is_opponent)
@@ -10885,8 +10263,7 @@ func execute_neo2_hyper_reverse(attacker: card_object, defender: card_object, is
 		fd = main.apply_defender_no_damage_shield(defender, fd, not is_opponent)
 		await main.display_and_apply_attack_damage(attacker, defender, fd, result["modifiers"], is_opponent, base)
 		if main._should_bail(): return
-	fd = attack_damage_dealt_so_far() - hr_before   # OLD ISSUE 318: heal by the damage actually done
-	# ISSUE #586 (sibling): the heal comes straight after the hit, BEFORE the Knock Out.
+	fd = attack_damage_dealt_so_far() - hr_before
 	if fd > 0:
 		await main.card_ops.heal_pokemon(attacker, fd, is_opponent)
 		if main._should_bail(): return
@@ -10894,7 +10271,6 @@ func execute_neo2_hyper_reverse(attacker: card_object, defender: card_object, is
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Hyper Reverse — ", fd, " damage/heal")
 
 # TRAMPLE (neo2-12/31 Tyranitar: 50+30; ecard3-24 Piloswine: 40+20): base damage to active + flip
 # for each benched pokemon on both sides, per_bench each on heads
@@ -10925,7 +10301,6 @@ func execute_neo2_trample(attacker: card_object, defender: card_object, is_oppon
 			await main.card_ops.apply_bench_damage(bp, per_bench, bench_owner_is_opp)
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Trample")
 
 # SKETCH (neo2-11/30 Smeargle): copy and execute the attack the defending pokemon used last turn
 func execute_neo2_sketch(attacker: card_object, defender: card_object, is_opponent: bool, source_attack: Dictionary) -> void:
@@ -10933,9 +10308,6 @@ func execute_neo2_sketch(attacker: card_object, defender: card_object, is_oppone
 	if await handle_attack_confusion(attacker, is_opponent) or await handle_attack_blind(attacker, is_opponent):
 		await _attack_finish(false, 0, source_attack, types, is_opponent)
 		return
-	# OLD ISSUE 318: "If the Defending Pokémon attacked last turn, and Smeargle was in play during that attack" —
-	# the attack record of the opponent's last turn, made BY this Defending Pokémon, and Smeargle not put
-	# into play this turn. It used to copy whatever last hit this side, any number of turns ago.
 	var rec: Dictionary = main.mirror_record_on_opponent if is_opponent else main.mirror_record_on_player
 	var ok = defender != null and not rec.is_empty() and int(rec.get("turn", -99)) == main.turn_number - 1 \
 		and rec.get("attacker_id", -2) == defender.get_instance_id() and not attacker.placed_on_field_this_turn
@@ -10958,7 +10330,6 @@ func execute_neo2_counter(attacker: card_object, is_opponent: bool) -> void:
 	main.update_status_icons(attacker, is_opponent)
 	await main.show_message(attacker.metadata.get("name","").to_upper() + " IS COUNTERING! IF DAMAGED, FLIP FOR EQUAL COUNTER-ATTACK!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Counter — flag set")
 
 # SHOCKWAVE (neo2-17/36 Yanma): flip — if heads, 10 to each of opponent's pokemon + opponent switches active
 func execute_neo2_shockwave(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -10969,7 +10340,6 @@ func execute_neo2_shockwave(attacker: card_object, defender: card_object, is_opp
 	if coin:
 		await main.show_message("SHOCKWAVE! 10 DAMAGE TO EACH OF THE OPPONENT'S POKEMON!")
 		if main._should_bail(): return
-		# OLD ISSUE 318: real damage (no W/R) instead of a raw HP cut.
 		for p in main.card_ops.get_all_pokemon_in_play(not is_opponent):
 			await gym1_hit_raw(p, 10, not is_opponent)
 			if main._should_bail(): return
@@ -10978,8 +10348,6 @@ func execute_neo2_shockwave(attacker: card_object, defender: card_object, is_opp
 	else:
 		await main.show_message("TAILS! NO DAMAGE!")
 		if main._should_bail(): return
-	# OLD ISSUE 318: "Then, if your opponent has any Benched Pokémon, he or she chooses 1 of them and switches
-	# it" — this half is NOT part of the coin flip (tails used to skip it).
 	var opp_bench = main.player_bench if is_opponent else main.opponent_bench
 	if opp_bench.size() > 0:
 		await apply_force_switch({"type": "force_switch", "target": "defender", "chooser": "defender", "flip": "none"}, is_opponent)
@@ -10993,13 +10361,11 @@ func execute_neo2_secrete_poison(attacker: card_object, is_opponent: bool) -> vo
 	main.update_status_icons(attacker, is_opponent)
 	await main.show_message(attacker.metadata.get("name","").to_upper() + " PREPARED SECRETE POISON! IF HIT, ATTACKER IS POISONED!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Secrete Poison — flag set")
 
 # HARDEN (neo2-42 Metapod): prevent ≤20 damage next turn (reuses shielded_damage_threshold)
 func execute_neo2_harden(attacker: card_object, is_opponent: bool, threshold: int = 20) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 295: "whenever N or less damage is done" — base Onix/Graveler say 30; was hardcoded 20.
 	if threshold <= 0: threshold = 20
 	attacker.shielded_damage_threshold = threshold
 	main.update_status_icons(attacker, is_opponent)
@@ -11016,7 +10382,6 @@ func execute_neo2_hatch(attacker: card_object, is_opponent: bool) -> void:
 		await main.show_message("TAILS! HATCH FAILED!")
 		if main._should_bail(): return
 		return
-	# ISSUE #23a: animate the full heal before hatching into Butterfree
 	await main.card_ops.heal_pokemon(attacker, attacker.get_max_hp() - attacker.current_hp, is_opponent)
 	if main._should_bail(): return
 	await main.show_message("HATCH! SEARCHING FOR BUTTERFREE...")
@@ -11028,14 +10393,12 @@ func execute_neo2_hatch(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 		return
 	var butterfree = found[0]
-	# OLD ISSUE 369: hand-rolled evolution (no Tool / Special Condition handling) → the real evolution path.
 	await r3_evolve_with(attacker, butterfree, is_opponent)
 	if main._should_bail(): return
 	(main.opponent_deck if is_opponent else main.player_deck).shuffle()
 	main.update_deck_icon(is_opponent)
 	await main.show_message("HATCH! " + attacker.metadata.get("name","").to_upper() + " EVOLVED INTO BUTTERFREE!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Hatch — evolved to Butterfree")
 
 # SQUEEZE (neo2-43 Omastar: 10+20; ecard3-31 Steelix: 20+10): base damage; flip — heads: +bonus AND Paralyzed
 func execute_neo2_squeeze(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int = 10, bonus_damage: int = 20) -> void:
@@ -11059,7 +10422,6 @@ func execute_neo2_squeeze(attacker: card_object, defender: card_object, is_oppon
 	elif not coin:
 		await main.show_message("TAILS! SQUEEZE — " + str(base_damage) + " DAMAGE ONLY")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Squeeze — ", total, " damage")
 
 # SPIKE BARRAGE (neo2-43 Omastar): 20 + flip coins = water_energy_count, 20 more per heads
 func execute_neo2_spike_barrage(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -11070,7 +10432,7 @@ func execute_neo2_spike_barrage(attacker: card_object, defender: card_object, is
 		if "Water" in main.get_energy_provided_by_card(e):
 			water_count += 1
 	var heads = 0
-	if water_count > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+	if water_count > 0:
 		heads += (await main.flip_coins_batch(water_count, is_opponent)).count(true)
 	if main._should_bail(): return
 	var total = 20 + (heads * 20)
@@ -11084,13 +10446,12 @@ func execute_neo2_spike_barrage(attacker: card_object, defender: card_object, is
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Spike Barrage — ", total, " damage")
 
 # BELLY DRUM (neo2-44 Poliwhirl): 30 damage to self; if not KO'd, attach 2 basic energy from deck
 func execute_neo2_belly_drum(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 318: "Put 3 damage counters" — counters, not damage: PlusPower/Defender don't change them.
+	# "Put 3 damage counters" — counters, not damage: PlusPower/Defender don't change them.
 	await gym1_place_counters(attacker, 30, is_opponent)
 	if main._should_bail(): return
 	await main.show_message("BELLY DRUM! POLIWHIRL TAKES 30 DAMAGE TO POWER UP!")
@@ -11101,15 +10462,14 @@ func execute_neo2_belly_drum(attacker: card_object, is_opponent: bool) -> void:
 		return
 	await main.show_message("SEARCHING FOR 2 BASIC ENERGY CARDS...")
 	if main._should_bail(): return
-	# OLD ISSUE 371: two separate deck searches → ONE search screen for both Energy.
 	var bd_found = await main.card_ops.search_deck_to_hand(is_opponent, func(c): return c.metadata.get("supertype","") == "Energy" and "Basic" in c.metadata.get("subtypes",[]), "BELLY DRUM: CHOOSE 2 BASIC ENERGY", 2)
 	if main._should_bail(): return
 	var hand = main.opponent_hand if is_opponent else main.player_hand
 	for energy in bd_found:
-		var _atr_10949: Dictionary = main.card_ops.capture_rect_any(energy)   # AUDIT 2026-11-17: flight
+		var _atr_10949: Dictionary = main.card_ops.capture_rect_any(energy)
 		hand.erase(energy)
 		attacker.attached_energies.append(energy)
-		await main.card_ops.fly_attach(energy, "hand", _atr_10949)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(energy, "hand", _atr_10949)
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 		energy.current_location = attacker.current_location
@@ -11117,7 +10477,6 @@ func execute_neo2_belly_drum(attacker: card_object, is_opponent: bool) -> void:
 	main.display_active_pokemon_energies(is_opponent)
 	await main.show_message("BELLY DRUM! ATTACHED 2 BASIC ENERGY!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Belly Drum")
 
 # DUST DEVIL (neo2-45 Pupitar): 10 damage to each non-Fighting pokemon in play (no W/R)
 func execute_neo2_dust_devil(attacker: card_object, is_opponent: bool) -> void:
@@ -11125,8 +10484,6 @@ func execute_neo2_dust_devil(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_blind(attacker, is_opponent): return
 	await main.show_message("DUST DEVIL! 10 DAMAGE TO EACH NON-FIGHTING POKEMON!")
 	if main._should_bail(): return
-	# OLD ISSUE 318: real damage (Defender, bench protection...) on both sides, effective types — was a raw
-	# HP subtraction.
 	for side in [not is_opponent, is_opponent]:
 		for p in main.card_ops.get_all_pokemon_in_play(side):
 			if p == attacker or "Fighting" in p.get_effective_types():
@@ -11143,7 +10500,7 @@ func execute_neo2_fury_cutter(attacker: card_object, defender: card_object, is_o
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips11126: Array = await main.flip_coins_batch(4, is_opponent)   # ISSUE #510: all coins at once
+	var _flips11126: Array = await main.flip_coins_batch(4, is_opponent)
 	for i in range(4):
 		if _flips11126[i]:
 			heads += 1
@@ -11160,7 +10517,6 @@ func execute_neo2_fury_cutter(attacker: card_object, defender: card_object, is_o
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Fury Cutter — ", total, " damage (", heads, " heads)")
 
 # ENERGY CYCLE (neo2-52 Xatu): flip — if heads, take 1 energy from defending pokemon and attach to opp's bench pokemon
 func execute_neo2_energy_cycle(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -11187,7 +10543,6 @@ func execute_neo2_energy_cycle(attacker: card_object, defender: card_object, is_
 	if is_protected_from_effects(defender):
 		return
 	if is_opponent:
-		# OLD ISSUE 318: take the player's most valuable Energy and park it where it helps least (was [0] / [0])
 		energy = main.cpu_ai.cpu_pick_energy_to_discard_from(defender)
 		if energy == null: energy = defender.attached_energies[0]
 		target_bench = main.cpu_ai.cpu_pick_energy_dump_target(opp_bench, energy)
@@ -11198,10 +10553,10 @@ func execute_neo2_energy_cycle(attacker: card_object, defender: card_object, is_
 		target_bench = await main.card_ops.prompt_select_card(opp_bench, "ENERGY CYCLE", "Choose bench pokemon to receive the energy", "SELECT", def_is_opp)
 		if main._should_bail(): return
 		if target_bench == null: return
-	var _emr_11062: Dictionary = main.card_ops.capture_rect(energy, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+	var _emr_11062: Dictionary = main.card_ops.capture_rect(energy, "attached", false)
 	defender.attached_energies.erase(energy)
 	target_bench.attached_energies.append(energy)
-	await main.card_ops.fly_attach(energy, "attached", _emr_11062)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+	await main.card_ops.fly_attach(energy, "attached", _emr_11062)
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	energy.current_location = "bench"
@@ -11209,7 +10564,6 @@ func execute_neo2_energy_cycle(attacker: card_object, defender: card_object, is_
 	main.display_active_pokemon_energies(is_opponent)
 	await main.show_message("ENERGY CYCLE! ENERGY MOVED TO " + target_bench.metadata.get("name","").to_upper() + "!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Energy Cycle")
 
 # WORK TOGETHER (neo2-56 Kabuto): 10 + flip — if heads, +10 per fossil pokemon on bench
 func execute_neo2_work_together(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -11234,7 +10588,6 @@ func execute_neo2_work_together(attacker: card_object, defender: card_object, is
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Work Together — ", total, " damage")
 
 # BURST (neo2-61 Pineco): flip — heads: 40 damage + 40 to self + 10 to all benched; tails: nothing
 func execute_neo2_burst(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -11254,7 +10607,6 @@ func execute_neo2_burst(attacker: card_object, defender: card_object, is_opponen
 		var fd = main.apply_defender_no_damage_shield(defender, result["damage"], not is_opponent)
 		await main.display_and_apply_attack_damage(attacker, defender, fd, result["modifiers"], is_opponent, 40)
 		if main._should_bail(): return
-	# ISSUE #85 / ISSUE #61: PlusPower +10 each, Defender -20 each (shared self-damage helper).
 	var recoil40 = main.apply_self_damage_modifiers(attacker, 40)
 	attacker.current_hp = max(0, attacker.current_hp - recoil40)
 	main.display_hp_circles_above_align(attacker, is_opponent)
@@ -11267,13 +10619,10 @@ func execute_neo2_burst(attacker: card_object, defender: card_object, is_opponen
 			await main.card_ops.apply_bench_damage(bp, 10, bp in main.opponent_bench)
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Burst")
 
 # RECOVER (generic — neo2-37 Corsola, ecard2 Tentacool, base1 Starmie/Kadabra, etc.): discard 1
 # Energy of the type this attack actually costs (Corsola/Starmie/Tentacool need Water, but Kadabra
-# needs Psychic) from self (or attack fails), then heal all damage. Every "Recover"-named attack
-# shares this one dispatch entry keyed by lowercase attack name, so the discard type MUST come from
-# the attack's own cost — hardcoding Water here broke Kadabra's Recover (it has no Water Energy).
+# needs Psychic) from self (or attack fails), then heal all damage.
 func execute_neo2_recover(attacker: card_object, is_opponent: bool, atk: Dictionary = {}) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -11292,9 +10641,7 @@ func execute_neo2_recover(attacker: card_object, is_opponent: bool, atk: Diction
 		await main.show_message("NO " + discard_type.to_upper() + " ENERGY TO DISCARD! RECOVER FAILS!")
 		if main._should_bail(): return
 		return
-	# ISSUE #22 FIX ACTIVE: don't auto-detach. When more than one attached Energy could pay the
-	# cost (e.g. a Water AND a Rainbow), let the PLAYER choose which to discard; the CPU keeps its
-	# most flexible Energy and discards a plain matching basic first.
+	# ACTIVE: don't auto-detach.
 	var energy_to_discard: card_object = null
 	if candidates.size() == 1:
 		energy_to_discard = candidates[0]
@@ -11308,17 +10655,12 @@ func execute_neo2_recover(attacker: card_object, is_opponent: bool, atk: Diction
 	attacker.attached_energies.erase(energy_to_discard)
 	main.card_ops.discard_energy_from_pokemon(energy_to_discard, is_opponent)
 	main.display_active_pokemon_energies(is_opponent)
-	# ISSUE #23a FIX ACTIVE: a full heal must play the healing animation (floating "+N HP" label +
-	# HP circles restored one at a time) rather than snapping current_hp to max silently.
 	var heal_amount = attacker.get_max_hp() - attacker.current_hp
 	await main.card_ops.heal_pokemon(attacker, heal_amount, is_opponent)
 	if main._should_bail(): return
 	await main.show_message("RECOVER! ALL DAMAGE REMOVED FROM " + attacker.metadata.get("name","").to_upper() + "!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Recover — full heal")
 
-# ISSUE #22: CPU keeps its most flexible Energy — discard a plain basic that only pays this cost
-# before spending a special/multi-type Energy (Rainbow, etc.) that could also power other attacks.
 func _recover_cpu_pick_energy_to_discard(candidates: Array, discard_type: String) -> card_object:
 	for e in candidates:
 		var provided = main.get_energy_provided_by_card(e)
@@ -11343,11 +10685,11 @@ func execute_neo2_plunder(attacker: card_object, defender: card_object, is_oppon
 		if c.metadata.get("supertype","") == "Trainer":
 			trainers_to_remove.append(c)
 	for t in trainers_to_remove:
-		var pl_r: Dictionary = main.card_ops.capture_rect(t, "attached", not is_opponent)   # AUDIT 2026-11-17: flight
+		var pl_r: Dictionary = main.card_ops.capture_rect(t, "attached", not is_opponent)
 		defender.attached_cards.erase(t)
 		var def_is_opp = not is_opponent
 		main.send_card_to_discard(t, def_is_opp)
-		main.card_ops.fly_card(t, "attached", "discard", def_is_opp, -1, pl_r)   # AUDIT 2026-11-17: flight (queued)
+		main.card_ops.fly_card(t, "attached", "discard", def_is_opp, -1, pl_r)
 	if trainers_to_remove.size() > 0:
 		await main.show_message("PLUNDER! DISCARDED " + str(trainers_to_remove.size()) + " TRAINER(S) FROM DEFENDER!")
 		if main._should_bail(): return
@@ -11359,7 +10701,6 @@ func execute_neo2_plunder(attacker: card_object, defender: card_object, is_oppon
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Plunder — ", base_damage, " damage + trainers discarded")
 
 # HEADPRESS (neo2-15/34 Ursaring): flip — heads: 30 damage + Paralyzed; tails: nothing
 func execute_neo2_headpress(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -11383,7 +10724,6 @@ func execute_neo2_headpress(attacker: card_object, defender: card_object, is_opp
 		main.card_ops.apply_status(defender, "Paralyzed", not is_opponent)
 		await main.show_message("HEADS! HEADPRESS! " + defender.metadata.get("name","").to_upper() + " IS PARALYZED!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Headpress — 30 damage + Paralyzed")
 
 # PURSUIT (neo2-32 Umbreon): 30 damage + if defender retreats next turn, deal 10 more damage
 func execute_neo2_pursuit(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -11401,7 +10741,6 @@ func execute_neo2_pursuit(attacker: card_object, defender: card_object, is_oppon
 		defender.pursuit_active = true
 		await main.show_message("PURSUIT! IF " + defender.metadata.get("name","").to_upper() + " RETREATS, TAKE 10 DAMAGE!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Pursuit — ", base_damage, " damage + pursuit flag")
 
 # SLIME (neo2-71 Wooper): set slime_active — attacker must flip before dealing damage; tails = no damage
 func execute_neo2_slime(attacker: card_object, is_opponent: bool) -> void:
@@ -11411,7 +10750,6 @@ func execute_neo2_slime(attacker: card_object, is_opponent: bool) -> void:
 	main.update_status_icons(attacker, is_opponent)
 	await main.show_message(attacker.metadata.get("name","").to_upper() + " IS SLIMED! ATTACKERS MUST FLIP TO HIT!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Slime — flag set")
 
 # HIDDEN POWER (all Unown): 10 damage + [Anger] + [Perform] + [XXXXX] bonuses
 func execute_neo2_hidden_power(attacker: card_object, defender: card_object, is_opponent: bool, base: int = 10) -> void:
@@ -11440,7 +10778,7 @@ func execute_neo2_hidden_power(attacker: card_object, defender: card_object, is_
 		if xxxxx_heads > 0:
 			await main.show_message("[XXXXX]! " + str(xxxxx_heads) + " HEADS — +" + str(xxxxx_heads * 10) + " DAMAGE!")
 			if main._should_bail(): return
-	var total = base + bonus   # AUDIT 2026-11-18 #33/#34: the printed damage (Unown [S]/[T] = 20), not a fixed 10
+	var total = base + bonus
 	if bonus > 0 and perform_bonus == 0 and xxxxx_check != -1:
 		await main.show_message("[ANGER]! HIDDEN POWER DEALS " + str(total) + " DAMAGE!")
 		if main._should_bail(): return
@@ -11452,28 +10790,25 @@ func execute_neo2_hidden_power(attacker: card_object, defender: card_object, is_
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Hidden Power — ", total, " damage")
 
 # DOUBLESLAP (Politoed with Frog Song, or generic 2×40 for others)
 func execute_neo2_politoed_doubleslap(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips11441: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
+	var _flips11441: Array = await main.flip_coins_batch(2, is_opponent)
 	for i in range(2):
 		if _flips11441[i]:
 			heads += 1
 	if main._should_bail(): return
 	var base_damage = heads * 40
-	if main.attack_vfx != null: main.attack_vfx.set_pending_hits(attacker, heads)   # ISSUE #385
+	if main.attack_vfx != null: main.attack_vfx.set_pending_hits(attacker, heads)
 	await main.show_message("DOUBLESLAP! " + str(heads) + " HEADS — " + str(base_damage) + " DAMAGE!")
 	if main._should_bail(): return
 	if base_damage == 0:
 		return
 	var types = attacker.metadata.get("types", ["Colorless"])
 	var result = main.calculate_final_damage(base_damage, types, defender, attacker)
-	# AUDIT 2026-11-18 #29: Frog Song's +40 is added AFTER Weakness/Resistance, and only when the attack damages the
-	# Defending Pokémon (0 heads = no damage = no bonus). It used to be added before W/R (doubled by Weakness).
 	var frog_bonus = main.powers_and_bodies.get_frog_song_bonus(attacker)
 	if frog_bonus > 0 and int(result["damage"]) > 0:
 		result["damage"] = int(result["damage"]) + frog_bonus
@@ -11484,7 +10819,6 @@ func execute_neo2_politoed_doubleslap(attacker: card_object, defender: card_obje
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Doubleslap (Politoed) — ", base_damage, " damage")
 
 ######################################################################################################################################################
 ##################################################### NEO3 (NEO REVELATION) ATTACK EFFECTS ##########################################################
@@ -11588,7 +10922,7 @@ func execute_neo3_attract_current(attacker: card_object, defender: card_object, 
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 	var heads_count = 0
-	var _flips11569: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
+	var _flips11569: Array = await main.flip_coins_batch(3, is_opponent)
 	for i in range(3):
 		if _flips11569[i]:
 			heads_count += 1
@@ -11600,8 +10934,6 @@ func execute_neo3_attract_current(attacker: card_object, defender: card_object, 
 	var own_deck = main.opponent_deck if is_opponent else main.player_deck
 	var own_bench = main.opponent_bench if is_opponent else main.player_bench
 	var own_active = main.opponent_active_pokemon if is_opponent else main.player_active_pokemon
-	# Find all Lightning pokemon on your side
-	# AUDIT 2026-11-18 #178: Lightning-ness from get_effective_types (type changes count).
 	var lightning_targets: Array = []
 	if own_active != null and "Lightning" in own_active.get_effective_types():
 		lightning_targets.append(own_active)
@@ -11629,11 +10961,9 @@ func execute_neo3_attract_current(attacker: card_object, defender: card_object, 
 		var e = remaining_lightning[0]
 		var target: card_object = null
 		if is_opponent:
-			# OLD ISSUE 319: the Lightning Pokémon this Energy helps most (was always the first one)
 			target = main.cpu_ai.cpu_pick_benefit_recipient(lightning_targets, "energy", e)
 			if target == null: target = lightning_targets[0]
 		else:
-			# AUDIT 2026-11-18 #178: "you MAY search" - cancel skips the remaining attachments.
 			target = await main.card_ops.prompt_select_card(lightning_targets, "ATTRACT CURRENT: HEADS " + str(i+1), "Choose a Lightning Pokemon to attach Lightning Energy to (cancel = stop)", "ATTACH", true)
 			if main._should_bail(): return
 			if target == null: break
@@ -11641,7 +10971,7 @@ func execute_neo3_attract_current(attacker: card_object, defender: card_object, 
 		own_deck.erase(e)
 		e.current_location = "active" if target.current_location == "active" else "bench"
 		target.attached_energies.append(e)
-		await main.card_ops.fly_attach(e, "deck", {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(e, "deck", {})
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 	own_deck.shuffle()
@@ -11649,7 +10979,6 @@ func execute_neo3_attract_current(attacker: card_object, defender: card_object, 
 	main.display_active_pokemon_energies(is_opponent)
 	await main.show_message("ATTRACT CURRENT! " + str(ac_done) + " LIGHTNING ENERGY ATTACHED!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Attract Current — 20 damage + ", heads_count, " energy attached")
 
 # GIGAVOLT (neo3-1 Ampharos): 40 + flip: heads=+20; tails=Paralyzed
 func execute_neo3_gigavolt(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, heads_bonus: int = 20) -> void:
@@ -11673,7 +11002,6 @@ func execute_neo3_gigavolt(attacker: card_object, defender: card_object, is_oppo
 			main.card_ops.apply_status(defender, "Paralyzed", not is_opponent)
 			await main.show_message("TAILS! GIGAVOLT! " + defender.metadata.get("name","").to_upper() + " IS PARALYZED!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Gigavolt — ", damage, " damage")
 
 # PSYCHIC DAMAGE (neo3-3 Celebi Holo): flip 3 coins, 10 damage per heads
 func execute_neo3_psychic_damage(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -11683,8 +11011,6 @@ func execute_neo3_psychic_damage(attacker: card_object, defender: card_object, i
 	if main._should_bail(): return
 	await main.show_message("PSYCHIC DAMAGE! " + str(heads) + " HEADS — " + str(heads) + " DAMAGE COUNTER(S)!")
 	if main._should_bail(): return
-	# OLD ISSUE 319: "put 1 damage counter on the Defending Pokémon" per heads — counters, not damage (it used to
-	# go through Weakness/Resistance/Defender).
 	if heads > 0 and defender != null and not is_transparency_blocked(defender):
 		await gym1_place_counters(defender, heads * 10, not is_opponent)
 		if main._should_bail(): return
@@ -11708,14 +11034,13 @@ func execute_neo3_triggered_poison(attacker: card_object, defender: card_object,
 		defender.triggered_poison_active = true
 		await main.show_message("TRIGGERED POISON! IF " + defender.metadata.get("name","").to_upper() + " IS GIVEN ENERGY NEXT TURN, IT BECOMES POISONED!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Triggered Poison — ", base_damage, " damage + triggered_poison flag")
 
 # CROSS ATTACK (neo3-4 Crobat): flip 4 coins, 20×heads; if 2+ heads also Confused
 func execute_neo3_cross_attack(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips11695: Array = await main.flip_coins_batch(4, is_opponent)   # ISSUE #510: all coins at once
+	var _flips11695: Array = await main.flip_coins_batch(4, is_opponent)
 	for i in range(4):
 		if _flips11695[i]:
 			heads += 1
@@ -11736,7 +11061,6 @@ func execute_neo3_cross_attack(attacker: card_object, defender: card_object, is_
 		main.card_ops.apply_status(defender, "Confused", not is_opponent)
 		await main.show_message(str(heads) + " HEADS! " + defender.metadata.get("name","").to_upper() + " IS CONFUSED!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Cross Attack — ", damage, " damage")
 
 # PRESENT (neo3-5 Delibird): flip 3 coins
 # 0 heads = remove all damage from defender; exactly 1 heads = 40 dmg; exactly 2 heads = heal 3 counters; 3 heads = 60 dmg
@@ -11744,7 +11068,7 @@ func execute_neo3_present(attacker: card_object, defender: card_object, is_oppon
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips11723: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
+	var _flips11723: Array = await main.flip_coins_batch(3, is_opponent)
 	for i in range(3):
 		if _flips11723[i]:
 			heads += 1
@@ -11781,7 +11105,6 @@ func execute_neo3_present(attacker: card_object, defender: card_object, is_oppon
 		await main.check_all_knockouts()
 		await main.show_message("PRESENT: 3 HEADS — 60 DAMAGE!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Present — ", heads, " heads")
 
 # SEARING FLAMES (neo3-6 Entei Holo): discard 2 Fire Energy from Entei if able, then 60 damage (or nothing if none)
 func execute_neo3_searing_flames(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -11795,7 +11118,6 @@ func execute_neo3_searing_flames(attacker: card_object, defender: card_object, i
 		await main.show_message(attacker.metadata.get("name","").to_upper() + "'S SEARING FLAMES FIZZLED — NEED 2 FIRE ENERGY TO DISCARD!")
 		if main._should_bail(): return
 		return
-	# Discard 2 Fire energy - AUDIT 2026-11-18 #180: the owner picks when there are more than 2 different ones.
 	var sf_picks: Array = await pick_own_energies(attacker, fire_e, 2, is_opponent, "SEARING FLAMES: DISCARD 2 FIRE ENERGY")
 	if main._should_bail(): return
 	for e in sf_picks:
@@ -11810,10 +11132,9 @@ func execute_neo3_searing_flames(attacker: card_object, defender: card_object, i
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Searing Flames — 60 damage")
 
 # SACRED FIRE (neo3-7 Ho-oh Holo): flip: heads=choose any opp pokemon, 40 no W/R
-func execute_neo3_sacred_fire(attacker: card_object, is_opponent: bool, sf_dmg: int = 40) -> void:   # OLD ISSUE 325: ex10 Ho-Oh = 60
+func execute_neo3_sacred_fire(attacker: card_object, is_opponent: bool, sf_dmg: int = 40) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var coin = await main.flip_coin(false, is_opponent)
@@ -11833,7 +11154,7 @@ func execute_neo3_sacred_fire(attacker: card_object, is_opponent: bool, sf_dmg: 
 		return
 	var target: card_object = null
 	if is_opponent:
-		target = main.cpu_ai.cpu_pick_snipe_target(all_opp, sf_dmg)   # OLD ISSUE 319: KO / threat, not lowest HP
+		target = main.cpu_ai.cpu_pick_snipe_target(all_opp, sf_dmg)
 		if target == null: target = all_opp[0]
 	else:
 		target = await main.card_ops.prompt_select_card(all_opp, "SACRED FIRE!", "Choose any of your opponent's Pokemon to deal " + str(sf_dmg) + " damage", "SELECT", false)
@@ -11846,7 +11167,6 @@ func execute_neo3_sacred_fire(attacker: card_object, is_opponent: bool, sf_dmg: 
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Sacred Fire — 40 no W/R to chosen target")
 
 # DIVE BOMB (neo3-7 Ho-oh Holo): flip: heads=90, tails=nothing
 func execute_neo3_dive_bomb(attacker: card_object, defender: card_object, is_opponent: bool, base: int = 90) -> void:
@@ -11859,7 +11179,6 @@ func execute_neo3_dive_bomb(attacker: card_object, defender: card_object, is_opp
 		if main._should_bail(): return
 		return
 	var types = attacker.metadata.get("types", ["Colorless"])
-	# OLD ISSUE 295: printed damage (base3-12 Moltres = 80), not a hardcoded 90.
 	var result = main.calculate_final_damage(base, types, defender, attacker)
 	if not main.check_defender_invincible(defender, not is_opponent):
 		var fd = main.apply_defender_no_damage_shield(defender, result["damage"], not is_opponent)
@@ -11867,7 +11186,6 @@ func execute_neo3_dive_bomb(attacker: card_object, defender: card_object, is_opp
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Dive Bomb — ", base, " damage")
 
 # DARK FLAME (neo3-8 Houndoom): 20 + discard 1 Fire if able; if Darkness in discard, attach 1 Darkness to Houndoom
 func execute_neo3_dark_flame(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -11879,11 +11197,10 @@ func execute_neo3_dark_flame(attacker: card_object, defender: card_object, is_op
 		if "Fire" in main.get_energy_provided_by_card(e):
 			fire_e.append(e)
 	if fire_e.is_empty():
-		# OLD ISSUE 319: with no Fire Energy the attack does nothing — it used to do its damage anyway.
 		await main.show_message("DARK FLAME FIZZLED — NO FIRE ENERGY TO DISCARD!")
 		if main._should_bail(): return
 		return
-	var df_pick = await r4_pick_own_energy(attacker, fire_e, is_opponent, "DARK FLAME: DISCARD A FIRE ENERGY")   # AUDIT 2026-11-18 #181
+	var df_pick = await r4_pick_own_energy(attacker, fire_e, is_opponent, "DARK FLAME: DISCARD A FIRE ENERGY")
 	if main._should_bail(): return
 	if df_pick == null: df_pick = fire_e[0]
 	main.card_ops.discard_energy_from_pokemon(df_pick, is_opponent)
@@ -11897,7 +11214,7 @@ func execute_neo3_dark_flame(attacker: card_object, defender: card_object, is_op
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	if not _ko_alive(attacker): return   # 2026-11-21: a counter-attack (Fire Wall, Crosscounter) KO'd the attacker - never attach to a discarded card
+	if not _ko_alive(attacker): return
 	# Check if Darkness energy is in discard; attach 1 to Houndoom
 	var own_discard = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	var darkness_in_discard: Array = []
@@ -11909,14 +11226,13 @@ func execute_neo3_dark_flame(attacker: card_object, defender: card_object, is_op
 		own_discard.erase(dark_e)
 		dark_e.current_location = "active"
 		attacker.attached_energies.append(dark_e)
-		await main.card_ops.fly_attach(dark_e, "discard", {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(dark_e, "discard", {})
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 		main.display_active_pokemon_energies(is_opponent)
 		main.update_discard_pile_display(is_opponent)
 		await main.show_message("DARK FLAME! DARKNESS ENERGY ATTACHED FROM DISCARD!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Dark Flame — ", base_damage, " damage")
 
 # BLACK FANG (neo3-8 Houndoom): flip N coins (N=Darkness attached); 30 + 10×heads
 func execute_neo3_black_fang(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -11935,10 +11251,9 @@ func execute_neo3_black_fang(attacker: card_object, defender: card_object, is_op
 			if main._should_bail(): return
 		await main.check_all_knockouts()
 		if main._should_bail(): return
-		print("ATTACK EXECUTED: Black Fang — 30 damage (no Darkness)")
 		return
 	var heads = 0
-	if darkness_count > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+	if darkness_count > 0:
 		heads += (await main.flip_coins_batch(darkness_count, is_opponent)).count(true)
 	if main._should_bail(): return
 	var damage = 30 + heads * 10
@@ -11952,15 +11267,11 @@ func execute_neo3_black_fang(attacker: card_object, defender: card_object, is_op
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Black Fang — ", damage, " damage")
 
 # EVOLUTIONARY SPORE (neo3-9 Jumpluff): choose Hoppip/Skiploom on bench, search deck for their evolutions
 func execute_neo3_evolutionary_spore(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 319: "Choose any number of your Hoppips and Skiplooms ... search your deck for a card that evolves
-	# from that Pokémon and attach it (this counts as evolving)". It used to put the cards into the HAND,
-	# evolve nothing, ignore the Active and give the player no choice.
 	var own_deck = main.opponent_deck if is_opponent else main.player_deck
 	var targets: Array = main.card_ops.get_all_pokemon_in_play(is_opponent).filter(func(p):
 		var n = p.metadata.get("name", "")
@@ -11997,11 +11308,10 @@ func execute_neo3_night_eyes(attacker: card_object, defender: card_object, is_op
 	if await handle_attack_blind(attacker, is_opponent): return
 	if defender == null: return
 	defender.night_eyes_used = true
-	defender.set_effect("night_eyes", "until_benched", main.turn_number)   # OLD ISSUE 319: Perish Song needs "during your LAST turn"
+	defender.set_effect("night_eyes", "until_benched", main.turn_number)
 	main.card_ops.apply_status(defender, "Asleep", not is_opponent)
 	await main.show_message("NIGHT EYES! " + defender.metadata.get("name","").to_upper() + " FELL ASLEEP! PERISH SONG MAY KO IT NEXT TURN!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Night Eyes — Asleep + night_eyes flag")
 
 # PERISH SONG (neo3-11 Misdreavus): if defender has night_eyes_used AND is Asleep, KO it
 func execute_neo3_perish_song(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -12011,7 +11321,6 @@ func execute_neo3_perish_song(attacker: card_object, defender: card_object, is_o
 		await main.show_message("PERISH SONG: NO DEFENDING POKEMON!")
 		if main._should_bail(): return
 		return
-	# OLD ISSUE 319: Night Eyes must have hit it during the attacker's LAST turn (two turns ago), not at any time.
 	var ne_ok = defender.has_effect("night_eyes") and int(defender.get_effect_data("night_eyes")) == main.turn_number - 2
 	if ne_ok and defender.special_condition == "Asleep" and not is_protected_from_effects(defender):
 		defender.current_hp = 0
@@ -12023,7 +11332,6 @@ func execute_neo3_perish_song(attacker: card_object, defender: card_object, is_o
 	else:
 		await main.show_message("PERISH SONG: TARGET MUST HAVE BEEN PUT ASLEEP BY NIGHT EYES!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Perish Song")
 
 # DELTA BEAM (neo3-12 Porygon2): 20 + flip: heads=choose Asleep/Confused/Paralyzed for defender
 func execute_neo3_delta_beam(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -12044,15 +11352,12 @@ func execute_neo3_delta_beam(attacker: card_object, defender: card_object, is_op
 		await main.show_message("DELTA BEAM: TAILS — NO STATUS!")
 		if main._should_bail(): return
 		return
-	# OLD ISSUE 319: the CPU always picked Asleep; Paralyzed (no attack, no retreat, guaranteed) is the stronger
-	# lock unless it's already Paralyzed/Asleep.
 	var db_allowed = ["Asleep", "Confused", "Paralyzed"]
 	var status_choice = await choose_special_condition(is_opponent, "DELTA BEAM!", r3_cpu_best_condition(defender, db_allowed), db_allowed)
 	if main._should_bail(): return
 	main.card_ops.apply_status(defender, status_choice, not is_opponent)
 	await main.show_message("DELTA BEAM! HEADS! " + defender.metadata.get("name","").to_upper() + " IS NOW " + status_choice.to_upper() + "!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Delta Beam — ", base_damage, " damage + ", status_choice)
 
 # LIGHTNING TACKLE (neo3-13 Raikou Holo): 50 + flip: tails=20 damage to Raikou itself
 func execute_neo3_lightning_tackle(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -12069,7 +11374,7 @@ func execute_neo3_lightning_tackle(attacker: card_object, defender: card_object,
 	var coin = await main.flip_coin(false, is_opponent)
 	if main._should_bail(): return
 	if not coin:
-		await gym2_self_damage(attacker, is_opponent, 20)   # AUDIT 2026-11-18 #136/#137: awaited (the recoil landed after the KO check)
+		await gym2_self_damage(attacker, is_opponent, 20)
 		if main._should_bail(): return
 		await main.show_message("TAILS! LIGHTNING TACKLE RECOIL — " + attacker.metadata.get("name","").to_upper() + " TAKES 20 DAMAGE!")
 		if main._should_bail(): return
@@ -12078,7 +11383,6 @@ func execute_neo3_lightning_tackle(attacker: card_object, defender: card_object,
 	else:
 		await main.show_message("HEADS! NO RECOIL!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Lightning Tackle — ", base_damage, " damage")
 
 # AURORA WAVE (neo3-14 Suicune Holo): 30 + flip 2: both heads=Paralyzed; exactly 1 head=Asleep
 func execute_neo3_aurora_wave(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -12093,7 +11397,7 @@ func execute_neo3_aurora_wave(attacker: card_object, defender: card_object, is_o
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 	if not _ko_alive(defender): return
-	var _flips12072: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
+	var _flips12072: Array = await main.flip_coins_batch(2, is_opponent)
 	if main._should_bail(): return
 	var coin1: bool = _flips12072[0]
 	var coin2: bool = _flips12072[1]
@@ -12108,7 +11412,6 @@ func execute_neo3_aurora_wave(attacker: card_object, defender: card_object, is_o
 	else:
 		await main.show_message("AURORA WAVE: NO HEADS — NO STATUS EFFECT!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Aurora Wave — ", base_damage, " damage")
 
 # PSYCHIC LEAF (neo3-16 Celebi Rare): 10 + flip per energy on defender (+10/head); heal self = damage dealt
 func execute_neo3_psychic_leaf(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -12116,7 +11419,7 @@ func execute_neo3_psychic_leaf(attacker: card_object, defender: card_object, is_
 	if await handle_attack_blind(attacker, is_opponent): return
 	var flip_count = defender.attached_energies.size() if defender != null else 0
 	var bonus = 0
-	if flip_count > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+	if flip_count > 0:
 		bonus += (await main.flip_coins_batch(flip_count, is_opponent)).count(true) * 10
 	if main._should_bail(): return
 	var total = 10 + bonus
@@ -12128,8 +11431,7 @@ func execute_neo3_psychic_leaf(attacker: card_object, defender: card_object, is_
 		var fd = main.apply_defender_no_damage_shield(defender, result["damage"], not is_opponent)
 		await main.display_and_apply_attack_damage(attacker, defender, fd, result["modifiers"], is_opponent, total)
 		if main._should_bail(): return
-	actual_damage = attack_damage_dealt_so_far() - pl_before   # OLD ISSUE 319: damage actually done
-	# ISSUE #586 (sibling): heal self equal to damage dealt, straight after the hit - BEFORE the Knock Out.
+	actual_damage = attack_damage_dealt_so_far() - pl_before
 	if actual_damage > 0 and attacker != null:
 		var healed = min(actual_damage, attacker.get_max_hp() - attacker.current_hp)
 		if healed > 0:
@@ -12139,7 +11441,6 @@ func execute_neo3_psychic_leaf(attacker: card_object, defender: card_object, is_
 			if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Psychic Leaf — ", total, " damage + self heal")
 
 # MEGA FLAME (neo3-17 Entei Rare): 50 + flip 2; each tails = discard 1 Fire from Entei if any
 func execute_neo3_mega_flame(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -12154,13 +11455,11 @@ func execute_neo3_mega_flame(attacker: card_object, defender: card_object, is_op
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 	var tails_count = 0
-	var _flips12133: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
+	var _flips12133: Array = await main.flip_coins_batch(2, is_opponent)
 	for i in range(2):
 		if not _flips12133[i]:
 			tails_count += 1
 	if main._should_bail(): return
-	# AUDIT 2026-11-18 #179: the owner picks which Fire Energy cards go (pick_own_energies: one screen for the player when
-	# they differ, the CPU's least useful first) - it discarded fire_e[0] each time.
 	var mf_pool: Array = attacker.attached_energies.filter(func(e): return "Fire" in main.get_energy_provided_by_card(e))
 	var mf_picks: Array = await pick_own_energies(attacker, mf_pool, tails_count, is_opponent, "MEGA FLAME: DISCARD " + str(mini(tails_count, mf_pool.size())) + " FIRE ENERGY")
 	if main._should_bail(): return
@@ -12171,13 +11470,11 @@ func execute_neo3_mega_flame(attacker: card_object, defender: card_object, is_op
 		main.update_discard_pile_display(is_opponent)
 		await main.show_message("MEGA FLAME: " + str(tails_count) + " TAILS! DISCARDED " + str(tails_count) + " FIRE ENERGY!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Mega Flame — ", base_damage, " damage")
 
 # RAINBOW BURN (neo3-18 Ho-oh Rare): 30 + 10 per distinct basic energy TYPE attached to Ho-oh
 func execute_neo3_rainbow_burn(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# AUDIT 2026-11-18 #30: "each type of BASIC Energy card" - a Rainbow / Multi / Special Energy adds nothing.
 	var type_count = _ex10_distinct_basic_types(attacker)
 	var damage = 30 + type_count * 10
 	await main.show_message("RAINBOW BURN! " + str(type_count) + " DISTINCT TYPES — " + str(damage) + " DAMAGE!")
@@ -12190,13 +11487,12 @@ func execute_neo3_rainbow_burn(attacker: card_object, defender: card_object, is_
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Rainbow Burn — ", damage, " damage")
 
 # TWISTER (neo3-19 Kingdra): 50 + flip 2; each heads=discard 1 energy from defender; both tails=nothing
 func execute_neo3_twister(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var _flips12174: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
+	var _flips12174: Array = await main.flip_coins_batch(2, is_opponent)
 	if main._should_bail(): return
 	var coin1: bool = _flips12174[0]
 	var coin2: bool = _flips12174[1]
@@ -12227,7 +11523,7 @@ func execute_neo3_twister(attacker: card_object, defender: card_object, is_oppon
 		if main.card_ops.energy_removal_blocked(defender, not is_opponent, is_opponent) or is_protected_from_effects(defender):
 			break
 		if is_opponent:
-			e_to_discard = main.cpu_ai.cpu_pick_energy_to_discard_from(defender)   # OLD ISSUE 319: was [0]
+			e_to_discard = main.cpu_ai.cpu_pick_energy_to_discard_from(defender)
 			if e_to_discard == null: e_to_discard = defender.attached_energies[0]
 		else:
 			if i >= player_picks.size(): break
@@ -12237,14 +11533,12 @@ func execute_neo3_twister(attacker: card_object, defender: card_object, is_oppon
 	main.update_discard_pile_display(not is_opponent)
 	await main.show_message("TWISTER! " + str(heads_count) + " HEADS — " + str(heads_count) + " ENERGY DISCARDED!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Twister — ", base_damage, " damage + energy discard")
 
 # AEROWING (neo3-20 Lugia): player may choose to flip; heads=80, tails=nothing; if don't flip=40
 func execute_neo3_aerowing(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 319: "You MAY flip a coin. If heads, 80 damage; if tails, nothing" — not flipping is 40. The player
-	# always flipped with no choice; the CPU now flips only when 80 knocks out and 40 doesn't.
+	# If heads, 80 damage; if tails, nothing" — not flipping is 40.
 	var will_flip := true
 	var types = attacker.metadata.get("types", ["Colorless"])
 	if is_opponent:
@@ -12282,13 +11576,11 @@ func execute_neo3_lightning_strike(attacker: card_object, defender: card_object,
 	var will_discard = false
 	if not lightning_e.is_empty():
 		if is_opponent:
-			# OLD ISSUE 319: discard only when the boosted hit knocks out and the normal one doesn't
 			var ls_types = attacker.metadata.get("types", ["Colorless"])
 			var dn = int(main.calculate_final_damage(base_damage, ls_types, defender, attacker)["damage"])
 			var db = int(main.calculate_final_damage(boosted_damage, ls_types, defender, attacker)["damage"])
 			will_discard = defender != null and db >= defender.current_hp and dn < defender.current_hp
 		else:
-			# OLD ISSUE 319: "You MAY discard" — the player chooses (it always discarded)
 			will_discard = await main.trainer_effects.gym1_prompt_yes_no(attacker, "LIGHTNING STRIKE", "Discard all " + str(lightning_e.size()) + " Lightning Energy for " + str(boosted_damage) + " damage? (No = " + str(base_damage) + ")", "DISCARD", "KEEP")
 			if main._should_bail(): return
 	if will_discard and not lightning_e.is_empty():
@@ -12309,7 +11601,6 @@ func execute_neo3_lightning_strike(attacker: card_object, defender: card_object,
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Lightning Strike — ", damage, " damage")
 
 # LIGHTNING SPARK (neo3-22 Raikou Rare): 30 + if opp has bench, flip: heads=20 to chosen bench (no W/R)
 func execute_neo3_lightning_spark(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -12333,7 +11624,7 @@ func execute_neo3_lightning_spark(attacker: card_object, defender: card_object, 
 		return
 	var bench_target: card_object = null
 	if is_opponent:
-		bench_target = main.cpu_ai.cpu_pick_snipe_target(opp_bench, 20)   # OLD ISSUE 319
+		bench_target = main.cpu_ai.cpu_pick_snipe_target(opp_bench, 20)
 		if bench_target == null: bench_target = opp_bench[0]
 	else:
 		bench_target = await main.card_ops.prompt_select_card(opp_bench, "LIGHTNING SPARK!", "Choose an opponent's Benched Pokemon for 20 damage", "SELECT", false)
@@ -12346,7 +11637,6 @@ func execute_neo3_lightning_spark(attacker: card_object, defender: card_object, 
 		if main._should_bail(): return
 		await main.check_all_knockouts()
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Lightning Spark — ", base_damage, " damage + bench snipe")
 
 # SWIPE (neo3-24 Sneasel): flip: heads=discard all trainer cards attached to ALL opponent pokemon
 func execute_neo3_swipe(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -12368,24 +11658,21 @@ func execute_neo3_swipe(attacker: card_object, defender: card_object, is_opponen
 	for p in all_opp:
 		for ac in p.attached_cards.duplicate():
 			if main.trainer_effects.is_attached_trainer(ac):
-				var _fr1: Dictionary = main.card_ops.capture_rect(ac, "attached", not (is_opponent))   # AUDIT 2026-11-17: flight
+				var _fr1: Dictionary = main.card_ops.capture_rect(ac, "attached", not (is_opponent))
 				p.attached_cards.erase(ac)
 				ac.current_location = "discard"
 				opp_discard.append(ac)
-				await main.card_ops.fly_card(ac, "attached", "discard", not (is_opponent), -1, _fr1)   # AUDIT 2026-11-17: flight
+				await main.card_ops.fly_card(ac, "attached", "discard", not (is_opponent), -1, _fr1)
 				discarded_count += 1
 	main.update_discard_pile_display(not is_opponent)
 	main.trainer_effects.display_attached_trainer_cards(not is_opponent)
 	await main.show_message("SWIPE! HEADS! " + str(discarded_count) + " TRAINER CARD(S) DISCARDED FROM OPPONENT'S POKEMON!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Swipe — ", discarded_count, " trainers discarded")
 
 # CORE STREAM (neo3-25 Starmie): choose energy type (not Colorless); 20 to each opp pokemon with that type, no W/R
 func execute_neo3_core_stream(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# ISSUE #394: Darkness / Metal hidden until the player owns a neo card - unless the opponent actually has
-	# that Energy in play (then it's a real target and must stay choosable).
 	var energy_types: Array = main.available_energy_types(false, is_opponent)
 	for cs_t in ["Darkness", "Metal"]:
 		if cs_t in energy_types: continue
@@ -12413,7 +11700,6 @@ func execute_neo3_core_stream(attacker: card_object, is_opponent: bool) -> void:
 				best_count = count
 				chosen_type = et
 	else:
-		# FIX 2026-11-16: same blank-screen bug as the Special Condition chooser (art-less fake "cards") - buttons now.
 		var type_labels: Array = []
 		for t in energy_types:
 			type_labels.append(String(t).to_upper())
@@ -12438,7 +11724,6 @@ func execute_neo3_core_stream(attacker: card_object, is_opponent: bool) -> void:
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Core Stream — ", hit_count, " hits for 20")
 
 # TAIL SHOCK (neo3-28 Flaaffy): 30 + flip: heads=10 to each opp benched pokemon, no W/R
 func execute_neo3_tail_shock(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -12470,7 +11755,6 @@ func execute_neo3_tail_shock(attacker: card_object, defender: card_object, is_op
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Tail Shock — ", base_damage, " damage + bench spread")
 
 # POISON BITE NEO3 HEALING VERSION (neo3-29 Golbat): 10 + if damage dealt: Poison + heal self = half damage (rounded to 10)
 func execute_neo3_poison_bite_healing(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, poison_either_way: bool = false) -> void:
@@ -12483,7 +11767,6 @@ func execute_neo3_poison_bite_healing(attacker: card_object, defender: card_obje
 		var fd = main.apply_defender_no_damage_shield(defender, result["damage"], not is_opponent)
 		await main.display_and_apply_attack_damage(attacker, defender, fd, result["modifiers"], is_opponent, base_damage)
 		if main._should_bail(): return
-	# OLD ISSUE 318: the damage actually done (a blocked hit used to heal and poison anyway).
 	var actual_damage := attack_damage_dealt_so_far() - before
 	if defender != null and defender.current_hp > 0 and (actual_damage > 0 or poison_either_way):
 		main.card_ops.apply_status(defender, "Poisoned", not is_opponent)
@@ -12499,7 +11782,6 @@ func execute_neo3_poison_bite_healing(attacker: card_object, defender: card_obje
 func execute_neo3_rock_tumble(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 294: ignores RESISTANCE only — Weakness still applies (was flat no-W/R raw damage).
 	if main.check_defender_invincible(defender, not is_opponent): return
 	var rt = main.calculate_final_damage(base_damage, attacker.get_effective_types(), defender, attacker, false, false, true)
 	var rt_fd = main.apply_defender_no_damage_shield(defender, rt["damage"], not is_opponent)
@@ -12508,7 +11790,6 @@ func execute_neo3_rock_tumble(attacker: card_object, defender: card_object, is_o
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Rock Tumble — ", base_damage, " damage (no resistance)")
 
 # FREEZING KISS GOODNIGHT (neo3-31 Jynx): just Asleep, no damage
 func execute_neo3_freezing_kiss(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -12518,7 +11799,6 @@ func execute_neo3_freezing_kiss(attacker: card_object, defender: card_object, is
 	main.card_ops.apply_status(defender, "Asleep", not is_opponent)
 	await main.show_message("FREEZING KISS GOODNIGHT! " + defender.metadata.get("name","").to_upper() + " IS ASLEEP!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Freezing Kiss Goodnight — Asleep")
 
 # STRANGE DANCE (neo3-31 Jynx): 20 + flip: heads=+20+Confused
 func execute_neo3_strange_dance(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -12539,7 +11819,6 @@ func execute_neo3_strange_dance(attacker: card_object, defender: card_object, is
 		main.card_ops.apply_status(defender, "Confused", not is_opponent)
 		await main.show_message("STRANGE DANCE! HEADS! " + str(damage) + " DAMAGE + " + defender.metadata.get("name","").to_upper() + " IS CONFUSED!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Strange Dance — ", damage, " damage")
 
 # LAVA FLOW (neo3-33 Magcargo): 40 + discard any number of Fire from Magcargo, +20 per discarded
 func execute_neo3_lava_flow(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -12549,8 +11828,6 @@ func execute_neo3_lava_flow(attacker: card_object, defender: card_object, is_opp
 	for e in attacker.attached_energies:
 		if "Fire" in main.get_energy_provided_by_card(e):
 			fire_e.append(e)
-	# OLD ISSUE 319: "You may discard any number" — the player picks how many; the CPU discards just enough to
-	# Knock Out (nothing if even all of them wouldn't). Both sides used to discard everything.
 	var lf_n := 0
 	if not fire_e.is_empty():
 		var cpu_lf := 0
@@ -12570,7 +11847,7 @@ func execute_neo3_lava_flow(attacker: card_object, defender: card_object, is_opp
 			if to_discard.size() >= lf_n: break
 			if e not in to_discard: to_discard.append(e)
 	else:
-		to_discard = await pick_own_energies(attacker, fire_e, lf_n, false, "LAVA FLOW: DISCARD " + str(lf_n) + " FIRE ENERGY")   # OLD ISSUE 371: first N were taken
+		to_discard = await pick_own_energies(attacker, fire_e, lf_n, false, "LAVA FLOW: DISCARD " + str(lf_n) + " FIRE ENERGY")
 		if main._should_bail(): return
 	for e in to_discard:
 		main.card_ops.discard_energy_from_pokemon(e, is_opponent)
@@ -12588,7 +11865,6 @@ func execute_neo3_lava_flow(attacker: card_object, defender: card_object, is_opp
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Lava Flow — ", damage, " damage")
 
 # OCTAZOOKA (neo3-34 Octillery): 40 + flip: heads=set attack_flip_blocked on defender
 func execute_neo3_octazooka(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -12606,20 +11882,17 @@ func execute_neo3_octazooka(attacker: card_object, defender: card_object, is_opp
 	var coin = await main.flip_coin(false, is_opponent)
 	if main._should_bail(): return
 	if coin:
-		# OLD ISSUE 371: "WHENEVER the Defending Pokémon attacks ... (Benching or evolving that Pokémon ends this effect)" — the
-		# one-shot flag only covered the next attack.
+		# (Benching or evolving that Pokémon ends this effect)" — the one-shot flag only covered the next attack.
 		defender.set_effect("neo3_octazooka", "until_leaves_play", {})
 		await main.show_message("OCTAZOOKA! HEADS! " + defender.metadata.get("name","").to_upper() + " MUST FLIP EVERY TIME IT ATTACKS UNTIL IT IS BENCHED OR EVOLVES!")
 	else:
 		await main.show_message("OCTAZOOKA: TAILS — NO EXTRA EFFECT!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Octazooka — ", base_damage, " damage")
 
 # NAP (neo3-36 Piloswine): remove 3 damage counters from Piloswine (no damage attack)
 func execute_neo3_nap(attacker: card_object, is_opponent: bool, counters: int = 3) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 319: the number of counters comes from the card (ecard3 Jigglypuff = 1; was always 3).
 	var heal = min(counters * 10, attacker.get_max_hp() - attacker.current_hp)
 	if heal > 0:
 		await main.card_ops.heal_pokemon(attacker, heal, is_opponent)
@@ -12639,22 +11912,19 @@ func execute_neo3_high_speed_charge(attacker: card_object, defender: card_object
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	await gym2_self_damage(attacker, is_opponent, 30)   # AUDIT 2026-11-18 #136/#137: awaited (the recoil landed after the KO check)
+	await gym2_self_damage(attacker, is_opponent, 30)
 	if main._should_bail(): return
-	# OLD ISSUE 316: "can't use this attack during your next turn" — skip_one_turn survives the owner's next turn
-	# (end_of_turn was cleared the moment this turn ended).
 	attacker.disable_attack("High-Speed Charge", "skip_one_turn")
 	await main.show_message("HIGH-SPEED CHARGE RECOIL! " + attacker.metadata.get("name","").to_upper() + " TAKES 30 DAMAGE AND CAN'T USE THIS ATTACK NEXT TURN!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: High-Speed Charge — ", base_damage, " damage")
 
 # HORN SWIPE (neo3-37 Seaking): 20 + flip 2: both heads=+40
 func execute_neo3_horn_swipe(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var _flips12631: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
+	var _flips12631: Array = await main.flip_coins_batch(2, is_opponent)
 	if main._should_bail(): return
 	var coin1: bool = _flips12631[0]
 	var coin2: bool = _flips12631[1]
@@ -12670,7 +11940,6 @@ func execute_neo3_horn_swipe(attacker: card_object, defender: card_object, is_op
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Horn Swipe — ", damage, " damage")
 
 # TERRORIZE (neo3-38 Stantler): if defender is Basic, choose 1 of its attacks to disable next turn
 func execute_neo3_terrorize(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -12691,7 +11960,6 @@ func execute_neo3_terrorize(attacker: card_object, defender: card_object, is_opp
 		return
 	var chosen: Dictionary = def_attacks[0]
 	if is_opponent:
-		# OLD ISSUE 319: lock the attack the player can actually use and that hurts most (was always the first)
 		var best := -INF
 		for a in def_attacks:
 			var s := float(main.calculate_final_damage(int(estimate_attack_damage_range(a, defender, attacker)["max"]), defender.get_effective_types(), attacker, defender)["damage"])
@@ -12705,7 +11973,6 @@ func execute_neo3_terrorize(attacker: card_object, defender: card_object, is_opp
 	else:
 		chosen = await choose_attack_from_pool(def_attacks, false, Callable(), false)
 		if chosen.is_empty(): chosen = def_attacks[0]
-	# OLD ISSUE 316: keyed by the printed name (a lowercased key never matched, so nothing was disabled).
 	defender.disable_attack(chosen.get("name", ""), "end_of_turn")
 	await main.show_message("TERRORIZE! " + defender.metadata.get("name","").to_upper() + " CAN'T USE " + chosen.get("name","").to_upper() + " NEXT TURN!")
 	if main._should_bail(): return
@@ -12731,7 +11998,6 @@ func execute_neo3_grab(attacker: card_object, defender: card_object, is_opponent
 	var opp_deck = main.player_deck if is_opponent else main.opponent_deck
 	var chosen_entry = attached_trainers[0]
 	if is_opponent:
-		# OLD ISSUE 319: prefer a Trainer on the player's Active (it is the one doing the fighting)
 		for entry in attached_trainers:
 			if entry["pokemon"] == main.player_active_pokemon:
 				chosen_entry = entry
@@ -12749,17 +12015,16 @@ func execute_neo3_grab(attacker: card_object, defender: card_object, is_opponent
 					break
 	var grab_card = chosen_entry["card"]
 	var grab_pokemon = chosen_entry["pokemon"]
-	var _fr1: Dictionary = main.card_ops.capture_rect(grab_card, "attached", not (is_opponent))   # AUDIT 2026-11-17: flight
+	var _fr1: Dictionary = main.card_ops.capture_rect(grab_card, "attached", not (is_opponent))
 	grab_pokemon.attached_cards.erase(grab_card)
 	grab_card.current_location = "deck"
 	opp_deck.append(grab_card)
-	await main.card_ops.fly_card(grab_card, "attached", "deck", not (is_opponent), -1, _fr1)   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_card(grab_card, "attached", "deck", not (is_opponent), -1, _fr1)
 	opp_deck.shuffle()
 	main.update_deck_icon(not is_opponent)
 	main.trainer_effects.display_attached_trainer_cards(not is_opponent)
 	await main.show_message("GRAB! " + grab_card.metadata.get("name","").to_upper() + " SHUFFLED INTO OPPONENT'S DECK!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Grab — trainer shuffled into deck")
 
 # NEGATIVE ION (neo3-42 Chinchou): 10 + set damage_reduction_next_turn=10 on self
 func execute_neo3_negative_ion(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -12773,11 +12038,9 @@ func execute_neo3_negative_ion(attacker: card_object, defender: card_object, is_
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	# OLD ISSUE 317: only the Defending Pokémon's attacks, before Weakness/Resistance (see calculate_final_damage).
 	attacker.set_effect("neo_growl", "end_of_opponent_turn", {"source": defender.get_instance_id() if defender != null else -1, "amount": 10})
 	await main.show_message("NEGATIVE ION! DAMAGE FROM THE DEFENDING POKEMON IS REDUCED BY 10 NEXT TURN!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Negative Ion — ", base_damage, " damage + -10 next incoming")
 
 # LEEK JAB (neo3-43 Farfetch'd): 40, can't use this attack next turn
 func execute_neo3_leek_jab(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -12795,10 +12058,9 @@ func execute_neo3_leek_jab(attacker: card_object, defender: card_object, is_oppo
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	attacker.disable_attack("Leek Jab", "skip_one_turn")   # OLD ISSUE 316: survives the owner's next turn
+	attacker.disable_attack("Leek Jab", "skip_one_turn")
 	await main.show_message("LEEK JAB! CAN'T USE THIS ATTACK NEXT TURN!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Leek Jab — ", base_damage, " damage")
 
 # FLOCK ATTACK (neo3-46 Murkrow): 10 + flip per Murkrow on bench, +10 per heads
 func execute_neo3_flock_attack(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -12810,7 +12072,7 @@ func execute_neo3_flock_attack(attacker: card_object, defender: card_object, is_
 		if "Murkrow" in bp.metadata.get("name",""):
 			murkrow_count += 1
 	var bonus = 0
-	if murkrow_count > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+	if murkrow_count > 0:
 		bonus += (await main.flip_coins_batch(murkrow_count, is_opponent)).count(true) * 10
 	if main._should_bail(): return
 	var damage = 10 + bonus
@@ -12824,7 +12086,6 @@ func execute_neo3_flock_attack(attacker: card_object, defender: card_object, is_
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Flock Attack — ", damage, " damage")
 
 # NEEDLE STORM (neo3-49 Qwilfish): flip until tails; 20 per heads
 func execute_neo3_needle_storm(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -12850,7 +12111,6 @@ func execute_neo3_needle_storm(attacker: card_object, defender: card_object, is_
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Needle Storm — ", damage, " damage")
 
 # SHARPSHOOTING (neo3-50 Remoraid): flip: heads=choose any opp pokemon, 20 no W/R
 func execute_neo3_sharpshooting(attacker: card_object, is_opponent: bool) -> void:
@@ -12870,7 +12130,7 @@ func execute_neo3_sharpshooting(attacker: card_object, is_opponent: bool) -> voi
 	if all_opp.is_empty(): return
 	var target: card_object = null
 	if is_opponent:
-		target = main.cpu_ai.cpu_pick_snipe_target(all_opp, 20)   # OLD ISSUE 319
+		target = main.cpu_ai.cpu_pick_snipe_target(all_opp, 20)
 		if target == null: target = all_opp[0]
 	else:
 		target = await main.card_ops.prompt_select_card(all_opp, "SHARPSHOOTING!", "Choose any opponent Pokemon for 20 damage", "SELECT", false)
@@ -12883,7 +12143,6 @@ func execute_neo3_sharpshooting(attacker: card_object, is_opponent: bool) -> voi
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Sharpshooting — 20 damage to chosen target")
 
 # TOXIC SALIVA (neo3-51 Shuckle): flip: heads=heavy poison (20 damage per poison tick)
 func execute_neo3_toxic_saliva(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -12896,11 +12155,10 @@ func execute_neo3_toxic_saliva(attacker: card_object, defender: card_object, is_
 		if main._should_bail(): return
 		return
 	if defender == null: return
-	main.card_ops.apply_status(defender, "Toxic", not is_opponent)   # OLD ISSUE 319: through the status gate
+	main.card_ops.apply_status(defender, "Toxic", not is_opponent)
 	if not defender.is_poisoned: return
 	await main.show_message("TOXIC SALIVA! HEADS! " + defender.metadata.get("name","").to_upper() + " IS HEAVILY POISONED (20 DAMAGE/TURN)!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Toxic Saliva — heavy poison")
 
 # MAGMA RING (neo3-53 Slugma): 20 + set jaw_clamp_locked on defender
 func execute_neo3_magma_ring(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -12915,12 +12173,10 @@ func execute_neo3_magma_ring(attacker: card_object, defender: card_object, is_op
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 	if _ko_alive(defender) and not is_protected_from_effects(defender):
-		# OLD ISSUE 319: the retreat lock itself was never set (only a marker flag).
 		if is_opponent: main.player_retreat_disabled = true
 		else: main.opponent_retreat_disabled = true
 		await main.show_message("MAGMA RING! " + defender.metadata.get("name","").to_upper() + " CAN'T RETREAT NEXT TURN!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Magma Ring — ", base_damage, " damage + can't retreat")
 
 # PSYKISS (neo3-54 Smoochum): flip: heads=choose a Special Energy from opp's pokemon, shuffle into opp deck
 func execute_neo3_psykiss(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -12949,7 +12205,6 @@ func execute_neo3_psykiss(attacker: card_object, defender: card_object, is_oppon
 		return
 	var chosen_entry = special_energies[0]
 	if is_opponent:
-		# OLD ISSUE 319: take the Special Energy off the player's Active first (it is the one attacking)
 		for entry in special_energies:
 			if entry["pokemon"] == main.player_active_pokemon:
 				chosen_entry = entry
@@ -12967,17 +12222,16 @@ func execute_neo3_psykiss(attacker: card_object, defender: card_object, is_oppon
 					break
 	var se_card = chosen_entry["energy"]
 	var se_pokemon = chosen_entry["pokemon"]
-	var _fr1: Dictionary = main.card_ops.capture_rect(se_card, "attached", not (is_opponent))   # AUDIT 2026-11-17: flight
+	var _fr1: Dictionary = main.card_ops.capture_rect(se_card, "attached", not (is_opponent))
 	se_pokemon.attached_energies.erase(se_card)
 	se_card.current_location = "deck"
 	opp_deck.append(se_card)
-	await main.card_ops.fly_card(se_card, "attached", "deck", not (is_opponent), -1, _fr1)   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_card(se_card, "attached", "deck", not (is_opponent), -1, _fr1)
 	opp_deck.shuffle()
 	main.update_deck_icon(not is_opponent)
 	main.display_active_pokemon_energies(not is_opponent)
 	await main.show_message("PSYKISS! HEADS! " + se_card.metadata.get("name","").to_upper() + " SHUFFLED INTO OPPONENT'S DECK!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Psykiss — special energy returned to deck")
 
 # RAGING HEADBUTT (neo3-55 Snubbull): 10 + flip: heads=10 + 10 per damage counter on Snubbull
 func execute_neo3_raging_headbutt(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -12988,7 +12242,7 @@ func execute_neo3_raging_headbutt(attacker: card_object, defender: card_object, 
 	var damage = 10
 	if coin:
 		var counters = attacker.get_damage_counters()
-		damage = 10 + counters * 10   # OLD ISSUE 319: "10 damage plus 10 damage times the counters" (was +10 extra)
+		damage = 10 + counters * 10
 		await main.show_message("RAGING HEADBUTT! HEADS! " + str(counters) + " DAMAGE COUNTERS — " + str(damage) + " DAMAGE!")
 	else:
 		await main.show_message("RAGING HEADBUTT: TAILS — JUST 10 DAMAGE!")
@@ -13001,7 +12255,6 @@ func execute_neo3_raging_headbutt(attacker: card_object, defender: card_object, 
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Raging Headbutt — ", damage, " damage")
 
 # TAKE DOWN (neo3-57 Swinub): 30 + 10 damage to Swinub itself
 func execute_neo3_take_down(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -13019,7 +12272,6 @@ func execute_neo3_take_down(attacker: card_object, defender: card_object, is_opp
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Take Down — ", base_damage, " damage + 10 self")
 
 # OUTRAGE (neo3-65 Shining Gyarados): 30 + flip: heads=30 + 10×damage counters on Gyarados
 func execute_neo3_outrage(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -13027,8 +12279,6 @@ func execute_neo3_outrage(attacker: card_object, defender: card_object, is_oppon
 	if await handle_attack_blind(attacker, is_opponent): return
 	var coin = await main.flip_coin(false, is_opponent)
 	if main._should_bail(): return
-	# OLD ISSUE 319: "If heads, 30 damage plus 10 more for each damage counter on it. If tails, this attack does
-	# nothing." Tails used to do 30, heads 60 + 10 per counter.
 	if not coin:
 		await main.show_message("OUTRAGE: TAILS — THE ATTACK DOES NOTHING!")
 		if main._should_bail(): return
@@ -13048,7 +12298,6 @@ func execute_neo3_devastate(attacker: card_object, defender: card_object, is_opp
 	if await handle_attack_blind(attacker, is_opponent): return
 	var fire_e: Array = attacker.attached_energies.filter(func(e): return "Fire" in main.get_energy_provided_by_card(e))
 	if fire_e.size() < 2:
-		# OLD ISSUE 319: "Discard 2 Fire Energy cards ... or this attack does nothing" — it went ahead anyway.
 		await main.show_message("DEVASTATE FIZZLED — NEEDS 2 FIRE ENERGY TO DISCARD!")
 		if main._should_bail(): return
 		return
@@ -13073,7 +12322,6 @@ func execute_neo3_devastate(attacker: card_object, defender: card_object, is_opp
 	var coin = await main.flip_coin(false, is_opponent)
 	if main._should_bail(): return
 	if coin:
-		# OLD ISSUE 319: the attacker chooses which Energy card comes off each Pokémon (was always the first).
 		for p in main.card_ops.get_all_pokemon_in_play(not is_opponent):
 			if p.attached_energies.is_empty() or is_protected_from_effects(p):
 				continue
@@ -13095,18 +12343,13 @@ func execute_neo3_devastate(attacker: card_object, defender: card_object, is_opp
 func execute_neo3_gold_scale(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# ISSUE #158: "UP TO 2" IS A CHOICE, AND IT IS THE OTHER PLAYER'S TO MAKE.
 	#
-	# This used to force the draw on whoever was on the receiving end, with the
-	# comment "simplified: opponent always draws". When the CPU attacks, that means
-	# the human is handed two cards without being asked — and drawing is not always
-	# good: it can deck you out, and it feeds the opponent's Lass / hand-size
-	# effects. The player is now asked one card at a time, so 0, 1 and 2 are all
-	# reachable. The CPU still takes both, which is the right call for it.
+	# When the CPU attacks, that means the human is handed two cards without being
+	# asked — and drawing is not always good: it can deck you out, and it feeds the
+	# opponent's Lass / hand-size effects.
 	var opp_of_attacker_is_opp = not is_opponent
 	var drawn := 0
-	# OLD ISSUE 365: "Your opponent may draw 2 cards. Either way, you may draw 2 cards." — both are "2 or none" choices.
-	# The attacker's own draw was forced; the defending human was asked card by card (allowing 1).
+	# Either way, you may draw 2 cards." — both are "2 or none" choices.
 	if opp_of_attacker_is_opp:
 		if main.opponent_deck.size() > 6:
 			await main.card_ops.draw_n(true, 2)
@@ -13129,7 +12372,6 @@ func execute_neo3_gold_scale(attacker: card_object, is_opponent: bool) -> void:
 	if main._should_bail(): return
 	await main.show_message("GOLD SCALE! THE ATTACKER DREW " + str(2 if gs_self else 0) + " AND THEIR OPPONENT DREW " + str(drawn) + "!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Gold Scale — attacker drew 2, opponent drew ", drawn)
 
 # DRAGON BOND (neo3-66 Shining Magikarp): search deck for Gyarados/Dark Gyarados/Shining Gyarados, put in hand
 func execute_neo3_dragon_bond(attacker: card_object, is_opponent: bool) -> void:
@@ -13140,7 +12382,7 @@ func execute_neo3_dragon_bond(attacker: card_object, is_opponent: bool) -> void:
 	var found: Array = []
 	for c in own_deck:
 		var cname = c.metadata.get("name","")
-		if cname in ["Gyarados", "Dark Gyarados", "Shining Gyarados"]:   # OLD ISSUE 319: exactly the 3 named cards
+		if cname in ["Gyarados", "Dark Gyarados", "Shining Gyarados"]:
 			found.append(c)
 	if found.is_empty():
 		await main.show_message("DRAGON BOND: NO GYARADOS IN DECK!")
@@ -13148,7 +12390,7 @@ func execute_neo3_dragon_bond(attacker: card_object, is_opponent: bool) -> void:
 		return
 	var chosen: card_object = null
 	if is_opponent:
-		chosen = main.cpu_ai.cpu_pick_best_keep(found)   # OLD ISSUE 319: was the first match
+		chosen = main.cpu_ai.cpu_pick_best_keep(found)
 		if chosen == null: chosen = found[0]
 	else:
 		if found.size() == 1:
@@ -13160,21 +12402,20 @@ func execute_neo3_dragon_bond(attacker: card_object, is_opponent: bool) -> void:
 	own_deck.erase(chosen)
 	chosen.current_location = "hand"
 	own_hand.append(chosen)
-	await main.card_ops.fly_card(chosen, "deck", "hand", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
-	await main.card_ops.reveal_searched_cards([chosen], is_opponent)   # ISSUE #314: show it if the text says so
+	await main.card_ops.fly_card(chosen, "deck", "hand", is_opponent, -1, {})
+	await main.card_ops.reveal_searched_cards([chosen], is_opponent)
 	if main._should_bail(): return
 	own_deck.shuffle()
 	main.update_deck_icon(is_opponent)
 	main.refresh_hand_display(is_opponent)
 	await main.show_message("DRAGON BOND! " + chosen.metadata.get("name","").to_upper() + " ADDED TO HAND!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Dragon Bond — ", chosen.metadata.get("name",""), " retrieved")
 
 # ══════════════════════════════════════════════════════════════════════════════
 # NEO4 (Neo Destiny) ATTACKS
 # ══════════════════════════════════════════════════════════════════════════════
 
-# Standard W/R damage to the active defender. Returns actual damage dealt.
+# Standard W/R damage to the active defender.
 func _neo4_deal(attacker: card_object, defender: card_object, dmg: int, is_opponent: bool) -> int:
 	if defender == null or dmg <= 0:
 		return 0
@@ -13260,7 +12501,7 @@ func _register_neo4_attacks() -> void:
 	_attack_dispatch["mysterious wing"]   = func(atk, a, d, opp): await execute_neo4_mysterious_wing(a, opp);         await _attack_finish(false, 0,  atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["evolution song"]    = func(atk, a, d, opp): await execute_neo4_evolution_song(a, opp);          await _attack_finish(false, 0,  atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["reflected sunlight"]= func(atk, a, d, opp): await execute_neo4_reflected_sunlight(a, opp);      await _attack_finish(false, 0,  atk, a.metadata.get("types",["Colorless"]), opp)
-	_attack_dispatch["freezing breath"]   = func(atk, a, d, opp):   # AUDIT 2026-11-18 #10/#11: printed damage (0 / 10 / 20)
+	_attack_dispatch["freezing breath"]   = func(atk, a, d, opp):
 		var b := parse_attack_base_damage(atk)
 		await execute_neo4_freezing_breath(a, d, opp, b); await _attack_finish(b > 0, b, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["ice pillar"]        = func(atk, a, d, opp): await execute_neo4_ice_pillar(a, d, opp);           await _attack_finish(true,  40, atk, a.metadata.get("types",["Colorless"]), opp)
@@ -13270,10 +12511,7 @@ func _register_neo4_attacks() -> void:
 	_attack_dispatch["stun poison"]       = func(atk, a, d, opp): var sp_b = parse_attack_base_damage(atk); await execute_neo4_stun_poison(a, d, opp, sp_b); await _attack_finish(sp_b > 0, sp_b, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["giant wave"]        = func(atk, a, d, opp): await execute_neo4_giant_wave(a, d, opp);           await _attack_finish(true,  40, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["egg toss"]          = func(atk, a, d, opp): await execute_neo4_egg_toss(a, d, opp);             await _attack_finish(false, 0,  atk, a.metadata.get("types",["Colorless"]), opp)
-	# Hitmonchan Dodge: flip-to-prevent next attack (reuse dodge_active)
-	# OLD ISSUE 319: Dodge — Hitmonchan's OWNER flips when it would be damaged during the opponent's next turn
-	# (Main.display_and_apply_attack_damage). It reused Shadow Images, where the attacker flips and the
-	# shield never expires.
+	# It reused Shadow Images, where the attacker flips and the shield never expires.
 	_attack_dispatch["dodge"]             = func(atk, a, d, opp):
 		a.set_effect("neo4_dodge", "end_of_opponent_turn")
 		main.update_status_icons(a, opp)
@@ -13315,7 +12553,6 @@ func execute_neo4_shock_bolt(attacker: card_object, defender: card_object, is_op
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Shock Bolt")
 
 # DARK DRAIN (neo4-2 Dark Crobat): flip for each opp Pokemon, 10/heads (no W/R), heal self = total dealt
 func execute_neo4_dark_drain(attacker: card_object, is_opponent: bool) -> void:
@@ -13333,8 +12570,6 @@ func execute_neo4_dark_drain(attacker: card_object, is_opponent: bool) -> void:
 		var t: card_object = targets[i]
 		if not coins[i] or t.current_hp <= 0:
 			continue
-		# OLD ISSUE 319: count the damage actually dealt (Defender, bench protection...), and the Active is hit as an
-		# Active (no W/R) rather than as a Benched Pokémon.
 		var hp_before = t.current_hp
 		await gym1_hit_raw(t, 10, not is_opponent)
 		if main._should_bail(): return
@@ -13368,13 +12603,11 @@ func execute_neo4_tusk_toss(attacker: card_object, defender: card_object, is_opp
 			gym1_return_pokemon_to_hand(defender, not is_opponent)
 			await main.show_message("TUSK TOSS! HEADS! DEFENDING POKEMON RETURNED TO HAND!")
 			if main._should_bail(): return
-			# OLD ISSUE 319: the opponent promotes a new Active (it was left with an empty Active spot)
 			await main.handle_post_knockout(not is_opponent)
 	else:
 		await apply_force_switch({"chooser": "defender"}, is_opponent)
 		await main.show_message("TUSK TOSS! TAILS! OPPONENT SWITCHED THEIR ACTIVE!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Tusk Toss — heads=", coin)
 
 # PSYSPLASH (neo4-4 Dark Espeon): 10 to each opp Pokemon per Energy on that Pokemon (no W/R)
 func execute_neo4_psysplash(attacker: card_object, is_opponent: bool) -> void:
@@ -13390,7 +12623,6 @@ func execute_neo4_psysplash(attacker: card_object, is_opponent: bool) -> void:
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Psysplash")
 
 # PULL IN (neo4-6 Dark Gengar): may switch in an opp bench, then defender Asleep; 30
 func execute_neo4_pull_in(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -13398,7 +12630,6 @@ func execute_neo4_pull_in(attacker: card_object, defender: card_object, is_oppon
 	if await handle_attack_blind(attacker, is_opponent): return
 	var opp_bench = main.player_bench if is_opponent else main.opponent_bench
 	if not opp_bench.is_empty():
-		# OLD ISSUE 371: "you MAY choose 1 of them and switch it" — the switch was forced; the player can now decline.
 		await r4_optional_gust(attacker, defender, is_opponent, "PULL IN", 30)
 		if main._should_bail(): return
 	var new_def = main.player_active_pokemon if is_opponent else main.opponent_active_pokemon
@@ -13410,7 +12641,6 @@ func execute_neo4_pull_in(attacker: card_object, defender: card_object, is_oppon
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Pull In")
 
 # EERIE HOWL (neo4-7 Dark Houndoom): if opp bench not full, look at opp hand, put a Basic/Baby on their bench, switch it up
 func execute_neo4_eerie_howl(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -13445,7 +12675,7 @@ func execute_neo4_eerie_howl(attacker: card_object, defender: card_object, is_op
 		if main._should_bail(): return
 		if chosen == null: chosen = basics[0]
 	opp_hand.erase(chosen)
-	chosen.current_hp = chosen.get_max_hp()   # AUDIT 2026-11-24: keeps the match-rule HP shift (was the printed HP)
+	chosen.current_hp = chosen.get_max_hp()
 	if main.card_ops.place_on_bench(chosen, not is_opponent):
 		main.refresh_hand_display(not is_opponent)
 		# Switch the newly-benched Pokemon into the Active spot
@@ -13455,7 +12685,6 @@ func execute_neo4_eerie_howl(attacker: card_object, defender: card_object, is_op
 			return
 		main.display_pokemon(not is_opponent)
 		if old_active != null:
-			# AUDIT 2026-11-17: the shared switch animation (clears the old Active's conditions - OLD ISSUE 319).
 			await main.animate_retreat(old_active, chosen, [], not is_opponent, true)
 			if main._should_bail(): return
 		else:
@@ -13467,12 +12696,11 @@ func execute_neo4_eerie_howl(attacker: card_object, defender: card_object, is_op
 				main.player_active_pokemon = chosen
 			else:
 				main.opponent_active_pokemon = chosen
-			main.card_ops.fly_card(chosen, "play", "play", not is_opponent, -1, eh_from)   # AUDIT 2026-11-17: flight
+			main.card_ops.fly_card(chosen, "play", "play", not is_opponent, -1, eh_from)
 			main.display_pokemon(not is_opponent)
 			main.display_active_pokemon_energies(not is_opponent)
 		await main.show_message("EERIE HOWL! " + chosen.metadata.get("name","").to_upper() + " DRAGGED INTO BATTLE!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Eerie Howl")
 
 # DARK FIRE (neo4-7 Dark Houndoom): 30; if Darkness attached, discard 1 → +20, +10 per discarded Darkness
 func execute_neo4_dark_fire(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -13493,7 +12721,6 @@ func execute_neo4_dark_fire(attacker: card_object, defender: card_object, is_opp
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Dark Fire — ", dmg)
 
 # THREATEN (neo4-9 Dark Scizor): flip heads, look at opp hand, shuffle a Trainer there into their deck
 func execute_neo4_threaten(attacker: card_object, is_opponent: bool) -> void:
@@ -13519,7 +12746,6 @@ func execute_neo4_threaten(attacker: card_object, is_opponent: bool) -> void:
 		return
 	var chosen: card_object = null
 	if is_opponent:
-		# OLD ISSUE 319: take away the player's most useful Trainer (was the first one)
 		var th_best := -INF
 		for t in trainers:
 			var v: float = main.cpu_ai.cpu_score_trainer_card(t)
@@ -13531,25 +12757,23 @@ func execute_neo4_threaten(attacker: card_object, is_opponent: bool) -> void:
 		chosen = await main.card_ops.prompt_select_card(trainers, "THREATEN!", "Choose a Trainer to shuffle into opponent's deck", "SELECT", false)
 		if main._should_bail(): return
 		if chosen == null: chosen = trainers[0]
-	var _fr1: Dictionary = main.card_ops.capture_rect(chosen, "hand", not (is_opponent))   # AUDIT 2026-11-17: flight
+	var _fr1: Dictionary = main.card_ops.capture_rect(chosen, "hand", not (is_opponent))
 	opp_hand.erase(chosen)
 	chosen.current_location = "deck"
 	opp_deck.append(chosen)
-	await main.card_ops.fly_card(chosen, "hand", "deck", not (is_opponent), -1, _fr1)   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_card(chosen, "hand", "deck", not (is_opponent), -1, _fr1)
 	opp_deck.shuffle()
 	main.update_deck_icon(not is_opponent)
 	main.refresh_hand_display(not is_opponent)
 	await main.show_message("THREATEN! " + chosen.metadata.get("name","").to_upper() + " SHUFFLED INTO DECK!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Threaten")
 
 # RUSHING FLAMES (neo4-10 Dark Typhlosion): discard any # Fire from your Pokemon; flip per discard; 40×heads
 func execute_neo4_rushing_flames(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 319: "You may discard any number of Fire Energy cards attached to your Pokémon" — both sides used
-	# to discard every Fire Energy in play. The player picks the cards; the CPU discards just enough for an
-	# expected Knock Out, Benched Pokémon's Fire first.
+	# The player picks the cards; the CPU discards just enough for an expected Knock Out, Benched Pokémon's Fire
+	# first.
 	var sources: Array = []
 	for p in main.card_ops.get_all_pokemon_in_play(is_opponent):
 		for e in p.attached_energies:
@@ -13596,7 +12820,7 @@ func execute_neo4_mountain_smasher(attacker: card_object, defender: card_object,
 		if main._should_bail(): return
 		return
 	var heads = 0
-	if fighting > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+	if fighting > 0:
 		heads += (await main.flip_coins_batch(fighting, is_opponent)).count(true)
 	if main._should_bail(): return
 	var dmg = heads * 20
@@ -13613,7 +12837,7 @@ func execute_neo4_mountain_smasher(attacker: card_object, defender: card_object,
 		var top = opp_deck.pop_front()
 		top.current_location = "discard"
 		opp_discard.append(top)
-		await main.card_ops.fly_card(top, "deck", "discard", not (is_opponent), -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(top, "deck", "discard", not (is_opponent), -1, {})
 	main.update_deck_icon(not is_opponent)
 	main.update_discard_pile_display(not is_opponent)
 	if heads > 0:
@@ -13621,7 +12845,6 @@ func execute_neo4_mountain_smasher(attacker: card_object, defender: card_object,
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Mountain Smasher — ", dmg)
 
 # FLING AWAY (neo4-11 Dark Tyranitar): 50; if opp bench, 30 to active instead + 30 to chosen bench (no W/R)
 func execute_neo4_fling_away(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -13636,7 +12859,7 @@ func execute_neo4_fling_away(attacker: card_object, defender: card_object, is_op
 		if main._should_bail(): return
 		var bench_target: card_object = null
 		if is_opponent:
-			bench_target = main.cpu_ai.cpu_pick_snipe_target(opp_bench, 30)   # OLD ISSUE 319
+			bench_target = main.cpu_ai.cpu_pick_snipe_target(opp_bench, 30)
 			if bench_target == null: bench_target = opp_bench[0]
 		else:
 			bench_target = await main.card_ops.prompt_select_card(opp_bench, "FLING AWAY!", "Choose a Benched Pokemon for 30 damage", "SELECT", false)
@@ -13649,7 +12872,6 @@ func execute_neo4_fling_away(attacker: card_object, defender: card_object, is_op
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Fling Away")
 
 # GENTLE FLAMES (neo4-12 Light Arcanine): 50; 10 vs Baby, 30 vs Basic
 func execute_neo4_gentle_flames(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -13666,7 +12888,6 @@ func execute_neo4_gentle_flames(attacker: card_object, defender: card_object, is
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Gentle Flames — ", dmg)
 
 # BUBBLE JUMP (neo4-13 Light Azumarill): 30; if bench, flip heads move 2 energy to a bench then return self to hand
 func execute_neo4_bubble_jump(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -13685,8 +12906,6 @@ func execute_neo4_bubble_jump(attacker: card_object, defender: card_object, is_o
 		await main.show_message("BUBBLE JUMP: TAILS!")
 		if main._should_bail(): return
 		return
-	# OLD ISSUE 319: the CPU gives the 2 Energy to the Benched Pokémon that needs them most and the player picks
-	# which 2 cards move; afterwards a new Active is promoted (the Active spot used to be left empty).
 	var bench_target: card_object = null
 	if is_opponent:
 		bench_target = main.cpu_ai.cpu_pick_benefit_recipient(own_bench, "energy")
@@ -13701,11 +12920,11 @@ func execute_neo4_bubble_jump(attacker: card_object, defender: card_object, is_o
 		moving = await main.card_ops.prompt_select_cards(attacker.attached_energies.duplicate(), 2, 2, "BUBBLE JUMP", "Choose 2 Energy to move", "MOVE")
 		if main._should_bail(): return
 	for e in moving:
-		var _emr_13578: Dictionary = main.card_ops.capture_rect(e, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+		var _emr_13578: Dictionary = main.card_ops.capture_rect(e, "attached", false)
 		attacker.attached_energies.erase(e)
 		e.current_location = "bench"
 		bench_target.attached_energies.append(e)
-		await main.card_ops.fly_attach(e, "attached", _emr_13578)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+		await main.card_ops.fly_attach(e, "attached", _emr_13578)
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 	gym1_return_pokemon_to_hand(attacker, is_opponent)
@@ -13722,7 +12941,6 @@ func execute_neo4_light_wave(attacker: card_object, defender: card_object, is_op
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	# OLD ISSUE 319: the protection was never applied. is_protected_from_effects() now reads it.
 	attacker.set_effect("neo4_light_wave", "end_of_opponent_turn")
 	main.update_status_icons(attacker, is_opponent)
 	await main.show_message("LIGHT WAVE! " + attacker.metadata.get("name","").to_upper() + " IS PROTECTED FROM ATTACK EFFECTS (OTHER THAN DAMAGE) NEXT TURN!")
@@ -13736,7 +12954,6 @@ func execute_neo4_sweet_kiss(attacker: card_object, defender: card_object, is_op
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	# OLD ISSUE 319: "Your opponent MAY draw a card" — the defending player decides (it was forced).
 	var opp_deck = main.player_deck if is_opponent else main.opponent_deck
 	var take := false
 	if opp_deck.size() > 0:
@@ -13753,7 +12970,6 @@ func execute_neo4_sweet_kiss(attacker: card_object, defender: card_object, is_op
 	if main._should_bail(): return
 	await main.show_message("SWEET KISS! OPPONENT DREW A CARD!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Sweet Kiss")
 
 # ENTANGLE (neo4-17 Dark Ariados): switch in an opp bench (attacker chooses), flip heads new defender Paralyzed
 func execute_neo4_entangle(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -13775,7 +12991,6 @@ func execute_neo4_entangle(attacker: card_object, defender: card_object, is_oppo
 	else:
 		await main.show_message("ENTANGLE! TAILS!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Entangle")
 
 # POISON BIND (neo4-17 Dark Ariados): 30; defender Poisoned; flip heads retreat-locked
 func execute_neo4_poison_bind(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -13792,8 +13007,6 @@ func execute_neo4_poison_bind(attacker: card_object, defender: card_object, is_o
 				main.player_retreat_disabled = true
 			else:
 				main.opponent_retreat_disabled = true
-			# OLD ISSUE 370: "...and if an attack, Power or Trainer would change that player's Active Pokémon, that part of
-			# the effect does nothing" — the Jaw Clamp lock (active_switch_locked) covers exactly that.
 			defender.jaw_clamp_locked = true
 			await main.show_message("POISON BIND! POISONED AND CAN'T RETREAT OR BE SWITCHED!")
 		else:
@@ -13801,7 +13014,6 @@ func execute_neo4_poison_bind(attacker: card_object, defender: card_object, is_o
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Poison Bind")
 
 # BALL OF FLAME (neo4-18 Dark Magcargo): 20; may discard a Fire to deal 20 to a chosen opp bench (no W/R)
 func execute_neo4_ball_of_flame(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -13809,14 +13021,11 @@ func execute_neo4_ball_of_flame(attacker: card_object, defender: card_object, is
 	if await handle_attack_blind(attacker, is_opponent): return
 	await _neo4_deal(attacker, defender, 20, is_opponent)
 	if main._should_bail(): return
-	# ISSUE #549: the optional follow-up (Energy discard / Bench hit) resolves BEFORE Knock Outs, as the rules say -
-	# the KO, Prize and new Active came first and the bench hit landed after them.
 	var opp_bench = main.player_bench if is_opponent else main.opponent_bench
 	var fire: Array = attacker.attached_energies.filter(func(e): return "Fire" in main.get_energy_provided_by_card(e))
 	if fire.is_empty() or opp_bench.is_empty():
 		return
-	# OLD ISSUE 319: "You MAY discard a Fire Energy" — it was always discarded. The CPU does it only for a
-	# Benched Knock Out or when that Fire is spare (no attack still needs it).
+	# The CPU does it only for a Benched Knock Out or when that Fire is spare (no attack still needs it).
 	var bench_target: card_object = null
 	var do_it := false
 	if is_opponent:
@@ -13848,8 +13057,6 @@ func execute_neo4_prehistoric_water(attacker: card_object, is_opponent: bool) ->
 	var targets = _neo4_opp_targets(is_opponent)
 	var evolved: Array = []
 	for t in targets:
-		# AUDIT 2026-11-18 #138: a Pokémon protected from the attack's effects (Light Wave, Agility-style shields,
-		# Quicken...) can't be devolved, so it isn't offered.
 		if not t.attached_pre_evolutions.is_empty() and not is_protected_from_effects(t):
 			evolved.append(t)
 	if evolved.is_empty():
@@ -13858,7 +13065,6 @@ func execute_neo4_prehistoric_water(attacker: card_object, is_opponent: bool) ->
 		return
 	var chosen: card_object = evolved[0]
 	if is_opponent:
-		# OLD ISSUE 319: the evolved Pokémon whose top card is worth most to strip (Pokémon-ex, then threat)
 		var pw_best := -INF
 		for t in evolved:
 			var s: float = main.cpu_ai._cpu_threat_score(t) + (100.0 if main.is_ex_pokemon(t) else 0.0) + 20.0 * t.attached_pre_evolutions.size()
@@ -13877,7 +13083,7 @@ func execute_neo4_prehistoric_water(attacker: card_object, is_opponent: bool) ->
 		return
 	var target_is_opp := not is_opponent
 	var opp_deck = main.player_deck if is_opponent else main.opponent_deck
-	var pw_rect: Dictionary = main.card_ops.capture_rect(chosen, "play", target_is_opp)   # AUDIT 2026-11-17: flight
+	var pw_rect: Dictionary = main.card_ops.capture_rect(chosen, "play", target_is_opp)
 	# Devolve one stage: highest stage card (chosen itself) shuffled into deck
 	var new_form: card_object = chosen.attached_pre_evolutions.back()
 	chosen.attached_pre_evolutions.erase(new_form)
@@ -13889,7 +13095,7 @@ func execute_neo4_prehistoric_water(attacker: card_object, is_opponent: bool) ->
 	chosen.attached_cards.clear()
 	var old_max = chosen.get_max_hp()
 	var damage_taken = old_max - chosen.current_hp
-	new_form.current_hp = max(0, new_form.get_max_hp() - damage_taken)   # AUDIT 2026-11-24: get_max_hp keeps the match HP rule   # OLD ISSUE 319: damage can KO it
+	new_form.current_hp = max(0, new_form.get_max_hp() - damage_taken)
 	new_form.current_location = chosen.current_location
 	main.clear_all_statuses(new_form, target_is_opp)
 	if chosen == (main.opponent_active_pokemon if target_is_opp else main.player_active_pokemon):
@@ -13902,7 +13108,7 @@ func execute_neo4_prehistoric_water(attacker: card_object, is_opponent: bool) ->
 	chosen.current_location = "deck"
 	chosen.attached_energies.clear()
 	opp_deck.append(chosen)
-	main.card_ops.fly_card(chosen, "play", "deck", target_is_opp, -1, pw_rect)   # AUDIT 2026-11-17: flight
+	main.card_ops.fly_card(chosen, "play", "deck", target_is_opp, -1, pw_rect)
 	opp_deck.shuffle()
 	main.display_pokemon(target_is_opp)
 	main.display_active_pokemon_energies(target_is_opp)
@@ -13911,7 +13117,6 @@ func execute_neo4_prehistoric_water(attacker: card_object, is_opponent: bool) ->
 	await main.show_message("PREHISTORIC WATER! HEADS! DEVOLVED AND SHUFFLED INTO DECK!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
-	print("ATTACK EXECUTED: Prehistoric Water")
 
 # DARK TENTACLE (neo4-19 Dark Omastar): 30; defender can't evolve next turn
 func execute_neo4_dark_tentacle(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -13925,14 +13130,11 @@ func execute_neo4_dark_tentacle(attacker: card_object, defender: card_object, is
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Dark Tentacle")
 
 # PROVOKE (neo4-21 Dark Ursaring): both players may bench Basics/Babies from their hands
 func execute_neo4_provoke(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 319: each "may put any number of them" is a CHOICE — the attacker picks from the opponent's hand,
-	# then the opponent picks from the attacker's hand. Both used to bench every Basic automatically.
 	await _neo4_provoke_side(not is_opponent, is_opponent)
 	if main._should_bail(): return
 	await _neo4_provoke_side(is_opponent, not is_opponent)
@@ -13942,7 +13144,7 @@ func execute_neo4_provoke(attacker: card_object, is_opponent: bool) -> void:
 
 
 # Provoke half: `chooser_is_opp` looks at `victim_is_opp`'s hand and benches any number of its Baby/Basic
-# Pokémon onto the victim's Bench. The CPU benches the player's easy Knock Outs (60 HP or less).
+# Pokémon onto the victim's Bench.
 func _neo4_provoke_side(victim_is_opp: bool, chooser_is_opp: bool) -> void:
 	var hand = main.opponent_hand if victim_is_opp else main.player_hand
 	var bench = main.opponent_bench if victim_is_opp else main.player_bench
@@ -13950,7 +13152,7 @@ func _neo4_provoke_side(victim_is_opp: bool, chooser_is_opp: bool) -> void:
 	var player_picks: Array = []
 	if not chooser_is_opp:
 		if victim_is_opp:
-			await _reveal_opp_hand(false, "PROVOKE")   # OLD ISSUE 367: "Look at your opponent's hand"
+			await _reveal_opp_hand(false, "PROVOKE")
 			if main._should_bail(): return
 		var pool: Array = hand.filter(func(c): return c.metadata.get("supertype","") == "Pokémon" and ("Basic" in c.metadata.get("subtypes",[]) or "Baby" in c.metadata.get("subtypes",[])))
 		if pool.is_empty() or bench.size() >= main.get_max_bench_size():
@@ -13978,7 +13180,7 @@ func _neo4_provoke_side(victim_is_opp: bool, chooser_is_opp: bool) -> void:
 				break
 			pick = player_picks.pop_front()
 		hand.erase(pick)
-		pick.current_hp = pick.get_max_hp()   # AUDIT 2026-11-24: keeps the match-rule HP shift (was the printed HP)
+		pick.current_hp = pick.get_max_hp()
 		main.card_ops.place_on_bench(pick, victim_is_opp)
 	main.refresh_hand_display(victim_is_opp)
 	var pv_placed: Array = await main.card_ops.end_bench_batch()
@@ -14008,7 +13210,6 @@ func execute_neo4_battle_frenzy(attacker: card_object, is_opponent: bool) -> voi
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Battle Frenzy")
 
 # HEALING LIGHT (neo4-22 Light Dragonair): remove 1 damage counter from each of your damaged Pokemon
 func execute_neo4_healing_light(attacker: card_object, is_opponent: bool) -> void:
@@ -14026,7 +13227,6 @@ func execute_neo4_healing_light(attacker: card_object, is_opponent: bool) -> voi
 	main.display_pokemon(is_opponent)
 	await main.show_message("HEALING LIGHT! REMOVED 1 DAMAGE COUNTER FROM EACH OF YOUR POKEMON!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Healing Light")
 
 # SEARCHLIGHT (neo4-23 Light Lanturn): flip heads, each player may take a card from discard to hand
 func execute_neo4_searchlight(attacker: card_object, is_opponent: bool) -> void:
@@ -14038,8 +13238,6 @@ func execute_neo4_searchlight(attacker: card_object, is_opponent: bool) -> void:
 		await main.show_message("SEARCHLIGHT: TAILS!")
 		if main._should_bail(): return
 		return
-	# OLD ISSUE 319: "each player MAY choose a card" — each side chooses its own (the defending player's card
-	# used to be picked automatically, and the CPU took the last card in its pile).
 	await _neo4_recover_from_discard(is_opponent)
 	if main._should_bail(): return
 	await _neo4_recover_from_discard(not is_opponent)
@@ -14048,7 +13246,7 @@ func execute_neo4_searchlight(attacker: card_object, is_opponent: bool) -> void:
 	if main._should_bail(): return
 
 func _neo4_recover_from_discard(side_is_opponent: bool) -> void:
-	if await _allergic_pollen_guard(): return   # OLD ISSUE 374
+	if await _allergic_pollen_guard(): return
 	var discard = main.opponent_discard_pile if side_is_opponent else main.player_discard_pile
 	var hand = main.opponent_hand if side_is_opponent else main.player_hand
 	if discard.is_empty():
@@ -14063,7 +13261,7 @@ func _neo4_recover_from_discard(side_is_opponent: bool) -> void:
 	discard.erase(chosen)
 	chosen.current_location = "hand"
 	hand.append(chosen)
-	await main.card_ops.fly_card(chosen, "discard", "hand", side_is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_card(chosen, "discard", "hand", side_is_opponent, -1, {})
 	main.update_discard_pile_display(side_is_opponent)
 	main.refresh_hand_display(side_is_opponent)
 
@@ -14082,14 +13280,14 @@ func execute_neo4_flash_touch(attacker: card_object, is_opponent: bool) -> void:
 		return
 	var new_active: card_object = null
 	if is_opponent:
-		new_active = main.cpu_ai.pick_best_bench_replacement(own_bench, main.player_active_pokemon, main.cpu_ai.build_cpu_evaluation())   # OLD ISSUE 319
+		new_active = main.cpu_ai.pick_best_bench_replacement(own_bench, main.player_active_pokemon, main.cpu_ai.build_cpu_evaluation())
 	else:
 		new_active = await main.card_ops.prompt_select_card(own_bench, "FLASH TOUCH!", "Choose a Benched Pokemon to switch into the Active spot", "SELECT", false)
 		if main._should_bail(): return
 	if new_active == null: new_active = own_bench[0]
 	await main.animate_retreat(attacker, new_active, [], is_opponent, true)
 	if main._should_bail(): return
-	main.clear_all_statuses(attacker, is_opponent)   # OLD ISSUE 319: Light Ledian is Benched now
+	main.clear_all_statuses(attacker, is_opponent)
 	new_active.neo4_immune_to_status = true          # cleared by clear_all_statuses when it leaves the Active spot
 	main.update_status_icons(new_active, is_opponent)
 	await main.show_message("FLASH TOUCH! " + new_active.metadata.get("name","").to_upper() + " CAN'T BE AFFECTED BY SPECIAL CONDITIONS WHILE ACTIVE!")
@@ -14112,7 +13310,6 @@ func execute_neo4_beatdown(attacker: card_object, defender: card_object, is_oppo
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Beatdown — ", dmg)
 
 # KNOCK OVER (neo4-26 Light Piloswine): 30; may discard the Stadium in play
 func execute_neo4_knock_over(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -14126,7 +13323,6 @@ func execute_neo4_knock_over(attacker: card_object, defender: card_object, is_op
 		main.trainer_effects.remove_current_stadium("KNOCK OVER")
 		await main.show_message("KNOCK OVER! THE STADIUM WAS DISCARDED!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Knock Over")
 
 # HIGH VOLTAGE (neo4-34 Dark Flaaffy): 10; flip heads opponent can't play Trainers next turn
 func execute_neo4_high_voltage(attacker: card_object, defender: card_object, is_opponent: bool, base: int = 10) -> void:
@@ -14144,7 +13340,6 @@ func execute_neo4_high_voltage(attacker: card_object, defender: card_object, is_
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: High Voltage")
 
 # STUN WAVE (neo4-34 Dark Flaaffy): 30; defender's Power stops working until end of your next turn
 func execute_neo4_stun_wave(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -14154,16 +13349,14 @@ func execute_neo4_stun_wave(attacker: card_object, defender: card_object, is_opp
 	if main._should_bail(): return
 	if defender != null and defender.current_hp > 0 and not defender.metadata.get("abilities",[]).is_empty():
 		defender.power_disabled_until_end_of_next_turn = true
-		# ISSUE #423: "until the end of YOUR next turn" - the attacker's. The shared flag above is
-		# cleared at the end of the DEFENDER's turn (right for Stare), one turn too early here, so the
-		# expiry turn is stamped and Main's turn-end sweep holds the flag until it passes.
+		# The shared flag above is cleared at the end of the DEFENDER's turn (right for Stare), one
+		# turn too early here, so the expiry turn is stamped and Main's turn-end sweep holds the flag
+		# until it passes.
 		defender.set_effect("neo4_stun_wave", "until_leaves_play", {"expires": main.turn_number + 2})
-		print("ISSUE #423 FIX ACTIVE: Stun Wave holds until turn ", main.turn_number + 2)
 		await main.show_message("STUN WAVE! " + defender.metadata.get("name","").to_upper() + "'S POWER IS DISABLED!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Stun Wave")
 
 # DARK SONG (neo4-40 Dark Wigglytuff): flip heads Asleep, tails Confused
 func execute_neo4_dark_song(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -14180,7 +13373,6 @@ func execute_neo4_dark_song(attacker: card_object, defender: card_object, is_opp
 		main.card_ops.apply_status(defender, "Confused", not is_opponent)
 		await main.show_message("DARK SONG! TAILS! " + defender.metadata.get("name","").to_upper() + " IS CONFUSED!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Dark Song")
 
 # SLAP AWAKE (neo4-40 Dark Wigglytuff): 20; +20 if Asleep/Confused, then cure it
 func execute_neo4_slap_awake(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -14200,14 +13392,11 @@ func execute_neo4_slap_awake(attacker: card_object, defender: card_object, is_op
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Slap Awake — ", dmg)
 
 # CALL BACK (neo4-36 Dark Haunter): put a Basic/Baby from opp discard onto opp bench with 1 damage counter
 func execute_neo4_call_back(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 319: "Put a Baby/Basic Pokémon card from your opponent's discard pile onto HIS OR HER Bench. Put 1
-	# damage counter on that Pokémon." It used to put the card on the ATTACKER's Bench at full-HP-minus-10.
 	var opp_bench = main.player_bench if is_opponent else main.opponent_bench
 	if opp_bench.size() >= main.get_max_bench_size():
 		await main.show_message("CALL BACK: THE OPPONENT'S BENCH IS FULL!")
@@ -14258,7 +13447,6 @@ func execute_neo4_surround(attacker: card_object, defender: card_object, is_oppo
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Surround")
 
 # WATER CANNON (neo4-37 Dark Omanyte): 10 per Water on Omanyte (max 30) to a chosen opp Pokemon (no W/R)
 func execute_neo4_water_cannon(attacker: card_object, is_opponent: bool) -> void:
@@ -14284,7 +13472,6 @@ func execute_neo4_water_cannon(attacker: card_object, is_opponent: bool) -> void
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Water Cannon — ", dmg)
 
 # ROCK TACKLE (neo4-38 Dark Pupitar): 40; 10 self; can't use next turn
 func execute_neo4_rock_tackle(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -14293,12 +13480,11 @@ func execute_neo4_rock_tackle(attacker: card_object, defender: card_object, is_o
 	await _neo4_deal(attacker, defender, 40, is_opponent)
 	if main._should_bail(): return
 	await gym2_self_damage(attacker, is_opponent, 10)
-	attacker.disable_attack("Rock Tackle", "skip_one_turn")   # OLD ISSUE 316: lasts through the owner's next turn
+	attacker.disable_attack("Rock Tackle", "skip_one_turn")
 	await main.show_message("ROCK TACKLE! 10 RECOIL DAMAGE!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Rock Tackle")
 
 # EXPLOSIVE EVOLUTION (neo4-38 Dark Pupitar): flip heads 10 to each opp (no W/R) + search Dark Tyranitar to evolve
 func execute_neo4_explosive_evolution(attacker: card_object, is_opponent: bool) -> void:
@@ -14317,8 +13503,6 @@ func execute_neo4_explosive_evolution(attacker: card_object, is_opponent: bool) 
 	else:
 		await main.show_message("EXPLOSIVE EVOLUTION: TAILS — NO DAMAGE.")
 		if main._should_bail(): return
-	# OLD ISSUE 319: "Then, search your deck for Dark Tyranitar" happens either way (tails used to end the
-	# attack), through the real evolution path.
 	if attacker.current_hp <= 0:
 		return
 	var own_deck = main.opponent_deck if is_opponent else main.player_deck
@@ -14354,12 +13538,11 @@ func execute_neo4_incinerate(attacker: card_object, is_opponent: bool) -> void:
 		top.current_location = "discard"
 		var opp_discard = main.player_discard_pile if is_opponent else main.opponent_discard_pile
 		opp_discard.append(top)
-		await main.card_ops.fly_card(top, "deck", "discard", not (is_opponent), -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(top, "deck", "discard", not (is_opponent), -1, {})
 		main.update_deck_icon(not is_opponent)
 		main.update_discard_pile_display(not is_opponent)
 		await main.show_message("INCINERATE! IT WAS A TRAINER — DISCARDED!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Incinerate")
 
 # RUSHING MAGMA (neo4-39 Dark Quilava): discard top 5 of deck; 20 per Fire Energy discarded
 func execute_neo4_rushing_magma(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -14375,7 +13558,7 @@ func execute_neo4_rushing_magma(attacker: card_object, defender: card_object, is
 			fire_discarded += 1
 		c.current_location = "discard"
 		own_discard.append(c)
-		await main.card_ops.fly_card(c, "deck", "discard", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(c, "deck", "discard", is_opponent, -1, {})
 	main.update_deck_icon(is_opponent)
 	main.update_discard_pile_display(is_opponent)
 	var dmg = fire_discarded * 20
@@ -14386,14 +13569,11 @@ func execute_neo4_rushing_magma(attacker: card_object, defender: card_object, is
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Rushing Magma — ", dmg)
 
 # MAX BURST (neo4-33 Dark Exeggutor): flip per Energy on opp Active; 20×heads
 func execute_neo4_max_burst(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 319: "the number of Energy cards attached to your opponent's Pokémon" — every one of them, not
-	# just the Defending Pokémon.
 	var flips := 0
 	for p in main.card_ops.get_all_pokemon_in_play(not is_opponent):
 		flips += p.attached_energies.size()
@@ -14416,8 +13596,7 @@ func execute_neo4_max_burst(attacker: card_object, defender: card_object, is_opp
 func execute_neo4_armor_up(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 319: the coin is flipped when it would be Knocked Out (Main.check_and_handle_knockout), and the
-	# effect lasts until the end of its owner's next turn. It used Endure (no flip, one turn).
+	# It used Endure (no flip, one turn).
 	attacker.set_effect("neo4_armor_up", "until_leaves_play", main.turn_number)
 	main.update_status_icons(attacker, is_opponent)
 	await main.show_message(attacker.metadata.get("name","").to_upper() + " ARMORED UP!")
@@ -14442,7 +13621,7 @@ func execute_neo4_warm_up(attacker: card_object, is_opponent: bool) -> void:
 		await main.show_message("WARM UP: NO FIRE ENERGY IN DECK!")
 		if main._should_bail(): return
 		return
-	var target: card_object = main.cpu_ai.cpu_pick_benefit_recipient(own_bench, "energy", fire_e) if is_opponent else own_bench[0]   # OLD ISSUE 319
+	var target: card_object = main.cpu_ai.cpu_pick_benefit_recipient(own_bench, "energy", fire_e) if is_opponent else own_bench[0]
 	if target == null: target = own_bench[0]
 	if not is_opponent:
 		target = await main.card_ops.prompt_select_card(own_bench, "WARM UP!", "Choose a Benched Pokemon to attach Fire Energy to", "ATTACH", false)
@@ -14451,7 +13630,7 @@ func execute_neo4_warm_up(attacker: card_object, is_opponent: bool) -> void:
 	own_deck.erase(fire_e)
 	fire_e.current_location = "bench"
 	target.attached_energies.append(fire_e)
-	await main.card_ops.fly_attach(fire_e, "deck", {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_attach(fire_e, "deck", {})
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	own_deck.shuffle()
@@ -14459,7 +13638,6 @@ func execute_neo4_warm_up(attacker: card_object, is_opponent: bool) -> void:
 	main.display_pokemon(is_opponent)
 	await main.show_message("WARM UP! FIRE ENERGY ATTACHED TO " + target.metadata.get("name","").to_upper() + "!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Warm Up")
 
 # BURNING FLAME (neo4-46 Light Flareon): flip 2; per head discard a Fire from Flareon or attack does nothing; 30 + 20/head
 func execute_neo4_burning_flame(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -14468,8 +13646,6 @@ func execute_neo4_burning_flame(attacker: card_object, defender: card_object, is
 	var heads: int = (await main.flip_coins_batch(2, is_opponent)).count(true)
 	if main._should_bail(): return
 	var fire: Array = attacker.attached_energies.filter(func(e): return "Fire" in main.get_energy_provided_by_card(e))
-	# OLD ISSUE 319: "For each heads, discard a Fire Energy card attached to Light Flareon OR THIS ATTACK DOES
-	# NOTHING" — short of Fire Energy, nothing happens (it used to do 30 + 20 per card it could discard).
 	if heads > fire.size():
 		await main.show_message("BURNING FLAME: " + str(heads) + " HEADS BUT NOT ENOUGH FIRE ENERGY — THE ATTACK DOES NOTHING!")
 		if main._should_bail(): return
@@ -14493,9 +13669,7 @@ func execute_neo4_burning_flame(attacker: card_object, defender: card_object, is
 func execute_neo4_flipper_stroke(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 367: "Your opponent looks at the top 3 cards ... he or she MAY show ANY NUMBER of the basic Energy ... You do
-	# the same." Both sides took every basic Energy automatically and the human never saw their top 3. The opponent
-	# goes first, then the attacker; each human pick is one screen of the 3 cards (basic Energy selectable).
+	# You do the same." Both sides took every basic Energy automatically and the human never saw their top 3.
 	for side in [not is_opponent, is_opponent]:
 		var deck = main.opponent_deck if side else main.player_deck
 		var hand = main.opponent_hand if side else main.player_hand
@@ -14513,7 +13687,7 @@ func execute_neo4_flipper_stroke(attacker: card_object, is_opponent: bool) -> vo
 			deck.erase(e)
 			e.current_location = "hand"
 			hand.append(e)
-			await main.card_ops.fly_card(e, "deck", "hand", side, -1, {})   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(e, "deck", "hand", side, -1, {})
 		deck.shuffle()
 		main.update_deck_icon(side)
 		main.refresh_hand_display(side)
@@ -14522,7 +13696,6 @@ func execute_neo4_flipper_stroke(attacker: card_object, is_opponent: bool) -> vo
 			if main._should_bail(): return
 		await main.show_message(("YOUR OPPONENT" if side else "YOU") + " TOOK " + str(takes.size()) + " BASIC ENERGY AND SHUFFLED!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Flipper Stroke")
 
 
 # CORE BLAST (neo4-47 Light Golduck): 30 + 20 per Special Energy on the Defender
@@ -14539,7 +13712,6 @@ func execute_neo4_core_blast(attacker: card_object, defender: card_object, is_op
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Core Blast — ", dmg)
 
 # PULSE GUARD (neo4-48 Light Jolteon): prevent any 30+ damage to Jolteon next turn
 func execute_neo4_pulse_guard(attacker: card_object, is_opponent: bool) -> void:
@@ -14548,14 +13720,13 @@ func execute_neo4_pulse_guard(attacker: card_object, is_opponent: bool) -> void:
 	attacker.neo4_prevent_high_damage = 30
 	await main.show_message(attacker.metadata.get("name","").to_upper() + "'S PULSE GUARD IS UP! 30+ DAMAGE WILL BE PREVENTED!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Pulse Guard")
 
 # THUNDER NEEDLE (neo4-48 Light Jolteon): 20×3; if 2+ heads defender Paralyzed
 func execute_neo4_thunder_needle(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips_b1: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #535: all coins at once
+	var _flips_b1: Array = await main.flip_coins_batch(3, is_opponent)
 	if main._should_bail(): return
 	heads += _flips_b1.count(true)
 	var dmg = heads * 20
@@ -14570,7 +13741,6 @@ func execute_neo4_thunder_needle(attacker: card_object, defender: card_object, i
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Thunder Needle — ", dmg)
 
 # RETURN HOME (neo4-49 Light Machoke): shuffle a Benched Pokemon (and attachments) into your deck
 func execute_neo4_return_home(attacker: card_object, is_opponent: bool) -> void:
@@ -14583,7 +13753,6 @@ func execute_neo4_return_home(attacker: card_object, is_opponent: bool) -> void:
 		return
 	var target: card_object = own_bench[0]
 	if is_opponent:
-		# OLD ISSUE 319: save the most badly damaged Benched Pokémon (it carries no Prize risk any more)
 		for bp in own_bench:
 			if bp.get_damage_counters() > target.get_damage_counters():
 				target = bp
@@ -14595,23 +13764,22 @@ func execute_neo4_return_home(attacker: card_object, is_opponent: bool) -> void:
 	for c in target.attached_energies + target.attached_cards + target.attached_pre_evolutions:
 		c.current_location = "deck"
 		own_deck.append(c)
-		await main.card_ops.fly_card(c, "attached", "deck", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(c, "attached", "deck", is_opponent, -1, {})
 	target.attached_energies.clear()
 	target.attached_cards.clear()
-	main.card_ops.release_special_forms(target, is_opponent, "deck")   # 2026-11-21: Ditto Transform / Shapeshift form leave play too
+	main.card_ops.release_special_forms(target, is_opponent, "deck")
 	target.attached_pre_evolutions.clear()
-	var _fr1: Dictionary = main.card_ops.capture_rect(target, "play", is_opponent)   # AUDIT 2026-11-17: flight
+	var _fr1: Dictionary = main.card_ops.capture_rect(target, "play", is_opponent)
 	own_bench.erase(target)
 	target.current_location = "deck"
 	target.current_hp = target.get_max_hp()
 	own_deck.append(target)
-	await main.card_ops.fly_card(target, "play", "deck", is_opponent, -1, _fr1)   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_card(target, "play", "deck", is_opponent, -1, _fr1)
 	own_deck.shuffle()
 	main.update_deck_icon(is_opponent)
 	main.display_pokemon(is_opponent)
 	await main.show_message("RETURN HOME! " + target.metadata.get("name","").to_upper() + " SHUFFLED INTO DECK!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Return Home")
 
 # GENTLE KICK (neo4-49 Light Machoke): 40 if defender has no damage counters, else 20
 func execute_neo4_gentle_kick(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -14624,7 +13792,6 @@ func execute_neo4_gentle_kick(attacker: card_object, defender: card_object, is_o
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Gentle Kick — ", dmg)
 
 # GUIDING FLAME (neo4-50 Light Ninetales): put a Basic/Baby from your discard onto your bench
 func execute_neo4_guiding_flame(attacker: card_object, is_opponent: bool) -> void:
@@ -14650,19 +13817,17 @@ func execute_neo4_guiding_flame(attacker: card_object, is_opponent: bool) -> voi
 		if main._should_bail(): return
 		if chosen == null: chosen = basics[0]
 	own_discard.erase(chosen)
-	chosen.current_hp = chosen.get_max_hp()   # AUDIT 2026-11-24: keeps the match-rule HP shift (was the printed HP)
+	chosen.current_hp = chosen.get_max_hp()
 	main.card_ops.place_on_bench(chosen, is_opponent)
 	main.update_discard_pile_display(is_opponent)
 	main.display_pokemon(is_opponent)
 	await main.show_message("GUIDING FLAME! " + chosen.metadata.get("name","").to_upper() + " PLACED ON YOUR BENCH!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Guiding Flame")
 
 # FISH OUT (neo4-51 Light Slowbro): both players may shuffle up to 3 Pokemon from discard into deck
 func execute_neo4_fish_out(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 319: each player MAY choose up to 3 of their own Pokémon cards (they were taken automatically).
 	await _neo4_shuffle_discard_pokemon_to_deck(not is_opponent, 3)
 	if main._should_bail(): return
 	await _neo4_shuffle_discard_pokemon_to_deck(is_opponent, 3)
@@ -14697,7 +13862,7 @@ func _neo4_shuffle_discard_pokemon_to_deck(side_is_opponent: bool, count: int) -
 		discard.erase(pick)
 		pick.current_location = "deck"
 		deck.append(pick)
-		await main.card_ops.fly_card(pick, "discard", "deck", side_is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(pick, "discard", "deck", side_is_opponent, -1, {})
 		moved += 1
 	deck.shuffle()
 
@@ -14712,7 +13877,6 @@ func execute_neo4_splash_about(attacker: card_object, defender: card_object, is_
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Splash About — ", dmg)
 
 # WASH AWAY (neo4-52 Light Vaporeon): flip heads remove all damage + discard all Energy from a benched Pokemon
 func execute_neo4_wash_away(attacker: card_object, is_opponent: bool) -> void:
@@ -14731,7 +13895,6 @@ func execute_neo4_wash_away(attacker: card_object, is_opponent: bool) -> void:
 		return
 	var target: card_object = own_bench[0]
 	if is_opponent:
-		# OLD ISSUE 319: most damage healed for the least Energy lost
 		var wa_best := -INF
 		for bp in own_bench:
 			var s := float(bp.get_damage_counters()) * 10.0 - float(bp.attached_energies.size()) * 15.0
@@ -14742,7 +13905,6 @@ func execute_neo4_wash_away(attacker: card_object, is_opponent: bool) -> void:
 		target = await main.card_ops.prompt_select_card(own_bench, "WASH AWAY!", "Choose a Benched Pokemon to fully heal (discards its Energy)", "SELECT", false)
 		if main._should_bail(): return
 		if target == null: target = own_bench[0]
-	# ISSUE #23a: animate the full heal before discarding the target's Energy
 	await main.card_ops.heal_pokemon(target, target.get_max_hp() - target.current_hp, is_opponent)
 	if main._should_bail(): return
 	for e in target.attached_energies.duplicate():
@@ -14751,7 +13913,6 @@ func execute_neo4_wash_away(attacker: card_object, is_opponent: bool) -> void:
 	main.display_pokemon(is_opponent)
 	await main.show_message("WASH AWAY! HEADS! " + target.metadata.get("name","").to_upper() + " FULLY HEALED, ENERGY DISCARDED!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Wash Away")
 
 # HYPNOSHOWER (neo4-52 Light Vaporeon): 30; defender Asleep; remove 1 counter from each damaged benched (both sides)
 func execute_neo4_hypnoshower(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -14770,14 +13931,11 @@ func execute_neo4_hypnoshower(attacker: card_object, defender: card_object, is_o
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Hypnoshower")
 
 # MYSTERIOUS WING (neo4-53 Light Venomoth): both players may take a Pokemon from discard to hand
 func execute_neo4_mysterious_wing(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 319: the opponent chooses first, then you — each MAY take a Pokémon card (the defending player's
-	# card used to be taken automatically).
 	await _neo4_pokemon_discard_to_hand(not is_opponent)
 	if main._should_bail(): return
 	await _neo4_pokemon_discard_to_hand(is_opponent)
@@ -14802,7 +13960,7 @@ func _neo4_pokemon_discard_to_hand(side_is_opponent: bool) -> void:
 	discard.erase(chosen)
 	chosen.current_location = "hand"
 	hand.append(chosen)
-	await main.card_ops.fly_card(chosen, "discard", "hand", side_is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_card(chosen, "discard", "hand", side_is_opponent, -1, {})
 	main.update_discard_pile_display(side_is_opponent)
 	main.refresh_hand_display(side_is_opponent)
 
@@ -14810,7 +13968,7 @@ func _neo4_pokemon_discard_to_hand(side_is_opponent: bool) -> void:
 func execute_neo4_evolution_song(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 319: was only a message. The opponent may evolve 1 of their Pokémon from their deck, then you may.
+	# The opponent may evolve 1 of their Pokémon from their deck, then you may.
 	for side in [not is_opponent, is_opponent]:
 		var deck = main.opponent_deck if side else main.player_deck
 		var mine: Array = main.card_ops.get_all_pokemon_in_play(side).filter(func(p): return deck.any(func(c): return main.can_evolve_from(c, p)))
@@ -14859,24 +14017,23 @@ func execute_neo4_reflected_sunlight(attacker: card_object, is_opponent: bool) -
 		await main.show_message("REFLECTED SUNLIGHT: NO GRASS POKEMON!")
 		if main._should_bail(): return
 		return
-	var target: card_object = main.cpu_ai.cpu_pick_benefit_recipient(grass_poke, "energy", grass_in_hand[0]) if is_opponent else grass_poke[0]   # OLD ISSUE 319
+	var target: card_object = main.cpu_ai.cpu_pick_benefit_recipient(grass_poke, "energy", grass_in_hand[0]) if is_opponent else grass_poke[0]
 	if target == null: target = grass_poke[0]
 	if not is_opponent:
 		target = await main.card_ops.prompt_select_card(grass_poke, "REFLECTED SUNLIGHT!", "Choose a Grass Pokemon to attach up to 2 Grass Energy", "SELECT", false)
 		if main._should_bail(): return
 		if target == null: target = grass_poke[0]
 	var attached = 0
-	# OLD ISSUE 366: "attach UP TO 2 Grass Energy cards from your hand" — the first 2 were attached automatically.
 	var rs_picks: Array = grass_in_hand.slice(0, min(2, grass_in_hand.size()))
 	if not is_opponent:
 		rs_picks = await main.card_ops.prompt_select_cards(grass_in_hand, 0, 2, "REFLECTED SUNLIGHT", "Choose up to 2 Grass Energy to attach to " + target.metadata.get("name",""), "ATTACH")
 		if main._should_bail(): return
 	for e in rs_picks:
-		var _atr_14724: Dictionary = main.card_ops.capture_rect_any(e)   # AUDIT 2026-11-17: flight
+		var _atr_14724: Dictionary = main.card_ops.capture_rect_any(e)
 		own_hand.erase(e)
 		e.current_location = "active" if target == own_active else "bench"
 		target.attached_energies.append(e)
-		await main.card_ops.fly_attach(e, "hand", _atr_14724)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(e, "hand", _atr_14724)
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 		attached += 1
@@ -14885,7 +14042,6 @@ func execute_neo4_reflected_sunlight(attacker: card_object, is_opponent: bool) -
 	main.display_active_pokemon_energies(is_opponent)
 	await main.show_message("REFLECTED SUNLIGHT! ATTACHED " + str(attached) + " GRASS ENERGY!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Reflected Sunlight")
 
 # FREEZING BREATH (neo4-45 Light Dewgong): 10; flip heads Paralyzed, tails Asleep
 func execute_neo4_freezing_breath(attacker: card_object, defender: card_object, is_opponent: bool, base: int = 10) -> void:
@@ -14906,7 +14062,6 @@ func execute_neo4_freezing_breath(attacker: card_object, defender: card_object, 
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Freezing Breath")
 
 # ICE PILLAR (neo4-45 Light Dewgong): 40; prevent damage to your Benched Pokemon next turn
 func execute_neo4_ice_pillar(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -14919,7 +14074,6 @@ func execute_neo4_ice_pillar(attacker: card_object, defender: card_object, is_op
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Ice Pillar")
 
 # TENTACLE WRAP (neo4-62 Dark Octillery): 20; flip heads Paralyzed
 func execute_neo4_tentacle_wrap(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -14934,13 +14088,11 @@ func execute_neo4_tentacle_wrap(attacker: card_object, defender: card_object, is
 			main.card_ops.apply_status(defender, "Paralyzed", not is_opponent)
 			await main.show_message("TENTACLE WRAP! HEADS! PARALYZED!")
 		else:
-			# OLD ISSUE 370: the tails half ("pays Colorless more to retreat during your opponent's next turn") was missing.
 			defender.set_effect("neo4_tentacle_wrap", "end_of_own_turn", {})
 			await main.show_message("TENTACLE WRAP! TAILS — " + defender.metadata.get("name","").to_upper() + " PAYS 1 MORE TO RETREAT NEXT TURN!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Tentacle Wrap")
 
 # MIGRAINE (neo4-79 Psyduck): 20; flip heads defender Confused, tails self Confused
 func execute_neo4_migraine(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -14960,7 +14112,6 @@ func execute_neo4_migraine(attacker: card_object, defender: card_object, is_oppo
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Migraine")
 
 # SUNBATHE (neo4-83 Sunkern): flip heads remove all damage + evolve into Sunflora from deck
 func execute_neo4_sunbathe(attacker: card_object, is_opponent: bool) -> void:
@@ -14972,7 +14123,6 @@ func execute_neo4_sunbathe(attacker: card_object, is_opponent: bool) -> void:
 		await main.show_message("SUNBATHE: TAILS!")
 		if main._should_bail(): return
 		return
-	# ISSUE #23a: animate the full heal before evolving
 	await main.card_ops.heal_pokemon(attacker, attacker.get_max_hp() - attacker.current_hp, is_opponent)
 	if main._should_bail(): return
 	var own_deck = main.opponent_deck if is_opponent else main.player_deck
@@ -14985,7 +14135,7 @@ func execute_neo4_sunbathe(attacker: card_object, is_opponent: bool) -> void:
 			if main._should_bail(): return
 			if evo == null: evo = evos[0]
 	if evo != null:
-		await r3_evolve_with(attacker, evo, is_opponent)   # OLD ISSUE 319: the real evolution path
+		await r3_evolve_with(attacker, evo, is_opponent)
 		if main._should_bail(): return
 		own_deck.shuffle()
 		main.update_deck_icon(is_opponent)
@@ -14993,13 +14143,12 @@ func execute_neo4_sunbathe(attacker: card_object, is_opponent: bool) -> void:
 	else:
 		await main.show_message("SUNBATHE! HEADS! HEALED (NO EVOLUTION IN DECK)!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Sunbathe")
 
 # STUN POISON (neo4-67 Gligar): 10; flip heads defender Paralyzed and Poisoned
 func execute_neo4_stun_poison(attacker: card_object, defender: card_object, is_opponent: bool, sp_dmg: int = 10) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	if sp_dmg > 0:   # OLD ISSUE 325: ex10 Spinarak's Stun Poison does no damage
+	if sp_dmg > 0:
 		await _neo4_deal(attacker, defender, sp_dmg, is_opponent)
 	if main._should_bail(): return
 	if defender != null and defender.current_hp > 0:
@@ -15014,7 +14163,6 @@ func execute_neo4_stun_poison(attacker: card_object, defender: card_object, is_o
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Stun Poison")
 
 # GIANT WAVE (neo4-74 Mantine): 40; Mantine can't attack next turn
 func execute_neo4_giant_wave(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -15022,18 +14170,16 @@ func execute_neo4_giant_wave(attacker: card_object, defender: card_object, is_op
 	if await handle_attack_blind(attacker, is_opponent): return
 	await _neo4_deal(attacker, defender, 40, is_opponent)
 	if main._should_bail(): return
-	# OLD ISSUE 316: "can't ATTACK during your next turn" — every attack, through the owner's next turn.
 	for ga in main.get_attacks_for_card(attacker):
 		attacker.disable_attack(ga.get("name", ""), "skip_one_turn")
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Giant Wave")
 
 # EGG TOSS (neo4-31 Chansey): flip 2; if either tails, does nothing; else 80
 func execute_neo4_egg_toss(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var _flips15012: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
+	var _flips15012: Array = await main.flip_coins_batch(2, is_opponent)
 	if main._should_bail(): return
 	var c1: bool = _flips15012[0]
 	var c2: bool = _flips15012[1]
@@ -15048,14 +14194,11 @@ func execute_neo4_egg_toss(attacker: card_object, defender: card_object, is_oppo
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Egg Toss")
 
 # WHITE-HOT FLAME (neo4-107 Shining Charizard): discard 1 Fire + 1 Lightning or nothing; 100; flip tails 30 self
 func execute_neo4_white_hot_flame(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# AUDIT 2026-11-18 #182: find a real Fire + Lightning PAIR of distinct cards (order-independent - a Miracle Energy
-	# seen first used to be taken as "the Fire" and the attack failed), and let the owner pick which cards go.
 	var fire: card_object = null
 	var lightning: card_object = null
 	var wf_fire: Array = attacker.attached_energies.filter(func(e): return "Fire" in main.get_energy_provided_by_card(e))
@@ -15083,12 +14226,11 @@ func execute_neo4_white_hot_flame(attacker: card_object, defender: card_object, 
 	var coin = await main.flip_coin(false, is_opponent)
 	if main._should_bail(): return
 	if not coin:
-		await gym2_self_damage(attacker, is_opponent, 30)   # AUDIT 2026-11-18 #136/#137: awaited (the recoil landed after the KO check)
+		await gym2_self_damage(attacker, is_opponent, 30)
 		if main._should_bail(): return
 		await main.show_message("WHITE-HOT FLAME! TAILS! 30 RECOIL DAMAGE!")
 		await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: White-hot Flame")
 
 # HEALING WATER (neo4-106 Shining Celebi): remove damage counters from a benched = Water on Celebi
 func execute_neo4_healing_water(attacker: card_object, is_opponent: bool) -> void:
@@ -15108,7 +14250,7 @@ func execute_neo4_healing_water(attacker: card_object, is_opponent: bool) -> voi
 		await main.show_message("HEALING WATER: NO DAMAGED BENCHED POKEMON!")
 		if main._should_bail(): return
 		return
-	var target: card_object = main.cpu_ai.cpu_pick_benefit_recipient(damaged, "heal") if is_opponent else damaged[0]   # OLD ISSUE 319
+	var target: card_object = main.cpu_ai.cpu_pick_benefit_recipient(damaged, "heal") if is_opponent else damaged[0]
 	if target == null: target = damaged[0]
 	if not is_opponent:
 		target = await main.card_ops.prompt_select_card(damaged, "HEALING WATER!", "Choose a Benched Pokemon to heal", "SELECT", false)
@@ -15120,7 +14262,6 @@ func execute_neo4_healing_water(attacker: card_object, is_opponent: bool) -> voi
 	main.display_pokemon(is_opponent)
 	await main.show_message("HEALING WATER! HEALED " + str(heal) + " HP FROM " + target.metadata.get("name","").to_upper() + "!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Healing Water")
 
 # MIRACLE LEAF (neo4-106 Shining Celebi): 10; flip per Energy on defender; 1+ heads = status of your choice
 func execute_neo4_miracle_leaf(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -15133,7 +14274,7 @@ func execute_neo4_miracle_leaf(attacker: card_object, defender: card_object, is_
 		return
 	var flips = defender.attached_energies.size()
 	var heads = 0
-	if flips > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+	if flips > 0:
 		heads += (await main.flip_coins_batch(flips, is_opponent)).count(true)
 	if main._should_bail(): return
 	if heads >= 1:
@@ -15147,7 +14288,6 @@ func execute_neo4_miracle_leaf(attacker: card_object, defender: card_object, is_
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Miracle Leaf")
 
 # LIGHTNING CUT (neo4-108 Shining Kabutops): flip heads 40 + 10 each opp bench; tails 30 + 10 self
 func execute_neo4_lightning_cut(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -15166,19 +14306,18 @@ func execute_neo4_lightning_cut(attacker: card_object, defender: card_object, is
 	else:
 		await _neo4_deal(attacker, defender, 30, is_opponent)
 		if main._should_bail(): return
-		await gym2_self_damage(attacker, is_opponent, 10)   # AUDIT 2026-11-18 #136/#137: awaited (the recoil landed after the KO check)
+		await gym2_self_damage(attacker, is_opponent, 10)
 		if main._should_bail(): return
 		await main.show_message("LIGHTNING CUT! TAILS! 30 + 10 RECOIL!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Lightning Cut")
 
 # WATER SLASH (neo4-108 Shining Kabutops): 50 + 10 per extra Water beyond cost; don't apply Resistance
 func execute_neo4_water_slash(attacker: card_object, defender: card_object, is_opponent: bool, atk: Dictionary = {}) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 319: Water Energy NOT used to pay the attack's cost, from the printed cost (non-Water Energy pays the
+	# Water Energy NOT used to pay the attack's cost, from the printed cost (non-Water Energy pays the
 	# Colorless part first); "Don't apply Resistance" via the damage calculator's flag (it used to blank the
 	# card's metadata for the duration of the hit).
 	var water = _neo4_count_energy_type(attacker, "Water")
@@ -15204,7 +14343,6 @@ func execute_neo4_reflect_shield(attacker: card_object, is_opponent: bool) -> vo
 	attacker.neo4_counter_flip_20 = true
 	await main.show_message(attacker.metadata.get("name","").to_upper() + "'S REFLECT SHIELD IS UP!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Reflect Shield")
 
 # PSYBURST (neo4-109 Shining Mewtwo): discard a Fire or nothing; 40 + 10 per Energy on defender
 func execute_neo4_psyburst(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -15229,7 +14367,6 @@ func execute_neo4_psyburst(attacker: card_object, defender: card_object, is_oppo
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Psyburst — ", dmg)
 
 # FLASHING EYES (neo4-110 Shining Noctowl): 30; flip 3 — 1 head Asleep, 2 Confused, 3 Paralyzed
 func execute_neo4_flashing_eyes(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -15241,7 +14378,7 @@ func execute_neo4_flashing_eyes(attacker: card_object, defender: card_object, is
 		await main.check_all_knockouts()
 		return
 	var heads = 0
-	var _flips_b2: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #535: all coins at once
+	var _flips_b2: Array = await main.flip_coins_batch(3, is_opponent)
 	if main._should_bail(): return
 	heads += _flips_b2.count(true)
 	if heads == 1:
@@ -15258,7 +14395,6 @@ func execute_neo4_flashing_eyes(attacker: card_object, defender: card_object, is
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Flashing Eyes")
 
 # THUNDERSQUALL (neo4-111 Shining Raichu): 40; choose opp bench, 10 per Water on Raichu (no W/R)
 func execute_neo4_thundersquall(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -15269,7 +14405,7 @@ func execute_neo4_thundersquall(attacker: card_object, defender: card_object, is
 	var opp_bench = main.player_bench if is_opponent else main.opponent_bench
 	var water = _neo4_count_energy_type(attacker, "Water")
 	if not opp_bench.is_empty() and water > 0:
-		var target: card_object = main.cpu_ai.cpu_pick_snipe_target(opp_bench, water * 10) if is_opponent else opp_bench[0]   # OLD ISSUE 319
+		var target: card_object = main.cpu_ai.cpu_pick_snipe_target(opp_bench, water * 10) if is_opponent else opp_bench[0]
 		if target == null: target = opp_bench[0]
 		if not is_opponent:
 			target = await main.card_ops.prompt_select_card(opp_bench, "THUNDERSQUALL!", "Choose a Benched Pokemon for " + str(water*10) + " damage", "SELECT", false)
@@ -15281,7 +14417,6 @@ func execute_neo4_thundersquall(attacker: card_object, defender: card_object, is
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Thundersquall")
 
 # CRUSHING EARTH (neo4-112 Shining Steelix): 80; flip heads 10 to each benched (both); tails nothing; can't attack next
 func execute_neo4_crushing_earth(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -15291,7 +14426,6 @@ func execute_neo4_crushing_earth(attacker: card_object, defender: card_object, i
 	if main._should_bail(): return
 	if not coin:
 		await main.show_message("CRUSHING EARTH: TAILS — ATTACK DOES NOTHING!")
-		# OLD ISSUE 316: "Either way, Shining Steelix can't attack during your next turn" — every attack.
 		for ce in main.get_attacks_for_card(attacker):
 			attacker.disable_attack(ce.get("name", ""), "skip_one_turn")
 		if main._should_bail(): return
@@ -15310,7 +14444,6 @@ func execute_neo4_crushing_earth(attacker: card_object, defender: card_object, i
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Crushing Earth")
 
 # MOUNTAIN CRUSH (neo4-113 Shining Tyranitar): 30; flip until tails, discard opp deck top per head
 func execute_neo4_mountain_crush(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -15333,14 +14466,13 @@ func execute_neo4_mountain_crush(attacker: card_object, defender: card_object, i
 		var top = opp_deck.pop_front()
 		top.current_location = "discard"
 		opp_discard.append(top)
-		await main.card_ops.fly_card(top, "deck", "discard", not (is_opponent), -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(top, "deck", "discard", not (is_opponent), -1, {})
 	main.update_deck_icon(not is_opponent)
 	main.update_discard_pile_display(not is_opponent)
 	await main.show_message("MOUNTAIN CRUSH! " + str(heads) + " HEADS — " + str(heads) + " CARD(S) DISCARDED FROM OPPONENT'S DECK!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Mountain Crush")
 
 # DESTRUCTIVE FIRE (neo4-113 Shining Tyranitar): 50; flip per Fire, each head discard a Fire + an opp Energy
 func execute_neo4_destructive_fire(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -15354,7 +14486,7 @@ func execute_neo4_destructive_fire(attacker: card_object, defender: card_object,
 			fire.append(e)
 	var flips = fire.size()
 	var heads = 0
-	if flips > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+	if flips > 0:
 		heads += (await main.flip_coins_batch(flips, is_opponent)).count(true)
 	if main._should_bail(): return
 	# Discard a Fire from self per head
@@ -15362,9 +14494,8 @@ func execute_neo4_destructive_fire(attacker: card_object, defender: card_object,
 		main.card_ops.discard_energy_from_pokemon(fire[i], is_opponent)
 	main.display_active_pokemon_energies(is_opponent)
 	main.update_discard_pile_display(is_opponent)
-	# Discard an Energy from defender per head — the ATTACKER chooses which (OLD ISSUE 319: was always [0])
 	if defender != null and not is_protected_from_effects(defender) and not main.card_ops.energy_removal_blocked(defender, not is_opponent, is_opponent):
-		var df_picks: Array = await r3_pick_defender_energies(defender, heads, is_opponent, "DESTRUCTIVE FIRE: DISCARD " + str(heads) + " ENERGY")   # AUDIT 2026-11-17: all picked on ONE screen (was one prompt per card)
+		var df_picks: Array = await r3_pick_defender_energies(defender, heads, is_opponent, "DESTRUCTIVE FIRE: DISCARD " + str(heads) + " ENERGY")
 		if main._should_bail(): return
 		for de in df_picks:
 			main.card_ops.discard_energy_from_pokemon(de, not is_opponent)
@@ -15374,7 +14505,6 @@ func execute_neo4_destructive_fire(attacker: card_object, defender: card_object,
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Destructive Fire")
 
 ######################################################################################################################################################
 ######################################################## NP (NINTENDO PROMOS) ATTACK EFFECTS ##########################################################
@@ -15404,14 +14534,8 @@ func _np_deal(attacker: card_object, defender: card_object, base_dmg: int, is_op
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	if base_dmg > 0:
-		# OLD ISSUE 374: the 4-argument call handed is_opponent to the modifiers slot (a runtime error) and skipped
-		# Weakness/Resistance — every NP attack below now goes through gym1_hit_active.
 		await gym1_hit_active(attacker, defender, is_opponent, base_dmg)
 
-# OLD ISSUE 374: discard 1 Energy of `etype` from the attacker — the owner picks which card when the attached
-# Energy that provide it are not all the same card (Rainbow / Multi / basic mixed).
-# OLD ISSUE 374: Allergic Pollen (Parasect neo3-35) — while an attack or Pokémon Power resolves, cards in the discard
-# piles can't be affected. Shared guard for the discard-pile retrieval helpers; true = the effect does nothing.
 func _allergic_pollen_guard() -> bool:
 	if not main.powers_and_bodies.allergic_pollen_blocks_discard():
 		return false
@@ -15433,7 +14557,7 @@ func execute_np_major_flood(attacker: card_object, defender: card_object, is_opp
 	if await handle_attack_blind(attacker, is_opponent): return
 	await _np_discard_typed(attacker, is_opponent, "Water", "MAJOR FLOOD: DISCARD A WATER ENERGY")
 	if main._should_bail(): return
-	await gym1_hit_active(attacker, defender, is_opponent, 60)   # OLD ISSUE 374
+	await gym1_hit_active(attacker, defender, is_opponent, 60)
 	if main._should_bail(): return
 	# 10 to each Benched (both sides, no W/R)
 	var all_bench: Array = []
@@ -15448,7 +14572,6 @@ func execute_np_major_flood(attacker: card_object, defender: card_object, is_opp
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Major Flood")
 
 # MAJOR EARTHQUAKE (np-2 Groudon ex): 80 + discard Fighting Energy + 10 to YOUR Benched
 func execute_np_major_earthquake(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -15456,43 +14579,38 @@ func execute_np_major_earthquake(attacker: card_object, defender: card_object, i
 	if await handle_attack_blind(attacker, is_opponent): return
 	await _np_discard_typed(attacker, is_opponent, "Fighting", "MAJOR EARTHQUAKE: DISCARD A FIGHTING ENERGY")
 	if main._should_bail(): return
-	await gym1_hit_active(attacker, defender, is_opponent, 80)   # OLD ISSUE 374
+	await gym1_hit_active(attacker, defender, is_opponent, 80)
 	if main._should_bail(): return
 	var own_bench = main.opponent_bench if is_opponent else main.player_bench
 	if not own_bench.is_empty():
 		await main.show_message("MAJOR EARTHQUAKE! 10 DAMAGE TO YOUR BENCHED POKÉMON!")
 		if main._should_bail(): return
-		# ISSUE #39: staggered "Mexican wave" of bench-damage labels (sibling of Earthquake).
 		await main.card_ops.apply_bench_damage_wave(own_bench.duplicate(), 10)
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Major Earthquake")
 
 # PSYWAVE (np-21/np-40): 10× energy attached to the Defending Pokémon
 func execute_np_psywave(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	if defender == null: return
-	var energy_count = r4_energy_amount(defender)   # OLD ISSUE 374: "the amount of Energy" (a Double card is 2)
+	var energy_count = r4_energy_amount(defender)
 	var damage = energy_count * 10
 	if damage > 0:
 		await main.show_message("PSYWAVE! " + str(energy_count) + " ENERGY — " + str(damage) + " DAMAGE!")
 		if main._should_bail(): return
-		await gym1_hit_active(attacker, defender, is_opponent, damage)   # OLD ISSUE 374: was a 4-arg call (runtime error, no W/R)
+		await gym1_hit_active(attacker, defender, is_opponent, damage)
 		if main._should_bail(): return
 		await main.check_all_knockouts()
 	else:
 		await main.show_message("PSYWAVE! NO ENERGY ON DEFENDING POKÉMON — 0 DAMAGE!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Psywave — ", damage, " damage")
 
 # SPORADIC SPONGING (np-16 Treecko): 10 damage + flip; heads remove 1 damage counter from Treecko
 func execute_np_sporadic_sponging(attacker: card_object, defender: card_object, is_opponent: bool, base: int = 10) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 295: printed damage through the normal W/R path (the old call passed is_opponent as the
-	# modifiers array and ignored W/R/PlusPower/Defender), and no coin at all when there's nothing to remove.
 	await gym1_hit_active(attacker, defender, is_opponent, base)
 	if main._should_bail(): return
 	if attacker.get_damage_counters() <= 0:
@@ -15511,7 +14629,6 @@ func execute_np_sporadic_sponging(attacker: card_object, defender: card_object, 
 	else:
 		await main.show_message("SPORADIC SPONGING: TAILS — NO RECOVERY!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Sporadic Sponging")
 
 # THE THIRD EYE (np-21 Jirachi): discard an Energy from Jirachi, draw 3 cards
 func execute_np_third_eye(attacker: card_object, is_opponent: bool) -> void:
@@ -15538,22 +14655,19 @@ func execute_np_third_eye(attacker: card_object, is_opponent: bool) -> void:
 	if main._should_bail(): return
 	await main.show_message("THE THIRD EYE! DISCARDED AN ENERGY AND DREW 3 CARDS!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: The Third Eye")
 
 # METAL CHARGE (np-22 Beldum): 30 damage + put 1 damage counter on Beldum
 func execute_np_metal_charge(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	await gym1_hit_active(attacker, defender, is_opponent, 30)   # OLD ISSUE 374
+	await gym1_hit_active(attacker, defender, is_opponent, 30)
 	if main._should_bail(): return
-	# ISSUE #85 / ISSUE #61: PlusPower +10 each, Defender -20 each (shared self-damage helper).
 	attacker.current_hp = max(0, attacker.current_hp - main.apply_self_damage_modifiers(attacker, 10))
 	main.display_hp_circles_above_align(attacker, is_opponent)
 	await main.show_message("METAL CHARGE! BELDUM TAKES 1 DAMAGE COUNTER!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Metal Charge")
 
 # METAL LOAD (np-23 Metang): search discard pile for Metal Energy, attach to Metang
 func execute_np_metal_load(attacker: card_object, is_opponent: bool) -> void:
@@ -15581,17 +14695,15 @@ func execute_np_metal_load(attacker: card_object, is_opponent: bool) -> void:
 	discard.erase(chosen)
 	chosen.current_location = "active"
 	attacker.attached_energies.append(chosen)
-	await main.card_ops.fly_attach(chosen, "discard", {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_attach(chosen, "discard", {})
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	main.update_discard_pile_display(is_opponent)
 	main.display_active_pokemon_energies(is_opponent)
 	await main.show_message("METAL LOAD! METAL ENERGY ATTACHED FROM DISCARD!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Metal Load")
 
 # RESONATE (np-24 Chimecho): opponent switches each Defending Pokémon with a Benched Pokémon.
-# If only 1 benched, you choose which Defending switches.
 func execute_np_resonate(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -15600,12 +14712,10 @@ func execute_np_resonate(attacker: card_object, defender: card_object, is_oppone
 		await main.show_message("RESONATE: OPPONENT HAS NO BENCHED POKÉMON!")
 		if main._should_bail(): return
 		return
-	# OLD ISSUE 374: "Your opponent switches ..." — the DEFENDING player picks their own Benched Pokémon (the attacker
-	# picked, and the CPU took bench[0] for the human). The shared Whirlwind path also runs the switch animation,
-	# clears the old Active's conditions and honours switch locks / effect shields.
+	# The shared Whirlwind path also runs the switch animation, clears the old Active's conditions and honours switch
+	# locks / effect shields.
 	await apply_force_switch({"type": "force_switch", "target": "defender", "chooser": "defender", "flip": "none"}, is_opponent)
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Resonate")
 
 # HEALING SOUND (np-24 Chimecho): remove 3 damage counters from YOUR Active; Defending Pokémon is now Asleep
 func execute_np_healing_sound(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -15625,13 +14735,12 @@ func execute_np_healing_sound(attacker: card_object, defender: card_object, is_o
 		main.update_status_icons(defender, not is_opponent)
 		await main.show_message("HEALING SOUND! " + defender.metadata.get("name","").to_upper() + " IS NOW ASLEEP!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Healing Sound")
 
 # FLAME/ICE/THUNDER GIFT (np-31/32/33): 10 damage + move typed Energy from self to any Pokemon
 func execute_np_energy_gift(attacker: card_object, defender: card_object, is_opponent: bool, energy_type: String) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	await gym1_hit_active(attacker, defender, is_opponent, 10)   # OLD ISSUE 374
+	await gym1_hit_active(attacker, defender, is_opponent, 10)
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
@@ -15664,8 +14773,8 @@ func execute_np_energy_gift(attacker: card_object, defender: card_object, is_opp
 		target_poke = main.cpu_ai.cpu_pick_benefit_recipient(targets, "energy", to_move)
 		if target_poke == null: return
 	else:
-		# OLD ISSUE 374: "You MAY move a <type> Energy card" — the player picks the card (cancel = don't move it), then
-		# the Pokémon. It used to force the move of the first matching card.
+		# "You MAY move a <type> Energy card" — the player picks the card (cancel = don't move it), then
+		# the Pokémon.
 		to_move = typed_energy[0] if typed_energy.size() == 1 else null
 		if to_move == null:
 			to_move = await main.card_ops.prompt_select_card(typed_energy.duplicate(), energy_type.to_upper() + " GIFT", "You may move 1 of these Energy cards (cancel = don't move)", "MOVE", true)
@@ -15675,18 +14784,17 @@ func execute_np_energy_gift(attacker: card_object, defender: card_object, is_opp
 		if main._should_bail(): return
 		if target_poke == null:
 			return
-	var _emr_15551: Dictionary = main.card_ops.capture_rect(to_move, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+	var _emr_15551: Dictionary = main.card_ops.capture_rect(to_move, "attached", false)
 	attacker.attached_energies.erase(to_move)
 	to_move.current_location = "active" if target_poke == (main.opponent_active_pokemon if is_opponent else main.player_active_pokemon) else "bench"
 	target_poke.attached_energies.append(to_move)
-	await main.card_ops.fly_attach(to_move, "attached", _emr_15551)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+	await main.card_ops.fly_attach(to_move, "attached", _emr_15551)
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	main.display_active_pokemon_energies(is_opponent)
 	main.display_pokemon(is_opponent)
 	await main.show_message(energy_type.to_upper() + " GIFT! " + energy_type.to_upper() + " ENERGY MOVED TO " + target_poke.metadata.get("name","").to_upper() + "!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: ", energy_type, " Gift")
 
 # SCORCHING WING (np-31 Moltres ex): 90 damage + discard ALL Fire Energy from Moltres ex
 func execute_np_scorching_wing(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -15700,20 +14808,17 @@ func execute_np_scorching_wing(attacker: card_object, defender: card_object, is_
 		main.card_ops.discard_energy_from_pokemon(e, is_opponent)
 	main.display_active_pokemon_energies(is_opponent)
 	main.update_discard_pile_display(is_opponent)
-	await gym1_hit_active(attacker, defender, is_opponent, 90)   # OLD ISSUE 374
+	await gym1_hit_active(attacker, defender, is_opponent, 90)
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 	await main.show_message("SCORCHING WING! ALL FIRE ENERGY DISCARDED!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Scorching Wing")
 
 # LIGHTNING WING (np-33 Zapdos ex): 60 damage + 10 to 1 of YOUR Benched Pokémon
 func execute_np_lightning_wing(attacker: card_object, defender: card_object, is_opponent: bool, lw_dmg: int = 60) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 325: base from the card (pop5 Pelipper = 50) and through the normal W/R + shield path (it used to
-	# hand 60 straight to display_and_apply_attack_damage: no Weakness, Resistance or Defender).
 	await gym1_hit_active(attacker, defender, is_opponent, lw_dmg)
 	if main._should_bail(): return
 	var own_bench = main.opponent_bench if is_opponent else main.player_bench
@@ -15723,7 +14828,6 @@ func execute_np_lightning_wing(attacker: card_object, defender: card_object, is_
 		return
 	var bench_target: card_object
 	if is_opponent:
-		# OLD ISSUE 325: CPU hurts the Benched Pokemon that matters least (HP to spare, no KO), not the first.
 		bench_target = own_bench[0]
 		var lw_best := -INF
 		for bp in own_bench:
@@ -15741,13 +14845,12 @@ func execute_np_lightning_wing(attacker: card_object, defender: card_object, is_
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Lightning Wing")
 
 # AQUA SUPPLY (np-37 Kyogre ex): 30 damage + attach a basic Energy from hand to any Pokémon
 func execute_np_aqua_supply(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int = 30) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	await gym1_hit_active(attacker, defender, is_opponent, base_damage)   # OLD ISSUE 334: through W/R + shields
+	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
 	var hand = main.opponent_hand if is_opponent else main.player_hand
 	var basic_energies: Array = []
@@ -15769,7 +14872,7 @@ func execute_np_aqua_supply(attacker: card_object, defender: card_object, is_opp
 	var energy_chosen: card_object
 	var poke_target: card_object
 	if is_opponent:
-		energy_chosen = main.cpu_ai.cpu_pick_best_keep(basic_energies)   # OLD ISSUE 334
+		energy_chosen = main.cpu_ai.cpu_pick_best_keep(basic_energies)
 		if energy_chosen == null: energy_chosen = basic_energies[0]
 		poke_target = main.cpu_ai.cpu_pick_benefit_recipient(all_targets, "energy", energy_chosen)
 		if poke_target == null: poke_target = all_targets[0]
@@ -15780,11 +14883,11 @@ func execute_np_aqua_supply(attacker: card_object, defender: card_object, is_opp
 		poke_target = await main.card_ops.prompt_select_card(all_targets, "AQUA SUPPLY", "Choose a Pokémon to attach the Energy to", "ATTACH", false)
 		if main._should_bail(): return
 		if poke_target == null: return
-	var _atr_15617: Dictionary = main.card_ops.capture_rect_any(energy_chosen)   # AUDIT 2026-11-17: flight
+	var _atr_15617: Dictionary = main.card_ops.capture_rect_any(energy_chosen)
 	hand.erase(energy_chosen)
 	energy_chosen.current_location = "active"
 	poke_target.attached_energies.append(energy_chosen)
-	await main.card_ops.fly_attach(energy_chosen, "hand", _atr_15617)   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_attach(energy_chosen, "hand", _atr_15617)
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	main.refresh_hand_display(is_opponent)
@@ -15792,13 +14895,12 @@ func execute_np_aqua_supply(attacker: card_object, defender: card_object, is_opp
 	main.display_pokemon(is_opponent)
 	await main.show_message("AQUA SUPPLY! " + energy_chosen.metadata.get("name","").to_upper() + " ATTACHED TO " + poke_target.metadata.get("name","").to_upper() + "!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Aqua Supply")
 
 # MIX-UP (np-38 Groudon ex): 30 damage + flip; heads opponent discards top card of deck
 func execute_np_mix_up(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	await gym1_hit_active(attacker, defender, is_opponent, 30)   # OLD ISSUE 374
+	await gym1_hit_active(attacker, defender, is_opponent, 30)
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
@@ -15811,8 +14913,8 @@ func execute_np_mix_up(attacker: card_object, defender: card_object, is_opponent
 			var top = opp_deck.pop_front()
 			top.current_location = "discard"
 			opp_discard.append(top)
-			await main.card_ops.fly_card(top, "deck", "discard", not (is_opponent), -1, {})   # AUDIT 2026-11-17: flight
-			main.update_deck_icon(not is_opponent)   # OLD ISSUE 374: refreshed the attacker's deck icon
+			await main.card_ops.fly_card(top, "deck", "discard", not (is_opponent), -1, {})
+			main.update_deck_icon(not is_opponent)
 			main.update_discard_pile_display(not is_opponent)
 			await main.show_message("MIX-UP! HEADS — OPPONENT DISCARDED TOP CARD OF DECK!")
 		else:
@@ -15820,21 +14922,13 @@ func execute_np_mix_up(attacker: card_object, defender: card_object, is_opponent
 	else:
 		await main.show_message("MIX-UP: TAILS — NO EFFECT!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Mix-Up")
 
 ######################################################################################################################################################
 ######################################################## FOREIGN-ATTACK EXECUTION ###################################################################
 ######################################################################################################################################################
 
-# Executes an attack the attacker does not own — for effects that pick ONE attack out of a pool
-# and immediately execute it (Metronome, Psymimic, and future copy effects). NOT used by effects
-# that instead grant an attack as a normal attack-menu button (Mimic, Genetic Memory, Prehistoric
-# Memory, Multi Technical Machine 01 — those work by returning extra entries from
-# get_attacks_for_card() and go through the ordinary perform_attack()/dispatch_attack() flow).
-# Handles BOTH dispatch-table attacks and generic attacks. If require_cost is true, the attacker's
-# attached energy must satisfy the copied attack's cost or the function shows a message and
-# returns false (Metronome ignores cost per its card text; Psymimic pays it from Alakazam's own
-# energy per its card text).
+# Executes an attack the attacker does not own — for effects that pick ONE attack out of a pool and
+# immediately execute it (Metronome, Psymimic, and future copy effects).
 func execute_copied_attack(attack: Dictionary, attacker: card_object, defender: card_object,
 		is_opponent: bool, require_cost: bool) -> bool:
 	if require_cost and main.cpu_ai.get_unmet_energy_count(attack, attacker) > 0:
@@ -15848,15 +14942,7 @@ func execute_copied_attack(attack: Dictionary, attacker: card_object, defender: 
 
 # ── Attack chooser (generic "pick an attack from a pool" UI) ──────────────────────
 # Used by any copy-an-attack effect to let the player pick which attack to copy, or the CPU to
-# rank and auto-pick one. Reuses the attack-button UI real estate (attack_buttons_container) —
-# the same mechanism the normal attack menu uses — so it looks and behaves consistently.
-# cpu_rank_fn(attack: Dictionary) -> float, higher = better; defaults to highest printed damage.
-# Returns {} if the pool is empty.
-# ISSUE #14 FIX ACTIVE: attacks that themselves copy another attack must never appear in a copy
-# pool. Clefairy's Metronome copying a mirror-match Clefairy's Metronome would recurse straight
-# back into this selection, so they are filtered out of the pool entirely rather than being shown
-# and then failing. Disable-style effects pass exclude_copy_attacks = false, since disabling an
-# opponent's Metronome is a legitimate (and often good) choice.
+# rank and auto-pick one.
 const COPY_ATTACK_NAMES := [
 	"metronome", "super metronome", "mini-metronome", "copy", "mirror move", "esp", "random esp",
 	"skill copy", "delta copy", "mimicry", "skill hack", "genetic memory", "prehistoric memory",
@@ -15888,9 +14974,8 @@ func choose_attack_from_pool(pool: Array, is_opponent: bool, cpu_rank_fn: Callab
 				best = atk
 		return best
 
-	# Player (2026-11-10): the pool becomes rows in the action panel beside the Active - the only
-	# live input on the whole screen until one is picked (main.begin_copy_pick). The old temporary
-	# button list below is kept only as the fallback when there is no action panel to put them in.
+	# The old temporary button list below is kept only as the fallback when there is no action
+	# panel to put them in.
 	if main._player_action_panel != null and is_instance_valid(main._player_action_panel) \
 			and main.player_active_pokemon != null:
 		var restore_blocker = main.opponent_blocker.visible
@@ -15900,7 +14985,6 @@ func choose_attack_from_pool(pool: Array, is_opponent: bool, cpu_rank_fn: Callab
 		main.end_copy_pick()
 		main.opponent_blocker.visible = restore_blocker
 		return pool[clampi(pick_index, 0, pool.size() - 1)]
-	# AUDIT 2026-11-17: no action panel to hold the copy rows - option rows by name instead (never the old list).
 	var pool_labels: Array = pool.map(func(a): return String(a.get("name", "Attack")) + "  " + str(a.get("damage", "")))
 	var pool_idx: int = await main.pick_option("CHOOSE AN ATTACK", pool_labels)
 	return pool[clampi(pool_idx, 0, pool.size() - 1)]
@@ -15936,7 +15020,6 @@ func execute_generic_copied_attack(attack: Dictionary, attacker: card_object, de
 		else:
 			await main.check_all_knockouts()
 			if main._should_bail(): return
-		print("ATTACK EXECUTED (copied, generic path, failed): ", attack.get("name",""))
 		return
 
 	for msg in variable_result["messages"]:
@@ -15964,7 +15047,6 @@ func execute_generic_copied_attack(attack: Dictionary, attacker: card_object, de
 	else:
 		await main.check_all_knockouts()
 		if main._should_bail(): return
-	print("ATTACK EXECUTED (copied, generic path): ", attack.get("name",""))
 
 ######################################################################################################################################################
 ##################################################### ECARD1 (EXPEDITION) ATTACK EFFECTS #############################################################
@@ -16023,7 +15105,6 @@ func _register_ecard1_attacks() -> void:
 	_attack_dispatch["take down"] = func(atk, a, d, opp):
 		var b = parse_attack_base_damage(atk)
 		var text = atk.get("text","").to_lower()
-		# OLD ISSUE 295: recoil read from "does N damage to itself" — base1-23 Arcanine's 30 used to be 10.
 		var recoil = extract_number_before(text, "damage to itself")
 		if recoil <= 0: recoil = 10
 		await execute_ecard1_take_down(a, d, opp, b, recoil)
@@ -16071,7 +15152,7 @@ func execute_ecard1_bind_wound(attacker: card_object, is_opponent: bool) -> void
 		return
 	var target: card_object = null
 	if is_opponent:
-		target = main.cpu_ai.cpu_pick_benefit_recipient(damaged, "heal")   # OLD ISSUE 320: was the first one
+		target = main.cpu_ai.cpu_pick_benefit_recipient(damaged, "heal")
 		if target == null: target = damaged[0]
 	else:
 		target = await main.card_ops.prompt_select_card(damaged, "BIND WOUND", "Select a Pokemon to heal (up to 20 HP)", "HEAL", false)
@@ -16083,7 +15164,6 @@ func execute_ecard1_bind_wound(attacker: card_object, is_opponent: bool) -> void
 	if main._should_bail(): return
 	await main.show_message("HEADS! " + target.metadata.get("name","").to_upper() + " HEALED " + str(heal) + " HP!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Bind Wound")
 
 # DREAM EATER (Haunter ecard1-80): if the Defending Pokemon isn't Asleep, this attack does nothing
 func execute_ecard1_dream_eater(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -16101,13 +15181,11 @@ func execute_ecard1_dream_eater(attacker: card_object, defender: card_object, is
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Dream Eater")
 
 # ENERGY CATCH (Magby ecard1-17): flip; heads put a basic Energy from discard into hand
 func execute_ecard1_energy_catch(attacker: card_object, is_opponent: bool, require_flip: bool = true) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 324: ex2 Skitty's Energy Catch has no coin flip.
 	var coin = true
 	if require_flip:
 		coin = await main.flip_coin(false, is_opponent)
@@ -16124,7 +15202,7 @@ func execute_ecard1_energy_catch(attacker: card_object, is_opponent: bool, requi
 		return
 	var chosen: card_object = null
 	if is_opponent:
-		chosen = _r3_cpu_needed_energy(basic_energies)   # OLD ISSUE 320: the Energy the CPU needs most
+		chosen = _r3_cpu_needed_energy(basic_energies)
 	else:
 		chosen = await main.card_ops.prompt_select_card(basic_energies, "ENERGY CATCH", "Select a basic Energy to return to hand", "SELECT", false, true)
 		if main._should_bail(): return
@@ -16133,14 +15211,12 @@ func execute_ecard1_energy_catch(attacker: card_object, is_opponent: bool, requi
 	if main._should_bail(): return
 	await main.show_message("HEADS! " + chosen.metadata.get("name","").to_upper() + " RETURNED TO HAND!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Energy Catch")
 
 # ENERGY DRAW (Electabuzz ecard1-76): search deck for a basic Energy, attach to self, shuffle
 func execute_ecard1_energy_draw(attacker: card_object, is_opponent: bool, require_flip: bool = false, any_energy: bool = false) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 320: ecard2 Eevee's Charge Up shares this — "Flip a coin. If heads, search your deck for an
-	# Energy card" (any Energy card, coin-gated). It used to skip the flip and only offer basic Energy.
+	# If heads, search your deck for an Energy card" (any Energy card, coin-gated).
 	if require_flip:
 		var coin = await main.flip_coin(false, is_opponent)
 		if main._should_bail(): return
@@ -16167,7 +15243,7 @@ func execute_ecard1_energy_draw(attacker: card_object, is_opponent: bool, requir
 	deck.erase(chosen)
 	chosen.current_location = "active" if attacker.current_location == "active" else "bench"
 	attacker.attached_energies.append(chosen)
-	await main.card_ops.fly_attach(chosen, "deck", {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_attach(chosen, "deck", {})
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	deck.shuffle()
@@ -16219,17 +15295,16 @@ func execute_ecard1_energy_patch(attacker: card_object, is_opponent: bool) -> vo
 		target = await main.card_ops.prompt_select_card(targets, "ENERGY PATCH", "Select a Pokemon to attach the Energy to", "ATTACH", false)
 		if main._should_bail(): return
 	if target == null: return
-	var _emr_16091: Dictionary = main.card_ops.capture_rect(energy, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+	var _emr_16091: Dictionary = main.card_ops.capture_rect(energy, "attached", false)
 	source.attached_energies.erase(energy)
 	target.attached_energies.append(energy)
-	await main.card_ops.fly_attach(energy, "attached", _emr_16091)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+	await main.card_ops.fly_attach(energy, "attached", _emr_16091)
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	main.display_active_pokemon_energies(is_opponent)
 	main.display_pokemon(is_opponent)
 	await main.show_message("ENERGY PATCH! " + energy.metadata.get("name","").to_upper() + " MOVED TO " + target.metadata.get("name","").to_upper() + "!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Energy Patch")
 
 # ENERGY RECALL (Kadabra ecard1-84): attach 2 basic Energy from discard to self (1 if only 1 available)
 func execute_ecard1_energy_recall(attacker: card_object, is_opponent: bool, up_to: bool = false) -> void:
@@ -16243,7 +15318,6 @@ func execute_ecard1_energy_recall(attacker: card_object, is_opponent: bool, up_t
 		return
 	var want = min(2, basic_energies.size())
 	var moved = 0
-	# MULTI-SELECT: all picks on one screen (OLD ISSUE 325: ex3 "up to 2" may take fewer)
 	var player_picks: Array = []
 	if not is_opponent:
 		player_picks = await main.card_ops.prompt_select_cards(basic_energies, 0 if up_to else want, want, "ENERGY RECALL",
@@ -16254,14 +15328,14 @@ func execute_ecard1_energy_recall(attacker: card_object, is_opponent: bool, up_t
 		if pool.is_empty(): break
 		var chosen: card_object = null
 		if is_opponent:
-			chosen = _r3_cpu_needed_energy(pool, attacker)   # OLD ISSUE 320
+			chosen = _r3_cpu_needed_energy(pool, attacker)
 		else:
 			if i >= player_picks.size(): break
 			chosen = player_picks[i]
 		discard.erase(chosen)
 		chosen.current_location = "active"
 		attacker.attached_energies.append(chosen)
-		await main.card_ops.fly_attach(chosen, "discard", {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(chosen, "discard", {})
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 		moved += 1
@@ -16270,7 +15344,6 @@ func execute_ecard1_energy_recall(attacker: card_object, is_opponent: bool, up_t
 	main.update_discard_pile_display(is_opponent)
 	await main.show_message("ENERGY RECALL! ATTACHED " + str(moved) + " ENERGY TO " + attacker.metadata.get("name","").to_upper() + "!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Energy Recall")
 
 # MISFIRE (Weezing ecard1-32): 60 damage; flip; tails puts 6 damage counters on Weezing
 func execute_ecard1_misfire(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -16292,7 +15365,6 @@ func execute_ecard1_misfire(attacker: card_object, defender: card_object, is_opp
 		if main._should_bail(): return
 		await main.check_all_knockouts()
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Misfire")
 
 # POISON REACTION (Arbok ecard1-3): if the Defending Pokemon is Poisoned, does 20 damage plus 20 more
 func execute_ecard1_poison_reaction(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -16307,7 +15379,6 @@ func execute_ecard1_poison_reaction(attacker: card_object, defender: card_object
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Poison Reaction — ", base_damage, " damage")
 
 # REFLECT ENERGY (Electabuzz ecard1-76): 20 damage; if you have a Bench and basic Energy attached, move 1 to a benched Pokemon
 func execute_ecard1_reflect_energy(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -16336,17 +15407,16 @@ func execute_ecard1_reflect_energy(attacker: card_object, defender: card_object,
 				target = await main.card_ops.prompt_select_card(bench, "REFLECT ENERGY", "Select a Benched Pokemon to attach it to", "ATTACH", false)
 				if main._should_bail(): return
 		if energy != null and target != null:
-			var _emr_16205: Dictionary = main.card_ops.capture_rect(energy, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+			var _emr_16205: Dictionary = main.card_ops.capture_rect(energy, "attached", false)
 			attacker.attached_energies.erase(energy)
 			target.attached_energies.append(energy)
-			await main.card_ops.fly_attach(energy, "attached", _emr_16205)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+			await main.card_ops.fly_attach(energy, "attached", _emr_16205)
 			if main._should_bail(): return
 			main.play_energy_attach_sfx()
 			main.display_active_pokemon_energies(is_opponent)
 			main.display_pokemon(is_opponent)
 			await main.show_message("REFLECT ENERGY! " + energy.metadata.get("name","").to_upper() + " MOVED TO " + target.metadata.get("name","").to_upper() + "!")
 			if main._should_bail(): return
-	print("ATTACK EXECUTED: Reflect Energy")
 
 # RENDING JAWS (Feraligatr ecard1-12/47): base damage is 40 instead of 70 if the Defending Pokemon has no damage counters
 func execute_ecard1_rending_jaws(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -16361,7 +15431,6 @@ func execute_ecard1_rending_jaws(attacker: card_object, defender: card_object, i
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Rending Jaws — ", base_damage, " damage")
 
 # ROCK HURL (Graveler/Geodude ecard1-79/110): don't apply Resistance
 func execute_ecard1_rock_hurl(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -16381,7 +15450,6 @@ func execute_ecard1_rock_hurl(attacker: card_object, defender: card_object, is_o
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Rock Hurl — ", base_damage, " damage (no resistance)")
 
 # SUPER PSYWAVE (Mew ecard1-19/55): put damage counters on chosen opponent Pokemon equal to its attached Energy count
 func execute_ecard1_super_psywave(attacker: card_object, is_opponent: bool) -> void:
@@ -16392,7 +15460,6 @@ func execute_ecard1_super_psywave(attacker: card_object, is_opponent: bool) -> v
 		return
 	var target: card_object = null
 	if is_opponent:
-		# OLD ISSUE 320: a Knock Out first, else the most Energy-laden Pokémon (was always the Active)
 		var best := -INF
 		for p in targets:
 			var n = p.attached_energies.size()
@@ -16405,7 +15472,6 @@ func execute_ecard1_super_psywave(attacker: card_object, is_opponent: bool) -> v
 		if main._should_bail(): return
 	if target == null: return
 	var counters = target.attached_energies.size()
-	# OLD ISSUE 320: damage COUNTERS — not damage (it went through bench damage rules).
 	if counters > 0 and not is_transparency_blocked(target):
 		await gym1_place_counters(target, counters * 10, not is_opponent)
 		if main._should_bail(): return
@@ -16428,7 +15494,6 @@ func execute_ecard1_syncroblast(attacker: card_object, defender: card_object, is
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Syncroblast — ", base_damage, " damage")
 
 # ── Disambiguation helper implementations ──────────────────────────────────
 
@@ -16437,7 +15502,7 @@ func execute_ecard1_double_claw(attacker: card_object, defender: card_object, is
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips16418: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
+	var _flips16418: Array = await main.flip_coins_batch(2, is_opponent)
 	for i in range(2):
 		if _flips16418[i]:
 			heads += 1
@@ -16453,20 +15518,19 @@ func execute_ecard1_double_claw(attacker: card_object, defender: card_object, is
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Double Claw (ecard1) — ", total, " damage")
 
 # DOUBLESLAP (generic ecard1 versions): flip 2; damage = per_head × heads
 func execute_ecard1_doubleslap(attacker: card_object, defender: card_object, is_opponent: bool, per_head: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips16440: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
+	var _flips16440: Array = await main.flip_coins_batch(2, is_opponent)
 	for i in range(2):
 		if _flips16440[i]:
 			heads += 1
 	if main._should_bail(): return
 	var total = heads * per_head
-	if main.attack_vfx != null: main.attack_vfx.set_pending_hits(attacker, heads)   # ISSUE #385
+	if main.attack_vfx != null: main.attack_vfx.set_pending_hits(attacker, heads)
 	await main.show_message("DOUBLESLAP! " + str(heads) + " HEADS — " + str(total) + " DAMAGE!")
 	if main._should_bail(): return
 	if total > 0:
@@ -16478,7 +15542,6 @@ func execute_ecard1_doubleslap(attacker: card_object, defender: card_object, is_
 			if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Doubleslap (ecard1) — ", total, " damage")
 
 # SHOCK BOLT (Raichu ecard1-25/61): discard all Lightning Energy from Raichu or this attack does nothing; 60 damage
 func execute_ecard1_shock_bolt(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -16500,7 +15563,6 @@ func execute_ecard1_shock_bolt(attacker: card_object, defender: card_object, is_
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Shock Bolt (ecard1)")
 
 # STAMP (Tyranitar ecard1-29/66): flip; heads = 50+10 damage plus 10 to each opponent Benched Pokemon; tails = no damage
 func execute_ecard1_stamp(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -16519,14 +15581,12 @@ func execute_ecard1_stamp(attacker: card_object, defender: card_object, is_oppon
 			await main.show_message("10 DAMAGE TO EACH OF OPPONENT'S BENCHED POKEMON!")
 			if main._should_bail(): return
 	else:
-		# OLD ISSUE 320: tails still does the 50 printed damage (it used to do nothing)
 		await main.show_message("TAILS! 50 DAMAGE!")
 		if main._should_bail(): return
 		await gym1_hit_active(attacker, defender, is_opponent, 50)
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Stamp (ecard1)")
 
 # TAKE DOWN (Tauros ecard1-133): base_damage + custom recoil amount to self
 func execute_ecard1_take_down(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, recoil: int) -> void:
@@ -16540,12 +15600,10 @@ func execute_ecard1_take_down(attacker: card_object, defender: card_object, is_o
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	# gym2_self_damage is a coroutine with its own message — it used to run un-awaited next to a second message.
 	await gym2_self_damage(attacker, is_opponent, recoil)
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Take Down — ", base_damage, " damage + ", recoil, " self")
 
 ######################################################################################################################################################
 ##################################################### ECARD2 (AQUAPOLIS) ATTACK EFFECTS ##############################################################
@@ -16562,7 +15620,7 @@ func _register_ecard2_attacks() -> void:
 	# ── Disambiguated overrides (existing key, different mechanic for ecard2's card) ──
 	_attack_dispatch["growth"] = func(atk, a, d, opp):
 		var text = atk.get("text","").to_lower()
-		await execute_growth(a, opp, "flip a coin" in text, 2 if "up to 2" in text else 1)   # OLD ISSUE 325: ex4/ex14 attach 1
+		await execute_growth(a, opp, "flip a coin" in text, 2 if "up to 2" in text else 1)
 		await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["energy support"] = func(atk, a, d, opp):
 		var text = atk.get("text","").to_lower()
@@ -16639,8 +15697,6 @@ func _register_ecard2_attacks() -> void:
 			await _attack_finish(true, total, atk, a.metadata.get("types",["Colorless"]), opp)
 		else:
 			var b = parse_attack_base_damage(atk)
-			# OLD ISSUE 295: base1-10 Mewtwo / gym1-77 Erika's Exeggcute (and si1/neo2/neo4/ecard1/ecard3)
-			# "plus 10 more damage for each Energy card attached to the Defending Pokémon" — was base only.
 			if "for each energy card attached to the defending" in text and d != null:
 				b += 10 * d.attached_energies.size()
 			await gym1_hit_active(a, d, opp, b)
@@ -16665,15 +15721,15 @@ func _register_ecard2_attacks() -> void:
 	_attack_dispatch["energy kick"]   = func(atk, a, d, opp): await execute_ecard2_energy_kick(a, d, opp); await _attack_finish(true, 20, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["destructive roar"] = func(atk, a, d, opp): await execute_ecard2_destructive_roar(a, opp); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["dark impact"]   = func(atk, a, d, opp): var b=parse_attack_base_damage(atk); await execute_ecard2_dark_impact(a, d, opp, b); await _attack_finish(true, b, atk, a.metadata.get("types",["Colorless"]), opp)
-	_attack_dispatch["addictive pollen"] = func(atk, a, d, opp):   # AUDIT 2026-11-18 #8: the printed 40 lands too
+	_attack_dispatch["addictive pollen"] = func(atk, a, d, opp):
 		var b := parse_attack_base_damage(atk)
 		await execute_ecard2_addictive_pollen(a, d, opp, b); await _attack_finish(b > 0, b, atk, a.metadata.get("types",["Colorless"]), opp)
-	_attack_dispatch["poison scent"] = func(atk, a, d, opp):   # AUDIT 2026-11-18 #9: tails = Poisoned AND Asleep
+	_attack_dispatch["poison scent"] = func(atk, a, d, opp):
 		await execute_ecard2_poison_scent(a, d, opp); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["miracle tail"]  = func(atk, a, d, opp): await execute_ecard2_miracle_tail(a, d, opp); await _attack_finish(true, 10, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["rush"]          = func(atk, a, d, opp): await execute_ecard2_rush(a, d, opp);        await _attack_finish(true, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["rob"]           = func(atk, a, d, opp): await execute_ecard2_rob(a, opp);            await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
-	_attack_dispatch["burning sludge"] = func(atk, a, d, opp):   # AUDIT 2026-11-18 #7: the printed 10 lands too
+	_attack_dispatch["burning sludge"] = func(atk, a, d, opp):
 		var b := parse_attack_base_damage(atk)
 		await execute_ecard2_burning_sludge(a, d, opp, b); await _attack_finish(b > 0, b, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["electric tackle"] = func(atk, a, d, opp): await execute_ecard2_electric_tackle(a, d, opp); await _attack_finish(true, 20, atk, a.metadata.get("types",["Colorless"]), opp)
@@ -16729,7 +15785,7 @@ func execute_ecard2_energy_support(attacker: card_object, defender: card_object,
 		return
 	var target: card_object = null
 	if is_opponent:
-		target = main.cpu_ai.cpu_pick_benefit_recipient(bench, "energy", psychic_e[0])   # OLD ISSUE 320
+		target = main.cpu_ai.cpu_pick_benefit_recipient(bench, "energy", psychic_e[0])
 		if target == null: target = bench[0]
 	else:
 		target = await main.card_ops.prompt_select_card(bench, "ENERGY SUPPORT", "Select a Benched Pokemon to attach Psychic Energy to", "ATTACH", false)
@@ -16741,7 +15797,7 @@ func execute_ecard2_energy_support(attacker: card_object, defender: card_object,
 	deck.erase(energy)
 	energy.current_location = "bench"
 	target.attached_energies.append(energy)
-	await main.card_ops.fly_attach(energy, "deck", {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_attach(energy, "deck", {})
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	deck.shuffle()
@@ -16749,7 +15805,6 @@ func execute_ecard2_energy_support(attacker: card_object, defender: card_object,
 	main.display_pokemon(is_opponent)
 	await main.show_message("HEADS! PSYCHIC ENERGY ATTACHED TO " + target.metadata.get("name","").to_upper() + "!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Energy Support (ecard2)")
 
 # COLLECT FIRE flip variant (Vulpix ecard2-116): if any Fire Energy in discard, flip; heads attach 1 to self
 func execute_ecard2_collect_fire_flip(attacker: card_object, is_opponent: bool) -> void:
@@ -16773,7 +15828,7 @@ func execute_ecard2_collect_fire_flip(attacker: card_object, is_opponent: bool) 
 		return
 	discard.erase(fire_e)
 	attacker.attached_energies.append(fire_e)
-	await main.card_ops.fly_attach(fire_e, "discard", {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_attach(fire_e, "discard", {})
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	fire_e.current_location = "active" if attacker.current_location == "active" else "bench"
@@ -16781,7 +15836,6 @@ func execute_ecard2_collect_fire_flip(attacker: card_object, is_opponent: bool) 
 	main.display_active_pokemon_energies(is_opponent)
 	await main.show_message("HEADS! ATTACHED FIRE ENERGY FROM DISCARD!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Collect Fire (ecard2, flip)")
 
 # CONDUCTION (Lanturn ecard2-20): discard all Lightning from self, flip that many, 30 + 40/heads
 func execute_ecard2_conduction(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -16796,14 +15850,13 @@ func execute_ecard2_conduction(attacker: card_object, defender: card_object, is_
 	main.display_active_pokemon_energies(is_opponent)
 	await execute_flip_dynamic(attacker, defender, is_opponent, lightning.size(), 30, 40, false)
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Conduction")
 
 # FIRE BLOW (Arcanine): player/CPU chooses how many attached Fire Energy to discard, then flips that many; 30 + 30/heads
 func execute_ecard2_fire_blow(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var fire_e: Array = attacker.attached_energies.filter(func(e): return "Fire" in main.get_energy_provided_by_card(e))
-	# OLD ISSUE 320: "any number" — the player picks how many (it was all-or-nothing) and the CPU discards enough
+	# "any number" — the player picks how many (it was all-or-nothing) and the CPU discards enough
 	# for an expected Knock Out instead of always everything.
 	var cpu_n := 0
 	if is_opponent and defender != null and not fire_e.is_empty():
@@ -16831,7 +15884,7 @@ func execute_ecard2_minor_errand_running(attacker: card_object, is_opponent: boo
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips16810: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
+	var _flips16810: Array = await main.flip_coins_batch(2, is_opponent)
 	for i in range(2):
 		if _flips16810[i]: heads += 1
 	if main._should_bail(): return
@@ -16852,7 +15905,6 @@ func execute_ecard2_minor_errand_running(attacker: card_object, is_opponent: boo
 		if basics.is_empty(): break
 		var chosen: card_object = null
 		if is_opponent:
-			# OLD ISSUE 312: the basic Energy its side needs most
 			var mw_best := -INF
 			for b in basics:
 				var v = main.cpu_ai.cpu_energy_need_value(b)
@@ -16865,8 +15917,8 @@ func execute_ecard2_minor_errand_running(attacker: card_object, is_opponent: boo
 		deck.erase(chosen)
 		chosen.current_location = "hand"
 		hand.append(chosen)
-		await main.card_ops.fly_card(chosen, "deck", "hand", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
-		await main.card_ops.reveal_searched_cards([chosen], is_opponent)   # ISSUE #314: show it if the text says so
+		await main.card_ops.fly_card(chosen, "deck", "hand", is_opponent, -1, {})
+		await main.card_ops.reveal_searched_cards([chosen], is_opponent)
 		if main._should_bail(): return
 		found += 1
 	deck.shuffle()
@@ -16874,14 +15926,13 @@ func execute_ecard2_minor_errand_running(attacker: card_object, is_opponent: boo
 	main.update_deck_icon(is_opponent)
 	await main.show_message(str(heads) + " HEADS! FOUND " + str(found) + " BASIC ENERGY!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Minor Errand-Running")
 
 # DEEP DIVE (Wooper): flip 3; for each heads remove 1 damage counter from self
 func execute_ecard2_deep_dive(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips16859: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
+	var _flips16859: Array = await main.flip_coins_batch(3, is_opponent)
 	for i in range(3):
 		if _flips16859[i]: heads += 1
 	if main._should_bail(): return
@@ -16891,7 +15942,6 @@ func execute_ecard2_deep_dive(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 	await main.show_message(str(heads) + " HEADS! HEALED " + str(heal) + " HP!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Deep Dive")
 
 # BABY OUTING (Kangaskhan): look at top 3, take 1, shuffle rest
 func execute_ecard2_baby_outing(attacker: card_object, is_opponent: bool) -> void:
@@ -16908,7 +15958,6 @@ func execute_ecard2_baby_outing(attacker: card_object, is_opponent: bool) -> voi
 	if is_opponent:
 		chosen = main.cpu_ai.cpu_search_deck_for_best_card(top_cards)
 	else:
-		# OLD ISSUE 367: "choose 1 of those cards" is mandatory — the prompt could be cancelled.
 		chosen = await main.card_ops.prompt_select_card(top_cards, "BABY OUTING", "Choose 1 card to put into your hand", "TAKE", false)
 		if main._should_bail(): return
 		if chosen == null: chosen = top_cards[0]
@@ -16917,14 +15966,13 @@ func execute_ecard2_baby_outing(attacker: card_object, is_opponent: bool) -> voi
 		deck.erase(chosen)
 		chosen.current_location = "hand"
 		(main.opponent_hand if is_opponent else main.player_hand).append(chosen)
-		await main.card_ops.fly_card(chosen, "deck", "hand", is_opponent)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(chosen, "deck", "hand", is_opponent)
 		if main._should_bail(): return
 		main.refresh_hand_display(is_opponent)
 	deck.shuffle()
 	main.update_deck_icon(is_opponent)
 	await main.show_message("ADDED " + (chosen.metadata.get("name","").to_upper() if chosen != null else "NOTHING") + " TO HAND!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Baby Outing")
 
 # SPY (Sentret): look at the top 3 cards of the opponent's deck (reveal only, order unchanged)
 func execute_ecard2_spy(attacker: card_object, is_opponent: bool) -> void:
@@ -16936,19 +15984,16 @@ func execute_ecard2_spy(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 		return
 	if not is_opponent:
-		# OLD ISSUE 367: the cards were only listed by name — the player now sees them.
 		await main.card_ops.show_cards(top_cards, "SPY — THE TOP " + str(top_cards.size()) + " CARDS OF YOUR OPPONENT'S DECK", "They go back in the same order")
 		if main._should_bail(): return
 	else:
 		await main.show_message("OPPONENT PEEKED AT THE TOP OF YOUR DECK!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Spy")
 
 # SHUFFLE ATTACK (Slowking): look at N = defender's attached energy count cards on top of opponent's deck
 func execute_ecard2_shuffle_attack(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# AUDIT 2026-11-18 #152: counted BEFORE the damage - a KO discards the Defender's Energy, which made n = 0.
 	var n = defender.attached_energies.size() if defender != null else 0
 	await gym1_hit_active(attacker, defender, is_opponent, 40)
 	if main._should_bail(): return
@@ -16956,8 +16001,7 @@ func execute_ecard2_shuffle_attack(attacker: card_object, defender: card_object,
 	if main._should_bail(): return
 	if n <= 0:
 		return
-	# OLD ISSUE 320: "Put those cards in any order" — the player now orders them; the CPU puts the player's least
-	# useful cards on top. (Was a look only; the 40 damage was also missing.)
+	# (Was a look only; the 40 damage was also missing.)
 	await r3_reorder_top(not is_opponent, n, is_opponent, "SHUFFLE ATTACK")
 
 # BURSTING HAND (Slowking): look at opponent hand; 10 damage per Energy card there
@@ -16978,7 +16022,6 @@ func execute_ecard2_bursting_hand(attacker: card_object, defender: card_object, 
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Bursting Hand — ", total, " damage")
 
 # FISHING TAIL (Slowpoke): search discard pile for a Baby/Basic/Evolution/basic Energy card to hand
 func execute_ecard2_fishing_tail(attacker: card_object, is_opponent: bool) -> void:
@@ -17005,12 +16048,11 @@ func execute_ecard2_fishing_tail(attacker: card_object, is_opponent: bool) -> vo
 	chosen.current_location = "hand"
 	(main.opponent_hand if is_opponent else main.player_hand).append(chosen)
 	main.update_discard_pile_display(is_opponent)
-	await main.card_ops.fly_card(chosen, "discard", "hand", is_opponent)   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_card(chosen, "discard", "hand", is_opponent)
 	if main._should_bail(): return
 	main.refresh_hand_display(is_opponent)
 	await main.show_message("ADDED " + chosen.metadata.get("name","").to_upper() + " TO HAND!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Fishing Tail")
 
 # DATA SORT (Porygon): flip; heads choose a Trainer from discard, shuffle it into deck
 func execute_ecard2_data_sort(attacker: card_object, is_opponent: bool) -> void:
@@ -17039,13 +16081,12 @@ func execute_ecard2_data_sort(attacker: card_object, is_opponent: bool) -> void:
 	discard.erase(chosen)
 	chosen.current_location = "deck"
 	deck.append(chosen)
-	await main.card_ops.fly_card(chosen, "discard", "deck", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_card(chosen, "discard", "deck", is_opponent, -1, {})
 	deck.shuffle()
 	main.update_discard_pile_display(is_opponent)
 	main.update_deck_icon(is_opponent)
 	await main.show_message("HEADS! " + chosen.metadata.get("name","").to_upper() + " SHUFFLED INTO DECK!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Data Sort")
 
 # SNATCH (Scizor): before damage, may switch a 0-damage opponent bench Pokemon into the Defending spot
 func execute_ecard2_snatch(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -17054,7 +16095,6 @@ func execute_ecard2_snatch(attacker: card_object, defender: card_object, is_oppo
 	var target_bench = main.player_bench if is_opponent else main.opponent_bench
 	var candidates = target_bench.filter(func(p): return p.get_damage_counters() == 0)
 	var real_defender = defender
-	# AUDIT 2026-11-18 #52: effect shields and switch locks stop the switch (as for Spiral Aura / Sleep Inducer).
 	if candidates.size() > 0 and not is_protected_from_effects(defender) and not active_switch_locked(not is_opponent):
 		var chosen: card_object = null
 		if is_opponent:
@@ -17086,7 +16126,6 @@ func execute_ecard2_snatch(attacker: card_object, defender: card_object, is_oppo
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Snatch — ", base_damage, " damage")
 
 # SPIRAL AURA (Hypno): damage; if the Defending Pokemon survives, may switch it for a benched one
 func execute_ecard2_spiral_aura(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -17101,14 +16140,13 @@ func execute_ecard2_spiral_aura(attacker: card_object, defender: card_object, is
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 	if not _ko_alive(defender):
-		print("ATTACK EXECUTED: Spiral Aura — defender KO'd, no switch")
 		return
 	var target_bench = main.player_bench if is_opponent else main.opponent_bench
 	if target_bench.is_empty(): return
 	if is_protected_from_effects(defender) or active_switch_locked(not is_opponent): return
 	var chosen: card_object = null
 	if is_opponent:
-		chosen = main.cpu_ai.cpu_pick_gust_target(target_bench, 0, attacker)   # OLD ISSUE 320: was the first one
+		chosen = main.cpu_ai.cpu_pick_gust_target(target_bench, 0, attacker)
 	else:
 		chosen = await main.card_ops.prompt_select_card(target_bench, "SPIRAL AURA", "Choose an opponent Benched Pokemon to switch in (optional)", "SWITCH", true)
 		if main._should_bail(): return
@@ -17126,7 +16164,6 @@ func execute_ecard2_spiral_aura(attacker: card_object, defender: card_object, is
 	if main._should_bail(): return
 	main.clear_all_statuses(old_active, not is_opponent)
 	main.display_pokemon(not is_opponent)
-	print("ATTACK EXECUTED: Spiral Aura — switched in ", chosen.metadata.get("name",""))
 
 # SLEEP INDUCER (Parasect / Drowzee): switch a chosen opponent bench Pokemon in; it becomes Asleep
 func execute_ecard2_sleep_inducer(attacker: card_object, is_opponent: bool, require_flip: bool = false) -> void:
@@ -17138,7 +16175,6 @@ func execute_ecard2_sleep_inducer(attacker: card_object, is_opponent: bool, requ
 		await main.show_message("OPPONENT HAS NO BENCHED POKEMON!")
 		if main._should_bail(): return
 		return
-	# OLD ISSUE 320: ecard2-74 Drowzee's version is coin-gated (it never flipped).
 	if require_flip:
 		var coin = await main.flip_coin(false, is_opponent)
 		if main._should_bail(): return
@@ -17150,7 +16186,7 @@ func execute_ecard2_sleep_inducer(attacker: card_object, is_opponent: bool, requ
 		return
 	var chosen: card_object = null
 	if is_opponent:
-		chosen = main.cpu_ai.cpu_pick_gust_target(target_bench, 0, attacker)   # OLD ISSUE 320: was the first one
+		chosen = main.cpu_ai.cpu_pick_gust_target(target_bench, 0, attacker)
 	else:
 		chosen = await main.card_ops.prompt_select_card(target_bench, "SLEEP INDUCER", "Choose an opponent Benched Pokemon to switch in", "SWITCH", false)
 		if main._should_bail(): return
@@ -17201,14 +16237,13 @@ func execute_ecard2_paint_trick(attacker: card_object, defender: card_object, is
 	if main._should_bail(): return
 	main.clear_all_statuses(attacker, is_opponent)
 	main.display_pokemon(is_opponent)
-	print("ATTACK EXECUTED: Paint Trick")
 
 # TRIPLE SPIN (Hitmontop): flip 3, 20×heads; 2+ heads also switch self with a benched Pokemon
 func execute_ecard2_triple_spin(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips17185: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
+	var _flips17185: Array = await main.flip_coins_batch(3, is_opponent)
 	for i in range(3):
 		if _flips17185[i]: heads += 1
 	if main._should_bail(): return
@@ -17229,7 +16264,6 @@ func execute_ecard2_triple_spin(attacker: card_object, defender: card_object, is
 				chosen = main.cpu_ai.pick_best_bench_replacement(own_bench, main.player_active_pokemon, cpu_eval)
 				if chosen == null: chosen = own_bench[0]
 			else:
-				# AUDIT 2026-11-18 #148: the switch is mandatory ("switch Hitmontop with 1 of your Benched Pokémon").
 				chosen = await main.card_ops.prompt_select_card(own_bench, "TRIPLE SPIN", "2+ heads! Switch Hitmontop with a Benched Pokemon", "SWITCH", false)
 				if main._should_bail(): return
 				if chosen == null: chosen = own_bench[0]
@@ -17246,7 +16280,6 @@ func execute_ecard2_triple_spin(attacker: card_object, defender: card_object, is
 				if main._should_bail(): return
 				main.clear_all_statuses(attacker, is_opponent)
 				main.display_pokemon(is_opponent)
-	print("ATTACK EXECUTED: Triple Spin — ", total, " damage")
 
 # STEEL WAVE (Magneton): 10 damage to each opponent Benched Pokemon that shares a type with the Defending Pokemon
 func execute_ecard2_steel_wave(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, per_bench: int = 10) -> void:
@@ -17254,7 +16287,7 @@ func execute_ecard2_steel_wave(attacker: card_object, defender: card_object, is_
 	if await handle_attack_blind(attacker, is_opponent): return
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
-	var defender_types = defender.get_effective_types()   # AUDIT 2026-11-18 #151: type changes count
+	var defender_types = defender.get_effective_types()
 	var opp_bench = main.player_bench if is_opponent else main.opponent_bench
 	var hit = 0
 	for bp in opp_bench:
@@ -17271,7 +16304,6 @@ func execute_ecard2_steel_wave(attacker: card_object, defender: card_object, is_
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Steel Wave — ", base_damage, " damage + bench splash")
 
 # CALLED SHOT (Exeggutor ecard2-12): choose opponent Benched Pokemon, damage = 10 × own Grass Energy count
 func execute_ecard2_called_shot(attacker: card_object, is_opponent: bool) -> void:
@@ -17288,7 +16320,7 @@ func execute_ecard2_called_shot(attacker: card_object, is_opponent: bool) -> voi
 	var total = 10 * grass_count
 	var target: card_object = null
 	if is_opponent:
-		target = main.cpu_ai.cpu_pick_snipe_target(opp_bench, total)   # OLD ISSUE 320
+		target = main.cpu_ai.cpu_pick_snipe_target(opp_bench, total)
 		if target == null: target = opp_bench[0]
 	else:
 		target = await main.card_ops.prompt_select_card(opp_bench, "CALLED SHOT", "Choose a Benched Pokemon to damage", "SELECT", false)
@@ -17299,7 +16331,6 @@ func execute_ecard2_called_shot(attacker: card_object, is_opponent: bool) -> voi
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Called Shot — ", total, " damage")
 
 # TRIPLE BONE (Marowak): choose opponent Benched Pokemon, flip 3, 10×heads, no W/R
 func execute_ecard2_triple_bone(attacker: card_object, is_opponent: bool) -> void:
@@ -17312,14 +16343,14 @@ func execute_ecard2_triple_bone(attacker: card_object, is_opponent: bool) -> voi
 		return
 	var target: card_object = null
 	if is_opponent:
-		target = main.cpu_ai.cpu_pick_snipe_target(opp_bench, 15)   # OLD ISSUE 320 (3-coin average)
+		target = main.cpu_ai.cpu_pick_snipe_target(opp_bench, 15)
 		if target == null: target = opp_bench[0]
 	else:
 		target = await main.card_ops.prompt_select_card(opp_bench, "TRIPLE BONE", "Choose a Benched Pokemon to damage", "SELECT", false)
 		if main._should_bail(): return
 	if target == null: return
 	var heads = 0
-	var _flips17295: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
+	var _flips17295: Array = await main.flip_coins_batch(3, is_opponent)
 	for i in range(3):
 		if _flips17295[i]: heads += 1
 	if main._should_bail(): return
@@ -17330,14 +16361,12 @@ func execute_ecard2_triple_bone(attacker: card_object, is_opponent: bool) -> voi
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Triple Bone — ", total, " damage")
 
 # ENERGY KICK (Elekid): 20 damage; flip; heads move an Energy from Defending Pokemon to another opponent Pokemon
 func execute_ecard2_energy_kick(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var opp_bench = main.player_bench if is_opponent else main.opponent_bench
-	# OLD ISSUE 320: "(If your opponent has no Benched Pokémon, this attack does nothing.)" — not even damage.
 	if opp_bench.is_empty():
 		await main.show_message("ENERGY KICK DOES NOTHING — THE OPPONENT HAS NO BENCHED POKEMON!")
 		if main._should_bail(): return
@@ -17358,10 +16387,10 @@ func execute_ecard2_energy_kick(attacker: card_object, defender: card_object, is
 			target = main.cpu_ai.cpu_pick_benefit_recipient(opp_bench, "energy", energy)
 		if target == null: target = opp_bench[0]
 		if energy != null:
-			var _emr_17208: Dictionary = main.card_ops.capture_rect(energy, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+			var _emr_17208: Dictionary = main.card_ops.capture_rect(energy, "attached", false)
 			defender.attached_energies.erase(energy)
 			target.attached_energies.append(energy)
-			await main.card_ops.fly_attach(energy, "attached", _emr_17208)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+			await main.card_ops.fly_attach(energy, "attached", _emr_17208)
 			if main._should_bail(): return
 			main.play_energy_attach_sfx()
 			main.display_pokemon(not is_opponent)
@@ -17395,7 +16424,7 @@ func execute_ecard2_destructive_roar(attacker: card_object, is_opponent: bool) -
 	if with_energy.is_empty(): return
 	var target: card_object = null
 	if is_opponent:
-		target = main.cpu_ai.cpu_pick_energy_removal_target(with_energy)   # OLD ISSUE 320: was the first one
+		target = main.cpu_ai.cpu_pick_energy_removal_target(with_energy)
 		if target == null: target = with_energy[0]
 	else:
 		target = await main.card_ops.prompt_select_card(with_energy, "DESTRUCTIVE ROAR", "Choose an opponent Pokemon to discard Energy from", "SELECT", false)
@@ -17409,7 +16438,6 @@ func execute_ecard2_destructive_roar(attacker: card_object, is_opponent: bool) -
 	main.display_active_pokemon_energies(not is_opponent)
 	await main.show_message("HEADS! DISCARDED ENERGY FROM " + target.metadata.get("name","").to_upper() + "!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Destructive Roar")
 
 # DARK IMPACT (Houndoom ecard2-15): defender can't use Poké-Powers until end of its owner's next turn
 func execute_ecard2_dark_impact(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -17422,7 +16450,6 @@ func execute_ecard2_dark_impact(attacker: card_object, defender: card_object, is
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Dark Impact")
 
 # ADDICTIVE POLLEN (Vileplume): flip; heads opponent can't play Supporter cards next turn
 func execute_ecard2_addictive_pollen(attacker: card_object, defender: card_object, is_opponent: bool, base: int = 0) -> void:
@@ -17445,7 +16472,6 @@ func execute_ecard2_addictive_pollen(attacker: card_object, defender: card_objec
 		main.trainer_effects.opponent_supporter_locked = true
 	await main.show_message("HEADS! OPPONENT CAN'T PLAY SUPPORTER CARDS NEXT TURN!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Addictive Pollen")
 
 # MIRACLE TAIL (Ninetales): flip; heads player chooses a Special Condition to apply
 func execute_ecard2_miracle_tail(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -17463,8 +16489,6 @@ func execute_ecard2_miracle_tail(attacker: card_object, defender: card_object, i
 		await main.show_message("TAILS! MIRACLE TAIL HAD NO EFFECT!")
 		if main._should_bail(): return
 		return
-	# OLD ISSUE 320: all 5 Special Conditions offered to the player (only 3 were reachable; the 10 damage was
-	# also missing).
 	var allowed = ["Asleep", "Burned", "Confused", "Paralyzed", "Poisoned"]
 	var chosen_status = await choose_special_condition(is_opponent, "MIRACLE TAIL!", r3_cpu_best_condition(defender, allowed), allowed)
 	if main._should_bail(): return
@@ -17477,11 +16501,11 @@ func execute_ecard2_rush(attacker: card_object, defender: card_object, is_oppone
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips17452: Array = await main.flip_coins_batch(5, is_opponent)   # ISSUE #510: all coins at once
+	var _flips17452: Array = await main.flip_coins_batch(5, is_opponent)
 	for i in range(5):
 		if _flips17452[i]: heads += 1
 	if main._should_bail(): return
-	var total = heads * 10   # OLD ISSUE 374: printed "10 damage times the number of heads" (was 20×)
+	var total = heads * 10
 	await main.show_message(str(heads) + " HEADS — " + str(total) + " DAMAGE!")
 	if main._should_bail(): return
 	if total > 0:
@@ -17493,7 +16517,6 @@ func execute_ecard2_rush(attacker: card_object, defender: card_object, is_oppone
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Rush — ", total, " damage")
 
 # ROB (Sneasel): look at opponent's hand, move all Technical Machine/Pokemon Tool cards there into their deck, shuffle
 func execute_ecard2_rob(attacker: card_object, is_opponent: bool) -> void:
@@ -17511,20 +16534,17 @@ func execute_ecard2_rob(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 		return
 	for c in targets:
-		var _fr1: Dictionary = main.card_ops.capture_rect(c, "hand", not (is_opponent))   # AUDIT 2026-11-17: flight
+		var _fr1: Dictionary = main.card_ops.capture_rect(c, "hand", not (is_opponent))
 		opp_hand.erase(c)
 		c.current_location = "deck"
 		opp_deck.append(c)
-		await main.card_ops.fly_card(c, "hand", "deck", not (is_opponent), -1, _fr1)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(c, "hand", "deck", not (is_opponent), -1, _fr1)
 	opp_deck.shuffle()
 	main.refresh_hand_display(not is_opponent)
 	main.update_deck_icon(not is_opponent)
 	await main.show_message("ROB! " + str(targets.size()) + " CARD(S) SHUFFLED INTO OPPONENT'S DECK!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Rob")
 
-# BURNING SLUDGE (Muk): flip N = own Grass Energy count; if any heads, Poison AND Burn defender
-# AUDIT 2026-11-18 #9: POISON SCENT (Vileplume ecard2-H31): flip; heads Poisoned + Confused, tails Poisoned + Asleep.
 # (The generic text parser only attached Poisoned to heads.)
 func execute_ecard2_poison_scent(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
@@ -17537,7 +16557,6 @@ func execute_ecard2_poison_scent(attacker: card_object, defender: card_object, i
 	main.update_status_icons(defender, not is_opponent)
 	await main.show_message(("HEADS! " if coin else "TAILS! ") + "THE DEFENDING POKEMON IS NOW POISONED AND " + ("CONFUSED!" if coin else "ASLEEP!"))
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Poison Scent")
 
 func execute_ecard2_burning_sludge(attacker: card_object, defender: card_object, is_opponent: bool, base: int = 0) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
@@ -17555,19 +16574,18 @@ func execute_ecard2_burning_sludge(attacker: card_object, defender: card_object,
 	if grass_count > 0:
 		await main.show_message("FLIPPING " + str(grass_count) + " COINS!")
 		if main._should_bail(): return
-		var _flips17529: Array = await main.flip_coins_batch(grass_count, is_opponent)   # ISSUE #510: all coins at once
+		var _flips17529: Array = await main.flip_coins_batch(grass_count, is_opponent)
 		for i in range(grass_count):
 			if _flips17529[i]: heads += 1
 	if heads > 0:
 		main.card_ops.apply_status(defender, "Poisoned", not is_opponent)
-		main.card_ops.apply_status(defender, "Burned", not is_opponent)   # OLD ISSUE 368: set is_burned directly (skipped status immunity)
+		main.card_ops.apply_status(defender, "Burned", not is_opponent)
 		main.update_status_icons(defender, not is_opponent)
 		await main.show_message(str(heads) + " HEADS! DEFENDING POKEMON IS POISONED AND BURNED!")
 		if main._should_bail(): return
 	else:
 		await main.show_message("NO HEADS — NO EFFECT!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Burning Sludge")
 
 # ELECTRIC TACKLE (Lanturn ecard2-21): 20 + 10/Lightning attached; flip; tails self-damage = 10×that count
 func execute_ecard2_electric_tackle(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -17589,13 +16607,12 @@ func execute_ecard2_electric_tackle(attacker: card_object, defender: card_object
 			if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Electric Tackle — ", total, " damage")
 
 # IRON SMASH (Steelix): flip 2; both heads=50+20, one each=50, both tails=nothing
 func execute_ecard2_iron_smash(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var _flips17568: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
+	var _flips17568: Array = await main.flip_coins_batch(2, is_opponent)
 	var c1: bool = _flips17568[0]
 	var c2: bool = _flips17568[1]
 	if main._should_bail(): return
@@ -17615,13 +16632,12 @@ func execute_ecard2_iron_smash(attacker: card_object, defender: card_object, is_
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Iron Smash — ", total, " damage")
 
 # SUPER SLICE (Pinsir): flip 2; if either is tails, does nothing
 func execute_ecard2_super_slice(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var _flips17593: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
+	var _flips17593: Array = await main.flip_coins_batch(2, is_opponent)
 	var c1: bool = _flips17593[0]
 	var c2: bool = _flips17593[1]
 	if main._should_bail(): return
@@ -17635,13 +16651,12 @@ func execute_ecard2_super_slice(attacker: card_object, defender: card_object, is
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Super Slice — ", base_damage, " damage")
 
 # PECK ATTACK (Dodrio): flip 2; 1 head=20, both heads=50, both tails=Confuse
 func execute_ecard2_peck_attack(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var _flips17612: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: both coins at once
+	var _flips17612: Array = await main.flip_coins_batch(2, is_opponent)
 	var c1: bool = _flips17612[0]
 	var c2: bool = _flips17612[1]
 	if main._should_bail(): return
@@ -17665,14 +16680,11 @@ func execute_ecard2_peck_attack(attacker: card_object, defender: card_object, is
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Peck Attack — ", total, " damage")
 
 # EARTH RIFT (Steelix, 2nd printing): damage; flip; tails = can't be used next turn
 func execute_ecard2_earth_rift(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 320: 10 to the Defending Pokémon and 10 to each of the opponent's Benched Pokémon (it did 30 to
-	# the Active and nothing to the Bench).
 	await gym1_hit_active(attacker, defender, is_opponent, 10)
 	if main._should_bail(): return
 	for bp in (main.player_bench if is_opponent else main.opponent_bench).duplicate():
@@ -17696,7 +16708,6 @@ func execute_ecard2_skedaddle(attacker: card_object, is_opponent: bool) -> void:
 		await main.show_message("NO BENCHED POKEMON — SKEDADDLE DOES NOTHING!")
 		if main._should_bail(): return
 		return
-	# OLD ISSUE 320: the printed 20 damage was never dealt.
 	await gym1_hit_active(attacker, main.player_active_pokemon if is_opponent else main.opponent_active_pokemon, is_opponent, 20)
 	if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -17712,33 +16723,33 @@ func execute_ecard2_skedaddle(attacker: card_object, is_opponent: bool) -> void:
 		var pick = main.cpu_ai.pick_best_bench_replacement(bench, main.player_active_pokemon, main.cpu_ai.get_cpu_evaluation())
 		if pick != null: new_active = pick
 	var hand = main.opponent_hand if is_opponent else main.player_hand
-	var sk_rect: Dictionary = main.card_ops.capture_rect(attacker, "play", is_opponent)   # AUDIT 2026-11-17: flight
+	var sk_rect: Dictionary = main.card_ops.capture_rect(attacker, "play", is_opponent)
 	# "Return Aipom and all BASIC Energy cards attached to it to your hand" — anything else is discarded.
 	for e in attacker.attached_energies.duplicate():
 		if gym1_is_basic_energy(e):
 			e.current_location = "hand"
 			hand.append(e)
-			await main.card_ops.fly_card(e, "attached", "hand", is_opponent, -1, sk_rect)   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(e, "attached", "hand", is_opponent, -1, sk_rect)
 		else:
 			main.card_ops.discard_energy_from_pokemon(e, is_opponent)
 	attacker.attached_energies.clear()
 	for ac in attacker.attached_cards.duplicate():
-		main.card_ops.fly_card(ac, "attached", "discard", is_opponent, -1, sk_rect)   # AUDIT 2026-11-17: flight
-		main.card_ops.send_to_discard(ac, is_opponent, false, null, false)   # AUDIT 2026-11-17: flown just above
+		main.card_ops.fly_card(ac, "attached", "discard", is_opponent, -1, sk_rect)
+		main.card_ops.send_to_discard(ac, is_opponent, false, null, false)
 	attacker.attached_cards.clear()
-	var sk_new_rect: Dictionary = main.card_ops.capture_rect(new_active, "play", is_opponent)   # AUDIT 2026-11-17: flight
+	var sk_new_rect: Dictionary = main.card_ops.capture_rect(new_active, "play", is_opponent)
 	bench.erase(new_active)
 	main.clear_all_statuses(attacker, is_opponent)
 	attacker.current_hp = attacker.get_max_hp()
 	attacker.current_location = "hand"
 	hand.append(attacker)
-	main.card_ops.fly_card(attacker, "play", "hand", is_opponent, -1, sk_rect)   # AUDIT 2026-11-17: flight
+	main.card_ops.fly_card(attacker, "play", "hand", is_opponent, -1, sk_rect)
 	new_active.current_location = "active"
 	if is_opponent:
 		main.opponent_active_pokemon = new_active
 	else:
 		main.player_active_pokemon = new_active
-	main.card_ops.fly_card(new_active, "play", "play", is_opponent, -1, sk_new_rect)   # AUDIT 2026-11-17: flight
+	main.card_ops.fly_card(new_active, "play", "play", is_opponent, -1, sk_new_rect)
 	main.refresh_hand_display(is_opponent)
 	main.display_pokemon(is_opponent)
 	main.display_active_pokemon_energies(is_opponent)
@@ -17757,23 +16768,22 @@ func execute_ecard2_growth_spurt(attacker: card_object, is_opponent: bool) -> vo
 		return
 	var chosen: card_object = null
 	if is_opponent:
-		chosen = _r3_cpu_needed_energy(energies, attacker)   # OLD ISSUE 320
+		chosen = _r3_cpu_needed_energy(energies, attacker)
 	else:
 		chosen = await main.card_ops.prompt_select_card(energies, "GROWTH SPURT", "Select an Energy card to attach", "ATTACH", false)
 		if main._should_bail(): return
 	if chosen == null: return
-	var _atr_17528: Dictionary = main.card_ops.capture_rect_any(chosen)   # AUDIT 2026-11-17: flight
+	var _atr_17528: Dictionary = main.card_ops.capture_rect_any(chosen)
 	hand.erase(chosen)
 	chosen.current_location = "active" if attacker.current_location == "active" else "bench"
 	attacker.attached_energies.append(chosen)
-	await main.card_ops.fly_attach(chosen, "hand", _atr_17528)   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_attach(chosen, "hand", _atr_17528)
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	main.refresh_hand_display(is_opponent)
 	main.display_active_pokemon_energies(is_opponent)
 	await main.show_message("ATTACHED " + chosen.metadata.get("name","").to_upper() + " TO " + attacker.metadata.get("name","").to_upper() + "!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Growth Spurt")
 
 # SPORE EVOLUTION (Paras): search deck for a card that evolves from Paras and attach as its evolution
 func execute_ecard2_spore_evolution(attacker: card_object, is_opponent: bool) -> void:
@@ -17796,7 +16806,6 @@ func execute_ecard2_spore_evolution(attacker: card_object, is_opponent: bool) ->
 		deck.shuffle()
 		return
 	var old_name = attacker.metadata.get("name","")
-	# OLD ISSUE 320: the real evolution path (its own copy dropped attached Tools and used printed HP).
 	await r3_evolve_with(attacker, chosen, is_opponent)
 	if main._should_bail(): return
 	deck.shuffle()
@@ -17814,20 +16823,18 @@ func execute_ecard2_mountain_eater(attacker: card_object, is_opponent: bool) -> 
 		var top = opp_deck.pop_front()
 		top.current_location = "discard"
 		opp_discard.append(top)
-		await main.card_ops.fly_card(top, "deck", "discard", not (is_opponent), -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(top, "deck", "discard", not (is_opponent), -1, {})
 		main.update_deck_icon(not is_opponent)
 		main.update_discard_pile_display(not is_opponent)
 	await main.card_ops.heal_pokemon(attacker, 10, is_opponent)
 	if main._should_bail(): return
 	await main.show_message("MOUNTAIN EATER!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Mountain Eater")
 
 # GIGACRUSH (Tyranitar): each player discards the top 3 cards of their deck
 func execute_ecard2_gigacrush(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 320: the printed 60 damage was never dealt.
 	await gym1_hit_active(attacker, main.player_active_pokemon if is_opponent else main.opponent_active_pokemon, is_opponent, 60)
 	if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -17839,12 +16846,11 @@ func execute_ecard2_gigacrush(attacker: card_object, is_opponent: bool) -> void:
 			var top = deck.pop_front()
 			top.current_location = "discard"
 			discard.append(top)
-			await main.card_ops.fly_card(top, "deck", "discard", side, -1, {})   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(top, "deck", "discard", side, -1, {})
 		main.update_deck_icon(side)
 		main.update_discard_pile_display(side)
 	await main.show_message("GIGACRUSH! BOTH PLAYERS DISCARD THE TOP 3 CARDS OF THEIR DECK!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Gigacrush")
 
 # AQUA SONIC (Azumarill): don't apply Resistance (reuses the ecard1 Rock Hurl sentinel trick)
 func execute_ecard2_aqua_sonic(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -17864,7 +16870,6 @@ func execute_ecard2_aqua_sonic(attacker: card_object, defender: card_object, is_
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Aqua Sonic — ", base_damage, " damage (no resistance)")
 
 # LIGHTNING STORM (Zapdos): damage; flip; tails = 2 damage counters (20) on self
 func execute_ecard2_lightning_storm(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -17880,7 +16885,6 @@ func execute_ecard2_lightning_storm(attacker: card_object, defender: card_object
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Lightning Storm — ", base_damage, " damage")
 
 # DUAL BURN (Kingdra ecard2-148): flip 2; for each tails discard 1 Energy attached to self
 func execute_ecard2_dual_burn(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -17889,14 +16893,13 @@ func execute_ecard2_dual_burn(attacker: card_object, defender: card_object, is_o
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
 	var tails = 0
-	var _flips17859: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
+	var _flips17859: Array = await main.flip_coins_batch(2, is_opponent)
 	for i in range(2):
 		if not _flips17859[i]: tails += 1
 	if main._should_bail(): return
 	var discarded = 0
 	for i in range(tails):
 		if attacker.attached_energies.is_empty(): break
-		# OLD ISSUE 320: the player chooses / the CPU keeps the Energy it still needs (was always the first card)
 		await apply_energy_discard_self({"count": 1, "energy_type": "any"}, attacker, is_opponent)
 		if main._should_bail(): return
 		discarded += 1
@@ -17906,7 +16909,6 @@ func execute_ecard2_dual_burn(attacker: card_object, defender: card_object, is_o
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Dual Burn — ", base_damage, " damage")
 
 # ROASTING HEAT (Ninetales): 20 damage, +20 more if the Defending Pokemon is Burned
 func execute_ecard2_roasting_heat(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -17921,13 +16923,11 @@ func execute_ecard2_roasting_heat(attacker: card_object, defender: card_object, 
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Roasting Heat — ", base_damage, " damage")
 
 # ENERGY PUNCH (Tyrogue): damage; flip; heads discard a Special Energy card attached to the Defending Pokemon
 func execute_ecard2_energy_punch(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 320: "If tails, this attack does nothing" — the coin comes first (tails used to still do 10).
 	var coin = await main.flip_coin(false, is_opponent)
 	if main._should_bail(): return
 	if not coin:
@@ -17967,7 +16967,7 @@ func execute_ecard2_stretch_tail(attacker: card_object, is_opponent: bool) -> vo
 		return
 	var target: card_object = null
 	if is_opponent:
-		target = main.cpu_ai.cpu_pick_snipe_target(opp_bench, 10)   # OLD ISSUE 320
+		target = main.cpu_ai.cpu_pick_snipe_target(opp_bench, 10)
 		if target == null: target = opp_bench[0]
 	else:
 		target = await main.card_ops.prompt_select_card(opp_bench, "STRETCH TAIL", "Choose a Benched Pokemon to damage", "SELECT", false)
@@ -17978,7 +16978,6 @@ func execute_ecard2_stretch_tail(attacker: card_object, is_opponent: bool) -> vo
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Stretch Tail")
 
 ######################################################################################################################################################
 ##################################################### ECARD3 (SKYRIDGE) ATTACK EFFECTS ###############################################################
@@ -18028,7 +17027,6 @@ func execute_ecard3_desert_burn(attacker: card_object, defender: card_object, is
 	else:
 		await main.show_message("DESERT BURN HAD NO EFFECT!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Desert Burn")
 
 # STONE CRUSH (Mystery Plate β): 5+ opp prizes → draw 3; 1 opp prize → shuffle up to 2 Defender Energy into opponent's deck
 func execute_ecard3_stone_crush(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -18048,15 +17046,14 @@ func execute_ecard3_stone_crush(attacker: card_object, defender: card_object, is
 			return
 		var opp_deck = main.player_deck if is_opponent else main.opponent_deck
 		var moved = 0
-		# OLD ISSUE 321: the attacker chooses the 2 Energy cards (was the last attached)
-		var sc_picks: Array = await r3_pick_defender_energies(defender, want, is_opponent, "STONE CRUSH: CHOOSE " + str(want) + " ENERGY")   # AUDIT 2026-11-17: all picked on ONE screen (was one prompt per card)
+		var sc_picks: Array = await r3_pick_defender_energies(defender, want, is_opponent, "STONE CRUSH: CHOOSE " + str(want) + " ENERGY")
 		if main._should_bail(): return
 		for e in sc_picks:
-			var _fr1: Dictionary = main.card_ops.capture_rect(e, "attached", not (is_opponent))   # AUDIT 2026-11-17: flight
+			var _fr1: Dictionary = main.card_ops.capture_rect(e, "attached", not (is_opponent))
 			defender.attached_energies.erase(e)
 			e.current_location = "deck"
 			opp_deck.append(e)
-			await main.card_ops.fly_card(e, "attached", "deck", not (is_opponent), -1, _fr1)   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(e, "attached", "deck", not (is_opponent), -1, _fr1)
 			moved += 1
 		opp_deck.shuffle()
 		main.display_active_pokemon_energies(not is_opponent)
@@ -18066,7 +17063,6 @@ func execute_ecard3_stone_crush(attacker: card_object, defender: card_object, is
 	else:
 		await main.show_message("STONE CRUSH HAD NO EFFECT!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Stone Crush")
 
 # RETRO CAVE (Mystery Plate γ): 5+ opp prizes → shuffle hand, draw 6; exactly 2 opp prizes → devolve an opponent Evolved Pokemon
 func execute_ecard3_retro_cave(attacker: card_object, is_opponent: bool) -> void:
@@ -18077,11 +17073,11 @@ func execute_ecard3_retro_cave(attacker: card_object, is_opponent: bool) -> void
 		var hand = main.opponent_hand if is_opponent else main.player_hand
 		var deck = main.opponent_deck if is_opponent else main.player_deck
 		for c in hand.duplicate():
-			var rc_r: Dictionary = main.card_ops.capture_rect(c, "hand", is_opponent)   # AUDIT 2026-11-17: flight
+			var rc_r: Dictionary = main.card_ops.capture_rect(c, "hand", is_opponent)
 			hand.erase(c)
 			c.current_location = "deck"
 			deck.append(c)
-			await main.card_ops.fly_card(c, "hand", "deck", is_opponent, -1, rc_r)   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(c, "hand", "deck", is_opponent, -1, rc_r)
 		deck.shuffle()
 		main.refresh_hand_display(is_opponent)
 		main.update_deck_icon(is_opponent)
@@ -18115,8 +17111,6 @@ func execute_ecard3_retro_cave(attacker: card_object, is_opponent: bool) -> void
 			if target == null: return
 		var opp_deck = main.player_deck if is_opponent else main.opponent_deck
 		var pre_evo = target.attached_pre_evolutions.pop_back()
-		# OLD ISSUE 321: damage counters carry over (HP used to be copied as-is), Tools carry over, and the
-		# devolved Pokémon loses its Special Conditions.
 		var rc_damage = target.get_max_hp() - target.current_hp
 		pre_evo.current_hp = max(0, pre_evo.get_max_hp() - rc_damage)
 		pre_evo.attached_energies = target.attached_energies.duplicate()
@@ -18137,8 +17131,8 @@ func execute_ecard3_retro_cave(attacker: card_object, is_opponent: bool) -> void
 			var idx = opp_bench.find(target)
 			if idx >= 0: opp_bench[idx] = pre_evo
 		target.current_location = "deck"
-		opp_deck.append(target)   # OLD ISSUE 321: the BOTTOM of the deck (index 0 is the top)
-		main.card_ops.fly_card(target, "play", "deck", not is_opponent)   # AUDIT 2026-11-17: flight
+		opp_deck.append(target)
+		main.card_ops.fly_card(target, "play", "deck", not is_opponent)
 		main.display_pokemon(not is_opponent)
 		main.display_active_pokemon_energies(not is_opponent)
 		await main.show_message("RETRO CAVE! " + target.metadata.get("name","").to_upper() + " DEVOLVED INTO " + pre_evo.metadata.get("name","").to_upper() + "!")
@@ -18147,7 +17141,6 @@ func execute_ecard3_retro_cave(attacker: card_object, is_opponent: bool) -> void
 	else:
 		await main.show_message("RETRO CAVE HAD NO EFFECT!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Retro Cave")
 
 # HEALING OASIS (Mystery Plate δ): 5+ opp prizes → search up to 3 basic Energy to hand; exactly 2 opp prizes → heal 1 own Pokemon fully
 func execute_ecard3_healing_oasis(attacker: card_object, is_opponent: bool) -> void:
@@ -18167,7 +17160,7 @@ func execute_ecard3_healing_oasis(attacker: card_object, is_opponent: bool) -> v
 			await main.show_message("HEALING OASIS! NO POKEMON WITH DAMAGE!")
 			if main._should_bail(): return
 			return
-		var target: card_object = main.cpu_ai.cpu_pick_benefit_recipient(damaged, "heal") if is_opponent else damaged[0]   # OLD ISSUE 321
+		var target: card_object = main.cpu_ai.cpu_pick_benefit_recipient(damaged, "heal") if is_opponent else damaged[0]
 		if target == null: target = damaged[0]
 		if not is_opponent and damaged.size() > 1:
 			target = await main.card_ops.prompt_select_card(damaged, "HEALING OASIS", "Select a Pokemon to fully heal", "HEAL", false)
@@ -18180,7 +17173,6 @@ func execute_ecard3_healing_oasis(attacker: card_object, is_opponent: bool) -> v
 	else:
 		await main.show_message("HEALING OASIS HAD NO EFFECT!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Healing Oasis")
 
 # FIRE FORCE (Miracle Sphere α): Fire+Lightning attached → Confuse; Fire+Fighting attached → +10 dmg & heal 3 counters from TM host
 func execute_ecard3_fire_force(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -18207,7 +17199,6 @@ func execute_ecard3_fire_force(attacker: card_object, defender: card_object, is_
 		if main._should_bail(): return
 		await main.show_message("FIRE FORCE! " + attacker.metadata.get("name","").to_upper() + " HEALED 30 HP!")
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Fire Force — ", total, " damage")
 
 # FREEZING FORCE (Miracle Sphere β): Fire+Water attached → +10 dmg & Burn; Water+Psychic attached → shuffle a Defender Energy into opponent's deck
 func execute_ecard3_freezing_force(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -18236,17 +17227,16 @@ func execute_ecard3_freezing_force(attacker: card_object, defender: card_object,
 			e = await main.card_ops.prompt_select_card(defender.attached_energies, "FREEZING FORCE", "Choose an Energy to shuffle into opponent's deck", "SELECT", false)
 			if main._should_bail(): return
 		if e != null:
-			var _fr1: Dictionary = main.card_ops.capture_rect(e, "attached", not (is_opponent))   # AUDIT 2026-11-17: flight
+			var _fr1: Dictionary = main.card_ops.capture_rect(e, "attached", not (is_opponent))
 			defender.attached_energies.erase(e)
 			e.current_location = "deck"
 			opp_deck.append(e)
-			await main.card_ops.fly_card(e, "attached", "deck", not (is_opponent), -1, _fr1)   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(e, "attached", "deck", not (is_opponent), -1, _fr1)
 			opp_deck.shuffle()
 			main.display_active_pokemon_energies(not is_opponent)
 			main.update_deck_icon(not is_opponent)
 			await main.show_message("FREEZING FORCE! ENERGY SHUFFLED INTO OPPONENT'S DECK!")
 			if main._should_bail(): return
-	print("ATTACK EXECUTED: Freezing Force — ", total, " damage")
 
 # THUNDER FORCE (Miracle Sphere γ): Grass+Lightning attached → Asleep+Poisoned; Water+Lightning attached → +10 dmg & 1 counter to each opp bench
 func execute_ecard3_thunder_force(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -18272,13 +17262,12 @@ func execute_ecard3_thunder_force(attacker: card_object, defender: card_object, 
 	if "Water" in own_types and "Lightning" in own_types:
 		var opp_bench = main.player_bench if is_opponent else main.opponent_bench
 		for bp in opp_bench:
-			await gym1_place_counters(bp, 10, not is_opponent)   # OLD ISSUE 321: counters, not damage
+			await gym1_place_counters(bp, 10, not is_opponent)
 		if opp_bench.size() > 0:
 			await main.show_message("THUNDER FORCE! 1 DAMAGE COUNTER TO EACH OF OPPONENT'S BENCHED POKEMON!")
 			if main._should_bail(): return
 		await main.check_all_knockouts()
 		if main._should_bail(): return
-	print("ATTACK EXECUTED: Thunder Force — ", total, " damage")
 
 # DRAGON'S VENGEANCE (Gyarados): 50 damage, or 100 if Gyarados has 7+ damage counters on itself
 func execute_ecard3_dragons_vengeance(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -18292,7 +17281,6 @@ func execute_ecard3_dragons_vengeance(attacker: card_object, defender: card_obje
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Dragon's Vengeance — ", base_damage, " damage")
 
 # BENCH DIFFERENTIAL (Houndoom's Lonely Fang: signed = opp_bench - own_bench; Magneton's Magnetic
 # Wave: signed = own_bench - opp_bench): base + per_diff × max(0, differential)
@@ -18310,7 +17298,6 @@ func execute_ecard3_bench_differential(attacker: card_object, defender: card_obj
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: bench-differential — ", total, " damage")
 
 # ELECTRIC BLAST (Magneton): may discard all Lightning Energy on self; if done, distribute that
 # many damage counters across any number of opponent's Benched Pokemon, player/CPU choice of split
@@ -18327,7 +17314,6 @@ func execute_ecard3_electric_blast(attacker: card_object, is_opponent: bool) -> 
 		return
 	var do_it := false
 	if is_opponent:
-		# OLD ISSUE 321: only when the counters Knock Out a Benched Pokémon (it always discarded every Lightning).
 		for bp in opp_bench:
 			if bp.current_hp <= lightning.size() * 10:
 				do_it = true
@@ -18366,7 +17352,6 @@ func execute_ecard3_electric_blast(attacker: card_object, is_opponent: bool) -> 
 func execute_ecard3_energy_splash(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 321: the printed 70 damage was never dealt.
 	await gym1_hit_active(attacker, main.player_active_pokemon if is_opponent else main.opponent_active_pokemon, is_opponent, 70)
 	if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -18389,7 +17374,7 @@ func execute_ecard3_energy_splash(attacker: card_object, is_opponent: bool) -> v
 		var e: card_object = pool[0]
 		var target: card_object = bench[0]
 		if is_opponent:
-			target = main.cpu_ai.cpu_pick_benefit_recipient(bench, "energy", e)   # OLD ISSUE 321
+			target = main.cpu_ai.cpu_pick_benefit_recipient(bench, "energy", e)
 			if target == null: target = bench[0]
 		if not is_opponent:
 			if i >= player_picks.size(): break
@@ -18398,24 +17383,23 @@ func execute_ecard3_energy_splash(attacker: card_object, is_opponent: bool) -> v
 				target = await main.card_ops.prompt_select_card(bench, "ENERGY SPLASH", "Move " + e.metadata.get("name","").to_upper() + " to which Benched Pokemon?", "MOVE", false)
 				if main._should_bail(): return
 				if target == null: break
-		var _emr_18213: Dictionary = main.card_ops.capture_rect(e, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+		var _emr_18213: Dictionary = main.card_ops.capture_rect(e, "attached", false)
 		attacker.attached_energies.erase(e)
 		target.attached_energies.append(e)
-		await main.card_ops.fly_attach(e, "attached", _emr_18213)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+		await main.card_ops.fly_attach(e, "attached", _emr_18213)
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 	main.display_active_pokemon_energies(is_opponent)
 	main.display_pokemon(is_opponent)
 	await main.show_message("ENERGY SPLASH! MOVED WATER ENERGY TO YOUR BENCH!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Energy Splash")
 
 # HEALING DUST (Venomoth): flip 2; for each heads remove 1 damage counter from EACH of your own Pokemon
 func execute_ecard3_healing_dust(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips18384: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
+	var _flips18384: Array = await main.flip_coins_batch(2, is_opponent)
 	for i in range(2):
 		if _flips18384[i]: heads += 1
 	if main._should_bail(): return
@@ -18432,7 +17416,6 @@ func execute_ecard3_healing_dust(attacker: card_object, is_opponent: bool) -> vo
 	main.display_pokemon(is_opponent)
 	await main.show_message(str(heads) + " HEADS! HEALED " + str(heal) + " HP FROM EACH OF YOUR POKEMON!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Healing Dust")
 
 # EARTH BOMB (Golem): 20 self-damage + 50 to Defender + 10 to EVERY Benched Pokemon (both sides)
 func execute_ecard3_earth_bomb(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -18445,12 +17428,10 @@ func execute_ecard3_earth_bomb(attacker: card_object, defender: card_object, is_
 	if main._should_bail(): return
 	await main.show_message("EARTH BOMB! 10 DAMAGE TO EVERY BENCHED POKEMON!")
 	if main._should_bail(): return
-	# ISSUE #39: staggered "Mexican wave" across both benches.
 	await main.card_ops.apply_bench_damage_wave(main.player_bench.duplicate() + main.opponent_bench.duplicate(), 10)
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Earth Bomb")
 
 # ── Small shared helpers for ecard3 ──────────────────────────────────────────────
 
@@ -18474,10 +17455,6 @@ func build_field_pokemon_array_ecard3(is_opponent: bool) -> Array:
 ######################################################################################################################################################
 #
 # The ex-series is worded for the real card game's Double Battles (2 Active Pokemon per side).
-# This engine is single-battle only, so "each Defending Pokemon" / "each of your Active Pokemon"
-# effects below iterate main.card_ops.get_defending_pokemon() / get_active_pokemon() /
-# get_all_pokemon_in_play() — all three return single-element (or bench-sized) arrays today, but a
-# future Double Battle mode only needs those three helpers to change, not this effect code.
 
 func _register_ex1_attacks() -> void:
 	_attack_dispatch["retaliate"]          = func(atk, a, d, opp): var dmg = await execute_ex1_retaliate(a, d, opp);                          await _attack_finish(true, dmg, atk, a.metadata.get("types",["Colorless"]), opp)
@@ -18533,7 +17510,6 @@ func _register_ex1_attacks() -> void:
 		await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 
 # RETALIATE (Aggron): flip a coin; if heads, 10 damage times the number of damage counters on self.
-# Returns the damage dealt so the dispatch entry can log it via _attack_finish.
 func execute_ex1_retaliate(attacker: card_object, defender: card_object, is_opponent: bool) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
@@ -18552,7 +17528,6 @@ func execute_ex1_retaliate(attacker: card_object, defender: card_object, is_oppo
 		if main._should_bail(): return dmg
 	await main.check_all_knockouts()
 	if main._should_bail(): return dmg
-	print("ATTACK EXECUTED: Retaliate — ", dmg, " damage")
 	return dmg
 
 # SUPER SLAP PUSH (Slowking): 20 damage to each Defending Pokemon (1 in single battles).
@@ -18564,7 +17539,6 @@ func execute_ex1_super_slap_push(attacker: card_object, is_opponent: bool) -> vo
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Super Slap Push")
 
 # FIRE STREAM (Blaziken): base damage; discard a Fire Energy from self, and if you do, 10 damage
 # to each of the opponent's Benched Pokemon (no W/R on bench).
@@ -18575,7 +17549,7 @@ func execute_ex1_fire_stream(attacker: card_object, defender: card_object, is_op
 	if main._should_bail(): return
 	var fire_energies = attacker.attached_energies.filter(func(e): return "Fire" in main.get_energy_provided_by_card(e))
 	if not fire_energies.is_empty():
-		var fs_e = await r4_pick_own_energy(attacker, fire_energies, is_opponent, "FIRE STREAM: DISCARD A FIRE ENERGY")   # OLD ISSUE 324
+		var fs_e = await r4_pick_own_energy(attacker, fire_energies, is_opponent, "FIRE STREAM: DISCARD A FIRE ENERGY")
 		if main._should_bail(): return
 		await main.card_ops.remove_one_energy(attacker, is_opponent, is_opponent, fs_e)
 		if main._should_bail(): return
@@ -18586,7 +17560,6 @@ func execute_ex1_fire_stream(attacker: card_object, defender: card_object, is_op
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Fire Stream")
 
 # LAVA BURN (Camerupt): base damage to the Defending Pokemon; choose 1 opponent Benched Pokemon
 # and hit it for 10 (no W/R).
@@ -18606,14 +17579,13 @@ func execute_ex1_lava_burn(attacker: card_object, defender: card_object, is_oppo
 			if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Lava Burn")
 
 # FIRE SPIN (Camerupt): discard 2 basic Energy attached to self, or this attack does nothing.
 func execute_ex1_fire_spin(attacker: card_object, defender: card_object, is_opponent: bool, basic_only: bool = true, base: int = 100) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 295/#297: base1-4 Charizard discards ANY 2 Energy cards (ex1 = 2 basic Energy). The player
-	# now chooses which (was always the first two attached); the CPU gives up its least valuable.
+	# The player now chooses which (was always the first two attached); the CPU gives up its least
+	# valuable.
 	var pool = attacker.attached_energies.filter(func(e): return gym1_is_basic_energy(e)) if basic_only else attacker.attached_energies.duplicate()
 	if pool.size() < 2:
 		await main.show_message("NOT ENOUGH ENERGY — FIRE SPIN DID NOTHING!")
@@ -18648,7 +17620,6 @@ func execute_ex1_fire_spin(attacker: card_object, defender: card_object, is_oppo
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Fire Spin")
 
 # MAX ENERGY SOURCE (Delcatty): 10 damage times the total Energy attached across all of your
 # Active Pokemon (1 Active in single battles — sums to just this Pokemon's attached Energy).
@@ -18657,7 +17628,7 @@ func execute_ex1_max_energy_source(attacker: card_object, defender: card_object,
 	if await handle_attack_blind(attacker, is_opponent): return
 	var total_energy = 0
 	for p in main.card_ops.get_active_pokemon(is_opponent):
-		total_energy += r4_energy_amount(p)   # AUDIT 2026-11-18 #69: amount of Energy, not cards
+		total_energy += r4_energy_amount(p)
 	var dmg = 10 * total_energy
 	await main.show_message(str(total_energy) + " ENERGY ATTACHED — " + str(dmg) + " DAMAGE!")
 	if main._should_bail(): return
@@ -18666,13 +17637,12 @@ func execute_ex1_max_energy_source(attacker: card_object, defender: card_object,
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Max Energy Source — ", dmg, " damage")
 
 # ENERGY BURST (Gardevoir): 10 damage times the total Energy attached to Gardevoir + the Defending Pokemon.
 func execute_ex1_energy_burst(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var total_energy = r4_energy_amount(attacker) + (r4_energy_amount(defender) if defender != null else 0)   # AUDIT 2026-11-18 #70
+	var total_energy = r4_energy_amount(attacker) + (r4_energy_amount(defender) if defender != null else 0)
 	var dmg = 10 * total_energy
 	await main.show_message(str(total_energy) + " TOTAL ENERGY — " + str(dmg) + " DAMAGE!")
 	if main._should_bail(): return
@@ -18681,7 +17651,6 @@ func execute_ex1_energy_burst(attacker: card_object, defender: card_object, is_o
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Energy Burst — ", dmg, " damage")
 
 # MEGA THROW (Slugma line): base 40, +40 more if the Defending Pokemon is a Pokemon-ex.
 func execute_ex1_mega_throw(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
@@ -18694,10 +17663,8 @@ func execute_ex1_mega_throw(attacker: card_object, defender: card_object, is_opp
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Mega Throw — ", dmg, " damage")
 
 # Shared: flip a coin; heads = discard 1 random card from the opponent's hand without looking.
-# Used by Shakedown (with base damage) and Knock Off (no damage). base_damage <= 0 means no hit.
 func execute_ex1_random_hand_discard(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, apply_damage_first: bool, label: String) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -18716,22 +17683,20 @@ func execute_ex1_random_hand_discard(attacker: card_object, defender: card_objec
 			await main.show_message("HEADS! BUT THE OPPONENT HAS NO CARDS IN HAND!")
 			if main._should_bail(): return
 		else:
-			# OLD ISSUE 364: "choose 1 card ... without looking" — the attacker makes a blind pick (was randi for both sides).
 			var picked = await _pick_blind_from_hand(opp_hand, is_opponent, label)
 			if main._should_bail(): return
 			if picked == null: picked = opp_hand[0]
-			var _fr1: Dictionary = main.card_ops.capture_rect(picked, "hand", not (is_opponent))   # AUDIT 2026-11-17: flight
+			var _fr1: Dictionary = main.card_ops.capture_rect(picked, "hand", not (is_opponent))
 			opp_hand.erase(picked)
 			picked.current_location = "discard"
 			opp_discard.append(picked)
-			await main.card_ops.fly_card(picked, "hand", "discard", not (is_opponent), -1, _fr1)   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(picked, "hand", "discard", not (is_opponent), -1, _fr1)
 			main.refresh_hand_display(!is_opponent)
 			main.update_discard_pile_display(!is_opponent)
 			await main.show_message(label + "! DISCARDED " + picked.metadata.get("name","").to_upper() + " FROM THE OPPONENT'S HAND!")
 			if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: ", label)
 
 # LIZARD POISON (Sceptile): status tiers based on Energy attached to self —
 # 1 Energy = Asleep, 2 = Poisoned, 3 = Asleep+Poisoned, 4+ = Asleep+Burned+Poisoned.
@@ -18740,7 +17705,7 @@ func execute_ex1_lizard_poison(attacker: card_object, defender: card_object, is_
 	if await handle_attack_blind(attacker, is_opponent): return
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
-	# OLD ISSUE 324: 2 Energy is Poisoned ONLY — Asleep used to be applied at every tier. Amount of Energy, not cards.
+	# Amount of Energy, not cards.
 	var energy_count = r4_energy_amount(attacker)
 	var lp_status: Array = []
 	match energy_count:
@@ -18757,7 +17722,6 @@ func execute_ex1_lizard_poison(attacker: card_object, defender: card_object, is_
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Lizard Poison — ", energy_count, " energy")
 
 # CRITICAL MOVE (Slaking): discard a basic Energy from self or this attack does nothing; self
 # can't attack during your next turn (mirrors the existing Rush precedent: disable every current
@@ -18770,7 +17734,6 @@ func execute_ex1_critical_move(attacker: card_object, defender: card_object, is_
 		await main.show_message("NO BASIC ENERGY TO DISCARD — CRITICAL MOVE DID NOTHING!")
 		if main._should_bail(): return
 		return
-	# OLD ISSUE 324: the owner chooses which basic Energy (was always the first attached).
 	var cm_e = await r4_pick_own_energy(attacker, basics, is_opponent, "CRITICAL MOVE: DISCARD A BASIC ENERGY")
 	if main._should_bail(): return
 	await main.card_ops.remove_one_energy(attacker, is_opponent, is_opponent, cm_e)
@@ -18783,7 +17746,6 @@ func execute_ex1_critical_move(attacker: card_object, defender: card_object, is_
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Critical Move")
 
 # INVISIBLE HAND (Kirlia): if any of the opponent's Active Pokemon are Evolved, search deck for
 # any 1 card to hand.
@@ -18802,10 +17764,9 @@ func execute_ex1_invisible_hand(attacker: card_object, is_opponent: bool) -> voi
 	if main._should_bail(): return
 	await main.show_message("INVISIBLE HAND! ADDED " + str(found.size()) + " CARD(S) TO HAND!" if found.size() > 0 else "NO CARDS IN DECK!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Invisible Hand")
 
 # REPULSION (Kirlia): flip a coin; heads = return the Defending Pokemon and its attachments to
-# the opponent's hand. Does nothing if the opponent has no Bench (per card text).
+# the opponent's hand.
 func execute_ex1_repulsion(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -18820,7 +17781,6 @@ func execute_ex1_repulsion(attacker: card_object, defender: card_object, is_oppo
 		await main.show_message("HEADS! BUT THE OPPONENT HAS NO BENCHED POKEMON!")
 		if main._should_bail(): return
 		return
-	# AUDIT 2026-11-18 #68: effect shields / invincibility stop the bounce.
 	if defender == null or is_protected_from_effects(defender) or main.check_defender_invincible(defender, not is_opponent):
 		await main.show_message("REPULSION HAD NO EFFECT!")
 		return
@@ -18829,17 +17789,12 @@ func execute_ex1_repulsion(attacker: card_object, defender: card_object, is_oppo
 	gym1_return_pokemon_to_hand(defender, !is_opponent)
 	await main.handle_post_knockout(!is_opponent)
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Repulsion")
 
 # STOCKPILE (Pelipper): sets a one-shot boost consumed by the next Spit Up or Swallow use.
-# Simplification: the real card boosts "during your next turn" (any number of attacks); this
-# engine allows exactly one attack per turn in practice, so consuming on first use is equivalent
-# for all normal play — documented rather than tracking exact turn boundaries.
 func execute_ex1_stockpile(attacker: card_object) -> void:
 	attacker.set_effect("ex1_stockpile", "until_leaves_play")
-	attacker.boost_set_turn = main.turn_number   # OLD ISSUE 324: lapses after your next turn (used to last forever)
+	attacker.boost_set_turn = main.turn_number
 	main.show_message(attacker.metadata.get("name","").to_upper() + " IS STOCKPILING! NEXT SPIT UP/SWALLOW IS BOOSTED!")
-	print("ATTACK EXECUTED: Stockpile")
 
 # SPIT UP (Pelipper): 30 base, or 70 if Stockpile is active (consumes it).
 func execute_ex1_spit_up(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -18853,7 +17808,6 @@ func execute_ex1_spit_up(attacker: card_object, defender: card_object, is_oppone
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Spit Up — ", dmg, " damage")
 
 # SWALLOW (Pelipper): 20 base (60 if Stockpile is active, consumes it); heals self by the damage dealt.
 func execute_ex1_swallow(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
@@ -18872,10 +17826,9 @@ func execute_ex1_swallow(attacker: card_object, defender: card_object, is_oppone
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Swallow — ", dmg, " damage, healed ", actual_dealt)
 
 # WATER ARROW (Wailord / Swampert): choose any 1 of the opponent's Pokemon (Active or Benched)
-# and hit it for 20. Weakness/Resistance applies only if the target is their Active.
+# and hit it for 20.
 func execute_ex1_water_arrow(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int = 20) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -18898,7 +17851,6 @@ func execute_ex1_water_arrow(attacker: card_object, defender: card_object, is_op
 		await main.card_ops.apply_bench_damage(target, base_damage, not is_opponent)
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Water Arrow")
 
 # FAST STREAM (Wailord): 30 damage; in Double Battles, moves 1 Energy from the Defending Pokemon
 # to the other Defending Pokemon (ignored if the opponent has only 1 Defending Pokemon — always
@@ -18917,10 +17869,8 @@ func execute_ex1_fast_stream(attacker: card_object, defender: card_object, is_op
 		main.display_active_pokemon_energies(not is_opponent)
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Fast Stream")
 
 # DARK SLASH (Sharpedo): may discard a Darkness Energy from self for +30 damage (base 40).
-# Returns the final damage dealt so the dispatch entry can log it.
 func execute_ex1_dark_slash(attacker: card_object, defender: card_object, is_opponent: bool) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
@@ -18933,7 +17883,6 @@ func execute_ex1_dark_slash(attacker: card_object, defender: card_object, is_opp
 			do_it = await main.trainer_effects.gym1_prompt_yes_no(attacker, "DARK SLASH", "Discard a Darkness Energy attached to Sharpedo for +30 damage?", "DISCARD", "SKIP")
 			if main._should_bail(): return dmg
 		else:
-			# OLD ISSUE 324: the CPU used to discard every time — now only for a KO or a spare Energy.
 			ds_e = await r4_pick_own_energy(attacker, darkness_energies, true, "")
 			do_it = r4_cpu_spend_energy(attacker, ds_e, r4_would_ko(attacker, defender, dmg + 30) and not r4_would_ko(attacker, defender, dmg))
 		if do_it:
@@ -18949,11 +17898,9 @@ func execute_ex1_dark_slash(attacker: card_object, defender: card_object, is_opp
 	if main._should_bail(): return dmg
 	await main.check_all_knockouts()
 	if main._should_bail(): return dmg
-	print("ATTACK EXECUTED: Dark Slash — ", dmg, " damage")
 	return dmg
 
 # BATTLE BLAST (Breloom): 40 damage, +10 more for each Fighting Energy attached to self.
-# Returns the final damage dealt so the dispatch entry can log it.
 func execute_ex1_battle_blast(attacker: card_object, defender: card_object, is_opponent: bool) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
@@ -18966,17 +17913,15 @@ func execute_ex1_battle_blast(attacker: card_object, defender: card_object, is_o
 	if main._should_bail(): return dmg
 	await main.check_all_knockouts()
 	if main._should_bail(): return dmg
-	print("ATTACK EXECUTED: Battle Blast — ", dmg, " damage")
 	return dmg
 
 # Shared: flip 2 coins, +per_head bonus damage for EACH heads (0/1/2 heads all valid — unlike
-# execute_double_coin_bonus, which only rewards both-heads). Used by Slap Down and One-Two Strike.
-# Returns the final damage dealt so dispatch entries can log it.
+# execute_double_coin_bonus, which only rewards both-heads).
 func execute_ex1_per_head_bonus(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, per_head: int) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
 	var heads = 0
-	var _flips18944: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
+	var _flips18944: Array = await main.flip_coins_batch(2, is_opponent)
 	for i in range(2):
 		if _flips18944[i]: heads += 1
 	if main._should_bail(): return 0
@@ -18987,22 +17932,20 @@ func execute_ex1_per_head_bonus(attacker: card_object, defender: card_object, is
 	if main._should_bail(): return dmg
 	await main.check_all_knockouts()
 	if main._should_bail(): return dmg
-	print("ATTACK EXECUTED: Per-head bonus attack — ", dmg, " damage")
 	return dmg
 
 # LINK BLAST (Ralts): base 40, but only 10 if Ralts and the Defending Pokemon have a different
-# amount of Energy attached. Returns the final damage dealt so the dispatch entry can log it.
+# amount of Energy attached.
 func execute_ex1_link_blast(attacker: card_object, defender: card_object, is_opponent: bool, base_dmg: int = 40, reduced_dmg: int = 10) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
 	var dmg = base_dmg
-	if r4_energy_amount(attacker) != r4_energy_amount(defender):   # AUDIT 2026-11-18 #158: amount of Energy, not cards
+	if r4_energy_amount(attacker) != r4_energy_amount(defender):
 		dmg = reduced_dmg
 	await gym1_hit_active(attacker, defender, is_opponent, dmg)
 	if main._should_bail(): return dmg
 	await main.check_all_knockouts()
 	if main._should_bail(): return dmg
-	print("ATTACK EXECUTED: Link Blast — ", dmg, " damage")
 	return dmg
 
 # PLUS ENERGY (Kirlia): attach a basic Energy from hand to 1 of your Pokemon (Active or Benched).
@@ -19024,20 +17967,19 @@ func execute_ex1_plus_energy(attacker: card_object, is_opponent: bool) -> void:
 	var target = targets[0] if targets.size() == 1 else await main.card_ops.choose_card(targets, is_opponent, "PLUS ENERGY", "Choose a Pokemon to attach it to", "ATTACH", false, target_rank_fn)
 	if main._should_bail(): return
 	if target == null: return
-	var _atr_18777: Dictionary = main.card_ops.capture_rect_any(chosen_energy)   # AUDIT 2026-11-17: flight
+	var _atr_18777: Dictionary = main.card_ops.capture_rect_any(chosen_energy)
 	hand.erase(chosen_energy)
 	chosen_energy.current_location = "attached"
 	target.attached_energies.append(chosen_energy)
-	await main.card_ops.fly_attach(chosen_energy, "hand", _atr_18777)   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_attach(chosen_energy, "hand", _atr_18777)
 	if main._should_bail(): return
-	main.powers_and_bodies.on_effect_attach_from_hand(target, chosen_energy, is_opponent)   # AUDIT 2026-11-18 #157
+	main.powers_and_bodies.on_effect_attach_from_hand(target, chosen_energy, is_opponent)
 	main.play_energy_attach_sfx()
 	main.refresh_hand_display(is_opponent)
 	main.display_active_pokemon_energies(is_opponent)
 	main.display_pokemon(is_opponent)
 	await main.show_message("PLUS ENERGY: ATTACHED " + chosen_energy.metadata.get("name","").to_upper() + "!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Plus Energy")
 
 # SEEK OUT (Delcatty line): search deck for up to 2 cards (any) to hand.
 func execute_ex1_seek_out(is_opponent: bool) -> void:
@@ -19045,13 +17987,9 @@ func execute_ex1_seek_out(is_opponent: bool) -> void:
 	if main._should_bail(): return
 	await main.show_message("SEEK OUT! ADDED " + str(found.size()) + " CARD(S) TO HAND!" if found.size() > 0 else "NO CARDS IN DECK!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Seek Out — found ", found.size())
 
 # SIGNS OF EVOLUTION (Cascoon/Silcoon): search deck for Silcoon/Beautifly or Cascoon/Dustox cards.
-# Simplified pair rule: filters by name across all 4 and allows up to 2 (a matching pair),
-# rather than enforcing "same pair only" — documented simplification.
 func execute_ex1_signs_of_evolution(is_opponent: bool) -> void:
-	# OLD ISSUE 324: one PAIR only — Silcoon + Beautifly OR Cascoon + Dustox (any 2 of the 4 used to be allowed).
 	var deck = main.opponent_deck if is_opponent else main.player_deck
 	var lines := [["Silcoon", "Beautifly"], ["Cascoon", "Dustox"]]
 	var have := [0, 0]
@@ -19084,7 +18022,6 @@ func execute_ex1_signs_of_evolution(is_opponent: bool) -> void:
 		found.append_array(got)
 	await main.show_message("SIGNS OF EVOLUTION! ADDED " + str(found.size()) + " CARD(S) TO HAND!" if found.size() > 0 else "NO MATCHING CARDS IN DECK!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Signs of Evolution — found ", found.size())
 
 # TREMBLER (Cacnea): flip a coin; heads = 10 damage to each Defending Pokemon AND each Defending
 # Pokemon is now Paralyzed (1 Defending Pokemon in single battles).
@@ -19105,7 +18042,6 @@ func execute_ex1_trembler(attacker: card_object, is_opponent: bool) -> void:
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Trembler")
 
 # ENERGY CALL (Delcatty line): base damage; attach 1 Energy from the discard pile to your Active
 # Pokemon (uses get_active_pokemon() — 1 target today; a future Double Battle owner would choose
@@ -19123,13 +18059,13 @@ func execute_ex1_energy_call(attacker: card_object, defender: card_object, is_op
 		if main._should_bail(): return
 		if target != null:
 			var chosen = await main.card_ops.choose_card(energies, is_opponent, "ENERGY CALL", "Choose an Energy card from the discard pile", "ATTACH", false,
-				func(c): return main.cpu_ai.cpu_rank_benefit_recipient(target, "energy", c) + main.cpu_ai.cpu_energy_need_value(c))   # OLD ISSUE 324: CPU took the first
+				func(c): return main.cpu_ai.cpu_rank_benefit_recipient(target, "energy", c) + main.cpu_ai.cpu_energy_need_value(c))
 			if main._should_bail(): return
 			if chosen != null:
 				discard_pile.erase(chosen)
 				chosen.current_location = "attached"
 				target.attached_energies.append(chosen)
-				await main.card_ops.fly_attach(chosen, "discard", {})   # AUDIT 2026-11-17: flight
+				await main.card_ops.fly_attach(chosen, "discard", {})
 				if main._should_bail(): return
 				main.play_energy_attach_sfx()
 				main.display_active_pokemon_energies(is_opponent)
@@ -19138,7 +18074,6 @@ func execute_ex1_energy_call(attacker: card_object, defender: card_object, is_op
 				if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Energy Call")
 
 # PARALLEL GAIN (Beautifly): base damage; remove 1 damage counter from each of your Pokemon
 # (including the attacker) — iterates get_all_pokemon_in_play().
@@ -19152,10 +18087,9 @@ func execute_ex1_parallel_gain(attacker: card_object, defender: card_object, is_
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Parallel Gain")
 
 # HEALING EGG (Chansey ex): remove 2 damage counters (1 if only 1) from each of your OTHER
-# Pokemon — excludes the attacker itself, per card text. Iterates get_all_pokemon_in_play().
+# Pokemon — excludes the attacker itself, per card text.
 func execute_ex1_healing_egg(attacker: card_object, is_opponent: bool) -> void:
 	for p in main.card_ops.get_all_pokemon_in_play(is_opponent):
 		if p == attacker:
@@ -19165,11 +18099,9 @@ func execute_ex1_healing_egg(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 	await main.show_message("HEALING EGG! HEALED YOUR OTHER POKEMON!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Healing Egg")
 
 # SLACK OFF (Slakoth): remove all damage counters from self; self can't attack during your next
-# turn. Dispatched explicitly (not left to the generic parser) because the generic "attack_block"
-# branch always targets the Defending Pokemon — it would misfire on this self-targeted text.
+# turn.
 func execute_ex1_slack_off(attacker: card_object, is_opponent: bool) -> void:
 	await main.card_ops.heal_pokemon(attacker, attacker.get_max_hp(), is_opponent)
 	if main._should_bail(): return
@@ -19177,10 +18109,8 @@ func execute_ex1_slack_off(attacker: card_object, is_opponent: bool) -> void:
 		attacker.disable_attack(atk_name.get("name",""), "skip_one_turn")
 	await main.show_message(attacker.metadata.get("name","").to_upper() + " CAN'T ATTACK NEXT TURN!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Slack Off")
 
 # REST (Wailmer): remove all Special Conditions + heal 40 (4 counters); self becomes Asleep.
-# OLD ISSUE 324: the counter count is read from the card — ex4 Spoink 3, ex12 Snorlax 5, ex7 "all" (was always 4).
 func execute_ex1_rest(attacker: card_object, is_opponent: bool, heal: int = 40) -> void:
 	main.card_ops.clear_statuses(attacker, is_opponent)
 	await main.card_ops.heal_pokemon(attacker, (attacker.get_max_hp() if heal < 0 else heal), is_opponent)
@@ -19188,7 +18118,6 @@ func execute_ex1_rest(attacker: card_object, is_opponent: bool, heal: int = 40) 
 	main.card_ops.apply_status(attacker, "Asleep", is_opponent)
 	await main.show_message(attacker.metadata.get("name","").to_upper() + " IS RESTING! CONDITIONS CURED, HEALED, NOW ASLEEP!")
 	if main._should_bail(): return
-	print("ATTACK EXECUTED: Rest")
 
 ######################################################################################################################################################
 ############################################################ EX2 (SANDSTORM) ATTACKS #################################################################
@@ -19217,7 +18146,7 @@ func _register_ex2_attacks() -> void:
 	_attack_dispatch["time spiral"]        = func(atk, a, d, opp): await execute_ex2_time_spiral(a, opp);                                        await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["sniff out"]          = func(atk, a, d, opp): await execute_ex2_sniff_out(a, opp);                                          await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["alluring smile"]     = func(atk, a, d, opp): await execute_ex2_alluring_smile(a, opp);                                     await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
-	_attack_dispatch["lazy punch"]         = func(atk, a, d, opp):   # AUDIT 2026-11-18 #12: the printed 10 lands
+	_attack_dispatch["lazy punch"]         = func(atk, a, d, opp):
 		var b := parse_attack_base_damage(atk)
 		await execute_ex2_lazy_punch(a, opp, d, b); await _attack_finish(b > 0, b, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["super deep dive"]    = func(atk, a, d, opp): await execute_ex2_super_deep_dive(a, opp);                                    await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
@@ -19276,7 +18205,6 @@ func execute_ex2_cosmic_draw(attacker: card_object, is_opponent: bool) -> void:
 func execute_ex2_lure_poison(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 324: "you MAY switch" — was a mandatory switch.
 	await r4_optional_gust(attacker, defender, is_opponent, "LURE POISON", 0)
 	if main._should_bail(): return
 	for dp in main.card_ops.get_defending_pokemon(is_opponent):
@@ -19293,7 +18221,7 @@ func execute_ex2_judgement(attacker: card_object, defender: card_object, is_oppo
 		if await main.flip_coin(false, is_opponent):
 			heads += 1
 		if main._should_bail(): return
-	if heads == 2 and defender != null and is_protected_from_effects(defender):   # AUDIT 2026-11-18 #71
+	if heads == 2 and defender != null and is_protected_from_effects(defender):
 		await main.show_message("BOTH HEADS! BUT " + defender.metadata.get("name","").to_upper() + " IS PROTECTED!")
 	elif heads == 2 and defender != null:
 		defender.current_hp = 0
@@ -19306,12 +18234,10 @@ func execute_ex2_judgement(attacker: card_object, defender: card_object, is_oppo
 	if main._should_bail(): return
 
 # RANDOM CURSE (Dusclops): put a total of 5 damage counters on the Defending Pokemon(s).
-# Single battle = 5 counters (50) on the lone Defending Pokemon.
 func execute_ex2_random_curse(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	for dp in main.card_ops.get_defending_pokemon(is_opponent):
-		# AUDIT 2026-11-18 #72: every effect shield stops it, and counters are not damage (no on-damage Bodies).
 		if is_protected_from_effects(dp):
 			continue
 		await gym1_place_counters(dp, 50, not is_opponent)
@@ -19345,7 +18271,7 @@ func execute_ex2_scam(attacker: card_object, is_opponent: bool) -> void:
 	target_deck.append(chosen)
 	target_deck.shuffle()
 	main.refresh_hand_display(not is_opponent)
-	await main.card_ops.fly_card(chosen, "hand", "deck", not is_opponent, -1, scam_rect)   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_card(chosen, "hand", "deck", not is_opponent, -1, scam_rect)
 	if main._should_bail(): return
 	main.update_deck_icon(not is_opponent)
 	await main.card_ops.draw_n(not is_opponent, 1)
@@ -19357,7 +18283,6 @@ func execute_ex2_scam(attacker: card_object, is_opponent: bool) -> void:
 func execute_ex2_metal_hook(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 324: the switch is optional and the 20 is done either way (no Bench used to mean no damage at all).
 	await r4_optional_gust(attacker, defender, is_opponent, "METAL HOOK", 20)
 	if main._should_bail(): return
 	for dp in main.card_ops.get_defending_pokemon(is_opponent):
@@ -19367,8 +18292,6 @@ func execute_ex2_metal_hook(attacker: card_object, defender: card_object, is_opp
 	if main._should_bail(): return
 
 # SUPERNATURAL (Sableye): use the effect of a Supporter in the opponent's hand as this attack.
-# Simplification: the chosen Supporter's effect resolves for the attacker's side; the card stays
-# in the opponent's hand.
 func execute_ex2_supernatural(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -19380,7 +18303,7 @@ func execute_ex2_supernatural(attacker: card_object, is_opponent: bool) -> void:
 		await main.show_message("SUPERNATURAL! NO SUPPORTER CARDS TO COPY!")
 		if main._should_bail(): return
 		return
-	var chosen = await main.card_ops.choose_card(supporters, is_opponent, "SUPERNATURAL", "You may use 1 Supporter's effect (cancel = don't)", "USE", true)   # OLD ISSUE 367: "you MAY"
+	var chosen = await main.card_ops.choose_card(supporters, is_opponent, "SUPERNATURAL", "You may use 1 Supporter's effect (cancel = don't)", "USE", true)
 	if main._should_bail(): return
 	if chosen == null:
 		return
@@ -19410,8 +18333,8 @@ func execute_ex2_discard_for_status(attacker: card_object, defender: card_object
 		do_it = await main.trainer_effects.gym1_prompt_yes_no(attacker, "DISCARD ENERGY?", "Discard a " + energy_type + " Energy to make the Defending Pokemon " + status + "?", "DISCARD", "SKIP")
 		if main._should_bail(): return
 	else:
-		# OLD ISSUE 324: the CPU discarded every time. Now: only if the condition would actually land (not already
-		# affected / immune-free guess) and the Energy is spare or the attacker is going down anyway.
+		# Now: only if the condition would actually land (not already affected / immune-free guess) and the Energy
+		# is spare or the attacker is going down anyway.
 		dfs_e = await r4_pick_own_energy(attacker, matches, true, "")
 		var already := false
 		match status:
@@ -19500,8 +18423,8 @@ func _ex2_devolve_pokemon(target: card_object, target_is_opp: bool, destination:
 	target.attached_cards.clear()
 	var old_max = target.get_max_hp()
 	var damage_taken = old_max - target.current_hp
-	var new_max = new_form.get_max_hp()   # OLD ISSUE 375: real max HP (Tools moved over, overrides), not printed HP
-	new_form.current_hp = max(0, new_max - damage_taken)   # OLD ISSUE 324: carried damage can KO the lower Stage
+	var new_max = new_form.get_max_hp()
+	new_form.current_hp = max(0, new_max - damage_taken)
 	new_form.current_location = target.current_location
 	main.clear_all_statuses(new_form, target_is_opp)
 	if target == (main.opponent_active_pokemon if target_is_opp else main.player_active_pokemon):
@@ -19527,7 +18450,7 @@ func _ex2_devolve_pokemon(target: card_object, target_is_opp: bool, destination:
 		var hand = main.opponent_hand if target_is_opp else main.player_hand
 		hand.append(target)
 		main.refresh_hand_display(target_is_opp)
-	main.card_ops.fly_card(target, "play", destination if destination in ["deck", "discard"] else "hand", target_is_opp)   # AUDIT 2026-11-17: flight
+	main.card_ops.fly_card(target, "play", destination if destination in ["deck", "discard"] else "hand", target_is_opp)
 	main.display_pokemon(target_is_opp)
 	main.display_active_pokemon_energies(target_is_opp)
 
@@ -19571,7 +18494,7 @@ func execute_ex2_energy_retrieval(attacker: card_object, is_opponent: bool) -> v
 	var attached = 0
 	var player_picks: Array = []
 	if not is_opponent:
-		player_picks = await main.card_ops.prompt_select_cards(basics, 0, 2, "ENERGY RETRIEVAL", "Choose up to 2 basic Energy to attach", "ATTACH")   # OLD ISSUE 366: "up to" min 0 / exact count
+		player_picks = await main.card_ops.prompt_select_cards(basics, 0, 2, "ENERGY RETRIEVAL", "Choose up to 2 basic Energy to attach", "ATTACH")
 		if main._should_bail(): return
 	for i in range(2):
 		var pool = discard_pile.filter(func(c): return _ex2_is_basic_energy(c))
@@ -19580,10 +18503,9 @@ func execute_ex2_energy_retrieval(attacker: card_object, is_opponent: bool) -> v
 		var chosen: card_object = null
 		if is_opponent:
 			chosen = await main.card_ops.choose_card(pool, true, "ENERGY RETRIEVAL", "", "ATTACH", false,
-				func(c): return main.cpu_ai.cpu_rank_benefit_recipient(target, "energy", c))   # OLD ISSUE 324: CPU took the first
+				func(c): return main.cpu_ai.cpu_rank_benefit_recipient(target, "energy", c))
 		elif i < player_picks.size():
 			chosen = player_picks[i]
-		# OLD ISSUE 324: CPU stops at 1 when the 2nd damage counter would Knock Out the target.
 		if is_opponent and attached == 1 and target.current_hp <= 20:
 			chosen = null
 		if main._should_bail(): return
@@ -19592,7 +18514,7 @@ func execute_ex2_energy_retrieval(attacker: card_object, is_opponent: bool) -> v
 		discard_pile.erase(chosen)
 		chosen.current_location = "attached"
 		target.attached_energies.append(chosen)
-		await main.card_ops.fly_attach(chosen, "discard", {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(chosen, "discard", {})
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 		attached += 1
@@ -19674,7 +18596,7 @@ func execute_ex2_max_bubbles(attacker: card_object, defender: card_object, is_op
 	for p in main.card_ops.get_active_pokemon(is_opponent):
 		energy_count += p.attached_energies.size()
 	var heads = 0
-	if energy_count > 0:   # ISSUE #401 sibling: all the coins at once (group flip), not one at a time
+	if energy_count > 0:
 		heads += (await main.flip_coins_batch(energy_count, is_opponent)).count(true)
 	if main._should_bail(): return 0
 	var dmg = 30 * heads
@@ -19705,7 +18627,7 @@ func execute_ex2_ultra_energy_source(attacker: card_object, defender: card_objec
 func execute_ex2_psychic_boom(attacker: card_object, defender: card_object, is_opponent: bool) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
-	var dmg = 10 * r4_energy_amount(defender)   # AUDIT 2026-11-18 #80 (ex2 Ralts / ex5 Chimecho / ex15 Ralts too)
+	var dmg = 10 * r4_energy_amount(defender)
 	await gym1_hit_active(attacker, defender, is_opponent, dmg)
 	if main._should_bail(): return dmg
 	await main.check_all_knockouts()
@@ -19753,8 +18675,7 @@ func execute_ex2_coin_status(attacker: card_object, defender: card_object, is_op
 	await main.show_message(("HEADS" if coin else "TAILS") + "! THE DEFENDING POKEMON IS NOW " + status.to_upper() + "!")
 	if main._should_bail(): return
 
-# THUNDER SPEAR (Electabuzz): choose 1 of the opponent's Pokemon, 40 damage. W/R applies only if
-# the chosen target is the Active Pokemon.
+# THUNDER SPEAR (Electabuzz): choose 1 of the opponent's Pokemon, 40 damage.
 func execute_ex2_thunder_spear(attacker: card_object, is_opponent: bool, ts_dmg: int = 40) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -19771,7 +18692,6 @@ func execute_ex2_thunder_spear(attacker: card_object, is_opponent: bool, ts_dmg:
 		return
 	var selected: card_object
 	if is_opponent:
-		# OLD ISSUE 324: KO / threat picker (was the lowest-HP target); damage read from the card (ex8 20, ex15 10).
 		selected = main.cpu_ai.cpu_pick_snipe_target(all_targets, ts_dmg)
 		if selected == null: selected = all_targets[0]
 	else:
@@ -19825,7 +18745,6 @@ func execute_ex2_fast_evolution(attacker: card_object, is_opponent: bool) -> voi
 	if main._should_bail(): return
 
 # DRIZZLE (Azumarill): if you have Water Energy in hand, attach any number to your Active Pokemon.
-# Simplification: attaches all Water Energy from hand to the Active.
 func execute_ex2_drizzle(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -19838,19 +18757,19 @@ func execute_ex2_drizzle(attacker: card_object, is_opponent: bool) -> void:
 		return
 	var target = actives[0]
 	var attached = 0
-	# OLD ISSUE 324: "as many as you like" — the player picks how many (all used to be attached). The CPU attaches
-	# them all unless its Active is about to be Knocked Out (then it keeps them for the next attacker).
+	# The CPU attaches them all unless its Active is about to be Knocked Out (then it keeps them for the next
+	# attacker).
 	var dz_cpu_n = waters.size()
 	if is_opponent and main.cpu_ai.evaluate_ko_threats().get("cpu_active_guaranteed_ko", false):
 		dz_cpu_n = 0
 	var dz_n = await r3_choose_count(is_opponent, "DRIZZLE: HOW MANY WATER ENERGY?", waters.size(), dz_cpu_n)
 	if main._should_bail(): return
 	for w in waters.slice(0, dz_n):
-		var _atr_19591: Dictionary = main.card_ops.capture_rect_any(w)   # AUDIT 2026-11-17: flight
+		var _atr_19591: Dictionary = main.card_ops.capture_rect_any(w)
 		hand.erase(w)
 		w.current_location = "attached"
 		target.attached_energies.append(w)
-		await main.card_ops.fly_attach(w, "hand", _atr_19591)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(w, "hand", _atr_19591)
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 		attached += 1
@@ -19891,7 +18810,7 @@ func execute_ex2_gather_energy(attacker: card_object, is_opponent: bool) -> void
 			deck.erase(chosen)
 			chosen.current_location = "attached"
 			target.attached_energies.append(chosen)
-			await main.card_ops.fly_attach(chosen, "deck", {})   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_attach(chosen, "deck", {})
 			if main._should_bail(): return
 			main.play_energy_attach_sfx()
 			main.display_active_pokemon_energies(is_opponent)
@@ -19920,14 +18839,12 @@ func _ex2_search_basics_to_bench(is_opponent: bool, filter_fn: Callable, max_cou
 	while bench.size() < main.get_max_bench_size():
 		if max_count >= 0 and placed >= max_count:
 			break
-		# OLD ISSUE 324: any_stage — Influence / Team Assembly name Stage 1 fossil Pokémon ("treat the new Benched
-		# Pokémon as Basic"); the Basic-only filter meant Influence could never find anything.
 		var valid = deck.filter(func(c): return c.metadata.get("supertype","") == "Pokémon" and (any_stage or main.is_basic_pokemon(c)) and filter_fn.call(c))
 		if valid.is_empty():
 			break
 		var chosen: card_object = null
 		if is_opponent:
-			# OLD ISSUE 324: rank by keep value (evolution lines it holds first), not raw HP; leave a Bench slot free
+			# rank by keep value (evolution lines it holds first), not raw HP; leave a Bench slot free
 			# for "as many as you like" so it doesn't flood the Bench with prize fodder.
 			if max_count < 0 and placed >= 3 and bench.size() >= main.get_max_bench_size() - 1:
 				break
@@ -19938,7 +18855,6 @@ func _ex2_search_basics_to_bench(is_opponent: bool, filter_fn: Callable, max_cou
 					best_s = s
 					chosen = c
 		else:
-			# OLD ISSUE 324: "up to N" / "as many as you like" — the player may stop at any time, including at 0.
 			chosen = player_picks.pop_front() if not player_picks.is_empty() else null
 		if chosen == null:
 			break
@@ -20011,7 +18927,7 @@ func execute_ex2_sniff_out(attacker: card_object, is_opponent: bool) -> void:
 		await main.show_message("SNIFF OUT! DISCARD PILE IS EMPTY!")
 		if main._should_bail(): return
 		return
-	var chosen = await main.card_ops.choose_card(discard_pile, is_opponent, "SNIFF OUT", "Choose a card from your discard pile", "TAKE", false, func(c): return main.cpu_ai.cpu_rank_keep_value(c), true)   # OLD ISSUE 324
+	var chosen = await main.card_ops.choose_card(discard_pile, is_opponent, "SNIFF OUT", "Choose a card from your discard pile", "TAKE", false, func(c): return main.cpu_ai.cpu_rank_keep_value(c), true)
 	if main._should_bail(): return
 	if chosen != null:
 		await main.card_ops.recover_to_hand(chosen, is_opponent)
@@ -20041,7 +18957,6 @@ func execute_ex2_psyimpact(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_blind(attacker, is_opponent): return
 	var target_is_opp = not is_opponent
 	for p in main.card_ops.get_all_pokemon_in_play(target_is_opp):
-		# AUDIT 2026-11-18 #73: every effect shield stops it, and counters are not damage (no on-damage Bodies).
 		if is_protected_from_effects(p):
 			continue
 		await gym1_place_counters(p, 10, target_is_opp)
@@ -20058,7 +18973,6 @@ func execute_ex2_haunt(attacker: card_object, defender: card_object, is_opponent
 	if await handle_attack_blind(attacker, is_opponent): return
 	if defender == null or defender.is_invincible:
 		return
-	# OLD ISSUE 324: counter count from the card (ex12 Shuppet = 2; was always 1).
 	await gym1_place_counters(defender, counters * 10, not is_opponent)
 	if main._should_bail(): return
 	await main.show_message("HAUNT! " + str(counters) + " DAMAGE COUNTER(S)!")
@@ -20071,7 +18985,6 @@ func execute_ex2_haunt(attacker: card_object, defender: card_object, is_opponent
 func execute_ex2_feedback(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# AUDIT 2026-11-18 #77: every effect shield stops it, and counters are not damage (no on-damage Bodies).
 	if defender == null or is_protected_from_effects(defender):
 		return
 	var target_hand = main.player_hand if is_opponent else main.opponent_hand
@@ -20083,13 +18996,11 @@ func execute_ex2_feedback(attacker: card_object, defender: card_object, is_oppon
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 
-# SPLIT BLAST (Typhlosion ex): discard 1 Energy, then damage the Defending Pokemon. In Double
-# Battles it may instead do 50 to each Defending Pokemon — a structural no-op today (1 Defending).
+# SPLIT BLAST (Typhlosion ex): discard 1 Energy, then damage the Defending Pokemon.
 func execute_ex2_split_blast(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	if attacker.attached_energies.size() > 0:
-		# OLD ISSUE 324: the owner picks the Energy (was always the last one attached).
 		var e = await r4_pick_own_energy(attacker, attacker.attached_energies.duplicate(), is_opponent, "SPLIT BLAST: DISCARD AN ENERGY")
 		if main._should_bail(): return
 		main.card_ops.discard_energy_from_pokemon(e, is_opponent)
@@ -20107,8 +19018,7 @@ func execute_ex2_split_blast(attacker: card_object, defender: card_object, is_op
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 
-# SUPER DEEP DIVE (Wailord ex): if you have no Benched Pokemon, this does nothing. Otherwise remove
-# 3 damage counters from Wailord ex and switch it with 1 of your Benched Pokemon.
+# SUPER DEEP DIVE (Wailord ex): if you have no Benched Pokemon, this does nothing.
 func execute_ex2_super_deep_dive(attacker: card_object, is_opponent: bool) -> void:
 	var own_bench = main.opponent_bench if is_opponent else main.player_bench
 	if own_bench.is_empty():
@@ -20122,8 +19032,7 @@ func execute_ex2_super_deep_dive(attacker: card_object, is_opponent: bool) -> vo
 	await main.show_message("SUPER DEEP DIVE! HEALED AND RETREATED!")
 	if main._should_bail(): return
 
-# LAZY PUNCH (Slakoth): Slakoth can't attack during your next turn. Dispatched explicitly (the
-# generic "attack_block" branch targets the Defending Pokemon — it would misfire on this self text).
+# LAZY PUNCH (Slakoth): Slakoth can't attack during your next turn.
 func execute_ex2_lazy_punch(attacker: card_object, is_opponent: bool, defender: card_object = null, base: int = 0) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -20157,14 +19066,12 @@ func execute_ex2_signs_of_evolution_eevee(attacker: card_object, is_opponent: bo
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-#  EX3 (EX DRAGON) ATTACKS
-#  Single-battle behaviour today, written against the double-battle helpers
-#  (card_ops.get_active_pokemon / get_defending_pokemon / get_all_pokemon_in_play)
-#  so a future Double Battle mode only changes those. See [[project_ex1_complete]].
-# ═══════════════════════════════════════════════════════════════════════════════
+# EX3 (EX DRAGON) ATTACKS Single-battle behaviour today, written against the double-
+# battle helpers (card_ops.get_active_pokemon / get_defending_pokemon /
+# get_all_pokemon_in_play) so a future Double Battle mode only changes those.
 func _register_ex3_attacks() -> void:
-	# --- Overrides of colliding dispatch keys (read the numbers from the card) ---
-	# Rock Slide: ex3 Golem = 20 to 2 benched; older cards = 10 to 3. Parse per-damage + count.
+	# --- Overrides of colliding dispatch keys (read the numbers from the card) --- Rock Slide:
+	# ex3 Golem = 20 to 2 benched; older cards = 10 to 3.
 	_attack_dispatch["rock slide"] = func(atk, a, d, opp):
 		var b = parse_attack_base_damage(atk)
 		var text = atk.get("text","").to_lower()
@@ -20207,7 +19114,7 @@ func _register_ex3_attacks() -> void:
 		else:
 			await execute_neo3_lava_flow(a, d, opp)
 		await _attack_finish(true, 40, atk, a.metadata.get("types",["Colorless"]), opp)
-	# Water Arrow: ex3 Seadra = 30 (ex1 Kyogre = 20). Read from text.
+	# Water Arrow: ex3 Seadra = 30 (ex1 Kyogre = 20).
 	_attack_dispatch["water arrow"] = func(atk, a, d, opp):
 		var b = extract_number_before(atk.get("text","").to_lower(), "damage to that")
 		if b <= 0: b = 20
@@ -20315,7 +19222,7 @@ func execute_ex3_attach_basic_from_hand(attacker: card_object, is_opponent: bool
 		var pool0 = hand.filter(matcher)
 		if not pool0.is_empty() and not targets.is_empty():
 			var cap: int = pool0.size() if max_count < 0 else max_count
-			player_picks = await main.card_ops.prompt_select_cards(pool0, 0, cap, "ATTACH ENERGY",   # OLD ISSUE 366: "up to" = 0 allowed
+			player_picks = await main.card_ops.prompt_select_cards(pool0, 0, cap, "ATTACH ENERGY",
 				("Choose any number of basic Energy to attach" if max_count < 0 else "Choose up to " + str(cap) + " basic Energy to attach"), "ATTACH")
 			if main._should_bail(): return
 	while max_count < 0 or attached < max_count:
@@ -20326,8 +19233,6 @@ func execute_ex3_attach_basic_from_hand(attacker: card_object, is_opponent: bool
 		var target: card_object = null
 		if is_opponent:
 			chosen = main.cpu_ai.cpu_pick_best_keep(pool)  # prefer the type the attacker needs when any type qualifies
-			# OLD ISSUE 327: was "dump everything on targets[0]" — now each Energy goes where it helps most, and the
-			# CPU keeps the rest in hand once nobody needs more.
 			target = main.cpu_ai.cpu_pick_benefit_recipient(targets, "energy", chosen)
 			if target == null: target = targets[0]
 			if attached > 0 and main.cpu_ai.cpu_rank_benefit_recipient(target, "energy", chosen) < 25.0:
@@ -20340,11 +19245,11 @@ func execute_ex3_attach_basic_from_hand(attacker: card_object, is_opponent: bool
 			if main._should_bail(): return
 			if target == null:
 				break
-		var _atr_20072: Dictionary = main.card_ops.capture_rect_any(chosen)   # AUDIT 2026-11-17: flight
+		var _atr_20072: Dictionary = main.card_ops.capture_rect_any(chosen)
 		hand.erase(chosen)
 		chosen.current_location = "attached"
 		target.attached_energies.append(chosen)
-		await main.card_ops.fly_attach(chosen, "hand", _atr_20072)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(chosen, "hand", _atr_20072)
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 		attached += 1
@@ -20376,12 +19281,11 @@ func execute_ex3_bad_news(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 		return
 	var to_discard = target_hand.size() - 5
-	# OLD ISSUE 364: "choose a number of cards there, without looking" — the attacker picks them face down (was random).
 	var bn_picks: Array = await _pick_blind_many_from_hand(target_hand, is_opponent, to_discard, "BAD NEWS")
 	if main._should_bail(): return
 	for card in bn_picks:
 		await main.card_ops.send_to_discard(card, not is_opponent, true)   # flies from its hand slot
-		target_hand.erase(card)   # send_to_discard doesn't take it out of the hand (it used to stay in both)
+		target_hand.erase(card)
 		if main._should_bail(): return
 	main.refresh_hand_display(not is_opponent)
 	await main.show_message("BAD NEWS! OPPONENT DISCARDED " + str(to_discard) + " CARD(S)!")
@@ -20398,7 +19302,7 @@ func execute_ex3_pick_on(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 		return
 	var to_move = target_hand.size() - 5
-	# OLD ISSUE 327: "look at his or her hand. Choose..." — the attacker sees the hand and picks (was random).
+	# Choose..." — the attacker sees the hand and picks (was random).
 	var player_picks: Array = []
 	if not is_opponent:
 		player_picks = await main.card_ops.prompt_select_cards(target_hand.duplicate(), to_move, to_move, "PICK ON", "Choose " + str(to_move) + " card(s) to shuffle into your opponent's deck", "SELECT")
@@ -20415,11 +19319,11 @@ func execute_ex3_pick_on(attacker: card_object, is_opponent: bool) -> void:
 					card = c
 		else:
 			card = player_picks[i] if i < player_picks.size() else target_hand[0]
-		var _fr1: Dictionary = main.card_ops.capture_rect(card, "hand", not (is_opponent))   # AUDIT 2026-11-17: flight
+		var _fr1: Dictionary = main.card_ops.capture_rect(card, "hand", not (is_opponent))
 		target_hand.erase(card)
 		card.current_location = "deck"
 		target_deck.append(card)
-		await main.card_ops.fly_card(card, "hand", "deck", not (is_opponent), -1, _fr1)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(card, "hand", "deck", not (is_opponent), -1, _fr1)
 	target_deck.shuffle()
 	main.refresh_hand_display(not is_opponent)
 	main.update_deck_icon(not is_opponent)
@@ -20442,7 +19346,6 @@ func execute_ex3_prize_count(attacker: card_object, defender: card_object, is_op
 func execute_ex3_power_count(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
-	# AUDIT 2026-11-18 #161: the amount of Energy (Double Colorless = 2), not the number of cards.
 	var mine = 0
 	for p in main.card_ops.get_all_pokemon_in_play(is_opponent):
 		mine += r4_energy_amount(p)
@@ -20455,8 +19358,7 @@ func execute_ex3_power_count(attacker: card_object, defender: card_object, is_op
 	await main.check_all_knockouts()
 	return dmg
 
-# DRAGON DANCE (Altaria): simplified consume-on-use ramp. First use sets a flag and does nothing;
-# using it again (while the flag is set) does 40 damage. Mirrors the ex1 Stockpile simplification.
+# DRAGON DANCE (Altaria): simplified consume-on-use ramp.
 func execute_ex3_dragon_dance(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -20504,7 +19406,7 @@ func execute_ex3_heal_choose(attacker: card_object, is_opponent: bool, counters:
 	if pool.size() == 1:
 		target = pool[0]
 	elif is_opponent:
-		target = main.cpu_ai.cpu_pick_heal_target(pool, counters * 10)   # OLD ISSUE 327: was the first damaged one
+		target = main.cpu_ai.cpu_pick_heal_target(pool, counters * 10)
 		if target == null: target = pool[0]
 	else:
 		target = await main.card_ops.choose_card(pool, is_opponent, "DRAGON DEW", "Choose a Pokemon to heal", "HEAL", false)
@@ -20529,7 +19431,7 @@ func execute_ex3_circuit_snipe(attacker: card_object, is_opponent: bool, base_dm
 		var best = -1.0
 		for c in pool:
 			var qualifies = (mode == "ability" and c.metadata.get("abilities", []).size() > 0) or (mode == "ex" and main.is_ex_pokemon(c))
-			var score: float = main.cpu_ai.cpu_rank_snipe_target(c, boosted_dmg if qualifies else base_dmg)   # OLD ISSUE 327: KO-aware
+			var score: float = main.cpu_ai.cpu_rank_snipe_target(c, boosted_dmg if qualifies else base_dmg)
 			if score > best:
 				best = score
 				target = c
@@ -20557,7 +19459,6 @@ func execute_ex3_choose_snipe(attacker: card_object, is_opponent: bool, dmg: int
 	if pool.size() == 1:
 		target = pool[0]
 	elif is_opponent:
-		# OLD ISSUE 300: was always pool[0] — now a KO (ex first) else the biggest threat.
 		target = main.cpu_ai.cpu_pick_snipe_target(pool, dmg)
 		if target == null: target = pool[0]
 	else:
@@ -20577,7 +19478,6 @@ func execute_ex3_retreat_cost_snipe(attacker: card_object, is_opponent: bool, pe
 	if pool.is_empty(): return
 	var target: card_object
 	if is_opponent or pool.size() == 1:
-		# OLD ISSUE 327: CPU ranks each target by the damage it would take (KO first), not just the highest cost.
 		target = pool[0]
 		var bi_best := -INF
 		for c in pool:
@@ -20609,7 +19509,7 @@ func execute_ex3_damage_curse(attacker: card_object, defender: card_object, is_o
 		await main.show_message("DAMAGE CURSE HAD NO EFFECT!")
 		if main._should_bail(): return
 		return
-	await gym1_place_counters(defender, dmg, not is_opponent)   # OLD ISSUE 327: counters are not damage (no Rough Skin etc.)
+	await gym1_place_counters(defender, dmg, not is_opponent)
 	if main._should_bail(): return
 	await main.show_message("DAMAGE CURSE! PUT " + str(counters) + " DAMAGE COUNTER(S)!")
 	if main._should_bail(): return
@@ -20620,12 +19520,11 @@ func execute_ex3_damage_curse(attacker: card_object, defender: card_object, is_o
 func execute_ex3_recover_basic_energy(attacker: card_object, is_opponent: bool, count: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	if await _allergic_pollen_guard(): return   # OLD ISSUE 374
+	if await _allergic_pollen_guard(): return
 	var discard = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	var moved = 0
 	var player_picks: Array = []
 	if not is_opponent:
-		# OLD ISSUE 327: "up to 2" — on one screen
 		player_picks = await main.card_ops.prompt_select_cards(discard.filter(func(c): return _ex2_is_basic_energy(c)), 0, count,
 			"POWER GENERATION", "Choose up to " + str(count) + " basic Energy to return to your hand", "TAKE")
 		if main._should_bail(): return
@@ -20634,7 +19533,7 @@ func execute_ex3_recover_basic_energy(attacker: card_object, is_opponent: bool, 
 		if pool.is_empty(): break
 		var chosen: card_object = null
 		if is_opponent:
-			chosen = main.cpu_ai.cpu_pick_best_keep(pool)   # OLD ISSUE 327: the Energy it needs most
+			chosen = main.cpu_ai.cpu_pick_best_keep(pool)
 		else:
 			if i >= player_picks.size(): break
 			chosen = player_picks[i]
@@ -20772,7 +19671,7 @@ func execute_ex3_search_diff_basic_energy(attacker: card_object, is_opponent: bo
 		if pool.is_empty(): break
 		var chosen: card_object = null
 		if is_opponent:
-			chosen = main.cpu_ai.cpu_pick_best_keep(pool)   # OLD ISSUE 327
+			chosen = main.cpu_ai.cpu_pick_best_keep(pool)
 		else:
 			if i >= player_picks.size(): break
 			chosen = player_picks[i]
@@ -20794,7 +19693,7 @@ func execute_ex3_double_metal_ball(attacker: card_object, is_opponent: bool) -> 
 	if await handle_attack_blind(attacker, is_opponent): return
 	for dp in main.card_ops.get_defending_pokemon(is_opponent):
 		if dp == null or dp.is_invincible: continue
-		await gym1_place_counters(dp, 20, not is_opponent)   # OLD ISSUE 327: counters, not damage
+		await gym1_place_counters(dp, 20, not is_opponent)
 		if main._should_bail(): return
 	await main.show_message("DOUBLE METAL BALL! 2 DAMAGE COUNTERS ON THE DEFENDING POKEMON!")
 	if main._should_bail(): return
@@ -20809,7 +19708,7 @@ func execute_ex3_backspin(attacker: card_object, defender: card_object, is_oppon
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	if not _ko_alive(attacker): return   # 2026-11-21: KO'd mid-attack (Final Beam, Fire Wall...) - never move a discarded card back into play
+	if not _ko_alive(attacker): return
 	var own_bench = main.opponent_bench if is_opponent else main.player_bench
 	if attacker.attached_energies.is_empty() or own_bench.is_empty():
 		return
@@ -20818,7 +19717,7 @@ func execute_ex3_backspin(attacker: card_object, defender: card_object, is_oppon
 		do_it = await main.trainer_effects.gym1_prompt_yes_no(attacker, "BACKSPIN", "Discard an Energy to switch out " + attacker.metadata.get("name","") + "?", "YES", "NO")
 		if main._should_bail(): return
 	else:
-		do_it = r4_cpu_wants_self_switch(attacker)   # OLD ISSUE 327: the CPU always did it
+		do_it = r4_cpu_wants_self_switch(attacker)
 	if do_it:
 		var bs_e = await r4_pick_own_energy(attacker, attacker.attached_energies.duplicate(), is_opponent, "BACKSPIN: DISCARD AN ENERGY")
 		if main._should_bail(): return
@@ -20837,7 +19736,7 @@ func execute_ex3_quick_touch(attacker: card_object, defender: card_object, is_op
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	if not _ko_alive(attacker): return   # 2026-11-21: KO'd mid-attack (Final Beam, Fire Wall...) - never move a discarded card back into play
+	if not _ko_alive(attacker): return
 	var own_bench = main.opponent_bench if is_opponent else main.player_bench
 	if own_bench.is_empty():
 		return
@@ -20846,7 +19745,7 @@ func execute_ex3_quick_touch(attacker: card_object, defender: card_object, is_op
 		do_it = await main.trainer_effects.gym1_prompt_yes_no(attacker, "QUICK TOUCH", "Switch Ninjask with a Benched Pokemon?", "YES", "NO")
 		if main._should_bail(): return
 	else:
-		do_it = r4_cpu_wants_self_switch(attacker)   # OLD ISSUE 327: the CPU never switched
+		do_it = r4_cpu_wants_self_switch(attacker)
 	if not do_it:
 		return
 	# Collect the Grass Energy attached to Ninjask before switching.
@@ -20859,8 +19758,6 @@ func execute_ex3_quick_touch(attacker: card_object, defender: card_object, is_op
 	# Move the collected Grass Energy to the new Active Pokemon.
 	var new_active = main.opponent_active_pokemon if is_opponent else main.player_active_pokemon
 	if new_active != null and new_active != attacker and not grass.is_empty():
-		# OLD ISSUE 327: "you may move ANY NUMBER" — the player picks how many; the CPU moves them all when the new
-		# Active can use Grass, else none.
 		var qt_cpu = grass.size() if main.cpu_ai.cpu_rank_benefit_recipient(new_active, "energy", grass[0]) > 25.0 else 0
 		var qt_n = await r3_choose_count(is_opponent, "QUICK TOUCH: MOVE HOW MANY GRASS ENERGY?", grass.size(), qt_cpu)
 		if main._should_bail(): return
@@ -20868,10 +19765,10 @@ func execute_ex3_quick_touch(attacker: card_object, defender: card_object, is_op
 		if grass.is_empty(): return
 		for e in grass:
 			if e in attacker.attached_energies:
-				var _emr_20662: Dictionary = main.card_ops.capture_rect(e, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+				var _emr_20662: Dictionary = main.card_ops.capture_rect(e, "attached", false)
 				attacker.attached_energies.erase(e)
 				new_active.attached_energies.append(e)
-				await main.card_ops.fly_attach(e, "attached", _emr_20662)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+				await main.card_ops.fly_attach(e, "attached", _emr_20662)
 				if main._should_bail(): return
 				main.play_energy_attach_sfx()
 		main.display_active_pokemon_energies(is_opponent)
@@ -20892,7 +19789,7 @@ func execute_ex3_dragon_flame(attacker: card_object, defender: card_object, is_o
 			if main._should_bail(): return dmg
 		else:
 			df_e = await r4_pick_own_energy(attacker, attacker.attached_energies.duplicate(), true, "")
-			do_it = r4_cpu_spend_energy(attacker, df_e, r4_would_ko(attacker, defender, 60) and not r4_would_ko(attacker, defender, 40))   # OLD ISSUE 327
+			do_it = r4_cpu_spend_energy(attacker, df_e, r4_would_ko(attacker, defender, 60) and not r4_would_ko(attacker, defender, 40))
 		if do_it:
 			if df_e == null:
 				df_e = await r4_pick_own_energy(attacker, attacker.attached_energies.duplicate(), is_opponent, "DRAGON FLAME: DISCARD AN ENERGY")
@@ -20921,7 +19818,7 @@ func execute_ex3_dragon_crush(attacker: card_object, is_opponent: bool) -> void:
 		await gym1_hit_active(attacker, dp, is_opponent, 10)
 		if main._should_bail(): return
 		if dp != null and not dp.attached_energies.is_empty() and not is_protected_from_effects(dp):
-			var dc_e = await r3_pick_defender_energy(dp, is_opponent, "DRAGON CRUSH: DISCARD AN ENERGY")   # OLD ISSUE 327: was always the first
+			var dc_e = await r3_pick_defender_energy(dp, is_opponent, "DRAGON CRUSH: DISCARD AN ENERGY")
 			if main._should_bail(): return
 			main.card_ops.discard_energy_from_pokemon(dc_e, not is_opponent)
 			main.display_active_pokemon_energies(not is_opponent)
@@ -20947,7 +19844,7 @@ func execute_ex3_quick_dive(attacker: card_object, is_opponent: bool) -> void:
 	if pool.size() == 1:
 		target = pool[0]
 	elif is_opponent:
-		target = main.cpu_ai.cpu_pick_snipe_target(pool, 50)   # OLD ISSUE 327: was always the Active
+		target = main.cpu_ai.cpu_pick_snipe_target(pool, 50)
 		if target == null: target = pool[0]
 	else:
 		target = await main.card_ops.choose_card(pool, is_opponent, "QUICK DIVE", "Choose 1 of your opponent's Pokemon", "SELECT", false, func(c): return 100.0 - c.current_hp)
@@ -20956,8 +19853,6 @@ func execute_ex3_quick_dive(attacker: card_object, is_opponent: bool) -> void:
 	# Not affected by Weakness or Resistance — apply raw.
 	var opp_active = main.player_active_pokemon if is_opponent else main.opponent_active_pokemon
 	if target == opp_active:
-		# AUDIT 2026-11-18 #79: the shared no-W/R Active path (PlusPower, Defender, damage-reducing Bodies/Tools, shields,
-		# hit animation) - it was a manual HP subtraction.
 		await hit_active_no_wr(attacker, target, is_opponent, 50)
 	else:
 		await main.card_ops.apply_bench_damage(target, 50, not is_opponent)
@@ -21003,7 +19898,7 @@ func execute_ex3_discard_two_types(attacker: card_object, defender: card_object,
 	for type_name in types:
 		var dt_pool = attacker.attached_energies.filter(func(e): return type_name in main.get_energy_provided_by_card(e))
 		if dt_pool.is_empty(): continue
-		var dt_e = await r4_pick_own_energy(attacker, dt_pool, is_opponent, "DISCARD A " + type_name.to_upper() + " ENERGY")   # OLD ISSUE 327
+		var dt_e = await r4_pick_own_energy(attacker, dt_pool, is_opponent, "DISCARD A " + type_name.to_upper() + " ENERGY")
 		if main._should_bail(): return
 		main.card_ops.discard_energy_from_pokemon(dt_e, is_opponent)
 		attacker.attached_energies.erase(dt_e)
@@ -21023,7 +19918,7 @@ func execute_ex3_energy_stream(attacker: card_object, defender: card_object, is_
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	if not _ko_alive(attacker): return   # 2026-11-21: a counter-attack (Fire Wall, Crosscounter) KO'd the attacker - never attach to a discarded card
+	if not _ko_alive(attacker): return
 	var coin = await main.flip_coin(false, is_opponent)
 	if main._should_bail(): return
 	if not coin:
@@ -21038,7 +19933,7 @@ func execute_ex3_energy_stream(attacker: card_object, defender: card_object, is_
 		return
 	var chosen: card_object = null
 	if is_opponent:
-		chosen = _r3_cpu_needed_energy(pool, attacker)   # OLD ISSUE 327
+		chosen = _r3_cpu_needed_energy(pool, attacker)
 	else:
 		chosen = await main.card_ops.choose_card(pool, is_opponent, "ENERGY STREAM", "Choose a basic Energy to attach", "ATTACH", false)
 		if main._should_bail(): return
@@ -21046,7 +19941,7 @@ func execute_ex3_energy_stream(attacker: card_object, defender: card_object, is_
 	discard.erase(chosen)
 	chosen.current_location = "attached"
 	attacker.attached_energies.append(chosen)
-	await main.card_ops.fly_attach(chosen, "discard", {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_attach(chosen, "discard", {})
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	main.display_active_pokemon_energies(is_opponent)
@@ -21063,7 +19958,7 @@ func execute_ex3_melting_mountain(attacker: card_object, defender: card_object, 
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	if not _ko_alive(attacker): return   # 2026-11-21: a counter-attack (Fire Wall, Crosscounter) KO'd the attacker - never attach to a discarded card
+	if not _ko_alive(attacker): return
 	var deck = main.opponent_deck if is_opponent else main.player_deck
 	if deck.is_empty():
 		return
@@ -21071,7 +19966,7 @@ func execute_ex3_melting_mountain(attacker: card_object, defender: card_object, 
 	if _ex2_is_basic_energy(top):
 		top.current_location = "attached"
 		attacker.attached_energies.append(top)
-		await main.card_ops.fly_attach(top, "deck", {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(top, "deck", {})
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 		main.display_active_pokemon_energies(is_opponent)
@@ -21119,14 +20014,14 @@ func execute_ex3_spiral_growth(attacker: card_object, is_opponent: bool) -> void
 		if pool.is_empty(): break
 		var chosen: card_object = null
 		if is_opponent:
-			chosen = _r3_cpu_needed_energy(pool, attacker)   # OLD ISSUE 327
+			chosen = _r3_cpu_needed_energy(pool, attacker)
 		else:
 			if i >= player_picks.size(): break
 			chosen = player_picks[i]
 		discard.erase(chosen)
 		chosen.current_location = "attached"
 		attacker.attached_energies.append(chosen)
-		await main.card_ops.fly_attach(chosen, "discard", {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(chosen, "discard", {})
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 		attached += 1
@@ -21147,7 +20042,6 @@ func execute_ex3_dragon_burst(attacker: card_object, defender: card_object, is_o
 		elif "Lightning" in provided: lightning.append(e)
 	var use_fire = fire.size() >= lightning.size()
 	if is_opponent and fire.size() > 0 and lightning.size() > 0:
-		# OLD ISSUE 327: the smaller discard that still Knocks Out; otherwise the bigger hit.
 		var ko_f = r4_would_ko(attacker, defender, 40 * fire.size())
 		var ko_l = r4_would_ko(attacker, defender, 40 * lightning.size())
 		if ko_f and ko_l: use_fire = fire.size() <= lightning.size()
@@ -21175,7 +20069,7 @@ func execute_ex3_dragon_burst(attacker: card_object, defender: card_object, is_o
 func execute_ex3_energy_boom(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
-	var dmg = base_damage + 10 * r4_energy_amount(defender)   # AUDIT 2026-11-18 #80: amount of Energy, not cards
+	var dmg = base_damage + 10 * r4_energy_amount(defender)
 	await gym1_hit_active(attacker, defender, is_opponent, dmg)
 	if main._should_bail(): return dmg
 	await main.check_all_knockouts()
@@ -21186,7 +20080,7 @@ func execute_ex3_fury_cutter(attacker: card_object, defender: card_object, is_op
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips_b3: Array = await main.flip_coins_batch(4, is_opponent)   # ISSUE #535: all coins at once
+	var _flips_b3: Array = await main.flip_coins_batch(4, is_opponent)
 	if main._should_bail(): return
 	heads += _flips_b3.count(true)
 	var total = 10 + (60 if heads == 4 else heads * 10)
@@ -21206,7 +20100,7 @@ func execute_ex3_collect_fire(attacker: card_object, defender: card_object, is_o
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	if not _ko_alive(attacker): return   # 2026-11-21: a counter-attack (Fire Wall, Crosscounter) KO'd the attacker - never attach to a discarded card
+	if not _ko_alive(attacker): return
 	var coin = await main.flip_coin(false, is_opponent)
 	if main._should_bail(): return
 	if not coin:
@@ -21216,8 +20110,6 @@ func execute_ex3_collect_fire(attacker: card_object, defender: card_object, is_o
 	var discard = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	var attached = 0
 	var player_picks: Array = []
-	# AUDIT 2026-11-18 #160: "attach 2 Fire Energy cards (1 if there is only 1)" is mandatory - exactly min(2, pool);
-	# an empty pool shows a message instead of opening an empty picker.
 	var cf_pool: Array = discard.filter(func(c): return main.is_typed_energy_card(c, "Fire"))
 	if cf_pool.is_empty():
 		await main.show_message("HEADS! BUT NO FIRE ENERGY IN THE DISCARD PILE!")
@@ -21238,7 +20130,7 @@ func execute_ex3_collect_fire(attacker: card_object, defender: card_object, is_o
 		discard.erase(chosen)
 		chosen.current_location = "attached"
 		attacker.attached_energies.append(chosen)
-		await main.card_ops.fly_attach(chosen, "discard", {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(chosen, "discard", {})
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 		attached += 1
@@ -21248,7 +20140,6 @@ func execute_ex3_collect_fire(attacker: card_object, defender: card_object, is_o
 	if main._should_bail(): return
 
 # LAVA FLOW (ex3 Magcargo ex): discard any number of basic Energy from Magcargo ex; 40 + 20 each.
-# Simplified: discard all basic Energy for maximum damage (same simplification as neo3 Lava Flow).
 func execute_ex3_lava_flow(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -21256,8 +20147,7 @@ func execute_ex3_lava_flow(attacker: card_object, defender: card_object, is_oppo
 	for e in attacker.attached_energies:
 		if _ex2_is_basic_energy(e):
 			basics.append(e)
-	# OLD ISSUE 327: "any number" — the player picks how many (all used to be discarded). The CPU discards the
-	# fewest that Knock Out, else only its spare Energy.
+	# The CPU discards the fewest that Knock Out, else only its spare Energy.
 	var lf_cpu := 0
 	if is_opponent:
 		lf_cpu = -1
@@ -21293,7 +20183,6 @@ func execute_ex3_lava_flow(attacker: card_object, defender: card_object, is_oppo
 	if main._should_bail(): return
 
 # GENETIC MEMORY (Kingdra ex): use any attack from Kingdra ex's Basic / Stage 1 cards (no cost).
-# Self-finishing (execute_copied_attack calls _attack_finish) — mirrors execute_metronome.
 func execute_ex3_genetic_memory(attacker: card_object, defender: card_object, is_opponent: bool, source_attack: Dictionary) -> void:
 	if await handle_attack_confusion(attacker, is_opponent):
 		await _attack_finish(false, 0, source_attack, attacker.metadata.get("types",["Colorless"]), is_opponent)
@@ -21330,8 +20219,7 @@ func execute_ex3_genetic_memory(attacker: card_object, defender: card_object, is
 ######################################################################################################################################################
 # Single-battle behaviour today, written against the double-battle helpers
 # (card_ops.get_active_pokemon / get_defending_pokemon / get_all_pokemon_in_play) so a future
-# Double Battle mode only changes those. The set's signature mechanic is the "Team Aqua"/"Team
-# Magma in its name" check, derived from card_object.metadata.name (see _ex4_name_has).
+# Double Battle mode only changes those.
 
 # True if the card's name contains `team` ("Team Aqua" / "Team Magma").
 func _ex4_name_has(c: card_object, team: String) -> bool:
@@ -21466,7 +20354,7 @@ func _register_ex4_attacks() -> void:
 	# ── Reuse of existing helpers with ex4's numbers ──
 	_attack_dispatch["magma jab"]     = func(atk, a, d, opp): var b=parse_attack_base_damage(atk); await execute_ecard2_aqua_sonic(a, d, opp, b); await _attack_finish(true, b, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["linear attack"] = func(atk, a, d, opp): await execute_ex3_choose_snipe(a, opp, 20, false); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
-	_attack_dispatch["kick away"]     = func(atk, a, d, opp):   # AUDIT 2026-11-18 #15: ex4-63's printed 10 lands, THEN the switch
+	_attack_dispatch["kick away"]     = func(atk, a, d, opp):
 		var b := parse_attack_base_damage(atk)
 		await execute_ex5_gust_opp_choose(a, d, opp, b); await _attack_finish(b > 0, b, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["darkness call"] = func(atk, a, d, opp): await execute_ex3_force_switch_defender(a, opp); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
@@ -21503,15 +20391,13 @@ func _register_ex4_attacks() -> void:
 
 # ── ex4 shared helpers ────────────────────────────────────────────────────────
 
-# Miracle (ex4-79 TM): base damage, then apply a Special Condition to the Defender. "Choose 1"
-# is simplified to Paralyzed (the strongest single-turn lock) for both sides — a niche TM effect.
+# Miracle (ex4-79 TM): base damage, then apply a Special Condition to the Defender.
 func execute_ex4_miracle(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
 	if defender != null and defender.current_hp > 0:
-		# OLD ISSUE 328: "Choose 1 Special Condition" — it was always Paralyzed.
 		var mir_all = ["Asleep", "Burned", "Confused", "Paralyzed", "Poisoned"]
 		var mir_s = await choose_special_condition(is_opponent, "MIRACLE: CHOOSE A SPECIAL CONDITION", r3_cpu_best_condition(defender, mir_all), mir_all)
 		if main._should_bail(): return
@@ -21529,14 +20415,14 @@ func execute_ex4_crushing_magma(attacker: card_object, defender: card_object, is
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
 	if defender != null and defender.current_hp > 0 and defender.attached_energies.size() > 0:
-		var e: card_object = await r3_pick_defender_energy(defender, is_opponent, "CRUSHING MAGMA")   # OLD ISSUE 328: CPU took the first
+		var e: card_object = await r3_pick_defender_energy(defender, is_opponent, "CRUSHING MAGMA")
 		if main._should_bail(): return
-		var _fr1: Dictionary = main.card_ops.capture_rect(e, "attached", not (is_opponent))   # AUDIT 2026-11-17: flight
+		var _fr1: Dictionary = main.card_ops.capture_rect(e, "attached", not (is_opponent))
 		defender.attached_energies.erase(e)
 		var opp_deck = main.player_deck if is_opponent else main.opponent_deck
 		e.current_location = "deck"
 		opp_deck.append(e)
-		await main.card_ops.fly_card(e, "attached", "deck", not (is_opponent), -1, _fr1)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(e, "attached", "deck", not (is_opponent), -1, _fr1)
 		main.display_active_pokemon_energies(not is_opponent)
 		main.update_deck_icon(not is_opponent)
 		await main.show_message("CRUSHING MAGMA! AN ENERGY WAS PUT ON THE BOTTOM OF THE DECK!")
@@ -21545,8 +20431,7 @@ func execute_ex4_crushing_magma(attacker: card_object, defender: card_object, is
 	if main._should_bail(): return
 
 # Deal base damage, then apply `status` to the Defender only if `condition` (evaluated BEFORE
-# damage) holds. Used by Deep Impact / Land Sonic / Mystic Fang / Shoot Down / Aqua Beam /
-# Target Scorch.
+# damage) holds.
 func execute_ex4_status_if(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, condition: String, status: String) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -21565,7 +20450,7 @@ func execute_ex4_status_if(attacker: card_object, defender: card_object, is_oppo
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 
-# Deal base (+bonus if `condition` holds, evaluated BEFORE damage). Returns the damage dealt.
+# Deal base (+bonus if `condition` holds, evaluated BEFORE damage).
 func execute_ex4_bonus_if(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, bonus: int, condition: String) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
@@ -21590,8 +20475,6 @@ func execute_ex4_bonus_if(attacker: card_object, defender: card_object, is_oppon
 	return dmg
 
 # Deal base damage, then arm a status that resolves at the end of the opponent's next turn.
-# The pending status is applied in gym1_end_of_turn_cleanup (Trainer_Effects.gd), the first time
-# the Defender's OWN side ends a turn — i.e. "the end of your opponent's next turn".
 func execute_ex4_delayed_status(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, status: String) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -21644,7 +20527,7 @@ func execute_ex4_knock_over(attacker: card_object, defender: card_object, is_opp
 			do_it = await main.trainer_effects.gym1_prompt_yes_no(attacker, "KNOCK OVER", "Discard the Stadium card in play?", "DISCARD", "KEEP")
 			if main._should_bail(): return
 		else:
-			do_it = not main.cpu_ai._cpu_current_stadium_helps_cpu()   # OLD ISSUE 328: the CPU always discarded, even its own Stadium
+			do_it = not main.cpu_ai._cpu_current_stadium_helps_cpu()
 		if do_it:
 			main.trainer_effects.remove_current_stadium("KNOCK OVER")
 			await main.show_message("KNOCK OVER! THE STADIUM WAS DISCARDED!")
@@ -21711,7 +20594,7 @@ func execute_ex4_thunderspark(attacker: card_object, defender: card_object, is_o
 func execute_ex4_per_energy_self(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, per: int) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
-	var dmg = base_damage + per * r4_energy_amount(attacker)   # OLD ISSUE 325: amount of Energy, not cards; "N times" (ex11/ex13) passes base 0
+	var dmg = base_damage + per * r4_energy_amount(attacker)
 	await gym1_hit_active(attacker, defender, is_opponent, dmg)
 	if main._should_bail(): return dmg
 	await main.check_all_knockouts()
@@ -21719,8 +20602,7 @@ func execute_ex4_per_energy_self(attacker: card_object, defender: card_object, i
 	return dmg
 
 # Hydro Reverse / Reverse Stream (ex4): optionally return basic Energy to hand for +per each
-# (all-or-nothing simplification of "any number"). `only_water` restricts to Water; `self_only`
-# limits the source to the attacker (else all of your Pokemon). Returns the damage dealt.
+# (all-or-nothing simplification of "any number").
 func execute_ex4_return_energy_bonus(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, per: int, only_water: bool, self_only: bool) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
@@ -21732,8 +20614,6 @@ func execute_ex4_return_energy_bonus(attacker: card_object, defender: card_objec
 			if not _ex2_is_basic_energy(e): continue
 			if only_water and "Water" not in main.get_energy_provided_by_card(e): continue
 			eligible.append({"p": p, "e": e})
-	# OLD ISSUE 328: "you may return ANY NUMBER" (Hydro Reverse) / "all" (Reverse Stream) — the player now picks how
-	# many (it was all-or-nothing); the CPU returns the fewest that Knock Out, else none.
 	var rs_cpu := 0
 	if is_opponent:
 		for k in range(eligible.size() + 1):
@@ -21769,11 +20649,11 @@ func execute_ex4_return_energy_bonus(attacker: card_object, defender: card_objec
 		for item in eligible:
 			var p: card_object = item["p"]
 			var e: card_object = item["e"]
-			var _fr1: Dictionary = main.card_ops.capture_rect(e, "attached", is_opponent)   # AUDIT 2026-11-17: flight
+			var _fr1: Dictionary = main.card_ops.capture_rect(e, "attached", is_opponent)
 			p.attached_energies.erase(e)
 			e.current_location = "hand"
 			hand.append(e)
-			await main.card_ops.fly_card(e, "attached", "hand", is_opponent, -1, _fr1)   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(e, "attached", "hand", is_opponent, -1, _fr1)
 			returned += 1
 		main.display_active_pokemon_energies(is_opponent)
 		main.display_pokemon(is_opponent)
@@ -21786,13 +20666,11 @@ func execute_ex4_return_energy_bonus(attacker: card_object, defender: card_objec
 	return dmg
 
 # Land Stream (ex4 Aggron): optionally discard basic Energy from the attacker for +per each
-# (all-or-nothing). Returns the damage dealt.
+# (all-or-nothing).
 func execute_ex4_land_stream(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, per: int) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
 	var basics = attacker.attached_energies.filter(func(e): return _ex2_is_basic_energy(e))
-	# OLD ISSUE 328: "any number" — the player picks how many (all-or-nothing before); the CPU discards the fewest
-	# that Knock Out, else only spare Energy.
 	var ls_cpu := 0
 	if is_opponent:
 		ls_cpu = -1
@@ -21830,7 +20708,7 @@ func execute_ex4_land_stream(attacker: card_object, defender: card_object, is_op
 	return dmg
 
 # Magma Spurt (ex4 Houndoom): discard the top 5 cards of your deck; 30 × Fire/Fighting basic
-# Energy discarded this way. Returns the damage dealt.
+# Energy discarded this way.
 func execute_ex4_magma_spurt(attacker: card_object, defender: card_object, is_opponent: bool) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
@@ -21842,7 +20720,7 @@ func execute_ex4_magma_spurt(attacker: card_object, defender: card_object, is_op
 		var c: card_object = deck.pop_front()
 		c.current_location = "discard"
 		discard.append(c)
-		await main.card_ops.fly_card(c, "deck", "discard", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(c, "deck", "discard", is_opponent, -1, {})
 		if _ex2_is_basic_energy(c):
 			var prov = main.get_energy_provided_by_card(c)
 			if "Fire" in prov or "Fighting" in prov: count += 1
@@ -21871,7 +20749,7 @@ func execute_ex4_magma_burn(attacker: card_object, defender: card_object, is_opp
 		var top: card_object = opp_deck.pop_front()
 		top.current_location = "discard"
 		opp_discard.append(top)
-		await main.card_ops.fly_card(top, "deck", "discard", not (is_opponent), -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(top, "deck", "discard", not (is_opponent), -1, {})
 		main.update_deck_icon(not is_opponent)
 		main.update_discard_pile_display(not is_opponent)
 	var coin = await main.flip_coin(false, is_opponent)
@@ -21879,7 +20757,7 @@ func execute_ex4_magma_burn(attacker: card_object, defender: card_object, is_opp
 	if not coin:
 		var fire = attacker.attached_energies.filter(func(e): return "Fire" in main.get_energy_provided_by_card(e))
 		if not fire.is_empty():
-			var mb_e = await r4_pick_own_energy(attacker, fire, is_opponent, "MAGMA BURN: DISCARD A FIRE ENERGY")   # OLD ISSUE 328
+			var mb_e = await r4_pick_own_energy(attacker, fire, is_opponent, "MAGMA BURN: DISCARD A FIRE ENERGY")
 			if main._should_bail(): return
 			main.card_ops.discard_energy_from_pokemon(mb_e, is_opponent)
 			attacker.attached_energies.erase(mb_e)
@@ -21903,7 +20781,7 @@ func execute_ex4_hot_air(attacker: card_object, defender: card_object, is_oppone
 	if main._should_bail(): return
 	var fire = attacker.attached_energies.filter(func(e): return "Fire" in main.get_energy_provided_by_card(e))
 	if not fire.is_empty():
-		var ha_e = await r4_pick_own_energy(attacker, fire, is_opponent, "HOT AIR: DISCARD A FIRE ENERGY")   # OLD ISSUE 328
+		var ha_e = await r4_pick_own_energy(attacker, fire, is_opponent, "HOT AIR: DISCARD A FIRE ENERGY")
 		if main._should_bail(): return
 		main.card_ops.discard_energy_from_pokemon(ha_e, is_opponent)
 		attacker.attached_energies.erase(ha_e)
@@ -21940,8 +20818,6 @@ func execute_ex4_flame_ball(attacker: card_object, defender: card_object, is_opp
 	if await handle_attack_blind(attacker, is_opponent): return
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
-	# ISSUE #549: the optional follow-up (Energy discard / Bench hit) resolves BEFORE Knock Outs, as the rules say -
-	# the KO, Prize and new Active came first and the bench hit landed after them.
 	var fire = attacker.attached_energies.filter(func(e): return "Fire" in main.get_energy_provided_by_card(e))
 	var bench = main.opponent_bench if is_opponent else main.player_bench
 	if fire.is_empty() or bench.is_empty(): return
@@ -21949,8 +20825,8 @@ func execute_ex4_flame_ball(attacker: card_object, defender: card_object, is_opp
 	var target: card_object = null
 	var e: card_object = null
 	if is_opponent:
-		# OLD ISSUE 328: the CPU always moved one to bench[0]. Now: only a spare Fire Energy (or when the attacker is
-		# going down), to the Benched Pokémon that needs it most.
+		# Now: only a spare Fire Energy (or when the attacker is going down), to the Benched Pokémon that needs it
+		# most.
 		e = await r4_pick_own_energy(attacker, fire, true, "")
 		target = main.cpu_ai.cpu_pick_benefit_recipient(bench, "energy", e)
 		do_it = target != null and main.cpu_ai.cpu_rank_benefit_recipient(target, "energy", e) > 25.0 and r4_cpu_spend_energy(attacker, e, false)
@@ -21964,10 +20840,10 @@ func execute_ex4_flame_ball(attacker: card_object, defender: card_object, is_opp
 			if main._should_bail(): return
 	if do_it and target != null:
 		if e == null: e = fire[0]
-		var _emr_21747: Dictionary = main.card_ops.capture_rect(e, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+		var _emr_21747: Dictionary = main.card_ops.capture_rect(e, "attached", false)
 		attacker.attached_energies.erase(e)
 		target.attached_energies.append(e)
-		await main.card_ops.fly_attach(e, "attached", _emr_21747)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+		await main.card_ops.fly_attach(e, "attached", _emr_21747)
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 		main.display_active_pokemon_energies(is_opponent)
@@ -21997,7 +20873,7 @@ func execute_ex4_dark_poison(attacker: card_object, defender: card_object, is_op
 		await main.show_message("NO BASIC ENERGY TO DISCARD — DARK POISON DID NOTHING!")
 		if main._should_bail(): return
 		return
-	var dp_e = await r4_pick_own_energy(attacker, basics, is_opponent, "DARK POISON: DISCARD A BASIC ENERGY")   # OLD ISSUE 328
+	var dp_e = await r4_pick_own_energy(attacker, basics, is_opponent, "DARK POISON: DISCARD A BASIC ENERGY")
 	if main._should_bail(): return
 	main.card_ops.discard_energy_from_pokemon(dp_e, is_opponent)
 	attacker.attached_energies.erase(dp_e)
@@ -22028,14 +20904,13 @@ func execute_ex4_chaos_crush(attacker: card_object, defender: card_object, is_op
 	if main._should_bail(): return
 
 # Place `count` damage counters, one at a time, each on a chosen opponent Pokemon (player picks;
-# CPU targets the lowest-HP Pokemon). No confusion/blind guard here — callers guard first.
+# CPU targets the lowest-HP Pokemon).
 func execute_ex4_place_counters(attacker: card_object, is_opponent: bool, count: int) -> void:
 	for i in range(count):
 		var pool = _ex4_opp_pool(is_opponent).filter(func(c): return c != null and c.current_hp > 0)
 		if pool.is_empty(): break
 		var target: card_object
 		if is_opponent:
-			# OLD ISSUE 328: KO (ex first) / threat, not just the lowest HP
 			target = main.cpu_ai.cpu_pick_snipe_target(pool, 10)
 			if target == null: target = pool[0]
 		elif pool.size() == 1:
@@ -22058,7 +20933,6 @@ func execute_ex4_place_counters_guarded(attacker: card_object, is_opponent: bool
 # Put 1 damage counter (10 HP) on a target, ignoring Weakness/Resistance, and trigger on-damage bodies.
 func _ex4_put_counter(attacker: card_object, target: card_object, target_is_opp: bool) -> void:
 	if target == null or target.is_invincible: return
-	# OLD ISSUE 328: a damage counter is not damage — no on-damage Bodies (Rough Skin...), label over the right card.
 	await gym1_place_counters(target, 10, target_is_opp)
 
 # Psymist (ex4 Baltoy): flip 2 coins; place 1 damage counter per heads on chosen opponent Pokemon.
@@ -22066,7 +20940,7 @@ func execute_ex4_psymist(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips_b9: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #535: all coins at once
+	var _flips_b9: Array = await main.flip_coins_batch(2, is_opponent)
 	if main._should_bail(): return
 	heads += _flips_b9.count(true)
 	await main.show_message("PSYMIST! GOT " + str(heads) + " HEADS!")
@@ -22116,11 +20990,11 @@ func execute_ex4_self_charge(attacker: card_object, is_opponent: bool) -> void:
 		chosen = await main.card_ops.choose_card(energies, is_opponent, "SELF CHARGE", "Choose an Energy to attach", "ATTACH", false)
 		if main._should_bail(): return
 		if chosen == null: chosen = energies[0]
-	var _atr_21821: Dictionary = main.card_ops.capture_rect_any(chosen)   # AUDIT 2026-11-17: flight
+	var _atr_21821: Dictionary = main.card_ops.capture_rect_any(chosen)
 	hand.erase(chosen)
 	chosen.current_location = "attached"
 	attacker.attached_energies.append(chosen)
-	await main.card_ops.fly_attach(chosen, "hand", _atr_21821)   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_attach(chosen, "hand", _atr_21821)
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	main.refresh_hand_display(is_opponent)
@@ -22171,13 +21045,12 @@ func execute_ex4_green_heal(attacker: card_object, is_opponent: bool) -> void:
 func execute_ex4_volcanic_ash(attacker: card_object, is_opponent: bool, energy_type: String = "Fire", va_dmg: int = 100) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 325: ex7-97 Rocket's Entei ex discards ANY 2 Energy for 60 (ex4 = 2 Fire for 100); the owner picks.
 	var fire = attacker.attached_energies.filter(func(e): return energy_type == "" or energy_type in main.get_energy_provided_by_card(e))
 	if fire.size() < 2:
 		await main.show_message("NOT ENOUGH ENERGY — VOLCANIC ASH DID NOTHING!")
 		if main._should_bail(): return
 		return
-	var va_picks: Array = await pick_own_energies(attacker, fire, 2, is_opponent, "VOLCANIC ASH: DISCARD 2 ENERGY")   # AUDIT 2026-11-17: all picked on ONE screen (was one prompt per card)
+	var va_picks: Array = await pick_own_energies(attacker, fire, 2, is_opponent, "VOLCANIC ASH: DISCARD 2 ENERGY")
 	if main._should_bail(): return
 	for va_e in va_picks:
 		fire.erase(va_e)
@@ -22191,7 +21064,7 @@ func execute_ex4_volcanic_ash(attacker: card_object, is_opponent: bool, energy_t
 	if pool.size() == 1:
 		target = pool[0]
 	elif is_opponent:
-		target = main.cpu_ai.cpu_pick_snipe_target(pool, va_dmg)   # OLD ISSUE 325: KO/threat, not lowest HP
+		target = main.cpu_ai.cpu_pick_snipe_target(pool, va_dmg)
 		if target == null: target = pool[0]
 	else:
 		target = await main.card_ops.choose_card(pool, is_opponent, "VOLCANIC ASH", "Choose 1 of your opponent's Pokemon", "SELECT", false, func(c): return 100.0 - c.current_hp)
@@ -22216,7 +21089,7 @@ func execute_ex4_energy_flip(attacker: card_object, is_opponent: bool) -> void:
 	if bench_pool.size() == 1:
 		target = bench_pool[0]
 	elif is_opponent:
-		target = main.cpu_ai.cpu_pick_snipe_target(bench_pool, 10)   # OLD ISSUE 328
+		target = main.cpu_ai.cpu_pick_snipe_target(bench_pool, 10)
 		if target == null: target = bench_pool[0]
 	else:
 		target = await main.card_ops.choose_card(bench_pool, is_opponent, "ENERGY FLIP", "Choose a Benched Pokemon", "SELECT", false, func(c): return 100.0 - c.current_hp)
@@ -22225,8 +21098,8 @@ func execute_ex4_energy_flip(attacker: card_object, is_opponent: bool) -> void:
 	await main.card_ops.apply_bench_damage(target, 10, not is_opponent)
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	# OLD ISSUE 328: the CPU used to skip this. It moves the player's most useful Energy onto the Pokémon that can
-	# use it least (cpu_pick_energy_dump_target) when that is a different Pokémon.
+	# It moves the player's most useful Energy onto the Pokémon that can use it least (cpu_pick_energy_dump_target)
+	# when that is a different Pokémon.
 	if is_opponent and _ko_alive(target) and target.attached_energies.size() > 0:
 		var cpu_others = _ex4_opp_pool(is_opponent).filter(func(c): return c != null and c != target and c.current_hp > 0)
 		if not cpu_others.is_empty():
@@ -22234,10 +21107,10 @@ func execute_ex4_energy_flip(attacker: card_object, is_opponent: bool) -> void:
 			if ce == null: ce = target.attached_energies[0]
 			var cdest = main.cpu_ai.cpu_pick_energy_dump_target(cpu_others, ce)
 			if cdest != null and main.cpu_ai.cpu_rank_benefit_recipient(cdest, "energy", ce) <= main.cpu_ai.cpu_rank_benefit_recipient(target, "energy", ce):
-				var _emr_22015: Dictionary = main.card_ops.capture_rect(ce, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+				var _emr_22015: Dictionary = main.card_ops.capture_rect(ce, "attached", false)
 				target.attached_energies.erase(ce)
 				cdest.attached_energies.append(ce)
-				await main.card_ops.fly_attach(ce, "attached", _emr_22015)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+				await main.card_ops.fly_attach(ce, "attached", _emr_22015)
 				if main._should_bail(): return
 				main.play_energy_attach_sfx()
 				main.display_pokemon(not is_opponent)
@@ -22258,10 +21131,10 @@ func execute_ex4_energy_flip(attacker: card_object, is_opponent: bool) -> void:
 				var dest = await main.card_ops.choose_card(others, is_opponent, "ENERGY FLIP", "Choose where to move it", "SELECT", false)
 				if main._should_bail(): return
 				if dest != null:
-					var _emr_22036: Dictionary = main.card_ops.capture_rect(e, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+					var _emr_22036: Dictionary = main.card_ops.capture_rect(e, "attached", false)
 					target.attached_energies.erase(e)
 					dest.attached_energies.append(e)
-					await main.card_ops.fly_attach(e, "attached", _emr_22036)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+					await main.card_ops.fly_attach(e, "attached", _emr_22036)
 					if main._should_bail(): return
 					main.play_energy_attach_sfx()
 					main.display_pokemon(not is_opponent)
@@ -22283,7 +21156,7 @@ func execute_ex4_crushing_wave(attacker: card_object, is_opponent: bool) -> void
 	if pool.size() == 1:
 		target = pool[0]
 	elif is_opponent:
-		target = main.cpu_ai.cpu_pick_snipe_target(pool, 40)   # OLD ISSUE 328
+		target = main.cpu_ai.cpu_pick_snipe_target(pool, 40)
 		if target == null: target = pool[0]
 	else:
 		target = await main.card_ops.choose_card(pool, is_opponent, "CRUSHING WAVE", "Choose 1 of your opponent's Pokemon", "SELECT", false, func(c): return 100.0 - c.current_hp)
@@ -22317,7 +21190,6 @@ func execute_ex4_aqua_reverse(attacker: card_object, defender: card_object, is_o
 		var do_it = true
 		var chosen: card_object = null
 		if is_opponent:
-			# OLD ISSUE 328: the CPU always pulled one up — now only for a KO it can't get on the current Defender.
 			chosen = main.cpu_ai.cpu_pick_snipe_target(candidates, base_damage)
 			if chosen != null and (r4_would_ko(attacker, defender, base_damage) or not r4_would_ko(attacker, chosen, base_damage)):
 				chosen = null
@@ -22341,7 +21213,6 @@ func _ex4_swap_to_active(new_active: card_object, def_is_opp: bool) -> void:
 	var old_active = main.opponent_active_pokemon if def_is_opp else main.player_active_pokemon
 	var bench = main.opponent_bench if def_is_opp else main.player_bench
 	if new_active == null or old_active == null: return
-	# ISSUE #7: animate_retreat owns the single message, sequenced swap animation, data swap and refresh.
 	await main.animate_retreat(old_active, new_active, [], def_is_opp, true)
 	if main._should_bail(): return
 	await main.powers_and_bodies.check_spikes(new_active, def_is_opp)
@@ -22353,7 +21224,7 @@ func _ex4_swap_to_active(new_active: card_object, def_is_opp: bool) -> void:
 # ══════════════════════════════════════════════════════════════════════════════
 func _register_ex5_attacks() -> void:
 	# ── Collision overrides (registered last → win for every set; branch on ex5 wording) ──
-	# Lightning Strike: ex5 Lanturn base 50 / boosted 90 (neo3 base 40; ex2 base 40). Read both from card.
+	# Lightning Strike: ex5 Lanturn base 50 / boosted 90 (neo3 base 40; ex2 base 40).
 	_attack_dispatch["lightning strike"] = func(atk, a, d, opp):
 		var b = parse_attack_base_damage(atk)
 		var boost = extract_number_before(atk.get("text","").to_lower(), "instead")
@@ -22363,8 +21234,6 @@ func _register_ex5_attacks() -> void:
 	# Spark: ex5 Chinchou (ex5-56) is Bench-only (no Active damage); every other Spark hits Active + Bench.
 	_attack_dispatch["spark"] = func(atk, a, d, opp):
 		var text = atk.get("text","").to_lower()
-		# AUDIT 2026-11-18 #36: the printed damage field always hits the Defending Pokémon (pop1-12 Minun / ex5-56
-		# Chinchou print 10 there); only a Spark with an empty damage field is Bench-only.
 		var b = parse_attack_base_damage(atk)
 		var cnt = 2 if "2 of your opponent" in text else 1
 		await execute_bench_choose_spread(a, d, opp, b, cnt, 10, false)
@@ -22380,11 +21249,10 @@ func _register_ex5_attacks() -> void:
 	# Whirlwind / Wail: base damage then the opponent switches their Active with a Benched (they choose).
 	_attack_dispatch["whirlwind"] = func(atk, a, d, opp): var b=parse_attack_base_damage(atk); await execute_ex5_gust_opp_choose(a, d, opp, b); await _attack_finish(b>0, b, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["wail"]      = func(atk, a, d, opp): var b=parse_attack_base_damage(atk); await execute_ex5_gust_opp_choose(a, d, opp, b); await _attack_finish(b>0, b, atk, a.metadata.get("types",["Colorless"]), opp)
-	# Steel Wave: ex5 Registeel ex hits same-type Bench for 20 (ecard2 Magneton = 10). Handled by the
-	# generalized execute_ecard2_steel_wave (reads per-bench from text).
+	# Steel Wave: ex5 Registeel ex hits same-type Bench for 20 (ecard2 Magneton = 10).
 	_attack_dispatch["steel wave"] = func(atk, a, d, opp): var b=parse_attack_base_damage(atk); var pb=extract_number_before(atk.get("text","").to_lower(), "damage to each"); await execute_ecard2_steel_wave(a, d, opp, b, (pb if pb > 0 else 10)); await _attack_finish(true, b, atk, a.metadata.get("types",["Colorless"]), opp)
 	# Brick Smash (ex5-9 Machamp) / Swift (ex5-5/59): damage unaffected by anything on the Defender.
-	_attack_dispatch["brick smash"] = func(atk, a, d, opp): var b=parse_attack_base_damage(atk); await execute_swift(a, d, opp, b); await _attack_finish(true, b, atk, a.metadata.get("types",["Colorless"]), opp)   # OLD ISSUE 329: "isn't affected by ... any other effects on the Defending" = Swift (Sonicboom still applied Defender etc.)
+	_attack_dispatch["brick smash"] = func(atk, a, d, opp): var b=parse_attack_base_damage(atk); await execute_swift(a, d, opp, b); await _attack_finish(true, b, atk, a.metadata.get("types",["Colorless"]), opp)
 	# Call for Family: ex5 Beldum (ex5-54) searches for ANY Basic Pokemon (no type/name restriction).
 	_attack_dispatch["call for family"] = func(atk, a, d, opp):
 		var text = atk.get("text","")
@@ -22411,7 +21279,7 @@ func _register_ex5_attacks() -> void:
 	_attack_dispatch["muddy eye"]         = func(atk, a, d, opp): var dmg=await execute_ex5_muddy_eye(a, d, opp); await _attack_finish(true, dmg, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["flutter trick"]     = func(atk, a, d, opp): var b=parse_attack_base_damage(atk); await execute_ex5_flutter_trick(a, d, opp, b); await _attack_finish(true, b, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["triple poison"]     = func(atk, a, d, opp): var b=parse_attack_base_damage(atk); await execute_ex5_toxic_counters(a, d, opp, b, 30); await _attack_finish(true, b, atk, a.metadata.get("types",["Colorless"]), opp)
-	_attack_dispatch["dark provide"]      = func(atk, a, d, opp): await execute_ex5_attach_from_hand(a, opp, ["Grass","Darkness"], 1, false, true); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)   # AUDIT 2026-11-18 #92
+	_attack_dispatch["dark provide"]      = func(atk, a, d, opp): await execute_ex5_attach_from_hand(a, opp, ["Grass","Darkness"], 1, false, true); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["growth spurt"]      = func(atk, a, d, opp): await execute_ex5_attach_from_hand(a, opp, ["Grass"], 1, true); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["plus energy"]       = func(atk, a, d, opp): await execute_ex5_plus_energy(a, opp); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["mass destruction"]  = func(atk, a, d, opp): await execute_ex5_mass_destruction(a, d, opp); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
@@ -22510,7 +21378,7 @@ func execute_ex5_place_counters_defender(attacker: card_object, defender: card_o
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	if defender != null and n > 0:
-		await gym1_place_counters(defender, n * 10, not is_opponent)   # OLD ISSUE 329: honours Agility-style protection
+		await gym1_place_counters(defender, n * 10, not is_opponent)
 		if main._should_bail(): return
 		await main.show_message("PUT " + str(n) + " DAMAGE COUNTERS ON THE DEFENDING POKEMON!")
 		if main._should_bail(): return
@@ -22546,18 +21414,16 @@ func execute_ex5_flutter_trick(attacker: card_object, defender: card_object, is_
 		if not opp_hand.is_empty():
 			var chosen: card_object = null
 			if is_opponent:
-				# OLD ISSUE 329: "look at your opponent's hand and choose" — the CPU took a random card
 				chosen = opp_hand[0]
 				for c in opp_hand:
 					if _r4_player_card_value(c) > _r4_player_card_value(chosen): chosen = c
 			else:
-				# OLD ISSUE 367: the hand array itself was passed, so the selection screen drew it FACE DOWN — the player
-				# had to pick blind from a "look at your opponent's hand" effect. A copy is shown face up.
+				# A copy is shown face up.
 				chosen = await main.card_ops.choose_card(opp_hand.duplicate(), is_opponent, "FLUTTER TRICK", "Choose a card for your opponent to discard", "DISCARD", false, Callable(), true)
 				if main._should_bail(): return
 				if chosen == null: chosen = opp_hand[0]
 			await main.card_ops.send_to_discard(chosen, not is_opponent, true)
-			opp_hand.erase(chosen)   # OLD ISSUE 367: send_to_discard doesn't take it out of the hand
+			opp_hand.erase(chosen)
 			main.refresh_hand_display(not is_opponent)
 			if main._should_bail(): return
 			await main.show_message("FLUTTER TRICK! DISCARDED A CARD FROM THE OPPONENT'S HAND!")
@@ -22580,14 +21446,12 @@ func execute_ex5_toxic_counters(attacker: card_object, defender: card_object, is
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 
-# Attach up to `count` basic Energy of one of `types` from your hand. If `to_self_only`, attach to the
-# attacker; otherwise to any of your Pokemon (player chooses; CPU attaches to its Active).
+# Attach up to `count` basic Energy of one of `types` from your hand.
 func execute_ex5_attach_from_hand(attacker: card_object, is_opponent: bool, types: Array, count: int, to_self_only: bool, typed_cards: bool = false) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var hand = main.opponent_hand if is_opponent else main.player_hand
 	var type_filter = func(c):
-		# AUDIT 2026-11-18 #92: typed_cards = "a <Type> Energy CARD" (Darkness / Metal Energy are Special cards here).
 		if typed_cards:
 			for t in types:
 				if main.is_typed_energy_card(c, t): return true
@@ -22608,14 +21472,13 @@ func execute_ex5_attach_from_hand(attacker: card_object, is_opponent: bool, type
 			break
 		var e: card_object
 		if is_opponent:
-			e = main.cpu_ai.cpu_pick_best_keep(pool)   # OLD ISSUE 329: was pool[0]
+			e = main.cpu_ai.cpu_pick_best_keep(pool)
 			if e == null: e = pool[0]
 		else:
 			if i >= player_picks.size(): break
 			e = player_picks[i]
 		var target := attacker
 		if not to_self_only and is_opponent:
-			# OLD ISSUE 329: the CPU always put it on the attacker — now on the Pokémon that needs it most.
 			var cpu_t = main.cpu_ai.cpu_pick_benefit_recipient(main.card_ops.get_all_pokemon_in_play(true), "energy", e)
 			if cpu_t != null: target = cpu_t
 		if not to_self_only and not is_opponent:
@@ -22624,15 +21487,15 @@ func execute_ex5_attach_from_hand(attacker: card_object, is_opponent: bool, type
 				target = await main.card_ops.choose_card(mine, false, "ATTACH ENERGY", "Choose a Pokemon to attach to", "SELECT", false)
 				if main._should_bail(): return
 				if target == null: target = attacker
-		var _atr_22317: Dictionary = main.card_ops.capture_rect_any(e)   # AUDIT 2026-11-17: flight
+		var _atr_22317: Dictionary = main.card_ops.capture_rect_any(e)
 		hand.erase(e)
 		e.current_location = "attached"
 		target.attached_energies.append(e)
-		await main.card_ops.fly_attach(e, "hand", _atr_22317)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(e, "hand", _atr_22317)
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 		main.trainer_effects.ex5_island_cave_on_attach(target, is_opponent)
-		main.powers_and_bodies.on_effect_attach_from_hand(target, e, is_opponent)   # AUDIT 2026-11-18 #157
+		main.powers_and_bodies.on_effect_attach_from_hand(target, e, is_opponent)
 	main.display_active_pokemon_energies(is_opponent)
 	main.display_pokemon(is_opponent)
 	main.refresh_hand_display(is_opponent)
@@ -22657,7 +21520,7 @@ func execute_ex5_mass_destruction(attacker: card_object, defender: card_object, 
 			await main.show_message("MASS DESTRUCTION DID NOTHING (SPECIAL ENERGY ATTACHED)!")
 			if main._should_bail(): return
 			return
-	if defender != null and not is_protected_from_effects(defender):   # OLD ISSUE 329: Agility-style protection stops it
+	if defender != null and not is_protected_from_effects(defender):
 		defender.current_hp = 0
 		main.display_hp_circles_above_align(defender, not is_opponent)
 	attacker.current_hp = 0
@@ -22666,8 +21529,7 @@ func execute_ex5_mass_destruction(attacker: card_object, defender: card_object, 
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 
-# Deal `dmg` to every one of the opponent's Pokemon. Weakness/Resistance apply to the Active only when
-# `wr_active` is true; Bench never gets W/R.
+# Deal `dmg` to every one of the opponent's Pokemon.
 func execute_ex5_hit_all_opponent(attacker: card_object, is_opponent: bool, dmg: int, wr_active: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -22701,7 +21563,6 @@ func execute_ex5_extra_draw(attacker: card_object, is_opponent: bool) -> void:
 		return
 	var deck = main.opponent_deck if is_opponent else main.player_deck
 	var found = deck.filter(func(c): return c.metadata.get("supertype","") == "Energy" and "Grass" in main.get_energy_provided_by_card(c) and "Basic" in c.metadata.get("subtypes", []))
-	# OLD ISSUE 366: "search your deck for UP TO 2 Grass Energy" — the first 2 in deck order were attached automatically.
 	var ed_picks: Array = found.slice(0, min(2, found.size()))
 	if not is_opponent and not found.is_empty():
 		ed_picks = await main.card_ops.prompt_select_cards(found, 0, 2, "EXTRA DRAW", "Choose up to 2 Grass Energy to attach to " + attacker.metadata.get("name",""), "ATTACH", false, true)
@@ -22711,7 +21572,7 @@ func execute_ex5_extra_draw(attacker: card_object, is_opponent: bool) -> void:
 		deck.erase(e)
 		e.current_location = "attached"
 		attacker.attached_energies.append(e)
-		await main.card_ops.fly_attach(e, "deck", {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(e, "deck", {})
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 	deck.shuffle()
@@ -22727,7 +21588,6 @@ func execute_ex5_make_a_wish(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_blind(attacker, is_opponent): return
 	var did = await execute_ex5_search_and_evolve(attacker, is_opponent, "")
 	if did:
-		# AUDIT 2026-11-18 #166: a damage counter, not damage - no PlusPower / Defender modifiers.
 		await gym1_place_counters(attacker, 10, is_opponent)
 		if main._should_bail(): return
 		await main.show_message("MAKE A WISH! PUT 1 DAMAGE COUNTER ON JIRACHI!")
@@ -22735,8 +21595,6 @@ func execute_ex5_make_a_wish(attacker: card_object, is_opponent: bool) -> void:
 	await main.check_all_knockouts()
 
 # Shared: search the deck for an Evolution card that evolves one of your in-play Pokemon and play it.
-# If `evolves_from_name` is non-empty, restrict to cards that evolve from that specific Pokemon (used
-# by Ascension). Returns true if an evolution actually happened.
 func execute_ex5_search_and_evolve(attacker: card_object, is_opponent: bool, evolves_from_name: String) -> bool:
 	var deck = main.opponent_deck if is_opponent else main.player_deck
 	var in_play = main.card_ops.get_all_pokemon_in_play(is_opponent)
@@ -22748,7 +21606,7 @@ func execute_ex5_search_and_evolve(attacker: card_object, is_opponent: bool, evo
 		if evolves_from_name != "" and ef != evolves_from_name: continue
 		for tgt in in_play:
 			if tgt.placed_on_field_this_turn: continue
-			if evolves_from_name != "" and tgt != attacker: continue   # OLD ISSUE 329: Ascension evolves THIS Pokémon
+			if evolves_from_name != "" and tgt != attacker: continue
 			if main.can_evolve_from(evo, tgt):
 				pairs.append({"evo": evo, "target": tgt})
 	if pairs.is_empty():
@@ -22758,7 +21616,6 @@ func execute_ex5_search_and_evolve(attacker: card_object, is_opponent: bool, evo
 		return false
 	var chosen: Dictionary
 	if is_opponent:
-		# OLD ISSUE 329: the evolution worth most (Stage 2 / the Active first), not the first in deck order
 		chosen = pairs[0]
 		var mw_best := -INF
 		for p in pairs:
@@ -22833,18 +21690,18 @@ func execute_ex5_push_aside(attacker: card_object, defender: card_object, is_opp
 	if not pool.is_empty():
 		var chosen: card_object
 		if is_opponent:
-			chosen = pool[0]   # OLD ISSUE 329: the Pokémon the player would miss most
+			chosen = pool[0]
 			for c in pool:
 				if _r4_player_card_value(c) > _r4_player_card_value(chosen): chosen = c
 		else:
 			chosen = await main.card_ops.choose_card(pool, is_opponent, "PUSH ASIDE", "Choose a Pokemon to put on the bottom of the opponent's deck", "SELECT", false, Callable(), true)
 			if main._should_bail(): return
 			if chosen == null: chosen = pool[0]
-		var _fr1: Dictionary = main.card_ops.capture_rect(chosen, "hand", not (is_opponent))   # AUDIT 2026-11-17: flight
+		var _fr1: Dictionary = main.card_ops.capture_rect(chosen, "hand", not (is_opponent))
 		opp_hand.erase(chosen)
 		chosen.current_location = "deck"
 		opp_deck.append(chosen)
-		await main.card_ops.fly_card(chosen, "hand", "deck", not (is_opponent), -1, _fr1)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(chosen, "hand", "deck", not (is_opponent), -1, _fr1)
 		main.refresh_hand_display(not is_opponent)
 		main.update_deck_icon(not is_opponent)
 		await main.show_message("PUSH ASIDE! A POKEMON WAS PUT ON THE BOTTOM OF THE DECK!")
@@ -22880,15 +21737,11 @@ func execute_ex5_sheer_cold(attacker: card_object, defender: card_object, is_opp
 	await main.check_all_knockouts()
 
 # Shared "choose 1 Special Condition" chooser (Magic Pollen / Delta Beam / Miracle Leaf pattern).
-# Returns the chosen status string. CPU picks `cpu_pick`. `allowed` defaults to the four attack-
-# applicable conditions; pass a custom list for cards that restrict the choice.
-func choose_special_condition(is_opponent: bool, header: String, cpu_pick: String = "Paralyzed", allowed: Array = ["Asleep", "Burned", "Confused", "Paralyzed", "Poisoned"]) -> String:   # OLD ISSUE 328: + Burned
+func choose_special_condition(is_opponent: bool, header: String, cpu_pick: String = "Paralyzed", allowed: Array = ["Asleep", "Burned", "Confused", "Paralyzed", "Poisoned"]) -> String:
 	if is_opponent:
-		# OLD ISSUE 375: the CPU picks the condition worth most on THIS board (shared status maths), not a fixed one.
 		var smart: String = main.cpu_ai.cpu_pick_status(allowed)
 		return smart if smart != "" else cpu_pick
-	# FIX 2026-11-16: the choices used to be fake "cards" (uid "opt_asleep"...) in the card picker - they have no
-	# art, so the player saw a blank screen (Team Aqua TM Miracle). One labelled button per condition instead.
+	# One labelled button per condition instead.
 	var labels: Array = []
 	for s in allowed:
 		labels.append(String(s).to_upper())
@@ -22909,7 +21762,7 @@ func execute_ex5_miracle_powder(attacker: card_object, defender: card_object, is
 	var coin = await main.flip_coin(false, is_opponent)
 	if main._should_bail(): return
 	if coin and defender != null and defender.current_hp > 0:
-		var status = await choose_special_condition(is_opponent, "MIRACLE POWDER!", r3_cpu_best_condition(defender, ["Asleep", "Burned", "Confused", "Paralyzed", "Poisoned"]))   # OLD ISSUE 328: CPU always Paralyzed
+		var status = await choose_special_condition(is_opponent, "MIRACLE POWDER!", r3_cpu_best_condition(defender, ["Asleep", "Burned", "Confused", "Paralyzed", "Poisoned"]))
 		if main._should_bail(): return
 		main.card_ops.apply_status(defender, status, not is_opponent)
 		await main.show_message("MIRACLE POWDER! THE DEFENDING POKEMON IS NOW " + status.to_upper() + "!")
@@ -22928,7 +21781,7 @@ func execute_ex5_chime(attacker: card_object, defender: card_object, is_opponent
 		return
 	var chosen: card_object
 	if is_opponent:
-		chosen = supporters[0]   # OLD ISSUE 329: the Supporter whose effect scores best for the CPU right now
+		chosen = supporters[0]
 		for c in supporters:
 			if main.cpu_ai.cpu_score_trainer_card(c) > main.cpu_ai.cpu_score_trainer_card(chosen): chosen = c
 	else:
@@ -22968,14 +21821,13 @@ func execute_ex5_bonus_per_type_pokemon(attacker: card_object, defender: card_ob
 	return dmg
 
 # SILVER WIND (Masquerain ex5-20): base damage, then during your next turn any attack that damages the
-# Defender does 30 more. Implemented via a per-target effect read by an ex5 damage-modifier hook.
+# Defender does 30 more.
 func execute_ex5_silver_wind(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
 	if defender != null and defender.current_hp > 0:
-		# OLD ISSUE 329: "during YOUR next turn" — the marker used to expire when this turn ended, so it never applied.
 		# It now carries the turn it was set; the hook only adds the bonus on turn + 2 (the attacker's next turn).
 		defender.set_effect("ex5_silver_wind", "until_leaves_play", {"bonus": r4_num({"text": "30 more damage"}, "more damage", 30), "turn": main.turn_number})
 		await main.show_message("SILVER WIND! THE DEFENDING POKEMON WILL TAKE 30 MORE DAMAGE NEXT TURN!")
@@ -22995,12 +21847,11 @@ func execute_ex5_search_energy_to_self(attacker: card_object, is_opponent: bool,
 		return
 	var e: card_object
 	if is_opponent:
-		e = _r3_cpu_needed_energy(pool, attacker)   # OLD ISSUE 329
+		e = _r3_cpu_needed_energy(pool, attacker)
 	else:
 		e = await main.card_ops.choose_card(pool, is_opponent, "SEARCH ENERGY", "Choose a " + energy_type + " Energy to attach", "ATTACH", false)
 		if main._should_bail(): return
 		if e == null: e = pool[0]
-	# ISSUE #436: flown from its pile to the energy slot (the deck glows in the Energy's colour).
 	await main.card_ops.attach_energy_from_pile_animated(e, attacker, is_opponent, source == "deck")
 	if main._should_bail(): return
 	if source == "deck": pile.shuffle()
@@ -23016,17 +21867,16 @@ func execute_ex5_scattered_shower(attacker: card_object, is_opponent: bool) -> v
 	if await handle_attack_blind(attacker, is_opponent): return
 	var hand = main.opponent_hand if is_opponent else main.player_hand
 	var deck = main.opponent_deck if is_opponent else main.player_deck
-	var _hj: Array = main.card_ops.lift_cards(hand, "hand", is_opponent)   # AUDIT 2026-11-17: hand flies into the deck
+	var _hj: Array = main.card_ops.lift_cards(hand, "hand", is_opponent)
 	for c in hand.duplicate():
 		c.current_location = "deck"
 		deck.append(c)
 	hand.clear()
 	deck.shuffle()
 	main.refresh_hand_display(is_opponent)
-	await main.card_ops.fly_lifted(_hj, "deck", is_opponent)   # AUDIT 2026-11-17: hand flies into the deck
+	await main.card_ops.fly_lifted(_hj, "deck", is_opponent)
 	if main._should_bail(): return
 	main.update_deck_icon(is_opponent)
-	# OLD ISSUE 329: "draw UP TO 5" — the player picks how many (always 5 before)
 	var ss_n = await r3_choose_count(is_opponent, "SCATTERED SHOWER: DRAW HOW MANY?", min(5, deck.size()), min(5, deck.size()))
 	if main._should_bail(): return
 	await main.card_ops.draw_n(is_opponent, ss_n)
@@ -23068,7 +21918,7 @@ func execute_ex5_recover_stadium_to_hand(attacker: card_object, is_opponent: boo
 		return
 	var chosen: card_object
 	if is_opponent:
-		chosen = pool[0]   # OLD ISSUE 329
+		chosen = pool[0]
 		for c in pool:
 			if main.cpu_ai.cpu_score_trainer_card(c) > main.cpu_ai.cpu_score_trainer_card(chosen): chosen = c
 	else:
@@ -23092,7 +21942,7 @@ func execute_ex5_forecast(attacker: card_object, is_opponent: bool) -> void:
 		return
 	var chosen: card_object
 	if is_opponent:
-		chosen = pool[0]   # OLD ISSUE 329
+		chosen = pool[0]
 		for c in pool:
 			if main.cpu_ai.cpu_score_trainer_card(c) > main.cpu_ai.cpu_score_trainer_card(chosen): chosen = c
 	else:
@@ -23152,17 +22002,17 @@ func execute_ex5_fruition(attacker: card_object, is_opponent: bool) -> void:
 		if dest == null: return
 	var e = attacker.attached_energies[0]
 	if is_opponent:
-		e = attacker.attached_energies[0]   # OLD ISSUE 329: the Energy the destination can use most
+		e = attacker.attached_energies[0]
 		for x in attacker.attached_energies:
 			if main.cpu_ai.cpu_rank_benefit_recipient(dest, "energy", x) > main.cpu_ai.cpu_rank_benefit_recipient(dest, "energy", e): e = x
 	if not is_opponent and attacker.attached_energies.size() > 1:
 		e = await main.card_ops.choose_card(attacker.attached_energies, false, "FRUITION", "Choose an Energy to move", "MOVE", false)
 		if main._should_bail(): return
 		if e == null: e = attacker.attached_energies[0]
-	var _emr_22930: Dictionary = main.card_ops.capture_rect(e, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+	var _emr_22930: Dictionary = main.card_ops.capture_rect(e, "attached", false)
 	attacker.attached_energies.erase(e)
 	dest.attached_energies.append(e)
-	await main.card_ops.fly_attach(e, "attached", _emr_22930)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+	await main.card_ops.fly_attach(e, "attached", _emr_22930)
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	var heal = min(40, dest.get_max_hp() - dest.current_hp)
@@ -23183,7 +22033,6 @@ func execute_ex5_coral_glow(attacker: card_object, is_opponent: bool) -> void:
 		if "Basic" in p.metadata.get("subtypes", []): n += 1
 	var hand = main.opponent_hand if is_opponent else main.player_hand
 	n = min(n, max(0, 10 - hand.size()))
-	# OLD ISSUE 329: "draw a number of cards UP TO" — the player picks
 	n = await r3_choose_count(is_opponent, "CORAL GLOW: DRAW HOW MANY?", n, n)
 	if main._should_bail(): return
 	if n > 0:
@@ -23236,8 +22085,6 @@ func execute_ex5_loving_draw(attacker: card_object, is_opponent: bool) -> void:
 func execute_ex5_sweet_temptation(attacker: card_object, defender: card_object, is_opponent: bool, dmg: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 329: "Switch 1 of your opponent's Benched Pokémon with 1 of the Defending" — the ATTACKER picks the
-	# Benched Pokémon (the opponent only picks which Defending one in doubles); the 10 uses Weakness/Resistance.
 	if not (main.player_bench if is_opponent else main.opponent_bench).is_empty() and not is_protected_from_effects(defender):
 		await apply_force_switch({"type": "force_switch", "target": "defender", "chooser": "attacker", "flip": "none"}, is_opponent)
 		if main._should_bail(): return
@@ -23259,14 +22106,14 @@ func execute_ex5_return_defender_energy(attacker: card_object, defender: card_ob
 	var coin = await main.flip_coin(false, is_opponent)
 	if main._should_bail(): return
 	if coin and defender != null and defender.current_hp > 0 and not defender.attached_energies.is_empty():
-		var e: card_object = await r3_pick_defender_energy(defender, is_opponent, "MINUS ENERGY")   # OLD ISSUE 329: CPU took the first
+		var e: card_object = await r3_pick_defender_energy(defender, is_opponent, "MINUS ENERGY")
 		if main._should_bail(): return
-		var _fr1: Dictionary = main.card_ops.capture_rect(e, "attached", not (is_opponent))   # AUDIT 2026-11-17: flight
+		var _fr1: Dictionary = main.card_ops.capture_rect(e, "attached", not (is_opponent))
 		defender.attached_energies.erase(e)
 		e.current_location = "hand"
 		var opp_hand = main.player_hand if is_opponent else main.opponent_hand
 		opp_hand.append(e)
-		await main.card_ops.fly_card(e, "attached", "hand", not (is_opponent), -1, _fr1)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(e, "attached", "hand", not (is_opponent), -1, _fr1)
 		main.display_active_pokemon_energies(not is_opponent)
 		main.refresh_hand_display(not is_opponent)
 		await main.show_message("MINUS ENERGY! AN ENERGY WAS RETURNED TO THE OPPONENT'S HAND!")
@@ -23327,7 +22174,7 @@ func execute_ex5_coin_bench_counters(attacker: card_object, defender: card_objec
 	if coin:
 		var opp_bench = main.player_bench if is_opponent else main.opponent_bench
 		for bp in opp_bench:
-			await gym1_place_counters(bp, n * 10, not is_opponent)   # OLD ISSUE 329: damage counters, not damage
+			await gym1_place_counters(bp, n * 10, not is_opponent)
 		if opp_bench.size() > 0:
 			await main.show_message("HEAVY BLIZZARD! PUT DAMAGE COUNTERS ON EACH BENCHED POKEMON!")
 			if main._should_bail(): return
@@ -23351,11 +22198,9 @@ func execute_ex5_shadow_crush(attacker: card_object, defender: card_object, is_o
 			do_it = await main.trainer_effects.gym1_prompt_yes_no(attacker, "SHADOW CRUSH", "Discard a Psychic Energy to discard an Energy from the Defender?", "YES", "NO")
 			if main._should_bail(): return
 		else:
-			# OLD ISSUE 325: the CPU always did it — trade only a spare Energy (or when going down anyway).
 			do_it = r4_cpu_spend_energy(attacker, psychic, false)
 		if do_it:
 			main.card_ops.discard_energy_from_pokemon(psychic, is_opponent)
-			# OLD ISSUE 325: ex5 Shuppet — "your OPPONENT discards"; ex16 Claydol ex — the attacker chooses.
 			await main.card_ops.remove_one_energy(defender, not is_opponent, (not is_opponent) if defender_picks else is_opponent)
 			if main._should_bail(): return
 			main.display_active_pokemon_energies(is_opponent)
@@ -23380,7 +22225,6 @@ func execute_ex5_damage_self_counter(attacker: card_object, defender: card_objec
 	if await handle_attack_blind(attacker, is_opponent): return
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
-	# AUDIT 2026-11-18 #165: "put N damage counters on <itself>" - counters, not damage: no PlusPower / Defender modifiers.
 	await gym1_place_counters(attacker, n * 10, is_opponent)
 	if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -23395,8 +22239,8 @@ func execute_ex5_gust_opp_choose(attacker: card_object, defender: card_object, i
 		if main._should_bail(): return
 		await main.check_all_knockouts()
 		if main._should_bail(): return
-	# OLD ISSUE 301: if the damage Knocked Out the Defending Pokémon the replacement already came in — don't
-	# make the opponent switch AGAIN. A Defending Pokémon protected from the attack's effects stays too.
+	# if the damage Knocked Out the Defending Pokémon the replacement already came in — don't
+	# make the opponent switch AGAIN.
 	var def_now = main.player_active_pokemon if is_opponent else main.opponent_active_pokemon
 	if defender == null or def_now != defender or defender.current_hp <= 0 or is_protected_from_effects(defender):
 		return
@@ -23404,8 +22248,7 @@ func execute_ex5_gust_opp_choose(attacker: card_object, defender: card_object, i
 	if main._should_bail(): return
 
 # CRUSHING MANTLE (Groudon ex5-93) / SUPER TIDAL WAVE (Kyogre ex5-94): base + `per` for each Energy
-# discarded from / shown in your hand. Crushing Mantle discards the Energy; Super Tidal Wave shuffles
-# them back into the deck after damage. `shuffle_back` selects Super Tidal Wave's behaviour.
+# discarded from / shown in your hand.
 func execute_ex5_discard_hand_energy_bonus(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, per: int, shuffle_back: bool) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
@@ -23413,8 +22256,8 @@ func execute_ex5_discard_hand_energy_bonus(attacker: card_object, defender: card
 	var energies = hand.filter(func(c): return c.metadata.get("supertype","") == "Energy")
 	var use: Array = []
 	if is_opponent:
-		# OLD ISSUE 329: the CPU threw away every Energy card in its hand. It now uses the fewest that Knock Out
-		# (Super Tidal Wave reveals the whole hand, so it's all or none), else none.
+		# It now uses the fewest that Knock Out (Super Tidal Wave reveals the whole hand, so it's all or none),
+		# else none.
 		var need := -1
 		for k in range(energies.size() + 1):
 			if k > 0 and r4_would_ko(attacker, defender, base_damage + per * k):
@@ -23437,12 +22280,12 @@ func execute_ex5_discard_hand_energy_bonus(attacker: card_object, defender: card
 		if shuffle_back:
 			e.current_location = "deck"
 			deck.append(e)
-			await main.card_ops.fly_card(e, "hand", "deck", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(e, "hand", "deck", is_opponent, -1, {})
 		else:
 			e.current_location = "discard"
 			var discard = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 			discard.append(e)
-			await main.card_ops.fly_card(e, "hand", "discard", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(e, "hand", "discard", is_opponent, -1, {})
 	if shuffle_back:
 		deck.shuffle()
 		main.update_deck_icon(is_opponent)
@@ -23462,8 +22305,7 @@ func execute_ex5_metal_reversal(attacker: card_object, defender: card_object, is
 	if await handle_attack_blind(attacker, is_opponent): return
 	var opp_bench = main.player_bench if is_opponent else main.opponent_bench
 	if not opp_bench.is_empty() and not is_protected_from_effects(defender) and not active_switch_locked(not is_opponent):
-		# OLD ISSUE 321: "YOU may choose 1 of your opponent's Benched Pokémon" — the attacker picks (the defending
-		# player used to choose). The CPU switches only when the pick beats the current Defending Pokémon.
+		# The CPU switches only when the pick beats the current Defending Pokémon.
 		var pick: card_object = null
 		if is_opponent:
 			pick = main.cpu_ai.cpu_pick_gust_target(opp_bench, base_damage, attacker)
@@ -23487,8 +22329,7 @@ func execute_ex5_metal_reversal(attacker: card_object, defender: card_object, is
 	await main.check_all_knockouts()
 
 # EXTRA COMET PUNCH (Metagross ex ex5-95): 50, and 50 more during your NEXT turn (i.e. when used on
-# consecutive own turns). The arm is set here with a "used_this_turn" marker; gym1_end_of_turn_cleanup
-# expires it if the attack isn't used again next turn, so the boost never persists beyond one turn.
+# consecutive own turns).
 func execute_ex5_extra_comet_punch(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, bonus: int) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
@@ -23506,7 +22347,6 @@ func execute_ex5_extra_comet_punch(attacker: card_object, defender: card_object,
 func execute_ex5_intense_glare(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 329: the ATTACKER picks the Benched Pokémon (the opponent picked before).
 	if not (main.player_bench if is_opponent else main.opponent_bench).is_empty() and not is_protected_from_effects(defender):
 		await apply_force_switch({"type": "force_switch", "target": "defender", "chooser": "attacker", "flip": "none"}, is_opponent)
 		if main._should_bail(): return
@@ -23527,7 +22367,7 @@ func execute_ex5_freeze_lock(attacker: card_object, defender: card_object, is_op
 	var coin = await main.flip_coin(false, is_opponent)
 	if main._should_bail(): return
 	if coin and defender != null and defender.current_hp > 0:
-		defender.set_effect("ex5_energy_lock", "end_of_own_turn", {})   # OLD ISSUE 296: was cleared as soon as the ATTACKER's turn ended
+		defender.set_effect("ex5_energy_lock", "end_of_own_turn", {})
 		await main.show_message("FREEZE LOCK! THE OPPONENT CAN'T ATTACH ENERGY TO THE DEFENDING POKEMON NEXT TURN!")
 		if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -23541,8 +22381,7 @@ func execute_ex5_tonnage(attacker: card_object, defender: card_object, is_oppone
 		boost = await main.trainer_effects.gym1_prompt_yes_no(attacker, "TONNAGE", "Do " + str(bonus) + " more damage? (" + attacker.metadata.get("name","") + " does 30 damage to itself.)", "YES", "NO")
 		if main._should_bail(): return 0
 	else:
-		# OLD ISSUE 329: the CPU always took the recoil. Boost for a KO, or when it can afford 30 without being
-		# left in KO range / Knocked Out.
+		# Boost for a KO, or when it can afford 30 without being left in KO range / Knocked Out.
 		var gains_ko = r4_would_ko(attacker, defender, base_damage + bonus) and not r4_would_ko(attacker, defender, base_damage)
 		boost = gains_ko or (attacker.current_hp > 60 and not main.cpu_ai.evaluate_ko_threats().get("cpu_active_potential_ko", false))
 		if attacker.current_hp <= 30 and not gains_ko: boost = false
@@ -23550,7 +22389,6 @@ func execute_ex5_tonnage(attacker: card_object, defender: card_object, is_oppone
 	await gym1_hit_active(attacker, defender, is_opponent, dmg)
 	if main._should_bail(): return dmg
 	if boost:
-		# ISSUE #85 / ISSUE #61: PlusPower +10 each, Defender -20 each (shared self-damage helper).
 		attacker.current_hp = max(0, attacker.current_hp - main.apply_self_damage_modifiers(attacker, 30))
 		main.display_hp_circles_above_align(attacker, is_opponent)
 	await main.check_all_knockouts()
@@ -23566,19 +22404,19 @@ func execute_ex5_ice_generator(attacker: card_object, defender: card_object, is_
 	for p in main.card_ops.get_all_pokemon_in_play(not is_opponent):
 		for ac in p.attached_cards.duplicate():
 			if ac.metadata.get("supertype","") == "Trainer":
-				var _fr1: Dictionary = main.card_ops.capture_rect(ac, "attached", not (is_opponent))   # AUDIT 2026-11-17: flight
+				var _fr1: Dictionary = main.card_ops.capture_rect(ac, "attached", not (is_opponent))
 				p.attached_cards.erase(ac)
 				ac.current_location = "discard"
 				var opp_discard = main.player_discard_pile if is_opponent else main.opponent_discard_pile
 				opp_discard.append(ac)
-				await main.card_ops.fly_card(ac, "attached", "discard", not (is_opponent), -1, _fr1)   # AUDIT 2026-11-17: flight
+				await main.card_ops.fly_card(ac, "attached", "discard", not (is_opponent), -1, _fr1)
 				discarded += 1
 	if main.current_stadium_card != null and main.current_stadium_owner_is_opponent != is_opponent:
 		main.trainer_effects.remove_current_stadium("ICE GENERATOR")
 		discarded += 1
 	main.display_pokemon(not is_opponent)
 	main.update_discard_pile_display(not is_opponent)
-	if discarded <= 0:   # OLD ISSUE 329: "If you do" — no Trainer discarded, no protection
+	if discarded <= 0:
 		await main.show_message("ICE GENERATOR! NO TRAINER CARDS TO DISCARD.")
 		return
 	attacker.is_invincible = true
@@ -23601,17 +22439,16 @@ func execute_ex5_stone_generator(attacker: card_object, is_opponent: bool) -> vo
 	await main.check_all_knockouts()
 
 # Devolve `pokemon` by one stage: the top Evolution card returns to its owner's hand and the previous
-# stage takes its place (carrying energies/attachments/damage). Mirrors ex2's devolution helper.
+# stage takes its place (carrying energies/attachments/damage).
 func _ex5_devolve_one_stage(pokemon: card_object, owner_is_opp: bool) -> void:
 	if pokemon.attached_pre_evolutions.is_empty():
 		return
 	var prev = pokemon.attached_pre_evolutions.pop_back()
 	var damage_taken = pokemon.get_max_hp() - pokemon.current_hp
-	prev.current_hp = max(0, prev.get_max_hp() - damage_taken)   # OLD ISSUE 324: carried damage can KO the lower Stage
+	prev.current_hp = max(0, prev.get_max_hp() - damage_taken)
 	prev.attached_energies = pokemon.attached_energies.duplicate()
 	prev.attached_cards = pokemon.attached_cards.duplicate()
 	prev.attached_pre_evolutions = pokemon.attached_pre_evolutions.duplicate()
-	# OLD ISSUE 324: devolving removes Special Conditions (they used to be copied onto the lower Stage).
 	main.clear_all_statuses(prev, owner_is_opp)
 	var active = main.opponent_active_pokemon if owner_is_opp else main.player_active_pokemon
 	var bench = main.opponent_bench if owner_is_opp else main.player_bench
@@ -23630,7 +22467,7 @@ func _ex5_devolve_one_stage(pokemon: card_object, owner_is_opp: bool) -> void:
 	pokemon.current_location = "hand"
 	var hand = main.opponent_hand if owner_is_opp else main.player_hand
 	hand.append(pokemon)
-	main.card_ops.fly_card(pokemon, "play", "hand", owner_is_opp)   # AUDIT 2026-11-17: flight
+	main.card_ops.fly_card(pokemon, "play", "hand", owner_is_opp)
 	main.display_pokemon(owner_is_opp)
 	main.display_active_pokemon_energies(owner_is_opp)
 	main.refresh_hand_display(owner_is_opp)
@@ -23655,24 +22492,23 @@ func execute_ex5_steel_generator(attacker: card_object, defender: card_object, i
 		return
 	var source: card_object
 	if is_opponent:
-		source = main.cpu_ai.cpu_pick_energy_removal_target(opp_all)   # OLD ISSUE 329: strip the Pokémon that needs it most
+		source = main.cpu_ai.cpu_pick_energy_removal_target(opp_all)
 		if source == null: source = opp_all[0]
 	else:
 		source = await main.card_ops.choose_card(opp_all, is_opponent, "STEEL GENERATOR", "Choose one of the opponent's Pokemon to move Energy FROM", "SELECT", false)
 		if main._should_bail(): return
 		if source == null: source = opp_all[0]
 	var basics = source.attached_energies.filter(func(e): return "Basic" in e.metadata.get("subtypes", []))
-	# OLD ISSUE 329: "choose UP TO 2" — the player picks which (and may take 1); the CPU takes 2.
 	if not is_opponent and basics.size() > 1:
-		basics = await main.card_ops.prompt_select_cards(basics, 0, 2, "STEEL GENERATOR", "Choose up to 2 basic Energy to move", "MOVE")   # OLD ISSUE 366: "up to" min 0 / exact count
+		basics = await main.card_ops.prompt_select_cards(basics, 0, 2, "STEEL GENERATOR", "Choose up to 2 basic Energy to move", "MOVE")
 		if main._should_bail(): return
 	var moved = 0
 	for e in basics:
 		if moved >= 2: break
-		var _emr_23437: Dictionary = main.card_ops.capture_rect(e, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+		var _emr_23437: Dictionary = main.card_ops.capture_rect(e, "attached", false)
 		source.attached_energies.erase(e)
 		defender.attached_energies.append(e)
-		await main.card_ops.fly_attach(e, "attached", _emr_23437)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+		await main.card_ops.fly_attach(e, "attached", _emr_23437)
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 		moved += 1
@@ -23685,20 +22521,16 @@ func execute_ex5_steel_generator(attacker: card_object, defender: card_object, i
 ############################################################## EX6 (FIRERED & LEAFGREEN) ############################################################
 ######################################################################################################################################################
 # ex6 is written for single-battle behaviour today but against the double-battle helpers
-# (card_ops.get_active_pokemon / get_defending_pokemon / get_all_pokemon_in_play). Most ex6 attacks
-# fall through to the generic resolver (coin×heads, extra-energy w/ cap, heads/tails bonus, per-counter
-# incl. self, statuses incl. multi-status, retreat-lock, self/force-switch, recoil, energy-discard).
-# Only the entries below need bespoke logic or override a colliding cross-set name.
+# (card_ops.get_active_pokemon / get_defending_pokemon / get_all_pokemon_in_play).
 
 func _register_ex6_attacks() -> void:
 	# ── Collision overrides (registered last → win globally; all read numbers from the card) ──
-	# Big Eggsplosion: ex6 Exeggutor is 40× per head (default helper is 20×). Read per-head from damage.
+	# Big Eggsplosion: ex6 Exeggutor is 40× per head (default helper is 20×).
 	_attack_dispatch["big eggsplosion"] = func(atk, a, d, opp):
 		var per = parse_attack_base_damage(atk)
 		await execute_big_eggsplosion(a, d, opp, (per if per > 0 else 20))
 		await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	# Linear Attack: choose 1 of opponent's Pokemon, N damage (W/R only if Active). ex6 Marowak 30 / Cubone 20.
-	# Read N from "does N damage to that" (damage field is blank on these).
 	_attack_dispatch["linear attack"] = func(atk, a, d, opp):
 		var n = extract_number_before(atk.get("text","").to_lower(), "damage to that")
 		await execute_ex3_choose_snipe(a, opp, (n if n > 0 else 20), false)
@@ -23728,7 +22560,7 @@ func _register_ex6_attacks() -> void:
 			await execute_neo2_fury_cutter(a, d, opp)
 		await _attack_finish(true, 10, atk, a.metadata.get("types",["Colorless"]), opp)
 	# Energy Stream: base damage then attach a basic Energy from discard. ex3 gates on a coin flip; ex6
-	# Poliwhirl has no flip. Branch on the presence of a coin.
+	# Poliwhirl has no flip.
 	_attack_dispatch["energy stream"] = func(atk, a, d, opp):
 		var b = parse_attack_base_damage(atk)
 		if "flip a coin" in atk.get("text","").to_lower():
@@ -23736,22 +22568,21 @@ func _register_ex6_attacks() -> void:
 		else:
 			await execute_ex6_energy_stream(a, d, opp, b)
 		await _attack_finish(true, b, atk, a.metadata.get("types",["Colorless"]), opp)
-	# Prize Count: base + N if you have more Prizes left. ex3 hardcoded +20; ex6 Gengar ex = +40. Read N.
+	# Prize Count: base + N if you have more Prizes left. ex3 hardcoded +20; ex6 Gengar ex = +40.
 	_attack_dispatch["prize count"] = func(atk, a, d, opp):
 		var b = parse_attack_base_damage(atk)
 		var bonus = extract_number_before(atk.get("text","").to_lower(), "more damage")
 		var dmg = await execute_ex6_prize_count(a, d, opp, b, (bonus if bonus > 0 else 40))
 		await _attack_finish(true, dmg, atk, a.metadata.get("types",["Colorless"]), opp)
-	# Mega Throw: base + N if the Defender is Pokemon-ex. ex1 hardcoded +40; ex6 Poliwrath = +30. Read N.
+	# Mega Throw: base + N if the Defender is Pokemon-ex. ex1 hardcoded +40; ex6 Poliwrath = +30.
 	_attack_dispatch["mega throw"] = func(atk, a, d, opp):
 		var b = parse_attack_base_damage(atk)
 		var bonus = extract_number_before(atk.get("text","").to_lower(), "more damage")
 		var dmg = await execute_ex6_mega_throw(a, d, opp, b, (bonus if bonus > 0 else 40))
 		await _attack_finish(true, dmg, atk, a.metadata.get("types",["Colorless"]), opp)
-	# Psychic Exchange: shuffle hand into deck, draw up to N. ex6 Exeggutor = 8 (base variant = 5). Read N.
+	# Psychic Exchange: shuffle hand into deck, draw up to N. ex6 Exeggutor = 8 (base variant = 5).
 	_attack_dispatch["psychic exchange"] = func(atk, a, d, opp):
 		var n = extract_number_before(atk.get("text","").to_lower(), "cards")
-		# OLD ISSUE 366: only "draw UP TO" (ex6 Exeggutor) asks how many; gym1 Erika's Exeggutor draws exactly 5.
 		await execute_ex6_psychic_exchange(a, opp, (n if n > 0 else 5), "up to" in atk.get("text","").to_lower())
 		await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	# Fast Evolution: search deck for up to N Evolution cards → hand. ex6 Nidorina = up to 2 (ex2 = 1).
@@ -23775,8 +22606,7 @@ func _register_ex6_attacks() -> void:
 	_attack_dispatch["call for family"] = func(atk, a, d, opp):
 		await _ex6_call_for_family(atk, a, opp)
 		await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
-	# Cross-Cut: base + `more` if the Defender is Evolved. Generalized to read both from the card
-	# (ecard2 Farfetch'd = 20+20, ex6 Farfetch'd = 10+20); the old entry hardcoded 40/20.
+	# Cross-Cut: base + `more` if the Defender is Evolved.
 	_attack_dispatch["cross-cut"] = func(atk, a, d, opp):
 		var b = parse_attack_base_damage(atk)
 		var more = extract_number_before(atk.get("text","").to_lower(), "more damage")
@@ -23799,14 +22629,14 @@ func _register_ex6_attacks() -> void:
 	_attack_dispatch["egg surprise"]       = func(atk, a, d, opp): await execute_ex6_egg_surprise(a, d, opp); await _attack_finish(true, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["shot air"]           = func(atk, a, d, opp): var b=parse_attack_base_damage(atk); var pb=extract_number_before(atk.get("text","").to_lower(),"damage to 1"); await execute_bench_choose_spread(a, d, opp, b, 1, (pb if pb>0 else 20), false); await _attack_finish(true, b, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["hoard"]              = func(atk, a, d, opp): await execute_ex6_hoard(a, opp); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
-	_attack_dispatch["salt water"]         = func(atk, a, d, opp): await r4_search_energy_to_self(a, opp, "Water", 2, "SALT WATER"); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)   # OLD ISSUE 330: "up to 2" (two forced searches before)
+	_attack_dispatch["salt water"]         = func(atk, a, d, opp): await r4_search_energy_to_self(a, opp, "Water", 2, "SALT WATER"); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["speed shot"]         = func(atk, a, d, opp): var n=extract_number_before(atk.get("text","").to_lower(),"damage to that"); await execute_ex6_speed_shot(a, opp, (n if n>0 else 40)); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["toss"]               = func(atk, a, d, opp): var per=parse_attack_base_damage(atk); await execute_ex6_toss(a, d, opp, (per if per>0 else 30)); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["vine tease"]         = func(atk, a, d, opp): await execute_ex6_vine_tease(a, opp); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["wiggle"]             = func(atk, a, d, opp): await execute_ex2_coin_status(a, d, opp, "Confused", "Poisoned"); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["tongue whip"]        = func(atk, a, d, opp): var n=extract_number_before(atk.get("text","").to_lower(),"damage to that"); await execute_ex3_choose_snipe(a, opp, (n if n>0 else 20), false); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	# Dig Under: snipe unaffected by W/R. ex6 Diglett states its 10 damage in the text (blank damage
-	# field, no coin) — read from field first, else from "damage to that". Global-safe for other sets.
+	# field, no coin) — read from field first, else from "damage to that".
 	_attack_dispatch["dig under"] = func(atk, a, d, opp):
 		var b = parse_attack_base_damage(atk)
 		if b <= 0:
@@ -23842,7 +22672,6 @@ func execute_ex6_knock_over(attacker: card_object, defender: card_object, is_opp
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 	if main.current_stadium_card != null:
-		# OLD ISSUE 321: "you MAY discard it" — the player chooses; the CPU discards only the opponent's Stadium.
 		var do_it := false
 		if is_opponent:
 			do_it = main.current_stadium_owner_is_opponent == false
@@ -23859,7 +22688,7 @@ func execute_ex6_fury_cutter(attacker: card_object, defender: card_object, is_op
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips23829: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
+	var _flips23829: Array = await main.flip_coins_batch(3, is_opponent)
 	for i in range(3):
 		if _flips23829[i]:
 			heads += 1
@@ -23881,7 +22710,7 @@ func execute_ex6_energy_stream(attacker: card_object, defender: card_object, is_
 		if main._should_bail(): return
 		await main.check_all_knockouts()
 		if main._should_bail(): return
-		if not _ko_alive(attacker): return   # 2026-11-21: a counter-attack (Fire Wall, Crosscounter) KO'd the attacker - never attach to a discarded card
+		if not _ko_alive(attacker): return
 	var discard = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	var pool = discard.filter(func(c): return c.metadata.get("supertype","") == "Energy" and "Basic" in c.metadata.get("subtypes", []))
 	if pool.is_empty():
@@ -23890,7 +22719,7 @@ func execute_ex6_energy_stream(attacker: card_object, defender: card_object, is_
 		return
 	var chosen: card_object = null
 	if is_opponent:
-		chosen = _r3_cpu_needed_energy(pool, attacker)   # OLD ISSUE 327
+		chosen = _r3_cpu_needed_energy(pool, attacker)
 	else:
 		chosen = await main.card_ops.choose_card(pool, is_opponent, "ENERGY STREAM", "Choose a basic Energy to attach", "ATTACH", false)
 		if main._should_bail(): return
@@ -23898,7 +22727,7 @@ func execute_ex6_energy_stream(attacker: card_object, defender: card_object, is_
 	discard.erase(chosen)
 	chosen.current_location = "attached"
 	attacker.attached_energies.append(chosen)
-	await main.card_ops.fly_attach(chosen, "discard", {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_attach(chosen, "discard", {})
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	main.display_active_pokemon_energies(is_opponent)
@@ -23936,12 +22765,11 @@ func execute_ex6_psychic_exchange(attacker: card_object, is_opponent: bool, coun
 	for c in hand:
 		c.current_location = "deck"
 		deck.append(c)
-		await main.card_ops.fly_card(c, "hand", "deck", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(c, "hand", "deck", is_opponent, -1, {})
 	hand.clear()
 	deck.shuffle()
 	main.refresh_hand_display(is_opponent)
 	main.update_deck_icon(is_opponent)
-	# OLD ISSUE 330: "draw UP TO N" — the player picks how many
 	var pe_n = min(count, deck.size())
 	if up_to:
 		pe_n = await r3_choose_count(is_opponent, "PSYCHIC EXCHANGE: DRAW HOW MANY?", min(count, deck.size()), min(count, deck.size()))
@@ -23953,7 +22781,6 @@ func execute_ex6_psychic_exchange(attacker: card_object, is_opponent: bool, coun
 
 # SIGNS OF EVOLUTION (ex6 Caterpie): search deck for the named Evolutions and put them into your hand.
 func execute_ex6_signs_of_evolution(attacker: card_object, is_opponent: bool, names: Array) -> void:
-	# OLD ISSUE 330: "a Metapod AND a Butterfree" — one of each (2 Metapods used to be allowed).
 	var found: Array = []
 	for nm in names:
 		var got = await main.card_ops.search_deck_to_hand(is_opponent, func(c): return c.metadata.get("name","") == nm, "SIGNS OF EVOLUTION: " + str(nm).to_upper(), 1)
@@ -23972,7 +22799,7 @@ func _ex6_call_for_family(atk: Dictionary, attacker: card_object, is_opponent: b
 	elif "team magma in its name" in tl:
 		await execute_ex4_call_for_family(attacker, is_opponent, "Colorless", "Team Magma")
 		return
-	# "up to 2" variants: Paras (any Basic), Weedle (Grass Basic). Loop the single-search helper twice.
+	# "up to 2" variants: Paras (any Basic), Weedle (Grass Basic).
 	var count = 2 if "up to 2" in tl else 1
 	var names: Array = []
 	if "Bellsprout" in text: names = ["Bellsprout"]
@@ -23980,7 +22807,6 @@ func _ex6_call_for_family(atk: Dictionary, attacker: card_object, is_opponent: b
 	elif "Oddish" in text: names = ["Oddish"]
 	elif "Magikarp" in text: names = ["Magikarp"]
 	elif "Nidoran" in text: names = ["Nidoran ♀","Nidoran ♂"]
-	# OLD ISSUE 321: any other "card named X (or Y)" — neo3-46 Murkrow fetched ANY Basic Pokémon.
 	if names.is_empty():
 		var rx := RegEx.new()
 		rx.compile("named ([^.]+?) and put it")
@@ -23991,12 +22817,11 @@ func _ex6_call_for_family(atk: Dictionary, attacker: card_object, is_opponent: b
 	var call_type := ""
 	if names.is_empty():
 		# Weedle's "Grass Basic Pokémon" restricts by type; Paras's "Basic Pokémon" is unrestricted.
-		# Detect any "<type> basic" restriction stated in the text.
 		for t in ["Grass", "Fire", "Water", "Lightning", "Psychic", "Fighting", "Darkness", "Metal"]:
 			if t.to_lower() + " basic" in tl:
 				call_type = t
 				break
-	await execute_call_for_pokemon(attacker, is_opponent, names, call_type, count)   # AUDIT 2026-11-18 #98: one screen
+	await execute_call_for_pokemon(attacker, is_opponent, names, call_type, count)
 
 # LINK NEEDLE-style: base + `per` for each other Pokemon named `name` you have in play.
 func execute_ex6_bonus_per_named_in_play(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, per: int, name: String) -> int:
@@ -24084,9 +22909,8 @@ func execute_ex6_thunder_reflection(attacker: card_object, defender: card_object
 		return
 	var target: card_object = null
 	if is_opponent:
-		# OLD ISSUE 330: was a stub that always kept the Energy. The CPU moves its Lightning Energy to the Pokémon that
-		# needs Lightning most when Raichu is about to be Knocked Out, or moves the spare ones (not needed for
-		# Raichu's own attacks) when another Pokémon can use them.
+		# The CPU moves its Lightning Energy to the Pokémon that needs Lightning most when Raichu is about to be Knocked
+		# Out, or moves the spare ones (not needed for Raichu's own attacks) when another Pokémon can use them.
 		var tr_t = main.cpu_ai.cpu_pick_benefit_recipient(mine, "energy", lightning[0])
 		if tr_t == null or main.cpu_ai.cpu_rank_benefit_recipient(tr_t, "energy", lightning[0]) <= 25.0:
 			return
@@ -24095,10 +22919,10 @@ func execute_ex6_thunder_reflection(attacker: card_object, defender: card_object
 		for e in main.cpu_ai.cpu_own_energy_discard_order(attacker, attacker.attached_energies.size()):
 			if e not in lightning: continue
 			if not doomed and main.cpu_ai.cpu_own_energy_value(attacker, e) >= 1000.0: continue
-			var _emr_23860: Dictionary = main.card_ops.capture_rect(e, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+			var _emr_23860: Dictionary = main.card_ops.capture_rect(e, "attached", false)
 			attacker.attached_energies.erase(e)
 			tr_t.attached_energies.append(e)
-			await main.card_ops.fly_attach(e, "attached", _emr_23860)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+			await main.card_ops.fly_attach(e, "attached", _emr_23860)
 			if main._should_bail(): return
 			main.play_energy_attach_sfx()
 			tr_moved += 1
@@ -24116,10 +22940,10 @@ func execute_ex6_thunder_reflection(attacker: card_object, defender: card_object
 		"Choose any number of Lightning Energy to move to " + target.metadata.get("name","").to_upper(), "MOVE")
 	if main._should_bail(): return
 	for e in tr_picks:
-		var _emr_23878: Dictionary = main.card_ops.capture_rect(e, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+		var _emr_23878: Dictionary = main.card_ops.capture_rect(e, "attached", false)
 		attacker.attached_energies.erase(e)
 		target.attached_energies.append(e)
-		await main.card_ops.fly_attach(e, "attached", _emr_23878)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+		await main.card_ops.fly_attach(e, "attached", _emr_23878)
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 	main.display_active_pokemon_energies(is_opponent)
@@ -24137,7 +22961,7 @@ func execute_ex6_toss_and_turn(attacker: card_object, defender: card_object, is_
 	await main.check_all_knockouts()
 	return dmg
 
-# EGG SURPRISE (ex6 Chansey): flip a coin. Heads → 50 damage; tails → remove 5 damage counters from Chansey.
+# EGG SURPRISE (ex6 Chansey): flip a coin.
 func execute_ex6_egg_surprise(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -24178,14 +23002,14 @@ func execute_ex6_hoard(attacker: card_object, is_opponent: bool) -> void:
 			break
 		var tool: card_object = null
 		if is_opponent:
-			tool = main.cpu_ai.cpu_pick_best_keep(tools)   # OLD ISSUE 330
+			tool = main.cpu_ai.cpu_pick_best_keep(tools)
 			if tool == null: tool = tools[0]
 		else:
 			if i >= player_picks.size(): break
 			tool = player_picks[i]
 		var target: card_object = null
 		if is_opponent:
-			target = main.opponent_active_pokemon if main.opponent_active_pokemon in eligible else eligible[0]   # OLD ISSUE 330: the Active first
+			target = main.opponent_active_pokemon if main.opponent_active_pokemon in eligible else eligible[0]
 			for p in eligible:
 				if main.cpu_ai.cpu_rank_keep_value(p) > main.cpu_ai.cpu_rank_keep_value(target) and target != main.opponent_active_pokemon: target = p
 		else:
@@ -24196,7 +23020,7 @@ func execute_ex6_hoard(attacker: card_object, is_opponent: bool) -> void:
 		tools.erase(tool)
 		tool.current_location = "attached"
 		target.attached_cards.append(tool)
-		await main.card_ops.fly_attach(tool, "deck", {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(tool, "deck", {})
 		if main._should_bail(): return
 		attached += 1
 	deck.shuffle()
@@ -24220,20 +23044,19 @@ func execute_ex6_speed_shot(attacker: card_object, is_opponent: bool, dmg: int) 
 	if pool.size() == 1:
 		target = pool[0]
 	elif is_opponent:
-		target = main.cpu_ai.cpu_pick_snipe_target(pool, dmg)   # OLD ISSUE 330: was always the Active
+		target = main.cpu_ai.cpu_pick_snipe_target(pool, dmg)
 		if target == null: target = pool[0]
 	else:
 		target = await main.card_ops.choose_card(pool, is_opponent, "SPEED SHOT", "Choose 1 of your opponent's Pokemon", "SELECT", false, func(c): return 100.0 - c.current_hp)
 		if main._should_bail(): return
 		if target == null: target = pool[0]
-	# OLD ISSUE 330: Swift rules — the attacker's own modifiers (PlusPower...) still count; nothing on the target does.
 	await execute_swift(attacker, target, is_opponent, dmg)
 	if main._should_bail(): return
 	main.display_pokemon(not is_opponent)
 	await main.check_all_knockouts()
 
 # TOSS (ex6 Primeape): you may discard any number of Technical Machine and Pokemon Tool cards from your
-# hand. This attack does `per` damage times the number discarded.
+# hand.
 func execute_ex6_toss(attacker: card_object, defender: card_object, is_opponent: bool, per: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -24244,7 +23067,7 @@ func execute_ex6_toss(attacker: card_object, defender: card_object, is_opponent:
 		return "Pokémon Tool" in st or "Technical Machine" in st
 	var discarded = 0
 	if is_opponent:
-		# OLD ISSUE 330: the CPU discarded every TM/Tool it held. Now only as many as a Knock Out needs (0 if none).
+		# Now only as many as a Knock Out needs (0 if none).
 		var toss_pool = hand.filter(is_tm_or_tool)
 		var toss_need := 0
 		for k in range(1, toss_pool.size() + 1):
@@ -24272,7 +23095,7 @@ func execute_ex6_toss(attacker: card_object, defender: card_object, is_opponent:
 	await main.check_all_knockouts()
 
 # VINE TEASE (ex6 Tangela): look at your Prizes, choose 1, and swap it with the top card of your deck
-# (without looking at the top card). Does nothing if your deck is empty.
+# (without looking at the top card).
 func execute_ex6_vine_tease(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -24284,16 +23107,15 @@ func execute_ex6_vine_tease(attacker: card_object, is_opponent: bool) -> void:
 		return
 	var chosen_prize: card_object = null
 	if is_opponent:
-		chosen_prize = main.cpu_ai.cpu_pick_best_keep(prizes)   # OLD ISSUE 330: it looks at its Prizes — take the best one
+		chosen_prize = main.cpu_ai.cpu_pick_best_keep(prizes)
 		if chosen_prize == null: chosen_prize = prizes[0]
 	else:
-		# OLD ISSUE 367: "Look at your Prize cards" — the Prize array itself was passed, so they were drawn FACE DOWN.
 		chosen_prize = await main.card_ops.choose_card(prizes.duplicate(), false, "VINE TEASE — YOUR PRIZE CARDS", "Choose a Prize card to swap with the top card of your deck", "SELECT", false)
 		if main._should_bail(): return
 		if chosen_prize == null: chosen_prize = prizes[0]
 	var top = deck[0]
 	var pidx = prizes.find(chosen_prize)
-	await main.powers_and_bodies.animate_prize_deck_swap(is_opponent, pidx)   # AUDIT 2026-11-17: flight (Trickery's swap)
+	await main.powers_and_bodies.animate_prize_deck_swap(is_opponent, pidx)
 	if main._should_bail(): return
 	deck[0] = chosen_prize
 	chosen_prize.current_location = "deck"
@@ -24331,7 +23153,7 @@ func execute_ex6_energy_powder(attacker: card_object, is_opponent: bool, count: 
 			e = player_picks[i]
 		var target: card_object = null
 		if is_opponent:
-			target = main.cpu_ai.cpu_pick_benefit_recipient(targets, "energy", e)   # OLD ISSUE 330
+			target = main.cpu_ai.cpu_pick_benefit_recipient(targets, "energy", e)
 			if target == null: target = targets[0]
 		elif targets.size() == 1:
 			target = targets[0]
@@ -24342,7 +23164,7 @@ func execute_ex6_energy_powder(attacker: card_object, is_opponent: bool, count: 
 		deck.erase(e)
 		e.current_location = "attached"
 		target.attached_energies.append(e)
-		await main.card_ops.fly_attach(e, "deck", {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(e, "deck", {})
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 		attached += 1
@@ -24395,7 +23217,7 @@ func execute_ex6_pickup(attacker: card_object, is_opponent: bool) -> void:
 		var pool = discard.filter(cat["fn"])
 		if pool.is_empty():
 			continue
-		var pick: card_object = main.cpu_ai.cpu_pick_best_keep(pool)   # OLD ISSUE 330
+		var pick: card_object = main.cpu_ai.cpu_pick_best_keep(pool)
 		if pick == null: pick = pool[0]
 		await main.card_ops.recover_to_hand(pick, is_opponent)
 		if main._should_bail(): return
@@ -24409,7 +23231,6 @@ func execute_ex6_look_for_friends(attacker: card_object, is_opponent: bool) -> v
 	if await handle_attack_blind(attacker, is_opponent): return
 	var deck = main.opponent_deck if is_opponent else main.player_deck
 	var hand = main.opponent_hand if is_opponent else main.player_hand
-	# OLD ISSUE 367: "Reveal cards from your deck until you reveal a Basic Pokémon" — the revealed cards were never shown.
 	var revealed: Array = []
 	var found: card_object = null
 	for c in deck:
@@ -24424,7 +23245,7 @@ func execute_ex6_look_for_friends(attacker: card_object, is_opponent: bool) -> v
 		deck.erase(found)
 		found.current_location = "hand"
 		hand.append(found)
-		await main.card_ops.fly_card(found, "deck", "hand", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(found, "deck", "hand", is_opponent, -1, {})
 		main.refresh_hand_display(is_opponent)
 		await main.show_message("LOOK FOR FRIENDS! ADDED " + found.metadata.get("name","").to_upper() + " TO " + ("THEIR" if is_opponent else "YOUR") + " HAND!")
 	else:
@@ -24454,7 +23275,6 @@ func execute_ex6_hyper_whirlpool(attacker: card_object, defender: card_object, i
 			break
 	for i in range(heads):
 		if defender.attached_energies.is_empty(): break
-		# OLD ISSUE 325: ex7-12 Kingdra — the ATTACKER chooses ("discard an Energy"); ex6 — "your opponent discards".
 		await main.card_ops.remove_one_energy(defender, not is_opponent, is_opponent if attacker_picks else not is_opponent)
 		if main._should_bail(): return
 	await main.show_message("HYPER WHIRLPOOL! " + str(heads) + " HEADS — DISCARDED ENERGY!")
@@ -24467,27 +23287,25 @@ func execute_ex6_burn_down(attacker: card_object, defender: card_object, is_oppo
 	if await handle_attack_blind(attacker, is_opponent): return
 	var fire = attacker.attached_energies.filter(func(e): return "Fire" in main.get_energy_provided_by_card(e))
 	var to_discard = min(5, fire.size())
-	var bd_picks: Array = await pick_own_energies(attacker, fire, to_discard, is_opponent, "BURN DOWN: DISCARD " + str(to_discard) + " FIRE ENERGY")   # AUDIT 2026-11-17: all picked on ONE screen (was one prompt per card)
+	var bd_picks: Array = await pick_own_energies(attacker, fire, to_discard, is_opponent, "BURN DOWN: DISCARD " + str(to_discard) + " FIRE ENERGY")
 	if main._should_bail(): return
 	for bd_e in bd_picks:
 		fire.erase(bd_e)
 		main.card_ops.discard_energy_from_pokemon(bd_e, is_opponent)
 	main.display_active_pokemon_energies(is_opponent)
 	main.update_discard_pile_display(is_opponent)
-	# OLD ISSUE 330: "isn't affected by Weakness, Resistance, Poké-Powers, Poké-Bodies, and any other effects on the
-	# Defending Pokémon" is Swift's rule (Sonicboom still let Defender/Harden etc. reduce it).
 	await execute_swift(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
 
 # CRUSH AND BURN (Electrode ex): you may discard as many Energy as you like attached to your Pokemon in
-# play. Deal base + `per` damage for each Energy discarded.
+# play.
 func execute_ex6_crush_and_burn(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, per: int) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
 	var discarded = 0
 	if is_opponent:
-		# OLD ISSUE 330: was "CPU keeps its Energy" (a stub). The CPU discards the fewest Energy that Knock Out —
-		# taken from the Pokémon that need them least — and otherwise keeps them.
+		# The CPU discards the fewest Energy that Knock Out — taken from the Pokémon that need them least — and
+		# otherwise keeps them.
 		var cb_all: Array = []
 		for p in main.card_ops.get_all_pokemon_in_play(true):
 			for e in p.attached_energies:
@@ -24506,7 +23324,6 @@ func execute_ex6_crush_and_burn(attacker: card_object, defender: card_object, is
 			main.display_pokemon(true)
 			main.update_discard_pile_display(true)
 	else:
-		# MULTI-SELECT: every Energy attached to your Pokémon, any number, on one screen (OLD ISSUE 330: you pick the cards)
 		var cb_pool: Array = []
 		for p in main.card_ops.get_all_pokemon_in_play(false):
 			cb_pool.append_array(p.attached_energies)
@@ -24546,15 +23363,14 @@ func execute_ex6_poltergeist(attacker: card_object, defender: card_object, is_op
 	await main.check_all_knockouts()
 	return dmg
 
-# BREAKDOWN (Mr. Mime ex): put damage counters on the Defender equal to the number of cards in the
-# opponent's hand.
+# BREAKDOWN (Mr.
 func execute_ex6_breakdown(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var opp_hand = main.player_hand if is_opponent else main.opponent_hand
 	var n = opp_hand.size()
 	if defender != null and n > 0:
-		await gym1_place_counters(defender, n * 10, not is_opponent)   # OLD ISSUE 330: honours Agility-style protection
+		await gym1_place_counters(defender, n * 10, not is_opponent)
 		if main._should_bail(): return
 		await main.show_message("BREAKDOWN! PUT " + str(n) + " DAMAGE COUNTERS ON THE DEFENDING POKEMON!")
 		if main._should_bail(): return
@@ -24569,9 +23385,8 @@ func execute_ex6_optional_discard_effect(attacker: card_object, defender: card_o
 	var cpu_e: card_object = null
 	if not attacker.attached_energies.is_empty():
 		if is_opponent:
-			# OLD ISSUE 325: CPU used to discard whenever it had 4+ Energy (and always for a bonus) and threw away the
-			# LAST card attached. Now it gives up its least valuable Energy, and only for a KO, when going down
-			# anyway, or when that Energy is spare and the effect does something.
+			# Now it gives up its least valuable Energy, and only for a KO, when going down anyway, or when that Energy
+			# is spare and the effect does something.
 			cpu_e = await r4_pick_own_energy(attacker, attacker.attached_energies.duplicate(), true, "")
 			var gives_ko = mode == "bonus" and r4_would_ko(attacker, defender, base_damage + bonus) and not r4_would_ko(attacker, defender, base_damage)
 			var effect_lands = defender != null and (mode == "bonus" or (mode in ["opp_discard", "atk_discard"] and not defender.attached_energies.is_empty()) or (mode == "confuse" and defender.special_condition != "Confused"))
@@ -24618,7 +23433,7 @@ func _ex7_is_tool_or_rsm(c: card_object) -> bool:
 func _register_ex7_attacks() -> void:
 	# ── Collision overrides (registered last → win globally; all read numbers from the card) ──
 	# Double Wing Attack (ex7-15 Dark Dragonite = 30) / Double Tackle (ex7-32/40 = 20): base to each
-	# Defending Pokémon. Damage field is blank; read from "does N damage to each".
+	# Defending Pokémon.
 	_attack_dispatch["double wing attack"] = func(atk, a, d, opp):
 		var n = extract_number_before(atk.get("text","").to_lower(), "damage to each")
 		await execute_ex2_double_wing_attack(a, opp, (n if n > 0 else 20))
@@ -24627,18 +23442,17 @@ func _register_ex7_attacks() -> void:
 		var n = extract_number_before(atk.get("text","").to_lower(), "damage to each")
 		await execute_ex2_double_wing_attack(a, opp, (n if n > 0 else 20))
 		await _attack_finish(true, (n if n > 0 else 20), atk, a.metadata.get("types",["Colorless"]), opp)
-	# Breaking Impact (ex7-30 Dark Ariados = 20 × Colorless in retreat cost; ex3 Girafarig = 10×). Read per.
+	# Breaking Impact (ex7-30 Dark Ariados = 20 × Colorless in retreat cost; ex3 Girafarig = 10×).
 	_attack_dispatch["breaking impact"] = func(atk, a, d, opp):
 		var per = extract_number_before(atk.get("text","").to_lower(), "damage for each colorless")
 		await execute_ex3_retreat_cost_snipe(a, opp, (per if per > 0 else 10))
 		await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
-	# Quick Charge (ex7-28 Yanma = up to 4 different types; ex3 = 3). Read count from "up to N different".
+	# Quick Charge (ex7-28 Yanma = up to 4 different types; ex3 = 3).
 	_attack_dispatch["quick charge"] = func(atk, a, d, opp):
 		var n = extract_number_before(atk.get("text","").to_lower(), "different types")
 		await execute_ex3_search_diff_basic_energy(a, opp, (n if n > 0 else 3))
 		await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
-	# Slimy Water (ex7-16 Dark Muk = 10× Colorless in the DEFENDER's retreat cost; ex3 = 40 + 10×). The
-	# ex7 version has a "×" damage field and no flat base — branch on that.
+	# Slimy Water (ex7-16 Dark Muk = 10× Colorless in the DEFENDER's retreat cost; ex3 = 40 + 10×).
 	_attack_dispatch["slimy water"] = func(atk, a, d, opp):
 		if "×" in str(atk.get("damage","")) or "x" in str(atk.get("damage","")).to_lower():
 			await execute_ex7_slimy_water(a, d, opp)
@@ -24646,8 +23460,7 @@ func _register_ex7_attacks() -> void:
 		else:
 			var dmg = await execute_ex3_slimy_water(a, d, opp)
 			await _attack_finish(true, dmg, atk, a.metadata.get("types",["Colorless"]), opp)
-	# Call for Friends (ex7-65 Magikarp = up to 2 any Basic → Bench). Generalized to read the count and
-	# an optional type from the card so the existing Grass/1 variant is preserved.
+	# Call for Friends (ex7-65 Magikarp = up to 2 any Basic → Bench).
 	_attack_dispatch["call for friends"] = func(atk, a, d, opp):
 		var txt = atk.get("text","").to_lower()
 		var cnt = extract_number_before(txt, "basic pokémon")
@@ -24661,8 +23474,7 @@ func _register_ex7_attacks() -> void:
 			await execute_call_for_pokemon(a, opp, [], typ)
 			if main._should_bail(): return
 		await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
-	# Minor Errand-Running: ex7 (Mareep = 1, Marill = up to 2, no coin) vs ecard2 (flip 2 coins). Branch
-	# on the presence of a coin flip so both behaviours coexist.
+	# Minor Errand-Running: ex7 (Mareep = 1, Marill = up to 2, no coin) vs ecard2 (flip 2 coins).
 	_attack_dispatch["minor errand-running"] = func(atk, a, d, opp):
 		if "flip" in atk.get("text","").to_lower():
 			await execute_ecard2_minor_errand_running(a, opp)
@@ -24773,7 +23585,7 @@ func execute_ex7_energy_link(attacker: card_object, defender: card_object, is_op
 
 # Attach one Energy card from the owner's discard pile to `target` (type_filter "" = any Energy).
 func _ex7_attach_energy_from_discard(attacker: card_object, is_opponent: bool, type_filter: String, target: card_object) -> void:
-	if await _allergic_pollen_guard(): return   # OLD ISSUE 374
+	if await _allergic_pollen_guard(): return
 	var discard = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	var pool = discard.filter(func(c):
 		if c.metadata.get("supertype","") != "Energy": return false
@@ -24785,7 +23597,7 @@ func _ex7_attach_energy_from_discard(attacker: card_object, is_opponent: bool, t
 		return
 	var chosen: card_object = null
 	if is_opponent:
-		chosen = _r3_cpu_needed_energy(pool, target)   # OLD ISSUE 331: the Energy the target needs (was the first)
+		chosen = _r3_cpu_needed_energy(pool, target)
 	else:
 		chosen = await main.card_ops.choose_card(pool, is_opponent, "ENERGY LINK", "Choose an Energy to attach", "ATTACH", false, Callable(), true)
 		if main._should_bail(): return
@@ -24793,7 +23605,7 @@ func _ex7_attach_energy_from_discard(attacker: card_object, is_opponent: bool, t
 	discard.erase(chosen)
 	chosen.current_location = "attached"
 	target.attached_energies.append(chosen)
-	await main.card_ops.fly_attach(chosen, "discard", {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_attach(chosen, "discard", {})
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	main.display_active_pokemon_energies(is_opponent)
@@ -24807,14 +23619,14 @@ func execute_ex7_per_opp_bench(attacker: card_object, defender: card_object, is_
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
 	var opp_bench = main.player_bench if is_opponent else main.opponent_bench
-	var dmg = base_dmg + per_dmg * opp_bench.size()   # OLD ISSUE 325: ex11 Gardevoir δ = 10 + 20 each
+	var dmg = base_dmg + per_dmg * opp_bench.size()
 	await gym1_hit_active(attacker, defender, is_opponent, dmg)
 	if main._should_bail(): return dmg
 	await main.check_all_knockouts()
 	return dmg
 
 # DARK LINK (ex7-6 Dark Hypno): flip a coin; if heads, copy an attack from one of your own in-play
-# Pokémon that has "Dark" in its name (excluding this one). Self-finishing via execute_copied_attack.
+# Pokémon that has "Dark" in its name (excluding this one).
 func execute_ex7_dark_link(attacker: card_object, defender: card_object, is_opponent: bool, source_attack: Dictionary) -> void:
 	if await handle_attack_confusion(attacker, is_opponent):
 		await _attack_finish(false, 0, source_attack, attacker.metadata.get("types",["Colorless"]), is_opponent)
@@ -24838,7 +23650,7 @@ func execute_ex7_dark_link(attacker: card_object, defender: card_object, is_oppo
 		await main.show_message("NO 'DARK' POKÉMON ATTACK TO COPY!")
 		await _attack_finish(false, 0, source_attack, attacker.metadata.get("types",["Colorless"]), is_opponent)
 		return
-	var chosen = await choose_attack_from_pool(pool, is_opponent, _r4_copy_rank(attacker, defender))   # OLD ISSUE 331: CPU ranked by printed damage only
+	var chosen = await choose_attack_from_pool(pool, is_opponent, _r4_copy_rank(attacker, defender))
 	if main._should_bail(): return
 	if chosen.is_empty():
 		await _attack_finish(false, 0, source_attack, attacker.metadata.get("types",["Colorless"]), is_opponent)
@@ -24864,7 +23676,7 @@ func execute_ex7_rainbow_moves(attacker: card_object, defender: card_object, is_
 		await main.show_message("NO BENCHED POKÉMON ATTACK TO COPY!")
 		await _attack_finish(false, 0, source_attack, attacker.metadata.get("types",["Colorless"]), is_opponent)
 		return
-	var chosen = await choose_attack_from_pool(pool, is_opponent, _r4_copy_rank(attacker, defender))   # OLD ISSUE 331: CPU ranked by printed damage only
+	var chosen = await choose_attack_from_pool(pool, is_opponent, _r4_copy_rank(attacker, defender))
 	if main._should_bail(): return
 	if chosen.is_empty():
 		await _attack_finish(false, 0, source_attack, attacker.metadata.get("types",["Colorless"]), is_opponent)
@@ -24874,7 +23686,7 @@ func execute_ex7_rainbow_moves(attacker: card_object, defender: card_object, is_
 	await execute_copied_attack(chosen, attacker, defender, is_opponent, false)
 
 # HARD BONE (ex7-7 Dark Marowak): discard a Basic Pokémon or Evolution card from your hand or this
-# attack does nothing. Then deal base damage.
+# attack does nothing.
 func execute_ex7_hard_bone(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -24886,7 +23698,7 @@ func execute_ex7_hard_bone(attacker: card_object, defender: card_object, is_oppo
 		return
 	var pick: card_object = null
 	if is_opponent:
-		pick = pool[0]   # OLD ISSUE 331: the Pokémon card it needs least
+		pick = pool[0]
 		for c in pool:
 			if main.cpu_ai.cpu_rank_keep_value(c) < main.cpu_ai.cpu_rank_keep_value(pick): pick = c
 	else:
@@ -24946,7 +23758,7 @@ func execute_ex7_spread_poison(attacker: card_object, defender: card_object, is_
 	if not bench.is_empty():
 		var target: card_object = null
 		if is_opponent:
-			target = main.cpu_ai.cpu_pick_snipe_target(bench, 20)   # OLD ISSUE 331
+			target = main.cpu_ai.cpu_pick_snipe_target(bench, 20)
 			if target == null: target = bench[0]
 		else:
 			target = await main.card_ops.choose_card(bench, is_opponent, "SPREAD POISON", "Choose a Benched Pokémon to hit for 20", "SELECT", false, func(c): return 100.0 - c.current_hp)
@@ -25002,7 +23814,6 @@ func execute_ex7_litter(attacker: card_object, defender: card_object, is_opponen
 	var hand = main.opponent_hand if is_opponent else main.player_hand
 	var discarded = 0
 	if is_opponent:
-		# OLD ISSUE 331: "you MAY discard up to 2" — only as many as a Knock Out needs (it always threw 2 away).
 		var lt_pool = hand.filter(_ex7_is_tool_or_rsm)
 		var lt_need := 0
 		for k in range(1, min(2, lt_pool.size()) + 1):
@@ -25027,13 +23838,13 @@ func execute_ex7_litter(attacker: card_object, defender: card_object, is_opponen
 	await main.check_all_knockouts()
 	return dmg
 
-# SOUVENIR (ex7-21 Delibird): flip 3 coins. 1 head → put 4 counters; 2 heads → remove 1 counter;
-# 3 heads → put 10 counters; all tails → remove all counters. Counters ignore Weakness/Resistance.
+# SOUVENIR (ex7-21 Delibird): flip 3 coins. 1 head → put 4 counters; 2 heads → remove 1 counter; 3
+# heads → put 10 counters; all tails → remove all counters.
 func execute_ex7_souvenir(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips_b4: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #535: all coins at once
+	var _flips_b4: Array = await main.flip_coins_batch(3, is_opponent)
 	if main._should_bail(): return
 	heads += _flips_b4.count(true)
 	if defender == null:
@@ -25062,7 +23873,7 @@ func execute_ex7_souvenir(attacker: card_object, defender: card_object, is_oppon
 
 # Direct damage-counter placement on the Active Defending Pokémon (ignores W/R — "put N damage counters").
 func _ex7_counter_damage_active(attacker: card_object, defender: card_object, is_opponent: bool, dmg: int) -> void:
-	await gym1_place_counters(defender, dmg, not is_opponent)   # OLD ISSUE 331: honours Agility-style protection
+	await gym1_place_counters(defender, dmg, not is_opponent)
 
 # QUICK CHANGE (ex7-22 Furret): put up to 3 cards from your hand on top of your deck, then search your
 # deck for that many cards and put them into your hand.
@@ -25073,28 +23884,27 @@ func execute_ex7_quick_change(attacker: card_object, is_opponent: bool, max_card
 	var deck = main.opponent_deck if is_opponent else main.player_deck
 	var moved = 0
 	if is_opponent:
-		# OLD ISSUE 331: the CPU put its FIRST 3 cards back (best ones included). It now swaps only cards it values
-		# below 40 (dead Evolutions, surplus Energy...), worst first.
+		# It now swaps only cards it values below 40 (dead Evolutions, surplus Energy...), worst first.
 		var qc_sorted = hand.duplicate()
 		qc_sorted.sort_custom(func(x, y): return main.cpu_ai.cpu_rank_keep_value(x) < main.cpu_ai.cpu_rank_keep_value(y))
 		var qc_out = qc_sorted.filter(func(c): return main.cpu_ai.cpu_rank_keep_value(c) < 40.0).slice(0, min(max_cards, hand.size()))
 		for c in qc_out:
-			var _fr1: Dictionary = main.card_ops.capture_rect(c, "hand", is_opponent)   # AUDIT 2026-11-17: flight
+			var _fr1: Dictionary = main.card_ops.capture_rect(c, "hand", is_opponent)
 			hand.erase(c)
 			c.current_location = "deck"
 			deck.push_front(c)
-			await main.card_ops.fly_card(c, "hand", "deck", is_opponent, -1, _fr1)   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(c, "hand", "deck", is_opponent, -1, _fr1)
 			moved += 1
 	else:
 		var qc_picks: Array = await main.card_ops.prompt_select_cards(hand.duplicate(), 0, max_cards, "QUICK CHANGE",
 			"Choose up to " + str(max_cards) + " cards to put on top of your deck", "SELECT")
 		if main._should_bail(): return
 		for pick in qc_picks:
-			var _fr2: Dictionary = main.card_ops.capture_rect(pick, "hand", is_opponent)   # AUDIT 2026-11-17: flight
+			var _fr2: Dictionary = main.card_ops.capture_rect(pick, "hand", is_opponent)
 			hand.erase(pick)
 			pick.current_location = "deck"
 			deck.push_front(pick)
-			await main.card_ops.fly_card(pick, "hand", "deck", is_opponent, -1, _fr2)   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(pick, "hand", "deck", is_opponent, -1, _fr2)
 			moved += 1
 	main.refresh_hand_display(is_opponent)
 	main.update_deck_icon(is_opponent)
@@ -25110,7 +23920,7 @@ func execute_ex7_quick_change(attacker: card_object, is_opponent: bool, max_card
 	for i in range(moved):
 		if deck.is_empty(): break
 		if is_opponent:
-			var c = main.cpu_ai.cpu_pick_best_keep(deck)   # OLD ISSUE 331: was deck[0]
+			var c = main.cpu_ai.cpu_pick_best_keep(deck)
 			if c == null: c = deck[0]
 			deck.erase(c)
 			await main.card_ops.recover_to_hand(c, is_opponent)
@@ -25126,14 +23936,13 @@ func execute_ex7_quick_change(attacker: card_object, is_opponent: bool, max_card
 	await main.show_message("QUICK CHANGE COMPLETE!")
 	if main._should_bail(): return
 
-# QUICK TAIL SMASH (ex7-22 Furret): before doing damage you may flip a coin. If heads, this attack does
-# `big` instead. If tails, this attack does nothing. (Declining the flip does base damage.)
+# QUICK TAIL SMASH (ex7-22 Furret): before doing damage you may flip a coin.
 func execute_ex7_quick_tail_smash(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, big: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var do_flip = true
 	if is_opponent:
-		do_flip = not r4_would_ko(attacker, defender, base_damage)   # OLD ISSUE 331: keep the sure KO, else gamble for 80
+		do_flip = not r4_would_ko(attacker, defender, base_damage)
 	else:
 		do_flip = await main.trainer_effects.gym1_prompt_yes_no(attacker, "QUICK TAIL SMASH", "Flip for " + str(big) + " damage? (Tails = nothing. No = " + str(base_damage) + ".)", "FLIP", "NO")
 		if main._should_bail(): return
@@ -25162,20 +23971,20 @@ func execute_ex7_aqua_trick(attacker: card_object, defender: card_object, is_opp
 	if defender == null or defender.attached_energies.is_empty() or opp_bench.is_empty():
 		return
 	if is_protected_from_effects(defender): return
-	var energy: card_object = await r3_pick_defender_energy(defender, is_opponent, "AQUA TRICK: CHOOSE AN ENERGY")   # OLD ISSUE 331: was always the first
+	var energy: card_object = await r3_pick_defender_energy(defender, is_opponent, "AQUA TRICK: CHOOSE AN ENERGY")
 	if main._should_bail(): return
 	var dest: card_object = null
 	if is_opponent:
-		dest = main.cpu_ai.cpu_pick_energy_dump_target(opp_bench, energy)   # OLD ISSUE 331: the Pokémon that can't use it
+		dest = main.cpu_ai.cpu_pick_energy_dump_target(opp_bench, energy)
 		if dest == null: dest = opp_bench[0]
 	else:
 		dest = await main.card_ops.choose_card(opp_bench, is_opponent, "AQUA TRICK", "Move an Energy to which Benched Pokémon?", "SELECT", false, Callable(), true)
 		if main._should_bail(): return
 		if dest == null: dest = opp_bench[0]
-	var _emr_24932: Dictionary = main.card_ops.capture_rect(energy, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+	var _emr_24932: Dictionary = main.card_ops.capture_rect(energy, "attached", false)
 	defender.attached_energies.erase(energy)
 	dest.attached_energies.append(energy)
-	await main.card_ops.fly_attach(energy, "attached", _emr_24932)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+	await main.card_ops.fly_attach(energy, "attached", _emr_24932)
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	main.display_active_pokemon_energies(not is_opponent)
@@ -25217,7 +24026,6 @@ func execute_ex7_dump_and_draw(attacker: card_object, is_opponent: bool) -> void
 	var is_energy = func(c): return c.metadata.get("supertype","") == "Energy"
 	var discarded = 0
 	if is_opponent:
-		# OLD ISSUE 331: only Energy it doesn't need (it dumped any 2 before), least needed first.
 		var dd_pool = hand.filter(is_energy)
 		dd_pool.sort_custom(func(x, y): return main.cpu_ai.cpu_rank_keep_value(x) < main.cpu_ai.cpu_rank_keep_value(y))
 		for c in dd_pool:
@@ -25261,7 +24069,7 @@ func execute_ex7_friend_search(attacker: card_object, is_opponent: bool) -> void
 	var pool = top5.filter(func(c): return c.metadata.get("supertype","") == "Pokémon")
 	if pool.is_empty():
 		if not is_opponent:
-			await main.card_ops.show_cards(top5, "FRIEND SEARCH — THE TOP " + str(top5.size()) + " CARDS", "No Basic Pokémon or Evolution cards")   # OLD ISSUE 367
+			await main.card_ops.show_cards(top5, "FRIEND SEARCH — THE TOP " + str(top5.size()) + " CARDS", "No Basic Pokémon or Evolution cards")
 			if main._should_bail(): return
 		await main.show_message("FRIEND SEARCH! NO POKÉMON IN THE TOP 5.")
 		if main._should_bail(): return
@@ -25270,10 +24078,9 @@ func execute_ex7_friend_search(attacker: card_object, is_opponent: bool) -> void
 		return
 	var pick: card_object = null
 	if is_opponent:
-		pick = main.cpu_ai.cpu_pick_best_keep(pool)   # OLD ISSUE 331
+		pick = main.cpu_ai.cpu_pick_best_keep(pool)
 		if pick == null: pick = pool[0]
 	else:
-		# OLD ISSUE 367: all 5 looked-at cards are shown (only the Pokémon were).
 		var fs: Array = await main.card_ops.pick_from_looked_at(top5, func(c): return c in pool, 1, 1, "FRIEND SEARCH — THE TOP " + str(top5.size()) + " CARDS", "Choose a Basic Pokémon or Evolution card for your hand", "TAKE")
 		if main._should_bail(): return
 		pick = fs[0] if not fs.is_empty() else pool[0]
@@ -25289,13 +24096,13 @@ func execute_ex7_friend_search(attacker: card_object, is_opponent: bool) -> void
 func execute_ex7_search_discard_energy_to_hand(attacker: card_object, is_opponent: bool, type_name: String, count: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	if await _allergic_pollen_guard(): return   # OLD ISSUE 374
+	if await _allergic_pollen_guard(): return
 	var discard = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	var taken = 0
 	var player_picks: Array = []
 	if not is_opponent:
 		player_picks = await main.card_ops.prompt_select_cards(discard.filter(func(c): return main.is_typed_energy_card(c, type_name)),
-			0, count, "WATER PLANT", "Choose up to " + str(count) + " " + type_name + " Energy for your hand", "TAKE")   # OLD ISSUE 366
+			0, count, "WATER PLANT", "Choose up to " + str(count) + " " + type_name + " Energy for your hand", "TAKE")
 		if main._should_bail(): return
 	while taken < count:
 		var pool = discard.filter(func(c): return main.is_typed_energy_card(c, type_name))
@@ -25345,7 +24152,7 @@ func execute_ex7_dark_aid(attacker: card_object, is_opponent: bool) -> void:
 	if take_to_hand:
 		var pick: card_object = null
 		if is_opponent:
-			pick = main.cpu_ai.cpu_pick_best_keep(pool)   # OLD ISSUE 331
+			pick = main.cpu_ai.cpu_pick_best_keep(pool)
 			if pick == null: pick = pool[0]
 		else:
 			pick = await main.card_ops.choose_card(pool, false, "DARK AID", "Take a Tool / Secret Machine to your hand", "TAKE", false, Callable(), true)
@@ -25371,7 +24178,7 @@ func execute_ex7_dark_aid(attacker: card_object, is_opponent: bool) -> void:
 			pool.erase(pick2)
 			pick2.current_location = "deck"
 			deck.append(pick2)
-			await main.card_ops.fly_card(pick2, "discard", "deck", is_opponent)   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(pick2, "discard", "deck", is_opponent)
 			shuffled += 1
 		deck.shuffle()
 		main.update_deck_icon(is_opponent)
@@ -25400,7 +24207,6 @@ func execute_ex7_self_counter_damage(attacker: card_object, defender: card_objec
 	if await handle_attack_blind(attacker, is_opponent): return
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
-	# AUDIT 2026-11-18 #169: damage counters, not damage - no PlusPower / Defender modifiers.
 	await gym1_place_counters(attacker, counters * 10, is_opponent)
 	if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -25416,12 +24222,11 @@ func execute_ex7_darkness_switch(attacker: card_object, defender: card_object, i
 		return
 	if defender == null:
 		return
-	# OLD ISSUE 331: "If an effect of this attack is prevented, this attack does nothing."
 	if is_protected_from_effects(defender):
 		await main.show_message("DARKNESS SWITCH WAS PREVENTED — NOTHING HAPPENS!")
 		return
 	if is_opponent:
-		main.card_ops.discard_energy_from_pokemon(await r4_pick_own_energy(attacker, attacker.attached_energies.duplicate(), true, ""), is_opponent)   # OLD ISSUE 331: least valuable
+		main.card_ops.discard_energy_from_pokemon(await r4_pick_own_energy(attacker, attacker.attached_energies.duplicate(), true, ""), is_opponent)
 	else:
 		var epick = await main.card_ops.choose_card(attacker.attached_energies, false, "DARKNESS SWITCH", "Discard an Energy from " + attacker.metadata.get("name",""), "DISCARD", false, Callable(), true)
 		if main._should_bail(): return
@@ -25455,7 +24260,7 @@ func execute_ex7_fire_dance(attacker: card_object, defender: card_object, is_opp
 	if is_opponent and mine.size() > 1:
 		var fd_any = (main.opponent_discard_pile).filter(func(c): return main.is_typed_energy_card(c, "Fire"))
 		if not fd_any.is_empty():
-			target = main.cpu_ai.cpu_pick_benefit_recipient(mine, "energy", fd_any[0])   # OLD ISSUE 331: was always the attacker
+			target = main.cpu_ai.cpu_pick_benefit_recipient(mine, "energy", fd_any[0])
 			if target == null: target = attacker
 	if not is_opponent and mine.size() > 1:
 		target = await main.card_ops.choose_card(mine, false, "FIRE DANCE", "Attach the Fire Energy to which Pokémon?", "SELECT", false, Callable(), true)
@@ -25472,14 +24277,14 @@ func execute_ex7_rotating_claws(attacker: card_object, defender: card_object, is
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	if not _ko_alive(attacker): return   # 2026-11-21: a counter-attack (Fire Wall, Crosscounter) KO'd the attacker - never attach to a discarded card
+	if not _ko_alive(attacker): return
 	if attacker.attached_energies.is_empty():
 		return
 	var do_it = is_opponent
 	var rc_worst: card_object = null
 	if is_opponent:
-		# OLD ISSUE 331: the CPU always cycled its LAST Energy. It now swaps its least useful Energy only when the
-		# discard holds one that fills an unmet cost of its attacks.
+		# It now swaps its least useful Energy only when the discard holds one that fills an unmet cost of its
+		# attacks.
 		rc_worst = await r4_pick_own_energy(attacker, attacker.attached_energies.duplicate(), true, "")
 		var rc_disc = (main.opponent_discard_pile).filter(func(c): return c.metadata.get("supertype","") == "Energy")
 		var rc_best = _r3_cpu_needed_energy(rc_disc, attacker) if not rc_disc.is_empty() else null
@@ -25511,7 +24316,7 @@ func execute_ex7_rotating_claws(attacker: card_object, defender: card_object, is
 		return
 	var pick2: card_object = null
 	if is_opponent:
-		pick2 = _r3_cpu_needed_energy(pool, attacker)   # OLD ISSUE 331
+		pick2 = _r3_cpu_needed_energy(pool, attacker)
 	else:
 		pick2 = await main.card_ops.choose_card(pool, false, "ROTATING CLAWS", "Attach an Energy from your discard", "ATTACH", false, Callable(), true)
 		if main._should_bail(): return
@@ -25519,7 +24324,7 @@ func execute_ex7_rotating_claws(attacker: card_object, defender: card_object, is
 	discard.erase(pick2)
 	pick2.current_location = "attached"
 	attacker.attached_energies.append(pick2)
-	await main.card_ops.fly_attach(pick2, "discard", {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_attach(pick2, "discard", {})
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	main.display_active_pokemon_energies(is_opponent)
@@ -25561,8 +24366,6 @@ func execute_ex7_raging_thunder(attacker: card_object, defender: card_object, is
 	if not mine.is_empty():
 		var target: card_object = null
 		if is_opponent:
-			# OLD ISSUE 331: a Pokémon that survives the hit and matters least (it took the first survivor in the list,
-			# which could be its best Benched attacker).
 			target = mine[0]
 			var rt_best := -INF
 			for c in mine:
@@ -25620,7 +24423,6 @@ func _ex7_optional_self_switch(attacker: card_object, is_opponent: bool, label: 
 	if attacker != active:
 		return
 	if is_opponent:
-		# OLD ISSUE 331: the CPU never switched — it now does when its Active is in danger and a better one is benched.
 		if r4_cpu_wants_self_switch(attacker):
 			await apply_self_switch(attacker, true)
 		return
@@ -25683,7 +24485,7 @@ func _register_ex8_attacks() -> void:
 		else:
 			await execute_ex1_random_hand_discard(a, d, opp, 0, false, "KNOCK OFF")
 			await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
-	# Seek Out: ex8 Mightyena = 1 card; ex1 Delcatty = up to 2. Read the count from the card.
+	# Seek Out: ex8 Mightyena = 1 card; ex1 Delcatty = up to 2.
 	_attack_dispatch["seek out"] = func(atk, a, d, opp):
 		var n = extract_number_before(atk.get("text","").to_lower(), "card")
 		if n <= 0: n = 2
@@ -25694,7 +24496,7 @@ func _register_ex8_attacks() -> void:
 	# Swords Dance: generalized — read the boosted Slash base damage from the card (ex8 Ninjask = 80, Scyther = 60).
 	_attack_dispatch["swords dance"] = func(atk, a, d, opp):
 		a.swords_dance_active = true
-		a.boost_set_turn = main.turn_number   # OLD ISSUE 312
+		a.boost_set_turn = main.turn_number
 		var tl = atk.get("text","").to_lower()
 		var pos = tl.find("base damage is ")
 		if pos != -1:
@@ -25718,8 +24520,6 @@ func _register_ex8_attacks() -> void:
 
 	# ── Reuse of shared helpers with the card's own numbers ──
 	# Luring Antenna (ex8-2 Beautifly): switch a Benched Pokemon to Active then hit it for 20 (opp chooses defender).
-	# OLD ISSUE 332: "you MAY choose ... If you do, 20 to the new Defending" — optional gust, 20 either way (was the
-	# mandatory base Drag Off).
 	_attack_dispatch["luring antenna"] = func(atk, a, d, opp): var b=parse_attack_base_damage(atk); await execute_ex5_metal_reversal(a, d, opp, b); await _attack_finish(true, b, atk, a.metadata.get("types",["Colorless"]), opp)
 	# Miracle Blow (ex8-27 Tropius): 0 base, flip → choose a Special Condition for the Defender.
 	_attack_dispatch["miracle blow"] = func(atk, a, d, opp): var b=parse_attack_base_damage(atk); await execute_ex5_miracle_powder(a, d, opp, b); await _attack_finish(b>0, b, atk, a.metadata.get("types",["Colorless"]), opp)
@@ -25735,7 +24535,6 @@ func _register_ex8_attacks() -> void:
 	_attack_dispatch["burning ball"]     = func(atk, a, d, opp): var b=parse_attack_base_damage(atk); await execute_ex8_energy_conditional_status(a, d, opp, b, "Fire", 2, "Burned"); await _attack_finish(true, b, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["hustle punch"]     = func(atk, a, d, opp):
 		var b = parse_attack_base_damage(atk)
-		# OLD ISSUE 332: the 50 applies only on the attacker's NEXT turn (stamp + 2); after that it lapses.
 		if a.has_effect("ex8_hustle_punch") and int(a.get_effect_data("ex8_hustle_punch").get("stamp", -1)) + 2 == main.turn_number:
 			b = int(a.get_effect_data("ex8_hustle_punch").get("reduced", 50))
 			a.clear_effect("ex8_hustle_punch")
@@ -25770,7 +24569,7 @@ func _register_ex8_attacks() -> void:
 	_attack_dispatch["mid-air crush"]    = func(atk, a, d, opp): await execute_ex8_mid_air_crush(a, opp); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["liability"]        = func(atk, a, d, opp): await execute_ex8_liability(a, d, opp); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["high voltage"]     = func(atk, a, d, opp):
-		# OLD ISSUE 295: gym2-28 Lt. Surge's Jolteon (20 + flip) was routed to ex8's damage-less version.
+		# Surge's Jolteon (20 + flip) was routed to ex8's damage-less version.
 		var hv_b = parse_attack_base_damage(atk)
 		if hv_b <= 0:
 			await execute_ex8_high_voltage(a, opp)
@@ -25849,15 +24648,14 @@ func execute_ex8_knock_off(attacker: card_object, defender: card_object, is_oppo
 	var opp_hand = main.player_hand if is_opponent else main.opponent_hand
 	var opp_discard = main.player_discard_pile if is_opponent else main.opponent_discard_pile
 	if not opp_hand.is_empty():
-		# OLD ISSUE 364: "choose 1 card ... without looking" — blind pick by the attacker (was randi).
 		var picked = await _pick_blind_from_hand(opp_hand, is_opponent, "KNOCK OFF")
 		if main._should_bail(): return
 		if picked == null: picked = opp_hand[0]
-		var _fr1: Dictionary = main.card_ops.capture_rect(picked, "hand", not (is_opponent))   # AUDIT 2026-11-17: flight
+		var _fr1: Dictionary = main.card_ops.capture_rect(picked, "hand", not (is_opponent))
 		opp_hand.erase(picked)
 		picked.current_location = "discard"
 		opp_discard.append(picked)
-		await main.card_ops.fly_card(picked, "hand", "discard", not (is_opponent), -1, _fr1)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(picked, "hand", "discard", not (is_opponent), -1, _fr1)
 		main.refresh_hand_display(!is_opponent)
 		main.update_discard_pile_display(!is_opponent)
 		await main.show_message("KNOCK OFF! DISCARDED " + picked.metadata.get("name","").to_upper() + " FROM THE OPPONENT'S HAND!")
@@ -25900,7 +24698,7 @@ func execute_ex8_back_burner(attacker: card_object, is_opponent: bool) -> void:
 	var player_picks: Array = []
 	if not is_opponent and not main.card_ops.get_all_pokemon_in_play(false).is_empty():
 		player_picks = await main.card_ops.prompt_select_cards(discard.filter(func(c): return c.metadata.get("supertype","") == "Energy" and "Basic" in c.metadata.get("subtypes", [])),
-			0, 2, "BACK BURNER", "Choose up to 2 basic Energy from your discard pile", "SELECT")   # OLD ISSUE 372: "up to" = 0 allowed
+			0, 2, "BACK BURNER", "Choose up to 2 basic Energy from your discard pile", "SELECT")
 		if main._should_bail(): return
 	while attached < 2:
 		var pool = discard.filter(func(c): return c.metadata.get("supertype","") == "Energy" and "Basic" in c.metadata.get("subtypes", []))
@@ -25911,7 +24709,7 @@ func execute_ex8_back_burner(attacker: card_object, is_opponent: bool) -> void:
 		var target: card_object = null
 		if is_opponent:
 			energy = main.cpu_ai.cpu_pick_best_keep(pool)
-			target = main.cpu_ai.cpu_pick_benefit_recipient(targets, "energy", energy)   # OLD ISSUE 332: was always the Active
+			target = main.cpu_ai.cpu_pick_benefit_recipient(targets, "energy", energy)
 			if target == null: target = targets[0]
 		else:
 			if attached >= player_picks.size(): break
@@ -25922,7 +24720,7 @@ func execute_ex8_back_burner(attacker: card_object, is_opponent: bool) -> void:
 		discard.erase(energy)
 		energy.current_location = "attached"
 		target.attached_energies.append(energy)
-		await main.card_ops.fly_attach(energy, "discard", {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(energy, "discard", {})
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 		attached += 1
@@ -25945,7 +24743,7 @@ func execute_ex8_choose_n_snipe(attacker: card_object, is_opponent: bool, count:
 	var chosen: Array = []
 	if is_opponent:
 		var sorted = pool.duplicate()
-		sorted.sort_custom(func(x, y): return main.cpu_ai.cpu_rank_snipe_target(x, dmg) > main.cpu_ai.cpu_rank_snipe_target(y, dmg))   # OLD ISSUE 332: KO/threat first
+		sorted.sort_custom(func(x, y): return main.cpu_ai.cpu_rank_snipe_target(x, dmg) > main.cpu_ai.cpu_rank_snipe_target(y, dmg))
 		for c in sorted:
 			if chosen.size() >= count: break
 			chosen.append(c)
@@ -25980,7 +24778,7 @@ func execute_ex8_psychic_removal(attacker: card_object, defender: card_object, i
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
 	var heads = 0
-	var _flips_b5: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #535: all coins at once
+	var _flips_b5: Array = await main.flip_coins_batch(2, is_opponent)
 	if main._should_bail(): return
 	heads += _flips_b5.count(true)
 	if heads == 2 and defender != null and defender.current_hp > 0:
@@ -26007,7 +24805,7 @@ func execute_ex8_powerful_hand(attacker: card_object, defender: card_object, is_
 	var hand = main.opponent_hand if is_opponent else main.player_hand
 	var counters = min(hand.size(), 7)
 	var dmg = counters * 10
-	await gym1_place_counters(defender, dmg, not is_opponent)   # OLD ISSUE 332
+	await gym1_place_counters(defender, dmg, not is_opponent)
 	if main._should_bail(): return
 	await main.show_message("POWERFUL HAND! " + str(counters) + " DAMAGE COUNTERS!")
 	if main._should_bail(): return
@@ -26051,8 +24849,7 @@ func execute_ex8_healing_steps(attacker: card_object, defender: card_object, is_
 	var needed = attacker.get_damage_counters()
 	var discarded = 0
 	if is_opponent:
-		# OLD ISSUE 332: the CPU discarded its FIRST cards (its best ones included). It now discards only cards it
-		# values below 35, worst first, up to the damage counters it has.
+		# It now discards only cards it values below 35, worst first, up to the damage counters it has.
 		var hs_pool = hand.duplicate()
 		hs_pool.sort_custom(func(x, y): return main.cpu_ai.cpu_rank_keep_value(x) < main.cpu_ai.cpu_rank_keep_value(y))
 		for c in hs_pool:
@@ -26130,7 +24927,7 @@ func execute_ex8_bay_dance(attacker: card_object, defender: card_object, is_oppo
 		main.opponent_ex8_bay_dance_pending = true
 	else:
 		main.player_ex8_bay_dance_pending = true
-	main.ex8_bay_dance_src_pending[is_opponent] = attacker   # AUDIT 2026-11-18 #115
+	main.ex8_bay_dance_src_pending[is_opponent] = attacker
 	await main.show_message("BAY DANCE! YOUR ACTIVE POKEMON WILL DO 30 MORE DAMAGE NEXT TURN!")
 	if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -26177,7 +24974,7 @@ func execute_ex8_foresight(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	if is_opponent:
-		# OLD ISSUE 332: was a stub (looked, changed nothing). The CPU now stacks its own top 5 best-first.
+		# The CPU now stacks its own top 5 best-first.
 		await r3_reorder_top(true, 5, true, "FORESIGHT")
 		return
 	# Player chooses which deck to reorder.
@@ -26205,7 +25002,6 @@ func execute_ex8_magnetic_tackle(attacker: card_object, defender: card_object, i
 	if await handle_attack_blind(attacker, is_opponent): return
 	var do_it = true
 	if is_opponent:
-		# OLD ISSUE 332: decline only when the 10 recoil would Knock Out the attacker without a KO in return.
 		var mt_dmg = 40 + 10 * _ex8_count_energy_type(attacker, "Lightning")
 		do_it = attacker.current_hp > 10 or r4_would_ko(attacker, defender, mt_dmg)
 	if not is_opponent:
@@ -26225,7 +25021,7 @@ func execute_ex8_magnetic_tackle(attacker: card_object, defender: card_object, i
 	await main.check_all_knockouts()
 
 # POSITIVE / NEGATIVE SPARK (ex8-41/44): `dmg` to each of the opponent's Pokemon that has an ability
-# of the given type. Weakness and Resistance are not applied.
+# of the given type.
 func execute_ex8_spark_ability(attacker: card_object, is_opponent: bool, dmg: int, ability_type: String) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -26259,7 +25055,7 @@ func execute_ex8_reflected_beam(attacker: card_object, is_opponent: bool) -> voi
 	if bench.size() == 1:
 		target = bench[0]
 	elif is_opponent:
-		target = main.cpu_ai.cpu_pick_snipe_target(bench, dmg)   # OLD ISSUE 332
+		target = main.cpu_ai.cpu_pick_snipe_target(bench, dmg)
 		if target == null: target = bench[0]
 	else:
 		target = await main.card_ops.choose_card(bench, false, "REFLECTED BEAM", "Choose a Benched Pokemon", "SELECT", false, func(c): return 100.0 - c.current_hp)
@@ -26296,20 +25092,20 @@ func execute_ex8_mid_air_crush(attacker: card_object, is_opponent: bool) -> void
 	if pool.size() == 1:
 		target = pool[0]
 	elif is_opponent:
-		target = main.cpu_ai.cpu_pick_snipe_target(pool, 20)   # OLD ISSUE 332
+		target = main.cpu_ai.cpu_pick_snipe_target(pool, 20)
 		if target == null: target = pool[0]
 	else:
 		target = await main.card_ops.choose_card(pool, false, "MID-AIR CRUSH", "Choose one of your opponent's Pokemon", "SELECT", false, func(c): return 100.0 - c.current_hp)
 		if main._should_bail(): return
 		if target == null: target = pool[0]
-	await _ex3_hit_target(attacker, target, is_opponent, 20)   # OLD ISSUE 332: W/R apply to the Active (only the Bench skips them)
+	await _ex3_hit_target(attacker, target, is_opponent, 20)
 	main.display_pokemon(not is_opponent)
 	await main.show_message("MID-AIR CRUSH! 20 DAMAGE!")
 	if main._should_bail(): return
 	var coin = await main.flip_coin(false, is_opponent)
 	if main._should_bail(): return
 	if coin and target.current_hp > 0 and not target.attached_energies.is_empty():
-		await main.card_ops.remove_one_energy(target, not is_opponent, not is_opponent)   # OLD ISSUE 332: "your OPPONENT discards"
+		await main.card_ops.remove_one_energy(target, not is_opponent, not is_opponent)
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 
@@ -26317,13 +25113,11 @@ func execute_ex8_mid_air_crush(attacker: card_object, is_opponent: bool) -> void
 func execute_ex8_liability(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# AUDIT 2026-11-18 #116: counters through the shared placement path, stopped by every effect shield.
 	if defender != null and defender.current_hp > 10 and not is_protected_from_effects(defender):
 		await gym1_place_counters(defender, defender.current_hp - 10, not is_opponent)
 		if main._should_bail(): return
 		await main.show_message("LIABILITY! THE DEFENDING POKEMON IS NOW 10 HP FROM BEING KNOCKED OUT!")
 		if main._should_bail(): return
-	# ISSUE #85 / ISSUE #61: PlusPower +10 each, Defender -20 each on this 70 self-damage.
 	var liability_self = main.apply_self_damage_modifiers(attacker, 70)
 	await gym1_hit_raw(attacker, liability_self, is_opponent)
 	main.display_pokemon(is_opponent)
@@ -26366,7 +25160,7 @@ func execute_ex8_miracle_essence(attacker: card_object, is_opponent: bool) -> vo
 		await main.show_message("TAILS! MIRACLE ESSENCE FIZZLED!")
 		if main._should_bail(): return
 		return
-	var status = await choose_special_condition(is_opponent, "MIRACLE ESSENCE!", r3_cpu_best_condition(_r3_def(is_opponent), ["Asleep", "Burned", "Confused", "Paralyzed", "Poisoned"]))   # OLD ISSUE 328
+	var status = await choose_special_condition(is_opponent, "MIRACLE ESSENCE!", r3_cpu_best_condition(_r3_def(is_opponent), ["Asleep", "Burned", "Confused", "Paralyzed", "Poisoned"]))
 	if main._should_bail(): return
 	for dp in main.card_ops.get_defending_pokemon(is_opponent):
 		if dp != null and dp.current_hp > 0:
@@ -26381,7 +25175,7 @@ func execute_ex8_psyburst(attacker: card_object, defender: card_object, is_oppon
 	var do_discard = false
 	if attacker.attached_energies.size() >= 2:
 		if is_opponent:
-			# OLD ISSUE 332: was "4+ Energy". Now: for a KO the 50 alone misses, or when the two it loses are spare.
+			# Now: for a KO the 50 alone misses, or when the two it loses are spare.
 			var pb_bonus = 20 * (defender.attached_energies.size() if defender != null else 0)
 			var pb_order = main.cpu_ai.cpu_own_energy_discard_order(attacker, 2)
 			var spare = pb_order.size() == 2 and main.cpu_ai.cpu_own_energy_value(attacker, pb_order[0]) < 1000.0 and main.cpu_ai.cpu_own_energy_value(attacker, pb_order[1]) < 1000.0
@@ -26390,7 +25184,7 @@ func execute_ex8_psyburst(attacker: card_object, defender: card_object, is_oppon
 			do_discard = await main.trainer_effects.gym1_prompt_yes_no(attacker, "PSYBURST", "Discard 2 Energy for +20 per Energy on the Defender?", "YES", "NO")
 			if main._should_bail(): return 0
 	if do_discard:
-		var pb_picks: Array = await pick_own_energies(attacker, attacker.attached_energies.duplicate(), 2, is_opponent, "PSYBURST: DISCARD 2 ENERGY")   # AUDIT 2026-11-17: all picked on ONE screen (was one prompt per card)
+		var pb_picks: Array = await pick_own_energies(attacker, attacker.attached_energies.duplicate(), 2, is_opponent, "PSYBURST: DISCARD 2 ENERGY")
 		if main._should_bail(): return 0
 		for pb_e in pb_picks:
 			main.card_ops.discard_energy_from_pokemon(pb_e, is_opponent)
@@ -26403,7 +25197,7 @@ func execute_ex8_psyburst(attacker: card_object, defender: card_object, is_oppon
 	return dmg
 
 # PSYCHIC SHIELD (ex8-99 Deoxys ex): base damage; next turn prevent all effects of attacks (incl. damage)
-# from the opponent's Pokemon-ex. Enforced via _hook_ex8_psychic_shield + the apply_status guard.
+# from the opponent's Pokemon-ex.
 func execute_ex8_psychic_shield(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -26476,7 +25270,7 @@ func execute_ex8_darkness_blast(attacker: card_object, defender: card_object, is
 	var db_e: card_object = null
 	if not dark.is_empty():
 		if is_opponent:
-			# OLD ISSUE 332: the CPU always paid it. Now: KO, or a spare Darkness Energy.
+			# Now: KO, or a spare Darkness Energy.
 			db_e = await r4_pick_own_energy(attacker, dark, true, "")
 			do_discard = r4_cpu_spend_energy(attacker, db_e, r4_would_ko(attacker, defender, base_damage + 20) and not r4_would_ko(attacker, defender, base_damage))
 		else:
@@ -26580,8 +25374,8 @@ func execute_ex8_thunderous_blow(attacker: card_object, defender: card_object, i
 # ══════════════════════════════════════════════════════════════════════════════
 func _register_ex9_attacks() -> void:
 	# ── Collision overrides (registered last → win globally; branch to preserve other sets) ──
-	# Spinning Tail / Wide Laser / Hailstone: N damage to each of the opponent's Pokemon (W/R on Active,
-	# raw on Bench). Read N from the card (ex9 Swampert/Nosepass/Glalie = 10, ex2/ex7 = 20, Registeel ex = 20).
+	# Spinning Tail / Wide Laser / Hailstone: N damage to each of the opponent's Pokemon (W/R on Active, raw on
+	# Bench).
 	var hit_all = func(atk, a, d, opp):
 		var n = extract_number_before(atk.get("text","").to_lower(), "damage to each")
 		await execute_ex5_hit_all_opponent(a, opp, (n if n > 0 else 20), true)
@@ -26603,7 +25397,7 @@ func _register_ex9_attacks() -> void:
 	# Skill Dive: snipe "N damage to that Pokemon" — read N (ex9 Swellow = 40, ex7 = 30).
 	_attack_dispatch["skill dive"] = func(atk, a, d, opp):
 		var n = extract_number_before(atk.get("text","").to_lower(), "damage to that")
-		if n <= 0: n = extract_number_before(atk.get("text","").to_lower(), "damage to 1 of")   # AUDIT 2026-11-19: ex11 Taillow = 10, ex7 Dark Crobat = 30
+		if n <= 0: n = extract_number_before(atk.get("text","").to_lower(), "damage to 1 of")
 		await execute_ex3_choose_snipe(a, opp, (n if n > 0 else 30), false)
 		await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	# Tail Shock: ex9 Manectric = base to Active + N to each opp Benched (no coin); neo3 Ampharos = coin-gated.
@@ -26619,7 +25413,7 @@ func _register_ex9_attacks() -> void:
 		if "misty" in tl:   await execute_call_for_named_basic(a, opp, "Misty")
 		elif "brock" in tl: await execute_call_for_named_basic(a, opp, "Brock")
 		else:
-			# OLD ISSUE 295: Marowak searches for a Fighting Basic — was "any Basic". Type read from the text.
+			# Type read from the text.
 			var cff_type := ""
 			for ty in ["Grass","Fire","Water","Lightning","Psychic","Fighting","Darkness","Metal","Colorless"]:
 				if (ty.to_lower() + " basic") in tl or ("basic " + ty.to_lower()) in tl:
@@ -26627,13 +25421,13 @@ func _register_ex9_attacks() -> void:
 					break
 			await execute_call_for_pokemon(a, opp, [], cff_type)
 		await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
-	# Dragon Dance: side-wide "your Active Pokemon do +N damage next turn" buff (ex3 = 40, ex9 = 30). Read N.
+	# Dragon Dance: side-wide "your Active Pokemon do +N damage next turn" buff (ex3 = 40, ex9 = 30).
 	_attack_dispatch["dragon dance"] = func(atk, a, d, opp):
 		if await handle_attack_confusion(a, opp): await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp); return
 		if await handle_attack_blind(a, opp): await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp); return
 		var n = extract_number_before(atk.get("text","").to_lower(), "more damage")
 		if n <= 0: n = 30
-		if opp: main.opponent_dragon_dance_pending = n; main.opponent_dragon_dance_pending_src = a; main.opponent_dragon_dance_pending_target = null   # AUDIT 2026-11-18 #78
+		if opp: main.opponent_dragon_dance_pending = n; main.opponent_dragon_dance_pending_src = a; main.opponent_dragon_dance_pending_target = null
 		else: main.player_dragon_dance_pending = n; main.player_dragon_dance_pending_src = a; main.player_dragon_dance_pending_target = null
 		await main.show_message("DRAGON DANCE! YOUR ACTIVE POKEMON WILL DO " + str(n) + " MORE DAMAGE NEXT TURN!")
 		await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
@@ -26746,7 +25540,7 @@ func execute_ex9_eruption(attacker: card_object, defender: card_object, is_oppon
 			var top = deck.pop_front()
 			top.current_location = "discard"
 			discard.append(top)
-			await main.card_ops.fly_card(top, "deck", "discard", side, -1, {})   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(top, "deck", "discard", side, -1, {})
 			if top.metadata.get("supertype","") == "Energy":
 				energy_discarded += 1
 			main.update_deck_icon(side)
@@ -26764,7 +25558,7 @@ func execute_ex9_eruption(attacker: card_object, defender: card_object, is_oppon
 func execute_ex9_shadow_beam(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var amount = 20 * r4_energy_amount(attacker)   # OLD ISSUE 333: amount of Energy (Double Colorless = 2)
+	var amount = 20 * r4_energy_amount(attacker)
 	if defender != null and amount > 0 and not defender.is_invincible:
 		await gym1_place_counters(defender, amount, not is_opponent)
 		await main.show_message("SHADOW BEAM! " + str(amount) + " DAMAGE!")
@@ -26782,7 +25576,6 @@ func execute_ex9_power_short(attacker: card_object, is_opponent: bool) -> void:
 		return
 	var target: card_object
 	if is_opponent or pool.size() == 1:
-		# OLD ISSUE 333: KO-aware — each target ranked by the damage it would actually take.
 		target = pool[0]
 		var ps_best := -INF
 		for c in pool:
@@ -26845,8 +25638,6 @@ func execute_ex9_ignore_effects_keep_weakness(attacker: card_object, defender: c
 	if attacker == null or defender == null: return
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 333: Swift's path with Weakness — PlusPower / match rules on the attacker now count and on-damage
-	# Bodies trigger (this used to be a bare HP subtraction).
 	await execute_swift(attacker, defender, is_opponent, base_damage, true)
 	if main._should_bail(): return
 	await main.check_all_knockouts()
@@ -26876,10 +25667,7 @@ func execute_ex9_ignore_effects_keep_weakness(attacker: card_object, defender: c
 	await main.check_all_knockouts()
 
 # ════════════════════════════════════════════════════════════════════════════════════════════════
-# ex10 (EX Unseen Forces) — registered LAST so ex10 wins globally. Single-battle today, written
-# against the double-battle helpers (card_ops.get_active/defending/all_pokemon_in_play). Collision
-# overrides capture the previously-registered lambda and delegate to it for non-ex10 cards.
-# ════════════════════════════════════════════════════════════════════════════════════════════════
+# ex10 (EX Unseen Forces) — registered LAST so ex10 wins globally.
 func _register_ex10_attacks() -> void:
 	var _tl = func(atk): return atk.get("text","").to_lower()
 
@@ -26955,21 +25743,14 @@ func _register_ex10_attacks() -> void:
 			await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 		elif _pv_spintail: await _pv_spintail.call(atk, a, d, opp)
 
-	# ISSUE #159 (retest): THE FIX ONLY EVER REACHED ONE OF THE ELEVEN CARDS.
 	#
 	# This branch was gated on `a.uid.begins_with("ex10-")` - Noctowl - and every
 	# other printing of Surprise fell through to _pv_surprise, which is
-	# execute_surprise: Lt. Surge's Eevee's "look at a RANDOM card". That is a
-	# different attack. It picks silently with randi(), names the card it took in
-	# the message, and deals NO DAMAGE - which is exactly, and completely, what the
-	# retest reported for ex14-23 Loudred.
+	# execute_surprise: Lt.
 	#
 	# There are ELEVEN "Choose 1 card from your opponent's hand without looking"
 	# printings across ex2, ex5, ex8, ex10, ex13, ex14 and ex16, with five
-	# different damage numbers between them (and four with none at all). Gating on
-	# a set prefix could never have covered them; the printed TEXT is what tells
-	# the two attacks apart, so that is what the branch reads now. The Lt. Surge
-	# card, whose text really does say "a random card", still gets the old path.
+	# different damage numbers between them (and four with none at all).
 	var _pv_surprise = _attack_dispatch.get("surprise")
 	_attack_dispatch["surprise"] = func(atk, a, d, opp):
 		if "without looking" in _tl.call(atk):
@@ -26992,7 +25773,7 @@ func _register_ex10_attacks() -> void:
 	_attack_dispatch["telekinesis"] = func(atk, a, d, opp):
 		# ex10 Natu (10) / Xatu (30): choose 1 of opp's Pokemon, damage isn't affected by W/R.
 		if a.uid.begins_with("ex10-"):
-			var b = snipe_damage(atk)   # ISSUE #435: blank damage field -> read "does N damage" from the text
+			var b = snipe_damage(atk)
 			await execute_snipe_no_wr(a, d, opp, b, false)
 			await _attack_finish(true, b, atk, a.metadata.get("types",["Colorless"]), opp)
 		elif _pv_telekinesis: await _pv_telekinesis.call(atk, a, d, opp)
@@ -27077,7 +25858,6 @@ func _register_ex10_attacks() -> void:
 # ── ex10 shared helpers ──────────────────────────────────────────────────────────────────────
 
 # Discard energy of a given type (or "" = any) from a Pokemon; count = -1 discards all matching.
-# Returns how many were discarded. Uses the canonical energy-discard (respects Recycle/Ecogym).
 func _ex10_discard_energy_from_self(pokemon: card_object, is_opp: bool, type_name: String, count: int) -> int:
 	var to_discard: Array = []
 	for e in pokemon.attached_energies:
@@ -27133,7 +25913,7 @@ func _ex10_search_deck_energy_attach(attacker: card_object, is_opponent: bool, t
 	var targets = main.card_ops.get_all_pokemon_in_play(is_opponent)
 	var target: card_object = attacker
 	if is_opponent and targets.size() > 1:
-		target = main.cpu_ai.cpu_pick_benefit_recipient(targets, "energy", energy)   # OLD ISSUE 334: was always the attacker
+		target = main.cpu_ai.cpu_pick_benefit_recipient(targets, "energy", energy)
 		if target == null: target = attacker
 	if not is_opponent and targets.size() > 1:
 		target = await main.card_ops.choose_card(targets, false, "ATTRACT CURRENT", "Attach the Energy to which Pokemon?", "ATTACH", false)
@@ -27142,7 +25922,7 @@ func _ex10_search_deck_energy_attach(attacker: card_object, is_opponent: bool, t
 	deck.erase(energy)
 	energy.current_location = "active" if target == (main.opponent_active_pokemon if is_opponent else main.player_active_pokemon) else "bench"
 	target.attached_energies.append(energy)
-	await main.card_ops.fly_attach(energy, "deck", {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_attach(energy, "deck", {})
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	deck.shuffle()
@@ -27169,7 +25949,7 @@ func execute_ex10_elemental_blast(attacker: card_object, defender: card_object, 
 	if await handle_attack_blind(attacker, is_opponent): return
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
-	var eb_picks: Array = await pick_energy_per_type(attacker, ["Fire", "Water", "Lightning"], is_opponent, "ELEMENTAL BLAST: DISCARD A FIRE, A WATER AND A LIGHTNING ENERGY")   # AUDIT 2026-11-17: one screen for every type (was one prompt per type)
+	var eb_picks: Array = await pick_energy_per_type(attacker, ["Fire", "Water", "Lightning"], is_opponent, "ELEMENTAL BLAST: DISCARD A FIRE, A WATER AND A LIGHTNING ENERGY")
 	if main._should_bail(): return
 	for eb_e in eb_picks:
 		main.card_ops.discard_energy_from_pokemon(eb_e, is_opponent)   # it detaches + flies
@@ -27189,7 +25969,7 @@ func execute_ex10_discard_opp_top(attacker: card_object, defender: card_object, 
 	for i in range(n):
 		if opp_deck.is_empty(): break
 		var top = opp_deck.pop_front(); top.current_location = "discard"; opp_discard.append(top); discarded += 1; milled.append(top)
-	await main.card_ops.fly_lifted(main.card_ops.lift_cards(milled, "deck", not is_opponent), "discard", not is_opponent)   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_lifted(main.card_ops.lift_cards(milled, "deck", not is_opponent), "discard", not is_opponent)
 	if main._should_bail(): return
 	main.update_deck_icon(not is_opponent); main.update_discard_pile_display(not is_opponent)
 	if discarded > 0:
@@ -27220,16 +26000,13 @@ func execute_ex10_coin_hit_all_opp(attacker: card_object, is_opponent: bool, n: 
 		return
 	await execute_ex5_hit_all_opponent(attacker, is_opponent, n, true)
 
-## ISSUE #159: pick one card from a hand WITHOUT LOOKING AT IT.
 ##
 ## The player is shown the hand face down and picks a position; the card actually
 ## taken is drawn from a shuffled copy of the hand, so the position carries no
 ## information and the result is as random as the silent randi() it replaces —
 ## but the player has made the choice the card text asks for.
 ##
-## Returns null only if the hand is empty or the selection was abandoned. The CPU
-## does not get a prompt: it picks at random, which is all "without looking" can
-## mean for it.
+## Returns null only if the hand is empty or the selection was abandoned.
 func _pick_blind_from_hand(hand: Array, chooser_is_opponent: bool, label: String) -> card_object:
 	if hand.is_empty():
 		return null
@@ -27243,9 +26020,8 @@ func _pick_blind_from_hand(hand: Array, chooser_is_opponent: bool, label: String
 	# Face down, in the OPPONENT's sleeve — the pool is their hand.
 	main.force_face_down_selection = true
 	main.force_face_down_sleeve = main.opponent_sleeve_small
-	# ISSUE #159 (retest): the button says CHOOSE. "Take" described the mechanic;
-	# the card says "choose", and the whole point of this screen is that the player
-	# is making the choice the card asks for.
+	# "Take" described the mechanic; the card says "choose", and the whole point of
+	# this screen is that the player is making the choice the card asks for.
 	var chosen = await main.card_ops.prompt_select_card(blind_pool,
 		label + " — CHOOSE WITHOUT LOOKING",
 		"Pick one of your opponent's cards. You cannot see what it is.",
@@ -27258,8 +26034,7 @@ func _pick_blind_from_hand(hand: Array, chooser_is_opponent: bool, label: String
 		return blind_pool[randi() % blind_pool.size()]
 	return chosen
 
-# OLD ISSUE 367: "Look at your opponent's hand" — the player sees the WHOLE hand (several effects skipped it, or only showed
-# the cards that could be chosen). The CPU looking at the player's hand needs no screen.
+# The CPU looking at the player's hand needs no screen.
 func _reveal_opp_hand(attacker_is_opp: bool, title: String) -> void:
 	if attacker_is_opp: return
 	if main.opponent_hand.is_empty():
@@ -27267,7 +26042,6 @@ func _reveal_opp_hand(attacker_is_opp: bool, title: String) -> void:
 		return
 	await main.trainer_effects.gym1_reveal_hand(false, title + " — OPPONENT'S HAND", "Look at your opponent's hand, then press DONE")
 
-# OLD ISSUE 364: "choose N cards from your opponent's hand without looking" on ONE face-down screen (Bad News).
 # The CPU's pick is random (it can't see the cards either).
 func _pick_blind_many_from_hand(hand: Array, chooser_is_opponent: bool, n: int, label: String) -> Array:
 	n = mini(n, hand.size())
@@ -27309,38 +26083,25 @@ func execute_ex10_surprise_shuffle(attacker: card_object, defender: card_object,
 		await main.show_message("SURPRISE! OPPONENT HAS NO CARDS IN HAND!")
 		if main._should_bail(): return
 		return
-	# ISSUE #159: THE CARD IS RANDOM, BUT THE PICK IS STILL THE PLAYER'S.
 	#
 	# "Choose 1 card from your opponent's hand without looking" was implemented as
 	# a silent randi() — functionally identical, and that is exactly the problem:
-	# the player never made the choice the card asks them to make. They now pick a
-	# position out of a row of face-down cards, and which real card is behind that
-	# position is decided by shuffling the mapping, so it stays genuinely blind.
+	# the player never made the choice the card asks them to make.
 	var picked = await _pick_blind_from_hand(opp_hand, is_opponent, "SURPRISE")
 	if main._should_bail(): return
 	if picked == null:
 		return
-	# ISSUE #159 (retest): THE CARD IS LOOKED AT, THEN IT TRAVELS.
 	#
 	# "Look at the card you chose" is printed on all eleven of these, so the card
 	# is held up FULL SCREEN exactly like a played Trainer rather than being named
 	# in a message over a board the player cannot read it from - and when the CPU
 	# is the one doing the choosing, "A CARD was shuffled" told the player nothing
-	# about their own hand. Both sides get the same beat now: see the card, read
-	# the line, then watch it leave.
+	# about their own hand.
 	#
-	# Order matters. The card is erased from the hand and the hand redrawn BEFORE
-	# the flight (#249), so it is gone from where it was before it starts moving,
-	# and the deck-shuffle animation plays after it lands.
-	# ISSUE #159 (retest 2): THE PICK IS BLIND, THE RESULT IS NOT — REVERTED to
-	# showing the card on BOTH sides.
+	# Order matters.
 	#
 	# Retest 1 hid the player's own pick on the reasoning that naming it handed
-	# back the information the blind pick exists to withhold. That was wrong about
-	# the card: it says "choose 1 card from your opponent's hand WITHOUT LOOKING,
-	# look at the card you chose" — the concealment is entirely in the CHOOSING,
-	# and looking afterwards is the printed reward for it. So the card is held up
-	# FULL SCREEN, exactly like a played Trainer, whichever side chose it.
+	# back the information the blind pick exists to withhold.
 	#
 	# The CPU's pick was always shown and stays shown: that card comes out of the
 	# PLAYER'S OWN hand, so "a card was shuffled" told them nothing about what
@@ -27395,7 +26156,7 @@ func execute_ex10_aeroblast(attacker: card_object, defender: card_object, is_opp
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
 	var heads = 0
-	var _flips_b6: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #535: all coins at once
+	var _flips_b6: Array = await main.flip_coins_batch(2, is_opponent)
 	if main._should_bail(): return 0
 	heads += _flips_b6.count(true)
 	var dmg = base_damage + per * heads
@@ -27428,8 +26189,8 @@ func execute_ex10_bouncy_move(attacker: card_object, defender: card_object, is_o
 	var max_place = min(5, int(ceil((attacker.current_hp - 10) / 10.0))) if attacker.current_hp > 10 else 0
 	if max_place < 0: max_place = 0
 	if is_opponent:
-		# OLD ISSUE 334: the CPU always took the maximum (leaving Meganium on 10 HP). It now places the fewest that
-		# Knock Out; with no KO in reach it places none — unless Meganium is going down anyway.
+		# It now places the fewest that Knock Out; with no KO in reach it places none — unless Meganium is going
+		# down anyway.
 		place = 0
 		for k in range(max_place + 1):
 			if r4_would_ko(attacker, defender, base_damage + k * 10):
@@ -27443,7 +26204,6 @@ func execute_ex10_bouncy_move(attacker: card_object, defender: card_object, is_o
 		place = await _ex10_choose_int("BOUNCY MOVE", "Put how many damage counters on Meganium? (+10 damage each)", opts)
 		if main._should_bail(): return 0
 	if place > 0:
-		# ISSUE #85 / ISSUE #61: PlusPower +10 each, Defender -20 each (shared self-damage helper).
 		attacker.current_hp = max(0, attacker.current_hp - main.apply_self_damage_modifiers(attacker, place * 10))
 		main.display_hp_circles_above_align(attacker, is_opponent)
 	var dmg = base_damage + place * 10
@@ -27456,10 +26216,7 @@ func execute_ex10_bouncy_move(attacker: card_object, defender: card_object, is_o
 func _ex10_choose_int(header: String, hint: String, options: Array) -> int:
 	return int(options[await _ex10_choose_index(header, hint, options)])
 
-# OLD ISSUE 375: the button prompt itself returns the INDEX. It used to return options[idx] from an int function, so
-# _ex10_choose_str (text options — the Hidden Power guess) crashed with a script error (autotester).
 func _ex10_choose_index(header: String, hint: String, options: Array) -> int:
-	# AUDIT 2026-11-17: option rows in the action panel (main.pick_option), forced.
 	var cap: String = header.to_upper() + (("\n" + hint) if hint.strip_edges() != "" else "")
 	return await main.pick_option(cap, options.map(func(o): return str(o)))
 
@@ -27484,7 +26241,7 @@ func execute_ex10_star_if_behind(attacker: card_object, defender: card_object, i
 			for i in range(10):
 				if deck.is_empty(): break
 				var top = deck.pop_front(); top.current_location = "discard"; discard.append(top); n += 1; milled.append(top)
-			await main.card_ops.fly_lifted(main.card_ops.lift_cards(milled, "deck", is_opponent), "discard", is_opponent)   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_lifted(main.card_ops.lift_cards(milled, "deck", is_opponent), "discard", is_opponent)
 			if main._should_bail(): return
 			main.update_deck_icon(is_opponent); main.update_discard_pile_display(is_opponent)
 			await main.show_message("DETONATION! DISCARDED " + str(n) + " CARDS FROM YOUR DECK!")
@@ -27526,7 +26283,7 @@ func execute_ex10_derail(attacker: card_object, defender: card_object, is_oppone
 	if defender != null and defender.current_hp > 0:
 		var specials = defender.attached_energies.filter(func(e): return "Special" in e.metadata.get("subtypes", []))
 		if not specials.is_empty():
-			var chosen: card_object = (await r3_pick_defender_energy(defender, true, "", specials)) if is_opponent else await main.card_ops.choose_card(specials, false, "DERAIL", "Discard which Special Energy?", "DISCARD", false)   # OLD ISSUE 334
+			var chosen: card_object = (await r3_pick_defender_energy(defender, true, "", specials)) if is_opponent else await main.card_ops.choose_card(specials, false, "DERAIL", "Discard which Special Energy?", "DISCARD", false)
 			if main._should_bail(): return
 			if chosen == null: chosen = specials[0]
 			defender.attached_energies.erase(chosen)
@@ -27548,10 +26305,10 @@ func execute_ex10_double_attack(attacker: card_object, is_opponent: bool) -> voi
 		return
 	var picks: Array = []
 	if is_opponent:
-		bench.sort_custom(func(x, y): return main.cpu_ai.cpu_rank_snipe_target(x, 10) > main.cpu_ai.cpu_rank_snipe_target(y, 10))   # OLD ISSUE 334
+		bench.sort_custom(func(x, y): return main.cpu_ai.cpu_rank_snipe_target(x, 10) > main.cpu_ai.cpu_rank_snipe_target(y, 10))
 		picks = bench.slice(0, min(2, bench.size()))
 	else:
-		picks = await main.card_ops.prompt_select_cards(bench, 2, 2, "DOUBLE ATTACK", "Choose 2 Benched Pokemon", "SELECT")   # OLD ISSUE 366: "up to" min 0 / exact count
+		picks = await main.card_ops.prompt_select_cards(bench, 2, 2, "DOUBLE ATTACK", "Choose 2 Benched Pokemon", "SELECT")
 		if main._should_bail(): return
 	for p in picks:
 		await main.card_ops.apply_bench_damage(p, 10, not is_opponent)
@@ -27563,7 +26320,7 @@ func execute_ex10_double_shock(attacker: card_object, defender: card_object, is_
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips_b7: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #535: all coins at once
+	var _flips_b7: Array = await main.flip_coins_batch(2, is_opponent)
 	if main._should_bail(): return
 	heads += _flips_b7.count(true)
 	var dmg = 10 * heads
@@ -27654,7 +26411,7 @@ func _ex10_optional_self_switch(attacker: card_object, is_opponent: bool) -> voi
 	if bench.is_empty(): return
 	var do_switch := false
 	if is_opponent:
-		do_switch = r4_cpu_wants_self_switch(attacker)   # OLD ISSUE 334: was "at half HP or less"
+		do_switch = r4_cpu_wants_self_switch(attacker)
 	else:
 		do_switch = await main.trainer_effects.gym1_prompt_yes_no(attacker, "SWITCH?", "Switch " + attacker.metadata.get("name","") + " with a Benched Pokemon?", "YES", "NO")
 		if main._should_bail(): return
@@ -27694,7 +26451,7 @@ func execute_ex10_healing_milk(attacker: card_object, is_opponent: bool) -> void
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var heads = 0
-	var _flips_b8: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #535: all coins at once
+	var _flips_b8: Array = await main.flip_coins_batch(2, is_opponent)
 	if main._should_bail(): return
 	heads += _flips_b8.count(true)
 	await main.show_message("HEALING MILK! " + str(heads) + " HEADS!")
@@ -27704,7 +26461,7 @@ func execute_ex10_healing_milk(attacker: card_object, is_opponent: bool) -> void
 		if hurt.is_empty(): break
 		var target: card_object
 		if is_opponent:
-			target = main.cpu_ai.cpu_pick_heal_target(hurt, 20)   # OLD ISSUE 334
+			target = main.cpu_ai.cpu_pick_heal_target(hurt, 20)
 			if target == null: target = hurt[0]
 		else:
 			target = await main.card_ops.choose_card(hurt, false, "HEALING MILK", "Remove 2 damage counters from which Pokemon?", "HEAL", false)
@@ -27730,7 +26487,6 @@ func execute_ex10_kindle(attacker: card_object, defender: card_object, is_oppone
 	if await handle_attack_blind(attacker, is_opponent): return
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
-	# OLD ISSUE 325: ex3-70 Numel must discard a FIRE Energy; the owner picks which.
 	var kd_pool = attacker.attached_energies.filter(func(e): return own_type == "" or own_type in main.get_energy_provided_by_card(e))
 	if not kd_pool.is_empty():
 		var kd_e = await r4_pick_own_energy(attacker, kd_pool, is_opponent, "KINDLE: DISCARD AN ENERGY")
@@ -27755,7 +26511,7 @@ func execute_ex10_self_mill(attacker: card_object, defender: card_object, is_opp
 	for i in range(n):
 		if deck.is_empty(): break
 		var top = deck.pop_front(); top.current_location = "discard"; discard.append(top); d += 1; milled.append(top)
-	await main.card_ops.fly_lifted(main.card_ops.lift_cards(milled, "deck", is_opponent), "discard", is_opponent)   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_lifted(main.card_ops.lift_cards(milled, "deck", is_opponent), "discard", is_opponent)
 	if main._should_bail(): return
 	main.update_deck_icon(is_opponent); main.update_discard_pile_display(is_opponent)
 	if d > 0:
@@ -27793,7 +26549,6 @@ func execute_ex10_multi_type(attacker: card_object, defender: card_object, is_op
 func execute_ex10_night_song(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 334: "Switch 1 of your opponent's Benched Pokémon" — the ATTACKER picks (the opponent used to).
 	if not (main.player_bench if is_opponent else main.opponent_bench).is_empty() and not is_protected_from_effects(defender):
 		await apply_force_switch({"type": "force_switch", "target": "defender", "chooser": "attacker", "flip": "none"}, is_opponent)
 		if main._should_bail(): return
@@ -27825,7 +26580,6 @@ func execute_ex10_pop(attacker: card_object, defender: card_object, is_opponent:
 	if await handle_attack_blind(attacker, is_opponent): return
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
-	# ISSUE #85 / ISSUE #61: PlusPower +10 each, Defender -20 each (shared self-damage helper).
 	attacker.current_hp = max(0, attacker.current_hp - main.apply_self_damage_modifiers(attacker, 70))
 	main.display_hp_circles_above_align(attacker, is_opponent)
 	var bench = main.opponent_bench if is_opponent else main.player_bench
@@ -27834,17 +26588,17 @@ func execute_ex10_pop(attacker: card_object, defender: card_object, is_opponent:
 		for e in energies:
 			var target: card_object
 			if is_opponent:
-				target = main.cpu_ai.cpu_pick_benefit_recipient(bench, "energy", e)   # OLD ISSUE 334: was bench[0]
+				target = main.cpu_ai.cpu_pick_benefit_recipient(bench, "energy", e)
 				if target == null: target = bench[0]
 			else:
 				target = await main.card_ops.choose_card(bench, false, "POP", "Move " + e.metadata.get("name","Energy").to_upper() + " to which Benched Pokemon?", "MOVE", false)
 				if main._should_bail(): return
 				if target == null: target = bench[0]
-			var _emr_27598: Dictionary = main.card_ops.capture_rect(e, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+			var _emr_27598: Dictionary = main.card_ops.capture_rect(e, "attached", false)
 			attacker.attached_energies.erase(e)
 			e.current_location = "bench"
 			target.attached_energies.append(e)
-			await main.card_ops.fly_attach(e, "attached", _emr_27598)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+			await main.card_ops.fly_attach(e, "attached", _emr_27598)
 			if main._should_bail(): return
 			main.play_energy_attach_sfx()
 		main.display_active_pokemon_energies(is_opponent)
@@ -27873,7 +26627,7 @@ func execute_ex10_push_away(attacker: card_object, defender: card_object, is_opp
 	var chosen: card_object = pa_best if is_opponent else await main.card_ops.choose_card(trainers, false, "PUSH AWAY", "Choose a Trainer to discard from the opponent's hand", "DISCARD", false, Callable(), true)
 	if main._should_bail(): return
 	if chosen == null: chosen = trainers[0]
-	await main.card_ops.send_to_discard(chosen, not is_opponent, false)   # AUDIT 2026-11-17: it erases + flies from the slot
+	await main.card_ops.send_to_discard(chosen, not is_opponent, false)
 	main.refresh_hand_display(not is_opponent)
 	await main.show_message("PUSH AWAY! DISCARDED THE OPPONENT'S " + chosen.metadata.get("name","").to_upper() + "!")
 	if main._should_bail(): return
@@ -27888,8 +26642,8 @@ func execute_ex10_time_trap(attacker: card_object, defender: card_object, is_opp
 	if main._should_bail(): return
 	var coin = await main.flip_coin(false, is_opponent)
 	if main._should_bail(): return
-	# OLD ISSUE 334: was a stub that only printed a message. Heads: the attacker reorders the OPPONENT's top 4;
-	# tails: its own top 4 (the player picks the order; the CPU stacks its own best-first / the player's worst-first).
+	# Heads: the attacker reorders the OPPONENT's top 4; tails: its own top 4 (the player picks the order; the CPU
+	# stacks its own best-first / the player's worst-first).
 	if coin:
 		await main.show_message("TIME TRAP! HEADS — LOOK AT THE OPPONENT'S TOP 4 CARDS!")
 		if main._should_bail(): return
@@ -27913,8 +26667,6 @@ func execute_ex10_miraculous_thunder(attacker: card_object, defender: card_objec
 	if has_lightning and defender != null and defender.current_hp > 0:
 		var do_it := false
 		if is_opponent:
-			# OLD ISSUE 334: only when the Lightning Energy is spare (or Ampharos is going down) and the
-			# conditions would land — it used to throw all of it away whenever the Defender was clean.
 			var mt_l = attacker.attached_energies.filter(func(e): return "Lightning" in main.get_energy_provided_by_card(e))
 			var mt_spare = mt_l.all(func(e): return main.cpu_ai.cpu_own_energy_value(attacker, e) < 1000.0)
 			var mt_doomed = main.cpu_ai.evaluate_ko_threats().get("cpu_active_guaranteed_ko", false)
@@ -27937,8 +26689,6 @@ func execute_ex10_miraculous_thunder(attacker: card_object, defender: card_objec
 func execute_ex10_spider_trap(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 334: "you may switch 1 of your opponent's Benched Pokémon" — the ATTACKER picks it (the opponent picked,
-	# and the CPU always switched).
 	await r4_optional_gust(attacker, defender, is_opponent, "SPIDER TRAP", 0)
 	if main._should_bail(): return
 	var new_def = main.player_active_pokemon if is_opponent else main.opponent_active_pokemon
@@ -27994,7 +26744,7 @@ func execute_ex10_standing_by(attacker: card_object, is_opponent: bool) -> void:
 	await main.card_ops.remove_one_energy(attacker, is_opponent, is_opponent)
 	if main._should_bail(): return
 	attacker.set_effect("ex10_standing_by", "until_leaves_play", {})
-	attacker.boost_set_turn = main.turn_number   # OLD ISSUE 334: "during your next turn" — lapses after it
+	attacker.boost_set_turn = main.turn_number
 	await main.show_message("STANDING BY! PULSE BLAST WILL DO 120 NEXT TURN!")
 	if main._should_bail(): return
 
@@ -28030,7 +26780,7 @@ func execute_ex10_upward_lick(attacker: card_object, is_opponent: bool) -> void:
 		return
 	var target: card_object
 	if is_opponent or pool.size() == 1:
-		target = pool[0]   # OLD ISSUE 334: KO-aware
+		target = pool[0]
 		var ul_best := -INF
 		for c in pool:
 			var s: float = main.cpu_ai.cpu_rank_snipe_target(c, 50 if "Stage 2" in c.metadata.get("subtypes", []) else 30)
@@ -28054,7 +26804,7 @@ func execute_ex10_hit_then_self_switch(attacker: card_object, defender: card_obj
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	if not _ko_alive(attacker): return   # 2026-11-21: KO'd mid-attack (Final Beam, Fire Wall...) - never move a discarded card back into play
+	if not _ko_alive(attacker): return
 	var bench = main.opponent_bench if is_opponent else main.player_bench
 	if not bench.is_empty():
 		await apply_self_switch(attacker, is_opponent)
@@ -28087,13 +26837,13 @@ func execute_ex10_black_cry(attacker: card_object, defender: card_object, is_opp
 	if defender != null and defender.current_hp > 0:
 		await apply_retreat_lock(defender, is_opponent)
 		if main._should_bail(): return
-		defender.set_effect("ex10_power_lock", "end_of_own_turn", {})   # OLD ISSUE 296: was cleared as soon as the ATTACKER's turn ended
+		defender.set_effect("ex10_power_lock", "end_of_own_turn", {})
 		await main.show_message("THE DEFENDING POKEMON CAN'T USE POKE-POWERS NEXT TURN!")
 		if main._should_bail(): return
 	await main.check_all_knockouts()
 
 # ── Unown Hidden Power (ex10-A … ex10-Z, plus ex10-! and ex10-?) ──────────────────────────────
-# Each letter's Hidden Power is a distinct effect keyed by UID. Self-finishing at the end.
+# Each letter's Hidden Power is a distinct effect keyed by UID.
 func execute_ex10_hidden_power(attacker: card_object, defender: card_object, is_opponent: bool, atk: Dictionary) -> void:
 	var types = attacker.metadata.get("types", ["Colorless"])
 	if await handle_attack_confusion(attacker, is_opponent):
@@ -28115,7 +26865,7 @@ func execute_ex10_hidden_power(attacker: card_object, defender: card_object, is_
 		"B":
 			var amt = 10 * opp_hand.size()
 			if defender != null and amt > 0 and not defender.is_invincible:
-				await gym1_place_counters(defender, amt, not is_opponent); did_damage = true   # OLD ISSUE 334: counters, not damage
+				await gym1_place_counters(defender, amt, not is_opponent); did_damage = true
 				await main.show_message("HIDDEN POWER! " + str(amt) + " DAMAGE!")
 		"C":
 			var sups = opp_discard.filter(func(c): return c.metadata.get("supertype","") == "Trainer" and "Supporter" in c.metadata.get("subtypes",[]))
@@ -28140,8 +26890,7 @@ func execute_ex10_hidden_power(attacker: card_object, defender: card_object, is_
 				if pool.is_empty():
 					await main.show_message("HIDDEN POWER! NO EVOLVED POKEMON IN PLAY!")
 				else:
-					# OLD ISSUE 334: the CPU took pool[0] — often one of ITS OWN Pokémon. It devolves the player's most
-					# valuable Evolved Pokémon (Stage 2 / the Active first).
+					# It devolves the player's most valuable Evolved Pokémon (Stage 2 / the Active first).
 					var hp_d: card_object = null
 					var hp_d_s := -INF
 					for p in pool:
@@ -28161,14 +26910,11 @@ func execute_ex10_hidden_power(attacker: card_object, defender: card_object, is_
 		"E":
 			var opp_bench = main.player_bench if is_opponent else main.opponent_bench
 			if opp_bench.size() < main.get_max_bench_size():
-				await _reveal_opp_hand(is_opponent, "HIDDEN POWER")   # OLD ISSUE 367: "look at his or her hand"
+				await _reveal_opp_hand(is_opponent, "HIDDEN POWER")
 				var basics = opp_hand.filter(func(c): return c.metadata.get("supertype","") == "Pokémon" and "Basic" in c.metadata.get("subtypes",[]))
 				if basics.is_empty():
 					await main.show_message("HIDDEN POWER! NO BASIC POKEMON IN THE OPPONENT'S HAND!")
 				else:
-					# OLD ISSUE 334: the CPU took the first Basic; it now drags out the weakest one. And "switch IT with the
-					# Defending Pokémon" — the Basic just benched is the one that comes in (the opponent used to choose
-					# any Benched Pokémon).
 					var hp_e = basics[0]
 					for b in basics:
 						if int(b.metadata.get("hp", "0")) < int(hp_e.metadata.get("hp", "0")): hp_e = b
@@ -28186,7 +26932,7 @@ func execute_ex10_hidden_power(attacker: card_object, defender: card_object, is_
 			if base > 0 and defender != null:
 				await gym1_hit_active(attacker, defender, is_opponent, base); did_damage = true
 			var heads = 0
-			var _flips28156: Array = await main.flip_coins_batch(3, is_opponent)   # ISSUE #510: all coins at once
+			var _flips28156: Array = await main.flip_coins_batch(3, is_opponent)
 			for i in range(3):
 				if _flips28156[i]: heads += 1
 			if defender != null and defender.current_hp > 0 and not defender.is_invincible:
@@ -28197,7 +26943,7 @@ func execute_ex10_hidden_power(attacker: card_object, defender: card_object, is_
 			var damaged = main.card_ops.get_all_pokemon_in_play(is_opponent).filter(func(p): return p.get_damage_counters() > 0).size()
 			var amt = 10 * damaged
 			if defender != null and amt > 0 and not defender.is_invincible:
-				await gym1_place_counters(defender, amt, not is_opponent); did_damage = true   # OLD ISSUE 334
+				await gym1_place_counters(defender, amt, not is_opponent); did_damage = true
 				await main.show_message("HIDDEN POWER! " + str(amt) + " DAMAGE!")
 		"H":
 			var tools = my_deck.filter(func(c): return "Pokémon Tool" in c.metadata.get("subtypes", []))
@@ -28215,7 +26961,7 @@ func execute_ex10_hidden_power(attacker: card_object, defender: card_object, is_
 				if eligible.is_empty(): break
 				var tool: card_object = null
 				if is_opponent:
-					tool = main.cpu_ai.cpu_pick_best_keep(tools)   # OLD ISSUE 334
+					tool = main.cpu_ai.cpu_pick_best_keep(tools)
 				elif i < hp_h_picks.size():
 					tool = hp_h_picks[i]
 				if tool == null: break
@@ -28223,13 +26969,12 @@ func execute_ex10_hidden_power(attacker: card_object, defender: card_object, is_
 				var tgt: card_object = hp_h if is_opponent else await main.card_ops.choose_card(eligible, false, "HIDDEN POWER", "Attach " + tool.metadata.get("name","").to_upper() + " to which Pokemon?", "ATTACH", false)
 				if tgt == null: tgt = eligible[0]
 				my_deck.erase(tool); tool.current_location = "attached"; tgt.attached_cards.append(tool); placed += 1
-				await main.card_ops.fly_attach(tool, "deck", {})   # AUDIT 2026-11-17: flight
+				await main.card_ops.fly_attach(tool, "deck", {})
 				if main._should_bail(): return
 			my_deck.shuffle(); main.update_deck_icon(is_opponent)
 			main.trainer_effects.display_attached_trainer_cards(is_opponent)
 			await main.show_message("HIDDEN POWER! ATTACHED " + str(placed) + " TOOL(S)!")
 		"I":
-			# OLD ISSUE 334: the ATTACKER picks the Benched Pokémon (the opponent picked).
 			if not is_protected_from_effects(defender):
 				await apply_force_switch({"type":"force_switch","target":"defender","chooser":"attacker","flip":"none"}, is_opponent)
 			var nd = main.player_active_pokemon if is_opponent else main.opponent_active_pokemon
@@ -28239,8 +26984,8 @@ func execute_ex10_hidden_power(attacker: card_object, defender: card_object, is_
 				await main.show_message("THE NEW DEFENDING POKEMON IS NOW BURNED AND CONFUSED!")
 		"J":
 			var coin = await main.flip_coin(false, is_opponent)
-			if coin and defender != null and not main._should_bail() and not is_protected_from_effects(defender):   # OLD ISSUE 334: prevented = nothing
-				var a_max = attacker.get_max_hp(); var d_max = defender.get_max_hp()   # AUDIT 2026-11-24: get_max_hp (Energy Root / Giant Growth / match HP rules) - was the printed HP
+			if coin and defender != null and not main._should_bail() and not is_protected_from_effects(defender):
+				var a_max = attacker.get_max_hp(); var d_max = defender.get_max_hp()
 				var a_dmg = a_max - attacker.current_hp; var d_dmg = d_max - defender.current_hp
 				attacker.current_hp = max(0, a_max - d_dmg); defender.current_hp = max(0, d_max - a_dmg)
 				main.display_hp_circles_above_align(attacker, is_opponent)
@@ -28254,7 +26999,7 @@ func execute_ex10_hidden_power(attacker: card_object, defender: card_object, is_
 				if not is_opponent:
 					do_it = await main.trainer_effects.gym1_prompt_yes_no(attacker, "HIDDEN POWER", "Discard the Stadium in play?", "YES", "NO")
 				else:
-					do_it = not main.cpu_ai._cpu_current_stadium_helps_cpu()   # OLD ISSUE 334: the CPU always discarded
+					do_it = not main.cpu_ai._cpu_current_stadium_helps_cpu()
 				if do_it and not main._should_bail():
 					main.trainer_effects.remove_current_stadium("HIDDEN POWER")
 		"L":
@@ -28262,7 +27007,7 @@ func execute_ex10_hidden_power(attacker: card_object, defender: card_object, is_
 			if coin and defender != null and not defender.is_invincible and not main._should_bail():
 				var amt = defender.current_hp - 10
 				if amt > 0:
-					await gym1_place_counters(defender, amt, not is_opponent); did_damage = true   # OLD ISSUE 334
+					await gym1_place_counters(defender, amt, not is_opponent); did_damage = true
 					await main.show_message("HIDDEN POWER! " + str(amt) + " DAMAGE!")
 		"M":
 			var evos = my_deck.filter(func(c): return c.metadata.get("supertype","") == "Pokémon" and _ex10_can_evolve_any(c, is_opponent))
@@ -28270,14 +27015,13 @@ func execute_ex10_hidden_power(attacker: card_object, defender: card_object, is_
 				await main.show_message("HIDDEN POWER! NO EVOLUTION AVAILABLE IN DECK!")
 				my_deck.shuffle(); main.update_deck_icon(is_opponent)
 			else:
-				var evo: card_object = main.cpu_ai.cpu_pick_best_keep(evos) if is_opponent else await main.card_ops.choose_card(evos, false, "HIDDEN POWER", "Choose an Evolution to play from your deck", "SELECT", false, Callable(), true)   # OLD ISSUE 334
+				var evo: card_object = main.cpu_ai.cpu_pick_best_keep(evos) if is_opponent else await main.card_ops.choose_card(evos, false, "HIDDEN POWER", "Choose an Evolution to play from your deck", "SELECT", false, Callable(), true)
 				if evo == null: evo = evos[0]
 				var bases = main.card_ops.get_all_pokemon_in_play(is_opponent).filter(func(p): return main.can_evolve_from(evo, p))
 				var tgt: card_object = bases[0] if (is_opponent or bases.size() == 1) else await main.card_ops.choose_card(bases, false, "HIDDEN POWER", "Evolve which Pokemon?", "EVOLVE", false)
 				if tgt == null and not bases.is_empty(): tgt = bases[0]
 				if tgt != null:
 					await main.trainer_effects._ex2_do_evolution(evo, tgt, is_opponent, my_deck)
-					# ISSUE #85 / ISSUE #61: shared self-damage helper (PlusPower +10, Defender -20 each).
 					attacker.current_hp = max(0, attacker.current_hp - main.apply_self_damage_modifiers(attacker, 10))
 					main.display_hp_circles_above_align(attacker, is_opponent)
 				my_deck.shuffle(); main.update_deck_icon(is_opponent)
@@ -28316,7 +27060,7 @@ func execute_ex10_hidden_power(attacker: card_object, defender: card_object, is_
 					e = hp_q_picks[i]
 				if e == null: break
 				my_deck.erase(e); e.current_location = "hand"; (main.opponent_hand if is_opponent else main.player_hand).append(e)
-				main.card_ops.fly_card(e, "deck", "hand", is_opponent)   # AUDIT 2026-11-17: flight (queued)
+				main.card_ops.fly_card(e, "deck", "hand", is_opponent)
 				for t in main.get_energy_provided_by_card(e):
 					if t not in chosen_types: chosen_types.append(t)
 				got += 1
@@ -28333,14 +27077,14 @@ func execute_ex10_hidden_power(attacker: card_object, defender: card_object, is_
 			if defender != null and (_ex10_has_ability(defender, "Poké-Power") or _ex10_has_ability(defender, "Poké-Body")):
 				var sources = main.card_ops.get_all_pokemon_in_play(not is_opponent).filter(func(p): return p != defender and _ex10_count_basic_energy(p) > 0)
 				if not sources.is_empty():
-					var hp_s = main.cpu_ai.cpu_pick_energy_removal_target(sources) if is_opponent else null   # OLD ISSUE 334
+					var hp_s = main.cpu_ai.cpu_pick_energy_removal_target(sources) if is_opponent else null
 					if hp_s == null: hp_s = sources[0]
 					var src: card_object = hp_s if is_opponent else await main.card_ops.choose_card(sources, false, "HIDDEN POWER", "Move basic Energy FROM which opponent Pokemon?", "SELECT", false)
 					if src == null: src = sources[0]
 					var moved = 0
 					var hp_s_pool = src.attached_energies.filter(func(e): return "Special" not in e.metadata.get("subtypes", []))
 					if not is_opponent and hp_s_pool.size() > 1:
-						hp_s_pool = await main.card_ops.prompt_select_cards(hp_s_pool, 0, 2, "HIDDEN POWER", "Choose up to 2 basic Energy to move", "MOVE")   # OLD ISSUE 366: "up to" min 0 / exact count
+						hp_s_pool = await main.card_ops.prompt_select_cards(hp_s_pool, 0, 2, "HIDDEN POWER", "Choose up to 2 basic Energy to move", "MOVE")
 						if main._should_bail(): return
 					for k in range(min(2, hp_s_pool.size())):
 						var e: card_object = hp_s_pool[0]
@@ -28355,7 +27099,6 @@ func execute_ex10_hidden_power(attacker: card_object, defender: card_object, is_
 			if base > 0 and defender != null:
 				await gym1_hit_active(attacker, defender, is_opponent, base); did_damage = true
 			if defender != null and defender.current_hp > 0:
-				# OLD ISSUE 334: shared Amnesia (the CPU disabled the FIRST attack, with a non-standard duration).
 				await execute_amnesia(attacker, defender, is_opponent)
 		"V":
 			var count = 0
@@ -28375,7 +27118,7 @@ func execute_ex10_hidden_power(attacker: card_object, defender: card_object, is_
 				var pick: card_object = main.cpu_ai.cpu_pick_best_keep(my_discard) if is_opponent else await main.card_ops.choose_card(my_discard, false, "HIDDEN POWER", "Put which card on top of your deck?", "SELECT", false, Callable(), true)
 				if pick == null: pick = my_discard[0]
 				my_discard.erase(pick); pick.current_location = "deck"; my_deck.push_front(pick)
-				await main.card_ops.fly_card(pick, "discard", "deck", is_opponent)   # AUDIT 2026-11-17: flight
+				await main.card_ops.fly_card(pick, "discard", "deck", is_opponent)
 				main.update_deck_icon(is_opponent); main.update_discard_pile_display(is_opponent)
 				await main.show_message("HIDDEN POWER! PUT " + pick.metadata.get("name","").to_upper() + " ON TOP OF YOUR DECK!")
 		"X":
@@ -28410,14 +27153,14 @@ func execute_ex10_hidden_power(attacker: card_object, defender: card_object, is_
 				var pool = main.card_ops.get_all_pokemon_in_play(not is_opponent)
 				var t: card_object = null
 				if not pool.is_empty():
-					t = main.cpu_ai.cpu_pick_snipe_target(pool, 20) if is_opponent else await main.card_ops.choose_card(pool, false, "HIDDEN POWER", "Put 2 damage counters on which opponent Pokemon?", "SELECT", false)   # OLD ISSUE 334
+					t = main.cpu_ai.cpu_pick_snipe_target(pool, 20) if is_opponent else await main.card_ops.choose_card(pool, false, "HIDDEN POWER", "Put 2 damage counters on which opponent Pokemon?", "SELECT", false)
 					if t == null: t = pool[0]
 					await _ex4_put_counter(attacker, t, not is_opponent); await _ex4_put_counter(attacker, t, not is_opponent)
 					did_damage = true
 			else:
 				var pool2 = main.card_ops.get_all_pokemon_in_play(is_opponent)
 				if not pool2.is_empty():
-					var hp_x = pool2[0]   # OLD ISSUE 334: the CPU's own Pokémon that can best take 2 counters
+					var hp_x = pool2[0]
 					for p in pool2:
 						if (p.current_hp > 20 and hp_x.current_hp <= 20) or (p.current_hp > 20 == (hp_x.current_hp > 20) and main.cpu_ai.cpu_rank_keep_value(p) < main.cpu_ai.cpu_rank_keep_value(hp_x)): hp_x = p
 					var t2: card_object = hp_x if is_opponent else await main.card_ops.choose_card(pool2, false, "HIDDEN POWER", "Put 2 damage counters on which of YOUR Pokemon?", "SELECT", false)
@@ -28462,32 +27205,30 @@ func _ex10_can_evolve_any(evo: card_object, is_opponent: bool) -> bool:
 # Return a Pokemon and everything attached to it to its owner's hand (used by Unown O / R).
 func _ex10_return_pokemon_to_hand(pokemon: card_object, owner_is_opp: bool) -> void:
 	var hand = main.opponent_hand if owner_is_opp else main.player_hand
-	var rh_rect: Dictionary = main.card_ops.capture_rect(pokemon, "play", owner_is_opp)   # AUDIT 2026-11-17: flight
+	var rh_rect: Dictionary = main.card_ops.capture_rect(pokemon, "play", owner_is_opp)
 	# Detach & discard energies/tools back per standard "return to hand" behaviour: attachments go to hand.
 	for e in pokemon.attached_energies.duplicate():
 		e.current_location = "hand"; hand.append(e)
-		main.card_ops.fly_card(e, "attached", "hand", owner_is_opp, -1, rh_rect)   # AUDIT 2026-11-17: flight
+		main.card_ops.fly_card(e, "attached", "hand", owner_is_opp, -1, rh_rect)
 	pokemon.attached_energies.clear()
 	for c in pokemon.attached_cards.duplicate():
 		c.current_location = "hand"; hand.append(c)
-		main.card_ops.fly_card(c, "attached", "hand", owner_is_opp, -1, rh_rect)   # AUDIT 2026-11-17: flight
+		main.card_ops.fly_card(c, "attached", "hand", owner_is_opp, -1, rh_rect)
 	pokemon.attached_cards.clear()
-	# "...and all cards attached to it": the Pokémon it evolved from go back too (an Evolved Pokémon used to
-	# leave its Basic in no zone at all - autotester CARD MISSING, Erika's Dratini under Dragonair).
 	for pre in pokemon.attached_pre_evolutions:
-		pre.current_location = "hand"; pre.current_hp = pre.get_max_hp(); hand.append(pre)   # AUDIT 2026-11-24: get_max_hp keeps the match-rule HP shift
-		main.card_ops.fly_card(pre, "attached", "hand", owner_is_opp, -1, rh_rect)   # AUDIT 2026-11-17: flight
-	main.card_ops.release_special_forms(pokemon, owner_is_opp, "hand")   # 2026-11-21: Ditto Transform / Shapeshift form leave play too
+		pre.current_location = "hand"; pre.current_hp = pre.get_max_hp(); hand.append(pre)
+		main.card_ops.fly_card(pre, "attached", "hand", owner_is_opp, -1, rh_rect)
+	main.card_ops.release_special_forms(pokemon, owner_is_opp, "hand")
 	pokemon.attached_pre_evolutions.clear()
 	# Reset runtime state and move the Pokemon to hand.
 	main.clear_all_statuses(pokemon, owner_is_opp)
-	pokemon.current_hp = pokemon.get_max_hp()   # AUDIT 2026-11-24: keeps the match-rule HP shift (was the printed HP)
+	pokemon.current_hp = pokemon.get_max_hp()
 	pokemon.special_condition = ""; pokemon.is_poisoned = false; pokemon.is_burned = false
 	var active = main.opponent_active_pokemon if owner_is_opp else main.player_active_pokemon
 	var bench = main.opponent_bench if owner_is_opp else main.player_bench
 	pokemon.current_location = "hand"
 	hand.append(pokemon)
-	main.card_ops.fly_card(pokemon, "play", "hand", owner_is_opp, -1, rh_rect)   # AUDIT 2026-11-17: flight
+	main.card_ops.fly_card(pokemon, "play", "hand", owner_is_opp, -1, rh_rect)
 	if pokemon == active:
 		if owner_is_opp: main.opponent_active_pokemon = null
 		else: main.player_active_pokemon = null
@@ -28538,9 +27279,7 @@ func _ex10_choose_str(header: String, hint: String, options: Array) -> String:
 ######################################################################################################################################################
 ############################################################## EX11 (EX DELTA SPECIES) ATTACKS #######################################################
 ######################################################################################################################################################
-# Registered LAST. Collision overrides branch on the ex11 uid and delegate every other set's card
-# to the previously-registered lambda. Single-battle today, written against the double-battle
-# helpers (card_ops.get_active/defending/all_pokemon_in_play). See [[project_ex11_complete]].
+# Registered LAST.
 
 func _register_ex11_attacks() -> void:
 	# -- Collision overrides --
@@ -28580,8 +27319,6 @@ func _register_ex11_attacks() -> void:
 	# Radar Jam (Crobat d): base + the opponent can't play non-Supporter Trainers next turn (= ex8 Disconnect).
 	_attack_dispatch["radar jam"] = func(atk, a, d, opp): var b=parse_attack_base_damage(atk); await execute_ex8_disconnect(a, d, opp, b); await _attack_finish(true, b, atk, a.metadata.get("types",["Colorless"]), opp)
 
-	# Lightning Storm: ex11 Rayquaza d = base + 7 counters on self, unless Delta Guard (Holon attached);
-	# every other set delegates to the previously-registered (ecard2 coin-flip) handler.
 	var _pv_lstorm = _attack_dispatch.get("lightning storm")
 	_attack_dispatch["lightning storm"] = func(atk, a, d, opp):
 		if a.uid.begins_with("ex11-"):
@@ -28623,8 +27360,7 @@ func _register_ex11_attacks() -> void:
 
 # -- ex11 shared helpers --------------------------------------------------------------------------
 
-# Search the deck for a "Holon Energy" special-energy card and attach it. If forced_target is null,
-# the player chooses which of their Pokemon receives it (CPU dumps on the attacker).
+# Search the deck for a "Holon Energy" special-energy card and attach it.
 func _ex11_search_deck_holon_attach(attacker: card_object, is_opponent: bool, forced_target = null) -> void:
 	var deck = main.opponent_deck if is_opponent else main.player_deck
 	var pool = deck.filter(func(c): return c.metadata.get("name","").begins_with("Holon Energy"))
@@ -28633,7 +27369,7 @@ func _ex11_search_deck_holon_attach(attacker: card_object, is_opponent: bool, fo
 		deck.shuffle(); main.update_deck_icon(is_opponent)
 		if main._should_bail(): return
 		return
-	var energy: card_object = _r3_cpu_needed_energy(pool, forced_target if forced_target != null else attacker) if is_opponent else await main.card_ops.choose_card(pool, false, "HOLON ENERGY", "Choose a Holon Energy card", "SELECT", false, Callable(), true)   # OLD ISSUE 335
+	var energy: card_object = _r3_cpu_needed_energy(pool, forced_target if forced_target != null else attacker) if is_opponent else await main.card_ops.choose_card(pool, false, "HOLON ENERGY", "Choose a Holon Energy card", "SELECT", false, Callable(), true)
 	if main._should_bail(): return
 	if energy == null: energy = pool[0]
 	var target = forced_target
@@ -28645,12 +27381,12 @@ func _ex11_search_deck_holon_attach(attacker: card_object, is_opponent: bool, fo
 			if main._should_bail(): return
 			if target == null: target = attacker
 		elif is_opponent and not targets.is_empty():
-			target = main.cpu_ai.cpu_pick_benefit_recipient(targets, "energy", energy)   # OLD ISSUE 335: was targets[0]
+			target = main.cpu_ai.cpu_pick_benefit_recipient(targets, "energy", energy)
 			if target == null: target = targets[0]
 	deck.erase(energy)
 	energy.current_location = "active" if target == (main.opponent_active_pokemon if is_opponent else main.player_active_pokemon) else "bench"
 	target.attached_energies.append(energy)
-	await main.card_ops.fly_attach(energy, "deck", {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_attach(energy, "deck", {})
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	deck.shuffle()
@@ -28661,7 +27397,6 @@ func _ex11_search_deck_holon_attach(attacker: card_object, is_opponent: bool, fo
 	if main._should_bail(): return
 
 # Choose up to `count` distinct opponent Pokemon and deal `per` to each (no W/R for Bench).
-# OLD ISSUE 366: `exact` = "Choose N" (Sonic Signal) must take N targets; otherwise "up to N" (Energy Bone).
 func execute_ex11_multi_snipe(attacker: card_object, is_opponent: bool, count: int, per: int, exact: bool = false) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -28674,10 +27409,10 @@ func execute_ex11_multi_snipe(attacker: card_object, is_opponent: bool, count: i
 	var picks: Array = []
 	var remaining = pool.duplicate()
 	if is_opponent:
-		remaining.sort_custom(func(x, y): return main.cpu_ai.cpu_rank_snipe_target(x, per) > main.cpu_ai.cpu_rank_snipe_target(y, per))   # OLD ISSUE 335
+		remaining.sort_custom(func(x, y): return main.cpu_ai.cpu_rank_snipe_target(x, per) > main.cpu_ai.cpu_rank_snipe_target(y, per))
 		picks = remaining.slice(0, n)
 	else:
-		picks = await main.card_ops.prompt_select_cards(remaining, (n if exact else 1), n, "CHOOSE TARGETS", ("Choose " if exact else "Choose up to ") + str(n) + " of your opponent's Pokemon", "SELECT")   # OLD ISSUE 366: "up to" min 0 / exact count
+		picks = await main.card_ops.prompt_select_cards(remaining, (n if exact else 1), n, "CHOOSE TARGETS", ("Choose " if exact else "Choose up to ") + str(n) + " of your opponent's Pokemon", "SELECT")
 		if main._should_bail(): return
 	for p in picks:
 		await _ex3_hit_target(attacker, p, is_opponent, per)
@@ -28691,7 +27426,7 @@ func execute_ex11_recover(attacker: card_object, is_opponent: bool) -> void:
 	var water_e: card_object = null
 	var rc_pool = attacker.attached_energies.filter(func(e): return "Water" in main.get_energy_provided_by_card(e))
 	if not rc_pool.is_empty():
-		water_e = await r4_pick_own_energy(attacker, rc_pool, is_opponent, "RECOVER: DISCARD A WATER ENERGY")   # OLD ISSUE 335
+		water_e = await r4_pick_own_energy(attacker, rc_pool, is_opponent, "RECOVER: DISCARD A WATER ENERGY")
 		if main._should_bail(): return
 	if water_e == null:
 		await main.show_message("NO WATER ENERGY TO DISCARD! RECOVER FAILS!")
@@ -28710,17 +27445,17 @@ func execute_ex11_energy_loop(attacker: card_object, defender: card_object, is_o
 	if not attacker.attached_energies.is_empty():
 		var chosen: card_object = null
 		if is_opponent:
-			chosen = await r4_pick_own_energy(attacker, attacker.attached_energies.duplicate(), true, "")   # OLD ISSUE 325: least needed
+			chosen = await r4_pick_own_energy(attacker, attacker.attached_energies.duplicate(), true, "")
 		else:
 			chosen = await main.card_ops.choose_card(attacker.attached_energies, false, "ENERGY LOOP", "Return an Energy to your hand", "RETURN", false)
 			if main._should_bail(): return
 			if chosen == null: chosen = attacker.attached_energies[0]
-		var _fr1: Dictionary = main.card_ops.capture_rect(chosen, "attached", is_opponent)   # AUDIT 2026-11-17: flight
+		var _fr1: Dictionary = main.card_ops.capture_rect(chosen, "attached", is_opponent)
 		attacker.attached_energies.erase(chosen)
 		chosen.current_location = "hand"
 		var hand = main.opponent_hand if is_opponent else main.player_hand
 		hand.append(chosen)
-		await main.card_ops.fly_card(chosen, "attached", "hand", is_opponent, -1, _fr1)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(chosen, "attached", "hand", is_opponent, -1, _fr1)
 		main.display_active_pokemon_energies(is_opponent)
 		main.refresh_hand_display(is_opponent)
 		await main.show_message("RETURNED " + chosen.metadata.get("name","").to_upper() + " TO HAND!")
@@ -28755,7 +27490,6 @@ func execute_ex11_target_attack(attacker: card_object, is_opponent: bool) -> voi
 	if pool.size() == 1:
 		target = pool[0]
 	elif is_opponent:
-		# OLD ISSUE 325: KO first (damaged targets take 60), else the threat it hurts most (was "first damaged one").
 		target = pool[0]
 		var ta_best := -INF
 		for c in pool:
@@ -28802,7 +27536,7 @@ func execute_ex11_psychic_rage(attacker: card_object, is_opponent: bool) -> void
 	if pool.size() == 1:
 		target = pool[0]
 	elif is_opponent:
-		target = main.cpu_ai.cpu_pick_snipe_target(pool, dmg)   # OLD ISSUE 335
+		target = main.cpu_ai.cpu_pick_snipe_target(pool, dmg)
 		if target == null: target = pool[0]
 	else:
 		target = await main.card_ops.choose_card(pool, false, "PSYCHIC RAGE", "Choose an opponent's Pokemon (" + str(dmg) + " damage)", "SELECT", false, func(c): return 100.0 - c.current_hp)
@@ -28813,7 +27547,7 @@ func execute_ex11_psychic_rage(attacker: card_object, is_opponent: bool) -> void
 	await main.check_all_knockouts()
 
 # Extra Crush / Psychic Force (ex11 Latias/Latios d): the attack does nothing unless a condition
-# about the opponent's Pokemon is met. Returns damage dealt (0 if it fizzled).
+# about the opponent's Pokemon is met.
 func execute_ex11_fail_unless(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int, condition: String) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
@@ -28834,7 +27568,7 @@ func execute_ex11_fail_unless(attacker: card_object, defender: card_object, is_o
 
 # Energy Bone (ex11 Marowak d): choose up to (Energy on Marowak) opp Pokemon, `per` to each.
 func execute_ex11_energy_bone(attacker: card_object, is_opponent: bool, per: int) -> void:
-	var max_targets = r4_energy_amount(attacker)   # OLD ISSUE 335: "the amount of Energy"
+	var max_targets = r4_energy_amount(attacker)
 	if max_targets <= 0:
 		if await handle_attack_confusion(attacker, is_opponent): return
 		if await handle_attack_blind(attacker, is_opponent): return
@@ -28864,7 +27598,7 @@ func execute_ex11_delta_crush(attacker: card_object, defender: card_object, is_o
 		var do_it = false
 		var dc_e: card_object = null
 		if is_opponent:
-			# OLD ISSUE 335: was "4+ Energy" and it threw away the FIRST one. KO, or a spare Energy.
+			# KO, or a spare Energy.
 			dc_e = await r4_pick_own_energy(attacker, attacker.attached_energies.duplicate(), true, "")
 			do_it = r4_cpu_spend_energy(attacker, dc_e, r4_would_ko(attacker, defender, base_damage + bonus) and not r4_would_ko(attacker, defender, base_damage))
 		else:
@@ -28900,8 +27634,7 @@ func execute_ex11_return_energy_then(attacker: card_object, defender: card_objec
 	var do_it = false
 	var rt_e: card_object = null
 	if is_opponent:
-		# OLD ISSUE 335: was "4+ Energy" and it returned the FIRST card. Now only when the effect lands, using an Energy
-		# it can spare (or when the attacker is going down anyway).
+		# Now only when the effect lands, using an Energy it can spare (or when the attacker is going down anyway).
 		rt_e = await r4_pick_own_energy(attacker, attacker.attached_energies.duplicate(), true, "")
 		var lands := false
 		match effect:
@@ -28920,12 +27653,12 @@ func execute_ex11_return_energy_then(attacker: card_object, defender: card_objec
 		chosen = await main.card_ops.choose_card(attacker.attached_energies, false, "RETURN ENERGY", "Return which Energy to your hand?", "RETURN", false)
 		if main._should_bail(): return
 		if chosen == null: chosen = attacker.attached_energies[0]
-	var _fr1: Dictionary = main.card_ops.capture_rect(chosen, "attached", is_opponent)   # AUDIT 2026-11-17: flight
+	var _fr1: Dictionary = main.card_ops.capture_rect(chosen, "attached", is_opponent)
 	attacker.attached_energies.erase(chosen)
 	chosen.current_location = "hand"
 	var hand = main.opponent_hand if is_opponent else main.player_hand
 	hand.append(chosen)
-	await main.card_ops.fly_card(chosen, "attached", "hand", is_opponent, -1, _fr1)   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_card(chosen, "attached", "hand", is_opponent, -1, _fr1)
 	main.display_active_pokemon_energies(is_opponent)
 	main.refresh_hand_display(is_opponent)
 	await main.show_message("RETURNED " + chosen.metadata.get("name","").to_upper() + " TO HAND!")
@@ -28941,7 +27674,7 @@ func execute_ex11_return_energy_then(attacker: card_object, defender: card_objec
 		if not bench.is_empty():
 			var t: card_object = null
 			if is_opponent:
-				t = main.cpu_ai.cpu_pick_snipe_target(bench, 20)   # OLD ISSUE 335
+				t = main.cpu_ai.cpu_pick_snipe_target(bench, 20)
 				if t == null: t = bench[0]
 			else:
 				t = await main.card_ops.choose_card(bench, false, "RETURN SPARK", "Choose a Benched Pokemon", "SELECT", false, func(c): return 100.0 - c.current_hp)
@@ -28954,17 +27687,17 @@ func execute_ex11_return_energy_then(attacker: card_object, defender: card_objec
 		if defender != null and not defender.attached_energies.is_empty():
 			var de: card_object = null
 			if is_opponent:
-				de = await r3_pick_defender_energy(defender, true, "")   # OLD ISSUE 335
+				de = await r3_pick_defender_energy(defender, true, "")
 			else:
 				de = await main.card_ops.choose_card(defender.attached_energies, false, "RETURN WAVE", "Return which Energy from the Defending Pokemon?", "RETURN", false)
 				if main._should_bail(): return
 				if de == null: de = defender.attached_energies[0]
-			var _fr2: Dictionary = main.card_ops.capture_rect(de, "attached", not (is_opponent))   # AUDIT 2026-11-17: flight
+			var _fr2: Dictionary = main.card_ops.capture_rect(de, "attached", not (is_opponent))
 			defender.attached_energies.erase(de)
 			de.current_location = "hand"
 			var opp_hand = main.player_hand if is_opponent else main.opponent_hand
 			opp_hand.append(de)
-			await main.card_ops.fly_card(de, "attached", "hand", not (is_opponent), -1, _fr2)   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(de, "attached", "hand", not (is_opponent), -1, _fr2)
 			main.display_active_pokemon_energies(not is_opponent)
 			main.refresh_hand_display(not is_opponent)
 			await main.show_message("RETURNED " + de.metadata.get("name","").to_upper() + " TO THE OPPONENT'S HAND!")
@@ -28982,7 +27715,6 @@ func execute_ex11_type_match(attacker: card_object, is_opponent: bool) -> void:
 		return
 	var chosen_e: card_object = null
 	if is_opponent:
-		# OLD ISSUE 335: reveal the type whose best Pokémon in the deck the CPU wants most (was the first Energy).
 		chosen_e = basic_energies[0]
 		var tm_best := -INF
 		var tm_deck = main.opponent_deck
@@ -29016,7 +27748,6 @@ func execute_ex11_delta_fang(attacker: card_object, defender: card_object, is_op
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
 	if defender != null and defender.current_hp > 0 and main.is_ex_pokemon(defender) and not is_protected_from_effects(defender):
-		# OLD ISSUE 335: "can't attack" (any target) — the Tail Wag flag only stopped attacks aimed at THIS attacker.
 		defender.set_effect("cant_attack_next_turn", "end_of_own_turn", {})
 		main.update_status_icons(defender, not is_opponent)
 		await main.show_message(defender.metadata.get("name","").to_upper() + " CAN'T ATTACK NEXT TURN!")
@@ -29123,7 +27854,7 @@ func execute_ex11_steep_dive(attacker: card_object, is_opponent: bool) -> void:
 		await main.show_message("HEADS! ALL EFFECTS OF ATTACKS WILL BE PREVENTED NEXT TURN!")
 	else:
 		attacker.set_effect("ex11_glide_boost", "until_leaves_play", {})
-		attacker.boost_set_turn = main.turn_number   # OLD ISSUE 335: "during your next turn" only
+		attacker.boost_set_turn = main.turn_number
 		await main.show_message("TAILS! GLIDE WILL DO 100 DAMAGE NEXT TURN!")
 	if main._should_bail(): return
 
@@ -29169,12 +27900,9 @@ func execute_ex11_disable(attacker: card_object, defender: card_object, is_oppon
 	if defender == null: return
 	var atks = main.get_attacks_for_card(defender)
 	if atks.is_empty(): return
-	# OLD ISSUE 335: CPU disables the attack the Defender is most likely to hurt it with next turn (payable first,
-	# then estimated damage) — it used to pick by printed damage, often an attack the Defender can't pay for.
 	var cpu_rank = func(a2):
 		var payable = main.cpu_ai.get_unmet_energy_count(a2, defender) <= 1
 		return (1000.0 if payable else 0.0) + float(estimate_attack_damage_range(a2, defender, attacker).get("max", parse_attack_base_damage(a2)))
-	# Disable isn't a copy — every attack stays selectable, including copy attacks (see ISSUE #14).
 	var chosen = await choose_attack_from_pool(atks, is_opponent, cpu_rank, false)
 	if chosen == null or chosen.is_empty(): return
 	defender.disable_attack(chosen.get("name",""), "skip_one_turn")
@@ -29219,7 +27947,7 @@ func execute_ex11_smash_turn(attacker: card_object, defender: card_object, is_op
 	if main._should_bail(): return
 	var bench = main.opponent_bench if is_opponent else main.player_bench
 	if bench.is_empty() or not _ko_alive(attacker): return
-	await apply_self_switch(attacker, is_opponent, true)   # OLD ISSUE 326: CPU never switched; prompt named "Ditto" on every card
+	await apply_self_switch(attacker, is_opponent, true)
 	if main._should_bail(): return
 
 # Critical Collection (ex11 Groudon/Kyogre/Metagross Star): 10 damage, then search discard for up to
@@ -29231,7 +27959,7 @@ func execute_ex11_critical_collection(attacker: card_object, defender: card_obje
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	if not _ko_alive(attacker): return   # 2026-11-21: a counter-attack (Fire Wall, Crosscounter) KO'd the attacker - never attach to a discarded card
+	if not _ko_alive(attacker): return
 	var opp_prizes = main.player_prize_cards if is_opponent else main.opponent_prize_cards
 	var taken = max(0, 6 - opp_prizes.size())
 	if taken <= 0:
@@ -29244,7 +27972,7 @@ func execute_ex11_critical_collection(attacker: card_object, defender: card_obje
 	var attached = 0
 	var cc_picks: Array = []
 	if not is_opponent and not pool.is_empty():
-		cc_picks = await main.card_ops.prompt_select_cards(pool, 0, taken, "CRITICAL COLLECTION", "Choose up to " + str(taken) + " " + etype + " Energy to attach", "ATTACH")   # OLD ISSUE 366: "up to" min 0 / exact count
+		cc_picks = await main.card_ops.prompt_select_cards(pool, 0, taken, "CRITICAL COLLECTION", "Choose up to " + str(taken) + " " + etype + " Energy to attach", "ATTACH")
 		if main._should_bail(): return
 	while attached < taken and not pool.is_empty():
 		var e: card_object = null
@@ -29256,7 +27984,7 @@ func execute_ex11_critical_collection(attacker: card_object, defender: card_obje
 		discard.erase(e); pool.erase(e)
 		e.current_location = "active" if attacker == (main.opponent_active_pokemon if is_opponent else main.player_active_pokemon) else "bench"
 		attacker.attached_energies.append(e)
-		await main.card_ops.fly_attach(e, "discard", {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(e, "discard", {})
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 		attached += 1
@@ -29276,9 +28004,7 @@ func card_can_attach_as_energy(card: card_object) -> bool:
 			return true
 	return false
 
-# EX11 Holon's Pokemon: offer to attach the selected Pokemon card as a Special Energy card. Returns
-# true if it was attached (consuming the turn's Energy attachment); false to fall through to the
-# normal Pokemon play. Player-only path (the CPU handles Holon's Pokemon in its own energy phase).
+# EX11 Holon's Pokemon: offer to attach the selected Pokemon card as a Special Energy card.
 func prompt_and_attach_holon_pokemon_energy(card: card_object, is_opponent: bool) -> bool:
 	if is_opponent: return false
 	if main.player_energy_played_this_turn:
@@ -29287,7 +28013,7 @@ func prompt_and_attach_holon_pokemon_energy(card: card_object, is_opponent: bool
 	if main._should_bail(): return false
 	if not yes: return false
 	# Electrode/Magneton provide "every type but 2 Energy at a time" and require the target to already
-	# have an Energy attached (one of which is returned to hand). Magnemite/Voltorb provide Colorless.
+	# have an Energy attached (one of which is returned to hand).
 	var two_any = false
 	for r in card.metadata.get("rules", []):
 		if "2 Energy at a time" in str(r):
@@ -29307,19 +28033,17 @@ func prompt_and_attach_holon_pokemon_energy(card: card_object, is_opponent: bool
 		target = await main.card_ops.choose_card(pool, false, "ATTACH " + card.metadata.get("name","").to_upper(), "Choose a Pokemon to attach it to", "ATTACH", true)
 		if main._should_bail(): return false
 		if target == null: return false
-	var _atr_28953: Dictionary = main.card_ops.capture_rect_any(card)   # AUDIT 2026-11-17: flight
+	var _atr_28953: Dictionary = main.card_ops.capture_rect_any(card)
 	main.player_hand.erase(card)
 	card.attached_as_energy = true
 	card.pokemon_energy_types = (["Any","Any"] if two_any else ["Colorless"])
 	card.current_location = "active" if target == main.player_active_pokemon else "bench"
 	target.attached_energies.append(card)
-	# AUDIT 2026-11-24: attaching it as Energy IS the turn's Energy attachment (the check at the top tested the flag,
-	# but nothing ever set it - any number of Holon's Pokémon, plus a normal Energy, could go on in one turn).
 	# Same bookkeeping as a normal attach (Main_Match_Core attach path), so extra_energy_per_turn still works.
 	main.player_energy_attach_count += 1
 	main.player_energy_played_this_turn = main.player_energy_attach_count >= main.match_effects.energy_attach_limit(false)
 	main.player_energy_attached_to = target
-	main.card_ops.fly_attach(card, "hand", _atr_28953)   # AUDIT 2026-11-17: flight (queued)
+	main.card_ops.fly_attach(card, "hand", _atr_28953)
 	main.play_energy_attach_sfx()
 	await main.show_message("ATTACHED " + card.metadata.get("name","").to_upper() + " AS AN ENERGY CARD!")
 	if main._should_bail(): return true
@@ -29332,13 +28056,13 @@ func prompt_and_attach_holon_pokemon_energy(card: card_object, is_opponent: bool
 				chosen = await main.card_ops.choose_card(existing, false, "RETURN ENERGY", "Return which Energy to your hand?", "RETURN", false)
 				if main._should_bail(): return true
 				if chosen == null: chosen = existing[0]
-			var _fr1: Dictionary = main.card_ops.capture_rect(chosen, "attached", false)   # AUDIT 2026-11-17: flight
+			var _fr1: Dictionary = main.card_ops.capture_rect(chosen, "attached", false)
 			target.attached_energies.erase(chosen)
 			chosen.current_location = "hand"
 			chosen.attached_as_energy = false
 			chosen.pokemon_energy_types = []
 			main.player_hand.append(chosen)
-			await main.card_ops.fly_card(chosen, "attached", "hand", false, -1, _fr1)   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(chosen, "attached", "hand", false, -1, _fr1)
 			main.refresh_hand_display(false)
 			await main.show_message("RETURNED " + chosen.metadata.get("name","").to_upper() + " TO YOUR HAND!")
 			if main._should_bail(): return true
@@ -29369,13 +28093,8 @@ func execute_ex11_lightning_storm(attacker: card_object, defender: card_object, 
 	if main._should_bail(): return
 
 # ═══════════════════════════════════════════════════════════════════════════════
-#  EX12 (EX LEGEND MAKER) ATTACKS — signature mechanic: React Energy (a countable
-#  Colorless special energy). Single-battle behaviour today, written against the
-#  double-battle helpers (card_ops.get_active/defending/all_pokemon_in_play) so a
-#  future Double Battle mode only changes those. Registered LAST so ex12 overrides
-#  of colliding attack names win; every override delegates to the previous handler
-#  for non-ex12 cards. See [[project_add_new_set_workflow]].
-# ═══════════════════════════════════════════════════════════════════════════════
+# EX12 (EX LEGEND MAKER) ATTACKS — signature mechanic: React Energy (a countable
+# Colorless special energy).
 func _register_ex12_attacks() -> void:
 	# ── Collision overrides (branch on ex12 uid; else delegate to the prior handler) ──
 	var _pv_overrun = _attack_dispatch.get("overrun")
@@ -29399,7 +28118,7 @@ func _register_ex12_attacks() -> void:
 		if a.uid.begins_with("ex12-"):
 			var b = parse_attack_base_damage(atk)
 			var bd = extract_number_before(atk.get("text","").to_lower(), "damage to 1")
-			await execute_overhead_toss(a, d, opp, b, (bd if bd > 0 else 20), false)   # AUDIT 2026-11-19: no coin on the ex12 card
+			await execute_overhead_toss(a, d, opp, b, (bd if bd > 0 else 20), false)
 			await _attack_finish(true, b, atk, a.metadata.get("types",["Colorless"]), opp)
 		elif _pv_oht: await _pv_oht.call(atk, a, d, opp)
 
@@ -29486,12 +28205,12 @@ func _ex12_final_condition(is_opponent: bool) -> bool:
 	if opp_prizes.size() != 1: return false
 	return main.card_ops.get_all_pokemon_in_play(is_opponent).size() == 1
 
-# Choose 1 of the opponent's Pokemon (Active + Bench, or Bench-only). Player picks; CPU picks weakest.
+# Choose 1 of the opponent's Pokemon (Active + Bench, or Bench-only).
 func _ex12_choose_opp_target(is_opponent: bool, bench_only: bool, dmg: int = 0):
 	var pool = _ex3_opp_snipe_pool(is_opponent, bench_only)
 	if pool.is_empty(): return null
 	if is_opponent or pool.size() == 1:
-		var t = main.cpu_ai.cpu_pick_snipe_target(pool, dmg) if is_opponent else pool[0]   # OLD ISSUE 336: KO/threat (was lowest HP)
+		var t = main.cpu_ai.cpu_pick_snipe_target(pool, dmg) if is_opponent else pool[0]
 		return t if t != null else pool[0]
 	var chosen = await main.card_ops.choose_card(pool, false, "CHOOSE A TARGET", "Choose 1 of your opponent's Pokemon", "SELECT", false, func(c): return 100.0 - c.current_hp)
 	if main._should_bail(): return null
@@ -29620,7 +28339,7 @@ func execute_ex12_stretch_claws(attacker: card_object, defender: card_object, is
 		if not bench.is_empty():
 			var t: card_object = bench[0]
 			if is_opponent:
-				t = main.cpu_ai.cpu_pick_snipe_target(bench, 20)   # OLD ISSUE 336
+				t = main.cpu_ai.cpu_pick_snipe_target(bench, 20)
 				if t == null: t = bench[0]
 			else:
 				t = await main.card_ops.choose_card(bench, false, "STRETCH CLAWS", "Choose a Benched Pokemon (20 damage)", "SELECT", false, func(c): return 100.0 - c.current_hp)
@@ -29688,8 +28407,6 @@ func execute_ex12_reactive_blast(attacker: card_object, defender: card_object, i
 	var react_cards = attacker.attached_energies.filter(func(e): return e.metadata.get("name","") == "React Energy")
 	var to_discard = 0
 	if not react_cards.is_empty():
-		# OLD ISSUE 336: "ANY NUMBER" — the player picks how many (all-or-nothing before); the CPU discards the fewest
-		# that Knock Out (it always threw them all away).
 		var rb_cpu := 0
 		if is_opponent:
 			for k in range(1, react_cards.size() + 1):
@@ -29727,9 +28444,8 @@ func execute_ex12_devolution_wave(attacker: card_object, is_opponent: bool) -> v
 		evolved.sort_custom(func(x, y): return x.attached_pre_evolutions.size() * 50.0 + main.cpu_ai._cpu_threat_score(x) > y.attached_pre_evolutions.size() * 50.0 + main.cpu_ai._cpu_threat_score(y))
 		picks = evolved.slice(0, n)
 	else:
-		picks = await main.card_ops.prompt_select_cards(evolved, 0, n, "DEVOLUTION WAVE", "Choose up to " + str(n) + " Evolved Pokemon to devolve", "SELECT")   # OLD ISSUE 366: "up to" min 0 / exact count
+		picks = await main.card_ops.prompt_select_cards(evolved, 0, n, "DEVOLUTION WAVE", "Choose up to " + str(n) + " Evolved Pokemon to devolve", "SELECT")
 		if main._should_bail(): return
-	# OLD ISSUE 336: the removed cards are SHUFFLED INTO THE DECK (they used to go to the hand).
 	for p in picks:
 		_ex2_devolve_pokemon(p, not is_opponent, "deck")
 	if not picks.is_empty():
@@ -29749,7 +28465,7 @@ func execute_ex12_draw_from_bottom(attacker: card_object, is_opponent: bool, n: 
 		var c = deck.pop_back()
 		c.current_location = "hand"
 		hand.append(c)
-		await main.card_ops.fly_card(c, "deck", "hand", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(c, "deck", "hand", is_opponent, -1, {})
 		drawn += 1
 	main.refresh_hand_display(is_opponent)
 	main.update_deck_icon(is_opponent)
@@ -29819,7 +28535,6 @@ func execute_ex12_entangling_vines(attacker: card_object, defender: card_object,
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
 	if defender != null and defender.current_hp > 0 and "Basic" in defender.metadata.get("subtypes", []) and not is_protected_from_effects(defender):
-		# OLD ISSUE 336: "can't attack" at all (the Tail Wag flag only blocked attacks aimed at this attacker).
 		defender.set_effect("cant_attack_next_turn", "end_of_own_turn", {})
 		main.update_status_icons(defender, not is_opponent)
 		await main.show_message(defender.metadata.get("name","").to_upper() + " CAN'T ATTACK NEXT TURN!")
@@ -29843,7 +28558,6 @@ func execute_ex12_flame_swirl(attacker: card_object, defender: card_object, is_o
 		use_react = true
 	elif not react_cards.is_empty() and fire_cards.size() >= 2:
 		if is_opponent:
-			# OLD ISSUE 336: give up whichever costs less (it always paid 2 Fire).
 			var fs_order = main.cpu_ai.cpu_own_energy_discard_order(attacker, attacker.attached_energies.size())
 			var f2 = fs_order.filter(func(e): return e in fire_cards).slice(0, 2)
 			var fire_cost = main.cpu_ai.cpu_own_energy_value(attacker, f2[0]) + main.cpu_ai.cpu_own_energy_value(attacker, f2[1])
@@ -29857,7 +28571,7 @@ func execute_ex12_flame_swirl(attacker: card_object, defender: card_object, is_o
 		attacker.attached_energies.erase(e)
 		main.card_ops.discard_energy_from_pokemon(e, is_opponent)
 	else:
-		var fs_picks: Array = await pick_own_energies(attacker, fire_cards, 2, is_opponent, "FLAME SWIRL: DISCARD 2 FIRE ENERGY")   # AUDIT 2026-11-17: all picked on ONE screen (was one prompt per card)
+		var fs_picks: Array = await pick_own_energies(attacker, fire_cards, 2, is_opponent, "FLAME SWIRL: DISCARD 2 FIRE ENERGY")
 		if main._should_bail(): return
 		for e in fs_picks:
 			fire_cards.erase(e)
@@ -29867,7 +28581,7 @@ func execute_ex12_flame_swirl(attacker: card_object, defender: card_object, is_o
 	main.update_discard_pile_display(is_opponent)
 
 # Flick Poison (Roselia ex12-42): drag 1 of the opponent's Benched Pokemon into the Active spot, then
-# the new Defending Pokemon is Poisoned. (Opponent chooses which Active to switch — moot in single.)
+# the new Defending Pokemon is Poisoned.
 func execute_ex12_flick_poison(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -29875,7 +28589,7 @@ func execute_ex12_flick_poison(attacker: card_object, is_opponent: bool) -> void
 	if not opp_bench.is_empty():
 		var selected: card_object = null
 		if is_opponent:
-			selected = main.cpu_ai.cpu_pick_gust_target(opp_bench, 0, attacker)   # OLD ISSUE 336: strand / poison the best target
+			selected = main.cpu_ai.cpu_pick_gust_target(opp_bench, 0, attacker)
 			if selected == null: selected = opp_bench[0]
 		else:
 			selected = await main.card_ops.choose_card(opp_bench, false, "FLICK POISON", "Choose a Benched Pokemon to switch into the Active spot", "SELECT", false)
@@ -29916,13 +28630,13 @@ func execute_ex12_power_move(attacker: card_object, is_opponent: bool) -> void:
 		deck.shuffle(); main.update_deck_icon(is_opponent)
 		if main._should_bail(): return
 	else:
-		var e: card_object = _r3_cpu_needed_energy(pool, attacker) if is_opponent else await main.card_ops.choose_card(pool, false, "POWER MOVE", "Choose an Energy to attach to Mew ex", "ATTACH", false, Callable(), true)   # OLD ISSUE 336
+		var e: card_object = _r3_cpu_needed_energy(pool, attacker) if is_opponent else await main.card_ops.choose_card(pool, false, "POWER MOVE", "Choose an Energy to attach to Mew ex", "ATTACH", false, Callable(), true)
 		if main._should_bail(): return
 		if e == null: e = pool[0]
 		deck.erase(e)
 		e.current_location = "attached"
 		attacker.attached_energies.append(e)
-		await main.card_ops.fly_attach(e, "deck", {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(e, "deck", {})
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 		deck.shuffle()
@@ -29932,7 +28646,7 @@ func execute_ex12_power_move(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 	var bench = main.opponent_bench if is_opponent else main.player_bench
 	if bench.is_empty() or attacker.current_hp <= 0: return
-	await apply_self_switch(attacker, is_opponent, true)   # OLD ISSUE 336: the CPU never switched
+	await apply_self_switch(attacker, is_opponent, true)
 	if main._should_bail(): return
 
 # Rely on Friends (Wailord ex12-14): base + `per` for each of your Benched Stage 1 Evolved Pokemon.
@@ -29958,17 +28672,17 @@ func execute_ex12_return_trance(attacker: card_object, defender: card_object, is
 	if not attacker.attached_energies.is_empty():
 		var chosen: card_object = attacker.attached_energies[0]
 		if is_opponent:
-			chosen = await r4_pick_own_energy(attacker, attacker.attached_energies.duplicate(), true, "")   # OLD ISSUE 336: least needed
+			chosen = await r4_pick_own_energy(attacker, attacker.attached_energies.duplicate(), true, "")
 		if not is_opponent and attacker.attached_energies.size() > 1:
 			chosen = await main.card_ops.choose_card(attacker.attached_energies, false, "RETURN TRANCE", "Return an Energy to your hand", "RETURN", false)
 			if main._should_bail(): return
 			if chosen == null: chosen = attacker.attached_energies[0]
-		var _fr1: Dictionary = main.card_ops.capture_rect(chosen, "attached", is_opponent)   # AUDIT 2026-11-17: flight
+		var _fr1: Dictionary = main.card_ops.capture_rect(chosen, "attached", is_opponent)
 		attacker.attached_energies.erase(chosen)
 		chosen.current_location = "hand"
 		var hand = main.opponent_hand if is_opponent else main.player_hand
 		hand.append(chosen)
-		await main.card_ops.fly_card(chosen, "attached", "hand", is_opponent, -1, _fr1)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(chosen, "attached", "hand", is_opponent, -1, _fr1)
 		main.display_active_pokemon_energies(is_opponent)
 		main.refresh_hand_display(is_opponent)
 		await main.show_message("RETURNED " + chosen.metadata.get("name","").to_upper() + " TO HAND!")
@@ -29993,8 +28707,7 @@ func execute_ex12_shadow_chant(attacker: card_object, defender: card_object, is_
 	return dmg
 
 # Shadow Tag (Wobbuffet ex12-28): put 7 damage counters on the Defending Pokemon at the end of your
-# opponent's next turn. Reuses the ex10 Spiky Shell delayed-counter mechanism (resolved in
-# gym1_end_of_turn_cleanup).
+# opponent's next turn.
 func execute_ex12_shadow_tag(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -30015,7 +28728,7 @@ func execute_ex12_tripping_turn(attacker: card_object, defender: card_object, is
 		if main._should_bail(): return
 	var bench = main.opponent_bench if is_opponent else main.player_bench
 	if bench.is_empty() or attacker.current_hp <= 0: return
-	await apply_self_switch(attacker, is_opponent, true)   # OLD ISSUE 336: the CPU never switched
+	await apply_self_switch(attacker, is_opponent, true)
 	if main._should_bail(): return
 
 # Vortex Chop (Armaldo ex ex12-84): base, or `big` if the Defending Pokemon has any Resistance.
@@ -30049,7 +28762,7 @@ func execute_ex12_whimsy_draw(attacker: card_object, is_opponent: bool) -> void:
 
 # EX-only protection shield (Aerodactyl Speed Stroke, Regice Star Ice Barrier): base damage, then during
 # the opponent's next turn prevent all effects, including damage, done to `attacker` by opponent's
-# Pokémon-ex. Enforced by _hook_ex12_ex_shield (damage) — see Powers_And_Bodies_Effects.
+# Pokémon-ex.
 func execute_ex12_ex_shield(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -30095,18 +28808,8 @@ func execute_ex12_final_laser(attacker: card_object, is_opponent: bool) -> void:
 	var n = 6 if _ex12_final_condition(is_opponent) else 3
 	await execute_ex4_place_counters_guarded(attacker, is_opponent, n)
 
-# ═══════════════════════════════════════════════════════════════════════════════
-#  EX13 (EX HOLON PHANTOMS) ATTACKS — Delta (δ) set. Single-battle today, written
-#  against the double-battle helpers (card_ops.get_active/defending/all_pokemon_in_play).
-#  Registered LAST so ex13 overrides of colliding names win; each override delegates
-#  to the previous handler for non-ex13 cards. Many ex13 attacks fall through to the
-#  GENERIC parser (vanilla / coin-status / coin-bonus / ×heads / flip-until-tails /
-#  self-damage / self-energy-discard / per-energy-of-type / per-counter / draw /
-#  self-heal / retreat-lock / reduce-damage-next-turn) or reuse existing global keys
-#  (swift, disable, feint attack, rock hurl, water arrow, fury cutter, earthquake,
-#  zzzap, wide laser, thunderous blow, poltergeist, extra flame, delta search,
-#  spring back, split bomb, foresight, surprise, whirlwind, rotating claws,
-#  energy absorption). See [[project_add_new_set_workflow]].
+# ═══════════════════════════════════════════════════════════════════════════════ EX13 (EX
+# HOLON PHANTOMS) ATTACKS — Delta (δ) set.
 func _register_ex13_attacks() -> void:
 	# ── Collision overrides (branch on ex13 uid; else delegate to the prior handler) ──
 	var _pv_overrun13 = _attack_dispatch.get("overrun")
@@ -30218,17 +28921,17 @@ func execute_ex13_energy_loop(attacker: card_object, defender: card_object, is_o
 		if attacker.attached_energies.is_empty(): break
 		var e: card_object
 		if is_opponent:
-			e = await r4_pick_own_energy(attacker, attacker.attached_energies.duplicate(), true, "")   # OLD ISSUE 325: least needed
+			e = await r4_pick_own_energy(attacker, attacker.attached_energies.duplicate(), true, "")
 		else:
 			if i >= el_picks.size(): break
 			e = el_picks[i]
-		var _fr1: Dictionary = main.card_ops.capture_rect(e, "attached", is_opponent)   # AUDIT 2026-11-17: flight
+		var _fr1: Dictionary = main.card_ops.capture_rect(e, "attached", is_opponent)
 		attacker.attached_energies.erase(e)
 		e.current_location = "hand"
 		e.attached_as_energy = false
 		e.pokemon_energy_types = []
 		hand.append(e)
-		await main.card_ops.fly_card(e, "attached", "hand", is_opponent, -1, _fr1)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(e, "attached", "hand", is_opponent, -1, _fr1)
 	main.refresh_hand_display(is_opponent)
 	main.display_active_pokemon_energies(is_opponent)
 	await main.show_message("ENERGY LOOP! RETURNED ENERGY TO HAND!")
@@ -30237,7 +28940,7 @@ func execute_ex13_energy_loop(attacker: card_object, defender: card_object, is_o
 
 # CALL FOR FRIENDS (Wobbuffet ex13-56): search your deck for up to 2 Basic Pokemon → Bench.
 func execute_ex13_call_two_basics(attacker: card_object, is_opponent: bool) -> void:
-	await execute_call_for_pokemon(attacker, is_opponent, [], "", 2)   # AUDIT 2026-11-18 #98: one screen
+	await execute_call_for_pokemon(attacker, is_opponent, [], "", 2)
 
 # OUTRAGE (Rayquaza δ ex13-26): flip; tails does nothing; heads does 10 + 10 per damage counter on Rayquaza.
 func execute_ex13_rayquaza_outrage(attacker: card_object, defender: card_object, is_opponent: bool) -> int:
@@ -30267,7 +28970,7 @@ func execute_ex13_gyarados_spiral(attacker: card_object, defender: card_object, 
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	if not _ko_alive(attacker): return   # 2026-11-21: a counter-attack (Fire Wall, Crosscounter) KO'd the attacker - never attach to a discarded card
+	if not _ko_alive(attacker): return
 	var heads = 0
 	while true:
 		var coin = await main.flip_coin(true, is_opponent)
@@ -30285,7 +28988,7 @@ func execute_ex13_gyarados_spiral(attacker: card_object, defender: card_object, 
 		if pool.is_empty(): break
 		var chosen: card_object = null
 		if is_opponent:
-			chosen = _r3_cpu_needed_energy(pool, attacker)   # OLD ISSUE 337
+			chosen = _r3_cpu_needed_energy(pool, attacker)
 		else:
 			if i >= sg_picks.size(): break
 			chosen = sg_picks[i]
@@ -30293,7 +28996,7 @@ func execute_ex13_gyarados_spiral(attacker: card_object, defender: card_object, 
 		discard.erase(chosen)
 		chosen.current_location = "attached"
 		attacker.attached_energies.append(chosen)
-		await main.card_ops.fly_attach(chosen, "discard", {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(chosen, "discard", {})
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 	main.display_active_pokemon_energies(is_opponent)
@@ -30316,7 +29019,7 @@ func execute_ex13_delta_edge(attacker: card_object, defender: card_object, is_op
 	return dmg
 
 # FOSSIL CHARGE (Armaldo δ ex13-1): base damage; you may discard a Claw/Mysterious/Root/Holon Fossil from
-# your hand. If you do, do 30 to 1 of your opponent's Benched Pokemon (no W/R).
+# your hand.
 func execute_ex13_fossil_charge(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -30334,7 +29037,7 @@ func execute_ex13_fossil_charge(attacker: card_object, defender: card_object, is
 		do_it = await main.trainer_effects.gym1_prompt_yes_no(attacker, "FOSSIL CHARGE", "Discard a Fossil to do 30 to a Benched Pokemon?", "YES", "NO")
 		if main._should_bail(): return
 	else:
-		# OLD ISSUE 337: the CPU always paid a Fossil. Now only for a Bench KO, or when it holds a spare Fossil.
+		# Now only for a Bench KO, or when it holds a spare Fossil.
 		do_it = opp_bench.any(func(p): return p.current_hp <= 30) or fossils.size() >= 2
 	if not do_it: return
 	var fc_low = fossils[0]
@@ -30356,11 +29059,11 @@ func _ex13_discard_specific(card: card_object, is_opponent: bool) -> void:
 	var hand = main.opponent_hand if is_opponent else main.player_hand
 	var discard = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	if card in hand:
-		var _fr1: Dictionary = main.card_ops.capture_rect(card, "hand", is_opponent)   # AUDIT 2026-11-17: flight
+		var _fr1: Dictionary = main.card_ops.capture_rect(card, "hand", is_opponent)
 		hand.erase(card)
 		card.current_location = "discard"
 		discard.append(card)
-		main.card_ops.fly_card(card, "hand", "discard", is_opponent, -1, _fr1)   # AUDIT 2026-11-17: flight
+		main.card_ops.fly_card(card, "hand", "discard", is_opponent, -1, _fr1)
 		main.refresh_hand_display(is_opponent)
 		main.update_discard_pile_display(is_opponent)
 
@@ -30386,7 +29089,6 @@ func execute_ex13_crystal_laser(attacker: card_object, defender: card_object, is
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	# AUDIT 2026-11-18 #78/#140: only Deoxys, and only against THIS Defending Pokémon.
 	if is_opponent: main.opponent_dragon_dance_pending = 40; main.opponent_dragon_dance_pending_src = attacker; main.opponent_dragon_dance_pending_target = defender
 	else: main.player_dragon_dance_pending = 40; main.player_dragon_dance_pending_src = attacker; main.player_dragon_dance_pending_target = defender
 	await main.show_message("CRYSTAL LASER! NEXT TURN THIS POKEMON DOES 40 MORE DAMAGE!")
@@ -30400,7 +29102,7 @@ func execute_ex13_teleportation_burst(attacker: card_object, defender: card_obje
 	if main._should_bail(): return
 	await main.check_all_knockouts()
 	if main._should_bail(): return
-	if not _ko_alive(attacker): return   # 2026-11-21: KO'd mid-attack (Final Beam, Fire Wall...) - never move a discarded card back into play
+	if not _ko_alive(attacker): return
 	var bench = main.opponent_bench if is_opponent else main.player_bench
 	if bench.is_empty(): return
 	await apply_self_switch(attacker, is_opponent)
@@ -30436,12 +29138,12 @@ func execute_ex13_metallic_thunder(attacker: card_object, defender: card_object,
 			do_it = await main.trainer_effects.gym1_prompt_yes_no(attacker, "METALLIC THUNDER", "Discard 2 Metal Energy to do 90 instead of 50?", "YES", "NO")
 			if main._should_bail(): return dmg
 		else:
-			# OLD ISSUE 337: the CPU always paid 2 Metal. Now: for a KO 50 misses, or when both are spare.
+			# Now: for a KO 50 misses, or when both are spare.
 			var mt_o = main.cpu_ai.cpu_own_energy_discard_order(attacker, attacker.attached_energies.size()).filter(func(e): return e in metals).slice(0, 2)
 			var mt_spare = mt_o.size() == 2 and mt_o.all(func(e): return main.cpu_ai.cpu_own_energy_value(attacker, e) < 1000.0)
 			do_it = (r4_would_ko(attacker, defender, 90) and not r4_would_ko(attacker, defender, 50)) or mt_spare
 		if do_it:
-			var mt_picks: Array = await pick_own_energies(attacker, metals, 2, is_opponent, "METALLIC THUNDER: DISCARD 2 METAL ENERGY")   # AUDIT 2026-11-17: all picked on ONE screen (was one prompt per card)
+			var mt_picks: Array = await pick_own_energies(attacker, metals, 2, is_opponent, "METALLIC THUNDER: DISCARD 2 METAL ENERGY")
 			if main._should_bail(): return dmg
 			for mt_e in mt_picks:
 				metals.erase(mt_e)
@@ -30490,15 +29192,13 @@ func execute_ex13_delta_circle(attacker: card_object, defender: card_object, is_
 	await main.check_all_knockouts()
 	return dmg
 
-# MIND PLAY (Golduck δ ex13-43): choose 1 card from opp hand without looking. Look at it. If it is a Trainer
-# card, this attack does 30 + 30 more and you discard that card. Otherwise return it to your opponent's hand.
+# MIND PLAY (Golduck δ ex13-43): choose 1 card from opp hand without looking.
 func execute_ex13_mind_play(attacker: card_object, defender: card_object, is_opponent: bool) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
 	var opp_hand = main.player_hand if is_opponent else main.opponent_hand
 	var dmg = 30
 	if not opp_hand.is_empty():
-		# OLD ISSUE 337: "Choose 1 card ... without looking" — the player now makes the (blind) pick.
 		var picked: card_object = await _pick_blind_from_hand(opp_hand, is_opponent, "MIND PLAY")
 		if main._should_bail(): return dmg
 		if picked == null: picked = opp_hand[0]
@@ -30507,12 +29207,12 @@ func execute_ex13_mind_play(attacker: card_object, defender: card_object, is_opp
 		if main._should_bail(): return dmg
 		if is_trainer:
 			dmg = 60
-			var _fr1: Dictionary = main.card_ops.capture_rect(picked, "hand", not (is_opponent))   # AUDIT 2026-11-17: flight
+			var _fr1: Dictionary = main.card_ops.capture_rect(picked, "hand", not (is_opponent))
 			opp_hand.erase(picked)
 			picked.current_location = "discard"
 			var opp_discard = main.player_discard_pile if is_opponent else main.opponent_discard_pile
 			opp_discard.append(picked)
-			await main.card_ops.fly_card(picked, "hand", "discard", not (is_opponent), -1, _fr1)   # AUDIT 2026-11-17: flight
+			await main.card_ops.fly_card(picked, "hand", "discard", not (is_opponent), -1, _fr1)
 			main.refresh_hand_display(not is_opponent)
 			main.update_discard_pile_display(not is_opponent)
 			await main.show_message("MIND PLAY! DISCARDED A TRAINER — 60 DAMAGE!")
@@ -30527,7 +29227,7 @@ func execute_ex13_mind_play(attacker: card_object, defender: card_object, is_opp
 
 # DELTA DRAW (Holon's Castform ex13-44): draw up to (number of Pokemon you have in play that has δ) cards.
 func execute_ex13_delta_draw(attacker: card_object, is_opponent: bool) -> void:
-	if await handle_attack_confusion(attacker, is_opponent): return   # OLD ISSUE 370: never checked
+	if await handle_attack_confusion(attacker, is_opponent): return   # never checked
 	if await handle_attack_blind(attacker, is_opponent): return
 	var n = 0
 	for p in main.card_ops.get_all_pokemon_in_play(is_opponent):
@@ -30536,7 +29236,6 @@ func execute_ex13_delta_draw(attacker: card_object, is_opponent: bool) -> void:
 		await main.show_message("DELTA DRAW! NO δ POKEMON IN PLAY.")
 		if main._should_bail(): return
 		return
-	# OLD ISSUE 337: "draw UP TO that many"
 	n = await r3_choose_count(is_opponent, "DELTA DRAW: DRAW HOW MANY?", n, n)
 	if main._should_bail(): return
 	await main.card_ops.draw_n(is_opponent, n)
@@ -30576,7 +29275,7 @@ func execute_ex13_deceive(attacker: card_object, is_opponent: bool) -> void:
 		target = pool[0] if pool.size() == 1 else await main.card_ops.choose_card(pool, false, "DECEIVE", "Choose one of YOUR Pokemon to receive 4 damage counters", "SELECT", false)
 		if main._should_bail(): return
 		if target == null: target = pool[0]
-	await gym1_place_counters(target, 40, chooser_is_opp)   # OLD ISSUE 337: honours Agility-style protection
+	await gym1_place_counters(target, 40, chooser_is_opp)
 	if main._should_bail(): return
 	main.display_pokemon(chooser_is_opp)
 	await main.show_message("DECEIVE! 4 DAMAGE COUNTERS ON " + target.metadata.get("name","").to_upper() + "!")
@@ -30611,7 +29310,6 @@ func execute_ex13_brush_aside(attacker: card_object, defender: card_object, is_o
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 	if attacker.holon_energy_count() > 0:
-		# OLD ISSUE 337: no coin flip on this card (the shared ex1 helper flipped one); the pick is blind.
 		var ba_hand = main.player_hand if is_opponent else main.opponent_hand
 		var ba_pick = await _pick_blind_from_hand(ba_hand, is_opponent, "BRUSH ASIDE")
 		if main._should_bail(): return
@@ -30666,7 +29364,7 @@ func execute_ex13_all_out_blast(attacker: card_object, defender: card_object, is
 		c.current_location = "discard"
 		if c.metadata.get("supertype","") == "Energy": energy_discarded += 1
 		discard.append(c)
-		await main.card_ops.fly_card(c, "deck", "discard", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(c, "deck", "discard", is_opponent, -1, {})
 	main.update_deck_icon(is_opponent)
 	main.update_discard_pile_display(is_opponent)
 	var dmg = 50 + energy_discarded * 20
@@ -30713,15 +29411,15 @@ func execute_ex13_devo_crush(attacker: card_object, defender: card_object, is_op
 		do_it = await main.trainer_effects.gym1_prompt_yes_no(attacker, "DEVO CRUSH", "Discard 2 Energy to devolve the Defending Pokemon?", "YES", "NO")
 		if main._should_bail(): return
 	else:
-		# OLD ISSUE 337: the CPU always paid it. Now: when the devolve Knocks Out (damage stays on the lower Stage),
-		# hits a Stage 2, or the two Energy are spare.
+		# Now: when the devolve Knocks Out (damage stays on the lower Stage), hits a Stage 2, or the two Energy are
+		# spare.
 		var dc_o = main.cpu_ai.cpu_own_energy_discard_order(attacker, 2)
 		var dc_spare = dc_o.size() == 2 and dc_o.all(func(e): return main.cpu_ai.cpu_own_energy_value(attacker, e) < 1000.0)
 		var dc_low = defender.attached_pre_evolutions.back()
 		var dc_ko = dc_low != null and int(dc_low.metadata.get("hp", "0")) <= defender.get_max_hp() - defender.current_hp
 		do_it = dc_ko or "Stage 2" in defender.metadata.get("subtypes", []) or dc_spare
 	if not do_it: return
-	var dcr_picks: Array = await pick_own_energies(attacker, attacker.attached_energies.duplicate(), 2, is_opponent, "DEVO CRUSH: DISCARD 2 ENERGY")   # AUDIT 2026-11-17: all picked on ONE screen (was one prompt per card)
+	var dcr_picks: Array = await pick_own_energies(attacker, attacker.attached_energies.duplicate(), 2, is_opponent, "DEVO CRUSH: DISCARD 2 ENERGY")
 	if main._should_bail(): return
 	for dc_e in dcr_picks:
 		main.card_ops.discard_energy_from_pokemon(dc_e, is_opponent)
@@ -30748,7 +29446,7 @@ func execute_ex13_aqua_flower(attacker: card_object, defender: card_object, is_o
 # DELTA CALL (Holon Lake ex13-87 Stadium attack, usable by δ Pokemon): search your deck for a Pokemon that
 # has δ on its card, show it to your opponent, and put it into your hand.
 func execute_ex13_delta_call(attacker: card_object, is_opponent: bool) -> void:
-	if await handle_attack_confusion(attacker, is_opponent): return   # OLD ISSUE 370: never checked
+	if await handle_attack_confusion(attacker, is_opponent): return   # never checked
 	if await handle_attack_blind(attacker, is_opponent): return
 	var found = await main.card_ops.search_deck_to_hand(is_opponent, func(c): return c.metadata.get("supertype","") == "Pokémon" and c.is_delta(), "DELTA CALL: CHOOSE A δ POKEMON", 1)
 	if main._should_bail(): return
@@ -30758,7 +29456,7 @@ func execute_ex13_delta_call(attacker: card_object, is_opponent: bool) -> void:
 # PASTE (Pichu δ ex13-76): search your discard pile for an Energy card and attach it to 1 of your Pokemon
 # that has δ on its card.
 func execute_ex13_paste(attacker: card_object, is_opponent: bool) -> void:
-	if await handle_attack_confusion(attacker, is_opponent): return   # OLD ISSUE 370: never checked
+	if await handle_attack_confusion(attacker, is_opponent): return   # never checked
 	if await handle_attack_blind(attacker, is_opponent): return
 	var discard = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	var energy_pool = discard.filter(func(c): return c.metadata.get("supertype","") == "Energy")
@@ -30771,7 +29469,7 @@ func execute_ex13_paste(attacker: card_object, is_opponent: bool) -> void:
 		await main.show_message("PASTE! NO δ POKEMON TO ATTACH ENERGY TO.")
 		if main._should_bail(): return
 		return
-	var e: card_object = main.cpu_ai.cpu_pick_best_keep(energy_pool) if is_opponent else await main.card_ops.choose_card(energy_pool, false, "PASTE", "Choose an Energy to attach", "SELECT", false, Callable(), true)   # OLD ISSUE 337
+	var e: card_object = main.cpu_ai.cpu_pick_best_keep(energy_pool) if is_opponent else await main.card_ops.choose_card(energy_pool, false, "PASTE", "Choose an Energy to attach", "SELECT", false, Callable(), true)
 	if main._should_bail(): return
 	if e == null: e = energy_pool[0]
 	var target: card_object = targets[0] if targets.size() == 1 else (main.cpu_ai.cpu_pick_benefit_recipient(targets, "energy", e) if is_opponent else await main.card_ops.choose_card(targets, false, "PASTE", "Attach it to which δ Pokemon?", "ATTACH", false))
@@ -30780,7 +29478,7 @@ func execute_ex13_paste(attacker: card_object, is_opponent: bool) -> void:
 	discard.erase(e)
 	e.current_location = "attached"
 	target.attached_energies.append(e)
-	await main.card_ops.fly_attach(e, "discard", {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_attach(e, "discard", {})
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	main.update_discard_pile_display(is_opponent)
@@ -30792,16 +29490,12 @@ func execute_ex13_paste(attacker: card_object, is_opponent: bool) -> void:
 ######################################################################################################################################################
 ##################################################### EX14 (CRYSTAL GUARDIANS) ATTACK EFFECTS ########################################################
 ######################################################################################################################################################
-# ex14 is a δ (Delta) set. Most attacks reuse pre-existing GLOBAL dispatch keys or the GENERIC parser
-# (vanilla/status/coin/self-dmg/self-discard/self-heal/draw/toxic/per-counter/extra-energy/coin-bonus).
-# Only genuinely-novel or number-mismatched attacks get registered/overridden below.
+# ex14 is a δ (Delta) set.
 
 func _register_ex14_attacks() -> void:
 	# ── Collision overrides (branch on ex14 uid; else delegate to the prior handler) ──
 	var _pv_retaliate14 = _attack_dispatch.get("retaliate")
 	_attack_dispatch["retaliate"] = func(atk, a, d, opp):
-		# OLD ISSUE 295: every printing WITHOUT "flip a coin" (gym2-61 Blaine's Doduo, ecard3, ex5, ex10, ex13,
-		# ex14, ex16) is a plain 10 x damage counters; it used to fall through to ex1's coin version.
 		if "flip a coin" not in atk.get("text","").to_lower():
 			var dmg = await execute_ex14_flail(a, d, opp)
 			await _attack_finish(true, dmg, atk, a.metadata.get("types",["Colorless"]), opp)
@@ -30934,8 +29628,6 @@ func execute_ex14_flail(attacker: card_object, defender: card_object, is_opponen
 	await main.check_all_knockouts()
 	return dmg
 
-# DARK MIND (all printings, OLD ISSUE 295): `base` to the Defending Pokémon, then `bench_dmg` (no W/R) to 1 of the
-# opponent's Benched Pokémon — the attacker chooses (CPU: cpu_pick_snipe_target via apply_bench_damage_single).
 func execute_dark_mind(attacker: card_object, defender: card_object, is_opponent: bool, base: int, bench_dmg: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -30976,7 +29668,6 @@ func execute_ex14_even_game(attacker: card_object, is_opponent: bool) -> void:
 		deck.shuffle(); main.update_deck_icon(is_opponent)
 		await main.show_message("EVEN GAME: NOTHING TO BENCH!")
 		return
-	# OLD ISSUE 371: one deck search per Basic → ONE "up to N" search screen.
 	var picks: Array = []
 	if is_opponent:
 		var ranked = pool.duplicate()
@@ -31048,8 +29739,7 @@ func execute_ex14_strong_current(attacker: card_object, defender: card_object, i
 		await main.show_message("STRONG CURRENT! 20 DAMAGE TO EACH BENCHED POKEMON-EX!")
 		if main._should_bail(): return
 
-# MINING (Mawile ex14-9): search your deck for a Trainer card → hand. If it is a Pokemon Tool, you may
-# attach it to 1 of your Pokemon instead.
+# MINING (Mawile ex14-9): search your deck for a Trainer card → hand.
 func execute_ex14_mining(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -31061,7 +29751,7 @@ func execute_ex14_mining(attacker: card_object, is_opponent: bool) -> void:
 		deck.shuffle()
 		if main._should_bail(): return
 		return
-	var chosen: card_object = main.cpu_ai.cpu_pick_best_keep(trainers) if is_opponent else await main.card_ops.choose_card(trainers, false, "MINING", "Search your deck for a Trainer card", "SELECT", true, Callable(), true)   # OLD ISSUE 338: was trainers[0]
+	var chosen: card_object = main.cpu_ai.cpu_pick_best_keep(trainers) if is_opponent else await main.card_ops.choose_card(trainers, false, "MINING", "Search your deck for a Trainer card", "SELECT", true, Callable(), true)
 	if main._should_bail(): return
 	if chosen == null:
 		deck.shuffle()
@@ -31077,8 +29767,8 @@ func execute_ex14_mining(attacker: card_object, is_opponent: bool) -> void:
 				do_attach = await main.trainer_effects.gym1_prompt_yes_no(attacker, "MINING", "Attach " + chosen.metadata.get("name","") + " to one of your Pokemon?", "ATTACH", "TO HAND")
 				if main._should_bail(): return
 			else:
-				# OLD ISSUE 338: the CPU never attached. It attaches the Tool now (a free attachment) to the Pokemon that
-				# benefits most, unless it scores the Tool as worthless right now.
+				# It attaches the Tool now (a free attachment) to the Pokemon that benefits most, unless it scores the
+				# Tool as worthless right now.
 				mn_cpu_target = eligible[0]   # Active first (same holder rule as a Tool played from hand)
 				do_attach = mn_cpu_target != null and main.cpu_ai.cpu_score_trainer_card(chosen) > 0.0
 			if do_attach:
@@ -31093,7 +29783,7 @@ func execute_ex14_mining(attacker: card_object, is_opponent: bool) -> void:
 	if not attached:
 		chosen.current_location = "hand"
 		hand.append(chosen)
-		await main.card_ops.fly_card(chosen, "deck", "hand", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(chosen, "deck", "hand", is_opponent, -1, {})
 		main.refresh_hand_display(is_opponent)
 	deck.shuffle()
 	main.update_deck_icon(is_opponent)
@@ -31109,7 +29799,7 @@ func execute_ex14_pick_and_choose(attacker: card_object, defender: card_object, 
 		await main.show_message("NO EFFECT!")
 		if main._should_bail(): return
 		return
-	var s1 = await choose_special_condition(is_opponent, "PICK AND CHOOSE (1/2)", r3_cpu_best_condition(defender, ["Burned", "Poisoned"]), ["Burned", "Poisoned"])   # OLD ISSUE 328
+	var s1 = await choose_special_condition(is_opponent, "PICK AND CHOOSE (1/2)", r3_cpu_best_condition(defender, ["Burned", "Poisoned"]), ["Burned", "Poisoned"])
 	if main._should_bail(): return
 	var s2 = await choose_special_condition(is_opponent, "PICK AND CHOOSE (2/2)", r3_cpu_best_condition(defender, ["Asleep", "Confused"]), ["Asleep", "Confused"])
 	if main._should_bail(): return
@@ -31136,7 +29826,7 @@ func execute_ex14_upstream(attacker: card_object, defender: card_object, is_oppo
 		discard.erase(e)
 		e.current_location = "deck"
 		deck.append(e)
-		await main.card_ops.fly_card(e, "discard", "deck", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(e, "discard", "deck", is_opponent, -1, {})
 	deck.shuffle()
 	main.update_discard_pile_display(is_opponent)
 	main.update_deck_icon(is_opponent)
@@ -31151,7 +29841,6 @@ func execute_ex14_shield_beam(attacker: card_object, defender: card_object, is_o
 	if await handle_attack_blind(attacker, is_opponent): return
 	await gym1_hit_active(attacker, defender, is_opponent, base_damage)
 	if main._should_bail(): return
-	# OLD ISSUE 338: was a per-Pokemon flag that ALSO shut off Poke-Bodies and missed Pokemon benched next turn.
 	# Now a side-wide lock read by is_power_blocked (Poke-Powers only); cleared at the end of that side's turn.
 	if is_opponent: main.shield_beam_lock_player = true
 	else: main.shield_beam_lock_opp = true
@@ -31190,8 +29879,8 @@ func execute_ex14_ultra_pump(attacker: card_object, defender: card_object, is_op
 	var do_it := false
 	if hand.size() >= 2:
 		if is_opponent:
-			# OLD ISSUE 338: the CPU always discarded 2 cards. Now: when +20 Knocks Out the Defender, the 20 Knocks Out
-			# a Benched Pokemon, or its 2 worst cards are junk anyway.
+			# Now: when +20 Knocks Out the Defender, the 20 Knocks Out a Benched Pokemon, or its 2 worst cards are junk
+			# anyway.
 			var up_junk = main.trainer_effects.cpu_get_discard_priority(hand, 2)
 			var up_cheap = up_junk.size() == 2 and up_junk.all(func(c): return main.cpu_ai.cpu_rank_keep_value(c) < ULTRA_PUMP_CPU_JUNK_VALUE)
 			var up_bench_ko = (main.player_bench).any(func(p): return p.current_hp <= 20)
@@ -31218,9 +29907,8 @@ func execute_ex14_ultra_pump(attacker: card_object, defender: card_object, is_op
 			if main._should_bail(): return dmg
 	return dmg
 
-# BURN AWAY (Blaziken ex ex14-90): 100 damage, unaffected by Weakness, Resistance, Poke-Powers,
-# Poke-Bodies, or any other effect on the Defender. If it is Knocked Out, Blaziken ex takes recoil equal
-# to 100 minus the Defender's remaining HP before the attack.
+# BURN AWAY (Blaziken ex ex14-90): 100 damage, unaffected by Weakness, Resistance, Poke-Powers, Poke-
+# Bodies, or any other effect on the Defender.
 func execute_ex14_burn_away(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -31235,7 +29923,6 @@ func execute_ex14_burn_away(attacker: card_object, defender: card_object, is_opp
 	if defender.current_hp <= 0:
 		var recoil = max(0, 100 - remaining)
 		if recoil > 0:
-			# ISSUE #85 / ISSUE #61: PlusPower +10 each, Defender -20 each (shared self-damage helper).
 			recoil = main.apply_self_damage_modifiers(attacker, recoil)
 			attacker.current_hp = max(0, attacker.current_hp - recoil)
 			main.show_floating_label("-" + str(recoil) + "HP", Vector2(1030 if is_opponent else 530, 300), Color.RED, true)
@@ -31249,7 +29936,7 @@ func execute_ex14_burn_away(attacker: card_object, defender: card_object, is_opp
 func execute_ex14_leaf_shade(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var n = r4_energy_amount(attacker)   # OLD ISSUE 338: "the amount of Energy" (Double Rainbow etc. count 2)
+	var n = r4_energy_amount(attacker)
 	if n <= 0:
 		await main.show_message("NO ENERGY ATTACHED — NO EFFECT!")
 		if main._should_bail(): return
@@ -31282,7 +29969,7 @@ func execute_ex14_target_attack(attacker: card_object, is_opponent: bool) -> voi
 	if pool.size() == 1:
 		target = pool[0]
 	elif is_opponent:
-		target = pool[0]   # OLD ISSUE 325: KO / threat picker
+		target = pool[0]
 		var ta_best := -INF
 		for c in pool:
 			var s: float = main.cpu_ai.cpu_rank_snipe_target(c, 50 if c.get_damage_counters() > 0 else 30)
@@ -31305,7 +29992,6 @@ func execute_ex14_tail_whip(attacker: card_object, defender: card_object, is_opp
 	var coin = await main.flip_coin(false, is_opponent)
 	if main._should_bail(): return
 	if coin and defender != null and not is_protected_from_effects(defender):
-		# OLD ISSUE 338: "can't attack" (any target) — apply_attack_block is Tail Wag's "can't attack THIS Pokemon".
 		defender.set_effect("cant_attack_next_turn", "end_of_own_turn", {})
 		main.update_status_icons(defender, not is_opponent)
 		await main.show_message(defender.metadata.get("name","").to_upper() + " CAN'T ATTACK NEXT TURN!")
@@ -31319,7 +30005,7 @@ func execute_ex14_tail_whip(attacker: card_object, defender: card_object, is_opp
 func execute_ex14_drag_off(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	# OLD ISSUE 338: "you MAY" — the CPU always dragged (even off a Defender it could Knock Out). Shared optional gust.
+	# Shared optional gust.
 	await r4_optional_gust(attacker, defender, is_opponent, "DRAG OFF", 30)
 	if main._should_bail(): return
 	var new_defender = main.player_active_pokemon if is_opponent else main.opponent_active_pokemon
@@ -31328,7 +30014,7 @@ func execute_ex14_drag_off(attacker: card_object, defender: card_object, is_oppo
 	await main.check_all_knockouts()
 
 # SKILL COPY (Alakazam Star ex14-99): discard a Basic or Evolution Pokemon card from your hand, choose 1
-# of its attacks, and use it (must pay that attack's Energy cost). Owns its own _attack_finish.
+# of its attacks, and use it (must pay that attack's Energy cost).
 func execute_ex14_skill_copy(attacker: card_object, defender: card_object, is_opponent: bool, source_attack: Dictionary) -> void:
 	if await handle_attack_confusion(attacker, is_opponent):
 		await _attack_finish(false, 0, source_attack, attacker.metadata.get("types",["Colorless"]), is_opponent); return
@@ -31344,7 +30030,7 @@ func execute_ex14_skill_copy(attacker: card_object, defender: card_object, is_op
 	var sc_rank = _r4_copy_rank(attacker, defender, true)
 	var sc_cpu: card_object = pokemon_cards[0]
 	if is_opponent:
-		# OLD ISSUE 338: was the first Pokemon in hand. Best copyable attack, minus a little for the card's own worth.
+		# Best copyable attack, minus a little for the card's own worth.
 		var sc_best := -INF
 		for pc in pokemon_cards:
 			var sc_s := -INF
@@ -31377,8 +30063,7 @@ func execute_ex14_skill_copy(attacker: card_object, defender: card_object, is_op
 	await execute_copied_attack(chosen_atk, attacker, defender, is_opponent, true)
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════
-# EX15 (EX Dragon Frontiers) — attacks. Registered LAST so ex15-uid collision overrides win.
-# ══════════════════════════════════════════════════════════════════════════════════════════════
+# EX15 (EX Dragon Frontiers) — attacks.
 
 func _register_ex15_attacks() -> void:
 	# ── Collision overrides (branch on ex15 uid; else delegate to the prior handler) ──
@@ -31473,7 +30158,7 @@ func execute_ex15_delta_circle(attacker: card_object, defender: card_object, is_
 func execute_ex15_grind_plus(attacker: card_object, defender: card_object, is_opponent: bool) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
-	var dmg = 10 + 10 * r4_energy_amount(attacker)   # OLD ISSUE 339: Energy amount (Double cards count 2)
+	var dmg = 10 + 10 * r4_energy_amount(attacker)
 	await gym1_hit_active(attacker, defender, is_opponent, dmg)
 	if main._should_bail(): return dmg
 	await main.check_all_knockouts()
@@ -31505,7 +30190,7 @@ func execute_ex15_dig_deep(attacker: card_object, is_opponent: bool) -> void:
 		return
 	var chosen: card_object = null
 	if is_opponent:
-		chosen = main.cpu_ai.cpu_pick_best_keep(pool)   # OLD ISSUE 339: was the first Energy in the pile
+		chosen = main.cpu_ai.cpu_pick_best_keep(pool)
 	else:
 		chosen = pool[0] if pool.size() == 1 else await main.card_ops.choose_card(pool, false, "DIG DEEP", "Choose an Energy to put into your hand", "TAKE", false, Callable(), true)
 		if main._should_bail(): return
@@ -31530,8 +30215,7 @@ func execute_ex15_dark_horn(attacker: card_object, defender: card_object, is_opp
 	if pokemon_cards.is_empty() or opp_bench.is_empty(): return
 	var to_discard: card_object = null
 	if is_opponent:
-		# OLD ISSUE 339: the CPU always threw away its first Pokemon card. Now its least useful one, and only for a
-		# Bench KO or when that card is dead weight.
+		# Now its least useful one, and only for a Bench KO or when that card is dead weight.
 		var dh_low: card_object = pokemon_cards[0]
 		for c in pokemon_cards:
 			if main.cpu_ai.cpu_rank_keep_value(c) < main.cpu_ai.cpu_rank_keep_value(dh_low): dh_low = c
@@ -31567,7 +30251,7 @@ func execute_ex15_trick_tail(attacker: card_object, defender: card_object, is_op
 	var energy: card_object = null
 	var target: card_object = null
 	if is_opponent:
-		# OLD ISSUE 339: was the first Energy onto the Active. Now the Energy a Pokemon needs, onto the one it helps most.
+		# Now the Energy a Pokemon needs, onto the one it helps most.
 		var tt_best := -INF
 		for e in pool:
 			for p in targets:
@@ -31589,7 +30273,7 @@ func execute_ex15_trick_tail(attacker: card_object, defender: card_object, is_op
 	discard.erase(energy)
 	energy.current_location = "active" if target == (main.opponent_active_pokemon if is_opponent else main.player_active_pokemon) else "bench"
 	target.attached_energies.append(energy)
-	await main.card_ops.fly_attach(energy, "discard", {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_attach(energy, "discard", {})
 	if main._should_bail(): return
 	main.play_energy_attach_sfx()
 	main.update_discard_pile_display(is_opponent)
@@ -31599,7 +30283,7 @@ func execute_ex15_trick_tail(attacker: card_object, defender: card_object, is_op
 	if main._should_bail(): return
 
 # DELTA COPY (Togetic δ ex15-11): copy an attack (ignoring its Energy cost) from 1 of your opponent's
-# Pokémon in play that has δ on its card, and perform it. Owns its own _attack_finish (copy semantics).
+# Pokémon in play that has δ on its card, and perform it.
 func execute_ex15_delta_copy(attacker: card_object, defender: card_object, is_opponent: bool, source_attack: Dictionary) -> void:
 	if await handle_attack_confusion(attacker, is_opponent):
 		await _attack_finish(false, 0, source_attack, attacker.metadata.get("types",["Colorless"]), is_opponent); return
@@ -31615,7 +30299,7 @@ func execute_ex15_delta_copy(attacker: card_object, defender: card_object, is_op
 		if main._should_bail(): return
 		await _attack_finish(false, 0, source_attack, attacker.metadata.get("types",["Colorless"]), is_opponent)
 		return
-	var chosen = await choose_attack_from_pool(pool, is_opponent, _r4_copy_rank(attacker, defender))   # OLD ISSUE 331: CPU ranked by printed damage only
+	var chosen = await choose_attack_from_pool(pool, is_opponent, _r4_copy_rank(attacker, defender))
 	if main._should_bail(): return
 	if chosen.is_empty():
 		await _attack_finish(false, 0, source_attack, attacker.metadata.get("types",["Colorless"]), is_opponent)
@@ -31625,7 +30309,7 @@ func execute_ex15_delta_copy(attacker: card_object, defender: card_object, is_op
 	await execute_copied_attack(chosen, attacker, defender, is_opponent, false)
 
 # MIMICRY (Mew Star δ ex15-101): copy an attack from 1 of your opponent's Pokémon in play; does nothing if
-# Mew Star doesn't have the Energy for it. Owns its own _attack_finish.
+# Mew Star doesn't have the Energy for it.
 func execute_ex15_mimicry(attacker: card_object, defender: card_object, is_opponent: bool, source_attack: Dictionary) -> void:
 	if await handle_attack_confusion(attacker, is_opponent):
 		await _attack_finish(false, 0, source_attack, attacker.metadata.get("types",["Colorless"]), is_opponent); return
@@ -31640,7 +30324,7 @@ func execute_ex15_mimicry(attacker: card_object, defender: card_object, is_oppon
 		if main._should_bail(): return
 		await _attack_finish(false, 0, source_attack, attacker.metadata.get("types",["Colorless"]), is_opponent)
 		return
-	var chosen = await choose_attack_from_pool(pool, is_opponent, _r4_copy_rank(attacker, defender, true))   # OLD ISSUE 331: CPU ranked by printed damage only
+	var chosen = await choose_attack_from_pool(pool, is_opponent, _r4_copy_rank(attacker, defender, true))
 	if main._should_bail(): return
 	if chosen.is_empty():
 		await _attack_finish(false, 0, source_attack, attacker.metadata.get("types",["Colorless"]), is_opponent)
@@ -31681,8 +30365,7 @@ func execute_ex15_surge(attacker: card_object, defender: card_object, is_opponen
 	await main.check_all_knockouts()
 	return dmg
 
-# STING TURN (Gligar δ ex15-16): flip a coin. If heads, the Defending Pokémon is Paralyzed and switch
-# Gligar with 1 of your Benched Pokémon.
+# STING TURN (Gligar δ ex15-16): flip a coin.
 func execute_ex15_sting_turn(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -31791,7 +30474,6 @@ func execute_ex15_delta_mind(attacker: card_object, is_opponent: bool) -> void:
 	var target: card_object = null
 	if is_opponent:
 		# CPU: prefer a δ target (3 counters) with the least HP.
-		# OLD ISSUE 339: KO / threat ranking at each target's own counter count (was "lowest-HP δ").
 		var dm_best := -INF
 		for c in pool:
 			var s: float = main.cpu_ai.cpu_rank_snipe_target(c, 30 if c.is_delta() else 10)
@@ -31804,7 +30486,7 @@ func execute_ex15_delta_mind(attacker: card_object, is_opponent: bool) -> void:
 		if main._should_bail(): return
 		if target == null: target = pool[0]
 	var counters = 30 if target.is_delta() else 10
-	await gym1_place_counters(target, counters, not is_opponent)   # OLD ISSUE 339: honours invincibility shields
+	await gym1_place_counters(target, counters, not is_opponent)
 	if main._should_bail(): return
 	main.display_pokemon(not is_opponent)
 	await main.show_message("DELTA MIND! " + str(counters / 10) + " DAMAGE COUNTER(S) ON " + target.metadata.get("name","").to_upper() + "!")
@@ -31828,8 +30510,7 @@ func _ex15_is_basic_energy_atk(c: card_object) -> bool:
 	return c.metadata.get("supertype","") == "Energy" and "Basic" in c.metadata.get("subtypes", [])
 
 # DRAGON ROAR (Dragonite ex δ ex15-91): put 8 damage counters (80) on the Defending Pokémon; if it would be
-# Knocked Out, put the excess counters on your opponent's Benched Pokémon in any way you like. (Counters, so
-# no Weakness/Resistance.)
+# Knocked Out, put the excess counters on your opponent's Benched Pokémon in any way you like.
 func execute_ex15_dragon_roar(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -31837,7 +30518,7 @@ func execute_ex15_dragon_roar(attacker: card_object, defender: card_object, is_o
 	var to_defender = min(80, defender.current_hp)
 	var excess = 80 - to_defender
 	var dr_hp_before = defender.current_hp
-	await gym1_place_counters(defender, 80, not is_opponent)   # OLD ISSUE 339: counters (honours invincibility)
+	await gym1_place_counters(defender, 80, not is_opponent)
 	if main._should_bail(): return
 	if defender.current_hp == dr_hp_before: excess = 0      # blocked: nothing to spill over
 	main.display_pokemon(not is_opponent)
@@ -31850,13 +30531,13 @@ func execute_ex15_dragon_roar(attacker: card_object, defender: card_object, is_o
 		var live = opp_bench.filter(func(p): return p.current_hp > 0)
 		var t: card_object = null
 		if is_opponent:
-			t = main.cpu_ai.cpu_pick_snipe_target(live, excess)   # OLD ISSUE 339: aim the spill at a KO it can finish
+			t = main.cpu_ai.cpu_pick_snipe_target(live, excess)
 			if t == null: t = live[0]
 		else:
 			t = live[0] if live.size() == 1 else await main.card_ops.choose_card(live, false, "DRAGON ROAR", "Put a damage counter on which Benched Pokémon? (" + str(excess / 10) + " left)", "PLACE", false)
 			if main._should_bail(): return
 			if t == null: t = live[0]
-		await gym1_place_counters(t, 10, target_is_opp)   # OLD ISSUE 339: counters, not damage
+		await gym1_place_counters(t, 10, target_is_opp)
 		if main._should_bail(): return
 		excess -= 10
 	main.display_pokemon(target_is_opp)
@@ -31906,8 +30587,7 @@ func execute_ex15_power_crush(attacker: card_object, defender: card_object, is_o
 	if ko:
 		var discarded = 0
 		var pc_fire = attacker.attached_energies.filter(func(e): return "Fire" in main.get_energy_provided_by_card(e))
-		# OLD ISSUE 339: the owner picks which Fire Energy go (Holon / multi-type cards matter).
-		var pcr_picks: Array = await pick_own_energies(attacker, pc_fire, 2, is_opponent, "POWER CRUSH: DISCARD 2 FIRE ENERGY")   # AUDIT 2026-11-17: all picked on ONE screen (was one prompt per card)
+		var pcr_picks: Array = await pick_own_energies(attacker, pc_fire, 2, is_opponent, "POWER CRUSH: DISCARD 2 FIRE ENERGY")
 		if main._should_bail(): return
 		for pc_e in pcr_picks:
 			pc_fire.erase(pc_e)
@@ -31927,8 +30607,8 @@ func execute_ex15_dual_stream(attacker: card_object, defender: card_object, is_o
 	var opp_bench = main.player_bench if is_opponent else main.opponent_bench
 	var split = false
 	if is_opponent:
-		# OLD ISSUE 339: the CPU always split. Keep 80 when only 80 Knocks Out the Defender; split when 40 is enough,
-		# or when 40 Knocks Out a Benched Pokemon and 80 wouldn't KO the Defender anyway.
+		# Keep 80 when only 80 Knocks Out the Defender; split when 40 is enough, or when 40 Knocks Out a Benched
+		# Pokemon and 80 wouldn't KO the Defender anyway.
 		var ds_live = opp_bench.filter(func(p): return p.current_hp > 0)
 		if not ds_live.is_empty():
 			var ko80 = r4_would_ko(attacker, defender, 80)
@@ -31962,7 +30642,6 @@ func execute_ex15_electromark(attacker: card_object, is_opponent: bool) -> void:
 		return
 	var target: card_object = null
 	if is_opponent:
-		# OLD ISSUE 339: mark the biggest threat that isn't marked yet (Pokemon-ex = 2 Prizes); the Active breaks ties.
 		var em_best := -INF
 		for c in pool:
 			var s: float = main.cpu_ai._cpu_threat_score(c) + (50.0 if main.is_ex_pokemon(c) else 0.0) + (5.0 if c == main.player_active_pokemon else 0.0) - (1000.0 if c.shockwave_markers > 0 else 0.0)
@@ -31991,7 +30670,6 @@ func execute_ex15_shockwave_ko(attacker: card_object, is_opponent: bool) -> void
 		return
 	var target: card_object = null
 	if is_opponent:
-		# OLD ISSUE 339: KO the most valuable marked Pokemon (was "the Active if marked").
 		target = main.cpu_ai.cpu_pick_snipe_target(pool, 9999)
 		if target == null: target = pool[0]
 	else:
@@ -32024,10 +30702,10 @@ func execute_ex15_dark_swirl(attacker: card_object, defender: card_object, is_op
 	var milled = 0
 	for i in range(3):
 		if opp_deck.is_empty(): break
-		var c: card_object = opp_deck.pop_front()   # OLD ISSUE 340: was pop_back (the BOTTOM card)
+		var c: card_object = opp_deck.pop_front()
 		c.current_location = "discard"
 		opp_discard.append(c)
-		await main.card_ops.fly_card(c, "deck", "discard", not (is_opponent), -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(c, "deck", "discard", not (is_opponent), -1, {})
 		milled += 1
 	main.update_deck_icon(not is_opponent)
 	main.update_discard_pile_display(not is_opponent)
@@ -32037,12 +30715,7 @@ func execute_ex15_dark_swirl(attacker: card_object, defender: card_object, is_op
 ######################################################################################################################################################
 ############################################## EX16 (EX POWER KEEPERS) ATTACK EFFECTS ###############################################################
 ######################################################################################################################################################
-# Final ex-series set. Reprint-heavy: the vast majority of attacks resolve via the GENERIC parser
-# (status / coin bonus / times-heads / self-damage / energy discard / bench spread / retreat lock /
-# toxic / smokescreen / heal / extra-energy-with-cap) or via existing dispatch handlers that read
-# their numbers from the card. Registered LAST so ex16 collision overrides win. Written single-battle
-# today but through card_ops.get_active/defending/all_pokemon_in_play so a future Double Battle mode
-# only changes those helpers.
+# Final ex-series set.
 func _register_ex16_attacks() -> void:
 	# -- Collision overrides (branch on ex16 uid; else delegate to the prior handler) --
 	var _pv_mixup16 = _attack_dispatch.get("mix-up")
@@ -32054,8 +30727,6 @@ func _register_ex16_attacks() -> void:
 		elif _pv_mixup16: await _pv_mixup16.call(atk, a, d, opp)
 
 	var _pv_darkmind16 = _attack_dispatch.get("dark mind")
-	# OLD ISSUE 295: every Dark Mind printing (base3-5/3-8 Gengar & Hypno, ex2, ex16) does its printed damage to
-	# the Defending Pokémon AND N to 1 chosen Benched Pokémon. The ex2 fallback used to skip the base damage.
 	_attack_dispatch["dark mind"] = func(atk, a, d, opp):
 		var dm_text = atk.get("text","").to_lower()
 		var b = parse_attack_base_damage(atk)
@@ -32079,7 +30750,7 @@ func _register_ex16_attacks() -> void:
 	_attack_dispatch["grudge"]           = func(atk, a, d, opp): var dmg=await execute_ex16_grudge(a, d, opp); await _attack_finish(true, dmg, atk, a.metadata.get("types",["Colorless"]), opp)
 	_attack_dispatch["hydro wave"]       = func(atk, a, d, opp): await execute_ex16_hydro_wave(a, d, opp); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
 	# "Mysterious Light" also exists on a gym1 card (coin → Asleep, no damage); only ex16 Dusclops uses the
-	# Phoebe's Stadium confuse variant. Non-ex16 cards fall through to the GENERIC effect resolver.
+	# Phoebe's Stadium confuse variant.
 	_attack_dispatch["mysterious light"] = func(atk, a, d, opp):
 		if a.uid.begins_with("ex16-"):
 			var b=parse_attack_base_damage(atk); await execute_ex16_mysterious_light(a, d, opp, b); await _attack_finish(true, b, atk, a.metadata.get("types",["Colorless"]), opp)
@@ -32094,7 +30765,7 @@ func _register_ex16_attacks() -> void:
 # -- ex16 executors --
 
 # MACH CLAW (Armaldo ex16-3): base damage; this attack's damage isn't affected by Resistance (Weakness
-# and everything else still applies). Implemented by temporarily clearing the defender's Resistance.
+# and everything else still applies).
 func execute_ex16_mach_claw(attacker: card_object, defender: card_object, is_opponent: bool, base_damage: int) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -32124,8 +30795,8 @@ func execute_ex16_mix_up(attacker: card_object, defender: card_object, is_oppone
 		var top = opp_deck.pop_front()
 		top.current_location = "discard"
 		opp_discard.append(top)
-		await main.card_ops.fly_card(top, "deck", "discard", not (is_opponent), -1, {})   # AUDIT 2026-11-17: flight
-		main.update_deck_icon(not is_opponent)   # OLD ISSUE 340: refreshed the attacker's deck icon
+		await main.card_ops.fly_card(top, "deck", "discard", not (is_opponent), -1, {})
+		main.update_deck_icon(not is_opponent)
 		main.update_discard_pile_display(not is_opponent)
 		await main.show_message("MIX-UP! OPPONENT DISCARDED THE TOP CARD OF THEIR DECK!")
 	else:
@@ -32207,8 +30878,8 @@ func execute_ex16_grudge(attacker: card_object, defender: card_object, is_oppone
 	await main.check_all_knockouts()
 	return dmg
 
-# HYDRO WAVE (Salamence ex ex16-96): discard all Water Energy attached to Salamence ex; this attack
-# does 30 damage to each of your opponent's Benched Pokemon (no Weakness/Resistance). No Active damage.
+# HYDRO WAVE (Salamence ex ex16-96): discard all Water Energy attached to Salamence ex; this attack does
+# 30 damage to each of your opponent's Benched Pokemon (no Weakness/Resistance).
 func execute_ex16_hydro_wave(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -32217,7 +30888,6 @@ func execute_ex16_hydro_wave(attacker: card_object, defender: card_object, is_op
 		if "Water" in main.get_energy_provided_by_card(e):
 			to_discard.append(e)
 	for e in to_discard:
-		# OLD ISSUE 340: send_to_discard never detached the card — it stayed attached AND sat in the discard pile.
 		main.card_ops.discard_energy_from_pokemon(e, is_opponent)
 	main.display_active_pokemon_energies(is_opponent)
 	await main.show_message("HYDRO WAVE! DISCARDED " + str(to_discard.size()) + " WATER ENERGY!")
@@ -32244,9 +30914,7 @@ func execute_ex16_mysterious_light(attacker: card_object, defender: card_object,
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 
-# ROCK BLAST (Armaldo ex16-3): discard up to 5 Fighting Energy attached to Armaldo. For each Energy
-# discarded, choose an opponent's Pokemon in play (you may choose the same one more than once) and do
-# 20 damage to it. This damage isn't affected by Weakness or Resistance.
+# ROCK BLAST (Armaldo ex16-3): discard up to 5 Fighting Energy attached to Armaldo.
 func execute_ex16_rock_blast(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
@@ -32270,7 +30938,6 @@ func execute_ex16_rock_blast(attacker: card_object, defender: card_object, is_op
 		if main._should_bail(): return
 		discard_n = rb_player_picks.size()
 	else:
-		# OLD ISSUE 340: the CPU always dumped every Fighting Energy (up to 5) and spread the hits by lowest HP.
 		# Now: the fewest Energy that Knock Out its best reachable target (then it focuses that target); with no
 		# KO in reach it fires everything.
 		var rb_pool = _ex3_opp_snipe_pool(is_opponent, false)
@@ -32292,7 +30959,7 @@ func execute_ex16_rock_blast(attacker: card_object, defender: card_object, is_op
 	for i in range(discard_n):
 		var rb_e: card_object = rb_order[i] if is_opponent else rb_player_picks[i]
 		fighting.erase(rb_e)
-		main.card_ops.discard_energy_from_pokemon(rb_e, is_opponent)   # OLD ISSUE 340: was send_to_discard (never detached)
+		main.card_ops.discard_energy_from_pokemon(rb_e, is_opponent)
 	main.display_active_pokemon_energies(is_opponent)
 	await main.show_message("ROCK BLAST! DISCARDED " + str(discard_n) + " FIGHTING ENERGY!")
 	if main._should_bail(): return
@@ -32332,7 +30999,7 @@ func execute_ex16_volcanic_flame(attacker: card_object, defender: card_object, i
 		var c: card_object = deck.pop_front()
 		c.current_location = "discard"
 		discard.append(c)
-		await main.card_ops.fly_card(c, "deck", "discard", is_opponent, -1, {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(c, "deck", "discard", is_opponent, -1, {})
 		milled += 1
 	main.update_deck_icon(is_opponent)
 	main.update_discard_pile_display(is_opponent)
@@ -32340,16 +31007,14 @@ func execute_ex16_volcanic_flame(attacker: card_object, defender: card_object, i
 	if main._should_bail(): return
 
 # SKILL HACK (Shiftry ex ex16-97): look at your opponent's hand, choose a Basic Pokemon or Evolution
-# card there, choose 1 of that Pokemon's attacks, and perform it (ignoring its Energy cost). Shiftry ex
-# stays Darkness type. Self-finishing (execute_copied_attack fires _attack_finish once internally).
+# card there, choose 1 of that Pokemon's attacks, and perform it (ignoring its Energy cost).
 func execute_ex16_skill_hack(attacker: card_object, defender: card_object, is_opponent: bool, source_attack: Dictionary) -> void:
 	if await handle_attack_confusion(attacker, is_opponent):
 		await _attack_finish(false, 0, source_attack, attacker.metadata.get("types",["Colorless"]), is_opponent); return
 	if await handle_attack_blind(attacker, is_opponent):
 		await _attack_finish(false, 0, source_attack, attacker.metadata.get("types",["Colorless"]), is_opponent); return
 	var opp_hand = main.player_hand if is_opponent else main.opponent_hand
-	# OLD ISSUE 367: "Look at your opponent's hand and choose a Basic Pokémon or Evolution card" — the hand was never shown
-	# (only a flattened list of attacks). The player sees the hand, picks the card, then picks 1 of its attacks.
+	# The player sees the hand, picks the card, then picks 1 of its attacks.
 	await _reveal_opp_hand(is_opponent, "SKILL HACK")
 	if main._should_bail(): return
 	if not is_opponent:
@@ -32372,7 +31037,7 @@ func execute_ex16_skill_hack(attacker: card_object, defender: card_object, is_op
 		if main._should_bail(): return
 		await _attack_finish(false, 0, source_attack, attacker.metadata.get("types",["Colorless"]), is_opponent)
 		return
-	var chosen = await choose_attack_from_pool(pool, is_opponent, _r4_copy_rank(attacker, defender, false))   # OLD ISSUE 331: CPU ranked by printed damage only
+	var chosen = await choose_attack_from_pool(pool, is_opponent, _r4_copy_rank(attacker, defender, false))
 	if main._should_bail(): return
 	if chosen.is_empty():
 		await _attack_finish(false, 0, source_attack, attacker.metadata.get("types",["Colorless"]), is_opponent)
@@ -32390,14 +31055,8 @@ func _ex16_choose_count(options: Array, _header: String) -> int:
 	if picked.is_empty(): return int(options[options.size() - 1])
 	return int(picked.get("name", options[0]))
 
-# ════════════════════════════════════════════════════════════════════════════════════════════════
-# POP SERIES (pop1–pop5) ATTACKS — registered LAST so pop collision-overrides win. Single-battle today,
-# written through card_ops.get_active/defending/all_pokemon_in_play so a future Double Battle mode scales.
-# Almost the whole series resolves via the GENERIC parser or existing dispatch (Whirlwind/Roar/Spark/
-# Feint Attack/Amnesia/Sonicboom/Smash Turn/Crystal Laser/Negative Ion/Sniff Out/Heavy Metal/Copy/
-# Psychic Boom/Psychic Shield/Wide Solarbeam/Extra Draw…).
-# Only the entries below are pop-specific new code or reprint-collision overrides.
-# ════════════════════════════════════════════════════════════════════════════════════════════════
+# ════════════════════════════════════════════════════════════════════════════════════════════════ POP
+# SERIES (pop1–pop5) ATTACKS — registered LAST so pop collision-overrides win.
 func _register_pop_attacks() -> void:
 	# pop1-16 Armaldo ex Twin-blade: 30 damage to each Defending Pokemon (1 in single battles).
 	_attack_dispatch["twin-blade"]       = func(atk, a, d, opp): await execute_pop_twin_blade(a, d, opp); await _attack_finish(true, 30, atk, a.metadata.get("types",["Colorless"]), opp)
@@ -32412,7 +31071,7 @@ func _register_pop_attacks() -> void:
 	_attack_dispatch["hard plant"]       = func(atk, a, d, opp): var b=parse_attack_base_damage(atk); await execute_pop_hard_plant(a, d, opp, b); await _attack_finish(true, b, atk, a.metadata.get("types",["Colorless"]), opp)
 	# pop3-4/pop3-5 Cheer Up: draw 1 (2 if the named partner Minun/Plusle is in play).
 	_attack_dispatch["cheer up"]         = func(atk, a, d, opp): await execute_pop_cheer_up(a, opp, atk); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
-	# pop3-16 Pichu Bros. Bustle: 20x (flip 2); if either coin is heads, the Defending Pokemon is Confused.
+	# pop3-16 Pichu Bros.
 	_attack_dispatch["bustle"]           = func(atk, a, d, opp): var dmg=await execute_pop_bustle(a, d, opp); await _attack_finish(true, dmg, atk, a.metadata.get("types",["Colorless"]), opp)
 	# pop2-14 Luvdisc Paralyzing Kiss: does nothing unless there are 2 Defending Pokemon (no-op single battle).
 	_attack_dispatch["paralyzing kiss"]  = func(atk, a, d, opp): await execute_pop_noop(a, opp, "PARALYZING KISS"); await _attack_finish(false, 0, atk, a.metadata.get("types",["Colorless"]), opp)
@@ -32457,7 +31116,6 @@ func _register_pop_attacks() -> void:
 	var _pv_pop_wide = _attack_dispatch.get("wide solarbeam")
 	_attack_dispatch["wide solarbeam"] = func(atk, a, d, opp):
 		if a.uid.begins_with("pop"):
-			# AUDIT 2026-11-18 #37: pop2-6 prints 20 in the damage field - 20 to the Defending Pokémon too.
 			var b = parse_attack_base_damage(atk)
 			var per = extract_number_before(atk.get("text", "").to_lower(), "damage to 2")
 			await execute_bench_choose_spread(a, d, opp, b, 2, (per if per > 0 else b), false)
@@ -32515,8 +31173,7 @@ func execute_pop_discard2_basic(attacker: card_object, defender: card_object, is
 		await main.show_message("NOT ENOUGH BASIC ENERGY — ATTACK DID NOTHING!")
 		if main._should_bail(): return
 		return
-	# OLD ISSUE 341: the owner picks WHICH 2 basic Energy go (it always took the first two attached).
-	var cc_picks: Array = await pick_own_energies(attacker, basics, 2, is_opponent, "DISCARD 2 BASIC ENERGY")   # AUDIT 2026-11-17: all picked on ONE screen (was one prompt per card)
+	var cc_picks: Array = await pick_own_energies(attacker, basics, 2, is_opponent, "DISCARD 2 BASIC ENERGY")
 	if main._should_bail(): return
 	for cc_e in cc_picks:
 		basics.erase(cc_e)
@@ -32538,7 +31195,7 @@ func execute_pop_bolt(attacker: card_object, is_opponent: bool, kind: String) ->
 	var target: card_object = pool[0]
 	if pool.size() > 1:
 		if is_opponent:
-			target = main.cpu_ai.cpu_pick_snipe_target(pool, 30)   # OLD ISSUE 341: KO / threat (was lowest HP)
+			target = main.cpu_ai.cpu_pick_snipe_target(pool, 30)
 			if target == null: target = pool[0]
 		else:
 			target = await main.card_ops.choose_card(pool, false, kind.to_upper() + " SNIPE", "Choose an opponent's Pokemon with a Poke-" + kind, "SELECT", true, func(c): return 100.0 - c.current_hp, false)
@@ -32574,12 +31231,12 @@ func execute_pop_cheer_up(attacker: card_object, is_opponent: bool, atk: Diction
 	elif "minun" in text and _pop_has_pokemon_in_play(is_opponent, "Minun"): count = 2
 	await main.card_ops.draw_n(is_opponent, count)
 
-# pop3-16 Pichu Bros. Bustle: 20x the number of heads (flip 2); if either coin is heads, Defender Confused.
+# pop3-16 Pichu Bros.
 func execute_pop_bustle(attacker: card_object, defender: card_object, is_opponent: bool) -> int:
 	if await handle_attack_confusion(attacker, is_opponent): return 0
 	if await handle_attack_blind(attacker, is_opponent): return 0
 	var heads = 0
-	var _flips32550: Array = await main.flip_coins_batch(2, is_opponent)   # ISSUE #510: all coins at once
+	var _flips32550: Array = await main.flip_coins_batch(2, is_opponent)
 	for i in range(2):
 		if _flips32550[i]: heads += 1
 	var dmg = 20 * heads
@@ -32653,7 +31310,6 @@ func execute_pop_extra_draw(attacker: card_object, is_opponent: bool) -> void:
 		return
 	var picks: Array = []
 	if is_opponent:
-		# OLD ISSUE 341: the Energy Mew actually needs (was the first two in deck order).
 		var ed_rem = pool.duplicate()
 		for i in range(min(2, pool.size())):
 			var ed_e = _r3_cpu_needed_energy(ed_rem, attacker)
@@ -32667,7 +31323,7 @@ func execute_pop_extra_draw(attacker: card_object, is_opponent: bool) -> void:
 		deck.erase(e)
 		e.current_location = "attached"
 		attacker.attached_energies.append(e)
-		await main.card_ops.fly_attach(e, "deck", {})   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_attach(e, "deck", {})
 		if main._should_bail(): return
 		main.play_energy_attach_sfx()
 	deck.shuffle()
@@ -32747,12 +31403,9 @@ func _pop_has_pokemon_in_play(is_opponent: bool, name: String) -> bool:
 	return false
 
 ######################################################################################################################################################
-###################################### ROUND-3 AUDIT (neo1-4 / ecard1-3) — fixes registered LAST ####################################################
 ######################################################################################################################################################
-# OLD ISSUE 320/#321/#322: attacks that had no handler at all (the text parser extracted nothing, so they did only
-# their printed damage — or nothing), attacks routed to a later set's same-named handler with different text, and
-# coin/choice rules the generic resolver can't express. Each wrapper is gated on a phrase from the card's own text;
-# any other card with the same attack name falls through to the handler that was there before.
+# Each wrapper is gated on a phrase from the card's own text; any other card with the same attack name falls through
+# to the handler that was there before.
 
 func _r3_wrap(name: String, needle: String, handler: Callable, self_finish: bool = false) -> void:
 	var pv = _attack_dispatch.get(name)
@@ -32791,8 +31444,7 @@ func _r3_cpu_needed_energy(pool: Array, for_pokemon: card_object = null) -> card
 			best = e
 	return best if best != null else (pool[0] if not pool.is_empty() else null)
 
-# "Look at the top N cards of <deck> and put them back in any order". The player orders them; the CPU puts
-# the cards worth most to the deck's owner on top of its own deck, least on top of the player's.
+# "Look at the top N cards of <deck> and put them back in any order".
 func r3_reorder_top(deck_is_opp: bool, n: int, chooser_is_opp: bool, title: String) -> void:
 	var deck = main.opponent_deck if deck_is_opp else main.player_deck
 	var count = min(n, deck.size())
@@ -32813,7 +31465,7 @@ func r3_reorder_top(deck_is_opp: bool, n: int, chooser_is_opp: bool, title: Stri
 	for i in range(ordered.size()):
 		deck[i] = ordered[i]
 
-# "You may flip a coin. If heads, this attack does H damage. If tails, nothing" (no flip = base) — Metal Tail.
+# "You may flip a coin.
 func _r3_optional_flip(a: card_object, d: card_object, opp: bool, base: int, heads_dmg: int, title: String) -> int:
 	var flip := true
 	if opp:
@@ -32848,8 +31500,6 @@ func _register_r3_fixes() -> void:
 	_r3_wrap("burn booster", "if the discarded card is a fire energy card", r3_burn_booster)
 	_r3_wrap("crushing lava", "fire or fighting basic energy card attached to magcargo", r3_crushing_lava)
 	_r3_wrap("spiral punch", "flip a coin until you get tails. this attack does 40 damage plus 20 more damage for each heads", r3_spiral_punch)
-	# OLD ISSUE 370: basep-33 Scizor Metal Pincer (30 + 10 per heads, flip until tails) fell through the generic parser and
-	# always did a flat 30.
 	_r3_wrap("metal pincer", "flip a coin until you get tails", r3_flip_until_tails_plus)
 	_r3_wrap("lightning sphere", "if heads, discard all lightning energy cards attached to raikou", r3_lightning_sphere)
 	_r3_wrap("metal tail", "before doing damage, you may flip a coin", func(atk, a, d, opp): return await _r3_optional_flip(a, d, opp, 40, 80, "METAL TAIL"))
@@ -32900,7 +31550,6 @@ func _register_r3_fixes() -> void:
 	_r3_wrap("kick away", "(do the damage before switching the pokémon.)", r3_kick_away)
 	_r3_wrap("drag off", "if your opponent has no benched pokémon, ignore this effect", r3_drag_off_mandatory)
 	_r3_wrap("drag off", "before doing damage, you may choose 1 of your opponent's benched", r3_drag_off_optional)
-	# AUDIT 2026-11-18 #21: ex7-103 / ex8-104 / ex10-18 word it "you may SWITCH 1 of..." - optional gust, damage either way.
 	_r3_wrap("drag off", "before doing damage, you may switch 1 of your opponent's benched", r3_drag_off_optional)
 	_r3_wrap("telekinesis", "this attack does 20 damage to that pokémon. don't apply weakness and resistance for this attack.", func(atk, a, d, opp): await execute_snipe_no_wr(a, d, opp, 20, false); return 20)
 	_r3_wrap("roar", "flip a coin. if heads and if your opponent has any benched", r3_roar_flip)
@@ -32972,7 +31621,7 @@ func r3_dogpile(atk, a, d, opp) -> int:
 	return dmg
 
 # SUPER EGGSPLOSION (ecard2-12 Exeggutor): discard any number of Energy cards from any of your Pokémon, flip
-# that many coins, 40 × heads. The CPU discards just enough for an expected Knock Out (Bench Energy first).
+# that many coins, 40 × heads.
 func r3_super_eggsplosion(atk, a, d, opp) -> int:
 	if await _r3_stop(a, opp): return 0
 	var sources: Array = []
@@ -33098,7 +31747,7 @@ func r3_spiral_punch(atk, a, d, opp) -> int:
 	await gym1_hit_active(a, d, opp, dmg)
 	return dmg
 
-# OLD ISSUE 370: "Flip a coin until you get tails. This attack does B damage plus P more damage for each heads."
+# This attack does B damage plus P more damage for each heads."
 func r3_flip_until_tails_plus(atk, a, d, opp) -> int:
 	if await _r3_stop(a, opp): return 0
 	var text: String = atk.get("text", "").to_lower()
@@ -33211,7 +31860,7 @@ func r3_shadow_hand(atk, a, d, opp) -> int:
 		picks = await main.card_ops.prompt_select_cards(hand.duplicate(), 0, 2, "SHADOW HAND", "Choose up to 2 cards to discard (draw 1 for each)", "DISCARD")
 		if main._should_bail(): return 30
 	for c in picks:
-		await main.card_ops.send_to_discard(c, opp)   # AUDIT 2026-11-17: it erases + flies from the card's own slot
+		await main.card_ops.send_to_discard(c, opp)
 		if main._should_bail(): return 30
 	main.refresh_hand_display(opp)
 	if picks.size() > 0:
@@ -33421,11 +32070,11 @@ func r3_sudden_growth(atk, a, d, opp) -> int:
 		else:
 			e = sgr_picks.pop_front() if not sgr_picks.is_empty() else null
 		if e == null: break
-		var _atr_33061: Dictionary = main.card_ops.capture_rect_any(e)   # AUDIT 2026-11-17: flight
+		var _atr_33061: Dictionary = main.card_ops.capture_rect_any(e)
 		hand.erase(e)
 		e.current_location = "active" if a.current_location == "active" else "bench"
 		a.attached_energies.append(e)
-		main.card_ops.fly_attach(e, "hand", _atr_33061)   # AUDIT 2026-11-17: flight (queued)
+		main.card_ops.fly_attach(e, "hand", _atr_33061)
 		main.play_energy_attach_sfx()
 		attached += 1
 	main.refresh_hand_display(opp)
@@ -33456,7 +32105,7 @@ func r3_star_back(atk, a, d, opp) -> int:
 	discard.erase(e)
 	e.current_location = "active" if t.current_location == "active" else "bench"
 	t.attached_energies.append(e)
-	main.card_ops.fly_attach(e, "discard", {})   # AUDIT 2026-11-17: flight (queued)
+	main.card_ops.fly_attach(e, "discard", {})
 	main.play_energy_attach_sfx()
 	main.update_discard_pile_display(opp)
 	main.display_active_pokemon_energies(opp)
@@ -33481,7 +32130,7 @@ func r3_warp_hole(atk, a, d, opp) -> int:
 	c.current_location = "deck"
 	(main.opponent_deck if opp else main.player_deck).insert(0, c)
 	main.update_discard_pile_display(opp)
-	await main.card_ops.fly_card(c, "discard", "deck", opp)   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_card(c, "discard", "deck", opp)
 	if main._should_bail(): return 30
 	main.update_deck_icon(opp)
 	await main.show_message("WARP HOLE! A CARD WAS PUT ON TOP OF THE DECK!")
@@ -33553,11 +32202,11 @@ func _r3_hand_to_deck(opp: bool, supertype: String, title: String) -> void:
 		c = await main.card_ops.prompt_select_card(pool, title, "Choose the card your opponent shuffles into the deck", "SELECT", false)
 		if main._should_bail(): return
 	if c == null: c = pool[0]
-	var _fr1: Dictionary = main.card_ops.capture_rect(c, "hand", not (opp))   # AUDIT 2026-11-17: flight
+	var _fr1: Dictionary = main.card_ops.capture_rect(c, "hand", not (opp))
 	hand.erase(c)
 	c.current_location = "deck"
 	deck.append(c)
-	await main.card_ops.fly_card(c, "hand", "deck", not (opp), -1, _fr1)   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_card(c, "hand", "deck", not (opp), -1, _fr1)
 	deck.shuffle()
 	main.refresh_hand_display(not opp)
 	main.update_deck_icon(not opp)
@@ -33580,7 +32229,7 @@ func r3_energy_recycle(atk, a, d, opp) -> int:
 	e.current_location = "deck"
 	var deck = main.opponent_deck if opp else main.player_deck
 	deck.append(e)
-	await main.card_ops.fly_card(e, "discard", "deck", opp, -1, {})   # AUDIT 2026-11-17: flight
+	await main.card_ops.fly_card(e, "discard", "deck", opp, -1, {})
 	deck.shuffle()
 	main.update_discard_pile_display(opp)
 	main.update_deck_icon(opp)
@@ -33668,7 +32317,7 @@ func r3_energy_plant(atk, a, d, opp) -> int:
 	deck.erase(e)
 	e.current_location = "active" if t.current_location == "active" else "bench"
 	t.attached_energies.append(e)
-	main.card_ops.fly_attach(e, "deck", {})   # AUDIT 2026-11-17: flight (queued)
+	main.card_ops.fly_attach(e, "deck", {})
 	main.play_energy_attach_sfx()
 	deck.shuffle()
 	main.update_deck_icon(opp)
@@ -33706,7 +32355,6 @@ func r3_signs_of_evolution(atk, a, d, opp) -> int:
 		await main.show_message("TAILS! SIGNS OF EVOLUTION DID NOTHING!")
 		return 0
 	var nm = a.metadata.get("name","")
-	# ISSUE #432: the shared evolve rule (evolvesFromAlso - Blissey ex from Chansey ex etc.), not a name match.
 	var f = func(c): return c.metadata.get("supertype", "") == "Pokémon" and main.can_evolve_from(c, a)
 	var found = await main.card_ops.search_deck_to_hand(opp, f, "SIGNS OF EVOLUTION: CHOOSE A CARD THAT EVOLVES FROM " + nm.to_upper(), 1)
 	await main.show_message("SIGNS OF EVOLUTION! " + (found[0].metadata.get("name","").to_upper() + " ADDED TO HAND!" if not found.is_empty() else "NOTHING FOUND!"))
@@ -33735,7 +32383,7 @@ func r3_collect_fire_one(atk, a, d, opp) -> int:
 	discard.erase(e)
 	e.current_location = "active" if a.current_location == "active" else "bench"
 	a.attached_energies.append(e)
-	main.card_ops.fly_attach(e, "discard", {})   # AUDIT 2026-11-17: flight (queued)
+	main.card_ops.fly_attach(e, "discard", {})
 	main.play_energy_attach_sfx()
 	main.update_discard_pile_display(opp)
 	main.display_active_pokemon_energies(opp)
@@ -33753,7 +32401,7 @@ func r3_eruption_fire(atk, a, d, opp) -> int:
 		var top = deck.pop_front()
 		top.current_location = "discard"
 		(main.opponent_discard_pile if side else main.player_discard_pile).append(top)
-		await main.card_ops.fly_card(top, "deck", "discard", side)   # AUDIT 2026-11-17: flight
+		await main.card_ops.fly_card(top, "deck", "discard", side)
 		if main._should_bail(): return 0
 		if top.metadata.get("supertype","") == "Energy" and "Fire" in main.get_energy_provided_by_card(top):
 			fire += 1
@@ -33786,10 +32434,10 @@ func r3_aqua_trick(atk, a, d, opp) -> int:
 		t = await main.card_ops.prompt_select_card(bench, "AQUA TRICK", "Move it to which Benched Pokémon?", "SELECT", false)
 		if main._should_bail(): return b
 	if t == null: t = bench[0]
-	var _emr_33544: Dictionary = main.card_ops.capture_rect(e, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+	var _emr_33544: Dictionary = main.card_ops.capture_rect(e, "attached", false)
 	d.attached_energies.erase(e)
 	t.attached_energies.append(e)
-	main.card_ops.fly_attach(e, "attached", _emr_33544)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon) (queued)
+	main.card_ops.fly_attach(e, "attached", _emr_33544)
 	main.play_energy_attach_sfx()
 	main.display_active_pokemon_energies(not opp)
 	main.display_pokemon(not opp)
@@ -33863,20 +32511,14 @@ func r3_metal_reversal(atk, a, d, opp) -> int:
 	return b
 
 ######################################################################################################################################################
-###################################### ROUND-4 AUDIT (ex1-ex16 / pop1-5) — shared helpers + fixes registered LAST #####################################
 ######################################################################################################################################################
-# OLD ISSUE 324+: the ex-era audit. Same rules as round 3 — every wrapper is gated on a phrase from the card's own
-# text so other printings of the same attack name fall through to their previous handler.
+# Same rules as round 3 — every wrapper is gated on a phrase from the card's own text so other printings of the
+# same attack name fall through to their previous handler.
 
-# An Energy attached to `a` (from `pool`) that its owner gives up. The player chooses when there is a real
-# choice; the CPU gives up the one it values least (cpu_own_energy_value).
-# OLD ISSUE 338: Ultra Pump — the CPU pays its 2 cards freely only when both score below this keep value (40 = neutral card).
+# An Energy attached to `a` (from `pool`) that its owner gives up.
 const ULTRA_PUMP_CPU_JUNK_VALUE := 35.0
 
-# OLD ISSUE 368: the OWNER chooses which attached Energy cards an effect discards when the candidates differ (basic vs
-# Rainbow / Multi / Double...). Several effects simply took the first N in attach order. Identical cards (same name)
-# need no prompt; the CPU gives up its least-needed ones.
-## AUDIT 2026-11-17: can each card in `cards` stand for a DIFFERENT type in `types` (Rainbow / Multi count as any)?
+# Several effects simply took the first N in attach order.
 func _types_matchable(cards: Array, types: Array) -> bool:
 	if cards.size() > types.size():
 		return false
@@ -33894,9 +32536,7 @@ func _types_matchable(cards: Array, types: Array) -> bool:
 	return false
 
 
-## AUDIT 2026-11-17: "discard a Fire, a Water and a Lightning Energy" - the player picks all of them on ONE screen
-## (the multi-select rule); a card is only accepted while the picks can still cover different types. As many types
-## as the attached Energy can cover. The CPU takes its usual one-per-type picks.
+## As many types as the attached Energy can cover.
 func pick_energy_per_type(a: card_object, types: Array, opp: bool, title: String) -> Array:
 	var pool: Array = a.attached_energies.filter(func(e):
 		var prov: Array = main.get_energy_provided_by_card(e)
@@ -33934,8 +32574,7 @@ func _any_matchable_subset(pool: Array, types: Array, k: int, start: int = 0, cu
 
 
 func pick_own_energies(a: card_object, pool: Array, n: int, opp: bool, title: String) -> Array:
-	# 2026-11-21: callers build `pool` BEFORE the damage step, and the damage can take Energy off the attacker
-	# (Koga's Muk's Energy Drain). Only what is still attached can be chosen.
+	# Only what is still attached can be chosen.
 	pool = pool.filter(func(e): return e in a.attached_energies)
 	n = mini(n, pool.size())
 	if n <= 0:
@@ -33959,7 +32598,6 @@ func pick_own_energies(a: card_object, pool: Array, n: int, opp: bool, title: St
 			if e not in picks: picks.append(e)
 	return picks
 
-# OLD ISSUE 368: pick 1 card of a kind from a pile (discard / deck) — the player sees the choices when they differ.
 func pick_one_from_pile(pool: Array, opp: bool, title: String, hint: String, search_mode: bool = true) -> card_object:
 	if pool.is_empty():
 		return null
@@ -33987,9 +32625,7 @@ func r4_pick_own_energy(a: card_object, pool: Array, opp: bool, title: String) -
 	var pick = await main.card_ops.prompt_select_card(pool, title, "Choose an Energy card attached to " + a.metadata.get("name", ""), "SELECT", false)
 	return pick if pick != null else pool[0]
 
-# CPU: is an optional "discard <energy> from the attacker for <benefit>" worth it? Yes when the benefit
-# turns a non-KO into a KO, when the attacker is going down anyway, or when the Energy is surplus (no attack
-# of the attacker stops being payable without it) and the benefit is real.
+# CPU: is an optional "discard <energy> from the attacker for <benefit>" worth it?
 func r4_cpu_spend_energy(a: card_object, energy: card_object, gives_ko: bool, benefit: bool = true) -> bool:
 	if energy == null or not benefit:
 		return false
@@ -33999,8 +32635,6 @@ func r4_cpu_spend_energy(a: card_object, energy: card_object, gives_ko: bool, be
 		var th: Dictionary = main.cpu_ai.evaluate_ko_threats()
 		if th.get("cpu_active_guaranteed_ko", false):
 			return true
-		# OLD ISSUE 375 (the user's rule): a LIKELY Knock Out makes this Energy probably lost anyway — spend it on the effect
-		# unless it's the Energy the Pokémon most needs to keep attacking.
 		if th.get("cpu_active_potential_ko", false):
 			return main.cpu_ai.cpu_own_energy_value(a, energy) < 2000.0
 	return main.cpu_ai.cpu_own_energy_value(a, energy) < 1000.0
@@ -34012,7 +32646,7 @@ func r4_would_ko(a: card_object, target: card_object, dmg: int) -> bool:
 	return int(main.calculate_final_damage(dmg, a.get_effective_types(), target, a)["damage"]) >= target.current_hp
 
 # Total Energy PROVIDED by the cards attached to `p` ("the amount of Energy attached"): a Double Colorless
-# counts 2. Card counts (attached_energies.size()) were used everywhere before.
+# counts 2.
 func r4_energy_amount(p: card_object) -> int:
 	if p == null:
 		return 0
@@ -34021,9 +32655,7 @@ func r4_energy_amount(p: card_object) -> int:
 		n += 2 if e.metadata.get("name", "").begins_with("Double ") else 1   # Double Colorless / Double Rainbow
 	return n
 
-# "You MAY switch 1 of your opponent's Benched Pokémon with the Defending Pokémon" (attacker chooses). The player
-# picks or cancels; the CPU pulls a Pokémon up only when it is a better target than the current Defending one
-# (KO with `dmg`, or a stranded/unpowered Pokémon). Returns the Pokémon now Defending.
+# "You MAY switch 1 of your opponent's Benched Pokémon with the Defending Pokémon" (attacker chooses).
 func r4_optional_gust(a: card_object, d: card_object, opp: bool, title: String, dmg: int) -> card_object:
 	var bench = main.player_bench if opp else main.opponent_bench
 	if bench.is_empty() or (d != null and is_protected_from_effects(d)) or active_switch_locked(not opp):
@@ -34041,7 +32673,6 @@ func r4_optional_gust(a: card_object, d: card_object, opp: bool, title: String, 
 	current_defender = nd
 	return nd
 
-# OLD ISSUE 345: the CPU's "may gust" decision, shared by attacks (r4_optional_gust) and Poke-Powers (Dragon Wind...).
 # Returns the Benched Pokemon to drag up, or null to leave the Defender where it is.
 func r4_cpu_gust_choice(a: card_object, d: card_object, bench: Array, dmg: int) -> card_object:
 	var pick = main.cpu_ai.cpu_pick_gust_target(bench, dmg, a)
@@ -34067,8 +32698,7 @@ func r4_best_payable_damage(a: card_object) -> int:
 			best = max(best, parse_attack_base_damage(at))
 	return best
 
-# CPU: switch its attacking Active out after an attack ("you may switch")? Yes when the player's Active can Knock it
-# out next turn, or it is badly hurt / affected by a Special Condition, and a Benched Pokémon makes a better Active.
+# CPU: switch its attacking Active out after an attack ("you may switch")?
 func r4_cpu_wants_self_switch(a: card_object) -> bool:
 	var bench = main.opponent_bench
 	if bench.is_empty() or a == null:
@@ -34095,7 +32725,7 @@ func _r4_player_card_value(c: card_object) -> float:
 	return s
 
 # CPU rank for "copy an attack" effects: expected damage against the current Defending Pokémon (KO first),
-# plus the utility value of no-damage attacks. Printed damage alone ignored coins, conditions and effects.
+# plus the utility value of no-damage attacks.
 func _r4_copy_rank(a: card_object, d: card_object, needs_energy: bool = false) -> Callable:
 	return func(atk: Dictionary) -> float:
 		if needs_energy and main.cpu_ai.get_unmet_energy_count(atk, a) > 0:
@@ -34130,7 +32760,7 @@ func _r4_wrap_if(name: String, pred: Callable, handler: Callable, self_finish: b
 			await execute_generic_copied_attack(atk, a, d, opp, true)
 
 func _register_r4_fixes() -> void:
-	# ── OLD ISSUE 325: ex/pop attacks routed to another set's same-named handler with different numbers/rules ──
+	# ── ex/pop attacks routed to another set's same-named handler with different numbers/rules ──
 	_r3_wrap("gigashock", "does 10 damage to 2 of your opponent's benched", func(atk, a, d, opp): var b = parse_attack_base_damage(atk); await execute_bench_choose_spread(a, d, opp, b, 2, 10, false, false); return b)
 	_r3_wrap("plus energy", "attach a basic energy card from your hand to 1 of your pokémon", func(atk, a, d, opp): await execute_ex1_plus_energy(a, opp); return 0)
 	_r3_wrap("energy catch", "search your discard pile for a basic energy card, show it", func(atk, a, d, opp): await execute_ecard1_energy_catch(a, opp, false); return 0)
@@ -34171,7 +32801,7 @@ func _register_r4_fixes() -> void:
 		if main._should_bail(): return b
 		await _ex10_search_deck_energy_attach(a, opp, "Lightning")
 		return b)
-	# ── OLD ISSUE 342: generic-parser gaps (texts the parser read nothing — or the wrong thing — from) ──
+	# ── generic-parser gaps (texts the parser read nothing — or the wrong thing — from) ──
 	_r3_wrap("strike and run", "search your deck for up to 3 basic pokémon", func(atk, a, d, opp):
 		if await _r3_stop(a, opp): return 0
 		await _ex2_search_basics_to_bench(opp, func(c): return main.is_basic_pokemon(c), 3, "STRIKE AND RUN")
@@ -34353,8 +32983,7 @@ func r4_slashing_strike_flip(atk, a, d, opp) -> int:
 		await main.show_message("HEADS! SLASHING STRIKE CAN BE USED AGAIN!")
 	return b
 
-# Search the deck for up to `n` Energy of `etype` and attach them to the attacker. The player picks each one and
-# may stop early; the CPU takes as many as exist (best-ranked first).
+# Search the deck for up to `n` Energy of `etype` and attach them to the attacker.
 func r4_search_energy_to_self(a: card_object, opp: bool, etype: String, n: int, title: String) -> int:
 	if await _r3_stop(a, opp): return 0
 	var deck = main.opponent_deck if opp else main.player_deck
@@ -34369,7 +32998,7 @@ func r4_search_energy_to_self(a: card_object, opp: bool, etype: String, n: int, 
 		if pool.is_empty(): break
 		var e: card_object = pool[0] if opp else (se_picks[i] if i < se_picks.size() else null)
 		if e == null: break
-		await main.card_ops.attach_energy_from_deck_animated(e, a, opp)   # ISSUE #436
+		await main.card_ops.attach_energy_from_deck_animated(e, a, opp)
 		if main._should_bail(): return got
 		got += 1
 	deck.shuffle()
@@ -34422,11 +33051,11 @@ func r4_energy_bomb_optional(atk, a, d, opp) -> int:
 			dest = await main.card_ops.prompt_select_card(bench, "ENERGY BOMB: MOVE " + e.metadata.get("name", "ENERGY").to_upper(), "Choose a Benched Pokémon for this Energy card", "ATTACH", false)
 			if main._should_bail(): return b
 			if dest == null: dest = bench[0]
-		var _emr_34119: Dictionary = main.card_ops.capture_rect(e, "attached", false)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon)
+		var _emr_34119: Dictionary = main.card_ops.capture_rect(e, "attached", false)
 		a.attached_energies.erase(e)
 		e.current_location = "bench"
 		dest.attached_energies.append(e)
-		main.card_ops.fly_attach(e, "attached", _emr_34119)   # AUDIT 2026-11-17: flight (Energy moves between Pokemon) (queued)
+		main.card_ops.fly_attach(e, "attached", _emr_34119)
 		main.play_energy_attach_sfx()
 	main.display_active_pokemon_energies(opp)
 	main.display_pokemon(opp)
@@ -34500,7 +33129,7 @@ func r4_sweet_scent_own(atk, a, d, opp) -> int:
 # FLAMES OF RAGE (ex13-50 Primeape δ): discard 2 Energy (any), then B + per x damage counters on itself.
 func r4_flames_of_rage_any(atk, a, d, opp) -> int:
 	if await _r3_stop(a, opp): return 0
-	var fr_picks: Array = await pick_own_energies(a, a.attached_energies.duplicate(), 2, opp, "FLAMES OF RAGE: DISCARD 2 ENERGY")   # AUDIT 2026-11-17: all picked on ONE screen (was one prompt per card)
+	var fr_picks: Array = await pick_own_energies(a, a.attached_energies.duplicate(), 2, opp, "FLAMES OF RAGE: DISCARD 2 ENERGY")
 	if main._should_bail(): return 0
 	for e in fr_picks:
 		main.card_ops.discard_energy_from_pokemon(e, opp)
@@ -34544,11 +33173,11 @@ func r4_self_charge(atk, a, d, opp) -> int:
 	var e = await main.card_ops.choose_card(pool, opp, "SELF CHARGE", "Choose an Energy to attach", "ATTACH", false, func(c): return main.cpu_ai.cpu_rank_benefit_recipient(a, "energy", c))
 	if main._should_bail(): return 0
 	if e == null: e = pool[0]
-	var _atr_34111: Dictionary = main.card_ops.capture_rect_any(e)   # AUDIT 2026-11-17: flight
+	var _atr_34111: Dictionary = main.card_ops.capture_rect_any(e)
 	hand.erase(e)
 	e.current_location = "attached"
 	a.attached_energies.append(e)
-	main.card_ops.fly_attach(e, "hand", _atr_34111)   # AUDIT 2026-11-17: flight (queued)
+	main.card_ops.fly_attach(e, "hand", _atr_34111)
 	main.play_energy_attach_sfx()
 	main.refresh_hand_display(opp)
 	main.display_active_pokemon_energies(opp)

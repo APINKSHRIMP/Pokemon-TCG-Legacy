@@ -7,22 +7,16 @@ extends RefCounted
 # One place where every shop screen gets its money furniture, so the five of them
 # (Coin, Cosmetic, Holo Rare, Pack Purchase, Bulk Sell) cannot drift apart again.
 #
-# WHAT IT REPLACES. Each shop used to hand-place four Labels at font size 61 — the
-# same size as the screen's H1 — in an 850 x 146 block bottom-right:
+# WHAT IT REPLACES.
 #
 #       Your money:   1250
 #       Sleeve cost:   400
 #
 # The words were most of the pixels and none of the information, and the block
-# reserved a 190px band across the bottom that the item grid could never use. Both
-# rows are gone. Cash lives in a pill on the header border; the price lives ON the
-# thing it is the price of.
+# reserved a 190px band across the bottom that the item grid could never use.
 #
 # EVERYTHING HERE IS DRAWN WITH Rounded_Message_Panel.gdshader — the same shader the
 # overworld message box draws its chip row with (Dynamic_Message_Box._build_chip).
-# That is deliberate: the cash pill the player is looking at while the shopkeeper
-# talks is the same object that greets them inside the shop. If you restyle chips
-# there, restyle them here too.
 #
 # THE FOUR PILL STATES
 #   AFFORDABLE   green   "$50"      player can buy it
@@ -30,47 +24,28 @@ extends RefCounted
 #   OWNED        grey    "OWNED"    already in the collection
 #   DISCOUNTED   gold    "$50"      sale price actually charged
 #
-# `old_price` is ORTHOGONAL to the state. Pass a non-zero one and a smaller grey pill
-# with a red line through the old figure stacks directly above the main pill,
-# whatever colour that main pill is. So a discounted pack the player cannot afford
-# shows RED over the struck-out grey — the affordability signal is never traded away
-# for the sale colour.
+# `old_price` is ORTHOGONAL to the state.
 #
-# SIZING. Pills scale off the cell's SHORT edge rather than being fixed, because the
-# items differ enormously: a coin is 200x200 and numerous, a booster pack is nearly
-# 400 wide. Font size, padding, corner radius and the stack gap are all ratios of the
-# resulting pill height, so one number (PILL_HEIGHT_RATIO) moves the whole thing.
+# SIZING.
 #
-# PILLS ARE NOT CHILDREN OF THE ITEMS. They live on one flat layer per shop
-# (add_pill_layer), so the selection tween can scale an item without dragging its price
-# around with it, and so a pill outranks the sparkle emitters in draw order. See
-# add_pill_layer for the full reasoning and the resting-state rule add_price_pill needs.
+# PILLS ARE NOT CHILDREN OF THE ITEMS.
 # ============================================================
 
 
 const SHADER_PATH := "res://Scripts/Shaders/Rounded_Message_Panel.gdshader"
-## The UI face. Read through UITheme so the pills match every other chip.
+## The UI face.
 ##
-## NOTE THIS FORKS FROM THE OVERWORLD MESSAGE BOX. The pills and DynamicMessageBox's
-## chip row used to be deliberately identical — same shader, same font, same palette — so
-## the cash chip a shopkeeper shows you is the object you then see inside the shop. The UI
-## overhaul kept the OVERWORLD box on its per-NPC colours (each speaker carries its own
-## `message_colour`) while the shops moved to the theme, so the two now differ on purpose.
-## Restyling one no longer obliges you to restyle the other.
+## NOTE THIS FORKS FROM THE OVERWORLD MESSAGE BOX.
 static func _font_path() -> String:
 	return UITheme.FONT_UI_BOLD
 const CASH_ICON   := "res://Image_Assets/Icons/Reward_Icons/pokedollar_icon.png"
 const FISH_COIN_ICON := "res://Image_Assets/Icons/Reward_Icons/FishCoin.png"
 ## The SECOND currency's icon (the chip left of the cash one, and the lower price pill).
-## Fish Coins by default; a League Points shop sets League.ICON_PATH for its lifetime and
-## puts it back on exit (Cosmetic_Shop_Script). Every "fish" name below means "the second
-## currency, whichever it is".
 static var token_icon: String = FISH_COIN_ICON
 
 const SCREEN_W : float = 1920.0
 
-## Pill states. `old_price` is passed separately and stacks a struck-out pill above
-## the main one regardless of which of these is in play.
+## Pill states.
 enum { AFFORDABLE, UNAFFORDABLE, OWNED, DISCOUNTED }
 
 
@@ -90,8 +65,8 @@ const WALLET_Z          : int   = 1000    # above the header label (999) and bor
 const WALLET_COL_L      := Color(1.0, 1.0, 1.0, 0.14)
 const WALLET_COL_R      := Color(1.0, 1.0, 1.0, 0.18)
 const WALLET_TEXT_COL   := Color(1, 1, 1, 1)
-## Seconds the figure takes to count from the old balance to the new one after a
-## purchase. 0.0 snaps instantly. Slowed 25% from 0.45 so the decrement is easier to watch.
+## Seconds the figure takes to count from the old balance to the new one after a purchase.
+## 0.0 snaps instantly.
 const WALLET_COUNT_TIME : float = 0.56
 ## Gap between the cash chip and a second chip (the Fish Shop's Fish Coins) to its left.
 const WALLET_PAIR_GAP   : float = 14.0
@@ -99,8 +74,7 @@ const WALLET_PAIR_GAP   : float = 14.0
 
 # ─── TWEAKABLE: item price pills ─────────────────────────────────────────────
 
-## Pill height as a fraction of the cell's SHORT edge, then clamped. This is the one
-## number to reach for if pills feel too big or too small across the board.
+## Pill height as a fraction of the cell's SHORT edge, then clamped.
 const PILL_HEIGHT_RATIO : float = 0.17
 const PILL_MIN_H        : float = 28.0
 const PILL_MAX_H        : float = 60.0
@@ -119,26 +93,19 @@ const PLUS_FONT_SCALE   : float = 1.25
 const PLUS_GAP_RATIO    : float = 0.12
 const PLUS_COL          := Color(1, 1, 1, 1)
 
-## TWEAKABLE — the rod / permit name over the art (add_name_label). Font is the pill
-## text size times NAME_FONT_SCALE; NAME_GAP is the space above the pills.
+## Font is the pill text size times NAME_FONT_SCALE; NAME_GAP is the space above the
+## pills.
 const NAME_FONT_SCALE   : float = 0.95
 const NAME_GAP          : float = 6.0
 const NAME_MAX_LINES    : int   = 2
 const NAME_OUTLINE      : int   = 6
 const NAME_OUTLINE_COL  := Color(0, 0, 0, 0.85)
 
-## How far the pill breaks out of the cell it belongs to. X is a fraction of the pill's
-## WIDTH past the cell's right edge; Y a fraction of its HEIGHT below the cell's bottom.
-## Both small on purpose — the pill should read as sitting ON the item, not beside it.
+## How far the pill breaks out of the cell it belongs to.
 const PILL_OVERHANG_X   : float = 0.25
 const PILL_OVERHANG_Y   : float = 0.15
 
-## z_index of the whole pill layer. Must clear every sparkle emitter in the shops, which is
-## what sets the floor: the Coin Shop's selection sparkle sits at 50 and the Holo Rare
-## shop's at 5. The stack the player sees, back to front, is
-##     item  <  glitter  <  price pill
-## Kept below the screen borders (200) and the wallet chip (1000), neither of which the
-## pills ever reach.
+## z_index of the whole pill layer.
 const PILL_LAYER_Z      : int = 60
 
 const PILL_TEXT_COL     := Color(1, 1, 1, 1)
@@ -148,16 +115,14 @@ const PILL_SHADOW_OFF   : int = 2
 ## horizontal gradient the message box gives its chips.
 const PILL_GRADIENT_LIFT : float = 0.10
 
-## The four pill states, from the theme. Affordability must never lose to the sale
-## colour — see add_price_pill, where `old_price` stacks a struck-out pill ABOVE whatever
-## colour the main one is.
+## The four pill states, from the theme.
 static func _col_affordable() -> Color:   return UITheme.col("good")
 static func _col_unaffordable() -> Color: return UITheme.col("danger")
 static func _col_owned() -> Color:        return UITheme.col("field_mute").darkened(0.45)
 static func _col_discount() -> Color:     return UITheme.col("warn")
 static func _col_old_price() -> Color:    return UITheme.col("field_mute").darkened(0.45)
 
-## The line through the old price. Thickness is a ratio of the "was" pill's height.
+## The line through the old price.
 static func _strike_col() -> Color: return UITheme.col("danger")
 const STRIKE_THICK_RATIO  : float = 0.11
 const STRIKE_OVERHANG     : float = 5.0
@@ -170,7 +135,6 @@ const PILL_LAYER_NAME := "ShopChromePills"
 # ============================================================
 
 ## Adds the cash pill to `parent` (normally the shop's root Control) and returns it.
-## Call set_wallet_cash() on the returned node whenever the balance moves.
 ##
 ## `icon_path` / `prefix` make the same chip show another currency; see
 ## add_fish_coin_chip(), the only other caller.
@@ -194,8 +158,7 @@ static func add_wallet_chip(parent: Node, cash: int, icon_path: String = CASH_IC
 	icon.mouse_filter   = Control.MOUSE_FILTER_IGNORE
 	if ResourceLoader.exists(icon_path):
 		icon.texture = load(icon_path)
-	# The Fish Coin art is 170 px drawn at 42: nearest filtering would shred it. The
-	# pokédollar is pixel art at roughly its drawn size and keeps nearest.
+	# The Fish Coin art is 170 px drawn at 42: nearest filtering would shred it.
 	if icon_path != CASH_ICON:
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	holder.add_child(icon)
@@ -212,8 +175,7 @@ static func add_wallet_chip(parent: Node, cash: int, icon_path: String = CASH_IC
 
 
 ## The Fish Shop's second chip: Fish Coins, sat immediately LEFT of `wallet` (the cash
-## chip) and kept there as the cash figure grows and shrinks. Update it with
-## set_wallet_cash() like any wallet chip.
+## chip) and kept there as the cash figure grows and shrinks.
 static func add_fish_coin_chip(parent: Node, fish_coins: int, wallet: Control) -> Control:
 	var chip := add_wallet_chip(parent, fish_coins, token_icon, "")
 	if wallet != null and is_instance_valid(wallet):
@@ -223,15 +185,10 @@ static func add_fish_coin_chip(parent: Node, fish_coins: int, wallet: Control) -
 	return chip
 
 
-## ISSUE #209: THE CHIP'S OWN RECT IS EMPTY - ASK FOR THE PILL'S.
 ##
-## add_wallet_chip returns a bare holder Control that is never sized or
-## positioned: the pill, the icon and the figure are children placed at absolute
-## coordinates inside it, so the holder's rect stays (0,0) 0x0 forever. Anything
-## that called get_global_rect() on the chip - the bulk-sell payout label did, for
-## three retests - got an empty rect, failed its own sanity check and silently
-## fell back to a hardcoded number, which is exactly why moving the label "did
-## nothing" every time. This returns the rect that is actually on screen.
+## add_wallet_chip returns a bare holder Control that is never sized or positioned:
+## the pill, the icon and the figure are children placed at absolute coordinates
+## inside it, so the holder's rect stays (0,0) 0x0 forever.
 ##
 ## Returns an empty Rect2 if the pill has not been laid out yet.
 static func wallet_pill_rect(chip: Control) -> Rect2:
@@ -243,8 +200,7 @@ static func wallet_pill_rect(chip: Control) -> Rect2:
 	return Rect2(pill.global_position, pill.size)
 
 
-## Updates the pill. With `animate` the figure counts up (or down) to the new balance
-## over WALLET_COUNT_TIME rather than jumping, so a purchase reads as money leaving.
+## Updates the pill.
 static func set_wallet_cash(chip: Control, cash: int, animate: bool = true) -> void:
 	if chip == null or not is_instance_valid(chip):
 		return
@@ -321,7 +277,7 @@ static func _layout_wallet(chip: Control, cash: int) -> void:
 ##      pill nested inside a cell can only reach z 3-ish, so the glitter drew over it.
 ##
 ## Size is irrelevant: children of a Control draw outside its rect unless it clips, and
-## nothing here clips. Add it once in _ready() and keep the reference.
+## nothing here clips.
 static func add_pill_layer(parent: Node) -> Control:
 	var layer := Control.new()
 	layer.name         = PILL_LAYER_NAME
@@ -332,8 +288,7 @@ static func add_pill_layer(parent: Node) -> Control:
 	return layer
 
 
-## Drops every pill on the layer. The shops rebuild the whole set at once, so this plus a
-## loop of add_price_pill() is the entire refresh.
+## Drops every pill on the layer.
 static func clear_pills(layer: Control) -> void:
 	if layer == null or not is_instance_valid(layer):
 		return
@@ -344,24 +299,16 @@ static func clear_pills(layer: Control) -> void:
 
 ## Draws one price pill anchored to the bottom-right of `anchor`.
 ##
-## `anchor` is the box the pill hangs off, in GLOBAL screen coordinates. Pass the box the
-## ART actually paints, not the control's rect: an aspect-fitted TextureRect is letterboxed
-## inside its control, and anchoring to the control would float the pill out in the margin.
+## `anchor` is the box the pill hangs off, in GLOBAL screen coordinates.
 ##
-## CALL THIS ONLY WHILE THE ITEM IS AT REST (scale 1). The anchor is read from the item's
-## live global rect, so refreshing mid-pulse would bake the pulsed position in. Every shop's
-## _refresh_pills() runs after selection has been cleared, which guarantees it.
+## CALL THIS ONLY WHILE THE ITEM IS AT REST (scale 1).
 ##
 ## `old_price` > 0 stacks a smaller grey pill with a red line through it directly
-## above the main pill. It is independent of `state`, so an unaffordable sale item
-## still shows red on top of the struck-out original.
+## above the main pill.
 ##
 ## `fish_price` > 0 (the Fish Shop) draws TWO identical pills stacked on the item: "$500"
 ## on top in `state`'s colour, the Fish Coin icon and "250" underneath in `fish_state`'s,
-## with a white "+" to the left of the lower one. Each pill is coloured by its OWN
-## currency, so enough cash but too few Fish Coins reads green over red. OWNED ignores
-## all of it. With `old_price` / `old_fish_price` the struck-out full price stacks above
-## the pair as one smaller pill, the same way a cash sale does.
+## with a white "+" to the left of the lower one.
 static func add_price_pill(layer: Control, anchor: Rect2, state: int,
 						   price: int, old_price: int = 0, fish_price: int = 0,
 						   old_fish_price: int = 0, fish_state: int = -1) -> float:
@@ -372,8 +319,7 @@ static func add_price_pill(layer: Control, anchor: Rect2, state: int,
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(holder)
 
-	# Global -> layer-local. The layer is unscaled and normally sits at the origin, but going
-	# through the transform keeps this honest if a shop ever parents it somewhere else.
+	# Global -> layer-local.
 	var origin : Vector2 = layer.get_global_transform().affine_inverse() * anchor.position
 	var cell_origin : Vector2 = origin
 	var cell_size   : Vector2 = anchor.size
@@ -402,7 +348,7 @@ static func add_price_pill(layer: Control, anchor: Rect2, state: int,
 	# ── Main pill. Right edge overhangs the cell; bottom edge dips just below it.
 	if fish_price > 0 and state != OWNED and price <= 0:
 		# Second currency ONLY (a League Points shop: no cash price), so one icon pill, no
-		# "$0 +" above it. Struck-out sale prices are not drawn for this case.
+		# "$0 +" above it.
 		var only_st : int    = fish_state if fish_state >= 0 else state
 		var only_tx : String = str(fish_price)
 		var only_ih : float  = h * PILL_ICON_RATIO
@@ -494,9 +440,8 @@ static func _holder_top(holder: Control) -> float:
 # ITEM NAME LABEL (rods and permits)
 # ============================================================
 
-## The item's name over its art, centred on the item, its last line sitting NAME_GAP
-## above `bottom_y` (the top of the price pills, from add_price_pill). Wraps to the item's
-## width. Lives on the pill layer, so it stays put while the item pulses.
+## The item's name over its art, centred on the item, its last line sitting NAME_GAP above
+## `bottom_y` (the top of the price pills, from add_price_pill).
 static func add_name_label(layer: Control, anchor: Rect2, bottom_y: float, text: String) -> void:
 	if layer == null or not is_instance_valid(layer) or text == "":
 		return
@@ -520,7 +465,7 @@ static func add_name_label(layer: Control, anchor: Rect2, bottom_y: float, text:
 
 ## The gap that spreads `cols` items `cell_w` wide evenly across `width`: the same space
 ## between neighbours as between the outer items and the screen edges. Never below
-## `min_gap`. Shops use it for both the column gap and (via spread_left) the margin.
+## `min_gap`.
 static func spread_gap(width: float, cols: int, cell_w: float, min_gap: float) -> float:
 	if cols <= 0:
 		return min_gap
@@ -570,8 +515,7 @@ static func _add_icon_pill_row(holder: Control, pos: Vector2, size: Vector2, col
 	holder.add_child(label)
 
 
-## A two-currency pill: "$500  [fish coin] 50". One rect, two labels and the icon, laid
-## left to right with `pad` at each end and `gap` either side of the icon.
+## A two-currency pill: "$500  [fish coin] 50".
 static func _add_dual_pill_row(holder: Control, pos: Vector2, size: Vector2, col: Color,
 							   cash_text: String, fish_text: String, font_size: int,
 							   pad: float, gap: float, icon_h: float) -> void:
@@ -616,8 +560,7 @@ static func _fish_icon_width(icon_h: float) -> float:
 
 
 ## One pill: the rounded rect, its centred label, and — when `strike` — a red bar across
-## the digits. The bar is sized to the TEXT, not the pill, so it crosses the number
-## rather than running the full width of the padding.
+## the digits.
 static func _add_pill_row(holder: Control, pos: Vector2, size: Vector2, col: Color,
 						  text: String, font_size: int, strike: bool) -> void:
 	var pill := _make_pill(size, col, col.lerp(Color.WHITE, PILL_GRADIENT_LIFT))
@@ -649,7 +592,7 @@ static func _add_pill_row(holder: Control, pos: Vector2, size: Vector2, col: Col
 
 ## A pill is Rounded_Message_Panel.gdshader with its edge falloff pushed past the far
 ## edge, so the whole rect stays solid colour — exactly how the message box builds a
-## chip. Every rect needs its OWN ShaderMaterial: the uniforms are per-rect.
+## chip.
 static func _make_pill(size: Vector2, col_l: Color, col_r: Color) -> ColorRect:
 	var rect := ColorRect.new()
 	var mat  := ShaderMaterial.new()

@@ -1,7 +1,6 @@
 extends Node
 
 # ============================================================
-# ATTACK VFX — a Gen 9 Move Animation Project animation for every attack (2026-12-04)
 # ============================================================
 # The animations are the Pokémon Essentials "Gen 9 Move Animation Project" pack (see credits.xlsx), converted by
 # Scripts/Utilities/attack_anim_import.py into Attack_Animation_Data/Pack_Anims/*.json + Image_Assets/Attack_Anims/
@@ -17,12 +16,8 @@ extends Node
 # play_attack_intent() records the attack as PENDING for its attacker; the first hit by that attacker
 # in the same turn consumes it, so a second hit (both Defending Pokémon, a bench hit...) is a plain lunge.
 #
-# HOW IT PLAYS
-#   The animation moves the attacker and defender itself (its battler cells drive the Card_FX ghosts) and draws
-#   its sprites, backgrounds and foregrounds over the board. At its impact frame the defender REACTS -- a flash
-#   and a lingering tint in the attack's ELEMENT colour and a knock-back / spin / toss / jolt... Weakness and
-#   Resistance double / halve it and keep their green / red flash. DRAMA and SUPER ATTACKS add flashes, shakes
-#   and explosions on top. All times go through GameState.match_time().
+# HOW IT PLAYS The animation moves the attacker and defender itself (its battler cells drive the Card_FX ghosts)
+# and draws its sprites, backgrounds and foregrounds over the board.
 
 
 var main   # Main_Match_Core_Gameplay_Script
@@ -37,7 +32,6 @@ const PREVIEW_DAMAGE := 30        # what the debugger's knock-back pretends a da
 
 
 const PACK_PLAYER := preload("res://Scripts/Main_Match_Gameplay_Scripts/Pack_Anim_Player.gd")
-## 2026-12-05 (user): the OLD Mystery Dungeon animations, for attacks swapped back to them (see OLD / NEW SWAPS below).
 const LEGACY_PLAYER := preload("res://Scripts/Main_Match_Gameplay_Scripts/Legacy_Attack_VFX.gd")
 const SWAPS_FILE := "attack_anim_swaps.json"
 ## An attack the map doesn't know (a new card) plays its type's animation.
@@ -48,11 +42,7 @@ const TYPE_ELEMENT := {"Grass": "grass", "Fire": "fire", "Water": "water", "Ligh
 	"Psychic": "psychic", "Fighting": "fighting", "Darkness": "dark", "Metal": "metal", "Colorless": "normal",
 	"Dragon": "dragon"}
 ## Ground-shaking moves: every other Pokémon in play jolts for QUAKE_TIME while they play.
-## ISSUE #582: pack moves that act on the USER but whose battler motion sits on the target cell ("t") in the pack data
-## (Minimize - Hide / Minimize shrank the DEFENDING Pokemon). Their "t" motion is played on the attacker instead.
 const SELF_T_MOVES := ["MINIMIZE"]
-## ISSUE #597: pack moves whose cells are flagged "behind" in the pack data but must be drawn OVER the cards (Metronome's
-## waving hands went behind Clefairy).
 const FRONT_MOVES := ["METRONOME"]
 const QUAKE_MOVES := ["EARTHQUAKE", "MAGNITUDE", "FISSURE", "BULLDOZE", "PRECIPICEBLADES", "HIGHHORSEPOWER",
 	"STOMPINGTANTRUM", "TECTONICRAGE"]
@@ -72,9 +62,6 @@ const WIGGLE_STEP := 0.05
 const HEAVY_MULT := 1.7
 const MULTI_GAP := 0.13           # seconds between the hits of a multi-hit reaction
 const LIFT_PX := 70.0
-## ISSUE #487: Seismic Toss ("toss" react). TWEAKABLE, base seconds / px. The defender shoots up off the
-## top of the screen spinning (UP), stays gone (HANG), comes spinning back down into its spot (DOWN) and
-## squashes on landing (SETTLE).
 const TOSS_UP := 0.3
 const TOSS_HANG := 1.0
 const TOSS_DOWN := 0.35
@@ -118,11 +105,10 @@ const SFX_TAIL := 0.6             # ...or this long past the end of the animatio
 const SFX_FADE := 0.25            # fade when a clip is cut short
 const SFX_CUT_FADE := 0.05        # fade when the build-up hands over to the hit
 const MAX_VOICES := 16
-# AUDIT 2026-11-18: sound fitted to the animation. TWEAKABLE.
 const SFX_END_TAIL := 0.45        # a move sound still playing this long (real s) after its animation has ended fades out
 const SFX_END_FADE := 0.3         # ...over this long
 const SFX_ALIGN_SLACK := 0.08     # a build-up whose own hit would land this much before the visual impact starts later instead
-const SFX_RUN_GAP := 0.35         # AUDIT 2026-11-19: clip onsets closer than this are one run of hits (Swift's three stars)
+const SFX_RUN_GAP := 0.35
 
 # ── TWEAKABLE: screen ──────────────────────────────────────────────────────────────────
 const DIM_IN := 0.18
@@ -131,16 +117,12 @@ const SCREEN_FLASH_ALPHA := 0.55
 const SCREEN_FLASH_TIME := 0.32
 const SCREEN_SHAKE_TIME := 0.42
 
-# ── DRAMA: big attacks hit harder (2026-11-06, user request) ─────────────────────────────────────
+# ── DRAMA: big attacks hit harder ─────────────────────────────────────
 # Every damaging hit gets a "drama" score 0..1 from its damage and Energy cost (Solar Beam, Fire Blast,
-# Double-Edge... near 1; a 10-damage jab 0). It scales the screen shake, the defender's knockback, and
-# from DRAMA_FLASH_FROM up adds one soft full-screen flash in the attack's colour; from DRAMA_BENCH_FROM
-# the defender's bench rattles too. Weakness adds DRAMA_WEAK_BONUS. TWEAKABLE.
-# Epilepsy-friendly: at most ONE flash per hit, never above DRAMA_FLASH_ALPHA_MAX, always fading out over
-# at least DRAMA_FLASH_TIME, never strobing (multi-hits flash once), colours brightness-capped.
+# Double-Edge... near 1; a 10-damage jab 0).
 const DRAMA_DMG_FLOOR := 30.0       # damage at or under this adds nothing
 const DRAMA_DMG_CEIL := 120.0       # damage at or over this is full drama
-const DRAMA_DMG_WEIGHT := 0.65      # the rest of the score is the Energy cost (1 -> 0, 4+ -> 1)
+const DRAMA_DMG_WEIGHT := 0.65
 const DRAMA_WEAK_BONUS := 0.2
 const DRAMA_SHAKE_FROM := 0.3       # below this no extra shake is added
 const DRAMA_SHAKE_MAX := 10.0       # px of shake added at full drama (recipes with their own shake are scaled instead)
@@ -152,16 +134,11 @@ const DRAMA_FLASH_TIME := 0.45
 const DRAMA_BENCH_FROM := 0.8
 const SCREEN_SHAKE_STEP := 0.03
 
-# ── SUPER ATTACKS (2026-11-17, user request) ──────────────────────────────────────────────────
+# ── SUPER ATTACKS ──────────────────────────────────────────────────
 # Attacks with a printed cost of MEGA_COST+ Energy (5 is the most any card asks: Groudon Star's Ground Slash,
-# Kyogre Star's Sheer Cold, Hyper Beam, Solarbeam...) are escalated on top of their own recipe:
-#   CHARGE-UP before it plays: heavy dim, the attacker swells / shivers / pulses in its colour, particles and
-#     rings stream into it, a building rumble and a charge sound.
-#   The recipe's effects play MEGA_SIZE bigger.
-#   IMPACT: hit-stop, a camera punch-in, ONE strong flash (fades out smoothly - never strobes), a long heavy
-#     shake, shockwave rings, a chain of explosions + debris on the defender, a boom, both sides rattle and the
-#     defender is knocked much further.
-# All TWEAKABLE. Skipped (like every effect) with reduce-motion / instant match speed.
+# Kyogre Star's Sheer Cold, Hyper Beam, Solarbeam...) are escalated on top of their own recipe: CHARGE-UP before
+# it plays: heavy dim, the attacker swells / shivers / pulses in its colour, particles and rings stream into it,
+# a building rumble and a charge sound.
 const MEGA_COST := 5                  # printed Energy cost from which an attack is a super attack
 const MEGA_EXTRA := []                # attack names that count anyway (lower case)
 const MEGA_WINDUP := 1.1              # seconds of charge-up before the attack plays
@@ -197,7 +174,6 @@ const MEGA_BOOM_DB := -3.0
 const MEGA_RUMBLE_DB := -12.0
 
 
-## ISSUE #383: fade used when a multi-hit clip is cut down to its first hit.
 const SFX_ONE_HIT_FADE := 0.04
 
 
@@ -258,7 +234,7 @@ class _Ctx extends RefCounted:
 	var sprites: Array = []
 	var sfx_start: AudioStreamPlayer = null   # the build-up, cut when the impact lands
 	var sfx_plan: Dictionary = {}             # what plays at the impact
-	var sfx_players: Array = []               # AUDIT 2026-11-18: every move sound of this play (faded out after it ends)
+	var sfx_players: Array = []
 
 func _ready() -> void:
 	_layer = Node2D.new()
@@ -285,21 +261,18 @@ func _ready() -> void:
 			if not _by_anim.has(an):
 				_by_anim[an] = []
 			(_by_anim[an] as Array).append(n)
-	_warm_materials()   # ISSUE #524
+	_warm_materials()
 	set_process(false)
 	_setup_legacy()
-	# ISSUE #388: decks that loaded before this node existed.
 	if main.get("_vfx_prewarm_backlog") is Array and not (main._vfx_prewarm_backlog as Array).is_empty():
 		prewarm_uids(main._vfx_prewarm_backlog)
 		main._vfx_prewarm_backlog.clear()
-	print("ATTACK VFX: ", pack.anim_names().size(), " pack animations, ", _map.size(), " attacks")
 
 
 # ============================================================
-# ISSUE #388: PREWARM -- every sheet and sound an attack can play used to load() synchronously the first
-# time it played, mid-animation, which is the stutter. When a deck loads, every attack of every Pokemon in
-# it (plus the Special Condition / heal / power animations) is resolved to its sheet + sound paths, and those
-# load on a background thread ONE request at a time while the match plays.
+# When a deck loads, every attack of every Pokemon in it (plus the Special Condition / heal / power
+# animations) is resolved to its sheet + sound paths, and those load on a background thread ONE request at a
+# time while the match plays.
 # ============================================================
 var _prewarm_queue: Array = []           # [kind, key, path] -- kind "tex" (key = graphic) / "sfx" (key = clip)
 var _prewarm_seen: Dictionary = {}       # path -> true
@@ -365,8 +338,6 @@ func _process(_delta: float) -> void:
 			set_process(false)
 			return
 		_prewarm_current = _prewarm_queue.pop_front()
-		# 2026-11-21: headless runs load on the main thread (SceneCache.threads_ok - the dummy renderer's texture
-		# owner isn't thread-safe), one file per frame.
 		if SceneCache.threads_ok() and ResourceLoader.load_threaded_request(str(_prewarm_current[2])) != OK:
 			_prewarm_current = []
 		if SceneCache.threads_ok():
@@ -390,8 +361,7 @@ func _process(_delta: float) -> void:
 		pack.put_texture(key, res)
 
 
-## ISSUE #524: each blend shader and the particles compiled the first time an effect drew with them - a hitch in
-## the middle of that attack. Draw each once, invisibly, as the match opens.
+## Draw each once, invisibly, as the match opens.
 func _warm_materials() -> void:
 	var warm: Array = pack.warm(_layer)
 	var parts := CPUParticles2D.new()
@@ -405,8 +375,6 @@ func _warm_materials() -> void:
 			if is_instance_valid(n): n.queue_free())
 
 
-## ISSUE #524: an animation nobody's deck had (every attack in the DEL tester, a copied attack) loads its sheets and
-## sounds here, before it starts, so a cold start waits once up front and then runs smoothly.
 func _load_recipe_now(recipe: Dictionary, mega: bool) -> void:
 	var t0 := Time.get_ticks_usec()
 	var names := _anims_of(recipe)
@@ -445,7 +413,7 @@ func _load_json(file: String) -> Dictionary:
 # ENTRY POINTS (main)
 # ============================================================
 
-## The attack has just been declared. Remember it for the hit that follows.
+## The attack has just been declared.
 func set_pending(attacker: card_object, attack: Dictionary) -> void:
 	_pending = {"attacker": attacker, "attack": attack, "turn": main.turn_number, "played": false}
 	_declared = {"name": str(attack.get("name", "")).strip_edges(), "turn": main.turn_number}
@@ -456,9 +424,6 @@ func set_pending(attacker: card_object, attack: Dictionary) -> void:
 			legacy._pending = {}
 
 
-## ISSUE #385: a "flip N coins, X damage times the number of heads" attack tells the pending attack how
-## many heads came up, so the effect and its sound play once per head (3 heads = 3 slashes) instead of
-## the recipe's fixed count.
 func set_pending_hits(attacker: card_object, heads: int) -> void:
 	if _pending.is_empty() or _pending["attacker"] != attacker:
 		return
@@ -467,13 +432,10 @@ func set_pending_hits(attacker: card_object, heads: int) -> void:
 		legacy.set_pending_hits(attacker, heads)
 
 
-## ISSUE #396: true when all of the attack's damage goes to a Pokemon the attacker chooses (map "choose").
 func is_chosen_target_attack(attack: Dictionary) -> bool:
 	return bool(_map.get(str(attack.get("name", "")).strip_edges(), {}).get("choose", false))
 
 
-## ISSUE #385: the recipe with its hit count (reaction, sound repeats and the animation's extra hits) set to
-## the heads actually flipped.
 func _apply_hits(recipe: Dictionary, hits: int) -> Dictionary:
 	if hits <= 0 or recipe.is_empty():
 		return recipe
@@ -495,8 +457,7 @@ func take_pending(attacker: card_object, defender: card_object) -> Dictionary:
 	return p
 
 
-## A non-damaging attack: plays at the "X used Y!" beat. False when there is nothing to play, so the
-## caller falls back to the Card_FX gesture.
+## A non-damaging attack: plays at the "X used Y!" beat.
 func play_intent(attacker: card_object, defender: card_object, attack: Dictionary) -> bool:
 	if not _enabled():
 		return false
@@ -504,7 +465,6 @@ func play_intent(attacker: card_object, defender: card_object, attack: Dictionar
 		if not _pending.is_empty() and _pending["attacker"] == attacker:
 			_pending["played"] = true
 		_last_play = {}
-		print("ATTACK VFX: intent '", attack.get("name", ""), "' -> OLD animation (swapped)")
 		return await legacy.play_intent(attacker, defender, attack)
 	var recipe := recipe_for(attacker, attack)
 	if recipe.is_empty():
@@ -514,12 +474,11 @@ func play_intent(attacker: card_object, defender: card_object, attack: Dictionar
 	if not _pending.is_empty() and _pending["attacker"] == attacker:
 		_pending["played"] = true
 	_last_play = {"recipe": recipe, "attacker": attacker, "turn": main.turn_number}
-	print("ATTACK VFX: intent '", attack.get("name", ""), "' -> ", recipe.get("_id", "?"))
 	await play(attacker, defender, recipe, {})
 	return true
 
 
-## A damaging hit. `pend` comes from take_pending().
+## A damaging hit.
 func play_hit(attacker: card_object, defender: card_object, pend: Dictionary, damage: int, weak: bool, resisted: bool) -> void:
 	var react := {"damage": damage, "weak": weak, "resisted": resisted,
 		"drama": drama_of(pend.get("attack", {}), damage, weak)}
@@ -537,7 +496,7 @@ func play_hit(attacker: card_object, defender: card_object, pend: Dictionary, da
 		return
 	var recipe := recipe_for(attacker, pend["attack"])
 	if pend.has("hits"):
-		recipe = _apply_hits(recipe, int(pend["hits"]))   # ISSUE #385
+		recipe = _apply_hits(recipe, int(pend["hits"]))
 	if not recipe.is_empty() and is_mega(pend["attack"]):
 		recipe["_mega"] = true   # SUPER ATTACKS
 	if not recipe.is_empty():
@@ -550,7 +509,6 @@ func play_hit(attacker: card_object, defender: card_object, pend: Dictionary, da
 			_impact(ctx)
 			await ctx.jobs.wait_all()
 		return
-	print("ATTACK VFX: hit '", pend["attack"].get("name", ""), "' -> ", recipe.get("_id", "?"), " damage ", damage)
 	await play(attacker, defender, recipe, react)
 
 
@@ -567,10 +525,9 @@ static func drama_of(attack: Dictionary, damage: int, weak: bool) -> float:
 	return clampf(d, 0.0, 1.0)
 
 
-## A benched Pokémon has just taken `damage` (Card_Ops.apply_bench_damage). Plays the part of the attack's
-## animation that lands on the target on it (or Pound, if the attack has none) while it flashes and shakes in
-## the attack's element colour. Returns once the hit has landed (the rest plays on), and never sooner than
-## BENCH_GAP after the previous bench hit started, so a whole bench goes off one card at a time.
+## A benched Pokémon has just taken `damage` (Card_Ops.apply_bench_damage). Returns once the hit has landed
+## (the rest plays on), and never sooner than BENCH_GAP after the previous bench hit started, so a whole bench
+## goes off one card at a time.
 func bench_hit(pokemon: card_object, damage: int, from_attack: bool) -> void:
 	if not _enabled() or pokemon == null:
 		return
@@ -578,7 +535,7 @@ func bench_hit(pokemon: card_object, damage: int, from_attack: bool) -> void:
 	if from_attack and legacy != null and int(_declared.get("turn", -1)) == main.turn_number and is_swapped(str(_declared.get("name", ""))):
 		if not _pending.is_empty() and not bool(_pending.get("played", false)) and _pending["attacker"] != pokemon \
 				and is_chosen_target_attack(_pending["attack"]):
-			_pending = {}   # ISSUE #396: legacy plays the whole chosen-target effect from its own copy
+			_pending = {}
 		await legacy.bench_hit(pokemon, damage, from_attack)
 		return
 	var now := Time.get_ticks_msec() / 1000.0
@@ -588,8 +545,6 @@ func bench_hit(pokemon: card_object, damage: int, from_attack: bool) -> void:
 		await get_tree().create_timer(start - now).timeout
 		if _bail():
 			return
-	# ISSUE #396: a chosen-target attack (Stare...) held its effect back from the declare beat; the
-	# Pokemon it chose is benched, so the WHOLE effect plays here, on that Pokemon.
 	if from_attack and not _pending.is_empty() and not bool(_pending.get("played", false)) \
 			and int(_pending["turn"]) == main.turn_number and _pending["attacker"] != pokemon \
 			and is_chosen_target_attack(_pending["attack"]):
@@ -614,12 +569,11 @@ func bench_hit(pokemon: card_object, damage: int, from_attack: bool) -> void:
 		other = _last_play["attacker"]
 	if other == null or other == pokemon:
 		other = main.opponent_active_pokemon if pokemon.is_owner_opp(main) else main.player_active_pokemon
-	print("ATTACK VFX: bench hit on ", pokemon.metadata.get("name", "?"), " -> ", anim)
 	play(other if other != null else pokemon, pokemon, mini, {"damage": damage})
 	await _wait(BENCH_LEAD)
 
 
-## A Special Condition has landed on `card` (Card_FX.status). Fire and forget.
+## A Special Condition has landed on `card` (Card_FX.status).
 func play_status(card: card_object, kind: String) -> void:
 	if not _enabled():
 		return
@@ -629,7 +583,6 @@ func play_status(card: card_object, kind: String) -> void:
 	await play(card, card, r, {})
 
 
-## AUDIT 2026-11-17: a Pokemon Power being used - the power-up animation on the Pokemon, with its sound.
 func play_power(pokemon: card_object) -> void:
 	if pokemon == null or not _enabled():
 		return
@@ -639,9 +592,7 @@ func play_power(pokemon: card_object) -> void:
 	await play(pokemon, pokemon, r, {})
 
 
-## ISSUE #384: `card` has just been healed (Card_Ops.heal_pokemon - Potion, Super Potion, every heal that goes
-## through it). Plays the heal animation on the card itself, without a sound (heal_pokemon already plays the heal
-## chime). Skipped when a heal ATTACK (Recover...) just played its own animation on this card. Fire and forget.
+## Plays the heal animation on the card itself, without a sound (heal_pokemon already plays the heal chime).
 func play_heal(card: card_object) -> void:
 	if not _enabled() or card == null:
 		return
@@ -655,16 +606,13 @@ func play_heal(card: card_object) -> void:
 
 
 ## The debugger: `name` exactly as the map has it, played with the attack's own type and cost, then its
-## first Special Condition. Ignores reduce-motion so it can always be seen.
-## `which`: "new" / "old" plays that version; "" plays whichever the game uses (its swap).
+## first Special Condition.
 func preview_attack(name: String, attacker: card_object, defender: card_object, which: String = "") -> void:
 	if which == "old" or (which == "" and is_swapped(name)):
 		if legacy != null:
-			print("ATTACK VFX: preview '", name, "' -> OLD animation")
 			await legacy.preview_attack(name, attacker, defender)
 		return
 	if name.to_lower() in WAVE_ATTACKS:
-		print("ATTACK VFX: preview '", name, "' -> scripted Do the Wave")
 		await play_do_the_wave(attacker, defender, {"damage": PREVIEW_DAMAGE})
 		return
 	var info: Dictionary = _map.get(name, {})
@@ -672,7 +620,6 @@ func preview_attack(name: String, attacker: card_object, defender: card_object, 
 	if not recipe.is_empty() and (int(info.get("cost", 1)) >= MEGA_COST or name.to_lower() in MEGA_EXTRA):
 		recipe["_mega"] = true   # SUPER ATTACKS: the tester shows the escalation too
 	var react := {"damage": PREVIEW_DAMAGE} if bool(info.get("dmg", false)) else {}
-	print("ATTACK VFX: preview '", name, "' -> ", recipe.get("_id", "?"))
 	_last_play = {"recipe": recipe, "attacker": attacker, "turn": main.turn_number}
 	await play(attacker, defender, recipe, react)
 	# Attacks that damage the Bench: each of the defender's benched Pokémon takes its hit in turn.
@@ -702,13 +649,8 @@ func _enabled() -> bool:
 
 
 # ============================================================
-# OLD / NEW SWAPS (2026-12-05, user)
 # ============================================================
-# The pre-Gen 9 Mystery Dungeon animations live on in Legacy_Attack_VFX.gd (the old Attack_VFX, frozen). An
-# attack listed in Attack_Animation_Data/attack_anim_swaps.json plays its OLD animation in game: its declare
-# beat, hit, bench hits and Do the Wave all go to `legacy`. Statuses, powers and heals always play the new ones.
-# The DEL attack animation tester plays both versions and toggles the swap (it writes the file -- a dev tool,
-# res:// is only writable from the editor).
+# The pre-Gen 9 Mystery Dungeon animations live on in Legacy_Attack_VFX.gd (the old Attack_VFX, frozen).
 
 func _setup_legacy() -> void:
 	var sw := _load_json(SWAPS_FILE)
@@ -722,7 +664,7 @@ func _setup_legacy() -> void:
 	legacy.owner_vfx = self
 	add_child(legacy)
 	if not _swaps.is_empty():
-		print("ATTACK VFX: ", _swaps.size(), " attack(s) swapped to their OLD animation: ", ", ".join(swapped_names()))
+		pass
 
 
 func is_swapped(name: String) -> bool:
@@ -768,7 +710,6 @@ func set_swapped(name: String, on: bool) -> bool:
 	f.store_string(JSON.stringify({"_note": "Attacks that play their OLD (pre-Gen 9) animation. Toggled in the DEL attack animation tester.",
 		"swapped": swapped_names()}, "\t"))
 	f.close()
-	print("ATTACK VFX: '", name, "' now plays its ", "OLD" if on else "NEW", " animation")
 	return true
 
 
@@ -801,10 +742,8 @@ func _recipe_from(m: Dictionary) -> Dictionary:
 	if anim == "":
 		return {}
 	var extras: Array = m.get("hits", [])
-	# ISSUE #608: a card attack lands ONCE unless it says otherwise. The "X hit 2..N" extras of a multi-hit
-	# move (Tail Slap, Fury Swipes...) are only played when a coin-flip attack reports its heads through
-	# set_pending_hits() -> _apply_hits(). Before, every attack aliased to such a move (Tail Whap, Tail Rap,
-	# Fin Smack, Snap Tail...) played all 5 hits.
+	# The "X hit 2..N" extras of a multi-hit move (Tail Slap, Fury Swipes...) are only played when a coin-
+	# flip attack reports its heads through set_pending_hits() -> _apply_hits().
 	var r := {"_id": anim, "anim": anim, "extras": extras.duplicate(), "hits": 1,
 		"element": str(m.get("element", "normal")), "react": str(m.get("react", "knock")), "move": str(m.get("move", ""))}
 	for k in ["power", "recoil", "sfx_start"]:
@@ -813,7 +752,7 @@ func _recipe_from(m: Dictionary) -> Dictionary:
 	if m.has("sfx"):
 		r["_sfx"] = str(m["sfx"])
 	if m.has("sfx_len"):
-		r["_sfx_len"] = float(m["sfx_len"])   # ISSUE #383: play only the first hit of the clip
+		r["_sfx_len"] = float(m["sfx_len"])
 	return r
 
 
@@ -917,14 +856,13 @@ func _make_ctx(attacker: card_object, defender: card_object, recipe: Dictionary,
 	return ctx
 
 
-## Plays `recipe` from `attacker` at `defender`. `react` is {"damage", "weak", "resisted", "drama"} for a hit
-## (the defender reacts at the animation's impact frame), or empty for none.
+## Plays `recipe` from `attacker` at `defender`.
 func play(attacker: card_object, defender: card_object, recipe: Dictionary, react: Dictionary) -> void:
 	if attacker == null or recipe.is_empty():
 		return
 	var bench := bool(recipe.get("_bench", false))
 	var mega := bool(recipe.get("_mega", false)) and not bench
-	_load_recipe_now(recipe, mega)   # ISSUE #524
+	_load_recipe_now(recipe, mega)
 	var ctx := _make_ctx(attacker, defender, recipe, react)
 	if ctx == null:
 		return
@@ -932,7 +870,7 @@ func play(attacker: card_object, defender: card_object, recipe: Dictionary, reac
 	var self_only: bool = ctx.defender == ctx.attacker or bool(a.get("self", false))
 	var extras := _extras_for(recipe)
 	if not (recipe.get("extras", []) as Array).is_empty():
-		print("ISSUE #608 FIX ACTIVE: '", recipe.get("_id", "?"), "' plays ", 1 + extras.size(), " hit(s) (multi-hit extras only on coin heads)")
+		pass
 	var est: float = pack.length_of(a)
 	for x in extras:
 		est += pack.length_of(pack.anim(x))
@@ -952,14 +890,14 @@ func play(attacker: card_object, defender: card_object, recipe: Dictionary, reac
 	var damaging := not ctx.react.is_empty() and ctx.defender != ctx.attacker
 	var user: card_object = null if bench else ctx.attacker
 	var target: card_object = ctx.defender if ctx.defender != ctx.attacker else null
-	var self_t: bool = str(recipe.get("move", "")) in SELF_T_MOVES and not bench   # ISSUE #582
+	var self_t: bool = str(recipe.get("move", "")) in SELF_T_MOVES and not bench
 	if self_t:
-		print("ISSUE #582 FIX ACTIVE: ", recipe.get("move", ""), " moves the user only")
+		pass
 	if str(recipe.get("move", "")) in FRONT_MOVES:
-		print("ISSUE #597 FIX ACTIVE: ", recipe.get("move", ""), " drawn over the cards")
+		pass
 	await pack.play(a, g, {"on_impact": func() -> void: _impact(ctx), "user": user, "target": target,
 		"only_target": bench, "target_hold": func() -> bool: return damaging and ctx.impact_done, "self_t": self_t,
-		"all_front": str(recipe.get("move", "")) in FRONT_MOVES})   # ISSUE #597
+		"all_front": str(recipe.get("move", "")) in FRONT_MOVES})
 	for x in extras:
 		if _bail():
 			break
@@ -972,7 +910,7 @@ func play(attacker: card_object, defender: card_object, recipe: Dictionary, reac
 	await ctx.jobs.wait_all()
 	if dim_rect != null:
 		await _dim_end(dim_rect)
-	_sfx_end_with_anim(ctx)   # AUDIT 2026-11-18
+	_sfx_end_with_anim(ctx)
 	_cleanup(ctx)
 
 
@@ -987,9 +925,6 @@ func _recoil(ctx: _Ctx) -> void:
 	ctx.jobs.finish()
 
 
-## AUDIT 2026-11-18: the animation is over - any of its move sounds still playing get SFX_END_TAIL more, then fade.
-## (The clip after the impact used to run on for up to SFX_MAX_LEN whatever the animation did: a 2.4 s Gust
-## clip under a 1.1 s Gust.)
 func _sfx_end_with_anim(ctx: _Ctx) -> void:
 	ctx.sfx_plan = {}
 	var live: Array = ctx.sfx_players.filter(func(p): return is_instance_valid(p) and not p.has_meta("released"))
@@ -1038,7 +973,7 @@ func _impact(ctx: _Ctx) -> void:
 			if c != null:
 				main.card_fx.jolt(c, QUAKE_PX * drama, QUAKE_STEP, maxi(2, int(0.35 / QUAKE_STEP)))
 	if drama > 0.0:
-		print("ATTACK VFX DRAMA: ", snappedf(drama, 0.01), " shake ", snappedf(shake, 0.1))
+		pass
 	if ctx.defender == null or ctx.defender == ctx.attacker:
 		return
 	ctx.jobs.add()
@@ -1065,7 +1000,7 @@ func _react(ctx: _Ctx) -> void:
 	var moving := hit and damage > 0
 	if not moving:
 		style = "none"
-	# Colour: the hit flash, then the element's lingering tint. Weakness / Resistance keep their colours.
+	# Colour: the hit flash, then the element's lingering tint.
 	var flash: Color = _elem_colour(ctx, "flash", FLASH_PLAIN)
 	if weak:
 		flash = FLASH_WEAK
@@ -1103,7 +1038,7 @@ func _react(ctx: _Ctx) -> void:
 		return
 	var total := GameState.match_time(base_total)
 	var fn := func(e: Dictionary, f: float) -> void:
-		var t := f * base_total   # base seconds, so the shapes below read in the TWEAKABLE units
+		var t := f * base_total
 		# ---- motion ----
 		var off := Vector2.ZERO
 		var rot := 0.0
@@ -1137,7 +1072,6 @@ func _react(ctx: _Ctx) -> void:
 					sc = Vector2(1.0 + 0.12 * (1.0 - p) * cos(p * 9.0), 1.0 - 0.16 * (1.0 - p) * cos(p * 9.0))
 					off = Vector2(0, 4.0 * (1.0 - p))
 			"toss":
-				# ISSUE #487: up and away, gone, back down hard, squash.
 				if t < TOSS_UP:
 					var p := t / TOSS_UP
 					off = Vector2(0, -TOSS_HEIGHT * p * p)
@@ -1195,8 +1129,6 @@ func _react(ctx: _Ctx) -> void:
 	await fx.motion(ctx.defender, total, fn)
 
 
-## ISSUE #487: the crash back down - the screen shakes, every Pokémon on the defender's bench jolts and
-## the bang plays, the moment the tossed card lands.
 func _toss_landing(ctx: _Ctx) -> void:
 	await get_tree().create_timer(GameState.match_time(TOSS_LAND)).timeout
 	if _bail():
@@ -1282,10 +1214,7 @@ func hit_sound_recent() -> bool:
 	return Time.get_ticks_msec() / 1000.0 - _last_hit_sound < 1.5
 
 
-## ISSUE #544: Gen 4 move clips that are really some Pokémon's cry. The ATTACKER's own cry plays instead,
-## treated per move. TWEAKABLE: pitch, db (on top of MOVE_DB), cut (seconds, 0 = whole cry), repeats,
-## gap, and the bus effects - drive (distortion 0..1), reverb (room 0..1), echo (delay seconds, 0 = none),
-## fx (0..1, default 1: scales how loud the reverb / echo tail is - Roar was far too echoey at 1).
+## The ATTACKER's own cry plays instead, treated per move.
 const CRY_MOVES := {
 	"Growl":       {"pitch": 0.8,  "db": -3.0, "cut": 0.45},                                   # small, quick, lowered
 	"Roar":        {"pitch": 0.85, "db": 2.0,  "reverb": 0.9, "echo": 0.18, "fx": 0.2},         # long and echoey (tail -80%)
@@ -1297,8 +1226,7 @@ const CRY_MOVES := {
 }
 
 
-## ISSUE #544: plays the attacker's cry for a CRY_MOVES clip. FALSE when the attacker has no cry, so the
-## move's own clip plays as before.
+## FALSE when the attacker has no cry, so the move's own clip plays as before.
 func _play_attack_cry(ctx: _Ctx, clip: String) -> bool:
 	if ctx.attacker == null or not CRY_MOVES.has(clip):
 		return false
@@ -1338,7 +1266,7 @@ func _cry_burst(ctx: _Ctx, stream: AudioStream, bus: String, pitch: float, db: f
 
 
 ## A bus per CRY_MOVES entry with its distortion / reverb / echo, sent to the Cries bus so the Options
-## "Cries" slider still sets the level. Built once; a plain entry just uses the Cries bus.
+## "Cries" slider still sets the level.
 func _cry_fx_bus(clip: String, spec: Dictionary) -> String:
 	var drive := float(spec.get("drive", 0.0))
 	var room := float(spec.get("reverb", 0.0))
@@ -1382,7 +1310,6 @@ func _sfx_begin(ctx: _Ctx, est: float, est_imp_base: float, self_only: bool) -> 
 	var clip := str(ctx.recipe.get("_sfx", ctx.recipe.get("sfx", "")))
 	if clip == "" or not _sfx.has(clip):
 		return
-	# ISSUE #544: a move clip that is a cry -> the attacker's own cry, treated for the move.
 	if _play_attack_cry(ctx, clip):
 		return
 	var info: Dictionary = _sfx[clip]
@@ -1392,24 +1319,15 @@ func _sfx_begin(ctx: _Ctx, est: float, est_imp_base: float, self_only: bool) -> 
 	var hit := float(info.get("hit", 0.0))
 	var base := clip.trim_suffix(" part 1").trim_suffix(" part 2")
 	var split := _sfx.has(base + " part 1") and _sfx.has(base + " part 2")
-	# AUDIT 2026-11-18: a non-damaging attack with an effect ON the defender (Sleep Powder, Confuse Ray, Attract...)
-	# now lines its clip's main hit up with that effect like a damaging one does - it used to play from the start
-	# and was cut at the animation's end, often before its hit (236 attacks). Clips without a build-up keep
-	# starting with the animation. "sfx_start" recipes (the attacker IS the sound: Screech, Hyper Voice,
-	# Growl...) always play from the start.
-	# AUDIT 2026-11-19: "sfx_align" recipes (Hyper Beam, Sonic Boom, Stomp...) line a no-build-up clip up with the
-	# impact even at 0 damage, the way their damaging versions already did - they used to sound 0.3-1.1 s early.
+	# Clips without a build-up keep starting with the animation.
 	var aligned := not ctx.react.is_empty() or hit > 0.2 or split or bool(ctx.recipe.get("sfx_align", false))
 	var from_start := bool(ctx.recipe.get("sfx_start", false))
 	if ctx.attacker == ctx.defender or self_only or not aligned or from_start:
 		var dur := float(info.get("dur", 1.0))
 		var from := 0.0
-		# AUDIT 2026-11-19: a self-side clip whose main hit comes after the animation is over (Charge, Wish, Nasty
-		# Plot, Baton Pass...) used to fade before its hit was ever heard: skip in so the hit lands as it ends.
 		if ctx.attacker != ctx.defender and (self_only or from_start) and hit > 0.2 \
 				and hit / pitch > est_real + SFX_ALIGN_SLACK:
 			from = hit - est_real * pitch
-			print("AUDIT 2026-11-19 FIX ACTIVE: ", clip, " skipped ", snappedf(from, 0.01), "s so its hit lands at the end")
 		var cap := (dur - from) / pitch
 		if ctx.attacker == ctx.defender or ctx.react.is_empty():
 			cap = minf(cap, est_real + SFX_TAIL)
@@ -1418,8 +1336,6 @@ func _sfx_begin(ctx: _Ctx, est: float, est_imp_base: float, self_only: bool) -> 
 	var hits := int(ctx.recipe.get("hits", 1))
 	var one := _one_hit(clip)
 	var est_imp := GameState.match_time(est_imp_base)
-	# AUDIT 2026-11-18: a recipe with a long charge before its hit (Selfdestruct's gather, Dragon Rage's roar) and a
-	# clip that only starts at the hit gets "sfx_windup" played from the start, cut when the impact lands.
 	var windup := str(ctx.recipe.get("sfx_windup", ""))
 	if windup != "" and _sfx.has(windup) and not split and hit <= 0.2:
 		ctx.sfx_start = _sfx_play(windup, 0.0, -1.0, db - 3.0, 1.0)
@@ -1428,7 +1344,6 @@ func _sfx_begin(ctx: _Ctx, est: float, est_imp_base: float, self_only: bool) -> 
 		ctx.sfx_plan = {"multi": one, "hits": hits, "pitch": pitch, "db": db, "len": float(ctx.recipe.get("_sfx_len", -1.0))}
 		return
 	if hits == 1 and ctx.recipe.has("_sfx_len") and one != "":
-		# ISSUE #383: one head -> one punch.
 		ctx.sfx_plan = {"multi": one, "hits": 1, "pitch": pitch, "db": db, "len": float(ctx.recipe["_sfx_len"])}
 		return
 	if split:
@@ -1437,8 +1352,6 @@ func _sfx_begin(ctx: _Ctx, est: float, est_imp_base: float, self_only: bool) -> 
 		ctx.sfx_plan = {"clip": base + " part 2", "from": 0.0, "pitch": pitch, "db": db}
 		return
 	if hit > 0.2:
-		# AUDIT 2026-11-19: a multi-hit recipe lines up the FIRST hit of the clip's last run of hits (Swift's three
-		# stars, Twineedle's two jabs) with the first visual hit - lining up the last one put the rest before it.
 		if hits > 1:
 			hit = _run_start(info)
 		_sfx_build_up(ctx, clip, hit, hit / pitch, est_imp, db, pitch)
@@ -1447,10 +1360,6 @@ func _sfx_begin(ctx: _Ctx, est: float, est_imp_base: float, self_only: bool) -> 
 		ctx.sfx_plan = {"clip": clip, "from": 0.0, "pitch": pitch, "db": db}
 
 
-## AUDIT 2026-11-18: the build-up of `clip`, whose hit is `hit` clip-seconds in (`hit_real` real seconds at this pitch),
-## so that hit lands on the estimated impact `est_imp`: skipped into when the animation is quicker, and STARTED LATER
-## when it is slower - it used to start with the animation anyway, so its hit sounded early and again at the impact.
-## AUDIT 2026-11-19: the first onset of the run of quick hits (onsets < SFX_RUN_GAP apart) that ends at the clip's "hit".
 func _run_start(info: Dictionary) -> float:
 	var hit := float(info.get("hit", 0.0))
 	var onsets: Array = info.get("onsets", [])
@@ -1516,19 +1425,16 @@ func _sfx_later(clip: String, delay: float, db: float, pitch: float) -> void:
 
 
 ## One hit per reaction hit, MULTI_GAP apart (match-time scaled, like the reaction itself).
-## ISSUE #383: `length` > 0 cuts each repeat to that many seconds (Comet Punch: one punch per head).
 func _sfx_repeat(clip: String, hits: int, pitch: float, db: float, length: float = -1.0, ctx: _Ctx = null) -> void:
 	if length > 0.0:
 		pass
-	# AUDIT 2026-11-19: a "1hit" clip with a lead-in before its hit (Pin Missile 1hit 0.93 s, Double Slap 1hit
-	# 0.58 s) starts at that hit, so every repeat lands on its reaction hit instead of that late.
 	var from := 0.0
 	if length <= 0.0:
 		from = maxf(0.0, float(_sfx.get(clip, {}).get("hit", 0.0)) - 0.02)
 	for i in hits:
 		var pl := _sfx_play(clip, from, -1.0, db, pitch * (1.0 + 0.04 * float(i % 2)))
 		if ctx != null and pl != null:
-			ctx.sfx_players.append(pl)   # AUDIT 2026-11-18
+			ctx.sfx_players.append(pl)
 		if length > 0.0 and pl != null:
 			_sfx_cut_at(pl, length / maxf(pl.pitch_scale, 0.1))
 		if i < hits - 1:
@@ -1558,7 +1464,6 @@ func _sfx_play(clip: String, from: float, length: float, db: float, pitch: float
 	return p
 
 
-## ISSUE #383: a hard-ish cut (SFX_ONE_HIT_FADE) right at the end of the first hit, before the next one in the clip.
 func _sfx_cut_at(p: AudioStreamPlayer, at: float) -> void:
 	await get_tree().create_timer(maxf(at, 0.01)).timeout
 	if is_instance_valid(p):
@@ -1737,9 +1642,8 @@ func _elem_colour(ctx: _Ctx, key: String, fallback: Color) -> Color:
 func _card_rect(card: card_object) -> Rect2:
 	if card == null:
 		return Rect2()
-	# ISSUE #464: the card's place ON THE BOARD first. A Potion's heal (and any effect fired while a
-	# target-pick screen is still up) found the big copy in the centred selection view instead, so the
-	# effect played in the middle of the screen. The selection copy is only the fallback.
+	# A Potion's heal (and any effect fired while a target-pick screen is still up) found the big copy
+	# in the centred selection view instead, so the effect played in the middle of the screen.
 	var node: Control = main.find_card_ui_for_object(card, true)
 	if node == null or not is_instance_valid(node) or not node.is_visible_in_tree():
 		node = main.find_card_ui_for_object(card)
@@ -1754,7 +1658,6 @@ func _card_rect(card: card_object) -> Rect2:
 
 
 # ============================================================
-# DO THE WAVE (2026-11-10) - scripted, replaces the old Surf recipe
 # ============================================================
 # 1) The attacker's Bench does a Mexican wave: each benched Pokémon jumps WAVE_HOPS times, the next
 #    one starting as the one before is about to start its second jump (they overlap).
@@ -1762,7 +1665,6 @@ func _card_rect(card: card_object) -> Rect2:
 #    Defending Pokémon, all colliding at the same instant.
 # 3) The slam scales with how many joined in (0..5 benched): flash, board shake, knockback and the
 #    defender's Bench jolting all grow from a small bump (1 benched) to a huge smash (5).
-# All times are base seconds (GameState.match_time scales them). TWEAKABLE: every WAVE_* below.
 const WAVE_ATTACKS := ["do the wave"]
 const WAVE_HOP_PX := 28.0          # how high each jump goes
 const WAVE_HOP_TIME := 0.24        # one jump, up and back down
@@ -1785,9 +1687,7 @@ const WAVE_FLASH_TIME := [0.18, 0.55]
 const WAVE_BENCH_JOLT_FROM := 0.5  # power at/over which the defender's Bench jolts too
 const WAVE_BANG_FROM := 0.4        # power at/over which the bang plays over the hit thump
 # The wave's notes: every jump plays a short blip, each benched card one step further up this list
-# (semitones), so a full Bench rings out an arpeggiated chord before the charge. Default = a major
-# chord: root, 3rd, 5th, octave, 10th. A strict "+4 semitones each" would be [0, 4, 8, 12, 16]
-# (an augmented chord). TWEAKABLE: the steps, the clip, its volume.
+# (semitones), so a full Bench rings out an arpeggiated chord before the charge.
 ## Magikarp's Splash (Audio/SFX/Attacks): its FIRST hop only - loud for 0.3s, gone by 0.45s, the
 ## second hop starts at 0.75s - cut at WAVE_NOTE_LEN with the usual fade.
 const WAVE_NOTE_CLIP := "Splash"
@@ -1807,7 +1707,6 @@ func play_do_the_wave(attacker: card_object, defender: card_object, react: Dicti
 	var bench: Array = _bench_of(attacker).filter(func(c): return c != null and _card_rect(c).size != Vector2.ZERO)
 	var n := bench.size()
 	var power := clampf(float(n) / 5.0, 0.0, 1.0)
-	print("DO THE WAVE: ", n, " benched, power ", snappedf(power, 0.01))
 	# 1) The wave.
 	if n > 0:
 		var hop_total := GameState.match_time(WAVE_HOP_TIME * WAVE_HOPS)
@@ -1884,7 +1783,6 @@ func _wave_notes_later(index: int, delay: float, hop: float) -> void:
 		if _bail():
 			return
 		# Shorter in real time as the pitch rises, so a higher note never runs into its second hop.
-		# A quick cut (_sfx_cut_at), not the long fade, or the second hop leaks in on the high notes.
 		var pl := _sfx_play(WAVE_NOTE_CLIP, 0.0, -1.0, WAVE_NOTE_DB, pitch)
 		if pl != null:
 			_sfx_cut_at(pl, WAVE_NOTE_LEN / maxf(pl.pitch_scale, 0.1))
@@ -1892,8 +1790,7 @@ func _wave_notes_later(index: int, delay: float, hop: float) -> void:
 			await get_tree().create_timer(maxf(hop, 0.01)).timeout
 
 
-## One card's lean-back, charge into the defender and bounce home. Every card's collision lands at
-## WAVE_WINDUP + WAVE_DART, whatever the distance it has to cover.
+## One card's lean-back, charge into the defender and bounce home.
 func _wave_charge(card: card_object, d_rect: Rect2, power: float, join: _Join) -> void:
 	var r := _card_rect(card)
 	if r.size == Vector2.ZERO:
@@ -2011,7 +1908,6 @@ func _mega_windup(ctx: _Ctx) -> void:
 	var t := GameState.match_time(MEGA_WINDUP)
 	if t <= 0.0:
 		return
-	print("SUPER ATTACK: charge-up '", ctx.recipe.get("_id", "?"), "'")
 	_mega_snap("charge", MEGA_WINDUP * 0.7)
 	_sfx_play(MEGA_CHARGE_CLIP, 0.0, t + 0.2, MOVE_DB, 0.85)
 	var glow: Color = _elem_colour(ctx, "glow", Color.WHITE)
@@ -2044,7 +1940,6 @@ func _pack_job(ctx: _Ctx, a: Dictionary, g: Dictionary, opts: Dictionary) -> voi
 
 ## Everything a super attack adds at the moment it lands.
 func _mega_impact(ctx: _Ctx) -> void:
-	print("SUPER ATTACK: impact '", ctx.recipe.get("_id", "?"), "'")
 	for d in [0.05, 0.25, 0.6]:
 		_mega_snap("impact", d)
 	var glow: Color = _elem_colour(ctx, "glow", Color.WHITE)
@@ -2087,8 +1982,7 @@ func _soft_colour(c: Color) -> Color:
 	return c.lerp(Color.WHITE, 0.15)
 
 
-## The world freezes for a split second (Engine.time_scale), then carries on. Restored from a timer that ignores
-## time scale, and again in _exit_tree, so it can never stick.
+## The world freezes for a split second (Engine.time_scale), then carries on.
 var _hitstop_prev := -1.0
 
 func _hit_stop() -> void:

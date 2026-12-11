@@ -2,9 +2,7 @@ class_name FishShopFloor
 extends RefCounted
 
 ## The scene half of FISH growing, shared by both floors' map scripts (Fish_Shop.gd,
-## Fish_Shop_Downstairs.gd). Call setup() from the map's _scene_setup(), which runs
-## BEFORE MapManager spawns the NPCs -- that order matters, because the interiors hold
-## the NPCS containers and the NPC lookup must only ever find the one that stays.
+## Fish_Shop_Downstairs.gd).
 ##
 ##   1. Interiors. Every node called Interior_<N> is an expansion that opens at N fish
 ##      sent (FishShopTanks.interiors_to_keep decides which). The rest are REMOVED from
@@ -158,8 +156,8 @@ static func _cell_of(species: String) -> Vector2:
 
 
 ## Somewhere in the walker's box that overlaps no walker already placed, else the least
-## crowded of the tries -- a tank too small for its count still gets them all, as
-## spread out as it can. Returns [spot, clearance]; clearance < 0 means it overlaps.
+## crowded of the tries -- a tank too small for its count still gets them all, as spread
+## out as it can.
 static func _walker_spot(walker: PokemonTankWalker, area: Rect2, placed: Array) -> Array:
 	var bounds := PokemonTankWalker.walk_bounds(area, _cell_of(walker.species),
 			OverworldPokemon.SPRITE_SCALE * walker.size_scale)
@@ -183,8 +181,7 @@ static func _walker_spot(walker: PokemonTankWalker, area: Rect2, placed: Array) 
 
 ## Into the tank: the sibling immediately before its glass, at relative z 0, so the
 ## scene tree's order puts it behind the glass and over the sand (the same rule
-## OverworldPokemonSpawner._place_pokemon follows). Position is set BEFORE add_child --
-## every template reads where it is in _template_ready().
+## OverworldPokemonSpawner._place_pokemon follows).
 static func _place(pokemon: OverworldPokemon, tank: Node, front: CanvasItem, spot: Vector2) -> void:
 	var host: Node = front.get_parent() if front != null else tank
 	var host_item := host as CanvasItem

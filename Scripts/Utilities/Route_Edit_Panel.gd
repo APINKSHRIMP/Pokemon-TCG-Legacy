@@ -1,15 +1,11 @@
 extends PanelContainer
 
 ## Right-hand panel of the F placement tool for movement: a route's steps (pauses, idle
-## patterns, leg speeds, loop / ping-pong / random) and a wanderer's radius and speed. Every
-## button calls straight back into PlacementTool, which applies the change to the live
-## character so it can be seen at once, and records it for the save.
+## patterns, leg speeds, loop / ping-pong / random) and a wanderer's radius and speed.
 ##
 ## Every control is FOCUS_NONE: a focused control eats the arrow keys the player walks
-## with, and Enter would press it again instead of saving. Nothing here takes typing.
+## with, and Enter would press it again instead of saving.
 
-## TWEAKABLE: panel width, step list height, and how much each -/+ press changes
-## (Shift held = the fine step).
 const WIDTH := 460
 const LIST_HEIGHT := 360
 const FONT_SIZE := 17
@@ -34,7 +30,6 @@ const DeckTestRunner := preload("res://Scripts/Utilities/Deck_Test_Runner.gd")
 const CastDataOps := preload("res://Scripts/Utilities/Cast_Data_Ops.gd")
 const StarPicker := preload("res://Scripts/Utilities/Star_Picker.gd")
 const OPPONENT_DECK_DIR := "res://NPC_and_Opponent_Data/Opponent_Deck_Data/"
-## TWEAKABLE: the games-per-test choices the DECK TEST's GAMES button cycles through.
 const DECK_TEST_GAMES := [10, 20, 30, 50, 100]
 
 var tool: Node = null
@@ -270,7 +265,7 @@ func _build_deck_test(actor: Node) -> void:
 	var rating = OpponentRatings.load_all().get(name)
 	var manual := int(consts.get("stars", 0))
 
-	# Click a star to set it by hand. Saved straight away.
+	# Click a star to set it by hand.
 	var picker = StarPicker.new()
 	picker.value = stars
 	picker.automatic = manual <= 0
@@ -298,7 +293,7 @@ func _build_deck_test(actor: Node) -> void:
 					int(r.get("wins", 0)), int(r.get("games", 0)), roundi(float(r.get("win_rate", 0.0)) * 100.0)], true)
 
 	# NO RETREAT: this opponent's CPU never chooses to retreat (it can still be forced to
-	# switch, and can still play Switch). Uses the existing "cpu_retreat_rate" (0 = never).
+	# switch, and can still play Switch).
 	_title("Retreating")
 	var rate := float(consts.get("cpu_retreat_rate", 1.0))
 	var never: bool = consts.has("cpu_retreat_rate") and rate <= 0.0
@@ -314,8 +309,7 @@ func _build_deck_test(actor: Node) -> void:
 	retreat_button.tooltip_text = "ON: their CPU never chooses to retreat, so early matches end quicker.\nThey can still play Switch, and still swap in after a knock out."
 	_row([retreat_button])
 
-	# 2026-11-21 COIN FORESIGHT: this opponent's CPU knows how its coins will land before it chooses (the flips
-	# themselves stay fair). Uses the existing "cpu_cheat_coins" (1 = always; absent = off, the default).
+	# Uses the existing "cpu_cheat_coins" (1 = always; absent = off, the default).
 	_title("Coin foresight")
 	var foresight: bool = float(consts.get("cpu_cheat_coins", 0.0)) > 0.0
 	_label("Knows its coin flips before choosing. Very strong: it never plays Poké Ball or a flip attack into tails." if foresight \

@@ -4,9 +4,7 @@ extends Control
 # ============================================================
 # CARD DETAIL PANEL — the hold-Shift card preview
 # ============================================================
-# One Control that fills a 1920x1080 reference screen. It draws its own
-# scrolling chevron field (UIKit.add_field) as the ground, then the card, then
-# a stack of glass message boxes, so a call site adds this and nothing else:
+# One Control that fills a 1920x1080 reference screen.
 #
 #   +--------------------+  +--------------------------------+
 #   |                    |  | NAME                  120HP (R)|  <- header
@@ -21,37 +19,26 @@ extends Control
 #   |                    |  +--------------------------------+
 #   |                    |  | WEAKNESS RESISTANCE   RETREAT  |  <- Pokemon only
 #   |                    |  +--------------------------------+
-#   |                    |  | (set) SET NAME                 |  <- meta
-#   |                    |  | (rar) RARITY / Illus. ARTIST   |
+# |                    |  | (set) SET NAME                 |  <- meta |
+# |  | (rar) RARITY / Illus.
 #   +--------------------+  +--------------------------------+
 #
-# Used by the deck builder, the card buyer and a match. The sleeve, coin and
-# costume previews are deliberately NOT routed through here — they show one
-# image and have no card data behind them.
+# Used by the deck builder, the card buyer and a match.
 #
 # ── THE BOXES ARE MESSAGE BOXES ────────────────────
-# Every box is UI_Dialogue_Panel in its character variant, exactly as an
-# overworld dialogue box is: translucent dark glass with a rounded coloured frame
-# ALL THE WAY ROUND - thick down both sides, thin top and bottom (2026-12-04; the old
-# left-edge-only spine is gone). The frame is the card's type colour and every box in
-# the stack carries it, so the type reads down the whole column.
+# The frame is the card's type colour and every box in the stack carries it, so the
+# type reads down the whole column.
 #
 # USAGE
 #   var panel := CardDetailPanel.new()
 #   overlay_canvas_layer.add_child(panel)
 #   panel.show_card("ex14-4")     # call again on every hover change
 #
-# Everything is mouse_filter IGNORE. Both call sites find the hovered card with
-# gui_get_hovered_control() / a rect hit-test against the board, so this panel
-# must never eat a hover or the preview would freeze on its first card.
+# Everything is mouse_filter IGNORE.
 #
 # ── WHY THE BOXES ARE MEASURED BY HAND ───────────────────────
-# Body text can carry inline energy icons, so RichTextLabel's own wrapping
-# can't be predicted from Font.get_multiline_string_size(). Instead the text is
-# tokenised, wrapped here, and handed to the label as explicit lines with
-# autowrap OFF — so the line count used to size the box is exactly the line
-# count that gets drawn. Kenney has no kerning or GPOS table, so per-word
-# widths are purely additive and the measurement is exact rather than close.
+# Body text can carry inline energy icons, so RichTextLabel's own wrapping can't
+# be predicted from Font.get_multiline_string_size().
 # ============================================================
 
 const SHADER_PATH    := "res://Scripts/Shaders/UI_Dialogue_Panel.gdshader"
@@ -66,26 +53,18 @@ const CARD_IMAGE_DIR   := "res://Image_Assets/Card_Image_Library/"
 const CARD_DATA_DIR    := "res://Card_Set_Data/"
 const SET_NAMES_PATH   := "res://Player_Data/Player_Owned_Cards/Set_ID_Names_Dictionary.json"
 
-# ══════════════════════════════════════════════════════════════════════════
-# TWEAKABLE LAYOUT — every number the design depends on lives in this block
-# ══════════════════════════════════════════════════════════════════════════
 
 const SCREEN_W : float = 1920.0
 const SCREEN_H : float = 1080.0
 
 # The card sits down the LEFT, as tall as it can be with this much clear above
-# and below it. Every card is drawn at the SAME size and shape — the source art
-# ranges from 0.717 to 0.727 w/h, so it is stretched to CARD_ASPECT rather than
-# fitted, which keeps the preview from resizing as the mouse moves card to card.
+# and below it.
 const MARGIN_TOP    : float = 20.0
 const MARGIN_BOTTOM : float = 20.0
 const CARD_ASPECT   : float = 600.0 / 825.0   # the most common source ratio
 
 # ── Horizontal placement ─────────────────────────────────────
-# The card is NOT centred in the left half. Centring left a ~124px gutter down
-# the screen edge against a ~25px gap to the boxes, which read as lopsided and
-# wasted the width the boxes wanted. These three numbers plus the card's width
-# account for the full 1920, so changing one moves everything predictably.
+# The card is NOT centred in the left half.
 const CARD_MARGIN_LEFT    : float = 36.0   # screen edge -> card
 const CARD_TO_PANEL_GAP   : float = 26.0   # card -> first box
 const PANEL_MARGIN_RIGHT  : float = 22.0   # last box -> screen edge
@@ -96,11 +75,8 @@ const BOX_PAD_Y  : float = 17.0   # clear space above and below a box's content
 const CORNER_R   : float = 22.0   # a touch under the message box's 24 - these boxes are shorter
 
 # ── The glass box ──────────────────────────────────────
-# The same component as a message box: UI_Dialogue_Panel in its CHARACTER
-# variant — a translucent dark fill and the coloured frame all the way round. Here
-# the frame takes the card's type colour rather than a speaker's, and EVERY box in
-# the stack carries it, so the type reads down the whole column rather than off the
-# header alone.
+# The same component as a message box: UI_Dialogue_Panel in its CHARACTER variant —
+# a translucent dark fill and the coloured frame all the way round.
 #
 # The shader draws its shadow and glow OUTSIDE the panel, so the ColorRect is
 # inflated by SHADOW_PAD on all four sides and the content is parented to a
@@ -110,22 +86,15 @@ const CORNER_R   : float = 22.0   # a touch under the message box's 24 - these b
 # Boxes sit BOX_GAP apart, which is nothing like a message box's clear screen
 # edge, so the shadow and the glow are much smaller here: a message box's 36px
 # blur would smear onto the box under it.
-# The ramp below was pitched against a WHITE box, so it runs light to dark and
-# its bottom end — Darkness at #2b2b31 — is invisible on the glass. Rather than
-# re-pitching nine colours, any spine darker than this is lifted to it and every
-# other one is left exactly as authored. TWEAKABLE: raise it and Metal and the
-# special-energy grey brighten too; lower it and Darkness starts to disappear.
 const SPINE_MIN_V : float = 0.46   # minimum HSV value for a spine on the glass
 
 const SHADOW_PAD  : float = 26.0   # rect inflation; must clear SHADOW_DY + blur
 # The frame, as on the message box: thick down both sides, thin top and bottom.
 const FRAME_SIDE_W : float = 15.0
 const FRAME_TB_W   : float = 3.0
-# TWEAKABLE: the frame diagonal, stronger than the message box's (0.24) because it runs
-# once down the whole column - dark at the top, light at the bottom.
 const FRAME_DIAG   : float = 0.40
 ## True: the diagonal runs ONCE down the whole column of boxes (top-left of the first
-## box to bottom-right of the last). False: every box has its own little gradient.
+## box to bottom-right of the last).
 static var stack_gradient_shared: bool = true
 # Set by _build() for _make_box(): the column's rect, so each box knows where it sits in it.
 var _stack_origin: Vector2 = Vector2.ZERO
@@ -175,15 +144,10 @@ const META_ROW_GAP  : float = 6.0
 
 # A boilerplate rule reads better on one line even at a smaller size, so a rule
 # box steps its font down looking for a size that fits on one line, then two.
-# The Supporter and Stadium reminders are far too long for one line at any
-# sensible size and settle on two, which is what the design asks for.
 const FONT_RULE_MIN : int = 15
 
 # ── Spine colour per card ────────────────────────────────────
-# Pokemon and basic energy take their type's colour. Everything else lands on
-# one of five greys: Colorless is the lightest, then Trainers, then the special
-# energies with no type in their name; Metal is a grey nudged toward gold and
-# Darkness is very nearly black.
+# Pokemon and basic energy take their type's colour.
 const TYPE_COLORS : Dictionary = {
 	"Grass":     Color("#5fbb4a"),
 	"Fire":      Color("#e8412d"),
@@ -202,8 +166,7 @@ const COLOR_SPECIAL_ENERGY : Color = Color("#5c5c66")   # grey 3
 # Two tiers, both read from UITheme so a theme change carries: everything the
 # card SAYS in field_fg, and everything that is only labelling it — the subtype
 # line, the printed reminders, the weakness captions and the set / rarity /
-# illustrator rows — in field_mute. The constants below are the fallback for the
-# case where the autoload is somehow not up yet.
+# illustrator rows — in field_mute.
 const TEXT_FG_FALLBACK   : Color = Color("F4EDFA")
 const TEXT_MUTE_FALLBACK : Color = Color("C9BBE0")
 const GLASS_FALLBACK     : Color = Color(0.082, 0.055, 0.137, 0.94)
@@ -212,8 +175,6 @@ const SHADOW_FALLBACK    : Color = Color(0.0, 0.0, 0.0, 0.60)
 
 # Name fragments that give a special energy a colour, tried IN THIS ORDER so
 # the FIRST type mentioned wins ("Dark Metal Energy" reads as Darkness).
-# Anything that matches nothing here (Rainbow, Multi, Crystal, Boost, React,
-# Scramble, Holon...) falls through to COLOR_SPECIAL_ENERGY.
 const ENERGY_NAME_COLORS : Array = [
 	["colorless", "Colorless"],
 	["darkness",  "Darkness"],
@@ -230,16 +191,11 @@ const ENERGY_NAME_COLORS : Array = [
 ]
 
 # ── Rarity ───────────────────────────────────────────────────
-# Icon stem + the label shown beside it. Anything rarer than Rare Holo shares
-# the COLOUR holo icon, which reads as "rarer than the plain holo symbol".
-# A card with no rarity key at all is either a Southern Islands card or a basic
-# energy (which never reaches here — it has no meta box at all).
+# Icon stem + the label shown beside it.
 #
 # The white_icon_* art is the inverted cut of the plain icon_* symbols, made for
 # this screen: the originals are solid BLACK shapes drawn for a white box and
-# they simply are not there on the glass. The colour holo symbol is real
-# artwork, is perfectly visible as it is, and is the ONLY thing separating the
-# four rarest tiers from a plain Holo Rare — so it keeps its own colours.
+# they simply are not there on the glass.
 const RARITY_TABLE : Dictionary = {
 	"Common":         { "icon": "white_icon_common",   "label": "Common" },
 	"Uncommon":       { "icon": "white_icon_uncommon", "label": "Uncommon" },
@@ -261,22 +217,17 @@ const ENERGY_TYPES : Array = [
 	"Water", "Grass", "Metal", "Fire",
 ]
 
-# A type word becomes an icon when the word AFTER it is one of these. Anything
-# else and it is left as text, because a capitalised word following a type is
-# almost always part of a card or attack NAME — "Water Cube 01", "Lightning
-# Rod", "Psychic Force", "Metal Gravity".
+# A type word becomes an icon when the word AFTER it is one of these.
 const ICONISE_FOLLOWERS : Array = [
 	"Energy", "energy", "Pokémon", "Pokemon", "pokémon", "pokemon",
 	"basic", "Basic", "less", "more",
 ]
 
-# Separators allowed between two members of a type LIST. "Fire, Water, or
-# Psychic Pokémon" iconises all three because the LAST one qualifies above and
-# everything between them is nothing but these.
+# Separators allowed between two members of a type LIST.
 const LIST_SEPARATORS := ",/ orand"   # char set: , / space o r a n d
 
 # Rules text that is boilerplate rather than card effect, so it renders in the
-# small single-line rule style. Matched as a prefix, case sensitive.
+# small single-line rule style.
 const BOILERPLATE_PREFIXES : Array = [
 	"When Pokémon-ex has been Knocked Out",
 	"You can't have more than 1 Pokémon Star",
@@ -295,13 +246,12 @@ const DUAL_TYPE_PREFIX := "This Pokémon is both "
 
 # The card data spells the Pokemon Star symbol out as the word "Star" in its
 # deck-limit rule, while the card's NAME already carries the real glyph
-# ("Flareon ★"). Swapped here so the rule matches the name it refers to.
+# ("Flareon ★").
 const STAR_RULE_WORD   := "Pokémon Star"
 const STAR_RULE_SYMBOL := "Pokémon ★"
 
 # System fonts tried, in order, for the glyphs Kenney simply does not have:
-# delta, star, the Nidoran genders and the e-card Greek letters. Segoe UI
-# Symbol is the only one of the three that carries all of them.
+# delta, star, the Nidoran genders and the e-card Greek letters.
 const FALLBACK_FONT_PATHS : Array = [
 	"C:/Windows/Fonts/seguisym.ttf",
 	"C:/Windows/Fonts/arial.ttf",
@@ -337,10 +287,6 @@ var _current_uid : String = ""
 # The ground is the SAME backdrop the screen underneath already shows (the match
 # passes match_ground = true and gets the overworld backdrop + stripes), so fading
 # it in reads as "everything else fades away" while the background never changes.
-# The card flies from where it sat to its big spot on the left, and the info boxes
-# drop in from above one after another. Releasing reverses it.
-# TWEAKABLE: every time here is in seconds at MEDIUM animation speed; slow / fast
-# scale them through GameState.item_animation_speed.
 const OPEN_GROUND_TIME   : float = 0.45  # backdrop fades over the board
 const OPEN_CARD_TIME     : float = 0.60  # card flies to the left and grows
 const OPEN_BOX_DELAY     : float = 0.30  # first box starts this long after the card
@@ -353,7 +299,7 @@ const CLOSE_CARD_TIME    : float = 0.40  # card shrinks back home
 const CLOSE_GROUND_DELAY : float = 0.10
 const CLOSE_GROUND_TIME  : float = 0.40
 const MEDIUM_SPEED       : float = 1.375 # GameState ITEM_SPEED_PRESETS["medium"]
-const PREVIEW_SPEED_MULT : float = 2.0   # TWEAKABLE: base speed-up on top of the setting (2 = twice as fast)
+const PREVIEW_SPEED_MULT : float = 2.0
 
 var _ground_nodes : Array = []
 var _source : TextureRect = null      # the card on screen the preview came out of
@@ -370,11 +316,7 @@ func _init(match_ground: bool = false) -> void:
 	offset_bottom = UIKit.screen_h()
 	mouse_filter  = Control.MOUSE_FILTER_IGNORE
 
-	# The striped, slowly scrolling field every other screen sits on. Added
-	# first and at UIKit.Z_FIELD, so it is the ground the preview is drawn on
-	# — which is why none of the three call sites needs a backdrop any more.
-	# The match asks for its own ground (the overworld backdrop + stripes) so the
-	# preview opens on exactly the background the board is already on.
+	# The striped, slowly scrolling field every other screen sits on.
 	if match_ground:
 		MatchBackdrop.add_field(self)
 	else:
@@ -398,7 +340,6 @@ func _init(match_ground: bool = false) -> void:
 
 ## The card is as tall as the screen allows and the text column runs to the right
 ## edge, so a taller screen gets a bigger card and a wider one a wider column.
-## A resize re-fits both and redraws the card on show.
 func _fit_to_screen() -> void:
 	offset_right  = UIKit.screen_w()
 	offset_bottom = UIKit.screen_h()
@@ -437,8 +378,7 @@ static func panel_x1() -> float:
 # PUBLIC
 # ══════════════════════════════════════════════════════════════════════════
 
-## Shows a card. Safe to call every frame — a repeat of the card already on
-## screen is ignored, so the hover-tracking in both call sites can just fire.
+## Shows a card.
 func show_card(card_uid: String) -> void:
 	var uid := card_uid.strip_edges()
 	if uid == "" or uid == _current_uid:
@@ -500,7 +440,7 @@ func _set_source(tr: TextureRect) -> void:
 
 
 ## The preview has moved on to another card (held key, mouse slid): closing flies
-## back to THAT card. The new card swaps in at once, as it always has.
+## back to THAT card.
 func retarget(tr: TextureRect) -> void:
 	if _closing:
 		return
@@ -510,7 +450,6 @@ func retarget(tr: TextureRect) -> void:
 
 
 ## Plays the opening: call straight after show_card() for the first card.
-## `source` is the card on screen it grows out of (null = no flight, just fades).
 func open_from(source: TextureRect) -> void:
 	var home := Rect2(Vector2(card_left(), MARGIN_TOP), Vector2(card_width(), card_height()))
 	var from := _screen_rect_of(source)
@@ -567,8 +506,7 @@ func _cascade_boxes() -> void:
 
 
 ## Plays the closing (boxes fade, the card shrinks back to where it came from, the
-## board fades back in) and then frees the CanvasLayer this panel sits on. The
-## caller forgets the panel straight away: nothing here blocks input.
+## board fades back in) and then frees the CanvasLayer this panel sits on.
 func close_and_free() -> void:
 	if _closing:
 		return
@@ -604,8 +542,7 @@ func close_and_free() -> void:
 	_anim_tween.chain().tween_callback(finish)
 
 
-## Loads (and caches) one card's JSON. Public so callers can ask questions
-## about the card they are previewing without a second file read.
+## Loads (and caches) one card's JSON.
 static func card_metadata(card_uid: String) -> Dictionary:
 	var uid := card_uid.strip_edges().to_lower()
 	if _card_cache.has(uid):
@@ -654,10 +591,7 @@ func _build(card: Dictionary) -> void:
 
 
 ## Measures a card's whole box stack, stepping the body / section / rule sizes
-## down together until it fits the screen. Returns the measured boxes, the
-## shrink that was needed and the resulting height — the shrink is the
-## guarantee behind "every card fits on one screen", and at the sizes above it
-## only ever engages for a handful of the wordiest Pokemon in the game.
+## down together until it fits the screen.
 ##
 ## Public so a test harness can ask what a card measures without drawing it.
 func measure_stack(card: Dictionary) -> Dictionary:
@@ -677,9 +611,7 @@ func measure_stack(card: Dictionary) -> Dictionary:
 	return { "boxes": measured, "shrink": shrink, "height": total, "available": avail }
 
 
-## Turns a card into an ordered list of section descriptors. This is the only
-## place that decides WHAT gets its own box; _measure_all / _render_section
-## only decide how big it is and how it is drawn.
+## Turns a card into an ordered list of section descriptors.
 func _describe(card: Dictionary) -> Array:
 	var out: Array = []
 	var supertype := String(card.get("supertype", ""))
@@ -718,7 +650,7 @@ func _describe(card: Dictionary) -> Array:
 
 
 ## True for a rules entry that is a printed reminder rather than the card
-## doing something. These render small, on as few lines as they will go.
+## doing something.
 func _is_boilerplate(text: String) -> bool:
 	for prefix in BOILERPLATE_PREFIXES:
 		if text.begins_with(prefix):
@@ -880,8 +812,7 @@ func _render_header(m: Dictionary, box: Control) -> void:
 	var right_h: float = maxf(name_h, TYPE_ICON)
 	var top_row_h := maxf(name_h, right_h)
 
-	# Type icons hug the right edge; the HP is pushed left of them. With no
-	# types at all (Clefairy Doll, the Fossils) the HP ends flush right instead.
+	# Type icons hug the right edge; the HP is pushed left of them.
 	var right_x := x1
 	for type_name in _header_types(card):
 		var tex := _load_texture(ENERGY_ICON_DIR + "color_icon_" + type_name.to_lower() + ".png")
@@ -920,8 +851,7 @@ func _render_ability(m: Dictionary, box: Control) -> void:
 	var title_h := float(m["title_h"])
 	var title_size := int(m["title_size"])
 
-	# The Poke-POWER / Poke-BODY pill, top left. Base Set's "Pokémon Power"
-	# predates the split and is shown as a Power, which is what it behaves as.
+	# The Poke-POWER / Poke-BODY pill, top left.
 	var stem := "power"
 	if String(ability.get("type", "")).to_lower().contains("body"):
 		stem = "body"
@@ -1056,12 +986,7 @@ func _render_meta(m: Dictionary, box: Control) -> void:
 				   HORIZONTAL_ALIGNMENT_LEFT, false, true)
 
 
-## A set symbol for the glass. Most of the symbols carry a white keyline and
-## read fine as they are; base1, base2 and base3 do not, so a white_icon_* cut
-## was made for those three — a straight palette invert of the original, which
-## on base1's opaque wordmark means a WHITE BLOCK WITH BLACK LETTERING, not
-## white lettering on nothing. Anything with a white cut uses it, so dropping a
-## new white_icon_<set>.png into Set_Icons/ is all it takes to fix another one.
+## A set symbol for the glass.
 func _set_symbol(set_id: String) -> Texture2D:
 	var white := _load_texture(SET_ICON_DIR + "white_icon_" + set_id + ".png")
 	if white != null:
@@ -1069,10 +994,7 @@ func _set_symbol(set_id: String) -> Texture2D:
 	return _load_texture(SET_ICON_DIR + "icon_" + set_id + ".png")
 
 
-## An ability or attack name, centred on the TRUE middle of the box. That is
-## deliberate: it means a one-energy attack sits nearer its damage and a
-## five-energy attack sits nearer its cost, which reads as a real card. The
-## only concession is a shrink if the name would actually collide with either.
+## An ability or attack name, centred on the TRUE middle of the box.
 func _add_centred_title(box: Control, text: String, size: int, y: float, row_h: float) -> void:
 	if text == "":
 		return
@@ -1138,18 +1060,14 @@ static func _join_or(names: Array) -> String:
 	return ", ".join(head) + " or " + String(names[names.size() - 1])
 
 
-## The energy icons shown top right. Pokemon only — a Trainer with HP (the
-## Fossils, Clefairy Doll) has no type at all, which is exactly why the HP is
-## allowed to run flush to the right edge on those cards.
+## The energy icons shown top right.
 func _header_types(card: Dictionary) -> Array:
 	if String(card.get("supertype", "")) != "Pokémon":
 		return []
 	return _string_array(card.get("types", []))
 
 
-## The border colour. Pokemon take their type; a dual type takes the half that
-## ISN'T Metal or Darkness, because those two are the greys and the other half
-## is what the card actually reads as.
+## The border colour.
 func _border_color(card: Dictionary) -> Color:
 	var supertype := String(card.get("supertype", ""))
 
@@ -1165,8 +1083,7 @@ func _border_color(card: Dictionary) -> Color:
 
 	if supertype == "Energy":
 		# Basic energy has no types array at all, and a special energy's colour
-		# is whatever type its NAME mentions first. Neither has a type field to
-		# read, so both go through the name.
+		# is whatever type its NAME mentions first.
 		var lower := String(card.get("name", "")).to_lower()
 		for pair in ENERGY_NAME_COLORS:
 			if lower.contains(String(pair[0])):
@@ -1206,8 +1123,7 @@ func _card_image_path(uid: String) -> String:
 #     { "icon": "res://...png" }     an inline energy symbol
 #
 # A WORD is an Array of tokens that must stay together (so "Fire," becomes the
-# icon and the comma, with no space allowed between them). A LINE is an Array
-# of { "word": Array, "space": bool } — space says whether a space precedes it.
+# icon and the comma, with no space allowed between them).
 
 ## Splits card text into words, swapping energy type words for their symbol
 ## wherever the surrounding words say the word means an energy rather than
@@ -1259,8 +1175,7 @@ func _split_keep_spaces(text: String) -> Array:
 	return out
 
 
-## The energy-word substitution. Finds every run of type words, decides which
-## runs are talking about energy, and replaces those with icon atoms.
+## The energy-word substitution.
 ##
 ## A run converts when:
 ##   - the word after it is Energy / Pokémon / basic / less / more, or
@@ -1366,8 +1281,7 @@ static func _type_regex() -> RegEx:
 	return _type_run_regex
 
 
-## Greedy wrap. Returns an Array of lines; each line is an Array of the same
-## { "word", "space" } entries the tokeniser produced.
+## Greedy wrap.
 func _wrap(words: Array, width: float, font_size: int) -> Array:
 	var lines: Array = []
 	var line: Array = []
@@ -1392,14 +1306,12 @@ func _wrap(words: Array, width: float, font_size: int) -> Array:
 
 
 ## An inline icon is drawn as an exact square and carries no padding of its own,
-## so it costs exactly its own width here. The space between words already
-## separates it from the text either side.
+## so it costs exactly its own width here.
 ##
 ## Do NOT try to widen it for breathing room: add_image's `pad` argument only
 ## pads an image that is SMALLER than the box, and these icons are 100x100
 ## sources, so asking for a wider box stretches and enlarges the icon instead of
-## padding it. Anything added at draw time and not counted here would also let a
-## line render wider than the box it was measured for.
+## padding it.
 func _word_width(word: Array, font_size: int) -> float:
 	var total := 0.0
 	for token in word:
@@ -1427,8 +1339,7 @@ func _line_plain_text(line: Array) -> String:
 
 
 ## A line is taller when it carries a glyph Kenney doesn't have, because the
-## fallback face has deeper metrics. Only delta, star, the Nidoran genders and
-## the e-card Greek letters do that, so most lines are the plain height.
+## fallback face has deeper metrics.
 func _line_height(text: String, font_size: int, bold: bool = false) -> float:
 	var base := _get_bold_base_font() if bold else _get_base_font()
 	if base != null and text != "":
@@ -1442,8 +1353,6 @@ func _line_height(text: String, font_size: int, bold: bool = false) -> float:
 
 ## Picks a rule box's font size: the largest that gets the text onto ONE line,
 ## failing that the largest that gets it onto two, failing that the ceiling.
-## Boilerplate is the same handful of sentences on hundreds of cards, so it is
-## worth trading a couple of points of size for a box that stays out of the way.
 func _fit_rule_size(text: String, width: float, shrink: int) -> int:
 	var ceiling := maxi(FONT_RULE - shrink, 12)
 	var floor_size := mini(FONT_RULE_MIN, ceiling)
@@ -1457,8 +1366,7 @@ func _fit_rule_size(text: String, width: float, shrink: int) -> int:
 
 
 ## Largest size from `ceiling` down to `floor_size` at which `text` fits in
-## `width`. Used for the three rows that have to share their line with
-## something else, rather than for the whole stack's shrink-to-fit.
+## `width`.
 func _fit_text(text: String, width: float, ceiling: int, floor_size: int,
 			   bold: bool = false) -> int:
 	if text == "" or width <= 0.0:
@@ -1470,9 +1378,7 @@ func _fit_text(text: String, width: float, ceiling: int, floor_size: int,
 
 
 ## How much room a TRUE-centred label has when `left` px are used on the left
-## of the box and `right` px on the right. Centring means the label can only
-## use twice the SMALLER free side, so mirroring the wider one is the honest
-## answer — which is what keeps the name centred instead of nudging it aside.
+## of the box and `right` px on the right.
 func _centred_room(content_w: float, left: float, right: float) -> float:
 	return maxf(content_w - maxf(left, right) * 2.0 - ICON_GAP * 2.0, 1.0)
 
@@ -1490,8 +1396,6 @@ func _badge_width(ability: Dictionary) -> float:
 
 
 ## Width the header's right-hand side needs: the type icons plus the HP.
-## Measured at the FULL name size so it is an upper bound — the HP is later
-## drawn at the fitted name size, which can only be smaller.
 func _header_right_width(card: Dictionary) -> float:
 	var total := 0.0
 	for _type_name in _header_types(card):
@@ -1519,8 +1423,7 @@ func _text_width(text: String, font_size: int, bold: bool = false) -> float:
 # ══════════════════════════════════════════════════════════════════════════
 
 ## A type colour lifted far enough out of the black to read as an accent on the
-## glass. Hue and saturation are untouched, so Darkness stays the same near-black
-## purple-grey it always was — just light enough to see.
+## glass.
 static func _spine_colour(accent: Color) -> Color:
 	if accent.v >= SPINE_MIN_V:
 		return accent
@@ -1528,8 +1431,7 @@ static func _spine_colour(accent: Color) -> Color:
 
 
 ## One glass box: the shader on an inflated ColorRect, and an exactly-sized
-## Control on top of it for the content. The content Control is what every
-## _render_* function receives, so its (0,0) is the box's real top left.
+## Control on top of it for the content.
 func _make_box(pos: Vector2, size: Vector2, accent: Color) -> Control:
 	var rect := ColorRect.new()
 	rect.position = pos - Vector2(SHADOW_PAD, SHADOW_PAD)
@@ -1543,9 +1445,7 @@ func _make_box(pos: Vector2, size: Vector2, accent: Color) -> Control:
 	mat.set_shader_parameter("rect_size",     rect.size)
 	mat.set_shader_parameter("pad",           SHADOW_PAD)
 	mat.set_shader_parameter("corner_radius", CORNER_R)
-	# 2026-12-09 (user): a SOLID TILE, not glass - the opaque tile colour with the
-	# tile's dark bottom edge and light top lip (UIKit.make_tile_style). The type-colour
-	# frame, glow and shadow are unchanged.
+	# The type-colour frame, glow and shadow are unchanged.
 	mat.set_shader_parameter("fill",          UIKit.tile_fill() if _theme() != null else GLASS_FALLBACK)
 	mat.set_shader_parameter("tile_edge_px",  5.0)
 	mat.set_shader_parameter("tile_lip_px",   1.0)
@@ -1571,8 +1471,8 @@ func _make_box(pos: Vector2, size: Vector2, accent: Color) -> Control:
 	mat.set_shader_parameter("shadow_dy",     SHADOW_DY)
 	mat.set_shader_parameter("shadow_blur",   SHADOW_BLUR)
 	rect.material = mat
-	# One holder per box (the glass + its content) so the open animation can fade
-	# and drop each box as a unit. It sits at the origin, so no layout number moved.
+	# One holder per box (the glass + its content) so the open animation can fade and
+	# drop each box as a unit.
 	var holder := Control.new()
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box_root.add_child(holder)
@@ -1607,10 +1507,8 @@ func _add_label(parent: Control, text: String, pos: Vector2, size: Vector2,
 	return label
 
 
-## No tinting anywhere: every icon this panel draws is artwork that already
-## reads on the glass. The mono symbols that did not are drawn from their
-## white_icon_* cuts instead — recolouring at draw time was the first fix and it
-## flattened the dark cutouts inside the promo star.
+## No tinting anywhere: every icon this panel draws is artwork that already reads
+## on the glass.
 func _add_icon(parent: Control, tex: Texture2D, pos: Vector2, size: Vector2) -> TextureRect:
 	var rect := TextureRect.new()
 	rect.texture = tex
@@ -1664,10 +1562,7 @@ func _add_rich(parent: Control, lines: Array, font_size: int, pos: Vector2,
 # FONT / TEXTURE / ARRAY HELPERS
 # ══════════════════════════════════════════════════════════════════════════
 
-## The Kenney face on its own. Caps-only by design — lowercase letters share
-## the uppercase outlines — which is why nothing here calls to_upper(): the
-## text renders as capitals anyway, and forcing the case would turn a delta
-## into a capital delta and an accented e into a glyph half the sets need.
+## The Kenney face on its own.
 static func _get_base_font() -> FontFile:
 	if _base_font == null:
 		_base_font = load(FONT_PATH)
@@ -1675,17 +1570,14 @@ static func _get_base_font() -> FontFile:
 
 
 ## The SemiBold cut of the same family, for the things the card announces — its
-## name, its HP, an attack's name and its damage. Everything else stays Medium.
+## name, its HP, an attack's name and its damage.
 static func _get_bold_base_font() -> FontFile:
 	if _bold_base_font == null:
 		_bold_base_font = load(FONT_BOLD_PATH)
 	return _bold_base_font
 
 
-## Either face, with the same symbol fallback chained behind it. `bold` is
-## threaded through every measure and every draw, so a name is measured in the
-## face it is drawn in — SemiBold is wider than Medium, and measuring one in the
-## other is how a fitted name ends up overlapping the HP beside it.
+## Either face, with the same symbol fallback chained behind it.
 static func _face(bold: bool) -> FontVariation:
 	return _get_bold_font() if bold else _get_font()
 
@@ -1718,8 +1610,7 @@ static func _theme_col(key: String, fallback: Color) -> Color:
 
 
 ## The message box's own three colours, so the glass here is literally the glass
-## a message box is made of. They live in UITheme.MSGBOX, not in the theme
-## dictionary col() reads, which is why this is a second accessor.
+## a message box is made of.
 static func _msgbox_col(key: String, fallback: Color) -> Color:
 	var ui := _theme()
 	return fallback if ui == null else ui.msgbox_col(key)
@@ -1732,8 +1623,7 @@ static func _text_colour(muted: bool) -> Color:
 
 
 ## Kenney, plus a system face behind it for the seven glyphs Kenney lacks:
-## delta, star, the Nidoran genders and the e-card alpha/beta/gamma. Nothing in
-## UI_Themes/ carries any of them, so this has to come from the OS.
+## delta, star, the Nidoran genders and the e-card alpha/beta/gamma.
 static func _get_font() -> FontVariation:
 	if _font != null:
 		return _font
@@ -1768,8 +1658,7 @@ static func _load_texture(path: String) -> Texture2D:
 	return tex
 
 
-## Scales `source` down to fit inside `cell`, keeping its aspect. Set symbols
-## are anywhere from 41x21 to 128x128, so none of them can be drawn square.
+## Scales `source` down to fit inside `cell`, keeping its aspect.
 static func _fit(source: Vector2, cell: Vector2) -> Vector2:
 	if source.x <= 0.0 or source.y <= 0.0:
 		return cell
@@ -1794,8 +1683,7 @@ static func _dict_array(value) -> Array:
 	return out
 
 
-## Pulls the "type" out of a weaknesses / resistances array. Every value in the
-## data is the standard x2 / -30, so only the type is worth drawing.
+## Pulls the "type" out of a weaknesses / resistances array.
 static func _entry_types(value) -> Array:
 	var out: Array = []
 	if value is Array:

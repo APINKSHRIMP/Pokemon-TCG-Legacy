@@ -2,20 +2,8 @@ class_name TradeScreen
 extends Control
 
 # ============================================================
-# CARD TRADE SCREEN (2026-12-04)
 # ============================================================
 # Shown behind an NPC's Yes/No box when they offer a card trade (MapManager._open_trade).
-# Left = what the player GIVES, right = what they GET; a spinning swap icon between them.
-#   open()       the cards float up and fade in, one every CARD_STAGGER seconds (not waiting),
-#                then drift gently while the player decides
-#   play_swap()  after YES: given cards go grey, received cards get their colour back (with a
-#                shine sweep), the icon pops, then they swap sides on two arcs (given: down and
-#                right, received: up and left). Each received card lands with a warm flash,
-#                twinkles and a little bounce, then "Trade complete!" pops up
-#   close()      fades the whole screen out and frees it
-# A click (or Space / Enter) skips whatever is animating; reduce motion skips the motion.
-# The cards cast the match board's soft shadows (CardShadow), lifted while they fly.
-# The particle textures are Match_Flair's, so the look matches the match board.
 #
 # setup(give, receive): each an Array of {"id", "count", "name", "owned", "texture"},
 # total copies 1-4 a side.
@@ -24,7 +12,6 @@ signal finished_swap
 
 const MatchFlair := preload("res://Scripts/Main_Match_Gameplay_Scripts/Match_Flair.gd")
 
-# ---- TWEAKABLE ---------------------------------------------------------------
 ## Card size by how many copies sit on one side (1-4), at 1920x1080.
 const CARD_SIZES := {1: Vector2(310, 432), 2: Vector2(290, 404), 3: Vector2(270, 376), 4: Vector2(250, 348)}
 ## Horizontal centre of each side as a fraction of the screen width.
@@ -252,7 +239,6 @@ func _build_side(side: String) -> void:
 	_info.append(_place_centred(head, Vector2(_side_x(side), _y(HEADER_Y)), Vector2(700, 70)))
 
 	# One block per card: friendly name, then Needed / Owned (give) or You get / Owned (receive).
-	# Two to a row, so four long names never run into the swap icon.
 	var grid := GridContainer.new()
 	grid.columns = mini(list.size(), INFO_COLUMNS)
 	grid.add_theme_constant_override("h_separation", 46)
@@ -305,7 +291,7 @@ func _chip(text: String, colour_key: String) -> PanelContainer:
 	return chip
 
 
-## `node` centred on `at` inside a box of `box_size`. Returns the box.
+## `node` centred on `at` inside a box of `box_size`.
 func _place_centred(node: Control, at: Vector2, box_size: Vector2) -> Control:
 	var box := CenterContainer.new()
 	box.size = box_size
@@ -377,7 +363,7 @@ func open() -> void:
 
 # ---- swap -------------------------------------------------------------------
 
-## After YES. Awaitable; also emits finished_swap.
+## After YES.
 func play_swap() -> void:
 	_kill_tweens()
 	_idle = false
@@ -401,7 +387,7 @@ func play_swap() -> void:
 		_show_done()
 		await get_tree().create_timer(DONE_HOLD).timeout
 	else:
-		# 1. Recolour: your cards go grey, theirs get their colour back with a shine across them.
+		# 1.
 		_icon_pop()
 		var tw := create_tween().set_parallel(true)
 		for c in _cards:
@@ -422,7 +408,7 @@ func play_swap() -> void:
 			tw.tween_property(node, "modulate:a", 0.0, RECOLOUR_TIME)
 		_tweens.append(tw)
 		await tw.finished
-		# 2. The arcs. Given cards dip down on their way right, received ones rise up on their way left.
+		# 2.
 		if not _skip:
 			SoundManagerScript.play_sfx(SoundManagerScript.SFX_card_draw_sound, 0.92)
 		var last: Tween = null
@@ -436,7 +422,7 @@ func play_swap() -> void:
 			await get_tree().create_timer(maxf(LAND_FLASH_TIME, LAND_BOUNCE_TIME)).timeout
 		_snap_to(targets)
 		_land_sound()
-		# 3. Done.
+		# 3.
 		_show_done()
 		if not _skip:
 			await get_tree().create_timer(DONE_HOLD).timeout
@@ -462,7 +448,7 @@ func _targets() -> Array:
 	return targets
 
 
-## One card's arc to `to`, starting after `delay`. Returns its tween.
+## One card's arc to `to`, starting after `delay`.
 func _fly(c: Dictionary, to: Dictionary, delay: float) -> Tween:
 	var rect: TextureRect = c["rect"]
 	var receiving := str(c["side"]) == "receive"
@@ -664,7 +650,7 @@ static func _additive() -> CanvasItemMaterial:
 	return _add_mat
 
 
-## Fades the screen out and frees it. Awaitable.
+## Fades the screen out and frees it.
 func close() -> void:
 	_kill_tweens()
 	_idle = false
@@ -681,8 +667,7 @@ func _kill_tweens() -> void:
 	_tweens.clear()
 
 
-## A click / Space / Enter while something animates skips to its end. During the fly-in a
-## mouse click still reaches the Yes / No buttons (a key is kept, so Space can't trade by accident).
+## A click / Space / Enter while something animates skips to its end.
 func _input(event: InputEvent) -> void:
 	if not _busy:
 		return
@@ -702,8 +687,6 @@ func _input(event: InputEvent) -> void:
 # ---- the swap icon ------------------------------------------------------------
 
 ## Two curved arrows chasing each other round a circle (drawn, so it stays crisp at any size).
-## On the game's chip plate, in the theme's two accent colours. `ring` (0..1) is a pulse that
-## grows out from the plate and fades.
 class SwapIcon extends Control:
 	var ring := 0.0:
 		set(v):

@@ -1,64 +1,44 @@
 class_name GymChallengeAudienceManager
 
 # ============================================================
-# GYM CHALLENGE AUDIENCE MANAGER
-# Static helper — generates and partially regenerates the
-# spectator audience for the Gym Challenge Hall.
-# Call update_audience_state() from Hall._scene_setup() before
-# MapManager runs, then spawn entries from get_audience_npc_entries()
-# after MapManager.initialise() completes.
+# GYM CHALLENGE AUDIENCE MANAGER Static helper — generates and
+# partially regenerates the spectator audience for the Gym Challenge
+# Hall.
 # ============================================================
 
 # ============================================================
-# TWEAKABLE: AUDIENCE COUNTS  [left_count, top_count, right_count]
-# Left and right stands hold 36 max; top stand holds 40 max.
 # ============================================================
 # ============================================================
-# TWEAKABLE: ATTENDANCE
-# Fraction of each stand's seats filled, by time of day, on the day the challenge
-# opens. Interest then decays by DAILY_DECAY per day: afternoon runs 100%, 90%,
-# 81%, 73%, 66% ... so the stands thin out as the tournament drags on.
+# Interest then decays by DAILY_DECAY per day: afternoon runs 100%, 90%, 81%, 73%,
+# 66% ... so the stands thin out as the tournament drags on.
 #
 # This replaced a hardcoded table that only covered days 9-14, which left the
 # stands completely empty on day 8 (the day the challenge opens) and again from
-# day 15 on. The challenge has no end date any more -- it runs until all eight
-# leaders are beaten -- so the curve has to hold for any day.
+# day 15 on.
 # ============================================================
-## The day the challenge opens = the PEAK crowd (moved from 8 when the challenge start moved to
-## day 13, 2026-11-27: on day 13 the old curve had already decayed to ~59%). Earlier days count
-## as the start too (elapsed clamps at 0).
+## Earlier days count as the start too (elapsed clamps at 0).
 const CHALLENGE_START_DAY := 13
 const BASE_ATTENDANCE: Dictionary = {
 	"Morning": 0.80, "Afternoon": 1.00, "Evening": 0.50, "Night": 0.20, "Bedtime": 0.0,
 }
 const DAILY_DECAY := 0.9
-## TWEAKABLE: word gets round as the player climbs. Each Gym Leader beaten adds this much on top
-## of whatever the slot's attendance is (Lt. Surge, 3rd: x1.3. Blaine, 7th: x1.7). A multiplier,
-## so a thin Night late on stays thin. The stands cap at their seat counts.
+## Each Gym Leader beaten adds this much on top of whatever the slot's attendance is (Lt.
 const LEADER_CROWD_BONUS := 0.1
 
 # ============================================================
-# TWEAKABLE: REGENERATION PERCENTAGES
-# Fraction of the audience that is randomly replaced per event type.
 # ============================================================
 const REGEN_PCT_PLAZA        := 0.4  # 40% change when player visited the plaza
 const REGEN_PCT_DEFEAT       := 0.6  # 60% change after defeating an opponent
 const REGEN_PCT_TIME_ADVANCE := 0.9  # 90% change after a time-zone transition
 
 # ============================================================
-# TWEAKABLE: ANIMATION VARIETY
-# Chance that any individual NPC uses the _random pattern variant
-# instead of the plain facing direction.
 # ============================================================
 const RANDOM_PATTERN_CHANCE := 0.3
 
 # ============================================================
-# TWEAKABLE: NPC SPRITE POOL
-# Add or remove sprite names here to control which characters
-# appear in the stands. One name per line for easy editing.
+# One name per line for easy editing.
 # ============================================================
 ## Names must match Overworld_Sprites filenames EXACTLY (case too: exports are case-sensitive).
-## Re-synced to the 2026-09-08 rename on 2026-11-27 (43 stale names were loading blank seats).
 const NPC_SPRITE_POOL: Array = [
 	"NPC02", "NPC03", "NPC04", "NPC05", "NPC07", "NPC09", "NPC10", "NPC11",
 	"NPC12", "NPC16", "NPC21", "NPC22", "NPC23", "NPC24", "NPC25", "NPC28",
@@ -136,7 +116,7 @@ const TOP_SEATS: Array = [
 # ============================================================
 
 ## Determine the appropriate regeneration level and update the
-## persisted audience in GameState.  Call from Hall._scene_setup().
+## persisted audience in GameState.
 static func update_audience_state(
 	date: int, time: String,
 	from_plaza: bool, returning_from_battle: bool

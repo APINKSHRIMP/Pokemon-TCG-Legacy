@@ -5,9 +5,7 @@ extends RefCounted
 ##
 ## Deck names, opponent names and gift values are typed by hand in JSON, so a
 ## capitalisation slip ("Stoke the flames" vs "Stoke The Flames") silently breaks
-## the lookup. NTFS hides that locally -- the game only ships on Windows -- but the
-## project is public and a PCK index, ext4 and APFS are all case-sensitive, so the
-## same data would fail for anyone running it elsewhere.
+## the lookup.
 ##
 ## Each directory is indexed once and cached for the session.
 
@@ -31,7 +29,7 @@ static func _index(dir_path: String) -> Dictionary:
 
 
 ## Full path to `name + extension` inside `dir_path`, matched without regard to
-## case. Returns "" when nothing matches.
+## case.
 static func resolve(dir_path: String, name: String, extension: String = ".json") -> String:
 	if name.strip_edges() == "":
 		return ""
@@ -47,8 +45,7 @@ static func deck_path(deck_name: String) -> String:
 	return resolve("res://NPC_and_Opponent_Data/Opponent_Deck_Data", deck_name)
 
 
-## Case-insensitive key lookup in a dictionary loaded from JSON. Returns the key as
-## actually spelled in the data, or "" when absent.
+## Case-insensitive key lookup in a dictionary loaded from JSON.
 static func match_key(source: Dictionary, wanted: String) -> String:
 	if source.has(wanted):
 		return wanted
@@ -63,7 +60,6 @@ static func invalidate() -> void:
 	_dir_cache.clear()
 
 
-## The image FILE name for a card id. A few ids hold characters a Windows filename can't (Unown ? is "ex10-?"),
-## so their image is saved under a spelled-out name instead. Every card-image path goes through this.
+## The image FILE name for a card id.
 static func card_image_name(card_id: String) -> String:
 	return card_id.replace("?", "question")

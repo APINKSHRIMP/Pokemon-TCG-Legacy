@@ -4,12 +4,7 @@ extends RefCounted
 # ============================================================
 # MENU BACKDROP - the blurred overworld behind every menu and shop
 # ============================================================
-# The menu twin of MatchBackdrop. When the Escape menu or a shop is opened from
-# the map, MenuTransition takes ONE screenshot of the overworld (capture()) and
-# zooms it in, blurred and darkened, exactly like the start of a match. Every
-# menu screen from then until the player is back on the map builds the same
-# picture behind its UI with add_field(), so moving between the main menu, its
-# sub-menus and a shop's screens never changes the background.
+# The menu twin of MatchBackdrop.
 #
 # It keeps its OWN screenshot rather than writing MatchBackdrop.source: the way
 # out of a match cross-fades from the match's screenshot, and a menu opened in
@@ -17,7 +12,6 @@ extends RefCounted
 #
 # With nothing captured (the title screen, first boot, the autotester, Options
 # opened from a match) add_field() is the theme's normal field.
-# Cleared when a map loads (MapManager.initialise) and when the Escape menu closes.
 # ============================================================
 
 ## Set by MenuTransition just before a menu is built: the next add_field() starts its
@@ -40,8 +34,7 @@ static func clear() -> void:
 	focus = Vector2(0.5, 0.5)
 
 
-## Reads the CURRENT frame of `viewport` back from the GPU. Await
-## RenderingServer.frame_post_draw first so the frame is complete.
+## Reads the CURRENT frame of `viewport` back from the GPU.
 static func capture(viewport: Viewport, focus_px: Vector2) -> void:
 	var img: Image = viewport.get_texture().get_image()
 	if img == null or img.is_empty():
@@ -64,8 +57,7 @@ static func make_rect(progress: float = 1.0) -> ColorRect:
 
 
 ## The menu stand-in for UIKit.add_field(): the blurred map at the very back,
-## the theme's stripes over it. Returns the stripes rect (the node add_field
-## would have returned). Falls back to the plain field with no screenshot.
+## the theme's stripes over it.
 static func add_field(parent: Control) -> ColorRect:
 	var stripes: ColorRect = UIKit.add_field(parent)
 	if not has():

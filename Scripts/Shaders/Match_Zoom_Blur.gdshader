@@ -4,9 +4,8 @@ shader_type canvas_item;
 // MATCH ZOOM BLUR — the overworld zooming in on the player
 // ============================================================
 // Normally drawn over ONE frozen screenshot of the overworld (MatchBackdrop.capture),
-// so the same picture at progress 1.0 can be drawn again later - on the match
-// board, the outro and the best-of-three screen - and come out pixel-identical.
-// That is what makes the hand-overs between scenes invisible.
+// so the same picture at progress 1.0 can be drawn again later - on the match board,
+// the outro and the best-of-three screen - and come out pixel-identical.
 //
 // The LIVE-screen twin is Match_Zoom_Blur_Live.gdshader (kept separate: a screen-texture
 // uniform forces a full-screen copy every frame, which the match board must not pay).

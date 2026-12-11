@@ -6,9 +6,7 @@ extends SceneTree
 ##   Godot --headless --script res://Scripts/Utilities/verify_schedule.gd
 ##
 ## Python's migrate_npc_data.py verify proves the FILES are a lossless rewrite of
-## the old day files. This proves the GAME reads them the same way -- the two
-## resolvers are independent implementations of the same rules, so agreeing on
-## every slot is a real check rather than a tautology.
+## the old day files.
 
 const MAPS := {
 	"Celeste_Harbour": [1, 20],
@@ -37,8 +35,7 @@ const TIMES := ["Morning", "Afternoon", "Evening", "Night", "Bedtime"]
 
 var _exit_code := 0
 
-## Schedule gaps found while checking condition branching. Reported, not failed
-## -- they are missing content rather than a broken resolver.
+## Schedule gaps found while checking condition branching.
 var _gaps: Array = []
 
 
@@ -95,8 +92,7 @@ func _initialize() -> void:
 
 
 ## Every spawnable entry needs a name and a position, or MapManager drops it with
-## a push_error at load time. Placeholders (e.g. Olly's intro entry) have no
-## position by design: they are only ever fought from a cutscene.
+## a push_error at load time.
 func _check_entries(map_name: String, day: int, time: String, cast: Dictionary) -> int:
 	var bad := 0
 	for section in ["npcs", "opponents"]:
@@ -120,17 +116,13 @@ func _check_entries(map_name: String, day: int, time: String, cast: Dictionary) 
 ## A character with rules gated on opposite sides of a condition must resolve to a
 ## DIFFERENT entry depending on that condition, and must be present either way.
 ##
-## Rule selection originally looked only at days/times, so the first rule covering
-## a slot always won and its condition then filtered the character out entirely --
-## the Pikachu Fans vanished on defeat instead of relocating, and the three
-## gym-leader phases could never have worked. This drives the resolver with a
-## stubbed evaluator forced true and forced false, and checks both.
+## This drives the resolver with a stubbed evaluator forced true and forced false,
+## and checks both.
 func _check_condition_variants() -> int:
 	var bad := 0
 	var checked := 0
 	# A stub that answers false to both a condition and its negation is not a world
-	# state that can exist. These two model coherent ones -- nothing done yet, and
-	# everything done -- by answering each condition according to its polarity.
+	# state that can exist.
 	var nothing_done := func(c: Dictionary) -> bool: return _world_says(c, false)
 	var all_done := func(c: Dictionary) -> bool: return _world_says(c, true)
 
@@ -160,14 +152,12 @@ func _check_condition_variants() -> int:
 					if yes.is_empty() or no.is_empty():
 						# One side has no rule covering this slot at all -- a gap in the
 						# authored schedule rather than the resolver choosing wrongly.
-						# Surfaced as a note, because filling it is a content call.
 						_gaps.append("%s / %s, day %d %s: only present %s the gate"
 							% [map_name, name, day, time,
 							   "after" if no.is_empty() else "before"])
 					elif yes == no and (yes.has("condition") or no.has("condition")):
 						# Same GATED entry either side of the gate means one of the two rules
-						# is unreachable. An ungated rule matching both times is correct --
-						# a character may branch on some days and not others.
+						# is unreachable.
 						printerr("  %s/%s d%d %s: gate changes nothing; a rule is unreachable"
 							% [map_name, name, day, time])
 						bad += 1
@@ -204,10 +194,7 @@ func _entry_for(map_name: String, name: String, day: int, time: String,
 
 
 ## Every character must still resolve against All_NPC_Constant_Data.json, which is
-## keyed by name. The migration renamed characters ("CH 1 D Old Guy Neighbour" ->
-## "Old Guy Neighbour"); when the constants file was not renamed to match, every
-## NPC silently lost its sprite and the map load crashed on the first one. Nothing
-## else in this file would have noticed, so it is checked explicitly.
+## keyed by name.
 func _check_constants() -> int:
 	var bad := 0
 	var checked := 0
@@ -220,8 +207,7 @@ func _check_constants() -> int:
 					continue
 				checked += 1
 				# What the spawner actually sees: the character's own fields with
-				# the constants layered underneath. A sprite may legitimately live
-				# in either place -- what matters is that one of them supplies it.
+				# the constants layered underneath.
 				var body: Dictionary = {}
 				for key in character:
 					if key not in ["when", "days", "times", "loop", "kind"]:
@@ -285,10 +271,7 @@ func _check_story_characters() -> int:
 	return bad
 
 
-## A map must be deserted on every day before it opens. This is what broke when the
-## Gym Plaza kept an authored_through of 1: its shopkeepers carried no `days` at
-## all, so they stood in an area the player cannot reach yet, and every dated rule
-## in the file resolved back to day 1 and could never fire.
+## A map must be deserted on every day before it opens.
 func _check_closed_before_opening() -> int:
 	var bad := 0
 	for map_name in MAPS:

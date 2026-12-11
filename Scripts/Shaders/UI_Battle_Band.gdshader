@@ -3,18 +3,12 @@ shader_type canvas_item;
 // ============================================================
 // UI BATTLE BAND — the slanted gradient bands on the intro / outro screens
 // ============================================================
-// One node per band. The gradient is the outcome's three stops (theme purple for
-// the intro, green for a win, red for a loss); the slant is a straight cut across
-// the rect, antialiased in pixels rather than UV so both bands cut at the same
-// visual sharpness whatever height they are given.
+// One node per band.
 //
 // ── WHY THE BANDS OVERHANG THE SCREEN ────────────────────────
 // Each band is authored TALLER than its 21.5% and pushed off the top or bottom
 // edge, because the entrance animation slides it further in the direction it
-// already travelled. Without the overhang the second, slow phase would drag the
-// band's far edge into view and open a gap at the screen edge. The overhang is
-// the caller's job (see Battle_Frame.gd BAND_OVERHANG); this shader only knows
-// how to cut a slanted edge.
+// already travelled.
 //
 // ── THE CUT ──────────────────────────────────────────────────
 // `cut_start` and `cut_end` are the cut's height as a fraction of the rect, at

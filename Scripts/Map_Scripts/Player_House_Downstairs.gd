@@ -9,15 +9,10 @@ const NOTE_LOOK_BACK_DELAY := 0.5   # after the fade in, before the player turns
 
 # ── Morning 2: Ellie rings about breakfast at Café Mieux — TWEAKABLE ────────
 # Only for saves that woke up on day 1 ("new" / "rules"; CafeBreakfastCutscene.call_due).
-# It rings once the player has walked this far (world px, summed along the path they
-# actually walked) since coming in, so not the instant they arrive downstairs.
-# ISSUE #352: 4x the old 32px, and measured as distance walked rather than straight-line
-# displacement so a small room can't keep the call from ever ringing.
 const CAFE_CALL_ID := "cafe_call_ellie"
 const CAFE_CALL_TRIGGER_DISTANCE := 128.0
 # ── Morning 3: Alexander rings from the Town Hall queue — TWEAKABLE ─────────
-# 2026-11-12 (user): "as the player takes a few steps downstairs", for every start that didn't
-# meet Olly this morning (RegistrationReminders.first_call_due). World px walked, as above.
+# World px walked, as above.
 const REGISTRATION_CALL_TRIGGER_DISTANCE := 48.0
 
 ## The call armed for this visit ("" = none) and how far the player walks before it rings.
@@ -59,9 +54,7 @@ func _process(_delta: float) -> void:
 		_play_cafe_call()
 
 
-## Ellie's breakfast call (morning 2) or Alexander's queue call (morning 3). The player stops
-## where they are until it hangs up; only then is it marked as taken, so a quit mid-call rings
-## again next time.
+## Ellie's breakfast call (morning 2) or Alexander's queue call (morning 3).
 func _play_cafe_call() -> void:
 	_player.lock_movement()
 	MapManager.cutscene_active = true   # keeps the menu shut for the call
@@ -78,8 +71,7 @@ func _play_cafe_call() -> void:
 	_player.unlock_movement()
 
 
-## The taxi intro walks the player in through the front door. A beat, they look back
-## down at the door, spot the note, look up and read it. Then the house is theirs.
+## The taxi intro walks the player in through the front door.
 func _play_note_through_door() -> void:
 	_player.lock_movement()
 	await get_tree().create_timer(NOTE_LOOK_BACK_DELAY).timeout
@@ -105,9 +97,7 @@ func _scene_setup():
 	_apply_moved_in_state()
 
 # The scene still holds the old "Moving In" layer and its box collisions; the player
-# lives here already, so only the furnished "Post Move In" set is ever shown. The
-# unused collision set is REMOVED (hiding a StaticBody2D doesn't stop it colliding).
-# SceneCache re-instantiates the scene fresh on every visit, so queue_free() is safe.
+# lives here already, so only the furnished "Post Move In" set is ever shown.
 func _apply_moved_in_state() -> void:
 	var moving_in_layer := $DOWNSTAIRS.get_node_or_null("Moving In")
 	if moving_in_layer != null:

@@ -1,7 +1,6 @@
 extends BaseMapScene
 
-## The Celeste Harbour Card Mart interior. The shopkeeper's opening week lives in
-## Shopkeeper_Script.gd; Ellie and Alexander's day-2 visit in Card_Mart_Duo_Cutscene.gd.
+## The Celeste Harbour Card Mart interior.
 
 const SCENE_PATH = "res://Scenes/Map_Scenes/Card_Mart.tscn"
 

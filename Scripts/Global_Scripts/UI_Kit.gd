@@ -5,8 +5,7 @@ extends RefCounted
 # UIKit — the reusable UI components, skinned from UITheme
 # ============================================================
 # Static helpers on a RefCounted, the same shape as ShopChrome, which this sits
-# alongside. Every screen is assembled from these; none of them should be
-# hand-rolled a second time in a screen script.
+# alongside.
 #
 #   Chrome      add_field() · add_header() · add_footer()
 #   Content     make_panel() · make_chip() · make_slot() · make_meter()
@@ -22,25 +21,19 @@ extends RefCounted
 #
 # ── REDUCED MOTION ───────────────────────────────────────────
 # Every animated component asks UITheme.motion_reduced() at build time and
-# re-checks it when the theme changes. Motion stops; nothing disappears. A
-# frozen chevron field still reads as the design, an absent one does not.
+# re-checks it when the theme changes.
 # ============================================================
 
-const SHADER_CHROME := "res://Scripts/Shaders/UI_Chrome_Bar.gdshader"
 const SHADER_FIELD  := "res://Scripts/Shaders/UI_Field.gdshader"
 const SHADER_RING   := "res://Scripts/Shaders/UI_Selection_Ring.gdshader"
 const SHADER_SLOT   := "res://Scripts/Shaders/UI_Slot.gdshader"
 
-# The DESIGN screen: the smallest canvas the game ever gets. Every absolute
-# number in this file is a pixel in this space.
+# The DESIGN screen: the smallest canvas the game ever gets.
 #
 # ── THE CANVAS IS NOT ALWAYS 1920x1080 ───────────────────────
 # project.godot stretches with aspect "expand": the canvas keeps 1920x1080 as a
-# MINIMUM and grows to the screen's shape - 1920x1200 on 16:10, 2560x1080 on a
-# 21:9 ultrawide, 3840x1080 on 32:9. Nothing is ever squeezed, only given more
-# room. Anything placed at an absolute position must read screen_size() and pin
-# itself to an edge or the centre; SCREEN_W / SCREEN_H are only for "how big is
-# the design" questions (a minimum, a ratio), never for "where is the right edge".
+# MINIMUM and grows to the screen's shape - 1920x1200 on 16:10, 2560x1080 on a 21:9
+# ultrawide, 3840x1080 on 32:9.
 const SCREEN_W := 1920.0
 const SCREEN_H := 1080.0
 
@@ -78,25 +71,18 @@ static func content_h() -> float:
 
 
 ## How much each extra screen-fraction grows a menu's main items (cards, coins,
-## sleeves, costumes). TWEAKABLE: 0.2 = a 32:9 screen (twice as wide) shows items
-## 20% bigger, 24:9 10% bigger, 4:3 (a third taller) ~7% bigger.
+## sleeves, costumes).
 const ITEM_GROWTH := 0.2
 
 
 ## The size multiplier for a menu's main items on the live canvas. Never below 1:
-## the canvas is never smaller than the design, so items never shrink. A grid takes
-## its cell size from this and then fits as many rows / columns as the space holds
-## (see fit_grid()).
+## the canvas is never smaller than the design, so items never shrink.
 static func item_scale() -> float:
 	var e := screen_extra()
 	return 1.0 + ITEM_GROWTH * (e.x / SCREEN_W + e.y / SCREEN_H)
 
 
-## Lays out a grid of identical cells inside `area` (width, height). `cell` is the
-## design (1920x1080) cell size, `gap` the design gap; both grow by item_scale().
-## Returns {columns, rows, cell, gap}: as many columns/rows as fit, with the leftover
-## width shared out into the gaps so the row spans the area instead of leaving a
-## margin. `min_cols` keeps a design's column count as a floor.
+## Lays out a grid of identical cells inside `area` (width, height).
 static func fit_grid(area: Vector2, cell: Vector2, gap: Vector2, min_cols: int = 1) -> Dictionary:
 	var s := item_scale()
 	var c := cell * s
@@ -111,11 +97,7 @@ static func fit_grid(area: Vector2, cell: Vector2, gap: Vector2, min_cols: int =
 
 
 ## Nodes placed at an absolute position that must stay pinned to an edge when the
-## window is RESIZED after they were built. `follow` is how much of the change in
-## extra width / height the node moves by: (1, 0) = stays on the right edge,
-## (1, 1) = bottom-right corner, (0.5, 0) = stays centred horizontally.
-## A screen that lays itself out from screen_size() when it is built only needs
-## this for live resizes - the first placement is already right.
+## window is RESIZED after they were built.
 static var _followers: Array = []
 static var _follow_hooked := false
 
@@ -146,8 +128,7 @@ static func _move_followers() -> void:
 
 
 ## Calls `method` whenever the canvas changes size (window resized, display mode
-## changed in Options). Bound to a method of a node, so it disconnects itself
-## when that node is freed.
+## changed in Options).
 static func on_screen_resized(method: Callable) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null or tree.root == null:
@@ -155,55 +136,40 @@ static func on_screen_resized(method: Callable) -> void:
 	if not tree.root.size_changed.is_connected(method):
 		tree.root.size_changed.connect(method)
 
-# z bands. Chrome sits above content but below the selection ring, which must
-# be visible over a card that overlaps its neighbour, and below anything modal.
+# z bands.
 const Z_FIELD  := -100
 const Z_CHROME := 200
 const Z_RING   := 60
 
-# Minimum width of a footer action button, so Cancel and Save match. TWEAKABLE.
+# Minimum width of a footer action button, so Cancel and Save match.
 const FOOTER_BTN_W := 230.0
 # Gap between the footer's action buttons.
 const FOOTER_BTN_GAP := 20
 
-# Shop-item drop shadow. TWEAKABLE — the illusion is that every item is a
-# physical thing floating just above the screen, so keep the growth small and the
-# alpha well under half or it reads as a second, dirtier copy of the item.
+# Shop-item drop shadow.
 #
-# ISSUE #198: EVERY NUMBER HERE IS A FRACTION OF THE ITEM, NOT A PIXEL COUNT.
-# The first version dropped every shadow by a flat (11, 14) px. That is a couple
-# of percent on a 430px booster pack — which is why the pack shop was the one
-# screen that looked right — and better than a tenth of a 100px coin or a 90px
-# sleeve, where it read as a second object lying beside the first. Anchor
-# fractions also mean the shadow never has to know the item's size, which is not
-# settled on the frame a container child is added.
+# The first version dropped every shadow by a flat (11, 14) px.
 #
-# ISSUE #198 (retest 2): SAME SIZE as the item, offset RIGHT and DOWN. The
-# same-size half stands - a shadow bigger than its caster reads as a second copy
-# peeking out on every side at once, where an identically sized one displaced
-# further reads as one object lifted off the page. Only the direction changed
-# back: the light is above and to the left, so the shadow falls right and down.
+# The same-size half stands - a shadow bigger than its caster reads as a second
+# copy peeking out on every side at once, where an identically sized one
+# displaced further reads as one object lifted off the page.
 const SHADOW_GROW  := 0.0                     # same size as the item
-# ISSUE #198 (retest 4): ONE NUMBER, AND THE SAME NUMBER OF PIXELS IN BOTH
-# DIRECTIONS. The light is above and to the left, so the shadow falls right and
-# down, and it has to be EQUALLY visible right and down or it stops reading as a
-# lift off the page.
+# The light is above and to the left, so the shadow falls right and down, and it
+# has to be EQUALLY visible right and down or it stops reading as a lift off the
+# page.
 #
 # The old pair (0.030 right, 0.042 down) could not do that, because an anchor
 # fraction is a fraction of that AXIS: on a square coin 3% and 4.2% are near
 # enough the same few pixels — which is why the coins always looked right — but
-# on a 300x430 pack they are 9px right against 18px down. Retest 3's
-# SHADOW_DROP_TALL then pushed the x further out and made y NEGATIVE, which is
-# the shadow the user saw poking out of the TOP of the pack. Both are gone.
+# on a 300x430 pack they are 9px right against 18px down.
 #
 # SHADOW_DROP is now a single fraction of the item's WIDTH, and the vertical
 # anchor is scaled by the item's aspect at build time so it comes out as the same
-# pixel count. See add_drop_shadow.
+# pixel count.
 const SHADOW_DROP  := 0.032
 const SHADOW_ALPHA := 0.38
 
-# The content band left between the two 92px bars on a standard screen. Every
-# converted screen lays its grid out inside this rather than re-deriving it.
+# The content band left between the two 92px bars on a standard screen.
 const CONTENT_TOP    := 92.0
 const CONTENT_BOTTOM := 988.0
 const CONTENT_H      := CONTENT_BOTTOM - CONTENT_TOP
@@ -213,13 +179,10 @@ const CONTENT_H      := CONTENT_BOTTOM - CONTENT_TOP
 # ShaderRect — a ColorRect that keeps its shader honest
 # ============================================================
 # The chrome and field shaders measure in real pixels so a 92px header and a
-# 162px footer show the same stripe width. That only works if `rect_size` on
-# the material tracks the node's actual size, which nothing does for free.
+# 162px footer show the same stripe width.
 #
 # It also owns the reduced-motion switch: `base_speed` is the authored scroll
-# rate and `scroll_speed` on the material is either that or zero. Keeping the
-# authored value here means turning motion back on does not need to know what
-# the speed was.
+# rate and `scroll_speed` on the material is either that or zero.
 class ShaderRect extends ColorRect:
 	var base_speed: float = 0.0
 	# False for the shapes that merely borrow this class for its rect_size
@@ -228,12 +191,9 @@ class ShaderRect extends ColorRect:
 
 	# ── HOW A SHADER RECT RECOLOURS ──────────────────────────
 	# `painter` is the function that pushes this rect's colour uniforms onto its
-	# material. It is stored rather than run once so a theme change can simply
-	# run it again — the alternative was every screen rebuilding its chrome, and
-	# the map sits behind the Options overlay without ever being rebuilt.
+	# material.
 	#
-	# Whoever builds the rect sets this. A rect with no painter still tracks its
-	# size and motion; it just will not recolour.
+	# Whoever builds the rect sets this.
 	var painter: Callable = Callable()
 
 	func _ready() -> void:
@@ -261,8 +221,6 @@ class ShaderRect extends ColorRect:
 	func refresh_motion() -> void:
 		if not tracks_motion or not (material is ShaderMaterial):
 			return
-		# 2026-12-06: through the SceneTree root, not get_node - a backdrop built before it is added to the tree
-		# (Card_Detail_Panel._init -> Match_Backdrop.add_field) raised "absolute paths from outside the active scene tree".
 		var ui := (Engine.get_main_loop() as SceneTree).root.get_node_or_null("UITheme")
 		var stopped: bool = ui != null and ui.motion_reduced()
 		(material as ShaderMaterial).set_shader_parameter(
@@ -272,58 +230,18 @@ class ShaderRect extends ColorRect:
 # ============================================================
 # ChromeBar — a header or footer with three layout slots
 # ============================================================
-# `left`, `centre` and `right` are Controls the caller fills. The title stays
-# optically centred whatever goes in the side slots, because left and right are
-# equal-stretch expanders and the centre shrinks to its content — a plain
-# "centre the label in the bar" would drift the moment one side got a button.
-class ChromeBar extends ShaderRect:
+# `left`, `centre` and `right` are Controls the caller fills.
+class ChromeBar extends Control:
 	var left: Control
 	var centre: Control
 	var right: Control
 
-	func _ready() -> void:
-		super()
-		_refresh_bar_paint()
-
-	func _on_theme_changed() -> void:
-		super()
-		_refresh_bar_paint()
-
-	# ── WHY THIS IS self_modulate AND NOT visible ────────────
-	# The bar's title, chips and buttons are CHILDREN of this node. `visible =
-	# false` would take them down with it, and `modulate` propagates to children
-	# too — either one would empty the bar instead of un-painting it.
-	#
-	# `self_modulate` affects only the node's OWN drawing. The gradient and its
-	# light bands disappear; every child keeps drawing in exactly the same place,
-	# at the same size, in the same colour. The bar also keeps its height, so no
-	# content anywhere on the screen moves. That is the whole of the feature: the
-	# contents appear to float over the field.
-	#
-	# Do not "improve" this by hiding the node, collapsing the container,
-	# reparenting the title into the field, or restyling anything for the
-	# no-banner case. Hiding the paint is all it does.
-	func _refresh_bar_paint() -> void:
-		var ui := get_node_or_null("/root/UITheme")
-		var hidden: bool = ui != null and ui.bars_hidden()
-		self_modulate.a = 0.0 if hidden else 1.0
-
 
 # ─── Chrome ──────────────────────────────────────────────────────────────────
 
-## Pushes the field's colours onto a material. Kept apart from add_field() so a
-## theme change can re-run it on a field that is already on screen — see
-## ShaderRect.painter.
+## Pushes the field's colours onto a material.
 ##
-## The band GEOMETRY is pushed here too, even though no theme changes it. It
-## costs nothing and it means one function is the whole answer to "what does the
-## field shader need", rather than the colours living here and the geometry
-## living at the call site where a later edit would miss it.
-## ISSUE #601 TWEAKABLE: multiplier on the field rings' alpha (1.0 = the theme's own; 0.75 = 25% fainter).
-## 2026-12-09 (user): 25% more transparent (0.75 -> 0.5625), then halved again to 0.3.
-const FIELD_RING_ALPHA_MULT := 0.3
-static var _issue601_logged := false
-
+## The band GEOMETRY is pushed here too, even though no theme changes it.
 static func paint_field(mat: ShaderMaterial) -> void:
 	var ui := _ui()
 	mat.set_shader_parameter("base_color", ui.col("field"))
@@ -331,41 +249,13 @@ static func paint_field(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("wash_right", ui.col("field_glow_right"))
 	mat.set_shader_parameter("tint_top", ui.col("field_glow_top"))
 	mat.set_shader_parameter("tint_bottom", ui.col("field_glow_bottom"))
-	# ISSUE #601 (user): the field's spinning rings ~25% less visible everywhere (menus, shops, the match backdrop).
-	var ring_col: Color = ui.col("field_texture")
-	ring_col.a *= FIELD_RING_ALPHA_MULT
-	if not _issue601_logged:
-		_issue601_logged = true
-		print("ISSUE #601 FIX ACTIVE: field rings at ", FIELD_RING_ALPHA_MULT, "x alpha")
-	mat.set_shader_parameter("stripe_color", ring_col)
+	mat.set_shader_parameter("stripe_color", ui.RING_FIELD_COLOR)
 	mat.set_shader_parameter("ring_cell", ui.RING_FIELD_CELL)
 	mat.set_shader_parameter("ring_diameter", ui.RING_FIELD_DIAMETER)
 	mat.set_shader_parameter("ring_spin_period", ui.RING_SPIN_PERIOD)
 
 
-## The chrome bar equivalent of paint_field().
-##
-## `line_at_bottom` is not a theme value — it says which edge of THIS bar faces
-## the content, so the header rules along its bottom and the footer along its top.
-static func paint_bar(mat: ShaderMaterial, line_at_bottom: bool = true) -> void:
-	var ui := _ui()
-	# The BAR's own stops, not chrome_grad — some looks keep a near-flat bar
-	# while their splash and selection use the bold gradient. See BAR_STOPS.
-	var stops: Array = ui.bar_stops(ui.current)
-	mat.set_shader_parameter("grad_a", stops[0])
-	mat.set_shader_parameter("grad_b", stops[1])
-	mat.set_shader_parameter("grad_c", stops[2])
-	mat.set_shader_parameter("stripe_color", ui.col("chrome_pattern"))
-	mat.set_shader_parameter("ring_cell", ui.RING_BAR_CELL)
-	mat.set_shader_parameter("ring_diameter", ui.RING_BAR_DIAMETER)
-	mat.set_shader_parameter("ring_spin_period", ui.RING_SPIN_PERIOD)
-	mat.set_shader_parameter("line_color", ui.col("chrome_line"))
-	mat.set_shader_parameter("line_px", ui.CHROME_LINE_PX)
-	mat.set_shader_parameter("line_at_bottom", line_at_bottom)
-
-
-## The dark ground a screen sits on. Add it FIRST — it anchors to the full rect
-## and sits at Z_FIELD, so anything added afterwards draws over it.
+## The dark ground a screen sits on.
 static func add_field(parent: Control) -> ShaderRect:
 	var rect := ShaderRect.new()
 	rect.name = "ui_field"
@@ -381,8 +271,7 @@ static func add_field(parent: Control) -> ShaderRect:
 	rect.material = mat
 	paint_field(mat)
 
-	# Negative: the field scrolls LEFT while the bars scroll RIGHT. The
-	# counter-motion is the point — it is what stops a static board feeling dead.
+	# Negative: the field scrolls LEFT.
 	rect.base_speed = -ui.PATTERN_FIELD_SPEED
 
 	parent.add_child(rect)
@@ -390,16 +279,13 @@ static func add_field(parent: Control) -> ShaderRect:
 	return rect
 
 
-## The top bar. `tall` gives the 140px variant, which exists only for screens
-## needing a title AND a subtitle — the target-selection screens.
+## The top bar.
 static func add_header(parent: Control, tall: bool = false) -> ChromeBar:
 	var h: float = _ui().m("header_tall_h" if tall else "header_h")
 	return _add_bar(parent, h, true)
 
 
-## The bottom bar. `match_bar` gives the 162px variant, which is for the match
-## board and NOTHING else — it exists to hold the hand. Every other screen takes
-## the 92px slim footer, which is worth about two extra rows of content.
+## The bottom bar.
 static func add_footer(parent: Control, match_bar: bool = false) -> ChromeBar:
 	var h: float = _ui().m("footer_match_h" if match_bar else "footer_slim_h")
 	return _add_bar(parent, h, false)
@@ -410,7 +296,6 @@ static func _add_bar(parent: Control, bar_h: float, at_top: bool) -> ChromeBar:
 
 	var bar := ChromeBar.new()
 	bar.name = "ui_header" if at_top else "ui_footer"
-	bar.color = Color.WHITE
 	bar.z_index = Z_CHROME
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.set_anchors_preset(Control.PRESET_TOP_WIDE if at_top else Control.PRESET_BOTTOM_WIDE)
@@ -423,14 +308,6 @@ static func _add_bar(parent: Control, bar_h: float, at_top: bool) -> ChromeBar:
 		bar.offset_top = -bar_h
 		bar.offset_bottom = 0.0
 
-	var mat := ShaderMaterial.new()
-	mat.shader = load(SHADER_CHROME)
-	# The keyline goes on whichever edge faces the content, so the painter has to
-	# remember which bar this is.
-	bar.painter = func(m: ShaderMaterial) -> void: paint_bar(m, at_top)
-	bar.material = mat
-	paint_bar(mat, at_top)
-	bar.base_speed = ui.PATTERN_BAR_SPEED   # positive: RIGHT
 
 	# Three columns: left (1fr) | centre (auto) | right (1fr).
 	#
@@ -457,14 +334,12 @@ static func _add_bar(parent: Control, bar_h: float, at_top: bool) -> ChromeBar:
 	return bar
 
 
-## One of the header's three slots. An HBoxContainer so a slot can hold several
-## things (a name field AND a count chip) without the caller building a box.
+## One of the header's three slots.
 static func _bar_slot(row: HBoxContainer, align: int) -> HBoxContainer:
 	var slot := HBoxContainer.new()
 	# The two side slots expand equally and the centre takes only its content,
 	# which is what keeps a title optically centred however lopsided the sides
-	# are. Making all three expand would centre the title in the LEFTOVER space
-	# instead, and it would drift the moment one side gained a button.
+	# are.
 	slot.size_flags_horizontal = (Control.SIZE_SHRINK_CENTER
 		if align == HORIZONTAL_ALIGNMENT_CENTER else Control.SIZE_EXPAND_FILL)
 	slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -472,18 +347,11 @@ static func _bar_slot(row: HBoxContainer, align: int) -> HBoxContainer:
 		else (BoxContainer.ALIGNMENT_END if align == HORIZONTAL_ALIGNMENT_RIGHT
 		else BoxContainer.ALIGNMENT_CENTER))
 	slot.add_theme_constant_override("separation", 12)
-	# ISSUE #271: IGNORE, NOT PASS. A slot paints nothing, so it must never be
-	# pickable — and PASS is pickable. Godot's picker returns the topmost control
-	# whose filter is STOP *or PASS*, and PASS then forwards the event up the
-	# PARENT chain; it never re-tries the siblings drawn behind it. The two side
-	# slots are SIZE_EXPAND_FILL, so on the 162px match footer they span nearly the
-	# full width at the height of whatever button they hold — straight across the
-	# middle of the player's hand, which is exactly the band the user could not
-	# click ("the same space the secondary button takes up").
+	# A slot paints nothing, so it must never be pickable — and PASS is pickable.
 	#
 	# Children are unaffected: the picker recurses into a control's children before
 	# considering the control itself, so the buttons and labels inside a slot are
-	# still picked normally. Same rule as the retired footer containers in #246.
+	# still picked normally.
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(slot)
 	return slot
@@ -493,9 +361,7 @@ static func _bar_slot(row: HBoxContainer, align: int) -> HBoxContainer:
 ##
 ## Every pre-overhaul menu is built the same way: a `BACKGROUND` Control holding
 ## a scrolling texture plus top and bottom border PNGs, a centred title Label,
-## and its action buttons floating below the bottom border. This frees that
-## BACKGROUND wholesale and lays in the field and the two bars, then hands the
-## bars back so the caller can move its own controls into them.
+## and its action buttons floating below the bottom border.
 ##
 ## The old borders ate down to y=108 at the top and started again at y=977; the
 ## new bars are 92 each, so a converted screen gains ~27px of content height and
@@ -503,13 +369,7 @@ static func _bar_slot(row: HBoxContainer, align: int) -> HBoxContainer:
 ##
 ## Returns { "header": ChromeBar, "footer": ChromeBar }.
 static func convert_legacy_screen(root: Control, title: String) -> Dictionary:
-	# THE ROOT IS USUALLY 40x40. Every legacy menu scene was authored with a
-	# default-sized root Control and children pinned at absolute 1920x1080
-	# offsets — which drew correctly only because a Control does not clip its
-	# children. The new chrome is ANCHORED, so it would size itself to that 40x40
-	# stub and put the footer at y = -52. Nothing else depends on the root's rect,
-	# and the children keep their offsets from an unchanged top-left corner, so
-	# widening it to the full screen is safe and fixes every converted screen.
+	# THE ROOT IS USUALLY 40x40.
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.offset_left = 0.0
 	root.offset_top = 0.0
@@ -517,9 +377,7 @@ static func convert_legacy_screen(root: Control, title: String) -> Dictionary:
 	root.offset_bottom = 0.0
 
 	# The screen root carries ui_base, so every Label, LineEdit and Button below it
-	# picks up the new face without a per-node override. Anything that still
-	# assigns its own Theme in the scene keeps winning, which is what the button
-	# variants rely on.
+	# picks up the new face without a per-node override.
 	root.theme = base_theme()
 
 	var old_bg := root.get_node_or_null("BACKGROUND")
@@ -567,10 +425,7 @@ static func adopt_label(label: Label, slot: Control, role: String = "title",
 	slot.add_child(label)
 
 
-## Moves an existing Button into a chrome bar slot, restyled. Legacy screens
-## already own their Save/Cancel buttons with their signals wired, so they are
-## reparented rather than rebuilt — rebuilding would mean re-connecting every
-## handler and losing whatever enabled/disabled state the screen had set.
+## Moves an existing Button into a chrome bar slot, restyled.
 static func adopt_button(button: Button, slot: Control, variant: String,
 		footer_width: bool = true) -> void:
 	if button.get_parent() != null:
@@ -578,8 +433,7 @@ static func adopt_button(button: Button, slot: Control, variant: String,
 	# A legacy button carries absolute offsets AND a custom_minimum_size from its
 	# old position; inside a container both fight the layout. custom_minimum_size
 	# is the one that bites — a stepper arrow authored 90px tall stayed 90px tall
-	# and filled the whole header bar. Cleared here; callers that want a specific
-	# width set it after.
+	# and filled the whole header bar.
 	button.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	button.offset_left = 0.0
 	button.offset_top = 0.0
@@ -595,10 +449,6 @@ static func adopt_button(button: Button, slot: Control, variant: String,
 
 # ─── Content components ──────────────────────────────────────────────────────
 
-## 2026-12-09 (user): THE GLASS LOOK IS GONE. Every surface that used to be a
-## translucent white panel with a hairline is now a SOLID TILE (SolidTileStyle):
-## opaque, the field lightened 10%, 12px radius, a 5px darker bottom edge like the
-## buttons and a 1px lighter top lip - the Legacy UI Lab mockup's "Solid tile".
 const TILE_LIGHTEN := 0.10
 const TILE_RADIUS  := 12.0
 
@@ -609,8 +459,7 @@ static func tile_fill() -> Color:
 		f.b + (1.0 - f.b) * TILE_LIGHTEN, 1.0)
 
 
-## A solid-tile StyleBox. `margin` is the content inset on all four sides; the
-## default 1 matches the old 1px-bordered glass panel so no layout moves.
+## A solid-tile StyleBox.
 static func make_tile_style(margin: float = 1.0, radius: float = TILE_RADIUS) -> StyleBox:
 	var sb := SolidTileStyle.new()
 	sb.fill = tile_fill()
@@ -622,7 +471,7 @@ static func make_tile_style(margin: float = 1.0, radius: float = TILE_RADIUS) ->
 	return sb
 
 
-## The standard surface. Everything that groups content sits on one of these.
+## The standard surface.
 static func make_panel() -> PanelContainer:
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", make_tile_style())
@@ -633,9 +482,7 @@ static func make_panel() -> PanelContainer:
 ##
 ## make_panel() is a translucent surface for grouping content ON a screen, and it
 ## is the wrong thing for a dialog: at 6.5% white over a dimmed board the whole
-## popup reads as a ghost and the screen behind it competes with the text. A
-## dialog needs to sit ON TOP of the world, so this one is solid, with a thicker
-## border and a bigger radius.
+## popup reads as a ghost and the screen behind it competes with the text.
 static func make_modal_panel() -> PanelContainer:
 	var ui := _ui()
 	var p := PanelContainer.new()
@@ -654,10 +501,7 @@ static func make_modal_panel() -> PanelContainer:
 	return p
 
 
-## The ONLY container for a count or a status. Three variants:
-##   "on_chrome" — sits on a gradient bar, so it needs its own light fill
-##   "on_field"  — sits on the dark field, so a border alone is enough
-##   "status"    — a solid condition colour; pass the code as `status_code`
+## The ONLY container for a count or a status.
 static func make_chip(text: String, variant: String = "on_field",
 		status_code: String = "") -> PanelContainer:
 	var ui := _ui()
@@ -676,8 +520,8 @@ static func make_chip(text: String, variant: String = "on_field",
 		"on_chrome":
 			# The tint and the ink both follow the bars: with the bars hidden this
 			# chip is sitting on the field, so a white wash under white text would
-			# be two invisible things stacked. See visible_colour().
-			var on_light_field: bool = ui.bars_hidden() and ui.luminance(ui.col("field")) >= 0.5
+			# be two invisible things stacked.
+			var on_light_field: bool = ui.luminance(ui.col("field")) >= 0.5
 			sb.bg_color = Color(0.0, 0.0, 0.0, 0.10) if on_light_field else Color(1.0, 1.0, 1.0, 0.10)
 			fg = ui.col(visible_colour("chrome_fg"))
 		"status":
@@ -690,7 +534,7 @@ static func make_chip(text: String, variant: String = "on_field",
 			fg = ui.col("chip_fg")
 	chip.add_theme_stylebox_override("panel", sb)
 	if sb.bg_color.a < 1.0:
-		FrostGlass.add_to(chip, ui.mi("corner_radius"))   # 2026-12-09 (user): translucent = frosted
+		FrostGlass.add_to(chip, ui.mi("corner_radius"))
 
 	var label := Label.new()
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -701,12 +545,10 @@ static func make_chip(text: String, variant: String = "on_field",
 	return chip
 
 
-## ISSUE #293 / #399: a character sprite cropped to its VISIBLE pixels.
 ##
-## The sprite canvases are not padded alike (the Black/White sprites fill barely
-## half of a 128px square), so fitting the whole canvas made those characters come
-## out at half the height of everyone else. Fit the result of this instead and every
-## character is the same size. Cached per texture path: get_image() is a CPU copy.
+## The sprite canvases are not padded alike (the Black/White sprites fill barely half
+## of a 128px square), so fitting the whole canvas made those characters come out at
+## half the height of everyone else.
 static var _visible_sprite_cache: Dictionary = {}
 
 static func visible_sprite(texture: Texture2D) -> Texture2D:
@@ -729,16 +571,9 @@ static func visible_sprite(texture: Texture2D) -> Texture2D:
 	return cropped
 
 
-## An empty position: 3px slot outline, 3% fill, 7px radius. Used for empty
-## bench slots, empty deck-builder cells, empty discard piles and locked
-## collection tiles.
+## An empty position: 3px slot outline, 3% fill, 7px radius.
 ##
-## This is the replacement for the black voids the old screens drew. A slot the
-## player can see is progress; a black rectangle is a bug they have to rule out.
-## Drawn by UI_Slot.gdshader rather than a StyleBoxFlat — see that file for why.
-## The short version: at the full-pill radius a circular slot needs, StyleBoxFlat's
-## four corner arcs meet at the edge midpoints and double-blend their
-## antialiasing, putting a white dot at north, east, south and west.
+## This is the replacement for the black voids the old screens drew.
 static func make_slot(slot_size: Vector2, circular: bool = false) -> ShaderRect:
 	var ui := _ui()
 	var s := ShaderRect.new()
@@ -749,9 +584,7 @@ static func make_slot(slot_size: Vector2, circular: bool = false) -> ShaderRect:
 
 	var mat := ShaderMaterial.new()
 	mat.shader = load(SHADER_SLOT)
-	# The shader clamps to half the short edge, so a big number is a circle. The
-	# radius is captured here rather than re-derived by the painter, because
-	# `circular` is the caller's choice and not a theme value.
+	# The shader clamps to half the short edge, so a big number is a circle.
 	var radius: float = 9999.0 if circular else ui.m("slot_radius")
 	s.painter = func(m: ShaderMaterial) -> void:
 		var t := _ui()
@@ -762,15 +595,13 @@ static func make_slot(slot_size: Vector2, circular: bool = false) -> ShaderRect:
 	s.material = mat
 	s.painter.call(mat)
 	mat.set_shader_parameter("rect_size", slot_size)
-	FrostGlass.add_to(s, minf(radius, minf(slot_size.x, slot_size.y) * 0.5))   # 2026-12-09 (user): frosted
+	FrostGlass.add_to(s, minf(radius, minf(slot_size.x, slot_size.y) * 0.5))
 	return s
 
 
 ## A fractional-progress bar. 12px tall, slot track, accent fill.
 ##
-## ONLY for fractions. A whole number with no ceiling gets a box, because a bar
-## with nothing to fill against is a progress track that does not exist — the
-## same reason the "next unlock" panels were cut.
+## ONLY for fractions.
 static func make_meter(value: float, maximum: float, width: float) -> Control:
 	var ui := _ui()
 	var h: float = ui.m("meter_h")
@@ -806,15 +637,11 @@ static func make_meter(value: float, maximum: float, width: float) -> Control:
 
 ## Damage counters: ONE block per 10 HP, count fixed by the card's printed HP.
 ##
-## NEVER a continuous bar. Attacks and effects in this game key off the NUMBER
-## of counters ("this attack does 10 more damage for each damage counter on the
-## Defending Pokemon"), so the blocks are load-bearing information, not
-## decoration. Always shown alongside a numeric current/max.
+## NEVER a continuous bar.
 ##
 ## `bench` picks the smaller block size used under a benched Pokemon.
 static func make_damage_counters(current_hp: int, max_hp: int, bench: bool = false, bonus_hp: int = 0) -> HBoxContainer:
 	var ui := _ui()
-	# 2026-12-04: every block is a CIRCLE now, so it is square - the width decides both sides.
 	var bw: float = ui.m("dmg_bench_w" if bench else "dmg_active_w")
 	var gap: int = ui.mi("dmg_bench_gap" if bench else "dmg_active_gap")
 
@@ -828,8 +655,6 @@ static func make_damage_counters(current_hp: int, max_hp: int, bench: bool = fal
 	# than as an almost-full row.
 	var damage: int = maxi(max_hp - current_hp, 0)
 	var damaged: int = mini(int(ceil(float(damage) / 10.0)), total)
-	# ISSUE #548: HP granted by an effect (Rocket's Hideout, Energy Root, a +HP match rule) is the
-	# LAST blocks of the row, drawn in their own tint, so damage eats the bonus first.
 	var bonus_blocks: int = clampi(int(floor(float(maxi(bonus_hp, 0)) / 10.0)), 0, total)
 	row.set_meta(HP_BONUS_META, bonus_blocks)
 	if bonus_blocks > 0:
@@ -850,12 +675,9 @@ Red circles: damage counters - 10 damage each."
 	return row
 
 
-## 2026-12-04: ONE BLOCK'S LOOK, built or repainted (the HP-loss animation repaints them one at a time).
 ##
 ## Both states are the same circle, so the row reads as one set of tokens - but HP LEFT is a pale, see-through
-## "glass" circle and a DAMAGE COUNTER is a solid, saturated red one. The damage is the thing that is drawn as a
-## solid object, which is the right way round: the old look (bright green full, faint empty) read as "the green
-## ones are the counters".
+## "glass" circle and a DAMAGE COUNTER is a solid, saturated red one.
 static func paint_hp_block(block: Panel, i: int, total: int, is_damaged: bool, bonus_blocks: int = 0,
 		bench: bool = false) -> void:
 	var fill: Color = hp_block_colour(i, total, is_damaged, bonus_blocks)
@@ -875,11 +697,10 @@ static func paint_hp_block(block: Panel, i: int, total: int, is_damaged: bool, b
 	block.add_theme_stylebox_override("panel", sb)
 
 
-## ISSUE #548 / 2026-12-04 -- TWEAKABLE: the HP and damage-counter circles. HP left is the tint at
-## HP_GLASS_ALPHA with a rim at HP_GLASS_RIM_ALPHA; bonus HP (Rocket's Hideout, Energy Root...) uses its own
-## cyan tint the same way. A damage counter is DMG_FILL, fully opaque, with a darker DMG_RIM.
-const HP_FILL := Color("90E09E")         # pale green, a touch of saturation (2026-12-07: a little greener, was 98DDAB)
-const HP_BONUS_FILL := Color("9AD3E8")   # pale cyan-blue for effect-granted HP (2026-12-07: a little bluer, was 9FDCD5)
+## HP left is the tint at HP_GLASS_ALPHA with a rim at HP_GLASS_RIM_ALPHA; bonus HP (Rocket's Hideout, Energy
+## Root...) uses its own cyan tint the same way.
+const HP_FILL := Color("90E09E")
+const HP_BONUS_FILL := Color("9AD3E8")
 const HP_GLASS_ALPHA := 0.26
 const HP_GLASS_RIM_ALPHA := 0.75
 const HP_RIM_FRAC := 0.075              # rim thickness as a share of the circle's diameter (1.5px on an Active)
@@ -890,7 +711,6 @@ const HP_BENCH_META := "hp_bench"
 
 ## The fill of block `i` in a row of `total` whose last `bonus_blocks` are effect-granted HP.
 static func hp_block_colour(i: int, total: int, is_damaged: bool, bonus_blocks: int = 0) -> Color:
-	# 2026-12-04: damage is a damage counter whatever HP it ate - bonus HP included.
 	if is_damaged:
 		return DMG_FILL
 	return Color(HP_BONUS_FILL if i >= total - bonus_blocks else HP_FILL, HP_GLASS_ALPHA)
@@ -899,15 +719,12 @@ static func hp_block_colour(i: int, total: int, is_damaged: bool, bonus_blocks: 
 ## Lifts a shop item off the screen with a drop shadow.
 ##
 ## The shadow is the item's OWN texture drawn black and semi-transparent, offset
-## down and right — so it takes the item's exact silhouette. A coin casts a round
-## shadow, a booster pack a rectangular one, and a card fan the shape of the fan.
-## A generic blurred blob under everything would not.
+## down and right — so it takes the item's exact silhouette.
 ##
 ## Mounted as a CHILD with show_behind_parent, deliberately, and this is the one
 ## place that differs from the price pills: a pill must NOT scale with the
 ## selection pulse, but a shadow must — an item that grows while its shadow stays
-## put looks like the shadow came unstuck. Being a child also means it inherits
-## any dim the screen applies to the item.
+## put looks like the shadow came unstuck.
 ##
 ## Safe to call on an item other code walks: the shadow is a grandchild of the
 ## grid cell, so `for child in grid.get_children()` never sees it.
@@ -924,17 +741,12 @@ static func add_drop_shadow(item: TextureRect, grow: float = SHADOW_GROW,
 	shadow.stretch_mode = item.stretch_mode
 	shadow.flip_h = item.flip_h
 	shadow.flip_v = item.flip_v
-	# ISSUE #198: sized and placed by ANCHORS, so it stays the same size as the
-	# item and a fixed fraction right/down of it at every item size on every screen.
-	# Setting a pixel size here would be inert anyway — a full-rect anchored
-	# Control recomputes its rect from these fractions on the next layout pass.
+	# Setting a pixel size here would be inert anyway — a full-rect anchored Control
+	# recomputes its rect from these fractions on the next layout pass.
 	#
-	# ISSUE #198 (retest 4): the vertical fraction is the horizontal one times the
-	# item's ASPECT, so `drop` is the same number of PIXELS right as it is down on
-	# a tall pack, a square coin and a wide banner alike. The aspect comes from the
-	# texture rather than the rect, deliberately: the rect's size is not settled on
-	# the frame a container child is added, and every item on these screens is
-	# fitted to its own art anyway.
+	# The aspect comes from the texture rather than the rect, deliberately: the
+	# rect's size is not settled on the frame a container child is added, and every
+	# item on these screens is fitted to its own art anyway.
 	var tex_size: Vector2 = item.texture.get_size()
 	var aspect: float = 1.0
 	if tex_size.y > 0.0:
@@ -958,12 +770,10 @@ static func add_drop_shadow(item: TextureRect, grow: float = SHADOW_GROW,
 
 # ─── Selection feedback ──────────────────────────────────────────────────────
 
-## The rotating gradient ring. Mount it as a SIBLING of `target`, never a child.
+## The rotating gradient ring.
 ##
 ## The selection tween scales the item; a ring parented to it would scale too
-## and thicken as the item pulses. This is the same reason the shop price pills
-## live on their own flat layer — see ShopChrome's "PILLS ARE NOT CHILDREN"
-## note. Returns the ring so the caller can free it on deselect.
+## and thicken as the item pulses.
 ##
 ## `layer` is the flat Control the ring is added to; pass the same one every
 ## time so rings cannot end up interleaved with content.
@@ -974,10 +784,8 @@ static func add_selection_ring(layer: Control, target: Control,
 	return add_selection_ring_rect(layer, target.get_global_rect(), corner_radius)
 
 
-## The same ring around a bare screen rect rather than a Control - for a cursor
-## that hops between things that are not one node (a whole hand, a pile, a button).
-## Move it afterwards with place_selection_ring(); the shader reads its own size,
-## so resizing it every frame is free.
+## The same ring around a bare screen rect rather than a Control - for a cursor that
+## hops between things that are not one node (a whole hand, a pile, a button).
 static func add_selection_ring_rect(layer: Node, r: Rect2,
 		corner_radius: float = -1.0) -> ShaderRect:
 	var ui := _ui()
@@ -1011,8 +819,6 @@ static func add_selection_ring_rect(layer: Node, r: Rect2,
 	return ring
 
 
-## ISSUE #451: the menu cursor / selection ring, made easy to see - thicker, spinning
-## faster, and slowly breathing brighter and darker. TWEAKABLE: the four NAV_RING_* values.
 const NAV_RING_PX        := 7.0    # was the theme's 4px
 const NAV_RING_PERIOD    := 1.4    # seconds per revolution (theme: 3.0)
 const NAV_RING_BRIGHT    := 1.6    # modulate at the bright end of the breath
@@ -1050,9 +856,7 @@ static func place_selection_ring(ring: Control, r: Rect2) -> void:
 ##
 ## A card node is often taller (or wider) than its art: a container stretches the
 ## rect, and STRETCH_KEEP_ASPECT draws the art at its top-left keeping the card's
-## ratio, leaving empty space below. A ring sized from the node's rect then hangs
-## off the bottom of the card. This measures the art itself, and runs it through
-## the node's global transform so a pulsing card's ring grows and shrinks with it.
+## ratio, leaving empty space below.
 static func drawn_texture_rect(tr: TextureRect) -> Rect2:
 	var local := Rect2(Vector2.ZERO, tr.size)
 	if tr.texture != null and tr.stretch_mode in [TextureRect.STRETCH_KEEP_ASPECT,
@@ -1078,7 +882,7 @@ static func transformed_rect(c: CanvasItem, local: Rect2) -> Rect2:
 # ── Focus frame ──────────────────────────────────────────────────────────────
 # The keyboard / pad cursor (and the mouse's pick-up): the selection ring, a light
 # wash over whatever it frames so the framed cards read a little brighter, and an
-# optional caption naming it ("Your Hand"). TWEAKABLE below.
+# optional caption naming it ("Your Hand").
 const FOCUS_WASH := Color(1.0, 1.0, 1.0, 0.16)
 const FOCUS_CAPTION_SIZE := 24
 const FOCUS_CAPTION_OUTLINE := 10
@@ -1086,7 +890,7 @@ const FOCUS_CAPTION_OUTLINE := 10
 const FOCUS_CAPTION_MIN_W := 300.0
 
 
-## One focus frame, hidden until placed. Put it in a screen-space layer.
+## One focus frame, hidden until placed.
 static func add_focus_frame(layer: Node) -> Control:
 	var frame := Control.new()
 	frame.name = "FocusFrame"
@@ -1103,7 +907,7 @@ static func add_focus_frame(layer: Node) -> Control:
 	var ring := add_selection_ring_rect(frame, Rect2(Vector2.ZERO, Vector2(10, 10)), 0.0)
 	ring.name = "Ring"
 	# The frame lives in its own screen layer, so it needs no z lift - and with one it
-	# drew over a card being dragged onto it. Draw order is the layer's child order.
+	# drew over a card being dragged onto it.
 	ring.z_index = 0
 
 	var caption := Label.new()
@@ -1119,8 +923,7 @@ static func add_focus_frame(layer: Node) -> Control:
 	return frame
 
 
-## Puts a focus frame on a screen rect. Square corners for cards and piles (card
-## edges are straight); `rounded` for buttons, which have rounded corners.
+## Puts a focus frame on a screen rect.
 static func place_focus_frame(frame: Control, r: Rect2, caption: String = "",
 		rounded: bool = false) -> void:
 	frame.visible = true
@@ -1147,11 +950,6 @@ static func place_focus_frame(frame: Control, r: Rect2, caption: String = "",
 
 
 ## The grow half of the grow/shrink that has always meant "selected" here.
-## Cards take the gentler scale, grid tiles the larger one.
-## FLY IN WITH FRICTION. Moves `node` from `from` to `to` (local positions): it travels
-## most of the way fast, slows as it goes, carries on a few px PAST the spot, then settles
-## back -- as if thrown and falling back. Fades up from transparent alongside if `fade`.
-## Returns the movement tween (bound to the node). TWEAKABLE: FLY_OVERSHOOT_PX, FLY_SETTLE_SHARE.
 const FLY_OVERSHOOT_PX := 12.0
 const FLY_SETTLE_SHARE := 0.25    # of the duration, spent falling back onto the spot
 
@@ -1196,16 +994,10 @@ static func pulse(target: Control, selected: bool, tile: bool = false) -> Tween:
 ## Applies a type role's face, size, tracking and colour to a Label.
 ##
 ## `colour_key` names a UITheme colour; the default suits the dark field.
-## `size_px` overrides the role's size while keeping its face and casing — for
-## the handful of places that want, say, a small_label's mono caps at a larger
-## size. Leave it at -1 to take the role's own size, which is the normal case;
-## a screen that overrides it everywhere is a screen that wants a different role.
 static func style_label(label: Label, role: String, colour_key: String = "field_fg",
 		size_px: int = -1) -> void:
 	var ui := _ui()
-	# Strip Kenney-era decoration. Legacy Labels carry outline and drop-shadow
-	# overrides that were there to make a thin bevelled face readable on a busy
-	# background; left in place they render the new font with a heavy black halo.
+	# Strip Kenney-era decoration.
 	for c in ["font_outline_color", "font_shadow_color"]:
 		label.remove_theme_color_override(c)
 	for k in ["outline_size", "shadow_offset_x", "shadow_offset_y", "shadow_outline_size"]:
@@ -1214,8 +1006,6 @@ static func style_label(label: Label, role: String, colour_key: String = "field_
 	label.add_theme_font_override("font", ui.font(role))
 	label.add_theme_font_size_override("font_size", ui.size(role) if size_px < 0 else size_px)
 	var ink: Color = ui.col(visible_colour(colour_key))
-	# 2026-12-09 (user): a Sentence-case small label is "a little brighter" than the old mono
-	# caps - the mockup's color-mix(field_fg 72%, field_mute) in place of plain field_mute.
 	if role == "small_label" and colour_key == "field_mute":
 		ink = ui.col("field_mute").lerp(ui.col("field_fg"), 0.72)
 	label.add_theme_color_override("font_color", ink)
@@ -1226,10 +1016,7 @@ static func style_label(label: Label, role: String, colour_key: String = "field_
 
 ## Styles a Label AND sets its text with the role's casing applied.
 ##
-## Use this rather than calling to_upper() at the call site. Titles, buttons,
-## names and small labels come back uppercased; dialogue, attack text and card
-## effects pass through untouched. Losing that distinction is losing the main
-## win of leaving Kenney behind.
+## Use this rather than calling to_upper() at the call site.
 static func set_label(label: Label, role: String, text: String,
 		colour_key: String = "field_fg", size_px: int = -1) -> void:
 	style_label(label, role, colour_key, size_px)
@@ -1248,23 +1035,16 @@ static func set_label(label: Label, role: String, text: String,
 ##
 ## ── FIRES ON PRESS, NOT RELEASE ──────────────────────────────
 ## Godot's default is ACTION_MODE_BUTTON_RELEASE, which means nothing happens
-## until the mouse comes back UP, and moving the pointer even slightly while
-## held cancels the press outright. That reads as lag and as dropped clicks, and
-## it is the single biggest thing making a menu feel sluggish. Every button
-## styled through here fires the moment it is pressed.
+## until the mouse comes back UP, and moving the pointer even slightly while held
+## cancels the press outright.
 ##
 ## Anything destructive is behind a confirm dialog, so there is nothing here a
 ## press-to-fire button can do that a release-to-fire one could not.
-## Translates a colour key for text that sits ON A CHROME BAR.
 ##
-## With the bars hidden, anything painted in `chrome_fg` is no longer on a bar —
-## it is on the FIELD, and `chrome_fg` is white in every theme, so on the light
-## themes the screen title and every bar chip became invisible.
 ##
-## Position, size, face and tracking are untouched. Only the ink changes, and
-## only while the bars are hidden. That is the whole of it.
+## Position, size, face and tracking are untouched.
 static func visible_colour(colour_key: String) -> String:
-	if colour_key == "chrome_fg" and _ui().bars_hidden():
+	if colour_key == "chrome_fg":
 		return "field_fg"
 	return colour_key
 
@@ -1273,30 +1053,21 @@ static func visible_colour(colour_key: String) -> String:
 ##
 ## Only `secondary` changes, and only because it is the one translucent variant:
 ## it has no colour of its own, so it is whatever it sits on, lightened or
-## darkened. The theme keys it to the FIELD, which is right in the content area
-## and wrong on a bar — and the two disagree on any theme pairing a pale field
-## with a near-black bar, where a Cancel button came out black on black.
+## darkened.
 ##
 ## Every other variant is an opaque fill and reads the same wherever it sits.
 ##
 ## Called by adopt_button() and make_footer_button(), which are the only two ways
-## a button gets into a bar. No screen names the chrome variant itself.
-## With the bars hidden the button is sitting on the FIELD, so the ordinary
-## secondary face — which is keyed to the field — is the correct one again.
+## a button gets into a bar.
 static func on_chrome(variant: String) -> String:
-	if variant != "secondary":
-		return variant
-	return "secondary" if _ui().bars_hidden() else "secondary_chrome"
+	return variant
 
 
 ## The baked Theme for one button variant in the CURRENT theme.
 ##
 ## For the handful of places that assign `node.theme` themselves rather than
 ## calling style_button — a card tile that wants the secondary face as a panel,
-## a popup built before UIKit existed. Those used to hardcode
-## "res://UI_Themes/ui/ui_secondary.tres", which pinned them to whatever theme
-## was baked last and would have left them un-themed forever. There is no path
-## literal outside this file any more; keep it that way.
+## a popup built before UIKit existed.
 static func button_theme(variant: String = "secondary") -> Theme:
 	var ui := _ui()
 	var t: Theme = load("res://UI_Themes/ui/%s/ui_%s.tres" % [ui.current, variant])
@@ -1306,9 +1077,6 @@ static func button_theme(variant: String = "secondary") -> Theme:
 	return t
 
 
-## 2026-12-05 (user): EVERY FLOATING LABEL IS THE BOLD DISPLAY FACE (Baloo 2 ExtraBold since 2026-12-09) - "NO DAMAGE", "-10HP",
-## "WEAK x2", "NEW!", "+1", the END TURN banner. They used to embolden the button theme's
-## kenvector_future default font. One getter, so a floater can never drift back to it.
 static func float_font() -> Font:
 	return _ui().font_at(_ui().FONT_UI_BOLD)
 
@@ -1323,9 +1091,8 @@ static func base_theme() -> Theme:
 ## ── THE VARIANT IS REMEMBERED ────────────────────────────────
 ## The button's face is BAKED ART, one folder per theme, so it cannot recolour
 ## itself when the theme changes the way a shader-driven bar can — it has to be
-## pointed at a different .tres. `set_meta` records which variant this button was
-## last given so restyle_buttons() can repoint it without every caller having to
-## remember. Never set a button's `theme` by hand; go through here.
+## pointed at a different .tres. Never set a button's `theme` by hand; go through
+## here.
 static func style_button(button: Button, variant: String = "secondary") -> void:
 	var ui := _ui()
 	var path := "res://UI_Themes/ui/%s/ui_%s.tres" % [ui.current, variant]
@@ -1336,7 +1103,6 @@ static func style_button(button: Button, variant: String = "secondary") -> void:
 		return
 	button.theme = t
 	button.set_meta("ui_variant", variant)
-	# 2026-12-09 (user): the translucent button is frosted glass; the solid ones are not.
 	if variant == "secondary":
 		FrostGlass.add_to(button, ui.m("btn_radius"))
 	else:
@@ -1345,15 +1111,11 @@ static func style_button(button: Button, variant: String = "secondary") -> void:
 	button.text = ui.cased("button", button.text)
 
 
-## 2026-12-09 (user): EVERY SCREEN HAS A WAY OUT ON SCREEN, even if it is only a bare [X] -
-## touch play has no Escape key. Pinned to `parent`'s top-right corner; pressing it calls
-## `on_press` (the screen's own Escape / back handler). Deliberately plain: screens that want
-## a nicer back button will replace it one by one. FOCUS_NONE so the keyboard / pad cursor
-## never lands on it - their Escape / B already does the same job.
+## Pinned to `parent`'s top-right corner; pressing it calls `on_press` (the screen's own
+## Escape / back handler).
 const CLOSE_X_SIZE := 44.0
 
-## ISSUE #607: show the touch-only buttons (Crouch, Undo, the fishing [X])? A touchscreen, a phone / tablet build,
-## or force_touch_ui (set it from the debugger to try them with a mouse).
+## A touchscreen, a phone / tablet build, or force_touch_ui (set it from the debugger to try them with a mouse).
 static var force_touch_ui := false
 
 static func touch_ui() -> bool:
@@ -1377,22 +1139,6 @@ static func add_close_x(parent: Control, on_press: Callable, margin: float = 12.
 	return b
 
 
-## Repoints every Button under `root` at the current theme's baked art, keeping
-## whichever variant each one already had. This is what a screen calls when the
-## theme changes under it.
-##
-## A Button that never went through style_button() carries no variant meta and is
-## left alone — that is deliberate, because the only such buttons are ones
-## painting their own face for a reason (the boot splash's two).
-static func restyle_buttons(root: Node) -> void:
-	for node in _walk(root):
-		if node is Button and node.has_meta("ui_variant"):
-			var b := node as Button
-			var was := b.text            # style_button re-cases, which is idempotent
-			style_button(b, String(b.get_meta("ui_variant")))
-			b.text = was
-
-
 static func _walk(node: Node) -> Array[Node]:
 	var out: Array[Node] = [node]
 	for child in node.get_children():
@@ -1400,17 +1146,9 @@ static func _walk(node: Node) -> Array[Node]:
 	return out
 
 
-## ISSUE #254: hold a set of controls DEAD until the work they started is on
-## screen, then hand them back.
 ##
 ## This is the shape that actually fixes "the button keeps firing after I stopped
-## clicking". That symptom is a slow screen, not a fast player: when a press
-## kicks off a few hundred ms of loading and redrawing, every click the player
-## makes in the meantime is hundreds of ms apart and perfectly deliberate, so no
-## global time-window debounce can tell them apart from intent (one was tried
-## globally in GameState and reverted — see the note there). The screen is the
-## only thing that knows it is not ready, so the screen says so, and a greyed
-## control explains the pause instead of swallowing the click silently.
+## clicking".
 ##
 ## Usage — await the slow half INSIDE the hold, or the lock releases immediately:
 ##     UIKit.hold_buttons([next_btn, prev_btn], true)
@@ -1422,7 +1160,6 @@ static func hold_buttons(buttons: Array, held: bool) -> void:
 			(b as BaseButton).disabled = held
 
 
-## ISSUE #255: THE selection colour — the one "this is on" fill in the game.
 ##
 ## It is the `selected` button variant's own fill, so anything that has to paint
 ## a selected state by hand — a locked-on filter chip, a type chip that carries
@@ -1430,15 +1167,9 @@ static func hold_buttons(buttons: Array, held: bool) -> void:
 ## and a theme swap moves every one of them together. Green is reserved for
 ## save/confirm and must not be used to mean "selected".
 ##
-## Normally the header gradient's middle stop, but a theme with a dark or
-## desaturated chrome bar falls back to its accent — UITheme.selection_for()
-## owns that decision and Build_UI_Themes.gd bakes the button face from the same
-## call, so the two can never disagree.
-## Draws a small trash bin filling `c`: lid handle, lid, body outline and two slots. Hand-drawn
-## because there is no bin icon in Image_Assets, and every measurement is a fraction of `c`, so
-## it scales with whatever button it sits on. Connect it to a full-rect, MOUSE_FILTER_IGNORE
-## child Control's `draw` signal. Used by the deck builder's delete-deck button and the Pokémon
-## spawn editor's remove-species button.
+## Normally the header gradient's middle stop, but a theme with a dark or desaturated chrome bar
+## falls back to its accent — UITheme.selection_for() owns that decision and Build_UI_Themes.gd
+## bakes the button face from the same call, so the two can never disagree.
 static func draw_trash_icon(c: Control, colour: Color) -> void:
 	var w := c.size.x
 	var h := c.size.y
@@ -1467,8 +1198,7 @@ static func selection_colour() -> Color:
 	return ui.selection_for(ui.THEMES[ui.current])
 
 
-## The text colour that reads on an arbitrary fill. Mirrors what the baked button
-## art does for good / warn / danger / selected.
+## The text colour that reads on an arbitrary fill.
 static func ink_on(fill: Color) -> Color:
 	return _ui().ink_on(fill)
 
@@ -1476,8 +1206,7 @@ static func ink_on(fill: Color) -> Color:
 ## A footer action button — Cancel, Save, Buy, Close, Confirm.
 ##
 ## Buttons autosize to their text, so "Save" came out visibly narrower than
-## "Cancel" sitting next to it. Every footer action is at least FOOTER_BTN_W
-## wide so a pair reads as a pair; longer labels still grow past it.
+## "Cancel" sitting next to it.
 static func make_footer_button(text: String, variant: String = "secondary") -> Button:
 	var b := Button.new()
 	b.text = text
@@ -1486,8 +1215,7 @@ static func make_footer_button(text: String, variant: String = "secondary") -> B
 	return b
 
 
-## A themed drop-down for game screens. The list is drawn on the screen itself and
-## grows out of the box - see UIDropdown (UI_Dropdown.gd). Add items, then fit_width().
+## A themed drop-down for game screens.
 static func make_dropdown(min_w: float, text_role: String = "name") -> UIDropdown:
 	return UIDropdown.new(min_w, text_role)
 
@@ -1495,10 +1223,7 @@ static func make_dropdown(min_w: float, text_role: String = "name") -> UIDropdow
 # ─── Controller / keyboard navigation for menu tiles ─────────────────────────
 #
 # Godot's own focus navigation already walks between Buttons with the arrows,
-# D-pad and stick (see Input_Device.gd). What it can't reach are the TILES every
-# collection screen is made of — deck builder cards, coins, sleeves, costumes,
-# shop items — because those are plain TextureRects / Controls that take a mouse
-# click through a gui_input handler, and a plain Control is never focusable.
+# D-pad and stick (see Input_Device.gd).
 #
 # make_nav_tile() fixes that WITHOUT touching each screen's click logic:
 #   - the tile becomes focusable, so the D-pad / arrows land on it and the menu
@@ -1513,9 +1238,8 @@ static func make_dropdown(min_w: float, text_role: String = "name") -> UIDropdow
 #     tile scrolled out of view brings it into view.
 # The hold-to-zoom previews find the tile through pointer_control() below.
 const NAV_TILE_META := "nav_tile"
-## ISSUE #530/#531: Delete only means "remove one" (right click) on tiles that have a
-## right-click job (the deck builder). Everywhere else it is left alone, so the DEL
-## debug menu / REPORT BUG still opens while a tile (a coin) holds focus. X still works.
+## Everywhere else it is left alone, so the DEL debug menu / REPORT BUG still opens while
+## a tile (a coin) holds focus.
 const NAV_DELETE_META := "nav_tile_delete"
 
 static func make_nav_tile(c: Control, hover_echo: bool = true, delete_is_secondary: bool = false) -> void:
@@ -1544,12 +1268,8 @@ static func make_nav_tile(c: Control, hover_echo: bool = true, delete_is_seconda
 		c.tree_entered.connect(_follow_focus_above.bind(c), CONNECT_ONE_SHOT)
 
 
-## TOUCH RIGHT-CLICK (2026-12-09, user): a TWO-FINGER TAP whose first finger landed on a tile
-## marked here is a right click on that tile (deck builder: remove a copy) instead of the usual
-## Escape (Touch_Gestures). Godot's own GUI picking decides which tile the first finger pressed
-## (top-most, clipped, nothing over it), so it is recorded from the tile's own gui_input.
-## The tile's LEFT action must happen on release, not press: the first finger's release is
-## swallowed by the gesture, so a press-time add would land and the right click undo it.
+## Godot's own GUI picking decides which tile the first finger pressed (top-most, clipped,
+## nothing over it), so it is recorded from the tile's own gui_input.
 static var touch_secondary_tile: Control = null
 static var touch_secondary_ms: int = -1
 
@@ -1563,9 +1283,7 @@ static func mark_touch_secondary(c: Control) -> void:
 
 ## A one-press shortcut for a menu button: `pad` (a JOY_BUTTON_*, or -1) and `keys` (KEY_*s)
 ## press it while its screen is up - InputDevice._menu_shortcut() does the pressing, and only
-## while the button is visible and enabled. See UIInput's MENU_PAD_* for what each pad button
-## means across screens. Letter keys stand down while a text box or the on-screen keyboard is
-## taking typing.
+## while the button is visible and enabled.
 static func set_shortcut(btn: BaseButton, pad: int, keys: Array = []) -> void:
 	if btn == null:
 		return
@@ -1573,8 +1291,6 @@ static func set_shortcut(btn: BaseButton, pad: int, keys: Array = []) -> void:
 	btn.set_meta("sc_keys", keys)
 
 
-## ISSUE #453: a screen opening on the player's current pick (their coin, sleeve, costume)
-## puts the cursor ON it and scrolls it into view, so a pad player starts from there.
 ## Waits a frame for the grid to lay out first - before that every rect is at 0,0.
 static func focus_and_reveal(c: Control) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
@@ -1622,7 +1338,7 @@ static func _nav_tile_input(event: InputEvent, c: Control) -> void:
 
 
 ## Sends a press + release of `button` into the Control's gui_input signal, as if the
-## mouse had clicked its centre. Stops after the press if the handler freed the node.
+## mouse had clicked its centre.
 static func synth_click(c: Control, button: int) -> void:
 	for down in [true, false]:
 		if not is_instance_valid(c) or not c.is_inside_tree():
@@ -1642,9 +1358,7 @@ static func nav_active() -> bool:
 
 
 ## The Control the "pointer" is on: the focused tile while the player is on the
-## keyboard / pad, otherwise whatever the mouse is over. Every hold-to-zoom preview
-## asks this instead of gui_get_hovered_control(), so the zoom key previews the
-## tile under the focus ring as well as the one under the mouse.
+## keyboard / pad, otherwise whatever the mouse is over.
 static func pointer_control(node: Node) -> Control:
 	var vp := node.get_viewport()
 	if vp == null:

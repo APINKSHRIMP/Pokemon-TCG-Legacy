@@ -1,7 +1,6 @@
 extends SceneTree
 
-# Boots QA_Director (see that file for the command line). The director is a Node so it can
-# name the autoloads directly; a --script main loop is compiled before they exist.
+# Boots QA_Director (see that file for the command line).
 
 func _init() -> void:
 	_boot.call_deferred()

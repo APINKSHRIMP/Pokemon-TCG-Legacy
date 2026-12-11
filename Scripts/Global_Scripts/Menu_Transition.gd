@@ -6,9 +6,7 @@ extends CanvasLayer
 # ============================================================
 # The first beat of MatchTransition (screenshot the overworld, zoom in on the
 # player with a radial blur, soft blur and darkening, stripes fading in) without
-# anything that follows it: no VS badge, no trainers. The menu or shop then
-# appears OVER that picture, because every menu screen builds the very same
-# backdrop behind itself (MenuBackdrop.add_field).
+# anything that follows it: no VS badge, no trainers.
 #
 # A root-level overlay (layer 100, above every scene) so it survives a scene
 # swap, and swallows all input while it is up.
@@ -25,18 +23,12 @@ extends CanvasLayer
 #                                 blurred the same way while both un-zoom together
 #                                 (MatchTransition._run_return's shape).
 #
-# The way IN is one beat: the zoom, the stripes and the menu's own UI all fade in
-# TOGETHER (2026-12-07, user: not zoom -> stripes -> items in sequence). The menu
-# builds straight away and its own MenuBackdrop.add_field animates the ground
-# while the whole screen fades up over the map (MenuBackdrop.intro_time).
+# The menu builds straight away and its own MenuBackdrop.add_field animates the
+# ground while the whole screen fades up over the map (MenuBackdrop.intro_time).
 #
-# Timings are FIXED seconds - NOT tied to the Animation speed setting (user's call).
 # Reduce motion makes every duration 0: the backdrop is still used, nothing moves.
 # ============================================================
 
-# -- TWEAKABLE (seconds, fixed - the Animation speed setting does not touch them) -
-## Map -> zoomed, blurred backdrop, with the stripes and the menu fading in alongside.
-## 2026-12-07: 0.35 -> 0.175 (unnoticeable) -> 0.25, about half the old exit (~0.52 total).
 const ZOOM_IN     : float = 0.25
 const EXIT_COVER  : float = 0.06    # the menu's UI vanishing as the backdrop covers it
 const EXIT_UNZOOM : float = 0.2    # backdrop un-zooming / clearing back into the map
@@ -137,14 +129,6 @@ func _swap_scene(path: String) -> void:
 	await tree.process_frame
 
 
-func _fade_and_free(node: CanvasItem, secs: float) -> void:
-	if secs > 0.0:
-		var tw := create_tween()
-		tw.tween_property(node, "modulate:a", 0.0, secs)
-		await tw.finished
-	queue_free()
-
-
 # ============================================================
 # RUNS
 # ============================================================
@@ -226,7 +210,7 @@ func _run_return(path: String) -> void:
 	cover_root.move_child(_bg, 0)
 	_bg.z_index = _stripes.z_index
 
-	# 1. Cover the shop fast.
+	# 1.
 	var cover: float = _t(EXIT_COVER)
 	if cover > 0.0:
 		_stage.modulate.a = 0.0
@@ -234,12 +218,10 @@ func _run_return(path: String) -> void:
 		ct.tween_property(_stage, "modulate:a", 1.0, cover)
 		await ct.finished
 
-	# 2. The map loads underneath (MapManager.initialise clears MenuBackdrop;
-	#    the rects here keep their own texture).
+	# 2.
 	await _swap_scene(path)
 
-	# 3. The live map, blurred the same way, appears under the screenshot; the
-	#    cross-fade and the un-zoom run TOGETHER (never chain them).
+	# 3.
 	live.visible = true
 	var colour: float = _t(EXIT_COLOUR)
 	var unzoom: float = _t(EXIT_UNZOOM)

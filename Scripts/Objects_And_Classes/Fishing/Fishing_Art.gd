@@ -8,7 +8,6 @@ extends RefCounted
 ##
 ## Anchors (the rod's red tip, the bobber's top orange pixel, the fish's head) are found
 ## by SCANNING the image, never hardcoded, so re-exporting the art self-corrects.
-## Everything is cached statically -- the scans run once per frame-region per run.
 
 const SHEET_PATH := "res://Image_Assets/Assorted_Extras/Fishing.png"
 const ROD_VERTICAL_PATH := "res://Image_Assets/Assorted_Extras/FishingRodVertical.png"
@@ -20,14 +19,10 @@ const ROD_HORIZONTAL_PATH := "res://Image_Assets/Assorted_Extras/FishingRodHoriz
 ##   frames 7-13  (the user's sprites 8-14) the bottom row, the same again
 ##
 ## The two rows are all but identical by design -- the cast plunges down the first, comes
-## back up the second and then bobs inside its first few frames. The rects are MEASURED
-## off the art (the rows sit at y 8 and y 32, each 21 px tall, 16 px apart across); an
-## re-export that moves them has to move these too.
+## back up the second and then bobs inside its first few frames.
 ##
-## Every frame's BOTTOM pixel row is the waterline: the art sinks by moving DOWN inside
-## its cell and being cut off at the bottom edge. That is why the two rows are different
-## heights, and why the bobber hangs off bobber_anchor() (its waterline) rather than off
-## its top -- anchoring the top made the sink read as "the bottom pixel is being deleted".
+## Every frame's BOTTOM pixel row is the waterline: the art sinks by moving DOWN inside its
+## cell and being cut off at the bottom edge.
 const BOBBER_COLUMNS := 7
 const BOBBER_FRAMES := 14
 const BOBBER_ROW_RECTS: Array[Rect2i] = [
@@ -36,9 +31,6 @@ const BOBBER_ROW_RECTS: Array[Rect2i] = [
 ]
 
 ## Small fish. 0/1/2 are the straight swim cycle, 3/4 the curved "darting" pair.
-## Every rect here is the sprite's exact opaque bounding box, measured off the sheet --
-## a rect with slack in it drags a neighbouring frame's pixels in once the sprite is
-## rotated, which is what "the fish shows two different sprites" was.
 const FISH_SMALL_RECTS: Array[Rect2i] = [
 	Rect2i(5, 36, 5, 18),
 	Rect2i(21, 36, 5, 17),
@@ -47,10 +39,7 @@ const FISH_SMALL_RECTS: Array[Rect2i] = [
 	Rect2i(22, 61, 9, 13),
 ]
 
-## Big fish silhouettes, sitting directly to the right of the small ones. There are only
-## FOUR: 0/1/2 are the straight swim cycle and 3 is the curved dart, and the other half
-## of the cycle is the same frames MIRRORED (see the big frame lists in
-## Fishing_Minigame.gd). Bounding boxes, same as above.
+## Big fish silhouettes, sitting directly to the right of the small ones.
 const FISH_BIG_RECTS: Array[Rect2i] = [
 	Rect2i(49, 33, 13, 46),
 	Rect2i(65, 33, 13, 46),
@@ -76,9 +65,7 @@ static func fish_texture(frame: int, big: bool = false) -> Texture2D:
 	return _frame_texture(_fish_rect(frame, big))
 
 
-## The rod as it is USED, handle at the bottom and red tip at the far end. The vertical
-## sheet is stored upside down, so it is flipped once here and everything downstream --
-## including rod_tip() and rod_pivot() -- works in the flipped orientation.
+## The rod as it is USED, handle at the bottom and red tip at the far end.
 static func rod_texture(vertical: bool) -> Texture2D:
 	var key := "rodtex_v" if vertical else "rodtex_h"
 	if _textures.has(key):
@@ -103,18 +90,13 @@ static func bobber_top(frame: int) -> Vector2:
 	return _anchor("bt%d" % frame, _bobber_rect(frame), "top_any")
 
 
-## The bobber's WATERLINE: the bottom edge of the frame, on the tie-on column. This is
-## the bobber's node origin, so a sinking frame stays put at the surface instead of
-## hanging off a top that is moving down inside the cell. Sharing bobber_top()'s x means
-## the line ties on at exactly the sprite's own x, which is what stopped it drawing half
-## a pixel to one side of the antenna.
+## The bobber's WATERLINE: the bottom edge of the frame, on the tie-on column.
 static func bobber_anchor(frame: int) -> Vector2:
 	return Vector2(bobber_top(frame).x, float(_bobber_rect(frame).size.y))
 
 
 ## Centre of the bobber's BOTTOM-most pixel -- the end of the line, which is what a
-## caught Pokémon hangs off. Not the same as bobber_anchor(): a frame that is still
-## riding high has empty rows between its art and the waterline.
+## caught Pokémon hangs off.
 static func bobber_low(frame: int) -> Vector2:
 	return _anchor("bl%d" % frame, _bobber_rect(frame), "bottom_any")
 
@@ -130,8 +112,6 @@ static func rod_tip(vertical: bool) -> Vector2:
 
 
 ## Centre of the rod's bottom-most brown pixel: the handle, and the rotation pivot.
-## In UNFLIPPED texture pixels -- FishingRodVertical.png is stored upside down, so the
-## caller flips the sprite and mirrors this point itself.
 static func rod_pivot(vertical: bool) -> Vector2:
 	return _rod_anchor(vertical, "bottom_brown")
 
@@ -194,8 +174,7 @@ static func _rod_image(vertical: bool) -> Image:
 			img.decompress()
 		if vertical:
 			# FishingRodVertical.png is drawn tip-down: its red mark sits 3px from the
-			# bottom. One flip puts the tip at the top and the handle at the bottom, the
-			# same way round as the horizontal rod.
+			# bottom.
 			img.flip_y()
 	_images[key] = img
 	return img
@@ -219,8 +198,7 @@ static func _anchor(key: String, rect: Rect2i, mode: String) -> Vector2:
 
 
 ## Finds a single pixel inside `rect` of `img` by the rule named in `mode`, returned as
-## its centre relative to the rect's top-left. Falls back to the rect centre when nothing
-## matches, so a bad re-export cannot produce a NaN-laden transform.
+## its centre relative to the rect's top-left.
 ##
 ## Pure black counts as empty as well as zero alpha: Fishing.png shipped opaque on a black
 ## background, so this keeps working whichever version of the sheet is on disk.
@@ -260,8 +238,8 @@ static func _scan(img: Image, mode: String, rect: Rect2i) -> Vector2:
 			if not want_bottom:
 				break
 	if found_y < 0:
-		# Nothing matched -- the last bobber frame of a row is a couple of dark pixels, so
-		# it has no orange part at all. Use the bottom-most opaque pixel instead of giving up.
+		# Nothing matched -- the last bobber frame of a row is a couple of dark pixels, so it
+		# has no orange part at all.
 		if want_bottom and mode != "bottom_any":
 			return _scan(img, "bottom_any", rect)
 		return Vector2(rect.size.x, rect.size.y) * 0.5

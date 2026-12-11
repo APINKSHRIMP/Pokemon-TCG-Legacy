@@ -4,8 +4,7 @@ extends Node
 # SCENE CACHE - Autoload Singleton
 #
 # Preloads all map PackedScene resources during the splash screen
-# so that subsequent scene transitions skip disk I/O. The cached
-# PackedScenes live in memory for the lifetime of the game.
+# so that subsequent scene transitions skip disk I/O.
 #
 # Also owns the TEXTURE CACHE (card art + menu art, see that section below), the
 # pause-menu PREDICTION that fills it, and the FRAME BUDGET every progressive
@@ -18,8 +17,7 @@ extends Node
 #                                       # falls back to change_scene_to_file
 # ============================================================
 
-# Every scene path that should be preloaded. Add new map / interior
-# paths here as they're created.
+# Every scene path that should be preloaded.
 const SCENES_TO_PRELOAD: Array = [
 	# First-boot setup
 	"res://Scenes/Intro_And_Animation_Scenes/First_Boot_Setup_Scene.tscn",
@@ -65,32 +63,20 @@ const SCENES_TO_PRELOAD: Array = [
 	"res://Scenes/Main_Menu_Scenes/Theme_Deck_Battle.tscn",
 	# Battle scenes
 	"res://Scenes/Main_Match_Gameplay_Scenes/Main_Match_Core_GamePlay_Scene.tscn",
-	# OLD: retired by Match_Transition.gd - the intro now plays as an overlay.
-	# "res://Scenes/Main_Match_Gameplay_Scenes/Match_Start_Intro_Scene.tscn",
 	"res://Scenes/Main_Match_Gameplay_Scenes/Match_End_Outro_Scene.tscn",
 	"res://Scenes/Main_Match_Gameplay_Scenes/Best_Of_3_Transition.tscn",
 ]
 
 var _cache: Dictionary = {}            # path -> PackedScene
 var _pending: Array = []               # paths still loading
-var _waiting: Array = []               # paths not started yet (ISSUE #316)
+var _waiting: Array = []
 var _started: bool = false
 var _preload_start_usec: int = 0
 
-## ISSUE #316 / #409: how many scenes load on background threads AT ONCE during the splash.
-## It used to be all ~37 together. The maps share TileSets and sheet textures, and Godot's
-## threaded loader races when several loads pull in the same sub-resource at the same time:
-## sometimes a texture came back EMPTY - "Image width specified (0 pixels)" in the log, then
-## the game died with no script error - and sometimes a TileSet lost its atlas texture, which
-## is the "whole tilemap missing until restart". Timing-dependent, hence "sometimes" and why
-## alt-tabbing (which changes the main thread's pacing) made it worse. One at a time still
-## keeps every load off the main thread; later scenes find the shared parts already cached.
-## TWEAKABLE, but anything above 1 brings the race back.
 const PRELOAD_IN_FLIGHT := 1
 
 
 # Kicks off threaded loading of every scene in SCENES_TO_PRELOAD.
-# Safe to call multiple times — only starts on the first call.
 func preload_all_async() -> void:
 	if _started:
 		return
@@ -99,20 +85,18 @@ func preload_all_async() -> void:
 	# never slow the splash down.
 	_owned_prewarm_wanted = true
 	_preload_start_usec = Time.get_ticks_usec()
-	# ISSUE #316: queued, then started PRELOAD_IN_FLIGHT at a time by _start_waiting().
 	for path in SCENES_TO_PRELOAD:
 		if not _cache.has(path):
 			_waiting.append(path)
 	_start_waiting()
 
 
-## ISSUE #316: tops the in-flight threaded loads back up to PRELOAD_IN_FLIGHT.
 func _start_waiting() -> void:
 	while _pending.size() < PRELOAD_IN_FLIGHT and not _waiting.is_empty():
 		var path: String = _waiting.pop_front()
 		if _cache.has(path):
 			continue
-		if not threads_ok():   # 2026-11-21: see threads_ok()
+		if not threads_ok():
 			var packed := load(path)
 			if packed is PackedScene:
 				_cache[path] = packed
@@ -127,7 +111,6 @@ func _start_waiting() -> void:
 
 
 # Returns true when every requested scene has finished loading.
-# Polls ResourceLoader and migrates completed loads into _cache.
 func is_all_loaded() -> bool:
 	_drain_completed()
 	return _started and _pending.is_empty() and _waiting.is_empty()
@@ -140,7 +123,6 @@ func get_packed_scene(path: String) -> PackedScene:
 
 
 # Switch to the given scene using a cached PackedScene if available.
-# Falls back to change_scene_to_file otherwise so this is always safe.
 func change_scene(path: String) -> int:
 	_drain_completed()
 	var packed: PackedScene = _cache.get(path, null)
@@ -175,54 +157,30 @@ func _drain_completed() -> void:
 			_:
 				still_pending.append(path)
 	_pending = still_pending
-	_start_waiting()   # ISSUE #316: the next scene starts the moment a slot frees up
+	_start_waiting()
 
 
 # ============================================================
 # TEXTURE CACHE (card art + menu art)
 #
 # A small card image costs ~5.6 ms to load on the main thread (measured), so a
-# 160-card set stalled the deck builder for about a second. Loaded on background
-# threads they cost under 1 ms each and run in parallel, and a cached one is free.
+# 160-card set stalled the deck builder for about a second.
 #
-# Pools, each capped and dropping its least recently used entry:
-#   "card" - SMALL card images only (~460 KB of video memory each, so all ~3,200
-#            would be ~1.4 GB - hence the cap rather than "cache everything").
-#            Filled with every OWNED card straight after the splash (unowned cards
-#            show as empty slots, so their art is never drawn), and by screens that
-#            know what they are about to draw (the deck builder's current set and
-#            its two neighbours, both decks at match start).
-#   "coin" / "costume" / "sleeve" - each pause-menu screen's own art, one pool per
-#            screen so they never evict each other (ISSUE #319). Filled by
-#            predict_menu_screens() the moment the pause menu opens, and again on the
-#            way back from a sub-menu, so whichever screen is picked is in memory.
-#   "menu" - everything else menu-side (the energy-icon large art).
+# Pools, each capped and dropping its least recently used entry: "card" - SMALL card
+# images only (~460 KB of video memory each, so all ~3,200 would be ~1.4 GB - hence
+# the cap rather than "cache everything").
 #
-# Anything not cached still loads (synchronously) on first use, so a cache miss is
-# only ever as slow as the game used to be - never wrong.
 # ============================================================
 
-## TWEAKABLE: how many small card images stay in memory (~460 KB VRAM each, so
-## 900 is ~400 MB). Lower it if a low-end GPU runs short.
+## Lower it if a low-end GPU runs short.
 const CARD_CACHE_MAX := 900
-## TWEAKABLE: how many other menu images (the energy-icon large art and the deck
-## builder's odd extras) stay in memory.
 const MENU_CACHE_MAX := 600
-## ISSUE #319: coins, costumes and sleeves each have their OWN pool. They used to share
-## the 600-slot "menu" pool, but a full collection is 420 coins + 429 costumes + 593
-## sleeves, so predicting all three pushed the coins straight back out, and opening one
-## screen evicted the next one's art - coins -> sleeves or deck -> costumes reloaded
-## everything. Each cap covers its whole catalogue, so no screen can evict another.
-## TWEAKABLE: VRAM at a full collection is roughly coins 311 MB, sleeves 293 MB,
-## costumes 83 MB. Lower a cap to trade memory for reload time on that one screen.
 const COIN_CACHE_MAX := 450
 const COSTUME_CACHE_MAX := 450
 const SLEEVE_CACHE_MAX := 650
 
-## TWEAKABLE: every progressive grid build (deck builder, coin case, costumes,
-## sleeves) adds items until this many ms of the current frame are used, then waits
-## a frame. Replaced one-item-per-frame, which made a 160-item grid take ~2.7 s even
-## with every image in memory. Lower = smoother while loading, higher = sooner.
+## Replaced one-item-per-frame, which made a 160-item grid take ~2.7 s even with
+## every image in memory.
 const GRID_BUILD_BUDGET_MS := 10
 
 # The current save slot's folder — it moves when the player picks another slot.
@@ -240,16 +198,12 @@ var _tex_pending: Dictionary = {}                              # path -> pool, t
 var _prewarm_queue: Array = []                                 # [path, pool] waiting to be started, oldest first
 var _queued: Dictionary = {}                                   # path -> true, mirror of _prewarm_queue
 
-## TWEAKABLE: starting one background load costs ~0.1 ms of the main thread, so a
-## big batch (a late-game save's 600 sleeves and coins took 60 ms) is started a few
-## at a time: at most this many ms per frame.
 const PREWARM_QUEUE_BUDGET_MS := 2
 var _owned_prewarm_wanted: bool = false
 var _budget_start_usec: int = 0
 
 
-## The small-image path for a card id ("base1-4"). Every caller builds the path
-## this one way so the cache keys always match.
+## The small-image path for a card id ("base1-4").
 static func small_card_path(card_id: String) -> String:
 	var card_set := card_id.split("-")[0]
 	return CARD_LIBRARY_DIR + card_set + "/Small/" + AssetLookup.card_image_name(card_id) + ".png"
@@ -286,12 +240,7 @@ func cached_texture(path: String, pool: String = "menu") -> Texture2D:
 
 
 ## Background-loads every path not already cached or loading, in order; cached_texture()
-## picks the results up. Stops at the pool's cap (anything past it would only push out
-## what was asked for first).
-##   now = true   start every load this instant - for what is about to be drawn (the
-##                set the deck builder is opening). ~0.1 ms each on the main thread.
-##   now = false  queue them; _process() starts them PREWARM_QUEUE_BUDGET_MS per frame,
-##                so a big prediction never hitches a frame.
+## picks the results up.
 func prewarm_textures(paths: Array, pool: String = "menu", now: bool = false) -> void:
 	var room: int = _POOL_MAX[pool]
 	for p in paths:
@@ -306,11 +255,9 @@ func prewarm_textures(paths: Array, pool: String = "menu", now: bool = false) ->
 		room -= 1
 
 
-## 2026-11-21: headless runs (autotester, probes, sims) load on the main thread. Godot's headless "dummy" renderer
-## keeps its texture RIDs in a NON-thread-safe owner, so a background texture load racing a main-thread load()
-## (a Trainer showcase's large art) broke it: "texture_2d_initialize: Parameter t is null", "rid_owner ...
-## uninitialized RID" - 190 ENGINE ERRORs in the 108k-match sim, on random turns. The real renderers' owners are
-## thread-safe and the windowed game never showed it, so only headless changes.
+## Godot's headless "dummy" renderer keeps its texture RIDs in a NON-thread-safe owner, so a background texture
+## load racing a main-thread load() (a Trainer showcase's large art) broke it: "texture_2d_initialize: Parameter t
+## is null", "rid_owner ... uninitialized RID" - 190 ENGINE ERRORs in the 108k-match sim, on random turns.
 static func threads_ok() -> bool:
 	return DisplayServer.get_name() != "headless"
 
@@ -339,7 +286,6 @@ func prewarm_owned_cards() -> void:
 	for fname in dir.get_files():
 		if fname.ends_with("_player_owned_cards.json"):
 			paths.append_array(_owned_card_paths_in_file(OWNED_CARDS_FOLDER + fname))
-	print("CARD CACHE: prewarming ", mini(paths.size(), CARD_CACHE_MAX), " owned card images")
 	prewarm_card_textures(paths)
 
 
@@ -361,8 +307,7 @@ func _store_texture(path: String, tex: Texture2D, pool: String) -> void:
 	var cap: int = _POOL_MAX[pool]
 	if store.size() <= cap:
 		return
-	# Over the cap: drop the least recently used. Anything still on screen keeps its
-	# texture alive through its own node, so dropping it here frees nothing early.
+	# Over the cap: drop the least recently used.
 	for old_path in store.keys().slice(0, store.size() - cap):
 		store.erase(old_path)
 
@@ -370,12 +315,7 @@ func _store_texture(path: String, tex: Texture2D, pool: String) -> void:
 # ============================================================
 # MENU PREDICTION
 #
-# Called the moment the pause menu opens. While the player is still looking at the
-# six tiles, the art of all four heavy screens loads in the background, most likely
-# first: the deck builder (the set it reopens on, the current deck for the viewer,
-# the energy icons), then owned coins, owned costumes and owned sleeves - exactly
-# the items each screen draws by default (unowned ones are empty slots). Re-calling
-# it is cheap: anything already cached or loading is skipped.
+# Called the moment the pause menu opens.
 # ============================================================
 
 func predict_menu_screens() -> void:
@@ -384,8 +324,7 @@ func predict_menu_screens() -> void:
 	if not current is Dictionary:
 		current = {}
 
-	# 1. Deck builder: the set it opens on, then the deck being edited, then the
-	# six energy icons (large art) and the energy-style picker.
+	# 1.
 	var last_set := String(current.get("last_set_loaded", "base1"))
 	prewarm_card_textures(_owned_card_paths_in_file(OWNED_CARDS_FOLDER + last_set + "_player_owned_cards.json"))
 	var deck_name := String(current.get("deck", ""))
@@ -404,19 +343,17 @@ func predict_menu_screens() -> void:
 			icon_paths.append(small_card_path(String(card_id)).replace("/Small/", "/Large/"))
 		prewarm_textures(icon_paths)
 
-	# 2-4. Owned coins, costumes and sleeves - each screen's default view.
+	# 2-4.
 	var coin_paths: Array = []
 	for coin in GameState.progress.get("coins", []):
 		coin_paths.append(COIN_FOLDER + String(coin))
-	# ISSUE #319: one pool each, so predicting (or opening) one never evicts another.
 	prewarm_textures(coin_paths, "coin")
 	prewarm_textures(_owned_files_in(COSTUME_FOLDER, GameState.progress.get("costumes", []), false), "costume")
 	prewarm_textures(_owned_files_in(SLEEVE_SMALL_FOLDER, GameState.progress.get("sleeves", []), true), "sleeve")
 	# Only when something new was queued: printing is slow enough on Windows to be
 	# the costliest part of a repeat call.
 	if not _prewarm_queue.is_empty():
-		print("MENU CACHE: predicted pause-menu screens, ", _prewarm_queue.size(),
-				" images queued to load in the background (in ", (Time.get_ticks_usec() - t) / 1000, " ms)")
+		pass
 
 
 ## Paths in `folder` whose file is in `owned`. Costumes are saved lower-cased while
@@ -435,10 +372,7 @@ func _owned_files_in(folder: String, owned: Array, match_basename: bool) -> Arra
 
 
 ## The image files in a folder, listed once per session (the folders never change
-## while the game runs). DirAccess, not ResourceLoader.list_directory: measured 1 ms
-## against 30-40 ms for the 593-file sleeve folder, which hitched the pause menu.
-## An exported build lists ".import"/".remap" stubs, so those are trimmed and folded
-## into one entry, as the splash's card pool does.
+## while the game runs).
 var _folder_listing: Dictionary = {}   # folder -> PackedStringArray
 
 func _folder_files(folder: String) -> PackedStringArray:

@@ -3,9 +3,7 @@ extends Node
 ## ============================================================
 ## THE HARBOUR'S SEA -- two looped beds that follow the player
 ## ============================================================
-## OceanFar is waves off in the distance, OceanClose is waves on the beach. Both play all the
-## time on the Music bus (so the music slider covers them); only their levels move, and the
-## levels come from how far the player is from the nearest VISIBLE water tile:
+## OceanFar is waves off in the distance, OceanClose is waves on the beach.
 ##
 ##   FAR_PX and beyond       OceanFar at its quiet level, no OceanClose
 ##   FAR_PX -> HANDOVER_PX   OceanFar climbs to its peak
@@ -30,18 +28,15 @@ const LAND_LAYERS := [
 	"TILE_MAPS/TERRAIN/Background3", "TILE_MAPS/TERRAIN/Grass", "TILE_MAPS/TERRAIN/Hill",
 ]
 
-## TWEAKABLE: distances from the water, in world pixels (tiles are 16; the default camera shows
-## about 24 tiles either side of the player).
 const NEAR_PX := 32.0        ## "right next to the water": OceanClose at its max
 const HANDOVER_PX := 160.0   ## OceanFar peaks here, and OceanClose starts to come in
 const FAR_PX := 640.0        ## further than this is "nowhere near the water"
 
-## TWEAKABLE: the levels, 0.0 - 1.0. far_quiet is both ends of OceanFar's curve.
 const LEVELS_DAY := {"far_quiet": 0.10, "far_peak": 0.40, "close_max": 0.50}
-const LEVELS_BEDTIME := {"far_quiet": 0.50, "far_peak": 0.80, "close_max": 0.90}   # far_quiet was 0.20 (2026-11-10: x2.5 - at night the sea carries further)
+const LEVELS_BEDTIME := {"far_quiet": 0.50, "far_peak": 0.80, "close_max": 0.90}
 
-## TWEAKABLE: how fast a level may move, in level per second. Walking changes the target
-## gradually anyway; this smooths arriving on the map and the start and end of a cast.
+## Walking changes the target gradually anyway; this smooths arriving on the map and the
+## start and end of a cast.
 const LEVEL_RATE := 0.6
 const PAUSE_FADE := 0.4    ## under the main menu
 const SILENT_DB := -60.0
@@ -66,7 +61,7 @@ var _silenced: bool = false
 var _silence_rate: float = 1.0
 
 
-## Adds the sea to `map`. Does nothing if the map has no Sea layer.
+## Adds the sea to `map`.
 static func attach(map: Node, player: Node2D) -> void:
 	if map.get_node_or_null(NODE_NAME) != null or map.get_node_or_null(SEA_LAYER) == null:
 		return

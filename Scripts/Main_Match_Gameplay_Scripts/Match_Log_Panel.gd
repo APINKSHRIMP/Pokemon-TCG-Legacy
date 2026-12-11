@@ -9,8 +9,7 @@ extends Control
 # The design idea is that the message box GROWS UPWARD into its own history:
 # this panel uses the same shader, the same side margins and the same bottom
 # edge as the in-match DynamicMessageBox, so the newest entry lands almost
-# exactly where the box you were just reading sat. Opening the log reads as the
-# box getting taller rather than as a modal appearing from nowhere.
+# exactly where the box you were just reading sat.
 #
 #   ┌─────────────────────────────────────────────────────────┐  <- panel top
 #   │  (MISTY)  (TURN 6)                    CAPS LOCK to close│  <- header pills
@@ -35,20 +34,15 @@ extends Control
 #    be decoration — when you scroll back you are looking for what THEY did.
 #
 # ── WHY THERE IS NO CHIP ROW ─────────────────────────────────
-# DynamicMessageBox's chips are laid out by a private _rebuild_chips() pinned
-# to its own panel geometry, and chips are designed to perch on top of a SHORT
-# box at the screen bottom — floating them above a full-height panel looks
-# wrong. The header pills below are the same shader with the same pill settings
-# (CHIP_EDGE_SOLID / CHIP_EDGE_FADE), so the visual language carries over
-# without duplicating the layout code.
+# DynamicMessageBox's chips are laid out by a private _rebuild_chips() pinned to
+# its own panel geometry, and chips are designed to perch on top of a SHORT box
+# at the screen bottom — floating them above a full-height panel looks wrong.
 #
 # ── SCROLLING IS DRIVEN BY HAND, NOT BY THE ScrollContainer ──
 # The match's _input() swallows everything while the log is open, and _input()
 # runs BEFORE GUI input — so a consumed wheel event never reaches the
 # ScrollContainer. handle_scroll_input() therefore moves scroll_vertical
-# itself. That is also what makes the wheel work with the cursor anywhere on
-# screen rather than only over the panel, and it gives the arrow keys and
-# Page Up/Down the same path for free (and a controller stick later).
+# itself.
 # ============================================================
 
 const SHADER_PATH := "res://Scripts/Shaders/Rounded_Message_Panel.gdshader"
@@ -58,30 +52,22 @@ const FONT_PATH   := "res://UI_Themes/Baloo2-Medium.ttf"
 const SCREEN_W : float = 1920.0
 const SCREEN_H : float = 1080.0
 
-# ══════════════════════════════════════════════════════════════════════════
-# TWEAKABLE LAYOUT — every number the design depends on lives in this block
-# ══════════════════════════════════════════════════════════════════════════
 
-# Panel geometry. MARGIN_X and BOTTOM_Y are deliberately copied from
-# DynamicMessageBox.PANEL_MARGIN_X / PANEL_BOTTOM_NO_BUTTONS so the log lines up
-# with the live box exactly. If you move the message box, move these too.
+# Panel geometry.
 const PANEL_MARGIN_X : float = 46.0
-# TWEAKABLE -- how a tutorial help message's row stands out (see _make_row).
 const TUTORIAL_ROW_ALPHA : float = 0.22
 const TUTORIAL_STRIPE_W  : int   = 8
 const PANEL_BOTTOM_Y : float = 1034.0
 # DERIVED, not a free number: the panel is inset from the top of the screen by
 # exactly as much as it is from the bottom, so the gap reads the same above and
-# below. PANEL_BOTTOM_Y leaves 46px under the panel, which is also PANEL_MARGIN_X,
-# so the log ends up with a uniform 46px margin on all four sides. Move the bottom
-# edge and the top follows on its own — do not replace this with a literal.
+# below. Move the bottom edge and the top follows on its own — do not replace this
+# with a literal.
 const PANEL_TOP_Y    : float = SCREEN_H - PANEL_BOTTOM_Y
 const PANEL_CORNER_R : float = 18.0
 const PANEL_EDGE_SOLID : Vector2 = Vector2(26.0, 2.0)
 const PANEL_EDGE_FADE  : Vector2 = Vector2(12.0, 4.0)
 
-# Inside the panel: how far the content sits in from the panel edge. The x pad
-# must clear the shader's colour band (26 + 12) or rows would sit on colour.
+# Inside the panel: how far the content sits in from the panel edge.
 const CONTENT_PAD_X : float = 48.0
 const CONTENT_PAD_T : float = 18.0
 const CONTENT_PAD_B : float = 22.0
@@ -97,8 +83,6 @@ const HEADER_PILL_GAP   : float = 10.0
 const HEADER_FONT_SIZE  : int   = 24
 const HEADER_HINT_SIZE  : int   = 19
 const HEADER_RULE_H     : float = 2.0
-## ISSUE #162: the opponent sprite drawn inside their header pill. TWEAKABLE — the
-## height is fixed and the width follows the trimmed art's aspect.
 const HEADER_ICON_H     : float = 38.0
 const HEADER_ICON_GAP   : float = 10.0
 const HEADER_RULE_GAP   : float = 12.0
@@ -121,12 +105,9 @@ const DIVIDER_RULE_H    : float = 2.0
 const DIVIDER_TOP_GAP   : int   = 16   # space above a divider
 const DIVIDER_BOTTOM_GAP: int   = 6    # space below it
 
-# Scrolling. STEP is one wheel notch / arrow press; PAGE_FRACTION is how much of
-# the visible height Page Up/Down moves.
+# Scrolling.
 const SCROLL_STEP     : int   = 90
 const PAGE_FRACTION   : float = 0.85
-## ISSUE #484: px per second the log scrolls while the pad's d-pad / left stick is HELD (a pad sends
-## no repeats, so a held direction is read every frame). TWEAKABLE.
 const PAD_SCROLL_SPEED : float = 1400.0
 const PAD_STICK_DEADZONE : float = 0.35
 var _pad_scroll_carry: float = 0.0
@@ -155,15 +136,12 @@ var _font_bold: FontVariation = null
 #                   dividers. Falls back to "OPPONENT" when empty.
 func configure(theme_key: String, opponent_label: String) -> void:
 	_theme_key = theme_key if MessageBoxTheme.has_theme(theme_key) else MessageBoxTheme.DEFAULT_THEME
-	_opponent_label = opponent_label.strip_edges()   # 2026-12-09: labels are no longer capitals
+	_opponent_label = opponent_label.strip_edges()
 	if _opponent_label == "":
 		_opponent_label = "Opponent"
 
-	# ISSUE #594: ANCHORED to the live canvas (every edge below too), not sized once from screen_w() - the log
-	# follows any resolution / aspect / a resize while it is open, like the rest of the match UI.
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter  = Control.MOUSE_FILTER_IGNORE
-	print("ISSUE #594 FIX ACTIVE: match log anchored to the screen edges")
 
 	_font = load(FONT_PATH)
 	_font_bold = FontVariation.new()
@@ -189,11 +167,9 @@ func configure(theme_key: String, opponent_label: String) -> void:
 	add_child(_panel)
 	_apply_shader(_panel, edge, edge, _panel_fill(),
 				  PANEL_CORNER_R, PANEL_EDGE_SOLID, PANEL_EDGE_FADE)
-	# Before the first layout pass the anchored size is not known yet. Setting _panel.size here made Godot
-	# warn about non-equal opposite anchors, so the shader is handed the size it is about to get instead.
+	# Before the first layout pass the anchored size is not known yet.
 	(_panel.material as ShaderMaterial).set_shader_parameter("rect_size",
 		UIKit.screen_size() - Vector2(PANEL_MARGIN_X, PANEL_TOP_Y) * 2.0)
-	print("ISSUE #610 FIX ACTIVE: match log drawn in the ", "Light" if UITheme.msgbox_light() else "Dark", " message box style")
 	# The shader draws its rounded edge from rect_size - keep it in step with the anchored size.
 	_panel.resized.connect(func() -> void:
 		if _panel.material is ShaderMaterial:
@@ -236,18 +212,15 @@ func configure(theme_key: String, opponent_label: String) -> void:
 	_scroller.add_child(_rows)
 
 
-# The two header pills plus the hint text and the rule under them. Same shader
-# and same pill settings the message box's chips use, so they read as the same
-# component family without borrowing its private layout code.
+# The two header pills plus the hint text and the rule under them.
 func _build_header(header_w: float) -> void:
 	var x := 0.0
-	# ISSUE #162: the opponent's overworld sprite sits in their name pill, exactly
-	# as it does on the message boxes outside a match. The sprite name is carried
-	# in GameState.last_battled_opponent_entry, written when the battle starts.
+	# The sprite name is carried in GameState.last_battled_opponent_entry, written
+	# when the battle starts.
 	x = _add_header_pill(_opponent_label, 0, x, _opponent_sprite_name())
 	_add_header_pill("MATCH LOG", 1, x)
 
-	# Right-aligned hint. Grey rather than themed — it is instruction, not content.
+	# Right-aligned hint.
 	var hint := Label.new()
 	# The pad's own name for its log button (View / Create) when the player is on a pad.
 	hint.text = "CAPS LOCK to close"
@@ -256,11 +229,11 @@ func _build_header(header_w: float) -> void:
 		hint.text = "%s to close" % String(diagram.button_name("view", InputDevice.pad_family())).to_upper()
 	hint.add_theme_font_override("font", _font)
 	hint.add_theme_font_size_override("font_size", HEADER_HINT_SIZE)
-	hint.add_theme_color_override("font_color", _muted_ink())   # ISSUE #610
+	hint.add_theme_color_override("font_color", _muted_ink())
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint.vertical_alignment   = VERTICAL_ALIGNMENT_CENTER
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hint.anchor_left   = 1.0   # ISSUE #594: pinned to the header's right edge
+	hint.anchor_left   = 1.0
 	hint.anchor_right  = 1.0
 	hint.offset_left   = -420.0
 	hint.offset_right  = 0.0
@@ -271,7 +244,7 @@ func _build_header(header_w: float) -> void:
 	var rule := ColorRect.new()
 	rule.color = MessageBoxTheme.chip_color(_theme_key, 0)
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rule.anchor_right  = 1.0   # ISSUE #594
+	rule.anchor_right  = 1.0
 	rule.offset_left   = 0.0
 	rule.offset_right  = 0.0
 	rule.offset_top    = HEADER_H - HEADER_RULE_H
@@ -280,9 +253,6 @@ func _build_header(header_w: float) -> void:
 
 
 # Draws one pill at `x` and returns the x the next pill should start at.
-# `ramp_index` walks MessageBoxTheme's chip ramp exactly like a real chip row.
-## ISSUE #162: the overworld sprite-sheet name for the opponent being fought, or
-## "" when there is none (the T-key TEST match leaves it blank on purpose).
 func _opponent_sprite_name() -> String:
 	var entry = GameState.last_battled_opponent_entry
 	if not (entry is Dictionary):
@@ -296,9 +266,6 @@ func _add_header_pill(text: String, ramp_index: int, x: float,
 	var text_w := _font.get_string_size(
 		text, HORIZONTAL_ALIGNMENT_LEFT, -1, HEADER_FONT_SIZE).x
 
-	# ISSUE #162: DynamicMessageBox.sprite_icon() crops the idle-down frame of the
-	# 4x4 sheet to its opaque pixels and caches it, so this is the same picture the
-	# overworld chip row draws and costs nothing after the first call.
 	var icon_tex: Texture2D = null
 	var icon_size := Vector2.ZERO
 	if sprite_name != "":
@@ -325,8 +292,6 @@ func _add_header_pill(text: String, ramp_index: int, x: float,
 	lbl.add_theme_color_override("font_color", _pill_text_color(col))
 	lbl.vertical_alignment   = VERTICAL_ALIGNMENT_CENTER
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# ISSUE #162: with a sprite in the pill the label is left-aligned after it;
-	# without one it keeps the centred look every other pill has.
 	if icon_tex != null:
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		lbl.offset_left = x + HEADER_PILL_PAD_X + icon_slot
@@ -363,12 +328,11 @@ func _pill_text_color(col: Color) -> Color:
 # ============================================================
 # CONTENT
 # ============================================================
-# entries — the match's own log array, oldest first. Each entry is
-#           { "text": String, "turn": int, "opp": bool }.
+# entries — the match's own log array, oldest first.
 #
 # Rebuilt wholesale on every open rather than appended to live: a match can fire
 # thousands of messages and none of that work is worth doing while the board is
-# running. The list is short enough that a full rebuild is imperceptible.
+# running.
 func set_entries(entries: Array) -> void:
 	for child in _rows.get_children():
 		child.queue_free()
@@ -403,14 +367,13 @@ func _make_empty_state() -> Control:
 	lbl.text = "No messages yet this match."
 	lbl.add_theme_font_override("font", _font)
 	lbl.add_theme_font_size_override("font_size", ROW_FONT_SIZE)
-	lbl.add_theme_color_override("font_color", _muted_ink())   # ISSUE #610
+	lbl.add_theme_color_override("font_color", _muted_ink())
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return lbl
 
 
 # "── TURN 4 · YOU ─────────" — the label sits left, a hairline rule fills the
-# rest of the width. `first` drops the leading gap so the list doesn't open with
-# a blank band above the very first divider.
+# rest of the width.
 func _make_divider(turn: int, opp: bool, first: bool) -> Control:
 	var wrap := VBoxContainer.new()
 	wrap.add_theme_constant_override("separation", 0)
@@ -459,24 +422,20 @@ func _make_divider(turn: int, opp: bool, first: bool) -> Control:
 
 
 # The opponent's turns are drawn in their own colour; yours in a neutral grey.
-# Same asymmetry as the row stripe, and for the same reason.
 func _divider_color(opp: bool) -> Color:
-	# ISSUE #610: lifted rather than deepened on the dark box, or both would sink into it.
 	if opp:
 		var own := MessageBoxTheme.chip_color(_theme_key, 0)
 		return own.lightened(0.25) if _dark() else own.darkened(0.15)
 	return Color(0.72, 0.72, 0.78, 1.0) if _dark() else Color(0.38, 0.38, 0.43, 1.0)
 
 
-# One message. A PanelContainer carries both the alternating wash and the left
-# stripe — StyleBoxFlat's border_width_left IS the stripe, so no extra node.
+# One message.
 func _make_row(text: String, opp: bool, index: int, kind: String = "") -> Control:
 	var box := StyleBoxFlat.new()
-	# ISSUE #610: the alternating wash is a white one on the dark box (black would vanish into it).
 	var wash := Color(1, 1, 1, ROW_TINT_ALPHA * 1.4) if _dark() else Color(0, 0, 0, ROW_TINT_ALPHA)
 	box.bg_color = wash if index % 2 == 1 else Color(0, 0, 0, 0)
 	# A tutorial help message: a tinted row with a thick accent stripe and a bold TUTORIAL tag,
-	# so the hints stand out from the play-by-play at a glance. (ISSUE #354: was "HELP".)
+	# so the hints stand out from the play-by-play at a glance.
 	if kind == "tutorial":
 		var accent: Color = UIKit.selection_colour()
 		box.bg_color = Color(accent.r, accent.g, accent.b, TUTORIAL_ROW_ALPHA)
@@ -512,7 +471,7 @@ func _make_row(text: String, opp: bool, index: int, kind: String = "") -> Contro
 	lbl.add_theme_font_override("bold_font",   _font_bold)
 	lbl.add_theme_font_size_override("normal_font_size", ROW_FONT_SIZE)
 	lbl.add_theme_font_size_override("bold_font_size",   ROW_FONT_SIZE)
-	lbl.add_theme_color_override("default_color", _ink())   # ISSUE #610
+	lbl.add_theme_color_override("default_color", _ink())
 	lbl.text = text
 	panel.add_child(lbl)
 
@@ -522,9 +481,7 @@ func _make_row(text: String, opp: bool, index: int, kind: String = "") -> Contro
 # ============================================================
 # SCROLLING
 # ============================================================
-# Opens on the newest entry. Two frames of settling are needed before the
-# scroll maximum is known: one for the VBox to lay out its children, one for
-# the ScrollContainer to pick up the new content height.
+# Opens on the newest entry.
 func scroll_to_bottom() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -534,7 +491,7 @@ func scroll_to_bottom() -> void:
 
 
 # Returns true if the event was a scroll gesture and has been acted on, so the
-# caller knows to consume it. Everything else is left alone.
+# caller knows to consume it.
 func handle_scroll_input(event: InputEvent) -> bool:
 	if not is_instance_valid(_scroller):
 		return false
@@ -555,8 +512,8 @@ func handle_scroll_input(event: InputEvent) -> bool:
 			KEY_HOME:     _scroller.scroll_vertical = 0; return true
 			KEY_END:      _scroll_to_max();         return true
 
-	# ISSUE #484: the pad. D-pad / stick are read every frame in _process (held = keeps scrolling), so
-	# their events are only claimed here; LT / RT page.
+	# D-pad / stick are read every frame in _process (held = keeps scrolling), so their events are only
+	# claimed here; LT / RT page.
 	if UIInput.page_step(event) != 0:
 		_scroll_by(page * UIInput.page_step(event))
 		return true
@@ -584,8 +541,6 @@ func _process(delta: float) -> void:
 		_pad_scroll_carry = 0.0
 		_pad_scroll_logged = false
 		return
-	if not _pad_scroll_logged:
-		_pad_scroll_logged = true
 	_pad_scroll_carry += v * PAD_SCROLL_SPEED * delta
 	var whole := int(_pad_scroll_carry)
 	if whole != 0:
@@ -602,11 +557,7 @@ func _scroll_to_max() -> void:
 
 
 # A VScrollBar's max_value is the TOTAL content height, not the furthest the view
-# can travel — the furthest is that minus one visible page. They are only the same
-# thing when the content is exactly one page tall, so using max_value directly
-# would let a short log scroll its own content off the top. ScrollContainer does
-# clamp the assignment internally, but doing the sum here keeps _scroll_by()'s
-# clamp honest rather than leaning on that.
+# can travel — the furthest is that minus one visible page.
 func _scroll_max() -> int:
 	var bar := _scroller.get_v_scroll_bar()
 	if bar == null:
@@ -615,11 +566,9 @@ func _scroll_max() -> int:
 
 
 # ============================================================
-# LIGHT / DARK (ISSUE #610)
 # ============================================================
 # The log follows the Options "Message box" row like the live box does: Dark = the box's deep
-# fill with its light ink, Light = the white sheet with black text it always was. Read on every
-# open (configure runs per open), so a change in Options shows the next time it is opened.
+# fill with its light ink, Light = the white sheet with black text it always was.
 const DARK_PANEL_ALPHA : float = 0.97   # a long read; nearly solid so the board does not fight the text
 
 func _dark() -> bool:
@@ -646,9 +595,7 @@ func _muted_ink() -> Color:
 # ============================================================
 # SHADER HELPERS
 # ============================================================
-# Same two helpers DynamicMessageBox uses. Duplicated rather than shared
-# because they are four lines each and making them static on the box would put
-# a panel-specific API on a class that has no business owning it.
+# Same two helpers DynamicMessageBox uses.
 func _make_shader_rect() -> ColorRect:
 	var rect := ColorRect.new()
 	var mat := ShaderMaterial.new()

@@ -11,7 +11,6 @@ const FRAME_MAP = {
 	"walk_up":    [[0, 3], [1, 3], [2, 3], [3, 3]],
 }
 
-const COLOR_TOLERANCE = 0.02
 
 static func load_sprite_frames(sprite_name: String) -> SpriteFrames:
 	var path = "res://Image_Assets/Character_Sprites/Overworld_Sprites/" + sprite_name + ".png"

@@ -5,19 +5,9 @@ extends Cutscene
 # OLLY — THE FIRST MORNING
 # ============================================================
 # The first time the player steps out of their front door after the arrival night,
-# Olly runs up the street, hands over a deck and challenges them on the spot. What he
-# hands over, the deck he plays, the rewards and the lines all follow the save's
-# intro profile (GameState.INTRO_PROFILES):
+# Olly runs up the street, hands over a deck and challenges them on the spot.
 #
-#   "new"     Basic Starter Deck. Scripted tutorial match (retries until won), then a
-#             fixed bonus pack (starter1_a), the energy cards and the coin talk.
-#   "rules"   arrives home on EVENING 1 and Olly comes straight round to the taxi (no night,
-#             no house). Pick a Starter Deck. Guided tutorial match (retries until won), then the
-#             pair's bonus pack (bonus1_a/b/c), the energy cards and the coin talk.
-#   "played"  pick a full Deck, Olly plays the weaker one. One chance, then the Town Hall (no energy talk, #606).
-#   "expert"  pick a full Deck, Olly plays the stronger one. One chance, then the Town Hall (no energy talk, #606).
-#   Hard Mode twelve draft packs, the deck builder (no way out but saving),
-#             then "Let me test ya" with 6 prizes. One chance.
+# "new"     Basic Starter Deck.
 #
 # Crossing a scene boundary (the deck builder, the match) frees this object, so the
 # stage lives in the save and the map routes back in on reload (Celeste_Harbour._ready).
@@ -36,7 +26,6 @@ const MAP_NAME  := "Celeste_Harbour"
 const DECK_BUILDER_SCENE := "res://Scenes/Main_Menu_Scenes/Deck_Build_And_Card_View_Scene.tscn"
 
 # ------------------------------------------------------------
-# TWEAKABLE — the arrival
 # ------------------------------------------------------------
 # He comes in along the upper path outside the house, from the east, starting this far
 # along (comfortably off camera at 2.5x zoom).
@@ -59,12 +48,10 @@ const WALK_DISTANCE : float = 35.0    # inside this: WALK_SPEED
 const WALK_SPEED    : float = 42.0
 
 # ------------------------------------------------------------
-# TWEAKABLE — the exit (down, then off left towards FISH)
 # ------------------------------------------------------------
 # Down onto the path he arrived along, west (left) along it to EXIT_PATH_X -- the brick
 # path running north, between its two lampposts (Lamp132/133 at x -1209/-1305) -- then
-# straight up it towards FISH. Glided, not walked: physics walking snagged him on the
-# garden wall.
+# straight up it towards FISH.
 const EXIT_SPEED     : float = 150.0
 const EXIT_PATH_X    : float = -1257.0
 const EXIT_RUN_UP    : float = 1100.0
@@ -72,9 +59,7 @@ const OFFSCREEN_MARGIN_X : float = 430.0
 const OFFSCREEN_MARGIN_Y : float = 234.0
 const POST_BATTLE_PAUSE  : float = 0.6
 
-# The cards flipped up for each gift. Basic energy is never granted (it is unlimited);
-# the "load of energy cards" is shown, not given.
-# The boxed-deck art shown when a deck is handed over (Image_Assets/Packs/<id>.png).
+# The cards flipped up for each gift.
 const DECK_ART_BASIC := "starterdeck1_d"
 const DECK_ART_FOR_PAIR := {"Fire Shock": "starterdeck1_a", "Grass Psy": "starterdeck1_b", "Water Fight": "starterdeck1_c"}
 const ENERGY_SHOWCASE := ["base1-98", "base1-99", "base1-102", "base1-101", "base1-97", "base1-100"]
@@ -115,7 +100,6 @@ const LINES_HARD_PACKS := [
 	"It's annoying that I couldn't get a hold of a deck in the end either, but it's kind of fun that we will just have to build one with what we have.",
 	"Here, we'll split the packs 50/50, you take this half and I'll keep this half. Let's open them together now!",
 ]
-# ISSUE #606: the energy-card part is gone on the harder difficulties (no energy showcase there).
 const LINE_HARD_AFTER_PACKS := "Wow!! We both got some really good cards there."
 # After the packs are opened.
 const LINES_HARD_BUILD := [
@@ -136,11 +120,10 @@ const LINES_AFTER_BONUS := [
 	"He also gave me a load of each energy card so we'll never run out. Here.",
 ]
 const TEXT_ENERGY := "You received a load of energy cards!"
-# ISSUE #350: the deck walkthrough's lines. LINES_AFTER_BONUS[0] opens it; the binder line is
-# dropped there (the walkthrough builds the deck instead) and the energy line follows it.
+# LINES_AFTER_BONUS[0] opens it; the binder line is dropped there (the walkthrough builds the
+# deck instead) and the energy line follows it.
 const LINE_ENERGY_AFTER_BONUS := "He also gave me a load of each energy card so we'll never run out. Here."
 const NEWBY_BETTER_DECK := "Better Deck"
-# 2026-11-12: the deck walkthrough, one clickable line at a time (see _deck_walkthrough for the order).
 const LINE_WALK_OPEN_DECK := "Open your Cards & Deck option here in the menu to see all of your cards."
 const LINE_WALK_BINDER    := "You can put all of your cards in here. Let's put yours in now!"
 const LINE_WALK_VIEW_DECK := "This is the starter deck you have now. View Deck shows you all the cards in it together at once."
@@ -155,9 +138,7 @@ const LINES_COIN := [
 	"You can also play matches using whatever coin you want. Your starter deck came with a coin and a case to keep them all in.",
 	"Put the coin I just gave you in there, for your next match you can use that instead if you prefer it!",
 ]
-# After the battle, win or loss, just before his goodbye: the Town Hall registration nudge.
-# 2026-11-12 (user): registration opens on the morning of DAY 3 (MapManager.REGISTRATION_OPEN_DAY),
-# so it fits round the café on day 2. "new" / "rules" meet Olly on day 1: the day after tomorrow.
+# "new" / "rules" meet Olly on day 1: the day after tomorrow.
 const LINE_TOWN_HALL := "The official registration service doesn't start at the Town Hall until the day after tomorrow. I'll be there as will Ellie and Alexander, so make sure you pop into the Town Hall first thing that morning! We'll be able to track each other in the Tournament app!"
 # "played" meets him on the morning of day 2: registration is tomorrow.
 const LINE_TOWN_HALL_TOMORROW := "The official registration service starts at the Town Hall tomorrow. I'll be there as will Ellie and Alexander, so make sure you pop into the Town Hall first thing tomorrow morning! We'll be able to track each other in the Tournament app!"
@@ -166,7 +147,6 @@ const LINE_TOWN_HALL_TOMORROW := "The official registration service starts at th
 const LINES_DAY3_TOWN_HALL := [
 	"El and Alexander are probably already waiting in line at the Town Hall right now trying to register with the league.",
 	"Me? I'll have to call in later, I don't have time to queue up all morning like they do.",
-	# ISSUE #606: say plainly where to go and who to meet.
 	"Head to the Town Hall now and meet El and Alexander there, they're expecting you! You might even be able to jump in line with those two.",
 	"Catch ya later.",
 ]
@@ -181,11 +161,11 @@ const LINES_RULES_GOODBYE := [
 ]
 const LINE_GET_PACKS := "I'm going to get some packs from the card mart later, I need to make my deck stronger! You should go and get some packs from the card mart too."
 # "played" only (it wakes up on morning 2, the café breakfast -- CafeBreakfastCutscene): said
-# after the energy, before the goodbye. He is not at the café himself for this save.
+# after the energy, before the goodbye.
 const LINES_CAFE_MORNING := [
 	"El and Alexander have just gone for breakfast at Café Mieux. I got them each a deck too.",
 	"Alexander's got the day off until he takes over the shop from me this evening. A lot of stuff's closed today for the bank holiday but I've got stuff to do so I'll be open.",
-	# ISSUE #356: the Card Mart nudge. Olly isn't at the café himself, so "get there" not "get here".
+	# Olly isn't at the café himself, so "get there" not "get here".
 	"Before you get there, call in at the Card Mart and get yourself some new packs!",
 	"Make sure your deck is the best it can be, they'll want to battle when you get there!",
 	"El told me to tell you to meet them at the café ASAP, she said they'll be waiting for you.",
@@ -219,8 +199,7 @@ static func _set_stage(new_stage: String) -> void:
 	GameState.save_progress()
 
 
-## True when this map load should hand over to the cutscene. Read `entering_from`
-## before BaseMapScene._ready() clears it.
+## True when this map load should hand over to the cutscene.
 static func should_run(entering_from: String) -> bool:
 	match stage():
 		STAGE_DONE:
@@ -296,7 +275,7 @@ func _play_arrival() -> void:
 	_olly.face("up")
 
 
-## Slows him by how much of the route is left. See the TWEAKABLE speeds.
+## Slows him by how much of the route is left.
 func _process(_delta: float) -> void:
 	if _arriving and _olly != null and is_instance_valid(_olly) and _olly.is_walking():
 		var left: float = _path_left(_olly)
@@ -352,7 +331,6 @@ func _play_handover() -> void:
 			SoundManagerScript.crossfade_bgm(SoundManagerScript.BGM_DRAFT_TIME, 0.4, 0.4)
 			PackOpeningManager.open_packs(GameState.HARD_MODE_DRAFT_PACKS)
 			await PackOpeningManager.all_packs_opened
-			# ISSUE #417: back to what the map plays NOW - nothing outdoors at Bedtime.
 			var after_draft: String = map._bgm_now() if map.has_method("_bgm_now") else map.get_bgm_path()
 			if after_draft != "":
 				SoundManagerScript.crossfade_bgm(after_draft)
@@ -366,7 +344,7 @@ func _play_handover() -> void:
 	_start_battle()
 
 
-## The three decks over the map, then "are you sure?". No puts the decks back up.
+## The three decks over the map, then "are you sure?".
 func _pick_deck() -> String:
 	var suffix := GameState.intro_deck_suffix()
 	var choice := IntroDeckChoice.show_on(map._ui_layer, suffix)
@@ -381,8 +359,7 @@ func _pick_deck() -> String:
 	return ""
 
 
-## Cards flipped up with the big "You got..." notice. Returns once it is cleared.
-## The energy cards fly up one after another (fly = true) rather than flipping.
+## Cards flipped up with the big "You got..." notice.
 func _reveal_cards(text: String, card_ids: Array, fly: bool = true) -> void:
 	MapManager.show_card_reveal(text, card_ids, func(): line_advanced.emit(), fly)
 	await line_advanced
@@ -397,15 +374,12 @@ func _reveal_art(text: String, art_id: String) -> void:
 	close_box()
 
 
-## A gifted pack: shown on the gift overlay, then opened like any booster. Once only:
-## after the match is decided there is no checkpoint, so a quit during the closing
-## conversation replays it -- without a second pack.
+## A gifted pack: shown on the gift overlay, then opened like any booster.
 const GIFT_DONE_KEY := "olly_intro_pack_given"
 
 func _gift_pack(text: String, art_id: String) -> void:
 	if GameState.progress.get(GIFT_DONE_KEY, false):
 		return
-	# ISSUE #361: the pack on the reveal glides into the opening's rect and opens from there.
 	MapManager.show_pack_reveal(text, "res://Image_Assets/Packs/" + art_id + ".png",
 			func(): line_advanced.emit())
 	await line_advanced
@@ -449,8 +423,7 @@ func _resume_after_build() -> void:
 		_open_deck_builder()
 		return
 	_spawn_opposite_player()
-	# CHECKPOINT (Hard Mode): the drafted deck is saved. Quitting the match from here
-	# comes back to this line and the match, with the same packs and deck.
+	# CHECKPOINT (Hard Mode): the drafted deck is saved.
 	GameState.save_current_location(map.get_scene_path(), player.position)
 	GameState.save_intro_checkpoint(false)
 	await wait(POST_BATTLE_PAUSE)
@@ -483,8 +456,7 @@ func _start_battle() -> void:
 	})
 
 
-## Back on the map after the match. A "new"/"rules" loss never gets here -- the outro
-## restarts the match until it is won -- so a loss here is played/expert/Hard Mode.
+## Back on the map after the match.
 func _play_after_battle() -> void:
 	_spawn_opposite_player()
 	GameState.set_flag(GameState.INTRO_DONE_FLAG)
@@ -503,7 +475,6 @@ func _play_after_battle() -> void:
 		"basic":
 			await say_all(_speaker, LINES_NEW_BONUS)
 			await _gift_pack(TEXT_NEW_BONUS, "starter1_a")
-			# ISSUE #350: the deck builder walkthrough, Basic Starter Deck -> Better Deck.
 			await _deck_walkthrough("starter1_a", GameState.STARTER_DECK_BASIC, NEWBY_BETTER_DECK)
 			await _energy_on_map_if_needed()
 			await _say_coin_lines()
@@ -514,7 +485,6 @@ func _play_after_battle() -> void:
 			var pair: String = GameState.progress.get(GameState.INTRO_PAIR_KEY, "Fire Shock")
 			var bonus_art: String = GameState.BONUS_PACK_FOR_PAIR.get(pair, "bonus1_a")
 			await _gift_pack(TEXT_RULES_BONUS, bonus_art)
-			# ISSUE #350: "<pair> Starter Deck" -> "<pair> Deck", from the bonus pack's cards.
 			await _deck_walkthrough(bonus_art, pair + " Starter Deck", pair + " Deck")
 			await _energy_on_map_if_needed()
 			await _say_coin_lines()
@@ -522,7 +492,6 @@ func _play_after_battle() -> void:
 			await say_all(_speaker, LINES_RULES_GOODBYE)
 		"advanced":
 			await say(_speaker, LINE_GET_PACKS)
-			# ISSUE #606: no energy line/showcase on the harder difficulties.
 			if GameState.get_familiarity() == GameState.FAMILIARITY_PLAYED:
 				# The Town Hall line names "Ellie" in full -- the only time Olly does -- so it comes
 				# before the café lines, which call her "El".
@@ -590,27 +559,16 @@ func _check_exit() -> void:
 	finish()
 
 # ============================================================
-# ISSUE #350 — THE MENU WALKTHROUGHS (deck builder, coin case)
 # ============================================================
-# Rebuilt 2026-11-12 from the user's play test: EVERY line is a normal clickable line (none timed,
-# none held), and the screens only move between lines, never under one.
-#   Deck:  menu, Cards & Deck tile glowing -> "Open your Cards & Deck..." -> the deck builder opens
-#          EMPTY -> "You can put all of your cards in here" -> the cards fly in (no message) ->
-#          "Your deck can only keep 60 cards..." -> View Deck glows -> "This is the starter deck..."
-#          -> the deck viewer -> "It has a lot of Basic Pokemon..." -> back -> "I'd have a deck that
-#          looks a bit more like this" -> the rebuild, in card ID order (no message) -> saved ->
-#          "This deck will have a much stronger selection..." -> "Don't forget to tweak...".
-#   Coin:  "You can also play matches using whatever coin..." on the map -> menu, Coin Case tile
-#          glowing -> "This is your Coin Case..." -> the case opens empty -> "Put the coin I just
-#          gave you in there..." -> both coins glide in, nothing selected -> back to the map.
-# While it runs a click blocker (WalkBlocker, its own CanvasLayer just under the message box) stops
-# the mouse, keys and pad reaching ANY menu tile or button -- nothing can be highlighted or pressed.
-# A left click anywhere, Space / Enter or pad A clears the line. TWEAKABLE below.
+# Deck: menu, Cards & Deck tile glowing -> "Open your Cards & Deck..." -> the deck builder opens
+# EMPTY -> "You can put all of your cards in here" -> the cards fly in (no message) -> "Your deck can
+# only keep 60 cards..." -> View Deck glows -> "This is the starter deck..." -> the deck viewer ->
+# "It has a lot of Basic Pokemon..." -> back -> "I'd have a deck that looks a bit more like this" ->
+# the rebuild, in card ID order (no message) -> saved -> "This deck will have a much stronger
+# selection..." -> "Don't forget to tweak...".
 const WALK_PULSE_SCALE := 1.06    # the highlighted tile's grow
 const WALK_PULSE_TIME  := 0.5     # one grow-and-shrink
 const WALK_DIM         := Color(0.3, 0.3, 0.3, 1.0)
-## The deck rebuild: one change every (this / number of changes) seconds. 2026-11-12: 4x slower (was 5),
-## then 30% faster again (was 20).
 const WALK_CONVERT_SECONDS := 14.0
 const WALK_AFTER_FLY   := 0.5     # a beat after the cards land before Olly speaks
 const WALK_AFTER_SAVE  := 0.9     # "<DECK> SAVED!" is read before Olly speaks
@@ -631,9 +589,7 @@ var _walk_focus_saved: Array = []   # [Control, focus_mode] switched off while t
 
 
 ## Full-screen, on its own layer between the menus and the message box: every mouse press, scroll
-## and key / pad press stops here, so no menu tile or button can be hovered, focused or pressed. A
-## left click clears Olly's line; Space / Enter / pad A are let through to the player node, which
-## clears it as it always does.
+## and key / pad press stops here, so no menu tile or button can be hovered, focused or pressed.
 class WalkBlocker extends Control:
 	func _gui_input(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -692,8 +648,6 @@ func _deck_walkthrough(_pack_art: String, _from_deck: String, to_deck: String) -
 	await _walk_say(LINE_WALK_BINDER)
 	await builder.walkthrough_fly_in()
 	await wait(WALK_AFTER_FLY)
-	# 2026-11-12 (user): the Energy is given HERE, with the cards just put in the binder: the usual
-	# gift reveal over the deck builder, then every card flies into its Energy icon in the sidebar.
 	await _walk_say(LINE_ENERGY_AFTER_BONUS)
 	await _walk_energy_gift(builder)
 	await _walk_say(LINES_AFTER_BONUS[0])
@@ -731,8 +685,6 @@ func _say_coin_lines() -> void:
 		return
 	close_box()
 	_walk_lock(true)
-	# ISSUE #470: the coins are hidden from the moment the case builds them, so the one flying in is
-	# not drawn over a copy already sitting in its slot (and none of them is auto-selected).
 	var coins: Array = []
 	for c in GameState.progress.get("coins", []):
 		coins.append(String(c) if String(c).ends_with(".png") else String(c) + ".png")
@@ -765,7 +717,7 @@ func _walk_say(text: String) -> void:
 
 
 ## The escape menu, opened for the player, with `tile` glowing (the selection ring) and pulsing and
-## every other tile dimmed. Its own keys are switched off and nothing in it can take focus.
+## every other tile dimmed.
 func _open_menu_on(tile: String) -> Node:
 	if map._menu_instance == null or not is_instance_valid(map._menu_instance):
 		await map._open_menu_overlay()   # zooms in first (MenuTransition)
@@ -784,8 +736,6 @@ func _open_menu_on(tile: String) -> Node:
 			(child as Control).modulate = WALK_DIM
 		elif child == tile_box:
 			(child as Control).modulate = Color.WHITE
-	# 2026-11-12 (user): the tile's OWN cursor ring, the one a controller gets (shaped per tile, and
-	# inside the tile so it grows and shrinks with it) -- not a separate rounded box over the top.
 	if menu.has_method("walkthrough_ring"):
 		menu.walkthrough_ring(tile)
 	tile_box.pivot_offset = target.position + target.size * 0.5
@@ -812,7 +762,7 @@ func _open_sub_menu(scene_path: String) -> Node:
 
 
 ## Every focusable Control under `root` stops taking focus (keys / pad can't land on anything),
-## and whatever has focus now loses it. Put back by _close_walk_menu.
+## and whatever has focus now loses it.
 func _freeze_focus(root: Node) -> void:
 	if root == null or not is_instance_valid(root):
 		return
@@ -846,9 +796,6 @@ func _close_walk_menu() -> void:
 	await wait(0.3)
 
 
-## ISSUE #467 / #468 / #470: for the whole menu walkthrough the overworld music keeps playing (the menus'
-## track is held off), the menu cursor is switched off and the click blocker is up, so only the message
-## box takes input.
 func _walk_lock(on: bool) -> void:
 	SoundManagerScript.hold_world_bgm = on
 	InputDevice.set_suspended(on)

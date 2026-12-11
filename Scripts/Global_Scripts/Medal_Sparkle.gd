@@ -17,7 +17,6 @@ const RAMPS := {
 	"gold":     ["#513a02", "#866608", "#c29412", "#f2c827", "#ffec7d"],
 	"platinum": ["#355c64", "#6897a1", "#9dcbd3", "#d2f5fa", "#f2feff"],
 }
-## TWEAKABLE: the two pixel colours per metal (picked at random per pixel), and how many pixels a 116px tile gets.
 ## The count climbs steeply from silver up (12 / 26 / 56 / 72), slate and bronze stay sparse.
 const PIXELS := {
 	"slate":     {"a": Color(0.17, 0.18, 0.21), "b": Color(0.03, 0.035, 0.05), "count": 4},
@@ -36,9 +35,7 @@ static func ramp(metal: String) -> Array:
 	return out
 
 
-## Adds a glitter emitter over `holder` (a Control whose size is final). `scale` multiplies the COUNT (1.0 = a 116px
-## tile's worth), `pixel_scale` the size of each pixel (1.0 on a tile). Returns the emitter, named "sparkle" - keep
-## the reference and free it yourself before attaching another (a second one would be renamed and linger).
+## Adds a glitter emitter over `holder` (a Control whose size is final).
 static func attach(holder: Control, metal: String, scale: float = 1.0, extents: Vector2 = Vector2.ZERO, pixel_scale: float = 1.0) -> CPUParticles2D:
 	var spec: Dictionary = PIXELS.get(metal, PIXELS["gold"])
 	var p := CPUParticles2D.new()

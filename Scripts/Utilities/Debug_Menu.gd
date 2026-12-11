@@ -1,16 +1,14 @@
 class_name DebugMenu
 extends CanvasLayer
 
-## The DEL-key developer menu: one screen of buttons for everything that used to be a
-## separate overworld debug key, plus the name cheats. Debug builds only -- MapManager
-## only opens it behind DebugMode.is_enabled(), on overworld map scenes.
+## Debug builds only -- MapManager only opens it behind DebugMode.is_enabled(), on
+## overworld map scenes.
 ##
 ## Nothing from inside matches lives here (draw, shuffle, instant win / loss); those
 ## stay on their keys in the match itself.
 ##
 ## Buttons that leave the map as it is (cash, defeated count, cheats) keep the menu
-## open and update the status lines. Buttons that reload the map or hand over to
-## another tool (time, date, TEST match, placement) close it first, via MapManager.
+## open and update the status lines.
 ##
 ##   DEL / Escape   close (DEL still deletes text while a text box has focus)
 
@@ -26,7 +24,7 @@ const ROW_GAP := 8
 const BUTTON_HEIGHT := 44
 const SCROLL_TOP := 112
 const STATUS_HEIGHT := 48
-## Highest day the date picker offers. Day 0 is the match-effects test day.
+## Highest day the date picker offers.
 const MAX_DATE := 99
 ## Above the placement tool (128) and its forms (129).
 const LAYER := 130
@@ -36,8 +34,7 @@ const NOTE_COLOUR := DebugFormTheme.INK_DIM
 const GOOD_COLOUR := DebugFormTheme.SUCCESS
 const WARN_COLOUR := DebugFormTheme.WARN
 const BAD_COLOUR := Color(1.0, 0.45, 0.45)
-## Each name cheat as a readable button: [label, what it does]. Codes missing here fall
-## back to a tidied version of the code itself.
+## Each name cheat as a readable button: [label, what it does].
 const CHEAT_NAMES := {
 	"CHT.All_Cards_1": ["Own every Base, Gym and promo card", "base1-5, gym1-2, basep, si1"],
 	"CHT.All_Cards_2": ["Own every Neo and e-Card card", "neo1-4, ecard1-3, np"],
@@ -229,7 +226,7 @@ func _build_world_column(col: VBoxContainer) -> void:
 	col.add_child(_note("Affection: 0-700, a new level (0-7) every 100. Talk to your follower to see its level's reaction and line. Evolve now plays the full animation on this map; 'after next win' evolves it once you win a match (a T test match counts), after any medal."))
 
 
-## A caption, a number box and a button: Cash [ 4780 ] [ Set ]. Enter in the box works too.
+## A caption, a number box and a button: Cash [ 4780 ] [ Set ].
 func _number_row(col: VBoxContainer, caption: String, placeholder: String, button_text: String,
 		action: Callable) -> LineEdit:
 	var row := _row(col)
@@ -283,7 +280,7 @@ func _big_button(title: String, explain: String, action: Callable, key: String =
 
 
 ## The CUTSCENES sub-page: DebugCutscenes.entries(), one button each, grouped, in
-## CUTSCENE_COLUMNS columns. A button jumps to that cutscene's day, time and place.
+## CUTSCENE_COLUMNS columns.
 const CUTSCENE_COLUMNS := 3
 
 func _build_cutscene_page(root: Control, page_size: Vector2) -> ScrollContainer:
@@ -406,8 +403,7 @@ func _give_test_foods() -> void:
 
 
 ## The placement tool's FORCED preview, minus the tool: every point and every flyer table at
-## 100%, from the SAVED spawn file. Lasts until the map reloads -- the spawner is rebuilt
-## fresh (preview off) on every load, so nothing is saved.
+## 100%, from the SAVED spawn file.
 func _force_all_spawns() -> void:
 	var spawner := get_tree().get_first_node_in_group(OverworldPokemonSpawner.GROUP) as OverworldPokemonSpawner
 	if spawner == null:
@@ -492,7 +488,6 @@ func _give_super_food() -> void:
 	_say("SUPER FOOD is in the bag. Stand on any Pokémon and press Space / click / A, or fish one up.")
 
 
-## TWEAKABLE: the shiny odds the DEL button switches to.
 const DEBUG_SHINY_ODDS := 4
 
 func _toggle_shiny_odds() -> void:
@@ -528,8 +523,7 @@ func _bump_affection(amount: int) -> void:
 	_say(_affection_text(f))
 
 
-## BELLY: sets how full the follower's belly is (1.0 = full). The next watch tick goes on
-## emptying it from there.
+## BELLY: sets how full the follower's belly is (1.0 = full).
 func _debug_belly(fraction: float) -> void:
 	var f := _debug_follower()
 	if f == "":
@@ -641,7 +635,7 @@ func _report_evolution_rules() -> void:
 	if not bad.is_empty():
 		msg += " NOT understood (%d): %s" % [bad.size(), ", ".join(PackedStringArray(bad.slice(0, 8)))]
 		for line in bad:
-			print("EVOLUTION CELL NOT UNDERSTOOD: ", line)
+			pass
 	_say(msg, BAD_COLOUR if not bad.is_empty() else GOOD_COLOUR)
 
 
@@ -657,7 +651,7 @@ func _show_test_medal() -> void:
 
 
 ## A second (third...) of the follower's species joins you, so owning several of one species can
-## be tried without hunting for another. The old follower goes home as usual.
+## be tried without hunting for another.
 func _befriend_duplicate() -> void:
 	var f := _debug_follower()
 	if f == "":
@@ -671,9 +665,8 @@ func _befriend_duplicate() -> void:
 			GameState.get_follower(), copies, PokemonHome.old_follower_note(old)])
 
 
-## SET FOLLOWER (user 2026-12-01): a grid of every Pokémon in the game (forms included; type to
-## filter). The pick joins you as a NEW Pokémon and follows you; the old follower goes home if it
-## knows the way and has a bed, else back to the wild - the normal befriend rules.
+## The pick joins you as a NEW Pokémon and follows you; the old follower goes home if it knows the
+## way and has a bed, else back to the wild - the normal befriend rules.
 func _pick_any_follower() -> void:
 	var scene := get_tree().current_scene
 	MapManager.close_debug_menu()
@@ -781,7 +774,6 @@ func _apply_cheat(code: String) -> void:
 	_say(message + "." if message != "" else "%s did nothing." % _cheat_label(code))
 
 
-## TWEAKABLE: games per opponent for RATE ALL OPPONENTS.
 const RATE_ALL_GAMES := 10
 const DeckTestRunner := preload("res://Scripts/Utilities/Deck_Test_Runner.gd")
 

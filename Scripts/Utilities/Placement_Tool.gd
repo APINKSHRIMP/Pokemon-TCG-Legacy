@@ -1,18 +1,13 @@
 class_name PlacementTool
 extends CanvasLayer
 
-## In-game NPC/opponent placement editor. Debug builds only -- MapManager only
-## ever constructs this behind DebugMode.is_enabled().
+## In-game NPC/opponent placement editor.
 ##
 ## Authoring a position as two numbers in a JSON file means guessing, relaunching,
-## looking, adjusting. This lets you walk to the spot instead: grab an actor, take
-## them where they belong, drop them, save. The write goes back to the exact rule
-## in the map's character file that produced this actor today, so a position that
-## only applies on Tuesday evenings stays scoped to Tuesday evenings.
+## looking, adjusting.
 ##
 ## Opened from the DEL debug menu in one of three modes (see Mode): EDIT CURRENT NPCS,
-## NEW NPC / OPPONENT / POKÉMON, or FLYER TABLES. The buttons along the bottom do
-## the same as the keys.
+## NEW NPC / OPPONENT / POKÉMON, or FLYER TABLES.
 ##
 ##   F              close the tool, discarding unsaved changes
 ##   Tab / Shift+Tab   select next / previous actor (camera pans to them)   PREV / NEXT
@@ -54,9 +49,7 @@ extends CanvasLayer
 ##   The right-hand panel also has MOVE TO MAP and, for an opponent, DECK TEST.
 ##
 ## Input is taken in _input() rather than _unhandled_input() so the tool gets first
-## refusal on every key. Escape and Enter would otherwise reach BaseMapScene and
-## open the pause menu, and Space would start a conversation with whoever is being
-## dragged around.
+## refusal on every key.
 
 const PATTERNS := [
 	"idle_down", "idle_up", "idle_left", "idle_right", "idle_random",
@@ -65,35 +58,27 @@ const PATTERNS := [
 
 const RouteOverlay := preload("res://Scripts/Utilities/Route_Overlay.gd")
 const RouteEditPanel := preload("res://Scripts/Utilities/Route_Edit_Panel.gd")
-## TWEAKABLE: smallest wander radius / route speed the tool will set (world px, px/s).
 const MIN_WANDER_RADIUS := 8.0
 const MIN_MOVE_SPEED := 5.0
-## TWEAKABLE: - / = keys change a wanderer's radius by this (Shift: the fine step).
 const RADIUS_KEY_STEP := 10.0
 const RADIUS_KEY_FINE := 1.0
 const CastDataOps := preload("res://Scripts/Utilities/Cast_Data_Ops.gd")
 const CastListScreen := preload("res://Scripts/Utilities/Cast_List_Screen.gd")
 const DeckTestRunner := preload("res://Scripts/Utilities/Deck_Test_Runner.gd")
 const OpponentRatings := preload("res://Scripts/Global_Scripts/Opponent_Ratings.gd")
-## TWEAKABLE: Y cycles the world's speed through these.
 const FAST_FORWARD_SPEEDS := [1.0, 2.0, 4.0, 8.0]
-## TWEAKABLE: hold-Z route recording. A point is dropped where the walk turns by more
-## than REC_TURN_DOT (cosine), at least REC_MIN_SEGMENT world px from the last one;
-## standing still for REC_PAUSE_MIN seconds becomes a pause of however long you stood.
+## A point is dropped where the walk turns by more than REC_TURN_DOT (cosine), at least
+## REC_MIN_SEGMENT world px from the last one; standing still for REC_PAUSE_MIN seconds
+## becomes a pause of however long you stood.
 const REC_MIN_SEGMENT := 12.0
 const REC_TURN_DOT := 0.9
 const REC_PAUSE_MIN := 0.6
-## TWEAKABLE: seconds the first Delete on a character stays armed for the second.
 const DELETE_CONFIRM_SECONDS := 3.0
-## TWEAKABLE: click to select picks the nearest character / spawn point / route point
-## within this many world px of the cursor (x2.5 on screen at the default zoom). A
-## character's clickable centre sits CLICK_CENTRE_OFFSET from its origin.
+## A character's clickable centre sits CLICK_CENTRE_OFFSET from its origin.
 const CLICK_RADIUS := 16.0
 const CLICK_CENTRE_OFFSET := Vector2(0, -4)
-## TWEAKABLE: where J (and jumping while cycling) puts the player, from the character.
 const JUMP_OFFSET := Vector2(0, 20)
-## TWEAKABLE: ready-made routes (the panel's Template list), offsets in world px from the
-## start point. Applying one replaces the route being drawn (F discards).
+## Applying one replaces the route being drawn (F discards).
 const ROUTE_TEMPLATES := {
 	"Pace left-right (shopkeeper)": {"mode": "pingpong", "steps": [
 		{"wait": 1.5, "idle": "idle_down"}, {"to": [48, 0]}, {"wait": 1.5, "idle": "idle_down"}]},
@@ -121,7 +106,6 @@ const NUDGE_LARGE := 10.0
 enum Mode { EDIT, NEW, FLYERS, FISH }
 
 ## The clickable button bar along the bottom of the screen.
-## TWEAKABLE: button text size and smallest button (they grow to fit their words).
 const BUTTON_FONT_SIZE := 17
 const BUTTON_SIZE := Vector2(96, 48)
 ## A water area smaller than this (world px) either way is refused -- four clicks on
@@ -141,7 +125,7 @@ var _mode: int = Mode.EDIT
 var _grab_button: Button = null
 ## P / the SPAWNS button. true = every spawn point and a steady stream of flocks are
 ## forced out, to check placement and scale; false = real chances, rates and timers,
-## to see what a 2% rate actually looks like. Both run on the unsaved working copy.
+## to see what a 2% rate actually looks like.
 var _forced_spawns: bool = true
 var _spawns_button: Button = null
 ## V / the REGION button: capturing a surfacing point's water area, one corner per press.
@@ -152,8 +136,7 @@ var _region_backup = null
 var _region_button: Button = null
 
 ## ---- routes and wanderers ----
-## The character whose route is being drawn (E), or null. While set, Tab picks route
-## steps instead of characters, and Q / X / T / Del act on the route.
+## The character whose route is being drawn (E), or null.
 var _route_actor: Node2D = null
 ## The picked step in _route_actor.route_steps; -1 = the start point (its `at`).
 var _route_sel: int = -1
@@ -162,7 +145,7 @@ var _overlay: Node2D = null
 var _route_panel: PanelContainer = null
 
 ## ---- day / time preview, ghosts, cast list ----
-## The day and time the map's cast is showing. Starts as the real one; [ ] \ change it.
+## The day and time the map's cast is showing.
 var _preview_day: int = 1
 var _preview_time: String = "Morning"
 var _real_day: int = 1
@@ -202,9 +185,7 @@ const CONSTANTS_PATH := "res://NPC_and_Opponent_Data/All_NPC_Constant_Data.json"
 ## "section|name|rule" -> { "at": Vector2, "pattern": String }
 var _pending: Dictionary = {}
 
-## "section|name" -> the draft dictionary the character editor built. Held here
-## rather than written on Confirm so F still discards a mistake cleanly, and so a
-## new character is placed before it is committed to a file.
+## "section|name" -> the draft dictionary the character editor built.
 var _drafts: Dictionary = {}
 
 var _editor: CharacterEditor = null
@@ -212,14 +193,13 @@ var _editor: CharacterEditor = null
 ## ---- overworld Pokémon spawns ----
 ## The map's spawner, whose markers are selectable here like actors.
 var _spawner: OverworldPokemonSpawner = null
-## Working copy of Pokemon/Spawns/<map>.json. Markers hold references into it, so
-## moving one edits it directly. Written on Enter, thrown away on F.
+## Working copy of Pokemon/Spawns/<map>.json.
 var _pk_doc: Dictionary = {}
 var _pk_dirty: bool = false
 ## species -> [templates] to append to Overworld_Pokemon.json on save.
 var _pk_registry_additions: Dictionary = {}
 ## species -> {speed_min, speed_max, scale, spin, erratic, bug, ghost} edited in the Pokémon form, written to
-## Overworld_Pokemon.json on save. Species-wide, so they apply on every table and map.
+## Overworld_Pokemon.json on save.
 var _pk_species_settings: Dictionary = {}
 var _pokemon_editor: PokemonSpawnEditor = null
 
@@ -268,7 +248,7 @@ func setup(map_data: String, container: Node2D, player: Node2D, mode: int = Mode
 		_pk_doc = _spawner.doc.duplicate(true)
 		_spawner.show_markers(_pk_doc)
 		# Every spawn point (and a stream of flocks) shows while the tool is open, so they
-		# can be seen. P switches to the real random rolls.
+		# can be seen.
 		_spawner.set_preview(_forced_spawns, _pk_doc)
 	_refresh_actors()
 	if _actors.size() > 0:
@@ -288,9 +268,7 @@ func setup(map_data: String, container: Node2D, player: Node2D, mode: int = Mode
 # ACTOR LIST
 # ============================================================
 
-## Nearest first, so the first Tab lands on someone you can actually see. The
-## order is only rebuilt when the cast changes, not on every Tab, so cycling stays
-## predictable as you walk around.
+## Nearest first, so the first Tab lands on someone you can actually see.
 func _refresh_actors() -> void:
 	var previous := _selected()
 	_actors.clear()
@@ -338,8 +316,7 @@ func _key_for(actor: Node) -> String:
 	return "%s|%s|%d" % [src.get("section", "npcs"), src.get("name", ""), int(src.get("rule", -1))]
 
 
-## Pan the view onto whoever is selected. Selecting an actor halfway across the map
-## used to look like nothing had happened -- they only appeared once grabbed.
+## Pan the view onto whoever is selected.
 func _look_at_selection() -> void:
 	if _player == null or not is_instance_valid(_player) or not ("camera" in _player):
 		return
@@ -353,15 +330,9 @@ func _look_at_selection() -> void:
 		camera.offset = actor.global_position - _player.global_position
 
 
-## The player walks through everything while the tool is open. Three reasons:
-## dropping an actor no longer shunts the player a few pixels (which was enough to
-## end up out of bounds), crossing a large map to reach one NPC is much quicker,
-## and characters can be placed where the player cannot stand -- the maintenance
-## worker fixing a light out in the water is scenery for that time slot, not
-## somebody you are meant to reach.
+## The player walks through everything while the tool is open.
 ##
-## Note this means you can close the tool standing inside geometry. Walk clear
-## first, or reopen the tool to walk out again.
+## Note this means you can close the tool standing inside geometry.
 func _disable_player_collision() -> void:
 	if _player == null or not is_instance_valid(_player):
 		return
@@ -399,7 +370,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if not (event is InputEventKey and event.pressed and not event.is_echo()):
 		return
-	# The key guide: ? (Shift + /) or F1 opens it; while it is up, any key just closes it.
+	# The key guide: ?
 	if _help != null and is_instance_valid(_help):
 		_toggle_help()
 		get_viewport().set_input_as_handled()
@@ -408,13 +379,10 @@ func _input(event: InputEvent) -> void:
 		_toggle_help()
 		get_viewport().set_input_as_handled()
 		return
-	# The character editor is full of text boxes and takes its own keys. This runs
-	# first, so without standing down entirely, typing a G into a dialogue line would
-	# also grab whoever is selected out in the world.
+	# The character editor is full of text boxes and takes its own keys.
 	if _form_open():
 		return
-	# Drawing a route: its own keys come first. Anything it does not use falls through
-	# to the normal ones below (G carries the whole route, Enter saves, F discards).
+	# Drawing a route: its own keys come first.
 	if _route_valid() and _route_input(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -531,8 +499,7 @@ func _toggle_jump_on_cycle() -> void:
 
 
 ## Left click in the world: select the character or spawn point under the cursor (the
-## nearest within CLICK_RADIUS). While a route is being drawn, a click on one of its
-## points picks that step instead.
+## nearest within CLICK_RADIUS).
 func _click_select(screen_pos: Vector2) -> void:
 	var world: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * screen_pos
 	if _route_valid():
@@ -579,9 +546,8 @@ func _toggle_grab() -> void:
 
 
 ## C and the CLONE button: copy the selected Pokémon spawn point -- template, time-of-day
-## tables, pattern, everything -- as a new point with its own id under the player,
-## already grabbed, so it can be walked to its spot and dropped with G. Pressing it
-## again while carrying the copy puts that one down where it is and hands over another.
+## tables, pattern, everything -- as a new point with its own id under the player, already
+## grabbed, so it can be walked to its spot and dropped with G.
 func _clone_spawn_point() -> void:
 	var marker := _selected() as PokemonSpawnMarker
 	if marker == null:
@@ -618,8 +584,7 @@ func _clone_spawn_point() -> void:
 
 
 ## P and the SPAWNS button: switch between FORCED (every point out, flocks every
-## PREVIEW_FLYER_INTERVAL taking species in turn) and RANDOM (the real chances). Both
-## respawn everything at once from the working copy, unsaved edits included.
+## PREVIEW_FLYER_INTERVAL taking species in turn) and RANDOM (the real chances).
 func _toggle_forced_spawns() -> void:
 	_forced_spawns = not _forced_spawns
 	if _spawner != null and is_instance_valid(_spawner):
@@ -630,10 +595,7 @@ func _toggle_forced_spawns() -> void:
 			else "Showing REAL spawns: the actual chances and timers (including your unsaved edits)."))
 
 
-## Delete and the DELETE button: remove the spawn point being HELD, with no form. Only
-## while grabbed, so a stray key can't delete whatever happens to be selected. Like
-## every other edit it waits for Enter / SAVE (F discards). Characters have no delete
-## path anywhere in the tool, so this is spawn points only.
+## Delete and the DELETE button: remove the spawn point being HELD, with no form.
 func _delete_held() -> void:
 	if not _grabbed:
 		_flash("[color=orange]Pick up a spawn point first (G), then press Del.[/color]")
@@ -658,10 +620,7 @@ func _delete_held() -> void:
 	_flash("[color=orange]%s deleted. Enter saves this, F undoes it.[/color]" % id)
 
 
-## V and the REGION button. Not capturing: start capturing the selected surfacing point's
-## water area, clearing any area it had (the "reset"). Capturing: drop a corner where the
-## player stands; the fourth snaps all four to the rectangle around them, moves the point
-## to its centre and shows a Pokémon in it.
+## V and the REGION button.
 func _region_step() -> void:
 	if _region_capture_id == "":
 		var marker := _selected() as PokemonSpawnMarker
@@ -747,8 +706,7 @@ func _refresh_capture_marker() -> void:
 		marker.queue_redraw()
 
 
-## Escape and the CLOSE button. Refuses while anything is unsaved -- F is the
-## deliberate discard.
+## Escape and the CLOSE button.
 func _request_close() -> void:
 	# Mid-capture, Escape backs out of the capture rather than the tool.
 	if _region_capture_id != "":
@@ -774,7 +732,7 @@ func _process(_delta: float) -> void:
 		return
 	# Arrow keys are the player's movement and are polled, not event-driven, so
 	# consuming the key event is not enough -- the player has to be held still for
-	# the duration of a nudge. Ctrl is the modifier that does it.
+	# the duration of a nudge.
 	var ctrl_now := Input.is_key_pressed(KEY_CTRL)
 	if ctrl_now != _ctrl_held:
 		_ctrl_held = ctrl_now
@@ -801,10 +759,7 @@ func _process(_delta: float) -> void:
 # GRAB / DROP
 # ============================================================
 
-## A grabbed actor sits exactly where the player stands. Two solid bodies in one
-## spot shove each other apart hard -- which is what fired the player off across
-## the map -- so its collision comes off for the duration, and its own movement is
-## frozen so it does not wander out of your hands.
+## A grabbed actor sits exactly where the player stands.
 func _grab() -> void:
 	var actor := _selected()
 	if actor == null:
@@ -903,9 +858,7 @@ func _record(actor: Node2D) -> void:
 	entry["at_owner"] = int(src.get("at_owner", -1))
 	entry["move_owner"] = int(src.get("move_owner", -1))
 	# Only write `move` if the movement actually changed: R pressed, or a route /
-	# wander setting edited. Writing it unconditionally would rewrite every character
-	# you merely moved. Cycling R all the way back round with nothing else touched
-	# counts as no change, so the key is dropped again.
+	# wander setting edited.
 	var was: String = str(actor.get_meta("original_pattern", ""))
 	var edited: bool = bool(actor.get_meta("move_edited", false))
 	if actor is WorldObjectBase and (edited or (was != "" and actor.movement_pattern != was)):
@@ -921,19 +874,15 @@ func _close() -> void:
 	# F is the deliberate discard path (Escape refuses instead), but say what went
 	# in the bin -- losing a move silently is how you lose it twice.
 	if has_unsaved_changes():
-		print("PlacementTool: closed, DISCARDING %d move(s), %d character draft(s)%s"
-			% [_pending.size(), _drafts.size(), " and Pokémon spawn edits" if _pk_dirty else ""])
+		pass
 	queue_free()
 
 
 # ============================================================
 # ROUTES AND WANDERERS
 # ============================================================
-# A route is drawn by walking: E on a character starts it, Q drops a point where the
-# player stands, X moves the picked point there, T jumps back to a point. Pauses, idle
-# patterns, speeds and loop / ping-pong / random are on the right-hand panel (Route_Edit_Panel).
-# Every change goes straight onto the live character -- it walks the new route at once --
-# and into _pending, so Enter writes it and F throws it away like any other edit.
+# A route is drawn by walking: E on a character starts it, Q drops a point where the player
+# stands, X moves the picked point there, T jumps back to a point.
 
 func _route_valid() -> bool:
 	if _route_actor != null and not is_instance_valid(_route_actor):
@@ -966,7 +915,6 @@ func _route_record() -> void:
 
 
 ## E and the ROUTE button: start drawing the selected character's route, or finish.
-## A character that is not on a route yet becomes one, starting where it stands.
 func _route_edit_toggle() -> void:
 	if _route_valid():
 		_end_route_edit()
@@ -1002,7 +950,7 @@ func _is_draft(actor: Node) -> bool:
 	return _drafts.has("%s|%s" % [str(src.get("section", "")), str(src.get("name", ""))])
 
 
-## Route-editing keys. Returns false for anything it leaves to the normal handler.
+## Route-editing keys.
 func _route_input(event: InputEventKey) -> bool:
 	match event.keycode:
 		KEY_E, KEY_ESCAPE:
@@ -1104,8 +1052,7 @@ func _route_insert_pause(wait: float, idle: String = "") -> void:
 	_route_apply(steps)
 
 
-## X / MOVE HERE: the picked point goes to where the player stands. The start point
-## moves on its own -- the other points stay where they are in the world.
+## X / MOVE HERE: the picked point goes to where the player stands.
 func _route_move_point() -> void:
 	if not _route_valid() or not _player_ok():
 		return
@@ -1191,7 +1138,6 @@ func _route_add_pause() -> void:
 
 
 ## Alt+arrows while drawing: the picked pause faces that way; again, it also glances.
-## On a walk point it adds a 1 second pause facing that way.
 func _route_face_pause(dir: String) -> void:
 	if not _route_valid() or dir == "":
 		return
@@ -1390,7 +1336,7 @@ func _wander_radius_to_player() -> void:
 	_set_wander_radius(actor, off.length())
 
 
-## - / = and the panel's Radius -/+. A box grows or shrinks on both sides.
+## - / = and the panel's Radius -/+.
 func _wander_adjust_radius(amount: float) -> void:
 	var actor := _selected_wanderer()
 	if actor == null:
@@ -1458,9 +1404,7 @@ func _set_wander_radius(actor: WorldObjectBase, radius: float) -> void:
 # ============================================================
 # WHOLE CHARACTERS: clone, delete, move to map, filler
 # ============================================================
-# File work lives in Cast_Data_Ops.gd. Anything that rewrites files other than the
-# pending save (delete, move) saves your other changes first, then rewrites, then
-# respawns the cast from disk (_refresh_cast) so what you see is what is saved.
+# File work lives in Cast_Data_Ops.gd.
 
 func _source_of(actor: Node) -> Dictionary:
 	return actor.get_meta("source", {}) if actor != null else {}
@@ -1531,8 +1475,7 @@ func _clone_entry(draft: Dictionary, rule_index: int, spawned_as: String) -> Dic
 	return entry
 
 
-## Delete and the DELETE button. A held spawn point goes at once (as before). A selected
-## character needs a second press within DELETE_CONFIRM_SECONDS.
+## Delete and the DELETE button.
 func _delete_key() -> void:
 	var actor := _selected()
 	if _grabbed and actor is PokemonSpawnMarker:
@@ -1585,13 +1528,12 @@ func _delete_character(actor: Node2D) -> void:
 	var gates: Array = result.get("gates", [])
 	if not gates.is_empty():
 		notes.append("%d gate(s) still name them: %s" % [gates.size(), ", ".join(gates.slice(0, 4))])
-		print("PlacementTool: gates still naming %s: %s" % [name, gates])
 	_flash("[color=orange]%s deleted from %s.json.%s[/color]" % [name, _map_data,
 			"" if notes.is_empty() else " Note: " + "; ".join(notes) + "."])
 
 
 ## The panel's MOVE TO MAP: the selected character leaves this map's file for another
-## one, schedule and all. Walk there and Tab to find them to place them.
+## one, schedule and all.
 func move_selected_to_map(target_map: String) -> void:
 	var actor := _selected()
 	if not (actor is WorldObjectBase) or not actor.has_meta("source"):
@@ -1635,8 +1577,7 @@ func _add_filler() -> void:
 
 
 ## Respawn the map's cast from the files for the day / time being shown, keeping the
-## selection by name. After a save this is what makes the screen match the files (and
-## gives every actor fresh provenance, so a later edit lands on the right rule).
+## selection by name.
 func _refresh_cast(select_name: String = "") -> void:
 	if _route_valid():
 		_end_route_edit()
@@ -1673,8 +1614,7 @@ func _is_real_slot() -> bool:
 	return _preview_day == _real_day and _preview_time == _real_time
 
 
-## [ / ]: the previous / next time slot; with Shift, the previous / next day. Unsaved
-## changes are saved first -- the cast about to be replaced is what they are on.
+## [ / ]: the previous / next time slot; with Shift, the previous / next day.
 func _preview_step(step: int, by_day: bool) -> void:
 	var times: Array = GameState.TIMES_OF_DAY
 	var day := _preview_day
@@ -1734,7 +1674,6 @@ func _toggle_ghosts() -> void:
 
 ## Every spot a character on this map stands at, at any OTHER day / time than the one
 ## shown, grouped so one spot is one ghost with all its days and times on its label.
-## Spots someone is standing on right now are left out. Story gates are ignored.
 func _build_ghosts() -> void:
 	ghosts = []
 	var doc := CharacterSchedule.load_map(_map_data)
@@ -1848,9 +1787,7 @@ func run_deck_test() -> void:
 var constants_revision: int = 0
 
 ## The side panel's star picker and NO RETREAT toggle: write one field of an opponent's
-## All_NPC_Constant_Data.json entry straight to disk (value null = remove it). Saved at once,
-## no Enter needed. A later character-editor save keeps it -- that save re-reads the file
-## and only writes the fields the form owns.
+## All_NPC_Constant_Data.json entry straight to disk (value null = remove it).
 func set_opponent_constant(opponent: String, key: String, value: Variant) -> void:
 	var consts: Dictionary = CastDataOps.read_json(CONSTANTS_PATH)
 	if consts.is_empty():
@@ -1882,8 +1819,7 @@ func _on_deck_test_finished(_results: Dictionary) -> void:
 # CHARACTER EDITOR
 # ============================================================
 
-## Open the creation / edit form. Nothing it produces reaches disk on its own --
-## Confirm hands back a draft, which is placed in the world and held until Enter.
+## Open the creation / edit form.
 func _open_editor(mode: int) -> void:
 	if _form_open():
 		return
@@ -1928,17 +1864,14 @@ func _open_editor(mode: int) -> void:
 ## letter typed into a dialogue box walked the player, every capital held Shift and
 ## ran them at the debug 10x multiplier, and the tool has already taken their
 ## collision off -- so they left the map through the tree line while the form hid
-## the view. Confirm then dropped the new character on top of them, thousands of
-## pixels outside the map, and the camera (clamped to its limits) came back showing
-## nothing but empty space: an entirely black screen with no way to tell why.
+## the view.
 func _freeze_player_for_form() -> void:
 	if _player != null and is_instance_valid(_player):
 		_player.lock_movement()
 
 
 ## Ctrl is polled in _process(), which stands down entirely while the form is open,
-## so _ctrl_held can be stale by the time we get back. Re-read it rather than
-## unlocking into a Ctrl that is still being held.
+## so _ctrl_held can be stale by the time we get back.
 func _thaw_player_after_form() -> void:
 	if _player == null or not is_instance_valid(_player):
 		return
@@ -1949,8 +1882,7 @@ func _thaw_player_after_form() -> void:
 		_player.unlock_movement()
 
 
-## Names and coins the drafts have already claimed. The editor reads the files on
-## disk for uniqueness, and a draft is not on disk yet.
+## Names and coins the drafts have already claimed.
 func _draft_names() -> Array:
 	var out: Array = []
 	for key in _drafts:
@@ -1987,16 +1919,13 @@ func _form_open() -> bool:
 # POKÉMON SPAWN EDITOR
 # ============================================================
 
-## N -> POKÉMON. The character form has already freed itself; the player is still
-## frozen from when it opened.
+## N -> POKÉMON.
 func _on_editor_pokemon_chosen() -> void:
 	_editor = null
 	_open_pokemon_editor({})
 
 
-## The FISH TABLE button (Mode.FISH). A fishing spot is an ordinary spawn point now, so
-## this is only a shortcut past Tabbing round to it: the form opens on the spot NEAREST
-## the player, which is the one they walked to. A map with none is told where to make one.
+## The FISH TABLE button (Mode.FISH).
 func _select_first_fishing_spot() -> void:
 	var spots := OverworldPokemonData.fishing_spots(_pk_doc)
 	if spots.is_empty():
@@ -2009,14 +1938,13 @@ func _select_first_fishing_spot() -> void:
 	_open_pokemon_editor(spot)
 
 
-## N -> FLYER TABLES. As above, but straight onto the map's flyer tables.
+## N -> FLYER TABLES.
 func _on_editor_flyers_chosen() -> void:
 	_editor = null
 	_open_pokemon_editor({}, true)
 
 
 ## `point` is a spawn point in _pk_doc to edit, or {} for a new point / the flyers.
-## `flyers` opens the form on the map's time-of-day flyer tables.
 func _open_pokemon_editor(point: Dictionary, flyers: bool = false) -> void:
 	if _spawner == null or not is_instance_valid(_spawner):
 		_thaw_player_after_form()
@@ -2090,8 +2018,7 @@ func _on_pokemon_editor_confirmed(draft: Dictionary) -> void:
 			existing.clear()
 			existing.merge(point)
 		# Linked clones: every other point in the same group takes the same rules, keeping
-		# only its own id and position. Cleared and merged in place, because the markers
-		# hold references to these dictionaries.
+		# only its own id and position.
 		var group := str(point.get("group", id))
 		for other in points:
 			if not (other is Dictionary) or is_same(other, existing) or str(other.get("group", "")) != group:
@@ -2119,8 +2046,7 @@ func _on_pokemon_editor_confirmed(draft: Dictionary) -> void:
 	_flash("[color=lime]%s%s ready. Enter saves it to Pokemon/Spawns/%s.json.[/color]" % [id, also, _map_data])
 
 
-## Flyer tables. SAVE: write the spawn file straight away and leave the form open.
-## Any spawn-point edits already waiting in _pk_doc are written with it.
+## Flyer tables.
 func _on_pokemon_editor_save_requested(draft: Dictionary) -> void:
 	_merge_registry_additions(draft)
 	var kind := str(draft.get("kind", "flyers"))
@@ -2128,8 +2054,7 @@ func _on_pokemon_editor_save_requested(draft: Dictionary) -> void:
 	_pk_dirty = true
 	var ok := _save_pokemon()
 	if ok:
-		print("PlacementTool: saved %s tables -> %s"
-				% [kind, OverworldPokemonData.spawn_path(_map_data)])
+		pass
 	if _pokemon_editor != null and is_instance_valid(_pokemon_editor):
 		_pokemon_editor.notify_saved(ok)
 	_update_hud()
@@ -2224,16 +2149,9 @@ func _on_editor_confirmed(draft: Dictionary) -> void:
 	var name: String = str(draft.get("name", ""))
 	var entry: Dictionary = draft.get("entry", {}).duplicate(true)
 
-	# Where the actor goes, and the provenance a save needs. An edited character
-	# keeps its original provenance so a positional write still lands on the rule it
-	# came from; a new one owns its defaults outright.
+	# Where the actor goes, and the provenance a save needs.
 	var at: Vector2
-	# What the actor is walking with right now, and what it spawned with. Both have to
-	# survive the respawn. The live pattern is what you can see it doing -- respawned
-	# from the form alone, a patrol line came back standing still. `original_pattern`
-	# is what _record() compares against to tell a deliberate R press from no change,
-	# and _refresh_actors() would otherwise stamp the editor's default onto the new
-	# node: R would then cycle on from the wrong pattern and save that.
+	# What the actor is walking with right now, and what it spawned with.
 	var was_pattern: String = ""
 	var was_edited := false
 	var existing := _selected()
@@ -2283,9 +2201,7 @@ func _on_editor_confirmed(draft: Dictionary) -> void:
 	_refresh_actors()
 	if _actors.has(actor):
 		_index = _actors.find(actor)
-	# A new character is handed straight to you to place. An edited one is already
-	# where it belongs, so it stays put -- forcing you to re-place someone whose
-	# dialogue you only came to fix would be a good way to move them by accident.
+	# A new character is handed straight to you to place.
 	if bool(draft.get("is_new", true)):
 		_record(actor)
 		_grab()
@@ -2299,9 +2215,7 @@ func _on_editor_confirmed(draft: Dictionary) -> void:
 	if rename_to != "":
 		_pending_renames.append([name, rename_to])
 	# An edit to someone already placed is written straight away: the editor's SAVE
-	# means save. Only a character still being placed (carried with G) waits for Enter,
-	# since where they end up is not decided yet. Any other unsaved moves on this map
-	# go out in the same write -- _save() writes everything pending.
+	# means save.
 	if _grabbed:
 		_flash("[color=lime]%s is ready. Put them down (G), then Enter saves them to %s.json.[/color]" % [name, _map_data])
 		return
@@ -2313,15 +2227,12 @@ func _on_editor_confirmed(draft: Dictionary) -> void:
 # ============================================================
 
 func _save() -> void:
-	# Enter means "save what I am looking at". A grab in flight has moved the actor
-	# but not recorded it -- only _drop() does that -- so saving mid-grab used to
-	# report nothing to save and quietly throw the move away.
+	# Enter means "save what I am looking at".
 	if _grabbed:
 		_drop()
 		_update_hud()
 	if _pending.is_empty() and _drafts.is_empty() and not _pk_dirty:
 		_flash("[color=orange]Nothing to save yet.[/color]")
-		print("PlacementTool: save requested with no pending changes")
 		return
 	# Pokémon spawns live in their own file, so they are written first and on their
 	# own -- the character file is only rewritten when a character actually changed.
@@ -2332,7 +2243,6 @@ func _save() -> void:
 		pokemon_saved = true
 		if _pending.is_empty() and _drafts.is_empty():
 			_flash("[color=lime]Saved. Pokémon spawns written to Pokemon/Spawns/%s.json.[/color]" % _map_data)
-			print("PlacementTool: saved Pokémon spawns -> " + OverworldPokemonData.spawn_path(_map_data))
 			_after_save()
 			return
 	var path := CharacterSchedule.DIR + _map_data + ".json"
@@ -2351,8 +2261,7 @@ func _save() -> void:
 	var constants: Dictionary = {}
 	var characters_written := 0
 	## "section|name" -> { old rule index: new rule index }, for the characters whose
-	## rule list a schedule change reshaped. The positional writes below still hold
-	## the indices the map spawned with.
+	## rule list a schedule change reshaped.
 	var remaps: Dictionary = {}
 	if not _drafts.is_empty():
 		var cfile := FileAccess.open(CONSTANTS_PATH, FileAccess.READ)
@@ -2390,17 +2299,13 @@ func _save() -> void:
 		# A schedule edit in the same save may have spliced this character's rule
 		# list, so the index the actor spawned with is translated before it is used.
 		var remap: Dictionary = remaps.get("%s|%s" % [section, name], {})
-		# Write each field where it currently lives. A character whose rules only
-		# say WHEN they appear keeps one shared position, so moving them moves them
-		# everywhere; a rule that genuinely overrides the position keeps its override
-		# scoped to those days.
+		# Write each field where it currently lives.
 		var at_target := _owner_of(character,
 				_remap(remap, int(change.get("at_owner", rule_index))))
 		at_target["at"] = [roundi(at.x), roundi(at.y)]
 		if change.has("move"):
-			# The whole movement is written where `move` already lives, so a route
-			# drawn for one when-rule stays scoped to it. The live character's value
-			# is complete (pattern + speed + radius or steps), so it replaces outright.
+			# The whole movement is written where `move` already lives, so a route drawn
+			# for one when-rule stays scoped to it.
 			var move_target := _owner_of(character,
 					_remap(remap, int(change.get("move_owner", rule_index))))
 			move_target["move"] = change["move"]
@@ -2433,20 +2338,16 @@ func _save() -> void:
 		var code: Array = result.get("code_hits", [])
 		if not code.is_empty():
 			summary += ". These scripts still use the old name \"%s\": %s" % [pair[0], ", ".join(code)]
-		print("PlacementTool: renamed %s -> %s; files %s; scripts naming the old name: %s"
-				% [pair[0], pair[1], result.get("files", []), code])
 	_pending_renames.clear()
 	# What is on screen now comes from the files just written, so it matches them -- and
 	# every actor's record of which rule it came from is fresh (a schedule edit can move
 	# rules about, and a later move would otherwise land on the wrong one).
 	_refresh_cast(select_name)
 	_flash("[color=lime]%s (%s.json).[/color]" % [summary, _map_data])
-	print("PlacementTool: %s -> %s" % [summary, path])
 	_after_save()
 
 
-## NEW mode goes straight back to the create screen for the next one. (FLYERS mode
-## saves from the form itself and closes when the form is closed.)
+## NEW mode goes straight back to the create screen for the next one.
 func _after_save() -> void:
 	if _mode == Mode.NEW:
 		_open_editor(CharacterEditor.Mode.NEW)
@@ -2455,10 +2356,7 @@ func _after_save() -> void:
 ## Merge one editor draft into the two documents.
 ##
 ## Fields land wherever the draft said they should: the character's defaults, the
-## `when` rule that produced the actor today, or the constants file. A new key is
-## APPENDED to its section rather than inserted alphabetically -- the `opponents`
-## section is sorted but `npcs` is not, so re-sorting would rewrite the whole file
-## and bury the one real change in the diff.
+## `when` rule that produced the actor today, or the constants file.
 ##
 ## Returns the old rule index -> new rule index map from the schedule rewrite, so the
 ## positional pass can still find the rule an actor came from.
@@ -2499,8 +2397,7 @@ func _apply_draft(doc: Dictionary, constants: Dictionary, draft: Dictionary) -> 
 				rules[rule_index][field] = rule_fields[field]
 		else:
 			# The rule the actor came from is gone -- the file was edited by hand
-			# since the map loaded. Put the values on the defaults rather than
-			# dropping the edit on the floor.
+			# since the map loaded.
 			push_warning("PlacementTool: when-rule #%d missing on %s/%s, writing to defaults"
 				% [rule_index, section, name])
 			for field in rule_fields:
@@ -2522,10 +2419,7 @@ func _apply_draft(doc: Dictionary, constants: Dictionary, draft: Dictionary) -> 
 	for field in constant_fields:
 		body[field] = constant_fields[field]
 
-	# A cleared field is erased from all three homes. Which one it actually lived in
-	# depends on whether the map file overrode the constant, and the answer has to be
-	# "gone" either way -- leaving a copy behind in the file the editor did not think
-	# it was writing is exactly the silent-failure this tool exists to stop.
+	# A cleared field is erased from all three homes.
 	for field in removals:
 		body.erase(field)
 		character.erase(field)
@@ -2536,9 +2430,7 @@ func _apply_draft(doc: Dictionary, constants: Dictionary, draft: Dictionary) -> 
 	return remap
 
 
-## An old rule index seen through a rule-list rewrite. Anything the rewrite did not
-## touch -- including the -1 that means "the character's own defaults" -- passes
-## straight through.
+## An old rule index seen through a rule-list rewrite.
 func _remap(remap: Dictionary, index: int) -> int:
 	return int(remap.get(index, index))
 
@@ -2555,9 +2447,7 @@ func _write_json(path: String, doc: Dictionary) -> bool:
 	return true
 
 
-## Overworld_Pokemon.json is hand-edited and kept one species per line. The general
-## writer would spread every entry over several lines and bury a one-number speed
-## change in a diff of the whole file, so it gets this compact layout instead.
+## Overworld_Pokemon.json is hand-edited and kept one species per line.
 func _write_registry(registry: Dictionary) -> bool:
 	var doc: Dictionary = _normalise_numbers(registry)
 	var lines: Array = ["{"]
@@ -2593,16 +2483,11 @@ func _owner_of(character: Dictionary, owner_index: int) -> Dictionary:
 ## Turn whole-number floats back into ints, everywhere in the document.
 ##
 ## Godot's JSON parser reads EVERY number as a float -- `"radius": 65` comes back
-## as 65.0 and JSON.stringify writes it out that way. Saving therefore rewrote
-## numbers the tool never touched: the last placement pass turned 65 radius and
-## speed values in Verdant_Forest.json into floats, burying the positions that
-## actually changed. Writing All_NPC_Constant_Data.json without this would do the
-## same to all 103 `prize_cards`, which the schema documents as an int.
+## as 65.0 and JSON.stringify writes it out that way.
 ##
 ## Nothing reads these as ints, so collapsing a genuine 20.0 to 20 changes no
 ## behaviour -- JSON has one number type and the parser floats them again on the
-## way back in. What it buys is a writer that round-trips, so the next save's diff
-## is only what moved.
+## way back in.
 func _normalise_numbers(value: Variant) -> Variant:
 	if value is Dictionary:
 		var out_dict: Dictionary = {}
@@ -2622,8 +2507,7 @@ func _normalise_numbers(value: Variant) -> Variant:
 	return value
 
 
-## Put coordinate pairs back on one line. JSON.stringify would otherwise spread
-## every "at" over four lines and churn the whole file in the diff.
+## Put coordinate pairs back on one line.
 func _compact_pairs(text: String) -> String:
 	var re := RegEx.new()
 	re.compile(r'\[\s*\n\s*(-?\d+(?:\.\d+)?),\s*\n\s*(-?\d+(?:\.\d+)?)\s*\n\s*\]')
@@ -2653,7 +2537,6 @@ func _compact_pairs(text: String) -> String:
 ##   - a toast under it for one-off messages (_flash), which fades on its own,
 ##   - the button bar along the bottom.
 ## Every key is listed on the ? / F1 key guide (_help) rather than crammed into the card.
-## TWEAKABLE: HUD card width, toast time on screen.
 const HUD_WIDTH := 480.0
 const TOAST_SECONDS := 4.0
 
@@ -2723,8 +2606,7 @@ func _build_hud() -> void:
 	toast_card.add_child(_toast)
 
 
-## The button bar along the bottom: the same as the keys, for clicking. Grouped by what
-## they act on, with the save / close pair on the far right.
+## The button bar along the bottom: the same as the keys, for clicking.
 func _build_buttons() -> void:
 	var bar := HBoxContainer.new()
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2775,9 +2657,7 @@ func _add_gap(parent: Control) -> void:
 ## Which days and times a save would change for this actor, in plain words.
 ##
 ## The save edits the matched rule in place, so the blast radius is that rule's
-## whole schedule -- not just the day you happen to be standing on. A rule reading
-## `days: "8,12"` moves the actor on day 12 as well. This is usually what you want
-## when repositioning someone, but it has to be visible before you press Enter.
+## whole schedule -- not just the day you happen to be standing on.
 func _scope_text(actor: Node) -> String:
 	if actor is PokemonSpawnMarker:
 		return "This %s spawn point, on every day." % str(actor.point.get("template", "?")).replace("_", " ")
@@ -2907,7 +2787,7 @@ func _update_hud() -> void:
 			lines.append("%s.  [color=%s]At %d, %d.[/color]" % [pw.left(1).to_upper() + pw.substr(1),
 				dim, roundi(actor.position.x), roundi(actor.position.y)])
 		# Saving rewrites the rule that matched TODAY, in place -- it does not split the day
-		# out. So a rule covering days 8,12 moves the actor on both. Say so before the save.
+		# out.
 		lines.append("[color=%s]Moves apply to:[/color] %s" % [dim, _scope_text(actor)])
 		if _grabbed:
 			lines.append("[color=%s][b]Carrying them.[/b] Walk to the new spot, then G to put them down.[/color]" % warn)
@@ -2953,8 +2833,7 @@ func _update_hud() -> void:
 	_label.text = "\n".join(lines)
 
 
-## A one-off message (saved, refused, what changed). Shows under the HUD card and fades
-## after TOAST_SECONDS. Messages may use [color=...] BBCode.
+## A one-off message (saved, refused, what changed).
 func _flash(message: String) -> void:
 	_update_hud()
 	if _toast == null:
@@ -2979,7 +2858,7 @@ func _flash(message: String) -> void:
 # KEY GUIDE (? / F1 / the Keys button)
 # ============================================================
 
-## Every key, grouped by job, in a card in the middle of the screen. Any key or click closes it.
+## Every key, grouped by job, in a card in the middle of the screen.
 const HELP_GROUPS := [
 	["Pick someone", [
 		["Click", "select whoever is under the mouse"],
@@ -3099,8 +2978,6 @@ func _exit_tree() -> void:
 	if not _is_real_slot():
 		MapManager.debug_respawn_cast(_real_day, _real_time)
 	# Markers and the force-everything-out preview only exist while the tool is open.
-	# Leaving preview reloads the spawn FILE, so unsaved spawn edits in _pk_doc are
-	# dropped and normal chance-based spawning resumes.
 	if _spawner != null and is_instance_valid(_spawner):
 		_spawner.debug_time_override = ""
 		_spawner.hide_markers()

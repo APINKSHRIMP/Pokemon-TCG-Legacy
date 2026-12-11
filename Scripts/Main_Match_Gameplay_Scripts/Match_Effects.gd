@@ -11,12 +11,6 @@ extends Node
 #   ]
 #
 # "applies_to" is optional (default "both"); "player" = the human, "opponent" = the CPU.
-# For offensive effects applies_to selects whose ATTACKS/ACTIONS are affected; for
-# defensive effects (type_damage_reduction, no_status_effects, max_hp_modifier,
-# end_of_turn_heal, no_healing, healing_multiplier) it selects whose POKEMON are affected.
-# Unknown types are warned and ignored. Additive effects stack; override effects
-# (coin_flip_override, draw_count, opening_hand_size, bench_size_limit, trainer_discard_cost,
-# extra_energy_per_turn) — the LAST matching entry in the array wins.
 #
 # Supported effect types:
 #   type_damage_bonus        {pokemon_type:"Fire", amount:20}   that type deals +X attack damage
@@ -102,7 +96,7 @@ func has_any() -> bool:
 
 # ── Internal helpers ──────────────────────────────────────────────────────────────────────
 
-# Does this effect entry apply to the given side? (is_opponent true = the CPU side)
+# Does this effect entry apply to the given side?
 func _applies(effect: Dictionary, is_opponent: bool) -> bool:
 	match effect["applies_to"]:
 		"both": return true
@@ -261,7 +255,7 @@ func poison_tick_damage(base: int, victim_is_opponent: bool) -> int:
 		scaled *= float(e.get("multiplier", 1))
 	return int(round(scaled))
 
-# "" = no override; otherwise "heads"/"tails". Last matching entry wins.
+# "" = no override; otherwise "heads"/"tails".
 func coin_override(flipper_is_opponent: bool) -> String:
 	var hits := _matching("coin_flip_override", flipper_is_opponent)
 	if hits.size() == 0:
@@ -285,7 +279,6 @@ func energy_attach_full_heal(is_opponent: bool) -> bool:
 func energy_attach_halve_hp(is_opponent: bool) -> bool:
 	return _active("energy_attach_halve_hp", is_opponent)
 
-# Halve HP rounding half UP to the nearest 10, never below 10 (50 -> 30, 70 -> 40).
 static func halve_hp_round_up_10(hp: int) -> int:
 	return max(10, int(ceil(hp / 20.0)) * 10)
 

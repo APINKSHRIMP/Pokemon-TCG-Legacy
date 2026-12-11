@@ -3,17 +3,12 @@ extends Control
 ## THE MEDALS CHART - opened from the Trainer card's "View Medals" button.
 ##
 ## A read-only trophy case: one tile per medal (MedalData.all(), from Medals.json), grouped Sets /
-## Milestones / Type Mastery / Gym Leaders / Feats. A medal not yet earned is a blacked-out
-## silhouette of its art (the shape shows, the art does not); a tiered medal shows the grade the
-## player has reached. The big panel on the right describes whichever tile the mouse is over, the
-## cursor is on, or was clicked last. Nothing is saved or equipped here.
+## Milestones / Type Mastery / Gym Leaders / Feats.
 ##
-## Everything is derived live from the save (MedalData). Controls: D-pad / arrows move the cursor,
-## the preview follows it; B / Esc / Cancel leaves.
+## Everything is derived live from the save (MedalData).
 
 const INFO_SCENE := "res://Scenes/Main_Menu_Scenes/Info_Scene.tscn"
 
-## TWEAKABLE - design (1920x1080) sizes; they grow with UIKit.item_scale().
 const TILE_BASE := Vector2(116.0, 116.0)
 const TILE_GAP_BASE := 16.0
 const INSET := 28.0
@@ -39,7 +34,6 @@ var _count_holder: Control = null
 var _p_group: Label
 var _p_name: Label
 var _p_sparkle: CPUParticles2D = null
-## TWEAKABLE: the big preview's glitter, as a share of a tile's count for the same grade (lighter than the chart).
 const PREVIEW_GLITTER := 0.35
 var _p_art: MedalCoin3D   # the preview: a 3D coin that spins in on every selection, like the gift reveal
 var _p_grade: Label
@@ -317,7 +311,6 @@ func _select(entry: Dictionary) -> void:
 	_show(entry)
 
 
-## TWEAKABLE: the selected tile's size-up and how fast it gets there (kept short so the cursor feels instant).
 const SELECT_SCALE := 1.12
 const SELECT_TIME := 0.06
 

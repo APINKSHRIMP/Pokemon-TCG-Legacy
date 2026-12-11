@@ -62,8 +62,9 @@ the only thing keeping them apart, so never give primary a flat fill.
 ### The chevron rule
 
 Both chrome bars and the field are crossed by thin diagonal stripes that drift in
-opposite directions. **A theme supplies only their colour**, through
-`chrome_pattern` and `field_texture`. The width, spacing, angle and cadence are
+opposite directions. **A theme supplies only the bars' colour**, through
+`chrome_pattern`. The field's rings are one fixed colour in every theme
+(`UITheme.RING_FIELD_COLOR`); themes no longer have `field_texture`. The width, spacing, angle and cadence are
 global and identical in every theme: 3px of ink every 17px on the bars, 18px
 every 74px on the field, at 115 degrees, hard-edged.
 
@@ -111,7 +112,6 @@ order in what you hand back.
 | `field_glow_bottom` | Low-alpha tint warming the bottom edge | Carries its own alpha, around 0.14–0.18 |
 | `field_glow_left` | Large opaque wash, left of centre | Opaque; a near neighbour of `field` |
 | `field_glow_right` | Large opaque wash, right of centre | Opaque; a near neighbour of `field` |
-| `field_texture` | The light bands crossing the field | Alpha tint, around 0.03–0.04 |
 | `field_fg` | Primary text on the field | Must clear 4.5:1 against `field` |
 | `field_mute` | Secondary and de-emphasised text | Must clear 3:1 against `field` |
 
@@ -201,7 +201,6 @@ default. A missing key returns magenta at runtime.
 		"field_glow_bottom": Color(r, g, b, 0.16),
 		"field_glow_left":   Color("RRGGBB"),
 		"field_glow_right":  Color("RRGGBB"),
-		"field_texture":     Color(1.0, 1.0, 1.0, 0.026),
 		"field_fg":          Color("RRGGBB"),
 		"field_mute":        Color("RRGGBB"),
 
@@ -272,7 +271,6 @@ example of every rule above. Note `btn_primary_top` equals `chrome_grad_b` and
 		"field_glow_bottom": Color(0.961, 0.475, 0.231, 0.16),   # F5793B @16%
 		"field_glow_left":   Color("241740"),
 		"field_glow_right":  Color("3A1533"),
-		"field_texture":     Color(1.0, 1.0, 1.0, 0.026),
 		"field_fg":          Color("F4EDFA"),
 		"field_mute":        Color("C9BBE0"),
 

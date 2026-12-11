@@ -1,19 +1,14 @@
 class_name SchedulePickerOverlay
 extends CanvasLayer
 
-## The day / time-of-day grid behind the character editor's SCHEDULE button. Debug
-## tooling: CharacterEditor is the only thing that opens it.
+## The day / time-of-day grid behind the character editor's SCHEDULE button.
 ##
-## The map files describe a schedule as a days spec plus a times string --
-## `"days": "2-8/2", "times": "M,A"` -- which is compact to store and genuinely hard
-## to read. This is the same information as a grid: one row per day, one column per
-## time of day, tick the slots the character is there for.
+## The map files describe a schedule as a days spec plus a times string -- `"days":
+## "2-8/2", "times": "M,A"` -- which is compact to store and genuinely hard to read.
 ##
-## A character can be present in slots that no single days/times pair describes
-## ("day 2 mornings, day 3 evenings"), which is exactly why 247 of the 344 when-rules
-## in the data carry nothing but days and times. So the grid does not hand back one
-## pair -- it hands back a LIST of them, grouped so that every day sharing a set of
-## times becomes one slot. CharacterEditor writes each slot as a when-rule.
+## A character can be present in slots that no single days/times pair describes ("day
+## 2 mornings, day 3 evenings"), which is exactly why 247 of the 344 when-rules in the
+## data carry nothing but days and times.
 ##
 ##   click a cell          toggle one day / time
 ##   click a column head   toggle that time on every day
@@ -30,12 +25,11 @@ const DEFAULT_TIMES := ["M", "A", "E", "N"]
 const TIME_NAMES := {"M": "MORNING", "A": "AFTERNOON", "E": "EVENING", "N": "NIGHT", "B": "BEDTIME"}
 
 # ---- tweakables -------------------------------------------------------------
-## Text on the pale table cells. The debug theme's ink is light (for dark widgets), so the
-## table keeps its own dark ink.
+## Text on the pale table cells.
 const CELL_INK := Color(0.07, 0.07, 0.10)
 const CELL_INK_DIM := Color(0.40, 0.40, 0.46)
 ## One pale colour per column, so a row of ticks is read as a shape rather than as
-## four identical boxes. Saturated when ticked, greyed when it belongs elsewhere.
+## four identical boxes.
 const COLUMN_COLOURS := {
 	"M": Color(0.76, 0.88, 0.96),
 	"A": Color(0.99, 0.95, 0.74),
@@ -46,10 +40,9 @@ const COLUMN_COLOURS := {
 ## How much darker a ticked cell is than an empty one.
 const TICKED_DARKEN := 0.30
 const HOVER_DARKEN := 0.10
-## Cells owned by another variant of the same character. Shown, not editable here.
+## Cells owned by another variant of the same character.
 const OTHER_VARIANT := Color(0.55, 0.55, 0.60)
-## Days before the map opens. Darker than every live plate, so a closed stretch
-## reads as absent rather than as an empty but usable row.
+## Days before the map opens.
 const CLOSED_DAY := Color(0.26, 0.26, 0.30)
 
 const DAY_COL_W := 230
@@ -73,12 +66,11 @@ const GRID_BOTTOM := 892
 # -----------------------------------------------------------------------------
 
 ## Row key for "every day", which is what an absent or empty `days` spec means.
-## Well outside any real day so it can share one marks dictionary with them.
 const EVERY_DAY := -1000
 
 static var _tick_on: Texture2D = null
 
-## "day|letter" -> true, for the slots this variant owns. The only editable state.
+## "day|letter" -> true, for the slots this variant owns.
 var _marks: Dictionary = {}
 ## "day|letter" -> rule index, for slots owned by another variant of the character.
 var _others: Dictionary = {}
@@ -87,8 +79,7 @@ var _cells: Dictionary = {}
 var _day_rows: Array = []
 var _max_day: int = 12
 var _authored_through: int = 0
-## The first day this map is reachable. Days before it are shown but locked --
-## a character authored there stands in an area the player cannot walk into.
+## The first day this map is reachable.
 var _opens: int = 1
 var _scope: String = ""
 var _heading: String = "SCHEDULE"
@@ -104,9 +95,7 @@ var _closing: bool = false
 # ============================================================
 
 ## `slots` and `others` are both arrays of {days, times} -- the first editable here,
-## the second shown as context only. `others` entries may also carry "rule" for the
-## tooltip. `calendar` is the map file's calendar block, used for the footnote about
-## which days the loop generates.
+## the second shown as context only.
 func setup(slots: Array, others: Array, calendar: Dictionary, heading: String,
 		scope: String) -> void:
 	_heading = heading
@@ -115,8 +104,6 @@ func setup(slots: Array, others: Array, calendar: Dictionary, heading: String,
 	_opens = maxi(1, int(calendar.get("opens", 1)))
 
 	# The grid has to be tall enough to hold every day anything already refers to.
-	# Capping it at authored_through would silently drop a "5-12" spec on a map
-	# authored through 8 the first time somebody opened this on that character.
 	_max_day = maxi(12, _authored_through)
 	for slot in slots + others:
 		_max_day = maxi(_max_day, max_day_in_spec(str(slot.get("days", ""))))
@@ -141,10 +128,7 @@ func setup(slots: Array, others: Array, calendar: Dictionary, heading: String,
 	_refresh()
 
 
-## What the EVERY DAY row writes. On a map that opens on day 1 that is no day list
-## at all, the spelling every existing character already uses. On a map that opens
-## later it has to be the live window instead: an empty spec means day 1, which
-## would stand the character in the map before the player can reach it.
+## What the EVERY DAY row writes.
 func _every_day_spec() -> String:
 	if _opens <= 1:
 		return ""
@@ -172,8 +156,7 @@ static func _key(day: int, letter: String) -> String:
 	return "%d|%s" % [day, letter]
 
 
-## The letters a times string names, in M A E N B order. An empty spec means every
-## time of day but Bedtime, exactly as CharacterSchedule.times_match reads it.
+## The letters a times string names, in M A E N B order.
 static func parse_times(spec: String) -> Array:
 	var text := spec.strip_edges()
 	if text == "" or text == "*":
@@ -223,9 +206,7 @@ func _build_ui() -> void:
 	# Everything above the table lines up with its left edge, so the heading, the
 	# quick buttons and the grid read as one column rather than three loose pieces.
 	var left: int = int((1920 - total_w) / 2.0)
-	# Only as tall as the days actually need. A twelve-day map otherwise left three
-	# hundred pixels of empty backdrop between the table and the buttons, which reads
-	# as a page that failed to finish drawing rather than as a short table.
+	# Only as tall as the days actually need.
 	var grid_h: int = mini(HEAD_H + _day_rows.size() * ROW_H, GRID_BOTTOM - GRID_TOP)
 
 	var title := Label.new()
@@ -397,8 +378,7 @@ func _make_cell(day: int, letter: String) -> Button:
 	button.custom_minimum_size = Vector2(TIME_COL_W, ROW_H)
 	button.focus_mode = Control.FOCUS_NONE
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	# The tick is already drawn in ink, so it must NOT be modulated. The theme tints
-	# a Button's icon towards INK, which on an already-dark image is a black square.
+	# The tick is already drawn in ink, so it must NOT be modulated.
 	for state in ["icon_normal_color", "icon_hover_color", "icon_pressed_color",
 			"icon_hover_pressed_color"]:
 		button.add_theme_color_override(state, Color(1, 1, 1))
@@ -410,8 +390,7 @@ func _make_cell(day: int, letter: String) -> Button:
 	return button
 
 
-## The four states a cell can be drawn in. `disabled` doubles as the "belongs to
-## something else" plate, so it is painted rather than left on the theme's grey.
+## The four states a cell can be drawn in.
 func _paint(button: Button, normal: Color, hover: Color, pressed: Color,
 		disabled: Color = Color(0, 0, 0, 0), pad_left: int = 0) -> void:
 	button.add_theme_stylebox_override("normal", _plate(normal, pad_left))
@@ -436,9 +415,7 @@ static func _plate(bg: Color, pad_left: int = 0) -> StyleBoxFlat:
 ## One shared tick -- a boxed check, drawn dark.
 ##
 ## DebugFormTheme's check box is deliberately the other way round: a white outline
-## round a dark well, which is what reads on the near-black form backdrop. Tinting
-## that for a pale cell turns it into a black square, because modulation multiplies
-## and the well was already dark. So the grid draws its own.
+## round a dark well, which is what reads on the near-black form backdrop.
 ##
 ## Drawn once and shared: sixty cells is sixty redundant images otherwise.
 static func _tick() -> Texture2D:
@@ -458,8 +435,7 @@ static func _tick() -> Texture2D:
 	return _tick_on
 
 
-## One antialiased stroke of the tick. Box and tick are the same colour, so
-## compositing is just "keep whichever alpha is higher".
+## One antialiased stroke of the tick.
 static func _stroke(img: Image, a: Vector2, b: Vector2) -> void:
 	var ab := b - a
 	var length_squared := ab.length_squared()
@@ -485,8 +461,7 @@ func _on_cell_toggled(day: int, letter: String, on: bool) -> void:
 
 
 ## The column head and the day number are bulk toggles: they turn the whole line ON
-## unless it is already fully on, in which case they clear it. One button, both jobs,
-## and no state to remember.
+## unless it is already fully on, in which case they clear it.
 func _toggle_column(letter: String) -> void:
 	var all_on := true
 	for day in _day_rows:
@@ -538,9 +513,7 @@ func _editable(day: int, letter: String) -> bool:
 	# Day 0 is the debug test day and belongs to no calendar, so it stays open.
 	if day != EVERY_DAY and day > 0 and day < _opens:
 		return false
-	# A column the EVERY DAY row claims is already covered on every day. The marks
-	# underneath are kept, not cleared, so unticking the EVERY DAY cell brings the
-	# original days back rather than leaving an empty column.
+	# A column the EVERY DAY row claims is already covered on every day.
 	return day == EVERY_DAY or not _marks.has(_key(EVERY_DAY, letter))
 
 
@@ -603,9 +576,7 @@ func _refresh_status() -> void:
 # ============================================================
 
 ## The ticked cells as {days, times} slots: every day sharing a set of times becomes
-## one slot, which is the shape the map file stores. Times ticked on the EVERY DAY row
-## become a slot with no day list at all, and are left out of the numbered rows --
-## "every day" already includes them.
+## one slot, which is the shape the map file stores.
 func build_slots() -> Array:
 	var every := ""
 	for letter in TIME_ORDER:
@@ -731,8 +702,7 @@ func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.is_echo()):
 		return
 	# This sits above the character editor and the placement tool, both of which take
-	# keys in _input(). Escape and Enter are consumed so they cannot also close the
-	# form behind, or save the map file.
+	# keys in _input().
 	match event.keycode:
 		KEY_ESCAPE:
 			_cancel()

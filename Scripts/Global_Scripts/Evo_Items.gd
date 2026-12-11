@@ -1,16 +1,9 @@
 class_name EvoItems
 extends RefCounted
 
-## EVOLUTION ITEMS (2026-12-01): the stones, trade items and Linking Cord the player can
-## find, be gifted, win or buy. The list lives in NPC_and_Opponent_Data/Pokemon/Evo_Items.json
-## (id -> name, description, evolves); the sprite is Image_Assets/Evo_Items/<id>.png, a plain 32px
-## Pokesprite icon (items/, NO white outline -- user, 2026-12-01; the three Legends Arceus
-## items are from the Essentials pack), always drawn NEAREST and spun as a thin 3D cut-out
-## (Spin3D, "darken" edge, mirrored back -- the same look as a costume).
 ##
 ## Owning them is GameState (progress["evo_items"] = {id: count}); handing one over with the
-## reveal is MapManager.give_evo_item(). Nothing USES them yet: the evolution rules are
-## still to come, and the per-item `evolves` notes are what they will follow.
+## reveal is MapManager.give_evo_item().
 
 const DATA_PATH := "res://NPC_and_Opponent_Data/Pokemon/Evo_Items.json"
 const ART_DIR := "res://Image_Assets/Evo_Items/"
@@ -85,7 +78,6 @@ static func art_path(id: String) -> String:
 
 
 ## "fire-stone x2" / "fire-stone,moon-stone" -> [{"id": "fire-stone", "count": 2}, ...].
-## Unknown names are dropped with a warning. Used by NPC gifts and match rewards.
 static func parse_list(raw: String) -> Array:
 	var out: Array = []
 	for part in raw.split(","):

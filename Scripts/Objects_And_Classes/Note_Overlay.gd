@@ -6,8 +6,7 @@ extends Control
 # ============================================================
 # Exactly the way the phone arrives in a call (Phone_Call.gd): it sails a little past
 # its resting place and settles back, then dips upward before dropping away on the
-# click that dismisses it. Used for Mum's note through the front door on the arrival
-# night (Player_House_Downstairs).
+# click that dismisses it.
 #
 #   var note := NoteOverlay.show_on(_ui_layer)
 #   await note.closed
@@ -18,7 +17,6 @@ extends Control
 signal closed
 
 const NOTE_TEXTURE       := "res://Image_Assets/Assorted_Extras/Note.png"
-# TWEAKABLE
 const NOTE_DIM_ALPHA     := 0.75   # darkness of the translucent blocker behind the note
 const NOTE_HEIGHT        := 0.92   # note height as a fraction of the screen's height
 const NOTE_RISE_TIME     := 0.45   # note flies in from the bottom
@@ -84,7 +82,7 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	# UIInput, not raw keycodes: is_click ignores a mouse-wheel notch and is_advance covers
-	# Space, Enter and Escape alike. Every other key and button is swallowed too.
+	# Space, Enter and Escape alike.
 	if _dismissable and (UIInput.is_click(event) or UIInput.is_advance(event)):
 		_dismissable = false
 		_hide()

@@ -1,28 +1,14 @@
 extends Node
 ## WORLD BOAT BOB -- moored boats rock gently on the sea, and anything standing on a deck rocks
-## with it. Each boat moves as ONE rigid piece: a slow up/down bob, a little drift, a small
-## random side tilt and (big image ships only) a small size pulse. Every boat has its own timing.
+## with it.
 ##
 ## The motion itself is drawn by World_Time_Grade.gdshader (`boat` uniforms), which keeps it
-## fractional and smooth even though the project snaps 2D to whole pixels. This script finds the
-## boats at map load, gives each its own material copy, runs the boats' clock (global
-## `boat_time`) and handles RIDERS.
+## fractional and smooth even though the project snaps 2D to whole pixels.
 ##
 ## Riders: every node in RIDER_GROUPS (player, Pokemon incl. followers, NPCs, opponents, and
-## "boat_riders" -- the fishing rod / bobber / fish) is checked every frame. If the boat art
-## under the node's position is opaque, the node (and its graded child sprites) wear a copy of
-## that boat's material, easing in over RIDE_EASE seconds, so they move exactly with the deck.
-## Step off (onto land, a pier, into the water) and they ease back out. Works on any map.
-## Only sprites wearing the plain time-of-day material can ride (a Pokemon in the middle of a
-## special shader -- shiny flash, evolution, water -- rides again once it ends).
-## Code that draws something between a rider and a non-rider (the fishing line) moves its end
-## with `WorldBoatBob.offset_at(node, point)`.
+## "boat_riders" -- the fishing rod / bobber / fish) is checked every frame.
 ##
-## Tile boats: TileMapLayers picked by their PARENT node's name (see _layer_style). A boat's tiles
-## are spread over several layers ("Boats", "Boats Top", "Boats Under") with different
-## positions/scales, so touching tiles (same parent) are grouped into one boat, lifted into child
-## layers that share that boat's material, and all bob around the same world point.
-## Image boats (TextureRect / Sprite2D) are matched by texture file name (BOAT_IMAGES).
+## Tile boats: TileMapLayers picked by their PARENT node's name (see _layer_style).
 ##
 ## Used via preload (no class_name):
 ##   const WorldBoatBob = preload("res://Scripts/Global_Scripts/World_Boat_Bob.gd")
@@ -30,10 +16,7 @@ extends Node
 
 const TimeOfDayGrade = preload("res://Scripts/Global_Scripts/Time_Of_Day_Grade.gd")
 
-## Tile boats, by the name of the node their layers sit under (any case). (Matching by atlas
-## tile would also catch the windmill / leaf tunnel that reuse those tiles in Verdant Forest.)
-##   contains "boats" -> "boat"    (the "Boats A" vehicles under Celeste's ROTATING BOATS moorings)
-##   exactly  "boat"  -> "fishing" (the fishing boat: Celeste jetty, Deep Ocean, future maps)
+## Tile boats, by the name of the node their layers sit under (any case).
 const BOAT_LAYER_PARENT_WORD := "boats"
 const FISHING_BOAT_PARENT := "boat"
 
@@ -43,28 +26,22 @@ const BOAT_IMAGES := {
 	"SeaGallopSmallRight.png": "ship",   # the Bakushin ship
 }
 
-## TWEAKABLE -- how each style moves. heave = up/down, drift = left/right (WORLD pixels; one
-## sprite pixel of a 1.5x boat is 1.5), tilt in degrees, grow = size pulse (0.004 = 0.4%).
 ## Periods are seconds per bob; each boat picks its own inside the range.
-## Tilt on the TILE boats is kept small and the size pulse off: they are drawn at 1.5x with lots
-## of 1-pixel details, and any tilt / resize shifts each part by a slightly different sub-pixel
-## amount, so too much of it ripples through the boat in patches. The big image ships (3.1x, art
-## pixels twice the size on screen) hide it, so they can tilt further.
 const STYLES := {
 	"boat": {     # the small jetty boats
-		"heave_px": 0.6875, "drift_px": 0.375, "tilt_deg": 0.4375, "grow": 0.0,   # +25% 2026-12-03
+		"heave_px": 0.6875, "drift_px": 0.375, "tilt_deg": 0.4375, "grow": 0.0,
 		"period": Vector2(4.5, 6.5),
 	},
-	"fishing": {  # the fishing boat (x4 2026-12-02)
+	"fishing": {
 		"heave_px": 2.8, "drift_px": 1.4, "tilt_deg": 0.35, "grow": 0.0,
 		"period": Vector2(5.5, 7.0),
 	},
-	"ship": {     # Bakushin ship (x2 then x3 2026-12-02; size pulse left as it was)
-		"heave_px": 2.31, "drift_px": 1.26, "tilt_deg": 1.26, "grow": 0.0028,   # -30% 2026-12-02
+	"ship": {
+		"heave_px": 2.31, "drift_px": 1.26, "tilt_deg": 1.26, "grow": 0.0028,
 		"period": Vector2(6.43, 9.29),   # 30% slower
 	},
-	"liner": {    # SS Anne (x2 then x2 again 2026-12-02): slow, mostly up and down
-		"heave_px": 1.68, "drift_px": 0.224, "tilt_deg": 0.0, "grow": 0.0,   # -30% 2026-12-02
+	"liner": {
+		"heave_px": 1.68, "drift_px": 0.224, "tilt_deg": 0.0, "grow": 0.0,
 		"period": Vector2(12.86, 15.71),   # 30% slower
 	},
 }
@@ -73,11 +50,9 @@ const STYLES := {
 ## else ride (Fishing_Minigame does for its rod, bobber and fish).
 const RIDER_GROUP := "boat_riders"
 const RIDER_GROUPS := ["player", "pokemon", "npcs", "opponents", RIDER_GROUP]
-## TWEAKABLE -- seconds to ease onto / off a moving deck (no jump when stepping aboard).
 const RIDE_EASE := 0.4
 ## Must match World_Time_Grade.gdshader's boat_wave_share default.
 const WAVE_SHARE := 0.5
-## ISSUE #566: must match World_Time_Grade.gdshader's boat_gain default (+10% rock, all day; rises with the waves).
 const BOAT_GAIN := 1.1
 
 const TILE := 16
@@ -93,13 +68,10 @@ var _t := 0.0
 var _boats: Array = []
 ## instance id -> {node, boat (index or -1), mix, mat, swapped: {CanvasItem: Material}}
 var _riders := {}
-## ISSUE #568: PointLight2Ds sitting on a boat ride it: [light, its still global position, boat params].
 var _boat_lights: Array = []
 
 
-## Finds every boat under `map_root`, sets it bobbing and starts watching for riders. Call before
-## the time-of-day grade walks the tree (the boats get their materials here, and the grade skips
-## nodes that already have one).
+## Finds every boat under `map_root`, sets it bobbing and starts watching for riders.
 static func setup(map_root: Node) -> void:
 	var bob := new()
 	bob.name = "WorldBoatBob"
@@ -119,7 +91,7 @@ static func setup(map_root: Node) -> void:
 
 
 ## How far the boat under `node` is moving `point` (global) right now -- zero unless `node` is
-## riding a deck. For drawing things that join a rider to a non-rider (the fishing line).
+## riding a deck.
 static func offset_at(node: Node, point: Vector2) -> Vector2:
 	if _active == null or not is_instance_valid(_active) or node == null:
 		return Vector2.ZERO
@@ -138,7 +110,6 @@ func _exit_tree() -> void:
 		_active = null
 		# The decoded sheets (the whole map tile sheet among them) were only for this map's
 		# deck tests; holding them (and their textures) across maps just kept the memory.
-		# Refilled lazily by _image_of if another map needs them.
 		_images.clear()
 	for id in _riders.keys():
 		_restore(_riders[id])
@@ -148,10 +119,6 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	RenderingServer.global_shader_parameter_set("boat_time", _t)
-	# ISSUE #568: lamps on a boat bob with it.
-	# ISSUE #598: a freed lamp (rotating boats are swapped on load) must be tested BEFORE it goes into
-	# a typed variable -- assigning a freed instance to `var light: PointLight2D` is itself the
-	# "previously freed instance" error. Dead entries are dropped.
 	var i := _boat_lights.size() - 1
 	while i >= 0:
 		var bl: Array = _boat_lights[i]
@@ -272,9 +239,7 @@ func _build_tile_boat(group: Array) -> void:
 			# lookups read atlas UVs that the baked picture does not have).
 			mat = _boat_material(TimeOfDayGrade._shared_world_material(), params)
 		# The tiles move into a layer that is never SEEN: it keeps their collision and is the
-		# deck for the rider test. What is seen is ONE picture of them (see _bake_tiles), drawn
-		# exactly like the SS Anne / Bakushin ship -- a single quad, so the whole boat moves as
-		# one piece instead of every tile being moved and smoothed on its own.
+		# deck for the rider test.
 		var boat := TileMapLayer.new()
 		boat.name = "BoatTiles"
 		boat.tile_set = layer.tile_set
@@ -288,9 +253,8 @@ func _build_tile_boat(group: Array) -> void:
 		layer.add_child(boat)
 		var pic := _bake_tiles(boat)
 		if pic != null:
-			# ISSUE #569: the sheet's window lights (_Open_Lights / _Closed_Lights) are baked into a matching picture
-			# and drawn by this layer's copy of the boat material - over the hull, and bobbing with it. (The bake used
-			# the plain world material, so the lights overlay the tile sheet's own material drew was lost.)
+			# (The bake used the plain world material, so the lights overlay the tile sheet's own material drew was
+			# lost.)
 			var lit := _bake_tiles(boat, true)
 			if lit != null:
 				var lmat := mat.duplicate() as ShaderMaterial
@@ -310,10 +274,8 @@ func _build_tile_boat(group: Array) -> void:
 	_boats.append({"params": params, "decks": decks, "bounds": bounds})
 
 
-## One picture of every tile on `layer`, as a Sprite2D to add beside it (same parent layer, so
-## it keeps that layer's scale and z). A transparent texel of padding all round lets the
-## soft-edged drawing fade the outline, like the image ships' own margins.
-## ISSUE #569: `lights` = bake from each sheet's lights sheet instead (same layout); null when no sheet has one.
+## One picture of every tile on `layer`, as a Sprite2D to add beside it (same parent layer, so it keeps that
+## layer's scale and z).
 static func _bake_tiles(layer: TileMapLayer, lights: bool = false) -> Sprite2D:
 	var used := layer.get_used_rect()
 	if used.size == Vector2i.ZERO:
@@ -396,13 +358,13 @@ static func _boat_material(base: ShaderMaterial, params: Dictionary) -> ShaderMa
 
 
 ## GDScript twin of the shader's boat motion (World_Time_Grade vertex()): how far `p` (global)
-## is moved right now. Keep the two in step.
+## is moved right now.
 func _displacement(params: Dictionary, p: Vector2) -> Vector2:
 	var amp: Vector4 = params["amp"]
 	var beat: Vector4 = params["beat"]
 	var tb: Vector2 = params["tilt"]
 	var pivot: Vector2 = params["pivot"]
-	var k := BOAT_GAIN * (1.0 + WAVE_SHARE * (TimeOfDayGrade.wave_now - 1.0))   # ISSUE #566
+	var k := BOAT_GAIN * (1.0 + WAVE_SHARE * (TimeOfDayGrade.wave_now - 1.0))
 	var ph := _t * beat.x + beat.y
 	var heave := 0.8 * sin(ph) + 0.2 * sin(ph * 0.47 + beat.w * 2.3)
 	var drift := sin(_t * beat.z + beat.w)
@@ -540,7 +502,6 @@ func _image_opaque(item: CanvasItem, p: Vector2) -> bool:
 	return img.get_pixel(x, y).a > 0.5
 
 
-## ISSUE #569: the lights sheet beside a tile sheet ("X_Open_Lights.png", or "_Closed_Lights.png" at Bedtime), as an Image.
 static func _lights_image_for(tex: Texture2D) -> Image:
 	var base := tex.resource_path.get_basename()
 	var path := base + TimeOfDayGrade._lights_suffix
@@ -551,7 +512,6 @@ static func _lights_image_for(tex: Texture2D) -> Image:
 	return _image_of(load(path) as Texture2D)
 
 
-## ISSUE #568: every PointLight2D standing on a boat (inside its area) rides that boat from now on.
 func _attach_lights(map_root: Node) -> void:
 	for node in map_root.find_children("*", "PointLight2D", true, false):
 		var light := node as PointLight2D

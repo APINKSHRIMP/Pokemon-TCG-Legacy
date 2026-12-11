@@ -4,10 +4,7 @@ shader_type canvas_item;
 // MATCH ZOOM BLUR (LIVE) — the same blur over the live screen underneath
 // ============================================================
 // Twin of Match_Zoom_Blur.gdshader that reads the LIVE screen under it instead of
-// the frozen screenshot. The way back to the overworld uses it: the real map (new
-// time-of-day colours and all) blurred and zoomed exactly like the screenshot, so
-// the old picture can cross-fade into it while both come back into focus together.
-// Keep the two shaders numerically identical apart from where they sample.
+// the frozen screenshot.
 //
 //   progress 0.0  the overworld exactly as it is
 //   progress 1.0  zoomed in on the player, soft, darkened: the match backdrop

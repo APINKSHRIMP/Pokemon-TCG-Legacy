@@ -4,37 +4,20 @@ extends Node
 # TOUCH GESTURES - play by finger (a phone streaming the game, or a touch screen)
 # ============================================================
 # Made by InputDevice at startup and kept as the LAST child of the tree root, so its
-# _input sees every event before any scene does. Godot turns the first finger into the
-# mouse by itself (emulate_mouse_from_touch), so taps are clicks and drags are drags
-# already - this adds the two things a finger cannot do with a mouse's buttons:
+# _input sees every event before any scene does.
 #
-#   LONG PRESS = PREVIEW (on the open overworld map: the MENU - the touch Escape). Hold a finger (or the left button) still on something for
-#     LONG_PRESS_TIME: it is enlarged exactly as holding Shift does (a virtual Shift is
-#     held down, so every screen's existing preview opens - match cards, the deck
-#     builder, coins, sleeves, costumes, the field guide). Lift the finger to close it.
-#     That release never counts as a click: Hand_Drag forgets the press and the release
-#     is moved off-screen, so buttons and cards under the finger do not fire.
+# LONG PRESS = PREVIEW (on the open overworld map: the MENU - the touch Escape). That release never counts as a click: Hand_Drag forgets the
+# press and the release is moved off-screen, so buttons and cards under the finger do not fire.
 #
-#   TWO-FINGER TAP = CANCEL / BACK. A second finger down and both up quickly without
-#     sliding sends Escape - the same as the back key everywhere (in a match with nothing
-#     to back out of, that opens the pause menu). Needs real touch: a streaming app that
-#     passes touches through (Moonlight ZWM does), or a touch screen.
+# TWO-FINGER TAP = CANCEL / BACK.
 #
 # Escape and Shift are "mouse companion" keys (UIInput), so neither flips the game into
 # keyboard mode and no cursor rings appear.
 #
-# ISSUE #607 (touch - full feature set), on top of the above:
-#   HOLD = SPACE on the open map at a fishing spot or while crouched: a long press holds a virtual Space
-#     until the finger lifts. Fishing: the bait cards open as with a held Space, SLIDE left / right picks a
-#     bait, slide DOWN puts the cards away, lift = cast. Crouched: the net comes up, lift = swing.
-#   CROUCH button (bottom-left of the open map, touch only) toggles a held Ctrl.
-#   DOUBLE TAP in a match = Alt+click (the Active / Bench viewer, the large hand).
-#   PINCH = the mouse wheel at the fingers' midpoint (world map + overworld camera zoom).
-#   The fishing minigame reads the finger itself (Fishing_Minigame._touch_input), and the match shows an
-#   Undo button on "You played X!" (Main_Match _sync_touch_undo).
+# Fishing: the bait cards open as with a held Space, SLIDE left / right picks a bait, slide DOWN puts the
+# cards away, lift = cast.
 # ============================================================
 
-# -- TWEAKABLE ------------------------------------------------
 const LONG_PRESS_TIME := 0.45      # seconds held still before the preview opens
 const LONG_PRESS_MOVE := 14.0      # px the finger may drift and still count as "still"
 const TWO_FINGER_TIME := 0.35      # seconds from second finger down to both up
@@ -51,14 +34,13 @@ var _two_cancelled := false
 var _two_fired := false            # the tap went through: swallow the first finger's release
 var _first_down_ms: int = 0        # when the gesture's first finger landed
 
-# -- ISSUE #607 -------------------------------------------------
-const DOUBLE_TAP_TIME := 0.30      # TWEAKABLE: seconds between two taps for a double tap (= Alt+click in a match)
-const DOUBLE_TAP_MOVE := 40.0      # TWEAKABLE: px the second tap may land from the first
-const BAIT_SLIDE_STEP := 70.0      # TWEAKABLE: finger px per bait card while holding at a fishing spot
-const BAIT_CANCEL_SLIDE := 140.0   # TWEAKABLE: finger px slid DOWN that puts the bait cards away
-const PINCH_STEP := 1.12           # TWEAKABLE: finger spread ratio per mouse-wheel notch
-const CROUCH_BTN_SIZE := Vector2(150.0, 64.0)   # TWEAKABLE
-const CROUCH_BTN_MARGIN := 24.0                 # TWEAKABLE: px from the bottom-left corner
+const DOUBLE_TAP_TIME := 0.30
+const DOUBLE_TAP_MOVE := 40.0
+const BAIT_SLIDE_STEP := 70.0
+const BAIT_CANCEL_SLIDE := 140.0
+const PINCH_STEP := 1.12
+const CROUCH_BTN_SIZE := Vector2(150.0, 64.0)
+const CROUCH_BTN_MARGIN := 24.0
 
 var _hold_space := false           # a long press is holding a virtual Space (fishing / bug net)
 var _hold_slide := Vector2.ZERO
@@ -88,7 +70,6 @@ func _process(_delta: float) -> void:
 		if _hold_space:
 			_end_space_hold()
 		if _long_fired:
-			print("TOUCH: release missed - closing the preview")
 			_send_key(KEY_SHIFT, false)
 			_long_fired = false
 		_press_ms = -1
@@ -98,9 +79,8 @@ func _process(_delta: float) -> void:
 		_fire_long_press()
 
 
-## _input runs last-child-first: stay at the end of the root so this sees events before
-## any scene. The match transition overlay also wants to be last while it runs (it swallows
-## everything anyway), so it is left there.
+## _input runs last-child-first: stay at the end of the root so this sees events before any
+## scene.
 func _stay_last() -> void:
 	var root := get_parent()
 	if root == null:
@@ -136,7 +116,6 @@ func _input(event: InputEvent) -> void:
 				var hd = _hand_drag()
 				if hd != null:
 					hd.cancel_press()
-				print("TOUCH: drag -> scroll ", _scroll_box.name)
 		if _scrolling and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			_scroll_by(mm.relative)
 		return
@@ -156,9 +135,7 @@ func _input(event: InputEvent) -> void:
 		_scrolling = false
 		_scroll_box = _scroll_box_under(mb.position)
 		return
-	# Left release. Godot sends the first finger's mouse release BEFORE its touch release, so a
-	# two-finger gesture still in progress (_two_ms set) must swallow it too, or the tap lands as
-	# a click under the first finger. A drag that scrolled is not a click either.
+	# Left release.
 	if _alt_release:
 		mb.alt_pressed = true
 		_alt_release = false
@@ -177,10 +154,7 @@ func _input(event: InputEvent) -> void:
 		_forget_click(mb)
 
 
-## MOUSE POINTER ON TOUCH. A finger has no pointer, so the arrow left sitting where the last
-## tap landed is just clutter on a phone stream. A real touch (InputEventScreenTouch) hides the
-## pointer; the real mouse moving shows it again. Godot's own touch-made mouse events carry
-## DEVICE_ID_EMULATION, so they never count as "the mouse moved".
+## MOUSE POINTER ON TOUCH.
 func _track_pointer_visibility(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if (event as InputEventScreenTouch).pressed:
@@ -218,33 +192,20 @@ func _on_touch(t: InputEventScreenTouch) -> void:
 		var quick: bool = Time.get_ticks_msec() - _two_ms <= int(TWO_FINGER_TIME * 1000.0)
 		if quick and not _two_cancelled:
 			_two_fired = true
-			# 2026-12-09: first finger on a right-clickable tile (UIKit.mark_touch_secondary - the
-			# deck builder's cards / energy icons / viewer rows) = a right click there, else back.
 			var tile: Control = UIKit.touch_secondary_tile
 			if tile != null and is_instance_valid(tile) and tile.is_visible_in_tree() \
 					and UIKit.touch_secondary_ms >= _first_down_ms:
-				print("TOUCH: two-finger tap -> right click on ", tile.name)
 				UIKit.touch_secondary_tile = null
 				_send_secondary.call_deferred(tile)
 			else:
-				print("TOUCH: two-finger tap -> back")
 				# Deferred: the first finger's mouse release is still on its way and the match
 				# ignores Escape mid-click - send it once that release has gone through.
 				_send_back.call_deferred()
 		_two_ms = -1
 
 
-## PRESS AND DRAG = SCROLL (finger or mouse). A press inside a scrolling list or grid that
-## slides past LONG_PRESS_MOVE drags it - up / down and left / right - the content following
-## the finger like a phone. The release is swallowed, so a scroll never presses the card or
-## button it started on. Holding still is still the long-press preview; tapping still clicks.
-## Not started on sliders or text boxes (they drag / select themselves).
-## 2026-12-09 (user, iPad): this used to stand down on a real touchscreen and leave it to Godot's
-## own touch drag-scroll - but that only works on the gaps between items (a Button or card tile
-## swallows the drag), so lists could not be scrolled at all. Now this does it everywhere, and on
-## a touchscreen Godot's own drag-scroll is switched off (_disable_native_touch_scroll) so a drag
-## over a gap does not scroll twice. Mouse / Moonlight play is unchanged.
-const SCROLL_SPEED := 1.0          # TWEAKABLE: content px moved per finger px
+## PRESS AND DRAG = SCROLL (finger or mouse).
+const SCROLL_SPEED := 1.0
 const NATIVE_SCROLL_OFF := 1000000  # scroll_deadzone that Godot's own touch drag never passes
 
 
@@ -265,7 +226,7 @@ var _scroll_rest := Vector2.ZERO   # sub-pixel remainder (scroll values are whol
 
 ## The ScrollContainer a press here would drag, or null: the nearest one round the control
 ## under the pointer, else the last-drawn visible one that holds the point (popups are added
-## after the screen under them, so last = top-most). It must have something to scroll.
+## after the screen under them, so last = top-most).
 func _scroll_box_under(at: Vector2) -> ScrollContainer:
 	# A finger's tap arrives with no motion before it, so the hovered control can still be the
 	# one under the LAST tap - only trust it when it is really under this press.
@@ -312,38 +273,31 @@ func _scroll_by(finger_move: Vector2) -> void:
 
 
 func _fire_long_press() -> void:
-	# The match intro (or the way back) owns the screen: this hold is not a gesture. Disarm
-	# rather than wait - waiting is how a press from tapping "Yes" fired once the intro ended.
+	# The match intro (or the way back) owns the screen: this hold is not a gesture.
 	if MatchTransition.is_active() or MatchTransition.is_returning():
 		_press_ms = -1
 		return
-	# ISSUE #607: the fishing minigame reads the finger itself - no preview / menu over it.
 	if not get_tree().get_nodes_in_group("fishing_minigame").is_empty():
 		_press_ms = -1
 		return
 	# On the open overworld map (player free to walk) a still hold OPENS THE MENU - the touch
-	# stand-in for Escape. (A preview means nothing there, and its virtual Shift would make the
-	# player run.) The lift that follows is swallowed, so it cannot tap a menu tile.
+	# stand-in for Escape.
 	var pl = MapManager.get("_player")
 	if pl != null and is_instance_valid(pl) and pl.is_inside_tree() and pl.get("can_move") == true \
 			and not MapManager.overworld_paused:
-		# ISSUE #607: at a fishing spot, or crouched, the hold is a held SPACE (bait cards / bug net).
 		if _wants_space_hold(pl):
 			_press_ms = -1
 			_long_menu = true   # the lift is not a tap
 			_hold_space = true
 			_hold_slide = Vector2.ZERO
-			print("ISSUE #607 FIX ACTIVE: long press -> held Space (", "net" if UIInput.is_sneak_held() else "fishing", ")")
 			_send_key(KEY_SPACE, true)
 			return
 		_press_ms = -1
 		_long_menu = true
-		print("TOUCH: long press on the map -> menu")
 		_send_key(KEY_ESCAPE, true)
 		_send_key(KEY_ESCAPE, false)
 		return
 	_long_fired = true
-	print("TOUCH: long press -> preview")
 	# The press may have started a pick-up / drag in the match: it is a preview now.
 	var hd = _hand_drag()
 	if hd != null:
@@ -375,12 +329,11 @@ func _send_key(key: int, down: bool) -> void:
 	e.keycode = key
 	e.physical_keycode = key
 	e.pressed = down
-	e.device = UIInput.TOUCH_KEY_DEVICE   # ISSUE #607: InputDevice keeps treating this as touch
+	e.device = UIInput.TOUCH_KEY_DEVICE
 	Input.parse_input_event(e)
 
 
 # ============================================================
-# ISSUE #607 - TOUCH: FULL FEATURE SET
 # ============================================================
 
 ## A long press on the open map holds Space here: crouched (the bug net) or standing in fishing water.
@@ -416,7 +369,6 @@ func _slide_bait(rel: Vector2) -> void:
 		_tap_key(KEY_LEFT)
 	if _hold_slide.y >= BAIT_CANCEL_SLIDE:
 		_hold_slide = Vector2.ZERO
-		print("ISSUE #607 FIX ACTIVE: slid down - bait cards put away")
 		_tap_key(KEY_ESCAPE)
 
 
@@ -437,7 +389,6 @@ func _double_tap_alt(mb: InputEventMouseButton) -> void:
 		mb.alt_pressed = true
 		_alt_release = true
 		_last_tap_ms = -100000
-		print("ISSUE #607 FIX ACTIVE: double tap -> Alt+click")
 		return
 	_last_tap_ms = now
 	_last_tap_at = mb.position
@@ -461,7 +412,6 @@ func _pinch() -> void:
 	if ratio >= PINCH_STEP or ratio <= 1.0 / PINCH_STEP:
 		var btn := MOUSE_BUTTON_WHEEL_UP if ratio > 1.0 else MOUSE_BUTTON_WHEEL_DOWN
 		_pinch_last = dist
-		print("ISSUE #607 FIX ACTIVE: pinch -> ", "zoom in" if ratio > 1.0 else "zoom out")
 		for down in [true, false]:
 			var w := InputEventMouseButton.new()
 			w.button_index = btn
@@ -472,7 +422,7 @@ func _pinch() -> void:
 			Input.parse_input_event(w)
 
 
-## The CROUCH toggle: bottom-left of the open map on a touch screen. On = Ctrl held.
+## The CROUCH toggle: bottom-left of the open map on a touch screen.
 func _sync_crouch_hud() -> void:
 	var pl = MapManager.get("_player")
 	var on_map: bool = pl != null and is_instance_valid(pl) and pl.is_inside_tree()
@@ -504,7 +454,6 @@ func _set_crouch(on: bool) -> void:
 	if on == _crouch_on:
 		return
 	_crouch_on = on
-	print("ISSUE #607 FIX ACTIVE: touch crouch ", "on" if on else "off")
 	_send_key(KEY_CTRL, on)
 
 

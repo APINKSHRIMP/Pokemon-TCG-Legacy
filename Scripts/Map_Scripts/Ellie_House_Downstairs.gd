@@ -1,7 +1,6 @@
 extends BaseMapScene
 
-## Downstairs in Ellie's house. The cast lives in
-## NPC_and_Opponent_Data/Characters/Ellie_House_Downstairs.json.
+## Downstairs in Ellie's house.
 
 const SCENE_PATH = "res://Scenes/Map_Scenes/Ellie_House_Downstairs.tscn"
 
@@ -14,9 +13,7 @@ func _scene_setup():
 	_apply_moved_in_state()
 
 # The scene (copied from the player's house) still holds the old "Moving In" layer and
-# its box collisions; only the furnished "Post Move In" set is ever shown. The unused
-# collision set is REMOVED (hiding a StaticBody2D doesn't stop it colliding).
-# SceneCache re-instantiates the scene fresh on every visit, so queue_free() is safe.
+# its box collisions; only the furnished "Post Move In" set is ever shown.
 func _apply_moved_in_state() -> void:
 	var moving_in_layer := $DOWNSTAIRS.get_node_or_null("Moving In")
 	if moving_in_layer != null:

@@ -2,9 +2,7 @@ class_name AssetPickerOverlay
 extends CanvasLayer
 
 ## Full-screen grid picker for one asset kind -- overworld sprite, coin, sleeve or
-## costume. Debug tooling: the character editor uses it for every "pick an asset"
-## field, so choosing a sprite or a coin is looking at the art rather than typing a
-## filename and finding out later that it does not exist.
+## costume.
 ##
 ## The three menu pickers (Coin_Case_Script, Sleeves_Scene_Script, Costume_Script)
 ## each build their own grid bound to a menu .tscn and cannot be dropped into a map
@@ -28,9 +26,7 @@ const SLEEVE_DIR   := "res://Image_Assets/Sleeves/small/"
 const COSTUME_DIR  := "res://Image_Assets/Character_Sprites/In_Battle_Sprites/"
 const PORTRAIT_DIR := "res://Image_Assets/Character_Sprites/In_Battle_Sprites/"
 
-# Grid geometry per kind. The usable width is 1826px (1920 less a 40px margin each
-# side, less the scrollbar), so columns * cell + (columns - 1) * separation has to
-# land under that or the last column is clipped.
+# Grid geometry per kind.
 const CELL_SIZE_SPRITE  := Vector2(96, 96)
 const CELL_SIZE_COIN    := Vector2(104, 104)
 const CELL_SIZE_SLEEVE  := Vector2(150, 210)
@@ -43,9 +39,7 @@ const COLUMNS_COSTUME := 16
 
 const SEPARATION := 8
 
-## Cells built per frame. One-at-a-time is what makes the sleeve menu take ten
-## seconds; a batch keeps 600 items under a second while still yielding often
-## enough that the frame never locks up.
+## Cells built per frame.
 const BUILD_BATCH := 24
 
 const FONT_SIZE := 22
@@ -57,15 +51,14 @@ const FOOTER_H := 84
 
 var _kind: int = Kind.SPRITE
 var _selected_value: String = ""
-## value -> true. Rendered as a dark unclickable silhouette.
+## value -> true.
 var _unavailable: Dictionary = {}
 ## Only meaningful for Kind.SPRITE: flags sprites with no in-battle portrait.
 var _warn_missing_portrait: bool = false
 ## When non-empty, the grid offers exactly these values instead of the whole folder
 ## (the Pokémon spawn editor's ADD FROM TEMPLATE).
 var _only_values: Array = []
-## value -> "where it is used" text. Unlike `_unavailable` these stay choosable; they
-## are only dimmed and badged so it is obvious what has already been handed out.
+## value -> "where it is used" text.
 var _marked: Dictionary = {}
 
 var _grid: GridContainer = null
@@ -85,10 +78,7 @@ static var _sprite_frame_cache: Dictionary = {}
 # ============================================================
 
 ## `unavailable` maps value -> true for anything that must be visible but not
-## choosable. `current` is preselected and is always choosable even when it appears
-## in `unavailable`, so re-opening the picker on an existing character does not grey
-## out that character's own coin. `marked` maps value -> a short "used by" note for
-## anything already given out somewhere that should still be choosable (sleeves).
+## choosable.
 func setup(kind: int, current: String = "", unavailable: Dictionary = {},
 		warn_missing_portrait: bool = false, only_values: Array = [],
 		marked: Dictionary = {}) -> void:
@@ -264,7 +254,7 @@ func _values() -> Array:
 	return out
 
 
-## Texture for one value. Sleeves are a mix of .jpg and .png, so both are tried.
+## Texture for one value.
 func _texture_for(value: String) -> Texture2D:
 	if _kind == Kind.SPRITE:
 		return sprite_frame(value)
@@ -281,9 +271,7 @@ func _texture_for(value: String) -> Texture2D:
 ##
 ## DynamicMessageBox.sprite_icon() trims to the opaque pixels, which is right for a
 ## chip sitting inline with text but wrong here: in a uniform grid the trim makes
-## every character a different size and none of them share a ground line. It also
-## costs 4096 get_pixel() calls per sprite, which across 431 sprites is a visible
-## stall on the first open.
+## every character a different size and none of them share a ground line.
 static func sprite_frame(sprite_name: String) -> Texture2D:
 	if _sprite_frame_cache.has(sprite_name):
 		return _sprite_frame_cache[sprite_name]
@@ -320,9 +308,7 @@ static func pokemon_frame(species: String) -> Texture2D:
 	return atlas
 
 
-## True when this overworld sprite has a matching in-battle portrait. An opponent
-## needs both -- Match_Start_Intro_Script builds the portrait path from the same
-## string, lower-cased -- and there are 431 overworld sprites against 221 portraits.
+## True when this overworld sprite has a matching in-battle portrait.
 static func has_battle_portrait(sprite_name: String) -> bool:
 	for ext in [".png", ".jpg"]:
 		var portrait: String = PORTRAIT_DIR + sprite_name.to_lower() + ext
@@ -355,8 +341,6 @@ func _populate() -> void:
 func _add_cell(value: String, cell: Vector2) -> void:
 	var wrapper := Control.new()
 	wrapper.custom_minimum_size = cell
-	# ISSUE #146 shape: without SIZE_EXPAND a GridContainer sizes each column to its
-	# widest child's MINIMUM width and leaves the leftover width unused on the right.
 	wrapper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	wrapper.clip_contents = true
 	wrapper.set_meta("value", value)
@@ -474,7 +458,7 @@ func _on_filter_changed(text: String) -> void:
 		if child is Control:
 			child.visible = needle == "" or str(child.get_meta("value", "")).to_lower().contains(needle)
 	# The outline rides on its cell, so a hidden cell hides it too -- nothing to
-	# reposition. Only the count needs refreshing.
+	# reposition.
 	_refresh_status(_grid.get_child_count())
 
 
@@ -486,8 +470,7 @@ func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.is_echo()):
 		return
 	# The picker sits above the character editor and the placement tool, both of
-	# which take keys in _input(). Escape and Enter are consumed here so they cannot
-	# also close the form behind, or save the map file.
+	# which take keys in _input().
 	match event.keycode:
 		KEY_ESCAPE:
 			_cancel()
@@ -495,8 +478,7 @@ func _input(event: InputEvent) -> void:
 			_confirm()
 		_:
 			# Anything else is typing: send it to the filter box so you can start
-			# searching without clicking into the field first. Not consumed, so the
-			# keystroke that moved focus still registers as a character.
+			# searching without clicking into the field first.
 			if not _filter_edit.has_focus():
 				_filter_edit.grab_focus()
 			return

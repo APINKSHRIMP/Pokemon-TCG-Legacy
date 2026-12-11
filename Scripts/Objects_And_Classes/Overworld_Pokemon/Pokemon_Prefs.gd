@@ -1,21 +1,16 @@
 class_name PokemonPrefs
 extends RefCounted
 
-## WHAT EACH POKÉMON LIKES (2026-11-24): one food and one bed per Pokémon, read from
-## NPC_and_Opponent_Data/Pokemon/Pokemon_Food_And_Beds.csv (the user fills it in; Excel is fine).
-## Many Pokémon can share a food or a bed -- Rattata and Pikachu both like Rat Cheese, but
-## Rattata sleeps on a Hay Bale and Pikachu on the Glowing Crystal Rock.
+## Many Pokémon can share a food or a bed -- Rattata and Pikachu both like Rat Cheese, but Rattata
+## sleeps on a Hay Bale and Pikachu on the Glowing Crystal Rock.
 ##
 ## Columns used (found by header name, any order): "Pokemon" (display name, so a variant sheet
 ## -- 025_Pikachu_Female -- shares the row; a REGIONAL form has its own, see _row), "Food", "Bed", "Evolution",
-## "Belly" + "Depletion" (BELLY, 2026-12-01: belly size 20-1000 and how much of it empties
 ## per in-game hour; blank Belly = never hungry - PokemonCare), "Sleeps" (the ONE time
 ## slot it sleeps in: Morning / Afternoon / Evening / Night, blank = Night - PokemonCare;
-## Night includes after midnight), "Follower Rate" and "Eat And Run" (BUG NET, 2026-11-29:
 ## percent chances, "35" or "35%" - see FollowingPokemon.net_follow_roll). Other columns
 ## are notes for the user. Names are matched ignoring case, and a bed may be written as its
 ## name ("Hay Bale") or its sprite file name ("Haybale", "Swirl_Doormat").
-##   * Food is a FOOD RULE over Food_Categories.csv (2026-12-01, see FOOD GROUPS below);
 ##     "Bait" (fish) and "Seed" (hopping birds) columns name one extra item each.
 ##   * Food blank -> no food attracts it (only the debug SUPER FOOD).
 ##   * Bed blank, or a name Pokemon_Beds.json does not have -> Pokemon_Beds.json's default_bed.
@@ -91,10 +86,9 @@ static func _parse() -> Dictionary:
 	return out
 
 
-## REGIONAL FORMS (user 2026-12-01) are SEPARATE species: "037_Vulpix_Alolan" reads only its own
-## row "Vulpix (Alolan)" (food, bed, belly, sleep, evolution... - an Alolan Vulpix sleeps Cooled,
-## not Heated) and never the plain Vulpix row. Other forms (Female, Furfrou trims, Burmy cloaks,
-## Basculin stripes...) still share the plain row, except for Evolution (evolution_rule_of).
+## REGIONAL FORMS (user are SEPARATE species: "037_Vulpix_Alolan" reads only its own row "Vulpix
+## (Alolan)" (food, bed, belly, sleep, evolution... - an Alolan Vulpix sleeps Cooled, not Heated)
+## and never the plain Vulpix row.
 const REGIONAL_FORMS := ["Alolan", "Galarian", "Hisuian", "Paldean"]
 
 
@@ -120,37 +114,27 @@ static func _row(species_key: String) -> Dictionary:
 
 
 ## The CSV's Food cell as written: a FOOD RULE ("Meat + Cooked + Hot / Spicy"), "" for none.
-## Use likes_food() / liked_foods() to ask what it actually eats.
 static func food_of(species_key: String) -> String:
 	return str(_row(species_key).get("food", ""))
 
 
-## FISHING BAIT (2026-12-01): the one bait this species bites on ("" = not a fish). Each
-## family in a fishing spot's time slot has its own bait, so a bait aims at one family.
+## Each family in a fishing spot's time slot has its own bait, so a bait aims at one
+## family.
 static func bait_of(species_key: String) -> String:
 	return str(_row(species_key).get("bait", ""))
 
 
-## BIRD SEED (2026-12-01): the seed a hopping-bird line comes down for ("" = none).
 static func seed_of(species_key: String) -> String:
 	return str(_row(species_key).get("seed", ""))
 
 
 # ============================================================
-# FOOD GROUPS (2026-12-01)
 # ============================================================
 # Every food and its tags live in Food_Categories.csv (columns Name, Categories; tags
-# comma-separated). A Pokémon's Food cell is a RULE over names and tags:
-#   "/"  = OR      "Green / Vegetable"         anything green, or any vegetable
-#   "+"  = AND     "Meat + Cooked + Hot"       hot cooked meat only
-#   "!"  = NOT     "Fruit + !Sour"             fruit that isn't sour
-# A word matches a food when it is the food's NAME or one of its TAGS (ignoring case), so
-# "Dragon Fruit" is that one food, "Rock" every rock, and "Orange" the fruit plus every
-# orange-coloured food. A bait or seed name works as a word too.
+# comma-separated).
 
 const FOOD_CATEGORIES_PATH := "res://NPC_and_Opponent_Data/Pokemon/Food_Categories.csv"
-## Item names for bait and seeds. Their art is in Image_Assets/Food/Bait and /Seeds
-## (Pokemon_Foods.json "sprite" names the file).
+## Item names for bait and seeds.
 const FRESH_BAITS := ["Earthworm Bait", "Leech Bait", "Bug Bait"]
 const SEA_BAITS := ["Sardine Bait", "Shrimp Bait", "Squid Bait"]
 const SEEDS := ["Basic Seeds", "Spicy Seeds", "Salty Seeds", "Luscious Seeds"]
@@ -235,7 +219,7 @@ static func _parse_rule(rule: String) -> Array:
 	return any_of
 
 
-## Does `food_name` satisfy a food rule? (See FOOD GROUPS above.)
+## Does `food_name` satisfy a food rule?
 static func rule_matches(rule: String, food_name: String) -> bool:
 	var name := food_name.strip_edges().to_lower()
 	var tags := food_tags(food_name)
@@ -251,7 +235,7 @@ static func rule_matches(rule: String, food_name: String) -> bool:
 	return false
 
 
-## Does this species eat `food_name`? Its Food rule, its Bait or its Seed.
+## Does this species eat `food_name`?
 static func likes_food(species_key: String, food_name: String) -> bool:
 	var item := food_name.strip_edges()
 	if item == "":
@@ -261,18 +245,6 @@ static func likes_food(species_key: String, food_name: String) -> bool:
 			return true
 	var rule := food_of(species_key)
 	return rule != "" and rule_matches(rule, item)
-
-
-## Every eating food this species' Food rule accepts (bait and seed not included).
-static func liked_foods(species_key: String) -> Array:
-	var out: Array = []
-	var rule := food_of(species_key)
-	if rule == "":
-		return out
-	for food_name in category_foods():
-		if rule_matches(rule, food_name):
-			out.append(food_name)
-	return out
 
 
 ## The KIND of bed this species sleeps in: a key of Pokemon_Beds.json "beds", never "".
@@ -288,15 +260,14 @@ static func bed_of(species_key: String) -> String:
 	return PokemonHome.default_bed()
 
 
-## The CSV's Evolution cell for this species, as written ("" for none). PokemonEvolution reads it.
+## The CSV's Evolution cell for this species, as written ("" for none).
 static func evolution_of(species_key: String) -> String:
 	return str(_row(species_key).get("evolution", ""))
 
 
-## EVOLUTION RULES (2026-12-01): the Evolution cell is written on the EVOLVED species (the
-## user's choice: Eevee's split is spread over Vaporeon, Jolteon...). A regional / other form
-## ("038_Ninetales_Alolan") reads its OWN row, named the Field Guide way - "Ninetales (Alolan)",
-## "Lycanroc (Midnight)" - and never the plain species' row ("" when that row is missing).
+## A regional / other form ("038_Ninetales_Alolan") reads its OWN row, named the Field Guide way
+## - "Ninetales (Alolan)", "Lycanroc (Midnight)" - and never the plain species' row ("" when that
+## row is missing).
 static func evolution_rule_of(target_key: String) -> String:
 	var key := OverworldPokemonData.species_of(target_key)
 	if key.split("_").size() > 2:
@@ -304,8 +275,6 @@ static func evolution_rule_of(target_key: String) -> String:
 	return evolution_of(key)
 
 
-## BELLY (2026-12-01): the CSV's Belly cell - how big its belly is (20-1000). 0 = blank / not
-## a number = it never gets hungry (and can't be fed).
 static func belly_of(species_key: String) -> float:
 	var cell := str(_row(species_key).get("belly", ""))
 	return maxf(cell.to_float(), 0.0) if cell.is_valid_float() else 0.0
@@ -318,7 +287,7 @@ static func depletion_of(species_key: String) -> float:
 
 
 ## How much of a belly one of `food_name` fills: Food_Categories.csv "Belly Fill", or
-## "belly_fill" in Pokemon_Foods.json for bait and seeds. DEFAULT_BELLY_FILL if neither says.
+## "belly_fill" in Pokemon_Foods.json for bait and seeds.
 const DEFAULT_BELLY_FILL := 30
 const DEFAULT_QUALITY := 2
 
@@ -330,7 +299,7 @@ static func belly_fill(food_name: String) -> int:
 
 
 ## A food's Quality, 1-10 = the affection one feed of it gives (Food_Categories.csv "Quality",
-## or "quality" in Pokemon_Foods.json). PokemonCare.feed() adds it.
+## or "quality" in Pokemon_Foods.json).
 static func food_quality(food_name: String) -> int:
 	var q := int(_categories().get(food_name.strip_edges().to_lower(), {}).get("quality", -1))
 	if q < 0:
@@ -339,14 +308,13 @@ static func food_quality(food_name: String) -> int:
 
 
 ## BUG NET: the CSV's "Follower Rate" cell - the % chance a caught Pokémon that smells a
-## food it likes in your bag eats it. Blank / not a number = `fallback` (the food's own
-## chance from Pokemon_Foods.json).
+## food it likes in your bag eats it.
 static func follow_rate_of(species_key: String, fallback: float) -> float:
 	return _percent(str(_row(species_key).get("follow_rate", "")), fallback)
 
 
 ## BUG NET: the CSV's "Eat And Run" cell - the % chance that, having eaten the food, it
-## runs off anyway instead of following you. Blank = 0 (it never runs).
+## runs off anyway instead of following you.
 static func eat_and_run_of(species_key: String) -> float:
 	return _percent(str(_row(species_key).get("eat_and_run", "")), 0.0)
 

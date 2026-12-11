@@ -20,41 +20,37 @@ extends Node
 #              stadium detail's buttons
 #
 # Movement is GEOMETRIC: the next target is the nearest one in the pressed
-# direction, weighting sideways distance more than forward distance. No zone keeps
-# a hand-written neighbour list, so the board can change shape (any resolution,
-# more bench, a stadium appearing) without this file knowing.
+# direction, weighting sideways distance more than forward distance.
 #
 # ON A SELECTION SCREEN WHERE ONE CARD IS THE WHOLE ANSWER (the open hand, an
-# attach / evolve / switch target...) moving the cursor also SELECTS that card -
-# it pulses exactly as a click would, the action button says what will happen, and
-# A presses it. On a pick-several screen (discards, retreat cost, reorder) moving
-# only points, A toggles the card, and the confirm button is reached by moving
-# down to it.
+# attach / evolve / switch target...) moving the cursor also SELECTS that card - it
+# pulses exactly as a click would, the action button says what will happen, and A
+# presses it.
 #
 # When the player's turn starts the cursor lands on the hand; A opens it with the
-# first card picked. X / Tab jumps to the hand, Y / Q jumps to End Turn.
+# first card picked.
 #
 # The ring only shows while InputDevice says the player is on the keyboard or a
-# pad - a mouse player never sees it. Any key or pad press brings it back.
+# pad - a mouse player never sees it.
 # ============================================================
 
 var main: Node = null
 var hand_drag: Node = null
-var _last_skip_print: int = -1   # AUDIT 2026-11-17: the "skipped N card(s)" log line, once per change
+var _last_skip_print: int = -1
 
-## TWEAKABLE. Sideways distance counts this many times more than forward distance
-## when choosing the next target, so "right" prefers what is level with you.
+## Sideways distance counts this many times more than forward distance when
+## choosing the next target, so "right" prefers what is level with you.
 const SIDEWAYS_WEIGHT := 2.5
-## TWEAKABLE. An accept this soon after the board comes back (a message closing, an
-## animation ending) is ignored, so mashing Space through a run of messages cannot
-## press whatever the cursor happens to be on when the last one closes.
+## An accept this soon after the board comes back (a message closing, an animation
+## ending) is ignored, so mashing Space through a run of messages cannot press
+## whatever the cursor happens to be on when the last one closes.
 const ACCEPT_GRACE_MS := 300
 
 var _layer: CanvasLayer = null
 ## The focus frame (UIKit.add_focus_frame): ring + wash + caption.
 var _ring: Control = null
 
-## TWEAKABLE. The caption written over each whole zone while the cursor is on it.
+## The caption written over each whole zone while the cursor is on it.
 const ZONE_NAMES := {
 	"hand": "Your Hand", "opp_hand": "Opponent's Hand",
 	"active": "Your Active", "opp_active": "Opponent's Active",
@@ -77,7 +73,7 @@ var _active_since_msec := 0
 func _ready() -> void:
 	_layer = CanvasLayer.new()
 	# Over the board and the selection screen, under the pause menu (100) and the
-	# card zoom (150). Hand_Drag's layer is 96; the cursor sits just above it.
+	# card zoom (150).
 	_layer.layer = 97
 	add_child(_layer)
 	UITheme.theme_changed.connect(_drop_ring)
@@ -94,7 +90,6 @@ func _drop_ring() -> void:
 ## False whenever the board is not the player's to look at: a message, a coin
 ## flip, an animation, the opponent's turn, a preview, the log, the pause menu.
 func _active() -> bool:
-	# AUDIT 2026-11-17: the autotester's real-input mode drives the cursor exactly like a player.
 	if main == null or (GameState.autotest != null and not bool(GameState.autotest.get("real_input_now"))):
 		return false
 	if main.game_is_over:
@@ -103,7 +98,6 @@ func _active() -> bool:
 		return false
 	if main.animation_blocker.visible:
 		return false
-	# ISSUE #465: and for a moment after one, and through the turn-start draw.
 	if main.nav_input_settling():
 		return false
 	if main.is_zoomed or main.match_log_open:
@@ -197,19 +191,14 @@ func _selection_targets() -> Array:
 	for root in [main.large_selection_container, main.small_selection_container]:
 		if root != null and root.is_visible_in_tree():
 			_collect_cards(root, cards)
-	# 2026-11-05: only the cards the screen is OFFERING (main.shown_selection_pool) are
-	# cursor stops. On a target pick (attach / evolve / Potion...) the pool is the
-	# Pokémon; the Energies and tools drawn with them are decoration, and landing on one
-	# selected it as the target. Pools that really offer Energies (retreat cost, Energy
-	# Removal, Super Potion) still list them. If nothing on screen matches the pool
-	# (a screen redrawn from another array) the old list stands, so the cursor never strands.
+	# On a target pick (attach / evolve / Potion...) the pool is the Pokémon; the Energies and
+	# tools drawn with them are decoration, and landing on one selected it as the target.
 	var pool: Array = main.shown_selection_pool
 	var offered: Array = cards.filter(func(cd): return cd.card_ref in pool)
 	if not offered.is_empty():
-		# AUDIT 2026-11-17: printed once per change (it was every frame the cursor rebuilt its targets - ~20k lines a run).
 		var skipped: int = cards.size() - offered.size()
 		if skipped > 0 and skipped != _last_skip_print:
-			print("BOARD NAV: skipped ", skipped, " card(s) not in the selection pool")
+			pass
 		_last_skip_print = skipped
 		cards = offered
 	for cd in cards:
@@ -229,7 +218,7 @@ func _board_targets() -> Array:
 	fake_click.pressed = true
 	fake_click.set_meta("nav", true)   # array_container_clicked: the cursor, not a mouse click (no Alt needed)
 
-	# The hands. Your hand's rect is the cards themselves, not the whole bar.
+	# The hands.
 	if not main.player_hand.is_empty() and main.player_hand_container.is_visible_in_tree():
 		out.append({"key": "hand", "rect": _children_rect(main.player_hand_container),
 			"node": main.player_hand_container, "card": null, "activate": _open_hand})
@@ -310,8 +299,7 @@ func _collect_cards(node: Node, out: Array) -> void:
 		_collect_cards(child, out)
 
 
-## Visible buttons under `node`. `keep_disabled` keeps a dead action row that can
-## still explain itself (ISSUE #266's reason catcher) - A on it shows the reason.
+## Visible buttons under `node`.
 func _collect_buttons(node: Node, out: Array, keep_disabled: bool) -> void:
 	for child in node.get_children():
 		if child is BaseButton:
@@ -325,9 +313,7 @@ func _collect_buttons(node: Node, out: Array, keep_disabled: bool) -> void:
 
 # ── Geometry ─────────────────────────────────────────────────────────────────
 
-## Where a target really is on screen. A card is measured by its ART (the node can be
-## taller than the picture it draws) and through its transform, so the frame matches
-## the card exactly and grows and shrinks with its selection pulse.
+## Where a target really is on screen.
 func _rect_of(c: Control) -> Rect2:
 	if c is TextureRect and (c as TextureRect).texture != null:
 		return UIKit.drawn_texture_rect(c as TextureRect)
@@ -355,8 +341,6 @@ func _children_rect(c: Control) -> Rect2:
 	return r if any else _rect_of(c)
 
 
-## 2026-11-12 (user): the Bench and the Prizes are framed WHOLE - every slot, filled or
-## empty - so a bench of one Pokémon doesn't look like that one card is being picked.
 ## The bench always draws BENCH_SLOTS slots and the prizes a full block (taken ones as
 ## outlines), so the union of the slots is the whole zone.
 const WHOLE_ZONES := ["bench", "opp_bench", "prizes", "opp_prizes"]
@@ -482,7 +466,6 @@ func _current(mode: String, targets: Array) -> int:
 
 func _set_focus(targets: Array, i: int, arriving: bool) -> void:
 	_focus_key = targets[i]["key"]
-	# AUDIT 2026-11-17: a row inside a scrolling action panel (a long option pick) scrolls into view.
 	var fnode = targets[i]["node"]
 	if fnode is Control and is_instance_valid(fnode):
 		var sc: Node = (fnode as Control).get_parent()
@@ -565,7 +548,7 @@ func _open_hand() -> void:
 # ── Input ────────────────────────────────────────────────────────────────────
 
 ## Called from the match's _input, below the preview / log / pause / forfeit /
-## message-box branches. True when the event was the cursor's and is used up.
+## message-box branches.
 func handle_input(event: InputEvent) -> bool:
 	if not _active():
 		# Direction presses still belong to the board, not to Godot's GUI focus.
@@ -586,7 +569,6 @@ func handle_input(event: InputEvent) -> bool:
 			return true
 		var next := _step(targets, cur, dir)
 		if next >= 0:
-			# ISSUE #458: a cursor MOVE is the menus' soft blip (plus_select), not the high click.
 			SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 			_set_focus(targets, next, false)
 		_place_ring()
@@ -594,12 +576,7 @@ func handle_input(event: InputEvent) -> bool:
 	if UIInput.is_nav_event(event):
 		return true
 
-	# ISSUE #419: while the ring is hidden (the player was on the mouse) the cursor still sits on
-	# "Your Hand" from the start of the turn - Space / Enter pressed to get through a message then
-	# OPENED the hand as if it had been Alt-clicked. The first accept or jump only brings the ring
-	# back, the same as the first arrow press. Yes / No keeps its own Space = YES answer.
-	# 2026-11-05: V / pad R3 opens your Active's viewer, C the opponent's - straight away, with or
-	# without the cursor showing (it opens a screen, it does not move or press anything).
+	# The first accept or jump only brings the ring back, the same as the first arrow press.
 	if UIInput.is_view_active(event) or UIInput.is_view_opp_active(event):
 		if mode == "board":
 			var mon: card_object = main.player_active_pokemon if UIInput.is_view_active(event) \
@@ -608,8 +585,7 @@ func handle_input(event: InputEvent) -> bool:
 				main.show_pokemon_preview(mon)
 		return true
 
-	# AUDIT 2026-11-17: an optional option pick (yes / no) keeps the old yes / no rule - Space answers the
-	# first row (Yes) straight away. A forced pick shows the cursor first, so nothing is picked blind.
+	# A forced pick shows the cursor first, so nothing is picked blind.
 	var answers_at_once: bool = mode == "yes_no" \
 		or (mode == "copy_pick" and main.option_pick_active() and main.option_pick_back_index >= 0)
 	if not answers_at_once and not _ring_showing() \
@@ -689,8 +665,7 @@ func _on_accept(mode: String) -> bool:
 	return true
 
 
-## B / Escape / Backspace. Backs out of whatever is up; Escape with nothing to back
-## out of is left to the match (it opens the pause menu).
+## B / Escape / Backspace.
 func _on_cancel(event: InputEvent, mode: String) -> bool:
 	match mode:
 		"coins":
@@ -702,9 +677,7 @@ func _on_cancel(event: InputEvent, mode: String) -> bool:
 			main.hide_attack_buttons()
 			return true
 		"copy_pick":
-			# AUDIT 2026-11-17: an OPTIONAL option pick (a yes / no, "skip") - every back key gives its back answer.
 			if main.option_pick_active() and main.option_pick_back_index >= 0:
-				print("AUDIT 2026-11-17 FIX ACTIVE: back key answered option '", main.option_pick_labels[main.option_pick_back_index], "'")
 				main.special_attack_selected.emit(main.option_pick_back_index)
 				return true
 			# A copy / forced option has to be chosen: B / Backspace do nothing; Escape still opens the pause menu.
@@ -713,7 +686,6 @@ func _on_cancel(event: InputEvent, mode: String) -> bool:
 			return false   # the match's yes/no branch answers NO
 		"selection":
 			# Bench setup's cancel button is "Done" (it starts the game) - never on a KEYBOARD back key.
-			# ISSUE #472: pad B IS Done there (the user asked for it - B is "finished" on a controller).
 			if main.bench_setup_phase_active:
 				if event is InputEventJoypadButton and main.cancel_button.visible and not main.cancel_button.disabled:
 					main.cancel_button.pressed.emit()
@@ -747,8 +719,7 @@ func _place_ring() -> void:
 		_hide_ring()
 		return
 	var t: Dictionary = targets[cur]
-	# Grow and shrink whatever is framed, exactly like a selected hand card. The
-	# Actives have no node in the target (their rect is the card's), so pulse the card.
+	# Grow and shrink whatever is framed, exactly like a selected hand card.
 	var pulse_node = t["node"]
 	if pulse_node == null and t["card"] != null:
 		pulse_node = main.find_card_ui_for_object(t["card"])
@@ -772,15 +743,14 @@ func _hide_ring() -> void:
 
 # ── The pulse ────────────────────────────────────────────────────────────────
 # The same grow / shrink a selected card does (CardDisplay.set_selected): up to
-# PULSE_SCALE and back, PULSE_TIME each way, looping. TWEAKABLE.
+# PULSE_SCALE and back, PULSE_TIME each way, looping.
 const PULSE_SCALE := 1.03
 const PULSE_TIME := 0.5
 var _pulse_node: Control = null
 var _pulse_tween: Tween = null
 
 
-## Moves the pulse onto `node` (null stops it). A card that is already SELECTED
-## pulses itself, so it is left alone - two tweens on one scale would fight.
+## Moves the pulse onto `node` (null stops it).
 func _pulse(node) -> void:
 	if node != null and not (node is Control and is_instance_valid(node)):
 		node = null
@@ -843,8 +813,6 @@ func _process(_delta: float) -> void:
 		_active_since_msec = Time.get_ticks_msec()
 	_was_active = active_now
 
-	# ISSUE #463: under a held preview the cursor stays where it is (preview_step moves it), so the
-	# preview keeps following it even though the board itself is frozen.
 	if main.is_zoomed and InputDevice.using_nav():
 		return
 	if not InputDevice.using_nav() or not _active():
@@ -854,9 +822,8 @@ func _process(_delta: float) -> void:
 	_place_ring()
 
 
-## ISSUE #420: the cursor and a mouse-picked card never show together. A card clicked in the bar
-## is put down, and any hand card still pulsing "selected" on the open board (a pick the hand
-## redraw carried over) is cleared - only the cursor's own pulse is left.
+## A card clicked in the bar is put down, and any hand card still pulsing "selected" on the open
+## board (a pick the hand redraw carried over) is cleared - only the cursor's own pulse is left.
 func _drop_mouse_selection() -> void:
 	if hand_drag != null and hand_drag.bar_selected != null:
 		hand_drag.clear_bar_selection()
@@ -867,10 +834,9 @@ func _drop_mouse_selection() -> void:
 			(child as CardDisplay).set_selected(false)
 
 
-## ISSUE #463: arrows / d-pad / stick while a card preview is held (L1 / Shift). The cursor moves
-## exactly as it would without the preview (the match's _process then swaps the preview to the card
-## it lands on) - but nothing is SELECTED on the way: single-pick screens normally pick on move, and
-## a preview must never change the match under it. Skips the cards' own preview-blocking gates.
+## The cursor moves exactly as it would without the preview (the match's _process then swaps the
+## preview to the card it lands on) - but nothing is SELECTED on the way: single-pick screens
+## normally pick on move, and a preview must never change the match under it.
 var _preview_moved: bool = false
 
 func preview_step(dir: Vector2i) -> void:
@@ -902,8 +868,6 @@ func preview_step(dir: Vector2i) -> void:
 	_place_ring()
 
 
-## ISSUE #463: while a preview is up the cursor walks cards - a selection screen's own cards, else the
-## whole board (a coin call / yes-no / attack chooser offers buttons, which have nothing to preview).
 func _preview_mode() -> String:
 	return "selection" if _mode_now() == "selection" else "board"
 

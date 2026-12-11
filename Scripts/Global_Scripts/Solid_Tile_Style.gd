@@ -1,7 +1,6 @@
 @tool
 class_name SolidTileStyle
 extends StyleBox
-## 2026-12-09 (user): THE "SOLID TILE" SURFACE, replacing the glass panel everywhere.
 ##
 ## Taken literally from the Legacy UI Lab mockup's "Solid tile" panel style:
 ##
@@ -9,17 +8,13 @@ extends StyleBox
 ##   box-shadow: inset 0 -5px 0 rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.08);
 ##
 ## An opaque tile with the same chunky darker bottom edge the baked buttons have,
-## and a one-pixel lighter lip along the top. StyleBoxFlat has one border colour,
-## so it cannot do both insets - this draws three rounded rects instead, which is
-## exactly what the two inset shadows look like:
+## and a one-pixel lighter lip along the top.
 ##
 ##   1. the whole tile in the EDGE colour (fill with 28% black over it)
 ##   2. the tile minus the bottom edge in the LIP colour (fill with 8% white)
 ##   3. the tile minus edge and lip in the FILL
 ##
-## `outline` is optional and off by default. It exists for the places where a
-## border carried MEANING before the change (the match's usable-attack accent
-## ring), not as decoration.
+## `outline` is optional and off by default.
 ##
 ## Build one through UIKit.make_tile_style(); nothing else should set the fill.
 

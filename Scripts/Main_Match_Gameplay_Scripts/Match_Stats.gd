@@ -111,8 +111,7 @@ func note_flip(heads: bool) -> void:
 		flips_heads += 1
 
 
-## A Pokemon was just Knocked Out. `was_bench`: it was on the bench (a snipe). `turn`: the match's turn_number
-## (KOs in the same turn make a Double / Triple ... Knockout - counted in Pokemon, not Prize cards).
+## A Pokemon was just Knocked Out.
 func note_knockout(pokemon: Object, is_opponent: bool, was_bench: bool, turn: int) -> void:
 	if not is_opponent:
 		return

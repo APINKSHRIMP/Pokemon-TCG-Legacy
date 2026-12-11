@@ -1,34 +1,19 @@
 class_name PokemonEvolution
 extends Node2D
 
-## EVOLUTION (2026-11-24): your follower evolving, on the map, the way the handheld games do it.
 ##
-##   "What? Spike is evolving!"                      (its name pill, OK to go on)
-##   it flashes to white and a glow builds around it - the glow slowly breathes (grows and
-##     shrinks) and shifts from white to a pale blue and back as it does
-##   it flickers between its own white silhouette and the evolution's, faster and faster
-##   it settles as the evolution's silhouette, the glow swells and BURSTS like energy
-##     (blue pixels thrown outward from all around it, a white screen flash), the colour
-##     comes back
-##   "Congratulations! Your Spike evolved into Metapod!"   (the new species' cry)
+## "What?
 ##
-## WHEN: after a match you WIN, AFTER any medal earned with it (user rule: the medal first - it
-## takes the screen - then the evolution on the map). GameState.record_match_result asks
-## check_after_win(); a hit is held in _pending until the map loads (BaseMapScene._ready calls
-## run_pending, which waits for the battle-return fade and BaseMapScene.medals_waiting()). The
-## whole time it holds MapManager.hard_lock("evolution") - nothing can be pressed but the
-## lines' OK. A medal earned WHILE it plays waits for it (is_playing()).
+## GameState.record_match_result asks check_after_win(); a hit is held in _pending until the map
+## loads (BaseMapScene._ready calls run_pending, which waits for the battle-return fade and
+## BaseMapScene.medals_waiting()).
 ##
-## WHAT IT EVOLVES INTO: evolutions_of() reads Pokemon_Evolutions.json (made from the card
-## data's evolvesFrom plus everything the cards can't know - forms, babies, later generations). The RULES for when are the CSV's
-## Evolution column (PokemonPrefs.evolution_of) - NOT implemented yet: the user fills the
-## column in first. Until then only the DEL menu evolves anything ("Evolve follower now" /
-## "Evolve after the next win").
+## WHAT IT EVOLVES INTO: evolutions_of() reads Pokemon_Evolutions.json (made from the card data's evolvesFrom plus everything the
+## cards can't know - forms, babies, later generations).
 ##
 ## The data side is PokemonHome.evolve(): it gets a new ID for its new species everywhere
 ## (follower, home list, flags - nickname, shiny, affection and counts carry over).
 ##
-## SPEED (user 2026-11-24): every time below was halved from the first version - twice as quick.
 
 # ---- TWEAKABLES -------------------------------------------------------------
 ## The first line ("" = no line, straight into the animation). %s = its name.
@@ -49,10 +34,7 @@ const GLOW_SIZE := 56.0
 const GLOW_SWELL := 2.0
 const SWELL_TIME := 0.275
 ## The glow's breathing the whole time it is up: one grow-and-shrink takes GLOW_PULSE_PERIOD
-## seconds and changes its size by +/- GLOW_PULSE_AMOUNT (0.1 = 10%). As it grows it shifts
-## from GLOW_COLOUR to GLOW_PULSE_COLOUR, and back as it shrinks. The glow is ADDED onto the
-## map, so this is bluer than it looks: on screen it reads as a very pale, washed-out light
-## blue (a paler value barely shows over the warm floors).
+## seconds and changes its size by +/- GLOW_PULSE_AMOUNT (0.1 = 10%).
 const GLOW_PULSE_PERIOD := 1.1
 const GLOW_PULSE_AMOUNT := 0.1
 const GLOW_PULSE_COLOUR := Color(0.45, 0.68, 1.0)
@@ -62,7 +44,7 @@ const POP_TIME := 0.175
 ## THE BLUE PIXELS at the burst: how many, where they start (a ring round the Pokémon, as a
 ## fraction of its frame size: 0.5 = its edge), their speed outward (world px/s), how quickly
 ## they slow (per second), how long they last (a random life in this range, fading out), and
-## their size (world px; some come out BURST_BIG_SIZE). One colour per pixel from the list.
+## their size (world px; some come out BURST_BIG_SIZE).
 const BURST_PIXELS := 160
 const BURST_RING_MIN := 0.25
 const BURST_RING_MAX := 0.55
@@ -130,9 +112,7 @@ var _start_white: bool = false
 # DATA
 # ============================================================
 
-## The species this one evolves into (species keys, "010_Caterpie" -> ["011_Metapod"]), from
-## EVOLUTIONS_PATH: built from the card data's evolvesFrom plus forms, babies and every line
-## after the card era (2026-11-25), and hand-editable. Read once.
+## Read once.
 const EVOLUTIONS_PATH := "res://NPC_and_Opponent_Data/Pokemon/Pokemon_Evolutions.json"
 
 ## The whole map {from: [into...]} (the debug report walks it).
@@ -156,8 +136,7 @@ static func evolutions_of(species_key: String) -> Array:
 	return (_evo_map.get(OverworldPokemonData.species_of(species_key), []) as Array).duplicate()
 
 
-## Can your Pokémon `species_key` (an ID) become `into` right now? Not when `into` has no
-## overworld art. Owning another `into` already is fine (each Pokémon has its own ID).
+## Can your Pokémon `species_key` (an ID) become `into` right now?
 static func can_evolve_into(species_key: String, into: String) -> bool:
 	if into == "" or into == PokemonHome.species_of(species_key):
 		return false
@@ -165,7 +144,6 @@ static func can_evolve_into(species_key: String, into: String) -> bool:
 
 
 # ============================================================
-# EVOLUTION RULES (2026-12-01) -- the "Legends Arceus" way
 # ============================================================
 # Nothing evolves on its own any more: when a Pokémon's rules are met, its action menu
 # (MapManager._pokemon_menu_items) grows a rainbow EVOLVE row. The rule for becoming T is
@@ -178,7 +156,6 @@ static func can_evolve_into(species_key: String, into: String) -> bool:
 #   Wins 10                          10 matches won with it following, since it last evolved.
 #   Morning / Afternoon / Evening / Night / Bedtime   only in that time slot; Day = Morning or
 #                                    Afternoon, Night includes Bedtime. Several = any of them.
-#   Group 3                          GROUP EVOLUTION (2026-12-01): you're in the house and N of
 #                                    this species (the one you speak to + N-1 more of YOURS) are in
 #                                    the room - a follower counts. They gather, cry, glow white and
 #                                    merge into one (PokemonHome.merge_group), then it evolves.
@@ -195,12 +172,8 @@ static func can_evolve_into(species_key: String, into: String) -> bool:
 #   MISSING / blank                  never (special in-game situations still to be invented).
 # Anything else is reported once (push_warning) and counts as not met.
 
-## TWEAKABLE: the level "Affection" means when the cell gives no number.
 const AFFECTION_DEFAULT := 5
-## TWEAKABLE: the map data names that count as the Southern Island (the map isn't built yet,
-## so "Southern Island" rules can't be met until one of these exists).
 const SOUTHERN_ISLAND_MAPS := ["Southern_Island"]
-## TWEAKABLE: the map data names that count as the ice map (not built yet either).
 const ICE_MAPS := ["Ice_Map"]
 ## DEL menu: the EVOLVE row offers every evolution with no rules checked (items not needed,
 ## but used if you have one).
@@ -276,7 +249,7 @@ static func rule_for(target: String) -> Dictionary:
 	return rule
 
 
-## Does Pokémon `id` meet `rule` right now? The item only has to be in the bag.
+## Does Pokémon `id` meet `rule` right now?
 static func rule_met(id: String, rule: Dictionary) -> bool:
 	if bool(rule["never"]) or not (rule["unknown"] as Array).is_empty():
 		return false
@@ -300,7 +273,7 @@ static func rule_met(id: String, rule: Dictionary) -> bool:
 
 
 ## GROUP EVOLUTION: up to n-1 OTHER Pokémon of yours of `id`'s species that are on this map
-## with it, in the house (home wanderers, sleepers and the follower). Fewer = not ready.
+## with it, in the house (home wanderers, sleepers and the follower).
 static func group_partners(id: String, n: int) -> Array:
 	var out: Array = []
 	var tree := Engine.get_main_loop() as SceneTree
@@ -321,15 +294,12 @@ static func group_partners(id: String, n: int) -> Array:
 	return out
 
 
-# ---- SPARES (user 2026-12-01: Shedinja) ---------------------------------------------
 ## A target whose Evolution cell is "Spare" is never offered: when its species evolves into
-## anything ELSE, one joins you for free, at home. In the house it turns up in the OTHER room
-## (you find it); anywhere else it's simply there when you get home.
-## TWEAKABLE: said by the evolved Pokémon when it happens in the house ("" = nothing).
+## anything ELSE, one joins you for free, at home.
 const SPARE_HOME_LINE := "%s glances toward the other room... Did something just move in there?"
 
 
-## Called right after `from_species` evolved into `into`. Returns the new Pokémon's IDs.
+## Called right after `from_species` evolved into `into`.
 static func grant_spares(from_species: String, into: String) -> Array:
 	var out: Array = []
 	for t in evolutions_of(from_species):
@@ -360,8 +330,8 @@ static func companion_here(id: String, species_name: String) -> bool:
 	return false
 
 
-## Every evolution Pokémon `id` (one of yours) can do RIGHT NOW, as
-## [{"into": species, "item": id or ""}], in Pokemon_Evolutions.json order. Empty = no EVOLVE row.
+## Every evolution Pokémon `id` (one of yours) can do RIGHT NOW, as [{"into": species, "item": id
+## or ""}], in Pokemon_Evolutions.json order.
 static func ready_targets(id: String) -> Array:
 	var out: Array = []
 	if id == "" or not (id in PokemonHome.roster()):
@@ -403,9 +373,8 @@ static func start_now(map_root: Node, id: String, into: String, item: String) ->
 		run_pending(map_root)
 
 
-## DEBUG ONLY: what `species_key` evolves into after a win when DEL's "evolve after next win"
-## is on, "" otherwise. Real evolutions are player-chosen from the EVOLVE row, gated by the CSV
-## Evolution cell on the evolved species (rule_for / ready_targets).
+## DEBUG ONLY: what `species_key` evolves into after a win when DEL's "evolve after next win" is
+## on, "" otherwise.
 static func due_after_win(species_key: String) -> String:
 	if debug_after_next_win:
 		var targets := evolutions_of(species_key)
@@ -413,7 +382,7 @@ static func due_after_win(species_key: String) -> String:
 	return ""
 
 
-## GameState.record_match_result, on a win. Queues the follower's evolution if it is due.
+## GameState.record_match_result, on a win.
 static func check_after_win(_test_match: bool) -> void:
 	var follower := GameState.get_follower()
 	if follower == "" or not _pending.is_empty():
@@ -456,7 +425,7 @@ static func is_playing() -> bool:
 # THE SEQUENCE
 # ============================================================
 
-## Plays the queued evolution on `map_root` (a BaseMapScene). Fire and forget.
+## Plays the queued evolution on `map_root` (a BaseMapScene).
 static func run_pending(map_root: Node) -> void:
 	if _running or _pending.is_empty() or map_root == null:
 		return
@@ -507,12 +476,10 @@ static func _play(map_root: Node, old: String, into: String, partners: Array = [
 	var tree := map_root.get_tree()
 	var name_before := PokemonHome.name_of(old)
 	var shiny := PokemonHome.is_shiny(old)
-	# Your follower, or (2026-12-01, the EVOLVE row) one of the Pokémon at home.
 	var follower: OverworldPokemon = _node_for(tree, old)
 	var at_home := follower is PokemonHomeWanderer
 	if follower != null:
 		follower.set_facing("down")
-		# The player turns to watch it happen (user 2026-11-27).
 		var watcher := tree.get_first_node_in_group("player") as Node2D
 		if watcher != null and watcher.has_method("face_toward"):
 			watcher.face_toward(follower.global_position)
@@ -569,9 +536,6 @@ static func _play(map_root: Node, old: String, into: String, partners: Array = [
 		await _say(tree, new_id, PokemonHome.name_of(new_id), SPARE_HOME_LINE % PokemonHome.name_of(new_id))
 
 
-# ---- GROUP MERGE (user 2026-12-01) -------------------------------------------------
-## TWEAKABLE: how fast the others walk over (world px / s), how far from the one you spoke to
-## they stop, the gap between the cries, how long the white-out and the merge take.
 const MERGE_WALK_SPEED := 45.0
 const MERGE_GATHER_GAP := 16.0
 const MERGE_CRY_GAP := 0.35
@@ -580,7 +544,6 @@ const MERGE_FUSE_TIME := 0.55
 const MERGE_HOLD := 0.35
 
 ## The others come to `keeper`, everyone cries, they all go white and the others melt into it.
-## Leaves `keeper` white; the partner nodes are freed.
 static func _merge_in(map_root: Node, keeper: OverworldPokemon, partners: Array) -> void:
 	var tree := map_root.get_tree()
 	var nodes: Array = []
@@ -760,7 +723,7 @@ func _run() -> void:
 
 
 ## The glow's breathing, every frame: size pulses round _glow_base, colour swings from
-## GLOW_COLOUR (smallest) to GLOW_PULSE_COLOUR (biggest). Starts small and white.
+## GLOW_COLOUR (smallest) to GLOW_PULSE_COLOUR (biggest).
 func _process(delta: float) -> void:
 	if _glow == null:
 		return
@@ -775,8 +738,7 @@ func _apply_glow() -> void:
 	_glow.modulate = Color(c.r, c.g, c.b, _glow_alpha)
 
 
-## The blue pixels, thrown outward from a ring all round the Pokémon. They live on the MAP (not
-## this node, which fades out and goes right after), so they finish flying on their own.
+## The blue pixels, thrown outward from a ring all round the Pokémon.
 func _burst() -> void:
 	var size := Vector2(24, 24)
 	if _new != null and _new.texture != null:

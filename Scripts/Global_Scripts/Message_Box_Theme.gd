@@ -3,8 +3,7 @@ class_name MessageBoxTheme
 # ============================================================
 # MESSAGE BOX THEME — static colour data
 # ============================================================
-# A theme is ONE base colour plus a hue step. Every other colour the message
-# box needs is derived from those two numbers:
+# A theme is ONE base colour plus a hue step.
 #
 #   chip 0  = the base colour exactly (also the main panel's edge glow)
 #   chip 1  = one step lighter / less saturated / hue-nudged
@@ -15,25 +14,14 @@ class_name MessageBoxTheme
 # chip_color() just keeps walking the ramp.
 #
 # The ramp was fitted to the blue reference design, where the three chips are
-# #7598FB -> #8FD4FF -> #B3FBFF. Feeding the blue base + a -21 degree hue step
-# into chip_color() reproduces those three to within a couple of RGB units.
+# #7598FB -> #8FD4FF -> #B3FBFF.
 #
-# WHO PICKS THE THEME
-# The colour is NOT a player setting. Every NPC and opponent carries its own
-# `message_colour` key in NPC_and_Opponent_Data/All_NPC_Constant_Data.json (or
-# on a per-map placement to override it), so the box takes on the colour of
-# whoever is talking. Boxes with no actor behind them — signs, the TV, the bed —
-# fall back to DEFAULT_THEME. A day-file entry may also set `message_colour`
-# directly; the constant-file value only fills in when it does not.
+# WHO PICKS THE THEME The colour is NOT a player setting.
 #
 # A COLOUR AS A KEY: "#rrggbb" is a theme too - that colour as the base, with
-# HEX_HUE_STEP. Overworld Pokémon use it: their box takes the most common colour of
-# their own sprite sheet (OverworldPokemonData.sprite_colour).
+# HEX_HUE_STEP.
 #
-# RESERVED COLOURS
-# Only "match" (the in-match box, below). "white" used to be held back for a
-# rival character; the rival became the three leads (Ellie, Olly, Alexander), so
-# white is an ordinary speaker colour now (doctor, scientist, waiting staff...).
+# RESERVED COLOURS Only "match" (the in-match box, below).
 #
 # ── TWEAKABLE ────────────────────────────────────────────────
 #   SAT_DECAY      lower = chips wash out faster along the row
@@ -48,12 +36,10 @@ const SAT_DECAY := 0.78
 const VAL_APPROACH := 0.55
 
 # Theme key -> base colour + hue drift per chip, in degrees.
-# The key is what an actor's `message_colour` field holds.
 #
-# The greys (white / grey / black) all sit on hue 240 with a sliver of
-# saturation left in, so they read as neutral but still tint the same way every
-# other theme does. "white" is a light grey rather than pure white — the panel's
-# fill is already white, so a true-white base would leave no visible edge glow.
+# The greys (white / grey / black) all sit on hue 240 with a sliver of saturation
+# left in, so they read as neutral but still tint the same way every other theme
+# does.
 const THEMES := {
 	"dark_blue":  { "base": "#5b80ee", "hue_step": -21.0 },
 	"light_blue": { "base": "#6fc0f7", "hue_step": -18.0 },
@@ -72,18 +58,13 @@ const THEMES := {
 	"white":      { "base": "#d2d2dc", "hue_step":  -8.0 },
 	"grey":       { "base": "#666672", "hue_step":  -8.0 },
 	"black":      { "base": "#2e2e36", "hue_step":  -8.0 },
-	# The IN-MATCH box only. Every other box on this table belongs to a speaker and
-	# takes that speaker's colour; a match message has no speaker, so it takes the
-	# UI's own accent instead. Do NOT hand this key to an NPC — see the header.
+	# The IN-MATCH box only. Do NOT hand this key to an NPC — see the header.
 	"match":      { "base": "#ff7fc4", "hue_step":  10.0 },
 }
 
-# Used by any box with nobody behind it — the interactables: signs, the TV, the bed. Grey reads as
-# "this is the world talking, not a person", which is exactly what those boxes are. Also catches any
-# actor whose `message_colour` is missing or misspelled, though apply_theme() warns about the latter.
+# Used by any box with nobody behind it — the interactables: signs, the TV, the bed.
 const DEFAULT_THEME := "grey"
 
-# TWEAKABLE: the hue drift along the chip row for a "#rrggbb" key.
 const HEX_HUE_STEP := -14.0
 
 

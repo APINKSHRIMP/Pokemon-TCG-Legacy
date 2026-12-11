@@ -1,7 +1,7 @@
 extends RefCounted
 
 ## Opponent LEAGUE RANK (shown as stars): 1-5, plus three secret ones: orange 6 for the Card Elders,
-## red 7 for the gym leaders and purple 8 for Mewtwo alone. Preloaded, not a class_name.
+## red 7 for the gym leaders and purple 8 for Mewtwo alone.
 ##
 ## Where a rating comes from, first match wins:
 ##   1. `stars` on the opponent in All_NPC_Constant_Data.json (1-8) -- set by hand with the
@@ -10,13 +10,9 @@ extends RefCounted
 ##      with their deck against the autotester's smart bot playing every starter deck.
 ##      Its CPU win rate is turned into 1-5 by WIN_RATE_STARS.
 ##   3. A starting ESTIMATE in Opponent_Ratings.json ("vs": "estimate"), from the day they
-##      first appear plus how strong their deck looks (written 2026-11-11; a benchmark
 ##      deck test replaces it).
 ##   4. Nothing: no stars are shown.
 ##
-## Opponent_Ratings.json, written by the placement tool's deck test:
-##   { "Bad Dude Paul": { "stars": 3, "win_rate": 0.52, "games": 30, "vs": "benchmark",
-##                        "tested": "2026-11-11" }, ... }
 
 const RATINGS_PATH := "res://NPC_and_Opponent_Data/Opponent_Ratings.json"
 const CONSTANTS_PATH := "res://NPC_and_Opponent_Data/All_NPC_Constant_Data.json"
@@ -24,8 +20,7 @@ const CONSTANTS_PATH := "res://NPC_and_Opponent_Data/All_NPC_Constant_Data.json"
 const MAX_AUTO := 5
 const MAX_STARS := 8
 
-## TWEAKABLE: the CPU's win rate against the benchmark at or above which an opponent gets
-## that many stars (index 0 = 1 star). Below the first value is still 1 star.
+## Below the first value is still 1 star.
 const WIN_RATE_STARS := [0.0, 0.20, 0.40, 0.60, 0.80]
 
 static var _cache: Dictionary = {}
@@ -47,8 +42,7 @@ static func invalidate() -> void:
 	_cache_loaded = false
 
 
-## The stars to show for an opponent. `constants` is their All_NPC_Constant_Data entry
-## (pass {} to have it read here).
+## The stars to show for an opponent.
 static func stars_for(opponent_name: String, constants: Dictionary = {}) -> int:
 	if constants.is_empty():
 		constants = _constants_for(opponent_name)
@@ -70,8 +64,7 @@ static func stars_from_win_rate(rate: float) -> int:
 	return clampi(stars, 1, MAX_AUTO)
 
 
-## Store a finished test. Only a benchmark run sets the stars; a run against one chosen
-## deck is kept under "vs_<deck>" so it never overwrites the rating.
+## Store a finished test.
 static func record(opponent_name: String, wins: int, games: int, vs: String) -> Dictionary:
 	var all := load_all().duplicate(true)
 	var rate := float(wins) / float(maxi(games, 1))

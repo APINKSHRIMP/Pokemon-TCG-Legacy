@@ -5,15 +5,9 @@ extends Node
 # ============================================================
 # Three jobs, all about "is the player on the mouse, the keyboard or a pad":
 #
-#   1. LAST DEVICE. `last` is whichever of MOUSE / KEYBOARD / PAD produced the most
-#      recent real input. Cursor rings (the match board cursor, the menu focus ring)
-#      only show while it is not the mouse - a mouse player sees the game exactly as
-#      before, and the first arrow / D-pad press brings the cursor back.
-#      Read off Window.window_input, which fires for EVERY event before any node sees
-#      it, so a screen consuming an event cannot hide it from this.
+# 1.
 #
-#   2. PAD FAMILY. pad_family() says "playstation" or "xbox" from the connected pad's
-#      name, for the Controls screen's button labels.
+# 2.
 #
 #   3. MENU FOCUS. Godot's own focus navigation already moves between Buttons with
 #      the arrows / D-pad / stick (ui_left etc. include the pad by default) and presses
@@ -34,10 +28,9 @@ signal device_changed(device: int)
 enum { MOUSE, KEYBOARD, PAD }
 
 var last: int = MOUSE
-## ISSUE #468 / #470: true while a cutscene drives a menu for the player (Olly's deck builder / coin case
-## walkthrough). The menu cursor stands down completely: no autofocus, no focus at all (anything that
-## takes focus loses it again), no d-pad moves, no shortcuts - so A / Space reach the message box
-## instead of pressing a card tile behind it. Set and cleared by OllyIntroCutscene.
+## The menu cursor stands down completely: no autofocus, no focus at all (anything that takes focus loses
+## it again), no d-pad moves, no shortcuts - so A / Space reach the message box instead of pressing a card
+## tile behind it.
 var suspended: bool = false
 
 func set_suspended(on: bool) -> void:
@@ -47,11 +40,11 @@ func set_suspended(on: bool) -> void:
 		if f != null:
 			f.release_focus()
 
-## The pad family last seen: "xbox" or "playstation". Re-read on connect/disconnect.
+## The pad family last seen: "xbox" or "playstation".
 var _pad_family: String = "xbox"
 
 # Mouse jitter (a desk knock, a trackpad brush) should not yank the cursor ring
-# away from a keyboard player. TWEAKABLE: px of travel in one event that counts.
+# away from a keyboard player.
 const MOUSE_WAKE_PX := 3.0
 
 # The ring that follows the focused menu button.
@@ -60,12 +53,9 @@ var _ring: Control = null
 ## Above every menu and the pause/options overlays (100/101), below the card zoom (150).
 const RING_LAYER := 140
 
-## ISSUE #447: the blip only sounds for a focus change that follows a direction press this recently.
 const NAV_BLIP_WINDOW_MS := 250
 var _last_nav_press_ms: int = -100000
 var _last_focus_blip: Control = null
-## ISSUE #451: the menu ring sits this many px OUTSIDE the item's edge, so it frames it
-## rather than covering its border. TWEAKABLE.
 const NAV_RING_GAP := 4.0
 
 
@@ -83,8 +73,7 @@ func _ready() -> void:
 	_ring_layer.layer = RING_LAYER
 	add_child(_ring_layer)
 
-	# Long press = preview, two-finger tap = back (Touch_Gestures.gd). A root child of its
-	# own (not ours) so it can keep itself LAST and see every event first.
+	# Long press = preview, two-finger tap = back (Touch_Gestures.gd).
 	var touch := Node.new()
 	touch.name = "TouchGestures"
 	touch.set_script(load("res://Scripts/Global_Scripts/Touch_Gestures.gd"))
@@ -137,10 +126,7 @@ func _add_pad_buttons_to_ui_actions() -> void:
 		if not already:
 			var ev := InputEventJoypadButton.new()
 			ev.button_index = pair[1]
-			# -1 = ANY controller. A new event defaults to device 0, so only the FIRST pad
-			# Windows listed pressed ui_accept / ui_cancel - a second or virtual one (a
-			# Moonlight / Sunshine stream pad) got no A in the overworld or on focused
-			# buttons, while the match (UIInput.is_accept, any device) still worked.
+			# -1 = ANY controller.
 			ev.device = -1
 			InputMap.action_add_event(action, ev)
 
@@ -150,7 +136,6 @@ func _on_window_input(event: InputEvent) -> void:
 	# keyboard, and the arrow keys move its caret, not the paused menu's focus.
 	if BugReport.is_box_open():
 		return
-	# ISSUE #607: a key Touch_Gestures pressed for a finger - still touch, not the keyboard.
 	if event is InputEventKey and event.device == UIInput.TOUCH_KEY_DEVICE:
 		return
 	if UIInput.nav_direction(event) != Vector2i.ZERO:
@@ -163,8 +148,6 @@ func _on_window_input(event: InputEvent) -> void:
 		if (event as InputEventMouseButton).pressed:
 			now = MOUSE
 	elif event is InputEventKey:
-		# ISSUE #418: Shift / Ctrl / Alt / Caps / Escape / Delete are pressed alongside the mouse -
-		# they leave the device as it is (a keyboard player stays on the keyboard too).
 		if (event as InputEventKey).pressed and not UIInput.is_mouse_companion_key(event as InputEventKey):
 			now = KEYBOARD
 		elif (event as InputEventKey).pressed and not (event as InputEventKey).echo and last == MOUSE:
@@ -182,17 +165,13 @@ func _on_window_input(event: InputEvent) -> void:
 
 # ── Menu focus ───────────────────────────────────────────────────────────────
 
-## ISSUE #452: inside a grid (deck builder cards, coins, sleeves, costumes...) the arrows / D-pad
-## move exactly one cell: left / right along the row, up / down a whole row, by the grid's own
-## index order. Godot's geometric search drifted diagonally and jumped over gaps. At the grid's
-## edge (no cell that way) the press falls through to the normal geometric search, which is
-## how the cursor leaves the grid for the buttons around it.
+## Godot's geometric search drifted diagonally and jumped over gaps.
 func _input(event: InputEvent) -> void:
 	if BugReport.is_box_open():
 		return
 	if suspended:
 		if UIInput.is_nav_event(event):
-			get_viewport().set_input_as_handled()   # ISSUE #468: nothing to move while a cutscene drives the menu
+			get_viewport().set_input_as_handled()
 		return
 	if _menu_shortcut(event):
 		return
@@ -211,11 +190,6 @@ func _input(event: InputEvent) -> void:
 	_human_step_input(f, dir)
 
 
-## ISSUE #461: a stick push sends X and Y as SEPARATE motion events. The one that did not step
-## (the other axis drifting, or the same axis after its edge was spent) used to fall through to
-## Godot's own ui_up / ui_down / ui_left / ui_right actions, which moved the focus by Godot's search
-## - pushing right drifted the cursor up or down a row. In a menu that event belongs to the cursor
-## and is swallowed. Left alone: the match (Board_Nav), text fields, and left / right on a slider.
 func _swallow_stick_drift(event: InputEvent) -> void:
 	if not (event is InputEventJoypadMotion) or not UIInput.is_nav_event(event):
 		return
@@ -250,15 +224,9 @@ func _swallow_stick_drift(event: InputEvent) -> void:
 #     step above, which scrolls as it goes).
 # Left alone: hand-wired neighbours (focus_neighbor_* set - the pause menu's two columns),
 # text fields, and left / right on a slider (that changes its value).
-## TWEAKABLE: on an up / down press, how much each px down the screen costs against each px
-## sideways (higher = the next row wins more readily).
 const NAV_ROW_WEIGHT := 3.0
-## TWEAKABLE: on a left / right press the target must share at least this much of the shorter
-## one's height with the focus to count as "in the same row".
 const NAV_ROW_OVERLAP := 0.3
-## TWEAKABLE: extra "distance" for leaving / entering a scrolling list (see _human_step).
 const NAV_GROUP_PENALTY := 1000.0
-## TWEAKABLE: px a target may overlap the focus's edge and still count as "that way".
 const NAV_EDGE_TOL := 10.0
 
 func _human_step_input(f: Control, dir: Vector2i) -> void:
@@ -311,7 +279,6 @@ func _human_step(f: Control, v: Vector2, root: Node) -> Control:
 		var s: float
 		if v.x != 0.0:
 			# LEFT / RIGHT stay in the row: the target must share some height with the focus.
-			# Off the end of a row the cursor stays put rather than hopping up or down a row.
 			var overlap: float = minf(a.end.y, b.end.y) - maxf(a.position.y, b.position.y)
 			if overlap < minf(a.size.y, b.size.y) * NAV_ROW_OVERLAP:
 				continue
@@ -333,8 +300,7 @@ func _human_step(f: Control, v: Vector2, root: Node) -> Control:
 				continue
 			# Crossing DIAGONALLY between a scrolling list (the card grid, the coin grid...) and the
 			# panels round it costs extra, so the cursor keeps to the area it is in while there is
-			# something there: up from View Deck goes up the side panel, not into the card beside
-			# it. Straight up / down into the list (Cancel -> the coin above it) is not penalised.
+			# something there: up from View Deck goes up the side panel, not into the card beside it.
 			if perp_x > 0.0 and _scroll_group(c) != f_group:
 				s += NAV_GROUP_PENALTY
 		if s < best_s:
@@ -344,7 +310,7 @@ func _human_step(f: Control, v: Vector2, root: Node) -> Control:
 
 
 ## The part of `c` actually on screen: clipped by every scroll box / clipping ancestor and by
-## the window. Empty when it is out of sight.
+## the window.
 func _visible_rect(c: Control) -> Rect2:
 	var r := c.get_global_rect()
 	var p: Node = c.get_parent()
@@ -358,8 +324,6 @@ func _visible_rect(c: Control) -> Rect2:
 	return r.intersection(Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size))
 
 
-## TWEAKABLE: share of a control (each way) that must be showing for the cursor to go to it -
-## a card row peeking out under the footer is not "the thing below".
 const NAV_MIN_VISIBLE := 0.4
 
 ## Mostly in sight: scrolled, clipped or pushed off the window it does not count.
@@ -372,7 +336,7 @@ func _on_screen(c: Control) -> bool:
 
 
 ## Menu button shortcuts (UIKit.set_shortcut): presses the tagged button whose pad button or key
-## this is, on the screen (or popup) that is up. Not in the match - it has its own (Board_Nav).
+## this is, on the screen (or popup) that is up.
 func _menu_shortcut(event: InputEvent) -> bool:
 	var pad := -1
 	var key := -1
@@ -401,7 +365,6 @@ func _menu_shortcut(event: InputEvent) -> bool:
 		var hit: bool = (pad != -1 and int(btn.get_meta("sc_pad")) == pad) \
 			or (key != -1 and key in (btn.get_meta("sc_keys", []) as Array))
 		if hit:
-			print("MENU SHORTCUT: ", btn.name)
 			get_viewport().set_input_as_handled()
 			btn.pressed.emit()
 			return true
@@ -464,9 +427,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if UIInput.is_pause(event):
 		var root := _search_root()
 		if root != null and not _is_match(root):
-			# ISSUE #485: Start goes to the screen's SAVE (or OK / Done / Confirm) button whenever there
-			# is one - even while it is still greyed out (nothing changed yet), which used to send the
-			# cursor to some other primary-styled button instead. Else the old main-action pick.
+			# Else the old main-action pick.
 			var main_btn: Control = _save_like_button()
 			if main_btn != null:
 				pass
@@ -475,14 +436,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			if main_btn != null:
 				var f: Control = get_viewport().gui_get_focus_owner()
 				if f == main_btn and main_btn is BaseButton and not (main_btn as BaseButton).disabled:
-					print("PAD START: confirming ", main_btn.name)
 					(main_btn as BaseButton).pressed.emit()
 				else:
 					main_btn.grab_focus()
 				get_viewport().set_input_as_handled()
 		return
-	# Pad Y / Q: jump the cursor to the screen's main action (Buy, Save, Sell...) - the menu twin of
-	# the match's "Y jumps to End Turn". Long grids (400+ coins) would otherwise take dozens of presses.
+	# Pad Y / Q: jump the cursor to the screen's main action (Buy, Save, Sell...) - the menu twin of the
+	# match's "Y jumps to End Turn".
 	if UIInput.is_end_turn_jump(event):
 		var main_btn := _primary_action_button()
 		if main_btn != null:
@@ -510,8 +470,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## The top-left focusable control (a button or a UIKit nav tile) of the top-most
 ## layer that has any - or of the active focus scope, when a popup has pushed one.
-## Returns null when there is no menu up - the overworld's own controls are left
-## alone unless its pause menu overlay is open.
 func _first_menu_button() -> Control:
 	var root: Node = _search_root()
 	if root == null:
@@ -522,8 +480,6 @@ func _first_menu_button() -> Control:
 	return first_focusable_in(root)
 
 
-## ISSUE #485: the visible Save / OK / Okay / Done / Confirm button on the screen (or the open popup),
-## disabled ones included, lowest on screen first. null when the screen has none.
 func _save_like_button() -> Control:
 	var root: Node = _search_root()
 	if root == null:
@@ -547,7 +503,7 @@ func _save_like_button() -> Control:
 
 
 ## The enabled, visible button styled as the screen's go-ahead action (variant good / primary /
-## selected - see UIKit.style_button), lowest on the screen (the footer). Inside a popup, its own.
+## selected - see UIKit.style_button), lowest on the screen (the footer).
 func _primary_action_button() -> Control:
 	var root: Node = _search_root()
 	if root == null:
@@ -577,10 +533,6 @@ func _search_root() -> Node:
 		return null
 	if scene is Control:
 		return scene
-	# ISSUE #449: a sub-menu (sleeves, coins, costumes, options, info...) opened from the pause
-	# menu is its OWN layer over the map, and the pause menu's layer is merely hidden behind it.
-	# The search used to start from that hidden layer, find nothing visible, and so the first
-	# D-pad press on every sub-menu did nothing. The sub-menu's layer wins while it is up.
 	var sub = scene.get("_submenu_canvas_layer")
 	if sub != null and is_instance_valid(sub) and (sub as CanvasLayer).visible:
 		return sub
@@ -762,12 +714,10 @@ func _on_focus_changed(c: Control) -> void:
 	if c == null:
 		return
 	if suspended:
-		c.release_focus.call_deferred()   # ISSUE #468
+		c.release_focus.call_deferred()
 		return
-	# ISSUE #447: the quiet blip whenever the keyboard / pad cursor moves to something new.
 	# Only on a REAL move: a screen focusing its own selected item on open (no input yet) is silent.
 	if using_nav() and _last_focus_blip != c and Time.get_ticks_msec() - _last_nav_press_ms < NAV_BLIP_WINDOW_MS:
-		# 2026-11-05 retest: the lower, softer plus_select blip (the menus' own click sound), not Select_Change.
 		SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 	_last_focus_blip = c
 	var trap := _trap_root()
@@ -795,8 +745,7 @@ func _layer_of(c: CanvasItem) -> int:
 
 ## A menu that has just opened (a new scene, or a sub-menu layer over the map) starts with the
 ## cursor on its top-left control when the player is on keys / pad - nothing highlighted until
-## the first press looked broken. Waits a few frames so a screen that focuses its own item (the
-## coin / sleeve / costume pick, the deck builder's first card) gets there first.
+## the first press looked broken.
 var _last_nav_root: Node = null
 var _autofocus_frames: int = 0
 const AUTOFOCUS_DELAY_FRAMES := 4
@@ -826,14 +775,13 @@ func _process(_delta: float) -> void:
 	var focus: Control = get_viewport().gui_get_focus_owner()
 	var show := using_nav() and focus != null and focus.is_visible_in_tree() \
 		and (focus is BaseButton or focus.has_meta(UIKit.NAV_TILE_META) or (focus is Range and not focus is ScrollBar)) \
-		and not focus.has_meta("own_ring")   # ISSUE #447: the tile draws its own ring (pause menu)
+		and not focus.has_meta("own_ring")
 	if not show:
 		if _ring != null:
 			_ring.visible = false
 		return
 	# The ring layer is screen space; a button inside a scaled / scrolled canvas reports
-	# canvas coordinates, so map it through its canvas transform first. ISSUE #447: a picture
-	# tile is framed round its ART (a keep-aspect texture is often smaller than its node).
+	# canvas coordinates, so map it through its canvas transform first.
 	var local := Rect2(Vector2.ZERO, focus.size)
 	if focus is TextureRect:
 		var tr := focus as TextureRect
@@ -844,11 +792,11 @@ func _process(_delta: float) -> void:
 	var r := Rect2(xf * local.position, local.size * xf.get_scale()).grow(NAV_RING_GAP)
 	if _ring == null or not is_instance_valid(_ring):
 		_ring = UIKit.add_selection_ring_rect(_ring_layer, r)
-		UIKit.strengthen_ring(_ring)   # ISSUE #451
+		UIKit.strengthen_ring(_ring)
 	_ring.visible = true
 	UIKit.place_selection_ring(_ring, r)
-	# ISSUE #447: the ring's corners follow the item's own. A tile can say how round its art is
-	# (ring_radius_frac, a share of its width - the pause menu's boxes); otherwise the theme radius.
+	# A tile can say how round its art is (ring_radius_frac, a share of its width - the pause menu's
+	# boxes); otherwise the theme radius.
 	var radius: float = UITheme.m("corner_radius")
 	if focus.has_meta("ring_radius_frac"):
 		radius = minf(r.size.x, r.size.y) - NAV_RING_GAP * 2.0

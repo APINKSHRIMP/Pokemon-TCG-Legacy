@@ -1,8 +1,7 @@
 class_name FishShopCalls
 extends RefCounted
 
-## The phone calls FISH makes as the player sends fish back -- "25 fish! I'm expanding,
-## you can send me more of each now!" -- and the shop items they unlock.
+## The phone calls FISH makes as the player sends fish back -- "25 fish!
 ##
 ## A MILESTONE is a number of fish SENT TO FISH (GameState.fish_sent_total). They are:
 ##   * every Interior_<N> above 0 in either floor's scene (FishShopTanks reads them off
@@ -14,8 +13,7 @@ extends RefCounted
 ## behind the counter today (Characters/Fish_Shop.json) is who rings.
 ##
 ## A call's lines may include the line "[UNLOCK]" where an item reveal should play; with
-## no marker the reveal plays after the last line. MapManager.ring_fish_shop_calls() is
-## what rings them, as soon as the fishing that crossed the number has finished.
+## no marker the reveal plays after the last line.
 
 const CALL_ONLY := [10, 200]
 ## Milestone -> the item its call reveals in the shop.
@@ -107,7 +105,7 @@ static func build_config(milestone: int) -> Dictionary:
 
 
 ## The mid-call reveal for a milestone's item, or {} if it unlocks nothing (or already
-## has). Marks the item revealed as it shows -- that is what puts it on the shelf.
+## has).
 static func _reveal_step(milestone: int) -> Dictionary:
 	if not ITEM_UNLOCKS.has(milestone):
 		return {}
@@ -122,9 +120,7 @@ static func _reveal_step(milestone: int) -> Dictionary:
 	}
 
 
-## DEBUG (DEL menu): pretend `total` fish have been sent. Every milestone at or below it
-## counts as rung, with its item on the shelf; every one above is reset so the next real
-## catch past it rings its call. Species counts are left alone (see debug_fill_tanks).
+## DEBUG (DEL menu): pretend `total` fish have been sent.
 static func debug_set_sent(total: int) -> void:
 	var rung: Array = []
 	var reveal_on: Array = []
@@ -140,7 +136,7 @@ static func debug_set_sent(total: int) -> void:
 
 
 ## DEBUG (DEL menu): every species sent up to its cap for the stages in force now, so the
-## tanks show full. The total and the milestones are untouched.
+## tanks show full.
 static func debug_fill_tanks() -> void:
 	var per: Dictionary = {}
 	for floor_name in FishShopTanks.floors():

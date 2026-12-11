@@ -1,10 +1,7 @@
 class_name PokemonFlockBird
 extends OverworldPokemon
 
-## BIRD FLOCK template -- Pidgey, Spearow, Starly, Pidove... One member of a flock of the
-## same species standing about on the ground round its spawn point. The spawner puts the
-## whole flock out at once (OverworldPokemonData.flock_size) and hands every member the
-## same `flock` array, so they can keep out of each other's way.
+## BIRD FLOCK template -- Pidgey, Spearow, Starly, Pidove...
 ##
 ## Each bird, on its own timers:
 ##   * every few seconds, hops up and down on the spot once or twice (a peck about)
@@ -47,7 +44,7 @@ const MOVE_ATTEMPTS := 8
 const MIN_SEPARATION := 15.0
 # -----------------------------------------------------------------------------
 
-## Every member of this flock, this one included. Shared, set by the spawner.
+## Every member of this flock, this one included.
 var flock: Array = []
 ## The flock's centre (the spawn point) and how far from it a hop may land, in world px.
 var home: Vector2 = Vector2.ZERO
@@ -146,7 +143,6 @@ func _process_hop(delta: float) -> void:
 
 
 ## Somewhere a short hop away that is inside the flock's area and not on a flockmate.
-## Out of tries (a crowded flock, or one at the edge), it hops back towards the centre.
 func _pick_hop_target() -> Vector2:
 	for attempt in MOVE_ATTEMPTS:
 		var angle := randf() * TAU
@@ -163,8 +159,7 @@ func _near_flockmate(spot: Vector2) -> bool:
 	for other in flock:
 		if other == self or not is_instance_valid(other) or other._is_gone:
 			continue
-		# Where a flockmate in mid-hop is going to land is what counts. (Untyped on purpose:
-		# no cast to this script's own class_name -- the class-cache trap.)
+		# Where a flockmate in mid-hop is going to land is what counts.
 		var where: Vector2 = other._hop_to if float(other._hop_t) >= 0.0 else other.global_position
 		if where.distance_to(spot) < MIN_SEPARATION:
 			return true

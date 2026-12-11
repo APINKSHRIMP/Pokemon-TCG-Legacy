@@ -8,7 +8,7 @@ report becomes a new row at the bottom of Game_Issues:
     D  Issue             the typed text
     G  Status            "New Issue"
     H  Logged            the report's date (DD/MM/YYYY text, like the rest of the sheet)
-    K  Report Context    the game snapshot -- a HIDDEN column, for Claude, not the user
+    J  Report Context    the game snapshot -- a HIDDEN column, for Claude, not the user
 
 Category / Sub Cat are left blank for "fix issues" to fill in.
 
@@ -30,7 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 XLSX = os.path.join(ROOT, "Spreadsheets", "Issue_Log.xlsx")
 PENDING = os.path.join(ROOT, "Spreadsheets", "_pending_bug_reports.jsonl")
 SHEET = "Game_Issues"
-COL_NUM, COL_ISSUE, COL_STATUS, COL_LOGGED, COL_CONTEXT = 1, 4, 7, 8, 11
+COL_NUM, COL_ISSUE, COL_STATUS, COL_LOGGED, COL_CONTEXT = 1, 4, 7, 8, 10
 CONTEXT_HEADER = "Report Context"
 MAX_CELL = 32000
 
@@ -56,7 +56,7 @@ def main() -> int:
     ws = wb[SHEET]
     if ws.cell(1, COL_CONTEXT).value != CONTEXT_HEADER:
         ws.cell(1, COL_CONTEXT).value = CONTEXT_HEADER
-    ws.column_dimensions["K"].hidden = True
+    ws.column_dimensions["J"].hidden = True
 
     added = []
     for entry in entries:

@@ -6,14 +6,12 @@ extends Node
 
 var current_opponent_name: String = ""
 
-## Runtime only (never saved): was the last overworld map loaded an interior? Lets the next map
-## tell "just stepped outside" (the café reminder count, the time-of-day banner).
+## Runtime only (never saved): was the last overworld map loaded an interior?
 var last_map_was_interior: bool = false
-## Runtime only: the time of day the player last saw a map in. "" until the first map loads.
-## BaseMapScene shows TimeOfDayBanner when this differs on any map load.
+## Runtime only: the time of day the player last saw a map in.
 var last_seen_time: String = ""
 ## Where the overworld clock's hand last was, so it can sweep forward to the new time when a
-## map loads (back from a match, say). -1 = nothing shown yet this session. Not saved.
+## map loads (back from a match, say). -1 = nothing shown yet this session.
 var last_seen_clock_hours: float = -1.0
 
 ## How an opponent's name reads on the battle screens: a trailing " 2" / " 3" that only
@@ -27,9 +25,7 @@ static func battle_display_name(opponent_name: String) -> String:
 		shown = shown.substr(0, cut).strip_edges()
 	return shown
 
-# ISSUE #131: granted on game initialisation; 1_Default_English is also the equipped sleeve a
-# new save starts with (see the "sleeve" key in Player_Data/Player_Current_Data.json). Names are
-# bare basenames, matching everything else in progress["sleeves"].
+# Names are bare basenames, matching everything else in progress["sleeves"].
 const STARTER_SLEEVES: Array = [
 	"1_Default_English",
 	"1_Default_Japanese_New",
@@ -37,19 +33,12 @@ const STARTER_SLEEVES: Array = [
 ]
 
 # The "1_Default*" card backs are the freebies the player owns from first launch (STARTER_SLEEVES
-# above). ISSUE #141: they DO count towards the trainer card's "collected" total now — the Info
-# screen asks for the universe with include_defaults = true, so they appear on both sides of the
-# fraction. The flag is kept because get_sleeve_universe() still needs to be able to answer
-# "which sleeves had to be earned". See get_sleeve_universe().
+# above).
 const DEFAULT_SLEEVE_PREFIX := "1_Default"
 
-# ── THEME DECK BATTLE (2026-12-02) ────────────────────────────────────────────
+# ── THEME DECK BATTLE ────────────────────────────────────────────
 # The Theme Deck Man (Town Hall upstairs) opens Theme_Deck_Battle.tscn: both sides pick ANY
-# theme deck, a prize count and a music track, and play a no-stakes match. It rides on
-# test_match_mode (no saves, records, rewards, medals, affection or respawn), and the flag
-# below tells the few test-mode spots that differ: real decks from Theme_Decks/, the CPU's
-# hand stays hidden, no rewards row, the clock stands still, and the outro goes back to the
-# picker instead of the map. Runtime only - the picks are remembered while the game runs.
+# theme deck, a prize count and a music track, and play a no-stakes match.
 const THEME_BATTLE_SCENE := "res://Scenes/Main_Menu_Scenes/Theme_Deck_Battle.tscn"
 const THEME_BATTLE_CPU_COIN := "Zzz Pokeball Red"
 const THEME_BATTLE_OPPONENT := "Theme Deck Man"   # name on the VS / outro screens + his NPC entry
@@ -63,7 +52,7 @@ var theme_battle_cpu: Dictionary = {}
 var theme_battle_prizes: int = 4
 var theme_battle_music: String = ""
 
-## Leaves theme-battle mode (the picker's Cancel). The picks themselves are kept for next time.
+## Leaves theme-battle mode (the picker's Cancel).
 func end_theme_battle() -> void:
 	theme_battle_active = false
 	test_match_mode = false
@@ -102,7 +91,7 @@ func _build_theme_battle_opponent_data() -> Dictionary:
 	}
 
 # TEMP TESTING: synthetic opponent metadata used by the T-key TEST match so no
-# NPC JSON needs to exist. Sprite is left blank (intro skips a missing sprite).
+# NPC JSON needs to exist.
 func build_test_opponent_data() -> Dictionary:
 	if theme_battle_active:
 		return _build_theme_battle_opponent_data()
@@ -120,30 +109,24 @@ func build_test_opponent_data() -> Dictionary:
 
 var current_opponent_map: String = ""   # character-file basename for the map the battle started on
 var returning_from_battle: bool = false
-## ISSUE #470: coin files the coin case builds invisible (Olly's walkthrough flies them in). Not saved.
+## Not saved.
 var coin_walk_hide: Array = []
 var battle_result: String = ""  # "win" or "loss"
 
 # ── The finished match's summary line ─────────────────────────────────────────
 # Written once by Main_Match_Core_Gameplay_Script.game_end_logic() and read by the
-# outro's stats row. Deliberately three plain numbers rather than a dictionary: the
-# outro is the only reader, and a missing key there would be a crash on the screen
-# the player sees least often.
+# outro's stats row.
 #
 # `last_match_prizes_taken` counts the prizes the PLAYER took, so on a loss it is the
-# honest partial figure rather than the winner's six. On a best-of-three these hold
-# the DECIDING round only — the stats row describes the game just played, and the
-# round tracker is what describes the series.
+# honest partial figure rather than the winner's six.
 var last_match_prizes_taken: int = 0
 var last_match_prize_total: int = 6
 var last_match_turns: int = 0
 var player_position: Vector2 = Vector2.ZERO
 var current_opponent_deck: String = ""
 
-# TEMP TESTING: when true, both the player AND the opponent draw from the
-# "TEST" deck in user://Player_Decks/, and opponent metadata is synthesized
-# (no NPC JSON is read). Set by the overworld T-key debug launcher; cleared
-# whenever a normal battle starts.
+# Set by the overworld T-key debug launcher; cleared whenever a normal
+# battle starts.
 var test_match_mode: bool = false
 
 # AUTOTEST: the CPU-vs-bot match runner (Scenes/Autotest/Autotest_Runner.tscn). Non-null only while it is
@@ -164,7 +147,6 @@ var last_battled_opponent_entry: Dictionary = {}
 var last_interior_scene: String = ""
 var current_shop_id: String = "card_mart"
 
-# ISSUE #35: global game-speed multipliers. 1.0 plays an animation at exactly its authored duration;
 # higher = faster. Read these wherever an animation/movement duration is computed so the whole game
 # honours the player's preference.
 #   card_match_animation_speed  — in-match animations: card placement, energy, retreat, damage
@@ -173,36 +155,31 @@ var current_shop_id: String = "card_mart"
 #   pack_animation_speed        — the pack opening sequence only.
 #   overworld_walking_speed     — the player's default overworld walk/run speed multiplier.
 #
-# ── UI OVERHAUL 2026-08-30: THREE SETTINGS BECAME ONE ────────────────────────────────────────
-# The first three used to be three separate Options rows with three separate saved keys, each on
-# its own five-step ladder. They are now driven by ONE "Animation speed" row at slow / medium /
-# fast, saved under "animation_speed".
+# ── THREE SETTINGS BECAME ONE ────────────────────────────────────────
+# They are now driven by ONE "Animation speed" row at slow / medium / fast, saved under
+# "animation_speed".
 #
 # The three MULTIPLIER TABLES stayed separate, and that is the point: a match, a gift reveal and a
 # pack tear are authored at different tempos, so "medium" still means 1.25 for a match and 0.75 for
-# a pack. One preset key, three ladders. Tune each table on its own.
+# a pack.
 #
 # The old per-ladder "skip" presets are gone too. Skipping is now REDUCE MOTION — one switch that
 # collapses all three at once, so the player cannot end up with a skipped pack opening and a slow
 # match by accident. It is an accessibility control, not a fourth speed.
 #
-# Walking speed is deliberately NOT part of this. It affects play, not presentation.
+# Walking speed is deliberately NOT part of this.
 #
 # The match intro/outro has NO multiplier — see INTRO_OUTRO_OPTIONS below.
 var card_match_animation_speed: float = 1.0
 var item_animation_speed: float = 1.0
-var pack_animation_speed: float = 0.75   # PACK_SPEED_PRESETS["medium"], the boot default (ISSUE #604)
-var overworld_walking_speed: float = 1.1   # WALKING_SPEED_PRESETS["normal"] (ISSUE #604)
+var pack_animation_speed: float = 0.75
+var overworld_walking_speed: float = 1.1
 
-# The one ladder the player picks from. Three steps, in this order — the Options row is built from
-# this array, so adding a step here adds the button.
+# The one ladder the player picks from.
 const ANIMATION_SPEED_OPTIONS := ["slow", "medium", "fast"]
 
-# TWEAKABLE — raising a number speeds that preset up. The three tables are deliberately separate
-# and MUST all carry the same three keys as ANIMATION_SPEED_OPTIONS. "medium" does not have to mean
-# the same multiplier in each, and does not: a pack tear is a set-piece and runs slower than the
-# match it paid for.
-# ISSUE #370: slow 10% slower (1.0 -> 0.9), medium and fast 10% faster (1.25 -> 1.375, 2.2 -> 2.42).
+# The three tables are deliberately separate and MUST all carry the same three keys as
+# ANIMATION_SPEED_OPTIONS.
 const MATCH_SPEED_PRESETS := {
 	"slow": 0.9,
 	"medium": 1.375,
@@ -213,9 +190,6 @@ const ITEM_SPEED_PRESETS := {
 	"medium": 1.375,
 	"fast": 2.42,
 }
-# ISSUE #98's relabel is preserved: "fast" is the straight 1.0 passthrough where the base durations
-# written into Pack_Opening_Manager.gd play exactly as authored, and the default sits one notch
-# under it.
 const PACK_SPEED_PRESETS := {
 	"slow": 0.5,
 	"medium": 0.75,
@@ -223,102 +197,72 @@ const PACK_SPEED_PRESETS := {
 }
 
 # ── TEXT SPEED ──────────────────────────────────────────────────────────────────────────
-# How fast a message box types its letters out, one at a time. Its own Options row and its own
-# saved key ("text_speed"), deliberately separate from the animation ladder: reading pace is a
-# different preference from watching pace, and a player who wants a brisk match may still want to
-# read at their own speed.
+# How fast a message box types its letters out, one at a time.
 #
-# TEXT_BASE_LETTER_DELAY is the authored reference pace of one letter every 0.05s. The multiplier
-# DIVIDES it, so a higher number is faster, exactly like the animation tables.
+# TEXT_BASE_LETTER_DELAY is the authored reference pace of one letter every 0.05s.
 #
 # The three presets have been TRIPLED TWICE from their first pass (0.5 / 1.0 / 1.5) on play testing
-# — the original "standard" 0.05s per letter read far too slowly in a match. Medium went to 9.0 and
-# slow to 4.5; on 2026-10-21 both were eased back (medium 25% slower, slow 40% slower).
+# — the original "standard" 0.05s per letter read far too slowly in a match.
 #
-# At this end of the ladder the frame rate is the real limit: medium wants ~180 letters a second and
-# a 60fps frame is 3 of them, so the reveal steps in small chunks rather than single letters. That is
-# expected and is what _process() accumulating FRACTIONAL letters is for — nothing is dropped. Push
-# much past this and the three presets stop being distinguishable from instant.
+# At this end of the ladder the frame rate is the real limit: medium wants ~180 letters a second and a
+# 60fps frame is 3 of them, so the reveal steps in small chunks rather than single letters.
 #
 # Tune the table, not the base delay: the base is what the ladder is expressed relative to.
 #
 # Reduce motion collapses this to 0.0, which DynamicMessageBox reads as "show the whole line at
 # once" — the same accessibility switch that skips every other animation.
 const TEXT_SPEED_OPTIONS := ["slow", "medium", "fast"]
-# TWEAKABLE — must carry the same three keys as TEXT_SPEED_OPTIONS.
 const TEXT_SPEED_PRESETS := {
-	"slow": 2.16,    # 4.5 -> 2.7 -> 2.16 (40% then 20% slower, 2026-10-21)
-	"medium": 5.4,   # 9.0 -> 6.75 -> 5.4 (25% then 20% slower, 2026-10-21)
+	"slow": 2.16,
+	"medium": 5.4,
 	"fast": 13.5,
 }
 const TEXT_BASE_LETTER_DELAY := 0.05   # seconds per letter at 1.0x
-# The live value every message box reads. 0.0 means instant. Derived from the default
-# preset rather than from the 1.0x base, so it matches DEFAULT_TEXT_SPEED on a first run.
+# The live value every message box reads. 0.0 means instant.
 var text_letter_delay: float = TEXT_BASE_LETTER_DELAY / float(TEXT_SPEED_PRESETS[DEFAULT_TEXT_SPEED])
 
 # The beat a message box holds after mid-line sentence punctuation ("Hey! <pause> Nice to see you.").
-# TWEAKABLE — seconds per text speed preset (same keys as TEXT_SPEED_PRESETS). Set directly per
-# preset rather than derived from the letter speed, so pause and typing pace tune independently.
-# Reduce motion collapses it to 0.0 with the typing.
 const TEXT_PUNCTUATION_PAUSES := {
-	"slow": 0.7,     # 1.0 -> 1.4 -> 0.7 (2026-10-21)
+	"slow": 0.7,
 	"medium": 0.375, # 25% quicker than the old 0.5s
-	"fast": 0.083,   # ~0.33 -> 0.167 -> 0.083 (2026-10-21)
+	"fast": 0.083,
 }
 var text_punctuation_pause: float = TEXT_PUNCTUATION_PAUSES[DEFAULT_TEXT_SPEED]
 
-# Reduce motion. An accessibility switch, not a fourth speed.
+# Reduce motion.
 #
 # SKIP_MULTIPLIER is deliberately huge rather than infinite so scaled_duration() collapses every
 # animation to about one frame INSTEAD of skipping the await chains outright — bypassing the awaits
-# would desync the match engine. This is the same trick the old per-ladder "skip" presets used; it
-# now lives in one place and drives all three domains together.
+# would desync the match engine.
 #
 # It also stops the chevron scroll and freezes the selection ring — see UITheme.motion_reduced(),
 # which reads reduce_motion_setting directly.
 const REDUCE_MOTION_OPTIONS := ["off", "where_possible"]
 const SKIP_MULTIPLIER := 100.0
 
-# The match intro/outro is a plain on/off, and stays its own row. Everything in those scenes is
-# already click-to-skip and the only thing a multiplier changed was how long the screen sat there —
-# so the choice that actually matters is "play it" or "don't".
+# The match intro/outro is a plain on/off, and stays its own row.
 #
 # NOTE the two are NOT the same control: "skip" here bypasses the intro/outro SCREEN entirely, while
-# reduce motion keeps the screen and collapses its animations. See is_transition_skipped().
+# reduce motion keeps the screen and collapses its animations.
 const INTRO_OUTRO_OPTIONS := ["play", "skip"]
 
-const DEFAULT_TEXT_SPEED      := "medium"   # ISSUE #604: a fresh game starts on Normal (medium), not slow
-const DEFAULT_ANIMATION_SPEED := "medium"   # ISSUE #604
+const DEFAULT_TEXT_SPEED      := "medium"
+const DEFAULT_ANIMATION_SPEED := "medium"
 const DEFAULT_REDUCE_MOTION   := "off"
 const DEFAULT_INTRO_OUTRO     := "play"
 
-# The player's currently selected preset keys. Persisted in Player_Current_Data.json.
+# The player's currently selected preset keys.
 var animation_speed_setting: String   = DEFAULT_ANIMATION_SPEED
 var text_speed_setting: String        = DEFAULT_TEXT_SPEED
 var reduce_motion_setting: String     = DEFAULT_REDUCE_MOTION
 var intro_outro_setting: String       = DEFAULT_INTRO_OUTRO
 
-# The chosen colour theme, persisted alongside the rest. There is deliberately no
-# DEFAULT_THEME const here — UITheme owns the list and the default, and a second
-# copy of the name would be one more thing to drift. See set_ui_theme().
+# The chosen colour theme, persisted alongside the rest.
 var ui_theme_setting: String = ""
 
-# SCRAPPED AS AN OPTION (2026-10-26): the bars are now ALWAYS hidden - see
-# UITheme.BARS_ALWAYS_HIDDEN. Kept so the feature can be switched back on; while
-# that const is true this setting is read by nothing.
-#
-# Hides the PAINT of the header and footer bars, and nothing else. The bars keep
-# their space and every title, chip and button inside them keeps drawing exactly
-# where it was, so the contents appear to float over the field. See
-# UIKit.ChromeBar._refresh_bar_paint() for why this cannot be plain `visible`.
-const HIDE_BARS_OPTIONS := ["no", "yes"]
-const DEFAULT_HIDE_BARS := "no"
-var hide_bars_setting: String = DEFAULT_HIDE_BARS
 
 # "Board labels": the small captions that name the parts of the match board ("Your
-# hand", "Opponent's hand", the benches, Attacks, Energy cards / Tools, Stadium). Its
-# own row now rather than part of the tutorial; a new game sets it from the intro
-# profile's "board_labels" (on for new / rules, off for played / expert).
+# hand", "Opponent's hand", the benches, Attacks, Energy cards / Tools, Stadium).
 const BOARD_LABELS_OPTIONS := ["off", "on"]
 const DEFAULT_BOARD_LABELS := "on"
 var board_labels_setting: String = DEFAULT_BOARD_LABELS
@@ -334,11 +278,7 @@ func set_board_labels(choice: String, save: bool = true) -> void:
 func board_labels_on() -> bool:
 	return board_labels_setting == "on"
 
-# "Message box": the dialogue box's own fill. "dark" is the standard deep box with
-# light text; "light" swaps ONLY the box for a pale see-through one with dark text.
-# Nothing else in the game changes - the field, the chrome and the pills stay put.
-# UITheme.msgbox_col("fill") / ("ink") read it; DynamicMessageBox repaints on the
-# theme_changed this emits.
+# "Message box": the dialogue box's own fill.
 const MSGBOX_STYLE_OPTIONS := ["dark", "light"]
 const DEFAULT_MSGBOX_STYLE := "dark"
 var msgbox_style_setting: String = DEFAULT_MSGBOX_STYLE
@@ -354,12 +294,9 @@ func set_msgbox_style(choice: String, save: bool = true) -> void:
 	if save:
 		_save_setting_field("msgbox_style", msgbox_style_setting)
 
-# "Overworld clock": shows or hides the clock in the corner of the overworld. The clock
-# keeps time either way; this only decides whether it is drawn.
+# "Overworld clock": shows or hides the clock in the corner of the overworld.
 const OVERWORLD_CLOCK_OPTIONS := ["off", "on"]
 const DEFAULT_OVERWORLD_CLOCK := "on"
-# The Options row for this is hidden (2026-11-14), so a saved "off" is ignored on load - otherwise a
-# player who had hidden the clock could never get it back.
 const OVERWORLD_CLOCK_OPTION_HIDDEN := true
 var overworld_clock_setting: String = DEFAULT_OVERWORLD_CLOCK
 
@@ -386,8 +323,7 @@ const WINDOW_MODE_OPTIONS := ["fullscreen", "borderless", "windowed"]
 const DEFAULT_WINDOW_MODE := "fullscreen"
 var window_mode_setting: String = DEFAULT_WINDOW_MODE
 
-## Windowed sizes, "WxH". Any aspect is fine. Options only lists the ones that fit
-## the monitor (window_size_options_fitting()). TWEAKABLE: add or remove entries freely.
+## Windowed sizes, "WxH".
 const WINDOW_SIZE_OPTIONS := ["1280x720", "1920x1080", "1920x1200", "2560x1080", "2560x1440",
 	"3840x1080"]
 const DEFAULT_WINDOW_SIZE := "1920x1080"
@@ -396,8 +332,7 @@ var window_size_setting: String = DEFAULT_WINDOW_SIZE
 ## Fullscreen / borderless "Screen area": the SHAPE of the picture on the monitor. "native"
 ## fills the monitor; any other "WxH" letterboxes the game to that shape (scaled to fit, black
 ## bars on the sides that don't match) - e.g. 2560x1080 on a 32:9 monitor plays at 21:9 with
-## bars left and right. Not filtered by the monitor: a too-wide shape just bars top and bottom.
-## TWEAKABLE: the list (it follows WINDOW_SIZE_OPTIONS) and the default.
+## bars left and right.
 const FULLSCREEN_SIZE_NATIVE := "native"
 const DEFAULT_FULLSCREEN_SIZE := FULLSCREEN_SIZE_NATIVE
 
@@ -436,10 +371,6 @@ func set_fullscreen_size(choice: String, save: bool = true) -> void:
 		_save_setting_field("fullscreen_size", fullscreen_size_setting)
 	apply_display()
 
-## The canvas stretch "expand" would give a monitor of this shape, so a letterboxed screen lays
-## out exactly as a real monitor of that shape would: wider than 16:9 keeps 1080 high and grows
-## wide, narrower keeps 1920 wide and grows tall. 2560x1080 -> 2560x1080, 3840x1080 -> 3840x1080,
-## 1920x1200 -> 1920x1200, 1280x720 / 2560x1440 -> 1920x1080.
 func _canvas_for_shape(shape: Vector2i) -> Vector2i:
 	if shape.x <= 0 or shape.y <= 0:
 		return BASE_CANVAS
@@ -450,7 +381,6 @@ func _canvas_for_shape(shape: Vector2i) -> Vector2i:
 	return Vector2i(BASE_CANVAS.x, roundi(BASE_CANVAS.x / aspect))
 
 ## Fullscreen / borderless with a Screen area picked: the root keeps that shape (black bars).
-## Anything else: the project's own expand-to-the-window behaviour.
 func _apply_canvas_shape(letterbox: bool) -> void:
 	if not is_inside_tree():
 		return
@@ -465,8 +395,6 @@ func _apply_canvas_shape(letterbox: bool) -> void:
 		root.content_scale_size = BASE_CANVAS
 
 ## The windowed sizes that fit on the current monitor.
-## ISSUE #456: measured against the WHOLE screen, not the usable rect - the taskbar made a 1080p
-## monitor's usable area ~1920x1040, so 1920x1080 windowed was never offered on a 1080p screen.
 func window_size_options_fitting() -> Array:
 	var usable := DisplayServer.screen_get_size(DisplayServer.window_get_current_screen())
 	var out: Array = []
@@ -484,8 +412,7 @@ func _parse_window_size(opt: String) -> Vector2i:
 		return Vector2i(1920, 1080)
 	return Vector2i(int(parts[0]), int(parts[1]))
 
-## Puts the window into the saved mode and size. Safe to call any time; a no-op
-## headless (the autotester) where there is no window to change.
+## Puts the window into the saved mode and size.
 func apply_display() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
@@ -507,16 +434,14 @@ func apply_display() -> void:
 			if fits_usable:
 				DisplayServer.window_set_position(usable.position + (usable.size - want) / 2)
 			else:
-				# ISSUE #456: a window the size of the monitor (1920x1080 on a 1080p screen). The game area
-				# is pinned to the screen's top-left, nudged down just enough to keep the title bar on screen;
-				# the bottom edge runs under the taskbar, which is what a full-size window means.
+				# The game area is pinned to the screen's top-left, nudged down just enough to keep the title
+				# bar on screen; the bottom edge runs under the taskbar, which is what a full-size window
+				# means.
 				DisplayServer.window_set_position(whole.position)
 				var deco: Vector2i = DisplayServer.window_get_position() - DisplayServer.window_get_position_with_decorations()
 				var pos := whole.position + Vector2i((whole.size.x - want.x) / 2, maxi(0, deco.y))
 				DisplayServer.window_set_position(pos)
 	_apply_canvas_shape(window_mode_setting != "windowed" and fullscreen_size_setting != FULLSCREEN_SIZE_NATIVE)
-	print("DISPLAY: ", window_mode_setting, " ", window_size_setting, " screen area ", fullscreen_size_setting,
-		" -> canvas ", get_tree().root.get_visible_rect().size if is_inside_tree() else Vector2.ZERO)
 
 func _load_display() -> void:
 	var data := _read_settings()
@@ -528,27 +453,22 @@ func _load_display() -> void:
 	fullscreen_size_setting = fsize if fsize in fullscreen_size_options() else DEFAULT_FULLSCREEN_SIZE
 	# `-- --window=WxH` opens a plain window of that size for this run only (nothing is
 	# saved), so a screen SHAPE can be tested on any monitor: 1280x800 is 16:10, 1720x720
-	# is 21:9, 1920x540 is 32:9. Godot's own --windowed does not beat the project's
-	# exclusive-fullscreen mode, hence our own flag.
+	# is 21:9, 1920x540 is 32:9.
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--window="):
 			var want := _parse_window_size(a.trim_prefix("--window="))
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 			DisplayServer.window_set_size(want)
-			print("DISPLAY: --window=", want, " for this run")
 			return
 	apply_display()
 
 # "Tutorial messages for next match": "on" plays the generic tutorial messages in the NEXT match the player starts, whoever it is against, then turns
-# itself back off once that match ends. See Tutorial_Director.gd.
+# itself back off once that match ends.
 const TUTORIAL_NEXT_MATCH_OPTIONS := ["off", "on"]
 var tutorial_next_match_setting: String = "off"
-## ISSUE #344: true while a tutorial the player must finish is running (Olly's newby / rules match,
-## the newby's follow-up match). Not saved -- Tutorial_Director sets and clears it.
+## Not saved -- Tutorial_Director sets and clears it.
 var mandatory_tutorial_running: bool = false
 
-## ISSUE #344: the tutorial row is shown On and can't be changed while a must-finish tutorial is
-## running or the newby's follow-up match is still to come.
 func tutorial_option_locked() -> bool:
 	return mandatory_tutorial_running or bool(progress.get(TUTORIAL_TIPS_KEY, false))
 
@@ -561,10 +481,8 @@ func set_tutorial_next_match(choice: String, save: bool = true) -> void:
 	if save:
 		_save_setting_field("tutorial_next_match", tutorial_next_match_setting)
 
-# Applies a preset key to the live multiplier. Pass save = false to set it without touching the
-# save file (used on boot).
-## Sets the one animation-speed preset. All three domains follow it through
-## _apply_animation_multipliers(), each from its own table.
+# Applies a preset key to the live multiplier.
+## Sets the one animation-speed preset.
 func set_animation_speed(preset: String, save: bool = true) -> void:
 	if not preset in ANIMATION_SPEED_OPTIONS:
 		push_warning("GameState: unknown animation speed preset '" + preset + "'")
@@ -575,8 +493,7 @@ func set_animation_speed(preset: String, save: bool = true) -> void:
 		_save_setting_field("animation_speed", animation_speed_setting)
 
 
-## Sets the message-box typing speed. The live delay is recomputed in
-## _apply_animation_multipliers() so reduce motion always wins while it is on.
+## Sets the message-box typing speed.
 func set_text_speed(preset: String, save: bool = true) -> void:
 	if not preset in TEXT_SPEED_OPTIONS:
 		push_warning("GameState: unknown text speed preset '" + preset + "'")
@@ -587,8 +504,7 @@ func set_text_speed(preset: String, save: bool = true) -> void:
 		_save_setting_field("text_speed", text_speed_setting)
 
 
-## Reduce motion. Overrides the speed preset for as long as it is on, so turning it off must
-## recompute rather than restore — which is exactly what _apply_animation_multipliers() does.
+## Reduce motion.
 func set_reduce_motion(choice: String, save: bool = true) -> void:
 	if not choice in REDUCE_MOTION_OPTIONS:
 		push_warning("GameState: unknown reduce motion choice '" + choice + "'")
@@ -599,8 +515,7 @@ func set_reduce_motion(choice: String, save: bool = true) -> void:
 		_save_setting_field("reduce_motion", reduce_motion_setting)
 
 
-## The single place the three live multipliers are computed. Called by both setters, so the pair of
-## settings can never disagree with the numbers the game is actually animating at.
+## The single place the three live multipliers are computed.
 func _apply_animation_multipliers() -> void:
 	if reduce_motion_setting == "where_possible":
 		card_match_animation_speed = SKIP_MULTIPLIER
@@ -626,22 +541,19 @@ func set_intro_outro(choice: String, save: bool = true) -> void:
 		_save_setting_field("intro_outro_animation", intro_outro_setting)
 
 
-## Sets the UI colour theme and persists it. Pass save = false on boot.
+## Sets the UI colour theme and persists it.
 ##
 ## UITheme owns the list of valid names and the default, so an empty or unknown
 ## value falls back to UITheme.DEFAULT_THEME rather than to a const copied here.
-## That means adding a theme is still a one-file change.
 ##
 ## Changing this does NOT repaint anything already on screen — UITheme emits
 ## theme_changed for the live chrome, but baked button art and every colour a
-## screen read at build time only refresh when that screen is rebuilt. The
-## Options screen re-enters itself after saving for exactly this reason.
+## screen read at build time only refresh when that screen is rebuilt.
 func set_ui_theme(theme_name: String, save: bool = true) -> void:
 	var ui := get_node_or_null("/root/UITheme")
 	if ui == null:
 		return
 	var name := theme_name
-	# ISSUE #482: themes are hidden - a save that picked another one is put back on the default.
 	if ui.THEME_PICKER_HIDDEN and name != ui.DEFAULT_THEME:
 		name = ui.DEFAULT_THEME
 	if name == "" or not ui.THEMES.has(name):
@@ -654,25 +566,7 @@ func set_ui_theme(theme_name: String, save: bool = true) -> void:
 		_save_setting_field("ui_theme", ui_theme_setting)
 
 
-## Shows or hides the chrome bars' paint. Pass save = false on boot.
-##
-## Emits theme_changed so any bar already on screen picks it up — the Options
-## screen is sometimes an overlay with the map still loaded behind it, and that
-## map's bars are never rebuilt.
-func set_hide_bars(choice: String, save: bool = true) -> void:
-	if not choice in HIDE_BARS_OPTIONS:
-		push_warning("GameState: unknown hide bars choice '" + choice + "'")
-		return
-	hide_bars_setting = choice
-	var ui := get_node_or_null("/root/UITheme")
-	if ui != null:
-		ui.theme_changed.emit()
-	if save:
-		_save_setting_field("hide_bars", hide_bars_setting)
-
-# Reads every saved animation preset out of Player_Current_Data.json and applies it. Called once on
-# boot. An unknown value falls back to the default rather than erroring, so a wiped or hand-edited
-# save still boots cleanly.
+# Reads every saved animation preset out of Player_Current_Data.json and applies it.
 func _load_animation_speed() -> void:
 	var data := _read_settings()
 
@@ -699,15 +593,8 @@ func _load_animation_speed() -> void:
 	set_intro_outro(intro, false)
 
 	# The colour theme rides along here because this runs once on boot, before any
-	# screen builds. It MUST be applied before the first screen reads a colour or
-	# the boot splash paints itself in the default theme and everything after it
-	# disagrees. An unknown name falls back inside set_ui_theme().
+	# screen builds.
 	set_ui_theme(str(data.get("ui_theme", "")), false)
-
-	var bars: String = str(data.get("hide_bars", DEFAULT_HIDE_BARS))
-	if not bars in HIDE_BARS_OPTIONS:
-		bars = DEFAULT_HIDE_BARS
-	set_hide_bars(bars, false)
 
 	var box_style: String = str(data.get("msgbox_style", DEFAULT_MSGBOX_STYLE))
 	set_msgbox_style(box_style if box_style in MSGBOX_STYLE_OPTIONS else DEFAULT_MSGBOX_STYLE, false)
@@ -723,21 +610,17 @@ func _load_animation_speed() -> void:
 	var tut: String = str(data.get("tutorial_next_match", "off"))
 	set_tutorial_next_match(tut if tut in TUTORIAL_NEXT_MATCH_OPTIONS else "off", false)
 
-# ISSUE #35: the overworld walking-speed presets offered by the Options screen, keyed by the value
-# stored in Player_Current_Data.json under "walking_speed". TWEAKABLE — raising a number speeds that
-# preset up. Shift-to-run stacks on top of this (run_multiplier in Player_Object_Script.gd), so the
-# gap between slow and fast reads more clearly while walking than while sprinting.
 const WALKING_SPEED_PRESETS := {
 	"slow": 0.6,
 	"normal": 1.1,
 	"fast": 1.6,
 }
-const DEFAULT_WALKING_SPEED := "normal"   # ISSUE #604
+const DEFAULT_WALKING_SPEED := "normal"
 
-# The player's currently selected preset key. Persisted in Player_Current_Data.json.
+# The player's currently selected preset key.
 var walking_speed_setting: String = DEFAULT_WALKING_SPEED
 
-# Applies a preset key to the live walking multiplier. Pass save = true to also persist it.
+# Applies a preset key to the live walking multiplier.
 func set_walking_speed(preset: String, save: bool = true) -> void:
 	if not WALKING_SPEED_PRESETS.has(preset):
 		push_warning("GameState: unknown walking speed preset '" + preset + "'")
@@ -747,7 +630,7 @@ func set_walking_speed(preset: String, save: bool = true) -> void:
 	if save:
 		_save_walking_speed()
 
-# Reads the saved preset out of Player_Current_Data.json and applies it. Called once on boot.
+# Reads the saved preset out of Player_Current_Data.json and applies it.
 func _load_walking_speed() -> void:
 	var data := _read_settings()
 	var preset: String = str(data.get("walking_speed", DEFAULT_WALKING_SPEED))
@@ -758,16 +641,8 @@ func _load_walking_speed() -> void:
 func _save_walking_speed() -> void:
 	_save_setting_field("walking_speed", walking_speed_setting)
 
-# ISSUE #35: the two match-rule variants offered by the Options screen. Each entry is the string
-# stored in Player_Current_Data.json, and is copied into the match core's own burn_rules /
-# confusion_rules at the start of every match.
-#   Confusion — base_set:   retreat flip AFTER paying the energy; tails = energy still discarded
-#                           and the Pokemon stays put.
-#               fairer:     retreat flip BEFORE paying the energy; tails = 20 self-damage and the
-#                           retreat is cancelled, but the energy is kept. (House rule.)
-#               modern_era: confusion doesn't affect retreat at all (ex-era rules).
-#   Burn      — base_set:   flip between turns; tails = 20 burn damage, and burn never self-cures.
-#               modern_era: 20 burn damage every turn, then flip — heads cures the burn.
+# Each entry is the string stored in Player_Current_Data.json, and is copied into the match core's
+# own burn_rules / confusion_rules at the start of every match.
 const CONFUSION_RULE_OPTIONS := ["base_set_confusion_rules", "fairer_confusion_rules", "modern_era_confusion_rules"]
 const BURN_RULE_OPTIONS      := ["base_set_burn_rules", "modern_era_burn_rules"]
 const DEFAULT_CONFUSION_RULE := "base_set_confusion_rules"
@@ -776,7 +651,7 @@ const DEFAULT_BURN_RULE      := "base_set_burn_rules"
 var confusion_rule_setting: String = DEFAULT_CONFUSION_RULE
 var burn_rule_setting: String = DEFAULT_BURN_RULE
 
-# Applies a rule choice. Pass save = false to set it without touching the save file (used on boot).
+# Applies a rule choice.
 func set_confusion_rule(rule: String, save: bool = true) -> void:
 	if not rule in CONFUSION_RULE_OPTIONS:
 		push_warning("GameState: unknown confusion rule '" + rule + "'")
@@ -793,12 +668,10 @@ func set_burn_rule(rule: String, save: bool = true) -> void:
 	if save:
 		_save_setting_field("burn_rules", rule)
 
-## ISSUE #298: THE MATCH-RULE ROWS UNLOCK WITH THE FIRST EX CARD.
 ##
 ## Confusion and Burn rules only differ in the EX era, so the Options screen
 ## hides both rows until the player owns at least one card from this set (ex1
-## is the first EX set they are ever granted). Change the set here if that
-## ever moves. TWEAKABLE.
+## is the first EX set they are ever granted).
 const MATCH_RULES_UNLOCK_SET := "ex1"
 
 func match_rule_options_unlocked() -> bool:
@@ -818,9 +691,8 @@ func owns_any_card_in_set(set_id: String) -> bool:
 			return true
 	return false
 
-## ISSUE #394: Darkness and Metal Energy arrive with the neo sets. "Unlocked" = the player owns at least
-## one card from any neo set. Gates the type pickers (Buzzap, Conversion, Energy Converter...) so they
-## don't offer types the player hasn't met yet. Read live (a pack opened mid-session counts at once).
+## "Unlocked" = the player owns at least one card from any neo set. Gates the type pickers (Buzzap,
+## Conversion, Energy Converter...) so they don't offer types the player hasn't met yet.
 const NEO_SET_IDS := ["neo1", "neo2", "neo3", "neo4", "np"]
 func neo_unlocked() -> bool:
 	for set_id in NEO_SET_IDS:
@@ -828,7 +700,7 @@ func neo_unlocked() -> bool:
 			return true
 	return false
 
-# Reads both saved rule choices out of Player_Current_Data.json. Called once on boot.
+# Reads both saved rule choices out of Player_Current_Data.json.
 func _load_rule_settings() -> void:
 	var data := _read_settings()
 	var confusion: String = str(data.get("confusion_rules", DEFAULT_CONFUSION_RULE))
@@ -840,18 +712,11 @@ func _load_rule_settings() -> void:
 		burn = DEFAULT_BURN_RULE
 	set_burn_rule(burn, false)
 
-# NOTE: message box colour is deliberately NOT a setting here. Each NPC/opponent carries its own
-# `message_colour` in All_NPC_Constant_Data.json and the box is themed per speaker — see
-# MessageBoxTheme.
+# NOTE: message box colour is deliberately NOT a setting here.
 
 # ─── Audio volume ────────────────────────────────────────────────────────────
-# Two independent 0.0 - 1.0 levels, one per audio bus. Unlike every other Options row these are
-# continuous rather than a preset key, because they are driven by sliders. The actual decibel
-# conversion and the bus wiring live in Sound_Manager_Script.gd; GameState only owns the value and
-# its persistence in Player_Current_Data.json ("music_volume" / "sfx_volume").
+# Two independent 0.0 - 1.0 levels, one per audio bus.
 #
-# TWEAKABLE — the level a fresh save boots on. 0.8 rather than 1.0 so there is headroom to turn the
-# game UP, which is the more useful direction when the default mix already sits near the ceiling.
 const DEFAULT_MUSIC_VOLUME := 0.8
 const DEFAULT_SFX_VOLUME   := 0.8
 const DEFAULT_CRIES_VOLUME := 0.8
@@ -860,9 +725,7 @@ var music_volume_setting: float = DEFAULT_MUSIC_VOLUME
 var sfx_volume_setting: float   = DEFAULT_SFX_VOLUME
 var cries_volume_setting: float = DEFAULT_CRIES_VOLUME
 
-# Applies a level to the Music bus. Pass save = false while a slider is being dragged so the player
-# hears the change immediately without a disk write per pixel of travel — the Options screen commits
-# it once, on Save.
+# Applies a level to the Music bus.
 func set_music_volume(value: float, save: bool = true) -> void:
 	music_volume_setting = clampf(value, 0.0, 1.0)
 	SoundManagerScript.set_bus_volume(SoundManagerScript.MUSIC_BUS, music_volume_setting)
@@ -882,8 +745,7 @@ func set_cries_volume(value: float, save: bool = true) -> void:
 	if save:
 		_save_setting_field("cries_volume", cries_volume_setting)
 
-# Reads both saved levels out of Player_Current_Data.json and applies them. Called once on boot. A
-# missing or non-numeric value falls back to the default rather than erroring.
+# Reads both saved levels out of Player_Current_Data.json and applies them.
 func _load_audio_volumes() -> void:
 	var data := _read_settings()
 	set_music_volume(_read_volume(data, "music_volume", DEFAULT_MUSIC_VOLUME), false)
@@ -897,16 +759,15 @@ func _read_volume(data: Dictionary, key: String, fallback: float) -> float:
 	return fallback
 
 # ─── Settings file ───────────────────────────────────────────────────────────
-# Every Options value lives in user://Settings.json, NOT in a save slot. Settings belong to
-# the machine, not to a game: the title screen needs the volume, theme and reduce-motion
-# choice before any slot has been picked, and switching slots must not change them.
-# The file is not seeded — a missing key falls back to its default in each loader.
+# Settings belong to the machine, not to a game: the title screen needs the volume, theme
+# and reduce-motion choice before any slot has been picked, and switching slots must not
+# change them.
 
 # Writes a single key into Settings.json, leaving every other key untouched.
 func _save_setting_field(key: String, value) -> void:
 	var data := _read_settings()
 	data[key] = value
-	write_text_atomic(SETTINGS_PATH, JSON.stringify(data, "\t"))   # AUDIT 2026-11-24: safe save
+	write_text_atomic(SETTINGS_PATH, JSON.stringify(data, "\t"))
 
 func _read_settings() -> Dictionary:
 	return _read_json_dict(SETTINGS_PATH)
@@ -916,8 +777,6 @@ func _read_current_data() -> Dictionary:
 
 ## Any JSON file as a Dictionary, or empty if it is missing or malformed.
 func _read_json_dict(path: String) -> Dictionary:
-	# AUDIT 2026-11-24: save files (user://) fall back to the copy write_text_atomic() keeps, so an unreadable
-	# Settings.json / Player_Current_Data.json comes back from its backup instead of reading as empty.
 	if path.begins_with("user://"):
 		var got = read_json_with_recovery(path)
 		return got if got is Dictionary else {}
@@ -940,17 +799,14 @@ func scaled_duration(base_seconds: float, multiplier: float) -> float:
 		multiplier = 0.05
 	return base_seconds / multiplier
 
-# ISSUE #35: shorthands for the three animation multipliers. Prefer these over calling
-# scaled_duration() with an explicit multiplier — they keep call sites short enough that wrapping a
-# hardcoded duration stays a drop-in edit:
-#     await get_tree().create_timer(0.5).timeout
-#     await get_tree().create_timer(GameState.match_time(0.5)).timeout
-#   match_time() — anything inside a card match
-#   item_time()  — gift coin/card flips and costume fade-ins
-#   pack_time()  — the pack opening sequence
-# The match intro/outro scenes use plain literal durations; they are governed by an on/off choice,
-# not a multiplier. Do NOT use any of these for loading throttles or asset-streaming waits — at a
-# "skip" preset they collapse to ~0 and would spin those loops.
+# Prefer these over calling scaled_duration() with an explicit multiplier — they keep call sites
+# short enough that wrapping a hardcoded duration stays a drop-in edit: await
+# get_tree().create_timer(0.5).timeout await
+# get_tree().create_timer(GameState.match_time(0.5)).timeout match_time() — anything inside a card
+# match item_time()  — gift coin/card flips and costume fade-ins pack_time()  — the pack opening
+# sequence The match intro/outro scenes use plain literal durations; they are governed by an on/off
+# choice, not a multiplier. Do NOT use any of these for loading throttles or asset-streaming waits —
+# at a "skip" preset they collapse to ~0 and would spin those loops.
 func match_time(base_seconds: float) -> float:
 	return scaled_duration(base_seconds, card_match_animation_speed)
 
@@ -960,32 +816,26 @@ func item_time(base_seconds: float) -> float:
 func pack_time(base_seconds: float) -> float:
 	return scaled_duration(base_seconds, pack_animation_speed)
 
-# True when the player has turned the match intro/outro ceremony OFF. Callers bypass whole sequences
-# (and their sound) rather than playing them fast — see Match_Start_Intro_Script.gd and
-# Match_End_Outro_Script.gd. Note this never suppresses a REWARD reveal: those follow item speed.
+# True when the player has turned the match intro/outro ceremony OFF.
 #
-# This is NOT reduce motion. Reduce motion keeps the intro/outro screen and collapses its
-# animations; this removes the screen. Both can be on, and then the screen never appears at all.
+# This is NOT reduce motion.
 func is_transition_skipped() -> bool:
 	return intro_outro_setting == "skip"
 
-# True when the player has asked for reduced motion. Read it for anything decorative that a
-# multiplier cannot express — the chevron scroll, the selection ring spin, a purely cosmetic drift.
+# True when the player has asked for reduced motion.
 func is_motion_reduced() -> bool:
 	return reduce_motion_setting == "where_possible"
 
 # True when the pack opening animation should be bypassed entirely — the buy press jumps straight to
-# the finished row of cards. See Pack_Opening_Manager._start_pack_opening().
+# the finished row of cards.
 #
-# This used to be its own "skip" preset on the pack speed ladder. It is reduce motion now, so a
-# player who wants to stop watching pack tears turns off one switch rather than hunting three rows.
+# It is reduce motion now, so a player who wants to stop watching pack tears turns off one switch
+# rather than hunting three rows.
 func is_pack_skipped() -> bool:
 	return is_motion_reduced()
 
-# TWEAKABLE — how long the intro / outro / best-of-three entrance takes, per Animation speed
-# preset. Unlike the three tables above these are DIVISORS turned the other way up: the numbers
-# authored into those screens are the FAST timings, and a slower preset stretches them. So a
-# higher number here means a SLOWER screen, the opposite of MATCH_SPEED_PRESETS.
+# Unlike the three tables above these are DIVISORS turned the other way up: the numbers authored
+# into those screens are the FAST timings, and a slower preset stretches them.
 #
 # Every duration AND every delay on those screens goes through transition_time(), so the ratio
 # between elements is identical at all three settings — there is no per-element hand-tuning.
@@ -1001,30 +851,20 @@ const TRANSITION_SPEED_PRESETS := {
 # the one Animation speed row in Options.
 #
 # Under reduce motion the screen still APPEARS and every duration collapses to zero, so each
-# element is already at rest on the first frame. That is the difference the player asked for:
-# they want to stop the sliding and the fading, not to stop being told who they are about to
-# fight. Removing the screen outright is what the separate intro/outro row does.
+# element is already at rest on the first frame.
 func transition_time(base_seconds: float) -> float:
 	if is_motion_reduced():
 		return 0.0
 	return base_seconds * float(TRANSITION_SPEED_PRESETS.get(animation_speed_setting, 1.0))
 
 var sleep_wakeup_fade: bool = false
-## True from the moment the player agrees to sleep until the next map loads. The overworld
-## clock stays hidden and keeps the night's time drawn meanwhile, so it only peeks (and sweeps
-## to the morning) once the player has woken up. Cleared at the top of BaseMapScene._ready.
+## True from the moment the player agrees to sleep until the next map loads.
 var going_to_bed: bool = false
 
-# ISSUE #53: when a sub-menu (deck/costume/coin/sleeves/options/info) closes back to the standalone
-# Main Menu, the menu redirects to the saved map scene with this flag set so the map is reloaded and
-# the main menu is reopened as a transparent overlay on top of it (rather than showing black behind).
 var reopen_menu_overlay: bool = false
 
-# ISSUE #53 (retest): the live map scene registers itself here while its main-menu overlay is open.
 # Sub-menus are then opened/closed as overlays on top of the still-loaded map, so returning to the
-# main menu is instant instead of triggering a full world reload (the long black screen). Both
-# helpers return false when there is no host (e.g. the menu was reached from a non-map scene), so
-# every caller can fall back to the old change_scene behaviour.
+# main menu is instant instead of triggering a full world reload (the long black screen).
 var menu_overlay_host: Node = null
 
 func open_sub_menu(scene_path: String) -> bool:
@@ -1042,12 +882,7 @@ func close_sub_menu() -> bool:
 # ============================================================
 # MATCH SERIES (best-of-N support)
 # ============================================================
-# Ephemeral — never saved to disk. Quitting the app mid-series
-# resets the player to challenging the opponent fresh.
-# Driven by an opponent's optional "match_format" field
-# (e.g. "best_of_3"). Mid-series rematches bypass the outro and
-# route straight to the intro; only the deciding game shows
-# the outro/rewards.
+# Ephemeral — never saved to disk.
 var series_active: bool = false
 var series_format: String = ""
 var series_opponent_name: String = ""
@@ -1057,14 +892,11 @@ var series_required_to_win: int = 0
 var series_total_games: int = 0
 var series_round_results: Array = []
 ## Each game's result ("win"/"loss") in the series that just ended, kept because
-## clear_match_series() wipes series_round_results. Written by the Best_Of_3 transition as it
-## hands a decided series to the outro, and by a forfeit. Empty for a single match. The outro
-## reads it for the clock (score_match_for_time) and clears it.
+## clear_match_series() wipes series_round_results.
 var last_series_results: Array = []
-## The match just ended by the player forfeiting. Read and cleared with last_series_results.
+## The match just ended by the player forfeiting.
 var last_match_forfeited: bool = false
-## Whether the last match or series was won. Set by the outro for the overworld, because
-## battle_result is cleared on the way back (the late goodbye picks its line from this).
+## Whether the last match or series was won.
 var last_match_won: bool = false
 
 func start_match_series(opponent_name: String, match_format: String) -> void:
@@ -1096,11 +928,9 @@ func clear_match_series() -> void:
 	series_round_results = []
 
 # ============================================================
-# CURRENT SCENE PERSISTENCE
-# Tracks the player's current map and position so that the
-# splash-screen entry point can resume them at the right place
-# after the game restarts. Updated whenever the player moves
-# between map scenes.
+# CURRENT SCENE PERSISTENCE Tracks the player's current map and
+# position so that the splash-screen entry point can resume
+# them at the right place after the game restarts.
 # ============================================================
 
 const DEFAULT_START_SCENE := "res://Scenes/Map_Scenes/Player_House_Upstairs.tscn"
@@ -1123,8 +953,7 @@ func has_saved_player_position() -> bool:
 	return progress.has("current_player_position")
 
 # Captures the live player position from whichever map scene is active and
-# writes it to disk. Called on window close so a quit-mid-walk doesn't lose
-# the player's actual position.
+# writes it to disk.
 func _save_live_player_position_on_quit() -> void:
 	var current_scene = get_tree().current_scene
 	if current_scene == null:
@@ -1143,12 +972,9 @@ func _notification(what: int) -> void:
 		get_tree().quit()
 
 # ============================================================
-# MENU RETURN STATE
-# Set by a map scene before opening the main menu so the player
-# can be restored to the exact spot when the menu closes.
-# Survives navigation through sub-menus (deck builder, options,
-# coin case, trainer card) and is consumed by the destination
-# map scene's _ready.
+# MENU RETURN STATE Set by a map scene before opening the main
+# menu so the player can be restored to the exact spot when the
+# menu closes.
 # ============================================================
 
 var has_menu_return_state: bool = false
@@ -1167,8 +993,7 @@ func clear_menu_return_state() -> void:
 	menu_return_scene_path = ""
 
 ## Set by the pause menu's "Quit to Main Menu" just before it changes to the boot
-## splash. The splash reads and clears it: no loading animation, straight to
-## "Press any key", fading in from the black the game faded out to.
+## splash.
 var skip_title_intro: bool = false
 
 # Progress tracking
@@ -1177,10 +1002,6 @@ var progress: Dictionary = {}
 # ============================================================
 # SAVE SLOTS
 # ============================================================
-# Every per-game file lives in its own slot folder, user://Save_Slot_<n>/:
-#   Player_Game_Progress.json, Player_Current_Data.json, Nature_guide.json,
-#   Player_Owned_Cards/, Player_Decks/
-# Decks are PER SLOT — a new game starts with only the seeded starter deck.
 #
 # The paths below are properties, not consts: they always point into the slot in
 # `current_slot`, so every caller that reads GameState.PROGRESS_PATH and friends
@@ -1188,12 +1009,10 @@ var progress: Dictionary = {}
 # start_new_game(); never assign current_slot by hand, the in-memory progress has
 # to be reloaded with it (see the save-file invariant on reset_new_game below).
 #
-# Options are NOT in a slot — see SETTINGS_PATH. Match logs and autotest output
-# stay at the user:// root too; they are dev tools, not save data.
+# Options are NOT in a slot — see SETTINGS_PATH.
 #
 # A slot counts as a SAVE only once its first-launch setup is finished
-# (first_launch_complete). A slot that was seeded but abandoned during setup shows
-# as Empty and is wiped by the next New Game in it.
+# (first_launch_complete).
 const SAVE_SLOT_COUNT := 3
 const SETTINGS_PATH := "user://Settings.json"
 
@@ -1233,55 +1052,37 @@ func get_player_direction() -> String:
 	return last_player_direction
 
 
-
-
-
 # ============================================================
-# ISSUE #254 - CLICK QUEUEING
 # ============================================================
-# REVERTED at the user's request (01/09/2026 retest 2). There WAS a global
-# `_input` here that swallowed any mouse press arriving within 260ms of the last
-# accepted one. It is gone, and deliberately not coming back.
+# There WAS a global `_input` here that swallowed any mouse press arriving within
+# 260ms of the last accepted one.
 #
 # Why the whole idea was wrong: a time window can only ever say "that click came
 # too soon", and the symptom the player actually sees - a button that keeps
 # firing after they have stopped clicking - is a SLOW SCREEN, not a fast player.
-# When a handler takes 300ms to redraw, every one of the player's clicks is
-# hundreds of ms apart and every one of them is legitimate, so no window catches
-# them; meanwhile the window is busy eating deliberate clicks on every fast
-# screen in the game. It cost real input and bought nothing.
 #
 # The fix that does work is per-screen and is the opposite shape: a control that
-# starts something is held DISABLED until the thing it started is on screen. See
-# Pack_Purchase_Script._step_to_current_set for the worked example, and
-# UIKit.hold_buttons() for the helper to do it on any other screen that shows the
-# same symptom.
+# starts something is held DISABLED until the thing it started is on screen.
 
 
 func _ready():
-	FrostGlass.watch_buttons(get_tree())   # 2026-12-09 (user): translucent buttons are frosted glass
-	_load_animation_speed()   # ISSUE #35: apply the saved Options animation-speed preset
+	FrostGlass.watch_buttons(get_tree())
+	_load_animation_speed()
 	_load_display()
-	_load_walking_speed()     # ISSUE #35: apply the saved Options overworld walking-speed preset
-	_load_rule_settings()     # ISSUE #35: apply the saved Options confusion / burn rule choices
+	_load_walking_speed()
+	_load_rule_settings()
 	_load_audio_volumes()     # apply the saved Options music / SFX volume levels to the audio buses
 
-	# The LAST slot played is loaded on boot, before the title screen has asked. That is
-	# what keeps a map scene run straight from the editor, and the autotester, working:
-	# they never pass through the save select. The title screen calls load_slot() /
-	# start_new_game() again for whichever slot the player actually picks.
+	# The LAST slot played is loaded on boot, before the title screen has asked.
 	current_slot = clampi(int(_read_settings().get("last_slot", 1)), 1, SAVE_SLOT_COUNT)
 	_ensure_user_data_exists()
 	load_progress()
 
 # ============================================================
-# SLOT SEEDING (res:// → user://Save_Slot_<n>/)
 # ============================================================
 
 func _ensure_user_data_exists():
 	DirAccess.make_dir_recursive_absolute(slot_folder(current_slot))
-	# AUDIT 2026-11-24: put back anything a crash mid-save left unreadable BEFORE seeding, which would otherwise
-	# copy a fresh seed over a missing file (a blank collection).
 	recover_save_folder(slot_folder(current_slot))
 
 
@@ -1314,7 +1115,6 @@ func _copy_seed_file(seed_path: String, dest_path: String):
 	var write_file = FileAccess.open(dest_path, FileAccess.WRITE)
 	write_file.store_string(content)
 	write_file.close()
-	print("Copied seed file: ", seed_path, " -> ", dest_path)
 
 
 func _copy_seed_folder(seed_folder: String, dest_folder: String):
@@ -1338,13 +1138,11 @@ func _copy_seed_folder(seed_folder: String, dest_folder: String):
 # ============================================================
 # SLOT SELECTION — load, new game, delete, summary
 # ============================================================
-# Called from the title screen's save select. Nothing else should switch slots.
+# Called from the title screen's save select.
 #
 # ── WHY EVERY SWITCH RELOADS ─────────────────────────────────
 # `progress` is held in memory for the whole session and save_progress() writes
-# the WHOLE dictionary. Pointing current_slot somewhere else without reloading
-# would leave the old slot sitting in RAM, and the very next add_cash() would
-# write all of it into the new slot — see the save-file invariant note above.
+# the WHOLE dictionary.
 
 ## Makes `slot` the live save: seeds anything missing, re-reads it, and remembers it
 ## as the slot to boot into next time.
@@ -1372,9 +1170,7 @@ func load_slot(slot: int) -> void:
 	last_player_direction = "down"
 
 
-## Wipes `slot` back to the shipped seed and makes it the live save. EVERYTHING in
-## the slot goes, decks included — a new game starts with the starter deck only.
-## Stamps today's date as the slot's "Trainer since".
+## Wipes `slot` back to the shipped seed and makes it the live save.
 func start_new_game(slot: int) -> void:
 	_delete_folder_recursive(slot_folder(clampi(slot, 1, SAVE_SLOT_COUNT)))
 	load_slot(slot)
@@ -1382,8 +1178,7 @@ func start_new_game(slot: int) -> void:
 	save_progress()
 
 
-## Deletes a slot outright. If it was the live slot, the live slot is re-seeded
-## empty so nothing in memory still describes the deleted game.
+## Deletes a slot outright.
 func delete_slot(slot: int) -> void:
 	_delete_folder_recursive(slot_folder(slot))
 	if slot == current_slot:
@@ -1397,7 +1192,7 @@ func slot_has_save(slot: int) -> bool:
 
 
 ## What the save select draws for one slot, read straight off its files without
-## loading it. Empty Dictionary for an empty slot.
+## loading it.
 func get_slot_summary(slot: int) -> Dictionary:
 	if not slot_has_save(slot):
 		return {}
@@ -1421,7 +1216,6 @@ func today_string() -> String:
 	return "%02d/%02d/%04d" % [d["day"], d["month"], d["year"]]
 
 
-## Removes a user:// folder and everything under it.
 func _delete_folder_recursive(folder: String) -> void:
 	var dir := DirAccess.open(folder)
 	if dir == null:
@@ -1438,8 +1232,7 @@ func _delete_folder_recursive(folder: String) -> void:
 # ============================================================
 
 func load_progress():
-	# AUDIT 2026-11-24: an unreadable progress file used to be replaced by a near-empty one (and saved straight over
-	# it at the end of this function) - a crash mid-write cost the whole game. Now the last good copy is recovered.
+	# Now the last good copy is recovered.
 	var parsed = read_json_with_recovery(PROGRESS_PATH)
 	if parsed is Dictionary:
 		progress = parsed
@@ -1447,7 +1240,6 @@ func load_progress():
 		progress = {"opponents_beaten": [], "cash": 0, "coins": [], "costumes": []}
 		save_progress()
 
-	# Ensure all expected fields exist for saves created before this update
 	if not progress.has("cash"):
 		progress["cash"] = 0
 	if not progress.has("coins"):
@@ -1477,8 +1269,7 @@ func load_progress():
 		progress["gym_challenge_audience_from_plaza"] = false
 
 	# Story flags are seeded so they are visible in the save file rather than only existing
-	# once raised. An opponent-derived flag is seeded from its own source of truth, so a save
-	# that already beat that opponent starts with the flag up rather than never getting it.
+	# once raised.
 	for unlock_opponent in OPPONENT_FLAG_UNLOCKS:
 		var unlock_flag: String = OPPONENT_FLAG_UNLOCKS[unlock_opponent]
 		if not progress.has(unlock_flag):
@@ -1495,11 +1286,9 @@ func load_progress():
 		progress["npc_interactions"] = old.keys()
 		progress.erase("met_npcs")
 
-	# ISSUE #131: the three starter card backs the player owns from the very first launch.
 	# Kept in step with the "sleeves" array in Player_Data/Player_Game_Progress.json, which is
 	# what a brand-new save actually copies -- this branch only catches a save made before the
-	# key existed. "default" used to stand in here and matched no file on disk, so the sleeve
-	# grid had nothing to show and _resolve_sleeve_path() fell through to its hardcoded default.
+	# key existed.
 	if not progress.has("sleeves"):
 		progress["sleeves"] = STARTER_SLEEVES.duplicate()
 
@@ -1516,8 +1305,7 @@ func load_progress():
 	save_progress()
 
 ## MEDALS: set whenever something that could earn a medal was written (progress saved, cards given or
-## opened). Base_Map_Scene's medal watch clears it and re-checks - so a medal is announced soon after
-## the thing that earned it, not only on the next map load.
+## opened).
 var medals_dirty: bool = true
 
 func save_progress():
@@ -1528,10 +1316,6 @@ func save_progress():
 	write_text_atomic(PROGRESS_PATH, JSON.stringify(progress, "\t"))
 
 
-## SAVE BATCHING (audit 2026-11-30): every set_pokemon_flag* call saves the WHOLE progress file
-## (~40KB, atomic: write + two renames). A loop over the roster used to do that 2-3 times per
-## Pokemon in one frame. hold_saves() ... release_saves() around such a loop makes it ONE write.
-## Pairs must match, with no await in between (the hold is global).
 var _save_hold: int = 0
 var _save_pending: bool = false
 
@@ -1545,10 +1329,9 @@ func release_saves() -> void:
 		save_progress()
 
 
-## AUDIT 2026-11-24: SAFE SAVE. Writes `text` to `path` so a crash, power cut or full disk part-way through can
-## never leave a half-written file: the new text goes to "<path>.tmp" first and is only swapped in once it is
-## complete; the copy it replaces is kept as "<path>.bak" (one save old). read_json_with_recovery() reads them back.
-## Returns false (and leaves the old file untouched) when the write fails.
+## Writes `text` to `path` so a crash, power cut or full disk part-way through can never leave a half-written file:
+## the new text goes to "<path>.tmp" first and is only swapped in once it is complete; the copy it replaces is kept
+## as "<path>.bak" (one save old). read_json_with_recovery() reads them back.
 func write_text_atomic(path: String, text: String) -> bool:
 	var tmp := path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
@@ -1569,9 +1352,7 @@ func write_text_atomic(path: String, text: String) -> bool:
 	return true
 
 
-## AUDIT 2026-11-24: every save file in `folder` (and its sub-folders) that has a ".tmp" / ".bak" beside it and is
-## itself missing or unreadable is restored from that copy (read_json_with_recovery). Only files with a backup
-## beside them are parsed.
+## Only files with a backup beside them are parsed.
 func recover_save_folder(folder: String) -> void:
 	var dir := DirAccess.open(folder)
 	if dir == null:
@@ -1585,10 +1366,8 @@ func recover_save_folder(folder: String) -> void:
 	for main_name in mains:
 		read_json_with_recovery(folder.path_join(main_name))
 
-## AUDIT 2026-11-24: the parsed JSON at `path`, or - when that file is missing or unreadable - the newest good copy
-## write_text_atomic() left behind (".tmp" = a complete write that crashed before the swap, then ".bak" = the save
-## before). An unreadable file is set aside as "<path>.corrupt" rather than lost, and the recovered copy is put back
-## in its place. null when nothing usable exists.
+## An unreadable file is set aside as "<path>.corrupt" rather than lost, and the recovered copy is put back in its
+## place. null when nothing usable exists.
 func read_json_with_recovery(path: String) -> Variant:
 	var main_exists := FileAccess.file_exists(path)
 	if main_exists:
@@ -1706,8 +1485,7 @@ func get_intro_profile() -> Dictionary:
 	return profile
 
 
-## Records the new-game answers and sets the clock to the arrival night. Called
-## by the setup screen just before mark_first_launch_complete(), which saves.
+## Records the new-game answers and sets the clock to the arrival night.
 func apply_new_game_answers(familiarity: String, hard_mode: bool) -> void:
 	progress["familiarity"] = familiarity
 	# Hard Mode is only ever offered to the "experienced" answer.
@@ -1716,7 +1494,7 @@ func apply_new_game_answers(familiarity: String, hard_mode: bool) -> void:
 	progress["date"] = profile["start_date"]
 	progress["time"] = profile["start_time"]
 	# Board labels default from the answer: on for the two learning profiles, off for
-	# the two that already know the game. Options can change it either way after.
+	# the two that already know the game.
 	set_board_labels("on" if bool(profile.get("board_labels", true)) else "off")
 	# Only a bedtime arrival is shut in until bed; an evening one is out with Olly at once.
 	if profile["start_time"] == "Bedtime":
@@ -1726,8 +1504,7 @@ func apply_new_game_answers(familiarity: String, hard_mode: bool) -> void:
 # ============================================================
 # THE ARRIVAL NIGHT — from the taxi to the first sleep
 # ============================================================
-# True from the new game until the player first goes to bed. While it is set the
-# front door will not let them back out, and the bed asks the profile's question.
+# True from the new game until the player first goes to bed.
 const ARRIVAL_NIGHT_KEY := "arrival_night"
 const ARRIVAL_DOOR_TEXT := "I'm too tired and it's way too late to go back out now! I really need to go to bed..."
 
@@ -1758,8 +1535,7 @@ func sleep_prompt_text() -> String:
 	return BED_SLEEP_PROMPT_DEFAULT
 
 
-## Sleeps through to the next day. The arrival night wakes up to the profile's
-## wake_time ("rules" sleeps in to the afternoon); every other night to the morning.
+## Sleeps through to the next day.
 func sleep_until_next_day() -> void:
 	var wake := "Morning"
 	if is_arrival_night():
@@ -1775,26 +1551,22 @@ func sleep_until_next_day() -> void:
 # OLLY'S INTRO — the decks he hands over and the deck he plays
 # ============================================================
 # The decks ship in res://Player_Data/Starter_Decks/ (a new save owns no deck until
-# Olly gives one). Granting a deck gives its cards, copies the deck file into the
-# save and makes it the active deck.
+# Olly gives one).
 
 const STARTER_DECKS_FOLDER := "res://Player_Data/Starter_Decks/"
 const STARTER_DECK_BASIC   := "Basic Starter Deck"
-# The three pair decks, by name stem. " Starter Deck" or " Deck" is appended.
+# The three pair decks, by name stem.
 const STARTER_DECK_PAIRS: Array = ["Water Fight", "Grass Psy", "Fire Shock"]
 # Olly's pick against the player's: "weak" is the one the player's deck beats.
 const OLLY_DECK_WEAK := {"Fire Shock": "Grass Psy", "Water Fight": "Fire Shock", "Grass Psy": "Water Fight"}
 const OLLY_DECK_STRONG := {"Fire Shock": "Water Fight", "Water Fight": "Grass Psy", "Grass Psy": "Fire Shock"}
-# Hard Mode's draft: art ids, one per pack (4 Base Set, 4 Jungle, 4 Fossil - one more of each
-# added 2026-11-03).
 const HARD_MODE_DRAFT_PACKS := [
 	"base1_a", "base1_b", "base1_c", "base1_a",
 	"base2_a", "base2_b", "base2_c", "base2_a",
 	"base3_a", "base3_b", "base3_c", "base3_a",
 ]
 
-# The one-off bonus packs Olly hands over after the match. Fixed contents, opened
-# like a normal pack: the art id IS the key (Image_Assets/Packs/<id>.png).
+# The one-off bonus packs Olly hands over after the match.
 const FIXED_PACKS := {
 	# Newby: Farfetch'd x2, Starmie x2, Dugtrio x2, Raticate x2, Bulbasaur x2, Ivysaur, Abra x2,
 	# Kadabra, Maintenance, Pokedex, Energy Retrieval, Double Colorless Energy.
@@ -1802,7 +1574,6 @@ const FIXED_PACKS := {
 		"base1-40", "base1-40", "base1-44", "base1-44", "base1-30", "base1-43", "base1-43",
 		"base1-32", "base1-83", "base1-87", "base1-81", "base1-96"],
 	# "rules", by the pair picked: the evolutions the Starter Deck is missing next to the full Deck.
-	# Fire Shock: Charmander, Charmeleon x2, Growlithe, Arcanine x2, Pikachu, Raichu x2, Magnemite, Magneton x2.
 	"bonus1_a": ["base1-46", "base1-24", "base1-24", "base1-28", "base1-23", "base1-23",
 		"base1-58", "base1-14", "base1-14", "base1-53", "base1-9", "base1-9"],
 	# Water Fight: Squirtle, Wartortle x2, Staryu, Starmie x2, Machop, Machoke x2, Diglett, Dugtrio x2.
@@ -1816,12 +1587,12 @@ const FIXED_PACKS := {
 const BONUS_PACK_FOR_PAIR := {"Fire Shock": "bonus1_a", "Water Fight": "bonus1_b", "Grass Psy": "bonus1_c"}
 
 ## Set by Olly's Hard Mode intro before it opens the deck builder: the map to go back to
-## once the drafted deck is saved. Non-empty puts the deck builder in draft mode.
+## once the drafted deck is saved.
 var draft_deck_return_scene: String = ""
 
-## Overlaid on the opponent's character-file entry by the match intro, the match and
-## the outro, so a story battle can change its deck, prizes and rewards for one fight
-## (Olly's intro). Set by MapManager.start_forced_battle(); cleared by every other battle.
+## Overlaid on the opponent's character-file entry by the match intro, the match and the
+## outro, so a story battle can change its deck, prizes and rewards for one fight (Olly's
+## intro).
 var forced_opponent_overrides: Dictionary = {}
 
 ## Set when the newby player wins Olly's scripted match: their NEXT match plays the key
@@ -1830,7 +1601,7 @@ const TUTORIAL_TIPS_KEY := "tutorial_tips_next_match"
 
 ## "Fire Shock" etc. -- the player's pair, once Olly's deck choice is made.
 const INTRO_PAIR_KEY := "intro_deck_pair"
-## Raised when Olly's match is over. Unlocks the menu's deck, coin and sleeve screens.
+## Raised when Olly's match is over.
 const INTRO_DONE_FLAG := "olly_intro_done"
 
 
@@ -1887,7 +1658,7 @@ func grant_starter_deck(deck_name: String) -> void:
 
 	var current := _read_current_data()
 	current["deck"] = deck_name
-	write_text_atomic(PLAYER_CURRENT_DATA_PATH, JSON.stringify(current, "\t"))   # AUDIT 2026-11-24: safe save
+	write_text_atomic(PLAYER_CURRENT_DATA_PATH, JSON.stringify(current, "\t"))
 
 
 # ============================================================
@@ -1895,13 +1666,9 @@ func grant_starter_deck(deck_name: String) -> void:
 # ============================================================
 # The intro has two checkpoints and nothing in between counts: stepping outside to meet
 # Olly (OllyIntroCutscene start), and the match being decided (won, or lost for good).
-# Hard Mode has one more: the drafted deck being saved.
 #
 # A checkpoint is a COPY of the slot's save files -- progress (which holds the map and
-# position), current data, owned cards and decks -- in INTRO_CHECKPOINT_DIR. If the slot
-# is loaded while one exists, the copy is put back: the deck Olly gave, the pack cards,
-# a half-built deck and a match that was quit all vanish, and the scene plays again
-# (Hard Mode rolls nine new packs). Deciding the match deletes the checkpoint (outro).
+# position), current data, owned cards and decks -- in INTRO_CHECKPOINT_DIR.
 
 const INTRO_CHECKPOINT_DIR := "_intro_checkpoint/"
 ## Set in a checkpoint's copy of progress: Olly runs up again on load, wherever the
@@ -1913,8 +1680,7 @@ func _intro_checkpoint_folder() -> String:
 	return slot_folder(current_slot) + INTRO_CHECKPOINT_DIR
 
 
-## Snapshots the slot as it stands now. `restart_scene` marks the copy so the intro
-## replays from Olly's arrival when it is restored.
+## Snapshots the slot as it stands now.
 func save_intro_checkpoint(restart_scene: bool) -> void:
 	save_progress()
 	var cp := _intro_checkpoint_folder()
@@ -1930,7 +1696,6 @@ func save_intro_checkpoint(restart_scene: bool) -> void:
 	DirAccess.copy_absolute(PLAYER_CURRENT_DATA_PATH, cp + "Player_Current_Data.json")
 	for pair in [[OWNED_CARDS_FOLDER, cp + "Player_Owned_Cards/"], [PLAYER_DECKS_FOLDER, cp + "Player_Decks/"]]:
 		_copy_folder_files(pair[0], pair[1])
-	print("INTRO CHECKPOINT: saved", " (replays Olly's arrival)" if restart_scene else "")
 
 
 ## The match is decided: the checkpoint is spent.
@@ -1953,7 +1718,6 @@ func _restore_intro_checkpoint() -> void:
 		_delete_folder_recursive(pair[1])
 		DirAccess.make_dir_recursive_absolute(pair[1])
 		_copy_folder_files(pair[0], pair[1])
-	print("INTRO CHECKPOINT: restored -- Olly's intro picks up from its last checkpoint")
 
 
 func _copy_folder_files(from: String, to: String) -> void:
@@ -1978,31 +1742,20 @@ func has_saved_deck() -> bool:
 # ============================================================
 # TIME ADVANCE — the points that move the clock on
 # ============================================================
-# Every slot has a points target (time_points_to_advance). Matches, fish and opened packs add points.
-# settle_time_points() moves the slot on once the target is reached and CARRIES any spare points
-# into the next slot. It runs at the end of a match (outro), when a caught fish is let go
-# (MapManager.finish_fishing) and on every map load (BaseMapScene._ready). Bedtime never moves to
-# another slot; points still run the clock on through the small hours until the bed.
+# Every slot has a points target (time_points_to_advance).
 #
-# The clock face: a slot is 4 hours, so a 40-point slot is 10 points an hour. Days 1 and 2 have
-# shorter slots, which makes each point worth more of the hand (clock_hours).
+# The clock face: a slot is 4 hours, so a 40-point slot is 10 points an hour.
 #
-# Days 1 and 2: only a FIRST win scores. Everything else scores nothing.
-# Day 3 on: see the TIME_POINTS values below.
+# Days 1 and 2: only a FIRST win scores.
 #
 # Best of 3: each game won scores +10 against an opponent not yet beaten or +6 against one
 # already beaten, each game lost scores +4, then the series result scores the same as a single
-# match (first win +10, rematch win +6, loss +4). So a first win at 2-0 is 10+10+10 = 30, at 2-1
-# is 10+4+10+10 = 34, and a loss to a new opponent at 1-2 is 10+4+4+4 = 22. A forfeit scores the
-# games already finished plus TIME_POINTS_FORFEIT, with no series result, so forfeiting at the
-# start of a series is never a faster way to skip time than forfeiting a single match.
+# match (first win +10, rematch win +6, loss +4).
 
-## TWEAKABLE -- the points target for each slot.
 const TIME_POINTS_DAY_1 := 20               # 2 first wins
 const TIME_POINTS_DAY_2 := 30               # 3 first wins
 const TIME_POINTS_PER_SLOT := 40            # day 3 on: 4 first wins, 7 rematches or 10 losses
 
-## TWEAKABLE -- what each result is worth.
 const TIME_POINTS_FIRST_WIN := 10
 const TIME_POINTS_REMATCH_WIN := 6
 const TIME_POINTS_LOSS := 4
@@ -2041,16 +1794,12 @@ func add_time_points(amount: int) -> void:
 
 
 # ---- The café morning (day 2, every start but Expert) -----------------------------------------
-## TWEAKABLE -- what each Olly / Ellie / Alexander match is worth on the café morning, won or lost.
-## Olly + Ellie + Alexander = 30 = the whole day-2 slot. The slot itself never moves on points
-## that morning: the café jumps to the afternoon once Ellie's and Alexander's matches are played
-## (with or without Olly's), with the points zeroed.
+## Olly + Ellie + Alexander = 30 = the whole day-2 slot.
 const TIME_POINTS_CAFE_BATTLE := 10
 const CAFE_MORNING_BATTLERS := ["Olly", "Ellie", "Alexander"]
 
 ## The outro's scoring call for a finished match on the café morning: Olly (outside the house on
 ## "played", or at the café), Ellie or Alexander score TIME_POINTS_CAFE_BATTLE, anyone else nothing.
-## Writes the points directly - add_time_points() is shut that morning.
 func score_cafe_morning_battle() -> void:
 	if not CafeBreakfastCutscene.is_active():
 		return
@@ -2060,15 +1809,14 @@ func score_cafe_morning_battle() -> void:
 	save_progress()
 
 
-## From day 3, like fish. Pack screens are off the map, so a slot change lands as the map comes back.
+## From day 3, like fish.
 func add_pack_opened_time() -> void:
 	if extras_advance_time():
 		add_time_points(TIME_POINTS_PACK)
 
 
-## Fish and packs move the clock from day 3, morning included (2026-11-12, user: briefly frozen
-## until the afternoon, then put back). Until the player registers on morning 3 everything is
-## still capped at TownHallTrioCutscene.MORNING_POINTS_CAP by add_time_points().
+## Until the player registers on morning 3 everything is still capped at
+## TownHallTrioCutscene.MORNING_POINTS_CAP by add_time_points().
 func extras_advance_time() -> bool:
 	return every_match_advances_time()
 
@@ -2099,14 +1847,11 @@ func settle_time_points() -> bool:
 ## The hour each slot starts, counted from midnight of the day it began: 24 = 12am, 26 = 2am.
 const CLOCK_SLOT_START := {"Morning": 8.0, "Afternoon": 12.0, "Evening": 16.0, "Night": 20.0, "Bedtime": 24.0}
 const CLOCK_HOURS_PER_SLOT := 4.0
-## TWEAKABLE -- the latest the clock can show (7:54am), so it never runs into the 8am wake-up.
 const CLOCK_LATEST_HOUR := 31.9
-## TWEAKABLE -- no casting from this hour on (26 = 2am).
 const FISHING_LAST_HOUR := 26.0
 
 
-## The time right now in hours (9.8 = 9:48am, 25.0 = 1am). The slot and points alone decide
-## it, so the clock can never disagree with the slot.
+## The time right now in hours (9.8 = 9:48am, 25.0 = 1am).
 func clock_hours() -> float:
 	var time := get_time()
 	var start: float = CLOCK_SLOT_START.get(time, 8.0)
@@ -2116,7 +1861,7 @@ func clock_hours() -> float:
 	return minf(hours, start + CLOCK_HOURS_PER_SLOT)
 
 
-## The slot an hour value falls in. The clock uses this while its hand sweeps past a boundary.
+## The slot an hour value falls in.
 static func clock_slot_at(hours: float) -> String:
 	if hours >= 24.0:
 		return "Bedtime"
@@ -2129,7 +1874,7 @@ static func clock_slot_at(hours: float) -> String:
 	return "Morning"
 
 
-## "8am", "12pm", "12am", "1am". The digital time only ever shows the whole hour.
+## "8am", "12pm", "12am", "1am".
 static func clock_label(hours: float) -> String:
 	var hour: int = int(floor(hours)) % 24
 	var suffix := "am" if hour < 12 else "pm"
@@ -2148,9 +1893,7 @@ func every_match_advances_time(date: int = -1) -> bool:
 	return date >= 3
 
 
-## Called by the outro once per finished match or series. `series_results` holds each finished
-## game's "win"/"loss" and is empty for a single match. `new_opponent` is true when this opponent
-## had not been beaten before this match, whatever the result.
+## Called by the outro once per finished match or series.
 func score_match_for_time(won: bool, new_opponent: bool, forfeited: bool, series_results: Array) -> void:
 	var points: int = _match_time_points(won, new_opponent, forfeited, series_results)
 	if points > 0:
@@ -2181,8 +1924,6 @@ func _series_games_points(series_results: Array, new_opponent: bool) -> int:
 
 func mark_first_launch_complete() -> void:
 	progress["first_launch_complete"] = true
-	# Safety reset: zero every owned card and lock all pack sets so a game
-	# reset always starts clean regardless of leftover user:// data.
 	_reset_all_owned_cards()
 	progress["packs_unlocked"] = []
 	save_progress()
@@ -2203,12 +1944,11 @@ func _reset_all_owned_cards() -> void:
 				if data is Dictionary and data.has("owned_cards"):
 					for entry in data["owned_cards"]:
 						entry["owned"] = 0
-					write_text_atomic(path, JSON.stringify(data, "\t"))   # AUDIT 2026-11-24: safe save
+					write_text_atomic(path, JSON.stringify(data, "\t"))
 		fname = dir.get_next()
 	dir.list_dir_end()
 
 # Converts old "coin_pikachu_gold_1.png" format to "Pikachu Gold 1.png".
-# Handles teamXXX compound words (teamplasma → Team Plasma, etc.).
 func _migrate_old_coin_name(old: String) -> String:
 	var base := old.replace("coin_", "").replace(".png", "")
 	for team in ["teamplasma", "teamrocket", "teamaqua", "teammagma"]:
@@ -2234,17 +1974,14 @@ func add_cash(amount: int, earned: bool = true) -> void:
 		progress["cash_earned_total"] = int(progress.get("cash_earned_total", 0)) + amount   # MedalData: cash earned
 	save_progress()
 
-## MEDALS: a lifetime counter (coin_flips_total, prizes_taken_total ...). Does NOT save - these tick
-## inside matches, and the match's result (record_match_result) saves once at the end.
+## MEDALS: a lifetime counter (coin_flips_total, prizes_taken_total ...).
 func bump_counter(key: String, amount: int = 1) -> void:
 	if test_match_mode or autotest != null:
 		return
 	progress[key] = int(progress.get(key, 0)) + amount
 
-## MEDALS: called once per finished match (each game of a Best-of-3) with what the match proved:
-## { "archetypes": ["type:Fire", "leader:Brock"], "flawless": bool, "deckout": bool, "stats": MatchStats.to_dict }.
-## A win tallies each archetype the player's deck qualified for, the flawless / deck-out win counters and the
-## MATCH FEATS records (record_match_feats). A loss records nothing - a Board Wipe in a lost game earns no medal.
+## MEDALS: called once per finished match (each game of a Best-of-3) with what the match proved: { "archetypes":
+## ["type:Fire", "leader:Brock"], "flawless": bool, "deckout": bool, "stats": MatchStats.to_dict }.
 func record_medal_match(won: bool, info: Dictionary) -> void:
 	if test_match_mode or autotest != null or not won:
 		return
@@ -2266,9 +2003,6 @@ const MATCH_BEST_KEY := "match_best"     # progress: stat -> best single WON gam
 const MATCH_TOTALS_KEY := "match_totals" # progress: stat -> running total over WON games
 
 ## MATCH FEATS medals (Medals.json group "Match Feats", read by MedalData "bonus:" / "best:" / "total:" stats).
-## Every bonus League.game_bonuses() pays for this game - whether or not the league is live yet - keeps its
-## highest tier, plus the single-game coin bests and the running totals. Callers pass WON games only.
-## Does not save: record_medal_match's caller path saves.
 func record_match_feats(stats: Dictionary) -> void:
 	if stats.is_empty():
 		return
@@ -2300,7 +2034,7 @@ func record_match_feats(stats: Dictionary) -> void:
 # ============================================================
 # One wallet per league id, in progress["leagues"][id]: lp = SPENDABLE League Points, xp = lifetime LP earned
 # (drives the League Rank; spending never lowers it), rank_claimed = the highest rank whose Town Hall reward has
-# been handed over. Only the "base" league exists for now.
+# been handed over.
 
 const LEAGUE_ID := "base"
 
@@ -2324,8 +2058,7 @@ func league_xp(league_id: String = LEAGUE_ID) -> int:
 func league_rank(league_id: String = LEAGUE_ID) -> int:
 	return League.rank_for_xp(league_xp(league_id))
 
-## Adds earned LP (spendable AND toward the rank). Returns the rank the player was before, so a caller can tell
-## whether this ranked them up.
+## Adds earned LP (spendable AND toward the rank).
 func league_add(amount: int, league_id: String = LEAGUE_ID) -> int:
 	var before := league_rank(league_id)
 	if amount > 0:
@@ -2335,7 +2068,7 @@ func league_add(amount: int, league_id: String = LEAGUE_ID) -> int:
 		save_progress()
 	return before
 
-## Spends LP (a shop). False if the player can't afford it.
+## Spends LP (a shop).
 func league_spend(amount: int, league_id: String = LEAGUE_ID) -> bool:
 	var w := _league_wallet(league_id)
 	if int(w.get("lp", 0)) < amount:
@@ -2353,15 +2086,13 @@ func league_set_rank_claimed(rank: int, league_id: String = LEAGUE_ID) -> void:
 	save_progress()
 
 ## Raw MatchStats of every game WON in the current match / best-of series; the outro turns them into bonus rows
-## (League.compute_final) and clears them. Lost games are never added.
+## (League.compute_final) and clears them.
 var league_game_stats: Array = []
 
 # ============================================================
 # FISH COINS
 # ============================================================
-# The fishing currency. Earned by landing fish (FishingData.fish_coin_reward), spent
-# only at the Fish Shop alongside cash, so better rods and fishing trips sit behind
-# actually having fished. Never shown anywhere else.
+# The fishing currency. Never shown anywhere else.
 
 func get_fish_coins() -> int:
 	return int(progress.get("fish_coins", 0))
@@ -2409,16 +2140,14 @@ func fish_sent_total() -> int:
 func fish_sent_count(species: String) -> int:
 	return int(_fish_shop_record()["sent"].get(species, 0))
 
-## One fish beamed into the tanks. The caller checks for room first (FishShopTanks).
+## One fish beamed into the tanks.
 func record_fish_sent(species: String) -> void:
 	var rec := _fish_shop_record()
 	rec["sent"][species] = fish_sent_count(species) + 1
 	rec["sent_total"] = fish_sent_total() + 1
 	save_progress()
 
-## DEBUG (DEL menu): overwrite the sent tally. `per_species` replaces the per-species
-## counts when given; `rung` replaces the rung-calls list; reveal ids in `reveal_on` are
-## added and those in `reveal_off` removed.
+## DEBUG (DEL menu): overwrite the sent tally.
 func debug_set_fish_sent(total: int, per_species = null, rung: Array = [],
 		reveal_on: Array = [], reveal_off: Array = []) -> void:
 	var rec := _fish_shop_record()
@@ -2493,27 +2222,23 @@ func mark_opponent_beaten(opponent_name: String):
 
 # ── HEAD-TO-HEAD RECORD ──────────────────────────────────────────────────────
 # One wins/losses pair per opponent, keyed by the same name every other opponent
-# call uses. Feeds the "Record vs <opponent>" item on the win and loss screens.
+# call uses.
 #
 # This is a SERIES-LEVEL tally, not a game-level one: a best-of-three counts once,
-# when it is decided, because that is what the player would call a match. The
-# rounds inside it are the round tracker's business.
+# when it is decided, because that is what the player would call a match.
 #
 # `opponents_beaten` is a set and cannot answer this — it knows whether you have
 # ever won, not how many times, and nothing at all about losses.
 const OPPONENT_RECORD_KEY := "opponent_records"
 
-## The pair for one opponent as [wins, losses]. An opponent never fought reads
-## 0 – 0, which is the correct thing to show on a first meeting.
+## The pair for one opponent as [wins, losses].
 func get_opponent_record(opponent_name: String) -> Array:
 	var records: Dictionary = progress.get(OPPONENT_RECORD_KEY, {})
 	var entry: Dictionary = records.get(opponent_name, {})
 	return [int(entry.get("w", 0)), int(entry.get("l", 0))]
 
 
-## Adds one finished MATCH to an opponent's record. Called from the outro, which
-## runs once per match — including the deciding game of a best-of-three, and not
-## on the rounds before it. Test matches are ignored: they have no real opponent.
+## Adds one finished MATCH to an opponent's record.
 func record_opponent_result(opponent_name: String, won: bool) -> void:
 	if test_match_mode or opponent_name == "":
 		return
@@ -2528,26 +2253,22 @@ func record_opponent_result(opponent_name: String, won: bool) -> void:
 # ============================================================
 # STORY FLAGS
 # ============================================================
-# One-way global switches for milestones the whole game keys off. They live as plain
-# top-level keys in `progress` because that is exactly what the character-schedule gate
-# "requires: flag: NAME" already reads — declaring a flag here makes it usable in every
-# character JSON with no extra plumbing.
+# One-way global switches for milestones the whole game keys off.
 
 ## Raised the first time the player beats Gym Challenge Giovanni, i.e. the whole Gym
-## Challenge is complete. Currently gates the Gym packs at the Weighed Pack Seller.
+## Challenge is complete.
 const GYM_CHALLENGE_COMPLETE_FLAG := "gym_challenge_complete"
-## Bought from the Town Hall Receptionist ($50) once the Gym Challenge is complete. Opens
-## the stairs to the TCG club upstairs (Town_Hall.gd) and moves the security guard aside.
+## Bought from the Town Hall Receptionist ($50) once the Gym Challenge is complete.
 const TOWN_HALL_CLUB_FLAG := "town_hall_club_member"
 ## Paid at the Gym Challenge Reception ($100, Gym Receptionist 1) by showing the Medal of
-## Elders. Lets the player through the Gym Security guard into the Gym Challenge Hall.
+## Elders.
 const GYM_CHALLENGE_ENTRY_FLAG := "gym_challenge_entered"
 
 # ── CARD ELDER CHALLENGE ──────────────────────────────────────────────────────
-## The three Town Hall Card Elders. Beating all three grants the Medal of Elders.
+## The three Town Hall Card Elders.
 const CARD_ELDERS := ["Card Elder Hamish", "Card Elder Rayne", "Card Elder Waverly"]
 ## The key item (bag art: Image_Assets/Assorted_Extras/Medal_of_Elders.png, text only
-## until drawn). Proof at the Gym Challenge Reception that all three Elders are beaten.
+## until drawn).
 const MEDAL_OF_ELDERS_ITEM := "Medal_of_Elders"
 const MEDAL_OF_ELDERS_LABEL := "Medal of Elders"
 ## Set with the medal; Town_Hall.gd shows the "You received" notice and clears it.
@@ -2574,7 +2295,7 @@ func card_elders_beaten() -> int:
 			n += 1
 	return n
 
-## opponent name -> flag raised by their first defeat. Handled in mark_opponent_beaten().
+## opponent name -> flag raised by their first defeat.
 const OPPONENT_FLAG_UNLOCKS := {
 	"Gym Challenge Giovanni": GYM_CHALLENGE_COMPLETE_FLAG,
 }
@@ -2593,10 +2314,7 @@ func set_flag(flag_name: String, value: bool = true) -> void:
 # ============================================================
 
 # Lifetime tally of individual MATCHES — a different number from the opponent counters above,
-# which only move the first time each opponent falls. Every finished match counts here: each
-# round of a best-of-3 separately, a rematch against an already-beaten opponent again, and a
-# forfeit as a played loss. Losses are matches_played - matches_won, so they aren't stored.
-# Called from Main_Match_Core_Gameplay_Script.game_end_logic(), the one place a result is set.
+# which only move the first time each opponent falls.
 ## Runtime: prize cards the PLAYER took in the match being played (take_prize_card bumps it).
 var match_prizes_taken: int = 0
 
@@ -2640,9 +2358,6 @@ func is_night_time(time: String = "") -> bool:
 	return time == "Night" or time == "Bedtime"
 
 ## Returns the player's chosen trainer name, or "" if the save has none yet.
-## Read straight off Player_Current_Data.json rather than cached: the name can be
-## changed at any time from the trainer card, and the only caller (the [NAME]
-## dialogue token) asks for it once per message box, never per frame.
 func get_player_name() -> String:
 	return String(_read_current_data().get("name", "")).strip_edges()
 
@@ -2651,10 +2366,7 @@ func get_player_name() -> String:
 func get_date() -> int:
 	return int(progress.get("date", 1))
 
-## Sets the time to a specific value. Pass an empty string to auto-step.
-## Auto-step: Morning -> Afternoon -> Evening -> Night -> Bedtime -> Morning (and increment date).
-## Resets time_points to 0: a forced jump (the bed, a story beat) lands exactly on the slot's
-## first hour. settle_time_points() is what carries spare points across a normal change.
+## Sets the time to a specific value.
 func advance_time(new_time: String = "") -> void:
 	if new_time == "":
 		# Auto-step to next time period
@@ -2680,15 +2392,12 @@ func advance_time(new_time: String = "") -> void:
 	progress["time_points"] = 0
 	_unlock_card_mart_packs()
 	save_progress()
-	print("Time advanced to: ", new_time, " | Date: ", get_date())
 
 
 # ── SETS UNLOCKED: the ONE check ─────────────────────────────────────────────────────────────
 # A set is unlocked when its pack has been unlocked (progress["packs_unlocked"]: the Card Mart / gifts / the
 # trainer card's "Sets unlocked") OR the player has ever held one of its cards (the owned-cards file's
-# `set_unlocked`, which lets the deck builder browse it). Every screen asks THESE, not the two stores itself.
-# The file flags are cached (one scan of the owned-cards folder) until something that can change them calls
-# invalidate_set_unlocks() - Pack_Opening_Manager and give_cards do.
+# `set_unlocked`, which lets the deck builder browse it).
 var _set_unlock_files: Dictionary = {}       # set_id -> true, from the owned-cards files
 var _set_unlock_files_ok: bool = false
 
@@ -2731,8 +2440,7 @@ func get_unlocked_set_ids() -> Array:
 	return out
 
 ## A set counts as unlocked (the trainer card's "Card sets unlocked") from the first day
-## the Card Mart sells it: Base Set from day 2, Jungle and Fossil from day 3. Mirrors the
-## stock rule in Pack_Purchase_Script._load_player_data().
+## the Card Mart sells it: Base Set from day 2, Jungle and Fossil from day 3.
 func _unlock_card_mart_packs() -> void:
 	var sets: Array = []
 	if get_date() >= 2:
@@ -2760,13 +2468,12 @@ func mark_npc_met(npc_name: String) -> void:
 		save_progress()
 
 # ============================================================
-# IF -> THEN NPC REACTIONS + TRADES (2026-12-04)
 # ============================================================
 # progress["npc_reactions"]  {npc_name: [rule id, ...]}  an IF->THEN rule that has fired at least once.
-#                            A "once" rule stays on for good after that; any rule uses it to pick its
-#                            first-time line vs its every-time-after line.
-# progress["npc_trades"]     {npc_name: [trade key, ...]}  "default" or a rule id - that trade is done.
-# progress["npcs_gone"]      [npc_name, ...]  despawned by a rule; never spawned again on any map.
+# A "once" rule stays on for good after that; any rule uses it to pick its first-time line vs its every-
+# time-after line. progress["npc_trades"] {npc_name: [trade key, ...]} "default" or a rule id - that
+# trade is done. progress["npcs_gone"] [npc_name, ...] despawned by a rule; never spawned again on any
+# map.
 
 func has_reaction_fired(npc_name: String, rule_id: String) -> bool:
 	return rule_id in (progress.get("npc_reactions", {}) as Dictionary).get(npc_name, [])
@@ -2805,7 +2512,7 @@ func mark_npc_gone(npc_name: String) -> void:
 	progress["npcs_gone"] = gone
 	save_progress()
 
-## Copies of one card in the collection ("base2-68" -> 2). Reads that set's file.
+## Copies of one card in the collection ("base2-68" -> 2).
 func owned_card_count(card_id: String) -> int:
 	var dash := card_id.find("-")
 	if dash <= 0:
@@ -2823,9 +2530,6 @@ func owned_card_count(card_id: String) -> int:
 			return int(entry.get("owned", 0))
 	return 0
 
-## A card trade: `give` ({card_id: count}) leaves the collection, `receive` arrives, then every
-## saved deck that now asks for more copies of a given card than the player owns is cut down to
-## what they own (the user's rule 2026-12-04: trades go through even for the last copy).
 func trade_cards(give: Dictionary, receive: Dictionary) -> void:
 	remove_cards(give)
 	var csv: Array = []
@@ -2866,7 +2570,6 @@ func trim_decks_to_owned(card_ids: Array) -> void:
 			kept.append(row)
 		if changed:
 			write_text_atomic(path, JSON.stringify(kept, "\t"))
-			print("GameState.trim_decks_to_owned: trimmed deck ", fname)
 
 # ============================================================
 # GIFT TRACKING
@@ -2883,20 +2586,13 @@ func mark_gift_received(npc_name: String):
 # ============================================================
 # COSMETIC ASSET UNIVERSES
 # ============================================================
-# ISSUE #136: "what could I possibly own" for each cosmetic collection. These used to live as
-# private helpers in Info_Script (they drive the X / Y counters on the trainer card); the
-# CHT.All_* cheats need exactly the same lists, so they moved here rather than being copied.
-# Each universe is keyed EXACTLY the way that collection is stored in `progress`, so ownership
-# is a straight lookup and no per-collection name-munging is needed at the call site.
 
 const COIN_ASSET_FOLDER    := "res://Image_Assets/Coins"
 const COIN_BACK_IMAGE      := "Back Basic.png"   # placeholder art for unowned coins, not a collectible
 const COSTUME_ASSET_FOLDER := "res://Image_Assets/Character_Sprites/In_Battle_Sprites"
 const SLEEVE_SMALL_FOLDER  := "res://Image_Assets/Sleeves/small"  # what the sleeve grid lists
 
-# Lists the real asset files in a res:// folder. The editor shows "Ditto.jpg" next to its
-# "Ditto.jpg.import" sidecar, and an exported build can list "Ditto.jpg.remap" instead, so both
-# suffixes are stripped and the result de-duplicated through a Dictionary.
+# Lists the real asset files in a res:// folder.
 func list_asset_files(folder: String) -> Dictionary:
 	var out: Dictionary = {}
 	var dir := DirAccess.open(folder)
@@ -2925,10 +2621,8 @@ func get_coin_universe() -> Dictionary:
 			out[fname] = true
 	return out
 
-## EXPORT 2026-11-24: full path to a costume / battle portrait, matched WITHOUT regard to case.
 ## Costume keys are stored lower-cased ("1ash.png") but the files are capitalised ("1Ash.png");
-## NTFS hides that in the editor, the exported PCK does not. Accepts the name with or without
-## ".png". Returns "" when no such file exists.
+## NTFS hides that in the editor, the exported PCK does not.
 func costume_path(costume_name: String) -> String:
 	var base := costume_name.strip_edges()
 	if base.to_lower().ends_with(".png"):
@@ -2949,10 +2643,7 @@ func get_costume_universe() -> Dictionary:
 		out[String(fname).to_lower()] = true
 	return out
 
-# progress["sleeves"] holds bare basenames: "Ditto". `include_defaults` controls the four
-# "1_Default*" card backs: the sleeve GRID shows them (so the CHT.All_Sleeves cheat grants them),
-# but the trainer card's collected counter excludes them — freebies every save starts with are
-# not "collected".
+# progress["sleeves"] holds bare basenames: "Ditto".
 func get_sleeve_universe(include_defaults: bool = false) -> Dictionary:
 	var out: Dictionary = {}
 	for fname in list_asset_files(SLEEVE_SMALL_FOLDER):
@@ -2965,17 +2656,14 @@ func get_sleeve_universe(include_defaults: bool = false) -> Dictionary:
 # ============================================================
 # NATURE GUIDE  (the Field Guide record)
 # ============================================================
-# user://Nature_guide.json, seeded from res://Player_Data/. Its own file rather
-# than a key in Player_Game_Progress.json because it is a per-species table that
-# will grow to hundreds of rows as more ways of meeting a Pokémon are added, and
-# it has nothing to do with campaign progress.
+# Its own file rather than a key in Player_Game_Progress.json because it is a
+# per-species table that will grow to hundreds of rows as more ways of meeting a
+# Pokémon are added, and it has nothing to do with campaign progress.
 #
 #   met          species basename -> how many times it has been met
 #   fish_caught  every fish ever landed, new species or not
 #
-# "Met" is currently only ever set by fishing. Everything that meets a Pokémon in
-# future calls record_pokemon_met() too; it returns true the FIRST time a species
-# is seen, which is the caller's cue to play a NEW! flourish.
+# "Met" is currently only ever set by fishing.
 #
 # Same invariant as `progress`: the dictionary is held in memory for the session
 # and the whole thing is written on every save, so nothing may edit the file
@@ -3010,7 +2698,7 @@ func _load_nature_guide() -> void:
 
 func save_nature_guide() -> void:
 	_load_nature_guide()
-	write_text_atomic(NATURE_GUIDE_PATH, JSON.stringify(_nature_guide, "\t"))   # AUDIT 2026-11-24: safe save
+	write_text_atomic(NATURE_GUIDE_PATH, JSON.stringify(_nature_guide, "\t"))
 
 
 ## species basename -> met count, for every species the player has met.
@@ -3023,8 +2711,7 @@ func get_met_species_total() -> int:
 	return get_met_pokemon().size()
 
 
-## Records one meeting and saves. Returns TRUE only when this is the first time
-## the species has ever been met — the caller's cue to show the NEW! flourish.
+## Records one meeting and saves.
 func record_pokemon_met(species: String) -> bool:
 	species = OverworldPokemonData.species_of(species)   # one of your Pokémon's IDs ("..#2")
 	if species == "":
@@ -3061,19 +2748,16 @@ func add_fish_caught(amount: int = 1) -> void:
 	_load_nature_guide()
 	_nature_guide["fish_caught"] = get_fish_caught() + amount
 	save_nature_guide()
-	# ISSUE #441: from day 3 a fish adds a little toward the time slot. It takes effect when the
-	# fish is let go (MapManager.finish_fishing); the clock is hidden until then anyway.
-	if extras_advance_time():   # 2026-11-12: not on the registration morning either
+	# It takes effect when the fish is let go (MapManager.finish_fishing); the clock is hidden
+	# until then anyway.
+	if extras_advance_time():
 		add_time_points(TIME_POINTS_FISH * amount)
 
 
 # ============================================================
 # ENERGY STYLE COLLECTION
 # ============================================================
-# Which printing of the six basic Energy a deck uses. ISSUE #156 moved this table here from
-# Deck_Build_And_Card_View_Script so the CHT.All_Energy_Styles cheat and the deck builder's picker
-# read the SAME list — the ISSUE #136 rule: a cheat that grants "all" of something must be driven
-# by the same universe the screen displays, or the two drift.
+# Which printing of the six basic Energy a deck uses.
 #
 # Key   = the style name, exactly as it is stored in progress["energy_styles"].
 # Value = that style's six basic Energy card ids, in the order
@@ -3089,14 +2773,12 @@ const ENERGY_STYLES : Dictionary = {
 }
 
 
-## Every style that exists, whether or not the player has it. Named to match
-## get_coin_universe() / get_costume_universe() / get_sleeve_universe().
+## Every style that exists, whether or not the player has it.
 func get_energy_style_universe() -> Array:
 	return ENERGY_STYLES.keys()
 
 
-## The styles the player has unlocked. "Base1" is the floor — a save with nothing recorded still has
-## the Base Set printing, because the deck builder has to render SOME energy.
+## The styles the player has unlocked.
 func get_energy_styles() -> Array:
 	var styles : Array = progress.get("energy_styles", [])
 	if styles.is_empty():
@@ -3104,8 +2786,7 @@ func get_energy_styles() -> Array:
 	return styles
 
 
-# ISSUE #156: bulk grant used by the CHT.All_Energy_Styles cheat. One save at the end, the same
-# reasoning as add_coins_to_collection(). Returns how many were newly added.
+# One save at the end, the same reasoning as add_coins_to_collection().
 func add_energy_styles_to_collection(style_names: Array) -> int:
 	var styles : Array = progress.get("energy_styles", [])
 	var added := 0
@@ -3140,10 +2821,8 @@ func has_coin(coin_name: String) -> bool:
 func get_coins() -> Array:
 	return progress.get("coins", [])
 
-# ISSUE #136: bulk grant used by the CHT.All_Coins cheat. Saves ONCE at the end rather than once
-# per coin — add_coin_to_collection() writes the whole progress file every call, which over 400+
-# coins would be 400+ disk writes. Names are canonicalised the same way as the singular version,
-# so it accepts either "Pikachu Gold" or "Pikachu Gold.png". Returns how many were newly added.
+# Saves ONCE at the end rather than once per coin — add_coin_to_collection() writes the whole
+# progress file every call, which over 400+ coins would be 400+ disk writes.
 func add_coins_to_collection(coin_names: Array) -> int:
 	var coins: Array = progress.get("coins", [])
 	var added := 0
@@ -3179,8 +2858,7 @@ func add_costume_to_collection(battle_sprite: String) -> void:
 func get_costumes() -> Array:
 	return progress.get("costumes", [])
 
-# ISSUE #136: bulk grant used by the CHT.All_Costumes cheat. One save at the end, same reasoning
-# as add_coins_to_collection(). Accepts either a bare sprite name or a stored "1ash.png" filename.
+# One save at the end, same reasoning as add_coins_to_collection().
 func add_costumes_to_collection(battle_sprites: Array) -> int:
 	var costumes: Array = progress.get("costumes", [])
 	var added := 0
@@ -3219,9 +2897,7 @@ func get_sleeves() -> Array:
 # ITEM COLLECTION
 # ============================================================
 # Bought things that are neither a card, a coin nor a cosmetic -- the fishing rods
-# from the Fish Shop are the first of them. Stored as bare names ("Proto_Rod") in
-# progress["items"], the same shape sleeves use, so whatever reads them later only
-# has to ask has_item().
+# from the Fish Shop are the first of them.
 
 func has_item(item_name: String) -> bool:
 	return String(item_name) in progress.get("items", [])
@@ -3234,16 +2910,10 @@ func add_item_to_collection(item_name: String) -> void:
 		save_progress()
 
 
-
 # ============================================================
-# FOLLOWING POKÉMON + FOODS (2026-11-24)
 # ============================================================
 # progress["follower"]   the ID of the Pokémon walking behind the player ("019_Rattata", or
-#                        "019_Rattata#2" for a second one - PokemonHome.new_id), "" for none.
-#                        One at a time; befriending another sends the old one home.
-# progress["foods"]      {"Rat Cheese": 2, ...}: bait carried in the bag. A wild Pokémon that likes
-#                        one may be befriended with it (FollowingPokemon / Pokemon_Foods.json).
-# progress["befriended"] every species ever befriended, oldest first (for a later "friends" screen).
+# "019_Rattata#2" for a second one - PokemonHome.new_id), "" for none.
 
 func get_follower() -> String:
 	return str(progress.get("follower", ""))
@@ -3261,8 +2931,6 @@ func set_follower(species_key: String) -> void:
 func clear_follower() -> void:
 	set_follower("")
 
-func get_befriended() -> Array:
-	return (progress.get("befriended", []) as Array).duplicate()
 
 func get_foods() -> Dictionary:
 	var foods = progress.get("foods", {})
@@ -3279,10 +2947,8 @@ func add_food(food_name: String, amount: int = 1) -> void:
 	progress["foods"] = foods
 	save_progress()
 
-## EVOLUTION ITEMS (2026-12-01): progress["evo_items"] = {"fire-stone": 2, ...}, ids from
-## EvoItems (Evo_Items.json). Stackable and consumable like foods -- use_evo_item() is what the
-## evolution rules will call once they exist. Hand one over WITH the reveal through
-## MapManager.give_evo_item(); add_evo_item() alone is silent.
+## Stackable and consumable like foods -- use_evo_item() is what the evolution rules will call
+## once they exist.
 func get_evo_items() -> Dictionary:
 	var items = progress.get("evo_items", {})
 	return (items as Dictionary).duplicate() if items is Dictionary else {}
@@ -3305,7 +2971,7 @@ func add_evo_item(item_id: String, amount: int = 1) -> void:
 	progress["evo_items"] = items
 	save_progress()
 
-## Takes one out of the bag. False (and nothing changes) when there is none.
+## Takes one out of the bag.
 func use_evo_item(item_id: String) -> bool:
 	if evo_item_count(item_id) <= 0:
 		return false
@@ -3355,13 +3021,9 @@ func add_spare_bed(bed_name: String, amount: int = 1) -> void:
 
 ## YOUR POKÉMON'S OWN FLAGS (follower or at home), keyed by its ID (the species key, or
 ## "019_Rattata#2" etc. for a second one of a species - PokemonHome.new_id):
-##   progress["pokemon_flags"] = {id: {"species": "forretress", "shiny": false,
-##                                          "name": "Sir Spikes", "pets": 4, "meals": 2}}
-## Written when it joins you (PokemonHome.make_follower) and wiped when it goes back to the wild.
-##   "species"  its species key (the ID minus any "#2" - kept in the block so it stands alone)
-##   "shiny"    shiny or not (no shinies in the game yet; PokemonHome.is_shiny reads it)
-##   "name"     the nickname, "" = its species name (PokemonHome.name_of is the one reader)
-##   "pets" / "meals"  running counts, for anything that wants to know how loved it is later
+## progress["pokemon_flags"] = {id: {"species": "forretress", "shiny": false, "name": "Sir
+## Spikes", "pets": 4, "meals": 2}} Written when it joins you (PokemonHome.make_follower) and
+## wiped when it goes back to the wild.
 func get_pokemon_flags(species_key: String) -> Dictionary:
 	var all = progress.get("pokemon_flags", {})
 	if not (all is Dictionary):
@@ -3434,7 +3096,7 @@ func set_pokemon_nickname(species_key: String, nickname: String) -> void:
 	set_pokemon_flag(species_key, "name", nickname.strip_edges())
 
 
-## Takes one `food_name` out of the bag. False (and nothing changes) when there is none.
+## Takes one `food_name` out of the bag.
 func use_food(food_name: String) -> bool:
 	if food_count(food_name) <= 0:
 		return false
@@ -3442,8 +3104,7 @@ func use_food(food_name: String) -> bool:
 	return true
 
 
-# ISSUE #136: bulk grant used by the CHT.All_Sleeves cheat. One save at the end, same reasoning as
-# add_coins_to_collection(). Sleeves are stored as bare basenames, so any extension is stripped.
+# One save at the end, same reasoning as add_coins_to_collection().
 func add_sleeves_to_collection(sleeve_names: Array) -> int:
 	var sleeves: Array = progress.get("sleeves", [])
 	var added := 0
@@ -3461,11 +3122,9 @@ func add_sleeves_to_collection(sleeve_names: Array) -> int:
 # ============================================================
 # CARD GIVING (Global)
 # ============================================================
-# Accepts a comma-separated string of card IDs, e.g.:
-#   "base1-1, base2-5, base5-20"
-# Duplicates are fine — each occurrence increments owned count by 1.
-# Batches writes per set file so "base1-1, base1-1, base1-5" only
-# opens/writes the base1 file once.
+# Accepts a comma-separated string of card IDs, e.g.: "base1-1,
+# base2-5, base5-20" Duplicates are fine — each occurrence increments
+# owned count by 1.
 
 func give_cards(card_ids_csv: String) -> void:
 	invalidate_set_unlocks()
@@ -3473,9 +3132,7 @@ func give_cards(card_ids_csv: String) -> void:
 	for raw in card_ids_csv.split(","):
 		var trimmed = raw.strip_edges()
 		if trimmed != "":
-			# AUDIT 2026-11-24: set prefixes are lower case ("gym1-1"), but rewards typed as "Gym1-1"
-			# were saved as a separate, never-matched entry - the card never showed as owned. Only the
-			# prefix is lowered: numbers can be upper case ("ex10-A", "ecard3-H29").
+			# Only the prefix is lowered: numbers can be upper case ("ex10-A", "ecard3-H29").
 			var dash: int = trimmed.find("-")
 			if dash > 0:
 				trimmed = trimmed.substr(0, dash).to_lower() + trimmed.substr(dash)
@@ -3517,18 +3174,13 @@ func give_cards(card_ids_csv: String) -> void:
 				data["owned_cards"].append({"card_id": card_id, "owned": 1})
 
 		data["set_unlocked"] = true
-		write_text_atomic(json_path, JSON.stringify(data, "\t"))   # AUDIT 2026-11-24: safe save (the collection)
-
-	print("GameState.give_cards: Gave ", ids.size(), " cards")
+		write_text_atomic(json_path, JSON.stringify(data, "\t"))
 
 
 # ============================================================
 # CARD REMOVING (Global)
 # ============================================================
 # The counterpart to give_cards(), written for the Card Buyer's bulk-sell screen.
-# Takes a {card_id: count} dictionary rather than a CSV because every caller so far
-# already has its counts tallied, and a 300-card sale as a comma-separated string
-# would be absurd.
 #
 # Batches per set file exactly as give_cards() does, so a 200-card sale spanning
 # seven sets is seven reads and seven writes rather than 400.
@@ -3586,10 +3238,8 @@ func remove_cards(counts: Dictionary) -> int:
 			entry["owned"] = have - take
 			removed_total += take
 
-		if not write_text_atomic(json_path, JSON.stringify(data, "\t")):   # AUDIT 2026-11-24: safe save
+		if not write_text_atomic(json_path, JSON.stringify(data, "\t")):
 			push_error("GameState.remove_cards: Cannot write: " + json_path)
 			continue
 
-	print("GameState.remove_cards: Removed ", removed_total, " cards across ",
-		by_set.size(), " set file(s)")
 	return removed_total

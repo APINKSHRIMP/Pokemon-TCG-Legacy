@@ -4,10 +4,7 @@ extends CanvasLayer
 # TUTORIAL CALLOUT -- one piece of a card on the board, cropped out, grown and ringed
 # ============================================================
 # The tutorial points at a part of a card while it talks about it: a Weakness, a type
-# symbol, a Resistance, an attack. That part is cropped out of the card's LARGE art,
-# laid exactly over where it sits on the board, then grown (GROW_TIME) to `grow` times
-# its size with the theme's spinning gradient ring round it. dismiss() shrinks it back
-# onto the card and frees it.
+# symbol, a Resistance, an attack.
 #
 # Preloaded (no class_name). Made by Tutorial_Director._callout():
 #   var c := Callout.new()
@@ -21,7 +18,6 @@ extends CanvasLayer
 const CARD_PX := Vector2(600.0, 825.0)
 const CARD_IMAGE_DIR := "res://Image_Assets/Card_Image_Library/"
 
-# TWEAKABLE
 const LAYER := 60                 # above the board and its message box, below menus (100) / preview (150)
 const GROW_TIME := 1.0            # seconds to grow to full size
 const SHRINK_TIME := 0.4          # seconds to shrink back onto the card
@@ -48,7 +44,7 @@ func _init() -> void:
 
 
 ## Crop `region` (CARD_PX pixels) out of card `uid`, drawn over `card_node`, and grow it
-## to `grow` x. `floor_y` is the lowest a grown callout may reach (screen px).
+## to `grow` x.
 func start(card_node: TextureRect, uid: String, region: Rect2, grow: float, floor_y: float) -> void:
 	_card_node = card_node
 	_region = region

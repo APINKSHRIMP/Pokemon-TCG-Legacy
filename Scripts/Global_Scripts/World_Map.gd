@@ -1,12 +1,9 @@
 class_name WorldMap
 extends CanvasLayer
 
-## The overworld map, shown on the phone. Press OPEN_KEY anywhere in a map scene.
+## The overworld map, shown on the phone.
 ##
-## One stitched picture (WorldMap1.png) holds all three outdoor areas. Each area was traced over a
-## screenshot of its own map, so each has its OWN world->picture scale and offset (AREAS below) -
-## the areas are not one continuous coordinate space in the game, only on the picture. An area the
-## player has never set foot in is covered (note_visit() records visits as story flags).
+## One stitched picture (WorldMap1.png) holds all three outdoor areas.
 ##
 ## Blips are a snapshot taken when the phone opens - nothing on the map moves while it is up:
 ##   - the current map uses its LIVE actors, where they are standing right now;
@@ -21,16 +18,13 @@ const SCENE_DIR   := "res://Scenes/Map_Scenes/"
 const CONSTANTS_PATH := "res://NPC_and_Opponent_Data/All_NPC_Constant_Data.json"
 const VISIT_FLAG_PREFIX := "map_visited_"
 
-## The key that opens and closes the map. Escape closes it too.
-const OPEN_KEY := KEY_M
 const ControllerDiagram := preload("res://Scripts/Menu_Scripts/Controller_Diagram.gd")
 
 const SCREEN_W : float = 1920.0
 const SCREEN_H : float = 1080.0
 
 # ─── TWEAKABLE: the phone ─────────────────────────────────────────────────────
-# The art is 39x62; 12x makes it 468x744, about two thirds of the screen's height. Keep it a WHOLE
-# number (nearest-neighbour pixel art). It is centred on screen both ways.
+# The art is 39x62; 12x makes it 468x744, about two thirds of the screen's height.
 const PHONE_SCALE        : float = 12.0
 const PHONE_OVERSHOOT    : float = 18.0
 const SLIDE_IN_TIME      : float = 0.225  # half a phone call's 0.45
@@ -50,8 +44,7 @@ const COVER_LABEL_GAP  : float = 0.055
 const LOADING_WORD     : String = "Loading Maps"
 
 # ─── TWEAKABLE: moving about ──────────────────────────────────────────────────
-# Zoom is screen px per picture px. The picture is 1280 wide and the phone's screen 348, so 0.6
-# shows about half the width - zoomed out "a little", never the whole map at once.
+# Zoom is screen px per picture px.
 const ZOOM_DEFAULT : float = 1.25
 const ZOOM_MIN     : float = 0.6
 const ZOOM_MAX     : float = 3.0
@@ -75,10 +68,7 @@ const CLUSTER_GAP   : float = 4.0    # screen px between blips sharing a buildin
 const CLUSTER_PER_ROW : int = 5      # a building's dots wrap into rows of this many
 
 const COL_PLAYER     := Color(1.0, 1.0, 1.0)
-# Olly / Ellie / Alexander, two states (user spec 2026-11-11). Each dot cycles BASE -> PEAK like an
-# opponent's. READY = battleable right now, or waiting to be (the café trio before their cutscene
-# matches): saturated, glowing towards black. DONE = already battled under that name, or standing as
-# an NPC / shopkeeper: a little lighter and less saturated, glowing towards white.
+# Each dot cycles BASE -> PEAK like an opponent's.
 const COL_OLLY            := Color(0.05, 0.16, 0.72)   # deep blue...
 const COL_ELLIE           := Color(0.82, 0.06, 0.48)   # deep pink...
 const COL_ALEXANDER       := Color(0.85, 0.62, 0.0)    # deep yellow / gold...
@@ -89,9 +79,8 @@ const COL_OLLY_DONE       := Color(0.36, 0.48, 0.86)   # lighter, softer blue...
 const COL_ELLIE_DONE      := Color(0.90, 0.42, 0.68)   # lighter, softer pink...
 const COL_ALEXANDER_DONE  := Color(0.93, 0.76, 0.32)   # lighter, softer gold...
 const COL_STORY_DONE_PEAK := Color(1.0, 1.0, 1.0)      # ...all glowing to white
-# Opponents, three states (user spec 2026-11-07). Each dot cycles between its BASE colour and its
-# PEAK as it glows: never battled goes DARKER, battled-but-unbeaten goes LIGHTER, beaten goes paler
-# still, towards white/grey. "Battled" = any finished match on their head-to-head record.
+# Each dot cycles between its BASE colour and its PEAK as it glows: never battled goes DARKER,
+# battled-but-unbeaten goes LIGHTER, beaten goes paler still, towards white/grey.
 const COL_OPP_NEW_BASE    := Color(0.78, 0.08, 0.08)   # never battled: a slightly darker red...
 const COL_OPP_NEW_PEAK    := Color(0.38, 0.01, 0.01)   # ...glowing darker
 const COL_OPP_MET_BASE    := Color(1.0, 0.36, 0.36)    # battled, not beaten: a slightly lighter red...
@@ -107,9 +96,7 @@ const STORY_COLOURS := {"Olly": COL_OLLY, "Ellie": COL_ELLIE, "Alexander": COL_A
 const STORY_PEAKS := {"Olly": COL_OLLY_PEAK, "Ellie": COL_ELLIE_PEAK, "Alexander": COL_ALEXANDER_PEAK}
 const STORY_DONE_COLOURS := {"Olly": COL_OLLY_DONE, "Ellie": COL_ELLIE_DONE, "Alexander": COL_ALEXANDER_DONE}
 
-## Blips never sit on these picture colours (trees, then water). The traces are a hair off the real
-## maps in places, so an outdoor blip landing on one is nudged to the nearest other pixel, up to
-## SNAP_MAX picture px away. The picture is lossless pixel art, so these are its exact palette entries.
+## Blips never sit on these picture colours (trees, then water).
 const BLOCKED_COLOURS := [
 	Color8(72, 160, 64), Color8(24, 80, 24), Color8(48, 120, 48), Color8(40, 88, 40),
 	Color8(72, 128, 208), Color8(96, 152, 224), Color8(136, 192, 240),
@@ -118,12 +105,12 @@ const SNAP_MAX : int = 40
 
 ## Story-character matcher: "Olly", "Ellie" or "Alexander" as a WHOLE WORD anywhere in the
 ## message-box name or the tracking name, any case - so "Olly 2", "Fish Shop Alexander" and
-## "Ellie's Mum" all count, but "Holly" or "Kellie" never do. First word found wins.
+## "Ellie's Mum" all count, but "Holly" or "Kellie" never do.
 static var _story_regex: RegEx = null
 
 # ─── THE PICTURE ──────────────────────────────────────────────────────────────
 ## Per outdoor area: picture_px = world_px * scale + offset, and the horizontal band of the
-## picture that area occupies (covered until visited). Fitted against each map's tiles and doors.
+## picture that area occupies (covered until visited).
 const AREAS := {
 	"Celeste_Harbour": {"scale": 0.1755, "offset": Vector2(462.3, 924.0),
 		"band": Rect2(0, 948, 1280, 582), "always": true},
@@ -157,8 +144,7 @@ const INTERIORS := {
 }
 
 # ─── TWEAKABLE: the controls + legend panels either side of the phone ─────────
-# Shown every time the map opens. Controls follow the device in use: keyboard + mouse, or a pad
-# (Xbox / PlayStation names).
+# Shown every time the map opens.
 const HINT_GAP          : float = 48.0   # screen px between the phone and each panel
 const HINT_PAD          : int   = 22     # inner margin of a panel
 const HINT_ROW_GAP      : int   = 12
@@ -183,7 +169,7 @@ static var _offset_cache: Dictionary = {}
 var _dim: ColorRect = null
 var _rig: Control = null
 var _screen: Control = null
-var _close_x: Button = null        # 2026-12-09: the on-screen way out (touch has no M / Escape)
+var _close_x: Button = null
 var _content: Control = null
 var _blips: Control = null
 var _cover: Control = null
@@ -209,7 +195,7 @@ var _closing := false
 var _held := false                   # see hold_for_message()
 var _time: float = 0.0
 ## Each blip: {"pos": Vector2 picture px, "colour": Color, "radius": float, "kind": String,
-## "phase": float}. "offset" (screen px) spreads a building's occupants side by side.
+## "phase": float}.
 var _blip_list: Array[Dictionary] = []
 var _pic_image: Image = null         # the picture's pixels, for keeping blips off trees and water
 var _blocked: Dictionary = {}        # BLOCKED_COLOURS as RGBA ints, for a quick lookup
@@ -223,7 +209,7 @@ static func is_open() -> bool:
 	return _open != null and is_instance_valid(_open)
 
 
-## Opens the map over `host` (the current map scene). `player` is locked for as long as it is up.
+## Opens the map over `host` (the current map scene).
 static func open(host: Node, player: Node) -> WorldMap:
 	if is_open():
 		return _open
@@ -241,7 +227,7 @@ static func note_visit(scene_path: String) -> void:
 		GameState.set_flag(VISIT_FLAG_PREFIX + area)
 
 
-## The outdoor area a map belongs to - itself for an outdoor map. "" when it is on no area.
+## The outdoor area a map belongs to - itself for an outdoor map.
 static func area_for(map_name: String) -> String:
 	if AREAS.has(map_name):
 		return map_name
@@ -285,8 +271,7 @@ func _build() -> void:
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_dim.modulate.a = 0.0
 	add_child(_dim)
-	# [X] in the screen's top-right corner. This layer's _input eats every event before the GUI
-	# sees it, so the press is caught there (_input, MOUSE_BUTTON_LEFT) - the Button is the picture.
+	# [X] in the screen's top-right corner.
 	var x_holder := Control.new()
 	x_holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	x_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -430,7 +415,7 @@ func _build_cover(screen_size: Vector2) -> void:
 # ============================================================
 
 ## Two panels beside the phone: the controls for the device in use on the left, what the three
-## opponent dots mean on the right. They fade up with the map and follow a device switch live.
+## opponent dots mean on the right.
 func _build_hints() -> void:
 	_hints = Control.new()
 	_hints.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -446,8 +431,7 @@ func _build_hints() -> void:
 	_legend_panel = _hint_panel()
 	_hints.add_child(_legend_panel)
 	_legend_panel.resized.connect(_place_hints)
-	# Each row: [base colour, peak colour (null = just lighten as it glows), text]. Rows in a
-	# section pulse one after another (phase steps of a third).
+	# Each row: [base colour, peak colour (null = just lighten as it glows), text].
 	var body := _hint_body(_legend_panel, "Favourites")
 	_legend_rows(_hint_grid(body), [
 		[COL_OLLY, COL_OLLY_PEAK, "Olly"],
@@ -490,7 +474,7 @@ func _on_device_changed(_device: int) -> void:
 		_fill_controls()
 
 
-## (Re)writes the controls list for the device in use. Keep in step with _input / _process.
+## (Re)writes the controls list for the device in use.
 func _fill_controls() -> void:
 	_hints_pad = InputDevice.using_pad()
 	for c in _controls_panel.get_children():
@@ -872,8 +856,7 @@ func _blip_for(a: Dictionary, _is_interior: bool) -> Dictionary:
 		var peak_col: Color = STORY_PEAKS[story] if ready else COL_STORY_DONE_PEAK
 		return {"kind": "story", "colour": col, "peak": peak_col, "radius": STORY_RADIUS, "phase": phase}
 	# Only opponents and the three story characters are shown, indoors and out: no NPC or
-	# shopkeeper dots. An opponent who is not battleable right now (an Elder busy as an NPC, a
-	# beaten "Defeated" stand-in) is an NPC in the cast, so it never reaches this point.
+	# shopkeeper dots.
 	if not a["is_opponent"]:
 		return {}
 	var opp := String(a["name"])
@@ -910,7 +893,7 @@ func _story_name(tracking: String, friendly: String) -> String:
 	return ""
 
 
-## The current map's actors, where they stand right now. Positions are global = world px.
+## The current map's actors, where they stand right now.
 func _live_actors() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for node in get_tree().get_nodes_in_group("opponents"):
@@ -979,7 +962,7 @@ func _read_container_offset(map_name: String) -> Vector2:
 
 
 ## `pos` if it is not on a tree or water pixel, else the nearest pixel that is not, searched in
-## growing square rings out to SNAP_MAX. Left where it was if nothing clear is that close.
+## growing square rings out to SNAP_MAX.
 func _off_blocked(pos: Vector2) -> Vector2:
 	if _pic_image == null or not _is_blocked(Vector2i(pos.round())):
 		return pos
@@ -1049,7 +1032,7 @@ func _draw_blips() -> void:
 		_draw_dot(_blips, at, r, colour)
 
 
-## One blip's body: soft halo, dark rim, fill. Shared with the legend so they match exactly.
+## One blip's body: soft halo, dark rim, fill.
 func _draw_dot(canvas: CanvasItem, at: Vector2, r: float, colour: Color) -> void:
 	var glow := colour
 	glow.a = GLOW_ALPHA

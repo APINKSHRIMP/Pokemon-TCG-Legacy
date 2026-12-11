@@ -21,14 +21,14 @@ var sprite: String = ""
 
 # Movement config — set by MapManager before add_child
 var movement_pattern: String = "idle_random"
-## Walking speed (px/s) for routes and wanderers. A route leg may override it.
+## Walking speed (px/s) for routes and wanderers.
 var patrol_speed: float = 60.0
 var wander_radius: float = 200.0
 ## Half the width / height of a wanderer's BOX, centred on its home; ZERO = it wanders
-## in the circle of wander_radius instead. Data writes the whole size: `box: [w, h]`.
+## in the circle of wander_radius instead.
 var wander_box: Vector2 = Vector2.ZERO
 ## The route's steps, as authored in the character file's `move.steps` (offsets from
-## the character's `at`). See ROUTE below.
+## the character's `at`).
 var route_steps: Array = []
 ## "loop" (after the last point, walk back to the start and go again) or
 ## "pingpong" (walk the points back in reverse, then forwards again) or
@@ -43,10 +43,7 @@ var _glance_timer: SceneTreeTimer = null
 var lock_facing: bool = false
 
 # Optional per-actor override for the direction the PLAYER turns to when interacting with this actor
-# ("up"/"down"/"left"/"right"). Set from the `interact_facing` field in the NPC/opponent data entry.
-# Empty (the default) means the direction is derived from the geometry, which is what almost every
-# actor wants. Needed for shop counters, where the counter forces the player into a spot that is not
-# square-on to the shopkeeper, so the geometry would point them sideways along the counter.
+# ("up"/"down"/"left"/"right").
 var interact_facing: String = ""
 
 var _wander_origin: Vector2 = Vector2.ZERO
@@ -62,8 +59,7 @@ var _bubble_sprite: Sprite2D = null
 const BUBBLE_Y_OFFSET: float = -19.0
 const BUBBLE_Z_INDEX: int = 100
 
-# Distance at which a nearby player halts movement. Shopkeeper overrides
-# to 70.0 (behind a counter) before calling super._ready().
+# Distance at which a nearby player halts movement.
 var player_block_distance: float = 30.0
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -72,41 +68,24 @@ var player_block_distance: float = 30.0
 const DIRECTIONS   = ["up", "down", "left", "right"]
 const DIR_VECTORS  = {"up": Vector2.UP, "down": Vector2.DOWN, "left": Vector2.LEFT, "right": Vector2.RIGHT}
 const WANDER_PROXIMITY_BUFFER: float = 30.0
-## TWEAKABLE: the shortest wander step worth taking (world px) when a step is cut to fit.
 const WANDER_MIN_STEP: float = 4.0
-# ISSUE #82: patterns whose facing is dictated by the pattern itself, so a captured facing must never
-# override them on respawn.
 const FIXED_FACING_PATTERNS = ["idle_cycle", "idle_left", "idle_right", "idle_up", "idle_down"]
 
 func _ready():
 	animated_sprite.sprite_frames = SpriteSheetLoader.load_sprite_frames(sprite)
-	# ISSUE #104: a sprite name that doesn't match a file in Overworld_Sprites/ returns null here, and
-	# the actor then spawns completely invisible with no other symptom — name it in the console so a
-	# renamed/missing sheet is obvious rather than looking like a spawn-condition bug.
 	animated_sprite.scale = Vector2(0.5, 0.5)
 	animated_sprite.play("idle_down")
 	_setup_bubble()
 	_init_movement()
 	# _init_movement resets the patrol leg to zero and re-anchors a wanderer's home
-	# to wherever it happens to be standing. On its own that made an actor restored
-	# mid-leg walk a full patrol_distance from the restored spot instead of
-	# finishing the leg -- so it marched further across the map after every battle,
-	# and wander homes drifted. Reapply the captured state on top.
+	# to wherever it happens to be standing.
 	if has_meta("restore_movement"):
 		apply_movement_state(get_meta("restore_movement"))
 		remove_meta("restore_movement")
-	# ISSUE #57 (retest): if MapManager captured a facing from before a battle/menu, restore it now
-	# (after _init_movement's pattern default) so the actor resumes facing the same way — e.g. an
-	# opponent that turned to face the player stays facing the player instead of snapping back.
 	if has_meta("restore_facing"):
 		var rf := str(get_meta("restore_facing"))
 		remove_meta("restore_facing")
-		# ISSUE #82 FIX: never let a captured facing override a pattern that fixes the facing by design.
-		# The locked idle_* patterns exist precisely to pin a direction, and idle_cycle must keep playing
-		# its walk animation (an idle_ animation would freeze it, since _physics_process never replays it).
-		# The one exception is walking back out of a battle: the actor was talking to
-		# the player a moment ago, so turning its back on them reads as a glitch. A
-		# battle return outranks the pattern's pinned direction.
+		# never let a captured facing override a pattern that fixes the facing by design.
 		var from_battle: bool = has_meta("face_player_on_spawn")
 		if from_battle:
 			remove_meta("face_player_on_spawn")
@@ -117,16 +96,15 @@ func _ready():
 			animated_sprite.play("idle_" + rf)
 	set_process(false)
 	_setup_fishing_rod()
-	# ISSUE #474 / #483: the opponent just battled comes back held on the spot it was fought on, facing
-	# the player (MapManager._face_battled_opponent turns it), and only goes back to its wander / patrol
-	# once the player has stepped out of its interaction range - and never sooner than BATTLE_HOLD_MIN.
+	# / #483: the opponent just battled comes back held on the spot it was fought on, facing the player
+	# (MapManager._face_battled_opponent turns it), and only goes back to its wander / patrol once the
+	# player has stepped out of its interaction range - and never sooner than BATTLE_HOLD_MIN.
 	if has_meta("battle_hold"):
 		remove_meta("battle_hold")
 		_start_battle_hold()
 
 
-# ── ISSUE #474 / #483: held after a battle ───────────────────────────────────
-## TWEAKABLE: the shortest time (s) a just-battled opponent stays put facing the player.
+# ── held after a battle ───────────────────────────────────
 const BATTLE_HOLD_MIN := 0.5
 var _battle_hold: bool = false
 var _battle_hold_t: float = 0.0
@@ -172,8 +150,7 @@ var fishing: bool = false
 var _fishing_rod: Sprite2D = null
 var _fishing_paused: bool = false
 
-## The direction this character fishes in -- the one its pattern pins. "" = a pattern
-## with no home direction, which never shows a rod.
+## The direction this character fishes in -- the one its pattern pins.
 func _fishing_dir() -> String:
 	match movement_pattern:
 		"idle_down", "idle_down_random":   return "down"
@@ -184,8 +161,7 @@ func _fishing_dir() -> String:
 
 
 ## Builds the rod exactly as Fishing_Minigame._build_rod / _apply_rod place the
-## player's, at its rest (cast-out) angle. The rod's z is absolute, as the player's is,
-## so it clears the harbour railings a fisher stands behind.
+## player's, at its rest (cast-out) angle.
 func _setup_fishing_rod() -> void:
 	var dir := _fishing_dir()
 	if not fishing:
@@ -267,8 +243,6 @@ func _wander_proximity_escape() -> Vector2:
 	return Vector2(0.0, sign(away.y))
 
 ## How far through its patrol leg this actor is, and where its wander home sits.
-## MapManager snapshots this next to the position so a restored actor carries on
-## from where it stopped instead of restarting the leg from its new spot.
 func capture_movement_state() -> Dictionary:
 	var state := {"wander_origin": _wander_origin}
 	state.merge(_route.capture())
@@ -297,10 +271,8 @@ func _init_movement():
 		"idle_cycle":
 			current_facing = "down"
 			animated_sprite.play("walk_down")
-		# ISSUE #82 FIX: these four locked patterns played the right animation but never updated
-		# current_facing, so it stayed at its "down" default. MapManager.capture_actor_positions()
-		# then snapshotted "down" and restore_facing (ISSUE #57) forced them to face down on the next
-		# spawn — which is why NPCs that should face left/right/up were looking downwards.
+		# these four locked patterns played the right animation but never updated current_facing, so
+		# it stayed at its "down" default.
 		"idle_left":   current_facing = "left";  animated_sprite.play("idle_left")
 		"idle_right":  current_facing = "right"; animated_sprite.play("idle_right")
 		"idle_up":     current_facing = "up";    animated_sprite.play("idle_up")
@@ -367,9 +339,7 @@ func _physics_process(delta):
 				animated_sprite.play("idle_" + current_facing)
 				return
 			# Personal-space rule: only abort if our current heading is taking
-			# us TOWARD the nearby entity. If we're already heading away (or
-			# tangentially past them) the check would re-fire every frame and
-			# trap us in place even though we are correctly escaping.
+			# us TOWARD the nearby entity.
 			if _is_wandering:
 				var entity_escape: Vector2 = _wander_proximity_escape()
 				if entity_escape != Vector2.ZERO:
@@ -390,15 +360,14 @@ func _physics_process(delta):
 			return
 	move_and_slide()
 	# A blocked wander step would otherwise keep velocity pushing into the
-	# obstacle and the walk animation locked on. Cancel the attempt so the
-	# next direction-timer tick can pick a fresh path AWAY from the obstacle.
+	# obstacle and the walk animation locked on.
 	if movement_pattern == "random_wander" and _is_wandering \
 			and get_slide_collision_count() > 0 \
 			and get_real_velocity().length() < patrol_speed * 0.3:
 		_abort_blocked_wander()
 	# A route leg that has stopped making progress (walked into a wall or another
 	# character) gives up on that point after RouteRunner.STUCK_TIME rather than walking
-	# on the spot forever. It warns once per point so the route can be redrawn.
+	# on the spot forever.
 	if movement_pattern == "route":
 		var target: int = _route.i
 		if _route.check_stuck(delta, get_real_velocity().length(), patrol_speed):
@@ -412,9 +381,9 @@ func _physics_process(delta):
 # ============================================================
 # ROUTE
 # ============================================================
-# `move: {"pattern": "route", "speed": 60, "mode": "loop", "steps": [...]}`
-# The walking itself lives in Route_Runner.gd, shared with the walker Pokémon template,
-# so a route is walked the same way by both. See that file for the step format.
+# `move: {"pattern": "route", "speed": 60, "mode": "loop", "steps": [...]}` The walking
+# itself lives in Route_Runner.gd, shared with the walker Pokémon template, so a route
+# is walked the same way by both.
 
 const RouteRunner := preload("res://Scripts/Objects_And_Classes/Route_Runner.gd")
 const ROUTE_IDLES := RouteRunner.IDLES
@@ -446,8 +415,7 @@ func _restart_route() -> void:
 	_show_route_frame()
 
 
-## One physics step of the route. Returns true when the character is walking and the
-## caller should move_and_slide().
+## One physics step of the route.
 func _process_route(delta: float) -> bool:
 	velocity = _route.tick(delta, position, _is_player_blocking(), patrol_speed)
 	if _route.snap_to is Vector2:
@@ -461,13 +429,11 @@ func _show_route_frame() -> void:
 	animated_sprite.play(("walk_" if _route.walk_anim else "idle_") + current_facing)
 
 
-
 # ============================================================
 # LIVE EDITING (the F placement tool)
 # ============================================================
 
 ## Switch to another movement pattern on the spot, as if it had spawned with it.
-## The character's home (route start / wander centre / where it stands) is kept.
 func apply_pattern(pattern: String) -> void:
 	var home := home_position()
 	_stop_movement_timers()
@@ -480,8 +446,7 @@ func apply_pattern(pattern: String) -> void:
 	set_physics_process(true)
 
 
-## Replace the route and carry on along it. The node it was heading for is kept where
-## it still exists, so an edit doesn't snap the character back to the start.
+## Replace the route and carry on along it.
 func set_route(steps: Array, mode: String) -> void:
 	route_steps = steps.duplicate(true)
 	route_mode = mode
@@ -492,7 +457,7 @@ func set_route(steps: Array, mode: String) -> void:
 
 
 ## Where the character "lives": the start of its route, the centre of its wander,
-## or simply where it stands. This is what a save writes as `at`.
+## or simply where it stands.
 func home_position() -> Vector2:
 	match movement_pattern:
 		"route":         return route_anchor
@@ -501,7 +466,6 @@ func home_position() -> Vector2:
 
 
 ## Move the character's home (and with it a whole route or wander circle) to `pos`.
-## A route starts over from its first point.
 func set_home(pos: Vector2) -> void:
 	position = pos
 	route_anchor = pos
@@ -691,8 +655,7 @@ func pause_and_face(target_position: Vector2):
 		current_facing = "down" if diff.y > 0 else "up"
 	animated_sprite.play("idle_" + current_facing)
 
-# ISSUE #56: hard-stop this actor in place (no re-facing) so it can't keep wandering during the
-# fade-out after a battle is accepted. Mirrors pause_and_face's freezing without turning the sprite.
+# Mirrors pause_and_face's freezing without turning the sprite.
 func freeze():
 	_set_fishing_paused(true)
 	velocity = Vector2.ZERO
@@ -711,7 +674,6 @@ func freeze():
 	animated_sprite.play("idle_" + current_facing)
 
 func resume_movement():
-	# ISSUE #474 / #483: a post-battle hold outlives a conversation closing - _process releases it.
 	if _battle_hold:
 		return
 	set_physics_process(true)

@@ -3,9 +3,8 @@ extends Node
 # ============================================================
 # HAND DRAG - mouse play straight off the board
 # ============================================================
-# The bottom-bar hand used to be one big button: any click on it opened the large
-# hand view, and every play went through that screen. On the player's own free
-# turn this node takes the hand's mouse input over instead:
+# On the player's own free turn this node takes the hand's mouse input over
+# instead:
 #
 #   click          picks the card up IN PLACE (it pulses and wears the focus frame)
 #   click it again plays it - so a double-click is "play now". Picking up is a
@@ -15,8 +14,6 @@ extends Node
 #                    Energy    dropped on one of your Pokemon -> attached to it
 #                    Evolution dropped on a Pokemon it evolves from -> evolved
 #                    Trainer   dropped on a Pokemon it can be played onto -> played on it
-#                              (ISSUE #421); released just above the hand -> played
-#                    Basic     released just above the hand (play_line_y, ISSUE #422) -> benched
 #                  A drop that cannot happen flashes the card red and flies it back
 #                  to its slot; a drop on nothing just flies it back.
 #   drag Active onto a Bench Pokemon (or a Bench Pokemon onto the Active) retreats,
@@ -26,8 +23,7 @@ extends Node
 # Every play goes through the SAME match functions the action button calls
 # (handle_action_normal_card / perform_energy_attachment / handle_action_evolution
 # / start_retreat), so every rule, prompt, tutorial gate, message and animation is
-# the one the old flow had. The only addition on the match side is
-# `play_from_rect_override`: a dropped card's flight starts where it was dropped.
+# the one the old flow had.
 #
 # Outside the player's free turn (opponent's turn, any selection screen, a message
 # up) the node does nothing at all, and clicks fall through to the old handlers.
@@ -35,15 +31,15 @@ extends Node
 
 var main: Node = null
 
-## TWEAKABLE. Pixels the mouse must travel with the button held before a press
-## becomes a drag rather than a click.
+## Pixels the mouse must travel with the button held before a press becomes a
+## drag rather than a click.
 const DRAG_START_PX := 10.0
-## TWEAKABLE. How much bigger the dragged card is than its hand slot.
+## How much bigger the dragged card is than its hand slot.
 const DRAG_SCALE := 1.3
-## TWEAKABLE. Trainers and Basics play when released ABOVE this fraction of the
-## screen height (0.667 = anywhere above the bottom third, which is the hand bar).
+## Trainers and Basics play when released ABOVE this fraction of the screen height
+## (0.667 = anywhere above the bottom third, which is the hand bar).
 const PLAY_LINE := 0.667
-## TWEAKABLE. The red "can't go there" flash and the fly home.
+## The red "can't go there" flash and the fly home.
 const FLASH_COLOUR := Color(1.0, 0.32, 0.32)
 const FLASH_TIME := 0.08          # one half-blink
 const FLASH_BLINKS := 2
@@ -64,30 +60,24 @@ var _hover_ring: Control = null
 # ── Swing ────────────────────────────────────────────────────────────────────
 # The dragged card hangs from the point the mouse holds it by, and swings about
 # that point as it is moved sideways: drag right and it tilts, lagging behind like
-# something carried; stop and it eases back to upright. A damped spring chasing a
-# target tilt set by the mouse's sideways speed. TWEAKABLE:
+# something carried; stop and it eases back to upright.
 ## Degrees of tilt per 1000 px/s of sideways mouse speed.
 const SWING_DEG_PER_KPX := 9.0
 ## The tilt never goes past this, however fast the mouse.
 const SWING_MAX_DEG := 22.0
 ## Spring stiffness (higher = snappier) and damping (higher = less wobble).
-## Critical damping is 2 * sqrt(stiffness) = 19 here; 16 is just under it, so a
-## stop settles with one soft drift past upright rather than a snap back. Keep the
-## damping near that figure - well below it the card jolts when the mouse stops.
 const SWING_STIFFNESS := 90.0
 const SWING_DAMPING := 16.0
-## How fast the measured mouse speed follows the real one, per second. Mouse events
-## arrive unevenly between frames, so the raw speed flickers; this evens it out,
-## and makes a stop fade the tilt away rather than drop it in one frame.
+## How fast the measured mouse speed follows the real one, per second.
 const SWING_SPEED_RATE := 9.0
 var _drag_dx := 0.0          # sideways mouse travel since the last frame
 var _swing_speed := 0.0      # smoothed px/s
 var _swing_vel := 0.0        # radians/s
 var _busy := false               # a drop is resolving (awaiting the play)
 
-# ── Lift shadow (CARD SHADOWS, 2026-11-30) ──────────────────────────────────
+# ── Lift shadow ──────────────────────────────────
 # The dragged card's shadow (CardShadow) lifts the further the card is carried
-# from where it was picked up, as if it is being raised off the board. TWEAKABLE:
+# from where it was picked up, as if it is being raised off the board.
 ## Lift the moment a drag starts (just picked up).
 const DRAG_MIN_LIFT := 0.7
 ## Lift once the card is DRAG_LIFT_DIST px or more from its slot.
@@ -117,8 +107,7 @@ func _ready() -> void:
 
 # ── When this node is allowed to act ────────────────────────────────────────
 
-## The player's own turn with nothing else on screen. Mirrors what the mouse can
-## reach: no message, coin, blocker, overlay or preview up.
+## The player's own turn with nothing else on screen.
 func board_free() -> bool:
 	if main == null or GameState.autotest != null:
 		return false
@@ -138,7 +127,7 @@ func board_free() -> bool:
 		return false
 	if CardDisplay.zoom_active or CardDisplay.input_blocked:
 		return false
-	if main.nav_input_settling():   # ISSUE #465
+	if main.nav_input_settling():
 		return false
 	return true
 
@@ -146,9 +135,6 @@ func board_free() -> bool:
 # ── Input ────────────────────────────────────────────────────────────────────
 
 ## Double-click guard: the second click of a double-click on a hand card belongs to that card.
-## If it lands anywhere else (the card moved, a play started, the board under it), it is
-## swallowed - press AND release - and plays the picked-up card if there still is one, so it
-## can never open the Active's viewer or click whatever sits underneath. TWEAKABLE: the slop.
 const DOUBLE_CLICK_SLOP_PX := 24.0
 var _last_hand_click_ms := -100000
 var _last_hand_click_pos := Vector2.ZERO
@@ -171,7 +157,6 @@ func _input(event: InputEvent) -> void:
 				_last_hand_click_ms = -100000
 				_swallow_release = true
 				_swallow_plays = bar_selected != null and not _busy and board_free()
-				print("DOUBLE-CLICK GUARD: second click off the hand card swallowed (plays: ", _swallow_plays, ")")
 				get_viewport().set_input_as_handled()
 				return
 		elif not b.pressed and _swallow_release:
@@ -220,21 +205,17 @@ func cancel_press() -> void:
 
 
 func _on_press(mb: InputEventMouseButton) -> void:
-	# ISSUE #419: Alt is read off THIS click, not polled - Input.is_key_pressed(KEY_ALT) can stay
-	# "down" after an Alt-Tab eats the release, and every click then opened the large hand.
 	if not board_free() or mb.alt_pressed:
 		return
 	var pos := mb.position
 	var hand_hit := _hand_card_at(pos)
 	if not hand_hit.is_empty():
 		_press = {"kind": "hand", "card": hand_hit["card"], "node": hand_hit["node"], "start": pos}
-		# ISSUE #454: the quiet blip, on the PRESS - a click and the start of a drag sound the same.
 		# The same blip the keyboard / pad cursor makes when it moves.
 		SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 		get_viewport().set_input_as_handled()
 		return
-	# ISSUE #419: a click on the hand bar that misses every card (the gaps, the bar's edge) used to
-	# fall through to the old handler and open the large hand view. Alt + click is the way to it now.
+	# Alt + click is the way to it now.
 	if _on_hand_bar(pos):
 		if bar_selected != null:
 			clear_bar_selection()
@@ -285,16 +266,13 @@ func _on_release(mb: InputEventMouseButton) -> void:
 			_last_hand_click_ms = Time.get_ticks_msec()
 			_last_hand_click_pos = mb.position
 		_click_hand_card(press["card"])
-	# ALT+CLICK TO VIEW (2026-11-10): a PLAIN click on your Active or Bench no longer opens a view -
-	# it kept firing by accident. Alt+click does (Alt presses are never claimed here, see _on_press,
-	# so they reach the card / bench and the match's can_open_viewer_by_click gate). The press is
-	# still claimed so it can become a retreat drag.
+	# Alt+click does (Alt presses are never claimed here, see _on_press, so they reach the card /
+	# bench and the match's can_open_viewer_by_click gate).
 
 
 # ── Hit tests ────────────────────────────────────────────────────────────────
 
-## The bar-hand card under `pos`: {"card", "node"} or {}. The topmost (last drawn)
-## card wins where an overlapping hand stacks them.
+## The bar-hand card under `pos`: {"card", "node"} or {}.
 func _hand_card_at(pos: Vector2) -> Dictionary:
 	var box: Control = main.player_hand_container
 	if box == null or not box.is_visible_in_tree():
@@ -314,9 +292,6 @@ func _hand_card_at(pos: Vector2) -> Dictionary:
 	return hit
 
 
-## ISSUE #422: a Trainer or Basic is played once it is released this far above the TOP of the hand's
-## cards - just clear of the hand, not a third of the screen up (PLAY_LINE is only the fallback when
-## the hand has no cards drawn to measure). TWEAKABLE: PLAY_ABOVE_HAND_PX.
 const PLAY_ABOVE_HAND_PX := 6.0
 
 func play_line_y() -> float:
@@ -331,7 +306,6 @@ func play_line_y() -> float:
 	return top - PLAY_ABOVE_HAND_PX
 
 
-## ISSUE #419: is `pos` on the bottom-bar hand area (its visible clip, or the hand box itself)?
 func _on_hand_bar(pos: Vector2) -> bool:
 	var box: Control = main.player_hand_container
 	if box == null or not box.is_visible_in_tree() or main.player_hand.is_empty():
@@ -358,8 +332,7 @@ func _player_pokemon() -> Array:
 	return out
 
 
-## The player's bench slot (0 .. max-1, empty or not) under `pos`, or -1. A little
-## forgiving (BENCH_DROP_PAD) so a drop that just misses the slot outline still counts.
+## The player's bench slot (0 .. max-1, empty or not) under `pos`, or -1.
 const BENCH_DROP_PAD := 12.0
 
 func bench_slot_at(pos: Vector2) -> int:
@@ -411,8 +384,6 @@ func select_in_bar(card: card_object) -> void:
 	if node == null:
 		return
 	bar_selected = card
-	# ISSUE #454: no click sound here any more - the press already blipped (_on_press).
-	# SoundManagerScript.play_sfx(SoundManagerScript.SFX_select_button)
 	node.set_selected(true)
 	_bar_lifted_node = node
 	_bar_ring = UIKit.add_focus_frame(_layer)
@@ -475,8 +446,7 @@ func _process(delta: float) -> void:
 
 # ── Dragging ─────────────────────────────────────────────────────────────────
 
-## One frame of the swing (see SWING_*). Rotation pivots on the grab point, which is
-## where the mouse is, so the card turns about the cursor.
+## One frame of the swing (see SWING_*).
 func _swing(delta: float) -> void:
 	var speed: float = _drag_dx / delta
 	_drag_dx = 0.0
@@ -490,8 +460,7 @@ func _swing(delta: float) -> void:
 	_floater.rotation += _swing_vel * delta
 
 
-## The dragged card's shadow: lift by distance from home (see DRAG_*). Runs every
-## frame, which also keeps the shadow on the light's side as the card swings.
+## The dragged card's shadow: lift by distance from home (see DRAG_*).
 func _update_drag_shadow(delta: float) -> void:
 	var sh := CardShadow.on(_floater)
 	if sh == null:
@@ -546,8 +515,6 @@ func _begin_drag() -> void:
 
 	if node != null and is_instance_valid(node):
 		node.modulate.a = 0.3
-	# ISSUE #454: the drag starts silently - the press already blipped.
-	# SoundManagerScript.play_sfx(SoundManagerScript.SFX_select_button)
 
 
 ## The ring sits on whatever the dragged card would land on, if that is allowed.
@@ -573,7 +540,7 @@ func _drop_target_rect(press: Dictionary, pos: Vector2) -> Rect2:
 	var card: card_object = press["card"]
 	# A Basic over a bench slot: frame the slot it will actually land in.
 	if press["kind"] == "hand" and String(main.get_card_action(card).get("action", "")) == "SET_POKEMON":
-		var baby := _baby_target(card, pos)   # 2026-11-21: a Basic over the Baby it evolves from
+		var baby := _baby_target(card, pos)
 		if baby != null:
 			return pokemon_rect(baby)
 		var slot := bench_slot_at(pos)
@@ -592,16 +559,15 @@ func _drop_target_rect(press: Dictionary, pos: Vector2) -> Rect2:
 		"EVOLVE":
 			return pokemon_rect(mon) if mon in main.get_valid_evolution_targets(card, false) else Rect2()
 		"PLAY_TRAINER":
-			return pokemon_rect(mon) if trainer_drop_ok(card, mon) else Rect2()   # ISSUE #421
+			return pokemon_rect(mon) if trainer_drop_ok(card, mon) else Rect2()
 	return Rect2()
 
 
-# ── Trainers dropped on a Pokemon (ISSUE #421) ───────────────────────────────
+# ── Trainers dropped on a Pokemon ───────────────────────────────
 # A Trainer that is played ONTO one of your Pokemon - Potion, Super Potion, Defender, PlusPower,
 # every Pokemon Tool and Technical Machine, Switch, Scoop Up, Devolution Spray... - can be dropped
 # straight on it: the Pokemon is framed while the card hovers, and the card's own "choose a
-# Pokemon" screen is answered by the drop (main.trainer_drop_target). Dropped anywhere else above
-# the hand, the card plays as before and that screen asks.
+# Pokemon" screen is answered by the drop (main.trainer_drop_target).
 
 const _TRAINER_TARGET_RX := "1 of your (own )?(benched )?pok[eé]mon|attached to your own pok[eé]mon|a pok[eé]mon on your bench|attach [^.]* to your active pok[eé]mon"
 
@@ -634,9 +600,7 @@ func trainer_target_kind(card: card_object) -> String:
 	return "any"
 
 
-## Would dropping `card` on `mon` be a sensible target? Only checks what the card plainly needs
-## (damage for a heal, Energy to discard, a free Tool slot, an Evolution to spray off) - the card's
-## own prompt still has the final word, and shows its screen when the drop doesn't fit.
+## Would dropping `card` on `mon` be a sensible target?
 func trainer_drop_ok(card: card_object, mon: card_object) -> bool:
 	if mon == null:
 		return false
@@ -648,8 +612,6 @@ func trainer_drop_ok(card: card_object, mon: card_object) -> bool:
 	if kind == "bench" and mon not in main.player_bench:
 		return false
 	var text := _trainer_text(card)
-	# ISSUE #550: a Pokémon Tool's text ("...remove 2 damage counters and discard Berry") describes what it
-	# does LATER - a Berry is attached to a healthy Pokémon on purpose, so the full-HP rule is for heals only.
 	var is_tool: bool = "Pokémon Tool" in card.metadata.get("subtypes", []) or main.trainer_effects.is_attached_trainer(card)
 	if not is_tool and "damage counter" in text and ("remove" in text or "heal" in text) and mon.current_hp >= mon.get_max_hp():
 		return false
@@ -664,7 +626,6 @@ func trainer_drop_ok(card: card_object, mon: card_object) -> bool:
 	return true
 
 
-## 2026-11-21 BABY POKÉMON: the Baby under `pos` that this Basic may evolve right now (Pikachu over Pichu), else null.
 func _baby_target(card: card_object, pos: Vector2) -> card_object:
 	var mon := pokemon_at(pos)
 	if mon == null or not ("Baby" in mon.metadata.get("subtypes", [])):
@@ -722,7 +683,7 @@ func _resolve_drop(press: Dictionary, pos: Vector2) -> void:
 		return
 
 	var action := String(main.get_card_action(card).get("action", ""))
-	var above_line := pos.y < play_line_y()   # ISSUE #422: just above the hand
+	var above_line := pos.y < play_line_y()
 	match action:
 		"ATTACH_ENERGY":
 			var target := pokemon_at(pos)
@@ -743,15 +704,12 @@ func _resolve_drop(press: Dictionary, pos: Vector2) -> void:
 				return
 			_land_and(press, func(): return await main.drag_evolve(card, target))
 		"SET_POKEMON", "PLAY_TRAINER":
-			# 2026-11-21 BABY POKÉMON: a Basic dropped on the Baby it evolves from (Pikachu on Pichu) evolves it.
 			var baby := _baby_target(card, pos) if action == "SET_POKEMON" else null
 			if baby != null:
-				print("BABY EVOLUTION ACTIVE (2026-11-21): ", card.metadata.get("name", ""), " dropped on ", baby.metadata.get("name", ""))
 				_land_and(press, func(): return await main.drag_evolve(card, baby))
 				return
 			# A Basic on a bench slot goes to that slot; anywhere else above the line, to the end.
 			var slot := bench_slot_at(pos) if action == "SET_POKEMON" else -1
-			# ISSUE #421: a Trainer dropped on a Pokemon it can be played onto counts wherever that is.
 			var drop_mon: card_object = pokemon_at(pos) if action == "PLAY_TRAINER" else null
 			var on_target: bool = drop_mon != null and trainer_drop_ok(card, drop_mon)
 			if not above_line and slot < 0 and not on_target:
@@ -792,7 +750,7 @@ func _land_and(press: Dictionary, play: Callable) -> void:
 	main.play_from_rect_override = {}
 	main.flight_start_lift = -1.0
 	main.bench_drop_index = -1
-	main.trainer_drop_target = null   # ISSUE #421: never carried into a later play
+	main.trainer_drop_target = null   # never carried into a later play
 
 
 func _drop_floater(node: Control, keep_hidden: bool = false) -> void:

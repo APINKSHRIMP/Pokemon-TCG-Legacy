@@ -1,7 +1,6 @@
 class_name MatchTransition
 extends CanvasLayer
 
-## ISSUE #536: the opponent's League Rank stars on the VS screen. TWEAKABLE.
 const RANK_STAR_D := 30.0
 const RANK_STAR_GAP := 6.0
 const _Stars := preload("res://Scripts/Global_Scripts/Difficulty_Stars.gd")
@@ -9,13 +8,6 @@ const _Stars := preload("res://Scripts/Global_Scripts/Difficulty_Stars.gd")
 # ============================================================
 # MATCH TRANSITION - one unbroken flow from "Yes" to the opening hand
 # ============================================================
-# Replaces the old Match_Start_Intro scene (still on disk, commented out). Instead
-# of cutting overworld -> VS screen -> match, this overlay sits on the tree ROOT,
-# above every scene, and plays the whole sequence on top of whatever is there. The
-# match scene is loaded UNDERNEATH it partway through; its background is the exact
-# same picture (MatchBackdrop), so when the overlay frees itself the only thing that
-# changes is that the setup screen's words and buttons fade in.
-#
 # THE SEQUENCE (full version, from the overworld)
 #    1-2  screenshot the overworld; zoom in on the player with a growing radial blur,
 #         soft blur and darkening (ZOOM_TIME)
@@ -45,11 +37,10 @@ const _Stars := preload("res://Scripts/Global_Scripts/Difficulty_Stars.gd")
 # return_to_scene() is the way OUT of a match: the outro (stripes and all) is covered
 # fast by the screenshot, the map loads underneath, and the screenshot cross-fades
 # into the LIVE overworld - blurred and zoomed the same way - while it un-zooms and
-# comes back into focus, all at once. A time-of-day change fades in on the way.
+# comes back into focus, all at once.
 #
 # Options "Play Match Intro / Outro Animation? = skip" and Reduce motion both skip
 # everything: the backdrop is still captured, and the setup screen appears directly.
-# A click / Space / Enter mid-sequence skips to the setup screen the same way.
 #
 # Every timing goes through _t(): the Animation speed preset, then PACE on top.
 # ============================================================
@@ -60,12 +51,9 @@ const DEFAULT_SLEEVE := "res://Image_Assets/Sleeves/1_Default_English.png"
 
 enum Mode { OVERWORLD, VS, DECKS, RETURN }
 
-# -- TWEAKABLE: overall pace ---------------------------------------------------
-## Multiplies EVERY duration below (after the Animation speed preset). 0.9 = the
-## 2026-11-05 "a further 10% quicker" pass. Lower = faster.
-const PACE           : float = 0.72   # 2026-11-05: 0.9 -> 0.72 (a further ~20% off the intro)
+## Lower = faster.
+const PACE           : float = 0.72
 
-# -- TWEAKABLE: timings (seconds, scaled by the Animation speed preset and PACE) -
 const ZOOM_TIME      : float = 0.5    # step 1-2: zoom, blur and darken (was 1.5)
 const STRIPES_FADE   : float = 2.0    # stripes fade in, starting with the VS badge
 const COVER_FADE     : float = 0.3    # start_vs / start_decks: backdrop fades over the outro / bo3 screen
@@ -98,13 +86,11 @@ const RETURN_COVER   : float = 0.18   # outro -> map: outro content and its stri
 const RETURN_COLOUR  : float = 0.5    # outro -> map: old screenshot cross-fades into the live map (was 1.3)...
 const RETURN_UNZOOM  : float = 0.5    # ...WHILE the live map un-zooms and de-blurs (same time, was 0.6 after it)
 
-# -- TWEAKABLE: distances and sizes (screen px) ---------------------------------
 const SPRITE_FLY_PX  : float = 700.0
 const NAME_FLY_PX    : float = 260.0
 const DECK_FLY_PX    : float = 650.0
 ## The player's whole column (sprite, name, deck name, deck) is moved by this from
-## the BattleFrame layout; the opponent's by the mirror of it. Keeps both clear of
-## the diagonal lines.
+## the BattleFrame layout; the opponent's by the mirror of it.
 const PLAYER_SHIFT   : Vector2 = Vector2(-150.0, -100.0)
 const VS_FONT_SIZE   : int   = 56
 const LINE_W         : float = 7.0
@@ -160,8 +146,7 @@ var _accept_skip: bool = false
 # ENTRY POINTS
 # ============================================================
 
-## True while a match intro overlay is on screen. The match core reads this in
-## _ready() to skip its own fade-in and hold the setup screen's text back.
+## True while a match intro overlay is on screen.
 static func is_active() -> bool:
 	return _current != null and is_instance_valid(_current)
 
@@ -172,9 +157,7 @@ static func is_returning() -> bool:
 	return _returning != null and is_instance_valid(_returning)
 
 
-## Every battle accepted in the overworld. `player` is the overworld player node -
-## the zoom heads for it. Returns once the overworld has been captured; the rest
-## runs on its own.
+## Every battle accepted in the overworld.
 static func start_from_overworld(player: Node) -> void:
 	var t := _make(Mode.OVERWORLD)
 	await t._capture(player)
@@ -191,7 +174,7 @@ static func start_decks() -> void:
 	_make(Mode.DECKS)._run()
 
 
-## Out of a match. See the header.
+## Out of a match.
 static func return_to_scene(path: String) -> void:
 	var t := MatchTransition.new()
 	t._mode = Mode.RETURN
@@ -238,8 +221,7 @@ func _input(event: InputEvent) -> void:
 
 func _capture(player: Node) -> void:
 	# The frame drawn AFTER MapManager hid the message box: wait for it to finish
-	# drawing, then read it back. Nothing is moving (the actors are frozen), so the
-	# one-frame stall of the GPU read-back cannot be seen.
+	# drawing, then read it back.
 	await RenderingServer.frame_post_draw
 	var vp: Viewport = get_tree().root
 	var focus_px: Vector2 = vp.get_visible_rect().size * 0.5
@@ -258,7 +240,6 @@ func _load_data() -> void:
 	_load_player_data()
 
 
-# Copied from the retired Match_Start_Intro_Script.gd.
 func _load_opponent_data(trainer_name: String) -> void:
 	if GameState.test_match_mode:
 		_opponent_data = GameState.build_test_opponent_data()
@@ -269,7 +250,6 @@ func _load_opponent_data(trainer_name: String) -> void:
 		GameState.get_date(), GameState.get_time(), MapManager.evaluate_condition)
 	_opponent_data.merge(GameState.forced_opponent_overrides, true)
 	if _opponent_data.is_empty():
-		print("Opponent with name ", trainer_name, " not found on map ", GameState.current_opponent_map)
 		return
 	GameDataManager.opponent_data = _opponent_data
 
@@ -277,7 +257,6 @@ func _load_opponent_data(trainer_name: String) -> void:
 func _load_player_data() -> void:
 	var file := FileAccess.open(GameState.PLAYER_CURRENT_DATA_PATH, FileAccess.READ)
 	if file == null:
-		print("Error loading player file")
 		return
 	var parsed = JSON.parse_string(file.get_as_text())
 	if parsed is Dictionary:
@@ -313,9 +292,7 @@ func _run() -> void:
 
 	# THE SOUND TIMELINE: the battle-start sting (double speed - SFX_battle_start_fast) plays over
 	# the zoom and the VS screen and has died away by the time the decks arrive (anything left is
-	# faded out in _decks_in). The shuffle and the deal are quiet apart from their own card sounds,
-	# and the opponent's music starts as the first card flips (_deal). A skip cuts the sting and
-	# starts the music at once. The match core holds its own music back while this overlay runs.
+	# faded out in _decks_in).
 	if _mode != Mode.DECKS:
 		SoundManagerScript.play_sfx(SoundManagerScript.SFX_battle_start_fast)
 
@@ -355,6 +332,7 @@ func _run() -> void:
 	# Step 8.
 	_shuffle(_player_deck, _t(SHUFFLE_TIME))
 	_shuffle(_opp_deck, _t(SHUFFLE_TIME))
+	_shuffle_sound(_t(SHUFFLE_TIME))
 	if not await _wait(_t(SHUFFLE_TIME)): return
 
 	# Step 9.
@@ -369,8 +347,7 @@ func _run() -> void:
 	_hand_over()
 
 
-## The Options skip / Reduce motion: no sequence at all. The backdrop still fades
-## over the old screen so the setup screen arrives on the same ground.
+## The Options skip / Reduce motion: no sequence at all.
 func _run_skipped() -> void:
 	var fade: float = _t(SKIP_FADE)
 	if _bg != null:
@@ -452,8 +429,7 @@ func _build_stage() -> void:
 	add_child(_stage)
 
 	if _mode == Mode.RETURN:
-		# The live map blurred (under) and the old screenshot (over). No stripes: the
-		# outro's own stripes vanish as this covers them.
+		# The live map blurred (under) and the old screenshot (over).
 		if MatchBackdrop.has():
 			_live = MatchBackdrop.make_live_rect(1.0)
 			_live.visible = false     # nothing to blur until the map is underneath
@@ -469,7 +445,7 @@ func _build_stage() -> void:
 		return
 
 	# Background: the screenshot (zooming from 0 on the overworld, finished
-	# otherwise) and the stripes. Without a screenshot, the theme's own field.
+	# otherwise) and the stripes.
 	if MatchBackdrop.has():
 		_bg = MatchBackdrop.make_rect(0.0 if _mode == Mode.OVERWORLD else 1.0)
 		_stage.add_child(_bg)
@@ -507,11 +483,9 @@ func _build_stage() -> void:
 			GameState.battle_display_name(str(_opponent_data.get("name", ""))),
 			str(_opponent_data.get("deck", "")))
 
-	# ISSUE #518: the opponent's League Rank under their deck name (it leaves with the name block).
 	if GameState.league_active():
 		var opp_rank: int = League.opponent_rank(str(_opponent_data.get("name", GameState.current_opponent_name)))
 		var dl: Label = _frame.opponent.deck_label
-		# ISSUE #536: as STARS (the same gold / secret orange-red-purple row as the challenge box), not "LEAGUE RANK n".
 		var rank_row := Control.new()
 		rank_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		rank_row.position = dl.position + Vector2(0.0, dl.size.y + 6.0)
@@ -589,7 +563,7 @@ func _rest_of(node: Node) -> Vector2:
 	return _rest.get(node, Vector2.ZERO)
 
 
-## Everything but the background, parked invisible. Each step reveals its own part.
+## Everything but the background, parked invisible.
 func _hide_foreground() -> void:
 	if _frame == null:
 		return
@@ -635,7 +609,7 @@ func _vs_out() -> void:
 	var bt := _badge.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	bt.tween_property(_badge, "scale", Vector2.ZERO, _t(BADGE_SHRINK))
 
-	# Trainers and names leave the way they came. The deck names stay.
+	# Trainers and names leave the way they came.
 	var p := _frame.player
 	var o := _frame.opponent
 	_fly_to(p.fast, _rest_of(p.fast) + Vector2(-SPRITE_FLY_PX, 0.0), 0.0, _t(TRAINER_OUT), false)
@@ -655,8 +629,7 @@ func _fly_in(node: CanvasItem, offset: Vector2, delay: float, dur: float) -> voi
 	tw.tween_property(node, "modulate:a", 1.0, dur * 0.75).set_delay(delay)
 
 
-## A node moving to `to` and fading to `alpha`. `ease_out` for arrivals, else the
-## motion accelerates away.
+## A node moving to `to` and fading to `alpha`.
 func _fly_to(node: CanvasItem, to: Vector2, alpha: float, dur: float, ease_out: bool) -> void:
 	if node == null or not is_instance_valid(node):
 		return
@@ -672,7 +645,7 @@ func _fly_to(node: CanvasItem, to: Vector2, alpha: float, dur: float, ease_out: 
 # ============================================================
 
 ## Where each deck sits: the centre of its trainer's sprite AT REST (after the column
-## shift). Measured while building, before step 6 flies the trainers away.
+## shift).
 func _measure_deck_spots() -> void:
 	_p_centre = Vector2(_frame._col_x(BattleFrame.COL_PLAYER_X), _frame._stage_centre_y()) + PLAYER_SHIFT
 	_o_centre = Vector2(_frame._col_x(BattleFrame.COL_OPPONENT_X), _frame._stage_centre_y()) - PLAYER_SHIFT
@@ -686,7 +659,7 @@ func _measure_deck_spots() -> void:
 
 
 ## Once the decks have landed, each deck name rises (or drops) to sit just under
-## its deck. Runs alongside the shuffle, so it adds no time.
+## its deck.
 func _deck_labels_to_decks() -> void:
 	for pair in [[_deck_wraps[0], _frame.player.deck_label, _p_centre],
 				 [_deck_wraps[1], _frame.opponent.deck_label, _o_centre]]:
@@ -754,9 +727,21 @@ func _shade_deck(deck: Node2D) -> void:
 		(deck.get_child(i).get_child(0) as CanvasItem).modulate = Color(shade, shade, shade, 1.0)
 
 
+## The shuffle sound: the card-draw clip fired rapidly (3-8 times) across the shuffle.
+func _shuffle_sound(total: float) -> void:
+	var count: int = clampi(roundi(total / 0.09), 3, 8)
+	var gap: float = total / float(count)
+	for i in range(count):
+		if _aborting:
+			return
+		SoundManagerScript.play_sfx(SoundManagerScript.SFX_card_draw_sound, randf_range(0.95, 1.12))
+		if gap > 0.0 and i < count - 1:
+			await get_tree().create_timer(gap).timeout
+
+
 ## A hard, fast shuffle: every cut splits the stack in three, the top and middle
 ## packets fly out to OPPOSITE sides with a random twist, the order is rebuilt
-## (middle on top, top on the bottom) and they slam back in. SHUFFLE_CYCLES cuts.
+## (middle on top, top on the bottom) and they slam back in.
 func _shuffle(deck: Node2D, total: float) -> void:
 	var per: float = total / float(SHUFFLE_CYCLES)
 	var tilt: float = deg_to_rad(DECK_TILT_DEG)
@@ -771,8 +756,6 @@ func _shuffle(deck: Node2D, total: float) -> void:
 		var middle: Array = layers.slice(cut_a, cut_b)
 		var top: Array = layers.slice(cut_b, n)
 		var side: float = 1.0 if c % 2 == 0 else -1.0
-		# One riffle per cut, a touch higher or lower each time so the cuts don't sound identical.
-		SoundManagerScript.play_sfx(SoundManagerScript.SFX_card_shuffle, randf_range(0.92, 1.1))
 
 		var out := deck.create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		for l in top:
@@ -833,8 +816,7 @@ func _player_deck_out() -> void:
 	_fly_to(_deck_wraps[0], _rest_of(_deck_wraps[0]) + Vector2(-DECK_FLY_PX, 0.0), 0.0, _t(DECK_OUT), false)
 
 
-## One card off the top of the player's deck onto `real`'s spot. It leaves lying at
-## the deck's angle and arrives flat, at the size the setup screen draws it.
+## One card off the top of the player's deck onto `real`'s spot.
 func _deal_one(real: TextureRect) -> void:
 	var start_pos: Vector2 = _player_deck.position
 	var top: Node2D = null
@@ -889,8 +871,7 @@ func _flip(d: Dictionary) -> void:
 # THE MATCH UNDERNEATH, AND THE HAND-OVER
 # ============================================================
 
-## Swaps the scene under the overlay for the match, once. Safe to call from both
-## the main run and a skip; the second caller waits for the first.
+## Swaps the scene under the overlay for the match, once.
 func _ensure_match() -> void:
 	if _main != null:
 		return
@@ -934,8 +915,7 @@ func _hand_over() -> void:
 func _run_return() -> void:
 	_build_stage()
 
-	# 1. Cover the outro FAST - its words, sprites and stripes are gone in a blink,
-	#    leaving the blurred screenshot.
+	# 1.
 	var cover: float = _t(RETURN_COVER)
 	_stage.modulate.a = 0.0
 	if cover > 0.0:
@@ -945,7 +925,7 @@ func _run_return() -> void:
 	else:
 		_stage.modulate.a = 1.0
 
-	# 2. The map loads underneath.
+	# 2.
 	var tree := get_tree()
 	var old: Node = tree.current_scene
 	SceneCache.change_scene(_return_path)
@@ -960,7 +940,6 @@ func _run_return() -> void:
 
 	# 3. The live map - already in its NEW time of day, with the new slot's NPCs -
 	#    appears UNDER the screenshot, blurred and zoomed exactly the same way.
-	# 4. 2026-11-12 (user: the way back was slow and sluggish, one effect after another):
 	#    the screenshot's fade (the new time-of-day colour) and the un-zoom / de-blur
 	#    now run TOGETHER, in one parallel tween. At progress 0 the live rect IS the
 	#    screen, so freeing the overlay changes nothing.
@@ -982,11 +961,9 @@ func _sprite_for(data: Dictionary) -> Texture2D:
 	var key := str(data.get("sprite", ""))
 	if key == "":
 		return null
-	# EXPORT 2026-11-24: the PCK is case-sensitive and the portraits are capitalised on disk
-	# ("VeteranM.png"), so the old key.to_lower() path missed in an export. Resolve the real case.
+	# Resolve the real case.
 	var path := AssetLookup.resolve(BATTLE_SPRITE_DIR, key, ".png")
 	if path == "" or not ResourceLoader.exists(path):
-		print("Could not load battle sprite: ", path)
 		return null
 	return load(path)
 
@@ -1003,10 +980,7 @@ func _sleeve_texture(sleeve_name: String) -> Texture2D:
 	return load(DEFAULT_SLEEVE)
 
 
-# One of the two lines out of the badge. `head` is how far the far tip has got
-# (0..1 along a -> b), `tail` how far the near end has been wiped. Coloured along
-# its length through the badge ring's three gradient stops, so it leaves the
-# badge in the ring's own colour.
+# One of the two lines out of the badge.
 class _Line extends Control:
 	var a: Vector2
 	var b: Vector2

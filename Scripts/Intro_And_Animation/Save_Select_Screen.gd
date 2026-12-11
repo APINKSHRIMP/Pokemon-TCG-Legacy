@@ -4,22 +4,13 @@ extends Control
 # SAVE SELECT — the three save slots behind the title screen
 # ============================================================
 # Built by the boot splash (Game_Start_Load_Splash_Script.gd) after "Press any
-# key", and freed again when the player backs out. The splash owns the fades and
-# the hand-off into the game; this screen only draws the slots, tracks which one
-# is selected, and reports the choice through its three signals.
+# key", and freed again when the player backs out.
 #
-# One slot is always selected, and it wears the rotating selection ring. A slot
-# with a save offers CONTINUE GAME (positive green), an empty one NEW GAME
-# (neutral blue). The bin top-right deletes the selected save, behind a yes/no,
-# and is dead while an empty slot is selected.
+# One slot is always selected, and it wears the rotating selection ring.
 #
-# Nothing here LOADS a slot. Each one is read through GameState.get_slot_summary(),
-# which reads its files without touching the live save; the splash calls
-# GameState.load_slot() / start_new_game() once the player commits.
+# Nothing here LOADS a slot.
 #
-# Controls: click a slot to select it, double-click to play it. Left / Right
-# (arrows or d-pad) move the selection, Space / Enter / pad A press the main
-# button, Escape / pad B cancel, Delete / pad X open the bin.
+# Controls: click a slot to select it, double-click to play it.
 # ============================================================
 
 signal cancelled
@@ -65,7 +56,7 @@ const BTN_LABELS := ["Cancel", "New Game", "Continue Game"]
 # ─── State ───────────────────────────────────────────────────────────────────
 
 ## False while the splash is fading this screen in or out, so a key cannot fire
-## a choice mid-fade. The splash flips it.
+## a choice mid-fade.
 var active: bool = false
 
 var _host: Node = null
@@ -85,8 +76,7 @@ var _primary_btn: Button
 var _confirm_box: DynamicMessageBox = null
 var _chose: bool = false
 
-## ISSUE #457: the keyboard / pad cursor. null = on the slots (Left / Right pick a slot); otherwise
-## one of the three buttons. Down from the slots goes to the button row, Up goes to the bin.
+## Down from the slots goes to the button row, Up goes to the bin.
 var _cursor: Button = null
 
 
@@ -133,8 +123,7 @@ func _default_slot() -> int:
 # SLOTS
 # ============================================================
 
-## Re-reads every slot off disk and rebuilds the three columns. Called on open and
-## after a delete.
+## Re-reads every slot off disk and rebuilds the three columns.
 func _refresh_slots() -> void:
 	for child in _slot_root.get_children():
 		_slot_root.remove_child(child)
@@ -242,7 +231,6 @@ func _fill_saved_slot(holder: Control, summary: Dictionary) -> void:
 	if sprite_name != "":
 		if not sprite_name.ends_with(".png"):
 			sprite_name += ".png"
-		# EXPORT 2026-11-24: case-insensitive resolve (the PCK is case-sensitive).
 		var path := GameState.costume_path(sprite_name)
 		if path != "" and ResourceLoader.exists(path):
 			# Fit the CHARACTER, not its padded canvas (same as the trainer card, #399).
@@ -352,7 +340,6 @@ func _make_label(text: String, font_path: String, font_size: int, colour: Color)
 func _select(slot: int, with_sound: bool = true) -> void:
 	_selected = slot
 	if with_sound:
-		# ISSUE #437: picking a save slot uses the press-any-button sound.
 		SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 
 	if _ring != null and is_instance_valid(_ring):
@@ -402,8 +389,6 @@ func _build_buttons() -> void:
 	var y: float = _host.button_row_y()
 	var gap: float = _host.button_gap()
 
-	# Cancel left of the centre line, the main button right of it — the same
-	# positions New Game and Continue Game used to hold on the title screen.
 	_cancel_holder = _host._make_button("Cancel", w,
 		UITheme.splash_col("cancel_top"), UITheme.splash_col("cancel_bot"),
 		UITheme.splash_col("cancel_fg"))
@@ -425,7 +410,7 @@ func _build_buttons() -> void:
 ## for an empty slot. Same button, repainted.
 func _set_primary(has_save: bool) -> void:
 	var prefix := "continue" if has_save else "new_game"
-	_primary_btn.text = "Continue game" if has_save else "New game"   # 2026-12-09: buttons are Normal case
+	_primary_btn.text = "Continue game" if has_save else "New game"
 	var mat: ShaderMaterial = (_primary_holder.get_node("face") as CanvasItem).material
 	mat.set_shader_parameter("fill_top", UITheme.splash_col(prefix + "_top"))
 	mat.set_shader_parameter("fill_bot", UITheme.splash_col(prefix + "_bot"))
@@ -519,7 +504,7 @@ func _on_delete_confirmed() -> void:
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_minus_select)
 	GameState.delete_slot(_selected)
 	_refresh_slots()
-	_move_cursor(null)   # ISSUE #457: the bin is dead on the now-empty slot
+	_move_cursor(null)
 
 
 func _dismiss_confirm() -> void:
@@ -560,7 +545,6 @@ func _input(event: InputEvent) -> void:
 		_on_cancel_pressed()
 	elif UIInput.is_accept(event):
 		get_viewport().set_input_as_handled()
-		# ISSUE #457: A presses whatever the cursor is on; on the slots it plays the slot.
 		if _cursor == _cancel_btn:
 			_on_cancel_pressed()
 		elif _cursor == _bin:
@@ -577,9 +561,8 @@ func _input(event: InputEvent) -> void:
 		_on_bin_pressed()
 
 
-## ISSUE #457: arrows / d-pad / stick. On the slots Left / Right pick a slot, Down drops to the
-## button row (onto the main button), Up goes to the bin when the slot has a save. On the button row
-## Left / Right swap Cancel <-> main button and Up returns to the slots. On the bin Down / Left return.
+## On the slots Left / Right pick a slot, Down drops to the button row (onto the main button), Up goes
+## to the bin when the slot has a save.
 func _nav(dir: Vector2i) -> void:
 	if _cursor == null:
 		if dir.x != 0:

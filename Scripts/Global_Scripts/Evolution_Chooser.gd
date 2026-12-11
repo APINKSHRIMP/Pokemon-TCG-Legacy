@@ -2,31 +2,21 @@ class_name EvolutionChooser
 extends Control
 
 # ============================================================
-# EVOLUTION CHOOSER (2026-12-01) - "which way will it evolve?"
 # ============================================================
 # Shown over the map, above the message box ("How do you want to try and evolve Eevee?"),
 # when the EVOLVE row (or the bag's USE) finds more than one evolution possible RIGHT NOW.
-# Only the possible ones are shown (Eevee with a Water and a Fire Stone = two cards).
 #
 #   +-----------+  +-----------+
-#   |           |  |           |    SOLID TILE cards (2026-12-09, were frosted glass):
-#   |  (art)    |  |  (art)    |    opaque, with the tile's dark bottom edge and light lip
-#   |           |  |           |
-#   | o Use ... |  | o Use ... |    the picked one lifts, its edge GLOWS (breathing) in the
 #   +-----------+  +-----------+    speaker's colour and wears the theme's selection ring
 #
-# The art is the Field Guide portrait - a BLACK SILHOUETTE until that species is in your
-# Field Guide (met). Under it: the item's icon + "Use Water Stone", or a heart + "Affection",
-# or what else the rule asks for.
+# The art is the Field Guide portrait - a BLACK SILHOUETTE until that species is in your Field
+# Guide (met).
 #
 # INPUT, the MessageActionMenu way: it never reads keys itself; MapManager's message-box
-# routing calls nav() / accept() / cancel(). Mouse: hover a card to pick it, click to choose.
-# Emits chosen(String(index)) or cancelled, then frees itself.
+# routing calls nav() / accept() / cancel().
 #
-# ALSO THE BAIT PICKER (2026-12-01): open_free() puts the same cards up with no message box
-# (hold Space at a fishing spot - FishingZone). An option with "art" shows that picture (the
-# bait) instead of a portrait; click_accepts = false makes a click just pick the card (the
-# caller reads index() when Space is let go).
+# An option with "art" shows that picture (the bait) instead of a portrait; click_accepts =
+# false makes a click just pick the card (the caller reads index() when Space is let go).
 # ============================================================
 
 signal chosen(id: String)
@@ -38,7 +28,7 @@ const CARD_H        : float = 270.0
 const CARD_GAP      : float = 22.0
 const SIDE_MARGIN   : float = 60.0    # screen edge -> outermost card, at the least
 const DOCK_GAP      : float = 34.0    # cards' bottom -> the message box's top
-const RADIUS        : float = 12.0   # 2026-12-09: the solid tile radius (was 18)
+const RADIUS        : float = 12.0
 const PORTRAIT_PX   : float = 96.0    # the Field Guide portraits' size
 const ART_MAX_SCALE : float = 2.0
 const ART_TOP       : float = 14.0    # card top -> art
@@ -58,10 +48,9 @@ const ART_ITEM_MAX_SCALE : float = 4.0   # an "art" option (bait): its picture u
 const SILHOUETTE    := Color(0.0, 0.0, 0.0, 1.0)
 const HEART_COLOUR  := Color(1.0, 0.33, 0.52)   # Affection_Hearts.FILL
 
-## 2026-12-09 (user): SOLID TILES, NOT FROSTED GLASS. The blurred map, the sheen, the
-## diagonal light bands and the resting hairline are gone; a card is the opaque "solid
-## tile" (UIKit.make_tile_style - field lightened 10%, dark 5px bottom edge, 1px light
-## top lip). The picked card's glowing edge is kept: it is the selection, not glass.
+## The blurred map, the sheen, the diagonal light bands and the resting hairline are
+## gone; a card is the opaque "solid tile" (UIKit.make_tile_style - field lightened
+## 10%, dark 5px bottom edge, 1px light top lip).
 const TILE_SHADER := """
 shader_type canvas_item;
 uniform vec2 rect_size = vec2(200.0, 200.0);
@@ -121,8 +110,7 @@ var _glow: Color = Color(0, 0, 0, 0)
 var click_accepts: bool = true
 
 
-## Opens over `box`. `options` are PokemonEvolution.ready_targets() entries; `poke_id` is the
-## Pokémon (its shiny shows in the portraits it has met).
+## Opens over `box`.
 static func open(box: DynamicMessageBox, options: Array, poke_id: String, start_index: int = 0) -> EvolutionChooser:
 	var c := EvolutionChooser.new()
 	c.name = "EvolutionChooser"
@@ -137,8 +125,7 @@ static func open(box: DynamicMessageBox, options: Array, poke_id: String, start_
 
 
 ## The cards with no message box under them (the bait picker): their bottom edge at
-## `dock_bottom`, the picked one glowing `glow`. Choose with accept() / cancel() as usual,
-## or read index().
+## `dock_bottom`, the picked one glowing `glow`.
 static func open_free(parent: Node, options: Array, dock_bottom: float, glow: Color,
 		start_index: int = 0) -> EvolutionChooser:
 	var c := EvolutionChooser.new()

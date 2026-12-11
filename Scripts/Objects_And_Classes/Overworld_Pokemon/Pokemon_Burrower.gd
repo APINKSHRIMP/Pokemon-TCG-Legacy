@@ -1,14 +1,10 @@
 class_name PokemonBurrower
 extends OverworldPokemon
 
-## BURYING template -- Diglett, Dugtrio, Sandygast. The spawn point is the patch of
-## ground it comes out of. It pops up fast, one row of pixels at a time from the
-## top of its head down, rising a pixel per row so it looks pushed up through the
-## floor, with a burst of dirt/sand pixels. It looks around for its up time, then
-## goes back down the same way -- bottom row first -- with another burst.
+## BURYING template -- Diglett, Dugtrio, Sandygast.
 ##
 ## Up time: the spawn point's `up_time` if set, else the species' `up_time` in the
-## registry, else DEFAULT_UP_TIME. Particle colour: the species' `particle_colour`.
+## registry, else DEFAULT_UP_TIME.
 
 # ---- tweakables -------------------------------------------------------------
 const Z := 1

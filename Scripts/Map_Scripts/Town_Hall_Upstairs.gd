@@ -1,8 +1,6 @@
 extends BaseMapScene
 
-## Upstairs in the Celeste Harbour Town Hall. Its stairs from the ground floor stay
-## roped off until the Gym Challenge is complete (BaseMapScene._locked_door_text). The
-## cast lives in NPC_and_Opponent_Data/Characters/TownHall_Upstairs.json.
+## Upstairs in the Celeste Harbour Town Hall.
 
 const SCENE_PATH = "res://Scenes/Map_Scenes/TownHall_Upstairs.tscn"
 

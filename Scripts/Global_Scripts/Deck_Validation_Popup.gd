@@ -28,8 +28,7 @@ const CARD_V_SEP := 2
 const COLUMNS    := 9
 
 
-# Builds and attaches the overlay to `parent`. `on_closed` is invoked
-# (with no args) when the player clicks the close button.
+# Builds and attaches the overlay to `parent`.
 static func show_popup(parent: Node,
 		title: String,
 		card_ids: Array,
@@ -62,7 +61,7 @@ static func show_popup(parent: Node,
 	title_lbl.z_index  = 10
 	overlay.add_child(title_lbl)
 
-	# Rule description — optional. Sits between the title and the grid.
+	# Rule description — optional.
 	var body_text := ""
 	for line in body_lines:
 		if String(line).strip_edges() == "":
@@ -141,7 +140,7 @@ static func show_popup(parent: Node,
 	close_btn.custom_minimum_size = Vector2(226, 63)
 	close_btn.position = Vector2(1689, 1003) + UIKit.screen_extra()
 	close_btn.z_index = 20
-	var red_theme = UIKit.button_theme("negative")   # ISSUE #292: Close backs out, it destroys nothing
+	var red_theme = UIKit.button_theme("negative")
 	if red_theme:
 		close_btn.theme = red_theme
 	close_btn.add_theme_font_size_override("font_size", 23)
@@ -158,8 +157,7 @@ static func show_popup(parent: Node,
 	return overlay
 
 # Closes a popup returned by show_popup() exactly as clicking "close" does —
-# same queue_free, same on_closed callback. Used by the Escape/Space/Enter
-# handling in MapManager.
+# same queue_free, same on_closed callback.
 static func dismiss(overlay: Control) -> void:
 	if overlay == null or not is_instance_valid(overlay):
 		return

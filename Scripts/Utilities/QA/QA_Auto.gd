@@ -6,22 +6,17 @@ extends "res://Scripts/Utilities/QA/QA_Director.gd"
 # Launches the real game into a scenario (same setup kinds as QA_Director: match / overworld /
 # cutscene / title, plus "scene" = load one scene file), then plays a list of STEPS: real input
 # events (keys, pad buttons, stick, mouse) pushed through Input.parse_input_event, waits,
-# screenshots and checks. A check is a GDScript Expression evaluated against this node, so it
-# can call the helpers below (focus(), bgm(), find_text()...) and read these names:
-#   GS = GameState   SM = SoundManagerScript   MM = MapManager   ID = InputDevice
-#   S = current scene   M = the live match main (or null)   P = the overworld player (or null)
+# screenshots and checks.
 #
 #   py -3 Scripts/Utilities/QA/qa_auto.py run 448        one scenario
 #   py -3 Scripts/Utilities/QA/qa_auto.py run all        every scenario, then a summary
 #
 # Save slot 2 (QA_Director's manual runs own slot 3), audio muted, window off-screen.
-# Each run writes qa_auto/results/<id>.json; qa_auto.py folds them into qa_auto/results.json.
 # ============================================================
 
 const AUTO_SCENARIOS_PATH := "res://Scripts/Utilities/QA/qa_auto_scenarios.json"
 const AUTO_SLOT := 2
 const OUT_DIR := "user://qa_auto/"
-## TWEAKABLE: how long a run may take in all before it is called an error.
 const RUN_TIMEOUT_S := 150.0
 
 var _checks: Array = []
@@ -925,7 +920,7 @@ func rig_toss(win: bool) -> bool:
 
 
 ## A label holding `needle`, grown to its pulse peak (scale k round its pivot), fits inside every
-## clipping ancestor. "" when it fits, else what crops it.
+## clipping ancestor.
 func pulse_clip(needle: String, k: float) -> String:
 	var lbl := find_text(needle) as Control
 	if lbl == null:

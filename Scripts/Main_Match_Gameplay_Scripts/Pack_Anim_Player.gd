@@ -4,7 +4,7 @@ extends Node
 # PACK ANIM PLAYER — plays a Gen 9 Move Animation Project (Pokémon Essentials) animation
 # ============================================================
 # Data: Attack_Animation_Data/Pack_Anims/<Move_ICEBEAM>.json, made by Scripts/Utilities/attack_anim_import.py
-# (format notes at its top). Sheets: Image_Assets/Attack_Anims/<graphic>.png, 192x192 cells.
+# (format notes at its top).
 #
 # Essentials draws a 512x384 screen with the user bottom-left (128,224) and the target top-right (384,96), so the
 # user->target line climbs ~27 degrees. Our cards sit side by side, so each cell is placed by its FOCUS:
@@ -27,8 +27,7 @@ const ED_SCREEN := Vector2(512, 384)
 # ── TWEAKABLE ──────────────────────────────────────────────────────────────────────────────
 ## Effect size: a 192px Essentials cell is drawn this many card heights tall (1.0 = as tall as a card).
 const SIZE := 0.85
-## How far a card follows its battler cell, x the user->target scale. Over 1 because Essentials' battler sprites are
-## wider than the gap they cross, so a Tackle that bumps there would stop short of our card.
+## How far a card follows its battler cell, x the user->target scale.
 const BODY_MOVE := 1.3
 ## The screen-wide backgrounds (Blizzard's storm, Sheer Cold's ice...) at most this opaque.
 const BG_MAX_ALPHA := 0.9
@@ -49,7 +48,6 @@ var _cache: Dictionary = {}      # anim name -> Dictionary ({} = missing)
 var _tex: Dictionary = {}        # graphic -> Texture2D
 var _shaders: Dictionary = {}    # blend -> Shader
 var _on_target: Dictionary = {}  # anim name -> bool
-var _moves: Dictionary = {}      # anim name + battler key -> bool
 
 
 func _ready() -> void:
@@ -220,7 +218,7 @@ class _Run extends RefCounted:
 	var no_planes := false
 	var no_alpha := false
 	var hue := 0.0
-	var all_front := false   # ISSUE #597: every cell over the cards
+	var all_front := false
 
 
 ## Plays `a` laid out in `g`. opts: on_impact (Callable, fired once at the impact frame); only_target (bench hits:
@@ -267,7 +265,6 @@ func play(a: Dictionary, g: Dictionary, opts: Dictionary = {}) -> void:
 		var target: card_object = opts.get("target", null)
 		var hold: Callable = opts.get("target_hold", Callable())
 		if bool(opts.get("self_t", false)) and user != null:
-			# ISSUE #582: a self move keyed to the target cell - that motion is the USER's; the target stays put.
 			_body(user, r, total, "t", ED_TARGET, Callable())
 		else:
 			if user != null:
@@ -296,9 +293,7 @@ func _fire_impact(r: _Run) -> void:
 		r.on_impact.call()
 
 
-## A card following its battler cell: offset, rotation, zoom, opacity and tone/colour. A cell at rest writes
-## nothing (so a Special Condition's own sway, a hit reaction... aren't flattened), but the card still stands in
-## a ghost above the backgrounds.
+## A card following its battler cell: offset, rotation, zoom, opacity and tone/colour.
 func _body(card: card_object, r: _Run, total: float, key: String, home: Vector2, hold: Callable) -> void:
 	var frames: Array = r.a["frames"]
 	var wrote := [false]
@@ -424,7 +419,6 @@ func _shader(blend: int) -> Shader:
 	return _shaders[blend]
 
 
-## Draws one of each shader once, invisibly, so the first real use doesn't hitch (see ISSUE #524).
 func warm(layer: Node) -> Array:
 	var img := Image.create(4, 4, false, Image.FORMAT_RGBA8)
 	img.fill(Color.WHITE)

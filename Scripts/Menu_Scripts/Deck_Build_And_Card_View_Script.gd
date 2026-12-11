@@ -10,18 +10,13 @@ var OWNED_CARDS_FOLDER: String:
 var PLAYER_DECKS_FOLDER: String:
 	get: return GameState.PLAYER_DECKS_FOLDER
 ## Debug mode only: where "Save as opponent deck" / "Load opponent deck" read and write.
-## Written into res://, so this only sticks when running from the editor.
 const OPPONENT_DECKS_FOLDER := "res://NPC_and_Opponent_Data/Opponent_Deck_Data/"
 ## Debug mode only: "Load theme deck" reads the official theme deck recipes from here.
-## One sub-folder per set (named after the set's set_name in Set_ID_Names_Dictionary.json,
-## e.g. "Rocket"), each holding "<Deck Name>.json" plus its box art "<Deck Name>.png".
-## READ ONLY: nothing on this screen ever writes here - Save goes to the player's decks and
-## "Save as opponent deck" to OPPONENT_DECKS_FOLDER, so the recipes can't be overwritten.
 const THEME_DECKS_FOLDER := "res://NPC_and_Opponent_Data/Theme_Decks/"
 
 # ── Chrome geometry (UI overhaul) ────────────────────────────────────────────
-# TWEAKABLE. The sidebar keeps its authored x band (1690..1916); only the grid and
-# the header furniture are placed from here.
+# The sidebar keeps its authored x band (1690..1916); only the grid and the header
+# furniture are placed from here.
 const GRID_X          := 3.0
 const GRID_W_BASE     := 1678.0
 var GRID_W            := GRID_W_BASE      # live, see _compute_layout()
@@ -33,30 +28,24 @@ const DECK_NAME_W     := 330.0
 const DECK_NAME_H     := 52.0
 ## 40% down from 54: the arrows were competing with the set name.
 const STEPPER_ARROW_W := 32.0
-## ISSUE #184: the glyph is doubled (10 -> 20) and set in the bold face — at 10px
-## the '<' and '>' were barely visible against the header gradient.
 const STEPPER_ARROW_FONT := 20
-## ISSUE #184: the button is 10px taller than it is wide.
 const STEPPER_ARROW_H := STEPPER_ARROW_W + 10.0
 ## Deck name, up from the 19px `name` role.
 const DECK_NAME_FONT     := 26
 
 # ── Deck viewer contents list ────────────────────────────────────────────────
-# TWEAKABLE. Sits in the same right-hand band the sidebar uses.
+# Sits in the same right-hand band the sidebar uses.
 var VIEWER_LIST_X     := 1690.0           # live: the sidebar band, see _compute_layout()
 const VIEWER_LIST_W   := 226.0
 const VIEWER_LIST_PAD := 10.0
 const VIEWER_ROW_H    := 34.0
 const VIEWER_ROW_GAP  := 6
-## ISSUE #191: horizontal inset inside each contents row, so the card name and its
-## count both clear the panel border.
 const VIEWER_ROW_PAD  := 8
 const STEPPER_NAME_W  := 520.0
 const SEARCH_BTN_W    := 300.0
 
 # ── Right sidebar ────────────────────────────────────────────────────────────
-# TWEAKABLE. The sidebar keeps the x band the scene authored (1690..1916).
-# Top to bottom: energies, composition, then the three deck tools at the bottom.
+# The sidebar keeps the x band the scene authored (1690..1916).
 const SIDE_X_BASE     := 1690.0
 ## Live: pinned to the right edge (screen width - 230), see _compute_layout().
 var SIDE_X            := SIDE_X_BASE
@@ -75,14 +64,10 @@ const ENERGY_COUNT_OUTLINE := 7
 const COMP_PANEL_Y    := 368.0
 const COMP_PANEL_H    := 246.0
 
-## ISSUE #188: the "XX / 60" pill sits UNDER the composition box now, matching its
-## width, rather than beside the deck name in the header.
 const COUNT_PILL_Y    := COMP_PANEL_Y + COMP_PANEL_H + 14.0
 const COUNT_PILL_H    := 44.0
 const COMP_ROW_H      := 40.0
 const COMP_METER_H    := 10.0
-## ISSUE #189: +20% on the sidebar headings and the composition category names
-## (the 13.5px small_label role rounds to 14, so these are 17 and 16).
 const SIDE_HEADING_FONT := 17
 const COMP_ROW_FONT     := 16
 
@@ -93,15 +78,11 @@ const TOOL_STACK_GAP  := 16.0   # tool stack bottom -> footer
 var TOOL_STACK_BOT    := 972.0
 
 ## EIGHT columns, with the cards shrunk to take up exactly the same room.
-## Sized so eight columns plus CARD_H_SEP still fit GRID_W:
-## 8 * 201 + 7 * 10 = 1678, exactly GRID_W. Raising the gap means shrinking this,
-## and the height must keep the 177:246 card aspect (201 * 1.3898 = 279).
 const CARD_SIZE_BASE := Vector2(201, 279)
 ## Live: grown with UIKit.item_scale() and fitted to GRID_W, see _compute_layout().
 var CARD_SIZE         := CARD_SIZE_BASE
 ## Raised from 2: at 2px the cards read as one solid sheet rather than as a grid
 ## of separate items.
-## Composition rows, in display order, with their headings.
 const COMP_ORDER := ["basic", "stage1", "stage2", "trainer", "energy"]
 const COMP_LABEL := {
 	"basic":   "Basic",
@@ -129,29 +110,21 @@ const DECK_SIZE     := 60
 # builder drops the "exactly 60 cards" and "max 4 per name group" (and per-card
 # ownership) save restrictions, so any deck can hold any number of any card —
 # invaluable for building a one-card test deck to exercise a single attack.
-# In a release build the normal rules always apply.
 #
-# This used to be a hardcoded `const TESTING_UNLIMITED_DECKS := true`, which
-# meant a shipped build had no deck rules at all. The two places that read it
-# now call DebugMode.is_enabled() directly: _get_max_for_card() and
-# _deck_save_blocker().
+# The two places that read it now call DebugMode.is_enabled() directly:
+# _get_max_for_card() and _deck_save_blocker().
 #
-# ISSUE #475: switched OFF - debugging has moved on, so even in debug mode a deck holds no more copies
-# than the player owns (4 per name group) and only a legal 60-card deck saves. Set true to bring the
-# unlimited test-deck builder back.
+# Set true to bring the unlimited test-deck builder back.
 const DEBUG_UNLIMITED_DECKS := false
-var _issue475_logged := false
 
 # ─── Energy style data ──────────────────────────────────────────────────────
 # Each style maps to 6 card IDs in a fixed order: grass, fire, water,
-# lightning, psychic, fighting.  The order matters because each set has
-# different numbering — we can't just loop through sequentially.
+# lightning, psychic, fighting.
 
 const ENERGY_TYPES := ["grass", "fire", "water", "lightning", "psychic", "fighting"]
 
-# ISSUE #156: the style table lives in Game_State_Script now (GameState.ENERGY_STYLES) so the
-# CHT.All_Energy_Styles cheat grants exactly the styles this screen offers. Referenced through the
-# autoload rather than copied — two copies would drift the moment a style is added.
+# Referenced through the autoload rather than copied — two copies would drift the moment a style is
+# added.
 
 
 # ─── State ───────────────────────────────────────────────────────────────────
@@ -170,15 +143,12 @@ var total_deck_count : int = 0
 # The deck name currently loaded
 var current_deck_name : String = ""
 # Hard Mode's draft: Olly's intro sends the player here to build their first deck from
-# the packs they just opened (GameState.draft_deck_return_scene). There is no way out
-# but saving -- Cancel is gone -- and saving asks "happy to battle with this deck?"
-# over the deck view before it returns to the map.
+# the packs they just opened (GameState.draft_deck_return_scene).
 var _draft_mode : bool = false
 const DRAFT_CONFIRM_TEXT := "Are you sure you're happy to battle with this deck?"
 
 # ─── Card metadata cache ────────────────────────────────────────────────────
 # Loaded from the set JSON files (e.g. res://Card_Set_Data/base1.json).
-# Maps card_id → {name, supertype, subtypes} so we only parse each set once.
 var _card_metadata_cache : Dictionary = {}
 
 # Tracks how many copies of each "deck name group" are in the current deck.
@@ -192,27 +162,24 @@ var deck_name_counts : Dictionary = {}
 
 # Reference to the load-deck popup so we can free it later
 var load_popup       : CanvasLayer = null
-# ISSUE #155: ONE styled Yes/No confirm, shared by every destructive action on this screen —
-# "Empty the entire deck?" and now "Delete <deck>?". It was a single-purpose popup for the empty
-# button; a second hand-rolled copy for delete would have been the third in the codebase (the main
-# menu's quit dialog is the same panel again), so it is a helper now. Layer 110 so it stacks ABOVE
-# the load popup at 100 — the delete confirm is opened from inside that popup.
+# It was a single-purpose popup for the empty button; a second hand-rolled copy for delete would
+# have been the third in the codebase (the main menu's quit dialog is the same panel again), so it
+# is a helper now.
 var confirm_popup   : CanvasLayer = null
 var _confirm_action : Callable    = Callable()
 var _confirm_cancel : Callable    = Callable()
 
-# ISSUE #155 follow-up: the rename box. NOT the confirm popup above — that one is a Yes/No panel
-# with no text field, and renaming needs typing. Also layer 110, opened from inside the load popup.
+# NOT the confirm popup above — that one is a Yes/No panel with no text field, and renaming needs
+# typing.
 var rename_popup    : CanvasLayer = null
 var _rename_edit    : LineEdit    = null
 
-# Snapshot of deck_cards taken after a save or load — used to detect
-# whether the player has made any changes.  If the current deck_cards
-# matches this snapshot exactly, the save button stays disabled.
+# If the current deck_cards matches this snapshot exactly, the save
+# button stays disabled.
 var _saved_deck_snapshot : Dictionary = {}
 var _saved_deck_name     : String = ""
 
-# The player's current energy style key (e.g. "ex13")
+# The player's current energy style key (e.g.
 var current_energy_style : String = "Base1"
 
 # Whether the energy style picker overlay is currently visible
@@ -226,9 +193,8 @@ var deck_viewer_active  : bool    = false
 # The deck viewer overlay Control (always rebuilt on open; freed on close)
 var deck_viewer_overlay : Control = null
 
-# Editing inside the deck viewer: left click adds a copy, right click removes one,
-# on the card images AND on the Contents rows. The card list is fixed when the viewer
-# opens, so a card taken down to 0 keeps its row ("x0") and can be clicked back in.
+# Editing inside the deck viewer: left click adds a copy, right click removes one, on
+# the card images AND on the Contents rows.
 var _viewer_grid         : GridContainer = null
 var _viewer_ids          : Array = []          # unique card ids, viewer sort order
 var _viewer_count_labels : Dictionary = {}     # card_id -> the row's "xN" Label
@@ -245,13 +211,8 @@ var energy_labels  : Dictionary = {}
 # Tweens for the energy icon glow animation, keyed by type name
 var energy_tweens  : Dictionary = {}
 
-# Tracks which set is currently being loaded — used to abort a progressive
-# load if the player switches sets before the previous one finishes
 var _loading_set_id  : String = ""
 
-# ISSUE #33: input-blocking loading overlay shown while a set's card grid builds (every set load,
-# including switching sets). show() auto-replaces any existing overlay, so rapid set switches never
-# stack two overlays.
 var _loading_overlay : MenuLoadingOverlay = MenuLoadingOverlay.new()
 
 # ─── Zoom state ──────────────────────────────────────────────────────────────
@@ -260,21 +221,14 @@ var _loading_overlay : MenuLoadingOverlay = MenuLoadingOverlay.new()
 var zoom_overlay : CanvasLayer = null
 # Whether we're currently in zoom mode
 var is_zoomed : bool = false
-# ISSUE #13: the preview tracks the mouse live for as long as the zoom key is held. While zoom_held
-# is true, _process re-reads the hovered card every frame and re-renders the overlay whenever it
-# changes, so the player can hold the key and slide the mouse across the grid to flick through cards
-# — and hovering empty space correctly shows nothing. The old design snapshotted the card on
-# key-down and cached it in last_zoomed_card, which meant a later press over nothing re-showed a
-# stale card (possibly from a different set or menu entirely).
-# The key is Shift (UIInput.is_zoom_start / is_zoom_end), not Space — Space is the accept key, and
-# the same hold now works in a match, where it has to coexist with Space advancing the message box.
+# While zoom_held is true, _process re-reads the hovered card every frame and re-renders the overlay
+# whenever it changes, so the player can hold the key and slide the mouse across the grid to flick
+# through cards — and hovering empty space correctly shows nothing.
 var zoom_held : bool = false
 # The card the overlay is currently showing, so _process only rebuilds it when the hover changes
 var zoomed_card : TextureRect = null
-# ISSUE #102: the CardDetailPanel inside the overlay. Kept so a hover change can re-point the live
-# panel at the new card rather than freeing and rebuilding the whole CanvasLayer (which flashed the
-# bright UI underneath). The panel draws the card art AND every box of its data — see
-# Scripts/Global_Scripts/Card_Detail_Panel.gd.
+# Kept so a hover change can re-point the live panel at the new card rather than freeing and
+# rebuilding the whole CanvasLayer (which flashed the bright UI underneath).
 var detail_panel : CardDetailPanel = null
 
 # RichTextLabel showing the per-set deck breakdown (created in _ready).
@@ -297,22 +251,17 @@ var _viewer_chrome : Array = []
 
 # ─── Card search state ───────────────────────────────────────────────────────
 
-# The search / filter screen. Alive but HIDDEN while its results are on display, so reopening it
-# restores the filters that produced them; freed when the search is cleared. Use
-# _search_screen_open() rather than a null check to ask whether it is actually on screen.
+# The search / filter screen.
 var search_overlay : CardSearchOverlay = null
 
 # RESET on the filter screen drops the active search immediately, but defers the grid redraw until
 # the screen closes — rebuilding underneath it would flash the shared loading overlay over the top.
-# This marks that debt. See _on_search_reset().
 var _search_grid_stale : bool = false
 
 # True once a search has been run and the grid is showing results instead of a single set.
-# While true the set name and the < > set-switch buttons stay hidden.
 var search_active : bool = false
-## ISSUE #306: "Clear filter", left of "Search & filter" - only shown while results are.
 var _clear_filter_btn : Button = null
-const CLEAR_FILTER_BTN_W := 220.0   # TWEAKABLE
+const CLEAR_FILTER_BTN_W := 220.0
 
 # The matched cards, as the same {card_id, owned} dictionaries the per-set grid is built from
 var search_results : Array = []
@@ -326,7 +275,7 @@ var _search_load_token : int = 0
 # frame, which made a 160-card set take ~2.7 s to appear even with every image in memory.
 
 # Search results whose images start loading the instant a search runs (about a screenful);
-# the rest are queued in SceneCache and started a few per frame. TWEAKABLE.
+# the rest are queued in SceneCache and started a few per frame.
 const SEARCH_PREWARM_NOW := 60
 
 # ─── Node references ─────────────────────────────────────────────────────────
@@ -373,18 +322,8 @@ var _energy_style_btn_shown := false
 # still set when pressed while results are on display
 @onready var search_btn        : Button = $search_button
 
-# ISSUE #150: what the set-name label reads while a search is on screen. The label used to be
-# hidden outright alongside the < > set-switch buttons; it now stays up carrying this banner, so
-# the player can see at a glance why the grid is not showing a single set. The BUTTONS stay hidden
-# — there is no set to step through in results mode.
 const SEARCH_MODE_LABEL := "SEARCH MODE ACTIVE"
 
-# ISSUE #143: the deck screen and the search screen use DIFFERENT backdrops.
-#   browsing  -> background_scroller + top_and_right_border   (the ~300px right-hand card banner)
-#   filtering -> filter_background   + filter_border          (full width, no right banner)
-# The filter pair is authored hidden in the scene; _set_filter_chrome() is the ONLY thing that
-# swaps between them, so the two can never both be up. Losing the right banner is what frees the
-# ~460px the filter rows now spread into — see CardSearchOverlay's geometry block (ISSUE #144).
 @onready var background_scroller  : TextureRect = $BACKGROUND/background_scroller
 @onready var top_and_right_border : TextureRect = $BACKGROUND/top_and_right_border
 @onready var filter_background    : TextureRect = $BACKGROUND/filter_background
@@ -392,7 +331,6 @@ const SEARCH_MODE_LABEL := "SEARCH MODE ACTIVE"
 
 # ─── Lifecycle ───────────────────────────────────────────────────────────────
 
-## 2026-11-12 (user): the controls help panel (MenuHelp), Caps Lock / pad left stick in.
 ## DOCUMENTATION, NOT BINDINGS - change a binding and its line here (and in Controls_Screen) by hand.
 const HELP_TITLE := "Deck Builder Controls"
 const HELP_FLAG := "help_deck_builder_seen"
@@ -434,12 +372,11 @@ func _ready() -> void:
 	MenuHelp.first_time(self, HELP_FLAG, func():
 		MenuHelp.open_controls(self, HELP_TITLE, HELP_ROWS_KM, HELP_ROWS_PAD, true))
 	# Shortcuts (UIKit.set_shortcut): F / pad Back = Search & Filter, V / pad RB = View Deck,
-	# L / pad R3 = Load Deck. Save stays on Start / Y / Q, sets on LT / RT / PgUp / PgDn.
+	# L / pad R3 = Load Deck.
 	UIKit.set_shortcut(search_btn, UIInput.MENU_PAD_ALT, [KEY_F])
 	UIKit.set_shortcut(view_deck_btn, UIInput.MENU_PAD_VIEW, [KEY_V])
 	UIKit.set_shortcut(load_btn, UIInput.MENU_PAD_LOAD, [KEY_L])
-	# Start background music — loops until scene changes. Hard Mode's draft build uses the
-	# normal track too; the draft music is only for its pack opening.
+	# Start background music — loops until scene changes.
 	SoundManagerScript.play_bgm(SoundManagerScript.menu_bgm(), true)
 	SoundManagerScript.fade_bgm(1.0, 0.0)
 	
@@ -472,14 +409,12 @@ func _ready() -> void:
 	# Re-evaluate save button whenever the name is typed or cleared
 	deck_name_edit.text_changed.connect(_on_deck_name_changed)
 	# Typed through the on-screen keyboard: click it, or put the menu cursor on it and
-	# press Space / Enter / pad A. Done just closes it - Save is still its own button.
+	# press Space / Enter / pad A.
 	OnScreenKeyboard.attach(deck_name_edit, {"title": "Deck name", "submit": false})
 
-	# Wrap the grid in a scroll container so large sets can scroll
-	# -- Energy icon setup --
-	# Build the convenience dictionaries that map type name -> node.
-	# This lets the rest of the code work with energy types by string
-	# name ("grass", "fire", etc.) instead of individual variable names.
+	# Wrap the grid in a scroll container so large sets can scroll --
+	# Energy icon setup -- Build the convenience dictionaries that map
+	# type name -> node.
 	energy_icons = {
 		"grass": grass_energy_icon, "fire": fire_energy_icon,
 		"water": water_energy_icon, "lightning": lightning_energy_icon,
@@ -510,8 +445,6 @@ func _ready() -> void:
 
 	# Wire up click handling on each energy icon.  gui_input is the signal
 	# Godot fires on any Control when the mouse interacts with it.
-	# We set mouse_filter to STOP so the icon consumes the click rather
-	# than letting it pass through to nodes behind it.
 	for energy_type in ENERGY_TYPES:
 		var icon : TextureRect = energy_icons[energy_type]
 		icon.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -543,10 +476,9 @@ func _ready() -> void:
 # ── ANY SCREEN SHAPE ─────────────────────────────────────────
 # The sidebar (energies, composition, count pill, the deck tools, the deck viewer's
 # contents list) keeps its size and stays pinned to the RIGHT edge, the tools to the
-# bottom-right corner. The card grid takes everything to the left of it: the cards
-# grow with UIKit.item_scale() and as many columns fit as the width holds.
+# bottom-right corner.
 
-## Sets the screen-dependent geometry from the live canvas. Runs before the build.
+## Sets the screen-dependent geometry from the live canvas.
 func _compute_layout() -> void:
 	SIDE_X = UIKit.screen_w() - (UIKit.SCREEN_W - SIDE_X_BASE)
 	VIEWER_LIST_X = SIDE_X
@@ -561,8 +493,6 @@ func _compute_layout() -> void:
 	COLUMNS = int(fit["columns"])
 	CARD_H_SEP = int(floor((fit["gap"] as Vector2).x))
 	CARD_V_SEP = int(round((fit["gap"] as Vector2).y))
-	print("SCREEN LAYOUT: deck builder ", COLUMNS, " columns of ", CARD_SIZE,
-		" (item scale ", snappedf(UIKit.item_scale(), 0.01), "), sidebar at x ", SIDE_X)
 
 
 ## Everything built in the sidebar band follows the right edge on a live resize
@@ -597,8 +527,8 @@ func _build_chrome() -> void:
 	# -- Header left: deck name field, rename hint, then the count chip --
 	var name_holder: Control = bars["header"].left
 
-	# ISSUE #188: a "Name:" label to the LEFT of the field. The slot is an
-	# HBoxContainer, so adding the label first is what shifts the field right.
+	# The slot is an HBoxContainer, so adding the label first is what shifts
+	# the field right.
 	var name_tag := Label.new()
 	UIKit.set_label(name_tag, "small_label", "Name:", "chrome_fg")
 	name_tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -620,41 +550,36 @@ func _build_chrome() -> void:
 	deck_name_edit.add_theme_font_size_override("font_size", DECK_NAME_FONT)
 	name_holder.add_child(deck_name_edit)
 
-	# ISSUE #188: the count pill is a SIDEBAR element now — see _build_count_pill,
-	# called from _build_composition_panel so it lands under that box.
 	deck_count_label.visible = false
 
 	# -- Header centre: the set stepper --
-	UIKit.adopt_button(prev_btn, bars["header"].centre, "neutral", false)   # ISSUE #292
+	UIKit.adopt_button(prev_btn, bars["header"].centre, "neutral", false)
 	UIKit.adopt_label(set_label, bars["header"].centre)
-	UIKit.adopt_button(next_btn, bars["header"].centre, "neutral", false)   # ISSUE #292
+	UIKit.adopt_button(next_btn, bars["header"].centre, "neutral", false)
 	prev_btn.text = "<"
 	next_btn.text = ">"
 	for arrow in [prev_btn, next_btn]:
-		# ISSUE #184: bigger, bolder glyph in a slightly taller button.
 		arrow.custom_minimum_size = Vector2(STEPPER_ARROW_W, STEPPER_ARROW_H)
 		arrow.add_theme_font_size_override("font_size", STEPPER_ARROW_FONT)
 		arrow.add_theme_font_override("font", UITheme.font_at(UITheme.FONT_UI_BOLD))
 	set_label.custom_minimum_size.x = STEPPER_NAME_W
 
-	# -- Header right: search & filter --
-	# ISSUE #306: a one-press way out of a search, sitting just left of the
-	# button that opened it. Hidden whenever no search is showing.
+	# Hidden whenever no search is showing.
 	_clear_filter_btn = Button.new()
 	_clear_filter_btn.text = "Clear filter"
-	UIKit.adopt_button(_clear_filter_btn, bars["header"].right, "neutral", false)   # ISSUE #292
+	UIKit.adopt_button(_clear_filter_btn, bars["header"].right, "neutral", false)
 	_clear_filter_btn.custom_minimum_size.x = CLEAR_FILTER_BTN_W
 	_clear_filter_btn.pressed.connect(_on_clear_filter_pressed)
 	_clear_filter_btn.visible = false
-	UIKit.adopt_button(search_btn, bars["header"].right, "neutral", false)   # ISSUE #292
+	UIKit.adopt_button(search_btn, bars["header"].right, "neutral", false)
 	search_btn.custom_minimum_size.x = SEARCH_BTN_W
 	# The scene bakes a literal newline into this label ("SEARCH &\nFILTER"), which
-	# is what made the button two lines tall and burst the header. Set it fresh.
+	# is what made the button two lines tall and burst the header.
 	search_btn.text = "Search & filter"
-	UIKit.style_button(search_btn, "neutral")   # ISSUE #292
+	UIKit.style_button(search_btn, "neutral")
 
 	# -- Footer: Cancel then Save --
-	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")   # ISSUE #292: Cancel is the negative colour
+	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")
 	UIKit.adopt_button(save_btn, bars["footer"].centre, "primary")
 	if DebugMode.is_enabled():
 		_save_opp_btn = Button.new()
@@ -679,9 +604,7 @@ func _build_chrome() -> void:
 		add_child(_load_theme_btn)
 		_load_theme_btn.pressed.connect(_on_load_deck_pressed.bind(false, true))
 		tools.insert(2, _load_theme_btn)
-	# Energy styles: the button only appears once the player owns a style beyond the Base Set floor -
-	# today that means the CHT.All_Energy_Styles cheat (user, 2026-11-16), later whatever grants
-	# them in play. It joins the top of the tool stack, restyled like the rest.
+	# It joins the top of the tool stack, restyled like the rest.
 	_energy_style_btn_shown = GameState.get_energy_styles().size() > 1
 	if _energy_style_btn_shown:
 		# REPARENT FIRST, like the energy icons: "ENERGY SECTION" is parked at (-2, -232), so
@@ -691,21 +614,18 @@ func _build_chrome() -> void:
 			add_child(change_energy_btn)
 		change_energy_btn.text = "Energy style"
 		tools.insert(0, change_energy_btn)
-	# The stack must stay below the deck-count pill under the composition box. Four tools (debug mode,
-	# or the Energy style button) used to just fit; five did not, so the buttons share the room left.
+	# The stack must stay below the deck-count pill under the composition box.
 	var stack_top_min: float = COUNT_PILL_Y + COUNT_PILL_H + TOOL_BTN_GAP
 	var n_tools: float = float(tools.size())
 	var btn_h: float = minf(TOOL_BTN_H, floorf((TOOL_STACK_BOT - stack_top_min - TOOL_BTN_GAP * (n_tools - 1.0)) / n_tools))
 	for i in tools.size():
 		var b: Button = tools[i]
 		b.theme = null
-		# ISSUE #186: the scene left a font_size override on "View deck" only, so
-		# it drew larger than Load and Empty sitting under it. Drop every override
-		# here and let the button role decide.
+		# Drop every override here and let the button role decide.
 		b.remove_theme_font_size_override("font_size")
 		b.remove_theme_font_override("font")
 		# Emptying the deck throws work away - the only destructive act here.
-		UIKit.style_button(b, "danger" if b == empty_btn else "neutral")   # ISSUE #292
+		UIKit.style_button(b, "danger" if b == empty_btn else "neutral")
 		var bottom: float = TOOL_STACK_BOT - float(tools.size() - 1 - i) * (btn_h + TOOL_BTN_GAP)
 		b.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		b.offset_left = SIDE_X
@@ -722,9 +642,7 @@ func _build_chrome() -> void:
 	grid.size = Vector2(GRID_W, UIKit.content_h() - GRID_INSET_Y * 2.0)
 
 
-## The "energies in deck" box. Keeps the real energy card art the screen has
-## always used - the mockup's flat colour tiles lose which STYLE of energy the
-## deck is built from - and just puts it in a panel with a heading.
+## The "energies in deck" box.
 func _build_energy_panel() -> void:
 	var panel := UIKit.make_panel()
 	panel.position = Vector2(SIDE_X, ENERGY_PANEL_Y)
@@ -734,7 +652,6 @@ func _build_energy_panel() -> void:
 	add_child(panel)
 
 	var heading := Label.new()
-	# ISSUE #189: +20% on the panel headings. ISSUE #190: headings are centred.
 	UIKit.set_label(heading, "small_label", "Energies in deck", "field_mute",
 		SIDE_HEADING_FONT)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -751,10 +668,7 @@ func _build_energy_panel() -> void:
 		var lbl: Label = energy_labels[t]
 		var x: float = ENERGY_COL_X[i % 3]
 		var y: float = ENERGY_ROW_Y[i / 3]
-		# REPARENT FIRST. Both nodes hang off "ENERGY SECTION", a Control the scene
-		# parks at (-2, -232); an absolute position set on a child of that lands
-		# 232px above the screen. Moving them to the root makes the sidebar
-		# coordinates mean what they say.
+		# REPARENT FIRST.
 		for n in [icon, lbl]:
 			if n.get_parent() != null:
 				n.get_parent().remove_child(n)
@@ -765,10 +679,7 @@ func _build_energy_panel() -> void:
 		lbl.theme = null
 		UIKit.style_label(lbl, "title", "field_fg")
 		# The count sits ON the card art, which runs from near-white to bright
-		# yellow, so plain white digits disappeared into it. An outline is the one
-		# place on this screen that earns one back — style_label strips the
-		# Kenney-era outlines precisely because they were decoration, and this is
-		# not: without it the number is unreadable on three of the six energies.
+		# yellow, so plain white digits disappeared into it.
 		lbl.add_theme_constant_override("outline_size", ENERGY_COUNT_OUTLINE)
 		lbl.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
 		lbl.position = Vector2(x, y + ENERGY_ICON.y * 0.22)
@@ -781,8 +692,7 @@ func _build_energy_panel() -> void:
 ##
 ## REPLACES the old per-SET colour breakdown ("Base 7 7 16 / Fossil 2"), which
 ## answered a question nobody asks while building - which sets the cards came
-## from - and answered it in nine hard-to-read colours. What matters while
-## building is whether the deck has enough Basics to open with.
+## from - and answered it in nine hard-to-read colours.
 func _build_composition_panel() -> void:
 	var panel := UIKit.make_panel()
 	panel.position = Vector2(SIDE_X, COMP_PANEL_Y)
@@ -793,7 +703,6 @@ func _build_composition_panel() -> void:
 	_comp_panel = panel
 
 	var heading := Label.new()
-	# ISSUE #189 / #189: +20% and centred, matching the energies panel above it.
 	UIKit.set_label(heading, "small_label", "Composition", "field_mute",
 		SIDE_HEADING_FONT)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -806,7 +715,6 @@ func _build_composition_panel() -> void:
 	var y: float = COMP_PANEL_Y + SIDE_PAD + 28.0
 	for key in COMP_ORDER:
 		var name_lbl := Label.new()
-		# ISSUE #189: +20% on the category names too.
 		UIKit.set_label(name_lbl, "small_label", String(COMP_LABEL[key]), "field_fg",
 			COMP_ROW_FONT)
 		name_lbl.position = Vector2(SIDE_X + SIDE_PAD, y)
@@ -834,9 +742,6 @@ func _build_composition_panel() -> void:
 	_build_count_pill()
 
 
-## ISSUE #188: the deck-total pill, directly under the composition box and the
-## same width as it. It used to be a chip in the header beside the deck name,
-## where it competed with the set stepper for the eye.
 ##
 ## The holder is a plain Control the chip is centred in, so _refresh_deck_count_chip
 ## can free and rebuild the chip without disturbing the layout.
@@ -869,7 +774,6 @@ func _update_composition_panel() -> void:
 
 
 ## Splits the deck into Basic / Stage 1 / Stage 2 / Trainer / Energy.
-## Baby Pokemon fold into Basic - they are Basics for deck-building purposes.
 func _deck_composition() -> Dictionary:
 	var out := { "basic": 0, "stage1": 0, "stage2": 0, "trainer": 0, "energy": 0 }
 	for card_id in deck_cards:
@@ -902,8 +806,6 @@ func _refresh_deck_count_chip() -> void:
 		_deck_count_chip.queue_free()
 	_deck_count_chip = UIKit.make_chip(
 		"%d / %d" % [total_deck_count, DECK_SIZE], "on_field")
-	# ISSUE #188: the pill spans the sidebar so it lines up with the composition
-	# box above it rather than shrinking to its digits.
 	_deck_count_chip.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_deck_count_chip.offset_left = 0.0
 	_deck_count_chip.offset_top = 0.0
@@ -912,11 +814,9 @@ func _refresh_deck_count_chip() -> void:
 	_deck_count_chip_holder.add_child(_deck_count_chip)
 
 
-
 # ─── Data loading ────────────────────────────────────────────────────────────
 
 ## Reads set_dictionary.json into set_list.
-## Each entry is {set_id: "base1", set_name: "Base"}.
 func _load_set_dictionary() -> void:
 	var file := FileAccess.open(SET_DICT_PATH, FileAccess.READ)
 	if file == null:
@@ -930,7 +830,6 @@ func _load_set_dictionary() -> void:
 
 
 ## Reads player_data.json — returns the last_set_loaded value.
-## Also stores the current deck name.
 func _load_player_data() -> String:
 	var file := FileAccess.open(PLAYER_DATA_PATH, FileAccess.READ)
 	if file == null:
@@ -949,8 +848,7 @@ func _load_player_data() -> String:
 
 
 ## Builds unlocked_indices — an array of indices into set_list whose
-## set is unlocked.  Sets are always unlocked in order, so we scan
-## until we hit the first locked set then stop.
+## set is unlocked.
 func _build_unlocked_indices() -> void:
 	unlocked_indices.clear()
 	for i in range(set_list.size()):
@@ -966,7 +864,7 @@ func _update_set_nav_buttons() -> void:
 	prev_btn.disabled = !enabled
 	var grey_sb := StyleBoxFlat.new()
 	grey_sb.bg_color = Color(0.67, 0.67, 0.67, 1.0)
-	grey_sb.set_corner_radius_all(UITheme.mi("btn_radius"))   # ISSUE #185
+	grey_sb.set_corner_radius_all(UITheme.mi("btn_radius"))
 	grey_sb.anti_aliasing = true
 	grey_sb.content_margin_left   = 8.0
 	grey_sb.content_margin_right  = 8.0
@@ -978,7 +876,6 @@ func _update_set_nav_buttons() -> void:
 
 
 ## Finds the position in unlocked_indices that matches the given set_id.
-## Falls back to position 0 if not found.
 func _find_starting_set(set_id: String) -> void:
 	for i in range(unlocked_indices.size()):
 		var idx = unlocked_indices[i]
@@ -989,7 +886,6 @@ func _find_starting_set(set_id: String) -> void:
 
 
 ## Loads a deck file from the playerdecks folder.
-## Populates deck_cards dictionary and total_deck_count.
 func _load_deck(deck_name: String, folder: String = PLAYER_DECKS_FOLDER) -> void:
 	deck_cards.clear()
 	total_deck_count = 0
@@ -1020,8 +916,7 @@ func _load_deck(deck_name: String, folder: String = PLAYER_DECKS_FOLDER) -> void
 
 
 ## COLLECTION PROGRESS: a small chip right of the set stepper — distinct cards owned in
-## the set on show / cards in the set. Hovering it gives the total across every set
-## (worked out once per visit: the collection can't change on this screen).
+## the set on show / cards in the set.
 var _collection_chip: PanelContainer = null
 var _collection_overall: String = ""
 
@@ -1052,7 +947,6 @@ func _refresh_collection_chip(owned_cards: Array) -> void:
 
 
 ## Loads the player_owned_cards JSON for a given set_id.
-## Returns the "owned_cards" array, or an empty array on failure.
 func _load_owned_cards_for_set(set_id: String) -> Array:
 	var path := OWNED_CARDS_FOLDER + set_id + "_player_owned_cards.json"
 	var file := FileAccess.open(path, FileAccess.READ)
@@ -1064,10 +958,7 @@ func _load_owned_cards_for_set(set_id: String) -> Array:
 
 	if data is Dictionary and data.has("owned_cards"):
 		var cards: Array = data["owned_cards"]
-		# ISSUE #350: the intro walkthrough draws the bonus pack's cards as not-yet-owned, then
-		# flies them in. _owned_override holds how many of each to hold back.
 		if not _owned_override.is_empty():
-			# ISSUE #466: "__all__" holds back EVERY owned card (the walkthrough flies the whole set in).
 			var hold_all: bool = _owned_override.has("__all__")
 			for c in cards:
 				var cid := String(c.get("card_id", ""))
@@ -1085,8 +976,8 @@ func _load_owned_cards_for_set(set_id: String) -> Array:
 
 const CARD_IMAGES_FOLDER := "res://Card_Set_Data/"
 
-## Loads the set's JSON metadata file (e.g. res://Card_Set_Data/base1.json)
-## and caches every card's name/supertype/subtypes.  Only loads each set once.
+## Loads the set's JSON metadata file (e.g. res://Card_Set_Data/base1.json) and
+## caches every card's name/supertype/subtypes.
 func _ensure_set_metadata_loaded(set_id: String) -> void:
 	# If we've already loaded this set, skip
 	if _card_metadata_cache.has(set_id + "-loaded"):
@@ -1105,11 +996,9 @@ func _ensure_set_metadata_loaded(set_id: String) -> void:
 		for card in data:
 			var cid : String = card.get("id", "")
 			if cid != "":
-				# ISSUE #142: the ability list is boiled down to two booleans here rather than
-				# cached whole — the search only ever asks "does it have one", and keeping 3,340
-				# full ability arrays in memory for that would be wasteful. Matched on a lowercased
-				# SUBSTRING because the type strings carry an accent ("Poké-Body") and the older
-				# Base-through-Neo wording is "Pokémon Power", which belongs with Power not Body.
+				# Matched on a lowercased SUBSTRING because the type strings carry an accent ("Poké-
+				# Body") and the older Base-through-Neo wording is "Pokémon Power", which belongs
+				# with Power not Body.
 				var has_power := false
 				var has_body  := false
 				for ability in card.get("abilities", []):
@@ -1125,16 +1014,15 @@ func _ensure_set_metadata_loaded(set_id: String) -> void:
 					"types": card.get("types", []),
 					"evolvesFrom": card.get("evolvesFrom", ""),
 					"rarity": card.get("rarity", ""),
-					"artist": card.get("artist", ""),   # ISSUE #145
-					"has_power": has_power,             # ISSUE #142
-					"has_body": has_body,               # ISSUE #142
+					"artist": card.get("artist", ""),
+					"has_power": has_power,
+					"has_body": has_body,
 				}
 
 	_card_metadata_cache[set_id + "-loaded"] = true
 
 
 ## Returns the cached metadata dict for a card_id, or null if not found.
-## Automatically loads the set's metadata if it hasn't been loaded yet.
 func _get_card_meta(card_id: String) -> Variant:
 	if _card_metadata_cache.has(card_id):
 		return _card_metadata_cache[card_id]
@@ -1148,8 +1036,6 @@ func _get_card_meta(card_id: String) -> Variant:
 	return null
 
 
-## Returns the "name group key" for a card — this is the string used to
-## track how many copies of a name are in the deck.
 ##
 ## Rules:
 ##   - Pokémon with "ex" in subtypes → exact card name (separate pool)
@@ -1176,8 +1062,8 @@ func _get_name_group(card_id: String) -> String:
 	if "★" in card_name or card_name.ends_with(" Star"):
 		return "__star__"
 
-	# EX Pokémon: "ex" in subtypes → separate name pool
-	# (the card name itself usually includes "ex" e.g. "Pikachu ex")
+	# EX Pokémon: "ex" in subtypes → separate name pool (the card
+	# name itself usually includes "ex" e.g.
 	for st in subtypes:
 		if st.to_lower() == "ex":
 			return card_name
@@ -1193,7 +1079,6 @@ func _get_name_group(card_id: String) -> String:
 
 ## Returns the maximum number of copies of this specific card that can
 ## be added to the deck, considering the name-based group limits.
-## Returns -1 for unlimited (won't happen for non-energy cards).
 func _get_max_for_card(card_id: String, owned: int) -> int:
 	# DEBUG ONLY: ignore group/ownership limits so any number of any card is allowed.
 	if DEBUG_UNLIMITED_DECKS and DebugMode.is_enabled():
@@ -1225,7 +1110,6 @@ func _get_max_for_card(card_id: String, owned: int) -> int:
 
 
 ## Rebuilds deck_name_counts from scratch based on the current deck_cards.
-## Call this after loading a deck or making bulk changes (empty, load, etc.).
 func _rebuild_deck_name_counts() -> void:
 	deck_name_counts.clear()
 	for card_id in deck_cards:
@@ -1236,7 +1120,6 @@ func _rebuild_deck_name_counts() -> void:
 
 ## Detects which energy style the current deck uses by checking if any
 ## of the deck's card IDs match a known energy style's card IDs.
-## Returns the style name (e.g. "Base1", "ex13") or "" if none found.
 func _detect_energy_style_from_deck() -> String:
 	for style_name in GameState.ENERGY_STYLES.keys():
 		var card_ids : Array = GameState.ENERGY_STYLES[style_name]
@@ -1255,7 +1138,6 @@ func _snapshot_deck_state() -> void:
 
 
 ## Returns true if the deck has changed since the last snapshot.
-## Checks both the card contents and the deck name field.
 func _is_deck_dirty() -> bool:
 	# Name changed?
 	if deck_name_edit.text.strip_edges() != _saved_deck_name:
@@ -1275,7 +1157,6 @@ func _is_deck_dirty() -> bool:
 # ─── Energy style management ────────────────────────────────────────────────
 
 ## Reads the energy_style field from player_data.json and stores it.
-## Falls back to "Base1" if the field is missing.
 func _load_energy_style() -> void:
 	var file := FileAccess.open(PLAYER_DATA_PATH, FileAccess.READ)
 	if file == null:
@@ -1286,13 +1167,11 @@ func _load_energy_style() -> void:
 		current_energy_style = data.get("energy_style", "Base1")
 
 
-## ISSUE #309: the SMALL image path for a card - what every standard grid view
-## (the card grid, the deck viewer) draws. The hold-Shift zoom loads the large one.
+## The hold-Shift zoom loads the large one.
 func _small_card_image_path(card_id: String) -> String:
 	return SceneCache.small_card_path(card_id)
 
 
-## ISSUE #309: Small first, Large as the failsafe - the mirror of the function below.
 ## Small images come out of SceneCache's card image cache, so a set seen before (or one
 ## preloaded in the background) draws without touching the disk.
 func _load_card_texture_small_first(path: String) -> Texture2D:
@@ -1305,9 +1184,8 @@ func _load_card_texture_small_first(path: String) -> Texture2D:
 	return null
 
 
-## ISSUE #275: Large first, Small as a failsafe. Every card should have a large
-## image; a missing one degrades to the shrunken copy rather than to a blank cell.
-## Mirrors MapManager._load_card_image_with_fallback.
+## Every card should have a large image; a missing one degrades to the shrunken
+## copy rather than to a blank cell.
 func _load_card_texture_with_fallback(path: String) -> Texture2D:
 	# The six energy icons - the pause menu prewarms them into SceneCache's menu pool.
 	var tex := SceneCache.cached_texture(path)
@@ -1321,8 +1199,7 @@ func _load_card_texture_with_fallback(path: String) -> Texture2D:
 
 
 ## Updates the 6 energy icon TextureRects to show images from the
-## currently selected energy style.  Each icon loads the "Small" version
-## of its card image from the Image_Assets/Card_Image_Library folder.
+## currently selected energy style.
 func _update_energy_icons() -> void:
 	if not GameState.ENERGY_STYLES.has(current_energy_style):
 		current_energy_style = "Base1"
@@ -1334,8 +1211,6 @@ func _update_energy_icons() -> void:
 		var energy_type : String = ENERGY_TYPES[i]
 		var card_id     : String = card_ids[i]
 		var card_set := card_id.split("-")[0]
-		# ISSUE #275: Large here too - these six icons are the same card images the
-		# grid draws, and a mixed-resolution screen reads as an inconsistency.
 		var image_path := "res://Image_Assets/Card_Image_Library/" + card_set + "/Large/" + AssetLookup.card_image_name(card_id) + ".png"
 		var tex = _load_card_texture_with_fallback(image_path)
 		if tex != null:
@@ -1343,8 +1218,7 @@ func _update_energy_icons() -> void:
 
 
 ## Refreshes the count labels and glow animations on all 6 energy icons
-## based on the current deck contents.  Called at startup and whenever the
-## deck changes (load, empty, etc.).
+## based on the current deck contents.
 func _refresh_energy_icons_from_deck() -> void:
 	if not GameState.ENERGY_STYLES.has(current_energy_style):
 		return
@@ -1365,8 +1239,7 @@ func _refresh_energy_icons_from_deck() -> void:
 
 
 ## Starts the glow + grow loop on an energy icon (same visual feel as
-## the main grid cards).  The icon's pivot_offset must be set to its
-## centre so it scales from the middle rather than the top-left corner.
+## the main grid cards).
 func _apply_energy_icon_animation(energy_type: String, icon: TextureRect) -> void:
 	# Kill any existing tween first to avoid stacking animations
 	if energy_tweens.has(energy_type) and energy_tweens[energy_type] != null:
@@ -1395,13 +1268,9 @@ func _remove_energy_icon_animation(energy_type: String, icon: TextureRect) -> vo
 
 
 ## Handles left/right click on an energy icon.
-## Left click  = add one of that energy to the deck
-## Right click = remove one of that energy from the deck
-## The card_id used comes from the current energy style, so switching
-## styles later will use different set-specific IDs.
 func _on_energy_icon_gui_input(event: InputEvent, energy_type: String) -> void:
-	# TOUCH (2026-12-09): a LEFT click adds on RELEASE (over the control), a RIGHT click removes on
-	# press - the two-finger tap's right click (UIKit.mark_touch_secondary) must not follow an add.
+	# TOUCH a LEFT click adds on RELEASE (over the control), a RIGHT click removes on press - the
+	# two-finger tap's right click (UIKit.mark_touch_secondary) must not follow an add.
 	if not event is InputEventMouseButton:
 		return
 	if (event.button_index == MOUSE_BUTTON_LEFT) == event.pressed:
@@ -1452,12 +1321,9 @@ func _on_energy_icon_gui_input(event: InputEvent, energy_type: String) -> void:
 
 # ─── Energy style picker overlay ────────────────────────────────────────────
 # When the player clicks "Change Energy Style", we hide all normal UI and
-# show a grid of 6 rows × 6 columns of energy cards.  Each row represents
-# one set's energy style.  Clicking any card in a row selects that entire
-# row (i.e. that style).  Save/Cancel buttons appear on the right.
+# show a grid of 6 rows × 6 columns of energy cards.
 
 ## Called when the "Change Energy Style" button is pressed.
-## Hides all normal deck-builder UI and shows the energy picker overlay.
 func _on_change_energy_style_pressed() -> void:
 	if energy_picker_active:
 		return
@@ -1465,31 +1331,21 @@ func _on_change_energy_style_pressed() -> void:
 	energy_picker_active = true
 	_set_ui_visibility(false)
 
-	# If the picker was previously built and just hidden, re-show it
-	# instantly — no need to reload all 36 card images again.
 	if energy_picker_overlay != null:
 		energy_picker_overlay.visible = true
 		return
 
 	# Build the overlay as a regular Control (NOT a CanvasLayer).
-	# CanvasLayer creates a separate rendering layer that ignores the
-	# normal scene tree's z_index entirely — meaning the top_and_right_border
-	# could never render on top of it.  By using a plain Control with a
-	# z_index between the background and the border, the energy cards
-	# scroll behind the border naturally.
 	energy_picker_overlay = Control.new()
 	energy_picker_overlay.z_index = 10   # above background (-10), below border (50)
 	energy_picker_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(energy_picker_overlay)
 
 	# ── Click blocker ──
-	# Was a 55%-black ColorRect at z 55 — ABOVE the card grid at z 0 — so it dimmed the energy
-	# cards themselves rather than the screen behind them, exactly the same bug the deck viewer had.
-	# Fully transparent now and dropped below the grid; it keeps the default MOUSE_FILTER_STOP, so
-	# it still swallows clicks on everything that isn't a card or one of the two buttons.
-	# NOTE: the row dimming you SHOULD still see is dimmed_modulate further down (0.8 grey on
-	# unlocked-but-unselected rows) and locked_modulate (near-black on styles you don't own yet).
-	# Those are the picker telling you what is selected and what is locked — leave them alone.
+	# Was a 55%-black ColorRect at z 55 — ABOVE the card grid at z 0 — so it dimmed the energy cards
+	# themselves rather than the screen behind them, exactly the same bug the deck viewer had. NOTE:
+	# the row dimming you SHOULD still see is dimmed_modulate further down (0.8 grey on unlocked-but-
+	# unselected rows) and locked_modulate (near-black on styles you don't own yet).
 	var backdrop := ColorRect.new()
 	backdrop.color = Color(0, 0, 0, 0.0)
 	backdrop.anchor_right  = 1.0
@@ -1519,7 +1375,7 @@ func _on_change_energy_style_pressed() -> void:
 	var picker_card_size := CARD_SIZE * 1.2   # → ~220 × 305
 
 	# We'll store references to each row's card nodes so we can animate
-	# the selected row.  Key = style name, value = array of TextureRects.
+	# the selected row.
 	var row_cards : Dictionary = {}
 	var row_tweens : Dictionary = {}
 
@@ -1572,15 +1428,14 @@ func _on_change_energy_style_pressed() -> void:
 	picker_cancel_btn.custom_minimum_size = Vector2(224, 63)
 	picker_cancel_btn.position = Vector2(SIDE_X, UIKit.screen_h() - 94.0)
 	picker_cancel_btn.z_index = 55
-	UIKit.style_button(picker_cancel_btn, "negative")   # ISSUE #292
+	UIKit.style_button(picker_cancel_btn, "negative")
 	picker_cancel_btn.add_theme_font_size_override("font_size", 23)
 	picker_cancel_btn.pressed.connect(_on_energy_picker_cancel)
 	energy_picker_overlay.add_child(picker_cancel_btn)
 
 	# ── Let the UI shell render before loading card images ──
 	# Everything above (backdrop, title, scroll container, buttons) appears
-	# on screen instantly.  The await gives Godot a frame to paint it all
-	# before we start the heavier image-loading loop below.
+	# on screen instantly.
 	await get_tree().process_frame
 
 	# Dimmed colour for non-selected but unlocked rows — 20% darker than white
@@ -1610,7 +1465,6 @@ func _on_change_energy_style_pressed() -> void:
 
 			var card_id : String = card_ids[col]
 			var card_set := card_id.split("-")[0]
-			# ISSUE #309: small copies here as well - a standard view, not a zoom.
 			var image_path := _small_card_image_path(card_id)
 			var tex = _load_card_texture_small_first(image_path)
 
@@ -1640,7 +1494,7 @@ func _on_change_energy_style_pressed() -> void:
 			picker_grid.add_child(card_rect)
 			cards_in_row.append(card_rect)
 
-			if not is_inside_tree():   # ISSUE #33 FIX: bail if freed mid-load
+			if not is_inside_tree():
 				return
 			await SceneCache.yield_if_over_budget()
 
@@ -1654,16 +1508,11 @@ func _on_change_energy_style_pressed() -> void:
 
 
 ## The unlocked energy style names — this is what decides which rows appear in the picker.
-## ISSUE #156: reads GameState rather than re-opening player_progress.json. The old version parsed
-## the file every time it was called, so a style granted in-session (by the cheat, or by an NPC
-## gift) was invisible until the file happened to be rewritten. GameState.progress is the live copy.
 func _get_unlocked_energy_styles() -> Array:
 	return GameState.get_energy_styles()
 
 
 ## Called when any card in the picker grid is clicked.
-## Selects that row's style — removes animation from the old selection
-## and applies it to the new one.
 func _on_picker_card_clicked(event: InputEvent, style_name: String,
 		picker_selection: Dictionary, row_cards: Dictionary,
 		row_tweens: Dictionary) -> void:
@@ -1690,7 +1539,6 @@ func _on_picker_card_clicked(event: InputEvent, style_name: String,
 
 
 ## Starts the glow + grow loop on all 6 cards in a picker row.
-## Each card gets its own tween so they all pulse together.
 func _animate_picker_row(style_name: String, row_cards: Dictionary,
 		row_tweens: Dictionary) -> void:
 	# Kill any existing tweens for this row first
@@ -1725,9 +1573,6 @@ func _stop_picker_row_animation(style_name: String, row_cards: Dictionary,
 
 
 ## Called when the picker's "save style" button is pressed.
-## Saves the newly selected style to player_data.json, then swaps any
-## energy cards already in the deck from the old style to the new style,
-## updates the icons, and closes the picker.
 func _on_energy_picker_save(new_style: String) -> void:
 	var old_style := current_energy_style
 
@@ -1754,9 +1599,6 @@ func _on_energy_picker_save(new_style: String) -> void:
 	_save_energy_style_to_player_data(new_style)
 
 	# Write the updated deck to disk so the swapped energy card IDs persist.
-	# Without this, the in-memory deck_cards has the new IDs but the .json
-	# file on disk still has the old ones — closing the scene without using
-	# the main "save deck" button would lose the swap.
 	if current_deck_name != "":
 		_save_deck_file(current_deck_name)
 
@@ -1766,9 +1608,6 @@ func _on_energy_picker_save(new_style: String) -> void:
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gamemode_select)
 
 	# Close picker and return to normal view.
-	# Destroy the overlay entirely (not just hide) because the style
-	# changed — the cached glow animation would be on the wrong row.
-	# It will rebuild with progressive loading next time.
 	_close_energy_picker()
 	if energy_picker_overlay != null:
 		energy_picker_overlay.queue_free()
@@ -1780,14 +1619,11 @@ func _on_energy_picker_save(new_style: String) -> void:
 
 
 ## Called when the picker's "cancel" button is pressed.
-## Closes the picker without saving — the original style is preserved.
 func _on_energy_picker_cancel() -> void:
 	_close_energy_picker()
 
 
 ## Hides the energy picker overlay and restores all normal UI.
-## The overlay is hidden rather than freed so that reopening it is
-## instant — the card images are already loaded in memory.
 func _close_energy_picker() -> void:
 	energy_picker_active = false
 
@@ -1802,15 +1638,11 @@ func _close_energy_picker() -> void:
 # Stage 2 → Stage 1 → Basic → Baby, then Trainers (Normal/Stadium/Tool), then Energy
 # (Special/Basic) — lives in CardViewerList (Scripts/Utilities/Card_Viewer_List.gd) so the
 # Card Buyer's bulk-sell screen lays its cards out in exactly the same order.
-# Card metadata is handed over as a Callable rather than moved with it, which keeps this
-# screen's cache — and the extra ability/artist fields the search screen stores in it —
-# private to this script.
 
 
 ## Fills the chrome bars with the deck viewer's own header and footer.
 ##
-## Left: the card count. Centre: the deck name. Right: one chip per category,
-## which is where the old CATEGORIES block in the side bar has gone. Footer: Close.
+## Left: the card count.
 func _build_viewer_chrome() -> void:
 	_clear_viewer_chrome()
 	if _header == null or _footer == null:
@@ -1826,11 +1658,11 @@ func _build_viewer_chrome() -> void:
 	_header.centre.add_child(name_label)
 	_viewer_chrome.append(name_label)
 
-	# ISSUE #192: NO category chips. They repeated the Composition box the deck
-	# screen already shows one keypress away, and with seven of them the header's
-	# right slot was busier than the deck name it sat beside.
+	# They repeated the Composition box the deck screen already shows one keypress
+	# away, and with seven of them the header's right slot was busier than the
+	# deck name it sat beside.
 
-	var close_btn := UIKit.make_footer_button("Close", "negative")   # ISSUE #292
+	var close_btn := UIKit.make_footer_button("Close", "negative")
 	close_btn.pressed.connect(_close_deck_viewer)
 	_footer.centre.add_child(close_btn)
 	_viewer_chrome.append(close_btn)
@@ -1850,7 +1682,7 @@ func _clear_viewer_chrome() -> void:
 ##
 ## Replaced the old CardViewerList.build_side_list text column (INDIVIDUAL lines over a
 ## CATEGORIES block): the categories are chips in the header now, and a boxed row per card
-## reads far better. (AUDIT 2026-11-24: that helper had no callers left and was removed.)
+## reads far better.
 func _build_viewer_contents(sorted_ids: Array) -> void:
 	var scroll := ScrollContainer.new()
 	scroll.position = Vector2(VIEWER_LIST_X, UIKit.CONTENT_TOP + VIEWER_LIST_PAD)
@@ -1877,7 +1709,7 @@ func _build_viewer_contents(sorted_ids: Array) -> void:
 		var row := UIKit.make_panel()
 		row.custom_minimum_size = Vector2(VIEWER_LIST_W - VIEWER_LIST_PAD * 2.0, VIEWER_ROW_H)
 		# Left click adds a copy, right click removes one (the containers inside PASS
-		# their clicks up to here). The hold-Shift preview reads "card_id" too.
+		# their clicks up to here).
 		row.mouse_filter = Control.MOUSE_FILTER_STOP
 		row.set_meta("card_id", card_id)
 		row.gui_input.connect(_on_viewer_card_gui_input.bind(String(card_id)))
@@ -1885,8 +1717,7 @@ func _build_viewer_contents(sorted_ids: Array) -> void:
 		UIKit.mark_touch_secondary(row)        # two-finger tap removes one
 		col.add_child(row)
 
-		# ISSUE #191: the row text sat hard against the panel border on both
-		# sides. PanelContainer has no padding of its own, so the inset is a
+		# PanelContainer has no padding of its own, so the inset is a
 		# MarginContainer between the panel and the row.
 		var pad := MarginContainer.new()
 		for side in ["margin_left", "margin_right"]:
@@ -1922,8 +1753,8 @@ func _set_viewer_row_count(card_id: String, n: int) -> void:
 
 ## Deck viewer clicks, on a card image or a Contents row.
 func _on_viewer_card_gui_input(event: InputEvent, card_id: String) -> void:
-	# TOUCH (2026-12-09): a LEFT click adds on RELEASE (over the control), a RIGHT click removes on
-	# press - the two-finger tap's right click (UIKit.mark_touch_secondary) must not follow an add.
+	# TOUCH a LEFT click adds on RELEASE (over the control), a RIGHT click removes on press - the
+	# two-finger tap's right click (UIKit.mark_touch_secondary) must not follow an add.
 	if not event is InputEventMouseButton:
 		return
 	if (event.button_index == MOUSE_BUTTON_LEFT) == event.pressed:
@@ -1937,9 +1768,8 @@ func _on_viewer_card_gui_input(event: InputEvent, card_id: String) -> void:
 
 
 ## Adds (delta = 1) or removes (delta = -1) one copy from inside the deck viewer, under
-## the same rules as the main grid: _get_max_for_card() (4 per name group, star pool,
-## no more than owned; unlimited in debug mode). The six basic energies of the energy
-## styles are uncapped, exactly as the sidebar energy icons treat them.
+## the same rules as the main grid: _get_max_for_card() (4 per name group, star pool, no
+## more than owned; unlimited in debug mode).
 func _viewer_change_count(card_id: String, delta: int) -> void:
 	if _viewer_building or deck_viewer_overlay == null:
 		return
@@ -2027,10 +1857,6 @@ func _make_viewer_card_rect(cid: String, card_texture: Texture2D) -> TextureRect
 	card_rect.stretch_mode              = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	card_rect.size_flags_horizontal     = Control.SIZE_SHRINK_BEGIN
 	card_rect.size_flags_vertical       = Control.SIZE_SHRINK_BEGIN
-	# ISSUE #153 FIX: hold-Shift preview works in here now. _get_hovered_card() finds a card
-	# by walking up from gui_get_hovered_control() looking for "card_id" metadata, so the
-	# rects need both the metadata and a mouse_filter that registers hover — exactly what
-	# the main deck grid's owned cards use (see _add_card_to_grid).
 	card_rect.set_meta("card_id", cid)
 	card_rect.mouse_filter              = Control.MOUSE_FILTER_STOP
 	card_rect.gui_input.connect(_on_viewer_card_gui_input.bind(cid))
@@ -2076,9 +1902,7 @@ func _viewer_remove_card_rect(card_id: String) -> void:
 			return
 
 
-
 ## Returns the full sorted card_id list for the current deck, ready for the viewer.
-## Order: Pokémon by type → Trainers (Normal/Stadium/Tool) → Energy (Special/Basic).
 func _sort_deck_for_viewer() -> Array:
 	return CardViewerList.sort_ids(deck_cards.keys(), _get_card_meta)
 
@@ -2087,7 +1911,6 @@ func _sort_deck_for_viewer() -> Array:
 
 ## Opens a full-screen overlay showing every copy of every card in the current
 ## deck laid out in a scrollable grid — no count labels, just raw card images.
-## The overlay is always rebuilt fresh so it reflects the current deck state.
 func _on_view_deck_pressed() -> void:
 	if deck_viewer_active or energy_picker_active or is_zoomed:
 		return
@@ -2104,50 +1927,34 @@ func _on_view_deck_pressed() -> void:
 	deck_viewer_overlay = Control.new()
 	deck_viewer_overlay.z_index = 10
 	deck_viewer_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	# ISSUE #187: THE CLOSE BUTTON WAS UNCLICKABLE, and this is why. Godot picks
-	# GUI input by walking the root's children in REVERSE order and ignores
-	# z_index entirely, so this full-screen overlay — added after the chrome bars
-	# — was picked before the footer and ate every click on it. The overlay itself
-	# passes input through now; its backdrop still blocks the board behind, but
-	# only across the content band (see below), never over the two bars.
+	# Godot picks GUI input by walking the root's children in REVERSE order and
+	# ignores z_index entirely, so this full-screen overlay — added after the
+	# chrome bars — was picked before the footer and ate every click on it.
 	deck_viewer_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(deck_viewer_overlay)
 
-	# ISSUE #153 FIX: this used to be 55% black and sat at z 55 — ABOVE the card grid — which is
-	# what darkened the cards themselves rather than the screen behind them. It is fully transparent
-	# now and drops BELOW them, but it stays a real Control with the default MOUSE_FILTER_STOP so it
-	# still swallows clicks on everything that isn't the Close button.
-	# z_index only decides DRAW order here. Godot picks GUI input by walking the tree in reverse
-	# child order and ignores z_index entirely, so the backdrop — added before the grid — is picked
-	# last whatever its z. That is why the cards were always clickable through it, and why what
-	# actually blocked the hold-Shift preview was the cards' own MOUSE_FILTER_IGNORE and missing
-	# card_id metadata (fixed below), not this rect.
+	# It is fully transparent now and drops BELOW them, but it stays a real Control with the default
+	# MOUSE_FILTER_STOP so it still swallows clicks on everything that isn't the Close button.
+	# z_index only decides DRAW order here.
 	var backdrop := ColorRect.new()
 	backdrop.color          = Color(0, 0, 0, 0.0)
-	# ISSUE #187: the content band ONLY — 92..988 — so the header and footer stay
-	# clickable while everything behind the cards stays blocked.
 	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	backdrop.offset_top     = UIKit.CONTENT_TOP
 	backdrop.offset_bottom  = UIKit.content_bottom() - UIKit.screen_h()
 	backdrop.z_index        = 0
 	deck_viewer_overlay.add_child(backdrop)
 
-	# THE VIEWER BORROWS THE CHROME BARS. It used to draw its own title at y=35 and
-	# a Close button at y=1003, both of which now sit UNDER the header and footer.
-	# _set_ui_visibility(false) has already hidden the deck builder's own header
-	# content, so the slots are free.
+	# THE VIEWER BORROWS THE CHROME BARS.
 	_build_viewer_chrome()
 
 	var viewer_scroll := ScrollContainer.new()
-	# ISSUE #195: the card container ran to y=1079, so the bottom rows were hidden
-	# behind the footer, and started 18px late, which left a black band above the
-	# first row. It matches the deck-mode grid exactly now: same x, same width,
-	# and the full 92..988 band between the bars.
+	# It matches the deck-mode grid exactly now: same x, same width, and the full
+	# 92..988 band between the bars.
 	viewer_scroll.position              = Vector2(GRID_X, UIKit.CONTENT_TOP)
 	viewer_scroll.size                  = Vector2(GRID_W, UIKit.content_h())
 	viewer_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	viewer_scroll.vertical_scroll_mode  = ScrollContainer.SCROLL_MODE_AUTO
-	viewer_scroll.z_index               = 5   # ISSUE #153: above the transparent click blocker
+	viewer_scroll.z_index               = 5
 	viewer_scroll.clip_contents         = true
 	deck_viewer_overlay.add_child(viewer_scroll)
 
@@ -2155,8 +1962,6 @@ func _on_view_deck_pressed() -> void:
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	margin.add_theme_constant_override("margin_left",   0)
 	margin.add_theme_constant_override("margin_right",  0)
-	# ISSUE #195: zero, matching the deck grid's GRID_INSET_Y — the 10px top inset
-	# was the thin black band above the first row of cards.
 	margin.add_theme_constant_override("margin_top",    0)
 	margin.add_theme_constant_override("margin_bottom", 0)
 	viewer_scroll.add_child(margin)
@@ -2189,7 +1994,6 @@ func _on_view_deck_pressed() -> void:
 		var cid        : String = card_id
 		var count      : int    = deck_cards[cid]
 		var card_set   : String = cid.split("-")[0]
-		# ISSUE #309: the deck viewer draws the small copies too.
 		var image_path : String = _small_card_image_path(cid)
 		var card_texture        = _load_card_texture_small_first(image_path)
 
@@ -2197,7 +2001,7 @@ func _on_view_deck_pressed() -> void:
 			if not deck_viewer_active:
 				return
 			viewer_grid.add_child(_make_viewer_card_rect(cid, card_texture))
-			if not is_inside_tree():   # ISSUE #33 FIX: bail if freed mid-load
+			if not is_inside_tree():
 				return
 			if not viewer_focused and UIKit.nav_active():
 				viewer_focused = true   # cursor onto the first card as soon as it exists
@@ -2208,16 +2012,14 @@ func _on_view_deck_pressed() -> void:
 	_viewer_building = false
 
 
-# ─── Deck viewer card list (ISSUE #154) ──────────────────────────────────────
+# ─── Deck viewer card list ──────────────────────────────────────
 # The bar's geometry, its INDIVIDUAL / CATEGORIES sections and all three font fits moved to
 # CardViewerList (Scripts/Utilities/Card_Viewer_List.gd) — the Card Buyer's bulk-sell screen
 # shows the same list for the cards it is about to buy, and one copy is what keeps the two
-# from drifting apart. Every tweakable in there (bar width, font floors and ceilings, the
-# header colour, line spacing) is documented at its own constant; tune them there, not here.
+# from drifting apart.
 
 
 ## Closes and frees the deck viewer overlay, restoring normal UI.
-## Always freed (not hidden) because the deck may have changed since it was built.
 func _close_deck_viewer() -> void:
 	_clear_viewer_chrome()
 	deck_viewer_active = false
@@ -2249,16 +2051,15 @@ func _save_energy_style_to_player_data(style_name: String) -> void:
 
 	data["energy_style"] = style_name
 
-	if not GameState.write_text_atomic(PLAYER_DATA_PATH, JSON.stringify(data, "\t")):   # AUDIT 2026-11-24: safe save
+	if not GameState.write_text_atomic(PLAYER_DATA_PATH, JSON.stringify(data, "\t")):
 		push_error("DeckBuild: cannot write " + PLAYER_DATA_PATH)
 		return
 
 
 # ─── Scroll container ───────────────────────────────────────────────────────
 
-## Wraps the GridContainer inside a ScrollContainer so the card grid
-## can scroll vertically when a set has more cards than fit on screen.
-## This is done in code rather than the scene file to keep the .tscn simple.
+## Wraps the GridContainer inside a ScrollContainer so the card grid can
+## scroll vertically when a set has more cards than fit on screen.
 func _wrap_grid_in_scroll_container() -> void:
 	var parent = grid.get_parent()
 
@@ -2302,8 +2103,6 @@ func _prewarm_set_images(pos: int) -> void:
 
 
 ## Clears the grid and populates it with cards from the current set.
-## Cards are added progressively within a per-frame time budget, so the player
-## sees them appear rather than a single freeze while the entire set loads at once.
 func _display_current_set() -> void:
 	# Determine which set to display
 	if unlocked_indices.is_empty():
@@ -2315,12 +2114,8 @@ func _display_current_set() -> void:
 	# Update the set name label
 	set_label.text = set_name
 
-	# ISSUE #33: block input behind a loading overlay while this set's grid builds (shown every set
-	# load / set switch). Hidden once the grid finishes below; a set switch mid-load triggers a fresh
-	# _display_current_set whose show() replaces this overlay, so aborted loads don't leak it.
-	# ISSUE #33 (retest): the deck screen has a ~300px right-hand banner, so nudge the loading icon
-	# 150px left to keep it centred over the visible card area. Shrink the input blocker 142px from the
-	# top / 134px from the bottom so the banner's Cancel button and set-switch controls stay clickable.
+	# Hidden once the grid finishes below; a set switch mid-load triggers a fresh _display_current_set
+	# whose show() replaces this overlay, so aborted loads don't leak it.
 	_loading_overlay.show_for_deck(self)
 
 	# Clear existing cards — kill any active tweens first
@@ -2349,31 +2144,25 @@ func _display_current_set() -> void:
 		# If the player switched sets while we were still loading, stop
 		if _loading_set_id != set_id:
 			return
-		# ISSUE #33 FIX: if the player pressed Escape and the scene is being freed, stop before
-		# touching get_tree() (which is null once this node has left the tree) — this was the crash.
 		if not is_inside_tree():
 			return
 
 		_add_card_to_grid(card_data)
 		await SceneCache.yield_if_over_budget()
 
-	print("CARD CACHE: set ", set_id, " grid built in ", (Time.get_ticks_usec() - build_start_usec) / 1000, " ms")
-	# ISSUE #33: grid finished building for the current set — allow player input again.
 	_loading_overlay.hide()
 	_focus_first_grid_card()
-	grid_built.emit()   # ISSUE #350: the intro walkthrough waits for this
+	grid_built.emit()
 
 
-## Set switched with the pad triggers / Page keys: the old set's cards (and the focus
-## with them) are gone, so put the cursor on the new set's first card.
-## ISSUE #453: true from the start, so the screen OPENS with the cursor on the first card too.
+## Set switched with the pad triggers / Page keys: the old set's cards (and the focus with
+## them) are gone, so put the cursor on the new set's first card.
 var _focus_grid_after_build: bool = true
 
 func _focus_first_grid_card() -> void:
 	if not _focus_grid_after_build:
 		return
 	_focus_grid_after_build = false
-	# ISSUE #453: the first card the player OWNS (empty slots are cursor stops now, #452).
 	for child in grid.get_children():
 		if child is Control and child.has_meta(UIKit.NAV_TILE_META) and not child.is_queued_for_deletion() \
 				and int(child.get_meta("owned", 1)) > 0:
@@ -2391,8 +2180,6 @@ func _clear_grid() -> void:
 			tw.kill()
 		child.queue_free()
 
-	# queue_free is deferred, so wait a frame before adding new children
-	# ISSUE #33 FIX: guard against the scene having been freed (Escape mid-load) before get_tree().
 	if not is_inside_tree():
 		return
 	await get_tree().process_frame
@@ -2406,9 +2193,8 @@ func _add_card_to_grid(card_data: Dictionary) -> void:
 
 	# ── Card visual ──
 	# Owned cards show their Small image; unowned cards load no image at all —
-	# they render as a plain black rectangle the same size as a card (the
-	# count label is still overlaid below). This avoids loading textures the
-	# player can't use just to darken them to near-black.
+	# they render as a plain black rectangle the same size as a card (the count
+	# label is still overlaid below).
 	#
 	# For the TextureRect, EXPAND_IGNORE_SIZE tells it to report
 	# custom_minimum_size (150x207) to the GridContainer for layout rather than
@@ -2416,17 +2202,16 @@ func _add_card_to_grid(card_data: Dictionary) -> void:
 	# would make the grid cell match the texture and cards would overlap.
 	var card_rect : Control
 	if owned == 0:
-		# ISSUE #194: an EMPTY SLOT, not a black rectangle. This is the same
-		# UIKit.make_slot() the sleeves and coin walls use for a locked tile —
-		# translucent fill with an outline, so an unowned card reads as a place a
-		# card goes rather than as a hole in the grid.
+		# This is the same UIKit.make_slot() the sleeves and coin walls use for a
+		# locked tile — translucent fill with an outline, so an unowned card reads
+		# as a place a card goes rather than as a hole in the grid.
 		card_rect = UIKit.make_slot(CARD_SIZE)
 	else:
 		var tex_rect := TextureRect.new()
 		var card_set := card_id.split("-")[0]
-		# ISSUE #309: Small again (reverses #274). The large images made the grid
-		# noticeably slower to load; the hold-Shift zoom (CardDetailPanel) loads the
-		# large art itself, so only the zoom pays for it. Large is the fallback.
+		# The large images made the grid noticeably slower to load; the hold-Shift
+		# zoom (CardDetailPanel) loads the large art itself, so only the zoom pays
+		# for it.
 		var image_path := _small_card_image_path(card_id)
 		var card_texture = _load_card_texture_small_first(image_path)
 		if card_texture != null:
@@ -2448,8 +2233,7 @@ func _add_card_to_grid(card_data: Dictionary) -> void:
 	card_rect.pivot_offset        = CARD_SIZE / 2.0
 
 	# ── Count label ──
-	# Overlaid on the bottom of the card image. The label and its background
-	# are children of the card_rect so they move with it during animations.
+	# Overlaid on the bottom of the card image.
 	var label_bg := ColorRect.new()
 	label_bg.color = Color(0, 0, 0, 0.65)
 	label_bg.position = Vector2(0, CARD_SIZE.y - COUNT_STRIP_H)
@@ -2479,9 +2263,8 @@ func _add_card_to_grid(card_data: Dictionary) -> void:
 	if owned == 0:
 		# The placeholder ColorRect is already black — just make it inert.
 		card_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		# ISSUE #452: the pad / keyboard cursor still lands on it, so the arrows move one slot
-		# at a time across the whole grid. Nothing is connected to it, so A / X do nothing here,
-		# and _get_hovered_card() refuses it (no zoom of a card the player does not own).
+		# Nothing is connected to it, so A / X do nothing here, and _get_hovered_card() refuses
+		# it (no zoom of a card the player does not own).
 		UIKit.make_nav_tile(card_rect, false, true)
 	else:
 		card_rect.modulate     = Color.WHITE
@@ -2503,14 +2286,12 @@ func _add_card_to_grid(card_data: Dictionary) -> void:
 # ─── Card click handling ─────────────────────────────────────────────────────
 
 ## Handles mouse input on a card image.
-## Left click  = add one copy to deck
-## Right click = remove one copy from deck
 func _on_card_gui_input(event: InputEvent, card_node: Control) -> void:
 	if not event is InputEventMouseButton:
 		return
 	# TOUCH: a LEFT click adds on RELEASE, not on press - so a long press (touch preview,
 	# Touch_Gestures.gd) can show the card without adding a copy: that gesture swallows the
-	# release. The right click (remove a copy) still acts on press.
+	# release.
 	if (event.button_index == MOUSE_BUTTON_LEFT) == event.pressed:
 		return
 	# A left release only counts over the card (a gesture moves its release off-screen).
@@ -2580,9 +2361,7 @@ func _on_card_gui_input(event: InputEvent, card_node: Control) -> void:
 
 
 # ─── Add / remove flash ─────────────────────────────────────────────────────
-## 2026-11-12 (user): a card (or Energy icon) flashes a pale hint of green when a copy goes into the
-## deck and red when one comes out, so every click / button press visibly registers. It tints
-## self_modulate, which the looping in-deck glow (on modulate) never touches. TWEAKABLE.
+## It tints self_modulate, which the looping in-deck glow (on modulate) never touches.
 const DECK_FLASH_ADD_COL := Color(0.72, 1.0, 0.72)
 const DECK_FLASH_CUT_COL := Color(1.0, 0.68, 0.68)
 const DECK_FLASH_TIME    := 0.35   # seconds to fade back to normal
@@ -2611,7 +2390,6 @@ func _flash_viewer_card(card_id: String, added: bool) -> void:
 # ─── Selection animation ────────────────────────────────────────────────────
 
 ## Starts a looping glow + scale animation on a card to show it is in the deck.
-## Matches the style from cardimage.gd set_selected(true).
 func _apply_selected_animation(card_rect: TextureRect) -> void:
 	# Kill any existing tween on this card
 	var old_tween = card_rect.get_meta("deck_tween") if card_rect.has_meta("deck_tween") else null
@@ -2695,8 +2473,7 @@ func _reset_scroll_position() -> void:
 # search — it is freed when the search is cleared, so the next one starts blank.
 #
 # Filter semantics: OR within a category, AND between categories, with the name box always ANDed
-# on top as a case-insensitive substring. Only cards the player actually owns are ever returned —
-# the blacked-out unowned placeholders that appear in the per-set view are skipped entirely.
+# on top as a case-insensitive substring.
 
 ## True only while the filter screen is actually on screen. A hidden-but-alive overlay means "a
 ## search is showing and these were its filters", which must not count as open.
@@ -2704,7 +2481,7 @@ func _search_screen_open() -> bool:
 	return search_overlay != null and search_overlay.visible
 
 
-## ISSUE #143 FIX: swaps the scene's background layers between browsing and filtering.
+## FIX: swaps the scene's background layers between browsing and filtering.
 ## filtering = true  -> filter_background + filter_border, scroller and right banner hidden
 ## filtering = false -> back to the browsing pair
 ## Called from every entry to and exit from the search screen (open / cancel / confirm / clear),
@@ -2728,14 +2505,14 @@ func _open_search_overlay() -> void:
 	if energy_picker_active or deck_viewer_active or load_popup != null:
 		return
 
-	# ISSUE #307: a big search may still be building the grid. Let it carry on, but
-	# put its input blocker aside so the filter screen is usable on top of it -
-	# change the search, clear it, or CANCEL to watch the old one finish.
+	# Let it carry on, but put its input blocker aside so the filter screen is
+	# usable on top of it - change the search, clear it, or CANCEL to watch the old
+	# one finish.
 	_loading_overlay.set_suspended(true)
 
 	# Hide the deck UI behind the search screen, the same way the energy picker does
 	_set_ui_visibility(false)
-	_set_filter_chrome(true)   # ISSUE #143
+	_set_filter_chrome(true)
 
 	# Reopening after a search: the overlay was only hidden, so showing it again brings back exactly
 	# the filters that produced the results currently on screen.
@@ -2762,9 +2539,7 @@ func _open_search_overlay() -> void:
 
 
 ## CANCEL / Escape on the search screen — back out to whatever the grid was already showing and KEEP
-## the filters. The overlay is hidden rather than freed, so pressing SEARCH again brings back exactly
-## the selections the player just backed out of, and a search that is already running stays on screen
-## behind it. Escape a second time is what actually clears a search — see the Escape handler.
+## the filters.
 ##
 ## If RESET was pressed while the screen was up, the search is already gone and the grid still owes a
 ## redraw; that is done here rather than at the moment of the reset, so its loading overlay doesn't
@@ -2772,9 +2547,8 @@ func _open_search_overlay() -> void:
 func _on_search_cancelled() -> void:
 	if search_overlay != null:
 		search_overlay.visible = false
-	_set_filter_chrome(false)   # ISSUE #143
+	_set_filter_chrome(false)
 	_set_ui_visibility(true)
-	# ISSUE #307: back to the grid - if the old search is still loading, its blocker returns.
 	_loading_overlay.set_suspended(false)
 
 	if _search_grid_stale:
@@ -2784,9 +2558,7 @@ func _on_search_cancelled() -> void:
 		_reset_scroll_position()
 
 
-## SEARCH pressed with at least one filter set. Runs the filter, and only switches the grid over to
-## results mode if something actually matched — a search that finds nothing keeps the player on the
-## filter screen with their selections intact so they can adjust them.
+## SEARCH pressed with at least one filter set.
 func _on_search_confirmed(criteria: Dictionary) -> void:
 	var results := await _run_search(criteria)
 
@@ -2799,7 +2571,6 @@ func _on_search_confirmed(criteria: Dictionary) -> void:
 	search_results = results
 	search_active  = true
 	_refresh_clear_filter_btn()
-	# ISSUE #306: these filters are now the ones the grid shows - CANCEL returns to them.
 	if search_overlay != null:
 		search_overlay.commit_applied()
 	# A fresh set of results replaces the grid outright, so any redraw a RESET left owing is moot.
@@ -2809,16 +2580,15 @@ func _on_search_confirmed(criteria: Dictionary) -> void:
 	if search_overlay != null:
 		search_overlay.visible = false
 
-	_set_filter_chrome(false)   # ISSUE #143: results are browsing, not filtering
+	_set_filter_chrome(false)
 	_set_ui_visibility(true)
 	await _display_search_results()
 
 
-## Drops out of results mode and goes back to browsing the set the player was last on. Also frees the
-## filter screen — a cleared search keeps no filters, so the next SEARCH press opens blank.
+## Drops out of results mode and goes back to browsing the set the player was last on.
 func _clear_search() -> void:
 	_close_search_overlay()
-	_set_filter_chrome(false)   # ISSUE #143
+	_set_filter_chrome(false)
 	var had_results := _drop_search_results()
 	if not (had_results or _search_grid_stale):
 		return
@@ -2828,18 +2598,14 @@ func _clear_search() -> void:
 	_reset_scroll_position()
 
 
-## ISSUE #306: RESET no longer clears anything on its own. It only blanks the
-## filter screen; the search showing behind it stays until the player CONFIRMS
-## the empty screen (the overlay's SEARCH button reads "CLEAR" then), which is
-## what emits search_reset and lands here. RESET then CANCEL puts the old filters
-## back and leaves the results alone (the overlay restores its own selections).
+## It only blanks the filter screen; the search showing behind it stays until the
+## player CONFIRMS the empty screen (the overlay's SEARCH button reads "CLEAR"
+## then), which is what emits search_reset and lands here.
 func _on_search_reset() -> void:
 	_set_ui_visibility(true)
 	_clear_search()
 
 
-## ISSUE #306: the header's "Clear filter" - drop the search and go back to the
-## set the player was browsing, exactly as a confirmed RESET does.
 func _on_clear_filter_pressed() -> void:
 	if not search_active:
 		return
@@ -2852,13 +2618,12 @@ func _refresh_clear_filter_btn() -> void:
 		_clear_filter_btn.visible = search_active
 
 
-## Forgets the active search without touching the overlay or the grid. Returns false when there was
-## no search to forget, so callers can skip the redraw.
+## Forgets the active search without touching the overlay or the grid.
 func _drop_search_results() -> bool:
 	if not search_active:
 		return false
 	search_active = false
-	_refresh_clear_filter_btn()   # ISSUE #306
+	_refresh_clear_filter_btn()
 	search_results.clear()
 	_search_load_token += 1        # abort any results build still in flight
 	return true
@@ -2869,11 +2634,10 @@ func _restore_set_browsing_chrome() -> void:
 	set_label.visible = true
 	next_btn.visible  = true
 	prev_btn.visible  = true
-	_set_collection_chip_visible(true)   # ISSUE #390
+	_set_collection_chip_visible(true)
 
 
-# ISSUE #390: the "X / X" chip counts ONE set, so it means nothing over search results or the
-# deck viewer. Hidden with the < > stepper, back when set browsing resumes.
+# Hidden with the < > stepper, back when set browsing resumes.
 func _set_collection_chip_visible(on: bool) -> void:
 	if _collection_chip != null and is_instance_valid(_collection_chip):
 		_collection_chip.visible = on
@@ -2886,10 +2650,7 @@ func _close_search_overlay() -> void:
 	search_overlay = null
 
 
-## Rebuilds whatever the grid is currently meant to be showing. Anything that needs to redraw the
-## cards from scratch (loading a different deck, for instance) must go through here rather than
-## calling _display_current_set directly, or it would silently drop the player out of their search
-## results while the UI still claimed a search was active.
+## Rebuilds whatever the grid is currently meant to be showing.
 func _refresh_card_grid() -> void:
 	if search_active:
 		_display_search_results()
@@ -2898,7 +2659,7 @@ func _refresh_card_grid() -> void:
 
 
 ## Walks every unlocked set and returns the {card_id, owned} entries that match the criteria,
-## already sorted into the requested order. Unowned cards are never included.
+## already sorted into the requested order.
 func _run_search(criteria: Dictionary) -> Array:
 	# Parsing up to 38 set JSONs plus their owned-card files can take a moment, so block input
 	# behind the shared loading overlay exactly like a set load does.
@@ -2933,9 +2694,7 @@ func _run_search(criteria: Dictionary) -> Array:
 	return results
 
 
-## ISSUE #151: true when `haystack` contains ANY of the (already lower-cased) comma-separated
-## terms, and also true when there are no terms — an empty list means the player left that box
-## blank, which is not a filter. Shared by the name and illustrator boxes so they cannot drift.
+## Shared by the name and illustrator boxes so they cannot drift.
 func _matches_any_term(haystack: String, terms: Array) -> bool:
 	if terms.is_empty():
 		return true
@@ -2946,9 +2705,7 @@ func _matches_any_term(haystack: String, terms: Array) -> bool:
 	return false
 
 
-## Tests one card against every category. Each category is skipped when the player selected nothing
-## in it; when they did select something, the card must match ONE of their choices (OR within the
-## category). Every category that is in play must pass (AND between categories).
+## Tests one card against every category.
 func _card_matches_search(card_id: String, criteria: Dictionary) -> bool:
 	var meta = _get_card_meta(card_id)
 	if meta == null:
@@ -2960,17 +2717,13 @@ func _card_matches_search(card_id: String, criteria: Dictionary) -> bool:
 	var types     : Array  = meta.get("types", [])
 
 	# Subtype spelling isn't perfectly consistent across the card data — the 8 ex promos in np.json
-	# are tagged "EX" rather than "ex", for instance. The rest of the engine already compares these
-	# case-insensitively (see is_ex_pokemon / _get_name_group), so the search does too rather than
-	# quietly dropping those cards out of every result.
+	# are tagged "EX" rather than "ex", for instance.
 	var subtypes_lower : Array = []
 	for st in subtypes:
 		subtypes_lower.append(str(st).to_lower())
 
-	# ── Name ── ISSUE #151: one or more COMMA-separated terms, parsed out of the box by
-	# CardSearchOverlay.parse_search_terms(). The terms OR together and the result still ANDs with
-	# every other category, exactly as the single substring used to. An empty term list means the
-	# box was blank (or held only commas), i.e. no name filter at all.
+	# ── Name ── one or more COMMA-separated terms, parsed out of the box by
+	# CardSearchOverlay.parse_search_terms().
 	if not _matches_any_term(card_name, criteria.get("name_terms", [])):
 		return false
 
@@ -3017,18 +2770,18 @@ func _card_matches_search(card_id: String, criteria: Dictionary) -> bool:
 		if not _card_matches_rarity(str(meta.get("rarity", "")), wanted_rarities):
 			return false
 
-	# ── Has Power / Body ── ISSUE #142. A whole-card property like rarity, so it is NOT restricted
+	# ── Has Power / Body ── A whole-card property like rarity, so it is NOT restricted
 	# to Pokemon: the Claw Fossil / Root Fossil Trainers carry a real Poké-Body and must match.
 	var wanted_powers : Array = criteria.get("powers", [])
 	if not wanted_powers.is_empty():
 		if not _card_matches_power(meta, wanted_powers):
 			return false
 
-	# ── Illustrator ── ISSUE #145, and ISSUE #151's comma terms, exactly like the name box above.
+	# ── Illustrator ── and 's comma terms, exactly like the name box above.
 	if not _matches_any_term(str(meta.get("artist", "")), criteria.get("illus_terms", [])):
 		return false
 
-	# ── Effects ── 2026-11-23. A whole-card property like rarity (no supertype lock). The picker's
+	# ── Effects ── A whole-card property like rarity (no supertype lock). The picker's
 	# MATCH ANY/ALL and FOUND ON choices ride along in the criteria.
 	var wanted_effects : Array = criteria.get("effects", [])
 	if not wanted_effects.is_empty():
@@ -3039,9 +2792,7 @@ func _card_matches_search(card_id: String, criteria: Dictionary) -> bool:
 	return true
 
 
-## True when any of the wanted subtype names is on the card. `subtypes_lower` is the card's subtype
-## list already lowercased; the wanted names come from the search screen's option tables in their
-## display casing, so they're lowered here to meet it.
+## True when any of the wanted subtype names is on the card.
 func _any_subtype_matches(subtypes_lower: Array, wanted: Array) -> bool:
 	for want in wanted:
 		if str(want).to_lower() in subtypes_lower:
@@ -3074,8 +2825,8 @@ func _card_matches_pokemon_sub(card_name: String, subtypes_lower: Array, types: 
 	return false
 
 
-## ISSUE #142: does the card carry the kind of ability the player asked for? Both flags are
-## precomputed in _ensure_set_metadata_loaded, so this is two dictionary reads.
+## Both flags are precomputed in _ensure_set_metadata_loaded, so this is two dictionary
+## reads.
 ##
 ## OR within the row, matching every other filter category on the screen — ticking both POWER and
 ## BODY finds cards with either, not only the handful that have both.
@@ -3093,10 +2844,7 @@ func _card_matches_power(meta: Dictionary, wanted: Array) -> bool:
 
 ## Maps a card's printed rarity onto the four buckets the search screen offers.
 ##
-## The data holds ten distinct rarity strings. Common / Uncommon / Rare map one-to-one; "holorare"
-## takes everything else beginning with "Rare" — Rare Holo, Rare Holo EX, Rare Holo Star,
-## Rare Shining and Rare Secret (the secret rares are all holofoil cards). Matching on the prefix
-## rather than a fixed list means any new Rare variant lands in the holo bucket automatically.
+## The data holds ten distinct rarity strings.
 ##
 ## Two groups deliberately match NO bucket, because they carry no rarity symbol on the card:
 ## the 94 "Promo" cards (basep + np) and the 48 with no rarity at all (basic Energy in
@@ -3123,8 +2871,7 @@ func _card_matches_rarity(card_rarity: String, wanted: Array) -> bool:
 	return false
 
 
-## Card-effect matching for the search's EFFECTS row. The tags are generated per card by
-## Scripts/Utilities/card_effect_tags_build.py; see Card_Effect_Tags.gd for mode / scope.
+## Card-effect matching for the search's EFFECTS row.
 const _EffectTags = preload("res://Scripts/Global_Scripts/Card_Effect_Tags.gd")
 
 func _card_matches_effect(card_id: String, wanted_effects: Array, mode: String = "any",
@@ -3132,21 +2879,13 @@ func _card_matches_effect(card_id: String, wanted_effects: Array, mode: String =
 	return _EffectTags.matches(card_id, wanted_effects, mode, scope)
 
 
-## ISSUE #226: the order the Pokemon energy types sort in when sort_mode is
-## "type". Anything not in this list (a Trainer, an Energy card, an unrecognised
-## type) sorts after every Pokemon — see _search_type_key.
+## Anything not in this list (a Trainer, an Energy card, an unrecognised type)
+## sorts after every Pokemon — see _search_type_key.
 const TYPE_SORT_ORDER := ["Grass", "Fire", "Water", "Lightning", "Psychic",
 	"Fighting", "Colorless", "Darkness", "Metal"]
 
 
-## "set"  — release order, then card number within each set (what browsing a set already looks like)
-## "name" — grouped by card name, then release order and card number within each name
-## "type" — ISSUE #226: Pokemon first, bucketed by energy type in TYPE_SORT_ORDER,
-##          then Trainers, then Energy cards. Within a bucket it falls back to the
-##          same release-order tiebreak as "set".
-## `chain` is the player's sort picks, newest first: the first key sorts, each later key
-## breaks the ties left by the ones before it, and set + card number settles the rest.
-## Keys: "set", "name", "type", "owned" (most owned first).
+## Within a bucket it falls back to the same release-order tiebreak as "set".
 func _sort_search_results(results: Array, chain: Array) -> void:
 	# Position of each set in the dictionary's release order, so sorting never has to search the list
 	var set_order : Dictionary = {}
@@ -3179,9 +2918,8 @@ func _sort_search_results(results: Array, chain: Array) -> void:
 	)
 
 
-## ISSUE #226: the sort bucket for "type". Pokemon take their first listed energy
-## type's index (0-8), Trainers 100 and Energy cards 200, so the three supertypes
-## never interleave. A card with no metadata sorts last rather than crashing.
+## Pokemon take their first listed energy type's index (0-8), Trainers 100 and
+## Energy cards 200, so the three supertypes never interleave.
 ##
 ## "first listed type" is deliberate: a dual-type or delta Pokemon files under the
 ## type printed first on the card, which is how the player reads it.
@@ -3206,8 +2944,7 @@ func _search_type_key(card_id: String) -> int:
 func _search_sort_key(card_id: String, set_order: Dictionary) -> int:
 	var parts := card_id.split("-")
 	var set_idx : int = set_order.get(parts[0], 9999)
-	# Card numbers aren't always plain integers (e.g. "H12" in the e-Card sets), so strip to digits
-	# and fall back to 0 — same-numbered oddities then just keep their file order.
+	# Card numbers aren't always plain integers (e.g.
 	var num_text := "" if parts.size() < 2 else parts[1]
 	var digits := ""
 	for c in num_text:
@@ -3226,10 +2963,9 @@ func _search_card_name(card_id: String) -> String:
 	return "" if meta == null else meta["name"]
 
 
-## Fills the grid with the search results. Mirrors _display_current_set, but batches whole rows per
-## frame because a broad search can return the player's entire collection.
+## Fills the grid with the search results.
 func _display_search_results() -> void:
-	_set_collection_chip_visible(false)   # ISSUE #390
+	_set_collection_chip_visible(false)
 	_loading_overlay.show_for_deck(self)
 
 	_search_load_token += 1
@@ -3237,8 +2973,7 @@ func _display_search_results() -> void:
 
 	# The loading overlay deliberately leaves the top strip of the screen clickable, and the search
 	# button lives up there — so a set grid can still be building one-card-per-frame when we get
-	# here. Blanking _loading_set_id makes that loop bail on its next iteration instead of dribbling
-	# its remaining cards into the results grid we're about to fill.
+	# here.
 	_loading_set_id = ""
 
 	_clear_grid()
@@ -3270,13 +3005,9 @@ func _display_search_results() -> void:
 
 # ─── Shared confirm popup ────────────────────────────────────────────────────
 
-## The one styled Yes/No confirm on this screen. `confirm_label` names the destructive button
-## ("Empty", "Delete"); `on_confirm` runs after the popup closes, so the callback never has to
-## think about tearing it down. Cancel is green and confirm is red, matching the main menu's quit
-## dialog — the whole game asks destructive questions the same way.
+## The one styled Yes/No confirm on this screen.
 ##
-## Keyboard is handled in _input(): accept runs the action, cancel backs out. Layer 110 puts it
-## above the load popup (100), which is where the Delete confirm is raised from.
+## Keyboard is handled in _input(): accept runs the action, cancel backs out.
 func _show_confirm_popup(message: String, confirm_label: String, on_confirm: Callable,
 		cancel_label: String = "Cancel", on_cancel: Callable = Callable(),
 		confirm_variant: String = "danger") -> void:
@@ -3341,7 +3072,7 @@ func _show_confirm_popup(message: String, confirm_label: String, on_confirm: Cal
 	no_btn.text = cancel_label
 	no_btn.custom_minimum_size = Vector2(150, 48)
 	no_btn.add_theme_font_size_override("font_size", 22)
-	UIKit.style_button(no_btn, "negative")   # ISSUE #292
+	UIKit.style_button(no_btn, "negative")
 	no_btn.pressed.connect(_cancel_confirm_popup)
 	btn_row.add_child(no_btn)
 
@@ -3374,8 +3105,6 @@ func _close_confirm_popup() -> void:
 # ─── Empty deck ──────────────────────────────────────────────────────────────
 
 ## Asks the player to confirm before wiping the entire deck.
-## Emptying a full 60-card deck by an accidental click is painful, so we gate
-## the destructive action behind a Yes/No popup.
 func _on_empty_deck_pressed() -> void:
 	# Nothing to clear, and don't stack popups
 	if total_deck_count == 0 or confirm_popup != null:
@@ -3416,9 +3145,6 @@ func _do_empty_deck() -> void:
 
 ## Saves the current deck to a JSON file and updates player_data.json.
 func _on_save_pressed() -> void:
-	# ISSUE #87 FIX: every reason a save can be refused now produces a visible floating message instead
-	# of the button silently doing nothing. The size checks used to be duplicated here (and hardcoded to
-	# != DECK_SIZE, ignoring the debug-mode relaxation) — they all live in _deck_save_blocker() now.
 	var blocker := _deck_save_blocker()
 	if blocker != "":
 		_show_deck_message(blocker)
@@ -3434,7 +3160,6 @@ func _on_save_pressed() -> void:
 
 	_write_deck_save()
 
-	# ISSUE #308: the screen stays put after a save, so say that it worked.
 	_show_deck_message(MSG_SAVED_TEXT, MSG_SAVED_COLOUR)
 
 
@@ -3460,8 +3185,7 @@ func _write_deck_save() -> void:
 	_refresh_save_button()
 
 
-## Draft mode's save: show the whole deck, then ask. Yes saves and goes back to Olly;
-## No closes the deck view and leaves the player building.
+## Draft mode's save: show the whole deck, then ask.
 func _ask_draft_confirm() -> void:
 	_on_view_deck_pressed()
 	_show_confirm_popup(DRAFT_CONFIRM_TEXT, "Yes", _finish_draft, "No", _draft_keep_editing, "primary")
@@ -3481,9 +3205,7 @@ func _finish_draft() -> void:
 
 
 ## Debug mode only: writes the deck into Opponent_Deck_Data under the typed name,
-## overwriting any opponent deck of that name. Leaves the player's active deck and
-## dirty-tracking alone, and skips the "no changes" check so a just-loaded
-## opponent deck can be re-saved under a new name.
+## overwriting any opponent deck of that name.
 func _on_save_as_opponent_pressed() -> void:
 	var blocker := _deck_save_blocker()
 	if blocker != "":
@@ -3495,9 +3217,8 @@ func _on_save_as_opponent_pressed() -> void:
 	_show_deck_message("Saved to opponent decks", MSG_SAVED_COLOUR)
 
 
-## Writes the current deck_cards dictionary to a JSON file in the
-## playerdecks folder (or `folder`).  Used both by the main "save deck" button and
-## by the energy style picker when it swaps energy card IDs.
+## Writes the current deck_cards dictionary to a JSON file in the playerdecks
+## folder (or `folder`).
 func _save_deck_file(file_name: String, folder: String = PLAYER_DECKS_FOLDER) -> void:
 	var deck_array : Array = []
 	for card_id in deck_cards:
@@ -3535,19 +3256,16 @@ func _save_player_data(deck_file_name: String) -> void:
 	var set_idx = unlocked_indices[current_unlock_pos]
 	data["last_set_loaded"] = set_list[set_idx]["set_id"]
 
-	if not GameState.write_text_atomic(PLAYER_DATA_PATH, JSON.stringify(data, "\t")):   # AUDIT 2026-11-24: safe save
+	if not GameState.write_text_atomic(PLAYER_DATA_PATH, JSON.stringify(data, "\t")):
 		push_error("DeckBuild: cannot write " + PLAYER_DATA_PATH)
 		return
 
 
 # ─── Cancel ──────────────────────────────────────────────────────────────────
 
-## ISSUE #229: leaving with unsaved deck changes now asks first.
 ##
 ## _is_deck_dirty() already exists and drives the Save button's colour, so the
-## screen has always known this — it just never used it on the way out. Both exits
-## come through here: the Cancel button and the Escape key (see _input, which calls
-## this last once every overlay has had its chance to close).
+## screen has always known this — it just never used it on the way out.
 func _on_cancel_pressed() -> void:
 	if _draft_mode:
 		return   # the draft deck has to be saved; there is no leaving without it
@@ -3563,11 +3281,10 @@ Are you sure you want to leave?",
 ## The actual exit, once the unsaved-changes question (if any) has been answered.
 func _do_leave_deck_builder() -> void:
 	_save_last_set_loaded()
-	# ISSUE #446: back to the escape menu keeps the shared menu track running.
 	var into_menu: bool = GameState.menu_overlay_host != null and is_instance_valid(GameState.menu_overlay_host)
 	if not into_menu:
 		SoundManagerScript.stop_bgm()
-	if GameState.close_sub_menu(): return   # ISSUE #53: map is still loaded behind us — just pop this overlay
+	if GameState.close_sub_menu(): return
 	SceneCache.change_scene("res://Scenes/Main_Menu_Scenes/Main_Menu_Scene.tscn")
 
 
@@ -3584,7 +3301,7 @@ func _save_last_set_loaded() -> void:
 	var set_idx = unlocked_indices[current_unlock_pos]
 	data["last_set_loaded"] = set_list[set_idx]["set_id"]
 
-	GameState.write_text_atomic(PLAYER_DATA_PATH, JSON.stringify(data, "\t"))   # AUDIT 2026-11-24: safe save
+	GameState.write_text_atomic(PLAYER_DATA_PATH, JSON.stringify(data, "\t"))
 
 
 # ─── Input handling (Escape + Shift zoom) ───────────────────────────────────
@@ -3598,7 +3315,7 @@ func _save_last_set_loaded() -> void:
 ## - Shift release: closes the zoom overlay and restores UI
 func _input(event: InputEvent) -> void:
 	if walkthrough_active:
-		return   # ISSUE #350: Olly's intro is driving this screen
+		return
 	if event is InputEventMouseButton and event.pressed:
 		_update_composition_panel()
 
@@ -3619,9 +3336,7 @@ func _input(event: InputEvent) -> void:
 		return
 
 	# The "Empty the entire deck?" confirm owns the keys while it is up: accept
-	# empties the deck, cancel backs out. Without this, Escape fell straight through
-	# to _on_cancel_pressed() and left the deck builder with the popup still open,
-	# and Space started a card preview behind it.
+	# empties the deck, cancel backs out.
 	if confirm_popup != null and is_instance_valid(confirm_popup):
 		# A keyboard / pad player whose cursor is on one of the popup's buttons presses THAT
 		# button - otherwise A on "Cancel" would empty / delete the deck.
@@ -3638,9 +3353,7 @@ func _input(event: InputEvent) -> void:
 		return
 
 	# ── Caps Lock / pad left stick in: the controls help panel ──
-	# Not over the load popup, the search screen or while the deck name is being typed. Once
-	# open, the panel (a child of this screen) takes every press first, including the one
-	# that closes it.
+	# Not over the load popup, the search screen or while the deck name is being typed.
 	if UIInput.is_help_toggle(event):
 		if load_popup == null and not _search_screen_open() and not deck_name_edit.has_focus() \
 				and not OnScreenKeyboard.is_open():
@@ -3654,23 +3367,15 @@ func _input(event: InputEvent) -> void:
 	# ── Cancel / Escape ──
 	# Backs out exactly ONE layer per press: whichever popup or overlay is on top
 	# closes and drops the player back into normal deck-building mode, and only an
-	# Escape with nothing open leaves for the menu. Ordered topmost-first, so the
-	# load popup — a modal CanvasLayer sitting above everything else — takes the
-	# press before the overlays underneath it.
-	# UIInput rather than a keycode test, so pad B backs out too (see UI_Input.gd).
+	# Escape with nothing open leaves for the menu.
 	if UIInput.is_cancel(event):
-		# Consumed up front: _on_cancel_pressed() at the bottom tears this screen
-		# down, after which get_viewport() is no longer safe to call (ISSUE #52).
 		get_viewport().set_input_as_handled()
-		# Load-deck popup — same as pressing its Cancel button. Without this the
-		# press fell straight through to _on_cancel_pressed() and left the deck
-		# builder entirely, with the popup still open on the way out.
+		# Load-deck popup — same as pressing its Cancel button.
 		if load_popup != null and is_instance_valid(load_popup):
 			_close_load_popup()
 			return
 		# If zoomed in, close the zoom instead of leaving the scene
 		if is_zoomed:
-			# Drop the hold too, or _process would immediately re-open the preview (ISSUE #13)
 			zoom_held = false
 			_hide_zoom()
 			return
@@ -3688,7 +3393,6 @@ func _input(event: InputEvent) -> void:
 			if search_overlay.effects_picker_open():
 				search_overlay.close_effects_picker()
 				return
-			# ISSUE #306: through the overlay's own CANCEL, so a RESET is undone too.
 			search_overlay._on_cancel_pressed()
 			return
 		# Showing search results — the first Escape drops back to normal set browsing,
@@ -3714,21 +3418,15 @@ func _input(event: InputEvent) -> void:
 		return
 
 	# ── Hold-to-preview ──
-	# Shift, not Space. Space is the accept key, so the old binding fought with it: an
-	# unhandled press fell through to "ui_accept" and re-pressed whichever button last had
-	# focus, and it had to be consumed to stop that. Shift has no other job on this screen,
-	# so nothing needs consuming and typing in the name box is unaffected.
-	# Above the InputEventKey guard below so the pad shoulder button reaches it too.
+	# Shift, not Space.
 	if UIInput.is_zoom_start(event):
 		# Don't preview if a popup or picker is open, or the deck name field has focus
 		if load_popup != null:
 			return
 		if energy_picker_active:
 			return
-		# ISSUE #153: the deck viewer used to block the preview outright. It is allowed now — the
-		# viewer's cards carry card_id metadata and are hoverable, so the same hold-Shift preview
-		# the main grid uses works over them. Escape still closes the preview before the viewer
-		# (see the cancel chain above), so the two back out one layer at a time.
+		# It is allowed now — the viewer's cards carry card_id metadata and are hoverable, so the
+		# same hold-Shift preview the main grid uses works over them.
 		if _search_screen_open():
 			return          # typing in the search name box must not trigger the preview
 		if deck_name_edit.has_focus():
@@ -3742,9 +3440,8 @@ func _input(event: InputEvent) -> void:
 		return
 
 
-## ISSUE #13: while the zoom key is held, keep the preview locked to whatever card the mouse is over.
-## The is_zoom_held() re-check is for the one case the key events miss — alt-tabbing away with the
-## key down eats the release, which would otherwise leave the preview stuck open.
+## The is_zoom_held() re-check is for the one case the key events miss — alt-tabbing away with the key
+## down eats the release, which would otherwise leave the preview stuck open.
 func _process(_delta: float) -> void:
 	if not zoom_held:
 		return
@@ -3757,11 +3454,9 @@ func _process(_delta: float) -> void:
 
 ## Shows the hovered card, swapping the image when the hover moves to a different card.
 ##
-## ISSUE #102: this used to hide the preview the instant the mouse was over nothing. Sliding between
-## two adjacent cards crosses the few pixels of grid separation, so the overlay was torn down and
-## rebuilt on every crossing — one frame of the bright deck-builder UI showing through, read as a
-## white flash. While the key is held the preview is now STICKY: it only ever changes to another
-## card, never back to nothing. Releasing the key is the only thing that closes it.
+## Sliding between two adjacent cards crosses the few pixels of grid separation, so the overlay was
+## torn down and rebuilt on every crossing — one frame of the bright deck-builder UI showing through,
+## read as a white flash.
 func _refresh_hover_preview() -> void:
 	var card := _get_hovered_card()
 	if card == zoomed_card:
@@ -3774,11 +3469,6 @@ func _refresh_hover_preview() -> void:
 # ─── Card zoom ──────────────────────────────────────────────────────────────
 
 ## Returns the card TextureRect under the mouse cursor, or null if none.
-## Uses Godot's built-in gui_get_hovered_control() which returns whichever
-## Control node the mouse is currently over. Because the mouse might land
-## on a child node (the count label, its ColorRect background, etc.) rather
-## than the card TextureRect itself, we walk up the node tree looking for
-## a node that carries our "card_id" metadata — that's the actual card.
 func _get_hovered_card() -> TextureRect:
 	# The focused card while on the keyboard / pad, else the one under the mouse.
 	var hovered = UIKit.pointer_control(self)
@@ -3790,7 +3480,7 @@ func _get_hovered_card() -> TextureRect:
 		if node == null:
 			return null
 		if node.has_meta("card_id"):
-			# ISSUE #452: an unowned slot can hold the cursor now, but never opens the zoom.
+			# an unowned slot can hold the cursor now, but never opens the zoom.
 			if int(node.get_meta("owned", 1)) <= 0:
 				return null
 			return node as TextureRect
@@ -3799,18 +3489,12 @@ func _get_hovered_card() -> TextureRect:
 
 
 ## Shows the enlarged view of the given card.
-## Creates a CanvasLayer overlay (layer 150, above everything including the
-## load popup at layer 100) holding a CardDetailPanel: the card art down the
-## left-hand half, and every piece of the card's data broken into its own
-## message box down the right. The panel paints its own scrolling field, so
-## there is no backdrop here to paint over it. See Card_Detail_Panel.gd.
 func _show_zoom(card_rect: TextureRect) -> void:
 	var card_id : String = card_rect.get_meta("card_id")
 	zoomed_card = card_rect
 
-	# ISSUE #102 FIX ACTIVE: an overlay is already up (the player slid onto another card while holding
-	# the zoom key) — hand the new card to the live panel. Freeing and rebuilding the CanvasLayer let
-	# the bright UI underneath show through for a frame, which is the white flash between cards.
+	# Freeing and rebuilding the CanvasLayer let the bright UI underneath show through for a frame,
+	# which is the white flash between cards.
 	if is_zoomed and detail_panel != null and is_instance_valid(detail_panel):
 		detail_panel.show_card(card_id)
 		detail_panel.retarget(card_rect)
@@ -3845,7 +3529,6 @@ func _hide_zoom() -> void:
 	zoom_overlay = null
 
 
-
 # ─── UI helpers ──────────────────────────────────────────────────────────────
 
 ## Updates the "XX/60" label in the top bar.
@@ -3853,10 +3536,6 @@ func _update_deck_count_label() -> void:
 	deck_count_label.text = "%d / %d" % [total_deck_count, DECK_SIZE]
 	_refresh_deck_count_chip()
 	_update_composition_panel()
-
-
-
-
 
 
 ## Hides or shows all UI elements so overlays (deck viewer, energy picker) can
@@ -3873,13 +3552,12 @@ func _set_ui_visibility(visible_flag: bool) -> void:
 		prev_btn,
 		set_label,
 		deck_name_edit,
-		# ISSUE #183: deck_count_label is permanently hidden — the sidebar pill
-		# replaced it. Leaving it in this list made every return from the deck
-		# viewer or the search screen show the old 61px "XX / XX" back in the
-		# middle of the screen.
+		# Leaving it in this list made every return from the deck viewer or the
+		# search screen show the old 61px "XX / XX" back in the middle of the
+		# screen.
 		view_deck_btn,
 		search_btn,
-		_collection_chip,   # ISSUE #390: the "X / X" set-progress chip hides with the set chrome
+		_collection_chip,
 	]
 	if _save_opp_btn != null:
 		nodes_to_toggle.append(_save_opp_btn)
@@ -3906,25 +3584,21 @@ func _set_ui_visibility(visible_flag: bool) -> void:
 	if _comp_heading != null:
 		nodes_to_toggle.append(_comp_heading)
 	if _deck_count_chip_holder != null and is_instance_valid(_deck_count_chip_holder):
-		nodes_to_toggle.append(_deck_count_chip_holder)   # ISSUE #188
+		nodes_to_toggle.append(_deck_count_chip_holder)
 
 	for node in nodes_to_toggle:
 		if node != null and is_instance_valid(node):
 			node.visible = visible_flag
 
-	# In search-results mode the grid isn't showing a single set, so the < > switch buttons stay
-	# hidden even when the rest of the UI is being restored.
-	# ISSUE #150 FIX: the set NAME label no longer hides with them — it stays up and reads
-	# SEARCH_MODE_LABEL instead, so the screen says why it isn't showing a set. _display_current_set()
-	# writes the real set name back over it the moment browsing resumes.
+	# In search-results mode the grid isn't showing a single set, so the < > switch buttons stay hidden
+	# even when the rest of the UI is being restored.
 	if visible_flag and search_active:
 		set_label.visible = true
 		set_label.text    = SEARCH_MODE_LABEL
 		next_btn.visible  = false
 		prev_btn.visible  = false
-		_set_collection_chip_visible(false)   # ISSUE #390
+		_set_collection_chip_visible(false)
 
-	# ISSUE #306: "Clear filter" hides with the rest, and comes back only while a search shows.
 	if _clear_filter_btn != null and is_instance_valid(_clear_filter_btn):
 		_clear_filter_btn.visible = visible_flag and search_active
 
@@ -3936,9 +3610,7 @@ func _on_deck_name_changed(_new_text: String) -> void:
 	_refresh_save_button()
 
 
-# ─── Floating message (ISSUE #87) ────────────────────────────────────────────
-# TWEAKABLE VALUES for the floating message shown when a save is refused, or when a search matches
-# nothing ("No cards found").
+# ─── Floating message ────────────────────────────────────────────
 const MSG_ANCHOR_Y       := 0.82    # vertical screen position, as a fraction of screen height
 const MSG_HEIGHT         := 90.0    # strip height the text is centred in
 const MSG_FONT_SIZE      := 51      # +50%: this label reports a refusal, so it has to be read
@@ -3946,28 +3618,22 @@ const MSG_RISE_PIXELS    := 120.0   # how far it drifts upward
 const MSG_RISE_SECONDS   := 4.0     # drift duration
 const MSG_FADE_SECONDS   := 3.2     # fade duration (starts with the drift)
 const MSG_COLOUR         := Color(1.0, 0.45, 0.45)
-## ISSUE #308: the "DECK SAVED!" confirmation - same label, success green.
 const MSG_SAVED_TEXT     := "DECK SAVED!"
 const MSG_SAVED_COLOUR   := Color(0.45, 1.0, 0.55)
 
 # The message has to sit above EVERYTHING, including the search screen — "No cards found" is shown
 # while that screen is still up, and it was being painted over by the filter rows.
-# The label is a direct child of this Control, so its z_index is its effective z. The search overlay
-# is z 10 and puts its own controls on CardSearchOverlay.CONTENT_Z (250), i.e. an effective 260, so
-# this must beat 260. Keep it ahead of CONTENT_Z if either number is ever changed.
 const MSG_Z_INDEX        := 300
 
 
 var _deck_message_label: Label = null
 
 
-## 2026-12-05 (user): every floating label is Baloo 2 ExtraBold now (UIKit.float_font).
 func _get_msg_bold_font() -> Font:
 	return UIKit.float_font()
 
 ## Shows a short message that rises and fades near the bottom of the screen, in the same style as the
-## in-match floating labels. Calling it again replaces any message still on screen so rapid clicks
-## never stack labels on top of each other.
+## in-match floating labels.
 func _show_deck_message(text: String, colour: Color = MSG_COLOUR) -> void:
 	if _deck_message_label != null and is_instance_valid(_deck_message_label):
 		_deck_message_label.queue_free()
@@ -3988,8 +3654,7 @@ func _show_deck_message(text: String, colour: Color = MSG_COLOUR) -> void:
 	lbl.add_theme_color_override("font_color", colour)
 	lbl.add_theme_color_override("font_outline_color", Color.BLACK)
 	lbl.add_theme_constant_override("outline_size", 10)
-	# Full-width strip so the text is centred horizontally whatever its length. Both vertical offsets
-	# are tweened together (the label is anchored, so tweening `position` would fight the layout).
+	# Full-width strip so the text is centred horizontally whatever its length.
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.anchor_left = 0.0
 	lbl.anchor_right = 1.0
@@ -4012,10 +3677,7 @@ func _show_deck_message(text: String, colour: Color = MSG_COLOUR) -> void:
 		_deck_message_label = null
 
 
-## ISSUE #87: the single source of truth for "can this deck be saved?".
 ## Returns "" when the deck is saveable, otherwise the reason to show the player.
-## The save button's colour and _on_save_pressed()'s floating message both read this, so the button's
-## appearance and the explanation can never disagree.
 ##
 ## Checks, in the order they are reported:
 ##   1) card count — must be exactly 60 (relaxed to "at least 1" while debug mode is on)
@@ -4023,8 +3685,6 @@ func _show_deck_message(text: String, colour: Color = MSG_COLOUR) -> void:
 ##      cannot be set up at the start of a match at all, so saving one is never useful
 ##   3) a deck name has been entered
 func _deck_save_blocker() -> String:
-	if DebugMode.is_enabled() and not DEBUG_UNLIMITED_DECKS and not _issue475_logged:
-		_issue475_logged = true
 	if DEBUG_UNLIMITED_DECKS and DebugMode.is_enabled():
 		if total_deck_count < 1:
 			return "Deck is empty"
@@ -4042,7 +3702,6 @@ func _deck_save_blocker() -> String:
 	return ""
 
 
-## ISSUE #87: true when the deck contains at least one Basic Pokemon.
 ## A card counts as Basic when its metadata supertype is Pokemon and "Basic" is among its subtypes —
 ## this deliberately excludes Basic ENERGY, whose supertype is "Energy".
 func _deck_has_basic_pokemon() -> bool:
@@ -4061,10 +3720,6 @@ func _deck_has_basic_pokemon() -> bool:
 
 
 ## Colours the save button green when the deck is saveable and something has changed.
-## ISSUE #87: the button is never actually `disabled` any more — a disabled Button emits no `pressed`
-## signal, so the player got no feedback at all when they clicked it. It now always accepts the click
-## and _on_save_pressed() explains why nothing was saved; the theme still shows at a glance whether
-## saving will work.
 func _refresh_save_button() -> void:
 	var can_save := _deck_save_blocker() == "" and _is_deck_dirty()
 	save_btn.disabled = false
@@ -4072,10 +3727,6 @@ func _refresh_save_button() -> void:
 
 
 # ─── Load deck popup ────────────────────────────────────────────────────────
-# TWEAKABLE VALUES for the load-deck popup (ISSUE #155).
-# The panel is wider and a little taller than it was, the title has real space above it, and the
-# dead band that used to sit under Load/Cancel is gone — the deck list carries SIZE_EXPAND_FILL now,
-# so leftover height goes into the list rather than pooling at the bottom of the panel.
 const LOAD_PANEL_W      := 700.0
 const THEME_BOX_W       := 420.0  # extra panel width for the Load theme deck popup's 3D box
 const LOAD_PANEL_H      := 680.0
@@ -4090,8 +3741,7 @@ const LOAD_ACTION_H     := 52.0
 const LOAD_ACTION_FONT  := 22
 
 # The trash glyph is drawn in code — there is no bin icon anywhere in Image_Assets, and a
-# hand-drawn one scales with LOAD_ROW_H for free. All values are fractions of the button, so
-# changing LOAD_ROW_H rescales the icon with it.
+# hand-drawn one scales with LOAD_ROW_H for free.
 const TRASH_COLOUR := Color(1, 1, 1, 0.95)
 const RENAME_COLOUR := Color(1, 1, 1, 0.95)
 
@@ -4102,13 +3752,11 @@ const RENAME_TITLE_FONT := 24
 const RENAME_EDIT_H     := 54.0
 const RENAME_EDIT_FONT  := 24
 const RENAME_MAX_LENGTH := 40
-# Characters Windows will not accept in a filename. A deck name becomes one verbatim, so these have
-# to be refused at the box rather than discovered as a failed write.
+# Characters Windows will not accept in a filename.
 const RENAME_ILLEGAL_CHARS := ["\\", "/", ":", "*", "?", "\"", "<", ">", "|"]
 
 
-## A square delete button for one deck row. Red, so it reads as destructive next to the neutral
-## deck name button, and it asks before it does anything.
+## A square delete button for one deck row.
 func _make_delete_deck_button(deck_name: String) -> Button:
 	var btn := Button.new()
 	btn.custom_minimum_size = Vector2(LOAD_ROW_H, LOAD_ROW_H)
@@ -4132,8 +3780,7 @@ func _draw_trash_icon(c: Control) -> void:
 	UIKit.draw_trash_icon(c, TRASH_COLOUR)
 
 
-## A square rename button for one deck row. Blue rather than the delete button's red — renaming is
-## reversible, and the destructive action should be the only red thing on the row.
+## A square rename button for one deck row.
 ##
 ## Sits to the LEFT of the bin so the destructive button stays on the outside edge, where a
 ## mis-aimed click is least likely to land on it.
@@ -4163,9 +3810,8 @@ func _make_rename_deck_button(deck_name: String) -> Button:
 ## Hand-drawn for the same reason the bin is — there is no edit icon anywhere in Image_Assets, and
 ## every value here is a fraction of the button, so changing LOAD_ROW_H rescales it for free.
 ##
-## The pencil is built from the axis vector rather than hardcoded points: a triangle for the tip
-## and a quad for the shaft, both derived from the same direction and a perpendicular. Retuning the
-## angle is then a matter of moving PENCIL_TIP / PENCIL_TOP and everything else follows.
+## The pencil is built from the axis vector rather than hardcoded points: a triangle for the tip and
+## a quad for the shaft, both derived from the same direction and a perpendicular.
 func _draw_rename_icon(c: Control) -> void:
 	var w := c.size.x
 	var h := c.size.y
@@ -4198,8 +3844,7 @@ func _draw_rename_icon(c: Control) -> void:
 		top - perp * half, neck - perp * half]), RENAME_COLOUR)
 
 
-## Rename pressed — opens the text box. No confirm step: the box IS the confirmation, and the
-## action is reversible by renaming back.
+## Rename pressed — opens the text box.
 func _on_rename_deck_pressed(deck_name: String) -> void:
 	if rename_popup != null and is_instance_valid(rename_popup):
 		return
@@ -4251,9 +3896,7 @@ func _on_rename_deck_pressed(deck_name: String) -> void:
 	_rename_edit.max_length = RENAME_MAX_LENGTH
 	_rename_edit.custom_minimum_size = Vector2(0, RENAME_EDIT_H)
 	_rename_edit.add_theme_font_size_override("font_size", RENAME_EDIT_FONT)
-	# Enter confirms. Deliberately the LineEdit's own signal rather than UIInput.is_accept(), which
-	# also counts SPACE -- and deck names have spaces in them ("Your First Deck"), so routing this
-	# through the usual accept test would make the space bar rename the deck mid-word.
+	# Enter confirms.
 	_rename_edit.text_submitted.connect(func(t: String): _rename_deck(deck_name, t))
 	vbox.add_child(_rename_edit)
 
@@ -4274,14 +3917,11 @@ func _on_rename_deck_pressed(deck_name: String) -> void:
 	cancel_btn.text = "Cancel"
 	cancel_btn.custom_minimum_size = Vector2(LOAD_ACTION_W, LOAD_ACTION_H)
 	cancel_btn.add_theme_font_size_override("font_size", LOAD_ACTION_FONT)
-	UIKit.style_button(cancel_btn, "negative")   # ISSUE #292
+	UIKit.style_button(cancel_btn, "negative")
 	cancel_btn.pressed.connect(_close_rename_popup)
 	btn_row.add_child(cancel_btn)
 
-	# Typed through the on-screen keyboard, which opens straight away. "replace" keeps the
-	# old select-all behaviour: the first key typed replaces the old name. Done renames (it
-	# emits text_submitted, the same as Enter did); Escape closes the keyboard, a second
-	# Escape the box. Clicking the field (or A on it) reopens the keyboard to edit.
+	# Typed through the on-screen keyboard, which opens straight away.
 	OnScreenKeyboard.attach(_rename_edit, {"title": "New deck name"})
 	await get_tree().process_frame
 	if _rename_edit != null and is_instance_valid(_rename_edit):
@@ -4296,7 +3936,7 @@ func _close_rename_popup() -> void:
 
 
 ## Renames a deck file, after checking everything that can go wrong with turning typed text into a
-## filename. Rejections leave the box open so the name can be corrected rather than retyped.
+## filename.
 func _rename_deck(old_name: String, raw_new: String) -> void:
 	var new_name := raw_new.strip_edges()
 
@@ -4326,12 +3966,9 @@ func _rename_deck(old_name: String, raw_new: String) -> void:
 		push_error("DeckBuild: could not rename " + old_path + " (error " + str(err) + ")")
 		_show_deck_message("Could not rename that deck")
 		return
-	print("DeckBuild: renamed deck ", old_path, " -> ", new_path)
 
-	# The name is a KEY, not just a label: Player_Current_Data.json remembers the active deck by
-	# name, so renaming the active one without following up leaves that pointer aimed at a file
-	# that no longer exists. Checked against the file rather than against current_deck_name,
-	# because the active deck is not necessarily the one open in the builder right now.
+	# Checked against the file rather than against current_deck_name, because the active deck is
+	# not necessarily the one open in the builder right now.
 	if _active_deck_name() == old_name:
 		_save_player_data(new_name)
 	# And if it IS the one open in the builder, the header box has to follow too.
@@ -4367,9 +4004,6 @@ func _on_delete_deck_pressed(deck_name: String) -> void:
 
 
 ## Deletes a deck file and reopens the load popup over the refreshed list.
-## Deleting the deck that is currently loaded is deliberately allowed — the cards stay in memory and
-## the player can save them again under the same or a new name. _load_deck() already survives a
-## missing file, so a stale name left in player_data.json cannot break the next visit either.
 func _delete_deck(deck_name: String) -> void:
 	var path := PLAYER_DECKS_FOLDER + deck_name + ".json"
 	var err := DirAccess.remove_absolute(path)
@@ -4378,20 +4012,11 @@ func _delete_deck(deck_name: String) -> void:
 		_show_deck_message("Could not delete that deck")
 		return
 
-	# Rebuild the popup so the list reflects the deletion. If that was the last deck,
-	# _on_load_deck_pressed() finds nothing to show and simply leaves the screen clear.
+	# Rebuild the popup so the list reflects the deletion.
 	_close_load_popup()
 	_on_load_deck_pressed()
 
 ## Opens a popup showing all saved decks in the playerdecks folder.
-## The player picks one from the list and clicks Load, or clicks Cancel.
-## `from_opponents` (debug "Load opponent deck" button) lists Opponent_Deck_Data
-## instead, with no rename/delete buttons, and does not make the loaded deck the
-## player's active deck.
-## `from_theme` (debug "Load theme deck" button) lists THEME_DECKS_FOLDER's set sub-folders
-## in set order (Base first, then Jungle, ... EX Power Keepers), each under a set heading.
-## Like opponent decks it never becomes the active deck, and it loads UNSAVED so the
-## player can Save it straight away as their own deck (or Save as opponent deck).
 func _on_load_deck_pressed(from_opponents: bool = false, from_theme: bool = false) -> void:
 	# Prevent opening multiple popups
 	if load_popup != null:
@@ -4399,8 +4024,7 @@ func _on_load_deck_pressed(from_opponents: bool = false, from_theme: bool = fals
 
 	var folder := OPPONENT_DECKS_FOLDER if from_opponents else PLAYER_DECKS_FOLDER
 
-	# One entry per deck: {name, folder, header}. `header` is the set name for theme decks
-	# (a heading row is drawn whenever it changes) and "" otherwise.
+	# One entry per deck: {name, folder, header}.
 	var deck_entries : Array = []
 	if from_theme:
 		deck_entries = _list_theme_decks()
@@ -4428,8 +4052,7 @@ func _on_load_deck_pressed(from_opponents: bool = false, from_theme: bool = fals
 	overlay.anchor_bottom = 1.0
 	load_popup.add_child(overlay)
 
-	# Main panel — centered on screen. ISSUE #155: wider (500 -> LOAD_PANEL_W) and slightly taller
-	# (600 -> LOAD_PANEL_H).
+	# Main panel — centered on screen.
 	var panel := UIKit.make_modal_panel()
 	# Theme decks: the panel widens to fit the turning 3D box beside the list.
 	var panel_w : float = LOAD_PANEL_W + (THEME_BOX_W if from_theme else 0.0)
@@ -4444,10 +4067,10 @@ func _on_load_deck_pressed(from_opponents: bool = false, from_theme: bool = fals
 	panel.offset_bottom = LOAD_PANEL_H * 0.5
 	load_popup.add_child(panel)
 
-	# ISSUE #155: the breathing room. Left/right margins are the black space either side of the
-	# buttons, the top margin is the space above the title, and the bottom margin is deliberately
-	# small — the old layout left a big dead band under Load/Cancel because nothing in the VBox
-	# expanded, so all the slack piled up at the bottom.
+	# Left/right margins are the black space either side of the buttons, the top margin is the
+	# space above the title, and the bottom margin is deliberately small — the old layout left a
+	# big dead band under Load/Cancel because nothing in the VBox expanded, so all the slack piled
+	# up at the bottom.
 	var margins := MarginContainer.new()
 	margins.add_theme_constant_override("margin_left",   LOAD_MARGIN_SIDE)
 	margins.add_theme_constant_override("margin_right",  LOAD_MARGIN_SIDE)
@@ -4467,8 +4090,7 @@ func _on_load_deck_pressed(from_opponents: bool = false, from_theme: bool = fals
 	title_label.add_theme_font_size_override("font_size", LOAD_TITLE_FONT)
 	vbox.add_child(title_label)
 
-	# Scrollable list of decks. ISSUE #155: EXPAND_FILL is what removes the dead space under the
-	# Load/Cancel row — the list soaks up whatever height is left over instead of the panel doing it.
+	# Scrollable list of decks.
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical    = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_horizontal  = Control.SIZE_EXPAND_FILL
@@ -4496,13 +4118,8 @@ func _on_load_deck_pressed(from_opponents: bool = false, from_theme: bool = fals
 	scroll.add_child(list_vbox)
 
 	# Track which deck is currently highlighted.
-	# Using a Dictionary because GDScript lambdas capture objects by reference
-	# but Strings by value — so a plain String variable updated in one lambda
-	# would not be visible to another lambda. The Dictionary acts as a shared
-	# mutable container that both lambdas can read and write.
 	var selection := {"deck_name": "", "folder": folder, "button": null}
 
-	# One row per deck: the name button, then a square delete button (ISSUE #155).
 	var last_header := ""
 	for entry in deck_entries:
 		var deck_name : String = entry["name"]
@@ -4583,9 +4200,8 @@ func _on_load_deck_pressed(from_opponents: bool = false, from_theme: bool = fals
 				_refresh_energy_icons_from_deck()
 				_refresh_card_grid()
 
-				# Treat the loaded deck as already saved and active —
-				# write it as the player's active deck in player_data.json.
-				# An opponent deck has no player file, so it never becomes active.
+				# Treat the loaded deck as already saved and active — write it as
+				# the player's active deck in player_data.json.
 				if not from_opponents and not from_theme:
 					_save_player_data(chosen_name)
 
@@ -4604,7 +4220,7 @@ func _on_load_deck_pressed(from_opponents: bool = false, from_theme: bool = fals
 	cancel_popup_btn.text = "Cancel"
 	cancel_popup_btn.custom_minimum_size = Vector2(LOAD_ACTION_W, LOAD_ACTION_H)
 	cancel_popup_btn.add_theme_font_size_override("font_size", LOAD_ACTION_FONT)
-	UIKit.style_button(cancel_popup_btn, "negative")   # ISSUE #292
+	UIKit.style_button(cancel_popup_btn, "negative")
 	cancel_popup_btn.pressed.connect(_close_load_popup)
 	btn_row.add_child(cancel_popup_btn)
 
@@ -4616,7 +4232,7 @@ func _close_load_popup() -> void:
 		load_popup = null
 
 
-## Deck file names (no ".json") in `folder`, sorted. Empty if the folder can't be opened.
+## Deck file names (no ".json") in `folder`, sorted.
 func _list_deck_jsons(folder: String) -> Array:
 	var out : Array = []
 	var dir := DirAccess.open(folder)
@@ -4634,8 +4250,7 @@ func _list_deck_jsons(folder: String) -> Array:
 
 
 ## Every theme deck as {name, folder, header}: set folders in set_list order (Base, Jungle,
-## Fossil, Rocket, ... EX Power Keepers - any folder not in set_list goes last), decks
-## alphabetical inside each set.
+## Fossil, Rocket, ...
 func _list_theme_decks() -> Array:
 	var set_rank : Dictionary = {}
 	var set_ids : Dictionary = {}   # set_name -> set_id, for the box art's "<set_id>_<Deck Name>.png"
@@ -4663,33 +4278,22 @@ func _list_theme_decks() -> Array:
 
 
 # ============================================================
-# INTRO WALKTHROUGH — ISSUE #350
 # ============================================================
-# Olly's intro opens this screen on its own (OllyIntroCutscene._deck_walkthrough) and drives it:
-# the bonus pack's cards fly into their slots, then the deck is rebuilt into the better one card by
-# card, renamed and saved. The player can't touch anything while it runs (walkthrough_active: _input
-# returns at once and a clear blocker stops the mouse). All TWEAKABLE timings are below.
+# Olly's intro opens this screen on its own (OllyIntroCutscene._deck_walkthrough) and drives it: the
+# bonus pack's cards fly into their slots, then the deck is rebuilt into the better one card by card,
+# renamed and saved.
 
 signal grid_built
 
 const WALK_SCROLL_TIME   := 0.8    # scrolling down to the first new card's row
-const WALK_FLY_TIME      := 0.7    # a card fading in and floating down into its slot
 const WALK_FLY_RISE      := 90.0   # how far above its slot it starts
-const WALK_PAIR_DELAY    := 0.22   # the second copy of a card, off-sync with the first
-const WALK_CARD_GAP      := 0.18   # between one card's flight and the next card's
-const WALK_ROW_SCROLL    := 0.25   # scrolling a changed card into view during the rebuild
 
 var walkthrough_active: bool = false
 var _owned_override: Dictionary = {}   # card_id -> copies to hold back from the grid
-var _walk_held: Dictionary = {}        # ISSUE #466: card_id -> copies owned, held back by "__all__"
-## ISSUE #466: TWEAKABLE - each card's fade + fall into its slot, the gap before the next one sets off,
-## and how quickly the grid scroll catches up with the newest card (higher = tighter follow).
-## 2026-11-12: twice as fast as before (0.5 / 0.1), with the grid easing down behind them.
+var _walk_held: Dictionary = {}
 const WALK_ALL_FLY_TIME := 0.25
 const WALK_ALL_STAGGER  := 0.05
 const WALK_ALL_FOLLOW   := 5.0
-## ISSUE #469: TWEAKABLE - the +1 / -1 that floats off a card while Olly rebuilds the deck.
-## 2026-11-12: bigger, bolder and more saturated so the player can follow the rebuild.
 const WALK_DELTA_RISE   := 70.0
 const WALK_DELTA_TIME   := 1.4
 const WALK_DELTA_FONT   := 60
@@ -4697,7 +4301,7 @@ const WALK_DELTA_OUTLINE := 16
 const WALK_DELTA_ADD_COL := Color("00FF4C")
 const WALK_DELTA_CUT_COL := Color("FF1F1F")
 ## The rebuild scrolls each changed card into view this slowly (it was 0.25 for everything).
-const WALK_CONVERT_ROW_SCROLL := 0.42   # 2026-11-12: 30% faster (was 0.6)
+const WALK_CONVERT_ROW_SCROLL := 0.42
 var _walk_blocker: Control = null
 var _walk_ring_layer: Control = null
 var _walk_pulse: Tween = null
@@ -4751,8 +4355,6 @@ func walkthrough_highlight_view_deck(on: bool) -> void:
 	var ring := UIKit.add_selection_ring(_walk_ring_layer, view_deck_btn)
 	UIKit.strengthen_ring(ring)
 	view_deck_btn.pivot_offset = view_deck_btn.size * 0.5
-	# 2026-11-12 (user): the ring grows and shrinks WITH the button - it is re-fitted to the button's
-	# scaled rect on every step of the pulse.
 	var btn := view_deck_btn
 	var step := func(s: float) -> void:
 		if is_instance_valid(btn) and is_instance_valid(ring):
@@ -4789,8 +4391,7 @@ func walkthrough_end() -> void:
 	_walk_blocker = null
 
 
-## 2026-11-12: the two halves of the reveal, so Olly can talk in between. First the set with every
-## owned card held back as an empty slot (the binder, empty)...
+## First the set with every owned card held back as an empty slot (the binder, empty)...
 var _walk_entries: Array = []   # [cell, card_id, copies], filled by walkthrough_show_empty
 
 func walkthrough_show_empty(set_id: String) -> void:
@@ -4805,44 +4406,8 @@ func walkthrough_fly_in() -> void:
 	_walk_entries = []
 
 
-## The pre-#466 reveal: only the new cards, one after another. Kept, unused.
-func _walk_reveal_new_only(set_id: String, new_counts: Dictionary) -> void:
-	_owned_override = new_counts.duplicate()
-	for pos in unlocked_indices.size():
-		if set_list[unlocked_indices[pos]]["set_id"] == set_id:
-			current_unlock_pos = pos
-	_display_current_set()
-	await grid_built
-	await get_tree().process_frame
-	_owned_override.clear()
-	var cells := _walk_cells()
-	var first_idx := -1
-	for i in cells.size():
-		if new_counts.has(String(cells[i].get_meta("card_id", ""))):
-			first_idx = i
-			break
-	if first_idx < 0:
-		return
-	await _walk_scroll_to_row(int(first_idx / COLUMNS), WALK_SCROLL_TIME)
-	# In grid order, so the reveal sweeps down the screen.
-	for i in cells.size():
-		var cid := String(cells[i].get_meta("card_id", ""))
-		if not new_counts.has(cid):
-			continue
-		await _walk_scroll_to_row(int(i / COLUMNS), WALK_ROW_SCROLL)
-		var copies: int = int(new_counts[cid])
-		for k in copies:
-			if k < copies - 1:
-				_walk_fly_into(i, cid)
-				await get_tree().create_timer(WALK_PAIR_DELAY).timeout
-			else:
-				await _walk_fly_into(i, cid)
-		await get_tree().create_timer(WALK_CARD_GAP).timeout
-
-
 ## Turns the deck on screen into `target` (card_id -> count) one copy at a time over about `seconds`,
-## so every count can be seen going up or down. New cards go in first, then the cards being cut come
-## out, Energy last (down first, then up) -- the order a person would edit it in.
+## so every count can be seen going up or down.
 func walkthrough_convert_to(target: Dictionary, seconds: float) -> void:
 	var energy_ids: Array = []
 	for ids in GameState.ENERGY_STYLES.values():
@@ -4865,8 +4430,7 @@ func walkthrough_convert_to(target: Dictionary, seconds: float) -> void:
 				(e_up if is_e else adds).append([cid, 1])
 			else:
 				(e_down if is_e else cuts).append([cid, -1])
-	# 2026-11-12: in card ID order (set, then number), adds and cuts mixed, so the grid only ever
-	# moves DOWN and the player can follow each change. Energy still comes last (it is at the end).
+	# Energy still comes last (it is at the end).
 	steps = adds + cuts + e_down + e_up
 	steps.sort_custom(func(x, y): return _walk_id_key(String(x[0])) < _walk_id_key(String(y[0])))
 	if steps.is_empty():
@@ -4894,11 +4458,8 @@ func _walk_id_key(cid: String) -> String:
 	return parts[0] + "-" + parts[1].pad_zeros(5)
 
 
-## 2026-11-12 (user): Olly's Energy gift lands in the collection. Every card on the gift reveal -- each
-## pile's front card and its whole trail -- shrinks and flies into its Energy icon in the sidebar, top
-## of each pile first, while the reveal's dim fades away. Each icon flashes as its cards land.
-## `rects`: the reveal's TextureRects (on another CanvasLayer); `card_ids`: the reveal's ids, left to
-## right; `dim`: the reveal's dim overlay (or null). TWEAKABLE below.
+## Every card on the gift reveal -- each pile's front card and its whole trail -- shrinks and flies into
+## its Energy icon in the sidebar, top of each pile first, while the reveal's dim fades away.
 const WALK_ENERGY_FLY_TIME     := 0.55    # one card's flight into its icon
 const WALK_ENERGY_STAGGER      := 0.03    # between cards of the same pile setting off
 const WALK_ENERGY_COLUMN_DELAY := 0.08    # each pile starts this much after the one to its left
@@ -4944,7 +4505,7 @@ func walkthrough_absorb_energy(rects: Array, card_ids: Array, dim: Control) -> v
 
 
 ## One card from the reveal into `icon`: position and size eased in (it speeds up as it goes), fading
-## over the end. The icon flashes green as it lands; the first card of each pile also ticks.
+## over the end.
 func _walk_energy_fly(rect: TextureRect, icon: TextureRect, delay: float, first: bool) -> void:
 	if rect == null or not is_instance_valid(rect):
 		return
@@ -4992,8 +4553,7 @@ func _energy_icon_any_style(cid: String) -> TextureRect:
 	return null
 
 
-## Names the deck, "presses" Save (the button pops) and shows "<NAME> SAVED!". The old deck's file is
-## left where it was, so Load Deck still has it.
+## Names the deck, "presses" Save (the button pops) and shows "<NAME> SAVED!".
 func walkthrough_save_as(deck_name: String) -> void:
 	deck_name_edit.text = deck_name
 	_on_deck_name_changed(deck_name)
@@ -5033,50 +4593,6 @@ func _walk_scroll_to_row(row: int, seconds: float) -> void:
 	await tw.finished
 
 
-## One copy flies into grid cell `idx`: it fades in above the slot and floats down. On landing the
-## cell is rebuilt as an owned card (if it was an empty slot) and its count goes up by one.
-func _walk_fly_into(idx: int, cid: String) -> void:
-	var cells := _walk_cells()
-	if idx >= cells.size():
-		return
-	var cell: Control = cells[idx]
-	var tex := _load_card_texture_small_first(_small_card_image_path(cid))
-	var fly := TextureRect.new()
-	fly.texture = tex
-	fly.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	fly.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	fly.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fly.z_index = 350
-	add_child(fly)
-	fly.size = CARD_SIZE
-	var land: Vector2 = cell.global_position
-	fly.global_position = land - Vector2(0, WALK_FLY_RISE)
-	fly.modulate.a = 0.0
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(fly, "modulate:a", 1.0, WALK_FLY_TIME * 0.5)
-	tw.tween_property(fly, "global_position", land, WALK_FLY_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	await tw.finished
-	fly.queue_free()
-	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
-	cells = _walk_cells()
-	if idx >= cells.size():
-		return
-	cell = cells[idx]
-	var owned: int = int(cell.get_meta("owned", 0)) + 1
-	if int(cell.get_meta("owned", 0)) == 0:
-		# The empty slot becomes the real card, in the same place in the grid.
-		var at := cell.get_index()
-		_add_card_to_grid({"card_id": cid, "owned": owned})
-		var fresh: Control = grid.get_child(grid.get_child_count() - 1)
-		grid.move_child(fresh, at)
-		grid.remove_child(cell)
-		cell.queue_free()
-		return
-	cell.set_meta("owned", owned)
-	var lbl: Label = cell.get_meta("count_label")
-	lbl.text = "%d / %d" % [int(cell.get_meta("in_deck", 0)), owned]
-
-
 ## The set on screen with every owned card held back; returns [cell, card_id, copies] per owned card.
 func _walk_hold_all(set_id: String) -> Array:
 	_walk_held.clear()
@@ -5101,9 +4617,7 @@ func _walk_hold_all(set_id: String) -> Array:
 	return entries
 
 
-## Every entry flies in, one every WALK_ALL_STAGGER. The grid scroll follows a target that moves
-## CONTINUOUSLY with the launches (interpolated between one card's row and the next), eased, so the
-## view glides down at a steady pace instead of hopping a row at a time.
+## Every entry flies in, one every WALK_ALL_STAGGER.
 func _walk_fly_entries(entries: Array) -> void:
 	if entries.is_empty():
 		return
@@ -5141,8 +4655,6 @@ func _walk_fly_entries(entries: Array) -> void:
 		await get_tree().process_frame
 
 
-## ISSUE #466: one card fades in above its (scrolling) slot and falls into it, tracking the slot every
-## frame; on landing the empty slot becomes the real card with all its copies.
 func _walk_fly_follow(cell: Control, cid: String, copies: int) -> void:
 	var fly := TextureRect.new()
 	fly.texture = _load_card_texture_small_first(_small_card_image_path(cid))
@@ -5175,7 +4687,6 @@ func _walk_fly_follow(cell: Control, cid: String, copies: int) -> void:
 	cell.queue_free()
 
 
-## ISSUE #469: a green "+1" or red "-1" floats up off a card and fades while Olly edits the deck.
 func _walk_delta_label(cell: Control, delta: int) -> void:
 	_walk_delta_label_at(Rect2(cell.global_position, CARD_SIZE), delta)
 
@@ -5233,8 +4744,6 @@ func _walk_change_count(cid: String, delta: int) -> void:
 				_remove_selected_animation(cell)
 			_flash_deck_change(cell, delta > 0)
 		break
-	# 2026-11-12 (user): a basic Energy is not in the grid -- its +1 / -1 floats off (and flashes) the
-	# matching Energy icon in the sidebar instead.
 	var e_icon := _style_energy_icon(cid)
 	if e_icon != null:
 		_walk_delta_label_at(UIKit.transformed_rect(e_icon, Rect2(Vector2.ZERO, e_icon.size)), delta)

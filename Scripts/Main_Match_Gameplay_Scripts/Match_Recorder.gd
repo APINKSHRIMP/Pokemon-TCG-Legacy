@@ -1,14 +1,6 @@
 extends RefCounted
 const CpuWeights = preload("res://Scripts/Main_Match_Gameplay_Scripts/CPU_Weights.gd")
-## OLD ISSUE 375 — DEV MATCH RECORDER (real matches only, DebugMode only).
 ##
-## Writes user://match_logs/<date-time>_<opponent>.jsonl — one JSON object per line:
-##   {"t":"start",  ...match info}
-##   {"t":"turn",   "side": "player"|"cpu", "state": {full snapshot}, "shadow": {what the CPU would do in the player's seat}}
-##   {"t":"msg",    "text": in-game message, "turn": n, "cpu_turn": bool, "state": {snapshot after it}}
-##   {"t":"decision","kind": play_card|attack|retreat|power|end_turn, ..., "state": {...}, "shadow": {...}}   (player)
-##   {"t":"end",    "result": "win"|"loss"|"draw"}
-## The snapshot holds EVERYTHING (both hands, deck orders, Prizes) so a match can be analysed exactly afterwards.
 ## Read by Scripts/Autotest/cpu_match_analyse.py. Never touches the save files.
 
 var main

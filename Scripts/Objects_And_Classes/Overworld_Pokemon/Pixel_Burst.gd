@@ -1,25 +1,23 @@
 class_name PixelBurst
 extends Node2D
 
-## A handful of square pixels fired up and outwards from a ground point, pulled
-## back down by gravity, each vanishing as it falls back to (roughly) the height it
-## started from -- as if it hit the floor. The dirt puff when a Diglett pops out,
-## the sand for Sandygast, the splash for a surfacing Pokémon.
+## A handful of square pixels fired up and outwards from a ground point, pulled back
+## down by gravity, each vanishing as it falls back to (roughly) the height it
+## started from -- as if it hit the floor.
 ##
 ## Drawn with _draw() rather than CPUParticles2D: the look is a few crisp pixels,
 ## and "die when you land" is not something a particle system can express.
 
 # ---- tweakables -------------------------------------------------------------
 const GRAVITY := 260.0
-## Size of one pixel in world units. Sprites draw at 0.5 scale, so 1.0 here is two
-## art pixels -- about the grain of the sprite art itself.
+## Size of one pixel in world units.
 const PIXEL_SIZE := 1.0
 # -----------------------------------------------------------------------------
 
 var _particles: Array = []
 
 
-## `colours` is picked from at random per pixel. `speed` scales the launch.
+## `colours` is picked from at random per pixel.
 static func fire(parent: Node, global_pos: Vector2, colours: Array, count: int = 14,
 		speed: float = 1.0, width: float = 8.0, z: int = 1) -> PixelBurst:
 	var burst := PixelBurst.new()

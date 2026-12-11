@@ -12,15 +12,13 @@ extends Node
 #   2. DRIVER (player's turn, board idle): picks a random legal action — bench, evolve, attach, play a
 #      Trainer, use a Power, retreat, attack, end turn — and waits for the board to settle again.
 #
-# Random answers are the point: they reach combinations a real player never would. The CPU side is left
-# completely alone and plays with its normal AI.
+# Random answers are the point: they reach combinations a real player never would.
 
 var main: Node = null            # the Main_Match_Core_Gameplay_Script instance
 var runner: Node = null          # Autotest_Runner, for reporting
 var rng := RandomNumberGenerator.new()
 
-# The board must look idle for this many frames before the driver acts again. A match runs with
-# Engine.time_scale raised, so this is generous in game time while costing almost nothing.
+# The board must look idle for this many frames before the driver acts again.
 const SETTLE_FRAMES := 12
 # A prompt that has been answered this many times without closing is reported as unsatisfiable.
 const STUCK_ATTEMPTS := 40
@@ -53,7 +51,6 @@ func _process(_delta: float) -> void:
 	if _answer_cooldown > 0:
 		_answer_cooldown -= 1
 		return
-	# AUDIT 2026-11-17: --input=mix|mouse|keys|pad answers prompts with REAL input events.
 	if _real_enabled() and _real_prompt_kind() != "":
 		_async_busy = true
 		var handled: bool = await _real_answer()
@@ -84,14 +81,11 @@ func _process(_delta: float) -> void:
 
 ## Returns true if it pressed/clicked something this frame.
 func _answer_prompts() -> bool:
-	# 1. Message box — acknowledge it (this includes the game-over message).
+	# 1.
 	if main.msgbox_container.visible:
 		main.message_acknowledged.emit()
 		return true
-	# 2. AUDIT 2026-11-17: an option pick (yes / no, "how many", a condition...) in the action panel rows.
-	# 2026-11-21: answered BEFORE the coin check - Sabrina's ESP asks "re-flip this coin?" with the tails coin
-	# still on screen (a person can click the rows: the action panel sits above the coin overlay). The bot
-	# used to wait for the coin forever (221 SOFT-LOCKs in the overnight sim).
+	# 2.
 	if main.option_pick_active():
 		var labels: Array = main.option_pick_labels
 		if not _count_attempt("option:" + str(main.option_pick_caption) + str(labels)):
@@ -104,20 +98,20 @@ func _answer_prompts() -> bool:
 		_log("option '%s' on '%s'" % [labels[oi], str(main.option_pick_caption).left(60)])
 		main.special_attack_selected.emit(oi)
 		return true
-	# 2a. A coin is mid-flip — nothing to answer, just wait.
+	# 2a.
 	if main.coin_container.visible:
 		return false
-	# 2b. A copy attack (Metronome...) choosing from its rows in the action panel.
+	# 2b.
 	if main.copy_pick_active and not main.copy_pick_pool.is_empty():
 		var i: int = rng.randi() % main.copy_pick_pool.size()
 		_log("copy pick '" + str(main.copy_pick_pool[i].get("name", "")) + "'")
 		main.special_attack_selected.emit(i)
 		return true
-	# 3. A row of buttons (option prompts, attack copy menus, the Power menu).
+	# 3.
 	if main.attack_buttons_container.visible:
 		_check_input_blocked("button row")
 		return _answer_buttons()
-	# 4. The card selection screen.
+	# 4.
 	if main.card_selection_mode_enabled:
 		_check_input_blocked("selection screen")
 		return _answer_selection()
@@ -126,9 +120,7 @@ func _answer_prompts() -> bool:
 	return false
 
 
-## 2026-11-16: the bot answers by emitting signals, so a prompt a PERSON couldn't click was invisible to it (Dark
-## Bind's yes/no sat under the full-screen opponent_blocker that perform_attack raises). Any prompt waiting for an
-## answer while that blocker is up is reported - one report per prompt header per match.
+## Any prompt waiting for an answer while that blocker is up is reported - one report per prompt header per match.
 func _check_input_blocked(kind: String) -> void:
 	if runner == null or not main.opponent_blocker.visible:
 		return
@@ -278,7 +270,7 @@ func _answer_selection() -> bool:
 				_log("smart pick %s on '%s'" % [_name(pick), m.header_label.text])
 				return true
 
-	# Single pick. Sometimes back out, to exercise every cancel path.
+	# Single pick.
 	if m.cancel_button.visible and rng.randf() < 0.12 and not _smart():
 		_log("CANCEL on '" + m.header_label.text + "'")
 		m.cancel_button.pressed.emit()
@@ -346,10 +338,6 @@ func _board_idle() -> bool:
 		return false
 	if m.get("_anim_in_flight"):
 		return false
-	# 2026-11-21: a person can do nothing while a full-screen blocker is up (mouse is stopped by it, Board_Nav and
-	# Hand_Drag both refuse) - perform_attack raises opponent_blocker the moment an attack starts. The bot's driver
-	# used to act in the gap before the attack ended the turn: Teleport Blast was attacked with twice and a retreat
-	# opened under the blocker (INPUT BLOCKED "RETREAT - SELECT ENERGY TO DISCARD").
 	if m.opponent_blocker.visible or m.animation_blocker.visible:
 		return false
 	return m._player_can_act_now()
@@ -457,21 +445,20 @@ func _smart() -> bool:
 
 
 func _smart_step() -> void:
-	# OLD ISSUE 375 (smart bot v2, 2026-10-10): a sparring partner that plays like a sensible person, so the CPU's
-	# self-play tuning learns from a real opponent. Order: evolve, bench, Energy, Powers, Trainers (only when they help),
-	# retreat when it pays, then the best attack (a KO first, never a suicidal recoil).
+	# Order: evolve, bench, Energy, Powers, Trainers (only when they help), retreat when it pays, then the best attack (a
+	# KO first, never a suicidal recoil).
 	var m = main
 	if _actions_this_turn > MAX_ACTIONS_PER_TURN:
 		_end_turn()
 		return
 	var foe = m.opponent_active_pokemon
-	# 1. Evolve — the Active first (the answerer picks the target).
+	# 1.
 	for card in m.player_hand:
 		if m.get_card_action(card).get("action", "") == "EVOLVE" and not m.get_valid_evolution_targets(card, false).is_empty():
 			_log("SMART: evolve " + _name(card))
 			await _play_hand_card(card)
 			return
-	# 2. Bench up to four, Basics with an evolution in hand first.
+	# 2.
 	if m.player_bench.size() < mini(4, m.get_max_bench_size()):
 		var best_b = null
 		var best_bv := -INF
@@ -485,19 +472,19 @@ func _smart_step() -> void:
 			_log("SMART: bench " + _name(best_b))
 			await _play_hand_card(best_b)
 			return
-	# 3. One Energy, onto whatever it helps most.
+	# 3.
 	if not m.player_energy_played_this_turn:
 		for card in m.player_hand:
 			if m.get_card_action(card).get("action", "") == "ATTACH_ENERGY" and _energy_has_target(card):
 				_log("SMART: attach " + _name(card))
 				await _play_hand_card(card)
 				return
-	# 4. Pokémon Powers (Rain Dance, Damage Swap, Energy Trans...) — a few uses a turn.
+	# 4.
 	if _powers_this_turn < 3 and _has_power_option():
 		_log("SMART: power menu")
 		await _use_power()
 		return
-	# 5. Trainers that help right now (up to six a turn).
+	# 5.
 	if _smart_trainers < 6:
 		for card in m.player_hand:
 			if m.get_card_action(card).get("action", "") == "PLAY_TRAINER" and m.trainer_effects.validate_trainer_can_be_played(card, false) == "" \
@@ -506,7 +493,7 @@ func _smart_step() -> void:
 				_log("SMART: trainer " + _name(card))
 				await _play_hand_card(card)
 				return
-	# 6. Retreat when it pays: the Active can't attack (or is about to be KO'd) and a Benched Pokémon does better.
+	# 6.
 	var attacks := _usable_attacks()
 	var me = m.player_active_pokemon
 	if me != null and not _retreated_this_turn and not m.player_bench.is_empty() and bool(m.can_retreat(false).get("can_retreat", false)):
@@ -523,7 +510,7 @@ func _smart_step() -> void:
 			_log("SMART: retreat (better: " + _name(best_bp) + ")")
 			_retreat()
 			return
-	# 7. The best attack.
+	# 7.
 	if not attacks.is_empty():
 		var all_attacks: Array = m.get_attacks_for_card(me)
 		var best_i: int = attacks[0]
@@ -857,10 +844,9 @@ func _has_power_option() -> bool:
 	return m.current_stadium_card != null and _powers_this_turn < 2
 
 
-# ───────────────────────────── --bot=cpu (2026-11-21): CPU vs CPU ─────────────────────────────
+# ───────────────────────────── --bot=cpu : CPU vs CPU ─────────────────────────────
 # The player's side is played by a second CPU_AI ("MirrorCPU"): each step it names the next action with the real CPU
-# decision functions (CPU_AI.mirror_next_action) and this bot carries it out through the normal controls. Pokémon
-# Powers still go through the smart bot's power menu (the CPU's power phase acts by itself and has no dry run).
+# decision functions (CPU_AI.mirror_next_action) and this bot carries it out through the normal controls.
 var _mirror_ai = null
 var _cpu_tried := {}
 var _cpu_trainers := 0
@@ -934,7 +920,6 @@ func _play_hand_card(card) -> void:
 
 func _use_power() -> void:
 	_powers_this_turn += 1
-	# AUDIT 2026-11-17: in real-input mode, press an actual Power / Stadium row or Bench Power button.
 	if _real_enabled():
 		var live: Array = _live_power_buttons()
 		if not live.is_empty():
@@ -957,7 +942,6 @@ func _retreat() -> void:
 
 
 func _attack(i: int) -> void:
-	# AUDIT 2026-11-17: in real-input mode the attack row itself is pressed (mouse / keys / pad).
 	if _real_enabled():
 		var attacks: Array = main.get_attacks_for_card(main.player_active_pokemon)
 		var want: String = String(attacks[i].get("name", "")) if i < attacks.size() else ""
@@ -994,18 +978,13 @@ func _log(s: String) -> void:
 		runner.bot_log(s)
 
 
-# ═════════════════════════ AUDIT 2026-11-17: REAL INPUT ═════════════════════════
-# With --input=mix|mouse|keys|pad the bot answers option rows (yes / no, "how many", copy picks...), card selection
-# screens, messages, attack rows and Power buttons by sending REAL input events through Input.parse_input_event -
-# a mouse click on the control's screen position, or the board cursor walked there with arrows / D-pad and accept
-# pressed. When the input does nothing the bot says so (INPUT IGNORED, NAV UNREACHABLE) and answers by signal so the
-# match goes on. On a FORCED prompt it first tries to get out of it (Backspace, Escape, pad B, right click, a click
-# off the prompt) and reports FORCED PROMPT SKIPPED if any of those closed it.
+# When the input does nothing the bot says so (INPUT IGNORED, NAV UNREACHABLE) and answers by signal so the match
+# goes on.
 
 const REAL_MODES := ["mouse", "keys", "pad"]
-## TWEAKABLE. Chance a forced prompt is probed with "get me out" inputs before it is answered.
+## Chance a forced prompt is probed with "get me out" inputs before it is answered.
 const SKIP_PROBE_CHANCE := 0.35
-## TWEAKABLE. Share of plain messages acknowledged by real input (the rest by signal - there are thousands).
+## Share of plain messages acknowledged by real input (the rest by signal - there are thousands).
 const REAL_MESSAGE_CHANCE := 0.15
 
 var _async_busy := false
@@ -1014,8 +993,6 @@ var _mode := "signal"
 var input_stats := {"answers": 0, "ignored": 0, "unreachable": 0, "skipped": 0, "probes": 0}
 
 
-## The cursor (Board_Nav) listens while ANY real key / pad driving is going on - the driver and the answerer can
-## both be mid-press, so a count, not a flag (one finishing used to switch the cursor off under the other).
 var _real_users := 0
 
 func _real_hold(on: bool) -> void:
@@ -1245,7 +1222,7 @@ func _real_selection() -> bool:
 	return false
 
 
-## Clicks / walks to a selection card. `toggle`: a pick-several screen (keys press accept on it).
+## Clicks / walks to a selection card.
 func _real_click_card(card, toggle: bool, header: String) -> void:
 	if OS.has_environment("AUTOTEST_NAV_TRACE"): print("REALTRACE click ", _name(card), " toggle=", toggle)
 	var before := _sel_state()
@@ -1262,15 +1239,14 @@ func _real_click_card(card, toggle: bool, header: String) -> void:
 		if not await _nav_to(card, "card %s on '%s'" % [_name(card), header.left(50)]):
 			_click(card)
 			return
-		# Single-pick screens select on move (Board_Nav); pick-several screens toggle on accept. A cursor that
-		# arrives already ON the card (no move) has not picked it - a player presses A there, which picks it.
+		# Single-pick screens select on move (Board_Nav); pick-several screens toggle on accept.
 		if toggle or _sel_state() == before:
 			await _send_accept()
 	for _i in 4:
 		await get_tree().process_frame
 	if _sel_state() != before:
 		return
-	# Nothing happened. Does a plain (signal) click do anything? If so the real input was lost.
+	# Nothing happened.
 	_click(card)
 	if _sel_state() != before:
 		_ignored("%s on card %s in '%s'" % ["click" if _mode == "mouse" else _mode + " select", _name(card), header.left(60)], "card" + _mode + header.left(30))
@@ -1352,13 +1328,12 @@ func _nav() -> Node:
 	return main.board_nav
 
 
-## Walks the cursor onto `key` (a card object or a node). False = it can't get there (reported).
+## Walks the cursor onto `key` (a card object or a node).
 func _nav_to(key, what: String) -> bool:
 	var bn := _nav()
 	if bn == null:
 		return false
 	# The cursor stands down for a moment after animations; wait for it.
-	# Real milliseconds, not frames: the settle windows are real-time and headless frames are very fast.
 	var t0 := Time.get_ticks_msec()
 	if OS.has_environment("AUTOTEST_NAV_TRACE"): print("REALTRACE nav_to ", what.left(40), " active=", bn._active(), " reason=", _nav_block_reason())
 	while not bn._active():
@@ -1605,8 +1580,7 @@ func _btn_text(b: BaseButton) -> String:
 	return str((b as Button).text) if b is Button else str(b.name)
 
 
-## AUDIT 2026-11-17 (dev): AUTOTEST_OPTION_SNAP=1 on a WINDOWED run saves the screen while an option pick is up,
-## to check the rows' layout by eye. Up to 6 per run.
+## Up to 6 per run.
 var _option_snaps := 0
 func _snap_option(caption: String) -> void:
 	if not OS.has_environment("AUTOTEST_OPTION_SNAP") or _option_snaps >= 6 or DisplayServer.get_name() == "headless":

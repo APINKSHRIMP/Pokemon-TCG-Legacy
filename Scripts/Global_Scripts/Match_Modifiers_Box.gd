@@ -4,11 +4,9 @@ extends PanelContainer
 # MATCH MODIFIERS BOX -- the rules of a match, before saying yes to it
 # ============================================================
 # Sits just above the Yes/No message box, against its right edge, laid out like the phone
-# map's legend. A child of the message box, so it goes when the box goes.
-# MapManager builds one per challenge (_show_modifiers_box).
+# map's legend.
 # ============================================================
 
-# TWEAKABLE
 const MIN_WIDTH := 620.0
 const PAD := 22
 const ROW_GAP := 8

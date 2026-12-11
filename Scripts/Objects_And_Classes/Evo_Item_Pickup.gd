@@ -3,13 +3,8 @@ extends CharacterBody2D
 # A CharacterBody2D that never moves, like PokemonBedSpot: the player's InteractionArea
 # never reports a StaticBody2D, and the collision exceptions stop it blocking the player.
 
-## AN EVOLUTION ITEM LYING ON THE GROUND (2026-12-01). One per entry in
-## NPC_and_Opponent_Data/Pokemon/Evo_Item_Pickups.json for this map, built by
-## spawn_for_map() from MapManager.initialise(). It bobs gently over a little shadow and
-## twinkles now and then so it reads as "something to pick up". Space while standing at
-## it (Player_Object_Script, group TALK_GROUP) hands it over through
-## MapManager.give_evo_item() -- the 3D spinning reveal -- and sets the story flag
-## EvoItems.FOUND_FLAG_PREFIX + id, so it never comes back.
+## One per entry in NPC_and_Opponent_Data/Pokemon/Evo_Item_Pickups.json for this map,
+## built by spawn_for_map() from MapManager.initialise().
 
 const GROUP := "evo_item_pickups"
 ## The group the player's InteractionArea treats as talkable (Player INTERACT_GROUPS).
@@ -32,7 +27,6 @@ const TWINKLE_SIZE := 3.0
 
 var pickup_id: String = ""
 var item_id: String = ""
-## FOOD (2026-12-01): set instead of item_id for a food lying on the ground ("food" in the json).
 var food_name: String = ""
 var count: int = 1
 
@@ -163,7 +157,7 @@ func _draw() -> void:
 		draw_line(_twinkle_at - Vector2(0, r), _twinkle_at + Vector2(0, r), c, 1.0)
 
 
-## Is this something Space can talk to right now? (Player_Object_Script asks.)
+## Is this something Space can talk to right now?
 func is_talkable() -> bool:
 	return not _taken
 

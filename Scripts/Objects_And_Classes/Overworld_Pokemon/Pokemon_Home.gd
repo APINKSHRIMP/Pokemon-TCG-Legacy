@@ -1,11 +1,9 @@
 class_name PokemonHome
 extends RefCounted
 
-## POKÉMON AT HOME (2026-11-24).
 ##
 ## The roster: one ACTIVE follower (GameState.get_follower) plus the INACTIVE ones living in
 ## the house (GameState.get_home_pokemon, oldest first).
-## BEDS DECIDE WHO CAN LIVE AT HOME (user 2026-11-26):
 ##   * A Pokémon can only go home (SEND HOME outside, STAY HOME inside, or being swapped out /
 ##     replaced by a new recruit) if it has been in your house before (flag "visited_home",
 ##     set when it walks in with you - has_visited_home) AND a bed is free for it
@@ -22,21 +20,12 @@ extends RefCounted
 ##     Changing your active follower's bed never warns (bedtime does).
 ##
 ## Beds: the bedroom has home_slots spaces (PokemonBedSpot, positions in Pokemon_Beds.json
-## "bedroom_spots"). Each Pokémon sleeps in one KIND of bed (PokemonPrefs, the CSV). Who gets
-## which bed is WORKED OUT, never saved: inactive Pokémon in order, then the follower, each
-## takes the first free space holding its kind of bed.
+## "bedroom_spots").
 ##
-## Where they are (SLEEP, user 2026-11-25): during ITS sleep slot (the CSV's Sleeps column,
-## PokemonCare.is_sleep_time) a Pokémon with a bed sleeps on it in the bedroom (one with no bed
-## dozes downstairs); the rest of the time it wanders downstairs - so a night Pokémon wanders
-## downstairs all night and sleeps through the day. A Pokémon whose bed is a water tank is
-## always in its tank.
+## A Pokémon whose bed is a water tank is always in its tank.
 ##
 ## Save: GameState home_pokemon / bed_slots / spare_beds (see Game_State_Script.gd).
 ##
-## IDs (2026-11-24): you can own as many of one species as you like, so everything here (the
-## follower, the home list, the flags, the bed assignment) is keyed by each Pokémon's ID - the
-## species key for the first one ("019_Rattata"), then "019_Rattata#2", "019_Rattata#3"...
 ## (new_id). species_of(id) gives the species back for art, cries, the CSV and the Field Guide;
 ## id_of(node) is the ID of a follower / home Pokémon on the map.
 
@@ -119,7 +108,7 @@ static func _norm(text: String) -> String:
 
 
 ## The bed's key as Pokemon_Beds.json spells it, from its name or sprite file name typed
-## any old way ("hay bale", "Haybale", "Lily_Pad_Big"). "" when there is no such bed.
+## any old way ("hay bale", "Haybale", "Lily_Pad_Big").
 static func canonical_bed(written: String) -> String:
 	var wanted := _norm(written)
 	if wanted == "":
@@ -127,7 +116,6 @@ static func canonical_bed(written: String) -> String:
 	for bed_name in bed_names():
 		if _norm(str(bed_name)) == wanted or _norm(str(bed_info(str(bed_name)).get("sprite", ""))) == wanted:
 			return str(bed_name)
-	# "haybale" vs "hay bale"; and "Hay Bale" for "Hay Bale Pokemon Bed" (2026-12-01 rename)
 	wanted = wanted.replace(" ", "").replace("é", "e").trim_suffix("pokemonbed")
 	for bed_name in bed_names():
 		if _norm(str(bed_name)).replace(" ", "").replace("é", "e").trim_suffix("pokemonbed") == wanted:
@@ -137,10 +125,6 @@ static func canonical_bed(written: String) -> String:
 
 static func is_water_bed(bed_name: String) -> bool:
 	return bool(bed_info(bed_name).get("water", false))
-
-
-static func bed_description(bed_name: String) -> String:
-	return str(bed_info(bed_name).get("description", ""))
 
 
 ## The bed's art: {"texture": Texture2D or null, "frames": int, "fps": float, "size": Vector2
@@ -155,7 +139,6 @@ static func bed_art(bed_name: String) -> Dictionary:
 	var size := PLACEHOLDER_SIZE
 	if tex != null:
 		size = Vector2(floorf(tex.get_width() / float(frames)), tex.get_height())
-	# TANKS (2026-12-01): "front" = the glass pane, drawn over whoever is in it (PokemonBedSpot).
 	var front: Texture2D = null
 	var front_top := 0.0
 	if str(info.get("front", "")) != "":
@@ -295,15 +278,6 @@ static func bed_of(species_key: String) -> int:
 	return int(assignment().get(species_key, -1))
 
 
-## Who sleeps in slot `index`, "" for nobody.
-static func sleeper_in(index: int) -> String:
-	var a := assignment()
-	for species_key in a:
-		if int(a[species_key]) == index:
-			return str(species_key)
-	return ""
-
-
 ## INACTIVE Pokémon that have a bed now but would have none if slot `index` held `new_bed`.
 static func homeless_after_change(index: int, new_bed: String) -> Array:
 	var before := assignment()
@@ -336,7 +310,7 @@ static func change_bed(index: int, new_bed: String, use_spares: bool) -> void:
 
 
 ## The order Space cycles a slot through: debug = every bed; else the slot's bed and every
-## spare one. "" (empty) comes last.
+## spare one.
 static func bed_cycle(index: int, debug: bool) -> Array:
 	var out: Array = []
 	if debug:
@@ -360,13 +334,9 @@ static func add_bed(bed_name: String) -> void:
 
 # ---- names -------------------------------------------------------------------------
 
-## TWEAKABLE: the longest nickname the rename keyboard allows.
 const NICKNAME_MAX := 12
 
-## What YOUR Pokémon is called: its nickname, else its species name. Every message about
-## your follower or a Pokémon at home goes through here, so a rename shows up everywhere.
-## A wild Pokémon of the same species is still called by its species name - that comes
-## from OverworldPokemonData.display_name, not this.
+## What YOUR Pokémon is called: its nickname, else its species name.
 static func name_of(species_key: String) -> String:
 	var nick := GameState.get_pokemon_nickname(species_key)
 	return nick if nick != "" else OverworldPokemonData.display_name(species_key)
@@ -379,7 +349,7 @@ static func clean_nickname(typed: String) -> String:
 	return out.substr(0, NICKNAME_MAX)
 
 
-## Is YOUR Pokémon shiny? (The "shiny" flag, set when it joins you. No shinies yet.)
+## Is YOUR Pokémon shiny?
 static func is_shiny(species_key: String) -> bool:
 	return bool(GameState.get_pokemon_flags(species_key).get("shiny", false))
 
@@ -392,8 +362,7 @@ static func portrait_path(species_key: String) -> String:
 # ---- the roster -------------------------------------------------------------------
 
 ## A NEW Pokémon joins you (befriended / caught): it gets its own ID - even if you already
-## have one of its species - and its flag block, and becomes the follower. Returns the old
-## follower's ID, "" if none.
+## have one of its species - and its flag block, and becomes the follower.
 static func recruit(species_key: String, shiny: bool = false) -> String:
 	var id := new_id(species_key)
 	_ensure_flags(id, shiny)
@@ -401,8 +370,7 @@ static func recruit(species_key: String, shiny: bool = false) -> String:
 
 
 ## Makes the Pokémon `species_key` (an ID - one already yours, or one recruit() just made) the
-## follower. The old follower goes home (inactive). Returns the old follower's ID, "" if none
-## or the same one.
+## follower.
 static func make_follower(species_key: String) -> String:
 	var old := GameState.get_follower()
 	# AFFECTION: everyone is paid their hours so far (following and home hours earn different
@@ -414,8 +382,6 @@ static func make_follower(species_key: String) -> String:
 	home.erase(species_key)
 	var old_goes_home := false
 	if old != "" and old != species_key and old not in home:
-		# BEDS (user 2026-11-26): the old follower only goes home if it knows the way and a
-		# bed is free for it - otherwise it goes back to the wild (the caller warned first).
 		var home_after := home.duplicate()
 		home_after.append(old)
 		old_goes_home = can_live_at_home(old, home_after, species_key)
@@ -439,13 +405,10 @@ static func make_follower(species_key: String) -> String:
 	return old if old != species_key else ""
 
 
-## A Pokémon joining you gets its flag block: species, shiny, nickname, counts. One already
-## yours (swapping in from home) keeps what it has.
+## A Pokémon joining you gets its flag block: species, shiny, nickname, counts.
 static func _ensure_flags(species_key: String, shiny: bool) -> void:
 	if species_key == "" or not GameState.get_pokemon_flags(species_key).is_empty():
 		return
-	# The pet timer starts the moment it joins (user 2026-11-25: at level 0 that is 5 hours
-	# before a pet can work), and its belly starts full.
 	var now := PokemonAffection.now_hours()
 	GameState.set_pokemon_flags(species_key, {
 		"species": species_of(species_key), "shiny": shiny, "name": "", "pets": 0, "meals": 0,
@@ -456,8 +419,7 @@ static func _ensure_flags(species_key: String, shiny: bool) -> void:
 
 ## EVOLUTION: your Pokémon `old` (an ID) becomes the species `into` everywhere - follower,
 ## home list (same place in it), flags (nickname, shiny, affection and counts carry over) -
-## under a new ID for its new species, and the new species goes in the Field Guide. Returns
-## the new ID (`old` if nothing changed).
+## under a new ID for its new species, and the new species goes in the Field Guide.
 static func evolve(old: String, into: String) -> String:
 	if old == "" or into == "" or species_of(old) == into:
 		return old
@@ -484,7 +446,7 @@ static func evolve(old: String, into: String) -> String:
 
 
 ## SPARES (PokemonEvolution.grant_spares - Shedinja): a new Pokémon of `species_key` joins you
-## straight into the house. If you're in the house it goes on the OTHER floor. Returns its ID.
+## straight into the house.
 static func add_spare(species_key: String) -> String:
 	var id := new_id(species_key)
 	_ensure_flags(id, false)
@@ -529,7 +491,6 @@ static func release(species_key: String) -> void:
 	GameState.clear_pokemon_flags(species_key)
 
 
-## GROUP EVOLUTION (user 2026-12-01: Diglett x3 -> Dugtrio, Beldum x2 -> Metang...): the
 ## `partners` merge into `keeper` (the one you spoke to) just before it evolves, and leave.
 ##   * Nickname: the keeper's own if it has one. Else the one partner nickname if only one
 ##     partner has a name; if several do, the one on the partner with the most affection
@@ -561,15 +522,11 @@ static func merge_group(keeper: String, partners: Array) -> void:
 		release(str(p))
 
 
-## TWEAKABLE (user 2026-11-26, was 7): from this affection level a Pokémon can sleep on your
-## own bed, at its foot, so it needs no bed space - ONE Pokémon at a time (player_bed_holder).
 ## Level 6 to the top of 7 is 200 points, so it has 100 points of slack before it drops back.
 const PLAYER_BED_LEVEL := 6
 
 
-## Who sleeps on YOUR bed (the foot of it): your follower if it is PLAYER_BED_LEVEL+, else the
-## first one living at home that is (user 2026-11-26: home ones count too). "" for nobody.
-## `home` / `follower` = a what-if roster (null = as it is now).
+## "" for nobody.
 static func player_bed_holder(home: Variant = null, follower: Variant = null) -> String:
 	var active := str(follower) if follower != null else GameState.get_follower()
 	if active != "" and PokemonAffection.level(active) >= PLAYER_BED_LEVEL:
@@ -585,8 +542,7 @@ static func sleeps_on_player_bed(species_key: String, home: Variant = null, foll
 	return species_key != "" and species_key == player_bed_holder(home, follower)
 
 
-## Has it been inside your house (so it knows the way home)? Set when it walks in with you
-## (note_in_house); anyone already living there has, of course.
+## Has it been inside your house (so it knows the way home)?
 static func has_visited_home(species_key: String) -> bool:
 	return species_key in home_pokemon() \
 			or bool(GameState.get_pokemon_flags(species_key).get("visited_home", false))
@@ -600,7 +556,7 @@ static func note_in_house(species_key: String) -> void:
 
 
 ## Would `species_key` have somewhere to sleep with `home` living at home and `follower`
-## following? (A bed space, or your bed.) Its having visited is NOT checked here.
+## following?
 static func has_bed_in(species_key: String, home: Array, follower: String) -> bool:
 	return sleeps_on_player_bed(species_key, home, follower) \
 			or assignment(null, home, follower).has(species_key)
@@ -612,7 +568,7 @@ static func can_live_at_home(species_key: String, home: Array, follower: String)
 
 
 ## Why your follower can't go home right now ("" = it can): "lost" (never been to your
-## house) or "no_bed". `new_follower` = who would be following instead ("" = nobody).
+## house) or "no_bed".
 static func cant_go_home_reason(new_follower: String = "") -> String:
 	var follower := GameState.get_follower()
 	if follower == "":
@@ -626,7 +582,6 @@ static func cant_go_home_reason(new_follower: String = "") -> String:
 	return "" if has_bed_in(follower, home, new_follower) else "no_bed"
 
 
-## TWEAKABLE: the lines for a Pokémon that can't go home (%s = its name).
 const LOST_LINE := "You can't send %s home -- it doesn't know where you live! Take it to your house first."
 const NO_BED_LINE := "%s has no bed in your room, so it won't stick around at home."
 ## When a new partner would replace a follower that can't go home (%s = its name).
@@ -704,25 +659,19 @@ static func names_text(species_list: Array) -> String:
 
 # ---- putting them on the map --------------------------------------------------------
 #
-# THE HOUSE LAYOUT (user 2026-11-26): each time you walk in from outside (or load a save in
-# the house, or wake up to a new day) every home Pokémon that's up and about is given a
-# RANDOM floor (downstairs or upstairs) and a random free spot on it - so they're never lined
-# up by the door. Going up and down the stairs keeps the layout: each floor shows the ones on
-# it, where they had wandered to (the watch notes their positions every POLL_TIME).
+# Going up and down the stairs keeps the layout: each floor shows the ones on it, where they
+# had wandered to (the watch notes their positions every POLL_TIME).
 
 ## "down" / "up".
 const FLOOR_DOWN := "down"
 const FLOOR_UP := "up"
-## TWEAKABLE: chance (0-1) a Pokémon is put UPSTAIRS on a fresh entry.
 const UPSTAIRS_CHANCE := 0.5
-## TWEAKABLE: a random spot is at least this far (world px) from the player and from each other.
 const SPAWN_CLEAR_OF_PLAYER := 28.0
 const SPAWN_CLEAR_OF_OTHERS := 22.0
-## TWEAKABLE: the box (world px, around its feet) that must be clear of furniture and walls.
 const SPAWN_BODY := Vector2(14, 10)
 
 ## ID -> {"floor": FLOOR_*, "pos": Vector2 or null (null = pick a spot when that floor loads),
-## "near_player": bool}. Lives only while you're in the house.
+## "near_player": bool}.
 static var _layout: Dictionary = {}
 ## The date the layout was made (a new day = a new layout).
 static var _layout_date: int = -1
@@ -758,8 +707,6 @@ static func place_here(species_key: String) -> void:
 			if id_of(node) == species_key:
 				at = (node as Node2D).global_position
 	_layout[species_key] = {"floor": here, "pos": at, "near_player": at == null}
-	# SAME ROOM (user 2026-12-01): others of its species already in the layout come to this
-	# floor too, so a species is never split between upstairs and downstairs.
 	var sp := species_of(species_key)
 	for other in _layout.keys():
 		if str(other) != species_key and species_of(str(other)) == sp and str(_layout[other]["floor"]) != here:
@@ -803,7 +750,6 @@ static func refresh_house(map_root: Node, scene_path: String = "") -> void:
 			spots[(spot as PokemonBedSpot).slot] = spot
 			(spot as PokemonBedSpot).refresh()
 	var taken: Array = []   # spots handed out this refresh
-	# SAME ROOM (user 2026-12-01): the floor each species is on (one floor per species).
 	var species_floor := {}
 	for placed in _layout:
 		species_floor[species_of(str(placed))] = str(_layout[placed]["floor"])
@@ -857,8 +803,6 @@ static func refresh_house(map_root: Node, scene_path: String = "") -> void:
 	_layout_fresh = false
 
 
-## TWEAKABLE: how far (world px) from the player toward the room's middle a Pokémon you've
-## just left at home appears (when it has no follower spot to start from).
 const WANDER_START_STEP := 48.0
 
 
@@ -898,7 +842,6 @@ static func _near_player(map_root: Node, n: int) -> Vector2:
 
 ## A random free spot on this floor (global): a floor tile whose SPAWN_BODY box hits no wall
 ## or furniture (StaticBody2D shapes) or bed space, clear of the player and of `taken`.
-## Placed "home_pokemon_spot" markers, if the map has any, are picked from instead.
 static func _random_spot(map_root: Node, taken: Array) -> Vector2:
 	var tree := map_root.get_tree()
 	var markers: Array = []
@@ -938,7 +881,7 @@ static func _random_spot(map_root: Node, taken: Array) -> Vector2:
 
 
 ## Global rects of everything a Pokémon can't stand in: StaticBody2D shapes (walls,
-## furniture) and the bedroom's bed spaces. Shapes are taken as their bounding boxes.
+## furniture) and the bedroom's bed spaces.
 static func _blocker_rects(map_root: Node) -> Array:
 	var out: Array = []
 	for node in map_root.find_children("*", "CollisionShape2D", true, false):
@@ -965,7 +908,7 @@ static func _queued(node: Node) -> bool:
 
 
 ## Bedtime: the follower walks onto its bed and lies down (the bedroom's _do_sleep, while the
-## lights go out). Nothing happens if it has no bed or no follower is on the map.
+## lights go out).
 static func tuck_in_follower(map_root: Node, walk_time: float) -> void:
 	if map_root == null:
 		return

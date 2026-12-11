@@ -13,7 +13,7 @@ extends SceneTree
 # e.g.  -- res://Scenes/Main_Menu_Scenes/Options_Scene.tscn options
 #
 # NOT --headless: there is no rendering without a window, so the capture comes
-# back blank. It opens, waits for the screen to settle, grabs a frame and quits.
+# back blank.
 #
 # It also prints the rect of every direct child of the scene root, because a
 # screenshot cannot tell you that a container has silently collapsed to zero
@@ -60,9 +60,6 @@ func _run() -> void:
 	# Optional third arg: a no-argument method to call on the scene root before
 	# capturing, so a screen can be photographed in a state that normally needs a
 	# click to reach (an owned-only filter toggled off, a tab switched).
-	# A coroutine returns a signal here rather than completing, and there is no
-	# clean way to await an unknown one — so the wait is a flat hold long enough
-	# for a grid rebuild to finish.
 	if args.size() > 2 and screen.has_method(args[2]):
 		# A fourth arg is passed to the method as an int, for the handlers that
 		# take one (e.g. a sell band index).

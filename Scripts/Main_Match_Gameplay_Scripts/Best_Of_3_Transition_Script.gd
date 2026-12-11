@@ -3,24 +3,19 @@ extends Control
 # ============================================================
 # BEST-OF-THREE ROUND TRACKER
 # ============================================================
-# Shown after every round of a best-of-three match. Same frame, sprites, names
-# and decks as the intro, with three round slots where the VS wheel goes and a
-# ROUND title where the win/loss stats row goes.
+# Shown after every round of a best-of-three match.
 #
 # The flow logic is untouched: this screen appears after each round, and after
 # three rounds - or after two wins or two losses - it hands off to the normal
 # outro instead of back to the match.
 #
 # -- WHY NOBODY IS GREYED OUT HERE ----------------------------
-# Desaturation is how the FINAL win/loss screen says "this is settled". Using it
-# between rounds would tell the player the match is over when it is not, so
-# BattleFrame.desaturate() is deliberately never called from this file.
+# Desaturation is how the FINAL win/loss screen says "this is settled".
 # ============================================================
 
 const BATTLE_SPRITE_DIR := "res://Image_Assets/Character_Sprites/In_Battle_Sprites/"
 const DISC_SHADER := "res://Scripts/Shaders/UI_Round_Disc.gdshader"
 
-# -- TWEAKABLE ------------------------------------------------
 const SLOT_D          : float = 180.0
 const SLOT_GAP        : float = 46.0
 const SLOT_RING_W     : float = 6.5
@@ -33,9 +28,7 @@ const TITLE_FONT      : int   = 60
 const TITLE_TRACK_EM  : float = 0.15
 const TITLE_SHADOW_PX : int   = 4
 # The design asks for a soft 50px bloom behind the title as well as the offset
-# shadow. Godot has no per-label blur, so this is a wide low-alpha OUTLINE in the
-# same colour - the closest single-node stand-in, and it is what stops the title
-# reading as flat type dropped on the band.
+# shadow.
 const TITLE_GLOW_PX   : int   = 8
 const TITLE_GLOW_ALPHA: float = 0.45
 
@@ -51,11 +44,9 @@ const FLIP_FROM_SCALE : float = 0.72
 const SLOTS_DELAY     : float = 0.30
 const SLOTS_TIME      : float = 0.50
 const HOLD_AFTER      : float = 1.4
-## ISSUE #289: 0.5 -> 1.0. "Double the fade in time for all scene transitions."
-## The same doubling is applied on the match board, the intro, the outro and the
-## best-of-three tracker, so every boundary in a match moves at one pace. It is
-## still multiplied by the Animation speed preset via transition_time(), and
-## reduce motion still collapses it to zero. TWEAKABLE.
+## "Double the fade in time for all scene transitions." The same doubling is
+## applied on the match board, the intro, the outro and the best-of-three
+## tracker, so every boundary in a match moves at one pace.
 const FADE_TIME       : float = 1.0
 
 var opponent_data: Dictionary = {}
@@ -81,9 +72,7 @@ func _ready() -> void:
 	_load_data()
 	SoundManagerScript.stop_bgm()
 
-	# Options "Play Match Intro / Outro Animation?" = skip. The round-counter ceremony is
-	# the same family as the intro and outro, so it is bypassed outright - no jingle, no
-	# fade, no flip. The round result is already recorded in GameState.
+	# Options "Play Match Intro / Outro Animation?" = skip.
 	if GameState.is_transition_skipped():
 		_do_transition()
 		return
@@ -92,9 +81,7 @@ func _ready() -> void:
 
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_battle_start)
 
-	# The fade and the entrance run TOGETHER - see the same note in the intro. The
-	# elements are already parked at their start offsets, so the fade reveals motion
-	# that is under way rather than a still picture that then jumps.
+	# The fade and the entrance run TOGETHER - see the same note in the intro.
 	var fade_in := create_tween()
 	fade_in.tween_property(self, "modulate:a", 1.0, GameState.transition_time(FADE_TIME))
 	fade_in.tween_callback(func() -> void: _click_enabled = true)
@@ -106,7 +93,6 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	# Space / Enter / Escape advance the between-games screen, the same as a click.
-	# Escape used to call get_tree().quit() - mid-series, that lost the whole match.
 	if UIInput.is_advance(event) and _click_enabled and not _transitioning:
 		get_viewport().set_input_as_handled()
 		_do_transition()
@@ -163,9 +149,7 @@ func _build_title(current_round: int, result: String) -> void:
 	frame.top_slot.add_child(title)
 
 
-# All three rings are drawn from round one. The empty ones hold their place, so
-# the row never reflows and the player can see how many rounds are left without
-# counting them.
+# All three rings are drawn from round one.
 func _build_slots(round_results: Array) -> void:
 	var row_w := SLOT_D * 3.0 + SLOT_GAP * 2.0
 	var left := BattleFrame.col_badge_x() - row_w * 0.5
@@ -246,12 +230,7 @@ func _build_filled_slot(holder: Control, result: String, spinning: bool) -> void
 			SLOT_RING_W, SLOT_RING_INSET))
 
 
-# The coin flip. A 2D node cannot rotate about Y, so the turn is done the way a
-# spinning card is done everywhere else in this game: scale.x follows the cosine
-# of the rotation, passing through zero at each quarter turn, while the overall
-# size grows from FLIP_FROM_SCALE to 1. Driven by a single method tween so the
-# easing applies to the ROTATION rather than to each half-turn separately - which
-# is what makes it slow to a dead stop rather than stuttering to one.
+# The coin flip.
 func _flip_in(holder: Control) -> void:
 	var dur: float = GameState.transition_time(FLIP_TIME)
 	var delay: float = GameState.transition_time(FLIP_DELAY)
@@ -276,8 +255,7 @@ func _sprite_for(data: Dictionary) -> Texture2D:
 	var key := str(data.get("sprite", ""))
 	if key == "":
 		return null
-	# EXPORT 2026-11-24: the PCK is case-sensitive and the portraits are capitalised on disk
-	# ("VeteranM.png"), so the old key.to_lower() path missed in an export. Resolve the real case.
+	# Resolve the real case.
 	var path := AssetLookup.resolve(BATTLE_SPRITE_DIR, key, ".png")
 	if path == "" or not ResourceLoader.exists(path):
 		return null
@@ -289,7 +267,7 @@ func _sprite_for(data: Dictionary) -> Texture2D:
 # ============================================================
 
 func _load_data() -> void:
-	# GameDataManager is already populated by Match_Start_Intro (including the
+	# GameDataManager is already populated by MatchTransition (including the
 	# All_NPC_Constant_Data merge), so reuse it rather than re-loading.
 	opponent_data = GameDataManager.opponent_data
 	player_data   = GameDataManager.player_data
@@ -306,8 +284,4 @@ func _do_transition() -> void:
 		GameState.clear_match_series()
 		SceneCache.change_scene("res://Scenes/Main_Match_Gameplay_Scenes/Match_End_Outro_Scene.tscn")
 	else:
-		# OLD: straight back into the match with the hand already showing.
-		# SceneCache.change_scene("res://Scenes/Main_Match_Gameplay_Scenes/Main_Match_Core_GamePlay_Scene.tscn")
-		# The second half of the match intro instead: the two decks fly in, shuffle,
-		# and the new opening hand is dealt (MatchTransition.start_decks).
 		MatchTransition.start_decks()

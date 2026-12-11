@@ -33,8 +33,7 @@ var has_destiny_bond: bool = false
 # Attack disable tracking: { "attack_name": "entire_game" | "while_in_play" | "end_of_turn" }
 var disabled_attacks: Dictionary = {}
 
-# Damage threshold shield (Onix Harden / Mr. Mime Invisible Wall)
-# If > 0, damage AT OR BELOW this value is prevented entirely
+# Damage threshold shield (Onix Harden / Mr.
 var shielded_damage_threshold: int = 0
 
 # Porygon Conversion temporary type overrides (reset when leaving play)
@@ -58,8 +57,7 @@ var is_electrode_energy: bool = false
 var electrode_energy_type: String = "" # The chosen energy type for Buzzap
 
 # EX11 Holon's Pokémon (Magnemite/Voltorb/Electrode/Magneton): these Pokémon cards may be attached
-# from hand as a Special Energy card. When attached_as_energy is true the card lives in a Pokémon's
-# attached_energies and provides pokemon_energy_types (e.g. ["Colorless"] or ["Any","Any"]).
+# from hand as a Special Energy card.
 var attached_as_energy: bool = false
 var pokemon_energy_types: Array = []
 
@@ -79,14 +77,13 @@ var boost_set_turn: int = -1   # turn a "during your next turn" self-boost was s
 var attack_blocked_next_turn: bool = false:
 	set(v):
 		attack_blocked_next_turn = v
-		if v: note_cause("attack_blocked_next_turn")   # ISSUE #590
+		if v: note_cause("attack_blocked_next_turn")
 var attack_blocked_by_id: int = -1  # instance_id of the pokemon that set the block
 
 # Venomoth Shift: temporary type override (persists until changed or leaves play)
 var temporary_type: String = ""
 
-# OLD ISSUE 364: a Prize card turned face up by an effect (Card-Flip Game, Prize Shift, Island Hermit). Shown face up in
-# the Prize block and excluded from "face-down Prize" choices. Cleared when the card is taken as a Prize.
+# Shown face up in the Prize block and excluded from "face-down Prize" choices.
 var prize_face_up: bool = false
 
 # Ditto Transform: stores original data so Transform can be reverted cleanly
@@ -102,7 +99,7 @@ var mirror_shell_active: bool = false                    # Dark Wartortle Mirror
 var power_disabled_until_end_of_next_turn: bool = false:  # Dark Arbok Stare power disable
 	set(v):
 		power_disabled_until_end_of_next_turn = v
-		if v: note_cause("power_disabled_until_end_of_next_turn")   # ISSUE #590
+		if v: note_cause("power_disabled_until_end_of_next_turn")
 
 # GYM1 (Gym Heroes) properties
 var counter_attack_double: bool = false   # Rocket's Hitmonchan Crosscounter — coin flip, heads = counter double the damage taken
@@ -116,13 +113,13 @@ var lightning_rod_marked: bool = false   # basep-46 Electabuzz Lightning Rod —
 
 # NEO1 (Neo Genesis) properties
 var screech_damage_bonus: int = 0      # neo1-31/69 Screech: +20 damage from next attack received this turn
-var screech_set_turn: int = -1         # OLD ISSUE 316: turn the Screech/Crunch bonus was placed (it lasts until the end of the attacker's NEXT turn)
+var screech_set_turn: int = -1
 var has_char_counter: bool = false     # neo1-47 Quilava Char: each turn owner flips; tails = 20 damage
 var endure_active: bool = false        # neo1-43 Phanpy Endure: survive KO at 10 HP one time
 var jaw_clamp_locked: bool = false:     # neo1-31 Croconaw Jaw Clamp: target can't retreat next turn
 	set(v):
 		jaw_clamp_locked = v
-		if v: note_cause("jaw_clamp_locked")   # ISSUE #590
+		if v: note_cause("jaw_clamp_locked")
 
 # NEO2 (Neo Discovery) properties
 var lock_on_active: bool = false           # neo2-7/26 Magnemite: next Electric Bolt treats tails as heads
@@ -146,7 +143,7 @@ var neo4_counter_flip_20: bool = false         # neo4-109 Shining Mewtwo Reflect
 var neo4_cant_evolve_next_turn: bool = false:   # neo4-19 Dark Omastar Dark Tentacle: defender can't evolve next turn
 	set(v):
 		neo4_cant_evolve_next_turn = v
-		if v: note_cause("neo4_cant_evolve_next_turn")   # ISSUE #590
+		if v: note_cause("neo4_cant_evolve_next_turn")
 var perform_damage_stored: int = 0             # neo4-58 Unown [P] [Perform]: damage received while Active last opponent turn
 
 # GYM2 (Gym Challenge) properties
@@ -154,9 +151,6 @@ var gym2_focus_energy_active: bool = false # Lt. Surge's Raticate/Rattata Focus 
 var gym2_lie_low_counter: int = 0          # Brock's Dugtrio Lie Low — Earthdrill is usable while this is > 0
 var ditto_giant_growth: bool = false       # Koga's Ditto Giant Growth — max HP 80, Pound base damage 30
 var max_hp_override: int = 0               # If > 0, overrides the metadata HP value (Koga's Ditto Giant Growth)
-## ISSUE #433: the match_effects max_hp_modifier shift (+/-N for the whole match). Kept apart from
-## max_hp_override so Giant Growth / Gaseous Form / stadium HP bonuses no longer wipe it - it is
-## applied on top of whatever the card's max HP is (floor 10).
 var match_hp_shift: int = 0
 
 # EX3 (EX Dragon) properties
@@ -167,10 +161,8 @@ var ex3_buffer_piece_turns: int = 0        # ex3-83 Buffer Piece Tool: end-of-tu
 # Pokémon that has δ on its card. refresh_holon_veil() (Powers_And_Bodies_Effects.gd) recomputes this
 # flag for every Pokémon in each side's deck/hand/discard/play; is_delta() then reads it.
 var granted_delta: bool = false
-# Imprison markers (Gardevoir ex δ ex15-93): a Pokémon with any Imprison marker can't use Poké-Powers
-# or Poké-Bodies. Shock-wave markers (Tyranitar ex δ ex15-99): a Pokémon with a Shock-wave marker can
-# be Knocked Out by Tyranitar ex's Shock-wave attack. Both persist until removed (Tropical Heal) or the
-# Pokémon leaves play; stored as until_leaves_play effects so send_card_to_discard clears them.
+# Imprison markers (Gardevoir ex δ ex15-93): a Pokémon with any Imprison marker can't use Poké-Powers or
+# Poké-Bodies.
 var imprison_markers: int = 0
 var shockwave_markers: int = 0
 
@@ -179,12 +171,11 @@ var shockwave_markers: int = 0
 var attack_flip_blocked: bool = false:      # If true, this pokemon must flip before attacking next turn
 	set(v):
 		attack_flip_blocked = v
-		if v: note_cause("attack_flip_blocked")   # ISSUE #590
+		if v: note_cause("attack_flip_blocked")
 # gym2-87 Misty's Horsea Ink Spurt: unlike Sand-attack this does NOT wear off after one turn — every
 # attack this Pokemon tries needs a coin flip until it evolves or is Benched (clear_all_statuses).
 var ink_spurt_blind: bool = false
-# gym2-107 Lt. Surge's Secret Plan: this bench "Pokemon" is a face-down card. secret_plan_card is the real
-# card underneath when it is NOT a Basic Pokemon (the token stands in for it until it is flipped).
+# gym2-107 Lt.
 var secret_plan_face_down: bool = false
 var secret_plan_card: card_object = null
 
@@ -200,24 +191,16 @@ var gym2_brocks_protection_attached: bool = false # gym2-101 Brock's Protection 
 var gym2_koga_ninja_trick_attached: bool = false  # gym2-115 Koga's Ninja Trick — owner may switch this pokemon with a bench pokemon when opponent attacks it; discarded if it leaves Active by any other means
 
 # ── Generic expiring-effects store ─────────────────────────────────────────────
-# Replaces one-off per-set boolean flags for temporary effects. Keys are short
-# effect-id strings (e.g. "tailwind", "strength_charm_triggered"). Values hold a
-# duration tag and optional payload. Durations:
-#   "end_of_own_turn"       — cleared when this card's owner's turn ends
-#   "end_of_opponent_turn"  — cleared when the other side's turn ends
-#   "until_leaves_play"     — cleared only in send_card_to_discard / return-to-hand paths
-# New sets must use set_effect/has_effect for temporary per-pokemon state instead
-# of adding new one-off booleans here.
+# Replaces one-off per-set boolean flags for temporary effects.
 var active_effects: Dictionary = {}
 
 func set_effect(effect_id: String, duration: String, data = null) -> void:
 	active_effects[effect_id] = {"duration": duration, "data": data}
 	note_cause(effect_id)
 
-# ── ISSUE #590: WHO CAUSED A LOCK ─────────────────────────────────────────────────────────────────────────
+# ── WHO CAUSED A LOCK ─────────────────────────────────────────────────────────────────────────
 # While an attack / Power / Trainer resolves, the match sets effect_source ("Eevee's Tail Wag") and
-# effect_source_id (that Pokemon's instance id, -1 for a Trainer). Every lock put on a card in that time
-# (set_effect, the lock flags' setters, disable_attack) remembers it, so a "can't" message can say why.
+# effect_source_id (that Pokemon's instance id, -1 for a Trainer).
 static var effect_source: String = ""
 static var effect_source_id: int = -1
 var lock_causes: Dictionary = {}   # lock key -> {"text": "Eevee's Tail Wag", "id": source instance id}
@@ -241,7 +224,7 @@ func due_to(key: String) -> String:
 		return " (it used " + (own.substr(cut + 3) if cut >= 0 else own) + " last turn)"
 	return " due to " + String(c["text"])
 
-## disabled_attacks[name] = duration, remembering what did it (ISSUE #590).
+## disabled_attacks[name] = duration, remembering what did it
 func disable_attack(attack_name: String, duration: String) -> void:
 	disabled_attacks[attack_name] = duration
 	note_cause("attack:" + attack_name.to_lower())
@@ -311,8 +294,7 @@ func get_damage_counters() -> int:
 # Centralised reset helpers. When adding a new per-turn flag, add the reset here
 # so callers don't need updating — only the card_object method needs the new line.
 
-# Clear one-shot attack-boost flags. Call at end of any attack in the generic
-# (non-dispatch) path so lingering boosts expire after each turn.
+# Clear one-shot attack-boost flags.
 func clear_attack_boost_flags() -> void:
 	swords_dance_active = false
 	focus_energy_active = false
@@ -352,35 +334,24 @@ func _get_max_hp_unshifted() -> int:
 			hp += 20
 	return hp
 
-# Returns this Pokemon's current type(s), accounting for temporary overrides:
-# Crystal Shard (ecard3-122, permanent while attached) takes priority over Crystal Type
-# (ecard2/ecard3 Poké-Body, "crystal_type_active" in the expiring-effects store, until end of
-# the holder's own turn). Falls back to the printed metadata type. Use this instead of reading
-# metadata.get("types", ...) directly anywhere a Pokemon's OWN current type matters for a
-# type-restricted effect (bench-type-splash, retreat-cost-by-type, etc.) — weakness/resistance
-# triggering on THIS Pokemon as an attacker is handled centrally in Main's calculate_final_damage.
+# Returns this Pokemon's current type(s), accounting for temporary overrides: Crystal Shard
+# (ecard3-122, permanent while attached) takes priority over Crystal Type (ecard2/ecard3 Poké-Body,
+# "crystal_type_active" in the expiring-effects store, until end of the holder's own turn).
 func get_effective_types() -> Array:
 	for ac in attached_cards:
 		if ac.uid.to_lower() == "ecard3-122" or ac.uid.to_lower() == "ex8-85" or ac.uid.to_lower() == "ex14-76":
 			return ["Colorless"]
 	if has_effect("crystal_type_active"):
 		return [get_effect_data("crystal_type_active")]
-	# OLD ISSUE 374: neo3 Submerge (Lanturn) — Water until the end of the turn; reverts while Asleep/Confused/Paralyzed.
 	if has_effect("neo3_submerge") and special_condition not in ["Asleep", "Confused", "Paralyzed"]:
 		return ["Water"]
 	# ex2 Lunar/Solar Eclipse (Lunatone/Solrock): temporary type override until end of turn.
 	if has_effect("ex2_type_override"):
 		var t_ov = get_effect_data("ex2_type_override")
-		return t_ov.duplicate() if t_ov is Array else [t_ov]   # OLD ISSUE 371: Type Change can copy several types
-	# ISSUE #46 FIX: Venomoth's Shift (and similar temporary_type overrides like Texture Magic) fully
-	# change this Pokémon's type until it changes again or leaves play. Routing it through the
-	# effective-types path means Weakness/Resistance now actually respect the shifted type (previously
-	# the shift changed nothing about damage).
+		return t_ov.duplicate() if t_ov is Array else [t_ov]
 	if temporary_type != "":
 		return [temporary_type]
 	# ex2 Energy Variation (Kecleon): its type is every type of basic Energy card attached to it.
-	# Basic Energy cards carry no "types" field, so the type is read from the card name
-	# ("Fire Energy" -> "Fire"), which is how basic Energy provides its type in this data set.
 	if has_ability("Energy Variation"):
 		var ev_types: Array = []
 		for e in attached_energies:
@@ -397,8 +368,6 @@ func get_effective_types() -> Array:
 	if has_ability("Reactive Colors") and react_energy_count() > 0:
 		return ["Grass", "Fire", "Water", "Lightning", "Psychic", "Fighting"]
 	# EX12 Dual Armor: name-collides with EX7's Dual Armor but changes to a DIFFERENT second type.
-	# Lanturn (ex12-19): Water + Lightning while any Water Energy attached. Armaldo ex (ex12-84):
-	# Grass + Fighting while any React Energy attached.
 	if has_ability("Dual Armor"):
 		var nm12 = metadata.get("name", "")
 		if nm12 == "Lanturn":
@@ -434,8 +403,7 @@ func get_effective_types() -> Array:
 		return base_types
 	return metadata.get("types", ["Colorless"])
 
-# Local helper for Dual Armor: does an attached Energy card provide the given type? (Basic "<Type>
-# Energy" by name, or a Special Energy whose name contains the type, e.g. "Dark Metal Energy".)
+# Local helper for Dual Armor: does an attached Energy card provide the given type?
 func _dual_armor_has_energy(type_name: String) -> bool:
 	for e in attached_energies:
 		var ename = e.metadata.get("name","")
@@ -444,13 +412,13 @@ func _dual_armor_has_energy(type_name: String) -> bool:
 	return false
 
 # EX11 (EX Delta Species): a Pokemon "has δ on its card" if the δ symbol is part of its printed
-# name (e.g. "Beedrill δ", "Latios δ"). Used by Holon stadiums/supporters and the Delta powers.
+# name (e.g.
 func is_delta() -> bool:
 	# EX15 Holon Veil (Ampharos δ) sets granted_delta on every Basic/Evolution card on that side.
 	return "δ" in metadata.get("name", "") or granted_delta
 
 # EX11: number of "Holon Energy" special-energy cards (Holon Energy FF/GL/WP) attached to this
-# Pokemon. Several ex11 attacks/bodies scale off, or gate on, attached Holon Energy.
+# Pokemon.
 func holon_energy_count() -> int:
 	var n := 0
 	for e in attached_energies:
@@ -459,7 +427,6 @@ func holon_energy_count() -> int:
 	return n
 
 # EX12 (EX Legend Maker): number of React Energy special-energy cards attached to this Pokemon.
-# React Energy provides Colorless, but many ex12 attacks/bodies scale off, gate on, or move it.
 func react_energy_count() -> int:
 	var n := 0
 	for e in attached_energies:
@@ -470,9 +437,6 @@ func react_energy_count() -> int:
 # Constructor - initialize the card with a UID and load its metadata
 func _init(card_uid: String, card_metadata: Dictionary) -> void:
 	uid = card_uid
-	# OLD ISSUE 375: every card OWNS its metadata. It used to hold a reference to the set cache's dictionary, shared by
-	# every copy of that card in the match — so an effect that rewrites a card's data (Brock's Ninetales Shapeshift)
-	# rewrote all copies at once, in the deck, hand and discard pile too.
 	metadata = card_metadata.duplicate(true)
 	
 	# Initialize current HP to max HP (from metadata)

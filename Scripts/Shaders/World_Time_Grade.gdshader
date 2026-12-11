@@ -1,19 +1,16 @@
 shader_type canvas_item;
 
-// Every world CanvasItem on an outdoor map wears this (Time_Of_Day_Grade.grade_node). The
-// grade runs before Godot adds PointLight2D light, so street lights stay at full strength.
+// Every world CanvasItem on an outdoor map wears this (Time_Of_Day_Grade.grade_node).
 //
 // TileMapLayers also get the sheet's "_Open_Lights.png" (or, at Bedtime, "_Closed_Lights.png")
-// overlay: same size and layout as the sheet, transparent except lit windows / lamps. Those
-// pixels are drawn on top UNGRADED, scaled by tod_curve.w, so every placed tile lights up
-// without any extra tile painting. Above 1, tod_curve.w brightens the lit pixels instead.
+// overlay: same size and layout as the sheet, transparent except lit windows / lamps.
 
 #include "res://Scripts/Shaders/Time_Of_Day_Grade.gdshaderinc"
 
 uniform bool has_lights = false;
 uniform sampler2D lights_texture : filter_nearest, repeat_disable;
 // Godot draws TileSet atlases from a padded copy (1px border round every tile, on by
-// default), so UV is in padded space. These undo it; tile_px is the atlas cell size.
+// default), so UV is in padded space.
 uniform bool atlas_padded = true;
 uniform float tile_px = 16.0;
 
@@ -22,17 +19,12 @@ uniform float tile_px = 16.0;
 // which turned warm lamps pink on purple paving and mint on grass.
 varying vec3 day_albedo;
 
-// ISSUE #391: the node's modulate (vertex COLOR = vertex colour x modulate x self_modulate).
-// Scene fades tween the scene root's modulate to BLACK - the rgb, not the alpha - and the
-// lit pixels come from their own texture, so without this they stayed lit on a black
-// screen. Multiplying them by it makes them fade with everything else.
+// Scene fades tween the scene root's modulate to BLACK - the rgb, not the alpha - and the lit
+// pixels come from their own texture, so without this they stayed lit on a black screen.
 varying vec4 node_modulate;
 
 // =============================================================================================
 // WORLD FX -- wind, sea waves + surf, pond ripples, water glints, grass gusts.
-// Which tiles get what is decided per atlas tile by World_Tile_FX.gd (it builds fx_map, one texel
-// per tile). Nothing is rounded to whole sprite pixels: movement is continuous, so it glides in
-// screen-pixel steps (0.4 of a sprite pixel at the overworld zoom) instead of jumping.
 // =============================================================================================
 uniform bool has_fx = false;
 uniform sampler2D fx_map : filter_nearest, repeat_disable;
@@ -50,7 +42,6 @@ global uniform float world_wind;
 // Sea strength through the day (Time_Of_Day_Grade WAVE_KEYS): 1 in the morning, rougher towards midnight.
 global uniform float world_wave;
 
-// TWEAKABLE -- wind (shared by trees, plants and tree walls so they move together).
 uniform float wind_wavelength = 640.0;   // world px between gusts as they roll across the map
 uniform float wind_travel = 0.09;        // how fast gusts roll across (gust lengths per second)
 uniform float wind_flutter = 1.3;        // speed of the gentle back-and-forth
@@ -59,31 +50,26 @@ uniform float canopy_px = 1.65;          // tree tops: sideways sway at the top 
 uniform float bend_px = 1.05;            // flowers: sway at the top of the plant
 uniform float tree_wall_px = 0.68;      // painted tree walls: sway
 uniform float leaf_rustle = 0.10;        // light flickering over leaves as gusts pass (0 = off)
-// TWEAKABLE -- sea.
 uniform float sea_wave_length = 72.0;    // world px between wave crests
-uniform float sea_wave_speed = 0.9;      // how fast the crests roll north (towards the beach). ISSUE #565: +20% (was 0.75)
-uniform float sea_distort = 26.62;        // how much the waves warp the water pattern (x world_wave). ISSUE #565: -20% (was 33.28)
-uniform float sea_shade = 0.0192;         // soft light/dark across each whole wave (x world_wave). ISSUE #565: -20% (was 0.024)
-uniform float sea_crest = 0.0128;         // pale wash over each wave, fading smoothly to nothing between. ISSUE #565: -20% (was 0.016)
+uniform float sea_wave_speed = 0.9;
+uniform float sea_distort = 26.62;
+uniform float sea_shade = 0.0192;
+uniform float sea_crest = 0.0128;
 uniform float sea_glint_amount = 0.7;    // sun glints on the sea (x world_glint density)
-// TWEAKABLE -- surf on the beach.
-uniform float surf_reach_px = 2.24;      // how far a wave runs up the sand (sprite px). ISSUE #565: -20% (was 2.8)
+uniform float surf_reach_px = 2.24;
 uniform float surf_foam = 0.9;           // whiteness of the foam line
 uniform float surf_wet = 0.12;           // how much darker sand looks right after a wave
-// TWEAKABLE -- ponds / rivers.
 uniform float pond_distort = 1.0;        // tiny ripple warp
 uniform float pond_rock_px = 0.6;        // gentle back-and-forth rocking of the pond pattern (sprite px)
 uniform float pond_night_boost = 0.3;    // share of the sea's night build-up the ponds get (0 = none)
 uniform float pond_glint_amount = 1.0;   // sun glints (x world_glint density)
-// TWEAKABLE -- glints in general.
 uniform float glint_density = 0.007;     // base share of water pixels that can sparkle
 uniform float glint_speed = 2.2;         // twinkle speed
 uniform float lamp_glint_density = 0.015;// sparkles where a lamp / the lighthouse beam lands at night
 uniform float lamp_glint_gain = 1.0;     // their brightness
-uniform float lamp_evening_tint = 2.0;   // ISSUE #545: how fully lamp pools keep the evening tint (0 = reveal daytime colour)
+uniform float lamp_evening_tint = 2.0;
 uniform float sea_lamp_glint = 2.0;      // x lamp sparkles on the sea + beach water (lighthouse beam)
 uniform float pond_lamp_glint = 1.25;    // x lamp sparkles on ponds / rivers
-// TWEAKABLE -- grass gusts.
 uniform float gust_strength = 0.075;     // brightness of wind patches rolling over the grass
 uniform float gust_speed = 60.0;         // world px per second
 uniform float gust_spacing = 380.0;      // world px between patches
@@ -99,17 +85,14 @@ varying vec2 world_px;      // canvas position, so gusts and waves roll across t
 varying float lamp_glint;   // fragment -> light(): sparkle a lamp's light can bring out
 
 // ---- BOATS (World_Boat_Bob.gd gives each moored boat its own copy of this material) ----------
-// The whole boat bobs as one piece around boat_pivot. The motion is worked out here rather than
-// by moving the node, so it can be truly fractional: the project snaps every vertex to whole
-// screen pixels, and boat_fix_uv hands back the part of the move that snapping rounded away.
-// Boat pixels are drawn with soft pixel edges (smooth_px), so sub-pixel moves glide.
+// The whole boat bobs as one piece around boat_pivot.
 uniform bool boat = false;
 uniform vec2 boat_pivot;           // world px: the boat's centre
 uniform vec4 boat_amp;             // heave px, drift px, tilt (radians), size pulse (fraction)
 uniform vec4 boat_beat;            // heave rad/s, heave phase, drift rad/s, drift phase
 uniform vec2 boat_tilt_beat;       // tilt rad/s, tilt phase (its own beat: random side rock)
 uniform float boat_wave_share = 0.5;  // how much of the clock's sea build-up the boats feel
-uniform float boat_gain = 1.1;        // ISSUE #566: every boat's rock x1.1 at every hour (the evening build-up scales with it)
+uniform float boat_gain = 1.1;
 // Riders (the player, Pokemon, NPCs, the rod... standing on a deck) wear a copy with the boat's
 // numbers, boat_mix easing 0..1 as they step on / off, and boat_soft off (their art is fine
 // enough that soft pixel edges would just blur it).
@@ -153,7 +136,7 @@ float noise2(vec2 p) {
 }
 
 // ---- wind -------------------------------------------------------------------------------------
-// 0..1: how strong the gust is here right now. Gusts drift across the map and fade in and out.
+// 0..1: how strong the gust is here right now.
 float gust_at(float x) {
 	return smoothstep(0.3, 0.9, noise1(x / wind_wavelength - TIME * wind_travel));
 }
@@ -200,8 +183,7 @@ bool is_water(vec4 s) {
 	return s.a > 0.5 && s.b > s.r + 0.12 && s.b > 0.4;
 }
 
-// 0..1 twinkle of a sparkle spot at sprite pixel p. Spots re-pick themselves every twinkle, so
-// sparkles pop up in new places instead of blinking on the same pixels forever.
+// 0..1 twinkle of a sparkle spot at sprite pixel p.
 float twinkle(vec2 p, float density, float seed) {
 	float h = hash12(p + seed);
 	float rate = glint_speed * (0.6 + 0.8 * h);
@@ -305,9 +287,7 @@ void vertex() {
 		vec2 moved = boat_pivot + d + vec2(drift * boat_amp.y, heave * boat_amp.x) * k;
 		moved = mix(world_px, moved, boat_mix);
 		VERTEX = (inverse(MODEL_MATRIX) * vec4(moved, 0.0, 1.0)).xy;
-		// Pixel snap will round `moved` to whole screen pixels. Work out how far that is from where
-		// the boat should be (where the still boat would snap to, plus the exact bob), and shift the
-		// texture lookup by that much so the picture lands there.
+		// Pixel snap will round `moved` to whole screen pixels.
 		vec2 s0 = (CANVAS_MATRIX * vec4(world_px, 0.0, 1.0)).xy;
 		vec2 s1 = (CANVAS_MATRIX * vec4(moved, 0.0, 1.0)).xy;
 		vec2 fix_px = floor(s1 + 0.5) - (floor(s0 + 0.5) + (s1 - s0));
@@ -364,12 +344,7 @@ void fragment() {
 			float h0 = sea_height(wp, swell);
 			float sw2;
 			vec2 grad = vec2(sea_height(wp + vec2(1.0, 0.0), sw2) - h0, sea_height(wp + vec2(0.0, 1.0), sw2) - h0);
-			// Warp the water pattern. The maps place the sea tiles in no fixed order, but every
-			// open-water tile shares the same edge pixels, so wrapping inside the tile is seamless
-			// (f.g = 1). Edge-of-block tiles (f.g = 0) clamp instead.
-			// Movement per water shade (World_Tile_FX: b = this block's amount, a = at its rim,
-			// faded across the rim tiles towards their outer edges, so neighbouring shades meet
-			// at the same amount and there is no visible stop between them).
+			// Warp the water pattern.
 			float shade_k = f.b;
 			int edge = int(f.g * 255.0 + 0.5);
 			if (edge < 255) {
@@ -397,8 +372,7 @@ void fragment() {
 			lamp_glint = gate * sparkle(pc, lamp_glint_density * sea_lamp_glint, 0.4, 0.6, 71.0);
 		} else if (fx == FX_POND) {
 			if (is_water(c)) {
-				// Gentle rocking (rows out of step, like soft waves) plus slow ripples. Only water
-				// pixels move and only water is pulled in, so the banks stay sharp.
+				// Gentle rocking (rows out of step, like soft waves) plus slow ripples.
 				float k = 1.0 + pond_night_boost * (world_wave - 1.0);
 				float h0 = pond_height(wp);
 				vec2 grad = vec2(pond_height(wp + vec2(1.0, 0.0)) - h0, pond_height(wp + vec2(0.0, 1.0)) - h0);
@@ -413,7 +387,7 @@ void fragment() {
 				lamp_glint = sparkle(pc, lamp_glint_density * pond_lamp_glint, 0.4, 0.6, 71.0);
 			}
 		} else if (fx == FX_BEACH) {
-			// Sand edge with painted shallow water. Find how far this pixel is from the waterline.
+			// Sand edge with painted shallow water.
 			bool water_here = is_water(c);
 			float d = 9.0;
 			for (int r = 1; r <= 5; r++) {
@@ -473,7 +447,7 @@ void fragment() {
 	day_albedo = c.rgb;
 	c.rgb = tod_grade(c.rgb) + glint_add * c.a;
 	if (has_lights && tod_curve.w > 0.0) {
-		vec2 px = (boat ? UV + boat_fix_uv : UV) / TEXTURE_PIXEL_SIZE;   // ISSUE #569: a baked boat's lights follow its bob
+		vec2 px = (boat ? UV + boat_fix_uv : UV) / TEXTURE_PIXEL_SIZE;
 		if (atlas_padded) {
 			px -= floor(px / (tile_px + 2.0)) * 2.0 + 1.0;
 		}
@@ -493,10 +467,8 @@ void fragment() {
 // where the light lands (lamps by the ponds, the lighthouse beam sweeping the sea).
 void light() {
 	vec3 lit = LIGHT_COLOR.rgb * LIGHT_ENERGY;
-	// ISSUE #545: in the red evening a lamp revealing the plain daytime colour washed its pool WHITE over
-	// the sunset. While the grade is warm (red well above blue) the lamp lights the GRADED colour instead,
-	// raised back to its daytime brightness, so lit spots stay evening-tinted. Night (blue) and day are
-	// unchanged. lamp_evening_tint: how quickly the warm grade takes over (0 = old behaviour).
+	// While the grade is warm (red well above blue) the lamp lights the GRADED colour instead, raised back
+	// to its daytime brightness, so lit spots stay evening-tinted.
 	vec3 luma_w = vec3(0.299, 0.587, 0.114);
 	vec3 graded = tod_grade(day_albedo);
 	vec3 eve_albedo = graded * min(dot(day_albedo, luma_w) / max(dot(graded, luma_w), 0.02), 1.6);

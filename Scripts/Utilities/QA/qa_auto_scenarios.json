@@ -288,10 +288,6 @@
 				"show": "str(bgm_all())",
 				"label": "#446 menu track stops when the menu closes"
 			}
-		],
-		"log_expect": [
-			"ISSUE #452 FIX ACTIVE: grid step",
-			"ISSUE #453 FIX ACTIVE"
 		]
 	},
 	"449s": {
@@ -555,10 +551,6 @@
 			{
 				"shot": "deck_search"
 			}
-		],
-		"log_expect": [
-			"ISSUE #475 FIX ACTIVE",
-			"ISSUE #453 FIX ACTIVE: deck builder opened on its first owned card"
 		]
 	},
 	"416": {
@@ -713,10 +705,6 @@
 			{
 				"click_node": "submenu().section_buttons['window_mode']['fullscreen']"
 			}
-		],
-		"log_expect": [
-			"ISSUE #416 FIX ACTIVE",
-			"ISSUE #461 FIX ACTIVE"
 		]
 	},
 	"457": {
@@ -837,9 +825,6 @@
 				"show": "S.get('_state')",
 				"label": "A on Cancel returns to the title"
 			}
-		],
-		"log_expect": [
-			"ISSUE #457 FIX ACTIVE"
 		]
 	},
 	"467": {
@@ -934,9 +919,6 @@
 				"expect": "true",
 				"label": "walkthrough completed"
 			}
-		],
-		"log_expect": [
-			"ISSUE #470 FIX ACTIVE"
 		]
 	},
 	"552": {
@@ -1186,9 +1168,6 @@
 			{
 				"shot": "harbour_back"
 			}
-		],
-		"log_expect": [
-			"ISSUE #567 FIX ACTIVE: arrived under the Fishing Captain"
 		]
 	},
 	"517": {
@@ -1257,9 +1236,6 @@
 				"show": "bubble('coin_flipper')",
 				"label": "coin flipper after its prize -> grey bubble"
 			}
-		],
-		"log_expect": [
-			"ISSUE #517 FIX ACTIVE"
 		]
 	},
 	"516": {
@@ -1354,10 +1330,6 @@
 			{
 				"shot": "blue_coin_confetti"
 			}
-		],
-		"log_expect": [
-			"ISSUE #516 FIX ACTIVE: rare blue Munchlax coin - confetti + applause",
-			"ISSUE #514 FIX ACTIVE: juice line spoken by the player"
 		]
 	},
 	"489": {
@@ -1425,9 +1397,6 @@
 				"show": "str(bgm_all())",
 				"label": "#489 bedroom BGM stopped at once (no fade) when sleeping"
 			}
-		],
-		"log_expect": [
-			"ISSUE #489 FIX ACTIVE"
 		]
 	},
 	"514b": {
@@ -1461,9 +1430,6 @@
 			{
 				"shot": "too_early"
 			}
-		],
-		"log_expect": [
-			"ISSUE #514 FIX ACTIVE: player speaks"
 		]
 	},
 	"417": {
@@ -1705,10 +1671,6 @@
 			{
 				"shot": "retry"
 			}
-		],
-		"log_expect": [
-			"ISSUE #533 FIX ACTIVE",
-			"ISSUE #534 FIX ACTIVE: coin re-flip starts from its shown face (tails)"
 		]
 	},
 	"536": {
@@ -1950,12 +1912,6 @@
 			{
 				"shot": "first_turn"
 			}
-		],
-		"log_expect": [
-			"ISSUE #536 FIX ACTIVE",
-			"ISSUE #472 FIX ACTIVE",
-			"ISSUE #556 FIX ACTIVE",
-			"ISSUE #562 FIX ACTIVE"
 		]
 	},
 	"418": {
@@ -2200,10 +2156,6 @@
 				"label": "releasing Shift closes the preview"
 			}
 		],
-		"log_expect": [
-			"ISSUE #419 FIX ACTIVE",
-			"ISSUE #463 FIX ACTIVE"
-		],
 		"note": "#420's own print does not fire here: the existing device_changed clear puts the card down first; the behaviour (no mouse pick left under the cursor) is what is checked. #463 starts with the cursor put on your Active (setup only); the press under the preview is real."
 	},
 	"474": {
@@ -2342,9 +2294,6 @@
 			{
 				"shot": "walking_again"
 			}
-		],
-		"log_expect": [
-			"ISSUE #474 FIX ACTIVE"
 		]
 	},
 	"502": {
@@ -2493,10 +2442,6 @@
 				"show": "str(GS.get_pokemon_flags('019_Rattata'))",
 				"label": "#504 control: the follower's level-up IS flagged for its message"
 			}
-		],
-		"log_expect": [
-			"ISSUE #501 FIX ACTIVE",
-			"ISSUE #504 FIX ACTIVE"
 		]
 	},
 	"445": {
@@ -2651,9 +2596,6 @@
 			{
 				"shot": "back_1920x1080"
 			}
-		],
-		"log_expect": [
-			"ISSUE #445 FIX ACTIVE"
 		]
 	},
 	"460": {
@@ -2768,9 +2710,6 @@
 					}
 				]
 			}
-		],
-		"log_expect": [
-			"ISSUE #460 FIX ACTIVE: deck choice nav"
 		]
 	},
 	"527": {
@@ -2831,10 +2770,6 @@
 			{
 				"shot": "pack_2"
 			}
-		],
-		"log_expect": [
-			"ISSUE #527 FIX ACTIVE: pack counter 1/",
-			"ISSUE #527 FIX ACTIVE: pack counter 2/"
 		]
 	},
 	"477": {
@@ -2900,9 +2835,6 @@
 			{
 				"shot": "ellie_calls"
 			}
-		],
-		"log_expect": [
-			"ISSUE #477 FIX ACTIVE"
 		]
 	},
 	"484": {

@@ -1,6 +1,5 @@
 class_name TrainerCardArt
 extends Control
-## 2026-12-09 (user): THE TRAINER CARD IS A CARD AGAIN.
 ##
 ## Drawn in code from the shapes of the old Trainer_card_blue.png, laid out as in
 ## the "Legacy UI Lab" mockup's trainer card: a big rounded blue card with a hard
@@ -9,9 +8,8 @@ extends Control
 ## arrow bar the trainer stands on; the pale name plate under the trainer; and the
 ## stat rows down the right (those are real Controls, built by Info_Script).
 ##
-## Everything here is in CARD coordinates - 1540x800, the card's own top left is
-## (0, 0) - so the numbers read straight off the mockup. The card's colours are its
-## own, not the UI theme's: it is a printed card, like the old art was.
+## Everything here is in CARD coordinates - 1540x800, the card's own top left is (0,
+## 0) - so the numbers read straight off the mockup.
 
 const CARD_SIZE := Vector2(1540.0, 800.0)
 const RADIUS := 96.0

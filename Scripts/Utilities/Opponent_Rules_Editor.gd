@@ -10,22 +10,20 @@ extends VBoxContainer
 ##   signal changed                           any edit (the form re-validates on it)
 ##
 ## Schemas: Deck_Validation_Helper.gd (restrictions) and Match_Effects.gd (match_effects).
-## Restriction keys this form does not offer (required cards, allowed types, max_hp...) are
-## carried through untouched, and listed under the tick boxes so nothing is lost silently.
 
 signal changed
 
 # ---- tweakables -------------------------------------------------------------
 const FONT_SIZE := 21
 const LABEL_WIDTH := 200
-## The set tick boxes, in the order shown. Only Base -> Gym era for now (user, 2026-11-23).
+## The set tick boxes, in the order shown.
 const SETS := [
 	["base1", "Base Set"], ["base2", "Jungle"], ["base3", "Fossil"], ["base4", "Base Set 2"],
 	["base5", "Team Rocket"], ["gym1", "Gym Heroes"], ["gym2", "Gym Challenge"], ["basep", "Promos"],
 ]
 const SET_COLUMNS := 4
 ## Where the standard Gym Challenge banned list is read from: the first opponent in this
-## file whose restrictions ban cards. Read, not copied, so the two can never drift apart.
+## file whose restrictions ban cards.
 const GYM_LIST_SOURCE := "res://NPC_and_Opponent_Data/Characters/Gym_Challenge_Hall.json"
 ## Simple on/off restriction keys -> tick box caption.
 const FLAGS := [

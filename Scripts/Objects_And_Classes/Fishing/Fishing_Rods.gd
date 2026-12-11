@@ -4,10 +4,7 @@ extends RefCounted
 ## Every fishing rod and fishing permit, and what owning them does.
 ##
 ## RODS are items in progress["items"] (GameState.add_item_to_collection), named by
-## their art in Image_Assets/Assorted_Extras. The BEST one owned is always the one
-## fished with -- a worse rod is never picked over a better one. The Proto Rod is
-## Olly's gift in the Fish Shop opening scene and is never sold; the rest are on the
-## shop's Rods page (cosmetic_shop_inventory.json, rows with "rod": true).
+## their art in Image_Assets/Assorted_Extras.
 ##
 ## Per rod:
 ##   modifier    applied to the player's side of the fight as x (1 + modifier):
@@ -24,7 +21,6 @@ extends RefCounted
 ##   discount    off every BETTER rod's $ and Fish Coin price once this is the best
 ##               rod owned. Not cumulative: only the best owned rod's discount counts.
 ##
-## TWEAKABLE -- every rod's numbers are here and nowhere else.
 const RODS := {
 	"Proto_Rod": {"label": "Proto Rod", "modifier": -0.30, "throw": 0.25, "big": false,
 			"big_flat": 0.0, "big_mult": 1.0, "small_flat": 0.0, "small_mult": 1.0, "discount": 0.0},
@@ -39,10 +35,10 @@ const RODS := {
 	"Gold_Rod": {"label": "Gold Rod", "modifier": 0.30, "throw": 0.80, "big": true,
 			"big_flat": 15.0, "big_mult": 1.50, "small_flat": -20.0, "small_mult": 0.50, "discount": 0.0},
 }
-## Worst to best. A rod's position here is what "better" means everywhere.
+## Worst to best.
 const ROD_ORDER := ["Proto_Rod", "Improved_Rod", "Good_Rod", "Super_Rod", "Amazing_Rod", "Gold_Rod"]
 
-## Map data name -> the permit needed to fish there. A map not listed needs none.
+## Map data name -> the permit needed to fish there.
 const PERMITS := {
 	"Celeste_Harbour": "Celeste_Harbour_Fishing_Permit",
 	"Verdant_Forest": "Verdant_Forest_Fishing_Permit",
@@ -86,8 +82,7 @@ static func label(item_name: String) -> String:
 	return str(PERMIT_LABELS.get(item_name, item_name.replace("_", " ")))
 
 
-## The numbers of the rod being fished with. Proto Rod's when none is owned, so a
-## debug cast without a rod still works.
+## The numbers of the rod being fished with.
 static func current() -> Dictionary:
 	var rod := best_owned()
 	return RODS[rod if rod != "" else "Proto_Rod"]
@@ -141,7 +136,7 @@ static func fishing_blocked_reason(map_data: String) -> String:
 # ============================================================
 
 ## One row's weight with the current rod: big fish pushed up (or removed entirely by
-## a rod that cannot hold them), small fish pushed down. Rates are table percents.
+## a rod that cannot hold them), small fish pushed down.
 static func adjusted_rate(base: float, big: bool) -> float:
 	var rod := current()
 	if big:

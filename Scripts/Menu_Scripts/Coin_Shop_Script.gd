@@ -6,27 +6,18 @@ const INVENTORY_PATH   := "res://NPC_and_Opponent_Data/coin_shop_inventory.json"
 const COIN_FOLDER      := "res://Image_Assets/Coins"
 const COINBACK_PATH    := "res://Image_Assets/Coins/Back Basic.png"
 const CELESTE_HARBOUR  := "res://Scenes/Map_Scenes/Celeste_Harbour.tscn"
-## TWEAKABLE — grid shape. Grown from 200/100 when the "Your money / Coin cost" label block
-## was replaced by the wallet chip and per-coin price pills (see ShopChrome): the freed band
-## across the bottom of the screen let the coins go up without crowding anything. Native coin
-## art is ~315px square, so 250 is still a downscale. The scene positions the container to
-## match — change these and move coin_grid_container's offsets in Coin_Shop.tscn to suit.
-## Both grow with the screen (UIKit.item_scale()), so a wider or taller screen shows bigger coins.
+## Grown from 200/100 when the "Your money / Coin cost" label block was replaced by the wallet chip
+## and per-coin price pills (see ShopChrome): the freed band across the bottom of the screen let
+## the coins go up without crowding anything.
 var COIN_SIZE          := Vector2(250, 250) * UIKit.item_scale()
 var COIN_SEPARATION    := int(round(90.0 * UIKit.item_scale()))
 const COLUMNS          := 5
 var GIFT_COIN_SIZE     := Vector2(250, 250) * UIKit.item_scale()
-const GIFT_FLIP_TOTAL  := 1.5
 
-# ISSUE #95: fallback price for an inventory entry with no "cost" field. TWEAKABLE, but the real
-# prices live in coin_shop_inventory.json — keep this in step with them so a malformed entry can't
-# quietly sell a coin at an out-of-date price.
-const DEFAULT_COIN_COST := 100   # ISSUE #168: coins are $100, not $500
+const DEFAULT_COIN_COST := 100
 
-## TWEAKABLE — how far the coin ART is knocked back in each resting state. Both are applied
-## with self_modulate so the price pill, which is a child, keeps its own colour. OWNED_DIM was
-## 0.2 alongside the old centred "OWNED" stamp; with the grey pill carrying that message the
-## coin no longer has to be blacked out to read as unavailable.
+## Both are applied with self_modulate so the price pill, which is a child, keeps its own
+## colour.
 const OWNED_DIM      := Color(0.45, 0.45, 0.45)
 const UNSELECTED_DIM := Color(0.8, 0.8, 0.8)
 
@@ -40,7 +31,6 @@ var selected_coin_rect : TextureRect = null
 var _active_tween      : Tween       = null
 var _active_particles  : CPUParticles2D = null
 var _in_purchase_seq   : bool        = false
-# ISSUE #118 sibling: the reveal's OK button, held so _input() can press it from the keyboard.
 var _reveal_ok_btn     : Button      = null
 
 # ─── Theme references ─────────────────────────────────────────────────────────
@@ -52,14 +42,10 @@ var _reveal_ok_btn     : Button      = null
 @onready var buy_btn          : Button        = $coin_buy_button
 @onready var cancel_btn       : Button        = $buy_cancel_button
 
-## The top-right cash pill, built at runtime by ShopChrome. Replaces the four font-61
-## "Your money / Coin cost" Labels that used to sit bottom-right; the per-coin price is now
-## a pill on the coin itself.
+## The top-right cash pill, built at runtime by ShopChrome.
 var wallet_chip : Control = null
 
-## The flat layer every price pill is drawn on. Pills are NOT children of the coins: the
-## selection tween scales a coin, and the sparkle emitter sits at z 50 — a nested pill would
-## be scaled by the first and drawn under the second.
+## The flat layer every price pill is drawn on.
 var pill_layer  : Control = null
 
 # ─── Lifecycle ───────────────────────────────────────────────────────────────
@@ -87,9 +73,7 @@ func _ready() -> void:
 
 
 ## Swaps the old bordered chrome for the Spectrum Night bars and moves this
-## screen's controls into them. ShopChrome's wallet chip stays pinned top-right
-## on its own layer (z 1000) so it draws over the header bar, which is exactly
-## where the design wants the balance.
+## screen's controls into them.
 func _build_chrome() -> void:
 	var bars := UIKit.convert_legacy_screen(self, "Coin shop")
 	var old_title := get_node_or_null("large_header_text_label")
@@ -97,9 +81,8 @@ func _build_chrome() -> void:
 		old_title.queue_free()
 
 	# Cancel first: the footer slot is an HBox, so insertion order is left-to-right.
-	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")   # ISSUE #292: Cancel is the negative colour
+	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")
 	UIKit.adopt_button(buy_btn, bars["footer"].centre, "primary")
-
 
 
 func _process(_delta: float) -> void:
@@ -184,14 +167,10 @@ func _build_coin_grid() -> void:
 
 # ─── Price pills ─────────────────────────────────────────────────────────────
 
-## Rebuilds the whole set of pills. Called on build and after any purchase — not just for the
-## coin bought: spending puts the rest of the shelf out of reach, and those pills have to turn
-## red to say so. A coin's pill is grey OWNED once it is in the collection; the centred font-28
-## "OWNED" stamp this replaced is gone.
+## Rebuilds the whole set of pills.
 ##
 ## Deferred a frame because the GridContainer has not placed its children yet on the frame they
-## are added, and each pill anchors to its coin's global rect. Every caller reaches this with
-## selection cleared and scales back at 1, which is what keeps those rects the resting ones.
+## are added, and each pill anchors to its coin's global rect.
 func _refresh_pills() -> void:
 	if not is_inside_tree():
 		return
@@ -252,7 +231,7 @@ func _deselect_coin(rect: TextureRect) -> void:
 	if _active_tween:
 		_active_tween.kill()
 		_active_tween = null
-	Spin3D.clear(rect)   # 3D COINS (2026-11-30): the old pick stops spinning, flat again
+	Spin3D.clear(rect)
 	if _active_particles:
 		_active_particles.queue_free()
 		_active_particles = null
@@ -262,13 +241,11 @@ func _deselect_coin(rect: TextureRect) -> void:
 		rect.pivot_offset  = rect.size / 2.0
 
 
-const REVEAL_SLOW_SPIN := 0.3   # rad/s, the bought coin's turn once it has landed. TWEAKABLE.
-const SELECT_SPIN_SPEED := 0.8   # rad/s, the picked coin's slow 3D turn (as the Coin Case). TWEAKABLE.
+const REVEAL_SLOW_SPIN := 0.3
+const SELECT_SPIN_SPEED := 0.8
 
-## 3D COINS (user, 2026-11-30): like the Coin Case, the picked coin spins slowly on the spot
-## as a solid coin (Spin3D) instead of growing and shrinking. The sparkle stays; the
-## brightness pulse runs on the overlay's modulate (the rect's self_modulate is what hides
-## its flat art, and the price pill child must not pulse).
+## The sparkle stays; the brightness pulse runs on the overlay's modulate (the rect's
+## self_modulate is what hides its flat art, and the price pill child must not pulse).
 func _apply_selected_animation(rect: TextureRect) -> void:
 	if _active_tween:
 		_active_tween.kill()
@@ -375,7 +352,7 @@ func _show_purchase_display(coin_filename: String) -> void:
 	# Play flip animation, then reveal OK
 	await _play_flip_animation(coin_rect, back_tex, coin_tex)
 	ok_btn.visible = true
-	_reveal_ok_btn = ok_btn   # ISSUE #118 sibling: _input() presses this from the keyboard
+	_reveal_ok_btn = ok_btn
 
 	# Wait for player to dismiss
 	await ok_btn.pressed
@@ -400,8 +377,6 @@ func _show_purchase_display(coin_filename: String) -> void:
 
 	selected_coin_rect = null
 	ShopChrome.set_wallet_cash(wallet_chip, player_cash)
-	# Every pill, not just the one bought: the coin just purchased flips to grey OWNED and
-	# anything the remaining balance no longer covers flips green -> red.
 	_refresh_pills()
 	cancel_btn.disabled = false
 	_in_purchase_seq = false
@@ -418,9 +393,7 @@ func _on_cancel_pressed() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	# ISSUE #118 FIX ACTIVE (sibling of the holo shop): the coin shop's purchase reveal has the
-	# identical overlay + OK button, so it takes the identical keyboard handling -- Space / Enter
-	# / Escape press OK. Consumed so the press can't also fire ui_accept on a focused button.
+	# Consumed so the press can't also fire ui_accept on a focused button.
 	if _reveal_ok_btn != null and is_instance_valid(_reveal_ok_btn):
 		if UIInput.is_advance(event):
 			get_viewport().set_input_as_handled()
@@ -492,8 +465,6 @@ func _play_flip_animation(rect: TextureRect, back_tex: Texture2D, target_tex: Te
 	if back_tex == null or target_tex == null:
 		return
 
-	# 3D COINS (user, 2026-11-30): the bought coin flips as a solid coin (Spin3D) - back
-	# first, nine half-turns slowing to land face up - like a gifted/rewarded coin.
 	rect.texture = target_tex
 	rect.scale   = Vector2.ONE
 	var spin := Spin3D.overlay_on(rect, target_tex, back_tex)
@@ -507,9 +478,6 @@ func _play_flip_animation(rect: TextureRect, back_tex: Texture2D, target_tex: Te
 
 # ─── Coin name formatting ────────────────────────────────────────────────────
 # Reorders colour to front and appends "Coin", number goes last.
-#   "Gyarados Blue"      -> "Blue Gyarados Coin"
-#   "Pikachu Gold 1"     -> "Gold Pikachu Coin 1"
-#   "Team Plasma Silver 2" -> "Silver Team Plasma Coin 2"
 
 func _format_coin_name(raw: String) -> String:
 	var base   := raw.trim_suffix(".png")

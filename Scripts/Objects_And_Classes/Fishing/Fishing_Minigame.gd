@@ -11,23 +11,16 @@ const WorldBoatBob = preload("res://Scripts/Global_Scripts/World_Boat_Bob.gd")
 ## Built and owned by MapManager.start_fishing(); it frees itself and calls
 ## MapManager.finish_fishing() when it is done.
 ##
-## Style note: like the overworld Pokémon templates this uses NO tweens. Every motion is
-## hand-integrated against a per-state `_time` accumulator, with sin(PI*t) for hops and
-## linear ramps for deceleration, so it moves the same way the rest of the overworld does.
+## Style note: like the overworld Pokémon templates this uses NO tweens.
 ##
 ## The player is locked for the whole sequence with BOTH _player.lock_movement() and
-## MapManager.cutscene_active. That pair is load-bearing: _hide_message() restores
-## can_move as `not cutscene_active`, which is what lets a "the line snapped" box be
-## dismissed WITHOUT handing movement back while the rod is still reeling in.
+## MapManager.cutscene_active.
 
 # ---- tweakables -------------------------------------------------------------
 ## The user thinks in on-screen pixels; the camera is at 2.5x, so world = screen * 0.4.
 const SCREEN_TO_WORLD := 0.4
 
-## Rod pull-out. Every beat below is multiplied by PULL_OUT_TIME_SCALE, so the whole
-## sequence can be sped up or slowed down with one number. 1.0 was the original pace;
-## 4.0 quartered the speed to inspect it frame by frame; 0.8 is 5x faster than that.
-## The three turns and the flick come to about 0.43s in total at 0.8.
+## Rod pull-out.
 const PULL_OUT_TIME_SCALE := 0.8
 const SHAKE_TIME := 0.2 * PULL_OUT_TIME_SCALE   ## facing away from the water, shaking
 const SHAKE_STEPS := [-1.0, 1.0, 0.0]           ## sprite x offsets: left 1, right 2, left 1
@@ -36,8 +29,7 @@ const TURN_TIME := 0.12 * PULL_OUT_TIME_SCALE   ## per counterclockwise quarter 
 const FLICK_PAUSE := 0.0 * PULL_OUT_TIME_SCALE
 const FLICK_TIME := 0.1 * PULL_OUT_TIME_SCALE
 
-## Sprite scales. The art is pixel-for-pixel world px at 1.0; the rod reads far too big
-## against a 32px player at that size.
+## Sprite scales.
 const ROD_SCALE := 0.5
 const BOBBER_SCALE := 1.0
 const FISH_SCALE := 1.0
@@ -45,25 +37,20 @@ const FISH_SCALE := 1.0
 const CAUGHT_BASE_SCALE := 0.5
 ## How far the caught sprite follows the fish's size in the water -- deliberately much
 ## less than 1:1, so a tiny fish is not a speck on the line and a whale is not the whole
-## screen. Smaller than normal: linear, 0.5x -> 0.9, 0.75x -> 0.95. Bigger than normal:
-## log2, 1.2x -> ~1.07, 2x -> 1.25, 3x -> ~1.4, the biggest Wailord (~7.7x) -> ~1.74.
+## screen.
 const CAUGHT_SHRINK_PER_SIZE := 0.2
 const CAUGHT_GROW_PER_DOUBLING := 0.25
 const CAUGHT_FACTOR_MIN := 0.8
 const CAUGHT_FACTOR_MAX := 1.75
 
 ## Where the rod handle sits relative to the player origin, per facing, in world px.
-## Right hand for every direction.
 ##
 ## Measured off 1pokemontrainer_playerm.png: a 64px cell drawn centred at 0.5 scale, art
 ## from cell y=14 to y=59, so the sprite spans -9 (top of the head) to +13.5 (feet) in
 ## world px.
 ##
 ## These sprites are CHIBI, so the widest row of the silhouette is the HEAD, not the
-## shoulders -- taking the widest row put the handle on the player's chin. The arms are a
-## SECOND bulge further down: the front frame widens back out to 34px over world y +6 to
-## +9.5, and both side frames bulge over +7 to +10.5. So the hand is at y=+8.5, roughly
-## hip height, and x just inside the outer edge of that bulge.
+## shoulders -- taking the widest row put the handle on the player's chin.
 const HAND_OFFSET := {
 	"down": Vector2(-7.5, 8.5),
 	"up": Vector2(7.5, 8.5),
@@ -73,10 +60,6 @@ const HAND_OFFSET := {
 
 ## Rod angles in DEGREES, Godot convention: clockwise-positive, 0 = the rod as drawn
 ## (vertical rod points straight up, horizontal rod points up-and-out at ~19 degrees).
-## "raised" is the over-the-shoulder pose it is pulled out in and yanked back to;
-## "rest" is where it flicks to for the cast.
-## NOTE the sign on "left": the rod is MIRRORED for that facing (scale.x < 0), which
-## reverses which way a positive rotation tips the tip. -45 there pointed it at the floor.
 const ROD_RAISED_ANGLE := {"up": 40.0, "down": -40.0, "left": 45.0, "right": -45.0}
 const ROD_REST_ANGLE := {"up": 0.0, "down": 180.0, "left": 0.0, "right": 0.0}
 ## Facings where the rod is held on the far side of the body, so the rig draws behind the
@@ -89,16 +72,14 @@ const ROD_BEHIND_FACINGS := ["up", "left"]
 ##
 ## ROD_Z is absolute, which beats the sibling ordering _apply_depth() uses: the rod now
 ## draws in front of the PLAYER as well as the fence, including the "up" and "left"
-## facings where it is held on the far side of the body. That is the deliberate trade for
-## having it clear the railing.
+## facings where it is held on the far side of the body.
 const ROD_Z := 21
 const LINE_Z := 22
 const CAUGHT_Z := 23
 const DRIP_Z := 24
 const NAME_TAG_Z := 25
 
-## Cast. CAST_DISTANCE is only the FALLBACK for a map with no fishing spot --
-## normally the throw is half the zone's span along the cast (see _resolve_bounds).
+## Cast.
 const CAST_DISTANCE := 400.0 * SCREEN_TO_WORLD
 const CAST_TIME := 0.55
 ## Sideways casts arc downwards as well as outwards.
@@ -111,12 +92,10 @@ const SPLASH_RINGS := 1.3
 
 ## The music drops away the instant Space is pressed and is timed to land on silence at
 ## about the moment the bobber does -- the pull-out plus the cast comes to just under a
-## second. It only comes back when the player clears the catch/failure message.
-## Ducks bgm_player only -- never the Music bus, which carries the player's own slider.
+## second.
 const BGM_FADE_OUT := 1.0
 const BGM_FADE_IN := 1.0
-## ...but not straight away. A chain fisher casting again inside this window never hears
-## the track come back at all, because the next cast's fade to 0 cancels the pending one.
+## ...but not straight away.
 const BGM_FADE_IN_DELAY := 2.0
 ## The sea bed (owned by FishingZone) comes UP to full as the music goes down, and back
 ## to its idle half when the message is cleared.
@@ -143,7 +122,6 @@ const FIGHT_SPLASH := {
 const SPLASH_Z := 22
 
 ## Bobber animation, in FishingArt's 14-frame table (0-based; the user counts 1-14).
-## Frames 0-6 are the cast row, 7-13 the floating row -- see Fishing_Art.gd.
 ##
 ##   splash  the moment it hits the water: straight down the cast row 1..7, then back up
 ##           the floating row 14..8, and it is left sitting at 8
@@ -157,18 +135,14 @@ const BOBBER_IDLE_FRAMES := [7, 8, 9, 10, 9, 8]
 const BOBBER_IDLE_FPS := 4.0
 const BOBBER_BITE_SEQUENCE := [7, 8, 9, 10, 11, 12, 13, 6]
 ## Coming back OUT: the cast row played backwards, 7 down to 1, so it ends on the same
-## fully-out-of-the-water frame the throw starts from. It has to be the cast row -- those
-## frames have the pale grey weight on the bottom of the bobber, which is what it looks
-## like in the air; the floating row's bottom is the dark submerged one.
+## fully-out-of-the-water frame the throw starts from.
 const BOBBER_SURFACE_SEQUENCE := [6, 5, 4, 3, 2, 1, 0]
 const BOBBER_BITE_FPS := 45.0
 
-## Fish approach. Distances are measured out from the BOBBER, away from the player.
+## Fish approach.
 const FISH_SPAWN_DISTANCE := 200.0 * SCREEN_TO_WORLD
 const FISH_SPAWN_LATERAL := 100.0 * SCREEN_TO_WORLD
-## Underwater silhouettes read better slightly see-through. This is the alpha a fully
-## faded-in fish sits at; _fish_alpha stays a 0-1 fade PROGRESS and is scaled by it, so
-## the fade still takes FISH_FADE_IN seconds however transparent the fish ends up.
+## Underwater silhouettes read better slightly see-through.
 const FISH_ALPHA := 0.8
 const FISH_FADE_IN := 1.0
 ## 50% up on the original 8-16: the creep up on the bait was a long wait.
@@ -181,23 +155,18 @@ const FISH_ANIM_FPS := 4.0
 ## is out of energy and getting its breath back.
 const FISH_ANIM_FIGHT_SCALE := 6.0
 const FISH_ANIM_TIRED_SCALE := 0.25
-## Swim cycles, as (frame, mirrored) pairs. The small fish never mirror -- they have
-## five frames of their own, three straight and two darting.
+## Swim cycles, as (frame, mirrored) pairs.
 const FISH_CALM_FRAMES := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 0), Vector2i(2, 0)]
 const FISH_FAST_FRAMES := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(3, 0), Vector2i(1, 0),
 		Vector2i(0, 0), Vector2i(2, 0), Vector2i(4, 0), Vector2i(2, 0)]
 ## The BIG fish only has four frames, so the second half of its cycle is the first half
-## MIRRORED: 1 2 3 2 1, then 2 3 2 flipped, back to 1. The fast cycle is the same with
-## the dart (frame 4) dropped in after each 3.
+## MIRRORED: 1 2 3 2 1, then 2 3 2 flipped, back to 1.
 const FISH_BIG_CALM_FRAMES := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(1, 0),
 		Vector2i(0, 0), Vector2i(1, 1), Vector2i(2, 1), Vector2i(1, 1), Vector2i(0, 0)]
 const FISH_BIG_FAST_FRAMES := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0),
 		Vector2i(1, 0), Vector2i(0, 0), Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1),
 		Vector2i(1, 1), Vector2i(0, 0)]
-## How fast it can swing its nose round, in radians per second. It used to snap: a
-## turn at the end of a run flipped the sprite through 180 degrees in one frame, which
-## reads as the fish mirroring itself across the line rather than turning. At 7.0 a full
-## about-face takes a bit under half a second.
+## How fast it can swing its nose round, in radians per second.
 const FISH_TURN_RATE := 7.0
 const FISH_FLEE_SPEED := 90.0
 const FISH_FLEE_FADE := 0.6
@@ -206,14 +175,7 @@ const BITE_DELAY_MIN := 0.1
 const BITE_DELAY_MAX := 2.0
 const BITE_WINDOW := 1.0
 
-## Tug-of-war. Line strength runs -100 (slack, about to be dropped) to +100 (snapped).
-## Only MISTAKES load the line now: countering correctly holds it wherever it is and just
-## tires the fish out, so the fight is about reading the fish's run rather than rationing
-## a pull. At line strength 100 a wrong hold snaps it in ~1.25 s and letting go drops it
-## slack in ~1.3 s, so the right key has to be held most of the time.
-## With no input the line drifts towards slack: quickly while it is still red (above 0)
-## so an overloaded line cools down fast, slowly once it is blue (below 0) so a slack line
-## is not dropped in a blink.
+## Tug-of-war.
 const TENSION_DECAY_RED := 120.0
 const TENSION_DECAY_BLUE := 75.0
 const TENSION_CORRECT := 0.0     ## countering the right way costs the line nothing
@@ -222,8 +184,7 @@ const TENSION_CORRECT := 0.0     ## countering the right way costs the line noth
 ## nearly dropped, instead of leaving it sitting in the blue.
 const TENSION_CORRECT_RECOVER := 75.0
 const TENSION_WRONG := 80.0      ## per second pulling the wrong way
-## One hit per REEL press made while the fish still has fight in it. Enough that
-## panic-mashing early costs, not so much that a couple of hopeful presses end the fight.
+## One hit per REEL press made while the fish still has fight in it.
 const TENSION_WRONG_PRESS := 10.0
 ## While the fish is blown, the line settles back to neutral from EITHER side at this rate
 ## per second -- that is what the mashing window is for: it hands you a clean line for the
@@ -231,11 +192,8 @@ const TENSION_WRONG_PRESS := 10.0
 const TENSION_REST_RECOVER := 150.0
 const ENERGY_DRAIN := 10.0       ## per second of correct input
 ## The fish also tires on its own, a flat amount of energy every second whatever the
-## player is doing, so a fight always moves forwards. Flat, not a share of the bar: a
-## 50-energy Magikarp blows in 25 s uncountered, a 300-energy Wailord takes 150 s.
+## player is doing, so a fight always moves forwards.
 const ENERGY_BLEED := 2.0
-## Every time the fish blows, the bar it gets back after resting is this much smaller
-## than the last one (compounding: 100 -> 90 -> 81 ...), so a long fight gets easier.
 const ENERGY_MAX_LOSS_PER_REST := 0.10
 ## Speed and tail scale while it is blown and getting its breath back.
 const TIRED_SPEED_FACTOR := 0.25
@@ -243,32 +201,22 @@ const TIRED_SPEED_FACTOR := 0.25
 ## pulling the wrong way lets it run.
 const FIGHT_INPUT_SLOW := 0.7
 const FIGHT_INPUT_FAST := 1.3
-## The run out to `initial_distance` after the strike is swum at the fish's FIGHTING
-## speed (its `lateral_speed`, the same one it runs side to side at), not at the crawl it
-## crept up on the bait with -- a hooked fish bolting is the fastest it ever moves. The
-## fight proper does not start until it arrives; see _process_fight.
-## The fish is on a LEASH at whatever range it has been reeled to. It surges out to
-## FIGHT_SURGE beyond that and comes back to it, over and over, but can never get further
-## in than the leash -- so ground won by reeling is never given back, and the only thing
-## that shortens the fight is mashing during a rest.
+## The run out to `initial_distance` after the strike is swum at the fish's FIGHTING speed
+## (its `lateral_speed`, the same one it runs side to side at), not at the crawl it crept
+## up on the bait with -- a hooked fish bolting is the fastest it ever moves.
 const FIGHT_SURGE := 55.0        ## world px it can run out beyond the leash
 const FIGHT_SURGE_SPEED_MIN := 30.0
 const FIGHT_SURGE_SPEED_MAX := 70.0
-## How long it holds one direction before turning. Long: a fish that changes its mind
-## twice a second is a flicker, not a run the player can read and counter.
+## How long it holds one direction before turning.
 const FIGHT_SWITCH_MIN := 2.5    ## seconds before the fish turns and dashes back
 const FIGHT_SWITCH_MAX := 5.0
 ## The fish runs inside a CONE opening out from the player, so it thrashes right across
 ## the screen while it is still out at sea and is drawn in towards dead ahead as it is
-## landed. Running into the wall of the cone does NOT turn it round: it keeps swimming
-## that way and simply stops making ground, which reads as a fish straining against the
-## line rather than one bouncing between two invisible walls.
+## landed.
 ##
 ## The room it has is measured against WHERE THE BOBBER LANDED, not against the far wall:
 ## FIGHT_CONE_MIN at the catch line, FIGHT_CONE_MIN + FIGHT_CONE_AT_CAST out at the cast,
 ## and it keeps opening past that (the spot's own side walls bound it in the end).
-## FIGHT_CONE_POWER above 1 is what makes it pinch in towards the player instead of
-## tapering in a straight line.
 ##
 ## These three are FITTED to the shape the user drew over a screenshot, sampled at eight
 ## depths; the curve is within a couple of world px of that drawing the whole way down.
@@ -276,10 +224,7 @@ const FIGHT_CONE_MIN := 24.0      ## world px of sideways room AT the catch line
 const FIGHT_CONE_AT_CAST := 250.0 ## extra room out where the bobber landed
 const FIGHT_CONE_POWER := 2.2     ## >1 pinches it in towards the player
 ## Reeling is a MASH, not a hold: every Space/Enter press drags the leash in by the
-## fish's `reel_step`. How much ground a rest wins is down to how fast the player can
-## hit it.
-## FALLBACK only: with a fishing spot the catch line is that rectangle's edge
-## nearest the player (see _resolve_bounds), not a fixed distance.
+## fish's `reel_step`.
 const CATCH_DISTANCE := 200.0 * SCREEN_TO_WORLD
 const CATCH_PAUSE := 0.1
 
@@ -290,10 +235,7 @@ const RETRACT_SPEED := 360.0
 const CATCH_YANK_SPEED := 180.0
 const RETRACT_HOLD := 0.2
 
-## The caught Pokémon's hop back into the water, mirroring PokemonSkittish. It JUMPS UP
-## off the rod first and only then dives away: for the first HOP_RISE of the hop it
-## climbs and barely travels, and after that it drops fast and covers the ground. A
-## single sin() arc with steady travel just slid it off the line.
+## The caught Pokémon's hop back into the water, mirroring PokemonSkittish.
 const HOP_TIME := 0.55
 const HOP_HEIGHT := 26.0
 const HOP_SPEED := 260.0
@@ -302,24 +244,18 @@ const HOP_RISE := 0.35
 ## actually travelling once it is clear.
 const HOP_TURN_TIME := 0.2
 
-## Water running off the Pokémon while it hangs on the line. One pixel every
-## DRIP_INTERVAL from somewhere along its underside, falling away and fading out.
+## Water running off the Pokémon while it hangs on the line.
 const DRIP_INTERVAL := 0.09
 const DRIP_LIFE := 0.55
 
 ## DEBUG ONLY (DebugMode.is_enabled()): the rolled species' name, floated above the
 ## silhouette so it is obvious which fish is on the line while the fight is being tuned.
-## World px above the fish's head, which is the silhouette's own origin.
 const NAME_TAG_OFFSET := 9.0
 const NAME_TAG_FONT_SIZE := 8
 const NAME_TAG_WIDTH := 160.0
 const NAME_TAG_COLOUR := Color(1.0, 0.95, 0.6)
 
 ## The rainbow NEW! shown over the player's head the first time a species is landed.
-## ALL WORLD PIXELS -- the camera is at 2.5x, so these are 2.5x bigger on screen: a
-## font size of 14 renders at 35, and it rises 45 screen pixels over RISE_TIME.
-## RISE / RISE_TIME is the drift SPEED; scale both by the same factor to change how
-## long it lives without changing how fast it climbs.
 const NEW_TAG_OFFSET    := 26.0   ## world px above the player's origin
 const NEW_TAG_FONT_SIZE := 14
 const NEW_TAG_RISE      := 18.0
@@ -328,9 +264,7 @@ const NEW_TAG_FADE_TIME := 2.2
 const NEW_TAG_Z := 26
 
 ## The white "+123" Fish Coin reward floated over the player on every catch, same rise and
-## fade as the NEW! tag, with the Fish Coin icon to its left. World px, like NEW_TAG_*.
-## When the catch is ALSO new, NEW! rises from FISH_COIN_TAG_STACK higher up so the two
-## never overlap.
+## fade as the NEW! tag, with the Fish Coin icon to its left.
 const FISH_COIN_ICON := "res://Image_Assets/Icons/Reward_Icons/FishCoin.png"
 const FISH_COIN_TAG_FONT_SIZE := 12
 const FISH_COIN_TAG_ICON_H := 12.0
@@ -339,8 +273,7 @@ const FISH_COIN_TAG_STACK := 16.0
 
 ## What happens to a landed fish after the catch box is dismissed: if FISH has room for
 ## its species (FishShopTanks.has_room) it is beamed there (FishTeleport) for the
-## FishingData.fish_shop_bonus; if not, it hops back into the water. The labels that
-## say which, floated over the player like the coin tag:
+## FishingData.fish_shop_bonus; if not, it hops back into the water.
 const SENT_LABEL := "Sent to FISH"
 const MAX_CAUGHT_LABEL := "Maximum %s caught"
 const NO_ROOM_LABEL := "No room at FISH to send %s"
@@ -351,8 +284,6 @@ const WATER_CLEAR_ROWS := 5.0
 const WATER_FADE_ROWS := 8.0
 
 ## Line.
-## Exactly one world pixel, the same width as the bobber's antenna -- 0.8 rendered two
-## screen pixels against the antenna's two-and-a-half and sat visibly off to one side.
 const LINE_WIDTH := 1.0
 const LINE_SLACK_FAR := Color8(18, 38, 110)    ## -100
 const LINE_SLACK_NEAR := Color8(90, 200, 230)  ## -50
@@ -364,9 +295,7 @@ const LINE_TIGHT_FAR := Color8(130, 10, 10)    ## +100
 const CAMERA_LERP := 6.0
 
 ## Sound. _sfx() checks the file is there before it loads, so one that has not been
-## imported yet is silent rather than a crash. Move these to preloaded constants in
-## Sound_Manager_Script.gd once they are all settled (a preload of a missing file won't
-## compile).
+## imported yet is silent rather than a crash.
 const SFX := {
 	"cast": "res://Audio/SFX/FishRodCast.ogg",
 	"splash": "res://Audio/SFX/FishBobberSplash.ogg",
@@ -380,26 +309,17 @@ const SFX := {
 	"teleport": "res://Audio/SFX/FishTeleport.ogg",
 }
 
-## Water noise during the fight. A splash every so often, picked from the two "good"
-## files at random when the player is countering or doing nothing and the one "bad" file
-## when they are pulling the wrong way, each at a random pitch (which also shifts its
-## tempo) so the same handful of samples never settles into a rhythm.
+## Water noise during the fight.
 const FIGHT_SFX_GOOD_MIN := 0.5
 const FIGHT_SFX_GOOD_MAX := 2.0
 const FIGHT_SFX_BAD_MIN := 0.4
 const FIGHT_SFX_BAD_MAX := 1.0
 const FIGHT_SFX_PITCH := 0.1
 
-## The catch: its own cry first, and the jingle timed to land as the cry runs out. The
-## lead shaves a sliver off so the two meet rather than leaving a gap. A species with no
-## cry file gets the jingle straight away.
+## The catch: its own cry first, and the jingle timed to land as the cry runs out.
 const JINGLE_AFTER_CRY_LEAD := 0.06
 
-## PER-SPECIES STATS. These six are NOT constants: they are the rolled species' own,
-## read from the Pokemon registry (OverworldPokemonData.fish_stats, edited in
-## DEL -> FISH TABLE), so a Magikarp fights a Magikarp's fight on every map and at every
-## time of day. Their defaults are exactly the numbers this file used before they were
-## tunable, so a species with none of them set fights the way it always did.
+## PER-SPECIES STATS.
 ##
 ##   _stats.energy            stamina bar; correct input drains it at ENERGY_DRAIN/s
 ##   _stats.line_strength     +/- limit the line snaps at (the -100..+100 of old)
@@ -408,18 +328,15 @@ const JINGLE_AFTER_CRY_LEAD := 0.06
 ##   _stats.initial_distance  world px the hook runs it out PAST the bobber (0 = no run)
 ##   _stats.lateral_speed     world px/s of its run across the cast
 
-## One line per way of losing a fish, so the player is told WHICH mistake they made
-## rather than being left to work it out: the line ran red (too much wrong input), the
-## line ran blue (no tension at all), or the strike window closed. Running out to the far
-## edge of the water loses nothing -- that edge is a wall (_clamp_to_cone).
-## ESCAPED_MESSAGE is the fallback for a fish that goes away without a reason of its own.
+## One line per way of losing a fish, so the player is told WHICH mistake they made rather
+## than being left to work it out: the line ran red (too much wrong input), the line ran
+## blue (no tension at all), or the strike window closed.
 const BREAK_MESSAGE := "The line snapped!"
 const SLACK_MESSAGE := "No tension on rod, the fish broke free!"
 const TOO_LATE_MESSAGE := "You reeled in too late, the fish got away!"
 const ESCAPED_MESSAGE := "It got away..."
-## BAIT (user 2026-12-01): with bait on the hook. Struck while the fish was still sniffing
-## at it (before the bite) = the fish is lost but the bait is kept. Once it BITES the bait is
-## gone (used up at the bite), whether it is landed, struck too late or lost in the fight.
+## Struck while the fish was still sniffing at it (before the bite) = the fish is lost but the
+## bait is kept.
 const SCARED_KEPT_BAIT_MESSAGE := "The fish got scared off, but it didn't take my bait."
 const TOO_LATE_BAIT_MESSAGE := "You reeled in too late, the fish got away and stole my bait!!"
 const BREAK_BAIT_MESSAGE := "The line snapped! The fish got away and stole my bait!!"
@@ -455,8 +372,7 @@ var _rod_angle: float = 0.0
 var _bobber_frame: int = 0
 var _bobber_anim: float = 0.0
 var _bobber_pos: Vector2 = Vector2.ZERO
-## The cast ARC, which tilts downwards for a sideways throw. Only the throw uses it --
-## every distance, edge and leash in the fight is measured along _axis.
+## The cast ARC, which tilts downwards for a sideways throw.
 var _cast_dir: Vector2 = Vector2.DOWN
 var _cast_speed: float = 0.0
 ## The straight line out from the player towards the water, and how far the bobber is
@@ -465,44 +381,38 @@ var _axis: Vector2 = Vector2.DOWN
 var _cast_distance: float = CAST_DISTANCE
 
 ## A one-shot bobber animation (the splash-down, or being taken under), played on top of
-## whatever state is running. Empty when nothing is playing.
+## whatever state is running.
 var _bobber_seq: Array = []
 var _bobber_seq_time: float = 0.0
 var _bobber_seq_fps: float = 1.0
 var _bite_anim: bool = false
 
-## The spot's water rectangle and what it works out to for this cast, all measured from
-## the player: _catch_radial is its nearest edge (reel the fish over it and it is landed),
-## _far_radial the edge opposite the player, and _side_min/_side_max the side edges --
-## all three are walls the fish is held inside, never a way to lose it. Left at the fallbacks when the
-## map has no fishing spot.
+## The spot's water rectangle and what it works out to for this cast, all measured from the player:
+## _catch_radial is its nearest edge (reel the fish over it and it is landed), _far_radial the edge
+## opposite the player, and _side_min/_side_max the side edges -- all three are walls the fish is held
+## inside, never a way to lose it.
 var _bounds: Rect2 = Rect2()
 var _catch_radial: float = CATCH_DISTANCE
 var _far_radial: float = INF
-## Radial distance of the splashdown. The cone's width is measured against this, so the
-## fight is shaped by how far the player actually cast rather than by the size of the sea.
-## Seeded from the zone and then corrected to where the bobber really landed.
+## Radial distance of the splashdown.
 var _cast_radial: float = CATCH_DISTANCE + CAST_DISTANCE
 var _side_min: float = -INF
 var _side_max: float = INF
 
 var _fish_species: String = ""
-## BAIT (2026-12-01): the bait on the hook ("" = none; FishingZone's hold-Space cards) and
-## whether a fish has taken it (used up at the bite).
 var _bait: String = ""
 var _bait_taken: bool = false
-## This bite is shiny (OverworldPokemonData.roll_shiny, one roll per fish). Recruiting it keeps it.
+## This bite is shiny (OverworldPokemonData.roll_shiny, one roll per fish).
 var _fish_shiny: bool = false
 ## The rolled row's weight on its table (its rarity, for the Fish Coin reward) and this
-## particular fish's size roll, FishingData.FISH_SIZE_ROLL_MIN..MAX. The roll scales the
-## silhouette, the Pokémon pulled out and the reward alike.
+## particular fish's size roll, FishingData.FISH_SIZE_ROLL_MIN..MAX.
 var _fish_rate: float = 0.0
 var _size_roll: float = 1.0
 ## Decided when the catch is banked (_show_catch_message): true = there was room at
 ## FISH, so it is beamed there for the bonus; false = it hops back into the water.
 var _send_to_shop: bool = false
-## FOLLOWING POKÉMON: this catch liked a food in the bag and won the roll -- it follows
-## the player instead of going to FISH or back in the water. Rolled once, with the banking.
+## FOLLOWING POKÉMON: this catch liked a food in the bag and won the roll -- it follows the
+## player instead of going to FISH or back in the water.
 var _befriended: bool = false
 ## This catch took the species' last free place at FISH ("Maximum X caught").
 var _filled_last_slot: bool = false
@@ -510,13 +420,10 @@ var _shop_bonus: int = 0
 ## Ticks (msec) at which the last floating label has gone, so a milestone phone call
 ## waits for it (see _finish).
 var _labels_end_msec: int = 0
-## The rod being fished with (FishingRods.current()), read once in _ready. `_rod_factor`
-## is its 1 + modifier: it scales the fish's line_strength / reel_step / recharge_time
-## (applied to _stats in _spawn_fish), ENERGY_DRAIN and both TENSION_DECAY rates.
+## The rod being fished with (FishingRods.current()), read once in _ready.
 var _rod_stats: Dictionary = {}
 var _rod_factor: float = 1.0
-## The rolled species' six fight numbers -- see the PER-SPECIES STATS note above. Always
-## fully populated (fish_stats fills every key), so it can be read without a .get.
+## The rolled species' six fight numbers -- see the PER-SPECIES STATS note above.
 var _stats: Dictionary = OverworldPokemonData.fish_stats("")
 var _fish_frame: int = 0
 ## Which silhouette set the rolled species uses, whether the current frame is mirrored,
@@ -537,16 +444,14 @@ var _bite_delay: float = 0.0
 
 var _tension: float = 0.0
 var _energy: float = 0.0
-## What a rest refills _energy to. Starts at the species' `energy` and shrinks by
-## ENERGY_MAX_LOSS_PER_REST each time the fish blows.
+## What a rest refills _energy to.
 var _energy_max: float = 0.0
 var _fight_side: float = 1.0
 var _fight_switch: float = 0.0
-## Seconds of "blown" left. Above zero the fish is resting, the line is recovering and
-## mashing reels it in; it is the only window in which reeling does anything.
+## Seconds of "blown" left.
 var _rest_left: float = 0.0
 ## Radial distance from the player the fish is tethered at -- the closest it has been
-## reeled. It never gets back inside this.
+## reeled.
 var _leash: float = 0.0
 ## Which way along the cast axis it is currently surging, and how fast on this leg.
 var _surge_dir: float = 1.0
@@ -571,22 +476,18 @@ var _splash_timer: float = 0.0
 ## Counts down to the next fight splash SOUND, which runs on its own timing (and its own
 ## random interval) rather than with the splash particles.
 var _fight_sfx_timer: float = 0.0
-## Seconds until the catch jingle, counted down from the length of the cry. Negative
-## means there is no jingle pending.
+## Seconds until the catch jingle, counted down from the length of the cry.
 var _jingle_left: float = -1.0
 
 ## The map's FishingZone, which owns the looping sea bed.
 var _zone: FishingZone = null
 ## The `fishing_spot` spawn point this cast belongs to ({} on a map with none): its
-## region is _bounds and its table is what bites. Worked out once, in _resolve_bounds().
+## region is _bounds and its table is what bites.
 var _spot: Dictionary = {}
-## Which row of the caught Pokémon's sheet is on screen. The sink shader's waterline is
-## measured inside that row, so it has to follow the hop's turn -- reading `water_dir`
-## after the turn is what killed the blue-from-the-bottom fade.
+## Which row of the caught Pokémon's sheet is on screen.
 var _caught_row: int = 1
 ## The opaque bounding box of the caught Pokémon's current frame, in texture pixels
-## relative to its cell's top-left. Most of a 64px cell is empty, so hanging the sprite
-## by its CENTRE put the Pokémon nowhere near the end of the line.
+## relative to its cell's top-left.
 var _caught_bbox: Rect2 = Rect2()
 
 var _message_open: bool = false
@@ -623,26 +524,22 @@ func _ready() -> void:
 	_apply_rod()
 	_snap_bobber_to_tip()
 	# The player is locked for the whole sequence, which normally kills the mouse wheel
-	# too. Fishing is long enough that they want to be able to pull the camera in on the
-	# bobber, so the zoom is let through for the duration -- see Player_Object_Script.
+	# too.
 	if _player != null:
 		_player.zoom_while_locked = true
 	# Straight away, not at the cast: the pull-out plus the throw comes to just under a
-	# second, so the music lands on silence at about the moment the bobber does. The sea
-	# comes up to full underneath it.
+	# second, so the music lands on silence at about the moment the bobber does.
 	SoundManagerScript.fade_bgm(0.0, BGM_FADE_OUT)
 	if _zone != null and is_instance_valid(_zone):
 		_zone.set_ambience(SEA_FISHING_LEVEL, BGM_FADE_OUT)
 	_set_state(State.SHAKE)
-	add_to_group("fishing_minigame")   # ISSUE #607
+	add_to_group("fishing_minigame")
 	_build_touch_x()
 
 
 ## Works the whole cast out of the fishing SPOT the player is casting from -- the nearest
 ## `fishing_spot` spawn point, whose region is the water: how far to throw, where the
-## catch line is, and the far and side walls it is held inside. The
-## same spot decides what bites (_spawn_fish). A map with no fishing spot at all keeps
-## the old fixed numbers.
+## catch line is, and the far and side walls it is held inside.
 func _resolve_bounds() -> void:
 	_axis = _dir_vector(water_dir)
 	_catch_radial = CATCH_DISTANCE
@@ -714,9 +611,7 @@ func _build_line() -> void:
 
 
 ## Whenever the player is facing AWAY from us the rod and bobber go BEHIND them; every
-## other facing they go in front. Re-applied on every turn rather than once from
-## water_dir, because the pull-out spins the player through all four directions and the
-## rod has to sit correctly in each of them.
+## other facing they go in front.
 ##
 ## Done by sibling order, not z_index: equal z_index draws in tree order, and the rig
 ## stays after the tilemaps either way, so it can never sink under the ground the way a
@@ -738,10 +633,7 @@ func _apply_depth() -> void:
 	var parent := get_parent()
 	if parent == null or _player == null or not is_instance_valid(_player):
 		return
-	# Only move when we are on the wrong side of the player. Moving unconditionally is
-	# NOT idempotent: once the rig sits before the player, the player's index is the
-	# rig's + 1, so "move to the player's index" pushes the rig back in front of them --
-	# which is why two "behind" beats in a row ended up facing the wrong way round.
+	# Only move when we are on the wrong side of the player.
 	var player_index := _player.get_index()
 	if behind and get_index() > player_index:
 		parent.move_child(self, player_index)
@@ -755,7 +647,7 @@ func _apply_depth() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	_process_touch_release()   # ISSUE #607
+	_process_touch_release()
 	match _state:
 		State.SHAKE: _process_shake()
 		State.TURN_AWAY, State.TURN_BACK: _process_turn()
@@ -810,7 +702,6 @@ func _input(event: InputEvent) -> void:
 	_on_accept()
 
 
-## Space / A (or a tap, ISSUE #607): hook, reel, or yank too early.
 func _on_accept() -> void:
 	match _state:
 		State.CAST, State.WAIT, State.SINK:
@@ -823,9 +714,7 @@ func _on_accept() -> void:
 		State.BITE:
 			_hook()
 		State.FIGHT:
-			# Reeling is a mash. A press lands a notch while the fish is blown, and is a
-			# costly mistake at any other time -- the player can always try, and pays for
-			# it if the fish still has fight in it.
+			# Reeling is a mash.
 			if _rest_left > 0.0:
 				_reel_step()
 			else:
@@ -895,8 +784,7 @@ func _apply_rod() -> void:
 		return
 	_rod.global_position = _player.global_position + HAND_OFFSET.get(_facing, Vector2.ZERO)
 	# A negative x scale mirrors the rod about its handle, which is what "flip it so the
-	# red tip points left" means. Scale is applied before rotation, so the angle below
-	# still reads clockwise on screen either way.
+	# red tip points left" means.
 	_rod.scale = Vector2(-ROD_SCALE if _facing == "left" else ROD_SCALE, ROD_SCALE)
 	_rod.rotation_degrees = _rod_angle
 
@@ -962,8 +850,7 @@ func _splash(at: Vector2) -> void:
 
 
 ## Moves the bobber so its WATERLINE -- the bottom edge of the frame -- lands on
-## `global_point`. Every frame of the sink art is drawn hanging off that same waterline,
-## so this is the one anchor that keeps a sinking bobber still in the water.
+## `global_point`.
 func _place_bobber(global_point: Vector2) -> void:
 	_bobber_pos = global_point
 	_bobber.global_position = global_point
@@ -990,8 +877,7 @@ func _snap_bobber_to_tip() -> void:
 	_place_bobber_by_top(_rod_tip())
 
 
-## Where the line ties on: the top pixel of the current frame. It shares its x with the
-## bobber's own origin, so the line runs exactly down the middle of the antenna.
+## Where the line ties on: the top pixel of the current frame.
 func _bobber_tie() -> Vector2:
 	return _bobber.to_global(FishingArt.bobber_top(_bobber_frame) + _bobber.offset)
 
@@ -1002,8 +888,7 @@ func _bobber_waterline() -> Vector2:
 
 
 ## The bobber's BOTTOM visible pixel -- the end of the line, which is what a caught
-## Pokémon hangs from. Not the same as the waterline: the frame's rect runs a little
-## past the art in the frames that are still riding high.
+## Pokémon hangs from.
 func _bobber_low() -> Vector2:
 	return _bobber.to_global(FishingArt.bobber_low(_bobber_frame) + _bobber.offset)
 
@@ -1013,8 +898,7 @@ func _tip_park() -> Vector2:
 	return _rod_tip() + Vector2(0.0, _bobber_drop())
 
 
-## Starts a one-shot bobber animation. It is advanced by _advance_bobber_seq() from
-## whichever state is running.
+## Starts a one-shot bobber animation.
 func _play_bobber_seq(seq: Array, fps: float) -> void:
 	_bobber_seq = seq
 	_bobber_seq_time = 0.0
@@ -1055,8 +939,7 @@ func _spawn_fish() -> void:
 	_stats = OverworldPokemonData.fish_stats(_fish_species)
 	if _fish_species == "":
 		return  # nothing lives here at this hour; the player reels in by hand
-	# The rod's side of the fight. A copy: fish_stats() builds a fresh dictionary, and
-	# the reward (FishingData.fish_coin_points) reads the registry, never this.
+	# The rod's side of the fight.
 	for key in ["line_strength", "reel_step", "recharge_time"]:
 		_stats[key] = float(_stats[key]) * _rod_factor
 	_fish_big = OverworldPokemonData.species_big_fish(_fish_species)
@@ -1099,12 +982,9 @@ func _apply_fish_scale() -> void:
 	_fish.scale = Vector2(-_fish_size if _fish_flip else _fish_size, _fish_size)
 
 
-## Points the fish's head along `direction`. The art swims "up" at rotation 0.
+## Points the fish's head along `direction`.
 ##
-## `snap` is for the one-off beats that are MEANT to be instant -- the hook, bolting. Left
-## false, the fish only starts turning that way and _turn_fish() walks it round over the
-## next few frames, which is what stops a change of direction reading as the sprite
-## mirroring itself across the line.
+## `snap` is for the one-off beats that are MEANT to be instant -- the hook, bolting.
 func _aim_fish(direction: Vector2, snap: bool = true) -> void:
 	if direction.length_squared() <= 0.0001:
 		return
@@ -1181,8 +1061,7 @@ func _process_wait(delta: float) -> void:
 # 4/5 -- THE BITE
 # ============================================================
 
-## The fish is at the bait. After its own little delay it takes the bobber under, and
-## the bobber vanishing is the ONLY cue the player gets -- there is no "!" any more.
+## The fish is at the bait.
 func _process_sink(delta: float) -> void:
 	if _time < _bite_delay:
 		_tick_bobber_idle(delta)
@@ -1193,7 +1072,7 @@ func _process_sink(delta: float) -> void:
 		_play_bobber_seq(BOBBER_BITE_SEQUENCE, BOBBER_BITE_FPS)
 	if _advance_bobber_seq(delta):
 		return
-	# Gone. One big boil of water at its mouth, and the window to strike opens.
+	# Gone.
 	_bobber.visible = false
 	_fish_splash("big")
 	_take_bait()
@@ -1227,13 +1106,9 @@ func _hook() -> void:
 	_yanking = false
 	_fight_sfx_timer = randf_range(FIGHT_SFX_GOOD_MIN, FIGHT_SFX_GOOD_MAX)
 	if _fish != null and is_instance_valid(_fish):
-		# The fish's own `initial_distance` is how far past THE BOBBER the strike runs it
-		# out -- added to wherever the cast landed, not measured from the player, because
-		# the throw is half the spot's water and differs from spot to spot. That
-		# is where the leash starts: it works in and out from there and only ever gets
-		# closer by being reeled. It swims out there at its fighting speed, never teleports.
-		# Clamped into the zone, FIGHT_SURGE short of the far wall so the in-and-out
-		# surge has room to swing before the wall stops it.
+		# The fish's own `initial_distance` is how far past THE BOBBER the strike runs it out
+		# -- added to wherever the cast landed, not measured from the player, because the
+		# throw is half the spot's water and differs from spot to spot.
 		var bobber_radial := (_bobber_pos - _player.global_position).dot(_axis)
 		_leash = clampf(bobber_radial + float(_stats["initial_distance"]), _catch_radial,
 				maxf(_catch_radial, _far_radial - FIGHT_SURGE))
@@ -1242,8 +1117,7 @@ func _hook() -> void:
 		_yanking = radial < _leash
 		if not _yanking:
 			_clamp_to_leash()
-		# Turns on the spot about its head, which is what the hook is through. The
-		# target has to come with it, or _turn_fish() simply walks it back round.
+		# Turns on the spot about its head, which is what the hook is through.
 		_fish.rotation += PI
 		_fish_aim = -_fish_aim
 		_fish_aim_target = _fish_aim
@@ -1259,10 +1133,7 @@ func _process_fight(delta: float) -> void:
 		_begin_retract(ESCAPED_MESSAGE)
 		return
 
-	# The strike's run for open water. It swims out at its FIGHTING speed and nothing else
-	# happens until it gets there: no side-to-side run to counter, no line load either
-	# way, no energy burnt. It is the "it's running!" beat, and the fight starts when it
-	# stops running.
+	# The strike's run for open water.
 	if _yanking:
 		var out_now := (_fish.global_position - _player.global_position).dot(_axis)
 		var step_out := minf(float(_stats["lateral_speed"]) * delta, _leash - out_now)
@@ -1341,8 +1212,7 @@ func _process_fight(delta: float) -> void:
 		return
 
 	# Side to side across the cast, and in and out along it between the leash and
-	# FIGHT_SURGE beyond it. Countering slows the whole run down, pulling the wrong way
-	# lets it go faster, and a blown fish barely moves.
+	# FIGHT_SURGE beyond it.
 	var tired := TIRED_SPEED_FACTOR if resting else 1.0
 	var input_factor := 1.0
 	if pulled != 0.0:
@@ -1358,7 +1228,7 @@ func _process_fight(delta: float) -> void:
 
 
 ## One Space/Enter press while the fish is blown: drags the leash in a notch and hauls the
-## fish in with it. Pressing at any other time is a mistake, handled in _input().
+## fish in with it.
 func _reel_step() -> void:
 	var step := float(_stats["reel_step"])
 	_leash = maxf(0.0, _leash - step)
@@ -1406,9 +1276,7 @@ func _show_name_tag() -> void:
 	_tick_name_tag()
 
 
-## Keeps the tag over the fish's head. It is a child of THIS node rather than of the
-## fish, so it never picks up the silhouette's rotation or its mirroring -- a name tag
-## swinging round and drawing backwards would be worse than no name tag.
+## Keeps the tag over the fish's head.
 func _tick_name_tag() -> void:
 	if _name_tag == null or not is_instance_valid(_name_tag):
 		return
@@ -1420,7 +1288,7 @@ func _tick_name_tag() -> void:
 
 
 ## Water running off the Pokémon while it hangs on the rod, from the moment it comes out
-## until it is dropped back in. Nothing drips once it is on its way back to the sea.
+## until it is dropped back in.
 func _tick_drips(delta: float) -> void:
 	if _state != State.CATCH_YANK and _state != State.CATCH_MESSAGE:
 		return
@@ -1504,22 +1372,17 @@ func _tick_fight_splashes(delta: float, tier: String) -> void:
 ## Keeps the fish inside the cone opening out from the player, and inside the
 ## spot's own side walls.
 ##
-## It does NOT turn the fish round. A fish pinned against either wall goes on swimming
-## that way and just stops getting anywhere -- swimming on the spot until its own switch
-## timer runs out -- which is what a fish on a line actually does. Bouncing it off the
-## wall made it flick back and forth several times a second.
+## It does NOT turn the fish round.
 func _clamp_to_cone() -> void:
 	if _fish == null or not is_instance_valid(_fish):
 		return
 	var from_player := _fish.global_position - _player.global_position
 	var radial := from_player.dot(_axis)
 	var across := from_player.dot(_perp)
-	# How far out it is as a fraction of the cast. Floored at 0 but NOT capped at 1: past
-	# the splashdown the cone carries on opening, and the zone's side walls take over.
+	# How far out it is as a fraction of the cast.
 	var out := maxf(0.0, (radial - _catch_radial) / maxf(1.0, _cast_radial - _catch_radial))
 	var room := FIGHT_CONE_MIN + FIGHT_CONE_AT_CAST * pow(out, FIGHT_CONE_POWER)
-	# The cone and the spot's water, whichever is tighter on each side. The
-	# rectangle's walls are not symmetrical about the player, so they are kept apart.
+	# The cone and the spot's water, whichever is tighter on each side.
 	var low := maxf(-room, _side_min)
 	var high := minf(room, _side_max)
 	if across < low or across > high:
@@ -1530,7 +1393,7 @@ func _clamp_to_cone() -> void:
 		_fish.global_position -= _axis * (radial - _far_radial)
 
 
-## -1 / 0 / +1 along the axis across the cast. Mirrors the player's own WASD + arrows.
+## -1 / 0 / +1 along the axis across the cast.
 func _axis_input() -> float:
 	var low := "left" if _perp == Vector2.RIGHT else "up"
 	var high := "right" if _perp == Vector2.RIGHT else "down"
@@ -1539,17 +1402,14 @@ func _axis_input() -> float:
 		value += 1.0
 	if _held(low):
 		value -= 1.0
-	value += float(_touch_pull)   # ISSUE #607: a finger held on one half of the screen
+	value += float(_touch_pull)
 	return clampf(value, -1.0, 1.0)
 
 
 # ============================================================
-# ISSUE #607 -- TOUCH
 # ============================================================
-# A finger (Godot's emulated left mouse button): a quick TAP anywhere = Space / A (hook, reel...). In the
-# FIGHT, holding a finger on the left / right half of the screen (top / bottom when the cast runs sideways)
-# pulls that way, like holding the arrow. The [X] (touch screens only) bails out like Escape.
-const TOUCH_TAP_MS := 250   # TWEAKABLE: a press shorter than this is a tap (= A)
+# A finger (Godot's emulated left mouse button): a quick TAP anywhere = Space / A (hook, reel...).
+const TOUCH_TAP_MS := 250
 var _touch_pull: int = 0
 var _touch_down_ms: int = -1
 var _touch_x: Button = null
@@ -1573,13 +1433,11 @@ func _touch_input(event: InputEvent) -> bool:
 				_touch_pull = 1 if mb.position.x > view.x * 0.5 else -1
 			else:
 				_touch_pull = 1 if mb.position.y > view.y * 0.5 else -1
-			print("ISSUE #607 FIX ACTIVE: fishing - finger pull ", _touch_pull)
 		return true
 	var quick: bool = _touch_down_ms >= 0 and Time.get_ticks_msec() - _touch_down_ms <= TOUCH_TAP_MS
 	_touch_pull = 0
 	_touch_down_ms = -1
 	if quick:
-		print("ISSUE #607 FIX ACTIVE: fishing - tap = A")
 		_on_accept()
 	return true
 
@@ -1625,8 +1483,7 @@ func _held(direction: String) -> bool:
 
 ## DEBUG ONLY (DebugMode.is_enabled()): DEBUG_CATCH_KEY lands the fish on the spot --
 ## approaching, at the bobber, biting or mid-fight -- for stacking up catches while
-## testing FISH. Everything after the fight is the real thing: the haul out, the catch
-## box, the reward, sending to FISH and any milestone call.
+## testing FISH.
 const DEBUG_CATCH_KEY := KEY_P
 const DEBUG_CATCH_STATES := [State.WAIT, State.SINK, State.BITE, State.FIGHT]
 
@@ -1678,7 +1535,7 @@ func _process_catch_pause() -> void:
 		_place_bobber(_fish.global_position)
 		_fish.visible = false
 	# Chinchou, Lanturn, Finneon and Lumineon carry a lure light, lit the instant they
-	# are out of the water. Every other species gets null back and nothing happens.
+	# are out of the water.
 	PokemonGlow.attach(self, _caught, _fish_species)
 	_bobber.visible = true
 	_set_bobber_frame(BOBBER_CAST_FRAME)
@@ -1687,15 +1544,12 @@ func _process_catch_pause() -> void:
 
 
 ## How big the fish read in the water, relative to a small silhouette at fish_size 1.
-## The big silhouette is drawn ~2.5x longer than the small one, so a big fish at 0.6
-## is really bigger than a small fish at 1.0 -- `fish_size` alone would not say so.
-## Includes this fish's size roll, so a big one of its kind comes out bigger too.
 func _fish_water_size() -> float:
 	var length := FishingArt.fish_size(0, _fish_big).y / FishingArt.fish_size(0, false).y
 	return length * float(_stats["fish_size"]) * _size_roll
 
 
-## Water size -> caught sprite multiplier. See CAUGHT_SHRINK_PER_SIZE.
+## Water size -> caught sprite multiplier.
 static func caught_size_factor(water_size: float) -> float:
 	var factor := 1.0
 	if water_size < 1.0:
@@ -1716,8 +1570,7 @@ func _build_caught() -> void:
 	if sheet == null:
 		return
 	_caught_cell = Vector2(sheet.get_width() / 4.0, sheet.get_height() / 4.0)
-	# Half scale, nudged by how big the fish was in the water. The species' `scale`
-	# belongs to its overworld spawns, not to what comes off a line.
+	# Half scale, nudged by how big the fish was in the water.
 	_caught_scale = CAUGHT_BASE_SCALE * caught_size_factor(_fish_water_size())
 	_caught.scale = Vector2(_caught_scale, _caught_scale)
 	_set_caught_row(1)  # idle_left
@@ -1741,8 +1594,7 @@ func _set_caught_row(row: int) -> void:
 
 
 ## The opaque bounding box of the row now on screen, in texture pixels measured from the
-## cell's top-left. Scanned once per row change -- it is what _carry_caught() hangs the
-## Pokémon by, and a 64px cell of mostly empty space makes the difference obvious.
+## cell's top-left.
 func _scan_caught_bbox() -> void:
 	_caught_bbox = Rect2(Vector2.ZERO, _caught_cell)
 	var sheet: Texture2D = load(OverworldPokemonData.sheet_path(_fish_species, _fish_shiny))
@@ -1789,9 +1641,7 @@ func _process_catch_yank(delta: float) -> void:
 
 
 ## Hangs the Pokémon so the TOP of its visible pixels sits on the BOTTOM of the bobber's,
-## centred under it. The sprite cell is mostly empty and is turned a quarter turn while
-## it is being hauled up, so neither the cell's centre nor its edge is anywhere near the
-## fish -- the bounding box has to be rotated and scaled with the sprite and measured.
+## centred under it.
 func _carry_caught() -> void:
 	if _caught == null or not is_instance_valid(_caught):
 		return
@@ -1825,8 +1675,7 @@ func _show_catch_message() -> void:
 	CafeBreakfastCutscene.note_fish_caught()   # the café morning's "are you fishing?" call
 	var reward := FishingData.fish_coin_reward(_fish_species, _fish_rate, _size_roll)
 	GameState.add_fish_coins(reward)
-	# Sent to FISH is banked here too, for the same reason: the tally moves once. The
-	# bonus is paid now and only SHOWN when the teleport starts.
+	# Sent to FISH is banked here too, for the same reason: the tally moves once.
 	var old_follower := GameState.get_follower()
 	# DEBUG SUPER FOOD: the catch ASKS whether to keep it (No = the usual FISH / hop back).
 	var super_food := FollowingPokemon.has_super_food()
@@ -1842,7 +1691,6 @@ func _show_catch_message() -> void:
 
 	var species_name := OverworldPokemonData.display_name(_fish_species)
 	var text := "You caught a %s worth %d Fish Coins!" % [species_name, reward]
-	# BEDS (user 2026-11-26): a follower that can't go home would leave for good.
 	var warning := PokemonHome.new_partner_warning() if (super_food or _befriended) else ""
 	if super_food:
 		MapManager.show_cutscene_choice(text + "\nUse your %s to make it your partner?%s" % [FollowingPokemon.SUPER_FOOD,
@@ -1894,9 +1742,7 @@ func _on_super_food_release() -> void:
 
 
 ## The rainbow NEW! over the player's head, for a species the Field Guide has never
-## seen before. Same idea as the NEW! that floats off a new card in a pack
-## (Pack_Opening_Manager._show_new_label) -- rise, fade, free itself -- but drawn in
-## world space over the player rather than as a UI Label over a card.
+## seen before.
 func _show_new_tag(lift: float = 0.0) -> void:
 	if _player == null or not is_instance_valid(_player):
 		return
@@ -1911,8 +1757,7 @@ func _show_new_tag(lift: float = 0.0) -> void:
 	tag.global_position = _player.global_position + Vector2(0.0, -NEW_TAG_OFFSET - lift)
 
 
-## The white "+N" with the Fish Coin icon, on every catch. Rises and fades exactly like
-## the NEW! tag (same NEW_TAG_* timings) so the two read as one flourish when both show.
+## The white "+N" with the Fish Coin icon, on every catch.
 func _show_fish_coin_tag(amount: int) -> void:
 	if _player == null or not is_instance_valid(_player):
 		return
@@ -1933,9 +1778,7 @@ func _show_fish_coin_tag(amount: int) -> void:
 
 ## One of the FISH labels over the player's head ("Sent to FISH [icon]+25", "Maximum X
 ## caught", "No room at FISH to send X"): the same rise and fade as the coin tag, shown
-## after `delay` seconds so two can play one after the other. Parented to the MAP, not
-## to this minigame, because the minigame frees itself as soon as the teleport ends and
-## the label still has a second to run.
+## after `delay` seconds so two can play one after the other.
 func _show_shop_label(prefix: String, amount: String, with_icon: bool, delay: float = 0.0) -> void:
 	if _player == null or not is_instance_valid(_player):
 		return
@@ -1968,9 +1811,7 @@ func _label_life() -> float:
 
 func _on_catch_message_ok() -> void:
 	# _on_ok_pressed() hands a pending callback the press and returns WITHOUT closing the
-	# box -- a chain is expected to put the next line up. This is the end of the chain, so
-	# it closes it (the same thing Player_House_Upstairs does). can_move stays false:
-	# _hide_message() restores it as `not cutscene_active`, which is still true here.
+	# box -- a chain is expected to put the next line up.
 	MapManager._hide_message()
 	_restore_sound()
 	_message_open = false
@@ -2009,8 +1850,7 @@ func _on_catch_message_ok() -> void:
 
 
 ## Beamed off to the fish tanks: stood upright where it hung, facing the player, then
-## FishTeleport whitens it and breaks it up into rising specks. The line and bobber go
-## the moment it starts, as they do for the hop.
+## FishTeleport whitens it and breaks it up into rising specks.
 func _start_teleport() -> void:
 	_caught.rotation_degrees = 0.0
 	_set_caught_row(int(OverworldPokemon.ROWS.get(_opposite(water_dir), 0)))
@@ -2028,9 +1868,7 @@ func _start_teleport() -> void:
 
 func _process_catch_hop(delta: float) -> void:
 	var t := clampf(_time / HOP_TIME, 0.0, 1.0)
-	# Two halves. Up off the rod, easing to the top and hardly travelling at all, then a
-	# quickening drop that carries it away -- so a downward hop reads as "jumped up off
-	# the line and dived in", not "slid off the end of it".
+	# Two halves.
 	var height := 0.0
 	var travel := 0.0
 	if t < HOP_RISE:
@@ -2070,8 +1908,7 @@ func _enter_water() -> void:
 	_caught.material = _water_material
 	_update_waterline()
 	_splash(Vector2(_caught.global_position.x, _water_y))
-	# The same big splash it came OUT on. A whole Pokémon going back under is not the
-	# little plop a bobber makes -- that stays for the cast and for a skittish one bolting.
+	# The same big splash it came OUT on.
 	_sfx("caught")
 	_set_state(State.CATCH_SINK)
 
@@ -2115,20 +1952,15 @@ func _scare_fish() -> void:
 	_aim_fish(away)
 
 
-## Starts the retract. `message` is shown at the SAME TIME, over the running animation --
-## control comes back once both have finished.
+## Starts the retract.
 func _begin_retract(message: String) -> void:
 	if _state == State.RETRACT or _state == State.DONE:
 		return
 	# A message means the player still has something to read: the music waits for them to
-	# clear it. A silent bail-out (Escape, or a yank before the fish was on) has nothing
-	# to wait for, so it comes straight back.
+	# clear it.
 	if message == "":
 		_restore_sound()
-	# The line comes back from where it actually WAS. While the fish is on, that is the
-	# fish -- the bobber has been under water since the bite and is still parked out at
-	# the splashdown, which is what made a break look like a jump to nowhere. It also
-	# surfaces on the way out: the bite sequence, played backwards.
+	# The line comes back from where it actually WAS.
 	var was_under := not _bobber.visible
 	if was_under and _fish != null and is_instance_valid(_fish):
 		_place_bobber(_fish.global_position)
@@ -2239,8 +2071,7 @@ func _sfx(key: String, pitch: float = 1.0) -> void:
 		SoundManagerScript.play_sfx_from_path(path, pitch)
 
 
-## Music back up, sea back down to the level the player's own position asks for. Safe to
-## call more than once -- both ends are "fade towards", not "start a fade".
+## Music back up, sea back down to the level the player's own position asks for.
 func _restore_sound() -> void:
 	SoundManagerScript.fade_bgm(1.0, BGM_FADE_IN, BGM_FADE_IN_DELAY)
 	if _zone != null and is_instance_valid(_zone):
@@ -2251,10 +2082,7 @@ func _restore_sound() -> void:
 # DEBUG NAME TAG
 # ============================================================
 
-## The species' name in a small outlined string. Drawn rather than a Label so it sits in
-## world space with everything else, the same way PokemonSpawnMarker draws its id.
-## An inner class is its OWN script and cannot see the outer one's constants, so the
-## three numbers are handed to it when it is built rather than read from up here.
+## The species' name in a small outlined string.
 class NameTag extends Node2D:
 	func _init() -> void:
 		add_to_group("no_time_grade")  # floating text: stays readable at night
@@ -2278,7 +2106,6 @@ class NameTag extends Node2D:
 ## "NEW!" rising and fading over the player's head, each letter its own hue and the
 ## hues travelling through the word -- the drawn equivalent of BBCode's [rainbow],
 ## which cannot be used here because this is world space, not a RichTextLabel.
-## Frees itself when it has faded; nothing outside has to hold a reference to it.
 ##
 ## Per-CHARACTER rather than a colour cycling through the whole word: a word that
 ## changes colour as one block reads as a flash, and the travelling hue is what makes
@@ -2287,8 +2114,8 @@ class NewTag extends Node2D:
 	func _init() -> void:
 		add_to_group("no_time_grade")  # floating text: stays readable at night
 
-	## TWEAKABLE. FREQ is colour cycles per second and SPREAD how much of the hue
-	## wheel the word spans at any instant -- 1.0 is a full rainbow across "NEW!".
+	## FREQ is colour cycles per second and SPREAD how much of the hue wheel the
+	## word spans at any instant -- 1.0 is a full rainbow across "NEW!".
 	const FREQ := 1.0
 	const SPREAD := 1.0
 	const SAT := 0.9
@@ -2333,8 +2160,7 @@ class NewTag extends Node2D:
 
 
 ## "+N" in white with the Fish Coin icon before it, rising and fading over the player's
-## head. Same life as NewTag; every number is handed in at construction because an inner
-## class cannot read the outer class's constants.
+## head.
 class FishCoinTag extends Node2D:
 	func _init() -> void:
 		add_to_group("no_time_grade")  # floating text: stays readable at night
@@ -2413,9 +2239,7 @@ class FishCoinTag extends Node2D:
 # ============================================================
 
 ## Single pixels of sea water running off a Pokémon held up on the line, falling away
-## and fading out. Its own Node2D so it can sit at DRIP_Z above everything; drawn the
-## same hand-rolled way PixelBurst is, since a particle system cannot express "fade out
-## where it happens to be".
+## and fading out.
 class DripLayer extends Node2D:
 	const GRAVITY := 130.0
 

@@ -3,15 +3,10 @@ extends "res://Scripts/Autotest/Autotest_Bot.gd"
 # ============================================================
 # AUTOTEST TUTORIAL BOT — plays the newby tutorial's player side BY THE SCRIPT
 # ============================================================
-# Run with Autotest_Runner --tutorial=newby. The decks are stacked by the real
-# Tutorial_Director, the CPU plays with its normal AI, and this bot makes exactly the
-# moves NewbyTutorialMatch.txt asks of the player, turn by turn. The point is to see
-# whether the CPU, left to itself, does what the script expects of it -- the runner
-# writes the board at the start of every player turn to tutorial_newby.txt.
+# Run with Autotest_Runner --tutorial=newby.
 #
 # Each turn is a list of steps: ["attach", energy name, target name], ["bench", name],
 # ["trainer", name], ["evolve", name], ["retreat"], ["attack", attack name], ["end"].
-# A step that cannot be done is logged as a DEVIATION and skipped.
 
 const SCRIPT := {
 	1: [["attach", "Fighting Energy", "Voltorb"], ["attack", "Tackle"]],

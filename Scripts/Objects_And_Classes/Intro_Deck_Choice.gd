@@ -6,9 +6,6 @@ extends Control
 # ============================================================
 # Each deck's box at the front of four of its headline cards spread like a hand, with the deck's name under
 # them and a system box along the bottom ("Choose which deck you want to keep").
-# Hovering a deck makes the whole group grow and shrink together; clicking it (or
-# Left/Right + Enter) emits `picked` with the pair stem ("Water Fight", ...). The
-# caller asks "are you sure?" and either frees this or calls reoffer().
 #
 #   var choice := IntroDeckChoice.show_on(_ui_layer, " Starter Deck")
 #   var pair: String = await choice.picked
@@ -48,14 +45,12 @@ const PROMPT_HEIGHT  := 138.0
 
 # ── TWEAKABLE entrance ──────────────────────────────────────────────────────
 # The screen dims and the prompt appears, then each deck flies up from below while
-# fading in from transparent, one after another. Played again after a "No".
+# fading in from transparent, one after another.
 const DIM_ALPHA       := 0.8    # how dark the screen goes (the gift screen's darkness)
 const DIM_FADE_TIME   := 0.4    # the dim and the prompt fade up FIRST; the decks follow
 const DECK_FLY_TIME   := 1.0    # one deck's flight + fade
 const DECK_FLY_STAGGER := 0.5   # from one deck setting off to the next
 const DECK_FLY_FROM_Y := 520.0  # how far below its resting place a deck starts
-# ISSUE #443: as soon as EACH deck lands its own fan deals out right (while the next
-# deck is still flying in), rather than every fan waiting for the last deck to land.
 const CARD_DEAL_TIME    := 0.45
 const CARD_DEAL_STAGGER := 0.12
 
@@ -96,8 +91,7 @@ func _ready() -> void:
 	_play_entrance()
 
 
-## Dim + prompt fade up, then the decks fly in one by one. Clicks and keys are armed
-## only once the last deck has landed.
+## Dim + prompt fade up, then the decks fly in one by one.
 func _play_entrance() -> void:
 	_armed = false
 	if _entrance != null and _entrance.is_valid():
@@ -118,8 +112,6 @@ func _play_entrance() -> void:
 		UIKit.fly_in(g, Vector2(g.position.x, _rest_y[i] + DECK_FLY_FROM_Y),
 				Vector2(g.position.x, _rest_y[i]), DECK_FLY_TIME, start)
 	# Then the cards: out from behind each box, left to right, fading in as they go.
-	# ISSUE #443: each fan deals the moment ITS deck lands, overlapping the next
-	# deck's flight, so there is no pause after the last deck.
 	var armed_at: float = DIM_FADE_TIME
 	for f in _cards.size():
 		var fan: Array = _cards[f]
@@ -253,10 +245,7 @@ func _on_group_input(event: InputEvent, index: int) -> void:
 		_choose(index)
 
 
-# Keys: Left/Right move the highlight, Enter/Space takes it. Every key is swallowed
-# so nothing reaches the map behind the choice.
-# ISSUE #460: the pad too - d-pad / left stick move it, A takes it (it used to read raw keycodes only,
-# so a controller could not pick a deck at all).
+# Keys: Left/Right move the highlight, Enter/Space takes it.
 func _input(event: InputEvent) -> void:
 	if not _armed or not visible:
 		return

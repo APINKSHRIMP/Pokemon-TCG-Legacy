@@ -11,13 +11,9 @@ extends RefCounted
 #   const EffectTags = preload("res://Scripts/Global_Scripts/Card_Effect_Tags.gd")
 #   EffectTags.categories()  /  EffectTags.matches(card_id, keys, mode, scope)
 #
-# JSON shape:
-#   categories: [ {key, label, group, desc}, ... ]   (screen order)
-#   cards:      { card_id: { key: source_bits } }
-# source_bits is WHERE on the card the effect lives:
-#   SRC_ATTACK 1 = an attack · SRC_POWER 2 = Power / Poke-Power / Poke-Body · SRC_CARD 4 = Trainer or
-#   Special Energy text. The search's "FOUND ON" toggles AND this against a mask.
-# ══════════════════════════════════════════════════════════════════════════════
+# JSON shape: categories: [ {key, label, group, desc}, ... ]   (screen order) cards:      { card_id: {
+# key: source_bits } } source_bits is WHERE on the card the effect lives: SRC_ATTACK 1 = an attack ·
+# SRC_POWER 2 = Power / Poke-Power / Poke-Body · SRC_CARD 4 = Trainer or Special Energy text.
 
 const TAGS_PATH := "res://Card_Set_Data/Effect_Tags/Card_Effect_Tags.json"
 const ICON_DIR  := "res://Image_Assets/Icons/Effect_Icons/"
@@ -82,9 +78,7 @@ static func icon_path(key: String) -> String:
 
 static var _icon_cache : Dictionary = {}
 
-## The badge pre-scaled to `px` square. Use this, not load(icon_path()), on a Button: a Button sizes
-## itself off the texture's REAL height (64px), so the raw art makes every chip ~55px tall however
-## icon_max_width is set. Cached per key + size.
+## The badge pre-scaled to `px` square.
 static func icon(key: String, px: int) -> Texture2D:
 	var ck := "%s@%d" % [key, px]
 	if _icon_cache.has(ck):

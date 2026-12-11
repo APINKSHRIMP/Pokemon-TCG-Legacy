@@ -1,10 +1,9 @@
 class_name PokemonAffection
 extends RefCounted
 
-## AFFECTION (2026-11-24): how much each of YOUR Pokémon likes you, 0 to MAX, in its flags
-## (GameState pokemon_flags[species]["affection"]). Every LEVEL_SIZE points is a new level,
-## 0 to 7, and each level has its own talk reaction and lines - like the walking-Pokémon
-## games, where the closer it is to you the happier it acts when you turn round to it.
+## Every LEVEL_SIZE points is a new level, 0 to 7, and each level has its own talk reaction
+## and lines - like the walking-Pokémon games, where the closer it is to you the happier it
+## acts when you turn round to it.
 ##
 ##   level 0   looks away for a second - skittish, doesn't trust you yet
 ##   level 1   looks away, not as long, then looks back - still doesn't trust you
@@ -15,7 +14,6 @@ extends RefCounted
 ##   level 6   jumps up and down with hearts - it loves you lots
 ##   level 7   jumps AND wiggles, with hearts - your best friend, ready for anything
 ##
-## Where points come from (user 2026-11-25; matches and fish only count for the FOLLOWER):
 ##   * GAIN_PER_HOUR for every in-game hour it spends following you, GAIN_PER_HOUR_HOME for
 ##     every hour it spends at home (the clock - matches, fishing, anything that moves it; the
 ##     night you sleep through does NOT count). Credited by the care watch on every map, and
@@ -41,7 +39,6 @@ const GAIN_PER_FISH := 1
 const GAIN_PET := 2
 const LOSS_FAILED_PET := 1
 
-## PET CHANCE (user 2026-11-25): a pet can be tried any time, but whether it is accepted
 ## depends on its level and the in-game hours since the LAST TRY (pass or fail - every try
 ## restarts the timer; the hours you sleep through count, it's real time apart).
 ##   * levels 0-5: for PET_LOCKOUT_HOURS[level] hours after a try, every try fails. After that
@@ -70,8 +67,7 @@ const WAKE_LINES := [
 	["%s springs awake, overjoyed to see you!", "%s wakes up and jumps for joy. It missed you!"],
 ]
 ## The pet lines come in four bands of two levels: 0-1, 2-3, 4-5, 6-7 (one picked at random,
-## %s = its name). Bands 6-7 can't fail, so they have no "fail" lines. Say "pet", never
-## "petting" / "petted" (user's rule).
+## %s = its name).
 const PET_LINES := {
 	"fail": [
 		[   # levels 0-1: won't have it
@@ -207,11 +203,7 @@ static func level(species_key: String) -> int:
 	return level_of_points(points(species_key))
 
 
-## Adds (or with a negative amount, takes) points, clamped to 0..MAX. Only for Pokémon you own.
-## Returns the new total.
-## A NEW HIGHEST level (user 2026-11-25) is announced (PokemonCare's LEVEL_UP_LINES - flag
-## "level_up") and makes the next pet a sure thing (flag "pet_free"). Losing a level (hunger)
-## and getting it back again is not new, so it isn't announced twice.
+## Adds (or with a negative amount, takes) points, clamped to 0..MAX.
 static func add(species_key: String, amount: int) -> int:
 	var flags := GameState.get_pokemon_flags(species_key)
 	if species_key == "" or flags.is_empty():
@@ -222,7 +214,6 @@ static func add(species_key: String, amount: int) -> int:
 	var lvl := level_of_points(p)
 	if lvl > int(flags.get("announced_level", level_of_points(before))):
 		changes["announced_level"] = lvl
-		# ISSUE #504: only the Pokémon following you announces a level; one at home levels up quietly.
 		if species_key == GameState.get_follower():
 			changes["level_up"] = lvl
 		else:
@@ -253,8 +244,8 @@ static func pet_chance(species_key: String) -> float:
 	return clampf(PET_START_CHANCE + PET_CHANCE_PER_HOUR * (since - lock), 0.0, 1.0)
 
 
-## Tries a pet: rolls pet_chance, restarts the timer (pass or fail), and on a pass gives
-## GAIN_PET and counts it. Returns {"ok": accepted, "level": the level it was AT when you tried}.
+## Tries a pet: rolls pet_chance, restarts the timer (pass or fail), and on a pass gives GAIN_PET
+## and counts it.
 static func try_pet(species_key: String) -> Dictionary:
 	var lvl := level(species_key)
 	var ok := randf() < pet_chance(species_key)
@@ -272,7 +263,6 @@ static func pet_band(lvl: int) -> int:
 	return clampi(lvl / 2, 0, 3)
 
 
-## Talking to it while it sleeps wakes it up (user 2026-11-25): one of its level's lines.
 static func wake_line(lvl: int, poke_name: String) -> String:
 	var lines: Array = WAKE_LINES[clampi(lvl, 0, WAKE_LINES.size() - 1)]
 	return str(lines.pick_random()) % poke_name
@@ -292,13 +282,13 @@ static func set_points(species_key: String, p: int) -> void:
 
 # ---- time spent following you ---------------------------------------------------
 
-## The game's own running clock in hours: day 1 8am = 8, day 2 9:30am = 33.5. Only grows.
+## The game's own running clock in hours: day 1 8am = 8, day 2 9:30am = 33.5.
 static func now_hours() -> float:
 	return float(GameState.get_date() - 1) * 24.0 + GameState.clock_hours()
 
 
 ## Starts counting hours for `species_key` from now (it has just joined you, or you have
-## just woken up). Its flag "affection_clock" holds the hour last credited.
+## just woken up).
 static func start_clock(species_key: String) -> void:
 	if species_key == "" or GameState.get_pokemon_flags(species_key).is_empty():
 		return
@@ -315,7 +305,7 @@ static func start_all_clocks() -> void:
 
 ## Credits every Pokémon you own with every WHOLE hour since it was last credited -
 ## GAIN_PER_HOUR following you, GAIN_PER_HOUR_HOME at home; the part-hour is kept for next
-## time. Safe to call as often as you like (it writes only when a whole hour has gone by).
+## time.
 static func credit_hours() -> void:
 	var follower := GameState.get_follower()
 	var now := now_hours()
@@ -351,8 +341,7 @@ static func credit_night_in_bed() -> void:
 
 
 ## A match with it following you, won or lost: GAIN_PER_PRIZE per prize card you took, and
-## GAIN_PER_WIN for a win. A win is also counted on it (flag "wins": matches won with it
-## following you - kept for the "win X battles" evolutions).
+## GAIN_PER_WIN for a win.
 static func on_match_result(won: bool, prizes_taken: int) -> void:
 	var follower := GameState.get_follower()
 	if follower == "" or GameState.get_pokemon_flags(follower).is_empty():

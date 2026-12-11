@@ -2,7 +2,7 @@ class_name PokemonTankWalker
 extends OverworldPokemon
 
 ## A land Pokémon in one of the FISH shop's tanks (FishShopFloor puts them out from
-## Fish_Shop_Tanks.json). Two patterns:
+## Fish_Shop_Tanks.json).
 ##
 ##   idle_random  stands where it was put and looks a random way every few seconds.
 ##   wander       like an NPC's random wander but much smaller and lazier: now and then
@@ -11,8 +11,7 @@ extends OverworldPokemon
 ##
 ## Both stay inside their tank's movement zone and never overlap another walker in the
 ## same tank: one that would walk into the zone's edge or into a neighbour turns round
-## and walks back the other way instead. (Fish are PokemonFishTank and swim through
-## each other; only walkers keep their distance.)
+## and walks back the other way instead.
 ##
 ## Drawing is the tank's business: FishShopFloor parents this node one place before the
 ## tank's FishTankFront at relative z 0, exactly as the spawner does for any tanked
@@ -71,8 +70,7 @@ func _template_ready() -> void:
 
 
 ## The box a walker's centre may move in: `zone` pulled in by its own size, the margin
-## never eating more than EDGE_MARGIN_LIMIT of the zone. Static so FishShopFloor can
-## place walkers inside the same box before they exist.
+## never eating more than EDGE_MARGIN_LIMIT of the zone.
 static func walk_bounds(area: Rect2, cell_size: Vector2, art_scale: float) -> Rect2:
 	var margin := cell_size * art_scale * EDGE_MARGIN_FRACTION
 	margin.x = minf(margin.x, area.size.x * EDGE_MARGIN_LIMIT)
@@ -87,7 +85,7 @@ func body_radius() -> float:
 static var _half_width_cache: Dictionary = {}
 
 ## Half the width, in the sheet's own pixels, of the species' widest opaque frame --
-## a Krabby is far narrower than its 64 px cell. Cached per species.
+## a Krabby is far narrower than its 64 px cell.
 static func art_half_width(species_key: String) -> float:
 	if _half_width_cache.has(species_key):
 		return _half_width_cache[species_key]

@@ -1,19 +1,11 @@
 class_name CharacterEditor
 extends CanvasLayer
 
-## In-game NPC / opponent authoring form. Debug builds only -- PlacementTool only
-## ever constructs this, and PlacementTool is itself gated behind
-## DebugMode.is_enabled().
+## In-game NPC / opponent authoring form.
 ##
-## Creating a character used to mean hand-writing an entry into the map's character
-## file AND a matching entry into All_NPC_Constant_Data.json, spelling the key
-## identically in both, naming a sprite that exists on disk, and picking a coin no
-## other character already grants. Every one of those is a silent failure if you get
-## it wrong. This asks for the same information with pickers over the real assets and
-## writes both files itself.
+## Every one of those is a silent failure if you get it wrong.
 ##
-## The form does not touch disk. Confirm hands a draft back to PlacementTool, which
-## holds it until you press Enter -- so F still discards cleanly.
+## The form does not touch disk.
 ##
 ##   N (in the placement tool)   create a new character
 ##   M (in the placement tool)   edit the selected one
@@ -21,67 +13,56 @@ extends CanvasLayer
 
 signal confirmed(draft: Dictionary)
 signal cancelled
-## N -> POKÉMON. The form frees itself; the placement tool opens PokemonSpawnEditor.
+## N -> POKÉMON.
 signal pokemon_chosen
-## N -> FLYER TABLES. Same hand-over, but the Pokémon form opens on the map's flyer tables.
+## N -> FLYER TABLES.
 signal flyers_chosen
 
 enum Mode { NEW, EDIT }
 
 # ---- tweakables -------------------------------------------------------------
-## Sprite a brand new character starts on. Any name in Overworld_Sprites/ works.
+## Sprite a brand new character starts on.
 const DEFAULT_SPRITE := "Roughneck"
-## Preselected battle track for a new opponent. Most existing opponents still say
-## "REPLACEMUSIC" or "TEST", neither of which resolves to a file, so they play nothing.
-## Must be a name the picker offers -- i.e. a file in Audio/BGM with "battle" in it.
+## Preselected battle track for a new opponent.
 const DEFAULT_MUSIC := "normal_battle (PTCG Normal Duel)"
 const DEFAULT_PRIZE_CARDS := 6
 const DEFAULT_MESSAGE_COLOUR := "grey"
 const DEFAULT_CASH_REWARD := "100"
 ## Schedule a brand new character starts on: an empty days spec is "every day", and
-## all four times. Both are what the grid opens showing, and both are easier to
-## narrow down than to build up.
+## all four times.
 const DEFAULT_SLOTS := [{"days": "", "times": "M,A,E,N"}]
 
 const FORM_FONT_SIZE := 21
 const TITLE_FONT_SIZE := 32
 const LABEL_WIDTH := 200
-## The form is two fixed columns. They have to add up to less than the scroll's
-## inner width -- horizontal scrolling is off, so anything wider is simply lost off
-## the right of the screen.
+## The form is two fixed columns.
 const COLUMN_WIDTH := 880
 const COLUMN_GAP := 46
 const ROW_GAP := 6
 const TEXT_ROWS := 2
 const TEXT_ROW_HEIGHT := 30
-## The stylebox's own padding, on top of the rows. Without it the last row is cut
-## through the middle, which reads as a rendering fault rather than as "scroll me".
+## The stylebox's own padding, on top of the rows.
 const TEXT_AREA_PADDING := 14
 const ASSET_PREVIEW := Vector2(60, 60)
 
 const FORM_MARGIN := 40
 const SCROLL_TOP := 92
 const SCROLL_HEIGHT := 924
-## The status line and the two buttons, pinned below the scroll. Everything from
-## here to the bottom of a 1080 screen is theirs.
+## The status line and the two buttons, pinned below the scroll.
 const FOOTER_TOP := 1024
 const FOOTER_HEIGHT := 48
 # -----------------------------------------------------------------------------
 
 const DECK_DIR := "res://NPC_and_Opponent_Data/Opponent_Deck_Data/"
-## The "Deck rules" + "Match effects" sections (restrictions / match_effects). Preloaded, no
-## class_name, so a fresh checkout never trips the editor's class cache.
+## The "Deck rules" + "Match effects" sections (restrictions / match_effects).
 const RulesEditor := preload("res://Scripts/Utilities/Opponent_Rules_Editor.gd")
-## The IF -> THEN section (map-load gate + talk-time rules + trades), 2026-12-04.
 const NpcRulesEditor := preload("res://Scripts/Utilities/Npc_Rules_Editor.gd")
 const CONSTANTS_PATH := "res://NPC_and_Opponent_Data/All_NPC_Constant_Data.json"
 const COIN_SHOP_PATH := "res://NPC_and_Opponent_Data/coin_shop_inventory.json"
 const COSMETIC_SHOP_PATH := "res://NPC_and_Opponent_Data/cosmetic_shop_inventory.json"
 const PROGRESS_SEED_PATH := "res://Player_Data/Player_Game_Progress.json"
 
-## Gift types the form offers. `cash` and `energy_style` are deliberately left out
-## -- cash gifts were dropped, and the five energy styles are years from being
-## reachable. `pack_of_cards` is out because MapManager only push_warning()s it.
+## Gift types the form offers.
 const GIFT_TYPES := ["none", "card", "coin", "costume", "sleeve", "pack", "available_pack", "trade"]
 const GIFT_HINTS := {
 	"none": "",
@@ -94,33 +75,26 @@ const GIFT_HINTS := {
 	"trade": "A card trade: their first line + the trade screen every talk until it is done, then the after line.",
 }
 
-## Which file each field belongs in. Anything in CONSTANT_FIELDS_* goes to
-## All_NPC_Constant_Data.json unless the character file already overrides it;
-## everything else is character-file only.
+## Which file each field belongs in.
 const CONSTANT_FIELDS_NPC := ["friendly_name", "sprite", "message_colour",
 		"gift_type", "gift_value", "trade"]
 const CONSTANT_FIELDS_OPP := ["sprite", "message_colour", "deck", "music",
 		"prize_cards", "cash_reward", "coin_reward", "card_reward", "pack_reward",
 		"costume_reward", "match_format", "stars", "restrictions", "match_effects"]
 
-## Optional fields that can legitimately be emptied. An empty box writes nothing
-## rather than an empty string, so without this list clearing a reward in edit mode
-## would look like it worked and leave the old value in the file.
+## Optional fields that can legitimately be emptied.
 const CLEARABLE_FIELDS_NPC := ["gift_type", "gift_value", "fishing", "trade", "reactions", "requires"]
 const CLEARABLE_FIELDS_OPP := ["coin_reward", "card_reward", "pack_reward",
 		"costume_reward", "match_format", "sleeve_reward", "fishing", "stars",
 		"restrictions", "match_effects", "requires"]
 
-## The Difficulty dropdown. Index 0 = auto (the deck test decides, Opponent_Ratings.gd);
-## 1-5 set it by hand; 6, 7 and 8 are the secret orange, red and purple stars
-## (Opponent_Ratings.MAX_STARS). The placement tool's side panel has a clickable star
-## picker for the same value.
+## The Difficulty dropdown.
 const STAR_CHOICES := ["Automatic (from the deck test)", "1 star", "2 stars", "3 stars", "4 stars",
 		"5 stars", "6 - secret orange (Card Elders)", "7 - secret red (gym leaders)",
 		"8 - secret purple (Mewtwo only)"]
 
-## The user's star rating per deck (+ any set rule that comes with it). Picking one of
-## these decks fills Difficulty and the allowed sets while those are still untouched.
+## Picking one of these decks fills Difficulty and the allowed sets while those are
+## still untouched.
 const DECK_RATINGS_PATH := "res://NPC_and_Opponent_Data/Deck_Ratings.json"
 
 var _map_data: String = ""
@@ -128,8 +102,7 @@ var _mode: int = Mode.NEW
 ## What the form edits as -- "npcs" or "opponents" -- and which block of the constants
 ## file it reads and writes.
 var _section: String = "npcs"
-## Where the character lives in the MAP file. Usually the same as _section; differs for a
-## character switched by a `"kind"` when-rule (an NPC by day who battles at night).
+## Where the character lives in the MAP file.
 var _file_section: String = "npcs"
 var _actor: Node2D = null
 
@@ -145,8 +118,6 @@ var _taken_names: Dictionary = {}
 var _taken_coins: Dictionary = {}
 ## Sleeve basename -> Array of "where" notes, for every sleeve the player can already
 ## get: starter sleeves, shop stock, opponent sleeve_reward and NPC sleeve gifts.
-## Only marked in the picker, never blocked -- an opponent's battle sleeve may
-## legitimately be one a shop also sells.
 var _used_sleeves: Dictionary = {}
 
 var _root: Control = null
@@ -159,15 +130,12 @@ var _w: Dictionary = {}
 var _gift_group: ButtonGroup = null
 var _gift_type: String = "none"
 
-## When this character is on the map, as [{days, times}, ...]. A list rather than one
-## pair because a schedule like "day 2 mornings, day 3 evenings" is two rules in the
-## file; SchedulePickerOverlay hands the whole list back and _build_draft writes it.
+## When this character is on the map, as [{days, times}, ...].
 var _slots: Array = []
-## The when-rule indices `_slots` currently occupies, ascending. Empty when the
-## character has no rules and its own top-level days/times are the schedule.
+## The when-rule indices `_slots` currently occupies, ascending.
 var _owner_rules: Array = []
 ## Slots belonging to the character's OTHER variants -- rules whose overrides differ
-## from the one being edited. Shown in the grid as context, never editable there.
+## from the one being edited.
 var _other_slots: Array = []
 
 var _picker: AssetPickerOverlay = null
@@ -182,9 +150,7 @@ var _auditioning: bool = false
 # ============================================================
 
 ## `reserved_names` and `reserved_coins` are the drafts the placement tool is
-## already holding but has not written yet. Without them, creating two characters
-## before pressing Enter would derive the same key for both and let them grant the
-## same coin -- the files on disk say nothing about a draft.
+## already holding but has not written yet.
 func setup(map_data: String, mode: int, actor: Node2D = null,
 		reserved_names: Array = [], reserved_coins: Array = []) -> void:
 	_map_data = map_data
@@ -236,9 +202,7 @@ func _load_existing() -> bool:
 # NAME AND COIN UNIQUENESS
 # ============================================================
 
-## Every character name in use anywhere. Uniqueness has to be global, not per-map:
-## opponents_beaten, npc_interactions and gifts_received are all flat dictionaries
-## keyed by this name, and so is the constants file.
+## Every character name in use anywhere.
 func _collect_taken_names() -> void:
 	var consts := _read_json(CONSTANTS_PATH)
 	for section in ["npcs", "opponents"]:
@@ -251,9 +215,7 @@ func _collect_taken_names() -> void:
 				_taken_names[str(name).to_lower()] = true
 
 
-## Every coin already handed out, so no two characters grant the same one. Covers
-## opponent coin_reward, NPC coin gifts (including inside `when` rules), and the
-## coin shop's stock.
+## Every coin already handed out, so no two characters grant the same one.
 func _collect_taken_coins() -> void:
 	var consts := _read_json(CONSTANTS_PATH)
 	for name in consts.get("opponents", {}):
@@ -386,9 +348,7 @@ func _read_json(path: String) -> Dictionary:
 	return parsed if parsed is Dictionary else {}
 
 
-## friendly -> a key nothing else uses. Follows the convention already in the data:
-## Badman 1 / Badman 2, Gym Receptionist 1-4.
-## Every character key (proper case), for the IF section's "Has talked to / Has beaten" lists.
+## friendly -> a key nothing else uses.
 func _all_character_names() -> Array:
 	var seen: Dictionary = {}
 	var consts := _read_json(CONSTANTS_PATH)
@@ -498,8 +458,7 @@ func _choose_kind(section: String) -> void:
 
 
 ## Opaque, not translucent: at 0.94 the placement tool's HUD and the map itself
-## showed through every heading, which is half of why the form was unreadable. The
-## theme is set here so the whole form inherits it in one place.
+## showed through every heading, which is half of why the form was unreadable.
 func _make_backdrop() -> Control:
 	var dim := ColorRect.new()
 	dim.color = DebugFormTheme.BACKDROP
@@ -677,7 +636,7 @@ func _build_identity(col: VBoxContainer) -> void:
 
 	# Renaming rewrites the key EVERYWHERE: every map file, the constants file, every
 	# `beaten:` / `met:` gate and the difficulty ratings (the placement tool does it on
-	# confirm). Scripts that name the character in code are listed, not edited.
+	# confirm).
 	if _mode == Mode.EDIT:
 		var rename := _make_line_edit("Type a new name to rename them everywhere", 60)
 		rename.text_changed.connect(func(_t: String): _revalidate())
@@ -696,14 +655,10 @@ func _build_identity(col: VBoxContainer) -> void:
 
 	_add_heading(col, "When they are here")
 
-	# One button rather than a days box and four tick boxes. "1-2,4/2" is a correct
-	# and unreadable way to say when somebody is on the map; the grid behind this
-	# button says the same thing as ticks against day numbers, and can also say
-	# things a single days/times pair cannot.
+	# One button rather than a days box and four tick boxes.
 	#
 	# Laid out like the Deck and Music rows -- value on the left, the control that
-	# changes it on the right. A lone white plate showing a value is indistinguishable
-	# from the text fields above it, and nothing would say it could be clicked.
+	# changes it on the right.
 	var schedule_row := HBoxContainer.new()
 	schedule_row.add_theme_constant_override("separation", 10)
 	var schedule := Button.new()
@@ -729,7 +684,7 @@ func _build_identity(col: VBoxContainer) -> void:
 	_add_row(col, "Repeats", loop)
 
 	# Holds a rod facing the way their idle_<dir> pattern pins them; puts it away while
-	# talked to. See WorldObjectBase._setup_fishing_rod.
+	# talked to.
 	var fishing := CheckBox.new()
 	fishing.text = "Holding a fishing rod (they must stand facing one way)"
 	fishing.add_theme_font_size_override("font_size", FORM_FONT_SIZE)
@@ -789,8 +744,7 @@ func _build_opponent_battle(col: VBoxContainer) -> void:
 	var music := OptionButton.new()
 	music.add_theme_font_size_override("font_size", FORM_FONT_SIZE)
 	music.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	# Battle tracks only. Audio/BGM also holds the map, menu and shop music, and none of
-	# that belongs on an opponent -- the Sound Manager tells the two apart by filename.
+	# Battle tracks only.
 	for name in SoundManagerScript.list_battle_bgm():
 		music.add_item(name)
 	# Track names run to eighty characters and the box is half that wide, so the
@@ -820,7 +774,7 @@ func _build_opponent_battle(col: VBoxContainer) -> void:
 	_w["match_format"] = bo3
 	_add_row(col, "Match format", bo3)
 
-	# Shown as stars on the challenge box. Auto = the placement tool's DECK TEST.
+	# Shown as stars on the challenge box.
 	var stars := OptionButton.new()
 	stars.add_theme_font_size_override("font_size", FORM_FONT_SIZE)
 	stars.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -854,11 +808,7 @@ func _build_opponent_rewards(col: VBoxContainer) -> void:
 	_add_row(col, "Cards", card)
 
 	# The value is the pack ART BASENAME from Image_Assets/Packs/ — "gym1_a", not
-	# "Gym1-a". The UNDERSCORE matters: PackOpeningManager takes everything before
-	# the last underscore as the set id to roll cards from, so a hyphenated name
-	# rolls nothing. Match_End_Outro drops any name with no art on disk and pushes
-	# an error naming the file it looked for.
-	# Granted on the FIRST win only, like every other reward.
+	# "Gym1-a".
 	var pack := _make_line_edit("Pack names, like  gym1_a, base5_c", 120)
 	_w["pack_reward"] = pack
 	_add_row(col, "Packs", pack)
@@ -923,14 +873,11 @@ func _build_dialogue(col: VBoxContainer) -> void:
 ##
 ## This is what pushed the opponent form's right-hand column off the screen: an
 ## OptionButton defaults to fit_to_longest_item, so the music picker -- whose longest
-## entry is "Gym Leader Challenge Battle (PTCG2 Duel Vs Fortress Leader)"
-## -- claimed a minimum width far past the column, and with horizontal scrolling disabled
-## everything to its right went past 1920 and was clipped away. A Button or Label
-## sized to its own text does the same thing more quietly.
+## entry is "Gym Leader Challenge Battle (PTCG2 Duel Vs Fortress Leader)" -- claimed a
+## minimum width far past the column, and with horizontal scrolling disabled everything to
+## its right went past 1920 and was clipped away.
 ##
-## Clipping is a backstop, not the plan: every caption is written to fit. It only
-## bites when a value on disk is longer than expected, and losing the tail of a
-## costume name beats losing the CONFIRM button.
+## Clipping is a backstop, not the plan: every caption is written to fit.
 func _clamp_widths(node: Node) -> void:
 	for child in node.get_children():
 		if child is OptionButton:
@@ -940,8 +887,7 @@ func _clamp_widths(node: Node) -> void:
 		elif child is CheckBox or child is CheckButton:
 			# Deliberately not clipped. clip_text drops a Button's minimum width to
 			# zero, which is harmless for a widget told to expand but collapses a
-			# check box in a GridContainer down to its tick. Their captions are kept
-			# short enough to fit instead.
+			# check box in a GridContainer down to its tick.
 			pass
 		elif child is Label and child.autowrap_mode != TextServer.AUTOWRAP_OFF:
 			# A wrapping label already fits its width; clip_text would collapse it to
@@ -1007,9 +953,7 @@ func _add_text_area(col: VBoxContainer, label_text: String) -> TextEdit:
 	return edit
 
 
-## A picker button plus a live preview of what is currently chosen. `append` makes
-## the picker add to a comma list rather than replace -- costume_reward supports
-## several, and the data already uses that.
+## A picker button plus a live preview of what is currently chosen.
 func _add_asset_row(col: VBoxContainer, label_text: String, kind: int,
 		append: bool = false) -> Button:
 	var row := HBoxContainer.new()
@@ -1189,7 +1133,7 @@ func _refresh_schedule_button() -> void:
 		button.tooltip_text = ""
 		return
 	# One slot fits spelled out, which is the common case and much easier to read at
-	# a glance. Several have to go compact, and the tooltip carries the long form.
+	# a glance.
 	button.text = SchedulePickerOverlay.summarise_long(_slots) if _slots.size() == 1 \
 			else SchedulePickerOverlay.summarise(_slots)
 	button.tooltip_text = SchedulePickerOverlay.summarise_long(_slots)
@@ -1236,15 +1180,12 @@ func _toggle_audition(button: Button) -> void:
 	var music: OptionButton = _w.get("music")
 	if music == null or music.selected < 0:
 		return
-	# Remember what the map was playing so closing the form puts it back. Re-read
-	# each time: a second audition starts from the restored map track, not from the
-	# first audition.
+	# Remember what the map was playing so closing the form puts it back.
 	_bgm_before_audition = SoundManagerScript._current_bgm_path
 	_auditioning = true
 	button.text = "Stop"
 	# The preview runs on its own audio bus, so it stays audible with the music slider
 	# muted — muting the overworld loop while assigning tracks is the normal way to work.
-	# The map track is stopped anyway so the two never play over each other.
 	SoundManagerScript.stop_bgm()
 	SoundManagerScript.play_audition_bgm(music.get_item_text(music.selected))
 
@@ -1302,12 +1243,7 @@ func _resolved_body() -> Dictionary:
 ## character's other variants own.
 ##
 ## days/times are schedule keys and are stripped before the entry is built, so they
-## come from the raw body rather than the resolved one. A character with no when-rules
-## has exactly one slot: its own top-level pair. A character with rules owns every
-## rule that overrides precisely what the matched one overrides -- two rules differing
-## only in days and times are two slots of ONE appearance, which is what 247 of the
-## 344 rules in the data are. A rule that overrides anything else is a different
-## variant, with its own dialogue and position, and is not this form's to rewrite.
+## come from the raw body rather than the resolved one.
 func _load_schedule() -> void:
 	_slots = []
 	_owner_rules = []
@@ -1369,8 +1305,7 @@ func _load_values_into_form() -> void:
 		_w["friendly_name"].text = str(body.get("friendly_name", _existing_name))
 	# Renaming is not offered: the name is the key in the map file, the key in the
 	# constants file, the target of every `beaten:` / `met:` gate, and the key the
-	# save file records progress under. Changing one side and not the others is how
-	# the migration made every NPC lose its sprite.
+	# save file records progress under.
 	_w["unique_key"].text = _existing_name
 
 	_load_schedule()
@@ -1425,7 +1360,7 @@ func _load_values_into_form() -> void:
 
 
 ## get_item_text(-1) is an error, and an OptionButton whose folder listing came back
-## empty has nothing selected. Fall back rather than write a broken value.
+## empty has nothing selected.
 func _option_value(option: OptionButton, fallback: String) -> String:
 	if option == null or option.selected < 0 or option.selected >= option.item_count:
 		return fallback
@@ -1436,9 +1371,7 @@ func _option_value(option: OptionButton, fallback: String) -> String:
 ##
 ## The list only offers battle tracks, so anything else a character is already carrying --
 ## a location track, or one of the "REPLACEMUSIC" / "TEST" placeholders still scattered
-## through the data -- is appended as a one-off entry first. Without that _select_option
-## would quietly fall back to item 0 and CONFIRM would rewrite the character's track to
-## whatever happens to sort first.
+## through the data -- is appended as a one-off entry first.
 func _select_music(value: String) -> void:
 	var music: OptionButton = _w.get("music")
 	if music == null:
@@ -1561,8 +1494,7 @@ func _revalidate() -> void:
 # BUILDING THE DRAFT
 # ============================================================
 
-## Everything the form knows, as flat field -> value. Empty values are dropped so a
-## blank box never writes an empty string into the data.
+## Everything the form knows, as flat field -> value.
 func _collect_values() -> Dictionary:
 	var v: Dictionary = {}
 	v["sprite"] = _asset_value("sprite")
@@ -1679,15 +1611,12 @@ func _build_draft() -> Dictionary:
 		to_character["loop"] = true
 
 	# A new character needs a `move` in the file -- every one of the 249 existing
-	# characters has one. The placement tool's R key rewrites it through the normal
-	# path afterwards, which targets the same place.
+	# characters has one.
 	if _mode == Mode.NEW:
 		# A fisher needs a pinned direction to hold the rod in, so never idle_random.
 		to_character["move"] = "idle_random" if _is_opponent() and not values.has("fishing") \
 				else "idle_down"
 
-	# Anything optional that used to have a value and no longer does is removed
-	# outright, wherever it lives -- clearing a reward has to actually clear it.
 	var to_remove: Array = []
 	if _mode == Mode.EDIT:
 		var before := _resolved_body()
@@ -1719,9 +1648,7 @@ func _build_draft() -> Dictionary:
 	}
 
 
-## Did the matched rule state this field itself, rather than inherit it? Mirrors
-## CharacterSchedule._rule_sets -- a field the rule owns is rewritten in the rule,
-## keeping a Tuesday-evening override scoped to Tuesday evenings.
+## Did the matched rule state this field itself, rather than inherit it?
 func _overridden_in_rule(field: String) -> bool:
 	if _rule_index < 0:
 		return false
@@ -1733,15 +1660,11 @@ func _overridden_in_rule(field: String) -> bool:
 
 
 ## The spawn-shaped entry MapManager consumes, so the draft can be shown in the
-## world before anything is written. Position is filled in by the placement tool.
+## world before anything is written.
 ##
 ## An edit starts from the character exactly as it resolves on disk right now,
 ## expanded by CharacterSchedule -- the same call the map itself spawned them
-## through -- and only then layers the form's values on top. Building the entry out
-## of the form alone silently dropped everything the form does not ask about: a
-## patrol line's axis, distance and speed, a wanderer's radius, npc_type. The actor
-## came back standing still, and the placement tool, reading the pattern off the
-## respawned node, then believed that was the pattern the character had.
+## through -- and only then layers the form's values on top.
 func _build_entry(name: String, values: Dictionary, removals: Array = []) -> Dictionary:
 	var entry: Dictionary = {"name": name}
 	if _mode == Mode.EDIT:
@@ -1750,13 +1673,10 @@ func _build_entry(name: String, values: Dictionary, removals: Array = []) -> Dic
 		# The placement tool owns where the actor stands -- it hands the position in
 		# separately, and for an edit that is wherever they already are.
 		entry.erase("position")
-		# A field the save is about to clear has to be gone here too, or the actor in
-		# front of you keeps a reward the file no longer grants.
 		for field in removals:
 			entry.erase(field)
 		# `says` is rewritten wholesale whenever the form has any text at all, so the
-		# old lines go with it. With every box emptied the file keeps what it had, and
-		# so does the actor.
+		# old lines go with it.
 		if values.get("says") is Dictionary:
 			for key in ["meet_text", "repeat_text", "first_win_text", "rematch_win_text", "loss_text"]:
 				entry.erase(key)
@@ -1773,9 +1693,7 @@ func _build_entry(name: String, values: Dictionary, removals: Array = []) -> Dic
 		if says.has("loss"):        entry["loss_text"] = says["loss"]
 	if not _is_opponent() and not entry.has("npc_type"):
 		entry["npc_type"] = "text_only"
-	# Only a brand new character needs a pattern invented for it. An edited one keeps
-	# whatever it was walking with -- the placement tool's R key is the only thing
-	# that changes a movement pattern.
+	# Only a brand new character needs a pattern invented for it.
 	if not entry.has("pattern"):
 		entry["pattern"] = "idle_random" if _is_opponent() and not values.has("fishing") \
 				else "idle_down"
@@ -1795,8 +1713,7 @@ func _input(event: InputEvent) -> void:
 	#
 	# Nothing else needs consuming: PlacementTool._input() stands down entirely while
 	# the form is open, MapManager's debug keys stand down while the tool is open, and
-	# BaseMapScene already stands down for the tool. Enter is deliberately not bound --
-	# a multiline dialogue box needs it for newlines, so Confirm is a button.
+	# BaseMapScene already stands down for the tool.
 	if event.keycode == KEY_ESCAPE:
 		_cancel()
 		get_viewport().set_input_as_handled()
@@ -1818,11 +1735,7 @@ func _cancel() -> void:
 
 
 ## Both pickers are parented to the map scene rather than to this form -- they have
-## to outrank it, and a CanvasLayer cannot nest inside another one. So neither goes
-## away on its own if the form is torn down underneath it (the placement tool frees
-## the form in its own _exit_tree), and each is an opaque full-screen backdrop: one
-## left behind is a black screen that nothing on the map can be seen or clicked
-## through.
+## to outrank it, and a CanvasLayer cannot nest inside another one.
 func _exit_tree() -> void:
 	for overlay in [_picker, _schedule_picker]:
 		if overlay != null and is_instance_valid(overlay):

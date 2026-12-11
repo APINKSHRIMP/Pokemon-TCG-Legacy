@@ -4,34 +4,15 @@ extends Cutscene
 # ============================================================
 # CAFÉ MIEUX — BREAKFAST ON MORNING 2 (the second cutscene)
 # ============================================================
-# Morning 2 (a bank holiday, no other opponents out). Ellie and Alexander are sat at
-# the middle table on the bottom row of the café patio, and Olly too unless the
-# player has already played him this morning:
+# Morning 2 (a bank holiday, no other opponents out).
 #
-#   "new" / "rules"  started on day 1: Ellie rings on the way through the living room
-#                    (Player_House_Downstairs) and Olly is at the café.
-#   "played"         started on day 2: Olly was beaten (or not) outside the house and
-#                    mentions the café in his goodbye (OllyIntroCutscene), so he is NOT
-#                    here -- OLLY_GONE_FLAG is already raised.
+# "new" / "rules"  started on day 1: Ellie rings on the way through the living room
+# (Player_House_Downstairs) and Olly is at the café.
 #
-# Ellie 3, Alexander 3 and Olly 2 are ordinary OPPONENT entries (card icon, a dot on
-# any future map) in Celeste_Harbour.json. Talking to any of them hands over to this
-# script (MapManager.opponent_interact_overrides) instead of their challenge box:
-# their meet line as a plain box, a fade, the player sat at the table, the chat, and
-# one forced match after another -- Olly (if here), Ellie, Alexander. Every match is
-# played once, won or lost, and the clock is held still for them (no_time_advance);
-# once Alexander's is played the map comes back up in the afternoon (settle_after_load)
-# and the closing scene plays there.
-# Saying No to anyone stands the player up below the table; talking to any of the
-# table again reads their repeat line and sits them back down at the same question.
+# Ellie 3, Alexander 3 and Olly 2 are ordinary OPPONENT entries (card icon, a dot on any
+# future map) in Celeste_Harbour.json.
 #
-# STAGE_KEY in the save says where the morning is. A match crosses a scene boundary,
-# so on the way back the map asks should_resume() and calls run_after_battle(); a
-# quit mid-match is settled by settle_after_load() before the map builds its cast.
-#   quit in Olly's match       -> the whole scene again (Olly still there)
-#   quit in Ellie's match      -> the whole scene again (Olly gone if he was played)
-#   quit in Alexander's match  -> as if they had said No to him (the "chicken" stage)
-#   quit after Alexander's     -> it is the afternoon, the morning is over
+# STAGE_KEY in the save says where the morning is.
 # ============================================================
 
 const STAGE_KEY          := "cafe_stage"
@@ -51,7 +32,7 @@ const OLLY_RESULT_KEY  := "cafe_olly_result"
 const ELLIE_RESULT_KEY := "cafe_ellie_result"
 const ALEX_RESULT_KEY  := "cafe_alex_result"
 ## Raised once Olly has nothing more to do at the café: his match here is played, or he
-## was played outside the house that morning ("played"). Gates the Olly 2 entry.
+## was played outside the house that morning ("played").
 const OLLY_GONE_FLAG := "cafe_olly_gone"
 ## Ellie's breakfast call in the living room has been taken.
 const CALL_DONE_FLAG := "cafe_call_done"
@@ -65,7 +46,6 @@ const CAFE_TIME  := "Morning"
 const PROTO_ROD  := "Proto_Rod"
 
 # ------------------------------------------------------------
-# TWEAKABLE — the table (GLOBAL positions; the seats match the character file)
 # ------------------------------------------------------------
 const SEAT_PLAYER := Vector2(1982.0, 1117.0)   # bottom left chair, facing right
 const SEAT_ALEX   := Vector2(1981.0, 1094.0)   # top left, facing right
@@ -81,18 +61,15 @@ const POST_BATTLE_PAUSE : float = 0.6
 const ELLIE_LOOK_BACK : float = 1.0
 
 # ------------------------------------------------------------
-# TWEAKABLE — the walks
 # ------------------------------------------------------------
 # The brick path below the café runs left-right at about y 1246-1321.
 const PATH_Y : float = 1283.0
-# Olly: down to the path, left to the path going up into the town hall plaza
-# (its arch is at about x 1396), then up it. Freed the moment he leaves the camera.
+# Olly: down to the path, left to the path going up into the town hall plaza (its
+# arch is at about x 1396), then up it.
 const OLLY_EXIT_SPEED : float = 95.0
 const OLLY_EXIT_X     : float = 1396.0
 const OLLY_EXIT_UP    : float = 300.0
-# The closing scene. Alexander and the player stand a few steps below the table facing
-# each other; Ellie comes out of the café door, steps down, sidesteps right to the aisle
-# between the two tables' chairs, walks down past them, then left to stand between them.
+# The closing scene.
 const ALEX_END_SPOT   := Vector2(1985.0, 1162.0)
 const PLAYER_END_SPOT := Vector2(2029.0, 1162.0)
 const ELLIE_DOOR_SPOT := Vector2(2047.0, 982.0)
@@ -100,14 +77,12 @@ const ELLIE_STEP_Y    : float = 1004.0     # "walks down a bit"
 const ELLIE_AISLE_X   : float = 2063.0     # halfway between the chairs either side
 const ELLIE_STOP      := Vector2(2007.0, 1182.0)
 const ELLIE_WALK_SPEED : float = 70.0
-# ISSUE #372: the walk from the table to those spots (no fade). Alexander goes round the
-# left of the table, the player steps down below it then across.
+# Alexander goes round the left of the table, the player steps down below it then across.
 const ALEX_STAND_X       : float = 1958.0
 const PLAYER_STEP_DOWN_Y : float = 1140.0
 const ELLIE_DOOR_FADE    : float = 0.3     # going through the café door, and back out
 const ELLIE_INSIDE_TIME  : float = 1.5
-# Leaving: both walk down to the path and off to the left. Ellie turns a little past
-# its centre line, Alexander (half a step to her left) a little before it.
+# Leaving: both walk down to the path and off to the left.
 const LEAVE_SPEED       : float = 75.0
 const ELLIE_TURN_Y      : float = PATH_Y + 10.0
 const ALEX_TURN_Y       : float = PATH_Y - 14.0
@@ -122,11 +97,8 @@ const OFFSCREEN_MARGIN_Y : float = 250.0
 # ------------------------------------------------------------
 const OPEN_ELLIE_1 := "So how was the tournament then? I watched some of the live highlights and it looked really good."
 const OPEN_ALEX_1  := "Yeah, didn't you basically get front row seats too so you could see the whole thing?"
-## ISSUE #479: while Ellie is inside paying.
 const ALEX_WHILE_ELLIE_INSIDE := "So… Uh... You read any good books lately?"
-## ISSUE #477: the player walks to the café door while the three of them are sat outside it.
 const ELLIE_WALKED_PAST := "Hey! We're over here, you walked right past us…"
-## ISSUE #480: TWEAKABLE - seconds after Ellie and Alexander set off before the player turns to watch them go.
 const PLAYER_WATCH_LEAVE_DELAY : float = 1.5
 const OPEN_ELLIE_2 := [
 	"I can't wait for the Gym Challenge to start, that'll be really good to watch... At least I know the rules now so I can actually follow a match along.",
@@ -145,8 +117,6 @@ const OLLY_BYE        := "Well as fun as that was, some of us have places to be.
 const OLLY_ROD        := "[NAME], make sure you come by the shop ASAP right? I've still got a rod for you and a favour to ask."
 
 const ELLIE_MY_TURN   := "Well, now Ol has gone, it's my turn!"
-# ISSUE #362: as Olly walks off. TWEAKABLE: ELLIE_SIGH_AT -- how far along his walk off screen (0-1)
-# she looks down after him; ELLIE_SIGH_AFTER -- the pause once he's gone before she carries on.
 const ELLIE_SIGH       := "Sigh… Don't worry then I'll pay..."
 const ELLIE_SIGH_AT    : float = 0.5
 const ELLIE_SIGH_AFTER : float = 0.5
@@ -154,7 +124,7 @@ const ELLIE_NO        := ["What?? Do you need the toilet or something?", "Alrigh
 const ELLIE_ASK_AGAIN := "So you ARE going to play against me?"
 const ELLIE_NO_AGAIN  := "Stop rage baiting me."
 
-# After Ellie's match. Each entry is [speaker, line]; "E" Ellie, "A" Alexander.
+# After Ellie's match.
 const AFTER_ELLIE_PLAYER_LOST := [
 	["E", "Yesssssss! I knew I wasn't that terrible at it! Sorry, no offence..."],
 	["E", "Alexander MUST be cheating I KNEW it!"],
@@ -223,9 +193,6 @@ const BILL_PAID := [
 	["A", "Calm down, I'll make up for it and get you a few packs don't worry."],
 	["E", "THANKS. Alright [NAME], we'll see you later!"],
 ]
-# Said by Alexander straight after BILL_PAID, only while the player has not registered at the
-# Town Hall yet (no TCG Tracker App -- MapManager.TRACKER_ITEM).
-# 2026-11-12: registration opens on day 3 (the café is day 2), so this sets up the morning queue.
 const ALEX_TOWN_HALL := "Oh and [NAME], registration for the championships opens at the Town Hall tomorrow morning, so make sure you get there first thing. We're going to queue up early!"
 
 # ------------------------------------------------------------
@@ -268,7 +235,7 @@ static func olly_here() -> bool:
 
 
 ## Day 2 is Olly's: the FISH shop stays shut until he has been played (outside for
-## "played", at the café for "new"/"rules"). Read by BaseMapScene's door locks.
+## "played", at the café for "new"/"rules").
 static func fish_shop_locked() -> bool:
 	return GameState.get_date() == CAFE_DATE and not GameState.has_flag(OLLY_GONE_FLAG)
 
@@ -289,15 +256,12 @@ static func call_due() -> bool:
 # REMINDER CALLS — invited but not sat down yet
 # ------------------------------------------------------------
 # Counted from the invitation (Ellie's call for "new"/"rules", Olly's goodbye for "played")
-# until the player first sits down. MapManager rings the call the moment they are free.
-# TWEAKABLE — each reminder rings at whichever comes first: this many conversations (any
-# NPC or opponent, repeats count) or this many trips from an interior back outside.
+# until the player first sits down.
 const REMINDERS := [
 	{"talks": 10, "exits": 2},   # whoever didn't invite them
 	{"talks": 25, "exits": 5},   # Alexander
 ]
-## TWEAKABLE — the bonus call: Olly, still waiting at the table, rings once the player has
-## landed this many fish since the invitation. Separate from the two reminders above.
+## Separate from the two reminders above.
 const FISH_CALL_AT := 5
 const FISH_CALL_ID := "cafe_reminder_fishing"
 const REMINDER_FISH_KEY  := "cafe_reminder_fish"
@@ -374,8 +338,7 @@ static func should_resume(from_battle: bool) -> bool:
 	return false
 
 
-## A quit part-way through a match leaves its battle stage set. Called by the map BEFORE
-## it builds its cast, because the last case moves the clock on to the afternoon.
+## A quit part-way through a match leaves its battle stage set.
 static func settle_after_load(from_battle: bool) -> void:
 	# Alexander's match played: the map comes back up in the afternoon, closing scene and all.
 	if stage() == STAGE_ALEX_BATTLE and _result(ALEX_RESULT_KEY) != "":
@@ -398,15 +361,14 @@ static func settle_after_load(from_battle: bool) -> void:
 				_set_stage(STAGE_ALEX_ASK)
 
 
-## Both matches are played: the morning is over. The clock has normally moved on already
-## (settle_after_load, on the way back from Alexander's match).
+## Both matches are played: the morning is over.
 static func _end_morning() -> void:
 	GameState.progress[STAGE_KEY] = STAGE_DONE
 	if not _advance_to_afternoon():
 		GameState.save_progress()
 
 
-## Moves the café morning on to the afternoon, once. True if it moved the clock (and saved).
+## Moves the café morning on to the afternoon, once.
 static func _advance_to_afternoon() -> bool:
 	if GameState.get_date() != CAFE_DATE or GameState.get_time() != CAFE_TIME:
 		return false
@@ -414,8 +376,7 @@ static func _advance_to_afternoon() -> bool:
 	return true
 
 
-## ISSUE #477: the café door while the three of them are sat outside it - Ellie turns to the door and
-## calls the player back. Returns true when the door is blocked (the map cancels the transition).
+## Returns true when the door is blocked (the map cancels the transition).
 static func block_cafe_door(target_scene: String) -> bool:
 	if target_scene.get_file().get_basename() != "Cafe" or not is_active() or MapManager.cutscene_active:
 		return false
@@ -434,7 +395,7 @@ static func block_cafe_door(target_scene: String) -> bool:
 	return false
 
 
-## Talking to anyone at the table starts the cutscene. Call after the map's _ready().
+## Talking to anyone at the table starts the cutscene.
 static func register(map_scene: Node2D) -> void:
 	if not is_active():
 		return
@@ -446,7 +407,7 @@ static func register(map_scene: Node2D) -> void:
 
 
 ## A save made while sat at the table (a quit mid-chat, or the battle-return save) loads
-## into the chair. Stand them up below the table instead.
+## into the chair.
 static func unseat_after_load(map_scene: Node2D) -> void:
 	var p := map_scene.get_node_or_null("Player") as Node2D
 	if p != null and p.global_position.distance_to(SEAT_PLAYER) < SEAT_SNAP_RADIUS:
@@ -493,7 +454,7 @@ static func deck_for(opponent_name: String) -> String:
 func run_from_talk(opponent: Node) -> void:
 	_load_speakers()
 	var at_stage := stage()
-	# SAVE: where they stand now. A quit in Olly's or Ellie's match comes back to here.
+	# SAVE: where they stand now.
 	GameState.save_current_location(map.get_scene_path(), player.position)
 
 	# Their line first, as a plain box, as though they were anybody sat at a table.
@@ -535,13 +496,11 @@ func run_after_battle() -> void:
 func _play_opening() -> void:
 	var with_olly := olly_here()
 	await say(_sp_ellie, OPEN_ELLIE_1)
-	# ISSUE #476: Alexander looks down at the player (sat below him) for his line.
 	if _alex != null and is_instance_valid(_alex):
 		_alex.face("down")
 	await say(_sp_alex, OPEN_ALEX_1)
 	await say_all(_sp_ellie, OPEN_ELLIE_2)
 	if with_olly:
-		# ISSUE #476: Olly looks up at Ellie as he answers her.
 		_olly.face("up")
 		await say(_sp_olly, OPEN_OLLY_1)
 	await say(_sp_ellie, OPEN_ELLIE_3)
@@ -587,7 +546,6 @@ func _ask_ellie(question: String, again: bool) -> void:
 
 
 func _ask_alex() -> void:
-	# ISSUE #368: he sits straight above the player -- they look at each other for the challenge.
 	if _alex != null and is_instance_valid(_alex):
 		_alex.face("down")
 	player_face("up")
@@ -619,9 +577,6 @@ func _play_after_olly() -> void:
 	close_box()
 
 	# Down off his chair to the path, left to the path into the plaza, and up it.
-	# ISSUE #362: about halfway to the edge of the screen Ellie looks down after him, a beat, and
-	# sighs that she'll pay, while he is still walking. Then she turns back to the player, and her
-	# own lines wait until he is off screen (or ELLIE_SIGH_AFTER, whichever is later).
 	var olly_gone := [false]
 	var olly_from: Vector2 = _olly.global_position
 	var go := func() -> void:
@@ -674,9 +629,8 @@ func _play_after_alex() -> void:
 	await _say_script(AFTER_ALEX.get(outcome, AFTER_ALEX["l_l"]))
 	close_box()
 
-	# ISSUE #372: no fade, no cut. Ellie gets up and goes in to pay (out to the aisle, up to the
-	# café door and through it) while Alexander and the player step down from the table to stand
-	# facing each other. A beat later she comes back out of the door.
+	# Ellie gets up and goes in to pay (out to the aisle, up to the café door and through it)
+	# while Alexander and the player step down from the table to stand facing each other.
 	var alex_down := [
 		Vector2(ALEX_STAND_X, _alex.global_position.y),
 		Vector2(ALEX_STAND_X, ALEX_END_SPOT.y),
@@ -708,7 +662,6 @@ func _play_after_alex() -> void:
 	var fade_in_door := create_tween()
 	fade_in_door.tween_property(_ellie, "modulate:a", 0.0, ELLIE_DOOR_FADE)
 	await fade_in_door.finished
-	# ISSUE #479: an awkward moment while she's in there, then she comes back out.
 	await wait(ELLIE_INSIDE_TIME * 0.5)
 	await say(_sp_alex, ALEX_WHILE_ELLIE_INSIDE)
 	close_box()
@@ -744,7 +697,6 @@ func _play_after_alex() -> void:
 		Vector2(ALEX_LEAVE_X - LEAVE_RUN_LEFT, ALEX_TURN_Y),
 	]
 	_walk_off(_alex, alex_route, LEAVE_SPEED)
-	# ISSUE #480: a beat after they set off the player turns left to watch them go.
 	var watch := func() -> void:
 		await wait(PLAYER_WATCH_LEAVE_DELAY)
 		if is_inside_tree():
@@ -756,9 +708,7 @@ func _play_after_alex() -> void:
 	while _alex != null and is_instance_valid(_alex):
 		await get_tree().process_frame
 
-	# The morning is over. ISSUE #372: no fade and no reload -- the clock already moved on to the
-	# afternoon on the way back from Alexander's match (settle_after_load), so the map came up with
-	# the afternoon's cast (Ellie and Alexander are in the Card Mart) and the player just carries on.
+	# The morning is over.
 	_end_morning()
 	GameState.save_current_location(map.get_scene_path(), player.position)
 	for node in _hidden_nodes:
@@ -890,7 +840,7 @@ func _speaker_by_name(opponent_name: String) -> Dictionary:
 
 
 ## Glide `actor` along `points` and free them the moment they leave the camera (or the
-## route runs out). Awaitable; returns once they are gone.
+## route runs out).
 func _walk_off(actor: CutsceneActor, points: Array, speed: float) -> void:
 	if actor == null or not is_instance_valid(actor):
 		return

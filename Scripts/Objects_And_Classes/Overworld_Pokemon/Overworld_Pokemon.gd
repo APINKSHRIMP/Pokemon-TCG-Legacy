@@ -1,15 +1,11 @@
 class_name OverworldPokemon
 extends CharacterBody2D
 
-## Base for every overworld Pokémon template. Owns the sprite sheet and nothing
-## else: which cell is showing, which way it faces, the row-by-row clip the
-## burying/surfacing templates rise through, and the talk bubble. Behaviour lives
-## in the template subclasses, which override _template_ready / _template_process.
+## Base for every overworld Pokémon template.
 ##
 ## Sheets are the same 4x4 layout as the NPC sheets -- rows down, left, right, up;
 ## four frames each -- so a 256px sheet is 64px cells, drawn at SPRITE_SCALE like
-## every NPC. The cell size is derived from the sheet, never assumed (Caterpie is
-## 192px, Palossand 512px).
+## every NPC.
 ##
 ## Extends CharacterBody2D so the skittish and static templates get move_and_slide()
 ## and the player's InteractionArea can see them. Templates without collision leave
@@ -23,17 +19,10 @@ const SPRITE_SCALE := 0.5
 ## Walk-cycle frames per second at anim_speed 1.0 (SpriteSheetLoader uses 6).
 const ANIM_FPS := 6.0
 const BUBBLE_Y_OFFSET := -19.0
-## Cries. Once a Pokémon has been on screen for CRY_INTERVAL seconds it rolls
-## CRY_CHANCE% every CRY_INTERVAL seconds to cry; leaving the screen resets its timer.
-## Each Pokémon rolls on its own, so five Wingull on screen are five times as likely to
-## be heard. A cry that fires while another is playing is dropped, never queued (see
-## SoundManagerScript.play_cry). Which templates cry: OverworldPokemonData.CRY_TEMPLATES
-## -- all of them, so a Caterpie in a tree is as likely to be heard as a bird overhead.
+## Cries.
 const CRY_INTERVAL := 2.0
 const CRY_CHANCE := 5.0
-## While the player is fishing the roll above is this share of CRY_CHANCE (user
-## 2026-12-02: 60% fewer cries while fishing).
-const FISHING_CRY_CHANCE := 0.4   # TWEAKABLE
+const FISHING_CRY_CHANCE := 0.4
 # -----------------------------------------------------------------------------
 
 ## Every overworld Pokémon of every template (SUPER FOOD looks them up through it).
@@ -44,18 +33,17 @@ const DIR_VECTORS := {"up": Vector2.UP, "down": Vector2.DOWN, "left": Vector2.LE
 
 var species: String = ""
 ## YOUR Pokémon only (follower / at home): its ID in the roster ("019_Rattata#2"); "" for a
-## wild one. PokemonHome.id_of(node) reads it.
+## wild one.
 var pokemon_id: String = ""
 var display_name: String = ""
-## Drawn from the "_Shiny" sheet. Set before add_child (your own Pokémon: from its flags).
+## Drawn from the "_Shiny" sheet.
 var shiny: bool = false
 ## The registry entry for this species (spin, particle_colour, up_time, ...).
 var species_data: Dictionary = {}
 ## The spawn point that produced this Pokémon; {} for flyers.
 var spawn_point: Dictionary = {}
 ## Size multiplier on top of SPRITE_SCALE -- 1.0 is normal, 10 is a Wailord the size
-## of a house. Set by the spawner from the table row before add_child(). (Not
-## `scale`: that is Node2D's own transform.)
+## of a house.
 var size_scale: float = 1.0
 ## Set by the spawner from OverworldPokemonData.CRY_TEMPLATES before add_child().
 var can_cry: bool = false
@@ -119,8 +107,7 @@ func _ready() -> void:
 	_template_ready()
 	_apply_region()
 	# The handful of species that carry a light get one here, so a firefly glows whatever
-	# template it is spawned under. It follows the SPRITE, not the node, so a flyer's bob
-	# and a swinging bug's swing carry it. PokemonGlow returns null for everything else.
+	# template it is spawned under.
 	if glow_on_spawn():
 		PokemonGlow.attach(self, sprite, species, self)
 
@@ -145,7 +132,7 @@ func _process(delta: float) -> void:
 
 
 ## On screen for CRY_INTERVAL seconds -> a CRY_CHANCE% roll, then another every
-## CRY_INTERVAL seconds while it stays on screen. "On screen" is the camera's view.
+## CRY_INTERVAL seconds while it stays on screen.
 func _update_cry(delta: float) -> void:
 	if not can_cry or _is_gone:
 		return
@@ -192,7 +179,6 @@ func set_clip_rows(rows: int) -> void:
 
 
 ## World pixels per sheet pixel: the NPC scale times this Pokémon's size_scale.
-## Everything that places art, particles or collision in world space goes through it.
 func draw_scale() -> float:
 	return SPRITE_SCALE * size_scale
 
@@ -281,7 +267,7 @@ func particle_colour(fallback: Color) -> Color:
 	return fallback
 
 
-## Leave the world. Safe to call twice.
+## Leave the world.
 func despawn() -> void:
 	if _is_gone:
 		return
@@ -305,10 +291,8 @@ func cry_text() -> String:
 
 
 ## YOUR Pokémon only (PokemonCare): a bubble with a sad face over its head while it is
-## unhappy (starved past the free hour, or kept up past its bedtime). It stands in for the
-## talk bubble, which stays hidden meanwhile.
+## unhappy (starved past the free hour, or kept up past its bedtime).
 const UNHAPPY_BUBBLE := "res://Image_Assets/Icons/Message_Icons/sad.png"
-## TWEAKABLE: the sad bubble's bob (world px, seconds per bob).
 const UNHAPPY_BOB_PX := 1.5
 const UNHAPPY_BOB_TIME := 0.6
 var _unhappy_bubble: Sprite2D = null

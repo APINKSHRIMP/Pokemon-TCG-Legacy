@@ -3,9 +3,7 @@ extends Control
 # ============================================================
 # COSMETIC SHOP — SLEEVE SELLERS, COSTUME SALESMEN AND GENERAL STORES
 # ============================================================
-# One screen for every NPC who sells a cosmetic. Structurally the Coin Shop's twin: a
-# grid of buyable items, a cost/cash readout, buy + cancel, an "OWNED" stamp on anything
-# the player already has, and a full-screen reveal after a purchase.
+# One screen for every NPC who sells a cosmetic.
 #
 # THREE DIFFERENCES from the Coin Shop:
 #   1. There is no "back" texture to flip from — a sleeve IS a card back and a costume is
@@ -22,37 +20,21 @@ extends Control
 #      the pulse tween alone. Do not re-add it.
 #
 # WHAT is being sold is the "kind" field: where the art comes from, the shape of a grid
-# cell, and which GameState collection the purchase is banked into. Four kinds —
-# sleeve, costume, coin and item — and the block's kind is only its DEFAULT: every row
-# may carry its own, which is how the Fish Shop sells a rod, two costumes and a coin off
-# one shelf. Names are bare basenames exactly as the art folder and the player's progress
-# array spell them ("Oricorio_Pink", "Fisher_M", "Zz Gyarados Blue", "Proto_Rod").
+# cell, and which GameState collection the purchase is banked into.
 #
 # An "item" is anything that is not a card, a coin or a cosmetic — the fishing rods are
-# the first of them. A row whose art is missing, or is still the 1px stand-in, shows its
-# name in the cell instead, so a shop is usable before its sprites are drawn.
+# the first of them.
 #
-# PAGES (the Fish Shop). A block may carry "pages": [{title, kind, columns, items}, ...]
-# instead of one "items" list. The screen then shows one page at a time with < > arrows
-# under the header, exactly like the Card Mart's set stepper. A page's kind/columns work
-# as a block's do. Rows on a fish_coins shop may also carry:
-#   "rod": true          a fishing rod -- owned once it or any BETTER rod is owned, priced
-#                        with the best owned rod's discount (FishingRods), and buying it
-#                        also banks every worse rod
-#   "not_for_sale": true shown greyed as OWNED and never sold (the Celeste Harbour permit
-#                        Olly hands over in the opening scene, so the page says permits exist)
-# and a row whose item a keeper has not yet announced (FishShopDialogue.UNLOCKS) is
-# hidden until they have.
+# PAGES (the Fish Shop). Rows on a fish_coins shop may also carry: "rod": true a fishing rod --
+# owned once it or any BETTER rod is owned, priced with the best owned rod's discount
+# (FishingRods), and buying it also banks every worse rod "not_for_sale": true shown greyed as
+# OWNED and never sold (the Celeste Harbour permit Olly hands over in the opening scene, so the
+# page says permits exist) and a row whose item a keeper has not yet announced
+# (FishShopDialogue.UNLOCKS) is hidden until they have.
 #
-# LEAGUE POINTS SHOPS. A block with "league_points": true charges each row's "lp_cost" in
-# League Points (GameState.league_spend -- spending never lowers League Rank) and shows the
-# LP wallet chip left of the cash one, with the LP icon on the price pills. In such a block
-# a row's cash "cost" defaults to 0 (LP only); give it a "cost" to charge cash as well.
-# It uses the same second-currency slot as Fish Coins, so a block is one or the other.
+# LEAGUE POINTS SHOPS.
 #
-# PACKS. Kind "pack" sells a booster: "name" is the pack ART basename in Image_Assets/Packs
-# ("base1_a", "gym2_c" -- the set id is everything before the last underscore). A pack is
-# never OWNED; buying one opens it on the spot through PackOpeningManager, like the Card Mart.
+# PACKS.
 #
 # There is deliberately NO sold-out gate. A seller's shelf is finite and never restocks,
 # so once the player owns the lot the shop simply opens with everything stamped OWNED
@@ -64,7 +46,6 @@ extends Control
 
 const INVENTORY_PATH  := "res://NPC_and_Opponent_Data/cosmetic_shop_inventory.json"
 const SLEEVE_FOLDER   := "res://Image_Assets/Sleeves"
-const SLEEVE_SMALL    := "res://Image_Assets/Sleeves/small"
 const COSTUME_FOLDER  := "res://Image_Assets/Character_Sprites/In_Battle_Sprites"
 const COIN_FOLDER     := "res://Image_Assets/Coins"
 const ITEM_FOLDER     := "res://Image_Assets/Assorted_Extras"
@@ -75,59 +56,46 @@ const KIND_COSTUME := "costume"
 const KIND_COIN    := "coin"
 const KIND_ITEM    := "item"
 const KIND_PACK    := "pack"
-## EVOLUTION ITEMS (2026-12-01): "name" is the Evo_Items.json id ("fire-stone"). Consumable
-## and stackable, so never OWNED -- buy as many as you like. Pixel art, spun in 3D like a costume.
+## Consumable and stackable, so never OWNED -- buy as many as you like.
 const KIND_EVO_ITEM := "evo_item"
 const EVO_ITEM_FOLDER := "res://Image_Assets/Evo_Items"
-## FOOD (2026-12-01): "name" is a bag food's name ("Sardine Bait", "Apple (Red)"), art from
-## FollowingPokemon.food_art_path. Consumable like an evo item: never OWNED, buy as many as you like.
+## Consumable like an evo item: never OWNED, buy as many as you like.
 const KIND_FOOD := "food"
 const PACK_FOLDER  := "res://Image_Assets/Packs"
 
-## TWEAKABLE — art this small in either direction is treated as a stand-in rather than a
-## picture, and the cell shows the row's name instead. The placeholder rod art is 1x1.
+## The placeholder rod art is 1x1.
 const PLACEHOLDER_ART_SIZE := 8.0
 
-## TWEAKABLE — fallback price for an inventory entry with no "cost" field. The real
-## prices live in cosmetic_shop_inventory.json; keep this high enough that a malformed
-## entry cannot quietly sell something at an out-of-date price.
+## The real prices live in cosmetic_shop_inventory.json; keep this high enough that a
+## malformed entry cannot quietly sell something at an out-of-date price.
 const DEFAULT_ITEM_COST := 400
 
-## TWEAKABLE — how far an item's ART is knocked back in each resting state. Both are applied
-## with self_modulate on the art rect so the price pill, a sibling under the same wrapper,
-## keeps its own colour. OWNED_DIM was 0.2 alongside the old centred "OWNED" stamp; with the
-## grey pill carrying that message the item no longer has to be blacked out.
+## Both are applied with self_modulate on the art rect so the price pill, a sibling under the
+## same wrapper, keeps its own colour.
 const OWNED_DIM      := Color(0.45, 0.45, 0.45)
 const UNSELECTED_DIM := Color(0.8, 0.8, 0.8)
 
-## The box the grid is laid out inside, in screen pixels. Grown from (260,190)/(1400,610)
-## when the "Your money / Sleeve cost" label block was replaced by the wallet chip and
-## per-item price pills (see ShopChrome) — that block used to reserve a 190px band across
-## the bottom of the screen. Bottom edge is kept clear of the bottom border at y977 so the
-## pills, which hang below their cells, still have somewhere to go.
+## The box the grid is laid out inside, in screen pixels.
 const GRID_AREA_POS  := Vector2(160.0, 140.0)
 const GRID_AREA_SIZE := Vector2(1600.0, 780.0)
 ## With pages, the stepper takes the band under the header, so the grid starts lower.
 const PAGED_GRID_AREA_POS  := Vector2(160.0, 200.0)
 const PAGED_GRID_AREA_SIZE := Vector2(1600.0, 720.0)
 
-## TWEAKABLE — the page stepper, same measurements as Pack_Purchase's set stepper.
 const STEPPER_ARROW_W := 78.0
 const STEPPER_NAME_W  := 520.0
 const STEPPER_GAP     := 24
 const STEPPER_Y       := 112.0
 const STEPPER_H       := 62.0
 
-## TWEAKABLE — grid shape. Cells are sized to fit GRID_AREA_SIZE, so a seller stocking
-## more items gets smaller cells rather than an overflowing grid. A block may override
-## the column count with its own "columns" field (10 items at columns 5 = 2 rows of 5).
+## Cells are sized to fit GRID_AREA_SIZE, so a seller stocking more items gets smaller
+## cells rather than an overflowing grid.
 const MAX_COLUMNS  := 4
 const CELL_SEP     := 60
 
-## TWEAKABLE — per-kind cell shape. ASPECT is width/height; MAX_CELL_H caps the cell so a
-## small stock list never upscales the source past its native size.
-##   sleeve : the card-back box (432 x 594), thumbnails are 300 x 412
-##   costume: the battle sprites are square, and are drawn at their native 160px
+## ASPECT is width/height; MAX_CELL_H caps the cell so a small stock list never upscales
+## the source past its native size. sleeve : the card-back box (432 x 594), thumbnails are
+## 300 x 412 costume: the battle sprites are square, and are drawn at their native 160px
 const SLEEVE_ASPECT   := 432.0 / 594.0
 const SLEEVE_MAX_CELL := 412.0
 ## Everything that is not a sleeve is drawn in a square cell and aspect-fitted inside it,
@@ -135,17 +103,17 @@ const SLEEVE_MAX_CELL := 412.0
 const COSTUME_ASPECT  := 1.0
 const COSTUME_MAX_CELL := 320.0
 
-## TWEAKABLE — the purchase reveal. A costume shares the sleeve's box: the aspect-fit
-## below letterboxes a square sprite inside it, exactly as the overworld gift reveal does.
+## A costume shares the sleeve's box: the aspect-fit below letterboxes a square sprite
+## inside it, exactly as the overworld gift reveal does.
 const REVEAL_SIZE      := Vector2(432.0, 594.0)
 const REVEAL_FADE      := 1.0   # seconds to fade from black to full colour
-const REVEAL_SLOW_SPIN := 0.3   # rad/s, a bought coin's turn once it has landed. TWEAKABLE.
-const REVEAL_SPIN_SPEED := 0.8  # rad/s: a bought costume's slow 3D turn (Spin3D). TWEAKABLE.
+const REVEAL_SLOW_SPIN := 0.3
+const REVEAL_SPIN_SPEED := 0.8
 const REVEAL_COIN_BACK  := "res://Image_Assets/Coins/Back Basic.png"
 
-## ISSUE #163: TWEAKABLE - peak scale of the selected-item pulse. Raised from 1.02,
-## which on a 400px sleeve was a 4px swell nobody could see. 1.10 grows a full-size
-## cell by ~20px a side, still inside the 60px CELL_SEP so neighbours do not touch.
+## Raised from 1.02, which on a 400px sleeve was a 4px swell nobody could see. 1.10
+## grows a full-size cell by ~20px a side, still inside the 60px CELL_SEP so
+## neighbours do not touch.
 const SELECT_PULSE     := 1.10
 
 
@@ -157,11 +125,9 @@ var shop_title      : String = "Sleeve Shop"
 var shop_columns    : int = 0        # 0 = let the grid pick; set from the block's "columns"
 var player_cash     : int = 0
 ## Fish Coins: only a block with "fish_coins": true shows them or charges them (the Fish
-## Shop). Its rows then carry a "fish_cost" on top of their cash "cost", and BOTH must be
-## covered to buy.
+## Shop).
 var uses_fish_coins : bool = false
-## League Points: a block with "league_points": true. Shares the Fish Coin slot below
-## (player_fish_coins / fish_cost / fish_coin_chip all mean "the second currency").
+## League Points: a block with "league_points": true.
 var uses_league_points : bool = false
 var player_fish_coins : int = 0
 var _owned_items    : Dictionary = {}
@@ -182,7 +148,6 @@ var _reveal_ok_btn  : Button = null
 # ─── Theme references ────────────────────────────────────────────────────────
 
 
-
 # ─── Node references ─────────────────────────────────────────────────────────
 
 @onready var grid              : GridContainer = $item_grid_container
@@ -190,16 +155,12 @@ var _reveal_ok_btn  : Button = null
 @onready var cancel_btn        : Button        = $buy_cancel_button
 @onready var header_label      : Label         = $large_header_text_label
 
-## The top-right cash pill, built at runtime by ShopChrome. Replaces the four font-61
-## "Your money / Sleeve cost" Labels that used to sit bottom-right; each item now carries
-## its own price on a pill in its bottom-right corner.
+## The top-right cash pill, built at runtime by ShopChrome.
 var wallet_chip : Control = null
 ## The Fish Coin chip left of the cash one -- null in every shop but a fish_coins block.
 var fish_coin_chip : Control = null
 
-## The flat layer every price pill is drawn on. Pills are NOT children of the cells: the
-## selection tween scales a cell, and a nested pill would be scaled along with it instead of
-## the item growing and shrinking behind a price that stays put.
+## The flat layer every price pill is drawn on.
 var pill_layer  : Control = null
 
 
@@ -232,9 +193,7 @@ func _ready() -> void:
 
 
 ## Swaps the old bordered chrome for the Spectrum Night bars and moves this
-## screen's controls into them. ShopChrome's wallet chip stays pinned top-right
-## on its own layer (z 1000) so it draws over the header bar, which is exactly
-## where the design wants the balance.
+## screen's controls into them.
 func _build_chrome() -> void:
 	var bars := UIKit.convert_legacy_screen(self, "")
 	# The title names the seller and is written at runtime, so the existing Label
@@ -242,7 +201,7 @@ func _build_chrome() -> void:
 	UIKit.adopt_label(header_label, bars["header"].centre)
 
 	# Cancel first: the footer slot is an HBox, so insertion order is left-to-right.
-	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")   # ISSUE #292: Cancel is the negative colour
+	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")
 	UIKit.adopt_button(buy_btn, bars["footer"].centre, "primary")
 
 	if _pages.size() > 1:
@@ -264,9 +223,9 @@ func _build_page_stepper() -> void:
 	_next_btn = Button.new()
 	_page_label = Label.new()
 	_page_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	UIKit.adopt_button(_prev_btn, stepper, "neutral", false)   # ISSUE #292
+	UIKit.adopt_button(_prev_btn, stepper, "neutral", false)
 	UIKit.adopt_label(_page_label, stepper, "title", "field_fg")
-	UIKit.adopt_button(_next_btn, stepper, "neutral", false)   # ISSUE #292
+	UIKit.adopt_button(_next_btn, stepper, "neutral", false)
 	_prev_btn.text = "<"
 	_next_btn.text = ">"
 	_prev_btn.custom_minimum_size.x = STEPPER_ARROW_W
@@ -312,12 +271,10 @@ func _show_page(index: int) -> void:
 	_build_item_grid()
 
 
-
 # ─── Data loading ────────────────────────────────────────────────────────────
 
 ## Stock is chosen by GameState.current_shop_id, which the seller NPC sets on its way in
-## (MapManager._open_cosmetic_shop). An id with no block falls back to the first one in
-## the file so a mistyped shop_id shows a working shop rather than an empty screen.
+## (MapManager._open_cosmetic_shop).
 func _load_inventory() -> void:
 	var file := FileAccess.open(INVENTORY_PATH, FileAccess.READ)
 	if file == null:
@@ -386,8 +343,7 @@ func _default_title(kind: String) -> String:
 	return "Sleeve Shop"
 
 
-## A row's kind: its own if it states one, else the block's. This is the one thing that
-## lets a single shelf hold four different sorts of thing.
+## A row's kind: its own if it states one, else the block's.
 func _item_kind(entry: Dictionary) -> String:
 	return String(entry.get("kind", shop_kind))
 
@@ -398,14 +354,11 @@ func _load_player_data() -> void:
 	# Costume filenames are stored lower-cased and with the .png suffix; sleeves are stored
 	# as bare basenames. _is_owned() does the per-kind lookup, so nothing is cached here for
 	# costumes — GameState is already the single source of truth for both.
-	# Loaded whatever the block's kind is: a mixed shelf may carry a sleeve row.
 	for item_name in GameState.get_sleeves():
 		_owned_items[String(item_name)] = true
 
 
-## True when the player already has this item. Sleeves and costumes live in different
-## progress arrays with different key formats, so the lookup goes through GameState rather
-## than being open-coded here.
+## True when the player already has this item.
 func _is_owned(item_name: String, kind: String) -> bool:
 	match kind:
 		KIND_COSTUME: return GameState.has_costume(item_name)
@@ -428,24 +381,17 @@ func _grid_area_size() -> Vector2:
 
 # ─── Texture resolution ──────────────────────────────────────────────────────
 
-## Grid art. ISSUE #199: SLEEVES USE THE FULL-SIZE ORIGINAL, not the small/ copy.
+## Grid art.
 ##
 ## The thumbnails are 300x412 and SLEEVE_MAX_CELL is 412, so a shop stocking only a
 ## few sleeves drew each one at up to 1.37x its source and they visibly softened.
-## A seller stocks a handful of items, not a whole collection wall, so the full-size
-## art is affordable here — the collection screens, which show every sleeve at once,
-## still use small/. Costume sprites are already small (160px square) and have only
-## one file either way.
 func _load_item_texture(item_name: String, kind: String) -> Texture2D:
 	if kind != KIND_SLEEVE:
 		return _load_flat_texture(item_name, kind)
 	return _load_item_texture_full(item_name, kind)
 
 
-## Same lookup at full size, for the purchase reveal. The reveal box is 432x594 and the
-## sleeve thumbnails are only 300x412, so showing one there would upscale it by 1.44x. One
-## full-size texture in a menu is cheap; a whole grid of them would not be, which is why
-## the grid still uses small/. Costumes have no second copy — same file both times.
+## Same lookup at full size, for the purchase reveal.
 func _load_item_texture_full(item_name: String, kind: String) -> Texture2D:
 	if kind != KIND_SLEEVE:
 		return _load_flat_texture(item_name, kind)
@@ -461,8 +407,7 @@ func _load_item_texture_full(item_name: String, kind: String) -> Texture2D:
 
 
 ## Costumes, coins and items are all one file in one folder, at one size — the only
-## difference is which folder. A missing file is not fatal: the cell falls back to the
-## row's name (see _build_item_grid), which is also how a not-yet-drawn item reads.
+## difference is which folder.
 func _load_flat_texture(item_name: String, kind: String) -> Texture2D:
 	var folder := COSTUME_FOLDER
 	match kind:
@@ -473,7 +418,6 @@ func _load_flat_texture(item_name: String, kind: String) -> Texture2D:
 		KIND_FOOD:
 			var food_path := FollowingPokemon.food_art_path(item_name)
 			return load(food_path) as Texture2D if food_path != "" else null
-	# EXPORT 2026-11-24: match the file's real case (the PCK is case-sensitive; rows are hand-typed).
 	var path := AssetLookup.resolve(folder, item_name, ".png")
 	if path != "" and ResourceLoader.exists(path):
 		var tex := load(path) as Texture2D
@@ -485,8 +429,7 @@ func _load_flat_texture(item_name: String, kind: String) -> Texture2D:
 
 # ─── Grid building ───────────────────────────────────────────────────────────
 
-## One shared 1x1 transparent texture, for a row whose art is missing. The cell then
-## shows its name (is_stand_in in _build_item_grid) rather than nothing at all.
+## One shared 1x1 transparent texture, for a row whose art is missing.
 static var _blank_tex: ImageTexture = null
 func _blank_texture() -> Texture2D:
 	if _blank_tex == null:
@@ -497,8 +440,7 @@ func _blank_texture() -> Texture2D:
 
 
 ## Cells are sized from the stock count rather than fixed, so a seller with three items
-## gets big ones and a seller with ten still fits inside GRID_AREA_SIZE. The whole block
-## is then re-centred inside that area — a GridContainer only lays out from its top-left.
+## gets big ones and a seller with ten still fits inside GRID_AREA_SIZE.
 func _build_item_grid() -> void:
 	var count := inventory.size()
 	if count == 0:
@@ -510,7 +452,7 @@ func _build_item_grid() -> void:
 	grid.columns = columns
 
 	# One cell shape for the whole shelf, from the BLOCK's kind: a mixed shop is square and
-	# each row's art is aspect-fitted inside it. Only an all-sleeve shop gets the tall box.
+	# each row's art is aspect-fitted inside it.
 	var aspect   : float = SLEEVE_ASPECT if shop_kind == KIND_SLEEVE else COSTUME_ASPECT
 	var max_cell : float = SLEEVE_MAX_CELL if shop_kind == KIND_SLEEVE else COSTUME_MAX_CELL
 
@@ -568,8 +510,7 @@ func _build_item_grid() -> void:
 		wrapper.custom_minimum_size = cell_size
 		wrapper.size                = cell_size
 		# NOT clipped: the price pill deliberately overhangs the cell's bottom-right corner
-		# and a clipping wrapper would slice it in half. The art below is aspect-fitted to
-		# the cell, so nothing else can spill out.
+		# and a clipping wrapper would slice it in half.
 		wrapper.clip_contents       = false
 		wrapper.set_meta("item_name",  item_name)
 		wrapper.set_meta("item_cost",  cost)
@@ -586,7 +527,7 @@ func _build_item_grid() -> void:
 		var tex_size := tex.get_size()
 		var s : float = minf(cell_size.x / tex_size.x, cell_size.y / tex_size.y)
 		# Item art (rods, permits) is pixel art: snap an enlargement to a whole number so
-		# every pixel stays the same size. Stand-ins are left alone (they are hidden).
+		# every pixel stays the same size.
 		if (kind == KIND_ITEM or kind == KIND_EVO_ITEM or kind == KIND_FOOD) and s >= 1.0 and not is_stand_in:
 			s = floorf(s)
 		var disp_size := Vector2(tex_size.x * s, tex_size.y * s)
@@ -604,7 +545,7 @@ func _build_item_grid() -> void:
 		wrapper.add_child(rect)
 
 		# Stand-in art: the name goes in the cell so the shelf reads while the sprite is
-		# still to be drawn. It is a child of the wrapper, so it pulses with the selection.
+		# still to be drawn.
 		if is_stand_in and not (is_rod or FishingRods.PERMIT_LABELS.has(item_name)):
 			var name_label := Label.new()
 			name_label.text                 = label
@@ -629,10 +570,7 @@ func _build_item_grid() -> void:
 		grid.add_child(wrapper)
 		UIKit.add_drop_shadow(rect)
 
-	# Re-centre the block inside the grid area. The content size is computed from the cells
-	# rather than read back off the container: a GridContainer only lays out from its own
-	# top-left, and its size is not settled on the frame the children are added. Rows are
-	# recomputed from what actually went in, in case an item's texture failed to load.
+	# Re-centre the block inside the grid area.
 	var placed : int = grid.get_child_count()
 	if placed == 0:
 		return
@@ -656,10 +594,7 @@ func _build_item_grid() -> void:
 	_refresh_pills()
 
 
-## Knocks the item back and lets its pill carry the OWNED message. The centred font-40
-## "OWNED" stamp this used to add is gone — the grey pill says it now, in the same corner
-## every other shop puts a price. Dimming is done with self_modulate on the ART rect so the
-## pill, which is also a child of the wrapper, keeps its own colour.
+## Knocks the item back and lets its pill carry the OWNED message.
 func _mark_cell_owned(wrapper: Control) -> void:
 	Spin3D.clear(_art_rect(wrapper))   # back to flat before the OWNED dim
 	wrapper.set_meta("is_owned", true)
@@ -683,24 +618,17 @@ func _art_rect(wrapper: Control) -> TextureRect:
 	return null
 
 
-## Rebuilds the whole set of pills. Called after the grid is laid out and after any purchase —
-## not just for the item bought: spending puts the rest of the shelf out of reach, and those
-## pills have to turn red to say so. An item's pill reads grey OWNED once it is in the
-## collection, replacing the centred font-40 stamp.
+## Rebuilds the whole set of pills.
 ##
 ## Deferred a frame so the GridContainer has actually placed its children; each pill anchors to
-## its cell's global rect. Every caller reaches this with selection cleared and scales back at
-## 1, which is what keeps those rects the resting ones.
+## its cell's global rect.
 func _refresh_pills() -> void:
 	if not is_inside_tree():
 		return
 	await get_tree().process_frame
 	if not is_inside_tree():
 		return
-	# Lay the grid out NOW. A Container sorts its children in a deferred call, and a
-	# rebuild started from a button press (a page arrow, a purchase) reaches this point
-	# before that call has run -- every cell still reported the first cell's rect, so
-	# every pill stacked on the first item until the next page change.
+	# Lay the grid out NOW.
 	grid.notification(Container.NOTIFICATION_SORT_CHILDREN)
 
 	ShopChrome.clear_pills(pill_layer)
@@ -771,8 +699,7 @@ func _on_item_clicked(event: InputEvent, cell: Control) -> void:
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 
 
-## Selection is the pulse tween alone. There are deliberately NO sparkle particles here:
-## the glitter is reserved for the holo-rare and coin shops, where the shine is the point.
+## Selection is the pulse tween alone.
 func _select_item(cell: Control) -> void:
 	selected_cell = cell
 	_apply_selected_animation(cell)
@@ -783,7 +710,7 @@ func _deselect_item(cell: Control) -> void:
 		_active_tween.kill()
 		_active_tween = null
 	if is_instance_valid(cell):
-		Spin3D.clear(_art_rect(cell))   # 3D (2026-11-30): the old pick stops spinning
+		Spin3D.clear(_art_rect(cell))
 	if is_instance_valid(cell) and not cell.get_meta("is_owned", false):
 		var art := _art_rect(cell)
 		if art != null:
@@ -800,9 +727,7 @@ func _apply_selected_animation(cell: Control) -> void:
 	if art == null:
 		return
 	art.self_modulate = Color.WHITE
-	# 3D COINS/COSTUMES (user, 2026-11-30): a picked coin or costume spins slowly on the spot
-	# (Spin3D) instead of growing and shrinking, as in the Coin Case / Costume screen. The
-	# glow pulses on the overlay (the art's self_modulate is what hides its flat drawing).
+	# The glow pulses on the overlay (the art's self_modulate is what hides its flat drawing).
 	var kind := String(cell.get_meta("item_kind", shop_kind))
 	if (kind == KIND_COIN or kind == KIND_COSTUME or kind == KIND_EVO_ITEM or kind == KIND_FOOD) and art.texture != null:
 		var spin := Spin3D.overlay_on(art, art.texture,
@@ -885,7 +810,7 @@ func _on_buy_pressed() -> void:
 
 
 ## A bought pack opens straight away (PackOpeningManager, as the Card Mart does), then the
-## shelf comes back with the wallets and pills updated. The pack cell stays on sale.
+## shelf comes back with the wallets and pills updated.
 func _open_bought_pack(art: String) -> void:
 	_in_purchase_seq    = true
 	buy_btn.disabled    = true
@@ -905,8 +830,7 @@ func _open_bought_pack(art: String) -> void:
 	_update_buy_button()
 
 
-## The reveal. Same overlay furniture as the Coin Shop's, but the item fades up from black
-## instead of flipping — neither a card back nor a costume has a back to flip from.
+## The reveal.
 func _show_purchase_display(item_name: String, kind: String, display_name: String) -> void:
 	_in_purchase_seq = true
 	buy_btn.disabled    = true
@@ -1002,10 +926,8 @@ func _show_purchase_display(item_name: String, kind: String, display_name: Strin
 	selected_cell = null
 	ShopChrome.set_wallet_cash(wallet_chip, player_cash)
 	ShopChrome.set_wallet_cash(fish_coin_chip, player_fish_coins)
-	# Every pill, not just the one bought: the item just purchased flips to grey OWNED and
-	# anything the remaining balance no longer covers flips green -> red. A rod changes
-	# other CELLS too (worse rods owned, better ones discounted), so a paged shop rebuilds
-	# the whole page instead.
+	# A rod changes other CELLS too (worse rods owned, better ones discounted), so a paged
+	# shop rebuilds the whole page instead.
 	if _pages.size() > 1:
 		_show_page(_page_index)
 	else:
@@ -1016,17 +938,16 @@ func _show_purchase_display(item_name: String, kind: String, display_name: Strin
 
 
 ## Costume-style reveal, from MapManager._play_costume_fadein: black up to full colour over
-## the dim overlay. Duration runs through GameState.item_time so the Options screen's
-## item-animation speed applies here too.
+## the dim overlay.
 ##
 ## The overworld version holds fully black for half a second before starting, which on a
 ## black dim overlay is just half a second of nothing — the item is invisible until the
-## fade begins. Dropped here: the tween starts on the same frame the rect is spawned.
+## fade begins.
 func _play_fadein(rect: TextureRect, label: Label, kind: String = "") -> void:
 	if rect == null or not is_instance_valid(rect):
 		return
-	# 3D COINS/COSTUMES (user, 2026-11-30): match the gift/reward screens. A coin flips as a
-	# solid coin from its back; a costume fades up from black while spinning as a thin cut-out.
+	# A coin flips as a solid coin from its back; a costume fades up from black while spinning
+	# as a thin cut-out.
 	if kind == KIND_COIN and rect.texture != null:
 		label.modulate = Color(1, 1, 1, 0)
 		var spin := Spin3D.overlay_on(rect, rect.texture, load(REVEAL_COIN_BACK) as Texture2D)
@@ -1062,9 +983,7 @@ func _purchase_caption(label: String, kind: String) -> String:
 	return "You got the " + _format_item_name(label) + " Sleeve"
 
 
-## Basename -> readable name. Same rule as MapManager._format_sleeve_name: swap
-## underscores for spaces and keep the file's own capitalisation, so the name reads as it
-## does in the sleeve/costume menu ("Oricorio_Pink" -> "Oricorio Pink").
+## Basename -> readable name.
 func _format_item_name(raw: String) -> String:
 	return raw.get_basename().replace("_", " ").strip_edges()
 
@@ -1086,8 +1005,8 @@ func _exit_tree() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	# The reveal takes the same keyboard handling as the Coin Shop's: Space / Enter /
-	# Escape press OK. Consumed so the press cannot also fire ui_accept on a focused button.
+	# The reveal takes the same keyboard handling as the Coin Shop's: Space / Enter / Escape
+	# press OK.
 	if _reveal_ok_btn != null and is_instance_valid(_reveal_ok_btn):
 		if UIInput.is_advance(event):
 			get_viewport().set_input_as_handled()
@@ -1095,8 +1014,6 @@ func _input(event: InputEvent) -> void:
 		return
 	if _in_purchase_seq:
 		return
-	# Controller audit 2026-11-20: PgUp / PgDn and pad LT / RT turn the page (Rods / Bait / ...) like the
-	# deck builder's sets, without hunting for the < > buttons.
 	var page_dir := UIInput.page_step(event)
 	if page_dir != 0:
 		if _pages.size() > 1:

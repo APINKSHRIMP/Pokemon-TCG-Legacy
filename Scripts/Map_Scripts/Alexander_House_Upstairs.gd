@@ -1,8 +1,6 @@
 extends BaseMapScene
 
-## Upstairs in Alexander's house. The bed is only flavour text here (Interactables_Data.json);
-## sleeping happens at home. The cast lives in
-## NPC_and_Opponent_Data/Characters/Alexander_House_Upstairs.json.
+## Upstairs in Alexander's house.
 
 const SCENE_PATH = "res://Scenes/Map_Scenes/Alexander_House_Upstairs.tscn"
 
@@ -15,9 +13,7 @@ func _scene_setup():
 	_apply_moved_in_state()
 
 # The scene (copied from the player's bedroom) still holds the old "Moving In" layer and
-# its box collisions; only the furnished "Post Move In" set is ever shown. The unused
-# collision set is REMOVED, not hidden: hiding a StaticBody2D via a parent Control does
-# not stop it colliding. SceneCache re-instantiates the scene fresh on every visit.
+# its box collisions; only the furnished "Post Move In" set is ever shown.
 func _apply_moved_in_state() -> void:
 	var moving_in_layer := $UPSTAIRS.get_node_or_null("Moving In")
 	if moving_in_layer != null:

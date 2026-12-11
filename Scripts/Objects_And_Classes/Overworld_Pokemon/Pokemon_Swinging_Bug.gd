@@ -1,10 +1,7 @@
 class_name PokemonSwingingBug
 extends OverworldPokemon
 
-## SWINGING BUG template -- Spinarak, Kakuna, Burmy... Dangles from a strand of silk
-## at its spawn point, facing one way (no turning, no walk cycle), and sways through a
-## slow shallow U: down-and-right to the bottom of the arc, up-and-right to the top,
-## then back the same way. No collision.
+## SWINGING BUG template -- Spinarak, Kakuna, Burmy...
 
 # ---- tweakables -------------------------------------------------------------
 const Z := 25
@@ -41,7 +38,7 @@ func _template_process(delta: float) -> void:
 
 
 ## s runs -1..1 across the swing; the height is 0 at both ends and SWAY_PIXELS at
-## the middle, which traces the U. Snapped to whole pixels so the art stays crisp.
+## the middle, which traces the U.
 func _update_sway() -> void:
 	var s := sin(TAU * _time / SWAY_PERIOD)
 	var offset := Vector2(SWAY_PIXELS * s, SWAY_PIXELS * (1.0 - s * s))
@@ -51,8 +48,8 @@ func _update_sway() -> void:
 		queue_redraw()
 
 
-## The strand hangs from a fixed point above the middle of the swing to the top of
-## the art, so it leans as the bug sways. Drawn before the sprite child, i.e. behind.
+## The strand hangs from a fixed point above the middle of the swing to the top of the
+## art, so it leans as the bug sways.
 func _draw() -> void:
 	if SILK_LENGTH <= 0.0:
 		return

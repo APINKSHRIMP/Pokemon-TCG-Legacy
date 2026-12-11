@@ -13,22 +13,17 @@ var COIN_SEPARATION      := COIN_SEPARATION_BASE
 var COIN_SEPARATION_V    := COIN_SEPARATION_BASE
 const COLUMNS_BASE       := 17
 var COLUMNS              := COLUMNS_BASE
-# ISSUE #311: room around the grid, inside the scroll clip, for the selected coin's
-# glow and sparkle (it used to pulse to 1.2x; it spins in 3D now). TWEAKABLE.
 const PULSE_ROOM         := 12.0
 
-# Inset of the coin grid inside the band between the two chrome bars. TWEAKABLE.
+# Inset of the coin grid inside the band between the two chrome bars.
 const GRID_INSET_X       := 26.0
 const GRID_INSET_Y       := 18.0
 
 # Fixed width for the owned-only toggle, so it does not resize between its two
-# labels. Must fit the longer one ("SHOW OWNED ONLY"). TWEAKABLE.
+# labels.
 const FILTER_BTN_W       := 300.0
 
 # Absolute paths to player data files.
-# GDScript's res:// is read-only in exported builds, so player data lives in
-# the project folder via an absolute path during development. In a shipped game
-# you would swap these to use OS.get_user_data_dir() instead.
 var PLAYER_DATA_PATH: String:
 	get: return GameState.PLAYER_CURRENT_DATA_PATH
 var PLAYER_PROGRESS_PATH: String:
@@ -40,16 +35,14 @@ var PLAYER_PROGRESS_PATH: String:
 var selected_coin_path   : String = ""
 var selected_coin_rect   : TextureRect = null
 
-# The coin name stored in player_data.json on load — used to detect unsaved changes
 var saved_coin_name      : String = ""
 
 var _active_tween        : Tween = null
-var _scroll              : ScrollContainer = null   # ISSUE #311: the grid sits in a MarginContainer now
+var _scroll              : ScrollContainer = null
 var _active_particles    : CPUParticles2D = null
 # Tracks which rect received the most recent click — reset each frame in _input
 var _last_clicked_rect   : TextureRect = null
 
-# ISSUE #33: input-blocking loading overlay shown while the coin grid builds.
 var _loading_overlay     : MenuLoadingOverlay = MenuLoadingOverlay.new()
 
 # Flat set of owned coin filenames e.g. {"Pikachu Gold 1.png": true}
@@ -58,9 +51,7 @@ var _owned_coins         : Dictionary = {}
 
 # ─── Owned-only filter ───────────────────────────────────────────────────────
 # The scene always opens with unowned coins hidden so the grid only builds the handful
-# the player actually owns rather than hundreds of placeholder backs. Deliberately NOT
-# persisted or cached — every visit starts hidden and the player presses Show if they
-# want the full case.
+# the player actually owns rather than hundreds of placeholder backs.
 var _hide_unowned        : bool = true
 var _is_rebuilding       : bool = false
 
@@ -73,10 +64,8 @@ var _total_coins         : int = 0
 var zoom_overlay     : CanvasLayer = null
 var is_zoomed        : bool = false
 var last_zoomed_coin : TextureRect = null
-# ISSUE #102: same hold-to-preview model as the deck builder — while Shift is held, _process re-reads
-# the hovered coin every frame so the player can slide across the grid and flick through previews.
 # The preview is sticky: hovering the gap between coins keeps the current one rather than closing it
-# (closing and reopening flashed the bright UI underneath). Only releasing Space closes it.
+# (closing and reopening flashed the bright UI underneath).
 var zoom_held       : bool = false
 var zoomed_coin      : TextureRect = null
 var zoom_image       : TextureRect = null
@@ -92,7 +81,7 @@ var zoom_image       : TextureRect = null
 # ─── Lifecycle ───────────────────────────────────────────────────────────────
 
 func _ready() -> void:
-	MenuHelp.cosmetic_first_time(self)   # 2026-11-12: "change your Coin, Costume and Sleeve..." once
+	MenuHelp.cosmetic_first_time(self)
 	# Shortcut: H / pad Back toggles Show all / Show owned only (UIKit.set_shortcut).
 	UIKit.set_shortcut(hide_btn, UIInput.MENU_PAD_ALT, [KEY_H])
 	add_child(audio_player)
@@ -101,7 +90,7 @@ func _ready() -> void:
 	audio_player.stream = audio_stream
 	audio_player.bus = SoundManagerScript.MUSIC_BUS
 	audio_player.stream.loop = true
-	if not SoundManagerScript.play_menu_family_bgm():   # ISSUE #446
+	if not SoundManagerScript.play_menu_family_bgm():
 		audio_player.play()
 	_load_owned_coins_list()
 	_load_player_data()
@@ -116,9 +105,7 @@ func _ready() -> void:
 	_wrap_grid_in_scroll_container()
 	_apply_grid_layout()
 	UIKit.on_screen_resized(_apply_grid_layout)
-	# ISSUE #33: block input behind a loading overlay while the (potentially large) coin grid builds.
 	# Retest: shrink the blocker 142px top / 134px bottom so the banner buttons (Cancel) stay clickable.
-	# The hide button sits in that unblocked top strip, so disable it outright while a build runs.
 	hide_btn.disabled = true
 	_loading_overlay.show_for_library(self)
 	await get_tree().process_frame
@@ -127,7 +114,7 @@ func _ready() -> void:
 	if not is_inside_tree():
 		return
 	hide_btn.disabled = false
-	coins_built.emit()   # ISSUE #350
+	coins_built.emit()
 
 	# After all coins are in the grid, auto-select the player's saved coin
 	if saved_coin_name != "":
@@ -152,13 +139,13 @@ func _build_chrome() -> void:
 	_count_chip_holder = bars["header"].left
 	_refresh_count_chip()
 
-	UIKit.adopt_button(hide_btn, bars["header"].right, "neutral", false)   # ISSUE #292
+	UIKit.adopt_button(hide_btn, bars["header"].right, "neutral", false)
 	# Fixed width: the two labels are different lengths and a button that resizes
 	# under the cursor as you toggle it is disorienting.
 	hide_btn.custom_minimum_size.x = FILTER_BTN_W
 
 	# Cancel first: the footer slot is an HBox, so insertion order is left-to-right.
-	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")   # ISSUE #292: Cancel is the negative colour
+	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")
 	UIKit.adopt_button(save_btn, bars["footer"].centre, "primary")
 
 	grid.position = Vector2(GRID_INSET_X, UIKit.CONTENT_TOP + GRID_INSET_Y)
@@ -166,14 +153,14 @@ func _build_chrome() -> void:
 
 
 ## The band the coins fill: the whole screen width and the whole content band,
-## less the insets. Grows with the screen.
+## less the insets.
 func _grid_area() -> Vector2:
 	return Vector2(UIKit.screen_w() - GRID_INSET_X * 2.0, UIKit.content_h() - GRID_INSET_Y * 2.0)
 
 
 ## Coin size, columns and gaps for the live screen (UIKit.fit_grid: the coins grow
 ## with UIKit.item_scale() and as many columns fit as the width holds), applied to
-## the scroll box, the grid and every coin already in it. Re-run on a resize.
+## the scroll box, the grid and every coin already in it.
 func _apply_grid_layout() -> void:
 	var area := _grid_area()
 	var fit := UIKit.fit_grid(area, COIN_SIZE_BASE,
@@ -199,12 +186,9 @@ func _apply_grid_layout() -> void:
 				if sub is Control:
 					(sub as Control).custom_minimum_size = COIN_SIZE
 					(sub as Control).size = COIN_SIZE
-	print("SCREEN LAYOUT: coin case ", COLUMNS, " columns of ", COIN_SIZE, " (item scale ",
-		snappedf(UIKit.item_scale(), 0.01), ")")
 
 
-## Rebuilds the "n / N" owned chip in the header. Cheap enough to throw away and
-## remake — it only changes when the collection does.
+## Rebuilds the "n / N" owned chip in the header.
 func _refresh_count_chip() -> void:
 	if _count_chip_holder == null or not is_instance_valid(_count_chip_holder):
 		return
@@ -216,14 +200,11 @@ func _refresh_count_chip() -> void:
 
 func _process(_delta: float) -> void:
 	# Keep particles locked to the selected coin's screen position every frame.
-	# The coin's on-screen position changes as the ScrollContainer is scrolled,
-	# so we must update this manually rather than relying on a fixed position.
 	if _active_particles and selected_coin_rect:
 		_active_particles.global_position = selected_coin_rect.global_position + selected_coin_rect.size / 2.0
 
-	# ISSUE #102: while the zoom key is held, keep the preview locked to whatever coin the mouse is
-	# over. The is_zoom_held() re-check catches an alt-tab that swallowed the key release, which
-	# would otherwise leave the preview stuck open.
+	# The is_zoom_held() re-check catches an alt-tab that swallowed the key release, which would
+	# otherwise leave the preview stuck open.
 	if zoom_held:
 		if UIInput.is_zoom_held():
 			_refresh_hover_preview()
@@ -235,19 +216,15 @@ func _process(_delta: float) -> void:
 # ─── Data loading ────────────────────────────────────────────────────────────
 
 # Reads the "Coins" array from Player_Game_Progress.json into _owned_coins dictionary.
-# Each entry is a coin filename, e.g. "Pikachu Gold 1.png"
 func _load_owned_coins_list() -> void:
-	print("DEBUG CoinCase: opening ", PLAYER_PROGRESS_PATH)
 	var file := FileAccess.open(PLAYER_PROGRESS_PATH, FileAccess.READ)
 	if file == null:
 		push_error("CoinCase: cannot open " + PLAYER_PROGRESS_PATH + " | error: " + str(FileAccess.get_open_error()))
 		return
 	var raw_text := file.get_as_text()
 	file.close()
-	print("DEBUG CoinCase: raw JSON length=", raw_text.length(), " preview=", raw_text.left(100))
 
 	var data = JSON.parse_string(raw_text)
-	print("DEBUG CoinCase: parsed type=", typeof(data), " value=", data)
 
 	if not data is Dictionary:
 		push_error("CoinCase: JSON did not parse to Dictionary, got: " + str(data))
@@ -256,10 +233,8 @@ func _load_owned_coins_list() -> void:
 		push_error("CoinCase: 'Coins' key missing. Keys found: " + str(data.keys()))
 		return
 
-	print("DEBUG CoinCase: Coins array=", data["coins"])
 	for coin_name in data["coins"]:
 		_owned_coins[coin_name] = true
-	print("DEBUG CoinCase: _owned_coins populated=", _owned_coins)
 
 
 # Reads player_data.json and stores the current coin name so we know what is
@@ -287,11 +262,9 @@ func _load_player_data() -> void:
 func _wrap_grid_in_scroll_container() -> void:
 	var parent = grid.get_parent()
 
-	# ISSUE #311: the selected coin used to pulse to 1.2x, which pushed the coins
-	# on the top row and outer columns past the ScrollContainer's clip edge. The
-	# scroll box grows outward by PULSE_ROOM and a MarginContainer pads the grid
-	# back in by the same amount, so the grid sits where it always did but every
-	# coin has room to grow inside the clip.
+	# The scroll box grows outward by PULSE_ROOM and a MarginContainer pads the
+	# grid back in by the same amount, so the grid sits where it always did but
+	# every coin has room to grow inside the clip.
 	var room := PULSE_ROOM
 	var scroll := ScrollContainer.new()
 	scroll.name = "coin_scroll_container"
@@ -321,8 +294,6 @@ func _wrap_grid_in_scroll_container() -> void:
 # ─── Coin loading ─────────────────────────────────────────────────────────────
 
 func _load_coins() -> void:
-	# EXPORT 2026-11-24: export-safe listing — an exported folder holds "X.png.import", not X.png,
-	# so the old "skip .import" loop listed nothing and the Coin Case was empty in a build.
 	# Collect all filenames first so we can sort them for a consistent order
 	var files : Array = []
 	for f in GameState.list_asset_files(COIN_FOLDER):
@@ -341,7 +312,6 @@ func _load_coins() -> void:
 
 	SceneCache.start_build_budget()
 	for fname in files:
-		# ISSUE #33 FIX: bail if the scene was cancelled/freed mid-load (get_tree() would be null).
 		if not is_inside_tree():
 			return
 		# Owned-only mode skips unowned coins before the per-item frame yield below. That yield is
@@ -354,16 +324,12 @@ func _load_coins() -> void:
 
 func _add_coin_to_grid(file_name: String) -> void:
 	var is_owned : bool = _owned_coins.has(file_name)
-	print("DEBUG CoinCase: grid file=", file_name, " is_owned=", is_owned)
 
-	# Owned coins show their real image. An unowned coin used to show a dimmed
-	# card back; it is an EMPTY CIRCLE now — a slot outline the same size and
-	# shape as the coin that belongs in it. A silhouetted coin is just a black
-	# disc, which says nothing; an empty ring reads as a gap in a collection.
+	# Owned coins show their real image.
 	var texture : Texture2D = null
 	if is_owned:
 		# Usually already in memory: the pause menu prewarms every owned coin.
-		texture = SceneCache.cached_texture(COIN_FOLDER + "/" + file_name, "coin")   # ISSUE #319: own pool
+		texture = SceneCache.cached_texture(COIN_FOLDER + "/" + file_name, "coin")
 		if texture == null:
 			return
 
@@ -372,8 +338,6 @@ func _add_coin_to_grid(file_name: String) -> void:
 	rect.custom_minimum_size = COIN_SIZE
 	rect.size                = COIN_SIZE
 	rect.stretch_mode        = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	# ISSUE #311: IGNORE_SIZE, so the tile is exactly COIN_SIZE whatever the art's
-	# proportions - FIT_WIDTH_PROPORTIONAL let the width follow the texture.
 	rect.expand_mode         = TextureRect.EXPAND_IGNORE_SIZE
 	rect.pivot_offset        = COIN_SIZE / 2.0
 
@@ -383,7 +347,6 @@ func _add_coin_to_grid(file_name: String) -> void:
 
 	if is_owned:
 		rect.modulate = Color(0.8, 0.8, 0.8)
-		# ISSUE #470: Olly's walkthrough is about to fly this coin in - no copy sat in the slot under it.
 		if file_name in GameState.coin_walk_hide:
 			rect.modulate.a = 0.0
 		rect.gui_input.connect(_on_coin_clicked.bind(rect))
@@ -403,31 +366,24 @@ func _add_coin_to_grid(file_name: String) -> void:
 # After the grid is fully populated, find the rect whose coin_name matches and
 # trigger the selection animation on it automatically
 func _select_coin_by_name(coin_name: String) -> void:
-	# ISSUE #311: let the grid lay out first - the sparkle reads the rect's global
-	# position and size, which are not real until the container has sorted.
 	await get_tree().process_frame
 	if not is_inside_tree():
 		return
-	# ISSUE #470: a coin Olly's walkthrough is about to fly in is not auto-selected (its pulse made it
-	# visible under the flying copy); the walkthrough selects it once it has landed.
 	if coin_name in GameState.coin_walk_hide:
 		return
 	for child in grid.get_children():
 		if child is TextureRect and child.get_meta("coin_name", "") == coin_name:
 			_select_coin(child)
-			UIKit.focus_and_reveal(child)   # ISSUE #453
+			UIKit.focus_and_reveal(child)
 			return
 
 
 # ─── Owned-only filter ───────────────────────────────────────────────────────
 
-# THE LABEL NAMES THE ACTION, NOT THE STATE. A toggle reading "Owned only" while
-# it is already showing only owned coins reads as a button you press to get that
-# — so it says what pressing it will do instead. Same reason it keeps ONE colour
-# in both states: a colour change implies a mode, and this is a plain action.
+# THE LABEL NAMES THE ACTION, NOT THE STATE.
 func _refresh_hide_button() -> void:
 	hide_btn.text = "Show all coins" if _hide_unowned else "Show owned only"
-	UIKit.style_button(hide_btn, "neutral")   # ISSUE #292
+	UIKit.style_button(hide_btn, "neutral")
 
 
 func _on_hide_pressed() -> void:
@@ -439,9 +395,7 @@ func _on_hide_pressed() -> void:
 	await _rebuild_grid()
 
 
-# Tears the grid down and rebuilds it under the current filter. The player's pending pick
-# survives: only owned coins are selectable and hiding never removes an owned coin, so we
-# just re-select it by name once the new rects exist.
+# Tears the grid down and rebuilds it under the current filter.
 func _rebuild_grid() -> void:
 	_is_rebuilding   = true
 	hide_btn.disabled = true
@@ -536,21 +490,21 @@ func _deselect_coin(rect: TextureRect) -> void:
 		_active_particles = null
 	rect.modulate     = Color(0.8, 0.8, 0.8)
 	rect.scale        = Vector2(1.0, 1.0)
-	rect.pivot_offset = COIN_SIZE / 2.0   # ISSUE #311
-	Spin3D.clear(rect)   # 3D COINS (2026-11-30): the old pick stops spinning, flat again
+	rect.pivot_offset = COIN_SIZE / 2.0
+	Spin3D.clear(rect)
 
 
-## 3D COINS: how fast the picked coin turns (rad/s). TWEAKABLE.
+## 3D COINS: how fast the picked coin turns (rad/s).
 const SELECT_SPIN_SPEED := 0.8
 
 func _apply_selected_animation(rect: TextureRect) -> void:
 	if _active_tween:
 		_active_tween.kill()
 
-	# ISSUE #311: the pivot comes from the CONSTANT, not rect.size. The saved coin is
-	# auto-selected straight after the grid builds, before layout has sized the rect,
-	# so rect.size / 2 put the pivot off-centre and that coin swelled lopsidedly
-	# (looking much bigger) until it was clicked and the pivot was recomputed.
+	# The saved coin is auto-selected straight after the grid builds, before layout
+	# has sized the rect, so rect.size / 2 put the pivot off-centre and that coin
+	# swelled lopsidedly (looking much bigger) until it was clicked and the pivot was
+	# recomputed.
 	rect.pivot_offset = COIN_SIZE / 2.0
 	rect.modulate     = Color.WHITE
 
@@ -558,9 +512,7 @@ func _apply_selected_animation(rect: TextureRect) -> void:
 	tween.set_loops()
 	_active_tween = tween
 
-	# 3D COINS (user, 2026-11-30): the picked coin no longer grows and shrinks - it spins slowly on
-	# the spot as a solid coin (front, Back Basic, and a rim in the coin's own edge colour). The glow
-	# pulse and the sparkle stay.
+	# The glow pulse and the sparkle stay.
 	var spin := Spin3D.overlay_on(rect, rect.texture,
 			SceneCache.cached_texture(COIN_FOLDER + "/" + COIN_BACK_IMAGE, "coin"))
 	spin.spin_speed = SELECT_SPIN_SPEED
@@ -596,7 +548,6 @@ func _on_save_pressed() -> void:
 	# Strip .png to stay consistent with how player_data.json stores the value
 	data["coin"] = new_coin_name.trim_suffix(".png")
 
-	# AUDIT 2026-11-24: safe save (indent="\t" keeps the file human-readable)
 	if not GameState.write_text_atomic(PLAYER_DATA_PATH, JSON.stringify(data, "\t")):
 		push_error("CoinCase: cannot write " + PLAYER_DATA_PATH)
 		return
@@ -607,7 +558,7 @@ func _on_save_pressed() -> void:
 
 
 func _on_cancel_pressed() -> void:
-	if GameState.close_sub_menu(): return   # ISSUE #53: map is still loaded behind us — just pop this overlay
+	if GameState.close_sub_menu(): return
 	SceneCache.change_scene("res://Scenes/Main_Menu_Scenes/Main_Menu_Scene.tscn")
 
 
@@ -615,12 +566,9 @@ func _on_cancel_pressed() -> void:
 
 func _input(event: InputEvent) -> void:
 	if walkthrough_active:
-		return   # ISSUE #350: Olly's intro is driving this screen
+		return
 	# ── Hold-to-preview ──
-	# Shift, not Space. Space is the accept key (ISSUE #101: an unhandled press fell through to
-	# "ui_accept" and re-pressed whichever button still had focus, so previewing a coin also
-	# re-toggled "Show Unowned Coins"). Shift has no other job here, so nothing needs consuming.
-	# Tested before the InputEventKey branch so the pad shoulder button reaches it too.
+	# Shift, not Space.
 	if UIInput.is_zoom_start(event):
 		zoom_held = true
 		_refresh_hover_preview()
@@ -633,10 +581,10 @@ func _input(event: InputEvent) -> void:
 	# UIInput: Escape, Backspace or pad B.
 	if UIInput.is_cancel(event):
 		if is_zoomed:
-			zoom_held = false   # ISSUE #102: drop the hold too, or _process re-opens the preview
+			zoom_held = false
 			_hide_zoom()
 			return
-		if GameState.close_sub_menu(): return   # ISSUE #53: map is still loaded behind us — just pop this overlay
+		if GameState.close_sub_menu(): return
 		SceneCache.change_scene("res://Scenes/Main_Menu_Scenes/Main_Menu_Scene.tscn")
 		return
 
@@ -684,8 +632,8 @@ func _show_zoom(rect: TextureRect) -> void:
 	last_zoomed_coin = rect
 	zoomed_coin      = rect
 
-	# ISSUE #102: overlay already up — swap the image in place. Rebuilding the CanvasLayer showed the
-	# bright coin grid through for a frame every time the hover moved to another coin.
+	# Rebuilding the CanvasLayer showed the bright coin grid through for a frame every time the hover
+	# moved to another coin.
 	if is_zoomed and zoom_image != null and is_instance_valid(zoom_image):
 		_apply_zoom_texture(rect.texture)
 		return
@@ -787,17 +735,16 @@ func _get_coin_sparkle_colour(coin_path: String) -> Color:
 
 
 # ============================================================
-# INTRO WALKTHROUGH — ISSUE #350
 # ============================================================
 # Olly's intro opens the coin case and "puts the coins in": each owned coin's tile is hidden, then the
-# coin appears large and faint as if held up to the player's eyes, fades in, and shrinks fast down
-# into its slot. TWEAKABLE below.
+# coin appears large and faint as if held up to the player's eyes, fades in, and shrinks fast down into
+# its slot.
 
 signal coins_built
 
-## 2026-11-12: smoother and calmer. Every coin glides in at once (a beat apart), shrinking from
-## WALK_COIN_START_SCALE and fading up as it settles, eased out - no hold, no snap - and nothing is
-## selected afterwards (the selected pulse was too busy for the walkthrough).
+## Every coin glides in at once (a beat apart), shrinking from WALK_COIN_START_SCALE and fading up
+## as it settles, eased out - no hold, no snap - and nothing is selected afterwards (the selected
+## pulse was too busy for the walkthrough).
 const WALK_COIN_START_SCALE := 2.0
 const WALK_COIN_TIME        := 0.8    # one coin's glide into its slot
 const WALK_COIN_STAGGER     := 0.18   # the next coin sets off this long after the last

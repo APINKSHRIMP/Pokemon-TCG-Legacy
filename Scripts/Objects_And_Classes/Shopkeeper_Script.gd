@@ -4,8 +4,7 @@ extends WorldObjectBase
 # SHOPKEEPER SCRIPT
 # ============================================================
 # Extends WorldObjectBase for movement/bubble, then adds the Card Mart's opening
-# week on top. Every other shop (always_open in shops.json) goes straight to its
-# Yes/No with meet_text.
+# week on top.
 #
 # The Card Mart's stock follows the date (Pack_Purchase_Script._load_player_data())
 # and so does what the shopkeeper says -- the first time the player talks to him on
@@ -24,7 +23,7 @@ var npc_name: String = ""
 # Display name for message boxes — see NPC_Object_Script for why this is separate
 # from npc_name (which is the unique tracking key).
 var friendly_name: String = ""
-# Message box colour theme — see NPC_Object_Script. Empty falls back to the default theme.
+# Message box colour theme — see NPC_Object_Script.
 var message_colour: String = ""
 var npc_type: String = "shop"
 var meet_text: String = ""
@@ -66,7 +65,6 @@ func _load_shop_config():
 		push_error("[Shopkeeper] No config found for shop_id: " + shop_id)
 
 func _get_bubble_texture() -> Texture2D:
-	# ISSUE #517: on a day the Card Mart has nothing to sell (day 1), the greyed-out shop bubble.
 	if not _shop_config.get("always_open", false) and GameState.get_date() <= 1:
 		return load("res://Image_Assets/Icons/Message_Icons/shop_talk_empty.png")
 	return load("res://Image_Assets/Icons/Message_Icons/shop_talk.png")
@@ -76,7 +74,6 @@ func _get_bubble_texture() -> Texture2D:
 # ============================================================
 
 ## True when MapManager should NOT go on to the shop's Yes/No (the shop is shut).
-## Otherwise meet_text is set to today's greeting and MapManager asks the question.
 func on_interact() -> bool:
 	if _shop_config.get("always_open", false):
 		return false

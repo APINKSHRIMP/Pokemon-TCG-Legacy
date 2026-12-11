@@ -5,7 +5,7 @@ extends CanvasLayer
 # PHONE CALL — the video-call cutscene
 # ============================================================
 # A phone rises from the bottom of the screen, connects, and somebody talks to the player through
-# it. Three swappable pieces and nothing else:
+# it.
 #
 #   PHONE        the handset art. Expected to stay the same, but it is a config field so a
 #                character can call from a different model later.
@@ -21,25 +21,18 @@ extends CanvasLayer
 #
 # ── THE SCREEN IS A HOLE IN THE PHONE ────────────────────────
 # The phone art has a TRANSPARENT rectangle where its screen is, and the caller and background are
-# drawn BEHIND it through that hole. The hole is FOUND, not hardcoded: _find_screen_rect() scans the
-# phone texture for the transparent region inside its opaque body. That is what makes a new phone
-# sprite a drop-in — no measuring, no per-phone constants. A phone whose screen is not transparent
-# can still say so with a "screen_rect" field in its config.
+# drawn BEHIND it through that hole.
 #
 # Layering, back to front: background, caller, phone, the connecting cover (inside the screen only),
 # and the message box over everything.
 #
 # ── THE MOUTH ────────────────────────────────────────────────
-# Three frames - shut, half open, open - played as a ping-pong, 1-2-3-2-1-2-3-2..., so the mouth just
-# opens and closes, the same as the old talking heads. It moves ONLY while the message box is actually
-# typing letters; the moment the text stops appearing it drops back to frame 1, shut. That is why this reads as
-# speech rather than as an idle loop - see DynamicMessageBox.is_typing(), which is the single thing
-# driving it.
+# Three frames - shut, half open, open - played as a ping-pong, 1-2-3-2-1-2-3-2..., so the mouth just opens and
+# closes, the same as the old talking heads.
 #
 # ── AUTO-ADVANCING CALLS ─────────────────────────────────────
 # `auto_advance` is for a call that plays over a cutscene the player is not driving — the taxi
-# intro. Lines advance on a timer and clicks are swallowed. Every other call is a normal message
-# box: click or Space to advance, and the first press finishes the line being typed.
+# intro.
 # ============================================================
 
 signal finished
@@ -53,30 +46,26 @@ const DATA_PATH      := "res://NPC_and_Opponent_Data/Phone_Calls.json"
 
 # ─── TWEAKABLE: how much of the caller the screen shows ────────────────────────
 # From the top of their visible pixels down. 0.36 crops off the bottom 64%, leaving the head and
-# shoulders a video call frames. Bigger = zoomed further out. The mouth follows on its own.
+# shoulders a video call frames.
 const SHOW_FRACTION : float = 0.36
 
-# Reference screen. Every figure below is an absolute pixel in this space, as everywhere else.
+# Reference screen.
 const SCREEN_W : float = 1920.0
 const SCREEN_H : float = 1080.0
 
 # ─── TWEAKABLE: the phone on screen ──────────────────────────────────────────
-# The art is 39x62 pixel art, so this is a big multiplier. Keep it a WHOLE number: the project
-# renders textures nearest-neighbour and a fractional scale gives the phone uneven pixel edges.
+# The art is 39x62 pixel art, so this is a big multiplier.
 const PHONE_SCALE    : float = 7.0
 const PHONE_CENTRE_X : float = 290.0    # left of centre, clear of the road the taxi drives down
 # Where the phone rests is MEASURED, not fixed: its bottom edge sits PHONE_BOTTOM_GAP above the
-# message box's top edge. The box grows with its text, so the figure is taken from the TALLEST line
-# the call will speak - see _compute_rest_y(). The clamp stops a maximum-height box from pushing the
-# phone off the top of the screen.
+# message box's top edge.
 const PHONE_BOTTOM_GAP : float = 5.0
 const PHONE_TOP_Y_MIN  : float = 20.0
-# How far below the bottom of the screen it starts and returns to. The phone's own height is added
-# to this, so it is fully off-screen either way.
+# How far below the bottom of the screen it starts and returns to.
 const PHONE_OFFSCREEN_PAD : float = 60.0
 
 # What counts as "the head" when there is no mouth to centre on - the top of the shown slice, as a
-# fraction of its height. See _caller_head_centre_x().
+# fraction of its height.
 const SPRITE_HEAD_BAND  : float = 0.333
 
 # ─── TWEAKABLE: the mouth ────────────────────────────────────────────────────
@@ -84,8 +73,7 @@ const MOUTH_FRAME_TIME : float = 0.06  # seconds per frame while talking
 
 # ─── TWEAKABLE: the sequence ─────────────────────────────────────────────────
 # The phone FLIES in and out: short, and with an overshoot at each end - it sails a little past its
-# resting place and settles back, and it dips upward before dropping away. That anticipation is most
-# of what reads as "thrown on screen"; shortening the time alone just looks rushed.
+# resting place and settles back, and it dips upward before dropping away.
 #
 # The overshoot is an explicit PIXEL figure rather than Tween.TRANS_BACK, whose overshoot is a
 # fraction of the DISTANCE TRAVELLED - and this phone travels 830px, which came out as an 83px
@@ -97,18 +85,15 @@ const SPINNER_FADE      : float = 0.30   # spinner + word fade out, then the scr
 const SCREEN_DROP_TIME  : float = 0.70   # the cover slides DOWN out of the screen, revealing them
 const FIRST_FRAME_HOLD  : float = 0.40   # the caller sits there before the first line
 # Hanging up mirrors the two above: the cover slides back up at the phone's own arrival speed and
-# "Disconnecting…" holds for as long as "Connecting…" did. Nobody waits to be hung up on.
+# "Disconnecting…" holds for as long as "Connecting…" did.
 const HANGUP_RISE_TIME  : float = 0.43   # the cover slides back UP over them at the end
 const HANGUP_HOLD       : float = 0.25   # "Disconnecting…" sits there
 const SLIDE_OUT_TIME    : float = 0.38   # phone flies off the bottom
 
-# Auto-advance pacing. The hold starts once the line has finished TYPING, so a slow text speed does
-# not eat into the reading time. Per-character, clamped at both ends.
+# Auto-advance pacing.
 #
 # PER_CHAR is the reading rate: 0.036 is about 28 characters a second, brisk but comfortable for
-# conversational dialogue. THE CAP IS THE FIGURE THAT MATTERS for a call with long lines - at the
-# old 3.0s a 227-character line got the same time as a 100-character one and flashed past. Raise the
-# cap, not the rate, when a call reads too fast.
+# conversational dialogue.
 ## A mid-call item reveal (_play_reveal): the phone's brightness while the item is up
 ## (1.0 = untouched, 0.0 = black) and how long it takes to dim and come back.
 const REVEAL_PHONE_DIM : float = 0.45
@@ -129,16 +114,12 @@ const COVER_LABEL_GAP  : float = 0.055   # fraction of the screen's height, spin
 const CONNECT_WORD     : String = "Connecting…"
 const HANGUP_WORD      : String = "Disconnecting…"
 # How long the connecting/disconnecting screen takes to appear over the black, and how long the
-# screen sits BLACK - switched off - before the phone flies away at the end. That black moment plus
-# SPINNER_FADE and SLIDE_OUT_TIME is the roughly one second of dead screen on the way out.
+# screen sits BLACK - switched off - before the phone flies away at the end.
 const CONNECT_FADE_IN  : float = 0.22
 const SCREEN_BLACK_HOLD: float = 0.30
 
 # ─── TWEAKABLE: the caller's name pill, in the corner of the screen ─────────────────────
-# The translucent chip a video-call app puts over the picture. It sits INSIDE the screen, so the
-# connecting cover hides it and it appears with the caller rather than before them.
-# The pill is the CALLER'S OWN COLOUR - the same one their message box wears - rather than black,
-# so the two read as one person speaking. Translucent enough to show the picture through it.
+# The translucent chip a video-call app puts over the picture.
 const NAME_PILL_ALPHA  : float = 0.72
 const NAME_PILL_SIZE   : int   = 12
 const NAME_PILL_PAD_X  : float = 10.0
@@ -146,13 +127,12 @@ const NAME_PILL_PAD_Y  : float = 4.0
 const NAME_PILL_INSET  : float = 8.0     # from the screen's bottom-right corner
 const NAME_PILL_RADIUS : int   = 8
 
-# The four steps the screen-finding flood fill walks. A typed const so the loop variable is a
-# Vector2i rather than a Variant.
+# The four steps the screen-finding flood fill walks.
 const FILL_NEIGHBOURS: Array[Vector2i] = [
 	Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
 ]
 
-# The call's layer. Above the map and its UI, below nothing in particular — a call owns the screen.
+# The call's layer.
 const CALL_LAYER : int = 180
 
 # ─── Config, with the defaults every call inherits ───────────────────────────
@@ -213,8 +193,7 @@ func is_finished() -> bool:
 # ENTRY POINTS
 # ============================================================
 
-## Plays a call defined inline. Returns the node so the caller can `await call.finished` — the call
-## is NOT awaited here, so a cutscene can carry on running underneath it.
+## Plays a call defined inline.
 static func play_call(host: Node, config: Dictionary) -> PhoneCall:
 	var call := PhoneCall.new()
 	call.configure(config)
@@ -223,8 +202,7 @@ static func play_call(host: Node, config: Dictionary) -> PhoneCall:
 	return call
 
 
-## Plays a call by its id in Phone_Calls.json. An unknown id is a data typo rather than a crash:
-## it warns and returns null, and the caller's `if call != null` path carries on without it.
+## Plays a call by its id in Phone_Calls.json.
 static func play_from_data(host: Node, call_id: String) -> PhoneCall:
 	var config := load_call_data(call_id)
 	if config.is_empty():
@@ -233,8 +211,7 @@ static func play_from_data(host: Node, call_id: String) -> PhoneCall:
 	return play_call(host, config)
 
 
-## One entry out of Phone_Calls.json. Read fresh rather than cached — calls are a handful of lines
-## of text and this runs once per cutscene.
+## One entry out of Phone_Calls.json.
 static func load_call_data(call_id: String) -> Dictionary:
 	if not FileAccess.file_exists(DATA_PATH):
 		push_warning("PhoneCall: %s is missing" % DATA_PATH)
@@ -280,7 +257,7 @@ func configure(config: Dictionary) -> void:
 	_lines           = config.get("lines", [])
 	_auto_advance    = bool(config.get("auto_advance", false))
 	# Defaults to the speaker's name: the pill in the corner of the picture is how a video call says
-	# who is on it, so a call that names a speaker gets one without asking. "" switches it off.
+	# who is on it, so a call that names a speaker gets one without asking.
 	_screen_name     = String(config.get("screen_name", _speaker))
 	if config.has("screen_rect"):
 		var r: Array = config["screen_rect"]
@@ -324,12 +301,7 @@ func _build() -> void:
 	_rig.position = Vector2(round(PHONE_CENTRE_X + UIKit.screen_extra().x * 0.5 - _phone_size.x * 0.5), _offscreen_y())
 	add_child(_rig)
 
-	# BLACK ALL THE WAY DOWN, behind everything and never moved. The cover that hides the caller
-	# SLIDES AWAY, so without this the screen it uncovers would be the transparent hole in the
-	# handset - i.e. the map showing through the phone - and the caller would have nothing to fade
-	# up from. This is the "switched off" the screen falls back to at both ends of the call.
-	# It sits OUTSIDE the clipped screen and runs one art pixel under the bezel on every side, so no
-	# rounding of the moving phone can ever open a sliver of map at the edge of the hole.
+	# BLACK ALL THE WAY DOWN, behind everything and never moved.
 	var backdrop := ColorRect.new()
 	backdrop.color = Color.BLACK
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -393,8 +365,7 @@ func _compute_rest_y() -> void:
 	_rest_y = maxf(PHONE_TOP_Y_MIN, box_top - PHONE_BOTTOM_GAP - _phone_size.y)
 
 
-## Cover-fits the background into the screen: scaled until it fills both axes, then centred. A
-## background of any shape can be dropped in without letterboxing.
+## Cover-fits the background into the screen: scaled until it fills both axes, then centred.
 func _build_background(screen_size: Vector2) -> void:
 	var tex: Texture2D = _load_art(BACKGROUND_DIR, _background_name)
 	if tex == null:
@@ -413,8 +384,7 @@ func _build_background(screen_size: Vector2) -> void:
 	_picture.add_child(_bg)
 
 
-## The caller's name, over the bottom-right of the picture. Added BEFORE the cover, so it is both
-## clipped by the screen and hidden by it while the call is connecting.
+## The caller's name, over the bottom-right of the picture.
 func _build_name_pill(screen_size: Vector2) -> void:
 	if _screen_name == "":
 		return
@@ -432,17 +402,16 @@ func _build_name_pill(screen_size: Vector2) -> void:
 
 	var lbl := Label.new()
 	# The "name" role, not "small_label": it is the project's BOLD uppercase face, which is what a
-	# name plate wants. White on top of the colour rather than a theme foreground - the pill sits
-	# over a photograph, so it cannot borrow the field's contrast.
+	# name plate wants.
 	UIKit.set_label(lbl, "name", _screen_name, "field_fg", NAME_PILL_SIZE)
 	lbl.add_theme_color_override("font_color", Color.WHITE)
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_name_pill.add_child(lbl)
 	_picture.add_child(_name_pill)
 
-	# Sized from the TEXT rather than by waiting for the container to lay itself out: this runs
-	# during _ready(), before the first frame, and a PanelContainer reports a zero minimum size until
-	# it has been through one. Measuring the string is one call and is right immediately.
+	# Sized from the TEXT rather than by waiting for the container to lay itself out: this runs during
+	# _ready(), before the first frame, and a PanelContainer reports a zero minimum size until it has
+	# been through one.
 	var font: Font = lbl.get_theme_font("font")
 	var text_w: float = float(NAME_PILL_SIZE)
 	var text_h: float = float(NAME_PILL_SIZE)
@@ -455,8 +424,7 @@ func _build_name_pill(screen_size: Vector2) -> void:
 	_name_pill.position = screen_size - pill_size - Vector2(NAME_PILL_INSET, NAME_PILL_INSET)
 
 
-## The caller's colour at pill strength. Their message_colour, which is the same colour their box
-## wears; a call with no colour falls back to the default theme's, never to a flat black.
+## The caller's colour at pill strength.
 func _pill_colour() -> Color:
 	var col := MessageBoxTheme.chip_color(_colour if MessageBoxTheme.has_theme(_colour) else
 		MessageBoxTheme.DEFAULT_THEME, 0)
@@ -464,8 +432,7 @@ func _pill_colour() -> Color:
 	return col
 
 
-## The connecting screen. A child of _screen, so when it slides down it is clipped away by the
-## phone's own bezel rather than sliding out across the map.
+## The connecting screen.
 func _build_cover(screen_size: Vector2) -> void:
 	_cover = Control.new()
 	_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -535,7 +502,7 @@ func _build_cover(screen_size: Vector2) -> void:
 
 
 ## Fades the whole picture - caller, background and name pill - up from the black behind it, or back
-## down into it. One alpha on their shared wrapper.
+## down into it.
 ##
 ## It is never a snap, and it is never left half-way: the picture is only ever brought up while the
 ## screen is sliding away to reveal it, and only ever taken down while the screen is sliding back
@@ -543,16 +510,14 @@ func _build_cover(screen_size: Vector2) -> void:
 ##
 ## Fading is also the only honest way to do this. `modulate` applies to each child SEPARATELY, so
 ## while the rig fades in at, say, 50%, the cover over the caller is 50% transparent too and the
-## caller shows straight through it - which is precisely what an unconnected phone must not do. At
-## alpha 0 the picture is gone whatever the rig is doing.
+## caller shows straight through it - which is precisely what an unconnected phone must not do.
 func _fade_picture(to: float, seconds: float) -> Tween:
 	var t := create_tween()
 	t.tween_property(_picture, "modulate:a", to, seconds)
 	return t
 
 
-## The call's own message box. A normal character box wearing the caller's colour, so a phone call
-## looks like every other conversation in the game — the phone above it is what makes it a call.
+## The call's own message box.
 func _build_message_box() -> void:
 	var built := MessageBoxHelper.build(138.0, -1, false)
 	_box = built["root"]
@@ -560,8 +525,7 @@ func _build_message_box() -> void:
 		_box.show_as_plain()
 	else:
 		# The caller's COLOUR but not their name: a call already says who is speaking, in the pill
-		# over the picture, and a second name pill on the box repeats it a foot lower. The character
-		# variant keeps the coloured spine and glow, which is the half that is worth having.
+		# over the picture, and a second name pill on the box repeats it a foot lower.
 		_box.apply_theme(_colour)
 		if _screen_name == "":
 			_box.set_name_pill(_speaker, _speaker_sprite)
@@ -571,8 +535,7 @@ func _build_message_box() -> void:
 		#
 		# pill_sprite is OPTIONAL and most calls leave it out - a video call already says
 		# who is on it with the pill over the picture, so it has no overworld portrait to
-		# name. Falling back to the talking-head costume is what keeps those calls voiced:
-		# SpeechVoice's alias table maps a costume name onto the character's own voice.
+		# name.
 		_box.set_voice(_speaker_sprite if _speaker_sprite != "" else "%s_%s" % [_character, _clothes])
 	_box.set_mode("ok")
 	# A timed call cannot be advanced, so it must not show the caret that says it can.
@@ -586,8 +549,7 @@ func _build_message_box() -> void:
 # THE SEQUENCE
 # ============================================================
 
-## Rings, connects, talks, hangs up, leaves. Frees itself at the end, so a caller that does not care
-## when it finishes can simply let it run.
+## Rings, connects, talks, hangs up, leaves.
 func play() -> void:
 	# One frame before anything happens. play_call() starts the call in the same breath as creating
 	# it, so without this a caller doing `await call.finished` would not have reached its await yet -
@@ -619,8 +581,7 @@ func play() -> void:
 	await rise.finished
 
 	# ── The screen wakes up: the display fades on over the black, then it connects ──
-	# Nothing of the call is lit until this point. The phone arrives switched off, which is what
-	# makes it read as a phone rather than as a picture frame that flew in.
+	# Nothing of the call is lit until this point.
 	var wake := create_tween()
 	wake.tween_property(_connect_ui, "modulate:a", 1.0, CONNECT_FADE_IN)
 	await wake.finished
@@ -675,8 +636,7 @@ func play() -> void:
 
 	# A short dip upward before it drops - the wind-up that makes the exit read as thrown rather
 	# than simply dropped - and it fades as it goes, so it is GONE rather than merely off-screen by
-	# the time `finished` fires. A cutscene waiting on that signal can carry on with nothing of the
-	# call left on screen.
+	# the time `finished` fires.
 	var fade_out := create_tween()
 	fade_out.tween_property(_rig, "modulate:a", 0.0, SLIDE_OUT_TIME)
 	var leave := create_tween()
@@ -693,16 +653,14 @@ func play() -> void:
 	queue_free()
 
 
-## One line at a time. The mouth animation is not driven from here — it follows the box's own
-## is_typing() in _process(), so it stays in step however the player has set their text speed.
+## One line at a time.
 func _speak_lines() -> void:
 	for line in _lines:
 		if line is Dictionary:
 			await _play_reveal(line)
 			continue
 		# The emotion is read off the front of the line and the face is changed BEFORE the box says
-		# anything, so the expression is already right as the first letter lands. A line with no tag
-		# puts the neutral set back - an expression lasts exactly one message.
+		# anything, so the expression is already right as the first letter lands.
 		var spoken := _split_emotion(String(line))
 		_set_emotion(String(spoken["emotion"]))
 		var text := String(spoken["text"])
@@ -729,13 +687,7 @@ func _speak_lines() -> void:
 			_advance_pressed = false
 
 
-## A key item revealed MID-CALL -- the Fish Shop's "X can now be purchased" notice. A
-## line may be a Dictionary instead of a String (built at runtime by FishShopCalls, never
-## written in Phone_Calls.json):
-##   { "reveal_text": "...", "reveal_image": "res://...png" or "", "on_shown": Callable }
-## The call's own box goes away, the phone dims behind MapManager's ordinary gift reveal
-## (the same overlay a shopkeeper's reveal uses), and once the player clears it the phone
-## comes back up and the call carries on. on_shown runs as the reveal starts.
+## A key item revealed MID-CALL -- the Fish Shop's "X can now be purchased" notice.
 func _play_reveal(step: Dictionary) -> void:
 	_box.visible = false
 	var dim := create_tween()
@@ -750,8 +702,7 @@ func _play_reveal(step: Dictionary) -> void:
 	while not done[0]:
 		await get_tree().process_frame
 	# MapManager hands the OK to the callback and leaves its box up, expecting a chain;
-	# this is the end of that chain. Movement stays locked: whoever rang the call set
-	# cutscene_active, which is what _hide_message restores can_move from.
+	# this is the end of that chain.
 	MapManager._hide_message()
 	var undim := create_tween()
 	undim.tween_property(_rig, "modulate", Color.WHITE, REVEAL_DIM_TIME)
@@ -771,8 +722,7 @@ func _offscreen_y() -> float:
 # THE MOUTH
 # ============================================================
 
-# Frames step ONLY while letters are landing. When the box is not typing - between lines, during the
-# reading hold, before the first line, on a punctuation beat - the caller drops back to frame 1, shut.
+# Frames step ONLY while letters are landing.
 func _process(delta: float) -> void:
 	if _mouth == null or _frames.size() < 2:
 		return
@@ -793,12 +743,9 @@ func _process(delta: float) -> void:
 # ============================================================
 # A line may open with an emotion tag, and that emotion applies to THAT LINE ONLY:
 #
-#     "[HAPPY]Oh hey! So you're just coming round the corner then?"
-#     "I just saw the movers come and go..."          <- back to the neutral face
+# "[HAPPY]Oh hey!
 #
 # An expression swaps the MOUTH set for that line: Mouths/<Character>_<Clothes>_<Emotion>_Mouth_1.png...
-# (Olly_White_Sad_Mouth_1.png). Casing is forgiving - [SAD] finds Sad, SAD or sad. An expression
-# nobody has drawn yet keeps the ordinary mouth, and the tag is still stripped out of the dialogue.
 
 ## Tags that are NOT expressions. [TIME] and [NAME] are dialogue tokens the message box substitutes
 ## (see DynamicMessageBox._resolve_tokens), and anything in lower case is bbcode - [center], [b] -
@@ -806,8 +753,7 @@ func _process(delta: float) -> void:
 const RESERVED_TAGS := ["TIME", "NAME"]
 
 
-## Splits "[HAPPY]Oh hey!" into its emotion and the words actually spoken. Returns
-## { "emotion": "HAPPY", "text": "Oh hey!" }, with an empty emotion when the line has no tag.
+## Splits "[HAPPY]Oh hey!" into its emotion and the words actually spoken.
 func _split_emotion(line: String) -> Dictionary:
 	var plain := line.strip_edges()
 	if not plain.begins_with("["):
@@ -824,7 +770,7 @@ func _split_emotion(line: String) -> Dictionary:
 func _is_emotion_tag(tag: String) -> bool:
 	if tag == "" or tag.to_upper() in RESERVED_TAGS:
 		return false
-	# Lower case means bbcode. Expressions are capitals, which is what keeps [center] and [b] out.
+	# Lower case means bbcode.
 	if tag == tag.to_lower():
 		return false
 	# Letters, digits and underscores only - anything else is punctuation, so it was never a tag.
@@ -837,8 +783,7 @@ func _is_emotion_tag(tag: String) -> bool:
 	return true
 
 
-## Puts the named expression's mouth set on the caller for the line about to be spoken. "" restores
-## the ordinary set, which is what a line with no tag gets. Loaded once per emotion and remembered.
+## Puts the named expression's mouth set on the caller for the line about to be spoken.
 func _set_emotion(emotion: String) -> void:
 	if _mouth == null:
 		return
@@ -854,7 +799,7 @@ func _set_emotion(emotion: String) -> void:
 
 
 ## How an emotion tag might be spelled in a filename, best guess first: Happy, then HAPPY as typed,
-## then happy. Sprite names in this project are CamelCase, so the capitalised form is tried first.
+## then happy.
 func _emotion_spellings(emotion: String) -> Array:
 	var parts := emotion.split("_", false)
 	var camel := ""
@@ -883,15 +828,9 @@ func _ping_pong_order(count: int) -> PackedInt32Array:
 # THE CALLER
 # ============================================================
 # One picture: Talking_Sprites/Characters/<Character>/<Character>_<Clothes>.png, their full sprite.
-# It is cropped to the top SHOW_FRACTION of its visible pixels, flipped to face into the call, and
-# sized so that slice fills the screen's HEIGHT. Wider than the screen is fine - the screen clips it -
-# so it is centred on the MOUTH (on the face), never on the silhouette: a fishing rod or a swept
-# ponytail would drag a silhouette centre off the face.
 #
 # The mouth is a second TextureRect with EXACTLY the same crop, size, position and flip, showing one of
-# Talking_Sprites/Mouths/<Character>_<Clothes>_Mouth_1.png, _2, _3. Those frames are drawn on the
-# caller's own canvas, transparent except the mouth, so they line up with nothing to measure.
-# Scripts/Utilities/make_talking_mouths.py draws them for a new sprite.
+# Talking_Sprites/Mouths/<Character>_<Clothes>_Mouth_1.png, _2, _3.
 
 func _build_caller(screen_size: Vector2) -> void:
 	_screen_size = screen_size
@@ -933,7 +872,7 @@ func _build_caller(screen_size: Vector2) -> void:
 	_use_mouth(_neutral_frames)
 
 
-## One layer of the caller - the sprite or the mouth. Both are built here so they can never disagree.
+## One layer of the caller - the sprite or the mouth.
 func _caller_rect(tex: Texture2D, pos: Vector2, rect_size: Vector2) -> TextureRect:
 	var rect := TextureRect.new()
 	rect.texture = tex
@@ -990,8 +929,7 @@ func _caller_head_centre_x(img: Image, show: Rect2) -> float:
 	return show.position.x + float(head.position.x) + float(head.size.x) * 0.5
 
 
-## Characters/<Character>/<sprite>.png. Matched ignoring case and stray spaces too, and the name the
-## file really has is kept, so the mouth frames are looked up under the same spelling.
+## Characters/<Character>/<sprite>.png.
 func _load_caller_sprite() -> Texture2D:
 	var folder := "%s%s/" % [CHARACTER_DIR, _character]
 	var direct := _load_art(folder, _sprite_name)
@@ -1006,8 +944,7 @@ func _load_caller_sprite() -> Texture2D:
 	return null
 
 
-## The caller's mouth frames for an emotion ("" = ordinary), each cropped to the shown slice. Empty if
-## there are none, or if they were not drawn on the caller's own canvas (then they cannot line up).
+## The caller's mouth frames for an emotion ("" = ordinary), each cropped to the shown slice.
 func _mouth_frames(emotion: String) -> Array[Texture2D]:
 	var out: Array[Texture2D] = []
 	var raw: Array[Texture2D] = []
@@ -1044,7 +981,6 @@ func _use_mouth(frames: Array[Texture2D]) -> void:
 
 # A normal call advances on a click or Space/Enter, and the FIRST press finishes the line being
 # typed rather than skipping past it — the same contract every other message box in the game has.
-# An auto-advancing call swallows both instead: it plays over a cutscene the player is not driving.
 func _input(event: InputEvent) -> void:
 	if not _playing:
 		return
@@ -1090,9 +1026,7 @@ func _load_art(folder: String, art_name: String) -> Texture2D:
 	return load(path) as Texture2D
 
 
-## Frames numbered from ONE: `Name_1.png`, `Name_2.png` ... Stops at the first gap, so a fourth mouth
-## frame is dropping `_4.png` next to the others — no code and no data change. Empty when there is
-## no `_1`, which is how an emotion tells its own mouth apart from a missing one.
+## Frames numbered from ONE: `Name_1.png`, `Name_2.png` ...
 func _load_numbered_frames(folder: String, base: String) -> Array[Texture2D]:
 	var out: Array[Texture2D] = []
 	var n := 1
@@ -1108,10 +1042,7 @@ func _load_numbered_frames(folder: String, base: String) -> Array[Texture2D]:
 ## FINDS the phone's screen: the transparent rectangle INSIDE its opaque body.
 ##
 ## Not simply "the bounds of every transparent pixel" - the handset has rounded corners, and those
-## are transparent too, so that test returns the whole image. The screen is the transparency that
-## the OUTSIDE cannot reach: flood-fill the transparent pixels inward from the four edges, and
-## whatever transparency is left over is a hole punched through the middle of the art. That is the
-## screen, and it is why a new phone sprite is a drop-in - no measuring, no per-phone constants.
+## are transparent too, so that test returns the whole image.
 ##
 ## A phone with no transparent screen falls back to a centred rectangle over most of the body, which
 ## is wrong-looking but harmless, and says so; that art should pass "screen_rect" in its config.
@@ -1124,8 +1055,7 @@ static func _find_screen_rect(tex: Texture2D) -> Rect2:
 	if w <= 2 or h <= 2:
 		return _fallback_screen_rect(tex)
 
-	# Flood fill the OUTSIDE. An explicit stack rather than recursion: a phone-sized image is a few
-	# hundred thousand pixels and GDScript has no tail calls.
+	# Flood fill the OUTSIDE.
 	var outside := {}
 	var stack: Array[Vector2i] = []
 	for x in range(w):
@@ -1170,8 +1100,7 @@ static func _seed_outside(img: Image, outside: Dictionary, stack: Array[Vector2i
 	stack.push_back(at)
 
 
-## An Image whose pixels can actually be read. A texture imported with VRAM compression hands back
-## a compressed Image, and get_pixel() / get_used_rect() on one of those is meaningless.
+## An Image whose pixels can actually be read.
 static func _readable_image(tex: Texture2D) -> Image:
 	var img := tex.get_image()
 	if img == null:

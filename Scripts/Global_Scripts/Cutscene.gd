@@ -5,9 +5,7 @@ extends Node
 # CUTSCENE — shared engine
 # ============================================================
 # The reusable half of a cutscene: locking the player, spawning throwaway actors,
-# walking the player about, and running dialogue one line at a time. A specific
-# cutscene subclasses this and writes only its own content -- see
-# Scripts/Cutscenes/Ellie_Intro_Cutscene.gd for the worked example.
+# walking the player about, and running dialogue one line at a time.
 #
 # WRITING A NEW CUTSCENE
 # ----------------------
@@ -21,7 +19,7 @@ extends Node
 #            await say_all(speaker_for("Ellie"), ["Hey!!!", "Long time no see."])
 #            finish()
 #
-#   3. Start it from the map script:
+# 3.
 #
 #        var cs := MyCutscene.new()
 #        cs.install(self)
@@ -29,24 +27,17 @@ extends Node
 #
 # Everything that takes time is awaitable, so the sequence is the code.
 #
-# INPUT is blocked from install() until finish(). A cutscene that hands control
-# back in the middle (a race, a chase) calls release_player() and later
-# reclaim_player(); the object stays alive in between, which is what lets it keep
-# watching for the trigger that resumes it.
+# INPUT is blocked from install() until finish().
 #
 # CROSSING A SCENE BOUNDARY (a forced battle) ends the object -- the map is
-# unloaded. Persist a stage key in GameState.progress before the battle and have
-# the map script route back into the right part of the cutscene on reload. Again,
-# the Ellie cutscene is the worked example.
+# unloaded.
 # ============================================================
 
 const ACTOR_SCENE := preload("res://Scenes/Objects/Cutscene_Actor_Scene.tscn")
 
-# TWEAKABLE — the default speeds a scripted player walk uses when the caller
-# doesn't name one. WALK is an ordinary stroll; SLOW is the deliberate,
-# "we're being cinematic now" pace used for walking into position.
+# WALK is an ordinary stroll; SLOW is the deliberate, "we're being cinematic
+# now" pace used for walking into position.
 const PLAYER_WALK_SPEED: float = 80.0
-const PLAYER_SLOW_WALK_SPEED: float = 45.0
 
 # The player sprite's walk animation is authored for its own move_speed; a
 # scripted walk at a different speed scales it to match, as CutsceneActor does.
@@ -64,20 +55,13 @@ var _actors: Array = []
 # LIFECYCLE
 # ============================================================
 
-## Attach to a map scene and take control. Call before run().
+## Attach to a map scene and take control.
 func install(map_scene: Node2D) -> void:
 	map = map_scene
 	player = map_scene.get_node_or_null("Player") as CharacterBody2D
 	if not is_inside_tree():
 		map_scene.add_child(self)
 	reclaim_player()
-
-
-## Give the player back their legs but keep this object alive and watching.
-func release_player() -> void:
-	MapManager.cutscene_active = false
-	if player != null and is_instance_valid(player):
-		player.unlock_movement()
 
 
 ## Take control again mid-cutscene.
@@ -88,8 +72,6 @@ func reclaim_player() -> void:
 
 
 ## End the cutscene: control returns, spawned actors are removed, this frees itself.
-## `keep_actors` leaves the spawned cast standing (rare -- only when something else
-## has taken ownership of them).
 func finish(keep_actors: bool = false) -> void:
 	MapManager.cutscene_active = false
 	MapManager.cutscene_speaker = {}
@@ -107,7 +89,7 @@ func finish(keep_actors: bool = false) -> void:
 # ACTORS
 # ============================================================
 
-## Spawn a cutscene-only character. `at` is a GLOBAL position.
+## Spawn a cutscene-only character.
 func spawn(actor_name: String, sprite: String, at: Vector2,
 		facing: String = "down") -> CutsceneActor:
 	var actor := ACTOR_SCENE.instantiate() as CutsceneActor
@@ -130,8 +112,7 @@ func spawn(actor_name: String, sprite: String, at: Vector2,
 
 
 ## The speaker block a message box needs, read from All_NPC_Constant_Data.json so
-## a cutscene never restates a character's colour or sprite. Pass `section`
-## "npcs" for a character defined there instead.
+## a cutscene never restates a character's colour or sprite.
 func speaker_for(character_name: String, section: String = "opponents") -> Dictionary:
 	var entry := CharacterSchedule.merge_constants({}, section, character_name)
 	# A numbered story opponent ("Ellie 3") carries a friendly_name so the pill reads "ELLIE".
@@ -146,9 +127,7 @@ func speaker_for(character_name: String, section: String = "opponents") -> Dicti
 # DIALOGUE
 # ============================================================
 
-## One line, spoken by `speaker`. Returns when the player has clicked past it.
-## The box stays on screen between lines, so a run of say() calls reads as one
-## conversation rather than a box flickering in and out.
+## One line, spoken by `speaker`.
 func say(speaker: Dictionary, text: String) -> void:
 	MapManager.show_cutscene_message(text, speaker, func(): line_advanced.emit())
 	await line_advanced
@@ -160,7 +139,7 @@ func say_all(speaker: Dictionary, lines: Array) -> void:
 		await say(speaker, str(line))
 
 
-## A Yes/No question from `speaker`. Returns true for Yes. The box is closed when it returns.
+## A Yes/No question from `speaker`.
 func ask(speaker: Dictionary, text: String) -> bool:
 	var answer := [false]
 	var on_yes := func() -> void:
@@ -173,8 +152,7 @@ func ask(speaker: Dictionary, text: String) -> bool:
 	return answer[0]
 
 
-## Take the box down. Call it at the end of a conversation, or before any beat
-## that should play with a clear screen.
+## Take the box down.
 func close_box() -> void:
 	MapManager.end_cutscene_message()
 
@@ -194,9 +172,7 @@ func player_face_position(target: Vector2) -> void:
 		player.face_toward(target)
 
 
-## Walk the player to a GLOBAL position. A tween, not physics: the destination is
-## authored, and a scripted walk that can be blocked by a stray NPC is a bug that
-## only shows up on one save. Awaitable.
+## Walk the player to a GLOBAL position.
 func player_walk_to(target: Vector2, speed: float = PLAYER_WALK_SPEED,
 		facing: String = "") -> void:
 	if player == null or not is_instance_valid(player):
@@ -226,18 +202,13 @@ func player_walk_to(target: Vector2, speed: float = PLAYER_WALK_SPEED,
 	tween.tween_property(player, "global_position", target, timing["duration"])
 
 	# Re-assert the animation every frame rather than trusting one play() call to
-	# stick. The player's own _physics_process reaches in and resets the sprite
-	# under some conditions, and a scripted walk that silently loses its animation
-	# looks exactly like the sliding this whole helper exists to prevent. play() on
-	# the animation that is already running is a no-op, so this costs nothing.
+	# stick.
 	#
-	# The completion flag is set from the signal and polled, rather than looping on
-	# the tween and THEN awaiting `finished`: that ordering deadlocks, because the
-	# loop only exits once the tween has already emitted, so the await that follows
-	# waits for a signal that has been and gone. is_valid() is the second way out,
-	# for a tween killed by a scene change before it ever finishes. A scene change also
-	# takes this node out of the tree (get_tree() is null) and can free the player, so
-	# both are checked before every frame -- the tween alone is not enough.
+	# The completion flag is set from the signal and polled, rather than looping on the
+	# tween and THEN awaiting `finished`: that ordering deadlocks, because the loop only
+	# exits once the tween has already emitted, so the await that follows waits for a
+	# signal that has been and gone. is_valid() is the second way out, for a tween
+	# killed by a scene change before it ever finishes.
 	var walk_done := false
 	tween.finished.connect(func(): walk_done = true)
 	while not walk_done and tween.is_valid():
@@ -271,13 +242,8 @@ func wait(seconds: float) -> void:
 # FADE TO BLACK
 # ============================================================
 # A black sheet over the whole map, its lights and the map's UILAYER (layer 1) --
-# so close_box() first. Used to move people about off-camera: fade_out(),
-# reposition, fade_in().
-# The sheet belongs to this cutscene and goes with it, so a cutscene that finishes
-# while faded out never leaves the screen black.
+# so close_box() first.
 
-# TWEAKABLE — how long each half of a fade takes, and the layer the sheet sits on
-# (above the world and UILAYER, below the phone call at 180).
 const FADE_TIME: float = 0.45
 const FADE_LAYER: int = 90
 
@@ -317,15 +283,10 @@ func _ensure_fade_sheet() -> void:
 # TRIGGER ZONES
 # ============================================================
 # A cutscene trigger is a RECTANGLE, tested against a point, not an Area2D
-# subscription. Two reasons: the thing being tested is often an actor this script
-# already owns (no signal plumbing, no collision-layer juggling), and the test has
-# to answer "is X in the zone RIGHT NOW" -- an entered/exited pair cannot answer
-# that for something that was already standing inside when the zone was armed.
+# subscription.
 #
 # The rect is read from a node in the map scene when one exists, so the zone can be
-# dragged around in the editor; `fallback` is used when it doesn't. Name an Area2D
-# (with a RectangleShape2D child), a CollisionShape2D, or any Node2D -- a bare
-# Node2D is treated as the centre of a `fallback`-sized box.
+# dragged around in the editor; `fallback` is used when it doesn't.
 
 func zone_rect(node_name: String, fallback: Rect2) -> Rect2:
 	if map == null:

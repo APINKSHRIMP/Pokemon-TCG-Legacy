@@ -1,10 +1,8 @@
 class_name PokemonCare
 extends RefCounted
 
-## LOOKING AFTER YOUR POKÉMON (2026-11-25): hunger, being ignored, Pokémon leaving you, and
-## the notices and talk lines about them. Everything here is per Pokémon ID, in its flags.
+## Everything here is per Pokémon ID, in its flags.
 ##
-## BELLY (user 2026-12-01; replaced the old "Hunger hours"). The CSV's "Belly" column is the
 ## size of its belly (20-1000) and "Depletion" how much of it empties per in-game hour (blank
 ## Belly = it never gets hungry, never starves and can't be fed). Flag "belly" is how full it
 ## is as a FRACTION (1.0 = full; it keeps going below 0), so an evolution keeps how full it is.
@@ -23,12 +21,8 @@ extends RefCounted
 ##     (1-10) as affection, flat, per item. FEED can start at 75% and you can keep feeding
 ##     until it's full.
 ##
-## IGNORED (user 2026-11-25): hours awake without you talking to it (the menu opening counts).
-##   Following you: NEGLECT_FOLLOW_LOSS per NEGLECT_FOLLOW_HOURS. At home: NEGLECT_HOME_LOSS
-##   per NEGLECT_HOME_HOURS. The next talk says it felt forgotten (NEGLECT_LINES), and the
-##   counts start again. A charge that leaves it at 0 affection -> it leaves (NEGLECT_LEFT_LINES).
+## Following you: NEGLECT_FOLLOW_LOSS per NEGLECT_FOLLOW_HOURS.
 ##
-## SLEEP (user 2026-11-25): each species sleeps in ONE time slot (the CSV's Sleeps column;
 ##   Night includes after midnight). Only your FOLLOWER can be kept up:
 ##   * the slot BEFORE its sleep slot: talking to it says it's getting sleepy (SLEEPY_LINES -
 ##     the least urgent line of all).
@@ -44,16 +38,12 @@ extends RefCounted
 ##
 ## LEAVING: flag "leave_reason" ("hunger" / "neglect") is set by the belly reaching LEAVE_AT, or
 ## the ignored charge that took it to 0 affection.
-##   Following you: told at once. At home: told when you're next in the house
-##   (GameState pokemon_left_notices).
 ##
 ## LEVEL UPS: PokemonAffection.add() marks a new highest level (flag "level_up"); one line from
 ## LEVEL_UP_LINES pops up the next time nothing else is on screen (or as the talk line, if you
 ## talk to it first and nothing more urgent is waiting).
 ##
-## THE WATCH: BaseMapScene starts watch() on every map. Every POLL_TIME it counts hunger and
-## hours, sets the sad bubbles, and - only when nothing else is going on (no box, menu,
-## cutscene, medal, evolution, battle return) - shows the next notice.
+## THE WATCH: BaseMapScene starts watch() on every map.
 
 # ---- TWEAKABLES -------------------------------------------------------------
 ## BELLY stages, as a share of a full belly (see BELLY above).
@@ -74,26 +64,15 @@ const SLEEP_SAD_AFTER_HOURS := 2.0
 const SLEEP_LOSS_PER_HOUR := 20
 const POLL_TIME := 0.5
 
-## THE WARNING CRY (user 2026-11-26): no hunger or tiredness bar - instead, a Pokémon that
-## needs something (hungry at any stage, or your follower in its sleep slot) gives a short,
-## low, slow cry every WARN_CRY_EVERY real seconds while it's following you or on the same
-## map (in the room) with you: the first WARN_CRY_FRACTION of its cry at WARN_CRY_PITCH
-## (pitch AND speed: 0.75 = 25% lower and slower). Asleep ones stay quiet.
+## Asleep ones stay quiet.
 const WARN_CRY_EVERY := 30.0
 const WARN_CRY_FRACTION := 0.5
 const WARN_CRY_PITCH := 0.75
 const WARN_CRY_LEVEL := 0.85   # its loudness against a normal cry (1.0)
-## THE ALERT CRY (user 2026-11-26): once it's actually LOSING affection (starved past the
-## free hour, or your follower kept up into the hours that cost it), the warning becomes the
-## WHOLE cry (ALERT_CRY_FRACTION) at ALERT_CRY_PITCH (0.65 = 35% lower, and slower).
 ## Same timing as the warning.
 const ALERT_CRY_FRACTION := 1.0
 const ALERT_CRY_PITCH := 0.65
 const ALERT_CRY_LEVEL := 1.0
-## The first warning on each map load comes a random whole number of seconds in this range
-## after you have control (user 2026-11-26) - the clock only starts once the post-match
-## things (messages, medals, evolution, cutscenes) are done, and every warning timer is
-## PAUSED while anything is on screen, so a warning is never heard over one.
 const WARN_CRY_FIRST_MIN := 4
 const WARN_CRY_FIRST_MAX := 10
 ## The slot before its sleep slot: it's getting sleepy (%s = its name).
@@ -124,8 +103,7 @@ const LEVEL_UP_LINES := [
 	"%s feels a lot closer to you! It's asking you to pet it!",
 	"%s feels closer to you than ever!",
 ]
-## The talk line while it is hungry: hungry / starving / starving badly. One at random,
-## %s = its name. (At 75-50% it can eat but says nothing about it.)
+## The talk line while it is hungry: hungry / starving / starving badly.
 const HUNGER_LINES := [
 	[   # 2 hungry (50%)
 		"You can hear %s's belly rumble...",
@@ -204,7 +182,7 @@ static func belly_rate(species_key: String) -> float:
 	return PokemonPrefs.depletion_of(PokemonHome.species_of(species_key)) / size if size > 0.0 else 0.0
 
 
-## How full it is: 1.0 full, 0.5 half... (below 0 when starving badly).
+## How full it is: 1.0 full, 0.5 half...
 static func belly(species_key: String) -> float:
 	return float(GameState.get_pokemon_flags(species_key).get("belly", 1.0))
 
@@ -233,10 +211,6 @@ static func can_eat(species_key: String) -> bool:
 ## Mid-meal: there is still room (it can keep eating until full).
 static func has_room(species_key: String) -> bool:
 	return belly_size(species_key) > 0.0 and belly(species_key) < 0.999
-
-
-static func is_starving(species_key: String) -> bool:
-	return hunger_stage(species_key) >= 3
 
 
 ## The sad bubble: starving, or a follower kept up past its bedtime.
@@ -322,7 +296,7 @@ static func _hours_below(from: float, rate: float, hours: float, level: float) -
 
 
 ## Counts every Pokémon's hours since last time, and charges starving and ignored ones their
-## affection. Safe to call as often as you like: it writes only when the clock has moved.
+## affection.
 static func credit_hunger() -> void:
 	var now := PokemonAffection.now_hours()
 	var follower := GameState.get_follower()
@@ -402,8 +376,7 @@ static func restart_hunger_clocks() -> void:
 
 
 ## It eats ONE `food_name` (the caller takes it from the bag): its belly fills by the food's
-## Belly Fill (capped at full) and it gains the food's Quality (1-10) as affection. Returns
-## {"added": share of a belly filled, "affection": points gained, "full": bool}.
+## Belly Fill (capped at full) and it gains the food's Quality (1-10) as affection.
 static func feed(species_key: String, food_name: String) -> Dictionary:
 	credit_hunger()   # counted up to now first
 	var size := belly_size(species_key)
@@ -420,8 +393,7 @@ static func feed(species_key: String, food_name: String) -> Dictionary:
 	return {"added": added, "affection": gain, "full": after >= 0.999}
 
 
-## You talked to it: the ignored counts start again. Returns true if it had been ignored long
-## enough to lose affection since you last talked to it (the talk line then says so).
+## You talked to it: the ignored counts start again.
 static func note_talked_to(species_key: String) -> bool:
 	var flags := GameState.get_pokemon_flags(species_key)
 	if flags.is_empty():
@@ -440,10 +412,7 @@ static func is_leaving(species_key: String) -> bool:
 	return leave_reason(species_key) != ""
 
 
-## What it says when you talk to it about how it's doing, "" for nothing to say. Most urgent
-## first: hunger, then needing sleep, being ignored, getting sleepy (the last two only matter
-## for the follower).
-## Call BEFORE note_talked_to (which clears the ignored count).
+## What it says when you talk to it about how it's doing, "" for nothing to say.
 static func care_line(species_key: String, poke_name: String, following: bool) -> String:
 	var stage := hunger_stage(species_key)
 	if stage >= 2:
@@ -490,8 +459,7 @@ static func watch(map_root: Node) -> void:
 			_show_next(map_root)
 
 
-## Does it need something the warning cry is about? Hungry (50% or less), or your follower in
-## its sleep slot.
+## Does it need something the warning cry is about?
 static func needs_warning(species_key: String) -> bool:
 	if species_key == "" or GameState.get_pokemon_flags(species_key).is_empty() or is_leaving(species_key):
 		return false
@@ -499,15 +467,13 @@ static func needs_warning(species_key: String) -> bool:
 			or (species_key == GameState.get_follower() and is_sleep_time(species_key))
 
 
-## Is it losing affection over it right now? Starving (stage 3+), or your follower kept up
-## past the first charged hour of its sleep slot (credit_sleep's first charge).
+## Is it losing affection over it right now?
 static func needs_alert(species_key: String) -> bool:
 	return hunger_stage(species_key) >= 3 or hours_kept_up(species_key) >= SLEEP_SAD_AFTER_HOURS + 1.0
 
 
 ## THE WARNING CRY: every one of your Pokémon on this map that needs something cries (a part
-## of its cry, low and slow) every WARN_CRY_EVERY seconds. One at a time. While something's
-## on screen or a cutscene runs (`busy`) the timers stand still and no new one starts.
+## of its cry, low and slow) every WARN_CRY_EVERY seconds.
 static func warn_cries(tree: SceneTree, busy: bool) -> void:
 	var now := Time.get_ticks_msec()
 	var elapsed := now - _last_warn_poll_ms
@@ -618,7 +584,6 @@ static func _show_next(map_root: Node) -> void:
 			MapManager._pokemon_say(str(note.get("species", "")), str(note.get("name", "")), line,
 					Callable(), str(note.get("portrait", "")))
 			return
-	# ISSUE #504: level-up lines only ever come from the follower.
 	for id in [GameState.get_follower()]:
 		if str(id) == "":
 			continue
@@ -629,7 +594,6 @@ static func _show_next(map_root: Node) -> void:
 			return
 
 
-## The waiting level-up line for `species_key` ("" if none), and it is no longer waiting.
 static func take_level_up_line(species_key: String) -> String:
 	var lvl := int(GameState.get_pokemon_flags(species_key).get("level_up", 0))
 	if lvl <= 0:

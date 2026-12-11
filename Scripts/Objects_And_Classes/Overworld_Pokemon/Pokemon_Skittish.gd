@@ -1,27 +1,20 @@
 class_name PokemonSkittish
 extends OverworldPokemon
 
-## SKITTISH template -- Rattata, Sentret, Zigzagoon, Ekans... Wanders around its spawn
-## point with real collision, bouncing off anything it runs into, at its species' own
-## wander speed (registry `wander_speed`).
+## SKITTISH template -- Rattata, Sentret, Zigzagoon, Ekans...
 ##
-## When the player comes within SCARE_DISTANCE it bolts away from the player, taking
-## whichever of the four directions its spawn point allows (`flee`) -- very
-## fast and straight through anything in the way, then fades out within a quarter of a
-## second and is gone for the rest of this map load. It is drawn under every tree layer, so it can vanish behind
-## the trees as it runs.
+## When the player comes within SCARE_DISTANCE it bolts away from the player, taking whichever of the four
+## directions its spawn point allows (`flee`) -- very fast and straight through anything in the way, then fades
+## out within a quarter of a second and is gone for the rest of this map load.
 ##
 ## A spawn point that ticks "Jumps into water" (`into_water`) escapes differently, for the
-## Krabby and Psyduck sitting by the sea: it keeps its collision as it bolts, stops dead
-## at the first thing it runs into (every water edge has a collider), waits a beat, leaps
-## out over the water in an arc, and sinks under the surface with a splash instead of
-## fading away. A shadow under it while it is in the air sells the height, and the water
-## closing over it is the surfacing template's shader, so the blue matches.
+## Krabby and Psyduck sitting by the sea: it keeps its collision as it bolts, stops dead at
+## the first thing it runs into (every water edge has a collider), waits a beat, leaps out
+## over the water in an arc, and sinks under the surface with a splash instead of fading
+## away.
 
 # ---- tweakables -------------------------------------------------------------
-## Absolute z. The map's ground tiles and tree trunks are 0 and every tree top / tree
-## wall is 1 or higher, and the spawner is added after the tile maps, so 0 draws it
-## over the ground but behind the trees (Celeste Harbour and Verdant Forest).
+## Absolute z.
 const Z := 0
 const WANDER_RADIUS := 140.0
 const STEP_MIN := 24.0
@@ -44,10 +37,7 @@ const SNEAK_SCARE_DISTANCE := 14.0
 ## player is 160 px/s x 1.6 (Fast walking option) x 2 (Shift) = 512 px/s.
 const FLEE_SPEED := 640.0
 const FLEE_ANIM_SPEED := 3.0
-## Seconds of running before it starts to fade, and how long the fade takes. The two
-## together are how long it is on screen after being scared -- a quarter of a second, so
-## it is a bolt and a blink rather than something the player watches leave. At
-## FLEE_SPEED that is still 160 world px (400 on screen) of running before it goes.
+## Seconds of running before it starts to fade, and how long the fade takes.
 const FLEE_FADE_DELAY := 0.05
 const FLEE_FADE_TIME := 0.2
 ## --- "Jumps into water" (spawn point `into_water`) ---
@@ -56,19 +46,11 @@ const FLEE_FADE_TIME := 0.2
 const WATER_MAX_RUN := 600.0
 ## The beat at the water's edge between stopping and jumping.
 const WATER_PAUSE_TIME := 0.2
-## The leap itself: an arc, whichever way it is running. It carries on that way at
-## WATER_LEAP_SPEED, slowing to a stop, while WATER_HOP_HEIGHT lifts it and sets it back
-## down -- coming back down is landing in the water. WATER_LEAP_SPEED * WATER_JUMP_TIME
-## / 2 is how far it gets: 130 * 0.45 / 2 = 29 world px, about 73 on screen.
+## The leap itself: an arc, whichever way it is running.
 const WATER_JUMP_TIME := 0.45
 const WATER_HOP_HEIGHT := 14.0
 const WATER_LEAP_SPEED := 130.0
-## Going under. It sinks straight down through a waterline fixed where it landed, and the
-## same shader a surfacing Pokemon uses colours it: a row turns solid blue the moment it
-## passes under, stays that way until it is WATER_CLEAR_ROWS deep, then fades out over
-## the WATER_FADE_ROWS below that -- so it is watched sinking into the depths rather than
-## just switching off. It has to fall its own height plus those two before it is gone,
-## and WATER_SINK_TIME is how long all of that takes.
+## Going under.
 const WATER_SINK_TIME := 0.5
 const WATER_CLEAR_ROWS := 5.0
 const WATER_FADE_ROWS := 8.0
@@ -78,7 +60,6 @@ const WATER_FADE_ROWS := 8.0
 const WATER_ABOVE_TINT := 0.0
 const WATER_TINT_ROWS := 8.0
 ## A bigger, faster burst than a surfacing Pokemon's -- this one lands in the water.
-## The fishing bobber's plop, reused for anything that goes into the sea.
 const WATER_SPLASH_SFX := "res://Audio/SFX/FishBobberSplash.ogg"
 const WATER_SPLASH_COUNT := 30
 const WATER_SPLASH_SPEED := 1.3
@@ -121,7 +102,7 @@ func _template_ready() -> void:
 	z_index = Z
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	# Layer 4 is the NPC layer: the player collides with it (mask 5) and the player's
-	# InteractionArea (mask 4) sees it. Mask 1 = the world, 4 = other actors.
+	# InteractionArea (mask 4) sees it.
 	collision_layer = 4
 	collision_mask = 1 | 4
 	var shape := CollisionShape2D.new()
@@ -247,10 +228,9 @@ func _start_flee() -> void:
 	_flee_time = 0.0
 	_flee_dir = _flee_direction()
 	_run_distance = 0.0
-	# Off the NPC layer so the player's InteractionArea lets go of it (no bubble, no
-	# Space), and no mask so it runs straight through fences and behind trees -- except
-	# when it is heading for water, where running into something is the whole point. Mask
-	# 1 is the world (the water's edge), not other actors: an NPC in the way is not a bank.
+	# Off the NPC layer so the player's InteractionArea lets go of it (no bubble, no Space),
+	# and no mask so it runs straight through fences and behind trees -- except when it is
+	# heading for water, where running into something is the whole point.
 	collision_layer = 0
 	collision_mask = 1 if _into_water else 0
 	hide_bubble()
@@ -263,10 +243,7 @@ func _start_flee() -> void:
 
 ## Out of the directions its spawn point allows, the ones that take it further from the
 ## player -- picked at random when more than one does, so a Pokémon walked up on from
-## the top left bolts right or down at random rather than always the same way. Nothing
-## heads away when the player is dead level on both axes (or there is no player), and a
-## point may allow only directions that run towards them; either way it falls back to a
-## random pick of everything allowed.
+## the top left bolts right or down at random rather than always the same way.
 func _flee_direction() -> Vector2:
 	var allowed: Array[Vector2] = []
 	for name in OverworldPokemonData.flee_directions(spawn_point):
@@ -304,8 +281,7 @@ func _process_flee(delta: float) -> void:
 
 # ---- jumping in ("Jumps into water") ----------------------------------------
 
-## It has run into the bank. Stop dead, drop the collision (it is about to be over the
-## water) and hold the pose for a beat before it commits.
+## It has run into the bank.
 func _start_water_jump() -> void:
 	_state = State.WATER_PAUSE
 	_water_time = 0.0
@@ -329,8 +305,7 @@ func _process_water(delta: float) -> void:
 			# coming back to that height is landing in the water.
 			sprite.position.y = -WATER_HOP_HEIGHT * size_scale * sin(PI * jump_t)
 			# ...and it keeps going the way it was running while it is up there, fast off
-			# the bank and slowing to nothing. The two together are the arc out over the
-			# water; the stop and the landing are the same moment.
+			# the bank and slowing to nothing.
 			global_position += _flee_dir * WATER_LEAP_SPEED * (1.0 - jump_t) * delta
 			if jump_t >= 1.0:
 				_enter_water()
@@ -345,8 +320,6 @@ func _process_water(delta: float) -> void:
 
 
 ## Touchdown: the splash, and the water shader taking over so it can be watched sinking.
-## The surface stays where its feet hit it and the sprite falls past it, far enough that
-## even the top of its head ends up deep enough to have faded out.
 func _enter_water() -> void:
 	_state = State.WATER_SINK
 	_water_time = 0.0
@@ -377,11 +350,7 @@ func _enter_water() -> void:
 		SoundManagerScript.play_sfx_from_path(WATER_SPLASH_SFX)
 
 
-## Tell the shader which sprite row the surface is cutting through right now. The sprite
-## is drawn centred on the node, so the top of its cell is half a cell above it; as the
-## node falls, _water_y is further and further UP the art, and every row past it is under
-## water. `bottom_row` is where a row has faded out completely -- WATER_CLEAR_ROWS of
-## solid blue and then WATER_FADE_ROWS of fading, measured down from the surface.
+## Tell the shader which sprite row the surface is cutting through right now.
 func _update_waterline() -> void:
 	if _water_material == null:
 		return
@@ -419,8 +388,7 @@ func _hide_shadow() -> void:
 
 
 ## The little shadow under a Pokemon in mid-air: a flat translucent black ellipse on the
-## ground it jumped from. Deliberately not a copy of the sprite -- it only has to say
-## "this thing is off the ground".
+## ground it jumped from.
 class AirShadow extends Node2D:
 	const POINTS := 16
 	var radii: Vector2 = Vector2(9.0, 3.0)

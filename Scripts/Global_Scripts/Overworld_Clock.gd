@@ -2,14 +2,10 @@ extends Control
 
 ## THE OVERWORLD CLOCK -- analogue hand and digital time in the top-left corner.
 ##
-## Art: Image_Assets/Clock/, built by Scripts/Utilities/clock_art_build.py. Every layer is
-## drawn here at whole art pixels, so the art stays crisp at DISPLAY_SCALE.
+## Art: Image_Assets/Clock/, built by Scripts/Utilities/clock_art_build.py.
 ##
-## It reads GameState.clock_hours() every frame and needs no calls to stay right. The FACE and
-## ICON change sharply at the slot boundary, on purpose: the world's colour is gradual now, so
-## this is the player's clear sign of which time SLOT they are in.
+## It reads GameState.clock_hours() every frame and needs no calls to stay right.
 ##
-## BaseMapScene adds one to the map's UI layer on load. It is NOT always on (2026-11-10): it
 ## only PEEKS in for PEEK_SECONDS, then slides away again. A peek is triggered by
 ##   - the time changing (a fish, a match, shop pack-buying -- anything that moves the clock,
 ##     caught live or on the map load after another scene moved it),
@@ -23,30 +19,21 @@ extends Control
 ## Used via preload (no class_name):
 ##   const OverworldClock = preload("res://Scripts/Global_Scripts/Overworld_Clock.gd")
 
-## TWEAKABLE -- size on screen: art pixels x this. Whole numbers keep every pixel the same size.
+## Whole numbers keep every pixel the same size.
 const DISPLAY_SCALE := 3.0
-## TWEAKABLE -- how far down from the top of the screen it rests. Across, it centres above the
-## time-slot signs (TimeOfDayBanner.centre_x; move them all with that script's REST_POS.x).
+## Across, it centres above the time-slot signs (TimeOfDayBanner.centre_x; move them all with
+## that script's REST_POS.x).
 const REST_Y := 16.0
-## TWEAKABLE -- slide + fade timings (seconds).
 const SLIDE_IN_TIME := 0.45
 const SLIDE_OUT_TIME := 0.3
-## TWEAKABLE -- how fast the hand sweeps forward to a new time, in clock hours per second.
 const SWEEP_HOURS_PER_SECOND := 1.5
-## TWEAKABLE -- the hand only sweeps when the time SLOT changes, and then only this last stretch
-## (clock hours; one hand frame = 0.1h, so 0.3 = three little steps). Same-slot changes just snap.
+## Same-slot changes just snap.
 const SLOT_CHANGE_SWEEP_HOURS := 0.3
-## TWEAKABLE -- a big jump speeds the hand up so the sweep never drags on much past this (seconds).
 const SWEEP_MAX_SECONDS := 1.0
-## TWEAKABLE -- the little pop when the face changes colour at a slot boundary.
 const POP_SCALE := 1.18
 const POP_TIME := 0.3
-## TWEAKABLE -- gap between the clock and the time-slot banner dropping out from under it.
 const BANNER_GAP := 8.0
-## TWEAKABLE -- how far below the centre the digital time starts, in art pixels.
 const TEXT_DROP := 5
-## TWEAKABLE -- how long a peek keeps the clock on screen (seconds), counted from when it has
-## slid in and the hand has stopped moving.
 const PEEK_SECONDS := 2.5
 
 const ART_DIR := "res://Image_Assets/Clock/"
@@ -60,8 +47,7 @@ const GLYPH_WIDTH := {"1": 3, "m": 7}
 const GLYPH_DEFAULT_WIDTH := 5
 const SIZE_PX := ART_PX * DISPLAY_SCALE
 
-## Set before add_child. Hidden starts slide in once `start_delay` has passed; a door keeps the
-## clock in place so it just stays on screen across the fade.
+## Set before add_child.
 var start_hidden: bool = false
 var start_delay: float = 0.0
 ## Set before add_child: peek as soon as the map is up (BaseMapScene: back from a battle).
@@ -79,10 +65,7 @@ var _frame: int = -1
 var _label: String = ""
 var _showing: bool = false
 var _tween: Tween = null
-## The time-slot sign under the clock. 2026-11-12 (user): the clock OWNS it -- the sign only ever
-## drops in AS the clock slides in (or straight away if the clock is already up), and it leaves
-## when the clock leaves. The clock stays up while _banner_hold runs (counted only while on
-## screen). A door carries the sign on to the next map with the clock (_carried_banner_*).
+## The clock stays up while _banner_hold runs (counted only while on screen).
 var _banner: Control = null
 var _banner_slot: String = ""
 var _banner_hold: float = 0.0
@@ -144,9 +127,7 @@ func peek() -> void:
 	_peek_left = PEEK_SECONDS
 
 
-## TimeOfDayBanner.play: a new time-slot sign. It waits (invisible) for the clock and drops in as the
-## clock slides in -- or now, if the clock is already up. The two stay at least `hold` seconds on
-## screen, then slide away together.
+## TimeOfDayBanner.play: a new time-slot sign.
 func show_banner(time_name: String, hold: float) -> void:
 	_drop_banner_now()
 	_make_banner(time_name, hold)
@@ -162,7 +143,6 @@ func _make_banner(time_name: String, hold: float) -> void:
 	_banner_slot = time_name
 	_banner_hold = hold
 	_banner = TimeOfDayBanner.build(layer, time_name, banner_rest_y(TimeOfDayBanner.REST_POS.y))
-	print("CLOCK: owns the ", time_name, " sign (hold ", snappedf(hold, 0.1), "s)")
 
 
 ## The sign drops in alongside the clock (`instant`: it is just there, the clock already being up).
@@ -203,10 +183,7 @@ func _process(delta: float) -> void:
 		return
 	var target: float = GameState.clock_hours()
 
-	# Triggers: the pause menu closing, and the time being anything but what is drawn. The
-	# second one re-fires every frame of a sweep, which is what holds the countdown off until
-	# the hand arrives. (While hidden -- fishing, say -- the hand waits, so the change is
-	# still pending when the clock is next allowed out.)
+	# Triggers: the pause menu closing, and the time being anything but what is drawn.
 	var menu_open := _menu_open()
 	if _menu_was_open and not menu_open:
 		peek()
@@ -233,9 +210,8 @@ func _process(delta: float) -> void:
 	if want != _showing:
 		_slide(want)
 
-	# 2026-11-12 (user request): the hand only animates when the time SLOT changes, and then only
-	# the last few steps (SLOT_CHANGE_SWEEP_HOURS). A change inside the same slot just shows the
-	# hand at the new time -- snapped now, even while hidden, so it is already there on peek.
+	# A change inside the same slot just shows the hand at the new time -- snapped now, even while
+	# hidden, so it is already there on peek.
 	var same_slot: bool = GameState.clock_slot_at(target) == GameState.clock_slot_at(_hours)
 	if not GameState.overworld_clock_on() or target < _hours or _reduce_motion() or same_slot:
 		if target != _hours:
@@ -326,8 +302,7 @@ func _draw() -> void:
 	draw_texture(_textures["Frame"], Vector2.ZERO)
 
 
-## Centred, above the 6 o'clock dot. Each glyph cell carries its own 1px outline, so the first
-## lit pixel sits one in from the cell's corner.
+## Centred, above the 6 o'clock dot.
 func _draw_label() -> void:
 	var total: int = _label.length() - 1
 	for ch in _label:

@@ -3,14 +3,11 @@ extends BaseMapScene
 # ============================================================
 # WINDMILL — secret interior
 # ============================================================
-# Reached through the hidden entrance in Verdant Forest. A single-room interior
-# holding one secret opponent, Mewtwo, who is there whenever the player finds the
-# way in (NPC_and_Opponent_Data/Characters/Windmill.json).
+# Reached through the hidden entrance in Verdant Forest.
 #
 # The moment the player is back from beating him he says one word -- "MEW" -- and
 # vanishes, raising VANISHED_FLAG, which keeps him out of the room for good (his entry
-# requires it unset). Quit before that plays and he is still standing there next time,
-# with a talk bubble: talking to him plays it instead.
+# requires it unset).
 # ============================================================
 
 const SCENE_PATH = "res://Scenes/Map_Scenes/Windmill.tscn"
@@ -22,7 +19,6 @@ const TALK_BUBBLE := "res://Image_Assets/Icons/Message_Icons/new_talk.png"
 const DUST_SCRIPT := "res://Scripts/Objects_And_Classes/Windmill_Dust.gd"
 const TeleportFxScript := preload("res://Scripts/Objects_And_Classes/Teleport_Fx.gd")
 
-# TWEAKABLE — the vanish: he flares white, squeezes into a thin line and is gone.
 const VANISH_PAUSE := 0.4      # after the box closes, before he starts to go
 const VANISH_FLASH := 0.25     # flare up to white
 const VANISH_SQUEEZE := 0.35   # narrow to nothing

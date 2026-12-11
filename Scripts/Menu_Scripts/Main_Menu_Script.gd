@@ -5,7 +5,6 @@ extends Node
 const DEFAULT_MAP_SCENE = "res://Scenes/Map_Scenes/Celeste_Harbour.tscn"
 const TITLE_SCENE = "res://Scenes/Intro_And_Animation_Scenes/Game_Start_Load_Splash_Scene.tscn"
 
-# Quit dialog — tweakable.
 const QUIT_PANEL_SIZE := Vector2(520, 380)
 const QUIT_BTN_W := 360.0       # all three buttons share one width
 const QUIT_BTN_GAP := 14
@@ -13,7 +12,6 @@ const QUIT_FADE := 0.8          # Quit to Main Menu: the game fading to black
 const QUIT_FADE_REDUCED := 0.2
 
 # Full node paths (relative to scene root) → scene to load.
-# "close/map_mode_background" is handled specially to return to the saved map.
 const SCENE_MAP = {
 	"deck/deck_mode_background":       "res://Scenes/Main_Menu_Scenes/Deck_Build_And_Card_View_Scene.tscn",
 	"close/map_mode_background":       DEFAULT_MAP_SCENE,
@@ -39,7 +37,7 @@ var quit_dialog: CanvasLayer = null
 var is_overlay: bool = false
 var close_overlay_callback: Callable = Callable()
 var _quitting: bool = false     # Quit to Main Menu is fading out; ignore everything
-var _tile_base_pos: Dictionary = {}   # ISSUE #445: each group's authored position
+var _tile_base_pos: Dictionary = {}
 
 
 func _input(event: InputEvent) -> void:
@@ -48,8 +46,7 @@ func _input(event: InputEvent) -> void:
 		return
 
 	# The quit confirmation owns the keys while it is up: accept says Quit to
-	# Desktop, cancel is Return. Without this, Escape/Enter closed the whole menu
-	# out from under the dialog instead of answering it.
+	# Desktop, cancel is Return.
 	if quit_dialog != null and is_instance_valid(quit_dialog):
 		# A keyboard / pad player whose cursor is on one of the dialog's buttons presses
 		# THAT button - otherwise A on "Return" would quit the game.
@@ -80,10 +77,7 @@ func _input(event: InputEvent) -> void:
 			_return_to_world_map()
 
 
-## TEMPORARY (2026-12-09, user): a plain [MAP] button so the phone map opens without the M key
-## (touch play). Bottom-left, in the free space beside "Return". Only over the map, and only once
-## the player has the map app (MapManager.TRACKER_ITEM). FOCUS_NONE: the pad / keyboard cursor
-## never lands on it (M / pad Back already do the job). To be replaced by a proper phone button.
+## Bottom-left, in the free space beside "Return".
 const TEMP_MAP_BTN_RECT := Rect2(31.0, 1003.0, 200.0, 54.0)
 
 func _add_temp_map_button() -> void:
@@ -115,12 +109,9 @@ func _close_overlay() -> void:
 
 
 # ============================================================
-# MUSIC (ISSUE #130)
+# MUSIC
 # ============================================================
-# Since sub-menus became overlays (ISSUE #53) the main menu is merely HIDDEN behind one, not
-# unloaded -- so its AudioStreamPlayer carried on playing underneath the sub-menu's own track
-# and the two overlapped. BaseMapScene pauses us on the way into a sub-menu and resumes on the
-# way back. Paused rather than stopped so the theme picks up where it left off.
+# BaseMapScene pauses us on the way into a sub-menu and resumes on the way back.
 func pause_music() -> void:
 	if audio_player != null and is_instance_valid(audio_player) and audio_player.playing:
 		audio_player.stream_paused = true
@@ -131,9 +122,7 @@ func resume_music() -> void:
 		audio_player.stream_paused = false
 
 
-## ANY SCREEN SHAPE: the tile mosaic is authored at 1920x1080. ISSUE #445: on another
-## canvas the tiles keep their AUTHORED size and the whole mosaic is simply centred
-## (shifted by half the extra space); only the dim behind it stretches to cover the canvas.
+## ANY SCREEN SHAPE: the tile mosaic is authored at 1920x1080.
 func _fit_tiles_to_screen() -> void:
 	var bg := get_node_or_null("black_background") as Control
 	if bg != null:
@@ -141,9 +130,6 @@ func _fit_tiles_to_screen() -> void:
 		bg.offset_bottom = UIKit.screen_h()
 	var extra: Vector2 = UIKit.screen_extra()
 	var shift: Vector2 = (extra * 0.5).floor()
-	# ISSUE #445 (retest): shifted from each group's AUTHORED position, remembered on the first
-	# run, so re-running on a resolution change re-centres instead of shifting again - and a
-	# change back to 1920x1080 puts everything back where it was.
 	for group in get_children():
 		if not (group is Control) or group == bg or group.name in ["ui_field", "menu_backdrop"]:
 			continue
@@ -154,9 +140,8 @@ func _fit_tiles_to_screen() -> void:
 
 
 func _ready() -> void:
-	# ISSUE #53 FIX: a standalone Main Menu (entered by closing a sub-menu) has no world map behind its
-	# transparent background, so it renders black. Redirect to the saved map scene and reopen the menu
-	# as an overlay on top of it — this also reloads the map so any world-changing options take effect.
+	# Redirect to the saved map scene and reopen the menu as an overlay on top of it — this also reloads
+	# the map so any world-changing options take effect.
 	if not is_overlay and GameState.has_menu_return_state:
 		GameState.reopen_menu_overlay = true
 		SceneCache.change_scene(GameState.menu_return_scene_path)
@@ -169,9 +154,6 @@ func _ready() -> void:
 
 	add_child(audio_player)
 	if is_overlay:
-		# ISSUE #446: the escape menu plays the same track as all its sub-menus, on the
-		# global player, so the music never changes between them (host is set after _ready,
-		# hence is_overlay rather than play_menu_family_bgm()).
 		SoundManagerScript.play_bgm(SoundManagerScript.menu_bgm())
 	else:
 		var audio_stream = load(SoundManagerScript.BGM_MAIN_MENU)
@@ -191,8 +173,7 @@ func _ready() -> void:
 
 	_add_temp_map_button()
 	_fit_tiles_to_screen()
-	# ISSUE #445 (retest): a resolution change (Options, or the window resized) re-centres the
-	# tiles. Deferred one frame so UIKit's screen size has caught up with the new window.
+	# Deferred one frame so UIKit's screen size has caught up with the new window.
 	get_viewport().size_changed.connect(func() -> void:
 		if is_inside_tree():
 			_fit_tiles_to_screen.call_deferred())
@@ -213,8 +194,6 @@ func _ready() -> void:
 			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	# Wire up all main panel backgrounds.
-	# Hover/click signals go on the background rect (the large hover target), but the
-	# tween is applied to the parent container so the icon scales with the box.
 	for node_path in SCENE_MAP.keys():
 		var rect = get_node_or_null(node_path) as TextureRect
 		if rect == null:
@@ -232,7 +211,7 @@ func _ready() -> void:
 			rect.gui_input.connect(_on_mode_clicked.bind(node_path))
 			# D-pad / arrows move between the tiles (the hover grow follows), A / Space opens.
 			UIKit.make_nav_tile(rect)
-			_hook_tile_ring(rect, float(TILE_RING_RADIUS.get(node_path, 0.135)))   # ISSUE #447
+			_hook_tile_ring(rect, float(TILE_RING_RADIUS.get(node_path, 0.135)))
 
 	# Exit button: same pattern — hover on the icon rect, tween the container
 	var exit_rect = get_node_or_null("exit/exit_game_button") as TextureRect
@@ -243,7 +222,7 @@ func _ready() -> void:
 		exit_rect.mouse_exited.connect(_on_mode_hover.bind(exit_container, false))
 		exit_rect.gui_input.connect(_on_exit_clicked)
 		UIKit.make_nav_tile(exit_rect)
-		_hook_tile_ring(exit_rect, float(TILE_RING_RADIUS["exit/exit_game_button"]))   # ISSUE #447
+		_hook_tile_ring(exit_rect, float(TILE_RING_RADIUS["exit/exit_game_button"]))
 
 	_wire_menu_navigation()
 
@@ -270,17 +249,7 @@ func _ready() -> void:
 			lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## ISSUE #448: the arrows / D-pad follow the menu's two columns instead of Godot's geometric
-## guess. LEFT column, top to bottom: Cards & Deck, Options, Close Menu. RIGHT column: Player
-## Info, Costumes, Coin Case, Sleeves, Exit Game. Up / down stay inside a column; left from
-## Info / Costumes / Coin Case goes to Cards & Deck, from Sleeves to Options, from Exit to Close.
-## Right goes back across the same way (Cards -> Info, Options -> Sleeves, Close -> Exit).
-## A locked tile (before Olly's intro) is skipped over.
-## ISSUE #447 (retest): each tile draws its OWN cursor ring, inside the tile, between the box
-## art and the icon - so the ring shows round the box's edge, and the icons that stick out past
-## their box (costumes, coins, sleeves) sit in front of it. The global InputDevice ring (which
-## draws over everything) stands down for these tiles (meta "own_ring").
-## Corner rounding as a share of the art's SHORTER side, measured off each image. TWEAKABLE.
+## LEFT column, top to bottom: Cards & Deck, Options, Close Menu.
 const TILE_RING_RADIUS := {
 	"deck/deck_mode_background":       0.135,   # tall boxes
 	"options/options_mode_background": 0.135,
@@ -291,7 +260,7 @@ const TILE_RING_RADIUS := {
 	"close/map_mode_background":       0.115,   # small square icons
 	"exit/exit_game_button":           0.115,
 }
-## px between the box's edge and the ring's centreline. TWEAKABLE.
+## px between the box's edge and the ring's centreline.
 const TILE_RING_GAP := 3.0
 var _tile_ring: Control = null
 var _tile_ring_for: Control = null
@@ -342,7 +311,6 @@ func _show_tile_ring(rect: TextureRect, radius_frac: float) -> void:
 
 ## Olly's intro walkthrough (OllyIntroCutscene._open_menu_on): the tile at `path` shows its own
 ## cursor ring -- the exact one a controller gets, shaped to that tile -- whatever the device.
-## It lives inside the tile's container, so it grows and shrinks with the tile's pulse.
 var _walk_ring_forced: bool = false
 
 func walkthrough_ring(path: String) -> void:
@@ -433,8 +401,6 @@ func _on_mode_clicked(event: InputEvent, node_path: String) -> void:
 			else:
 				_return_to_world_map()
 			return
-		# ISSUE #53 FIX (retest): when the menu is an overlay over a live map, open the sub-menu as a
-		# further overlay so the map is never unloaded — coming back is then instant.
 		if is_overlay and GameState.open_sub_menu(SCENE_MAP[node_path]):
 			return
 		SceneCache.change_scene(SCENE_MAP[node_path])
@@ -446,17 +412,11 @@ func _on_exit_clicked(event: InputEvent) -> void:
 		_show_quit_dialog()
 
 
-# ISSUE #31 FIX: build the quit confirmation with the same styled popup as the deck builder's
-# "Empty deck?" confirm rather than the default engine ConfirmationDialog.
 #
-# ISSUE #206: IT IS THE SPECTRUM NIGHT DIALOG NOW. The main menu itself is still out
-# of scope for the UI overhaul (A2), and the dialog was deliberately left on the
-# Kenney theme so it would not be half-converted — but it is the one piece of that
-# screen the player interacts with after the rest of the game changed, so it stood
-# out as the odd one. The whole dialog is converted here in one go: the opaque
-# modal panel, the button variants and the dim behind it all match the deck
-# builder's confirm exactly. Quit to Desktop is DANGER, Quit to Main Menu the
-# softer negative red, and Return the positive green.
+# The main menu itself is still out of scope for the UI overhaul (A2), and the dialog
+# was deliberately left on the Kenney theme so it would not be half-converted — but
+# it is the one piece of that screen the player interacts with after the rest of the
+# game changed, so it stood out as the odd one.
 func _show_quit_dialog() -> void:
 	if quit_dialog != null and is_instance_valid(quit_dialog):
 		return
@@ -497,8 +457,7 @@ func _show_quit_dialog() -> void:
 	msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(msg)
 
-	# One column, most final at the top. Return is the positive way out (green);
-	# the two quits are red, Desktop the harder red as it closes the game.
+	# One column, most final at the top.
 	var btn_col := VBoxContainer.new()
 	btn_col.alignment = BoxContainer.ALIGNMENT_CENTER
 	btn_col.add_theme_constant_override("separation", QUIT_BTN_GAP)
@@ -516,10 +475,7 @@ func _show_quit_dialog() -> void:
 		btn_col.add_child(b)
 
 
-## Back to the boot splash, already sitting on "Press any key". The game fades to
-## black here and the splash fades in out of it. Everything worth keeping is on
-## disk already — opening this menu saved the player's spot — so Continue Game
-## puts them back exactly where they were.
+## Back to the boot splash, already sitting on "Press any key".
 func _quit_to_title() -> void:
 	if _quitting:
 		return

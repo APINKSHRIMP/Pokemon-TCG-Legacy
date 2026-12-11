@@ -10,37 +10,29 @@ signal pokemon_interact_pressed(pokemon)
 
 # Groups the InteractionArea treats as something Space can talk to.
 ## "bed_spots_talkable": a bedroom bed space Space can change (PokemonBedSpot).
-## "evo_item_pickups_talkable": an evolution item lying on the ground (EvoItemPickup).
 const INTERACT_GROUPS := ["opponents", "npcs", "pokemon", "bed_spots_talkable", "evo_item_pickups_talkable"]
 
 @export var move_speed: float = 160.0
-# Speed/animation multiplier while Shift is held. The debug value is used instead while
-# debug mode is on (Debug_Mode.gd) — 10x is a testing convenience for crossing the map
-# quickly, not a play speed, so a release build gets the 2x the code has always described.
+# Speed/animation multiplier while Shift is held.
 @export var run_multiplier: float = 2.0
 ## Walk speed while sneaking (Ctrl), as a fraction of the normal walk.
 const SNEAK_MULTIPLIER := 0.45
-## Walk speed with the BUG NET out (crouched, Space held), as a fraction of the CROUCH speed
-## (user 2026-12-01: half again).
 const NET_OUT_MULTIPLIER := 0.5
-@export var debug_run_multiplier: float = 2.0   # was 10.0 (2026-11-05: back to the normal run speed)
+@export var debug_run_multiplier: float = 2.0
 
 var current_direction: String = "down"
 var is_moving: bool = false
 ## False while the player is held still. Reading it ALSO says false while MapManager holds a
-## hard input lock (a medal waiting to be shown, an evolution), whatever anyone last wrote:
-## the message box sets it back to true when a line closes, and that must not let the player
-## walk, talk or open a menu in the gap before the medal screen. Everything gated on can_move
-## (movement, Space, click-to-walk, zoom, the debug keys, the phone map) is gated on that too.
+## hard input lock (a medal waiting to be shown, an evolution), whatever anyone last wrote: the
+## message box sets it back to true when a line closes, and that must not let the player walk,
+## talk or open a menu in the gap before the medal screen.
 var can_move: bool = true:
 	get:
 		return _can_move_raw and not MapManager.is_hard_locked()
 	set(value):
 		_can_move_raw = value
 var _can_move_raw: bool = true
-## Lets the mouse wheel keep zooming while the player is locked. Set by the fishing
-## minigame, which freezes movement for a minute at a time and still wants the player to
-## be able to pull the camera in on the bobber. Nothing else should set it.
+## Lets the mouse wheel keep zooming while the player is locked.
 var zoom_while_locked: bool = false
 
 # All interactables currently overlapping the InteractionArea (opponents + npcs)
@@ -52,23 +44,16 @@ var _active_candidate: Node = null
 @onready var interaction_area: Area2D = $InteractionArea
 @onready var camera: Camera2D = $Camera2D
 ## The camera's zoom as the scene sets it (2.5x) is the widest view the player ever
-## gets: the wheel can zoom in from there, never out past it. Distances the user
-## quotes "on screen" are at this zoom.
+## gets: the wheel can zoom in from there, never out past it.
 @onready var _widest_zoom: Vector2 = camera.zoom
 ## DEBUG MODE ONLY: how far out the wheel may go instead (the floor before the
-## widest-view lock was added). Smaller = further out.
+## widest-view lock was added).
 const DEBUG_WIDEST_ZOOM := Vector2(0.5, 0.5)
 
 func lock_movement():
 	can_move = false
 	velocity = Vector2.ZERO
 	# Settle the walk cycle HERE rather than leaving it to the next _physics_process.
-	# That branch only runs `if is_moving`, and it forces idle_ and speed_scale 1.0 --
-	# so locking the player mid-stride left a live is_moving flag that fired ONE FRAME
-	# LATER and wiped out whatever animation had been set in between. A cutscene that
-	# takes control of a running player and immediately walks them somewhere
-	# (Cutscene.player_walk_to) had its walk animation killed on the very next frame,
-	# and the player slid into position instead.
 	if is_moving:
 		is_moving = false
 		if animated_sprite != null:
@@ -85,11 +70,7 @@ func set_direction(direction: String):
 	current_direction = direction
 	animated_sprite.play("idle_" + current_direction)
 
-# ISSUE #58: turn the player to face a target position (an NPC/opponent) when interacting, mirroring
-# the way the NPC turns to face the player. Uses the dominant axis of the offset.
-# The target must be a GLOBAL position: actors are children of the map's NPCS/OPPONENTS container,
-# which is not always at the origin (the two marts offset theirs by 121,59), so their local positions
-# are not comparable with the player's.
+# Uses the dominant axis of the offset.
 func face_toward(target_position: Vector2):
 	var diff = target_position - global_position
 	if abs(diff.x) > abs(diff.y):
@@ -110,9 +91,7 @@ func _ready():
 	animated_sprite.scale = Vector2(0.5, 0.5)
 	animated_sprite.frame_changed.connect(_on_walk_frame)
 
-	# ISSUE #82 FIX: these four steps used to be orphaned INSIDE refresh_sprite() (that function was
-	# accidentally inserted mid-_ready(), so everything below it silently became part of it). With the
-	# signals never connected, no interaction bubble appeared and spacebar did nothing.
+	# With the signals never connected, no interaction bubble appeared and spacebar did nothing.
 	interaction_area.body_entered.connect(_on_interaction_area_body_entered)
 	interaction_area.body_exited.connect(_on_interaction_area_body_exited)
 
@@ -126,9 +105,7 @@ func _ready():
 # FOOTSTEPS
 # ============================================================
 # A step sound each time a foot lands in the walk cycle (frames 1 and 3 of the four), so
-# running steps come faster on their own. Silent until FOOTSTEP_SFX_PATH exists -- drop
-# the chosen .ogg in there (and let the editor import it) and every walk picks it up.
-## TWEAKABLE — the sound, and which walk frames are footfalls.
+# running steps come faster on their own.
 const FOOTSTEP_SFX_PATH := "res://Audio/SFX/Footsteps/footstep.ogg"
 const FOOTSTEP_FRAMES := [1, 3]
 ## A little random pitch per step so a walk doesn't sound like one sample on repeat.
@@ -147,8 +124,6 @@ func _on_walk_frame() -> void:
 	if _footstep_stream != null:
 		SoundManagerScript.play_sfx(_footstep_stream, randf_range(FOOTSTEP_PITCH_MIN, FOOTSTEP_PITCH_MAX))
 
-# ISSUE #53: the overworld map is no longer reloaded when a sub-menu closes, so a costume change made
-# in the Costume menu has to be pushed onto the live player node instead of arriving via _ready().
 func refresh_sprite() -> void:
 	var file := FileAccess.open(GameState.PLAYER_CURRENT_DATA_PATH, FileAccess.READ)
 	if file == null:
@@ -201,20 +176,17 @@ func _physics_process(_delta):
 	if input_direction == Vector2.ZERO and _touch_dir != Vector2.ZERO:
 		input_direction = _touch_dir
 
-	# Hold Shift to run: doubles movement speed and the walk animation cycle (debug mode used to be 10x; it is 2x too now)
 	var is_running: bool = UIInput.is_run_held()   # Shift or pad L1 - the zoom button everywhere else
 	# ...or a double tap and drag.
 	is_running = is_running or (_touch_dir != Vector2.ZERO and _touch_run)
 	var active_run_multiplier: float = debug_run_multiplier if DebugMode.is_enabled() else run_multiplier
 	var speed_scale: float = active_run_multiplier if is_running else 1.0
 	# FOLLOWING POKÉMON: hold Ctrl to sneak -- slow, and skittish Pokémon let you get close
-	# (Pokemon_Skittish.SNEAK_SCARE_DISTANCE). Running wins if both are held.
+	# (Pokemon_Skittish.SNEAK_SCARE_DISTANCE).
 	if not is_running and is_sneaking():
 		speed_scale = SNEAK_MULTIPLIER
 		if _net != null and is_instance_valid(_net) and _net.is_raised():
 			speed_scale *= NET_OUT_MULTIPLIER
-	# ISSUE #35: the global overworld walking-speed multiplier scales both walk and run (Options: slow
-	# 0.8, standard 1.0, fast 1.2).
 	var walk_mult: float = GameState.overworld_walking_speed
 
 	if input_direction != Vector2.ZERO:
@@ -239,16 +211,6 @@ func _physics_process(_delta):
 # TOUCH / MOUSE DRAG MOVEMENT
 # ============================================================
 # For playing by finger (a phone streaming the game) - works with a mouse too.
-#   PRESS AND DRAG on the map: walk toward where the finger has moved from where it landed,
-#     like a floating thumbstick. Keep holding to keep walking; slide round to change
-#     direction (past TOUCH_RADIUS the anchor follows the finger, so reversing is quick).
-#     Lift to stop.
-#   DOUBLE TAP, THEN DRAG: run.
-#   SINGLE TAP: Space - talk / interact. Sent TOUCH_DOUBLE_TAP seconds after the tap, so a tap
-#     that turns out to be the first half of a double tap never starts a conversation.
-# Release is POLLED (Input.is_mouse_button_pressed), not waited for as an event: a release
-# over a menu or swallowed by a gesture would otherwise leave the player walking forever.
-# TWEAKABLE:
 const TOUCH_DEADZONE := 22.0       # px the finger must move before walking starts
 const TOUCH_RADIUS := 110.0        # px the anchor trails behind the finger at most
 const TOUCH_TAP_TIME := 0.25       # a press shorter than this that didn't move is a tap
@@ -302,7 +264,7 @@ func _touch_update() -> void:
 		_touch_dir = Vector2.ZERO
 		return
 	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		# Lifted. A short press that never moved is a tap.
+		# Lifted.
 		if not _touch_moved and now - _touch_press_ms <= int(TOUCH_TAP_TIME * 1000.0):
 			_touch_last_tap_ms = now
 			_touch_last_tap_pos = _touch_origin
@@ -338,12 +300,11 @@ func _unhandled_input(event):
 	if event.is_action_pressed("ui_accept"):
 		# Space/Enter forward to MapManager whenever a dialog owns the screen —
 		# the message box itself, the deck-validation popup, or a gift reveal
-		# still animating. Accept answers YES on a Yes/No question.
+		# still animating.
 		if MapManager.wants_message_input():
-			# ISSUE #52 FIX: consume the input BEFORE handling. Answering "yes"
-			# (e.g. opening the shop) triggers a scene change that frees this
-			# player node, after which get_viewport() returns null and
-			# set_input_as_handled() crashes. Grab the viewport first and guard.
+			# Answering "yes" (e.g. opening the shop) triggers a scene change
+			# that frees this player node, after which get_viewport() returns
+			# null and set_input_as_handled() crashes.
 			var vp = get_viewport()
 			if vp != null:
 				# Consume so dismissing a dialog can't re-trigger an interactable
@@ -352,11 +313,6 @@ func _unhandled_input(event):
 			MapManager.handle_message_accept()
 			return
 
-		# ISSUE #82 FIX: gate the interact emit on can_move, for the same reason the mouse-wheel zoom
-		# below is gated. Since ISSUE #53 the map stays loaded underneath menu/sub-menu overlays and the
-		# player is merely lock_movement()'d, so an unconsumed Space/Enter inside the deck builder fell
-		# through to here and could start a battle with whoever the player happened to be standing next
-		# to. The message-panel branch above stays ungated — dialogue is handled while frozen by design.
 		if not can_move:
 			return
 		# BUG NET: Space while crouched is the net (_update_net), never a talk.
@@ -396,19 +352,14 @@ func _unhandled_input(event):
 			_touch_begin(event.position)
 		if event.pressed:
 			if MapManager.message_panel != null and MapManager.message_panel.visible:
-				# ISSUE #137 FIX: a wheel notch is an InputEventMouseButton with pressed == true, so
-				# scrolling anywhere on the map used to dismiss the message the player was reading.
 				# Swallow the scroll instead (it must not fall through to the camera zoom below either,
 				# which would silently zoom the map behind the box).
 				if UIInput.is_scroll(event):
 					return
 				MapManager.handle_message_click()
 				return
-			# ISSUE #82: don't let the mouse wheel zoom the overworld camera while the player is locked
-			# — i.e. while a menu/sub-menu overlay (deck/card/coin/sleeves) is open on top of the still-
-			# loaded map. Scroll events fall THROUGH those sub-menu Controls to this _unhandled_input, so
-			# without this guard scrolling a card/deck list zoomed the map underneath, only visible on
-			# return. Movement keys were already gated on can_move; the zoom was not.
+			# don't let the mouse wheel zoom the overworld camera while the player is locked — i.e. while
+			# a menu/sub-menu overlay (deck/card/coin/sleeves) is open on top of the still- loaded map.
 			if not can_move and not zoom_while_locked:
 				return
 			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -418,10 +369,7 @@ func _unhandled_input(event):
 				camera.zoom = (camera.zoom - Vector2(0.05, 0.05)).clamp(_zoom_floor(), Vector2(10, 10))
 				_apply_camera_room()
 
-## ISSUE #297: true while Space/Enter would talk to someone (an NPC, opponent or
-## Pokemon). The FishingZone asks this first - talking always beats casting.
-## `skip_follower`: your own following Pokémon doesn't count (it is ALWAYS in range, so a
-## fishing spot asking without it never cast while you had a follower - user 2026-12-01).
+## The FishingZone asks this first - talking always beats casting.
 func has_interact_candidate(skip_follower: bool = false) -> bool:
 	if _active_candidate == null or not is_instance_valid(_active_candidate):
 		return false
@@ -431,15 +379,9 @@ func has_interact_candidate(skip_follower: bool = false) -> bool:
 
 # ── Camera room (interiors) ─────────────────────────────────────────────────
 # An interior keeps the camera inside the room (BaseMapScene._apply_camera_room() hands
-# the rect over). On an axis where the view is WIDER than the room the camera is pinned
-# to the room's middle rather than to its left/top edge, which is what Camera2D does by
-# itself when the limits are narrower than the screen. Re-run on every zoom, since
-# zooming in is what lets the camera move about a small room at all.
+# the rect over).
 var _camera_room: Rect2 = Rect2()
-## TWEAKABLE -- on an axis where the room is SMALLER than the view, the camera is not pinned
-## dead centre: it may drift up to this many world px either way to follow the player, so
-## walking about a small room still feels like the camera is with you. The room stays all
-## (or nearly all) on screen.
+## The room stays all (or nearly all) on screen.
 const CAMERA_ROOM_SLACK := 28.0
 
 
@@ -475,21 +417,13 @@ func _zoom_floor() -> Vector2:
 	return DEBUG_WIDEST_ZOOM if DebugMode.is_enabled() else _widest_zoom
 
 ## Ctrl (pad RB) held on the open map: creeping up on a skittish Pokémon (see the sneak note
-## in _physics_process) with the BUG NET raised. Ctrl+F / Ctrl+N stay the placement tool's.
+## in _physics_process) with the BUG NET raised.
 func is_sneaking() -> bool:
 	return can_move and UIInput.is_sneak_held()
 
 # ============================================================
-# BUG NET (2026-11-29, reworked 2026-12-01) -- see Bug_Net.gd
 # ============================================================
-# Hold Ctrl / pad RB: CROUCH -- slow, and skittish Pokémon let you get close. No net yet.
-# While crouched, PRESS and hold Space / pad A: the net comes out in your right hand (and
-# you creep at half the crouch speed). Let go of Space: swing it. Let go of Ctrl first:
-# the net goes away again, no swing. Space only counts when it is pressed AFTER the crouch
-# began (holding Space and then pressing Ctrl does nothing). The player is held still for
-# the swing; a catch hands over to MapManager.net_caught (messages, the food roll), which
-# puts the net away at the end. Anything that takes control away mid-hold (a message, a
-# menu, a cutscene) just lowers the net -- no swing.
+# Hold Ctrl / pad RB: CROUCH -- slow, and skittish Pokémon let you get close.
 var _net: BugNet = null
 ## Space / A was held last frame (the net needs a fresh PRESS while crouched).
 var _accept_was_held: bool = false
@@ -529,7 +463,7 @@ func _swing_net() -> void:
 
 
 ## BUG NET: wild Pokémon are caught with the net, not talked to, so Space skips them (and
-## they show no bubble). Your follower and the Pokémon at home still answer Space.
+## they show no bubble).
 func _is_wild_pokemon(body: Node) -> bool:
 	if not (body is OverworldPokemon) or not body.is_in_group("pokemon"):
 		return false

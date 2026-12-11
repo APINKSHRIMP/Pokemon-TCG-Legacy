@@ -1,15 +1,11 @@
 class_name PokemonFollower
 extends OverworldPokemon
 
-## FOLLOWER template (2026-11-24) -- your befriended Pokémon, walking behind you.
 ## It walks the exact path the player walked (a breadcrumb trail), FOLLOW_DISTANCE
 ## behind, so it goes round corners and through doors the way you did and never needs
-## collision with the walls. Spawned on every map by MapManager.initialise() through
-## spawn_for(); the rules (foods, befriending, sending home) are FollowingPokemon.
+## collision with the walls.
 ##
-## Space while FACING it (turn round) asks whether to send it home. It never shows a
-## talk bubble and always loses to an NPC/opponent/wild Pokémon in range
-## (Player_Object_Script._update_active_candidate), so it cannot get in the way.
+## Space while FACING it (turn round) asks whether to send it home.
 
 const GROUP := "follower"
 
@@ -25,11 +21,7 @@ const SNAP_DISTANCE := 120.0
 const FACE_DOT := 0.6
 ## ...and how close it must be (world px).
 const TALK_DISTANCE := 40.0
-## The 4-frame cycle ALWAYS runs (user 2026-11-24: idle cycle while following, like a
-## Pokémon standing in the wild). Standing: IDLE_ANIM_SPEED (0.75 = 25% slower than a wild
-## Pokémon's idle). Walking: the PLAYER's own walk-cycle speed (_player_anim_speed), so the two
-## step in time -- faster with the Options walking speed, faster again running (Shift).
-## WALK_ANIM_SPEED multiplies that (1 = exactly the player's rate).
+## Standing: IDLE_ANIM_SPEED (0.75 = 25% slower than a wild Pokémon's idle).
 const WALK_ANIM_SPEED := 1.0
 const IDLE_ANIM_SPEED := 0.75
 ## FLYERS (any species whose templates include "flyer") hover just off the ground behind
@@ -52,7 +44,7 @@ var _hover_time: float = 0.0
 
 
 ## Puts the saved follower (GameState.get_follower()) on `map_root` behind `player`,
-## replacing any follower already there. Null when there is no follower or no art.
+## replacing any follower already there.
 static func spawn_for(map_root: Node, player: Node2D, at_global: Variant = null) -> PokemonFollower:
 	if map_root == null or player == null:
 		return null
@@ -169,9 +161,7 @@ func _physics_process(_delta: float) -> void:
 	_update_depth()
 
 
-## The player's walk animation rate right now. Both play 4-frame cycles at 6 fps x this
-## (SpriteSheetLoader / OverworldPokemon.ANIM_FPS), and the player script sets it to
-## run x Options walking speed every frame it moves.
+## The player's walk animation rate right now.
 func _player_anim_speed() -> float:
 	var anim = _player.get("animated_sprite")
 	if anim is AnimatedSprite2D:

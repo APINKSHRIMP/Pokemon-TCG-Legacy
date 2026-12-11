@@ -4,7 +4,7 @@ extends Control
 ################################################################# SET OF VARIABLES ###################################################################
 ######################################################################################################################################################
 
-# GLOBAL VARIABLES FOR FULL MATCH VARIABLES AND CHANGABLES. MOST ARE SELF EXPLANATORY BY NAME
+# GLOBAL VARIABLES FOR FULL MATCH VARIABLES AND CHANGABLES.
 
 # TESTING VARIABLES
 var amount_of_cards_to_draw = 7	# CAN CHANGE THE AMOUNT OF INITIAL HAND CARDS TO CHECK ARRAYS AND CARD FUNCTIONS
@@ -17,8 +17,7 @@ var amount_of_prize_cards = 6
 var game_is_over: bool = false
 
 # Helper: returns true if the game has ended or this node has been removed from
-# the scene tree (which happens after change_scene_to_file). Every async function
-# should call this after any await and return immediately if true.
+# the scene tree (which happens after change_scene_to_file).
 
 # Fix 3: Consolidated boolean check for pokemon selection modes
 func is_pokemon_selection_mode_active() -> bool:
@@ -27,10 +26,9 @@ func is_pokemon_selection_mode_active() -> bool:
 		or knockout_bench_selection_active or damage_swap_mode_active
 		or rain_dance_mode_active or energy_trans_mode_active
 		or trainer_bench_token_discard_active
-		or pokemon_preview_active  # ISSUE #83: single-card preview lays the focus Pokémon out like the retreat active
+		or pokemon_preview_active
 		# MULTI-SELECT: in-play Pokémon in a multi-pick pool (bench targets...) keep their HP/energy, as
-		# they did in the old one-at-a-time trainer_pokemon_selection_active picks. Hand/deck/discard
-		# cards are unaffected (only cards whose location is bench/active get the Pokémon slot).
+		# they did in the old one-at-a-time trainer_pokemon_selection_active picks.
 		or trainer_discard_selection_active)
 
 
@@ -47,7 +45,7 @@ func _should_bail() -> bool:
 	return game_is_over or not is_inside_tree() or trainer_undo_requested
 
 
-# ── TRAINER UNDO (2026-11-10) ────────────────────────────────────────────────────
+# ── TRAINER UNDO ────────────────────────────────────────────────────
 # A Trainer the player played by mistake can be taken back while it has done NOTHING and shown
 # NOTHING hidden. This game is PvE only: the CPU never reads what was declared, so taking a card
 # back costs it nothing.
@@ -59,9 +57,8 @@ func _should_bail() -> bool:
 #   3. A picker showing hidden cards (deck, prizes, the opponent's hand) has no Cancel at all - once
 #      the deck is seen the card is used. Card_Ops._undo_cancel_state() applies 2 and 3.
 var trainer_undo_open: bool = false        # the Trainer being resolved can still be taken back
-## ISSUE #607: touch screens get an Undo button beside "You played X!" (right-click / Esc / B everywhere else).
-const TOUCH_UNDO_SIZE := Vector2(150.0, 60.0)   # TWEAKABLE
-const TOUCH_UNDO_GAP := 12.0                     # TWEAKABLE: px above the message box
+const TOUCH_UNDO_SIZE := Vector2(150.0, 60.0)
+const TOUCH_UNDO_GAP := 12.0
 var _touch_undo_btn: Button = null
 var trainer_undo_requested: bool = false   # its first public picker was cancelled
 var msg_cancel_window: bool = false        # the open message accepts cancel (the "You played" one)
@@ -69,8 +66,6 @@ var msg_cancelled: bool = false
 var last_prompt_cancelled: bool = false    # the last trainer picker closed by Cancel, not by confirm
 var irrevocable_steps: int = 0             # coins flipped this match (the "You played" window reads it)
 
-## Something happened (a message, a coin, a draw, a card moving, a hidden picker): the Trainer
-## being resolved can no longer be taken back.
 func _sync_touch_undo() -> void:
 	var want: bool = msgbox_container != null and msgbox_container.visible and msg_cancel_window and UIKit.touch_ui()
 	if not want:
@@ -93,25 +88,21 @@ func _sync_touch_undo() -> void:
 func trainer_undo_commit(why: String) -> void:
 	if trainer_undo_open:
 		trainer_undo_open = false
-		print("TRAINER UNDO: closed (", why, ")")
 
 # There are different rulesets for burn and confusion depending on what generation/set is being played.
-# Additionally I personally felt base set confusion retreat rule is horrendous, so I have created a personal rule that doesn't give free retreat but doesn't force discard then coin flip
-# ISSUE #35: both are chosen by the player in Options; _ready() copies the saved choice out of
-# GameState. The values below are only the fallback if a match somehow runs before GameState loads.
 var burn_rules: String = "base_set_burn_rules" # "base_set_burn_rules" or "modern_era_burn_rules"
 var confusion_rules: String = "base_set_confusion_rules" # "base_set_confusion_rules" or "fairer_confusion_rules" or "modern_era_confusion_rules"
 
 # Customisable in game textures
 # Load coin textures
-var tex_heads = load("res://Image_Assets/Coins/Pikachu Silver.png")   # AUTOTEST find: was "Pikachu Gold 1.png", which no longer exists (the starter coin is Pikachu Silver)
+var tex_heads = load("res://Image_Assets/Coins/Pikachu Silver.png")
 var tex_opp_heads = null   # loaded after opponent_data is available; falls back to tex_heads
 var tex_tails = load("res://Image_Assets/Coins/Back Basic.png")
 
 # Game Variables
 var turn_number: int = 0
 var opponent_data = {}
-var coin_future: Array = []   # OLD ISSUE 375 CPU foresight: pre-rolled coin results, consumed in order by flip_coin()
+var coin_future: Array = []
 const CpuWeights = preload("res://Scripts/Main_Match_Gameplay_Scripts/CPU_Weights.gd")
 
 # PLAYER VARIABLES
@@ -142,9 +133,8 @@ var card_selection_mode_enabled = false
 var selected_card_for_action = null
 var prize_card_selection_active: bool = false
 
-## ISSUE #159: while true, show_enlarged_array_selection_mode draws the pool FACE
-## DOWN whatever array it was handed. Set it, run the prompt, clear it — see
-## Attack_Effects._pick_blind_from_hand, which is the only user.
+## Set it, run the prompt, clear it — see Attack_Effects._pick_blind_from_hand,
+## which is the only user.
 var force_face_down_selection: bool = false
 var force_face_down_sleeve: String = ""
 var knockout_bench_selection_active: bool = false
@@ -154,11 +144,9 @@ var bench_setup_phase_active = false
 
 var player_energy_played_this_turn: bool = false
 var opponent_energy_played_this_turn: bool = false
-# AUDIT 2026-11-18 #48: the Pokémon this turn's normal (from-hand, rules) Energy attachment went to - Harvest Bounty.
 var player_energy_attached_to: card_object = null
 var opponent_energy_attached_to: card_object = null
-# MATCH EFFECT: extra_energy_per_turn — attach counters. The bools above keep meaning
-# "limit reached" so all existing readers work unchanged; these track how many so far.
+# MATCH EFFECT: extra_energy_per_turn — attach counters.
 var player_energy_attach_count: int = 0
 var opponent_energy_attach_count: int = 0
 
@@ -171,33 +159,26 @@ var evolution_mode_active: bool = false
 var opponents_turn_active: bool = false
 
 var retreat_mode_active: bool = false
-# ISSUE #47 (retest): during the player retreat energy-selection screen, raise the small energy
-# cards this many pixels so their vertical centre lines up with the enlarged Active card's centre,
-# instead of their bottoms sitting on the Active's HP-label line. TWEAKABLE.
 const RETREAT_ENERGY_RAISE_PX: float = 120.0
 var retreat_bench_selection_active: bool = false
 var retreat_energies_selected: Array = []
 var retreat_cost_remaining: int = 0
-## ISSUE #266: true while a disabled-row explanation is on screen, so a burst of
-## clicks on a dead Retreat row cannot stack up a queue of identical message boxes.
 var _disabled_reason_showing: bool = false
-## ISSUE #315: double-click to confirm. The last card clicked and when (msec).
-const DOUBLE_CLICK_MS := 400   # TWEAKABLE: max gap between the two clicks of a double-click
+## The last card clicked and when (msec).
+const DOUBLE_CLICK_MS := 400
 var _last_click_card: card_object = null
 var _last_click_msec: int = -100000
 var player_retreat_disabled: bool = false:
 	set(x):
 		player_retreat_disabled = x
-		if x: note_side_cause("player_retreat_disabled")   # ISSUE #590
+		if x: note_side_cause("player_retreat_disabled")
 var opponent_retreat_disabled: bool = false:
 	set(x):
 		opponent_retreat_disabled = x
-		if x: note_side_cause("opponent_retreat_disabled")   # ISSUE #590
+		if x: note_side_cause("opponent_retreat_disabled")
 
-# ISSUE #83: bench viewing / single-card preview. `bench_view_active` = the enlarged all-bench VIEW is
-# up (view-only, no action button); clicking a card there opens the single-card preview.
-# `pokemon_preview_active` = the single-card preview is up (that Pokémon + its attached energies/tools
-# laid out to the left, HP underneath, only a centred Close button). Both are view-only.
+# `bench_view_active` = the enlarged all-bench VIEW is up (view-only, no action button); clicking a
+# card there opens the single-card preview.
 var bench_view_active: bool = false
 var pokemon_preview_active: bool = false
 var pokemon_preview_target: card_object = null
@@ -220,21 +201,17 @@ var player_ex8_bay_dance_pending: bool = false
 var opponent_ex8_bay_dance_pending: bool = false
 var player_ex8_bay_dance_active: bool = false
 var opponent_ex8_bay_dance_active: bool = false
-# AUDIT 2026-11-18 #115: side (is_opponent) -> the Pelipper that used Bay Dance (pending = set this turn, live = next turn).
 var ex8_bay_dance_src_pending: Dictionary = {}
 var ex8_bay_dance_src: Dictionary = {}
-# EX3/EX9 Dragon Dance: side-wide "your Active Pokemon do +N damage next turn" buff. Stores the bonus
-# amount (0 = inactive); pending set the turn Dragon Dance is used, promoted to active next turn.
+# EX3/EX9 Dragon Dance: side-wide "your Active Pokemon do +N damage next turn" buff.
 var player_dragon_dance_pending: int = 0
 var opponent_dragon_dance_pending: int = 0
 var player_dragon_dance_active: int = 0
 var opponent_dragon_dance_active: int = 0
-# AUDIT 2026-11-18 #78: "if any of your CURRENT Active Pokémon" - the Pokémon the buff belongs to (Dragon Dance / Crystal Laser).
 var player_dragon_dance_pending_src: card_object = null
 var opponent_dragon_dance_pending_src: card_object = null
 var player_dragon_dance_src: card_object = null
 var opponent_dragon_dance_src: card_object = null
-# AUDIT 2026-11-18 #140: Crystal Laser's +40 is only "to the Defending Pokémon" it was used on (null = any, Dragon Dance).
 var player_dragon_dance_pending_target: card_object = null
 var opponent_dragon_dance_pending_target: card_object = null
 var player_dragon_dance_target: card_object = null
@@ -243,11 +220,10 @@ var opponent_dragon_dance_target: card_object = null
 # Mirror Move: stores the last attack result so Pidgeotto can copy it
 var last_attack_on_player: Dictionary = {}   # {"damage": int, "attack": Dictionary, "attacker_types": Array}
 var last_attack_on_opponent: Dictionary = {} # same structure
-# OLD ISSUE 298: Mirror Move's source of truth. Opened by attack_effects.begin_attack() for EVERY attack
-# with the Pokemon it was aimed at, and filled with the FINAL damage that actually landed on it
-# (attack_effects.note_attack_damage). last_attack_on_* above is still written by many per-set attacks
-# with their base damage and an empty attack dict, so it can't answer "what did the last attack do
-# to THIS Pokemon".
+# Opened by attack_effects.begin_attack() for EVERY attack with the Pokemon it was aimed at, and filled
+# with the FINAL damage that actually landed on it (attack_effects.note_attack_damage). last_attack_on_*
+# above is still written by many per-set attacks with their base damage and an empty attack dict, so it
+# can't answer "what did the last attack do to THIS Pokemon".
 var mirror_record_on_player: Dictionary = {}
 var mirror_record_on_opponent: Dictionary = {}
 
@@ -264,8 +240,6 @@ var forced_switch_selection_active: bool = false
 # Track whether an attack was made this turn (for mirror move clearing)
 var player_attacked_this_turn: bool = false
 var opponent_attacked_this_turn: bool = false
-# AUDIT 2026-11-19: "did this side attack in the turn that just ended" - kept for gym1_end_of_turn_cleanup (Memory Berry / Crystal Shard
-# discard), because inbetween_turn_checks clears the two flags above before that cleanup runs.
 var player_attacked_turn_just_ended: bool = false
 var opponent_attacked_turn_just_ended: bool = false
 
@@ -274,11 +248,9 @@ var trainer_card_mode_active: bool = false
 var trainer_discard_selection_active: bool = false
 var trainer_discard_cards_needed: int = 0
 # MULTI-SELECT: the fewest cards the confirm button accepts. -1 = "exactly trainer_discard_cards_needed"
-# (the original behaviour). 0 = "up to N" (confirm with none picked reads SKIP). Set via
-# Card_Ops.prompt_select_cards and reset by _reset_multi_select_rules() whenever the mode closes.
+# (the original behaviour). 0 = "up to N" (confirm with none picked reads SKIP).
 var trainer_discard_cards_min: int = -1
 # MULTI-SELECT: optional per-click rule — fn(candidate: card_object, selected_so_far: Array) -> bool.
-# A click it rejects is ignored ("different types only", "one of each kind"...).
 var trainer_discard_validator: Callable = Callable()
 # MULTI-SELECT: the caller's hint ("Choose up to 3 benched Pokémon") and its confirm word for a
 # single pick ("TAKE", "ATTACH"), kept so refresh_multi_select_labels can add the running count.
@@ -288,9 +260,6 @@ var trainer_discard_selected: Array = []
 var trainer_deck_search_active: bool = false
 var trainer_pokemon_selection_active: bool = false
 # True only while a genuine Yes/No question is on screen (Trainer_Effects.gym1_prompt_yes_no).
-# Set by that helper and read by _input(), which is what lets Space/Enter answer YES and
-# Escape answer NO. Kept separate from the selection flags above because those modes are
-# card pickers, not questions — binding the keys to them would confirm partial selections.
 var yes_no_prompt_active: bool = false
 var trainer_energy_selection_active: bool = false
 var trainer_reorder_active: bool = false
@@ -300,7 +269,7 @@ var trainer_bench_token_discard_active: bool = false
 var pokedex_cards: Array = []
 var pokedex_reorder_result: Array = []
 
-# Stadium zone — only one stadium can be in play at a time. New stadium discards old to its owner's pile.
+# Stadium zone — only one stadium can be in play at a time.
 var current_stadium_card: card_object = null
 var current_stadium_owner_is_opponent: bool = false  # tracks which side OWNS the stadium (for discard pile destination only)
 
@@ -318,7 +287,6 @@ var opponent_ancient_ruins_used_this_turn: bool = false
 var player_mystery_zone_used_this_turn: bool = false        # ecard3-137 Mystery Zone
 var opponent_mystery_zone_used_this_turn: bool = false
 var player_underground_lake_used_this_turn: bool = false    # ecard3-141 Underground Lake
-## ISSUE #577/#579/#580: Holon Ruins / Power Tree / Strange Cave once-per-turn use (only one Stadium is in play, so one flag a side).
 var player_turn_stadium_used_this_turn: bool = false
 var opponent_turn_stadium_used_this_turn: bool = false
 var opponent_underground_lake_used_this_turn: bool = false
@@ -330,12 +298,11 @@ var player_saffron_used_this_turn: bool = false           # gym2-113 Saffron Cit
 var opponent_saffron_used_this_turn: bool = false
 var player_healing_field_used_this_turn: bool = false     # neo3-61 Healing Field
 var opponent_healing_field_used_this_turn: bool = false
-# AUDIT 2026-11-17: neo4 Radio Tower / Energy Stadium / Lucky Stadium are "once during each player's turn" too.
 var player_neo4_stadium_used_this_turn: bool = false
 var opponent_neo4_stadium_used_this_turn: bool = false
 
-## ISSUE #579/#580: "once during each player's turn" belongs to the Stadium CARD in play. A new Stadium (one that
-## replaces another) starts unused for both players, even if the one it replaced was used this turn.
+## A new Stadium (one that replaces another) starts unused for both players, even if the one it replaced was used
+## this turn.
 const STADIUM_TURN_FLAGS := ["celadon", "apricorn_forest", "undersea_ruins", "power_plant", "ancient_ruins",
 	"mystery_zone", "underground_lake", "turn_stadium", "fuchsia", "lucky_stadium", "saffron", "healing_field",
 	"neo4_stadium"]
@@ -344,13 +311,12 @@ func reset_stadium_turn_flags() -> void:
 	for f in STADIUM_TURN_FLAGS:
 		set("player_" + f + "_used_this_turn", false)
 		set("opponent_" + f + "_used_this_turn", false)
-	print("ISSUE #579 / ISSUE #580 FIX ACTIVE: new Stadium - its once-a-turn effect is unused")
 
-# Stadium one-shot attack modifiers — gym1-120 Vermilion City Gym (Lt. Surge attacker coin flip)
+# Stadium one-shot attack modifiers — gym1-120 Vermilion City Gym (Lt.
 var vermilion_lt_surge_bonus_damage: int = 0          # +10 added by calculate_final_damage when set, cleared after read
 var vermilion_lt_surge_self_damage_pending: int = 0   # 10 applied to attacker after damage resolves
 var vermilion_lt_surge_attacker_is_opponent: bool = false  # which side the pending self-damage belongs to
-var vermilion_lt_surge_attacker: card_object = null   # AUDIT 2026-11-18 #24: the Lt. Surge Pokémon the flip belongs to
+var vermilion_lt_surge_attacker: card_object = null
 
 # POKEMON POWER VARIABLES
 var power_menu_active: bool = false
@@ -365,19 +331,18 @@ var special_energy_effects: Node
 var goop_gas_active: bool = false:
 	set(x):
 		goop_gas_active = x
-		if x: note_side_cause("goop_gas_active")   # ISSUE #590
-# OLD ISSUE 338: Shield Beam (Jirachi ex ex14-94) — that side can't use Poke-Powers during its next turn.
+		if x: note_side_cause("goop_gas_active")
 var shield_beam_lock_player: bool = false:
 	set(x):
 		shield_beam_lock_player = x
-		if x: note_side_cause("shield_beam_lock_player")   # ISSUE #590
+		if x: note_side_cause("shield_beam_lock_player")
 var shield_beam_lock_opp: bool = false:
 	set(x):
 		shield_beam_lock_opp = x
-		if x: note_side_cause("shield_beam_lock_opp")   # ISSUE #590
+		if x: note_side_cause("shield_beam_lock_opp")
 var goop_gas_owner_is_opponent: bool = false
-var goop_gas_expire_turn: int = -1   # OLD ISSUE 317: Sputter lasts "until the end of YOUR next turn" (turn number it ends on)
-var player_prizes_face_up: bool = false   # OLD ISSUE 375: Here Comes Team Rocket! — read by prize_is_face_up()
+var goop_gas_expire_turn: int = -1
+var player_prizes_face_up: bool = false
 var opponent_prizes_face_up: bool = false
 
 # GYM1 (GYM HEROES) trainer match-state
@@ -405,19 +370,15 @@ var opponent_transparent_walls_active: bool = false
 
 # PRELOADED RESOURCES
 #
-# The four button Themes are GETTERS, not stored resources. Button faces are
-# baked per theme, so a stored Theme would keep painting the old theme's colours
-# after the player switches. load() hits Godot's resource cache, so re-reading
-# it per use costs nothing.
+# The four button Themes are GETTERS, not stored resources.
 var theme_disabled : Theme:
 	get: return UIKit.button_theme("secondary")
 var theme_green : Theme:
 	get: return UIKit.button_theme("primary")
 var theme_blue : Theme:
-	get: return UIKit.button_theme("neutral")   # ISSUE #292: was the translucent secondary
+	get: return UIKit.button_theme("neutral")
 var theme_red : Theme:
 	get: return UIKit.button_theme("danger")
-## ISSUE #292: Cancel / No / Back - the softened red, not the destructive one.
 var theme_negative : Theme:
 	get: return UIKit.button_theme("negative")
 var card_display_script = preload("res://Scripts/Global_Scripts/Card_Image_Loader_Script.gd")
@@ -428,11 +389,10 @@ var opponent_sleeve_small: String = ""
 var player_sleeve_border_color: Color = Color(0.15, 0.15, 0.15, 1.0)
 var opponent_sleeve_border_color: Color = Color(0.15, 0.15, 0.15, 1.0)
 
-# The ESC forfeit confirmation popup, or null when it isn't up. See _show_forfeit_dialog().
+# The ESC forfeit confirmation popup, or null when it isn't up.
 var forfeit_dialog: CanvasLayer = null
 
-# The ESC pause menu (Options / Forfeit / Close), or null when it isn't up. Stays
-# alive but hidden while the options overlay is on top of it. See _show_pause_menu().
+# The ESC pause menu (Options / Forfeit / Close), or null when it isn't up.
 var pause_menu: CanvasLayer = null
 # The Options screen, opened from the pause menu as an overlay over the board.
 var options_overlay: CanvasLayer = null
@@ -441,16 +401,12 @@ var options_overlay: CanvasLayer = null
 # The same hold-to-preview the deck builder, coin case, sleeve and costume screens use,
 # brought onto the match board: hold the key and slide the mouse and the enlarged image
 # follows from card to card, so a whole row can be read one after another without ever
-# letting go. Works on anything face up - your hand, either Active, either bench, the
-# energies and tools attached to them, the top of a discard pile, and the cards laid out
-# by a selection screen. Face-down cards (the opponent's hand, both sets of prize cards)
-# are refused, and stay refused until some effect turns one face up.
+# letting go.
 var zoom_overlay: CanvasLayer = null
 var is_zoomed: bool = false
 var zoom_held: bool = false                    # the key is down, so the preview tracks the mouse
 var zoomed_card_node: CardDisplay = null       # the card currently on show, so _process only redraws on a change
-# The panel that draws the enlarged card AND every box of its data. Kept so a hover change can
-# re-point the live panel instead of rebuilding the overlay. See Scripts/Global_Scripts/Card_Detail_Panel.gd.
+# The panel that draws the enlarged card AND every box of its data.
 var detail_panel: CardDetailPanel = null
 
 #signals
@@ -465,13 +421,9 @@ signal forced_switch_chosen
 # Trainer card signals
 signal trainer_discard_selection_done
 signal trainer_target_selected
-signal trainer_deck_search_done
 signal trainer_reorder_done
-signal power_action_done
 
 # CACHED NODE PATHS - These are assigned once when the node enters the scene tree via @onready.
-# In GDScript, @onready runs the assignment at the same time as _ready(), meaning the scene tree
-# is fully built. This avoids repeated get_node() calls every time we reference these paths with $.
 @onready var action_button = $BUTTONS/SELECTION_BUTTONS/card_action_button
 @onready var cancel_button = $cancel_selection_mode_view_button
 var action_button_default_offset_left: float = 0.0
@@ -505,30 +457,24 @@ var action_button_positions_stored: bool = false
 @onready var attack_buttons_container = $BUTTONS/main_screen_attack_buttons_container
 @onready var main_buttons_container = $BUTTONS/main_screen_buttons_container
 @onready var msgbox_container = $messagebox_container
-# ISSUE #123: retired. Both are hidden for good by _ensure_match_msgbox() -- kept only so the
-# scene's node paths stay valid. The box itself is now a DynamicMessageBox, see show_message().
+# Both are hidden for good by _ensure_match_msgbox() -- kept only so the scene's node paths stay
+# valid.
 @onready var msgbox_texture = $messagebox_container/messagebox_texture
 @onready var msgbox_label = $messagebox_container/messagebox_text_label
 
-# ISSUE #123: the in-match message box, built in code like every other box in the game.
 var _match_msgbox: DynamicMessageBox = null
-# Same panel height as an overworld sign/interactable box. The font is the match's own 40pt
-# ceiling rather than the overworld's 28 -- set_body_text() steps it down if a long line needs it.
+# Same panel height as an overworld sign/interactable box.
 const MATCH_MSGBOX_HEIGHT: float = 138.0
 const MATCH_MSGBOX_FONT_SIZE: int = 34
-## ISSUE #325: the in-match box never has Yes/No under it, so it sits centred INSIDE the
-## footer bar (BOARD_BOT_H) -- equal space above and below -- instead of the overworld's
-## spot, which leaves room for buttons. And a touch more solid than the overworld box
-## (94%) so the board under it does not show through the text.
+## And a touch more solid than the overworld box (94%) so the board under it does not
+## show through the text.
 const MATCH_MSGBOX_FILL_ALPHA: float = 1.0
 ## The MessageBoxTheme key the in-match box and the match log both use.
 const MATCH_MSGBOX_THEME: String = "match"
 
 # ── MATCH LOG (Caps Lock) ────────────────────────────────────────────────────
-# Every message shown this match, oldest first, as
-# { "text": String, "turn": int, "opp": bool }. Appended by show_message(), which
-# is the single funnel all ~3,000 in-match messages pass through, so nothing else
-# had to change to capture them.
+# Every message shown this match, oldest first, as { "text": String, "turn": int,
+# "opp": bool }.
 #
 # BEST-OF-3: this is an instance var and every round loads a fresh copy of the
 # match scene through SceneCache.change_scene_to_packed(), so the log empties
@@ -536,10 +482,9 @@ const MATCH_MSGBOX_THEME: String = "match"
 var _match_log: Array = []
 var _match_log_panel: MatchLogPanel = null
 var _match_log_layer: CanvasLayer = null
-var _match_log_close_x: Button = null   # 2026-12-09: the log's on-screen way out (touch)
+var _match_log_close_x: Button = null
 var match_log_open: bool = false
-# Oldest entries are dropped past this. A long match with a lot of Powers can run
-# to several hundred messages and the panel rebuilds the whole list on open.
+# Oldest entries are dropped past this.
 const MATCH_LOG_MAX_ENTRIES: int = 250
 # Above the forfeit dialog (100), below the card preview (150).
 const MATCH_LOG_LAYER: int = 120
@@ -563,9 +508,8 @@ var _turn_chip : Control = null
 var _turn_divider_label : Label = null
 var _duel_divider_x : float = 0.0
 
-## ISSUE #213: the board furniture _set_board_furniture_visible() toggles.
 ## The two stadium slots in the centre column: [opponent's (above the turn label), yours
-## (below it)]. One stadium card node moves between them - see place_stadium_card().
+## (below it)].
 var _stadium_slots : Array = []
 var _stadium_captions : Array = []
 var _turn_divider_rules : Array = []
@@ -578,23 +522,18 @@ var _end_turn_btn : Button = null
 
 # ── Mouse drag play + keyboard / pad cursor ──────────────────────────────────
 # Hand_Drag.gd: click / double-click / drag a card straight off the bottom-bar hand.
-# Board_Nav.gd: the arrow-key / D-pad cursor over the whole board. Both made in _ready().
 var hand_drag: Node = null
 var board_nav: Node = null
 ## Hand_Drag: a dropped card's flight starts where it was dropped, not from its hand
 ## slot. {"card": card_object, "rect": {"position", "size"}} while a drop resolves.
 var play_from_rect_override: Dictionary = {}
 ## CARD SHADOWS: the shadow lift the NEXT flight starts from (a dropped drag card is
-## still "held up"). Consumed by animate_card_a_to_b; -1 = none.
+## still "held up").
 var flight_start_lift: float = -1.0
-## MATCH FLAIR (2026-11-30): how the NEXT animate_card_a_to_b lands - "" (the plain way, or the
-## automatic "hover" for a card played from a hand without a mouse drag), "slam" (Evolution) or
-## "tuck" (onto a benched Pokemon; flight_tuck = {"target": Pokemon, "card": the attached card}).
-## Consumed by that call. See Match_Flair.gd.
+## Consumed by that call.
 var flight_land_style: String = ""
 var flight_tuck: Dictionary = {}
-## ISSUE #537: one-shot, consumed by the next animate_card_a_to_b - the deck icon to split open (a search pulls a card
-## out of the middle) and the sleeve a revealed card shows before it turns over. Set via Card_Ops.mark_pile_pull().
+## Set via Card_Ops.mark_pile_pull().
 var flight_deck_split: Control = null
 var flight_reveal_back: Texture2D = null
 var match_flair: Node = null
@@ -603,12 +542,8 @@ var match_flair: Node = null
 var _retreat_preset_target: card_object = null
 ## Hand_Drag: a Basic dropped on bench slot N is benched at position N (-1 = the end).
 var bench_drop_index: int = -1
-## ISSUE #421: a Trainer dragged onto one of the player's Pokemon - the first "choose one of your
-## Pokemon" prompt the card asks (Card_Ops.prompt_select_card) takes it without showing the screen.
 ## Used once, then cleared; a prompt that can't take it shows the normal screen.
 var trainer_drop_target: card_object = null
-## ISSUE #240: the two attachment-row captions per side, so #212 can hide them
-## with the rest of the board furniture.
 var _attach_captions: Array = []
 ## Every caption the layout builds, by a fixed key, so a re-layout after a window
 ## resize moves the existing label instead of adding a second one.
@@ -618,7 +553,6 @@ var _board_captions: Dictionary = {}
 # _apply_board_labels() adds all show only while it is on.
 var _board_labels_on: bool = false
 var _board_labels_built: bool = false
-## ISSUE #215 / #235: true while a single card is being shown full-screen.
 var _card_showcase_active: bool = false
 
 # The prize count each side started the match with — see display_prize_cards().
@@ -660,12 +594,12 @@ var cpu_ai: Node
 var powers_and_bodies: Node
 var card_ops: Node
 var match_effects: Node
-var card_fx: Node   # ISSUE #345/#474/#486: Card_FX.gd -- status / gesture / Knock Out animations
-var _vfx_prewarm_backlog: Array = []   # ISSUE #388: deck uids loaded before attack_vfx existed
+var card_fx: Node
+var _vfx_prewarm_backlog: Array = []
 var attack_vfx: Node   # Attack_VFX.gd -- the Mystery Dungeon move effect every attack plays
 var _vfx_debugger: CanvasLayer = null   # DEL in a debug build: Attack_VFX_Debugger.gd
 # Tutorial_Director.gd: Olly's tutorial matches and the Options "tutorial for next
-# match". Always present; every call is a no-op when no tutorial is running.
+# match".
 var tutorial: Node
 
 # Fix 1: Set metadata cache — keyed by set prefix string, value is parsed Array from JSON
@@ -701,7 +635,6 @@ func show_enlarged_array_selection_mode(card_array: Array) -> void:
 	
 	# Prevent showing empty arrays
 	if card_array.size() == 0:
-		print("Cannot show enlarged array: array is empty")
 		return
 	
 	# Hide attack buttons if they are currently showing
@@ -713,7 +646,7 @@ func show_enlarged_array_selection_mode(card_array: Array) -> void:
 	var amount_of_cards_to_show = card_array.size()
 	
 	# Hide all main screen elements
-	_set_board_furniture_visible(false)   # ISSUE #213
+	_set_board_furniture_visible(false)
 	player_hand_container.visible = false
 	opponent_hand_container.visible = false
 	player_active_container.visible = false
@@ -772,14 +705,9 @@ func show_enlarged_array_selection_mode(card_array: Array) -> void:
 	
 	if trainer_pokemon_selection_active or trainer_deck_search_active or trainer_discard_selection_active or trainer_reorder_active:
 		action_button.visible = true
-	# OLD ISSUE 375: Lure / ex Pokémon Reversal show the opponent's Bench as a PICKER, but the opponent's Bench is on
-	# the view-only list above — so the action button was hidden and, with no Cancel either, the player could only
-	# look at the cards forever (autotester soft-lock).
 	if forced_switch_selection_active:
 		action_button.visible = true
 
-	# ISSUE #83: bench viewing and the single-card preview are view-only — never show an action button
-	# (this removes the legacy "PLACE ON BENCH" that used to appear when viewing the player's bench).
 	# A picker opening over a view takes over: the view flags go, and its Select button stays.
 	_drop_view_if_picking()
 	if bench_view_active or pokemon_preview_active:
@@ -792,18 +720,12 @@ func show_enlarged_array_selection_mode(card_array: Array) -> void:
 		action_button_paired_offset_right = action_button.offset_right - 210.0
 		action_button_positions_stored = true
 
-	# ISSUE #302: one layout rule for the bottom bar, whoever set the buttons up.
 	queue_bottom_buttons_layout()
 
 	update_selection_mode_labels(card_array, match_just_started_basic_pokemon_required)
 	
-	# ISSUE #159: force_face_down_selection lets an effect show a pool the player
-	# must pick from WITHOUT SEEING IT — "choose 1 card from your opponent's hand
-	# without looking". The usual test is identity-based (`card_array ==
-	# opponent_hand`), which a shuffled copy of that hand can never satisfy.
-	# OLD ISSUE 372: identity (is_same), not ==. Array == compares CONTENTS, so a face-up COPY of the opponent's hand or of
-	# the Prizes (every "look at your opponent's hand" screen) was drawn face down as well.
-	# OLD ISSUE 375: Here Comes Team Rocket! — that side's Prizes are face up for the rest of the game.
+	# The usual test is identity-based (`card_array == opponent_hand`), which a shuffled copy of that hand can never
+	# satisfy.
 	var should_hide = force_face_down_selection or (hide_hidden_cards and (is_same(card_array, opponent_hand) \
 		or (is_same(card_array, player_prize_cards) and not player_prizes_face_up) \
 		or (is_same(card_array, opponent_prize_cards) and not opponent_prizes_face_up)))
@@ -814,12 +736,8 @@ func show_enlarged_array_selection_mode(card_array: Array) -> void:
 		else:
 			selection_sleeve = opponent_sleeve_small if (is_same(card_array, opponent_hand) or is_same(card_array, opponent_prize_cards)) else player_sleeve_small
 
-	# --- UNIFIED SIZING SYSTEM ---
-	# The white zone is the usable display area between the hint label bottom and the action buttons.
-	# Screen height = 816. Hint label bottom ≈ 165. Button top ≈ 771. Padding = 20px each side.
-	# This gives a usable content height of ~586px and a center at y ≈ 468.
-	# On a taller screen the zone's bottom drops by the extra height, so a row of big
-	# cards has more room before it is shrunk to fit.
+	# --- UNIFIED SIZING SYSTEM --- The white zone is the usable display area between the hint label
+	# bottom and the action buttons.
 	const WHITE_ZONE_TOP: float = 165.0
 	var WHITE_ZONE_BOTTOM: float = 771.0 + UIKit.screen_extra().y
 	var WHITE_ZONE_CENTER_Y: float = (WHITE_ZONE_TOP + WHITE_ZONE_BOTTOM) / 2.0  # ≈ 468 at 1080
@@ -848,8 +766,7 @@ func show_enlarged_array_selection_mode(card_array: Array) -> void:
 				if (loc == "bench" or loc == "active") and card_obj.metadata.has("hp"):
 					max_energies = max(max_energies, card_obj.attached_energies.size())
 		
-		# The "scale level" key for card_scales. Larger key = smaller card.
-		# For a single card, go one size smaller (key+1) so it doesn't dominate the screen.
+		# The "scale level" key for card_scales.
 		var scale_key = float(amount_of_cards_to_show)
 		if amount_of_cards_to_show == 1:
 			scale_key = 2.0  # one step smaller than scale[1]
@@ -858,22 +775,18 @@ func show_enlarged_array_selection_mode(card_array: Array) -> void:
 		var base_card_size: Vector2 = card_scales.get(scale_key, card_scales[7])
 		
 		# Compute the energy strip height using the same formula as the slot builder.
-		# This tells us how many pixels of energy stack sit above the card.
 		var energy_strip_px: float = 0.0
 		if max_energies > 0:
 			var fraction = 0.12 - (max_energies - 1) * 0.01
 			energy_strip_px = max(10.0, base_card_size.y * fraction) * max_energies
 		
-		# Estimated HP label height in pixels. Font size 33 ≈ 40px rendered height.
+		# Estimated HP label height in pixels.
 		var hp_label_px: float = 40.0 if is_pokemon_mode else 0.0
 		
 		# Total slot height = energy stack + card height + HP label.
 		var total_slot_height = energy_strip_px + base_card_size.y + hp_label_px
 		
 		# If the total height exceeds the usable zone, scale the card down proportionally.
-		# The active pokemon is 1.05x (was 1.2x, now halved the extra: 1.0 + (0.2/2) = 1.1, then
-		# request #1 says halve that again: 1.0 + 0.1/2 = 1.05).
-		# We account for this by using the active card's height (1.05x) in the ceiling calculation.
 		var active_scale_factor = 1.05
 		var max_card_h = base_card_size.y
 		if is_pokemon_mode and amount_of_cards_to_show > 1:
@@ -903,24 +816,9 @@ func show_enlarged_array_selection_mode(card_array: Array) -> void:
 		var final_total_h = final_energy_px + final_card_h + final_hp_px
 		
 		# The HBoxContainer has alignment=END, meaning its children are bottom-aligned
-		# within the container rect. With center anchor (anchor_y = 408 on a 816px screen)
-		# and grow_vertical=BOTH:
-		#   container top    = anchor_y - offset_top
-		#   container bottom = anchor_y + offset_bottom
-		#   content sits at the BOTTOM of this rect.
+		# within the container rect.
 		#
 		# So content bottom y = anchor_y + offset_bottom.
-		# We want the content to be vertically centred in the white zone.
-		# White zone center = WHITE_ZONE_CENTER_Y = 468.
-		# Content spans final_total_h pixels, so:
-		#   content bottom = WHITE_ZONE_CENTER_Y + final_total_h / 2
-		#   offset_bottom  = content_bottom - anchor_y
-		# The small_selection_container parent SELECTION_MODE is a 40x40 Control at (0,0).
-		# anchor_top = anchor_bottom = 0.5, so anchor screen y = 0 + 0.5*40 = 20.
-		# With alignment=END: content bottom = anchor_screen_y + offset_bottom = 20 + offset_bottom.
-		# To centre content in white zone (top=165, bottom=771, centre=468):
-		#   content_bottom = 468 + total_h/2  =>  offset_bottom = content_bottom - 20
-		# offset_top: make container top well above content top (negative = above anchor).
 		var anchor_screen_y: float = 20.0
 		var content_bottom = WHITE_ZONE_CENTER_Y + final_total_h / 2.0 + 100.0
 		var new_offset_bottom = content_bottom - anchor_screen_y
@@ -929,16 +827,10 @@ func show_enlarged_array_selection_mode(card_array: Array) -> void:
 		small_selection_container.offset_top = new_offset_top
 		small_selection_container.offset_bottom = new_offset_bottom
 		
-		# ISSUE #238: THE ROW HAD NO HORIZONTAL BOX TO LIVE IN.
 		#
 		# The scene parks small_selection_mode_container as a 40px-wide stub
 		# (offsets 920..960 off a centre anchor) and only the VERTICAL offsets were
-		# ever written. An HBoxContainer whose minimum width exceeds its rect then
-		# grows out of that stub, and where it grows to depends on which way the
-		# layout engine resolves the anchor that frame - which is why the row was
-		# usually centred but occasionally started AT the centre and ran off the
-		# right, and why it depended on the exact card count (six cards at
-		# card_scales[6] is the widest combination the small path ever builds).
+		# ever written.
 		#
 		# It gets a real full-screen box and a CENTRE alignment, so there is nothing
 		# left to resolve: the row is centred in 1920px whatever it contains.
@@ -958,7 +850,6 @@ func show_enlarged_array_selection_mode(card_array: Array) -> void:
 
 		display_hand_cards_array(card_array, small_selection_container, card_size, should_hide, 1300.0, 12, selection_sleeve)
 
-## ISSUE #302: THE BOTTOM BAR LAYS ITSELF OUT.
 ##
 ## The action button and the cancel button were positioned by hand at every
 ## call site that changed which of them was showing (show_enlarged_array_
@@ -974,7 +865,6 @@ func show_enlarged_array_selection_mode(card_array: Array) -> void:
 ##   - one button showing  -> it is centred on the screen;
 ##   - both showing        -> the GAP between them is centred (action on the
 ##                            left, cancel on the right).
-## TWEAKABLE: the gap between the two buttons.
 const BOTTOM_BUTTON_GAP := 26.0
 var _bottom_buttons_layout_queued := false
 
@@ -1005,15 +895,10 @@ func _layout_bottom_buttons() -> void:
 # ============================================================
 # SCREEN SWAP FADE — selection screen out, board in
 # ============================================================
-# Leaving a selection screen (the hand, a target pick...) used to snap: everything on
-# it vanished and the board appeared in the same frame. Now the selection screen's
-# cards, labels and buttons fade OUT while every board piece that was hidden fades IN,
-# over SCREEN_SWAP_FADE -- so a played card, flying from where it sat in the hand,
-# reads clearly against the change. Opening another selection screen mid-fade snaps
-# both halves to their end state first (_snap_screen_swap) so nothing is left half-see-
-# through. The played card itself is a separate ghost and is not touched.
+# Now the selection screen's cards, labels and buttons fade OUT while every board piece
+# that was hidden fades IN, over SCREEN_SWAP_FADE -- so a played card, flying from where
+# it sat in the hand, reads clearly against the change.
 
-## TWEAKABLE -- seconds, scaled by the match animation speed (0 = instant).
 const SCREEN_SWAP_FADE := 0.15
 var _swap_tweens: Array = []
 var _swap_nodes: Array = []
@@ -1047,9 +932,7 @@ func _board_screen_nodes() -> Array:
 
 
 ## Ends any swap fade at once: every node fully opaque, the outgoing ones HIDDEN (they
-## were only on screen to fade away). Anything that reads or saves visibility -- the coin
-## call saves and restores the header and buttons -- must snap first, or it captures a
-## fading-out node as "visible" and brings it back (the stuck "Build your bench" header).
+## were only on screen to fade away).
 func _snap_screen_swap() -> void:
 	for tw in _swap_tweens:
 		if tw != null and tw.is_valid():
@@ -1113,7 +996,6 @@ func hide_selection_mode_display_main() -> void:
 	# End card selection mode and clear any selected card to prevent errors
 	card_selection_mode_enabled = false
 	selected_card_for_action = null
-	# ISSUE #83: defensively clear the view-only preview/bench-view flags whenever the selection UI is torn down.
 	bench_view_active = false
 	pokemon_preview_active = false
 	pokemon_preview_target = null
@@ -1129,10 +1011,7 @@ func hide_selection_mode_display_main() -> void:
 	action_button.visible = false
 	
 	# Show the player and opponents hands
-	_set_board_furniture_visible(true)   # ISSUE #213
-	# ISSUE #218: coming OUT of a selection screen is a state change the action
-	# rows care about (is_pokemon_selection_mode_active is part of their gate), so
-	# they are rebuilt here as well as on every turn transition.
+	_set_board_furniture_visible(true)
 	_refresh_action_panels()
 	player_hand_container.visible = true
 	opponent_hand_container.visible = true
@@ -1185,7 +1064,6 @@ func hide_selection_mode_display_main() -> void:
 	action_button.disabled = true
 	action_button.theme = theme_disabled
 	
-	# Re-enable mouse input on previously hidden containers
 	player_active_container.mouse_filter = MOUSE_FILTER_PASS
 	opponent_active_container.mouse_filter = MOUSE_FILTER_PASS
 	player_bench_container.mouse_filter = MOUSE_FILTER_PASS
@@ -1200,23 +1078,17 @@ func hide_selection_mode_display_main() -> void:
 	if not swap_out.is_empty() and not swap_in.is_empty():
 		_start_screen_swap_fade(swap_out, swap_in)
 
-# Displays both the player and opponents hand cards. Shows players at the top of screen and opponents in top right smaller.
-## ISSUE #249: the normal gap between two cards in a hand or a selection row. The
-## overlap branch below may go BELOW this (cards tuck behind each other) but never
-## above it.
+# Displays both the player and opponents hand cards.
+## The overlap branch below may go BELOW this (cards tuck behind each other) but
+## never above it.
 const HAND_SEPARATION := 3
 
 func display_hand_cards_array(hand: Array, hand_container, card_size: Vector2, face_down: bool = false, max_hand_width: float = 1300.0, max_before_overlap: int = 12, sleeve_path: String = ""):
 	
 	# Clear existing cards from container to prevent stale entries when cards leave or enter the hand.
 	#
-	# ISSUE #171: remove_child BEFORE queue_free. queue_free only detaches the node
-	# at the END of the frame, so the old hand was still parented — and still
-	# counted in the HBoxContainer's minimum width — while the new cards were being
-	# added beside it. The row therefore grew to hold BOTH hands, shoving itself
-	# out of position, and snapped back the moment the old cards were finally
-	# freed. That is the "hand moves, cards appear, hand moves back" the player
-	# sees whenever the opponent plays Bill or any other draw card.
+	# The row therefore grew to hold BOTH hands, shoving itself out of position, and
+	# snapped back the moment the old cards were finally freed.
 	for child in hand_container.get_children():
 		hand_container.remove_child(child)
 		child.queue_free()
@@ -1225,23 +1097,16 @@ func display_hand_cards_array(hand: Array, hand_container, card_size: Vector2, f
 	# on a wider screen - so more cards sit side by side before they start to overlap.
 	if hand_container == player_hand_container or hand_container == opponent_hand_container:
 		var box_w: float = PLAYER_HAND_W if hand_container == player_hand_container else OPP_HAND_W
-		# 2026-12-04 (board overhaul): the box IS the cap - both hands are boxed in by the corners now, so the
-		# row overlaps as soon as it would outgrow its box (it used to take the larger of the two).
 		max_hand_width = box_w
 		max_before_overlap = maxi(int(floor((box_w + HAND_SEPARATION) / maxf(card_size.x + HAND_SEPARATION, 1.0))), 1)
 
 	if hand_container is HBoxContainer:
 		var is_inside_scroller = hand_container.get_parent() is ScrollContainer
 		if not is_inside_scroller and hand.size() > max_before_overlap:
-			# ISSUE #249: THIS FORMULA COULD SPREAD A HAND OUT AS WELL AS TIGHTEN IT.
 			# It solves for the separation that makes the row exactly max_hand_width
 			# wide - so for the OPPONENT (36px sleeves in a 400px box, overlapping
 			# past 7) eight cards came out at 16px apart instead of the usual 3, and
-			# the fan visibly sprang open. Then a card was played, the count dropped
-			# back under the threshold, and it snapped shut again: exactly the
-			# "randomly became very spread out, went back after a card was played"
-			# that was reported. Overlapping is the ONLY thing this branch is for, so
-			# the result is clamped to the normal spacing.
+			# the fan visibly sprang open.
 			var card_width = card_size.x
 			var n = hand.size()
 			var sep: float = (max_hand_width - (n * card_width)) / (n - 1)
@@ -1260,22 +1125,18 @@ func display_hand_cards_array(hand: Array, hand_container, card_size: Vector2, f
 		
 		var loc = this_card_in_hand.current_location
 		var card_is_in_play = (loc == "bench" or loc == "active")
-		# ISSUE #77 (retest): only give the taller pokemon-SLOT layout (VBox with HP/energy) to Pokémon
-		# actually IN PLAY. A Pokémon sitting in a revealed HAND (e.g. the lone Basic in a Lass reveal,
-		# which turns on trainer_pokemon_selection to drive its Done button) has no HP/energy to show and
-		# must render as a plain card like every other hand card — otherwise it sat ~10px out of line.
+		# A Pokémon sitting in a revealed HAND (e.g. the lone Basic in a Lass reveal, which turns on
+		# trainer_pokemon_selection to drive its Done button) has no HP/energy to show and must render as
+		# a plain card like every other hand card — otherwise it sat ~10px out of line.
 		var is_displayed_pokemon = is_pokemon_selection_mode and not face_down and this_card_in_hand.metadata.has("hp") and card_is_in_play
 		var is_active_slot = is_pokemon_selection_mode and index == hand.size() - 1 and this_card_in_hand.current_location == "active"
-		# ISSUE #83: the single-card preview's focus Pokémon is the LAST entry and may be a BENCH Pokémon
-		# (not just the active), so treat it as the focus slot too.
 		var is_preview_focus = pokemon_preview_active and index == hand.size() - 1 and card_is_in_play
 		var is_focus_slot = is_active_slot or is_preview_focus
 
 		if is_displayed_pokemon:
-			# ISSUE #47/#80: on the retreat screen AND the single-card preview the focus Pokémon's
-			# attached energies (and, for the preview, tools) are already shown as separate cards to its
-			# left, so don't ALSO stack them above the card. Hide the stacked energies (HP stays) and
-			# blow the focus card up 50% so it clearly stands out from the cards beside it.
+			# /#80: on the retreat screen AND the single-card preview the focus Pokémon's attached
+			# energies (and, for the preview, tools) are already shown as separate cards to its left, so
+			# don't ALSO stack them above the card.
 			var is_expanded_focus = (retreat_mode_active and is_active_slot) or is_preview_focus
 			var scale_factor = 1.5 if is_expanded_focus else (1.05 if is_active_slot else 1.0)
 			var display_size = Vector2(card_size.x * scale_factor, card_size.y * scale_factor)
@@ -1296,13 +1157,8 @@ func display_hand_cards_array(hand: Array, hand_container, card_size: Vector2, f
 		else:
 			var hand_card_to_display = TextureRect.new()
 			hand_card_to_display.set_script(card_display_script)
-			# ISSUE #47 FIX (retest): during the player retreat energy-selection screen, the small
-			# energy cards sat with their bottoms on the Active's HP-label line. Raise them so their
-			# centre lines up with the enlarged Active card's centre by bottom-aligning them in a
-			# VBox with a RETREAT_ENERGY_RAISE_PX spacer beneath. Only these energy cards (the else
-			# branch, in retreat pokemon-selection mode) are affected — not normal hand cards.
-			# ISSUE #83: the single-card preview raises its energy/tool cards the same way as retreat so
-			# they line up with the enlarged focus Pokémon beside them.
+			# Raise them so their centre lines up with the enlarged Active card's centre by bottom-
+			# aligning them in a VBox with a RETREAT_ENERGY_RAISE_PX spacer beneath.
 			if (retreat_mode_active or pokemon_preview_active) and is_pokemon_selection_mode:
 				var raise_wrap = VBoxContainer.new()
 				raise_wrap.size_flags_vertical = Control.SIZE_SHRINK_END
@@ -1332,29 +1188,18 @@ func display_hand_cards_array(hand: Array, hand_container, card_size: Vector2, f
 #   232 .. 1688  centre      - opponent bench / duel row / your bench
 #   1711 .. 1891 right rail  - OPPONENT prizes (top), YOUR deck+discard (bottom)
 #
-# THE RAILS ARE 180 DEGREE ROTATIONAL, NOT MIRRORED. The opponent sits opposite
-# you, so their piles are diagonally opposite yours: your deck is bottom-right,
-# theirs is top-left. Reading it as a vertical mirror is the easy mistake.
+# THE RAILS ARE 180 DEGREE ROTATIONAL, NOT MIRRORED.
 #
 # The numbers here are the 1920x1080 DESIGN. _build_board_layout() applies them,
 # and the scene's own offsets are overwritten wholesale - do not try to keep the
 # two in step, the scene is only a node list now.
 #
 # ── ANY SCREEN SHAPE ─────────────────────────────────────────
-# The canvas is never smaller than 1920x1080 but can be wider (ultrawide) or
-# taller (16:10) - see UIKit.screen_size(). The board PINS rather than scales:
-#   the rails stick to the left/right screen edges (piles and prizes in the corners),
-#   the top bar furniture sticks to the top, the footer and your bench/hand to the bottom,
-#   the benches, the duel row, the stadium and your hand stay centred,
-#   and the extra height goes to the field, with the duel row centred in it.
-# Every value that depends on the screen is a VAR, set in _compute_board_metrics()
-# (the *_BASE consts are their 1920x1080 values). The layout re-runs when the
-# window changes size (_on_board_screen_resized).
+# The canvas is never smaller than 1920x1080 but can be wider (ultrawide) or taller (16:10)
+# - see UIKit.screen_size().
 # ============================================================
 
-const BOARD_TOP_H    := 92.0
 const BOARD_BOT_H    := 162.0
-const FIELD_TOP      := BOARD_TOP_H
 var FIELD_BOT        := 1080.0 - BOARD_BOT_H
 
 const RAIL_W         := 180.0
@@ -1364,153 +1209,80 @@ var RIGHT_RAIL_X     := 1920.0 - RAIL_PAD - RAIL_W
 
 ## Deck and discard piles: SIDE BY SIDE, never stacked. 77x107 with 13 between.
 const PILE_SIZE      := Vector2(77.0, 107.0)
-## ISSUE #221: 13 -> 24. The deck and the discard were nearly touching.
+## The deck and the discard were nearly touching.
 const PILE_GAP       := 24.0
-## 2026-12-04 (board overhaul): the bars are gone, so the opponent's piles sit in the TOP-LEFT corner and yours
-## in the BOTTOM-RIGHT, each PILE_EDGE_Y off its screen edge (the caption rides 26px above).
 const PILE_EDGE_Y    := 30.0
 ## How far above a pile / prize row / the opponent's hand its caption sits.
 const RAIL_CAPTION_DY := 26.0
 const PILE_TOP_Y     := PILE_EDGE_Y
-## ISSUE #262: yours drop to just above the footer, matching the bench. Derived
-## from the footer so the two stay in step: pile bottom sits PILE_FOOT_GAP above
-## the 162px match footer, and its caption rides 26px above the pile.
+## Derived from the footer so the two stay in step: pile bottom sits
+## PILE_FOOT_GAP above the 162px match footer, and its caption rides 26px above
+## the pile.
 const PILE_FOOT_GAP  := 5.0
 var PILE_BOT_Y       := 1080.0 - PILE_FOOT_GAP - PILE_SIZE.y
 
-## Prize cards: 3 x 2 of the owner's sleeve. Taken ones stay in place, greyed -
-## the count is spatial.
-## ISSUE #239: +40% (52x72 -> 73x101). The 3-wide block is then 227px against a
-## 180px rail, so it deliberately overhangs the rail inward; _place_rails clamps
-## it to PRIZE_EDGE_PAD off the screen edge. Nothing shares that band - the piles
-## are diagonally opposite and the benches start at x 648 - so the overhang is
-## free space.
-## ISSUE #261: ONE ROW OF SIX, +20% again (73x101 -> 88x121).
+## Prize cards: 3 x 2 of the owner's sleeve.
 ##
-## Two rows of three stood 206px tall, and the opponent's block (top right, from
-## y 132) reached down to y 338 - straight into their attachment row, which starts
-## at y 326 and fans right across the same corner. A single row is 121 tall and
-## clears it by 80px, so the +20% is paid for by the shape change rather than
-## costing anything. Six across is 548px wide against a 180px rail, so the block
-## overhangs INWARD; see the clamp in _place_rails.
-## ISSUE #261 (retest): -20% again (88x121 -> 70x97). The one-row shape stays -
-## that is what cleared the opponent's attachment fan - it is only the cards that
-## come back down. The caption over each row shrinks by the same 20% (see
-## PRIZE_LABEL_SCALE) so the block still reads as one object.
+## Two rows of three stood 206px tall, and the opponent's block (top right, from y
+## 132) reached down to y 338 - straight into their attachment row, which starts at
+## y 326 and fans right across the same corner.
 const PRIZE_SIZE     := Vector2(70.0, 97.0)
-## ISSUE #273: 0.8 -> 1.0. #260 shrank these two captions with the cards; the
-## retest wanted them back at the same size as every other heading on the board
-## ("Opponent", "You", the attachment captions), which is what small_label gives
-## at scale 1. Kept as a constant rather than deleted - it is the one dial if the
-## prize headings ever need to differ from the rest again.
+## Kept as a constant rather than deleted - it is the one dial if the prize
+## headings ever need to differ from the rest again.
 const PRIZE_LABEL_SCALE := 1.0
 const PRIZE_GAP      := 4.0
 ## Smallest gap between the prize block and the edge of the screen.
 const PRIZE_EDGE_PAD := 8.0
-const PRIZE_COLUMNS  := 6   # ISSUE #261: one row, filled left to right
+const PRIZE_COLUMNS  := 6
 ## How visible a taken prize's empty slot is.
 const PRIZE_TAKEN_ALPHA := 0.45
-const PRIZE_TOP_Y    := PILE_EDGE_Y    # 2026-12-04: opponent's, top-right corner, level with their piles
-## ISSUE #261 (retest): YOURS DROP TO THE FOOTER. At a fixed 690 the block sat
-## mid-rail with 130px of dead field under it, while the opponent's was flush with
-## the top of the screen - the two were not the mirror image they read as. Derived
-## from the footer exactly like PILE_BOT_Y beside it, so a change to either the
-## footer height or the card size keeps the gap.
+const PRIZE_TOP_Y    := PILE_EDGE_Y
+## At a fixed 690 the block sat mid-rail with 130px of dead field under it, while
+## the opponent's was flush with the top of the screen - the two were not the
+## mirror image they read as.
 const PRIZE_FOOT_GAP := 5.0
-var PRIZE_BOT_Y      := 1080.0 - PRIZE_FOOT_GAP - PRIZE_SIZE.y   # 2026-12-04: yours, bottom-left corner
-## ISSUE #248: how far each side's whole column - active card, HP, damage
-## counters, status icons, action rows and attachment stacks - moves OUTWARD from
-## the centre line. It buys clearance from the bench rows above and below, whose
-## attached-energy stacks fan up out of the outermost bench slot and were
-## catching the edge of the action panel. TWEAKABLE.
-## ISSUE #268: 10 -> 20. Part of the same pass that grew the actives inward; the
-## whole column - card, HP blocks, status row, action panel and attachments -
-## leans 10px further out on each side, which is where the extra 20px of centre
-## clearance for the bigger cards comes from.
-## ISSUE #278: 20 -> 25. "Move the player's active Pokemon and all of its details
-## left 5 pixels and the opponent's right 5 pixels" is exactly this dial - it is
-## the ONE number that moves the card, the HP readout, the status row, the action
-## rows and the attachment stacks together, which is what "all of its details"
-## means. Moving any of them on its own would break the straight edge #233 built.
+var PRIZE_BOT_Y      := 1080.0 - PRIZE_FOOT_GAP - PRIZE_SIZE.y
+## It buys clearance from the bench rows above and below, whose attached-energy
+## stacks fan up out of the outermost bench slot and were catching the edge of the
+## action panel.
 const DUEL_SIDE_SHIFT := 25.0
 
 ## Benches: five slots, centred in the centre column.
-## ISSUE #235: cards -10% (119x165 -> 107x148) and the horizontal gap -25%
-## (29 -> 22), which buys back ~120px of board width. The bench slot no longer
-## carries an HP NUMBER either - only the damage-counter blocks - so the row is
-## shorter as well as narrower; see display_pokemon / BENCH_SLOT_SEP.
 const BENCH_CARD     := Vector2(107.0, 148.0)
-## ISSUE #235: ~2px between the bottom of the card and the top of the counters.
 const BENCH_SLOT_SEP := 2
-## ISSUE #235: the height a bench slot's counter row occupies under the card,
-## used to size the empty slots so they line up with the real ones (#231).
 const BENCH_COUNTER_H := 15.0
-## ISSUE #214: how many slots a bench row always shows, filled or empty.
 const BENCH_SLOTS    := 5
 const BENCH_GAP      := 22
-## ISSUE #235: the player's bench drops so its counters finish ~5px above the
-## 162px footer (top edge y = 918). Slot content is card + BENCH_SLOT_SEP +
-## counters; BENCH_ROW_H is that plus room for a bench power button.
+## Slot content is card + BENCH_SLOT_SEP + counters; BENCH_ROW_H is that plus
+## room for a bench power button.
 const BENCH_ROW_H    := BENCH_CARD.y + 44.0
-## ISSUE #260: +10.
-## 2026-12-04: 116 -> 52. Still leaves room above the cards for ~4 attached cards' peek stack.
+## Still leaves room above the cards for ~4 attached cards' peek stack.
 const OPP_BENCH_Y    := 52.0
 var PLAYER_BENCH_Y   := 1080.0 - BOARD_BOT_H - 5.0 - BENCH_ROW_H
 
-## The duel row. Seven columns; see the diagram above. You are on the LEFT.
-## ISSUE #220: 470 -> 486. The opponent's bench damage counters hang 22px below
-## their cards (dmg_bench_drop) and the top of the active card was landing on
-## them. There is spare field under the actives, so the whole duel row drops 16px
-## rather than the counters moving up into the card art.
-const DUEL_MID_Y_BASE := 462.0   # 2026-12-04: 486 -> 462 with the opponent's bench raised
+## The duel row.
+const DUEL_MID_Y_BASE := 462.0
 ## On a taller screen it moves down by half the extra height, staying centred in the field.
 var DUEL_MID_Y       := DUEL_MID_Y_BASE
-## ISSUE #268: THE CARD IS BIGGER THAN ITS COLUMN, ON PURPOSE.
 ##
-## +15% (230x319 -> 265x367), and it has to grow INWARD - the player's active to
-## the RIGHT, the opponent's to the LEFT - so the info columns beside them, which
-## hold the HP blocks and the attack rows, do not move at all. The seven-column
-## arithmetic is therefore still done with the OLD width (ACTIVE_COL_W): if the
-## column grew, the whole row would re-centre and each card would end up
-## expanding OUTWARD across its own attack buttons, which is the opposite of what
-## was asked. The extra 35px per side comes out of the 88px divider column and the
-## widened DUEL_SIDE_SHIFT, leaving ~79px of clear centre for the turn divider.
-## 2026-12-04 (board overhaul): 230/265x367 -> 265/300x415 - the space the corners gave back.
+## +15% (230x319 -> 265x367), and it has to grow INWARD - the player's active to the RIGHT,
+## the opponent's to the LEFT - so the info columns beside them, which hold the HP blocks and
+## the attack rows, do not move at all.
 const ACTIVE_COL_W   := 265.0
 const ACTIVE_CARD    := Vector2(300.0, 415.0)
 const DUEL_COL_ATTACH := 96.0
-## 2026-12-04 (user): 322 -> 290. The attack rows are only ACTION_PANEL_W (284) wide, so the column's spare 38px
-## sat between the attachment stacks and the buttons; it went to the centre (DUEL_COL_DIVIDE) instead.
+## The attack rows are only ACTION_PANEL_W (284) wide, so the column's spare 38px sat between the attachment
+## stacks and the buttons; it went to the centre (DUEL_COL_DIVIDE) instead.
 const DUEL_COL_INFO   := 290.0
-## ISSUE #224: the attack rows are narrower than the info column they sit in, and
-## ISSUE #217: they are pushed to the side of that column NEAREST the active
-## Pokemon, which is what clears the attachment peek-stack out of their way.
-## ISSUE #268: +10% (258 -> 284). This is the number the active HP counters and
-## the status row are both sized against - see dmg_active_w in UITheme.METRICS
-## and STATUS_ICON_H below - so all three read as one stack of the same width.
 const ACTION_PANEL_W  := 284.0
-## ISSUE #240: the attachment rows and their new captions, as offsets from the
-## top of the active card. TWEAKABLE.
-##   energy row sits level with the top of the card (was +10 - "up 10px")
-##   tool row drops far enough that the ENERGY stack, which is a whole card tall,
-##   cannot reach the TOOLS caption above it. +130 -> +160 rather than the +140 a
-##   flat 10px would give, because the caption needs the clearance to exist.
 const ATTACH_CAPTION_DY := 26.0     # how far above its row a caption sits
-## ISSUE #265: the whole attachment stack drops by exactly one caption height, so
-## the "Energy cards" HEADING - not the row of cards under it - is what lines up
-## with the top of the active card. It was the row that lined up, which put the
-## caption 26px above the card and left it floating against the field.
+## It was the row that lined up, which put the caption 26px above the card and
+## left it floating against the field.
 const ATTACH_ENERGY_DY := ATTACH_CAPTION_DY
-const ATTACH_TOOL_DY   := 180.0 + ATTACH_CAPTION_DY   # 2026-12-04: 160 -> 180 for the taller card
-## ISSUE #240: attachment cards -10% (100x138 -> 90x124).
-## 2026-12-04: a touch smaller again (90x124 -> 84x116) to make room for the wider centre.
-## 2026-12-04 (board overhaul): 84x116 -> 80x110 for the bigger actives.
+const ATTACH_TOOL_DY   := 180.0 + ATTACH_CAPTION_DY
 const ATTACH_CARD_SIZE := Vector2(80.0, 110.0)
 ## How wide an attachment caption may run before it ellipsises.
 const ATTACH_CAPTION_W := 150.0
-## 2026-12-04 (user, Gen 9 attack animations): 88 -> 232 (+64 of it from the info columns). The two actives sit 80px further apart so the
-## attack animations have room to travel between them (144px more); everything beside them moves out to the edges.
-## 2026-12-04 (board overhaul): 232 -> 243.
 const DUEL_COL_DIVIDE := 243.0
 const DUEL_GAP        := 10.5
 
@@ -1518,61 +1290,34 @@ const DUEL_GAP        := 10.5
 const HAND_X         := 40.0
 const PLAYER_HAND_Y_BASE := 936.0
 var PLAYER_HAND_Y    := PLAYER_HAND_Y_BASE
-## ISSUE #245: the player's hand is CENTRED on the footer rather than starting at
-## HAND_X. It was laid out as a 1300px box at x=40, so its middle sat at x=690 -
-## 270px left of the screen centre, which is the "might as well be central".
-## On a wider screen the box takes ALL the extra width, so more cards fit before
-## they start to overlap (display_hand_cards_array reads it).
-## 2026-12-04 (board overhaul): CAPPED. The hand runs from HAND_PRIZE_GAP past the right end of your prizes to the
-## same distance from the right edge of the screen, so cards start overlapping before they reach the prizes.
+## It was laid out as a 1300px box at x=40, so its middle sat at x=690 - 270px left of the screen centre, which is
+## the "might as well be central".
 const HAND_PRIZE_GAP := 20.0
 var PLAYER_HAND_W    := 984.0
 var PLAYER_HAND_X    := 468.0
-## The opponent's fan is centred on its own box the same way. It takes HALF the
-## extra width - it runs from the top-left corner towards the turn chip in the middle.
-## 2026-12-04 (board overhaul): the opponent's fan sits right of their piles and runs to OPP_HAND_BENCH_GAP short
-## of their bench.
+## The opponent's fan is centred on its own box the same way.
 const OPP_HAND_BENCH_GAP := 20.0
 var OPP_HAND_W       := 396.0
-## The stadium sits in the centre column between the two Active Pokemon now (it used
-## to be in the header's top-right corner, ISSUE #267): the OPPONENT's slot above the
-## top divider rule and YOURS below the bottom one, with the "Your / Their turn" label
-## between. A Stadium is shown in the slot of whoever played it. TWEAKABLE.
-## 2026-12-04: 48x66 -> 72x99 in the wider centre column; with STADIUM_RULE_GAP 18 the slots line up exactly
-## with the top and bottom edges of the active cards.
-const STADIUM_SIZE   := Vector2(80.0, 110.0)   # 2026-12-04: 72x99 -> 80x110
-## Gap between a divider rule and its stadium slot. Wide enough on the bottom side for
-## your "Stadium" caption to sit between the rule and the slot; the top uses the same
-## gap so the pair stays symmetric about the turn label.
-## 2026-12-04: 18 -> 31.5 so the slots stay flush with the (taller) active cards' top and bottom edges.
+## A Stadium is shown in the slot of whoever played it.
+const STADIUM_SIZE   := Vector2(80.0, 110.0)
+## Gap between a divider rule and its stadium slot.
 const STADIUM_RULE_GAP := 31.5
 const STADIUM_CAPTION_GAP := 4.0   # caption bottom -> slot top
 const STADIUM_CAPTION_W := 120.0   # centred on the column; wider than the text needs
 
 ## The opponent's hand is a fan of face-down sleeves on the top bar, so it is
 ## smaller than yours.
-## ISSUE #270: +20% (36x50 -> 43x60), then (retest) +10% -> 47x66, then (retest
-## 2) +10% again -> 52x73. The last step is only possible because OPP_HAND_Y is
-## DERIVED now rather than fixed at 20 - see below.
 const OPP_HAND_CARD  := Vector2(52.0, 73.0)
-## ISSUE #270 (retest 2): "equal distance from the top of the card to the top of
-## the screen and from the bottom of the card to the bottom of the header." That
-## is a derivation, not a number: whatever the card grows to, the header height
-## left over is split evenly above and below it. A hardcoded 20 is what made
-## every previous size step run out of room at the bottom of the 92px bar.
-const OPP_HAND_Y     := PILE_EDGE_Y   # 2026-12-04: top-aligned with their piles
-## ISSUE #259 (retest): TOP LEFT, not top right. The fan is left-anchored inside
-## its box and the box starts at HAND_X, so the first sleeve sits in the corner of
-## the header and every card drawn after it is added to the RIGHT of the last -
-## nothing already on screen ever moves. The right-hand corner belongs to the
-## stadium slot and its caption (#266), which is why the fan was put there in the
-## first place; it is out of their way entirely now.
-## 2026-12-04: right of the opponent's piles (left rail pile row + PILE_GAP).
+## A hardcoded 20 is what made every previous size step run out of room at the
+## bottom of the 92px bar.
+const OPP_HAND_Y     := PILE_EDGE_Y
+## The fan is left-anchored inside its box and the box starts at HAND_X, so the
+## first sleeve sits in the corner of the header and every card drawn after it is
+## added to the RIGHT of the last - nothing already on screen ever moves.
 const OPP_HAND_X     := LEFT_RAIL_X + (RAIL_W - PILE_SIZE.x * 2.0 - PILE_GAP) * 0.5 + PILE_SIZE.x * 2.0 + PILE_GAP * 2.0
 
 
-## Sets every screen-dependent board value from the live canvas size. See the
-## ANY SCREEN SHAPE note at the top of BOARD LAYOUT.
+## Sets every screen-dependent board value from the live canvas size.
 func _compute_board_metrics() -> void:
 	var s: Vector2 = UIKit.screen_size()
 	var extra: Vector2 = UIKit.screen_extra()
@@ -1583,7 +1328,6 @@ func _compute_board_metrics() -> void:
 	PLAYER_BENCH_Y = s.y - BOARD_BOT_H - 5.0 - BENCH_ROW_H
 	DUEL_MID_Y = DUEL_MID_Y_BASE + extra.y * 0.5
 	PLAYER_HAND_Y = PLAYER_HAND_Y_BASE + extra.y
-	# 2026-12-04: the hand starts HAND_PRIZE_GAP past your prizes' right end and stops as far from the right edge.
 	var prize_row_w := PRIZE_SIZE.x * float(PRIZE_COLUMNS) + PRIZE_GAP * float(PRIZE_COLUMNS - 1)
 	PLAYER_HAND_X = maxf(LEFT_RAIL_X + (RAIL_W - prize_row_w) * 0.5, PRIZE_EDGE_PAD) + prize_row_w + HAND_PRIZE_GAP
 	PLAYER_HAND_W = s.x - PLAYER_HAND_X * 2.0
@@ -1595,9 +1339,8 @@ func _compute_board_metrics() -> void:
 
 
 ## How much the scene-authored nodes that the layout does NOT rebuild (the footer
-## button holder, the selection scroller, the coin flip, the trainer showcase)
-## have already been shifted for the screen. They move by the DIFFERENCE, so a
-## resize part-way through a match lands them in the same place a fresh build would.
+## button holder, the selection scroller, the coin flip, the trainer showcase) have
+## already been shifted for the screen.
 var _scene_nodes_extra := Vector2.ZERO
 
 func _shift_scene_nodes_for_screen() -> void:
@@ -1622,12 +1365,10 @@ func _shift_scene_nodes_for_screen() -> void:
 		(coin_container as Control).position += d * 0.5
 	if played_trainer_container != null and is_instance_valid(played_trainer_container):
 		played_trainer_container.position += d * 0.5
-	print("SCREEN LAYOUT: match scene nodes shifted by ", d, " (canvas ", UIKit.screen_size(), ")")
 
 
 ## The window changed size mid-match (Options, or a resized window): lay the board
-## out again. Every _place_* function is safe to re-run - each one reuses the nodes
-## it built the first time.
+## out again.
 func _on_board_screen_resized() -> void:
 	if not is_inside_tree():
 		return
@@ -1650,28 +1391,20 @@ func _on_board_screen_resized() -> void:
 
 
 ## Lays the whole board out and swaps the old scrolling background for the new
-## chrome. Called once from _ready.
+## chrome.
 func _build_board_layout() -> void:
 	_compute_board_metrics()
-	# The old background was a scrolling border texture behind everything. The
-	# field and the two bars replace it; the match footer is the 162px variant,
-	# which is the ONLY place in the game that uses it.
+	# The old background was a scrolling border texture behind everything.
 	var bg := get_node_or_null("match_background")
 	if bg != null:
 		remove_child(bg)
 		bg.free()
 
-	# OLD: the theme's own opaque field.
-	# UIKit.add_field(self)
-	# The blurred overworld screenshot with the theme stripes over it - the exact
-	# picture the match transition overlay is showing when it hands over, so the
-	# swap is invisible. Falls back to the theme field when there is no screenshot.
 	MatchBackdrop.add_field(self)
 	_board_header = UIKit.add_header(self)
 	_board_footer = UIKit.add_footer(self, true)
-	# ISSUE #271: the footer's three layout slots must be un-pickable, or the two
-	# EXPAND_FILL side ones lie across the middle of the hand. Fixed in
-	# UIKit._bar_slot; asserted here because this is the screen it was breaking.
+	# Fixed in UIKit._bar_slot; asserted here because this is the screen it was
+	# breaking.
 
 	# The turn chip is the primary turn indicator alongside the duel divider.
 	_turn_chip_holder = _board_header.centre
@@ -1690,14 +1423,9 @@ func _build_board_layout() -> void:
 	UIKit.on_screen_resized(_on_board_screen_resized)
 
 
-## ISSUE #247: SOMETHING WAS EATING THE RIGHT HALF OF THE ACTION BUTTON.
 ##
-## Godot picks GUI input by walking siblings in REVERSE ORDER and ignores
-## z_index entirely (the trap behind #186 and #201). BUTTONS sits fifth in the
-## scene root while CARD_COLLECTIONS, ACTIVE_POKEMON, SELECTION_MODE and the
-## chrome added at runtime all come after it - so any of those whose rect happens
-## to overlap the footer swallows the press before the button ever sees it, and
-## it only takes a partial overlap to kill exactly half a button.
+## Godot picks GUI input by walking siblings in REVERSE ORDER and ignores z_index
+## entirely (the trap behind #186 and #201).
 ##
 ## Two things fix it for good:
 ##   1. the bare grouping Controls (which exist only to namespace their children
@@ -1705,19 +1433,15 @@ func _build_board_layout() -> void:
 ##   2. BUTTONS and the secondary button are moved to the END of the root's child
 ##      list, which puts them FIRST in the reverse walk. Nothing can cover them.
 func _fix_button_pick_order() -> void:
-	# ISSUE #247 (retest): THE TWO RETIRED FOOTER ROWS WERE THE NEW BLOCKER.
 	#
 	# main_screen_buttons_container and main_screen_attack_buttons_container are
-	# HBoxContainers spanning x 64..1964 of the footer band. Their BUTTONS are
-	# hidden (ATTACK / POWER / RETREAT retired in stage 7, End Turn reparented into
-	# the bar) but the CONTAINERS are still visible, still MOUSE_FILTER_STOP, and
-	# still 1900px wide - and moving BUTTONS last in the pick order put them in
-	# FRONT of everything. That is exactly "something blocking the entire centre of
-	# the footer": End Turn dead, and the hand clickable only above y 963 and below
-	# y 1035, which is the band those two containers do not cover.
+	# HBoxContainers spanning x 64..1964 of the footer band. That is exactly
+	# "something blocking the entire centre of the footer": End Turn dead, and the
+	# hand clickable only above y 963 and below y 1035, which is the band those two
+	# containers do not cover.
 	#
 	# A layout container that paints nothing should never be pickable, so they join
-	# the grouping Controls below. Their own children keep MOUSE_FILTER_STOP.
+	# the grouping Controls below.
 	for path in ["CARD_COLLECTIONS", "CARD_COLLECTIONS/PLAYER", "CARD_COLLECTIONS/OPPONENT",
 			"ACTIVE_POKEMON", "ACTIVE_POKEMON/PLAYER", "ACTIVE_POKEMON/OPPONENT",
 			"SCREEN_LABELS", "SCREEN_LABELS/PLAYER", "SCREEN_LABELS/OPPONENT",
@@ -1729,15 +1453,9 @@ func _fix_button_pick_order() -> void:
 		if node is Control:
 			(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	# ISSUE #218 (retest) / ISSUE #254: A BLOCKER THAT IS NOT LAST BLOCKS NOTHING.
 	#
 	# perform_attack() has always raised opponent_blocker on its very first line,
-	# and that is meant to be the answer to "the attack button is spammable". It
-	# never worked, for the same reason as everything else in this area: picking
-	# walks siblings in REVERSE, and the blocker is a SCENE node while the action
-	# panels are added at RUNTIME by _make_action_holder - so the panels sit after
-	# it in the child list and were picked in front of the full-screen blocker that
-	# was supposed to be covering them. Every click landed on the attack row.
+	# and that is meant to be the answer to "the attack button is spammable".
 	#
 	# So the order is set explicitly here, once, last thing in the build. Read it
 	# bottom-up, because that is the order picking sees it:
@@ -1754,18 +1472,12 @@ func _fix_button_pick_order() -> void:
 			move_child(node, -1)
 
 
-## ISSUE #214: THE HANDS AND THE MESSAGE BOX WERE UNDER THE CHROME BARS.
 ##
 ## Both hands live ON a bar — yours on the 162px footer, the opponent's on the
-## 92px header — and the message box sits over the bottom of the board. The bars
-## draw at Z_CHROME (200) and every one of these is a plain SIBLING of them, so
-## all three were painted over: "hand can't be seen", "messagebox can't be seen".
+## 92px header — and the message box sits over the bottom of the board.
 ##
 ## This is the same trap End Turn hit in stage 7, where the fix was to REPARENT
-## into the bar. These four cannot be reparented — the hand containers are
-## addressed by path all over the file and the message box is a scene node — so
-## they are lifted above the bar's z band instead. Anything else added to a bar
-## later needs one or the other.
+## into the bar.
 func _raise_bar_content() -> void:
 	var raised := {
 		"hands": [player_hand_container, opponent_hand_container],
@@ -1783,26 +1495,17 @@ func _raise_bar_content() -> void:
 		msgbox_container.z_index = UIKit.Z_CHROME + 25
 
 
-## ISSUE #215: the trainer-played screen is the FIELD, not a white sheet.
 ##
 ## trainer_block_screen_container is a bare ColorRect, which defaults to white,
 ## and it only covered y 166..922 — so playing a trainer flashed a white band
 ## across the middle of the board with the rest of the match showing round it.
-## It is the full screen in the field colour now, so everything behind it is
-## simply hidden and the card is read on the same background as every other
-## screen. It stays BELOW the chrome bars (default z) so the header and footer
-## still frame it.
 func _style_trainer_screen() -> void:
 	if trainer_block_container == null or not is_instance_valid(trainer_block_container):
 		return
-	# ISSUE #215 (retest): NOT A BACKGROUND AT ALL ANY MORE.
 	#
 	# Painting it the field colour still left a rectangle drawn over the board -
 	# the right colour, but a sheet all the same, and it had to be the exact size
-	# of the screen forever to stay invisible. What the card actually wants is the
-	# field that is ALREADY there, with everything else taken off it. So the rect
-	# is fully transparent now and exists purely to block clicks while a card is
-	# up; set_card_showcase_visible() does the hiding.
+	# of the screen forever to stay invisible.
 	if trainer_block_container is ColorRect:
 		(trainer_block_container as ColorRect).color = Color(0, 0, 0, 0)
 	var old_top: float = trainer_block_container.offset_top
@@ -1817,18 +1520,13 @@ func _style_trainer_screen() -> void:
 		played_trainer_container.offset_bottom += old_top
 
 
-## ISSUE #215 / #235: SHOW ONE CARD, ON THE BOARD'S OWN BACKGROUND.
 ##
-## Every "hold this card up" moment - a Trainer being played, a card revealed to
-## the opponent - used to hide a hand-written list of nodes (the hand and the
-## four pile icons) and cover the rest with a sheet. Everything the list missed
-## stayed on screen: the actives, both benches, the prizes, the HP readouts, the
-## status icons and - the one that was reported - the attack rows beside the
-## active Pokemon, which sat there over the card being played.
+## Everything the list missed stayed on screen: the actives, both benches, the
+## prizes, the HP readouts, the status icons and - the one that was reported -
+## the attack rows beside the active Pokemon, which sat there over the card being
+## played.
 ##
-## THIS IS THE ONE PLACE the board is hidden for a card showcase. Any new caller
-## uses it rather than growing another list, and any new board furniture is added
-## here (or to _set_board_furniture_visible) rather than being forgotten again.
+## THIS IS THE ONE PLACE the board is hidden for a card showcase.
 func set_card_showcase_visible(shown: bool) -> void:
 	_card_showcase_active = shown
 	var board_visible := not shown
@@ -1861,13 +1559,10 @@ func set_card_showcase_visible(shown: bool) -> void:
 	trainer_block_container.visible = shown
 
 
-## ISSUE #213: board furniture that must not show over a selection screen.
+## board furniture that must not show over a selection screen.
 ##
 ## The turn chip, the turn divider, the stadium slot and its caption, and both
-## action panels are BOARD furniture. They were built once and left visible, so
-## the mulligan screen — which shows the hand full-screen and hides the board —
-## still had "Turn 1", the divider, the stadium placeholder and, once a Pokemon
-## was placed, a full column of attack rows painted over it.
+## action panels are BOARD furniture.
 ##
 ## Called from the same two places that hide and show the rest of the board:
 ## show_enlarged_array_selection_mode() and hide_selection_mode_display_main().
@@ -1879,16 +1574,12 @@ func _set_board_furniture_visible(shown: bool) -> void:
 	for rule in _turn_divider_rules:
 		if rule != null and is_instance_valid(rule):
 			rule.visible = shown
-	# ISSUE #240: the attachment captions belong to the board, so they go with it.
 	# They are tutorial-only now (with the tutorial's own captions, which share the list).
 	for cap in _attach_captions:
 		if cap != null and is_instance_valid(cap):
 			cap.visible = shown and _board_labels_on
-	# ISSUE #230: End Turn is REPARENTED INTO the footer bar, so it is no longer a
-	# child of main_buttons_container and the wholesale
-	# `main_buttons_container.visible = false` that hides the rest of the footer
-	# never touched it. That is why it sat there, live, over the mulligan screen
-	# and over every selection screen.
+	# That is why it sat there, live, over the mulligan screen and over every
+	# selection screen.
 	if _end_turn_btn != null and is_instance_valid(_end_turn_btn):
 		_end_turn_btn.visible = shown and not match_just_started_basic_pokemon_required \
 			and not bench_setup_phase_active
@@ -1897,23 +1588,18 @@ func _set_board_furniture_visible(shown: bool) -> void:
 		(stadium as Control).visible = shown and current_stadium_card != null
 
 
-## The seven duel columns. Only the two actives and their attachment/info columns
-## are placed here; what GOES in the info columns is stage 7's job.
+## The seven duel columns.
 func _place_duel_row() -> void:
-	# ISSUE #268: ACTIVE_COL_W, not ACTIVE_CARD.x. The card is 15% wider than the
-	# column it sits in and grows INWARD out of it; if the column grew with it the
-	# whole row would re-centre and each card would expand outward across its own
-	# attack buttons instead.
+	# The card is 15% wider than the column it sits in and grows INWARD out of it;
+	# if the column grew with it the whole row would re-centre and each card would
+	# expand outward across its own attack buttons instead.
 	var total := (DUEL_COL_ATTACH * 2.0 + DUEL_COL_INFO * 2.0 + ACTIVE_COL_W * 2.0
 		+ DUEL_COL_DIVIDE + DUEL_GAP * 6.0)
 	var x := (UIKit.screen_w() - total) * 0.5
 
-	# ISSUE #248: EVERY column on the player's side moves DUEL_SIDE_SHIFT left and
-	# every column on the opponent's the same distance right. The bench rows sit
-	# directly above and below this band and their attached-energy stacks fan
-	# UPWARD out of the outermost slot, which was clipping the near edge of the
-	# action panel; widening the middle is what clears it. The divider column stays
-	# put, so the two sides simply lean away from each other.
+	# The bench rows sit directly above and below this band and their attached-
+	# energy stacks fan UPWARD out of the outermost slot, which was clipping the
+	# near edge of the action panel; widening the middle is what clears it.
 	var you_attach_x := x - DUEL_SIDE_SHIFT
 	x += DUEL_COL_ATTACH + DUEL_GAP
 	var you_info_x := x - DUEL_SIDE_SHIFT
@@ -1930,10 +1616,8 @@ func _place_duel_row() -> void:
 
 	var active_y := DUEL_MID_Y - ACTIVE_CARD.y * 0.5
 
-	# ISSUE #268: the extra width goes INWARD. Yours keeps its left edge and grows
-	# right; theirs keeps its RIGHT edge (column x + old column width) and grows
-	# left. Both therefore lean into the divider column, and neither one moves over
-	# the info column that holds its own HP blocks and attack rows.
+	# Yours keeps its left edge and grows right; theirs keeps its RIGHT edge (column
+	# x + old column width) and grows left.
 	var active_overhang := ACTIVE_CARD.x - ACTIVE_COL_W
 	_set_rect(player_active_container, Vector2(you_active_x, active_y), ACTIVE_CARD)
 	_set_rect(opponent_active_container,
@@ -1941,10 +1625,6 @@ func _place_duel_row() -> void:
 
 	# Attachments keep the existing peek-stack rendering (the mockup's two-group
 	# whole-card layout was dropped); they just move to the outboard columns.
-	# ISSUE #217: the player's stacks sat at the INNER edge of their attach column
-	# (x + 36), so the peek-stack fanned right, straight across the attack rows in
-	# the info column beside it. They start at the outer edge now, like the
-	# opponent's do on their side.
 	var you_attach_row_x := you_attach_x + 4.0
 	var opp_attach_row_x := opp_attach_x + 18.0
 	_set_rect($"ACTIVE_POKEMON/PLAYER/player_active_pokemon_energies",
@@ -1956,18 +1636,13 @@ func _place_duel_row() -> void:
 	_set_rect($"ACTIVE_POKEMON/OPPONENT/opponent_active_pokemon_attached_cards",
 		Vector2(opp_attach_row_x, active_y + ATTACH_TOOL_DY), Vector2(43, 28))
 
-	# ISSUE #240: the attachment rows get captions, like the prizes and the piles
-	# already had. Without one a lone Rainbow Energy beside the active reads as a
-	# loose card rather than as "what is attached to this Pokemon".
+	# Without one a lone Rainbow Energy beside the active reads as a loose card
+	# rather than as "what is attached to this Pokemon".
 	_add_attach_caption("Energy cards", you_attach_row_x, active_y + ATTACH_ENERGY_DY, false, "you_energy")
 	_add_attach_caption("Tools", you_attach_row_x, active_y + ATTACH_TOOL_DY, false, "you_tools")
 	_add_attach_caption("Energy cards", opp_attach_row_x, active_y + ATTACH_ENERGY_DY, true, "opp_energy")
 	_add_attach_caption("Tools", opp_attach_row_x, active_y + ATTACH_TOOL_DY, true, "opp_tools")
 
-	# ISSUE #234: HP blocks and status chips share the ACTION PANEL's left edge
-	# rather than the whole info column's, so the readout, the counters and the
-	# attack rows form one straight edge beside the card instead of the numbers
-	# floating 64px further out than the buttons under them.
 	var you_col_x := you_info_x + DUEL_COL_INFO - ACTION_PANEL_W
 	_set_rect($"ACTIVE_POKEMON/PLAYER/player_active_pokemon_hp_container",
 		Vector2(you_col_x, active_y), Vector2(ACTION_PANEL_W, 60.0))
@@ -1978,23 +1653,16 @@ func _place_duel_row() -> void:
 	_set_rect($"ACTIVE_POKEMON/OPPONENT/opponent_active_pokemon_status_container",
 		Vector2(opp_info_x, active_y + STATUS_ROW_DY), Vector2(ACTION_PANEL_W, 60.0))
 
-	# The action panels sit under the HP and status rows, filling the rest of the
-	# info column. They have room to grow downward and scroll past that.
-	# 2026-12-04: with the rows tucked STATUS_ROW_GAP under the status icons there is no room for the "Attacks"
-	# board label, so while board labels are on the rows drop by the caption's height.
+	# The action panels sit under the HP and status rows, filling the rest of the info column.
 	var panel_top := active_y + ACTION_PANEL_TOP 		+ ((TUT_CAPTION_H + TUT_ATTACKS_GAP) if _board_labels_on else 0.0)
-	# ISSUE #248: THE COLUMN WAS SHORTER THAN THE ROWS IT PROMISES TO SHOW.
 	#
 	# ACTION_MAX_ROWS was 5, and five 44px rows with four 6px gaps need 244px - but
-	# the holder was 235 (card height minus the top inset plus a fixed overhang)
-	# and clip_contents is on, so the bottom of the fifth row (usually Retreat) was
-	# sliced off. The height is DERIVED from the row metrics now, so it can never
-	# drift out of step with them again; the overhang is only a floor.
+	# the holder was 235 (card height minus the top inset plus a fixed overhang) and
+	# clip_contents is on, so the bottom of the fifth row (usually Retreat) was
+	# sliced off.
 	var rows_h: float = ACTION_ROW_H * float(ACTION_MAX_ROWS) \
 		+ float(ACTION_ROW_GAP) * float(ACTION_MAX_ROWS - 1) + ACTION_ROW_SLACK
 	var panel_h := maxf(ACTIVE_CARD.y - ACTION_PANEL_TOP + ACTION_PANEL_OVERHANG, rows_h)
-	# ISSUE #224 / #216: ACTION_PANEL_W wide, pinned to the side of the info column
-	# that touches the active card — right for you, left for the opponent.
 	_player_action_panel = _make_action_holder(_player_action_panel,
 		Vector2(you_info_x + DUEL_COL_INFO - ACTION_PANEL_W, panel_top),
 		Vector2(ACTION_PANEL_W, panel_h))
@@ -2003,12 +1671,11 @@ func _place_duel_row() -> void:
 	_place_end_turn_row()
 
 
-## ISSUE #240: one caption over an attachment row.
 ##
 ## The stacks fan AWAY from the active Pokemon - left for you, right for the
 ## opponent - so the caption is anchored at the row origin and grows the same
 ## way, or it would sit over the board on one side and off the screen on the
-## other. Registered as board furniture so a selection screen hides it (#212).
+## other.
 func _add_attach_caption(text: String, row_x: float, row_y: float, is_opponent: bool,
 		key: String) -> void:
 	var pos := Vector2(row_x if is_opponent else row_x + ATTACH_CARD_SIZE.x - ATTACH_CAPTION_W,
@@ -2035,14 +1702,11 @@ func _add_attach_caption(text: String, row_x: float, row_y: float, is_opponent: 
 # While the Options "Board labels" row is on (GameState.board_labels_on()) the board names
 # its parts: "Attacks" over each Pokemon's action rows, "Opponent's hand" (their fan moves
 # right to make room), "Your hand", and the two bench captions, which draw OVER the bench
-# so an attached Energy sits beneath them. The Energy cards / Tools and Stadium captions
-# follow it too. Used to be tutorial-only (Tutorial_Director.labels_on()); split out into
-# its own option so it can be on in any match and off in a tutorial.
+# so an attached Energy sits beneath them.
 #
 # The captions are ALWAYS built and only shown or hidden, so changing the row from the
 # in-match pause menu applies the moment the options close (refresh_board_labels()).
 
-## TWEAKABLE -- board label placement.
 const TUT_ATTACKS_GAP      := 4.0    # px between the "Attacks" caption and the top action row
 const TUT_HAND_LABEL_GAP   := 4.0    # px between "Your hand" and the top of the hand
 const TUT_BENCH_LABEL_GAP  := 2.0    # px between a bench caption and its bench row
@@ -2056,12 +1720,10 @@ func _apply_board_labels() -> void:
 	refresh_board_labels()
 
 
-## Re-reads the Options row and shows / hides every caption to match. Called at match
-## start and again when the in-match options overlay closes.
+## Re-reads the Options row and shows / hides every caption to match.
 func refresh_board_labels() -> void:
 	var was_on := _board_labels_on
 	_board_labels_on = GameState.board_labels_on()
-	# 2026-12-04: the action rows make room for "Attacks" only while it is shown, so a change re-lays them.
 	if was_on != _board_labels_on and _player_action_panel != null:
 		_place_duel_row()
 		_place_attacks_captions()
@@ -2069,7 +1731,6 @@ func refresh_board_labels() -> void:
 	for cap in _attach_captions:
 		if cap != null and is_instance_valid(cap):
 			cap.visible = _board_labels_on and board_up
-	# 2026-12-04: the opponent's fan no longer moves for its caption - the caption sits above it.
 	opponent_hand_container.position.x = OPP_HAND_X
 
 
@@ -2097,8 +1758,6 @@ func _build_hand_and_bench_labels() -> void:
 		Vector2(OPP_HAND_X, OPP_HAND_Y - RAIL_CAPTION_DY),
 		OPP_HAND_W, HORIZONTAL_ALIGNMENT_LEFT, "field_mute", true, "opp_hand")
 
-	# "Your hand", just above the hand at its LEFT end (2026-12-04): centred, it sat under the middle bench
-	# slot's Power button, which hangs down to the top of the hand.
 	_add_tutorial_caption("Your hand",
 		Vector2(PLAYER_HAND_X, PLAYER_HAND_Y - TUT_CAPTION_H - TUT_HAND_LABEL_GAP),
 		PLAYER_HAND_W, HORIZONTAL_ALIGNMENT_LEFT, "field_mute", false, "your_hand")
@@ -2152,8 +1811,7 @@ func _place_rails() -> void:
 	_set_rect(player_discard_icon,
 		Vector2(right_pile_x + PILE_SIZE.x + PILE_GAP, PILE_BOT_Y), PILE_SIZE)
 
-	# 3 x 2, not a row of six. The containers are GridContainers for this reason;
-	# as HBoxContainers they laid all six out in one 304px line and burst the rail.
+	# 3 x 2, not a row of six.
 	for pc in [opponent_prize_container, player_prize_container]:
 		if pc is GridContainer:
 			(pc as GridContainer).columns = PRIZE_COLUMNS
@@ -2161,13 +1819,8 @@ func _place_rails() -> void:
 			(pc as GridContainer).add_theme_constant_override("v_separation", int(PRIZE_GAP))
 
 	var prize_row_w := PRIZE_SIZE.x * float(PRIZE_COLUMNS) + PRIZE_GAP * float(PRIZE_COLUMNS - 1)
-	# ISSUE #261: ONE row of six, so the height is one card, not two plus a gap.
 	var prize_h := PRIZE_SIZE.y
 	# OPPONENT's prizes top RIGHT, yours bottom LEFT.
-	# ISSUE #239: at +40% the block is wider than the 180px rail, so centring it
-	# on the rail alone would push it off the screen. It is centred and then
-	# clamped to PRIZE_EDGE_PAD, which lets it overhang INWARD into the empty band
-	# beside the rail instead.
 	var opp_prize_x: float = minf(RIGHT_RAIL_X + (RAIL_W - prize_row_w) * 0.5,
 		UIKit.screen_w() - PRIZE_EDGE_PAD - prize_row_w)
 	var you_prize_x: float = maxf(LEFT_RAIL_X + (RAIL_W - prize_row_w) * 0.5, PRIZE_EDGE_PAD)
@@ -2176,13 +1829,10 @@ func _place_rails() -> void:
 	_set_rect(player_prize_container, Vector2(you_prize_x, PRIZE_BOT_Y),
 		Vector2(prize_row_w, prize_h))
 
-	# The four rail captions. ISSUE #261: the two PRIZE captions span the six-card
-	# row rather than the 180px rail, which the row is three times wider than.
-	# ISSUE #261 (retest): the two prize captions take PRIZE_LABEL_SCALE, so the
-	# heading shrinks by the same 20% the cards did and the block stays one object.
+	# The four rail captions.
 	_place_rail_label($"SCREEN_LABELS/OPPONENT/opponent_prize_cards_label",
 		"Opponent's prizes", opp_prize_x, PRIZE_TOP_Y - RAIL_CAPTION_DY, prize_row_w,
-		PRIZE_LABEL_SCALE)   # ISSUE #252
+		PRIZE_LABEL_SCALE)
 	_place_rail_label($"SCREEN_LABELS/PLAYER/player_prize_cards_label",
 		"Your prizes", you_prize_x, PRIZE_BOT_Y - RAIL_CAPTION_DY, prize_row_w, PRIZE_LABEL_SCALE)
 	_place_rail_label($"SCREEN_LABELS/OPPONENT/opponent_bench_cards_label",
@@ -2197,7 +1847,6 @@ func _place_rail_label(lbl: Label, text: String, x: float, y: float, w: float = 
 		return
 	lbl.theme = null
 	UIKit.set_label(lbl, "small_label", text, "field_mute")
-	# ISSUE #261: a caption that labels a resized block scales with it.
 	if not is_equal_approx(font_scale, 1.0):
 		lbl.add_theme_font_size_override("font_size",
 			int(round(float(UITheme.size("small_label")) * font_scale)))
@@ -2224,17 +1873,8 @@ var _bars_styled := false
 
 ## Hands, turn chip and stadium, on the two chrome bars.
 func _place_bars() -> void:
-	# ISSUE #245: the hand is CENTRED on the footer, and the row inside it is
-	# centred too. Both halves are needed - a centred box whose HBox still starts
-	# at its left edge only moves the problem.
-	# ISSUE #259 (retest): the opponent's fan sits in the TOP LEFT corner of the
-	# header and is left-anchored inside its box, so the first sleeve never moves
-	# and each new card is added to the RIGHT of the last one. Centring it (which
-	# is right for YOUR hand, where the whole row is the object) meant every
-	# existing card shuffled sideways whenever they drew.
-	# ISSUE #270 (retest 2): the box is exactly one card tall, so the derived
-	# OPP_HAND_Y really does leave the same gap above the fan as below it. At a
-	# fixed 56 the box was shorter than the 73px card and the "centring" was a lie.
+	# Both halves are needed - a centred box whose HBox still starts at its left
+	# edge only moves the problem.
 	_set_rect(opponent_hand_container, Vector2(OPP_HAND_X, OPP_HAND_Y),
 		Vector2(OPP_HAND_W, OPP_HAND_CARD.y))
 	_set_rect(player_hand_container, Vector2(PLAYER_HAND_X, PLAYER_HAND_Y),
@@ -2253,27 +1893,16 @@ func _place_bars() -> void:
 	_bars_styled = true
 
 	# ATTACK, POWER and RETREAT are gone from the footer — they are rows on the
-	# Pokemon now. Only End Turn is left, and it is REPARENTED INTO the footer bar
-	# rather than floated over it: the bar draws at Z_CHROME, and a sibling laid on
-	# top of it is one z-order slip away from being invisible, which is exactly
-	# what happened on the first pass.
-	# DO NOT ZERO THIS NODE. The selection confirm button (card_action_button) and
-	# the attack-mode row are positioned by NEGATIVE offsets relative to BUTTONS,
-	# which the scene parks at (1907, 961). Zeroing it put the confirm button at
-	# x = -1186 - off the left edge - which is why the mulligan screen had nothing
-	# to press. Its authored position already lands those children inside the new
-	# 162px footer band, so it is left exactly where it is.
+	# Pokemon now. DO NOT ZERO THIS NODE.
 	#
 	# It does need to draw ABOVE the footer bar though: the bar is at Z_CHROME and
 	# these are siblings, the same trap End Turn hit.
 	var buttons := get_node_or_null("BUTTONS")
 	if buttons is Control:
 		(buttons as Control).z_index = UIKit.Z_CHROME + 10
-		# ISSUE #212: the selection buttons (Place as active / Place on bench /
-		# Done) were centred on y=1022, 23px below the 162px footer's midline at
-		# y=999, so they sat low in the bar. Only the VERTICAL offsets move: the
-		# node's x is what lands its negative-offset children on screen at all, and
-		# zeroing it is what broke the mulligan screen the first time round.
+		# Only the VERTICAL offsets move: the node's x is what lands its negative-
+		# offset children on screen at all, and zeroing it is what broke the
+		# mulligan screen the first time round.
 		(buttons as Control).offset_top -= FOOTER_BUTTON_RAISE
 		(buttons as Control).offset_bottom -= FOOTER_BUTTON_RAISE
 	if main_buttons_container != null:
@@ -2286,17 +1915,13 @@ func _place_bars() -> void:
 			UIKit.style_button(action_button as Button, "primary")
 		if cancel_button is Button:
 			(cancel_button as Button).z_index = UIKit.Z_CHROME + 10
-			UIKit.style_button(cancel_button as Button, "negative")   # ISSUE #292
-			# ISSUE #231: the secondary button (Done / Cancel) is NOT a child of
-			# BUTTONS - it is a root-level node with its own bottom anchor - so the
-			# FOOTER_BUTTON_RAISE that lifted the primary button onto the footer's
-			# midline in #211 never reached it, and the pair ended up 23px out of
-			# line with each other. Same lift, applied to the node that missed it.
+			UIKit.style_button(cancel_button as Button, "negative")
+			# Same lift, applied to the node that missed it.
 			(cancel_button as Button).offset_top -= FOOTER_BUTTON_RAISE
 			(cancel_button as Button).offset_bottom -= FOOTER_BUTTON_RAISE
 		var attack_cancel := attack_buttons_container.get_node_or_null("cancel_attack_mode_button")
 		if attack_cancel is Button:
-			UIKit.style_button(attack_cancel as Button, "negative")   # ISSUE #292
+			UIKit.style_button(attack_cancel as Button, "negative")
 
 		var end_turn := main_buttons_container.get_node_or_null("button_main_endturn")
 		if end_turn is Button:
@@ -2307,8 +1932,7 @@ func _place_bars() -> void:
 ## The big instruction and its hint, used by every selection and target screen.
 ##
 ## They were authored at y 17 and y 94 - under the 92px header bar now - and were
-## still in the Kenney face at font 61. Moved below the bar and restyled as a
-## title with a subtitle beneath it.
+## still in the Kenney face at font 61.
 func _style_selection_labels() -> void:
 	if header_label != null and is_instance_valid(header_label):
 		header_label.theme = null
@@ -2339,9 +1963,9 @@ func _place_turn_divider() -> void:
 		_place_stadium_slots(mid_x)
 		return
 
-	# ISSUE #222: SHORTER, THICKER, CLOSER. They were 2x76 rules starting 46px
-	# clear of the card, which read as two long hairlines with a caption stranded
-	# between them rather than as a rule broken by a label.
+	# They were 2x76 rules starting 46px clear of the card, which read as two long
+	# hairlines with a caption stranded between them rather than as a rule broken
+	# by a label.
 	for dy in [-DIVIDER_RULE_H - DIVIDER_RULE_GAP, DIVIDER_RULE_GAP]:
 		var rule := ColorRect.new()
 		rule.color = UITheme.col("line")
@@ -2350,12 +1974,9 @@ func _place_turn_divider() -> void:
 		rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		rule.z_index = DUEL_DIVIDER_Z
 		add_child(rule)
-		_turn_divider_rules.append(rule)   # ISSUE #213
+		_turn_divider_rules.append(rule)
 
 	_turn_divider_label = Label.new()
-	# ISSUE #253: the label is two lines now ("Your" over "Turn"), so it needs the
-	# height for a second line - a 60px box with 30px of lead clipped the descender
-	# off the first line the moment the text wrapped.
 	_turn_divider_label.position = Vector2(mid_x - DUEL_COL_DIVIDE * 0.5, DUEL_MID_Y - 34.0)
 	_turn_divider_label.size = Vector2(DUEL_COL_DIVIDE, 68.0)
 	_turn_divider_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -2378,8 +1999,7 @@ func _stadium_slot_rect(is_opponent: bool) -> Rect2:
 
 
 ## The two empty stadium slots (opponent above the turn label, you below) and their
-## "Stadium" captions. The captions are board labels: they show only while the Options
-## "Board labels" row is on (they are registered in _attach_captions).
+## "Stadium" captions.
 func _place_stadium_slots(mid_x: float) -> void:
 	# Re-layout: move the two slots and captions the first pass built.
 	if _stadium_slots.size() == 2:
@@ -2398,7 +2018,7 @@ func _place_stadium_slots(mid_x: float) -> void:
 		slot.z_index = UIKit.Z_CHROME + 1
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(slot)
-		_stadium_slots.append(slot)   # ISSUE #213
+		_stadium_slots.append(slot)
 
 		var caption := Label.new()
 		caption.theme = null
@@ -2421,7 +2041,7 @@ func _place_stadium_slots(mid_x: float) -> void:
 		(stadium as Control).mouse_filter = Control.MOUSE_FILTER_STOP
 		(stadium as Control).gui_input.connect(_on_stadium_slot_input)
 		# The scene left scale = (0.4, 0.4) on this node from when it sat mid-board
-		# at full card size. Sized properly now, so the shrink has to go.
+		# at full card size.
 		(stadium as Control).scale = Vector2.ONE
 		(stadium as Control).z_index = UIKit.Z_CHROME + 2
 	place_stadium_card(current_stadium_owner_is_opponent)
@@ -2434,15 +2054,14 @@ func stadium_slot_for(is_opponent: bool) -> Control:
 	return _stadium_slots[0 if is_opponent else 1]
 
 
-## Moves the one stadium card node onto its owner's slot. Trainer_Effects.display_stadium_card()
-## calls this whenever the stadium changes.
+## Moves the one stadium card node onto its owner's slot.
 func place_stadium_card(is_opponent: bool) -> void:
 	var stadium := get_node_or_null("CARD_COLLECTIONS/stadium_card")
 	if stadium is Control:
 		_set_rect(stadium as Control, _stadium_slot_rect(is_opponent).position, STADIUM_SIZE)
 		# The card image inside still had the scene's old fixed 150x206 box and "keep texture size",
 		# which only looked right while the parent was scaled to 0.4 -- unscaled, the stadium drew at
-		# full card size over the Actives. It fills the slot now, and lets the click reach the slot.
+		# full card size over the Actives.
 		var img := stadium.get_node_or_null("stadium_card_image")
 		if img is TextureRect:
 			var t := img as TextureRect
@@ -2456,11 +2075,11 @@ func place_stadium_card(is_opponent: bool) -> void:
 			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## 2026-12-05 (user): TURN HAND-OVER PULSE. When the side to move flips, the middle
-## "Your Turn" / "Opponent's Turn" label grows and shrinks back once - the only
-## turn-change cue (the floating Start/End turn labels are off). TWEAKABLE.
+## When the side to move flips, the middle "Your Turn" / "Opponent's Turn" label
+## grows and shrinks back once - the only turn-change cue (the floating Start/End
+## turn labels are off).
 const TURN_PULSE_SCALE  := 1.4
-const TURN_PULSE_GROW   := 0.28   # seconds, x the match speed (never slower than this). 2026-12-05: halved speed (was 0.14)
+const TURN_PULSE_GROW   := 0.28
 const TURN_PULSE_SHRINK := 0.48   # was 0.24
 var _turn_divider_side := -1      # -1 = not painted yet (the first paint never pulses)
 var _turn_pulse_tween: Tween = null
@@ -2470,7 +2089,6 @@ func _refresh_turn_divider() -> void:
 	if _turn_divider_label == null or not is_instance_valid(_turn_divider_label):
 		return
 	var theirs := opponents_turn_active
-	# 2026-12-04 (board overhaul): the turn number rides on the label ("Your / turn 6"); the top-bar chip is gone.
 	UIKit.set_label(_turn_divider_label, "small_label",
 		(TURN_LABEL_THEIRS if theirs else TURN_LABEL_YOURS) + " %d" % maxi(turn_number, 1),
 		"accent_2" if theirs else "accent")
@@ -2496,23 +2114,20 @@ func _pulse_turn_divider() -> void:
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
-## Was the "Turn 6" chip in the top bar. 2026-12-04: the chip is gone and the number is on the divider label,
-## so every caller that bumped the chip now just repaints that label.
 func _refresh_turn_chip() -> void:
 	_refresh_turn_divider()
 
 
-## Opens the stadium screen. Called from the top-right slot.
+## Opens the stadium screen.
 func _on_stadium_slot_input(event: InputEvent) -> void:
 	if not UIInput.is_click(event):
 		return
 	if current_stadium_card == null or _stadium_overlay != null:
 		return
-	# ISSUE #547 / #593: Shift previews the stadium, a click opens the ONE Stadium screen.
 	_stadium_click_play()
 
 
-## ISSUE #593: a click on the Stadium card. Same screen as the Stadium action button.
+## Same screen as the Stadium action button.
 func _stadium_click_play() -> void:
 	open_stadium_use()
 
@@ -2522,11 +2137,7 @@ func _show_stadium_detail() -> void:
 	open_stadium_use()
 
 
-## ISSUE #593: ONE flow for using a Stadium. The action button above the attacks AND a click on the Stadium card
-## both land here. The Stadium is shown big, like a played Trainer, under "Use the effect of X?", with a
-## horizontal green Yes / red No pair (mouse, keys and pad). No goes back, Yes runs the effect. Once used this
-## turn (or blocked) the header says why, Yes is greyed, and pressing it says why again.
-## `entry` is one of powers_and_bodies.stadium_action_entries_for_player(); empty = the Stadium's first action.
+## The action button above the attacks AND a click on the Stadium card both land here.
 func open_stadium_use(entry: Dictionary = {}) -> void:
 	if current_stadium_card == null or powers_and_bodies == null:
 		return
@@ -2543,7 +2154,6 @@ func open_stadium_use(entry: Dictionary = {}) -> void:
 			if e.get("usable", false):
 				entry = e
 				break
-	print("ISSUE #593 FIX ACTIVE: Stadium screen opened (usable=", entry.get("usable", false), " reason='", entry.get("reason", ""), "')")
 	var st_name: String = str(current_stadium_card.metadata.get("name", "Stadium"))
 	var usable: bool = bool(entry.get("usable", false))
 	var reason: String = str(entry.get("reason", ""))
@@ -2605,21 +2215,19 @@ func open_stadium_use(entry: Dictionary = {}) -> void:
 		(yes if usable else no).grab_focus()
 
 
-## ISSUE #595 (user): THE TYPE PICKER. Every "choose a type" effect (Conversion 1/2, Buzzap, Shift, Paint, Texture Magic,
-## Core Stream...) shows the Energy ICONS, all at once in two rows, instead of fake Energy cards or a column of words.
-## Returns the chosen type, or `extra_label` when that button (e.g. "Don't change") is pressed, or "" on Cancel.
-## TWEAKABLE: TYPE_PICK_ICON (icon px), TYPE_PICK_BTN (button px), TYPE_PICK_GAP (px between buttons).
+## Every "choose a type" effect (Conversion 1/2, Buzzap, Shift, Paint, Texture Magic, Core Stream...) shows the Energy
+## ICONS, all at once in two rows, instead of fake Energy cards or a column of words. "Don't change") is pressed, or "" on
+## Cancel.
 const TYPE_PICK_ICON := 84.0
 const TYPE_PICK_BTN  := Vector2(150.0, 150.0)
 const TYPE_PICK_GAP  := 22
 signal _type_pick_done(choice: String)
-var type_pick_open := false   # ISSUE #591: the type picker counts as a selection screen
+var type_pick_open := false
 
 func pick_energy_type(types: Array, header_text: String, hint_text: String = "", cancelable: bool = false,
 		extra_label: String = "") -> String:
 	if types.is_empty():
 		return ""
-	print("ISSUE #595 FIX ACTIVE: Energy icon type picker - ", types.size(), " types")
 	if GameState.autotest != null:
 		return String(types[randi() % types.size()])   # the autotester's bot doesn't drive this overlay
 	var was_blocker: bool = opponent_blocker.visible
@@ -2705,8 +2313,7 @@ func _close_stadium_detail() -> void:
 	_stadium_overlay = null
 
 
-## A free-layout Control the action rows are built into. `existing` is the holder
-## from an earlier layout pass, which is moved rather than replaced.
+## A free-layout Control the action rows are built into.
 func _make_action_holder(existing: Control, pos: Vector2, holder_size: Vector2) -> Control:
 	if existing != null and is_instance_valid(existing):
 		existing.position = pos
@@ -2721,15 +2328,13 @@ func _make_action_holder(existing: Control, pos: Vector2, holder_size: Vector2) 
 	return holder
 
 
-## 2026-12-04 (board overhaul): END TURN LIVES UNDER YOUR ACTION ROWS, not in the footer.
 ##
 ## It is still the scene's own button (every enable / visible / pressed hook keeps working), lifted out of the
 ## footer onto the board and skinned as an action row - but a PILL with a filled "good" face and an uppercase
-## label, so it never reads as a fifth attack. It sits END_TURN_GAP below the last row (Retreat, or the last
-## Metronome copy row), so the extra space is what stops a slip off Retreat from ending the turn.
-const END_TURN_GAP := 16.0      # TWEAKABLE: px between the last action row and End Turn
-const END_TURN_BORDER := 2      # TWEAKABLE: its border is heavier than an action row's 1px
-const END_TURN_FILL := 0.16     # TWEAKABLE: "good" fill alpha (hover END_TURN_FILL_HOVER)
+## label, so it never reads as a fifth attack.
+const END_TURN_GAP := 16.0
+const END_TURN_BORDER := 2
+const END_TURN_FILL := 0.16
 const END_TURN_FILL_HOVER := 0.30
 var _end_turn_col: Control = null   # the last rendered column of your action rows
 
@@ -2755,7 +2360,6 @@ func _setup_end_turn_row() -> void:
 	_end_turn_btn.add_theme_stylebox_override("disabled", _end_turn_box(false, false))
 	_end_turn_btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	_place_end_turn_row()
-	print("BOARD OVERHAUL: End Turn moved under the action rows")
 
 
 func _end_turn_box(enabled: bool, hover: bool) -> StyleBoxFlat:
@@ -2767,12 +2371,12 @@ func _end_turn_box(enabled: bool, hover: bool) -> StyleBoxFlat:
 		sb.bg_color = UITheme.col_a("good", END_TURN_FILL_HOVER if hover else END_TURN_FILL)
 		sb.border_color = UITheme.col("good")
 	else:
-		sb.bg_color = UIKit.tile_fill()   # 2026-12-09: solid, was the glass panel
+		sb.bg_color = UIKit.tile_fill()
 		sb.border_color = sb.bg_color.darkened(0.28)
 	return sb
 
 
-## Under the last row of your action panel. `rows` / `scrolls` come from the last _render_action_rows.
+## Under the last row of your action panel.
 func _place_end_turn_row() -> void:
 	if _end_turn_btn == null or not is_instance_valid(_end_turn_btn):
 		return
@@ -2787,8 +2391,7 @@ func _place_end_turn_row() -> void:
 	_end_turn_btn.size = Vector2(p.size.x, ACTION_ROW_H)
 
 
-## Absolute place-and-size for a board node. Every board node is a free-layout
-## child, so anchors are cleared on the way through.
+## Absolute place-and-size for a board node.
 func _set_rect(node: Control, pos: Vector2, node_size: Vector2) -> void:
 	if node == null or not is_instance_valid(node):
 		return
@@ -2798,101 +2401,71 @@ func _set_rect(node: Control, pos: Vector2, node_size: Vector2) -> void:
 	node.custom_minimum_size = Vector2.ZERO
 
 
-
 # ============================================================
 # ACTION PANEL (UI overhaul, stage 7)
 # ============================================================
 # Attacks, Poke-Powers and Retreat live ON the Pokemon now, as a column of rows
-# in the info panel beside each active. The footer's ATTACK / POWER / RETREAT
-# buttons are gone; only End Turn is left.
+# in the info panel beside each active.
 #
 # Row order, top to bottom:
 #   Poke-Power   accent_2 border, transparent fill. Only if the card has one.
 #   Attack       cost pips, name, damage. One row each.
 #   Retreat      DASHED border, so it never reads as a fourth attack.
 #
-# WHY RETREAT BELONGS HERE: it costs energy, it is paid by the active Pokemon,
-# and it competes with attacking for the same turn. Putting it in the panel makes
-# that competition visible and gives it somewhere to show its cost as pips, which
-# a footer button never could.
+# WHY RETREAT BELONGS HERE: it costs energy, it is paid by the active Pokemon, and
+# it competes with attacking for the same turn.
 #
-# THE OPPONENT GETS THE SAME PANEL, always dimmed and never interactive. It is
-# there so you can read the threat before committing your turn.
+# THE OPPONENT GETS THE SAME PANEL, always dimmed and never interactive.
 #
 # ── THE LIST HAS NO UPPER BOUND ──────────────────────────────
 # A card's attacks are not the attacks it was printed with: every Technical
-# Machine adds or replaces one, Meteor Falls and gym1 Recall add the whole
-# pre-evolution chain, and ex12 Versatile adds the attacks of every Pokemon in
-# play. Past ACTION_MAX_ROWS the column becomes a ScrollContainer rather than
-# growing into the bench.
+# Machine adds or replaces one, Meteor Falls and gym1 Recall add the whole pre-
+# evolution chain, and ex12 Versatile adds the attacks of every Pokemon in
+# play.
 # ============================================================
 
 ## Rows are as wide as the info column so nearly every attack name fits on one
 ## line — the whole point of moving them off a crowded horizontal footer.
-## ISSUE #248: -5% (46 -> 44). ISSUE #268 (retest): -5% again (44 -> 41.8), which
-## is what buys the SIXTH row below - six 41.8px rows with five 6px gaps need
-## 284.8px against the five-row 254, and the holder is derived from these numbers
-## so it grew to hold them without anything else moving.
 const ACTION_ROW_H     := 41.8
-## ISSUE #248: how far the rows pull back from the side the scrollbar appears on
-## once there are more than ACTION_MAX_ROWS of them - the card side for each
-## player. Only applied when the column actually scrolls.
+## Only applied when the column actually scrolls.
 const ACTION_SCROLL_PAD := 4
-## ISSUE #248: breathing room under the last row inside the holder.
 const ACTION_ROW_SLACK := 4.0
 const ACTION_ROW_GAP   := 6
 const ACTION_PAD       := 10.0
 const ACTION_PIP       := 20.0
 const ACTION_PIP_GAP   := 3.0
 const ACTION_NAME_FONT := 16
-const ACTION_DMG_FONT  := 19
 ## Beyond this the column scrolls instead of running into the bench.
-## ISSUE #268 (retest): 5 -> 6. Five was one short of the common worst case - four
-## attacks plus a Poke-Power plus Retreat - so a scrollbar appeared on Pokemon
-## that are not unusual at all. Six covers effectively all real play; the
-## ScrollContainer is still there for a Technical Machine or ex12 Versatile
-## stacking extra attacks on top of that.
-## 2026-12-04 (board overhaul): 6 -> 7. Nothing sits under the action panels now the prizes and piles are in
-## the corners, so the column (and End Turn under it) can run further down before it has to scroll.
 const ACTION_MAX_ROWS  := 7
-## Where the action column starts inside the info column, measured from the top
-## of the active card — below the name, HP and status rows.
-## 2026-12-04 (board overhaul): 140 -> 117. The rows start STATUS_ROW_GAP under the status icons, the same gap
-## the icons keep under the damage counters, instead of ~36px down.
-## Status row: its offset from the top of the active card, and the gap kept above and below it.
+## The rows start STATUS_ROW_GAP under the status icons, the same gap the icons keep under the damage counters,
+## instead of ~36px down.
 const STATUS_ROW_DY := 76.0
 const STATUS_ROW_GAP := 12.0
 const ACTION_PANEL_TOP := STATUS_ROW_DY + 28.5 + STATUS_ROW_GAP   # 28.5 = STATUS_ICON_H
 ## How far past the bottom of the active card the column may run before it
-## scrolls. Kept clear of the bench rows above and below.
+## scrolls.
 const ACTION_PANEL_OVERHANG := 56.0
 
 ## The power button above a benched Pokemon.
-const BENCH_POWER_H    := 22.0   # ISSUE #391: 26 -> 22 so it fits under the counters
-## ISSUE #391: gap between the bottom of the bench damage counters and the power button.
+const BENCH_POWER_H    := 22.0
 const BENCH_POWER_GAP  := 2.0
-var _issue517_logged := false
 const BENCH_POWER_FONT := 13
 
 ## The stadium reader opened by clicking the header slot.
-const STADIUM_DETAIL_SIZE := Vector2(440.0, 605.0)   # 2026-12-04: +10% (400x550)
+const STADIUM_DETAIL_SIZE := Vector2(440.0, 605.0)
 const STADIUM_DETAIL_Y_BASE := 190.0
 var STADIUM_DETAIL_Y      := STADIUM_DETAIL_Y_BASE
 const STADIUM_OVERLAY_Z   := 300
-const STADIUM_USE_BTN_GAP := 24   # ISSUE #593 TWEAKABLE: gap between the Stadium screen's Yes and No
+const STADIUM_USE_BTN_GAP := 24
 
 ## The selection screens' title and hint, just below the header bar.
-## ISSUE #212: how far the BUTTONS node lifts so its children centre on the
-## match footer's midline. Measured: children centre on 1022, the bar's middle is
-## at 918 + 162/2 = 999.
 const FOOTER_BUTTON_RAISE := 23.0
 
 const SELECT_TITLE_Y := 104.0
 const SELECT_HINT_Y  := 150.0
 
-## ISSUE #238: the small selection row's horizontal box, in the container's own
-## anchor space. Its parent SELECTION_MODE is the usual 40x40 scene stub, so its
-## centre anchor resolves to x = 20 - hence -20 and 1900 for a 0..1920 box.
+## Its parent SELECTION_MODE is the usual 40x40 scene stub, so its centre anchor
+## resolves to x = 20 - hence -20 and 1900 for a 0..1920 box.
 const SELECT_ROW_LEFT  := -20.0
 var SELECT_ROW_RIGHT   := 1900.0          # screen width - 20
 ## The widest a row may be before its cards are shrunk to fit.
@@ -2904,18 +2477,10 @@ const SELECT_FOCUS_EXTRA := 60.0
 ## selection row laid over the board does not have it showing through.
 const DUEL_DIVIDER_Z := -1
 
-## ISSUE #222: the two rules that bracket the YOUR TURN / THEIR TURN label.
-## TWEAKABLE — width is the thickness, height the length, gap the clearance from
-## the label's own box.
 const DIVIDER_RULE_W   := 5.0
 const DIVIDER_RULE_H   := 34.0
 const DIVIDER_RULE_GAP := 32.0
 
-## ISSUE #252 / #252: "Their turn" became "Opponent's turn" (the board says
-## "Opponent" everywhere else, so "their" was the odd one out), and both are
-## broken over TWO LINES with the possessive on top - which is also the only way
-## "Opponent's turn" fits an 88px divider column at all.
-## ISSUE #279: the possessive goes - "Opponent turn", not "Opponent's turn".
 const TURN_LABEL_YOURS  := "Your\nturn"
 const TURN_LABEL_THEIRS := "Opponent\nturn"
 
@@ -2941,21 +2506,17 @@ func _make_bench_power_button(mon: card_object, entry: Dictionary,
 		UITheme.col_a("accent_2", 0.35))
 	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	_style_bench_power_button(btn, mon, ability)
-	# ISSUE #599/#600: usability is checked again on press (the state baked in when the bench was drawn went stale).
 	btn.pressed.connect(func():
 		if powers_and_bodies.is_power_usable(mon, ability) and not opponents_turn_active:
 			powers_and_bodies.activate_power(mon, ability))
 	_bench_power_btns.append([btn, mon, ability])
 	return btn
 
-## ISSUE #599/#600: every Bench Power button on screen, [button, Pokemon, ability] - restyled on every turn change /
-## mode change (_refresh_action_panels), not only when the bench is redrawn.
 var _bench_power_btns: Array = []
 
 func _style_bench_power_button(btn: Button, mon: card_object, ability: Dictionary) -> void:
 	var usable: bool = powers_and_bodies.is_power_usable(mon, ability) 		and not opponents_turn_active
 	btn.disabled = not usable
-	# ISSUE #590: a greyed Bench Power says why when pressed.
 	var old_c = btn.get_node_or_null("disabled_reason_catcher")
 	if old_c != null:
 		btn.remove_child(old_c)
@@ -2982,15 +2543,8 @@ func _refresh_bench_power_buttons() -> void:
 		_style_bench_power_button(b, e[1], e[2])
 		kept.append(e)
 	_bench_power_btns = kept
-	if not _issue599_logged and not kept.is_empty():
-		_issue599_logged = true
-		print("ISSUE #599 / ISSUE #600 FIX ACTIVE: Bench Power buttons re-checked on turn / mode change")
-
-var _issue599_logged := false
 
 
-## ISSUE #561: while a selection screen is choosing cards (attaching Energy, retreating, an effect's picker)
-## the Power buttons on the bench and the action panel are not drawn at all.
 func _powers_hidden_for_selection() -> bool:
 	var hide: bool = card_selection_mode_enabled or is_pokemon_selection_mode_active()
 	if hide:
@@ -2998,30 +2552,21 @@ func _powers_hidden_for_selection() -> bool:
 	return hide
 
 
-## ISSUE #218: TRUE only when it is the player's turn and no other screen owns
-## the board. Every action row on the player's panel goes through this first.
+## Every action row on the player's panel goes through this first.
 ##
 ## The list mirrors update_main_screen_buttons()'s `should_disable` — the End Turn
 ## button and the action rows must never disagree about whose turn it is — plus
 ## is_pokemon_selection_mode_active(), which covers the target-picking modes.
-var _issue491_logged := false
 
 func _player_can_act_now() -> bool:
 	if game_is_over or opponents_turn_active:
 		return false
 	if match_just_started_basic_pokemon_required or bench_setup_phase_active:
 		return false
-	# ISSUE #491: no turn has started yet. Between "Done" on the bench setup and the coin
-	# deciding who goes first there is now a long sequence (match-rule messages, the prize
-	# cards dealt one at a time, a pause, the coin call) and nothing else closed this window.
-	# The autotester's bot played Trainers, attached Energy and RETREATED in it; the first
-	# turn then started mid-retreat and left the old Active in two places and the new one in
-	# none (and a redraw loop overflowed the stack). Hand_Drag reads this gate too, so a
-	# player dragging a card during the prize deal hit the same thing.
+	# Between "Done" on the bench setup and the coin deciding who goes first there is now a
+	# long sequence (match-rule messages, the prize cards dealt one at a time, a pause, the
+	# coin call) and nothing else closed this window.
 	if turn_number <= 0:
-		if not _issue491_logged:
-			_issue491_logged = true
-			print("ISSUE #491 FIX ACTIVE: no actions before the first turn starts")
 		return false
 	if card_selection_mode_enabled or power_menu_active or copy_pick_active:
 		return false
@@ -3035,12 +2580,8 @@ func _player_can_act_now() -> bool:
 	return true
 
 
-## ISSUE #218: _player_can_act_now() plus the rules specific to ATTACKING.
 ##
-## Turn 1 cannot attack, a Paralyzed or Asleep Pokemon cannot attack, and an
-## attack already made this turn ends the turn — pressing a second one used to
-## deal its damage anyway, which is the "keep hitting the attack button" the user
-## saw. This is the silent check the rows disable themselves with (_attack_row_reason gives the
+## This is the silent check the rows disable themselves with (_attack_row_reason gives the
 ## message).
 func _player_can_attack_now() -> bool:
 	if not _player_can_act_now():
@@ -3054,7 +2595,6 @@ func _player_can_attack_now() -> bool:
 	return player_active_pokemon.special_condition not in ["Paralyzed", "Asleep"]
 
 
-## ISSUE #266: why THIS attack row is dead, in the order the player would ask.
 ##
 ## An empty string means "say nothing": the board is not the player's to act on
 ## right now (the opponent's turn, a selection screen, a message box open), and a
@@ -3064,13 +2604,11 @@ func _player_can_attack_now() -> bool:
 func _attack_row_reason(mon: card_object, attack: Dictionary, attack_name: String) -> String:
 	if not _player_can_act_now():
 		return ""
-	# Card-specific first. An attack shut off by an effect is a different sentence
-	# from one the Pokemon simply cannot pay for.
+	# Card-specific first.
 	if is_attack_disabled(mon, attack_name):
-		return mon.metadata.get("name", "") + " can't use " + attack_name + mon.due_to("attack:" + attack_name.to_lower()) + "!"   # ISSUE #590
+		return mon.metadata.get("name", "") + " can't use " + attack_name + mon.due_to("attack:" + attack_name.to_lower()) + "!"
 	if not check_attack_requirements(attack, mon):
 		return "Energy requirements not met to use " + attack_name.to_upper() + "!"
-	# OLD ISSUE 292: the attack's own printed "can't be used" condition.
 	var unusable: String = attack_effects.attack_unusable_reason(attack, mon)
 	if unusable != "":
 		return unusable
@@ -3085,15 +2623,10 @@ func _attack_row_reason(mon: card_object, attack: Dictionary, attack_name: Strin
 	return ""
 
 
-## Rebuilds one side's action panel. Called from display_pokemon(), so it
-## refreshes on every board change without a second hook.
-# ── COPY PICK (2026-11-10) ──────────────────────────────────────────────────────
-# A "choose an attack" effect (Metronome, Copy, Mirror Move, Psymimic...) shows its choices as
-# ROWS in the player's action panel, under the Pokemon's own attacks and Retreat. Metronome-style
-# attacks list what they could copy all the time (dead, refreshed with the board); once the effect
-# is choosing, those rows are the only thing on the whole screen that answers - mouse, keyboard
-# and pad (see _copy_pick_input and Board_Nav's "copy_pick" mode). Attack_Effects'
-# choose_attack_from_pool() drives it through begin_copy_pick / end_copy_pick.
+## Rebuilds one side's action panel.
+# ── COPY PICK ──────────────────────────────────────────────────────
+# A "choose an attack" effect (Metronome, Copy, Mirror Move, Psymimic...) shows its choices as ROWS
+# in the player's action panel, under the Pokemon's own attacks and Retreat.
 var copy_pick_active: bool = false
 var copy_pick_pool: Array = []
 ## Attacks that copy one of the DEFENDING Pokemon's attacks / one of ANY opposing Pokemon's.
@@ -3135,7 +2668,6 @@ func begin_copy_pick(pool: Array) -> void:
 	CardDisplay.input_blocked = true     # no card anywhere answers a click
 	if hand_drag != null:
 		hand_drag.clear_bar_selection()
-	print("COPY PICK: choosing from ", copy_pick_pool.size(), " attack(s) - everything else is locked")
 	_refresh_action_panels()
 
 
@@ -3150,15 +2682,12 @@ func end_copy_pick() -> void:
 	_refresh_action_panels()
 
 
-# ── OPTION PICK (AUDIT 2026-11-17) ─────────────────────────────────────────────────
+# ── OPTION PICK ─────────────────────────────────────────────────
 # Every non-card choice an effect asks the player ("draw how many?", a Special Condition, "your deck or
 # the opponent's?", yes / no "you may" questions, Peek's five sources, the attack Amnesia disables...) is
 # shown as ROWS in the player's action panel beside the Active, under a caption row with the question -
 # the same place and the same lock as Metronome's copy rows (it rides copy_pick_active, so Board_Nav,
-# Hand_Drag, the autotester and _copy_pick_input all treat it the same). The old bottom-right button list
-# (attack_buttons_container) is no longer used for choices.
-#   back_index - the answer B / Backspace / Escape give (the "No" / "Skip" of an optional question).
-#                -1 = the choice is FORCED: no key, pad button or click outside the rows closes it.
+# Hand_Drag, the autotester and _copy_pick_input all treat it the same).
 var option_pick_labels: Array = []
 var option_pick_caption: String = ""
 var option_pick_back_index: int = -1
@@ -3167,13 +2696,12 @@ func option_pick_active() -> bool:
 	return copy_pick_active and not option_pick_labels.is_empty()
 
 
-## The player picks one of `labels`; returns its index. Works on either side's turn and mid-attack.
+## The player picks one of `labels`; returns its index.
 func pick_option(caption: String, labels: Array, back_index: int = -1) -> int:
 	if labels.is_empty():
 		return -1
 	if labels.size() == 1 and back_index < 0:
-		# Nothing to choose. Still say what happened.
-		print("OPTION PICK: only one answer, taken: ", labels[0])
+		# Nothing to choose.
 		return 0
 	# The full-screen blockers would cover the panel (perform_attack raises opponent_blocker the moment an
 	# attack is chosen; a card flight raises animation_blocker). _copy_pick_input does the blocking instead.
@@ -3193,18 +2721,16 @@ func pick_option(caption: String, labels: Array, back_index: int = -1) -> int:
 	if _player_action_panel != null and is_instance_valid(_player_action_panel):
 		_player_action_panel.visible = true
 	_log_option_question(caption)
-	print("OPTION PICK: '", caption, "' -> ", labels, " (back ", back_index, ")")
 	_refresh_action_panels()
 	var idx: int = int(await special_attack_selected)
 	end_copy_pick()
 	opponent_blocker.visible = restore_opp
 	buttons_only_blocker.visible = restore_btn
 	idx = clampi(idx, 0, labels.size() - 1)
-	print("OPTION PICK: chose ", labels[idx])
 	return idx
 
 
-## Yes / No as two option rows. B / Backspace / Escape answer No.
+## Yes / No as two option rows.
 func pick_yes_no(caption: String, yes_text: String = "Yes", no_text: String = "No") -> bool:
 	return await pick_option(caption, [yes_text, no_text], 1) == 0
 
@@ -3215,8 +2741,7 @@ func _log_option_question(caption: String) -> void:
 
 
 ## While a copy pick is up: a click lands only inside the player's action panel (where only the
-## copy rows are live); keys and pad go to Board_Nav's copy_pick mode. Escape / pad Start still
-## open the pause menu. True = the event is dealt with (main's _input stops).
+## copy rows are live); keys and pad go to Board_Nav's copy_pick mode.
 func _copy_pick_input(event: InputEvent) -> bool:
 	if event is InputEventMouseMotion:
 		return false
@@ -3256,7 +2781,6 @@ func _build_action_panel(is_opponent: bool) -> void:
 		holder.remove_child(c)
 		c.queue_free()
 
-	# AUDIT 2026-11-17: an option pick owns the player's panel - the question and its answers, nothing else.
 	if not is_opponent and option_pick_active():
 		var opt_rows: Array = [{"kind": "caption", "text": option_pick_caption, "enabled": false}]
 		for idx in option_pick_labels.size():
@@ -3284,14 +2808,10 @@ func _build_action_panel(is_opponent: bool) -> void:
 				"kind": "power",
 				"text": String(ability.get("name", "Power")),
 				"enabled": live,
-				# ISSUE #590: a greyed Power says why when pressed.
 				"disabled_reason": powers_and_bodies.power_block_reason(mon, ability) if (not live and not is_opponent and _player_can_act_now()) else "",
 				"action": func(): await powers_and_bodies.activate_power(mon, ability),
 			})
-		# AUDIT 2026-11-17: the Stadium's own once-a-turn action (Lucky Stadium, Radio Tower, Ancient Ruins...).
 		# Nothing a person could press reached these before - they were only in the unused Power menu.
-		# ISSUE #593: the row stays on the board GREYED when the Stadium can't be used (used this turn / blocked),
-		# and pressing it opens the same Stadium screen as clicking the Stadium card.
 		if not is_opponent:
 			for st_entry in powers_and_bodies.stadium_action_entries_for_player():
 				rows.append({
@@ -3309,15 +2829,10 @@ func _build_action_panel(is_opponent: bool) -> void:
 		var usable := false
 		var why := ""
 		if not is_opponent:
-			# ISSUE #218: _player_can_attack_now() is the WHOLE gate. The row used to
-			# check only "is this attack legal for this Pokemon", which meant it stayed
-			# live during the opponent's turn, during every selection screen and after
-			# the player had already attacked - so it could be pressed over and over.
 			usable = (_player_can_attack_now()
 				and (not is_attack_disabled(mon, attack_name))
 				and check_attack_requirements(attack, mon)
 				and attack_effects.attack_unusable_reason(attack, mon) == "")
-			# ISSUE #266: and if it is dead, WHY it is dead.
 			if not usable:
 				why = _attack_row_reason(mon, attack, attack_name)
 		rows.append({
@@ -3330,9 +2845,8 @@ func _build_action_panel(is_opponent: bool) -> void:
 		})
 
 	var copy_rows: Array = []   # added after Retreat, so the panel reads attacks, Retreat, then copies
-	# ── Copy rows (2026-11-10) ── Metronome and every other "choose an attack" effect.
+	# ── Copy rows ── Metronome and every other "choose an attack" effect.
 	# Before it is used: the attacks a Metronome-style attack could copy, listed but dead.
-	# While it is choosing: those rows (the effect's real pool) are the ONLY live ones.
 	if not is_opponent:
 		if copy_pick_active:
 			for r in rows:
@@ -3365,13 +2879,7 @@ func _build_action_panel(is_opponent: bool) -> void:
 
 	# ── Retreat ── the opponent's panel has none: it is not your decision.
 	if not is_opponent:
-		# ISSUE #266: THE ROW IS GATED ON THE REAL RULE, NOT A SUBSET OF IT.
 		#
-		# It used to test three of can_retreat()'s eleven blockers, so a Pokemon that
-		# was Asleep, short of Energy, held by Boost Energy or facing a Snorlax still
-		# had a live-looking Retreat row that only failed once it was pressed.
-		# can_retreat() IS the rule, so the row asks it - and the same call supplies
-		# the sentence the player gets if they press it anyway.
 		var retreat_ok := _player_can_act_now()
 		var retreat_why := ""
 		if retreat_ok:
@@ -3396,8 +2904,6 @@ func _render_action_rows(holder: Control, rows: Array, is_opponent: bool) -> voi
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", ACTION_ROW_GAP)
 
-	# AUDIT 2026-11-17: an option pick's caption wraps to any height, so its column always scrolls rather
-	# than spilling out of the panel.
 	var scrolls: bool = rows.size() > ACTION_MAX_ROWS or rows.any(func(r): return String(r.get("kind", "")) == "caption")
 	if scrolls:
 		var scroll := ScrollContainer.new()
@@ -3405,10 +2911,8 @@ func _render_action_rows(holder: Control, rows: Array, is_opponent: bool) -> voi
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 		holder.add_child(scroll)
-		# ISSUE #248: a vertical scrollbar is drawn INSIDE the ScrollContainer, at
-		# its right edge - which on the player's side is the edge facing the active
-		# card, so it landed on top of the attack rows. The rows pull back
-		# ACTION_SCROLL_PAD from whichever edge that is for this side.
+		# The rows pull back ACTION_SCROLL_PAD from whichever edge that is for this
+		# side.
 		var pad := MarginContainer.new()
 		pad.set_anchors_preset(Control.PRESET_FULL_RECT)
 		pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -3425,8 +2929,7 @@ func _render_action_rows(holder: Control, rows: Array, is_opponent: bool) -> voi
 	for r in rows:
 		if String(r.get("kind", "")) == "caption":
 			var cap := _make_caption_row(String(r.get("text", "")))
-			# ISSUE #562: the caption breathes up to CAPTION_PULSE_SCALE inside a scrolling (clipping) column, so
-			# at full width its grown edges were cropped. It sits inside a margin that leaves room for the swell.
+			# It sits inside a margin that leaves room for the swell.
 			var cap_pad := MarginContainer.new()
 			cap_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			cap_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -3436,12 +2939,10 @@ func _render_action_rows(holder: Control, rows: Array, is_opponent: bool) -> voi
 				cap_pad.add_theme_constant_override(side, CAPTION_PULSE_PAD_Y)
 			cap_pad.add_child(cap)
 			col.add_child(cap_pad)
-			_pulse_caption(cap)   # ISSUE #505
+			_pulse_caption(cap)
 			continue
 		var row_btn := _make_action_row(r, is_opponent)
 		col.add_child(row_btn)
-		# ISSUE #505: a choice an effect has just put on the panel (a "you may" option, Metronome's copy
-		# rows) gets a soft glint sweeping across it so it is obvious something is waiting to be pressed.
 		var rk := String(r.get("kind", ""))
 		if not is_opponent and bool(r.get("enabled", false)) and (rk == "option" or (rk == "copy" and copy_pick_active)):
 			_add_row_glint(row_btn, shine_i)
@@ -3451,7 +2952,7 @@ func _render_action_rows(holder: Control, rows: Array, is_opponent: bool) -> voi
 		_place_end_turn_row()
 
 
-## AUDIT 2026-11-17: the question over an option pick's answer rows. Wraps onto as many lines as it needs.
+## Wraps onto as many lines as it needs.
 func _make_caption_row(text: String) -> Control:
 	var lbl := Label.new()
 	UIKit.set_label(lbl, "chip", text, "accent")
@@ -3464,11 +2965,8 @@ func _make_caption_row(text: String) -> Control:
 	return lbl
 
 
-## ISSUE #505 -- TWEAKABLE: the caption's slow breathe (scale, seconds per half) and the glint across the
-## answer rows (its width as a share of the row, sweep time, the rest between sweeps, the stagger per row).
 const CAPTION_PULSE_SCALE := 1.06
 const CAPTION_PULSE_HALF := 0.9
-## ISSUE #562 -- TWEAKABLE: room left round the caption so its pulse is never cropped.
 const CAPTION_PULSE_PAD_X := 12
 const CAPTION_PULSE_PAD_Y := 6
 const ROW_GLINT_WIDTH := 0.35
@@ -3478,7 +2976,6 @@ const ROW_GLINT_STAGGER := 0.12
 const ROW_GLINT_ALPHA := 0.35
 
 
-## ISSUE #505: the option pick's question grows and shrinks slowly.
 func _pulse_caption(lbl: Control) -> void:
 	if UITheme.motion_reduced():
 		return
@@ -3492,7 +2989,6 @@ func _pulse_caption(lbl: Control) -> void:
 	tw.tween_property(lbl, "scale", Vector2.ONE, CAPTION_PULSE_HALF).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
-## ISSUE #505: a soft white glint that sweeps left to right across an answer row, again and again.
 func _add_row_glint(btn: Control, index: int) -> void:
 	if UITheme.motion_reduced():
 		return
@@ -3525,8 +3021,7 @@ func _add_row_glint(btn: Control, index: int) -> void:
 	run.call_deferred()
 
 
-## One row. A Button so it keeps focus, hover and the press-to-fire behaviour
-## every other button in the game has.
+## One row.
 func _make_action_row(row: Dictionary, is_opponent: bool) -> Button:
 	var kind: String = row["kind"]
 	var enabled: bool = bool(row["enabled"]) and not is_opponent
@@ -3550,27 +3045,21 @@ func _make_action_row(row: Dictionary, is_opponent: bool) -> Button:
 		btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		btn.modulate.a = 0.75
 	elif enabled and row.has("action"):
-		# ISSUE #218 (retest): "Button pressed = disabled", before anything else
-		# happens. The blocker fix above closes the hole properly, but the press
-		# itself must not be repeatable either: a disabled Button emits no `pressed`
-		# at all, so killing the whole row set on the way IN is a hard stop that
-		# does not depend on how fast the rest of the turn gets going.
+		# The blocker fix above closes the hole properly, but the press itself must
+		# not be repeatable either: a disabled Button emits no `pressed` at all, so
+		# killing the whole row set on the way IN is a hard stop that does not depend
+		# on how fast the rest of the turn gets going.
 		btn.pressed.connect(_run_action_row.bind(row))
 	elif String(row.get("disabled_reason", "")) != "":
-		# ISSUE #266: dead, but not silent.
 		_add_disabled_reason_catcher(btn, String(row["disabled_reason"]))
 
 	_fill_action_row(btn, row, enabled)
 	return btn
 
 
-## ISSUE #266: lets a DISABLED action row still explain itself when it is pressed.
 ##
 ## The button really is `disabled` - it emits no `pressed`, so #217's "one action
-## per turn" hard stop is untouched and no dead row can ever fire its action. The
-## explanation comes from a transparent Control laid over the button instead: a
-## child Control is picked by the GUI ahead of its parent, and a parent being
-## disabled does not stop it from receiving the click.
+## per turn" hard stop is untouched and no dead row can ever fire its action.
 ##
 ## Only ever added to a row that is dead AND has something worth saying - never
 ## to a live one, where it would swallow the real press, and never when the reason
@@ -3581,15 +3070,12 @@ func _add_disabled_reason_catcher(btn: Button, reason: String) -> void:
 	var catcher := Control.new()
 	catcher.name = "disabled_reason_catcher"
 	catcher.set_anchors_preset(Control.PRESET_FULL_RECT)
-	# ISSUE #590: PASS, not STOP - when the button is live again (the action button is reused for the next card) the
-	# catcher ignores the click and it reaches the button underneath.
 	catcher.mouse_filter = Control.MOUSE_FILTER_PASS
 	catcher.set_meta("disabled_reason", reason)
 	catcher.gui_input.connect(_on_disabled_row_input.bind(catcher))
 	btn.add_child(catcher)
 
 
-## ISSUE #266: one message per press, never a queue of them.
 func _on_disabled_row_input(event: InputEvent, catcher: Control) -> void:
 	# UIInput.is_click, never a raw button test - the mouse WHEEL is a mouse button
 	# event too, and scrolling a long action panel must not fire this.
@@ -3597,7 +3083,7 @@ func _on_disabled_row_input(event: InputEvent, catcher: Control) -> void:
 		return
 	var host = catcher.get_parent()
 	if host is BaseButton and not (host as BaseButton).disabled:
-		return   # ISSUE #590: live again - let the button have the click
+		return
 	catcher.accept_event()
 	if _disabled_reason_showing:
 		return
@@ -3609,15 +3095,14 @@ func _on_disabled_row_input(event: InputEvent, catcher: Control) -> void:
 	_disabled_reason_showing = false
 
 
-## ISSUE #218: fires one action row and kills every row on the way in.
 ##
 ## The rows are rebuilt from scratch by _build_action_panel on the next board
 ## refresh (and on every turn transition, see _refresh_action_panels), so nothing
 ## has to remember to switch them back on - they come back in whatever state the
 ## new turn state says they should be in.
 func _run_action_row(row: Dictionary) -> void:
-	# The tutorial may block this row; the rows are left live so the player can choose again.
-	# AUDIT 2026-11-17: never an effect's own answer rows (copy / option) - the effect is already under way.
+	# The tutorial may block this row; the rows are left live so the player can choose again. never an
+	# effect's own answer rows (copy / option) - the effect is already under way.
 	var row_kind := String(row.get("kind", ""))
 	var tut_block: String = "" if row_kind in ["copy", "option"] else tutorial.gate(row_kind, {"attack": row.get("attack", {})})
 	if tut_block != "":
@@ -3629,18 +3114,15 @@ func _run_action_row(row: Dictionary) -> void:
 	if String(row.get("kind", "")) in ["power", "stadium"]:
 		# A power that is refused or changes nothing (Step In with Dragonite Active, a Power
 		# Blocked message...) never redraws the board, so the rows it killed above stayed dead:
-		# attacks could not be pressed or even hovered. Rebuild them once the power is done -
-		# they come back in whatever state the board is now in.
+		# attacks could not be pressed or even hovered.
 		await row["action"].call()
 		if _should_bail() or opponents_turn_active:
 			return
-		print("POWER ROW FIX ACTIVE: action rows rebuilt after ", row.get("text", "power"))
 		_refresh_action_panels()
 		return
 	row["action"].call()
 
 
-## ISSUE #218: hard-disable every action row on both panels, this frame.
 ##
 ## Also used by End Turn: pressing it commits the turn, so the rows must go dead
 ## at the same instant rather than staying live through the hand-over.
@@ -3661,11 +3143,10 @@ func _all_buttons_under(node: Node) -> Array:
 	return out
 
 
-## Border and fill per row kind. Powers take accent_2; attacks AND Retreat share
-## the accent look (ISSUE #312: the old muted Retreat border read as disabled).
+## Border and fill per row kind.
 func _action_row_box(kind: String, enabled: bool, hover: bool) -> StyleBox:
-	# 2026-12-09 (user): a SOLID TILE, not glass (see UIKit.make_tile_style). The 1px
-	# ring stays only where it MEANS something - a usable row - in the row's own colour.
+	# The 1px ring stays only where it MEANS something - a usable row - in the row's own
+	# colour.
 	var sb: SolidTileStyle = UIKit.make_tile_style(0.0, UITheme.m("corner_radius"))
 	sb.content_margin_left = ACTION_PAD
 	sb.content_margin_right = ACTION_PAD
@@ -3673,7 +3154,6 @@ func _action_row_box(kind: String, enabled: bool, hover: bool) -> StyleBox:
 	sb.content_margin_bottom = 4
 	sb.outline_px = 1
 	var tint_key := "accent_2" if kind in ["power", "stadium"] else "accent"
-	# ISSUE #312: Retreat shares the attack look, so a live Retreat row never reads as disabled.
 	if hover:
 		sb.fill = sb.fill.lerp(UITheme.col(tint_key), 0.10)
 	if kind in ["power", "stadium"]:
@@ -3684,13 +3164,11 @@ func _action_row_box(kind: String, enabled: bool, hover: bool) -> StyleBox:
 	return sb
 
 
-## ISSUE #216: ONE COST PIP — the printed energy symbol, not a coloured dot.
 ##
-## The attack-mode buttons have always drawn the real icons out of
-## ENERGY_ICON_DIR (_build_attack_button_content); the action rows that replaced
-## them in stage 7 were built with flat coloured Panels instead, so the board had
-## two different vocabularies for the same thing. A type with no art on disk
-## still falls back to the coloured disc rather than leaving a gap.
+## The attack-mode buttons have always drawn the real icons out of ENERGY_ICON_DIR
+## (_build_attack_button_content); the action rows that replaced them in stage 7
+## were built with flat coloured Panels instead, so the board had two different
+## vocabularies for the same thing.
 func _make_cost_pip(energy_type: String, alpha: float) -> Control:
 	var path := ENERGY_ICON_DIR + "color_icon_" + energy_type.to_lower() + ".png"
 	if ResourceLoader.exists(path):
@@ -3729,8 +3207,7 @@ func _fill_action_row(btn: Button, row: Dictionary, enabled: bool) -> void:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(box)
 
-	# Cost pips. Attacks read theirs from the attack dict (ex11's Delta Aura
-	# rewrites it), retreat from the card's retreat cost.
+	# Cost pips.
 	var cost: Array = []
 	if kind == "attack":
 		cost = (row["attack"] as Dictionary).get("cost", [])
@@ -3756,9 +3233,7 @@ func _fill_action_row(btn: Button, row: Dictionary, enabled: bool) -> void:
 	UIKit.set_label(name_lbl, "attack_name", display_name,
 		"accent_2" if kind in ["power", "stadium"] else "field_fg")
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	# ISSUE #223: centred in whatever is left between the pips and the damage, so
-	# the names line up down the column instead of jogging sideways with each
-	# attack's cost count. Same rule the old footer buttons followed.
+	# Same rule the old footer buttons followed.
 	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -3781,7 +3256,6 @@ func _fill_action_row(btn: Button, row: Dictionary, enabled: bool) -> void:
 
 # Refreshes the hand display for either player or opponent using standard sizes and containers
 var _reveal_held := false
-# OLD ISSUE 375 DEV: match recorder — every real match (DebugMode, not the autotester) to user://match_logs/*.jsonl.
 const MatchRecorder = preload("res://Scripts/Main_Match_Gameplay_Scripts/Match_Recorder.gd")
 var _recorder = null
 var _recorder_checked := false
@@ -3822,9 +3296,7 @@ func refresh_hand_display(is_opponent: bool) -> void:
 	else:
 		display_hand_cards_array(player_hand, player_hand_container, card_scales[11])
 
-## AUDIT 2026-11-16: Clairvoyance (base3-52 Omanyte) - "Your opponent plays with his or her hand face up." Its check
-## (is_clairvoyance_active) was never called, so the Power did nothing. While the player's Omanyte has it working,
-## the CPU's hand is drawn face up. (A CPU Omanyte needs nothing: the CPU never hides information from itself.)
+## While the player's Omanyte has it working, the CPU's hand is drawn face up.
 var _clairvoyance_shown := false
 func _clairvoyance_on() -> bool:
 	return powers_and_bodies != null and powers_and_bodies.is_clairvoyance_active()
@@ -3832,15 +3304,10 @@ func _clairvoyance_on() -> bool:
 ## Called on every board redraw: Omanyte arriving, leaving, or falling Asleep/Confused/Paralyzed flips the hand.
 func _sync_clairvoyance_hand() -> void:
 	if _clairvoyance_on() != _clairvoyance_shown:
-		print("AUDIT 2026-11-16 FIX ACTIVE: Clairvoyance ", "on" if not _clairvoyance_shown else "off", " - redrawing the opponent's hand")
 		refresh_hand_display(true)
 
-# Display active and bench pokemon for either player or opponent. is_opponent: true for opponent, false for player
-# ISSUE #440: Fossil Ditto is ALWAYS a copy of the current Defending Pokémon. It was only
-# re-synced at turn changes, KOs and retreats, so after a Switch / Gust of Wind / forced
-# switch / evolving the Defending Pokémon it kept the OLD card's Weakness, Resistance and
-# attacks until the next turn. Every one of those redraws the board through here, so the
-# sync rides along (guarded: update_ditto_transform redraws through here itself).
+# It was only re-synced at turn changes, KOs and retreats, so after a Switch / Gust of Wind / forced switch /
+# evolving the Defending Pokémon it kept the OLD card's Weakness, Resistance and attacks until the next turn.
 var _ditto_sync_running: bool = false
 
 func display_pokemon(is_opponent: bool) -> void:
@@ -3855,14 +3322,14 @@ func display_pokemon(is_opponent: bool) -> void:
 		var after_o: String = opponent_active_pokemon.uid if opponent_active_pokemon != null else ""
 		if before_p != after_p or before_o != after_o:
 			pass
-		_sync_clairvoyance_hand()   # AUDIT 2026-11-16
+		_sync_clairvoyance_hand()
 	cry_watch()   # MATCH CRIES: a Pokemon that just came into play / evolved / became Active calls out
 	var active_pokemon = opponent_active_pokemon if is_opponent else player_active_pokemon
 	var bench_pokemon_array = opponent_bench if is_opponent else player_bench
 	var active_container = opponent_active_container if is_opponent else player_active_container
 	var bench_container = opponent_bench_container if is_opponent else player_bench_container
 	
-	# Clear active pokemon container. ISSUE #171: detach first.
+	# Clear active pokemon container.
 	for child in active_container.get_children():
 		active_container.remove_child(child)
 		child.queue_free()
@@ -3875,19 +3342,15 @@ func display_pokemon(is_opponent: bool) -> void:
 		active_container.add_child(active_card_display)
 		active_card_display.load_card_image(active_pokemon.uid, ACTIVE_CARD, active_pokemon)
 		active_card_display.card_clicked.connect(this_card_clicked)
-		# ISSUE #304: a changed type can come from anything (an Energy attached to
-		# Kecleon, a Holon tool, Crystal Type...) and most of those paths never
-		# touch the status row, so every board redraw refreshes it.
 		update_status_icons(active_pokemon, is_opponent)
 	else:
-		# ISSUE #214: an EMPTY SLOT, not a hole in the board. A slot the player can
-		# see is information — "a Pokemon goes here" — where blank field is a bug
-		# they have to rule out. Same component the collection walls use.
+		# A slot the player can see is information — "a Pokemon goes here" — where
+		# blank field is a bug they have to rule out.
 		var empty_active := UIKit.make_slot(ACTIVE_CARD)
 		empty_active.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		active_container.add_child(empty_active)
 	
-	# Clear bench container. ISSUE #171: detach first — see display_hand_cards_array.
+	# Clear bench container.
 	for child in bench_container.get_children():
 		bench_container.remove_child(child)
 		child.queue_free()
@@ -3899,15 +3362,12 @@ func display_pokemon(is_opponent: bool) -> void:
 	# bench_container is an HBoxContainer so slots are laid out horizontally.
 	if bench_pokemon_array.size() > 0:
 		for bench_pokemon in bench_pokemon_array:
-			# ISSUE #235: no HP NUMBER on the bench, and the counters sit
-			# BENCH_SLOT_SEP under the card rather than 4px.
 			var slot = build_pokemon_slot_with_energies_and_hp(bench_pokemon, BENCH_CARD, 16,
 				false, true, true, false, BENCH_SLOT_SEP)
 			bench_container.add_child(slot)
 
-	# ISSUE #214: the rest of the bench is drawn as empty slots, so the row is
-	# always five wide and the player can see how much room is left. They are
-	# MOUSE_FILTER_IGNORE, so nothing about clicking a real bench Pokemon changes.
+	# They are MOUSE_FILTER_IGNORE, so nothing about clicking a real bench Pokemon
+	# changes.
 	for _i in range(BENCH_SLOTS - bench_pokemon_array.size()):
 		bench_container.add_child(_make_empty_bench_slot())
 			
@@ -3917,18 +3377,13 @@ func display_pokemon(is_opponent: bool) -> void:
 	# Attacks, powers and retreat live on the Pokemon now.
 	_build_action_panel(is_opponent)
 
-## ISSUE #232: AN EMPTY BENCH SLOT IS THE SIZE OF A CARD, NOT OF A WHOLE SLOT.
 ##
-## The placeholder used to be a bare UIKit.make_slot(BENCH_CARD) dropped straight
-## into the bench HBoxContainer. A BoxContainer stretches its children on the
-## cross axis, so the outline was pulled to the FULL row height - card plus the
-## HP line plus the damage counters - and read as a much bigger box than the card
-## that would go in it.
+## A BoxContainer stretches its children on the cross axis, so the outline was
+## pulled to the FULL row height - card plus the HP line plus the damage counters
+## - and read as a much bigger box than the card that would go in it.
 ##
 ## It is wrapped in the same VBox shape a real slot has instead: a card-sized
-## outline, then a spacer standing in for the counter row. The wrapper takes the
-## stretching, the outline keeps the card's exact rect, and the empty slots line
-## up with the occupied ones on both edges.
+## outline, then a spacer standing in for the counter row.
 func _make_empty_bench_slot() -> Control:
 	var wrap := VBoxContainer.new()
 	wrap.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -3998,7 +3453,7 @@ func update_selection_mode_labels(array_displayed: Array, is_starting_game: bool
 # Function to change the text, enabled mode and function of the action button.
 func update_action_button() -> void:
 	var stale_c = action_button.get_node_or_null("disabled_reason_catcher") if action_button != null else null
-	if stale_c != null:   # ISSUE #590: a "Cannot evolve" reason from the last card
+	if stale_c != null:
 		action_button.remove_child(stale_c)
 		stale_c.queue_free()
 	
@@ -4070,7 +3525,6 @@ func update_action_button() -> void:
 			action_button.text = "Cannot evolve"
 			action_button.disabled = true
 			action_button.theme = theme_disabled
-			# ISSUE #590 (user): pressing it says WHY, naming the card / effect.
 			var evo_why: String = evolve_block_reason(selected_card_for_action)
 			note_590("Cannot evolve: " + evo_why)
 			_add_disabled_reason_catcher(action_button, evo_why)
@@ -4083,16 +3537,14 @@ func update_action_button() -> void:
 		# Only disable the button if the action avaialable is none
 		action_button.disabled = (action_info["action"] == "NONE")
 		
-		# If the action button is disabled, change the colour. Change colour if it is enabled
+		# If the action button is disabled, change the colour.
 		if action_button.disabled:
 			action_button.theme = theme_disabled
 		else:
 			action_button.theme = theme_green
 
 # Displays the prize cards for the specified player in their prize cards container
-## OLD ISSUE 375: a Prize is face up when an effect turned that card over (Island Hermit, Card-Flip Game...) OR its side
-## plays with Prizes face up (Here Comes Team Rocket!, "for the rest of the game"). Those side flags were set by the card
-## but never read anywhere, so it did nothing.
+## Those side flags were set by the card but never read anywhere, so it did nothing.
 func prize_is_face_up(card: card_object, is_opponent: bool) -> bool:
 	return card.prize_face_up or (opponent_prizes_face_up if is_opponent else player_prizes_face_up)
 
@@ -4112,14 +3564,12 @@ func display_prize_cards(is_opponent: bool) -> void:
 		prize_cards_container = player_prize_container
 		prize_cards = player_prize_cards
 
-	# Clear any existing cards from the container. ISSUE #171: detach first.
+	# Clear any existing cards from the container.
 	for child in prize_cards_container.get_children():
 		prize_cards_container.remove_child(child)
 		child.queue_free()
 	
-	# Remember the count this side STARTED with. Taken prizes leave a greyed slot
-	# behind rather than closing the gap: the count is meant to be read spatially,
-	# and a block that re-flows every time a prize is taken cannot be.
+	# Remember the count this side STARTED with.
 	if is_opponent:
 		opponent_prize_start = maxi(opponent_prize_start, prize_cards.size())
 	else:
@@ -4138,19 +3588,13 @@ func display_prize_cards(is_opponent: bool) -> void:
 		
 		# Load the card image with a size appropriate for prize cards
 		var prize_sleeve = opponent_sleeve_small if is_opponent else player_sleeve_small
-		prize_card_display.load_card_image(prize_card.uid, PRIZE_SIZE, prize_card, hide_hidden_cards and not prize_is_face_up(prize_card, is_opponent), prize_sleeve)   # OLD ISSUE 364: face-up Prizes
+		prize_card_display.load_card_image(prize_card.uid, PRIZE_SIZE, prize_card, hide_hidden_cards and not prize_is_face_up(prize_card, is_opponent), prize_sleeve)
 		
 		# Connect the signal so prize cards can be clicked if needed
 		prize_card_display.card_clicked.connect(this_card_clicked)
 
 	# One empty slot per prize already taken, so the 3 x 2 block keeps its shape.
 	#
-	# ISSUE #214: and the block is padded out to a full 3 x 2 even when the match
-	# STARTED with fewer than six prizes (some opponents are best-of-3 or short
-	# matches), so the corner always reads as a prize block rather than as a
-	# ragged row of two.
-	# ISSUE #261: the row is PRIZE_COLUMNS wide and one deep, so a match started
-	# with fewer than six prizes still draws a full row of slots and no more.
 	var slots_needed: int = maxi(started_with, PRIZE_COLUMNS)
 	for _i in range(slots_needed - prize_cards.size()):
 		var taken := UIKit.make_slot(PRIZE_SIZE)
@@ -4166,8 +3610,6 @@ func display_active_pokemon_energies(is_opponent: bool = false) -> void:
 	# Always refresh attached trainer cards display (PlusPower, Defender)
 	trainer_effects.display_attached_trainer_cards(is_opponent)
 
-	# ISSUE #171: detach before freeing, or the old stack is still parented (and
-	# still drawn) while the new one is added over it.
 	for child in energy_container.get_children():
 		energy_container.remove_child(child)
 		child.queue_free()
@@ -4178,7 +3620,6 @@ func display_active_pokemon_energies(is_opponent: bool = false) -> void:
 	if active_pokemon.attached_energies.size() == 0:
 		return
 
-	# ISSUE #240: -10% (card_scales[11] 100x138 -> 90x124).
 	var energy_card_size = ATTACH_CARD_SIZE
 	var card_width = energy_card_size.x
 	var n = active_pokemon.attached_energies.size()
@@ -4191,30 +3632,15 @@ func display_active_pokemon_energies(is_opponent: bool = false) -> void:
 		energy_container.add_child(energy_display)
 		energy_display.load_card_image(attached_energy.uid, energy_card_size, attached_energy)
 		energy_display.position.x = overlap_offset * i if is_opponent else -(i * overlap_offset)
-		# ISSUE #394: the stack peeks out on the RIGHT for the player, the LEFT for the opponent.
 		_decorate_electrode_energy(energy_display, attached_energy, energy_card_size, -1 if is_opponent else 1)
 		
-## ISSUE #161: HOW FAR APART THE CARDS IN AN ATTACHMENT PEEK-STACK SIT.
 ##
-## The stack used to step a flat 80px per card and only compress past SIX, and
-## even then to a 480px target. Both actives sit in a 96px attachment column near
-## the edge of the board, so the FIFTH energy was already ~320px out — off the
-## left of the screen for the player and off the right for the opponent. That is
-## what "the game never seems to be aware of a 5th energy" actually was: the
-## energy was attached and counted, it just could not be seen.
+## Both actives sit in a 96px attachment column near the edge of the board, so the
+## FIFTH energy was already ~320px out — off the left of the screen for the player
+## and off the right for the opponent.
 ##
-## The whole stack is now held inside ATTACH_STACK_SPAN however many cards are on
-## it, so the fan gets tighter rather than longer. TWEAKABLE.
-## 160, not 210: the attachment column is only DUEL_COL_ATTACH (96) wide and the
-## player's stack fans LEFT from it, so anything wider walks into the left rail.
-## ISSUE #217 (retest): 160 -> 300. The stacks fan OUTWARD from the attachment
-## column into the band between the duel row and the rail, and at the duel row's
-## y (326..645) that band is completely empty - the rail's own occupants sit at
-## y 132..239 and y 690..767. 160px was throwing away roughly twice as much free
-## space as it was using, which is exactly what the retest said.
-## 2026-12-04: 300 -> 246 and step 80 -> 66 - the duel row is 80px wider, so the stacks have that much less
-## band to fan into before the screen edge.
-## 2026-12-04 (board overhaul): 246/66 -> 210/56 so the bigger actives fit.
+## The whole stack is now held inside ATTACH_STACK_SPAN however many cards are on it, so the fan gets
+## tighter rather than longer.
 const ATTACH_STACK_SPAN := 210.0
 const ATTACH_STACK_STEP := 56.0
 
@@ -4235,41 +3661,28 @@ func _stack_offset(count: int, card_width: float) -> float:
 # Returns the VBoxContainer ready to add to any HBoxContainer / layout parent.
 #
 # ALIGNMENT: card_area Control has a fixed custom_minimum_size = card_size.
-# Energy cards use NEGATIVE y positions to extend upward outside card_area without
-# affecting the VBoxContainer's layout height, so the pokemon card and HP label never shift.
-var _issue59_zorder_logged: bool = false
-## ISSUE #235: `show_hp_number` and `separation` are new. A BENCH slot shows the
-## damage-counter blocks but NOT the "30 / 50" line - five of those across the
-## board was five numbers nobody reads while the blocks say the same thing at a
-## glance - and it sits its counters 2px under the card instead of 4.
+## A BENCH slot shows the damage-counter blocks but NOT the "30 / 50" line - five
+## of those across the board was five numbers nobody reads while the blocks say
+## the same thing at a glance - and it sits its counters 2px under the card
+## instead of 4.
 func build_pokemon_slot_with_energies_and_hp(card_obj: card_object, card_size: Vector2, label_font_size: int, _is_active: bool = false, show_hp_and_energies: bool = true, show_energies: bool = true, show_hp_number: bool = true, separation: int = 4) -> VBoxContainer:
 
 	var slot = VBoxContainer.new()
 	slot.alignment = BoxContainer.ALIGNMENT_CENTER
 	slot.add_theme_constant_override("separation", separation)
 
-	# Bench power button. Built only for the player's own bench slots — `_is_active` is
-	# false there and true for the focus/preview slots the retreat and selection screens
-	# build, which must stay plain.
-	# ISSUE #391: it used to be the slot's FIRST child, so it sat above the card (under the
-	# stacked energies, which hid it) and, the slot being centre-aligned, pushed the card
-	# ~14px down. It is now built here but added LAST, below the damage counters, inside a
-	# zero-height holder so it takes no layout space: the card stays exactly where a slot
-	# without a power puts it.
+	# Bench power button.
 	var bench_power_btn: Button = null
 	if not _is_active and show_hp_and_energies and powers_and_bodies != null \
-			and card_obj in player_bench and not _powers_hidden_for_selection():   # ISSUE #561
+			and card_obj in player_bench and not _powers_hidden_for_selection():
 		var printed: Array = powers_and_bodies.printed_powers_for(card_obj)
 		if not printed.is_empty():
 			bench_power_btn = _make_bench_power_button(card_obj, printed[0], card_size)
 
-	# ISSUE #47: show_energies can suppress the stacked-energy display independently of the HP label
-	# (used by the player retreat screen, where energies are already listed as selectable cards).
 	var energy_count = card_obj.attached_energies.size() if (show_hp_and_energies and show_energies) else 0
 	
 	# Per-energy visible strip: starts at 12% of card height, shrinks by 1% per extra energy
 	# attached (beyond the first), floored at a hard minimum of 10px so it never disappears.
-	# This prevents a large stack from overflowing the UI vertically.
 	var base_fraction = 0.12
 	var shrink_per_card = 0.01
 	var min_px = 10.0
@@ -4284,19 +3697,13 @@ func build_pokemon_slot_with_energies_and_hp(card_obj: card_object, card_size: V
 	card_area.mouse_filter = MOUSE_FILTER_PASS
 	slot.add_child(card_area)
 	
-	# ISSUE #60 FIX: show attached tool/trainer cards (Defender, PlusPower, etc.) stacked ABOVE the
-	# energy cards for bench Pokémon so they read as attached too. The Active Pokémon shows its tools
-	# via display_attached_trainer_cards, so only render them here for bench slots.
-	# ISSUE #83: gate the stacked tools on `show_energies` too. Normal bench slots (show_energies=true)
-	# keep stacking their tools; the retreat/preview FOCUS Pokémon (show_energies=false) renders its
-	# tools as separate cards beside it instead, so it must not ALSO stack them here (double image).
+	# The Active Pokémon shows its tools via display_attached_trainer_cards, so only render them here
+	# for bench slots. Normal bench slots (show_energies=true) keep stacking their tools; the
+	# retreat/preview FOCUS Pokémon (show_energies=false) renders its tools as separate cards beside it
+	# instead, so it must not ALSO stack them here (double image).
 	#
-	# ISSUE #60 FIX (retest sub-issue 1 — the real z-order cause): Godot draws siblings in child order,
-	# so whatever is added LAST is in FRONT. The whole stack must therefore be built strictly
-	# back-to-front: highest tool → lowest tool → highest energy → lowest energy → Pokémon card. The
-	# tools used to be added AFTER the energies, which put every tool in front of the topmost energy
-	# card even though it sits further up the stack. Reversing the two blocks is the fix; the
-	# highest-first iteration inside each block orders the cards within it.
+	# The whole stack must therefore be built strictly back-to-front: highest tool → lowest tool →
+	# highest energy → lowest energy → Pokémon card.
 	if show_hp_and_energies and show_energies and card_obj.current_location == "bench" and card_obj.attached_cards.size() > 0:
 		var tool_offset = energy_offset if energy_offset > 0 else max(min_px, card_size.y * base_fraction)
 		var stack_top = energy_count * energy_offset  # top edge of the energy stack (upward)
@@ -4311,8 +3718,6 @@ func build_pokemon_slot_with_energies_and_hp(card_obj: card_object, card_size: V
 			tool_display.mouse_filter = MOUSE_FILTER_IGNORE
 		# One-shot: this runs inside the per-slot draw path, called on every board refresh, so an
 		# unconditional print would produce dozens of identical lines per attack.
-		if not _issue59_zorder_logged:
-			_issue59_zorder_logged = true
 
 	if show_hp_and_energies and energy_count > 0:
 		# Add energies in REVERSE draw order so energy[0] (first attached) renders on top.
@@ -4328,7 +3733,7 @@ func build_pokemon_slot_with_energies_and_hp(card_obj: card_object, card_size: V
 			energy_display.load_card_image(energy_obj.uid, card_size, energy_obj)
 			energy_display.position = Vector2(0, -(i + 1) * energy_offset)
 			energy_display.mouse_filter = MOUSE_FILTER_IGNORE
-			_decorate_electrode_energy(energy_display, energy_obj, card_size, 0)   # ISSUE #394
+			_decorate_electrode_energy(energy_display, energy_obj, card_size, 0)
 
 	# Pokemon card at (0, 0) — on top of all energies.
 	var card_display = TextureRect.new()
@@ -4340,10 +3745,10 @@ func build_pokemon_slot_with_energies_and_hp(card_obj: card_object, card_size: V
 	
 	# HP label only when card is in play (bench or active) and hp metadata exists.
 	if show_hp_and_energies and card_obj.metadata.has("hp"):
-		var max_hp = card_obj.get_max_hp()   # AUDIT 2026-11-24: showed the printed HP ("100 / 80" with Energy Root or a +HP match rule)
+		var max_hp = card_obj.get_max_hp()
 		var current_hp = card_obj.current_hp
-		# ISSUE #235: the bench passes show_hp_number = false. The blocks below carry
-		# the same information and are what the card text actually keys off.
+		# The blocks below carry the same information and are what the card text
+		# actually keys off.
 		if show_hp_number:
 			var hp_label = Label.new()
 			# "30 / 50", spaced, in the mono face so digits line up down a row.
@@ -4352,21 +3757,14 @@ func build_pokemon_slot_with_energies_and_hp(card_obj: card_object, card_size: V
 			UIKit.style_label(hp_label, "hp", "field_fg", label_font_size)
 			slot.add_child(hp_label)
 
-		# ONE BLOCK PER 10 HP, never a bar. Attacks and effects in this game key off
-		# the NUMBER of damage counters, so the blocks are information, not
-		# decoration — see UIKit.make_damage_counters.
-		var blocks := UIKit.make_damage_counters(current_hp, max_hp, true, hp_bonus_of(card_obj))   # ISSUE #548
+		# ONE BLOCK PER 10 HP, never a bar.
+		var blocks := UIKit.make_damage_counters(current_hp, max_hp, true, hp_bonus_of(card_obj))
 		blocks.alignment = BoxContainer.ALIGNMENT_CENTER
 		if show_hp_number:
 			slot.add_child(blocks)
 		else:
-			# ISSUE #235: a 12-block counter row is wider than a bench card even
-			# after the 10% shrink, and a BoxContainer takes its width from its
-			# WIDEST child - so the counters, not the card, were setting how far
-			# apart the bench slots sat. Asking for 25% less horizontal space while
-			# the counters keep dictating it is a contradiction. The row goes in a
-			# card-WIDTH holder and overflows it symmetrically, so the slot measures
-			# the card and the counters still centre under it.
+			# Asking for 25% less horizontal space while the counters keep dictating
+			# it is a contradiction.
 			var holder := Control.new()
 			holder.custom_minimum_size = Vector2(card_size.x, BENCH_COUNTER_H)
 			holder.mouse_filter = MOUSE_FILTER_IGNORE
@@ -4377,7 +3775,6 @@ func build_pokemon_slot_with_energies_and_hp(card_obj: card_object, card_size: V
 			slot.add_child(holder)
 
 	if bench_power_btn != null:
-		# ISSUE #391: zero-height holder under the counters; the button hangs below it.
 		var power_holder := Control.new()
 		power_holder.custom_minimum_size = Vector2(card_size.x, 0.0)
 		power_holder.mouse_filter = MOUSE_FILTER_IGNORE
@@ -4386,25 +3783,19 @@ func build_pokemon_slot_with_energies_and_hp(card_obj: card_object, card_size: V
 		bench_power_btn.z_index = 2
 		power_holder.add_child(bench_power_btn)
 		slot.add_child(power_holder)
-		if not _issue517_logged:
-			_issue517_logged = true
 
 	return slot
 
-# ISSUE #90: the HP squares belong to the Active Pokemon, so they must only be on screen while that
-# Pokemon's card is actually on screen. Any time the Active card is hidden to fly it somewhere (retreat,
-# forced switch, knockout, bench replacement) the squares have to go with it, or they hang in an empty
-# slot — sometimes still showing the old Pokemon's HP.
+# Any time the Active card is hidden to fly it somewhere (retreat, forced switch, knockout, bench
+# replacement) the squares have to go with it, or they hang in an empty slot — sometimes still showing
+# the old Pokemon's HP.
 #
-# THE ONE PLACE the Active slot's visibility is toggled. Always use this instead of setting
-# `active_container.visible` directly, so the two can never get out of step.
-## ISSUE #246: it hides the STATUS icons and the ACTION ROWS too.
+# THE ONE PLACE the Active slot's visibility is toggled.
 ##
 ## "When a Pokemon retreats the screen should update as soon as it starts to
 ## move" - the card and its HP already went with it (#87), but the status icons
 ## and the attack/power/retreat rows stayed put, describing a Pokemon that was
-## visibly halfway to the bench. They belong to that Pokemon exactly as much as
-## its HP does, so they travel with it.
+## visibly halfway to the bench.
 func set_active_slot_visible(is_opponent: bool, is_slot_visible: bool) -> void:
 	var active_container = opponent_active_container if is_opponent else player_active_container
 	var hp_container = opponent_hp_container if is_opponent else player_hp_container
@@ -4416,21 +3807,15 @@ func set_active_slot_visible(is_opponent: bool, is_slot_visible: bool) -> void:
 	if panel != null and is_instance_valid(panel):
 		panel.visible = is_slot_visible
 
-## ISSUE #225: the active Pokemon's HP is drawn in the SAME style as the bench's.
 ##
-## This used to be up to 24 hand-rolled 30x30 red/green ColorRects in a
-## 12-column grid — the pre-overhaul look, and 12 x 30 = 360px wide against a
-## 322px info column, which is also why the blocks ran over the active card
-## (ISSUE #214). It is a mono "30 / 50" over UIKit.make_damage_counters() now,
-## exactly like every bench slot, at the larger ACTIVE size.
+## It is a mono "30 / 50" over UIKit.make_damage_counters() now, exactly like
+## every bench slot, at the larger ACTIVE size.
 ##
 ## The function keeps its name and signature: it is called from a dozen places.
 func display_hp_circles_above_align(active_pokemon: card_object, is_opponent: bool) -> void:
-	# ISSUE #376: dozens of effects hand this a BENCHED Pokémon (Curse, Damage Swap, Strange Behavior...),
-	# which painted its HP over the Active's ("0 / 30" on a full-HP Dugtrio while Rattata was the one
-	# Knocked Out). A Pokémon on either Bench is redrawn in its own bench slot instead (#173's rule).
-	# ISSUE #491: never for a Pokémon that IS an Active - a card in both places (a broken swap)
-	# made display_pokemon and this call each other until the stack overflowed.
+	# A Pokémon on either Bench is redrawn in its own bench slot instead (#173's rule). never for a Pokémon
+	# that IS an Active - a card in both places (a broken swap) made display_pokemon and this call each
+	# other until the stack overflowed.
 	if active_pokemon != null and active_pokemon != player_active_pokemon and active_pokemon != opponent_active_pokemon \
 			and (active_pokemon in player_bench or active_pokemon in opponent_bench):
 		var bench_side_opp: bool = active_pokemon in opponent_bench
@@ -4441,26 +3826,20 @@ func display_hp_circles_above_align(active_pokemon: card_object, is_opponent: bo
 	for child in hp_grid_container.get_children():
 		child.queue_free()
 
-	# ISSUE #90: no Active Pokemon (knocked out, or mid-swap) -> no HP at all. This
-	# also re-reveals it on the next refresh once a replacement has arrived.
+	# This also re-reveals it on the next refresh once a replacement has arrived.
 	if active_pokemon == null or not active_pokemon.metadata.has("hp"):
 		hp_grid_container.visible = false
 		return
 	hp_grid_container.visible = true
 	hp_grid_container.columns = 1
 
-	var max_hp: int = active_pokemon.get_max_hp()   # AUDIT 2026-11-24: showed the printed HP ("100 / 80" with Energy Root or a +HP match rule)
+	var max_hp: int = active_pokemon.get_max_hp()
 	var current_hp: int = active_pokemon.current_hp
 
-	# ISSUE #234 (retest) / #256 / #257: BOTH ROWS HUG THE ACTIVE CARD.
 	#
 	# Moving the container in (#233, first pass) was only half of it: the label and
 	# the block row were still CENTRED inside a 258px box, so a three-counter row
-	# sat ~100px from the card no matter where the box was. They are aligned to the
-	# INNER edge now - right for you, left for the opponent - which puts the "120"
-	# and the last damage block a few pixels off the card, and means each extra
-	# counter is added on the OUTER side (leftwards for you, rightwards for them)
-	# exactly as #256 describes. Same rule as the status icons (#262).
+	# sat ~100px from the card no matter where the box was.
 	var inner_h: int = HORIZONTAL_ALIGNMENT_LEFT if is_opponent else HORIZONTAL_ALIGNMENT_RIGHT
 	var inner_box: int = (BoxContainer.ALIGNMENT_BEGIN if is_opponent
 		else BoxContainer.ALIGNMENT_END)
@@ -4473,21 +3852,17 @@ func display_hp_circles_above_align(active_pokemon: card_object, is_opponent: bo
 	hp_grid_container.add_child(hp_label)
 
 	# `false` = the ACTIVE block size (16x27), not the bench's smaller pair.
-	var blocks := UIKit.make_damage_counters(current_hp, max_hp, false, hp_bonus_of(active_pokemon))   # ISSUE #548
+	var blocks := UIKit.make_damage_counters(current_hp, max_hp, false, hp_bonus_of(active_pokemon))
 	blocks.alignment = inner_box
 	blocks.custom_minimum_size.x = ACTION_PANEL_W
 	blocks.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hp_grid_container.add_child(blocks)
 
-	# ISSUE #287: if this redraw is a DROP in HP on the same Pokemon, walk the row
-	# back to where it was and take the blocks off one at a time.
 	_maybe_animate_hp_deplete(blocks, hp_label, active_pokemon, is_opponent,
 		current_hp, max_hp)
 
 
-## ISSUE #345: every status change ends in update_status_icons(), whichever of the hundreds of effects
-## made it, so this is where a NEWLY landed Special Condition starts its animation. Remembers what each
-## Pokémon had last time; only additions play.
+## Remembers what each Pokémon had last time; only additions play.
 var _status_fx_seen: Dictionary = {}
 
 func _status_fx_diff(pokemon: card_object) -> void:
@@ -4505,21 +3880,13 @@ func _status_fx_diff(pokemon: card_object) -> void:
 			card_fx.status(pokemon, s)
 
 
-## ISSUE #287: THE BLOCKS COME OFF ONE AT A TIME.
 ##
 ## display_hp_circles_above_align REBUILDS the whole row on every call, so a
 ## 60-damage hit simply repainted six blocks between two frames and the counter
-## had already finished before the damage figure had finished floating. There is
-## nothing to tween - the row is new every time - so the animation has to be
-## driven from the DIFFERENCE between what is on screen and what has just been
-## drawn, which is what _hp_shown remembers.
+## had already finished before the damage figure had finished floating.
 ##
 ## Only a DROP animates, and only on the same Pokemon: a heal, a replacement, a
 ## first draw or a Pokemon swap all snap, because none of them read as damage.
-## TWEAKABLE - the gap between blocks, scaled by the match animation-speed preset
-## like every other in-match beat (#34), so "slow" spreads it out and reduce
-## motion collapses it to nothing.
-## 2026-12-04 (user): 0.14 -> 0.196 (+40%), for damage and healing alike.
 const HP_BLOCK_STEP := 0.196
 
 var _hp_shown: Dictionary = {}
@@ -4534,8 +3901,6 @@ func _maybe_animate_hp_deplete(blocks: HBoxContainer, hp_label: Label,
 
 	if prev.is_empty() or prev.get("mon") != mon:
 		return
-	# ISSUE #548: the same Pokemon's max HP went UP (Rocket's Hideout, Energy Root...) - the new blocks
-	# pop in and the label counts up, instead of the row just being longer on the next redraw.
 	var total_was: int = int(prev.get("total", total))
 	if total > total_was:
 		_pop_new_hp_blocks(blocks, hp_label, total_was, total, int(prev.get("hp", current_hp)), current_hp, max_hp)
@@ -4548,7 +3913,6 @@ func _maybe_animate_hp_deplete(blocks: HBoxContainer, hp_label: Label,
 	var step: float = GameState.match_time(HP_BLOCK_STEP)
 	if step <= 0.0:
 		return   # reduce motion / instant preset: the row is already correct
-	# 2026-12-04: a HEAL animates too - each counter spins off and the HP circle comes back with a sparkle.
 	if damaged_now < damaged_was:
 		_heal_hp_blocks(blocks, hp_label, total, damaged_was, damaged_now,
 			int(prev.get("hp", current_hp)), current_hp, max_hp, step)
@@ -4558,10 +3922,8 @@ func _maybe_animate_hp_deplete(blocks: HBoxContainer, hp_label: Label,
 		int(prev.get("hp", current_hp)), current_hp, max_hp, step)
 
 
-## Repaints the row back to its previous state, then removes the new blocks one
-## per `step`. Deliberately NOT awaited by the caller: display_hp_circles_above_align
-## is called from a dozen places, most of them not in a coroutine, and a stray
-## rebuild while this is running simply frees the row - which every step checks for.
+## Repaints the row back to its previous state, then removes the new blocks one per
+## `step`.
 func _deplete_hp_blocks(blocks: HBoxContainer, hp_label: Label, total: int,
 		from_damaged: int, to_damaged: int, from_hp: int, to_hp: int, max_hp: int,
 		step: float) -> void:
@@ -4584,9 +3946,7 @@ func _deplete_hp_blocks(blocks: HBoxContainer, hp_label: Label, total: int,
 				int(round(lerpf(float(from_hp), float(to_hp), frac))), max_hp]
 
 
-## 2026-12-04: a healed run of counters goes back one at a time, FRONT counter first (the red run is the tail
-## of the row, so its first block is the one nearest the remaining HP). Each spins off (_flip_counter_out) and its
-## HP circle returns with a little sparkle. Not awaited by the caller, same as _deplete_hp_blocks.
+## Each spins off (_flip_counter_out) and its HP circle returns with a little sparkle.
 func _heal_hp_blocks(blocks: HBoxContainer, hp_label: Label, total: int,
 		from_damaged: int, to_damaged: int, from_hp: int, to_hp: int, max_hp: int,
 		step: float) -> void:
@@ -4595,7 +3955,6 @@ func _heal_hp_blocks(blocks: HBoxContainer, hp_label: Label, total: int,
 	if hp_label != null and is_instance_valid(hp_label):
 		hp_label.text = "%d / %d" % [from_hp, max_hp]
 	var steps: int = from_damaged - to_damaged
-	print("HP COUNTERS: ", steps, " damage counter(s) healed - spinning off")
 	for i in range(steps):
 		await get_tree().create_timer(step).timeout
 		if not is_instance_valid(blocks):
@@ -4607,10 +3966,9 @@ func _heal_hp_blocks(blocks: HBoxContainer, hp_label: Label, total: int,
 				int(round(lerpf(float(from_hp), float(to_hp), frac))), max_hp]
 
 
-## 2026-12-04 -- TWEAKABLE: the damage counter flip. It turns HP_COUNTER_FLIPS times on the spot (its width
-## squeezing to nothing and back, like a coin) over HP_COUNTER_FLIP_TIME, starting HP_COUNTER_FLIP_TALL times
-## its height, then settles with a small HP_COUNTER_SETTLE bounce. A heal plays it backwards and the red fades
-## off HP_COUNTER_FADE_GROW times its size while HP_SPARKLES dots fly out HP_SPARKLE_REACH px.
+## It turns HP_COUNTER_FLIPS times on the spot (its width squeezing to nothing and back, like a coin) over
+## HP_COUNTER_FLIP_TIME, starting HP_COUNTER_FLIP_TALL times its height, then settles with a small
+## HP_COUNTER_SETTLE bounce.
 const HP_COUNTER_FLIPS := 3
 const HP_COUNTER_FLIP_TIME := 0.55
 const HP_COUNTER_FLIP_TALL := 1.3
@@ -4625,23 +3983,20 @@ const HP_SPARKLE_TIME := 0.4
 const HP_SPARKLE_COLOUR := Color(0.85, 1.0, 0.9)
 
 
-## One block's fill. Same painter make_damage_counters uses, so the animated row and a freshly built one are
-## indistinguishable once it settles. `flip` (2026-12-04): a new counter flips into place.
+## One block's fill.
 func _paint_hp_block(blocks: HBoxContainer, index: int, is_damaged: bool, flip: bool = false) -> void:
 	if not is_instance_valid(blocks) or index < 0 or index >= blocks.get_child_count():
 		return
 	var block := blocks.get_child(index)
 	if not (block is Panel):
 		return
-	# ISSUE #548 / 2026-12-04: the same painter make_damage_counters uses, bonus blocks included.
 	UIKit.paint_hp_block(block as Panel, index, blocks.get_child_count(), is_damaged,
 		int(blocks.get_meta(UIKit.HP_BONUS_META, 0)), bool(blocks.get_meta(UIKit.HP_BENCH_META, false)))
 	if is_damaged and flip and not UITheme.motion_reduced():
 		_flip_tween(block as Panel, true)
 
 
-## The coin-flip spin: width 0 -> full -> 0 ... ending full. `appearing` starts it tall and shrinks it to size;
-## a heal (appearing = false) grows it tall instead, ready to fade off.
+## The coin-flip spin: width 0 -> full -> 0 ... ending full.
 func _flip_tween(pb: Panel, appearing: bool) -> Tween:
 	pb.pivot_offset = pb.size * 0.5
 	var t_flip: float = GameState.match_time(HP_COUNTER_FLIP_TIME)
@@ -4717,19 +4072,16 @@ func _heal_flare(pb: Panel) -> void:
 		st.chain().tween_callback(sp.queue_free)
 
 
-## ISSUE #548: HP an effect added on top of the printed HP (Rocket's Hideout, Low Pressure System,
-## Energy Root, a +HP match rule). These blocks are tinted cyan-green.
+## These blocks are tinted cyan-green.
 func hp_bonus_of(mon: card_object) -> int:
 	if mon == null:
 		return 0
 	return maxi(mon.get_max_hp() - int(mon.metadata.get("hp", "0")), 0)
 
 
-## ISSUE #548: TWEAKABLE - how long each new HP block takes to grow in.
 const HP_BLOCK_POP_TIME := 0.18
 
 ## The blocks past `total_was` grow in from nothing one after another, and the label counts up.
-## Not awaited: a redraw mid-way frees the row, which every step checks for.
 func _pop_new_hp_blocks(blocks: HBoxContainer, hp_label: Label, total_was: int, total: int,
 		from_hp: int, to_hp: int, max_hp: int) -> void:
 	var step: float = GameState.match_time(HP_BLOCK_STEP)
@@ -4761,10 +4113,8 @@ func _pop_new_hp_blocks(blocks: HBoxContainer, hp_label: Label, total_was: int, 
 		await get_tree().create_timer(step).timeout
 
 
-# AUDIT 2026-11-24: removed the old attack-button row (show_attack_buttons, _render_attack_page, the MORE pager,
-# _attack_row_metrics, _build_attack_button_content and their sizing constants, ~380 lines). Nothing called
-# show_attack_buttons() any more - attacks are chosen from the action-panel rows (_attack_row_reason /
-# _player_can_attack_now) - so the whole chain was unreachable. Kept: the constants still used below / elsewhere.
+# Nothing called show_attack_buttons() any more - attacks are chosen from the action-panel rows
+# (_attack_row_reason / _player_can_attack_now) - so the whole chain was unreachable.
 const ATTACK_DISABLED_ALPHA: float = 0.35   # attack-row content on a disabled row
 const ATTACK_CANCEL_W_ROOMY: float = 350.0  # CANCEL's authored width
 const ATTACK_SEP_BASE: float       = 100.0  # the container's authored separation
@@ -4789,12 +4139,9 @@ func hide_attack_buttons() -> void:
 	attack_buttons_container.visible = false
 	main_buttons_container.visible = true
 
-# ISSUE #123 FIX: the in-match box was still the old stretched PNG (bluesquaremessagebox.png).
 # That art has since been re-cut as a render of the NEW dynamic box -- chip row and all -- so
 # stretching it across the bottom of the board drew a huge panel with two dead "header" chips
-# baked into its top-left corner. The match now builds a real DynamicMessageBox in its plainest
-# form: no chips, no buttons, no speaker -- exactly the box a sign or other interactable gets in
-# the overworld -- but wearing the CURRENT OPPONENT'S colour rather than the neutral grey.
+# baked into its top-left corner.
 #
 # Built on first use rather than in _ready() so it cannot race the @onready node lookups above.
 func _ensure_match_msgbox() -> DynamicMessageBox:
@@ -4811,8 +4158,8 @@ func _ensure_match_msgbox() -> DynamicMessageBox:
 	_match_msgbox.apply_theme(_match_msgbox_theme_key())
 	_match_msgbox.visible = true   # msgbox_container's visibility is what gates the box
 	msgbox_container.add_child(_match_msgbox)
-	# CARD SHADOWS v2 (2026-11-30): the box casts the same down-right shadow as the cards. Its panel
-	# rect is inflated by PANEL_SHADOW_PAD for its own glow, so the shadow is fitted to the box inside.
+	# Its panel rect is inflated by PANEL_SHADOW_PAD for its own glow, so the shadow is fitted to the
+	# box inside.
 	var box_shadow := CardShadow.attach(_match_msgbox._panel)
 	if box_shadow != null:
 		box_shadow.inset = DynamicMessageBox.PANEL_SHADOW_PAD
@@ -4821,17 +4168,10 @@ func _ensure_match_msgbox() -> DynamicMessageBox:
 	msgbox_label.visible   = false
 	return _match_msgbox
 
-# ISSUE #123 (improve further): the box wears the beaten-in-battle opponent's `message_colour`, the
-# same key the outro screen themes its dialogue and reward panels with (Match_End_Outro_Script), so
-# the whole match reads as one screen in that trainer's colour. load_opponent_data_by_name() has
-# already merged All_NPC_Constant_Data.json into opponent_data by the time any message shows; an
-# unset or unknown key falls back to the default grey inside apply_theme().
 ## The in-match box takes the UI ACCENT, not the opponent's colour.
 ##
 ## The user's split: overworld boxes stay per-speaker (each NPC carries its own
-## `message_colour`), while in-match boxes join the theme. A match message is the
-## GAME talking — "Staryu used Slap", "Flip a coin" — not the opponent, so
-## wearing their colour was always slightly wrong.
+## `message_colour`), while in-match boxes join the theme.
 ##
 ## The match log follows the same key so the box and its history match.
 func _match_msgbox_theme_key() -> String:
@@ -4844,10 +4184,9 @@ func _skip_msgbox_typing() -> bool:
 	return _match_msgbox.advance_consumed()
 
 
-# ISSUE #389: "DREW 1 CARD(S)" -> "DREW 1 CARD", "DREW 3 CARD(S)" -> "DREW 3 CARDS". Rewrites every
-# "<number> [up to two words] WORD(S)" in a line, so the ~100 hand-built "(S)" strings across the
-# effect scripts are fixed in the funnels (show_message, the prompt hints) instead of one by one.
-# A "(S)" with no number in front is left alone - there is nothing to count.
+# Rewrites every "<number> [up to two words] WORD(S)" in a line, so the ~100 hand-built "(S)"
+# strings across the effect scripts are fixed in the funnels (show_message, the prompt hints)
+# instead of one by one.
 var _plural_regex: RegEx = null
 func fix_plurals(text: String) -> String:
 	if text.find("(") == -1:
@@ -4874,7 +4213,6 @@ func fix_plurals(text: String) -> String:
 ## `log_it` false keeps a line out of the Caps Lock match log. `log_kind` tags the entry
 ## for the log's styling: "tutorial" for the tutorial's help messages.
 # ============================================================
-# MATCH CRIES (2026-11-23)
 # ============================================================
 # Rather than a cry call at each of the ~50 places that bench, evolve, switch or promote a Pokemon,
 # the board itself is watched: cry_watch() runs from display_pokemon() and show_message() (every
@@ -4923,8 +4261,7 @@ func _cry_watch_side(is_opp: bool) -> void:
 		var id: int = c.get_instance_id()
 		var is_new_active: bool = c == active and id != prev["active"]
 		var is_new: bool = not prev["all"].has(id)
-		# Ditto transforming INTO something cries as that Pokemon. Reverting is silent: it happens as Ditto leaves
-		# play (just after its Knock Out cry) or when it gets a Special Condition.
+		# Ditto transforming INTO something cries as that Pokemon.
 		var changed: bool = not is_new and prev["all"][id] != c.uid and c.is_ditto_transformed
 		if is_new_active or is_new or changed:
 			criers.append(c)
@@ -4944,29 +4281,22 @@ func arm_cry_watch() -> void:
 	cry_watch_armed = false
 	cry_watch()
 	cry_watch_armed = true
-	print("MATCH CRIES: armed after the opening setup")
 
 
 func show_message(message_text: String, log_it: bool = true, log_kind: String = "") -> void:
 	# MATCH CRIES: a Pokemon still flying to a Bench (Card_Ops.place_on_bench) lands - and cries - first, so the
-	# message opens as it appears. Capped, so a flight that never reports back can't hold a message forever.
+	# message opens as it appears.
 	if card_ops != null and card_ops.bench_landings_pending > 0:
 		var wait_until: int = Time.get_ticks_msec() + 2000
 		while card_ops.bench_landings_pending > 0 and Time.get_ticks_msec() < wait_until:
 			await get_tree().process_frame
 	cry_watch()   # MATCH CRIES: so a cry lines up with "X was placed on the Bench" even before the board redraws
-	# AUDIT 2026-11-24: the cries commit had glued this call onto the end of the comment above, so no
-	# message closed the Trainer undo window any more (a Trainer that had already shown a message could
-	# still be taken back at its first picker).
 	trainer_undo_commit("message")
-	await settle_after_draw()   # ISSUE #346
-	message_text = fix_plurals(message_text)   # ISSUE #389
+	await settle_after_draw()
+	message_text = fix_plurals(message_text)
 	if log_it:
 		_log_match_message(message_text, log_kind)
 	var box := _ensure_match_msgbox()
-	# ISSUE #123: re-asserted on every show, exactly like the overworld box does in
-	# MapManager._apply_actor_chips() -- the box may have been built before the opponent data
-	# finished loading, and a best-of-3 series can swap opponents under a live box.
 	box.apply_theme(_match_msgbox_theme_key())
 	# Match messages have always been centred in their box; the dynamic box is left-aligned by
 	# default, so centre it the same way _show_large_message_with_ok does in the overworld.
@@ -4974,23 +4304,15 @@ func show_message(message_text: String, log_it: bool = true, log_kind: String = 
 	msgbox_container.visible = true
 	await message_acknowledged
 	msgbox_container.visible = false
-	# ISSUE #38 REVERTED (2026-07-22): the post-message pause added here was a bad change
-	# (user feedback) — it inserted a delay after EVERY message box. Removed entirely so
-	# messages dismiss instantly again.
+	# Removed entirely so messages dismiss instantly again.
 
 
 # ============================================================
 # MATCH LOG — Caps Lock message history
 # ============================================================
-# Records one message. Called from show_message() only, which is the single
-# funnel every in-match message goes through, so no effect script had to change.
+# Records one message.
 #
 # The entry is stamped with the turn it happened on and whose turn that was.
-# Neither is available at the ~3,000 call sites and neither needs to be: the
-# match already tracks both, so this reads them here for free. turn_number only
-# increments at the PLAYER's turn start (player_start_turn_checks), which makes
-# it a round number shared by both halves of a round — exactly what a divider
-# wants written on it.
 func _log_match_message(message_text: String, kind: String = "") -> void:
 	if _rec() != null:
 		_rec().message(message_text, turn_number, opponents_turn_active)
@@ -5019,9 +4341,7 @@ func _open_match_log() -> void:
 	if match_log_open:
 		return
 	match_log_open = true
-	# The other half of the "this overlay owns the board" guard: card nodes sit
-	# deeper in the tree so their _input runs BEFORE this script's, and
-	# set_input_as_handled() cannot reach them. Same pattern the card preview uses.
+	# Same pattern the card preview uses.
 	CardDisplay.input_blocked = true
 
 	_match_log_layer = CanvasLayer.new()
@@ -5030,15 +4350,11 @@ func _open_match_log() -> void:
 
 	_match_log_panel = MatchLogPanel.new()
 	_match_log_layer.add_child(_match_log_panel)
-	# ISSUE #353: the log's opponent pill, dividers and stripes wear the OPPONENT's message_colour
-	# (Olly = aqua), as its header comment says -- it was handed the in-match box's theme key, which is
-	# the UI accent (pink in some themes), so every opponent looked pink.
 	var log_key := str(opponent_data.get("message_colour", ""))
 	_match_log_panel.configure(log_key if log_key != "" else _match_msgbox_theme_key(), GameState.battle_display_name(GameState.current_opponent_name))
 	_match_log_panel.set_entries(_match_log)
 	_match_log_panel.scroll_to_bottom()
-	# [X] in the screen's very corner (the panel starts 46px in). The log branch of _input eats
-	# every event before the GUI, so the press is caught there - the Button is the picture.
+	# [X] in the screen's very corner (the panel starts 46px in).
 	var x_holder := Control.new()
 	x_holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	x_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -5067,7 +4383,6 @@ func _close_match_log() -> void:
 
 
 # Changes the deck icon to show how many cards remain.
-# Draws ceil(count/5) stacked sleeve images, each offset -2px on x, to suggest depth.
 func update_deck_icon(is_opponent: bool) -> void:
 	var deck = opponent_deck if is_opponent else player_deck
 	var widget = opponent_deck_icon if is_opponent else player_deck_icon
@@ -5076,9 +4391,8 @@ func update_deck_icon(is_opponent: bool) -> void:
 	var count_label = widget.get_node("opponent_deck_count_label") if is_opponent else widget.get_node("player_deck_count_label")
 	count_label.text = str(count)
 	if card_ops != null:
-		card_ops.note_deck_order(is_opponent)   # ISSUE #537: tells a search pull from a top-card pull
+		card_ops.note_deck_order(is_opponent)
 
-	# Remove previously stacked sleeve children
 	for child in widget.get_children():
 		if child.get_meta("sleeve_stack", false):
 			child.queue_free()
@@ -5095,8 +4409,6 @@ func update_deck_icon(is_opponent: bool) -> void:
 	var stack_count = ceili(count / 5.0)
 
 	# Add from back to front so the front card (i=0) is drawn last (on top).
-	# Positive x offset so cards peek to the right, giving a deck-of-cards depth.
-	# Each card is wrapped in a dark ColorRect border (1px on all sides).
 	for i in range(stack_count - 1, -1, -1):
 		var border = ColorRect.new()
 		border.set_meta("sleeve_stack", true)
@@ -5125,11 +4437,8 @@ func update_deck_icon(is_opponent: bool) -> void:
 	# CARD SHADOWS: one shadow under the whole fanned stack (it peeks 2px right per layer).
 	CardShadow.attach(widget).extend = Vector2((stack_count - 1) * 2, 0)
 
-# ISSUE #43: a little riffle-shuffle animation on a deck icon. The deck is drawn as a stack of
-# card-back "sleeve_stack" borders (see update_deck_icon), each 2px to the right of the one below.
-# Per cycle: every 2nd card lifts up 100px + shifts 2px left (z+1) while the rest shift 2px right
-# (z-1), then the lifted cards drop back down — repeated 4× so it reads as a riffle. The whole thing
-# runs in ~1s, scaled by the card-match animation speed. Rebuilds the icon at the end to reset state.
+# The deck is drawn as a stack of card-back "sleeve_stack" borders (see update_deck_icon), each 2px to
+# the right of the one below.
 func animate_deck_shuffle(is_opponent: bool) -> void:
 	var widget = opponent_deck_icon if is_opponent else player_deck_icon
 	var stack: Array = []
@@ -5178,7 +4487,7 @@ func update_main_screen_buttons() -> void:
 	var should_disable = (
 		match_just_started_basic_pokemon_required or
 		bench_setup_phase_active or
-		turn_number <= 0 or   # ISSUE #491: before the first turn has begun
+		turn_number <= 0 or
 		card_selection_mode_enabled or
 		opponents_turn_active or
 		card_attach_mode_active or
@@ -5195,28 +4504,20 @@ func update_main_screen_buttons() -> void:
 	# the Pokemon and disable themselves per row.
 	if _end_turn_btn != null and is_instance_valid(_end_turn_btn):
 		_end_turn_btn.disabled = should_disable
-		# ISSUE #230: hidden, not merely greyed, before there is an Active to end a
-		# turn with and behind any full-screen selection.
 		_end_turn_btn.visible = not (card_selection_mode_enabled
 			or match_just_started_basic_pokemon_required or bench_setup_phase_active
 			or _card_showcase_active or game_is_over)
 
-	# ISSUE #218 (retest): THE ROWS WERE NEVER REBUILT WHEN THE TURN CHANGED.
 	#
 	# _player_can_act_now() / _player_can_attack_now() were correct, but the only
 	# thing that calls them is _build_action_panel, and the only thing that calls
 	# THAT is display_pokemon() - which runs when the board contents change, not
-	# when whose-turn-it-is changes. So the rows kept whatever enabled state they
-	# were built with at the end of the player's turn and stayed pressable right
-	# through the opponent's. update_main_screen_buttons() is already called from
-	# every turn transition and every mode change, which makes it the right place
-	# to refresh them: the End Turn button and the rows can no longer disagree.
+	# when whose-turn-it-is changes.
 	_refresh_action_panels()
 
 
-## ISSUE #218: rebuild both action panels against the CURRENT turn state.
 func _refresh_action_panels() -> void:
-	_refresh_bench_power_buttons()   # ISSUE #599/#600
+	_refresh_bench_power_buttons()
 	if _player_action_panel == null or not is_instance_valid(_player_action_panel):
 		return
 	_build_action_panel(false)
@@ -5243,34 +4544,17 @@ func update_discard_pile_display(is_opponent: bool) -> void:
 	top_display.set_script(card_display_script)
 	top_display.mouse_filter = MOUSE_FILTER_IGNORE
 	icon.add_child(top_display)
-	# ISSUE #221: PILE_SIZE, not a hardcoded 110x141 — the discard's top card was
-	# drawing bigger than the deck beside it, so the two piles did not read as a
-	# pair.
 	top_display.load_card_image(top_card.uid, PILE_SIZE, top_card)
 	icon.move_child(icon.get_node(label_name), -1)
 
-## ISSUE #219: TWEAKABLE — the rendered height of one status icon. The width is
-## derived from the art so nothing is ever stretched.
-## ISSUE #268: 30 -> 28.5 (-5%). The art is ~3.18:1, so an icon is 3.18 x this
-## wide: three of them plus two STATUS_ICON_GAPs come to 3*90.7 + 2*6 = 284, which
-## is ACTION_PANEL_W exactly. Three conditions at once therefore fill the same
-## width as the attack buttons under them instead of overrunning them, which is
-## what 30 (297px for three) was doing.
+## The width is derived from the art so nothing is ever stretched.
 const STATUS_ICON_H := 28.5
-## ISSUE #219: space between two icons when more than one condition is on.
 const STATUS_ICON_GAP := 6
 
-## ISSUE #225: the active's "30 / 50" readout, a little larger than the bench's.
 const ACTIVE_HP_FONT := 24
 
-## 2026-12-05: EVERY BADGE THE ACTIVE POKEMON SHOULD WEAR, in row order.
 ##
-## Special Conditions first, then the hidden "next turn" effects that used to be
-## invisible (a Pokemon that can't retreat looked exactly like one that can), then
-## the Energy-tinted TYPE / WEAKNESS / RESISTANCE badges. Plain entries are file
-## names; the Energy-tinted ones are {file, energy}. The art comes from
-## Scripts/Utilities/make_status_icons.py. Only effects aimed at ONE Pokemon get a
-## badge - board-wide locks (Power blockers, Trainer locks) are left to their cards.
+## Plain entries are file names; the Energy-tinted ones are {file, energy}.
 func _status_badges_for(pokemon: card_object, is_opponent: bool) -> Array:
 	var b: Array = []
 	if pokemon == null:
@@ -5380,12 +4664,9 @@ func _status_badges_for(pokemon: card_object, is_opponent: bool) -> Array:
 	if pokemon.has_destiny_bond:
 		b.append("status_destiny_bond.png")
 
-	# ISSUE #304: CHANGED TYPE / WEAKNESS / RESISTANCE GET A BADGE TOO.
 	#
-	# Each is the TYPE / WEAKNESS / RESISTANCE art with the Energy icon of the type
-	# involved drawn into its empty glyph well (see _add_status_energy_overlay).
-	# The "NONE_..." values are internal sentinels for "no Weakness/Resistance for
-	# this attack" (Weakness Guard, Rock Hurl, Aqua Sonic), not a type, so they never badge.
+	# Each is the TYPE / WEAKNESS / RESISTANCE art with the Energy icon of the type involved
+	# drawn into its empty glyph well (see _add_status_energy_overlay).
 	var printed_types: Array = pokemon.metadata.get("types", ["Colorless"])
 	for t in pokemon.get_effective_types():
 		if t not in printed_types:
@@ -5397,14 +4678,12 @@ func _status_badges_for(pokemon: card_object, is_opponent: bool) -> Array:
 	return b
 
 
-## 2026-12-05: THE BADGE ROW FOLLOWS THE EFFECTS ON ITS OWN.
 ##
 ## Dozens of effects set and expire in their own corners of the engine without
 ## calling update_status_icons() (a Growl wearing off, Swords Dance being spent),
 ## so the row is compared every frame against what it last drew, and rebuilt only
 ## when the Active or its badge list changed - or when the row it drew has been
-## wiped by something else (the KO paths clear the container directly). Two
-## Actives and a few dozen flag reads a frame - nothing.
+## wiped by something else (the KO paths clear the container directly).
 var _status_badge_sig := {true: "", false: ""}
 var _status_badge_row := {true: null, false: null}
 
@@ -5432,39 +4711,24 @@ func _poll_status_badges() -> void:
 func update_status_icons(pokemon: card_object, is_opponent: bool) -> void:
 	_status_fx_diff(pokemon)
 	if not is_opponent:
-		_sync_clairvoyance_hand()   # AUDIT 2026-11-16: an Asleep / Confused / Paralyzed Omanyte stops Clairvoyance
+		_sync_clairvoyance_hand()
 	var container = opponent_status_container if is_opponent else player_status_container
 	for child in container.get_children():
 		child.queue_free()
 
-	# 2026-12-05: the row only ever describes the ACTIVE Pokemon. Effects that land
-	# on a Benched one still call this (for the animation above), and used to paint
-	# that Benched Pokemon's badges beside the Active card.
 	var row_mon: card_object = opponent_active_pokemon if is_opponent else player_active_pokemon
 	if row_mon != null:
 		pokemon = row_mon
 	var icons_to_show: Array = _status_badges_for(pokemon, is_opponent)
 	_status_badge_sig[is_opponent] = _status_badge_signature(pokemon, icons_to_show)
 
-	# ISSUE #219: the icons were forced into a 100x30 box — three times wider than
-	# they are tall — so every one of them was stretched into a smear across the
-	# info column. The HEIGHT is fixed now and the width follows the art's own
-	# aspect, which is the same rule the card-search chips and the match log's
-	# sprite use.
-	# ISSUE #219 (retest): THE ASPECT MATHS WAS ALWAYS RIGHT - THE CONTAINER WAS
-	# OVERRULING IT. player_active_pokemon_status_container is a VBoxContainer, and
-	# a BoxContainer stretches every child to its cross-axis width unless the child
-	# says otherwise. A TextureRect defaults to SIZE_FILL, so each icon was being
-	# blown back out to the full column width (322px, now ACTION_PANEL_W) on the
-	# very next layout pass, no matter what size or minimum the code had just set.
-	# That is why "nothing has changed".
+	# The HEIGHT is fixed now and the width follows the art's own aspect, which is
+	# the same rule the card-search chips and the match log's sprite use.
 	#
 	# Two changes: the icons go in a centred HBox ROW (several conditions at once
 	# read as a row of badges, not a stack taller than the panel it lives in), and
 	# every icon is SHRINK_CENTER so the layout engine has nothing left to stretch.
 	var row := HBoxContainer.new()
-	# ISSUE #263: same inner-edge rule as the HP readout and the damage counters -
-	# the first icon touches the active card and any extra ones grow outward.
 	row.alignment = (BoxContainer.ALIGNMENT_BEGIN if is_opponent
 		else BoxContainer.ALIGNMENT_END)
 	row.add_theme_constant_override("separation", STATUS_ICON_GAP)
@@ -5473,11 +4737,9 @@ func update_status_icons(pokemon: card_object, is_opponent: bool) -> void:
 	container.add_child(row)
 	_status_badge_row[is_opponent] = row
 
-	# 2026-12-05: THE BADGES ARE FULL WORDS NOW ("PARALYZED", not "PAR"), all one
-	# width, and two fit the row at STATUS_ICON_H. The row cannot wrap - the
-	# attack rows sit STATUS_ROW_GAP under it - so when a third or fourth badge
-	# would run past the column, every badge in the row shrinks by the same amount
-	# until they fit. One or two badges always show at full size.
+	# The row cannot wrap - the attack rows sit STATUS_ROW_GAP under it - so when a
+	# third or fourth badge would run past the column, every badge in the row
+	# shrinks by the same amount until they fit.
 	var loaded: Array = []
 	var row_w := 0.0
 	for entry in icons_to_show:
@@ -5512,10 +4774,9 @@ func update_status_icons(pokemon: card_object, is_opponent: bool) -> void:
 			_add_status_energy_overlay(icon, Vector2(w, icon_h), str(entry["energy"]))
 
 
-## ISSUE #394: AN ELECTRODE ATTACHED AS ENERGY (Buzzap) READS AS ENERGY.
-## The card is darkened and two icons of the Energy type it provides (it provides 2) sit in its top band -
-## the part of a stacked card that stays visible - on the side the stack peeks out (`align` -1 left,
-## 0 centre, 1 right). TWEAKABLE: ELECTRODE_ENERGY_DARKEN, ELECTRODE_ENERGY_ICON_FRAC, ELECTRODE_ENERGY_ICON_PAD.
+## The card is darkened and two icons of the Energy type it provides (it provides 2) sit in its top band - the
+## part of a stacked card that stays visible - on the side the stack peeks out (`align` -1 left, 0 centre, 1
+## right).
 const ELECTRODE_ENERGY_DARKEN := Color(0.5, 0.5, 0.5, 1.0)
 const ELECTRODE_ENERGY_ICON_FRAC := 0.24   # icon side as a fraction of the card's width
 const ELECTRODE_ENERGY_ICON_PAD := 3.0
@@ -5543,20 +4804,11 @@ func _decorate_electrode_energy(display: Control, energy: card_object, card_size
 		icon.position = Vector2(x0 + k * (side + ELECTRODE_ENERGY_ICON_PAD), ELECTRODE_ENERGY_ICON_PAD)
 		icon.size = Vector2(side, side)
 		display.add_child(icon)
-	if not _issue520_icon_logged:
-		_issue520_icon_logged = true
-var _issue520_icon_logged := false
 
 
-## ISSUE #304: THE ENERGY ICON INSIDE A TYPE / WEAK / RESIST BADGE.
 ##
 ## Every badge (Scripts/Utilities/make_status_icons.py) has a round glyph well at
-## its left end; on these three it is left empty for exactly this. The icon is a
-## square child of the badge, centred in the well, so it scales with the badge.
-## TWEAKABLE: STATUS_ENERGY_ICON_SCALE is the icon's height as a fraction of the
-## badge's; STATUS_ENERGY_ICON_CENTRE_X_H is where its centre sits, as a fraction
-## of the badge's HEIGHT (the generator's WELL_CX_H - change both together). It is
-## measured off the height so the badge art can change width without moving it.
+## its left end; on these three it is left empty for exactly this.
 const STATUS_ENERGY_ICON_SCALE := 0.8
 const STATUS_ENERGY_ICON_CENTRE_X_H := 0.5225
 func _add_status_energy_overlay(badge: Control, badge_size: Vector2, energy_type: String) -> void:
@@ -5586,16 +4838,10 @@ func _add_status_energy_overlay(badge: Control, badge_size: Vector2, energy_type
 ######################################################################################################################################################
 ################################################################ ANIMATION FUNCTIONS #################################################################
 
-## ISSUE #280: the TYPE SIZE is an argument now.
 ##
 ## Every floating label on the board was 36pt with a 10px outline, which is right
 ## for "Start turn" across an empty corner and far too heavy for a damage figure
-## that has to sit beside a Pokemon without covering it. The damage and modifier
-## labels pass FLOAT_DAMAGE_FONT; everything else keeps the old numbers by
-## default, so no other caller changes. TWEAKABLE.
-## ISSUE #289: how long the match board takes to fade up from black. Doubled from
-## 0.5 alongside FADE_TIME on the intro, outro and best-of-three screens, so every
-## boundary in the sequence moves at the same pace. TWEAKABLE.
+## that has to sit beside a Pokemon without covering it.
 const MATCH_FADE_IN_TIME := 1.0
 
 const FLOAT_LABEL_FONT    := 36
@@ -5607,13 +4853,11 @@ const FLOAT_DAMAGE_OUTLINE := 5
 
 # Creates a floating label at a given position that drifts upward and fades out over 2 seconds
 func show_floating_label(message: String, spawn_position: Vector2, label_color: Color = Color.WHITE, upwards: bool = true, font_size: int = FLOAT_LABEL_FONT, outline: int = FLOAT_LABEL_OUTLINE) -> void:
-	# AUDIT 2026-11-17: an HP number on screen announces whatever HP change happened around now (_watch_hp_changes).
 	if message.begins_with("-") or message.begins_with("+") or message.ends_with("HP"):
 		_hp_label_any_ms = Time.get_ticks_msec()
 	var label = Label.new()
 	label.text = message
 	
-	# uncomment these to make it centrally aligned instead of left aligned
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.custom_minimum_size = Vector2(300, 0)
 	
@@ -5622,7 +4866,7 @@ func show_floating_label(message: String, spawn_position: Vector2, label_color: 
 	
 	# Apply kenney theme for the pixel font, then override colour and size
 	label.theme = theme_disabled
-	label.add_theme_font_override("font", UIKit.float_font())   # 2026-12-05: Baloo 2 ExtraBold
+	label.add_theme_font_override("font", UIKit.float_font())
 	label.add_theme_color_override("font_color", label_color)
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", outline)
@@ -5633,7 +4877,6 @@ func show_floating_label(message: String, spawn_position: Vector2, label_color: 
 	
 	var tween = create_tween()
 	tween.set_parallel(true)
-	# ISSUE #35: the drift and the fade run in parallel, so both scale together with the speed preset.
 	var drift_time := GameState.match_time(5.0)   # half the speed (same 250px), double the life
 	var fade_time  := GameState.match_time(3.0)
 	if upwards:
@@ -5646,7 +4889,6 @@ func show_floating_label(message: String, spawn_position: Vector2, label_color: 
 	label.queue_free()
 
 # Animates a card back image sliding from one node's position to another
-# ISSUE #20 FIX ACTIVE: the moving card now glides to the ACTUAL destination slot and
 # morphs to that slot's size along the way, instead of shooting to the parent container's
 # centre and then popping to a new size when the board refreshes.
 #   • target_size (optional)  — the size the card should end at; when given, the ghost tweens
@@ -5660,43 +4902,29 @@ func show_floating_label(message: String, spawn_position: Vector2, label_color: 
 # Tween duration is also lengthened by 50% for a smoother glide (0.3s → 0.45s etc).
 const _ANIM_POS_SENTINEL := Vector2(-99999, -99999)
 
-## ISSUE #251: CARDS MOVE AT A SPEED, NOT FOR A TIME.
 ##
-## Every call used to name a DURATION, so a card nudging 40px into a tool slot
-## and a card crossing the whole board both took the same 0.45s - which means the
-## long one was moving twenty times faster than the short one and was impossible
-## to follow. A single px/sec rate makes every move read at the same pace and
-## turns distance into time, which is the way round a viewer expects. The two
-## clamps keep a 30px nudge from being instant and a corner-to-corner flight from
-## becoming a journey. ALL THREE TWEAKABLE.
+## A single px/sec rate makes every move read at the same pace and turns distance
+## into time, which is the way round a viewer expects.
 const ANIM_PX_PER_SEC := 2100.0
 const ANIM_MIN_TIME   := 0.20
 const ANIM_MAX_TIME   := 0.95
-## ISSUE #237: how far through the flight the card drops behind the board, and
-## what z it drops to. 0.82 is "as it reaches the card", not on arrival.
 const ANIM_SINK_AT  := 0.82
 const ANIM_BEHIND_Z := -3
 ## FLIGHTS: how long a card played from the hand lingers, LARGE and where it was, after the hand
-## is hidden and before it flies to where it lands. TWEAKABLE (seconds, scaled by match speed).
+## is hidden and before it flies to where it lands.
 const PLAY_HOLD_TIME := 0.18
 
-## ISSUE #244: ONE CARD IN THE AIR AT A TIME.
 ##
 ## "At the end of a turn when tools are being discarded, finish this animation
 ## before drawing a card." The end-of-turn hooks do await each other, but nothing
-## stopped a caller that FORGOT to await (animate_energies_to_discard is one)
-## from launching a second flight over the first - and two overlapping flights
-## also fight over animation_blocker, so the first one to land unblocks the board
-## while the second is still moving. Serialising here fixes both at the source and
-## costs nothing when calls are already sequential.
+## stopped a caller that FORGOT to await (animate_energies_to_discard is one) from
+## launching a second flight over the first - and two overlapping flights also
+## fight over animation_blocker, so the first one to land unblocks the board while
+## the second is still moving.
 var _anim_in_flight: bool = false
 
-## ISSUE #242: where a card ACTUALLY ends up when the caller did not say.
 ##
-## Callers that pass no target_size used to leave the ghost at its starting size,
-## so a 405px active card "arriving" at the 77px discard pile simply vanished and
-## reappeared as a pile - the snapping the fix describes. Every destination on
-## this board has a known card size; this is the table.
+## Every destination on this board has a known card size; this is the table.
 func _anim_dest_size(to_node: Control, fallback: Vector2) -> Vector2:
 	if to_node == null or not is_instance_valid(to_node):
 		return fallback
@@ -5719,62 +4947,38 @@ func _anim_dest_size(to_node: Control, fallback: Vector2) -> Vector2:
 		return PRIZE_SIZE
 	return fallback
 
-## `arrive_behind` (ISSUE #237): the card flies OVER everything, then drops
-## behind the board for the last stretch, so it slides in UNDER the Pokemon it is
-## being attached to instead of landing on top of it and vanishing. That is how
-## an attached tool or energy is actually drawn - peeking out from behind the
-## card - so the animation now ends in the same reading the board gives.
-## `from_pos_override` (ISSUE #281 / #283): the exact top-left the card STARTS
-## from. Every caller used to hand over a CONTAINER - the hand box, the Active's
-## card - so a card played out of the middle of your hand took off from the left
-## edge of the hand, and an energy being discarded took off from the Pokemon it
-## was attached to rather than from the energy card itself. The card's own node is
-## usually gone by the time the flight starts (the caller erases and refreshes
-## first, and it must), so the position has to be MEASURED BEFORE that and passed
-## in - which is what _card_rect_now() is for.
+## That is how an attached tool or energy is actually drawn - peeking out from
+## behind the card - so the animation now ends in the same reading the board gives.
 func animate_card_a_to_b(from_node: Control, to_node: Control, animation_speed: float = 0.8, custom_texture: Texture2D = null, custom_size: Vector2 = Vector2(83, 113), target_size: Vector2 = Vector2.ZERO, target_pos_override: Vector2 = _ANIM_POS_SENTINEL, arrive_behind: bool = false, from_pos_override: Vector2 = _ANIM_POS_SENTINEL, hold_time: float = 0.0) -> void:
 	trainer_undo_commit("card moved")
-	if GameState.autotest != null: GameState.autotest.note_flight(custom_texture)   # AUDIT 2026-11-17: flight check
+	if GameState.autotest != null: GameState.autotest.note_flight(custom_texture)
 	# MATCH FLAIR: this call's landing style, taken before it can queue behind another flight.
 	var land_style: String = flight_land_style
 	var land_tuck: Dictionary = flight_tuck
 	flight_land_style = ""
 	flight_tuck = {}
-	# ISSUE #537: a card pulled out of a pile - split the deck open / turn a revealed card over (Card_Ops.mark_pile_pull).
 	var split_pile: Control = flight_deck_split
 	var reveal_back: Texture2D = flight_reveal_back
 	flight_deck_split = null
 	flight_reveal_back = null
-	# ISSUE #244: queue behind any flight already in the air.
 	while _anim_in_flight:
 		await get_tree().process_frame
 		if not is_inside_tree():
 			return
 	_anim_in_flight = true
 
-	# ISSUE #250: LET THE BOARD CATCH UP BEFORE THE CARD LEAVES.
 	#
-	# "As soon as the card starts to move it should already have been removed from
-	# its old array and the screen refreshed." The callers do erase and refresh
-	# first - but a refresh is only a rebuild of Control children, which does not
-	# reach the screen until the frame ends. Starting the tween in the same frame
-	# meant the card was visibly in two places for one frame, and a message box
-	# opened on the same frame described a board that had not been drawn yet.
-	# One frame of settle makes "remove, redraw, THEN move" true rather than
-	# merely intended.
-	# FLIGHTS: a HELD flight (hold_time > 0, the "play from hand" beat) skips the settle frame: its
-	# ghost appears on the very frame the selection view closes, covering the card that just left,
-	# so there is no blank frame between the large card vanishing and the ghost appearing.
+	# "As soon as the card starts to move it should already have been removed from its old array and
+	# the screen refreshed." The callers do erase and refresh first - but a refresh is only a
+	# rebuild of Control children, which does not reach the screen until the frame ends.
 	if hold_time <= 0.0:
 		await get_tree().process_frame
 		if not is_inside_tree():
 			_anim_in_flight = false
 			return
 
-	# OLD ISSUE 375: a source or target node can be freed during that settle frame (the board/hand redraw that
-	# frame exists for, e.g. playing basep-40 Pokémon Center). Touching it crashed the flight with
-	# _anim_in_flight still true, so every later flight queued behind it forever — a match soft-lock found
-	# by the autotester. No destination = no flight; no source = start from the destination.
+	# Touching it crashed the flight with _anim_in_flight still true, so every later flight queued behind it
+	# forever — a match soft-lock found by the autotester.
 	if not is_instance_valid(to_node):
 		_anim_in_flight = false
 		return
@@ -5785,7 +4989,6 @@ func animate_card_a_to_b(from_node: Control, to_node: Control, animation_speed: 
 	animation_blocker.visible = true
 	if match_flair != null:
 		match_flair.on_flight_start()
-	# ISSUE #242: fall back to the DESTINATION's own card size, not the source's.
 	var final_size: Vector2 = target_size if target_size != Vector2.ZERO \
 		else _anim_dest_size(to_node, custom_size)
 	var card_image = TextureRect.new()
@@ -5794,14 +4997,11 @@ func animate_card_a_to_b(from_node: Control, to_node: Control, animation_speed: 
 	card_image.custom_minimum_size = custom_size
 	card_image.size = custom_size
 	card_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# ISSUE #241: THE CHROME BARS DREW OVER THE MOVING CARD.
 	#
 	# The bars sit at Z_CHROME (200) and the ghost was at 100, so any card flying
 	# to or from the hand, the deck or the discard - all of which live ON a bar -
-	# disappeared behind one for the last third of its journey. Above the bars,
-	# like the hand and the message box already are (#213).
+	# disappeared behind one for the last third of its journey.
 	card_image.z_index = UIKit.Z_CHROME + 20
-	# ISSUE #537: the deck opens before the card comes out of it; a revealed card leaves showing its sleeve.
 	var split_halves: Array = []
 	if split_pile != null and is_instance_valid(split_pile) and card_fx != null:
 		split_halves = await card_fx.deck_split_open(split_pile, reveal_back if reveal_back != null else card_back_texture)
@@ -5810,9 +5010,8 @@ func animate_card_a_to_b(from_node: Control, to_node: Control, animation_speed: 
 		reveal_face = card_image.texture
 		card_image.texture = reveal_back
 	add_child(card_image)
-	# ISSUE #570: an Energy landing on the ACTIVE goes UNDER the Pokemon but OVER the Energy already attached (the
-	# newest is drawn in front). Sinking it behind the whole board put it behind those Energy for a moment, then the
-	# redraw popped it in front - so for this flight the Active card is lifted over it instead of the card sinking.
+	# Sinking it behind the whole board put it behind those Energy for a moment, then the redraw popped it in front -
+	# so for this flight the Active card is lifted over it instead of the card sinking.
 	_sink_raise = {}
 	if arrive_behind and (to_node == player_energy_container or to_node == opponent_energy_container):
 		_sink_raise = {"img": card_image, "node": player_active_container if to_node == player_energy_container else opponent_active_container}
@@ -5829,29 +5028,21 @@ func animate_card_a_to_b(from_node: Control, to_node: Control, animation_speed: 
 		flight_start_lift = -1.0
 	shadow.lift = start_lift
 
-	# ISSUE #281 / #283: start where the card actually IS, when the caller knows.
 	card_image.global_position = from_pos_override if from_pos_override != _ANIM_POS_SENTINEL 		else from_node.global_position
 	var target_pos: Vector2
 	if target_pos_override != _ANIM_POS_SENTINEL:
 		target_pos = target_pos_override
 	else:
-		# Centre the card horizontally on the destination node. (The old code left-aligned the
-		# card at the node's mid-x, so it landed half a card-width to the right of centre.)
+		# Centre the card horizontally on the destination node.
 		target_pos = to_node.global_position + Vector2(to_node.size.x / 2 - final_size.x / 2, 0)
 	# MATCH FLAIR: ANY card sliding in behind a benched Pokemon (a Tool, an Energy moved by a Power,
 	# Energy from the discard...) is tucked under it the same way as an Energy from the hand.
-	# (Over the automatic "hover" too: Rain Dance's Energy comes from a hand but is still tucked.)
 	if (land_style == "" or land_style == "hover") and arrive_behind and match_flair != null:
 		var guess: Dictionary = match_flair.guess_tuck(to_node, target_pos, custom_texture)
 		if not guess.is_empty():
 			land_style = "tuck"
 			land_tuck = guess
 
-	# ISSUE #251: distance decides the time. `animation_speed` is kept in the
-	# signature - 75 call sites pass it - but it is a RELATIVE nudge now rather
-	# than the duration itself, normalised on the 0.3 that most callers use.
-	# ISSUE #35: still scaled by the global card-match animation-speed multiplier.
-	# FLIGHTS: the played card lingers where it was (large, on screen) before it moves.
 	if hold_time > 0.0:
 		await get_tree().create_timer(GameState.match_time(hold_time)).timeout
 		if not is_inside_tree() or not is_instance_valid(card_image):
@@ -5901,9 +5092,8 @@ func animate_card_a_to_b(from_node: Control, to_node: Control, animation_speed: 
 	if final_size != custom_size:
 		tween.tween_property(card_image, "size", final_size, duration).set_ease(Tween.EASE_IN_OUT)
 		tween.tween_property(card_image, "custom_minimum_size", final_size, duration).set_ease(Tween.EASE_IN_OUT)
-	# ISSUE #237: the hand-off point, on a tween of its own so it fires DURING the
-	# flight rather than after it. Scales with the duration, so it stays "as the
-	# card reaches the Pokemon" at every animation speed.
+	# Scales with the duration, so it stays "as the card reaches the Pokemon" at
+	# every animation speed.
 	if arrive_behind:
 		var sink := create_tween()
 		sink.tween_interval(duration * ANIM_SINK_AT)
@@ -5950,7 +5140,6 @@ func _flight_step(t: float, img: Control, shadow: CardShadow, from_pos: Vector2,
 	var arc: Vector2 = CardShadow.flight_curve(t, start_lift)
 	img.pivot_offset = img.size * 0.5
 	img.scale = Vector2.ONE * (1.0 + CardShadow.FLIGHT_GROW * arc.x)
-	# ISSUE #537: Card_FX.reveal_flip turns the card over mid-flight (edge-on squash + swell).
 	if img.has_meta("flip_x"):
 		var sw: float = float(img.get_meta("flip_swell", 1.0))
 		img.scale = Vector2(img.scale.x * float(img.get_meta("flip_x", 1.0)) * sw, img.scale.y * sw)
@@ -5963,7 +5152,6 @@ func _flight_step(t: float, img: Control, shadow: CardShadow, from_pos: Vector2,
 		shadow.lift = arc.y
 
 
-## ISSUE #537: the split deck closes once the pulled card is clear of it.
 func _close_split_later(halves: Array, after: float) -> void:
 	if after > 0.0:
 		await get_tree().create_timer(after).timeout
@@ -5971,10 +5159,8 @@ func _close_split_later(halves: Array, after: float) -> void:
 		card_fx.deck_split_close(halves)
 
 
-## ISSUE #570: {"img": the flying card, "node": the Active card lifted over it, "z": its own z} for this flight.
 var _sink_raise: Dictionary = {}
 
-## ISSUE #570: a CanvasItem's effective z (its own plus every relative parent's).
 static func _abs_z_of(n: CanvasItem) -> int:
 	var z: int = 0
 	var c: Node = n
@@ -5991,10 +5177,8 @@ func _sink_raise_restore() -> void:
 		(_sink_raise["node"] as CanvasItem).z_index = int(_sink_raise["z"])
 	_sink_raise = {}
 
-## ISSUE #237: drops a moving card behind the board mid-flight.
 func _sink_behind_board(node: CanvasItem) -> void:
 	if node != null and is_instance_valid(node) and _sink_raise.get("img") == node and is_instance_valid(_sink_raise.get("node")):
-		# ISSUE #570: lift the Active over the flying Energy instead of sinking the Energy behind its older ones.
 		var act := _sink_raise["node"] as CanvasItem
 		if not _sink_raise.has("z"):
 			_sink_raise["z"] = act.z_index
@@ -6006,19 +5190,14 @@ func _sink_behind_board(node: CanvasItem) -> void:
 		return
 	if node != null and is_instance_valid(node):
 		node.z_index = ANIM_BEHIND_Z
-		# CARD SHADOWS: tucked behind a Pokemon, it no longer casts its own shadow.
 		var sh := CardShadow.on(node)
 		if sh != null:
 			sh.fade = 0.0
 
 
-## ISSUE #237: ONE PLACE THAT KNOWS WHERE AN ATTACHMENT LANDS.
 ##
 ## Every tool attach in Trainer_Effects flew the card to the ACTIVE Pokemon's tool
-## container - `attached_node` - whatever it had actually been attached to. So
-## attaching a Focus Band to a benched Pokemon sent the card to the far side of
-## the board, to a stack it was never going to join, and then it popped into
-## existence on the bench when the board refreshed. That is the bug as reported.
+## container - `attached_node` - whatever it had actually been attached to.
 ##
 ## The Active still measures its real slot in the tool stack (#54); a benched
 ## Pokemon gets its own slot rect (#236) at bench card size, and arrives BEHIND
@@ -6032,7 +5211,7 @@ func animate_attach_to_pokemon(card: card_object, target: card_object,
 	var active := opponent_active_pokemon if is_opponent else player_active_pokemon
 	# FLIGHTS: a Tool/TM played from the hand has just been shown LARGE by the trainer showcase, so it
 	# leaves from that showcase spot, lingers a beat, then flies — instead of rising from the bottom-left
-	# of the hand box. Any other source keeps its own node.
+	# of the hand box.
 	var from_rect: Dictionary = {}
 	var hold := 0.0
 	if from_node == player_hand_container or from_node == opponent_hand_container:
@@ -6057,20 +5236,15 @@ func animate_attach_to_pokemon(card: card_object, target: card_object,
 
 # Animate discarding for reatreat and knockout
 #
-# ISSUE #281: EACH ENERGY LEAVES FROM ITS OWN CARD, NOT FROM THE POKEMON.
 #
 # `from_node` was the POKEMON's card for every energy in the stack, so a discard
-# always took off from the Active slot however far the energy actually sat from
-# it - and the peek-stack fans a whole ATTACH_STACK_SPAN (300px) out to the side,
-# so the card visibly jumped to the Pokemon before starting to move. Each energy's
-# own rect is measured first, then the board is refreshed, then it flies: "hide
-# the energy, then animate it from where it was" (which is also #285's first beat).
+# always took off from the Active slot however far the energy actually sat from it -
+# and the peek-stack fans a whole ATTACH_STACK_SPAN (300px) out to the side, so the
+# card visibly jumped to the Pokemon before starting to move.
 #
-# ISSUE #286: each flight is AWAITED. The old loop fired an un-awaited animation
-# and then slept 0.2s, which #243's serialisation turned into a queue running
-# behind a timer that had nothing to do with it. Awaiting means the Pokemon's own
-# flight (the caller's next step on a knockout) cannot start until the last energy
-# has actually landed.
+# The old loop fired an un-awaited animation and then slept 0.2s, which #243's
+# serialisation turned into a queue running behind a timer that had nothing to do
+# with it.
 func _recycle_energy_to_hand(energy: card_object, is_opponent: bool) -> bool:
 	if energy.metadata.get("name", "") != "Recycle Energy":
 		return false
@@ -6085,13 +5259,9 @@ func animate_energies_to_discard(energy_cards: Array, pokemon: card_object, is_o
 	var discard_node = opponent_discard_icon if is_opponent else player_discard_icon
 	var discard_pile = opponent_discard_pile if is_opponent else player_discard_pile
 	# The Pokemon's own rect, captured once, as the fallback for any energy that
-	# has no card of its own on screen (a benched Pokemon's are not drawn). Taken
-	# as a RECT rather than kept as a node because the refreshes inside the loop
-	# can free it, and a freed from_node would take the flight down with it.
+	# has no card of its own on screen (a benched Pokemon's are not drawn).
 	var poke_rect := _card_rect_now(pokemon)
 	if poke_rect.is_empty():
-		# OLD ISSUE 375: nothing on screen to animate from — still DISCARD them (this used to return, so the retreat
-		# cost was never paid).
 		for energy in energy_cards:
 			if energy in pokemon.attached_energies:
 				pokemon.attached_energies.erase(energy)
@@ -6103,12 +5273,10 @@ func animate_energies_to_discard(energy_cards: Array, pokemon: card_object, is_o
 		return
 
 	for energy in energy_cards:
-		# OLD ISSUE 375: already gone — e.g. Octillery's Suction Cups discarded every Energy on the retreating Pokémon
-		# first. Discarding it again put the same card in the discard pile twice (autotester).
+		# Octillery's Suction Cups discarded every Energy on the retreating Pokémon first.
 		if energy not in pokemon.attached_energies:
 			continue
 		var energy_texture = get_card_texture(energy)
-		# ISSUE #281: measured BEFORE the erase + refresh frees the energy's node.
 		# A benched Pokemon's energies are not drawn as separate cards, so there is
 		# nothing to measure there and the Pokemon's own rect stays the fallback.
 		var energy_from := _card_rect_now(energy)
@@ -6117,7 +5285,6 @@ func animate_energies_to_discard(energy_cards: Array, pokemon: card_object, is_o
 		# so the redraw reflects one fewer energy each frame
 		pokemon.attached_energies.erase(energy)
 
-		# AUDIT 2026-11-19: Recycle Energy returns to the hand when put into the discard pile from play (KO, retreat, Trainers).
 		if _recycle_energy_to_hand(energy, is_opponent):
 			display_active_pokemon_energies(is_opponent)
 			continue
@@ -6127,8 +5294,6 @@ func animate_energies_to_discard(energy_cards: Array, pokemon: card_object, is_o
 		discard_pile.append(energy)
 
 		display_active_pokemon_energies(is_opponent)
-		# ISSUE #81: refresh the discard pile visual after EVERY energy (not just at the end) so the
-		# player sees each discarded energy land on the pile as it is discarded during retreat/KO.
 		update_discard_pile_display(is_opponent)
 
 		var start := energy_from if not energy_from.is_empty() else poke_rect
@@ -6139,49 +5304,36 @@ func animate_energies_to_discard(energy_cards: Array, pokemon: card_object, is_o
 	# Update the discard pile visual to show the new top card
 	update_discard_pile_display(is_opponent)
 				
-# Animates a retreat or switch. Every path narrates in the same order: say what is about to
-# happen, play the animation, then let the caller snap the board to its new state.
+# Animates a retreat or switch.
 #
 # Voluntary retreats read as two beats — "X RETREATED TO THE BENCH!" up front, then
 # "...SET Y AS THEIR ACTIVE POKEMON!" once Y has physically arrived.
 #
-# Forced switches (Whirlwind, Warp Point, Switch, Gust of Wind, etc.) pass is_forced_switch and
-# get a single up-front line instead, because the swap is one involuntary event rather than a
-# retreat followed by a choice. Callers keep their own flavour messages ("HEADS! X SWITCHED IN!").
+# Forced switches (Whirlwind, Warp Point, Switch, Gust of Wind, etc.) pass is_forced_switch and get
+# a single up-front line instead, because the swap is one involuntary event rather than a retreat
+# followed by a choice.
 func animate_retreat(old_active: card_object, new_active: card_object, discarded_energies: Array, is_opponent: bool, is_forced_switch: bool = false) -> void:
 	var active_container = opponent_active_container if is_opponent else player_active_container
 	var bench_container = opponent_bench_container if is_opponent else player_bench_container
 	var side_bench = opponent_bench if is_opponent else player_bench
 	var switcher_label = "OPPONENT" if is_opponent else "PLAYER"
-	# ISSUE #513: the callers swap the data first, so the opening message's cry_watch heard the NEW Active
-	# before anything had moved. Hold the watcher for the whole swap; the incoming Pokemon cries as it lands.
+	# Hold the watcher for the whole swap; the incoming Pokemon cries as it lands.
 	cry_watch_hold += 1
 
-	# ── ISSUE #7 FIX ACTIVE: forced switches (Whirlwind, Gust, Warp Point, Switch, Poké-Powers,
+	# ── forced switches (Whirlwind, Gust, Warp Point, Switch, Poké-Powers
 	# etc.) read as ONE event: a single message, then the outgoing Pokémon glides down to the
-	# Bench, the board updates, then the incoming Pokémon glides up into the Active slot. The two
-	# cards no longer fly simultaneously and there is no second "forced to switch in" message.
+	# Bench, the board updates, then the incoming Pokémon glides up into the Active slot.
 	if is_forced_switch:
-		# ISSUE #7 diagnostic: if the player-forced switch STILL shows no animation, these positions
-		# reveal whether the container globals are sane at this moment (a bad/zero pos = the culprit).
 		var possessive = "OPPONENT'S" if is_opponent else "YOUR"
 		await show_message(possessive + " " + old_active.metadata["name"].to_upper() + " SWITCHED WITH " + new_active.metadata["name"].to_upper() + "!")
 
 		var old_tex = get_card_texture(old_active)
 		var new_tex = get_card_texture(new_active)
 
-		# 1) Hide the Active card and glide the outgoing Pokémon down to the Bench (shrinking to Bench size)
-		# ISSUE #90: hides the HP squares along with the card.
 		set_active_slot_visible(is_opponent, false)
-		# ISSUE #243: A FORCED SWITCH IS A RETREAT AND MUST LOOK LIKE ONE.
 		#
 		# The sequencing was already shared with a voluntary retreat - what was not
-		# shared was the geometry. Both flights were sized from card_scales[3.5] /
-		# [11] (405x557 and 100x138), neither of which the board has drawn since the
-		# overhaul, and both aimed at the bench CONTAINER's centre rather than at the
-		# slot the Pokemon lands in. So the card was the wrong size the whole way and
-		# then snapped somewhere else on arrival: "it doesn't follow the same
-		# animation for retreating". Exact slot rect, exact sizes, both directions.
+		# shared was the geometry.
 		var out_slot := _bench_slot_rect(maxi(side_bench.size() - 1, 0), bench_container)
 		await animate_card_a_to_b(active_container, bench_container, 0.3, old_tex,
 			ACTIVE_CARD, out_slot["size"], out_slot["position"])
@@ -6202,16 +5354,9 @@ func animate_retreat(old_active: card_object, new_active: card_object, discarded
 		# 3) Refresh the board so it reflects the swap (Active kept hidden so the incoming card can fly in)
 		display_pokemon(is_opponent)
 		display_active_pokemon_energies(is_opponent)
-		# ISSUE #90: display_pokemon re-shows the squares for the new Active, so re-hide the whole slot
-		# until the incoming card has finished flying in.
 		set_active_slot_visible(is_opponent, false)
 
 		# 4) Glide the incoming Pokémon up into the Active slot, growing to Active size.
-		# ISSUE #7 (player-forced retest): the container's global_position can resolve to the wrong
-		# place for the PLAYER side at this moment (during the OPPONENT'S turn the layout differs),
-		# so the incoming card flew off-slot and read as "no animation". Mirror the proven
-		# knockout-replacement animation (handle_action_knockout_bench) by passing the EXPLICIT active
-		# slot position + size from get_pokemon_screen_location, which works on BOTH sides.
 		var active_loc = get_pokemon_screen_location(new_active)
 		await animate_card_a_to_b(bench_container, active_container, 0.3, new_tex,
 			BENCH_CARD, active_loc.get("size", ACTIVE_CARD),
@@ -6223,10 +5368,10 @@ func animate_retreat(old_active: card_object, new_active: card_object, discarded
 		_retreat_cry_release(new_active)
 		return
 
-	# ── Voluntary retreat (ISSUE #7): the ONE exception to "message first". Announce the retreat,
+	# ── Voluntary retreat the ONE exception to "message first". Announce the retreat
 	# discard the retreat-cost Energy, then play the SAME sequential glide as a forced switch
 	# (outgoing card down to the Bench, board updates, incoming card up into the Active slot), and
-	# ONLY THEN confirm the new Active with a closing message. The two cards no longer fly at once.
+	# ONLY THEN confirm the new Active with a closing message.
 	await show_message(old_active.metadata["name"].to_upper() + " RETREATED TO THE BENCH!")
 
 	if discarded_energies.size() > 0:
@@ -6240,10 +5385,7 @@ func animate_retreat(old_active: card_object, new_active: card_object, discarded
 	var old_texture = get_card_texture(old_active)
 	var new_texture = get_card_texture(new_active)
 
-	# 1) Hide the Active card and glide the outgoing Pokémon down to the Bench (shrinking to Bench size)
-	# ISSUE #90: hides the HP squares along with the card.
 	set_active_slot_visible(is_opponent, false)
-	# ISSUE #243: same exact-slot geometry as the forced branch above.
 	var retreat_slot := _bench_slot_rect(maxi(side_bench.size() - 1, 0), bench_container)
 	await animate_card_a_to_b(active_container, bench_container, 0.3, old_texture,
 		ACTIVE_CARD, retreat_slot["size"], retreat_slot["position"])
@@ -6258,7 +5400,6 @@ func animate_retreat(old_active: card_object, new_active: card_object, discarded
 	# 3) Refresh the board so it reflects the swap (Active kept hidden so the incoming card can fly in)
 	display_pokemon(is_opponent)
 	display_active_pokemon_energies(is_opponent)
-	# ISSUE #90: re-hide the slot (display_pokemon just re-showed the squares) until the card lands.
 	set_active_slot_visible(is_opponent, false)
 
 	# 4) Glide the incoming Pokémon up into the Active slot, growing to Active size
@@ -6273,8 +5414,6 @@ func animate_retreat(old_active: card_object, new_active: card_object, discarded
 	_retreat_cry_release(new_active)
 	await show_message(switcher_label + " SET " + new_active.metadata["name"].to_upper() + " AS THEIR ACTIVE POKEMON!")
 
-## ISSUE #513: end of a retreat / switch animation - let the watcher go and cry for the Pokemon that has just
-## landed in the Active slot (the watcher already re-read the board while held, so it will not cry twice).
 func _retreat_cry_release(new_active: card_object) -> void:
 	cry_watch_hold = maxi(0, cry_watch_hold - 1)
 	cry_watch()
@@ -6347,17 +5486,11 @@ func get_type_colour(type_name: String) -> Color:
 		_: return Color(1.0, 1.0, 1.0)
 
 
-
-## ISSUE #174: REFRESH THE RIGHT POKEMON'S HP READOUT.
 ##
 ## display_hp_circles_above_align() only ever draws the ACTIVE Pokemon's readout —
-## the container it writes into belongs to the active slot. Handing it a BENCHED
-## Pokemon (which several effects did) repainted the active's HP with the bench
-## Pokemon's numbers, so the active appeared to jump to 40/50 while the Pokemon
-## that actually took the damage still showed 50/50.
+## the container it writes into belongs to the active slot.
 ##
-## Use this from any effect that can hit either. A bench Pokemon's HP is drawn as
-## part of its slot, so the whole side is rebuilt for it.
+## Use this from any effect that can hit either.
 func refresh_pokemon_hp_display(pokemon: card_object, is_opponent: bool) -> void:
 	if pokemon == null:
 		return
@@ -6368,60 +5501,17 @@ func refresh_pokemon_hp_display(pokemon: card_object, is_opponent: bool) -> void
 		display_pokemon(is_opponent)
 
 
-## ISSUE #174: a floating damage/heal label over the Pokemon it belongs to.
 ##
-## The labels used to be spawned at a hardcoded x (1030 / 530) and y=300 — the two
-## ACTIVE slots — so a bench Pokemon's damage was announced over the active's
-## head. get_pokemon_screen_location() already knows where every Pokemon in play
-## is drawn; this centres the label on that rect and falls back to the old fixed
-## spot only when the Pokemon is not on the board at all.
-## ISSUE #280: HOW FAR OUTWARD THE FIGURE SITS FROM THE CARD'S CENTRE.
 ##
-## Centred on the card, a damage figure lands squarely on the Pokemon's art. The
-## HP readout and the damage counters both live on the side of the card AWAY from
-## the centre line (yours to the left, theirs to the right - see _place_duel_row),
-## so pushing the label the same way lines it up with the number it is changing
-## and clears the art at the same time. TWEAKABLE.
+## Centred on the card, a damage figure lands squarely on the Pokemon's art.
 const FLOAT_LABEL_SIDE_NUDGE := 25.0
 
-## ISSUE #282: BOTH TURN LABELS RISE OUT OF THE SAME PLACE.
-##
-## "Start turn" spawned top-LEFT at (50, 180) and drifted DOWN while "End turn"
-## spawned bottom-right and drifted up - two opposite gestures for the two halves
-## of one event, and neither was anywhere near the player's own corner after the
-## overhaul moved the piles and prizes. They now both rise out of the gap just
-## above the "You" caption in the bottom-right rail, which is the label that names
-## whose turn it is about to be.
-##
-## Derived, not hardcoded: the caption itself is drawn at (RIGHT_RAIL_X,
-## PILE_BOT_Y - 26) by _place_rails, so if the rail or the footer moves the labels
-## follow. show_floating_label centres its text in a 300px box, hence the -150.
-## TWEAKABLE: only the clearance above the caption.
-const TURN_FLOAT_GAP := 46.0
-## ISSUE #282 (improve further): THE OPPONENT GETS THE MIRROR IMAGE.
-##
-## Their "Start turn" / "End turn" come out of the "Opponent" caption in the
-## top-left rail (_place_rails draws it at (LEFT_RAIL_X, PILE_TOP_Y - 26)) and
-## drift DOWN, the way yours rise up out of "You". TWEAKABLE: the offset from
-## the caption's top (positive = lower down the screen).
-const OPP_TURN_FLOAT_GAP := 8.0
-func _turn_float_anchor(is_opponent: bool = false) -> Vector2:
-	if is_opponent:
-		# 2026-12-04: the caption is at the very top of the screen now, so this rises out from under the piles.
-		return Vector2(LEFT_RAIL_X + RAIL_W * 0.5 - 150.0,
-			PILE_TOP_Y + PILE_SIZE.y + OPP_TURN_FLOAT_GAP)
-	return Vector2(RIGHT_RAIL_X + RAIL_W * 0.5 - 150.0,
-		PILE_BOT_Y - RAIL_CAPTION_DY - TURN_FLOAT_GAP)
 
 # ============================================================
 # ATTACK HIT — the attacker lunges and bumps the defender
 # ============================================================
 # The attacking card tilts to point at the defender and darts forward until the two
-# touch. On the bump it swings back to its spot, and the defender flashes white, is
-# knocked back a little and wiggles as it settles. Both cards are played by stand-in
-# copies of their own images (the real ones hidden for the moment), so the board's
-# layout is never touched. Times scale with the Options animation speed (match_time).
-# TWEAKABLE:
+# touch.
 const HIT_TILT := 0.16              # radians the attacker turns toward the defender
 const HIT_WINDUP := 10.0            # px it draws back before the lunge
 const HIT_WINDUP_TIME := 0.08
@@ -6437,7 +5527,6 @@ const HIT_FLASH := Color(3.0, 3.0, 3.0, 1.0)          # modulate at the moment o
 const HIT_FLASH_TIME := 0.22
 const HIT_Z := 150
 
-## ISSUE #348: a 0-damage attack (no printed damage at all) makes a gesture instead of the lunge.
 ## Attack VFX: every attack is remembered here for its hit (Attack_VFX.set_pending); a non-damaging one
 ## plays its effect now, and only falls back to the gesture when it has none.
 const SELF_ANIMATED_ATTACKS := ["recharge"]
@@ -6449,13 +5538,8 @@ func play_attack_intent(attacker: card_object, defender: card_object, attack: Di
 		attack_vfx.set_pending(attacker, attack)
 	if attack_effects.parse_attack_base_damage(attack) > 0 or str(attack.get("damage", "")).strip_edges() != "":
 		return
-	# ISSUE #436: these attacks animate themselves (the deck glows, the Energy flies to the attacker),
-	# so the generic effect - which tinted the DEFENDER - is skipped.
 	if str(attack.get("name", "")).to_lower() in SELF_ANIMATED_ATTACKS:
 		return
-	# ISSUE #396: an attack whose damage all goes to a Pokemon the attacker CHOOSES (Stare, Flitter...)
-	# keeps its effect for that Pokemon - played by Attack_VFX.play_hit / bench_hit once it is chosen -
-	# instead of playing it on the Defending Pokemon at the declare beat first.
 	if attack_vfx != null and attack_vfx.is_chosen_target_attack(attack):
 		return
 	if attack_vfx != null:
@@ -6465,10 +5549,7 @@ func play_attack_intent(attacker: card_object, defender: card_object, attack: Di
 	await card_fx.attack_intent(attacker, defender, attack)
 
 
-## ISSUE #347: the bump follows the damage maths. Weak: twice the knock-back and wiggle, a green-tinted
-## flash. Resistant: half, red-tinted. Damage cut to 0: the lunge still plays but the defender doesn't
-## move or flash -- unless Resistance did it, then a faint red flash.
-## TWEAKABLE: the tints and the 0-damage resist flash.
+## Weak: twice the knock-back and wiggle, a green-tinted flash.
 const HIT_FLASH_WEAK := Color(2.2, 3.0, 2.2, 1.0)
 const HIT_FLASH_RESIST := Color(3.0, 2.1, 2.1, 1.0)
 const HIT_FLASH_ZERO_RESIST := Color(1.7, 1.0, 1.0, 1.0)
@@ -6532,8 +5613,7 @@ func attack_hit_motion(attacker: card_object, defender: card_object, damage: int
 	# Tip the top of the card toward the defender.
 	var tilt: float = HIT_TILT * (1.0 if dir.x >= 0.0 else -1.0)
 	# A card Card_FX is ghosting right now (the declare shake, a hop, a quake) has alpha 0 only because
-	# Card_FX hid it -- remembering that 0 left the card invisible once both were done. Remember 1.0:
-	# Card_FX re-hides it every frame for as long as it still needs to.
+	# Card_FX hid it -- remembering that 0 left the card invisible once both were done.
 	if not lunge:
 		a_node = null   # untouched, so _end_attack_hit leaves its alpha alone
 	else:
@@ -6615,17 +5695,13 @@ func _end_attack_hit(a_node: Control, d_node: Control, a_ghost: Control, d_ghost
 
 func float_label_over(pokemon: card_object, text: String, colour: Color,
 		is_opponent: bool = false) -> void:
-	note_hp_feedback(pokemon)   # AUDIT 2026-11-17: this card's HP change was announced
-	# ISSUE #280 (retest): an ACTIVE Pokemon's figure rises out of its own HP text
-	# ("30 / 50"), not from a nudged point over the card.
+	note_hp_feedback(pokemon)
 	var hp_origin := _active_hp_text_origin(pokemon)
 	if hp_origin != Vector2.INF:
 		show_floating_label(text, Vector2(hp_origin.x - 150.0, hp_origin.y), colour, true,
 			FLOAT_DAMAGE_FONT, FLOAT_DAMAGE_OUTLINE)
 		return
 	var loc := get_pokemon_screen_location(pokemon)
-	# ISSUE #280: outward is LEFT for you and RIGHT for the opponent, matching the
-	# side each one's HP block already sits on.
 	var nudge: float = FLOAT_LABEL_SIDE_NUDGE if is_opponent else -FLOAT_LABEL_SIDE_NUDGE
 	if loc.is_empty():
 		show_floating_label(text,
@@ -6635,8 +5711,6 @@ func float_label_over(pokemon: card_object, text: String, colour: Color,
 	var rect_pos: Vector2 = loc["position"]
 	var rect_size: Vector2 = loc["size"]
 	var y_frac := 0.35
-	# ISSUE #375: a BENCHED Pokémon's figure sits dead centre on its card -- no outward nudge -- and is
-	# measured off the card's real node when it is drawn (the computed slot rect assumes a full row).
 	if not bool(loc.get("is_active", false)):
 		var real := _card_rect_now(pokemon)
 		if not real.is_empty():
@@ -6651,14 +5725,10 @@ func float_label_over(pokemon: card_object, text: String, colour: Color,
 		colour, true, FLOAT_DAMAGE_FONT, FLOAT_DAMAGE_OUTLINE)
 
 
-## ISSUE #280 (retest): WHERE THE ACTIVE'S "30 / 50" TEXT ACTUALLY IS.
 ##
 ## The HP label spans the whole ACTION_PANEL_W column but its text hugs the
 ## card's inner edge (right-aligned for you, left for the opponent - #233), so
-## the label's own rect is not where the number is. This measures the drawn
-## string and returns the CENTRE-x / TOP-y of the text itself. Vector2.INF when
-## the Pokemon is not an Active or its HP row is not built yet (the caller then
-## falls back to the card-rect placement used for bench Pokemon).
+## the label's own rect is not where the number is.
 func _active_hp_text_origin(pokemon: card_object) -> Vector2:
 	if pokemon == null:
 		return Vector2.INF
@@ -6688,17 +5758,11 @@ func _active_hp_text_origin(pokemon: card_object) -> Vector2:
 	return Vector2(text_left + text_w * 0.5, rect.position.y)
 
 
-## ISSUE #237 / #241 / #242: THE SIZES HERE WERE PRE-OVERHAUL AND WRONG.
 ##
 ## It reported card_scales[3.5] (405x557) for an Active that is drawn at 230x319,
 ## and card_scales[11] (100x138) for a bench slot drawn at BENCH_CARD - and it
-## stepped along the bench row by that wrong width too, so every bench slot past
-## the first was reported further right than it is. Everything that aims an
-## animation reads this, which is why cards "jump and appear in the new location
-## when the card didn't move there to the right spot" (#241), why a Wail switch
-## did not look like a retreat (#242), and why a card attached to a bench Pokemon
-## flew to the wrong place (#236). It reports the sizes the board actually draws
-## now, and the bench y accounts for the slot centring the card inside BENCH_ROW_H.
+## stepped along the bench row by that wrong width too, so every bench slot past the
+## first was reported further right than it is.
 func get_pokemon_screen_location(pokemon: card_object) -> Dictionary:
 	if pokemon == opponent_active_pokemon:
 		return {"position": opponent_active_container.global_position, "size": ACTIVE_CARD, "is_active": true}
@@ -6711,12 +5775,9 @@ func get_pokemon_screen_location(pokemon: card_object) -> Dictionary:
 	return {}
 
 
-## ISSUE #237: the exact on-screen rect of one bench slot's CARD.
 ##
 ## The row is always five slots wide and centred, so the step is the real card
-## width plus the real gap. The card is not at the top of the slot either - the
-## slot is a VBox centred inside BENCH_ROW_H with the counter row beneath it - so
-## the y is nudged down by that padding.
+## width plus the real gap.
 func _bench_slot_rect(index: int, container: Control) -> Dictionary:
 	var content_h: float = BENCH_CARD.y + float(BENCH_SLOT_SEP) + BENCH_COUNTER_H
 	var top_pad: float = maxf((BENCH_ROW_H - content_h) * 0.5, 0.0)
@@ -6727,13 +5788,7 @@ func _bench_slot_rect(index: int, container: Control) -> Dictionary:
 		"is_active": false,
 	}
 
-# ISSUE #41 FIX: build the real Active energy stack (so the just-appended energy occupies its true
-# final slot), then return that slot's exact on-screen rect {position, size} AND hide the slot so an
-# attaching-energy animation can fly a card INTO that exact spot without the final card also showing
-# underneath it (which read as the energy snapping ~300px sideways / to the middle of the stack).
 # Reveal happens via the normal display_active_pokemon_energies refresh once the animation lands.
-# Returns {} if there is no Active energy to measure. Assumes the energy was already appended to the
-# Active's attached_energies (the last child is therefore the newly-attached one).
 func measure_and_hide_new_active_energy_slot(is_opponent: bool) -> Dictionary:
 	display_active_pokemon_energies(is_opponent)
 	var energy_container = opponent_energy_container if is_opponent else player_energy_container
@@ -6745,20 +5800,13 @@ func measure_and_hide_new_active_energy_slot(is_opponent: bool) -> Dictionary:
 	slot.visible = false
 	return rect
 
-# ISSUE #55: mirror of measure_and_hide_new_active_energy_slot for attached TOOL/trainer cards
-# (PlusPower, Defender, …). Builds the real attached-trainer stack for the Active, returns the exact
-# {position, size} of the just-appended (last) slot, and hides it so the incoming card can fly to its
-# precise final spot instead of guessing the container's origin (which sat ~150-200px too low).
-## ISSUE #281 / #283: WHERE A CARD IS RIGHT NOW, captured before it is erased.
+# Builds the real attached-trainer stack for the Active, returns the exact {position, size} of the
+# just-appended (last) slot, and hides it so the incoming card can fly to its precise final spot
+# instead of guessing the container's origin (which sat ~150-200px too low).
 ##
 ## find_card_ui_for_object already walks the hands, the actives, the benches and
-## the Active energy stacks, so any card the player can see has a node. The rect
-## has to be taken BEFORE the caller erases the card and refreshes the board -
-## a refresh frees the node - which is why this is a separate call rather than
-## something animate_card_a_to_b could do for itself.
+## the Active energy stacks, so any card the player can see has a node.
 ##
-## Returns {} when the card has no node on screen; callers fall back to the
-## container they used to pass, so nothing regresses if a card is not drawn.
 func _card_rect_now(card_obj: card_object) -> Dictionary:
 	if card_obj == null:
 		return {}
@@ -6772,12 +5820,7 @@ func _card_rect_now(card_obj: card_object) -> Dictionary:
 ##
 ## The flow every play uses: the LARGE card is on screen, it leaves the hand, the
 ## hand/selection view goes, the large card lingers (PLAY_HOLD_TIME) and then flies
-## to where it lands. When the card is still drawn on screen (the enlarged hand
-## the player clicked it in) that is simply its rect. When it is NOT on screen any
-## more - energy and evolution cards are chosen, then the screen switches to the
-## TARGET list - a hidden node's rect is meaningless (a hidden hand is never laid
-## out), so it starts from the showcase spot the trainer cards use instead: large,
-## centre stage. Measure BEFORE the card is erased from the hand.
+## to where it lands.
 func played_card_start_rect(card: card_object) -> Dictionary:
 	# Dropped off a drag (Hand_Drag): it takes off from where the mouse let it go.
 	if not play_from_rect_override.is_empty() and play_from_rect_override.get("card") == card:
@@ -6789,8 +5832,6 @@ func played_card_start_rect(card: card_object) -> Dictionary:
 
 
 ## FLIGHTS: the rect of the large centre-stage card the trainer showcase draws.
-## The showcase card is a plain child of played_trainer_container (a bare Control), so it sits at
-## that node's top-left at card_scales[1] — the same rect show_trainer_card_played_animation draws.
 func showcase_card_rect() -> Dictionary:
 	var sz: Vector2 = card_scales[1]
 	if played_trainer_container != null and is_instance_valid(played_trainer_container):
@@ -6801,21 +5842,14 @@ func showcase_card_rect() -> Dictionary:
 ## FLIGHTS: WHERE ANY CARD IN THE HAND SITS - COMPUTED, NOT READ BACK.
 ##
 ## The old version refreshed the hand, waited a frame and read the child's
-## position. That only works while the hand is ON SCREEN: a BoxContainer skips
-## every child that is not visible-in-tree when it sorts, so a draw that happens
-## while the hand is hidden (any selection screen, the trainer showcase - Bill,
-## Professor Oak, every search) read back a never-sorted child at (0, 0) of the
-## hand box: its LEFT EDGE. That is the "card flies way over to the left and then
-## pops into place".
+## position.
 ##
 ## So this does the HBoxContainer's own sum instead, from the freshly built
 ## children's minimum sizes and the separation display_hand_cards_array just set:
 ## total = widths + separation gaps, offset by the box's alignment (centred for
-## the player, begin for the opponent; never negative, like BoxContainer). It is
-## right whether or not the hand is visible, and needs no frame wait.
+## the player, begin for the opponent; never negative, like BoxContainer).
 ##
-## `card` must already be in the hand array. Its slot is made transparent (not
-## hidden - that would re-centre the row) until the caller's next refresh.
+## `card` must already be in the hand array.
 func measure_and_hide_hand_slot_for(card: card_object, is_opponent: bool) -> Dictionary:
 	var hand = opponent_hand if is_opponent else player_hand
 	var hand_container = opponent_hand_container if is_opponent else player_hand_container
@@ -6828,16 +5862,14 @@ func measure_and_hide_hand_slot_for(card: card_object, is_opponent: bool) -> Dic
 
 
 ## FLIGHTS: where a card that is STILL IN the hand sits right now — for a card about to LEAVE the hand
-## (discarded, shuffled back, played by the CPU). Call it BEFORE erasing the card / refreshing the
-## hand. Same computed layout as measure_and_hide_hand_slot_for, so it is right even while hidden.
+## (discarded, shuffled back, played by the CPU).
 func hand_card_rect(card: card_object, is_opponent: bool) -> Dictionary:
 	var hand = opponent_hand if is_opponent else player_hand
 	return _hand_layout_rect(is_opponent, hand.find(card))
 
 
-## FLIGHTS: hand_card_rect + make that slot transparent, for a card that is about to fly OUT of the
-## hand while the row is still drawn (batch discards / shuffles that refresh the hand only at the end).
-## The slot keeps its width (alpha, not hidden) so the rest of the hand doesn't shuffle mid-flight.
+## FLIGHTS: hand_card_rect + make that slot transparent, for a card that is about to fly OUT of the hand
+## while the row is still drawn (batch discards / shuffles that refresh the hand only at the end).
 func lift_card_from_hand(card: card_object, is_opponent: bool) -> Dictionary:
 	var hand = opponent_hand if is_opponent else player_hand
 	var hand_container = opponent_hand_container if is_opponent else player_hand_container
@@ -6896,10 +5928,7 @@ func animate_card_into_hand(card: card_object, is_opponent: bool, from_node: Con
 	refresh_hand_display(is_opponent)
 
 
-## FLIGHTS: a card leaving a hand. Measure BEFORE erasing it (its slot rect), then
-## erase + refresh, then call this with that rect — the flight starts exactly where
-## the card was. Lands on `to_node`'s own rect at `to_size` unless a landing rect
-## is passed (target_pos / target_size), so a pile-bound card ends ON the pile.
+## FLIGHTS: a card leaving a hand.
 func animate_card_out_of_hand(card: card_object, is_opponent: bool, from_rect: Dictionary,
 		to_node: Control, speed: float = 0.3, texture: Texture2D = null,
 		target_size: Vector2 = Vector2.ZERO, target_pos: Vector2 = _ANIM_POS_SENTINEL) -> void:
@@ -6918,7 +5947,6 @@ func animate_card_out_of_hand(card: card_object, is_opponent: bool, from_rect: D
 
 ## FLIGHTS: the rect of bench slot `idx` as the bench is CURRENTLY drawn — call it before the bench is
 ## redrawn for a Pokémon that is about to land in an empty slot (the slot is still the empty outline).
-## The bench always draws BENCH_SLOTS slots (#213), so slot idx exists while the bench has room.
 func bench_slot_rect(is_opponent: bool, idx: int) -> Dictionary:
 	var bench_container = opponent_bench_container if is_opponent else player_bench_container
 	if idx < 0 or idx >= bench_container.get_child_count():
@@ -6953,15 +5981,13 @@ func measure_and_hide_new_active_tool_slot(is_opponent: bool) -> Dictionary:
 	return rect
 
 func play_evolution_effect(pokemon: card_object) -> void:
-	# MATCH FLAIR (2026-11-30): the 720-degree spin and the new sparkle work. The old burst below
-	# is kept only as the fallback.
+	# The old burst below is kept only as the fallback.
 	if match_flair != null:
 		await match_flair.evolution_effect(pokemon)
 		return
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_evolve_sound)
 	var loc = get_pokemon_screen_location(pokemon)
 	if loc.is_empty():
-		print("WARNING: play_evolution_effect - could not locate pokemon: ", pokemon.metadata["name"])
 		return
 	var target_pos = loc["position"]
 	var target_size = loc["size"]
@@ -7009,9 +6035,8 @@ func play_evolution_effect(pokemon: card_object) -> void:
 	
 var _energy_attach_sfx_frame: int = -1
 
-## The energy-attach sound, for every effect that attaches or moves an Energy. Several attached in
-## the same frame (a whole stack moving in one loop) sound once instead of stacking into one loud hit.
-## CPU dry runs that try an Energy on and take it back must NOT call this.
+## The energy-attach sound, for every effect that attaches or moves an Energy. CPU dry runs that try an
+## Energy on and take it back must NOT call this.
 func play_energy_attach_sfx() -> void:
 	var frame := Engine.get_process_frames()
 	if frame == _energy_attach_sfx_frame:
@@ -7021,14 +6046,13 @@ func play_energy_attach_sfx() -> void:
 
 # Plays a one-shot upward particle burst when energy is attached to a pokemon
 func play_energy_attached_effect(pokemon: card_object, energy_card: card_object) -> void:
-	# MATCH FLAIR (2026-11-30): the new glow / ring / motes. The old burst below is the fallback.
+	# The old burst below is the fallback.
 	if match_flair != null:
 		await match_flair.energy_effect(pokemon, energy_card)
 		return
 	play_energy_attach_sfx()
 	var loc = get_pokemon_screen_location(pokemon)
 	if loc.is_empty():
-		print("WARNING: play_energy_attached_effect - could not locate pokemon: ", pokemon.metadata["name"])
 		return
 	var target_pos = loc["position"]
 	var target_size = loc["size"]
@@ -7094,7 +6118,6 @@ func load_deck_from_file(deck_file_path: String) -> Array:
 	
 	# Make sure no errors when loading the file
 	if loaded_deck_from_file == null:
-		print("Error: Could not open deck file at: ", deck_file_path)
 		return deck
 	
 	# Read the entire file as plain text first before parsing as JSON
@@ -7107,7 +6130,6 @@ func load_deck_from_file(deck_file_path: String) -> Array:
 	
 	# Check the deck has loaded correctly
 	if deck_json_parse_result != OK:
-		print("Error: Failed to parse the raw JSON text into JSON")
 		return deck
 	
 	# Load the deck as parsed data
@@ -7119,7 +6141,6 @@ func load_deck_from_file(deck_file_path: String) -> Array:
 	for this_card in deck_data:
 		image_paths.append(SceneCache.small_card_path(String(this_card["id"])))
 	SceneCache.prewarm_card_textures(image_paths, true)
-	# ISSUE #388: and every attack effect frame / sound those cards can play.
 	var vfx_ids: Array = []
 	for this_card in deck_data:
 		vfx_ids.append(String(this_card["id"]))
@@ -7180,16 +6201,12 @@ func setup_player():
 	# Display the hand on the main screen at the top centre
 	display_hand_cards_array(player_hand, player_hand_container, card_scales[11])
 
-# Main function to set up the opponents's deck and hand at match start. Looks up the NPC name and finds the corresponding deck file
+# Main function to set up the opponents's deck and hand at match start.
 func setup_opponent(opponent_id: String):
 	
-	# Deck names are typed by hand in All_NPC_Constant_Data.json, so the lookup
-	# ignores capitalisation -- a slip used to load nothing at all, and only stayed
-	# invisible because NTFS is case-insensitive.
 	var opponent_deck_path = "" if GameState.test_match_mode else AssetLookup.deck_path(opponent_id)
 	if opponent_deck_path == "" and not GameState.test_match_mode:
 		push_error("No deck file matching '%s' in Opponent_Deck_Data/" % opponent_id)
-	# TEMP TESTING: T-key TEST match — opponent draws from the player's user:// "TEST" deck.
 	if GameState.test_match_mode:
 		opponent_deck_path = GameState.PLAYER_DECKS_FOLDER + "TEST.json"
 	if GameState.theme_battle_active:
@@ -7215,7 +6232,7 @@ func draw_opening_hand(deck: Array, player_name: String = "", hand_size: int = -
 	var has_basic_pokemon = false
 	var cards_to_draw = amount_of_cards_to_draw if hand_size <= 0 else hand_size
 
-	# We need to mulligan if no basic pokemon in hand for each draw. May take multiple attempts
+	# We need to mulligan if no basic pokemon in hand for each draw.
 	while not has_basic_pokemon:
 
 		# Clear the hand every time this loops otherwise cards would just be continued to be added
@@ -7245,7 +6262,6 @@ func draw_opening_hand(deck: Array, player_name: String = "", hand_size: int = -
 		
 		# If no Basic Pokemon, mulligan
 		if not has_basic_pokemon:
-			print(player_name, "No Basic Pokemon in hand. Shuffling back...")
 			
 			# Put hand back into deck
 			for card_uid in hand:
@@ -7272,7 +6288,6 @@ func draw_prize_cards(is_opponent: bool) -> void:
 	
 	# Check if there are enough cards in the deck
 	if deck.size() < amount_of_prize_cards:
-		print("Error: Not enough cards in deck to draw ", amount_of_prize_cards, " prize cards. Current deck size: ", deck.size())
 		return
 	
 	# Draw the top 6 cards from the deck and add them to prize cards
@@ -7314,7 +6329,7 @@ func start_bench_setup_phase() -> void:
 # ============================================================
 # The overlay deals the opening hand onto exactly the cards this screen is already
 # showing underneath it, flips them, then calls intro_reveal() and frees itself in
-# the same frame. These are the only calls it makes into the match.
+# the same frame.
 
 ## The setup screen's words and buttons - everything the overlay keeps hidden while
 ## it deals, and fades in once the hand is down.
@@ -7344,7 +6359,6 @@ func intro_reveal(fade_time: float) -> void:
 
 
 ## The opening hand's card nodes as the setup screen is showing them, left to right.
-## The overlay reads their rects (where to land) and textures (what to flip to).
 func intro_hand_card_nodes() -> Array:
 	var box: Control = small_selection_container if small_selection_container.visible else large_selection_container
 	return box.get_children().filter(func(c): return c is TextureRect and c.texture != null)
@@ -7354,7 +6368,6 @@ func intro_hand_card_nodes() -> Array:
 # After the Active and Bench are set and the board is up: a message, then each
 # side's prizes fly off the top of its deck into the prize row, one at a time
 # (both sides together), then a short pause before the coin is called.
-# TWEAKABLE - seconds, before the Animation speed preset scales them.
 const PRIZE_DRAW_FLIGHT  := 0.34   # one card, deck -> slot (0.38 before the 10% pace-up)
 const PRIZE_DRAW_STAGGER := 0.2    # gap between one card leaving and the next (was 0.22)
 const PRIZE_DRAW_PAUSE   := 0.5    # after the last lands, before the coin call (never scaled; was 1.0)
@@ -7377,8 +6390,7 @@ func _play_prize_draw() -> void:
 		# The grids lay the new cards out on the next frame; their rects are wrong until then.
 		await get_tree().process_frame
 		await get_tree().process_frame
-		# ISSUE #609: each waiting card keeps the glassy empty slot drawn where it will land, until the
-		# card comes to rest on it (_fly_prize_card frees it). Top-level so the grid does not lay it out.
+		# Top-level so the grid does not lay it out.
 		for c in mine + theirs:
 			if not is_instance_valid(c):
 				continue
@@ -7390,14 +6402,11 @@ func _play_prize_draw() -> void:
 			card.get_parent().add_child(slot)
 			slot.global_position = card.global_position
 			card.set_meta("deal_slot", slot)
-		print("ISSUE #609 FIX ACTIVE: ", (mine + theirs).size(), " prize placeholder slot(s) shown until each card lands")
 
 		var was_blocking: bool = animation_blocker.visible
 		animation_blocker.visible = true
 		var stagger: float = GameState.transition_time(PRIZE_DRAW_STAGGER)
 		for i in range(maxi(mine.size(), theirs.size())):
-			# ISSUE #491: a prize slot can be rebuilt (and freed) while the deal awaits; a freed node
-			# passed to the typed `target` parameter is a script error before the guard inside runs.
 			if i < mine.size() and is_instance_valid(mine[i]):
 				_fly_prize_card(mine[i], player_deck_icon, card_back_texture, flight)
 			if i < theirs.size() and is_instance_valid(theirs[i]):
@@ -7434,7 +6443,6 @@ func _fly_prize_card(target: Control, from: Control, tex: Texture2D, dur: float)
 	tw.chain().tween_callback(func() -> void:
 		if is_instance_valid(target):
 			target.modulate.a = 1.0
-			# ISSUE #609: the placeholder under it goes as the card comes to rest.
 			if target.has_meta("deal_slot"):
 				var slot: Variant = target.get_meta("deal_slot")
 				if is_instance_valid(slot):
@@ -7454,16 +6462,12 @@ func _fly_prize_card(target: Control, from: Control, tex: Texture2D, dur: float)
 ######################################################################################################################################################
 ############################################################ CORE FUNCTIONALITY FUNCTIONS ############################################################
 
-# Forfeit the match. Reached only after the player confirms in _show_forfeit_dialog().
+# Forfeit the match.
 #
 # Fix 6: Escape key = forfeit, not quit application.
 #
 # A forfeit abandons a best-of-N series OUTRIGHT rather than counting as a single round
-# loss. Match_End_Outro_Script only routes into the Best_Of_3 round-counter transition when
-# GameState.series_active is still set (Match_End_Outro_Script.gd:122), so clearing the
-# series here makes the outro treat this as a plain single-match loss and return the player
-# to the map — instead of scoring round 1 and dropping them straight into round 2 of a
-# series they just tried to leave.
+# loss.
 #
 # The games already finished are kept for the clock, which scores a forfeit lower than a loss
 # (GameState.score_match_for_time).
@@ -7475,10 +6479,8 @@ func end_game() -> void:
 	game_end_logic(true)
 
 # ─── ESC pause menu ──────────────────────────────────────────────────────────────────────
-# Escape used to go straight to the forfeit question, which made the key that backs out of
-# every other screen in the game a one-step route to throwing the match, and left the player
-# with no way to reach the options while a battle was on. It opens this instead: the same
-# popup shape as the main menu's "Quit the game?" dialog, with three ways out.
+# It opens this instead: the same popup shape as the main menu's "Quit the game?" dialog,
+# with three ways out.
 #
 #   Options   the real options screen, over the board, minus the two match-rule rows
 #             (Options_Script.in_match_mode). The pause menu is hidden, not freed, and
@@ -7486,9 +6488,7 @@ func end_game() -> void:
 #   Forfeit   the original confirmation, unchanged — _show_forfeit_dialog().
 #   Close     back to the board.
 #
-# Nothing here pauses the SceneTree. The match is mid-await in several places and a paused
-# tree would freeze those timers with the board half-resolved; the guards on the Escape
-# branch in _input() already keep this out of the moments where that would matter.
+# Nothing here pauses the SceneTree.
 const OPTIONS_SCENE_PATH := "res://Scenes/Main_Menu_Scenes/Options_Scene.tscn"
 
 func _show_pause_menu() -> void:
@@ -7501,18 +6501,14 @@ func _show_pause_menu() -> void:
 	pause_menu.layer = 100
 	add_child(pause_menu)
 
-	# 0.78, the dim every other modal in the game uses. ColorRect stops the mouse, so
-	# this is also what keeps a click off the board behind — and it is FIRST in the
-	# child list, so the panel on top of it is still picked first.
+	# 0.78, the dim every other modal in the game uses.
 	var overlay := ColorRect.new()
 	overlay.color = Color(0, 0, 0, 0.78)
 	overlay.anchor_right  = 1.0
 	overlay.anchor_bottom = 1.0
 	pause_menu.add_child(overlay)
 
-	# Tall and narrow: the three actions are a stacked column, not a button row. A column
-	# reads as a menu — one choice per line, all the same width — where a row of three reads
-	# as a question with two answers and something else bolted on the end.
+	# Tall and narrow: the three actions are a stacked column, not a button row.
 	var panel := UIKit.make_modal_panel()
 	panel.custom_minimum_size = Vector2(420, 380)
 	panel.anchor_left   = 0.5
@@ -7536,8 +6532,7 @@ func _show_pause_menu() -> void:
 	vbox.add_child(msg)
 
 	# The buttons are a CENTRED column, so each one keeps its own width rather than being
-	# stretched to the panel by the VBox. A BoxContainer overrules the size you set on its
-	# children along its own axis; across it, custom_minimum_size.x is honoured.
+	# stretched to the panel by the VBox.
 	var btn_col := VBoxContainer.new()
 	btn_col.alignment = BoxContainer.ALIGNMENT_CENTER
 	btn_col.add_theme_constant_override("separation", 14)
@@ -7545,7 +6540,7 @@ func _show_pause_menu() -> void:
 
 	for spec in [
 		["Match log", "neutral", _on_pause_match_log_pressed],
-		["Options", "neutral",   _on_pause_options_pressed],   # ISSUE #292
+		["Options", "neutral",   _on_pause_options_pressed],
 		["Forfeit", "danger",    _on_pause_forfeit_pressed],
 		["Close",   "negative",  _close_pause_menu],
 	]:
@@ -7560,12 +6555,10 @@ func _close_pause_menu() -> void:
 	if pause_menu != null and is_instance_valid(pause_menu):
 		remove_child(pause_menu)   # before free: the queue_free-without-remove_child trap
 		pause_menu.queue_free()
-	# Cleared now rather than at end of frame, so the _input() guard stops swallowing
-	# gameplay input on this very frame.
 	pause_menu = null
 
 
-## The same log Caps Lock opens. The pause menu closes first, so the log is on the board.
+## The same log Caps Lock opens.
 func _on_pause_match_log_pressed() -> void:
 	_close_pause_menu()
 	_open_match_log()
@@ -7576,8 +6569,7 @@ func _on_pause_forfeit_pressed() -> void:
 	_show_forfeit_dialog()
 
 
-## Opens the shared options screen over the board. The instance is configured BEFORE it is
-## added to the tree, because both flags are read in its _ready() and _build_rows().
+## Opens the shared options screen over the board.
 func _on_pause_options_pressed() -> void:
 	if options_overlay != null and is_instance_valid(options_overlay):
 		return
@@ -7596,13 +6588,9 @@ func _on_pause_options_pressed() -> void:
 	options_overlay.layer = 101   # above the pause menu (100), below the card preview (150)
 	add_child(options_overlay)
 
-	# UIKit.add_field() — the options screen's own background — is MOUSE_FILTER_IGNORE, so
-	# without this every click that lands on empty space on that screen would fall through
-	# to the board underneath. FIRST in the child list: it draws behind the screen and is
-	# picked after it, so it catches only what the screen itself ignores.
-	# ISSUE #343: TRANSPARENT. The screen's own background (UIKit.add_field) sits at a negative
-	# z_index, so an opaque blocker drew OVER it and the whole options screen read as black. A clear
-	# ColorRect still stops the mouse, which is all it is here for.
+	# UIKit.add_field() — the options screen's own background — is MOUSE_FILTER_IGNORE, so without
+	# this every click that lands on empty space on that screen would fall through to the board
+	# underneath.
 	var blocker := ColorRect.new()
 	blocker.color = Color(0, 0, 0, 0)
 	blocker.anchor_right  = 1.0
@@ -7628,11 +6616,7 @@ func _close_options_overlay(restore_menu: bool = true) -> void:
 	if not restore_menu:
 		return
 
-	# REBUILT, NOT JUST UNHIDDEN. Every colour on these buttons is baked in at build time —
-	# the button faces are generated art per theme, not a runtime tint — so a pause menu that
-	# was merely hidden comes back still wearing whatever theme was in effect when the player
-	# opened the options. Throwing it away and building it again picks up the theme they just
-	# saved. This is the same thing the options screen does to itself in _rebuild().
+	# REBUILT, NOT JUST UNHIDDEN.
 	if pause_menu != null and is_instance_valid(pause_menu):
 		remove_child(pause_menu)
 		pause_menu.queue_free()
@@ -7643,8 +6627,7 @@ func _close_options_overlay(restore_menu: bool = true) -> void:
 # ─── Forfeit confirmation ────────────────────────────────────────────────────────────────
 # Same shape as the main menu's "Quit the game?" popup (Main_Menu_Script._show_quit_dialog):
 # a layer-100 CanvasLayer, a 60% black dim over the whole screen, a centred PanelContainer,
-# and a red confirm / green cancel button row. Built in code rather than in the scene so the
-# match scene doesn't carry a permanently-hidden dialog node.
+# and a red confirm / green cancel button row.
 
 func _show_forfeit_dialog() -> void:
 	if forfeit_dialog != null and is_instance_valid(forfeit_dialog):
@@ -7694,15 +6677,10 @@ func _show_forfeit_dialog() -> void:
 	btn_row.add_theme_constant_override("separation", 20)
 	vbox.add_child(btn_row)
 
-	# ISSUE #288: FIRES ON PRESS, NOT RELEASE.
 	#
 	# Godot's default is ACTION_MODE_BUTTON_RELEASE - nothing happens until the
 	# mouse comes back UP, and nudging the pointer while held cancels the click
-	# outright, which reads as a dead button. UIKit.style_button sets press mode on
-	# every button it themes, but this dialog predates the overhaul and still
-	# carries the old theme_red/theme_green, so it never got it. Both buttons, not
-	# just Cancel: they are the same control in the same row and a dialog where one
-	# half responds on press and the other on release is worse than either.
+	# outright, which reads as a dead button.
 	var yes_btn := Button.new()
 	yes_btn.text = "Forfeit"
 	yes_btn.custom_minimum_size = Vector2(130, 45)
@@ -7732,13 +6710,12 @@ func _on_forfeit_confirmed() -> void:
 	_close_forfeit_dialog()
 	end_game()
 	
-# Main function to get metadata of any card passed to it. Goes off UID to lookup JSON data in game file
+# Main function to get metadata of any card passed to it.
 func get_card_metadata(card_uid: String):
 	
 	# Check the UID to make sure it's valid and if not error out 
 	var split_uid = card_uid.split("-")
 	if split_uid.size() != 2:
-		print("Invalid UID provided, UID:", card_uid)
 		return
 	
 	# Card details will be for example "Base1-1" "EX2-2"
@@ -7749,13 +6726,11 @@ func get_card_metadata(card_uid: String):
 		var card_set_json_metadata_path = "res://Card_Set_Data/" + card_set + ".json"
 		var metadata_file = FileAccess.open(card_set_json_metadata_path, FileAccess.READ)
 		if metadata_file == null:
-			print("Error: Could not open metadata file at: ", card_set_json_metadata_path)
 			return null
 		var raw_json_card_set_text = metadata_file.get_as_text()
 		metadata_file.close()
 		var parsed_card_set_json = JSON.new()
 		if parsed_card_set_json.parse(raw_json_card_set_text) != OK:
-			print("Error: Failed to parse metadata JSON")
 			return null
 		_set_metadata_cache[card_set] = parsed_card_set_json.data
 	
@@ -7766,12 +6741,9 @@ func get_card_metadata(card_uid: String):
 			return this_card
 	
 	# If the card could not be found in this set then return null
-	print("Card not found in metadata: ", card_uid)
 	return null
 
-# Main function to check if a card is a basic pokemon or not. Will return true or false
-# Returns true if the card is a Pokémon-ex (2-prize KO). Subtype casing is inconsistent across
-# sets in Card_Set_Data (ex1-16/pop use "ex" lowercase, np uses "EX" uppercase) — check case-insensitively.
+# Main function to check if a card is a basic pokemon or not.
 func is_ex_pokemon(card: card_object) -> bool:
 	if card == null:
 		return false
@@ -7812,7 +6784,7 @@ func is_basic_pokemon(card: card_object) -> bool:
 	# If the above statements don't deem this a POKEMON card at all or it is a pokemon but NOT a BASIC card then return false
 	return false
 
-# Get card action is used when selecting a card from an array. Allows basic pokemon to be set, trainers to be played, energies to be attached
+# Get card action is used when selecting a card from an array.
 func get_card_action(card: card_object) -> Dictionary:
 	
 	# This function returns a dictionary with the action name and whether it's available
@@ -7882,15 +6854,12 @@ func get_card_action(card: card_object) -> Dictionary:
 func set_player_active_pokemon() -> void:
 	# First, check if a card was actually selected
 	if selected_card_for_action == null:
-		print("Error: No card selected for action")
 		return
 	
 	# Check if the selected card is a basic pokemon
 	if not is_basic_pokemon(selected_card_for_action):
-		print("Error: Selected card is not a basic pokemon")
 		return
 		
-	print("Attempting to set an active pokemon:")
 	
 	# Store the original location before we change it
 	var original_location = selected_card_for_action.current_location
@@ -7907,14 +6876,12 @@ func set_player_active_pokemon() -> void:
 	match original_location:
 		"hand":
 			player_hand.erase(selected_card_for_action)
-			print("Removed pokemon from hand")
 		"bench":
+			pass
 			# Move from bench to active if needed
 			# For now: player_bench.erase(selected_card_for_action)
-			print("Removed pokemon from bench")
 	
 	# Print confirmation
-	print("Player's active pokemon set to: ", player_active_pokemon.metadata["name"])
 	
 	# Clear the selection
 	selected_card_for_action = null
@@ -7924,12 +6891,10 @@ func add_pokemon_to_bench(pokemon: card_object) -> void:
 
 	# Set max bench size (defaults to 5; reduced to 4 by gym1-124 Narrow Gym)
 	if player_bench.size() >= get_max_bench_size():
-		print("Error: Bench is full (maximum " + str(get_max_bench_size()) + " pokemon)")
 		return
 		
 	# Validate that the card is a basic pokemon
 	if not is_basic_pokemon(pokemon):
-		print("Error: Cannot add non-basic pokemon to bench")
 		return
 	
 	# Store the original location
@@ -7944,34 +6909,22 @@ func add_pokemon_to_bench(pokemon: card_object) -> void:
 		"hand":
 			player_hand.erase(pokemon)
 			_fresh_from_hand(pokemon)
-			print("Removed pokemon from hand and added to bench: ", pokemon.metadata["name"])
 		"active":
+			pass
 			# Moved from active to bench
-			print("Moved pokemon from active to bench")
 	
 	# Add the pokemon to the bench array
 	player_bench.append(pokemon)
-	print("Pokemon added to bench. Bench size: ", player_bench.size())
 	powers_and_bodies.refresh_holon_veil()   # EX15 Holon Veil
 
 	# On-bench triggers run in run_bench_from_hand_triggers() — awaited by the caller once the card has landed.
 
-## OLD ISSUE 375: the "when you play this Pokémon from your hand onto your Bench" triggers, split out of
-## add_pokemon_to_bench(). The player's bench action used to call add_pokemon_to_bench() WITHOUT await, then
-## immediately hid the selection screen — so every trigger that asks the player something (Time Reversal,
-## Purple Ray, [Engage], Dragon Boost, Delta Switch...) opened a prompt that was hidden at once: an invisible
-## question and a frozen match. Found by the autotester. The caller now awaits this AFTER the card has landed.
 ## Never during the opening setup — that isn't a turn, and the setup screen must stay up.
-## AUDIT 2026-11-24: a Pokémon played from the hand is a fresh card - full HP, no HP override. Every way of leaving
-## play is meant to wipe damage (ISSUE #404), but a path that forgets (an evolved card scooped up, a damaged Basic
-## shuffled back by an effect) would bench it already damaged, or Knocked Out at the next KO check. One guarantee
-## here covers them all. (Evolving is safe already: perform_evolution recomputes HP from the Pokémon underneath.)
 func _fresh_from_hand(pokemon: card_object) -> void:
 	if pokemon == null or pokemon.metadata.get("supertype", "") != "Pokémon":
 		return
 	pokemon.max_hp_override = 0
 	if pokemon.current_hp != pokemon.get_max_hp():
-		print("AUDIT 2026-11-24 FIX ACTIVE: ", pokemon.metadata.get("name", ""), " came from the hand at ", pokemon.current_hp, " HP - reset to ", pokemon.get_max_hp())
 		pokemon.current_hp = pokemon.get_max_hp()
 
 func run_bench_from_hand_triggers(pokemon: card_object) -> void:
@@ -8015,7 +6968,6 @@ func run_bench_from_hand_triggers(pokemon: card_object) -> void:
 		# Imprison markers, and Shock-wave markers from your Pokémon.
 		if pokemon.has_ability("Tropical Heal"):
 			await powers_and_bodies.trigger_ex15_tropical_heal(pokemon, false)
-		# NEO3 Howl (Entei neo3-6): may discard the top 5, attach Fire Energy among them; ends the turn (OLD ISSUE 374)
 		if pokemon.has_ability("Howl"):
 			await powers_and_bodies.trigger_neo3_howl(pokemon, false)
 			if _should_bail(): return
@@ -8025,9 +6977,9 @@ func run_bench_from_hand_triggers(pokemon: card_object) -> void:
 		await powers_and_bodies.trigger_pop_on_bench(pokemon, false)
 
 
-# Function that get's the card position/location/object. Called from various functions when trying to find a specific card object
-## `board_only`: ISSUE #464 - skip the selection screens' copies and find the card where it sits on the
-## board (an effect that plays ON a Pokémon must not land on the big centred copy a target pick drew).
+# Function that get's the card position/location/object.
+## `board_only`: skip the selection screens' copies and find the card where it sits on the board (an
+## effect that plays ON a Pokémon must not land on the big centred copy a target pick drew).
 func find_card_ui_for_object(card_obj: card_object, board_only: bool = false) -> TextureRect:
 	# Helper: searches one level of direct children for a TextureRect matching card_obj,
 	# then also searches one level deeper through VBoxContainer → Control wrappers
@@ -8056,9 +7008,8 @@ func find_card_ui_for_object(card_obj: card_object, board_only: bool = false) ->
 			# This is the structure created by build_pokemon_slot_with_energies_and_hp.
 			if child is VBoxContainer:
 				for slot_child in child.get_children():
-					# ISSUE #47 FIX: the retreat energy-raise wrapper puts the card TextureRect as a DIRECT
-					# child of the VBox (alongside the spacer Control). Check that case too, or the retreat
-					# energy cards can't be found and their click selection animation never plays.
+					# Check that case too, or the retreat energy cards can't be found and their click
+					# selection animation never plays.
 					if slot_child is TextureRect and "card_ref" in slot_child:
 						if slot_child.card_ref == card_obj:
 							return slot_child
@@ -8092,7 +7043,6 @@ func select_card_in_ui(new_card: card_object) -> void:
 
 # Returns all energy TextureRect nodes that are siblings of card_ui inside the same
 # VBoxContainer → Control slot created by build_pokemon_slot_with_energies_and_hp.
-# Energy nodes use MOUSE_FILTER_IGNORE (pokemon card uses MOUSE_FILTER_PASS/STOP).
 func _find_energy_uis_in_same_slot(card_ui: TextureRect) -> Array:
 	var result: Array = []
 	# card_ui.get_parent() is the card_area Control inside a VBoxContainer slot.
@@ -8104,11 +7054,10 @@ func _find_energy_uis_in_same_slot(card_ui: TextureRect) -> Array:
 			result.append(sibling)
 	return result
 
-# Function called when selecting an energy card to attach to a pokemon. Calls show enlarged array as a subfunction	
+# Function called when selecting an energy card to attach to a pokemon.
 func start_energy_attachment() -> void:
 	# Validate that an energy card is selected
 	if selected_card_for_action == null:
-		print("Error: No energy card selected for attachment")
 		return
 	
 	# Store the energy card for later attachment
@@ -8148,15 +7097,12 @@ func start_energy_attachment() -> void:
 # Add this new function after start_energy_attachment()
 func perform_energy_attachment() -> void:
 	if energy_card_awaiting_target == null or selected_card_for_action == null:
-		print("Error: No energy card or target Pokemon selected")
 		return
 	
 	var energy_card = energy_card_awaiting_target
 	var target_pokemon = selected_card_for_action
 
-	# The tutorial may want this Energy on a different Pokemon. The attach screen is put
-	# straight back up with the same Energy, so the player just picks again -- closing it
-	# dumped them back on the board as if the attach had happened.
+	# The tutorial may want this Energy on a different Pokemon.
 	var tut_block: String = tutorial.gate("attach", {"energy": energy_card, "target": target_pokemon})
 	if tut_block != "":
 		await tutorial.show_block(tut_block)
@@ -8227,12 +7173,10 @@ func perform_energy_attachment() -> void:
 		hide_selection_mode_display_main()
 		return
 
-	# ISSUE #284: measure the energy card WHERE IT SITS IN THE HAND, before the
-	# erase + refresh below frees its node. Without this the flight starts at the
-	# hand container's origin - the left end of the row - whichever card was played.
+	# Without this the flight starts at the hand container's origin - the left end of
+	# the row - whichever card was played.
 	var energy_from := played_card_start_rect(energy_card)
 	target_pokemon.attached_energies.append(energy_card)
-	print("Attached ", energy_card.metadata.get("name", "Unknown Energy"), " to ", target_pokemon.metadata.get("name", "Unknown Pokemon"))
 	player_hand.erase(energy_card)
 	# EX5 Island Cave (ex5-89 Stadium): attaching Energy from hand to a Water/Fighting/Metal Pokemon
 	# removes any Special Conditions from it.
@@ -8240,7 +7184,7 @@ func perform_energy_attachment() -> void:
 	# MATCH EFFECT: extra_energy_per_turn — flag only set once the per-turn limit is reached
 	player_energy_attach_count += 1
 	player_energy_played_this_turn = player_energy_attach_count >= match_effects.energy_attach_limit(false)
-	player_energy_attached_to = target_pokemon   # AUDIT 2026-11-18 #48
+	player_energy_attached_to = target_pokemon
 	
 	# Clear the attachment variables and exit attach mode
 	energy_card_awaiting_target = null
@@ -8254,19 +7198,13 @@ func perform_energy_attachment() -> void:
 	var target_node = player_energy_container if target_pokemon == player_active_pokemon else player_bench_container
 	var energy_texture = get_card_texture(energy_card)
 	if target_pokemon == player_active_pokemon:
-		# ISSUE #41 FIX: fly the Energy to its EXACT final slot in the Active energy stack (position AND
-		# size), read straight off the freshly-built stack — no guessing. Previously it flew to the
-		# Active card's position/size and then snapped into the stack (looked ~300px off / mid-array).
 		var slot_rect = measure_and_hide_new_active_energy_slot(false)
 		var slot_pos = slot_rect.get("position", _ANIM_POS_SENTINEL)
 		var slot_size = slot_rect.get("size", card_scales[11])
-		# ISSUE #284: leaves from the card's own place in the hand, at the size it
-		# was drawn there, and sinks BEHIND the Pokemon as it lands (#236).
 		await animate_card_a_to_b(player_hand_container, target_node, 0.2, energy_texture,
 			energy_from.get("size", card_scales[12]), slot_size, slot_pos, true,
 			energy_from.get("position", _ANIM_POS_SENTINEL), PLAY_HOLD_TIME)
 	else:
-		# ISSUE #20 FIX: fly the Energy to the ACTUAL benched Pokémon's slot position.
 		var bench_energy_loc = get_pokemon_screen_location(target_pokemon)
 		var energy_pos_override = bench_energy_loc.get("position", _ANIM_POS_SENTINEL)
 		# MATCH FLAIR: slid in under the benched Pokemon by hand (Match_Flair tuck).
@@ -8301,7 +7239,7 @@ func perform_energy_attachment() -> void:
 	await powers_and_bodies.check_lightning_burst(target_pokemon, energy_card, false)
 	if _should_bail(): return
 	# NEO4 Conductivity (Dark Ampharos neo4-1): opponent's Ampharos deals 10 to this Pokemon
-	await powers_and_bodies.check_neo4_conductivity(target_pokemon, false)   # AUDIT 2026-11-18 #135
+	await powers_and_bodies.check_neo4_conductivity(target_pokemon, false)
 	if _should_bail(): return
 	# NP Pure Body (Suicune): discard an energy after Water Energy is attached
 	await powers_and_bodies.check_pure_body_discard(energy_card, target_pokemon, false)
@@ -8324,7 +7262,6 @@ func perform_energy_attachment() -> void:
 	# EX7 Saturation (Quagsire ex7-26 / Wooper ex7-81): Water Energy attach clears conditions + heals
 	powers_and_bodies.check_ex7_saturation(target_pokemon, energy_card, false)
 	# EX8 Natural Cure (Lombre ex8-34) auto-works via check_ex1_natural_cure above (generic ability).
-	# EX8 Lightning Burst (Rocket's Raikou ex ex8-108): Darkness Energy attach may switch a Defender
 	await powers_and_bodies.check_ex8_lightning_burst(target_pokemon, energy_card, false)
 
 	# MATCH EFFECTS: energy_attach_halve_hp / energy_attach_full_heal
@@ -8333,8 +7270,7 @@ func perform_energy_attachment() -> void:
 		await tutorial.on_energy_attached(energy_card, target_pokemon)
 
 # MATCH EFFECTS: energy_attach_halve_hp / energy_attach_full_heal — runs after an energy
-# card is attached from hand (both sides). Halve first, then heal; the heal goes through
-# heal_pokemon so no_healing wins and healing_multiplier is irrelevant (full heal caps).
+# card is attached from hand (both sides).
 func apply_energy_attach_match_effects(target_pokemon: card_object, is_opponent: bool) -> void:
 	if target_pokemon == null or game_is_over:
 		return
@@ -8363,27 +7299,22 @@ func game_end_logic(loser_is_player: bool, is_draw: bool = false) -> void:
 	game_is_over = true
 	tutorial.on_match_end()
 
-	# The CPU can finish the match while the player is sitting in the pause menu. That menu
-	# swallows every event, so left up it would eat the clicks the game-over message and the
-	# outro need. Torn down here, along with the options screen if it is on top of it.
+	# The CPU can finish the match while the player is sitting in the pause menu.
 	_close_pause_menu()
 
-	# ISSUE #62: "My game, my rules" — any draw (both players out simultaneously) is a LOSS for the
-	# player, matching the Pokémon TCG GB game logic. Never awards a win on a tie.
+	# Never awards a win on a tie.
 	if is_draw:
 		await show_message("IT'S A DRAW — WHICH COUNTS AS A LOSS!")
 		GameState.battle_result = "loss"
 	elif loser_is_player:
-		print("GAME OVER: Player has lost the game!")
 		await show_message("GAME OVER: YOU LOST!!!!!")
 		GameState.battle_result = "loss"
 	else:
-		print("GAME OVER: Opponent has lost the game!")
 		await show_message("CONGRATULATIONS: YOU WON!!!!!")
 		GameState.battle_result = "win"
 
 	# Trainer-card statistics: every finished match counts, win or loss, including each round of
-	# a best-of-3 and a forfeit. Test matches are ignored inside record_match_result().
+	# a best-of-3 and a forfeit.
 	GameState.record_match_result(GameState.battle_result == "win")
 	var medal_win: bool = GameState.battle_result == "win"
 	var game_stats: Dictionary = league_stats.to_dict(self)
@@ -8391,7 +7322,6 @@ func game_end_logic(loser_is_player: bool, is_draw: bool = false) -> void:
 		GameState.league_game_stats.append(game_stats)   # LEAGUE: only WON games of a series count
 	GameState.record_medal_match(medal_win, {
 		"archetypes": _medal_archetypes,
-		# 2026-11-22: any match where BOTH players start with at least 4 Prize cards (was: exactly 6)
 		"flawless": medal_win and _medal_opp_start_prizes >= GameState.FLAWLESS_MIN_PRIZES and _medal_player_start_prizes >= GameState.FLAWLESS_MIN_PRIZES 				and opponent_prize_cards.size() == _medal_opp_start_prizes,
 		"deckout": medal_win and _medal_deckout_win,
 		"stats": game_stats,   # MATCH FEATS medals (bonus tiers reached, single-match bests, running totals)
@@ -8409,9 +7339,7 @@ func game_end_logic(loser_is_player: bool, is_draw: bool = false) -> void:
 	
 	# Instead of awaiting a tween on this node (which gets freed by
 	# change_scene_to_file), we create a ColorRect overlay on the ROOT
-	# CanvasLayer and tween that. The transition is handled via a
-	# one-shot timer on the autoload so this script never needs to
-	# resume after the scene change.
+	# CanvasLayer and tween that.
 	var overlay = ColorRect.new()
 	overlay.color = Color(0, 0, 0, 0)
 	overlay.size = UIKit.screen_size()
@@ -8440,29 +7368,22 @@ func draw_card_from_deck(is_opponent: bool, speed_multiplier: float = 1.0) -> ca
 	drawn_card.current_location = "hand"
 	hand.append(drawn_card)
 
-	# ISSUE #283: fly to the slot the card will REALLY occupy - the end of the row -
-	# instead of to the middle of the hand box. measure_and_hide_new_hand_slot
-	# builds the new hand, reads the last slot's rect and makes it transparent so
-	# the card is not visible in two places during the flight.
 	# FLIGHTS: the slot is now COMPUTED (measure_and_hide_hand_slot_for), so it is right even when
 	# the hand is hidden behind a selection screen or the trainer showcase.
 	var deck_icon = opponent_deck_icon if is_opponent else player_deck_icon
 	var back_tex = opponent_card_back_texture if is_opponent else card_back_texture
 	var speed: float = (0.2 if is_opponent else 0.3) * speed_multiplier
-	# ISSUE #537: your own draw leaves the deck face down and turns over on the way to your hand.
 	var draw_tex: Texture2D = back_tex
 	if not is_opponent and card_ops != null:
 		draw_tex = get_card_texture(drawn_card)
 		card_ops.mark_pile_pull(drawn_card, "deck", false, "hand", false, draw_tex)
 	await animate_card_into_hand(drawn_card, is_opponent, deck_icon,
 		{"position": deck_icon.global_position, "size": deck_icon.size}, speed, draw_tex)
-	note_card_landed_in_hand()   # ISSUE #346
+	note_card_landed_in_hand()
 
 	return drawn_card
 
 
-## ISSUE #369: the pause between one side's "End turn" label and the next side's "Start turn",
-## so the two read as two events. TWEAKABLE (seconds, x the animation speed).
 const TURN_LABEL_GAP := 0.9
 
 func turn_label_gap() -> void:
@@ -8474,14 +7395,10 @@ func turn_label_gap() -> void:
 		await get_tree().create_timer(t).timeout
 
 
-## ISSUE #346: A BEAT TO SEE WHAT WAS JUST DRAWN.
 ##
 ## The message box covers the hand, so a box opening the instant a card lands (a tutorial
 ## line, "Opponent attached..."), or a Prize going straight into "choose your new Active",
-## or a Bill's two cards being played at once, never let the drawn card register. Every
-## draw / Prize that lands in a hand stamps the time; the next message box, KO replacement
-## or CPU play waits out whatever is left of DRAW_SETTLE_TIME (x the animation speed).
-## TWEAKABLE.
+## or a Bill's two cards being played at once, never let the drawn card register.
 const DRAW_SETTLE_TIME := 1.0
 var _draw_landed_msec: int = 0
 
@@ -8491,8 +7408,7 @@ func note_card_landed_in_hand() -> void:
 func settle_after_draw() -> void:
 	if _draw_landed_msec == 0:
 		return
-	# Reduce motion removes the beat outright. Slow / medium / fast stretch it through
-	# match_time (1.0s base -> ~1.1s slow, ~0.73s medium, ~0.41s fast).
+	# Reduce motion removes the beat outright.
 	if GameState.is_motion_reduced():
 		_draw_landed_msec = 0
 		return
@@ -8501,9 +7417,6 @@ func settle_after_draw() -> void:
 	if left > 0.0:
 		await get_tree().create_timer(left).timeout
 
-# ISSUE #10 FIX ACTIVE: when several cards are drawn back-to-back (e.g. shuffling a hand back
-# into the deck and redrawing), each individual draw animation should get quicker so the whole
-# batch doesn't take forever — while a single draw still plays at full, normal speed.
 func draw_animation_speed_multiplier(total_cards: int) -> float:
 	match total_cards:
 		0, 1: return 1.0
@@ -8515,10 +7428,10 @@ func draw_animation_speed_multiplier(total_cards: int) -> float:
 		_: return 0.3
 
 # Flips a coin with animation, blocks input, shows result message, returns true for heads.
-# flipper_is_opponent: when true, uses the opponent's coin texture for the heads face
-# (falls back to the player's coin if the opponent has no coin_reward / texture failed to load).
-# OLD ISSUE 309: Sabrina's ESP bookkeeping. While > 0 we are inside flip_coins_batch, so single flips must
-# not consume the ESP credit (the batch re-flips every coin together, as the card says).
+# flipper_is_opponent: when true, uses the opponent's coin texture for the heads face (falls back to the
+# player's coin if the opponent has no coin_reward / texture failed to load). While > 0 we are inside
+# flip_coins_batch, so single flips must not consume the ESP credit (the batch re-flips every coin
+# together, as the card says).
 var _esp_batch_depth: int = 0
 
 # True when the flipper's Active holds an unused Sabrina's ESP and the flip belongs to ITS attack (the
@@ -8529,9 +7442,8 @@ func _esp_applies(flipper_is_opponent: bool) -> bool:
 		return false
 	return attack_effects.current_attacker == holder and attack_effects._prechecked_attacker == holder
 
-# OLD ISSUE 309: flip `n` coins for an attack and return the results. With Sabrina's ESP the attacker may
-# re-flip ALL of them once ("If you do, re-flip all the coins"); the CPU does when it got fewer heads
-# than average. Use this for every multi-coin attack a Sabrina Pokémon can use.
+# With Sabrina's ESP the attacker may re-flip ALL of them once ("If you do, re-flip all the coins"); the
+# CPU does when it got fewer heads than average.
 func flip_coins_batch(n: int, flipper_is_opponent: bool) -> Array:
 	irrevocable_steps += 1
 	trainer_undo_commit("coin")
@@ -8567,15 +7479,12 @@ func flip_coins_batch(n: int, flipper_is_opponent: bool) -> Array:
 	return res
 
 
-## ISSUE #510: a multi-coin attack ("Flip 3 coins...") flips every coin at once - side by side, each one
-## launched a moment after the one before - instead of one coin after another. TWEAKABLE.
 const COIN_GROUP_GAP := 36.0          # px between two coins' edges
 const COIN_GROUP_MAX_WIDTH := 1500.0  # the row shrinks its coins to fit this
-const COIN_GROUP_STAGGER := 0.24      # s between one coin's launch and the next (scaled by match speed). ISSUE #529: doubled from 0.12
+const COIN_GROUP_STAGGER := 0.24
 const COIN_GROUP_HOLD := 0.7          # s the landed row stays up before it clears
 
-## One coin's result: match rule override, CPU-foreseen future, or a fair roll. Counts the flip for medals
-## and League luck exactly like flip_coin.
+## One coin's result: match rule override, CPU-foreseen future, or a fair roll.
 func _roll_coin(flipper_is_opponent: bool, counts_as_luck: bool = true) -> bool:
 	GameState.bump_counter("coin_flips_total")
 	var rule_override: String = match_effects.coin_override(flipper_is_opponent)
@@ -8627,8 +7536,6 @@ func _flip_coin_group(n: int, flipper_is_opponent: bool) -> Array:
 		pos_tween.tween_property(r, "position:y", base_y - 400, total_time / 1.5).set_ease(Tween.EASE_OUT)
 		pos_tween.tween_property(r, "position:y", base_y, total_time / 1.5).set_ease(Tween.EASE_IN)
 		_coin_shadow_follow(r, base_y, total_time / 1.5 * 2.0, delay)
-		# 3D COINS (user, 2026-11-30): each coin tumbles end over end as a solid coin (Spin3D on the
-		# horizontal axis), the same flip_count half-turns in the same time, landing on its result.
 		var spin := Spin3D.overlay_on(r, heads_tex, tex_tails, "average", true)
 		var flip_tween = create_tween()
 		flip_tween.tween_interval(delay)
@@ -8652,8 +7559,7 @@ func _flip_coin_group(n: int, flipper_is_opponent: bool) -> Array:
 	coin_container.visible = false
 	return results
 
-## OLD ISSUE 375 CPU foresight: the next n coin results (rolled now, then used in order by flip_coin — the flips stay fair,
-## only the CPU's KNOWLEDGE of them is the cheat). Empty while a match rule forces every flip.
+## Empty while a match rule forces every flip.
 func peek_coins(n: int) -> Array:
 	if match_effects.coin_override(true) != "":
 		return []
@@ -8664,20 +7570,17 @@ func peek_coins(n: int) -> Array:
 signal coin_call_made(called_heads: bool)
 
 ## Coins on the call-it screen are this many times their in-match size (129px).
-## ISSUE #324: 50% bigger than the old 258, and much closer together.
 const COIN_CALL_SIZE := 387.0
-## ISSUE #324: the gap between the two coins' edges (was ~702px at the old quarter/three-quarter spots).
 const COIN_CALL_GAP := 140.0
 ## The entrance: heads flies in from the left, tails from the right, both fading up from
-## transparent, and they meet in the middle. Clicks wait until they have landed.
+## transparent, and they meet in the middle.
 const COIN_CALL_FLY_TIME := 1.0
 ## How far a hovered coin swells, and how long one grow (or one shrink) takes.
 const COIN_CALL_PULSE_SCALE := 1.14
 const COIN_CALL_PULSE_TIME := 0.35
 
 ## Before the who-goes-first flip: the board is cleared and the player picks heads
-## (left) or tails (right). Hovering a coin pulses it; clicking it is the answer -
-## there is no confirm button. Returns true for heads.
+## (left) or tails (right).
 func choose_heads_or_tails() -> bool:
 	# The bot can't hover or click a coin, so the autotester just calls at random.
 	if GameState.autotest != null:
@@ -8792,8 +7695,6 @@ func flip_coin(silent: bool = false, flipper_is_opponent: bool = false, counts_a
 	coin.pivot_offset = coin.size / 2
 	var start_y = coin.position.y
 	var flip_count = 12
-	# ISSUE #35: the whole flip (arc + squish cycle) derives from half_flip_time, so scaling this one
-	# value scales the coin animation with the Options speed preset.
 	var half_flip_time = GameState.match_time(0.04)
 	var total_time = flip_count * half_flip_time * 1.5
 
@@ -8803,9 +7704,7 @@ func flip_coin(silent: bool = false, flipper_is_opponent: bool = false, counts_a
 	pos_tween.tween_property(coin, "position:y", start_y, total_time / 1.5).set_ease(Tween.EASE_IN)
 	_coin_shadow_follow(coin, start_y, total_time / 1.5 * 2.0, 0.0)
 
-	# 3D COINS (user, 2026-11-30): the coin tumbles end over end as a solid coin - a Spin3D overlay
-	# turning about the horizontal axis (the old flip squashed scale.y), the same flip_count half-turns
-	# in the same time, landing on the result. The overlay goes once it lands; the rect shows the face.
+	# The overlay goes once it lands; the rect shows the face.
 	coin.scale.y = 1.0
 	var spin := Spin3D.overlay_on(coin, heads_tex, tex_tails, "average", true)
 	var flip_tween = create_tween()
@@ -8822,9 +7721,7 @@ func flip_coin(silent: bool = false, flipper_is_opponent: bool = false, counts_a
 		sparkles = start_sparkle_effect(coin)
 	coin.scale.y = 1.0
 
-	# GYM1 Sabrina's ESP — single-coin attacks. OLD ISSUE 309: only for coins of an ATTACK by the ESP holder
-	# (not Pokémon Powers, Trainers, the opponent's flips or the Confusion/Smokescreen pre-checks), never
-	# inside a multi-coin batch (flip_coins_batch re-flips ALL of those at once), and optional for the player.
+	# GYM1 Sabrina's ESP — single-coin attacks.
 	if not result and rule_override == "" and _esp_batch_depth == 0 and _esp_applies(flipper_is_opponent):
 		var esp_owner = opponent_active_pokemon if flipper_is_opponent else player_active_pokemon
 		var use_esp := true
@@ -8860,14 +7757,12 @@ func flip_coin(silent: bool = false, flipper_is_opponent: bool = false, counts_a
 	
 # Sends a card and all its attachments (energies, pre-evolutions, attached cards) to the discard pile
 func send_card_to_discard(card: card_object, is_opponent: bool) -> void:
-	card = card_ops.unwrap_secret_plan(card, is_opponent)   # OLD ISSUE 375
+	card = card_ops.unwrap_secret_plan(card, is_opponent)
 	var discard = opponent_discard_pile if is_opponent else player_discard_pile
 	
 	# Revert Ditto Transform before discarding so original card data is preserved
 	powers_and_bodies.revert_ditto_if_needed(card)
 
-	# OLD ISSUE 375: Brock's Ninetales Shapeshift — the attached form card goes to the discard pile too, and Ninetales
-	# gets its own card data back. The form card used to vanish from the game (autotester: "Arcanine in no zone").
 	if card.shapeshift_form_card != null:
 		powers_and_bodies._shapeshift_restore(card)
 		var form: card_object = card.shapeshift_form_card
@@ -8883,7 +7778,7 @@ func send_card_to_discard(card: card_object, is_opponent: bool) -> void:
 	
 	for pre_evo in card.attached_pre_evolutions:
 		pre_evo.current_location = "discard"
-		pre_evo.current_hp = pre_evo.get_max_hp()   # ISSUE #404: a card in the discard pile is a fresh card
+		pre_evo.current_hp = pre_evo.get_max_hp()
 		discard.append(pre_evo)
 	card.attached_pre_evolutions.clear()
 
@@ -8894,9 +7789,7 @@ func send_card_to_discard(card: card_object, is_opponent: bool) -> void:
 
 	card.current_location = "discard"
 	discard.append(card)
-	# ISSUE #404: a Knocked Out Pokemon kept current_hp 0 in the discard pile, so one brought back (Dark Slowbro's
-	# Reel In, Nightly Garbage Run, Revive...) and benched again was "Knocked Out" at the next KO check - Margot's
-	# Slowpoke fainting on the bench after her Zubat's Ram. Leaving play wipes damage. (The Buzzap path re-sets 0.)
+	# Leaving play wipes damage.
 	if card.metadata.get("supertype", "") == "Pokémon" and card.current_hp != card.get_max_hp():
 		card.max_hp_override = 0
 		card.current_hp = card.get_max_hp()
@@ -8918,7 +7811,7 @@ func send_card_to_discard(card: card_object, is_opponent: bool) -> void:
 	card.attached_as_energy = false
 	card.pokemon_energy_types = []
 	# EX15: markers and Holon Veil grant are cleared when a Pokémon leaves play.
-	card.has_char_counter = false   # AUDIT 2026-11-18 #133: a Char counter leaves play with the Pokémon
+	card.has_char_counter = false
 	card.imprison_markers = 0
 	card.shockwave_markers = 0
 	card.granted_delta = false
@@ -8937,7 +7830,7 @@ func take_prize_card(card: card_object, is_opponent: bool, from_rect: Dictionary
 	if not is_opponent:
 		GameState.bump_counter("prizes_taken_total")   # MEDALS
 		GameState.match_prizes_taken += 1              # AFFECTION (read + reset by record_match_result)
-	card.prize_face_up = false   # OLD ISSUE 364
+	card.prize_face_up = false
 	var prizes = opponent_prize_cards if is_opponent else player_prize_cards
 	var hand = opponent_hand if is_opponent else player_hand
 	var prize_container = opponent_prize_container if is_opponent else player_prize_container
@@ -8950,11 +7843,7 @@ func take_prize_card(card: card_object, is_opponent: bool, from_rect: Dictionary
 		var card_ui = find_card_ui_for_object(card)
 		if card_ui != null and is_instance_valid(card_ui) and card_ui.is_visible_in_tree():
 			prize_from = {"position": card_ui.global_position, "size": card_ui.size}
-	# ISSUE #313: find_card_ui_for_object never searches the PRIZE containers, so a
-	# prize taken from the board (every CPU prize, and the player's once the pick
-	# screen had closed) found nothing and the flight fell back to the whole prize
-	# ROW as its start size - a 3-card-wide strip the card was squashed into, which
-	# read as the card going "really wide" for a moment. Measure its own slot.
+	# Measure its own slot.
 	if prize_from.is_empty():
 		for child in prize_container.get_children():
 			if child is TextureRect and "card_ref" in child and child.card_ref == card \
@@ -8972,9 +7861,9 @@ func take_prize_card(card: card_object, is_opponent: bool, from_rect: Dictionary
 	display_prize_cards(is_opponent)
 
 	if card_ops != null:
-		card_ops.mark_pile_pull(card, "prize", is_opponent, "hand", is_opponent, card_texture)   # ISSUE #537: your Prize turns over
+		card_ops.mark_pile_pull(card, "prize", is_opponent, "hand", is_opponent, card_texture)
 	await animate_card_into_hand(card, is_opponent, prize_container, prize_from, 0.3, card_texture)
-	note_card_landed_in_hand()   # ISSUE #346
+	note_card_landed_in_hand()
 
 # Opens selection mode to choose a prize card and return that as the object to put into hand
 
@@ -9008,11 +7897,9 @@ func reset_field_pokemon_turn_flags(is_opponent: bool) -> void:
 	for bench_pokemon in bench:
 		bench_pokemon.reset_placed_this_turn()
 
-# ISSUE #77 FIX: opponent_blocker is a FULL-SCREEN input blocker that is up for the whole of the
-# opponent's turn (and from the moment the player commits to an attack). Any UI that still needs the
-# player to click, scroll or dismiss something while it is up — a card selection, a revealed hand, an
-# attack-copy button list — must suspend it first and restore it afterwards, otherwise every click is
-# eaten by the blocker. Same root cause as issues #3 and #21; these helpers are the shared version.
+# Any UI that still needs the player to click, scroll or dismiss something while it is up — a card
+# selection, a revealed hand, an attack-copy button list — must suspend it first and restore it
+# afterwards, otherwise every click is eaten by the blocker.
 func suspend_opponent_blocker(context: String = "") -> bool:
 	var was_visible = opponent_blocker.visible
 	opponent_blocker.visible = false
@@ -9027,20 +7914,15 @@ func player_start_turn_checks() -> void:
 		_rec().turn_start(false)
 	if _should_bail():
 		return
-	# OLD ISSUE 309: Trainer locks now lift at the END of the locked side's turn (Trainer_Effects.tick_trainer_lock)
-	# ISSUE #465: keys / pad wait for the turn-start draw (opened before the blocker drops).
 	player_turn_start_running = true
 	opponent_blocker.visible = false
-	await turn_label_gap()   # ISSUE #369
+	await turn_label_gap()
 	if _should_bail():
 		player_turn_start_running = false
 		return
-	# ISSUE #282: up out of the player's corner, exactly like "End turn".
-	# 2026-12-04 (user): the Start / End turn floating labels are off - the divider label says whose turn it is.
-	#show_floating_label("Start turn", _turn_float_anchor(), Color.WHITE, true)
+	# up out of the player's corner, exactly like "End turn".
 	turn_number += 1
 	_refresh_turn_chip()
-	print("PLAYER'S TURN START. TURN NUMBER IS ", turn_number)
 	await tutorial.on_player_turn_pre_draw()
 	var drawn_card = await draw_card_from_deck(false)
 
@@ -9068,15 +7950,9 @@ func player_start_turn_checks() -> void:
 	powers_and_bodies.update_ditto_transform(false)
 	powers_and_bodies.update_ditto_transform(true)
 
-	# ISSUE #551: Gold Berry / Berry / Miracle Berry moved to the between-turns checkup (inbetween_turn_checks),
-	# both sides, after EVERY turn - the card text is "at any time between turns".
 
-	# ISSUE #577/#579/#580 (user): Holon Ruins / Power Tree / Strange Cave are no longer a forced yes/no at turn start for
-	# the player - click the Stadium (or its Stadium row) to use it, once per turn, whenever it helps.
-	print("ISSUE #577 / ISSUE #579 / ISSUE #580 FIX ACTIVE: no turn-start Stadium pop-up - click the Stadium to use it")
 	await tutorial.on_player_turn_start()
 
-## ISSUE #218: End Turn, with the board committed before anything else runs.
 func _on_end_turn_pressed() -> void:
 	# The tutorial may not want the turn ended yet; it says why instead.
 	var tut_block: String = tutorial.gate("end_turn")
@@ -9093,20 +7969,17 @@ func _on_end_turn_pressed() -> void:
 
 # Called when the player presses the end turn button to reset per-turn variables and begin next turn
 func player_end_turn_checks() -> void:
-	# ISSUE #48 FIX: if the game already ended (e.g. the attack that ends this turn took the last
-	# prize card), don't run end-turn processing or flash the "End turn" label over the "You won!"
-	# message — the match is already over.
+	# if the game already ended (e.g. the attack that ends this turn took the last prize card),
+	# don't run end-turn processing or flash the "End turn" label over the "You won!" message — the
+	# match is already over.
 	if game_is_over:
 		return
-	# ISSUE #571: the match log gets a line for the player ending their turn - logged before opponents_turn_active
-	# flips, so it sits in the player's half of the round (a turn where nothing was done used to leave no trace).
 	if not opponents_turn_active:
 		_log_match_message("You ended your turn")
 	opponent_blocker.visible = true
 	opponents_turn_active = true
 	_refresh_turn_divider()
 	update_main_screen_buttons()
-	# 2026-12-04/05 (user): no "End turn" label - the middle turn label pulses instead (_refresh_turn_divider).
 
 	await check_all_knockouts()
 	
@@ -9116,8 +7989,6 @@ func player_end_turn_checks() -> void:
 	await inbetween_turn_checks(true)
 
 # Resets shared state between turns, processes status effects, and starts the next turn
-## Lifts a "power disabled" flag at the end of its owner's turn - unless a Stun Wave
-## (ISSUE #423) is still holding it until the end of the attacker's next turn.
 func _clear_power_disable(p: card_object) -> void:
 	if p.has_effect("neo4_stun_wave"):
 		var sw = p.get_effect_data("neo4_stun_wave")
@@ -9129,17 +8000,15 @@ func _clear_power_disable(p: card_object) -> void:
 func inbetween_turn_checks(player_turn_just_ended: bool = true) -> void:
 	if _should_bail():
 		return
-	card_object.set_source("", -1)   # ISSUE #590: nothing is resolving between turns
-	# OLD ISSUE 291: no attack is in progress between turns (safety net for any attack exit path that
-	# didn't close its context) — Fortitude and Transparency rely on this being accurate.
+	card_object.set_source("", -1)
 	attack_effects.end_attack()
-	await vermilion_settle()   # AUDIT 2026-11-18 #24
+	await vermilion_settle()
 	if _should_bail(): return
 
 	player_energy_played_this_turn = false
 	player_retreated_this_turn = false
 	opponent_energy_played_this_turn = false
-	player_energy_attached_to = null   # AUDIT 2026-11-18 #48
+	player_energy_attached_to = null
 	opponent_energy_attached_to = null
 	opponent_retreated_this_turn = false
 	player_energy_attach_count = 0
@@ -9231,7 +8100,7 @@ func inbetween_turn_checks(player_turn_just_ended: bool = true) -> void:
 		opponent_neo4_stadium_used_this_turn = false
 		opponent_turn_stadium_used_this_turn = false
 	
-	player_attacked_turn_just_ended = player_attacked_this_turn   # AUDIT 2026-11-19
+	player_attacked_turn_just_ended = player_attacked_this_turn
 	opponent_attacked_turn_just_ended = opponent_attacked_this_turn
 	# Mirror move tracking: clear if the side that just ended their turn didn't attack
 	if player_turn_just_ended:
@@ -9260,7 +8129,6 @@ func inbetween_turn_checks(player_turn_just_ended: bool = true) -> void:
 		# Discard PlusPower from player's active at end of player's turn
 		if player_active_pokemon != null:
 			await trainer_effects.discard_pluspower_from_pokemon(player_active_pokemon, false)
-		# AUDIT 2026-11-16: R / Boost / Miracle Energy go at the end of their owner's turn
 		await special_energy_effects.process_end_of_turn_discards(false)
 		if _should_bail(): return
 		# Tick down Defender on opponent's pokemon (Defender discards at end of opponent's NEXT turn)
@@ -9286,7 +8154,6 @@ func inbetween_turn_checks(player_turn_just_ended: bool = true) -> void:
 		# Discard PlusPower from opponent's active at end of opponent's turn
 		if opponent_active_pokemon != null:
 			await trainer_effects.discard_pluspower_from_pokemon(opponent_active_pokemon, true)
-		# AUDIT 2026-11-16: R / Boost / Miracle Energy go at the end of their owner's turn
 		await special_energy_effects.process_end_of_turn_discards(true)
 		if _should_bail(): return
 		# Tick down Defender on player's pokemon
@@ -9316,41 +8183,36 @@ func inbetween_turn_checks(player_turn_just_ended: bool = true) -> void:
 				goop_gas_expire_turn = -1
 		elif (goop_gas_owner_is_opponent and player_turn_just_ended) or (not goop_gas_owner_is_opponent and not player_turn_just_ended):
 			goop_gas_active = false
-			print("GOOP GAS: Effect expired")
 
 	# GYM2 Transparent Walls: expire at end of opponent's next turn (same timing pattern as Goop Gas)
 	if player_transparent_walls_active and not player_turn_just_ended:
 		player_transparent_walls_active = false
-		print("GYM2 TRANSPARENT WALLS (player) expired")
 	if opponent_transparent_walls_active and player_turn_just_ended:
 		opponent_transparent_walls_active = false
-		print("GYM2 TRANSPARENT WALLS (opponent) expired")
 	
 	# Clear power_disabled_until_end_of_next_turn (Dark Arbok Stare)
 	# Stare disables "until the end of your opponent's next turn", so clear the flag
 	# at the end of the AFFECTED pokemon's owner's turn (not the attacker's turn).
 	if player_turn_just_ended:
-		shield_beam_lock_player = false   # OLD ISSUE 338
+		shield_beam_lock_player = false
 		# Player's turn just ended — clear player's own disabled flags
 		for bp in player_bench:
 			_clear_power_disable(bp)
 		if player_active_pokemon != null:
 			_clear_power_disable(player_active_pokemon)
 	else:
-		shield_beam_lock_opp = false   # OLD ISSUE 338
+		shield_beam_lock_opp = false
 		# Opponent's turn just ended — clear opponent's disabled flags
 		for bp in opponent_bench:
 			_clear_power_disable(bp)
 		if opponent_active_pokemon != null:
 			_clear_power_disable(opponent_active_pokemon)
-	# ISSUE #423: Stun Wave's "until the end of YOUR next turn" ends on the ATTACKER's turn end.
 	for p in player_bench + opponent_bench + [player_active_pokemon, opponent_active_pokemon]:
 		if p != null and p.has_effect("neo4_stun_wave"):
 			var sw = p.get_effect_data("neo4_stun_wave")
 			if sw is Dictionary and turn_number >= int(sw.get("expires", 0)):
 				p.clear_effect("neo4_stun_wave")
 				p.power_disabled_until_end_of_next_turn = false
-				print("ISSUE #423 FIX ACTIVE: Stun Wave lifted at end of turn ", turn_number)
 	
 	# Update Ditto Transform after any switches/KOs that may have happened
 	powers_and_bodies.update_ditto_transform(false)
@@ -9369,12 +8231,9 @@ func inbetween_turn_checks(player_turn_just_ended: bool = true) -> void:
 	await check_all_knockouts()
 	if _should_bail():
 		return
-	await powers_and_bodies.process_char_counters_between_turns()   # AUDIT 2026-11-18 #28
+	await powers_and_bodies.process_char_counters_between_turns()
 	if _should_bail():
 		return
-	# ISSUE #551: Berries are "at any time between turns" - checked after every turn for BOTH sides (they used to
-	# run only at the start of their owner's turn, so a Berry never fired at the end of its owner's own turn).
-	print("ISSUE #551 FIX ACTIVE: Berry check between turns (both sides)")
 	for berry_side in [false, true]:
 		await powers_and_bodies.process_turn_start_tools_and_counters(berry_side)
 		if _should_bail():
@@ -9388,8 +8247,6 @@ func inbetween_turn_checks(player_turn_just_ended: bool = true) -> void:
 	if _should_bail():
 		return
 
-	# OLD ISSUE 371: neo / e-card Darkness Energy — "At the end of every turn, put 1 damage counter on the Pokémon Darkness
-	# Energy is attached to, unless it's Darkness or has Dark in its name." Never implemented.
 	await powers_and_bodies.apply_old_darkness_energy_counters()
 	if _should_bail():
 		return
@@ -9437,7 +8294,7 @@ func inbetween_turn_checks(player_turn_just_ended: bool = true) -> void:
 		return
 
 	# MATCH EFFECT: end_of_turn_heal — every pokemon in play (active + bench) heals X
-	# between turns. Routed through heal_pokemon so no_healing/healing_multiplier apply.
+	# between turns.
 	for heal_side in [false, true]:
 		var rule_heal = match_effects.end_of_turn_heal_amount(heal_side)
 		if rule_heal <= 0:
@@ -9469,19 +8326,12 @@ func clear_end_of_turn_statuses(pokemon: card_object, is_opponent: bool) -> void
 
 	if pokemon.special_condition == "Paralyzed":
 		pokemon.special_condition = ""
-		print("END OF TURN: ", pokemon_name, " is no longer Paralyzed")
 		changed = true
 
 	if pokemon.is_blind:
 		pokemon.is_blind = false
-		print("END OF TURN: ", pokemon_name, " is no longer Blind")
 		changed = true
 
-	# OLD ISSUE 291: Leer / Tail Wag / Intimidate ("can't attack during your opponent's next turn") and the
-	# legacy coin-flip block are set on the DEFENDING Pokemon, so they must last through ITS owner's next
-	# turn and expire at the END of that turn — i.e. here. They used to be cleared by
-	# clear_jungle_defensive_statuses, which runs at the end of the ATTACKER's turn, so they were wiped
-	# before the affected Pokemon ever got to try attacking.
 	if pokemon.attack_blocked_next_turn:
 		pokemon.attack_blocked_next_turn = false
 		pokemon.attack_blocked_by_id = -1
@@ -9496,7 +8346,6 @@ func clear_end_of_turn_statuses(pokemon: card_object, is_opponent: bool) -> void
 	for atk_name in pokemon.disabled_attacks:
 		if pokemon.disabled_attacks[atk_name] == "end_of_turn":
 			keys_to_remove.append(atk_name)
-			print("END OF TURN: ", pokemon_name, " attack '", atk_name, "' re-enabled")
 			changed = true
 		elif pokemon.disabled_attacks[atk_name] == "skip_one_turn":
 			keys_to_demote.append(atk_name)
@@ -9522,25 +8371,20 @@ func clear_defensive_statuses(pokemon: card_object, is_opponent: bool) -> void:
 
 	if pokemon.has_no_damage:
 		pokemon.has_no_damage = false
-		print("EXPIRED: ", pokemon_name, " no_damage shield wore off")
 		changed = true
 
 	if pokemon.is_invincible:
 		pokemon.is_invincible = false
-		print("EXPIRED: ", pokemon_name, " invincible shield wore off")
 		changed = true
 	
 	if pokemon.shielded_damage_threshold > 0:
 		pokemon.shielded_damage_threshold = 0
-		print("EXPIRED: ", pokemon_name, " shielded damage threshold wore off")
 		changed = true
 	
 	if pokemon.has_destiny_bond:
 		pokemon.has_destiny_bond = false
-		print("EXPIRED: ", pokemon_name, " destiny bond wore off")
 		changed = true
 
-	# AUDIT 2026-11-18 #2: Mirror Shell lasts only during the opponent's next turn.
 	if pokemon.mirror_shell_active:
 		pokemon.mirror_shell_active = false
 		changed = true
@@ -9555,19 +8399,13 @@ func clear_jungle_defensive_statuses(pokemon: card_object, is_opponent: bool) ->
 	if pokemon.damage_reduction_next_turn > 0:
 		pokemon.damage_reduction_next_turn = 0
 		pokemon.damage_reduction_source_id = -1
-		print("EXPIRED: ", pokemon.metadata.get("name", ""), " damage reduction wore off")
-	# OLD ISSUE 291: attack_blocked_next_turn / attack_flip_blocked moved to clear_end_of_turn_statuses —
-	# clearing them here (end of the ATTACKER's turn) wiped them before they could ever apply.
 	# GYM1: Crosscounter / Fire Wall counter-attacks and Deflector halving wear off after the opponent's turn
 	if pokemon.counter_attack_double:
 		pokemon.counter_attack_double = false
-		print("EXPIRED: ", pokemon.metadata.get("name", ""), " Crosscounter wore off")
 	if pokemon.counter_attack_fixed > 0:
 		pokemon.counter_attack_fixed = 0
-		print("EXPIRED: ", pokemon.metadata.get("name", ""), " Fire Wall wore off")
 	if pokemon.damage_halved_next_turn:
 		pokemon.damage_halved_next_turn = false
-		print("EXPIRED: ", pokemon.metadata.get("name", ""), " Deflector wore off")
 
 ########################################################### Evolution functions ##############################################################
 
@@ -9579,9 +8417,6 @@ func get_valid_evolution_targets(evolution_card: card_object, is_opponent: bool)
 			valid_targets.append(p)
 	return valid_targets
 
-## ISSUE #403: every one of `is_opponent`'s Pokemon in play that the rules let evolve from the hand RIGHT NOW (not the
-## first turns, not put into play this turn, no evolve lock) - whatever it would evolve into. Shared by normal evolution
-## and Pokemon Breeder / Rare Candy-style cards, which used to check only "placed this turn".
 func get_pokemon_that_may_evolve_now(is_opponent: bool) -> Array:
 	var active = opponent_active_pokemon if is_opponent else player_active_pokemon
 	var bench = opponent_bench if is_opponent else player_bench
@@ -9616,7 +8451,6 @@ func get_pokemon_that_may_evolve_now(is_opponent: bool) -> Array:
 	if opposing_active != null and opposing_active.has_ability("Primal Stare") and not powers_and_bodies.is_power_blocked_by_status(opposing_active):
 		valid_targets = valid_targets.filter(func(t): return t != active)
 
-	# OLD ISSUE 316: Dark Tentacle (neo4-19) — the Pokémon can't be evolved from the hand during this turn.
 	valid_targets = valid_targets.filter(func(t): return not t.neo4_cant_evolve_next_turn)
 
 	# EX4-90 Cradily ex Primal Vibes: while the opposing Active is Cradily ex, you can't play a
@@ -9634,12 +8468,11 @@ func get_pokemon_that_may_evolve_now(is_opponent: bool) -> Array:
 # Stores the evolution card and enters target selection mode for the player to pick which Pokemon to evolve
 func start_evolution() -> void:
 	if selected_card_for_action == null:
-		print("Error: No evolution card selected")
 		return
 	
 	# Check Aerodactyl's Prehistoric Power
 	if powers_and_bodies.is_prehistoric_power_active():
-		await show_message(evolve_block_reason(selected_card_for_action if selected_card_for_action != null else evolution_card_awaiting_target).to_upper())   # ISSUE #590
+		await show_message(evolve_block_reason(selected_card_for_action if selected_card_for_action != null else evolution_card_awaiting_target).to_upper())
 		if _should_bail(): return
 		return
 	
@@ -9648,13 +8481,10 @@ func start_evolution() -> void:
 	var valid_targets = get_valid_evolution_targets(evolution_card_awaiting_target, false)
 	
 	if valid_targets.size() == 0:
-		print("Error: No valid evolution targets found")
 		evolution_card_awaiting_target = null
 		return
 	
 	evolution_mode_active = true
-	# ISSUE #414: the evolution card is now held in evolution_card_awaiting_target - drop it as the "selected"
-	# card, or anything that refreshes the action button can re-enable EVOLVE with the hand card as its own target.
 	selected_card_for_action = null
 	show_enlarged_array_selection_mode(valid_targets)
 
@@ -9669,36 +8499,29 @@ func start_evolution() -> void:
 # Replaces a Pokemon on the field with its evolution, transferring all attachments and damage
 func perform_evolution(is_opponent: bool, defer_after: bool = false) -> void:
 	if evolution_card_awaiting_target == null or selected_card_for_action == null:
-		print("Error: Missing evolution card or target")
 		return
 	
 	var evo_card = evolution_card_awaiting_target
 	var target_card = selected_card_for_action
-	# ISSUE #414: a target that isn't in play (the hand card itself) would take the evolution out of the hand and
-	# put it nowhere. Refuse before anything moves.
+	# Refuse before anything moves.
 	var _side_active = opponent_active_pokemon if is_opponent else player_active_pokemon
 	var _side_bench = opponent_bench if is_opponent else player_bench
 	if target_card == evo_card or (target_card != _side_active and target_card not in _side_bench):
 		return
 
 	# Calculate damage taken on the pre-evolution to carry over.
-	# OLD ISSUE 375: measured against the REAL max HP (get_max_hp: HP overrides, Energy Root...). The printed HP made a
-	# boosted Pokémon's damage negative, so its evolution came in ABOVE its max (autotester: Arbok 90/80 HP).
 	var damage_taken = max(0, target_card.get_max_hp() - target_card.current_hp)
 	
 	# Transfer all attached energies from old card to new card
 	evo_card.attached_energies = target_card.attached_energies.duplicate()
 	target_card.attached_energies.clear()
 
-	# ISSUE #59 FIX: transfer attached cards (Pokémon Tools like Defender/PlusPower and any other
-	# attached trainers) onto the evolution — previously these were silently dropped on evolving.
 	# Carry the associated counters/timers so the tools keep working on the new top card.
 	evo_card.attached_cards = target_card.attached_cards.duplicate()
 	target_card.attached_cards.clear()
 	evo_card.defender_turns_remaining = target_card.defender_turns_remaining
 	evo_card.defender_count = target_card.defender_count
 	evo_card.pluspower_count = target_card.pluspower_count
-	# AUDIT 2026-11-18 #133: "Char counters stay on the Pokémon as long as it's in play" - evolving keeps it.
 	evo_card.has_char_counter = target_card.has_char_counter
 	target_card.has_char_counter = false
 	target_card.defender_turns_remaining = -1
@@ -9712,8 +8535,6 @@ func perform_evolution(is_opponent: bool, defer_after: bool = false) -> void:
 	
 	# Set the new card's HP as its max minus the carried damage — after the Tools moved over, so an HP Tool counts.
 	evo_card.current_hp = max(1, evo_card.get_max_hp() - damage_taken)
-	# ISSUE #341: Energy the new form may not hold (Scramble / Double Rainbow on a Pokémon-ex, R Energy
-	# on a non-Dark evolution) is discarded as it evolves, with a figure over it saying so.
 	for dropped_name in special_energy_effects.discard_now_illegal(evo_card, is_opponent):
 		float_label_over(evo_card, String(dropped_name).to_upper() + " DISCARDED", Color.ORANGE, is_opponent)
 	update_discard_pile_display(is_opponent)
@@ -9744,19 +8565,14 @@ func perform_evolution(is_opponent: bool, defer_after: bool = false) -> void:
 		if bench_index != -1:
 			bench[bench_index] = evo_card
 	
-	print(target_card.metadata["name"], " evolved into ", evo_card.metadata["name"], "! (Damage carried: ", damage_taken, ")")
 	clear_all_statuses(target_card, is_opponent)
 
-	# OLD ISSUE 375: everything after the evolution itself (Viridian heal, the "when you evolve" Power triggers, Darkest
-	# Impulse...) lives in _after_evolution(). The player's own evolve (handle_action_evolution) passes defer_after and
-	# runs it once the card has landed — it used to call this WITHOUT await and then close the selection screen, which
-	# hid every on-evolve prompt (Manipulate, Energy Recharge, Healing Shower...): an invisible question, a frozen match.
 	if defer_after:
 		return
 	await _after_evolution(evo_card, target_card, is_opponent)
 
 
-## OLD ISSUE 375: the post-evolution half of perform_evolution(). See the note at the end of perform_evolution().
+## See the note at the end of perform_evolution().
 func _after_evolution(evo_card: card_object, target_card: card_object, is_opponent: bool) -> void:
 
 	# GYM2-123 Viridian City Gym — when a Giovanni-named pokemon evolves, heal 20 (or 10 if only 1 counter)
@@ -9780,8 +8596,7 @@ func _after_evolution(evo_card: card_object, target_card: card_object, is_oppone
 			await show_message("SPECIAL MATCH RULE: " + evo_card.metadata.get("name", "").to_upper() + " WAS FULLY HEALED BY EVOLVING!")
 			if _should_bail(): return
 
-	# BASE5: When-played powers trigger when evolved from hand. Gate on the ability itself — the ex7
-	# reprints share these names (Dark Dragonite/Dark Golbat) but have different abilities.
+	# BASE5: When-played powers trigger when evolved from hand.
 	var evo_name = evo_card.metadata.get("name", "")
 	if evo_name == "Dark Dragonite" and evo_card.has_ability("Summon Minions"):
 		await powers_and_bodies.trigger_summon_minions(evo_card, is_opponent)
@@ -9819,8 +8634,6 @@ func _after_evolution(evo_card: card_object, target_card: card_object, is_oppone
 	# EX3 Loose Shell (Ninjask ex3-18): when Ninjask evolves from hand, may search deck for Shedinja onto Bench
 	elif evo_card.has_ability("Loose Shell"):
 		await powers_and_bodies.trigger_ex3_loose_shell(evo_card, is_opponent)
-	# AUDIT 2026-11-18 #26: Giovanni's Persian (gym2-8, Stage 1) is played from the hand by evolving - Call the Boss
-	# only ever ran on the bench-from-hand paths, so it never triggered.
 	elif evo_card.has_ability("Call the Boss"):
 		await powers_and_bodies.trigger_call_the_boss(evo_card, is_opponent)
 	# EX5 Healing Shower (Milotic ex5-12): on evolve, may remove all damage from all Pokemon (excl ex)
@@ -9838,7 +8651,6 @@ func _after_evolution(evo_card: card_object, target_card: card_object, is_oppone
 		await powers_and_bodies.trigger_ex10_bursting_up(evo_card, is_opponent)
 	elif evo_card.has_ability("Darker Ring"):
 		await powers_and_bodies.trigger_ex10_darker_ring(evo_card, is_opponent)
-	# NEO3 Softboiled (Blissey neo3-2): on evolving from hand, may flip to remove 8 / 4 damage counters (OLD ISSUE 374)
 	elif evo_card.has_ability("Softboiled"):
 		await powers_and_bodies.trigger_neo3_softboiled(evo_card, is_opponent)
 	# EX11 on-play (evolve from hand) power triggers (Eeveelution ex)
@@ -9868,32 +8680,26 @@ func _after_evolution(evo_card: card_object, target_card: card_object, is_oppone
 		await powers_and_bodies.trigger_ex16_chilling_breath(evo_card, is_opponent)
 
 	# EX7 Darkest Impulse (Dark Ampharos ex7-2): whenever the opponent evolves a Pokemon, the opposing
-	# Dark Ampharos puts 2 damage counters on it. Fires for every evolution (both sides).
+	# Dark Ampharos puts 2 damage counters on it.
 	await powers_and_bodies.check_ex7_darkest_impulse(evo_card, is_opponent)
 
 	# EX15 Holon Veil (Ampharos δ): evolving may bring Ampharos into play or add a Pokémon to the δ set.
 	powers_and_bodies.refresh_holon_veil()
 
-	# ISSUE #59: refresh the attached-tool display so any Defender/PlusPower carried onto the evolution
-	# is shown on the new Active card.
 	trainer_effects.display_attached_trainer_cards(is_opponent)
 
-	# ISSUE #72: Chain Reaction (basep-11 Eevee) triggers "when a Pokémon evolves" — offer it now to any
-	# in-play Eevee with the power on either side (CPU auto-uses, player is prompted).
 	await powers_and_bodies.trigger_chain_reaction_after_evolution()
 
 ########################################################### Retreat functions ##############################################################
 
-# ── ISSUE #590: WHY a whole SIDE is locked (retreat, Goop Gas, Shield Beam, Trainer locks) ───────────────────
+# ── WHY a whole SIDE is locked (retreat, Goop Gas, Shield Beam, Trainer locks) ───────────────────
 # The side-wide lock flags record card_object.effect_source when they switch on (see their setters).
 var side_lock_causes: Dictionary = {}
 
 var _590_seen: Dictionary = {}
-## ISSUE #590's debug line - once per distinct message, since the reasons are worked out on every redraw.
 func note_590(msg: String) -> void:
 	if not _590_seen.has(msg):
 		_590_seen[msg] = true
-		print("ISSUE #590 FIX ACTIVE: ", msg)
 
 func note_side_cause(key: String) -> void:
 	if card_object.effect_source != "":
@@ -9904,7 +8710,6 @@ func side_due_to(key: String) -> String:
 	var c: String = String(side_lock_causes.get(key, ""))
 	return (" due to " + c) if c != "" else ""
 
-## ISSUE #590 (user): why the PLAYER can't evolve anything into `evo_card` right now, naming the card/effect.
 func evolve_block_reason(evo_card: card_object) -> String:
 	if evo_card == null:
 		return ""
@@ -9957,8 +8762,6 @@ func can_retreat(is_opponent: bool) -> Dictionary:
 		return {"can_retreat": false, "reason": "Cannot retreat with no Pokemon on your bench!"}
 	if is_disabled:
 		return {"can_retreat": false, "reason": "You have been prevented from retreating" + side_due_to("opponent_retreat_disabled" if is_opponent else "player_retreat_disabled") + "!"}
-	# OLD ISSUE 316: lasting locks — Spider Web (until it is Benched or evolves), Mean Look (while that Pokémon
-	# stays the opponent's Active).
 	if active.has_effect("retreat_locked"):
 		var rl_src := int(active.get_effect_data("retreat_locked"))
 		var foe_active = player_active_pokemon if is_opponent else opponent_active_pokemon
@@ -10011,15 +8814,13 @@ func start_retreat() -> void:
 	retreat_cost_remaining = cost
 	
 	var display_array = player_active_pokemon.attached_energies.duplicate()
-	# ISSUE #83: also show any attached tool cards beside the energies (they're not selectable for the
-	# retreat cost — the click handler ignores them — but they read as attached, matching the preview).
 	display_array.append_array(player_active_pokemon.attached_cards)
 	display_array.append(player_active_pokemon)
 
 	show_enlarged_array_selection_mode(display_array)
 
 	header_label.text = "Retreat - select energy to discard"
-	hint_label.text = fix_plurals("Select " + str(retreat_cost_remaining) + " energy card(s) to discard")   # ISSUE #389
+	hint_label.text = fix_plurals("Select " + str(retreat_cost_remaining) + " energy card(s) to discard")
 	action_button.text = str(retreat_cost_remaining) + " ENERGY REMAINING"
 	action_button.disabled = true
 	action_button.theme = theme_disabled
@@ -10050,16 +8851,9 @@ func start_retreat_bench_selection() -> void:
 
 
 # ── PLAYING STRAIGHT OFF THE BOARD (Hand_Drag.gd / Board_Nav.gd) ──────────────
-# The bottom-bar hand can be played without opening the large hand view. Every one
-# of these hands the card to the SAME function the action button calls, set up the
-# way that screen would have left it, so every rule check, prompt, tutorial gate,
-# message and animation is unchanged. The drop point is the flight's start
-# (play_from_rect_override, set by Hand_Drag).
+# The bottom-bar hand can be played without opening the large hand view.
 
 ## Would the large hand view's action button be live for this card right now?
-## Asks update_action_button() itself, so the answer is that button's rule exactly
-## (Energy already played, bench full, nothing to evolve...). Leaves the button in
-## its "nothing selected" state, which is where it is whenever the hand is closed.
 func hand_card_play_ready(card: card_object) -> bool:
 	if card == null or card not in player_hand:
 		return false
@@ -10082,8 +8876,7 @@ func play_hand_card_from_board(card: card_object) -> void:
 
 
 ## An Energy dropped on one of the player's Pokemon: attach it there, skipping the
-## target screen. The checks the drop itself cannot see (Pure Body, Freeze Lock...)
-## still run inside perform_energy_attachment and still explain themselves.
+## target screen.
 func drag_attach_energy(energy: card_object, target: card_object) -> void:
 	if not _player_can_act_now() or energy not in player_hand or player_energy_played_this_turn:
 		return
@@ -10117,7 +8910,7 @@ func drag_evolve(evo: card_object, target: card_object) -> void:
 		return
 	# start_evolution()'s one check that is not about the target.
 	if powers_and_bodies.is_prehistoric_power_active():
-		await show_message(evolve_block_reason(evo).to_upper())   # ISSUE #590: names the Aerodactyl
+		await show_message(evolve_block_reason(evo).to_upper())
 		return
 	if _rec() != null:
 		_rec().decision("play_card", {"card": evo.uid, "card_name": evo.metadata.get("name", "")})
@@ -10128,8 +8921,7 @@ func drag_evolve(evo: card_object, target: card_object) -> void:
 
 
 ## The Active dragged onto a Bench Pokemon (or the reverse): the Retreat row's own
-## path, with the new Active already chosen. The Energy-to-discard screen still
-## appears when there is a cost to pay.
+## path, with the new Active already chosen.
 func drag_retreat(new_active: card_object) -> void:
 	if not _player_can_act_now() or new_active not in player_bench:
 		return
@@ -10213,11 +9005,7 @@ func get_attacks_for_card(card: card_object) -> Array:
 	# Any Technical Machine card (ecard1-144, ecard2's 8 Cubes, the ex5 Ancient TMs):
 	# "That Pokémon may use this card's attack instead of its own."
 	#
-	# "MAY ... INSTEAD OF" IS AN EXTRA OPTION, NOT A REPLACEMENT. This used to
-	# `return ac.metadata.attacks` on the first Technical Machine found, which threw
-	# away every attack the Pokemon actually had -- attaching an Ancient Technical
-	# Machine to Exploud left it with only Ice Generator and no way back. The player
-	# picks one attack per turn anyway, so offering both is what the card says.
+	# "MAY ...
 	#
 	# Appended with `+` rather than append() because `attacks` may still be the very
 	# array inside card.metadata; mutating it would weld the TM's attack onto the
@@ -10237,7 +9025,6 @@ func get_attacks_for_card(card: card_object) -> Array:
 		attacks = attacks + tm_extra
 
 	# GYM1 Recall (gym1-116): this turn the Active may also use any attack from its Basic / Evolution chain.
-	# We add attached_pre_evolutions' attacks to the list. Energy cost still applies per rules.
 	if card.gym1_recall_active:
 		var seen_names = {}
 		for atk in attacks:
@@ -10253,7 +9040,7 @@ func get_attacks_for_card(card: card_object) -> Array:
 			return attacks + extra
 
 	# EX8 Meteor Falls (ex8-89 Stadium): each player's Active Evolved Pokemon (excluding ex) may use
-	# any attack from its Basic Pokemon or Stage 1 Evolution card. Energy cost still applies.
+	# any attack from its Basic Pokemon or Stage 1 Evolution card.
 	if is_stadium_in_play(StadiumIds.METEOR_FALLS) and (card == player_active_pokemon or card == opponent_active_pokemon) and not is_ex_pokemon(card):
 		var subs_mf = card.metadata.get("subtypes", [])
 		if "Stage 1" in subs_mf or "Stage 2" in subs_mf:
@@ -10303,7 +9090,6 @@ func get_attacks_for_card(card: card_object) -> Array:
 		return gm_base
 
 	# NEO3 Mimic (Sudowoodo neo3-26): while Active and not statused, also gain the defender's attacks.
-	# Slam stays available; defender attacks are appended with their original costs.
 	if card == player_active_pokemon or card == opponent_active_pokemon:
 		for ab in card.metadata.get("abilities", []):
 			if ab.get("name", "") == "Mimic" and not card.gaze_suppressed:
@@ -10323,7 +9109,6 @@ func get_attacks_for_card(card: card_object) -> Array:
 				break
 
 	# NEO3 Prehistoric Memory (Aerodactyl neo3-15): evolved pokemon can use attacks from their pre-evo chain.
-	# Works for any evolved pokemon on either side while any non-statused Aerodactyl with this power is in play.
 	if card.attached_pre_evolutions.size() > 0:
 		var prehistoric_active = false
 		var all_field: Array = []
@@ -10354,7 +9139,7 @@ func get_attacks_for_card(card: card_object) -> Array:
 
 	# ECARD2 Memory Berry (ecard2-128): holder may also use any attack from its Basic Pokemon card
 	# or any Evolution card it evolved from, at that attack's real cost (not free, unlike Genetic
-	# Memory). Discarded at end of any turn the holder attacks — see gym1_end_of_turn_cleanup.
+	# Memory).
 	if card.attached_pre_evolutions.size() > 0:
 		var has_memory_berry = false
 		for ac in card.attached_cards:
@@ -10430,7 +9215,6 @@ func get_attacks_for_card(card: card_object) -> Array:
 	return attacks
 
 # Read an energy card passed to this function and return what energies this card actually provides.
-# Returns the Pokemon that currently has `energy_card` in its attached_energies, or null.
 func _find_energy_holder(energy_card: card_object) -> card_object:
 	for p in ([player_active_pokemon] if player_active_pokemon != null else []) + player_bench \
 			+ ([opponent_active_pokemon] if opponent_active_pokemon != null else []) + opponent_bench:
@@ -10441,10 +9225,9 @@ func _find_energy_holder(energy_card: card_object) -> card_object:
 func get_energy_provided_by_card(energy_card: card_object) -> Array:
 	var provided = _get_energy_provided_raw(energy_card)
 	# EX14 Crystal Beach (ex14-75 Stadium): each Special Energy card that provides 2 or more Energy (both
-	# players) now provides only 1 Colorless Energy. Not affected by any Poké-Powers or Poké-Bodies.
-	# (Pokémon-as-Energy and Electrode-as-Energy are not "Special Energy cards", so they are excluded.)
+	# players) now provides only 1 Colorless Energy.
 	if provided.size() >= 2 and energy_card != null and not energy_card.attached_as_energy and not energy_card.is_electrode_energy \
-			and not energy_card.metadata.get("name", "") in SINGLE_UNIT_MULTI_TYPE_ENERGY:   # ISSUE #399: Rainbow etc. provide only 1
+			and not energy_card.metadata.get("name", "") in SINGLE_UNIT_MULTI_TYPE_ENERGY:
 		if "Special" in energy_card.metadata.get("subtypes", []) and is_stadium_in_play("ex14-75"):
 			provided = ["Colorless"]
 	# EX14 Chlorophyll (Venusaur ex14-28): all Energy cards that provide ONLY Colorless attached to your
@@ -10460,12 +9243,8 @@ func get_energy_provided_by_card(energy_card: card_object) -> Array:
 					return provided.map(func(_t): return "Grass")
 	return provided
 
-## ISSUE #399: the Energy a card provides as UNITS - one entry per Energy it counts as, each the list of
-## types that unit can pay for ("Any" = every type). get_energy_provided_by_card() lists TYPES and can't
-## tell "1 Energy of any of these types" (Rainbow, Multi, Dark Metal, Crystal Energy, a basic Energy under
-## Holon Research Tower) from "2 Energy" (DCE, Aqua, R Energy, Double Rainbow). Anything that COUNTS
-## Energy must use this; get_energy_provided_by_card() stays right for "does it provide type X".
-var _issue525_logged := false
+## Anything that COUNTS Energy must use this; get_energy_provided_by_card() stays right for "does it
+## provide type X".
 const SINGLE_UNIT_MULTI_TYPE_ENERGY := ["Rainbow Energy", "Multi Energy", "Dark Metal Energy", "Crystal Energy"]
 func get_energy_units(energy_card: card_object) -> Array:
 	var provided: Array = get_energy_provided_by_card(energy_card)
@@ -10473,8 +9252,6 @@ func get_energy_units(energy_card: card_object) -> Array:
 			and not energy_card.is_electrode_energy and not provided.has("Any"):
 		var nm: String = energy_card.metadata.get("name", "")
 		if nm in SINGLE_UNIT_MULTI_TYPE_ENERGY or "Basic" in energy_card.metadata.get("subtypes", []):
-			if not _issue525_logged:
-				_issue525_logged = true
 			return [provided]
 	var units: Array = []
 	for t in provided:
@@ -10482,7 +9259,6 @@ func get_energy_units(energy_card: card_object) -> Array:
 	return units
 
 
-## ISSUE #399: how many Energy a card counts as (DCE 2, Rainbow 1, Electrode-as-energy 2).
 func get_energy_unit_count(energy_card: card_object) -> int:
 	return get_energy_units(energy_card).size()
 
@@ -10493,7 +9269,6 @@ func _get_energy_provided_raw(energy_card: card_object) -> Array:
 
 	# Electrode Buzzap: this card is an Electrode acting as energy
 	if energy_card.is_electrode_energy:
-		# ISSUE #394: "it provides 2 Energy of that type" - it used to count as only 1.
 		return [energy_card.electrode_energy_type, energy_card.electrode_energy_type]
 
 	# EX11 Holon's Pokémon attached as a Special Energy card (Magnemite/Voltorb = Colorless;
@@ -10510,7 +9285,6 @@ func _get_energy_provided_raw(energy_card: card_object) -> Array:
 	
 	# Basic energy: strip " Energy" from name to get the type string
 	if "Basic" in subtypes:
-		# OLD ISSUE 374: NEO3 Energy Converter (Porygon2) — this basic Energy card is another type until end of turn.
 		var cv_type: String = powers_and_bodies.neo3_converted_type(energy_card)
 		if cv_type != "":
 			return [cv_type]
@@ -10544,19 +9318,18 @@ func _get_energy_provided_raw(energy_card: card_object) -> Array:
 		return ["Colorless"]
 
 	# EX12 Reactive Booster (Gorebyss ex12-17 Poké-Body): each React Energy attached to any of your
-	# Huntail and Gorebyss provides 2 Energy of every type. Needs holder context; resolved here.
+	# Huntail and Gorebyss provides 2 Energy of every type.
 	if card_name == "React Energy":
 		var rb_holder = _find_energy_holder(energy_card)
 		if rb_holder != null and rb_holder.metadata.get("name","") in ["Huntail", "Gorebyss"]:
 			if powers_and_bodies.is_ex12_reactive_booster_active(rb_holder):
 				return ["Any", "Any"]
 
-	# OLD ISSUE 371: Rainbow Energy (ecard2 / ex printings) "provides EVERY type of Energy" — Darkness and Metal were
+	# Rainbow Energy (ecard2 / ex printings) "provides EVERY type of Energy" — Darkness and Metal were
 	# missing. (base5-17 Team Rocket's Rainbow counts as every type of BASIC Energy — the 6 base types.)
 	if card_name == "Rainbow Energy" and energy_card.uid.to_lower() != "base5-17":
 		return ["Fire", "Water", "Grass", "Lightning", "Psychic", "Fighting", "Darkness", "Metal"]
-	# OLD ISSUE 372: ecard2-146 Crystal Energy — 1 Energy of every type of BASIC Energy attached to its holder (Colorless if
-	# there are none). Never implemented.
+	# Never implemented.
 	if card_name == "Crystal Energy":
 		var ce_holder = _find_energy_holder(energy_card)
 		var ce_types: Array = []
@@ -10566,15 +9339,13 @@ func _get_energy_provided_raw(energy_card: card_object) -> Array:
 					var bt = x.metadata.get("name", "").replace(" Energy", "").strip_edges()
 					if bt != "" and bt not in ce_types: ce_types.append(bt)
 		return ce_types if not ce_types.is_empty() else ["Colorless"]
-	# OLD ISSUE 371: Multi Energy "provides Colorless Energy when attached to a Pokémon that already has Special Energy
-	# cards attached to it" — never applied.
 	if card_name == "Multi Energy":
 		var me_holder = _find_energy_holder(energy_card)
 		if me_holder != null and me_holder.attached_energies.any(func(x): return x != energy_card and "Special" in x.metadata.get("subtypes", [])):
 			return ["Colorless"]
 
 	# EX13 δ Rainbow Energy (ex13-98): provides Colorless normally, but every type of Energy (1 at a
-	# time) while attached to a Pokémon that has δ on its card. Needs holder context; resolved here.
+	# time) while attached to a Pokémon that has δ on its card.
 	if card_name == "δ Rainbow Energy":
 		var dr_holder = _find_energy_holder(energy_card)
 		if dr_holder != null and dr_holder.is_delta():
@@ -10587,7 +9358,6 @@ func _get_energy_provided_raw(energy_card: card_object) -> Array:
 		if provided.size() > 0:
 			return provided
 		# Fallback for truly unknown specials
-		print("Warning: Unknown special energy card: ", card_name)
 		return []
 	
 	return []
@@ -10600,13 +9370,12 @@ func check_attack_requirements(attack_dict: Dictionary, pokemon_card: card_objec
 
 													######## Actual attacking functions ##########
 													
-# Checks if the defender has invincibility active (e.g. Agility)
+# Checks if the defender has invincibility active (e.g.
 func check_defender_invincible(defender: card_object, is_opponent: bool = false) -> bool:
 	if not defender.is_invincible:
 		return false
 	var label_pos = Vector2(530, 300) if !is_opponent else Vector2(1030, 300)
 	show_floating_label("NO EFFECT", label_pos, Color.RED, true)
-	print("INVINCIBLE: Attack fully blocked on ", defender.metadata["name"])
 	return true
 
 # Checks if the defender has a no-damage shield active
@@ -10616,21 +9385,17 @@ func apply_defender_no_damage_shield(defender: card_object, damage: int, is_oppo
 	if defender.neo4_prevent_high_damage > 0 and damage >= defender.neo4_prevent_high_damage:
 		var pg_pos = Vector2(530, 300) if !is_opponent else Vector2(1030, 300)
 		show_floating_label("PULSE GUARD", pg_pos, Color.BLUE, true)
-		print("PULSE GUARD: prevented ", damage, " damage")
 		return 0
 	if not defender.has_no_damage:
 		return damage
 	var label_pos = Vector2(530, 300) if !is_opponent else Vector2(1030, 300)
 	show_floating_label("NO DAMAGE", label_pos, Color.BLUE, true)
-	print("NO DAMAGE: Defender shield active, damage set to 0")
 	return 0
 
 # Checks if a specific attack is disabled on this pokemon
 func is_attack_disabled(pokemon: card_object, attack_name: String) -> bool:
 	if pokemon.disabled_attacks.has(attack_name):
 		return true
-	# OLD ISSUE 316: several handlers store the key lowercased ("leek jab", "high-speed charge"), which never
-	# matched the printed name, so those attacks were never actually disabled.
 	var l := attack_name.to_lower()
 	for k in pokemon.disabled_attacks:
 		if str(k).to_lower() == l:
@@ -10638,10 +9403,6 @@ func is_attack_disabled(pokemon: card_object, attack_name: String) -> bool:
 	return false
 
 # Resolves variable damage from attack text BEFORE weakness/resistance is applied.
-# Handles: coin flip multipliers (×), does-nothing-on-tails, heads/tails bonus,
-# per-energy bonus, per-damage-counter bonus/minus, per-bench bonus,
-# half-HP damage, extra-energy-beyond-cost bonus, and condition-gated attacks.
-# Returns: {"damage": int, "messages": Array, "flip_result": String, "attack_failed": bool}
 func display_and_apply_attack_damage(attacker: card_object, defender: card_object, final_damage: int, modifiers: Array, is_opponent: bool, base_damage: int = -1) -> void:
 	# Check Haunter's Transparency power before applying damage
 	var transparency_blocked = await powers_and_bodies.check_transparency(defender)
@@ -10656,20 +9417,17 @@ func display_and_apply_attack_damage(attacker: card_object, defender: card_objec
 		if _should_bail(): return
 		return
 
-	# GYM1 Shadow Images (Rocket's Scyther): attacker flips a coin, tails = no damage. Lasts until damage gets through.
+	# GYM1 Shadow Images (Rocket's Scyther): attacker flips a coin, tails = no damage.
 	if defender.dodge_active and final_damage > 0:
 		await show_message(defender.metadata.get("name", "").to_upper() + "'S SHADOW IMAGES! FLIPPING...")
 		var dodge_coin = await flip_coin(false, is_opponent)
 		if not dodge_coin:
 			var dodge_pos = Vector2(530, 300) if is_opponent else Vector2(1030, 300)
 			show_floating_label("DODGED!", dodge_pos, Color.BLUE, true)
-			print("SHADOW IMAGES: ", defender.metadata.get("name", ""), " dodged the attack")
 			return
 		defender.dodge_active = false
 		update_status_icons(defender, !is_opponent)
 
-	# OLD ISSUE 319: Dodge (neo4-69 Hitmonchan) — during the opponent's next turn, Hitmonchan's owner flips
-	# whenever an attack would damage it; heads prevents that attack's damage.
 	if defender.has_effect("neo4_dodge") and final_damage > 0:
 		await show_message(defender.metadata.get("name", "").to_upper() + " TRIES TO DODGE! FLIPPING...")
 		var ndg = await flip_coin(false, !is_opponent)
@@ -10678,9 +9436,7 @@ func display_and_apply_attack_damage(attacker: card_object, defender: card_objec
 			show_floating_label("DODGED!", ndg_pos, Color.BLUE, true)
 			return
 
-	# AUDIT 2026-11-18 #31: Reflect Shield (neo4-109 Shining Mewtwo) - "flip a coin. If heads, prevent all damage done
-	# to Shining Mewtwo from that attack ... and do 20 damage to the attacking Pokémon". Resolved BEFORE the damage lands
-	# (it used to fire after, from the on-damage hook, so it never prevented anything).
+	# If heads, prevent all damage done to Shining Mewtwo from that attack ... and do 20 damage to the attacking Pokémon".
 	if defender.neo4_counter_flip_20 and final_damage > 0 and attacker != null:
 		defender.neo4_counter_flip_20 = false
 		await show_message(defender.metadata.get("name", "").to_upper() + "'S REFLECT SHIELD! FLIPPING...")
@@ -10705,7 +9461,6 @@ func display_and_apply_attack_damage(attacker: card_object, defender: card_objec
 			await show_message("TAILS! " + slime_name + " IS PROTECTED BY SLIME!")
 			if _should_bail(): return
 			return
-		print("SLIME: tails would block but got heads — damage proceeds")
 
 	# GYM2 Koga's Ninja Trick (gym2-115): now offered once when the attack is declared (run_attack_prechecks);
 	# this damage-step fallback only runs for damage that isn't from an attack in progress.
@@ -10715,7 +9470,7 @@ func display_and_apply_attack_damage(attacker: card_object, defender: card_objec
 		if bench_for_swap.size() > 0:
 			var swapped = await trainer_effects.gym2_koga_ninja_trick_offer_switch(defender, defender_owner_is_opp)
 			if swapped:
-				# Damage now lands on the NEW active (the swapped-in pokemon). Re-resolve final_damage briefly:
+				# Damage now lands on the NEW active (the swapped-in pokemon).
 				var new_defender = opponent_active_pokemon if defender_owner_is_opp else player_active_pokemon
 				if new_defender != null:
 					defender = new_defender
@@ -10727,12 +9482,10 @@ func display_and_apply_attack_damage(attacker: card_object, defender: card_objec
 	# GYM1 Deflector (Erika's Exeggcute): halve incoming damage, rounded down to the nearest 10
 	if defender.damage_halved_next_turn and final_damage > 0:
 		final_damage = int(final_damage / 2.0 / 10.0) * 10
-		print("DEFLECTOR: damage halved to ", final_damage)
 
 	# NEO1 Screech (neo1-31/69): +20 damage from next attack received
 	if defender.screech_damage_bonus > 0 and final_damage > 0:
 		final_damage += defender.screech_damage_bonus
-		print("SCREECH BONUS: +", defender.screech_damage_bonus, " damage, total ", final_damage)
 		defender.screech_damage_bonus = 0
 
 	# NEO1 Sprout Tower (neo1-97 Stadium): Colorless Pokemon attacks reduced by 30
@@ -10745,23 +9498,17 @@ func display_and_apply_attack_damage(attacker: card_object, defender: card_objec
 		final_damage = await powers_and_bodies.check_ex16_psychic_protector(defender, final_damage)
 
 	# GYM1 Charity (gym1-99): the attacker's owner may reduce their own outgoing damage to spare the defender.
-	# Player gets a YES/NO prompt only if the attack would KO; CPU never reduces.
 	if attacker != null and attacker.gym1_charity_attached and final_damage > 0:
 		final_damage = await trainer_effects.gym1_charity_choose_reduction(attacker, defender, final_damage, is_opponent)
-		print("CHARITY: damage resolved to ", final_damage)
 
-	# ISSUE #280: THE DAMAGE AND MULTIPLIER FIGURES ARE PLACED, NOT HARDCODED.
 	#
 	# Both were spawned at a fixed (530|1030, 300) - the pre-overhaul Active slots -
 	# so they landed on top of whatever the board draws there now. float_label_over
-	# reads the defender's real rect (#173), pushes the figure out to the side its
-	# HP counters are on and draws it at half size (FLOAT_DAMAGE_FONT), which is
-	# the whole of "in line with the HP counters instead of overlapping the card".
-	# `is_opponent` here is the ATTACKER's side, so the DEFENDER is the other one.
+	# reads the defender's real rect (#173), pushes the figure out to the side its HP
+	# counters are on and draws it at half size (FLOAT_DAMAGE_FONT), which is the
+	# whole of "in line with the HP counters instead of overlapping the card".
 	var defender_is_opponent: bool = not is_opponent
 	# The lunge and bump, before any number floats up.
-	# ISSUE #347: it also plays when the damage was cut to 0 (the attack still had printed damage), and
-	# it knows about Weakness / Resistance.
 	if final_damage > 0 or base_damage > 0:
 		var hit_weak: bool = modifiers.any(func(m): return "WEAKNESS" in str(m))
 		var hit_resist: bool = modifiers.any(func(m): return "RESISTANCE" in str(m))
@@ -10778,19 +9525,14 @@ func display_and_apply_attack_damage(attacker: card_object, defender: card_objec
 			
 		float_label_over(defender, modifier, color_to_pass, defender_is_opponent)
 		await get_tree().create_timer(GameState.match_time(0.5)).timeout
-	# Only show damage label if there is actual damage, or if the attack originally had damage
-	# but it was reduced to 0 by resistance/other modifiers (not shields)
 	var has_shield_modifier = "NO DAMAGE" in modifiers
 	var show_damage_label = final_damage > 0 or (base_damage > 0 and modifiers.size() > 0 and not has_shield_modifier)
 	if show_damage_label:
 		float_label_over(defender, "-" + str(final_damage) + "HP", Color.WHITE, defender_is_opponent)
 	defender.current_hp = max(0, defender.current_hp - final_damage)
-	# ISSUE #360: a Knock Out shows the moment the damage lands -- the card darkens and sways.
 	if defender.current_hp <= 0 and card_fx != null:
 		card_fx.start_ko(defender)
-	print(attacker.metadata["name"] + " dealt " + str(final_damage) + " damage to " + defender.metadata["name"] + "! HP remaining: " + str(defender.current_hp))
 	display_hp_circles_above_align(defender, !is_opponent)
-	# OLD ISSUE 298: Mirror Move mirrors what actually landed on it, after every modifier.
 	attack_effects.note_attack_damage(defender, final_damage)
 	
 	if final_damage > 0:
@@ -10806,9 +9548,8 @@ func display_and_apply_attack_damage(attacker: card_object, defender: card_objec
 	# The tutorial's Weakness / Resistance explanations, once the damage has landed.
 	await tutorial.on_attack_damage(attacker, defender, final_damage, modifiers, is_opponent)
 
-	# GYM1-120 Vermilion City Gym: queued self-damage from Lt. Surge tails — apply to attacker after damage resolves
-	if vermilion_lt_surge_self_damage_pending > 0 and attacker != null and attacker == vermilion_lt_surge_attacker:   # AUDIT 2026-11-18 #24
-		# ISSUE #85 / ISSUE #61: PlusPower +10 each, Defender -20 each on this queued self-damage.
+	# GYM1-120 Vermilion City Gym: queued self-damage from Lt.
+	if vermilion_lt_surge_self_damage_pending > 0 and attacker != null and attacker == vermilion_lt_surge_attacker:
 		var v_self_dmg = apply_self_damage_modifiers(attacker, vermilion_lt_surge_self_damage_pending)
 		vermilion_lt_surge_self_damage_pending = 0
 		if v_self_dmg > 0:
@@ -10816,7 +9557,6 @@ func display_and_apply_attack_damage(attacker: card_object, defender: card_objec
 			show_floating_label("VERMILION -" + str(v_self_dmg) + "HP", attacker_pos, Color.RED, true)
 			attacker.current_hp = max(0, attacker.current_hp - v_self_dmg)
 			display_hp_circles_above_align(attacker, is_opponent)
-			print("VERMILION GYM TAILS: ", attacker.metadata.get("name", ""), " took ", v_self_dmg, " self-damage")
 
 # Parses the attack text for card effects and applies them
 # pre_flip_result: if a coin was already flipped during damage resolution, pass "heads" or "tails" to skip re-flipping
@@ -10826,7 +9566,6 @@ func perform_attack(attack_index: int) -> void:
 	if _rec() != null and not opponents_turn_active:
 		_rec().decision("attack", {"attack_index": attack_index, "attack": get_attacks_for_card(player_active_pokemon)[attack_index].get("name", "") if player_active_pokemon != null and attack_index < get_attacks_for_card(player_active_pokemon).size() else ""})
 	if opponent_active_pokemon == null:
-		print("Error: No opponent active pokemon to attack")
 		return
 	
 	# Block player input immediately once attack is selected to prevent stray clicks
@@ -10840,18 +9579,17 @@ func perform_attack(attack_index: int) -> void:
 	if is_attack_disabled(player_active_pokemon, attack_name):
 		await show_message(attack_name.to_upper() + " IS DISABLED!")
 		hide_attack_buttons()
-		opponent_blocker.visible = false   # ISSUE #387: the turn goes on - don't leave input blocked
+		opponent_blocker.visible = false   # the turn goes on - don't leave input blocked
 		return
-	# OLD ISSUE 292: the attack's own "can't be used" condition (no opposing Bench, full Bench, target not
-	# Asleep, ...). Refused before it is declared, exactly like a disabled attack — the turn goes on.
+	# Refused before it is declared, exactly like a disabled attack — the turn goes on.
 	var unusable_reason: String = attack_effects.attack_unusable_reason(attack, player_active_pokemon)
 	if unusable_reason != "":
 		await show_message(unusable_reason.to_upper())
 		hide_attack_buttons()
-		opponent_blocker.visible = false   # ISSUE #387: the turn goes on - don't leave input blocked
+		opponent_blocker.visible = false   # the turn goes on - don't leave input blocked
 		return
 
-	# ISSUE #583: a Confused attacker flips FIRST - before "X USED Y" and the attack animation. Tails ends it there.
+	# Tails ends it there.
 	if await attack_effects.confusion_before_declare(player_active_pokemon, false):
 		if _should_bail(): return
 		player_attacked_this_turn = true
@@ -10863,14 +9601,14 @@ func perform_attack(attack_index: int) -> void:
 		return
 
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_attack_sound)
-	if card_fx != null: card_fx.attack_declared(player_active_pokemon)   # ISSUE #348
+	if card_fx != null: card_fx.attack_declared(player_active_pokemon)
 	cry_watch()   # MATCH CRIES: settle any board change first, so its cry can't cut the attack cry
 	SoundManagerScript.play_card_cry(player_active_pokemon, SoundManagerScript.ATTACK_CRY_PITCH)   # MATCH CRIES: the attacker calls out with "X USED Y"
 	await show_message((player_active_pokemon.metadata["name"] + " USED " + attack_name).to_upper())
-	await play_attack_intent(player_active_pokemon, opponent_active_pokemon, attack)   # ISSUE #348
+	await play_attack_intent(player_active_pokemon, opponent_active_pokemon, attack)
 
 	# EX14 Holon Circle (ex14-79 Stadium): prevent all effects, including damage, done by either player's
-	# Active Pokémon. The moment an Active uses an attack, that attack ends and Holon Circle is discarded.
+	# Active Pokémon.
 	if is_stadium_in_play("ex14-79"):
 		await show_message("HOLON CIRCLE! THE ATTACK HAD NO EFFECT!")
 		await trainer_effects.remove_current_stadium("Holon Circle")
@@ -10912,8 +9650,6 @@ func perform_attack(attack_index: int) -> void:
 		player_end_turn_checks()
 		return
 
-	# OLD ISSUE 291: Leer / Tail Wag / Intimidate / Suggestion / Smokescreen / Confusion / Blindness are
-	# resolved HERE for every attack, before any dispatched effect code can run.
 	attack_effects.begin_attack(attack, player_active_pokemon, opponent_active_pokemon, false)
 	if await attack_effects.run_attack_prechecks(player_active_pokemon, opponent_active_pokemon, false):
 		attack_effects.end_attack()
@@ -10923,12 +9659,11 @@ func perform_attack(attack_index: int) -> void:
 		await get_tree().create_timer(GameState.match_time(0.5)).timeout
 		player_end_turn_checks()
 		return
-	# OLD ISSUE 375: the prechecks can Knock Out the attacker (Confusion self-damage) — nothing left to attack with.
 	if _should_bail() or player_active_pokemon == null:
 		attack_effects.end_attack()
 		return
 
-	# GYM1-120 Vermilion City Gym pre-attack flip (player). Optional flip for Lt. Surge attacker.
+	# GYM1-120 Vermilion City Gym pre-attack flip (player).
 	await maybe_vermilion_lt_surge_flip(player_active_pokemon, false)
 
 	# GYM2 pre-processing: attack-dict modifications before dispatch
@@ -10937,7 +9672,7 @@ func perform_attack(attack_index: int) -> void:
 		if player_active_pokemon.ditto_giant_growth and attack_name.to_lower() == "pound":
 			attack = attack.duplicate()
 			attack["damage"] = "30"
-		# Lt. Surge's Rattata Focus Energy doubles Quick Attack's base damage
+		# Lt.
 		if player_active_pokemon.gym2_focus_energy_active and attack_name.to_lower() == "quick attack":
 			attack = attack.duplicate()
 			attack["damage"] = str(attack_effects.parse_attack_base_damage(attack) * 2) + "+"
@@ -10946,16 +9681,12 @@ func perform_attack(attack_index: int) -> void:
 
 
 	# Unified dispatch: handles GYM2 (name), GYM1, Base1-5 (text-pattern), and generic special attacks.
-	# Returns true if fully handled (including post-attack cleanup); false falls through to generic path.
-	# MATCH EFFECT: raw_damage_only — skip special dispatch so the attack falls through
-	# to the generic printed-damage path with no card-text effects.
 	if not match_effects.raw_damage_only(false):
 		if await attack_effects.dispatch_attack(attack, player_active_pokemon, opponent_active_pokemon, false):
 			return
 
-	# OLD ISSUE 291: the Tail Wag / Leer block and the Sand-attack / Smokescreen flip used to be checked
-	# HERE — after dispatch_attack, so only generic attacks ever honoured them. They are now part of
-	# attack_effects.run_attack_prechecks(), which every attack passes through above.
+	# They are now part of attack_effects.run_attack_prechecks(), which every attack passes through
+	# above.
 
 	# Swords Dance: If active, boost Slash base damage (base Scyther = 60, ex8 Ninjask = 80)
 	if player_active_pokemon.swords_dance_active and attack_name.to_lower() == "slash":
@@ -10967,8 +9698,7 @@ func perform_attack(attack_index: int) -> void:
 		await show_message("SWORDS DANCE BOOST! SLASH DOES " + str(sd_dmg) + " DAMAGE!")
 
 	# GYM1 Focus Energy (Rattata's Gnaw) / ECARD3 Focus Energy (Machoke's Mega Punch): if active,
-	# double the boosted attack's base damage. Both share the gym1-style focus_energy_active flag
-	# — only one of these two Pokemon lines can ever be Active at a time, so no collision.
+	# double the boosted attack's base damage.
 	if player_active_pokemon.focus_energy_active and attack_name.to_lower() in ["gnaw", "mega punch"]:
 		attack = attack.duplicate()
 		var doubled = attack_effects.parse_attack_base_damage(attack) * 2
@@ -11007,7 +9737,7 @@ func perform_attack(attack_index: int) -> void:
 		var _pae_effects_failed = attack_effects.parse_card_text_effects(attack.get("text", ""), player_active_pokemon.metadata.get("name", ""))
 		if _pae_effects_failed.size() > 0:
 			await attack_effects.apply_card_text_effects(_pae_effects_failed, player_active_pokemon, opponent_active_pokemon, false, flip_result)
-		# e.g. Erika's Exeggcute's Egg Bomb hurts itself on tails — that can knock it out.
+		# e.g.
 		await check_all_knockouts()
 		attack_effects.end_attack()
 		if _should_bail(): return
@@ -11023,10 +9753,6 @@ func perform_attack(attack_index: int) -> void:
 	var result = calculate_final_damage(resolved_base, attacking_types, opponent_active_pokemon, player_active_pokemon)
 	var final_damage = result["damage"]
 
-	# OLD ISSUE 294: Agility / Barrier / Play Dead protect ONLY the Defending Pokemon. This used to end the
-	# whole attack, so the attacker's own costs and side-effects were skipped too — Fire Blast kept its
-	# Fire Energy, Selfdestruct dealt no self/bench damage. Now just the damage is skipped; every effect
-	# aimed at the Defending Pokemon is filtered out by apply_card_text_effects' invincible check.
 	if check_defender_invincible(opponent_active_pokemon, true):
 		pass
 	else:
@@ -11052,18 +9778,12 @@ func perform_attack(attack_index: int) -> void:
 	await get_tree().create_timer(GameState.match_time(0.5)).timeout
 	player_end_turn_checks()
 	
-# Returns final damage and a list of modifiers applied, for display purposes
-# is_self_damage: set by callers that are resolving damage a Pokemon deals to ITSELF (confusion under
-# base-set rules runs the self-hit through Weakness/Resistance). Those callers finish with
-# apply_self_damage_modifiers(), so the PlusPower and Defender blocks below must be skipped here or the
-# same hit would be modified twice — with defending_pokemon == the attacker, Defender was silently
-# applied in both places (ISSUE #85 / ISSUE #93).
-# OLD ISSUE 294: ignore_weakness / ignore_resistance — for attacks printed "Don't apply Weakness and
-# Resistance for this attack" (Stare, Flitter, Dig Under, Coin Hurl, Flame Jet, Magic Darts, Sonicboom,
-# Mind Shock, Spiral Dive, Summon Storm, ...) and "Don't apply Resistance" (Hook Shot). Everything else
-# in here — PlusPower, Defender, Withdraw-style shields handled by the callers, Minimize, Harden,
-# Invisible Wall, Kabuto Armor, Shell Armor, Relaxing Scent — still applies, exactly as the cards say
-# ("Any other effects that would happen after applying Weakness and Resistance still happen").
+# Returns final damage and a list of modifiers applied, for display purposes is_self_damage: set by
+# callers that are resolving damage a Pokemon deals to ITSELF (confusion under base-set rules runs the
+# self-hit through Weakness/Resistance). ignore_weakness / ignore_resistance — for
+# attacks printed "Don't apply Weakness and Resistance for this attack" (Stare, Flitter, Dig Under, Coin
+# Hurl, Flame Jet, Magic Darts, Sonicboom, Mind Shock, Spiral Dive, Summon Storm, ...) and "Don't apply
+# Resistance" (Hook Shot).
 func calculate_final_damage(base_damage: int, attacking_types: Array, defending_pokemon: card_object, attacker_pokemon: card_object = null, is_self_damage: bool = false, ignore_weakness: bool = false, ignore_resistance: bool = false) -> Dictionary:
 	var damage = base_damage
 	var modifiers_applied = []
@@ -11071,18 +9791,13 @@ func calculate_final_damage(base_damage: int, attacking_types: Array, defending_
 	if defending_pokemon == null:
 		return {"damage": damage, "modifiers": modifiers_applied}
 
-	# ISSUE #74 FIX: an attack with no damage number at all (Snivel, Sing, Tail Wag, Whirlwind…) does
-	# no damage, so Weakness and Resistance never apply to it — and their labels ("WEAKNESS ×2",
-	# "RESISTANCE -30") must not pop up over the defender. This matches the TCG rule that
-	# Weakness/Resistance are only applied when the attack actually does damage to the Defending
-	# Pokemon. Every damage modifier further down this function is already gated on damage > 0, so
-	# returning here changes nothing except suppressing the misleading labels.
+	# an attack with no damage number at all (Snivel, Sing, Tail Wag, Whirlwind…) does no damage, so
+	# Weakness and Resistance never apply to it — and their labels ("WEAKNESS ×2", "RESISTANCE -30")
+	# must not pop up over the defender.
 	if base_damage <= 0:
 		return {"damage": 0, "modifiers": modifiers_applied}
 
-	# OLD ISSUE 317: Charm (neo4-56) — the Defending Pokémon's attacks do N less damage (before W/R) during its
-	# owner's next turn. Growl / Negative Ion — damage from the Pokémon that was Defending is reduced
-	# before W/R.
+	# Growl / Negative Ion — damage from the Pokémon that was Defending is reduced before W/R.
 	if attacker_pokemon != null and not is_self_damage:
 		if attacker_pokemon.has_effect("neo_charm"):
 			var ch := int(attacker_pokemon.get_effect_data("neo_charm"))
@@ -11093,28 +9808,20 @@ func calculate_final_damage(base_damage: int, attacking_types: Array, defending_
 			if typeof(gd) == TYPE_DICTIONARY and int(gd.get("source", -1)) == attacker_pokemon.get_instance_id():
 				damage = max(0, damage - int(gd.get("amount", 10)))
 				modifiers_applied.append("REDUCED -" + str(int(gd.get("amount", 10))))
-		# OLD ISSUE 350: every "(before applying Weakness and Resistance)" Body (Intimidating Fang, Hunch, Lazy Aura, Battle
-		# Aura, Vigorous Aura ...).
 		damage = powers_and_bodies.run_pre_wr_hooks(damage, attacker_pokemon, defending_pokemon, modifiers_applied)
-		# ISSUE #431: NP Frenzy (np-37/38/39 Kyogre / Groudon / Rayquaza ex) is printed "(before applying
-		# Weakness and Resistance)" but was added after them, so Weakness never doubled the +40.
 		if damage > 0 and attacker_pokemon != null and defending_pokemon == (player_active_pokemon if attacker_pokemon.is_owner_opp(self) else opponent_active_pokemon):
 			var np_frenzy = powers_and_bodies.get_np_frenzy_bonus(attacker_pokemon, attacker_pokemon.is_owner_opp(self))
 			if np_frenzy > 0:
 				damage += np_frenzy
 				modifiers_applied.append("FRENZY +" + str(np_frenzy))
-				print("ISSUE #431 FIX ACTIVE: Frenzy +", np_frenzy, " before Weakness / Resistance")
-		# OLD ISSUE 362: special Energy printed "before applying Weakness and Resistance" (ex Darkness, R, Double Rainbow).
 		var sem_pre: int = special_energy_effects.r4_energy_damage_mod(attacker_pokemon, defending_pokemon, true)
 		if sem_pre != 0 and damage > 0:
 			damage = max(0, damage + sem_pre)
 			modifiers_applied.append(("ENERGY +" if sem_pre > 0 else "ENERGY ") + str(sem_pre))
-		# OLD ISSUE 345: Power Pinchers (Crawdaunt ex3-3) — +10 before W/R (it was added after them).
 		var ppb: int = powers_and_bodies.ex3_power_pinchers_bonus(attacker_pokemon)
 		if ppb > 0:
 			damage += ppb
 			modifiers_applied.append("POWER PINCHERS +" + str(ppb))
-		# OLD ISSUE 342: Delta Reduction (ex13-4 Deoxys δ) — damage done TO it is reduced before W/R.
 		if defending_pokemon.has_effect("r4_pre_wr_reduction"):
 			var pr := int(defending_pokemon.get_effect_data("r4_pre_wr_reduction"))
 			damage = max(0, damage - pr)
@@ -11141,7 +9848,7 @@ func calculate_final_damage(base_damage: int, attacking_types: Array, defending_
 			skip_weakness = true
 			modifiers_applied.append("CINNABAR GYM (NO WEAKNESS)")
 	# EX5 Ancient Tomb (ex5-87 Stadium): don't apply Weakness for all Pokemon in play (excluding
-	# Pokemon-ex and Pokemon that has an owner in its name, e.g. "Brock's", "Rocket's").
+	# Pokemon-ex and Pokemon that has an owner in its name, e.g.
 	if not skip_weakness and is_stadium_in_play(StadiumIds.ANCIENT_TOMB):
 		var def_name_tomb = defending_pokemon.metadata.get("name", "")
 		if not is_ex_pokemon(defending_pokemon) and "'s" not in def_name_tomb:
@@ -11192,7 +9899,7 @@ func calculate_final_damage(base_damage: int, attacking_types: Array, defending_
 	if not skip_resistance and powers_and_bodies.is_ex1_withering_dust_in_play():
 		skip_resistance = true
 		modifiers_applied.append("WITHERING DUST (NO RESISTANCE)")
-	# OLD ISSUE 371: neo4-101 Magnifier — "If the Pokémon Magnifier is attached to attacks, don't apply Resistance" (it was
+	# neo4-101 Magnifier — "If the Pokémon Magnifier is attached to attacks, don't apply Resistance" (it was
 	# attach-only, with no effect).
 	if not skip_resistance and attacker_pokemon != null and attacker_pokemon.attached_cards.any(func(ac): return ac.uid.to_lower() == "neo4-101"):
 		skip_resistance = true
@@ -11223,10 +9930,6 @@ func calculate_final_damage(base_damage: int, attacking_types: Array, defending_
 			skip_resistance = match_effects.ignore_resistance_global()
 	if not skip_resistance:
 		var resistances = defending_pokemon.metadata.get("resistances", [])
-		# GYM2-109 Resistance Gym — each pokemon's Resistance is reduced by 20 (e.g. -30 -> -10, -20 -> 0)
-		# ECARD2 Enervating Pollen (Gloom): while any Gloom is in play, each Active Pokemon's
-		# Resistance only reduces damage by 10 (same math as Resistance Gym — defending_pokemon
-		# here is always an Active, since bench damage bypasses this weakness/resistance path)
 		var resistance_reduction = 20 if (is_stadium_in_play(StadiumIds.RESISTANCE_GYM) or powers_and_bodies.is_enervating_pollen_active()) else 0
 		for resistance in resistances:
 			var resistance_type = resistance["type"]
@@ -11234,11 +9937,10 @@ func calculate_final_damage(base_damage: int, attacking_types: Array, defending_
 				resistance_type = defending_pokemon.temporary_resistance
 			if resistance_type in attacking_types:
 				var value = int(resistance["value"])
-				# OLD ISSUE 363: Enervating Pollen — Resistance "only reduces damage by 10" (a -20 Resistance went to 0).
 				if powers_and_bodies.is_enervating_pollen_active() and value < 0:
 					value = max(value, -10)
 				elif resistance_reduction > 0:
-					# Resistance values are negative (e.g. -30). Reducing means adding +20 capped at 0.
+					# Resistance values are negative (e.g. -30).
 					value = min(0, value + resistance_reduction)
 				if value < 0:
 					damage = max(0, damage + value)
@@ -11257,14 +9959,11 @@ func calculate_final_damage(base_damage: int, attacking_types: Array, defending_
 			modifiers_applied.append("NO DAMAGE")
 			damage = 0
 	
-	# Mr. Mime Invisible Wall: if damage >= 30 after W/R, prevent it entirely
-	# This is a passive Pokemon Power check (not a stored property)
+	# Mr.
 	if damage >= 30:
 		var defender_abilities = defending_pokemon.metadata.get("abilities", [])
 		for ability in defender_abilities:
 			if ability.get("name", "") == "Invisible Wall":
-				# OLD ISSUE 304: Poison does NOT switch Invisible Wall off (only Asleep/Confused/Paralyzed do);
-				# Toxic Gas / Goop Gas / power shutdowns do — all covered by the shared gate.
 				if not powers_and_bodies.is_power_blocked_by_status(defending_pokemon):
 					modifiers_applied.append("INVISIBLE WALL")
 					damage = 0
@@ -11284,7 +9983,6 @@ func calculate_final_damage(base_damage: int, attacking_types: Array, defending_
 		if frenzy_bonus > 0:
 			damage += frenzy_bonus
 			modifiers_applied.append("FRENZY +" + str(frenzy_bonus))
-	# NP Frenzy (Kyogre/Groudon/Rayquaza ex) moved into the pre-W/R pass above (ISSUE #431).
 	
 	# Apply PlusPower bonus (+10 per PlusPower attached to the attacker)
 	# PlusPower is applied AFTER weakness/resistance per original TCG rules
@@ -11293,8 +9991,6 @@ func calculate_final_damage(base_damage: int, attacking_types: Array, defending_
 		damage += pp_bonus
 		modifiers_applied.append("PLUSPOWER +" + str(pp_bonus))
 
-	# Registered damage-modifier hooks (passive bodies, attached tools — see Powers_And_Bodies_Effects)
-	# OLD ISSUE 362: special Energy applied after W/R (neo/ecard Darkness Energy, Metal Energy).
 	if damage > 0 and not is_self_damage and attacker_pokemon != null:
 		var sem_post: int = special_energy_effects.r4_energy_damage_mod(attacker_pokemon, defending_pokemon, false)
 		if sem_post != 0:
@@ -11316,9 +10012,7 @@ func calculate_final_damage(base_damage: int, attacking_types: Array, defending_
 			else:
 				player_misty_boost_active = false
 
-	# GYM1-120 Vermilion City Gym — one-shot bonus damage from Lt. Surge attacker coin flip (set by pre-attack hook)
-	# AUDIT 2026-11-18 #24: only the Vermilion attacker's attack on its Defending Pokémon, while that attack is in
-	# progress (it used to leak to the next damage calc by anyone, CPU estimates included). Cleared by vermilion_settle().
+	# GYM1-120 Vermilion City Gym — one-shot bonus damage from Lt.
 	if damage > 0 and vermilion_lt_surge_bonus_damage > 0 and attacker_pokemon != null and attacker_pokemon == vermilion_lt_surge_attacker \
 			and attack_effects.is_attack_in_progress() and defending_pokemon == attack_effects.current_defender:
 		damage += vermilion_lt_surge_bonus_damage
@@ -11356,8 +10050,7 @@ func calculate_final_damage(base_damage: int, attacking_types: Array, defending_
 		if damage < pre_scent:
 			modifiers_applied.append("RELAXING SCENT (halved)")
 
-	# MATCH EFFECTS: flat damage rules. Bonuses only apply to real attacks (attacker known,
-	# not hitting itself) so CPU planning calls and self/recoil damage are unaffected.
+	# MATCH EFFECTS: flat damage rules.
 	if damage > 0 and attacker_pokemon != null and defending_pokemon != attacker_pokemon:
 		var rule_bonus = match_effects.attack_damage_bonus(attacker_pokemon, match_effects.is_card_on_opponent_side(attacker_pokemon))
 		if rule_bonus > 0:
@@ -11385,11 +10078,8 @@ func calculate_final_damage(base_damage: int, attacking_types: Array, defending_
 
 	return {"damage": damage, "modifiers": modifiers_applied}
 
-# ISSUE #61: Defender prevents ALL damage to the Pokemon it is attached to — direct attacks,
-# attack effects (bench damage, snipes), confusion self-damage and self-damaging attacks alike —
-# reducing each hit by 20 per Defender attached. It does NOT prevent poison damage or the damage
-# from attaching a Rainbow/special energy (those callers simply don't route through here).
-# Returns the total reduction (capped at `damage`) for a Pokemon carrying one or more Defenders.
+# It does NOT prevent poison damage or the damage from attaching a Rainbow/special energy (those
+# callers simply don't route through here).
 func get_defender_reduction(pokemon: card_object, damage: int) -> int:
 	if pokemon == null or damage <= 0:
 		return 0
@@ -11397,18 +10087,9 @@ func get_defender_reduction(pokemon: card_object, damage: int) -> int:
 		return 0
 	return min(damage, 20 * pokemon.defender_count)
 
-# ISSUE #85: PlusPower now behaves as the mirror image of Defender — where Defender reduces EVERY hit
-# a Pokemon takes (including damage it does to itself), PlusPower raises every amount of damage the
-# Pokemon it is attached to deals, self-damage included: +10 per PlusPower attached.
 #
-# THE ONE PLACE self-damage modifiers are applied. Every self-damage path (confusion coin-flip,
-# generic "does N damage to itself" attack text, gym2_self_damage — the shared helper behind dozens of
-# recoil attacks — raw recoil loops, and the confused-retreat penalty) routes through here so
-# PlusPower and Defender can never drift apart or be applied twice on the same hit.
-# Order matches the attack path: bonuses first, then Defender reduction, floored at 0.
-## ISSUE #395: the floating "PLUSPOWER +10" / "DEFENDER -20" labels for a hit a Pokemon does to ITSELF,
-## shown over that Pokemon exactly like the attack path shows them over a Defender (white, one every
-## 0.5s). Call with the RAW self-damage, BEFORE apply_self_damage_modifiers.
+# THE ONE PLACE self-damage modifiers are applied.
+## Call with the RAW self-damage, BEFORE apply_self_damage_modifiers.
 func show_self_damage_modifiers(pokemon: card_object, damage: int, is_opponent: bool) -> void:
 	if pokemon == null or damage <= 0:
 		return
@@ -11441,10 +10122,6 @@ func apply_self_damage_modifiers(pokemon: card_object, damage: int) -> int:
 ############################################################# Knockout functions ##################################################################
 													
 # Checks a single Pokemon's HP and if zero or below, animates KO and discards it
-## AUTOTEST 2026-11-22: Pokemon whose Knock Out is being handled right now (instance id -> true). A pre-KO power that
-## runs check_all_knockouts itself (Gengar ex12-5 Shadow Curse) used to find the dying Pokemon still in play at 0 HP
-## and Knock it Out AGAIN inside its own Knock Out - Shadow Curse then fired again, ~11 times in a row, until every
-## Pokemon on the other side was gone. A nested call for the same Pokemon now leaves it to the outer one.
 var _ko_in_progress: Dictionary = {}
 
 func check_and_handle_knockout(pokemon: card_object, is_opponent: bool) -> bool:
@@ -11452,7 +10129,6 @@ func check_and_handle_knockout(pokemon: card_object, is_opponent: bool) -> bool:
 		return false
 	var id: int = pokemon.get_instance_id()
 	if _ko_in_progress.has(id):
-		print("AUTOTEST 2026-11-22 FIX ACTIVE: %s is already being Knocked Out - nested Knock Out skipped" % pokemon.metadata.get("name", ""))
 		return false
 	_ko_in_progress[id] = true
 	var out: bool = await _handle_knockout(pokemon, is_opponent)
@@ -11476,9 +10152,7 @@ func _handle_knockout(pokemon: card_object, is_opponent: bool) -> bool:
 		if _should_bail(): return false
 		return false
 
-	# OLD ISSUE 319: Armor Up (neo4-35 Dark Forretress) — "if it would be Knocked Out by damage from an attack,
-	# flip a coin. If heads, it is not Knocked Out and its remaining HP become 10" (until the end of its
-	# owner's next turn).
+	# If heads, it is not Knocked Out and its remaining HP become 10" (until the end of its owner's next turn).
 	if pokemon.has_effect("neo4_armor_up") and attack_effects.is_attack_in_progress() \
 			and pokemon.is_owner_opp(self) != attack_effects.current_attacker_is_opponent:
 		await show_message("ARMOR UP! FLIPPING FOR " + pokemon.metadata.get("name","").to_upper() + "...")
@@ -11518,7 +10192,7 @@ func _handle_knockout(pokemon: card_object, is_opponent: bool) -> bool:
 	cry_watch()   # MATCH CRIES: settle any board change first, so its cry can't cut the Knock Out cry
 	SoundManagerScript.play_card_cry(pokemon, SoundManagerScript.KO_CRY_PITCH, false, true)   # MATCH CRIES: low, slow cry (a transformed Ditto cries as Ditto)
 	await show_message(ko_name.to_upper() + " WAS KNOCKED OUT!")
-	if card_fx != null: card_fx.end_ko(pokemon)   # ISSUE #360: lightens again as it goes to the discard
+	if card_fx != null: card_fx.end_ko(pokemon)
 
 	# Pre-KO event hooks (Final Beam and any future on-KO powers registered in Powers)
 	var ko_attacker = player_active_pokemon if is_opponent else opponent_active_pokemon
@@ -11559,20 +10233,15 @@ func _handle_knockout(pokemon: card_object, is_opponent: bool) -> bool:
 		cpu_ai.invalidate_cpu_evaluation()
 		return true
 	
-	# ISSUE #286: THE KNOCKOUT IS FOUR BEATS, IN THIS ORDER.
 	#
 	#   1. every attached Energy disappears from the stack and flies to the discard,
-	#      one at a time, each from its OWN card (ISSUE #281);
 	#   2. only once the last one has LANDED does the Pokemon itself go;
 	#   3. the Active slot is hidden, so the card is gone from the board before the
 	#      ghost leaves rather than sitting under it;
 	#   4. the ghost flies from the card's EXACT rect and tweens down to the discard
 	#      pile's size on the way.
 	#
-	# Beat 4 is what was actually broken. The flight was sized from card_scales[10]
-	# - a size the board has not drawn since the overhaul - so a 265x367 Active
-	# "left" as a small card that appeared from nowhere. The rect is measured off
-	# the real node now, before anything hides it.
+	# Beat 4 is what was actually broken.
 	var pokemon_texture = get_card_texture(pokemon)
 	var ko_rect := _card_rect_now(pokemon)
 	if ko_rect.is_empty():
@@ -11586,17 +10255,15 @@ func _handle_knockout(pokemon: card_object, is_opponent: bool) -> bool:
 	if pokemon.attached_energies.size() > 0:
 		await animate_energies_to_discard(pokemon.attached_energies.duplicate(), pokemon, is_opponent)
 		display_active_pokemon_energies(is_opponent)
-	# AUDIT 2026-11-17: its Tools / attached Trainers and the cards under it fly to the discard pile too (they used
-	# to appear there with no movement). The arrays are emptied by send_card_to_discard below.
+	# The arrays are emptied by send_card_to_discard below.
 	for under in pokemon.attached_cards + pokemon.attached_pre_evolutions:
 		if under is card_object and under != pokemon:
 			await card_ops.fly_card(under, "attached", "discard", is_opponent, -1, card_ops.capture_rect(pokemon, "play", is_opponent))
 			if _should_bail(): return false
 
-	# ISSUE #394: Buzzap - Electrode is knocked out (the Prize is taken) but the CARD stays where it is:
-	# everything attached goes to the discard pile, the card itself does not. The power then turns it
-	# into Energy (Powers_And_Bodies.buzzap_knock_out_and_attach). send_card_to_discard does the clean-up
-	# (tools, pre-evolutions, effects), then the card is taken back out of the pile.
+	# The power then turns it into Energy (Powers_And_Bodies.buzzap_knock_out_and_attach).
+	# send_card_to_discard does the clean-up (tools, pre-evolutions, effects), then the card is taken back
+	# out of the pile.
 	if pokemon.has_meta("buzzap_type"):
 		var where: String = pokemon.current_location
 		send_card_to_discard(pokemon, is_opponent)
@@ -11609,10 +10276,7 @@ func _handle_knockout(pokemon: card_object, is_opponent: bool) -> bool:
 		cpu_ai.invalidate_cpu_evaluation()
 		return true
 	
-	# Beat 3. ISSUE #90: when it is the ACTIVE being knocked out, hide its slot
-	# (card + HP squares + status + action rows) before the card flies to the
-	# discard, so nothing is left describing a Pokemon that has gone. They come back
-	# with the replacement via display_hp_circles_above_align.
+	# Beat 3.
 	if pokemon == active:
 		set_active_slot_visible(is_opponent, false)
 	else:
@@ -11645,7 +10309,7 @@ func _handle_knockout(pokemon: card_object, is_opponent: bool) -> bool:
 	# Now do the actual array manipulation
 	send_card_to_discard(pokemon, is_opponent)
 
-	# EX15 Holon Veil: a KO (e.g. Ampharos δ leaving play) may collapse the board-wide δ grant.
+	# EX15 Holon Veil: a KO (e.g.
 	powers_and_bodies.refresh_holon_veil()
 
 	# Fix 2: Invalidate CPU evaluation cache after board state change
@@ -11662,31 +10326,24 @@ func _handle_knockout(pokemon: card_object, is_opponent: bool) -> bool:
 			opposing_active.current_hp = 0
 			# Update HP circles to show all red
 			display_hp_circles_above_align(opposing_active, !is_opponent)
-			print("DESTINY BOND: ", opposing_active.metadata["name"], " knocked out by destiny bond")
 	
 	return true
 
 # Scans all Pokemon on the field for both players, handles each KO, and returns a summary of what was knocked out
-## ISSUE #429: Special Energy that may only stay on certain Pokémon is discarded the moment the
-## holder stops qualifying - Double Rainbow Energy: "If the Pokémon this card is attached to is no
-## longer an Evolved Pokémon, discard this card." The check already ran after EVOLVING (ISSUE #341);
-## devolving (Devolution Spray / Beam / Wave, Hyper Devolution Spray, ex2/ex5 devolves) never re-ran
-## it. Swept after every attack (check_all_knockouts) and every Trainer, both sides.
+## Swept after every attack (check_all_knockouts) and every Trainer, both sides.
 func sweep_illegal_special_energy() -> void:
 	for side in [false, true]:
 		for p in card_ops.get_all_pokemon_in_play(side):
 			for dropped_name in special_energy_effects.discard_now_illegal(p, side):
-				print("ISSUE #429 FIX ACTIVE: discarded ", dropped_name, " from ", p.metadata.get("name", ""))
 				display_pokemon(side)
 				display_active_pokemon_energies(side)
 
 
 func check_all_knockouts() -> Dictionary:
 	var results = {"player_kos": 0, "opponent_kos": 0}
-	sweep_illegal_special_energy()   # ISSUE #429
-	await powers_and_bodies.sweep_scram()   # AUDIT 2026-11-18 #127
+	sweep_illegal_special_energy()
+	await powers_and_bodies.sweep_scram()
 	if _should_bail(): return results
-	# OLD ISSUE 309: a face-down Secret Plan card is flipped before it could be Knocked Out / once it's Active
 	await card_ops.reveal_pending_secret_plans()
 	if _should_bail(): return results
 	# Track KOs that should award prizes separately from bench token KOs
@@ -11702,7 +10359,6 @@ func check_all_knockouts() -> Dictionary:
 	if opponent_active_pokemon != null:
 		opponent_to_check.append(opponent_active_pokemon)
 	opponent_to_check.append_array(opponent_bench.duplicate())
-	# ISSUE #360: every Pokémon about to be Knocked Out (bench damage, Poison, Curse...) darkens too.
 	if card_fx != null:
 		for ko_mon in player_to_check + opponent_to_check:
 			if ko_mon.current_hp <= 0:
@@ -11727,10 +10383,10 @@ func check_all_knockouts() -> Dictionary:
 				player_prize_kos += prizes_for_this_ko
 			
 	# MATCH EFFECT: double_prizes — multiply prize-awarding KOs (after the no_prize_on_ko
-	# filter, so bench tokens still award nothing). Existing size() guards handle overflow.
+	# filter, so bench tokens still award nothing).
 	for i in range(opponent_prize_kos * match_effects.prizes_per_ko(false)):
 		if player_prize_cards.size() > 0:
-			var prize_restore_blocker: bool = opponent_blocker.visible   # ISSUE #394: restore, don't force on
+			var prize_restore_blocker: bool = opponent_blocker.visible   # restore, don't force on
 			opponent_blocker.visible = false
 			await player_pick_prize_card()
 			await prize_card_taken
@@ -11741,16 +10397,14 @@ func check_all_knockouts() -> Dictionary:
 		if opponent_prize_cards.size() > 0:
 			await cpu_ai.opponent_take_prize_card()
 	
-	# ISSUE #62: if BOTH players took their last prize card from this same KO exchange, it's a draw —
-	# and by house rules a draw is a loss for the player. Checked before the single-side prize checks.
+	# Checked before the single-side prize checks.
 	if player_prize_cards.size() == 0 and opponent_prize_cards.size() == 0 and (player_prize_kos > 0 or opponent_prize_kos > 0):
 		game_end_logic(true, true)
 		return results
 
-	# ISSUE #48 FIX: check the last-prize win condition BEFORE promoting a new Active. If the KO that
-	# just happened took the final prize card the game is already over, so there's no point switching
-	# in a new Active Pokémon (and showing "X set Y as their active") only to immediately declare the
-	# winner. Win-by-last-prize is resolved here and returns straight away.
+	# If the KO that just happened took the final prize card the game is already over, so there's no
+	# point switching in a new Active Pokémon (and showing "X set Y as their active") only to
+	# immediately declare the winner.
 	if player_prize_cards.size() == 0 and opponent_prize_kos > 0:
 		await show_message("YOU TOOK YOUR LAST PRIZE CARD!")
 		game_end_logic(false)  # false = opponent loses
@@ -11760,9 +10414,8 @@ func check_all_knockouts() -> Dictionary:
 		game_end_logic(true)  # true = player loses
 		return results
 
-	# ISSUE #62: if both Active Pokémon were KO'd this exchange and NEITHER side can promote a new
-	# Active (both benches empty), it's a draw — a loss for the player under house rules. Checked
-	# before promotion so it isn't mis-resolved as a one-sided loss by handle_post_knockout.
+	# Checked before promotion so it isn't mis-resolved as a one-sided loss by
+	# handle_post_knockout.
 	if player_active_pokemon == null and opponent_active_pokemon == null and player_bench.size() == 0 and opponent_bench.size() == 0:
 		game_end_logic(true, true)
 		return results
@@ -11787,8 +10440,7 @@ func check_all_knockouts() -> Dictionary:
 		game_end_logic(true)  # true = player loses
 		return results
 
-	# OLD ISSUE 305: an Active that left play WITHOUT a Knock Out (Scram, Cowardice, Fade Out...) still has to
-	# be replaced — or, with an empty Bench, its owner loses. Nothing above handles that case.
+	# Nothing above handles that case.
 	if opponent_active_pokemon == null and results["opponent_kos"] == 0:
 		await handle_post_knockout(true)
 		if _should_bail():
@@ -11796,12 +10448,12 @@ func check_all_knockouts() -> Dictionary:
 	if player_active_pokemon == null and results["player_kos"] == 0:
 		await handle_post_knockout(false)
 
-	if card_fx != null: card_fx.end_all_ko()   # ISSUE #360: a survivor (Focus Band, Endure...) goes back to normal
+	if card_fx != null: card_fx.end_all_ko()
 	return results
 
 # After KOs are processed, animates a bench Pokemon moving to the active spot or ends the game
 func handle_post_knockout(is_opponent: bool) -> void:
-	await settle_after_draw()   # ISSUE #346: the Prize card just taken registers before "choose a new Active"
+	await settle_after_draw()
 	var active = opponent_active_pokemon if is_opponent else player_active_pokemon
 	var bench = opponent_bench if is_opponent else player_bench
 	var active_container = opponent_active_container if is_opponent else player_active_container
@@ -11823,21 +10475,14 @@ func handle_post_knockout(is_opponent: bool) -> void:
 		if new_active == null:
 			new_active = bench[0]
 
-		# ISSUE #277: the slot the card is LEAVING, measured before the bench redraws.
 		var repl_from := _card_rect_now(new_active)
 		bench.erase(new_active)
 		display_pokemon(true)
 		var new_texture = get_card_texture(new_active)
 
-		# ISSUE #277: THE CARD GREW TO A SIZE THE BOARD NO LONGER DRAWS.
 		#
 		# This flight ended at card_scales[3.5] - 405x557, the PRE-OVERHAUL Active
-		# size - while the Active slot is ACTIVE_CARD (265x367). So the replacement
-		# ballooned to half again the right size in mid-air and then snapped down
-		# the moment display_pokemon redrew it, which is the report exactly. It
-		# started from card_scales[9] rather than BENCH_CARD for the same reason,
-		# and aimed at the CONTAINER's centre instead of the slot.
-		# The same trap #236/#241/#242 fixed everywhere else; this call was missed.
+		# size - while the Active slot is ACTIVE_CARD (265x367).
 		await animate_card_a_to_b(bench_container, active_container, 0.3, new_texture,
 			repl_from.get("size", BENCH_CARD), ACTIVE_CARD,
 			active_container.global_position, false,
@@ -11846,8 +10491,6 @@ func handle_post_knockout(is_opponent: bool) -> void:
 		new_active.current_location = "active"
 		opponent_active_pokemon = new_active
 		display_pokemon(true)
-		# ISSUE #90: the slot was hidden for the knockout animation — reveal it now the replacement has
-		# landed, so the new card AND its HP squares appear together.
 		set_active_slot_visible(true, true)
 		display_active_pokemon_energies(true)
 		display_active_pokemon_energies(false)
@@ -11868,9 +10511,9 @@ func handle_post_knockout(is_opponent: bool) -> void:
 		hint_label.text = "Choose a bench Pokemon to set as your new active"
 		action_button.text = "Select Pokémon"
 		action_button.disabled = true
-		# ISSUE #394: put the blocker back as it WAS. It was forced on, which is right during the
-		# opponent's attack but froze the player's own turn when their Active was knocked out by
-		# their own power (Buzzap) - nothing on the board clickable until the turn changed.
+		# It was forced on, which is right during the opponent's attack but froze the player's own
+		# turn when their Active was knocked out by their own power (Buzzap) - nothing on the
+		# board clickable until the turn changed.
 		var ko_restore_blocker: bool = opponent_blocker.visible
 		opponent_blocker.visible = false
 		action_button.theme = theme_disabled
@@ -11911,7 +10554,6 @@ func apply_status_effect(effect: Dictionary, attacker: card_object, defender: ca
 
 	# Bench tokens cannot be affected by status conditions
 	if target_pokemon.is_bench_token:
-		print("STATUS BLOCKED: ", target_pokemon.metadata.get("name", ""), " is a bench token - immune to status")
 		return
 
 	# MATCH EFFECT: no_status_effects — special conditions cannot be applied
@@ -11919,29 +10561,19 @@ func apply_status_effect(effect: Dictionary, attacker: card_object, defender: ca
 		await show_message("SPECIAL MATCH RULE: STATUS EFFECTS CANNOT BE APPLIED!")
 		return
 
-	# Snorlax Thick Skinned: can't become Asleep, Confused, Paralyzed, or Poisoned
-	# Blocked by Muk's Toxic Gas (it's a Pokemon Power)
-	# OLD ISSUE 299: Agility / Barrier / Play Dead — "prevent all effects of attacks" covers Special
-	# Conditions too, and several dispatched attacks call this directly without checking it.
 	if effect.get("target", "") == "defender" and target_pokemon.is_invincible:
 		return
-	# OLD ISSUE 299: Transparency (Haunter) — the once-per-attack flip also shields it from the attack's effects.
 	if effect.get("target", "") == "defender" and attack_effects.is_attack_in_progress():
 		if await powers_and_bodies.check_transparency(target_pokemon):
 			return
 	var target_abilities = target_pokemon.metadata.get("abilities", [])
 	for _ab in target_abilities:
 		if _ab.get("name", "") == "Thick Skinned":
-			# OLD ISSUE 304: Toxic Gas, Goop Gas, Dark Wave and Stare all switch Thick Skinned off.
 			if target_pokemon.special_condition not in ["Asleep", "Confused", "Paralyzed"] and not powers_and_bodies.is_power_blocked(target_pokemon, true):
 				await show_message(target_pokemon.metadata.get("name", "").to_upper() + "'S THICK SKINNED PREVENTS STATUS!")
-				print("STATUS BLOCKED: Thick Skinned prevents status on ", target_pokemon.metadata.get("name", ""))
 				return
 
 	var status = effect["status"]
-	# OLD ISSUE 317: applied through card_ops.apply_status — the one gate that knows every immunity (Immunity,
-	# Poison Resistance, Thick Skin, Crystal Body, Clear Body, Pollen Shield...). This path used to set the
-	# condition directly, so attacks resolved from their text ignored all of them.
 	card_ops.apply_status(target_pokemon, status, is_target_opponent)
 	var landed := false
 	match status:
@@ -11956,7 +10588,6 @@ func apply_status_effect(effect: Dictionary, attacker: card_object, defender: ca
 	if attack_vfx == null or not attack_vfx.sfx_on():
 		SoundManagerScript.play_sfx(SoundManagerScript.SFX_status_sound)
 	await show_message(target_pokemon.metadata["name"].to_upper() + " IS NOW " + status.to_upper() + "!")
-	print("STATUS APPLIED: ", target_pokemon.metadata["name"], " is now ", status)
 	update_status_icons(target_pokemon, is_target_opponent)
 	# GYM2 Brock's Ninetales Shapeshift — A/C/P status discards the attached form
 	await powers_and_bodies.shapeshift_check_status_discard(target_pokemon)
@@ -11977,15 +10608,14 @@ func process_status_between_turns(pokemon: card_object, is_opponent: bool) -> vo
 		var label = "TOXIC" if pokemon.poison_damage == 20 else "POISON"
 		if attack_vfx == null or not attack_vfx.sfx_on():
 			SoundManagerScript.play_sfx(SoundManagerScript.SFX_poison_sound)
-		if card_fx != null: card_fx.status(pokemon, "Poisoned")   # ISSUE #345
-		float_label_over(pokemon, "-" + str(poison_tick) + "HP", Color.PURPLE, is_opponent)   # ISSUE #375: on the card
+		if card_fx != null: card_fx.status(pokemon, "Poisoned")
+		float_label_over(pokemon, "-" + str(poison_tick) + "HP", Color.PURPLE, is_opponent)
 		display_hp_circles_above_align(pokemon, is_opponent)
 		await show_message(pokemon_name.to_upper() + " TAKES " + str(poison_tick) + " " + label + " DAMAGE!")
-		print("BETWEEN TURNS: ", pokemon_name, " took ", poison_tick, " poison damage. HP: ", pokemon.current_hp)
 
 	if pokemon.is_burned:
-		# EX6 Fiery Aura (Rapidash ex6-13): while a Rapidash with Fiery Aura is Active, Burned Pokemon
-		# take 4 damage counters instead of 2 between turns. EX12 Full Flame (ex12-74 Stadium) does the same.
+		# EX6 Fiery Aura (Rapidash ex6-13): while a Rapidash with Fiery Aura is Active, Burned Pokemon take 4
+		# damage counters instead of 2 between turns.
 		var burn_dmg = 40 if (powers_and_bodies.is_fiery_aura_active() or is_stadium_in_play("ex12-74")) else 20
 		if burn_rules == "base_set_burn_rules":
 			await show_message(pokemon_name.to_upper() + " IS BURNED! FLIPPING COIN...")
@@ -11994,30 +10624,26 @@ func process_status_between_turns(pokemon: card_object, is_opponent: bool) -> vo
 				pokemon.current_hp = max(0, pokemon.current_hp - burn_dmg)
 				if pokemon.current_hp <= 0:
 					league_stats.mark_status_ko(pokemon, "burn")   # LEAGUE
-				if card_fx != null: card_fx.status(pokemon, "Burned")   # ISSUE #345
+				if card_fx != null: card_fx.status(pokemon, "Burned")
 				await show_message(pokemon_name.to_upper() + " TAKES " + str(burn_dmg) + " BURN DAMAGE!")
-				float_label_over(pokemon, "-" + str(burn_dmg) + "HP", Color.RED, is_opponent)   # ISSUE #375
+				float_label_over(pokemon, "-" + str(burn_dmg) + "HP", Color.RED, is_opponent)
 				display_hp_circles_above_align(pokemon, is_opponent)
-				print("BETWEEN TURNS: ", pokemon_name, " took ", burn_dmg, " burn damage. HP: ", pokemon.current_hp)
 			else:
 				await show_message(pokemon_name.to_upper() + " AVOIDED BURN DAMAGE!")
-				print("BETWEEN TURNS: ", pokemon_name, " avoided burn damage (heads)")
 		elif burn_rules == "modern_era_burn_rules":
 			pokemon.current_hp = max(0, pokemon.current_hp - burn_dmg)
 			if pokemon.current_hp <= 0:
 				league_stats.mark_status_ko(pokemon, "burn")   # LEAGUE
-			if card_fx != null: card_fx.status(pokemon, "Burned")   # ISSUE #345
+			if card_fx != null: card_fx.status(pokemon, "Burned")
 			await show_message(pokemon_name.to_upper() + " TAKES " + str(burn_dmg) + " BURN DAMAGE!")
-			float_label_over(pokemon, "-" + str(burn_dmg) + "HP", Color.RED, is_opponent)   # ISSUE #375
+			float_label_over(pokemon, "-" + str(burn_dmg) + "HP", Color.RED, is_opponent)
 			display_hp_circles_above_align(pokemon, is_opponent)
-			print("BETWEEN TURNS: ", pokemon_name, " took 20 burn damage. HP: ", pokemon.current_hp)
 			await show_message("FLIPPING COIN TO CURE BURN...")
 			var coin = await flip_coin(false, is_opponent)
 			if coin:
 				pokemon.is_burned = false
 				await show_message(pokemon_name.to_upper() + " IS NO LONGER BURNED!")
 				update_status_icons(pokemon, is_opponent)
-				print("BETWEEN TURNS: ", pokemon_name, " cured of burn (heads)")
 
 	if pokemon.special_condition == "Asleep":
 		# DEEP SLEEP (neo4-6 Dark Gengar): flip 2 coins — BOTH must be heads to wake up
@@ -12031,11 +10657,9 @@ func process_status_between_turns(pokemon: card_object, is_opponent: bool) -> vo
 				pokemon.special_condition = ""
 				await show_message(pokemon_name.to_upper() + " WOKE UP! (BOTH HEADS)")
 				update_status_icons(pokemon, is_opponent)
-				print("BETWEEN TURNS: ", pokemon_name, " woke up from Deep Sleep (both heads)")
 			else:
-				if card_fx != null: card_fx.status(pokemon, "Asleep")   # ISSUE #345
+				if card_fx != null: card_fx.status(pokemon, "Asleep")
 				await show_message(pokemon_name.to_upper() + " IS STILL ASLEEP! (DEEP SLEEP)")
-				print("BETWEEN TURNS: ", pokemon_name, " still asleep via Deep Sleep")
 		else:
 			await show_message(pokemon_name.to_upper() + " IS ASLEEP! FLIPPING COIN...")
 			var coin = await flip_coin(false, is_opponent)
@@ -12043,15 +10667,11 @@ func process_status_between_turns(pokemon: card_object, is_opponent: bool) -> vo
 				pokemon.special_condition = ""
 				await show_message(pokemon_name.to_upper() + " WOKE UP!")
 				update_status_icons(pokemon, is_opponent)
-				print("BETWEEN TURNS: ", pokemon_name, " woke up (heads)")
 			else:
-				if card_fx != null: card_fx.status(pokemon, "Asleep")   # ISSUE #345
+				if card_fx != null: card_fx.status(pokemon, "Asleep")
 				await show_message(pokemon_name.to_upper() + " IS STILL ASLEEP!")
-				print("BETWEEN TURNS: ", pokemon_name, " still asleep (tails)")
 
 # Checks confusion retreat rules at the given phase, returns true if retreat should proceed
-## ISSUE #584: `retreat_energies` = the Energy chosen to pay the retreat cost. Base Set rules: tails on the
-## confusion flip still DISCARDS it (the cruel rule) - it used to only say so.
 func check_confused_retreat(pokemon: card_object, is_opponent: bool, phase: String, retreat_energies: Array = []) -> bool:
 	if pokemon.special_condition != "Confused":
 		return true
@@ -12064,7 +10684,6 @@ func check_confused_retreat(pokemon: card_object, is_opponent: bool, phase: Stri
 		await show_message(pokemon_name.to_upper() + " IS CONFUSED! FLIPPING COIN TO RETREAT...")
 		var coin = await flip_coin(false, is_opponent)
 		if not coin:
-			# ISSUE #85 / ISSUE #61: PlusPower +10 each, Defender -20 each on the failed-retreat penalty.
 			var retreat_self_dmg = apply_self_damage_modifiers(pokemon, 20)
 			pokemon.current_hp = max(0, pokemon.current_hp - retreat_self_dmg)
 			if pokemon.current_hp <= 0:
@@ -12077,9 +10696,7 @@ func check_confused_retreat(pokemon: card_object, is_opponent: bool, phase: Stri
 				opponent_retreated_this_turn = true
 			else:
 				player_retreated_this_turn = true
-			print("CONFUSED RETREAT FAILED: ", pokemon_name, " took 20 damage (fairer rules)")
 			return false
-		print("CONFUSED RETREAT PASSED: ", pokemon_name, " can retreat (fairer rules)")
 		return true
 
 	if confusion_rules == "base_set_confusion_rules" and phase == "post_energy":
@@ -12087,7 +10704,6 @@ func check_confused_retreat(pokemon: card_object, is_opponent: bool, phase: Stri
 		var coin = await flip_coin(false, is_opponent)
 		if not coin:
 			if not retreat_energies.is_empty():
-				print("ISSUE #584 FIX ACTIVE: confused retreat failed - discarding ", retreat_energies.size(), " Energy")
 				await animate_energies_to_discard(retreat_energies.duplicate(), pokemon, is_opponent)
 				if _should_bail(): return false
 				display_active_pokemon_energies(is_opponent)
@@ -12097,9 +10713,7 @@ func check_confused_retreat(pokemon: card_object, is_opponent: bool, phase: Stri
 				opponent_retreated_this_turn = true
 			else:
 				player_retreated_this_turn = true
-			print("CONFUSED RETREAT FAILED: ", pokemon_name, " lost energy but stayed (base set rules)")
 			return false
-		print("CONFUSED RETREAT PASSED: ", pokemon_name, " can retreat (base set rules)")
 		return true
 
 	return true
@@ -12108,7 +10722,6 @@ func check_confused_retreat(pokemon: card_object, is_opponent: bool, phase: Stri
 func clear_all_statuses(pokemon: card_object, is_opponent: bool) -> void:
 	if pokemon == null:
 		return
-	# OLD ISSUE 312: "Benching either Pokémon ends this effect" (Pounce / Snivel / Minimize-style reductions)
 	pokemon.damage_reduction_next_turn = 0
 	pokemon.damage_reduction_source_id = -1
 
@@ -12131,24 +10744,18 @@ func clear_all_statuses(pokemon: card_object, is_opponent: bool) -> void:
 	pokemon.is_invincible = false
 	pokemon.has_destiny_bond = false
 	pokemon.shielded_damage_threshold = 0
-	pokemon.mirror_shell_active = false   # AUDIT 2026-11-18 #2: Benching ends Mirror Shell
-	if pokemon.dodge_active:   # AUDIT 2026-11-18 #25: Shadow Images ends when Benched or evolved
+	pokemon.mirror_shell_active = false
+	if pokemon.dodge_active:
 		pokemon.dodge_active = false
 		had_status = true
-	pokemon.neo4_counter_flip_20 = false   # AUDIT 2026-11-18 #31: Reflect Shield ends when Benched
-	pokemon.clear_effect("ecard2_ion_coating")   # AUDIT 2026-11-18 #149: "ends if your Active Pokémon retreats"
-	# AUDIT 2026-11-18 #123: Crosscounter / Fire Wall / Deflector were only cleared on the Active at the end of the
-	# opponent's turn - a Pokémon Benched during that turn kept them for later.
+	pokemon.neo4_counter_flip_20 = false
+	pokemon.clear_effect("ecard2_ion_coating")
 	pokemon.counter_attack_double = false
 	pokemon.counter_attack_fixed = 0
 	pokemon.damage_halved_next_turn = false
-	# OLD ISSUE 291 / #301: "Benching either Pokemon ends this effect" (Leer, Tail Wag, Intimidate) and Ink
-	# Spurt "lasts until the Defending Pokemon evolves or is Benched".
 	pokemon.attack_blocked_next_turn = false
 	pokemon.attack_blocked_by_id = -1
 	pokemon.ink_spurt_blind = false
-	# OLD ISSUE 316: effects that last until the Pokémon is Benched (Spider Web, Mean Look, Freeze) and the
-	# Active-only ones (Flash Touch, Growl, Jaw Clamp, Screech, Dark Tentacle) end when it leaves the Active spot.
 	pokemon.clear_effects_with_duration("until_benched")
 	pokemon.clear_effect("neo_growl")
 	pokemon.jaw_clamp_locked = false
@@ -12162,22 +10769,19 @@ func clear_all_statuses(pokemon: card_object, is_opponent: bool) -> void:
 
 	# NEO3: clear flags that should expire when the pokemon leaves the active slot
 	pokemon.night_eyes_used = false
-	pokemon.clear_effect("neo3_octazooka")   # OLD ISSUE 371: Benching ends Octazooka
+	pokemon.clear_effect("neo3_octazooka")
 	pokemon.submerge_active = false
 	pokemon.triggered_poison_active = false
 	pokemon.neo3_high_speed_locked = false
 
 	# GYM2 Koga's Ditto Giant Growth: benching ends the HP / Pound boost
 	if pokemon.ditto_giant_growth:
-		# AUDIT 2026-11-18 #125: the damage counters stay when the boost ends (80 max with 30 damage -> 10/40; 40+ damage
-		# -> 0, Knocked Out by the next KO check). It used to cap at the printed HP, wiping the damage.
 		var gg_dmg: int = pokemon.get_max_hp() - pokemon.current_hp
 		pokemon.ditto_giant_growth = false
 		pokemon.max_hp_override = 0
 		pokemon.current_hp = maxi(0, pokemon.get_max_hp() - gg_dmg)
 	
-	# Clear turn-limited disabled attacks. AUDIT 2026-11-18 #1: "while_in_play" (Leek Slap: "even putting
-	# Farfetch'd on the Bench won't let you use it again") survives benching - only leaving play clears it.
+	# Clear turn-limited disabled attacks.
 	var keys_to_remove = []
 	for atk_name in pokemon.disabled_attacks:
 		if not pokemon.disabled_attacks[atk_name] in ["entire_game", "while_in_play"]:
@@ -12186,10 +10790,9 @@ func clear_all_statuses(pokemon: card_object, is_opponent: bool) -> void:
 		pokemon.disabled_attacks.erase(key)
 
 	if had_status:
-		print("STATUSES CLEARED: ", pokemon.metadata.get("name", "Unknown"))
 		update_status_icons(pokemon, is_opponent)
 
-# OLD ISSUE 309: cures ONLY the Special Conditions — for cards worded "is no longer Asleep, Confused,
+# cures ONLY the Special Conditions — for cards worded "is no longer Asleep, Confused
 # Paralyzed, or Poisoned" (Full Heal, Celadon City Gym, Full Heal Energy). clear_all_statuses() above is
 # the "leaves the Active spot / evolves" reset: it also wipes Withdraw/Agility shields, Conversion,
 # Amnesia and Leer, which a Full Heal must not touch.
@@ -12217,18 +10820,11 @@ func get_all_basic_pokemon(card_array: Array) -> Array:
 # Function mainly just for readability in the code to check if a pokemon can evolve from another pokemon by checking the evolving pokemon's "evolvesFrom" metadata
 #
 # A handful of cards print TWO legal pre-evolutions - Blissey ex reads "Evolves from Chansey or
-# Chansey ex", Scizor ex reads "Evolves from Scyther or Scyther ex". The card data holds the
-# ordinary form in "evolvesFrom" and the extra ones in "evolvesFromAlso", so every other place that
-# compares "evolvesFrom" by name keeps finding the common line, and only this check - the one every
-# hand evolution, CPU evolution and deck-search trainer goes through - knows about the alternates.
-# NOTE this is deliberately NOT given to Rocket's Scizor ex, which only ever evolves from Rocket's
-# Scyther ex.
-## ISSUE #543: a Pokémon's name for evolution purposes - the Delta Species "δ" mark dropped.
+# Chansey ex", Scizor ex reads "Evolves from Scyther or Scyther ex".
 static func evo_plain_name(n: String) -> String:
 	return n.replace(" δ", "").replace("δ", "").strip_edges()
 
 func can_evolve_from(evolving_pokemon: card_object, base_pokemon: card_object) -> bool:
-	# OLD ISSUE 305: a Shapeshifted Brock's Ninetales "can't evolve" (its name is now the form's name)
 	if base_pokemon.shapeshift_form_card != null:
 		return false
 	var base_name = base_pokemon.metadata.get("name", "")
@@ -12237,8 +10833,6 @@ func can_evolve_from(evolving_pokemon: card_object, base_pokemon: card_object) -
 	for alt in evolving_pokemon.metadata.get("evolvesFromAlso", []):
 		if str(alt) == base_name:
 			return true
-	# ISSUE #543: "δ" is not part of a Pokémon's name for evolving (Holon rules) - Gloom δ ("Evolves from Oddish")
-	# goes on Oddish δ, and a plain Gloom on Oddish δ too.
 	var base_plain: String = evo_plain_name(base_name)
 	if base_plain != base_name or evo_plain_name(evolving_pokemon.metadata.get("evolvesFrom", "")) != evolving_pokemon.metadata.get("evolvesFrom", ""):
 		if evo_plain_name(evolving_pokemon.metadata.get("evolvesFrom", "")) == base_plain and base_plain != "":
@@ -12246,8 +10840,7 @@ func can_evolve_from(evolving_pokemon: card_object, base_pokemon: card_object) -
 		for alt in evolving_pokemon.metadata.get("evolvesFromAlso", []):
 			if evo_plain_name(str(alt)) == base_plain:
 				return true
-	# 2026-11-21 BABY POKÉMON (Neo rule): a Baby evolves into the Basic Pokémon its card names ("evolvesTo": Pichu ->
-	# Pikachu, Tyrogue -> Hitmonlee / Hitmonchan / Hitmontop). That Basic can still be put on the Bench as normal.
+	# That Basic can still be put on the Bench as normal.
 	if "Baby" in base_pokemon.metadata.get("subtypes", []) and not ("Baby" in evolving_pokemon.metadata.get("subtypes", [])) \
 			and evolving_pokemon.metadata.get("supertype", "") == "Pokémon" and is_basic_pokemon(evolving_pokemon):
 		var evo_name: String = evolving_pokemon.metadata.get("name", "")
@@ -12257,10 +10850,7 @@ func can_evolve_from(evolving_pokemon: card_object, base_pokemon: card_object) -
 	return false
 
 # Function to check if a card is a basic energy card (not special energy like Double Colorless)
-## ISSUE #394: the Energy types a "choose a type" effect may offer (Buzzap, Conversion 1/2, Energy Converter,
-## Texture Magic, Paint, Core Stream, Venomoth Shift...). Darkness and Metal arrive with the neo sets, so
-## until the player owns a neo card they aren't offered. The CPU's opponents may own anything, so the CPU
-## gets the full list.
+## Darkness and Metal arrive with the neo sets, so until the player owns a neo card they aren't offered.
 const BASIC_ENERGY_TYPES := ["Fire", "Water", "Grass", "Lightning", "Psychic", "Fighting", "Darkness", "Metal"]
 func available_energy_types(include_colorless: bool = false, for_opponent: bool = false) -> Array:
 	var out: Array = BASIC_ENERGY_TYPES.duplicate()
@@ -12272,20 +10862,15 @@ func available_energy_types(include_colorless: bool = false, for_opponent: bool 
 	return out
 
 
-## ISSUE #399: "a [L] Energy card" in a discard pile / deck / hand - a card that IS a Lightning Energy card
-## (basic Lightning Energy, or the Special Darkness / Metal Energy for those two types). Rainbow, Multi,
-## Dark Metal etc. only count as every type WHILE IN PLAY, so they don't qualify (Rocket's Zapdos's
-## Plasma was re-attaching Rainbow Energy from the discard pile).
+## Rainbow, Multi, Dark Metal etc. only count as every type WHILE IN PLAY, so they don't qualify (Rocket's
+## Zapdos's Plasma was re-attaching Rainbow Energy from the discard pile).
 func is_typed_energy_card(card: card_object, energy_type: String) -> bool:
 	if card == null or card.metadata.get("supertype", "") != "Energy":
 		return false
 	var nm: String = card.metadata.get("name", "")
 	if nm != energy_type + " Energy":
-		# ISSUE #434: 12 more deck / discard / hand pickers now ask this instead of "provides type X"
-		# (Recharge, Static Electricity, Collect Fire, Attract Current, Dark Flame, Warm Up, Reflected
-		# Sunlight, Fire Boost / Recharge, Water Call, Super Connectivity, ex5/ex7 search-attach).
 		if "Special" in card.metadata.get("subtypes", []) and energy_type in get_energy_provided_by_card(card):
-			print("ISSUE #434 FIX ACTIVE: ", nm, " is not a ", energy_type, " Energy card out of play")
+			pass
 		return false
 	return "Basic" in card.metadata.get("subtypes", []) or energy_type in ["Darkness", "Metal"]
 
@@ -12421,8 +11006,6 @@ func get_retreat_cost(pokemon: card_object) -> int:
 		var bp_abilities = bp.metadata.get("abilities", [])
 		for _ability in bp_abilities:
 			if _ability.get("name", "") == "Retreat Aid":
-				# AUDIT 2026-11-18 #19: ex6 Dodrio's Body is ColorlessColorless less, excludes Pokémon-ex / Baby
-				# Pokémon, and works through Special Conditions (Body); the shared gate knows Powers vs Bodies.
 				if not powers_and_bodies.is_power_blocked_by_status(bp):
 					var ra_text: String = str(_ability.get("text", "")).to_lower()
 					if "excluding pokémon-ex" in ra_text and (is_ex_pokemon(pokemon) or "Baby" in pokemon.metadata.get("subtypes", [])):
@@ -12439,7 +11022,6 @@ func get_retreat_cost(pokemon: card_object) -> int:
 			if jp.metadata.get("name","") == "Jynx δ" and jp.has_ability("Stages of Evolution") and not jp.attached_pre_evolutions.is_empty() and not powers_and_bodies.is_power_blocked(jp):
 				cost = max(0, cost - 1)
 
-	# OLD ISSUE 370: neo4 Tentacle Wrap (tails) — 1 more Colorless to retreat during that Pokémon's next turn.
 	if pokemon.has_effect("neo4_tentacle_wrap"):
 		cost += 1
 	# Dark Muk Sticky Goo: opponent pays 2 more to retreat
@@ -12505,7 +11087,6 @@ func get_retreat_cost(pokemon: card_object) -> int:
 		if side_active != null:
 			side_all.append(side_active)
 		for np in side_all:
-			# AUDIT 2026-11-16: the Body, not the name - base2 / ecard3 Nidoqueen have no Family Bonds
 			if np.has_ability("Family Bonds") and not powers_and_bodies.is_power_blocked(np):
 				cost = 0
 				break
@@ -12523,8 +11104,6 @@ func get_retreat_cost(pokemon: card_object) -> int:
 				break
 
 	# EX8 Moonglow (Lunatone ex8-36): the Retreat Cost for each Solrock you have in play is 0.
-	# EX8 Dragon Lift (Salamence ex ex8-103): Retreat Cost is 0 for each of your Pokemon (excluding
-	# Pokemon-ex and Baby Pokemon) while Salamence ex is in play on that side.
 	var lift_side_all: Array = bench.duplicate()
 	var lift_side_active = player_active_pokemon if (pokemon == player_active_pokemon or pokemon in player_bench) else opponent_active_pokemon
 	if lift_side_active != null:
@@ -12567,7 +11146,6 @@ func get_retreat_cost(pokemon: card_object) -> int:
 	if opponent_active_pokemon != null: all_field_ariados.append(opponent_active_pokemon)
 	all_field_ariados.append_array(opponent_bench)
 	for p in all_field_ariados:
-		# AUDIT 2026-11-16: the Body, not the name - neo1 / ex10 Ariados have no Gluey Slime
 		if p.has_ability("Gluey Slime") and not powers_and_bodies.is_power_blocked(p):
 			cost += 1
 			break
@@ -12627,10 +11205,8 @@ func get_retreat_cost(pokemon: card_object) -> int:
 
 	return cost
 
-# Returns true if the named stadium (uid) is the currently active stadium card
-# POP-series Stadium reprints share the exact rules of an existing Stadium but carry a new UID.
-# Normalize the in-play card's UID to its canonical StadiumIds constant so every existing
-# is_stadium_in_play(StadiumIds.X) check recognizes the reprint without further changes.
+# Returns true if the named stadium (uid) is the currently active stadium card POP-series
+# Stadium reprints share the exact rules of an existing Stadium but carry a new UID.
 const STADIUM_UID_ALIASES := {
 	"pop2-10": StadiumIds.POKEMON_PARK,          # Pokémon Park (= ecard2-131)
 	"pop3-10": StadiumIds.HIGH_PRESSURE_SYSTEM,  # High Pressure System (= ex3-85)
@@ -12644,8 +11220,7 @@ func is_stadium_in_play(uid: String) -> bool:
 	cur = STADIUM_UID_ALIASES.get(cur, cur)
 	return cur == uid.to_lower()
 
-# Returns the bench cap. Reduced to 4 while gym1-124 Narrow Gym is in play.
-# May be reduced further by the bench_size_limit match effect.
+# Returns the bench cap.
 func get_max_bench_size() -> int:
 	var cap = 5
 	if is_stadium_in_play(StadiumIds.NARROW_GYM):
@@ -12673,14 +11248,10 @@ func apply_max_hp_modifier_match_effect() -> void:
 				var base_hp = int(card.metadata.get("hp", "0"))
 				if base_hp <= 0:
 					continue
-				# ISSUE #433: its own field, so later max-HP effects stack with it instead of replacing it.
 				card.match_hp_shift = shift
 				card.current_hp = card.get_max_hp()
 
-# GYM1-120 Vermilion City Gym pre-attack flip. If stadium is in play and attacker name contains "Lt. Surge",
-# the attacker MAY flip a coin. Heads = +10 damage; tails = 10 self-damage after attack.
-# Player gets a YES/NO prompt (always; the upside is free unless attacker would be KO'd by 10 self-damage).
-# CPU heuristic: skip if the 10 self-damage would KO the attacker or leave it 1-shot to player; otherwise flip.
+# GYM1-120 Vermilion City Gym pre-attack flip.
 func maybe_vermilion_lt_surge_flip(attacker: card_object, is_opponent: bool) -> void:
 	if attacker == null:
 		return
@@ -12714,7 +11285,7 @@ func maybe_vermilion_lt_surge_flip(attacker: card_object, is_opponent: bool) -> 
 	if _should_bail(): return
 	var heads = await flip_coin(false, is_opponent)
 	if _should_bail(): return
-	vermilion_lt_surge_attacker = attacker   # AUDIT 2026-11-18 #24
+	vermilion_lt_surge_attacker = attacker
 	if heads:
 		vermilion_lt_surge_bonus_damage = 10
 		vermilion_lt_surge_self_damage_pending = 0
@@ -12726,9 +11297,7 @@ func maybe_vermilion_lt_surge_flip(attacker: card_object, is_opponent: bool) -> 
 		await show_message("TAILS! " + attacker.metadata.get("name", "") + " takes 10 self-damage after the attack.")
 	if _should_bail(): return
 
-# AUDIT 2026-11-18 #24: Vermilion City Gym tails is "10 damage to itself in addition to whatever its attack usually
-# does" - an attack that dealt no damage to the Defender never paid it, and the pending 10 (or a heads +10) leaked onto
-# the next damage by anyone. Every turn ends through inbetween_turn_checks, so the attack's leftovers settle here.
+# Every turn ends through inbetween_turn_checks, so the attack's leftovers settle here.
 func vermilion_settle() -> void:
 	var atk_mon: card_object = vermilion_lt_surge_attacker
 	var pending: int = vermilion_lt_surge_self_damage_pending
@@ -12745,7 +11314,6 @@ func vermilion_settle() -> void:
 		float_label_over(atk_mon, "VERMILION -" + str(v_self_dmg), Color.RED, side)
 		atk_mon.current_hp = max(0, atk_mon.current_hp - v_self_dmg)
 		display_hp_circles_above_align(atk_mon, side)
-		print("AUDIT 2026-11-18 #24: Vermilion tails self-damage settled after a no-damage attack")
 		await check_all_knockouts()
 
 # Loads the small card image texture for any card object by its UID
@@ -12803,13 +11371,13 @@ func get_pokemon_type_colour(pokemon: card_object) -> Color:
 ######################################################################################################################################################
 #################################################### OPPONENT PRIORITISE FUNCTIONALITY FUNCTIONS #####################################################
 
-# Function to get lowest cost attack for a pokemon by looping through all attacks. Returns a dictionary with "cost" (convertedEnergyCost), "damage" (as int), and "attack_name"
+# Function to get lowest cost attack for a pokemon by looping through all attacks.
 func _resolve_sleeve_path(sleeve_name: String, small: bool) -> String:
 	var default_path = "res://Image_Assets/Sleeves/1_Default_English.png"
 	if sleeve_name == "" or sleeve_name == "default":
 		return default_path
-	# Sleeves are stored by name with no extension; the originals are a mix of .jpg and .png,
-	# so try both. Matches always use the full-size original, never the small/ grid thumbnails.
+	# Sleeves are stored by name with no extension; the originals are a mix of .jpg and .png, so
+	# try both.
 	for ext in [".jpg", ".png"]:
 		var path = "res://Image_Assets/Sleeves/" + sleeve_name + ext
 		# Verify the asset is actually loadable — files may not be imported yet
@@ -12818,7 +11386,6 @@ func _resolve_sleeve_path(sleeve_name: String, small: bool) -> String:
 	return default_path
 
 # Samples the right-center edge pixel of a sleeve texture and returns it darkened 50%.
-# Used to give each deck's stack border a colour that complements the sleeve art.
 func _derive_sleeve_border_color(tex: Texture2D) -> Color:
 	var fallback := Color(0.15, 0.15, 0.15, 1.0)
 	if tex == null:
@@ -12838,7 +11405,7 @@ func load_opponent_data_by_name(opp_name: String):
 			opponent_data = GameState.autotest_opponent_data.duplicate(true)   # AUTOTEST --real: a real opponent's rules
 		# Reset per match, or a "never retreat" opponent's setting would carry into a test match.
 		CpuWeights.retreat_rate = clampf(float(opponent_data.get("cpu_retreat_rate", 1.0)), 0.0, 1.0)
-		# CPU v2: foresight off unless the opponent says otherwise (A/B 2026-11-14: on = -1.3 pt). The autotester sets its own.
+		# The autotester sets its own.
 		if GameState.autotest == null:
 			CpuWeights.cheat_cards = clampf(float(opponent_data.get("cpu_cheat_cards", 0.0)), 0.0, 1.0)
 		return
@@ -12848,23 +11415,16 @@ func load_opponent_data_by_name(opp_name: String):
 		GameState.get_date(), GameState.get_time(), MapManager.evaluate_condition)
 	# A story battle's one-fight changes (Olly's intro: deck, prizes, rewards).
 	opponent_data.merge(GameState.forced_opponent_overrides, true)
-	# OLD ISSUE 375 foresight dials (0.0-1.0): "cpu_cheat_cards" = sees its Prizes + the player's hand/next draw (subtle);
-	# "cpu_cheat_coins" = knows its coin results before choosing (obvious — keep separate).
 	CpuWeights.cheat_cards = clampf(float(opponent_data.get("cpu_cheat_cards", 0.0)), 0.0, 1.0)   # CPU v2: off by default (A/B)
 	CpuWeights.cheat_coins = clampf(float(opponent_data.get("cpu_cheat_coins", 0.0)), 0.0, 1.0)
-	# OLD ISSUE 375 phase 3: "cpu_plan_turns" — how many turns ahead this opponent plans (0 = off).
 	CpuWeights.plan_turns = int(opponent_data.get("cpu_plan_turns", 0))
-	# ISSUE #358: "cpu_retreat_rate" (0.0-1.0) -- how often this opponent takes a retreat its rules want.
 	CpuWeights.retreat_rate = clampf(float(opponent_data.get("cpu_retreat_rate", 1.0)), 0.0, 1.0)
 	if opponent_data.is_empty():
-		print("Opponent with name ", opp_name, " not found on map ",
-			GameState.current_opponent_map)
+		pass
 
-# Play the correct music via the global SoundManager
-# The JSON holds a bare track name (no folder, no extension) picked in the character editor;
-# the Sound Manager turns that into a path. Opponents still carrying the "REPLACEMUSIC" /
-# "TEST" placeholders (or no track at all) name no real file, so they get the normal battle
-# theme rather than a silent match.
+# Play the correct music via the global SoundManager The JSON holds a bare track name (no
+# folder, no extension) picked in the character editor; the Sound Manager turns that into a
+# path.
 func play_opponent_music():
 	var music_file := str(opponent_data.get("music", ""))
 	if music_file.strip_edges() == "" or not ResourceLoader.exists(SoundManagerScript.bgm_path(music_file)):
@@ -12925,9 +11485,7 @@ func action_button_pressed_perform_action() -> void:
 	
 	# Forced switch: player selects bench pokemon to switch in
 	if forced_switch_selection_active:
-		# OLD ISSUE 375 (found by the autotester): this branch only hands the pick back — every waiter
 		# (apply_force_switch for Lure / Whirlwind, apply_self_switch for Teleport) does the swap itself through
-		# animate_retreat (ISSUE #7), which also clears statuses and shows the message. It used to:
 		#   - ignore a pick from the OPPONENT's Bench (Lure, ex Pokémon Reversal), so that prompt — which has no
 		#     Cancel — could never close: a soft-lock;
 		#   - swap a pick from the player's own Bench HERE as well, so the waiter's animate_retreat swapped a
@@ -12983,7 +11541,7 @@ func handle_action_retreat_bench() -> void:
 	if not post_check:
 		retreat_bench_selection_active = false
 		selected_card_for_action = null
-		retreat_energies_selected.clear()   # ISSUE #584: already paid (discarded) on the failed flip
+		retreat_energies_selected.clear()
 		hide_selection_mode_display_main()
 		display_pokemon(false)
 		display_active_pokemon_energies(false)
@@ -13014,8 +11572,6 @@ func handle_action_retreat_bench() -> void:
 	await animate_retreat(retreating_pokemon, new_active, retreat_energies_selected, false)
 
 	# NEO3 Balloon Berry (neo3-60): if the retreating pokemon used Balloon Berry for free retreat, discard it.
-	# ISSUE #7: animate_retreat now reassigns player_active_pokemon to the new Active, so operate on the
-	# saved `retreating_pokemon` (the OLD Active) here rather than the pointer.
 	trainer_effects.consume_balloon_berry(retreating_pokemon, false)
 	clear_all_statuses(retreating_pokemon, false)
 	player_active_pokemon = new_active
@@ -13058,8 +11614,6 @@ func handle_action_retreat_bench() -> void:
 # Moves a bench pokemon to the active slot after a knockout and triggers post-knockout signals
 func handle_action_knockout_bench() -> void:
 	var new_active = selected_card_for_action
-	# ISSUE #277: measured while the card is still on the bench (or in the picker),
-	# before the erase and the screen teardown below take its node away.
 	var pl_repl_from := _card_rect_now(new_active)
 	player_bench.erase(new_active)
 	new_active.current_location = "active"
@@ -13071,11 +11625,6 @@ func handle_action_knockout_bench() -> void:
 	hide_selection_mode_display_main()
 
 	var new_texture = get_card_texture(new_active)
-	# ISSUE #20: glide to the real active slot and grow to active size (no post-refresh pop)
-	# ISSUE #277: the SIBLING of the opponent's replacement above - same two stale
-	# card_scales entries. get_pokemon_screen_location already reported the right
-	# numbers here, so only the fallbacks and the start size were wrong, but they
-	# are the ones that bite the moment the lookup misses.
 	var active_loc = get_pokemon_screen_location(new_active)
 	await animate_card_a_to_b(player_bench_container, player_active_container, 0.3,
 		new_texture, pl_repl_from.get("size", BENCH_CARD),
@@ -13084,8 +11633,6 @@ func handle_action_knockout_bench() -> void:
 		pl_repl_from.get("position", _ANIM_POS_SENTINEL))
 
 	display_pokemon(false)
-	# ISSUE #90: the slot was hidden for the knockout animation — reveal it now the replacement has
-	# landed, so the new card AND its HP squares appear together.
 	set_active_slot_visible(false, true)
 	display_active_pokemon_energies(false)
 	display_hp_circles_above_align(player_active_pokemon, false)
@@ -13102,9 +11649,8 @@ func handle_action_knockout_bench() -> void:
 func handle_action_evolution() -> void:
 	var evo_card = evolution_card_awaiting_target
 	var target_card = selected_card_for_action
-	# ISSUE #414: only ever evolve a legal target IN PLAY. Space on the evolve screen once evolved with the hand
-	# card itself as the "target": perform_evolution took Alakazam out of the hand, found no slot holding it, and
-	# it vanished from the game.
+	# Space on the evolve screen once evolved with the hand card itself as the "target": perform_evolution took
+	# Alakazam out of the hand, found no slot holding it, and it vanished from the game.
 	if evo_card == null or target_card == null or target_card == evo_card \
 			or target_card not in get_valid_evolution_targets(evo_card, false):
 		SoundManagerScript.play_sfx(SoundManagerScript.SFX_minus_select)
@@ -13115,11 +11661,9 @@ func handle_action_evolution() -> void:
 			action_button.theme = theme_disabled
 		return
 
-	# ISSUE #284: measured BEFORE perform_evolution, which takes the card out of
-	# the hand - after that there is no node left to measure.
 	var evo_from := played_card_start_rect(evo_card)
 	
-	perform_evolution(false, true)   # OLD ISSUE 375: the evolution itself; _after_evolution() runs once the card lands
+	perform_evolution(false, true)
 	
 	evolution_card_awaiting_target = null
 	selected_card_for_action = null
@@ -13139,7 +11683,6 @@ func handle_action_evolution() -> void:
 		card_scale_to_animate = card_scales[11]
 		
 	var evo_texture = get_card_texture(evo_card)
-	# ISSUE #20: land on the evolving Pokémon's actual slot at its real size
 	var evo_loc = get_pokemon_screen_location(evo_card)
 	flight_land_style = "slam"   # MATCH FLAIR: dropped and slammed onto the Pokemon
 	await animate_card_a_to_b(player_hand_container, target_node, 0.3, evo_texture,
@@ -13153,7 +11696,6 @@ func handle_action_evolution() -> void:
 	await play_evolution_effect(evo_card)
 	display_active_pokemon_energies(false)
 	if _should_bail(): return
-	# OLD ISSUE 375: the on-evolve Powers / Viridian heal / Darkest Impulse, now that the card has landed.
 	await _after_evolution(evo_card, target_card, false)
 	if not game_is_over:
 		await tutorial.on_evolved(evo_card)
@@ -13163,8 +11705,6 @@ func handle_action_prize_card() -> void:
 	var prize_card = selected_card_for_action
 	prize_card_selection_active = false
 	selected_card_for_action = null
-	# ISSUE #313: measure the enlarged card the player picked BEFORE the pick
-	# screen closes, so the flight starts from the card they clicked.
 	var picked_rect := _card_rect_now(prize_card)
 
 	hide_selection_mode_display_main()
@@ -13177,17 +11717,14 @@ func handle_action_normal_card() -> void:
 		_rec().decision("play_card", {"card": selected_card_for_action.uid if selected_card_for_action != null else "", "card_name": selected_card_for_action.metadata.get("name", "") if selected_card_for_action != null else ""})
 	# Don't do anything if no card is selected
 	if selected_card_for_action == null:
-		print("Error: No card selected for action")
 		return
 	
 	# Prevent playing opponents cards
 	if selected_card_for_action not in player_hand:
-		print("Error: Can only play cards from your own hand")
 		return
 		
 	# EX11 Holon's Pokémon (Magnemite/Voltorb/Electrode/Magneton) may be attached from hand as a
-	# Special Energy card. Outside the opening setup phases, offer that choice before the normal
-	# Pokémon action (place/evolve). If the player attaches it as Energy, we are done for this card.
+	# Special Energy card.
 	if not match_just_started_basic_pokemon_required and not bench_setup_phase_active \
 			and attack_effects.card_can_attach_as_energy(selected_card_for_action):
 		var chose_energy = await attack_effects.prompt_and_attach_holon_pokemon_energy(selected_card_for_action, false)
@@ -13196,8 +11733,7 @@ func handle_action_normal_card() -> void:
 			hide_selection_mode_display_main()
 			return
 
-	# 2026-11-21 BABY POKÉMON: a Basic that one of our Babies evolves into (Pikachu, with Pichu in play) may evolve
-	# it or go on the Bench - ask which. (Dragging it onto the Baby evolves it straight away: Hand_Drag.)
+	# (Dragging it onto the Baby evolves it straight away: Hand_Drag.)
 	if not match_just_started_basic_pokemon_required and not bench_setup_phase_active \
 			and is_basic_pokemon(selected_card_for_action) and not powers_and_bodies.is_prehistoric_power_active() \
 			and not get_valid_evolution_targets(selected_card_for_action, false).is_empty():
@@ -13208,7 +11744,6 @@ func handle_action_normal_card() -> void:
 		var baby_pick: int = await pick_option(str(selected_card_for_action.metadata.get("name", "")).to_upper() \
 				+ ": EVOLVE YOUR BABY POKÉMON, OR PLAY IT AS A BASIC?", baby_labels, baby_labels.size() - 1)
 		if _should_bail(): return
-		print("BABY EVOLUTION ACTIVE (2026-11-21): player chose ", baby_labels[baby_pick])
 		if baby_pick == baby_labels.size() - 1:
 			clear_current_action_selection()
 			return
@@ -13248,14 +11783,11 @@ func handle_action_normal_card() -> void:
 				start_bench_setup_phase()
 			else:
 				var bench_card = selected_card_for_action
-				# ISSUE #284: measured before add_pokemon_to_bench/refresh frees the
-				# hand node, so the card takes off from where the player clicked it
-				# rather than from the left end of the hand.
 				var bench_from := played_card_start_rect(bench_card)
 				add_pokemon_to_bench(bench_card)
 				# Dragged onto a particular bench slot (Hand_Drag): it goes in at that
 				# position - or at the end, if that slot is past the last Pokemon (the
-				# bench has no gaps). Before the flight, so it lands on that slot.
+				# bench has no gaps).
 				if bench_drop_index >= 0 and bench_card in player_bench:
 					player_bench.erase(bench_card)
 					player_bench.insert(mini(bench_drop_index, player_bench.size()), bench_card)
@@ -13271,7 +11803,6 @@ func handle_action_normal_card() -> void:
 					await get_tree().process_frame
 					await get_tree().process_frame
 					var bench_texture = get_card_texture(bench_card)
-					# ISSUE #20: land on the actual next bench slot (bench cards are same size, so no morph)
 					var bench_loc = get_pokemon_screen_location(bench_card)
 					await animate_card_a_to_b(player_hand_container, player_bench_container, 0.3,
 						bench_texture, bench_from.get("size", card_scales[11]),
@@ -13282,7 +11813,7 @@ func handle_action_normal_card() -> void:
 					# GYM2-119 Rocket's Minefield Gym — coin flip per benched Basic from hand; tails = 20 damage
 					await trainer_effects.gym2_minefield_gym_trigger(bench_card, false)
 					if _should_bail(): return
-					await run_bench_from_hand_triggers(bench_card)   # OLD ISSUE 375
+					await run_bench_from_hand_triggers(bench_card)
 					await tutorial.on_benched(bench_card)
 
 		"PLAY_TRAINER":
@@ -13291,12 +11822,12 @@ func handle_action_normal_card() -> void:
 			var validation_error = trainer_effects.validate_trainer_can_be_played(trainer_to_play, false)
 			if validation_error != "":
 				await show_message(validation_error)
-				# ISSUE #175: DROP THE SELECTION TOO. Returning here left the card
-				# still highlighted in the hand while the action button fell back to
-				# "SELECT A CARD" — so the trainer looked picked and the button said
-				# nothing was. clear_current_action_selection() deselects the card and
-				# resets the button without leaving the hand screen, which is exactly
-				# the state a refused play should land in.
+				# Returning here left the card still highlighted in the hand while the
+				# action button fell back to "SELECT A CARD" — so the trainer looked
+				# picked and the button said nothing was.
+				# clear_current_action_selection() deselects the card and resets the
+				# button without leaving the hand screen, which is exactly the state a
+				# refused play should land in.
 				clear_current_action_selection()
 				return
 			hide_selection_mode_display_main()
@@ -13316,19 +11847,17 @@ func handle_action_normal_card() -> void:
 			start_evolution()
 		
 		_:
-			print("Unknown action: ", action_type)
+			pass
 
 # When the cancel button is clicked, hide everthing in card selection mode and show main screen again
 func cancel_button_pressed_hide_selection_mode() -> void:
 
-	# ISSUE #83: close the single-card preview (view-only) back to the board.
 	if pokemon_preview_active:
 		pokemon_preview_active = false
 		pokemon_preview_target = null
 		hide_selection_mode_display_main()
 		return
 
-	# ISSUE #83: close the bench VIEW back to the board.
 	if bench_view_active:
 		bench_view_active = false
 		hide_selection_mode_display_main()
@@ -13336,7 +11865,6 @@ func cancel_button_pressed_hide_selection_mode() -> void:
 
 		# If we're in attach mode, cancel the energy attachment
 	if card_attach_mode_active:
-		print("Energy attachment cancelled")
 		
 		# Clear the energy card awaiting target (it stays in the hand)
 		energy_card_awaiting_target = null
@@ -13349,14 +11877,12 @@ func cancel_button_pressed_hide_selection_mode() -> void:
 		return
 	
 	elif evolution_mode_active:
-		print("Evolution cancelled")
 		evolution_card_awaiting_target = null
 		evolution_mode_active = false
 		hide_selection_mode_display_main()
 		return
 	
 	elif retreat_mode_active:
-		print("Retreat energy selection cancelled")
 		_retreat_preset_target = null
 		retreat_mode_active = false
 		retreat_energies_selected.clear()
@@ -13365,15 +11891,12 @@ func cancel_button_pressed_hide_selection_mode() -> void:
 		return
 	
 	elif retreat_bench_selection_active:
-		print("Retreat bench selection cancelled")
 		retreat_bench_selection_active = false
 		retreat_energies_selected.clear()
 		retreat_cost_remaining = 0
 		hide_selection_mode_display_main()
 		return
 	
-	# Defender/energy-discard selection cancel (ISSUE #26): emit with null so the awaiting
-	# remove_one_energy returns null and the caller can refund the effect.
 	elif defender_energy_discard_active:
 		selected_card_for_action = null
 		defender_energy_discard_active = false
@@ -13381,10 +11904,6 @@ func cancel_button_pressed_hide_selection_mode() -> void:
 		defender_energy_chosen.emit(null)
 		return
 
-	# Trainer/Power selection cancel: emit signal with null so awaiting functions can continue
-	# OLD ISSUE 375: Energy-type pickers (Buzzap, Shift, Conversion 1/2) — answer the waiting effect with "nothing chosen".
-	# Cancel used to just close the screen and leave that effect suspended; using the Power again then woke BOTH copies
-	# on the next pick, and one closed the other's target screen — a frozen match (autotester).
 	elif energy_type_selection_active:
 		selected_card_for_action = null
 		energy_type_selection_active = false
@@ -13393,7 +11912,6 @@ func cancel_button_pressed_hide_selection_mode() -> void:
 		return
 
 	elif trainer_pokemon_selection_active:
-		print("Trainer pokemon selection cancelled")
 		last_prompt_cancelled = true
 		selected_card_for_action = null
 		trainer_pokemon_selection_active = false
@@ -13402,7 +11920,6 @@ func cancel_button_pressed_hide_selection_mode() -> void:
 		return
 	
 	elif trainer_deck_search_active:
-		print("Trainer deck search cancelled")
 		last_prompt_cancelled = true
 		selected_card_for_action = null
 		trainer_deck_search_active = false
@@ -13411,7 +11928,6 @@ func cancel_button_pressed_hide_selection_mode() -> void:
 		return
 	
 	elif trainer_discard_selection_active:
-		print("Trainer discard selection cancelled")
 		last_prompt_cancelled = true
 		trainer_discard_selected.clear()
 		trainer_discard_selection_active = false
@@ -13424,9 +11940,7 @@ func cancel_button_pressed_hide_selection_mode() -> void:
 		opponent_blocker.visible = true
 		bench_setup_phase_active = false
 		cancel_button.text = "Cancel"
-		cancel_button.theme = theme_negative   # ISSUE #292
-		# OLD: the opponent's prizes were drawn here, the player's back in _ready().
-		# draw_prize_cards(true)
+		cancel_button.theme = theme_negative
 		hide_selection_mode_display_main()
 
 		# MATCH EFFECTS: announce this opponent's special rules at the start of each game
@@ -13439,16 +11953,14 @@ func cancel_button_pressed_hide_selection_mode() -> void:
 		await _play_prize_draw()
 		arm_cry_watch()   # MATCH CRIES: the opening Active + Bench stay silent; everything after this cries
 
-		# The player calls the coin first. It changes nothing about the odds - it is
-		# the same 50/50 - but it feels like their call.
+		# The player calls the coin first.
 		await tutorial.on_coin_choice()
 		var called_heads: bool = await choose_heads_or_tails()
 		# The stacked tutorials always have the opponent go first: the flip lands on the
 		# side the player did not call.
 		if tutorial.forces_opponent_first():
 			coin_future.push_front(not called_heads)
-		var won_toss: bool = (await flip_coin(false, false, false)) == called_heads   # opening toss: not luck (user 2026-11-22)
-		# ISSUE #556: the toss WINNER chooses first or second (the tutorials keep the opponent going first).
+		var won_toss: bool = (await flip_coin(false, false, false)) == called_heads
 		var who_starts: bool = won_toss
 		if not tutorial.forces_opponent_first() and not _should_bail():
 			if won_toss:
@@ -13456,7 +11968,6 @@ func cancel_button_pressed_hide_selection_mode() -> void:
 			else:
 				var cpu_first: bool = cpu_ai.cpu_choose_go_first()
 				who_starts = not cpu_first
-				# ISSUE #559: no extra "Opponent won the coin toss..." line - straight to who is going first.
 			if _should_bail(): return
 
 		if who_starts:
@@ -13471,36 +11982,28 @@ func cancel_button_pressed_hide_selection_mode() -> void:
 # Opens any card array in enlarged selection mode when its container is clicked
 func array_container_clicked(event: InputEvent, card_array: Array) -> void:
 	if event is InputEventMouseButton and event.pressed:
-		# ISSUE #92 FIX: mouse-wheel notches arrive as pressed mouse buttons, so scrolling over a
-		# container used to open its enlarged selection view. Scrolling is not a click.
+		# Scrolling is not a click.
 		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
 			return
 		if msgbox_container.visible or coin_container.visible: return
 		# On the player's own turn a plain mouse click never opens the large hand: Alt + click does.
-		# Hand_Drag normally claims these clicks, but stands aside for the moments it is not free
-		# (a card still landing after a play), and a fast click used to fall through to here.
 		if card_array == player_hand and InputDevice.last == InputDevice.MOUSE and not event.alt_pressed \
 				and turn_number > 0 and not opponents_turn_active:
 			return
-		# ALT+CLICK TO VIEW (2026-11-10): either Bench opens from the MOUSE only with Alt held, and only
-		# when the board is the player's (can_open_viewer_by_click). The keyboard / pad cursor passes a
-		# click marked "nav" and keeps its own rules (Board_Nav only acts when input is expected).
+		# The keyboard / pad cursor passes a click marked "nav" and keeps its own rules (Board_Nav only
+		# acts when input is expected).
 		if (card_array == player_bench or card_array == opponent_bench) and not event.has_meta("nav"):
 			if not (event.alt_pressed and can_open_viewer_by_click()):
 				return
-			print("ALT-VIEW: Alt+click on a Bench -> bench view")
 		if card_array.size() > 0:
-			# ISSUE #83: viewing either bench is a VIEW (no "place on bench" action); clicking a card
-			# in it opens a single-card preview. Only flag it when we aren't already mid-action so it
-			# never hijacks a genuine bench selection (retreat/knockout/forced-switch set their own modes).
+			# Only flag it when we aren't already mid-action so it never hijacks a genuine bench selection
+			# (retreat/knockout/forced-switch set their own modes).
 			if (card_array == player_bench or card_array == opponent_bench) and not is_pokemon_selection_mode_active():
 				bench_view_active = true
 			show_enlarged_array_selection_mode(card_array)
 			tutorial.on_pile_viewed(card_array)
 
-# ISSUE #83: single-card preview — show one Pokémon plus its attached energies and tools laid out as
-# separate cards to its left (raised to line up), the focus card enlarged with its HP label beneath,
-# and only a centred Close button. Reached by clicking a card while viewing a bench.
+# Reached by clicking a card while viewing a bench.
 func show_pokemon_preview(pokemon: card_object) -> void:
 	if pokemon == null:
 		return
@@ -13512,22 +12015,19 @@ func show_pokemon_preview(pokemon: card_object) -> void:
 	display_array.append_array(pokemon.attached_cards)
 	display_array.append(pokemon)
 	show_enlarged_array_selection_mode(display_array)
-	header_label.text = pokemon.metadata.get("name", "")   # 2026-12-09: titles are Normal case
+	header_label.text = pokemon.metadata.get("name", "")
 	var extras := pokemon.attached_energies.size() + pokemon.attached_cards.size()
-	hint_label.text = fix_plurals(str(extras) + " attached card(s)") if extras > 0 else "No attached cards"   # ISSUE #389
+	hint_label.text = fix_plurals(str(extras) + " attached card(s)") if extras > 0 else "No attached cards"
 	action_button.visible = false
 	cancel_button.visible = true
 	cancel_button.text = "Close"
 	cancel_button.theme = theme_green
 	cancel_button.offset_left = -219.0
 	cancel_button.offset_right = 219.0
-	_add_preview_under_row(pokemon)   # ISSUE #440
+	_add_preview_under_row(pokemon)
 
 
-# ISSUE #440: what a Pokémon in play is sitting on / really is, all public information:
-# its evolution chain (oldest first -- Pichu, Pikachu under a Raichu), the real Ditto under
-# a Transform copy, and the card a Brock's Ninetales has Shapeshifted into. Lt. Surge's
-# Secret Plan stays hidden (it is not listed here on purpose).
+# Lt.
 func _preview_under_cards(pokemon: card_object) -> Array:
 	var under: Array = []
 	if pokemon.is_ditto_transformed and pokemon.ditto_original_uid != "":
@@ -13550,10 +12050,8 @@ func _preview_under_caption(pokemon: card_object) -> String:
 	return "Evolved from"
 
 
-## ISSUE #440: the single-card preview's left side becomes a column -- the attached
-## energies/tools on top (lifted, they lose their raise pad) and the cards underneath
-## below them, smaller, under a caption. Nothing changes when there is nothing underneath.
-const PREVIEW_UNDER_SCALE: float = 0.6   # TWEAKABLE: under-cards vs the energy cards' size
+## Nothing changes when there is nothing underneath.
+const PREVIEW_UNDER_SCALE: float = 0.6
 
 func _add_preview_under_row(pokemon: card_object) -> void:
 	var under: Array = _preview_under_cards(pokemon)
@@ -13627,7 +12125,7 @@ func _first_card_display_in(node: Node) -> Control:
 	return null
 
 ## A real PICKER owns the screen: an effect, attach, evolve, retreat, KO replacement... asking the
-## player to choose. The bench view and the single-card viewer are NOT pickers - they only look.
+## player to choose.
 func _picker_active() -> bool:
 	return (trainer_pokemon_selection_active or trainer_deck_search_active
 		or trainer_discard_selection_active or trainer_reorder_active
@@ -13641,21 +12139,16 @@ func _picker_active() -> bool:
 
 
 ## The rule: a card clicked in a SELECTABLE array is selected; only a card on a look-only screen
-## (the bench view, the viewer) opens the viewer. A view flag left on when a picker opens over it
-## (a bench power pressed inside the bench view, then its deck search) used to turn every pick
-## into "open the viewer" and hide the Select button - so a picker always drops the view flags.
+## (the bench view, the viewer) opens the viewer.
 func _drop_view_if_picking() -> void:
 	if (bench_view_active or pokemon_preview_active) and _picker_active():
-		print("VIEW->PICKER FIX ACTIVE: view flags dropped, a picker owns the screen")
 		bench_view_active = false
 		pokemon_preview_active = false
 		pokemon_preview_target = null
 
 
-## A modal over the board (pause menu, its Options, the forfeit dialog, the match log, the
-## stadium detail) owns the mouse. Card nodes read clicks in _input - BEFORE any GUI - so without
-## this a click on a menu button sitting over the Active also clicked the Active underneath.
-## Cards INSIDE the overlay itself are not covered by it.
+## A modal over the board (pause menu, its Options, the forfeit dialog, the match log, the stadium
+## detail) owns the mouse.
 func board_click_covered(card_node: Node) -> bool:
 	for layer in [pause_menu, options_overlay, forfeit_dialog]:
 		if layer != null and is_instance_valid(layer) and layer.visible and not layer.is_ancestor_of(card_node):
@@ -13669,36 +12162,28 @@ func board_click_covered(card_node: Node) -> bool:
 	return false
 
 
-## ONE PRESS, ONE CARD (2026-11-10): every card node reads clicks in its own _input, so a single
-## press reaches every card under the pointer, one after another. A double-click on a card in the
-## large hand view PLAYS it from the first handler - the hand view closes and the board comes back
-## - and the very same press then reached the Active underneath, which opened its viewer. The first
-## card a press reaches is the only one it counts for.
+## A double-click on a card in the large hand view PLAYS it from the first handler - the hand view
+## closes and the board comes back - and the very same press then reached the Active underneath,
+## which opened its viewer.
 var _card_click_frame: int = -1
 
 # Called when a card in selection mode is clicked
 func this_card_clicked(clicked_card: card_object) -> void:
 	var frame := Engine.get_process_frames()
 	if frame == _card_click_frame:
-		print("ONE-PRESS FIX ACTIVE: second card on the same press ignored (",
-			clicked_card.metadata.get("name", "") if clicked_card != null else "", ")")
 		return
 	_card_click_frame = frame
 	_drop_view_if_picking()
-	# ISSUE #315: the second click of a double-click on a single-pick screen presses
-	# the action button instead of being handled as an ordinary (toggling) click.
 	if _is_double_click(clicked_card) and _double_click_confirm(clicked_card):
 		return
 	# A mouse click on a card makes the same blip the keyboard / pad cursor makes when it moves.
-	# Not while a message or coin is up: _handle_card_click ignores the click then.
 	if InputDevice.last == InputDevice.MOUSE and GameState.autotest == null \
 			and not msgbox_container.visible and not coin_container.visible:
 		SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 	_handle_card_click(clicked_card)
 
 
-## ISSUE #315: records this click and says whether it completes a double-click on
-## the same card. A completed double-click resets, so a third click starts afresh.
+## A completed double-click resets, so a third click starts afresh.
 func _is_double_click(clicked_card: card_object) -> bool:
 	var now := Time.get_ticks_msec()
 	var is_double: bool = clicked_card != null and clicked_card == _last_click_card \
@@ -13712,14 +12197,11 @@ func _is_double_click(clicked_card: card_object) -> bool:
 	return is_double
 
 
-## ISSUE #315: DOUBLE-CLICK TO CONFIRM - only where ONE card is the whole answer.
 ##
 ## The first click already selected the card through the normal path, so the
 ## action button is already showing what will happen (PLAY, TAKE PRIZE, DISCARD
-## ENERGY, ATTACH...). The double-click just presses it - and only if it is live,
-## so a card that cannot be played does nothing. Never on a multi-select (more
-## than one card may be picked) or the reorder screen: there a second click is a
-## real deselect. Returns false to let the click be handled normally.
+## ENERGY, ATTACH...). Never on a multi-select (more than one card may be picked)
+## or the reorder screen: there a second click is a real deselect.
 func _double_click_confirm(clicked_card: card_object) -> bool:
 	# The autotest bot clicks in real-time bursts and presses the button itself.
 	if GameState.autotest != null:
@@ -13753,8 +12235,7 @@ func _double_click_confirm(clicked_card: card_object) -> bool:
 
 ## ALT+CLICK TO VIEW: the viewer (an Active) and the bench view open from a mouse click only on the
 ## player's own turn with the board free - no message, coin, effect, picker, animation, overlay or
-## turn change in progress. Exactly Hand_Drag's board_free(), the gate drag-to-play uses. (Shift's
-## enlarge-a-card preview is separate and still works at any time.)
+## turn change in progress.
 func can_open_viewer_by_click() -> bool:
 	return hand_drag != null and hand_drag.board_free()
 
@@ -13762,22 +12243,16 @@ func can_open_viewer_by_click() -> bool:
 func _handle_card_click(clicked_card: card_object) -> void:
 	# Don't allow card selection if action button is hidden (view-only mode) or messagebox is being displayed
 	if msgbox_container.visible or coin_container.visible: return
-	# ISSUE #83: the single-card preview is view-only — ignore clicks on the previewed/attached cards.
 	if pokemon_preview_active:
 		return
-	# ISSUE #83: clicking a card while viewing a bench opens the single-card preview of it, instead of
-	# the old behaviour of "selecting" it and showing a bogus PLACE ON BENCH button.
 	if bench_view_active:
 		show_pokemon_preview(clicked_card)
 		return
-	# ALT+CLICK TO VIEW (2026-11-10): a plain click on either Active kept opening its viewer by
-	# accident (a click meant for something else, the second half of a double-click). The viewer
-	# now needs Alt held on the click - the same trick that opens the large hand - and only when
-	# the board is the player's to act on (can_open_viewer_by_click). A plain click does nothing.
+	# The viewer now needs Alt held on the click - the same trick that opens the large hand - and
+	# only when the board is the player's to act on (can_open_viewer_by_click).
 	if not card_selection_mode_enabled and clicked_card != null \
 			and (clicked_card == player_active_pokemon or clicked_card == opponent_active_pokemon):
 		if CardDisplay.last_click_alt and can_open_viewer_by_click():
-			print("ALT-VIEW: Alt+click on Active -> viewer (", clicked_card.metadata.get("name", ""), ")")
 			show_pokemon_preview(clicked_card)
 		return
 	if not action_button.visible: return
@@ -13789,7 +12264,6 @@ func _handle_card_click(clicked_card: card_object) -> void:
 			# In attach mode, we're selecting a target Pokemon, not performing a card action
 			select_card_in_ui(clicked_card)
 			
-			print("Selected target Pokemon for energy attachment: ", selected_card_for_action.metadata["name"])
 			
 			# Update button to show it's ready to attach
 			action_button.text = "Attach energy"
@@ -13801,7 +12275,6 @@ func _handle_card_click(clicked_card: card_object) -> void:
 		elif evolution_mode_active:
 			select_card_in_ui(clicked_card)
 			
-			print("Selected evolution target: ", selected_card_for_action.metadata["name"])
 			
 			action_button.text = "Evolve"
 			action_button.disabled = false
@@ -13812,8 +12285,6 @@ func _handle_card_click(clicked_card: card_object) -> void:
 		elif retreat_mode_active:
 			if clicked_card == player_active_pokemon:
 				return
-			# ISSUE #83: attached tool cards are shown on the retreat screen but are NOT part of the
-			# retreat cost — only energies can be selected for discard, so ignore tool clicks.
 			if clicked_card in player_active_pokemon.attached_cards:
 				return
 
@@ -13831,7 +12302,7 @@ func _handle_card_click(clicked_card: card_object) -> void:
 					card_display.set_selected(true)
 			
 			retreat_cost_remaining = get_retreat_cost(player_active_pokemon) - retreat_energies_selected.size()
-			hint_label.text = fix_plurals("Select " + str(retreat_cost_remaining) + " energy card(s) to discard")   # ISSUE #389
+			hint_label.text = fix_plurals("Select " + str(retreat_cost_remaining) + " energy card(s) to discard")
 			
 			if retreat_cost_remaining <= 0:
 				action_button.text = "Discard & retreat"
@@ -13961,7 +12432,6 @@ func _handle_card_click(clicked_card: card_object) -> void:
 		# Normal card selection mode (not in attach mode)
 		select_card_in_ui(clicked_card)
 		
-		print("Selected card for action: ", selected_card_for_action.metadata["name"])
 		
 		# Update the button text and state based on the selected card
 		update_action_button()
@@ -13987,11 +12457,7 @@ func multi_select_min() -> int:
 	return trainer_discard_cards_needed if trainer_discard_cards_min < 0 else trainer_discard_cards_min
 
 # MULTI-SELECT: one place that words the hint + confirm button for the open multi-select, from
-# the current pick count. "N MORE" (greyed) until the minimum is met, then "CONFIRM (k)" — or
-# "SKIP" when nothing is picked and none are required. The caller's own hint stays in front.
-## ISSUE #473: the big pick-order number over a card - the Pokédex reorder's label (20% bigger than it
-## was: 72 -> 86, outline 12 -> 14), now also on every pick-several screen (Computer Search,
-## Maintenance, Energy Retrieval...). TWEAKABLE.
+# the current pick count.
 const PICK_NUMBER_FONT := 86
 const PICK_NUMBER_OUTLINE := 14
 
@@ -14013,8 +12479,7 @@ func add_pick_number_label(card_ui: Control, n: int) -> Label:
 	return num_label
 
 
-## ISSUE #473: re-numbers the picks on a pick-several screen - 1 on the first card picked, 2 on the next...
-## Un-picking a card renumbers the rest. Single-pick screens (one card is the whole answer) show none.
+## Un-picking a card renumbers the rest.
 func _refresh_multi_pick_numbers() -> void:
 	for root in [large_selection_container, small_selection_container]:
 		if root == null:
@@ -14050,15 +12515,13 @@ func refresh_multi_select_labels() -> void:
 		action_button.disabled = false
 		action_button.theme = theme_green
 
-# ISSUE #75/#78: clear ALL currently-selected cards for the in-progress action — a single-select
-# (a hand/bench card) OR a multi-select mode (retreat energy discard, trainer discard, Pokédex
-# reorder). Stops each card's selection animation (set_selected(false) / un-dim / strip number
-# labels), empties the cached selection arrays, and resets the action button + hint back to the
-# "nothing selected yet" state of the CURRENT mode — WITHOUT cancelling the mode, so the player can
-# immediately start re-selecting. Triggered by clicking a blank space OR right-clicking (#78).
+# Stops each card's selection animation (set_selected(false) / un-dim / strip number labels),
+# empties the cached selection arrays, and resets the action button + hint back to the "nothing
+# selected yet" state of the CURRENT mode — WITHOUT cancelling the mode, so the player can
+# immediately start re-selecting.
 func clear_current_action_selection() -> void:
-	# ISSUE #83: the bench view and single-card preview are view-only — nothing is "selected", so a
-	# blank-space / right-click has nothing to clear (and must not disturb the view).
+	# the bench view and single-card preview are view-only — nothing is "selected", so a blank-space
+	# / right-click has nothing to clear (and must not disturb the view).
 	if pokemon_preview_active or bench_view_active:
 		return
 
@@ -14070,7 +12533,7 @@ func clear_current_action_selection() -> void:
 		retreat_energies_selected.clear()
 		var cost = get_retreat_cost(player_active_pokemon)
 		retreat_cost_remaining = cost
-		hint_label.text = fix_plurals("Select " + str(cost) + " energy card(s) to discard")   # ISSUE #389
+		hint_label.text = fix_plurals("Select " + str(cost) + " energy card(s) to discard")
 		action_button.text = str(cost) + " ENERGY REMAINING"
 		action_button.disabled = true
 		action_button.theme = theme_disabled
@@ -14114,27 +12577,20 @@ func clear_current_action_selection() -> void:
 # ==============================================================================
 
 # Follows the mouse for as long as the key is held.
-## ISSUE #465: keys / pad stay locked for this long after the last card flight / animation blocker
-## went away. Chained steps (a draw, then the hand redraw, then a message; an attach flight, then the
-## refresh) leave a few frames between blockers where the mouse is shut out but A / Space / the
-## d-pad went through. TWEAKABLE (ms).
+## Chained steps (a draw, then the hand redraw, then a message; an attach flight, then the refresh)
+## leave a few frames between blockers where the mouse is shut out but A / Space / the d-pad went
+## through.
 const INPUT_SETTLE_MS := 250
 var _last_anim_busy_ms: int = -100000
-## ISSUE #465: true from the player's turn starting until their turn-start draw(s) have landed - the
-## cursor sits on the hand from the start of the turn, and A opened it before the first card arrived.
 var player_turn_start_running: bool = false
-var _issue465_logged_ms: int = 0
 
-## ISSUE #465: true while keys / pad must not act on the board (an animation is running or only just
-## finished, or the turn-start draw is still landing). Board_Nav and Hand_Drag read it.
-# ── HP CHANGE FEEDBACK (AUDIT 2026-11-17) ─────────────────────────────────────────────────
+## true while keys / pad must not act on the board (an animation is running or only just finished, or
+## the turn-start draw is still landing).
+# ── HP CHANGE FEEDBACK ─────────────────────────────────────────────────
 # ~200 effects change a Pokemon's HP directly (damage counters from Powers, Damage Swap, heals from Bodies...)
-# with no sound, no movement and no number. Every frame the DAMAGE on each Pokemon in play (max HP - HP, so an
-# evolution or an HP Tool is not a "heal") is compared with last frame; a change nobody announced within
-# HP_FEEDBACK_GRACE_MS (float_label_over notes it) gets the standard one: the damage thump + a shake + "-N HP",
-# or the heal chime + sparkle + "+N HP".
-const HP_FEEDBACK_GRACE_MS := 350   # TWEAKABLE: an announcement this long BEFORE the change covers it
-const HP_FEEDBACK_WAIT_MS := 600    # TWEAKABLE: how long an effect has AFTER the change to show its own label
+# with no sound, no movement and no number.
+const HP_FEEDBACK_GRACE_MS := 350
+const HP_FEEDBACK_WAIT_MS := 600
 var _hp_label_any_ms: int = -100000    # last time any "-N HP" / "+N HP" floating label was shown (positional ones)
 var _dmg_seen: Dictionary = {}         # instance_id -> damage taken last frame
 var _hp_feedback_ms: Dictionary = {}   # instance_id -> when its HP change was last announced
@@ -14191,29 +12647,23 @@ func _announce_hp_change(card: card_object, damage_delta: int, is_opponent: bool
 		if attack_vfx != null:
 			attack_vfx.play_heal(card)
 		float_label_over(card, "+" + str(-damage_delta) + " HP", Color.GREEN, is_opponent)
-	print("AUDIT 2026-11-17 FIX ACTIVE: unannounced HP change on ", card.metadata.get("name", ""), " (", -damage_delta, ") given feedback")
 
 
 func nav_input_settling() -> bool:
 	var busy: bool = player_turn_start_running or animation_blocker.visible or _anim_in_flight 		or Time.get_ticks_msec() - _last_anim_busy_ms < INPUT_SETTLE_MS
-	if busy and Time.get_ticks_msec() - _issue465_logged_ms > 1000:
-		_issue465_logged_ms = Time.get_ticks_msec()
 	return busy
 
 
 func _process(_delta: float) -> void:
-	_sync_touch_undo()   # ISSUE #607
+	_sync_touch_undo()
 	if animation_blocker.visible or _anim_in_flight:
 		_last_anim_busy_ms = Time.get_ticks_msec()
 	_watch_hp_changes()
 	_poll_status_badges()
 	league_stats.poll(self)
-	# ISSUE #553: headers are set from upper-cased card names in many places; Δ (capital delta) draws
-	# as a triangle, so swap it back to the Delta Species δ wherever it lands.
 	if header_label != null and String(header_label.text).contains("Δ"):
 		header_label.text = String(header_label.text).replace("Δ", "δ")
-	# DEV: hold Ctrl to see the opponent's hand + Prize cards. Polled (not an input event) so it works at any moment —
-	# the CPU's turn, message boxes, input blockers, card previews — and alt-tab can't strand it.
+	# DEV: hold Ctrl to see the opponent's hand + Prize cards.
 	if DebugMode.is_enabled() and GameState.autotest == null:
 		var ctrl_held := Input.is_key_pressed(KEY_CTRL)
 		if ctrl_held != _reveal_held:
@@ -14230,14 +12680,9 @@ func _process(_delta: float) -> void:
 
 
 # Swaps the preview to whatever card the mouse has moved onto.
-# Deliberately sticky, matching the deck builder: it only ever changes to ANOTHER card,
-# never back to nothing. Sliding between two cards crosses a few pixels of empty table,
-# and tearing the overlay down and rebuilding it on every crossing flashes the board
-# through for a frame. Releasing the key is the only thing that closes the preview.
 func _refresh_card_zoom() -> void:
 	var card_node := _get_hovered_card_node()
 	if card_node == null:
-		# ISSUE #547: the Stadium is a plain TextureRect, not a CardDisplay, so the hit test never saw it.
 		var st := _hovered_stadium_image()
 		if st != null and not _stadium_zoomed:
 			_stadium_zoomed = true
@@ -14249,7 +12694,6 @@ func _refresh_card_zoom() -> void:
 	_show_card_zoom(card_node)
 
 
-## ISSUE #547: TRUE while the Shift preview is showing the Stadium.
 var _stadium_zoomed := false
 
 ## The stadium image under the mouse (or the board cursor on it), else null.
@@ -14271,8 +12715,7 @@ func _get_hovered_card_node() -> CardDisplay:
 		var focused: CardDisplay = board_nav.focused_card_node()
 		if focused != null:
 			return focused if _card_is_previewable(focused) else null
-	# The precise answer, for when the mouse is genuinely over a card Control. It may be over a
-	# wrapper or a label sitting on the card rather than the card itself, so walk up a few levels.
+	# The precise answer, for when the mouse is genuinely over a card Control.
 	var node: Node = get_viewport().gui_get_hovered_control()
 	for i in range(6):
 		if node == null:
@@ -14282,14 +12725,9 @@ func _get_hovered_card_node() -> CardDisplay:
 			return card if _card_is_previewable(card) else null
 		node = node.get_parent()
 	# Nothing found, which on this screen is the normal case rather than the exception: the match
-	# lays full-screen transparent ColorRects over the whole board — the message box, the
-	# opponent-turn blocker, the animation blocker, the played-trainer overlay — and each of them
-	# swallows GUI hover for every pixel behind it. Reading a card WHILE a message is up is the
-	# entire point of the feature, so fall back to hit-testing the card rects directly. This is the
-	# same test Card_Image_Loader already uses to decide whether a click landed on a card
-	# (is_visible_in_tree + get_global_rect), so anything clickable is also enlargeable — including
-	# cards that ignore the mouse entirely, like the energies and tools stacked behind a bench
-	# Pokemon and the top card of a discard pile.
+	# lays full-screen transparent ColorRects over the whole board — the message box, the opponent-
+	# turn blocker, the animation blocker, the played-trainer overlay — and each of them swallows
+	# GUI hover for every pixel behind it.
 	return _find_card_under_mouse(self)
 
 
@@ -14306,9 +12744,7 @@ func _find_card_under_mouse(root_node: Node) -> CardDisplay:
 		# Keep the LAST match rather than returning the first: siblings draw in child order and
 		# later branches of the tree draw over earlier ones, so the last hit is the one on top.
 		topmost = card
-	# Face-down cards are counted in that search and only rejected here, at the end. They are
-	# still what the mouse is on — so whatever is lying behind one stays hidden rather than
-	# being previewed straight through it.
+	# Face-down cards are counted in that search and only rejected here, at the end.
 	return topmost if _card_is_previewable(topmost) else null
 
 
@@ -14320,9 +12756,7 @@ func _collect_card_displays(node: Node, out: Array) -> Array:
 	return out
 
 
-# A card can be enlarged only if it is on screen and face up. Face-down covers the
-# opponent's hand and both players' prize cards; an effect that reveals one redraws it
-# face up, so it becomes previewable at that point with no special casing here.
+# A card can be enlarged only if it is on screen and face up.
 func _card_is_previewable(node: CardDisplay) -> bool:
 	if node == null or not is_instance_valid(node):
 		return false
@@ -14341,13 +12775,12 @@ func _show_card_zoom(card_node: CardDisplay) -> void:
 	_open_card_zoom(card_node, str(card_node.card_uid))
 
 
-## The preview overlay for any card image on the board (a CardDisplay, or the Stadium - ISSUE #547).
 func _open_card_zoom(card_node: TextureRect, uid: String) -> void:
 	if uid.split("-").size() != 2:
 		return
 
-	# An overlay is already up and the mouse has slid onto another card - hand the new card to
-	# the live panel. Freeing and rebuilding the CanvasLayer lets the board flash through for a frame.
+	# An overlay is already up and the mouse has slid onto another card - hand the new card to the live
+	# panel.
 	if is_zoomed and detail_panel != null and is_instance_valid(detail_panel):
 		detail_panel.show_card(uid)
 		detail_panel.retarget(card_node)
@@ -14377,7 +12810,7 @@ func _hide_card_zoom() -> void:
 		return
 	is_zoomed = false
 	zoomed_card_node = null
-	_stadium_zoomed = false   # ISSUE #547
+	_stadium_zoomed = false
 	# The panel plays its close animation and frees the overlay itself.
 	if detail_panel != null and is_instance_valid(detail_panel):
 		detail_panel.close_and_free()
@@ -14405,12 +12838,7 @@ func _input(event: InputEvent) -> void:
 	# -- Hold Shift to enlarge the card under the mouse -------------------------
 	# First branch in the function on purpose, so a card can be read at ANY moment -
 	# including with a message box up, which is exactly when you want to look at the
-	# card the opponent just played. Shift is not the accept key, so opening a preview
-	# never competes with the Space/Enter that dismisses the message afterwards.
-	# `not match_log_open` so Shift can't open a card preview underneath the log —
-	# the log's own swallow branch sits below this one, and this branch is
-	# deliberately first. The RELEASE is still processed unconditionally, so a
-	# Shift held across the log opening can't strand zoom_held at true.
+	# card the opponent just played.
 	if UIInput.is_zoom_start(event) and not match_log_open:
 		zoom_held = true
 		_refresh_card_zoom()
@@ -14423,22 +12851,18 @@ func _input(event: InputEvent) -> void:
 	# While a card is enlarged the preview owns the screen: every other input is
 	# swallowed, so a click aimed at closing it cannot acknowledge the message box,
 	# select a card or open the forfeit prompt behind the player's back and carry the
-	# match on underneath something they are still reading. Releasing Shift is the only
-	# way out. Card nodes are deeper in the tree, so their own _input runs before this
-	# one and is blocked separately - see CardDisplay.zoom_active.
+	# match on underneath something they are still reading.
 	if is_zoomed:
-		# ISSUE #463: directions still move the board cursor under the preview (keys / pad), so the
-		# preview cycles through the cards - hand, bench, actives, piles. Nothing is selected.
+		# Nothing is selected.
 		if board_nav != null and InputDevice.using_nav() and UIInput.nav_direction(event) != Vector2i.ZERO:
 			board_nav.preview_step(UIInput.nav_direction(event))
 		get_viewport().set_input_as_handled()
 		return
 
 	# -- Caps Lock opens the match message log ---------------------------------
-	# Placed after the preview branches so the log can't open underneath an open
-	# card preview, and BEFORE the message-box branch below so opening the log to
-	# re-read a message doesn't also dismiss the message you opened it for.
-	# COPY PICK: Metronome & co. are waiting for a copy row - nothing else on the screen answers.
+	# Placed after the preview branches so the log can't open underneath an open card preview, and
+	# BEFORE the message-box branch below so opening the log to re-read a message doesn't also
+	# dismiss the message you opened it for.
 	if copy_pick_active and not msgbox_container.visible and not _copy_pick_menu_open():
 		if _copy_pick_input(event):
 			return
@@ -14451,12 +12875,10 @@ func _input(event: InputEvent) -> void:
 	# While the log is open it owns the screen, exactly like the card preview
 	# above: the board is frozen and every event is swallowed so a click or a
 	# stray Space can't advance a message, pick a card or open the forfeit prompt
-	# behind something the player is still reading. Escape closes the log rather
-	# than falling through to the forfeit branch further down.
+	# behind something the player is still reading.
 	#
 	# Scrolling is driven by hand rather than left to the ScrollContainer -- see
-	# the note in Match_Log_Panel.gd. That is what makes the wheel work with the
-	# cursor anywhere on screen instead of only over the panel.
+	# the note in Match_Log_Panel.gd.
 	if match_log_open:
 		if UIInput.is_cancel(event) or _match_log_x_pressed(event):
 			_close_match_log()
@@ -14472,9 +12894,7 @@ func _input(event: InputEvent) -> void:
 	#
 	# NOTHING IS CONSUMED EXCEPT THE ESCAPE THIS BRANCH ACTS ON. _input() runs before GUI
 	# picking, so marking a click handled here would take it away from the menu's own
-	# buttons — and from the options screen's, while that is on top. Both are Controls on a
-	# CanvasLayer above the board, and the dim behind each of them stops the mouse, so
-	# returning uncaptured is enough to keep the board out of it.
+	# buttons — and from the options screen's, while that is on top.
 	#
 	# Escape is left alone while the options screen is up: that screen handles its own
 	# (Options_Script._input) and closes back to this menu.
@@ -14487,13 +12907,9 @@ func _input(event: InputEvent) -> void:
 
 	# While the forfeit confirmation is up it owns the screen: swallow all gameplay input so
 	# a click can't acknowledge a message box, cancel a mode or move a card underneath it.
-	# The dialog's own buttons are Controls, and GUI input is processed AFTER _input(), so
-	# returning here still lets Forfeit/Cancel receive their clicks. ESC closes it, matching
-	# the "escape backs out" behaviour used everywhere else in the game.
 	if forfeit_dialog != null and is_instance_valid(forfeit_dialog):
 		# Same yes/no key rule as every other prompt in the game: accept confirms,
-		# cancel backs out. Note the dialog is OPENED by Escape, so Escape-then-
-		# Space forfeits the match — see the comment on the yes/no branch below.
+		# cancel backs out.
 		if UIInput.is_cancel(event):
 			_close_forfeit_dialog()
 			get_viewport().set_input_as_handled()
@@ -14503,13 +12919,8 @@ func _input(event: InputEvent) -> void:
 		return
 
 	# ── Message box: Space / Enter / Escape all advance it ──────────────────────
-	# Mirrors the mouse handler further down (any click acknowledges), so a message
-	# can be read through without touching the mouse. This sits ABOVE the Escape
-	# branch below because that one returns unconditionally — Escape would
-	# otherwise be swallowed while a message is up.
-	# The event is consumed so Space/Enter can't also fire "ui_accept" on whatever
-	# button happens to hold focus behind the box.
-	# TRAINER UNDO: B / Esc / Backspace on "You played X!" takes the card back (see trainer_undo_open).
+	# Mirrors the mouse handler further down (any click acknowledges), so a message can be read through
+	# without touching the mouse.
 	if msgbox_container.visible and msg_cancel_window and UIInput.is_cancel(event):
 		get_viewport().set_input_as_handled()
 		msg_cancelled = true
@@ -14533,9 +12944,7 @@ func _input(event: InputEvent) -> void:
 
 	# ── The keyboard / pad cursor (Board_Nav.gd) ────────────────────────────────
 	# Arrows / D-pad / stick move it, accept presses what it is on, B / Backspace /
-	# Escape back out of the open screen. It hands an event back (false) when the
-	# branches below should have it: YES on a yes/no prompt, and Escape with nothing
-	# to back out of, which opens the pause menu.
+	# Escape back out of the open screen.
 	if board_nav != null and board_nav.handle_input(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -14544,9 +12953,7 @@ func _input(event: InputEvent) -> void:
 	# These are drawn as the selection-mode action/cancel buttons rather than a
 	# message box (see Trainer_Effects.gym1_prompt_yes_no, ~100 call sites), so they
 	# need their own branch: accept presses the YES button, cancel presses the NO
-	# button. Deliberately gated on yes_no_prompt_active alone — ordinary selection
-	# modes keep their existing mouse-only handling, so Space can't confirm a
-	# half-made card selection and Escape still opens the forfeit prompt there.
+	# button.
 	if yes_no_prompt_active:
 		if UIInput.is_accept(event):
 			if action_button.visible and not action_button.disabled:
@@ -14575,10 +12982,8 @@ func _input(event: InputEvent) -> void:
 			_show_pause_menu()
 		return
 
-	# Dev cheat keys — 9 = instant win, 0 = instant lose, D = both draw, S = both shuffle,
-	# E = both attach energy, J = heal actives (was H - H is "jump to hand" now), B = heal bench.
-	# Gated on DebugMode (Debug_Mode.gd) so a release build can't throw or steal a match with
-	# a single keypress. In the editor debug mode is always on, so this changes nothing day to day.
+	# Dev cheat keys — 9 = instant win, 0 = instant lose, D = both draw, S = both shuffle, E = both
+	# attach energy, J = heal actives (was H - H is "jump to hand" now), B = heal bench.
 	if DebugMode.is_enabled() and event is InputEventKey and event.pressed and not game_is_over:
 		if event.keycode == KEY_9:
 			game_end_logic(false)   # player wins
@@ -14600,24 +13005,14 @@ func _input(event: InputEvent) -> void:
 			
 	if event is InputEventMouseButton and event.pressed:
 
-		# ISSUE #92 FIX: the mouse wheel arrives as an InputEventMouseButton with pressed == true, so
-		# every notch of scrolling was being treated as a click — it acknowledged message boxes and,
-		# whenever the cursor wasn't over a card, cleared the player's in-progress selection. That made
-		# a hand of 8+ cards (which goes into a scroll box) impossible to scroll through without losing
-		# the selected card. Scrolling is not a click: drop wheel events here and let the ScrollContainer
-		# under the cursor do its job.
-		# The MIDDLE button is dropped by the same test. It has no job in a match and was landing here
-		# as an ordinary left-click — and since it is the same physical control as the wheel, a firm
-		# scroll press was throwing away a card selection. UIInput.is_inert_mouse_button() is the one
-		# definition of "this mouse button does nothing", shared with the card nodes.
+		# That made a hand of 8+ cards (which goes into a scroll box) impossible to scroll through without
+		# losing the selected card.
 		if UIInput.is_inert_mouse_button(event):
 			return
 
 		# TRAINER UNDO: right-click on "You played X!" takes the card back.
-		# ISSUE #607: so does a tap on the touch Undo button (this handler sees the click before the button does).
 		if msgbox_container.visible and msg_cancel_window and event.button_index == MOUSE_BUTTON_LEFT 				and event.pressed and _touch_undo_btn != null and _touch_undo_btn.visible 				and _touch_undo_btn.get_global_rect().has_point(event.position):
 			get_viewport().set_input_as_handled()
-			print("ISSUE #607 FIX ACTIVE: touch Undo - Trainer taken back")
 			msg_cancelled = true
 			message_acknowledged.emit()
 			return
@@ -14633,17 +13028,12 @@ func _input(event: InputEvent) -> void:
 			message_acknowledged.emit()
 			return
 
-		# ISSUE #91 FIX: right-click is the "back/cancel" button (it will map to controller B/O later).
 		# When a Cancel button is on screen, right-clicking anywhere presses it — the same as clicking
-		# the button itself, whatever its current label ("Cancel", "Done", "CLOSE"). With no Cancel
-		# button up there is nothing to back out of, so it falls back to ISSUE #80's behaviour: treat it
-		# as a blank-space click, clearing every selected card for the in-progress action without
-		# cancelling the mode.
+		# the button itself, whatever its current label ("Cancel", "Done", "CLOSE").
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			if cancel_button.visible and not cancel_button.disabled:
 				cancel_button.pressed.emit()
 			elif _multi_select_in_progress():
-				# ISSUE #509: a multi-pick keeps its picks - a right-click only un-picks the card under it.
 				var picked := _selected_card_under_mouse()
 				if picked != null:
 					_handle_card_click(picked)
@@ -14670,7 +13060,6 @@ func _input(event: InputEvent) -> void:
 			for card_ui in small_selection_container.get_children():
 				if card_ui.get_global_rect().has_point(mouse_pos) and card_selection_mode_enabled == true:
 					clicked_on_card = true
-					print("the game thinks a card has been clicked")
 					break
 
 		# NEW: Only check large selection container if it's visible
@@ -14680,20 +13069,15 @@ func _input(event: InputEvent) -> void:
 					clicked_on_card = true
 					break
 
-		# ISSUE #75: clicking a blank space clears ALL selected cards for the current action (single
-		# OR multi-select), resetting to the "nothing selected" state without cancelling the mode.
-		# Previously multi-select modes either did a partial single-card clear (leaving cards visually
-		# selected while the button wrongly reset to "Select A Card") or bailed without clearing.
 		if not clicked_on_card:
-			# ISSUE #509: ...but only for a one-card pick. A pick-several screen keeps its picks on a
-			# blank click; un-pick a card by clicking it (left or right).
+			# A pick-several screen keeps its picks on a blank click; un-pick a card by clicking it
+			# (left or right).
 			if _multi_select_in_progress():
 				return
 			clear_current_action_selection()
 
 
-## ISSUE #509: true while a pick-several screen is open (retreat paying 2+ Energy, a discard / search
-## needing 2+ cards, the Pokédex reorder). Blank / right clicks must not wipe those picks.
+## Blank / right clicks must not wipe those picks.
 func _multi_select_in_progress() -> bool:
 	if pokemon_preview_active or bench_view_active:
 		return false
@@ -14704,7 +13088,6 @@ func _multi_select_in_progress() -> bool:
 	return trainer_reorder_active
 
 
-## ISSUE #509: the already-picked card (retreat Energy or multi-select pick) under the mouse, or null.
 func _selected_card_under_mouse() -> card_object:
 	var mouse_pos := get_global_mouse_position()
 	var picked: Array = []
@@ -14721,7 +13104,6 @@ func _selected_card_under_mouse() -> card_object:
 
 # ── Dev debug cheat keys (in-match) ──────────────────────────────────────────────────────
 # Only reachable while DebugMode.is_enabled() — see the key handling in _input() above.
-# D: both players draw 1 card.
 func debug_key_both_draw() -> void:
 	await card_ops.draw_n(false, 1)
 	if _should_bail(): return
@@ -14812,7 +13194,6 @@ func _ready() -> void:
 	# this sets, and the old scrolling background is freed here.
 	_build_board_layout()
 
-	# ISSUE #35: pick up the player's Options rule choices for this match.
 	burn_rules = GameState.burn_rule_setting
 	confusion_rules = GameState.confusion_rule_setting
 
@@ -14885,11 +13266,7 @@ func _ready() -> void:
 		if _coin_tex != null:
 			tex_heads = _coin_tex
 		
-	# ISSUE #289: 0.5 -> 1.0, the same doubling the intro, the outro and the
-	# best-of-three tracker got. This is the "intro to main match" half of it.
-	# MATCH TRANSITION: the overlay is already showing this board's exact background
-	# on top of it, and removes itself the moment the dealt hand lines up with the real
-	# one - so the board must be fully visible from its first frame, never fading.
+	# This is the "intro to main match" half of it.
 	if MatchTransition.is_active():
 		modulate.a = 1.0
 	else:
@@ -14907,7 +13284,6 @@ func _ready() -> void:
 
 	cancel_button.pressed.connect(cancel_button_pressed_hide_selection_mode)
 	action_button.pressed.connect(action_button_pressed_perform_action)
-	# ISSUE #302: showing or hiding either bottom button re-runs the shared layout.
 	action_button.visibility_changed.connect(queue_bottom_buttons_layout)
 	cancel_button.visibility_changed.connect(queue_bottom_buttons_layout)
 	attack_buttons_container.get_node("cancel_attack_mode_button").pressed.connect(hide_attack_buttons)
@@ -14915,16 +13291,13 @@ func _ready() -> void:
 	# _build_board_layout() hid the buttons and moved End Turn onto the footer, so
 	# it is connected through the reference the layout kept.
 	if _end_turn_btn != null and is_instance_valid(_end_turn_btn):
-		# ISSUE #218: "End turn pressed = buttons disabled". The turn is committed
-		# the instant it is pressed, so the rows and the button itself go dead here
-		# rather than waiting for the state change to propagate.
+		# The turn is committed the instant it is pressed, so the rows and the
+		# button itself go dead here rather than waiting for the state change to
+		# propagate.
 		_end_turn_btn.pressed.connect(_on_end_turn_pressed)
 	attack_buttons_container.visible = false
 	
 	
-	
-
-
 	opponent_deck_name = GameState.current_opponent_deck
 	load_opponent_data_by_name(GameState.current_opponent_name)
 
@@ -14936,7 +13309,6 @@ func _ready() -> void:
 	_apply_board_labels()
 
 	# Load the opponent's coin texture for "opponent flips" animations.
-	# Falls back to the player's coin (tex_heads) at flip time if absent.
 	var _opp_coin_name: String = opponent_data.get("coin_reward", "")
 	if _opp_coin_name != "":
 		var _opp_tex = load("res://Image_Assets/Coins/" + _opp_coin_name + ".png")
@@ -14946,8 +13318,8 @@ func _ready() -> void:
 	# Read prize card count from opponent JSON (default 6 if not specified)
 	amount_of_prize_cards = int(opponent_data.get("prize_cards", 6))
 
-	# The match intro overlay starts this same track itself, as the dealt hand flips over
-	# (or at once on a skip) - the deal happens in quiet. Without the overlay, start it now.
+	# The match intro overlay starts this same track itself, as the dealt hand flips over (or
+	# at once on a skip) - the deal happens in quiet.
 	if not MatchTransition.is_active():
 		play_opponent_music()
 
@@ -14964,11 +13336,7 @@ func _ready() -> void:
 	elif GameState.test_match_mode:
 		player_deck_name = "TEST"
 		hide_hidden_cards = false
-		# ISSUE #5 FIX ACTIVE: tint the input blockers a pale red during TEST matches so gaps in
-		# their coverage (e.g. areas that should be unclickable but aren't) are visible for
-		# debugging. Normal matches keep them fully transparent. Kept at 20% alpha on a pale
-		# (not saturated) red so a blocker appearing mid-match doesn't flash the whole screen.
-		# Switched OFF for now (user 2026-11-27): flip TINT_TEST_BLOCKERS to bring it back.
+		# Normal matches keep them fully transparent.
 		const TINT_TEST_BLOCKERS := false
 		if TINT_TEST_BLOCKERS:
 			var debug_blocker_color = Color(1.0, 0.55, 0.55, 0.2)
@@ -14989,16 +13357,13 @@ func _ready() -> void:
 	setup_opponent(opponent_deck_name)
 
 	# MATCH EFFECT: max_hp_modifier — shift every pokemon's max HP for the whole game.
-	# Applied to deck + hand per side (prizes are drawn from the deck later, so this covers all cards).
 	apply_max_hp_modifier_match_effect()
 	
 	# Player hand and opponent hand have to be connected after the intiial setup to prevent bugs on clicking
 	player_hand_container.gui_input.connect(array_container_clicked.bind(player_hand))
 	opponent_hand_container.gui_input.connect(array_container_clicked.bind(opponent_hand))
 
-	# Mouse drag-play off the bar, and the keyboard / pad cursor. Added LAST on purpose:
-	# _input runs in reverse tree order, so Hand_Drag sees a press on a hand card before
-	# the card nodes and the hand container do, and can claim it as a pick-up / drag.
+	# Mouse drag-play off the bar, and the keyboard / pad cursor.
 	hand_drag = Node.new()
 	hand_drag.name = "HandDrag"
 	hand_drag.set_script(preload("res://Scripts/Main_Match_Gameplay_Scripts/Hand_Drag.gd"))
@@ -15012,10 +13377,6 @@ func _ready() -> void:
 	add_child(board_nav)
 
 	cpu_ai.opponent_setup_pokemon_from_hand()
-	# OLD: the player's prizes were set aside before the setup screen. They are now
-	# drawn (and animated in) once the Active and Bench are chosen - see
-	# _play_prize_draw(), called where the bench setup phase ends.
-	# draw_prize_cards(false)
 	update_action_button()
 
 	update_deck_icon(false)

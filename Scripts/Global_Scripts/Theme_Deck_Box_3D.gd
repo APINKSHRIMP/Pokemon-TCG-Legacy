@@ -2,7 +2,6 @@ class_name ThemeDeckBox3D
 extends SubViewportContainer
 
 # ============================================================
-# THEME DECK BOX 3D - a theme deck's box as a real little 3D object (2026-11-30).
 #
 # Art lives in Image_Assets/Theme_Decks as "<set_id>_<Deck Name>.png" (front) and
 # "<set_id>_<Deck Name>_Back.png" (back, when one exists - Base to Neo all have one).
@@ -16,7 +15,6 @@ extends SubViewportContainer
 #    FOLD_SHARE of the photo) or, for ROUND_DECKS, curved. Straight-on the bent photo
 #    looks exactly like the photo (vertices keep their x, only gain depth); turning, the
 #    panels foreshorten and are lit by a real light, which is what sells the depth. A
-#    flat photo swung about read as a flat picture (user, 2026-11-30).
 #  - Flat front scans (Ruby, Sapphire, Oasis, Caravan) become a cuboid with sides shaded
 #    from the front's edges; the wobble never turns far enough to show the missing back.
 #
@@ -41,7 +39,7 @@ const FOLD_ANGLE := 55.0        # degrees the side panels angle back from the fr
 const ROUND_DEPTH := 0.3        # how far (x width) a rounded box's edges curve back
 const BENT_STRIPS := 48         # vertical strips the bent photo is built from
 ## The EX boxes that are rounded rather than hexagonal (Team Rocket Returns, Delta Species,
-## Legend Maker). Everything else cut-out is folded.
+## Legend Maker).
 const ROUND_DECKS := ["Jessie", "James", "Breakthrough", "Steeplechase", "Groundbreaker", "Shadowquake"]
 
 var _vp: SubViewport
@@ -97,7 +95,7 @@ static func art_path(set_id: String, deck_name: String, suffix: String = "") -> 
 	return p if ResourceLoader.exists(p) else ""
 
 
-## Builds the box for one deck. Clears it when the deck has no art.
+## Builds the box for one deck.
 func show_deck(set_id: String, deck_name: String) -> void:
 	if _pivot == null:
 		await ready
@@ -162,9 +160,8 @@ func _darkened(img: Image) -> Image:
 	return out
 
 
-## The photo bent onto the box's shape: BENT_STRIPS vertical strips, each keeping its x
-## (so straight-on it IS the photo) and pushed back in z by the hexagonal fold or the curve.
-## Flat per-strip normals keep the folds crisp under the light.
+## The photo bent onto the box's shape: BENT_STRIPS vertical strips, each keeping its x (so
+## straight-on it IS the photo) and pushed back in z by the hexagonal fold or the curve.
 func _add_bent(tex: Texture2D, w: float, h: float, round: bool) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -286,9 +283,7 @@ func _avg(img: Image, x0: int, y0: int, bw: int, bh: int) -> Color:
 	return Color(r / n, g / n, b / n) if n > 0.0 else Color.GRAY
 
 
-## A small texture blending edge colours `a` into `b`. Vertical panels (sides): bands run
-## down the texture, blend runs across it. Horizontal panels (top/bottom): bands run across,
-## blend runs down. Fixed: the top row of a top/bottom panel is `a`.
+## A small texture blending edge colours `a` into `b`.
 func _edge_gradient(a: Array, b: Array, horizontal: bool) -> Texture2D:
 	const STEPS := 16
 	var n := a.size()

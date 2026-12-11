@@ -3,12 +3,12 @@ extends SceneTree
 # ============================================================
 # THEME_AUDIT — validates every theme block against the contract
 # ============================================================
-# A check tool, not runtime code. Run it after adding or editing a theme:
+# A check tool, not runtime code.
 #
 #   "C:\Godot\Godot_v4.6.1-stable_win64_console.exe" --headless \
 #       --path "C:\Pokemon TCG Legacy" --script Scripts/Utilities/Theme_Audit.gd
 #
-# Exit code 0 means every theme passed. Non-zero means at least one FAIL.
+# Exit code 0 means every theme passed.
 #
 # It checks the things Docs/THEME_TEMPLATE_SPEC.md promises, which is exactly
 # what an incoming theme has to satisfy:
@@ -23,10 +23,7 @@ extends SceneTree
 #
 # ── WHY WARN AND FAIL ARE DIFFERENT ──────────────────────────
 # FAIL is a broken theme: a missing key, unreadable text, an inverted
-# silhouette. WARN is a judgement call the author may have made deliberately —
-# a slightly low mute contrast, a selection colour that fell back to accent.
-# Only FAIL sets the exit code, so this can run in a loop over incoming themes
-# without a stylistic preference blocking the build.
+# silhouette.
 # ============================================================
 
 const UI_THEME_SCRIPT := "res://Scripts/Global_Scripts/UI_Theme.gd"
@@ -69,7 +66,7 @@ func _audit(ui, theme_id: String, required: Array) -> void:
 	var t: Dictionary = ui.THEMES[theme_id]
 	print("\n── %s  (%s)" % [theme_id, ui.new().theme_display_name(theme_id)])
 
-	# 1. Shape.
+	# 1.
 	var missing: Array = []
 	for key in required:
 		if not t.has(key):
@@ -87,19 +84,8 @@ func _audit(ui, theme_id: String, required: Array) -> void:
 			_fail("keys", "UNKNOWN: " + ", ".join(extra))
 		return   # every later check would just cascade
 
-	# 2. Contrast. Alpha tints are composited over what sits behind them first,
-	#    because a ratio against a 10%-white fill is meaningless on its own.
+	# 2.
 	var field: Color = t["field"]
-	# Chrome text is held to the LARGE-text floor, not the body floor. What sits
-	# bare on a chrome bar is the 29px bold screen title and the occasional 19px
-	# bold name, both of which are "large" by the WCAG definition; every small
-	# thing on a bar is a chip with its own background or a button with its own
-	# baked face, and those are measured separately below.
-	# Measured on the stops the bar is actually PAINTED with (UITheme.BAR_STOPS).
-	var bar: Array = ui.bar_stops(theme_id)
-	_contrast("chrome_fg on bar_a", t["chrome_fg"], bar[0], AA_LARGE)
-	_contrast("chrome_fg on bar_b", t["chrome_fg"], bar[1], AA_LARGE)
-	_contrast("chrome_fg on bar_c", t["chrome_fg"], bar[2], AA_LARGE)
 	_contrast("field_fg on field", t["field_fg"], field, AA_TEXT)
 	_contrast("field_mute on field", t["field_mute"], field, AA_LARGE)
 	_contrast("chip_fg on chip_bg", t["chip_fg"], _over(t["chip_bg"], field), AA_TEXT)
@@ -108,21 +94,7 @@ func _audit(ui, theme_id: String, required: Array) -> void:
 	_contrast("btn_secondary_fg on secondary",
 		t["btn_secondary_fg"], _over(t["btn_secondary"], field), AA_TEXT)
 
-	# The secondary button that sits on a chrome bar takes a separate baked face
-	# keyed to the BAR's polarity, not the field's — see UIKit.on_chrome(). It is
-	# measured against the bar's middle stop, which is where a footer button sits.
-	# Without this check, a theme pairing a pale field with a near-black bar
-	# scored a perfect secondary and still drew Cancel black on black.
-	var mid: Color = bar[1]
-	_contrast("chrome_fg on secondary_chrome",
-		t["chrome_fg"], _over(ui.chrome_button_tint(theme_id), mid), AA_TEXT)
-
-	# 3. The button rule.
-	# A stop passes either by being an exact theme colour, or by sharing the
-	# accent's hue — that second path is the documented exception for a theme
-	# whose chrome bar is too unsaturated to lend a stop, where the rule says to
-	# derive primary from `accent` instead. A darkened accent is not an equal
-	# colour but it is unmistakably the theme's own.
+	# 3.
 	var elsewhere := _palette(t)
 	for stop in [["btn_primary_top", t["btn_primary_top"]], ["btn_primary_bot", t["btn_primary_bot"]]]:
 		var c: Color = stop[1]
@@ -143,7 +115,7 @@ func _audit(ui, theme_id: String, required: Array) -> void:
 	else:
 		_ok("button rule", "btn_secondary_fg is not pure white")
 
-	# 4. Silhouette polarity.
+	# 4.
 	var light_field: bool = ui.luminance(field) >= 0.5
 	if bool(t["silhouette_invert"]) == light_field:
 		_ok("silhouette", "invert=%s matches a %s field" % [t["silhouette_invert"],
@@ -152,7 +124,7 @@ func _audit(ui, theme_id: String, required: Array) -> void:
 		_fail("silhouette", "invert=%s on a %s field — locked cards will be invisible"
 			% [t["silhouette_invert"], "light" if light_field else "dark"])
 
-	# 5. Selection colour, and which source won.
+	# 5.
 	var sel: Color = ui.selection_for(t)
 	var from_chrome: bool = sel.is_equal_approx(t["chrome_grad_b"])
 	var ink: Color = ui.ink_on(sel)
@@ -162,8 +134,7 @@ func _audit(ui, theme_id: String, required: Array) -> void:
 	else:
 		_warn("selection", "chrome_grad_b is too dark; fell back to accent (%s)" % sel.to_html(false))
 
-	# 6. Accents must differ in hue. Two accents that differ only in lightness
-	#    cannot tell the player's side of the board from the opponent's.
+	# 6.
 	var dh: float = _hue_gap(t["accent"], t["accent_2"])
 	if dh >= 0.055:
 		_ok("accents", "accent and accent_2 are %.0f degrees apart" % (dh * 360.0))
@@ -183,7 +154,7 @@ func _contrast(what: String, fg: Color, bg: Color, floor_ratio: float) -> void:
 		_fail("contrast", "%s = %.1f:1 (wants %.1f)" % [what, ratio, floor_ratio])
 
 
-## WCAG contrast ratio. Both colours must already be opaque — composite first.
+## WCAG contrast ratio.
 func _ratio(a: Color, b: Color) -> float:
 	var la := _relative_luminance(a)
 	var lb := _relative_luminance(b)

@@ -1,11 +1,8 @@
 class_name BedSpotMover
 extends CanvasLayer
 
-## DEBUG: MOVE BED SPOTS (2026-11-24) -- DEL menu -> "Move bed spots", in the bedroom.
-## Drag a bed space with the mouse, or pick one with Tab and nudge it with the arrows
-## (Shift = 8 px). Enter saves every space's position to Pokemon_Beds.json "bedroom_spots"
-## (PokemonHome.save_bedroom_spots); Esc closes (unsaved moves last until the room reloads).
-## A spot's position is its bed's BOTTOM-CENTRE, so a Pokémon's sleeping seat moves with it.
+## Drag a bed space with the mouse, or pick one with Tab and nudge it with the arrows (Shift
+## = 8 px).
 
 const LAYER := 90
 const NUDGE := 1.0

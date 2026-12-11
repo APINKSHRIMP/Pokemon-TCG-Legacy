@@ -4,23 +4,12 @@ extends RefCounted
 # ============================================================
 # REGISTRATION REMINDER CALLS - the morning of day 3
 # ============================================================
-# 2026-11-12 (user). Registration opens at the Town Hall on the morning of day 3
-# (MapManager.REGISTRATION_OPEN_DAY), where Ellie and Alexander are queuing. The morning is
-# held still until the player goes there (TownHallTrioCutscene.morning_locked).
+# Registration opens at the Town Hall on the morning of day 3
+# (MapManager.REGISTRATION_OPEN_DAY), where Ellie and Alexander are queuing.
 #
-#   FIRST CALL  Alexander, "we're at the Town Hall now waiting in line..." - rung a few steps
-#               into the living room (Player_House_Downstairs) for every start that did NOT
-#               meet Olly this morning (new / rules / played: Olly told them on day 1 or 2).
-#               Expert / Hard Mode meet Olly on morning 3 and he tells them himself instead.
-#   Then, like the café breakfast reminders (CafeBreakfastCutscene REMINDERS): matches,
-#   conversations, trips back outside and packs opened are counted and MapManager rings the
-#   next call the moment the player is free:
-#     2nd: Ellie      "we're right at the front of the line..."         after 1 match
-#     3rd: Alexander  "we had to queue for HOURS this morning..."      after 2 matches
-#   (or the talks / exits / packs below, whichever comes first).
-# Counting starts once the player has been told (the first call, or Olly's goodbye), stops for
-# good once they hold the TCG Tracker (registered) or TRIO_DONE_FLAG is set (the Town Hall
-# scene, TownHallTrioCutscene), and nothing rings inside the Town Hall itself.
+# FIRST CALL  Alexander, "we're at the Town Hall now waiting in line..." - rung a few steps
+# into the living room (Player_House_Downstairs) for every start that did NOT meet Olly this
+# morning (new / rules / played: Olly told them on day 1 or 2).
 # ============================================================
 
 const DATE_TIME := "Morning"
@@ -35,9 +24,6 @@ const FIRST_CALL_FLAG := "registration_call_done"
 ## it itself after a few steps (Player_House_Downstairs), and upstairs is where they wake.
 const HOME_SCENES := ["Player_House_Downstairs", "Player_House_Upstairs"]
 
-## TWEAKABLE - each call rings at whichever comes first: this many matches finished (won, lost
-## or forfeited), conversations (any NPC or opponent, repeats count), trips from an interior back
-## outside, or packs opened.
 const REMINDERS := [
 	{"battles": 1, "talks": 10, "exits": 2, "packs": 3, "call": "registration_reminder_ellie"},
 	{"battles": 2, "talks": 25, "exits": 5, "packs": 6, "call": "registration_reminder_alexander"},

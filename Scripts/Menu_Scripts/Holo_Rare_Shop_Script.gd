@@ -8,12 +8,9 @@ const CARD_COST       := 400
 ## Grows with the screen (UIKit.item_scale()).
 var CARD_SIZE         := Vector2(265, 364) * UIKit.item_scale()
 const CARD_SEPARATION := 3
-# ISSUE #117: the bought card was too small on screen. Up 50% (318x437 -> 477x655.5), which
-# lands it in the same ballpark as the 430x600 a single card gets when handed over as a gift
-# (MapManager.GIFT_CARD_SIZES). Aspect ratio is unchanged.
 const REVEAL_SIZE     := Vector2(477, 655.5)
 const CELESTE_HARBOUR := "res://Scenes/Map_Scenes/Celeste_Harbour.tscn"
-const CARD_BACK_PATH  := "res://Image_Assets/Sleeves/1_Default_English.png"  # ISSUE #51 sibling: cardback.png doesn't exist -> null texture
+const CARD_BACK_PATH  := "res://Image_Assets/Sleeves/1_Default_English.png"
 
 # ─── State ───────────────────────────────────────────────────────────────────
 
@@ -25,7 +22,6 @@ var _selected_idx    : int        = -1
 var _active_tween    : Tween      = null
 var player_cash      : int        = 0
 var _in_purchase_seq : bool       = false
-# ISSUE #118: the reveal's OK button, held so _input() can press it from the keyboard.
 var _reveal_ok_btn   : Button     = null
 
 # ─── Theme references ────────────────────────────────────────────────────────
@@ -37,15 +33,10 @@ var _reveal_ok_btn   : Button     = null
 @onready var buy_btn           : Button         = $card_buy_button
 @onready var cancel_btn        : Button         = $buy_cancel_button
 
-## The top-right cash pill, built at runtime by ShopChrome. Replaces the four font-61
-## "Your money / Card cost" Labels that used to sit bottom-right; the price is now a pill on
-## each card. There is no OWNED state in this shop — every slot is a fresh random holo, so a
-## card here can be bought again and again.
+## The top-right cash pill, built at runtime by ShopChrome.
 var wallet_chip : Control = null
 
-## The flat layer every price pill is drawn on. Pills are NOT children of the cards: the
-## selection tween scales a card, and the holo sparkle emitter sits at z 5 — a nested pill
-## would be scaled by the first and drawn under the second.
+## The flat layer every price pill is drawn on.
 var pill_layer  : Control = null
 
 # ─── Lifecycle ───────────────────────────────────────────────────────────────
@@ -82,9 +73,7 @@ func _ready() -> void:
 
 
 ## Swaps the old bordered chrome for the Spectrum Night bars and moves this
-## screen's controls into them. ShopChrome's wallet chip stays pinned top-right
-## on its own layer (z 1000) so it draws over the header bar, which is exactly
-## where the design wants the balance.
+## screen's controls into them.
 func _build_chrome() -> void:
 	var bars := UIKit.convert_legacy_screen(self, "Holo rare")
 	var old_title := get_node_or_null("large_header_text_label")
@@ -92,9 +81,8 @@ func _build_chrome() -> void:
 		old_title.queue_free()
 
 	# Cancel first: the footer slot is an HBox, so insertion order is left-to-right.
-	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")   # ISSUE #292: Cancel is the negative colour
+	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")
 	UIKit.adopt_button(buy_btn, bars["footer"].centre, "primary")
-
 
 
 # ─── Data loading ────────────────────────────────────────────────────────────
@@ -182,8 +170,7 @@ func _build_display() -> void:
 		rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		vbox.add_child(rect)
 		# The card itself is pure black; the shadow is black at 38% over the purple
-		# field, so it reads LIGHTER than the silhouette it belongs to. That is the
-		# right way round — the mystery card sits on top of its own shadow.
+		# field, so it reads LIGHTER than the silhouette it belongs to.
 		UIKit.add_drop_shadow(rect)
 		rect.gui_input.connect(_on_card_clicked.bind(slot_idx))
 		UIKit.make_nav_tile(rect)   # D-pad / arrows land on it, A / Space picks it
@@ -205,8 +192,7 @@ func _build_display() -> void:
 # ─── Price pills ─────────────────────────────────────────────────────────────
 
 ## Every slot costs the same CARD_COST, so all the pills say the same thing — they are green
-## or red together on whether the balance covers one. No OWNED state: a holo slot is a fresh
-## random card each time the row is rebuilt, so nothing here is ever already owned.
+## or red together on whether the balance covers one.
 ##
 ## Runs after the HBox has laid the row out, and only ever with the cards at rest — the pill
 ## anchors to a card's global rect, so refreshing mid-pulse would bake the pulsed position in.
@@ -313,9 +299,7 @@ func _show_card_reveal(card: Dictionary) -> void:
 	reveal_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay_layer.add_child(reveal_rect)
 
-	# ISSUE #105 FIX ACTIVE: the sparkle used to start here, before the flip — so the card was still
-	# spinning through its card-back frames while already glittering, which gave the reveal away and
-	# looked wrong. Start it only once the flip has fully settled on the card face.
+	# Start it only once the flip has fully settled on the card face.
 	var cd : Dictionary = {"id": card["id"], "supertype": card["supertype"], "types": card["types"]}
 
 	var back_tex : Texture2D = load(CARD_BACK_PATH)
@@ -339,7 +323,7 @@ func _show_card_reveal(card: Dictionary) -> void:
 	ok_btn.position = Vector2(vp_size.x / 2.0 - 200.0, got_label.position.y + 90.0)
 	UIKit.style_button(ok_btn, "good")
 	overlay_layer.add_child(ok_btn)
-	_reveal_ok_btn = ok_btn   # ISSUE #118: _input() presses this from the keyboard
+	_reveal_ok_btn = ok_btn
 
 	await ok_btn.pressed
 
@@ -415,7 +399,7 @@ func _get_type_colour(type_name: String) -> Color:
 
 # ─── Flip animation (mirrored from Coin_Shop_Script.gd) ──────────────────────
 
-const REVEAL_CARD_SPIN_SPEED := 0.3   # rad/s, the bought card's slow turn (~21s a turn). TWEAKABLE.
+const REVEAL_CARD_SPIN_SPEED := 0.3
 
 func _play_flip_animation(rect: TextureRect, back_tex: Texture2D, target_tex: Texture2D) -> void:
 	if rect == null or not is_instance_valid(rect):
@@ -423,8 +407,6 @@ func _play_flip_animation(rect: TextureRect, back_tex: Texture2D, target_tex: Te
 	if back_tex == null or target_tex == null:
 		return
 
-	# 3D CARDS (user, 2026-11-30): the bought card flips as a thin solid card (Spin3D "card"
-	# edge) from its back, then keeps turning super slowly until the reveal is dismissed.
 	rect.texture = target_tex
 	rect.scale   = Vector2.ONE
 	var spin := Spin3D.overlay_on(rect, target_tex, back_tex, "card")
@@ -446,9 +428,8 @@ func _on_cancel_pressed() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	# ISSUE #118 FIX ACTIVE: Space / Enter / Escape press the reveal's OK button, the same as
-	# every other dialog in the game. Keys are classified by UIInput, never by keycode, and the
-	# event is consumed so it cannot ALSO fire ui_accept on whichever button holds focus.
+	# Keys are classified by UIInput, never by keycode, and the event is consumed so it cannot
+	# ALSO fire ui_accept on whichever button holds focus.
 	if _reveal_ok_btn != null and is_instance_valid(_reveal_ok_btn):
 		if UIInput.is_advance(event):
 			get_viewport().set_input_as_handled()
@@ -456,6 +437,5 @@ func _input(event: InputEvent) -> void:
 		return
 	if _in_purchase_seq:
 		return
-	# ISSUE #118 sibling: was a raw KEY_ESCAPE test; routed through UIInput like the rest.
 	if UIInput.is_cancel(event):
 		_on_cancel_pressed()

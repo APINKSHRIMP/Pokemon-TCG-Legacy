@@ -3,21 +3,14 @@ extends Control
 # ============================================================
 # BOOT SPLASH — the logo, the six-second load, and the menu
 # ============================================================
-# Built to res://../PKMTCG/legacy-splash-spec.md. Every number below comes from
-# that document; the ones that look arbitrary are deliberate, so change them
-# there first.
+# Built to res://../PKMTCG/legacy-splash-spec.md.
 #
 # ── THIS SCREEN IS THE LOADER ────────────────────────────────
-# The six seconds is not a wait. SceneCache.preload_all_async() is kicked off on
-# the FIRST frame and runs underneath the whole animation, which is why the rest
-# of the game changes scene without hitching. The splash hands over when BOTH
-# are true: six seconds have passed AND every scene is in memory. Finishing the
-# load early does not shorten the animation, and overrunning it does not freeze
-# the screen — see _hold_until_loaded().
+# The six seconds is not a wait.
 #
 # ── NO BANDS ─────────────────────────────────────────────────
-# The intro and outro screens carry a header and a footer. This one carries
-# NEITHER, on purpose. Do not reach for UIKit.add_header/add_footer here.
+# The intro and outro screens carry a header and a footer. Do not reach for
+# UIKit.add_header/add_footer here.
 #
 # ── THE THREE STATES ─────────────────────────────────────────
 #   title        the logo, the drifting cards and a slow-blinking "Press any
@@ -30,15 +23,11 @@ extends Control
 # GameState.start_new_game() on New Game.
 #
 # ── WHAT IS DRAWN, AND IN WHAT ORDER ─────────────────────────
-#   field  ->  [title layer: cards -> mark -> rule -> text -> prompt]  ->  save select
-# The title layer is one Control so the whole title fades as one. Nothing sets
-# z_index except the field (UIKit anchors it at Z_FIELD) and the card layer.
+# field  ->  [title layer: cards -> mark -> rule -> text -> prompt]  ->  save select
+# The title layer is one Control so the whole title fades as one.
 #
 # The mark, the rule and the button faces are SHADERS, not sprites and not
-# StyleBoxFlat. The mark grows through a 2x scale change and has to stay crisp;
-# the rule and the buttons have small corner radii, and the project's
-# snap_2d_vertices_to_pixel setting facets those in StyleBoxFlat (the reasoning
-# is written out at the top of Build_UI_Themes.gd).
+# StyleBoxFlat.
 # ============================================================
 
 const SHADER_MARK   := "res://Scripts/Shaders/Splash_Mark.gdshader"
@@ -59,26 +48,19 @@ const CENTRE_X := SCREEN_W * 0.5
 const CENTRE_Y := SCREEN_H * 0.5
 
 # ─── The mark ────────────────────────────────────────────────────────────────
-# Offset RIGHT of screen centre. The text block is centred on the screen, not on
-# the mark, and the offset is what stops the two fighting for the same axis.
+# Offset RIGHT of screen centre.
 
 # The centre is the spec's: vertically centred, 211px right of screen centre.
 #
-# The WIDTH is not. It is exactly twice that 211px offset, which puts the mark's
-# left edge precisely on the screen's vertical centre line — the arms now start
-# where the screen's midline is rather than 38px right of it, which is what was
-# making the lockup read as slightly off-centre. Height follows the design space's
-# 1:2 ratio from there.
+# The WIDTH is not.
 const MARK_HALF_W := 211.0
 const MARK_SIZE   := Vector2(MARK_HALF_W * 2.0, MARK_HALF_W * 4.0)
 const MARK_CENTRE := Vector2(CENTRE_X + MARK_HALF_W, CENTRE_Y)
 
 # ─── The wordmark ────────────────────────────────────────────────────────────
-# Cap heights read out of the font files themselves (OS/2 sCapHeight / unitsPerEm):
-# Baloo 2 is 0.602 em in every weight (2026-12-09; was Chakra Petch 0.700, IBM Plex Mono
-# 0.698). They are here because the spec
-# positions the type by its CAPS, and Godot positions a Label by its baseline —
-# these two ratios are the conversion, and every word on this screen is caps.
+# They are here because the spec positions the type by its CAPS, and Godot positions a
+# Label by its baseline — these two ratios are the conversion, and every word on this
+# screen is caps.
 const CAP_RATIO_UI   := 0.602
 const CAP_RATIO_MONO := 0.602
 
@@ -89,8 +71,7 @@ const LEGACY_TRACK  := 0.05
 const TCG_SIZE      := 31
 const TCG_TRACK     := 0.42
 
-# The gap between the two words, centred on the mark's gap. POKEMON's baseline
-# sits half of it above centre, LEGACY's cap-top half of it below.
+# The gap between the two words, centred on the mark's gap.
 const WORD_GAP := 65.0
 
 # ─── The rule ────────────────────────────────────────────────────────────────
@@ -102,20 +83,19 @@ const RULE_TCG_CLEAR := 29.0              # clear space between a rule end and t
 const RULE_MID_STOP := 0.45
 
 # ─── The prompt ──────────────────────────────────────────────────────────────
-# TWEAKABLE — the "Press any key" line under the logo. It breathes: the alpha
-# dips to PROMPT_ALPHA_MIN and back once every PROMPT_FADE_PERIOD seconds, and it
-# grows to PROMPT_SCALE_MAX and back once every PROMPT_SCALE_PERIOD seconds.
+# It breathes: the alpha dips to PROMPT_ALPHA_MIN and back once every
+# PROMPT_FADE_PERIOD seconds, and it grows to PROMPT_SCALE_MAX and back once every
+# PROMPT_SCALE_PERIOD seconds.
 const PROMPT_KEYS := "Press any key to continue"
 const PROMPT_PAD  := "Press any button to continue"
 const PROMPT_SIZE := 44
-const PROMPT_CENTRE_Y := SCREEN_H - 92.0    # 988 — where the button row used to sit
+const PROMPT_CENTRE_Y := SCREEN_H - 92.0
 const PROMPT_ALPHA_MIN := 0.4
 const PROMPT_FADE_PERIOD := 3.2
 const PROMPT_SCALE_MAX := 1.05
 const PROMPT_SCALE_PERIOD := 6.4
 const PROMPT_APPEAR_SECONDS := 0.8
 
-# TWEAKABLE — the crossfades between the title and the save select.
 const TITLE_FADE_OUT := 0.7
 const TITLE_FADE_IN  := 0.7
 const TITLE_RETURN_FADE := 0.8   # pause menu's Quit to Main Menu: black -> title
@@ -128,7 +108,7 @@ const FADE_REDUCED   := 0.15     # every crossfade, under Reduce motion
 # _make_button() — see SaveSelectScreen._build_buttons().
 
 const BTN_TEXT_SIZE := 29
-const BTN_TRACK     := 0.0    # 2026-12-09: no caps, so no caps tracking (was 0.13)
+const BTN_TRACK     := 0.0
 const BTN_PAD_V     := 22.0
 const BTN_PAD_H     := 65.0
 const BTN_RADIUS    := 12.0
@@ -137,10 +117,9 @@ const BTN_GAP       := 38.0
 const BTN_BOTTOM_INSET := SCREEN_H * 0.055   # 59px
 
 # ─── Timing ──────────────────────────────────────────────────────────────────
-# TWEAKABLE — GROW_SECONDS is set to how long the game actually takes to load on
-# the dev machine. It is a floor, not a budget: raising it makes the splash
-# longer, lowering it does not make the game start sooner, because the hand-off
-# still waits for SceneCache.
+# It is a floor, not a budget: raising it makes the splash longer, lowering it
+# does not make the game start sooner, because the hand-off still waits for
+# SceneCache.
 
 const GROW_SECONDS := 6.0
 
@@ -148,19 +127,15 @@ const MARK_SCALE_FROM := 0.52
 const TEXT_SCALE_FROM := 0.90
 const RULE_SCALE_FROM := 0.07
 
-# Two cubic-bezier curves, as [x1, y1, x2, y2]. The mark and text share one; the
-# rule leads slightly so the line is already threading the gap while the mark is
-# still travelling.
+# Two cubic-bezier curves, as [x1, y1, x2, y2].
 const EASE_GROW := [0.30, 0.50, 0.40, 1.0]
 const EASE_RULE := [0.25, 0.55, 0.35, 1.0]
 
-# The hold. Only ever seen if loading overruns the six seconds — a frozen screen
-# reads as a crash, so the mark keeps breathing until SceneCache is done.
+# The hold.
 const HOLD_SCALE  := 1.015
 const HOLD_PERIOD := 5.0
 
-# The hand-off. Reduce motion shortens it rather than removing it — a hard cut
-# into the overworld is jarring.
+# The hand-off.
 const FADE_SECONDS      := 2.0
 const FADE_SECONDS_FAST := 0.4
 
@@ -168,36 +143,29 @@ const FADE_SECONDS_FAST := 0.4
 # DRIFTING CARDS — an experiment, behind one switch
 # ============================================================
 # Random card faces slide across the screen behind the lockup once the menu is
-# up. Cards enter from both edges, travel at their own speed and free themselves
-# on the way out.
+# up.
 #
 # ── HOW TO TURN IT OFF, AND HOW TO REMOVE IT ─────────────────
 # Set CARD_DRIFT_ENABLED to false and the layer is never built; nothing else on
-# the splash reads it. To delete the idea outright, remove this const block, the
-# DriftCard class, _start_card_drift / _build_card_pool / _spawn_drift_card, the
-# three _drift_* / _card_pool vars, and the one call in _show_menu(). Nothing
-# else in the project touches any of it.
+# the splash reads it.
 const CARD_DRIFT_ENABLED := true
 
 const CARD_LIBRARY_DIR := "res://Image_Assets/Card_Image_Library/"
 
-# TWEAKABLE — the whole look of the layer is these six numbers.
 const DRIFT_SPEED_MIN := 51.0     # px/s, the slowest a card crosses at
 const DRIFT_SPEED_MAX := 144.0    # px/s
 const DRIFT_SCALE_MIN := 0.185    # of the 240x330 Small art, so about 44 x 61px
 const DRIFT_SCALE_MAX := 0.423    # about 102 x 140px, so the biggest is 2.3x the smallest
 const DRIFT_GAP_MIN   := 0.35     # seconds between spawns
 const DRIFT_GAP_MAX   := 1.15
-# Full strength. The cards are small enough at this size not to compete with the
-# wordmark sitting over them, so there is nothing for a dimming pass to fix.
+# Full strength.
 const DRIFT_ALPHA     := 1.0
 # A ceiling on how many can be alive at once, so a long wait on the menu cannot
 # fill the screen.
 const DRIFT_MAX       := 16
 
 
-## One drifting card. It owns its own travel and its own disposal, so the splash
-## script never has to keep a list of them or tidy up after itself.
+## One drifting card.
 class DriftCard extends TextureRect:
 	var speed: float = 60.0        # px/s; the SIGN is the direction of travel
 	var left_bound: float = -40.0
@@ -214,8 +182,7 @@ class DriftCard extends TextureRect:
 
 var _title_layer: Control
 ## The centred lockup (mark, rule, wordmark, prompt), authored at 1920x1080 and offset by
-## half the extra canvas so it stays centred on any screen shape. The drifting cards sit
-## beside it in _title_layer and span the whole screen.
+## half the extra canvas so it stays centred on any screen shape.
 var _lockup: Control
 var _mark: Control
 var _text_block: Control
@@ -263,8 +230,7 @@ func _ready() -> void:
 	_run_phase_one()
 
 
-## The title screen's input only. The save select reads its own keys, and while it
-## is up (or fading) this does nothing.
+## The title screen's input only.
 func _input(event: InputEvent) -> void:
 	if _state != "title":
 		return
@@ -294,8 +260,7 @@ func _is_any_press(event: InputEvent) -> bool:
 # ============================================================
 
 func _build() -> void:
-	# Field first — the Spectrum Night ground, no bands. UIKit anchors it to the
-	# full rect at Z_FIELD, so everything added after this draws over it.
+	# Field first — the Spectrum Night ground, no bands.
 	UIKit.add_field(self)
 
 	# Everything that belongs to the title — cards, mark, rule, wordmark, prompt —
@@ -307,9 +272,7 @@ func _build() -> void:
 	_title_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_title_layer)
 
-	# In FRONT of the field, BEHIND everything else. The field is anchored at
-	# UIKit.Z_FIELD and the lockup sits at the default 0, so one negative z_index
-	# puts the whole layer in the gap between them.
+	# In FRONT of the field, BEHIND everything else.
 	if CARD_DRIFT_ENABLED:
 		_drift_layer = Control.new()
 		_drift_layer.name = "card_drift"
@@ -349,8 +312,7 @@ func _build_mark() -> void:
 
 
 # The rule is TWO segments, not one line with a hole in it: each grows outward
-# from the TCG cap, so each needs its own scaling origin. Left segment scales
-# about its right edge, right segment about its left.
+# from the TCG cap, so each needs its own scaling origin.
 func _build_rule() -> void:
 	var half_gap: float = _tcg_ink_width() * 0.5 + RULE_TCG_CLEAR
 	var far_left: float = CENTRE_X - RULE_TOTAL_W * 0.5
@@ -381,9 +343,7 @@ func _build_rule() -> void:
 	_lockup.add_child(_rule_right)
 
 
-# POKEMON above the mark's gap, TCG threading it, LEGACY below. The block is
-# centred on the SCREEN, not on the mark — LEGACY crossing the lower arm is
-# intended.
+# POKEMON above the mark's gap, TCG threading it, LEGACY below.
 #
 # ── THE TYPE IS RENDERED ONCE AND THEN SCALED AS A PICTURE ───
 # The three words are drawn into a SubViewport at full size on the first frame,
@@ -393,15 +353,9 @@ func _build_rule() -> void:
 # sizes with hinting on and subpixel positioning off (see UITheme.font_at, which
 # sets all three deliberately and must not be changed for this one screen), so a
 # Label scaled continuously from 0.90 to 1.0 is re-rasterised every frame and each
-# frame snaps its stems onto a different pixel. Letters visibly jitter against one
-# another. Rendering once removes the re-rasterisation entirely: the growth is a
-# plain image scale, and because it only ever scales DOWN from the size it was
-# rendered at, the final resting frame is pixel-exact.
+# frame snaps its stems onto a different pixel.
 #
-# The premultiplied blend mode is not optional. A transparent SubViewport hands
-# back premultiplied pixels; drawn with normal blending the antialiased edge of
-# every glyph is multiplied by its own alpha a second time and the type comes out
-# with a dark fringe and thin strokes.
+# The premultiplied blend mode is not optional.
 func _build_text() -> void:
 	var vp := SubViewport.new()
 	vp.name = "text_render"
@@ -450,8 +404,7 @@ func _build_text() -> void:
 ## "Press any key to continue", rendered once into a SubViewport and shown as a
 ## picture — for the same reason as the wordmark (see _build_text): it scales
 ## continuously, and a live Label re-rasterised every frame makes its letters
-## jitter. It is rendered at PROMPT_SCALE_MAX and only ever scaled DOWN from there,
-## so the largest frame of the breath is pixel-exact.
+## jitter.
 ##
 ## Re-rendered whenever the wording changes (a pad plugged in or pulled out).
 func _build_prompt() -> void:
@@ -546,8 +499,7 @@ func _stop_prompt() -> void:
 func _run_phase_one() -> void:
 	if UITheme.motion_reduced():
 		# Reduce motion: full size immediately, and the buttons the moment the
-		# load reports done. No six-second floor — the floor exists to give the
-		# animation room, and there is no animation.
+		# load reports done.
 		_apply_growth(1.0)
 		await _await_loaded()
 		_show_menu()
@@ -564,7 +516,7 @@ func _run_phase_one() -> void:
 
 
 ## Drives all three growth animations off one 0..1 clock, so they cannot drift
-## apart. `u` is linear; the easing is applied per element.
+## apart.
 func _apply_growth(u: float) -> void:
 	var g: float = _bezier(u, EASE_GROW)
 	var r: float = _bezier(u, EASE_RULE)
@@ -580,10 +532,7 @@ func _apply_growth(u: float) -> void:
 	_rule_right.scale = Vector2(rule_s, 1.0)
 
 
-## The hold state. Returns immediately in the normal case, where the load
-## finished somewhere around four seconds and the animation has just caught up.
-## If it has not, the mark drifts rather than sitting still — a frozen screen
-## looks like a crash, and this is the one place the player could ever see one.
+## The hold state.
 func _hold_until_loaded() -> void:
 	if SceneCache.is_all_loaded():
 		return
@@ -609,9 +558,7 @@ func _await_loaded() -> void:
 # ============================================================
 # PHASE 2 — the menu
 # ============================================================
-# NOTHING MOVES. The logo stays exactly where it finished growing: no lift, no
-# reposition, no fade of the lockup. The prompt is the only new thing on the
-# screen, and input is ignored until it starts to appear.
+# NOTHING MOVES.
 
 func _show_menu() -> void:
 	SoundManagerScript.play_bgm(SoundManagerScript.BGM_STARTING_MENU)
@@ -687,9 +634,7 @@ func _on_save_select_cancelled() -> void:
 ## Every Small card face in the game, as res:// paths.
 ##
 ## Read off disk rather than out of the set JSON so a card whose art is missing
-## can never be picked. An exported project serves these as .remap / .import
-## stubs, hence the trimming; a Dictionary collects the results so the stub and
-## the real name collapse to one entry instead of two.
+## can never be picked.
 func _build_card_pool() -> void:
 	var found: Dictionary = {}
 	var root := DirAccess.open(CARD_LIBRARY_DIR)
@@ -743,16 +688,12 @@ func _spawn_drift_card() -> void:
 	card.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	card.stretch_mode = TextureRect.STRETCH_SCALE
 	# The project's default texture filter is NEAREST for the pixel-art overworld.
-	# A card face drawn at 0.74 of its art size under nearest filtering shimmers,
-	# so this layer asks for linear.
 	card.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.modulate.a = DRIFT_ALPHA
 
 	# Size is picked per card rather than per lane, so a big card and a small one
-	# can travel at the same speed. Nothing here fakes parallax: the layer is flat,
-	# and tying size to speed would only half-suggest a depth the drawing does not
-	# have.
+	# can travel at the same speed.
 	var scale_factor: float = randf_range(DRIFT_SCALE_MIN, DRIFT_SCALE_MAX)
 	card.size = Vector2(tex.get_width(), tex.get_height()) * scale_factor
 
@@ -790,8 +731,7 @@ func _on_continue_chosen(slot: int) -> void:
 	_change_to_saved_scene()
 
 
-## New Game on an empty slot. Nothing is lost, so there is no confirm — the slot
-## (empty, or abandoned during setup) is wiped and seeded fresh, decks included.
+## New Game on an empty slot.
 func _on_new_game_chosen(slot: int) -> void:
 	if _state == "handoff":
 		return
@@ -800,15 +740,12 @@ func _on_new_game_chosen(slot: int) -> void:
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gamemode_select)
 	GameState.start_new_game(slot)
 
-	# The music KEEPS PLAYING across this one. The first-launch setup screen
-	# takes the same track through SoundManagerScript, so play_bgm() there is a
-	# no-op and the player hears one continuous piece.
+	# The music KEEPS PLAYING across this one.
 	await _fade_to_black()
 	SceneCache.change_scene(FIRST_BOOT_SCENE)
 
 
-## Fades a black overlay in over the whole screen. Linear, because anything
-## eased reads as the game hesitating.
+## Fades a black overlay in over the whole screen.
 func _fade_to_black() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 200
@@ -826,8 +763,7 @@ func _fade_to_black() -> void:
 	await tween.finished
 
 
-## The reverse of _fade_to_black, for arriving from the game. The overlay ignores
-## the mouse; the title's own input gate is the prompt starting to appear.
+## The reverse of _fade_to_black, for arriving from the game.
 func _fade_from_black() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 200
@@ -848,9 +784,7 @@ func _fade_from_black() -> void:
 	layer.queue_free()
 
 
-## Where the player actually goes. Unchanged from the pre-menu splash: the saved
-## scene, resumed at the saved position, or the first-launch setup screen if this
-## save has never been through it.
+## Where the player actually goes.
 func _change_to_saved_scene() -> void:
 	await _await_loaded()
 
@@ -886,13 +820,7 @@ func _play_boot_sfx() -> void:
 	_boot_sfx.play()
 
 
-## A ColorRect carrying one of the splash shaders. UIKit.ShaderRect is used for
-## the rect_size sync alone — none of these three scroll, hence tracks_motion.
-## Premultiplied blending for a SubViewport render (see _build_text), that still
-## FADES. A plain CanvasItemMaterial in premult mode multiplies only the alpha by
-## modulate, so a fade leaves the colour channels at full strength and the type
-## stays on screen, drawn additively. This scales all four channels by the
-## inherited alpha instead, which is what a premultiplied fade means.
+## A ColorRect carrying one of the splash shaders.
 func _premult_material() -> ShaderMaterial:
 	var shader := Shader.new()
 	shader.code = """
@@ -923,11 +851,7 @@ func _shader_rect(shader_path: String, rect_size: Vector2) -> Control:
 
 ## One word of the lockup, placed by its BASELINE and centred on the screen.
 ##
-## Two things worth knowing. Godot draws a Label's first baseline `ascent` below
-## the top of its rect, so the caller's baseline is converted here rather than at
-## the call site. And glyph spacing is added AFTER every glyph including the
-## last, which drags the visible ink half a tracking step left of centre — the
-## x offset puts it back.
+## Two things worth knowing.
 func _word(text: String, font_path: String, size_px: int, track_em: float,
 		baseline_y: float, colour: Color) -> Label:
 	var track: int = int(round(size_px * track_em))
@@ -947,10 +871,7 @@ func _word(text: String, font_path: String, size_px: int, track_em: float,
 	return label
 
 
-## A face with letter-spacing baked in. FontVariation rather than the
-## `font_spacing_glyph` theme constant because the same call has to serve a Label
-## and a Button, and the spacing has to be visible to get_string_size() so the
-## rule gap and the button widths can be measured before anything is drawn.
+## A face with letter-spacing baked in.
 func _tracked_font(font_path: String, track_px: int) -> FontVariation:
 	var v := FontVariation.new()
 	v.base_font = UITheme.font_at(font_path)
@@ -975,8 +896,7 @@ func button_row_y() -> float:
 	return UIKit.screen_h() - BTN_BOTTOM_INSET - _button_height()
 
 
-## The gap between a pair of buttons. The GAP is centred on the screen, not
-## either button, so the midline runs down the space between them.
+## The gap between a pair of buttons.
 func button_gap() -> float:
 	return BTN_GAP
 
@@ -988,15 +908,13 @@ func _button_height() -> float:
 func _button_width(text: String) -> float:
 	var track: int = int(round(BTN_TEXT_SIZE * BTN_TRACK))
 	var font := _tracked_font(UITheme.FONT_UI_BOLD, track)
-	return _ink_width(font, text, BTN_TEXT_SIZE, track) + BTN_PAD_H * 2.0   # 2026-12-09: Normal case
+	return _ink_width(font, text, BTN_TEXT_SIZE, track) + BTN_PAD_H * 2.0
 
 
 ## A menu button: a shader-drawn face with a transparent Button on top of it.
 ##
 ## The Button is LAST in the child list, which is what makes it the thing that
-## receives the click — a catcher that is not last catches nothing. Its own
-## stylebox is emptied in every state so the face underneath is the only thing
-## drawn, and hover/press reach that face through the shader's state_tint.
+## receives the click — a catcher that is not last catches nothing.
 func _make_button(text: String, width: float, fill_top: Color, fill_bot: Color,
 		fg: Color) -> Control:
 	var size := Vector2(width, _button_height())
@@ -1020,7 +938,7 @@ func _make_button(text: String, width: float, fill_top: Color, fill_bot: Color,
 	var track: int = int(round(BTN_TEXT_SIZE * BTN_TRACK))
 	var btn := Button.new()
 	btn.name = "btn"
-	btn.text = text   # 2026-12-09 (user): buttons are Normal case, as written
+	btn.text = text
 	btn.size = size
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS

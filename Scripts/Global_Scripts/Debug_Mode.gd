@@ -33,24 +33,18 @@ extends RefCounted
 #      - An exported build made with "Release" .... OFF
 #    So day-to-day work needs no action at all: press play, cheats work.
 #
-# 2) Force it, for a one-off test
-#    Change MODE below to Mode.FORCE_OFF to play the game exactly as a real
-#    player would while still running from the editor — the fastest way to
-#    check that a release build behaves. Mode.FORCE_ON does the reverse.
-#    This is a const, so it costs nothing at runtime.
+# 2) Force it, for a one-off test Change MODE below to Mode.FORCE_OFF to
+# play the game exactly as a real player would while still running from the
+# editor — the fastest way to check that a release build behaves.
 #
-# 3) Command line, for an already-exported build
-#    Launch the exe with --debug-mode to switch cheats on, or --no-debug-mode
-#    to switch them off, without re-exporting. Only useful when MODE is AUTO;
-#    a forced MODE deliberately ignores the command line.
+# 3) Command line, for an already-exported build Launch the exe with --debug-
+# mode to switch cheats on, or --no-debug-mode to switch them off, without re-
+# exporting.
 #
-# 4) Mr.Debug, for a release build on a device with no keyboard (iPad)
-#    While RELEASE_ENTRY_ALLOWED is true, talking to MR.DEBUG in Celeste Harbour
-#    and answering Yes calls enter(), which switches debug mode ON for the rest
-#    of that run (every gated feature above, not just the menu) and opens the
-#    DEL menu. Set it to false to lock release builds down again; Mr.Debug then
-#    just says his line. Delete him from Celeste_Harbour.json and
-#    All_NPC_Constant_Data.json when he is no longer wanted.
+# 4) Mr.Debug, for a release build on a device with no keyboard (iPad) While
+# RELEASE_ENTRY_ALLOWED is true, talking to MR.DEBUG in Celeste Harbour and
+# answering Yes calls enter(), which switches debug mode ON for the rest of that
+# run (every gated feature above, not just the menu) and opens the DEL menu.
 #
 # Everything is resolved once on first use and cached, so calling is_enabled()
 # inside _physics_process() or a per-card loop is free.
@@ -62,17 +56,16 @@ enum Mode {
 	FORCE_OFF,  ## Always OFF, even in the editor.
 }
 
-## The switch. Leave on AUTO unless you are deliberately testing the other side.
+## The switch.
 const MODE: Mode = Mode.AUTO
 
 ## Lets Mr.Debug switch debug mode on in a release export (see 4 above).
-## Set to false to make release builds player-only again.
 const RELEASE_ENTRY_ALLOWED := true
 
 const CMDLINE_ENABLE  := "--debug-mode"
 const CMDLINE_DISABLE := "--no-debug-mode"
 
-# -1 = not resolved yet, 0 = off, 1 = on. Cached so the checks below run once per launch.
+# -1 = not resolved yet, 0 = off, 1 = on.
 static var _resolved: int = -1
 
 
@@ -81,7 +74,6 @@ static var _resolved: int = -1
 static func is_enabled() -> bool:
 	if _resolved == -1:
 		_resolved = 1 if _resolve() else 0
-		print("DEBUG MODE: ", "ON" if _resolved == 1 else "OFF", " (", _reason(), ")")
 	return _resolved == 1
 
 
@@ -91,14 +83,12 @@ static func can_enter() -> bool:
 
 
 ## Switches debug mode on for the rest of this run, if allowed (Mr.Debug's Yes).
-## Returns whether it is now on.
 static func enter() -> bool:
 	if is_enabled():
 		return true
 	if not RELEASE_ENTRY_ALLOWED:
 		return false
 	_resolved = 1
-	print("DEBUG MODE: ON (entered in-game via Mr.Debug)")
 	return true
 
 
@@ -119,16 +109,3 @@ static func _resolve() -> bool:
 	return OS.is_debug_build()
 
 
-## Human-readable explanation of why debug mode ended up on or off, for the
-## startup print and anywhere else that wants to show the reason.
-static func _reason() -> String:
-	if MODE == Mode.FORCE_ON:
-		return "forced on in Debug_Mode.gd"
-	if MODE == Mode.FORCE_OFF:
-		return "forced off in Debug_Mode.gd"
-	var args := OS.get_cmdline_args()
-	if args.has(CMDLINE_DISABLE):
-		return CMDLINE_DISABLE + " on the command line"
-	if args.has(CMDLINE_ENABLE):
-		return CMDLINE_ENABLE + " on the command line"
-	return "debug build" if OS.is_debug_build() else "release build"

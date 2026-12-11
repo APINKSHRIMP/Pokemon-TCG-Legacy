@@ -4,8 +4,7 @@ extends Control
 ##
 ## Built as a sibling of the costume grid (Costume_Script.gd): same square-cell
 ## pattern, same Show-all / Show-met filter, same hold-Shift preview, same loading
-## overlay. It differs in three ways, and all three are why it is its own screen
-## rather than a mode of that one:
+## overlay.
 ##
 ##   * nothing is selectable and nothing is saved — it is a record, not a picker,
 ##     so there is no Save button and no selection pulse;
@@ -30,20 +29,20 @@ const SPRITE_SEPARATION_BASE := 12
 var SPRITE_SEPARATION    := SPRITE_SEPARATION_BASE
 var SPRITE_SEPARATION_V  := SPRITE_SEPARATION_BASE
 
-## TWEAKABLE. How much of the cell the portrait is drawn at, and how far up it is
-## nudged so the caption across the foot is not sitting on its feet.
+## How much of the cell the portrait is drawn at, and how far up it is nudged so
+## the caption across the foot is not sitting on its feet.
 const PORTRAIT_FIT       := 0.80
 const PORTRAIT_LIFT      := 12.0
 
-## TWEAKABLE. The overworld sprite in the bottom-right, as a fraction of the
-## portrait — the brief asks for "about 5x smaller", and it is inset from the
-## cell's corner by MINI_INSET so it sits inside the box's rounded edge.
+## The overworld sprite in the bottom-right, as a fraction of the portrait —
+## the brief asks for "about 5x smaller", and it is inset from the cell's
+## corner by MINI_INSET so it sits inside the box's rounded edge.
 const MINI_FRACTION      := 0.20
 const MINI_INSET         := Vector2(10.0, 26.0)
 ## Row 2 of a 4x4 overworld sheet is idle_right (OverworldPokemon.ROWS).
 const MINI_ROW           := 2
 
-## TWEAKABLE. The caption band across the foot of the cell.
+## The caption band across the foot of the cell.
 const CAPTION_H          := 30.0
 const CAPTION_FONT       := 16
 const CAPTION_BOTTOM     := 8.0
@@ -54,14 +53,13 @@ const FILTER_BTN_W       := 340.0
 
 # ─── State ───────────────────────────────────────────────────────────────────
 
-## species basename -> met count. Read once on entry; nothing on this screen
-## writes to it.
+## species basename -> met count.
 var _met                 : Dictionary = {}
 var _total_species       : int = 0
 
 ## The screen opens on the met list, the same way the costume grid opens on the
 ## owned wardrobe: building 350 blacked-out silhouettes to show a player who has
-## caught two fish is a second of loading for nothing. Deliberately not persisted.
+## caught two fish is a second of loading for nothing.
 var _hide_unmet          : bool = true
 var _is_rebuilding       : bool = false
 
@@ -94,7 +92,7 @@ func _ready() -> void:
 		audio_player.stream = audio_stream
 		audio_player.bus = SoundManagerScript.MUSIC_BUS
 		audio_player.stream.loop = true
-		if not SoundManagerScript.play_menu_family_bgm():   # ISSUE #446
+		if not SoundManagerScript.play_menu_family_bgm():
 			audio_player.play()
 
 	_met = GameState.get_met_pokemon()
@@ -128,18 +126,16 @@ func _build_chrome() -> void:
 	_count_chip_holder = bars["header"].left
 	_refresh_count_chip()
 
-	UIKit.adopt_button(hide_btn, bars["header"].right, "neutral", false)   # ISSUE #292
+	UIKit.adopt_button(hide_btn, bars["header"].right, "neutral", false)
 	hide_btn.custom_minimum_size.x = FILTER_BTN_W
 
-	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")   # ISSUE #292: Cancel is the negative colour
+	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")
 
 	grid.position = Vector2(GRID_INSET_X, UIKit.CONTENT_TOP + GRID_INSET_Y)
 	grid.size = _grid_area()
 
 
-## "n / N" met. The MET COUNT PER SPECIES IS DELIBERATELY NOT SHOWN anywhere on
-## this screen — it is recorded so it can be surfaced later, and until there is a
-## reason for the player to see it, an entry is simply met or not.
+## "n / N" met.
 func _refresh_count_chip() -> void:
 	if _count_chip_holder == null or not is_instance_valid(_count_chip_holder):
 		return
@@ -156,7 +152,6 @@ func _grid_area() -> Vector2:
 
 ## Cell size, columns and gaps for the live screen: entries grow with
 ## UIKit.item_scale() and as many columns fit as the width holds (UIKit.fit_grid).
-## On a resize the grid is rebuilt, since each entry's art is sized when it is made.
 func _apply_grid_layout(rebuild: bool = false) -> void:
 	var area := _grid_area()
 	var fit := UIKit.fit_grid(Vector2(area.x - 12.0, area.y), CELL_SIZE_BASE,
@@ -172,8 +167,6 @@ func _apply_grid_layout(rebuild: bool = false) -> void:
 	grid.columns = COLUMNS
 	grid.add_theme_constant_override("h_separation", SPRITE_SEPARATION)
 	grid.add_theme_constant_override("v_separation", SPRITE_SEPARATION_V)
-	print("SCREEN LAYOUT: field guide ", COLUMNS, " columns of ", CELL_SIZE, " (item scale ",
-		snappedf(UIKit.item_scale(), 0.01), ")")
 	if rebuild and not _is_rebuilding and grid.get_child_count() > 0:
 		_rebuild_grid()
 
@@ -230,9 +223,7 @@ func _load_entries() -> void:
 		await get_tree().process_frame
 
 
-## One square cell. The grid child is a WRAPPER Control, never a TextureRect: the
-## box, the portrait, the overworld sprite and the caption are four things and
-## only the wrapper is allowed to be the cell.
+## One square cell.
 func _add_entry_to_grid(species: String) -> void:
 	var portrait := load(OverworldPokemonData.field_guide_path(species)) as Texture2D
 	if portrait == null:
@@ -273,9 +264,7 @@ func _add_entry_to_grid(species: String) -> void:
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cell.add_child(art)
 
-	# The overworld walk-cycle frame, ~5x smaller, pinned bottom-right. It is
-	# allowed to overlap a big portrait: on a Wailord there is no clear corner to
-	# sit in, and the alternative is shrinking every portrait to make room for it.
+	# The overworld walk-cycle frame, ~5x smaller, pinned bottom-right.
 	var mini := _make_mini_sprite(species, disp.x * MINI_FRACTION)
 	if mini != null:
 		mini.position = Vector2(CELL_SIZE.x - mini.size.x - MINI_INSET.x,
@@ -300,9 +289,7 @@ func _add_entry_to_grid(species: String) -> void:
 		UIKit.make_nav_tile(cell, false)
 	else:
 		# Keep the real texture but zero out all RGB channels — that turns the
-		# sprite into a solid silhouette with no texture swap. It is each SPRITE
-		# that is blacked out, never the cell: modulate propagates to children and
-		# would take the box outline and the caption down with it.
+		# sprite into a solid silhouette with no texture swap.
 		art.self_modulate = Color(0, 0, 0, 1)
 		if mini != null:
 			mini.self_modulate = Color(0, 0, 0, 1)
@@ -312,8 +299,7 @@ func _add_entry_to_grid(species: String) -> void:
 
 
 ## Frame 0 of the idle_right row of the species' overworld sheet, drawn `target`
-## pixels tall. Null when the species has no overworld sheet, which cannot happen
-## today (the list comes from that folder) but would if the two ever diverged.
+## pixels tall.
 func _make_mini_sprite(species: String, target: float) -> TextureRect:
 	var path := OverworldPokemonData.sheet_path(species)
 	if not ResourceLoader.exists(path):
@@ -347,7 +333,7 @@ func _make_mini_sprite(species: String, target: float) -> TextureRect:
 
 func _refresh_hide_button() -> void:
 	hide_btn.text = "Show all Pokemon" if _hide_unmet else "Show met only"
-	UIKit.style_button(hide_btn, "neutral")   # ISSUE #292
+	UIKit.style_button(hide_btn, "neutral")
 
 
 func _on_hide_pressed() -> void:

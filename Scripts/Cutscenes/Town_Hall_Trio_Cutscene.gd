@@ -4,10 +4,8 @@ extends Cutscene
 # ============================================================
 # TOWN HALL - REGISTRATION MORNING WITH ELLIE AND ALEXANDER (day 3)
 # ============================================================
-# 2026-11-12 (user spec). Registration opens on the morning of day 3 and Ellie and Alexander
-# are queuing for it (the "Ellie" / "Alexander" placeholders in TownHall.json, day 3 M).
-# The morning is LOCKED until the player registers (morning_locked(), read by GameState): the
-# clock stops at MORNING_POINTS_CAP (10am) and only the Young Twins are out to battle.
+# Registration opens on the morning of day 3 and Ellie and Alexander are queuing for it (the
+# "Ellie" / "Alexander" placeholders in TownHall.json, day 3 M).
 #
 #   1. Talk to either of them: their line, then the one you talked to scoots to the middle
 #      of the line (behind the Challenger at the counter) and the player is walked in next
@@ -23,22 +21,17 @@ extends Cutscene
 #      (Ellie 4 in Celeste Harbour, Alexander 4 in the Fish Shop), so beating them here counts there.
 #   6. Ellie's comment on Alexander's match, then they say goodbye and walk out of the door.
 #
-# STAGE_KEY carries the scene across the matches (the map is unloaded). Town_Hall.gd asks
-# should_resume() on EVERY load and calls run_resume(): back from a match it carries on, and a
-# quit (mid-match or between them) replays the lines leading into the match that is owed.
+# STAGE_KEY carries the scene across the matches (the map is unloaded).
 #
 # ALL POSITIONS are in the NPC container's space - the same numbers as TownHall.json - and
-# converted with _g(). The queue placeholders are swapped for cutscene actors while it runs.
+# converted with _g().
 # ============================================================
 
 const DAY := 3
 const MORNING := "Morning"
 const MAP_NAME := "TownHall"
 
-## TWEAKABLE -- the clock can't pass this many points on morning 3 until the player has the
-## TCG Tracker App. 20 of 40 = 10am (the two Young Twins' first wins).
 const MORNING_POINTS_CAP := 20
-## TWEAKABLE -- added to the clock on registering, and per Town Hall match (won or lost).
 const REGISTERED_POINTS := 20
 const MATCH_POINTS := 10
 
@@ -65,7 +58,6 @@ const ELLIE_BATTLE := {"map": "Celeste_Harbour", "name": "Ellie 4", "time": "Aft
 const ALEX_BATTLE  := {"map": "Fish_Shop", "name": "Alexander 4", "time": "Afternoon"}
 
 # ------------------------------------------------------------
-# TWEAKABLE -- where everyone stands (NPC container space, world px)
 # ------------------------------------------------------------
 const CENTRE_X : float = 112.0     # straight behind the counter spot
 const COUNTER  := Vector2(112.0, 75.0)   # in front of the desk, facing the receptionist
@@ -94,8 +86,7 @@ const LOOK_PAUSE  : float = 0.5    # Ellie looks at the player this long before 
 const BEAT        : float = 0.35
 const AWKWARD_PAUSE : float = 1.0  # after each of Alexander's "Soooo......." / "Seen any good films" lines
 ## The Town Hall draws its people in tree order (no y-sort), so while the scene runs the cast
-## and the player are layered by height instead: higher up the screen = further back. Kept
-## below the map's z 10 overlay layers (plant tops, fossil tops).
+## and the player are layered by height instead: higher up the screen = further back.
 const DEPTH_Z_BASE : int = 1
 
 # ------------------------------------------------------------
@@ -112,7 +103,6 @@ const Q_ELLIE_4 := [
 ]
 const Q_ELLIE_5 := "If I can't beat him, I hope you at least win!!!!"
 const Q_ALEX_3  := "I asked if they had a different league for pro players like me but apparently not."
-## League Points (2026-11-20): Alexander brags, Ellie hopes for Rank 3 and is glad losing costs nothing.
 const Q_ALEX_LP := "I'm going to earn 1 million league points before the end of the week easy. And be League Rank 5."
 const Q_ELLIE_LP := [
 	"I hope I can make it to at least Rank 3.",
@@ -143,7 +133,6 @@ const ELLIE_BROKE_1    := "Oh you should have said if you didn't have any cash o
 const ELLIE_BROKE_2    := "Here."
 const ELLIE_BROKE_3    := "I know you'll pay me back don't worry about it"
 
-## Straight into Ellie's match - no Yes/No (2026-11-12, user: both matches are forced).
 const ELLIE_FIRST_MATCH := "This will be my first official match after registering!"
 ## Alexander, straight after Ellie's match, then his (forced) match.
 const ALEX_AFTER_ELLIE_PLAYER_LOST := "Wow [NAME] you must be bad! You won't beat me then haha"
@@ -201,7 +190,7 @@ static func is_pending() -> bool:
 	return morning_locked() and not GameState.has_flag(RegistrationReminders.TRIO_DONE_FLAG)
 
 
-## Talking to Ellie or Alexander in the queue starts the scene. Call after the map's _ready().
+## Talking to Ellie or Alexander in the queue starts the scene.
 static func register(map_scene: Node2D) -> void:
 	if not is_pending():
 		return
@@ -255,9 +244,7 @@ func run_from_talk(npc: Node) -> void:
 	await _queue_chat()
 
 
-## The Town Hall loaded part-way through the matches: back from one, or a quit. The three of
-## them stand where they were, and the scene carries on from whatever is owed - a quit replays
-## the line leading into the match it interrupted, then the match starts again.
+## The Town Hall loaded part-way through the matches: back from one, or a quit.
 func run_resume() -> void:
 	_setup()
 	_side = float(GameState.progress.get(SIDE_KEY, 1.0))
@@ -349,7 +336,6 @@ func _queue_chat() -> void:
 	player_face("up")
 	await wait(BEAT)
 
-	# User: a one second pause after each of these two, with the box cleared.
 	await say(_sp_alex, Q_ALEX_4)
 	close_box()
 	await wait(AWKWARD_PAUSE)
@@ -366,10 +352,6 @@ func _queue_chat() -> void:
 	await _to_the_desk()
 
 
-## One after another (user, 2026-11-12): the player goes round Ellie to the counter on their own
-## side (left: out left, up, back right to the desk) while Ellie and Alexander wait; THEN the
-## two of them step aside to chat - always to the LEFT, the less crowded side; THEN the rest of
-## the queue shuffles up a little.
 func _to_the_desk() -> void:
 	var p_side: float = signf(_c.to_local(player.global_position).x - CENTRE_X)
 	if p_side == 0.0:
@@ -448,14 +430,11 @@ func _ellie_comes_over() -> void:
 	player_face_position(_ellie.global_position)
 
 
-## The receptionist's usual closing lines, then the phone comes up. `pay`: the fee comes out of
-## the player's cash (false: Ellie paid it).
+## The receptionist's usual closing lines, then the phone comes up.
 func _gift(pay: bool) -> void:
 	player_face("up")
 	if pay:
 		GameState.add_cash(-MapManager.REGISTRATION_FEE)   # saves
-	# Registered, all in one go so a quit can't split it: the app, the scene's flag, the +20 on the
-	# clock (no longer capped - the morning unlocks with the app) and Ellie's match owed next.
 	# The slot itself moves at the end of a match (or the next map load), never mid-scene.
 	GameState.add_item_to_collection(MapManager.TRACKER_ITEM)   # saves
 	GameState.set_flag(RegistrationReminders.TRIO_DONE_FLAG)
@@ -535,7 +514,7 @@ func _ellie_match() -> void:
 	_start_battle(ELLIE_BATTLE, ELLIE_RESULT_KEY, STAGE_ELLIE_BATTLE)
 
 
-## Alexander chimes in on Ellie's result, then his match. Ellie stays to watch.
+## Alexander chimes in on Ellie's result, then his match.
 func _alex_match() -> void:
 	var player_won := _result(ELLIE_RESULT_KEY) == "won"
 	await say(_sp_alex, ALEX_AFTER_ELLIE_PLAYER_WON if player_won else ALEX_AFTER_ELLIE_PLAYER_LOST)

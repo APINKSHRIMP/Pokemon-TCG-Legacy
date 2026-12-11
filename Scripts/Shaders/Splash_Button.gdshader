@@ -13,10 +13,7 @@ shader_type canvas_item;
 // corner (see the note at the top of Build_UI_Themes.gd).
 //
 // The Button itself sits on top of this rect with an empty stylebox and does
-// nothing but take the click and draw its label. `state_tint` is how hover and
-// press reach the face — composited OVER the fill rather than multiplied into
-// it, so it moves the alpha too and therefore works on the New Game button's
-// 8%-white fill as well as on Continue Game's opaque gradient.
+// nothing but take the click and draw its label.
 // ============================================================
 
 uniform vec4  fill_top   : source_color = vec4(1.0, 1.0, 1.0, 0.08);
@@ -43,7 +40,7 @@ void fragment() {
 
 	vec4 c = mix(fill_top, fill_bot, UV.y);
 
-	// The inset bottom edge. Half a pixel of feather so it does not crawl.
+	// The inset bottom edge.
 	float e = smoothstep(rect_size.y - edge_h - 0.5, rect_size.y - edge_h + 0.5, p.y);
 	c = mix(c, over(edge_col, c), e);
 

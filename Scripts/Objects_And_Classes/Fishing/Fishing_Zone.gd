@@ -5,19 +5,13 @@ extends Area2D
 ## FISHING AREAS -- attached to a "FishingAreas" Area2D node
 ## ============================================================
 ## Each RectangleShape2D CollisionShape2D child of this node is a place the player can
-## cast FROM. The shape's NAME carries the direction the WATER lies in:
+## cast FROM.
 ##
 ##   Fish_Down      water is below the player -- they end up facing down
 ##   Fish_Left_2    water is to the left; the _2 only keeps the node name unique
 ##
-## Pressing Space/Enter while standing inside one starts the cast - when it is LET GO
-## (BAIT, 2026-12-01): a tap casts with no bait; holding it puts up the bait cards (see
-## BAIT PICKER below) and letting go casts with the one picked.
 ##
-## That is ALL these rectangles do. The water the hooked fish then fights in, and the
-## table of what bites there, belong to a `fishing_spot` spawn point -- placed and drawn
-## in the placement tool, picked per cast by whichever one is nearest (FishingData).
-## So a map with two fishing spots needs no scene change here beyond a rect to stand on.
+## That is ALL these rectangles do.
 ##
 ## Shaped after Interactables_Script.gd, which does the same named-shape lookup for
 ## signs and the bed. Do NOT overlap a fishing rect with an interactable rect on the same
@@ -28,9 +22,7 @@ const NAME_PREFIX := "Fish_"
 
 ## ---- SEA AMBIENCE ----------------------------------------------------------
 ## A looping sea bed that fades up whenever the player is stood in a fishing spot and
-## slowly away again when they walk off it. Its own AudioStreamPlayer on the Music bus,
-## so the player's music slider still covers it, and its own fade -- it is NOT the BGM,
-## which the fishing minigame silences for the duration of a cast.
+## slowly away again when they walk off it.
 ##
 ## While a cast is running the minigame takes the level over with set_ambience() (the sea
 ## comes UP to full as the music goes down) and hands it back with clear_ambience().
@@ -44,18 +36,13 @@ const AMBIENCE_FADE_OUT := 3.0    ## walking away: "lower the ocean sound slowly
 const AMBIENCE_SILENT_DB := -60.0
 const AMBIENCE_PAUSE_FADE := 0.4   ## fading the sea out under the main menu, and back in
 
-## Left over from when the water was a shape in the scene too. It is a `fishing_spot`
-## spawn point now, but a map whose old shape has not been deleted would otherwise be
-## read as a cast rect with a nonsense direction, so it is still skipped.
+## Left over from when the water was a shape in the scene too.
 const BOUNDS_NAME := "Fishing_Zone"
 
 var _player: Node2D = null
 
-## ---- BAIT PICKER (user 2026-12-01) ---------------------------------------------
 ## Hold Space for BAIT_HOLD_TIME and glass cards come up (the evolution chooser's): "No Bait"
 ## plus each of this water's baits you have (sea or fresh - FishingData.baits_for_spot).
-## Left / Right (A / D, d-pad) or a click picks one; letting go of Space casts with it.
-## Escape puts them away without casting. No baits on you = just the "No Bait" card.
 const BAIT_HOLD_TIME := 0.3
 const NO_BAIT_LABEL := "No Bait"
 ## The cards' bottom edge, as a share of the screen's height.
@@ -77,8 +64,7 @@ var _ambience_target: float = 0.0
 var _ambience_rate: float = 0.0
 ## >= 0 while the minigame is driving the level itself; -1 means "follow the player".
 var _ambience_override: float = -1.0
-## True while the main menu is up: the sea fades away and comes back when it closes. The
-## zone keeps processing while the rest of the map is frozen so that fade can run.
+## True while the main menu is up: the sea fades away and comes back when it closes.
 var _ambience_paused: bool = false
 
 
@@ -87,7 +73,7 @@ func _ready() -> void:
 	monitoring = false
 	monitorable = false
 	_player = get_parent().get_node_or_null("Player") as Node2D
-	add_to_group("fishing_zone")   # ISSUE #607: Touch_Gestures' long press finds the water through this
+	add_to_group("fishing_zone")
 
 
 # ============================================================
@@ -118,8 +104,7 @@ func clear_ambience() -> void:
 	_ambience_override = -1.0
 
 
-## Called by MapManager.set_overworld_paused(). The override is left alone, so a cast that
-## was paused mid-way gets its own level back rather than the standing-still one.
+## Called by MapManager.set_overworld_paused().
 func set_ambience_paused(paused: bool) -> void:
 	var sea := _map_sea()
 	if sea != null:
@@ -182,7 +167,6 @@ func _process(delta: float) -> void:
 	_ambience.volume_db = linear_to_db(_ambience_level)
 
 
-## TWEAKABLE -- what the player says trying to cast from GameState.FISHING_LAST_HOUR (2am) on.
 const TOO_LATE_TEXT := "It's way too late to be fishing now, I really should head for home..."
 
 
@@ -200,9 +184,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Crouched: holding Space is the bug net, not a cast.
 	if UIInput.is_sneak_held() or _press_dir != "":
 		return
-	# ISSUE #297: someone to talk to wins. Leave the press unhandled so it reaches
-	# the Player's own _unhandled_input, which starts the conversation.
-	# Your own follower never blocks a cast (it is always next to you).
+	# Leave the press unhandled so it reaches the Player's own _unhandled_input,
+	# which starts the conversation.
 	if _player.has_method("has_interact_candidate") and _player.call("has_interact_candidate", true):
 		return
 	# Consume it so it can't also trigger an NPC or a sign behind us.
@@ -273,7 +256,6 @@ func _open_bait_cards() -> void:
 	_bait_cards.click_accepts = false
 
 
-## ISSUE #607: the bait cards are up (Touch_Gestures turns the held finger's slide into Left / Right).
 func bait_cards_open() -> bool:
 	return _press_dir != "" and _bait_cards != null and is_instance_valid(_bait_cards)
 
@@ -346,8 +328,7 @@ static func _direction_from_name(shape_name: String) -> String:
 	return word if word in OverworldPokemon.DIRECTIONS else ""
 
 
-## The FishingZone on a map, or null. The minigame is built by MapManager and has no
-## reference to the zone that started it, so it looks it up off the map root.
+## The FishingZone on a map, or null.
 static func find_in(map_root: Node) -> FishingZone:
 	if map_root == null:
 		return null

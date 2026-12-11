@@ -3,35 +3,27 @@ extends Node
 # ============================================================
 # CARD FX — small "body language" animations for cards on the board
 # ============================================================
-# ISSUE #345 (Special Conditions), #474 (attack / power gestures), #486 (Knock Out fade).
 #
 # Every effect plays on a GHOST: a stand-in TextureRect of the card's own image, the same
-# trick play_attack_hit uses, so the board's layout is never touched. Unlike the attack
-# hit, a ghost here FOLLOWS its card every frame (_process): it re-finds the card's node
-# (find_card_ui_for_object), keeps that node transparent and sits on top of it plus the
-# effect's offset / rotation / tint. A board refresh mid-effect just hands it a new node.
-# When the last effect on a card ends, the ghost goes and the real card shows again.
+# trick play_attack_hit uses, so the board's layout is never touched.
 #
 # Fire-and-forget is the normal use: the effect starts, the message box opens over it
-# straight away. `await` one when the next step should wait for it.
+# straight away.
 #
 # All times go through GameState.match_time() like every other in-match beat.
 
 var main   # Main_Match_Core_Gameplay_Script
 
 const GHOST_Z := 140
-## CARD SHADOWS (TWEAKABLE): px a ghost must hop up for its shadow to reach lift 1.
 const GHOST_SHADOW_HOP_PX := 40.0
 
-# ── TWEAKABLE: Special Conditions (ISSUE #345) ─────────────────────────────────────────
+# ── TWEAKABLE: Special Conditions ─────────────────────────────────────────
 # Poison: a slow, smooth sway (sine: speeds up through the middle, slows to a stop at
 # each end, turns round) while the card fades to purple and back.
 const POISON_TINT := Color(0.78, 0.45, 1.0)
 const POISON_SWAY_PX := 12.0
 const POISON_SWAY_PERIOD := 0.9     # seconds for one full left-right-left
-const POISON_SWAY_CYCLES := 3      # still used by Confusion, the sway gesture and the inflict beat
-# ISSUE #397: the Poisoned/Toxic STATUS sway only - 2 fewer left-right-lefts (3 -> 1) and 20% slower
-# (0.9s -> 1.08s per cycle). Confusion and the other gestures keep the values above.
+# Confusion and the other gestures keep the values above.
 const POISON_STATUS_SWAY_PERIOD := 1.08
 const POISON_STATUS_SWAY_CYCLES := 1
 # Paralysis: a quick yellow flash and a fast, jagged, even shake (no easing).
@@ -46,7 +38,7 @@ const BURN_SWAY_PERIOD := 0.4
 const BURN_SWAY_CYCLES := 4
 # Confusion: the poison sway plus a small teeter, and two stars circling over the card.
 const CONFUSE_TEETER := 0.07        # radians
-const CONFUSE_SWAY_CYCLES := 1     # ISSUE #538: left-right wobbles when Confused (was POISON_SWAY_CYCLES 3)
+const CONFUSE_SWAY_CYCLES := 1
 const CONFUSE_SWAY_PERIOD := 1.08  # seconds for that one left-right-left
 const CONFUSE_STAR_PERIOD := 0.8    # seconds per lap
 const CONFUSE_STAR_COLOUR := Color(1.0, 0.92, 0.3)
@@ -63,7 +55,7 @@ const SLEEP_Z_RISE := Vector2(34.0, -46.0)   # x is mirrored for the player's si
 const SLEEP_Z_FONT := 20
 const SLEEP_Z_GROW := 2.0
 
-# ── TWEAKABLE: attack / power gestures (ISSUE #348) ────────────────────────────────────
+# ── TWEAKABLE: attack / power gestures ────────────────────────────────────
 const DECLARE_SHAKE_PX := 6.0       # every attack, as "X used Y!" opens
 const DECLARE_SHAKE_STEP := 0.045
 const DECLARE_SHAKES := 3           # left-right pairs
@@ -81,7 +73,7 @@ const TEETER_ANGLE := 0.12
 const TEETER_PERIOD := 0.3
 const TEETER_CYCLES := 3
 
-# ── TWEAKABLE: Knock Out (ISSUE #360) ──────────────────────────────────────────────────
+# ── TWEAKABLE: Knock Out ──────────────────────────────────────────────────
 const KO_DARK := Color(0.5, 0.5, 0.5)     # 50% towards black - twice as dark as the old 0.75 (25%)
 const KO_DARK_TIME := 2.0
 const KO_SWAY_PX := 10.0
@@ -102,8 +94,6 @@ func _process(_delta: float) -> void:
 # ENTRY POINTS
 # ============================================================
 
-## ISSUE #345: a Special Condition has just landed (or ticked) on `card`.
-## kind: "Poisoned" / "Toxic" / "Burned" / "Paralyzed" / "Confused" / "Asleep".
 func status(card: card_object, kind: String) -> void:
 	# Attack VFX: the condition's own effect (poison bubbles, flames, sparks...) plays over the card too.
 	if main != null and main.attack_vfx != null:
@@ -121,12 +111,10 @@ func status(card: card_object, kind: String) -> void:
 			await _asleep(card)
 
 
-## ISSUE #348: "X used Y!" -- three quick shakes, damaging or not.
 func attack_declared(card: card_object) -> void:
 	await _jolt(card, DECLARE_SHAKE_PX, DECLARE_SHAKE_STEP, DECLARE_SHAKES * 2, Color.WHITE)
 
 
-## ISSUE #348: the gesture a NON-damaging attack makes instead of the lunge.
 func attack_intent(attacker: card_object, defender: card_object, attack: Dictionary) -> void:
 	var kind := classify_attack(attacker, attack)
 	match kind:
@@ -149,7 +137,6 @@ func attack_intent(attacker: card_object, defender: card_object, attack: Diction
 			await _teeter(attacker, TEETER_ANGLE, TEETER_PERIOD, TEETER_CYCLES)
 
 
-## ISSUE #348 (4): a Pokémon Power is used -- a small fast shake.
 func power_used(card: card_object) -> void:
 	await _jolt(card, POWER_SHAKE_PX, POWER_SHAKE_STEP, POWER_SHAKES * 2, Color.WHITE)
 
@@ -168,12 +155,10 @@ func jolt(card: card_object, px: float, step: float, count: int) -> void:
 	await _jolt(card, px, step, count, Color.WHITE)
 
 ## Attack VFX: drives fn(entry, 0..1) on `card`'s ghost for `dur` REAL seconds (the caller has already
-## applied match_time). The entry's "offset" / "rot" / "scale" (Vector2) / "tint" / "alpha" / "z" are what
-## fn may set; all go back to rest when it ends. Several can run on one card at once (last write wins).
+## applied match_time).
 func motion(card: card_object, dur: float, fn: Callable) -> void:
 	await _run(card, dur, fn)
 
-## MATCH FLAIR (2026-11-30): a small idle fidget (Match_Flair's bench/Active "body language").
 ## Same as motion(), but quiet in the log and CANCELLABLE: cancel_idle() finishes every running
 ## idle at once (a flight is starting, a card is being picked up), so nothing is left hidden.
 var _idle_tweens: Array = []
@@ -230,11 +215,10 @@ func has_ghost(card: card_object) -> bool:
 	return card != null and _entries.has(card.get_instance_id())
 
 
-## ISSUE #348: a very simple reading of a 0-damage attack's text.
-##   "counters"  moves / places damage counters, or hits the Bench  (animation 3)
-##   "inflict"   does something to the Defending Pokémon            (animation 1)
-##   "self"      only does something to the attacker                (animation 2)
-##   "other"     anything else                                      (animation 5)
+## "counters"  moves / places damage counters, or hits the Bench  (animation 3)
+## "inflict"   does something to the Defending Pokémon            (animation 1)
+## "self"      only does something to the attacker                (animation 2)
+## "other"     anything else                                      (animation 5)
 func classify_attack(attacker: card_object, attack: Dictionary) -> String:
 	var t: String = String(attack.get("text", "")).to_lower().replace("é", "e")
 	if "damage counter" in t or "bench" in t:
@@ -252,8 +236,6 @@ func classify_attack(attacker: card_object, attack: Dictionary) -> String:
 	return "other"
 
 
-## ISSUE #360: `card` has just been Knocked Out -- it slowly darkens and sways KO_SWAY_CYCLES
-## times, then stays dark and still until end_ko().
 func start_ko(card: card_object) -> void:
 	if card == null or (_entries.has(card.get_instance_id()) and _entries[card.get_instance_id()]["ko"]):
 		return
@@ -273,7 +255,6 @@ func start_ko(card: card_object) -> void:
 		e["offset"] = Vector2(sin(TAU * cycles) * KO_SWAY_PX, 0.0)
 
 
-## ISSUE #360: the Knock Out message has been read -- the card lightens again as it leaves.
 func end_ko(card: card_object) -> void:
 	if card == null or not _entries.has(card.get_instance_id()):
 		return
@@ -347,7 +328,6 @@ func _confused(card: card_object) -> void:
 	ring.period = maxf(GameState.match_time(CONFUSE_STAR_PERIOD), 0.05)
 	e["ghost"].add_child(ring)
 	ring.size = e["ghost"].size
-	# ISSUE #538: one left-right wobble (was 3 sways with the teeter at double speed), the teeter in step with it.
 	var dur: float = GameState.match_time(CONFUSE_SWAY_PERIOD * CONFUSE_SWAY_CYCLES)
 	await _run(card, dur, func(en: Dictionary, f: float):
 		var phase: float = f * float(CONFUSE_SWAY_CYCLES) * TAU
@@ -378,7 +358,7 @@ func _spawn_zs(e: Dictionary, is_opp: bool) -> void:
 		z.text = "Z"
 		z.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		z.z_index = GHOST_Z + 1
-		z.add_theme_font_override("font", UIKit.float_font())   # 2026-12-05: Baloo 2 ExtraBold
+		z.add_theme_font_override("font", UIKit.float_font())
 		z.add_theme_font_size_override("font_size", SLEEP_Z_FONT)
 		z.add_theme_color_override("font_color", Color.BLACK)
 		z.add_theme_color_override("font_outline_color", Color(1, 1, 1, 0.8))
@@ -490,8 +470,7 @@ func _sync(e: Dictionary) -> void:
 	# Set in the PARENT's space, not via global_position: Godot 4's Control global_position
 	# setter subtracts the rotation/pivot transform, so with the ghost rotated it pinned the
 	# rotated TOP-LEFT corner to the card's corner and the teeter swung about that corner
-	# instead of the pivot. `position` is the un-rotated top-left, so pivot_offset (the
-	# centre) is what the card turns about.
+	# instead of the pivot.
 	g.rotation = e["rot"]
 	g.scale = e["scale"]
 	g.z_index = GHOST_Z + int(e["z"])
@@ -519,7 +498,7 @@ func _release(e: Dictionary) -> void:
 	if node != null and is_instance_valid(node):
 		(node as CanvasItem).modulate.a = 1.0
 	if not e.get("quiet", false):
-		print("CARD_FX GHOST RELEASE: ", _name(card), " restored (", e.get("hidden_nodes", []).size(), " node(s))")
+		pass
 	if is_instance_valid(e["ghost"]):
 		e["ghost"].queue_free()
 	_entries.erase(card.get_instance_id())
@@ -571,12 +550,9 @@ class _StarRing extends Control:
 		draw_polyline(pts, Color(0.35, 0.25, 0.0), 1.0)
 
 
-# ── ISSUE #537: PULLS FROM A PILE ─────────────────────────────────────────────────────────────────────────────────────
+# ── PULLS FROM A PILE ─────────────────────────────────────────────────────────────────────────────────────
 # A card SEARCHED out of a deck: the deck splits in two (top half up, bottom half down), the card is drawn out from the
-# gap, and the halves close behind it. A card that is REVEALED on its way out of a hidden zone (deck, Prize) starts
-# showing its sleeve and turns over in 3D as it starts to move. Both are driven from Main.animate_card_a_to_b through
-# the one-shot main.flight_deck_split / main.flight_reveal_back, which Card_Ops.mark_pile_pull() sets - so every
-# effect that flies a card through Card_Ops.fly_card / Main.animate_card_into_hand gets them. TWEAKABLE below.
+# gap, and the halves close behind it.
 const SPLIT_GAP := 0.42          # how far each half moves, as a share of the card's height
 const SPLIT_OPEN_TIME := 0.16    # seconds to open (match-time scaled)
 const SPLIT_CLOSE_TIME := 0.14
@@ -584,7 +560,7 @@ const SPLIT_SKEW := 3.5          # degrees each half tilts as it opens
 const REVEAL_FLIP_TIME := 0.32   # seconds for the whole turn-over
 const REVEAL_FLIP_SWELL := 0.06  # the card bulges toward the viewer at edge-on, so it reads as 3D
 
-## Opens the deck: two sleeve halves over the pile slide apart. Returns them for deck_split_close().
+## Opens the deck: two sleeve halves over the pile slide apart.
 func deck_split_open(deck_node: Control, back: Texture2D) -> Array:
 	if deck_node == null or not is_instance_valid(deck_node) or back == null or GameState.is_motion_reduced():
 		return []

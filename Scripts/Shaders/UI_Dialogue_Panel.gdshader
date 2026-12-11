@@ -4,13 +4,10 @@ shader_type canvas_item;
 // UI DIALOGUE PANEL — the message box, both variants, in one node
 // ============================================================
 // Replaces the old Rounded_Message_Panel edge-glow look for the PANEL only.
-// Chips still use that shader; this one draws the box itself.
 //
 // ── THE RECT IS BIGGER THAN THE BOX ──────────────────────────
 // The drop shadow and the outer glow fall OUTSIDE the panel, and a canvas_item
-// shader cannot draw past its own rect. So the ColorRect is inflated by `pad`
-// on all four sides and the panel body is inset by that much. If you move the
-// box, move the inflated rect and leave `pad` alone.
+// shader cannot draw past its own rect.
 //
 // ── THE TWO VARIANTS ─────────────────────────────────────────
 // Character (an NPC or opponent is speaking):
@@ -22,8 +19,7 @@ shader_type canvas_item;
 //     border_grad = 1, so all four edges take the theme gradient
 //     top_strip_w = 5, a thicker gradient hairline along the top edge
 //
-// Everything else — fill, radius, shadow, padding — is shared. That is the
-// whole point of one component with a speaker flag.
+// Everything else — fill, radius, shadow, padding — is shared.
 // ============================================================
 
 uniform vec2  rect_size      = vec2(1828.0, 240.0);
@@ -32,7 +28,7 @@ uniform float corner_radius  = 18.0;
 
 uniform vec4  fill           : source_color = vec4(0.082, 0.055, 0.137, 0.94);
 
-// Flat border. Ignored when border_grad is 1.
+// Flat border.
 uniform vec4  border_col     : source_color = vec4(1.0, 1.0, 1.0, 0.15);
 uniform float border_w       = 1.0;
 uniform float border_grad    = 0.0;    // 1 = sample the three stops across the width
@@ -48,12 +44,10 @@ uniform float top_strip_w    = 0.0;    // gradient hairline along the top edge
 uniform float spine_w        = 0.0;    // solid colour bar down the left edge
 uniform vec4  spine_col      : source_color = vec4(1.0, 0.5, 0.77, 1.0);
 
-// ── THE FRAME (2026-12-04) ──
-// A coloured ring all the way round the box, THICK down both sides and THIN along
-// the top and bottom, with the inner edge rounded too so each side swells out of the
-// corners like a crescent. This is the message box's look now; the left-only spine
-// above is no longer set by anything (2026-12-04) and stays only as a fallback.
-// frame_grad = 1 samples the three theme stops across the width instead of frame_col.
+// ── THE FRAME ──
+// A coloured ring all the way round the box, THICK down both sides and THIN along the
+// top and bottom, with the inner edge rounded too so each side swells out of the
+// corners like a crescent.
 uniform float frame_side_w   = 0.0;    // left and right thickness; 0 = no frame
 uniform float frame_tb_w     = 0.0;    // top and bottom thickness
 uniform vec4  frame_col      : source_color = vec4(1.0, 0.5, 0.77, 1.0);
@@ -64,21 +58,16 @@ uniform float frame_sheen    = 0.14;
 // A barely-there diagonal across the frame: top-left a touch DARKER and MORE
 // saturated, bottom-right a touch LIGHTER and LESS saturated. 0 = flat.
 uniform float frame_diag     = 0.0;
-// Which rectangle the diagonal runs across. By default the box itself; a stack of
-// boxes (the card detail column) passes the whole column's size here and each box's
-// offset inside it, so the gradient runs ONCE down the stack instead of restarting
-// in every box.
+// Which rectangle the diagonal runs across.
 uniform vec2  frame_span_offset = vec2(0.0);
 uniform vec2  frame_span_size   = vec2(0.0);   // 0 = this box's own size
 
-// Outer glow. `glow_spread` SHRINKS the glow shape before blurring, exactly as a
-// negative CSS spread does — it is what keeps the halo tight enough to read as a
-// suggestion of colour rather than an outline.
+// Outer glow.
 uniform vec4  glow_col       : source_color = vec4(0.0, 0.0, 0.0, 0.0);
 uniform float glow_blur      = 42.0;
 uniform float glow_spread    = 13.0;
 
-// ── SOLID TILE INSETS (2026-12-09) ──
+// ── SOLID TILE INSETS ──
 // The "solid tile" look's two inset shadows (UIKit.make_tile_style / SolidTileStyle):
 // a darker band along the inside of the bottom edge and a 1px lighter lip along the
 // top. 0 = off, which is every message box; the card detail boxes turn them on.
@@ -97,8 +86,7 @@ float rr(vec2 p, vec2 b, float r) {
 	return length(max(d, vec2(0.0))) + min(max(d.x, d.y), 0.0) - r;
 }
 
-// Straight source-over. Everything here composites back to front onto nothing,
-// so the panel can sit over the overworld without punching a hole in it.
+// Straight source-over.
 vec4 over(vec4 dst, vec4 src) {
 	float a = src.a + dst.a * (1.0 - src.a);
 	if (a <= 0.0001) {
@@ -149,7 +137,7 @@ void fragment() {
 	float cov = 1.0 - smoothstep(-0.75, 0.75, sd);
 	out_col = over(out_col, vec4(fill.rgb, fill.a * cov));
 	// Inside the box but outside a copy of it lifted by the edge = the bottom band;
-	// outside a copy dropped by the lip = the top lip. Exactly CSS inset box-shadows.
+	// outside a copy dropped by the lip = the top lip.
 	if (tile_edge_px > 0.0) {
 		float sd_up = rr(p - half + vec2(0.0, tile_edge_px), b, r);
 		out_col = over(out_col, vec4(0.0, 0.0, 0.0, tile_edge_alpha * cov * smoothstep(-0.75, 0.75, sd_up)));

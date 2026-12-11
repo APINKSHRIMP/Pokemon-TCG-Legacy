@@ -4,22 +4,17 @@ extends Node
 # SOUND MANAGER - Autoload Singleton
 # ============================================================
 # Handles all audio playback: SFX (one-shot) and BGM (looping).
-# Register this as an Autoload named "SoundManagerScript".
 #
 # Every sound in the game is routed through one of three audio buses created at boot by
 # _ensure_buses() — MUSIC_BUS for anything looping in the background, SFX_BUS for one-shots, and
-# AUDITION_BUS for the debug music preview. The Options screen drives the first two via
-# GameState.set_music_volume / set_sfx_volume, so the two sliders there cover the overworld, the
-# menus AND a match without any per-scene plumbing.
+# AUDITION_BUS for the debug music preview.
 #
 # AUDITION_BUS is deliberately NOT wired to either slider: the debug character editor's PLAY button
 # has to stay audible while the music slider is muted, which is exactly what you want when picking
-# opponent tracks with the overworld loop silenced. It sits at a fixed AUDITION_VOLUME instead.
+# opponent tracks with the overworld loop silenced.
 #
 # The buses are built in code rather than in a default_bus_layout.tres so there is no resource file
-# to keep in sync with this script. If you add a NEW AudioStreamPlayer anywhere outside this
-# singleton, set its .bus to MUSIC_BUS or SFX_BUS or it will land on "Master" and ignore the
-# sliders entirely.
+# to keep in sync with this script.
 # ============================================================
 
 # ─── Audio buses ─────────────────────────────────────────────────────────────
@@ -30,19 +25,16 @@ const SFX_BUS      := "SFX"
 const CRIES_BUS    := "Cries"
 const AUDITION_BUS := "Audition"
 
-# TWEAKABLE — the fixed 0.0 - 1.0 level the debug music audition plays at. Matches the default music
-# volume so a track sounds in the preview roughly the way it will in a match.
+# Matches the default music volume so a track sounds in the preview roughly the way it will in a
+# match.
 const AUDITION_VOLUME := 0.8
 
 # The player-facing volume, 0.0 - 1.0, is converted to decibels with linear_to_db(): 1.0 = 0 dB
-# (untouched), 0.5 = -6 dB, 0.1 = -20 dB. A slider sitting at exactly 0 mutes its bus outright
-# rather than trying to express silence in decibels.
+# (untouched), 0.5 = -6 dB, 0.1 = -20 dB.
 func _ready() -> void:
 	_ensure_buses()
 
-# Creates the Music, SFX and Audition buses if they don't exist yet. Idempotent, so it is safe to
-# call from set_bus_volume() as well — GameState applies the saved volumes during its own _ready()
-# and the autoload order that puts this singleton first is not something to depend on silently.
+# Creates the Music, SFX and Audition buses if they don't exist yet.
 func _ensure_buses() -> void:
 	for bus_name in [MUSIC_BUS, SFX_BUS, CRIES_BUS, AUDITION_BUS]:
 		if AudioServer.get_bus_index(bus_name) != -1:
@@ -55,7 +47,7 @@ func _ensure_buses() -> void:
 		if bus_name == AUDITION_BUS:
 			AudioServer.set_bus_volume_db(idx, linear_to_db(AUDITION_VOLUME))
 
-# Sets one bus to a 0.0 - 1.0 level. Callers should go through GameState so the choice is persisted.
+# Sets one bus to a 0.0 - 1.0 level.
 func set_bus_volume(bus_name: String, linear: float) -> void:
 	_ensure_buses()
 	var idx := AudioServer.get_bus_index(bus_name)
@@ -74,29 +66,12 @@ const SFX_coin_flip_sound = preload("res://Audio/SFX/coin_flip_sound.ogg")
 const SFX_coin_land_sound = preload("res://Audio/SFX/coin_land_sound.ogg")
 const SFX_knockout_sound = preload("res://Audio/SFX/knockout_sound.ogg")
 const SFX_select_button = preload("res://Audio/SFX/select_button.ogg")
-## ISSUE #447 / #454: the quiet blip - a menu cursor moving, a hand card pressed.
-const SFX_select_change = preload("res://Audio/SFX/Select_Change.ogg")
-## MATCH SFX OLD / NEW SWITCH (2026-11-06). true = the newer evolve / energy clips plus the louder,
-## slightly slower draw / shuffle; false = the very first match sounds the game shipped with.
-## TWEAKABLE: flip it, or point any *_NEW path at another clip.
-const USE_NEW_MATCH_SFX := true
-const SFX_EVOLVE_OLD := "res://Audio/SFX/evolve_sound.ogg"
-const SFX_EVOLVE_NEW := "res://Audio/SFX/Evolve.ogg"
-const SFX_ENERGY_OLD := "res://Audio/SFX/energy_sound.ogg"
-const SFX_ENERGY_NEW := "res://Audio/SFX/EnergyAttached.ogg"
-## The draw / shuffle had no better replacement: the same clips at 0.9x speed (same pitch, WSOLA
-## time-stretch) and louder (draw +8 dB - it was far quieter than every other SFX - shuffle +3 dB).
-const SFX_DRAW_OLD := "res://Audio/SFX/card_draw_sound.ogg"
-const SFX_DRAW_NEW := "res://Audio/SFX/card_draw_sound_v2.ogg"
-const SFX_SHUFFLE_OLD := "res://Audio/SFX/card_shuffle_riffle.ogg"
-const SFX_SHUFFLE_NEW := "res://Audio/SFX/card_shuffle_riffle_v2.ogg"
-
-const SFX_evolve_sound = preload(SFX_EVOLVE_NEW) if USE_NEW_MATCH_SFX else preload(SFX_EVOLVE_OLD)
+const SFX_evolve_sound = preload("res://Audio/SFX/Evolve.ogg")
 const SFX_trainer_sound = preload("res://Audio/SFX/trainer_sound.ogg")
 const SFX_damage_sound = preload("res://Audio/SFX/damage_sound.ogg")
 const SFX_status_sound = preload("res://Audio/SFX/status_sound.ogg")
-const SFX_energy_sound = preload(SFX_ENERGY_NEW) if USE_NEW_MATCH_SFX else preload(SFX_ENERGY_OLD)
-const SFX_card_draw_sound = preload(SFX_DRAW_NEW) if USE_NEW_MATCH_SFX else preload(SFX_DRAW_OLD)
+const SFX_energy_sound = preload("res://Audio/SFX/EnergyAttached.ogg")
+const SFX_card_draw_sound = preload("res://Audio/SFX/card_draw_sound_v2.ogg")
 const SFX_poison_sound = preload("res://Audio/SFX/poison_sound.ogg")
 const SFX_heal_sound = preload("res://Audio/SFX/heal_sound.ogg")
 
@@ -106,10 +81,8 @@ const SFX_gamemode_select = preload("res://Audio/SFX/gamemode_select_sound.ogg")
 
 const SFX_battle_start = preload("res://Audio/SFX/battle_start.ogg")
 ## The match intro's sting at DOUBLE SPEED, same pitch (time-stretched offline, 7.0s -> 3.5s),
-## so it has died away by the time the decks arrive. Match_Transition.gd.
+## so it has died away by the time the decks arrive.
 const SFX_battle_start_fast = preload("res://Audio/SFX/battle_start_fast.ogg")
-## One riffle of a deck shuffle (0.17s, synthesised) - played per cut of the intro shuffle.
-const SFX_card_shuffle = preload(SFX_SHUFFLE_NEW) if USE_NEW_MATCH_SFX else preload(SFX_SHUFFLE_OLD)
 const SFX_battle_win = preload("res://Audio/SFX/battle_win_sound.ogg")
 const SFX_battle_loss = preload("res://Audio/SFX/battle_loss_sound.ogg")
 
@@ -126,7 +99,7 @@ const SFX_gift_received = preload("res://Audio/SFX/GiftReceived.ogg")
 const SFX_reward_received = preload("res://Audio/SFX/RewardReceived.ogg")
 
 # Phone call one-shots: Connecting as the phone rises into view, Disconnecting as the screen
-# slides back over the caller at hang-up. Played from PhoneCall.play().
+# slides back over the caller at hang-up.
 const SFX_phone_connecting    = preload("res://Audio/SFX/PhoneConnecting.ogg")
 const SFX_phone_disconnecting = preload("res://Audio/SFX/PhoneDisconnecting.ogg")
 
@@ -134,16 +107,10 @@ const SFX_phone_disconnecting = preload("res://Audio/SFX/PhoneDisconnecting.ogg"
 # ─── BGM registry ────────────────────────────────────────────────────────────
 #
 # Every track in Audio/BGM/ has a constant below, so no caller spells a filename out by
-# hand — rename a track on disk, fix the one line here, and every scene follows it. The
-# tracks are deliberately NOT preloaded the way the SFX above are: the folder is ~84 MB,
-# so play_bgm() load()s one on demand and lets go of it again in stop_bgm().
+# hand — rename a track on disk, fix the one line here, and every scene follows it.
 #
 # The battle half doubles as the pool the opponent music picker offers (N/M in the debug
-# character editor). Membership is decided by the FILENAME, not by this list —
-# is_battle_bgm() just looks for "battle" in it — so a newly added battle track shows up
-# in the picker on its own as long as it is named like the rest: mood word + "battle",
-# then the source in brackets. A track without "battle" in its name is treated as
-# location/menu music and stays out of the picker.
+# character editor).
 
 const BGM_DIR := "res://Audio/BGM/"
 const BGM_EXT := ".ogg"
@@ -220,7 +187,7 @@ const BGM_WINDMILL                       := BGM_DIR + "Windmill (HGSS Ruins of A
 const BGM_CAFE                           := BGM_DIR + "Cafe (PMDEoS Spindas Cafe)" + BGM_EXT
 const BGM_CARD_MART                      := BGM_DIR + "Card Mart (ORAS Poke Mart)" + BGM_EXT
 const BGM_HOTEL                          := BGM_DIR + "Hotel (ORAS Lilycove City)" + BGM_EXT
-## Both floors. (Until 2026-11-10 this was the harbour's Evening track; that was the Cafe's before.)
+## Both floors.
 const BGM_TOWN_HALL                      := BGM_DIR + "Town Hall (ORAS Oceanic Museum)" + BGM_EXT
 const BGM_PLAYER_HOME_DAY                := BGM_DIR + "Player Home Day (PMDX File Select)" + BGM_EXT
 const BGM_PLAYER_HOME_NIGHT              := BGM_DIR + "Player Home Night (PMDX Personality Test)" + BGM_EXT
@@ -231,16 +198,12 @@ const BGM_SHOP_2                         := BGM_DIR + "Rocket Mart and Shops (PM
 const BGM_ROCKET_MART                    := BGM_DIR + "RocketMart (Undertale Sans Theme)" + BGM_EXT
 ## Won a match: after the win jingle, until the rewards are cleared (Match_End_Outro).
 const BGM_VICTORY                        := BGM_DIR + "Victory (PMDX Happiness)" + BGM_EXT
-## The Gym Plaza five-coin flipper, from paying up to walking away (MapManager).
 const BGM_COIN_FLIP_GAME                 := BGM_DIR + "Coin Flip Game (HGSS Mt Moon)" + BGM_EXT
 ## The escape menu and its sub-menus: pick with menu_bgm(), never name this directly.
 const BGM_COIN_MODE                      := BGM_DIR + "coin_mode (PTCG Water Club)" + BGM_EXT
 # Hard Mode's draft: Olly's twelve packs opening only (the deck build after it uses the menu track).
 const BGM_DRAFT_TIME                     := BGM_DIR + "DraftTime (RS Trick House)" + BGM_EXT
-# The PTCG main-menu theme. The FILE was renamed gym_plaza -> starting_menu when the
-# track moved off the Gym Plaza (ISSUE #211) and onto the boot splash and the
-# first-launch setup screen, but this constant kept pointing at the old name, so
-# every load() of it returned null and the setup screen booted in silence.
+# The PTCG main-menu theme.
 const BGM_STARTING_MENU                  := BGM_DIR + "starting_menu (PTCG Main Menu)" + BGM_EXT
 const BGM_MAIN_MENU                      := BGM_DIR + "main_menu_music (PTCG Menu Theme)" + BGM_EXT
 
@@ -272,40 +235,32 @@ func play_sfx_from_path(path: String, pitch: float = 1.0) -> void:
 	if stream:
 		play_sfx(stream, pitch)
 	else:
-		print("SoundManager: Could not load SFX at: ", path)
+		pass
 
 # ============================================================
 # SPEECH BLIP
 # ============================================================
 # The dialogue tick that plays as letters land in a character message box, one
-# short sample retriggered per few letters and pitched to the speaker. See
-# Speech_Voice.gd for where a pitch comes from and Dynamic_Message_Box.gd for
-# when one is asked for.
+# short sample retriggered per few letters and pitched to the speaker.
 #
 # ONE player, reused and restarted, rather than play_sfx()'s throwaway node: a
 # blip fires several times a second for the length of every conversation in the
 # game, and spawning an AudioStreamPlayer per letter would churn hundreds of
-# nodes a minute. Restarting the same player also self-limits the sound — a blip
-# can never stack on top of itself into a drone, which is exactly the behaviour
-# the Animal Crossing style tick wants.
+# nodes a minute.
 const SPEECH_BLIP_PATH := "res://Audio/SFX/Speech.ogg"
 
 var _speech_player: AudioStreamPlayer = null
 
-# Plays one dialogue blip at `pitch` (1.0 is the sample untouched). Lives on the
-# SFX bus, so the Options SFX slider covers it like every other sound.
+# Plays one dialogue blip at `pitch` (1.0 is the sample untouched).
 func play_speech_blip(pitch: float = 1.0) -> void:
 	# is_instance_valid as well as null: the match outro frees every AudioStreamPlayer
 	# child of this node to stop the win/loss jingle, and this player is one of them.
-	# A freed Object is not null, so checking only for null would call play() on it.
 	if _speech_player == null or not is_instance_valid(_speech_player):
 		var stream = load(SPEECH_BLIP_PATH)
 		if stream == null:
-			print("SoundManager: Could not load speech blip at: ", SPEECH_BLIP_PATH)
 			return
 		# An .ogg that was imported with looping on would turn the first blip into a
-		# continuous tone, since nothing ever stops it. Say so rather than rely on
-		# the import setting.
+		# continuous tone, since nothing ever stops it.
 		if "loop" in stream:
 			stream = stream.duplicate()
 			stream.loop = false
@@ -322,15 +277,13 @@ func play_speech_blip(pitch: float = 1.0) -> void:
 # ============================================================
 # POKÉMON CRIES
 # ============================================================
-# One player on its own bus. A cry asked for while another is still playing is
-# DROPPED, not queued: a screen of Wingull should sound like birds now and then, not
-# a backlog that keeps crying after they have flown off.
+# One player on its own bus.
 const CRY_DIR := "res://Audio/Cries/"
 
 var _cry_player: AudioStreamPlayer = null
 
 # A species' cry file: .ogg, or .mp3 for the few cries that only exist as MP3 (Pikachu's source file was
-# an MP3 named .ogg, which Godot refuses to import). "" when it has none.
+# an MP3 named .ogg, which Godot refuses to import).
 const CRY_EXTS := [".ogg", ".mp3"]
 
 func _cry_path(species: String) -> String:
@@ -341,9 +294,7 @@ func _cry_path(species: String) -> String:
 	return ""
 
 
-# How long this species' cry runs for, in seconds, or 0 when it has not got one. For
-# lining something up with the end of a cry -- the fishing minigame's catch jingle waits
-# on it.
+# How long this species' cry runs for, in seconds, or 0 when it has not got one.
 func cry_length(species: String) -> float:
 	var path := _cry_path(species)
 	if path == "":
@@ -352,26 +303,20 @@ func cry_length(species: String) -> float:
 	return stream.get_length() if stream != null else 0.0
 
 
-# TWEAKABLE -- how loud a cry plays with the Cries slider at 100%. The slider scales down from here.
+# The slider scales down from here.
 const CRY_LEVEL := 0.375
-## While the player is fishing every Pokémon cry plays at this share of its normal
-## volume (user 2026-12-02: 20% quieter so the fishing stays calm).
-const FISHING_CRY_VOLUME := 0.8   # TWEAKABLE
+const FISHING_CRY_VOLUME := 0.8
 
 func _cry_level() -> float:
 	return CRY_LEVEL * (FISHING_CRY_VOLUME if MapManager.is_fishing() else 1.0)
 
-# `species` is the sprite basename, e.g. "278_Wingull" -> res://Audio/Cries/278_Wingull.ogg.
-# Returns true if the cry started. `pitch` is speed AND pitch (1.25 = 25% faster).
-# `interrupt` cuts a cry already sounding -- for cries the player CAUSED (talked to it,
-# scared it, befriended it); the random ambient cries pass false and wait their turn.
-const INTERACT_CRY_PITCH := 1.0    # TWEAKABLE -- Space on an overworld Pokémon
-const SCARED_CRY_PITCH := 1.25     # TWEAKABLE -- a skittish one bolting
-const BEFRIEND_CRY_PITCH := 0.75   # TWEAKABLE -- YES, it becomes your follower
+# `species` is the sprite basename, e.g.
+const INTERACT_CRY_PITCH := 1.0
+const SCARED_CRY_PITCH := 1.25
+const BEFRIEND_CRY_PITCH := 0.75
 func play_cry(species: String, pitch: float = 1.0, interrupt: bool = false) -> bool:
 	# The main menu pauses the overworld: nothing out there should still be calling out
-	# from behind the menu. The Pokemon themselves are frozen too, so this is the safety
-	# net for any other caller (a cry fired from an interaction, the fishing catch).
+	# from behind the menu.
 	if MapManager.overworld_paused:
 		return false
 	# is_instance_valid as well as null: the match outro frees every AudioStreamPlayer child.
@@ -399,11 +344,8 @@ func play_cry(species: String, pitch: float = 1.0, interrupt: bool = false) -> b
 	return true
 
 
-# A PART of a cry (user 2026-11-26: your Pokémon's hungry / tired warning): the first
-# `fraction` of it at `pitch` (pitch_scale is pitch AND speed: 0.75 = 25% lower and slower),
-# faded out over WARN_CRY_FADE at the cut. Its own player, so it never cuts a normal cry -
-# and it waits for one that's sounding. Returns true if it started.
-const WARN_CRY_FADE := 0.08   # TWEAKABLE -- seconds of fade-out at the cut
+# Its own player, so it never cuts a normal cry - and it waits for one that's sounding.
+const WARN_CRY_FADE := 0.08
 var _warn_cry_player: AudioStreamPlayer = null
 var _warn_cry_tween: Tween = null
 
@@ -449,16 +391,8 @@ func play_cry_part(species: String, pitch: float, fraction: float, level: float 
 	return true
 
 
-# --- MATCH CRIES (2026-11-23) ---
-# A card's cry in battle, found by National Pokédex number (card metadata "nationalPokedexNumbers").
-# Its own player, so the overworld's drop-while-playing rule never touches it. Two ways to play:
-#   play_card_cry(card, pitch)          - cuts whatever is sounding and clears the queue (attack, Knock Out);
-#   play_card_cry(card, pitch, true)    - QUEUED: waits for the cry before it to finish (several Pokemon
-#                                         coming into play at once each get heard, one after another).
-# Same Cries bus and level as the overworld, so the Options "Cries" slider controls both.
-# TWEAKABLE -- pitch/speed of a Knocked Out cry. pitch_scale changes both at once: 0.75 = 25% lower and slower.
+# Its own player, so the overworld's drop-while-playing rule never touches it.
 const KO_CRY_PITCH := 0.75
-# TWEAKABLE -- pitch/speed of an attacking Pokemon's cry: 1.25 = 25% higher and faster.
 const ATTACK_CRY_PITCH := 1.25
 
 var _match_cry_player: AudioStreamPlayer = null
@@ -478,13 +412,10 @@ func _build_cry_index() -> void:
 			continue
 		var dex := f.substr(0, us).to_int()
 		# The plain species file wins over a form (025_Pikachu over 025_Pikachu_Female): shortest name.
-		# Species with only forms on disk (Nidoran Female / Male) still get one.
 		if not _cry_by_dex.has(dex) or f.length() < String(_cry_by_dex[dex]).get_file().length():
 			_cry_by_dex[dex] = CRY_DIR + f
-	print("MATCH CRIES: indexed ", _cry_by_dex.size(), " species")
 
 ## The dex number of a card in play, or 0 for anything without one (Trainers played as Pokémon).
-## A transformed Ditto cries as what it became; `as_original` (its Knock Out) cries as Ditto again.
 func card_dex(card, as_original: bool = false) -> int:
 	if card == null or not ("metadata" in card):
 		return 0
@@ -496,8 +427,7 @@ func card_dex(card, as_original: bool = false) -> int:
 		return int(nums[0])
 	return 0
 
-## Plays `card`'s cry in a match. `pitch` < 1 for the Knocked Out cry, > 1 for an attack. `queued` waits
-## behind a cry still sounding instead of cutting it. Returns true if it started (or was queued).
+## Plays `card`'s cry in a match.
 func play_card_cry(card, pitch: float = 1.0, queued: bool = false, as_original: bool = false) -> bool:
 	var dex := card_dex(card, as_original)
 	if dex <= 0:
@@ -528,8 +458,6 @@ func play_card_cry(card, pitch: float = 1.0, queued: bool = false, as_original: 
 	_start_match_cry(stream, pitch)
 	return true
 
-## ISSUE #544: the card's own cry as a stream (null if it has none), for Attack_VFX to play through its
-## effect buses in place of a move clip that has some other Pokémon's cry baked into it.
 func cry_stream_for(card) -> AudioStream:
 	var dex := card_dex(card)
 	if dex <= 0:
@@ -562,19 +490,16 @@ func _on_match_cry_finished() -> void:
 	_start_match_cry(next["stream"], next["pitch"])
 
 
-# Cuts a cry that is still sounding. Used when the overworld pauses under the main menu,
-# so a cry that started a frame before the menu opened does not carry on over it.
+# Cuts a cry that is still sounding.
 func stop_cry() -> void:
 	if _cry_player != null and is_instance_valid(_cry_player):
 		_cry_player.stop()
 
 
-# --- BGM: play background music from a res:// path ---
-# If loop is true the track will repeat. Calling this while BGM is
-# already playing will stop the old track and start the new one.
-## ISSUE #467 / #470: true while Olly's intro walks the player through the menus (deck builder, coin
-## case). The overworld track keeps playing: the menus' own track is not started and nothing stops the
-## world's. Set and cleared by OllyIntroCutscene.
+# --- BGM: play background music from a res:// path --- If loop is
+# true the track will repeat.
+## The overworld track keeps playing: the menus' own track is not started and nothing stops the
+## world's.
 var hold_world_bgm: bool = false
 
 func play_bgm(path: String, loop: bool = true) -> void:
@@ -589,7 +514,6 @@ func play_bgm(path: String, loop: bool = true) -> void:
 
 	var stream = load(path)
 	if stream == null:
-		print("SoundManager: Could not load BGM at: ", path)
 		return
 	
 	bgm_player = AudioStreamPlayer.new()
@@ -605,11 +529,8 @@ func play_bgm(path: String, loop: bool = true) -> void:
 	bgm_player.play()
 
 
-## ISSUE #446: the escape menu and every sub-menu opened from it share ONE track on the
-## global player, so the music runs on unbroken from menu to sub-menu and back (play_bgm
-## is a no-op when the same track is already on). Returns false when the screen was NOT
-## opened from the escape menu overlay -- the caller then plays its own local player as
-## before. The map's _close_menu_overlay() brings the map music back.
+## Returns false when the screen was NOT opened from the escape menu overlay -- the
+## caller then plays its own local player as before.
 func play_menu_family_bgm() -> bool:
 	var host: Node = GameState.menu_overlay_host
 	if host == null or not is_instance_valid(host):
@@ -618,8 +539,7 @@ func play_menu_family_bgm() -> bool:
 	return true
 
 
-## Fades the current track out, starts `path`, and fades that in. Awaitable; returns once
-## the new track is at full volume. TWEAKABLE: the two halves' lengths.
+## Fades the current track out, starts `path`, and fades that in.
 func crossfade_bgm(path: String, out_seconds: float = 0.6, in_seconds: float = 0.8) -> void:
 	if _current_bgm_path == path and bgm_player != null:
 		return
@@ -630,10 +550,8 @@ func crossfade_bgm(path: String, out_seconds: float = 0.6, in_seconds: float = 0
 	await get_tree().create_timer(in_seconds).timeout
 
 
-# --- BGM: play by bare track name ---
-# The form opponent JSON stores in its "music" field, and what the pickers hand back:
-# a filename with no folder and no extension. An empty name is a silent no-op, so an
-# opponent that has never had music chosen simply keeps whatever is already playing.
+# --- BGM: play by bare track name --- The form opponent JSON stores in its "music"
+# field, and what the pickers hand back: a filename with no folder and no extension.
 func play_bgm_named(track_name: String, loop: bool = true) -> void:
 	if track_name.strip_edges().is_empty():
 		return
@@ -672,9 +590,9 @@ const BGM_GAME_NAMES := {
 	"Undertale": "Undertale",
 }
 
-# --- Bare track name -> "Pokemon <Game> - <Song>" for pickers ---
-# Only names with "(...)" are translated: the bracket is "<ACRONYM> <Song>", everything
-# outside it (the in-game purpose) is dropped. Anything else comes back unchanged.
+# --- Bare track name -> "Pokemon <Game> - <Song>" for pickers --- Only names with
+# "(...)" are translated: the bracket is "<ACRONYM> <Song>", everything outside it (the
+# in-game purpose) is dropped.
 static func bgm_display_name(track_name: String) -> String:
 	var open_i := track_name.rfind("(")
 	var close_i := track_name.rfind(")")
@@ -690,8 +608,7 @@ static func bgm_display_name(track_name: String) -> String:
 	return game if song.is_empty() else game + " - " + song
 
 ## A real piece of music, by the naming rule: its name ends in "(ACRONYM Song)" with an
-## acronym from BGM_GAME_NAMES. Ambience loops (OceanClose, OceanFar, SEA SOUNDS, TreeWind,
-## the UNUSED Sea files) have no source bracket, so no music picker ever offers them.
+## acronym from BGM_GAME_NAMES.
 static func is_music_track(track_name: String) -> bool:
 	return not bgm_game_name(track_name).is_empty()
 
@@ -719,9 +636,8 @@ static func bgm_song_name(track_name: String) -> String:
 	return full.substr(game.length() + 3)
 
 # --- Every music track in Audio/BGM/ (is_music_track: ambience left out), bare names, natural sort ---
-# Reads the folder rather than the constants above so a track dropped in without a
-# constant is still reachable. In an export the sources are replaced by .import/.remap
-# stubs, hence the trimming.
+# Reads the folder rather than the constants above so a track dropped in without a constant is still
+# reachable.
 func list_bgm() -> Array[String]:
 	var names: Dictionary = {}
 	var dir := DirAccess.open(BGM_DIR)
@@ -762,8 +678,7 @@ func list_battle_bgm() -> Array[String]:
 # and must never be stomped by a gameplay effect.
 #
 # fade_bgm(0.0, 2.0) takes two seconds to silence, fade_bgm(1.0, 1.0) one second to come
-# back. The level is remembered across a play_bgm(), so a track that starts while the
-# music is ducked starts ducked; anything that ducks must fade back when it is done.
+# back.
 
 const BGM_SILENT_DB := -60.0
 
@@ -776,8 +691,7 @@ var _stop_when_faded: bool = false
 
 
 ## Ramp the current track to `target_linear` (0 = silent, 1 = full) over `seconds`, after
-## waiting `delay` first. The delay is what keeps a chain-fisher's music down: each cast
-## starts a new fade to 0 with no delay, which cancels the pending fade back up.
+## waiting `delay` first.
 func fade_bgm(target_linear: float, seconds: float, delay: float = 0.0) -> void:
 	_bgm_duck_target = clampf(target_linear, 0.0, 1.0)
 	_bgm_duck_delay = maxf(0.0, delay)
@@ -827,7 +741,7 @@ func _apply_bgm_duck() -> void:
 # --- BGM: stop and free the current BGM player ---
 func stop_bgm() -> void:
 	if hold_world_bgm:
-		return   # ISSUE #467: the walkthrough keeps the world's music
+		return
 	if _stop_when_faded:
 		_cancel_fade_out()
 	if bgm_player != null:
@@ -840,24 +754,21 @@ func stop_bgm() -> void:
 # ─── Debug music audition ────────────────────────────────────────────────────
 #
 # A second, independent BGM player on AUDITION_BUS, used by the PLAY button in the debug
-# character editor. It exists purely so the preview ignores the music slider: with the
-# overworld muted while tracks are being assigned to opponents, the preview still plays.
+# character editor.
 #
 # It does not touch bgm_player or _current_bgm_path, so the caller decides whether the map
 # track keeps running underneath (the editor stops it, so nothing overlaps).
 
 var audition_player: AudioStreamPlayer = null
 
-# --- Audition: play a track by bare name, always looping ---
-# Restarts from the top even if the same track is already auditioning, which is what the
-# PLAY button should do. An empty name is a silent no-op.
+# --- Audition: play a track by bare name, always looping --- Restarts from the top even
+# if the same track is already auditioning, which is what the PLAY button should do.
 func play_audition_bgm(track_name: String) -> void:
 	stop_audition_bgm()
 	if track_name.strip_edges().is_empty():
 		return
 	var stream = load(bgm_path(track_name))
 	if stream == null:
-		print("SoundManager: Could not load BGM at: ", bgm_path(track_name))
 		return
 	_ensure_buses()
 	audition_player = AudioStreamPlayer.new()

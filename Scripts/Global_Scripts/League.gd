@@ -3,8 +3,6 @@ extends RefCounted
 
 # ============================================================
 # THE LEAGUE - League Points (LP), League Rank and the end-of-match bonuses.
-# All numbers are in NPC_and_Opponent_Data/League_Config.json. One league for now ("base"); the save keeps a
-# wallet per league id (GameState.league_*) so a Neo league can have its own later.
 #
 #   * Opponents have a League Rank 1-8 (their difficulty stars: 6 = Card Elders, 7 = gym leaders, 8 = Mewtwo).
 #   * Beating an opponent for the FIRST time pays base LP by THEIR rank; every win pays the bonuses.
@@ -57,8 +55,7 @@ static func next_rank_xp(xp: int) -> int:
 	return int(th[r]) if r < th.size() else -1
 
 
-## Ranks the player is told about (League_Config visible_ranks). Ranks above it are SECRET: earned the normal way,
-## but their LP target is never shown before they are reached.
+## Ranks the player is told about (League_Config visible_ranks).
 static func visible_ranks() -> int:
 	return int(config().get("visible_ranks", max_rank()))
 
@@ -96,25 +93,16 @@ static func pending_rank_rewards() -> Array:
 
 
 # ── Bonuses ───────────────────────────────────────────────────────────────────────────────────
-# `stats` (MatchStats.to_dict) for ONE won game:
-#   max_damage, bench_ever, max_behind, active_hp, bench_count_end, ko_turns (opponent's Pokemon KO'd in each turn
-#   with a KO), healed, type_specialist, deck_out, empty_deck, flawless, opp_prizes_start, player_prizes_start, turn,
-#   sniper_kos, evo_baby, evo_stage1, evo_stage2, poison_kos, burn_kos, confusion_kos,
-#   inflicts {Confused, Paralyzed, Asleep, Poisoned}, flips_heads, flips_total
-# 2026-11-22 rebalance: every bonus has ONE naming scheme - tier 1 = its label, tier 2+ = League_Config
-# tier_prefixes + label (Super / Mega / Ultra / Crazy / Insane). Stackable bonuses take the tier from the count.
+# Stackable bonuses take the tier from the count.
 
-## "Healer" (tier 1), "Super Healer" (tier 2) ... A tier past the last prefix keeps the last one.
+## "Healer" (tier 1), "Super Healer" (tier 2) ...
 static func tier_label(label: String, tier: int) -> String:
 	var pre: Array = config().get("tier_prefixes", [""])
 	var p: String = "" if pre.is_empty() else String(pre[clampi(tier - 1, 0, pre.size() - 1)])
 	return label if p == "" else "%s %s" % [p, label]
 
 
-## Bonuses for the game(s) just WON. `games` = the stats of every won game of the series (one for a single
-## match). Each game is worked out on its own (game_bonuses); a row earned in more than one game - the SAME
-## name, so Super Double Knockout and Double Knockout stay apart - is shown once as "(x2)" and pays each time.
-## Lost games never appear. Returns [{ "id", "tier", "label", "lp", "count" }] (count = games it came from).
+## Bonuses for the game(s) just WON.
 static func compute_final(games: Array) -> Array:
 	var merged: Dictionary = {}   # label -> row
 	var order: Array = []

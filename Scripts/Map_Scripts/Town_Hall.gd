@@ -1,25 +1,14 @@
 extends BaseMapScene
 
-## The Celeste Harbour Town Hall interior. Home of the three Card Elders, who stand in
-## front of the three card mats along the top wall, with their spectators gathered
-## round. The Card Elder Challenge starts on day 6 (busy Morning/Afternoon, battling
-## from the Evening); the whole cast lives in NPC_and_Opponent_Data/Characters/TownHall.json.
+## The Celeste Harbour Town Hall interior.
 ##
-## THE STAIRS. Three states, read from two story flags:
-##   Gym Challenge not complete -> rope shown, stair collision ("Stand") on.
-##   Complete, not a club member -> rope gone, collision still on, the Town Hall Security
-##                                  guard stands in front of the stairs.
-##   Club member                 -> rope gone, collision off, guard beside the stairs.
-## refresh_club_access() is called again by MapManager the moment membership is paid for,
-## so the guard steps aside without the player having to leave and come back.
+## THE STAIRS.
 ##
 ## THE CROWD. adjust_cast() hands each slot's cast to TownHallCrowd before it spawns: one
-## Elder is busy with a challenger, nobody spawns on the player. See Town_Hall_Crowd.gd.
-## Beating the third Elder grants the Medal of Elders; its notice is shown from here.
+## Elder is busy with a challenger, nobody spawns on the player.
 
 const SCENE_PATH = "res://Scenes/Map_Scenes/TownHall.tscn"
 const GUARD_NAME := "Town Hall Security"
-## TWEAKABLE: seconds the guard takes to step aside after the player pays.
 const GUARD_STEP_ASIDE_TIME := 0.6
 
 func get_scene_path() -> String:      return SCENE_PATH
@@ -27,9 +16,7 @@ func get_bgm_path() -> String:        return SoundManagerScript.BGM_TOWN_HALL
 func get_map_data_name() -> String:   return "TownHall"
 
 
-## Morning 3 (registration day): Ellie and Alexander queuing - TownHallTrioCutscene. Once the
-## player has registered, any load of the hall before both matches are over (back from one, or
-## a quit) picks the scene up again.
+## Morning 3 (registration day): Ellie and Alexander queuing - TownHallTrioCutscene.
 func _ready() -> void:
 	var resume: bool = TownHallTrioCutscene.should_resume()
 	if resume:
@@ -57,7 +44,6 @@ func adjust_cast(cast: Dictionary) -> Dictionary:
 	return TownHallCrowd.apply(cast, GameState.get_date(), GameState.get_time(), player_pos)
 
 
-## TWEAKABLE: pause after the match-return overlay clears before the medal notice.
 const MEDAL_NOTICE_DELAY := 0.4
 
 ## The third Card Elder has just been beaten (GameState.mark_opponent_beaten granted the

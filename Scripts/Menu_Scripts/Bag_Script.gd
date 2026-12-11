@@ -2,29 +2,18 @@ extends Control
 
 ## THE BAG — the player's things, opened from the Trainer card's "View Bag" button.
 ##
-## SECTIONS (user, 2026-12-01): a row of tabs under the header splits the bag into
 ##   KEY ITEMS   the TCG Tracker Map, the Medal of the Elders, rods and fishing permits
 ##   FOOD        Pokémon foods with how many you carry (art: Image_Assets/Food)
 ##   BAIT        the fishing baits (foods with "Bait" in the name)
 ##   ITEMS       evolution items xN (Image_Assets/Evo_Items, EvoItems) -- more kinds later
 ##   FURNITURE   Pokémon beds ("Hay Bale Pokemon Bed"...): spares, then the ones placed in
-##               your room. Home furniture will join them here later (user, 2026-12-01).
 ## Switch with a click on a tab, Q / E, Page Up / Page Down, Tab / Shift+Tab, or the pad's
 ## LB / RB or LT / RT. The last tab you looked at is remembered until the game closes.
 ##
-## SELECTING: click a cell (or move onto it with the keys / pad) to pick it. The pick gets
-## the costume screen's selection ring and its name + description under the grid; an entry
-## with "spin": true (the evolution items) spins as a thin 3D cut-out ONLY while picked.
-## USE (evolution items): when your FOLLOWER can evolve with the picked item right now, a USE
-## button appears in the footer (Space / A on the item does the same). It closes the menus and
-## asks, on the map, "Use [ITEM] and allow X to evolve into Y?" (PokemonEvolution.use_from_bag).
-## Key items are KEY ITEMS in _section_entries; add a new one there.
-## An entry may carry "art_path" (a full path) instead of "art" (an Assorted_Extras name).
-## A section too tall for the screen scrolls.
+## SELECTING: click a cell (or move onto it with the keys / pad) to pick it.
 
-## TWEAKABLE — grid shape and text.
 ## Live: the cells and art grow with UIKit.item_scale(), and a wider screen fits more
-## columns (UIKit.fit_grid). The _BASE values are the 1920x1080 design.
+## columns (UIKit.fit_grid).
 const COLUMNS_BASE := 6
 var COLUMNS       := COLUMNS_BASE
 const CELL_SIZE_BASE := Vector2(280.0, 300.0)
@@ -49,7 +38,6 @@ const EMPTY_SECTION_TEXT := "Nothing in here yet."
 const SECTIONS := [["key", "Key items"], ["food", "Food"], ["bait", "Bait"], ["items", "Items"], ["furniture", "Furniture"]]
 
 ## Each row: {"label", and either "item" (an item name) or "flag" (a progress key)}.
-## Rods and permits are filled in from FishingRods so their names live in one place.
 const FLAG_ITEMS := []
 
 @onready var grid        : GridContainer = $"bag_grid_container"
@@ -74,13 +62,13 @@ func _ready() -> void:
 		audio_player.stream = audio_stream
 		audio_player.bus = SoundManagerScript.MUSIC_BUS
 		audio_player.stream.loop = true
-		if not SoundManagerScript.play_menu_family_bgm():   # ISSUE #446
+		if not SoundManagerScript.play_menu_family_bgm():
 			audio_player.play()
 
 	cancel_btn.pressed.connect(_on_cancel_pressed)
 	var bars := UIKit.convert_legacy_screen(self, "Bag")
 	_count_chip_holder = bars["header"].left
-	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")   # ISSUE #292: Cancel is the negative colour
+	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")
 	_use_btn = UIKit.make_footer_button("Use", "primary")
 	_use_btn.visible = false
 	_use_btn.pressed.connect(_on_use_pressed)
@@ -96,8 +84,7 @@ func _ready() -> void:
 	_show_section(_section)
 
 
-## The first cell starts picked (keys / pad need somewhere to start). Waits a frame so the
-## grid has laid out and the ring is sized from the cell's real rect.
+## The first cell starts picked (keys / pad need somewhere to start).
 func _pick_first(g: GridContainer) -> void:
 	await get_tree().process_frame
 	if is_instance_valid(g) and g.get_child_count() > 0:
@@ -126,7 +113,6 @@ func _section_entries(id: String) -> Array:
 					out.append({"label": row["label"], "art": row["art"]})
 		"food", "bait":
 			# FOLLOWING POKÉMON foods, in the order the CSV names them (SUPER FOOD is debug, last).
-			# A food with "Bait" in its name is a fishing bait and lives in BAIT.
 			var foods := GameState.get_foods()
 			var food_order: Array = FollowingPokemon.food_names()
 			for food_name in foods.keys():
@@ -148,7 +134,7 @@ func _section_entries(id: String) -> Array:
 							"evo_item": str(item),
 							"description": EvoItems.description(str(item))})
 		"furniture":
-			# POKÉMON BEDS: spares, then the ones placed in your room. (Home furniture later.)
+			# POKÉMON BEDS: spares, then the ones placed in your room.
 			var spare := GameState.get_spare_beds()
 			for bed_name in PokemonHome.bed_names():
 				var n := int(spare.get(bed_name, 0))
@@ -184,7 +170,7 @@ func _build_tabs() -> void:
 		_tabs.append(b)
 
 
-## The tab on show is the "selected" button art; the others plain. Each shows its count.
+## The tab on show is the "selected" button art; the others plain.
 func _paint_tabs() -> void:
 	for i in _tabs.size():
 		var b: Button = _tabs[i]
@@ -265,8 +251,7 @@ func _build(entries: Array) -> void:
 			rows * CELL_SIZE.y + (rows - 1) * CELL_SEP)
 	g.size = content
 	g.position = Vector2((UIKit.screen_w() - content.x) * 0.5, top + GRID_INSET_Y * 0.5)
-	# Too tall for the content band (lots of foods): scroll it. The info line under the grid
-	# takes its own strip.
+	# Too tall for the content band (lots of foods): scroll it.
 	var room := UIKit.content_h() - TAB_ROOM - GRID_INSET_Y - INFO_H
 	if content.y > room:
 		var scroll := ScrollContainer.new()

@@ -1,13 +1,11 @@
 extends Control
 
-## A row of 10 clickable stars for the F placement tool's side panel: click the Nth star to
-## give an opponent N stars. 1-7 are the normal gold scale; 8 (orange), 9 (red) and 10 (purple)
-## are the secret ones. Hovering previews the pick. Same star shape and colours as the
-## challenge box (Difficulty_Stars.gd). Preloaded, no class_name.
+## A row of 10 clickable stars for the F placement tool's side panel: click the Nth star to give
+## an opponent N stars. 1-7 are the normal gold scale; 8 (orange), 9 (red) and 10 (purple) are
+## the secret ones.
 
 const DifficultyStars := preload("res://Scripts/Global_Scripts/Difficulty_Stars.gd")
 
-## TWEAKABLE: star size and spacing in the panel (screen px).
 const STAR_SIZE := 34.0
 const SECRET_STAR_SIZE := 38.0
 const GAP := 5.0

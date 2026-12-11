@@ -4,9 +4,7 @@ extends WorldObjectBase
 # ============================================================
 # CUTSCENE ACTOR
 # ============================================================
-# A character that exists only for the duration of a cutscene. It is deliberately
-# NOT in the "npcs" or "opponents" groups, so the player can never walk up to it
-# and open a message box -- everything it says is said by the cutscene script.
+# A character that exists only for the duration of a cutscene.
 #
 # It reuses WorldObjectBase for sprite loading, facing and the standard collision
 # body, and adds the one thing a cutscene needs that an NPC never does: walking a
@@ -14,22 +12,14 @@ extends WorldObjectBase
 #
 # TWO WAYS TO MOVE, and they are not interchangeable:
 #
-#   walk_path()   physics movement. Honours walls, and (with shove_player on) the
-#                 player. Use it for anything the player can interfere with --
-#                 the race down the pier is the whole reason this exists.
-#   glide_path()  a plain position tween, no collision at all. Use it for close
-#                 staging: stopping a few pixels from the player, the hug, the
-#                 step back. Those distances are SMALLER than the two collision
-#                 boxes, so physics movement would jam against the player instead
-#                 of finishing the move.
+# walk_path()   physics movement.
 #
 # Both are awaitable:  await actor.walk_path([...], 180.0)
 # ============================================================
 
 signal path_finished
 
-# The walk animation is authored for roughly this speed. Anything faster or slower
-# scales the animation to match, so a sprinting character's legs keep up.
+# The walk animation is authored for roughly this speed.
 const ANIM_REFERENCE_SPEED: float = 80.0
 const ANIM_SCALE_RANGE := Vector2(0.5, 3.0)
 
@@ -37,11 +27,7 @@ const ANIM_SCALE_RANGE := Vector2(0.5, 3.0)
 # NO SLIDING — the short-move rule
 # ------------------------------------------------------------
 # A scripted move of a few pixels finishes in a fraction of a frame cycle, so the
-# sprite holds one pose and the character appears to slide rather than walk. Every
-# staged move (glide_to here, player_walk_to in Cutscene.gd) is therefore given
-# BOTH a floor on how long it may take and a boost to the animation rate, so at
-# least WALK_MIN_FRAMES poses are actually seen. Walk sheets are 4 frames at 6fps
-# (Sprite_Sheet_Loader_Script.gd), so 3 frames reads clearly as a step or two.
+# sprite holds one pose and the character appears to slide rather than walk.
 #
 # Use step_timing() for any new scripted movement rather than dividing distance by
 # speed yourself -- that is the whole point of it being static and shared.
@@ -53,7 +39,6 @@ const WALK_BOOST_CAP   : float = 2.5
 
 
 ## Duration and animation rate for one staged move.
-## Returns { "duration": float, "scale": float }.
 static func step_timing(sprite: AnimatedSprite2D, anim: String, distance: float,
 		speed: float, reference_speed: float = ANIM_REFERENCE_SPEED) -> Dictionary:
 	var duration: float = maxf(distance / maxf(speed, 0.01), WALK_MIN_DURATION)
@@ -70,41 +55,31 @@ static func step_timing(sprite: AnimatedSprite2D, anim: String, distance: float,
 		"scale": clampf(maxf(natural, needed), ANIM_SCALE_RANGE.x, WALK_BOOST_CAP),
 	}
 
-# How hard the actor pushes a player standing in its way, in px/sec. High enough
-# to slide someone clear in a fraction of a second, low enough to read as a shove
-# rather than a teleport.
+# How hard the actor pushes a player standing in its way, in px/sec.
 const SHOVE_SPEED: float = 170.0
 
 # Below this, the player is considered to be dead in front of the actor rather
 # than off to one side, so a side is picked and committed to.
 const SHOVE_LATERAL_DEADZONE: float = 1.5
 
-# ANTI-SOFT-LOCK. A cutscene waits on path_finished, and half the time it is the
-# ONLY thing that moves the story on -- so an actor wedged on a bit of scenery
-# that the route clips by a couple of pixels does not look like a bug, it looks
-# like the game has hung. After this long making no real progress the actor stops
-# asking the physics engine's permission and walks through whatever it is stuck
-# on. It is a last resort, not a movement mode: if you ever SEE it happen, the
-# path has a bad corner in it and that is what wants fixing.
+# ANTI-SOFT-LOCK.
 const STUCK_GRACE: float = 1.2
 # What counts as "making progress", as a fraction of the speed it asked for.
 const STUCK_SPEED_FRACTION: float = 0.15
 # How long shoving a player counts as progress before it is treated as a jam.
-# Comfortably longer than barging past someone, far shorter than a stand-off.
 const SHOVE_GRACE: float = 1.0
 
 ## When true, a player caught in this actor's way is pushed aside instead of
-## blocking it. Off by default: a staged walk should never jostle the player.
+## blocking it.
 var shove_player: bool = false
 
 var _path: Array = []
 var _path_index: int = 0
 var _path_speed: float = 0.0
 var _walking: bool = false
-# Which way the current shove is going. Kept between frames so a dead-on collision
-# doesn't jitter the player left and right on alternate frames.
+# Which way the current shove is going.
 var _shove_side: float = 0.0
-# How long we have been going nowhere. See STUCK_GRACE.
+# How long we have been going nowhere.
 var _stuck_time: float = 0.0
 # How long we have been pushing at a player who is not getting out of the way.
 var _shove_time: float = 0.0
@@ -112,8 +87,7 @@ var _shove_time: float = 0.0
 
 func _ready() -> void:
 	# "cutscene" matches no branch in WorldObjectBase's pattern handling, which is
-	# exactly what is wanted: no patrol, no wander, no direction timer. The cutscene
-	# script is the only thing that ever moves this actor.
+	# exactly what is wanted: no patrol, no wander, no direction timer.
 	movement_pattern = "cutscene"
 	super._ready()
 	hide_bubble()
@@ -123,7 +97,7 @@ func _ready() -> void:
 # PATH WALKING
 # ============================================================
 
-## Walk the given GLOBAL points in order, using physics. Awaitable.
+## Walk the given GLOBAL points in order, using physics.
 func walk_path(points: Array, speed: float) -> void:
 	if points.is_empty():
 		return
@@ -146,9 +120,7 @@ func is_walking() -> bool:
 	return _walking
 
 
-## The corners of the current path not yet reached. Lets a caller take over the
-## rest of a walk -- typically to finish it as a glide once it no longer matters
-## whether the route is walkable.
+## The corners of the current path not yet reached.
 func remaining_path() -> Array:
 	if not _walking:
 		return []
@@ -166,8 +138,7 @@ func _physics_process(delta: float) -> void:
 	var target: Vector2 = _path[_path_index]
 	var to_target: Vector2 = target - global_position
 
-	# Arrive. The tolerance is one frame of travel, so a fast actor cannot
-	# overshoot a corner and spend the next frame walking back to it.
+	# Arrive.
 	if to_target.length() <= maxf(2.0, _path_speed * delta):
 		global_position = target
 		_path_index += 1
@@ -195,10 +166,7 @@ func _physics_process(delta: float) -> void:
 	_shove_time = _shove_time + delta if shoving else 0.0
 
 	# Being briefly stopped by the player mid-shove is progress, not a jam -- but
-	# only briefly. A player barged aside in the open is clear in a fraction of a
-	# second; a player wedged against a railing never moves at all, and treating
-	# that as progress meant she pushed at them for ever and the cutscene never
-	# resumed. Past SHOVE_GRACE the shove stops counting and the stuck timer runs.
+	# only briefly.
 	if get_real_velocity().length() > _path_speed * STUCK_SPEED_FRACTION \
 			or (shoving and _shove_time < SHOVE_GRACE):
 		_stuck_time = 0.0
@@ -212,10 +180,7 @@ func _physics_process(delta: float) -> void:
 # GLIDING — tween movement, no collision
 # ============================================================
 
-## Tween through the given GLOBAL points. `facing` pins the direction the sprite
-## looks the whole way ("" derives it from the heading, as walking does) -- that
-## is how Ellie backs away from the hug still facing the player.
-## `animate` false holds the idle frame, for a movement too small to read as a step.
+## Tween through the given GLOBAL points.
 func glide_path(points: Array, speed: float, facing: String = "", animate: bool = true) -> void:
 	for point in points:
 		await glide_to(point, speed, facing, animate)
@@ -278,14 +243,10 @@ func face(direction: String) -> void:
 # THE SHOVE
 # ============================================================
 # The ordinary NPC rule is the opposite of this one: an NPC stops dead rather than
-# walk into the player (_is_player_blocking in WorldObjectBase). During a race that
-# rule hands the win to anyone who simply stands in the way, so a cutscene actor
-# keeps running and pushes instead.
+# walk into the player (_is_player_blocking in WorldObjectBase).
 #
 # The push is SIDEWAYS, along whichever side of the actor's heading the player is
-# already on, so it reads as being barged past rather than dragged along. Straight
-# down the heading would shunt the player toward the finish line, which is both
-# wrong-looking and a free ride.
+# already on, so it reads as being barged past rather than dragged along.
 
 ## Returns true when a player was actually in the way and got pushed.
 func _shove_blocking_player(heading: Vector2) -> bool:
@@ -302,8 +263,7 @@ func _shove_blocking_player(heading: Vector2) -> bool:
 		var lateral: Vector2 = offset - heading * offset.dot(heading)
 
 		if lateral.length() < SHOVE_LATERAL_DEADZONE:
-			# Dead-on. Pick a side once and stay with it until they are clear,
-			# or the player judders between left and right every frame.
+			# Dead-on.
 			if _shove_side == 0.0:
 				_shove_side = 1.0 if randf() < 0.5 else -1.0
 			lateral = Vector2(-heading.y, heading.x) * _shove_side

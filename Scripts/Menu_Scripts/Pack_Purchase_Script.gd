@@ -13,16 +13,12 @@ const GYM_RECEPTION_SCENE  := "res://Scenes/Map_Scenes/Gym_Challenge_Reception.t
 
 # ─── Weighted mode ───────────────────────────────────────────────────────────
 # The Gym Plaza Weighed Pack Seller runs this same screen with GameState.current_shop_id set to
-# WEIGHTED_SHOP_ID. His packs are the ones carrying a "weighted_cost" in pack_prices.json: same
-# 10 cards for roughly a third less, but the rare slot is a fourth uncommon (see
-# PackOpeningManager._generate_pack_cards). Everything else about the screen is unchanged.
+# WEIGHTED_SHOP_ID.
 
 const WEIGHTED_SHOP_ID     := "weighted_mart"
 const HEADER_NORMAL        := "Select pack to purchase"
 
-# The set stepper that IS this screen's header. STEPPER_NAME_W is reserved so the
-# longest real set name ("EX Team Magma vs Team Aqua") never shoves the arrows outward
-# as the player steps along the shelf. TWEAKABLE.
+# The set stepper that IS this screen's header.
 const STEPPER_ARROW_W      := 78.0
 const STEPPER_NAME_W       := 620.0
 ## The stepper row sits between the header bar (ends at 92) and the pack shelf
@@ -38,12 +34,7 @@ const PACK_ROW_MIN_TOP     := 190.0
 const PACK_ROW_BOTTOM_GAP  := 47.0
 const HEADER_WEIGHTED      := "Select WEIGHTED pack to purchase"
 
-## THE DISCOUNT DISPLAY LIVES ON THE PACKS NOW. It used to be a centred row above them —
-## the full price struck through in red at font 42, the payable price beside it, plus a
-## DISCOUNT_ROW_SHIFT that slid the whole "pack cost:" pair left to make room. All of that
-## is gone with the rest of the money labels. Each pack carries its own pill instead: gold
-## with the price actually charged, and a smaller grey pill stacked above it holding the
-## struck-out original. See ShopChrome.add_price_pill's `old_price`.
+## THE DISCOUNT DISPLAY LIVES ON THE PACKS NOW.
 
 # ─── State ───────────────────────────────────────────────────────────────────
 
@@ -83,15 +74,10 @@ var _in_opening_sequence : bool = false
 @onready var prev_btn          : Button        = $"SET NAVIGATION"/previous_set
 @onready var header_label      : Label         = $large_header_text_label
 
-## The top-right cash pill, built at runtime by ShopChrome. Replaces the "Cash:" pair that
-## used to sit up here as two loose Labels, and the "pack cost:" row that sat above the
-## packs — the price is on each pack now. There is no OWNED state in this shop: packs are
-## bought over and over.
+## The top-right cash pill, built at runtime by ShopChrome.
 var wallet_chip : Control = null
 
-## The flat layer every price pill is drawn on. Pills are NOT children of the pack rects: the
-## selection tween scales the chosen pack, and a nested pill would ride along instead of the
-## pack growing and shrinking behind a price that stays put.
+## The flat layer every price pill is drawn on.
 var pill_layer  : Control = null
 
 
@@ -123,15 +109,11 @@ func _ready() -> void:
 
 
 ## Swaps the old bordered chrome for the Spectrum Night bars and moves this
-## screen's controls into them. ShopChrome's wallet chip stays pinned top-right
-## on its own layer (z 1000) so it draws over the header bar, which is exactly
-## where the design wants the balance.
+## screen's controls into them.
 func _build_chrome() -> void:
 	var bars := UIKit.convert_legacy_screen(self, "")
 	# The header carries the SCREEN's title ("Select pack to purchase"); the set
-	# stepper is a separate row directly beneath it, above the shelf. Putting the
-	# stepper in the header bar was tried and read as though the set name WAS the
-	# screen name.
+	# stepper is a separate row directly beneath it, above the shelf.
 	UIKit.adopt_label(header_label, bars["header"].centre)
 
 	var stepper := HBoxContainer.new()
@@ -143,9 +125,9 @@ func _build_chrome() -> void:
 	stepper.offset_bottom = STEPPER_Y + STEPPER_H
 	add_child(stepper)
 
-	UIKit.adopt_button(prev_btn, stepper, "neutral", false)   # ISSUE #292
+	UIKit.adopt_button(prev_btn, stepper, "neutral", false)
 	UIKit.adopt_label(set_name_label, stepper, "title", "field_fg")
-	UIKit.adopt_button(next_btn, stepper, "neutral", false)   # ISSUE #292
+	UIKit.adopt_button(next_btn, stepper, "neutral", false)
 	prev_btn.text = "<"
 	next_btn.text = ">"
 	prev_btn.custom_minimum_size.x = STEPPER_ARROW_W
@@ -155,13 +137,12 @@ func _build_chrome() -> void:
 	set_name_label.custom_minimum_size.x = STEPPER_NAME_W
 
 	# Cancel first: the footer slot is an HBox, so insertion order is left-to-right.
-	UIKit.adopt_button(cancel_button, bars["footer"].centre, "negative")   # ISSUE #292: Cancel is the negative colour
+	UIKit.adopt_button(cancel_button, bars["footer"].centre, "negative")
 	UIKit.adopt_button(buy_button, bars["footer"].centre, "primary")
 
 	var nav := get_node_or_null("SET NAVIGATION")
 	if nav != null:
 		nav.queue_free()
-
 
 
 # ─── Data loading ────────────────────────────────────────────────────────────
@@ -214,8 +195,7 @@ func _load_player_data() -> void:
 
 
 ## Every pack with a weighted price, in pack_prices.json order, minus any still behind an
-## unraised story flag. The base-set packs are always stocked — the Gym ones only appear once
-## the Gym Challenge is complete.
+## unraised story flag.
 func _weighted_stock() -> Array:
 	var stock : Array = []
 	for pack_id in weighted_prices.keys():
@@ -267,7 +247,7 @@ func _refresh_display() -> void:
 	_clear_selection()
 	set_name_label.text = _get_set_name(pack_id)
 	_load_pack_images(pack_id)
-	_prefetch_neighbour_packs()   # ISSUE #208 — fire and forget, one image per frame
+	_prefetch_neighbour_packs()
 	ShopChrome.set_wallet_cash(wallet_chip, int(player_cash), false)
 	_refresh_pills()
 	_update_buy_button()
@@ -309,12 +289,6 @@ func _load_pack_images(pack_id: String) -> void:
 		UIKit.make_nav_tile(rect)   # D-pad / arrows land on it, A / Space picks it
 		pack_hbox.add_child(rect)
 		UIKit.add_drop_shadow(rect)
-	# TWEAKABLE — the four-pack row was 50..1682, an asymmetric 1632 wide that left 238px of
-	# dead margin on the right. Widened and centred now the money labels no longer need the
-	# room: 1800 wide takes each pack from ~385 to ~427, still under the 455px native art.
-	# ANY SCREEN SHAPE: the row keeps its side margins against the live screen edges, and the
-	# packs (sized by the row's HEIGHT - EXPAND_FIT_WIDTH_PROPORTIONAL) grow with
-	# UIKit.item_scale(), as far as the band between the set stepper and the price pills allows.
 	var sw: float = UIKit.screen_w()
 	if pack_hbox.get_child_count() >= 4:
 		pack_hbox.add_theme_constant_override("separation", int(round(30.0 * UIKit.item_scale())))
@@ -331,13 +305,11 @@ func _load_pack_images(pack_id: String) -> void:
 	pack_hbox.offset_bottom = pack_hbox.offset_top + row_h
 
 
-## ISSUE #208: pack art is CACHED for the life of the screen.
 ##
 ## Godot's ResourceLoader only keeps a resource while something still references
 ## it, and switching sets frees all four TextureRects — so every step of the
 ## stepper went back to disk for four ~455px PNGs, which is the hitch the player
-## sees on base -> rocket and fossil -> rocket. Holding a reference here costs a
-## few MB and makes every set the player has already looked at instant.
+## sees on base -> rocket and fossil -> rocket.
 var _tex_cache : Dictionary = {}
 
 func _load_texture(path: String) -> Texture2D:
@@ -350,10 +322,8 @@ func _load_texture(path: String) -> Texture2D:
 	return tex
 
 
-## ISSUE #208: warms the cache for the sets either side of the one on screen, one
-## image per frame so it never competes with the current set's own load. The first
-## visit to a set is then the only one that can hitch, and even that is usually
-## already paid for by the time the player steps onto it.
+## The first visit to a set is then the only one that can hitch, and even that is
+## usually already paid for by the time the player steps onto it.
 func _prefetch_neighbour_packs() -> void:
 	if unlocked_packs.size() <= 1:
 		return
@@ -371,27 +341,17 @@ func _prefetch_neighbour_packs() -> void:
 
 # ─── Price pills ─────────────────────────────────────────────────────────────
 
-## A pill on every pack on screen. All four are the same set at the same price, so they show
-## the same figure — that is the point: the price belongs to the thing you click, and each
-## pill can go red on its own when the balance runs out.
+## A pill on every pack on screen.
 ##
 ## In the weighted shop the pill is GOLD and carries a second, smaller grey pill above it
-## with the full price struck through in red. If the discounted price is still out of reach
-## the main pill goes red instead of gold and the struck-out pill stays put — affordability
-## outranks the sale colour.
+## with the full price struck through in red.
 ##
 ## Deferred a frame because the HBox has not sized its children yet on the frame they are
-## added, and a pill anchors to the art's drawn box, which is derived from that size. Every
-## caller reaches this with selection cleared and scales back at 1 — the anchor is read from
-## a pack's live global rect, so refreshing mid-pulse would bake the pulsed position in.
+## added, and a pill anchors to the art's drawn box, which is derived from that size.
 func _refresh_pills() -> void:
 	if not is_inside_tree():
 		return
-	# ISSUE #196: ONE frame is not enough after a set change. _load_pack_images
-	# replaces every child AND moves pack_hbox's own offsets, so the container
-	# re-sorts on the frame after its resize — read a frame too early and every
-	# pack's global rect is still (0,0,0,0), which is what put the pills in the
-	# corner of the screen. Wait until the row has actually been laid out.
+	# Wait until the row has actually been laid out.
 	for _i in range(6):
 		await get_tree().process_frame
 		if not is_inside_tree():
@@ -522,7 +482,6 @@ func _on_buy_pressed() -> void:
 	_begin_opening_sequence()
 
 
-
 func _save_last_pack_loaded(pack_id: String) -> void:
 	var file := FileAccess.open(PLAYER_DATA_PATH, FileAccess.READ)
 	if file == null:
@@ -532,25 +491,20 @@ func _save_last_pack_loaded(pack_id: String) -> void:
 	if not data is Dictionary:
 		return
 	data[_last_pack_key()] = pack_id
-	GameState.write_text_atomic(PLAYER_DATA_PATH, JSON.stringify(data, "\t"))   # AUDIT 2026-11-24: safe save
+	GameState.write_text_atomic(PLAYER_DATA_PATH, JSON.stringify(data, "\t"))
 
 
 # ─── Set navigation ──────────────────────────────────────────────────────────
 
-## ISSUE #254: TRUE WHILE A SET CHANGE IS STILL BEING DRAWN.
 ##
 ## This screen is the example the issue was logged against, and its stacking is
 ## not really an input queue — it is a RENDER lag. _on_next_set steps the index
 ## and returns immediately, but the work it kicks off (_load_pack_images, then
 ## _refresh_pills, which waits up to six frames for the HBox to re-sort) takes a
-## few hundred milliseconds. So the index was already three sets ahead of the
-## packs on screen, and the shelf kept flipping after the player had stopped
-## clicking — with nothing queued anywhere.
+## few hundred milliseconds.
 ##
 ## A global debounce cannot fix that: the clicks are hundreds of ms apart and each
-## one is perfectly legitimate. The screen has to say "not yet", so the arrows go
-## dead until what they asked for is on screen. It also gives the player the
-## feedback that was missing — a greyed arrow explains the pause.
+## one is perfectly legitimate.
 var _stepping : bool = false
 
 func _on_next_set() -> void:
@@ -571,10 +525,8 @@ func _on_prev_set() -> void:
 	await _step_to_current_set()
 
 
-## ISSUE #254: refreshes the shelf with the arrows held down until it is drawn.
 func _step_to_current_set() -> void:
 	_stepping = true
-	# Controller audit 2026-11-20: disabling the arrows (and rebuilding the packs) drops the cursor.
 	# Put it on the first pack of the new set, whichever control turned it.
 	next_btn.disabled = true
 	prev_btn.disabled = true
@@ -616,7 +568,6 @@ func _on_cancel_pressed() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	# Controller audit 2026-11-20: PgUp / PgDn and pad LT / RT step the set, as in the deck builder.
 	var page_dir := UIInput.page_step(event)
 	if page_dir != 0:
 		if not _in_opening_sequence and not PackOpeningManager.is_active() and unlocked_packs.size() > 1:
@@ -657,9 +608,7 @@ func _get_ui_nodes_to_toggle() -> Array:
 	return nodes
 
 
-## Global rect of the art a shop pack rect actually paints, not of its control rect. The pack rects
-## are STRETCH_KEEP_ASPECT_CENTERED inside HBox cells that are taller than the art, so the two differ
-## by a letterbox margin — animating from the control rect makes the pack jump.
+## Global rect of the art a shop pack rect actually paints, not of its control rect.
 func _get_drawn_texture_rect(rect: TextureRect) -> Rect2:
 	var control_rect : Rect2 = rect.get_global_rect()
 	if rect.texture == null:
@@ -678,9 +627,6 @@ func _begin_opening_sequence() -> void:
 	_in_opening_sequence = true
 
 	_remove_selection_animation(selected_pack_rect)
-	# Every pill goes now rather than fading with the row: the chosen pack flies to screen
-	# centre and a pill left on the layer would just hang in the air where the pack was.
-	# _on_pack_opening_finished() rebuilds them before the fade back in.
 	ShopChrome.clear_pills(pill_layer)
 
 	var ui_nodes := _get_ui_nodes_to_toggle()
@@ -689,8 +635,7 @@ func _begin_opening_sequence() -> void:
 	next_btn.disabled      = true
 	prev_btn.disabled      = true
 
-	# Fade out other UI elements. Scaled like the rest of the sequence, so "skip" collapses it to a
-	# frame instead of leaving a half-second wait in front of an otherwise instant pack.
+	# Fade out other UI elements.
 	var fade_tw := create_tween()
 	fade_tw.set_parallel(true)
 	for node in ui_nodes:
@@ -705,14 +650,11 @@ func _begin_opening_sequence() -> void:
 
 	# Move selected pack to screen centre via a temporary canvas layer.
 	#
-	# Two snaps used to bracket this move. On the way in, the shop rects draw their art
-	# KEEP_ASPECT_CENTERED inside a taller HBox cell, but the flying copy was built at the *cell*
-	# rect with KEEP_ASPECT (top-left aligned) — so the pack jumped up by the letterbox margin
-	# before it started moving. On the way out, PackOpeningManager re-created the pack at its own
-	# size, so it popped again at the handoff.
+	# On the way in, the shop rects draw their art KEEP_ASPECT_CENTERED inside a taller HBox cell,
+	# but the flying copy was built at the *cell* rect with KEEP_ASPECT (top-left aligned) — so
+	# the pack jumped up by the letterbox margin before it started moving.
 	#
-	# Fix: start from the art's real on-screen rect, and tween position AND size straight into the
-	# rect PackOpeningManager will open from. STRETCH_SCALE so the rect is what's drawn, exactly.
+	# STRETCH_SCALE so the rect is what's drawn, exactly.
 	var temp_overlay := CanvasLayer.new()
 	temp_overlay.layer = 10
 	add_child(temp_overlay)
@@ -756,8 +698,7 @@ func _on_pack_opening_finished() -> void:
 	_clear_selection()
 
 	# Rebuilt BEFORE the fade list is taken, so the pills fade back in with the packs they
-	# belong to instead of popping in afterwards. Also re-colours the row red if the purchase
-	# has taken the balance below the price.
+	# belong to instead of popping in afterwards.
 	await _refresh_pills()
 
 	var ui_nodes := _get_ui_nodes_to_toggle()

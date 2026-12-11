@@ -4,8 +4,7 @@ extends Node2D
 # ============================================================
 # BASE MAP SCENE
 # ============================================================
-# Shared lifecycle for all overworld area scripts. Subclasses
-# override the virtual getters below and optionally the hooks.
+# Shared lifecycle for all overworld area scripts.
 #
 # Universal behaviour handled here:
 #   - Fade in / fade out
@@ -23,8 +22,7 @@ extends Node2D
 const TimeOfDayGrade = preload("res://Scripts/Global_Scripts/Time_Of_Day_Grade.gd")
 const WorldBoatBob = preload("res://Scripts/Global_Scripts/World_Boat_Bob.gd")
 const OverworldClock = preload("res://Scripts/Global_Scripts/Overworld_Clock.gd")
-## Ocean_Ambience.GROUP. Spelled out, not preloaded: a preload here would compile that script
-## (and the autoloads it names) in the middle of the autoloads compiling this one.
+## Ocean_Ambience.GROUP.
 const MAP_AMBIENCE_GROUP := "map_ambience"
 ## The clock _add_clock put up; the time-slot banner leaves when it does.
 var _clock: Control = null
@@ -41,10 +39,8 @@ func get_scene_path() -> String:
 	push_error("BaseMapScene: get_scene_path() not overridden in " + name)
 	return ""
 
-## ISSUE #567: how far under the Fishing Captain a sailing arrival stands (world px: about one tile).
 const SAIL_ARRIVAL_GAP := 18.0
 
-## ISSUE #567: arriving by the Fishing Captain's boat - stand just under him, facing down (no door on either side).
 func _sail_arrival() -> void:
 	for npc in get_tree().get_nodes_in_group("npcs"):
 		if not is_ancestor_of(npc) or str(npc.get("npc_type")) != "fishing_captain":
@@ -56,62 +52,51 @@ func _sail_arrival() -> void:
 		return
 
 # Fallback spawn (in this scene's local space) when no arrival door matches — a first
-# load or an unknown entering_from. Default: beside the first door in "Door Areas".
+# load or an unknown entering_from.
 func get_default_spawn() -> Vector2:
 	for child in $"Door Areas".get_children():
 		if child is CollisionShape2D:
 			return to_local(_spawn_beside_door(child)[0])
 	return Vector2.ZERO
 
-# BGM .ogg path for this scene in the Morning and Afternoon. Return "" to skip BGM play.
+# BGM .ogg path for this scene in the Morning and Afternoon.
 func get_bgm_path() -> String:
 	return ""
 
-# BGM .ogg path for this scene in the Evening and at Night. "" (the default) keeps playing
-# the daytime track, so a map only needs this once it has an evening track assigned.
-# Nothing plays outdoors at Bedtime either way (see _bgm_now).
+# BGM .ogg path for this scene in the Evening and at Night.
 func get_evening_bgm_path() -> String:
 	return ""
 
 # A map with its own track per time slot: { "Morning": path, "Afternoon": path, ... } -- the
-# TIME_BGM_* tables in SoundManagerScript. Overrides both getters above when not empty. A slot
-# left out is silence outdoors at Bedtime; indoors the Night track carries on through Bedtime.
+# TIME_BGM_* tables in SoundManagerScript.
 func get_time_bgm() -> Dictionary:
 	return {}
 
 # Which character file in NPC_and_Opponent_Data/Characters/ describes this map's
-# cast -- the file's basename, e.g. "Celeste_Harbour". Return "" for a map with no
-# NPCs or opponents at all. The day and time-of-day are resolved by
-# CharacterSchedule, so a map never builds a data path itself any more.
+# cast -- the file's basename, e.g.
 func get_map_data_name() -> String:
 	return ""
 
 # Return true for outdoor maps: every world CanvasItem then wears the time-of-day colour
-# grade (Time_Of_Day_Grade.gd). Maps are drawn once, in Afternoon colours.
+# grade (Time_Of_Day_Grade.gd).
 func uses_time_of_day() -> bool:
 	return false
 
 # Interiors wear a much softer version of the grade (Time_Of_Day_Grade INTERIOR_* tables),
 # use their sheet's lights sheets, and switch their PointLight2D lamps on at Evening and
-# later. Override to return false for a room that should never change with the time.
+# later.
 func uses_interior_grade() -> bool:
 	return not uses_time_of_day()
 
 # Called after spawn resolution and before MapManager.initialise.
-# Override for time-of-day tiles, date events, one-way unlocks, or
-# any other scene-specific setup.
 func _scene_setup() -> void:
 	pass
 
 # Return false to block menu opening for a given key type.
-# Enter (is_enter=true) and Escape (is_enter=false) are passed separately
-# so scenes can block only Enter (e.g. during a cutscene).
 func _allow_menu_open(_is_enter: bool) -> bool:
 	return true
 
 # Called with the target scene path after finding the nearest door shape.
-# Return false to cancel the transition (e.g. the arrival night keeps the player home).
-# Side-effects (showing a message) are acceptable.
 func _on_before_door_transition(_body: Node2D, _target: String) -> bool:
 	return true
 
@@ -119,9 +104,7 @@ func _on_before_door_transition(_body: Node2D, _target: String) -> bool:
 # LOCKED DOORS
 # ============================================================
 # Doors into these buildings are locked at Bedtime -- target scene basename -> the name the
-# message gives it. Only doors from outdoors lock (and the Hall's, from the Reception), so
-# anyone already inside can always walk out. The player's home, the Hotel and the Windmill
-# stay open.
+# message gives it.
 const BEDTIME_LOCKED_DOORS := {
 	"Fish_Shop":          "FISH",
 	"Card_Mart":          "Card Mart",
@@ -133,17 +116,15 @@ const BEDTIME_LOCKED_DOORS := {
 	"Cafe":               "Cafe",
 }
 const DOOR_CLOSED_FOR_NIGHT_TEXT := "The %s door is locked. It's closed for the night."
-## TWEAKABLE: doors locked at Bedtime with their own message rather than the one above.
 const BEDTIME_LOCKED_DOOR_LINES := {
 	"Ellie_House_Downstairs": "It's way past a socially acceptable time to just be dropping by now...",
 	"Alexander_House_Downstairs": "The lights are off. Knocking at this hour would be a terrible way to stay friends...",
 }
 ## Day 2 until Olly has been played (CafeBreakfastCutscene.fish_shop_locked()).
 const FISH_NOT_OPEN_YET_TEXT := "The FISH door is locked. It seems it hasn't opened up yet."
-## Town Hall upstairs, until the Gym Challenge is complete. Debug mode walks straight up.
+## Town Hall upstairs, until the Gym Challenge is complete.
 const TOWN_HALL_UPSTAIRS_CLOSED_TEXT := "The way upstairs is roped off. It isn't open to the public yet."
-## Town Hall upstairs after the Gym Challenge, until club membership is bought. Same words
-## as the Town Hall Security guard in TownHall.json.
+## Town Hall upstairs after the Gym Challenge, until club membership is bought.
 const TOWN_HALL_MEMBERS_ONLY_TEXT := "Only club members allowed upstairs. If you're interested then register at the desk."
 const GYM_HALL_ENTRANTS_ONLY_TEXT := "Only registered entrants allowed through. Register for the Gym Hero Challenge at the desk, you'll need your Medal of Elders."
 
@@ -155,7 +136,7 @@ func _locked_door_text(target_map: String) -> String:
 		if not GameState.has_flag(GameState.TOWN_HALL_CLUB_FLAG):
 			return TOWN_HALL_MEMBERS_ONLY_TEXT
 	# The Gym Challenge Hall, until the $100 entry is paid at the reception desk (MapManager
-	# gym_registrar). Same words as Gym Security 1 in Gym_Challenge_Reception.json.
+	# gym_registrar).
 	if target_map == "Gym_Challenge_Hall" and not DebugMode.is_enabled() \
 			and not GameState.has_flag(GameState.GYM_CHALLENGE_ENTRY_FLAG):
 		return GYM_HALL_ENTRANTS_ONLY_TEXT
@@ -175,13 +156,8 @@ func _locked_door_text(target_map: String) -> String:
 # LIFECYCLE
 # ============================================================
 
-## TWEAKABLE -- true: every map (indoors too) is silent at Bedtime. false: only outdoor
-## maps go quiet at Bedtime and interiors keep their evening track (the ISSUE #417 rule).
 const BEDTIME_SILENT_INDOORS := false
 
-## The BGM this map should play RIGHT NOW: the daytime track in the Morning / Afternoon, the
-## evening track (falling back to the daytime one) in the Evening / at Night, and nothing at
-## Bedtime - nobody is out that late (ISSUE #417), so the world is left to its ambient sounds.
 func _bgm_now() -> String:
 	var time := GameState.get_time()
 	var by_time := get_time_bgm()
@@ -208,11 +184,9 @@ func _start_map_bgm() -> void:
 	if bgm != "":
 		SoundManagerScript.play_bgm(bgm, true)
 	elif get_bgm_path() != "" or get_evening_bgm_path() != "" or not get_time_bgm().is_empty():
-		SoundManagerScript.stop_bgm()   # ISSUE #417: Bedtime
+		SoundManagerScript.stop_bgm()
 
-## TWEAKABLE -- time slots in which an interior's curtains are drawn. Any node whose name
-## starts with "CURTAINS" (any case, e.g. "CURTAINS", "Curtains2") is shown in these slots
-## and hidden in all others.
+## Any node whose name starts with "CURTAINS" (any case, e.g.
 const CURTAINS_DRAWN_TIMES := ["Evening", "Night", "Bedtime"]
 
 ## Interiors only: shows every CURTAINS node at Evening / Night / Bedtime, hides it in the
@@ -223,7 +197,6 @@ func _apply_curtains(time: String) -> void:
 		if node.name.to_upper().begins_with("CURTAINS"):
 			(node as CanvasItem).visible = drawn
 
-## TWEAKABLE -- seconds the new day's music takes to fade up after "The next morning...".
 const WAKE_BGM_FADE_IN := 2.0
 
 func _ready():
@@ -243,8 +216,7 @@ func _ready():
 	# Read now: MapManager.initialise() below consumes the battle-return flag.
 	var from_battle: bool = GameState.returning_from_battle
 	var came_outside: bool = uses_time_of_day() and GameState.last_map_was_interior
-	# Read now: both are cleared below. A door keeps the clock on screen across the fade; every
-	# other arrival slides it in.
+	# Read now: both are cleared below.
 	var clock_slides_in: bool = from_battle or is_sleep_wakeup or GameState.use_spawn_position \
 			or GameState.reopen_menu_overlay or MapManager.time_fade_in_pending
 	var time_fade_in: bool = MapManager.time_fade_in_pending
@@ -252,7 +224,6 @@ func _ready():
 
 	# For sleep: add a black overlay to the UI layer immediately so the scene is
 	# covered on the first rendered frame, then fade it out after setup completes.
-	# For all other transitions: snap root to transparent so it fades in normally.
 	var _sleep_overlay: ColorRect = null
 	if is_sleep_wakeup:
 		_sleep_overlay = ColorRect.new()
@@ -274,12 +245,9 @@ func _ready():
 	var scene_path := get_scene_path()
 	var arrival_door := _find_arrival_door(GameState.entering_from)
 
-	# ISSUE #100 FIX: every branch below is fed by a ONE-SHOT flag, but each used to clear only its own
-	# flag — so whenever a higher-priority branch won, the loser's flag survived into the next map load
-	# and hijacked that spawn instead ("spawns are whack all over"). The worst offender was
-	# entering_from: a door key with no matching entry in the destination fell through to the default
-	# spawn and left the key set, so the NEXT map that happened to define that key teleported the
-	# player to it. Resolve first, then consume ALL of them unconditionally.
+	# The worst offender was entering_from: a door key with no matching entry in the destination fell
+	# through to the default spawn and left the key set, so the NEXT map that happened to define that
+	# key teleported the player to it.
 	var resolved_spawn: Vector2
 	var resolved_dir: String = GameState.get_player_direction()
 	var spawn_source: String
@@ -314,9 +282,7 @@ func _ready():
 	GameState.entering_from      = ""
 	# returning_from_battle is deliberately NOT cleared here: MapManager.initialise() below still needs
 	# it to respawn the opponent that was just fought, to resolve opponent_defeated spawn conditions,
-	# and to show the post-battle dialogue. It clears the flag itself in _handle_battle_return(). 	
-	# (The old code cleared it in the battle branch — i.e. BEFORE initialise — so whenever that branch
-	# actually won, all three of those behaviours silently no-op'd.)
+	# and to show the post-battle dialogue.
 
 	GameState.save_current_location(scene_path, _player.position)
 	# Uncovers this map's area on the phone map (World_Map.gd).
@@ -332,7 +298,7 @@ func _ready():
 		[]
 	)
 
-	if MapManager.sail_arrival_pending:   # ISSUE #567
+	if MapManager.sail_arrival_pending:
 		MapManager.sail_arrival_pending = false
 		_sail_arrival()
 
@@ -365,8 +331,6 @@ func _ready():
 		tween.tween_property(_sleep_overlay, "modulate:a", 0.0, 1.5)
 		tween.tween_callback(_sleep_overlay.queue_free)
 
-	# ISSUE #53 FIX: reopen the main-menu overlay on top of the freshly-reloaded map when returning
-	# from a sub-menu, so the transparent menu shows the world map behind it instead of black.
 	if GameState.reopen_menu_overlay:
 		GameState.reopen_menu_overlay = false
 		_open_menu_overlay()
@@ -374,17 +338,13 @@ func _ready():
 # ============================================================
 # CAMERA ROOM — interiors keep the camera inside the room
 # ============================================================
-# The outdoor maps (the ones with a time of day) leave the camera free. Every interior
-# fences it in to the room's tiles, grown by camera_room_margin() world px, so walking
-# to a wall no longer drags half a screen of black into view. A map can override
-# get_camera_room() outright when its tiles are not the room (e.g. scenery outside).
+# The outdoor maps (the ones with a time of day) leave the camera free.
 
-## TWEAKABLE per map: how far past the outermost tiles the camera may look.
 func camera_room_margin() -> float:
 	return 8.0
 
 
-## The rect the camera stays inside, world px. Rect2() = no limits.
+## The rect the camera stays inside, world px.
 func get_camera_room() -> Rect2:
 	if uses_time_of_day():
 		return Rect2()
@@ -414,10 +374,8 @@ func _apply_camera_room() -> void:
 func _exit_tree():
 	if get_tree().node_added.is_connected(_on_node_added_grade):
 		get_tree().node_added.disconnect(_on_node_added_grade)
-	# ISSUE #57: snapshot NPC/opponent positions before this map unloads (battle, sub-menu, door) so
-	# they resume from where they were instead of teleporting back to their data-file spawn on reload.
 	MapManager.capture_actor_positions()
-	# ISSUE #53: never leave a freed map registered as the menu overlay host.
+	# never leave a freed map registered as the menu overlay host.
 	if GameState.menu_overlay_host == self:
 		GameState.menu_overlay_host = null
 
@@ -438,8 +396,6 @@ func _exit_tree():
 #   "left" / "right"  -- side doors and stairs
 # The player is centred on the door along the other axis and faces away from it.
 
-## TWEAKABLE: clear gap in px between the player's collision box and the door's, so
-## arriving never overlaps the door and bounces the player straight back out.
 const DOOR_SPAWN_GAP := 5.0
 
 const _FACING_FOR_SIDE := {"below": "down", "above": "up", "left": "left", "right": "right"}
@@ -489,13 +445,6 @@ func _setup_doors():
 	door_areas.monitorable     = true
 	door_areas.body_entered.connect(_on_door_entered)
 
-# ISSUE #97: the OPPONENTS/NPCS container is the parent every NPC and opponent is spawned into, so
-# their data-file positions are relative to it. This used to look only at the scene root, which meant
-# dragging the container under another node in the editor silently fell through to the runtime
-# fallback below — a fresh container at (0,0) — and every actor in that map spawned offset by the
-# container's position (this is exactly how the Card Mart shopkeeper ended up off in the corner
-# instead of behind his counter). The lookup is now recursive and warns when it finds the container
-# somewhere other than the root, so the next accidental reparent is visible instead of silent.
 func _get_opponents_container() -> Node2D:
 	for container_name in ["OPPONENTS", "NPCS"]:
 		if has_node(container_name):
@@ -516,8 +465,7 @@ func _get_opponents_container() -> Node2D:
 func _on_door_entered(body: Node2D):
 	if not body.is_in_group("player"):
 		return
-	# A scripted walk is a tween, not physics, so it sails straight over door areas. A
-	# door firing mid-cutscene swaps the scene out from under the cutscene's awaits.
+	# A scripted walk is a tween, not physics, so it sails straight over door areas.
 	if MapManager.cutscene_active:
 		return
 
@@ -572,28 +520,20 @@ var _menu_instance: Node = null
 func _input(event: InputEvent) -> void:
 	# The debug placement editor owns every key while it is open -- Escape closes
 	# the tool rather than opening the menu behind it, and Enter saves rather than
-	# opening the menu. Both handlers are _input(), so this defers explicitly
-	# instead of depending on which node the viewport happens to reach first.
+	# opening the menu.
 	if MapManager.is_placement_tool_open() or MapManager.is_debug_menu_open():
 		return
 
 	# A dialog on screen owns Escape: it answers NO on a Yes/No question and
 	# dismisses a plain message, rather than opening the main menu behind it.
-	# Space/Enter reach the same box through the player's ui_accept path, which
-	# runs later (_unhandled_input) — they only have to be kept out of the menu
-	# shortcut below. Handled here rather than in the player script because the
-	# menu shortcut lives here and would otherwise win the press.
 	if UIInput.is_cancel(event) and MapManager.wants_message_input():
 		get_viewport().set_input_as_handled()
 		MapManager.handle_message_cancel()
 		return
-	# ISSUE #460: Left / Right move the Yes/No highlight on a question.
 	if MapManager.wants_message_input() and UIInput.is_nav_event(event):
 		if MapManager.handle_message_nav(UIInput.nav_direction(event)):
 			get_viewport().set_input_as_handled()
 			return
-	# ISSUE #501: WASD walk the player, so they move the docked action list (and the Yes / No
-	# highlight) too - they used to do nothing while a Pokémon's menu was up.
 	if MapManager.wants_message_input() and not MapManager._renaming and event is InputEventKey 			and event.pressed and not event.is_echo():
 		var wasd := {KEY_W: Vector2i.UP, KEY_S: Vector2i.DOWN, KEY_A: Vector2i.LEFT, KEY_D: Vector2i.RIGHT}
 		var kc: Key = (event as InputEventKey).keycode
@@ -601,9 +541,7 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 
-	# A cutscene owns the screen: no main menu until it hands control back. The
-	# message-box branch above still runs first, so Escape keeps advancing the
-	# cutscene's own dialogue.
+	# A cutscene owns the screen: no main menu until it hands control back.
 	if MapManager.cutscene_active:
 		return
 
@@ -628,21 +566,11 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	_open_menu_overlay()
 
-## MEDALS: tells the player about medals (or new grades) earned since they last heard. Runs for as long
-## as the map is up: whenever something medal-worthy was written (GameState.medals_dirty - the check
-## scans the card files, hence the flag) and nothing else has the screen (the battle-return fade, a
-## cutscene, an open message), it checks and announces each one with its art, once.
+## MEDALS: tells the player about medals (or new grades) earned since they last heard.
 ##
-## INPUT LOCK (user rule): the moment a medal is earned, ALL player control is shut off
-## (MapManager.hard_lock "medal") until its screen has appeared and gone. Anything already on
-## screen (a message, the battle-return fade, an evolution already PLAYING) finishes first - a
-## message can still be read and closed - then the medal shows, then control comes back.
-## ORDER (user rule): after a match the MEDAL comes first, then the evolution - the medal takes
-## the screen (the black dim), the evolution plays out on the map after it. PokemonEvolution
-## waits while medals_waiting(). The awards are taken as
-## soon as GameState.medals_dirty says to look, and wait in _queued_medals (static: a map change
-## in between hands them to the next map, still locked).
-## TWEAKABLE: poll rate, and the beat before a notice.
+## Anything already on screen (a message, the battle-return fade, an evolution already PLAYING)
+## finishes first - a message can still be read and closed - then the medal shows, then control
+## comes back.
 const MEDAL_POLL := 0.1
 const MEDAL_NOTICE_DELAY_S := 0.6
 var _medal_notice_up: bool = false
@@ -697,15 +625,12 @@ func _open_menu_overlay() -> void:
 	SoundManagerScript.stop_bgm()
 	_player.lock_movement()
 	# Pause means pause: NPCs stop walking their patrols, overworld Pokemon stop moving
-	# and crying, a fishing cast holds where it is and the sea fades out. Undone in
-	# _close_menu_overlay(); a scene change out of the menu instead clears it in
-	# MapManager.initialise().
+	# and crying, a fishing cast holds where it is and the sea fades out.
 	MapManager.set_overworld_paused(true)
 
 	# The match zoom: the map is screenshotted, zoomed in on the player and blurred, then the
 	# menu is built UNDER that picture (its own ground is the same picture - MenuBackdrop) and
-	# the overlay fades away, so only the tiles appear. Awaitable: callers that need
-	# _menu_instance straight after (the intro walkthrough) await this.
+	# the overlay fades away, so only the tiles appear.
 	_menu_opening = true
 	await MenuTransition.zoom_in(_player, _build_menu_overlay)
 	_menu_opening = false
@@ -730,13 +655,11 @@ func _build_menu_overlay() -> void:
 	_menu_canvas_layer.add_child(menu_instance)
 	_menu_instance = menu_instance
 
-	# ISSUE #53 FIX (retest): register as the overlay host so the main menu can open sub-menus as
-	# further overlays on top of this still-loaded map, instead of swapping the whole scene out.
 	GameState.menu_overlay_host = self
 
 func _close_menu_overlay() -> void:
 	# The blurred backdrop covers the menu, the menu goes, then the picture un-zooms back into
-	# the paused (so unchanged) map. Everything below runs once the map is back in view.
+	# the paused (so unchanged) map.
 	if _menu_closing:
 		return
 	_menu_closing = true
@@ -749,33 +672,20 @@ func _close_menu_overlay() -> void:
 	_menu_instance = null
 	if GameState.menu_overlay_host == self:
 		GameState.menu_overlay_host = null
-	# ISSUE #100 FIX: _open_menu_overlay() saves a menu-return position so a full scene change back into
-	# this map lands the player where they opened the menu. Since ISSUE #53 the overlay closes WITHOUT
-	# a scene change, so nothing ever consumed that state — it sat in GameState forever and won the
-	# spawn-resolution race in _ready() (it is checked first). Every later load of this same scene —
-	# returning from a battle, walking back in through a door — then teleported the player to that stale
-	# spot instead of the spot in front of the trainer / the doorway. The state has served its purpose
-	# the moment the overlay closes in place, so drop it here.
 	if GameState.has_menu_return_state and GameState.menu_return_scene_path == get_scene_path():
 		GameState.clear_menu_return_state()
 	MapManager.set_overworld_paused(false)
 	_player.unlock_movement()
-	# ISSUE #446: the escape menu's shared track is on the global player now -- drop it so
-	# a map with no music of its own does not carry the menu theme out into the world.
 	SoundManagerScript.stop_bgm()
-	_start_map_bgm()   # ISSUE #417
+	_start_map_bgm()
 	# Packs opened from a menu over this map count towards the clock: same rule as a fish.
 	MapManager.apply_time_on_map()
 
 # ============================================================
-# SUB-MENU OVERLAYS (ISSUE #53)
 # ============================================================
-# The map scene used to be unloaded whenever a sub-menu (deck/costume/coin/sleeves/options/info) was
-# opened, so coming back to the main menu meant reloading the whole world from scratch — a long black
-# screen. The only thing a sub-menu can actually change about the overworld is the player's sprite,
-# so the map now stays loaded underneath: sub-menus are pushed as another CanvasLayer over it and the
-# main menu layer is merely hidden. Closing a sub-menu is then instant, and the player sprite is
-# refreshed in case the Costume menu changed it.
+# The only thing a sub-menu can actually change about the overworld is the player's sprite, so the map
+# now stays loaded underneath: sub-menus are pushed as another CanvasLayer over it and the main menu
+# layer is merely hidden.
 
 var _submenu_canvas_layer: CanvasLayer = null
 
@@ -798,7 +708,6 @@ func open_submenu_overlay(scene_path: String) -> void:
 	# whole menu at the same time as the sub-menu's own back handler.
 	if _menu_instance != null and is_instance_valid(_menu_instance):
 		_menu_instance.set_process_input(false)
-		# ISSUE #130: and it must stop PLAYING, or its theme runs under the sub-menu's own track.
 		if _menu_instance.has_method("pause_music"):
 			_menu_instance.pause_music()
 
@@ -830,13 +739,10 @@ func close_submenu_overlay(restore_menu: bool = true) -> void:
 		_menu_canvas_layer.visible = true
 	if _menu_instance != null and is_instance_valid(_menu_instance):
 		_menu_instance.set_process_input(true)
-		if _menu_instance.has_method("resume_music"):   # ISSUE #130
+		if _menu_instance.has_method("resume_music"):
 			_menu_instance.resume_music()
-	# ISSUE #319: the menu only predicts in its _ready, which does not re-run when it is
-	# merely re-shown. Top the pools back up for the next pick (skips anything cached).
+	# Top the pools back up for the next pick (skips anything cached).
 	SceneCache.predict_menu_screens.call_deferred()
-	# The Costume sub-menu can change the player's sprite; push it onto the live player node since
-	# the map is no longer reloaded.
 	if _player != null and is_instance_valid(_player) and _player.has_method("refresh_sprite"):
 		_player.refresh_sprite()
 
@@ -854,7 +760,6 @@ func _setup_time_of_day_grade() -> void:
 		return
 	TimeOfDayGrade.apply_clock(GameState.clock_hours(), GameState.get_time(), interior)
 	# Boats rock on the sea, and whoever stands on a deck rocks with it (World_Boat_Bob.gd).
-	# Before grading, so the boat tiles it lifts into their own layers keep their boat material.
 	if not interior:
 		WorldBoatBob.setup(self)
 	TimeOfDayGrade.grade_tree(self, self)
@@ -862,7 +767,7 @@ func _setup_time_of_day_grade() -> void:
 
 
 ## The clock moved but the slot did not (a fish), so the map stays up: nudges the colour and the
-## lights to the new time. The clock itself keeps up by reading GameState.
+## lights to the new time.
 func refresh_time_visuals() -> void:
 	if not uses_time_of_day() and not uses_interior_grade():
 		return
@@ -874,13 +779,11 @@ func refresh_time_visuals() -> void:
 # OVERWORLD CLOCK — see Overworld_Clock.gd
 # ============================================================
 
-## TWEAKABLE -- seconds after waking before the clock slides in (the morning fade-up is 1.5).
 const CLOCK_WAKE_DELAY := 1.5
-## TWEAKABLE -- seconds the map takes to fade up after a fish moved the time slot on.
 const TIME_FADE_IN_SECONDS := 0.6
 
 ## `peek`: show it straight away (back from a battle) even if the time did not move -- a
-## time change peeks on its own. Otherwise it stays hidden until something triggers it.
+## time change peeks on its own.
 func _add_clock(slides_in: bool, delay: float = 0.0, peek: bool = false) -> void:
 	var clock := OverworldClock.new()
 	clock.start_hidden = slides_in

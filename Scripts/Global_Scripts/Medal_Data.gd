@@ -5,18 +5,13 @@ extends RefCounted
 # MEDALS - definitions, progress and awards
 # ============================================================
 # The list lives in NPC_and_Opponent_Data/Medals.json (one entry per medal - add a medal there and
-# in nothing else). Art is Image_Assets/Medals/<id>.png, or <id>_<n>.png for a tiered medal (n =
-# 1 .. tiers); the PNGs are generated placeholders (Scripts/Utilities/medal_art_build.py) that a
-# hand-drawn 32x32 file of the same name replaces with no code change.
+# in nothing else).
 #
 # Nearly everything is DERIVED from what the save already holds (cards owned, matches won, packs
-# opened, coins / sleeves / costumes, opponent records). The only new tracked values are the
-# counters GameState.bump_counter() keeps - cash_earned_total, coin_flips_total, prizes_taken_total,
-# archetype_wins (per all-one-type / all-one-leader deck), the flawless / deck-out win counts and the
-# MATCH FEATS records (bonus_best / match_best / match_totals, GameState.record_match_feats).
+# opened, coins / sleeves / costumes, opponent records).
 #
 # TIERED medals are ONE slot whose grade rises: tier index 0 .. tiers.size()-1, the highest threshold
-# passed. A medal with a single tier ([1]) is simply earned or not.
+# passed.
 
 const JSON_PATH := "res://NPC_and_Opponent_Data/Medals.json"
 const ART_DIR := "res://Image_Assets/Medals/"
@@ -64,8 +59,7 @@ static func grade_name(def: Dictionary, tier: int) -> String:
 
 
 ## The metal a medal is struck in at a tier: slate / bronze / silver / gold / platinum / "platinum+" (the 6th
-## grade of a six-grade medal), or the entry's own "metal" for a single-grade medal. Mirrors TIER_METALS in
-## Scripts/Utilities/medal_art_build.py.
+## grade of a six-grade medal), or the entry's own "metal" for a single-grade medal.
 const TIER_METALS := {
 	4: ["bronze", "silver", "gold", "platinum"],
 	5: ["slate", "bronze", "silver", "gold", "platinum"],
@@ -79,7 +73,7 @@ static func metal_of(def: Dictionary, tier: int) -> String:
 	return String(list[clampi(tier, 0, list.size() - 1)])
 
 
-## Art for a tier (0-based). A locked slot passes tier 0 and the screen blacks it out.
+## Art for a tier (0-based).
 static func art_path(def: Dictionary, tier: int) -> String:
 	if not is_tiered(def):
 		return ART_DIR + String(def["id"]) + ".png"
@@ -224,8 +218,7 @@ static func value_of(def: Dictionary, ctx: Dictionary) -> int:
 	return 0
 
 
-## The numbers for each grade. A tier written "all" means every one that exists (every coin, every
-## costume, every fish species ...), read live so adding content moves the goalposts by itself.
+## The numbers for each grade.
 static func thresholds(def: Dictionary, ctx: Dictionary) -> Array:
 	if String(def.get("kind", "")) == "set":
 		return [1]
@@ -286,8 +279,7 @@ static func _fmt(n: int) -> String:
 	return out
 
 
-## Whether a medal is on the chart at all. A set's medal waits until that set is unlocked (GameState's one
-## check); the Gym Leader group waits until a Gym set is unlocked. Anything already earned always shows.
+## Whether a medal is on the chart at all.
 static func is_visible(def: Dictionary, ctx: Dictionary) -> bool:
 	if earned_tier(def, ctx) >= 0:
 		return true
@@ -310,8 +302,8 @@ static func count_earned(ctx: Dictionary) -> int:
 
 # ── Awards ────────────────────────────────────────────────────────────────────────────────────
 
-## Medals (or new grades of one) earned since the player last heard about them, as
-## [{ "def": Dictionary, "tier": int }]. Marks them heard (saved), so each is announced once.
+## Medals (or new grades of one) earned since the player last heard about them, as [{ "def":
+## Dictionary, "tier": int }].
 static func take_new_awards() -> Array:
 	# First ever check on this save: everything already earned is taken as heard (a save made before
 	# medals existed must not open with dozens of notices); only NEW grades are announced from here.
@@ -331,8 +323,7 @@ static func take_new_awards() -> Array:
 	return [] if first_check else fresh
 
 
-## CHT.All_Medals: every medal at its top grade on this save. All of them are marked as already announced
-## except ONE picked at random, so the map plays a single reveal instead of one per medal.
+## CHT.All_Medals: every medal at its top grade on this save.
 static func debug_grant_all() -> void:
 	var defs := all()
 	if defs.is_empty():
@@ -361,8 +352,7 @@ static func debug_clear_all() -> void:
 # ── Deck classification (match start) ─────────────────────────────────────────────────────────
 
 ## Archetype keys a deck qualifies for: "type:Fire" when EVERY Pokemon in it is of that type,
-## "leader:Brock" when every Pokemon is named "Brock's ...". Energy and Trainers are unrestricted.
-## `cards` are card_objects (their `.metadata` is the card JSON).
+## "leader:Brock" when every Pokemon is named "Brock's ...".
 static func classify_deck(cards: Array) -> Array:
 	var pokemon: Array = []
 	for c in cards:

@@ -2,10 +2,9 @@ class_name CardShadow
 extends ColorRect
 
 # ============================================================
-# CARD SHADOW - the soft shadow every match card casts on the board (2026-11-30)
 # ============================================================
 # A child of the card, drawn BEHIND it (show_behind_parent), as a blurred
-# rounded rectangle from a tiny shader. One number drives it:
+# rounded rectangle from a tiny shader.
 #
 #   lift = 0   resting on the board: a small, tight shadow a few px down-right
 #   lift = 1   picked up / in flight: further out, a touch bigger, blurrier, lighter
@@ -34,7 +33,6 @@ const SIZE_SCALE_MIN := 0.55
 const SIZE_SCALE_MAX := 1.8
 
 ## Resting shadow: px right/down, blur radius (px), darkness.
-## (2026-11-30 v2: darker, 0.45 -> 0.55. Offset was tried at (5.4, 6.4) and dialled back to (3, 4).)
 const BASE_OFFSET := Vector2(3.0, 4.0)
 const BASE_BLUR := 1.5
 const BASE_ALPHA := 0.55
@@ -61,12 +59,12 @@ const HOLD_LIFT := 1.0
 const FLIGHT_GROW := 0.06
 
 # ── State ────────────────────────────────────────────────────────────────────
-## See the header. Setting it re-fits the shadow at once.
+## See the header.
 var lift: float = 0.0:
 	set(v):
 		lift = maxf(v, 0.0)
 		_relayout()
-## Multiplies the darkness (1 = normal, 0 = gone). For a card sinking behind another.
+## Multiplies the darkness (1 = normal, 0 = gone).
 var fade: float = 1.0:
 	set(v):
 		fade = clampf(v, 0.0, 1.0)
@@ -151,10 +149,7 @@ static func remove(host: Node) -> void:
 
 
 ## The shared flight arc at progress `t` (0..1): x = how far the CARD is raised
-## (0..1, times FLIGHT_RISE_PX), y = the shadow's lift. The card rises over the
-## first FLIGHT_RISE_PORTION, rides high, and sets down over the last
-## FLIGHT_SETTLE_PORTION; the shadow starts from `start_lift` (a held or dragged
-## card is already up) and is back to resting (0) exactly as the card lands.
+## (0..1, times FLIGHT_RISE_PX), y = the shadow's lift.
 static func flight_curve(t: float, start_lift: float = 0.0) -> Vector2:
 	var rise: float = smoothstep(0.0, FLIGHT_RISE_PORTION, t)
 	var settle: float = 1.0 - smoothstep(1.0 - FLIGHT_SETTLE_PORTION, 1.0, t)

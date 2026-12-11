@@ -1,8 +1,7 @@
 class_name OverworldPokemonSpawner
 extends Node2D
 
-## One per loaded map (BaseMapScene attaches it). Reads that map's
-## Pokemon/Spawns/<Map>.json and puts Pokémon into the world:
+## One per loaded map (BaseMapScene attaches it).
 ##
 ##   bug_tree, swinging_bug, skittish, static rolled ONCE, when the map loads
 ##   burying, surfacing                       rolled every `interval` seconds while
@@ -14,11 +13,7 @@ extends Node2D
 ##                                            (size from that species' table row)
 ##                                            across the screen
 ##
-## Every point (and the flyers) has one table per time of day. A roll uses the table
-## for the current time: its `chance` first, then a species from its rows. An empty
-## table spawns nothing at that time.
-## Nothing is saved: a battle, a door or a debug reload rebuilds the map and rolls
-## again, which is what "every time the scene is reloaded" means.
+## Every point (and the flyers) has one table per time of day.
 ##
 ## The placement tool asks this for spawn-point MARKERS (show_markers / hide_markers)
 ## so spawn points can be selected, grabbed and edited like characters.
@@ -63,26 +58,17 @@ const FLYER_PLACE_ATTEMPTS := 12
 const FLYER_VERTICAL_PADDING := 24.0
 ## Head-on misses: a flock never starts within this much of the height of a flyer
 ## already crossing the other way, or the two streams fly straight through each other.
-## Too close and the start height moves FLYER_HEADON_SHIFT up or down -- whichever
-## leaves the bigger gap, still inside the screen. 80 world px = 200 px on screen at
-## the default (and widest) 2.5x camera zoom.
 const FLYER_HEADON_GAP := 80.0
 const FLYER_HEADON_SHIFT := 80.0
 ## How far past the camera limit a flyer carries on before it despawns.
 const FLYER_END_MARGIN := 64.0
 ## Guaranteed flocks: if this many seconds pass with no flock spawning at all, one is
 ## sent regardless of the table's chance (still capped by MAX_LIVE_FLYERS, and only if
-## the current time of day has flyers). Any flock -- rolled or guaranteed -- restarts
-## the wait, so lucky rolls can still add extras in between.
+## the current time of day has flyers).
 const FLYER_GUARANTEE_SECONDS := 20.0
 const FLYER_GUARANTEE_SECONDS_NIGHT := 30.0
 ## Elbow room for spawn points: a point does not put a Pokémon out if one of its own
-## kind is already out within this box of where it would appear. These are HALF the
-## box, so the whole of it is 900 x 500 px on screen -- about a screenful -- at the
-## default 2.5x camera zoom (450 x 250 either side, / 2.5 for world px).
-## Flyers passing overhead never count, and surfacing Pokémon are their own kind: a
-## Magikarp out on a pond has nothing to do with a Caterpie on the bank, but two
-## surfacing points still keep their distance from each other.
+## kind is already out within this box of where it would appear.
 const GROUND_SPACING := Vector2(180.0, 100.0)
 ## Seconds before a burying/surfacing point first rolls: random within 1..interval,
 ## so every point on the map does not pop on the same frame.
@@ -91,38 +77,27 @@ const FIRST_ROLL_MIN := 1.0
 ## after going down.
 const PREVIEW_RESPAWN_DELAY := 0.5
 ## Forced preview: seconds between flocks (ignoring chance and interval), still capped
-## by MAX_LIVE_FLYERS. Species take turns in table order rather than by rate.
+## by MAX_LIVE_FLYERS.
 const PREVIEW_FLYER_INTERVAL := 1.5
 ## DRAWING BEHIND A MAP OBJECT -- any spawn point, any template.
 ##
 ## Indoors NOTHING has a z_index: the floor, the sand, the glass front of a tank, the
 ## player and the walls are all z 0, and what covers what is decided by the ORDER OF THE
-## SCENE TREE. A Pokemon parented to the spawner (added last, after the tilemaps) always
-## draws over the lot, which is wrong for anything meant to be inside a tank.
+## SCENE TREE.
 ##
 ## So a point may carry `front`: the name -- or the path, on a map with two of them -- of
-## a map object. Its Pokemon is then parented as a SIBLING of that object, one place
-## before it, and dropped to relative z 0 so the tree is what decides. In the Fish Shop
-## that is in front of the sand, behind the glass, and under the player, who is a later
-## sibling of the whole tilemap.
+## a map object.
 ##
 ## A point asks for this with one tick box, `in_tank` (a fish_tank template always does).
-## Everything else is worked out here: every tank's glass in the map is a TileMapLayer
-## called TANK_FRONT_NAME, and the one a Pokemon goes behind is simply the tank it is
-## standing in -- or, if it is not inside any of them, the nearest. That is what lets a
-## bug-in-tree or an idle Pokemon be dropped into any of the Fish Shop's five aquariums
-## without naming one.
 const TANK_FRONT_NAME := "FishTankFront"
 ## Random spots tried per fish before taking the least crowded, and how far apart two
 ## fish would rather start (world px).
 const TANK_PLACE_ATTEMPTS := 12
 const TANK_MIN_SEPARATION := 24.0
 ## Where a tank's fish draw when the map has no tank glass at all: above the ground,
-## below most things. Only a tank placed on a map with no FishTankFront reaches this.
+## below most things.
 const TANK_FALLBACK_Z := 1
-## BIRD FLOCKS. The members stand within this radius of the spawn point (world px):
-## FLOCK_SPREAD_BASE plus FLOCK_SPREAD_PER_BIRD for every bird, so a big flock spreads
-## wider. A bird may hop up to FLOCK_ROAM_EXTRA beyond it.
+## BIRD FLOCKS.
 const FLOCK_SPREAD_BASE := 8.0
 const FLOCK_SPREAD_PER_BIRD := 4.0
 const FLOCK_ROAM_EXTRA := 12.0
@@ -140,20 +115,16 @@ var _player: Node2D = null
 var _live: Dictionary = {}
 ## point id -> seconds until the next roll
 var _timers: Dictionary = {}
-## tank point id -> the fish it put out. Kept apart from _live because a tank has many
-## Pokémon out at once and they are not children of this node.
+## tank point id -> the fish it put out.
 var _tanks: Dictionary = {}
-## bird flock point id -> every bird it put out. The first one is also in _live (so the
-## marker, the elbow-room check and respawn see the point as "out"); the rest are only here.
+## bird flock point id -> every bird it put out.
 var _flocks: Dictionary = {}
 var _flyer_timer: float = 0.0
 ## Seconds since the last flock spawned, for the guaranteed flock.
 var _since_last_flock: float = 0.0
 var _flyers: Array = []
 var _markers: Array = []
-## True while the placement tool is open. Every spawn point then shows a Pokémon
-## whatever its chance (and, if this time of day's table is empty, from the first time
-## of day that has one), and burying / surfacing points pop straight back up.
+## True while the placement tool is open.
 var preview: bool = false
 ## Forced preview's turn-taking through the flyer table.
 var _preview_flyer_index: int = -1
@@ -173,8 +144,7 @@ func _ready() -> void:
 	apply_doc(OverworldPokemonData.load_spawns(map_data))
 
 
-## Replace the spawn data and roll everything afresh. The placement tool calls this
-## after a save so new spawn points show up without reloading the map.
+## Replace the spawn data and roll everything afresh.
 func apply_doc(new_doc: Dictionary) -> void:
 	clear_pokemon()
 	doc = new_doc
@@ -204,7 +174,7 @@ func apply_doc(new_doc: Dictionary) -> void:
 				_timers[str(point.get("id", ""))] = randf_range(FIRST_ROLL_MIN, maxf(FIRST_ROLL_MIN, _interval(config)))
 	# Shuffled, because GROUND_SPACING lets whoever goes first through and crowds the
 	# rest out: in file order a dense map would thin down to the same handful of points
-	# every load. (Preview ignores the spacing, so the order makes no odds there.)
+	# every load.
 	one_shots.shuffle()
 	for point in one_shots:
 		var config := _config_for(point, time_name)
@@ -220,9 +190,7 @@ func clear_pokemon() -> void:
 		if child is OverworldPokemon:
 			child.despawn()
 	# Anything in a tank lives elsewhere in the scene tree -- beside the glass it draws
-	# behind -- so the loop above never sees it. Without this a preview toggle
-	# or a save would leave the old one there and spawn another beside it.
-	# (values() is a copy, so despawn()'s `gone` erasing from _live is safe here.)
+	# behind -- so the loop above never sees it.
 	for pokemon in _live.values():
 		_remove_pokemon(pokemon)
 	for id in _tanks.keys():
@@ -276,8 +244,7 @@ func _interval(config: Dictionary) -> float:
 # SPAWN POINTS
 # ============================================================
 
-## The table a point rolls from right now: this time of day's. In preview, an empty one
-## falls back to the first time of day that has Pokémon in it, so every point shows one.
+## The table a point rolls from right now: this time of day's.
 func _config_for(point: Dictionary, time_name: String) -> Dictionary:
 	var config := OverworldPokemonData.time_table(point.get("tables"), time_name)
 	if not preview or not (config.get("table", []) as Array).is_empty():
@@ -290,9 +257,6 @@ func _config_for(point: Dictionary, time_name: String) -> Dictionary:
 
 
 ## `on` forces everything out (spawn points and flyers); off uses the real chances.
-## `working_doc` is the placement tool's working copy, held by reference so moves and
-## edits are seen live -- the tool passes it for both FORCED and RANDOM. With no
-## working doc (the tool closing) it goes back to the saved file.
 func set_preview(on: bool, working_doc: Dictionary = {}) -> void:
 	preview = on
 	_preview_flyer_index = -1
@@ -338,7 +302,6 @@ func _spawn_at(point: Dictionary, config: Dictionary) -> OverworldPokemon:
 		spawn_pos = Vector2(randf_range(region.position.x, region.end.x),
 				randf_range(region.position.y, region.end.y)).round()
 	# Elbow room: this roll is dropped if one of its own kind is already out too close.
-	# The placement tool's preview shows every point whatever is around it.
 	if not preview and _is_crowded(template, spawn_pos):
 		return null
 	var pokemon := make_pokemon(template)
@@ -374,7 +337,7 @@ func _spawn_at(point: Dictionary, config: Dictionary) -> OverworldPokemon:
 # ============================================================
 
 ## The rest of a flock, after the first bird (already placed by _spawn_at, and already in
-## `flock`). Same species, each with its own shiny roll; all of them share `flock`.
+## `flock`).
 func _spawn_flock(id: String, point: Dictionary, species: String, flock: Array,
 		spots: Array[Vector2], centre: Vector2, radius: float) -> void:
 	for i in range(1, spots.size()):
@@ -389,7 +352,7 @@ func _spawn_flock(id: String, point: Dictionary, species: String, flock: Array,
 
 
 ## Set a bird up as a member of `flock` before it goes into the world (its _template_ready
-## reads home). Netted or otherwise gone, it drops out of the list.
+## reads home).
 func _join_flock(bird: OverworldPokemon, flock: Array, centre: Vector2, radius: float) -> void:
 	bird.set("flock", flock)
 	bird.set("home", centre)
@@ -428,10 +391,7 @@ func _clear_flock(id: String) -> void:
 
 
 ## True if a Pokémon of the same kind is already out within GROUND_SPACING of
-## `spawn_pos` (a global position). "Kind" is only surfacing vs everything else on the
-## ground: bugs, skittish, burrowers and static Pokémon all crowd each other out,
-## while a surfacing Pokémon is blocked by other surfacing ones alone. Flyers are not
-## in `_live` at all, so they never block anything.
+## `spawn_pos` (a global position).
 func _is_crowded(template: String, spawn_pos: Vector2) -> bool:
 	var surfacing := template == "surfacing"
 	for pokemon in _live.values():
@@ -445,16 +405,11 @@ func _is_crowded(template: String, spawn_pos: Vector2) -> bool:
 	return false
 
 
-
-
 # ============================================================
 # FISH TANKS
 # ============================================================
 
-## Fill one tank. Every row of `fish_table` puts out `count` fish, spread around inside
-## the swim area (`region`, drawn with V in the placement tool). Nothing here is rolled
-## and nothing is timed: a tank looks the same every time you walk into the shop, at any
-## hour. See TANK_FRONT_NAME for why the fish are parented where they are.
+## Fill one tank.
 func _spawn_tank(point: Dictionary) -> void:
 	var id := str(point.get("id", ""))
 	_clear_tank(id)
@@ -468,8 +423,7 @@ func _spawn_tank(point: Dictionary) -> void:
 			pokemon.configure(species, point)
 			pokemon.tank_id = id
 			pokemon.tank_region = region
-			# Speed is the species'. Size is too, wobbled by this fish's place in the
-			# row -- the same set of sizes in every tank that holds this species.
+			# Speed is the species'.
 			pokemon.size_scale = OverworldPokemonData.tank_fish_scale(species, i)
 			pokemon.can_cry = OverworldPokemonData.CRY_TEMPLATES.has(OverworldPokemonData.TANK_TEMPLATE)
 			var spot := _tank_spot(region, placed)
@@ -502,9 +456,8 @@ func _tank_spot(region: Rect2, placed: Array[Vector2]) -> Vector2:
 	return best
 
 
-## The glass this point's Pokemon are drawn behind, or null for the ordinary
-## spawner-child placement. Every fish tank does it; any other point does it by ticking
-## `in_tank`. Which of the map's tanks is decided by where the Pokemon actually is.
+## The glass this point's Pokemon are drawn behind, or null for the ordinary spawner-
+## child placement.
 func _point_front(point: Dictionary, spawn_pos: Vector2) -> CanvasItem:
 	var is_tank := str(point.get("template", "")) == OverworldPokemonData.TANK_TEMPLATE
 	if not is_tank and not bool(point.get("in_tank", false)):
@@ -513,9 +466,7 @@ func _point_front(point: Dictionary, spawn_pos: Vector2) -> CanvasItem:
 
 
 ## The glass of the tank `spawn_pos` is inside, else the nearest one, else null when the
-## map has no tanks at all. Every tank's front is a layer of the same name in its own
-## group (MART/FISHTANK, MART/FISHTANK2, ...), so they are told apart by where they are,
-## not by what they are called.
+## map has no tanks at all.
 func _tank_front_at(spawn_pos: Vector2) -> CanvasItem:
 	var root := get_parent()
 	if root == null:
@@ -536,8 +487,7 @@ func _tank_front_at(spawn_pos: Vector2) -> CanvasItem:
 	return nearest
 
 
-## Where a tank's glass is, in global coordinates. A TileMapLayer knows which cells it
-## has drawn; anything else is treated as a point.
+## Where a tank's glass is, in global coordinates.
 func _front_rect(glass: CanvasItem) -> Rect2:
 	var layer := glass as TileMapLayer
 	if layer != null and layer.tile_set != null:
@@ -551,12 +501,7 @@ func _front_rect(glass: CanvasItem) -> Rect2:
 	return Rect2(glass.get_global_transform().origin, Vector2.ZERO)
 
 
-## Put a Pokemon into the world at `spawn_pos` (a global position). Not in a tank, that
-## is the ordinary thing: a child of the spawner, drawing at whatever absolute z its
-## template chose in _template_ready(). In one, it goes in as the sibling immediately
-## before that tank's glass, and its z is dropped to a relative 0 so the scene tree's
-## order is what decides -- z BEATS tree order, so a bug at its usual z 25 would
-## otherwise sail straight back over the glass. Returns the glass it went behind, or null.
+## Put a Pokemon into the world at `spawn_pos` (a global position).
 ##
 ## Position is set BEFORE add_child(), which every template relies on: _template_ready()
 ## reads where it is (a fish works out the water it may swim in, a patrol its route).
@@ -613,8 +558,7 @@ func _process_flyers(delta: float, time_name: String) -> void:
 	var config := _flyer_config(time_name)
 	if (config.get("table", []) as Array).is_empty():
 		return
-	# Guaranteed flock after too long a quiet spell. (Forced preview already sends one
-	# every PREVIEW_FLYER_INTERVAL, so this is for real play and RANDOM preview.)
+	# Guaranteed flock after too long a quiet spell.
 	_since_last_flock += delta
 	if not preview and _since_last_flock >= _guarantee_seconds(time_name):
 		_flyers = _flyers.filter(func(f): return is_instance_valid(f))
@@ -638,8 +582,7 @@ func _guarantee_seconds(time_name: String) -> float:
 	return FLYER_GUARANTEE_SECONDS_NIGHT if GameState.is_night_time(time_name) else FLYER_GUARANTEE_SECONDS
 
 
-## The flyer table for this time of day ({} if there isn't one). In forced preview an
-## empty one falls back to the first time of day that has flyers.
+## The flyer table for this time of day ({} if there isn't one).
 func _flyer_config(time_name: String) -> Dictionary:
 	var config := OverworldPokemonData.time_table(doc.get("flyers"), time_name)
 	if not preview or not (config.get("table", []) as Array).is_empty():
@@ -682,7 +625,6 @@ func spawn_flyer_group(config: Dictionary) -> void:
 	var start := Vector2(start_x, _headon_clear_y(randf_range(top, bottom), direction, start_x, top, bottom))
 	var end_x := _map_edge(direction)
 	# One speed for the whole flock, so it crosses the map together.
-	# Speed and scale belong to the species (the registry), the same on every table and map.
 	var speed_range := OverworldPokemonData.species_speed_range(species)
 	var slowest := maxf(1.0, float(speed_range.x))
 	var fastest := maxf(slowest, float(speed_range.y))
@@ -714,11 +656,7 @@ func spawn_flyer_group(config: Dictionary) -> void:
 		_flyers.append(flyer)
 
 
-## Keeps a new flock clear of oncoming traffic. Only flyers going the other way that
-## have yet to reach `start_x` can meet it head on; if one of those is flying within
-## FLYER_HEADON_GAP of `y`, the flock starts FLYER_HEADON_SHIFT above or below instead
-## -- whichever leaves the bigger gap, clamped to the screen -- so the two streams pass
-## over and under each other rather than through.
+## Keeps a new flock clear of oncoming traffic.
 func _headon_clear_y(y: float, direction: float, start_x: float, top: float, bottom: float) -> float:
 	var oncoming := _oncoming_flyer_heights(direction, start_x)
 	var best_gap := _nearest_height(y, oncoming)
@@ -735,7 +673,7 @@ func _headon_clear_y(y: float, direction: float, start_x: float, top: float, bot
 
 
 ## The heights of the live flyers travelling the other way that `start_x` is still
-## behind. One already past the starting edge is on its way out and cannot collide.
+## behind.
 func _oncoming_flyer_heights(direction: float, start_x: float) -> Array:
 	var heights: Array = []
 	for flyer in _flyers:
@@ -759,7 +697,6 @@ func _nearest_height(y: float, heights: Array) -> float:
 
 ## A spot for the next flock member: trailing behind the leader (further off screen,
 ## never ahead of it) and at least FLYER_MIN_SEPARATION from everyone already placed.
-## If the box is too crowded, the try furthest from its nearest neighbour wins.
 func _flock_offset(direction: float, placed: Array[Vector2]) -> Vector2:
 	var best := Vector2.ZERO
 	var best_gap := -1.0
@@ -781,9 +718,8 @@ func _flock_offset(direction: float, placed: Array[Vector2]) -> Vector2:
 func _map_edge(direction: float) -> float:
 	if _player != null and is_instance_valid(_player) and "camera" in _player:
 		var camera: Camera2D = _player.camera
-		# ISSUE #351: only a camera whose limits are ON knows the map's edge. Outdoors they are off
-		# and the scene's leftover numbers (-1000 .. 6500) were older than the map, so flocks vanished
-		# mid-screen on the expanded west side. Those maps measure their tiles instead.
+		# Outdoors they are off and the scene's leftover numbers (-1000 .. 6500) were older than the
+		# map, so flocks vanished mid-screen on the expanded west side.
 		if camera != null and camera.limit_enabled:
 			return float(camera.limit_right) + FLYER_END_MARGIN if direction > 0.0 \
 					else float(camera.limit_left) - FLYER_END_MARGIN
@@ -794,7 +730,7 @@ func _map_edge(direction: float) -> float:
 	return view.end.x + 2000.0 if direction > 0.0 else view.position.x - 2000.0
 
 
-## ISSUE #351: the world-px rect every TileMapLayer of the current map covers. Measured once per map.
+## Measured once per map.
 var _bounds_cache: Rect2 = Rect2()
 var _bounds_scene: Node = null
 
@@ -831,8 +767,7 @@ func _view_rect() -> Rect2:
 # PLACEMENT-TOOL MARKERS
 # ============================================================
 
-## Draw a marker for every spawn point in `working_doc`. Each marker holds a
-## REFERENCE to its point dictionary, so moving the marker edits that document.
+## Draw a marker for every spawn point in `working_doc`.
 func show_markers(working_doc: Dictionary) -> Array:
 	hide_markers()
 	for point in working_doc.get("spawn_points", []):

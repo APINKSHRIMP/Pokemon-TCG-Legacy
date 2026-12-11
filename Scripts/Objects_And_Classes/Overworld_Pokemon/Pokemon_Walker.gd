@@ -2,11 +2,6 @@ extends OverworldPokemon
 
 ## WALKER template -- a Pokémon that walks a drawn route, with pauses and idle patterns
 ## at its points, exactly like an NPC on a route (the walking is the same RouteRunner).
-## The spawn point's `route` holds it:
-##   "route": {"speed": 40, "mode": "loop" | "pingpong" | "random",
-##             "steps": [{"to": [dx, dy]}, {"wait": 2, "idle": "idle_left"}, ...]}
-## Offsets are from the spawn point's `at`. Draw it in-game: F tool, select the spawn
-## point, E. Collision, stops while the player stands in its way, Space to talk.
 
 const RouteRunner := preload("res://Scripts/Objects_And_Classes/Route_Runner.gd")
 

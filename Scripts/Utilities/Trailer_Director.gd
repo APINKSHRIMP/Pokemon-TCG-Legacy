@@ -43,7 +43,6 @@ var _stripe_pieces: Array = []
 
 ## --stripe_map="a:b:T:r;..." : saved frame k in [a, b) shows the stripes at trailer
 ## time T + (k - a) * r / 30, so each piece the trailer uses lines up with its slot.
-## Between pieces the clock holds where the last one ended.
 func _stripe_map_clock(k: int) -> float:
 	if _stripe_pieces.is_empty():
 		for part in str(_args["stripe_map"]).split(";", false):
@@ -378,8 +377,7 @@ func shot_outros() -> void:
 # ============================================================
 # 5/6) STAGED DUELS — a real match switched onto a staged board, played by hand
 # ============================================================
-# mon: [uid, energies, damage]. Actions: "evolve:<hand uid>", "energy:<hand uid>",
-# "bench:<hand uid>", "attack:<n>" (nth attack row), "wait:<s>".
+# mon: [uid, energies, damage].
 const F_E := "base1-98"
 const W_E := "base1-102"
 const G_E := "base1-99"
@@ -894,7 +892,7 @@ func shot_elder() -> void:
 	await done()
 
 
-## Walk (held keys) to `target`: across first, then up/down. Stops on arrival or when stuck.
+## Walk (held keys) to `target`: across first, then up/down.
 func walk_to(target: Vector2, cap: float = 6.0, x_first := true) -> void:
 	var p: Node2D = player()
 	for axis in ([0, 1] if x_first else [1, 0]):

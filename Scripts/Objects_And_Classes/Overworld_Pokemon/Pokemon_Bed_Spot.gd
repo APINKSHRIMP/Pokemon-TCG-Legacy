@@ -1,10 +1,8 @@
 class_name PokemonBedSpot
 extends CharacterBody2D
 # NOT a StaticBody2D: the player's InteractionArea (Area2D) never reports a StaticBody2D
-# overlap here, so Space never found the spot. A CharacterBody2D that never moves is
-# picked up like the follower; the collision exceptions below stop it blocking the player.
+# overlap here, so Space never found the spot.
 
-## ONE BED SPACE in the bedroom (2026-11-24). Draws whatever bed is in its slot
 ## (GameState bed_slots, PokemonHome has the rules); the node's position is the bed's
 ## BOTTOM-CENTRE. Space while standing at it cycles the bed:
 ##   * debug mode: through EVERY bed in Pokemon_Beds.json, then empty (beds from nowhere).
@@ -20,7 +18,7 @@ const GROUP := "bed_spots"
 # ---- tweakables -------------------------------------------------------------
 ## Drawn above the floor and furniture, below sleepers (PokemonHomeWanderer.RESTING_Z).
 const Z := 0
-## The body the player's InteractionArea finds it by. It never blocks the player.
+## The body the player's InteractionArea finds it by.
 const MIN_BODY := Vector2(18, 14)
 const DOT_COLOUR := Color(1.0, 0.35, 0.8)
 const DOT_RADIUS := 3.0
@@ -40,8 +38,7 @@ var highlighted: bool = false:
 		queue_redraw()
 
 var _sprite: Sprite2D = null
-## TANKS: the front glass (the bed's "front" art). Drawn by the spot while it's empty; whoever
-## is in it gets its own copy as its LAST child, so it sits behind the glass (cover()).
+## TANKS: the front glass (the bed's "front" art).
 var _front: Sprite2D = null
 var _front_top: float = 0.0
 var _shape: CollisionShape2D = null
@@ -130,7 +127,7 @@ func refresh() -> void:
 	queue_redraw()
 
 
-## Is this something Space can talk to right now? (Player_Object_Script asks.)
+## Is this something Space can talk to right now?
 func is_talkable() -> bool:
 	return is_in_group("bed_spots_talkable")
 
@@ -164,8 +161,6 @@ func _draw() -> void:
 				HIGHLIGHT_COLOUR, false, 1.0)
 
 
-# ---- TANKS (user 2026-12-01) ------------------------------------------------------
-## TWEAKABLE: the jump into a tank - seconds, and how high it rises over the tank's top edge.
 const JUMP_TIME := 0.65
 const JUMP_CLEARANCE := 14.0
 const SPLASH_SFX := "res://Audio/SFX/FishBobberSplash.ogg"

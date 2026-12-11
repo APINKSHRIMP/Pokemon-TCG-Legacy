@@ -4,16 +4,12 @@ extends Cutscene
 # ============================================================
 # CARD MART DUO — Ellie 2 + Alexander 2, day 2 afternoon
 # ============================================================
-# The pair ripping packs in the Card Mart after the café breakfast. They are
-# ordinary NPCs (Characters/Card_Mart.json); this script adds the one beat on top:
+# The pair ripping packs in the Card Mart after the café breakfast.
 #
-#   Buy a pack while they're in -> back on the mart floor Ellie turns round with
-#   a [!] and they chat about pulls. Afterwards each repeats their last line.
+# Buy a pack while they're in -> back on the mart floor Ellie turns round with a
+# [!] and they chat about pulls.
 #
-# WHEN THEY LEAVE. They stand there all afternoon and are gone at Evening as the
-# schedule says. Once the player has engaged with them -- talked to either, or had
-# the pack chat -- they stay until the player's next card match, then GONE_FLAG
-# hides them for good, whether or not the clock moved (on_match_played()).
+# WHEN THEY LEAVE.
 # ============================================================
 
 const ELLIE_NAME := "Ellie 2"
@@ -23,7 +19,7 @@ const DUO_TIME   := "Afternoon"
 
 ## A pack was bought in the Card Mart while they were in; the chat is owed.
 const BOUGHT_FLAG := "mart_duo_pack_bought"
-## The pack chat has played. Card_Mart.json swaps their lines to the LAST lines below.
+## The pack chat has played.
 const BONUS_FLAG  := "mart_duo_bonus_done"
 ## Engaged, then a match was played: they've left the mart.
 const GONE_FLAG   := "mart_duo_gone"
@@ -37,7 +33,6 @@ const ALEX_LINES := [
 	"I've heard people claim they got a 'god pack' just full of holos but I don't believe it at all.",
 ]
 
-## TWEAKABLE — the pause after Ellie's [!] before she speaks.
 const TURN_PAUSE := 0.25
 
 

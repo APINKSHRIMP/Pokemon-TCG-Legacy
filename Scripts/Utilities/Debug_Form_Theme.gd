@@ -2,9 +2,8 @@ class_name DebugFormTheme
 extends RefCounted
 
 ## The look shared by every debug tool: the DEL menu, the F placement tool and its side
-## panel, the character / Pokemon editors, the pickers and the cast list. Debug builds only.
+## panel, the character / Pokemon editors, the pickers and the cast list.
 ##
-## 2026-11-12 redesign: a calm dark "dev tool" look instead of glaring white widgets.
 ##   - Everything sits on a solid PANEL card (or the full-screen BACKDROP), never straight
 ##     on the map, so text always has a dark, even surface behind it.
 ##   - Widgets are slate (PAPER) with a thin border; text is near-white (INK).
@@ -24,7 +23,7 @@ extends RefCounted
 const INK := Color(0.93, 0.94, 0.97)
 ## Secondary text: hints, uneditable fields, disabled menu items.
 const INK_DIM := Color(0.64, 0.67, 0.75)
-## Placeholder text. Darker than INK_DIM so an empty box still reads as empty.
+## Placeholder text.
 const INK_FAINT := Color(0.46, 0.49, 0.57)
 ## Every interactive widget's resting background, and its hover / pressed / disabled.
 const PAPER := Color(0.17, 0.19, 0.26)
@@ -46,7 +45,7 @@ const WARN := Color(1.0, 0.70, 0.30)
 const HEADING := Color(1.0, 0.80, 0.40)
 ## Labels and checkbox captions, which sit directly on the dark backdrop.
 const ON_BACKDROP := INK
-## The full-screen backdrop behind a form. Fully opaque so nothing bleeds through.
+## The full-screen backdrop behind a form.
 const BACKDROP := Color(0.05, 0.06, 0.09, 1.0)
 ## A floating card over the map (HUD, side panel, toasts).
 const PANEL := Color(0.07, 0.08, 0.12, 0.94)
@@ -59,7 +58,7 @@ const ICON_BORDER := 2.0
 const ICON_TICK_WIDTH := 2.6
 const ICON_LINE := Color(0.93, 0.94, 0.97, 1)
 const ICON_WELL := Color(0.09, 0.10, 0.14, 1.0)
-## Width of a vertical scrollbar. Anything that scrolls has to reserve this much.
+## Width of a vertical scrollbar.
 const SCROLLBAR_THICKNESS := 12
 ## Font sizes the helpers use.
 const HEADING_SIZE := 17
@@ -137,7 +136,7 @@ static func _button_styles(t: Theme, type: String, bg: Color, hover: Color, pres
 	t.set_stylebox("focus", type, _flat(Color(0, 0, 0, 0), FOCUS_BORDER, 2))
 
 
-## Button and label variations. Each names its base type, so it inherits everything else.
+## Button and label variations.
 static func _apply_variations(t: Theme) -> void:
 	for v in [["PrimaryButton", ACCENT, ACCENT_HOVER], ["DangerButton", DANGER, DANGER_HOVER],
 			["ToggleOnButton", Color(0.17, 0.42, 0.30), Color(0.21, 0.50, 0.36)]]:
@@ -208,8 +207,7 @@ static func key_cap(key: String) -> Label:
 
 
 ## A tool button that never takes focus (a focused button eats the arrow keys the player
-## walks with). `key` puts the shortcut in the tooltip; `variation` is "", "PrimaryButton",
-## "DangerButton" or "ToggleOnButton".
+## walks with).
 static func button(text: String, action: Callable, key: String = "", variation: String = "",
 		font_size: int = 17) -> Button:
 	var b := Button.new()
@@ -224,8 +222,7 @@ static func button(text: String, action: Callable, key: String = "", variation: 
 	return b
 
 
-## One line of a key guide: the key badge(s) then what they do. Several keys are
-## separated with " / " ("Tab / Shift + Tab").
+## One line of a key guide: the key badge(s) then what they do.
 static func key_row(keys: String, what: String, key_width: float = 150.0) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
@@ -250,11 +247,7 @@ static func key_row(keys: String, what: String, key_width: float = 150.0) -> HBo
 ## Check boxes keep a transparent background: their indicator is a light shape, so a
 ## white plate behind it would erase the only thing that says whether the box is on.
 ##
-## The indicators themselves are redrawn. Godot's stock unchecked box and unchecked
-## radio are a 10%-grey plate at half alpha with no outline at all -- they only read
-## against the editor's mid-grey panels, and on this backdrop they vanish. The
-## checked_color / unchecked_color modulates cannot rescue them either, since
-## modulation multiplies and a dark pixel stays dark whatever it is multiplied by.
+## The indicators themselves are redrawn.
 static func _apply_check_boxes(t: Theme) -> void:
 	var icons := {
 		"unchecked": _box_icon(false, false),
@@ -282,10 +275,7 @@ static func _apply_check_boxes(t: Theme) -> void:
 			t.set_icon(icon_name + "_disabled", type, icons[icon_name])
 
 
-## The SpinBox field is a real LineEdit and inherits the look above. Its two step
-## buttons are not -- they are drawn in a strip beside the field with their own
-## backgrounds, which default to nothing at all, so darkening the chevrons without
-## also giving them a plate would leave them invisible against the backdrop.
+## The SpinBox field is a real LineEdit and inherits the look above.
 static func _apply_spin_box(t: Theme) -> void:
 	for side in ["up", "down"]:
 		t.set_color(side + "_icon_modulate", "SpinBox", INK)
@@ -350,8 +340,7 @@ static func _flat(bg: Color, border: Color = Color(0, 0, 0, 0), width: int = 0) 
 
 
 ## One check-box indicator, drawn at ICON_SIZE: a light outline round a translucent
-## well, plus a tick or a dot when it is on. Square for a check box, circular for a
-## radio (a check box in a ButtonGroup, which is how the gift-type row is built).
+## well, plus a tick or a dot when it is on.
 ##
 ## Both states are generated together so they share an outline and a size -- a 16px
 ## stock "checked" next to a 20px custom "unchecked" would make the row twitch every
@@ -365,8 +354,7 @@ static func _box_icon(on: bool, round_shape: bool) -> ImageTexture:
 	for y in ICON_SIZE:
 		for x in ICON_SIZE:
 			var p := Vector2(x, y)
-			# Distance from the shape's edge: negative inside, positive outside. One
-			# number drives both the outline and the antialiasing at the rim.
+			# Distance from the shape's edge: negative inside, positive outside.
 			var edge_distance: float
 			if round_shape:
 				edge_distance = p.distance_to(centre) - radius
@@ -412,9 +400,7 @@ static func _stamp_segment(img: Image, a: Vector2, b: Vector2) -> void:
 				_blend(img, x, y, clampf(0.5 - d, 0.0, 1.0))
 
 
-## Paint ICON_LINE over whatever is already there at `alpha`. The indicator is drawn
-## on top of the well, so it has to composite rather than overwrite -- a plain
-## set_pixel would punch the well's transparency through the tick's soft edges.
+## Paint ICON_LINE over whatever is already there at `alpha`.
 static func _blend(img: Image, x: int, y: int, alpha: float) -> void:
 	var under := img.get_pixel(x, y)
 	var over := ICON_LINE
