@@ -357,22 +357,11 @@ func _start_game() -> void:
 	SoundManagerScript.stop_bgm()
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gamemode_select)
 
-	var data_path := GameState.PLAYER_CURRENT_DATA_PATH
-	var file := FileAccess.open(data_path, FileAccess.READ)
-	if file == null:
-		push_error("FirstBootSetup: cannot read " + data_path)
-		return
-	var data = JSON.parse_string(file.get_as_text())
-	file.close()
-	if not data is Dictionary:
-		data = {}
-
-	data["name"]          = _name_box.text.strip_edges()
-	data["sprite"]        = (_selected_cell.get_meta("sprite_name", "") as String).trim_suffix(".webp")
-	data["date_of_birth"] = _dob_box.text
-
-	if not GameState.write_text_atomic(data_path, JSON.stringify(data, "\t")):
-		push_error("FirstBootSetup: cannot write " + data_path)
+	if not GameState.update_current_data({
+		"name": _name_box.text.strip_edges(),
+		"sprite": (_selected_cell.get_meta("sprite_name", "") as String).trim_suffix(".webp"),
+		"date_of_birth": _dob_box.text,
+	}):
 		return
 
 	# Batch-add all "1"-prefixed sprites to owned costumes (single save at end)

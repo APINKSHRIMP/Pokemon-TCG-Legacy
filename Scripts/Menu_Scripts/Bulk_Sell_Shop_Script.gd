@@ -176,13 +176,8 @@ var _selling        : bool = false      # a sale animation is running; all input
 ## Dim + spinner shown while the sell grid builds.
 var _loading : MenuLoadingOverlay = MenuLoadingOverlay.new()
 
-# Hold-Shift card preview, mirrored from the deck builder so this grid behaves like that
-# one.
-var _zoom_held    : bool            = false
-var _is_zoomed    : bool            = false
-var _zoom_overlay : CanvasLayer     = null
-var _zoomed_card  : TextureRect     = null
-var _detail_panel : CardDetailPanel = null
+## The hold-Shift card preview over the sell list.
+var _zoom : HoldZoomPreview = null
 
 
 # ─── Node references ─────────────────────────────────────────────────────────
@@ -245,6 +240,7 @@ func _ready() -> void:
 	add_child(_float_layer)
 
 	_build_chrome()
+	_zoom = HoldZoomPreview.for_cards(self)
 	wallet_chip = ShopChrome.add_wallet_chip(self, GameState.get_cash())
 
 	_scan_spares()
@@ -538,12 +534,11 @@ func _show_home() -> void:
 	_on_list_screen = false
 	# The preview belongs to the grid that is about to go away — drop it before the chrome
 	# swaps, or it would hang over the home screen with nothing behind it.
-	_zoom_held = false
-	_hide_zoom()
+	_zoom.close()
 	_loading.hide()
 
 	header_label.text = "Sell Your Spare Bulk"
-	_set_count_chip("")
+	UIKit.set_count_chip(_count_chip_holder, "")
 
 
 	fan_root.visible     = true
@@ -616,7 +611,7 @@ func _open_sell_list(band: int, selection: Dictionary) -> void:
 	var word : String = String(BAND_WORD.get(band, ""))
 	var copies := _copies_in(selection)
 	header_label.text = "Confirm sale" if word == "" else "Confirm sale - %s" % word
-	_set_count_chip("%d cards" % copies)
+	UIKit.set_count_chip(_count_chip_holder, "%d cards" % copies)
 
 	_list_overlay = Control.new()
 	_list_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -667,15 +662,6 @@ func _open_sell_list(band: int, selection: Dictionary) -> void:
 
 
 ## One TextureRect per COPY being sold, in the shared viewer order.
-func _set_count_chip(text: String) -> void:
-	if _count_chip_holder == null or not is_instance_valid(_count_chip_holder):
-		return
-	for c in _count_chip_holder.get_children():
-		c.queue_free()
-	if text != "":
-		_count_chip_holder.add_child(UIKit.make_chip(text, "on_chrome"))
-
-
 ## The sale's arithmetic, down the right-hand side of the confirm screen.
 ##
 ## This REPLACES CardViewerList's INDIVIDUAL / CATEGORIES bar on this screen only.
@@ -961,10 +947,9 @@ func _input(event: InputEvent) -> void:
 
 	if UIInput.is_cancel(event):
 		get_viewport().set_input_as_handled()
-		if _is_zoomed:
-			_zoom_held = false
-			_hide_zoom()
-		elif _on_list_screen:
+		if _zoom.close_if_open():
+			return
+		if _on_list_screen:
 			_on_list_cancel_pressed()
 		else:
 			_on_leave_pressed()
@@ -972,89 +957,5 @@ func _input(event: InputEvent) -> void:
 
 	# The preview only exists over the sell list's grid — there is nothing to hover on the
 	# home screen but decoration.
-	if not _on_list_screen:
-		return
-	if UIInput.is_zoom_start(event):
-		_zoom_held = true
-		_refresh_hover_preview()
-		return
-	if UIInput.is_zoom_end(event):
-		_zoom_held = false
-		_hide_zoom()
-
-
-# ─── Hold-Shift card preview ─────────────────────────────────────────────────
-# Worth having here in particular: the grid is the last look at cards that are about to
-# be sold.
-
-## While the zoom key is held, keeps the preview locked to whatever card the mouse is over.
-func _process(_delta: float) -> void:
-	if not _zoom_held:
-		return
-	if not UIInput.is_zoom_held():
-		_zoom_held = false
-		_hide_zoom()
-		return
-	_refresh_hover_preview()
-
-
-## STICKY on purpose: the preview only ever changes to ANOTHER card, never to nothing.
-func _refresh_hover_preview() -> void:
-	var card := _get_hovered_card()
-	if card == _zoomed_card or card == null:
-		return
-	_show_zoom(card)
-
-
-## The card TextureRect under the cursor, or null.
-func _get_hovered_card() -> TextureRect:
-	var hovered = UIKit.pointer_control(self)   # focused tile on keys / pad, else the mouse's
-	if hovered == null:
-		return null
-	var node = hovered
-	for _i in range(5):
-		if node == null:
-			return null
-		if node.has_meta("card_id"):
-			return node as TextureRect
-		node = node.get_parent()
-	return null
-
-
-func _show_zoom(card_rect: TextureRect) -> void:
-	var card_id : String = card_rect.get_meta("card_id")
-	_zoomed_card = card_rect
-
-	# An overlay is already up (the player slid onto another card while holding the key) —
-	# hand the new card to the live panel rather than rebuilding the CanvasLayer.
-	if _is_zoomed and _detail_panel != null and is_instance_valid(_detail_panel):
-		_detail_panel.show_card(card_id)
-		_detail_panel.retarget(card_rect)
-		return
-
-	_is_zoomed = true
-
-	_zoom_overlay = CanvasLayer.new()
-	_zoom_overlay.layer = 150
-	add_child(_zoom_overlay)
-
-	# No backdrop: CardDetailPanel paints its own scrolling field, and a black
-	# rect added here would be a sibling at z 0 over the panel's field at z -100.
-	_detail_panel = CardDetailPanel.new()
-	_zoom_overlay.add_child(_detail_panel)
-	_detail_panel.show_card(card_id)
-	_detail_panel.open_from(card_rect)
-
-
-func _hide_zoom() -> void:
-	if not _is_zoomed:
-		return
-	_is_zoomed    = false
-	_zoomed_card  = null
-	# The panel plays its close animation and frees the overlay itself.
-	if _detail_panel != null and is_instance_valid(_detail_panel):
-		_detail_panel.close_and_free()
-	elif _zoom_overlay != null:
-		_zoom_overlay.queue_free()
-	_detail_panel = null
-	_zoom_overlay = null
+	if _on_list_screen:
+		_zoom.handle(event)

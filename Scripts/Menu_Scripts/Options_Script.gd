@@ -98,7 +98,7 @@ const ControlsScreenScript := preload("res://Scripts/Menu_Scripts/Controls_Scree
 var in_match_mode: bool = false
 var close_overlay_callback: Callable = Callable()
 
-@onready var audio_player := AudioStreamPlayer.new()
+var audio_player : AudioStreamPlayer = null
 
 # Keep this in step with the `step` set on both HSliders below.
 const VOLUME_STEP := 5
@@ -115,18 +115,8 @@ const THEME_MODE := "theme_mode"
 # ─── Lifecycle ───────────────────────────────────────────────────────────────
 
 func _ready() -> void:
-	# This screen had none, so it ran on whatever the main menu was still playing behind it
-	# -- and once that overlap was fixed (Main_Menu_Script.pause_music) it would have been
-	# left silent instead.
 	if not in_match_mode:
-		add_child(audio_player)
-		var audio_stream = load(SoundManagerScript.menu_bgm())
-		audio_player.stream = audio_stream
-		audio_player.bus = SoundManagerScript.MUSIC_BUS
-		if audio_stream != null:
-			audio_stream.loop = true
-			if not SoundManagerScript.play_menu_family_bgm():
-				audio_player.play()
+		audio_player = SoundManagerScript.start_menu_bgm(self)
 
 	theme = UIKit.base_theme()
 
@@ -517,7 +507,7 @@ func _open_controls() -> void:
 		return
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gamemode_select)
 	for child in get_children():
-		if child is CanvasItem and child != audio_player:
+		if child is CanvasItem:
 			(child as CanvasItem).visible = false
 	_controls_screen = ControlsScreenScript.new()
 	_controls_screen.closed.connect(_on_controls_closed)

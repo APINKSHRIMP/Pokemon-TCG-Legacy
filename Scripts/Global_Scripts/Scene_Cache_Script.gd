@@ -320,9 +320,7 @@ func _store_texture(path: String, tex: Texture2D, pool: String) -> void:
 
 func predict_menu_screens() -> void:
 	var t := Time.get_ticks_usec()
-	var current = _read_json(GameState.PLAYER_CURRENT_DATA_PATH)
-	if not current is Dictionary:
-		current = {}
+	var current := GameState.current_data()
 
 	# 1.
 	var last_set := String(current.get("last_set_loaded", "base1"))

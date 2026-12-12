@@ -293,7 +293,7 @@ func _show_card_reveal(card: Dictionary) -> void:
 	var cd : Dictionary = {"id": card["id"], "supertype": card["supertype"], "types": card["types"]}
 
 	var back_tex : Texture2D = load(CARD_BACK_PATH)
-	await _play_flip_animation(reveal_rect, back_tex, face_tex)
+	await Spin3D.flip_reveal(reveal_rect, back_tex, face_tex, "card")
 
 	_start_holo_sparkle_on_layer(reveal_rect, cd, overlay_layer)
 
@@ -385,27 +385,6 @@ func _get_type_colour(type_name: String) -> Color:
 		"dragon":    return Color(0.9, 0.7, 0.2)
 		"fairy":     return Color(1.0, 0.4, 0.7)
 		_:           return Color(1.0, 1.0, 1.0)
-
-
-# ─── Flip animation (mirrored from Coin_Shop_Script.gd) ──────────────────────
-
-const REVEAL_CARD_SPIN_SPEED := 0.3
-
-func _play_flip_animation(rect: TextureRect, back_tex: Texture2D, target_tex: Texture2D) -> void:
-	if rect == null or not is_instance_valid(rect):
-		return
-	if back_tex == null or target_tex == null:
-		return
-
-	rect.texture = target_tex
-	rect.scale   = Vector2.ONE
-	var spin := Spin3D.overlay_on(rect, target_tex, back_tex, "card")
-	spin.angle = PI
-	var tween := create_tween()
-	spin.turn_to(tween, 9, true, 1.48).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	await tween.finished
-	if is_instance_valid(spin):
-		spin.spin_speed = REVEAL_CARD_SPIN_SPEED
 
 
 # ─── Cancel / Escape ─────────────────────────────────────────────────────────

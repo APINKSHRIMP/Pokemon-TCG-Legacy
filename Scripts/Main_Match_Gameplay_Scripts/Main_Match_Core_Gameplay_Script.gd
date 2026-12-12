@@ -5732,17 +5732,7 @@ func start_sparkle_effect(target_node: Control) -> CPUParticles2D:
 
 # Each coin can be one of a few colours so make the sparkles match	
 func get_coin_sparkle_colour() -> Color:
-	var coin_name = tex_heads.resource_path.to_lower()
-	if " red"    in coin_name: return Color(1.0, 0.2,  0.2)
-	if " gold"   in coin_name: return Color(1.0, 0.85, 0.2)
-	if " silver" in coin_name: return Color(0.85, 0.85, 0.9)
-	if " blue"   in coin_name: return Color(0.3,  0.5,  1.0)
-	if " green"  in coin_name: return Color(0.2,  0.9,  0.3)
-	if " pink"   in coin_name: return Color(1.0,  0.2,  0.7)
-	if " purple" in coin_name: return Color(0.55, 0.1,  1.0)
-	if " black"  in coin_name: return Color(0.0,  0.0,  0.0)
-	if " brown"  in coin_name: return Color(0.5,  0.3,  0.2)
-	return Color(1.0, 1.0, 1.0)
+	return CoinSparkle.colour_for(tex_heads.resource_path)
 
 # Returns a colour for a given Pokemon type string
 func get_type_colour(type_name: String) -> Color:
@@ -13569,10 +13559,8 @@ func _ready() -> void:
 		play_opponent_music()
 
 	# Load the player's deck name from their save data
-	var pfile = FileAccess.open(GameState.PLAYER_CURRENT_DATA_PATH, FileAccess.READ)
-	var pdata = JSON.parse_string(pfile.get_as_text())
-	pfile.close()
-	player_deck_name = pdata["deck"]
+	var pdata := GameState.current_data()
+	player_deck_name = String(pdata.get("deck", ""))
 	# TEMP TESTING: T-key TEST match — player draws from the "TEST" deck, and the
 	# opponent's hand + prize cards are shown face-up for inspection.
 	if GameState.theme_battle_active:

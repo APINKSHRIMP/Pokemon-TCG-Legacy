@@ -361,16 +361,7 @@ func load_opponent_data(trainer_name: String) -> void:
 	GameDataManager.opponent_data = opponent_data
 
 func load_player_data() -> void:
-	var file = FileAccess.open(GameState.PLAYER_CURRENT_DATA_PATH, FileAccess.READ)
-	if file == null:
-		return
-
-	var json = JSON.new()
-	var error = json.parse(file.get_as_text())
-	if error != OK:
-		return
-
-	player_data = json.data
+	player_data = GameState.current_data()
 	if GameState.theme_battle_active:
 		player_data["deck"] = str(GameState.theme_battle_player.get("name", ""))   # THEME DECK BATTLE
 	GameDataManager.player_data = player_data

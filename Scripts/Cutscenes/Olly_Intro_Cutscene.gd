@@ -695,7 +695,7 @@ func _say_coin_lines() -> void:
 	if case != null and case.has_method("walkthrough_place_coins"):
 		case.walkthrough_active = true   # its own keys off from the start, not only while coins fly
 		if not case.is_node_ready() or case.grid.get_child_count() == 0:
-			await case.coins_built
+			await case.built
 		await get_tree().process_frame
 		_freeze_focus(case)
 		await _walk_say(LINES_COIN[1])

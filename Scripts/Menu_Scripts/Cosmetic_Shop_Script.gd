@@ -107,7 +107,6 @@ const COSTUME_MAX_CELL := 320.0
 ## inside it, exactly as the overworld gift reveal does.
 const REVEAL_SIZE      := Vector2(432.0, 594.0)
 const REVEAL_FADE      := 1.0   # seconds to fade from black to full colour
-const REVEAL_SLOW_SPIN := 0.3
 const REVEAL_SPIN_SPEED := 0.8
 const REVEAL_COIN_BACK  := "res://Image_Assets/Coins/Back Basic.webp"
 
@@ -417,7 +416,7 @@ func _load_flat_texture(item_name: String, kind: String) -> Texture2D:
 		KIND_FOOD:
 			var food_path := FollowingPokemon.food_art_path(item_name)
 			return load(food_path) as Texture2D if food_path != "" else null
-	var path := AssetLookup.resolve(folder, item_name, ".webp")
+	var path := AssetLookup.resolve(folder, item_name, ".webp" if kind in [KIND_COIN, KIND_COSTUME] else ".png")
 	if path != "" and ResourceLoader.exists(path):
 		var tex := load(path) as Texture2D
 		if tex != null:
@@ -949,15 +948,9 @@ func _play_fadein(rect: TextureRect, label: Label, kind: String = "") -> void:
 	# as a thin cut-out.
 	if kind == KIND_COIN and rect.texture != null:
 		label.modulate = Color(1, 1, 1, 0)
-		var spin := Spin3D.overlay_on(rect, rect.texture, load(REVEAL_COIN_BACK) as Texture2D)
-		spin.angle = PI
-		var flip := create_tween()
-		spin.turn_to(flip, 9, true, GameState.item_time(1.48)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-		if is_instance_valid(label):
-			flip.parallel().tween_property(label, "modulate", Color(1, 1, 1, 1), GameState.item_time(REVEAL_FADE))
-		await flip.finished
-		if is_instance_valid(spin):
-			spin.spin_speed = REVEAL_SLOW_SPIN   # lands face up, then turns sloooowly
+		create_tween().tween_property(label, "modulate", Color.WHITE, GameState.item_time(REVEAL_FADE))
+		await Spin3D.flip_reveal(rect, load(REVEAL_COIN_BACK) as Texture2D, rect.texture, "average",
+				GameState.item_time(1.48))
 		return
 	if (kind == KIND_COSTUME or kind == KIND_EVO_ITEM or kind == KIND_FOOD) and rect.texture != null:
 		Spin3D.overlay_on(rect, rect.texture, null, "darken").spin_speed = REVEAL_SPIN_SPEED

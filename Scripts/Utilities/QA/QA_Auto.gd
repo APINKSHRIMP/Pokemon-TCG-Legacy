@@ -758,7 +758,9 @@ func coin_ok() -> bool:
 	if _coin_first.size() != _coin_tails.size():
 		return false
 	for i in _coin_first:
-		if absf(fposmod(float(_coin_first[i]), TAU) - PI) > 1.2:
+		# Sampled up to a frame or so into the spin: past PI, but not yet round to heads.
+		var first := float(_coin_first[i])
+		if first < PI - 0.1 or first > TAU - 0.4:
 			return false
 	return true
 
@@ -843,7 +845,7 @@ func _tile_parts() -> Array:
 	if pm == null:
 		return parts
 	for g in pm.get_children():
-		if not (g is Control) or g.name == "black_background" or not (g as Control).visible:
+		if not (g is Control) or g.name in ["black_background", "ui_field", "menu_backdrop"] or not (g as Control).visible:
 			continue
 		for c in [g] + g.find_children("*", "Control", true, false):
 			if (c as Control).is_visible_in_tree() and (c as Control).get_global_rect().get_area() >= 6000.0:

@@ -94,12 +94,7 @@ static func medal_tier(medal_id: String) -> int:
 
 ## The costume sprite the player is wearing now ("" if unknown).
 static func worn_sprite() -> String:
-	var f := FileAccess.open(GameState.PLAYER_CURRENT_DATA_PATH, FileAccess.READ)
-	if f == null:
-		return ""
-	var parsed = JSON.parse_string(f.get_as_text())
-	f.close()
-	return str(parsed.get("sprite", "")) if parsed is Dictionary else ""
+	return String(GameState.current_data().get("sprite", ""))
 
 
 static func _norm(sprite: String) -> String:

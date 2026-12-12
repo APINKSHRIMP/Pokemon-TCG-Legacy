@@ -1,0 +1,176 @@
+class_name HoldZoomPreview
+extends Node
+
+## The hold-Shift / L1 preview every card, coin, costume, sleeve and field guide grid uses.
+## Follows the mouse (or the pad / keyboard cursor) while held, and is sticky over the gaps between
+## tiles so sliding across a grid never flashes the screen underneath.
+##
+##   _zoom = HoldZoomPreview.for_cards(self)                        # tiles tagged "card_id"
+##   _zoom = HoldZoomPreview.for_art(self, "item_name", _zoom_art)  # tiles tagged "item_name"
+##
+## The screen's _input passes events to handle(), and calls close_if_open() first on cancel.
+
+const LAYER         := 150
+const SCREEN_MARGIN := 50.0
+const CAPTION_FONT  := 44
+
+## Something is being shown right now.
+var is_zoomed : bool = false
+
+var _host     : Control = null
+var _tag      : String = ""
+## tile -> {texture, max: Vector2, caption?: String, lift?: float, filter?: TextureFilter}.
+## Not set for cards, which open the card detail panel instead.
+var _art      : Callable = Callable()
+var _held     : bool = false
+var _tile     : Control = null
+var _overlay  : CanvasLayer = null
+var _image    : TextureRect = null
+var _caption  : Label = null
+var _card     : CardDetailPanel = null
+
+
+static func for_cards(host: Control) -> HoldZoomPreview:
+	return for_art(host, "card_id", Callable())
+
+
+static func for_art(host: Control, tag: String, art: Callable) -> HoldZoomPreview:
+	var z := HoldZoomPreview.new()
+	z._host = host
+	z._tag = tag
+	z._art = art
+	host.add_child(z)
+	return z
+
+
+## True when the event was the zoom key going down or up.
+func handle(event: InputEvent) -> bool:
+	if UIInput.is_zoom_start(event):
+		_held = true
+		_follow()
+		return true
+	if UIInput.is_zoom_end(event):
+		close()
+		return true
+	return false
+
+
+## For the cancel key: closes the preview and says whether there was one to close.
+func close_if_open() -> bool:
+	if not is_zoomed:
+		return false
+	close()
+	return true
+
+
+func close() -> void:
+	_held = false
+	if not is_zoomed:
+		return
+	is_zoomed = false
+	_tile = null
+	# The card panel plays its close animation and frees the overlay itself.
+	if _card != null and is_instance_valid(_card):
+		_card.close_and_free()
+	elif _overlay != null and is_instance_valid(_overlay):
+		_overlay.queue_free()
+	_card = null
+	_image = null
+	_caption = null
+	_overlay = null
+
+
+func _process(_delta: float) -> void:
+	if not _held:
+		return
+	# Alt-tabbing away swallows the key release, which would strand the preview on screen.
+	if not UIInput.is_zoom_held():
+		close()
+		return
+	_follow()
+
+
+func _follow() -> void:
+	var tile := _tile_under_pointer()
+	if tile != null and tile != _tile:
+		_show(tile)
+
+
+## The tagged, owned tile the mouse / cursor is on, or null.
+func _tile_under_pointer() -> Control:
+	var node: Node = UIKit.pointer_control(_host)
+	for _i in range(5):
+		if node == null:
+			return null
+		if node.has_meta(_tag):
+			var owned: bool = node.get_meta("is_owned", true) and int(node.get_meta("owned", 1)) > 0
+			return node as Control if owned else null
+		node = node.get_parent()
+	return null
+
+
+func _show(tile: Control) -> void:
+	if _art.is_valid():
+		var art: Dictionary = _art.call(tile)
+		if art.get("texture") == null:
+			return
+		_open_overlay(true)
+		_show_art(art)
+	else:
+		var card_id := String(tile.get_meta(_tag))
+		_open_overlay(false)   # the card panel paints its own background
+		if _card == null:
+			_card = CardDetailPanel.new()
+			_overlay.add_child(_card)
+			_card.show_card(card_id)
+			_card.open_from(tile)
+		else:
+			_card.show_card(card_id)
+			_card.retarget(tile)
+	_tile = tile
+
+
+## Reused while the key stays down: rebuilding it would flash the bright grid for a frame.
+func _open_overlay(backdrop: bool) -> void:
+	if is_zoomed:
+		return
+	is_zoomed = true
+	_overlay = CanvasLayer.new()
+	_overlay.layer = LAYER
+	_host.add_child(_overlay)
+	if not backdrop:
+		return
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.95)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE   # hover must still reach the grid
+	_overlay.add_child(dim)
+
+
+func _show_art(art: Dictionary) -> void:
+	if _image == null:
+		_image = TextureRect.new()
+		_image.expand_mode  = TextureRect.EXPAND_IGNORE_SIZE
+		_image.stretch_mode = TextureRect.STRETCH_SCALE
+		_image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_overlay.add_child(_image)
+
+	var tex: Texture2D = art["texture"]
+	var room: Vector2 = (art["max"] as Vector2).min(UIKit.screen_size() - Vector2.ONE * SCREEN_MARGIN * 2.0)
+	var shown := tex.get_size() * minf(room.x / tex.get_width(), room.y / tex.get_height())
+	_image.texture = tex
+	_image.texture_filter = art.get("filter", CanvasItem.TEXTURE_FILTER_PARENT_NODE)
+	_image.size = shown
+	_image.position = (UIKit.screen_size() - shown) / 2.0 - Vector2(0.0, float(art.get("lift", 0.0)))
+
+	var caption := String(art.get("caption", ""))
+	if caption == "":
+		return
+	if _caption == null:
+		_caption = Label.new()
+		_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_overlay.add_child(_caption)
+	UIKit.set_label(_caption, "title", caption, "chrome_fg", CAPTION_FONT)
+	_caption.size = Vector2(UIKit.screen_w(), 60.0)
+	_caption.position = Vector2(0.0, _image.position.y + shown.y + 20.0)

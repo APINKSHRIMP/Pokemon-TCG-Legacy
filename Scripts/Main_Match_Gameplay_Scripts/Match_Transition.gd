@@ -255,16 +255,11 @@ func _load_opponent_data(trainer_name: String) -> void:
 
 
 func _load_player_data() -> void:
-	var file := FileAccess.open(GameState.PLAYER_CURRENT_DATA_PATH, FileAccess.READ)
-	if file == null:
-		return
-	var parsed = JSON.parse_string(file.get_as_text())
-	if parsed is Dictionary:
-		_player_data = parsed
-		# THEME DECK BATTLE: the VS screen names the theme deck, not the player's own deck.
-		if GameState.theme_battle_active:
-			_player_data["deck"] = str(GameState.theme_battle_player.get("name", ""))
-		GameDataManager.player_data = _player_data
+	_player_data = GameState.current_data()
+	# THEME DECK BATTLE: the VS screen names the theme deck, not the player's own deck.
+	if GameState.theme_battle_active:
+		_player_data["deck"] = str(GameState.theme_battle_player.get("name", ""))
+	GameDataManager.player_data = _player_data
 
 
 # ============================================================

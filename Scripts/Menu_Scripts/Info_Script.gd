@@ -61,8 +61,6 @@ var _card_art: TrainerCardArt = null
 ## The League stars and LP line on the plate (rebuilt with the stats).
 var _plate_extras: Array = []
 
-var PLAYER_DATA_PATH: String:
-	get: return GameState.PLAYER_CURRENT_DATA_PATH
 # The current save slot's folder, without the trailing slash — the scan adds its own.
 var OWNED_CARDS_FOLDER: String:
 	get: return GameState.OWNED_CARDS_FOLDER.trim_suffix("/")
@@ -80,7 +78,6 @@ var _sparkle : CPUParticles2D = null
 
 @onready var name_box      : LineEdit    = $"player_name"
 @onready var dob_cash_lbl  : Label       = $"dobandcash"
-@onready var audio_player = AudioStreamPlayer.new()
 @onready var save_btn      : Button      = $"info_save_button"
 @onready var cancel_btn    : Button      = $"info_cancel_button"
 @onready var medals_btn    : Button      = $"medals_button"
@@ -91,17 +88,7 @@ var _sparkle : CPUParticles2D = null
 # ─── Lifecycle ───────────────────────────────────────────────────────────────
 
 func _ready() -> void:
-	# This screen had none, so it ran on whatever the main menu was still playing behind it
-	# -- and once that overlap was fixed (Main_Menu_Script.pause_music) it would have been
-	# left silent instead.
-	add_child(audio_player)
-	var audio_stream = load(SoundManagerScript.menu_bgm())
-	audio_player.stream = audio_stream
-	audio_player.bus = SoundManagerScript.MUSIC_BUS
-	if audio_stream != null:
-		audio_stream.loop = true
-		if not SoundManagerScript.play_menu_family_bgm():
-			audio_player.play()
+	SoundManagerScript.start_menu_bgm(self)
 
 
 	# The stack below the costume is measured from the bottom of the ART, and the
@@ -182,7 +169,7 @@ func _build_card_left() -> void:
 		player_sprite.size = SPRITE_SIZE
 	player_sprite.position = _card_origin + SPRITE_FOOT - Vector2(player_sprite.size.x * 0.5, player_sprite.size.y)
 
-	var data := _read_current_data()
+	var data := GameState.current_data()
 	var sleeve := String(data.get("sleeve", ""))
 	if sleeve != "":
 		_add_equipped_thumb(GameState.SLEEVE_SMALL_FOLDER + "/" + sleeve + ".webp",
@@ -266,28 +253,10 @@ func _card_label(lbl: Label, text: String) -> void:
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## Player_Current_Data.json as a Dictionary, or empty on failure.
-func _read_current_data() -> Dictionary:
-	var f := FileAccess.open(PLAYER_DATA_PATH, FileAccess.READ)
-	if f == null:
-		return {}
-	var parsed = JSON.parse_string(f.get_as_text())
-	f.close()
-	return parsed if parsed is Dictionary else {}
-
-
 # ─── Data loading ────────────────────────────────────────────────────────────
 
 func _load_player_data() -> void:
-	var file := FileAccess.open(PLAYER_DATA_PATH, FileAccess.READ)
-	if file == null:
-		push_error("Info: cannot open " + PLAYER_DATA_PATH)
-		return
-	var data = JSON.parse_string(file.get_as_text())
-	file.close()
-	if not data is Dictionary:
-		push_error("Info: player_data.json is malformed")
-		return
+	var data := GameState.current_data()
 
 	# Name
 	saved_player_name = data.get("name", "")
@@ -351,28 +320,15 @@ func _refresh_save_button_state() -> void:
 # ─── Save / Cancel ───────────────────────────────────────────────────────────
 
 func _on_save_pressed() -> void:
-	var file := FileAccess.open(PLAYER_DATA_PATH, FileAccess.READ)
-	if file == null:
-		push_error("Info: cannot read " + PLAYER_DATA_PATH)
-		return
-	var data = JSON.parse_string(file.get_as_text())
-	file.close()
-	if not data is Dictionary:
-		push_error("Info: player_data.json is malformed")
-		return
-
 	var new_name := name_box.text.strip_edges()
 	# Refuse it out loud and leave Save live.
 	if new_name == "":
 		SoundManagerScript.play_sfx(SoundManagerScript.SFX_minus_select)
 		_flash_cheat_message(INVALID_NAME_TEXT, false)
 		return
-	data["name"]      = new_name
-	saved_player_name = new_name
-
-	if not GameState.write_text_atomic(PLAYER_DATA_PATH, JSON.stringify(data, "\t")):
-		push_error("Info: cannot write " + PLAYER_DATA_PATH)
+	if not GameState.update_current_data({"name": new_name}):
 		return
+	saved_player_name = new_name
 
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gamemode_select)
 

@@ -31,6 +31,7 @@ const EDGE_RING := 0.1             # "average" edge: outer share of the radius s
 ## shown_angle(angle), which runs at (1 - SPIN_EASE) x the speed face-on and (1 +
 ## SPIN_EASE) x edge-on - 0.85 makes the edge pass ~12x faster than the faces.
 const SPIN_EASE := 0.85
+const REVEAL_SPIN := 0.3           # rad/s a shop reveal settles to (flip_reveal)
 
 var front: Texture2D:
 	set(v):
@@ -98,6 +99,22 @@ static func overlay_on(host: Control, front_tex: Texture2D, back_tex: Texture2D 
 	sm.a = 0.0
 	host.self_modulate = sm
 	return s
+
+
+## The shop reveal: spins up from the back, lands on `face`, then keeps turning slowly.
+static func flip_reveal(rect: TextureRect, back: Texture2D, face: Texture2D,
+		rim: String = "average", duration: float = 1.48) -> void:
+	if rect == null or not is_instance_valid(rect) or back == null or face == null:
+		return
+	rect.texture = face
+	rect.scale = Vector2.ONE
+	var spin := overlay_on(rect, face, back, rim)
+	spin.angle = PI
+	var tween := rect.create_tween()
+	spin.turn_to(tween, 9, true, duration).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	await tween.finished
+	if is_instance_valid(spin):
+		spin.spin_speed = REVEAL_SPIN
 
 
 ## Removes a Spin3D overlay from `host` and shows its own art again.

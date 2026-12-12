@@ -539,6 +539,23 @@ func play_menu_family_bgm() -> bool:
 	return true
 
 
+## A sub-menu's music. Over the map it is the one shared menu track; a screen opened on its own gets
+## a player of its own, returned (null otherwise).
+func start_menu_bgm(screen: Node) -> AudioStreamPlayer:
+	if play_menu_family_bgm():
+		return null
+	var stream = load(menu_bgm())
+	if stream == null:
+		return null
+	stream.loop = true
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.bus = MUSIC_BUS
+	screen.add_child(player)
+	player.play()
+	return player
+
+
 ## Fades the current track out, starts `path`, and fades that in.
 func crossfade_bgm(path: String, out_seconds: float = 0.6, in_seconds: float = 0.8) -> void:
 	if _current_bgm_path == path and bgm_player != null:

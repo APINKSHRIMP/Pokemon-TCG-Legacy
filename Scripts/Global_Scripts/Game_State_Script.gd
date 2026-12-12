@@ -790,8 +790,19 @@ func _save_setting_field(key: String, value) -> void:
 func _read_settings() -> Dictionary:
 	return _read_json_dict(SETTINGS_PATH)
 
-func _read_current_data() -> Dictionary:
+## Player_Current_Data.json (name, costume, coin, sleeve, deck, last set...), {} if unreadable.
+func current_data() -> Dictionary:
 	return _read_json_dict(PLAYER_CURRENT_DATA_PATH)
+
+
+## Saves these fields into Player_Current_Data.json, leaving the rest alone. False if it failed.
+func update_current_data(fields: Dictionary) -> bool:
+	var data := current_data()
+	if data.is_empty():
+		push_error("GameState: cannot read " + PLAYER_CURRENT_DATA_PATH)
+		return false
+	data.merge(fields, true)
+	return write_text_atomic(PLAYER_CURRENT_DATA_PATH, JSON.stringify(data, "\t"))
 
 ## Any JSON file as a Dictionary, or empty if it is missing or malformed.
 func _read_json_dict(path: String) -> Dictionary:
@@ -1664,9 +1675,7 @@ func grant_starter_deck(deck_name: String) -> void:
 		out.store_string(text)
 		out.close()
 
-	var current := _read_current_data()
-	current["deck"] = deck_name
-	write_text_atomic(PLAYER_CURRENT_DATA_PATH, JSON.stringify(current, "\t"))
+	update_current_data({"deck": deck_name})
 
 
 # ============================================================
@@ -2356,7 +2365,7 @@ func is_night_time(time: String = "") -> bool:
 
 ## Returns the player's chosen trainer name, or "" if the save has none yet.
 func get_player_name() -> String:
-	return String(_read_current_data().get("name", "")).strip_edges()
+	return String(current_data().get("name", "")).strip_edges()
 
 
 ## Returns the current date as an integer (1, 2, 3, ...)

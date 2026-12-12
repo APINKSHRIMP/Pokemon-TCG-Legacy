@@ -42,10 +42,8 @@ const FLAG_ITEMS := []
 
 @onready var grid        : GridContainer = $"bag_grid_container"
 @onready var cancel_btn  : Button        = $"bag_cancel_button"
-@onready var audio_player = AudioStreamPlayer.new()
 
 var _count_chip_holder : Control = null
-var _count_chip : Control = null
 var _selected : Control = null
 var _info : Label = null
 var _tabs : Array = []
@@ -56,14 +54,7 @@ static var _section : int = 0
 
 
 func _ready() -> void:
-	add_child(audio_player)
-	var audio_stream = load(SoundManagerScript.menu_bgm())
-	if audio_stream != null:
-		audio_player.stream = audio_stream
-		audio_player.bus = SoundManagerScript.MUSIC_BUS
-		audio_player.stream.loop = true
-		if not SoundManagerScript.play_menu_family_bgm():
-			audio_player.play()
+	SoundManagerScript.start_menu_bgm(self)
 
 	cancel_btn.pressed.connect(_on_cancel_pressed)
 	var bars := UIKit.convert_legacy_screen(self, "Bag")
@@ -200,11 +191,7 @@ func _show_section(index: int) -> void:
 	move_child(_shelf, _info.get_index())
 	_paint_tabs()
 	var entries := _section_entries(str(SECTIONS[_section][0]))
-	if _count_chip != null and is_instance_valid(_count_chip):
-		_count_chip.queue_free()
-	if _count_chip_holder != null:
-		_count_chip = UIKit.make_chip("%d %s" % [entries.size(), "item" if entries.size() == 1 else "items"], "on_chrome")
-		_count_chip_holder.add_child(_count_chip)
+	UIKit.set_count_chip(_count_chip_holder, "%d %s" % [entries.size(), "item" if entries.size() == 1 else "items"])
 	_build(entries)
 
 

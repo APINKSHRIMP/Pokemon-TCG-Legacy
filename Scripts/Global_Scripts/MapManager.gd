@@ -4728,14 +4728,7 @@ func _clear_coinflip_display() -> void:
 # ============================================================
 
 func _current_player_deck_path() -> String:
-	var f := FileAccess.open(GameState.PLAYER_CURRENT_DATA_PATH, FileAccess.READ)
-	if f == null:
-		return ""
-	var parsed = JSON.parse_string(f.get_as_text())
-	f.close()
-	if not (parsed is Dictionary):
-		return ""
-	var deck_name := String(parsed.get("deck", ""))
+	var deck_name := String(GameState.current_data().get("deck", ""))
 	if deck_name == "":
 		return ""
 	return GameState.PLAYER_DECKS_FOLDER + deck_name + ".json"

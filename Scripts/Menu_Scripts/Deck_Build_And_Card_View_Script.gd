@@ -2,8 +2,6 @@ extends Control
 
 # ─── Constants ───────────────────────────────────────────────────────────────
 
-var PLAYER_DATA_PATH: String:
-	get: return GameState.PLAYER_CURRENT_DATA_PATH
 var OWNED_CARDS_FOLDER: String:
 	get: return GameState.OWNED_CARDS_FOLDER
 var PLAYER_DECKS_FOLDER: String:
@@ -214,21 +212,8 @@ var _loading_set_id  : String = ""
 
 var _loading_overlay : MenuLoadingOverlay = MenuLoadingOverlay.new()
 
-# ─── Zoom state ──────────────────────────────────────────────────────────────
-
-# Reference to the zoom overlay (CanvasLayer) so we can remove it on release
-var zoom_overlay : CanvasLayer = null
-# Whether we're currently in zoom mode
-var is_zoomed : bool = false
-# While zoom_held is true, _process re-reads the hovered card every frame and re-renders the overlay
-# whenever it changes, so the player can hold the key and slide the mouse across the grid to flick
-# through cards — and hovering empty space correctly shows nothing.
-var zoom_held : bool = false
-# The card the overlay is currently showing, so _process only rebuilds it when the hover changes
-var zoomed_card : TextureRect = null
-# Kept so a hover change can re-point the live panel at the new card rather than freeing and
-# rebuilding the whole CanvasLayer (which flashed the bright UI underneath).
-var detail_panel : CardDetailPanel = null
+## The hold-Shift card preview.
+var _zoom : HoldZoomPreview = null
 
 # RichTextLabel showing the per-set deck breakdown (created in _ready).
 
@@ -427,7 +412,11 @@ func _ready() -> void:
 
 	_compute_layout()
 	_build_chrome()
-	_wrap_grid_in_scroll_container()
+	UIKit.wrap_in_scroll(grid)
+	grid.columns = COLUMNS
+	grid.add_theme_constant_override("h_separation", CARD_H_SEP)
+	grid.add_theme_constant_override("v_separation", CARD_V_SEP)
+	_zoom = HoldZoomPreview.for_cards(self)
 	_pin_sidebar()
 	UIKit.on_screen_resized(_on_screen_resized)
 	if _draft_mode:
@@ -820,22 +809,13 @@ func _load_set_dictionary() -> void:
 	set_list = GameDataManager.set_list()
 
 
-## Reads player_data.json — returns the last_set_loaded value.
+
+## Fills in the active deck's name; returns the set last looked at.
 func _load_player_data() -> String:
-	var file := FileAccess.open(PLAYER_DATA_PATH, FileAccess.READ)
-	if file == null:
-		push_error("DeckBuild: cannot open " + PLAYER_DATA_PATH)
-		return "base1"
-	var data = JSON.parse_string(file.get_as_text())
-	file.close()
-
-	if not data is Dictionary:
-		return "base1"
-
-	current_deck_name = data.get("deck", "")
+	var data := GameState.current_data()
+	current_deck_name = String(data.get("deck", ""))
 	deck_name_edit.text = current_deck_name
-
-	return data.get("last_set_loaded", "base1")
+	return String(data.get("last_set_loaded", "base1"))
 
 
 ## Builds unlocked_indices — an array of indices into set_list whose
@@ -1134,15 +1114,8 @@ func _is_deck_dirty() -> bool:
 
 # ─── Energy style management ────────────────────────────────────────────────
 
-## Reads the energy_style field from player_data.json and stores it.
 func _load_energy_style() -> void:
-	var file := FileAccess.open(PLAYER_DATA_PATH, FileAccess.READ)
-	if file == null:
-		return
-	var data = JSON.parse_string(file.get_as_text())
-	file.close()
-	if data is Dictionary:
-		current_energy_style = data.get("energy_style", "Base1")
+	current_energy_style = String(GameState.current_data().get("energy_style", "Base1"))
 
 
 ## The hold-Shift zoom loads the large one.
@@ -1574,7 +1547,7 @@ func _on_energy_picker_save(new_style: String) -> void:
 	_rebuild_deck_name_counts()
 
 	# Save to player_data.json
-	_save_energy_style_to_player_data(new_style)
+	GameState.update_current_data({"energy_style": new_style})
 
 	# Write the updated deck to disk so the swapped energy card IDs persist.
 	if current_deck_name != "":
@@ -1890,7 +1863,7 @@ func _sort_deck_for_viewer() -> Array:
 ## Opens a full-screen overlay showing every copy of every card in the current
 ## deck laid out in a scrollable grid — no count labels, just raw card images.
 func _on_view_deck_pressed() -> void:
-	if deck_viewer_active or energy_picker_active or is_zoomed:
+	if deck_viewer_active or energy_picker_active or _zoom.is_zoomed:
 		return
 	if deck_cards.is_empty():
 		return
@@ -2012,55 +1985,6 @@ func _close_deck_viewer() -> void:
 	if _viewer_changed:
 		_viewer_changed = false
 		_refresh_card_grid()
-
-
-## Writes the energy_style field to player_data.json without touching
-## any other fields.
-func _save_energy_style_to_player_data(style_name: String) -> void:
-	var file := FileAccess.open(PLAYER_DATA_PATH, FileAccess.READ)
-	if file == null:
-		push_error("DeckBuild: cannot read " + PLAYER_DATA_PATH)
-		return
-	var data = JSON.parse_string(file.get_as_text())
-	file.close()
-
-	if not data is Dictionary:
-		return
-
-	data["energy_style"] = style_name
-
-	if not GameState.write_text_atomic(PLAYER_DATA_PATH, JSON.stringify(data, "\t")):
-		push_error("DeckBuild: cannot write " + PLAYER_DATA_PATH)
-		return
-
-
-# ─── Scroll container ───────────────────────────────────────────────────────
-
-## Wraps the GridContainer inside a ScrollContainer so the card grid can
-## scroll vertically when a set has more cards than fit on screen.
-func _wrap_grid_in_scroll_container() -> void:
-	var parent = grid.get_parent()
-
-	var scroll := ScrollContainer.new()
-	scroll.name = "deck_scroll_container"
-	# The scroll container inherits the grid's position and size from the scene
-	scroll.position = grid.position
-	scroll.size     = grid.size
-	# Only allow vertical scrolling — horizontal is handled by column count
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.vertical_scroll_mode   = ScrollContainer.SCROLL_MODE_AUTO
-
-	# Reparent: remove grid from root, add scroll to root, put grid inside scroll
-	parent.remove_child(grid)
-	parent.add_child(scroll)
-	scroll.add_child(grid)
-
-	# Reset grid position inside the scroll container
-	grid.position = Vector2.ZERO
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.columns = COLUMNS
-	grid.add_theme_constant_override("h_separation", CARD_H_SEP)
-	grid.add_theme_constant_override("v_separation", CARD_V_SEP)
 
 
 # ─── Grid display ────────────────────────────────────────────────────────────
@@ -3217,26 +3141,13 @@ func _save_deck_file(file_name: String, folder: String = PLAYER_DECKS_FOLDER) ->
 	deck_file.close()
 
 
-## Updates player_data.json — writes the active deck name and last set viewed.
+## Saves the active deck and the set on show.
 func _save_player_data(deck_file_name: String) -> void:
-	var file := FileAccess.open(PLAYER_DATA_PATH, FileAccess.READ)
-	if file == null:
-		push_error("DeckBuild: cannot read " + PLAYER_DATA_PATH)
-		return
-	var data = JSON.parse_string(file.get_as_text())
-	file.close()
+	GameState.update_current_data({"deck": deck_file_name, "last_set_loaded": _set_on_show()})
 
-	if not data is Dictionary:
-		return
 
-	data["deck"] = deck_file_name
-	# Store the current set's ID so we return here next time
-	var set_idx = unlocked_indices[current_unlock_pos]
-	data["last_set_loaded"] = set_list[set_idx]["set_id"]
-
-	if not GameState.write_text_atomic(PLAYER_DATA_PATH, JSON.stringify(data, "\t")):
-		push_error("DeckBuild: cannot write " + PLAYER_DATA_PATH)
-		return
+func _set_on_show() -> String:
+	return String(set_list[unlocked_indices[current_unlock_pos]]["set_id"])
 
 
 # ─── Cancel ──────────────────────────────────────────────────────────────────
@@ -3258,28 +3169,12 @@ Are you sure you want to leave?",
 
 ## The actual exit, once the unsaved-changes question (if any) has been answered.
 func _do_leave_deck_builder() -> void:
-	_save_last_set_loaded()
+	GameState.update_current_data({"last_set_loaded": _set_on_show()})
 	var into_menu: bool = GameState.menu_overlay_host != null and is_instance_valid(GameState.menu_overlay_host)
 	if not into_menu:
 		SoundManagerScript.stop_bgm()
 	if GameState.close_sub_menu(): return
 	SceneCache.change_scene("res://Scenes/Main_Menu_Scenes/Main_Menu_Scene.tscn")
-
-
-## Writes only last_set_loaded to player_data.json without touching deck name.
-func _save_last_set_loaded() -> void:
-	var file := FileAccess.open(PLAYER_DATA_PATH, FileAccess.READ)
-	if file == null:
-		return
-	var data = JSON.parse_string(file.get_as_text())
-	file.close()
-	if not data is Dictionary:
-		return
-
-	var set_idx = unlocked_indices[current_unlock_pos]
-	data["last_set_loaded"] = set_list[set_idx]["set_id"]
-
-	GameState.write_text_atomic(PLAYER_DATA_PATH, JSON.stringify(data, "\t"))
 
 
 # ─── Input handling (Escape + Shift zoom) ───────────────────────────────────
@@ -3336,9 +3231,7 @@ func _input(event: InputEvent) -> void:
 		if load_popup == null and not _search_screen_open() and not deck_name_edit.has_focus() \
 				and not OnScreenKeyboard.is_open():
 			get_viewport().set_input_as_handled()
-			if is_zoomed:
-				zoom_held = false
-				_hide_zoom()
+			_zoom.close()
 			MenuHelp.open_controls(self, HELP_TITLE, HELP_ROWS_KM, HELP_ROWS_PAD, false)
 		return
 
@@ -3353,9 +3246,7 @@ func _input(event: InputEvent) -> void:
 			_close_load_popup()
 			return
 		# If zoomed in, close the zoom instead of leaving the scene
-		if is_zoomed:
-			zoom_held = false
-			_hide_zoom()
+		if _zoom.close_if_open():
 			return
 		# If the deck viewer is open, close it
 		if deck_viewer_active:
@@ -3386,7 +3277,7 @@ func _input(event: InputEvent) -> void:
 	var step := UIInput.page_step(event)
 	if step != 0:
 		if load_popup == null and not deck_viewer_active and not energy_picker_active \
-				and not _search_screen_open() and not search_active and not is_zoomed:
+				and not _search_screen_open() and not search_active and not _zoom.is_zoomed:
 			get_viewport().set_input_as_handled()
 			_focus_grid_after_build = UIKit.nav_active()
 			if step > 0:
@@ -3396,115 +3287,11 @@ func _input(event: InputEvent) -> void:
 		return
 
 	# ── Hold-to-preview ──
-	# Shift, not Space.
-	if UIInput.is_zoom_start(event):
-		# Don't preview if a popup or picker is open, or the deck name field has focus
-		if load_popup != null:
-			return
-		if energy_picker_active:
-			return
-		# It is allowed now — the viewer's cards carry card_id metadata and are hoverable, so the
-		# same hold-Shift preview the main grid uses works over them.
-		if _search_screen_open():
-			return          # typing in the search name box must not trigger the preview
-		if deck_name_edit.has_focus():
-			return
-		zoom_held = true
-		_refresh_hover_preview()
+	# Not behind a popup or the picker, nor while typing. The deck viewer's cards preview too.
+	if UIInput.is_zoom_start(event) and (load_popup != null or energy_picker_active \
+			or _search_screen_open() or deck_name_edit.has_focus()):
 		return
-	if UIInput.is_zoom_end(event):
-		zoom_held = false
-		_hide_zoom()
-		return
-
-
-## The is_zoom_held() re-check is for the one case the key events miss — alt-tabbing away with the key
-## down eats the release, which would otherwise leave the preview stuck open.
-func _process(_delta: float) -> void:
-	if not zoom_held:
-		return
-	if not UIInput.is_zoom_held():
-		zoom_held = false
-		_hide_zoom()
-		return
-	_refresh_hover_preview()
-
-
-## Shows the hovered card, swapping the image when the hover moves to a different card.
-##
-## Sliding between two adjacent cards crosses the few pixels of grid separation, so the overlay was
-## torn down and rebuilt on every crossing — one frame of the bright deck-builder UI showing through,
-## read as a white flash.
-func _refresh_hover_preview() -> void:
-	var card := _get_hovered_card()
-	if card == zoomed_card:
-		return
-	if card == null:
-		return   # mouse is in the gap between cards (or off the grid) — hold the current preview
-	_show_zoom(card)
-
-
-# ─── Card zoom ──────────────────────────────────────────────────────────────
-
-## Returns the card TextureRect under the mouse cursor, or null if none.
-func _get_hovered_card() -> TextureRect:
-	# The focused card while on the keyboard / pad, else the one under the mouse.
-	var hovered = UIKit.pointer_control(self)
-	if hovered == null:
-		return null
-	# Walk up to 5 parents looking for our card_id metadata
-	var node = hovered
-	for i in range(5):
-		if node == null:
-			return null
-		if node.has_meta("card_id"):
-			# an unowned slot can hold the cursor now, but never opens the zoom.
-			if int(node.get_meta("owned", 1)) <= 0:
-				return null
-			return node as TextureRect
-		node = node.get_parent()
-	return null
-
-
-## Shows the enlarged view of the given card.
-func _show_zoom(card_rect: TextureRect) -> void:
-	var card_id : String = card_rect.get_meta("card_id")
-	zoomed_card = card_rect
-
-	# Freeing and rebuilding the CanvasLayer let the bright UI underneath show through for a frame,
-	# which is the white flash between cards.
-	if is_zoomed and detail_panel != null and is_instance_valid(detail_panel):
-		detail_panel.show_card(card_id)
-		detail_panel.retarget(card_rect)
-		return
-
-	is_zoomed = true
-
-	# Build the overlay — CanvasLayer renders above everything at layer 150
-	zoom_overlay = CanvasLayer.new()
-	zoom_overlay.layer = 150
-	add_child(zoom_overlay)
-
-	detail_panel = CardDetailPanel.new()
-	zoom_overlay.add_child(detail_panel)
-	detail_panel.show_card(card_id)
-	detail_panel.open_from(card_rect)
-
-
-## Removes the zoom overlay and restores all UI elements.
-func _hide_zoom() -> void:
-	if not is_zoomed:
-		return
-
-	is_zoomed = false
-	zoomed_card = null
-	# The panel plays its close animation and frees the overlay itself.
-	if detail_panel != null and is_instance_valid(detail_panel):
-		detail_panel.close_and_free()
-	elif zoom_overlay != null:
-		zoom_overlay.queue_free()
-	detail_panel = null
-	zoom_overlay = null
+	_zoom.handle(event)
 
 
 # ─── UI helpers ──────────────────────────────────────────────────────────────
@@ -3961,16 +3748,8 @@ func _rename_deck(old_name: String, raw_new: String) -> void:
 	_on_load_deck_pressed()
 
 
-## The deck name Player_Current_Data.json currently points at, or "" if it cannot be read.
 func _active_deck_name() -> String:
-	var f := FileAccess.open(PLAYER_DATA_PATH, FileAccess.READ)
-	if f == null:
-		return ""
-	var data = JSON.parse_string(f.get_as_text())
-	f.close()
-	if data is Dictionary:
-		return str(data.get("deck", ""))
-	return ""
+	return String(GameState.current_data().get("deck", ""))
 
 
 ## Trash pressed — confirm first, in the same styled Yes/No box the game uses to ask before
@@ -4172,7 +3951,7 @@ func _on_load_deck_pressed(from_opponents: bool = false, from_theme: bool = fals
 				var detected_style := _detect_energy_style_from_deck()
 				if detected_style != "":
 					current_energy_style = detected_style
-					_save_energy_style_to_player_data(detected_style)
+					GameState.update_current_data({"energy_style": detected_style})
 					_update_energy_icons()
 
 				_refresh_energy_icons_from_deck()

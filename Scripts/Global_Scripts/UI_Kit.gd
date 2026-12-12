@@ -545,6 +545,43 @@ static func make_chip(text: String, variant: String = "on_field",
 	return chip
 
 
+## Puts a count chip ("12 / 425") in a header slot, replacing the one there. "" clears it.
+static func set_count_chip(holder: Control, text: String) -> void:
+	if holder == null or not is_instance_valid(holder):
+		return
+	for old in holder.get_children():
+		old.queue_free()
+	if text != "":
+		holder.add_child(make_chip(text, "on_chrome"))
+
+
+## Moves a grid into a vertical scroll box in its place. `edge_room` pads the grid inside a box that
+## much bigger all round, so tiles on the edge can grow without being clipped.
+static func wrap_in_scroll(grid: Control, edge_room: float = 0.0) -> ScrollContainer:
+	var room := Vector2.ONE * edge_room
+	var scroll := ScrollContainer.new()
+	scroll.name = String(grid.name) + "_scroll"
+	scroll.position = grid.position - room
+	scroll.size = grid.size + room * 2.0
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+
+	var parent := grid.get_parent()
+	parent.remove_child(grid)
+	parent.add_child(scroll)
+	if edge_room > 0.0:
+		var pad := MarginContainer.new()
+		pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+			pad.add_theme_constant_override(side, int(edge_room))
+		scroll.add_child(pad)
+		pad.add_child(grid)
+	else:
+		scroll.add_child(grid)
+	grid.position = Vector2.ZERO
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return scroll
+
+
 ##
 ## The sprite canvases are not padded alike (the Black/White sprites fill barely half
 ## of a 128px square), so fitting the whole canvas made those characters come out at

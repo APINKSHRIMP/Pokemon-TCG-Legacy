@@ -61,14 +61,14 @@ scale = Vector2(0.29, 0.29)
 texture = ExtResource("5_2qd32")
 stretch_mode = 1
 
-[node name="guide_grid_container" type="GridContainer" parent="."]
+[node name="grid" type="GridContainer" parent="."]
 layout_mode = 0
 offset_left = 0.0
 offset_top = 108.0
 offset_right = 1920.0
 offset_bottom = 977.0
 
-[node name="guide_cancel_button" type="Button" parent="."]
+[node name="cancel_button" type="Button" parent="."]
 z_index = 300
 layout_mode = 0
 offset_left = 935.0

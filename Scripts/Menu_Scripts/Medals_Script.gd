@@ -41,19 +41,11 @@ var _p_desc: Label
 var _p_meter_holder: VBoxContainer
 var _p_progress: Label
 var _panel: PanelContainer
-var _audio := AudioStreamPlayer.new()
 var _tex_cache: Dictionary = {}
 
 
 func _ready() -> void:
-	add_child(_audio)
-	var stream = load(SoundManagerScript.menu_bgm())
-	if stream != null:
-		_audio.stream = stream
-		_audio.bus = SoundManagerScript.MUSIC_BUS
-		_audio.stream.loop = true
-		if not SoundManagerScript.play_menu_family_bgm():
-			_audio.play()
+	SoundManagerScript.start_menu_bgm(self)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UIKit.base_theme()
 	MenuBackdrop.add_field(self)   # blurred overworld behind the menu (plain field with no capture)
@@ -276,13 +268,11 @@ func _place_sparkle(e: Dictionary, cell: Vector2) -> void:
 
 
 func _refresh_count_chip() -> void:
-	for c in _count_holder.get_children():
-		c.queue_free()
 	var shown := 0
 	for def in MedalData.all():
 		if MedalData.is_visible(def, _ctx):
 			shown += 1
-	_count_holder.add_child(UIKit.make_chip("%d / %d" % [MedalData.count_earned(_ctx), shown], "on_chrome"))
+	UIKit.set_count_chip(_count_holder, "%d / %d" % [MedalData.count_earned(_ctx), shown])
 
 
 # ── Selection / preview ──────────────────────────────────────────────────────────────────────

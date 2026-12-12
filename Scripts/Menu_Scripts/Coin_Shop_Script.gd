@@ -29,7 +29,7 @@ var _owned_coins     : Dictionary = {}
 
 var selected_coin_rect : TextureRect = null
 var _active_tween      : Tween       = null
-var _active_particles  : CPUParticles2D = null
+var _active_particles  : CoinSparkle = null
 var _in_purchase_seq   : bool        = false
 var _reveal_ok_btn     : Button      = null
 
@@ -83,11 +83,6 @@ func _build_chrome() -> void:
 	# Cancel first: the footer slot is an HBox, so insertion order is left-to-right.
 	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")
 	UIKit.adopt_button(buy_btn, bars["footer"].centre, "primary")
-
-
-func _process(_delta: float) -> void:
-	if _active_particles and selected_coin_rect:
-		_active_particles.global_position = selected_coin_rect.global_position + selected_coin_rect.size / 2.0
 
 
 # ─── Data loading ─────────────────────────────────────────────────────────────
@@ -224,7 +219,9 @@ func _on_coin_clicked(event: InputEvent, rect: TextureRect) -> void:
 func _select_coin(rect: TextureRect) -> void:
 	selected_coin_rect = rect
 	_apply_selected_animation(rect)
-	_start_sparkle(rect)
+	if _active_particles:
+		_active_particles.queue_free()
+	_active_particles = CoinSparkle.over(self, rect, String(rect.get_meta("coin_filename", "")))
 
 
 func _deselect_coin(rect: TextureRect) -> void:
@@ -241,7 +238,6 @@ func _deselect_coin(rect: TextureRect) -> void:
 		rect.pivot_offset  = rect.size / 2.0
 
 
-const REVEAL_SLOW_SPIN := 0.3
 const SELECT_SPIN_SPEED := 0.8
 
 ## The sparkle stays; the brightness pulse runs on the overlay's modulate (the rect's
@@ -350,7 +346,7 @@ func _show_purchase_display(coin_filename: String) -> void:
 	overlay_layer.add_child(ok_btn)
 
 	# Play flip animation, then reveal OK
-	await _play_flip_animation(coin_rect, back_tex, coin_tex)
+	await Spin3D.flip_reveal(coin_rect, back_tex, coin_tex)
 	ok_btn.visible = true
 	_reveal_ok_btn = ok_btn
 
@@ -404,76 +400,6 @@ func _input(event: InputEvent) -> void:
 	# Was a raw KEY_ESCAPE test; routed through UIInput like every other dialog.
 	if UIInput.is_cancel(event):
 		_on_cancel_pressed()
-
-
-# ─── Sparkle particles ───────────────────────────────────────────────────────
-
-func _start_sparkle(target: TextureRect) -> void:
-	if _active_particles:
-		_active_particles.queue_free()
-
-	var particles := CPUParticles2D.new()
-	add_child(particles)
-	_active_particles = particles
-
-	particles.global_position       = target.global_position + target.size / 2.0
-	particles.z_index               = 50
-	particles.amount                = 20
-	particles.lifetime              = 0.9
-	particles.one_shot              = false
-	particles.explosiveness         = 0.0
-	particles.emitting              = true
-	particles.emission_shape        = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	particles.emission_rect_extents = target.size / 2.0
-	particles.direction             = Vector2(0, 0)
-	particles.initial_velocity_min  = 0.0
-	particles.initial_velocity_max  = 0.0
-	particles.gravity               = Vector2(0, 0)
-	particles.scale_amount_min      = 3.0
-	particles.scale_amount_max      = 6.0
-
-	var sparkle_colour := _get_coin_sparkle_colour(target.get_meta("coin_filename", ""))
-	var bright         := sparkle_colour.lightened(1.0)
-
-	var gradient := Gradient.new()
-	gradient.set_color(0, Color(bright.r, bright.g, bright.b, 0.0))
-	gradient.add_point(0.3, sparkle_colour)
-	gradient.add_point(0.5, bright)
-	gradient.set_color(3, Color(sparkle_colour.r, sparkle_colour.g, sparkle_colour.b, 0.0))
-	particles.color_ramp = gradient
-
-
-func _get_coin_sparkle_colour(coin_filename: String) -> Color:
-	var n := coin_filename.to_lower()
-	if " red"    in n: return Color(1.0, 0.2,  0.2)
-	if " gold"   in n: return Color(1.0, 0.85, 0.2)
-	if " silver" in n: return Color(0.85, 0.85, 0.9)
-	if " blue"   in n: return Color(0.3,  0.5,  1.0)
-	if " green"  in n: return Color(0.2,  0.9,  0.3)
-	if " pink"   in n: return Color(1.0,  0.2,  0.7)
-	if " purple" in n: return Color(0.55, 0.1,  1.0)
-	if " black"  in n: return Color(0.0,  0.0,  0.0)
-	if " brown"  in n: return Color(0.5,  0.3,  0.2)
-	return Color(1.0, 1.0, 1.0)
-
-
-# ─── Flip animation (mirrored from MapManager._play_flip_animation) ───────────
-
-func _play_flip_animation(rect: TextureRect, back_tex: Texture2D, target_tex: Texture2D) -> void:
-	if rect == null or not is_instance_valid(rect):
-		return
-	if back_tex == null or target_tex == null:
-		return
-
-	rect.texture = target_tex
-	rect.scale   = Vector2.ONE
-	var spin := Spin3D.overlay_on(rect, target_tex, back_tex)
-	spin.angle = PI   # starts showing the back
-	var tween := create_tween()
-	spin.turn_to(tween, 9, true, 1.48).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	await tween.finished
-	if is_instance_valid(spin):
-		spin.spin_speed = REVEAL_SLOW_SPIN   # lands face up, then turns sloooowly
 
 
 # ─── Coin name formatting ────────────────────────────────────────────────────

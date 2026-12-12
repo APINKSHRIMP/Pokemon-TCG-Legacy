@@ -81,11 +81,7 @@ func face_toward(target_position: Vector2):
 func _ready():
 	add_to_group("player")
 
-	var file = FileAccess.open(GameState.PLAYER_CURRENT_DATA_PATH, FileAccess.READ)
-	var player_data = JSON.parse_string(file.get_as_text())
-	file.close()
-
-	var sprite_name = player_data["sprite"]
+	var sprite_name := String(GameState.current_data().get("sprite", ""))
 	animated_sprite.sprite_frames = SpriteSheetLoader.load_sprite_frames(sprite_name)
 	animated_sprite.play("idle_down")
 	animated_sprite.scale = Vector2(0.5, 0.5)
@@ -125,12 +121,8 @@ func _on_walk_frame() -> void:
 		SoundManagerScript.play_sfx(_footstep_stream, randf_range(FOOTSTEP_PITCH_MIN, FOOTSTEP_PITCH_MAX))
 
 func refresh_sprite() -> void:
-	var file := FileAccess.open(GameState.PLAYER_CURRENT_DATA_PATH, FileAccess.READ)
-	if file == null:
-		return
-	var player_data = JSON.parse_string(file.get_as_text())
-	file.close()
-	if typeof(player_data) != TYPE_DICTIONARY or not player_data.has("sprite"):
+	var player_data := GameState.current_data()
+	if not player_data.has("sprite"):
 		return
 	var new_frames = SpriteSheetLoader.load_sprite_frames(player_data["sprite"])
 	if new_frames == null:

@@ -2,8 +2,6 @@ extends Control
 
 # ─── Constants ───────────────────────────────────────────────────────────────
 
-var PLAYER_DATA_PATH: String:
-	get: return GameState.PLAYER_CURRENT_DATA_PATH
 const PACK_PRICES_PATH     := "res://Card_Set_Data/pack_prices.json"
 const PACK_IMAGES_FOLDER   := "res://Image_Assets/Packs/"
 const CARD_MART_SCENE      := "res://Scenes/Map_Scenes/Card_Mart.tscn"
@@ -212,14 +210,7 @@ func _last_pack_key() -> String:
 
 
 func _get_last_pack_loaded() -> String:
-	var file := FileAccess.open(PLAYER_DATA_PATH, FileAccess.READ)
-	if file == null:
-		return "base1"
-	var data = JSON.parse_string(file.get_as_text())
-	file.close()
-	if data is Dictionary:
-		return data.get(_last_pack_key(), "base1")
-	return "base1"
+	return String(GameState.current_data().get(_last_pack_key(), "base1"))
 
 
 func _find_starting_pack(pack_id: String) -> void:
@@ -475,15 +466,7 @@ func _on_buy_pressed() -> void:
 
 
 func _save_last_pack_loaded(pack_id: String) -> void:
-	var file := FileAccess.open(PLAYER_DATA_PATH, FileAccess.READ)
-	if file == null:
-		return
-	var data = JSON.parse_string(file.get_as_text())
-	file.close()
-	if not data is Dictionary:
-		return
-	data[_last_pack_key()] = pack_id
-	GameState.write_text_atomic(PLAYER_DATA_PATH, JSON.stringify(data, "\t"))
+	GameState.update_current_data({_last_pack_key(): pack_id})
 
 
 # ─── Set navigation ──────────────────────────────────────────────────────────
