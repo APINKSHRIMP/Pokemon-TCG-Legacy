@@ -1053,14 +1053,7 @@ func _basic_matches_stage2(basic: card_object, stage2: card_object) -> bool:
 		return false
 	# The Stage 2 evolves from a Stage 1 name.
 	var basic_name = basic.metadata.get("name", "")
-	# Fix 1: Use cached set metadata instead of reading from disk every call
-	var set_prefix = stage2.uid.split("-")[0]
-	var set_cards = main.get_set_cards(set_prefix)
-	if set_cards.is_empty():
-		# Cache miss — force a load via get_card_metadata to populate the cache, then retry
-		main.get_card_metadata(stage2.uid)
-		set_cards = main.get_set_cards(set_prefix)
-	for card_data in set_cards:
+	for card_data in GameDataManager.set_cards(stage2.uid.split("-")[0]):
 		if card_data.get("name", "") == s2_evolves_from:
 			if card_data.get("evolvesFrom", "") == basic_name:
 				return true
@@ -1069,38 +1062,22 @@ func _basic_matches_stage2(basic: card_object, stage2: card_object) -> bool:
 	return basic_name in bases
 
 
-## Every Stage 1 name in the game -> the Basic names it evolves from, read once from all of
-## Card_Set_Data (through main's set cache, so each set is still parsed only once).
+## Every Stage 1 name in the game -> the Basic names it evolves from, built once from every set.
 var _stage1_bases: Dictionary = {}
 func _stage1_bases_all_sets() -> Dictionary:
 	if not _stage1_bases.is_empty():
 		return _stage1_bases
-	for f in DirAccess.get_files_at("res://Card_Set_Data/"):
-		if not f.ends_with(".json"):
+	for cd in GameDataManager.all_cards():
+		if not (cd is Dictionary) or not ("Stage 1" in cd.get("subtypes", [])):
 			continue
-		var prefix := f.get_basename()
-		var cards: Array = main.get_set_cards(prefix)
-		if cards.is_empty():
-			var file := FileAccess.open("res://Card_Set_Data/" + f, FileAccess.READ)
-			if file == null:
-				continue
-			var parsed = JSON.parse_string(file.get_as_text())
-			file.close()
-			if not (parsed is Array):
-				continue
-			main._set_metadata_cache[prefix] = parsed
-			cards = parsed
-		for cd in cards:
-			if not (cd is Dictionary) or not ("Stage 1" in cd.get("subtypes", [])):
-				continue
-			var nm := String(cd.get("name", ""))
-			var from := String(cd.get("evolvesFrom", ""))
-			if nm == "" or from == "":
-				continue
-			var list: Array = _stage1_bases.get(nm, [])
-			if not from in list:
-				list.append(from)
-			_stage1_bases[nm] = list
+		var nm := String(cd.get("name", ""))
+		var from := String(cd.get("evolvesFrom", ""))
+		if nm == "" or from == "":
+			continue
+		var list: Array = _stage1_bases.get(nm, [])
+		if not from in list:
+			list.append(from)
+		_stage1_bases[nm] = list
 	return _stage1_bases
 
 # base1-77 — Pokemon Trader: Trade 1 Pokemon from hand for 1 from deck
@@ -6276,8 +6253,7 @@ func gym2_effect_blaines_quiz_3(is_opponent: bool) -> void:
 func _quiz3_candidates(atk_name: String) -> Array:
 	var out: Array = []
 	for st in ["base1", "base2", "base3", "base5", "gym1", "gym2"]:
-		main.get_card_metadata(st + "-1")   # warms the per-set cache
-		for c in main._set_metadata_cache.get(st, []):
+		for c in GameDataManager.set_cards(st):
 			for a in c.get("attacks", []):
 				if a.get("name","") == atk_name and c.get("name","") not in out:
 					out.append(c.get("name",""))

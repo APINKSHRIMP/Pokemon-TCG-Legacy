@@ -1,0 +1,189 @@
+{
+	"set_list": [
+		{
+			"set_id": "base1",
+			"set_name": "Base",
+			"era": "base"
+		},
+		{
+			"set_id": "base2",
+			"set_name": "Jungle",
+			"era": "base"
+		},
+		{
+			"set_id": "base3",
+			"set_name": "Fossil",
+			"era": "base"
+		},
+		{
+			"set_id": "base5",
+			"set_name": "Rocket",
+			"era": "base"
+		},
+		{
+			"set_id": "basep",
+			"set_name": "Wizard Promos",
+			"era": "base"
+		},
+		{
+			"set_id": "gym1",
+			"set_name": "Gym Heroes",
+			"era": "base"
+		},
+		{
+			"set_id": "gym2",
+			"set_name": "Gym Challenge",
+			"era": "base"
+		},
+		{
+			"set_id": "neo1",
+			"set_name": "Neo Genesis",
+			"era": "neo"
+		},
+		{
+			"set_id": "neo2",
+			"set_name": "Neo Discovery",
+			"era": "neo"
+		},
+		{
+			"set_id": "neo3",
+			"set_name": "Neo Revelation",
+			"era": "neo"
+		},
+		{
+			"set_id": "neo4",
+			"set_name": "Neo Destiny",
+			"era": "neo"
+		},
+		{
+			"set_id": "si1",
+			"set_name": "Southern Islands",
+			"era": "neo"
+		},
+		{
+			"set_id": "ecard1",
+			"set_name": "Expedition",
+			"era": "ecard"
+		},
+		{
+			"set_id": "ecard2",
+			"set_name": "Aquapolis",
+			"era": "ecard"
+		},
+		{
+			"set_id": "ecard3",
+			"set_name": "Skyridge",
+			"era": "ecard"
+		},
+		{
+			"set_id": "ex1",
+			"set_name": "EX Ruby & Sapphire",
+			"era": "ex"
+		},
+		{
+			"set_id": "ex2",
+			"set_name": "EX Sandstorm",
+			"era": "ex"
+		},
+		{
+			"set_id": "ex3",
+			"set_name": "EX Dragon",
+			"era": "ex"
+		},
+		{
+			"set_id": "ex4",
+			"set_name": "EX Team Magma vs Team Aqua",
+			"era": "ex"
+		},
+		{
+			"set_id": "ex5",
+			"set_name": "EX Hidden Legends",
+			"era": "ex"
+		},
+		{
+			"set_id": "ex6",
+			"set_name": "EX Firered & Leafgreen",
+			"era": "ex"
+		},
+		{
+			"set_id": "ex7",
+			"set_name": "EX Team Rocket Returns",
+			"era": "ex"
+		},
+		{
+			"set_id": "ex8",
+			"set_name": "EX Deoxys",
+			"era": "ex"
+		},
+		{
+			"set_id": "ex9",
+			"set_name": "EX Emerald",
+			"era": "ex"
+		},
+		{
+			"set_id": "ex10",
+			"set_name": "EX Unseen Forces",
+			"era": "ex"
+		},
+		{
+			"set_id": "ex11",
+			"set_name": "EX Delta Species",
+			"era": "ex"
+		},
+		{
+			"set_id": "ex12",
+			"set_name": "EX Legend Maker",
+			"era": "ex"
+		},
+		{
+			"set_id": "ex13",
+			"set_name": "EX Holon Phantoms",
+			"era": "ex"
+		},
+		{
+			"set_id": "ex14",
+			"set_name": "EX Crystal Guardians",
+			"era": "ex"
+		},
+		{
+			"set_id": "ex15",
+			"set_name": "EX Dragon Frontiers",
+			"era": "ex"
+		},
+		{
+			"set_id": "ex16",
+			"set_name": "EX Power Keepers",
+			"era": "ex"
+		},
+		{
+			"set_id": "np",
+			"set_name": "EX Promos",
+			"era": "ex"
+		},
+		{
+			"set_id": "pop1",
+			"set_name": "Pop Series 1",
+			"era": "pop"
+		},
+		{
+			"set_id": "pop2",
+			"set_name": "Pop Series 2",
+			"era": "pop"
+		},
+		{
+			"set_id": "pop3",
+			"set_name": "Pop Series 3",
+			"era": "pop"
+		},
+		{
+			"set_id": "pop4",
+			"set_name": "Pop Series 4",
+			"era": "pop"
+		},
+		{
+			"set_id": "pop5",
+			"set_name": "Pop Series 5",
+			"era": "pop"
+		}
+	]
+}

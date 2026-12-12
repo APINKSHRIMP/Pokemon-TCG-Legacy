@@ -4,7 +4,6 @@ extends Control
 
 var PLAYER_DATA_PATH: String:
 	get: return GameState.PLAYER_CURRENT_DATA_PATH
-const SET_DICT_PATH        := "res://Player_Data/Player_Owned_Cards/Set_ID_Names_Dictionary.json"
 var OWNED_CARDS_FOLDER: String:
 	get: return GameState.OWNED_CARDS_FOLDER
 var PLAYER_DECKS_FOLDER: String:
@@ -148,7 +147,7 @@ var _draft_mode : bool = false
 const DRAFT_CONFIRM_TEXT := "Are you sure you're happy to battle with this deck?"
 
 # ─── Card metadata cache ────────────────────────────────────────────────────
-# Loaded from the set JSON files (e.g. res://Card_Set_Data/base1.json).
+# Built from GameDataManager's card data.
 var _card_metadata_cache : Dictionary = {}
 
 # Tracks how many copies of each "deck name group" are in the current deck.
@@ -816,17 +815,9 @@ func _refresh_deck_count_chip() -> void:
 
 # ─── Data loading ────────────────────────────────────────────────────────────
 
-## Reads set_dictionary.json into set_list.
+## The game's set list, in release order.
 func _load_set_dictionary() -> void:
-	var file := FileAccess.open(SET_DICT_PATH, FileAccess.READ)
-	if file == null:
-		push_error("DeckBuild: cannot open " + SET_DICT_PATH)
-		return
-	var data = JSON.parse_string(file.get_as_text())
-	file.close()
-
-	if data is Dictionary and data.has("set_list"):
-		set_list = data["set_list"]
+	set_list = GameDataManager.set_list()
 
 
 ## Reads player_data.json — returns the last_set_loaded value.
@@ -974,50 +965,37 @@ func _load_owned_cards_for_set(set_id: String) -> Array:
 
 # ─── Card metadata & name-based copy limits ─────────────────────────────────
 
-const CARD_IMAGES_FOLDER := "res://Card_Set_Data/"
-
-## Loads the set's JSON metadata file (e.g. res://Card_Set_Data/base1.json) and
-## caches every card's name/supertype/subtypes.
+## Caches every card's name/supertype/subtypes for one set.
 func _ensure_set_metadata_loaded(set_id: String) -> void:
 	# If we've already loaded this set, skip
 	if _card_metadata_cache.has(set_id + "-loaded"):
 		return
 
-	var path := CARD_IMAGES_FOLDER + set_id + ".json"
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		push_error("DeckBuild: cannot open card metadata " + path)
-		_card_metadata_cache[set_id + "-loaded"] = true
-		return
-	var data = JSON.parse_string(file.get_as_text())
-	file.close()
-
-	if data is Array:
-		for card in data:
-			var cid : String = card.get("id", "")
-			if cid != "":
-				# Matched on a lowercased SUBSTRING because the type strings carry an accent ("Poké-
-				# Body") and the older Base-through-Neo wording is "Pokémon Power", which belongs
-				# with Power not Body.
-				var has_power := false
-				var has_body  := false
-				for ability in card.get("abilities", []):
-					var atype := str(ability.get("type", "")).to_lower()
-					if "body" in atype:
-						has_body = true
-					elif "power" in atype:
-						has_power = true
-				_card_metadata_cache[cid] = {
-					"name": card.get("name", ""),
-					"supertype": card.get("supertype", ""),
-					"subtypes": card.get("subtypes", []),
-					"types": card.get("types", []),
-					"evolvesFrom": card.get("evolvesFrom", ""),
-					"rarity": card.get("rarity", ""),
-					"artist": card.get("artist", ""),
-					"has_power": has_power,
-					"has_body": has_body,
-				}
+	for card in GameDataManager.set_cards(set_id):
+		var cid : String = card.get("id", "")
+		if cid != "":
+			# Matched on a lowercased SUBSTRING because the type strings carry an accent ("Poké-
+			# Body") and the older Base-through-Neo wording is "Pokémon Power", which belongs
+			# with Power not Body.
+			var has_power := false
+			var has_body  := false
+			for ability in card.get("abilities", []):
+				var atype := str(ability.get("type", "")).to_lower()
+				if "body" in atype:
+					has_body = true
+				elif "power" in atype:
+					has_power = true
+			_card_metadata_cache[cid] = {
+				"name": card.get("name", ""),
+				"supertype": card.get("supertype", ""),
+				"subtypes": card.get("subtypes", []),
+				"types": card.get("types", []),
+				"evolvesFrom": card.get("evolvesFrom", ""),
+				"rarity": card.get("rarity", ""),
+				"artist": card.get("artist", ""),
+				"has_power": has_power,
+				"has_body": has_body,
+			}
 
 	_card_metadata_cache[set_id + "-loaded"] = true
 

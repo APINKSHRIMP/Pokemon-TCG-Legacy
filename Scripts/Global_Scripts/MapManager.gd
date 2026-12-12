@@ -144,11 +144,6 @@ var _gift_reveal_skip: bool = false              # set when the player clicks to
 var _gift_reveal_tweens: Array = []              # running reveal tweens (killed on skip)
 var _gift_reveal_finals: Array = []              # [{rect, texture, modulate}] final states to snap to
 
-# ── Card / set name lookup caches (populated lazily) ─────────────
-var _set_name_cache: Dictionary = {}
-# Stores full card dicts (name, rarity, supertype, types, etc.) keyed by uid
-var _card_data_cache: Dictionary = {}
-var _loaded_card_sets: Dictionary = {}
 
 # Every NPC/opponent's live position is captured when the map unloads (battle, sub-menu, door), keyed
 # by "<source_json_path>::<actor_name>". On the next spawn from that same day file we restore the
@@ -3359,9 +3354,7 @@ func card_friendly_name(card_uid: String) -> String:
 	var split := card_uid.split("-")
 	if split.size() != 2:
 		return card_uid
-	_ensure_card_set_loaded(split[0])
-	var data = _card_data_cache.get(card_uid, null)
-	var card_name: String = str(data.get("name", card_uid)) if data is Dictionary else card_uid
+	var card_name: String = str(GameDataManager.card(card_uid).get("name", card_uid))
 	var set_name := _get_set_name(split[0])
 	return (set_name + " " + card_name) if set_name != "" else card_name
 
@@ -4097,9 +4090,7 @@ func _format_sleeve_name(raw: String) -> String:
 
 # ============================================================
 # CARD NAME / IMAGE LOOKUP
-# Uses the same data sources as the deck builder:
-#   set names: res://Player_Data/Player_Owned_Cards/Set_ID_Names_Dictionary.json
-#   card data: res://Card_Set_Data/<set_id>.json
+# Card data and set names come from GameDataManager.
 # ============================================================
 
 func _get_card_image_path(card_uid: String) -> String:
@@ -4114,13 +4105,7 @@ func _get_card_display_name(card_uid: String) -> String:
 	if split.size() != 2:
 		return card_uid
 	var set_id: String = split[0]
-
-	_ensure_card_set_loaded(set_id)
-
-	var card_data = _card_data_cache.get(card_uid, null)
-	var card_name: String = card_uid
-	if card_data is Dictionary:
-		card_name = card_data.get("name", card_uid)
+	var card_name: String = str(GameDataManager.card(card_uid).get("name", card_uid))
 	var set_name: String = _get_set_name(set_id)
 
 	if set_name == "":
@@ -4133,39 +4118,7 @@ func _get_card_display_name(card_uid: String) -> String:
 	return set_name + " set " + card_name
 
 func _get_set_name(set_id: String) -> String:
-	if _set_name_cache.is_empty():
-		_load_set_dictionary()
-	return _set_name_cache.get(set_id, "")
-
-func _load_set_dictionary() -> void:
-	var path := "res://Player_Data/Player_Owned_Cards/Set_ID_Names_Dictionary.json"
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		push_error("MapManager: cannot open " + path)
-		return
-	var data = JSON.parse_string(file.get_as_text())
-	file.close()
-	if data is Dictionary and data.has("set_list"):
-		for entry in data["set_list"]:
-			_set_name_cache[entry.get("set_id", "")] = entry.get("set_name", "")
-
-func _ensure_card_set_loaded(set_id: String) -> void:
-	if _loaded_card_sets.has(set_id):
-		return
-	_loaded_card_sets[set_id] = true
-
-	var path := "res://Card_Set_Data/" + set_id + ".json"
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		push_error("MapManager: cannot open " + path)
-		return
-	var data = JSON.parse_string(file.get_as_text())
-	file.close()
-	if data is Array:
-		for card in data:
-			var cid: String = card.get("id", "")
-			if cid != "":
-				_card_data_cache[cid] = card
+	return GameDataManager.set_display_name(set_id) if GameDataManager.has_set(set_id) else ""
 
 func _ensure_back_textures_loaded() -> void:
 	if _cardback_texture == null:
@@ -4176,14 +4129,7 @@ func _ensure_back_textures_loaded() -> void:
 # Returns the full cached card data dict (name, rarity, supertype, types, etc.)
 # or an empty Dictionary if the card isn't found.
 func _get_card_data(card_uid: String) -> Dictionary:
-	var split = card_uid.split("-")
-	if split.size() != 2:
-		return {}
-	_ensure_card_set_loaded(split[0])
-	var data = _card_data_cache.get(card_uid, null)
-	if data is Dictionary:
-		return data
-	return {}
+	return GameDataManager.card(card_uid)
 
 # ============================================================
 # POST-BATTLE

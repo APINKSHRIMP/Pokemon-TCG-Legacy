@@ -18,7 +18,6 @@ extends Control
 ## closes an open list, else leaves.
 
 const THEME_DECKS_FOLDER := "res://NPC_and_Opponent_Data/Theme_Decks/"
-const SET_DICT_PATH := "res://Player_Data/Player_Owned_Cards/Set_ID_Names_Dictionary.json"
 const DEFAULT_MAP := "res://Scenes/Map_Scenes/TownHall_Upstairs.tscn"
 const DEFAULT_MUSIC := "normal_battle (PTCG Normal Duel)"
 const PRIZE_BACK := "res://Image_Assets/Sleeves/1_Default_English.webp"
@@ -114,15 +113,10 @@ func _ready() -> void:
 func _list_theme_decks() -> Array:
 	var rank := {}
 	var ids := {}
-	var f := FileAccess.open(SET_DICT_PATH, FileAccess.READ)
-	if f != null:
-		var data = JSON.parse_string(f.get_as_text())
-		f.close()
-		if data is Dictionary and data.has("set_list"):
-			var sl: Array = data["set_list"]
-			for i in range(sl.size()):
-				rank[str(sl[i]["set_name"])] = i
-				ids[str(sl[i]["set_name"])] = str(sl[i]["set_id"])
+	var sl: Array = GameDataManager.set_list()
+	for i in range(sl.size()):
+		rank[str(sl[i]["set_name"])] = i
+		ids[str(sl[i]["set_name"])] = str(sl[i]["set_id"])
 	var dir := DirAccess.open(THEME_DECKS_FOLDER)
 	if dir == null:
 		push_error("ThemeDeckBattle: cannot open " + THEME_DECKS_FOLDER)

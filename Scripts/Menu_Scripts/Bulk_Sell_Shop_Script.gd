@@ -22,7 +22,6 @@ extends Control
 # ─── Constants ───────────────────────────────────────────────────────────────
 
 const GYM_PLAZA := "res://Scenes/Map_Scenes/Gym_Plaza.tscn"
-const CARD_SET_FOLDER := "res://Card_Set_Data/"
 const CARD_IMAGE_FOLDER := "res://Image_Assets/Card_Image_Library/"
 
 ## Copies of any one card the player always keeps.
@@ -323,28 +322,18 @@ func _ensure_set_loaded(set_id: String) -> void:
 	if _meta_cache.has(set_id + "-loaded"):
 		return
 
-	var path := CARD_SET_FOLDER + set_id + ".json"
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		push_warning("BulkSell: cannot open card metadata " + path)
-		_meta_cache[set_id + "-loaded"] = true
-		return
-	var data = JSON.parse_string(file.get_as_text())
-	file.close()
-
-	if data is Array:
-		for card in data:
-			var cid : String = card.get("id", "")
-			if cid == "":
-				continue
-			_meta_cache[cid] = {
-				"name":        card.get("name", ""),
-				"supertype":   card.get("supertype", ""),
-				"subtypes":    card.get("subtypes", []),
-				"types":       card.get("types", []),
-				"evolvesFrom": card.get("evolvesFrom", ""),
-				"rarity":      card.get("rarity", ""),
-			}
+	for card in GameDataManager.set_cards(set_id):
+		var cid : String = card.get("id", "")
+		if cid == "":
+			continue
+		_meta_cache[cid] = {
+			"name":        card.get("name", ""),
+			"supertype":   card.get("supertype", ""),
+			"subtypes":    card.get("subtypes", []),
+			"types":       card.get("types", []),
+			"evolvesFrom": card.get("evolvesFrom", ""),
+			"rarity":      card.get("rarity", ""),
+		}
 
 	_meta_cache[set_id + "-loaded"] = true
 

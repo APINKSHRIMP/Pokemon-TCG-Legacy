@@ -631,23 +631,8 @@ func _format_pack_name(art: String) -> String:
 	return _set_display_name(set_id) + " Booster Pack"
 
 
-## set id -> printed set name, from the same dictionary the deck builder and the
-## card detail panel read.
-static var _set_name_cache: Dictionary = {}
-
 func _set_display_name(set_id: String) -> String:
-	if _set_name_cache.is_empty():
-		var path := "res://Player_Data/Player_Owned_Cards/Set_ID_Names_Dictionary.json"
-		if ResourceLoader.exists(path) or FileAccess.file_exists(path):
-			var f := FileAccess.open(path, FileAccess.READ)
-			if f != null:
-				var parsed = JSON.parse_string(f.get_as_text())
-				f.close()
-				if parsed is Dictionary:
-					for entry in parsed.get("set_list", []):
-						if entry is Dictionary and entry.has("set_id"):
-							_set_name_cache[str(entry["set_id"])] = str(entry.get("set_name", ""))
-	return _set_name_cache.get(set_id, set_id)
+	return GameDataManager.set_display_name(set_id)
 
 
 ## One reward, as data.
@@ -1315,21 +1300,9 @@ func _format_costume_name(raw: String) -> String:
 	return " ".join(out)
 
 
-# Looks up the card's name from its set JSON file.
+# The card's name, or its id if unknown.
 func _get_card_display_name(card_uid: String) -> String:
-	var split = card_uid.split("-")
-	if split.size() != 2:
-		return card_uid
-	var file = FileAccess.open("res://Card_Set_Data/" + split[0] + ".json", FileAccess.READ)
-	if file == null:
-		return card_uid
-	var data = JSON.parse_string(file.get_as_text())
-	file.close()
-	if data is Array:
-		for card in data:
-			if card.get("id", "") == card_uid:
-				return card.get("name", card_uid)
-	return card_uid
+	return str(GameDataManager.card(card_uid).get("name", card_uid))
 
 # ============================================================
 # SCENE TRANSITION — BO3 TRANSITION SCENE

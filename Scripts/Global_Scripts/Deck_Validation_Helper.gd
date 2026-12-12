@@ -36,9 +36,6 @@ const POKEMON_SUPERTYPE := "pokémon"
 const TRAINER_SUPERTYPE := "trainer"
 const ENERGY_SUPERTYPE  := "energy"
 
-# Cache of loaded set JSONs so repeated checks across many cards
-# only hit disk once per set during the same call.
-static var _set_cache: Dictionary = {}
 
 # ============================================================
 # PUBLIC ENTRY POINT
@@ -393,14 +390,12 @@ static func _expand_banlist_to_ids(banned_ids: Array, banned_names: Array) -> Ar
 	if banned_names.is_empty():
 		return out
 
-	# Walk every set JSON in res://Card_Set_Data/ once.
-	var set_paths := _list_card_set_paths()
+	# Walk every set once.
 	var remaining := banned_names.duplicate()
-	for set_path in set_paths:
+	for set_id in GameDataManager.set_ids():
 		if remaining.is_empty():
 			break
-		var cards := _load_card_set(set_path)
-		for c in cards:
+		for c in GameDataManager.set_cards(set_id):
 			if not (c is Dictionary):
 				continue
 			var cname := String(c.get("name", "")).to_lower()
@@ -415,20 +410,7 @@ static func _expand_banlist_to_ids(banned_ids: Array, banned_names: Array) -> Ar
 					break
 	return out
 
-static func _list_card_set_paths() -> Array:
-	var out: Array = []
-	var dir := DirAccess.open("res://Card_Set_Data")
-	if dir == null:
-		return out
-	dir.list_dir_begin()
-	var fname := dir.get_next()
-	while fname != "":
-		if not dir.current_is_dir() and fname.ends_with(".json") and fname != "pack_prices.json":
-			out.append("res://Card_Set_Data/" + fname)
-		fname = dir.get_next()
-	dir.list_dir_end()
-	out.sort()
-	return out
+
 
 # ============================================================
 # DECK & METADATA LOADERS
@@ -446,31 +428,10 @@ static func _load_deck_entries(deck_path: String) -> Array:
 	return []
 
 static func _lookup_metadata(card_id: String):
-	var parts := card_id.split("-")
-	if parts.size() != 2:
-		return null
-	var set_id := String(parts[0])
-	var cards := _load_card_set("res://Card_Set_Data/" + set_id + ".json")
-	for c in cards:
-		if c is Dictionary and String(c.get("id", "")).to_lower() == card_id.to_lower():
-			return c
-	return null
+	var c := GameDataManager.card(card_id)
+	return null if c.is_empty() else c
 
-static func _load_card_set(path: String) -> Array:
-	if _set_cache.has(path):
-		return _set_cache[path]
-	var f := FileAccess.open(path, FileAccess.READ)
-	if f == null:
-		_set_cache[path] = []
-		return []
-	var raw := f.get_as_text()
-	f.close()
-	var parsed = JSON.parse_string(raw)
-	if parsed is Array:
-		_set_cache[path] = parsed
-		return parsed
-	_set_cache[path] = []
-	return []
+
 
 # ============================================================
 # DISPLAY HELPERS

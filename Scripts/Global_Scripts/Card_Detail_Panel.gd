@@ -50,8 +50,6 @@ const SUBTYPE_ICON_DIR := "res://Image_Assets/Icons/Subtype_Icons/"
 const SET_ICON_DIR     := "res://Image_Assets/Icons/Set_Icons/"
 const RARITY_ICON_DIR  := "res://Image_Assets/Icons/Rarity_Icons/"
 const CARD_IMAGE_DIR   := "res://Image_Assets/Card_Image_Library/"
-const CARD_DATA_DIR    := "res://Card_Set_Data/"
-const SET_NAMES_PATH   := "res://Player_Data/Player_Owned_Cards/Set_ID_Names_Dictionary.json"
 
 
 const SCREEN_W : float = 1920.0
@@ -263,10 +261,7 @@ const FALLBACK_FONT_PATHS : Array = [
 # Static caches — shared by the deck builder and the match
 # ══════════════════════════════════════════════════════════════════════════
 
-static var _set_cache      : Dictionary = {}   # set_id -> Array of card dicts
-static var _card_cache     : Dictionary = {}   # card_uid -> card dict
 static var _tex_cache      : Dictionary = {}   # res path -> Texture2D (or null)
-static var _set_names      : Dictionary = {}   # set_id -> display name
 static var _base_font      : FontFile   = null
 static var _bold_base_font : FontFile   = null
 static var _font           : FontVariation = null
@@ -544,30 +539,7 @@ func close_and_free() -> void:
 
 ## Loads (and caches) one card's JSON.
 static func card_metadata(card_uid: String) -> Dictionary:
-	var uid := card_uid.strip_edges().to_lower()
-	if _card_cache.has(uid):
-		return _card_cache[uid]
-
-	var parts := uid.split("-")
-	if parts.size() < 2:
-		return {}
-	var set_id := parts[0]
-
-	if not _set_cache.has(set_id):
-		var loaded: Array = []
-		var path := CARD_DATA_DIR + set_id + ".json"
-		var file := FileAccess.open(path, FileAccess.READ)
-		if file != null:
-			var parsed = JSON.parse_string(file.get_as_text())
-			file.close()
-			if parsed is Array:
-				loaded = parsed
-		_set_cache[set_id] = loaded
-		for entry in loaded:
-			if entry is Dictionary:
-				_card_cache[String(entry.get("id", "")).to_lower()] = entry
-
-	return _card_cache.get(uid, {})
+	return GameDataManager.card(card_uid)
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -1094,17 +1066,7 @@ func _border_color(card: Dictionary) -> Color:
 
 
 static func set_display_name(set_id: String) -> String:
-	if _set_names.is_empty():
-		var file := FileAccess.open(SET_NAMES_PATH, FileAccess.READ)
-		if file != null:
-			var parsed = JSON.parse_string(file.get_as_text())
-			file.close()
-			if parsed is Dictionary:
-				for entry in parsed.get("set_list", []):
-					_set_names[String(entry.get("set_id", ""))] = String(entry.get("set_name", ""))
-		if _set_names.is_empty():
-			_set_names["__loaded__"] = ""    # don't retry a missing file every card
-	return _set_names.get(set_id, set_id)
+	return GameDataManager.set_display_name(set_id)
 
 
 func _card_image_path(uid: String) -> String:

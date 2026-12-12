@@ -89,17 +89,7 @@ func _build_chrome() -> void:
 
 func _load_holo_rares() -> void:
 	for set_id in CARD_SETS:
-		var path : String = "res://Card_Set_Data/" + set_id + ".json"
-		var file := FileAccess.open(path, FileAccess.READ)
-		if file == null:
-			push_warning("HoloRareShop: cannot open " + path)
-			continue
-		var data = JSON.parse_string(file.get_as_text())
-		file.close()
-		if not data is Array:
-			push_warning("HoloRareShop: unexpected format in " + path)
-			continue
-		for card in data:
+		for card in GameDataManager.set_cards(set_id):
 			if card.get("rarity", "") != "Rare Holo":
 				continue
 			if card.get("supertype", "") != "Pokemon" and card.get("supertype", "") != "Pokémon":

@@ -11,7 +11,6 @@ const OWNED_CARDS_SUFFIX := "_player_owned_cards.json"
 
 # ── Layout: THE BLUE CARD ─────────────────────────────────
 # The glass-panel dashboard is gone.
-const SET_DICT_PATH := "res://Player_Data/Player_Owned_Cards/Set_ID_Names_Dictionary.json"
 
 ## basep (Wizard Promos) and np (EX Promos) are gift-only, so they can never be
 ## completed by playing and must not sit at the top of the nearest-sets list.
@@ -683,17 +682,11 @@ func _nearest_sets(per_set: Dictionary) -> Array:
 	return candidates.slice(0, NEAREST_SETS)
 
 
-## set_id -> display name, from the dictionary the deck builder and shops share.
+## set_id -> display name.
 func _set_name_map() -> Dictionary:
 	var out := {}
-	var f := FileAccess.open(SET_DICT_PATH, FileAccess.READ)
-	if f == null:
-		return out
-	var parsed = JSON.parse_string(f.get_as_text())
-	f.close()
-	if parsed is Dictionary and parsed.has("set_list"):
-		for entry in parsed["set_list"]:
-			out[String(entry.get("set_id", ""))] = String(entry.get("set_name", ""))
+	for entry in GameDataManager.set_list():
+		out[entry["set_id"]] = entry["set_name"]
 	return out
 
 
@@ -730,8 +723,8 @@ func _fraction(owned: int, total: int) -> String:
 #   sets_completed  — a set counts as complete once at least one copy of EVERY card in it is
 #                     owned. The owned-cards files leave basic Energy out (base1 lists 96 of its
 #                     102 cards), so those unlimited cards can't block completion.
-# The folder also holds a Set_ID_Names_Dictionary and hand-made backups ("base1_player_owned_cards
-# ALL.json"); the OWNED_CARDS_SUFFIX test is what keeps those out of the counts.
+# The folder can also hold hand-made backups ("base1_player_owned_cards ALL.json"); the
+# OWNED_CARDS_SUFFIX test is what keeps those out of the counts.
 func _scan_card_collection() -> Dictionary:
 	var result := {
 		"total": 0,

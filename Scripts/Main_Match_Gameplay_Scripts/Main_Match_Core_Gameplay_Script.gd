@@ -32,11 +32,9 @@ func is_pokemon_selection_mode_active() -> bool:
 		or trainer_discard_selection_active)
 
 
-# Fix 1: Returns cached card array for a set prefix
+## All cards of one set (shared card database).
 func get_set_cards(set_prefix: String) -> Array:
-	if set_prefix in _set_metadata_cache:
-		return _set_metadata_cache[set_prefix]
-	return []
+	return GameDataManager.set_cards(set_prefix)
 
 func _should_bail() -> bool:
 	# trainer_undo_requested: the player took a Trainer back at its first picker - every effect
@@ -603,8 +601,6 @@ var _vfx_debugger: CanvasLayer = null   # DEL in a debug build: Attack_VFX_Debug
 # match".
 var tutorial: Node
 
-# Fix 1: Set metadata cache — keyed by set prefix string, value is parsed Array from JSON
-var _set_metadata_cache: Dictionary = {}
 
 # Fix 8: Texture cache — keyed by card UID string, value is Texture2D
 var _texture_cache: Dictionary = {}
@@ -6990,36 +6986,8 @@ func _on_forfeit_confirmed() -> void:
 	
 # Main function to get metadata of any card passed to it.
 func get_card_metadata(card_uid: String):
-	
-	# Check the UID to make sure it's valid and if not error out 
-	var split_uid = card_uid.split("-")
-	if split_uid.size() != 2:
-		return
-	
-	# Card details will be for example "Base1-1" "EX2-2"
-	var card_set = split_uid[0]
-	
-	# Fix 1: Use set metadata cache — only read from disk once per set
-	if card_set not in _set_metadata_cache:
-		var card_set_json_metadata_path = "res://Card_Set_Data/" + card_set + ".json"
-		var metadata_file = FileAccess.open(card_set_json_metadata_path, FileAccess.READ)
-		if metadata_file == null:
-			return null
-		var raw_json_card_set_text = metadata_file.get_as_text()
-		metadata_file.close()
-		var parsed_card_set_json = JSON.new()
-		if parsed_card_set_json.parse(raw_json_card_set_text) != OK:
-			return null
-		_set_metadata_cache[card_set] = parsed_card_set_json.data
-	
-	# Now loop through the cached card set data and find the specific card by UID
-	var card_set_data = _set_metadata_cache[card_set]
-	for this_card in card_set_data:
-		if String(this_card.get("id", "")).to_lower() == card_uid.to_lower():   # AUTOTEST find: ids like "ecard3-H20" never matched
-			return this_card
-	
-	# If the card could not be found in this set then return null
-	return null
+	var c := GameDataManager.card(card_uid)
+	return null if c.is_empty() else c
 
 # Main function to check if a card is a basic pokemon or not.
 func is_ex_pokemon(card: card_object) -> bool:

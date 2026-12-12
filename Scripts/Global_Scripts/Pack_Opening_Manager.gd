@@ -18,7 +18,6 @@ signal all_packs_opened
 const CARD_DISPLAY_SIZE  := Vector2(563, 788)
 const PACK_IMAGES_FOLDER := "res://Image_Assets/Packs/"
 const CARDBACK_PATH      := "res://Image_Assets/Sleeves/1_Default_English.webp"
-const CARD_SET_DATA_PATH := "res://Card_Set_Data/"
 
 # The pack sits exactly this many pixels proud of the revealed card on every side, so it fully
 # covers the cards underneath and slides away to reveal them rather than being drawn over.
@@ -661,17 +660,9 @@ func _open_fixed_pack(art_id: String) -> void:
 	_bonus_indices.clear()
 	_pack_cards = []
 	var by_set : Dictionary = {}
-	var set_cache : Dictionary = {}
 	for card_id in GameState.FIXED_PACKS[art_id]:
 		var set_id : String = String(card_id).split("-")[0]
-		if not set_cache.has(set_id):
-			var parsed = JSON.parse_string(FileAccess.get_file_as_string(CARD_SET_DATA_PATH + set_id + ".json"))
-			var index : Dictionary = {}
-			if parsed is Array:
-				for c in parsed:
-					index[c.get("id", "")] = c
-			set_cache[set_id] = index
-		var card : Dictionary = set_cache[set_id].get(card_id, {})
+		var card : Dictionary = GameDataManager.card(card_id)
 		if card.is_empty():
 			push_error("PackOpeningManager: fixed pack %s names unknown card %s" % [art_id, card_id])
 			continue
@@ -686,15 +677,9 @@ func _open_fixed_pack(art_id: String) -> void:
 
 func _generate_pack_cards(set_id: String) -> Array:
 	_bonus_indices.clear()
-	var json_path := CARD_SET_DATA_PATH + set_id + ".json"
-	var file := FileAccess.open(json_path, FileAccess.READ)
-	if file == null:
-		push_error("PackOpeningManager: cannot open card set: " + json_path)
-		return []
-	var all_cards = JSON.parse_string(file.get_as_text())
-	file.close()
-	if not all_cards is Array:
-		push_error("PackOpeningManager: unexpected card set format in " + json_path)
+	var all_cards := GameDataManager.set_cards(set_id)
+	if all_cards.is_empty():
+		push_error("PackOpeningManager: no cards for set " + set_id)
 		return []
 
 	var commons    : Array = []

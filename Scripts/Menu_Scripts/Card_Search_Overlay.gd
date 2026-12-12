@@ -250,16 +250,7 @@ const EffectPicker = preload("res://Scripts/Menu_Scripts/Card_Effect_Picker.gd")
 # skipped entirely — so a new save shows one short line and the rows below it close the gap,
 # exactly like a fully gated-off filter row.
 #
-# Order WITHIN a line comes from _set_list (release order), not from this table, so listing a set
-# in the wrong place here changes its line but never its position among its neighbours.
-const SET_ROW_GROUPS : Array = [
-	["base1", "base2", "base3", "base5", "basep", "gym1", "gym2"],
-	["neo1", "neo2", "neo3", "neo4", "si1"],
-	["ecard1", "ecard2", "ecard3"],
-	["ex1", "ex2", "ex3", "ex4", "ex5", "ex6", "ex7", "ex8", "ex9", "ex10",
-	 "ex11", "ex12", "ex13", "ex14", "ex15", "ex16", "np"],
-	["pop1", "pop2", "pop3", "pop4", "pop5"],
-]
+# One line per era (Set_List.json), sets in release order within it.
 
 ## The ordering itself lives in the deck builder's _sort_cards — this table only names the
 ## modes.
@@ -521,18 +512,17 @@ func _build_set_row(y: float) -> float:
 	# Bucket the unlocked sets into their generation lines.
 	var rows   : Array      = []
 	var placed : Dictionary = {}
-	for group in SET_ROW_GROUPS:
+	for era in GameDataManager.eras():
 		var line : Array = []
 		for entry in _set_list:
 			var sid : String = entry["set_id"]
-			if sid in _unlocked and sid in group:
+			if sid in _unlocked and GameDataManager.set_era(sid) == era:
 				line.append(entry)
 				placed[sid] = true
 		if not line.is_empty():
 			rows.append(line)
 
-	# A set that SET_ROW_GROUPS doesn't name (a new set added later) gets a trailing line of its
-	# own rather than quietly vanishing from the filter.
+	# A set with no era in Set_List.json gets a trailing line of its own rather than vanishing.
 	var orphans : Array = []
 	for entry2 in _set_list:
 		var sid2 : String = entry2["set_id"]
@@ -542,7 +532,7 @@ func _build_set_row(y: float) -> float:
 		var names : Array = []
 		for o in orphans:
 			names.append(o["set_id"])
-		push_warning("CardSearch: sets missing from SET_ROW_GROUPS: " + str(names))
+		push_warning("CardSearch: sets with no era in Set_List.json: " + str(names))
 		rows.append(orphans)
 
 	if rows.is_empty():

@@ -4,7 +4,6 @@ extends Control
 
 var PLAYER_DATA_PATH: String:
 	get: return GameState.PLAYER_CURRENT_DATA_PATH
-const SET_DICT_PATH        := "res://Player_Data/Player_Owned_Cards/Set_ID_Names_Dictionary.json"
 const PACK_PRICES_PATH     := "res://Card_Set_Data/pack_prices.json"
 const PACK_IMAGES_FOLDER   := "res://Image_Assets/Packs/"
 const CARD_MART_SCENE      := "res://Scenes/Map_Scenes/Card_Mart.tscn"
@@ -148,14 +147,7 @@ func _build_chrome() -> void:
 # ─── Data loading ────────────────────────────────────────────────────────────
 
 func _load_set_dictionary() -> void:
-	var file := FileAccess.open(SET_DICT_PATH, FileAccess.READ)
-	if file == null:
-		push_error("PackPurchase: cannot open " + SET_DICT_PATH)
-		return
-	var data = JSON.parse_string(file.get_as_text())
-	file.close()
-	if data is Dictionary and data.has("set_list"):
-		set_list = data["set_list"]
+	set_list = GameDataManager.set_list()
 
 
 func _load_pack_prices() -> void:

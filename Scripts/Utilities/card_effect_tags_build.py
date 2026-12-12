@@ -1202,7 +1202,7 @@ def iter_effects(card):
 def load_cards():
     cards = []
     for f in sorted(glob.glob(os.path.join(SET_DIR, "*.json"))):
-        if os.path.basename(f) == "pack_prices.json":
+        if os.path.basename(f) in ("pack_prices.json", "Set_List.json"):
             continue
         with open(f, encoding="utf-8") as fh:
             cards.extend(json.load(fh))

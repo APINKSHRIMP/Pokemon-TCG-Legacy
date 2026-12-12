@@ -1662,25 +1662,18 @@ func _problem(kind: String, detail: String, dedupe: String) -> void:
 # ───────────────────────────── decks ─────────────────────────────
 
 func _load_cards() -> void:
-	var d := DirAccess.open("res://Card_Set_Data/")
-	for f in d.get_files():
-		if not f.ends_with(".json") or f == "pack_prices.json":
+	for c in GameDataManager.all_cards():
+		if not (c is Dictionary) or not c.has("id"):
 			continue
-		var data = JSON.parse_string(FileAccess.get_file_as_string("res://Card_Set_Data/" + f))
-		if not (data is Array):
-			continue
-		for c in data:
-			if not (c is Dictionary) or not c.has("id"):
-				continue
-			cards[c["id"]] = c
-			var n: String = c.get("name", "")
-			if not by_name.has(n):
-				by_name[n] = []
-			by_name[n].append(c["id"])
-			if c.get("supertype", "") == "Energy" and "Basic" in c.get("subtypes", []):
-				var t := n.replace(" Energy", "")
-				if not basic_energy_for.has(t):
-					basic_energy_for[t] = c["id"]
+		cards[c["id"]] = c
+		var n: String = c.get("name", "")
+		if not by_name.has(n):
+			by_name[n] = []
+		by_name[n].append(c["id"])
+		if c.get("supertype", "") == "Energy" and "Basic" in c.get("subtypes", []):
+			var t := n.replace(" Energy", "")
+			if not basic_energy_for.has(t):
+				basic_energy_for[t] = c["id"]
 	# Darkness / Metal were only ever Special Energy in these sets — use those as the "basic" source.
 	for t in ["Darkness", "Metal"]:
 		if not basic_energy_for.has(t) and by_name.has(t + " Energy"):
