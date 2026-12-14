@@ -13,13 +13,14 @@ extends Node
 const LAYER         := 150
 const SCREEN_MARGIN := 50.0
 const CAPTION_FONT  := 44
+const CREDIT_FONT   := 26
 
 ## Something is being shown right now.
 var is_zoomed : bool = false
 
 var _host     : Control = null
 var _tag      : String = ""
-## tile -> {texture, max: Vector2, caption?: String, lift?: float, filter?: TextureFilter}.
+## tile -> {texture, max: Vector2, caption?: String, credit?: String, lift?: float, filter?: TextureFilter}.
 ## Not set for cards, which open the card detail panel instead.
 var _art      : Callable = Callable()
 var _held     : bool = false
@@ -27,6 +28,7 @@ var _tile     : Control = null
 var _overlay  : CanvasLayer = null
 var _image    : TextureRect = null
 var _caption  : Label = null
+var _credit   : Label = null
 var _card     : CardDetailPanel = null
 
 
@@ -77,6 +79,7 @@ func close() -> void:
 	_card = null
 	_image = null
 	_caption = null
+	_credit = null
 	_overlay = null
 
 
@@ -163,6 +166,8 @@ func _show_art(art: Dictionary) -> void:
 	_image.size = shown
 	_image.position = (UIKit.screen_size() - shown) / 2.0 - Vector2(0.0, float(art.get("lift", 0.0)))
 
+	_show_credit(String(art.get("credit", "")))
+
 	var caption := String(art.get("caption", ""))
 	if caption == "":
 		return
@@ -174,3 +179,18 @@ func _show_art(art: Dictionary) -> void:
 	UIKit.set_label(_caption, "title", caption, "chrome_fg", CAPTION_FONT)
 	_caption.size = Vector2(UIKit.screen_w(), 60.0)
 	_caption.position = Vector2(0.0, _image.position.y + shown.y + 20.0)
+
+
+## The artist's name, bottom left, for art that has to be credited. "" hides it.
+func _show_credit(artist: String) -> void:
+	if _credit == null:
+		_credit = Label.new()
+		_credit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_overlay.add_child(_credit)
+	_credit.visible = artist != ""
+	if artist == "":
+		return
+	UIKit.set_label(_credit, "name", "Credit: " + artist, "chrome_fg", CREDIT_FONT)
+	_credit.add_theme_color_override("font_color", Color.WHITE)
+	_credit.reset_size()
+	_credit.position = Vector2(SCREEN_MARGIN, UIKit.screen_h() - SCREEN_MARGIN - _credit.size.y)

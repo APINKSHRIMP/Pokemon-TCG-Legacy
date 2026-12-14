@@ -326,7 +326,7 @@ func _show(entry: Dictionary) -> void:
 		_p_sparkle = MedalSparkle.attach(_p_art, metal, PREVIEW_GLITTER, Vector2.ONE * _p_art.full_diameter * 0.4, 2.2)
 	var grade := ""
 	if tier < 0:
-		grade = "Not earned yet"
+		grade = "Locked - a cheat was used" if MedalData.is_frozen() else "Not earned yet"
 	elif MedalData.is_tiered(def):
 		grade = MedalData.grade_name(def, tier)
 	else:

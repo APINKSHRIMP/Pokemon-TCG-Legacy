@@ -43,6 +43,11 @@ static func has() -> bool:
 	return source != null
 
 
+static func clear() -> void:
+	source = null
+	focus = Vector2(0.5, 0.5)
+
+
 ## Reads the CURRENT frame of `viewport` back from the GPU.
 static func capture(viewport: Viewport, focus_px: Vector2) -> void:
 	var img: Image = viewport.get_texture().get_image()

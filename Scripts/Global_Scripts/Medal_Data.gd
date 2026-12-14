@@ -17,6 +17,7 @@ const JSON_PATH := "res://NPC_and_Opponent_Data/Medals.json"
 const ART_DIR := "res://Image_Assets/Medals/"
 const SEEN_KEY := "medals_seen"          # progress: medal id -> highest tier index already announced
 const DEBUG_ALL_KEY := "medals_debug_all"  # progress: true = CHT.All_Medals is on (every medal at its top grade)
+const FROZEN_KEY := "medals_frozen"      # progress: medal id -> tier held when the first cheat was used
 const OWNED_SUFFIX := "_player_owned_cards.json"
 const GRADE_NAMES := {
 	1: ["Earned"],
@@ -234,10 +235,36 @@ static func thresholds(def: Dictionary, ctx: Dictionary) -> Array:
 	return out
 
 
-## Highest tier index passed, or -1 when still locked.
+## True once a cheat has been used on this save: no medal can be earned any more.
+static func is_frozen() -> bool:
+	return GameState.progress.has(FROZEN_KEY)
+
+
+## Locks every medal at the grade it holds now. Called before a cheat is applied.
+static func freeze() -> void:
+	if is_frozen():
+		return
+	var ctx := make_context()
+	var held := {}
+	for def in all():
+		var tier := _reached_tier(def, ctx)
+		if tier >= 0:
+			held[String(def["id"])] = tier
+	GameState.progress[FROZEN_KEY] = held
+	GameState.save_progress()
+
+
+## Highest tier index held, or -1 when still locked.
 static func earned_tier(def: Dictionary, ctx: Dictionary) -> int:
 	if bool(GameState.progress.get(DEBUG_ALL_KEY, false)):
 		return tier_count(def) - 1   # CHT.All_Medals: every medal at its top grade
+	if is_frozen():
+		return int((GameState.progress[FROZEN_KEY] as Dictionary).get(String(def["id"]), -1))
+	return _reached_tier(def, ctx)
+
+
+## Highest tier index whose threshold the save has passed, cheats or not.
+static func _reached_tier(def: Dictionary, ctx: Dictionary) -> int:
 	var v := value_of(def, ctx)
 	var best := -1
 	var th := thresholds(def, ctx)
@@ -260,7 +287,7 @@ static func describe(def: Dictionary, tier: int, ctx: Dictionary) -> String:
 ## "37 / 100" style progress line toward the next tier, "" for a one-off or a finished ladder.
 static func progress_line(def: Dictionary, ctx: Dictionary) -> String:
 	var th := thresholds(def, ctx)
-	if th.size() <= 1:
+	if th.size() <= 1 or is_frozen():
 		return ""
 	var v := value_of(def, ctx)
 	var tier := earned_tier(def, ctx)

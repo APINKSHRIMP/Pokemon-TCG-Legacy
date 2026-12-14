@@ -685,6 +685,7 @@ func _spawn_drift_card() -> void:
 
 	var card := DriftCard.new()
 	card.texture = tex
+	card.material = CardFoil.material_for(tex)
 	card.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	card.stretch_mode = TextureRect.STRETCH_SCALE
 	# The project's default texture filter is NEAREST for the pixel-art overworld.

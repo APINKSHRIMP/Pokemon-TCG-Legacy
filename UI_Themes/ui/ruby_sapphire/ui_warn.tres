@@ -52,11 +52,11 @@ texture_margin_right = 13.0
 texture_margin_bottom = 13.0
 
 [resource]
-Button/colors/font_color = Color(0.13, 0.111288704, 0.060376577, 1)
-Button/colors/font_disabled_color = Color(0.13, 0.111288704, 0.060376577, 0.4)
-Button/colors/font_focus_color = Color(0.13, 0.111288704, 0.060376577, 1)
-Button/colors/font_hover_color = Color(0.13, 0.111288704, 0.060376577, 1)
-Button/colors/font_pressed_color = Color(0.13, 0.111288704, 0.060376577, 1)
+Button/colors/font_color = Color(0.13, 0.10533732, 0.045500003, 1)
+Button/colors/font_disabled_color = Color(0.13, 0.10533732, 0.045500003, 0.4)
+Button/colors/font_focus_color = Color(0.13, 0.10533732, 0.045500003, 1)
+Button/colors/font_hover_color = Color(0.13, 0.10533732, 0.045500003, 1)
+Button/colors/font_pressed_color = Color(0.13, 0.10533732, 0.045500003, 1)
 Button/styles/disabled = SubResource("StyleBoxTexture_n5bk4")
 Button/styles/focus = SubResource("StyleBoxEmpty_372i2")
 Button/styles/hover = SubResource("StyleBoxTexture_pu311")

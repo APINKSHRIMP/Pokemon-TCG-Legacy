@@ -1166,6 +1166,7 @@ func _update_energy_icons() -> void:
 		var tex = _load_card_texture_with_fallback(image_path)
 		if tex != null:
 			energy_icons[energy_type].texture = tex
+			energy_icons[energy_type].material = CardFoil.material_for(tex)
 
 
 ## Refreshes the count labels and glow animations on all 6 energy icons
@@ -1422,6 +1423,7 @@ func _on_change_energy_style_pressed() -> void:
 			var card_rect := TextureRect.new()
 			if tex:
 				card_rect.texture = tex
+				card_rect.material = CardFoil.material_for(tex)
 			card_rect.custom_minimum_size = picker_card_size
 			card_rect.size = picker_card_size
 			card_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -1556,7 +1558,7 @@ func _on_energy_picker_save(new_style: String) -> void:
 	# Snapshot so dirty-tracking knows the deck is clean after the swap
 	_snapshot_deck_state()
 
-	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gamemode_select)
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 
 	# Close picker and return to normal view.
 	_close_energy_picker()
@@ -1802,6 +1804,7 @@ func _make_viewer_card_rect(cid: String, card_texture: Texture2D) -> TextureRect
 	var card_rect := TextureRect.new()
 	if card_texture != null:
 		card_rect.texture = card_texture
+		card_rect.material = CardFoil.material_for(card_texture)
 	card_rect.custom_minimum_size       = CARD_SIZE
 	card_rect.size                      = CARD_SIZE
 	card_rect.expand_mode               = TextureRect.EXPAND_IGNORE_SIZE
@@ -2118,6 +2121,7 @@ func _add_card_to_grid(card_data: Dictionary) -> void:
 		var card_texture = _load_card_texture_small_first(image_path)
 		if card_texture != null:
 			tex_rect.texture = card_texture
+			tex_rect.material = CardFoil.material_for(card_texture)
 		else:
 			push_error("DeckBuild: missing card image " + image_path)
 		tex_rect.expand_mode  = TextureRect.EXPAND_IGNORE_SIZE
@@ -4126,7 +4130,7 @@ func walkthrough_highlight_view_deck(on: bool) -> void:
 ## Opens / closes the deck viewer exactly as View Deck / Close would, still behind the blocker.
 func walkthrough_open_viewer() -> void:
 	walkthrough_highlight_view_deck(false)
-	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gamemode_select)
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 	_on_view_deck_pressed()
 	_walk_blocker_to_top()
 	get_viewport().gui_release_focus()
@@ -4415,6 +4419,7 @@ func _walk_fly_entries(entries: Array) -> void:
 func _walk_fly_follow(cell: Control, cid: String, copies: int) -> void:
 	var fly := TextureRect.new()
 	fly.texture = _load_card_texture_small_first(_small_card_image_path(cid))
+	fly.material = CardFoil.material_for(fly.texture)
 	fly.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	fly.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	fly.mouse_filter = Control.MOUSE_FILTER_IGNORE

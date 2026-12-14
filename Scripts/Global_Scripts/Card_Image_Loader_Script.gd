@@ -97,6 +97,7 @@ func load_card_image(card_passed_uid: String, card_target_size, card_object_ref:
 		
 		# Set the texture
 		self.texture = card_texture
+		self.material = CardFoil.material_for(card_texture)
 		
 		# Set size
 		self.custom_minimum_size = Vector2(final_width, final_height)

@@ -446,6 +446,7 @@ func _start_pack_opening() -> void:
 	var first_tex : Texture2D  = _load_card_texture(first_cd.get("id", ""), actual_card_size)
 	var first_rect := TextureRect.new()
 	first_rect.texture             = first_tex
+	first_rect.material            = CardFoil.material_for(first_tex)
 	first_rect.expand_mode         = TextureRect.EXPAND_IGNORE_SIZE
 	first_rect.stretch_mode        = TextureRect.STRETCH_SCALE
 	first_rect.custom_minimum_size = actual_card_size
@@ -477,6 +478,7 @@ func _start_pack_opening() -> void:
 		var cd : Dictionary = _pack_cards[i]
 		var fr := TextureRect.new()
 		fr.texture             = _load_card_texture(cd.get("id", ""), actual_card_size)
+		fr.material            = CardFoil.material_for(fr.texture)
 		fr.expand_mode         = TextureRect.EXPAND_IGNORE_SIZE
 		fr.stretch_mode        = TextureRect.STRETCH_SCALE
 		fr.custom_minimum_size = actual_card_size
@@ -622,6 +624,7 @@ func _show_card_summary() -> void:
 		var tex : Texture2D  = _load_card_texture(cd.get("id", ""), summary_size)
 		var rect := TextureRect.new()
 		rect.texture             = tex
+		rect.material            = CardFoil.material_for(tex)
 		rect.expand_mode         = TextureRect.EXPAND_IGNORE_SIZE
 		rect.stretch_mode        = TextureRect.STRETCH_SCALE
 		rect.custom_minimum_size = summary_size

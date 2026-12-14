@@ -80,6 +80,32 @@ func _input(event: InputEvent) -> void:
 ## Bottom-left, in the free space beside "Return".
 const TEMP_MAP_BTN_RECT := Rect2(31.0, 1003.0, 200.0, 54.0)
 
+const CREDITS_SCENE := "res://Scenes/Main_Menu_Scenes/Credits_Scene.tscn"
+const CREDITS_BTN_GAP := 16.0
+
+## Beside [MAP], or in its place while the player has no map.
+func _add_credits_button() -> void:
+	var b := Button.new()
+	b.name = "credits_button"
+	b.text = "[CREDITS]"
+	UIKit.style_button(b, "secondary")
+	b.position = TEMP_MAP_BTN_RECT.position
+	if has_node("temp_map_button"):
+		b.position.x += TEMP_MAP_BTN_RECT.size.x + CREDITS_BTN_GAP
+	b.size = TEMP_MAP_BTN_RECT.size
+	b.pressed.connect(_on_credits_pressed)
+	add_child(b)
+
+
+func _on_credits_pressed() -> void:
+	if _quitting or quit_dialog != null:
+		return
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
+	if is_overlay and GameState.open_sub_menu(CREDITS_SCENE):
+		return
+	SceneCache.change_scene(CREDITS_SCENE)
+
+
 func _add_temp_map_button() -> void:
 	if not is_overlay or not close_overlay_callback.is_valid() \
 			or not GameState.has_item(MapManager.TRACKER_ITEM) or not ((self as Node) is Control):
@@ -172,6 +198,7 @@ func _ready() -> void:
 		MenuBackdrop.add_field(self as Node as Control)
 
 	_add_temp_map_button()
+	_add_credits_button()
 	_fit_tiles_to_screen()
 	# Deferred one frame so UIKit's screen size has caught up with the new window.
 	get_viewport().size_changed.connect(func() -> void:
@@ -371,6 +398,14 @@ func _wire_menu_navigation() -> void:
 		else:
 			a.focus_neighbor_right = a.get_path_to(b)
 			a.focus_neighbor_left = a.get_path_to(a)
+	var close_tile: Control = tile.call("close/map_mode_background")
+	var exit_tile: Control = tile.call("exit/exit_game_button")
+	var credits := get_node("credits_button") as Control
+	close_tile.focus_neighbor_bottom = close_tile.get_path_to(credits)
+	credits.focus_neighbor_top = credits.get_path_to(close_tile)
+	credits.focus_neighbor_right = credits.get_path_to(exit_tile)
+	credits.focus_neighbor_left = credits.get_path_to(credits)
+	credits.focus_neighbor_bottom = credits.get_path_to(credits)
 
 
 func _on_mode_hover(container: Control, hovered: bool) -> void:
@@ -394,7 +429,7 @@ func _on_mode_hover(container: Control, hovered: bool) -> void:
 
 func _on_mode_clicked(event: InputEvent, node_path: String) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		SoundManagerScript.play_sfx(SoundManagerScript.SFX_gamemode_select)
+		SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 		if node_path == "close/map_mode_background":
 			if is_overlay:
 				_close_overlay()
@@ -408,7 +443,7 @@ func _on_mode_clicked(event: InputEvent, node_path: String) -> void:
 
 func _on_exit_clicked(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		SoundManagerScript.play_sfx(SoundManagerScript.SFX_gamemode_select)
+		SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 		_show_quit_dialog()
 
 
@@ -480,7 +515,7 @@ func _quit_to_title() -> void:
 	if _quitting:
 		return
 	_quitting = true
-	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gamemode_select)
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 	audio_player.stop()
 	SoundManagerScript.stop_bgm()
 
@@ -504,6 +539,8 @@ func _quit_to_title() -> void:
 	GameState.clear_menu_return_state()
 	GameState.menu_overlay_host = null
 	MapManager.set_overworld_paused(false)
+	MenuBackdrop.clear()
+	MatchBackdrop.clear()
 	GameState.skip_title_intro = true
 	SceneCache.change_scene(TITLE_SCENE)
 

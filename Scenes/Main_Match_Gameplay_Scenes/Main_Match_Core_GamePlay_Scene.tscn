@@ -13,8 +13,6 @@
 shader = ExtResource("2_28abk")
 shader_parameter/scroll_speed = -0.009
 
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_1cpm0"]
-
 [node name="MAIN GAME CONTROL NODE" type="Control" unique_id=1860578186]
 layout_mode = 3
 anchors_preset = 15
@@ -381,7 +379,6 @@ theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 1
 theme_override_constants/shadow_outline_size = 3
 theme_override_font_sizes/font_size = 23
-theme_override_styles/normal = SubResource("StyleBoxLine_1cpm0")
 text = "Bench"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -399,7 +396,6 @@ theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 1
 theme_override_constants/shadow_outline_size = 3
 theme_override_font_sizes/font_size = 23
-theme_override_styles/normal = SubResource("StyleBoxLine_1cpm0")
 text = "Prize cards"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -422,7 +418,6 @@ theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 1
 theme_override_constants/shadow_outline_size = 3
 theme_override_font_sizes/font_size = 23
-theme_override_styles/normal = SubResource("StyleBoxLine_1cpm0")
 text = "Bench"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -440,7 +435,6 @@ theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 1
 theme_override_constants/shadow_outline_size = 3
 theme_override_font_sizes/font_size = 23
-theme_override_styles/normal = SubResource("StyleBoxLine_1cpm0")
 text = "Prize cards"
 horizontal_alignment = 1
 vertical_alignment = 1

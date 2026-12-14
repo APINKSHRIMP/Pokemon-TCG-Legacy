@@ -160,7 +160,7 @@ func _attach(host: Node) -> void:
 	InputDevice.device_changed.connect(_on_device_changed)
 	_root.modulate.a = 0.0
 	create_tween().tween_property(_root, "modulate:a", 1.0, FADE)
-	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gamemode_select)
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 
 
 func _build() -> void:
@@ -313,7 +313,7 @@ func close() -> void:
 	_closing = true
 	if _open == self:
 		_open = null
-	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gamemode_select)
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 	var tw := create_tween()
 	tw.tween_property(_root, "modulate:a", 0.0, FADE)
 	await tw.finished

@@ -58,7 +58,8 @@ func _art_of(tile: Control) -> TextureRect:
 
 
 func _zoom_art(tile: Control) -> Dictionary:
-	return {"texture": _art_of(tile).texture, "max": ZOOM_SIZE}
+	return {"texture": _art_of(tile).texture, "max": ZOOM_SIZE,
+		"credit": CreditsData.costume_artist(_name_of(tile))}
 
 
 func _show_picked(tile: Control) -> void:

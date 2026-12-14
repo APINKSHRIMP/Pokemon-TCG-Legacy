@@ -163,6 +163,7 @@ func _build_group(pair: String, centre_x: float) -> Control:
 	for i in ids.size():
 		var rect := TextureRect.new()
 		rect.texture = load(_card_path(ids[i]))
+		rect.material = CardFoil.material_for(rect.texture)
 		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		rect.stretch_mode = TextureRect.STRETCH_SCALE
 		rect.size = CARD_SIZE

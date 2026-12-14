@@ -126,6 +126,7 @@ static func show_popup(parent: Node,
 			card_texture = load(tex_path)
 		if card_texture != null:
 			card_rect.texture = card_texture
+			card_rect.material = CardFoil.material_for(card_texture)
 		card_rect.custom_minimum_size = card_size
 		card_rect.size = card_size
 		card_rect.expand_mode  = TextureRect.EXPAND_IGNORE_SIZE

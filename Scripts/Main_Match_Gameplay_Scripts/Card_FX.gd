@@ -424,6 +424,7 @@ func _entry(card: card_object) -> Dictionary:
 		return {}
 	var g := TextureRect.new()
 	g.texture = node.texture
+	g.material = node.material
 	g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	g.stretch_mode = node.stretch_mode
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -465,6 +466,7 @@ func _sync(e: Dictionary) -> void:
 		e["hidden_nodes"] = hidden
 	if g.texture != node.texture:
 		g.texture = node.texture
+		g.material = node.material
 	g.size = node.size * node.get_global_transform().get_scale()
 	g.pivot_offset = g.size / 2.0
 	# Set in the PARENT's space, not via global_position: Godot 4's Control global_position
@@ -619,6 +621,7 @@ func reveal_flip(img: TextureRect, face: Texture2D) -> void:
 	var t := GameState.match_time(REVEAL_FLIP_TIME)
 	if t <= 0.0:
 		img.texture = face
+		img.material = CardFoil.material_for(face)
 		img.set_meta("flip_x", 1.0)
 		return
 	var tw := img.create_tween()
@@ -627,10 +630,12 @@ func reveal_flip(img: TextureRect, face: Texture2D) -> void:
 			return
 		if v >= 0.5 and img.texture != face:
 			img.texture = face
+			img.material = CardFoil.material_for(face)
 		img.set_meta("flip_x", maxf(absf(cos(v * PI)), 0.02))
 		img.set_meta("flip_swell", 1.0 + REVEAL_FLIP_SWELL * sin(v * PI)), 0.0, 1.0, t).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_callback(func() -> void:
 		if is_instance_valid(img):
 			img.texture = face
+			img.material = CardFoil.material_for(face)
 			img.set_meta("flip_x", 1.0)
 			img.set_meta("flip_swell", 1.0))

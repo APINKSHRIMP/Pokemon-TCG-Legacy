@@ -5,6 +5,9 @@ extends RefCounted
 # (Player_Data/Starter_Decks), so it cannot drift.
 const _SHOP_STARTER_CARDS  := "base1-49, base1-49, base1-48, base1-48, base1-96, base1-95, base1-95, base1-93, base1-93, base1-91, base1-83, base1-83, base1-77, base1-65, base1-65, base1-63, base1-63, base1-59, base1-59, base1-58, base1-58, base1-69, base1-69, base1-54, base1-53, base1-53, base1-46, base1-46, base1-45, base1-45, base1-44, base1-44, base1-43, base1-43, base1-42, base1-36, base1-33, base1-34, base1-32, base1-30, base1-28, base1-28, base1-24, base1-19"
 
+# Codes that leave the save able to earn medals.
+const _MEDAL_SAFE := ["CHT.All_Medals", "CHT.Real_Medals"]
+
 const _CHEAT_LABELS := {
 	"CHT.All_Cards_1":      "All Base/Gym/Promo cards cheat activated",
 	"CHT.All_Cards_2":      "All Neo/e-Card cards cheat activated",
@@ -48,6 +51,8 @@ static func check_and_apply(player_name: String) -> String:
 		return ""
 	for code in _CHEAT_LABELS:
 		if String(code).to_lower() == typed:
+			if not code in _MEDAL_SAFE:
+				MedalData.freeze()
 			_apply(code)
 			return _CHEAT_LABELS[code]
 	return ""

@@ -742,14 +742,14 @@ func _open_menu_on(tile: String) -> Node:
 	_walk_pulse = tile_box.create_tween().set_loops()
 	_walk_pulse.tween_property(tile_box, "scale", Vector2.ONE * WALK_PULSE_SCALE, WALK_PULSE_TIME * 0.5).set_trans(Tween.TRANS_SINE)
 	_walk_pulse.tween_property(tile_box, "scale", Vector2.ONE, WALK_PULSE_TIME * 0.5).set_trans(Tween.TRANS_SINE)
-	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gamemode_select)
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 	return menu
 
 
 func _open_sub_menu(scene_path: String) -> Node:
 	if _walk_pulse != null and _walk_pulse.is_valid():
 		_walk_pulse.kill()
-	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gamemode_select)
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 	map.open_submenu_overlay(scene_path)
 	var layer: CanvasLayer = map._submenu_canvas_layer
 	if layer == null or layer.get_child_count() == 0:

@@ -277,6 +277,7 @@ func _show_card_reveal(card: Dictionary) -> void:
 
 	var reveal_rect := TextureRect.new()
 	reveal_rect.texture             = face_tex
+	reveal_rect.material            = CardFoil.material_for(face_tex)
 	reveal_rect.expand_mode         = TextureRect.EXPAND_IGNORE_SIZE
 	reveal_rect.stretch_mode        = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	reveal_rect.custom_minimum_size = REVEAL_SIZE

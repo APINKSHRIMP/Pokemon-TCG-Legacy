@@ -29,20 +29,20 @@ const BOAT_IMAGES := {
 ## Periods are seconds per bob; each boat picks its own inside the range.
 const STYLES := {
 	"boat": {     # the small jetty boats
-		"heave_px": 0.6875, "drift_px": 0.375, "tilt_deg": 0.4375, "grow": 0.0,
-		"period": Vector2(4.5, 6.5),
+		"heave_px": 0.859, "drift_px": 0.469, "tilt_deg": 0.547, "grow": 0.0,
+		"period": Vector2(3.6, 5.2),
 	},
 	"fishing": {
-		"heave_px": 2.8, "drift_px": 1.4, "tilt_deg": 0.35, "grow": 0.0,
-		"period": Vector2(5.5, 7.0),
+		"heave_px": 3.5, "drift_px": 1.75, "tilt_deg": 0.4375, "grow": 0.0,
+		"period": Vector2(4.4, 5.6),
 	},
 	"ship": {
-		"heave_px": 2.31, "drift_px": 1.26, "tilt_deg": 1.26, "grow": 0.0028,
-		"period": Vector2(6.43, 9.29),   # 30% slower
+		"heave_px": 2.8875, "drift_px": 1.575, "tilt_deg": 1.575, "grow": 0.0035,
+		"period": Vector2(5.14, 7.43),
 	},
 	"liner": {
-		"heave_px": 1.68, "drift_px": 0.224, "tilt_deg": 0.0, "grow": 0.0,
-		"period": Vector2(12.86, 15.71),   # 30% slower
+		"heave_px": 2.1, "drift_px": 0.28, "tilt_deg": 0.0, "grow": 0.0,
+		"period": Vector2(10.29, 12.57),
 	},
 }
 

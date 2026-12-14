@@ -69,7 +69,8 @@ func _zoom_art(tile: Control) -> Dictionary:
 	var texture := _full_size(_name_of(tile))
 	if texture == null:
 		texture = (tile.get_child(0) as TextureRect).texture
-	return {"texture": texture, "max": ZOOM_SIZE * UIKit.item_scale()}
+	return {"texture": texture, "max": ZOOM_SIZE * UIKit.item_scale(),
+		"credit": CreditsData.sleeve_artist(_name_of(tile))}
 
 
 func _show_picked(tile: Control) -> void:

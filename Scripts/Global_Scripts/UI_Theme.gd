@@ -74,7 +74,7 @@ const FONT_SYMBOL_FALLBACK := "C:/Windows/Fonts/seguisym.ttf"
 ## Outside THEMES so the key contract does not move.
 const SPLASH_MARK_OVERRIDES := {
 	"pokeball":      [Color("C62828"), Color("E53935"), Color("F2F2F2"), Color("FFFFFF")],
-	"ruby_sapphire": [Color("C62828"), Color("E53935"), Color("214D96"), Color("3A6CC0")],
+	"ruby_sapphire": [Color("D81F26"), Color("FF3B3B"), Color("1B52F5"), Color("2F78FF")],
 }
 
 const THEMES := {
@@ -450,18 +450,18 @@ const THEMES := {
 	"ruby_sapphire": {
 
 		# Chrome — the header and footer bars
-		"chrome_grad_a":      Color("173064"),
-		"chrome_grad_b":      Color("214D96"),
-		"chrome_grad_c":      Color("D32F2F"),
+		"chrome_grad_a":      Color("1B52F5"),
+		"chrome_grad_b":      Color("2F78FF"),
+		"chrome_grad_c":      Color("FF3B3B"),
 		"chrome_fg":          Color("FFFFFF"),
 		# Field — the play area / content background
-		"field":              Color("0E0E10"),
-		"field_glow_top":     Color(0.129, 0.302, 0.588, 0.140),
-		"field_glow_bottom":  Color(0.827, 0.184, 0.184, 0.090),
-		"field_glow_left":    Color("1A1313"),
-		"field_glow_right":   Color("10141C"),
+		"field":              Color("0A0C14"),
+		"field_glow_top":     Color(0.120, 0.360, 1.000, 0.170),
+		"field_glow_bottom":  Color(1.000, 0.160, 0.180, 0.110),
+		"field_glow_left":    Color("210E12"),
+		"field_glow_right":   Color("0C1428"),
 		"field_fg":           Color("F2F2F2"),
-		"field_mute":         Color("A6ABB6"),
+		"field_mute":         Color("9DA9C4"),
 
 		# Surfaces and lines
 		"panel":              Color(1.000, 1.000, 1.000, 0.065),
@@ -473,25 +473,25 @@ const THEMES := {
 		"chip_fg":            Color("E2E4EA"),
 
 		# Accents and semantics
-		"accent":             Color("7FA8E0"),
-		"accent_2":           Color("E53935"),
-		"good":               Color("67D79B"),
-		"danger":             Color("EF6065"),
-		"warn":               Color("EFC44F"),
+		"accent":             Color("5C9DFF"),
+		"accent_2":           Color("FF3636"),
+		"good":               Color("3ADB88"),
+		"danger":             Color("FF4A52"),
+		"warn":               Color("FFC22E"),
 
 		# Status conditions
-		"status_psn":         Color("C93A9B"),
-		"status_cnf":         Color("E07A2E"),
-		"status_par":         Color("D8A82A"),
-		"status_asl":         Color("6E7BC4"),
-		"status_brn":         Color("E2603A"),
+		"status_psn":         Color("D62BA3"),
+		"status_cnf":         Color("F0761A"),
+		"status_par":         Color("E8AE14"),
+		"status_asl":         Color("5A6EDB"),
+		"status_brn":         Color("F2521F"),
 
 		# Buttons
-		"btn_primary_top":    Color("3A6CC0"),
-		"btn_primary_bot":    Color("1F4A8C"),
+		"btn_primary_top":    Color("2F6BE8"),
+		"btn_primary_bot":    Color("1747B0"),
 		"btn_primary_fg":     Color("FFFFFF"),
 		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.200),
-		"btn_secondary_fg":   Color("CED4DE"),
+		"btn_secondary_fg":   Color("C8D3EA"),
 		"btn_edge":           Color(0.000, 0.000, 0.000, 0.300),
 
 		# Locked collection tiles
@@ -501,8 +501,8 @@ const THEMES := {
 }
 
 # sunset_dark is the look the game shipped in, under its old name spectrum_night.
-const DEFAULT_THEME := "charizard_x"
-const THEME_PICKER_HIDDEN := false
+const DEFAULT_THEME := "ruby_sapphire"
+const THEME_PICKER_HIDDEN := true
 
 # ─── Display names ───────────────────────────────────────────────────────────
 # DELIBERATELY EMPTY. theme_display_name() title-cases an id, so every current

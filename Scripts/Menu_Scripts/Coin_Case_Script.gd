@@ -7,7 +7,7 @@ const COIN_BACK_IMAGE := "Back Basic.webp"
 const UNPICKED        := Color(0.8, 0.8, 0.8)
 const ZOOM_SIZE       := Vector2(500.0, 500.0)
 ## How fast the picked coin turns (rad/s).
-const PICKED_SPIN     := 0.8
+const PICKED_SPIN     := 0.96
 
 var _owned   : Dictionary = {}
 var _sparkle : CoinSparkle = null
@@ -87,6 +87,7 @@ func _show_picked(tile: Control) -> void:
 	var spin := Spin3D.overlay_on(rect, rect.texture,
 			SceneCache.cached_texture(COIN_FOLDER + "/" + COIN_BACK_IMAGE, "coin"))
 	spin.spin_speed = PICKED_SPIN
+	spin.front_rest_only = true
 	var glow := _start_pulse()
 	glow.tween_property(rect, "modulate", Color.WHITE * 1.1, 0.2)
 	glow.tween_property(rect, "modulate", Color.WHITE, 0.2)

@@ -60,6 +60,7 @@ const SCENES_TO_PRELOAD: Array = [
 	"res://Scenes/Main_Menu_Scenes/Cosmetic_Shop.tscn",
 	"res://Scenes/Main_Menu_Scenes/Bag_Scene.tscn",
 	"res://Scenes/Main_Menu_Scenes/Medals_Scene.tscn",
+	"res://Scenes/Main_Menu_Scenes/Credits_Scene.tscn",
 	"res://Scenes/Main_Menu_Scenes/Theme_Deck_Battle.tscn",
 	# Battle scenes
 	"res://Scenes/Main_Match_Gameplay_Scenes/Main_Match_Core_GamePlay_Scene.tscn",

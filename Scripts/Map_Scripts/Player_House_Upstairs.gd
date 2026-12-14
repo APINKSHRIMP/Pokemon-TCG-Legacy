@@ -53,6 +53,11 @@ var _going_to_bed := false
 static var _wake_in_bed := false
 var _bedsheet: Sprite2D = null
 
+## No main menu from climbing into bed until control comes back in the morning.
+func _allow_menu_open(_is_enter: bool) -> bool:
+	return not _going_to_bed
+
+
 func get_scene_path() -> String:      return SCENE_PATH
 func get_bgm_path() -> String:        return SoundManagerScript.BGM_PLAYER_HOME_DAY
 func get_evening_bgm_path() -> String: return SoundManagerScript.BGM_PLAYER_HOME_NIGHT
@@ -63,6 +68,7 @@ func _scene_setup():
 	_make_bedsheet()
 	if _wake_in_bed:
 		_wake_in_bed = false
+		_going_to_bed = true   # before the deferred _wake_up, so nothing slips in first
 		if _bedsheet != null:
 			_bedsheet.visible = true
 		_wake_up.call_deferred()

@@ -510,6 +510,7 @@ func _build_card_fans() -> void:
 			var tex := _card_texture(cid)
 			if tex != null:
 				rect.texture = tex
+				rect.material = CardFoil.material_for(tex)
 			# Forced size: EXPAND_IGNORE_SIZE plus an explicit size and custom_minimum_size,
 			# so the card renders at exactly FAN_CARD_SIZE whatever the source dimensions are.
 			rect.expand_mode         = TextureRect.EXPAND_IGNORE_SIZE
@@ -730,6 +731,7 @@ func _fill_sell_grid(sorted_ids: Array) -> void:
 			var card_rect := TextureRect.new()
 			if tex != null:
 				card_rect.texture = tex
+				card_rect.material = CardFoil.material_for(tex)
 			card_rect.custom_minimum_size   = LIST_CARD_SIZE
 			card_rect.size                  = LIST_CARD_SIZE
 			card_rect.expand_mode           = TextureRect.EXPAND_IGNORE_SIZE

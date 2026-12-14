@@ -384,6 +384,7 @@ func show_card(card_uid: String) -> void:
 	if tex == null:
 		push_error("CardDetailPanel: missing large card image for " + uid)
 	_card_image.texture = tex
+	_card_image.material = CardFoil.material_for(tex)
 
 	for child in _box_root.get_children():
 		_box_root.remove_child(child)

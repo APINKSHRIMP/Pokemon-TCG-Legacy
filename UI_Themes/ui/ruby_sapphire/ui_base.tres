@@ -63,14 +63,14 @@ corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0qf84"]
-bg_color = Color(0.49803922, 0.65882355, 0.8784314, 1)
+bg_color = Color(0.36078432, 0.6156863, 1, 1)
 corner_radius_top_left = 5
 corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vahog"]
-bg_color = Color(0.49803922, 0.65882355, 0.8784314, 1)
+bg_color = Color(0.36078432, 0.6156863, 1, 1)
 corner_radius_top_left = 5
 corner_radius_top_right = 5
 corner_radius_bottom_right = 5
@@ -84,14 +84,14 @@ corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_57wpp"]
-bg_color = Color(0.49803922, 0.65882355, 0.8784314, 1)
+bg_color = Color(0.36078432, 0.6156863, 1, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ksvpd"]
-bg_color = Color(0.49803922, 0.65882355, 0.8784314, 1)
+bg_color = Color(0.36078432, 0.6156863, 1, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -116,7 +116,7 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.49803922, 0.65882355, 0.8784314, 1)
+border_color = Color(0.36078432, 0.6156863, 1, 1)
 corner_radius_top_left = 11
 corner_radius_top_right = 11
 corner_radius_bottom_right = 11
@@ -146,7 +146,7 @@ content_margin_top = 1.0
 content_margin_right = 1.0
 content_margin_bottom = 1.0
 script = ExtResource("8_8ebts")
-fill = Color(0.14941177, 0.14941177, 0.1564706, 1)
+fill = Color(0.13529412, 0.14235294, 0.17058824, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w8yio"]
 bg_color = Color(1, 1, 1, 0.16)
@@ -156,14 +156,14 @@ corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7q7ih"]
-bg_color = Color(0.49803922, 0.65882355, 0.8784314, 1)
+bg_color = Color(0.36078432, 0.6156863, 1, 1)
 corner_radius_top_left = 5
 corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mxywa"]
-bg_color = Color(0.49803922, 0.65882355, 0.8784314, 1)
+bg_color = Color(0.36078432, 0.6156863, 1, 1)
 corner_radius_top_left = 5
 corner_radius_top_right = 5
 corner_radius_bottom_right = 5
@@ -179,11 +179,11 @@ corner_radius_bottom_left = 5
 [resource]
 default_font = ExtResource("7_14vkn")
 default_font_size = 22
-Button/colors/font_color = Color(0.80784315, 0.83137256, 0.87058824, 1)
-Button/colors/font_disabled_color = Color(0.80784315, 0.83137256, 0.87058824, 0.4)
-Button/colors/font_focus_color = Color(0.80784315, 0.83137256, 0.87058824, 1)
-Button/colors/font_hover_color = Color(0.80784315, 0.83137256, 0.87058824, 1)
-Button/colors/font_pressed_color = Color(0.80784315, 0.83137256, 0.87058824, 1)
+Button/colors/font_color = Color(0.78431374, 0.827451, 0.91764706, 1)
+Button/colors/font_disabled_color = Color(0.78431374, 0.827451, 0.91764706, 0.4)
+Button/colors/font_focus_color = Color(0.78431374, 0.827451, 0.91764706, 1)
+Button/colors/font_hover_color = Color(0.78431374, 0.827451, 0.91764706, 1)
+Button/colors/font_pressed_color = Color(0.78431374, 0.827451, 0.91764706, 1)
 Button/font_sizes/font_size = 17
 Button/fonts/font = ExtResource("1_2qa52")
 Button/styles/disabled = SubResource("StyleBoxTexture_0inlf")
@@ -204,9 +204,9 @@ HSlider/styles/slider = SubResource("StyleBoxFlat_r0416")
 Label/colors/font_color = Color(0.9490196, 0.9490196, 0.9490196, 1)
 Label/font_sizes/font_size = 22
 Label/fonts/font = ExtResource("7_14vkn")
-LineEdit/colors/caret_color = Color(0.49803922, 0.65882355, 0.8784314, 1)
+LineEdit/colors/caret_color = Color(0.36078432, 0.6156863, 1, 1)
 LineEdit/colors/font_color = Color(0.9490196, 0.9490196, 0.9490196, 1)
-LineEdit/colors/font_placeholder_color = Color(0.6509804, 0.67058825, 0.7137255, 1)
+LineEdit/colors/font_placeholder_color = Color(0.6156863, 0.6627451, 0.76862746, 1)
 LineEdit/font_sizes/font_size = 22
 LineEdit/fonts/font = ExtResource("7_14vkn")
 LineEdit/styles/focus = SubResource("StyleBoxFlat_dv7uu")

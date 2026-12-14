@@ -36,6 +36,7 @@ const REVEAL_SPIN := 0.3           # rad/s a shop reveal settles to (flip_reveal
 var front: Texture2D:
 	set(v):
 		front = v
+		_foil = CardFoil.material_for(v)
 		_rim_tex = null
 		queue_redraw()
 ## null = the front mirrored (a cut-out seen from behind).
@@ -47,6 +48,8 @@ var edge := "average"
 var thickness := COIN_THICKNESS
 var axis_x := false
 var spin_speed := 0.0              # rad/s; 0 = only moves when `angle` is set/tweened
+## Dwell on the front only: the back half runs straight through at the edge-on speed.
+var front_rest_only := false
 var angle := 0.0:
 	set(v):
 		angle = v
@@ -59,6 +62,7 @@ var shadow_alpha := 0.0
 var shadow_scale := Vector2.ONE       # shadow size / host size
 var shadow_shift := Vector2.ZERO      # shadow centre - host centre, as a share of host size
 
+var _foil: ShaderMaterial              # a holo card's border sheen, front face only
 var _rim_tex: Texture2D
 var _rim_col := Color(0.5, 0.5, 0.5)
 
@@ -71,7 +75,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if spin_speed != 0.0 and is_visible_in_tree():
-		angle = fmod(angle + spin_speed * delta, TAU * 64.0)
+		var step := spin_speed * delta
+		if front_rest_only and cos(angle) < 0.0:
+			step *= 1.0 + SPIN_EASE
+		angle = fmod(angle + step, TAU * 64.0)
 
 
 ## Lays a Spin3D over `host` (filling it) and hides the host's own art.
@@ -164,9 +171,11 @@ func _draw() -> void:
 	if front == null:
 		return
 	_ensure_rim()
-	var shown := shown_angle(angle)
+	var shown := angle if front_rest_only and cos(angle) < 0.0 else shown_angle(angle)
 	var c := cos(shown)
 	var s := sin(shown)
+	if _foil != null:
+		material = _foil if c >= 0.0 else null
 	var shade := 0.55 + 0.45 * pow(absf(c), 0.6)
 	# The art fitted (aspect kept) into this control.
 	var ts := front.get_size()

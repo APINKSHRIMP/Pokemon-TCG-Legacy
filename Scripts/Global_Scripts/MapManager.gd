@@ -3688,6 +3688,7 @@ func _show_gift_display(text: String, image_paths: Array, kind: String) -> void:
 
 		var rect = TextureRect.new()
 		rect.texture             = e["texture"]
+		rect.material            = CardFoil.material_for(e["texture"])
 		rect.expand_mode         = TextureRect.EXPAND_IGNORE_SIZE
 		rect.stretch_mode        = stretch_mode_id
 		rect.custom_minimum_size = sz

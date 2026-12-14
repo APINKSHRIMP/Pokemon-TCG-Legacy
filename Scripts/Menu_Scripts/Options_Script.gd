@@ -505,7 +505,7 @@ func _input(event: InputEvent) -> void:
 func _open_controls() -> void:
 	if _controls_screen != null and is_instance_valid(_controls_screen):
 		return
-	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gamemode_select)
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 	for child in get_children():
 		if child is CanvasItem:
 			(child as CanvasItem).visible = false
@@ -534,7 +534,7 @@ func _on_option_pressed(section: String, option: String) -> void:
 	if option == pending[section]:
 		return
 	pending[section] = option
-	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gamemode_select)
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 	_refresh_section(section)
 	_refresh_save_button()
 
@@ -561,7 +561,7 @@ func _on_theme_part_pressed(section: String, option: String) -> void:
 	if composed == current:
 		return
 	pending["ui_theme"] = composed
-	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gamemode_select)
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 
 	# Live preview, same contract as the sliders: applied now, written on Save,
 	# undone by Cancel.

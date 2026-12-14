@@ -492,6 +492,7 @@ func _begin_drag() -> void:
 
 	_floater = TextureRect.new()
 	_floater.texture = main.get_card_texture(card)
+	_floater.material = CardFoil.material_for(_floater.texture)
 	_floater.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_floater.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_floater.mouse_filter = Control.MOUSE_FILTER_IGNORE

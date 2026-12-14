@@ -1140,6 +1140,7 @@ func _show_gift(tex: Texture2D, kind: String) -> void:
 	var cy := UIKit.screen_h() * 0.5
 	var rect := TextureRect.new()
 	rect.texture             = tex
+	rect.material            = CardFoil.material_for(tex)
 	rect.expand_mode         = TextureRect.EXPAND_IGNORE_SIZE
 	rect.stretch_mode        = TextureRect.STRETCH_SCALE
 	rect.pivot_offset        = sz / 2.0

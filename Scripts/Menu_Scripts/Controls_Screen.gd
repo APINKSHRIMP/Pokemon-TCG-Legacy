@@ -229,13 +229,13 @@ func _make_stepper(name_w: float, role: String, size_px: int, step: Callable) ->
 
 func _on_device_step(dir: int) -> void:
 	_device_i = wrapi(_device_i + dir, 0, DEVICES.size())
-	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gamemode_select)
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 	_refresh()
 
 
 func _on_context_step(dir: int) -> void:
 	_context_i = wrapi(_context_i + dir, 0, CONTEXTS.size())
-	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gamemode_select)
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
 	_refresh()
 
 

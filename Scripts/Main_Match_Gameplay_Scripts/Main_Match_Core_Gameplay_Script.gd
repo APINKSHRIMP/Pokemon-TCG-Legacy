@@ -1289,7 +1289,7 @@ const HAND_PRIZE_GAP := 20.0
 var PLAYER_HAND_W    := 984.0
 var PLAYER_HAND_X    := 468.0
 ## The opponent's fan is centred on its own box the same way.
-const OPP_HAND_BENCH_GAP := 20.0
+const OPP_HAND_BENCH_GAP := PILE_GAP
 var OPP_HAND_W       := 396.0
 ## A Stadium is shown in the slot of whoever played it.
 const STADIUM_SIZE   := Vector2(80.0, 110.0)
@@ -1304,9 +1304,7 @@ const OPP_HAND_CARD  := Vector2(65.0, 91.0)
 ## A hardcoded 20 is what made every previous size step run out of room at the
 ## bottom of the 92px bar.
 const OPP_HAND_Y     := PILE_EDGE_Y
-## The fan is left-anchored inside its box and the box starts at HAND_X, so the
-## first sleeve sits in the corner of the header and every card drawn after it is
-## added to the RIGHT of the last - nothing already on screen ever moves.
+## The box fills the gap between their discard pile and their bench, and the fan is centred in it.
 const OPP_HAND_X     := LEFT_RAIL_X + (RAIL_W - PILE_SIZE.x * 2.0 - PILE_GAP) * 0.5 + PILE_SIZE.x * 2.0 + PILE_GAP * 2.0
 
 
@@ -1628,8 +1626,8 @@ func _place_duel_row() -> void:
 	_set_rect($"ACTIVE_POKEMON/OPPONENT/opponent_active_pokemon_attached_cards",
 		Vector2(opp_attach_row_x, active_y + ATTACH_TOOL_DY), Vector2(43, 28))
 
-	# Board-labels caption under each stack.
-	var caption_y := active_y + ATTACH_TOOL_DY + ATTACH_CARD_SIZE.y + ATTACH_CAPTION_GAP
+	# Board-labels caption between each Active's Energy row and its Tools.
+	var caption_y := active_y + ATTACH_TOOL_DY - ATTACH_CAPTION_GAP - TUT_CAPTION_H
 	_add_attach_caption("Energy & Tools", you_active_x - ATTACH_SIDE_GAP - ATTACH_CAPTION_W, caption_y, false, "you_attach")
 	_add_attach_caption("Energy & Tools", opp_attach_row_x, caption_y, true, "opp_attach")
 
@@ -1677,7 +1675,7 @@ func _action_column_rect() -> Rect2:
 
 
 ##
-## Caption under an attachment stack, aligned to the Active's side.
+## Caption for an attachment stack, aligned to the Active's side.
 func _add_attach_caption(text: String, x: float, y: float, is_opponent: bool,
 		key: String) -> void:
 	var pos := Vector2(x, y)
@@ -1687,7 +1685,7 @@ func _add_attach_caption(text: String, x: float, y: float, is_opponent: bool,
 	var lbl := Label.new()
 	lbl.theme = null
 	UIKit.set_label(lbl, "small_label", text, "field_mute")
-	lbl.size = Vector2(ATTACH_CAPTION_W, 22.0)
+	lbl.size = Vector2(ATTACH_CAPTION_W, TUT_CAPTION_H)
 	lbl.position = pos
 	_board_captions[key] = lbl
 	lbl.horizontal_alignment = (HORIZONTAL_ALIGNMENT_LEFT if is_opponent
@@ -1701,9 +1699,8 @@ func _add_attach_caption(text: String, x: float, y: float, is_opponent: bool,
 # BOARD LABELS
 # ============================================================
 # While the Options "Board labels" row is on (GameState.board_labels_on()) the board names
-# its parts: "Attacks" over each Pokemon's action rows, "Opponent's hand" (their fan moves
-# right to make room), "Your hand", and the two bench captions, which draw OVER the bench
-# so an attached Energy sits beneath them.
+# its parts: "Attacks" over your action rows, "Opponent's hand", "Your hand", and the two
+# bench captions, which draw OVER the bench so an attached Energy sits beneath them.
 #
 # The captions are ALWAYS built and only shown or hidden, so changing the row from the
 # in-match pause menu applies the moment the options close (refresh_board_labels()).
@@ -1754,11 +1751,11 @@ func _build_hand_and_bench_labels() -> void:
 	# "Opponent's hand" above their fan, in line with the "Opponent" pile caption beside it.
 	_add_tutorial_caption("Opponent's hand",
 		Vector2(OPP_HAND_X, OPP_HAND_Y - RAIL_CAPTION_DY),
-		OPP_HAND_W, HORIZONTAL_ALIGNMENT_LEFT, "field_mute", true, "opp_hand")
+		OPP_HAND_W, HORIZONTAL_ALIGNMENT_CENTER, "field_mute", true, "opp_hand")
 
-	_add_tutorial_caption("Your hand",
-		Vector2(PLAYER_HAND_X, PLAYER_HAND_Y - TUT_CAPTION_H - TUT_HAND_LABEL_GAP),
-		PLAYER_HAND_W, HORIZONTAL_ALIGNMENT_LEFT, "field_mute", false, "your_hand")
+	var hand_cap := _hand_caption_rect()
+	_add_tutorial_caption("Your hand", hand_cap.position,
+		hand_cap.size.x, HORIZONTAL_ALIGNMENT_CENTER, "field_mute", false, "your_hand")
 
 	# The benches: over the middle slot, drawn above whatever is attached there.
 	var row_w := BENCH_CARD.x * 5.0 + float(BENCH_GAP) * 4.0
@@ -1904,7 +1901,18 @@ func _place_player_hand_box() -> void:
 	_set_rect(player_hand_container, Vector2(PLAYER_HAND_X, PLAYER_HAND_Y), Vector2(PLAYER_HAND_W, h))
 	var cap = _board_captions.get("your_hand")
 	if is_instance_valid(cap) and cap is Control:
-		(cap as Control).position.y = PLAYER_HAND_Y - TUT_CAPTION_H - TUT_HAND_LABEL_GAP
+		var r := _hand_caption_rect()
+		(cap as Control).position = r.position
+		(cap as Control).size = r.size
+
+
+## "Your hand" is centred over the fan; while bench power buttons fill that strip it sits just left of the bench.
+func _hand_caption_rect() -> Rect2:
+	var y := PLAYER_HAND_Y - TUT_CAPTION_H - TUT_HAND_LABEL_GAP
+	if not _bench_shows_power_button():
+		return Rect2(PLAYER_HAND_X, y, PLAYER_HAND_W, TUT_CAPTION_H)
+	var bench_x := (UIKit.screen_w() - (BENCH_CARD.x * 5.0 + float(BENCH_GAP) * 4.0)) * 0.5
+	return Rect2(PLAYER_HAND_X, y, bench_x - PLAYER_HAND_X, TUT_CAPTION_H)
 
 
 ## Hands, turn chip and stadium, on the two chrome bars.
@@ -1917,7 +1925,7 @@ func _place_bars() -> void:
 	if player_hand_container is HBoxContainer:
 		(player_hand_container as HBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
 	if opponent_hand_container is HBoxContainer:
-		(opponent_hand_container as HBoxContainer).alignment = BoxContainer.ALIGNMENT_BEGIN
+		(opponent_hand_container as HBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
 
 	# The stadium slots are placed by _place_turn_divider(), which owns the centre column.
 
@@ -2368,7 +2376,7 @@ func _make_action_holder(existing: Control, pos: Vector2, holder_size: Vector2) 
 ## footer onto the board and skinned as an action row - but a PILL with a filled "good" face and an uppercase
 ## label, so it never reads as a fifth attack.
 const END_TURN_SIZE := Vector2(320.0, 46.0)
-const END_TURN_PRIZE_GAP := 12.0   # End Turn bottom -> your prize row
+const END_TURN_PRIZE_GAP := 30.0   # End Turn bottom -> your prize row (the "Your prizes" caption sits in it)
 const ACTION_END_TURN_GAP := 12.0  # last action row -> End Turn
 const END_TURN_BORDER := 2
 const END_TURN_FILL := 0.16
@@ -2546,7 +2554,7 @@ func _set_rect(node: Control, pos: Vector2, node_size: Vector2) -> void:
 
 ## Rows are as wide as the info column so nearly every attack name fits on one
 ## line — the whole point of moving them off a crowded horizontal footer.
-const ACTION_ROW_H     := 44.0
+const ACTION_ROW_H     := 40.0
 ## Only applied when the column actually scrolls (room for the scrollbar).
 const ACTION_SCROLL_PAD := 10
 const ACTION_ROW_GAP   := 7
@@ -5283,6 +5291,7 @@ func animate_card_a_to_b(from_node: Control, to_node: Control, animation_speed: 
 	if reveal_back != null and card_fx != null and not GameState.is_motion_reduced():
 		reveal_face = card_image.texture
 		card_image.texture = reveal_back
+	card_image.material = CardFoil.material_for(card_image.texture)
 	add_child(card_image)
 	# Sinking it behind the whole board put it behind those Energy for a moment, then the redraw popped it in front -
 	# so for this flight the Active card is lifted over it instead of the card sinking.
@@ -5935,6 +5944,7 @@ func attack_hit_motion(attacker: card_object, defender: card_object, damage: int
 func _hit_ghost(node: TextureRect) -> TextureRect:
 	var g := TextureRect.new()
 	g.texture = node.texture
+	g.material = node.material
 	g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	g.stretch_mode = node.stretch_mode
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -6690,6 +6700,7 @@ func _fly_prize_card(target: Control, from: Control, tex: Texture2D, dur: float)
 	var from_rect: Rect2 = from.get_global_rect() if from != null and is_instance_valid(from) else to_rect
 	var fly := TextureRect.new()
 	fly.texture = tex
+	fly.material = CardFoil.material_for(tex)
 	fly.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	fly.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	fly.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -7814,9 +7825,19 @@ const COIN_CALL_FLY_TIME := 1.0
 ## How far a hovered coin swells, and how long one grow (or one shrink) takes.
 const COIN_CALL_PULSE_SCALE := 1.14
 const COIN_CALL_PULSE_TIME := 0.35
+const COIN_CALL_BLUR := preload("res://Scripts/Shaders/Coin_Call_Blur.gdshader")
+const COIN_CALL_Z := UIKit.Z_CHROME + 24   # over every board caption, under the message box
+## The picked coin's trip down to the flip spot, and how many half turns it makes on the way.
+const COIN_CALL_TRAVEL_TIME := 0.9
+const COIN_CALL_HALF_TURNS := 16
+## How long it rests on the flip spot before the flip starts.
+const COIN_CALL_REST := 0.5
+## The flipped coin's size on the board.
+const COIN_FLIP_SIZE := Vector2(129, 129)
 
-## Before the who-goes-first flip: the board is cleared and the player picks heads
-## (left) or tails (right).
+## Before the who-goes-first flip: the board blurs out behind two big coins and the player
+## picks heads (left) or tails (right). The other coin leaves the way it came in; the picked
+## one tumbles down to the flip spot, showing the called face, and flip_coin() takes over.
 func choose_heads_or_tails() -> bool:
 	# The bot can't hover or click a coin, so the autotester just calls at random.
 	if GameState.autotest != null:
@@ -7825,9 +7846,6 @@ func choose_heads_or_tails() -> bool:
 	# buttons are saved as "visible" below and restored on top of the board afterwards.
 	_snap_screen_swap()
 
-	set_card_showcase_visible(true)
-	# The showcase's click-blocking sheet would sit over the coins.
-	trainer_block_container.visible = false
 	var restore := {}
 	for node in [hint_label, header_label, main_buttons_container, action_button, cancel_button]:
 		restore[node] = node.visible
@@ -7837,19 +7855,37 @@ func choose_heads_or_tails() -> bool:
 	cancel_button.visible = false
 	header_label.visible = true
 	var old_header: String = header_label.text
+	var old_header_z: int = header_label.z_index
+	header_label.z_index = COIN_CALL_Z + 1
 	header_label.text = "Flipping a coin to decide who goes first. Choose Heads or Tails"
 
 	var overlay := Control.new()
 	overlay.name = "coin_call_overlay"
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	overlay.z_index = UIKit.Z_CHROME + 5
+	overlay.z_index = COIN_CALL_Z
 	add_child(overlay)
 	# GUI picking follows sibling order, not z_index: last child, so nothing
 	# (the opponent blocker included) sits on top of the coins.
 	move_child(overlay, -1)
 
+	var screen_copy := BackBufferCopy.new()
+	screen_copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	overlay.add_child(screen_copy)
+	var blur := ColorRect.new()
+	blur.set_anchors_preset(Control.PRESET_FULL_RECT)
+	blur.mouse_filter = Control.MOUSE_FILTER_STOP
+	var blur_mat := ShaderMaterial.new()
+	blur_mat.shader = COIN_CALL_BLUR
+	blur.material = blur_mat
+	overlay.add_child(blur)
+	var set_blur := func(v: float) -> void: blur_mat.set_shader_parameter("progress", v)
+	set_blur.call(0.0)
+	blur.create_tween().tween_method(set_blur, 0.0, 1.0, COIN_CALL_FLY_TIME)
+
 	var screen := get_viewport_rect().size
+	var coins := {}
+	var pulses := {}
 	for is_heads in [true, false]:
 		var coin := TextureRect.new()
 		coin.texture = tex_heads if is_heads else tex_tails
@@ -7858,6 +7894,7 @@ func choose_heads_or_tails() -> bool:
 		coin.custom_minimum_size = Vector2(COIN_CALL_SIZE, COIN_CALL_SIZE)
 		coin.size = Vector2(COIN_CALL_SIZE, COIN_CALL_SIZE)
 		coin.pivot_offset = coin.size / 2
+		coins[is_heads] = coin
 		var half_spread: float = (COIN_CALL_SIZE + COIN_CALL_GAP) * 0.5
 		var centre_x: float = screen.x * 0.5 + (-half_spread if is_heads else half_spread)
 		var rest := Vector2(centre_x, screen.y / 2) - coin.size / 2
@@ -7886,23 +7923,61 @@ func choose_heads_or_tails() -> bool:
 			if UIInput.is_click(event):
 				coin.accept_event()
 				coin_call_made.emit(is_heads))
-		# The keyboard / pad cursor (Board_Nav) calls with A on whichever coin it is on.
-		coin.set_meta("nav_activate", func(): coin_call_made.emit(is_heads))
+		pulses[is_heads] = pulse
+		# The keyboard / pad cursor (Board_Nav) calls with A on whichever coin it is on, once it has landed.
+		coin.set_meta("nav_activate", func():
+			if coin.mouse_filter == Control.MOUSE_FILTER_STOP:
+				coin_call_made.emit(is_heads))
 
 	var called_heads: bool = await coin_call_made
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_select_button)
-	overlay.queue_free()
-	remove_child(overlay)
 
 	header_label.text = old_header
+	header_label.z_index = old_header_z
 	for node in restore:
 		node.visible = restore[node]
-	set_card_showcase_visible(false)
+
+	for side in coins:
+		(coins[side] as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if pulses[side].tween:
+			pulses[side].tween.kill()
+	blur.create_tween().tween_method(set_blur, 1.0, 0.0, COIN_CALL_TRAVEL_TIME)
+
+	var left_out: TextureRect = coins[not called_heads]
+	var leave := left_out.create_tween().set_parallel()
+	leave.tween_property(left_out, "position:x", screen.x if called_heads else -left_out.size.x,
+		COIN_CALL_TRAVEL_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	leave.tween_property(left_out, "modulate:a", 0.0, COIN_CALL_TRAVEL_TIME * 0.4).set_delay(COIN_CALL_TRAVEL_TIME * 0.6)
+
+	# The hover swell becomes real size, so the trip down starts from exactly what is on screen.
+	var picked: TextureRect = coins[called_heads]
+	var shown_size: Vector2 = picked.size * picked.scale
+	picked.position += (picked.size - shown_size) * 0.5
+	picked.scale = Vector2.ONE
+	picked.custom_minimum_size = Vector2.ZERO
+	picked.size = shown_size
+	picked.modulate.a = 1.0
+	var spin := Spin3D.overlay_on(picked, tex_heads, tex_tails, "average", true)
+	spin.angle = 0.0 if called_heads else PI
+	var flip_spot: Vector2 = coin_container.position + coin_texture.position
+	var travel := picked.create_tween().set_parallel()
+	travel.tween_property(picked, "position", flip_spot, COIN_CALL_TRAVEL_TIME) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	travel.tween_property(picked, "size", COIN_FLIP_SIZE, COIN_CALL_TRAVEL_TIME) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	spin.turn_to(travel, COIN_CALL_HALF_TURNS, called_heads, COIN_CALL_TRAVEL_TIME)
+	await travel.finished
+	Spin3D.clear(picked)
+	await get_tree().create_timer(COIN_CALL_REST).timeout
+
+	remove_child(overlay)
+	overlay.queue_free()
 	return called_heads
 
 ## `counts_as_luck` false = the opening "who goes first" toss: it still counts for Gambler (every flip) but not
 ## for Lucky Heads / Unlucky Tails or the 25-heads / 25-tails medals.
-func flip_coin(silent: bool = false, flipper_is_opponent: bool = false, counts_as_luck: bool = true) -> bool:
+## `from_heads`: the face showing as the coin goes up.
+func flip_coin(silent: bool = false, flipper_is_opponent: bool = false, counts_as_luck: bool = true, from_heads: bool = true) -> bool:
 	irrevocable_steps += 1
 	trainer_undo_commit("coin")
 	GameState.bump_counter("coin_flips_total")   # MEDALS (every flip, heads or tails)
@@ -7916,16 +7991,16 @@ func flip_coin(silent: bool = false, flipper_is_opponent: bool = false, counts_a
 	# Resolve which heads face to use for this flip
 	var heads_tex = tex_opp_heads if (flipper_is_opponent and tex_opp_heads != null) else tex_heads
 
-	# Show the input-blocking overlay and set initial coin image to heads
+	# Show the input-blocking overlay and the face the coin goes up on
 	coin_container.visible = true
 	var coin = coin_texture
-	coin.texture = heads_tex
+	coin.texture = heads_tex if from_heads else tex_tails
 	coin.visible = true
 
 	# Force coin to a fixed display size regardless of source image dimensions
 	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	coin.custom_minimum_size = Vector2(129, 129)
-	coin.size = Vector2(129, 129)
+	coin.custom_minimum_size = COIN_FLIP_SIZE
+	coin.size = COIN_FLIP_SIZE
 
 	# Set pivot to center so the squish effect scales from the middle, not the top edge
 	coin.pivot_offset = coin.size / 2
@@ -7943,6 +8018,8 @@ func flip_coin(silent: bool = false, flipper_is_opponent: bool = false, counts_a
 	# The overlay goes once it lands; the rect shows the face.
 	coin.scale.y = 1.0
 	var spin := Spin3D.overlay_on(coin, heads_tex, tex_tails, "average", true)
+	if not from_heads:
+		spin.angle = PI
 	var flip_tween = create_tween()
 	spin.turn_to(flip_tween, flip_count, result, half_flip_time * 2.0 * flip_count)
 
@@ -12195,7 +12272,7 @@ func cancel_button_pressed_hide_selection_mode() -> void:
 		# side the player did not call.
 		if tutorial.forces_opponent_first():
 			coin_future.push_front(not called_heads)
-		var won_toss: bool = (await flip_coin(false, false, false)) == called_heads
+		var won_toss: bool = (await flip_coin(false, false, false, called_heads)) == called_heads
 		var who_starts: bool = won_toss
 		if not tutorial.forces_opponent_first() and not _should_bail():
 			if won_toss:

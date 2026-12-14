@@ -63,3 +63,8 @@ static func invalidate() -> void:
 ## The image FILE name for a card id.
 static func card_image_name(card_id: String) -> String:
 	return card_id.replace("?", "question")
+
+
+## The card id an image file belongs to: card_image_name() undone.
+static func card_id_from_image(path: String) -> String:
+	return path.get_file().get_basename().replace("question", "?")

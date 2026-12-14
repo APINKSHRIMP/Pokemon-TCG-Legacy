@@ -101,6 +101,7 @@ func _prep_slot(spec: Dictionary) -> void:
 				"CHT.All_Coins", "CHT.All_Costumes", "CHT.All_Sleeves", "CHT.All_Energy_Styles",
 				"CHT.Gimme_Cash"]:
 			CheatManager.apply_code(code)
+		GameState.progress.erase(MedalData.FROZEN_KEY)   # a test save still earns medals
 	_story_state(int(spec.get("date", 5)), str(spec.get("time", "Afternoon")))
 	for f in spec.get("flags", []):
 		GameState.set_flag(str(f))

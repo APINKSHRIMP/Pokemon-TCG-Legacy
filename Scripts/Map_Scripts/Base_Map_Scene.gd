@@ -197,6 +197,17 @@ func _apply_curtains(time: String) -> void:
 		if node.name.to_upper().begins_with("CURTAINS"):
 			(node as CanvasItem).visible = drawn
 
+## A map picture that takes the mouse eats any tap landing on it, so tap-to-move never sees it.
+## The UI layer keeps its own rules.
+func _let_taps_through(node: Node) -> void:
+	for child in node.get_children():
+		if child is CanvasLayer or child is BaseButton:
+			continue
+		if child is Control:
+			(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_let_taps_through(child)
+
+
 const WAKE_BGM_FADE_IN := 2.0
 
 func _ready():
@@ -234,6 +245,7 @@ func _ready():
 	else:
 		get_tree().root.set("modulate", Color(1, 1, 1, 0))
 
+	_let_taps_through(self)
 	_setup_doors()
 	_setup_time_of_day_grade()
 	_scene_setup()
