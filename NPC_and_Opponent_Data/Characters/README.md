@@ -319,8 +319,8 @@ sprite that does not exist or a coin somebody else already grants cannot be chos
   same coin.
 - **sleeve**, **costume**, **gift asset** — the same treatment.
 - **music** — the 29 real tracks in `Audio/BGM/`, with a PLAY button to audition.
-  Worth knowing: 93 of the 103 existing opponents say `REPLACEMUSIC`, which is not a
-  file and plays nothing.
+  Reserved themes: `Olly Battle`, `Ellie Battle`, `Alexander Battle`, `Giovanni Battle`,
+  `Gym Hero Battle` / `Gym Hero Battle 2` and `Eerie Battle` (Mewtwo).
 - **deck** — free text plus a dropdown of the decks that already exist, so an
   opponent can name a deck you have not built yet.
 

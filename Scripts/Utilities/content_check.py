@@ -46,7 +46,7 @@ OUT_DIR = os.path.join(ROOT, "audit_out")
 
 # The seven rated decks the user decided (2026-11-23) will NEVER get an opponent.
 NEVER_OPPONENT_DECKS = {"Conversion 2", "Conversion 3", "Dark Cuties", "Cuties Twoties",
-                        "Sleepy Time", "Beach Pals", "Gigashock"}
+                        "Beach Pals"}
 
 # Doors that point at a scene that doesn't exist ON PURPOSE (inert until a later area).
 INERT_DOOR_TARGETS = {("TrainStation", "Aurum_Town"), ("TrainStation", "Town_3"),

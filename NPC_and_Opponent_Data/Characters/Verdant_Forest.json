@@ -110,14 +110,595 @@
     },
     "Wishing Well Coin Thrower": {
       "at": [3278, 1050],
-      "days": "5-8",
-      "times": "M,A",
       "move": "idle_down",
       "requires": "not met: Wishing Well Coin Thrower",
       "says": {
         "meet": "I always come here to throw a coin in the well and make a wish but they never come true. Maybe if I give this to you instead it'll work better.",
         "repeat": "You could always try making a wish by throwing a coin in yourself."
-      }
+      },
+      "when": [
+        {
+          "days": "5-6,8",
+          "times": "M,A"
+        },
+        {
+          "days": "7",
+          "times": "M"
+        }
+      ]
+    },
+    "Forest Guide Wendy": {
+      "at": [1764, 1620],
+      "move": "idle_down_random",
+      "says": {
+        "meet": "Welcome to Verdant Forest! It's only just been reopened after the storm. Stick to the paths and follow the lamps if it gets dark. The Gym Plaza is at the far north end, that's where the Gym Hero Challenge is being held.",
+        "repeat": "Straight up the middle and over the two bridges will get you to the golden plaza. The scenic route is much nicer though!"
+      },
+      "when": [
+        {
+          "days": "5-12",
+          "times": "M,A"
+        }
+      ]
+    },
+    "Sweet Tooth Nina": {
+      "at": [1530, 1040],
+      "move": {
+        "pattern": "random_wander",
+        "radius": 35,
+        "speed": 30
+      },
+      "says": {
+        "meet": "Some Pokemon like sweet things just as much as I do. If you've got the right treat in your bag then one might even follow you home!",
+        "repeat": "I dropped half a scone earlier and something had eaten it before it even hit the floor."
+      },
+      "when": [
+        {
+          "days": "5-9/2",
+          "times": "M,A"
+        },
+        {
+          "days": "10-12/2",
+          "times": "A"
+        }
+      ]
+    },
+    "Gastly Hunter Pip": {
+      "at": [3340, 1600],
+      "move": "idle_up_random",
+      "says": {
+        "meet": "I wish I saw a Gastly. Everyone says they float about in here at night, but every time I turn round there's nothing there.",
+        "repeat": "Did you feel that? It went all cold just then. ...Don't look at me like that, I'm not scared, you are."
+      },
+      "when": [
+        {
+          "days": "5-12",
+          "times": "E,N"
+        }
+      ]
+    },
+    "Dragonair Dreamer Isla": {
+      "at": [-420, 1104],
+      "move": "idle_down",
+      "says": {
+        "meet": "My gran swears she saw a Dratini poke its head out of this lake one sunny afternoon. I've been sat waiting here ever since.",
+        "repeat": "The water's so still that you can see all the way to the bottom. No Dratini though. Plenty of Magikarp."
+      },
+      "when": [
+        {
+          "days": "5,7",
+          "times": "A"
+        },
+        {
+          "days": "9-12",
+          "times": "M,A"
+        }
+      ]
+    },
+    "Early Riser Barnaby": {
+      "at": [870, 600],
+      "move": {
+        "pattern": "route",
+        "speed": 25,
+        "mode": "pingpong",
+        "steps": [
+          {"to": [0, 70]},
+          {"wait": 5, "idle": "idle_right"},
+          {"to": [0, 0]},
+          {"wait": 5, "idle": "idle_up"}
+        ]
+      },
+      "says": {
+        "meet": "You've got to be up early for the Butterfree. Come the afternoon they've all gone and it's nothing but Beedrill. I know which of the two I'd rather meet.",
+        "repeat": "The early bird catches the Caterpie! Though I'd much rather they were left alone."
+      },
+      "when": [
+        {
+          "days": "6-12",
+          "times": "M"
+        }
+      ]
+    },
+    "Bug Net Boy Dylan": {
+      "at": [1100, 1180],
+      "move": {
+        "pattern": "random_wander",
+        "radius": 40,
+        "speed": 50
+      },
+      "says": {
+        "meet": "The trick with a bug net is to crouch down low first. If you go running at them then they scatter. Sneak, wait, wait a bit more... then SWOOSH!",
+        "repeat": "I got one earlier but it wriggled free. I think I needed something tasty in my bag to keep it interested."
+      },
+      "when": [
+        {
+          "days": "5-8/3",
+          "times": "A,E"
+        },
+        {
+          "days": "9-12",
+          "times": "M,A"
+        }
+      ]
+    },
+    "Tree Shaker Mabel": {
+      "at": [2540, 1130],
+      "move": "idle_up_random",
+      "says": {
+        "meet": "Some of the bugs dangle down out of the trees on a string! I said hello to one and it went right back up.",
+        "repeat": "I'm not allowed to poke the trees any more because something poked me back."
+      },
+      "when": [
+        {
+          "days": "6,8",
+          "times": "M,A"
+        },
+        {
+          "days": "9-11",
+          "times": "A"
+        }
+      ]
+    },
+    "Bait Expert Cormac": {
+      "at": [-620, 1104],
+      "move": "idle_down",
+      "fishing": true,
+      "says": {
+        "meet": "You can fish without any bait, but you'll just get whatever happens to be swimming by. The right bait gets you the right fish. They sell all sorts down at FISH.",
+        "repeat": "Give the cast button a good long hold if you want to pick out a bait before you throw your line in."
+      },
+      "when": [
+        {
+          "days": "6-9",
+          "times": "M,A"
+        },
+        {
+          "days": "11",
+          "times": "M,A"
+        },
+        {
+          "days": "12",
+          "times": "A,E"
+        }
+      ]
+    },
+    "Windmill Watcher Gwen": {
+      "at": [3500, 60],
+      "move": "idle_up",
+      "says": {
+        "meet": "Nobody ever goes in or out of that windmill, but it's always turning. Who's it all for? That's what I want to know.",
+        "repeat": "There are windmills all over the harbour as well. I heard there's something odd about one of them, but nobody will tell me which."
+      },
+      "when": [
+        {
+          "days": "5-9",
+          "times": "A,E"
+        },
+        {
+          "days": "10-12",
+          "times": "M,A,E"
+        }
+      ]
+    },
+    "Well Wisher Harriet": {
+      "at": [3330, 1080],
+      "move": "idle_left",
+      "says": {
+        "meet": "They say if you make a wish in this well it'll come true. I wished for a holographic Charizard and I got a splash of water in my eye.",
+        "repeat": "Maybe I shouldn't have said my wish out loud. Forget that I told you."
+      },
+      "when": [
+        {
+          "days": "9-12",
+          "times": "M,A,E"
+        }
+      ]
+    },
+    "Rocket Spotter Dennis": {
+      "at": [3625, 1015],
+      "move": "idle_cycle",
+      "says": {
+        "meet": "Have you seen those people dressed in black hanging about near the well? One of them tried to sell me a pack of cards and when I said no he laughed. It wasn't a nice laugh.",
+        "repeat": "They only seem to come on some days. I come on the other ones."
+      },
+      "when": [
+        {
+          "days": "6,8",
+          "times": "A,E"
+        },
+        {
+          "days": "10,12",
+          "times": "A,E"
+        }
+      ]
+    },
+    "Type Teacher Lionel": {
+      "at": [1600, 120],
+      "move": "idle_cycle",
+      "says": {
+        "meet": "Always check the bottom of the card. If a Pokemon is weak to your type then every hit does double the damage. I've seen it turn a losing match right around.",
+        "repeat": "Resistance works the other way. It takes 30 off, so a weak little attack might not do anything at all!"
+      },
+      "when": [
+        {
+          "days": "6-12/2",
+          "times": "M,A"
+        },
+        {
+          "days": "9,11",
+          "times": "E"
+        }
+      ]
+    },
+    "Deck Builder Priya": {
+      "at": [1990, -38],
+      "move": "idle_left",
+      "sitting": true,
+      "says": {
+        "meet": "I used to put every type of Pokemon that I liked into one deck and I could never get the right Energy. Now I stick to one or two types and I win so much more.",
+        "repeat": "If you ever get stuck, have a look at how other people build theirs. It's how I learned."
+      },
+      "when": [
+        {
+          "days": "7-9",
+          "times": "A"
+        },
+        {
+          "days": "10-12",
+          "times": "M,A,E"
+        }
+      ]
+    },
+    "Retreating Ralph": {
+      "at": [1770, 170],
+      "move": {
+        "pattern": "random_wander",
+        "radius": 35,
+        "speed": 35
+      },
+      "says": {
+        "meet": "Running away isn't cowardly! If your Active Pokemon is nearly done for, retreat it and the other player won't get their Prize card.",
+        "repeat": "It costs Energy to retreat, though, so don't spend it all in one go like I did."
+      },
+      "when": [
+        {
+          "days": "5-9",
+          "times": "M"
+        },
+        {
+          "days": "10-12",
+          "times": "A,E"
+        }
+      ]
+    },
+    "Islander Grandpa Wilf": {
+      "at": [1420, 10],
+      "move": "idle_down_random",
+      "says": {
+        "meet": "When I was a lad all the islands round here had their own Gym, and you didn't just battle for a badge. You'd have to ride a Pokemon or climb a mountain for it!",
+        "repeat": "We never had many trainers come down from Kanto back then. Now they send a whole cruise ship full."
+      },
+      "when": [
+        {
+          "days": "5-12",
+          "times": "M,A"
+        }
+      ]
+    },
+    "Kanto Homebody Fliss": {
+      "at": [2340, 1015],
+      "move": "idle_right_random",
+      "says": {
+        "meet": "This place reminds me of Viridian Forest back home, only about ten degrees warmer. And nobody's made me battle a Weedle yet.",
+        "repeat": "Kanto's north of here, and everything south of it is just sea and little islands. I got the window seat on the way over, so I saw the lot."
+      },
+      "when": [
+        {
+          "days": "6,7",
+          "times": "A,E"
+        },
+        {
+          "days": "9-12",
+          "times": "A"
+        }
+      ]
+    },
+    "Evolution Fan Theo": {
+      "at": [2600, 1450],
+      "move": "idle_cycle",
+      "says": {
+        "meet": "Some Pokemon need a special stone to evolve, and some just need to battle alongside you for a while. And some of them won't do it until they really, REALLY like you.",
+        "repeat": "My mate's one would only evolve at night. He was stood out here in his pyjamas."
+      },
+      "when": [
+        {
+          "days": "6-8",
+          "times": "M,A"
+        },
+        {
+          "days": "10,12",
+          "times": "A,E"
+        }
+      ]
+    },
+    "Shiny Seeker Juno": {
+      "at": [2460, 670],
+      "move": "idle_cycle",
+      "says": {
+        "meet": "I once saw a Ledyba in completely the wrong colours. I rubbed my eyes and it was gone. I've been looking for another for three years.",
+        "repeat": "If one ever turns up and it's a funny colour, whatever you do, do NOT scare it off."
+      },
+      "when": [
+        {
+          "days": "6-12/2",
+          "times": "A,E"
+        },
+        {
+          "days": "9,11",
+          "times": "N"
+        }
+      ]
+    },
+    "Path Sweeper Norman": {
+      "at": [2905, 616],
+      "move": {
+        "pattern": "route",
+        "speed": 25,
+        "mode": "pingpong",
+        "steps": [
+          {"wait": 3, "idle": "idle_down"},
+          {"to": [110, 0]},
+          {"wait": 3, "idle": "idle_down"}
+        ]
+      },
+      "says": {
+        "meet": "I do wish folk would stop dropping their pack wrappers in the forest. There's a bin by every other lamp post!",
+        "repeat": "I found an unopened one last week though, so I can't grumble too much."
+      },
+      "when": [
+        {
+          "days": "5-11/2",
+          "times": "M,A"
+        },
+        {
+          "days": "12",
+          "times": "M"
+        }
+      ]
+    },
+    "Lake Jogger Simone": {
+      "at": [-790, 1200],
+      "move": {
+        "pattern": "route",
+        "speed": 45,
+        "mode": "pingpong",
+        "steps": [
+          {"to": [0, 200]},
+          {"wait": 2, "idle": "idle_right"}
+        ]
+      },
+      "says": {
+        "meet": "I take the long way round the lake every day. You see so much more when you slow down and creep about a bit, the Pokemon don't bolt off the second they hear you.",
+        "repeat": "I've had a Sentret run over my shoes before now. Only because I stood still for long enough."
+      },
+      "when": [
+        {
+          "days": "6,8",
+          "times": "M"
+        },
+        {
+          "days": "9-12",
+          "times": "M,E"
+        }
+      ]
+    },
+    "Lost Tourist Giles": {
+      "at": [40, 1490],
+      "move": "idle_cycle",
+      "says": {
+        "meet": "I've walked past that same lake three times. Could you show me the way back to the ship? Actually, don't. My wife's on the ship.",
+        "repeat": "The SS Anne won't leave without me. ...She will, won't she?"
+      },
+      "when": [
+        {
+          "days": "5,7,9,11",
+          "times": "A,E"
+        },
+        {
+          "days": "10,12",
+          "times": "M"
+        }
+      ]
+    },
+    "Mushroom Picker Edith": {
+      "at": [3440, 1460],
+      "move": "idle_down_random",
+      "says": {
+        "meet": "These are lovely with a bit of butter. The trick is to check that it's a mushroom first. I've picked up two Paras this week and neither of them were happy about it.",
+        "repeat": "Don't eat the ones with eyes, dear."
+      },
+      "when": [
+        {
+          "days": "5-8",
+          "times": "M,A"
+        },
+        {
+          "days": "9,11",
+          "times": "M"
+        },
+        {
+          "days": "10,12",
+          "times": "E"
+        }
+      ]
+    },
+    "Night Light Nell": {
+      "at": [2560, 10],
+      "move": "idle_up",
+      "says": {
+        "meet": "Turn your back on the lamps for a minute and let your eyes settle. There! The Volbeat and Illumise are out. Aren't they beautiful?",
+        "repeat": "You only get them once the sun's gone down. I always tell people to come back in the evening, but hardly anybody ever does."
+      },
+      "when": [
+        {
+          "days": "5-12",
+          "times": "N"
+        }
+      ]
+    },
+    "Forest Photographer Kit": {
+      "at": [930, 360],
+      "move": "idle_left_random",
+      "says": {
+        "meet": "I'm trying to fill up a Field Guide of my own. The same spot looks totally different depending on the time of day, so I have to keep coming back.",
+        "repeat": "Mankey are the worst. They won't sit still, and one of them's had my spare lens."
+      },
+      "when": [
+        {
+          "days": "5-8",
+          "times": "A"
+        },
+        {
+          "days": "9-12",
+          "times": "A,E"
+        }
+      ]
+    },
+    "Quiet Meditator Sage Ren": {
+      "at": [290, 1150],
+      "move": "idle_down",
+      "says": {
+        "meet": "Sit. Listen. The Poliwag are talking to each other. Can you hear them? ...No, neither can I. But it is nice to sit.",
+        "repeat": "The forest was closed for days after the storm. It must have been so peaceful."
+      },
+      "when": [
+        {
+          "days": "5,7,9,11",
+          "times": "M"
+        },
+        {
+          "days": "6,8",
+          "times": "E"
+        }
+      ]
+    },
+    "Twin Seeker Bea": {
+      "at": [190, 340],
+      "move": {
+        "pattern": "random_wander",
+        "radius": 30,
+        "speed": 60
+      },
+      "says": {
+        "meet": "There's a whole bunch of kids all dressed up as Pikachu and they're hiding all over the forest! I've only found two of them.",
+        "repeat": "If you find them all then I think their mum will be REALLY happy with you."
+      },
+      "when": [
+        {
+          "days": "5-8",
+          "times": "M,A"
+        },
+        {
+          "days": "9-12",
+          "times": "M,A"
+        }
+      ]
+    },
+    "Card Trader Olwen": {
+      "at": [2530, 1570],
+      "move": "idle_down_random",
+      "says": {
+        "meet": "Never throw away your spare cards! There's somebody up at the Gym Plaza who buys up all the doubles you don't need. It soon adds up.",
+        "repeat": "I sold fourteen Rattata last week. FOURTEEN."
+      },
+      "when": [
+        {
+          "days": "9-12",
+          "times": "A,E"
+        }
+      ]
+    },
+    "Follower Fan Elsie": {
+      "at": [-70, 1124],
+      "move": "idle_left_random",
+      "says": {
+        "meet": "If a Pokemon likes you then give it lots of pets! Mine does a little hop when I do it.",
+        "repeat": "Mine's at home having a nap. It's got its own bed and everything!"
+      },
+      "when": [
+        {
+          "days": "6,8",
+          "times": "A,E"
+        },
+        {
+          "days": "9-12",
+          "times": "A"
+        }
+      ]
+    },
+    "Storm Survivor Percy": {
+      "at": [745, 1080],
+      "move": "idle_down_random",
+      "says": {
+        "meet": "You should have seen the size of the trees that came down in that storm. It took them days to clear it all. Good job nobody was hurt.",
+        "repeat": "My wife reckons it was a legendary bird passing over. I reckon it was just the weather."
+      },
+      "when": [
+        {
+          "days": "5-7",
+          "times": "M,A,E"
+        },
+        {
+          "days": "10-12",
+          "times": "M,A"
+        }
+      ]
+    },
+    "Late Night Hiker Boris": {
+      "at": [1080, 870],
+      "move": {
+        "pattern": "route",
+        "speed": 35,
+        "mode": "pingpong",
+        "steps": [
+          {"to": [0, 110]},
+          {"wait": 4, "idle": "idle_down"}
+        ]
+      },
+      "says": {
+        "meet": "You heading back to the harbour? Everything shuts at bedtime, so don't hang about or you'll find all the doors locked.",
+        "repeat": "The only people still out past bedtime are the ones you don't want to be talking to. Present company excluded."
+      },
+      "when": [
+        {
+          "days": "7-11/2",
+          "times": "N"
+        },
+        {
+          "days": "10,12",
+          "times": "N"
+        }
+      ]
     }
   },
   "opponents": {
@@ -152,7 +733,8 @@
           "days": "8,12",
           "times": "M,A,E"
         }
-      ]
+      ],
+      "sleeve": "Pokeball_1_3_Ultra"
     },
     "Card Expert Aurora": {
       "at": [2980, 1125],
@@ -166,15 +748,11 @@
       },
       "when": [
         {
-          "days": "10",
-          "times": "M,A,E"
-        },
-        {
-          "days": "8,12",
-          "times": "A,E,N"
+          "days": "12",
+          "times": "M,A,E,N"
         }
       ],
-      "sleeve": "Celestial_Espeon"
+      "sleeve": "Articuno_Zapdos_Moltres_ETB"
     },
     "Card Expert Nathan": {
       "at": [3417, 1381],
@@ -196,7 +774,8 @@
           "days": "7,11",
           "times": "A,E"
         }
-      ]
+      ],
+      "sleeve": "Charizard"
     },
     "Card Expert Ruby": {
       "at": [3018, 222],
@@ -210,18 +789,15 @@
       },
       "when": [
         {
-          "days": "9",
-          "times": "M"
+          "days": "11",
+          "times": "A,E"
         },
         {
-          "days": "10",
-          "times": "N"
-        },
-        {
-          "days": "8,12",
+          "days": "12",
           "times": "M,A"
         }
-      ]
+      ],
+      "sleeve": "Charizard_Crimson"
     },
     "Clown Glenn": {
       "at": [488, 479],
@@ -255,7 +831,8 @@
           "days": "10",
           "times": "M,A"
         }
-      ]
+      ],
+      "sleeve": "Substitute"
     },
     "Clown Hubert": {
       "at": [645, 523],
@@ -280,7 +857,8 @@
           "days": "10",
           "times": "M,A"
         }
-      ]
+      ],
+      "sleeve": "Wobuffet"
     },
     "Doctor Mortimor": {
       "at": [-8, 1658],
@@ -312,7 +890,8 @@
           "days": "9",
           "times": "E,N"
         }
-      ]
+      ],
+      "sleeve": "Muk"
     },
     "Ex Gym Leader Blaine": {
       "at": [455, 500],
@@ -356,7 +935,8 @@
           "No Removal Gym",
           "Chaos Gym"
         ]
-      }
+      },
+      "sleeve": "Arcanine"
     },
     "Ex Gym Leader Brock": {
       "at": [1839, 1661],
@@ -392,7 +972,8 @@
           "No Removal Gym",
           "Chaos Gym"
         ]
-      }
+      },
+      "sleeve": "Energy_Fighting"
     },
     "Ex Gym Leader Erika": {
       "at": [1560, 270],
@@ -428,7 +1009,8 @@
           "No Removal Gym",
           "Chaos Gym"
         ]
-      }
+      },
+      "sleeve": "Floral_Flurry"
     },
     "Ex Gym Leader Giovanni": {
       "at": [275, 1200],
@@ -464,7 +1046,8 @@
           "No Removal Gym",
           "Chaos Gym"
         ]
-      }
+      },
+      "sleeve": "Rocket_Giovanni"
     },
     "Ex Gym Leader Koga": {
       "at": [65, 1565],
@@ -500,7 +1083,8 @@
           "No Removal Gym",
           "Chaos Gym"
         ]
-      }
+      },
+      "sleeve": "Weezing"
     },
     "Ex Gym Leader Lt. Surge": {
       "at": [240, 480],
@@ -536,7 +1120,8 @@
           "No Removal Gym",
           "Chaos Gym"
         ]
-      }
+      },
+      "sleeve": "Lightning_ETB"
     },
     "Ex Gym Leader Misty": {
       "at": [3325, 325],
@@ -580,7 +1165,8 @@
           "No Removal Gym",
           "Chaos Gym"
         ]
-      }
+      },
+      "sleeve": "Starter_Blastoise"
     },
     "Ex Gym Leader Sabrina": {
       "at": [2060, 1180],
@@ -616,7 +1202,8 @@
           "No Removal Gym",
           "Chaos Gym"
         ]
-      }
+      },
+      "sleeve": "Mewtwo_ETB"
     },
     "Forest Ranger Tucker": {
       "at": [2666, 1377],
@@ -645,7 +1232,8 @@
           "days": "10",
           "times": "A,E"
         }
-      ]
+      ],
+      "sleeve": "Nidoking"
     },
     "Fossil Expert Jonathan": {
       "at": [2716, 1331],
@@ -663,14 +1251,15 @@
           "times": "A"
         },
         {
-          "days": "8,12",
+          "days": "12",
           "times": "M,A"
         },
         {
-          "days": "7-11/2",
+          "days": "9-11/2",
           "times": "E,N"
         }
-      ]
+      ],
+      "sleeve": "Ancient"
     },
     "Gambler Victor": {
       "at": [3498, -1],
@@ -691,7 +1280,8 @@
           "days": "8,12",
           "times": "A,E"
         }
-      ]
+      ],
+      "sleeve": "Gholdengo_3"
     },
     "Gentleman Benedict": {
       "at": [3711, 1101],
@@ -706,14 +1296,11 @@
       },
       "when": [
         {
-          "days": "9",
-          "times": "M"
-        },
-        {
-          "days": "8-12/2",
+          "days": "10-12/2",
           "times": "M,A"
         }
-      ]
+      ],
+      "sleeve": "Pokeball_1_4_Master"
     },
     "Ghost Whisperer Vera": {
       "at": [3390, 1501],
@@ -726,12 +1313,11 @@
         "first_win": "Someone is looking over your shoulder.",
         "rematch_win": "The spirits must be guiding you.",
         "loss": "I was getting help from the other side."
-      }
+      },
+      "sleeve": "Gengar_4"
     },
     "Hiker Walter": {
       "at": [1001, 84],
-      "days": "7-11/2",
-      "times": "A,E,N",
       "move": {
         "pattern": "random_wander",
         "radius": 65,
@@ -743,7 +1329,14 @@
         "first_win": "I should have taken my hiking backpack off, I couldn't concentrate.",
         "rematch_win": "I'm still too focused on the hike and not the game.",
         "loss": "If you hike everywhere like me you learn how to do a lot."
-      }
+      },
+      "when": [
+        {
+          "days": "8,11",
+          "times": "A,E,N"
+        }
+      ],
+      "sleeve": "Machamp"
     },
     "Lady Fiona": {
       "at": [1565, 103],
@@ -765,12 +1358,11 @@
           "days": "8,12",
           "times": "A,E"
         }
-      ]
+      ],
+      "sleeve": "Muk"
     },
     "Light Engineer Chase": {
       "at": [2966, 347],
-      "days": "7-11/2",
-      "times": "E,N",
       "move": "idle_left",
       "says": {
         "meet": "My boss called me out to fix these lights but I arrived and they're all working? What a waste of my time but at least I'm being paid so fancy a match?",
@@ -778,7 +1370,14 @@
         "first_win": "Being paid to be beaten, well I'm not complaining.",
         "rematch_win": "I'd rather be working...",
         "loss": "Well I'm glad I didn't have to do any work now!"
-      }
+      },
+      "when": [
+        {
+          "days": "10,12",
+          "times": "E,N"
+        }
+      ],
+      "sleeve": "Magnezone"
     },
     "Mad Scientist Leonard": {
       "at": [3660, 1100],
@@ -807,7 +1406,8 @@
           "days": "9-10",
           "times": "N"
         }
-      ]
+      ],
+      "sleeve": "Psyduck_3"
     },
     "Nature Lover Erin": {
       "at": [1780, -61],
@@ -836,7 +1436,8 @@
           "days": "8,12",
           "times": "M,A"
         }
-      ]
+      ],
+      "sleeve": "Starter_Venusaur"
     },
     "Ninjaboy Sasuke": {
       "at": [2682, 8],
@@ -869,8 +1470,7 @@
           "times": "A,E"
         }
       ],
-      "sleeve": "Pokeball_Black",
-      "sleeve_reward": "Pokeball_Black"
+      "sleeve": "Pokeball_Black"
     },
     "Old Traveller Cliff": {
       "at": [125, 1619],
@@ -885,14 +1485,15 @@
       },
       "when": [
         {
-          "days": "6",
+          "days": "7",
           "times": "M,A"
         },
         {
-          "days": "7-11/2",
+          "days": "9-11/2",
           "times": "M"
         }
-      ]
+      ],
+      "sleeve": "Tyranitar_2"
     },
     "Old Traveller Harold": {
       "at": [141, 1619],
@@ -907,14 +1508,15 @@
       },
       "when": [
         {
-          "days": "6",
+          "days": "7",
           "times": "M,A"
         },
         {
-          "days": "7-11/2",
+          "days": "9-11/2",
           "times": "M"
         }
-      ]
+      ],
+      "sleeve": "Tyranitar_2"
     },
     "Parasol Lady Sylvie": {
       "at": [3196, 1062],
@@ -928,14 +1530,15 @@
       },
       "when": [
         {
-          "days": "8,12",
-          "times": "A"
+          "days": "9-11",
+          "times": "M,A"
         },
         {
-          "days": "7,10-11",
-          "times": "M,A"
+          "days": "12",
+          "times": "A"
         }
-      ]
+      ],
+      "sleeve": "Starter_Blastoise"
     },
     "Pikachu Fan Cami": {
       "at": [3600, 50],
@@ -1001,7 +1604,8 @@
         {
           "type": "raw_damage_only"
         }
-      ]
+      ],
+      "sleeve": "Pikachus"
     },
     "Pikachu Fan Juniper": {
       "at": [-501, 1666],
@@ -1064,7 +1668,8 @@
           "amount": 50,
           "type": "max_hp_modifier"
         }
-      ]
+      ],
+      "sleeve": "Pikachus"
     },
     "Pikachu Fan Leaf": {
       "at": [-248, 655],
@@ -1135,7 +1740,8 @@
           "pokemon_type": "Lightning",
           "type": "type_damage_bonus"
         }
-      ]
+      ],
+      "sleeve": "Pikachus"
     },
     "Pikachu Fan Marina": {
       "at": [2764, 1331],
@@ -1197,7 +1803,8 @@
         {
           "type": "energy_attach_full_heal"
         }
-      ]
+      ],
+      "sleeve": "Pikachus"
     },
     "Pikachu Fan Raye": {
       "at": [2025, 1025],
@@ -1264,7 +1871,8 @@
           "count": 2,
           "type": "extra_energy_per_turn"
         }
-      ]
+      ],
+      "sleeve": "Pikachus"
     },
     "Pikachu Fan Skye": {
       "at": [900, 1470],
@@ -1331,7 +1939,8 @@
           "result": "heads",
           "type": "coin_flip_override"
         }
-      ]
+      ],
+      "sleeve": "Pikachus"
     },
     "Pikachu Mum": {
       "at": [1509, 928],
@@ -1414,7 +2023,8 @@
             ]
           }
         }
-      ]
+      ],
+      "sleeve": "Pikachu"
     },
     "Police Constable Floyd": {
       "at": [1000, 1050],
@@ -1435,14 +2045,11 @@
       },
       "when": [
         {
-          "days": "6",
-          "times": "N"
-        },
-        {
           "days": "8-12/2",
           "times": "E,N"
         }
-      ]
+      ],
+      "sleeve": "Dragonite_2"
     },
     "Police Sergeant Douglas": {
       "at": [1108, 1673],
@@ -1463,19 +2070,14 @@
       },
       "when": [
         {
-          "days": "6",
-          "times": "N"
-        },
-        {
           "days": "8-12/2",
           "times": "E,N"
         }
-      ]
+      ],
+      "sleeve": "Lucario"
     },
     "Psychic Eli": {
       "at": [294, 1190],
-      "days": "6-12/2",
-      "times": "N",
       "move": "idle_down",
       "says": {
         "meet": "I can teach you to unleash your hidden potential. You have to be ready to empty your mind, focus and concentrate.",
@@ -1483,7 +2085,14 @@
         "first_win": "You have the power. Focus. Direct. Start small and train hard.",
         "rematch_win": "You have great potential. I think you have what it takes.",
         "loss": "I was wrong. You lack the discipline it takes."
-      }
+      },
+      "when": [
+        {
+          "days": "8,12",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Mewtwo_Silhouette"
     },
     "Psychic Nova": {
       "at": [270, 1190],
@@ -1501,10 +2110,15 @@
           "times": "E,N"
         },
         {
-          "days": "10",
-          "times": "N"
+          "days": "9",
+          "times": "A"
+        },
+        {
+          "days": "12",
+          "times": "E"
         }
-      ]
+      ],
+      "sleeve": "Mew_ETB"
     },
     "Rocket Boss Giovanni": {
       "at": [1783, 523],
@@ -1517,7 +2131,8 @@
         "first_win": "Interesting. You've got a great technique.",
         "rematch_win": "You could teach me a thing or two about this.",
         "loss": "Hmm. I won't let you beat me."
-      }
+      },
+      "sleeve": "Rocket_Giovanni"
     },
     "Rocket Exec Archer": {
       "at": [3277, 1051],
@@ -1539,8 +2154,7 @@
           "times": "A,E,N"
         }
       ],
-      "sleeve": "Rocket",
-      "sleeve_reward": "Rocket"
+      "sleeve": "Rocket_Boss"
     },
     "Rocket Exec Ariana": {
       "at": [1760, 524],
@@ -1553,7 +2167,8 @@
         "first_win": "Here's a free one on me. Don't expect any more though.",
         "rematch_win": "Don't ask for anything from us.",
         "loss": "You need to try harder."
-      }
+      },
+      "sleeve": "Rocket_Boss"
     },
     "Rocket Exec Petrel": {
       "at": [3300, 1113],
@@ -1575,8 +2190,7 @@
           "times": "A,E,N"
         }
       ],
-      "sleeve": "Rocket",
-      "sleeve_reward": "Rocket"
+      "sleeve": "Rocket_Boss"
     },
     "Rocket Exec Proton": {
       "at": [3254, 1113],
@@ -1598,8 +2212,7 @@
           "times": "A,E,N"
         }
       ],
-      "sleeve": "Rocket",
-      "sleeve_reward": "Rocket"
+      "sleeve": "Rocket_Boss"
     },
     "Rocket Grunt Margot": {
       "at": [1607, 36],
@@ -1624,7 +2237,8 @@
           "days": "7-11/2",
           "times": "N"
         }
-      ]
+      ],
+      "sleeve": "Rocket"
     },
     "Shady Character Bernard": {
       "at": [265, 1180],
@@ -1646,7 +2260,7 @@
           "times": "E,N"
         }
       ],
-      "sleeve": "Charizard_Crimson"
+      "sleeve": "Charizard_Black"
     },
     "Shady Character Owen": {
       "at": [295, 1180],
@@ -1667,7 +2281,8 @@
           "days": "9-10",
           "times": "E,N"
         }
-      ]
+      ],
+      "sleeve": "Raichu"
     },
     "Veteran Sylvester": {
       "at": [1992, 103],
@@ -1681,7 +2296,8 @@
         "first_win": "You already appear well travelled. Maybe you could join us on our next adventure.",
         "rematch_win": "A great match as always.",
         "loss": "Don't let this get you down."
-      }
+      },
+      "sleeve": "Gyarados"
     },
     "Young Sage Kai": {
       "at": [3709, 1102],
@@ -1707,7 +2323,8 @@
           "days": "7,11",
           "times": "M,A"
         }
-      ]
+      ],
+      "sleeve": "Electrode"
     },
     "Youngster Cooper": {
       "at": [1010, 1482],
@@ -1734,7 +2351,7 @@
           "times": "M"
         }
       ],
-      "sleeve": "Pokeball_3"
+      "sleeve": "Raichu_2"
     },
     "Youngster Milo": {
       "at": [-348, 974],
@@ -1766,6 +2383,383 @@
         }
       ],
       "sleeve": "Spinarak"
+    },
+    "Dragon Tamer Tristan": {
+      "at": [-480, 1120],
+      "move": "idle_down",
+      "says": {
+        "meet": "They say that on a quiet afternoon you can see a Dragonair break the surface of this lake. I bought these strange dark cards from a man in a black uniform and now I've got my very own.",
+        "repeat": "No sign of that Dragonair yet. Shall we pass the time?",
+        "first_win": "You've tamed the dragon tamer...",
+        "rematch_win": "I have so much left to learn about dragons. And tortoises.",
+        "loss": "Dragons bow to nobody!"
+      },
+      "sleeve": "Dragonite_4",
+      "when": [
+        {
+          "days": "6",
+          "times": "A,E"
+        },
+        {
+          "days": "8",
+          "times": "E,N"
+        },
+        {
+          "days": "10",
+          "times": "A,E"
+        },
+        {
+          "days": "12",
+          "times": "E"
+        }
+      ]
+    },
+    "Chef Antoine": {
+      "at": [3290, 1176],
+      "move": "idle_cycle",
+      "says": {
+        "meet": "Non, non, NON! They asked me for a picnic with a 'light char'. There is no light char! It is either raw or it is perfect! Like my deck!",
+        "repeat": "The grill is hot again. You want your usual, oui? One defeat, well done?",
+        "first_win": "Sacre bleu... I have overcooked it.",
+        "rematch_win": "I am sending this deck back to the kitchen.",
+        "loss": "Magnifique! You have been flambéed!"
+      },
+      "sleeve": "Energy_Fire",
+      "when": [
+        {
+          "days": "7",
+          "times": "M,A"
+        },
+        {
+          "days": "9",
+          "times": "A"
+        },
+        {
+          "days": "11",
+          "times": "M,A"
+        },
+        {
+          "days": "12",
+          "times": "E"
+        }
+      ]
+    },
+    "Kimono Girl Hanako": {
+      "at": [2984, 592],
+      "move": "idle_down_random",
+      "says": {
+        "meet": "The flowers on those little islands are so lovely, but breathe in too much of the pollen and you'll forget which way is up. My petals are just the same.",
+        "repeat": "You found your way back through the petals. Shall we begin again?",
+        "first_win": "The petals have all fallen. You played gracefully.",
+        "rematch_win": "Even the prettiest flower has to wilt eventually.",
+        "loss": "Oh my, you do look dizzy. Perhaps sit down for a moment."
+      },
+      "sleeve": "Floral_Flurry",
+      "when": [
+        {
+          "days": "6",
+          "times": "M,A"
+        },
+        {
+          "days": "8",
+          "times": "M"
+        },
+        {
+          "days": "10",
+          "times": "A,E"
+        },
+        {
+          "days": "12",
+          "times": "A,E"
+        }
+      ]
+    },
+    "Black Belt Kenji": {
+      "at": [600, 562],
+      "move": {
+        "pattern": "route",
+        "speed": 70,
+        "mode": "loop",
+        "steps": [
+          {"to": [0, 0]},
+          {"wait": 2, "idle": "idle_left"},
+          {"to": [-70, 0]},
+          {"wait": 2, "idle": "idle_right"}
+        ]
+      },
+      "says": {
+        "meet": "First, you must be calm. Breathe in. Breathe out. THEN YOU GET REALLY REALLY ANGRY! ...And breathe in again.",
+        "repeat": "Calm... calm... calm... FURY! Good, I'm warmed up.",
+        "first_win": "I was too calm.",
+        "rematch_win": "I was too furious.",
+        "loss": "Perfect balance! The mind AND the fist!"
+      },
+      "sleeve": "Poliwrath",
+      "when": [
+        {
+          "days": "7",
+          "times": "A,E"
+        },
+        {
+          "days": "8",
+          "times": "M"
+        },
+        {
+          "days": "11",
+          "times": "A,E"
+        },
+        {
+          "days": "12",
+          "times": "M,A"
+        }
+      ]
+    },
+    "Picnicker Hazel": {
+      "at": [1565, -38],
+      "move": "idle_right",
+      "sitting": true,
+      "says": {
+        "meet": "It's always so sunny on these islands that my plants just never stop growing. I only turned my back on this deck for a minute and now it's got a Venusaur in it!",
+        "repeat": "I've got sandwiches left if you want one after the match!",
+        "first_win": "Aw, the clouds came over.",
+        "rematch_win": "I think you squashed my sandwiches as well.",
+        "loss": "A bit of sunshine really does go a long way!"
+      },
+      "sleeve": "Bulbasaur",
+      "when": [
+        {
+          "days": "9",
+          "times": "M,A"
+        },
+        {
+          "days": "11",
+          "times": "A"
+        },
+        {
+          "days": "12",
+          "times": "M,A"
+        }
+      ]
+    },
+    "Neuroscientist Helena": {
+      "at": [232, 1136],
+      "move": "idle_right",
+      "sitting": true,
+      "says": {
+        "meet": "Did you know an Alakazam has an IQ of around 5,000? I've spent ten years working out why, and the best theory I have is that they just read a lot.",
+        "repeat": "I've rewired a few connections since last time. I'd like to test them on you.",
+        "first_win": "Fascinating. I didn't predict that at all.",
+        "rematch_win": "I'm going to need a much bigger brain.",
+        "loss": "Just as I hypothesised."
+      },
+      "sleeve": "Mew",
+      "when": [
+        {
+          "days": "10",
+          "times": "A,E"
+        },
+        {
+          "days": "12",
+          "times": "A,E"
+        }
+      ]
+    },
+    "Super Nerd Egon": {
+      "at": [800, 1480],
+      "move": "idle_right",
+      "sitting": true,
+      "says": {
+        "meet": "Technically you should never throw anything away. I've been recycling the same six Energy cards since last summer and they're still perfectly good.",
+        "repeat": "I've improved my efficiency by 0.4% since our last match. You should be worried.",
+        "first_win": "That does not compute.",
+        "rematch_win": "I'll have to run the numbers again. And again. And probably again.",
+        "loss": "Nothing wasted! Absolutely nothing!"
+      },
+      "sleeve": "Porygon",
+      "when": [
+        {
+          "days": "9",
+          "times": "A,E"
+        },
+        {
+          "days": "10",
+          "times": "N"
+        },
+        {
+          "days": "11",
+          "times": "A,E"
+        }
+      ]
+    },
+    "Cheerleader Brittany": {
+      "at": [128, 24],
+      "move": "idle_cycle",
+      "says": {
+        "meet": "Give me an E! Give me an N! Give me an... how many letters is it? Whatever! ENERGY ENERGY ENERGY!",
+        "repeat": "Two, four, six, eight, who do we appreciate? Not you! Not until after the match!",
+        "first_win": "Give me an L! ...Oh, that's just sad.",
+        "rematch_win": "I'd cheer for you, but it's against the rules.",
+        "loss": "Gooooooooo ME!"
+      },
+      "sleeve": "Energies",
+      "when": [
+        {
+          "days": "10",
+          "times": "M,A"
+        },
+        {
+          "days": "11",
+          "times": "A,E"
+        },
+        {
+          "days": "12",
+          "times": "M"
+        }
+      ]
+    },
+    "Groundskeeper Stanley": {
+      "at": [1696, -48],
+      "move": {
+        "pattern": "route",
+        "speed": 30,
+        "mode": "loop",
+        "steps": [
+          {"wait": 2, "idle": "idle_right"},
+          {"to": [0, 176]},
+          {"wait": 2, "idle": "idle_right"},
+          {"to": [160, 176]},
+          {"wait": 2, "idle": "idle_left"},
+          {"to": [160, 0]}
+        ]
+      },
+      "says": {
+        "meet": "Council's got me on weeds again. I pull one out and three more are there by teatime. I've started to respect them, if I'm honest with you.",
+        "repeat": "The weeds are back. They're always back. So are you, I see.",
+        "first_win": "Uprooted. Happens to the best of us.",
+        "rematch_win": "I'm going to need a stronger spray.",
+        "loss": "Like I said, they always come back."
+      },
+      "sleeve": "Leafeon",
+      "when": [
+        {
+          "days": "10",
+          "times": "A,E"
+        },
+        {
+          "days": "11",
+          "times": "M,A"
+        },
+        {
+          "days": "12",
+          "times": "E"
+        }
+      ]
+    },
+    "Roller Skater Jett": {
+      "at": [-704, 1008],
+      "move": {
+        "pattern": "route",
+        "speed": 150,
+        "mode": "pingpong",
+        "steps": [
+          {"to": [424, 0]}
+        ]
+      },
+      "says": {
+        "meet": "Kickflip, heelflip, coin flip, I do them all! You can't look cool without taking a tumble now and then!",
+        "repeat": "I landed eleven in a row after you left. You missed it!",
+        "first_win": "Wipeout!",
+        "rematch_win": "That's gonna leave a bruise.",
+        "loss": "Nailed the landing!"
+      },
+      "sleeve": "Gengar_Flowers",
+      "when": [
+        {
+          "days": "11",
+          "times": "A,E"
+        },
+        {
+          "days": "12",
+          "times": "A,E,N"
+        }
+      ]
+    },
+    "Master Angler Seymour": {
+      "at": [-560, 1120],
+      "move": "idle_down",
+      "fishing": true,
+      "says": {
+        "meet": "I've fished off every island from here up to Kanto, and I've had more tentacles round my ankles than I care to count. You learn when to pull, and you learn when to let go.",
+        "repeat": "The wise angler always lets the line out first. Sit down.",
+        "first_win": "Aye, you've been around the water a while too, haven't you?",
+        "rematch_win": "I've not been beaten like that since the big storm.",
+        "loss": "You pulled when you should have let go."
+      },
+      "sleeve": "Jellicent",
+      "when": [
+        {
+          "days": "10",
+          "times": "M,A"
+        },
+        {
+          "days": "11",
+          "times": "E"
+        },
+        {
+          "days": "12",
+          "times": "M"
+        }
+      ]
+    },
+    "Bodybuilder Magnus": {
+      "at": [1768, 1296],
+      "move": "idle_cycle",
+      "says": {
+        "meet": "Two hundred press-ups. Two hundred sit-ups. Two hundred pack openings. Every. Single. Day. Can you feel the ground shaking? That's just me standing here.",
+        "repeat": "I've doubled my training since you were last here. Feel that? The ground's nervous.",
+        "first_win": "Even mountains crumble...",
+        "rematch_win": "Okay. Three hundred pack openings.",
+        "loss": "No Pokemon, no gain!"
+      },
+      "sleeve": "Nidoking",
+      "when": [
+        {
+          "days": "11",
+          "times": "M,A"
+        },
+        {
+          "days": "12",
+          "times": "E,N"
+        }
+      ]
+    },
+    "Bodybuilder Olga": {
+      "at": [1776, 248],
+      "move": {
+        "pattern": "route",
+        "speed": 80,
+        "mode": "loop",
+        "steps": [
+          {"to": [0, 230]},
+          {"wait": 2, "idle": "idle_up"},
+          {"to": [0, 0]},
+          {"wait": 2, "idle": "idle_down"}
+        ]
+      },
+      "says": {
+        "meet": "People see these arms and they think I'm going to be mean. I trained under Erika back in Celadon, and she taught me that real strength is being kind. I'll be very kind when I beat you.",
+        "repeat": "I picked you some flowers! You can have them after the match.",
+        "first_win": "Well played! Come here, let me give you a hug. ...Sorry, was that too tight?",
+        "rematch_win": "You're stronger than you look. I mean that kindly.",
+        "loss": "Chin up, petal. You'll get me next time."
+      },
+      "sleeve": "Sylveon",
+      "when": [
+        {
+          "days": "12",
+          "times": "A,E,N"
+        }
+      ]
     }
   }
 }

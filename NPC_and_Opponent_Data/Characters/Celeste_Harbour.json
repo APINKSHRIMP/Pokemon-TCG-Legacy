@@ -63,7 +63,7 @@
       },
       "when": [
         {
-          "days": "3-8",
+          "days": "3-5,7",
           "times": "M,A"
         },
         {
@@ -255,16 +255,32 @@
       }
     },
     "Blaine": {
-      "at": [1209, 2399],
-      "days": "3-8",
-      "times": "E",
-      "move": "idle_left",
+      "at": [858, 2399],
+      "move": "idle_right",
       "sitting": true,
       "requires": "not met: Blaine",
       "says": {
         "meet": "The name's Blaine. I was the gym leader on Cinnabar years ago before the volcano erupted. We moved to the Seafoam islands for a while but it was just never the same. I was the strongest Gym leader back then so take my strongest card.",
         "repeat": "The Cinnabar eruption wasn't the largest shock, we knew we were on a volcano but it was still devastating. Thankfully nobody was hurt but the island was lost almost entirely."
-      }
+      },
+      "when": [
+        {
+          "days": "4",
+          "times": "E"
+        },
+        {
+          "days": "5",
+          "times": "M,A"
+        },
+        {
+          "days": "7",
+          "times": "E"
+        },
+        {
+          "days": "8",
+          "times": "M"
+        }
+      ]
     },
     "Boss Maintenance Guy": {
       "at": [-830, 2210],
@@ -278,14 +294,30 @@
     },
     "Brock": {
       "at": [2705, 2195],
-      "days": "3-8",
-      "times": "E",
       "move": "idle_up",
       "requires": "not met: Brock",
       "says": {
         "meet": "Hey I'm Brock. I used to be a Gym Leader a long time ago. Battling wasn't for me so I gave it up to become a Pokemon Breeder and travel the world. Have this card of my favourite Pokemon.",
         "repeat": "I much prefer to play the TCG than battling so I'm looking forward to the challenge."
-      }
+      },
+      "when": [
+        {
+          "days": "3",
+          "times": "E"
+        },
+        {
+          "days": "4",
+          "times": "M,A"
+        },
+        {
+          "days": "6",
+          "times": "A"
+        },
+        {
+          "days": "7",
+          "times": "M"
+        }
+      ]
     },
     "Captain 1": {
       "at": [1055, 3085],
@@ -384,14 +416,30 @@
     },
     "Erika": {
       "at": [-715, 2195],
-      "days": "3-8",
-      "times": "M,A",
       "move": "idle_down",
       "requires": "not met: Erika",
       "says": {
         "meet": "Hello, I'm Erika. I used to be a Gym Leader over in Kanto but I've sinced moved on. I'm still a Pokemon Trainer but it looks like there aren't a lot of trainers around here and every plays the TCG more. I've got a lot of cards too so you can have this.",
         "repeat": "The flowers here are beautiful and the weather is so nice. I hope I have some time to enjoy myself outside of the Gym Hero Challenge."
-      }
+      },
+      "when": [
+        {
+          "days": "3",
+          "times": "M"
+        },
+        {
+          "days": "4",
+          "times": "A,E"
+        },
+        {
+          "days": "6",
+          "times": "E"
+        },
+        {
+          "days": "8",
+          "times": "M"
+        }
+      ]
     },
     "Fisherman 2 Drinking Juice": {
       "at": [950, 2314],
@@ -417,14 +465,26 @@
     },
     "Giovanni": {
       "at": [917, 488],
-      "days": "3-8",
-      "times": "N",
       "move": "idle_up",
       "requires": "not met: Giovanni",
       "says": {
         "meet": "You shouldn't be out here so late, there's not always nice people wandering around at this hour. I promised not to cause trouble while I'm here but why not a little mischief? As proof I'm not evil, take this.",
         "repeat": "I am Giovanni. I was once the leader of Team Rocket and the gym leader in Viridian. Now I'm not formally either, but Team Rocket will always live on."
-      }
+      },
+      "when": [
+        {
+          "days": "4",
+          "times": "N"
+        },
+        {
+          "days": "5",
+          "times": "N"
+        },
+        {
+          "days": "8",
+          "times": "N"
+        }
+      ]
     },
     "Jogger": {
       "at": [-500, 2020],
@@ -558,8 +618,6 @@
     },
     "Koga": {
       "at": [1950, 2250],
-      "days": "3-8",
-      "times": "N",
       "move": {
         "pattern": "route",
         "speed": 150,
@@ -572,7 +630,21 @@
       "says": {
         "meet": "Out here in the cover of darkness too? I'm Koga. I was once the Gym Leader of Fuschia and then made it as an Indigo League Elite 4 member. I've been asked here to help in the Gym Hero challenge. As you're out here at this hour you might appreciate this.",
         "repeat": "I won't take it easy on you if you come to take the challenge so be prepared."
-      }
+      },
+      "when": [
+        {
+          "days": "3",
+          "times": "N"
+        },
+        {
+          "days": "5",
+          "times": "N"
+        },
+        {
+          "days": "7",
+          "times": "N"
+        }
+      ]
     },
     "Lapras": {
       "at": [-250, 2950],
@@ -590,14 +662,26 @@
     },
     "Lt Surge": {
       "at": [-715, 2680],
-      "days": "3-8",
-      "times": "M,A",
       "move": "idle_up",
       "requires": "not met: Lt Surge",
       "says": {
         "meet": "The lighthouse here reminds me of the one in Olivine City. Sorry, I didn't introduce myself there first - I'm LT Surge, I'm one of the ex Kanto Gym Leaders. Take this card as an apology.",
         "repeat": "Looks like you play the TCG too huh? If you earn entry into the challenge and can beat all 8 of us you'll get a lot of good stuff."
-      }
+      },
+      "when": [
+        {
+          "days": "3",
+          "times": "A,E"
+        },
+        {
+          "days": "5",
+          "times": "M"
+        },
+        {
+          "days": "7",
+          "times": "A"
+        }
+      ]
     },
     "Maintenance Guy Blocking Forest": {
       "at": [918, 477],
@@ -741,15 +825,31 @@
     },
     "Misty": {
       "at": [98, 2338],
-      "days": "3-8",
-      "times": "M,A",
       "move": "idle_down",
       "sitting": true,
       "requires": "not met: Misty",
       "says": {
         "meet": "Hey! I'm misty one of the ex Kanto Gym Leaders. A few of us have travelled here on the SS Anne to run the Gym Hero Challenge. If you're into the Pokemon TCG then you should try and challenge us in the Gym Hero Challenge. Take this card as a good luck gift, it's my favourite Pokemon!",
         "repeat": "If you're good enough and beat us you can even buy our cards. But you need the medals of your local elders first before you can even challenge us!"
-      }
+      },
+      "when": [
+        {
+          "days": "3",
+          "times": "M,A"
+        },
+        {
+          "days": "5",
+          "times": "A,E"
+        },
+        {
+          "days": "6",
+          "times": "M"
+        },
+        {
+          "days": "8",
+          "times": "A"
+        }
+      ]
     },
     "Mother": {
       "at": [-366, 2338],
@@ -1001,7 +1101,8 @@
             "repeat": "I'm meditating until it's dark. Please don't disturb me until tonight..."
           }
         }
-      ]
+      ],
+      "sleeve": "Energy_Psychic"
     },
     "SS Anne Waiter": {
       "at": [2800, 3150],
@@ -1025,14 +1126,26 @@
     },
     "Sabrina": {
       "at": [-220, 2490],
-      "days": "3-8",
-      "times": "N",
       "move": "idle_down",
       "requires": "not met: Sabrina",
       "says": {
         "meet": "Your town is much quieter than Saffron. I'm Sabrina, I knew you would be coming. You'll be challenging me soon I can see that, but this might help you win against me.",
         "repeat": "Good luck with the Gym Hero Challenge. I know you're going to do well."
-      }
+      },
+      "when": [
+        {
+          "days": "4",
+          "times": "N"
+        },
+        {
+          "days": "5",
+          "times": "E,N"
+        },
+        {
+          "days": "6",
+          "times": "N"
+        }
+      ]
     },
     "Sailor 2 Pier 1": {
       "at": [350, 3125],
@@ -1328,7 +1441,7 @@
             "repeat": "I better head home soon, I accidentally do this all the time so my wife can probably guess what happened but she'll still be worried."
           },
           "gift_type": "coin",
-          "gift_value": "REPLACECOIN",
+          "gift_value": "Slowpoke Purple",
           "message_colour": "orange",
           "sprite": "NPC13"
         }
@@ -1549,7 +1662,7 @@
         },
         {
           "at": [855, 2313],
-          "days": "3-8",
+          "days": "4-8",
           "times": "E",
           "move": "idle_right",
           "sitting": true,
@@ -2008,6 +2121,156 @@
       "move": "idle_down",
       "times": "M,A,E,N",
       "at": [-837, 1619]
+    },
+    "Night Owl Fern": {
+      "at": [1840, 1268],
+      "move": {
+        "pattern": "route",
+        "speed": 35,
+        "mode": "pingpong",
+        "steps": [
+          {"to": [320, 0]},
+          {"wait": 4, "idle": "idle_down"}
+        ]
+      },
+      "says": {
+        "meet": "I'm more of a night owl. Sometimes I stay up so late that I'm the only one left out here.",
+        "repeat": "Once everybody has gone off to bed there's nothing left to hear but the sea. You do meet the odd strange person that late, mind."
+      },
+      "when": [
+        {
+          "days": "3",
+          "times": "N"
+        },
+        {
+          "days": "5-7",
+          "times": "N"
+        }
+      ]
+    },
+    "Islander Tomas": {
+      "at": [1661, 1964],
+      "move": "idle_down",
+      "sitting": true,
+      "says": {
+        "meet": "You get used to the heat here! It's warm all year round on these islands. My cousin up in Kanto says it actually snows there in winter, can you imagine?",
+        "repeat": "Kanto's only a boat ride to the north, but I've never seen the point. Why would anybody leave this?"
+      },
+      "when": [
+        {
+          "days": "4-8/2",
+          "times": "M,A"
+        },
+        {
+          "days": "5-7/2",
+          "times": "E"
+        }
+      ]
+    },
+    "Cruise Passenger Beatrix": {
+      "at": [2420, 2500],
+      "move": "idle_down_random",
+      "says": {
+        "meet": "The SS Anne stops at island after island on this route. Every one of them has been warm, sunny and full of oranges. This one's my favourite so far.",
+        "repeat": "The captain says we've a fair few more islands to call at once the Gym Hero Challenge is over."
+      },
+      "when": [
+        {
+          "days": "4",
+          "times": "M,A"
+        },
+        {
+          "days": "5-8",
+          "times": "E"
+        }
+      ]
+    },
+    "Shell Collector Posy": {
+      "at": [-330, 2490],
+      "move": {
+        "pattern": "random_wander",
+        "box": [120, 30],
+        "speed": 25
+      },
+      "says": {
+        "meet": "Krabby scuttle about on the sand in the mornings. If you go charging at them they'll be gone before you know it, so try creeping up on them instead.",
+        "repeat": "Slow and quiet, that's the trick. I do it on my tiptoes."
+      },
+      "when": [
+        {
+          "days": "4,6,8",
+          "times": "M,A"
+        },
+        {
+          "days": "5",
+          "times": "E"
+        }
+      ]
+    },
+    "Worried Trainer Miles": {
+      "at": [-400, 1268],
+      "move": "idle_left_random",
+      "says": {
+        "meet": "I had a Pokemon living at home with me, but I let it go hungry for far too long and one day it just left. I won't make that mistake again.",
+        "repeat": "Every Pokemon likes something different to eat. Find out what its favourite is and keep plenty of it in your bag."
+      },
+      "when": [
+        {
+          "days": "5,7",
+          "times": "M,A"
+        },
+        {
+          "days": "6,8",
+          "times": "E"
+        }
+      ]
+    },
+    "Bed Shopper Agnes": {
+      "at": [2370, 1620],
+      "move": "idle_up",
+      "says": {
+        "meet": "I can't decide on a bed. If a Pokemon is going to live with you then it'll need somewhere to sleep, and they can be terribly fussy about it.",
+        "repeat": "What would you say a ghost likes to sleep in? I can hardly put it in a basket by the fire, can I?"
+      },
+      "when": [
+        {
+          "days": "4-8/2",
+          "times": "M,A"
+        }
+      ]
+    },
+    "Boat Watcher Rudy": {
+      "at": [763, 2850],
+      "move": "idle_right",
+      "says": {
+        "meet": "I count the boats every day! There's always different ones because they only stop for a little while and then go to the next island.",
+        "repeat": "Some of the fish only come up at night! Dad won't let me stay up to see them though. It's not fair."
+      },
+      "when": [
+        {
+          "days": "3,5,7",
+          "times": "M,A"
+        },
+        {
+          "days": "4",
+          "times": "E"
+        }
+      ]
+    },
+    "Morning Walker Clarence": {
+      "at": [2107, 1964],
+      "move": "idle_down",
+      "sitting": true,
+      "says": {
+        "meet": "Different folk come out at different times of the day, you know. If you only ever go for a walk in the afternoon then you'll only ever meet half the island.",
+        "repeat": "It's the same with the Pokemon. The ones singing in the morning aren't the ones flapping about at night."
+      },
+      "when": [
+        {
+          "days": "5-8",
+          "times": "M"
+        }
+      ]
     }
   },
   "opponents": {
@@ -2035,8 +2298,7 @@
           "times": "M,A,E"
         }
       ],
-      "sleeve": "Starter_Venusaur",
-      "sleeve_reward": "Starter_Venusaur"
+      "sleeve": "Bulbasaur"
     },
     "Bad Dude Paul": {
       "at": [-810, 2550],
@@ -2050,7 +2312,7 @@
         "rematch_win": "Now they're DEFINITELY going to kick me out of the cool guy biker gang...",
         "loss": "Heh heh heh, too easy."
       },
-      "sleeve": "Spinarak"
+      "sleeve": "Koffing"
     },
     "Bad Dude Wayne": {
       "at": [420, 1270],
@@ -2067,7 +2329,8 @@
         "first_win": "You even seen a Dark Pokemon before?",
         "rematch_win": "I need some more of these Dark cards.",
         "loss": "You didn't stand a chance."
-      }
+      },
+      "sleeve": "Weezing"
     },
     "Battlegirl Sofia": {
       "at": [2645, 2395],
@@ -2088,7 +2351,8 @@
           "days": "4,8",
           "times": "E,N"
         }
-      ]
+      ],
+      "sleeve": "Machamp"
     },
     "Beach Kid Evie": {
       "at": [480, 2380],
@@ -2123,8 +2387,7 @@
           }
         }
       ],
-      "sleeve": "Pikachu_Face",
-      "sleeve_reward": "Pikachu_Face"
+      "sleeve": "Pikachu_Face"
     },
     "Beach Kid Timothy": {
       "at": [450, 2380],
@@ -2159,8 +2422,7 @@
           }
         }
       ],
-      "sleeve": "Pikachu_Pixel",
-      "sleeve_reward": "Pikachu_Pixel"
+      "sleeve": "Diglett"
     },
     "Birdspotter Gregg": {
       "at": [1640, 2340],
@@ -2174,14 +2436,15 @@
       },
       "when": [
         {
-          "days": "6",
-          "times": "M"
+          "days": "4,7-8",
+          "times": "E,N"
         },
         {
-          "days": "3-4,7-8",
-          "times": "E,N"
+          "days": "6",
+          "times": "M"
         }
-      ]
+      ],
+      "sleeve": "Murkrow"
     },
     "Birdspotter Tamsin": {
       "at": [1886, 2360],
@@ -2217,7 +2480,7 @@
       ],
       "sleeve": "Pokeball_1_1_Poke"
     },
-    "Bug Catcher Alex": {
+    "Bug Catcher Liam": {
       "at": [1625, 2180],
       "move": {
         "pattern": "route",
@@ -2270,8 +2533,7 @@
           "times": "M,A,E"
         }
       ],
-      "sleeve": "Spinarak",
-      "sleeve_reward": "Spinarak"
+      "sleeve": "Spinarak"
     },
     "Engineer Allan": {
       "at": [-800, 2620],
@@ -2300,8 +2562,7 @@
           "times": "A,E"
         }
       ],
-      "sleeve": "Electrode",
-      "sleeve_reward": "Electrode"
+      "sleeve": "Magnemite"
     },
     "Engineer Brad": {
       "at": [900, 3155],
@@ -2319,11 +2580,12 @@
           "times": "N"
         },
         {
-          "at": [922, 3155],
-          "days": "3,7",
-          "times": "E,N"
+          "days": "7",
+          "times": "E,N",
+          "at": [922, 3155]
         }
-      ]
+      ],
+      "sleeve": "Electrode"
     },
     "Firebreather Darryl": {
       "at": [1050, 2475],
@@ -2370,8 +2632,7 @@
           }
         }
       ],
-      "sleeve": "Ninetales",
-      "sleeve_reward": "Ninetales"
+      "sleeve": "Energy_Fire"
     },
     "Firebreather Kenneth": {
       "at": [1000, 2475],
@@ -2418,8 +2679,7 @@
           }
         }
       ],
-      "sleeve": "Arcanine",
-      "sleeve_reward": "Arcanine"
+      "sleeve": "Charmander_ETB"
     },
     "Fisherman Dave": {
       "at": [-600, 2735],
@@ -2449,7 +2709,7 @@
           "times": "M,A"
         }
       ],
-      "sleeve": "1_Default_English",
+      "sleeve": "Karp",
       "fishing": true
     },
     "Fisherman Gary": {
@@ -2469,7 +2729,7 @@
         },
         {
           "days": "6",
-          "times": "M,E"
+          "times": "E"
         }
       ],
       "sleeve": "Magikarp",
@@ -2503,7 +2763,7 @@
           "times": "M"
         }
       ],
-      "sleeve": "Gyarados",
+      "sleeve": "Squirtle",
       "fishing": true
     },
     "Gambler Mick": {
@@ -2534,12 +2794,10 @@
           "times": "M"
         }
       ],
-      "sleeve": "1_Default_English"
+      "sleeve": "Meowth"
     },
     "Garden Manager Louis": {
       "at": [-710, 2020],
-      "days": "3-7/2",
-      "times": "E,N",
       "move": {
         "pattern": "random_wander",
         "radius": 65,
@@ -2551,7 +2809,14 @@
         "first_win": "Even with all this sun I couldn't win.",
         "rematch_win": "Ever fancied being a gardener yourself?",
         "loss": "Plants aren't just pretty."
-      }
+      },
+      "when": [
+        {
+          "days": "6-7",
+          "times": "E,N"
+        }
+      ],
+      "sleeve": "Energy_Grass"
     },
     "Gardener Callum": {
       "at": [-690, 2180],
@@ -2575,7 +2840,8 @@
           "days": "1,4-5,8",
           "times": "E,N"
         }
-      ]
+      ],
+      "sleeve": "Bulbasaur"
     },
     "Guitarist Howard": {
       "at": [3478, 1047],
@@ -2589,14 +2855,15 @@
       },
       "when": [
         {
-          "days": "5",
-          "times": "M,A"
+          "days": "4,7",
+          "times": "A,E,N"
         },
         {
-          "days": "3,7",
-          "times": "A,E,N"
+          "days": "5",
+          "times": "M,A"
         }
-      ]
+      ],
+      "sleeve": "Lightning_ETB"
     },
     "Guitarist Jonesy": {
       "at": [3439, 1046],
@@ -2610,14 +2877,15 @@
       },
       "when": [
         {
-          "days": "5",
-          "times": "M,A"
+          "days": "4,7",
+          "times": "A,E,N"
         },
         {
-          "days": "3,7",
-          "times": "A,E,N"
+          "days": "5",
+          "times": "M,A"
         }
-      ]
+      ],
+      "sleeve": "Magnemite"
     },
     "Hiker Ben": {
       "at": [950, 1270],
@@ -2635,14 +2903,30 @@
       },
       "when": [
         {
-          "days": "5",
-          "times": "A,E,N"
+          "days": "3",
+          "times": "E,N"
         },
         {
-          "days": "3,7",
-          "times": "E,N"
+          "days": "5",
+          "times": "A,E,N",
+          "says": {
+            "meet": "The forest has finally reopened! After all that waiting I've walked it top to bottom twice today, so now I'm too tired to do anything except play cards.",
+            "repeat": "I'm heading straight back into the forest first thing tomorrow.",
+            "first_win": "Well that's a disappointing end to a great day.",
+            "loss": "What a day! The forest is open and I'm winning!"
+          }
+        },
+        {
+          "days": "7",
+          "times": "E,N",
+          "says": {
+            "meet": "I've hiked through the forest every day since it opened. I was beginning to think they'd never let me in.",
+            "repeat": "The forest has been lovely this week, you should go if you haven't already.",
+            "loss": "All that fresh forest air must be doing me some good."
+          }
         }
-      ]
+      ],
+      "sleeve": "Energy_Fighting"
     },
     "Hiker Matthew": {
       "at": [2650, 2020],
@@ -2672,8 +2956,7 @@
           "times": "M"
         }
       ],
-      "sleeve": "Tyranitar_2",
-      "sleeve_reward": "Tyranitar_2"
+      "sleeve": "Diglett"
     },
     "Jogger Daniel": {
       "at": [-131, 1965],
@@ -2727,7 +3010,7 @@
           "times": "E,N"
         }
       ],
-      "sleeve": "1_Default_English"
+      "sleeve": "Van_Gogh_Pikachu"
     },
     "Rocket Grunt Damien": {
       "at": [940, 1050],
@@ -2740,7 +3023,8 @@
         "first_win": "Oh no, don't tell the boss.",
         "rematch_win": "I'm gonna be toast.",
         "loss": "Ha ha, you didn't put up much of a fight."
-      }
+      },
+      "sleeve": "Rocket"
     },
     "Rocket Grunt Penny": {
       "at": [900, 1050],
@@ -2753,7 +3037,8 @@
         "first_win": "Weren't you even a little bit scared?",
         "rematch_win": "I really gotta act more scary.",
         "loss": "If you didn't already you should definitely fear us now."
-      }
+      },
+      "sleeve": "Rocket"
     },
     "Sailor Bob": {
       "at": [2040, 3110],
@@ -2805,7 +3090,8 @@
             "repeat": "The arrival of the SS Anne has been a big deal around here, It's coming straight from Vermillion city so should be packed full of Pokemon trainers."
           }
         }
-      ]
+      ],
+      "sleeve": "Poliwrath"
     },
     "Schoolboy Adam": {
       "at": [-850, 2250],
@@ -2842,7 +3128,7 @@
           "times": "M,A"
         }
       ],
-      "sleeve": "1_Default_English"
+      "sleeve": "Koffing"
     },
     "Swimmer Jordan": {
       "at": [450, 2590],
@@ -2856,15 +3142,15 @@
       },
       "when": [
         {
-          "days": "2,5",
+          "days": "4,8",
           "times": "A,E"
         },
         {
-          "days": "4,8",
-          "times": "A"
+          "days": "5",
+          "times": "A,E"
         }
       ],
-      "sleeve": "Lapras_2"
+      "sleeve": "Squirtle_2"
     },
     "Swimmer Melissa": {
       "at": [490, 2590],
@@ -2885,7 +3171,8 @@
           "days": "4,8",
           "times": "M,A"
         }
-      ]
+      ],
+      "sleeve": "Energy_Water"
     },
     "Swimmer Todd": {
       "at": [-398, 2591],
@@ -2906,7 +3193,7 @@
       },
       "when": [
         {
-          "days": "2,6",
+          "days": "3,6",
           "times": "A,E"
         },
         {
@@ -2914,8 +3201,7 @@
           "times": "M"
         }
       ],
-      "sleeve": "Pyukumuku",
-      "sleeve_reward": "Pyukumuku"
+      "sleeve": "Pyukumuku"
     },
     "Tourist Alissa": {
       "at": [-366, 2270],
@@ -2937,7 +3223,8 @@
           "days": "5-6",
           "times": "M,A"
         }
-      ]
+      ],
+      "sleeve": "Togepi_2"
     },
     "Tourist Edmund": {
       "at": [765, 1960],
@@ -2959,7 +3246,8 @@
           "days": "5-6",
           "times": "M,A"
         }
-      ]
+      ],
+      "sleeve": "Pokeball_1_2_Great"
     },
     "Young Twin Anna": {
       "at": [1001, 2383],
@@ -2985,7 +3273,8 @@
           "days": "7",
           "times": "M"
         }
-      ]
+      ],
+      "sleeve": "Small_Fellas"
     },
     "Young Twin Nella": {
       "at": [1001, 2403],
@@ -3011,7 +3300,8 @@
           "days": "7",
           "times": "M"
         }
-      ]
+      ],
+      "sleeve": "Small_Fellas"
     },
     "Youngster Joey": {
       "at": [-1192, 1385],
@@ -3069,7 +3359,6 @@
         "loss": "I could have won the whole challenge too!"
       },
       "sleeve": "Slowpoke_2",
-      "sleeve_reward": "Slowpoke_2",
       "move": "idle_right",
       "sitting": true,
       "days": "1-12",
@@ -3160,6 +3449,373 @@
       "days": "12",
       "times": "B",
       "at": [-135, 684]
+    },
+    "School Kid Toby": {
+      "at": [316, 1962],
+      "move": "idle_down",
+      "sitting": true,
+      "says": {
+        "meet": "My teacher took my cards off me for shocking my mate Kevin with a joy buzzer. I got them back though, want to see my Raichu?",
+        "repeat": "I promised I wouldn't bring the joy buzzer this time. Let's play!",
+        "first_win": "Awww, my batteries ran out.",
+        "rematch_win": "I'm telling my teacher you're too good.",
+        "loss": "Bzzzzt! Got you!"
+      },
+      "sleeve": "PikaPikachu_YE",
+      "when": [
+        {
+          "days": "1",
+          "times": "M,A"
+        },
+        {
+          "days": "2",
+          "times": "A,E"
+        },
+        {
+          "days": "5",
+          "times": "M"
+        },
+        {
+          "days": "7",
+          "times": "M,A"
+        }
+      ]
+    },
+    "Preschooler Poppy": {
+      "at": [-100, 2440],
+      "move": {
+        "pattern": "random_wander",
+        "radius": 35,
+        "speed": 25
+      },
+      "says": {
+        "meet": "Mummy says I have to have a nap after lunch but I'm not even tired. All of my Pokemon are sleepy though. Shhh!",
+        "repeat": "I did have a nap in the end. Do you want to play again?",
+        "first_win": "*yawn* I think it's my bedtime.",
+        "rematch_win": "I'm not crying, I'm just really, really sleepy.",
+        "loss": "Night night! Your Pokemon fell asleep!"
+      },
+      "sleeve": "Jigglypuff",
+      "when": [
+        {
+          "days": "2",
+          "times": "M,A"
+        },
+        {
+          "days": "3",
+          "times": "M"
+        },
+        {
+          "days": "6",
+          "times": "A"
+        },
+        {
+          "days": "8",
+          "times": "M"
+        }
+      ]
+    },
+    "Fisher Coral": {
+      "at": [763, 2716],
+      "move": "idle_right",
+      "fishing": true,
+      "says": {
+        "meet": "People always throw the little ones back, but a small fish today is a big fish tomorrow. Fancy a match while I wait for a bite?",
+        "repeat": "Still waiting on that big one. Let's play another while the line's out.",
+        "first_win": "You're the one that got away!",
+        "rematch_win": "I really should have brought a bigger net for you.",
+        "loss": "Hook, line and sinker!"
+      },
+      "sleeve": "Squirtle_2",
+      "when": [
+        {
+          "days": "3",
+          "times": "A,E"
+        },
+        {
+          "days": "4",
+          "times": "M,A"
+        },
+        {
+          "days": "6",
+          "times": "E"
+        },
+        {
+          "days": "8",
+          "times": "A"
+        }
+      ]
+    },
+    "Firefighter Clive": {
+      "at": [1180, 1268],
+      "move": {
+        "pattern": "random_wander",
+        "radius": 45,
+        "speed": 35
+      },
+      "says": {
+        "meet": "There hasn't been a fire on this island for months so I'm sat about twiddling my thumbs. Don't tell the chief, but my deck is nothing but fire.",
+        "repeat": "Still nice and quiet at the station. I've got time for another.",
+        "first_win": "Well, you put that one out quickly.",
+        "rematch_win": "I think you'd make a good firefighter, you're a natural.",
+        "loss": "Stop, drop and roll! You got burned!"
+      },
+      "sleeve": "Charmander_ETB",
+      "when": [
+        {
+          "days": "3",
+          "times": "A,E"
+        },
+        {
+          "days": "5",
+          "times": "A"
+        },
+        {
+          "days": "6",
+          "times": "M"
+        },
+        {
+          "days": "8",
+          "times": "E,N"
+        }
+      ]
+    },
+    "Poke Maniac Dexter": {
+      "at": [1470, 2440],
+      "move": {
+        "pattern": "random_wander",
+        "box": [130, 40],
+        "speed": 45
+      },
+      "says": {
+        "meet": "RAAAAWR! Hah, you thought I was a real Nidoking, didn't you? No? Well a Ditto would have done a much better job of it.",
+        "repeat": "RAAAAWR! Oh, it's you again. The tail is really heavy, can we play sat down?",
+        "first_win": "I should have transformed into somebody who's good at cards.",
+        "rematch_win": "Maybe I'll come as a Gyarados next time.",
+        "loss": "You never know what a Ditto is going to be next, and neither do I!"
+      },
+      "sleeve": "Ditto",
+      "when": [
+        {
+          "days": "3",
+          "times": "E,N"
+        },
+        {
+          "days": "4",
+          "times": "A"
+        },
+        {
+          "days": "5",
+          "times": "N"
+        },
+        {
+          "days": "7",
+          "times": "E"
+        }
+      ]
+    },
+    "Young Couple Dean And Rosie": {
+      "at": [1547, 1268],
+      "move": {
+        "pattern": "route",
+        "speed": 30,
+        "mode": "pingpong",
+        "steps": [
+          {"wait": 3, "idle": "idle_down"},
+          {"to": [480, 0]},
+          {"wait": 3, "idle": "idle_down"}
+        ]
+      },
+      "says": {
+        "meet": "We met playing the TCG and now we only play as a pair. We even share a deck! I do the shuffling and she does the winning.",
+        "repeat": "It's our anniversary! Well, two weeks since the last one. Want to play us again?",
+        "first_win": "We lost together, and that's the main thing.",
+        "rematch_win": "She says it was my fault. It was probably my fault.",
+        "loss": "Two heads really are better than one!"
+      },
+      "sleeve": "Wigglytuff",
+      "when": [
+        {
+          "days": "4",
+          "times": "A,E"
+        },
+        {
+          "days": "5",
+          "times": "E"
+        },
+        {
+          "days": "7",
+          "times": "A"
+        },
+        {
+          "days": "8",
+          "times": "E,N"
+        }
+      ]
+    },
+    "Juggler Casper": {
+      "at": [1250, 1108],
+      "move": "idle_cycle",
+      "says": {
+        "meet": "Keep your eyes on the ball. No, not that one! Now you see your Active Pokemon... now it's on the Bench!",
+        "repeat": "Roll up, roll up! Back for the second show?",
+        "first_win": "Oops, I dropped one.",
+        "rematch_win": "I need to learn a new trick, you've seen through all of these.",
+        "loss": "Ta-da! You were watching the wrong hand the whole time."
+      },
+      "sleeve": "Weezing",
+      "when": [
+        {
+          "days": "4",
+          "times": "E"
+        },
+        {
+          "days": "5",
+          "times": "E"
+        },
+        {
+          "days": "6",
+          "times": "A,E"
+        },
+        {
+          "days": "8",
+          "times": "M,A"
+        }
+      ]
+    },
+    "Pilot Winston": {
+      "at": [1213, 1962],
+      "move": "idle_down",
+      "sitting": true,
+      "says": {
+        "meet": "I fly the post between these islands and Kanto. It's a long way north, so you do end up with a lot of time to think about decks. Did you know they give away promo cards on some flights?",
+        "repeat": "My next flight's been delayed again, so I've time for one more.",
+        "first_win": "Mayday, mayday! That was quite the crash landing.",
+        "rematch_win": "I'm beginning to think I should stick to the day job.",
+        "loss": "Thank you for flying with us today!"
+      },
+      "sleeve": "Pokeball_1_2_Great",
+      "when": [
+        {
+          "days": "5",
+          "times": "M,A"
+        },
+        {
+          "days": "6",
+          "times": "E,N"
+        },
+        {
+          "days": "8",
+          "times": "E"
+        }
+      ]
+    },
+    "Rancher Boyd": {
+      "at": [2060, 770],
+      "move": {
+        "pattern": "random_wander",
+        "radius": 45,
+        "speed": 35
+      },
+      "says": {
+        "meet": "Been making hay since sunrise, so I've plenty of fight left in me. No fancy tricks, just big basics hitting hard.",
+        "repeat": "The Tauros are all fed and the hay's all stacked. Let's have another go.",
+        "first_win": "Well, that's the last straw!",
+        "rematch_win": "You've fair worn me out. I'm off to lie down in the barn.",
+        "loss": "You can't beat good honest graft!"
+      },
+      "sleeve": "Machamp",
+      "when": [
+        {
+          "days": "5",
+          "times": "A,E"
+        },
+        {
+          "days": "6",
+          "times": "M"
+        },
+        {
+          "days": "7",
+          "times": "A,E"
+        }
+      ]
+    },
+    "Dancer Gabriella": {
+      "at": [1300, 2452],
+      "move": "idle_cycle",
+      "says": {
+        "meet": "One, two, step and turn! Cards are just like dancing, it's all about who's leading. Think you can keep up?",
+        "repeat": "From the top! Five, six, seven, eight!",
+        "first_win": "I tripped over my own feet there.",
+        "rematch_win": "You lead beautifully. I'll get you on the next song.",
+        "loss": "And that's how you finish a routine!"
+      },
+      "sleeve": "Oricorio_Pink",
+      "when": [
+        {
+          "days": "6",
+          "times": "A,E"
+        },
+        {
+          "days": "7",
+          "times": "N"
+        },
+        {
+          "days": "8",
+          "times": "E,N"
+        }
+      ]
+    },
+    "Linebacker Duke": {
+      "at": [2603, 2300],
+      "move": {
+        "pattern": "route",
+        "speed": 110,
+        "mode": "loop",
+        "steps": [
+          {"to": [110, 0]},
+          {"wait": 1.5, "idle": "idle_left"},
+          {"to": [0, 0]},
+          {"wait": 1.5, "idle": "idle_right"}
+        ]
+      },
+      "says": {
+        "meet": "NOTHING gets past me! I've been tackling that palm tree all morning and it hasn't got past me once. You're next!",
+        "repeat": "I've been working on my defence! Hut, hut, HIKE!",
+        "first_win": "You found a gap! There's never a gap!",
+        "rematch_win": "Coach is going to have me running laps all week for this.",
+        "loss": "That's what we call a brick wall!"
+      },
+      "sleeve": "Snorlax_3",
+      "when": [
+        {
+          "days": "7",
+          "times": "M,A"
+        },
+        {
+          "days": "8",
+          "times": "M,A"
+        }
+      ]
+    },
+    "Nurse Joyce": {
+      "at": [-1182, 932],
+      "move": "idle_right",
+      "sitting": true,
+      "says": {
+        "meet": "I've just finished a double shift and my head is absolutely pounding. It's only fair that I pass it on. Are you ready?",
+        "repeat": "Feeling any better? Good. I can soon fix that.",
+        "first_win": "I prescribe myself an early night.",
+        "rematch_win": "I think I need a second opinion on this deck.",
+        "loss": "Take two of these and play me again in the morning."
+      },
+      "sleeve": "Psyduck_3",
+      "when": [
+        {
+          "days": "8",
+          "times": "M,A,E"
+        }
+      ]
     }
   }
 }

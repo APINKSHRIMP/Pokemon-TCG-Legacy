@@ -58,7 +58,8 @@
         "first_win": "Well done, that was quite the battle.",
         "rematch_win": "Battling like this makes me feel young again.",
         "loss": "Don't be disheartened, the rain will always stop."
-      }
+      },
+      "sleeve": "Starter_Venusaur"
     },
     "Card Elder Rayne": {
       "at": [319, 1],
@@ -73,7 +74,8 @@
         "first_win": "Congratulations on your win. You've earned my respect.",
         "rematch_win": "Come back any time and battle us old folk.",
         "loss": "Don't be disheartened, the rain will always stop."
-      }
+      },
+      "sleeve": "Starter_Blastoise"
     },
     "Card Elder Waverly": {
       "at": [319, 71],
@@ -88,7 +90,8 @@
         "first_win": "Well well well, what a jolly good play!",
         "rematch_win": "We've been winning and losing for so long it's always fun either way.",
         "loss": "When you fail, get up and try again."
-      }
+      },
+      "sleeve": "Starter_Charizard"
     }
   }
 }

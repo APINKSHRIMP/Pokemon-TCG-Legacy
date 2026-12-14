@@ -1,94 +1,434 @@
 {
   "_help": [
-	"days    : '3-6' range | '1,3,5' list | '2-8/2' every other | '4' one day",
-	"times   : M=Morning A=Afternoon E=Evening N=Night B=Bedtime. Combine: 'M,A' or 'M,A,E,N'. No times = M,A,E,N: Bedtime must be listed",
-	"move    : bare pattern name, or {pattern, speed, radius} / {pattern, speed, box: [w, h]} for random_wander, or {pattern: route, speed, mode: loop|pingpong, steps: [{to: [dx, dy], speed?} | {wait: s, idle?}]} (draw routes with E in the F placement tool)",
-	"requires: 'beaten: NAME' | 'met: NAME' | 'flag: NAME', any prefixed with 'not '.",
-	"          Compound gates use the longhand object form.",
-	"when    : optional rule list, evaluated TOP TO BOTTOM, FIRST MATCH WINS.",
-	"          A rule states when the character is present plus ONLY what differs.",
-	"          Anything a rule omits falls back to the character's own value above.",
-	"loop    : set false for story characters who must never repeat when the",
+    "days    : '3-6' range | '1,3,5' list | '2-8/2' every other | '4' one day",
+    "times   : M=Morning A=Afternoon E=Evening N=Night B=Bedtime. Combine: 'M,A' or 'M,A,E,N'. No times = M,A,E,N: Bedtime must be listed",
+    "move    : bare pattern name, or {pattern, speed, radius} / {pattern, speed, box: [w, h]} for random_wander, or {pattern: route, speed, mode: loop|pingpong, steps: [{to: [dx, dy], speed?} | {wait: s, idle?}]} (draw routes with E in the F placement tool)",
+    "requires: 'beaten: NAME' | 'met: NAME' | 'flag: NAME', any prefixed with 'not '.",
+    "          Compound gates use the longhand object form.",
+    "when    : optional rule list, evaluated TOP TO BOTTOM, FIRST MATCH WINS.",
+    "          A rule states when the character is present plus ONLY what differs.",
+    "          Anything a rule omits falls back to the character's own value above.",
+    "loop    : set false for story characters who must never repeat when the",
     "          calendar loops -- they are matched against the real day instead."
   ],
   "map": "Gym_Plaza",
   "calendar": {
-	"opens": 9,
-	"authored_through": 16,
-	"loop": {
-	  "from": 13,
-	  "period": 4
-	}
+    "opens": 9,
+    "authored_through": 16,
+    "loop": {
+      "from": 13,
+      "period": 4
+    }
   },
   "npcs": {
-	"Coin Flipper": {
-	  "says": {
-		"meet": "Fancy trying your luck? We're running a special game of chance in order to win a unique Golden Pokeball coin to commomerate the Gym Challenge. Flip a coin 5 times and if you can get 5 heads in a row without getting a tails, you'll win the prize. It's $50 per try if you want to give it a go",
-		"repeat": "Fancy trying your luck again? Remember it's $50 per entry and you just need to flip 5 heads in a row to win a Golden Pokeball coin."
-	  },
-	  "move": "idle_right",
-	  "days": "9-16",
-	  "times": "M,A,E",
-	  "at": [1611, 1319]
-	},
-	"Card Buyer": {
-	  "says": {
-		"meet": "You look like you're sitting on a massive stash of cards there. I'll buy the spare cards in your collection as you won't need more than 4 of each. I'll buy all your spares or can sell just the spares of each rarity to me if you don't want them. I'll give you a good price!",
-		"repeat": "You looking to sell off your old bulk that you don't need? I'll take it all off your hands for a good price. You can sell everything all at once or just sell certain rarities at a time if you want."
-	  },
-	  "move": "idle_left",
-	  "days": "9-16",
-	  "times": "M,A,E",
-	  "at": [1892, 1319]
-	},
-	"Sleeve Seller": {
-	  "says": {
-		"meet": "Hello! I have some luxury limited edition card sleeves for sale if you're looking to buy. You won't find these anywhere else.",
-		"repeat": "Hello! Are you interested in some limited edition card sleeves?"
-	  },
-	  "move": "idle_left",
-	  "days": "9-16",
-	  "times": "M,A,E",
-	  "at": [1893, 1511]
-	},
-	"Weighed Pack Seller": {
-	  "says": {
-		"meet": "How's your collection coming along? If you're building a deck, and you're missing some of the less rare cards, I'm selling packs that only contain common and uncommon cards at over half the price. You won't get any rare cards at all but it's a big discount if you just need some commons to finish a deck.",
-		"repeat": "Are you looking for some common and uncommon cards? Remember none of these packs will have rare or holo rare cards, but they're heavily discounted."
-	  },
-	  "move": "idle_right",
-	  "days": "9-16",
-	  "times": "M,A,E",
-	  "at": [1612, 1511]
-	}
+    "Coin Flipper": {
+      "says": {
+        "meet": "Fancy trying your luck? We're running a special game of chance in order to win a unique Golden Pokeball coin to commomerate the Gym Challenge. Flip a coin 5 times and if you can get 5 heads in a row without getting a tails, you'll win the prize. It's $50 per try if you want to give it a go",
+        "repeat": "Fancy trying your luck again? Remember it's $50 per entry and you just need to flip 5 heads in a row to win a Golden Pokeball coin."
+      },
+      "move": "idle_right",
+      "days": "9-16",
+      "times": "M,A,E",
+      "at": [1611, 1319]
+    },
+    "Card Buyer": {
+      "says": {
+        "meet": "You look like you're sitting on a massive stash of cards there. I'll buy the spare cards in your collection as you won't need more than 4 of each. I'll buy all your spares or can sell just the spares of each rarity to me if you don't want them. I'll give you a good price!",
+        "repeat": "You looking to sell off your old bulk that you don't need? I'll take it all off your hands for a good price. You can sell everything all at once or just sell certain rarities at a time if you want."
+      },
+      "move": "idle_left",
+      "days": "9-16",
+      "times": "M,A,E",
+      "at": [1892, 1319]
+    },
+    "Sleeve Seller": {
+      "says": {
+        "meet": "Hello! I have some luxury limited edition card sleeves for sale if you're looking to buy. You won't find these anywhere else.",
+        "repeat": "Hello! Are you interested in some limited edition card sleeves?"
+      },
+      "move": "idle_left",
+      "days": "9-16",
+      "times": "M,A,E",
+      "at": [1893, 1511]
+    },
+    "Weighed Pack Seller": {
+      "says": {
+        "meet": "How's your collection coming along? If you're building a deck, and you're missing some of the less rare cards, I'm selling packs that only contain common and uncommon cards at over half the price. You won't get any rare cards at all but it's a big discount if you just need some commons to finish a deck.",
+        "repeat": "Are you looking for some common and uncommon cards? Remember none of these packs will have rare or holo rare cards, but they're heavily discounted."
+      },
+      "move": "idle_right",
+      "days": "9-16",
+      "times": "M,A,E",
+      "at": [1612, 1511]
+    },
+    "Plaza Queue Marshal": {
+      "at": [1700, 1800],
+      "move": "idle_down_random",
+      "says": {
+        "meet": "Welcome to the Gym Plaza! The Reception is straight ahead through the big doors. You'll need all three of the Card Elders' blessing before they'll let you enter.",
+        "repeat": "The Card Elders can be found at the Town Hall back in Celeste Harbour. Come back once you've beaten them."
+      },
+      "when": [
+        {
+          "days": "9-16",
+          "times": "M,A"
+        }
+      ]
+    },
+    "Hopeful Challenger Reece": {
+      "at": [1560, 1400],
+      "move": {
+        "pattern": "random_wander",
+        "radius": 35,
+        "speed": 45
+      },
+      "says": {
+        "meet": "I've been practising for weeks! Every match in the Gym Hero Challenge is best of three, so one lucky win won't be enough.",
+        "repeat": "I've got butterflies in my stomach. Actual ones, I think. I ate my lunch in the forest."
+      },
+      "when": [
+        {
+          "days": "9-12",
+          "times": "M,A"
+        },
+        {
+          "days": "13-15",
+          "times": "A,E"
+        }
+      ]
+    },
+    "Erika Superfan Lottie": {
+      "at": [1516, 1471],
+      "move": "idle_right",
+      "sitting": true,
+      "says": {
+        "meet": "Erika smells like flowers. I know because I've stood behind her in the queue for juice. Twice!",
+        "repeat": "Erika's Pokemon can drain the life right out of you, and she'll smile at you the whole time she's doing it. She's amazing."
+      },
+      "when": [
+        {
+          "days": "9-12",
+          "times": "A,E"
+        },
+        {
+          "days": "14,16",
+          "times": "M,A"
+        }
+      ]
+    },
+    "Surge Superfan Rocco": {
+      "at": [2172, 1360],
+      "move": "idle_right",
+      "sitting": true,
+      "says": {
+        "meet": "Lt. Surge is going to win this whole thing! His Electric Pokemon will fry the lot of them! Take some Fighting types if you're going to face him.",
+        "repeat": "Surge! Surge! Surge! Sorry, I'm just warming up my voice."
+      },
+      "when": [
+        {
+          "days": "9-11",
+          "times": "M,A"
+        },
+        {
+          "days": "13,15",
+          "times": "A,E"
+        }
+      ]
+    },
+    "Plaza Tour Guide Petra": {
+      "at": [1250, 1200],
+      "move": "idle_up",
+      "says": {
+        "meet": "And on your left is the famous Pikachu and Pichu balloon! It took sixteen people to blow it up, and fourteen of them fainted.",
+        "repeat": "Please don't hug the balloon. I know. I KNOW. But please don't."
+      },
+      "when": [
+        {
+          "days": "9-16/2",
+          "times": "M,A"
+        },
+        {
+          "days": "10-16/2",
+          "times": "A"
+        }
+      ]
+    },
+    "Balloon Hugger Alfie": {
+      "at": [1300, 1190],
+      "move": "idle_up",
+      "says": {
+        "meet": "I want to hug it. She said I'm not allowed to hug it. I'm going to hug it.",
+        "repeat": "It's so big and round and squishy!"
+      },
+      "when": [
+        {
+          "days": "9-11",
+          "times": "M,A"
+        },
+        {
+          "days": "13-16",
+          "times": "M,A"
+        }
+      ]
+    },
+    "Car Enthusiast Barry": {
+      "at": [1050, 1300],
+      "move": "idle_left_random",
+      "says": {
+        "meet": "I don't play the cards. I just come for the car park. There's a smashing selection in today.",
+        "repeat": "There were twice as many here in the afternoon. People go home for their tea, you see."
+      },
+      "when": [
+        {
+          "days": "9-15/2",
+          "times": "A,E"
+        },
+        {
+          "days": "10-16/2",
+          "times": "A"
+        }
+      ]
+    },
+    "Taxi Driver Mo": {
+      "at": [2455, 1640],
+      "move": {
+        "pattern": "random_wander",
+        "radius": 20,
+        "speed": 25
+      },
+      "says": {
+        "meet": "I've done nine trips from the harbour today. Everyone wants to see the old Kanto Gym Leaders. I had Blaine in the back, and he asked me riddles the entire way.",
+        "repeat": "I still don't know the answer to the last one. It's keeping me up at night."
+      },
+      "when": [
+        {
+          "days": "9-16",
+          "times": "E,N"
+        }
+      ]
+    },
+    "Statue Admirer Florence": {
+      "at": [2240, 1180],
+      "move": "idle_up",
+      "says": {
+        "meet": "What a glorious statue. I've been stood here for half an hour and I'm still not sure what it's meant to be.",
+        "repeat": "I think it represents hope. Or possibly a Bellsprout."
+      },
+      "when": [
+        {
+          "days": "9-12",
+          "times": "M,A"
+        },
+        {
+          "days": "14,16",
+          "times": "A,E"
+        }
+      ]
+    },
+    "Pack Opener Jude": {
+      "at": [1560, 1560],
+      "move": "idle_cycle",
+      "says": {
+        "meet": "If you only need commons and uncommons then buy the weighed packs. They're so much cheaper. If you're after a rare, though, you've no chance!",
+        "repeat": "Just one more pack. Then I'll stop. ...One more."
+      },
+      "when": [
+        {
+          "days": "9-12",
+          "times": "A,E"
+        },
+        {
+          "days": "13-16",
+          "times": "M,A"
+        }
+      ]
+    },
+    "Sore Loser Trent": {
+      "at": [1980, 1640],
+      "move": {
+        "pattern": "route",
+        "speed": 90,
+        "mode": "loop",
+        "steps": [
+          {"to": [110, 0]},
+          {"wait": 1, "idle": "idle_down"},
+          {"to": [0, 0]},
+          {"wait": 1, "idle": "idle_down"}
+        ]
+      },
+      "says": {
+        "meet": "Energy Removal is BANNED! Super Energy Removal is BANNED! Half my deck is banned! Why did nobody tell me before I paid to get in?!",
+        "repeat": "Read the banned list before you enter. It's on the desk. I didn't read it. Don't be like me."
+      },
+      "when": [
+        {
+          "days": "10,12",
+          "times": "A,E"
+        },
+        {
+          "days": "13-15",
+          "times": "E,N"
+        }
+      ]
+    },
+    "Picnic Mum Joanna": {
+      "at": [1989, 1247],
+      "move": "idle_left",
+      "sitting": true,
+      "says": {
+        "meet": "My son's in there at the moment. I don't understand the rules at all, but I've made everyone a sandwich and I'll clap when the other parents clap.",
+        "repeat": "He said something about Prize cards. I do hope it's a nice prize."
+      },
+      "when": [
+        {
+          "days": "9-11",
+          "times": "M,A"
+        },
+        {
+          "days": "12",
+          "times": "A"
+        },
+        {
+          "days": "13-16",
+          "times": "A"
+        }
+      ]
+    },
+    "Night Shift Cleaner Olek": {
+      "at": [1760, 1420],
+      "move": {
+        "pattern": "route",
+        "speed": 25,
+        "mode": "pingpong",
+        "steps": [
+          {"to": [0, 180]},
+          {"wait": 4, "idle": "idle_left"}
+        ]
+      },
+      "says": {
+        "meet": "You'd think people would be tired after all that battling, but they still find the energy to drop popcorn everywhere.",
+        "repeat": "It's nice when everyone's gone. Just me, my brush and the fountain... do we have a fountain? I can always hear water."
+      },
+      "when": [
+        {
+          "days": "9-16",
+          "times": "N"
+        }
+      ]
+    },
+    "Orange Seller's Son Marco": {
+      "at": [1704, 1932],
+      "move": "idle_right_random",
+      "says": {
+        "meet": "My dad grows oranges on the next island over. He says these islands have the best in the whole world, and I'm not arguing. I've had eleven today.",
+        "repeat": "I don't feel very well."
+      },
+      "when": [
+        {
+          "days": "9-16/3",
+          "times": "M,A"
+        },
+        {
+          "days": "10-16/3",
+          "times": "A,E"
+        }
+      ]
+    },
+    "League Historian Mavis": {
+      "at": [1333, 1583],
+      "move": "idle_left",
+      "sitting": true,
+      "says": {
+        "meet": "Two of the eight used to be thick as thieves with Team Rocket, you know. Three, if you listen to the rumours. And now they're giving out medals to children!",
+        "repeat": "Giovanni doesn't come out until you've beaten all the others. He always did like to make an entrance."
+      },
+      "when": [
+        {
+          "days": "9-12",
+          "times": "M"
+        },
+        {
+          "days": "13-16",
+          "times": "M,A"
+        }
+      ]
+    }
   },
   "opponents": {
-	"Spectator Pete": {
-	  "says": {
-		"meet": "Heh, I've built a deck entirely from gym cards that just cannot be beaten. You'll never be able to defeat me.",
-		"repeat": "I'm gonna try this deck again.",
-		"first_win": "WHAT! You must have cheated. I'll see you on Reddit.",
-		"rematch_win": "4chan will hear about this.",
-		"loss": "Hahaha! Go woke, go broke kiddo."
-	  },
-	  "sleeve": "Charizard_ETB",
-	  "sleeve_reward": "Charizard_ETB",
-	  "move": "random_wander",
-	  "when": [
-		{
-		  "days": "9",
-		  "times": "E,N"
-		},
-		{
-		  "days": "10",
-		  "times": "A,E,N"
-		},
-		{	 
-		  "days": "11",
-		  "times": "M,A,E"
-		}
-	  ],
-	  "at": [1261, 1511]
-	}
+    "Ace Trainer Blake": {
+      "at": [1248, 1640],
+      "move": {
+        "pattern": "route",
+        "speed": 50,
+        "mode": "loop",
+        "steps": [
+          {"to": [200, 0]},
+          {"wait": 2, "idle": "idle_down"},
+          {"to": [0, 0]},
+          {"wait": 2, "idle": "idle_down"}
+        ]
+      },
+      "says": {
+        "meet": "I'm going to be straight with you. I only need one turn. Once I'm set up, whatever's in front of me is gone. Still want to play?",
+        "repeat": "One turn. That's still all I need.",
+        "first_win": "...You never gave me the one turn.",
+        "rematch_win": "Right. I'll build one that only needs half a turn.",
+        "loss": "Told you. One turn."
+      },
+      "sleeve": "Dragonite_2",
+      "when": [
+        {
+          "days": "11",
+          "times": "A,E"
+        },
+        {
+          "days": "12",
+          "times": "M,A"
+        },
+        {
+          "days": "13",
+          "times": "E,N"
+        },
+        {
+          "days": "15",
+          "times": "M,A"
+        },
+        {
+          "days": "16",
+          "times": "A"
+        }
+      ]
+    },
+    "Ace Trainer Scarlett": {
+      "at": [1333, 1360],
+      "move": "idle_left",
+      "sitting": true,
+      "says": {
+        "meet": "Sit down, there's plenty of room. The thing about my deck is that getting in is easy. It's getting back out that people struggle with.",
+        "repeat": "You came back willingly? They never learn.",
+        "first_win": "You found the way out. Nobody ever finds the way out.",
+        "rematch_win": "I'll leave the next trap a little less obvious. Or a little more.",
+        "loss": "Snap! Did you really not see it?"
+      },
+      "sleeve": "Umbreon_Moon",
+      "when": [
+        {
+          "days": "12",
+          "times": "E,N"
+        },
+        {
+          "days": "13",
+          "times": "M"
+        },
+        {
+          "days": "14",
+          "times": "A,E"
+        },
+        {
+          "days": "16",
+          "times": "M,A,E"
+        }
+      ]
+    }
   }
 }

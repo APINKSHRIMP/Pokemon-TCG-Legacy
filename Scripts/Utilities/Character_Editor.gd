@@ -881,7 +881,7 @@ func _build_dialogue(col: VBoxContainer) -> void:
 ##
 ## This is what pushed the opponent form's right-hand column off the screen: an
 ## OptionButton defaults to fit_to_longest_item, so the music picker -- whose longest
-## entry is "Gym Leader Challenge Battle (PTCG2 Duel Vs Fortress Leader)" -- claimed a
+## entry is "Alexander Battle (PTCG2 Duel Vs Fortress Leader)" -- claimed a
 ## minimum width far past the column, and with horizontal scrolling disabled everything to
 ## its right went past 1920 and was clipped away.
 ##

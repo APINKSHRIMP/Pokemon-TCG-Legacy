@@ -342,7 +342,7 @@
         }
       ],
       "match_format": "best_of_3",
-      "music": "Gym Leader Challenge Battle (PTCG2 Duel Vs Fortress Leader)",
+      "music": "Gym Hero Battle (PTCG Club Master)",
       "restrictions": {
         "banned_card_ids": [
           "base1-75",
@@ -364,7 +364,8 @@
           "No Removal Gym",
           "Chaos Gym"
         ]
-      }
+      },
+      "sleeve": "Arcanine"
     },
     "Gym Challenge Brock": {
       "at": [240, 316],
@@ -388,7 +389,7 @@
         }
       ],
       "match_format": "best_of_3",
-      "music": "Gym Leader Challenge Battle (PTCG2 Duel Vs Fortress Leader)",
+      "music": "Gym Hero Battle (PTCG Club Master)",
       "restrictions": {
         "banned_card_ids": [
           "base1-75",
@@ -410,7 +411,8 @@
           "No Removal Gym",
           "Chaos Gym"
         ]
-      }
+      },
+      "sleeve": "Energy_Fighting"
     },
     "Gym Challenge Erika": {
       "at": [480, 316],
@@ -446,7 +448,7 @@
         }
       ],
       "match_format": "best_of_3",
-      "music": "Gym Leader Challenge Battle (PTCG2 Duel Vs Fortress Leader)",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
       "restrictions": {
         "banned_card_ids": [
           "base1-75",
@@ -468,7 +470,8 @@
           "No Removal Gym",
           "Chaos Gym"
         ]
-      }
+      },
+      "sleeve": "Floral_Flurry"
     },
     "Gym Challenge Giovanni": {
       "at": [480, 205],
@@ -504,7 +507,7 @@
         }
       ],
       "match_format": "best_of_3",
-      "music": "Gym Leader Challenge Battle (PTCG2 Duel Vs Fortress Leader)",
+      "music": "Giovanni Battle (PTCG2 The Final Duel GRs King Biruri)",
       "restrictions": {
         "banned_card_ids": [
           "base1-75",
@@ -526,7 +529,8 @@
           "No Removal Gym",
           "Chaos Gym"
         ]
-      }
+      },
+      "sleeve": "Rocket_Giovanni"
     },
     "Gym Challenge Koga": {
       "at": [240, 205],
@@ -562,7 +566,7 @@
         }
       ],
       "match_format": "best_of_3",
-      "music": "Gym Leader Challenge Battle (PTCG2 Duel Vs Fortress Leader)",
+      "music": "Gym Hero Battle (PTCG Club Master)",
       "restrictions": {
         "banned_card_ids": [
           "base1-75",
@@ -584,7 +588,8 @@
           "No Removal Gym",
           "Chaos Gym"
         ]
-      }
+      },
+      "sleeve": "Weezing"
     },
     "Gym Challenge Lt. Surge": {
       "at": [400, 316],
@@ -620,7 +625,7 @@
         }
       ],
       "match_format": "best_of_3",
-      "music": "Gym Leader Challenge Battle (PTCG2 Duel Vs Fortress Leader)",
+      "music": "Gym Hero Battle (PTCG Club Master)",
       "restrictions": {
         "banned_card_ids": [
           "base1-75",
@@ -642,7 +647,8 @@
           "No Removal Gym",
           "Chaos Gym"
         ]
-      }
+      },
+      "sleeve": "Lightning_ETB"
     },
     "Gym Challenge Misty": {
       "at": [320, 316],
@@ -678,7 +684,7 @@
         }
       ],
       "match_format": "best_of_3",
-      "music": "Gym Leader Challenge Battle (PTCG2 Duel Vs Fortress Leader)",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
       "restrictions": {
         "banned_card_ids": [
           "base1-75",
@@ -700,7 +706,8 @@
           "No Removal Gym",
           "Chaos Gym"
         ]
-      }
+      },
+      "sleeve": "Starter_Blastoise"
     },
     "Gym Challenge Sabrina": {
       "at": [320, 205],
@@ -736,7 +743,7 @@
         }
       ],
       "match_format": "best_of_3",
-      "music": "Gym Leader Challenge Battle (PTCG2 Duel Vs Fortress Leader)",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
       "restrictions": {
         "banned_card_ids": [
           "base1-75",
@@ -758,7 +765,8 @@
           "No Removal Gym",
           "Chaos Gym"
         ]
-      }
+      },
+      "sleeve": "Mewtwo_ETB"
     }
   }
 }
