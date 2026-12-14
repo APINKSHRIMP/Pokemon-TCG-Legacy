@@ -56,6 +56,8 @@ Which section a character sits in decides whether they're battleable. There's no
 | `says` | `meet` · `repeat` · `first_win` · `rematch_win` · `loss` |
 | `requires` | a gate — see below |
 | `loop` | `false` for story characters that must never repeat |
+| `fishing` | `true` = holding a rod; needs a `move` that pins one direction |
+| `sitting` | `true` = on a chair, bench or sunbed: never turns to face backwards when talked to, looks over a shoulder instead; needs a `move` that pins one direction |
 | `when` | rule list, first match wins |
 
 Anything else (`match_effects`, `restrictions`, `npc_type`, `shop_id`,

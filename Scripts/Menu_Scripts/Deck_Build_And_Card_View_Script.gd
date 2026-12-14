@@ -59,24 +59,28 @@ const ENERGY_ROW_Y    := [146.0, 246.0]
 const ENERGY_COUNT_OUTLINE := 7
 
 const COMP_PANEL_Y    := 368.0
-const COMP_PANEL_H    := 246.0
+const COMP_PANEL_H    := 164.0
 
 const COUNT_PILL_Y    := COMP_PANEL_Y + COMP_PANEL_H + 14.0
 const COUNT_PILL_H    := 44.0
-const COMP_ROW_H      := 40.0
-const COMP_METER_H    := 10.0
+
+## The card size slider, between the count pill and the deck tools.
+const SIZE_PANEL_Y    := COUNT_PILL_Y + COUNT_PILL_H + 14.0
+const SIZE_PANEL_H    := 68.0
+const SIZE_VALUE_W    := 90.0
+const COMP_ROW_H      := 24.0
 const SIDE_HEADING_FONT := 17
 const COMP_ROW_FONT     := 16
 
-## The three deck tools, bottom-aligned so they sit under the composition box.
+## The three deck tools, bottom-aligned so they sit under the card size slider.
 const TOOL_BTN_H      := 66.0
 const TOOL_BTN_GAP    := 10.0
 const TOOL_STACK_GAP  := 16.0   # tool stack bottom -> footer
 var TOOL_STACK_BOT    := 972.0
 
-## EIGHT columns, with the cards shrunk to take up exactly the same room.
+## The card at the default eight columns; the live size fills GRID_W with COLUMNS cards.
 const CARD_SIZE_BASE := Vector2(201, 279)
-## Live: grown with UIKit.item_scale() and fitted to GRID_W, see _compute_layout().
+## Live, see _fit_cards().
 var CARD_SIZE         := CARD_SIZE_BASE
 ## Raised from 2: at 2px the cards read as one solid sheet rather than as a grid
 ## of separate items.
@@ -98,7 +102,7 @@ var CARD_V_SEP        := CARD_V_SEP_BASE
 const COUNT_STRIP_H    := 30
 const COUNT_STRIP_FONT := 17
 const COLUMNS_BASE  := 8
-var COLUMNS           := COLUMNS_BASE
+var COLUMNS           := COLUMNS_BASE   # cards per row, set by the card size slider
 const MAX_COPIES    := 4
 const DECK_SIZE     := 60
 
@@ -218,10 +222,15 @@ var _zoom : HoldZoomPreview = null
 # RichTextLabel showing the per-set deck breakdown (created in _ready).
 
 # Sidebar panels built in _build_chrome. _comp_rows maps a COMP_ORDER key to its
-# { count, meter, name } nodes.
+# { count, name } nodes.
 var _comp_rows              : Dictionary = {}
 var _comp_panel             : Control = null
 var _comp_heading           : Label = null
+var _size_panel_nodes       : Array = []
+var _size_slider            : HSlider = null
+var _size_value_label       : Label = null
+## First card in view (fractional) while a card size change waits for its layout; -1 = none.
+var _resize_anchor          : float = -1.0
 var _energy_panel_nodes     : Array = []
 var _deck_count_chip_holder : Control = null
 var _deck_count_chip        : Control = null
@@ -475,12 +484,56 @@ func _compute_layout() -> void:
 		ENERGY_COL_X.append(SIDE_X + float(dx))
 	TOOL_STACK_BOT = UIKit.content_bottom() - TOOL_STACK_GAP
 	GRID_W = SIDE_X - (SIDE_X_BASE - GRID_W_BASE)
-	var fit := UIKit.fit_grid(Vector2(GRID_W, UIKit.content_h()), CARD_SIZE_BASE,
-		Vector2(CARD_H_SEP_BASE, CARD_V_SEP_BASE))
-	CARD_SIZE = (fit["cell"] as Vector2).floor()
-	COLUMNS = int(fit["columns"])
-	CARD_H_SEP = int(floor((fit["gap"] as Vector2).x))
-	CARD_V_SEP = int(round((fit["gap"] as Vector2).y))
+	var columns: int = GameState.deck_card_columns
+	if columns == 0:
+		# Never chosen: as many as fit at about the design size.
+		var pitch: float = (CARD_SIZE_BASE.x + CARD_H_SEP_BASE) * UIKit.item_scale()
+		columns = clampi(roundi(GRID_W / pitch), GameState.DECK_COLUMNS_MIN, GameState.DECK_COLUMNS_MAX)
+	_fit_cards(columns)
+
+
+## Sizes the cards so `columns` of them fill the grid's width.
+func _fit_cards(columns: int) -> void:
+	COLUMNS = columns
+	CARD_H_SEP = roundi(CARD_H_SEP_BASE * UIKit.item_scale())
+	CARD_V_SEP = roundi(CARD_V_SEP_BASE * UIKit.item_scale())
+	var w: float = floorf((GRID_W - CARD_H_SEP * (columns - 1)) / columns)
+	CARD_SIZE = Vector2(w, roundf(w * CARD_SIZE_BASE.y / CARD_SIZE_BASE.x))
+
+
+func _on_card_size_changed(value: float) -> void:
+	var columns := int(value)
+	_size_value_label.text = "%d per row" % columns
+	if columns == COLUMNS:
+		return
+	GameState.set_deck_card_columns(columns)
+	var scroll := grid.get_parent() as ScrollContainer
+	var waiting := _resize_anchor >= 0.0
+	if not waiting:
+		_resize_anchor = scroll.scroll_vertical / (CARD_SIZE.y + CARD_V_SEP) * COLUMNS
+	_fit_cards(columns)
+	grid.columns = COLUMNS
+	for cell in grid.get_children():
+		if not cell.is_queued_for_deletion():
+			_size_grid_cell(cell as Control)
+	if waiting:
+		return
+	# The scroll range only follows once the grid has laid out; keep the same cards in view.
+	await get_tree().process_frame
+	scroll.scroll_vertical = roundi(_resize_anchor / COLUMNS * (CARD_SIZE.y + CARD_V_SEP))
+	_resize_anchor = -1.0
+
+
+## Fits one grid card, and the count strip across its bottom, to CARD_SIZE.
+func _size_grid_cell(cell: Control) -> void:
+	cell.custom_minimum_size = CARD_SIZE
+	cell.size = CARD_SIZE
+	cell.pivot_offset = CARD_SIZE / 2.0   # scale animations grow from the middle
+	var label: Label = cell.get_meta("count_label")
+	label.size = Vector2(CARD_SIZE.x, COUNT_STRIP_H)
+	var strip := label.get_parent() as Control
+	strip.position = Vector2(0, CARD_SIZE.y - COUNT_STRIP_H)
+	strip.size = Vector2(CARD_SIZE.x, COUNT_STRIP_H)
 
 
 ## Everything built in the sidebar band follows the right edge on a live resize
@@ -579,7 +632,9 @@ func _build_chrome() -> void:
 	_build_energy_panel()
 	_build_composition_panel()
 
-	# The three deck tools, bottom-aligned under the composition box.
+	_build_card_size_panel()
+
+	# The three deck tools, bottom-aligned under the card size slider.
 	var tools: Array = [view_deck_btn, load_btn, empty_btn]
 	if DebugMode.is_enabled():
 		_load_opp_btn = Button.new()
@@ -602,8 +657,8 @@ func _build_chrome() -> void:
 			add_child(change_energy_btn)
 		change_energy_btn.text = "Energy style"
 		tools.insert(0, change_energy_btn)
-	# The stack must stay below the deck-count pill under the composition box.
-	var stack_top_min: float = COUNT_PILL_Y + COUNT_PILL_H + TOOL_BTN_GAP
+	# The stack must stay below the card size slider.
+	var stack_top_min: float = SIZE_PANEL_Y + SIZE_PANEL_H + TOOL_BTN_GAP
 	var n_tools: float = float(tools.size())
 	var btn_h: float = minf(TOOL_BTN_H, floorf((TOOL_STACK_BOT - stack_top_min - TOOL_BTN_GAP * (n_tools - 1.0)) / n_tools))
 	for i in tools.size():
@@ -716,18 +771,49 @@ func _build_composition_panel() -> void:
 		count_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		add_child(count_lbl)
 
-		# The meter is rebuilt on every refresh rather than resized, because
-		# UIKit.make_meter bakes its fill width at construction time.
-		var meter_holder := Control.new()
-		meter_holder.position = Vector2(SIDE_X + SIDE_PAD, y + 21.0)
-		meter_holder.size = Vector2(SIDE_W - SIDE_PAD * 2.0, COMP_METER_H)
-		meter_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(meter_holder)
-
-		_comp_rows[key] = { "count": count_lbl, "meter": meter_holder, "name": name_lbl }
+		_comp_rows[key] = { "count": count_lbl, "name": name_lbl }
 		y += COMP_ROW_H
 
 	_build_count_pill()
+
+
+## The card size slider: how many cards the grid shows per row.
+func _build_card_size_panel() -> void:
+	var panel := UIKit.make_panel()
+	panel.position = Vector2(SIDE_X, SIZE_PANEL_Y)
+	panel.size = Vector2(SIDE_W, SIZE_PANEL_H)
+	panel.custom_minimum_size = panel.size
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(panel)
+
+	var heading := Label.new()
+	UIKit.set_label(heading, "small_label", "Card size", "field_mute", SIDE_HEADING_FONT)
+	heading.position = Vector2(SIDE_X + SIDE_PAD, SIZE_PANEL_Y + SIDE_PAD)
+	heading.size = Vector2(SIDE_W - SIDE_PAD * 2.0 - SIZE_VALUE_W, 22.0)
+	add_child(heading)
+
+	_size_value_label = Label.new()
+	UIKit.set_label(_size_value_label, "small_label", "%d per row" % COLUMNS, "field_fg", COMP_ROW_FONT)
+	_size_value_label.position = Vector2(SIDE_X + SIDE_W - SIDE_PAD - SIZE_VALUE_W, SIZE_PANEL_Y + SIDE_PAD)
+	_size_value_label.size = Vector2(SIZE_VALUE_W, 22.0)
+	_size_value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	add_child(_size_value_label)
+
+	_size_slider = HSlider.new()
+	_size_slider.theme = UIKit.base_theme()
+	_size_slider.min_value = GameState.DECK_COLUMNS_MIN
+	_size_slider.max_value = GameState.DECK_COLUMNS_MAX
+	_size_slider.step = 1
+	_size_slider.value = COLUMNS
+	_size_slider.position = Vector2(SIDE_X + SIDE_PAD, SIZE_PANEL_Y + 36.0)
+	_size_slider.size = Vector2(SIDE_W - SIDE_PAD * 2.0, 24.0)
+	_size_slider.value_changed.connect(_on_card_size_changed)
+	# A mouse drag leaves no focus behind, so the arrow keys still move the card cursor.
+	_size_slider.drag_ended.connect(func(_changed: bool) -> void:
+		if not UIKit.nav_active():
+			_size_slider.release_focus())
+	add_child(_size_slider)
+	_size_panel_nodes = [panel, heading, _size_value_label, _size_slider]
 
 
 ##
@@ -748,17 +834,8 @@ func _update_composition_panel() -> void:
 	if _comp_rows.is_empty():
 		return
 	var counts := _deck_composition()
-	var meter_w: float = SIDE_W - SIDE_PAD * 2.0
 	for key in COMP_ORDER:
-		var row: Dictionary = _comp_rows[key]
-		var n: int = int(counts.get(key, 0))
-		(row["count"] as Label).text = str(n)
-		var holder: Control = row["meter"]
-		for c in holder.get_children():
-			c.queue_free()
-		# Measured against the DECK SIZE, not against the largest row: the player
-		# is judging "how much of my sixty is this", not comparing bars.
-		holder.add_child(UIKit.make_meter(float(n), float(DECK_SIZE), meter_w))
+		(_comp_rows[key]["count"] as Label).text = str(int(counts.get(key, 0)))
 
 
 ## Splits the deck into Basic / Stage 1 / Stage 2 / Trainer / Energy.
@@ -1290,8 +1367,8 @@ func _on_change_energy_style_pressed() -> void:
 	var picker_selection := {"style": current_energy_style}
 
 	# ── Card size for the picker grid ──
-	# 20% larger than the standard deck build card size (183×254)
-	var picker_card_size := CARD_SIZE * 1.2   # → ~220 × 305
+	# 20% larger than the default deck build card, whatever the card size slider says
+	var picker_card_size := (CARD_SIZE_BASE * UIKit.item_scale()).floor() * 1.2
 
 	# We'll store references to each row's card nodes so we can animate
 	# the selected row.
@@ -2094,20 +2171,14 @@ func _add_card_to_grid(card_data: Dictionary) -> void:
 		tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		card_rect = tex_rect
 
-	card_rect.custom_minimum_size = CARD_SIZE
-	card_rect.size                = CARD_SIZE
 	# Prevent the card from growing if the grid offers more space
 	card_rect.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	card_rect.size_flags_vertical   = Control.SIZE_SHRINK_BEGIN
-	# Pivot at center so scale animations grow from the middle
-	card_rect.pivot_offset        = CARD_SIZE / 2.0
 
 	# ── Count label ──
 	# Overlaid on the bottom of the card image.
 	var label_bg := ColorRect.new()
 	label_bg.color = Color(0, 0, 0, 0.65)
-	label_bg.position = Vector2(0, CARD_SIZE.y - COUNT_STRIP_H)
-	label_bg.size = Vector2(CARD_SIZE.x, COUNT_STRIP_H)
 	label_bg.z_index = 10
 	label_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -2117,8 +2188,6 @@ func _add_card_to_grid(card_data: Dictionary) -> void:
 	# Spaces around the slash: "1 / 4" reads as a fraction, "1/4" as one token.
 	count_label.text = "%d / %d" % [in_deck, owned]
 	UIKit.style_label(count_label, "hp", "field_fg", COUNT_STRIP_FONT)
-	count_label.position = Vector2.ZERO
-	count_label.size = Vector2(CARD_SIZE.x, COUNT_STRIP_H)
 	count_label.z_index = 11
 	count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -2150,6 +2219,7 @@ func _add_card_to_grid(card_data: Dictionary) -> void:
 	# ── Assemble and add to grid ──
 	label_bg.add_child(count_label)
 	card_rect.add_child(label_bg)
+	_size_grid_cell(card_rect)
 	grid.add_child(card_rect)
 
 
@@ -3305,13 +3375,13 @@ func _set_ui_visibility(visible_flag: bool) -> void:
 		nodes_to_toggle.append(energy_icons[energy_type])
 		nodes_to_toggle.append(energy_labels[energy_type])
 
-	# The two sidebar panels and every row inside the composition box.
+	# The sidebar panels and every row inside the composition box.
 	nodes_to_toggle.append_array(_energy_panel_nodes)
 	for key in _comp_rows:
 		var row: Dictionary = _comp_rows[key]
 		nodes_to_toggle.append(row["count"])
-		nodes_to_toggle.append(row["meter"])
 		nodes_to_toggle.append(row["name"])
+	nodes_to_toggle.append_array(_size_panel_nodes)
 	if _comp_panel != null:
 		nodes_to_toggle.append(_comp_panel)
 	if _comp_heading != null:

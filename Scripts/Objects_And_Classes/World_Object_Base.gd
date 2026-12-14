@@ -153,8 +153,8 @@ var fishing: bool = false
 var _fishing_rod: Sprite2D = null
 var _fishing_paused: bool = false
 
-## The direction this character fishes in -- the one its pattern pins.
-func _fishing_dir() -> String:
+## The direction this character fishes or sits in -- the one its pattern pins.
+func _pinned_dir() -> String:
 	match movement_pattern:
 		"idle_down", "idle_down_random":   return "down"
 		"idle_up", "idle_up_random":       return "up"
@@ -166,7 +166,7 @@ func _fishing_dir() -> String:
 ## Builds the rod exactly as Fishing_Minigame._build_rod / _apply_rod place the
 ## player's, at its rest (cast-out) angle.
 func _setup_fishing_rod() -> void:
-	var dir := _fishing_dir()
+	var dir := _pinned_dir()
 	if not fishing:
 		return
 	if dir == "":
@@ -197,7 +197,25 @@ func _set_fishing_paused(paused: bool) -> void:
 func _refresh_fishing_rod() -> void:
 	if _fishing_rod == null or not is_instance_valid(_fishing_rod):
 		return
-	_fishing_rod.visible = not _fishing_paused and current_facing == _fishing_dir()
+	_fishing_rod.visible = not _fishing_paused and current_facing == _pinned_dir()
+
+
+# ── Sitting characters ───────────────────────────────────────────────────────
+# A character with `"sitting": true` in its data is on a chair, bench or sunbed: they
+# never turn to face backwards out of the seat. Someone behind them gets a look over the
+# shoulder instead -- 90 degrees, to whichever side that person is further towards.
+var sitting: bool = false
+
+## The way to turn to look at a GLOBAL position.
+func facing_toward(target_position: Vector2) -> String:
+	var diff := target_position - global_position
+	var horizontal := "right" if diff.x > 0 else "left"
+	var vertical := "down" if diff.y > 0 else "up"
+	var facing := horizontal if absf(diff.x) > absf(diff.y) else vertical
+	var seat_dir := _pinned_dir() if sitting else ""
+	if seat_dir == "" or DIR_VECTORS[facing] != -DIR_VECTORS[seat_dir]:
+		return facing
+	return vertical if facing == horizontal else horizontal
 
 # ============================================================
 # MOVEMENT HELPERS
@@ -651,11 +669,7 @@ func pause_and_face(target_position: Vector2):
 		_glance_timer = null
 	if lock_facing:
 		return
-	var diff = target_position - global_position
-	if abs(diff.x) > abs(diff.y):
-		current_facing = "right" if diff.x > 0 else "left"
-	else:
-		current_facing = "down" if diff.y > 0 else "up"
+	current_facing = facing_toward(target_position)
 	animated_sprite.play("idle_" + current_facing)
 
 # Mirrors pause_and_face's freezing without turning the sprite.

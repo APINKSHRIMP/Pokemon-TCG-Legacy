@@ -661,9 +661,7 @@ func _face_battled_opponent() -> void:
 			continue
 		if "lock_facing" in child and child.lock_facing:
 			return
-		var diff: Vector2 = _player.global_position - child.global_position
-		var d: String = (("right" if diff.x > 0 else "left") if absf(diff.x) > absf(diff.y)
-			else ("down" if diff.y > 0 else "up"))
+		var d: String = child.facing_toward(_player.global_position)
 		if child.animated_sprite.sprite_frames != null and child.animated_sprite.sprite_frames.has_animation("idle_" + d):
 			child.current_facing = d
 			child.animated_sprite.play("idle_" + d)
@@ -938,6 +936,7 @@ func _configure_opponent_node(opp: Node, entry: Dictionary) -> void:
 	opp.movement_pattern = entry.get("pattern", "idle_random")
 	opp.interact_facing  = entry.get("interact_facing", "")
 	opp.fishing          = bool(entry.get("fishing", false))
+	opp.sitting          = bool(entry.get("sitting", false))
 	opp.patrol_speed     = entry.get("patrol_speed", 60.0)
 	opp.route_steps      = (entry.get("route_steps", []) as Array).duplicate(true)
 	opp.route_mode       = str(entry.get("route_mode", "loop"))
@@ -1005,6 +1004,7 @@ func _configure_npc_node(npc: Node, entry: Dictionary, is_shop: bool) -> void:
 	npc.wander_box       = WorldObjectBase.box_half_extents(entry.get("wander_box"))
 	npc.interact_facing  = entry.get("interact_facing", "")
 	npc.fishing          = bool(entry.get("fishing", false))
+	npc.sitting          = bool(entry.get("sitting", false))
 
 	# Both node types carry a shop_id: the shopkeeper uses it to look up shops.json, and a
 	# service NPC whose stock is data-driven (the sleeve seller) uses it to look up its own

@@ -189,6 +189,7 @@
       "sleeve": "Ditto",
       "sleeve_reward": "Ditto",
       "move": "idle_down",
+      "sitting": true,
       "at": [532, 237],
       "when": [
         {
@@ -212,6 +213,7 @@
       "sleeve": "Mix_Au_Lait",
       "sleeve_reward": "Mix_Au_Lait",
       "move": "idle_up",
+      "sitting": true,
       "at": [627, 409],
       "when": [
         {

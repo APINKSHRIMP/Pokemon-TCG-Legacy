@@ -32,6 +32,7 @@
     "2nd Woman Drinking Juice": {
       "at": [855, 2315],
       "move": "idle_right",
+      "sitting": true,
       "says": {
         "meet": "I managed to get a coin in my cup today, hooray!",
         "repeat": "It's got a cute little picture of Munchlax on it."
@@ -55,6 +56,7 @@
     "3rd Woman Drinking Juice": {
       "at": [1208, 2384],
       "move": "idle_left",
+      "sitting": true,
       "says": {
         "meet": "I just saw the girl over there get a bonus coin in her cup.",
         "repeat": "I also got a munchlax coin once just like that but mine was a different colour!"
@@ -257,6 +259,7 @@
       "days": "3-8",
       "times": "E",
       "move": "idle_left",
+      "sitting": true,
       "requires": "not met: Blaine",
       "says": {
         "meet": "The name's Blaine. I was the gym leader on Cinnabar years ago before the volcano erupted. We moved to the Seafoam islands for a while but it was just never the same. I was the strongest Gym leader back then so take my strongest card.",
@@ -373,6 +376,7 @@
       "days": "3-8",
       "times": "M,A",
       "move": "idle_left",
+      "sitting": true,
       "says": {
         "meet": "I'm an employee on the SS Anne. It's hard work sometimes but it definitely has it's perks.",
         "repeat": "I'm on a rest day today so I can enjoy this beautiful harbour."
@@ -394,6 +398,7 @@
       "days": "2",
       "times": "M,A",
       "move": "idle_right",
+      "sitting": true,
       "says": {
         "meet": "Aint no fish biting today, sharpedo must have scared them all off so we're relaxing today.",
         "repeat": "Can't wait to get back to fishin'!"
@@ -404,6 +409,7 @@
       "days": "2",
       "times": "M,A",
       "move": "idle_left",
+      "sitting": true,
       "says": {
         "meet": "Some days if we can't catch any fish we'll come here for a juice instead.",
         "repeat": "You know what they say, you can take a fish to water but you can't make it drink!..... I think that's what they say?"
@@ -454,6 +460,7 @@
       "days": "3-8",
       "times": "M,A",
       "move": "idle_left",
+      "sitting": true,
       "says": {
         "meet": "Have you seen the dude running non stop all day on the Promenade? I mean I can run well but nothing like that. You look like you could motivate me to run faster, maybe we should run together some time.",
         "repeat": "Come run with me sometime."
@@ -464,6 +471,7 @@
       "days": "3-8",
       "times": "M,A",
       "move": "idle_right",
+      "sitting": true,
       "says": {
         "meet": "We haven't got juice this fresh onboard the Anne.",
         "repeat": "This makes a real nice change."
@@ -474,6 +482,7 @@
       "days": "3-8",
       "times": "M,A",
       "move": "idle_left",
+      "sitting": true,
       "says": {
         "meet": "We see a lot of beach bars but never one as nice as this.",
         "repeat": "I wonder how much we can take back onboard with us."
@@ -677,6 +686,7 @@
       },
       "when": [
         {
+          "sitting": true,
           "days": "3-8",
           "times": "M,A"
         },
@@ -685,6 +695,7 @@
           "days": "3-8",
           "times": "E",
           "move": "idle_right",
+          "sitting": true,
           "says": {
             "meet": "It's nearly time for my girlfriend to finish her shift.",
             "repeat": "I've got the slow cooker on so dinner will be all ready when we get home."
@@ -709,6 +720,7 @@
           "days": "1",
           "times": "M",
           "move": "idle_down",
+          "sitting": true,
           "says": {
             "meet": "Hello! Celeste Harbour is so serene. It's such a great place to live and got everything you could ever need.",
             "repeat": "Me and my girlfriend moved here recently, it's always so quiet and the water is always warm. I don't think we'll ever leave."
@@ -719,6 +731,7 @@
           "days": "2",
           "times": "E",
           "move": "idle_right",
+          "sitting": true,
           "says": {
             "meet": "I'm waiting for my girlfriend to finish work so we can head home for the night.",
             "repeat": "I always get a drink before she finishes."
@@ -731,6 +744,7 @@
       "days": "3-8",
       "times": "M,A",
       "move": "idle_down",
+      "sitting": true,
       "requires": "not met: Misty",
       "says": {
         "meet": "Hey! I'm misty one of the ex Kanto Gym Leaders. A few of us have travelled here on the SS Anne to run the Gym Hero Challenge. If you're into the Pokemon TCG then you should try and challenge us in the Gym Hero Challenge. Take this card as a good luck gift, it's my favourite Pokemon!",
@@ -742,6 +756,7 @@
       "days": "2",
       "times": "M,A",
       "move": "idle_down",
+      "sitting": true,
       "says": {
         "meet": "I always bring my little dude here, the harbour is such a great place for him to grow up.",
         "repeat": "Don't worry about him, I always make sure he's got suncream on and he doesn't move out from under this shade!"
@@ -750,6 +765,7 @@
     "Mother 2": {
       "at": [242, 2338],
       "move": "idle_down",
+      "sitting": true,
       "says": {
         "meet": "My kids love to build sandcastles every day and play that pokemon card game everyone is crazy for.",
         "repeat": "I don't like to build sandcastles or play pokemon, but I love lying on the beach so I'm not complaining!"
@@ -784,6 +800,7 @@
       "days": "3-8",
       "times": "M,A",
       "move": "idle_down",
+      "sitting": true,
       "says": {
         "meet": "My children just love playing at the beach all the time. If it was up to them I think they'd live on the beach!",
         "repeat": "Letting them play is a good chance for me to catch up on reading. I'm currently reading 'The History of Hisui'. I never knew Sinnoh used to be called something else, it's fascinating."
@@ -794,6 +811,7 @@
       "days": "3",
       "times": "M,E",
       "move": "idle_right",
+      "sitting": true,
       "says": {
         "meet": "We're only visiting the harbour but my kids wanted some Pokemon cards so I bought them a few to play with.",
         "repeat": "Please take it easy on them!"
@@ -831,6 +849,7 @@
           "days": "2",
           "times": "M,A",
           "move": "idle_down",
+          "sitting": true,
           "says": {
             "meet": "Good [TIME] [NAME]! I'm going to spend my day here I think. The sun is warm, the wind is calm and I have nothing else to do!",
             "repeat": "I'm glad the beach has reopened today, the great Sharpedo migration is an amazing sight to behold, if not a scary one. It'll be a long time before they're back."
@@ -841,6 +860,7 @@
           "days": "3",
           "times": "M,A",
           "move": "idle_left",
+          "sitting": true,
           "says": {
             "meet": "Hello again. I just about made it to the market but my old legs are very tired so I need a rest now. I've got a lot of shopping to be doing!",
             "repeat": "The big fella over in the other corner sells nothing but rocks. I only stopped to be polite and he talked to me about them for twenty minutes!"
@@ -848,6 +868,7 @@
         },
         {
           "at": [29, 1626],
+          "sitting": true,
           "days": "1",
           "times": "A,E",
           "move": {
@@ -866,6 +887,7 @@
           "days": "2",
           "times": "E",
           "move": "idle_right",
+          "sitting": true,
           "says": {
             "meet": "Good Evening Neighbour! Just thought I'd pop by and get a drink before heading back home for the night. Hope you've had a good day.",
             "repeat": "I'm hoping to do some shopping at the market tomorrow when it reopens, it's a long walk for my old legs but it'll help keep me fit and healthy."
@@ -876,6 +898,7 @@
     "Old Lady On Bench": {
       "at": [-1190, 1474],
       "move": "idle_left",
+      "sitting": true,
       "says": {
         "meet": "Hello! I'm not very good at the Pokemon card game so I gave my cards to my Grandson. He always says 'Weaknesses' and 'Resistances' are key Grandma, but I never understood it myself!.",
         "repeat": "If you always pay attention to a Pokemon's Weaknesses and Resistances then you'll always have a good chance of winning I believe. You can always buy new cards from the Card Mart and hope you get some good ones!"
@@ -1235,6 +1258,7 @@
       "days": "2",
       "times": "M,A,E",
       "move": "idle_down",
+      "sitting": true,
       "says": {
         "meet": "There's always a lot of shells on this beach that have washed up from the water, but I also found this coin. I don't play the Pokemon TCG so you can have it.",
         "repeat": "One time I saw a shellder washed up so I helped it back into the ocean."
@@ -1245,6 +1269,7 @@
       "days": "2",
       "times": "M,A",
       "move": "idle_down",
+      "sitting": true,
       "says": {
         "meet": "Me and my boyfriend used to be professional swimmers but it was far too much hard work.",
         "repeat": "I love that we can just relax on the beach without a lot of pressure from a hardcore lifestyle."
@@ -1255,6 +1280,7 @@
       "days": "2",
       "times": "M,A",
       "move": "idle_down",
+      "sitting": true,
       "says": {
         "meet": "Me and my girlfriend love coming to the beach. Especially when it's as warm as this.",
         "repeat": "I'm not a massive fan of sand but these sunbeds keep you from getting covered in it."
@@ -1263,6 +1289,7 @@
     "Sunbathing Dude 1": {
       "at": [-222, 2273],
       "move": "idle_down",
+      "sitting": true,
       "says": {
         "meet": "We've been at sea for a few days now and finally docked here so it's nice to be back on Land.",
         "repeat": "I've come all the way from Saffron city, I'm one of the managers working at Silph Co."
@@ -1314,6 +1341,7 @@
       "days": "3-8",
       "times": "M,A,E",
       "move": "idle_down",
+      "sitting": true,
       "says": {
         "meet": "I got nothing to do until tonight so I'm taking it easy.",
         "repeat": "I aint doing work if I aint being paid for it."
@@ -1322,6 +1350,7 @@
     "Sunbathing Sailor 2": {
       "at": [-46, 2273],
       "move": "idle_down",
+      "sitting": true,
       "says": {
         "meet": "I actually battled Misty years ago, back when she was Cerulean's gym leader.",
         "repeat": "I lost and I'm too shy to say hello. Not like she'd remember me anyway."
@@ -1456,6 +1485,7 @@
       "days": "2",
       "times": "M,A",
       "move": "idle_left",
+      "sitting": true,
       "says": {
         "meet": "Mmmmmmmmmm............ Have you tried the juice here? Freshly squeezed, straight from the fruit and chilled to perfection.",
         "repeat": "...... Nothing beats an ice cold delicious juice on the beach!"
@@ -1466,6 +1496,7 @@
       "days": "1",
       "times": "M",
       "move": "idle_down",
+      "sitting": true,
       "says": {
         "meet": "I'm so glad we moved here. It smells like freshly cut grass and warm sea air every day here.",
         "repeat": "My husband is so kind and generous, we've already made a lot of great friends here."
@@ -1521,6 +1552,7 @@
           "days": "3-8",
           "times": "E",
           "move": "idle_right",
+          "sitting": true,
           "says": {
             "meet": "Do you ever end up walking more than you thought you were going to?",
             "repeat": "I always end up walking further than I should."
@@ -1548,6 +1580,7 @@
           "days": "2",
           "times": "E",
           "move": "idle_left",
+          "sitting": true,
           "says": {
             "meet": "I managed to walk 20,000 steps today I'm absolutely worn out.",
             "repeat": "I think I walked a bit too far today."
@@ -1744,6 +1777,7 @@
         "repeat": "No more fishing for me today!"
       },
       "move": "idle_right",
+      "sitting": true,
       "days": "1",
       "times": "E",
       "at": [-1759, 691]
@@ -2320,6 +2354,7 @@
           "days": "2,6,8",
           "times": "M,A",
           "move": "idle_right",
+          "sitting": true,
           "says": {
             "meet": "I've been breathing that much fire that I needed an ice cold bev to cool my mouth down.",
             "repeat": "My mouth has been royally singed so I can't even taste the juice."
@@ -2367,6 +2402,7 @@
           "days": "2,6,8",
           "times": "M,A",
           "move": "idle_left",
+          "sitting": true,
           "says": {
             "meet": "I'm so used to hot drinks that it's weird to drink something nice and cold.",
             "repeat": "Have you tried the juice yet?"
@@ -2642,6 +2678,7 @@
     "Jogger Daniel": {
       "at": [-131, 1965],
       "move": "idle_down",
+      "sitting": true,
       "says": {
         "meet": "I've been training for my marathon all day so I'm worn out, I've ran over 30km today alone.",
         "repeat": "I'm still taking a break before heading home.",
@@ -2668,6 +2705,7 @@
     "Painter Jericho": {
       "at": [-238, 628],
       "move": "idle_right",
+      "sitting": true,
       "says": {
         "meet": "The evening sun is the most perfect time to come here and paint... or play cards!",
         "repeat": "I've been painting a lot of great pieces from this spot.",
@@ -2882,6 +2920,7 @@
     "Tourist Alissa": {
       "at": [-366, 2270],
       "move": "idle_down",
+      "sitting": true,
       "says": {
         "meet": "Nothing feels better than the sand beneath your toes after being stuck in your cabin for days on end.",
         "repeat": "I'm so relaxed I could stay here all day.",
@@ -2903,6 +2942,7 @@
     "Tourist Edmund": {
       "at": [765, 1960],
       "move": "idle_down",
+      "sitting": true,
       "says": {
         "meet": "I live in Celadon City so it's rare I get to the beach. I'm here to make the most of it.",
         "repeat": "It won't feel like that long before we have to head onwards.",
@@ -2924,6 +2964,7 @@
     "Young Twin Anna": {
       "at": [1001, 2383],
       "move": "idle_left",
+      "sitting": true,
       "says": {
         "meet": "I've always wanted to play with Pokemon Cards and mummy finally got us some!",
         "repeat": "Yay we get to play again?",
@@ -2949,6 +2990,7 @@
     "Young Twin Nella": {
       "at": [1001, 2403],
       "move": "idle_left",
+      "sitting": true,
       "says": {
         "meet": "I've always wanted to play with Pokemon Cards and mummy finally got us some!",
         "repeat": "Yay we get to play again?",
@@ -3029,6 +3071,7 @@
       "sleeve": "Slowpoke_2",
       "sleeve_reward": "Slowpoke_2",
       "move": "idle_right",
+      "sitting": true,
       "days": "1-12",
       "times": "A",
       "at": [2931, 1363]
@@ -3043,6 +3086,7 @@
       },
       "sleeve": "1_Default_English",
       "move": "idle_right",
+      "sitting": true,
       "days": "2",
       "times": "M",
       "at": [1981, 1094]
@@ -3057,6 +3101,7 @@
       },
       "sleeve": "1_Default_English",
       "move": "idle_left",
+      "sitting": true,
       "days": "2",
       "times": "M",
       "at": [2031, 1094]
@@ -3071,6 +3116,7 @@
       },
       "sleeve": "1_Default_English",
       "move": "idle_left",
+      "sitting": true,
       "days": "2",
       "times": "M",
       "requires": "not flag: cafe_olly_gone",
@@ -3086,6 +3132,7 @@
       },
       "sleeve": "Van_Gogh_Eevee",
       "move": "idle_left",
+      "sitting": true,
       "at": [2143, 1107],
       "when": [
         {
@@ -3095,7 +3142,8 @@
         {
           "at": [855, 2315],
           "days": "3",
-          "times": "E"
+          "times": "E",
+          "move": "idle_right"
         }
       ]
     },

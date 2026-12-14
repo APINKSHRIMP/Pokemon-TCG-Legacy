@@ -371,6 +371,12 @@
     "tested": "2026-11-11",
     "vs": "estimate"
   },
+  "Parasol Lady Sylvie": {
+    "score": 4.03,
+    "stars": 6,
+    "tested": "2026-11-11",
+    "vs": "estimate"
+  },
   "Pikachu Fan Cami": {
     "score": 2.05,
     "stars": 3,
@@ -518,12 +524,6 @@
   "Spectator Pete": {
     "score": 2.5,
     "stars": 1,
-    "tested": "2026-11-11",
-    "vs": "estimate"
-  },
-  "Swimmer Bibi": {
-    "score": 4.03,
-    "stars": 6,
     "tested": "2026-11-11",
     "vs": "estimate"
   },

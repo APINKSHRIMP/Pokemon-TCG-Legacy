@@ -158,9 +158,6 @@ var CANCEL_X     := 1100.0
 # by it. 250 puts them at an effective 260, safely in front.
 const CONTENT_Z := 250
 
-# Selected-icon pulse (matches the card / energy icon animation used elsewhere)
-const PULSE_SCALE   := 1.12
-
 # How far a blocked-out icon is dimmed
 const BLOCKED_ICON_ALPHA := 0.30
 
@@ -967,12 +964,7 @@ func _make_button(text: String, x: float, y: float, w: float, font_size: int) ->
 # Selection visuals
 # ══════════════════════════════════════════════════════════════════════════════
 
-## Swaps an icon between its greyed "icon_" art and its "color_icon_" art, and starts / stops the
-## same grow-and-glow pulse used for cards that are in the deck.
-##
-## _apply_lock re-asserts every icon's look after each click, so this early-outs when the icon is
-## already in the requested state — otherwise every selected icon's pulse would restart (and visibly
-## snap back to full size) each time the player touched any other icon on the screen.
+## An energy type chip: its type colour, faded while idle, full while selected.
 const CHIP_IDLE_SAT   := 0.8
 const CHIP_IDLE_ALPHA := 0.45
 
@@ -1023,22 +1015,8 @@ func _set_icon_selected(icon: Control, selected: bool, force: bool = false) -> v
 			_apply_chip_style(icon as Button, "selected" if selected else "secondary")
 		(icon as Button).add_theme_font_size_override("font_size", CHIP_FONT)
 
-	var old = icon.get_meta("pulse", null)
-	if old != null:
-		old.kill()
-	icon.set_meta("pulse", null)
-
 	icon.scale = Vector2.ONE
 	icon.modulate = Color.WHITE
-
-	# A chip that grows and shrinks forever is the only control in the game that
-	# does, and it fights the thing it is trying to say - a filter is either on or
-	# off, which is a STATE, and the rest of the game spells a state out with the
-	# "selected" button skin.
-	if selected:
-		var skin := "<not a button>"
-		if icon is Button and (icon as Button).theme != null:
-			skin = (icon as Button).theme.resource_path
 
 
 func _set_icon_blocked(icon: Control, blocked: bool, selected: bool) -> void:
@@ -1047,10 +1025,6 @@ func _set_icon_blocked(icon: Control, blocked: bool, selected: bool) -> void:
 		icon.set_meta("blocked", true)
 		if was_blocked:
 			return
-		var old = icon.get_meta("pulse", null)
-		if old != null:
-			old.kill()
-		icon.set_meta("pulse", null)
 		icon.scale = Vector2.ONE
 		icon.modulate = Color(1.0, 1.0, 1.0, BLOCKED_ICON_ALPHA)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE

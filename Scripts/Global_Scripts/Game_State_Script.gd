@@ -260,6 +260,11 @@ var intro_outro_setting: String       = DEFAULT_INTRO_OUTRO
 # The chosen colour theme, persisted alongside the rest.
 var ui_theme_setting: String = ""
 
+# Deck builder cards per row (its card size slider); 0 = never chosen, fit the screen.
+const DECK_COLUMNS_MIN := 4
+const DECK_COLUMNS_MAX := 12
+var deck_card_columns: int = 0
+
 
 # "Board labels": the small captions that name the parts of the match board ("Your
 # hand", "Opponent's hand", the benches, Attacks, Energy cards / Tools, Stadium).
@@ -519,6 +524,12 @@ func set_text_speed(preset: String, save: bool = true) -> void:
 		_save_setting_field("text_speed", text_speed_setting)
 
 
+## Sets how many cards the deck builder shows per row.
+func set_deck_card_columns(columns: int) -> void:
+	deck_card_columns = clampi(columns, DECK_COLUMNS_MIN, DECK_COLUMNS_MAX)
+	_save_setting_field("deck_card_columns", deck_card_columns)
+
+
 ## Reduce motion.
 func set_reduce_motion(choice: String, save: bool = true) -> void:
 	if not choice in REDUCE_MOTION_OPTIONS:
@@ -610,6 +621,9 @@ func _load_animation_speed() -> void:
 	# The colour theme rides along here because this runs once on boot, before any
 	# screen builds.
 	set_ui_theme(str(data.get("ui_theme", "")), false)
+
+	if data.has("deck_card_columns"):
+		deck_card_columns = clampi(int(data["deck_card_columns"]), DECK_COLUMNS_MIN, DECK_COLUMNS_MAX)
 
 	var box_style: String = str(data.get("msgbox_style", DEFAULT_MSGBOX_STYLE))
 	set_msgbox_style(box_style if box_style in MSGBOX_STYLE_OPTIONS else DEFAULT_MSGBOX_STYLE, false)

@@ -180,6 +180,7 @@ static func get_audience_npc_entries() -> Array:
 				"sprite":      slot["sprite"],
 				"position":    {"x": pos.x, "y": pos.y},
 				"pattern":     pattern,
+				"sitting":     true,
 				"meet_text":   "",
 				"repeat_text": "",
 			})

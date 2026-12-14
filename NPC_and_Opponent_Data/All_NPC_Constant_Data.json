@@ -1896,6 +1896,16 @@
       "cpu_retreat_rate": 0,
       "stars": 1
     },
+    "Parasol Lady Sylvie": {
+      "prize_cards": 6,
+      "coin_reward": "Blastoise Blue 2",
+      "sprite": "ParasolLady3",
+      "music": "REPLACEMUSIC",
+      "cash_reward": "135",
+      "deck": "Dark Rainstorm",
+      "message_colour": "light_blue",
+      "stars": 5
+    },
     "Pikachu Fan Cami": {
       "stars": 3,
       "coin_reward": "Pikachu Gold 4",
@@ -2149,16 +2159,6 @@
       "sprite": "Roughneck2",
       "cash_reward": "155",
       "message_colour": "yellow",
-      "stars": 5
-    },
-    "Swimmer Bibi": {
-      "prize_cards": 6,
-      "coin_reward": "Blastoise Blue 2",
-      "sprite": "Swimmer_F3",
-      "music": "REPLACEMUSIC",
-      "cash_reward": "135",
-      "deck": "Dark Rainstorm",
-      "message_colour": "light_blue",
       "stars": 5
     },
     "Swimmer Jordan": {

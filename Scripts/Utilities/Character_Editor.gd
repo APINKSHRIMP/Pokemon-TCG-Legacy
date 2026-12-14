@@ -83,9 +83,9 @@ const CONSTANT_FIELDS_OPP := ["sprite", "message_colour", "deck", "music",
 		"costume_reward", "match_format", "stars", "restrictions", "match_effects"]
 
 ## Optional fields that can legitimately be emptied.
-const CLEARABLE_FIELDS_NPC := ["gift_type", "gift_value", "fishing", "trade", "reactions", "requires"]
+const CLEARABLE_FIELDS_NPC := ["gift_type", "gift_value", "fishing", "sitting", "trade", "reactions", "requires"]
 const CLEARABLE_FIELDS_OPP := ["coin_reward", "card_reward", "pack_reward",
-		"costume_reward", "match_format", "sleeve_reward", "fishing", "stars",
+		"costume_reward", "match_format", "sleeve_reward", "fishing", "sitting", "stars",
 		"restrictions", "match_effects", "requires"]
 
 ## The Difficulty dropdown.
@@ -690,6 +690,14 @@ func _build_identity(col: VBoxContainer) -> void:
 	fishing.add_theme_font_size_override("font_size", FORM_FONT_SIZE)
 	_w["fishing"] = fishing
 	_add_row(col, "Fishing", fishing)
+
+	# On a chair, bench or sunbed: looks over a shoulder at someone behind them instead of
+	# turning right round.
+	var sitting := CheckBox.new()
+	sitting.text = "Sitting on a seat (they must face one way; never turn backwards)"
+	sitting.add_theme_font_size_override("font_size", FORM_FONT_SIZE)
+	_w["sitting"] = sitting
+	_add_row(col, "Sitting", sitting)
 
 
 ## Deck_Ratings.json: fill Difficulty while it is still Automatic, and tick the deck's
@@ -1310,6 +1318,7 @@ func _load_values_into_form() -> void:
 	_load_schedule()
 	_w["loop"].button_pressed = bool(_character_raw.get("loop", true))
 	_w["fishing"].button_pressed = bool(body.get("fishing", false))
+	_w["sitting"].button_pressed = bool(body.get("sitting", false))
 
 	_w["meet"].text = str(says.get("meet", ""))
 	_w["repeat"].text = str(says.get("repeat", ""))
@@ -1501,6 +1510,8 @@ func _collect_values() -> Dictionary:
 	# Only written when ticked; unticking clears it (it is in both CLEARABLE lists).
 	if _w["fishing"].button_pressed:
 		v["fishing"] = true
+	if _w["sitting"].button_pressed:
+		v["sitting"] = true
 
 	var says: Dictionary = {}
 	for key in ["meet", "repeat", "first_win", "rematch_win", "loss"]:
@@ -1612,9 +1623,7 @@ func _build_draft() -> Dictionary:
 	# A new character needs a `move` in the file -- every one of the 249 existing
 	# characters has one.
 	if _mode == Mode.NEW:
-		# A fisher needs a pinned direction to hold the rod in, so never idle_random.
-		to_character["move"] = "idle_random" if _is_opponent() and not values.has("fishing") \
-				else "idle_down"
+		to_character["move"] = _new_pattern(values)
 
 	var to_remove: Array = []
 	if _mode == Mode.EDIT:
@@ -1694,9 +1703,16 @@ func _build_entry(name: String, values: Dictionary, removals: Array = []) -> Dic
 		entry["npc_type"] = "text_only"
 	# Only a brand new character needs a pattern invented for it.
 	if not entry.has("pattern"):
-		entry["pattern"] = "idle_random" if _is_opponent() and not values.has("fishing") \
-				else "idle_down"
+		entry["pattern"] = _new_pattern(values)
 	return entry
+
+
+## The pattern a brand new character starts with. A rod or a seat needs a pinned
+## direction, so a fisher or a sitter is never idle_random.
+func _new_pattern(values: Dictionary) -> String:
+	if _is_opponent() and not values.has("fishing") and not values.has("sitting"):
+		return "idle_random"
+	return "idle_down"
 
 
 # ============================================================

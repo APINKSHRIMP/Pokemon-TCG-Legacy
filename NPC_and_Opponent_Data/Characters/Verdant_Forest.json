@@ -64,6 +64,7 @@
     "Old Guy Neighbour": {
       "at": [1502, 985],
       "move": "idle_down",
+      "sitting": true,
       "loop": false,
       "says": {
         "meet": "Out in the forest too hey? I'm glad they managed to reopen it today, the storm we had last week was really bad.",
@@ -89,6 +90,7 @@
       "days": "5,7-8",
       "times": "M,A,E",
       "move": "idle_left",
+      "sitting": true,
       "requires": "not met: Rocket Pack Gift",
       "says": {
         "meet": "I'm glad we can finally get our hands on these packs. You look like you haven't opened many of these so have one on me. Spread the word you can buy them here.",
@@ -100,6 +102,7 @@
       "days": "6",
       "times": "N",
       "move": "idle_left",
+      "sitting": true,
       "says": {
         "meet": "Me and my husband used to go everywhere, all over the world, but we've slowed down since moving here. It's peaceful here and it makes you appreciate the smaller things",
         "repeat": "The world is large and there's a lot in it, but even this forest itself is a world of it's own, full of life entirely self contained that will never leave it's boundaries."
@@ -176,6 +179,7 @@
     "Card Expert Nathan": {
       "at": [3417, 1381],
       "move": "idle_down",
+      "sitting": true,
       "says": {
         "meet": "Fire Pokemon are my favourite. They're so strong.",
         "repeat": "Looking for another solid match?",
@@ -692,6 +696,7 @@
     "Gentleman Benedict": {
       "at": [3711, 1101],
       "move": "idle_left",
+      "sitting": true,
       "says": {
         "meet": "Good [TIME]. I'm not the most youthful but I love a good match.",
         "repeat": "Hello again, up for another match ey?",
@@ -743,6 +748,7 @@
     "Lady Fiona": {
       "at": [1565, 103],
       "move": "idle_right",
+      "sitting": true,
       "says": {
         "meet": "There's always beauty to be found in even the most seemingly ugly things.",
         "repeat": "Life and everything in it is beauty.",
@@ -867,8 +873,9 @@
       "sleeve_reward": "Pokeball_Black"
     },
     "Old Traveller Cliff": {
-      "at": [-113, 1557],
-      "move": "idle_right",
+      "at": [125, 1619],
+      "move": "idle_down",
+      "sitting": true,
       "says": {
         "meet": "Me and my dear friend arrived on the SS Anne. We've travelled on it a few years in the past.",
         "repeat": "I've lived in many places in my time so I always appreciate being in the now.",
@@ -888,8 +895,9 @@
       ]
     },
     "Old Traveller Harold": {
-      "at": [-85, 1557],
-      "move": "idle_left",
+      "at": [141, 1619],
+      "move": "idle_down",
+      "sitting": true,
       "says": {
         "meet": "I'm travelling the world with my old friend. We've been to many places in our time.",
         "repeat": "Won't be long until we move onto the next place",
@@ -905,6 +913,27 @@
         {
           "days": "7-11/2",
           "times": "M"
+        }
+      ]
+    },
+    "Parasol Lady Sylvie": {
+      "at": [3196, 1062],
+      "move": "idle_down_random",
+      "says": {
+        "meet": "Everyone else runs inside when it rains, but a dark sky is my favourite kind of weather. My deck is one big downpour, do you want to get caught in it?",
+        "repeat": "I can feel another storm coming, are you ready for a rematch?",
+        "first_win": "Oh! The clouds have all cleared up already.",
+        "rematch_win": "You're sunshine through and through, I can't rain on you at all.",
+        "loss": "You should have brought an umbrella!"
+      },
+      "when": [
+        {
+          "days": "8,12",
+          "times": "A"
+        },
+        {
+          "days": "7,10-11",
+          "times": "M,A"
         }
       ]
     },
@@ -1335,6 +1364,7 @@
           "kind": "npc",
           "at": [198, 164],
           "move": "idle_right",
+          "sitting": true,
           "says": {
             "meet": "It's nearly time to go home now so I better round up my kids!",
             "repeat": "We come back here every day because they're all so obsessed with Pikachu!!"
@@ -1346,6 +1376,7 @@
           "kind": "npc",
           "at": [198, 164],
           "move": "idle_right",
+          "sitting": true,
           "says": {
             "meet": "It's nearly time to go home now so I better round up my kids!",
             "repeat": "We come back here every day because they're all so obsessed with Pikachu!!"
@@ -1367,6 +1398,7 @@
           "kind": "npc",
           "at": [198, 164],
           "move": "idle_right",
+          "sitting": true,
           "says": {
             "meet": "It's nearly time to go home now so I better round up my kids!",
             "repeat": "We come back here every day because they're all so obsessed with Pikachu!!"
@@ -1637,41 +1669,12 @@
         }
       ]
     },
-    "Swimmer Bibi": {
-      "at": [2970, 998],
-      "move": {
-        "pattern": "route",
-        "speed": 40,
-        "mode": "loop",
-        "steps": [
-          {"to": [0, 68]},
-          {"to": [68, 68]},
-          {"to": [68, 0]}
-        ]
-      },
-      "says": {
-        "meet": "I much prefer cold fresh water swimming rather than the beach.",
-        "repeat": "Fresh water is so much better than seawater!.",
-        "first_win": "Sea water is far too salty!!",
-        "rematch_win": "I'm going to be a wrinkly prune if I don't get out soon.",
-        "loss": "Freshen up and take a dip!"
-      },
-      "when": [
-        {
-          "days": "8,12",
-          "times": "A"
-        },
-        {
-          "days": "7,10-11",
-          "times": "M,A"
-        }
-      ]
-    },
     "Veteran Sylvester": {
       "at": [1992, 103],
       "days": "8-12/2",
       "times": "A,E,N",
       "move": "idle_left",
+      "sitting": true,
       "says": {
         "meet": "We've travelled the world together and settled here recently. We've been aboard the SS Anne before and it looks like it hasn't changed in years.",
         "repeat": "Good evening, hope you're keeping well.",
@@ -1683,6 +1686,7 @@
     "Young Sage Kai": {
       "at": [3709, 1102],
       "move": "idle_left",
+      "sitting": true,
       "says": {
         "meet": "Have you ever tried meditating in the forest? The atmosphere is perfect for it.",
         "repeat": "Hope you're taking it easy out here.",
@@ -1708,6 +1712,7 @@
     "Youngster Cooper": {
       "at": [1010, 1482],
       "move": "idle_left",
+      "sitting": true,
       "says": {
         "meet": "Have you ever seen a pokemon EXPLODE before? It's CRAZY!",
         "repeat": "I PROMISE I haven't blown anything up!!",
@@ -1733,6 +1738,7 @@
     },
     "Youngster Milo": {
       "at": [-348, 974],
+      "sitting": true,
       "move": {
         "pattern": "idle_down",
         "radius": 65,
