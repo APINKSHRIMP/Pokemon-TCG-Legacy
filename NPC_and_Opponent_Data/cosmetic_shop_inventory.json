@@ -23,16 +23,11 @@
 				{"name": "Squid Bait",     "cost": 50}
 			]},
 			{"title": "Fishing Sleeves", "kind": "sleeve", "columns": 5, "items": [
-				{"name": "Gyarados_3", "cost": 100, "fish_cost": 200},
-				{"name": "Qwilfish",   "cost": 100, "fish_cost": 200},
+				{"name": "Gyarados",   "cost": 100, "fish_cost": 200},
 				{"name": "Magikarp",   "cost": 100, "fish_cost": 200},
 				{"name": "Jellicent",  "cost": 250, "fish_cost": 400},
 				{"name": "Lapras_2",   "cost": 250, "fish_cost": 500},
-				{"name": "Milotic_3",  "cost": 300, "fish_cost": 500},
-				{"name": "Wishiwashi", "cost": 300, "fish_cost": 500},
-				{"name": "Wailord",    "cost": 400, "fish_cost": 600},
-				{"name": "Kingdra",    "cost": 400, "fish_cost": 600},
-				{"name": "Manaphy",    "cost": 500, "fish_cost": 1000}
+				{"name": "Wailord",    "cost": 400, "fish_cost": 600}
 			]},
 			{"title": "Costumes", "kind": "costume", "columns": 3, "items": [
 				{"name": "Fisher_F",  "cost": 200, "fish_cost": 100},

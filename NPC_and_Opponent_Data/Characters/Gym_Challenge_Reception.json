@@ -209,8 +209,8 @@
         "rematch_win": "I'm going to take the challenge anyway!",
         "loss": "Yes! I'm registering right now!"
       },
-      "sleeve": "Stall_Ice_Cream",
-      "sleeve_reward": "Stall_Ice_Cream",
+      "sleeve": "Mix_Au_Lait",
+      "sleeve_reward": "Mix_Au_Lait",
       "move": "idle_up",
       "at": [627, 409],
       "when": [

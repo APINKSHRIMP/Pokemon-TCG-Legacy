@@ -38,7 +38,7 @@ COIN_DIR = os.path.join(IMG, "Coins")
 BATTLE_SPRITE_DIR = os.path.join(IMG, "Character_Sprites", "In_Battle_Sprites")
 OVERWORLD_SPRITE_DIR = os.path.join(IMG, "Character_Sprites", "Overworld_Sprites")
 TALKING_SPRITE_DIR = os.path.join(IMG, "Character_Sprites", "Talking_Sprites")
-SLEEVE_SMALL_DIR = os.path.join(IMG, "Sleeves", "small")
+SLEEVE_DIR = os.path.join(IMG, "Sleeves")
 PACK_DIR = os.path.join(IMG, "Packs")
 ITEM_DIR = os.path.join(IMG, "Assorted_Extras")
 BGM_DIR = os.path.join(ROOT, "Audio", "BGM")
@@ -159,7 +159,7 @@ COINS = files_in(COIN_DIR, {".webp"})
 BATTLE_SPRITES = files_in(BATTLE_SPRITE_DIR, {".webp"})
 BATTLE_SPRITES_LC = lower_map(BATTLE_SPRITES)
 OVERWORLD_SPRITES = files_in(OVERWORLD_SPRITE_DIR, {".webp"})
-SLEEVES_SMALL = files_in(SLEEVE_SMALL_DIR, {".webp"})
+SLEEVES = files_in(SLEEVE_DIR, {".webp"})
 PACKS = files_in(PACK_DIR, {".png"})
 ITEMS = files_in(ITEM_DIR, {".png"})
 BGM = files_in(BGM_DIR, {".ogg", ".mp3", ".wav"})
@@ -244,12 +244,12 @@ def check_costume(where, name):
 
 
 def check_sleeve(where, name):
-    if name not in SLEEVES_SMALL:
-        near = [s for s in SLEEVES_SMALL if s.lower() == name.lower()]
+    if name not in SLEEVES:
+        near = [s for s in SLEEVES if s.lower() == name.lower()]
         if near:
             R.err(where, "sleeve '%s' differs in capitals from '%s'" % (name, near[0]))
         else:
-            R.err(where, "sleeve '%s' has no Image_Assets/Sleeves/small/%s.webp%s" % (name, name, suggest(name, SLEEVES_SMALL)))
+            R.err(where, "sleeve '%s' has no Image_Assets/Sleeves/%s.webp%s" % (name, name, suggest(name, SLEEVES)))
 
 
 def check_pack(where, art):

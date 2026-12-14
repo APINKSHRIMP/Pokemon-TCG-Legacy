@@ -1003,8 +1003,6 @@ func _play_gift_sequence() -> void:
 		_clear_gift()
 
 	for sleeve_name in _sleeve_rewards_for_anim:
-		# The full-size original, not the small/ thumbnail: this is a 430x600 reveal
-		# and a 412px-tall thumbnail would visibly soften.
 		var img: Texture2D = _load_sleeve_texture(sleeve_name)
 		if img == null:
 			continue

@@ -3346,7 +3346,7 @@ func _trade_rows(counts: Variant) -> Array:
 		var id := str(cid)
 		out.append({"id": id, "count": maxi(1, int(counts[cid])), "name": card_friendly_name(id),
 				"owned": GameState.owned_card_count(id),
-				"texture": _load_card_image_with_fallback(_get_card_image_path(id))})
+				"texture": _load_gift_image(_get_card_image_path(id))})
 	return out
 
 ## "Jungle Victreebel" -- the set's name then the card's, no id (what the player sees).
@@ -3506,7 +3506,7 @@ func _prepare_gift_display(gift_type: String, gift_value: String) -> void:
 			# Sleeves are always single-value.
 			_pending_gift_display = {
 				"text": "You received the " + _format_sleeve_name(gift_value) + " card sleeve",
-				"image_paths": ["res://Image_Assets/Sleeves/small/" + gift_value + ".webp"],
+				"image_paths": ["res://Image_Assets/Sleeves/" + gift_value + ".webp"],
 				"kind": "sleeve",
 			}
 		"evo_item":
@@ -3622,7 +3622,7 @@ func _show_gift_display(text: String, image_paths: Array, kind: String) -> void:
 	# (mirrors Pack_Purchase_Script lines 526-532)
 	var entries: Array = []
 	for path in image_paths:
-		var tex: Texture2D = _load_card_image_with_fallback(path)
+		var tex: Texture2D = _load_gift_image(path)
 		if tex == null:
 			push_warning("MapManager: gift image not found: " + path)
 			continue
@@ -4016,20 +4016,11 @@ func _get_type_colour(type_name: String) -> Color:
 		"fairy":     return Color(1.0, 0.4, 0.7)
 		_:           return Color(1.0, 1.0, 1.0)
 
-# Loads a card image, falling back from /Large/ to /Small/ if the large
-# version is missing (failsafe — large images should always exist).
-func _load_card_image_with_fallback(path: String) -> Texture2D:
-	if path == "":
+# The image at `path`, or null when there is none.
+func _load_gift_image(path: String) -> Texture2D:
+	if path == "" or not ResourceLoader.exists(path):
 		return null
-	if ResourceLoader.exists(path):
-		var tex = load(path)
-		if tex != null:
-			return tex
-	if "/Large/" in path:
-		var fallback: String = path.replace("/Large/", "/Small/")
-		if ResourceLoader.exists(fallback):
-			return load(fallback)
-	return null
+	return load(path) as Texture2D
 
 # ============================================================
 # COIN NAME FORMATTING Reorders colour to front and appends

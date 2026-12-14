@@ -61,22 +61,13 @@ func load_card_image(card_passed_uid: String, card_target_size, card_object_ref:
 	# Set the image to a null card in case there's any errors
 	var card_image_path="res://Image_Assets/null.png"
 
-	# Now find the image based on the card card_uid and size
-	# If the image is only being displayed small then no point wasting resources loading large card images and shrinking them down.
-
-	if card_target_size.x < 250 or card_target_size.y < 350:
-		if face_down:
-			card_image_path = sleeve_path if sleeve_path != "" else "res://Image_Assets/Sleeves/1_Default_English.webp"
-		else:
-			card_image_path="res://Image_Assets/Card_Image_Library/"+card_set+"/Small/"+AssetLookup.card_image_name(card_passed_uid)+".webp"
+	if face_down:
+		card_image_path = sleeve_path if sleeve_path != "" else "res://Image_Assets/Sleeves/1_Default_English.webp"
 	else:
-		if face_down:
-			card_image_path = sleeve_path if sleeve_path != "" else "res://Image_Assets/Sleeves/1_Default_English.webp"
-		else:
-			card_image_path="res://Image_Assets/Card_Image_Library/"+card_set+"/Large/"+AssetLookup.card_image_name(card_passed_uid)+".webp"
-	
+		card_image_path = SceneCache.card_image_path(card_passed_uid)
+
 	# Now find the image from the path provided.
-	var card_texture = SceneCache.card_texture(card_image_path) if "/Small/" in card_image_path else load(card_image_path)
+	var card_texture = load(card_image_path) if face_down else SceneCache.card_texture(card_image_path)
 	
 	# check that the file could be found and if so load the image
 	if card_texture != null:
@@ -118,7 +109,7 @@ func load_card_image(card_passed_uid: String, card_target_size, card_object_ref:
 	var under_uid: String = ""
 	if card_object_ref != null and not face_down and card_object_ref.is_ditto_transformed 			and card_passed_uid == card_object_ref.uid:
 		under_uid = card_object_ref.ditto_original_uid
-	_set_underlying_flash(under_uid, card_target_size)
+	_set_underlying_flash(under_uid)
 
 	# Only in a match - the deck builder, shops and so on keep their flat cards.
 	if is_inside_tree():
@@ -133,7 +124,7 @@ func _attach_shadow_if_board() -> void:
 		CardShadow.attach(self)
 
 
-func _set_underlying_flash(original_uid: String, card_target_size) -> void:
+func _set_underlying_flash(original_uid: String) -> void:
 	if original_uid == "":
 		if _under_flash != null and is_instance_valid(_under_flash):
 			remove_child(_under_flash)
@@ -144,9 +135,7 @@ func _set_underlying_flash(original_uid: String, card_target_size) -> void:
 	var split_uid := original_uid.split("-")
 	if split_uid.size() != 2:
 		return
-	var size_dir: String = "Small" if (card_target_size.x < 250 or card_target_size.y < 350) else "Large"
-	var path: String = "res://Image_Assets/Card_Image_Library/" + split_uid[0] + "/" + size_dir + "/" 			+ AssetLookup.card_image_name(original_uid) + ".webp"
-	var tex: Texture2D = SceneCache.card_texture(path) if size_dir == "Small" else load(path)
+	var tex: Texture2D = SceneCache.card_texture(SceneCache.card_image_path(original_uid))
 	if tex == null:
 		return
 	if _under_flash == null or not is_instance_valid(_under_flash):

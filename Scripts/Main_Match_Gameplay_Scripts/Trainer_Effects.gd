@@ -11846,7 +11846,7 @@ func effect_ex15_island_hermit(is_opponent: bool) -> void:
 			ih = face_down.slice(0, min(2, face_down.size()))
 		else:
 			main.force_face_down_selection = true
-			main.force_face_down_sleeve = main.player_sleeve_small
+			main.force_face_down_sleeve = main.player_sleeve_path
 			ih = await main.card_ops.prompt_select_cards(face_down, 0, 2, "ISLAND HERMIT", "Choose up to 2 of your face-down Prize cards to turn face up", "TURN UP")
 			main.force_face_down_selection = false
 			main.force_face_down_sleeve = ""

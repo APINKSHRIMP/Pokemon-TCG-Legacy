@@ -154,7 +154,8 @@ const CARD_LIBRARY_DIR := "res://Image_Assets/Card_Image_Library/"
 
 const DRIFT_SPEED_MIN := 51.0     # px/s, the slowest a card crosses at
 const DRIFT_SPEED_MAX := 144.0    # px/s
-const DRIFT_SCALE_MIN := 0.185    # of the 240x330 Small art, so about 44 x 61px
+const DRIFT_CARD_SIZE := Vector2(240.0, 330.0)
+const DRIFT_SCALE_MIN := 0.185    # of DRIFT_CARD_SIZE, so about 44 x 61px
 const DRIFT_SCALE_MAX := 0.423    # about 102 x 140px, so the biggest is 2.3x the smallest
 const DRIFT_GAP_MIN   := 0.35     # seconds between spawns
 const DRIFT_GAP_MAX   := 1.15
@@ -631,7 +632,7 @@ func _on_save_select_cancelled() -> void:
 # DRIFTING CARDS
 # ============================================================
 
-## Every Small card face in the game, as res:// paths.
+## Every card face in the game, as res:// paths.
 ##
 ## Read off disk rather than out of the set JSON so a card whose art is missing
 ## can never be picked.
@@ -643,8 +644,8 @@ func _build_card_pool() -> void:
 		return
 
 	for set_name in root.get_directories():
-		var small_dir: String = CARD_LIBRARY_DIR + set_name + "/Small/"
-		var set_dir := DirAccess.open(small_dir)
+		var image_dir: String = CARD_LIBRARY_DIR + set_name + "/Large/"
+		var set_dir := DirAccess.open(image_dir)
 		if set_dir == null:
 			continue
 		for fname in set_dir.get_files():
@@ -654,7 +655,7 @@ func _build_card_pool() -> void:
 			elif clean.ends_with(".remap"):
 				clean = clean.trim_suffix(".remap")
 			if clean.ends_with(".webp"):
-				found[small_dir + clean] = true
+				found[image_dir + clean] = true
 
 	_card_pool = PackedStringArray(found.keys())
 
@@ -696,7 +697,7 @@ func _spawn_drift_card() -> void:
 	# Size is picked per card rather than per lane, so a big card and a small one
 	# can travel at the same speed.
 	var scale_factor: float = randf_range(DRIFT_SCALE_MIN, DRIFT_SCALE_MAX)
-	card.size = Vector2(tex.get_width(), tex.get_height()) * scale_factor
+	card.size = DRIFT_CARD_SIZE * scale_factor
 
 	var rightward: bool = randi() % 2 == 0
 	var speed: float = randf_range(DRIFT_SPEED_MIN, DRIFT_SPEED_MAX)

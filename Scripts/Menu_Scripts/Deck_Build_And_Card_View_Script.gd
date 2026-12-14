@@ -1118,37 +1118,6 @@ func _load_energy_style() -> void:
 	current_energy_style = String(GameState.current_data().get("energy_style", "Base1"))
 
 
-## The hold-Shift zoom loads the large one.
-func _small_card_image_path(card_id: String) -> String:
-	return SceneCache.small_card_path(card_id)
-
-
-## Small images come out of SceneCache's card image cache, so a set seen before (or one
-## preloaded in the background) draws without touching the disk.
-func _load_card_texture_small_first(path: String) -> Texture2D:
-	var tex := SceneCache.card_texture(path)
-	if tex != null:
-		return tex
-	var large: String = path.replace("/Small/", "/Large/")
-	if ResourceLoader.exists(large):
-		return load(large)
-	return null
-
-
-## Every card should have a large image; a missing one degrades to the shrunken
-## copy rather than to a blank cell.
-func _load_card_texture_with_fallback(path: String) -> Texture2D:
-	# The six energy icons - the pause menu prewarms them into SceneCache's menu pool.
-	var tex := SceneCache.cached_texture(path)
-	if tex != null:
-		return tex
-	if "/Large/" in path:
-		var fallback: String = path.replace("/Large/", "/Small/")
-		if ResourceLoader.exists(fallback):
-			return load(fallback)
-	return null
-
-
 ## Updates the 6 energy icon TextureRects to show images from the
 ## currently selected energy style.
 func _update_energy_icons() -> void:
@@ -1161,9 +1130,7 @@ func _update_energy_icons() -> void:
 	for i in range(ENERGY_TYPES.size()):
 		var energy_type : String = ENERGY_TYPES[i]
 		var card_id     : String = card_ids[i]
-		var card_set := card_id.split("-")[0]
-		var image_path := "res://Image_Assets/Card_Image_Library/" + card_set + "/Large/" + AssetLookup.card_image_name(card_id) + ".webp"
-		var tex = _load_card_texture_with_fallback(image_path)
+		var tex := SceneCache.card_texture(SceneCache.card_image_path(card_id))
 		if tex != null:
 			energy_icons[energy_type].texture = tex
 			energy_icons[energy_type].material = CardFoil.material_for(tex)
@@ -1401,7 +1368,7 @@ func _on_change_energy_style_pressed() -> void:
 	var picker_paths : Array = []
 	for style_name in GameState.ENERGY_STYLES.keys():
 		for card_id in GameState.ENERGY_STYLES[style_name]:
-			picker_paths.append(_small_card_image_path(String(card_id)))
+			picker_paths.append(SceneCache.card_image_path(String(card_id)))
 	SceneCache.prewarm_card_textures(picker_paths, true)
 	SceneCache.start_build_budget()
 
@@ -1417,8 +1384,8 @@ func _on_change_energy_style_pressed() -> void:
 
 			var card_id : String = card_ids[col]
 			var card_set := card_id.split("-")[0]
-			var image_path := _small_card_image_path(card_id)
-			var tex = _load_card_texture_small_first(image_path)
+			var image_path := SceneCache.card_image_path(card_id)
+			var tex = SceneCache.card_texture(image_path)
 
 			var card_rect := TextureRect.new()
 			if tex:
@@ -1832,7 +1799,7 @@ func _viewer_insert_card_rect(card_id: String) -> void:
 		if _viewer_ids.find(other) > my_order:
 			insert_at = i
 			break
-	var tex := _load_card_texture_small_first(_small_card_image_path(card_id))
+	var tex := SceneCache.card_texture(SceneCache.card_image_path(card_id))
 	var rect := _make_viewer_card_rect(card_id, tex)
 	_viewer_grid.add_child(rect)
 	_viewer_grid.move_child(rect, insert_at)
@@ -1936,7 +1903,7 @@ func _on_view_deck_pressed() -> void:
 
 	var viewer_paths : Array = []
 	for card_id in sorted_ids:
-		viewer_paths.append(_small_card_image_path(String(card_id)))
+		viewer_paths.append(SceneCache.card_image_path(String(card_id)))
 	SceneCache.prewarm_card_textures(viewer_paths, true)
 	SceneCache.start_build_budget()
 
@@ -1948,8 +1915,8 @@ func _on_view_deck_pressed() -> void:
 		var cid        : String = card_id
 		var count      : int    = deck_cards[cid]
 		var card_set   : String = cid.split("-")[0]
-		var image_path : String = _small_card_image_path(cid)
-		var card_texture        = _load_card_texture_small_first(image_path)
+		var image_path : String = SceneCache.card_image_path(cid)
+		var card_texture        = SceneCache.card_texture(image_path)
 
 		for _i in range(count):
 			if not deck_viewer_active:
@@ -1992,7 +1959,7 @@ func _close_deck_viewer() -> void:
 
 # ─── Grid display ────────────────────────────────────────────────────────────
 
-## Starts background loads of the owned cards' small images for the set at unlock
+## Starts background loads of the owned cards' images for the set at unlock
 ## position `pos` straight away (it is about to be drawn), then queues the sets either
 ## side of it, so the arrows usually land on a set that is already in memory.
 func _prewarm_set_images(pos: int) -> void:
@@ -2003,7 +1970,7 @@ func _prewarm_set_images(pos: int) -> void:
 		var paths : Array = []
 		for card_data in _load_owned_cards_for_set(set_list[idx]["set_id"]):
 			if int(card_data.get("owned", 0)) > 0:
-				paths.append(_small_card_image_path(String(card_data["card_id"])))
+				paths.append(SceneCache.card_image_path(String(card_data["card_id"])))
 		SceneCache.prewarm_card_textures(paths, offset == 0)
 
 
@@ -2097,7 +2064,7 @@ func _add_card_to_grid(card_data: Dictionary) -> void:
 	var in_deck   : int    = deck_cards.get(card_id, 0)
 
 	# ── Card visual ──
-	# Owned cards show their Small image; unowned cards load no image at all —
+	# Owned cards show their image; unowned cards load no image at all —
 	# they render as a plain black rectangle the same size as a card (the count
 	# label is still overlaid below).
 	#
@@ -2114,11 +2081,8 @@ func _add_card_to_grid(card_data: Dictionary) -> void:
 	else:
 		var tex_rect := TextureRect.new()
 		var card_set := card_id.split("-")[0]
-		# The large images made the grid noticeably slower to load; the hold-Shift
-		# zoom (CardDetailPanel) loads the large art itself, so only the zoom pays
-		# for it.
-		var image_path := _small_card_image_path(card_id)
-		var card_texture = _load_card_texture_small_first(image_path)
+		var image_path := SceneCache.card_image_path(card_id)
+		var card_texture = SceneCache.card_texture(image_path)
 		if card_texture != null:
 			tex_rect.texture = card_texture
 			tex_rect.material = CardFoil.material_for(card_texture)
@@ -2889,7 +2853,7 @@ func _display_search_results() -> void:
 	var result_paths : Array = []
 	for card_data in search_results:
 		if int(card_data.get("owned", 0)) > 0:
-			result_paths.append(_small_card_image_path(String(card_data["card_id"])))
+			result_paths.append(SceneCache.card_image_path(String(card_data["card_id"])))
 	# The first screenful starts now; the rest (a broad search can be the whole
 	# collection) is queued so starting the loads never hitches a frame.
 	SceneCache.prewarm_card_textures(result_paths.slice(0, SEARCH_PREWARM_NOW), true)
@@ -4418,7 +4382,7 @@ func _walk_fly_entries(entries: Array) -> void:
 
 func _walk_fly_follow(cell: Control, cid: String, copies: int) -> void:
 	var fly := TextureRect.new()
-	fly.texture = _load_card_texture_small_first(_small_card_image_path(cid))
+	fly.texture = SceneCache.card_texture(SceneCache.card_image_path(cid))
 	fly.material = CardFoil.material_for(fly.texture)
 	fly.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	fly.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

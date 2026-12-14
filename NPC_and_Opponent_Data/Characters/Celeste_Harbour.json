@@ -2002,7 +2002,7 @@
         "rematch_win": "Now they're DEFINITELY going to kick me out of the cool guy biker gang...",
         "loss": "Heh heh heh, too easy."
       },
-      "sleeve": "Ariados"
+      "sleeve": "Spinarak"
     },
     "Bad Dude Wayne": {
       "at": [420, 1270],
@@ -2167,7 +2167,7 @@
           "times": "A,E,N"
         }
       ],
-      "sleeve": "Pokeball_3"
+      "sleeve": "Pokeball_1_1_Poke"
     },
     "Bug Catcher Alex": {
       "at": [1625, 2180],
@@ -2222,8 +2222,8 @@
           "times": "M,A,E"
         }
       ],
-      "sleeve": "Scizor",
-      "sleeve_reward": "Scizor"
+      "sleeve": "Spinarak",
+      "sleeve_reward": "Spinarak"
     },
     "Engineer Allan": {
       "at": [-800, 2620],
@@ -2321,8 +2321,8 @@
           }
         }
       ],
-      "sleeve": "Rapidash_2",
-      "sleeve_reward": "Rapidash_2"
+      "sleeve": "Ninetales",
+      "sleeve_reward": "Ninetales"
     },
     "Firebreather Kenneth": {
       "at": [1000, 2475],
@@ -2368,8 +2368,8 @@
           }
         }
       ],
-      "sleeve": "Rapidash",
-      "sleeve_reward": "Rapidash"
+      "sleeve": "Arcanine",
+      "sleeve_reward": "Arcanine"
     },
     "Fisherman Dave": {
       "at": [-600, 2735],
@@ -2422,7 +2422,7 @@
           "times": "M,E"
         }
       ],
-      "sleeve": "Qwilfish",
+      "sleeve": "Magikarp",
       "fishing": true
     },
     "Fisherman John": {
@@ -2453,7 +2453,7 @@
           "times": "M"
         }
       ],
-      "sleeve": "Gyarados_2",
+      "sleeve": "Gyarados",
       "fishing": true
     },
     "Gambler Mick": {
@@ -2622,8 +2622,8 @@
           "times": "M"
         }
       ],
-      "sleeve": "Tyranitar",
-      "sleeve_reward": "Tyranitar"
+      "sleeve": "Tyranitar_2",
+      "sleeve_reward": "Tyranitar_2"
     },
     "Jogger Daniel": {
       "at": [-131, 1965],
@@ -2649,7 +2649,7 @@
           "times": "A,E"
         }
       ],
-      "sleeve": "Pokeball_Pink"
+      "sleeve": "Pokeball_2"
     },
     "Painter Jericho": {
       "at": [-238, 628],
@@ -2812,7 +2812,7 @@
           "times": "A"
         }
       ],
-      "sleeve": "Azurill"
+      "sleeve": "Lapras_2"
     },
     "Swimmer Melissa": {
       "at": [490, 2590],
@@ -2862,8 +2862,8 @@
           "times": "M"
         }
       ],
-      "sleeve": "Octillery",
-      "sleeve_reward": "Octillery"
+      "sleeve": "Pyukumuku",
+      "sleeve_reward": "Pyukumuku"
     },
     "Tourist Alissa": {
       "at": [-366, 2270],
@@ -3070,7 +3070,7 @@
         "rematch_win": "I still love Eevee!!",
         "loss": "Eevee must be really strong!!"
       },
-      "sleeve": "UP_Eevee",
+      "sleeve": "Van_Gogh_Eevee",
       "move": "idle_left",
       "at": [2143, 1107],
       "when": [
@@ -3093,7 +3093,7 @@
         "rematch_win": "Hmmmmm",
         "loss": "Hmmmmmmmmmm"
       },
-      "sleeve": "Team_Magma",
+      "sleeve": "Heatran",
       "move": "idle_random",
       "days": "12",
       "times": "B",

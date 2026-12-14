@@ -443,7 +443,7 @@ func _start_pack_opening() -> void:
 
 	# ── Pre-spawn first card (hidden, flips in after cardback flips out) ──
 	var first_cd  : Dictionary = _pack_cards[0]
-	var first_tex : Texture2D  = _load_card_texture(first_cd.get("id", ""), actual_card_size)
+	var first_tex : Texture2D  = _load_card_texture(first_cd.get("id", ""))
 	var first_rect := TextureRect.new()
 	first_rect.texture             = first_tex
 	first_rect.material            = CardFoil.material_for(first_tex)
@@ -477,7 +477,7 @@ func _start_pack_opening() -> void:
 	for i in range(1, _pack_cards.size()):
 		var cd : Dictionary = _pack_cards[i]
 		var fr := TextureRect.new()
-		fr.texture             = _load_card_texture(cd.get("id", ""), actual_card_size)
+		fr.texture             = _load_card_texture(cd.get("id", ""))
 		fr.material            = CardFoil.material_for(fr.texture)
 		fr.expand_mode         = TextureRect.EXPAND_IGNORE_SIZE
 		fr.stretch_mode        = TextureRect.STRETCH_SCALE
@@ -621,7 +621,7 @@ func _show_card_summary() -> void:
 	var summary_rects : Array = []
 	for i in range(card_count):
 		var cd  : Dictionary = _pack_cards[i]
-		var tex : Texture2D  = _load_card_texture(cd.get("id", ""), summary_size)
+		var tex : Texture2D  = _load_card_texture(cd.get("id", ""))
 		var rect := TextureRect.new()
 		rect.texture             = tex
 		rect.material            = CardFoil.material_for(tex)
@@ -864,17 +864,11 @@ func _save_cards_to_player(set_id: String, cards: Array) -> Dictionary:
 	return new_card_ids
 
 
-func _load_card_texture(card_id: String, target_size: Vector2) -> Texture2D:
+func _load_card_texture(card_id: String) -> Texture2D:
 	var parts := card_id.split("-")
 	if parts.size() < 2:
 		return _load_texture("res://Image_Assets/null.png")
-	var card_set : String = parts[0]
-	var path     : String
-	if target_size.x < 250 or target_size.y < 350:
-		path = "res://Image_Assets/Card_Image_Library/" + card_set + "/Small/" + AssetLookup.card_image_name(card_id) + ".webp"
-	else:
-		path = "res://Image_Assets/Card_Image_Library/" + card_set + "/Large/" + AssetLookup.card_image_name(card_id) + ".webp"
-	var tex := SceneCache.card_texture(path) if "/Small/" in path else _load_texture(path)
+	var tex := SceneCache.card_texture(SceneCache.card_image_path(card_id))
 	if tex == null:
 		tex = _load_texture("res://Image_Assets/null.png")
 	return tex

@@ -71,8 +71,8 @@
 		"rematch_win": "4chan will hear about this.",
 		"loss": "Hahaha! Go woke, go broke kiddo."
 	  },
-	  "sleeve": "Giga_Charizard_ETB",
-	  "sleeve_reward": "Giga_Charizard_ETB",
+	  "sleeve": "Charizard_ETB",
+	  "sleeve_reward": "Charizard_ETB",
 	  "move": "random_wander",
 	  "when": [
 		{

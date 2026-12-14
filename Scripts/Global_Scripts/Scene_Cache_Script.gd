@@ -164,21 +164,20 @@ func _drain_completed() -> void:
 # ============================================================
 # TEXTURE CACHE (card art + menu art)
 #
-# A small card image costs ~5.6 ms to load on the main thread (measured), so a
-# 160-card set stalled the deck builder for about a second.
+# Loading a whole set's card images on the main thread stalls the deck builder, so they
+# load in the background and stay in memory.
 #
-# Pools, each capped and dropping its least recently used entry: "card" - SMALL card
-# images only (~460 KB of video memory each, so all ~3,200 would be ~1.4 GB - hence
-# the cap rather than "cache everything").
+# Pools, each capped and dropping its least recently used entry. A card image is ~2 MB of
+# video memory, so all ~1,600 would be over 3 GB - hence the cap rather than "cache everything".
 #
 # ============================================================
 
 ## Lower it if a low-end GPU runs short.
-const CARD_CACHE_MAX := 900
+const CARD_CACHE_MAX := 300
 const MENU_CACHE_MAX := 600
 const COIN_CACHE_MAX := 450
 const COSTUME_CACHE_MAX := 450
-const SLEEVE_CACHE_MAX := 650
+const SLEEVE_CACHE_MAX := 200
 
 ## Replaced one-item-per-frame, which made a 160-item grid take ~2.7 s even with
 ## every image in memory.
@@ -190,7 +189,7 @@ var OWNED_CARDS_FOLDER: String:
 const CARD_LIBRARY_DIR := "res://Image_Assets/Card_Image_Library/"
 const COIN_FOLDER := "res://Image_Assets/Coins/"
 const COSTUME_FOLDER := "res://Image_Assets/Character_Sprites/In_Battle_Sprites/"
-const SLEEVE_SMALL_FOLDER := "res://Image_Assets/Sleeves/small/"
+const SLEEVE_FOLDER := "res://Image_Assets/Sleeves/"
 
 var _pools: Dictionary = {"card": {}, "menu": {}, "coin": {}, "costume": {}, "sleeve": {}}   # pool -> {path -> Texture2D}, oldest-used first
 const _POOL_MAX := {"card": CARD_CACHE_MAX, "menu": MENU_CACHE_MAX,
@@ -204,13 +203,13 @@ var _owned_prewarm_wanted: bool = false
 var _budget_start_usec: int = 0
 
 
-## The small-image path for a card id ("base1-4").
-static func small_card_path(card_id: String) -> String:
+## The image path for a card id ("base1-4").
+static func card_image_path(card_id: String) -> String:
 	var card_set := card_id.split("-")[0]
-	return CARD_LIBRARY_DIR + card_set + "/Small/" + AssetLookup.card_image_name(card_id) + ".webp"
+	return CARD_LIBRARY_DIR + card_set + "/Large/" + AssetLookup.card_image_name(card_id) + ".webp"
 
 
-## A small card image, from memory when it has been loaded before.
+## A card image, from memory when it has been loaded before.
 func card_texture(path: String) -> Texture2D:
 	return cached_texture(path, "card")
 
@@ -278,7 +277,7 @@ func _request_texture(path: String, pool: String) -> void:
 	_tex_pending[path] = pool
 
 
-## Background-loads the small image of every card the player owns at least one of.
+## Background-loads the image of every card the player owns at least one of, up to the cap.
 func prewarm_owned_cards() -> void:
 	var paths: Array = []
 	var dir := DirAccess.open(OWNED_CARDS_FOLDER)
@@ -290,7 +289,7 @@ func prewarm_owned_cards() -> void:
 	prewarm_card_textures(paths)
 
 
-## Small-image paths of every card owned at least once in one owned-cards file.
+## Image paths of every card owned at least once in one owned-cards file.
 func _owned_card_paths_in_file(path: String) -> Array:
 	var out: Array = []
 	var data = _read_json(path)
@@ -298,7 +297,7 @@ func _owned_card_paths_in_file(path: String) -> Array:
 		return out
 	for entry in data.get("owned_cards", []):
 		if entry is Dictionary and int(entry.get("owned", 0)) > 0:
-			out.append(small_card_path(String(entry.get("card_id", ""))))
+			out.append(card_image_path(String(entry.get("card_id", ""))))
 	return out
 
 
@@ -333,14 +332,14 @@ func predict_menu_screens() -> void:
 			var deck_paths: Array = []
 			for entry in deck:
 				if entry is Dictionary and entry.has("id"):
-					deck_paths.append(small_card_path(String(entry["id"])))
+					deck_paths.append(card_image_path(String(entry["id"])))
 			prewarm_card_textures(deck_paths)
 	var style := String(current.get("energy_style", "Base1"))
 	if GameState.ENERGY_STYLES.has(style):
 		var icon_paths: Array = []
 		for card_id in GameState.ENERGY_STYLES[style]:
-			icon_paths.append(small_card_path(String(card_id)).replace("/Small/", "/Large/"))
-		prewarm_textures(icon_paths)
+			icon_paths.append(card_image_path(String(card_id)))
+		prewarm_card_textures(icon_paths)
 
 	# 2-4.
 	var coin_paths: Array = []
@@ -348,7 +347,7 @@ func predict_menu_screens() -> void:
 		coin_paths.append(COIN_FOLDER + String(coin))
 	prewarm_textures(coin_paths, "coin")
 	prewarm_textures(_owned_files_in(COSTUME_FOLDER, GameState.progress.get("costumes", []), false), "costume")
-	prewarm_textures(_owned_files_in(SLEEVE_SMALL_FOLDER, GameState.progress.get("sleeves", []), true), "sleeve")
+	prewarm_textures(_owned_files_in(SLEEVE_FOLDER, GameState.progress.get("sleeves", []), true), "sleeve")
 	# Only when something new was queued: printing is slow enough on Windows to be
 	# the costliest part of a repeat call.
 	if not _prewarm_queue.is_empty():

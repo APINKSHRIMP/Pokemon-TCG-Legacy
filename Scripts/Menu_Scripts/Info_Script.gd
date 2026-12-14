@@ -172,7 +172,7 @@ func _build_card_left() -> void:
 	var data := GameState.current_data()
 	var sleeve := String(data.get("sleeve", ""))
 	if sleeve != "":
-		_add_equipped_thumb(GameState.SLEEVE_SMALL_FOLDER + "/" + sleeve + ".webp",
+		_add_equipped_thumb(GameState.SLEEVE_ASSET_FOLDER + "/" + sleeve + ".webp",
 			_card_origin + SLEEVE_POS, SLEEVE_SIZE, "Sleeve")
 	var coin := String(data.get("coin", ""))
 	if coin != "":

@@ -26019,7 +26019,7 @@ func _pick_blind_from_hand(hand: Array, chooser_is_opponent: bool, label: String
 	blind_pool.shuffle()
 	# Face down, in the OPPONENT's sleeve — the pool is their hand.
 	main.force_face_down_selection = true
-	main.force_face_down_sleeve = main.opponent_sleeve_small
+	main.force_face_down_sleeve = main.opponent_sleeve_path
 	# "Take" described the mechanic; the card says "choose", and the whole point of
 	# this screen is that the player is making the choice the card asks for.
 	var chosen = await main.card_ops.prompt_select_card(blind_pool,
@@ -26052,7 +26052,7 @@ func _pick_blind_many_from_hand(hand: Array, chooser_is_opponent: bool, n: int, 
 	if chooser_is_opponent:
 		return blind_pool.slice(0, n)
 	main.force_face_down_selection = true
-	main.force_face_down_sleeve = main.opponent_sleeve_small
+	main.force_face_down_sleeve = main.opponent_sleeve_path
 	var picks: Array = await main.card_ops.prompt_select_cards(blind_pool, n, n,
 		label + " — CHOOSE " + str(n) + " WITHOUT LOOKING",
 		"Pick " + str(n) + " of your opponent's cards. You cannot see what they are.", "CHOOSE")

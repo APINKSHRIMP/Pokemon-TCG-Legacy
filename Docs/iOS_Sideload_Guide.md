@@ -32,7 +32,7 @@ In PowerShell, from the project folder:
 py -3 .github\ios\make_ipa.py "$env:USERPROFILE\Downloads\PokemonTCGLegacy-shell.zip"
 ```
 
-That saves the shell and writes `C:\PKM TCG LEGACY\iOS Builds\PokemonTCGLegacy.ipa`.
+That saves the shell and writes `D:\PKM TCG LEGACY\iOS Builds\PokemonTCGLegacy.ipa`.
 After the first time, you don't need to pass the shell again:
 
 ```powershell

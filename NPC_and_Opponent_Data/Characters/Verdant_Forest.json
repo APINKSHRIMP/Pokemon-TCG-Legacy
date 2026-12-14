@@ -131,7 +131,7 @@
           "times": "A,E,N"
         }
       ],
-      "sleeve": "Aurorus"
+      "sleeve": "Celestial_Espeon"
     },
     "Card Expert Nathan": {
       "at": [3417, 1381],
@@ -823,8 +823,8 @@
           "times": "A,E"
         }
       ],
-      "sleeve": "Pokeball_Pink",
-      "sleeve_reward": "Pokeball_Pink"
+      "sleeve": "Pokeball_Black",
+      "sleeve_reward": "Pokeball_Black"
     },
     "Old Traveller Cliff": {
       "at": [-113, 1557],
@@ -1689,7 +1689,7 @@
           "times": "M"
         }
       ],
-      "sleeve": "Pokeball"
+      "sleeve": "Pokeball_3"
     },
     "Youngster Milo": {
       "at": [-348, 974],
@@ -1719,7 +1719,7 @@
           "times": "M,A"
         }
       ],
-      "sleeve": "Ariados"
+      "sleeve": "Spinarak"
     }
   }
 }

@@ -2596,7 +2596,7 @@ func mark_gift_received(npc_name: String):
 const COIN_ASSET_FOLDER    := "res://Image_Assets/Coins"
 const COIN_BACK_IMAGE      := "Back Basic.webp"   # placeholder art for unowned coins, not a collectible
 const COSTUME_ASSET_FOLDER := "res://Image_Assets/Character_Sprites/In_Battle_Sprites"
-const SLEEVE_SMALL_FOLDER  := "res://Image_Assets/Sleeves/small"  # what the sleeve grid lists
+const SLEEVE_ASSET_FOLDER  := "res://Image_Assets/Sleeves"
 
 # Lists the real asset files in a res:// folder.
 func list_asset_files(folder: String) -> Dictionary:
@@ -2652,7 +2652,7 @@ func get_costume_universe() -> Dictionary:
 # progress["sleeves"] holds bare basenames: "Ditto".
 func get_sleeve_universe(include_defaults: bool = false) -> Dictionary:
 	var out: Dictionary = {}
-	for fname in list_asset_files(SLEEVE_SMALL_FOLDER):
+	for fname in list_asset_files(SLEEVE_ASSET_FOLDER):
 		if not include_defaults and String(fname).begins_with(DEFAULT_SLEEVE_PREFIX):
 			continue
 		out[String(fname).get_basename()] = true

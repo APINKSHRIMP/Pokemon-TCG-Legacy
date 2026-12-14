@@ -2,11 +2,9 @@ extends CollectionScreen
 
 ## The sleeves: every card back, the owned ones pickable.
 
-const SLEEVE_FOLDER       := "res://Image_Assets/Sleeves"         # full size, for the preview
-const SLEEVE_SMALL_FOLDER := "res://Image_Assets/Sleeves/small"   # 412px tall, for the grid
-const UNPICKED            := Color(0.8, 0.8, 0.8)
-const PICKED_SCALE        := Vector2(1.1, 1.1)
-const ZOOM_SIZE           := Vector2(1000.0, 980.0)
+const UNPICKED     := Color(0.8, 0.8, 0.8)
+const PICKED_SCALE := Vector2(1.1, 1.1)
+const ZOOM_SIZE    := Vector2(1000.0, 980.0)
 
 ## Owned sleeve names, without an extension.
 var _owned : Dictionary = {}
@@ -26,7 +24,7 @@ func _configure() -> void:
 
 func _list_items() -> Array:
 	var names: Array = []
-	for f in GameState.list_asset_files(SLEEVE_SMALL_FOLDER):
+	for f in GameState.list_asset_files(GameState.SLEEVE_ASSET_FOLDER):
 		names.append(String(f).get_basename())
 	names.sort()
 	return names
@@ -45,9 +43,7 @@ func _build_tile(item_name: String, owned: bool) -> Control:
 	tile.custom_minimum_size = cell
 	tile.clip_contents = true
 	if owned:
-		var texture := SceneCache.cached_texture(SLEEVE_SMALL_FOLDER + "/" + item_name + ".webp", "sleeve")
-		if texture == null:
-			texture = _full_size(item_name)
+		var texture := SceneCache.cached_texture(SceneCache.SLEEVE_FOLDER + item_name + ".webp", "sleeve")
 		if texture == null:
 			tile.free()
 			return null
@@ -60,16 +56,8 @@ func _build_tile(item_name: String, owned: bool) -> Control:
 	return tile
 
 
-func _full_size(item_name: String) -> Texture2D:
-	var path := SLEEVE_FOLDER + "/" + item_name + ".webp"
-	return load(path) as Texture2D if ResourceLoader.exists(path) else null
-
-
 func _zoom_art(tile: Control) -> Dictionary:
-	var texture := _full_size(_name_of(tile))
-	if texture == null:
-		texture = (tile.get_child(0) as TextureRect).texture
-	return {"texture": texture, "max": ZOOM_SIZE * UIKit.item_scale(),
+	return {"texture": (tile.get_child(0) as TextureRect).texture, "max": ZOOM_SIZE * UIKit.item_scale(),
 		"credit": CreditsData.sleeve_artist(_name_of(tile))}
 
 

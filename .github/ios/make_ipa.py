@@ -24,7 +24,7 @@ import zipfile
 from pathlib import Path
 
 GODOT = Path(r"C:\Godot\Godot_v4.6.1-stable_win64_console.exe")
-OUT_DIR = Path(r"C:\PKM TCG LEGACY\iOS Builds")
+OUT_DIR = Path(r"D:\PKM TCG LEGACY\iOS Builds")
 APP = "PokemonTCGLegacy"
 
 ROOT = Path(__file__).resolve().parents[2]

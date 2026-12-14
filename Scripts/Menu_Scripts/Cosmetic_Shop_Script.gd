@@ -94,8 +94,7 @@ const MAX_COLUMNS  := 4
 const CELL_SEP     := 60
 
 ## ASPECT is width/height; MAX_CELL_H caps the cell so a small stock list never upscales
-## the source past its native size. sleeve : the card-back box (432 x 594), thumbnails are
-## 300 x 412 costume: the battle sprites are square, and are drawn at their native 160px
+## the source past its native size. sleeve: the card-back box (432 x 594). costume: the battle sprites are square, and are drawn at their native 160px
 const SLEEVE_ASPECT   := 432.0 / 594.0
 const SLEEVE_MAX_CELL := 412.0
 ## Everything that is not a sleeve is drawn in a square cell and aspect-fitted inside it,
@@ -380,18 +379,7 @@ func _grid_area_size() -> Vector2:
 
 # ─── Texture resolution ──────────────────────────────────────────────────────
 
-## Grid art.
-##
-## The thumbnails are 300x412 and SLEEVE_MAX_CELL is 412, so a shop stocking only a
-## few sleeves drew each one at up to 1.37x its source and they visibly softened.
 func _load_item_texture(item_name: String, kind: String) -> Texture2D:
-	if kind != KIND_SLEEVE:
-		return _load_flat_texture(item_name, kind)
-	return _load_item_texture_full(item_name, kind)
-
-
-## Same lookup at full size, for the purchase reveal.
-func _load_item_texture_full(item_name: String, kind: String) -> Texture2D:
 	if kind != KIND_SLEEVE:
 		return _load_flat_texture(item_name, kind)
 
@@ -834,7 +822,7 @@ func _show_purchase_display(item_name: String, kind: String, display_name: Strin
 	buy_btn.disabled    = true
 	cancel_btn.disabled = true
 
-	var item_tex := _load_item_texture_full(item_name, kind)
+	var item_tex := _load_item_texture(item_name, kind)
 
 	# Full-screen overlay layer above everything
 	var overlay_layer := CanvasLayer.new()

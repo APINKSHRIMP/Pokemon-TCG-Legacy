@@ -357,7 +357,7 @@ func on_player_active_set() -> void:
 		main.opponent_hand.append(theirs)
 		theirs.current_location = "hand"
 		main.display_hand_cards_array(main.opponent_hand, main.opponent_hand_container,
-			main.OPP_HAND_CARD, main.hide_hidden_cards, 1300.0, 12, main.opponent_sleeve_small)
+			main.OPP_HAND_CARD, main.hide_hidden_cards, 1300.0, 12, main.opponent_sleeve_path)
 	candidate.current_location = "active"
 	main.opponent_active_pokemon = candidate
 	main.display_pokemon(true)

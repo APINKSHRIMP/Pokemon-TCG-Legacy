@@ -963,7 +963,7 @@ func _sprite_for(data: Dictionary) -> Texture2D:
 	return load(path)
 
 
-## Same resolution as Main_Match_Core._resolve_sleeve_path(small = false).
+## Same resolution as Main_Match_Core._resolve_sleeve_path().
 func _sleeve_texture(sleeve_name: String) -> Texture2D:
 	if sleeve_name != "" and sleeve_name != "default":
 		var path: String = "res://Image_Assets/Sleeves/" + sleeve_name + ".webp"

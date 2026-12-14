@@ -22,7 +22,7 @@ enum Kind { SPRITE, COIN, SLEEVE, COSTUME, POKEMON }
 
 const SPRITE_DIR   := "res://Image_Assets/Character_Sprites/Overworld_Sprites/"
 const COIN_DIR     := "res://Image_Assets/Coins/"
-const SLEEVE_DIR   := "res://Image_Assets/Sleeves/small/"
+const SLEEVE_DIR   := "res://Image_Assets/Sleeves/"
 const COSTUME_DIR  := "res://Image_Assets/Character_Sprites/In_Battle_Sprites/"
 const PORTRAIT_DIR := "res://Image_Assets/Character_Sprites/In_Battle_Sprites/"
 

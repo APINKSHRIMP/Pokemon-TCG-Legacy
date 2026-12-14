@@ -382,8 +382,8 @@ var theme_negative : Theme:
 var card_display_script = preload("res://Scripts/Global_Scripts/Card_Image_Loader_Script.gd")
 var card_back_texture: Texture2D          # player's sleeve small — set in _ready
 var opponent_card_back_texture: Texture2D # opponent's sleeve small — set in _ready
-var player_sleeve_small: String = ""
-var opponent_sleeve_small: String = ""
+var player_sleeve_path: String = ""
+var opponent_sleeve_path: String = ""
 var player_sleeve_border_color: Color = Color(0.15, 0.15, 0.15, 1.0)
 var opponent_sleeve_border_color: Color = Color(0.15, 0.15, 0.15, 1.0)
 
@@ -728,7 +728,7 @@ func show_enlarged_array_selection_mode(card_array: Array) -> void:
 		if force_face_down_selection and force_face_down_sleeve != "":
 			selection_sleeve = force_face_down_sleeve
 		else:
-			selection_sleeve = opponent_sleeve_small if (is_same(card_array, opponent_hand) or is_same(card_array, opponent_prize_cards)) else player_sleeve_small
+			selection_sleeve = opponent_sleeve_path if (is_same(card_array, opponent_hand) or is_same(card_array, opponent_prize_cards)) else player_sleeve_path
 
 	# --- UNIFIED SIZING SYSTEM --- The white zone is the usable display area between the hint label
 	# bottom and the action buttons.
@@ -3470,7 +3470,7 @@ func refresh_both_hands() -> void:
 func refresh_hand_display(is_opponent: bool) -> void:
 	if is_opponent:
 		_clairvoyance_shown = _clairvoyance_on()
-		display_hand_cards_array(opponent_hand, opponent_hand_container, OPP_HAND_CARD, hide_hidden_cards and not _clairvoyance_shown, 400, 7, opponent_sleeve_small)
+		display_hand_cards_array(opponent_hand, opponent_hand_container, OPP_HAND_CARD, hide_hidden_cards and not _clairvoyance_shown, 400, 7, opponent_sleeve_path)
 	else:
 		_place_player_hand_box()
 		display_hand_cards_array(player_hand, player_hand_container, player_hand_card_size())
@@ -3767,7 +3767,7 @@ func display_prize_cards(is_opponent: bool) -> void:
 		prize_cards_container.add_child(prize_card_display)
 		
 		# Load the card image with a size appropriate for prize cards
-		var prize_sleeve = opponent_sleeve_small if is_opponent else player_sleeve_small
+		var prize_sleeve = opponent_sleeve_path if is_opponent else player_sleeve_path
 		prize_card_display.load_card_image(prize_card.uid, PRIZE_SIZE, prize_card, hide_hidden_cards and not prize_is_face_up(prize_card, is_opponent), prize_sleeve)
 		
 		# Connect the signal so prize cards can be clicked if needed
@@ -6409,11 +6409,11 @@ func load_deck_from_file(deck_file_path: String) -> Array:
 	# Load the deck as parsed data
 	var deck_data = new_json_object.data
 
-	# Start every card's small image loading on background threads now, so the hand,
+	# Start every card's image loading on background threads now, so the hand,
 	# bench and pile views never wait on the disk mid-match (SceneCache card cache).
 	var image_paths : Array = []
 	for this_card in deck_data:
-		image_paths.append(SceneCache.small_card_path(String(this_card["id"])))
+		image_paths.append(SceneCache.card_image_path(String(this_card["id"])))
 	SceneCache.prewarm_card_textures(image_paths, true)
 	var vfx_ids: Array = []
 	for this_card in deck_data:
@@ -6497,7 +6497,7 @@ func setup_opponent(opponent_id: String):
 	opponent_hand = draw_opening_hand(opponent_deck, "Opponent", match_effects.opening_hand_size(true))
 	
 	# Display the cards in the top right in tiny size just for visual cue
-	display_hand_cards_array(opponent_hand, opponent_hand_container, OPP_HAND_CARD, hide_hidden_cards, 1300.0, 12, opponent_sleeve_small)
+	display_hand_cards_array(opponent_hand, opponent_hand_container, OPP_HAND_CARD, hide_hidden_cards, 1300.0, 12, opponent_sleeve_path)
 
 # Function to draw opening hand with mulligan logic for both player and opponent
 # hand_size -1 = use the default (amount_of_cards_to_draw); otherwise the opening_hand_size match effect override
@@ -11630,7 +11630,7 @@ func vermilion_settle() -> void:
 		display_hp_circles_above_align(atk_mon, side)
 		await check_all_knockouts()
 
-# Loads the small card image texture for any card object by its UID
+# Loads the card image texture for any card object by its UID
 func get_card_texture(card: card_object) -> Texture2D:
 	# Ditto Transform: if this card is a transformed Ditto, return a whitened version
 	if card.is_ditto_transformed and card.ditto_transform_uid != "":
@@ -11640,19 +11640,14 @@ func get_card_texture(card: card_object) -> Texture2D:
 		# Load the target card's texture and apply a 20% white overlay
 		var target_uid = card.ditto_transform_uid
 		var target_set = target_uid.split("-")[0]
-		var base_tex = SceneCache.card_texture(SceneCache.small_card_path(target_uid))
+		var base_tex = SceneCache.card_texture(SceneCache.card_image_path(target_uid))
 		if base_tex != null:
 			var img = base_tex.get_image()
 			if img != null:
-				img = img.duplicate()
-				var white_blend = 0.20
-				for y in range(img.get_height()):
-					for x in range(img.get_width()):
-						var c = img.get_pixel(x, y)
-						c.r = lerp(c.r, 1.0, white_blend)
-						c.g = lerp(c.g, 1.0, white_blend)
-						c.b = lerp(c.b, 1.0, white_blend)
-						img.set_pixel(x, y, c)
+				img.convert(Image.FORMAT_RGBA8)
+				var white := Image.create(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8)
+				white.fill(Color(1.0, 1.0, 1.0, 0.20))
+				img.blend_rect(white, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i.ZERO)
 				var whitened = ImageTexture.create_from_image(img)
 				_texture_cache[ditto_cache_key] = whitened
 				return whitened
@@ -11664,7 +11659,7 @@ func get_card_texture(card: card_object) -> Texture2D:
 	# Fix 8: Cache textures by UID to avoid redundant load() calls
 	if card.uid in _texture_cache:
 		return _texture_cache[card.uid]
-	var tex = SceneCache.card_texture(SceneCache.small_card_path(card.uid))
+	var tex = SceneCache.card_texture(SceneCache.card_image_path(card.uid))
 	_texture_cache[card.uid] = tex
 	return tex
 
@@ -11686,7 +11681,7 @@ func get_pokemon_type_colour(pokemon: card_object) -> Color:
 #################################################### OPPONENT PRIORITISE FUNCTIONALITY FUNCTIONS #####################################################
 
 # Function to get lowest cost attack for a pokemon by looping through all attacks.
-func _resolve_sleeve_path(sleeve_name: String, small: bool) -> String:
+func _resolve_sleeve_path(sleeve_name: String) -> String:
 	var default_path = "res://Image_Assets/Sleeves/1_Default_English.webp"
 	if sleeve_name == "" or sleeve_name == "default":
 		return default_path
@@ -13655,10 +13650,10 @@ func _ready() -> void:
 			buttons_only_blocker.color = debug_blocker_color
 
 	# Load sleeve textures for player and opponent
-	player_sleeve_small = _resolve_sleeve_path(pdata.get("sleeve", "default"), true)
-	opponent_sleeve_small = _resolve_sleeve_path(opponent_data.get("sleeve", ""), true)
-	card_back_texture = load(player_sleeve_small)
-	opponent_card_back_texture = load(opponent_sleeve_small)
+	player_sleeve_path = _resolve_sleeve_path(pdata.get("sleeve", "default"))
+	opponent_sleeve_path = _resolve_sleeve_path(opponent_data.get("sleeve", ""))
+	card_back_texture = load(player_sleeve_path)
+	opponent_card_back_texture = load(opponent_sleeve_path)
 	player_sleeve_border_color = _derive_sleeve_border_color(card_back_texture)
 	opponent_sleeve_border_color = _derive_sleeve_border_color(opponent_card_back_texture)
 

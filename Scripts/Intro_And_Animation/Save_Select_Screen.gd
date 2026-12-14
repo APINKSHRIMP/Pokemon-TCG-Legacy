@@ -198,7 +198,7 @@ func _fill_saved_slot(holder: Control, summary: Dictionary) -> void:
 
 	var sleeve: String = summary["sleeve"]
 	if sleeve != "":
-		_add_thumb(holder, GameState.SLEEVE_SMALL_FOLDER + "/" + sleeve + ".webp", Vector2(x, thumb_y))
+		_add_thumb(holder, GameState.SLEEVE_ASSET_FOLDER + "/" + sleeve + ".webp", Vector2(x, thumb_y))
 	x += EQUIP_SIZE.x + EQUIP_GAP
 
 	var coin: String = summary["coin"]
