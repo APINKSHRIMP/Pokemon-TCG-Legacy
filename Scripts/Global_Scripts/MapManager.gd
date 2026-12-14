@@ -1214,7 +1214,7 @@ func _npc_is_vendor(npc: Node) -> bool:
 		return GameState.has_item(GameState.MEDAL_OF_ELDERS_ITEM) \
 				and not GameState.has_flag(GameState.GYM_CHALLENGE_ENTRY_FLAG)
 	return t == "shop" or t == "juice_vendor" or t == "coin_flipper" or t == "card_buyer" \
-			or t == "weighted_pack_seller" or t == "sleeve_seller" or t == "costume_seller"
+			or t == "weighted_pack_seller" or t in WorldObjectBase.SHELF_SELLER_TYPES
 
 
 # Called whenever the box is (re)shown and after any purchase, so the figure on screen is
@@ -1957,10 +1957,9 @@ func _on_yes_pressed():
 		_open_weighted_pack_shop()
 		return
 
-	# Sleeve seller / costume salesman — same shape again, onto the cosmetic shop with
+	# Sleeve / costume / food / bed seller — same shape again, onto the cosmetic shop with
 	# their own block of stock loaded
-	if current_npc != null and (current_npc.npc_type == "sleeve_seller" \
-			or current_npc.npc_type == "costume_seller"):
+	if current_npc != null and current_npc.npc_type in WorldObjectBase.SHELF_SELLER_TYPES:
 		_open_cosmetic_shop(current_npc)
 		return
 
@@ -3030,10 +3029,10 @@ func _on_player_npc_interact(npc: Node):
 		_show_message_with_choices(npc.repeat_text if seller_seen else npc.meet_text)
 		return
 
-	# Sleeve seller / costume salesman: cosmetics, one of each. Their stock is finite and
+	# Sleeve / costume / food / bed seller. Cosmetics are one of each: their stock is finite and
 	# never restocks, so there is deliberately NO sold-out branch — once the player owns the
 	# lot the shop still opens, with every cell stamped OWNED.
-	if npc.npc_type == "sleeve_seller" or npc.npc_type == "costume_seller":
+	if npc.npc_type in WorldObjectBase.SHELF_SELLER_TYPES:
 		var cosmetic_seen: bool = npc.has_been_met() and npc.repeat_text != ""
 		npc.mark_as_met()
 		npc.refresh_bubble()

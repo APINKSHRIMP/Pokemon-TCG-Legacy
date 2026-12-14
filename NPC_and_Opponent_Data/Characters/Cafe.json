@@ -24,6 +24,29 @@
     }
   },
   "npcs": {
+    "Cafe Takeaway Waiter": {
+      "at": [104, 6],
+      "move": "idle_down",
+      "says": {
+        "meet": "Hello and welcome to Cafe Mieux! Were you looking for an order to go? All of our food is Pokemon friendly!",
+        "repeat": "Welcome back to Cafe Mieux! Were you looking for an order to go?"
+      },
+      "when": [
+        {
+          "days": "1-2",
+          "times": "M,A,E,N,B",
+          "npc_type": "text_only",
+          "says": {
+            "meet": "We're short staffed due to the bug that's going round, so it's eat in orders only today I'm afraid.",
+            "repeat": "Sorry, it's still eat in orders only. Come back tomorrow and I'll be able to do you an order to go!"
+          }
+        },
+        {
+          "days": "3-8",
+          "times": "M,A,E,N,B"
+        }
+      ]
+    },
     "Cafe Barista": {
       "says": {
         "meet": "Good [TIME] and welcome to Cafe Mieux!",

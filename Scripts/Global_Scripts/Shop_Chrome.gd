@@ -119,6 +119,7 @@ const PILL_GRADIENT_LIFT : float = 0.10
 static func _col_affordable() -> Color:   return UITheme.col("good")
 static func _col_unaffordable() -> Color: return UITheme.col("danger")
 static func _col_owned() -> Color:        return UITheme.col("field_mute").darkened(0.45)
+static func _col_count() -> Color:        return UITheme.col("accent")
 static func _col_discount() -> Color:     return UITheme.col("warn")
 static func _col_old_price() -> Color:    return UITheme.col("field_mute").darkened(0.45)
 
@@ -426,6 +427,22 @@ static func add_price_pill(layer: Control, anchor: Rect2, state: int,
 	return _holder_top(holder)
 
 
+## An "x3" / "1 / 3" pill on the bottom-right corner of `anchor` (the top-right with `at_top`).
+## `anchor` is in global coordinates. Returns the pill's top edge (layer-local y).
+static func add_count_pill(layer: Control, anchor: Rect2, text: String, at_top: bool = false) -> float:
+	var h         : float = clampf(minf(anchor.size.x, anchor.size.y) * PILL_HEIGHT_RATIO,
+								   PILL_MIN_H, PILL_MAX_H)
+	var font_size : int   = maxi(int(round(h * PILL_FONT_RATIO)), 8)
+	var w         : float = _text_width(text, font_size) + h * PILL_PAD_RATIO * 2.0
+	var origin    : Vector2 = anchor.position
+	if layer.is_inside_tree():
+		origin = layer.get_global_transform().affine_inverse() * anchor.position
+	var pos := Vector2(origin.x + anchor.size.x + w * PILL_OVERHANG_X - w,
+			origin.y - h * PILL_OVERHANG_Y if at_top else origin.y + anchor.size.y + h * PILL_OVERHANG_Y - h)
+	_add_pill_row(layer, pos, Vector2(w, h), _col_count(), text, font_size, false)
+	return pos.y
+
+
 ## The top edge (layer-local y) of everything one add_price_pill() call drew -- what a
 ## name label above the pills stands on.
 static func _holder_top(holder: Control) -> float:
@@ -447,7 +464,9 @@ static func add_name_label(layer: Control, anchor: Rect2, bottom_y: float, text:
 		return
 	var h : float = clampf(minf(anchor.size.x, anchor.size.y) * PILL_HEIGHT_RATIO, PILL_MIN_H, PILL_MAX_H)
 	var font_size : int = maxi(int(round(h * PILL_FONT_RATIO * NAME_FONT_SCALE)), 10)
-	var origin : Vector2 = layer.get_global_transform().affine_inverse() * anchor.position
+	var origin : Vector2 = anchor.position
+	if layer.is_inside_tree():
+		origin = layer.get_global_transform().affine_inverse() * anchor.position
 	var label := _make_label(text, font_size, PILL_TEXT_COL)
 	label.add_theme_color_override("font_outline_color", NAME_OUTLINE_COL)
 	label.add_theme_constant_override("outline_size", NAME_OUTLINE)
@@ -457,6 +476,50 @@ static func add_name_label(layer: Control, anchor: Rect2, bottom_y: float, text:
 	label.size     = Vector2(anchor.size.x, box_h)
 	label.position = Vector2(origin.x, bottom_y - NAME_GAP - box_h)
 	layer.add_child(label)
+
+
+# ============================================================
+# TOTALS PANEL
+# ============================================================
+
+const TOTALS_PAD     := 18
+const TOTALS_ROW_GAP := 14
+
+## A sale's arithmetic: one line per [name, figure, colour key] in `rows`, and `note` under them.
+static func make_totals_panel(width: float, rows: Array, note: String = "") -> PanelContainer:
+	var panel := UIKit.make_panel()
+	panel.custom_minimum_size = Vector2(width, 0.0)
+	panel.size = Vector2(width, 0.0)
+
+	var pad := MarginContainer.new()
+	for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		pad.add_theme_constant_override(side, TOTALS_PAD)
+	panel.add_child(pad)
+
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", TOTALS_ROW_GAP)
+	pad.add_child(col)
+
+	for r in rows:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		var key := Label.new()
+		UIKit.set_label(key, "small_label", String(r[0]), "field_mute")
+		key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(key)
+		var val := Label.new()
+		UIKit.set_label(val, "hp", String(r[1]), String(r[2]))
+		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_child(val)
+		col.add_child(row)
+
+	if note != "":
+		var note_label := Label.new()
+		UIKit.set_label(note_label, "attack_name", note, "field_mute")
+		note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note_label.custom_minimum_size.x = width - TOTALS_PAD * 2.0
+		col.add_child(note_label)
+	return panel
 
 
 # ============================================================

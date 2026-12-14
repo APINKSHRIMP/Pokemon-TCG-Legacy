@@ -113,7 +113,8 @@ func _section_entries(id: String) -> Array:
 				var n := int(foods.get(food_name, 0))
 				if n <= 0 or _is_bait(str(food_name)) != (id == "bait"):
 					continue
-				out.append({"label": "%s x%d" % [food_name, n], "art_path": FollowingPokemon.food_art_path(str(food_name))})
+				out.append({"label": "%s x%d" % [food_name, n], "art_path": FollowingPokemon.food_art_path(str(food_name)),
+						"description": FollowingPokemon.food_description(str(food_name))})
 		"items":
 			# EVOLUTION ITEMS, in Evo_Items.json order.
 			var evo := GameState.get_evo_items()
@@ -130,10 +131,12 @@ func _section_entries(id: String) -> Array:
 			for bed_name in PokemonHome.bed_names():
 				var n := int(spare.get(bed_name, 0))
 				if n > 0:
-					out.append({"label": "%s x%d" % [bed_name, n], "art_path": PokemonHome.bed_icon_path(str(bed_name))})
+					out.append({"label": "%s x%d" % [bed_name, n], "art_path": PokemonHome.bed_icon_path(str(bed_name)),
+							"description": PokemonHome.bed_description(str(bed_name))})
 			for bed_name in PokemonHome.slots():
 				if str(bed_name) != "":
-					out.append({"label": "%s (in your room)" % bed_name, "art_path": PokemonHome.bed_icon_path(str(bed_name))})
+					out.append({"label": "%s (in your room)" % bed_name, "art_path": PokemonHome.bed_icon_path(str(bed_name)),
+							"description": PokemonHome.bed_description(str(bed_name))})
 	return out
 
 

@@ -5,7 +5,6 @@ extends Control
 const INVENTORY_PATH   := "res://NPC_and_Opponent_Data/coin_shop_inventory.json"
 const COIN_FOLDER      := "res://Image_Assets/Coins"
 const COINBACK_PATH    := "res://Image_Assets/Coins/Back Basic.webp"
-const CELESTE_HARBOUR  := "res://Scenes/Map_Scenes/Celeste_Harbour.tscn"
 ## Grown from 200/100 when the "Your money / Coin cost" label block was replaced by the wallet chip
 ## and per-coin price pills (see ShopChrome): the freed band across the bottom of the screen let
 ## the coins go up without crowding anything.
@@ -385,7 +384,7 @@ func _on_cancel_pressed() -> void:
 	if _in_purchase_seq:
 		return
 	SoundManagerScript.stop_bgm()
-	MenuTransition.return_to_scene(CELESTE_HARBOUR)   # un-zooms back into the map
+	MenuTransition.return_to_scene(GameState.menu_return_scene_path)   # un-zooms back into the map
 
 
 func _input(event: InputEvent) -> void:

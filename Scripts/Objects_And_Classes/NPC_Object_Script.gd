@@ -24,7 +24,7 @@ var repeat_text: String = ""
 var gift_type: String = ""
 var gift_value: String = ""
 # Which block of stock a service NPC sells, for the types whose wares are data-driven
-# ("sleeve_seller" and "costume_seller").
+# (SHELF_SELLER_TYPES).
 var shop_id: String = ""
 
 var reactions: Array = []
@@ -42,10 +42,10 @@ func _ready():
 ## npc_type, so they all fell through to the plain talk bubble and looked like
 ## ordinary townsfolk.
 const SHOP_NPC_TYPES := ["shop", "juice_vendor", "coin_flipper", "card_buyer",
-	"weighted_pack_seller", "sleeve_seller", "costume_seller"]
+	"weighted_pack_seller"]
 
 func _get_bubble_texture() -> Texture2D:
-	if npc_type in SHOP_NPC_TYPES:
+	if npc_type in SHOP_NPC_TYPES or npc_type in SHELF_SELLER_TYPES:
 		if _shop_has_nothing_left():
 			return load(SHOP_EMPTY_BUBBLE)
 		return load("res://Image_Assets/Icons/Message_Icons/shop_talk.png")
@@ -69,8 +69,8 @@ func _shop_has_nothing_left() -> bool:
 			return _JUICE_COINS.all(func(c): return GameState.has_coin(c))
 		"coin_flipper":
 			return bool(GameState.progress.get(MapManager.COINFLIP_WON_FLAG, false))
-		"sleeve_seller", "costume_seller":
-			return _cosmetic_sold_out(shop_id)
+	if npc_type in SHELF_SELLER_TYPES:
+		return _cosmetic_sold_out(shop_id)
 	return false
 
 
@@ -117,7 +117,9 @@ static func _cosmetic_sold_out(id: String) -> bool:
 				if not GameState.has_coin(item): return false
 			"item":
 				if not GameState.has_item(item): return false
-			"pack":
+			"bed":
+				if PokemonHome.owned_beds(item) < PokemonHome.MAX_PER_BED: return false
+			"pack", "evo_item", "food":
 				return false   # consumable, always on sale
 			_:
 				if not item in sleeves: return false

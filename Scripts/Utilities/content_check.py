@@ -890,6 +890,7 @@ def _foods():
 
 EVO_ITEMS = _evo_items()
 FOODS = _foods()
+BEDS = set(load_json(os.path.join(DATA, "Pokemon", "Pokemon_Beds.json")).get("beds", {}))
 
 
 def check_shops():
@@ -932,6 +933,9 @@ def check_shops():
             elif k == "food":
                 if n.lower() not in FOODS:
                     R.err(w, "food '%s' is not a bag food (Food_Categories.csv / Pokemon_Foods.json)" % n)
+            elif k == "bed":
+                if n not in BEDS:
+                    R.err(w, "bed '%s' is not in Pokemon_Beds.json" % n)
             elif k == "item":
                 if n not in ITEMS and not it.get("label"):
                     R.err(w, "item '%s' has no art and no label" % n)
@@ -951,7 +955,7 @@ def check_shops():
             sid = c.get("shop_id", name.lower().replace(" ", "_"))
             if t == "shop" and sid not in shops:
                 R.err("npc '%s'" % name, "npc_type shop but shop_id '%s' is not in shops.json" % sid)
-            if t in ("sleeve_seller", "costume_seller") and sid not in inv:
+            if t in ("sleeve_seller", "costume_seller", "food_seller", "bed_seller") and sid not in inv:
                 R.err("npc '%s'" % name, "%s but shop_id '%s' has no block in cosmetic_shop_inventory.json" % (t, sid))
 
 

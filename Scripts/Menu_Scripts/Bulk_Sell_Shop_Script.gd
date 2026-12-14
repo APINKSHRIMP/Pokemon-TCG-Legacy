@@ -109,8 +109,6 @@ const PANEL_W       := 258.0
 var LIST_RIGHT_EDGE   := LIST_SCROLL_POS.x + LIST_SCROLL_SIZE.x
 var PANEL_X         := LIST_RIGHT_EDGE + (UIKit.SCREEN_W - LIST_RIGHT_EDGE - PANEL_W) * 0.5
 const PANEL_Y       := 140.0
-const PANEL_PAD     := 18.0
-const PANEL_ROW_GAP := 14
 
 # ── Sale animation ───────────────────────────────────────────────────────────
 # Cards vanish one at a time from the bottom-right of the grid, walking right to left and
@@ -670,21 +668,6 @@ func _build_sale_panel(band: int, copies: int) -> void:
 	var rate : int = int(BAND_PRICE.get(band, 0))
 	var balance := GameState.get_cash()
 
-	var panel := UIKit.make_panel()
-	panel.position = Vector2(PANEL_X, PANEL_Y)
-	panel.custom_minimum_size = Vector2(PANEL_W, 0.0)
-	panel.size = Vector2(PANEL_W, 0.0)
-	_list_overlay.add_child(panel)
-
-	var pad := MarginContainer.new()
-	for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
-		pad.add_theme_constant_override(side, int(PANEL_PAD))
-	panel.add_child(pad)
-
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", PANEL_ROW_GAP)
-	pad.add_child(col)
-
 	# A mixed-band sale has no single rate, so the row is dropped rather than
 	# printed as a lie — "sell all" spans three different prices.
 	var rows : Array = [["Cards sold", str(copies), "field_fg"]]
@@ -693,26 +676,10 @@ func _build_sale_panel(band: int, copies: int) -> void:
 	rows.append(["You receive", "$%d" % _selection_value, "good"])
 	rows.append(["Balance after", "$%d" % (balance + _selection_value), "field_fg"])
 
-	for r in rows:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
-		var key := Label.new()
-		UIKit.set_label(key, "small_label", String(r[0]), "field_mute")
-		key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(key)
-		var val := Label.new()
-		UIKit.set_label(val, "hp", String(r[1]), String(r[2]))
-		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		row.add_child(val)
-		col.add_child(row)
-
-	var note := Label.new()
-	UIKit.set_label(note, "attack_name",
-		"Four of every card stay in your collection. Only true spares are listed here.",
-		"field_mute")
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.custom_minimum_size.x = PANEL_W - PANEL_PAD * 2.0
-	col.add_child(note)
+	var panel := ShopChrome.make_totals_panel(PANEL_W, rows,
+		"Four of every card stay in your collection. Only true spares are listed here.")
+	panel.position = Vector2(PANEL_X, PANEL_Y)
+	_list_overlay.add_child(panel)
 
 
 func _fill_sell_grid(sorted_ids: Array) -> void:

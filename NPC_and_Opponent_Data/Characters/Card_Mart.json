@@ -29,6 +29,23 @@
       "shop_id": "card_mart",
       "sprite": "Shopkeeper"
     },
+    "Card Mart Sleeve Seller": {
+      "at": [171, -11],
+      "move": "idle_down",
+      "says": {
+        "meet": "Hello! My boss sells the packs and I sell the sleeves! I've got one for every energy type, so there's bound to be one to match your deck. They're only $50 each, do you want to take a look?",
+        "repeat": "Hello again! Do you want to take a look at my energy sleeves? They're only $50 each!"
+      }
+    },
+    "Holo Rare Shopkeeper": {
+      "at": [3, -11],
+      "days": "3-9999",
+      "move": "idle_down",
+      "says": {
+        "meet": "Welcome! I run a Holo Rare card gacha shop. For $400 you can choose one of 7 mystery cards. You'll receive a random Holo Rare from either the Base, Jungle or Fossil set. You'll know what energy type the card is but won't know what card you're going to get until after you buy it!",
+        "repeat": "Welcome back! Seven types, one pick - pay $400 and find out what fate has in store for you!"
+      }
+    },
     "Ellie 2": {
       "says": {
         "meet": "Well fancy seeing you in here! Or are you stalking us?... Haha I'm only joking. We've been ripping a load of packs and been getting a lot of good cards!",

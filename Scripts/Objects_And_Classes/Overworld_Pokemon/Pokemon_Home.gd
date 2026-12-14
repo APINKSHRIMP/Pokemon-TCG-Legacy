@@ -103,6 +103,11 @@ static func bed_info(bed_name: String) -> Dictionary:
 	return info if info is Dictionary else {}
 
 
+## The vague "who sleeps in it" hint, "" for none.
+static func bed_description(bed_name: String) -> String:
+	return str(bed_info(bed_name).get("description", ""))
+
+
 static func _norm(text: String) -> String:
 	return text.strip_edges().to_lower().replace("_", " ").replace("  ", " ")
 
@@ -325,6 +330,14 @@ static func bed_cycle(index: int, debug: bool) -> Array:
 				out.append(bed_name)
 	out.append("")
 	return out
+
+
+## The most of any one bed the player can own.
+const MAX_PER_BED := 3
+
+## How many of this bed the player owns, spare and placed.
+static func owned_beds(bed_name: String) -> int:
+	return int(GameState.get_spare_beds().get(bed_name, 0)) + slots().count(bed_name)
 
 
 ## A bed for the house: into the spare beds (placed with Space on a bed space).

@@ -17,6 +17,9 @@ extends CharacterBody2D
 #   "random_wander"       - short walks in random directions within a radius
 # ============================================================
 
+## npc_types that open the cosmetic shop screen with their shop_id's stock.
+const SHELF_SELLER_TYPES := ["sleeve_seller", "costume_seller", "food_seller", "bed_seller"]
+
 var sprite: String = ""
 
 # Movement config — set by MapManager before add_child

@@ -368,15 +368,6 @@
         "repeat": "That's okay though because Donuts are my favouritest food ever."
       }
     },
-    "Coin Shopkeeper": {
-      "at": [2094, 1387],
-      "days": "3-8",
-      "times": "M,A,E",
-      "move": "idle_down",
-      "says": {
-        "meet": "Welcome! I sell rare limited edition coins that you won't be able to buy anywhere else! They're not cheap at $300 each but I promise you they're top quality, completely unique and won't find anything like them around!"
-      }
-    },
     "Employee F Drinking Juice": {
       "at": [1112, 2233],
       "days": "3-8",
@@ -428,33 +419,6 @@
         "meet": "You shouldn't be out here so late, there's not always nice people wandering around at this hour. I promised not to cause trouble while I'm here but why not a little mischief? As proof I'm not evil, take this.",
         "repeat": "I am Giovanni. I was once the leader of Team Rocket and the gym leader in Viridian. Now I'm not formally either, but Team Rocket will always live on."
       }
-    },
-    "Holo Rare Shopkeeper": {
-      "at": [1981, 1482],
-      "move": "idle_down",
-      "says": {
-        "meet": "Welcome! I deal in mystery Holo Rares. Seven types, one pick — pay $400 and find out what fate has in store for you!"
-      },
-      "when": [
-        {
-          "days": "3-8",
-          "times": "E"
-        },
-        {
-          "days": "3-7/2",
-          "times": "M,A",
-          "says": {
-            "meet": "Welcome! I run a Holo Rare card gacha shop. For $400 you can choose one of 7 mystery cards. You'll receive a random Holo Rare from either the Base, Jungle or Fossil set. You'll know what energy type the card is but won't know what card you're going to get until after you buy it!"
-          }
-        },
-        {
-          "days": "4-8/2",
-          "times": "M,A",
-          "says": {
-            "meet": "Welcome! I run a Holo Rare card gacha shop. For $400 you can choose one of 7 mystery cards. You'll receive a random Holo Rare from either the Base, Jungle or Fossil set. You'll know what type the card is but won't know what card you're going to get until after you buy it!"
-          }
-        }
-      ]
     },
     "Jogger": {
       "at": [-500, 2020],
@@ -513,6 +477,16 @@
       "says": {
         "meet": "We see a lot of beach bars but never one as nice as this.",
         "repeat": "I wonder how much we can take back onboard with us."
+      }
+    },
+    "Dessert Seller": {
+      "at": [1085, 2190],
+      "days": "3-8",
+      "times": "M,A,E",
+      "move": "idle_down",
+      "says": {
+        "meet": "Hiya! Looking for something to cool you down? I've got nice treats for the beach, and they'll go great with a cup of juice! There's nothing better than sitting on the sand eating an ice lolly. Want to see what I've got?",
+        "repeat": "Hiya again! It's a good day for something sweet. Another treat for the beach?"
       }
     },
     "Juicebar Woman": {
@@ -848,7 +822,7 @@
           "times": "E",
           "move": "idle_down",
           "says": {
-            "meet": "It's been a long day for sure. While I was doing my shopping earlier I tried my luck at the Holo Rare Stand. Of course I don't actually collect any cards or play it so you can have the card I won.",
+            "meet": "It's been a long day for sure. While I was doing my shopping earlier I popped into the Card Mart and tried my luck with the Holo Rare man. Of course I don't actually collect any cards or play it so you can have the card I won.",
             "repeat": "I only decided to try my luck for the fun of it, it was such a thrill!"
           }
         },
@@ -869,7 +843,7 @@
           "move": "idle_left",
           "says": {
             "meet": "Hello again. I just about made it to the market but my old legs are very tired so I need a rest now. I've got a lot of shopping to be doing!",
-            "repeat": "The card and coin stall might be of interest to you over in the other corner. They don't sell packs of cards like the card mart so it's worth having a browse."
+            "repeat": "The big fella over in the other corner sells nothing but rocks. I only stopped to be polite and he talked to me about them for twenty minutes!"
           }
         },
         {
@@ -1402,7 +1376,7 @@
       },
       "says": {
         "meet": "Hoh Hoh, are you looking to enter the Gym Hero Challenge? Beat all 3 of us Elders and we'll grant you permission! The Card Elder Challenge doesn't start for a few more days though, so I'm enjoying a stroll in the meantime. Take this card, it might help you feel the torrent.",
-        "repeat": "You might need some better cards if you have a hope of beating us. Make sure you've visited the Card Mart and the card vendor at the market."
+        "repeat": "You might need some better cards if you have a hope of beating us. Make sure you've visited the Card Mart and had a look at everything they sell in there."
       },
       "when": [
         {
@@ -1414,7 +1388,7 @@
           "times": "M,A,E",
           "says": {
             "meet": "Hoh Hoh, are you looking to enter the Gym Hero Challenge? Beat all 3 of us Elders and we'll grant you permission! The Card Elder Challenge starts tomorrow, so I'm enjoying one last stroll before it begins. Take this card, it might help you feel the torrent.",
-            "repeat": "You might need some better cards if you have a hope of beating us. Make sure you've visited the Card Mart and the card vendor at the market."
+            "repeat": "You might need some better cards if you have a hope of beating us. Make sure you've visited the Card Mart and had a look at everything they sell in there."
           }
         }
       ]
@@ -1505,7 +1479,7 @@
         "speed": 50
       },
       "says": {
-        "meet": "I managed pick up a new coin from the shopkeeper over there. It was super expensive but I absolutely love visiting Galar so I had to have a little wooloo.",
+        "meet": "I managed to pick up a fresh loaf from the baker over there. It's just like the bread I have every time I visit Galar, I absolutely love it there!",
         "repeat": "Can you believe that over in Galar Wooloo just wander around in the open? I think I wish we had those over here but I guess the weather is too warm for them."
       },
       "when": [
@@ -1517,8 +1491,8 @@
           "days": "2",
           "times": "M,A",
           "says": {
-            "meet": "I'm so stupid! I came to Market Plaza to pick up a new coin, but I forgot it's a bank holiday so of course it's shut!!",
-            "repeat": "I'll have to come back tomorrow, I've been using the same coin for so long I'm desperate for a new one!"
+            "meet": "I'm so stupid! I came to Market Plaza to pick up some fresh bread, but I forgot it's a bank holiday so of course it's shut!!",
+            "repeat": "I'll have to come back tomorrow, I've got nothing left at home for my toast!"
           }
         }
       ]
@@ -1603,25 +1577,65 @@
         }
       ]
     },
-    "Costume Salesman": {
-      "says": {
-        "meet": "Hello! I make a living on this market place selling costumes if you're interested in buying any?",
-        "repeat": "Hello, are you looking to buy one of my costumes?"
-      },
-      "move": "idle_down",
+    "Baker": {
+      "at": [2094, 1387],
+      "days": "3-12",
       "times": "M,A,E",
-      "at": [2464, 1385],
-      "days": "3-12"
+      "move": "idle_down",
+      "says": {
+        "meet": "Good [TIME]! You can smell it already can't you? Everything here came out of my oven this morning. Bread, croissants, donuts and cookies! Pokemon love them just as much as we do. Fancy anything?",
+        "repeat": "Good [TIME]! Back for more? Everything's still warm! What can I get you?"
+      }
     },
-    "Sleeve Seller 2": {
-      "says": {
-        "meet": "You look like you could use some card sleeves to put your cards into. I've got a few for sale if you're interested in buying. You don't want your cards to get damaged now do you!",
-        "repeat": "Hello again, are you looking to buy some sleeves for your cards? They'll keep them protected and look great!"
-      },
-      "move": "idle_down",
+    "Geologist": {
+      "at": [1981, 1482],
+      "days": "3-12",
       "times": "M,A,E",
+      "move": "idle_down",
+      "says": {
+        "meet": "HAH! You've got the look of a rock lover! No? Well you will be soon. I dug all of these up with my own two hands. I've run out of shelves at home, so I'm selling them on to fellow rock enthusiasts. And their Pokemon, because some of them EAT the things! Want to see my collection?",
+        "repeat": "Ahh, my fellow rock enthusiast! I was just giving this geode a polish, isn't it a beauty? Want to see my collection?"
+      }
+    },
+    "Greengrocer": {
+      "at": [2094, 1579],
+      "days": "3-12",
+      "times": "M,A,E",
+      "move": "idle_down",
+      "says": {
+        "meet": "Hiya! Get your fresh fruit and veg here! It's all picked this morning, and I make the jam myself. I've got seeds too if you're feeding the birds. Want to take a look?",
+        "repeat": "Hiya! Are your Pokemon eating their greens? Want to see what's fresh today?"
+      }
+    },
+    "Butcher": {
+      "at": [2464, 1385],
+      "days": "3-12",
+      "times": "M,A,E",
+      "move": "idle_down",
+      "says": {
+        "meet": "Welcome! Fresh meat, cut this morning! Fresh fish too, straight from the sea and off the boat at sunrise. I don't cook any of it, your Pokemon will like it better raw anyway. What'll it be?",
+        "repeat": "Back again! The fish came off the boat this morning and the steaks are cut thick. What'll it be?"
+      }
+    },
+    "Garden Furniture Seller": {
       "at": [2577, 1486],
-      "days": "3-12"
+      "days": "3-12",
+      "times": "M,A,E",
+      "move": "idle_down",
+      "says": {
+        "meet": "Hello there! Log posts, rocks, tree stumps, if it belongs in a garden then I sell it. Funny thing is, people keep buying them as beds for their Pokemon! Do you want to have a look?",
+        "repeat": "Hello again! Is there a Pokemon at home that would sleep better on a nice rock? Do you want to have a look?"
+      }
+    },
+    "Home Bed Seller": {
+      "at": [2464, 1577],
+      "days": "3-12",
+      "times": "M,A,E",
+      "move": "idle_down",
+      "says": {
+        "meet": "Hey there! I make Pokemon beds, all built by hand! Every Pokemon has its own favourite kind of bed and it'll need one if it's going to live at your house. Do you want to have a look?",
+        "repeat": "Hey again! Do any of your Pokemon need a new bed?"
+      }
     },
     "Youngster": {
       "says": {

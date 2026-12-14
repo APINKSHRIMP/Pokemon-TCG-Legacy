@@ -700,14 +700,84 @@
       "message_colour": "purple",
       "friendly_name": "Costume Salesman",
       "npc_type": "costume_seller",
-      "shop_id": "harbour_market_costumes"
+      "shop_id": "forest_costumes"
     },
     "Sleeve Seller 2": {
       "sprite": "SleeveSeller2",
       "message_colour": "light_blue",
       "friendly_name": "Sleeve Seller",
       "npc_type": "sleeve_seller",
-      "shop_id": "harbour_market_sleeves"
+      "shop_id": "forest_sleeves"
+    },
+    "Greengrocer": {
+      "sprite": "NPC242",
+      "message_colour": "green",
+      "friendly_name": "Greengrocer",
+      "npc_type": "food_seller",
+      "shop_id": "harbour_market_greengrocer"
+    },
+    "Geologist": {
+      "sprite": "NPC251",
+      "message_colour": "orange",
+      "friendly_name": "Geologist",
+      "npc_type": "food_seller",
+      "shop_id": "harbour_market_rocks"
+    },
+    "Butcher": {
+      "sprite": "NPC47",
+      "message_colour": "dark_red",
+      "friendly_name": "Butcher",
+      "npc_type": "food_seller",
+      "shop_id": "harbour_market_butcher"
+    },
+    "Baker": {
+      "sprite": "Baker",
+      "message_colour": "yellow",
+      "friendly_name": "Baker",
+      "npc_type": "food_seller",
+      "shop_id": "harbour_market_bakery"
+    },
+    "Home Bed Seller": {
+      "sprite": "NPC43",
+      "message_colour": "dark_blue",
+      "friendly_name": "Pokemon Bed Seller",
+      "npc_type": "bed_seller",
+      "shop_id": "harbour_market_home_beds"
+    },
+    "Garden Furniture Seller": {
+      "sprite": "NPC175",
+      "message_colour": "dark_green",
+      "friendly_name": "Garden Furniture Seller",
+      "npc_type": "bed_seller",
+      "shop_id": "harbour_market_garden_beds"
+    },
+    "Dessert Seller": {
+      "sprite": "NPC77",
+      "message_colour": "light_pink",
+      "friendly_name": "Dessert Seller",
+      "npc_type": "food_seller",
+      "shop_id": "beach_desserts"
+    },
+    "Hex Seller": {
+      "sprite": "HexManiac",
+      "message_colour": "lilac",
+      "friendly_name": "Hex Seller",
+      "npc_type": "food_seller",
+      "shop_id": "forest_hexes"
+    },
+    "Cafe Takeaway Waiter": {
+      "sprite": "NPC288",
+      "message_colour": "purple",
+      "friendly_name": "Cafe Waiter",
+      "npc_type": "food_seller",
+      "shop_id": "cafe_takeaway"
+    },
+    "Card Mart Sleeve Seller": {
+      "sprite": "NPCClerk",
+      "message_colour": "orange",
+      "friendly_name": "Sleeve Seller",
+      "npc_type": "sleeve_seller",
+      "shop_id": "card_mart_sleeves"
     },
     "Youngster": {
       "sprite": "Youngster5",

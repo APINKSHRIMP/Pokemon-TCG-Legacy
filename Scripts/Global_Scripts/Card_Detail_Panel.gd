@@ -1393,9 +1393,9 @@ static func _spine_colour(accent: Color) -> Color:
 	return Color.from_hsv(accent.h, accent.s, SPINE_MIN_V, accent.a)
 
 
-## One glass box: the shader on an inflated ColorRect, and an exactly-sized
-## Control on top of it for the content.
-func _make_box(pos: Vector2, size: Vector2, accent: Color) -> Control:
+## One glass box's background: the shader on a ColorRect inflated by SHADOW_PAD around
+## `pos` / `size`.
+static func make_glass(pos: Vector2, size: Vector2, accent: Color) -> ColorRect:
 	var rect := ColorRect.new()
 	rect.position = pos - Vector2(SHADOW_PAD, SHADOW_PAD)
 	rect.size = size + Vector2(SHADOW_PAD, SHADOW_PAD) * 2.0
@@ -1424,9 +1424,6 @@ func _make_box(pos: Vector2, size: Vector2, accent: Color) -> Control:
 	mat.set_shader_parameter("frame_grad",    0.0)
 	mat.set_shader_parameter("frame_col",     spine)
 	mat.set_shader_parameter("frame_diag",    FRAME_DIAG)
-	if stack_gradient_shared and _stack_size.y > 0.0:
-		mat.set_shader_parameter("frame_span_offset", pos - _stack_origin)
-		mat.set_shader_parameter("frame_span_size",   _stack_size)
 	mat.set_shader_parameter("glow_col",      Color(spine.r, spine.g, spine.b, GLOW_ALPHA))
 	mat.set_shader_parameter("glow_blur",     GLOW_BLUR)
 	mat.set_shader_parameter("glow_spread",   GLOW_SPREAD)
@@ -1434,6 +1431,16 @@ func _make_box(pos: Vector2, size: Vector2, accent: Color) -> Control:
 	mat.set_shader_parameter("shadow_dy",     SHADOW_DY)
 	mat.set_shader_parameter("shadow_blur",   SHADOW_BLUR)
 	rect.material = mat
+	return rect
+
+
+## A glass box with an exactly-sized Control on top of it for the content.
+func _make_box(pos: Vector2, size: Vector2, accent: Color) -> Control:
+	var rect := make_glass(pos, size, accent)
+	if stack_gradient_shared and _stack_size.y > 0.0:
+		var mat := rect.material as ShaderMaterial
+		mat.set_shader_parameter("frame_span_offset", pos - _stack_origin)
+		mat.set_shader_parameter("frame_span_size",   _stack_size)
 	# One holder per box (the glass + its content) so the open animation can fade and
 	# drop each box as a unit.
 	var holder := Control.new()

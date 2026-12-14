@@ -8,6 +8,8 @@ extends Node
 ##   _zoom = HoldZoomPreview.for_cards(self)                        # tiles tagged "card_id"
 ##   _zoom = HoldZoomPreview.for_art(self, "item_name", _zoom_art)  # tiles tagged "item_name"
 ##
+##   _zoom = HoldZoomPreview.for_info(self, "item_name", _zoom_info)  # art + a description box
+##
 ## The screen's _input passes events to handle(), and calls close_if_open() first on cancel.
 
 const LAYER         := 150
@@ -15,14 +17,24 @@ const SCREEN_MARGIN := 50.0
 const CAPTION_FONT  := 44
 const CREDIT_FONT   := 26
 
+## The description preview: art centred in the left part, name and text boxes down the right.
+const INFO_ART_CENTRE := 0.27    # share of the screen's width
+const INFO_BOX_LEFT   := 0.50
+const INFO_BOX_GAP    := 14.0
+const INFO_PAD        := Vector2(44.0, 26.0)
+const INFO_NAME_FONT  := 46
+const INFO_TEXT_FONT  := 34
+
 ## Something is being shown right now.
 var is_zoomed : bool = false
 
 var _host     : Control = null
 var _tag      : String = ""
 ## tile -> {texture, max: Vector2, caption?: String, credit?: String, lift?: float, filter?: TextureFilter}.
-## Not set for cards, which open the card detail panel instead.
+## Not set for cards, which open the card detail panel instead. For for_info() it is
+## tile -> {texture, max, filter?, title: String, text: String}, {} for a tile with nothing to say.
 var _art      : Callable = Callable()
+var _is_info  : bool = false
 var _held     : bool = false
 var _tile     : Control = null
 var _overlay  : CanvasLayer = null
@@ -30,6 +42,7 @@ var _image    : TextureRect = null
 var _caption  : Label = null
 var _credit   : Label = null
 var _card     : CardDetailPanel = null
+var _boxes    : Control = null
 
 
 static func for_cards(host: Control) -> HoldZoomPreview:
@@ -42,6 +55,13 @@ static func for_art(host: Control, tag: String, art: Callable) -> HoldZoomPrevie
 	z._tag = tag
 	z._art = art
 	host.add_child(z)
+	return z
+
+
+## Also works on tiles that are not owned yet: a shop's shelf.
+static func for_info(host: Control, tag: String, info: Callable) -> HoldZoomPreview:
+	var z := for_art(host, tag, info)
+	z._is_info = true
 	return z
 
 
@@ -80,6 +100,7 @@ func close() -> void:
 	_image = null
 	_caption = null
 	_credit = null
+	_boxes = null
 	_overlay = null
 
 
@@ -106,7 +127,7 @@ func _tile_under_pointer() -> Control:
 		if node == null:
 			return null
 		if node.has_meta(_tag):
-			var owned: bool = node.get_meta("is_owned", true) and int(node.get_meta("owned", 1)) > 0
+			var owned: bool = _is_info or (node.get_meta("is_owned", true) and int(node.get_meta("owned", 1)) > 0)
 			return node as Control if owned else null
 		node = node.get_parent()
 	return null
@@ -143,6 +164,13 @@ func _open_overlay(backdrop: bool) -> void:
 	_host.add_child(_overlay)
 	if not backdrop:
 		return
+	if _is_info:
+		var ground := Control.new()
+		ground.size = UIKit.screen_size()
+		ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_overlay.add_child(ground)
+		MenuBackdrop.add_field(ground)
+		return
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.95)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -166,6 +194,11 @@ func _show_art(art: Dictionary) -> void:
 	_image.size = shown
 	_image.position = (UIKit.screen_size() - shown) / 2.0 - Vector2(0.0, float(art.get("lift", 0.0)))
 
+	if _is_info:
+		_image.position.x = UIKit.screen_w() * INFO_ART_CENTRE - shown.x * 0.5
+		_show_boxes(String(art["title"]), String(art["text"]))
+		return
+
 	_show_credit(String(art.get("credit", "")))
 
 	var caption := String(art.get("caption", ""))
@@ -179,6 +212,32 @@ func _show_art(art: Dictionary) -> void:
 	UIKit.set_label(_caption, "title", caption, "chrome_fg", CAPTION_FONT)
 	_caption.size = Vector2(UIKit.screen_w(), 60.0)
 	_caption.position = Vector2(0.0, _image.position.y + shown.y + 20.0)
+
+
+## The name in one glass box and the description in another under it, like the card preview's.
+func _show_boxes(title: String, text: String) -> void:
+	if _boxes != null:
+		_boxes.queue_free()
+	_boxes = Control.new()
+	_boxes.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay.add_child(_boxes)
+	var left := UIKit.screen_w() * INFO_BOX_LEFT
+	var y := 0.0
+	for row in [[title, "title", INFO_NAME_FONT], [text, "body", INFO_TEXT_FONT]]:
+		var label := Label.new()
+		UIKit.set_label(label, row[1], row[0], "field_fg", row[2])
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.z_index = 1
+		var box := Vector2(UIKit.screen_w() - SCREEN_MARGIN - left, 0.0)
+		label.size.x = box.x - INFO_PAD.x * 2.0
+		_boxes.add_child(label)
+		label.size.y = label.get_minimum_size().y
+		box.y = label.size.y + INFO_PAD.y * 2.0
+		label.position = Vector2(left, y) + INFO_PAD
+		_boxes.add_child(CardDetailPanel.make_glass(Vector2(left, y), box, UITheme.col("accent")))
+		y += box.y + INFO_BOX_GAP
+	_boxes.position.y = (UIKit.screen_h() - y + INFO_BOX_GAP) * 0.5
 
 
 ## The artist's name, bottom left, for art that has to be credited. "" hides it.

@@ -2945,6 +2945,14 @@ func get_foods() -> Dictionary:
 func food_count(food_name: String) -> int:
 	return int(get_foods().get(food_name, 0))
 
+## {food name: amount}, in one save.
+func add_foods(amounts: Dictionary) -> void:
+	var foods := get_foods()
+	for food_name in amounts:
+		foods[food_name] = int(foods.get(food_name, 0)) + int(amounts[food_name])
+	progress["foods"] = foods
+	save_progress()
+
 func add_food(food_name: String, amount: int = 1) -> void:
 	var foods := get_foods()
 	foods[food_name] = maxi(0, int(foods.get(food_name, 0)) + amount)

@@ -21,6 +21,46 @@
     }
   },
   "npcs": {
+    "Coin Shopkeeper": {
+      "at": [1795, 1840],
+      "days": "5-12",
+      "times": "M,A,E",
+      "move": "idle_left",
+      "says": {
+        "meet": "Welcome! I sell rare limited edition coins that you won't be able to buy anywhere else! They're $100 each, but I promise you they're top quality and completely unique!",
+        "repeat": "Welcome back! Do you want another look at my limited edition coins?"
+      }
+    },
+    "Costume Salesman": {
+      "at": [1795, 1795],
+      "days": "5-12",
+      "times": "M,A,E",
+      "move": "idle_left",
+      "says": {
+        "meet": "Hello! I make a living selling costumes if you're interested in buying any?",
+        "repeat": "Hello, are you looking to buy one of my costumes?"
+      }
+    },
+    "Hex Seller": {
+      "at": [1795, 1705],
+      "days": "5-12",
+      "times": "M,A,E",
+      "move": "idle_left",
+      "says": {
+        "meet": "Hehehe... you can feel it too, can't you? The forest is full of old magic. I love hexes, curses, all of it! I brew these potions myself, and the ectoplasm was... donated. Don't ask about the bones. Your ghostly friends will adore it all. Care to look?",
+        "repeat": "Hehehe... I knew you'd come back, I saw it in my cauldron. Care to look at my potions?"
+      }
+    },
+    "Sleeve Seller 2": {
+      "at": [1795, 1750],
+      "days": "5-12",
+      "times": "M,A,E",
+      "move": "idle_left",
+      "says": {
+        "meet": "You look like you could use some card sleeves to put your cards into. I've got a few for sale if you're interested in buying. You don't want your cards to get damaged now do you!",
+        "repeat": "Hello again, are you looking to buy some sleeves for your cards? They'll keep them protected and look great!"
+      }
+    },
     "Old Guy Neighbour": {
       "at": [1502, 985],
       "move": "idle_down",

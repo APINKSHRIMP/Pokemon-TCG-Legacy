@@ -9,7 +9,6 @@ const CARD_COST       := 400
 var CARD_SIZE         := Vector2(265, 364) * UIKit.item_scale()
 const CARD_SEPARATION := 3
 const REVEAL_SIZE     := Vector2(477, 655.5)
-const CELESTE_HARBOUR := "res://Scenes/Map_Scenes/Celeste_Harbour.tscn"
 const CARD_BACK_PATH  := "res://Image_Assets/Sleeves/1_Default_English.webp"
 
 # ─── State ───────────────────────────────────────────────────────────────────
@@ -394,7 +393,7 @@ func _on_cancel_pressed() -> void:
 	if _in_purchase_seq:
 		return
 	SoundManagerScript.stop_bgm()
-	MenuTransition.return_to_scene(CELESTE_HARBOUR)   # un-zooms back into the map
+	MenuTransition.return_to_scene(GameState.menu_return_scene_path)   # un-zooms back into the map
 
 
 func _input(event: InputEvent) -> void:

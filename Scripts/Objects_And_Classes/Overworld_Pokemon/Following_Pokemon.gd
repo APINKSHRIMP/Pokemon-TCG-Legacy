@@ -86,6 +86,11 @@ static func food_info(food_name: String) -> Dictionary:
 	return entry if entry is Dictionary else {}
 
 
+## The vague "who likes it" hint, "" for none.
+static func food_description(food_name: String) -> String:
+	return str(food_info(food_name).get("description", ""))
+
+
 ## The food's picture for the bag, "" until its art exists.
 static func food_art_path(food_name: String) -> String:
 	var file_name := str(food_info(food_name).get("sprite", food_name))

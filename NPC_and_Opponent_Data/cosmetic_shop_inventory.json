@@ -1,8 +1,8 @@
 {
-	"_comment": "Stock for every shop that sells things one at a time off a shelf -- Sleeve Sellers, Costume Salesmen and general stores like the Fish Shop. The top-level key is the NPC's shop_id (set in All_NPC_Constant_Data.json or the map's character file; defaults to the slugified NPC name). 'kind' picks what is being sold and therefore where the art comes from and how the purchase is banked: 'sleeve' -> Image_Assets/Sleeves, GameState.add_sleeve_to_collection; 'costume' -> Image_Assets/Character_Sprites/In_Battle_Sprites, GameState.add_costume_to_collection; 'coin' -> Image_Assets/Coins, GameState.add_coin_to_collection (the name is the file's, spaces and all, without .png); 'item' -> Image_Assets/Assorted_Extras, GameState.add_item_to_collection. A block's 'kind' is its default and EVERY ROW MAY OVERRIDE IT with its own 'kind', which is how one shop sells a rod, two costumes and a coin off the same shelf. An 'item' row may carry a 'label' for the readable name, and shows that name in its cell until its art exists. Item names are bare basenames exactly as they appear in that folder and in the player's progress array -- no extension. 'columns' is optional and forces the grid's shape (10 items with columns 5 = 2 rows of 5); leave it out to let the grid pick. Add a new seller by adding a new block here and pointing an NPC's shop_id at it. A block with 'fish_coins': true (the Fish Shop) also shows the Fish Coin wallet and charges each row's 'fish_cost' in Fish Coins ON TOP OF its cash 'cost'; both must be covered to buy. A block with 'league_points': true (an LP shop) charges each row's 'lp_cost' in League Points instead, and its rows cost no cash unless they also give a 'cost'. Kind 'pack' sells a booster pack by its art basename in Image_Assets/Packs ('base1_a'); it is never owned and opens on the spot.",
+	"_comment": "Stock for every shop that sells things one at a time off a shelf -- Sleeve Sellers, Costume Salesmen and general stores like the Fish Shop. The top-level key is the NPC's shop_id (set in All_NPC_Constant_Data.json or the map's character file; defaults to the slugified NPC name). 'kind' picks what is being sold and therefore where the art comes from and how the purchase is banked: 'sleeve' -> Image_Assets/Sleeves, GameState.add_sleeve_to_collection; 'costume' -> Image_Assets/Character_Sprites/In_Battle_Sprites, GameState.add_costume_to_collection; 'coin' -> Image_Assets/Coins, GameState.add_coin_to_collection (the name is the file's, spaces and all, without .png); 'item' -> Image_Assets/Assorted_Extras, GameState.add_item_to_collection. 'food' -> Image_Assets/Food, the name as in Food_Categories.csv / Pokemon_Foods.json; 'bed' -> the name as in Pokemon_Beds.json, banked as a spare bed and limited to PokemonHome.MAX_PER_BED of each. Food is never owned and always on sale. A food block or page with 'cart': true is bought many at a time (left click adds, right click takes out). A block or page with 'show_names': true writes each item's name over its art. A block's 'kind' is its default and EVERY ROW MAY OVERRIDE IT with its own 'kind', which is how one shop sells a rod, two costumes and a coin off the same shelf. An 'item' row may carry a 'label' for the readable name, and shows that name in its cell until its art exists. Item names are bare basenames exactly as they appear in that folder and in the player's progress array -- no extension. 'columns' is optional and forces the grid's shape (10 items with columns 5 = 2 rows of 5); leave it out to let the grid pick. Add a new seller by adding a new block here and pointing an NPC's shop_id at it. A block with 'fish_coins': true (the Fish Shop) also shows the Fish Coin wallet and charges each row's 'fish_cost' in Fish Coins ON TOP OF its cash 'cost'; both must be covered to buy. A block with 'league_points': true (an LP shop) charges each row's 'lp_cost' in League Points instead, and its rows cost no cash unless they also give a 'cost'. Kind 'pack' sells a booster pack by its art basename in Image_Assets/Packs ('base1_a'); it is never owned and opens on the spot.",
 
 	"fish_shop": {
-		"_comment": "FISH. Five pages (< > under the header). Every row costs cash 'cost' AND Fish Coins 'fish_cost'. Rods ('rod': true) are discounted by the best rod owned and buying one owns every worse rod too -- the numbers are in Scripts/Objects_And_Classes/Fishing/Fishing_Rods.gd. The Gold Rod and the Verdant / Deep Ocean permits stay hidden until Olly or Alexander announce them (Fish_Shop_Dialogue.gd). The Proto Rod is Olly's gift and never sold; the Celeste permit is given with it and only shown, greyed.",
+		"_comment": "FISH. Pages (< > under the header). Every row costs cash 'cost', and Fish Coins 'fish_cost' when it has one. Rods ('rod': true) are discounted by the best rod owned and buying one owns every worse rod too -- the numbers are in Scripts/Objects_And_Classes/Fishing/Fishing_Rods.gd. The Gold Rod and the Verdant / Deep Ocean permits stay hidden until Olly or Alexander announce them (Fish_Shop_Dialogue.gd). The Proto Rod is Olly's gift and never sold; the Celeste permit is given with it and only shown, greyed.",
 		"kind": "item",
 		"title": "FISH",
 		"fish_coins": true,
@@ -14,13 +14,17 @@
 				{"name": "Amazing_Rod",  "label": "Amazing Rod",  "rod": true, "cost": 1500, "fish_cost": 5000},
 				{"name": "Gold_Rod",     "label": "Gold Rod",     "rod": true, "cost": 3000, "fish_cost": 10000}
 			]},
-			{"title": "Bait", "kind": "food", "columns": 3, "items": [
+			{"title": "Bait", "kind": "food", "cart": true, "columns": 3, "items": [
 				{"name": "Earthworm Bait", "cost": 50},
 				{"name": "Leech Bait",     "cost": 50},
 				{"name": "Bug Bait",       "cost": 50},
 				{"name": "Sardine Bait",   "cost": 50},
 				{"name": "Shrimp Bait",    "cost": 50},
 				{"name": "Squid Bait",     "cost": 50}
+			]},
+			{"title": "Fish Tanks", "kind": "bed", "columns": 2, "show_names": true, "items": [
+				{"name": "Small Land Tank Pokemon Bed",  "cost": 250},
+				{"name": "Small Water Tank Pokemon Bed", "cost": 250}
 			]},
 			{"title": "Fishing Sleeves", "kind": "sleeve", "columns": 5, "items": [
 				{"name": "Gyarados",   "cost": 100, "fish_cost": 200},
@@ -62,7 +66,7 @@
 		]
 	},
 
-	"harbour_market_sleeves": {
+	"card_mart_sleeves": {
 		"kind": "sleeve",
 		"title": "Energy Sleeves",
 		"columns": 5,
@@ -80,7 +84,228 @@
 		]
 	},
 
-	"harbour_market_costumes": {
+	"forest_sleeves": {
+		"kind": "sleeve",
+		"title": "Pokemon Sleeves",
+		"columns": 4,
+		"items": [
+			{"name": "Caterpie",      "cost": 150},
+			{"name": "Ditto",         "cost": 150},
+			{"name": "Porygon_Grass", "cost": 150},
+			{"name": "Magnemite",     "cost": 150},
+			{"name": "Electrode",     "cost": 150},
+			{"name": "Diglett",       "cost": 150},
+			{"name": "Meowth",        "cost": 150},
+			{"name": "Psyduck_3",     "cost": 150}
+		]
+	},
+
+	"harbour_market_greengrocer": {
+		"kind": "food",
+		"title": "Greengrocer",
+		"cart": true,
+		"pages": [
+			{"title": "Fruit, Jam & Honey", "kind": "food", "columns": 6, "show_names": true, "items": [
+				{"name": "Apple (Red)",      "cost": 5},
+				{"name": "Apple (Green)",    "cost": 5},
+				{"name": "Banana",           "cost": 5},
+				{"name": "Orange",           "cost": 5},
+				{"name": "Pear",             "cost": 5},
+				{"name": "Cherries",         "cost": 5},
+				{"name": "Grapes",           "cost": 5},
+				{"name": "Strawberry",       "cost": 5},
+				{"name": "Blueberries",      "cost": 5},
+				{"name": "Raspberries",      "cost": 5},
+				{"name": "Melon Slices",     "cost": 5},
+				{"name": "Grapefruit",       "cost": 10},
+				{"name": "Passion Fruit",    "cost": 10},
+				{"name": "Dragon Fruit",     "cost": 100},
+				{"name": "Jam (Blueberry)",  "cost": 15},
+				{"name": "Jam (Strawberry)", "cost": 15},
+				{"name": "Honeycomb",        "cost": 40}
+			]},
+			{"title": "Vegetables", "kind": "food", "columns": 6, "show_names": true, "items": [
+				{"name": "Carrot",        "cost": 5},
+				{"name": "Potato",        "cost": 5},
+				{"name": "Onion",         "cost": 5},
+				{"name": "Green Onion",   "cost": 5},
+				{"name": "Leek",          "cost": 5},
+				{"name": "Cabbage",       "cost": 5},
+				{"name": "Broccoli",      "cost": 5},
+				{"name": "Cauliflower",   "cost": 5},
+				{"name": "Corn",          "cost": 5},
+				{"name": "Peas",          "cost": 5},
+				{"name": "Tomato",        "cost": 5},
+				{"name": "Beetroot",      "cost": 5},
+				{"name": "Parsnip",       "cost": 5},
+				{"name": "Radish",        "cost": 5},
+				{"name": "Turnip",        "cost": 5},
+				{"name": "Mushroom",      "cost": 5},
+				{"name": "Chilli Pepper", "cost": 10},
+				{"name": "Spicy Peppers", "cost": 10}
+			]},
+			{"title": "Seeds", "kind": "food", "columns": 4, "show_names": true, "items": [
+				{"name": "Basic Seeds",    "cost": 5},
+				{"name": "Spicy Seeds",    "cost": 10},
+				{"name": "Salty Seeds",    "cost": 10},
+				{"name": "Luscious Seeds", "cost": 20}
+			]}
+		]
+	},
+
+	"harbour_market_rocks": {
+		"kind": "food",
+		"title": "Rocks & Geodes",
+		"cart": true,
+		"pages": [
+			{"title": "Rocks & Geodes", "kind": "food", "columns": 3, "show_names": true, "items": [
+				{"name": "Soft Rock",           "cost": 10},
+				{"name": "Crunchy Rock (Warm)", "cost": 25},
+				{"name": "Crunchy Rock (Cold)", "cost": 25},
+				{"name": "Geode (Jade)",        "cost": 150},
+				{"name": "Geode (Amethyst)",    "cost": 250}
+			]}
+		]
+	},
+
+	"harbour_market_butcher": {
+		"kind": "food",
+		"title": "Fresh Meat & Fish",
+		"cart": true,
+		"pages": [
+			{"title": "Fresh Meat & Fish", "kind": "food", "columns": 3, "show_names": true, "items": [
+				{"name": "Egg",                    "cost": 5},
+				{"name": "Steak (Raw)",            "cost": 30},
+				{"name": "Beef On The Bone (Raw)", "cost": 35},
+				{"name": "Ham Joint (Raw)",        "cost": 35},
+				{"name": "Turkey (Raw)",           "cost": 40},
+				{"name": "Fish (Raw)",             "cost": 15},
+				{"name": "Fish Steak (Raw)",       "cost": 20},
+				{"name": "Cheese (Cheddar)",       "cost": 15},
+				{"name": "Cheese (Blue)",          "cost": 40}
+			]}
+		]
+	},
+
+	"harbour_market_bakery": {
+		"kind": "food",
+		"title": "Bakery",
+		"cart": true,
+		"pages": [
+			{"title": "Bakery", "kind": "food", "columns": 3, "show_names": true, "items": [
+				{"name": "Bread Loaf",   "cost": 10},
+				{"name": "Baguette",     "cost": 10},
+				{"name": "Croissant",    "cost": 15},
+				{"name": "Donut",        "cost": 15},
+				{"name": "Heart Cookie", "cost": 20}
+			]}
+		]
+	},
+
+	"cafe_takeaway": {
+		"kind": "food",
+		"title": "Cafe Mieux To Go",
+		"cart": true,
+		"pages": [
+			{"title": "Cooked Food", "kind": "food", "columns": 5, "show_names": true, "items": [
+				{"name": "Bacon (Fried)",            "cost": 15},
+				{"name": "Egg (Fried)",              "cost": 10},
+				{"name": "Hot Dog",                  "cost": 20},
+				{"name": "Steak (Fried)",            "cost": 45},
+				{"name": "Meat On The Bone",         "cost": 35},
+				{"name": "Beef On The Bone (Fried)", "cost": 50},
+				{"name": "Ham Joint (Cooked)",       "cost": 50},
+				{"name": "Turkey (Cooked)",          "cost": 100},
+				{"name": "Fish Skewer (Fried)",      "cost": 20},
+				{"name": "Fish Steak (Fried)",       "cost": 30}
+			]},
+			{"title": "Meals", "kind": "food", "columns": 3, "show_names": true, "items": [
+				{"name": "Salad",       "cost": 25},
+				{"name": "Pizza Slice", "cost": 25},
+				{"name": "Beef Soup",   "cost": 40},
+				{"name": "Fish Soup",   "cost": 40},
+				{"name": "Sandwich",    "cost": 100}
+			]},
+			{"title": "Drinks & Bakes", "kind": "food", "columns": 4, "show_names": true, "items": [
+				{"name": "Cup Of Tea",    "cost": 10},
+				{"name": "Cup Of Coffee", "cost": 10},
+				{"name": "Milk",          "cost": 5},
+				{"name": "Mince Pie",     "cost": 20},
+				{"name": "Scone",         "cost": 40},
+				{"name": "Blueberry Pie", "cost": 50},
+				{"name": "Yule Log",      "cost": 100}
+			]}
+		]
+	},
+
+	"harbour_market_home_beds": {
+		"kind": "bed",
+		"title": "Pokemon Beds",
+		"pages": [
+			{"title": "Pokemon Beds", "kind": "bed", "columns": 5, "show_names": true, "items": [
+				{"name": "Leaf Pile Pokemon Bed",       "cost": 50},
+				{"name": "Hay Bale Pokemon Bed",        "cost": 75},
+				{"name": "Fluffy Cushion Pokemon Bed",  "cost": 100},
+				{"name": "Flower Patch Pokemon Bed",    "cost": 100},
+				{"name": "Lily Pad Pokemon Bed",        "cost": 100},
+				{"name": "Round Green Pad Pokemon Bed", "cost": 125},
+				{"name": "Kecleon Mat Pokemon Bed",     "cost": 200},
+				{"name": "Heated Pokemon Bed",          "cost": 250},
+				{"name": "Cooled Pokemon Bed",          "cost": 250},
+				{"name": "Magic Carpet Pokemon Bed",    "cost": 250}
+			]}
+		]
+	},
+
+	"harbour_market_garden_beds": {
+		"kind": "bed",
+		"title": "Garden Furniture",
+		"pages": [
+			{"title": "Garden Furniture", "kind": "bed", "columns": 5, "show_names": true, "items": [
+				{"name": "Log Post Pokemon Bed",     "cost": 100},
+				{"name": "Sand Pit Pokemon Bed",     "cost": 100},
+				{"name": "Forest Stump Pokemon Bed", "cost": 100},
+				{"name": "Wooden Pokemon Bed",       "cost": 125},
+				{"name": "Rock Bundle Pokemon Bed",  "cost": 125},
+				{"name": "Mossy Rock Pokemon Bed",   "cost": 150},
+				{"name": "Red Rock Pokemon Bed",     "cost": 150},
+				{"name": "Mushroom Log Pokemon Bed", "cost": 175},
+				{"name": "Concrete Pokemon Bed",     "cost": 200},
+				{"name": "Spider Web Pokemon Bed",   "cost": 225}
+			]}
+		]
+	},
+
+	"beach_desserts": {
+		"kind": "food",
+		"title": "Beach Treats",
+		"cart": true,
+		"pages": [
+			{"title": "Beach Treats", "kind": "food", "columns": 3, "show_names": true, "items": [
+				{"name": "Watermelon Ice Lolly",   "cost": 15},
+				{"name": "Jelly",                  "cost": 20},
+				{"name": "Chocolate Strawberries", "cost": 50},
+				{"name": "Chocolate Bar",          "cost": 15},
+				{"name": "Candy Cane",             "cost": 15}
+			]}
+		]
+	},
+
+	"forest_hexes": {
+		"kind": "food",
+		"title": "Potions & Hexes",
+		"cart": true,
+		"pages": [
+			{"title": "Potions & Hexes", "kind": "food", "columns": 4, "show_names": true, "items": [
+				{"name": "Bone",            "cost": 5},
+				{"name": "Ectoplasm",       "cost": 100},
+				{"name": "Potion (Red)",    "cost": 250},
+				{"name": "Potion (Yellow)", "cost": 250}
+			]}
+		]
+	},
+
+	"forest_costumes": {
 		"kind": "costume",
 		"title": "Pokemaniac Costumes",
 		"items": [
