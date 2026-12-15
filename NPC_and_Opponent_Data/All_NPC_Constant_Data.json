@@ -1267,6 +1267,11 @@
       "friendly_name": "Keen Angler",
       "message_colour": "dark_blue"
     },
+    "Windmill Key Camper": {
+      "sprite": "Camper_M",
+      "friendly_name": "Nervous Camper",
+      "message_colour": "green"
+    },
     "Windmill Watcher Gwen": {
       "sprite": "NPC229",
       "friendly_name": "Curious Girl",

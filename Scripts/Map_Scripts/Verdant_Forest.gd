@@ -10,6 +10,36 @@ func get_default_spawn() -> Vector2: return DEFAULT_SPAWN_POSITION
 func get_map_data_name() -> String: return "Verdant_Forest"
 func uses_time_of_day() -> bool: return true
 
+const WindmillKeyCutscene := preload("res://Scripts/Cutscenes/Windmill_Key_Cutscene.gd")
+
+const WINDMILL_SCENE := "res://Scenes/Map_Scenes/Windmill.tscn"
+const WINDMILL_DOOR := "Windmill_Door"   # the Interactables shape
+const WINDMILL_LOCKED_TEXT := "An old locked door. Doesn't even look sturdy, you could probably push the door open if you tried hard enough but that would be vandalism!"
+const WINDMILL_KEY_SNAPPED_TEXT := "The old rusted key snapped in the lock!"
+const WINDMILL_SEALED_TEXT := "Huh? No sign of a keyhole at all and the door is jammed tight?!"
+
+func _ready() -> void:
+	await super._ready()
+	MapManager.npc_interact_overrides[WindmillKeyCutscene.NPC_NAME] = func(npc: Node) -> void:
+		var cs := WindmillKeyCutscene.new()
+		cs.install(self)
+		cs.run(npc)
+
+## Interactables_Script asks here first.
+func on_interactable(shape_name: String) -> bool:
+	if shape_name != WINDMILL_DOOR:
+		return false
+	if GameState.has_flag(GameState.MEWTWO_VANISHED_FLAG):
+		MapManager.show_interactable_message(WINDMILL_SEALED_TEXT)
+	elif GameState.get_time() == "Bedtime" and GameState.has_item(GameState.WINDMILL_KEY_ITEM):
+		# The key itself goes once the player is inside (Windmill.gd), so a quit here keeps it.
+		MapManager.show_message_then(WINDMILL_KEY_SNAPPED_TEXT, func() -> void:
+			MapManager.end_cutscene_message()
+			enter_scene(WINDMILL_SCENE))
+	else:
+		MapManager.show_interactable_message(WINDMILL_LOCKED_TEXT)
+	return true
+
 func _scene_setup():
 	var time_of_day: String = GameState.get_time()
 	set_time_of_day(time_of_day)

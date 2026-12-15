@@ -108,6 +108,9 @@ func _shape_at(world_pos: Vector2) -> String:
 
 
 func _trigger(shape_name: String) -> void:
+	# The map script answers for its own special shapes (Verdant Forest's windmill door).
+	if _scene_root.has_method("on_interactable") and _scene_root.on_interactable(shape_name):
+		return
 	match shape_name:
 		"TV":
 			_interact_tv()

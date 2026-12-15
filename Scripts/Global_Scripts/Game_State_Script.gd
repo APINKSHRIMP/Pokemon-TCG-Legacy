@@ -2284,6 +2284,17 @@ const TOWN_HALL_CLUB_FLAG := "town_hall_club_member"
 ## Elders.
 const GYM_CHALLENGE_ENTRY_FLAG := "gym_challenge_entered"
 
+# ── THE WINDMILL ──────────────────────────────────────────────────────────────
+## The key item (bag art: Image_Assets/Assorted_Extras/Windmill_Key.png), from the camper who
+## is in Verdant Forest at Bedtime. It snaps in the windmill's lock.
+const WINDMILL_KEY_ITEM := "Windmill_Key"
+const WINDMILL_KEY_LABEL := "Mysterious Key"
+const WINDMILL_KEY_FOUND_FLAG := "windmill_key_found"
+## "won" / "lost" once the Mewtwo match is over; he is never fought again.
+const MEWTWO_RESULT_KEY := "mewtwo_result"
+## He has teleported away for good; the windmill door is sealed.
+const MEWTWO_VANISHED_FLAG := "mewtwo_vanished"
+
 # ── CARD ELDER CHALLENGE ──────────────────────────────────────────────────────
 ## The three Town Hall Card Elders.
 const CARD_ELDERS := ["Card Elder Hamish", "Card Elder Rayne", "Card Elder Waverly"]
@@ -2926,6 +2937,13 @@ func add_item_to_collection(item_name: String) -> void:
 	var items: Array = progress.get("items", [])
 	if String(item_name) not in items:
 		items.append(String(item_name))
+		progress["items"] = items
+		save_progress()
+
+func remove_item_from_collection(item_name: String) -> void:
+	var items: Array = progress.get("items", [])
+	if String(item_name) in items:
+		items.erase(String(item_name))
 		progress["items"] = items
 		save_progress()
 

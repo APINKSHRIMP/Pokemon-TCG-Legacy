@@ -18,7 +18,10 @@ const TOWN_HALL := "res://Scenes/Map_Scenes/TownHall.tscn"
 const TOWN_HALL_BESIDE_ALEX := Vector2(271.0, 162.0)
 const TOWN_HALL_BESIDE_ELLIE := Vector2(195.0, 162.0)
 
-const WINDMILL_PLAYER_POS := Vector2(350.0, 115.0)
+const WINDMILL_PLAYER_POS := Vector2(350.0, 130.0)
+const FOREST := "res://Scenes/Map_Scenes/Verdant_Forest.tscn"
+const FOREST_BY_KEY_CAMPER := Vector2(3590.0, 440.0)
+const FOREST_BY_WINDMILL_DOOR := Vector2(3516.0, -90.0)
 ## Seconds after the new map appears before a talk-started cutscene is kicked off.
 const AUTO_START_DELAY := 0.7
 
@@ -34,7 +37,8 @@ const STORY_KEYS := [
 	CafeBreakfastCutscene.REMINDER_STEP_KEY, CafeBreakfastCutscene.REMINDER_FISH_KEY,
 	CafeBreakfastCutscene.FISH_CALL_DONE_FLAG,
 	CardMartDuoCutscene.BOUGHT_FLAG, CardMartDuoCutscene.BONUS_FLAG, CardMartDuoCutscene.GONE_FLAG,
-	GameState.FISH_SHOP_INTRO_FLAG, "mewtwo_vanished",
+	GameState.FISH_SHOP_INTRO_FLAG, GameState.MEWTWO_VANISHED_FLAG, GameState.MEWTWO_RESULT_KEY,
+	GameState.WINDMILL_KEY_FOUND_FLAG,
 	TownHallTrioCutscene.STAGE_KEY, TownHallTrioCutscene.SIDE_KEY,
 	TownHallTrioCutscene.ELLIE_RESULT_KEY, TownHallTrioCutscene.ALEX_RESULT_KEY,
 	RegistrationReminders.TRIO_DONE_FLAG, RegistrationReminders.FIRST_CALL_FLAG,
@@ -111,7 +115,13 @@ static func entries() -> Array:
 		]],
 		["FISH — MILESTONE CALLS (fish sent to FISH)", _fish_call_entries()],
 		["WINDMILL", [
-			["Mewtwo — \"MEW\" and vanish (just beaten)", "mewtwo_vanish"],
+			["Verdant Forest — the camper with the key (midnight)", "windmill_key"],
+			["Windmill door — midnight, key in the bag", "windmill_door_key"],
+			["Windmill door — midnight, no key", "windmill_door_locked"],
+			["Windmill door — after Mewtwo (sealed)", "windmill_door_sealed"],
+			["Inside — walk up to the twinkle (Mewtwo arrives)", "mewtwo_arrival"],
+			["After Mewtwo — player WON (pass out, wake in bed)", "mewtwo_after_won"],
+			["After Mewtwo — player LOST (pass out, wake in bed)", "mewtwo_after_lost"],
 		]],
 	]
 
@@ -256,9 +266,29 @@ static func launch(id: String) -> void:
 			_go(FISH_SHOP, "Celeste_Harbour")
 
 		# ---- Windmill ----
-		"mewtwo_vanish":
-			_post_intro(fam, maxi(GameState.get_date(), 3), "Afternoon")
-			_set_beaten("Mewtwo", true)
+		"windmill_key":
+			_windmill_night(fam)
+			GameState.set_flag(GameState.GYM_CHALLENGE_COMPLETE_FLAG)
+			var short_by: int = int(League.rank_xp()[WINDMILL_RANK - 1]) - GameState.league_xp()
+			GameState.league_add(short_by)
+			_go_at(FOREST, FOREST_BY_KEY_CAMPER, "up")
+		"windmill_door_key", "windmill_door_locked", "windmill_door_sealed":
+			_windmill_night(fam)
+			if id == "windmill_door_key":
+				GameState.set_flag(GameState.WINDMILL_KEY_FOUND_FLAG)
+				GameState.add_item_to_collection(GameState.WINDMILL_KEY_ITEM)
+			elif id == "windmill_door_sealed":
+				GameState.set_flag(GameState.MEWTWO_VANISHED_FLAG)
+			_go_at(FOREST, FOREST_BY_WINDMILL_DOOR, "right")
+		"mewtwo_arrival":
+			_windmill_night(fam)
+			_set_beaten("Mewtwo", false)
+			_go(WINDMILL, "Verdant_Forest")
+		"mewtwo_after_won", "mewtwo_after_lost":
+			var won := id == "mewtwo_after_won"
+			_windmill_night(fam)
+			_set_beaten("Mewtwo", won)
+			GameState.progress[GameState.MEWTWO_RESULT_KEY] = "won" if won else "lost"
 			GameState.returning_from_battle = true
 			GameState.battle_result = ""   # the outro already said its line
 			GameState.current_opponent_name = "Mewtwo"
@@ -369,6 +399,16 @@ const FISH_DAY := 4
 static func _fish_shop_shift(familiarity: String, keeper: String) -> void:
 	_post_intro(familiarity, FISH_DAY, "Morning" if keeper == "olly" else "Evening")
 	GameState.progress[CafeBreakfastCutscene.STAGE_KEY] = CafeBreakfastCutscene.STAGE_DONE
+
+
+## Midnight, the windmill story not started.
+const WINDMILL_DAY := 12
+const WINDMILL_RANK := 5
+static func _windmill_night(familiarity: String) -> void:
+	_post_intro(familiarity, maxi(GameState.get_date(), WINDMILL_DAY), "Bedtime")
+	GameState.progress[CafeBreakfastCutscene.STAGE_KEY] = CafeBreakfastCutscene.STAGE_DONE
+	GameState.progress[TownHallTrioCutscene.STAGE_KEY] = TownHallTrioCutscene.STAGE_DONE
+	GameState.remove_item_from_collection(GameState.WINDMILL_KEY_ITEM)
 
 
 static func _set_beaten(opponent: String, beaten: bool) -> void:

@@ -3,84 +3,58 @@ extends BaseMapScene
 # ============================================================
 # WINDMILL — secret interior
 # ============================================================
-# Reached through the hidden entrance in Verdant Forest.
-#
-# The moment the player is back from beating him he says one word -- "MEW" -- and
-# vanishes, raising VANISHED_FLAG, which keeps him out of the room for good (his entry
-# requires it unset).
+# Entered once, at Bedtime, with the Mysterious Key (Verdant_Forest.gd): the key snaps and
+# there is no door back out. Something twinkles in the middle of the room; walking up to it
+# brings Mewtwo and the match, and win or lose the player wakes up in bed the next morning
+# (Windmill_Mewtwo_Cutscene.gd). A save loaded in here picks up at whichever part is left.
 # ============================================================
 
 const SCENE_PATH = "res://Scenes/Map_Scenes/Windmill.tscn"
+const MewtwoCutscene := preload("res://Scripts/Cutscenes/Windmill_Mewtwo_Cutscene.gd")
+const WindmillDust := preload("res://Scripts/Objects_And_Classes/Windmill_Dust.gd")
+const WindmillTwinkle := preload("res://Scripts/Objects_And_Classes/Windmill_Twinkle.gd")
 
-const MEWTWO_NAME := "Mewtwo"
-const VANISHED_FLAG := "mewtwo_vanished"
-const LAST_WORD := "MEW"
-const TALK_BUBBLE := "res://Image_Assets/Icons/Message_Icons/new_talk.png"
-const DUST_SCRIPT := "res://Scripts/Objects_And_Classes/Windmill_Dust.gd"
-const TeleportFxScript := preload("res://Scripts/Objects_And_Classes/Teleport_Fx.gd")
+const ENTRY_POSITION := Vector2(345, 368)
+## Where Mewtwo appears, and how close the player gets before he does.
+const MEWTWO_SPOT := Vector2(350, 69)
+const TRIGGER_DISTANCE := 75.0
 
-const VANISH_PAUSE := 0.4      # after the box closes, before he starts to go
-const VANISH_FLASH := 0.25     # flare up to white
-const VANISH_SQUEEZE := 0.35   # narrow to nothing
-const AFTER_BATTLE_PAUSE := 0.8   # back from beating him: the beat before "MEW"
+var _twinkle: Node2D = null
 
 func get_scene_path() -> String:      return SCENE_PATH
 func get_bgm_path() -> String:        return SoundManagerScript.BGM_WINDMILL
 func get_map_data_name() -> String: return "Windmill"
+func get_default_spawn() -> Vector2: return ENTRY_POSITION
+func _holds_evolution() -> bool: return true
 
 
 func _ready() -> void:
-	# Read before super._ready(): MapManager.initialise() consumes the battle-return flag.
-	var back_from_mewtwo: bool = GameState.returning_from_battle and GameState.current_opponent_name == MEWTWO_NAME
-	if back_from_mewtwo:
+	var fought: bool = GameState.progress.has(GameState.MEWTWO_RESULT_KEY) \
+			or GameState.has_flag(GameState.MEWTWO_VANISHED_FLAG)
+	add_child(WindmillDust.new())
+	if fought:
 		_player.lock_movement()
-	add_child(load(DUST_SCRIPT).new())
+	else:
+		_twinkle = WindmillTwinkle.new()
+		_twinkle.position = MEWTWO_SPOT
+		add_child(_twinkle)
 	await super._ready()
-	if not GameState.has_beaten_opponent(MEWTWO_NAME) or GameState.has_flag(VANISHED_FLAG):
-		if back_from_mewtwo:
-			_player.unlock_movement()   # he won: nothing more happens
-		return
-	var mewtwo := _find_mewtwo()
-	if mewtwo == null:
-		_player.unlock_movement()
-		return
-	mewtwo.bubble_override = load(TALK_BUBBLE)
-	# Talking to him also does it -- the way back if the player quit before it played.
-	MapManager.opponent_interact_overrides[MEWTWO_NAME] = func(opponent: Node) -> void:
-		_say_last_word(opponent)
-	if back_from_mewtwo:
-		# Straight after the win: let the map fade in and any post-battle line close first.
-		await get_tree().create_timer(AFTER_BATTLE_PAUSE).timeout
-		while is_inside_tree() and MapManager.message_panel != null and is_instance_valid(MapManager.message_panel) \
-				and MapManager.message_panel.visible:
-			await get_tree().process_frame
-		if is_inside_tree() and is_instance_valid(mewtwo) and not GameState.has_flag(VANISHED_FLAG):
-			mewtwo.pause_and_face(_player.global_position)
-			_say_last_word(mewtwo)
+	GameState.remove_item_from_collection(GameState.WINDMILL_KEY_ITEM)
+	if fought:
+		_start_cutscene().run_after_match()
 
 
-func _say_last_word(mewtwo: Node2D) -> void:
-	var cs := Cutscene.new()
+func _process(_delta: float) -> void:
+	if _twinkle == null or not _player.can_move or MapManager.cutscene_active:
+		return
+	if _player.position.distance_to(MEWTWO_SPOT) <= TRIGGER_DISTANCE:
+		var twinkle := _twinkle
+		_twinkle = null
+		_start_cutscene().run_arrival(twinkle)
+
+
+func _start_cutscene() -> MewtwoCutscene:
+	var cs := MewtwoCutscene.new()
 	cs.install(self)
-	var speaker := cs.speaker_for(MEWTWO_NAME)
-	speaker["node"] = mewtwo
-	await cs.say(speaker, LAST_WORD)
-	cs.close_box()
-	# Raised before he goes: a quit mid-vanish must not bring him back.
-	GameState.set_flag(VANISHED_FLAG)
-	MapManager.opponent_interact_overrides.erase(MEWTWO_NAME)
-	await cs.wait(VANISH_PAUSE)
-	if is_instance_valid(mewtwo):
-		mewtwo.hide_bubble()
-		# Shared with the overworld teleporting template (TeleportFx).
-		await TeleportFxScript.vanish(mewtwo, VANISH_FLASH, VANISH_SQUEEZE).finished
-		if is_instance_valid(mewtwo):
-			mewtwo.queue_free()
-	cs.finish()
-
-
-func _find_mewtwo() -> Node2D:
-	for n in get_tree().get_nodes_in_group("opponents"):
-		if is_instance_valid(n) and str(n.get("opponent_name")) == MEWTWO_NAME:
-			return n as Node2D
-	return null
+	cs.spot = to_global(MEWTWO_SPOT)
+	return cs

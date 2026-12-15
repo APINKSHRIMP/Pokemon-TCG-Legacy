@@ -1,8 +1,8 @@
 class_name TeleportFx
 extends RefCounted
 
-## First written inline for Mewtwo's exit in Windmill.gd: he flares white, then squeezes
-## into a thin vertical line and is gone.
+## The overworld teleporting Pokémon (PokemonTeleporter): flares white, then squeezes into a
+## thin vertical line and is gone.
 ##
 ## Both tween the node's own `modulate` and `scale`, so the node's scale must be its
 ## resting scale when they start (appear() takes the target scale from it).

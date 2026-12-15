@@ -96,6 +96,10 @@ func _scene_setup() -> void:
 func _allow_menu_open(_is_enter: bool) -> bool:
 	return true
 
+# Return true to leave an evolution earned in the match just played for the next map.
+func _holds_evolution() -> bool:
+	return false
+
 # Called with the target scene path after finding the nearest door shape.
 func _on_before_door_transition(_body: Node2D, _target: String) -> bool:
 	return true
@@ -318,7 +322,7 @@ func _ready():
 	PokemonAffection.credit_hours()
 	# EVOLUTION: one waiting from the match just won plays once the battle-return fade is done
 	# and any medal from the match has been shown (it waits on BaseMapScene.medals_waiting()).
-	if PokemonEvolution.has_pending():
+	if PokemonEvolution.has_pending() and not _holds_evolution():
 		PokemonEvolution.run_pending(self)
 	_medal_watch()   # MEDALS: announces anything earned since the player last heard (runs on, waits its turn)
 	PokemonCare.watch(self)   # HUNGER, Pokémon leaving, affection level ups (runs on, waits its turn)
@@ -509,9 +513,13 @@ func _on_door_entered(body: Node2D):
 
 	if not _on_before_door_transition(body, target):
 		return
+	enter_scene(target)
 
-	GameState.save_player_direction(body.get_current_direction())
-	body.lock_movement()
+
+## Through a door: fades the map out and loads `target`.
+func enter_scene(target: String) -> void:
+	GameState.save_player_direction(_player.get_current_direction())
+	_player.lock_movement()
 	GameState.entering_from = get_scene_path().get_file().get_basename()
 
 	# The waves go down with the picture rather than cutting dead on the scene change.
@@ -521,6 +529,28 @@ func _on_door_entered(body: Node2D):
 	tween.tween_callback(func():
 		SceneCache.change_scene(target)
 	)
+
+const NEXT_MORNING_FONT := "res://UI_Themes/Baloo2-ExtraBold.ttf"
+
+## "The next morning..." fading in and out in the middle of a black screen, on `layer`.
+func show_next_morning(layer: Node) -> void:
+	var label := Label.new()
+	# The arrival night of "I know the rules a bit" sleeps in to the afternoon.
+	label.text = "The next afternoon..." if GameState.get_time() == "Afternoon" else "The next morning..."
+	label.add_theme_font_override("font", load(NEXT_MORNING_FONT))
+	label.add_theme_font_size_override("font_size", 24)
+	label.add_theme_color_override("font_color", Color.WHITE)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.size = get_viewport().get_visible_rect().size
+	label.position = Vector2.ZERO
+	label.modulate = Color(1.0, 1.0, 1.0, 0.0)
+	layer.add_child(label)
+	var tween := create_tween()
+	tween.tween_property(label, "modulate", Color.WHITE, 0.5)
+	tween.tween_interval(1.5)
+	tween.tween_property(label, "modulate", Color(1.0, 1.0, 1.0, 0.0), 0.5)
+	await tween.finished
 
 # ============================================================
 # INPUT — main menu shortcut

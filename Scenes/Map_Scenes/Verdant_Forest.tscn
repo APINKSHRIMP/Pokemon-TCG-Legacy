@@ -104,6 +104,9 @@ size = Vector2(2453, 573)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tm7ot"]
 size = Vector2(452, 2192)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wmdoor"]
+size = Vector2(40, 52)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8xcuo"]
 size = Vector2(54, 28)
 
@@ -6599,12 +6602,6 @@ shape = SubResource("RectangleShape2D_x6xh7")
 metadata/target_scene = "res://Scenes/Map_Scenes/Rocket_Mart.tscn"
 metadata/spawn_side = "below"
 
-[node name="DoorArea_Windmill" type="CollisionShape2D" parent="Door Areas" unique_id=1907085530]
-position = Vector2(3560, -1586)
-shape = SubResource("RectangleShape2D_x6xh7")
-metadata/target_scene = "res://Scenes/Map_Scenes/Windmill.tscn"
-metadata/spawn_side = "below"
-
 [node name="OPPONENTS" type="Node2D" parent="." unique_id=1249595646]
 z_index = 1
 
@@ -7152,6 +7149,10 @@ shape = SubResource("RectangleShape2D_8xcuo")
 [node name="Sign_Windmill" type="CollisionShape2D" parent="Interactables" unique_id=986627949]
 position = Vector2(3678, 40)
 shape = SubResource("RectangleShape2D_8xcuo")
+
+[node name="Windmill_Door" type="CollisionShape2D" parent="Interactables"]
+position = Vector2(3917, -1096)
+shape = SubResource("RectangleShape2D_wmdoor")
 
 [node name="Sign_Pokeball" type="CollisionShape2D" parent="Interactables" unique_id=291602878]
 position = Vector2(490, -744)

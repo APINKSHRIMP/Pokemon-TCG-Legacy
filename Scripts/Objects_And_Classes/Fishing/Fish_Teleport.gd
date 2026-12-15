@@ -17,6 +17,9 @@ extends Node2D
 ##   var fx := FishTeleport.fire(parent, sprite, z)
 ##   fx.finished.connect(...)
 ##
+## fire_animated() does the same for an AnimatedSprite2D's current frame, forwards or in
+## reverse (specks rain down and build the Pokémon up) -- Mewtwo in the Windmill.
+##
 ## The sprite must be an upright Sprite2D (rotation 0) showing an AtlasTexture frame or a
 ## plain texture, with a uniform scale.
 
@@ -58,6 +61,7 @@ const SPECK_BLUE_SHIFT := 0.7
 
 ## Big sprites are sampled in CHUNKS of texels so a Wailord does not become 20,000 specks.
 const MAX_SPECKS := 4000
+const TOTAL_TIME := WHITEN_TIME + HOLD_TIME + DISSOLVE_TIME + RELEASE_JITTER + LIFE_MAX
 
 # -----------------------------------------------------------------------------
 
@@ -78,6 +82,8 @@ var _glow_pos := PackedVector2Array()
 var _glow_alpha := PackedFloat32Array()
 
 var _done: bool = false
+var _reverse: bool = false
+var _reveal: CanvasItem = null   ## shown again when a reversed effect ends
 
 
 ## Builds the effect over `sprite`, hides the sprite and returns the effect.
@@ -96,6 +102,29 @@ static func fire(parent: Node, sprite: Sprite2D, z: int) -> FishTeleport:
 	# root sits at (2, 55) and the effect started ~55 world px below the Pokémon there.
 	fx.global_position = fx._origin
 	sprite.visible = false
+	return fx
+
+
+## The effect over `anim`'s current frame; `anim` is hidden, and shown again at the end when
+## `reverse` is on.
+static func fire_animated(parent: Node, anim: AnimatedSprite2D, z: int, reverse: bool = false) -> FishTeleport:
+	if parent == null or anim == null or anim.sprite_frames == null:
+		return null
+	var still := Sprite2D.new()
+	still.texture = anim.sprite_frames.get_frame_texture(anim.animation, anim.frame)
+	still.centered = anim.centered
+	still.offset = anim.offset
+	parent.add_child(still)
+	still.global_position = anim.global_position
+	still.scale = anim.global_scale
+	var fx := fire(parent, still, z)
+	still.queue_free()
+	if fx == null:
+		return null
+	anim.visible = false
+	if reverse:
+		fx._reverse = true
+		fx._reveal = anim
 	return fx
 
 
@@ -224,20 +253,11 @@ static func _chamfer(d: PackedFloat32Array, w: int, h: int) -> void:
 
 
 func _process(real_delta: float) -> void:
-	var delta := real_delta * PLAYBACK_SPEED
-	_t += delta
-	var dissolve_t := _t - WHITEN_TIME - HOLD_TIME
-	if dissolve_t > 0.0:
-		for i in _pos.size():
-			var age := dissolve_t - _release[i]
-			if age <= 0.0:
-				continue
-			var v := _vel[i]
-			v.y -= RISE_ACCEL * delta
-			_vel[i] = v
-			_pos[i] += v * delta
-	if not _done and dissolve_t > DISSOLVE_TIME + RELEASE_JITTER + LIFE_MAX:
+	_t += real_delta * PLAYBACK_SPEED
+	if not _done and _t > TOTAL_TIME:
 		_done = true
+		if _reveal != null and is_instance_valid(_reveal):
+			_reveal.visible = true
 		finished.emit()
 		queue_free()
 		return
@@ -245,9 +265,10 @@ func _process(real_delta: float) -> void:
 
 
 func _draw() -> void:
-	var whiten := clampf(_t / WHITEN_TIME, 0.0, 1.0)
+	var t := TOTAL_TIME - _t if _reverse else _t
+	var whiten := clampf(t / WHITEN_TIME, 0.0, 1.0)
 	whiten = whiten * whiten * (3.0 - 2.0 * whiten)  # smoothstep
-	var dissolve_t := _t - WHITEN_TIME - HOLD_TIME
+	var dissolve_t := t - WHITEN_TIME - HOLD_TIME
 	var progress := clampf(dissolve_t / DISSOLVE_TIME, 0.0, 1.0)
 
 	# Outside glow: up with the whiten, away with the dissolve.
@@ -270,4 +291,5 @@ func _draw() -> void:
 		var c := _lit[i].lerp(EDGE_COLOUR, f * SPECK_BLUE_SHIFT)
 		c.a = 1.0 - f * f
 		var s := lerpf(_texel, maxf(_texel, SPECK_SIZE), minf(1.0, f * 3.0))
-		draw_rect(Rect2(_pos[i], Vector2(s, s)), c)
+		var at := _pos[i] + _vel[i] * age + Vector2(0.0, -0.5 * RISE_ACCEL * age * age)
+		draw_rect(Rect2(at, Vector2(s, s)), c)

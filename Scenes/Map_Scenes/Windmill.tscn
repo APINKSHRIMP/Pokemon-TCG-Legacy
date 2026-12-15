@@ -4,9 +4,6 @@
 [ext_resource type="TileSet" uid="uid://yus3igcnpw1m" path="res://Image_Assets/Map_Sheets/Tile_Sets/Player_Home_Tileset.tres" id="2_witqj"]
 [ext_resource type="PackedScene" uid="uid://bprufyh8mxqom" path="res://Scenes/Objects/Player_Object_Scene.tscn" id="4_0nrty"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_377ug"]
-size = Vector2(77.75, 23)
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_p15o0"]
 size = Vector2(14, 440)
 
@@ -36,12 +33,6 @@ position = Vector2(209, 136)
 
 [node name="Door Areas" type="Area2D" parent="." unique_id=207957012]
 position = Vector2(-37, 1468)
-
-[node name="DoorArea_VerdantForest" type="CollisionShape2D" parent="Door Areas" unique_id=2119147692]
-position = Vector2(382, -1070)
-shape = SubResource("RectangleShape2D_377ug")
-metadata/target_scene = "res://Scenes/Map_Scenes/Verdant_Forest.tscn"
-metadata/spawn_side = "above"
 
 [node name="UILAYER" type="CanvasLayer" parent="." unique_id=1060825490]
 

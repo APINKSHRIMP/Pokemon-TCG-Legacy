@@ -282,6 +282,25 @@
         }
       ]
     },
+    "Windmill Key Camper": {
+      "at": [3590, 400],
+      "days": "5-12",
+      "times": "B",
+      "requires": {
+        "type": "all",
+        "conditions": [
+          { "type": "flag_set", "flag": "gym_challenge_complete" },
+          { "type": "league_rank", "min": 5 },
+          { "type": "flag_not_set", "flag": "windmill_key_found" },
+          { "type": "flag_not_set", "flag": "mewtwo_vanished" }
+        ]
+      },
+      "move": "idle_random",
+      "says": {
+        "meet": "I found this mysterious key near the windmill and I was plucking up the courage to let myself in but I'm too scared.",
+        "repeat": "You keep it, I'm too chicken"
+      }
+    },
     "Windmill Watcher Gwen": {
       "at": [3500, 60],
       "move": "idle_up",

@@ -14,7 +14,6 @@ const BED_TOO_EARLY_TEXT := {
 	"Afternoon": "I'd love an afternoon nap... but I'd end up sleeping for hours...",
 	"Evening":   "Nothing wrong with an early night but it's far too early to go to sleep now!",
 }
-const NEXT_MORNING_FONT := "res://UI_Themes/Baloo2-ExtraBold.ttf"
 const FOLLOWER_TO_BED_TIME := 0.8
 
 # Lights off -> the player walks to the side of the bed, faces down, hops up onto it in an arc,
@@ -130,6 +129,24 @@ func _on_bed_body_entered(body: Node2D) -> void:
 	else:
 		MapManager.show_player_thought(BED_TOO_EARLY_TEXT.get(GameState.get_time(), BED_TOO_EARLY_TEXT["Evening"]))
 
+## Just before the night: everyone is paid their hours up to bedtime; the night they sleep
+## through does not count, but a night in a bed is worth GAIN_PER_NIGHT_IN_BED.
+static func settle_before_sleep() -> void:
+	PokemonAffection.credit_hours()
+	PokemonCare.credit_hunger()   # HUNGER (and being ignored) stop for the night too
+	PokemonAffection.credit_night_in_bed()
+
+
+## Moves on to the next day and has this room load with the player waking up in bed.
+static func pass_night() -> void:
+	GameState.save_menu_return_state(SCENE_PATH, IN_BED_POS, "down")
+	GameState.sleep_until_next_day()
+	PokemonAffection.start_all_clocks()
+	PokemonCare.restart_hunger_clocks()
+	GameState.sleep_wakeup_fade = true
+	_wake_in_bed = true
+
+
 func _do_sleep() -> void:
 	if _going_to_bed:
 		return
@@ -138,11 +155,7 @@ func _do_sleep() -> void:
 		_player.lock_movement()
 	var scene_path := get_scene_path()
 	GameState.going_to_bed = true   # no clock until the player wakes up
-	# AFFECTION: everyone is paid their hours up to bedtime; the night they sleep through does
-	# not count, but a night in a bed is worth GAIN_PER_NIGHT_IN_BED.
-	PokemonAffection.credit_hours()
-	PokemonCare.credit_hunger()   # HUNGER (and being ignored) stop for the night too
-	PokemonAffection.credit_night_in_bed()
+	settle_before_sleep()
 	var on_my_bed := PokemonHome.sleeps_on_player_bed(GameState.get_follower())
 	SoundManagerScript.stop_bgm()
 	if ResourceLoader.exists(BEDTIME_SFX_PATH):
@@ -163,17 +176,12 @@ func _do_sleep() -> void:
 	await get_tree().create_timer(DUVET_TO_FADE_PAUSE).timeout
 	if not is_inside_tree():
 		return
-	GameState.save_menu_return_state(scene_path, IN_BED_POS, "down")
-	GameState.sleep_until_next_day()
-	PokemonAffection.start_all_clocks()
-	PokemonCare.restart_hunger_clocks()
-	GameState.sleep_wakeup_fade = true
-	_wake_in_bed = true
+	pass_night()
 	var tween := create_tween()
 	tween.tween_interval(LIGHTS_OFF_PAUSE)
 	tween.tween_property(self, "modulate", Color.BLACK, SLEEP_FADE_DURATION)
 	tween.tween_callback(SoundManagerScript.stop_bgm)
-	tween.tween_callback(_show_next_morning_label.bind(scene_path))
+	tween.tween_callback(_finish_the_night.bind(scene_path))
 
 
 # ---- going to bed / waking up ---------------------------------------------------------
@@ -319,6 +327,7 @@ func _wake_up() -> void:
 	if _player == null:
 		return
 	_going_to_bed = true   # the bed trigger stays quiet while they get out
+	MapManager.cutscene_active = true   # a medal or evolution waits until they are up
 	_player.lock_movement()
 	_player.position = IN_BED_POS
 	_player.set_direction("down")
@@ -363,26 +372,11 @@ func _wake_up() -> void:
 		follower._reset_trail()
 		follower.set_physics_process(true)
 	_going_to_bed = false
+	MapManager.cutscene_active = false
 	if is_instance_valid(_player):
 		_player.unlock_movement()
 
 
-func _show_next_morning_label(scene_path: String) -> void:
-	var vp_size := get_viewport().get_visible_rect().size
-	var label := Label.new()
-	# The arrival night of "I know the rules a bit" sleeps in to the afternoon.
-	label.text = "The next afternoon..." if GameState.get_time() == "Afternoon" else "The next morning..."
-	label.add_theme_font_override("font", load(NEXT_MORNING_FONT))
-	label.add_theme_font_size_override("font_size", 24)
-	label.add_theme_color_override("font_color", Color.WHITE)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.size = vp_size
-	label.position = Vector2.ZERO
-	label.modulate = Color(1.0, 1.0, 1.0, 0.0)
-	_ui_layer.add_child(label)
-	var tween := create_tween()
-	tween.tween_property(label, "modulate", Color.WHITE, 0.5)
-	tween.tween_interval(1.5)
-	tween.tween_property(label, "modulate", Color(1.0, 1.0, 1.0, 0.0), 0.5)
-	tween.tween_callback(func(): SceneCache.change_scene(scene_path))
+func _finish_the_night(scene_path: String) -> void:
+	await show_next_morning(_ui_layer)
+	SceneCache.change_scene(scene_path)

@@ -2,9 +2,9 @@ class_name PokemonTeleporter
 extends OverworldPokemon
 
 ## The timed twin of BURYING: every INTERVAL seconds, CHANCE% to blink in at the spawn point
-## with Mewtwo's teleport played in reverse (a white line widening out, the white draining
+## with a teleport played in reverse (a white line widening out, the white draining
 ## away -- TeleportFxScript.appear), look about for its up time, then blink out with the same
-## vanish Mewtwo uses in the Windmill (TeleportFxScript.vanish).
+## effect forwards (TeleportFxScript.vanish).
 ##
 ## Up time: the spawn point's `up_time` if set, else the species' `up_time` in the
 ## registry, else DEFAULT_UP_TIME -- the same keys and editor row as burying.

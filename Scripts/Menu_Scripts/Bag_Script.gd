@@ -93,6 +93,9 @@ func _section_entries(id: String) -> Array:
 			# Beating all three Town Hall Card Elders (GameState.mark_opponent_beaten).
 			if GameState.has_item(GameState.MEDAL_OF_ELDERS_ITEM):
 				out.append({"label": GameState.MEDAL_OF_ELDERS_LABEL, "art": GameState.MEDAL_OF_ELDERS_ITEM})
+			if GameState.has_item(GameState.WINDMILL_KEY_ITEM):
+				out.append({"label": GameState.WINDMILL_KEY_LABEL, "art": GameState.WINDMILL_KEY_ITEM,
+						"description": "An old rusted key, found near the windmill in Verdant Forest."})
 			for rod in FishingRods.ROD_ORDER:
 				if GameState.has_item(rod):
 					out.append({"label": FishingRods.label(rod), "art": rod})
