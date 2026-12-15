@@ -1064,6 +1064,13 @@
       "meet_text": "Hi-yah! I'm in the middle of a match, wait your turn!",
       "repeat_text": "One more turn and I've got this!"
     },
+    "League Points Shopkeeper": {
+      "sprite": "Clerk_M2",
+      "message_colour": "purple",
+      "friendly_name": "League Points Shopkeeper",
+      "npc_type": "sleeve_seller",
+      "shop_id": "league_shop"
+    },
     "Town Hall Receptionist": {
       "sprite": "NPC295",
       "message_colour": "orange",

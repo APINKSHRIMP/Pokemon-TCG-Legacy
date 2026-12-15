@@ -1191,6 +1191,9 @@ const CASH_CHIP_ICON := "res://Image_Assets/Icons/Reward_Icons/pokedollar_icon.p
 const FISH_COIN_CHIP_ICON := "res://Image_Assets/Icons/Reward_Icons/FishCoin.png"
 ## Shop ids whose keepers also show the player's Fish Coins.
 const FISH_COIN_SHOP_IDS := ["fish_shop"]
+## Shop ids that trade in League Points: their keepers show those instead of cash and only serve registered players.
+const LEAGUE_SHOP_IDS := ["league_shop"]
+const LEAGUE_SHOP_UNREGISTERED := "This is the League Points shop. Once you're registered with the league at the front desk you'll earn League Points for every match you win, and you can spend them here with me."
 
 # The Fishing Captain on the Celeste Harbour dock (npc_type "fishing_captain").
 const FISHING_CAPTAIN_ASK := "Are ye looking to be going out t' fish int' deepest o' waters?"
@@ -1229,7 +1232,11 @@ func _apply_cash_chip() -> void:
 		if shop_id in FISH_COIN_SHOP_IDS:
 			chips.append({ "text": str(GameState.get_fish_coins()),
 					"icon_path": FISH_COIN_CHIP_ICON, "inline_icon": true })
-		chips.append({ "text": "$" + str(GameState.get_cash()), "icon_path": CASH_CHIP_ICON })
+		if shop_id in LEAGUE_SHOP_IDS:
+			if GameState.league_active():
+				chips.append({ "text": str(GameState.league_lp()), "icon_path": League.ICON_PATH, "inline_icon": true })
+		else:
+			chips.append({ "text": "$" + str(GameState.get_cash()), "icon_path": CASH_CHIP_ICON })
 		message_panel.set_right_chips(chips)
 	else:
 		message_panel.set_right_chips([])
@@ -3033,6 +3040,9 @@ func _on_player_npc_interact(npc: Node):
 	# never restocks, so there is deliberately NO sold-out branch — once the player owns the
 	# lot the shop still opens, with every cell stamped OWNED.
 	if npc.npc_type in WorldObjectBase.SHELF_SELLER_TYPES:
+		if npc.shop_id in LEAGUE_SHOP_IDS and not GameState.league_active():
+			_show_message_with_ok(LEAGUE_SHOP_UNREGISTERED)
+			return
 		var cosmetic_seen: bool = npc.has_been_met() and npc.repeat_text != ""
 		npc.mark_as_met()
 		npc.refresh_bubble()

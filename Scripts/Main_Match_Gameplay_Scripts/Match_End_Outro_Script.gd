@@ -32,19 +32,13 @@ var _header_anim: Control = null    # the REWARDS caption's movement wrapper
 var _header_label: Label = null
 
 # ── LEAGUE POINTS section (above REWARDS) ──
-# "League Points Earned [icon] total", then the base line (first win only) and each bonus fly in one by one
-# with the total counting up after each; the normal rewards follow.
+# "League Points Earned [icon] total", then the win line and each bonus fly in one by one with the total counting
+# up; the normal rewards follow at the same pace.
 const LEAGUE_SECTION_GAP : float = 22.0    # between the league lines and the REWARDS caption
 const LEAGUE_HEADER_GAP  : float = 8.0     # air between the header and the first line
-const LEAGUE_TOTAL_W     : float = 70.0    # room for the running total (it is left-aligned against the icon)
-const LEAGUE_ROW_TIME    : float = 0.38
-const LEAGUE_COUNT_TIME  : float = 0.22    # the total ticking up after each line lands
-const LEAGUE_ROW_PAUSE   : float = 0.10
-const LEAGUE_HEADER_DELAY: float = 0.50
-const LEAGUE_FIRST_ROW_DELAY : float = 0.55
+const LEAGUE_COUNT_TIME  : float = 0.22    # the total ticking up as each line settles (under REWARD_ROW_STAGGER)
 var _league_rows: Array = []                # reward-row dicts (+ "lp")
 var _league_total: int = 0
-var _league_shown_total: int = 0
 var _league_header_anim: Control = null
 var _league_header_label: Label = null
 var _league_total_label: Label = null
@@ -473,8 +467,8 @@ func _sprite_for(data: Dictionary) -> Texture2D:
 # REWARD BUILDING (win only)
 # ============================================================
 
-## LEAGUE POINTS for this win: base LP (first win over this opponent only, by THEIR League Rank) plus every bonus
-## the won game(s) earned (League.compute_final).
+## LEAGUE POINTS for this win, by the opponent's League Rank: base LP for a first win, the small rematch LP after
+## that, plus every bonus the won game(s) earned (League.compute_final).
 func build_league_rows(is_first_win: bool) -> void:
 	_league_rows.clear()
 	_league_total = 0
@@ -482,11 +476,12 @@ func build_league_rows(is_first_win: bool) -> void:
 	GameState.league_game_stats.clear()
 	if not GameState.league_active() or GameState.test_match_mode:
 		return
-	if is_first_win:
-		var opp_rank: int = League.opponent_rank(GameState.current_opponent_name)
-		var base: int = League.base_lp_for_rank(opp_rank)
-		_league_rows.append(_league_row("+%d  Rank %d win" % [base, opp_rank], base))
-		_league_total += base
+	var opp_rank: int = League.opponent_rank(GameState.current_opponent_name)
+	var win_lp: int = League.base_lp_for_rank(opp_rank) if is_first_win else League.rematch_lp_for_rank(opp_rank)
+	if win_lp > 0:
+		_league_rows.append(_league_row(
+				("+%d  Rank %d win" % [win_lp, opp_rank]) if is_first_win else ("+%d  Win" % win_lp), win_lp))
+		_league_total += win_lp
 	for b in League.compute_final(stats):
 		_league_rows.append(_league_row("+%d  %s" % [int(b["lp"]), String(b["label"])], int(b["lp"])))
 		_league_total += int(b["lp"])
@@ -697,12 +692,13 @@ func _build_rewards_block() -> void:
 		_league_total_label.add_theme_font_override("font", UITheme.font_card("name"))
 		_league_total_label.add_theme_font_size_override("font_size", REWARD_FONT_SIZE)
 		_league_total_label.add_theme_color_override("font_color", UITheme.col("field_fg"))
-		_league_total_label.custom_minimum_size = Vector2(LEAGUE_TOTAL_W, REWARD_LABEL_H)
+		# as wide as the FINAL total, so the row is centred at rest and never shifts while it counts
+		_league_total_label.custom_minimum_size = Vector2(UITheme.font_card("name").get_string_size(
+				str(_league_total), HORIZONTAL_ALIGNMENT_LEFT, -1, REWARD_FONT_SIZE).x, REWARD_LABEL_H)
 		row.add_child(_league_total_label)
 		_league_header_anim.modulate.a = 0.0
 		for i in _league_rows.size():
 			_place_reward_row(block, _league_rows[i], REWARD_LABEL_H + LEAGUE_HEADER_GAP + float(i) * pitch)
-		_league_shown_total = 0
 
 	# The REWARDS caption.
 	_header_anim = Control.new()
@@ -805,87 +801,59 @@ func animate_rewards() -> void:
 		_in_skippable_anim = false
 		return
 
-	# LEAGUE POINTS first: the header, the base line, then each bonus - the total counting up after each - and only
-	# THEN the usual rewards.
-	if not _league_rows.is_empty():
-		await _animate_league()
-
+	# One continuous run at one pace: the LEAGUE POINTS header and its lines, then the REWARDS caption and its lines
+	# on the very next beats.
 	var gs := GameState
-	frame.drop_in(_header_anim, gs.transition_time(REWARD_LABEL_DELAY),
+	var caption_lead := REWARD_ROW_DELAY - REWARD_LABEL_DELAY   # a caption starts just before its first line
+	var at := REWARD_ROW_DELAY
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.set_trans(Tween.TRANS_CUBIC)
+	tween.set_ease(Tween.EASE_OUT)
+
+	if not _league_rows.is_empty():
+		frame.drop_in(_league_header_anim, gs.transition_time(at - caption_lead),
+				gs.transition_time(REWARD_LABEL_TIME), REWARD_DROP_PX)
+		var shown := 0
+		for row in _league_rows:
+			_fly_in_row(tween, row, at)
+			# the header's total counts up by this line's points as the line settles
+			var to: int = shown + int(row["lp"])
+			if to != shown:
+				tween.tween_method(func(v: float) -> void: _set_league_total(int(round(v))),
+						float(shown), float(to), gs.transition_time(LEAGUE_COUNT_TIME)) \
+						.set_delay(gs.transition_time(at + REWARD_ROW_TIME - LEAGUE_COUNT_TIME))
+			shown = to
+			at += REWARD_ROW_STAGGER
+
+	frame.drop_in(_header_anim, gs.transition_time(at - caption_lead),
 			gs.transition_time(REWARD_LABEL_TIME), REWARD_DROP_PX)
+	for row in reward_rows:
+		_fly_in_row(tween, row, at)
+		at += REWARD_ROW_STAGGER
 
-	# One line after another, each on its own delay, both halves meeting in the
-	# middle.
-	var last_end := 0.0
-	for i in reward_rows.size():
-		var row = reward_rows[i]
-		var delay: float = gs.transition_time(
-				REWARD_ROW_DELAY + float(i) * REWARD_ROW_STAGGER)
-		var dur: float = gs.transition_time(REWARD_ROW_TIME)
-		last_end = maxf(last_end, delay + dur)
-
-		var tween := create_tween()
-		tween.set_parallel(true)
-		tween.set_trans(Tween.TRANS_CUBIC)
-		tween.set_ease(Tween.EASE_OUT)
-		tween.tween_property(row["icon_node"], "position:x", row["icon_final_x"], dur).set_delay(delay)
-		tween.tween_property(row["value_node"], "position:x", row["value_final_x"], dur).set_delay(delay)
-		var fade_dur: float = maxf(dur * BattleFrame.DROP_FADE_SHARE, 0.01)
-		tween.tween_property(row["icon_node"], "modulate:a", 1.0, fade_dur).set_delay(delay)
-		tween.tween_property(row["value_node"], "modulate:a", 1.0, fade_dur).set_delay(delay)
-
-	await _await_timer_or_skip(last_end)
+	await _await_timer_or_skip(gs.transition_time(at - REWARD_ROW_STAGGER + REWARD_ROW_TIME))
+	tween.kill()
 
 	# Finished naturally or skipped - pin everything to its resting position.
 	_snap_rewards_to_final()
 	_in_skippable_anim = false
 
 
-## The league section's sequence (see the block above).
-func _animate_league() -> void:
-	var gs := GameState
-	frame.drop_in(_league_header_anim, gs.transition_time(LEAGUE_HEADER_DELAY),
-			gs.transition_time(REWARD_LABEL_TIME), REWARD_DROP_PX)
-	await _league_wait(gs.transition_time(LEAGUE_FIRST_ROW_DELAY))
-	for row in _league_rows:
-		if _skip_anim:
-			return
-		var dur: float = gs.transition_time(LEAGUE_ROW_TIME)
-		var tween := create_tween()
-		tween.set_parallel(true)
-		tween.set_trans(Tween.TRANS_CUBIC)
-		tween.set_ease(Tween.EASE_OUT)
-		tween.tween_property(row["icon_node"], "position:x", row["icon_final_x"], dur)
-		tween.tween_property(row["value_node"], "position:x", row["value_final_x"], dur)
-		var fade_dur: float = maxf(dur * BattleFrame.DROP_FADE_SHARE, 0.01)
-		tween.tween_property(row["icon_node"], "modulate:a", 1.0, fade_dur)
-		tween.tween_property(row["value_node"], "modulate:a", 1.0, fade_dur)
-		await _league_wait(dur)
-		if _skip_anim:
-			return
-		# the total counts up by this line's points, quickly, then the next line
-		var from: int = _league_shown_total
-		var to: int = from + int(row.get("lp", 0))
-		if to != from:
-			var count := create_tween()
-			count.tween_method(func(v: float) -> void: _set_league_total(int(round(v))), float(from), float(to), gs.transition_time(LEAGUE_COUNT_TIME))
-			await _league_wait(gs.transition_time(LEAGUE_COUNT_TIME))
-			_set_league_total(to)
-		await _league_wait(gs.transition_time(LEAGUE_ROW_PAUSE))
+## Adds one line's fly-in to `tween`, starting at `at` seconds: both halves meeting in the middle.
+func _fly_in_row(tween: Tween, row: Dictionary, at: float) -> void:
+	var delay: float = GameState.transition_time(at)
+	var dur: float = GameState.transition_time(REWARD_ROW_TIME)
+	var fade_dur: float = maxf(dur * BattleFrame.DROP_FADE_SHARE, 0.01)
+	tween.tween_property(row["icon_node"], "position:x", row["icon_final_x"], dur).set_delay(delay)
+	tween.tween_property(row["value_node"], "position:x", row["value_final_x"], dur).set_delay(delay)
+	tween.tween_property(row["icon_node"], "modulate:a", 1.0, fade_dur).set_delay(delay)
+	tween.tween_property(row["value_node"], "modulate:a", 1.0, fade_dur).set_delay(delay)
 
 
 func _set_league_total(v: int) -> void:
-	_league_shown_total = v
 	if _league_total_label != null and is_instance_valid(_league_total_label):
 		_league_total_label.text = "%d" % v
-
-
-## A wait the click-to-skip can cut short (leaves _in_skippable_anim alone, unlike _await_timer_or_skip).
-func _league_wait(seconds: float) -> void:
-	var left := seconds
-	while left > 0.0 and not _skip_anim:
-		await get_tree().process_frame
-		left -= get_process_delta_time()
 
 
 # Waits `seconds`, returning early if the player clicks to skip.

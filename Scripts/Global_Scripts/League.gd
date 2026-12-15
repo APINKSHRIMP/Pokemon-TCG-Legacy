@@ -5,7 +5,8 @@ extends RefCounted
 # THE LEAGUE - League Points (LP), League Rank and the end-of-match bonuses.
 #
 #   * Opponents have a League Rank 1-8 (their difficulty stars: 6 = Card Elders, 7 = gym leaders, 8 = Mewtwo).
-#   * Beating an opponent for the FIRST time pays base LP by THEIR rank; every win pays the bonuses.
+#   * Beating an opponent for the FIRST time pays base LP by THEIR rank, a rematch win pays a little per rank;
+#     every win pays the bonuses.
 #   * The player's League Rank comes from lifetime LP earned (xp); spending LP never lowers it.
 #   * Nothing is paid or shown until the player has registered (the TCG Tracker item).
 # ============================================================
@@ -75,6 +76,11 @@ static func opponent_rank(opponent_name: String) -> int:
 static func base_lp_for_rank(opponent_rank_value: int) -> int:
 	var t: Array = config().get("base_lp_by_opponent_rank", [10])
 	return int(t[clampi(opponent_rank_value - 1, 0, t.size() - 1)])
+
+
+## What beating them AGAIN pays, before bonuses.
+static func rematch_lp_for_rank(opponent_rank_value: int) -> int:
+	return opponent_rank_value * int(config().get("rematch_lp_per_rank", 0))
 
 
 # ── Rank-up rewards (claimed at the Town Hall) ───────────────────────────────────────────────

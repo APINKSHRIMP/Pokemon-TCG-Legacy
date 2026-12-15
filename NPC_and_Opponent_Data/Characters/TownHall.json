@@ -1223,6 +1223,15 @@
         }
       ]
     },
+    "League Points Shopkeeper": {
+      "says": {
+        "meet": "Good [TIME], and welcome to the League Points shop! Every official match you win earns you League Points, and this is the place to spend them. Would you like to see what I have?",
+        "repeat": "Good [TIME]! Have you come to spend some League Points?"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "at": [20, 38]
+    },
     "Town Hall Receptionist": {
       "says": {
         "meet": "Good [TIME]! I think I know what you're here for, I've been so busy running non stop registrations and you look like you know how to play! That is what you're here for right, are you looking to officially register with the Pokemon TCG Championships? it's only a one off registration fee of $50 and all proceeds go right back into making the town better!",

@@ -316,19 +316,27 @@
 		]
 	},
 	"league_shop": {
-		"_comment": "TEMPLATE League Points shop: point a shopkeeper's shop_id at 'league_shop' (or copy this block under a new id). The three rows are placeholders to replace.",
-		"kind": "coin",
-		"title": "League Shop",
+		"_comment": "The League Points shopkeeper in the Town Hall. Sized on ~16 LP for a 1-star first win, ~30 for a 3-star, ~48 for the average one and ~14 for a rematch.",
+		"kind": "sleeve",
+		"title": "League Points Shop",
 		"league_points": true,
 		"pages": [
+			{"title": "Sleeves", "kind": "sleeve", "columns": 4, "items": [
+				{"name": "Pokeball_1_1_Poke",   "lp_cost": 10},
+				{"name": "Pokeball_1_2_Great",  "lp_cost": 25},
+				{"name": "Pokeball_1_3_Ultra",  "lp_cost": 50},
+				{"name": "Pokeball_1_4_Master", "lp_cost": 100},
+				{"name": "Pokeball_2",          "lp_cost": 50},
+				{"name": "Pokeball_3",          "lp_cost": 50},
+				{"name": "PokeBalls",           "lp_cost": 150},
+				{"name": "Pokeball_R",          "lp_cost": 200}
+			]},
 			{"title": "Coins", "kind": "coin", "columns": 5, "items": [
-				{"name": "Entei Red", "lp_cost": 100}
-			]},
-			{"title": "Sleeves", "kind": "sleeve", "columns": 5, "items": [
-				{"name": "Magikarp", "lp_cost": 100}
-			]},
-			{"title": "Packs", "kind": "pack", "columns": 5, "items": [
-				{"name": "base1_a", "lp_cost": 50}
+				{"name": "Zzz Pokeball Red",    "lp_cost": 150},
+				{"name": "Zzz Pokeball Silver", "lp_cost": 200},
+				{"name": "Zz Pichu Gold",       "lp_cost": 250},
+				{"name": "Zzzz Trainerred Red", "lp_cost": 350},
+				{"name": "Zz Mewtwo Purple 2",  "lp_cost": 500}
 			]}
 		]
 	}
