@@ -53,6 +53,12 @@
 				{"name": "Verdant_Forest_Fishing_Permit",  "label": "Verdant Forest Fishing Permit",  "cost": 50,  "fish_cost": 200},
 				{"name": "Deep_Ocean_Fishing_Permit",      "label": "Deep Ocean Fishing Permit",      "cost": 500, "fish_cost": 1000},
 				{"name": "Cold_Water_Fishing_Permit",      "label": "Cold Water Fishing Permit",      "cost": 1000, "fish_cost": 2000}
+			]},
+			{"title": "Found in Nets", "kind": "evo_item", "cart": false, "columns": 4, "show_names": true, "items": [
+				{"name": "deep-sea-tooth", "cost": 250, "fish_cost": 300},
+				{"name": "deep-sea-scale", "cost": 250, "fish_cost": 300},
+				{"name": "prism-scale", "cost": 400, "fish_cost": 600},
+				{"name": "dragon-scale", "cost": 500, "fish_cost": 800}
 			]}
 		]
 	},
@@ -165,6 +171,17 @@
 				{"name": "Crunchy Rock (Cold)", "cost": 25},
 				{"name": "Geode (Jade)",        "cost": 150},
 				{"name": "Geode (Amethyst)",    "cost": 250}
+			]},
+			{"title": "Evolution Stones", "kind": "evo_item", "cart": false, "columns": 5, "show_names": true, "items": [
+				{"name": "fire-stone", "cost": 400},
+				{"name": "water-stone", "cost": 400},
+				{"name": "thunder-stone", "cost": 400},
+				{"name": "leaf-stone", "cost": 400},
+				{"name": "moon-stone", "cost": 500},
+				{"name": "sun-stone", "cost": 500},
+				{"name": "oval-stone", "cost": 400},
+				{"name": "peat-block", "cost": 600},
+				{"name": "black-augurite", "cost": 600}
 			]}
 		]
 	},
@@ -302,6 +319,12 @@
 				{"name": "Ectoplasm",       "cost": 100},
 				{"name": "Potion (Red)",    "cost": 250},
 				{"name": "Potion (Yellow)", "cost": 250}
+			]},
+			{"title": "Cursed Things", "kind": "evo_item", "cart": false, "columns": 4, "show_names": true, "items": [
+				{"name": "dusk-stone", "cost": 500},
+				{"name": "reaper-cloth", "cost": 500},
+				{"name": "razor-fang", "cost": 500},
+				{"name": "cracked-pot", "cost": 400}
 			]}
 		]
 	},
@@ -450,6 +473,38 @@
           { "name": "Cameraman2", "cost": 250 },
           { "name": "PunkGuy2", "cost": 250 },
           { "name": "PunkGirl2", "cost": 250 }
+        ]
+      },
+      {
+        "title": "Evolution Stones",
+        "kind": "evo_item",
+        "columns": 5,
+        "show_names": true,
+        "items": [
+          { "name": "fire-stone", "cost": 400 },
+          { "name": "water-stone", "cost": 400 },
+          { "name": "thunder-stone", "cost": 400 },
+          { "name": "leaf-stone", "cost": 400 },
+          { "name": "moon-stone", "cost": 500 },
+          { "name": "sun-stone", "cost": 500 },
+          { "name": "ice-stone", "cost": 500 },
+          { "name": "dusk-stone", "cost": 500 },
+          { "name": "shiny-stone", "cost": 600 },
+          { "name": "dawn-stone", "cost": 600 }
+        ]
+      },
+      {
+        "title": "Evolution Items",
+        "kind": "evo_item",
+        "columns": 3,
+        "show_names": true,
+        "items": [
+          { "name": "linking-cord", "cost": 400 },
+          { "name": "kings-rock", "cost": 500 },
+          { "name": "metal-coat", "cost": 500 },
+          { "name": "up-grade", "cost": 500 },
+          { "name": "dubious-disc", "cost": 600 },
+          { "name": "sachet", "cost": 400 }
         ]
       }
     ]

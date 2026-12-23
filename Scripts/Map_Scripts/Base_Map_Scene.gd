@@ -550,19 +550,36 @@ func _on_door_entered(body: Node2D):
 	if target == "":
 		return
 
+	_door_touched = nearest_shape
 	var locked_text := _locked_door_text(target.get_file().get_basename())
 	if locked_text != "":
+		step_back_from_door()
 		MapManager._show_message_with_ok(locked_text)
 		return
 
 	# A door may point at a map that is not built yet: it stays inert until that scene exists.
 	if not ResourceLoader.exists(target):
+		step_back_from_door()
 		return
 	if Travel.takes_over(self, target.get_file().get_basename()):
 		return
 	if not _on_before_door_transition(body, target):
+		step_back_from_door()
 		return
 	enter_scene(target)
+
+
+const STEP_BACK_TIME := 0.12
+var _door_touched: CollisionShape2D = null
+
+## A door that won't open puts the player back in front of it: behind it is only the edge of the map.
+func step_back_from_door() -> void:
+	var spot: Vector2 = _spawn_beside_door(_door_touched)[0]
+	if _door_touched.get_meta("spawn_side", "below") in ["left", "right"]:
+		spot.y = _player.global_position.y
+	else:
+		spot.x = _player.global_position.x
+	create_tween().tween_property(_player, "global_position", spot, STEP_BACK_TIME)
 
 
 ## Through a door: fades the map out and loads `target`.

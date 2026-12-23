@@ -35,6 +35,7 @@ const BESIDE := Vector2(-60.0, 0.0)
 
 ## Every story key a cutscene reads.
 const STORY_KEYS := [
+	UITheme.SILVER_GOLD_FLAG, SilverStory.COLOURS_TOLD_FLAG,
 	"taxi_intro_pending", "show_intro_house_message", GameState.ARRIVAL_NIGHT_KEY,
 	OllyIntroCutscene.STAGE_KEY, OllyIntroCutscene.MEET_KEY, OllyIntroCutscene.GIFT_DONE_KEY,
 	GameState.INTRO_RESTART_KEY, "tutorial_tips_armed", GameState.TUTORIAL_TIPS_KEY,

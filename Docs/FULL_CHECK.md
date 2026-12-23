@@ -7,6 +7,9 @@ Also asked for in the same message, before the check:
 - [ ] Are the evolution items in, and can they be found in Port Silver?
 - [ ] Full review of the plan (`Chapter_2/PLAN.md`, `STORY.md`): consistent, on track, no blockers.
 
+**Widened by Olly later the same night:** look at every nook and cranny. Bugs, issues, oversights, fun tweaks, aesthetic changes, as much spit and polish as possible. Everything should look great, the pixel art
+should blend in, and it should all fit the lore. Keep going all night over as many usage sessions as it takes. Shut down only when everything that can be done unsupervised is done. Decisions that are his go on the list at the bottom.
+
 ## The seven checks (his words, shortened)
 - [ ] 1. **Functionality.** Works as expected, everything can be pressed and reacts as you would think, basic controls covered, controller and mouse/keyboard supported everywhere.
 - [ ] 2. **Balance.** Opponents start easy and slowly get hard. Cards bought fast and rewardingly enough. Cash and league/neo points worth the time. Gifts meaningful and logical. Fish fights the right length and difficulty for rarity and rod. No deck far too weak for its day.

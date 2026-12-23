@@ -76,7 +76,7 @@ offset_top = 998.0
 offset_right = 1279.0
 offset_bottom = 1061.0
 theme = ExtResource("5_bgxs0")
-text = "back"
+text = "Back"
 
 [node name="hide_button" type="Button" parent="."]
 z_index = 300

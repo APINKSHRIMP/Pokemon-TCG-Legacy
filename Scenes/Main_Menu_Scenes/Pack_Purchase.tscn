@@ -70,7 +70,7 @@ offset_top = 998.0
 offset_right = 912.0
 offset_bottom = 1061.0
 theme = ExtResource("6_svwaw")
-text = "buy"
+text = "Buy"
 
 [node name="buy_cancel_button" type="Button" parent="." unique_id=118328617]
 z_index = 300
@@ -80,7 +80,7 @@ offset_top = 998.0
 offset_right = 1279.0
 offset_bottom = 1061.0
 theme = ExtResource("7_ojr5d")
-text = "cancel"
+text = "Cancel"
 
 [node name="large_header_text_label" type="Label" parent="." unique_id=689700749]
 z_index = 999

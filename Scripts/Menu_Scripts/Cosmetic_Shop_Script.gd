@@ -248,7 +248,7 @@ func _build_chrome() -> void:
 	if _uses_cart:
 		_cart_chip_holder = bars["header"].left
 		_empty_btn = Button.new()
-		_empty_btn.text = "empty cart"
+		_empty_btn.text = "Empty cart"
 		_empty_btn.disabled = true
 		_empty_btn.pressed.connect(_on_empty_cart_pressed)
 		UIKit.adopt_button(_empty_btn, bars["footer"].left, "secondary")

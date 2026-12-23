@@ -569,8 +569,8 @@ func set_intro_outro(choice: String, save: bool = true) -> void:
 
 ## Sets the UI colour theme and persists it.
 ##
-## UITheme owns the list of valid names and the default, so an empty or unknown
-## value falls back to UITheme.DEFAULT_THEME rather than to a const copied here.
+## Kept with the save (its own colours come back with it) and in the settings, for the title screen.
+## An empty or unknown value falls back to UITheme.DEFAULT_THEME.
 ##
 ## Changing this does NOT repaint anything already on screen — UITheme emits
 ## theme_changed for the live chrome, but baked button art and every colour a
@@ -580,16 +580,14 @@ func set_ui_theme(theme_name: String, save: bool = true) -> void:
 	if ui == null:
 		return
 	var name := theme_name
-	if ui.THEME_PICKER_HIDDEN and name != ui.DEFAULT_THEME:
-		name = ui.DEFAULT_THEME
-	if name == "" or not ui.THEMES.has(name):
-		if name != "":
-			push_warning("GameState: unknown UI theme '" + name + "'")
+	if not name in ui.PICKER_THEMES:
 		name = ui.DEFAULT_THEME
 	ui_theme_setting = name
 	ui.set_theme(name)
 	if save:
 		_save_setting_field("ui_theme", ui_theme_setting)
+		progress["ui_theme"] = ui_theme_setting
+		save_progress()
 
 
 # Reads every saved animation preset out of Player_Current_Data.json and applies it.
@@ -1205,6 +1203,7 @@ func load_slot(slot: int) -> void:
 	# Quit part-way through Olly's intro: back to its checkpoint (see INTRO CHECKPOINT).
 	_restore_intro_checkpoint()
 	load_progress()
+	set_ui_theme(str(progress.get("ui_theme", "")))
 
 	# Session state that outlived the slot it described.
 	clear_menu_return_state()

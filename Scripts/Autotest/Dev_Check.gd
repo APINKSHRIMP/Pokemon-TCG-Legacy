@@ -10,18 +10,29 @@ extends Node
 ##     --sprite=NAME                the player's sprite
 ##     --set=key:value,key:value    whole-number progress values
 ##     --advance                    presses Confirm all through --wait, and prints whether the player is free after it
-##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds (hold:shift alone never lets go), tp:x:y moves the player, talk:4 presses Confirm 4 times, adv:20 presses it all through 20 seconds, do:EXPRESSION runs and prints it (~ for a comma)
+##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds (hold:shift alone never lets go), tp:x:y moves the player, talk:4 presses Confirm 4 times, adv:20 presses it all through 20 seconds, do:EXPRESSION runs and prints it (~ for a comma), menu:Options_Scene opens a menu scene, pad:a presses a controller button (PAD_BUTTONS)
 ##     --print=a,b                  progress values to print at the end
 ##     --wait=SECONDS               time before the picture (a cutscene playing)
 ##     --items=a,b                  key items owned
 ##     --unlock=base2,base3         sets whose packs are on sale;  --cash=N  extra money
 ##     --at=x,y --zoom=2            a close-up around a point instead of the whole map
+##     --walk [--step=4]            no picture: finds everywhere the player can walk to from the doors, saves it as MAP_walk.png
+##                                  (white = reachable, red = off the map) and lists ways off the map, and people, signs and doors nobody can get to
 ##   --cutscene=ID[,ID]              launches debug-menu cutscenes (DebugCutscenes ids) one after another
 ##     --film=SECONDS [--every=2]   saves one sheet of small pictures, one every so often (with --advance, Confirm all through)
 ##     --out=DIR                    where the pictures go
 ## Maps need APPDATA pointing inside the temp folder (it starts a new game in slot 1), and refuse to run otherwise.
 
 const SETTLE_FRAMES := 90
+const PAD_BUTTONS := {
+	"a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "x": JOY_BUTTON_X, "y": JOY_BUTTON_Y, "up": JOY_BUTTON_DPAD_UP,
+	"down": JOY_BUTTON_DPAD_DOWN, "left": JOY_BUTTON_DPAD_LEFT, "right": JOY_BUTTON_DPAD_RIGHT, "start": JOY_BUTTON_START,
+	"back": JOY_BUTTON_BACK, "lb": JOY_BUTTON_LEFT_SHOULDER, "rb": JOY_BUTTON_RIGHT_SHOULDER, "l3": JOY_BUTTON_LEFT_STICK,
+	"r3": JOY_BUTTON_RIGHT_STICK,
+}
+const TALK_DISTANCE := 34.0   # the player's talking circle plus half a person
+const GROUND_CELL := 8.0
+const BARE_ENOUGH := 1500     # this many steps on nothing and the flood has made its point
 const FILM_CELL := Vector2i(480, 270)
 const FILM_COLUMNS := 4
 
@@ -124,6 +135,9 @@ func _shoot(map_name: String) -> void:
 	for i in SETTLE_FRAMES:
 		await get_tree().process_frame
 	await _wait_through(float(_args.get("wait", "0")))
+	if _args.has("walk"):
+		await _walk(map_name)
+		return
 	if _args.has("keys"):
 		await _press_keys(String(_args["keys"]).split(",", false))
 		return
@@ -182,6 +196,9 @@ func _press_keys(steps: Array) -> void:
 		if step.begins_with("do:"):
 			_run_line(step.trim_prefix("do:").replace("~", ","))
 			continue
+		if step.begins_with("menu:"):
+			SceneCache.change_scene("res://Scenes/Main_Menu_Scenes/%s.tscn" % step.trim_prefix("menu:"))
+			continue
 		if step.begins_with("talk:"):
 			for i in int(step.trim_prefix("talk:")):
 				await _press_keys(["space"])
@@ -211,6 +228,10 @@ func _press_keys(steps: Array) -> void:
 				press.button_index = MOUSE_BUTTON_LEFT
 				press.position = Vector2(float(step.get_slice(":", 1)), float(step.get_slice(":", 2)))
 				press.global_position = press.position
+			elif step.begins_with("pad:"):
+				press = InputEventJoypadButton.new()
+				press.button_index = PAD_BUTTONS[step.trim_prefix("pad:")]
+				press.pressure = 1.0 if down else 0.0
 			else:
 				press = InputEventKey.new()
 				press.keycode = OS.find_keycode_from_string(step)
@@ -223,8 +244,8 @@ func _press_keys(steps: Array) -> void:
 
 ## One expression that may use GameState, MapManager, the current scene (`scene`) and any class_name.
 func _run_line(line: String) -> void:
-	var names: PackedStringArray = ["GameState", "MapManager", "scene"]
-	var values: Array = [GameState, MapManager, get_tree().current_scene]
+	var names: PackedStringArray = ["GameState", "MapManager", "GameDataManager", "UITheme", "InputDevice", "scene"]
+	var values: Array = [GameState, MapManager, GameDataManager, UITheme, InputDevice, get_tree().current_scene]
 	for info in ProjectSettings.get_global_class_list():
 		if String(info["class"]) in line:
 			names.append(info["class"])
@@ -234,6 +255,124 @@ func _run_line(line: String) -> void:
 		print("ERROR: ", expression.get_error_text(), " in ", line)
 		return
 	print("SAVED VALUE ", line, " = ", expression.execute(values))
+
+
+## Floods out from every door and arrival point with the player's own body, stopping at doors. People don't block it.
+func _walk(map_name: String) -> void:
+	var scene := get_tree().current_scene
+	var player := scene.get_node("Player") as CharacterBody2D
+	var step := float(_args.get("step", "4"))
+	var bounds := _map_bounds(scene)
+	for body in scene.find_children("*", "CharacterBody2D", true, false):
+		if body != player:
+			player.add_collision_exception_with(body)
+	player.set_physics_process(false)
+	await get_tree().physics_frame
+	var body_shape := player.get_node("CollisionShape2D") as CollisionShape2D
+	var body_box := Rect2(body_shape.position - body_shape.shape.get_rect().size * 0.5, body_shape.shape.get_rect().size)
+	var starts: Dictionary = {"where the player is": player.global_position}
+	var doors: Array[Rect2] = []
+	for door in scene.find_children("DoorArea*", "CollisionShape2D", true, false):
+		if door.disabled:
+			continue
+		starts[String(door.name)] = scene._spawn_beside_door(door)[0]
+		if door.shape is RectangleShape2D:
+			var size: Vector2 = door.shape.size * door.global_scale.abs()
+			doors.append(Rect2(door.global_position - size * 0.5, size))
+	for marker in scene.find_children("*Arrival*", "Marker2D", true, false):
+		starts[String(marker.name)] = (marker as Marker2D).global_position
+	var ground := _ground_cells(scene)
+	var origin: Vector2 = player.global_position
+	var seen: Dictionary = {}
+	for start: String in starts:
+		var first := Vector2i(((starts[start] - origin) / step).round())
+		if seen.has(first):
+			continue
+		var came_from: Dictionary = {first: first}
+		var queue: Array[Vector2i] = [first]
+		var head := 0
+		var bare := 0
+		while head < queue.size() and bare < BARE_ENOUGH:
+			var cell: Vector2i = queue[head]
+			head += 1
+			var at := origin + Vector2(cell) * step
+			seen[cell] = ground.has(Vector2i((at / GROUND_CELL).floor()))
+			if not seen[cell]:
+				bare += 1
+				if bare == 1:
+					var back := cell
+					var trail: Array = []
+					while back != came_from[back] and trail.size() < 400:
+						back = came_from[back]
+						trail.append(back)
+					var last := origin + Vector2(trail[mini(3, trail.size() - 1)] if not trail.is_empty() else cell) * step
+					print("SAVED OFF THE MAP %s from %s %s, over the edge at %s" % [map_name, start, starts[start], last])
+			var body_here := Rect2(at + body_box.position, body_box.size)
+			if doors.any(func(door: Rect2) -> bool: return door.intersects(body_here)):
+				continue
+			for way: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var next := cell + way
+				if not came_from.has(next) and not seen.has(next) and not player.test_move(Transform2D(0.0, at), Vector2(way) * step):
+					came_from[next] = cell
+					queue.append(next)
+	var shown := bounds.grow(100.0)
+	var picture := Image.create_empty(ceili(shown.size.x / step), ceili(shown.size.y / step), false, Image.FORMAT_RGB8)
+	var walked: Dictionary = {}
+	for cell: Vector2i in seen:
+		var at := origin + Vector2(cell) * step
+		walked[Vector2i((at / 8.0).floor())] = true
+		var dot := Vector2i(((at - shown.position) / step).floor())
+		if Rect2i(Vector2i.ZERO, picture.get_size()).has_point(dot):
+			picture.set_pixelv(dot, Color.WHITE if seen[cell] else Color.RED)
+	picture.save_png("%s/%s_walk.png" % [_args.get("out", "user://"), map_name])
+	print("SAVED %s: %d places, map %s" % [map_name, seen.size(), bounds])
+	for shape in scene.find_children("*", "CollisionShape2D", true, false):
+		var home := shape.get_parent()
+		if home.name in ["Door Areas", "Interactables", "FishingAreas"] and not shape.disabled and shape.shape != null:
+			var size: Vector2 = shape.shape.get_rect().size * shape.global_scale.abs()
+			if not _is_near(walked, Rect2(shape.global_position - size * 0.5, size)):
+				print("SAVED UNREACHABLE %s %s %s at %s" % [map_name, home.name, shape.name, shape.global_position])
+	var path := "res://NPC_and_Opponent_Data/Characters/%s.json" % scene.get_map_data_name()
+	if FileAccess.file_exists(path):
+		var cast: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		for group in ["npcs", "opponents"]:
+			for who in cast.get(group, {}):
+				var at = cast[group][who].get("at") if cast[group][who] is Dictionary else null
+				if not at is Array or at.size() != 2:
+					continue
+				var home: Transform2D = MapManager._opponents_container.global_transform
+				if not _is_near(walked, Rect2(home * Vector2(at[0], at[1]), Vector2.ONE)):
+					print("SAVED UNREACHABLE %s %s %s at %s" % [map_name, group, who, at])
+	for marker in scene.find_children("*", "Marker2D", true, false):
+		if not _is_near(walked, Rect2((marker as Marker2D).global_position, Vector2.ONE)):
+			print("SAVED FAR MARKER %s %s at %s" % [map_name, marker.name, (marker as Marker2D).global_position])
+
+
+## Every GROUND_CELL square with a tile drawn on it.
+func _ground_cells(scene: Node) -> Dictionary:
+	var out: Dictionary = {}
+	for layer in scene.find_children("*", "TileMapLayer", true, false):
+		if layer.tile_set == null or not layer.is_visible_in_tree():
+			continue
+		var half: Vector2 = Vector2(layer.tile_set.tile_size) * 0.5
+		for cell in layer.get_used_cells():
+			var middle: Vector2 = layer.map_to_local(cell)
+			var a: Vector2 = layer.global_transform * (middle - half)
+			var b: Vector2 = layer.global_transform * (middle + half)
+			for x in range(floori(a.x / GROUND_CELL), ceili(b.x / GROUND_CELL)):
+				for y in range(floori(a.y / GROUND_CELL), ceili(b.y / GROUND_CELL)):
+					out[Vector2i(x, y)] = true
+	return out
+
+
+## Can the player stand close enough to talk to it?
+func _is_near(walked: Dictionary, spot: Rect2) -> bool:
+	var reach := spot.grow(TALK_DISTANCE)
+	for x in range(floori(reach.position.x / 8.0), ceili(reach.end.x / 8.0) + 1):
+		for y in range(floori(reach.position.y / 8.0), ceili(reach.end.y / 8.0) + 1):
+			if walked.has(Vector2i(x, y)):
+				return true
+	return false
 
 
 func _map_bounds(scene: Node) -> Rect2:

@@ -279,7 +279,7 @@ func _build_chrome() -> void:
 	# might sell something else as well. style_button applies the role's CASING, so
 	# the text must be set BEFORE it.
 	sell_common_btn.text   = "sell commons only"
-	sell_uncommon_btn.text = "sell uncommons only"
+	sell_uncommon_btn.text = "Sell uncommons only"
 	sell_rare_btn.text     = "sell rares only"
 	for b in [sell_common_btn, sell_uncommon_btn, sell_rare_btn, sell_all_btn]:
 		b.theme = null

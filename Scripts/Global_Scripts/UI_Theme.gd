@@ -74,7 +74,8 @@ const FONT_SYMBOL_FALLBACK := "C:/Windows/Fonts/seguisym.ttf"
 ## Outside THEMES so the key contract does not move.
 const SPLASH_MARK_OVERRIDES := {
 	"pokeball":      [Color("C62828"), Color("E53935"), Color("F2F2F2"), Color("FFFFFF")],
-	"ruby_sapphire": [Color("D81F26"), Color("FF3B3B"), Color("1B52F5"), Color("2F78FF")],
+	"red_blue": [Color("D81F26"), Color("FF3B3B"), Color("1B52F5"), Color("2F78FF")],
+	"silver_gold":   [Color("8C9AB2"), Color("DCE4F0"), Color("D99A1C"), Color("FFD257")],
 }
 
 const THEMES := {
@@ -447,7 +448,7 @@ const THEMES := {
 		"silhouette_alpha":   0.34,
 	},
 
-	"ruby_sapphire": {
+	"red_blue": {
 
 		# Chrome — the header and footer bars
 		"chrome_grad_a":      Color("1B52F5"),
@@ -498,20 +499,70 @@ const THEMES := {
 		"silhouette_invert":  false,
 		"silhouette_alpha":   0.34,
 	},
+
+	"silver_gold": {
+
+		# Chrome — the header and footer bars
+		"chrome_grad_a":      Color("8C9AB2"),
+		"chrome_grad_b":      Color("C9D3E2"),
+		"chrome_grad_c":      Color("F0B92E"),
+		"chrome_fg":          Color("14161D"),
+		# Field — the play area / content background
+		"field":              Color("0B0C10"),
+		"field_glow_top":     Color(0.780, 0.840, 0.940, 0.120),
+		"field_glow_bottom":  Color(0.950, 0.700, 0.140, 0.120),
+		"field_glow_left":    Color("1F180A"),
+		"field_glow_right":   Color("151A24"),
+		"field_fg":           Color("F2F2F2"),
+		"field_mute":         Color("A9B0BE"),
+
+		# Surfaces and lines
+		"panel":              Color(1.000, 1.000, 1.000, 0.065),
+		"line":               Color(1.000, 1.000, 1.000, 0.140),
+		"slot":               Color(1.000, 1.000, 1.000, 0.160),
+		"slot_fill":          Color(1.000, 1.000, 1.000, 0.060),
+		"chip_bg":            Color(0.051, 0.067, 0.086, 0.620),
+		"chip_line":          Color(1.000, 1.000, 1.000, 0.180),
+		"chip_fg":            Color("E2E4EA"),
+
+		# Accents and semantics
+		"accent":             Color("C3CEE0"),
+		"accent_2":           Color("F2BE3C"),
+		"good":               Color("3ADB88"),
+		"danger":             Color("FF4A52"),
+		"warn":               Color("FFC22E"),
+
+		# Status conditions
+		"status_psn":         Color("D62BA3"),
+		"status_cnf":         Color("F0761A"),
+		"status_par":         Color("E8AE14"),
+		"status_asl":         Color("5A6EDB"),
+		"status_brn":         Color("F2521F"),
+
+		# Buttons
+		"btn_primary_top":    Color("C9D3E2"),
+		"btn_primary_bot":    Color("8C9AB2"),
+		"btn_primary_fg":     Color("14161D"),
+		"btn_secondary":      Color(1.000, 1.000, 1.000, 0.200),
+		"btn_secondary_fg":   Color("D5DAE4"),
+		"btn_edge":           Color(0.000, 0.000, 0.000, 0.300),
+
+		# Locked collection tiles
+		"silhouette_invert":  false,
+		"silhouette_alpha":   0.34,
+	},
 }
 
 # sunset_dark is the look the game shipped in, under its old name spectrum_night.
-const DEFAULT_THEME := "ruby_sapphire"
-const THEME_PICKER_HIDDEN := true
+const DEFAULT_THEME := "red_blue"
+## What Options offers, once SILVER_GOLD_FLAG is up. The rest are kept but can't be chosen.
+const PICKER_THEMES := ["red_blue", "silver_gold"]
+const SILVER_GOLD := "silver_gold"
+const SILVER_GOLD_FLAG := "silver_gold_theme"
 
 # ─── Display names ───────────────────────────────────────────────────────────
-# DELIBERATELY EMPTY. theme_display_name() title-cases an id, so every current
-# theme already reads correctly on the Options screen — "sunset_dark" shows as
-# "Sunset Dark", "shuppet_light" as "Shuppet Light".
-#
-# Add an entry ONLY when title-casing an id would read badly, which today is
-# nothing.
-const THEME_NAMES := {}
+# Only where title-casing the id would read badly.
+const THEME_NAMES := {"red_blue": "Red and Blue", "silver_gold": "Silver and Gold"}
 
 # ─── Energy type colours ─────────────────────────────────────────────────────
 # Used for attack cost pips, the deck builder's energy tiles and the card

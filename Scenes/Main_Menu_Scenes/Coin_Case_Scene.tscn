@@ -78,7 +78,7 @@ offset_top = 998.0
 offset_right = 912.0
 offset_bottom = 1061.0
 theme = ExtResource("4_ui6o0")
-text = "save"
+text = "Save"
 
 [node name="hide_button" type="Button" parent="." unique_id=1211228865]
 z_index = 300
@@ -99,7 +99,7 @@ offset_top = 998.0
 offset_right = 1279.0
 offset_bottom = 1061.0
 theme = ExtResource("5_krh4r")
-text = "cancel"
+text = "Cancel"
 
 [node name="large_header_text_label" type="Label" parent="." unique_id=689700749]
 z_index = 999

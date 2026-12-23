@@ -96,14 +96,13 @@ const INFO_COLUMNS := 2
 const GREY_SHADER := """
 shader_type canvas_item;
 #include "res://Scripts/Shaders/Card_Foil.gdshaderinc"
-uniform vec4 border = vec4(0.0);
 uniform float grey : hint_range(0.0, 1.0) = 0.0;
 uniform float brightness = 1.0;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float tint_amount : hint_range(0.0, 1.0) = 0.0;
 void fragment() {
 	vec4 c = COLOR;   // already the card art x modulate in Godot 4 - don't sample it again
-	c.rgb = card_foil(c.rgb, UV, border, TIME);
+	c.rgb = card_foil(c.rgb, UV, TIME);
 	float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
 	vec3 rgb = mix(c.rgb, vec3(l), grey) * brightness;
 	rgb = mix(rgb, rgb * tint.rgb * 1.6, tint_amount);
@@ -231,8 +230,7 @@ func _build_side(side: String) -> void:
 			else:
 				_set_look(mat, 0.0, 1.0, 0.0)
 			mat.set_shader_parameter("tint", UITheme.col("danger"))
-			if not GameState.is_motion_reduced():
-				mat.set_shader_parameter("border", CardFoil.border_for(rect.texture))
+			CardFoil.dress(mat, rect.texture)
 			rect.material = mat
 			add_child(rect)
 			CardShadow.attach(rect)

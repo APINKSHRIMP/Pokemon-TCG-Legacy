@@ -78,7 +78,7 @@ offset_top = 998.0
 offset_right = 912.0
 offset_bottom = 1061.0
 theme = ExtResource("4_t1d7u")
-text = "save"
+text = "Save"
 
 [node name="cancel_button" type="Button" parent="." unique_id=2119908794]
 z_index = 300
@@ -88,7 +88,7 @@ offset_top = 998.0
 offset_right = 1279.0
 offset_bottom = 1061.0
 theme = ExtResource("5_bgxs0")
-text = "cancel"
+text = "Cancel"
 
 [node name="hide_button" type="Button" parent="." unique_id=1230836931]
 z_index = 300
@@ -116,6 +116,6 @@ theme_override_constants/shadow_offset_x = 0
 theme_override_constants/shadow_offset_y = 0
 theme_override_constants/shadow_outline_size = 20
 theme_override_font_sizes/font_size = 61
-text = "costumes"
+text = "Costumes"
 horizontal_alignment = 1
 vertical_alignment = 1

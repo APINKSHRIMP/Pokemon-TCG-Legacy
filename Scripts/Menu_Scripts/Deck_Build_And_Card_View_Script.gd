@@ -1407,7 +1407,7 @@ func _on_change_energy_style_pressed() -> void:
 	# ── Save and Cancel buttons on the right side ──
 	# These appear immediately along with the backdrop and title.
 	var picker_save_btn := Button.new()
-	picker_save_btn.text = "save style"
+	picker_save_btn.text = "Save style"
 	picker_save_btn.custom_minimum_size = Vector2(226, 63)
 	picker_save_btn.position = Vector2(SIDE_X - 1.0, UIKit.screen_h() - 178.0)
 	picker_save_btn.z_index = 55
@@ -1420,7 +1420,7 @@ func _on_change_energy_style_pressed() -> void:
 	energy_picker_overlay.add_child(picker_save_btn)
 
 	var picker_cancel_btn := Button.new()
-	picker_cancel_btn.text = "cancel"
+	picker_cancel_btn.text = "Cancel"
 	picker_cancel_btn.custom_minimum_size = Vector2(224, 63)
 	picker_cancel_btn.position = Vector2(SIDE_X, UIKit.screen_h() - 94.0)
 	picker_cancel_btn.z_index = 55

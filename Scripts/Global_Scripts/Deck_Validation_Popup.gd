@@ -137,7 +137,7 @@ static func show_popup(parent: Node,
 		grid.add_child(card_rect)
 
 	var close_btn := Button.new()
-	close_btn.text = "close"
+	close_btn.text = "Close"
 	close_btn.custom_minimum_size = Vector2(226, 63)
 	close_btn.position = Vector2(1689, 1003) + UIKit.screen_extra()
 	close_btn.z_index = 20

@@ -97,7 +97,7 @@ offset_right = 912.0
 offset_bottom = 1061.0
 theme = ExtResource("5_sshop")
 disabled = true
-text = "buy"
+text = "Buy"
 
 [node name="buy_cancel_button" type="Button" parent="."]
 z_index = 300
@@ -107,4 +107,4 @@ offset_top = 998.0
 offset_right = 1279.0
 offset_bottom = 1061.0
 theme = ExtResource("7_sshop")
-text = "cancel"
+text = "Cancel"

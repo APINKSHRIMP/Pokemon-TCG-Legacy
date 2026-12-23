@@ -106,7 +106,7 @@ offset_right = 1916.0
 offset_bottom = 1009.0
 theme = ExtResource("6_3fpct")
 theme_override_font_sizes/font_size = 23
-text = "save deck"
+text = "Save deck"
 
 [node name="deck_cancel_button" type="Button" parent="." unique_id=532248086]
 z_index = 300
@@ -117,7 +117,7 @@ offset_right = 1915.0
 offset_bottom = 1077.0
 theme = ExtResource("7_r4yq8")
 theme_override_font_sizes/font_size = 23
-text = "cancel"
+text = "Cancel"
 
 [node name="deck_name" type="LineEdit" parent="." unique_id=809839952]
 z_index = 300
@@ -244,7 +244,7 @@ offset_bottom = 562.0
 theme = ExtResource("8_wo1ju")
 theme_override_constants/line_spacing = 4
 theme_override_font_sizes/font_size = 18
-text = "change
+text = "Change
 energy style"
 
 [node name="ENERGY ICONS" type="Control" parent="ENERGY SECTION" unique_id=247980399]

@@ -144,6 +144,7 @@ static func takes_over(map: BaseMapScene, target_map: String) -> bool:
 	if not Chapter.two_started():
 		TrainDepartureCutscene.start(map)
 		return true
+	map.step_back_from_door()
 	MapManager.show_cutscene_choice(TRAIN_ASK % PLACE_NAMES[target_map], {},
 			func() -> void:
 				MapManager.end_cutscene_message()

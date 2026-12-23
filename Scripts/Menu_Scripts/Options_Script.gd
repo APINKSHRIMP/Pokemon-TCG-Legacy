@@ -324,9 +324,9 @@ func _build_rows() -> void:
 ## Built from UITheme.theme_looks() / theme_modes(), so a look added to THEMES
 ## appears here with no edit to this file.
 func _add_theme_row(parent: VBoxContainer) -> void:
-	if UITheme.THEME_PICKER_HIDDEN:
+	if not GameState.has_flag(UITheme.SILVER_GOLD_FLAG):
 		return
-	_add_picker_row(parent, THEME_LOOK, "Colour theme", UITheme.theme_looks(),
+	_add_picker_row(parent, THEME_LOOK, "Colour theme", UITheme.PICKER_THEMES,
 		"(changes every screen)")
 	# The THEME_MODE plumbing below stays harmless (no row builds it) in case a second mode ever returns.
 	if UITheme.theme_modes().size() > 1:
@@ -351,7 +351,7 @@ func _add_picker_row(parent: VBoxContainer, section: String, label_text: String,
 	for value in values:
 		var key := String(value)
 		var btn := Button.new()
-		btn.text = UITheme.theme_part_name(key)
+		btn.text = UITheme.theme_display_name(key)
 		UIKit.style_button(btn, "secondary")   # _refresh_section repaints the chosen one
 		flow.add_child(btn)
 		buttons[key] = btn

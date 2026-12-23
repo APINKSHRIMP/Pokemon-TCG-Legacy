@@ -82,7 +82,7 @@ offset_top = 998.0
 offset_right = 912.0
 offset_bottom = 1061.0
 theme = ExtResource("6_a35wf")
-text = "save"
+text = "Save"
 
 [node name="info_cancel_button" type="Button" parent="." unique_id=2119908794]
 z_index = 300

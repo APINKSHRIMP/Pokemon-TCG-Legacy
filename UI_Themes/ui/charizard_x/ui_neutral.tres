@@ -53,7 +53,7 @@ texture_margin_bottom = 13.0
 
 [resource]
 Button/colors/font_color = Color(0.08496428, 0.10399999, 0.13, 1)
-Button/colors/font_disabled_color = Color(0.08496428, 0.10399999, 0.13, 0.4)
+Button/colors/font_disabled_color = Color(0.94509804, 0.91764706, 0.85882354, 0.42)
 Button/colors/font_focus_color = Color(0.08496428, 0.10399999, 0.13, 1)
 Button/colors/font_hover_color = Color(0.08496428, 0.10399999, 0.13, 1)
 Button/colors/font_pressed_color = Color(0.08496428, 0.10399999, 0.13, 1)

@@ -89,7 +89,8 @@ const PRESS_SINK := Color(0.0, 0.0, 0.0, 0.18)
 
 # Disabled is one shared face, not one per variant — a disabled button carries
 # no semantic colour, it is simply unavailable.
-const DISABLED_FILL := Color(0.0, 0.0, 0.0, 0.22)
+const DISABLED_FILL := Color(0.62, 0.66, 0.74, 0.15)
+const DISABLED_LABEL_ALPHA := 0.42
 
 func _init() -> void:
 	var ui_theme = load(UI_THEME_SCRIPT)
@@ -374,10 +375,8 @@ func _apply_button(t: Theme, variant_name: String) -> void:
 	t.set_stylebox("hover", "Button", _tex_box("btn_%s_hover.png" % variant_name))
 	t.set_stylebox("pressed", "Button", _tex_box("btn_%s_pressed.png" % variant_name))
 
-	# Disabled: no bottom edge, because the button has nothing to press into.
-	#
-	# DELIBERATE DEVIATION from "secondary at 40% opacity", which works out at
-	# white 3.2% — invisible on a chrome bar.
+	# Disabled: no bottom edge, because the button has nothing to press into. Its label is the
+	# field's own ink, not the variant's: "good" has a dark label, invisible without its green.
 	t.set_stylebox("disabled", "Button", _tex_box("btn_disabled.png"))
 
 	# EMPTY, not a visible box.
@@ -387,7 +386,7 @@ func _apply_button(t: Theme, variant_name: String) -> void:
 	t.set_color("font_hover_color", "Button", fg)
 	t.set_color("font_pressed_color", "Button", fg)
 	t.set_color("font_focus_color", "Button", fg)
-	t.set_color("font_disabled_color", "Button", Color(fg.r, fg.g, fg.b, 0.40))
+	t.set_color("font_disabled_color", "Button", Color(TOK["field_fg"], DISABLED_LABEL_ALPHA))
 
 
 ## A LineEdit face.

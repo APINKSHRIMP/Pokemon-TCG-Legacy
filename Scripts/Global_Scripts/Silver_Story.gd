@@ -39,6 +39,7 @@ const TOURNAMENT_HALL := "Neo_Tournament_Hall"
 ## The first train waits until all of these exist.
 const NEEDED_MAPS := [Travel.TRAIN_INTERIOR, STATION, CITY, HOTEL, CORRIDOR, ROOM, MART]
 
+const STARTER_DECK := "res://Player_Data/Starter_Decks/%s.json"
 const DROP_BAG_TEXT := "I should at least drop my bag off in my room first."
 const LONG_DAY_TEXT := "Wow, it really has been a long day. I hope the bed is comfy!"
 const LAKE_CLOSED_TEXT := "A sign on the gate says \"LAKE CLOSED. The path is flooded. Opening soon, probably. Sorry!\""
@@ -47,6 +48,8 @@ const HALL_ENTRANTS_ONLY := "It's players only through there. I'll have to regis
 const HALL_NOT_STARTED := "They're still setting the tables out. The leaders arrive on day %d."
 const HALL_FINISHED := "The tournament's over. They're stacking the chairs and arguing about who owns the trolley."
 const ROOM_NOTICE := "While in Port Silver, you can now sleep in your hotel room bed at night."
+const COLOURS_NOTICE := "New city, new colours! The menus are now Silver and Gold. You can change them back to Red and Blue in Options."
+const COLOURS_TOLD_FLAG := "silver_gold_told"
 const ELLIE_STOPS := {
 	"deck": "Where are you going? Come on, get a deck while you're here!",
 	"ellie": "Oi! Where do you think you're going? You've just got a brand new deck and you're not even going to try it out?!",
@@ -78,7 +81,16 @@ static func in_range(spec: String) -> bool:
 
 
 static func ready_to_leave() -> bool:
-	return reached("train") or NEEDED_MAPS.all(func(map_name: String) -> bool: return Travel.is_built(map_name))
+	return reached("train") or NEEDED_MAPS.all(func(map_name: String) -> bool: return Travel.is_built(map_name)) \
+			and _anybody_to_play()
+
+
+## The starter decks are in, and so is somebody to play besides the bikers.
+static func _anybody_to_play() -> bool:
+	if not SilverMorningCutscene.DECKS.keys().all(func(deck: String) -> bool: return FileAccess.file_exists(STARTER_DECK % deck)):
+		return false
+	var doc := CharacterSchedule.load_map(CITY)
+	return doc.get("opponents", {}).keys().any(func(who: String) -> bool: return not doc["opponents"][who].has("at"))
 
 
 ## Nobody battles until the player has a deck, nor on day 5 until the burglar is found.
@@ -113,6 +125,11 @@ static func begin_on(map: BaseMapScene) -> bool:
 			SilverArrivalCutscene.start(map)
 		["upstairs", ROOM]:
 			_first_look_at_the_room()
+		["morning", ROOM]:
+			if GameState.has_flag(COLOURS_TOLD_FLAG):
+				return false
+			GameState.set_flag(COLOURS_TOLD_FLAG)
+			MapManager.show_big_notice(COLOURS_NOTICE, func(): MapManager.end_cutscene_message())
 		["morning", CITY], ["mart", MART]:
 			SilverMorningCutscene.start(map)
 		["deck", MART]:
@@ -175,10 +192,12 @@ static func _is_empty(map_name: String) -> bool:
 	return cast["npcs"].is_empty()
 
 
-## The night in the hotel room is over (GuestBed).
+## The first night in the hotel room is over (GuestBed): Port Silver has its own colours.
 static func slept() -> void:
 	if stage() == "bed":
 		set_stage("morning")
+		GameState.set_flag(UITheme.SILVER_GOLD_FLAG)
+		GameState.set_ui_theme(UITheme.SILVER_GOLD)
 
 
 ## MapManager._try_story_reminder: Ellie rings on day 5.
