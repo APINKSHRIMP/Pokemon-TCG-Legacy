@@ -523,10 +523,6 @@ func _ready() -> void:
 	_rod_angle = _raised_angle()
 	_apply_rod()
 	_snap_bobber_to_tip()
-	# The player is locked for the whole sequence, which normally kills the mouse wheel
-	# too.
-	if _player != null:
-		_player.zoom_while_locked = true
 	# Straight away, not at the cast: the pull-out plus the throw comes to just under a
 	# second, so the music lands on silence at about the moment the bobber does.
 	SoundManagerScript.fade_bgm(0.0, BGM_FADE_OUT)
@@ -2306,8 +2302,6 @@ func _finish() -> void:
 	_finished = true
 	_set_state(State.DONE)
 	_set_shake(0.0)
-	if _player != null and is_instance_valid(_player):
-		_player.zoom_while_locked = false
 	# Belt and braces: the cast ducks the music and raises the sea, and every ending puts
 	# both back, but a sequence torn down some other way must not leave the overworld
 	# silent or roaring.

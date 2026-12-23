@@ -1,13 +1,13 @@
 extends Control
 
-## THE MEDALS CHART - opened from the Trainer card's "View Medals" button.
+## THE MEDALS CHART - opened from the menu's Stats page.
 ##
 ## A read-only trophy case: one tile per medal (MedalData.all(), from Medals.json), grouped Sets /
 ## Milestones / Type Mastery / Gym Leaders / Feats.
 ##
 ## Everything is derived live from the save (MedalData).
 
-const INFO_SCENE := "res://Scenes/Main_Menu_Scenes/Info_Scene.tscn"
+const MENU_SCENE := "res://Scenes/Main_Menu_Scenes/Main_Menu_Scene.tscn"
 
 const TILE_BASE := Vector2(116.0, 116.0)
 const TILE_GAP_BASE := 16.0
@@ -351,7 +351,7 @@ func _on_cancel_pressed() -> void:
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_minus_select)
 	if GameState.close_sub_menu():
 		return
-	SceneCache.change_scene(INFO_SCENE)
+	SceneCache.change_scene(MENU_SCENE)
 
 
 func _input(event: InputEvent) -> void:

@@ -147,6 +147,7 @@ var _lines: Array = []
 var _auto_advance: bool = false
 var _screen_name: String = ""        # the pill over the picture; "" hides it
 var _sprite_name: String = ""        # the caller's file name, no extension: "Ellie_Dress"
+var _still: bool = false             # a caller with no talking picture (see _load_caller_sprite)
 var _flip: bool = true               # most sprites face LEFT; flipped, they face into the call
 
 # ─── Nodes ───────────────────────────────────────────────────────────────────
@@ -208,6 +209,7 @@ static func play_from_data(host: Node, call_id: String) -> PhoneCall:
 	if config.is_empty():
 		push_warning("PhoneCall: no call '%s' in %s" % [call_id, DATA_PATH])
 		return null
+	PhoneLog.note_call(config)
 	return play_call(host, config)
 
 
@@ -848,7 +850,8 @@ func _build_caller(screen_size: Vector2) -> void:
 	_show = Rect2(used.position, Vector2(used.size.x, maxf(1.0, round(used.size.y * SHOW_FRACTION))))
 	var scale: float = screen_size.y / _show.size.y
 
-	_neutral_frames = _mouth_frames("")
+	if not _still:
+		_neutral_frames = _mouth_frames("")
 	# Centre on the mouth; with no mouth frames, on the head (the top band's visible pixels).
 	var centre_x: float = _mouth_centre_x(_neutral_frames)
 	if centre_x < 0.0:
@@ -862,6 +865,8 @@ func _build_caller(screen_size: Vector2) -> void:
 	var rect := _caller_rect(_cropped(tex), Vector2(pos_x, 0.0), _show.size * scale)
 	_picture.add_child(rect)
 
+	if _still:
+		return
 	if _neutral_frames.is_empty():
 		push_warning("PhoneCall: no mouth frames %s%s_Mouth_1.png - the caller will not talk. Run Scripts/Utilities/make_talking_mouths.py."
 			% [MOUTH_DIR, _sprite_name])
@@ -941,6 +946,11 @@ func _load_caller_sprite() -> Texture2D:
 		if clean.get_extension().to_lower() == "png" and clean.get_basename().strip_edges().to_lower() == wanted:
 			_sprite_name = clean.get_basename()
 			return load(folder + clean) as Texture2D
+	# No talking picture drawn yet: their battle sprite, with a still mouth.
+	var battle_art := "res://Image_Assets/Character_Sprites/In_Battle_Sprites/%s.webp" % _speaker_sprite
+	if ResourceLoader.exists(battle_art):
+		_still = true
+		return load(battle_art) as Texture2D
 	return null
 
 

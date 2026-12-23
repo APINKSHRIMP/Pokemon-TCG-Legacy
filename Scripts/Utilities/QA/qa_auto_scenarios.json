@@ -26,7 +26,7 @@
 				"label": "menu opens with a focused tile"
 			},
 			{
-				"expect": "focus() == 'deck_mode_background'",
+				"expect": "focus() == 'cards_tile'",
 				"show": "focus()",
 				"label": "opens on Cards & Deck"
 			},
@@ -34,7 +34,7 @@
 				"pad": "DOWN"
 			},
 			{
-				"expect": "focus() == 'options_mode_background'",
+				"expect": "focus() == 'options_tile'",
 				"show": "focus()",
 				"label": "down -> Options"
 			},
@@ -42,7 +42,7 @@
 				"pad": "DOWN"
 			},
 			{
-				"expect": "focus() == 'map_mode_background'",
+				"expect": "focus() == 'close_tile'",
 				"show": "focus()",
 				"label": "down -> Close"
 			},
@@ -50,7 +50,7 @@
 				"pad": "DOWN"
 			},
 			{
-				"expect": "focus() == 'map_mode_background'",
+				"expect": "focus() == 'close_tile'",
 				"show": "focus()",
 				"label": "down at the bottom stays on Close"
 			},
@@ -58,73 +58,105 @@
 				"pad": "RIGHT"
 			},
 			{
-				"expect": "focus() == 'exit_game_button'",
+				"expect": "focus() == 'credits_tile'",
 				"show": "focus()",
-				"label": "right from Close -> Exit"
-			},
-			{
-				"pad": "UP"
-			},
-			{
-				"expect": "focus() == 'sleeves_mode_background'",
-				"show": "focus()",
-				"label": "up -> Sleeves"
-			},
-			{
-				"pad": "LEFT"
-			},
-			{
-				"expect": "focus() == 'options_mode_background'",
-				"show": "focus()",
-				"label": "left from Sleeves -> Options"
+				"label": "right -> Credits"
 			},
 			{
 				"pad": "RIGHT"
 			},
 			{
-				"expect": "focus() == 'sleeves_mode_background'",
+				"expect": "focus() == 'exit_tile'",
 				"show": "focus()",
-				"label": "right from Options -> Sleeves"
+				"label": "right -> Exit"
 			},
 			{
 				"pad": "UP"
 			},
 			{
-				"expect": "focus() == 'coin_case_mode_background'",
+				"expect": "focus() == 'phone_tile'",
 				"show": "focus()",
-				"label": "up -> Coin Case"
+				"label": "up -> Phone"
 			},
 			{
 				"pad": "LEFT"
 			},
 			{
-				"expect": "focus() == 'deck_mode_background'",
+				"expect": "focus() == 'options_tile'",
 				"show": "focus()",
-				"label": "left from Coin Case -> Cards & Deck"
+				"label": "left from Phone -> Options"
 			},
 			{
 				"pad": "RIGHT"
 			},
 			{
-				"expect": "focus() == 'info_mode_background'",
+				"expect": "focus() == 'phone_tile'",
 				"show": "focus()",
-				"label": "right from Cards & Deck -> Info"
+				"label": "right from Options -> Phone"
+			},
+			{
+				"pad": "UP"
+			},
+			{
+				"expect": "focus() == 'style_tile'",
+				"show": "focus()",
+				"label": "up -> Customise"
+			},
+			{
+				"pad": "LEFT"
+			},
+			{
+				"expect": "focus() == 'cards_tile'",
+				"show": "focus()",
+				"label": "left from Customise -> Cards & Deck"
+			},
+			{
+				"pad": "RIGHT"
+			},
+			{
+				"expect": "focus() == 'stats_tile'",
+				"show": "focus()",
+				"label": "right from Cards & Deck -> Stats"
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"expect": "focus() == 'info_tile'",
+				"show": "focus()",
+				"label": "opens the Stats page on Player Info"
+			},
+			{
+				"pad": "RIGHT"
+			},
+			{
+				"expect": "focus() == 'medals_tile'",
+				"show": "focus()",
+				"label": "right -> Medals"
 			},
 			{
 				"pad": "DOWN"
 			},
 			{
-				"expect": "focus() == 'costume_mode_background'",
+				"expect": "focus() == 'bag_tile'",
 				"show": "focus()",
-				"label": "down -> Costumes"
+				"label": "down -> Bag"
 			},
 			{
 				"pad": "LEFT"
 			},
 			{
-				"expect": "focus() == 'deck_mode_background'",
+				"expect": "focus() == 'back_tile'",
 				"show": "focus()",
-				"label": "left from Costumes -> Cards & Deck"
+				"label": "left from Bag -> Back"
+			},
+			{
+				"pad": "A"
+			},
+			{
+				"expect": "focus() == 'stats_tile'",
+				"show": "focus()",
+				"label": "Back lands on Stats again"
 			},
 			{
 				"shot": "menu"
@@ -178,10 +210,13 @@
 				"pad": "DOWN"
 			},
 			{
-				"pad": "DOWN"
+				"pad": "A"
 			},
 			{
-				"expect": "focus() == 'coin_case_mode_background'",
+				"pad": "RIGHT"
+			},
+			{
+				"expect": "focus() == 'coins_tile'",
 				"show": "focus()",
 				"label": "cursor on Coin Case"
 			},
@@ -318,11 +353,19 @@
 				"pad": "RIGHT"
 			},
 			{
-				"pad": "DOWN",
-				"times": 3
+				"pad": "DOWN"
 			},
 			{
-				"expect": "focus() == 'sleeves_mode_background'",
+				"pad": "A"
+			},
+			{
+				"pad": "RIGHT"
+			},
+			{
+				"pad": "DOWN"
+			},
+			{
+				"expect": "focus() == 'sleeves_tile'",
 				"show": "focus()",
 				"label": "cursor on Sleeves"
 			},
@@ -363,13 +406,13 @@
 				"wait": 1.2
 			},
 			{
-				"pad": "RIGHT"
+				"pad": "UP"
 			},
 			{
-				"pad": "DOWN"
+				"pad": "LEFT"
 			},
 			{
-				"expect": "focus() == 'costume_mode_background'",
+				"expect": "focus() == 'costumes_tile'",
 				"show": "focus()",
 				"label": "cursor on Costumes"
 			},
@@ -435,7 +478,7 @@
 				"wait": 1.2
 			},
 			{
-				"expect": "focus() == 'deck_mode_background'",
+				"expect": "focus() == 'cards_tile'",
 				"show": "focus()",
 				"label": "cursor on Cards & Deck"
 			},
@@ -584,7 +627,7 @@
 				"pad": "DOWN"
 			},
 			{
-				"expect": "focus() == 'options_mode_background'",
+				"expect": "focus() == 'options_tile'",
 				"show": "focus()",
 				"label": "cursor on Options"
 			},

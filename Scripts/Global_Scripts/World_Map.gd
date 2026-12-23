@@ -176,6 +176,7 @@ var _cover: Control = null
 var _spinner: ColorRect = null
 var _spinner_tween: Tween = null
 var _player: Node = null
+var _phone: Phone = null
 var _hints: Control = null           # the controls + legend panels beside the phone
 var _controls_panel: PanelContainer = null
 var _legend_panel: PanelContainer = null
@@ -210,10 +211,13 @@ static func is_open() -> bool:
 
 
 ## Opens the map over `host` (the current map scene).
-static func open(host: Node, player: Node) -> WorldMap:
+## `phone` is the phone it was picked on: the map then takes over its handset where it stands, and
+## Escape hands it back.
+static func open(host: Node, player: Node, phone: Phone = null) -> WorldMap:
 	if is_open():
 		return _open
 	var m := WorldMap.new()
+	m._phone = phone
 	m._player = player
 	_open = m
 	host.add_child(m)
@@ -488,14 +492,16 @@ func _fill_controls() -> void:
 			["%s / %s" % [n.call("lstick"), n.call("dpad")], "Move the map"],
 			[n.call("rt"), "Zoom in"],
 			[n.call("lt"), "Zoom out"],
-			["%s / %s" % [n.call("view"), n.call("b")], "Close"],
+			[n.call("b"), "Back" if _phone != null else "Close"],
+			[n.call("view"), "Put the phone away"],
 		]
 	else:
 		rows = [
 			["WASD / Arrows", "Move the map"],
 			["Left-click + drag", "Move the map"],
 			["Mouse wheel", "Zoom in / out"],
-			["M / Esc", "Close"],
+			["Esc", "Back" if _phone != null else "Close"],
+			["M", "Put the phone away"],
 		]
 	var grid := _hint_grid(_hint_body(_controls_panel, "Controls"))
 	for r in rows:
@@ -524,14 +530,14 @@ func _place_hints() -> void:
 			mid_y - _legend_panel.size.y * 0.5)
 
 
-func _hint_panel() -> PanelContainer:
+static func _hint_panel() -> PanelContainer:
 	var p := UIKit.make_panel()
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return p
 
 
 ## Margin + a title inside `panel`; returns the column the rows go in.
-func _hint_body(panel: PanelContainer, title: String) -> VBoxContainer:
+static func _hint_body(panel: PanelContainer, title: String) -> VBoxContainer:
 	var margin := MarginContainer.new()
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side in ["left", "right", "top", "bottom"]:
@@ -545,14 +551,14 @@ func _hint_body(panel: PanelContainer, title: String) -> VBoxContainer:
 	return col
 
 
-func _hint_heading(title: String) -> Label:
+static func _hint_heading(title: String) -> Label:
 	var head := Label.new()
 	UIKit.set_label(head, "subtitle", title, "field_fg", HINT_TITLE_SIZE)
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return head
 
 
-func _hint_grid(col: VBoxContainer) -> GridContainer:
+static func _hint_grid(col: VBoxContainer) -> GridContainer:
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -562,7 +568,7 @@ func _hint_grid(col: VBoxContainer) -> GridContainer:
 	return grid
 
 
-func _hint_text(text: String) -> Label:
+static func _hint_text(text: String) -> Label:
 	var l := Label.new()
 	UIKit.set_label(l, "chip", text, "field_fg", HINT_TEXT_SIZE)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -577,6 +583,13 @@ func _hint_text(text: String) -> Label:
 func _play_open() -> void:
 	if _rig == null:
 		close()
+		return
+	if _phone != null:
+		_rig.position.y = _rest_y
+		_dim.color.a = 0.0   # the phone's own dim is still up behind
+		_stop_spinner()
+		await get_tree().process_frame
+		_reveal()
 		return
 	_spinner_tween = create_tween().set_loops()
 	_spinner_tween.tween_property(_spinner, "rotation_degrees", 360.0, SPINNER_SPIN_TIME).from(0.0)
@@ -593,6 +606,10 @@ func _play_open() -> void:
 		return
 	# Landed: the loading screen goes and the map fades up in its place.
 	_stop_spinner()
+	_reveal()
+
+
+func _reveal() -> void:
 	var reveal := create_tween().set_parallel(true)
 	reveal.tween_property(_cover, "modulate:a", 0.0, MAP_FADE_IN)
 	reveal.tween_property(_content, "modulate:a", 1.0, MAP_FADE_IN)
@@ -600,6 +617,22 @@ func _play_open() -> void:
 	if _hints != null:
 		reveal.tween_property(_hints, "modulate:a", 1.0, MAP_FADE_IN)
 	_ready_for_input = true
+
+
+## Back to the phone's home screen, on the handset it was opened from.
+func _back_to_phone() -> void:
+	if _closing:
+		return
+	_closing = true
+	_ready_for_input = false
+	var fade := create_tween().set_parallel(true)
+	fade.tween_property(_content, "modulate:a", 0.0, MAP_FADE_OUT)
+	fade.tween_property(_blips, "modulate:a", 0.0, MAP_FADE_OUT)
+	fade.tween_property(_hints, "modulate:a", 0.0, MAP_FADE_OUT)
+	await fade.finished
+	_open = null
+	_phone.show_handset(true)
+	queue_free()
 
 
 func close() -> void:
@@ -623,7 +656,13 @@ func close() -> void:
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		leave.tween_property(_rig, "position:y", _offscreen_y(), SLIDE_OUT_TIME * 0.75) \
 			.set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_IN)
+		if _phone != null:
+			_phone.fade_dim()
 		await leave.finished
+	if _phone != null:
+		_phone.release()
+		queue_free()
+		return
 	MapManager.set_overworld_paused(false)
 	if _player != null and is_instance_valid(_player) and _player.has_method("unlock_movement"):
 		_player.unlock_movement()
@@ -673,7 +712,10 @@ func _input(event: InputEvent) -> void:
 		return
 	# M / pad Back toggles it shut; Escape, Backspace and pad B back out of it.
 	if UIInput.is_world_map(event) or UIInput.is_cancel(event):
-		close()
+		if _phone != null and not UIInput.is_world_map(event):
+			_back_to_phone()
+		else:
+			close()
 		return
 	if event is InputEventKey:
 		return

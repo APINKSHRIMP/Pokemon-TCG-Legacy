@@ -1,6 +1,6 @@
 extends Control
 
-## THE BAG — the player's things, opened from the Trainer card's "View Bag" button.
+## THE BAG — the player's things, opened from the menu's Stats page.
 ##
 ##   KEY ITEMS   the TCG Tracker Map, the Medal of the Elders, rods and fishing permits
 ##   FOOD        Pokémon foods with how many you carry (art: Image_Assets/Food)

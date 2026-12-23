@@ -32,8 +32,6 @@ var can_move: bool = true:
 	set(value):
 		_can_move_raw = value
 var _can_move_raw: bool = true
-## Lets the mouse wheel keep zooming while the player is locked.
-var zoom_while_locked: bool = false
 
 # All interactables currently overlapping the InteractionArea (opponents + npcs)
 var _nearby_candidates: Array = []
@@ -43,9 +41,6 @@ var _active_candidate: Node = null
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var interaction_area: Area2D = $InteractionArea
 @onready var camera: Camera2D = $Camera2D
-## The camera's zoom as the scene sets it (2.5x) is the widest view the player ever
-## gets: the wheel can zoom in from there, never out past it.
-@onready var _widest_zoom: Vector2 = camera.zoom
 ## DEBUG MODE ONLY: how far out the wheel may go instead (the floor before the
 ## widest-view lock was added).
 const DEBUG_WIDEST_ZOOM := Vector2(0.5, 0.5)
@@ -353,15 +348,14 @@ func _unhandled_input(event):
 					return
 				MapManager.handle_message_click()
 				return
-			# don't let the mouse wheel zoom the overworld camera while the player is locked — i.e. while
-			# a menu/sub-menu overlay (deck/card/coin/sleeves) is open on top of the still- loaded map.
-			if not can_move and not zoom_while_locked:
+			# Developer-only: a player zooms with the phone's camera.
+			if not can_move or not DebugMode.is_enabled():
 				return
 			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-				camera.zoom = (camera.zoom + Vector2(0.05, 0.05)).clamp(_zoom_floor(), Vector2(10, 10))
+				camera.zoom = (camera.zoom + Vector2(0.05, 0.05)).clamp(DEBUG_WIDEST_ZOOM, Vector2(10, 10))
 				_apply_camera_room()
 			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-				camera.zoom = (camera.zoom - Vector2(0.05, 0.05)).clamp(_zoom_floor(), Vector2(10, 10))
+				camera.zoom = (camera.zoom - Vector2(0.05, 0.05)).clamp(DEBUG_WIDEST_ZOOM, Vector2(10, 10))
 				_apply_camera_room()
 
 ## The FishingZone asks this first - talking always beats casting.
@@ -407,9 +401,6 @@ func _apply_camera_room() -> void:
 	camera.limit_enabled = true
 
 
-## The widest zoom the wheel allows: the scene's own view normally, much wider in debug mode.
-func _zoom_floor() -> Vector2:
-	return DEBUG_WIDEST_ZOOM if DebugMode.is_enabled() else _widest_zoom
 
 ## Ctrl (pad RB) held on the open map: creeping up on a skittish Pokémon (see the sneak note
 ## in _physics_process) with the BUG NET raised.

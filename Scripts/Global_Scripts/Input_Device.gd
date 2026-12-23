@@ -53,6 +53,10 @@ var _ring: Control = null
 ## Above every menu and the pause/options overlays (100/101), below the card zoom (150).
 const RING_LAYER := 140
 
+## The phone sits above everything else a menu can be: it lifts the ring over itself while it is up.
+func set_ring_layer(layer: int = RING_LAYER) -> void:
+	_ring_layer.layer = layer
+
 const NAV_BLIP_WINDOW_MS := 250
 var _last_nav_press_ms: int = -100000
 var _last_focus_blip: Control = null

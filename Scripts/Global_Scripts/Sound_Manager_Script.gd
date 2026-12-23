@@ -501,9 +501,12 @@ func stop_cry() -> void:
 ## The overworld track keeps playing: the menus' own track is not started and nothing stops the
 ## world's.
 var hold_world_bgm: bool = false
+## The track picked in the phone's Music app, by bare name: it plays in place of the map's own until the
+## next map loads ("" = the usual music).
+var phone_track: String = ""
 
 func play_bgm(path: String, loop: bool = true) -> void:
-	if hold_world_bgm and path == BGM_COIN_MODE:
+	if hold_world_bgm and path == menu_bgm():
 		return
 	# A new track always wins over a fade_out_bgm() still on its way down: one player, no overlap.
 	if _stop_when_faded:

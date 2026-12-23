@@ -575,8 +575,10 @@ const WALK_AFTER_SAVE  := 0.9     # "<DECK> SAVED!" is read before Olly speaks
 const WALK_COIN_LINGER := 1.2     # the coins sit in their slots this long before the case closes
 const WALK_UI_LAYER    := 13      # the message box above the menu (10), sub-menu (11) and blocker (12)
 const WALK_BLOCK_LAYER := 12
-const DECK_MENU_TILE   := "deck/deck_mode_background"
-const COIN_MENU_TILE   := "coin/coin_case_mode_background"
+const DECK_MENU_TILE   := "cards"
+const STYLE_MENU_TILE  := "style"
+const COIN_MENU_TILE   := "coins"
+const WALK_PAGE_BEAT   := 1.4     # the Customise tile pulses this long before its page opens
 const DECK_SCENE       := "res://Scenes/Main_Menu_Scenes/Deck_Build_And_Card_View_Scene.tscn"
 const COIN_SCENE       := "res://Scenes/Main_Menu_Scenes/Coin_Case_Scene.tscn"
 const WALK_DONE_KEY    := "olly_intro_walkthrough_done"
@@ -689,6 +691,8 @@ func _say_coin_lines() -> void:
 	for c in GameState.progress.get("coins", []):
 		coins.append(String(c) if String(c).ends_with(".webp") else String(c) + ".webp")
 	GameState.coin_walk_hide = coins.duplicate()
+	await _open_menu_on(STYLE_MENU_TILE)
+	await wait(WALK_PAGE_BEAT)
 	await _open_menu_on(COIN_MENU_TILE)
 	await _walk_say(LINE_COIN_CASE)
 	var case: Node = await _open_sub_menu(COIN_SCENE)
@@ -727,18 +731,14 @@ func _open_menu_on(tile: String) -> Node:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_freeze_focus(menu)
-	var target := menu.get_node_or_null(tile) as Control
-	if target == null:
-		return menu
-	var tile_box := target.get_parent() as Control
+	if _walk_pulse != null and _walk_pulse.is_valid():
+		_walk_pulse.kill()
+	var tile_box: Control = menu.walkthrough_ring(tile)
 	for child in menu.get_children():
 		if child is Control and child != tile_box and not (child.name in ["black_background", "ui_field", "menu_backdrop"]):
 			(child as Control).modulate = WALK_DIM
 		elif child == tile_box:
 			(child as Control).modulate = Color.WHITE
-	if menu.has_method("walkthrough_ring"):
-		menu.walkthrough_ring(tile)
-	tile_box.pivot_offset = target.position + target.size * 0.5
 	_walk_pulse = tile_box.create_tween().set_loops()
 	_walk_pulse.tween_property(tile_box, "scale", Vector2.ONE * WALK_PULSE_SCALE, WALK_PULSE_TIME * 0.5).set_trans(Tween.TRANS_SINE)
 	_walk_pulse.tween_property(tile_box, "scale", Vector2.ONE, WALK_PULSE_TIME * 0.5).set_trans(Tween.TRANS_SINE)

@@ -195,6 +195,9 @@ func _bgm_now() -> String:
 
 ## Starts this map's music, or stops whatever is still playing (a battle's, the last map's) when it has none now.
 func _start_map_bgm() -> void:
+	if SoundManagerScript.phone_track != "":
+		SoundManagerScript.play_bgm(SoundManagerScript.bgm_path(SoundManagerScript.phone_track), true)
+		return
 	var bgm := _bgm_now()
 	if bgm != "":
 		SoundManagerScript.play_bgm(bgm, true)
@@ -229,6 +232,7 @@ func _ready():
 	# Time moves on as maps load too, so any points still waiting (a fish banked just before a
 	# quit, say) land before anything below reads the time.
 	GameState.settle_time_points()
+	SoundManagerScript.phone_track = ""
 	GameState.going_to_bed = false   # woken up: the clock may peek again
 	var is_sleep_wakeup := GameState.sleep_wakeup_fade
 	GameState.sleep_wakeup_fade = false

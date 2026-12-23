@@ -4893,13 +4893,10 @@ func is_debug_menu_open() -> bool:
 	return _debug_menu != null and is_instance_valid(_debug_menu)
 
 
-## The phone map opens only in a map scene, with the player free to walk: not over a
-## message, cutscene, the main menu, fishing or either debug tool.
-func _can_open_world_map() -> bool:
-	# The TCG Tracker App comes from registering at the Town Hall (_handle_registration).
-	if not GameState.has_item(TRACKER_ITEM):
-		return false
-	if WorldMap.is_open() or cutscene_active or overworld_paused:
+## The phone opens only in a map scene, with the player free to walk: not over a message, cutscene,
+## the main menu, fishing or either debug tool.
+func _can_open_phone() -> bool:
+	if Phone.is_open() or WorldMap.is_open() or cutscene_active or overworld_paused:
 		return false
 	if is_placement_tool_open() or is_debug_menu_open():
 		return false
@@ -4912,13 +4909,40 @@ func _can_open_world_map() -> bool:
 
 
 ## `close_menu` is the menu overlay's close callback: the menu zooms back out to the map first,
-## then the phone map opens - if it still may.
-func open_world_map_from_menu(close_menu: Callable) -> void:
+## then the phone comes up - if it still may.
+func open_phone_from_menu(close_menu: Callable) -> void:
 	if close_menu.is_valid():
 		await close_menu.call()
 	await get_tree().process_frame
-	if _can_open_world_map():
-		WorldMap.open(get_tree().current_scene, _player)
+	if _can_open_phone():
+		Phone.open(get_tree().current_scene, _player)
+
+
+## The player rings somebody from the Calls app: the phone goes down, then the video call plays, or
+## `beside` - the person rung, stood in the same place - turns round instead.
+func begin_player_call(phone: Phone, config: Dictionary, beside: Node2D = null) -> void:
+	cutscene_active = true
+	phone.after_close = func() -> void: _run_player_call(config, beside)
+	phone.put_away()
+
+
+func _run_player_call(config: Dictionary, beside: Node2D) -> void:
+	var host := get_tree().current_scene
+	if beside != null:
+		beside.pause_and_face(_player.global_position)
+		await SpeechEmote.play(beside, "!")
+		await SpeechEmote.play(beside, "?")
+		if is_instance_valid(beside):
+			beside.resume_movement()
+	else:
+		var call := PhoneCall.play_call(host, config)
+		while is_instance_valid(call) and call.is_inside_tree() and not call.is_finished():
+			await get_tree().process_frame
+	if not is_instance_valid(host) or not host.is_inside_tree():
+		return
+	cutscene_active = false
+	if is_instance_valid(_player):
+		_player.unlock_movement()
 
 
 ## Open the debug placement editor in one of PlacementTool.Mode's modes.
@@ -4933,10 +4957,10 @@ func _open_placement_tool(mode: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# The phone map (World_Map.gd) -- a player feature, so it sits above the debug gate.
-	if UIInput.is_world_map(event) and _can_open_world_map():
+	# The phone -- a player feature, so it sits above the debug gate.
+	if UIInput.is_world_map(event) and _can_open_phone():
 		get_viewport().set_input_as_handled()
-		WorldMap.open(get_tree().current_scene, _player)
+		Phone.open(get_tree().current_scene, _player)
 		return
 
 	# Developer-only.
@@ -5235,6 +5259,7 @@ func ring_fish_shop_calls(delay: float = 0.0) -> void:
 		if config.is_empty():
 			FishShopCalls.unlock_without_call(milestone)
 			continue
+		PhoneLog.note_call(config)
 		var call := PhoneCall.play_call(get_tree().current_scene, config)
 		if call != null and not call.is_finished():
 			await call.finished

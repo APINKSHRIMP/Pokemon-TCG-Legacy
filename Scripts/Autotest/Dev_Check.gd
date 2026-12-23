@@ -10,6 +10,7 @@ extends Node
 ##     --sprite=NAME                the player's sprite
 ##     --set=key:value,key:value    whole-number progress values
 ##     --advance                    presses Confirm all through --wait, and prints whether the player is free after it
+##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks
 ##     --print=a,b                  progress values to print at the end
 ##     --wait=SECONDS               time before the picture (a cutscene playing)
 ##     --items=a,b                  key items owned
@@ -85,6 +86,9 @@ func _shoot(map_name: String) -> void:
 	for i in SETTLE_FRAMES:
 		await get_tree().process_frame
 	await _wait_through(float(_args.get("wait", "0")))
+	if _args.has("keys"):
+		await _press_keys(String(_args["keys"]).split(",", false))
+		return
 	if _args.has("print"):
 		for key in String(_args["print"]).split(",", false):
 			print("SAVED VALUE ", key, " = ", GameState.progress.get(key))
@@ -122,6 +126,36 @@ func _wait_through(seconds: float) -> void:
 				press.pressed = down
 				Input.parse_input_event(press)
 				await get_tree().process_frame
+
+
+func _press_keys(steps: PackedStringArray) -> void:
+	var shots := 0
+	for step in steps:
+		if step == "shot":
+			shots += 1
+			var file := "%s/keys%s_%d.png" % [_args.get("out", "user://"), _args.get("tag", ""), shots]
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(file)
+			print("SAVED ", file)
+			continue
+		if step.begins_with("wait"):
+			await get_tree().create_timer(float(step.trim_prefix("wait"))).timeout
+			continue
+		for down in [true, false]:
+			var press: InputEvent
+			if step.begins_with("click:"):
+				press = InputEventMouseButton.new()
+				press.button_index = MOUSE_BUTTON_LEFT
+				press.position = Vector2(float(step.get_slice(":", 1)), float(step.get_slice(":", 2)))
+				press.global_position = press.position
+			else:
+				press = InputEventKey.new()
+				press.keycode = OS.find_keycode_from_string(step)
+				press.physical_keycode = press.keycode
+			press.pressed = down
+			Input.parse_input_event(press)
+			await get_tree().process_frame
+		await get_tree().create_timer(0.4).timeout
 
 
 func _map_bounds(scene: Node) -> Rect2:

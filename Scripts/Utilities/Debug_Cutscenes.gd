@@ -49,6 +49,7 @@ const STORY_KEYS := [
 	ForestReopening.FISH_KEY,
 	ForestTrioCutscene.STAGE_KEY, ForestTrioCutscene.ELLIE_RESULT_KEY,
 	ForestTrioCutscene.ALEX_RESULT_KEY, ForestTrioCutscene.FOREST_TRIO_DONE_FLAG,
+	FishShopStaffCutscene.DONE_FLAG, "phone_log", "phone_read", "phone_said",
 ]
 
 
@@ -127,6 +128,7 @@ static func entries() -> Array:
 		["FISH SHOP", [
 			["FISH intro — Olly behind the counter", "fish_intro_olly"],
 			["FISH intro — Alexander behind the counter", "fish_intro_alexander"],
+			["Day 9 — new staff, Alexander quits", "fish_staff"],
 		]],
 		["FISH — MILESTONE CALLS (fish sent to FISH)", _fish_call_entries()],
 		["WINDMILL", [
@@ -309,6 +311,11 @@ static func launch(id: String) -> void:
 			_go(CARD_MART, "Celeste_Harbour")
 
 		# ---- FISH ----
+		"fish_staff":
+			_fish_shop_shift(fam, "olly")
+			GameState.progress["date"] = FishShopStaffCutscene.FROM_DATE
+			GameState.progress[GameState.FISH_SHOP_INTRO_FLAG] = true
+			_go(FISH_SHOP, "Celeste_Harbour")
 		"fish_intro_olly", "fish_intro_alexander":
 			_fish_shop_shift(fam, "olly" if id == "fish_intro_olly" else "alexander")
 			_go(FISH_SHOP, "Celeste_Harbour")

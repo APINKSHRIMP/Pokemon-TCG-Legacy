@@ -1,4 +1,4 @@
-extends Node
+extends Control
 
 @onready var audio_player = AudioStreamPlayer.new()
 
@@ -11,27 +11,84 @@ const QUIT_BTN_GAP := 14
 const QUIT_FADE := 0.8          # Quit to Main Menu: the game fading to black
 const QUIT_FADE_REDUCED := 0.2
 
-# Full node paths (relative to scene root) → scene to load.
-const SCENE_MAP = {
-	"deck/deck_mode_background":       "res://Scenes/Main_Menu_Scenes/Deck_Build_And_Card_View_Scene.tscn",
-	"close/map_mode_background":       DEFAULT_MAP_SCENE,
-	"info/info_mode_background":       "res://Scenes/Main_Menu_Scenes/Info_Scene.tscn",
-	"costume/costume_mode_background": "res://Scenes/Main_Menu_Scenes/Costume_Scene.tscn",
-	"options/options_mode_background": "res://Scenes/Main_Menu_Scenes/Options_Scene.tscn",
-	"coin/coin_case_mode_background":  "res://Scenes/Main_Menu_Scenes/Coin_Case_Scene.tscn",
-	"sleeves/sleeves_mode_background": "res://Scenes/Main_Menu_Scenes/Sleeves_Scene.tscn",
+const MENU_FONT := preload("res://UI_Themes/kenneyUI.tres")
+const ART := "res://Image_Assets/Main_Menu_Images/"
+const LOCKED_TINT := Color(0.4, 0.4, 0.4, 1.0)
+
+const PAGE_MAIN := "main"
+const PAGE_STATS := "stats"
+const PAGE_STYLE := "style"
+
+## Every tile, at 1920x1080. `opens`: a scene, or a page of this menu ("page:<name>"), or one of the
+## actions in _open_tile. `radius`: how round the box art is, as a share of its short side.
+## `after_intro`: greyed until Olly's intro match is over.
+const TILES := {
+	"cards": {"page": PAGE_MAIN, "art": "Box_Cards", "rect": Rect2(31, 47, 670, 788), "radius": 0.135,
+		"icon": "Icon_Cards", "icon_rect": Rect2(97, 323, 600, 492),
+		"text": "Cards &\nDeck", "text_rect": Rect2(107, 89, 556, 243), "font": 106, "after_intro": true,
+		"opens": "res://Scenes/Main_Menu_Scenes/Deck_Build_And_Card_View_Scene.tscn"},
+	"options": {"page": PAGE_MAIN, "art": "Box_Options", "rect": Rect2(31, 854, 673, 123), "radius": 0.135,
+		"icon": "Icon_Options", "icon_rect": Rect2(47, 841, 149, 149),
+		"text": "Options", "text_rect": Rect2(149, 872, 564, 123), "font": 76,
+		"opens": "res://Scenes/Main_Menu_Scenes/Options_Scene.tscn"},
+	"stats": {"page": PAGE_MAIN, "art": "Bar_Stats", "rect": Rect2(750, 47, 1140, 288), "radius": 0.305,
+		"icon": "Icon_ID", "icon_rect": Rect2(810, 91, 292, 200),
+		"text": "Stats", "text_rect": Rect2(1130, 47, 720, 278), "font": 110, "opens": "page:stats"},
+	"style": {"page": PAGE_MAIN, "art": "Bar_Style", "rect": Rect2(750, 368, 1140, 288), "radius": 0.305,
+		"icon": "Icon_Costumes", "icon_rect": Rect2(752, 352, 420, 296),
+		"text": "Customise", "text_rect": Rect2(1130, 368, 740, 278), "font": 99, "opens": "page:style"},
+	"phone": {"page": PAGE_MAIN, "art": "Bar_Phone", "rect": Rect2(750, 689, 1140, 288), "radius": 0.305,
+		"icon": "Icon_Phone", "icon_rect": Rect2(822, 703, 268, 260),
+		"text": "Phone", "text_rect": Rect2(1130, 689, 720, 278), "font": 110, "opens": "phone"},
+
+	"info": {"page": PAGE_STATS, "art": "Tall_Stats", "rect": Rect2(31, 47, 670, 788), "radius": 0.135,
+		"icon": "Icon_ID", "icon_rect": Rect2(106, 390, 520, 356),
+		"text": "Player\nInfo", "text_rect": Rect2(88, 89, 556, 243), "font": 106,
+		"opens": "res://Scenes/Main_Menu_Scenes/Info_Scene.tscn"},
+	"medals": {"page": PAGE_STATS, "art": "Big_Medals", "rect": Rect2(750, 47, 1140, 441), "radius": 0.225,
+		"icon": "Icon_Medals", "icon_rect": Rect2(790, 95, 440, 330),
+		"text": "Medals", "text_rect": Rect2(1230, 47, 630, 431), "font": 110,
+		"opens": "res://Scenes/Main_Menu_Scenes/Medals_Scene.tscn"},
+	"bag": {"page": PAGE_STATS, "art": "Big_Bag", "rect": Rect2(750, 536, 1140, 441), "radius": 0.225,
+		"icon": "Icon_Bag", "icon_rect": Rect2(800, 582, 430, 350),
+		"text": "Bag", "text_rect": Rect2(1230, 536, 630, 431), "font": 110,
+		"opens": "res://Scenes/Main_Menu_Scenes/Bag_Scene.tscn"},
+
+	"costumes": {"page": PAGE_STYLE, "art": "Tall_Style", "rect": Rect2(31, 47, 670, 788), "radius": 0.135,
+		"icon": "Icon_Costumes", "icon_rect": Rect2(36, 300, 660, 490),
+		"text": "Costumes", "text_rect": Rect2(51, 89, 630, 160), "font": 90,
+		"opens": "res://Scenes/Main_Menu_Scenes/Costume_Scene.tscn"},
+	"coins": {"page": PAGE_STYLE, "art": "Big_Coins", "rect": Rect2(750, 47, 1140, 441), "radius": 0.225,
+		"icon": "Icon_Coins", "icon_rect": Rect2(765, 125, 500, 285), "after_intro": true,
+		"text": "Coins", "text_rect": Rect2(1260, 47, 600, 431), "font": 110,
+		"opens": "res://Scenes/Main_Menu_Scenes/Coin_Case_Scene.tscn"},
+	"sleeves": {"page": PAGE_STYLE, "art": "Big_Sleeves", "rect": Rect2(750, 536, 1140, 441), "radius": 0.225,
+		"icon": "Icon_Sleeves", "icon_rect": Rect2(765, 584, 500, 337), "after_intro": true,
+		"text": "Sleeves", "text_rect": Rect2(1260, 536, 600, 431), "font": 99,
+		"opens": "res://Scenes/Main_Menu_Scenes/Sleeves_Scene.tscn"},
+
+	"back": {"page": "sub", "art": "Box_Options", "rect": Rect2(31, 854, 673, 123), "radius": 0.135,
+		"icon": "Icon_Back", "icon_rect": Rect2(77, 871, 90, 90),
+		"text": "Back", "text_rect": Rect2(149, 872, 564, 123), "font": 76, "opens": "page:main"},
+
+	"close": {"page": "all", "art": "Icon_Close", "rect": Rect2(225, 999, 60, 62), "radius": 0.115,
+		"text": "Close menu", "text_rect": Rect2(294, 999, 432, 62), "font": 54, "opens": "close"},
+	"credits": {"page": "all", "art": "Icon_Credits", "rect": Rect2(835, 999, 60, 62), "radius": 0.115,
+		"text": "Credits", "text_rect": Rect2(904, 999, 312, 62), "font": 54,
+		"opens": "res://Scenes/Main_Menu_Scenes/Credits_Scene.tscn"},
+	"exit": {"page": "all", "art": "Icon_Power", "rect": Rect2(1322, 999, 60, 62), "radius": 0.115,
+		"text": "Exit Game", "text_rect": Rect2(1391, 999, 372, 62), "font": 54, "opens": "quit"},
 }
 
-# Icons overlaid on panel backgrounds — must pass mouse events through so the background receives them.
-const OVERLAY_ICONS = [
-	"deck/deck_icon",
-	"info/info_icon",
-	"costume/costumes_icon",
-	"coin/coin_icon",
-	"sleeves/sleeves_icon",
-	"options/options_icon",
-]
+## The cursor's route on each page: the two columns, top to bottom, over the shared bottom row.
+const NAV_LEFT := {PAGE_MAIN: ["cards", "options"], PAGE_STATS: ["info", "back"], PAGE_STYLE: ["costumes", "back"]}
+const NAV_RIGHT := {PAGE_MAIN: ["stats", "style", "phone"], PAGE_STATS: ["medals", "bag"], PAGE_STYLE: ["coins", "sleeves"]}
+const NAV_ROW := ["close", "credits", "exit"]
 
+var _tiles: Dictionary = {}      # tile id -> its container
+var _page: String = PAGE_MAIN
+## The main page's tile that was opened, so Back lands on it again.
+var _page_tile: String = "cards"
 var tweens: Dictionary = {}
 var quit_dialog: CanvasLayer = null
 var is_overlay: bool = false
@@ -63,6 +120,11 @@ func _input(event: InputEvent) -> void:
 		return
 
 	# Escape / Backspace / pad B / pad Start close the menu, as does Enter (it opened it).
+	if UIInput.is_cancel(event) and _page != PAGE_MAIN:
+		get_viewport().set_input_as_handled()
+		SoundManagerScript.play_sfx(SoundManagerScript.SFX_minus_select)
+		show_page(PAGE_MAIN)
+		return
 	var closes: bool = UIInput.is_cancel(event) or UIInput.is_pause(event)
 	# Enter only closes the menu while the cursor is on nothing - with a tile focused it
 	# opens that tile (the tile's own gui_input takes it), the same as Space and pad A.
@@ -77,51 +139,88 @@ func _input(event: InputEvent) -> void:
 			_return_to_world_map()
 
 
-## Bottom-left, in the free space beside "Return".
-const TEMP_MAP_BTN_RECT := Rect2(31.0, 1003.0, 200.0, 54.0)
+func _build_tiles() -> void:
+	for id in TILES:
+		var spec: Dictionary = TILES[id]
+		var rect: Rect2 = spec["rect"]
+		var box := Control.new()
+		box.name = id
+		box.pivot_offset = rect.get_center()
+		add_child(box)
+		_tiles[id] = box
+		var art := _picture(spec["art"], rect, TextureRect.STRETCH_SCALE)
+		art.name = id + "_tile"
+		art.mouse_filter = Control.MOUSE_FILTER_STOP
+		box.add_child(art)
+		if spec.has("icon"):
+			box.add_child(_picture(spec["icon"], spec["icon_rect"], TextureRect.STRETCH_KEEP_ASPECT_CENTERED))
+		var text_rect: Rect2 = spec["text_rect"]
+		var label := Label.new()
+		label.theme = MENU_FONT
+		label.add_theme_color_override("font_outline_color", Color.BLACK)
+		label.add_theme_constant_override("outline_size", 20)
+		label.add_theme_font_size_override("font_size", int(spec["font"]))
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER if text_rect.size.y > 250.0 else VERTICAL_ALIGNMENT_TOP
+		label.text = spec["text"]
+		label.position = text_rect.position
+		label.size = text_rect.size
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(label)
 
-const CREDITS_SCENE := "res://Scenes/Main_Menu_Scenes/Credits_Scene.tscn"
-const CREDITS_BTN_GAP := 16.0
-
-## Beside [MAP], or in its place while the player has no map.
-func _add_credits_button() -> void:
-	var b := Button.new()
-	b.name = "credits_button"
-	b.text = "[CREDITS]"
-	UIKit.style_button(b, "secondary")
-	b.position = TEMP_MAP_BTN_RECT.position
-	if has_node("temp_map_button"):
-		b.position.x += TEMP_MAP_BTN_RECT.size.x + CREDITS_BTN_GAP
-	b.size = TEMP_MAP_BTN_RECT.size
-	b.pressed.connect(_on_credits_pressed)
-	add_child(b)
+		if _is_locked(id):
+			box.modulate = LOCKED_TINT
+			art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			continue
+		art.mouse_entered.connect(_on_mode_hover.bind(box, true))
+		art.mouse_exited.connect(_on_mode_hover.bind(box, false))
+		art.gui_input.connect(_on_tile_input.bind(id))
+		# D-pad / arrows move between the tiles (the hover grow follows), A / Space opens.
+		UIKit.make_nav_tile(art)
+		_hook_tile_ring(art, float(spec["radius"]))
 
 
-func _on_credits_pressed() -> void:
-	if _quitting or quit_dialog != null:
-		return
-	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
-	if is_overlay and GameState.open_sub_menu(CREDITS_SCENE):
-		return
-	SceneCache.change_scene(CREDITS_SCENE)
+func _picture(art: String, rect: Rect2, stretch: TextureRect.StretchMode) -> TextureRect:
+	var out := TextureRect.new()
+	out.texture = load(ART + art + ".png")
+	out.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	out.stretch_mode = stretch
+	out.position = rect.position
+	out.size = rect.size
+	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return out
 
 
-func _add_temp_map_button() -> void:
-	if not is_overlay or not close_overlay_callback.is_valid() \
-			or not GameState.has_item(MapManager.TRACKER_ITEM) or not ((self as Node) is Control):
-		return
-	var b := Button.new()
-	b.name = "temp_map_button"
-	b.text = "[MAP]"
-	UIKit.style_button(b, "secondary")
-	b.focus_mode = Control.FOCUS_NONE
-	b.position = TEMP_MAP_BTN_RECT.position
-	b.size = TEMP_MAP_BTN_RECT.size
-	b.pressed.connect(func() -> void:
-		if _quitting or quit_dialog != null:
-			return
-		MapManager.open_world_map_from_menu(close_overlay_callback))
-	(self as Node as Control).add_child(b)
+func _is_locked(id: String) -> bool:
+	if id == "phone":
+		return not is_overlay or not close_overlay_callback.is_valid()
+	return TILES[id].has("after_intro") and not GameState.has_flag(GameState.INTRO_DONE_FLAG)
+
+
+func _art_of(id: String) -> TextureRect:
+	return _tiles[id].get_child(0)
+
+
+## Swaps the tiles over; the shared bottom row stays.
+func show_page(page: String) -> void:
+	var held := get_viewport().gui_get_focus_owner()
+	if held != null and is_ancestor_of(held):
+		if _page == PAGE_MAIN:
+			_page_tile = String(held.get_parent().name)
+		held.release_focus()
+	_page = page
+	for id in _tiles:
+		var on: String = TILES[id]["page"]
+		_tiles[id].visible = on in [page, "all"] or (on == "sub" and page != PAGE_MAIN)
+		if not _is_locked(id):
+			_on_mode_hover(_tiles[id], false)
+	_wire_navigation()
+	if InputDevice.using_nav():
+		var land: String = _open_tiles(NAV_LEFT[page] + NAV_RIGHT[page])[0]
+		if page == PAGE_MAIN:
+			land = _page_tile
+		if _art_of(land).focus_mode != FOCUS_NONE:
+			_art_of(land).grab_focus()
 
 
 func _return_to_world_map() -> void:
@@ -173,7 +272,7 @@ func _ready() -> void:
 		SceneCache.change_scene(GameState.menu_return_scene_path)
 		return
 
-	# Predict the next screen: while the player reads the six tiles, the deck builder's,
+	# Predict the next screen: while the player reads the tiles, the deck builder's,
 	# coin case's, costumes' and sleeves' art loads on background threads, so whichever
 	# one they pick opens from memory.
 	SceneCache.predict_menu_screens.call_deferred()
@@ -191,102 +290,21 @@ func _ready() -> void:
 
 	# Over the map, the tiles sit on the blurred, zoomed overworld (MenuTransition's picture)
 	# instead of the black dim - the same ground every sub-menu then builds behind itself.
-	if is_overlay and MenuBackdrop.has() and (self as Node) is Control:
+	if is_overlay and MenuBackdrop.has():
 		var dim := get_node_or_null("black_background") as CanvasItem
 		if dim != null:
 			dim.visible = false
-		MenuBackdrop.add_field(self as Node as Control)
+		MenuBackdrop.add_field(self)
 
-	_add_temp_map_button()
-	_add_credits_button()
+	_build_tiles()
+	show_page(PAGE_MAIN)
 	_fit_tiles_to_screen()
 	# Deferred one frame so UIKit's screen size has caught up with the new window.
 	get_viewport().size_changed.connect(func() -> void:
 		if is_inside_tree():
 			_fit_tiles_to_screen.call_deferred())
 
-	# Deck, coin case and sleeves open up once Olly's intro match is over.
-	var locked_modes := {}
-	if not GameState.has_flag(GameState.INTRO_DONE_FLAG):
-		locked_modes["deck/deck_mode_background"]      = "deck/deck_mode_label"
-		locked_modes["coin/coin_case_mode_background"] = "coin/coin_case_label"
-		locked_modes["sleeves/sleeves_mode_background"] = "sleeves/sleeves_label"
 
-	await get_tree().process_frame
-
-	# Overlay icons must not intercept mouse events so the background TextureRect receives them
-	for icon_path in OVERLAY_ICONS:
-		var icon = get_node_or_null(icon_path)
-		if icon is Control:
-			icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	# Wire up all main panel backgrounds.
-	for node_path in SCENE_MAP.keys():
-		var rect = get_node_or_null(node_path) as TextureRect
-		if rect == null:
-			continue
-		var container := rect.get_parent() as Control
-		# Pivot = visual centre of the background box in the container's local space
-		container.pivot_offset = rect.position + rect.size * 0.5
-
-		if locked_modes.has(node_path):
-			rect.modulate = Color(0.4, 0.4, 0.4, 1.0)
-			rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		else:
-			rect.mouse_entered.connect(_on_mode_hover.bind(container, true))
-			rect.mouse_exited.connect(_on_mode_hover.bind(container, false))
-			rect.gui_input.connect(_on_mode_clicked.bind(node_path))
-			# D-pad / arrows move between the tiles (the hover grow follows), A / Space opens.
-			UIKit.make_nav_tile(rect)
-			_hook_tile_ring(rect, float(TILE_RING_RADIUS.get(node_path, 0.135)))
-
-	# Exit button: same pattern — hover on the icon rect, tween the container
-	var exit_rect = get_node_or_null("exit/exit_game_button") as TextureRect
-	if exit_rect:
-		var exit_container := exit_rect.get_parent() as Control
-		exit_container.pivot_offset = exit_rect.position + exit_rect.size * 0.5
-		exit_rect.mouse_entered.connect(_on_mode_hover.bind(exit_container, true))
-		exit_rect.mouse_exited.connect(_on_mode_hover.bind(exit_container, false))
-		exit_rect.gui_input.connect(_on_exit_clicked)
-		UIKit.make_nav_tile(exit_rect)
-		_hook_tile_ring(exit_rect, float(TILE_RING_RADIUS["exit/exit_game_button"]))
-
-	_wire_menu_navigation()
-
-	# Grey out labels for locked modes
-	for bg_path in locked_modes.keys():
-		var lbl = get_node_or_null(locked_modes[bg_path]) as Label
-		if lbl:
-			lbl.modulate = Color(0.4, 0.4, 0.4, 1.0)
-
-	# All labels pass mouse events through so they never block hover/click on the background
-	var label_paths = [
-		"deck/deck_mode_label",
-		"close/map_mode_label",
-		"options/options_mode_label",
-		"info/info_label",
-		"costume/costumes_label",
-		"coin/coin_case_label",
-		"sleeves/sleeves_label",
-		"exit/exit_game_label",
-	]
-	for lp in label_paths:
-		var lbl = get_node_or_null(lp) as Label
-		if lbl:
-			lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-
-## LEFT column, top to bottom: Cards & Deck, Options, Close Menu.
-const TILE_RING_RADIUS := {
-	"deck/deck_mode_background":       0.135,   # tall boxes
-	"options/options_mode_background": 0.135,
-	"info/info_mode_background":       0.31,    # wide pill boxes
-	"costume/costume_mode_background": 0.31,
-	"coin/coin_case_mode_background":  0.31,
-	"sleeves/sleeves_mode_background": 0.31,
-	"close/map_mode_background":       0.115,   # small square icons
-	"exit/exit_game_button":           0.115,
-}
 ## px between the box's edge and the ring's centreline.
 const TILE_RING_GAP := 3.0
 var _tile_ring: Control = null
@@ -336,18 +354,18 @@ func _show_tile_ring(rect: TextureRect, radius_frac: float) -> void:
 	_tile_ring_for = rect
 
 
-## Olly's intro walkthrough (OllyIntroCutscene._open_menu_on): the tile at `path` shows its own
-## cursor ring -- the exact one a controller gets, shaped to that tile -- whatever the device.
+## Olly's intro walkthrough (OllyIntroCutscene._open_menu_on): the tile's page comes up, and it shows
+## its own cursor ring - the exact one a controller gets - whatever the device. Returns its container.
 var _walk_ring_forced: bool = false
 
-func walkthrough_ring(path: String) -> void:
-	var rect := get_node_or_null(path) as TextureRect
-	if rect == null:
-		return
+func walkthrough_ring(id: String) -> Control:
+	var page: String = TILES[id]["page"]
+	if page != _page:
+		show_page(page)
 	_walk_ring_forced = true
-	_show_tile_ring(rect, float(TILE_RING_RADIUS.get(path, 0.135)))
-	if _tile_ring != null and is_instance_valid(_tile_ring):
-		_tile_ring.visible = true
+	_show_tile_ring(_art_of(id), float(TILES[id]["radius"]))
+	_tile_ring.visible = true
+	return _tiles[id]
 
 
 func _process(_delta: float) -> void:
@@ -355,57 +373,40 @@ func _process(_delta: float) -> void:
 	if _tile_ring != null and is_instance_valid(_tile_ring):
 		_tile_ring.visible = _walk_ring_forced or InputDevice.using_nav()
 
-const NAV_LEFT_COLUMN := ["deck/deck_mode_background", "options/options_mode_background",
-		"close/map_mode_background"]
-const NAV_RIGHT_COLUMN := ["info/info_mode_background", "costume/costume_mode_background",
-		"coin/coin_case_mode_background", "sleeves/sleeves_mode_background", "exit/exit_game_button"]
-const NAV_ACROSS := {
-	"info/info_mode_background": "deck/deck_mode_background",
-	"costume/costume_mode_background": "deck/deck_mode_background",
-	"coin/coin_case_mode_background": "deck/deck_mode_background",
-	"sleeves/sleeves_mode_background": "options/options_mode_background",
-	"exit/exit_game_button": "close/map_mode_background",
-	"deck/deck_mode_background": "info/info_mode_background",
-	"options/options_mode_background": "sleeves/sleeves_mode_background",
-	"close/map_mode_background": "exit/exit_game_button",
-}
 
-func _wire_menu_navigation() -> void:
-	var tile := func(path: String) -> Control:
-		var c := get_node_or_null(path) as Control
-		return c if c != null and c.has_meta(UIKit.NAV_TILE_META) else null
-	for column in [NAV_LEFT_COLUMN, NAV_RIGHT_COLUMN]:
-		var live: Array = []
-		for p in column:
-			var c: Control = tile.call(p)
-			if c != null:
-				live.append(c)
-		for i in range(live.size()):
-			var c: Control = live[i]
-			# Top and bottom of a column stop there (their own path = no move).
-			c.focus_neighbor_top = c.get_path_to(live[i - 1] if i > 0 else c)
-			c.focus_neighbor_bottom = c.get_path_to(live[i + 1] if i < live.size() - 1 else c)
-	for from_path in NAV_ACROSS.keys():
-		var a: Control = tile.call(from_path)
-		var b: Control = tile.call(NAV_ACROSS[from_path])
-		if a == null:
-			continue
-		if b == null:
-			b = a   # target locked: stay put rather than guess
-		if from_path in NAV_RIGHT_COLUMN:
-			a.focus_neighbor_left = a.get_path_to(b)
-			a.focus_neighbor_right = a.get_path_to(a)
-		else:
-			a.focus_neighbor_right = a.get_path_to(b)
-			a.focus_neighbor_left = a.get_path_to(a)
-	var close_tile: Control = tile.call("close/map_mode_background")
-	var exit_tile: Control = tile.call("exit/exit_game_button")
-	var credits := get_node("credits_button") as Control
-	close_tile.focus_neighbor_bottom = close_tile.get_path_to(credits)
-	credits.focus_neighbor_top = credits.get_path_to(close_tile)
-	credits.focus_neighbor_right = credits.get_path_to(exit_tile)
-	credits.focus_neighbor_left = credits.get_path_to(credits)
-	credits.focus_neighbor_bottom = credits.get_path_to(credits)
+
+func _open_tiles(ids: Array) -> Array:
+	return ids.filter(func(id: String) -> bool: return not _is_locked(id))
+
+
+func _wire_navigation() -> void:
+	var left := _open_tiles(NAV_LEFT[_page])
+	var right := _open_tiles(NAV_RIGHT[_page])
+	var row := _open_tiles(NAV_ROW)
+	for column in [left, right]:
+		for i in column.size():
+			# Across: the bottom tile of a column goes to the other's bottom one, the rest to its top.
+			var across: Array = right if column == left else left
+			var beside: String = column[i]
+			if not across.is_empty():
+				beside = across[-1] if i > 0 and i == column.size() - 1 else across[0]
+			_link(column[i],
+				column[i - 1] if i > 0 else column[i],
+				column[i + 1] if i < column.size() - 1 else (row[0] if column == left else row[-1]),
+				beside if column == right else column[i],
+				beside if column == left else column[i])
+	for i in row.size():
+		var above: Array = left if i == 0 else right
+		_link(row[i], above[-1] if not above.is_empty() else row[i], row[i],
+			row[maxi(i - 1, 0)], row[mini(i + 1, row.size() - 1)])
+
+
+func _link(id: String, up: String, down: String, to_left: String, to_right: String) -> void:
+	var art := _art_of(id)
+	art.focus_neighbor_top = art.get_path_to(_art_of(up))
+	art.focus_neighbor_bottom = art.get_path_to(_art_of(down))
+	art.focus_neighbor_left = art.get_path_to(_art_of(to_left))
+	art.focus_neighbor_right = art.get_path_to(_art_of(to_right))
 
 
 func _on_mode_hover(container: Control, hovered: bool) -> void:
@@ -427,31 +428,30 @@ func _on_mode_hover(container: Control, hovered: bool) -> void:
 		container.scale = Vector2(1.0, 1.0)
 
 
-func _on_mode_clicked(event: InputEvent, node_path: String) -> void:
+func _on_tile_input(event: InputEvent, id: String) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if _quitting or quit_dialog != null:
+			return
 		SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
-		if node_path == "close/map_mode_background":
-			if is_overlay:
-				_close_overlay()
-			else:
-				_return_to_world_map()
-			return
-		if is_overlay and GameState.open_sub_menu(SCENE_MAP[node_path]):
-			return
-		SceneCache.change_scene(SCENE_MAP[node_path])
+		_open_tile(TILES[id]["opens"])
 
 
-func _on_exit_clicked(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
+func _open_tile(opens: String) -> void:
+	if opens.begins_with("page:"):
+		show_page(opens.trim_prefix("page:"))
+	elif opens == "phone":
+		MapManager.open_phone_from_menu(close_overlay_callback)
+	elif opens == "quit":
 		_show_quit_dialog()
+	elif opens == "close":
+		if is_overlay:
+			_close_overlay()
+		else:
+			_return_to_world_map()
+	elif not (is_overlay and GameState.open_sub_menu(opens)):
+		SceneCache.change_scene(opens)
 
 
-#
-# The main menu itself is still out of scope for the UI overhaul (A2), and the dialog
-# was deliberately left on the Kenney theme so it would not be half-converted — but
-# it is the one piece of that screen the player interacts with after the rest of the
-# game changed, so it stood out as the odd one.
 func _show_quit_dialog() -> void:
 	if quit_dialog != null and is_instance_valid(quit_dialog):
 		return

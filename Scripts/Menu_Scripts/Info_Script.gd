@@ -50,10 +50,6 @@ const ROW_PAD_X     := 16.0
 const ROW_FONT      := 18
 const SECTION_MARGIN_TOP := 8
 const SECTION_MARGIN_BOTTOM := 2
-const BAG_SCENE      := "res://Scenes/Main_Menu_Scenes/Bag_Scene.tscn"
-const MEDALS_BTN_W   := 240.0
-const GUIDE_BTN_W    := 300.0
-const BAG_BTN_W      := 220.0
 
 ## The card's top left on screen, set in _ready (the card is centred).
 var _card_origin := Vector2.ZERO
@@ -80,8 +76,6 @@ var _sparkle : CPUParticles2D = null
 @onready var dob_cash_lbl  : Label       = $"dobandcash"
 @onready var save_btn      : Button      = $"info_save_button"
 @onready var cancel_btn    : Button      = $"info_cancel_button"
-@onready var medals_btn    : Button      = $"medals_button"
-@onready var guide_btn     : Button      = $"field_guide_button"
 @onready var player_sprite : TextureRect = $"PlayerSprite"
 @onready var stats_control : Control     = $"statistics"
 
@@ -117,29 +111,6 @@ func _ready() -> void:
 ## The bars, the header/footer buttons, and the card with everything on its left half.
 func _build_chrome() -> void:
 	var bars := UIKit.convert_legacy_screen(self, "Trainer card")
-
-	# Medals chart (Medals_Script.gd); wired to _on_medals_pressed below.
-	medals_btn.text = "View medals"
-	UIKit.adopt_button(medals_btn, bars["header"].right, "neutral", false)
-	medals_btn.custom_minimum_size.x = MEDALS_BTN_W
-	medals_btn.pressed.connect(_on_medals_pressed)
-
-	# The Bag (key items: rods, permits).
-	var bag_btn := Button.new()
-	bag_btn.name = "bag_button"
-	bag_btn.text = "View bag"
-	UIKit.adopt_button(bag_btn, bars["header"].right, "neutral", false)
-	bag_btn.custom_minimum_size.x = BAG_BTN_W
-	bag_btn.pressed.connect(_on_bag_pressed)
-	# Shortcuts: B / pad RB = View Bag, G / pad Back = Field Guide, M / pad R3 = Medals.
-	UIKit.set_shortcut(bag_btn, UIInput.MENU_PAD_VIEW, [KEY_B])
-	UIKit.set_shortcut(guide_btn, UIInput.MENU_PAD_ALT, [KEY_G])
-	UIKit.set_shortcut(medals_btn, UIInput.MENU_PAD_LOAD, [KEY_M])
-
-	guide_btn.text = "View field guide"
-	UIKit.adopt_button(guide_btn, bars["header"].right, "neutral", false)
-	guide_btn.custom_minimum_size.x = GUIDE_BTN_W
-	guide_btn.pressed.connect(_on_field_guide_pressed)
 
 	cancel_btn.text = "Close"
 	save_btn.text = "Save"
@@ -343,30 +314,6 @@ func _on_save_pressed() -> void:
 		# _ready() and never touched again, so the player had to leave and re-enter the trainer
 		# card to see any of it.
 		_populate_stats()
-
-
-func _on_field_guide_pressed() -> void:
-	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
-	var path := "res://Scenes/Main_Menu_Scenes/Field_Guide_Scene.tscn"
-	if GameState.open_sub_menu(path):
-		return
-	SceneCache.change_scene(path)
-
-
-func _on_medals_pressed() -> void:
-	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
-	var path := "res://Scenes/Main_Menu_Scenes/Medals_Scene.tscn"
-	if GameState.open_sub_menu(path):
-		return
-	SceneCache.change_scene(path)
-
-
-func _on_bag_pressed() -> void:
-	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select)
-	# Same shape as the Field Guide: an overlay over the map, else a scene change.
-	if GameState.open_sub_menu(BAG_SCENE):
-		return
-	SceneCache.change_scene(BAG_SCENE)
 
 
 func _on_cancel_pressed() -> void:

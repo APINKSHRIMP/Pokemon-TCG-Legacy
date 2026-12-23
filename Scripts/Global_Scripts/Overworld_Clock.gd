@@ -240,7 +240,7 @@ func _should_show() -> bool:
 
 ## Both the pause menu and the phone map pause the overworld; only the menu counts.
 func _menu_open() -> bool:
-	return MapManager.overworld_paused and not WorldMap.is_open()
+	return MapManager.overworld_paused and not WorldMap.is_open() and not Phone.is_open()
 
 
 func _hidden_y() -> float:

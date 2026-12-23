@@ -1,0 +1,790 @@
+{
+	"_readme": [
+		"What people say when the player rings THEM from the phone's Calls app (Phone_Contacts.gd). Story calls that ring the player are in Phone_Calls.json.",
+		"One entry per person, in the order the Calls app lists them. `requires` (same shorthand as the character files) hides the number until it is true.",
+		"  look     the call's speaker, character, clothes, pill_sprite, colour. `looks` are alternatives: first whose requires / at (maps they are on) fits.",
+		"  away     rules (days, times, requires): nobody picks up. Bedtime, being in the same place, and being mid-match are handled in code.",
+		"  story    the answer while a story call is still waiting on the player: registration, cafe, forest, or `rules` with their own requires.",
+		"  hello / bye   one of each wraps every chat.",
+		"  them_at  by the map THEY are on (or `home`). you_at: by the map the PLAYER is on.",
+		"  slot     by Morning / Afternoon / Evening / Night.   day: by '5', '3-6' or '4 E' (day then times).",
+		"  news     rules with `says`.   any: always possible.",
+		"A line is a string, or a list of strings for several message boxes. [NAME], [TIME] and expression tags such as [SAD] work as in Phone_Calls.json."
+	],
+	"Ellie": {
+		"look": {
+			"speaker": "Ellie",
+			"character": "Ellie",
+			"clothes": "Hoodie",
+			"pill_sprite": "1Ellie_Hoodie",
+			"colour": "lilac",
+			"background": "BlurryTreeBackground"
+		},
+		"looks": [
+			{
+				"days": "3,5-7,10,13-15",
+				"character": "Ellie",
+				"clothes": "Dress",
+				"pill_sprite": "1Ellie_Dress",
+				"colour": "light_pink"
+			}
+		],
+		"away": [
+			{
+				"days": "1"
+			}
+		],
+		"story": {
+			"registration": [
+				"We're still in the queue at the Town Hall! Alexander's being a right misery about it.",
+				"Get here quick and you can jump in with us!"
+			],
+			"cafe": [
+				"We're at the café! Your drink's going cold, [NAME]!",
+				"Come and sit down with us before Alexander eats your breakfast."
+			],
+			"forest": [
+				"We're by the forest entrance! It's finally open again, come and look!",
+				"There's loads of people here wanting a match. Hurry up!"
+			]
+		},
+		"hello": [
+			"Hey [NAME]!",
+			"Hiya! You alright?",
+			"Oh hey you!",
+			"[NAME]! Perfect timing!",
+			"Hello hello!",
+			"Heyyy! What's up?",
+			"Ooh, a phone call! Very fancy."
+		],
+		"bye": [
+			"Anyway, I'll let you go. Byee!",
+			"Speak soon!",
+			"Right, I'd best get on. See you later!",
+			"Go on, go and have fun. Byeee!",
+			"Love ya, bye!",
+			"See you around!",
+			"Text me later!"
+		],
+		"them_at": {
+			"home": [
+				"I'm just at home sorting my cards into piles. I've got a cute pile, a very cute pile and an everything else pile.",
+				"I'm in my comfies already. Don't judge me.",
+				"I'm having a tidy up. Olly keeps leaving fishing hooks in his pockets and I keep finding them.",
+				"I'm at home practising my shuffling. I've picked the same forty cards up off the floor three times now.",
+				"I'm baking! Well, I was. Now I'm opening all the windows.",
+				"I'm just watching TV with a cuppa. There's an advert on for the Town Hall again."
+			],
+			"Celeste_Harbour": [
+				"I'm out in the harbour! Come and find me if you want a match.",
+				"I'm just out for some fresh air by the water. It's so nice round here.",
+				"I'm people watching. That sailor's been carrying the same box about for an hour."
+			],
+			"Verdant_Forest": [
+				"I'm in the forest! An Oddish just walked right past me like I wasn't even here!",
+				"I'm up in the forest. It smells amazing after all that rain.",
+				"I'm in Verdant Forest looking for Eevee. No luck yet, but I'm not giving up."
+			],
+			"Card_Mart": [
+				"I'm in the Card Mart. I only came in to look. I've bought three packs.",
+				"I'm at the Card Mart! The man behind the counter knows my name now. Is that bad?"
+			],
+			"Cafe": [
+				"I'm in the café having a cake. A second cake. It's been that kind of day.",
+				"I'm at Café Mieux! Come and have a drink with me."
+			],
+			"Gym_Plaza": [
+				"I'm at the Gym Plaza! It's massive, isn't it?",
+				"I'm up at the plaza having a look round all the stalls. My purse is crying."
+			],
+			"Gym_Challenge_Reception": [
+				"I'm in the reception. It's so posh in here I feel like I should whisper."
+			],
+			"Ellie_House_Downstairs": [
+				"I'm at home with Olly. He's telling me about tanks again. Save me.",
+				"We're just having a night in. Olly's cooking, so the whole house smells of fish."
+			],
+			"Alexander_House_Downstairs": [
+				"I'm round at Alexander's making sure he eats something that isn't crisps."
+			]
+		},
+		"you_at": {
+			"Verdant_Forest": [
+				"Are you up in the forest? Watch where you step, I trod on a Weedle last time!",
+				"How's the forest? Say hi to all the little Caterpies for me!",
+				"Ooh, you're in the forest! If you see an Eevee you ring me straight away. I mean it.",
+				"Is it cold up there? Make sure you've got a coat on."
+			],
+			"Celeste_Harbour": [
+				"You're out in the harbour, aren't you? I can hear the seagulls!",
+				"Is the sea nice today? I might come down for a paddle later.",
+				"If you're near the market get yourself something nice. You've earned it."
+			],
+			"Player_House_Downstairs": [
+				"You're ringing me from your own living room? We really are neighbours from hell.",
+				"Are you still at home? Come on, get your shoes on!",
+				"You're at home, aren't you? You could've just knocked, I'm next door!"
+			],
+			"Player_House_Upstairs": [
+				"Are you still in bed?! Get up you lazy thing!",
+				"I bet you're ringing me from bed. I do that too."
+			],
+			"Card_Mart": [
+				"Are you in the Card Mart without me?! Traitor. Pull something good!",
+				"Don't let them talk you into the expensive packs. Or do. I would."
+			],
+			"Cafe": [
+				"Are you at the café? Get a slice of the strawberry one. Trust me.",
+				"Try the juice! Sometimes you win a coin with it, I've been trying for ages."
+			],
+			"Fish_Shop": [
+				"You're at FISH? Is Olly behaving himself?",
+				"Tell Olly we need milk! Not fish. Milk."
+			],
+			"TownHall": [
+				"Shh, you're in the Town Hall! That lady on reception will tell you off.",
+				"Are the Elders in? They're so lovely until they start playing."
+			],
+			"TownHall_Upstairs": [
+				"Are you upstairs at the Town Hall? Is it all right up there? I've never been brave enough to look."
+			],
+			"Gym_Plaza": [
+				"You're at the plaza! Ooh, get me a badge or something. I'll pay you back. Probably.",
+				"Is it busy up there? I love how excited everyone gets."
+			],
+			"Gym_Challenge_Reception": [
+				"Are you in the reception? Don't be nervous, you'll be brilliant."
+			],
+			"Gym_Challenge_Hall": [
+				"You're ringing me from IN there?! Put your phone away and win something!"
+			],
+			"Hotel": [
+				"You're in the hotel? Is it as fancy as it looks? Pinch me a little soap."
+			],
+			"TrainStation": [
+				"Are you at the station? I love trains. I'd go anywhere, me."
+			],
+			"Rocket_Mart": [
+				"You're WHERE? That place gives me the creeps. Don't buy anything that's ticking."
+			],
+			"Windmill": [
+				"You're in the windmill?! I thought it was locked! Is it haunted? It looks haunted."
+			],
+			"DeepOceanFishing": [
+				"Are you out at sea? The line's awful! Don't fall in!"
+			],
+			"Ellie_House_Downstairs": [
+				"Wait, are you in MY house? Put the kettle on then!"
+			],
+			"Alexander_House_Downstairs": [
+				"You're round at Alexander's? Open a window for him, will you?"
+			]
+		},
+		"slot": {
+			"Morning": [
+				"I've only just had my breakfast. I'm not a person until I've had toast.",
+				"Good morning! I had a dream I pulled nothing but Eevees. Best dream ever.",
+				"I've been up for hours! I went for a run. Well, a walk. Well, I stood outside.",
+				"Morning! The light's lovely on the water today, have you seen it?"
+			],
+			"Afternoon": [
+				"I was about to have a nap, but go on, I'll allow it.",
+				"It's a gorgeous afternoon. It'd be a shame to waste it indoors, wouldn't it?",
+				"I've had two matches already today. We won't talk about the results.",
+				"I'm thinking about dinner and it's nowhere near dinner time. Tell me I'm not the only one."
+			],
+			"Evening": [
+				"I love this time of day. Everything goes all orange.",
+				"Olly's about to go fishing again. I've told him, one day he'll turn into a Magikarp.",
+				"I was just about to start cooking. Don't ask what, I haven't decided yet.",
+				"Everyone's heading home about now. It gets so peaceful."
+			],
+			"Night": [
+				"It's late you know! Everything okay?",
+				"I'm just about to get into my pyjamas, but I've always got time for you.",
+				"Can you see the stars from where you are? They're really bright tonight.",
+				"Don't stay out too late, okay? I worry about you two. You and Alexander, I mean."
+			]
+		},
+		"day": {
+			"2": [
+				"That was fun this morning, wasn't it? I've had cards on the brain all day!",
+				"I can't believe we've only just got into this game. Where's it been all my life?"
+			],
+			"3-4": [
+				"The SS Anne is HUGE! I went and stood next to it and felt like an ant.",
+				"There's tourists everywhere! One of them asked me for directions and I sent him to the wrong end of town. Oops."
+			],
+			"4": [
+				"Olly made me his Pikacurry. I'll be honest with you, it was incredible.",
+				"I met one of the Kanto Gym Leaders by the water! She was so nice, I forgot how to talk."
+			],
+			"5-7": [
+				"I'm so happy the forest is open again. I missed it more than I thought I would.",
+				"Have you seen all the tree stumps where the storm hit? It's sad, but there's little flowers growing already."
+			],
+			"6-8": [
+				"Everyone's talking about the Elders. One of them winked at me. I think she knows something.",
+				"I've been trying to work out a deck with only Eevees in it. Alexander says it's not a strategy. I say it's a lifestyle."
+			],
+			"9-12": [
+				"The plaza's open! I've been twice today already.",
+				"Have you seen how many people have come for the Gym Hero Challenge? I'm nervous and I've not even started!",
+				"I keep changing one card in my deck and then changing it back. Is that normal?"
+			],
+			"13-20": [
+				"I saw Misty in the hall and she waved at me! I'm never washing this hand. The one I waved back with.",
+				"My heart was going so fast when I sat down in that hall. I don't know how you do it."
+			]
+		},
+		"news": [
+			{
+				"requires": {
+					"type": "has_item",
+					"target": "Map"
+				},
+				"says": [
+					"It still feels mad that we're all actually registered. Proper card players, us!"
+				]
+			},
+			{
+				"requires": "flag: fish_new_staff",
+				"says": [
+					"Have you met Coral and Finn yet? Coral's so funny. Finn told me eleven facts about eels.",
+					"Olly's been in such a good mood since he got some help in the shop."
+				]
+			},
+			{
+				"requires": "beaten: Ellie 5",
+				"says": [
+					"I still think about that match we had in the forest. I WILL get you back for it."
+				]
+			},
+			{
+				"requires": "beaten: Card Elder Hamish",
+				"says": [
+					"You beat one of the Elders?! Everyone's talking about it! I told them all I know you."
+				]
+			},
+			{
+				"requires": "beaten: Card Elder Waverly",
+				"says": [
+					"Beating Waverly is a big deal, you know. She's been playing longer than we've been alive!"
+				]
+			},
+			{
+				"requires": "beaten: Gym Challenge Giovanni",
+				"says": [
+					"I still can't believe you WON! I tell everybody. I told the postman.",
+					"You're famous now. Someone asked if I knew you and I said yes and they asked for MY autograph!"
+				]
+			}
+		],
+		"any": [
+			"Do you think Eevee knows how cute it is? I think it knows.",
+			"Olly asked me if I wanted a romantic evening. He'd packed two fishing rods.",
+			"I've decided my favourite card changes every day. Today it's Vaporeon. Don't tell Jolteon.",
+			"Alexander tried to explain energy ratios to me with a spreadsheet. I pretended the call dropped.",
+			"I found a card down the back of the sofa! It was only an energy, but still!",
+			"I've named every Pokémon in my deck. It makes it so much worse when they get knocked out.",
+			"If you ever want to swap cards, I've got about nine Rattatas going spare.",
+			"I put a sleeve on every single one of my cards. My fingers hurt but they look gorgeous.",
+			"I'm trying to teach myself to do that fancy shuffle. The cards are winning.",
+			"You know what I love about this place? Everyone says good morning.",
+			"I had chips on the seafront and a Wingull stole one right out of my hand. I respected it.",
+			"Do you ever just look at the pictures on the cards for ages? They're so pretty.",
+			"Alexander says he isn't competitive. He timed how long he took to eat his tea.",
+			"I keep thinking we should all go on holiday together one day. Wouldn't that be nice?",
+			"I tried fishing with Olly. I caught a boot. He said it was a good boot.",
+			"I went to buy bread and came home with a booster pack. We're having toast without toast."
+		]
+	},
+	"Olly": {
+		"look": {
+			"speaker": "Olly",
+			"character": "Olly",
+			"clothes": "White",
+			"pill_sprite": "1Olly_White",
+			"colour": "aqua",
+			"background": "BlurryTreeBackground"
+		},
+		"looks": [
+			{
+				"at": [
+					"Fish_Shop",
+					"Fish_Shop_Downstairs"
+				],
+				"clothes": "Black",
+				"pill_sprite": "1Olly_Jeans_Bag",
+				"colour": "aqua",
+				"background": ""
+			},
+			{
+				"days": "3-12",
+				"clothes": "Black",
+				"pill_sprite": "1Olly_Jeans_Bag",
+				"colour": "aqua"
+			}
+		],
+		"away": [],
+		"story": {
+			"registration": [
+				"Have you been to the Town Hall yet? The other two are in the queue!",
+				"Go on, get yourself registered before it closes!"
+			],
+			"cafe": [
+				"We're all sat at the café waiting for you mate! Get yourself over here!"
+			],
+			"forest": [
+				"Ellie and Alexander have gone up to the forest. It's open again! They'll be wondering where you are."
+			]
+		},
+		"hello": [
+			"Alright [NAME]!",
+			"Hey mate!",
+			"[NAME]! How's it going?",
+			"Ahoy! Sorry. Shop habit.",
+			"Hey hey!",
+			"Olly speaking! Oh, it's you!",
+			"Hey! Hang on, let me put this rod down."
+		],
+		"bye": [
+			"Right, back to it. See ya!",
+			"Catch you later! Ha. Catch.",
+			"Alright mate, take it easy!",
+			"Tight lines!",
+			"Cheers for ringing! Bye!",
+			"See you soon, yeah?",
+			"Right, something's biting. Got to go!"
+		],
+		"them_at": {
+			"home": [
+				"I'm at home cleaning my reels. It's more relaxing than it sounds.",
+				"I'm on the sofa with my feet up. Ellie says I've got ten minutes.",
+				"I'm having a go at a new recipe. It's fish. It's always fish."
+			],
+			"Fish_Shop": [
+				"You know I'm at work! Swing by if you want to chat!",
+				"I'm at the shop. A Goldeen just splashed me right in the face. Living the dream.",
+				"I'm feeding the tanks. They all come to the glass when they see me. I'm basically their mum.",
+				"I'm at work mate, got a queue! Well, one person. He's looking at the shells.",
+				"It's dead in here today. Come and buy something. Or sell me something. Or just come and stand here."
+			],
+			"Celeste_Harbour": [
+				"I'm down by the water. Where else would I be?",
+				"I'm fishing off the front. It's all Tentacool today, they're having a party down there.",
+				"I'm by the sea. I can hear it calling me. That, or it's a Wingull."
+			],
+			"Verdant_Forest": [
+				"I'm up at the forest lake. Completely different fish up here, it's brilliant!"
+			],
+			"Gym_Plaza": [
+				"I'm up at the plaza. Lovely place. No water though. Bit of an oversight."
+			],
+			"Ellie_House_Downstairs": [
+				"I'm at home with Ellie. I'm allowed one fishing story a night, and I've used it.",
+				"I'm just cooking for me and Ellie. My Pikacurry's famous, you know."
+			]
+		},
+		"you_at": {
+			"Verdant_Forest": [
+				"You up at the forest? Try the lake. You get things in there you'll never see in the harbour!",
+				"Watch your line on the lily pads up there. I've lost three hooks to that lake."
+			],
+			"Celeste_Harbour": [
+				"If you're by the sea get a line in! You never know what's swimming past.",
+				"I can hear the waves! I'm jealous. I'm only two streets away and I'm jealous.",
+				"The fishing changes with the time of day, you know. Try it at night."
+			],
+			"Player_House_Downstairs": [
+				"You still at home? The fish won't catch themselves!",
+				"Cosy night in, is it? Can't blame you."
+			],
+			"Player_House_Upstairs": [
+				"Are you ringing me from bed? Respect."
+			],
+			"Card_Mart": [
+				"Are you in the Card Mart? Keep an eye out for any Water types for me, yeah?",
+				"I've just had to stop myself going in there. I came out with six packs last time."
+			],
+			"Cafe": [
+				"Ooh, are you at the café? They do a tuna thing. Obviously I'm biased."
+			],
+			"Fish_Shop": [
+				"You're in my shop! Don't tap the glass, it upsets the Magikarp.",
+				"If the tanks look a bit murky, that's atmosphere."
+			],
+			"Fish_Shop_Downstairs": [
+				"Are you downstairs with the tanks? I sit down there on my break. It's like being underwater, but dry."
+			],
+			"TownHall": [
+				"You're at the Town Hall? They've still not replied to my letter about a bigger pier."
+			],
+			"Gym_Plaza": [
+				"How's the plaza? Get yourself a hot dog. Get me a hot dog."
+			],
+			"Gym_Challenge_Reception": [
+				"You in the reception? Deep breath mate. It's only cards."
+			],
+			"Gym_Challenge_Hall": [
+				"You're in the hall?! Get off the phone and get stuck in!"
+			],
+			"Rocket_Mart": [
+				"That shop's a funny one. The bloke in there tried to sell me my own fishing rod."
+			],
+			"Windmill": [
+				"How did you get into the windmill?! Actually, don't tell me. I can't lie to Ellie."
+			],
+			"Hotel": [
+				"Is that the hotel? They've got an ornamental pond. I've been asked to stop looking at it."
+			],
+			"TrainStation": [
+				"Are you off somewhere? Bring me back a fish. Any fish."
+			],
+			"DeepOceanFishing": [
+				"You're out on the boat! What's biting? Tell me everything!",
+				"You're out in the deep water! I'm so jealous. If it's bigger than the boat, let it go."
+			],
+			"Ellie_House_Downstairs": [
+				"Are you in our house? There's leftovers in the fridge. Guess what kind."
+			]
+		},
+		"slot": {
+			"Morning": [
+				"Best time of day for fishing, this. Nice and calm.",
+				"I was up at five. The fish don't lie in, so neither do I.",
+				"I've had fish for breakfast. Kippers! It's allowed."
+			],
+			"Afternoon": [
+				"I've been stood up all day. My knees sound like a Kingler.",
+				"It's warm today, isn't it? The fish all go deep when it's like this."
+			],
+			"Evening": [
+				"I'm off fishing in a bit. You should come down!",
+				"The big ones come up in the evening. Don't tell anyone I told you that.",
+				"I love the evenings. The light goes and it's just you and the water."
+			],
+			"Night": [
+				"You'd be amazed what comes out at night. In the sea, I mean.",
+				"It's getting late mate. One more cast though, eh?",
+				"I keep saying one last cast. I said that an hour ago."
+			]
+		},
+		"day": {
+			"1": [
+				"The storm brought all sorts in. I've had to order more tanks!",
+				"How's your first day with the cards going? Told you you'd get hooked. Hooked! Ha!",
+				"Ellie and Alexander are out of town today, so it's just us two holding the fort."
+			],
+			"2": [
+				"Good laugh this morning, wasn't it? Alexander's face when he sat down!"
+			],
+			"3-4": [
+				"The SS Anne's scared all the fish away from the pier. Beautiful ship. Terrible for business.",
+				"A bloke off the SS Anne asked if I do fish and chips. In a LIVE fish shop. I had to sit down."
+			],
+			"5-7": [
+				"Now the forest's open I can finally get to that lake again!",
+				"The Sharpedo have mostly cleared off now, by the way. You can put your toes back in."
+			],
+			"6-8": [
+				"I've been thinking about getting some help in the shop. I never get to actually fish any more.",
+				"Did you hear about the Elders' challenge? I'd have a go, but I'd fall asleep before they'd finished shuffling."
+			],
+			"9-12": [
+				"My deck's basically an aquarium at this point. I'm quite proud of it.",
+				"Have you been practising? Everybody's practising. I've been fishing."
+			],
+			"13-20": [
+				"Lt. Surge zapped my whole team and then shook my hand. The handshake hurt more.",
+				"I don't mind if I lose, honest. I just want to meet Misty and talk about water."
+			]
+		},
+		"news": [
+			{
+				"requires": "flag: fish_new_staff",
+				"says": [
+					"Coral's a natural. She sold a bloke a tank, a filter and a Goldeen, and he'd only come in to ask the time.",
+					"Finn knows more about fish than I do. Don't tell him I said that.",
+					"Having two new pairs of hands is brilliant. I've been out on the water every day this week."
+				]
+			},
+			{
+				"requires": "beaten: Olly 4",
+				"says": [
+					"I've added more Energy since you beat me. And taken some out. And put it back."
+				]
+			},
+			{
+				"requires": "beaten: Card Elder Rayne",
+				"says": [
+					"I heard you beat an Elder! I told the fish. They were made up for you."
+				]
+			},
+			{
+				"requires": "beaten: Gym Challenge Giovanni",
+				"says": [
+					"The champion's ringing ME? Hang on, let me stand up straight.",
+					"I've put a sign up in the shop. \"The champion buys their bait here.\" Hope that's all right."
+				]
+			}
+		],
+		"any": [
+			"Did you know a Magikarp can jump seven metres? Straight past my head, usually.",
+			"I got a tangle in my line this morning that had another tangle inside it.",
+			"I've been trying to come up with a name for the boat. Ellie's vetoed \"Reel Deal\".",
+			"If you catch anything you don't recognise, bring it to me. I love that.",
+			"I'd love to fish somewhere tropical one day. Warm water. Palm trees. The dream.",
+			"People say fishing's just waiting. That's the best bit!",
+			"I dropped my sandwich in the sea earlier. Something caught it. It never even said thank you.",
+			"I've been running Squirtle in my deck again. He's little, but he's got heart.",
+			"I had a match with a bloke who only used Grass types. I've never felt so personally attacked.",
+			"Alexander says cards are all about probability. I say they're about vibes.",
+			"Ellie says I smell of fish. I said that's the smell of success.",
+			"A Psyduck's been following me round all week. I think he's lost. I think we're both lost.",
+			"I'll tell you what's underrated. A good bucket.",
+			"You ever look at the sea and just think... that's a lot of water?",
+			"Remind me to buy Ellie something nice that isn't a fish.",
+			"I've started talking to the Shellder in tank four. Good listener."
+		]
+	},
+	"Alexander": {
+		"look": {
+			"speaker": "Alexander",
+			"character": "Alexander",
+			"clothes": "Black",
+			"pill_sprite": "1Alexander",
+			"colour": "yellow",
+			"background": "BlurryTreeBackground"
+		},
+		"looks": [
+			{
+				"at": [
+					"Fish_Shop",
+					"Fish_Shop_Downstairs"
+				],
+				"background": ""
+			}
+		],
+		"away": [
+			{
+				"days": "1"
+			},
+			{
+				"days": "4-14",
+				"times": "M",
+				"requires": "not beaten: Gym Challenge Giovanni"
+			}
+		],
+		"story": {
+			"registration": [
+				"I'm in the queue. I've been in the queue for a while. My sister won't stop talking.",
+				"Get to the Town Hall. Please."
+			],
+			"cafe": [
+				"We're at the café. You're late. My sister wants another match and I need a human shield.",
+				"Hurry up."
+			],
+			"forest": [
+				"We're at the forest. There's bugs. Come and take over from me."
+			]
+		},
+		"hello": [
+			"What.",
+			"Hey.",
+			"Oh. It's you. Hi.",
+			"Alexander.",
+			"You know you can text, right?",
+			"Yeah?",
+			"Make it quick, I'm winning. Hi."
+		],
+		"bye": [
+			"Right. Bye.",
+			"Okay, going now.",
+			"Good talk.",
+			"Later.",
+			"I'm hanging up now.",
+			"Don't lose. Unless it's to me.",
+			"Bye. Don't ring back. I'm joking. Mostly."
+		],
+		"them_at": {
+			"home": [
+				"I'm at home. I'm building a deck. It's going to be unbeatable. The last one was just a prototype.",
+				"I'm at home, on the computer. Where else would I be?",
+				"I'm rebuilding my PC. I've got four screws left over. That's fine. That's probably fine.",
+				"I'm at home and the curtains are closed. It's perfect."
+			],
+			"Fish_Shop": [
+				"I'm at work. A man just asked me if the fish are fresh. They're ALIVE.",
+				"I'm at the shop. It's just me and forty Magikarp. The conversation's better than you'd think.",
+				"I'm working. I'm getting paid to sit next to a tank and build decks, so I can't complain. I will though.",
+				"I'm on shift. Everything smells. I smell. Send help."
+			],
+			"Celeste_Harbour": [
+				"I'm outside. On purpose. I know.",
+				"I'm in the harbour. It's too bright. Who left the sun on?"
+			],
+			"Verdant_Forest": [
+				"I'm in the forest. Something with too many legs keeps looking at me.",
+				"I'm in the woods. I've got one bar of signal and I'm spending it on you."
+			],
+			"Gym_Plaza": [
+				"I'm at the plaza, scouting the competition. There isn't any."
+			],
+			"Alexander_House_Downstairs": [
+				"I'm at home. No, you can't come round. Yes, you can come round. Bring crisps."
+			]
+		},
+		"you_at": {
+			"Verdant_Forest": [
+				"You're in the forest? Enjoy the bugs.",
+				"If you find a Porygon in that forest, something's gone very wrong. Ring me anyway."
+			],
+			"Celeste_Harbour": [
+				"You sound like you're outside. Why?",
+				"If you're near the market, get me an energy drink. I'll pay you back. I won't."
+			],
+			"Player_House_Downstairs": [
+				"You're at home, aren't you? Smart. It's the best place.",
+				"You're ringing me from your own house? You could've been playing cards."
+			],
+			"Player_House_Upstairs": [
+				"You're in bed. I can tell. I'm in bed too."
+			],
+			"Card_Mart": [
+				"You're at the Card Mart? Weigh the packs. Kidding. They stopped me doing that.",
+				"If you're buying packs, the good one's always the one behind the one you picked."
+			],
+			"Cafe": [
+				"Is my sister at the café? If she is, I was never here."
+			],
+			"Fish_Shop": [
+				"You're in the fish shop? Voluntarily? Nobody's paying you?"
+			],
+			"TownHall": [
+				"You're in the Town Hall? Their computer's from before I was born. I offered to fix it. They gave me a leaflet."
+			],
+			"TownHall_Upstairs": [
+				"You're upstairs at the Town Hall? That man's got every theme deck ever printed. I respect it."
+			],
+			"Gym_Plaza": [
+				"You're at the plaza? Watch what decks they're playing and tell me. That's not cheating. It's research."
+			],
+			"Gym_Challenge_Reception": [
+				"You're in the reception? Check your deck twice. They lock it. I read the rules. Nobody else did."
+			],
+			"Gym_Challenge_Hall": [
+				"You're in the hall and you're ringing ME? Is this a tactic?"
+			],
+			"Rocket_Mart": [
+				"Nothing in there has a receipt. Think about that."
+			],
+			"Windmill": [
+				"You're in the windmill? The readings coming off that place are weird. I've got an app for it."
+			],
+			"Hotel": [
+				"The hotel's wifi password is on the back of the desk. You didn't hear it from me."
+			],
+			"TrainStation": [
+				"Are you leaving? Fine. Who's going to lose to me now?"
+			],
+			"DeepOceanFishing": [
+				"How have you got signal in the middle of the ocean? Who's your provider?"
+			],
+			"Alexander_House_Downstairs": [
+				"Are you in my house? Don't touch the computer. Or the cables. Or anything."
+			]
+		},
+		"slot": {
+			"Morning": [
+				"Do you know what time it is? It's morning. That's what time it is.",
+				"I haven't been to bed yet, so technically it's still yesterday."
+			],
+			"Afternoon": [
+				"I've just got up. Don't tell my sister.",
+				"I've been testing hands all afternoon. I've drawn seven hundred. Four were good."
+			],
+			"Evening": [
+				"This is when I'm at my most powerful.",
+				"I'm having breakfast. Yes, now. Don't judge me."
+			],
+			"Night": [
+				"Finally. Everybody's gone to bed and it's quiet.",
+				"The night's the best time to build a deck. No sun. No sisters.",
+				"You're up late. Good. Join us."
+			]
+		},
+		"day": {
+			"2": [
+				"That was fine this morning. I had fun. Tell anyone and I'll deny it."
+			],
+			"3-4": [
+				"The ship's horn went off outside my window. I live here now. On the ceiling.",
+				"There's so many tourists. One took a photo of me. I looked terrible."
+			],
+			"5-7": [
+				"I've been outside two days in a row. It's getting out of hand.",
+				"The Elders keep looking at my deck and nodding. I don't know if it's a good nod."
+			],
+			"6-8": [
+				"I've worked it out. If I win every match from now on, I'll have won every match from now on.",
+				"I'm thinking about going professional. I'm serious. How hard can it be?"
+			],
+			"9-12": [
+				"I've done the maths. I win the Gym Hero Challenge ninety four percent of the time.",
+				"Everyone's nervous. I'm not nervous. I've only rebuilt my deck eleven times this week."
+			],
+			"13-20": [
+				"Sabrina knew what I was holding. I didn't even know what I was holding.",
+				"I've had a setback. A small one. We don't need to talk about it."
+			]
+		},
+		"news": [
+			{
+				"requires": "flag: fish_new_staff",
+				"says": [
+					"I'm a free man. No more fish. My hair smells of shampoo. It's incredible.",
+					"The new two are doing well without me. I'm happy for them. I'm slightly offended.",
+					"I don't work there any more, but I went back to visit the Magikarp. That's normal."
+				]
+			},
+			{
+				"requires": "beaten: Alexander 5",
+				"says": [
+					"I've watched our match back in my head forty times. I lost on turn three. You just didn't notice."
+				]
+			},
+			{
+				"requires": "beaten: Card Elder Hamish",
+				"says": [
+					"You beat an Elder. Fine. That's impressive. I said it. Moving on."
+				]
+			},
+			{
+				"requires": "beaten: Gym Challenge Giovanni",
+				"says": [
+					"I'm not going to say I taught you everything you know. But I could.",
+					"I've stopped telling people I'm going to be the best. I tell them I know the best. It's less work."
+				]
+			}
+		],
+		"any": [
+			"Porygon is the perfect Pokémon. It's made of code. It never asks how my day was.",
+			"I beat my sister four times in a row, so now she says it's a game of luck.",
+			"If you see a Voltorb, don't sit on it. I'm not explaining why I know that.",
+			"I've got a theory that shuffling doesn't do anything. I've got charts.",
+			"I've written a program that plays cards against itself. It keeps quitting.",
+			"People think I'm grumpy. I'm not grumpy. This is just my face.",
+			"You can't draw badly if you build well. I drew badly, though. Someone tampered with it.",
+			"I ate a whole pizza and called it testing.",
+			"My sister bought me a plant. I've put it near the computer. They're getting along.",
+			"I was going to go for a walk, then I looked at a picture of a walk.",
+			"The trick is to look like you've already won. Then you just need to win.",
+			"I've got every card in order of number. I tried it by colour once. It was chaos.",
+			"Do you ever think the CPU cheats? No reason.",
+			"I bet I could beat a Gym Leader. I bet I could beat two. Not at once. Maybe at once.",
+			"Olly gave me a fish for my birthday. A dead one. He'd cooked it. It was actually really good.",
+			"I set an alarm for the afternoon."
+		]
+	}
+}
