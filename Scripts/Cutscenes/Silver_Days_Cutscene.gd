@@ -135,7 +135,7 @@ const BILL_WRONG := [
 	["Alexander", "He's a genius, you know. He invented the entire Pokémon Storage System."],
 	["Alexander", "...That's the train to Celeste Harbour."],
 ]
-const BILL_SHOUT := ["Alexander", "BILL! WRONG TRAIN! [!] BILL!!!"]
+const BILL_SHOUT := ["Alexander", "BILL! WRONG TRAIN! BILL!!! [!]"]
 const BILL_BACK := [
 	["Bill", "There was a lovely lady in there. She gave me a mint."],
 	["Alexander", "It's the NEXT one. The one that says Goldenrod on the front. In lights."],

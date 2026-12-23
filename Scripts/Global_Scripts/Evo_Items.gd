@@ -72,6 +72,25 @@ static func evolves(id: String) -> Array:
 	return (_items[key].get("evolves", []) as Array).duplicate() if key != "" else []
 
 
+## "A stone that burns warm to the touch. Works on Vulpix, Growlithe and Eevee."
+static func about(id: String) -> String:
+	return ("%s %s" % [description(id), _works_on(id)]).strip_edges()
+
+
+static func _works_on(id: String) -> String:
+	var names: Array[String] = []
+	var needs_cord := false
+	for note: String in evolves(id):
+		if note.contains(" → "):
+			names.append(note.get_slice(" → ", 0))
+			needs_cord = needs_cord or note.contains("Linking Cord")
+	if names.is_empty():
+		return ""
+	var last: String = names.pop_back()
+	var text := "Works on %s." % (last if names.is_empty() else ", ".join(names) + " and " + last)
+	return text + " Needs a Linking Cord as well." if needs_cord else text
+
+
 static func art_path(id: String) -> String:
 	var key := normalise(id)
 	return ART_DIR + (key if key != "" else id) + ".png"

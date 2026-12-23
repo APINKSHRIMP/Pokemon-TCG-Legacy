@@ -328,7 +328,7 @@ func _show_purchase_display(coin_filename: String) -> void:
 
 	# Text label below coin
 	var label := Label.new()
-	label.text                = "You received the " + _format_coin_name(coin_filename)
+	label.text                = "You received the " + CosmeticName.coin(coin_filename)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.position            = Vector2((vp_size.x - 1600.0) / 2.0, coin_pos.y + GIFT_COIN_SIZE.y + 20.0)
 	label.size                = Vector2(1600.0, 80.0)
@@ -400,41 +400,3 @@ func _input(event: InputEvent) -> void:
 	# Was a raw KEY_ESCAPE test; routed through UIInput like every other dialog.
 	if UIInput.is_cancel(event):
 		_on_cancel_pressed()
-
-
-# ─── Coin name formatting ────────────────────────────────────────────────────
-# Reorders colour to front and appends "Coin", number goes last.
-
-func _format_coin_name(raw: String) -> String:
-	var base   := raw.trim_suffix(".webp")
-	var is_rare := false
-	for prefix in ["Zzzz ", "Zzz ", "Zz "]:
-		if base.begins_with(prefix):
-			base = base.trim_prefix(prefix)
-			is_rare = true
-			break
-	var words  := base.split(" ")
-	var colours := ["red", "blue", "gold", "silver", "green", "black", "purple",
-					"pink", "brown", "yellow", "orange", "white"]
-	var colour     := ""
-	var number     := ""
-	var name_parts : Array = []
-	var i := words.size() - 1
-	if i >= 0 and words[i].is_valid_int():
-		number = words[i]
-		i -= 1
-	if i >= 0 and words[i].to_lower() in colours:
-		colour = words[i]
-		i -= 1
-	for j in range(i + 1):
-		name_parts.append(words[j])
-	var pieces : Array = []
-	if is_rare:
-		pieces.append("Rare")
-	if colour != "":
-		pieces.append(colour)
-	pieces.append_array(name_parts)
-	pieces.append("Coin")
-	if number != "":
-		pieces.append(number)
-	return " ".join(pieces)

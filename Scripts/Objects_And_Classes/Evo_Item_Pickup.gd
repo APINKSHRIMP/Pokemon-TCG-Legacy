@@ -57,7 +57,8 @@ static func spawn_for_map(map_root: Node, map_data: String) -> Array:
 		var at = entry.get("at", [])
 		if food != "" and not (food in PokemonPrefs.food_names()):
 			food = ""
-		if id == "" or (item == "" and food == "") or not (at is Array) or at.size() < 2:
+		var spot: Variant = _spot(map_root, at)
+		if id == "" or (item == "" and food == "") or spot == null:
 			push_warning("EvoItemPickup: bad entry on %s: %s" % [map_data, entry])
 			continue
 		if GameState.has_flag(EvoItems.FOUND_FLAG_PREFIX + id):
@@ -71,12 +72,22 @@ static func spawn_for_map(map_root: Node, map_data: String) -> Array:
 		p.food_name = food
 		p.count = maxi(1, int(entry.get("count", 1)))
 		p.name = "EvoItem_" + id
-		p.position = Vector2(float(at[0]), float(at[1]))
+		p.position = spot
 		map_root.add_child(p)
 		if player != null:
 			map_root.move_child(p, player.get_index())
 		out.append(p)
 	return out
+
+
+## [x, y], or ["Marker_Name", dx, dy] beside one of the map's Marker2Ds; null when it is neither.
+static func _spot(map_root: Node, at) -> Variant:
+	if not (at is Array) or at.size() < 2:
+		return null
+	if not at[0] is String:
+		return Vector2(float(at[0]), float(at[1]))
+	var marker := map_root.get_node_or_null(str(at[0])) as Node2D
+	return null if marker == null or at.size() < 3 else marker.position + Vector2(float(at[1]), float(at[2]))
 
 
 ## A pickup that is not saved anywhere (the debug menu's "drop one here").

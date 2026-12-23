@@ -3,6 +3,7 @@
 	"Celeste_Harbour": {
 		"Sign_Forest": "↑ Verdant Forest and Gym Plaza\nIt's a long walk, so go before you leave.",
 		"Sign_Shop": "Celeste Harbour Card Mart\nPacks, singles and supplies. Please don't bend anything.",
+		"Sign_Mart_Door": "Today's special\nCards. It's always cards.",
 		"Sign_Beach_Left_Big": "Celeste Beach\nMind the tide times!",
 		"Sign_Beach_Right_Big": "← Lighthouse  |  Juice Bar →\n↓ Harbour Docks",
 		"Sign_Beach_Right_Small": "Please keep the beach clean.\nThe bin is right there.",
@@ -12,6 +13,8 @@
 		"Sign_Right_Dock_Left": "East Dock\nThe SS Anne stops here once a year. Please don't scratch it.",
 		"Sign_Right_Dock_Right": "Cargo loading area\nStaff only. It's just boxes anyway.",
 		"Sign_Bakushin_Dock": "Bakushin Sea Gallop\nThe fastest boat to Southern Island. No sailings after 8pm.",
+		"Sign_Fishing_Pier": "Fishing Trips\nTalk to the captain. No refunds for seasickness.",
+		"Sign_Old_Train": "The first train to reach Celeste Harbour\nIt was eleven hours late.",
 		"Sign_Stall_Geologist": "Rocks and Stones\nAll dug up by hand. Please don't lick the display.",
 		"Sign_Stall_Baker": "Bread, croissants, donuts and cookies\nFollow your nose!",
 		"Sign_Stall_Butcher": "Fresh Meat and Fish\nCut this morning. Also swimming this morning.",

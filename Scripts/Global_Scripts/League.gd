@@ -131,15 +131,17 @@ static func rematch_lp_for_rank(opponent_rank_value: int) -> int:
 # ── Rank-up rewards (claimed at the Town Hall) ───────────────────────────────────────────────
 
 ## The rewards for every rank the player has reached but not yet claimed (rank_claimed + 1 .. current rank) that has
-## one set in League_Config.json's rank_rewards: [{ "rank", "kind": coin|sleeve|costume, "id" }], lowest rank first.
+## one set in League_Config.json's rank_rewards: [{ "rank", "kind": coin|sleeve|costume|evo_item, "id" }], lowest
+## rank first. A rank holds one reward or a list of them.
 static func pending_rank_rewards() -> Array:
 	var out: Array = []
 	var rewards: Dictionary = config().get("rank_rewards", {})
 	var have: int = GameState.league_rank()
 	for r in range(GameState.league_rank_claimed() + 1, have + 1):
-		var entry = rewards.get(str(r), {})
-		if entry is Dictionary and String(entry.get("id", "")) != "":
-			out.append({"rank": r, "kind": String(entry.get("kind", "coin")), "id": String(entry["id"])})
+		var row = rewards.get(str(r), {})
+		for entry in (row if row is Array else [row]):
+			if String(entry.get("id", "")) != "":
+				out.append({"rank": r, "kind": String(entry.get("kind", "coin")), "id": String(entry["id"])})
 	return out
 
 

@@ -130,7 +130,7 @@ func _section_entries(id: String) -> Array:
 					out.append({"label": "%s x%d" % [EvoItems.label(str(item)), n],
 							"art_path": EvoItems.art_path(str(item)), "spin": true,
 							"evo_item": str(item),
-							"description": EvoItems.description(str(item))})
+							"description": EvoItems.about(str(item))})
 		"furniture":
 			# POKÉMON BEDS: spares, then the ones placed in your room.
 			var spare := GameState.get_spare_beds()

@@ -34,7 +34,8 @@ const OUTSIDE := [
 	["Ellie", "Well, I'm going straight to the card mart! Your mum and dad said the owner might help us out. Come and find me when you're ready, [NAME]!"],
 ]
 const MART_HELLO := [
-	["Ellie", "[NAME]! [!] You'll never guess what! Your mum and dad must know the owner REALLY well, he's so lovely!"],
+	["Ellie", "[NAME]! [!]"],
+	["Ellie", "You'll never guess what! Your mum and dad must know the owner REALLY well, he's so lovely!"],
 	["Ellie", "He's just given me a brand new deck. Completely free!!! And it's full of Pokémon I've never even seen before!"],
 	["Ellie", "Go and talk to him! You should get one too!"],
 ]

@@ -10,7 +10,7 @@ extends Node
 ##     --sprite=NAME                the player's sprite
 ##     --set=key:value,key:value    whole-number progress values
 ##     --advance                    presses Confirm all through --wait, and prints whether the player is free after it
-##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds (hold:shift alone never lets go), tp:x:y moves the player, talk:4 presses Confirm 4 times, adv:20 presses it all through 20 seconds, do:EXPRESSION runs and prints it (~ for a comma), menu:Options_Scene opens a menu scene, pad:a presses a controller button (PAD_BUTTONS)
+##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds (hold:shift alone never lets go), tp:x:y moves the player, go:Town_Hall_Receptionist stands them beside somebody, talk:4 presses Confirm 4 times, adv:20 presses it all through 20 seconds, do:EXPRESSION runs and prints it (~ for a comma), menu:Options_Scene opens a menu scene, pad:a presses a controller button (PAD_BUTTONS)
 ##     --print=a,b                  progress values to print at the end
 ##     --wait=SECONDS               time before the picture (a cutscene playing)
 ##     --items=a,b                  key items owned
@@ -212,6 +212,9 @@ func _press_keys(steps: Array) -> void:
 			var walker := get_tree().current_scene.get_node("Player") as Node2D
 			walker.global_position = Vector2(float(step.get_slice(":", 1)), float(step.get_slice(":", 2)))
 			continue
+		if step.begins_with("go:"):
+			await _stand_beside(step.trim_prefix("go:").replace("_", " "))
+			continue
 		if step.begins_with("hold:"):
 			var key := OS.find_keycode_from_string(step.get_slice(":", 1))
 			for down in ([true, false] if step.get_slice_count(":") > 2 else [true]):
@@ -242,6 +245,25 @@ func _press_keys(steps: Array) -> void:
 			Input.parse_input_event(press)
 			await get_tree().process_frame
 		await get_tree().create_timer(0.4).timeout
+
+
+## Puts the player in the nearest free spot to somebody on this map, facing them.
+func _stand_beside(who: String) -> void:
+	var player := get_tree().current_scene.get_node("Player") as CharacterBody2D
+	for group in ["npcs", "opponents"]:
+		for person: Node2D in get_tree().get_nodes_in_group(group):
+			if not who in [str(person.get("npc_name")), str(person.get("opponent_name"))]:
+				continue
+			for distance: float in [20.0, 28.0, 36.0, 44.0]:
+				for way: Vector2 in [Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT, Vector2.UP]:
+					var spot := person.global_position + way * distance
+					if player.test_move(Transform2D(0.0, spot), Vector2.ZERO):
+						continue
+					player.global_position = spot
+					player.face_toward(person.global_position)
+					await get_tree().create_timer(0.3).timeout
+					return
+	print("ERROR: nobody called ", who, " here")
 
 
 ## One expression that may use GameState, MapManager, the current scene (`scene`) and any class_name.
@@ -339,15 +361,27 @@ func _walk(map_name: String) -> void:
 		var cast: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 		for group in ["npcs", "opponents"]:
 			for who in cast.get(group, {}):
-				var at = cast[group][who].get("at") if cast[group][who] is Dictionary else null
-				if not at is Array or at.size() != 2:
-					continue
 				var home: Transform2D = MapManager._opponents_container.global_transform
-				if not _is_near(walked, Rect2(home * Vector2(at[0], at[1]), Vector2.ONE)):
-					print("SAVED UNREACHABLE %s %s %s at %s" % [map_name, group, who, at])
+				for at: Array in _spots_of(cast[group][who]):
+					if not _is_near(walked, Rect2(home * Vector2(at[0], at[1]), Vector2.ONE)):
+						print("SAVED UNREACHABLE %s %s %s at %s" % [map_name, group, who, at])
+	for pickup: EvoItemPickup in get_tree().get_nodes_in_group(EvoItemPickup.GROUP):
+		if not _is_near(walked, Rect2(pickup.global_position, Vector2.ONE)):
+			print("SAVED UNREACHABLE %s item on the ground %s at %s" % [map_name, pickup.pickup_id, pickup.global_position])
 	for marker in scene.find_children("*", "Marker2D", true, false):
 		if not _is_near(walked, Rect2((marker as Marker2D).global_position, Vector2.ONE)):
 			print("SAVED FAR MARKER %s %s at %s" % [map_name, marker.name, (marker as Marker2D).global_position])
+
+
+## Every map position a character's schedule stands them at.
+func _spots_of(who) -> Array:
+	var out: Array = []
+	if who is Dictionary:
+		for rule in [who] + (who["when"] if who.get("when") is Array else []):
+			var at = rule.get("at") if rule is Dictionary else null
+			if at is Array and at.size() == 2 and not at[0] is String and not at in out:
+				out.append(at)
+	return out
 
 
 ## Every GROUND_CELL square with a tile drawn on it.

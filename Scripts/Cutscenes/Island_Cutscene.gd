@@ -8,7 +8,8 @@ const OLLY_NPC := "Olly On The Pier"
 const NEAR := 30.0
 
 const ARRIVE := [
-	["Ellie", "[NAME]!!! [!] You came! I've been here since the first boat. Look at it! Look at the SEA!"],
+	["Ellie", "[NAME]!!! [!]"],
+	["Ellie", "You came! I've been here since the first boat. Look at it! Look at the SEA!"],
 	["Ellie", "And guess what? They've got their own tournament! It's called the Kahuna Challenge. There are three of them, and I've already beaten Olivia!"],
 	["Ellie", "First try. She said I was a natural. I'm not going to bring it up all the time, but I am going to bring it up now."],
 	["Ellie", "You sign up at the kiosk in the middle of the island. Then we can do it together! Well, at the same time. I've got a bit of a head start, what with beating Olivia."],
@@ -21,7 +22,8 @@ const FISHING_HELLO := [
 ]
 const FISHING_QUIET := [
 	["Olly", "...This is it, this. This is all I've ever wanted."],
-	["Ellie", "It really is nice. I might even... oh! [!] OH! Something's got hold of it!"],
+	["Ellie", "It really is nice. I might even... oh! [!]"],
+	["Ellie", "OH! Something's got hold of it!"],
 ]
 const FISHING_CATCH := [
 	["Ellie", "It's HUGE! It's looking right at me! Hello! Sorry! Bye!"],

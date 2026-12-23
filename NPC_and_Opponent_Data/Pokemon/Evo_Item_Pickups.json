@@ -1,5 +1,27 @@
 {
-	"_help": "EVOLUTION ITEMS LYING ON THE GROUND. Top-level key = map data name (the same name as the map's character / spawn file, e.g. Celeste_Harbour). Each entry: id (unique, never reuse -- picking it up sets story flag 'evo_found_<id>' so it never comes back), item (an Evo_Items.json id) OR food (a bag food name, e.g. 'Sardine Bait' - 2026-12-01), at [x, y] world px, optional count (default 1) and optional requires (a story flag that must be set first). Space while standing on it picks it up with the 3D reveal.",
-	"Celeste_Harbour": [],
-	"Verdant_Forest": []
+	"_help": "EVOLUTION ITEMS LYING ON THE GROUND. Top-level key = map data name (the same name as the map's character / spawn file, e.g. Celeste_Harbour). Each entry: id (unique, never reuse -- picking it up sets story flag 'evo_found_<id>' so it never comes back), item (an Evo_Items.json id) OR food (a bag food name, e.g. 'Sardine Bait' - 2026-12-01), at [x, y] world px or [\"Marker_Name\", dx, dy] beside one of the map's Marker2Ds, optional count (default 1) and optional requires (a story flag that must be set first). Space while standing on it picks it up with the 3D reveal.",
+	"Celeste_Harbour": [
+		{"id": "harbour_monument", "item": "moon-stone", "at": [2, 528]},
+		{"id": "harbour_turbines", "item": "thunder-stone", "at": [-225, 500]},
+		{"id": "harbour_cove", "item": "water-stone", "at": [2900, 2246]}
+	],
+	"Verdant_Forest": [
+		{"id": "forest_pond_nook", "item": "leaf-stone", "at": [-560, 1655]},
+		{"id": "forest_plaza_corner", "item": "sun-stone", "at": [1950, -84]},
+		{"id": "forest_windmill", "item": "dusk-stone", "at": [3713, -90]}
+	],
+	"Gym_Plaza": [
+		{"id": "plaza_bike_racks", "item": "linking-cord", "at": [2007, 1855]}
+	],
+	"Port_Silver": [
+		{"id": "silver_rock_pools", "item": "kings-rock", "at": ["Rock_Pool_Ellie", 262, -17]},
+		{"id": "silver_docks", "item": "metal-coat", "at": ["Docks_Bill", 29, 70]},
+		{"id": "silver_tower", "item": "up-grade", "at": ["Tower_Front", 118, 40]}
+	],
+	"Port_Silver_Lake": [
+		{"id": "lake_inlet", "item": "dragon-scale", "at": [2508, 712]}
+	],
+	"Southern_Island": [
+		{"id": "island_palms", "item": "shiny-stone", "at": [930, 335]}
+	]
 }

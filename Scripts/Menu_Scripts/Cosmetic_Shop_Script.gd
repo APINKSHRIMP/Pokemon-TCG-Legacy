@@ -37,7 +37,8 @@ extends Control
 # straight through; more opens Cart_Review first, and Cancel there comes back with the cart intact.
 # On a shop's other pages Buy takes the picked item, or the cart when nothing is picked.
 #
-# Holding Shift over a food or a bed shows its description: a hint at which Pokémon like it.
+# Holding Shift over a food or a bed shows its description: a hint at which Pokémon like it. An evolution item
+# says what it works on.
 #
 # A page or block with "show_names": true writes each row's name over its art.
 #
@@ -199,6 +200,8 @@ var fish_coin_chip : Control = null
 
 ## The flat layer every price pill is drawn on.
 var pill_layer  : Control = null
+## What the picked evolution item does, under the shelf.
+var _note       : Label = null
 
 
 # ─── Lifecycle ───────────────────────────────────────────────────────────────
@@ -242,6 +245,14 @@ func _build_chrome() -> void:
 	# Cancel first: the footer slot is an HBox, so insertion order is left-to-right.
 	UIKit.adopt_button(cancel_btn, bars["footer"].centre, "negative")
 	UIKit.adopt_button(buy_btn, bars["footer"].centre, "primary")
+
+	_note = Label.new()
+	UIKit.set_label(_note, "body", "", "field_fg", NOTE_FONT)
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_note.position = Vector2(60.0, UIKit.CONTENT_TOP + UIKit.content_h() - NOTE_H)
+	_note.size = Vector2(UIKit.screen_w() - 120.0, NOTE_H)
+	_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_note)
 
 	if _pages.size() > 1:
 		_build_page_stepper()
@@ -871,6 +882,8 @@ func _apply_selected_animation(cell: Control) -> void:
 # ─── Description preview ──────────────────────────────────────────────────────
 
 const INFO_ART_MAX := 560.0
+const NOTE_FONT := 26
+const NOTE_H := 56.0
 
 ## What holding Shift over `tile` shows; {} for anything that isn't a food or a bed.
 func _zoom_info(tile: Control) -> Dictionary:
@@ -881,6 +894,7 @@ func _zoom_info(tile: Control) -> Dictionary:
 		KIND_FOOD: text = FollowingPokemon.food_description(item_name)
 		KIND_BED:  text = PokemonHome.bed_description(item_name)
 		KIND_THEME_DECK: text = ThemeDecks.contents_text(item_name)
+		KIND_EVO_ITEM: text = EvoItems.about(item_name)
 	if text == "":
 		return {}
 	if kind == KIND_THEME_DECK:
@@ -1091,6 +1105,9 @@ func _update_buy_button() -> void:
 		can_buy = not is_owned and _can_afford(cost, fish_cost)
 	buy_btn.disabled = not can_buy
 	UIKit.style_button(buy_btn, "good" if can_buy else "primary")
+	_note.text = ""
+	if is_instance_valid(selected_cell) and str(selected_cell.get_meta("item_kind", "")) == KIND_EVO_ITEM:
+		_note.text = EvoItems.about(str(selected_cell.get_meta("item_name")))
 
 
 # ─── Purchase ────────────────────────────────────────────────────────────────
@@ -1219,7 +1236,7 @@ func _show_purchase_display(item_name: String, kind: String, display_name: Strin
 
 	# Text label below the item
 	var label := Label.new()
-	label.text                 = _purchase_caption(display_name, kind)
+	label.text                 = _purchase_caption(item_name, display_name, kind)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.position             = Vector2((vp_size.x - 1600.0) / 2.0, caption_y)
 	label.size                 = Vector2(1600.0, 80.0)
@@ -1304,17 +1321,17 @@ func _play_fadein(rect: TextureRect, label: Label, kind: String = "") -> void:
 	await tween.finished
 
 
-func _purchase_caption(label: String, kind: String) -> String:
+func _purchase_caption(item_name: String, label: String, kind: String) -> String:
 	match kind:
-		KIND_COSTUME: return "You got the " + _format_item_name(label) + " Costume"
-		KIND_COIN:    return "You got the " + _format_item_name(label) + " Coin"
+		KIND_COSTUME: return "You got the " + CosmeticName.costume(item_name) + " Costume"
+		KIND_COIN:    return "You got the " + CosmeticName.coin(item_name)
 		KIND_ITEM:    return "You got the " + _format_item_name(label)
 		KIND_EVO_ITEM: return "You got " + EvoItems.phrase(label)
 		KIND_FOOD:    return "You got 1 " + label
 		KIND_BED:     return "You got the " + label
 		KIND_DOLL:    return "You got the %s doll! Your phone's Dolls app puts it out at home." % label
 		KIND_THEME_DECK: return "You got the %s theme deck! It's in your deck list." % label
-	return "You got the " + _format_item_name(label) + " Sleeve"
+	return "You got the " + CosmeticName.sleeve(item_name) + " Sleeve"
 
 
 ## Basename -> readable name.

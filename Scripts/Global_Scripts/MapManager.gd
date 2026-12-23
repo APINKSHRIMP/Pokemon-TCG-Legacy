@@ -3523,7 +3523,8 @@ func _clear_trade_screen() -> void:
 
 ## LEAGUE: the Town Hall receptionist hands over the reward for each rank the player has reached since they last
 ## looked (League_Config.json rank_rewards), one gift after another.
-func _claim_league_rank_rewards(pending: Array) -> void:
+func _claim_league_rank_rewards(pending: Array, same_rank: bool = false) -> void:
+	_clear_gift_display()
 	var item: Dictionary = pending[0]
 	var kind := String(item["kind"])
 	var id := String(item["id"])
@@ -3533,13 +3534,19 @@ func _claim_league_rank_rewards(pending: Array) -> void:
 		"sleeve": GameState.add_sleeve_to_collection(id)
 		"evo_item": GameState.add_evo_item(id)
 	var rest: Array = pending.slice(1)
-	GameState.league_set_rank_claimed(int(item["rank"]) if not rest.is_empty() else GameState.league_rank())
+	var more: bool = not rest.is_empty() and int(rest[0]["rank"]) == int(item["rank"])
+	if rest.is_empty():
+		GameState.league_set_rank_claimed(GameState.league_rank())
+	elif not more:
+		GameState.league_set_rank_claimed(int(item["rank"]))
 	_prepare_gift_display(kind, id)
 	var text := "Congratulations, you've reached League Rank %d! Here's something for all your hard work." % int(item["rank"])
+	if same_rank:
+		text = "And this goes with it!"
 	if rest.is_empty():
 		_show_message_with_ok(text)
 	else:
-		show_message_then(text, func() -> void: _claim_league_rank_rewards(rest))
+		show_message_then(text, func() -> void: _claim_league_rank_rewards(rest, more))
 
 
 func _give_gift(npc: Node):
@@ -3609,21 +3616,21 @@ func _prepare_gift_display(gift_type: String, gift_value: String) -> void:
 		"coin":
 			# Coins are always single-value
 			_pending_gift_display = {
-				"text": "You received the " + _format_coin_name(gift_value),
+				"text": "You received the " + CosmeticName.coin(gift_value),
 				"image_paths": ["res://Image_Assets/Coins/" + gift_value + ".webp"],
 				"kind": "coin",
 			}
 		"costume":
 			# Costumes are always single-value
 			_pending_gift_display = {
-				"text": "You received the " + _format_costume_name(gift_value) + " costume",
+				"text": "You received the " + CosmeticName.costume(gift_value) + " costume",
 				"image_paths": [GameState.costume_path(gift_value)],
 				"kind": "costume",
 			}
 		"sleeve":
 			# Sleeves are always single-value.
 			_pending_gift_display = {
-				"text": "You received the " + _format_sleeve_name(gift_value) + " card sleeve",
+				"text": "You received the " + CosmeticName.sleeve(gift_value) + " card sleeve",
 				"image_paths": ["res://Image_Assets/Sleeves/" + gift_value + ".webp"],
 				"kind": "sleeve",
 			}
@@ -4139,64 +4146,6 @@ func _load_gift_image(path: String) -> Texture2D:
 	if path == "" or not ResourceLoader.exists(path):
 		return null
 	return load(path) as Texture2D
-
-# ============================================================
-# COIN NAME FORMATTING Reorders colour to front and appends
-# "Coin", number goes last.
-# ============================================================
-
-func _format_coin_name(raw: String) -> String:
-	var base    := raw.trim_suffix(".webp")
-	var is_rare := false
-	for prefix in ["Zzzz ", "Zzz ", "Zz "]:
-		if base.begins_with(prefix):
-			base = base.trim_prefix(prefix)
-			is_rare = true
-			break
-	var words   := base.split(" ")
-	var colours := ["red", "blue", "gold", "silver", "green", "black", "purple",
-					"pink", "brown", "yellow", "orange", "white"]
-	var colour     := ""
-	var number     := ""
-	var name_parts : Array = []
-	var i := words.size() - 1
-	if i >= 0 and words[i].is_valid_int():
-		number = words[i]
-		i -= 1
-	if i >= 0 and words[i].to_lower() in colours:
-		colour = words[i]
-		i -= 1
-	for j in range(i + 1):
-		name_parts.append(words[j])
-	var pieces : Array = []
-	if is_rare:
-		pieces.append("Rare")
-	if colour != "":
-		pieces.append(colour)
-	pieces.append_array(name_parts)
-	pieces.append("Coin")
-	if number != "":
-		pieces.append(number)
-	return " ".join(pieces)
-
-# ============================================================
-# COSTUME NAME FORMATTING Underscore-separated filename → title-cased
-# space-separated string.
-# ============================================================
-
-func _format_costume_name(raw: String) -> String:
-	var name_str: String = raw.replace(".webp", "")
-	var parts = name_str.split("_")
-	var result_parts: Array = []
-	for p in parts:
-		if p.length() > 0:
-			result_parts.append(p.substr(0, 1).to_upper() + p.substr(1))
-	return " ".join(result_parts)
-
-
-## Sleeve basename -> readable name.
-func _format_sleeve_name(raw: String) -> String:
-	return raw.get_basename().replace("_", " ").strip_edges()
 
 # ============================================================
 # CARD NAME / IMAGE LOOKUP

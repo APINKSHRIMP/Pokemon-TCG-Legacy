@@ -532,7 +532,7 @@ func build_rewards(is_first_win: bool) -> void:
 		var coin_key = opponent_data.get("coin_reward", "")
 		if coin_key != "" and not GameState.has_coin(coin_key):
 			GameState.add_coin_to_collection(coin_key)
-			reward_rows.append(_reward_row(format_coin_name(coin_key), coin_icon_tex, "", REWARD_COIN_ICON_PX))
+			reward_rows.append(_reward_row(CosmeticName.coin(coin_key), coin_icon_tex, "", REWARD_COIN_ICON_PX))
 			row_index += 1
 			_coin_rewards_for_anim.append(coin_key)
 
@@ -557,7 +557,7 @@ func build_rewards(is_first_win: bool) -> void:
 				var ck = raw_key.strip_edges()
 				if ck != "" and not GameState.has_costume(ck):
 					GameState.add_costume_to_collection(ck)
-					var display = capitalise_words(_format_costume_name(ck) + " Trainer Class")
+					var display = CosmeticName.costume(ck) + " Costume"
 					reward_rows.append(_reward_row(display, costume_icon_tex))
 					row_index += 1
 					_costume_rewards_for_anim.append(ck)
@@ -567,7 +567,7 @@ func build_rewards(is_first_win: bool) -> void:
 		if sleeve_reward != "" and not GameState.has_sleeve(sleeve_reward):
 			GameState.add_sleeve_to_collection(sleeve_reward)
 			reward_rows.append(_reward_row(
-					_format_sleeve_name(sleeve_reward) + " Sleeve", card_icon_tex))
+					CosmeticName.sleeve(sleeve_reward) + " Sleeve", card_icon_tex))
 			row_index += 1
 			_sleeve_rewards_for_anim.append(sleeve_reward)
 
@@ -959,7 +959,7 @@ func _play_gift_sequence() -> void:
 		_show_gift(img, "coin")
 		var rect = _gift_container.get_child(0) as TextureRect
 		await _play_coin_flip_3d(rect, load(COINBACK_PATH), img)
-		_show_gift_message("You received the " + format_coin_name(coin_name) + "!")
+		_show_gift_message("You received the " + CosmeticName.coin(coin_name) + "!")
 		await player_clicked
 		_hide_gift_message()
 		_clear_gift()
@@ -980,7 +980,7 @@ func _play_gift_sequence() -> void:
 		_show_gift(img, "costume")
 		var rect = _gift_container.get_child(0) as TextureRect
 		await _play_costume_fadein_anim(rect, true)
-		_show_gift_message("You received the " + _format_costume_name(costume_key) + " costume!")
+		_show_gift_message("You received the " + CosmeticName.costume(costume_key) + " costume!")
 		await player_clicked
 		_hide_gift_message()
 		_clear_gift()
@@ -994,7 +994,7 @@ func _play_gift_sequence() -> void:
 		_show_gift(img, "card")
 		var rect = _gift_container.get_child(0) as TextureRect
 		await _play_card_flip_3d(rect, load(CARDBACK_PATH), img)
-		_show_gift_message("You received the " + _format_sleeve_name(sleeve_name) + " card sleeve!")
+		_show_gift_message("You received the " + CosmeticName.sleeve(sleeve_name) + " card sleeve!")
 		await player_clicked
 		_hide_gift_message()
 		_clear_gift()
@@ -1064,11 +1064,6 @@ func _glide_gift_to_pack_rect(rect: TextureRect) -> void:
 	tw.tween_property(rect, "offset_right", target.end.x, t).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_QUAD)
 	tw.tween_property(rect, "offset_bottom", target.end.y, t).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_QUAD)
 	await tw.finished
-
-
-## Sleeve basename -> readable name.
-func _format_sleeve_name(raw: String) -> String:
-	return raw.get_basename().replace("_", " ").strip_edges()
 
 
 func _load_sleeve_texture(sleeve_name: String) -> Texture2D:
@@ -1217,61 +1212,6 @@ func _play_costume_fadein_anim(rect: TextureRect, spin_3d: bool = false) -> void
 # ============================================================
 # NAME FORMATTING HELPERS
 # ============================================================
-
-# Converts e.g.
-func format_coin_name(raw: String) -> String:
-	var base    := raw.trim_suffix(".webp")
-	var is_rare := false
-	for prefix in ["Zzzz ", "Zzz ", "Zz "]:
-		if base.begins_with(prefix):
-			base    = base.trim_prefix(prefix)
-			is_rare = true
-			break
-	var words   := base.split(" ")
-	var colours := ["red", "blue", "gold", "silver", "green", "black", "purple",
-					"pink", "brown", "yellow", "orange", "white"]
-	var colour     := ""
-	var number     := ""
-	var name_parts: Array = []
-	var i := words.size() - 1
-	if i >= 0 and words[i].is_valid_int():
-		number = words[i]
-		i -= 1
-	if i >= 0 and words[i].to_lower() in colours:
-		colour = words[i]
-		i -= 1
-	for j in range(i + 1):
-		name_parts.append(words[j])
-	var pieces: Array = []
-	if is_rare:
-		pieces.append("Rare")
-	if colour != "":
-		pieces.append(colour)
-	pieces.append_array(name_parts)
-	pieces.append("Coin")
-	if number != "":
-		pieces.append(number)
-	return " ".join(pieces)
-
-
-func capitalise_words(text: String) -> String:
-	var words  = text.split(" ")
-	var result = []
-	for word in words:
-		if word.length() > 0:
-			result.append(word.substr(0, 1).to_upper() + word.substr(1))
-	return " ".join(result)
-
-
-# "fisherman_m1" → "Fisherman M1"
-func _format_costume_name(raw: String) -> String:
-	var parts = raw.replace(".webp", "").split("_")
-	var out: Array = []
-	for p in parts:
-		if p.length() > 0:
-			out.append(p.substr(0, 1).to_upper() + p.substr(1))
-	return " ".join(out)
-
 
 # The card's name, or its id if unknown.
 func _get_card_display_name(card_uid: String) -> String:

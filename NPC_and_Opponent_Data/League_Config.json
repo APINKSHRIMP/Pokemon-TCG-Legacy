@@ -9,13 +9,13 @@
   "rematch_lp_per_rank": 1,
   "kahuna_points": {"first": 200, "rematch": 25},
   "rank_rewards": {
-    "_comment": "rank -> what the Town Hall hands over the first time the player returns at that rank: {\"kind\": \"coin|sleeve|costume\", \"id\": \"<asset name>\", \"label\": \"text\"}. Fill in as you decide them.",
-    "2": {},
-    "3": {},
-    "4": {},
-    "5": {},
-    "6": {},
-    "7": {}
+    "_comment": "rank -> what the Town Hall hands over the first time the player returns at that rank: {\"kind\": \"coin|sleeve|costume|evo_item\", \"id\": \"<asset name>\"}, or a list of them. Ranks 6 and 7 are the secret ones.",
+    "2": {"kind": "coin", "id": "Charmander Red 2"},
+    "3": {"kind": "coin", "id": "Flareon Red"},
+    "4": [{"kind": "costume", "id": "CoolTrainer_F2"}, {"kind": "costume", "id": "CoolTrainer_M2"}],
+    "5": {"kind": "coin", "id": "Zz Charizard Red 2"},
+    "6": {"kind": "costume", "id": "PokemonTrainer_Red"},
+    "7": {"kind": "coin", "id": "Charizard Silver"}
   },
   "tier_prefixes": ["", "Super", "Mega", "Ultra", "Crazy", "Insane"],
   "_bonus_comment": "2026-11-22 rebalance. NAMES: tier 1 is the plain label, tier 2+ adds tier_prefixes (Healer, Super Healer, Mega Healer, Ultra Healer...). TIERED bonuses (tiers = [[threshold, LP], ...]) pay only the highest tier met. STACKABLE bonuses (lp_each, and each multi_ko kind) pay LP per count and take the prefix from the count (3 Bench KOs = Mega Sniper, +6); a count past the last prefix keeps the last one. Everything is worked out per finished game; a Best-of-3 shows a row earned in both games once as \"(x2)\". Medals in Medals.json read these bonuses by id + tier number (bonus:healer:4 = Ultra Healer), so adding/removing a tier here can shift which tier a one-off medal means.",

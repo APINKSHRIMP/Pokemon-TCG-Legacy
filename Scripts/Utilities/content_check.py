@@ -647,16 +647,20 @@ def main():
         if not rew:
             R.td("League rank rewards still empty", "rank %s" % rank)
             continue
-        kind, rid = rew.get("kind"), str(rew.get("id", ""))
         w = "League_Config rank_rewards[%s]" % rank
-        if kind == "coin":
-            check_coin(w, rid)
-        elif kind == "sleeve":
-            check_sleeve(w, rid)
-        elif kind == "costume":
-            check_costume(w, rid)
-        else:
-            R.err(w, "kind '%s' is not coin / sleeve / costume" % kind)
+        for row in (rew if isinstance(rew, list) else [rew]):
+            kind, rid = row.get("kind"), str(row.get("id", ""))
+            if kind == "coin":
+                check_coin(w, rid)
+            elif kind == "sleeve":
+                check_sleeve(w, rid)
+            elif kind == "costume":
+                check_costume(w, rid)
+            elif kind == "evo_item":
+                if rid not in EVO_ITEMS:
+                    R.err(w, "evolution item '%s' does not exist" % rid)
+            else:
+                R.err(w, "kind '%s' is not coin / sleeve / costume / evo_item" % kind)
 
     # ---------------------------------------------------------------- phone calls
     pc_path = os.path.join(DATA, "Phone_Calls.json")
