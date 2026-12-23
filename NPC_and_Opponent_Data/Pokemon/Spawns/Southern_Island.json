@@ -386,6 +386,61 @@
           ]
         }
       }
+    },
+    {
+      "id": "flock_1",
+      "group": "flock_1",
+      "template": "bird_flock",
+      "at": [
+        817,
+        811
+      ],
+      "tables": {
+        "Morning": {
+          "chance": 60,
+          "table": [
+            {
+              "species": "278_Wingull",
+              "percent": 100,
+              "min": 3,
+              "max": 5
+            }
+          ]
+        },
+        "Afternoon": {
+          "chance": 60,
+          "table": [
+            {
+              "species": "458_Mantyke",
+              "percent": 100,
+              "min": 3,
+              "max": 5
+            }
+          ]
+        },
+        "Evening": {
+          "chance": 60,
+          "table": [
+            {
+              "species": "278_Wingull",
+              "percent": 100,
+              "min": 3,
+              "max": 5
+            }
+          ]
+        },
+        "Night": {
+          "chance": 15,
+          "table": [
+            {
+              "species": "458_Mantyke",
+              "percent": 100,
+              "min": 3,
+              "max": 5
+            }
+          ]
+        }
+      }
     }
   ]
 }
