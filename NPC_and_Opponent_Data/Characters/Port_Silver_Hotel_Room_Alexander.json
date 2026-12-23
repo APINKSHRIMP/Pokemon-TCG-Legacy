@@ -1,0 +1,13 @@
+{
+  "map": "Port_Silver_Hotel_Room_Alexander",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 7,
+    "loop": {
+      "from": 4,
+      "period": 4
+    }
+  },
+  "npcs": {},
+  "opponents": {}
+}

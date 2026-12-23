@@ -1,0 +1,610 @@
+{
+  "_for": "NPC_and_Opponent_Data/Pokemon/Overworld_Pokemon.json",
+  "species": {
+    "816_Sobble": {
+      "templates": [
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 85,
+      "initial_distance": 32,
+      "lateral_speed": 71,
+      "line_strength": 115,
+      "recharge_time": 2.5,
+      "reel_step": 6.3,
+      "fish_size": 0.79
+    },
+    "817_Drizzile": {
+      "templates": [
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 105,
+      "initial_distance": 44,
+      "lateral_speed": 77,
+      "line_strength": 110,
+      "recharge_time": 3,
+      "reel_step": 5.6,
+      "fish_size": 0.93
+    },
+    "818_Inteleon": {
+      "templates": [
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 160,
+      "initial_distance": 68,
+      "lateral_speed": 89,
+      "line_strength": 100,
+      "recharge_time": 4,
+      "reel_step": 4.2,
+      "fish_size": 1.21,
+      "big": true
+    },
+    "158_Totodile": {
+      "swim_speed": 12,
+      "wander_speed": 0,
+      "templates": [
+        "skittish",
+        "surfacing",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "energy": 85,
+      "initial_distance": 32,
+      "lateral_speed": 71,
+      "line_strength": 115,
+      "recharge_time": 2.5,
+      "reel_step": 6.3,
+      "fish_size": 0.79
+    },
+    "159_Croconaw": {
+      "swim_speed": 14,
+      "templates": [
+        "skittish",
+        "surfacing",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "energy": 105,
+      "initial_distance": 44,
+      "lateral_speed": 77,
+      "line_strength": 110,
+      "recharge_time": 3,
+      "reel_step": 5.6,
+      "fish_size": 0.93
+    },
+    "160_Feraligatr": {
+      "scale": 1.4,
+      "swim_speed": 16,
+      "templates": [
+        "skittish",
+        "surfacing",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "energy": 160,
+      "initial_distance": 68,
+      "lateral_speed": 89,
+      "line_strength": 100,
+      "recharge_time": 4,
+      "reel_step": 4.2,
+      "fish_size": 1.21,
+      "big": true
+    },
+    "134_Vaporeon": {
+      "templates": [
+        "skittish",
+        "surfacing",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "energy": 105,
+      "initial_distance": 44,
+      "lateral_speed": 77,
+      "line_strength": 110,
+      "recharge_time": 3,
+      "reel_step": 5.6,
+      "fish_size": 0.93
+    },
+    "833_Chewtle": {
+      "templates": [
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 85,
+      "initial_distance": 32,
+      "lateral_speed": 71,
+      "line_strength": 115,
+      "recharge_time": 2.5,
+      "reel_step": 6.3,
+      "fish_size": 0.79
+    },
+    "834_Drednaw": {
+      "templates": [
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 135,
+      "initial_distance": 56,
+      "lateral_speed": 83,
+      "line_strength": 105,
+      "recharge_time": 3.5,
+      "reel_step": 4.9,
+      "fish_size": 1.07,
+      "big": true
+    },
+    "977_Dondozo": {
+      "templates": [
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 160,
+      "initial_distance": 68,
+      "lateral_speed": 89,
+      "line_strength": 100,
+      "recharge_time": 4,
+      "reel_step": 4.2,
+      "fish_size": 1.21,
+      "big": true
+    },
+    "978_Tatsugiri": {
+      "templates": [
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 85,
+      "initial_distance": 32,
+      "lateral_speed": 71,
+      "line_strength": 115,
+      "recharge_time": 2.5,
+      "reel_step": 6.3,
+      "fish_size": 0.79
+    },
+    "007_Squirtle": {
+      "swim_speed": 12,
+      "wander_speed": 0,
+      "templates": [
+        "skittish",
+        "surfacing",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "energy": 85,
+      "initial_distance": 32,
+      "lateral_speed": 71,
+      "line_strength": 115,
+      "recharge_time": 2.5,
+      "reel_step": 6.3,
+      "fish_size": 0.79
+    },
+    "008_Wartortle": {
+      "swim_speed": 14,
+      "wander_speed": 0,
+      "templates": [
+        "skittish",
+        "surfacing",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "energy": 105,
+      "initial_distance": 44,
+      "lateral_speed": 77,
+      "line_strength": 110,
+      "recharge_time": 3,
+      "reel_step": 5.6,
+      "fish_size": 0.93
+    },
+    "009_Blastoise": {
+      "scale": 1.4,
+      "swim_speed": 15,
+      "wander_speed": 70,
+      "templates": [
+        "skittish",
+        "surfacing",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "energy": 160,
+      "initial_distance": 68,
+      "lateral_speed": 89,
+      "line_strength": 100,
+      "recharge_time": 4,
+      "reel_step": 4.2,
+      "fish_size": 1.21,
+      "big": true
+    },
+    "902_Basculegion": {
+      "templates": [
+        "teleporting",
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 160,
+      "initial_distance": 68,
+      "lateral_speed": 89,
+      "line_strength": 100,
+      "recharge_time": 4,
+      "reel_step": 4.2,
+      "fish_size": 1.21,
+      "big": true
+    },
+    "147_Dratini": {
+      "fish_size": 0.79,
+      "lateral_speed": 71,
+      "swim_speed": 20,
+      "templates": [
+        "surfacing",
+        "skittish",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "energy": 85,
+      "initial_distance": 32,
+      "line_strength": 115,
+      "recharge_time": 2.5,
+      "reel_step": 6.3
+    },
+    "149_Dragonite": {
+      "scale": 1.3,
+      "speed_max": 80,
+      "speed_min": 60,
+      "templates": [
+        "flyer",
+        "skittish",
+        "static",
+        "walker",
+        "surfacing",
+        "fish_tank"
+      ],
+      "energy": 160,
+      "initial_distance": 68,
+      "lateral_speed": 89,
+      "line_strength": 100,
+      "recharge_time": 4,
+      "reel_step": 4.2,
+      "fish_size": 1.21,
+      "big": true
+    },
+    "347_Anorith": {
+      "templates": [
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 85,
+      "initial_distance": 32,
+      "lateral_speed": 71,
+      "line_strength": 115,
+      "recharge_time": 2.5,
+      "reel_step": 6.3,
+      "fish_size": 0.79
+    },
+    "348_Armaldo": {
+      "templates": [
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 135,
+      "initial_distance": 56,
+      "lateral_speed": 83,
+      "line_strength": 105,
+      "recharge_time": 3.5,
+      "reel_step": 4.9,
+      "fish_size": 1.07,
+      "big": true
+    },
+    "345_Lileep": {
+      "templates": [
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 85,
+      "initial_distance": 32,
+      "lateral_speed": 71,
+      "line_strength": 115,
+      "recharge_time": 2.5,
+      "reel_step": 6.3,
+      "fish_size": 0.79
+    },
+    "346_Cradily": {
+      "templates": [
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 135,
+      "initial_distance": 56,
+      "lateral_speed": 83,
+      "line_strength": 105,
+      "recharge_time": 3.5,
+      "reel_step": 4.9,
+      "fish_size": 1.07,
+      "big": true
+    },
+    "767_Wimpod": {
+      "templates": [
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 65,
+      "initial_distance": 20,
+      "lateral_speed": 65,
+      "line_strength": 120,
+      "recharge_time": 2,
+      "reel_step": 7,
+      "fish_size": 0.65
+    },
+    "768_Golisopod": {
+      "templates": [
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 160,
+      "initial_distance": 68,
+      "lateral_speed": 89,
+      "line_strength": 100,
+      "recharge_time": 4,
+      "reel_step": 4.2,
+      "fish_size": 1.21,
+      "big": true
+    },
+    "558_Crustle": {
+      "scale": 1.2,
+      "wander_speed": 45,
+      "templates": [
+        "skittish",
+        "bug_tree",
+        "swinging_bug",
+        "burying",
+        "static",
+        "walker",
+        "surfacing",
+        "fish_tank"
+      ],
+      "energy": 105,
+      "initial_distance": 44,
+      "lateral_speed": 77,
+      "line_strength": 110,
+      "recharge_time": 3,
+      "reel_step": 5.6,
+      "fish_size": 0.93
+    },
+    "138_Omanyte": {
+      "swim_speed": 6,
+      "templates": [
+        "surfacing",
+        "skittish",
+        "burying",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "energy": 85,
+      "initial_distance": 32,
+      "lateral_speed": 71,
+      "line_strength": 115,
+      "recharge_time": 2.5,
+      "reel_step": 6.3,
+      "fish_size": 0.79
+    },
+    "139_Omastar": {
+      "swim_speed": 8,
+      "templates": [
+        "surfacing",
+        "skittish",
+        "burying",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "energy": 135,
+      "initial_distance": 56,
+      "lateral_speed": 83,
+      "line_strength": 105,
+      "recharge_time": 3.5,
+      "reel_step": 4.9,
+      "fish_size": 1.07,
+      "big": true
+    },
+    "950_Klawf": {
+      "templates": [
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 135,
+      "initial_distance": 56,
+      "lateral_speed": 83,
+      "line_strength": 105,
+      "recharge_time": 3.5,
+      "reel_step": 4.9,
+      "fish_size": 1.07,
+      "big": true
+    },
+    "618_Stunfisk": {
+      "templates": [
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 105,
+      "initial_distance": 44,
+      "lateral_speed": 77,
+      "line_strength": 110,
+      "recharge_time": 3,
+      "reel_step": 5.6,
+      "fish_size": 0.93
+    },
+    "852_Clobbopus": {
+      "templates": [
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 85,
+      "initial_distance": 32,
+      "lateral_speed": 71,
+      "line_strength": 115,
+      "recharge_time": 2.5,
+      "reel_step": 6.3,
+      "fish_size": 0.79
+    },
+    "853_Grapploct": {
+      "templates": [
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 135,
+      "initial_distance": 56,
+      "lateral_speed": 83,
+      "line_strength": 105,
+      "recharge_time": 3.5,
+      "reel_step": 4.9,
+      "fish_size": 1.07,
+      "big": true
+    },
+    "739_Crabrawler": {
+      "templates": [
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 85,
+      "initial_distance": 32,
+      "lateral_speed": 71,
+      "line_strength": 115,
+      "recharge_time": 2.5,
+      "reel_step": 6.3,
+      "fish_size": 0.79
+    },
+    "740_Crabominable": {
+      "templates": [
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 160,
+      "initial_distance": 68,
+      "lateral_speed": 89,
+      "line_strength": 100,
+      "recharge_time": 4,
+      "reel_step": 4.2,
+      "fish_size": 1.21,
+      "big": true
+    },
+    "871_Pincurchin": {
+      "templates": [
+        "surfacing",
+        "fish_tank",
+        "skittish",
+        "static",
+        "walker"
+      ],
+      "energy": 85,
+      "initial_distance": 32,
+      "lateral_speed": 71,
+      "line_strength": 115,
+      "recharge_time": 2.5,
+      "reel_step": 6.3,
+      "fish_size": 0.79
+    },
+    "120_Staryu": {
+      "swim_speed": 25,
+      "templates": [
+        "surfacing",
+        "skittish",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "energy": 85,
+      "initial_distance": 32,
+      "lateral_speed": 71,
+      "line_strength": 115,
+      "recharge_time": 2.5,
+      "reel_step": 6.3,
+      "fish_size": 0.79
+    },
+    "121_Starmie": {
+      "swim_speed": 45,
+      "templates": [
+        "surfacing",
+        "skittish",
+        "teleporting",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "energy": 135,
+      "initial_distance": 56,
+      "lateral_speed": 83,
+      "line_strength": 105,
+      "recharge_time": 3.5,
+      "reel_step": 4.9,
+      "fish_size": 1.07,
+      "big": true
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "_for": "Scripts/Global_Scripts/World_Map.gd",
+  "AREAS": {
+    "Port_Silver": {
+      "scale": 0.25,
+      "offset": [
+        0,
+        0
+      ],
+      "band": [
+        0,
+        0,
+        1024,
+        640
+      ],
+      "always": false,
+      "texture": "res://Image_Assets/Map_Maps/Port_Silver.png"
+    }
+  },
+  "INTERIORS": {
+    "Port_Silver_Station": [
+      "Port_Silver",
+      [
+        296,
+        334
+      ]
+    ],
+    "Port_Silver_Hotel": [
+      "Port_Silver",
+      [
+        296,
+        208
+      ]
+    ],
+    "Port_Silver_Card_Mart": [
+      "Port_Silver",
+      [
+        434,
+        208
+      ]
+    ],
+    "Port_Silver_Town_Hall": [
+      "Port_Silver",
+      [
+        578,
+        206
+      ]
+    ],
+    "Port_Silver_Food_Hall": [
+      "Port_Silver",
+      [
+        432,
+        334
+      ]
+    ],
+    "Port_Silver_Gift_Shop": [
+      "Port_Silver",
+      [
+        576,
+        334
+      ]
+    ],
+    "Port_Silver_Restaurant": [
+      "Port_Silver",
+      [
+        718,
+        326
+      ]
+    ],
+    "Port_Silver_Flats": [
+      "Port_Silver",
+      [
+        150,
+        206
+      ]
+    ],
+    "Neo_Tournament_Reception": [
+      "Port_Silver",
+      [
+        726,
+        202
+      ]
+    ]
+  }
+}
