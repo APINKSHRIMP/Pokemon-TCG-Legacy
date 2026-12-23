@@ -138,3 +138,90 @@ game without noticing that they've been there each time.
 
 ### What it needs
 An easel person in each area, a few lines each. Everything built in chapters 1 and 2 stays as it is, apart from the Alexander, Bill and Silph Co changes already agreed.
+
+---
+
+## D. Whole game: "Sixty-One"
+
+A deck has 60 cards. The one Olly gives you has 61.
+
+The extra card is old, soft at the corners and so worn that there's nothing left on the front. On the back is a column of names, all rubbed away except the last. The last one is yours, in a child's
+handwriting. You don't remember writing it.
+
+It's worth nothing. It does nothing. It's the whole story.
+
+### How it works
+- **You ask people about it.** Now and then somebody goes quiet, because they used to own it.
+- **Every owner swears it was a different Pokemon.** None of them are lying.
+- **Each one fills in a piece:** its type, its HP, its attack, the sentence at the bottom. When two memories clash, you choose who to believe. By the end it's a real, playable card, and no two players have the same one.
+- **It has only ever been given away, never sold,** always to someone at the start of something.
+- **It lives in your phone case, not your deck,** so it never costs you a match until it's finished and you choose to play it.
+
+### The owners, oldest first
+| Owner | What they say it was | Why they gave it away |
+|---|---|---|
+| 1-2. Two children | They could never agree | See the ending |
+| 3. Pryce | Something asleep under the ice | To a boy who never smiled |
+| 4. Giovanni, aged eight | The strongest Pokemon in the world | To a cabin boy who wouldn't stop crying. "It was an annoying noise." |
+| 5. The SS Anne sailor | A Lapras. He was homesick | To a stowaway he should have reported |
+| 6. The train thief | Doesn't say. "It's the only thing anyone ever gave me." | To a strange boy who talked to himself |
+| 7. Bill | Whatever you needed, wherever you were. It gave him an idea | Left it in a cafe to pay for a cup of tea |
+| 8. Mum, the waitress | Something warm | To a boy who said he'd beat her at cards, and didn't |
+| 9. Dad | A Snorlax, obviously | To you |
+| 10. You, aged six | You can't remember | You can't remember |
+| 11. ? | Rubbed out on purpose | |
+
+You meet them out of order, so the phone has a page where you put them in the right one. When it's right there's a gap: somebody had it between you and you.
+
+### Chapter 1, Celeste Harbour
+- You find the card on day 1. Ellie makes up a new Pokemon for it every morning. Alexander says it's a misprint worth nothing. Olly glances at it: "Dunno mate. Looks like a fish with legs."
+- The SS Anne sailor recognises it on day 4 and has to sit down.
+- One of the Card Elders says he's never seen it before. He says it too quickly.
+- Olly and Alexander build the fish teleport, with Bill on the phone.
+- A collector offers you $100 for it.
+
+### Chapter 2, Port Silver
+- The bag is stolen on the train with every card you own. The sixty-first was in your pocket. You arrive in a new city with one card, and it's blank.
+- At the lake the thief sees it in your hand and stops dead. That's why they drop the bag.
+- Mum and Dad tell the story of how they met. They tell it differently, at the same time.
+- Pryce, before your match, asks to hold it for a minute.
+- Alexander and Bill finish the Uplink, and Silph Co come calling. Bill goes home before you think to show him the card.
+- The collector offers $5,000.
+
+### Chapter 2.5, Saffron City
+- Alexander's scanner puts a code strip on every card. He tries it on yours as a joke. It beeps. *"Valid card. No name."*
+- So it's real. It was printed, by someone, on purpose or by mistake.
+- Bill sees it on Alexander's desk, and tells you where the Storage System came from.
+- The collector offers $50,000. **You can take it.** If you do, he brings it back the next day, furious. "It's BLANK. What am I meant to do with it?" The word "sold" stays on the back for the rest of the game.
+
+### Chapter 3, Hoenn
+- The EX tour. Everybody's cards are huge and shiny, and you're carrying round a grubby one with nothing on it.
+- Giovanni is on the tour, retired and enjoying himself. He says he doesn't remember it. Then he tells you exactly where the crease is.
+- He says who gave it to him, and who gave it to them. Two children in Celeste Harbour, one of whom still lives there.
+
+### Chapter 3.5, Holon
+- The best player in the world is a woman in her seventies who has never explained why she started. She's child number one. The Elder who answered too quickly is child number two.
+- Fifty years ago they bought one pack between them, and one card came out blank. She wanted to draw on it. He wanted to leave it, because then it could be anything. They fell out, gave it away so neither of them
+  could win, and haven't spoken since.
+- You beat her, or you don't. Either way she asks if he still plays.
+
+### Ending
+- Home. The two of them sit down at the cafe and play the game they never finished. They start arguing within a minute.
+- There's still the gap. You've asked everybody in the world except one person, because he already answered on day 1.
+- **It was Olly.** You were six. He'd lost his first fishing rod and wouldn't come out of his house. You gave him a card and told him it was a fish with legs. He's kept it ever since. When you moved back in, he put it in your deck and
+  waited for you to ask. "I did tell you, mate."
+- He fills in the last line.
+
+### After the credits
+- Somebody new is about to start playing. You can slip the card into their deck, give it to a friend, or keep it.
+- **If you give it away, the next save file starts with it.** Your name is on the back, and people remember what *you* said it was.
+- **Alexander's strip turns it into a short code.** Send that to a real friend and their game starts with your card, your name and your story on it. Theirs goes on underneath. The list never ends.
+
+### Why this one
+- It's as low stakes as a story can be: a worthless card, and a question.
+- In a game about chasing rare cards, the one people remember is a common with nothing on it.
+- The answer is given in the first ten minutes, by the most laid-back person in the game, and nobody will notice.
+- Every player finishes with a card nobody else has.
+
+### What it needs
+One card, one phone page, one screen for filling it in, and about a dozen short scenes with people who are mostly already in the game. All of chapters 1 and 2 stays.
