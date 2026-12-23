@@ -1,0 +1,43 @@
+[
+  {
+    "deck": "Many Happy Returns",
+    "for": "Pikachu Mum",
+    "stars": 5,
+    "prizes": 4,
+    "idea": "Seven prints give Pikachu Mum a one-Energy opening, Birthday Surprise for the follow-up and Surf as a Water finisher. Flying Pikachu can hold off a counterattack.",
+    "match_effects": [
+      {
+        "type": "attack_damage_bonus",
+        "amount": 20,
+        "applies_to": "opponent",
+        "pokemon_name": "Pikachu"
+      },
+      {
+        "type": "no_weakness",
+        "applies_to": "opponent",
+        "pokemon_name": "Pikachu"
+      },
+      {
+        "type": "ignore_resistance",
+        "applies_to": "opponent",
+        "pokemon_name": "Pikachu"
+      }
+    ],
+    "winrate": 0.875,
+    "wins": 21,
+    "matches": 24,
+    "decision_flags_in_matches": 0
+  },
+  {
+    "deck": "A Spark Between Friends",
+    "for": "Ellie",
+    "stars": 5,
+    "prizes": 6,
+    "idea": "The two Eevee families evolve side by side. Lightning Flash covers the early turns, High Voltage buys a turn against Trainers and Defender buys Jolteon time for Pin Missile or Thunder Flare.",
+    "match_effects": [],
+    "winrate": 0.75,
+    "wins": 18,
+    "matches": 24,
+    "decision_flags_in_matches": 2
+  }
+]

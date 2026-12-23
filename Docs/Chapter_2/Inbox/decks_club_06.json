@@ -1,0 +1,449 @@
+[
+  {
+    "deck": "Midnight Matinee",
+    "for": "Town Hall club",
+    "stars": 3,
+    "prizes": 6,
+    "idea": "Smelly Gas peppers both benches. A free retreat into Sabrina’s Venomoth lets Healing Pollen repair only this side.",
+    "match_effects": [
+      {
+        "type": "rainbow_energy"
+      },
+      {
+        "type": "healing_multiplier",
+        "multiplier": 2
+      },
+      {
+        "type": "heads_chance",
+        "pokemon_name": "Sabrina's",
+        "percent": 75,
+        "applies_to": "opponent"
+      }
+    ],
+    "winrate": 0.5,
+    "wins": 7,
+    "matches": 14,
+    "decision_flags_in_matches": 1
+  },
+  {
+    "deck": "An Ill Wind",
+    "for": "Town Hall club",
+    "stars": 4,
+    "prizes": 6,
+    "idea": "Tremor and Smelly Gas put counters all over the home bench. Damage Shift passes one from every seat to the opponent.",
+    "match_effects": [
+      {
+        "type": "rainbow_energy"
+      },
+      {
+        "type": "max_hp_modifier",
+        "amount": 10
+      }
+    ],
+    "winrate": 0.5714,
+    "wins": 16,
+    "matches": 28,
+    "decision_flags_in_matches": 6
+  },
+  {
+    "deck": "Unfair Exchange",
+    "for": "Town Hall club",
+    "stars": 5,
+    "prizes": 6,
+    "idea": "Two attachments a turn bring Triple Cannon online for a guaranteed 60. Dragon Tornado forces in a new target for the next volley.",
+    "match_effects": [
+      {
+        "type": "coin_flip_override",
+        "applies_to": "opponent",
+        "result": "heads"
+      },
+      {
+        "type": "extra_energy_per_turn",
+        "count": 2
+      }
+    ],
+    "winrate": 0.9286,
+    "wins": 13,
+    "matches": 14,
+    "decision_flags_in_matches": 1
+  },
+  {
+    "deck": "Drinks on the House",
+    "for": "Town Hall club",
+    "stars": 3,
+    "prizes": 6,
+    "idea": "Naptime heals without sleep and the ducks can use both halves of their cards. Two different two-Energy openings lead to a choice of 40s.",
+    "match_effects": [
+      {
+        "type": "rainbow_energy"
+      },
+      {
+        "type": "no_status_effects"
+      },
+      {
+        "type": "opening_hand_size",
+        "count": 9
+      }
+    ],
+    "winrate": 0.5,
+    "wins": 7,
+    "matches": 14,
+    "decision_flags_in_matches": 0
+  },
+  {
+    "deck": "No Strings Attached",
+    "for": "Town Hall club",
+    "stars": 4,
+    "prizes": 6,
+    "idea": "Geodude recruits without paying the Trainer tax. Dugtrio can Lie Low for a turn, then Earthdrill with extra force.",
+    "match_effects": [
+      {
+        "type": "trainer_discard_cost",
+        "count": 2
+      },
+      {
+        "type": "type_damage_bonus",
+        "pokemon_type": "Fighting",
+        "amount": 10
+      }
+    ],
+    "winrate": 0.5714,
+    "wins": 8,
+    "matches": 14,
+    "decision_flags_in_matches": 2
+  },
+  {
+    "deck": "Man of the Match",
+    "for": "Town Hall club",
+    "stars": 5,
+    "prizes": 6,
+    "idea": "Giovanni can evolve Machop immediately. Risky Attack has no downside and a repeated Leek Slap is worth a pair of prizes.",
+    "match_effects": [
+      {
+        "type": "raw_damage_only"
+      },
+      {
+        "type": "double_prizes"
+      }
+    ],
+    "winrate": 0.9286,
+    "wins": 13,
+    "matches": 14,
+    "decision_flags_in_matches": 0
+  },
+  {
+    "deck": "A Little Bit of Venom",
+    "for": "Town Hall club",
+    "stars": 5,
+    "prizes": 4,
+    "idea": "Toxic Secretion is the destination, so Kakuna stays in its cocoon. Fast-Acting Poison also lands both coins.",
+    "match_effects": [
+      {
+        "type": "poison_damage_multiplier",
+        "multiplier": 3
+      },
+      {
+        "type": "coin_flip_override",
+        "applies_to": "opponent",
+        "result": "heads"
+      }
+    ],
+    "winrate": 0.7143,
+    "wins": 10,
+    "matches": 14,
+    "decision_flags_in_matches": 0
+  },
+  {
+    "deck": "Kick the Habit",
+    "for": "Town Hall club",
+    "stars": 4,
+    "prizes": 6,
+    "idea": "Flame Pillar returns its discarded Fire to hand for another healing attachment. Both evolved horses retire for free.",
+    "match_effects": [
+      {
+        "type": "energy_attach_full_heal"
+      },
+      {
+        "type": "opening_hand_size",
+        "count": 8
+      },
+      {
+        "type": "attack_energy_to_hand",
+        "pokemon_name": "Rapidash",
+        "applies_to": "opponent"
+      }
+    ],
+    "winrate": 0.6429,
+    "wins": 9,
+    "matches": 14,
+    "decision_flags_in_matches": 0
+  },
+  {
+    "deck": "No Smoke Without Fire",
+    "for": "Town Hall club",
+    "stars": 4,
+    "prizes": 6,
+    "idea": "Firebreathing and Fire Tail Slap both deliver 20 for one Fire without losing an attachment. Blaine powers up Fire Claws before an opponent can recover.",
+    "match_effects": [
+      {
+        "type": "coin_flip_override",
+        "result": "heads"
+      },
+      {
+        "type": "no_healing"
+      }
+    ],
+    "winrate": 0.5714,
+    "wins": 8,
+    "matches": 14,
+    "decision_flags_in_matches": 0
+  },
+  {
+    "deck": "Break the Sound Barrier",
+    "for": "Town Hall club",
+    "stars": 5,
+    "prizes": 6,
+    "idea": "Brock’s Golbat dives for 40 on one Energy. Koga’s partner can follow with a boosted Bite or Sonic Scream without a retreat cost.",
+    "match_effects": [
+      {
+        "type": "ignore_resistance"
+      },
+      {
+        "type": "stage_damage_bonus",
+        "basic": 0,
+        "stage1": 20,
+        "stage2": 0
+      }
+    ],
+    "winrate": 1,
+    "wins": 14,
+    "matches": 14,
+    "decision_flags_in_matches": 2
+  },
+  {
+    "deck": "Plain Sailing",
+    "for": "Town Hall club",
+    "stars": 5,
+    "prizes": 6,
+    "idea": "Hyper Flame keeps its Fire. Double-edge and Take Down keep their damage but lose the recoil.",
+    "match_effects": [
+      {
+        "type": "raw_damage_only"
+      },
+      {
+        "type": "max_hp_modifier",
+        "amount": 20
+      }
+    ],
+    "winrate": 0.8571,
+    "wins": 12,
+    "matches": 14,
+    "decision_flags_in_matches": 0
+  },
+  {
+    "deck": "One Good Turn",
+    "for": "Town Hall club",
+    "stars": 4,
+    "prizes": 6,
+    "idea": "Ninja Trick, Alert and Hind Kick can all switch the front spot even when there is no retreat. Muk waits for the incoming hit.",
+    "match_effects": [
+      {
+        "type": "no_retreat"
+      },
+      {
+        "type": "rainbow_energy",
+        "applies_to": "opponent"
+      }
+    ],
+    "winrate": 0.5714,
+    "wins": 8,
+    "matches": 14,
+    "decision_flags_in_matches": 1
+  },
+  {
+    "deck": "The Nerve Centre",
+    "for": "Town Hall club",
+    "stars": 5,
+    "prizes": 6,
+    "idea": "Barrier Attack and the Colourless shield take 20 off the next hit. Charge Electrode behind Porygon or hold someone in place with Jynx’s Hug.",
+    "match_effects": [
+      {
+        "type": "rainbow_energy"
+      },
+      {
+        "type": "type_damage_reduction",
+        "pokemon_type": "Colorless",
+        "amount": 10
+      }
+    ],
+    "winrate": 0.8571,
+    "wins": 12,
+    "matches": 14,
+    "decision_flags_in_matches": 0
+  },
+  {
+    "deck": "Waterproof",
+    "for": "Town Hall club",
+    "stars": 5,
+    "prizes": 6,
+    "idea": "Diamond Dust and Blizzard soften a bench that cannot heal. Double attachment fills Lapras’s Water Gun while Gust picks the prize.",
+    "match_effects": [
+      {
+        "type": "no_healing"
+      },
+      {
+        "type": "extra_energy_per_turn",
+        "count": 2
+      },
+      {
+        "type": "max_hp_modifier",
+        "amount": 10
+      },
+      {
+        "type": "attack_damage_bonus",
+        "pokemon_name": "Articuno",
+        "amount": 10,
+        "applies_to": "opponent"
+      }
+    ],
+    "winrate": 0.8571,
+    "wins": 12,
+    "matches": 14,
+    "decision_flags_in_matches": 1
+  },
+  {
+    "deck": "Rubbish Day",
+    "for": "Town Hall club",
+    "stars": 5,
+    "prizes": 6,
+    "idea": "Draw through a small deck fast, pick good Trainers back up with Scavenge, then use Trash Exchange to survive the race.",
+    "match_effects": [
+      {
+        "type": "draw_count",
+        "count": 3
+      },
+      {
+        "type": "trainer_discard_cost",
+        "count": 1
+      }
+    ],
+    "winrate": 1,
+    "wins": 14,
+    "matches": 14,
+    "decision_flags_in_matches": 1
+  },
+  {
+    "deck": "One Hit Wonders",
+    "for": "Town Hall club",
+    "stars": 4,
+    "prizes": 4,
+    "idea": "Leek Slap and Ancestral Memory only work once per stay. Scoop Up resets them and Star Boomerang can reset itself.",
+    "match_effects": [
+      {
+        "type": "double_prizes"
+      },
+      {
+        "type": "opening_hand_size",
+        "count": 5
+      }
+    ],
+    "winrate": 0.5714,
+    "wins": 8,
+    "matches": 14,
+    "decision_flags_in_matches": 0
+  },
+  {
+    "deck": "Horn Section",
+    "for": "Town Hall club",
+    "stars": 5,
+    "prizes": 4,
+    "idea": "The coin can’t spoil Horn Hazard and Careless Tackle has lost the recoil. Grass attacks hit an extra ten.",
+    "match_effects": [
+      {
+        "type": "type_damage_bonus",
+        "pokemon_type": "Grass",
+        "amount": 10
+      },
+      {
+        "type": "coin_flip_override",
+        "applies_to": "opponent",
+        "result": "heads"
+      },
+      {
+        "type": "no_self_damage",
+        "pokemon_name": "Erika's Bellsprout",
+        "applies_to": "opponent"
+      }
+    ],
+    "winrate": 0.9286,
+    "wins": 13,
+    "matches": 14,
+    "decision_flags_in_matches": 0
+  },
+  {
+    "deck": "Dolly Mixture",
+    "for": "Town Hall club",
+    "stars": 5,
+    "prizes": 6,
+    "idea": "Dolls and Fossils concede no prizes even when the stakes double. Kangaskhan draws into Double Colorless for the heavyweights.",
+    "match_effects": [
+      {
+        "type": "bench_size_limit",
+        "size": 3
+      },
+      {
+        "type": "double_prizes"
+      }
+    ],
+    "winrate": 0.8571,
+    "wins": 12,
+    "matches": 14,
+    "decision_flags_in_matches": 0
+  },
+  {
+    "deck": "The Last Straw",
+    "for": "Town Hall club",
+    "stars": 5,
+    "prizes": 6,
+    "idea": "Draw three a turn. Natural Healing, Kindle and Defender buy time while Nightly Garbage Run keeps refilling the deck. Fervor feeds Dive Bomb.",
+    "match_effects": [
+      {
+        "type": "draw_count",
+        "count": 3
+      },
+      {
+        "type": "type_damage_reduction",
+        "applies_to": "opponent",
+        "pokemon_type": "Fire",
+        "amount": 10
+      }
+    ],
+    "winrate": 0.8571,
+    "wins": 12,
+    "matches": 14,
+    "decision_flags_in_matches": 0
+  },
+  {
+    "deck": "Lucky Dip",
+    "for": "Town Hall club",
+    "stars": 3,
+    "prizes": 4,
+    "idea": "The big hand supplies Double Colorless for four different ways of borrowing a move. Gust chooses whose attack to try.",
+    "match_effects": [
+      {
+        "type": "rainbow_energy"
+      },
+      {
+        "type": "opening_hand_size",
+        "count": 12
+      },
+      {
+        "type": "double_prizes"
+      }
+    ],
+    "winrate": 0.5,
+    "wins": 7,
+    "matches": 14,
+    "decision_flags_in_matches": 0
+  }
+]
