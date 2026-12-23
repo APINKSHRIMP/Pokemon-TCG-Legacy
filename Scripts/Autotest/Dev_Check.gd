@@ -14,6 +14,7 @@ extends Node
 ##     --print=a,b                  progress values to print at the end
 ##     --wait=SECONDS               time before the picture (a cutscene playing)
 ##     --items=a,b                  key items owned
+##     --keys=...                   key names, hold:KEY:SECONDS, click:x:y, tp:x:y (moves the player), waitN, shot
 ##     --at=x,y --zoom=2            a close-up around a point instead of the whole map
 ##   --cutscene=ID[,ID]              launches debug-menu cutscenes (DebugCutscenes ids) one after another
 ##     --film=SECONDS [--every=2]   saves one sheet of small pictures, one every so often (with --advance, Confirm all through)
@@ -173,6 +174,10 @@ func _press_keys(steps: PackedStringArray) -> void:
 			continue
 		if step.begins_with("wait"):
 			await get_tree().create_timer(float(step.trim_prefix("wait"))).timeout
+			continue
+		if step.begins_with("tp:"):
+			var walker := get_tree().current_scene.get_node("Player") as Node2D
+			walker.global_position = Vector2(float(step.get_slice(":", 1)), float(step.get_slice(":", 2)))
 			continue
 		if step.begins_with("hold:"):
 			var key := OS.find_keycode_from_string(step.get_slice(":", 1))

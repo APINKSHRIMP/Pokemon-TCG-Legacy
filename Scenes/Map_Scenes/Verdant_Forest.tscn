@@ -31,6 +31,42 @@
 [ext_resource type="Script" uid="uid://bbrlrblh7j22j" path="res://Scripts/Objects_And_Classes/Fishing/Fishing_Zone.gd" id="30_0qbvq"]
 [ext_resource type="Script" uid="uid://cphl8h5xtm64h" path="res://Scripts/Map_Scripts/Interactables_Script.gd" id="int_script"]
 
+[ext_resource type="Texture2D" path="res://Image_Assets/Map_Objects/Forest/Market/Coin_Stall.png" id="mk0"]
+[ext_resource type="Texture2D" path="res://Image_Assets/Map_Objects/Forest/Market/Coin_Stall_Roof.png" id="mr0"]
+[ext_resource type="Texture2D" path="res://Image_Assets/Map_Objects/Forest/Market/Hex_Stall.png" id="mk1"]
+[ext_resource type="Texture2D" path="res://Image_Assets/Map_Objects/Forest/Market/Hex_Stall_Roof.png" id="mr1"]
+[ext_resource type="Texture2D" path="res://Image_Assets/Map_Objects/Forest/Market/Sleeve_Stall.png" id="mk2"]
+[ext_resource type="Texture2D" path="res://Image_Assets/Map_Objects/Forest/Market/Sleeve_Stall_Roof.png" id="mr2"]
+[ext_resource type="Texture2D" path="res://Image_Assets/Map_Objects/Forest/Market/Flower_Arch.png" id="mka"]
+[ext_resource type="Texture2D" path="res://Image_Assets/Map_Sheets/Image_Sheets/Verdant_Forest.png" id="mks"]
+
+[sub_resource type="RectangleShape2D" id="MK0"]
+size = Vector2(72, 22)
+
+[sub_resource type="RectangleShape2D" id="MK1"]
+size = Vector2(5, 6)
+
+[sub_resource type="RectangleShape2D" id="MK2"]
+size = Vector2(26, 16)
+
+[sub_resource type="RectangleShape2D" id="MK3"]
+size = Vector2(13, 9)
+
+[sub_resource type="RectangleShape2D" id="MK4"]
+size = Vector2(28, 9)
+
+[sub_resource type="RectangleShape2D" id="MK5"]
+size = Vector2(10, 8)
+
+[sub_resource type="RectangleShape2D" id="MK6"]
+size = Vector2(440, 36)
+
+[sub_resource type="RectangleShape2D" id="MK7"]
+size = Vector2(28, 240)
+
+[sub_resource type="RectangleShape2D" id="MK8"]
+size = Vector2(24, 235)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mk6rm"]
 size = Vector2(19, 7)
 
@@ -1076,6 +1112,274 @@ shape = SubResource("CapsuleShape2D_bwdsp")
 position = Vector2(-814.5, -1165)
 shape = SubResource("RectangleShape2D_whj4y")
 
+[node name="Forest Market" type="Node2D" parent="TILE_MAPS"]
+
+[node name="Ground" type="TileMapLayer" parent="TILE_MAPS/Forest Market"]
+position = Vector2(250, 1486)
+tile_map_data = PackedByteArray("AAAAAAAAAAAYABQAAAABAAAAAAAaABQAAAACAAAAAAAZABQAAAADAAAAAAAaABQAAAAEAAAAAAAZABQAAAAFAAAAAAAaABQAAAAGAAAAAAAZABQAAAAHAAAAAAAaABQAAAAIAAAAAAAZABQAAAAJAAAAAAAaABQAAAAKAAAAAAAZABQAAAALAAAAAAAaABQAAAAMAAAAAAAZABQAAAANAAAAAAAaABQAAAAOAAAAAAAZABQAAAAPAAAAAAAaABQAAAAQAAAAAAAZABQAAAARAAAAAAAaABQAAAASAAAAAAAZABQAAAATAAAAAAAaABQAAAAUAAAAAAAZABQAAAAVAAAAAAAaABQAAAAWAAAAAAAbABQAAAAAAAEAAAAYABYAAAABAAEAAAAaABYAAAACAAEAAAAZABYAAAADAAEAAAAaABYAAAAEAAEAAAAZABYAAAAFAAEAAAAaABYAAAAGAAEAAAAZABYAAAAHAAEAAAAaABYAAAAIAAEAAAAZABYAAAAJAAEAAAAaABYAAAAKAAEAAAAZABYAAAALAAEAAAAaABYAAAAMAAEAAAAZABYAAAANAAEAAAAaABYAAAAOAAEAAAAZABYAAAAPAAEAAAAaABYAAAAQAAEAAAAZABYAAAARAAEAAAAaABYAAAASAAEAAAAZABYAAAATAAEAAAAaABYAAAAUAAEAAAAZABYAAAAVAAEAAAAaABYAAAAWAAEAAAAbABYAAAAAAAIAAAAYABUAAAABAAIAAAAaABUAAAACAAIAAAAZABUAAAADAAIAAAAaABUAAAAEAAIAAAAZABUAAAAFAAIAAAAaABUAAAAGAAIAAAAZABUAAAAHAAIAAAAaABUAAAAIAAIAAAAZABUAAAAJAAIAAAAaABUAAAAKAAIAAAAZABUAAAALAAIAAAAaABUAAAAMAAIAAAAZABUAAAANAAIAAAAaABUAAAAOAAIAAAAZABUAAAAPAAIAAAAaABUAAAAQAAIAAAAZABUAAAARAAIAAAAaABUAAAASAAIAAAAZABUAAAATAAIAAAAaABUAAAAUAAIAAAAZABUAAAAVAAIAAAAaABUAAAAWAAIAAAAbABUAAAAAAAMAAAAYABYAAAABAAMAAAAaABYAAAACAAMAAAAZABYAAAADAAMAAAAaABYAAAAEAAMAAAAZABYAAAAFAAMAAAAaABYAAAAGAAMAAAAZABYAAAAHAAMAAAAaABYAAAAIAAMAAAAZABYAAAAJAAMAAAAaABYAAAAKAAMAAAAZABYAAAALAAMAAAAaABYAAAAMAAMAAAAZABYAAAANAAMAAAAaABYAAAAOAAMAAAAZABYAAAAPAAMAAAAaABYAAAAQAAMAAAAZABYAAAARAAMAAAAaABYAAAASAAMAAAAZABYAAAATAAMAAAAaABYAAAAUAAMAAAAZABYAAAAVAAMAAAAaABYAAAAWAAMAAAAbABYAAAAAAAQAAAAYABUAAAABAAQAAAAaABUAAAACAAQAAAAZABUAAAADAAQAAAAaABUAAAAEAAQAAAAZABUAAAAFAAQAAAAaABUAAAAGAAQAAAAZABUAAAAHAAQAAAAaABUAAAAIAAQAAAAZABUAAAAJAAQAAAAaABUAAAAKAAQAAAAZABUAAAALAAQAAAAaABUAAAAMAAQAAAAZABUAAAANAAQAAAAaABUAAAAOAAQAAAAZABUAAAAPAAQAAAAaABUAAAAQAAQAAAAZABUAAAARAAQAAAAaABUAAAASAAQAAAAZABUAAAATAAQAAAAaABUAAAAUAAQAAAAZABUAAAAVAAQAAAAaABUAAAAWAAQAAAAbABUAAAAAAAUAAAAYABYAAAABAAUAAAAaABYAAAACAAUAAAAZABYAAAADAAUAAAAaABYAAAAEAAUAAAAZABYAAAAFAAUAAAAaABYAAAAGAAUAAAAZABYAAAAHAAUAAAAaABYAAAAIAAUAAAAZABYAAAAJAAUAAAAaABYAAAAKAAUAAAAZABYAAAALAAUAAAAaABYAAAAMAAUAAAAZABYAAAANAAUAAAAaABYAAAAOAAUAAAAZABYAAAAPAAUAAAAaABYAAAAQAAUAAAAZABYAAAARAAUAAAAaABYAAAASAAUAAAAZABYAAAATAAUAAAAaABYAAAAUAAUAAAAZABYAAAAVAAUAAAAaABYAAAAWAAUAAAAbABYAAAAAAAYAAAAYABcAAAABAAYAAAAaABcAAAACAAYAAAAZABcAAAADAAYAAAAaABcAAAAEAAYAAAAZABcAAAAFAAYAAAAaABcAAAAGAAYAAAAZABcAAAAHAAYAAAAaABcAAAAIAAYAAAAZABcAAAAJAAYAAAAaABcAAAAKAAYAAAAZABcAAAALAAYAAAAaABcAAAAMAAYAAAAZABcAAAANAAYAAAAaABcAAAAOAAYAAAAZABcAAAAPAAYAAAAaABcAAAAQAAYAAAAZABcAAAARAAYAAAAaABcAAAASAAYAAAAZABcAAAATAAYAAAAaABcAAAAUAAYAAAAZABcAAAAVAAYAAAAaABcAAAAWAAYAAAAbABcAAAA=")
+tile_set = ExtResource("1_vnhbh")
+
+[node name="Ground Way In" type="TileMapLayer" parent="TILE_MAPS/Forest Market"]
+position = Vector2(420, 1584)
+tile_map_data = PackedByteArray("AAAAAAAAAAAYABQAAAABAAAAAAAaABQAAAACAAAAAAAZABQAAAADAAAAAAAaABQAAAAEAAAAAAAZABQAAAAFAAAAAAAaABQAAAAGAAAAAAAbABQAAAAAAAEAAAAYABYAAAABAAEAAAAaABYAAAACAAEAAAAZABYAAAADAAEAAAAaABYAAAAEAAEAAAAZABYAAAAFAAEAAAAaABYAAAAGAAEAAAAbABYAAAAAAAIAAAAYABUAAAABAAIAAAAaABUAAAACAAIAAAAZABUAAAADAAIAAAAaABUAAAAEAAIAAAAZABUAAAAFAAIAAAAaABUAAAAGAAIAAAAbABUAAAAAAAMAAAAYABYAAAABAAMAAAAaABYAAAACAAMAAAAZABYAAAADAAMAAAAaABYAAAAEAAMAAAAZABYAAAAFAAMAAAAaABYAAAAGAAMAAAAbABYAAAAAAAQAAAAYABUAAAABAAQAAAAaABUAAAACAAQAAAAZABUAAAADAAQAAAAaABUAAAAEAAQAAAAZABUAAAAFAAQAAAAaABUAAAAGAAQAAAAbABUAAAAAAAUAAAAYABYAAAABAAUAAAAaABYAAAACAAUAAAAZABYAAAADAAUAAAAaABYAAAAEAAUAAAAZABYAAAAFAAUAAAAaABYAAAAGAAUAAAAbABYAAAAAAAYAAAAYABcAAAABAAYAAAAaABcAAAACAAYAAAAZABcAAAADAAYAAAAaABcAAAAEAAYAAAAZABcAAAAFAAYAAAAaABcAAAAGAAYAAAAbABcAAAA=")
+tile_set = ExtResource("1_vnhbh")
+
+[node name="Coin Stall" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+position = Vector2(345, 1405)
+texture = ExtResource("mk0")
+centered = false
+
+[node name="Coin Stall Roof" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+z_index = 10
+position = Vector2(345, 1405)
+texture = ExtResource("mr0")
+centered = false
+
+[node name="Hex Stall" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+position = Vector2(440, 1405)
+texture = ExtResource("mk1")
+centered = false
+
+[node name="Hex Stall Roof" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+z_index = 10
+position = Vector2(440, 1405)
+texture = ExtResource("mr1")
+centered = false
+
+[node name="Sleeve Stall" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+position = Vector2(535, 1405)
+texture = ExtResource("mk2")
+centered = false
+
+[node name="Sleeve Stall Roof" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+z_index = 10
+position = Vector2(535, 1405)
+texture = ExtResource("mr2")
+centered = false
+
+[node name="Flower Arch" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+z_index = 10
+position = Vector2(412, 1574)
+texture = ExtResource("mka")
+centered = false
+
+[node name="Stump Table" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+position = Vector2(330, 1530)
+texture = ExtResource("mks")
+centered = false
+region_enabled = true
+region_rect = Rect2(642, 176, 30, 30)
+
+[node name="Stump Seat 1" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+position = Vector2(312, 1542)
+texture = ExtResource("mks")
+centered = false
+region_enabled = true
+region_rect = Rect2(657, 96, 15, 16)
+
+[node name="Stump Seat 2" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+position = Vector2(364, 1542)
+texture = ExtResource("mks")
+centered = false
+region_enabled = true
+region_rect = Rect2(657, 96, 15, 16)
+
+[node name="Stump Table 2" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+position = Vector2(560, 1530)
+texture = ExtResource("mks")
+centered = false
+region_enabled = true
+region_rect = Rect2(642, 176, 30, 30)
+
+[node name="Stump Seat 3" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+position = Vector2(542, 1542)
+texture = ExtResource("mks")
+centered = false
+region_enabled = true
+region_rect = Rect2(657, 96, 15, 16)
+
+[node name="Stump Seat 4" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+position = Vector2(594, 1542)
+texture = ExtResource("mks")
+centered = false
+region_enabled = true
+region_rect = Rect2(657, 96, 15, 16)
+
+[node name="Log Seat" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+position = Vector2(330, 1574)
+texture = ExtResource("mks")
+centered = false
+region_enabled = true
+region_rect = Rect2(592, 96, 30, 16)
+
+[node name="Log Seat 2" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+position = Vector2(560, 1574)
+texture = ExtResource("mks")
+centered = false
+region_enabled = true
+region_rect = Rect2(592, 96, 30, 16)
+
+[node name="Fern 1" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+position = Vector2(316, 1452)
+texture = ExtResource("mks")
+centered = false
+region_enabled = true
+region_rect = Rect2(592, 144, 17, 24)
+
+[node name="Fern 2" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+position = Vector2(425, 1456)
+texture = ExtResource("mks")
+centered = false
+region_enabled = true
+region_rect = Rect2(609, 144, 17, 24)
+
+[node name="Fern 3" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+position = Vector2(520, 1456)
+texture = ExtResource("mks")
+centered = false
+region_enabled = true
+region_rect = Rect2(592, 144, 17, 24)
+
+[node name="Fern 4" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+position = Vector2(616, 1452)
+texture = ExtResource("mks")
+centered = false
+region_enabled = true
+region_rect = Rect2(609, 144, 17, 24)
+
+[node name="Fern 5" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+position = Vector2(230, 1520)
+texture = ExtResource("mks")
+centered = false
+region_enabled = true
+region_rect = Rect2(626, 144, 15, 24)
+
+[node name="Fern 6" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+position = Vector2(638, 1520)
+texture = ExtResource("mks")
+centered = false
+region_enabled = true
+region_rect = Rect2(626, 144, 15, 24)
+
+[node name="Fern 7" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+position = Vector2(248, 1598)
+texture = ExtResource("mks")
+centered = false
+region_enabled = true
+region_rect = Rect2(626, 144, 15, 24)
+
+[node name="Fern 8" type="Sprite2D" parent="TILE_MAPS/Forest Market"]
+position = Vector2(638, 1598)
+texture = ExtResource("mks")
+centered = false
+region_enabled = true
+region_rect = Rect2(626, 144, 15, 24)
+
+[node name="ForestLampMarket1" parent="TILE_MAPS/Forest Market" instance=ExtResource("6_3uusb")]
+position = Vector2(272, 1575)
+
+[node name="ForestLampMarket2" parent="TILE_MAPS/Forest Market" instance=ExtResource("6_3uusb")]
+position = Vector2(632, 1575)
+
+[node name="Market Collision" type="StaticBody2D" parent="TILE_MAPS/Forest Market"]
+visible = false
+
+[node name="Coin Stall" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(385.0, 1473.0)
+shape = SubResource("MK0")
+
+[node name="Hex Stall" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(480.0, 1473.0)
+shape = SubResource("MK0")
+
+[node name="Sleeve Stall" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(575.0, 1473.0)
+shape = SubResource("MK0")
+
+[node name="Arch Left" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(414.5, 1625.0)
+shape = SubResource("MK1")
+
+[node name="Arch Right" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(525.5, 1625.0)
+shape = SubResource("MK1")
+
+[node name="Stump Table" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(345.0, 1550.0)
+shape = SubResource("MK2")
+
+[node name="Stump Seat 1" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(319.5, 1551.5)
+shape = SubResource("MK3")
+
+[node name="Stump Seat 2" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(371.5, 1551.5)
+shape = SubResource("MK3")
+
+[node name="Stump Table 2" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(575.0, 1550.0)
+shape = SubResource("MK2")
+
+[node name="Stump Seat 3" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(549.5, 1551.5)
+shape = SubResource("MK3")
+
+[node name="Stump Seat 4" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(601.5, 1551.5)
+shape = SubResource("MK3")
+
+[node name="Log Seat" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(345.0, 1584.5)
+shape = SubResource("MK4")
+
+[node name="Log Seat 2" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(575.0, 1584.5)
+shape = SubResource("MK4")
+
+[node name="Fern 1" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(324.0, 1470.0)
+shape = SubResource("MK5")
+
+[node name="Fern 2" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(433.0, 1474.0)
+shape = SubResource("MK5")
+
+[node name="Fern 3" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(528.0, 1474.0)
+shape = SubResource("MK5")
+
+[node name="Fern 4" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(624.0, 1470.0)
+shape = SubResource("MK5")
+
+[node name="Fern 5" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(238.0, 1538.0)
+shape = SubResource("MK5")
+
+[node name="Fern 6" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(646.0, 1538.0)
+shape = SubResource("MK5")
+
+[node name="Fern 7" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(256.0, 1616.0)
+shape = SubResource("MK5")
+
+[node name="Fern 8" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(646.0, 1616.0)
+shape = SubResource("MK5")
+
+[node name="North Edge" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(442.0, 1438.0)
+shape = SubResource("MK6")
+
+[node name="West Edge" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(210.0, 1520.0)
+shape = SubResource("MK7")
+
+[node name="East Edge" type="CollisionShape2D" parent="TILE_MAPS/Forest Market/Market Collision"]
+position = Vector2(680.0, 1517.5)
+shape = SubResource("MK8")
+
 [node name="PONDS" type="TileMap" parent="TILE_MAPS" unique_id=1867616929]
 format = 2
 
@@ -1876,7 +2180,7 @@ tile_map_data = PackedByteArray("AABUAD0AAAATAAkAAABUAD4AAAATAAoAAABUAD8AAAATAAk
 tile_set = ExtResource("1_vnhbh")
 
 [node name="RocketHut" type="TileMapLayer" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L" unique_id=1125898014]
-position = Vector2(-18, -31)
+position = Vector2(-28, 400)
 scale = Vector2(1.2, 1.2)
 tile_map_data = PackedByteArray("AAD7//7/AAAQABYAAAD7////AAAQABcAAAD8//3/AAARABUAAAD8//7/AAARABYAAAD8////AAARABcAAAD9//3/AAASABUAAAD9//7/AAASABYAAAD9////AAASABcAAAD+//3/AAATABUAAAD+//7/AAATABYAAAD+////AAATABcAAAD///7/AAAUABYAAAD/////AAAUABcAAAD7//z/AAAQABQAAAD7//3/AAAQABUAAAD8//v/AAARABMAAAD8//z/AAARABQAAAD9//v/AAASABMAAAD9//z/AAASABQAAAD+//v/AAATABMAAAD+//z/AAATABQAAAD///z/AAAUABQAAAD///3/AAAUABUAAAA=")
 tile_set = ExtResource("1_vnhbh")
@@ -1970,9 +2274,6 @@ position = Vector2(612, 673)
 [node name="MediumTree36" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=580902957 instance=ExtResource("8_6ll1i")]
 position = Vector2(-145, 864)
 
-[node name="MediumTree61" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=617158733 instance=ExtResource("8_6ll1i")]
-position = Vector2(-118, 897)
-
 [node name="DarkVinesTree35" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1526193305 instance=ExtResource("7_442b1")]
 position = Vector2(-192, 837)
 
@@ -2030,17 +2331,14 @@ position = Vector2(631, 758)
 [node name="DarkTree59" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=235785678 instance=ExtResource("4_0jajs")]
 position = Vector2(663, 791)
 
-[node name="LightVinesTree35" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1838205920 instance=ExtResource("6_7yrxg")]
-position = Vector2(-46, 895)
-
 [node name="MediumTree37" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=960109040 instance=ExtResource("8_6ll1i")]
-position = Vector2(121, 879)
+position = Vector2(121, 835.0)
 
 [node name="DarkVinesTree36" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=821841820 instance=ExtResource("7_442b1")]
-position = Vector2(33, 880)
+position = Vector2(33, 836.0)
 
 [node name="LightVinesTree36" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=612988690 instance=ExtResource("6_7yrxg")]
-position = Vector2(196, 868)
+position = Vector2(196, 824.0)
 
 [node name="MediumTree38" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1374213238 instance=ExtResource("8_6ll1i")]
 position = Vector2(276, 781)
@@ -2178,65 +2476,14 @@ position = Vector2(386, 852)
 [node name="MediumVinesTree41" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1179800231 instance=ExtResource("9_x6xh7")]
 position = Vector2(-186, 915)
 
-[node name="DarkTree41" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1817205062 instance=ExtResource("4_0jajs")]
-position = Vector2(0, 925)
-
-[node name="LightTree41" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1500497352 instance=ExtResource("5_efv3c")]
-position = Vector2(-84, 928)
-
-[node name="MediumTree41" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=58673865 instance=ExtResource("8_6ll1i")]
-position = Vector2(-50, 954)
-
 [node name="MediumTree49" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=608040166 instance=ExtResource("8_6ll1i")]
 position = Vector2(-12, 803)
-
-[node name="MediumTree60" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=530631594 instance=ExtResource("8_6ll1i")]
-position = Vector2(-133, 960)
-
-[node name="DarkVinesTree40" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=52274648 instance=ExtResource("7_442b1")]
-position = Vector2(-89, 992)
-
-[node name="MediumVinesTree42" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1784986138 instance=ExtResource("9_x6xh7")]
-position = Vector2(80, 910)
-
-[node name="LightVinesTree40" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1714368988 instance=ExtResource("6_7yrxg")]
-position = Vector2(52, 945)
-
-[node name="DarkTree42" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=980798071 instance=ExtResource("4_0jajs")]
-position = Vector2(255, 907)
 
 [node name="LightTree50" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1062251943 instance=ExtResource("5_efv3c")]
 position = Vector2(369, 903)
 
-[node name="LightTree42" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1532452813 instance=ExtResource("5_efv3c")]
-position = Vector2(165, 916)
-
-[node name="LightTree56" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=466021254 instance=ExtResource("5_efv3c")]
-position = Vector2(116, 942)
-
-[node name="LightTree57" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1363195348 instance=ExtResource("5_efv3c")]
-position = Vector2(66, 982)
-
-[node name="MediumTree62" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=808082202 instance=ExtResource("8_6ll1i")]
-position = Vector2(-1, 987)
-
-[node name="MediumTree42" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1567451742 instance=ExtResource("8_6ll1i")]
-position = Vector2(212, 946)
-
-[node name="MediumTree59" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=285949610 instance=ExtResource("8_6ll1i")]
-position = Vector2(184, 973)
-
-[node name="DarkVinesTree41" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=563408390 instance=ExtResource("7_442b1")]
-position = Vector2(133, 990)
-
 [node name="MediumVinesTree43" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=854704112 instance=ExtResource("9_x6xh7")]
 position = Vector2(323, 930)
-
-[node name="LightVinesTree41" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=435215390 instance=ExtResource("6_7yrxg")]
-position = Vector2(280, 956)
-
-[node name="LightVinesTree50" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=876828892 instance=ExtResource("6_7yrxg")]
-position = Vector2(250, 991)
 
 [node name="DarkVinesTree42" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1514832941 instance=ExtResource("7_442b1")]
 position = Vector2(344, 974)
@@ -2365,39 +2612,6 @@ scale = Vector2(-1, 1)
 position = Vector2(-1154, 1210)
 scale = Vector2(-1, 1)
 
-[node name="DarkTree47" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=941425116 instance=ExtResource("4_0jajs")]
-position = Vector2(112, 1013)
-
-[node name="MediumTree67" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=2111362204 instance=ExtResource("8_6ll1i")]
-position = Vector2(27, 1024)
-
-[node name="MediumTree68" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=572821953 instance=ExtResource("8_6ll1i")]
-position = Vector2(-41, 1014)
-
-[node name="DarkVinesTree49" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1336321741 instance=ExtResource("7_442b1")]
-position = Vector2(-56, 1050)
-
-[node name="LightVinesTree52" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=115560216 instance=ExtResource("6_7yrxg")]
-position = Vector2(168, 1027)
-
-[node name="LightTree61" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1979997466 instance=ExtResource("5_efv3c")]
-position = Vector2(228, 1030)
-
-[node name="LightTree62" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=371829837 instance=ExtResource("5_efv3c")]
-position = Vector2(87, 1051)
-
-[node name="MediumTree69" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=615755133 instance=ExtResource("8_6ll1i")]
-position = Vector2(20, 1056)
-
-[node name="MediumTree70" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=717183863 instance=ExtResource("8_6ll1i")]
-position = Vector2(313, 1024)
-
-[node name="MediumTree71" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1295977148 instance=ExtResource("8_6ll1i")]
-position = Vector2(271, 1052)
-
-[node name="DarkVinesTree50" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1741730008 instance=ExtResource("7_442b1")]
-position = Vector2(156, 1050)
-
 [node name="LightVinesTree53" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1308630058 instance=ExtResource("6_7yrxg")]
 position = Vector2(408, 1030)
 
@@ -2406,12 +2620,6 @@ position = Vector2(349, 1056)
 
 [node name="MediumTree73" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=576272730 instance=ExtResource("8_6ll1i")]
 position = Vector2(435, 1078)
-
-[node name="MediumTree72" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1766190219 instance=ExtResource("8_6ll1i")]
-position = Vector2(217, 1080)
-
-[node name="DarkVinesTree63" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1584384110 instance=ExtResource("7_442b1")]
-position = Vector2(123, 1086)
 
 [node name="LightVinesTree65" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=2031066499 instance=ExtResource("6_7yrxg")]
 position = Vector2(310, 1081)
@@ -2424,12 +2632,6 @@ position = Vector2(-265, 1021)
 
 [node name="DarkTree48" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1707851212 instance=ExtResource("4_0jajs")]
 position = Vector2(-206, 1023)
-
-[node name="LightVinesTree55" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=1598364884 instance=ExtResource("6_7yrxg")]
-position = Vector2(-138, 1017)
-
-[node name="LightVinesTree56" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=2037922908 instance=ExtResource("6_7yrxg")]
-position = Vector2(-119, 1061)
 
 [node name="MediumTree77" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/MAGIKARP_POND_L_TREES/MAGIKARP_TREES_BOTTOM" unique_id=116823862 instance=ExtResource("8_6ll1i")]
 position = Vector2(-184, 1066)
@@ -2808,7 +3010,7 @@ visible = false
 polygon = PackedVector2Array(-369, -49, -369, -97, -339, -97, -339, -145, -309, -145, -309, -180, -261, -180, -261, -233, -292, -233, -292, -325, -161, -325, -161, -293, -132, -293, -132, -325, -102, -325, -102, -355, -34, -355, -34, -323, -4, -323, -4, -290, 25, -290, 25, -321, 160, -321, 160, -250, 124, -250, 124, -163, 159, -163, 159, -132, 206, -132, 206, -115, 236, -115, 237, -148, 251, -148, 251, -178, 282, -178, 282, -209, 313, -209, 313, -243, 429, -243, 429, -159, 394, -159, 394, -117, 364, -117, 364, -42, 346, -42, 346, -32, 31, -32, 31, -48, 18, -48, 18, -63, 2, -63, 2, -74, -11, -74, -11, -91, -119, -91, -119, -75, -138, -75, -138, -63, -155, -63, -155, -45, -172, -45, -172, -32, -382, -32, -382, -49)
 
 [node name="Hut" type="CollisionShape2D" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/Karp_Collision" unique_id=933818135]
-position = Vector2(-67, -113)
+position = Vector2(-77, 318)
 shape = SubResource("CircleShape2D_mu53r")
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="TILE_MAPS/PONDS/MAGIKARP_POND_L/Karp_Collision" unique_id=15601910]
@@ -5741,7 +5943,7 @@ rotation = -3.1415925
 scale = Vector2(1, -1)
 
 [node name="ForestLamp24" parent="TILE_MAPS/LIGHTS" unique_id=2116124049 instance=ExtResource("6_3uusb")]
-position = Vector2(449, 1626)
+position = Vector2(549.0, 1626)
 rotation = -3.1415925
 scale = Vector2(1, -1)
 
@@ -6597,7 +6799,7 @@ metadata/target_scene = "res://Scenes/Map_Scenes/Gym_Plaza.tscn"
 metadata/spawn_side = "below"
 
 [node name="DoorArea_RocketMart" type="CollisionShape2D" parent="Door Areas" unique_id=1006479648]
-position = Vector2(308, -447)
+position = Vector2(298, -16)
 shape = SubResource("RectangleShape2D_x6xh7")
 metadata/target_scene = "res://Scenes/Map_Scenes/Rocket_Mart.tscn"
 metadata/spawn_side = "below"

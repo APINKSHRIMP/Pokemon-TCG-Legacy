@@ -141,7 +141,7 @@ const INTERIORS := {
 	"Cafe":                       ["Celeste_Harbour", Vector2(816, 1093)],
 	"TrainStation":               ["Celeste_Harbour", Vector2(1002, 1043)],
 	"Hotel":                      ["Celeste_Harbour", Vector2(1072, 1045)],
-	"Rocket_Mart":                ["Verdant_Forest", Vector2(288, 690)],
+	"Rocket_Mart":                ["Verdant_Forest", Vector2(333, 775)],
 	"Windmill":                   ["Verdant_Forest", Vector2(1010, 422)],
 	"Gym_Challenge_Reception":    ["Gym_Plaza", Vector2(625, 213)],
 	"Gym_Challenge_Hall":         ["Gym_Plaza", Vector2(625, 213)],
