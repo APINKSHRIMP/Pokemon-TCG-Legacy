@@ -1,0 +1,391 @@
+{
+  "flyers": {
+    "Morning": {
+      "chance": 25,
+      "interval": 29,
+      "table": [
+        {
+          "species": "278_Wingull",
+          "percent": 100,
+          "min": 1,
+          "max": 3
+        }
+      ]
+    },
+    "Afternoon": {
+      "chance": 25,
+      "interval": 29,
+      "table": [
+        {
+          "species": "458_Mantyke",
+          "percent": 100,
+          "min": 1,
+          "max": 3
+        }
+      ]
+    },
+    "Evening": {
+      "chance": 25,
+      "interval": 29,
+      "table": [
+        {
+          "species": "226_Mantine",
+          "percent": 100,
+          "min": 1,
+          "max": 3
+        }
+      ]
+    },
+    "Night": {
+      "chance": 25,
+      "interval": 29,
+      "table": [
+        {
+          "species": "279_Pelipper",
+          "percent": 100,
+          "min": 1,
+          "max": 3
+        }
+      ]
+    }
+  },
+  "spawn_points": [
+    {
+      "id": "fishing_spot_1",
+      "template": "fishing_spot",
+      "at": [
+        1054,
+        1324
+      ],
+      "group": "fishing_spot_1",
+      "region": [
+        908,
+        1218,
+        1200,
+        1430
+      ],
+      "tables": {
+        "Morning": {
+          "table": [
+            {
+              "species": "222_Corsola",
+              "percent": 42
+            },
+            {
+              "species": "564_Tirtouga",
+              "percent": 26
+            },
+            {
+              "species": "565_Carracosta",
+              "percent": 7
+            },
+            {
+              "species": "771_Pyukumuku",
+              "percent": 25
+            }
+          ]
+        },
+        "Afternoon": {
+          "table": [
+            {
+              "species": "458_Mantyke",
+              "percent": 36
+            },
+            {
+              "species": "226_Mantine",
+              "percent": 16
+            },
+            {
+              "species": "211_Qwilfish_Hisuian",
+              "percent": 38
+            },
+            {
+              "species": "904_Overqwil",
+              "percent": 10
+            }
+          ]
+        },
+        "Evening": {
+          "table": [
+            {
+              "species": "594_Alomomola",
+              "percent": 24
+            },
+            {
+              "species": "370_Luvdisc",
+              "percent": 45
+            },
+            {
+              "species": "779_Bruxish",
+              "percent": 26
+            },
+            {
+              "species": "882_Dracovish",
+              "percent": 5
+            }
+          ]
+        },
+        "Night": {
+          "table": [
+            {
+              "species": "690_Skrelp",
+              "percent": 39
+            },
+            {
+              "species": "691_Dragalge",
+              "percent": 11
+            },
+            {
+              "species": "747_Mareanie",
+              "percent": 38
+            },
+            {
+              "species": "748_Toxapex",
+              "percent": 12
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "static_1",
+      "template": "static",
+      "group": "static_1",
+      "pattern": "idle_random",
+      "at": [
+        564,
+        588
+      ],
+      "tables": {
+        "Morning": {
+          "chance": 92,
+          "table": [
+            {
+              "species": "019_Rattata_Alolan",
+              "percent": 100
+            }
+          ]
+        },
+        "Afternoon": {
+          "chance": 50,
+          "table": [
+            {
+              "species": "037_Vulpix_Alolan",
+              "percent": 100
+            }
+          ]
+        },
+        "Evening": {
+          "chance": 50,
+          "table": [
+            {
+              "species": "019_Rattata_Alolan",
+              "percent": 100
+            }
+          ]
+        },
+        "Night": {
+          "chance": 50,
+          "table": [
+            {
+              "species": "037_Vulpix_Alolan",
+              "percent": 100
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "static_2",
+      "template": "static",
+      "group": "static_2",
+      "pattern": "idle_random",
+      "at": [
+        1515,
+        543
+      ],
+      "tables": {
+        "Morning": {
+          "chance": 50,
+          "table": [
+            {
+              "species": "074_Geodude_Alolan",
+              "percent": 100
+            }
+          ]
+        },
+        "Afternoon": {
+          "chance": 92,
+          "table": [
+            {
+              "species": "050_Diglett_Alolan",
+              "percent": 100
+            }
+          ]
+        },
+        "Evening": {
+          "chance": 50,
+          "table": [
+            {
+              "species": "074_Geodude_Alolan",
+              "percent": 100
+            }
+          ]
+        },
+        "Night": {
+          "chance": 50,
+          "table": [
+            {
+              "species": "050_Diglett_Alolan",
+              "percent": 100
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "static_3",
+      "template": "static",
+      "group": "static_3",
+      "pattern": "idle_random",
+      "at": [
+        918,
+        956
+      ],
+      "tables": {
+        "Morning": {
+          "chance": 50,
+          "table": [
+            {
+              "species": "052_Meowth_Alolan",
+              "percent": 100
+            }
+          ]
+        },
+        "Afternoon": {
+          "chance": 50,
+          "table": [
+            {
+              "species": "088_Grimer_Alolan",
+              "percent": 100
+            }
+          ]
+        },
+        "Evening": {
+          "chance": 92,
+          "table": [
+            {
+              "species": "052_Meowth_Alolan",
+              "percent": 100
+            }
+          ]
+        },
+        "Night": {
+          "chance": 50,
+          "table": [
+            {
+              "species": "088_Grimer_Alolan",
+              "percent": 100
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "static_4",
+      "template": "static",
+      "group": "static_4",
+      "pattern": "idle_random",
+      "at": [
+        1230,
+        476
+      ],
+      "tables": {
+        "Morning": {
+          "chance": 50,
+          "table": [
+            {
+              "species": "027_Sandshrew_Alolan",
+              "percent": 100
+            }
+          ]
+        },
+        "Afternoon": {
+          "chance": 50,
+          "table": [
+            {
+              "species": "037_Vulpix_Alolan",
+              "percent": 100
+            }
+          ]
+        },
+        "Evening": {
+          "chance": 50,
+          "table": [
+            {
+              "species": "027_Sandshrew_Alolan",
+              "percent": 100
+            }
+          ]
+        },
+        "Night": {
+          "chance": 92,
+          "table": [
+            {
+              "species": "037_Vulpix_Alolan",
+              "percent": 100
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "static_5",
+      "template": "static",
+      "group": "static_5",
+      "pattern": "idle_random",
+      "at": [
+        728,
+        987
+      ],
+      "tables": {
+        "Morning": {
+          "chance": 92,
+          "table": [
+            {
+              "species": "050_Diglett_Alolan",
+              "percent": 100
+            }
+          ]
+        },
+        "Afternoon": {
+          "chance": 50,
+          "table": [
+            {
+              "species": "019_Rattata_Alolan",
+              "percent": 100
+            }
+          ]
+        },
+        "Evening": {
+          "chance": 50,
+          "table": [
+            {
+              "species": "050_Diglett_Alolan",
+              "percent": 100
+            }
+          ]
+        },
+        "Night": {
+          "chance": 50,
+          "table": [
+            {
+              "species": "019_Rattata_Alolan",
+              "percent": 100
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

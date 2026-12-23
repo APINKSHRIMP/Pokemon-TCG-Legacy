@@ -1,0 +1,203 @@
+{
+  "_for": "NPC_and_Opponent_Data/All_NPC_Constant_Data.json",
+  "opponents": {
+    "Islander Carys": {
+      "sprite": "Artist_M2",
+      "deck": "All the Colours",
+      "prize_cards": 4,
+      "coin_reward": "Mew Blue",
+      "card_reward": "si1-1",
+      "stars": 2,
+      "cash_reward": "80",
+      "message_colour": "dark_blue",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Islander Gethin": {
+      "sprite": "PokemonRanger_M2",
+      "deck": "Tailwind Express",
+      "prize_cards": 4,
+      "coin_reward": "Dragonite Pink",
+      "card_reward": "si1-2",
+      "stars": 4,
+      "cash_reward": "100",
+      "message_colour": "dark_green",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Islander Ianto": {
+      "sprite": "Camper_F",
+      "deck": "Rock the Boat",
+      "prize_cards": 4,
+      "coin_reward": "Tyranitar Gold",
+      "card_reward": "si1-3",
+      "stars": 4,
+      "cash_reward": "100",
+      "message_colour": "light_red",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Islander Eira": {
+      "sprite": "Lass5",
+      "deck": "Tears Before Tea",
+      "prize_cards": 4,
+      "coin_reward": "Pikachu Gold 9",
+      "card_reward": "si1-4",
+      "stars": 2,
+      "cash_reward": "80",
+      "message_colour": "dark_blue",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Islander Isobel": {
+      "sprite": "PokemonBreeder_F",
+      "deck": "Leaf it to Me",
+      "prize_cards": 4,
+      "coin_reward": "Bulbasaur Green 2",
+      "card_reward": "si1-5",
+      "stars": 4,
+      "cash_reward": "100",
+      "message_colour": "dark_green",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Islander Cai": {
+      "sprite": "Swimmer_M2",
+      "deck": "Mind the Gap",
+      "prize_cards": 4,
+      "coin_reward": "Eevee Gold 4",
+      "card_reward": "si1-6",
+      "stars": 4,
+      "cash_reward": "100",
+      "message_colour": "light_red",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Islander Mabli": {
+      "sprite": "Lass6",
+      "deck": "Ladybird Landing",
+      "prize_cards": 4,
+      "coin_reward": "Energies Green",
+      "card_reward": "si1-7",
+      "stars": 4,
+      "cash_reward": "100",
+      "message_colour": "dark_blue",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Islander Eleri": {
+      "sprite": "Beauty3",
+      "deck": "Pillow Fort",
+      "prize_cards": 4,
+      "coin_reward": "Pikachu Gold 10",
+      "card_reward": "si1-8",
+      "stars": 4,
+      "cash_reward": "100",
+      "message_colour": "dark_green",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Islander Branwen": {
+      "sprite": "PokemonRanger_F2",
+      "deck": "Powder Room",
+      "prize_cards": 4,
+      "coin_reward": "Hooh Red",
+      "card_reward": "si1-9",
+      "stars": 4,
+      "cash_reward": "100",
+      "message_colour": "light_red",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Islander Vaughan": {
+      "sprite": "Swimmer_M3",
+      "deck": "In Good Hands",
+      "prize_cards": 4,
+      "coin_reward": "Feraligatr Blue",
+      "card_reward": "si1-10",
+      "stars": 2,
+      "cash_reward": "80",
+      "message_colour": "dark_blue",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Islander Ffion": {
+      "sprite": "Swimmer_F3",
+      "deck": "Splash Zone",
+      "prize_cards": 4,
+      "coin_reward": "Croconaw Silver",
+      "card_reward": "si1-11",
+      "stars": 3,
+      "cash_reward": "90",
+      "message_colour": "dark_green",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Islander Idris": {
+      "sprite": "Sailor2",
+      "deck": "A Song for the Sea",
+      "prize_cards": 4,
+      "coin_reward": "Lugia Blue",
+      "card_reward": "si1-12",
+      "stars": 4,
+      "cash_reward": "100",
+      "message_colour": "light_red",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Islander Osian": {
+      "sprite": "Dancer_M",
+      "deck": "Six of One",
+      "prize_cards": 4,
+      "coin_reward": "Pikachu Bulbasaur Silver",
+      "card_reward": "si1-13",
+      "stars": 2,
+      "cash_reward": "80",
+      "message_colour": "dark_blue",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Islander Nerys": {
+      "sprite": "Tourist_F2",
+      "deck": "Royal Appointment",
+      "prize_cards": 4,
+      "coin_reward": "Slowpoke Purple",
+      "card_reward": "si1-14",
+      "stars": 3,
+      "cash_reward": "90",
+      "message_colour": "dark_green",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Islander Rhys": {
+      "sprite": "Swimmer_M5",
+      "deck": "Full to the Brim",
+      "prize_cards": 4,
+      "coin_reward": "Charmander Squirtle Red",
+      "card_reward": "si1-15",
+      "stars": 4,
+      "cash_reward": "100",
+      "message_colour": "light_red",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Islander Elin": {
+      "sprite": "Beauty8",
+      "deck": "Just a Taste",
+      "prize_cards": 4,
+      "coin_reward": "Pikachu Gold 11",
+      "card_reward": "si1-16",
+      "stars": 2,
+      "cash_reward": "80",
+      "message_colour": "dark_blue",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Islander Lowri": {
+      "sprite": "PokemonRanger_F4",
+      "deck": "Hay Fever",
+      "prize_cards": 4,
+      "coin_reward": "Zz Vulpix Blue",
+      "card_reward": "si1-17",
+      "stars": 4,
+      "cash_reward": "100",
+      "message_colour": "dark_green",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Islander Wyn": {
+      "sprite": "AceTrainer_M2",
+      "deck": "Short Fuse",
+      "prize_cards": 4,
+      "coin_reward": "Tyranitar Blue",
+      "card_reward": "si1-18",
+      "stars": 3,
+      "cash_reward": "90",
+      "message_colour": "light_red",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    }
+  }
+}
