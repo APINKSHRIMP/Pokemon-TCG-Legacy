@@ -1,0 +1,321 @@
+[
+  {
+    "deck": "No Hands",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "zero_attack_damage"
+      },
+      {
+        "type": "poison_damage_multiplier",
+        "multiplier": 2
+      }
+    ],
+    "idea": "There is no direct attack damage. Oddish and Venonat poison for one Grass, then Dark Muk glues a poisoned target in place.",
+    "winrate": 1,
+    "wins": 12,
+    "matches": 12
+  },
+  {
+    "deck": "The Night Porter",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "retreat_cost_modifier",
+        "amount": 1
+      },
+      {
+        "type": "no_status_effects",
+        "applies_to": "opponent"
+      }
+    ],
+    "idea": "Dark Gloom can risk Pollen Stench with impunity. Erika’s Gloom leaves only the other side asleep or confused.",
+    "winrate": 0.75,
+    "wins": 9,
+    "matches": 12
+  },
+  {
+    "deck": "Hazard Pay",
+    "stars": 4,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "end_of_turn_heal",
+        "amount": 10
+      },
+      {
+        "type": "max_hp_modifier",
+        "amount": 20
+      }
+    ],
+    "idea": "Mass Explosion splashes the whole family. Extra HP and a little healing each turn let the same group explode again.",
+    "winrate": 0.5833,
+    "wins": 7,
+    "matches": 12
+  },
+  {
+    "deck": "Something in the Air",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "poison_damage_multiplier",
+        "multiplier": 3
+      },
+      {
+        "type": "bench_size_limit",
+        "size": 3
+      }
+    ],
+    "idea": "Sleep Powder buys time for Toxic Cloud. Smelly Gas softens a short bench before the first tick of triple poison.",
+    "winrate": 0.3333,
+    "wins": 4,
+    "matches": 12
+  },
+  {
+    "deck": "Sticky Fingers",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "retreat_cost_modifier",
+        "amount": 1
+      },
+      {
+        "type": "type_damage_reduction",
+        "pokemon_type": "Grass",
+        "amount": 10
+      }
+    ],
+    "idea": "Sludge Grip pulls someone out of line. Energy Drain makes a hit on Muk an expensive way to pay for a retreat.",
+    "winrate": 0.9167,
+    "wins": 11,
+    "matches": 12
+  },
+  {
+    "deck": "Bat Signal",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "max_hp_modifier",
+        "amount": -10
+      },
+      {
+        "type": "free_retreat"
+      }
+    ],
+    "idea": "Brock’s Golbat scatters damage with Spiral Dive. A free switch lets Dark Golbat pick the exact target left in Flitter range.",
+    "winrate": 0.75,
+    "wins": 9,
+    "matches": 12
+  },
+  {
+    "deck": "Blood Bank",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "healing_multiplier",
+        "multiplier": 2
+      },
+      {
+        "type": "max_hp_modifier",
+        "amount": 10
+      }
+    ],
+    "idea": "Zubat, Golbat, Venonat and Oddish all steal life. PlusPower increases both sides of the exchange.",
+    "winrate": 0.8333,
+    "wins": 10,
+    "matches": 12
+  },
+  {
+    "deck": "Room for One",
+    "stars": 2,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "bench_size_limit",
+        "size": 3
+      },
+      {
+        "type": "stage_damage_bonus",
+        "basic": 0,
+        "stage1": 20,
+        "stage2": 0
+      }
+    ],
+    "idea": "Parasect has the only Stage 1 slot here and turns Slash into a 50. Poison Spore and Stretch Vine reach the three seats behind the sleeper.",
+    "winrate": 0.25,
+    "wins": 3,
+    "matches": 12
+  },
+  {
+    "deck": "Shell Game",
+    "stars": 1,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "rainbow_energy"
+      },
+      {
+        "type": "opening_hand_size",
+        "count": 5
+      }
+    ],
+    "idea": "Psychic Exchange refills a small hand. Any Energy works for Exeggutor’s Stomp and the duck’s Super Psy.",
+    "winrate": 0.1667,
+    "wins": 2,
+    "matches": 12
+  },
+  {
+    "deck": "By Moonlight",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "evolve_full_heal"
+      },
+      {
+        "type": "evolved_damage_bonus",
+        "amount": 10
+      }
+    ],
+    "idea": "Lunar Power puts an evolution straight on a damaged bench partner. The healed Dragonair can risk a Blizzard.",
+    "winrate": 0.5,
+    "wins": 6,
+    "matches": 12,
+    "decision_flags_in_matches": 1
+  },
+  {
+    "deck": "Late Checkout",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "no_status_effects"
+      },
+      {
+        "type": "free_retreat"
+      }
+    ],
+    "idea": "Lazy Attack no longer puts Slowpoke to sleep. Alternate two Screaming Headbutts using free retreats.",
+    "winrate": 0.3333,
+    "wins": 4,
+    "matches": 12
+  },
+  {
+    "deck": "Pass the Parcel",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "energy_attach_halve_hp"
+      },
+      {
+        "type": "rainbow_energy"
+      },
+      {
+        "type": "no_healing"
+      }
+    ],
+    "idea": "Every attachment makes new counters. Golduck can move a whole team’s damage, and Juxtapose can hand back Mewtwo’s.",
+    "winrate": 0.4167,
+    "wins": 5,
+    "matches": 12
+  },
+  {
+    "deck": "Crowd Trouble",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "coin_flip_override",
+        "result": "tails"
+      },
+      {
+        "type": "opening_hand_size",
+        "count": 9
+      }
+    ],
+    "idea": "Perfume and Challenge invite a crowd, then every occupied opposing bench place is worth a guaranteed 20 to Bench Manipulation.",
+    "winrate": 0.3333,
+    "wins": 4,
+    "matches": 12
+  },
+  {
+    "deck": "Cold Reading",
+    "stars": 4,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "extra_energy_per_turn",
+        "count": 2
+      },
+      {
+        "type": "ignore_resistance"
+      }
+    ],
+    "idea": "Mew, Mewtwo and Exeggcute all punish an opponent who uses both attachments. Meditate cashes in the damage.",
+    "winrate": 0.6667,
+    "wins": 12,
+    "matches": 18,
+    "decision_flags_in_matches": 5
+  },
+  {
+    "deck": "Lost Property",
+    "stars": 2,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "trainer_discard_cost",
+        "count": 1
+      },
+      {
+        "type": "draw_count",
+        "count": 2
+      }
+    ],
+    "idea": "Use spare creatures to cover the Trainer charge. Dark Slowbro reels them back in and Matter Exchange turns excess into fresh draws.",
+    "winrate": 0.25,
+    "wins": 3,
+    "matches": 12
+  },
+  {
+    "deck": "One Hundred and Eighty",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "coin_flip_override",
+        "result": "heads"
+      },
+      {
+        "type": "max_hp_modifier",
+        "amount": -10
+      }
+    ],
+    "idea": "Three heads put Magic Darts exactly where needed. Random ESP always confuses, and Quick Attack lands 30 on one Energy.",
+    "winrate": 0.3333,
+    "wins": 4,
+    "matches": 12
+  }
+]
