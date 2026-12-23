@@ -20,6 +20,7 @@ func _ready():
 	super._ready()
 	for entry in GymChallengeAudienceManager.get_audience_npc_entries():
 		MapManager.spawn_npc_entry(entry)
+	GymChampionCutscene.setup_hall(self)
 
 ## Walked in through the door or back from a match: Tournament rolls a new set of busy leaders.
 var _reroll := false

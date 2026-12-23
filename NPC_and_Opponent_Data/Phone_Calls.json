@@ -237,6 +237,24 @@
 	]
   },
 
+  "_champion_readme": [
+	"The morning after the Gym Challenge is won, as the player steps outside with the travel pass (GymChampionCutscene)."
+  ],
+  "champion_call_ellie": {
+	"speaker": "Ellie", "character": "Ellie", "clothes": "Dress", "pill_sprite": "1Ellie_Dress", "colour": "light_pink",
+	"background": "BlurryTreeBackground", "phone": "iPhone4",
+	"lines": [
+	  "Morning champ!!! Did you manage to sleep? I barely did, I was still buzzing!",
+	  "The Gym Challenge was so much fun. I'm so glad you won it. I think we all knew it was going to be you, but I don't know if I ever really believed any of us would actually win!",
+	  "It feels weird now it's all over. The SS Anne is getting ready to leave so the harbour should be nice and quiet again soon.",
+	  "Sooo... has your travel pass turned up yet? If you were thinking of getting the train down to Port Silver, would you mind if I came with you?",
+	  "In fact we'd all like to make a trip of it, Olly and Alexander too... if it's not too much trouble...",
+	  "They did give you unlimited travel for family AND friends!!!",
+	  "Your mum and dad have got that whole hotel, and they've been asking us to come and stay for ages. And there's supposed to be loads of new cards over there that we've never even seen!",
+	  "There's no rush though! Finish off whatever you need to do here first and we'll be ready when you are. Byee!"
+	]
+  },
+
   "_fish_shop_readme": [
 	"FISH milestone calls: fish_shop_<N>_olly / fish_shop_<N>_alexander, rung by FishShopCalls the",
 	"moment the player has SENT N fish to FISH. Whoever is behind the counter today rings (the other",

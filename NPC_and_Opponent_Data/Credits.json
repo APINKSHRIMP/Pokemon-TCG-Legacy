@@ -319,6 +319,16 @@
 			]
 		},
 		{
+			"title": "Card scans and card data",
+			"entries": [
+				{
+					"name": "Pokémon TCG API",
+					"work": "The scans and card data behind every card in the game",
+					"link": "pokemontcg.io"
+				}
+			]
+		},
+		{
 			"title": "Attack animations and sound",
 			"entries": [
 				{

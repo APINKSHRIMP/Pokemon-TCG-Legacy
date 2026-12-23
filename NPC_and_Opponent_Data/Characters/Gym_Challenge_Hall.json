@@ -21,6 +21,85 @@
     }
   },
   "npcs": {
+    "Announcer": {
+      "at": [
+        361,
+        126
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Welcome, welcome, WELCOME to the Gym Challenge! Eight Gym Leaders, one hall, and a crowd that's been queueing since sunrise! Who's brave enough to go first?",
+        "repeat": "Don't be shy, pick a table! Any Leader with an empty chair is fair game!"
+      },
+      "days": "13",
+      "times": "M,A,E,N",
+      "when": [
+        {
+          "days": "13",
+          "times": "M,A,E,N",
+          "requires": {
+            "type": "opponent_defeated",
+            "target": "Gym Challenge Giovanni"
+          },
+          "says": {
+            "meet": "There they are!!! The Gym Challenge champion, back where it all happened! The crowd still can't get enough of you!",
+            "repeat": "If you ever fancy defending that title, every one of them wants a rematch!"
+          }
+        },
+        {
+          "days": "13",
+          "times": "M,A,E,N",
+          "requires": {
+            "type": "tournament_beaten",
+            "min": 7
+          },
+          "says": {
+            "meet": "Seven down. SEVEN! There's only one table left everybody, and you all know whose it is...",
+            "repeat": "Giovanni's waiting. And I don't think he likes waiting."
+          }
+        },
+        {
+          "days": "13",
+          "times": "M,A,E,N",
+          "requires": {
+            "type": "tournament_beaten",
+            "min": 5
+          },
+          "says": {
+            "meet": "Five Gym Leaders beaten! I've called a lot of tournaments, but I've never had to shout THIS much!",
+            "repeat": "I'm going to have no voice left by the end of this!"
+          }
+        },
+        {
+          "days": "13",
+          "times": "M,A,E,N",
+          "requires": {
+            "type": "tournament_beaten",
+            "min": 3
+          },
+          "says": {
+            "meet": "That's three Leaders down now! Something special is happening here folks, I can feel it!",
+            "repeat": "Don't you dare stop now, I've got people leaning over the ropes here!"
+          }
+        },
+        {
+          "days": "13",
+          "times": "M,A,E,N",
+          "requires": {
+            "type": "tournament_beaten",
+            "min": 1
+          },
+          "says": {
+            "meet": "And the challenger is off the mark! One Gym Leader down, folks! Can they keep it going?",
+            "repeat": "Plenty more tables to go! Who's next?"
+          }
+        },
+        {
+          "days": "13",
+          "times": "M,A,E,N"
+        }
+      ]
+    },
     "Gym Challenge Blaine Defeated": {
       "at": [
         400,

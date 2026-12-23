@@ -14,6 +14,12 @@ const CAFE_CALL_TRIGGER_DISTANCE := 128.0
 # ── Morning 3: Alexander rings from the Town Hall queue — TWEAKABLE ─────────
 # World px walked, as above.
 const REGISTRATION_CALL_TRIGGER_DISTANCE := 48.0
+# ── The morning after the Gym Challenge: the travel pass on the mat ─────────
+const WindmillTwinkle := preload("res://Scripts/Objects_And_Classes/Windmill_Twinkle.gd")
+const PASS_SPOT := Vector2(200.0, 208.0)
+const PASS_REACH := 18.0
+
+var _pass_twinkle: Node2D = null
 
 ## The call armed for this visit ("" = none) and how far the player walks before it rings.
 var _call_id: String = ""
@@ -36,6 +42,17 @@ func _ready() -> void:
 		_arm_call(CAFE_CALL_ID, CAFE_CALL_TRIGGER_DISTANCE)
 	elif RegistrationReminders.first_call_due():
 		_arm_call(RegistrationReminders.FIRST_CALL_ID, REGISTRATION_CALL_TRIGGER_DISTANCE)
+	elif GymChampionCutscene.pass_on_the_mat():
+		_pass_twinkle = WindmillTwinkle.new()
+		_pass_twinkle.position = PASS_SPOT
+		add_child(_pass_twinkle)
+
+
+func _pick_up_pass() -> void:
+	_pass_twinkle.queue_free()
+	_pass_twinkle = null
+	_player.lock_movement()
+	GymChampionCutscene.pick_up_pass(func(): MapManager._on_ok_pressed())
 
 
 func _arm_call(call_id: String, distance: float) -> void:
@@ -45,6 +62,8 @@ func _arm_call(call_id: String, distance: float) -> void:
 
 
 func _process(_delta: float) -> void:
+	if _pass_twinkle != null and _player.can_move and _player.position.distance_to(PASS_SPOT) < PASS_REACH:
+		_pick_up_pass()
 	if _cafe_call_from == Vector2.INF:
 		return
 	_cafe_call_walked += _player.global_position.distance_to(_cafe_call_from)
@@ -116,5 +135,11 @@ func _on_before_door_transition(_body: Node2D, target: String) -> bool:
 	# The arrival night: the player has only just got home, and the bed is the way on.
 	if not target.contains("Upstairs") and GameState.is_arrival_night():
 		MapManager._show_message_with_ok(GameState.ARRIVAL_DOOR_TEXT)
+		return false
+	if not target.contains("Upstairs") and GymChampionCutscene.too_tired_to_leave():
+		MapManager.show_player_thought(GymChampionCutscene.DOOR_TEXT)
+		return false
+	if not target.contains("Upstairs") and _pass_twinkle != null:
+		_pick_up_pass()
 		return false
 	return true

@@ -96,6 +96,9 @@ func _section_entries(id: String) -> Array:
 			if GameState.has_item(GameState.WINDMILL_KEY_ITEM):
 				out.append({"label": GameState.WINDMILL_KEY_LABEL, "art": GameState.WINDMILL_KEY_ITEM,
 						"description": "An old rusted key, found near the windmill in Verdant Forest."})
+			if GameState.has_item(GymChampionCutscene.TRAVEL_PASS_ITEM):
+				out.append({"label": GymChampionCutscene.TRAVEL_PASS_LABEL, "art": GymChampionCutscene.TRAVEL_PASS_ITEM,
+						"description": "Free travel on Bakushin Rail and the Sea Gallop, for you, your family and your friends."})
 			for rod in FishingRods.ROD_ORDER:
 				if GameState.has_item(rod):
 					out.append({"label": FishingRods.label(rod), "art": rod})

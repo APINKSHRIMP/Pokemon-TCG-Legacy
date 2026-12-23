@@ -548,11 +548,13 @@ func enter_scene(target: String) -> void:
 
 const NEXT_MORNING_FONT := "res://UI_Themes/Baloo2-ExtraBold.ttf"
 
-## "The next morning..." fading in and out in the middle of a black screen, on `layer`.
-func show_next_morning(layer: Node) -> void:
+## "The next morning..." (or `text`) fading in and out in the middle of a black screen, on `layer`.
+func show_next_morning(layer: Node, text: String = "") -> void:
 	var label := Label.new()
 	# The arrival night of "I know the rules a bit" sleeps in to the afternoon.
-	label.text = "The next afternoon..." if GameState.get_time() == "Afternoon" else "The next morning..."
+	label.text = text
+	if text == "":
+		label.text = "The next afternoon..." if GameState.get_time() == "Afternoon" else "The next morning..."
 	label.add_theme_font_override("font", load(NEXT_MORNING_FONT))
 	label.add_theme_font_size_override("font_size", 24)
 	label.add_theme_color_override("font_color", Color.WHITE)

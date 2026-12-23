@@ -198,6 +198,8 @@ const BGM_SHOP_2                         := BGM_DIR + "Rocket Mart and Shops (PM
 const BGM_ROCKET_MART                    := BGM_DIR + "RocketMart (Undertale Sans Theme)" + BGM_EXT
 ## Won a match: after the win jingle, until the rewards are cleared (Match_End_Outro).
 const BGM_VICTORY                        := BGM_DIR + "Victory (PMDX Happiness)" + BGM_EXT
+## The Chapter 1 credits (ChapterCredits).
+const BGM_CREDITS                        := BGM_DIR + "Credits (ORAS Ending Theme)" + BGM_EXT
 const BGM_COIN_FLIP_GAME                 := BGM_DIR + "Coin Flip Game (HGSS Mt Moon)" + BGM_EXT
 ## The escape menu and its sub-menus: pick with menu_bgm(), never name this directly.
 const BGM_COIN_MODE                      := BGM_DIR + "coin_mode (PTCG Water Club)" + BGM_EXT

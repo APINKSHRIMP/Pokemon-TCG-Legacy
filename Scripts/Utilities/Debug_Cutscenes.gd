@@ -18,6 +18,10 @@ const TOWN_HALL := "res://Scenes/Map_Scenes/TownHall.tscn"
 const TOWN_HALL_BESIDE_ALEX := Vector2(271.0, 162.0)
 const TOWN_HALL_BESIDE_ELLIE := Vector2(195.0, 162.0)
 
+const HALL := "res://Scenes/Map_Scenes/Gym_Challenge_Hall.tscn"
+const HALL_BY_GIOVANNI := Vector2(480.0, 247.0)
+const HOUSE_BY_THE_MAT := Vector2(200.0, 160.0)
+const BEDROOM := "res://Scenes/Map_Scenes/Player_House_Upstairs.tscn"
 const WINDMILL_PLAYER_POS := Vector2(350.0, 130.0)
 const FOREST := "res://Scenes/Map_Scenes/Verdant_Forest.tscn"
 const FOREST_BY_KEY_CAMPER := Vector2(3590.0, 440.0)
@@ -49,7 +53,8 @@ const STORY_KEYS := [
 	ForestReopening.FISH_KEY,
 	ForestTrioCutscene.STAGE_KEY, ForestTrioCutscene.ELLIE_RESULT_KEY,
 	ForestTrioCutscene.ALEX_RESULT_KEY, ForestTrioCutscene.FOREST_TRIO_DONE_FLAG,
-	FishShopStaffCutscene.DONE_FLAG, "phone_log", "phone_read", "phone_said",
+	GymChampionCutscene.STAGE_KEY, GymChampionCutscene.RESULT_KEY, GymChampionCutscene.PRIZES_KEY,
+	GymChampionCutscene.TRAVEL_FLAG, FishShopStaffCutscene.DONE_FLAG, "phone_log", "phone_read", "phone_said",
 ]
 
 
@@ -131,6 +136,15 @@ static func entries() -> Array:
 			["Day 9 — new staff, Alexander quits", "fish_staff"],
 		]],
 		["FISH — MILESTONE CALLS (fish sent to FISH)", _fish_call_entries()],
+		["GYM CHALLENGE WON — THE END OF CHAPTER 1", [
+			["The hall — the Announcer, the prizes, everyone out", "champion_hall"],
+			["That night — Ellie outside your front gate", "champion_ellie"],
+			["After Ellie's match, player WON", "champion_ellie_won"],
+			["After Ellie's match, player LOST", "champion_ellie_lost"],
+			["Bed — the night and the credits", "champion_bed"],
+			["The next morning — the travel pass on the mat", "champion_pass"],
+			["Outside — Ellie's call about Port Silver", "champion_call"],
+		]],
 		["WINDMILL", [
 			["Verdant Forest — the camper with the key (midnight)", "windmill_key"],
 			["Windmill door — midnight, key in the bag", "windmill_door_key"],
@@ -319,6 +333,33 @@ static func launch(id: String) -> void:
 		"fish_intro_olly", "fish_intro_alexander":
 			_fish_shop_shift(fam, "olly" if id == "fish_intro_olly" else "alexander")
 			_go(FISH_SHOP, "Celeste_Harbour")
+
+		# ---- the Gym Challenge won ----
+		"champion_hall", "champion_ellie", "champion_ellie_won", "champion_ellie_lost", "champion_bed", \
+				"champion_pass", "champion_call":
+			var morning := id in ["champion_pass", "champion_call"]
+			_post_intro(fam, 14 if morning else 13, "Morning" if morning else ("Evening" if id == "champion_hall" else "Night"))
+			GameState.set_flag(GameState.GYM_CHALLENGE_COMPLETE_FLAG)
+			_set_beaten("Gym Challenge Giovanni", true)
+			match id:
+				"champion_hall":
+					_go_at(HALL, HALL_BY_GIOVANNI, "up")
+				"champion_ellie":
+					GameState.progress[GymChampionCutscene.STAGE_KEY] = GymChampionCutscene.STAGE_ELLIE
+					_go(HARBOUR)
+				"champion_ellie_won", "champion_ellie_lost":
+					GameState.progress[GymChampionCutscene.STAGE_KEY] = GymChampionCutscene.STAGE_ELLIE_BATTLE
+					GameState.progress[GymChampionCutscene.RESULT_KEY] = id.trim_prefix("champion_ellie_")
+					_go(HARBOUR)
+				"champion_bed":
+					GameState.progress[GymChampionCutscene.STAGE_KEY] = GymChampionCutscene.STAGE_BED
+					_go(BEDROOM, "Player_House_Downstairs", func(room: Node): room._do_sleep())
+				"champion_pass":
+					GameState.progress[GymChampionCutscene.STAGE_KEY] = GymChampionCutscene.STAGE_PASS
+					_go_at(HOUSE_DOWN, HOUSE_BY_THE_MAT, "down")
+				_:
+					GameState.progress[GymChampionCutscene.STAGE_KEY] = GymChampionCutscene.STAGE_CALL
+					_go(HARBOUR, "Player_House_Downstairs")
 
 		# ---- Windmill ----
 		"windmill_key":

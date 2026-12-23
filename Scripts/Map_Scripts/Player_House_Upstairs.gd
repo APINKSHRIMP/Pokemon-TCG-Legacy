@@ -378,5 +378,8 @@ func _wake_up() -> void:
 
 
 func _finish_the_night(scene_path: String) -> void:
+	if GymChampionCutscene.credits_due():
+		GymChampionCutscene.set_stage(GymChampionCutscene.STAGE_PASS)
+		await ChapterCredits.play(self)
 	await show_next_morning(_ui_layer)
 	SceneCache.change_scene(scene_path)

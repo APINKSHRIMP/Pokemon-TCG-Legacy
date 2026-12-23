@@ -10,15 +10,19 @@ extends Node
 ##     --sprite=NAME                the player's sprite
 ##     --set=key:value,key:value    whole-number progress values
 ##     --advance                    presses Confirm all through --wait, and prints whether the player is free after it
-##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks
+##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds
 ##     --print=a,b                  progress values to print at the end
 ##     --wait=SECONDS               time before the picture (a cutscene playing)
 ##     --items=a,b                  key items owned
 ##     --at=x,y --zoom=2            a close-up around a point instead of the whole map
+##   --cutscene=ID[,ID]              launches debug-menu cutscenes (DebugCutscenes ids) one after another
+##     --film=SECONDS [--every=2]   saves one sheet of small pictures, one every so often (with --advance, Confirm all through)
 ##     --out=DIR                    where the pictures go
 ## Maps need APPDATA pointing inside the temp folder (it starts a new game in slot 1), and refuse to run otherwise.
 
 const SETTLE_FRAMES := 90
+const FILM_CELL := Vector2i(480, 270)
+const FILM_COLUMNS := 4
 
 var _args: Dictionary = {}
 
@@ -45,7 +49,36 @@ func _ready() -> void:
 	await get_tree().process_frame
 	for map_name in String(_args.get("map", "")).split(",", false):
 		await _shoot(map_name)
+	for id in String(_args.get("cutscene", "")).split(",", false):
+		DebugCutscenes.launch(id)
+		if _args.has("keys"):
+			await _press_keys(String(_args["keys"]).split(",", false))
+		await _film(id)
 	get_tree().quit()
+
+
+## A contact sheet of the next --film seconds.
+func _film(id: String) -> void:
+	var every := float(_args.get("every", "2"))
+	var shots: Array[Image] = []
+	for i in int(float(_args.get("film", "30")) / every):
+		await _wait_through(every)
+		await RenderingServer.frame_post_draw
+		var shot := get_viewport().get_texture().get_image()
+		shot.convert(Image.FORMAT_RGB8)
+		shot.resize(FILM_CELL.x, FILM_CELL.y, Image.INTERPOLATE_BILINEAR)
+		shots.append(shot)
+	var rows := ceili(float(shots.size()) / FILM_COLUMNS)
+	var sheet := Image.create_empty(FILM_CELL.x * FILM_COLUMNS, FILM_CELL.y * rows, false, Image.FORMAT_RGB8)
+	for i in shots.size():
+		sheet.blit_rect(shots[i], Rect2i(Vector2i.ZERO, FILM_CELL), Vector2i(i % FILM_COLUMNS, i / FILM_COLUMNS) * FILM_CELL)
+	var file := "%s/film_%s.png" % [_args.get("out", "user://"), id]
+	sheet.save_png(file)
+	print("SAVED ", file)
+	for key in String(_args.get("print", "")).split(",", false):
+		print("SAVED VALUE ", key, " = ", GameState.progress.get(key))
+	var scene := get_tree().current_scene
+	print("SAVED STATE ", id, " cutscene running: ", MapManager.cutscene_active, ", scene: ", scene.name if scene != null else "none")
 
 
 func _check_scripts() -> void:
@@ -140,6 +173,17 @@ func _press_keys(steps: PackedStringArray) -> void:
 			continue
 		if step.begins_with("wait"):
 			await get_tree().create_timer(float(step.trim_prefix("wait"))).timeout
+			continue
+		if step.begins_with("hold:"):
+			var key := OS.find_keycode_from_string(step.get_slice(":", 1))
+			for down in [true, false]:
+				var hold := InputEventKey.new()
+				hold.keycode = key
+				hold.physical_keycode = key
+				hold.pressed = down
+				Input.parse_input_event(hold)
+				if down:
+					await get_tree().create_timer(float(step.get_slice(":", 2))).timeout
 			continue
 		for down in [true, false]:
 			var press: InputEvent

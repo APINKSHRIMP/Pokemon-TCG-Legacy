@@ -3282,6 +3282,12 @@ static func parse_food_list(value: String) -> Array:
 	return out
 
 
+## The big centred notice on its own, with nothing shown over it.
+func show_big_notice(text: String, on_ok: Callable) -> void:
+	_pending_ok_action = on_ok
+	_show_large_message_with_ok(text)
+
+
 func show_item_reveal(text: String, image_path: String, on_ok: Callable) -> void:
 	_pending_ok_action = on_ok
 	var paths: Array = []
@@ -5343,6 +5349,8 @@ func _try_story_reminder() -> void:
 		call_id = RegistrationReminders.reminder_due()   # day 3: get to the Town Hall
 	if call_id == "":
 		call_id = ForestReopening.reminder_due()   # day 5: the forest has reopened
+	if call_id == "":
+		call_id = GymChampionCutscene.reminder_due()   # the morning the travel pass arrives
 	if call_id != "":
 		_ring_story_reminder(call_id)
 
@@ -5365,6 +5373,11 @@ func _ring_story_reminder(call_id: String) -> void:
 		RegistrationReminders.reminder_played(call_id)
 	elif ForestReopening.is_reminder(call_id):
 		ForestReopening.reminder_played(call_id)
+	elif GymChampionCutscene.is_reminder(call_id):
+		GymChampionCutscene.reminder_played(call_id)
+		cutscene_active = false
+		_show_message_with_ok(GymChampionCutscene.TRAVEL_TEXT)
+		return
 	else:
 		CafeBreakfastCutscene.reminder_played(call_id)
 	cutscene_active = false

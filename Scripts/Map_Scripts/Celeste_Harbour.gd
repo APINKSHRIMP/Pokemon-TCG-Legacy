@@ -72,13 +72,16 @@ func _ready() -> void:
 		# A cutscene that is about to take over must not give the player a frame or
 		# two of free movement while the map fades in.
 		var cutscene_due: bool = OllyIntroCutscene.should_run(GameState.entering_from)
-		if cutscene_due or cafe_resume:
+		var champion_due: bool = GymChampionCutscene.ellie_due()
+		if cutscene_due or cafe_resume or champion_due:
 			_player.lock_movement()
 		await super._ready()
 		if cutscene_due:
 			_start_olly_intro()
 		elif cafe_resume:
 			_start_cafe_after_battle()
+		elif champion_due:
+			GymChampionCutscene.start_ellie(self)
 		else:
 			CafeBreakfastCutscene.unseat_after_load(self)
 		CafeBreakfastCutscene.register(self)
