@@ -81,7 +81,7 @@ const OWNING_UP := [
 	[SMIHT, "You KNOW? [!]"],
 	["Mum", "I've known since the swan."],
 	[SMIHT, "It was an accident! I had a black bag, and they had a black bag. I got off the train, and I opened it up, and it was full of Eevees!"],
-	[SMIHT, "I wanted to bring it straight back. But by the morning there was a drawing of me in every window in town. And I couldn't get changed, because all my clothes were in the OTHER bag. So I bought these shorts."],
+	[SMIHT, "I wanted to bring it straight back. But by the morning there was a drawing of me in every window in town. And I couldn't get changed, because all my clothes were in the OTHER bag. So I bought this shirt. The moustache was free."],
 	["Dad", "Hang on a minute. [?] A black bag? Off that train?"],
 ]
 const LOST_PROPERTY := [

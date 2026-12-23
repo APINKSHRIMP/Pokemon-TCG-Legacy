@@ -15,6 +15,44 @@ each map, deck group and shop. "Olly" is the game's owner and also a character i
 
 ---
 
+## 0. START HERE: the scale is wrong. Fix it before anything new (added 2026-12-23, from Olly)
+
+**Some of the art you used was drawn on a 32 x 32 grid. This game is 16 x 16, so those pieces are twice the size they should be. Halve them.**
+People are right and stay as they are. The furniture, plants and trees around them are what's wrong.
+
+**The reference is Celeste Harbour and its insides:** `Hotel`, `Cafe`, `Card_Mart`, `TownHall`, `Player_House_Upstairs`, `Player_House_Downstairs` (tilesets `Cafe.tres` and
+`Player_Home_Tileset.tres`), then `Celeste_Harbour` and `Verdant_Forest` outdoors. Put the same kind of thing side by side at the same zoom, with a person next to both, before you call it done.
+
+Measured in game pixels, width x height:
+
+| Thing | Celeste Harbour | Yours now |
+|---|---|---|
+| Single bed | 32 x 55 | 55 x 85 |
+| Stool | 12 x 14 | 26 x 28 |
+| Table for two to four | 31 x 35 | 65 x 63 |
+| Pot plant | 17 x 23 | 32 x 54 |
+| Window | 30 x 20 | 46 x 43 |
+| Door mat | 25 x 14 | 63 x 26 |
+| Hotel lobby, whole room | 256 x 208 | 768 x 512 |
+| Palm tree | about 36 wide | about 54 wide |
+| Street lamp | about 44 tall | about 64 tall |
+| Bench | about 28 wide | about 66 wide |
+
+1. **Check every map you have made**, not only these: all of `Port_Silver*`, `Southern_Island*`, `Port_Silver_Lake`, `Train_Interior`, `Neo_Tournament_Reception`, `Neo_Tournament_Hall`. Things to look at: beds, chairs, tables,
+   sofas, shelves, counters, rugs, plants, lamps, windows, doors, signs, trees, bushes, flowers, benches, planters, rocks. The Lake's trees are about 80 x 104.
+2. **Halve with whole pixels** (nearest neighbour, exactly 50%), and only art that was doubled or drawn for 32 x 32. One pixel of art must equal one pixel of the game everywhere. If exact halving ruins a piece, use a
+   proper 16 x 16 one from the project's own tilesets instead. Never scale by an in-between amount.
+3. **Shrink the rooms as well.** Small furniture in the same huge room will look empty. Aim for the size of the Celeste Harbour rooms, a little bigger where a scene needs the space.
+4. **Outdoors, keep the streets, buildings, doors and map sizes.** The houses are already right. Fix the trees, lamps, benches and planters, then fill the gaps: smaller trees need more of them.
+5. **Move the collision, the drawing order and every marker with the art.** Keep every marker in section 10 and its exact name: the scenes are finished and play on them. In the hotel lobby, leave clear floor from `Mum` and
+   `Dad` down to 60 px below them, and 80 px to each side of the point between them: six people stand there. `Mr_Smiht` needs a clear walk to that spot. The four seats at `Breakfast_*` and `Table_*` stay round one table.
+   `Tower_Front` needs 50 px clear below and to its left.
+6. Afterwards load every map, walk through every door both ways, take a picture by day and by night next to a Celeste Harbour one, and run section 9.
+
+The rule for everything from now on, Goldridge included: **measure it against Celeste Harbour before you place it.**
+
+---
+
 ## 1. Where you work
 
 - Your copy of the project is `C:\Pokemon TCG Legacy Astra`, on git branch `astra`. **Never edit `C:\Pokemon TCG Legacy`**: Claude and
@@ -47,6 +85,7 @@ Do these in order inside each lane, but swap lanes whenever one is blocked. Item
 
 | # | Item | Lane |
 |---|---|---|
+| 0 | **FIRST** Fix the scale of every map (section 0) | Maps |
 | 1 | **FIRST** Gym Hero decks and Town Hall club decks (section 4) | Decks |
 | 2 | **FIRST** Mum and Dad overworld sheets, 34 fish sheets (section 7) | Sprites |
 | 3 | Cold water fishing map | Maps |
@@ -246,11 +285,11 @@ right) and `Image_Assets/Map_Objects/Train/Train.webp` (side view, facing right,
 above, Bill, all eight leaders and the announcer. Leave them out of your map files, and don't reuse these sprites: `KahunaNanu`,
 `KahunaHapu`, `KahunaOlivia`, `Silver`, anything starting `TeamAqua` or `TeamMagma`, `0mum`, `0dad`, `Policeman3`, `Policeman4`,
 `Owner`, `Courier`, `Burglar`, `DepotAgent`, `OfficeWorker_M5`, `Skier_F`, `Sailor3`, `PokemonBreeder_F4`, `Beauty6`, `Beauty7`, `PunkGirl2`, `Bill`, `StreetBoy`,
-`Veteran_M4`, `ParasolLady`, `ParasolLady2`, `Youngster7`, `RisingStar_F`, `Gentleman9`, `Swimmer_M4`, `Fisher_M6`, and the Johto `Gym_Leader_*`. Their first names are taken too:
-Bertram, Cornelius, Silas, Jaxon, Augusto, Romy, Odette, Zeke, Kailani, Nalu, Makoa, Marlow, Nanu, Hapu, Olivia, Silver.
+`TrialGuide_M`, `Lana`, `Burglar_Guest`, `Veteran_M4`, `ParasolLady`, `ParasolLady2`, `Youngster7`, `RisingStar_F`, `Gentleman9`, `Swimmer_M4`, `Fisher_M6`, and the Johto `Gym_Leader_*`. Their first names are taken too:
+Bertram, Cornelius, Silas, Jaxon, Augusto, Romy, Odette, Zeke, Kailani, Nalu, Makoa, Marlow, Nanu, Hapu, Olivia, Silver, Keoni, Leilani, Trevor.
 
 **Coins already promised:** everything in `cosmetic_shop_inventory.json`, the leaders' (`Lugia Silver`, `Celebi Green`, `Blissey Pink`, `Umbreon Black`, `Lucario Gold`,
-`Steelix Silver`, `Suicune Silver`, `Dragonite Gold 2`), and `Pikachu Silver 2`, `Crobat Pink`, `Azumarill Blue`. Don't give them to opponents.
+`Steelix Silver`, `Suicune Silver`, `Dragonite Gold 2`), and `Pikachu Silver 2`, `Crobat Pink`, `Azumarill Blue`, `Croconaw Silver`, `Manaphy Blue`, `Zzzz Lillie Purple`. Don't give them to opponents.
 
 **The Cool Guy Biker Gang (mine, people and decks).** Twenty of them follow the player to Port Silver. Please give them somewhere to be:
 - `Port_Silver`: a scruffy car park or yard under the railway arches, with parked motorbikes, and `Gang_1` to `Gang_10` spread round it. Also `Gang_Street_1` to `Gang_Street_4` about the city.
@@ -261,7 +300,7 @@ Bertram, Cornelius, Silas, Jaxon, Augusto, Romy, Odette, Zeke, Kailani, Nalu, Ma
 - Taken coins: every `Darkrai`, `Zoroark`, `Yveltal`, `Tyranitar`, `Team Plasma`, `Hydreigon`, `Absol`, `Sableye`, `Dusclops`, `Giratina`, `Roaringmoon` and `Zz Charizard Black` coin still unused, and
   `Zzzz Acerola Purple`, `Leafeon Green`, `Zz Necrozma Gold`, `Zzzz Lillie Purple`, `Croconaw Silver`. There aren't enough unused coins for everybody: when they run out, leave the coin off.
 
-**One new sprite pair:** `Burglar_Guest.webp`, overworld (256x256 sheet) and battle: the `Burglar` with no cap, a loud holiday shirt and a very fake moustache. Recolour or join
+**One new sprite pair (done, thank you, and in use):** `Burglar_Guest.webp`, overworld (256x256 sheet) and battle: the `Burglar` with no cap, a loud holiday shirt and a very fake moustache. Recolour or join
 existing people. He is "Mr Smiht", a hotel guest, and it should be just possible to recognise him.
 
 **Done, so not needed from you:** dolls, the silver points icon, sleeves for sale in both places, a normal-coloured Alolan Raichu.

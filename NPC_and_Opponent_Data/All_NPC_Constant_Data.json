@@ -1885,12 +1885,12 @@
       "friendly_name": "Dad"
     },
     "Mr Smiht": {
-      "sprite": "Swimmer_M6",
+      "sprite": "Burglar_Guest",
       "message_colour": "light_blue",
       "friendly_name": "Mr Smiht"
     },
     "Trevor": {
-      "sprite": "Swimmer_M6",
+      "sprite": "Burglar_Guest",
       "message_colour": "light_blue",
       "friendly_name": "Trevor"
     },
