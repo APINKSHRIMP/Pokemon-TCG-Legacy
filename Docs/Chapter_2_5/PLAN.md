@@ -1,6 +1,6 @@
 # Chapter 2.5: The Town on No Map (e-Card era)
 
-Status: PROPOSED 2026-12-23. Nothing here is agreed or built. Chapter 2 finishes first.
+Status: REPLACED by `../STORY.md` (section 5). The only idea Olly has kept from here is the opponent made of you. Do not build the rest.
 Sets: Expedition, Aquapolis, Skyridge (all 433 cards already work in the game). No EX cards.
 
 ---

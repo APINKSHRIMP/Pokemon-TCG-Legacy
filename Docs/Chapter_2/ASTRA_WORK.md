@@ -4,7 +4,10 @@ You are building new content for Pokemon TCG Legacy, a private, free, single-pla
 Claude, is working on the same game at the same time. You make things that arrive as **new files**. Claude changes the existing code
 and joins your work into the game.
 
-Read `Docs/Chapter_2/PLAN.md` first (section 2 is the owner's final word), then `Docs/Chapter_2/BRIEF_ORIGINAL.txt` for the detail of
+**Changed on 2026-12-23, after your last session: Southern Island (now 22 decks, a kiosk and three Kahunas), the new Port Silver markers in section 10, and what
+Bakushin is.** Your finished work all still counts. The agreed story is `Docs/STORY.md`; you only need its sections 1, 3 and 4. Chapters 2.5 onwards are not your job yet.
+
+Read `Docs/Chapter_2/PLAN.md` first (section 2 is the owner's final word, except where `Docs/STORY.md` is newer), then `Docs/Chapter_2/BRIEF_ORIGINAL.txt` for the detail of
 each map, deck group and shop. "Olly" is the game's owner and also a character in it.
 
 **Work through everything here without stopping to ask or to wait for a playtest.** Choose something sensible, write it down in
@@ -48,7 +51,7 @@ Do these in order inside each lane, but swap lanes whenever one is blocked. Item
 | 2 | **FIRST** Mum and Dad overworld sheets, 34 fish sheets (section 7) | Sprites |
 | 3 | Cold water fishing map | Maps |
 | 4 | Southern Islands card remakes (section 6) | Cards |
-| 5 | Southern Island map, interiors, 9 decks, people | Maps, decks |
+| 5 | Southern Island map, interiors, 22 decks, 18 islanders | Maps, decks |
 | 6 | Port Silver starter decks, Neo pack art, starter box art | Decks, art |
 | 7 | Port Silver map, station, hotel, restaurant, shops, card mart, train interior | Maps |
 | 8 | Neo decks for Port Silver and people for every map | Decks, people |
@@ -78,8 +81,13 @@ Fun names, in the style of the existing ones.
    rule that does not exist, put it in the Inbox as a request. Give each deck its rule and a difficulty.
 3. **Pikachu Mum (1):** many different Pikachu cards, genuinely good. Her rule is Pikachu +20 damage and no weakness or resistance.
 4. **Ellie's final Eevee deck (1):** the strongest base to gym eeveelution deck you can build and prove.
-5. **Southern Island (9):** 4 copies each of 2 different si1 cards, so all 18 are covered once. Those cards are clearly the stars. Other
-   Pokemon only support them, unless they are in the same family. Base to gym cards otherwise.
+5. **Southern Island (22):** base to gym cards plus si1, and only the Neo cards an si1 line needs. The si1 cards are clearly the stars. Other Pokemon only support
+   them, unless they are in the same family.
+   - **18 islanders:** one deck for each si1 card, with 4 copies of it. Easy to medium, 2 to 4 stars, 4 prizes.
+   - **3 Kahunas:** hard, 5 stars, 6 prizes, best of 3. Each uses all six of their cards, and no others from si1:
+     Nanu `Low Tide` (Tentacruel, Marill, Lapras, Wartortle, Slowking, Pidgeot), Hapu `Overgrown` (Ivysaur, Ledyba, Butterfree, Exeggutor, Vileplume, Mew),
+     Olivia `Over the Hills` (Onix, Primeape, Raticate, Jigglypuff, Lickitung, Togepi). Six lines is a lot for 60 cards: 1 or 2 copies of the weaker ones is fine.
+   - **Olly (1):** `Beach Day`, the four Water ones: Tentacruel, Marill, Lapras, Wartortle. 3 to 4 stars.
 6. **Port Silver starters (3):** Fire+Fighting, Water+Lightning, Grass+Psychic (change the pairs if the cards say so, but every type is
    used once). Neo cards only, Stage 1 at most: Cyndaquil/Quilava, Totodile/Croconaw, Chikorita/Bayleef. Same number of Pokemon, Energy and
    Trainers in each, nearly the same Trainers. No deck should win more than 55% against either of the others over 100 matches.
@@ -117,12 +125,13 @@ containers, tile layers, lights) and copy that structure. Rules:
 
 - **Cold water:** like deep water, with ice floes and gentle snow. Nothing blocks the line south of the boat.
 - **Southern Island:** a quarter to half of Celeste Harbour. Sand, palms, wooden huts. South-facing sea fishing. A dock with the Bakushin
-  boat. Interiors: card hut, gift hut, and a small lodge with one bed for the player and one Pokemon bed. Use the fisherman's hut in
+  boat. A kiosk in the middle where the Kahuna Challenge is signed up for, three spots of their own for the Kahunas (the shore, the jungle, a rocky rise) and room for 18
+  islanders. The fishing spot needs three places side by side. Interiors: card hut, gift hut, and a small lodge with one bed for the player and one Pokemon bed. Use the fisherman's hut in
   Downloads as a bait shop.
 - **Port Silver:** the size of Celeste Harbour, paved and built up, little grass. A big train station, freight docks with a crane, containers and
   ships, the plaza circle from Downloads, a large hotel, a restaurant with two tables outside, card mart, food hall, gift and doll shop, town
   hall, houses and flats (flats have a lobby), and the Bakushin tower. Little beach: rocks, small pools, and one big pool to fish in.
-- **Hotel:** lobby with desk and lift, one corridor, three rooms: player, Olly and Ellie, Alexander.
+- **Hotel:** lobby with desk and lift, sofas for guests, a guest book on the desk and a breakfast table for four, one corridor, three rooms: player, Olly and Ellie, Alexander.
 - **Train interior:** cabin seats for four around tables, luggage rack in view behind them, an aisle for the thief.
 - **Train at sea:** a wide, looping bridge-and-sea backdrop the train can cross in either direction.
 - **Port Silver Lake:** huge inland lake in a forest that looks nothing like Verdant. Different trees, grass and light.
@@ -173,10 +182,11 @@ Follow `NPC_and_Opponent_Data/Characters/README.md`. One file per new map. Const
 - Port Silver days are its own count, starting at 1. New people per time slot: at least 4 on day 1, 5 on day 2, 6 on day 3. After that, a
   4-day rotation with 4 to 6 per slot. Hard Mode has no rematches, so never fewer.
 - Beating a Darkness or Metal deck gives one Special Energy of that type.
-- Southern Island: beating each opponent gives both of their si1 cards.
+- Southern Island: beating each islander gives 1 copy of their si1 card. The Kahunas, their rewards, Olly and Ellie are mine.
 - Fishing tables, wild Pokemon and flocks for each map follow the spreadsheet. Alolan forms live only on Southern Island.
 - Dialogue: short, funny, natural British English. Two sentences is plenty. People have lives outside of cards. Nobody explains rules the game
-  already shows. Never say "good morning" directly: write `Good [TIME]`. Nobody says outright what Bakushin really is.
+  already shows. Never say "good morning" directly: write `Good [TIME]`. Bakushin is a huge national company
+  that owns a bit of everything (trains, boats, shops, building work), not a villain. Team Rocket are harmless, badly organised and can't spell.
 
 ## 9. Checks before each delivery
 
@@ -196,14 +206,18 @@ Follow `NPC_and_Opponent_Data/Characters/README.md`. One file per new map. Const
 `Neo_Tournament_Reception`, `Neo_Tournament_Hall`.
 
 **Marker2D nodes** at the scene root, so cutscenes and travel know where to put people:
-- `Southern_Island`: `Boat_Arrival` (the player steps off here), `Boat_Captain`.
+- `Southern_Island`: `Boat_Arrival` (the player steps off here), `Boat_Captain`, `Kiosk` (behind its counter), `Kahuna_Nanu`, `Kahuna_Hapu`, `Kahuna_Olivia`, `Points_Shop`
+  (next to the kiosk), `Fishing_Player`, `Fishing_Olly`, `Fishing_Ellie`.
 - `Port_Silver_Station`: `Train_Arrival`, `Station_Staff`, `Police_Officer`.
-- `Port_Silver`: `Hotel_Front`, `Station_Front`, `Rock_Pool_Olly`, `Docks_Alexander`, `Lake_Entrance`, `Burglar_Start`, `Burglar_Escape`.
-- `Port_Silver_Hotel`: `Mum`, `Dad`, `Reception_Desk`, `Lift`. `Port_Silver_Hotel_Corridor`: `Lift`. `Port_Silver_Hotel_Room`: `Bed` (the middle of the bed).
+- `Port_Silver`: `Hotel_Front`, `Station_Front`, `Rock_Pool_Olly`, `Docks_Alexander`, `Lake_Entrance`, `Burglar_Start`, `Burglar_Escape`,
+  `Rock_Pool_Ellie`, `Rock_Pool_Player` (beside Olly), `Docks_Bill` (beside Alexander), `Tower_Front`, `Silver_Meet` (a busy corner near the card mart).
+- `Port_Silver_Hotel`: `Mum`, `Dad`, `Reception_Desk`, `Lift`, `Guest_Book`, `Guest_1` to `Guest_4` (sofas and by the window), `Mr_Smiht`, `Breakfast_Player`, `Breakfast_Ellie`,
+  `Breakfast_Olly`, `Breakfast_Alexander` (one table). `Port_Silver_Hotel_Room_Olly_Ellie`: `Olly`, `Ellie`, `Visitor`. `Port_Silver_Hotel_Corridor`: `Lift`. `Port_Silver_Hotel_Room`: `Bed` (the middle of the bed).
 - `Southern_Island_Lodge`: `Bed`, `Pokemon_Bed` (where the follower curls up).
 - `Port_Silver_Card_Mart`: `Deck_Seller`, `Pack_Seller`, `Card_Buyer`, `Ellie`.
 - `Port_Silver_Town_Hall`: `Registrar` (Neo League desk), `Points_Shop`.
-- `Port_Silver_Restaurant`: `Server` (behind the counter), `Games_Champion` (at a table, with room to stand below).
+- `Port_Silver_Restaurant`: `Server` (behind the counter), `Games_Champion` (at a table, with room to stand below), `Table_Player`,
+  `Table_Ellie`, `Table_Olly`, `Table_Alexander` (one table for four).
 - `Port_Silver_Gift_Shop`: `Gift_Seller`, `Doll_Seller`. `Port_Silver_Food_Hall`: `Food_Seller`.
 - `Southern_Island_Card_Hut`: `Card_Seller`. `Southern_Island_Gift_Hut`: `Gift_Seller`. `Southern_Island_Bait_Hut`: `Bait_Seller`.
 - `Neo_Tournament_Reception`: `Desk`. Its script is yours, a plain `BaseMapScene`.
@@ -228,13 +242,17 @@ right) and `Image_Assets/Map_Objects/Train/Train.webp` (side view, facing right,
 `Image_Assets/Packs/starterdeck2_a.png`, `_b`, `_c`. Neo packs: `neo1_a` to `neo4_c`.
 
 **The story's own people are done** (`Characters/Story_Cast.json`): the family, the friends, the police sergeant, the thief, every shopkeeper and desk in the scenes
-above, Bill, all eight leaders and the announcer. Leave them out of your map files, and don't reuse these sprites: `0mum`, `0dad`, `Policeman3`, `Policeman4`,
+above, Bill, all eight leaders and the announcer. Leave them out of your map files, and don't reuse these sprites: `KahunaNanu`,
+`KahunaHapu`, `KahunaOlivia`, `Silver`, anything starting `TeamAqua` or `TeamMagma`, `0mum`, `0dad`, `Policeman3`, `Policeman4`,
 `Owner`, `Courier`, `Burglar`, `DepotAgent`, `OfficeWorker_M5`, `Skier_F`, `Sailor3`, `PokemonBreeder_F4`, `Beauty6`, `Beauty7`, `PunkGirl2`, `Bill`, `StreetBoy`,
 `Veteran_M4`, `ParasolLady`, `ParasolLady2`, `Youngster7`, `RisingStar_F`, `Gentleman9`, `Swimmer_M4`, `Fisher_M6`, and the Johto `Gym_Leader_*`. Their first names are taken too:
-Bertram, Cornelius, Silas, Jaxon, Augusto, Romy, Odette, Zeke, Kailani, Nalu, Makoa, Marlow.
+Bertram, Cornelius, Silas, Jaxon, Augusto, Romy, Odette, Zeke, Kailani, Nalu, Makoa, Marlow, Nanu, Hapu, Olivia, Silver.
 
 **Coins already promised:** everything in `cosmetic_shop_inventory.json`, the leaders' (`Lugia Silver`, `Celebi Green`, `Blissey Pink`, `Umbreon Black`, `Lucario Gold`,
 `Steelix Silver`, `Suicune Silver`, `Dragonite Gold 2`), and `Pikachu Silver 2`, `Crobat Pink`, `Azumarill Blue`. Don't give them to opponents.
+
+**One new sprite pair:** `Burglar_Guest.webp`, overworld (256x256 sheet) and battle: the `Burglar` with no cap, a loud holiday shirt and a very fake moustache. Recolour or join
+existing people. He is "Mr Smiht", a hotel guest, and it should be just possible to recognise him.
 
 **Done, so not needed from you:** dolls, the silver points icon, sleeves for sale in both places, a normal-coloured Alolan Raichu.
 

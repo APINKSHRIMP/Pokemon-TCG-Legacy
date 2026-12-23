@@ -1,7 +1,8 @@
 # Chapter 1 finish + Chapter 2: plan (2026-12-23)
 
 Status: AGREED. Work goes start to finish without stopping for approval. `BRIEF_ORIGINAL.txt` is Olly's full brief.
-Where they differ, section 2 (Olly's later answers) wins, then the brief, then the rest of this file.
+**Newer than all of it: `../STORY.md` (Olly, later on 2026-12-23).** It replaces the Southern Islands and Background story paragraphs in section 2 and the Southern Island pack rule.
+Where the rest differ, section 2 (Olly's later answers) wins, then the brief, then the rest of this file.
 Handover files: `CLAUDE_WORK.md`, `ASTRA_WORK.md`. Progress: `CLAUDE_PROGRESS.md`, `ASTRA_PROGRESS.md`.
 
 Era limit: nothing past Neo (neo1-neo4, si1, the VS set). No e-Card, no EX.
@@ -57,8 +58,8 @@ best possible Eevee deck (win or lose), bed, credits, next morning, travel pass 
 **Credits:** forced, fun and short. Olly takes no credit: the text says the idea was his but the real work was done by the artists
 and data people, and thanks them alone. Backed by their art. Ends on "Chapter 1 complete, Chapter 2 begins", never "The End".
 
-**Southern Islands:** 9 opponents, each with 4 copies of 2 different si1 cards as the clear focus. No other Pokemon may outshine
-them except their own evolution family.
+**Southern Islands:** see `../STORY.md` section 3: the Kahuna Challenge, 18 islanders with one si1 card each as the clear focus, and three Kahunas. No other
+Pokemon may outshine the si1 cards except their own evolution family.
 
 **Travel:** Southern Island and Port Silver open together. Southern Island has no warning and a boat home. The station warns that
 Port Silver may be a long stay, that errands should be done and the SS Anne crowd will leave, plus a followers line and an
@@ -81,8 +82,7 @@ in Port Silver, and all three enter the Neo Tournament.
 birthday Pikachu; NPC lines that react to time, follower, medals, owned cards and finished sets; the over-4-copies buyer moves to
 Port Silver and ignores stolen cards; Gym theme deck seller stands with the Theme Deck Man upstairs in the Town Hall.
 
-**Background story, never explained outright:** Giovanni is a "legitimate" partner in Bakushin, hence the upside-down R. The
-thief is a rogue grunt from the disbanded Team Rocket. Breadcrumbs only. It builds to Dark Pokemon, then Holon and Delta Species.
+**Background story:** see `../STORY.md`. Bakushin is a national conglomerate, not a villain. The thief took the bag by mistake. The upside-down R is still never pointed out.
 
 **Ideas kept:** credits, phone wallpaper, friends keeping score. **Dropped:** lent cards, postcards, free fridge, burglar rematch for now.
 
@@ -155,7 +155,7 @@ Issue log's 37 untested fixes, League feats on a loss, medal tiers, wrong dates 
 11. Cold water fishing and Olly's call.
 
 ### Stage 2: Southern Island
-Map, 9 opponents, fishing, hut stay, two shops, Alolan spawns and evolutions, si1 card remakes, si1-only pack.
+Map, 21 opponents, Kahuna Challenge and points, fishing, hut stay, two shops, Alolan spawns and evolutions, si1 card remakes, si1-only pack.
 
 ### Stage 3: arrival in Port Silver
 Chapter switch (one flag, one clean-up pass), train scene, theft store, police, hotel, starter decks, Ellie's match.

@@ -1,7 +1,6 @@
 # Story ideas (2026-12-23)
 
-Status: IDEAS ONLY, nothing agreed or built. The island version of chapter 2.5 is in `Chapter_2_5/PLAN.md`. This file holds a completely different 2.5, then one story running from
-chapter 1 to chapter 3.
+Status: BACKGROUND ONLY. Olly chose the direction on 2026-12-23 and it is in `STORY.md`. Nothing here is to be built unless it appears there.
 
 ---
 
