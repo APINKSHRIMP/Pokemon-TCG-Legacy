@@ -381,6 +381,43 @@
           { "name": "base3_BodyGuard", "cost": 500 },
           { "name": "base3_LockDown", "cost": 500 }
         ]
+      },
+      {
+        "title": "Rocket",
+        "kind": "theme_deck",
+        "columns": 4,
+        "flag": "port_silver_reached",
+        "items": [
+          { "name": "base5_Trouble", "cost": 600 },
+          { "name": "base5_Devastation", "cost": 600 },
+          { "name": "base5_Turmoil", "cost": 600 },
+          { "name": "base5_Lava", "cost": 600 }
+        ]
+      },
+      {
+        "title": "Gym Heroes",
+        "kind": "theme_deck",
+        "columns": 3,
+        "flag": "port_silver_reached",
+        "items": [
+          { "name": "gym1_Brock", "cost": 700 },
+          { "name": "gym1_Misty", "cost": 700 },
+          { "name": "gym1_Lt. Surge", "cost": 700 },
+          { "name": "gym1_Erika", "cost": 700 },
+          { "name": "gym1_Thunderstorm", "cost": 700 }
+        ]
+      },
+      {
+        "title": "Gym Challenge",
+        "kind": "theme_deck",
+        "columns": 4,
+        "flag": "port_silver_reached",
+        "items": [
+          { "name": "gym2_Blaine", "cost": 700 },
+          { "name": "gym2_Koga", "cost": 700 },
+          { "name": "gym2_Sabrina", "cost": 700 },
+          { "name": "gym2_Giovanni", "cost": 700 }
+        ]
       }
     ]
   },

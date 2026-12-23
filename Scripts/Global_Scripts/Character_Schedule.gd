@@ -27,6 +27,8 @@ const BEDTIME_KEEPS_NIGHT_CAST := [
 	"Alexander_House_Downstairs", "Alexander_House_Upstairs",
 ]
 
+const CHAPTER_2_STARTED := {"type": "flag_set", "flag": "port_silver_reached"}
+
 ## Keys that describe the schedule itself rather than the character.
 const SCHEDULE_KEYS := ["when", "days", "times", "loop", "kind"]
 
@@ -342,9 +344,16 @@ static func cast_for(map_name: String, day: int, time_of_day: String,
 	if time_of_day == "Bedtime" and BEDTIME_KEEPS_NIGHT_CAST.has(map_name):
 		times_to_try.append("Night")
 
+	# People who leave for good when chapter 1 closes (Chapter.gd).
+	var gone: Array = calendar.get("chapter_1_only", [])
+	if not gone.is_empty() and not (condition_eval.is_valid() and condition_eval.call(CHAPTER_2_STARTED)):
+		gone = []
+
 	for section in ["npcs", "opponents"]:
 		var cast: Dictionary = doc.get(section, {})
 		for name in cast:
+			if name in gone:
+				continue
 			var character: Dictionary = cast[name]
 			# Story characters opt out of the loop and are matched against the real
 			# date, so they stop existing once their authored days run out instead of

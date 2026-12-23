@@ -145,6 +145,8 @@ const GYM_HALL_ENTRANTS_ONLY_TEXT := "Only registered entrants allowed through. 
 
 ## The message for a locked door, or "" when it opens.
 func _locked_door_text(target_map: String) -> String:
+	if Chapter.locked_door_text(target_map) != "":
+		return Chapter.locked_door_text(target_map)
 	if target_map == "TownHall_Upstairs" and not DebugMode.is_enabled():
 		if not GameState.has_flag(GameState.GYM_CHALLENGE_COMPLETE_FLAG):
 			return TOWN_HALL_UPSTAIRS_CLOSED_TEXT

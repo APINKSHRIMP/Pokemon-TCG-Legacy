@@ -2085,6 +2085,408 @@
         "loss": "GOOOOAAAAL!"
       },
       "sleeve": "Jellicent"
+    },
+    "Gym Challenge Fan Zoe": {
+      "at": [16, 22],
+      "move": "idle_right",
+      "requires": "flag: port_silver_reached",
+      "says": {
+        "meet": "They shut the hall, so I brought my Gym cards here instead. Fancy a match using just Gym cards?",
+        "repeat": "Gym cards only, same as always!",
+        "first_win": "You've got better Gym cards than I do!",
+        "rematch_win": "I'm going to buy more packs.",
+        "loss": "Ha! I've got it all figured out."
+      },
+      "sleeve": "Ditto",
+      "when": [
+        {
+          "days": "8",
+          "times": "M",
+          "at": [16, 22],
+          "move": "idle_right"
+        },
+        {
+          "days": "10",
+          "times": "M",
+          "at": [180, 205],
+          "move": "idle_down"
+        },
+        {
+          "days": "11",
+          "times": "M",
+          "at": [16, 22],
+          "move": "idle_right"
+        },
+        {
+          "days": "11",
+          "times": "N",
+          "at": [180, 205],
+          "move": "idle_down"
+        }
+      ],
+      "restrictions": {
+        "allowed_set_ids": [
+          "gym1",
+          "gym2"
+        ]
+      }
+    },
+    "Gym Challenger Rory": {
+      "at": [180, 205],
+      "move": "idle_down",
+      "requires": "flag: port_silver_reached",
+      "says": {
+        "meet": "I never did enter the Gym Challenge. Maybe next year! I'm still practising with just my Gym cards though.",
+        "repeat": "I'm going to be ready for the next one. Gym cards only!",
+        "first_win": "Maybe I'm not good enough to take the challenge...",
+        "rematch_win": "I'm going to take the challenge anyway!",
+        "loss": "Yes! I'm registering right now!"
+      },
+      "sleeve": "PokeBalls",
+      "when": [
+        {
+          "days": "8",
+          "times": "M",
+          "at": [180, 205],
+          "move": "idle_down"
+        },
+        {
+          "days": "10",
+          "times": "A",
+          "at": [16, 22],
+          "move": "idle_right"
+        },
+        {
+          "days": "11",
+          "times": "M",
+          "at": [180, 205],
+          "move": "idle_down"
+        }
+      ],
+      "restrictions": {
+        "allowed_set_ids": [
+          "gym1",
+          "gym2"
+        ]
+      }
+    },
+    "Spectator Pete": {
+      "at": [16, 22],
+      "move": "idle_right",
+      "requires": "flag: port_silver_reached",
+      "says": {
+        "meet": "This club let me in, so their standards must be low. My Gym cards deck still can't be beaten.",
+        "repeat": "I'm gonna try this deck again. Gym cards only.",
+        "first_win": "WHAT! You must have cheated. I'll see you on Reddit.",
+        "rematch_win": "4chan will hear about this.",
+        "loss": "Hahaha! Go woke, go broke kiddo."
+      },
+      "sleeve": "Exeggutor",
+      "when": [
+        {
+          "days": "8",
+          "times": "A",
+          "at": [16, 22],
+          "move": "idle_right"
+        },
+        {
+          "days": "10",
+          "times": "A",
+          "at": [180, 205],
+          "move": "idle_down"
+        },
+        {
+          "days": "11",
+          "times": "A",
+          "at": [16, 22],
+          "move": "idle_right"
+        }
+      ],
+      "restrictions": {
+        "allowed_set_ids": [
+          "gym1",
+          "gym2"
+        ]
+      }
+    },
+    "Aroma Lady Marigold": {
+      "at": [180, 205],
+      "move": "idle_down",
+      "requires": "flag: port_silver_reached",
+      "says": {
+        "meet": "The hall asked me to stop wearing my perfume. This club has bigger windows! Gym cards only at this table, please.",
+        "repeat": "I've mixed up a brand new scent. Come a little closer. Gym cards only, remember!",
+        "first_win": "Oh dear, I think I've smelled too much of it myself.",
+        "rematch_win": "Back to the lab. The perfume lab, that is.",
+        "loss": "Poisoned, confused AND asleep? It must be my new recipe!"
+      },
+      "sleeve": "Starter_Venusaur",
+      "when": [
+        {
+          "days": "8",
+          "times": "A",
+          "at": [180, 205],
+          "move": "idle_down"
+        },
+        {
+          "days": "9",
+          "times": "A",
+          "at": [16, 22],
+          "move": "idle_right"
+        },
+        {
+          "days": "11",
+          "times": "A",
+          "at": [180, 205],
+          "move": "idle_down"
+        }
+      ],
+      "restrictions": {
+        "allowed_set_ids": [
+          "gym1",
+          "gym2"
+        ]
+      }
+    },
+    "High Roller Monty": {
+      "at": [16, 22],
+      "move": "idle_right",
+      "requires": "flag: port_silver_reached",
+      "says": {
+        "meet": "I bet a man fifty dollars they'd reopen the hall by Tuesday. It's not going well. Gym cards only, winner takes all?",
+        "repeat": "Double or nothing? It's always double or nothing with me. Gym cards only, of course.",
+        "first_win": "Easy come, easy go!",
+        "rematch_win": "I really should know when to walk away. I never do.",
+        "loss": "Heads I win, tails you lose!"
+      },
+      "sleeve": "Gholdengo_3",
+      "when": [
+        {
+          "days": "8",
+          "times": "E",
+          "at": [16, 22],
+          "move": "idle_right"
+        },
+        {
+          "days": "9",
+          "times": "A",
+          "at": [180, 205],
+          "move": "idle_down"
+        },
+        {
+          "days": "11",
+          "times": "E",
+          "at": [16, 22],
+          "move": "idle_right"
+        }
+      ],
+      "restrictions": {
+        "allowed_set_ids": [
+          "gym1",
+          "gym2"
+        ]
+      }
+    },
+    "Socialite Vivienne": {
+      "at": [180, 205],
+      "move": "idle_down",
+      "requires": "flag: port_silver_reached",
+      "says": {
+        "meet": "Darling, the sofas at the hall were better, but the company up here is divine. Gym cards only, I'm afraid.",
+        "repeat": "Back again, darling? Let's see whose side the coin is on today. Gym cards only.",
+        "first_win": "How terribly rude of that coin.",
+        "rematch_win": "I'll have my butler do the flipping next time.",
+        "loss": "Fortune does favour the fabulous!"
+      },
+      "sleeve": "Mix_Au_Lait",
+      "when": [
+        {
+          "days": "8",
+          "times": "E",
+          "at": [180, 205],
+          "move": "idle_down"
+        },
+        {
+          "days": "9",
+          "times": "E",
+          "at": [16, 22],
+          "move": "idle_right"
+        },
+        {
+          "days": "11",
+          "times": "E",
+          "at": [180, 205],
+          "move": "idle_down"
+        }
+      ],
+      "restrictions": {
+        "allowed_set_ids": [
+          "gym1",
+          "gym2"
+        ]
+      }
+    },
+    "Furisode Girl Raven": {
+      "at": [16, 22],
+      "move": "idle_right",
+      "requires": "flag: port_silver_reached",
+      "says": {
+        "meet": "The spirits followed me here from the hall. They like the carpet. They still only speak through Gym cards.",
+        "repeat": "The spirits have been asking after you. Bring your Gym cards closer...",
+        "first_win": "They've gone quiet. They're sulking.",
+        "rematch_win": "The spirits say they like you more than me. Traitors.",
+        "loss": "They're all laughing. Can you not hear it?"
+      },
+      "sleeve": "Gengar_4",
+      "when": [
+        {
+          "days": "8",
+          "times": "N",
+          "at": [16, 22],
+          "move": "idle_right"
+        },
+        {
+          "days": "9",
+          "times": "E",
+          "at": [180, 205],
+          "move": "idle_down"
+        },
+        {
+          "days": "10",
+          "times": "E",
+          "at": [16, 22],
+          "move": "idle_right"
+        }
+      ],
+      "restrictions": {
+        "allowed_set_ids": [
+          "gym1",
+          "gym2"
+        ]
+      }
+    },
+    "Collector Stuart": {
+      "at": [180, 205],
+      "move": "idle_down",
+      "requires": "flag: port_silver_reached",
+      "says": {
+        "meet": "I've brought all my Brock cards upstairs. I carried them one at a time, just to be safe. Gym cards only!",
+        "repeat": "Please wash your hands before we shuffle this time. Gym cards only!",
+        "first_win": "No, no, it's fine. As long as none of the corners are bent.",
+        "rematch_win": "That's it, they're going back in the binder.",
+        "loss": "Mint condition victory!"
+      },
+      "sleeve": "Energy_Fighting",
+      "when": [
+        {
+          "days": "8",
+          "times": "N",
+          "at": [180, 205],
+          "move": "idle_down"
+        },
+        {
+          "days": "9",
+          "times": "N",
+          "at": [16, 22],
+          "move": "idle_right"
+        },
+        {
+          "days": "10",
+          "times": "E",
+          "at": [180, 205],
+          "move": "idle_down"
+        }
+      ],
+      "restrictions": {
+        "allowed_set_ids": [
+          "gym1",
+          "gym2"
+        ]
+      }
+    },
+    "Punk Girl Ember": {
+      "at": [16, 22],
+      "move": "idle_right",
+      "requires": "flag: port_silver_reached",
+      "says": {
+        "meet": "They said no fire in the club. They meant real fire. Gym cards only, let's burn something.",
+        "repeat": "Ready to get torched again? Gym cards only!",
+        "first_win": "Nothing it is, then.",
+        "rematch_win": "Whatever. It still looked cool.",
+        "loss": "ALL! I got it ALL!"
+      },
+      "sleeve": "Energy_Dragon",
+      "when": [
+        {
+          "days": "9",
+          "times": "M",
+          "at": [16, 22],
+          "move": "idle_right"
+        },
+        {
+          "days": "9",
+          "times": "N",
+          "at": [180, 205],
+          "move": "idle_down"
+        },
+        {
+          "days": "10",
+          "times": "N",
+          "at": [16, 22],
+          "move": "idle_right"
+        }
+      ],
+      "restrictions": {
+        "allowed_set_ids": [
+          "gym1",
+          "gym2"
+        ]
+      }
+    },
+    "Psychic Ambrose": {
+      "at": [180, 205],
+      "move": "idle_down",
+      "requires": "flag: port_silver_reached",
+      "says": {
+        "meet": "I knew the hall would close. I also knew nobody would listen. Gym cards only, as you already know.",
+        "repeat": "I knew you'd be back. I've already shuffled. Gym cards only.",
+        "first_win": "I saw this coming. I just really hoped I was wrong.",
+        "rematch_win": "I think I'll stop looking ahead for a while.",
+        "loss": "Exactly as I foresaw."
+      },
+      "sleeve": "Espeon_Timeless",
+      "when": [
+        {
+          "days": "9",
+          "times": "M",
+          "at": [180, 205],
+          "move": "idle_down"
+        },
+        {
+          "days": "10",
+          "times": "M",
+          "at": [16, 22],
+          "move": "idle_right"
+        },
+        {
+          "days": "10",
+          "times": "N",
+          "at": [180, 205],
+          "move": "idle_down"
+        },
+        {
+          "days": "11",
+          "times": "N",
+          "at": [16, 22],
+          "move": "idle_right"
+        }
+      ],
+      "restrictions": {
+        "allowed_set_ids": [
+          "gym1",
+          "gym2"
+        ]
+      }
     }
   }
 }

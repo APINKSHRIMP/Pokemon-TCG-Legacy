@@ -45,7 +45,8 @@ extends Control
 #
 # PACKS.
 #
-# A page with "set": "<set id>" stays hidden until that set's packs are unlocked.
+# A page with "set": "<set id>" stays hidden until that set's packs are unlocked, one with
+# "flag": "<story flag>" until that flag is set.
 #
 # There is deliberately NO sold-out gate. A seller's shelf is finite and never restocks,
 # so once the player owns the lot the shop simply opens with everything stamped OWNED
@@ -351,7 +352,8 @@ func _load_inventory() -> void:
 	_pages = []
 	if block.get("pages") is Array:
 		for page in block["pages"]:
-			if page is Dictionary and (not page.has("set") or GameState.is_set_unlocked(String(page["set"]))):
+			if page is Dictionary and (not page.has("set") or GameState.is_set_unlocked(String(page["set"]))) \
+					and (not page.has("flag") or GameState.has_flag(String(page["flag"]))):
 				_pages.append(page)
 	if _pages.is_empty():
 		_pages.append({"title": "", "kind": shop_kind, "columns": shop_columns,

@@ -182,6 +182,8 @@ func _load_player_data() -> void:
 		unlocked_packs = ["base1"]
 	else:
 		unlocked_packs = ["base1", "base2", "base3"]
+		if Chapter.two_started():
+			unlocked_packs.append_array(Chapter.MOVED_PACKS)
 
 
 ## Every pack with a weighted price, in pack_prices.json order, minus any still behind an

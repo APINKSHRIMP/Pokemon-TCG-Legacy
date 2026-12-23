@@ -12,14 +12,8 @@
     "          calendar loops -- they are matched against the real day instead."
   ],
   "map": "Celeste_Harbour",
-  "calendar": {
-    "opens": 1,
-    "authored_through": 8,
-    "loop": {
-      "from": 5,
-      "period": 4
-    }
-  },
+  "calendar": {"opens": 1, "authored_through": 8, "loop": {"from": 5, "period": 4},
+    "chapter_1_only": ["Employee F Drinking Juice", "SS Anne Waiter", "SS Anne Waitress", "Juice Drinking Sailor 1", "Juice Drinking Sailor 2", "Sunbathing Sailor 1", "Sunbathing Sailor 2", "Smoking Sailor", "Sailor 2 Pier 1", "Sailor Working On Dock", "Sailor Working On SS Anne", "Train Employee 1", "Train Employee 2", "Woman Trying To Shop", "Cruise Passenger Beatrix", "Psychic Brienne", "Worker On Dock", "Sailor Bob", "Swimmer Jordan", "Swimmer Melissa", "Tourist Alissa", "Tourist Edmund", "Rocket Grunt Damien", "Rocket Grunt Penny", "Gym Hero Misty", "Gym Hero Lt. Surge", "Gym Hero Sabrina"]},
   "npcs": {
     "Olly 7": {
       "says": {

@@ -33,18 +33,18 @@
   },
   {
     "pack": "neo1",
-    "cost": "400"
+    "cost": "200"
   },
   {
     "pack": "neo2",
-    "cost": "450"
+    "cost": "200"
   },
   {
     "pack": "neo3",
-    "cost": "500"
+    "cost": "200"
   },
   {
     "pack": "neo4",
-    "cost": "550"
+    "cost": "250"
   }
 ]

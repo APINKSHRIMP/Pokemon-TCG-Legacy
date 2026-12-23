@@ -349,8 +349,8 @@ func apply_permanent_unlocks(date: int) -> void:
 	if forest_open and has_node("Collision Objects/BLOCKS/FOREST GATE"):
 		$"Collision Objects/BLOCKS/FOREST GATE".queue_free()
 
-	# The SS Anne arrives on day 3 and stays moored from then on.
-	$"TILE_MAPS/JETTY2/SSANNE".visible = date >= 3
+	# The SS Anne arrives on day 3 and stays moored until chapter 1 is over.
+	$"TILE_MAPS/JETTY2/SSANNE".visible = date >= 3 and not Chapter.two_started()
 
 
 # The jetty's boats and the car park's cars are picked by Vehicle_Rotation.gd (on the

@@ -12,14 +12,8 @@
     "          calendar loops -- they are matched against the real day instead."
   ],
   "map": "Verdant_Forest",
-  "calendar": {
-    "opens": 5,
-    "authored_through": 12,
-    "loop": {
-      "from": 9,
-      "period": 4
-    }
-  },
+  "calendar": {"opens": 5, "authored_through": 12, "loop": {"from": 9, "period": 4},
+    "chapter_1_only": ["Forest Guide Wendy", "Rocket Spotter Dennis", "Rocket Pack Gift", "Islander Grandpa Wilf", "Kanto Homebody Fliss", "Lost Tourist Giles", "Old Traveller Cliff", "Old Traveller Harold", "Veteran Sylvester", "Rocket Boss Giovanni", "Rocket Exec Archer", "Rocket Exec Ariana", "Rocket Exec Petrel", "Rocket Exec Proton", "Rocket Grunt Margot", "Gym Hero Brock", "Gym Hero Erika", "Gym Hero Koga"]},
   "npcs": {
     "Coin Shopkeeper": {
       "at": [385, 1458],

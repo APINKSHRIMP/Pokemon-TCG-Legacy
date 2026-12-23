@@ -20,6 +20,10 @@ func uses_time_of_day() -> bool: return true
 func _scene_setup():
 	var time_of_day: String = GameState.get_time()
 	set_time_of_day(time_of_day)
+	if Chapter.two_started():
+		for stall in [$TILE_MAPS/Objects/Stands_bottom, $TILE_MAPS/Objects/Stands_Top, $Collision/Objects/ShopStand,
+				$Collision/Objects/ShopStand2, $Collision/Objects/ShopStand3, $Collision/Objects/ShopStand4]:
+			stall.queue_free()
 
 # Colours come from the time-of-day grade (BaseMapScene); this only handles what the time
 # switches on or off.

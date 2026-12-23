@@ -12,14 +12,8 @@
     "          calendar loops -- they are matched against the real day instead."
   ],
   "map": "Gym_Plaza",
-  "calendar": {
-    "opens": 9,
-    "authored_through": 16,
-    "loop": {
-      "from": 13,
-      "period": 4
-    }
-  },
+  "calendar": {"opens": 9, "authored_through": 16, "loop": {"from": 13, "period": 4},
+    "chapter_1_only": ["Coin Flipper", "Card Buyer", "Sleeve Seller", "Weighed Pack Seller", "Plaza Queue Marshal", "Hopeful Challenger Reece", "Erika Superfan Lottie", "Surge Superfan Rocco", "Plaza Tour Guide Petra", "Taxi Driver Mo", "Gym Hero Blaine", "Gym Hero Giovanni"]},
   "npcs": {
     "Coin Flipper": {
       "says": {

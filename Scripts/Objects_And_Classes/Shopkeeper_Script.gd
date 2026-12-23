@@ -42,6 +42,8 @@ const MART_DAY_2_FIRST := "Hello! I've still had delays on getting Jungle and Fo
 const MART_DAY_2_AGAIN := "Hello! Are you looking to buy some base packs?"
 const MART_DAY_3_FIRST := "Hello! I've managed to get plenty of Jungle and Fossil packs in, but I've kept base packs priced slightly cheaper! Are you looking to buy some?"
 const MART_DAY_3_AGAIN := "Hello! Are you looking to buy some packs? I've got plenty in stock!"
+const MART_TOOK_OVER := "Hello, welcome back! Team Rocket have packed up and the Gym Challenge has moved on, so I've taken over all of their stock. Rocket and Gym packs are on my shelves from now on! Are you looking to buy some?"
+const MART_TOOK_OVER_FLAG := "card_mart_took_over"
 # The dates on which the player has already heard that day's first line.
 const GREETED_KEY := "card_mart_greeted_days"
 
@@ -89,6 +91,9 @@ func on_interact() -> bool:
 		return true
 	if date == 2:
 		meet_text = MART_DAY_2_FIRST if first else MART_DAY_2_AGAIN
+	elif Chapter.two_started() and not GameState.has_flag(MART_TOOK_OVER_FLAG):
+		GameState.set_flag(MART_TOOK_OVER_FLAG)
+		meet_text = MART_TOOK_OVER
 	else:
 		meet_text = MART_DAY_3_FIRST if first else MART_DAY_3_AGAIN
 	return false
