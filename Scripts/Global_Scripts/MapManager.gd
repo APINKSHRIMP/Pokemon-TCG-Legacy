@@ -1974,6 +1974,11 @@ func _on_yes_pressed():
 		_sail_to(CELESTE_HARBOUR_SCENE)
 		return
 
+	if current_npc != null and current_npc.npc_type == "sea_gallop":
+		_hide_message()
+		Travel.ride_boat(_map_data)
+		return
+
 	# Juice vendor — handle purchase inline, bypass the shop/battle paths below
 	if current_npc != null and current_npc.npc_type == "juice_vendor":
 		_handle_juice_purchase()
@@ -3041,6 +3046,13 @@ func _on_player_npc_interact(npc: Node):
 				steps.append({"text": line})
 			steps.append({"text": REGISTRAR_ASK, "ask": true})
 		_run_npc_steps(steps, 0)
+		return
+
+	# The Sea Gallop's captain, at either end (Travel.gd).
+	if npc.npc_type == "sea_gallop":
+		npc.mark_as_met()
+		npc.refresh_bubble()
+		_run_npc_steps([Travel.captain_step(_map_data)], 0)
 		return
 
 	# Gym Challenge Reception: the $100 entry fee, taken only on sight of the Medal of Elders.
@@ -5126,14 +5138,7 @@ func debug_add_time_points() -> void:
 func debug_set_clock(hours: float) -> bool:
 	if hours < 8.0 or hours > GameState.CLOCK_LATEST_HOUR:
 		return false
-	var slot := GameState.clock_slot_at(hours)
-	var start: float = GameState.CLOCK_SLOT_START.get(slot, 8.0)
-	var target: int = GameState.time_points_to_advance()
-	var points := int(floor((hours - start) / GameState.CLOCK_HOURS_PER_SLOT * float(target) + 0.0001))
-	points = maxi(points, 0)
-	if slot != "Bedtime":
-		points = mini(points, target - 1)   # never reach the next slot's first point
-	_debug_set_slot_and_points(slot, points)
+	_debug_set_slot_and_points(GameState.clock_slot_at(hours), GameState.points_at(hours))
 	return true
 
 
@@ -5356,6 +5361,12 @@ func _try_story_reminder() -> void:
 	if _player == null or not is_instance_valid(_player) or not _player.is_inside_tree() or not _player.can_move:
 		return
 	if message_panel == null or not is_instance_valid(message_panel) or message_panel.visible:
+		return
+	var sitter_notice := PokemonSitter.take_stopped_notice()
+	if sitter_notice != "":
+		_show_message_with_ok(sitter_notice)
+		return
+	if not Travel.in_harbour():
 		return
 	ForestReopening.note_player_at(_map_data, _player.global_position)
 	var call_id := CafeBreakfastCutscene.reminder_due()

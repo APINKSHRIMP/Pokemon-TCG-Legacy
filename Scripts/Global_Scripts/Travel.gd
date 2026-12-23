@@ -1,0 +1,183 @@
+class_name Travel
+extends RefCounted
+## TRAVEL -- the train between Celeste Harbour and Port Silver, and the Sea Gallop between Celeste
+## Harbour and Southern Island. Both need the Travel Pass and stop at LAST_DEPARTURE.
+##
+## REGIONS. Each region keeps its own day and clock; progress["date"] / ["time"] / ["time_points"]
+## are always the ones of the region the player is in, and the other region's day waits in
+## REGION_CLOCKS until they come back. Southern Island shares the harbour's.
+## progress[HOURS_AHEAD] keeps PokemonAffection.now_hours() running on across the change.
+##
+## The two station maps need nothing but a door to each other: BaseMapScene hands doors in TRAINS
+## over to takes_over(). ARRIVAL markers (Marker2D at the scene root) say where the player lands.
+
+const HARBOUR := "harbour"
+const SILVER := "silver"
+const REGION_KEY := "region"
+const REGION_CLOCKS := "region_clocks"
+const HOURS_AHEAD := "region_hours_ahead"
+
+const PASS_ITEM := "Travel_Pass"
+const TRAIN_HOURS := 4.0
+const BOAT_HOURS := 1.0
+const LAST_DEPARTURE := 20.0
+## The first train always gets in at this hour, before Port Silver's day 1.
+const FIRST_ARRIVAL_HOUR := 21.0
+
+const MAPS := "res://Scenes/Map_Scenes/%s.tscn"
+const HARBOUR_STATION := "TrainStation"
+const SILVER_STATION := "Port_Silver_Station"
+const TRAIN_INTERIOR := "Train_Interior"
+const SPARE_PLATFORM := "Town_3"
+## station -> the station its train goes to, and the region that is in.
+const TRAINS := {HARBOUR_STATION: SILVER_STATION, SILVER_STATION: HARBOUR_STATION}
+const REGION_OF_STATION := {HARBOUR_STATION: HARBOUR, SILVER_STATION: SILVER}
+const PLACE_NAMES := {HARBOUR_STATION: "Celeste Harbour", SILVER_STATION: "Port Silver"}
+## map -> where its Sea Gallop goes.
+const BOATS := {"Celeste_Harbour": "Southern_Island", "Southern_Island": "Celeste_Harbour"}
+const TRAIN_MARKER := "Train_Arrival"
+const BOAT_MARKER := "Boat_Arrival"
+
+const NO_TICKET_TEXT := "These gates need a ticket, and train tickets cost a fortune."
+const STOLEN_PASS_TEXT := "I can't get through without my travel pass, and I don't have the money for a ticket."
+const LAST_TRAIN_TEXT := "The last train has already left. The board says the next one is in the morning."
+const NOT_RUNNING_TEXT := "The board says there are no trains running from this platform today."
+const SPARE_PLATFORM_TEXT := "There's a chain across the stairs. This platform isn't being used."
+const FOLLOWER_TEXT := "The sign says no Pokémon on the train unless they're in a Poké Ball. I'll have to take %s home first."
+const TRAIN_ASK := "Take the train to %s? The journey takes 4 hours."
+
+const CAPTAIN_ASK := {
+	"Celeste_Harbour": "Ahoy! The Sea Gallop's ready to sail to Southern Island. It takes about an hour, and your travel pass covers it. Shall we go?",
+	"Southern_Island": "Had enough sun? I can have you back in Celeste Harbour in about an hour. Shall we go?",
+}
+const CAPTAIN_NO_PASS := "Ahoy! This is the Bakushin Sea Gallop, the fastest boat to Southern Island. You'll need a ticket or a travel pass to come aboard, I'm afraid."
+const CAPTAIN_TOO_LATE := "Sorry, it's too dark to sail now. The Sea Gallop doesn't run after 8pm. Come back in the morning!"
+const CAPTAIN_NOT_RUNNING := "Ahoy! We're not sailing today, the sea's far too rough around Southern Island. Come back another day!"
+
+
+# ============================================================
+# REGIONS
+# ============================================================
+
+static func region() -> String:
+	return str(GameState.progress.get(REGION_KEY, HARBOUR))
+
+
+static func in_harbour() -> bool:
+	return region() == HARBOUR
+
+
+## The night of the first arrival: no clock and no day until the player has slept.
+static func clock_hidden() -> bool:
+	return region() == SILVER and GameState.get_date() < 1
+
+
+## Moves the clock on by `hours`, into `to`'s own day when that is another region.
+static func pass_hours(hours: float, to: String) -> void:
+	PokemonAffection.credit_hours()
+	PokemonCare.credit_hunger()
+	var left := GameState.clock_hours()
+	var running := PokemonAffection.now_hours()
+	var arrive := left + hours
+	var date := GameState.get_date()
+	if to != region():
+		var clocks: Dictionary = GameState.progress.get(REGION_CLOCKS, {})
+		clocks[region()] = {"date": date, "hour": left}
+		if clocks.has(to):
+			date = int(clocks[to]["date"])
+			if arrive <= float(clocks[to]["hour"]):
+				date += 1
+		else:
+			date = 0
+			arrive = FIRST_ARRIVAL_HOUR
+		GameState.progress[REGION_CLOCKS] = clocks
+		GameState.progress[REGION_KEY] = to
+	GameState.set_clock(date, arrive)
+	GameState.last_seen_time = GameState.get_time()
+	var ahead: float = GameState.progress.get(HOURS_AHEAD, 0.0)
+	GameState.progress[HOURS_AHEAD] = ahead + running + hours - PokemonAffection.now_hours()
+	GameState.save_progress()
+
+
+# ============================================================
+# WHAT RUNS
+# ============================================================
+
+static func has_pass() -> bool:
+	return GameState.has_item(PASS_ITEM)
+
+
+static func too_late() -> bool:
+	return GameState.clock_hours() >= LAST_DEPARTURE
+
+
+static func is_built(map_name: String) -> bool:
+	return ResourceLoader.exists(MAPS % map_name)
+
+
+# ============================================================
+# THE TRAIN
+# ============================================================
+
+## BaseMapScene._locked_door_text: why the platform door from `from_map` won't open, "" when it does.
+static func locked_text(from_map: String, target_map: String) -> String:
+	if from_map == HARBOUR_STATION and target_map == SPARE_PLATFORM:
+		return SPARE_PLATFORM_TEXT
+	if str(TRAINS.get(from_map, "")) != target_map:
+		return ""
+	if not has_pass():
+		return NO_TICKET_TEXT if in_harbour() else STOLEN_PASS_TEXT
+	if not is_built(target_map):
+		return NOT_RUNNING_TEXT
+	if too_late():
+		return LAST_TRAIN_TEXT
+	if Chapter.two_started() and GameState.get_follower() != "":
+		return FOLLOWER_TEXT % PokemonHome.name_of(GameState.get_follower())
+	return ""
+
+
+## A platform door that opened: asks, then rides. True when the door was a train's.
+static func takes_over(map: BaseMapScene, target_map: String) -> bool:
+	var from_map := map.get_map_data_name()
+	if str(TRAINS.get(from_map, "")) != target_map:
+		return false
+	if not Chapter.two_started():
+		TrainDepartureCutscene.start(map)
+		return true
+	MapManager.show_cutscene_choice(TRAIN_ASK % PLACE_NAMES[target_map], {},
+			func() -> void:
+				MapManager.end_cutscene_message()
+				ride_train(target_map),
+			func() -> void: MapManager.end_cutscene_message())
+	return true
+
+
+static func ride_train(target_map: String) -> void:
+	pass_hours(TRAIN_HOURS, REGION_OF_STATION[target_map])
+	_leave_for(target_map, TRAIN_MARKER, TravelCrossing.TRAIN)
+
+
+# ============================================================
+# THE SEA GALLOP
+# ============================================================
+
+## What the captain says here and now: {"text", "ask"}.
+static func captain_step(map_name: String) -> Dictionary:
+	if not has_pass():
+		return {"text": CAPTAIN_NO_PASS}
+	if not is_built(BOATS.get(map_name, "")):
+		return {"text": CAPTAIN_NOT_RUNNING}
+	if too_late():
+		return {"text": CAPTAIN_TOO_LATE}
+	return {"text": CAPTAIN_ASK[map_name], "ask": true}
+
+
+static func ride_boat(from_map: String) -> void:
+	pass_hours(BOAT_HOURS, region())
+	_leave_for(BOATS[from_map], BOAT_MARKER, TravelCrossing.BOAT)
+
+
+static func _leave_for(map_name: String, marker: String, kind: String) -> void:
+	GameState.entering_from = ""
+	GameState.arrive_at_marker = marker
+	TravelCrossing.play(kind, MAPS % map_name)

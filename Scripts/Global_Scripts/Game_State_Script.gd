@@ -1562,7 +1562,7 @@ func sleep_prompt_text() -> String:
 		var custom: String = get_intro_profile().get("sleep_prompt", "")
 		if custom != "":
 			return custom
-	var extra: String = BED_SLEEP_PROMPT_NIGHT_EXTRAS.get(get_date(), "")
+	var extra: String = BED_SLEEP_PROMPT_NIGHT_EXTRAS.get(get_date(), "") if Travel.in_harbour() else ""
 	if extra != "":
 		return BED_SLEEP_PROMPT_DEFAULT + " " + extra
 	return BED_SLEEP_PROMPT_DEFAULT
@@ -1622,6 +1622,10 @@ const BONUS_PACK_FOR_PAIR := {"Fire Shock": "bonus1_a", "Water Fight": "bonus1_b
 ## Set by Olly's Hard Mode intro before it opens the deck builder: the map to go back to
 ## once the drafted deck is saved.
 var draft_deck_return_scene: String = ""
+
+## The Marker2D (at the scene root) the next map puts the player on, for arrivals that come through
+## no door: Travel.gd.
+var arrive_at_marker: String = ""
 
 ## Overlaid on the opponent's character-file entry by the match intro, the match and the
 ## outro, so a story battle can change its deck, prizes and rewards for one fight (Olly's
@@ -1922,6 +1926,22 @@ func clock_hours() -> float:
 	if time == "Bedtime":
 		return minf(hours, CLOCK_LATEST_HOUR)
 	return minf(hours, start + CLOCK_HOURS_PER_SLOT)
+
+
+## The most whole time points that do not pass `hours` in the slot it falls in.
+func points_at(hours: float) -> int:
+	var slot := clock_slot_at(hours)
+	var target := time_points_to_advance()
+	var points := maxi(int(floor((hours - float(CLOCK_SLOT_START[slot])) / CLOCK_HOURS_PER_SLOT * float(target) + 0.0001)), 0)
+	return points if slot == "Bedtime" else mini(points, target - 1)   # never the next slot's first point
+
+
+## Puts the day and the clock straight to `date` at `hours`.
+func set_clock(date: int, hours: float) -> void:
+	progress["date"] = date
+	progress["time"] = clock_slot_at(hours)
+	progress["time_points"] = points_at(hours)
+	save_progress()
 
 
 ## The slot an hour value falls in.

@@ -117,18 +117,18 @@ visible = false
 position = Vector2(-37, 1468)
 
 [node name="DoorArea_CelesteHarbour" type="CollisionShape2D" parent="Door Areas" unique_id=1912150344]
-position = Vector2(269, -1350.75)
+position = Vector2(269, -1268)
 shape = SubResource("RectangleShape2D_e0b18")
 metadata/target_scene = "res://Scenes/Map_Scenes/Celeste_Harbour.tscn"
 metadata/spawn_side = "above"
 
-[node name="DoorArea_AurumTown" type="CollisionShape2D" parent="Door Areas" unique_id=1574092367]
+[node name="DoorArea_PortSilver" type="CollisionShape2D" parent="Door Areas" unique_id=1574092367]
 position = Vector2(111, -1557)
 shape = SubResource("RectangleShape2D_i1w4f")
-metadata/target_scene = "res://Scenes/Map_Scenes/Aurum_Town.tscn"
+metadata/target_scene = "res://Scenes/Map_Scenes/Port_Silver_Station.tscn"
 metadata/spawn_side = "below"
 
-[node name="DoorArea_Town3" type="CollisionShape2D" parent="Door Areas" unique_id=763978531]
+[node name="DoorArea_Platform2" type="CollisionShape2D" parent="Door Areas" unique_id=763978531]
 position = Vector2(427, -1557)
 shape = SubResource("RectangleShape2D_i1w4f")
 metadata/target_scene = "res://Scenes/Map_Scenes/Town_3.tscn"
@@ -177,3 +177,6 @@ shape = SubResource("RectangleShape2D_j34lu")
 [node name="Stand4" type="CollisionShape2D" parent="Collision" unique_id=328474987]
 position = Vector2(444.625, -1)
 shape = SubResource("RectangleShape2D_j34lu")
+
+[node name="Train_Arrival" type="Marker2D" parent="."]
+position = Vector2(76, 40)

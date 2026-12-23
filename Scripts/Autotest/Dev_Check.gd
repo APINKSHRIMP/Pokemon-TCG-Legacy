@@ -10,7 +10,7 @@ extends Node
 ##     --sprite=NAME                the player's sprite
 ##     --set=key:value,key:value    whole-number progress values
 ##     --advance                    presses Confirm all through --wait, and prints whether the player is free after it
-##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds (hold:shift alone never lets go), tp:x:y moves the player
+##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds (hold:shift alone never lets go), tp:x:y moves the player, talk:4 presses Confirm 4 times, do:EXPRESSION runs and prints it (~ for a comma)
 ##     --print=a,b                  progress values to print at the end
 ##     --wait=SECONDS               time before the picture (a cutscene playing)
 ##     --items=a,b                  key items owned
@@ -166,7 +166,7 @@ func _wait_through(seconds: float) -> void:
 				await get_tree().process_frame
 
 
-func _press_keys(steps: PackedStringArray) -> void:
+func _press_keys(steps: Array) -> void:
 	var shots := 0
 	for step in steps:
 		if step == "shot":
@@ -178,6 +178,13 @@ func _press_keys(steps: PackedStringArray) -> void:
 			continue
 		if step.begins_with("wait"):
 			await get_tree().create_timer(float(step.trim_prefix("wait"))).timeout
+			continue
+		if step.begins_with("do:"):
+			_run_line(step.trim_prefix("do:").replace("~", ","))
+			continue
+		if step.begins_with("talk:"):
+			for i in int(step.trim_prefix("talk:")):
+				await _press_keys(["space"])
 			continue
 		if step.begins_with("tp:"):
 			var walker := get_tree().current_scene.get_node("Player") as Node2D
@@ -209,6 +216,21 @@ func _press_keys(steps: PackedStringArray) -> void:
 			Input.parse_input_event(press)
 			await get_tree().process_frame
 		await get_tree().create_timer(0.4).timeout
+
+
+## One expression that may use GameState, MapManager, the current scene (`scene`) and any class_name.
+func _run_line(line: String) -> void:
+	var names: PackedStringArray = ["GameState", "MapManager", "scene"]
+	var values: Array = [GameState, MapManager, get_tree().current_scene]
+	for info in ProjectSettings.get_global_class_list():
+		if String(info["class"]) in line:
+			names.append(info["class"])
+			values.append(load(info["path"]))
+	var expression := Expression.new()
+	if expression.parse(line, names) != OK:
+		print("ERROR: ", expression.get_error_text(), " in ", line)
+		return
+	print("SAVED VALUE ", line, " = ", expression.execute(values))
 
 
 func _map_bounds(scene: Node) -> Rect2:

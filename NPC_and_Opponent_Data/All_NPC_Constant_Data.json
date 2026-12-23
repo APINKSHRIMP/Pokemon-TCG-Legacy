@@ -1,5 +1,9 @@
 {
   "npcs": {
+    "Sea Gallop Captain Marlow": {"sprite": "Sailor3", "friendly_name": "Captain Marlow", "message_colour": "light_red", "npc_type": "sea_gallop"},
+    "Skier Winnie": {"sprite": "Skier_F", "friendly_name": "Winnie", "message_colour": "light_pink"},
+    "Commuter Duncan": {"sprite": "OfficeWorker_M5", "friendly_name": "Duncan", "message_colour": "dark_blue"},
+    "Station Clerk Wilbur": {"sprite": "DepotAgent", "friendly_name": "Station Clerk", "message_colour": "dark_green"},
     "2nd Woman Drinking Juice": {
       "sprite": "NPC27",
       "friendly_name": "Juice Drinker",

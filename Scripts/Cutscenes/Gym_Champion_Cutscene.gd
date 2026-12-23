@@ -30,7 +30,7 @@ const RESULT_KEY := "champion_ellie_result"
 const PRIZES_KEY := "champion_prizes_given"
 const TRAVEL_FLAG := "travel_open"
 const CALL_ID := "champion_call_ellie"
-const TRAVEL_PASS_ITEM := "Travel_Pass"
+const TRAVEL_PASS_ITEM := Travel.PASS_ITEM
 const TRAVEL_PASS_LABEL := "Unlimited Travel Pass"
 const TRAVEL_PASS_ART := "res://Image_Assets/Assorted_Extras/Travel_Pass.png"
 

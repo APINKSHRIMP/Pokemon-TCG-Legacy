@@ -74,6 +74,8 @@ static func is_them(who: String, tracking: String, friendly: String) -> bool:
 
 ## What they say to a call made now. Empty = nobody picks up.
 static func reply(who: String, at: Dictionary) -> Array:
+	if who == PokemonSitter.WHO:
+		return PokemonSitter.call_lines() if GameState.get_time() != "Bedtime" else []
 	if at["node"] != null or GameState.get_time() == "Bedtime":
 		return []
 	for rule in chat()[who].get("away", []):

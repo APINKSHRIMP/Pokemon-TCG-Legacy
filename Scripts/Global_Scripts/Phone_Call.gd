@@ -656,8 +656,11 @@ func play() -> void:
 
 
 ## One line at a time.
-func _speak_lines() -> void:
-	for line in _lines:
+func _speak_lines(lines: Array = _lines) -> void:
+	for line in lines:
+		if line is Dictionary and line.has("ask"):
+			await _play_ask(line)
+			continue
 		if line is Dictionary:
 			await _play_reveal(line)
 			continue
@@ -687,6 +690,20 @@ func _speak_lines() -> void:
 					return
 				await get_tree().process_frame
 			_advance_pressed = false
+
+
+## A Yes/No MID-CALL: {"ask": the question, "yes" / "no": Callables that return what they say next}.
+func _play_ask(step: Dictionary) -> void:
+	_box.visible = false
+	var answer := [null]
+	MapManager.show_cutscene_choice(String(step["ask"]), {"name": _speaker, "sprite": _speaker_sprite, "colour": _colour},
+			func() -> void: answer[0] = step["yes"], func() -> void: answer[0] = step["no"])
+	while answer[0] == null:
+		if not is_inside_tree():
+			return
+		await get_tree().process_frame
+	MapManager.end_cutscene_message()
+	await _speak_lines((answer[0] as Callable).call())
 
 
 ## A key item revealed MID-CALL -- the Fish Shop's "X can now be purchased" notice.

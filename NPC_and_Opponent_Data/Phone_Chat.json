@@ -786,5 +786,9 @@
 			"Olly gave me a fish for my birthday. A dead one. He'd cooked it. It was actually really good.",
 			"I set an alarm for the afternoon."
 		]
+	},
+	"Primrose": {
+		"requires": "flag: pokemon_sitter_number",
+		"look": {"speaker": "Primrose", "character": "Primrose", "clothes": "Breeder", "pill_sprite": "PokemonBreeder_F4", "colour": "green", "background": "BlurryTreeBackground"}
 	}
 }

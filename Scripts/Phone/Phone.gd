@@ -204,6 +204,8 @@ func _fill_status() -> void:
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_status.add_child(bar)
 	var texts := {HORIZONTAL_ALIGNMENT_LEFT: "Day %d" % GameState.get_date(), HORIZONTAL_ALIGNMENT_RIGHT: clock_text()}
+	if Travel.clock_hidden():
+		texts = {HORIZONTAL_ALIGNMENT_LEFT: "", HORIZONTAL_ALIGNMENT_RIGHT: "--:--"}
 	for side in texts:
 		var l := Label.new()
 		UIKit.set_label(l, "small_label", texts[side], "field_fg", 14)

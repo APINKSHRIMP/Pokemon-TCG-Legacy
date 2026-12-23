@@ -316,6 +316,13 @@ static func credit_hunger() -> void:
 				changes["hunger_clock"] = now
 				if delta < 0.0:   # (backwards = a debug time jump: just restart the count)
 					delta = 0.0
+		if PokemonSitter.looks_after(species_key):
+			if PokemonSitter.mode() == PokemonSitter.PAID and belly_size(species_key) > 0.0:
+				var full := float(flags.get("belly", 1.0))
+				changes["belly"] = full if full <= EAT_AT else maxf(full - belly_rate(species_key) * delta, EAT_AT)
+			if delta > 0.0 or not flags.has("hunger_clock"):
+				GameState.set_pokemon_flag_values(species_key, changes)
+			continue
 		var loss := 0
 		var reason := ""
 		# BELLY: it empties; starving hours cost affection; at LEAVE_AT it leaves you.

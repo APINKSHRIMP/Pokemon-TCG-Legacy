@@ -282,9 +282,11 @@ static func set_points(species_key: String, p: int) -> void:
 
 # ---- time spent following you ---------------------------------------------------
 
-## The game's own running clock in hours: day 1 8am = 8, day 2 9:30am = 33.5.
+## The game's own running clock in hours: day 1 8am = 8, day 2 9:30am = 33.5. It runs on when the
+## player travels to a region with its own day count (Travel.gd).
 static func now_hours() -> float:
-	return float(GameState.get_date() - 1) * 24.0 + GameState.clock_hours()
+	return float(GameState.get_date() - 1) * 24.0 + GameState.clock_hours() \
+			+ float(GameState.progress.get(Travel.HOURS_AHEAD, 0.0))
 
 
 ## Starts counting hours for `species_key` from now (it has just joined you, or you have
@@ -318,6 +320,10 @@ static func credit_hours() -> void:
 		if not flags.has("affection_clock"):
 			start_clock(species_key)
 			continue
+		if PokemonSitter.looks_after(species_key):
+			if not is_equal_approx(float(flags["affection_clock"]), now):
+				start_clock(species_key)
+			continue
 		var since := float(flags["affection_clock"])
 		var whole := int(floor(now - since))
 		if whole <= 0:
@@ -335,6 +341,8 @@ static func credit_night_in_bed() -> void:
 	var beds := PokemonHome.assignment()
 	GameState.hold_saves()
 	for id in PokemonHome.roster():
+		if PokemonSitter.looks_after(str(id)):
+			continue
 		if beds.has(id) or PokemonHome.sleeps_on_player_bed(str(id)):
 			add(str(id), GAIN_PER_NIGHT_IN_BED)
 	GameState.release_saves()

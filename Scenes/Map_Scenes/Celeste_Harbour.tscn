@@ -9774,3 +9774,6 @@ shape = SubResource("RectangleShape2D_fish1")
 [node name="Fish_Down5" type="CollisionShape2D" parent="FishingAreas" unique_id=1853927235]
 position = Vector2(-957, 814)
 shape = SubResource("RectangleShape2D_o32cx")
+
+[node name="Boat_Arrival" type="Marker2D" parent="."]
+position = Vector2(3390, 1520)

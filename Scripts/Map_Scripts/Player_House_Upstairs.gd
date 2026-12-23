@@ -143,6 +143,7 @@ static func pass_night() -> void:
 	GameState.sleep_until_next_day()
 	PokemonAffection.start_all_clocks()
 	PokemonCare.restart_hunger_clocks()
+	PokemonSitter.new_day()
 	GameState.sleep_wakeup_fade = true
 	_wake_in_bed = true
 

@@ -147,6 +147,8 @@ const GYM_HALL_ENTRANTS_ONLY_TEXT := "Only registered entrants allowed through. 
 func _locked_door_text(target_map: String) -> String:
 	if Chapter.locked_door_text(target_map) != "":
 		return Chapter.locked_door_text(target_map)
+	if Travel.locked_text(get_map_data_name(), target_map) != "":
+		return Travel.locked_text(get_map_data_name(), target_map)
 	if target_map == "TownHall_Upstairs" and not DebugMode.is_enabled():
 		if not GameState.has_flag(GameState.GYM_CHALLENGE_COMPLETE_FLAG):
 			return TOWN_HALL_UPSTAIRS_CLOSED_TEXT
@@ -305,6 +307,11 @@ func _ready():
 	elif GameState.returning_from_battle:
 		resolved_spawn = GameState.player_position
 		spawn_source   = "battle_return"
+	elif GameState.arrive_at_marker != "" and get_node_or_null(GameState.arrive_at_marker) is Node2D:
+		var marker := get_node(GameState.arrive_at_marker) as Node2D
+		resolved_spawn = _player.get_parent().to_local(marker.global_position)
+		resolved_dir   = "down"
+		spawn_source   = "marker:" + GameState.arrive_at_marker
 	elif arrival_door != null:
 		var placed: Array = _spawn_beside_door(arrival_door)
 		resolved_spawn = _player.get_parent().to_local(placed[0])
@@ -324,6 +331,7 @@ func _ready():
 		GameState.clear_menu_return_state()
 	GameState.use_spawn_position = false
 	GameState.entering_from      = ""
+	GameState.arrive_at_marker   = ""
 	# returning_from_battle is deliberately NOT cleared here: MapManager.initialise() below still needs
 	# it to respawn the opponent that was just fought, to resolve opponent_defeated spawn conditions,
 	# and to show the post-battle dialogue.
@@ -529,10 +537,8 @@ func _on_door_entered(body: Node2D):
 	if nearest_shape == null:
 		return
 
-	# A door may point at a map that is not built yet (the Train Station's endgame
-	# platforms): it stays inert until that scene exists.
 	var target: String = nearest_shape.get_meta("target_scene", "")
-	if target == "" or not ResourceLoader.exists(target):
+	if target == "":
 		return
 
 	var locked_text := _locked_door_text(target.get_file().get_basename())
@@ -540,6 +546,11 @@ func _on_door_entered(body: Node2D):
 		MapManager._show_message_with_ok(locked_text)
 		return
 
+	# A door may point at a map that is not built yet: it stays inert until that scene exists.
+	if not ResourceLoader.exists(target):
+		return
+	if Travel.takes_over(self, target.get_file().get_basename()):
+		return
 	if not _on_before_door_transition(body, target):
 		return
 	enter_scene(target)
@@ -858,6 +869,8 @@ const TIME_FADE_IN_SECONDS := 0.6
 ## `peek`: show it straight away (back from a battle) even if the time did not move -- a
 ## time change peeks on its own.
 func _add_clock(slides_in: bool, delay: float = 0.0, peek: bool = false) -> void:
+	if Travel.clock_hidden():
+		return
 	var clock := OverworldClock.new()
 	clock.start_hidden = slides_in
 	clock.start_delay = delay
