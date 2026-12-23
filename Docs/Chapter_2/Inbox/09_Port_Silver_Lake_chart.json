@@ -1,0 +1,21 @@
+{
+  "_for": "Scripts/Global_Scripts/World_Map.gd",
+  "AREAS": {
+    "Port_Silver_Lake": {
+      "scale": 0.32,
+      "offset": [
+        0,
+        0
+      ],
+      "band": [
+        0,
+        0,
+        1024,
+        718
+      ],
+      "always": false,
+      "texture": "res://Image_Assets/Map_Maps/Port_Silver_Lake.png"
+    }
+  },
+  "INTERIORS": {}
+}

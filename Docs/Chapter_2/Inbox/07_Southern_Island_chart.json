@@ -1,0 +1,50 @@
+{
+  "_for": "Scripts/Global_Scripts/World_Map.gd",
+  "AREAS": {
+    "Southern_Island": {
+      "scale": 0.5,
+      "offset": [
+        0,
+        0
+      ],
+      "band": [
+        0,
+        0,
+        1024,
+        768
+      ],
+      "always": false,
+      "texture": "res://Image_Assets/Map_Maps/Southern_Island.png"
+    }
+  },
+  "INTERIORS": {
+    "Southern_Island_Lodge": [
+      "Southern_Island",
+      [
+        520,
+        300
+      ]
+    ],
+    "Southern_Island_Card_Hut": [
+      "Southern_Island",
+      [
+        310,
+        402
+      ]
+    ],
+    "Southern_Island_Gift_Hut": [
+      "Southern_Island",
+      [
+        704,
+        418
+      ]
+    ],
+    "Southern_Island_Bait_Hut": [
+      "Southern_Island",
+      [
+        236,
+        454
+      ]
+    ]
+  }
+}
