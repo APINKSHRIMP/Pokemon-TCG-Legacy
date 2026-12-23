@@ -55,8 +55,8 @@ static func where_is(who: String) -> Dictionary:
 		if file.get_extension() != "json" or map_name == MapManager.get_map_data():
 			continue
 		var cast := CharacterSchedule.cast_for(map_name, GameState.get_date(), GameState.get_time(), MapManager.evaluate_condition)
-		if map_name == "Gym_Challenge_Hall":
-			cast = Tournament.apply("gym", cast, null, false)
+		if Tournament.of_map(map_name) != "":
+			cast = Tournament.apply(Tournament.of_map(map_name), cast, null, false)
 		for section in ["opponents", "npcs"]:
 			for entry: Dictionary in cast.get(section, []):
 				if is_them(who, String(entry.get("name", "")), String(entry.get("friendly_name", ""))) \

@@ -10,7 +10,8 @@ signal pokemon_interact_pressed(pokemon)
 
 # Groups the InteractionArea treats as something Space can talk to.
 ## "bed_spots_talkable": a bedroom bed space Space can change (PokemonBedSpot).
-const INTERACT_GROUPS := ["opponents", "npcs", "pokemon", "bed_spots_talkable", "evo_item_pickups_talkable"]
+const INTERACT_GROUPS := ["opponents", "npcs", "pokemon", "bed_spots_talkable", "evo_item_pickups_talkable",
+	HouseDoll.GROUP]
 
 @export var move_speed: float = 160.0
 # Speed/animation multiplier while Shift is held.
@@ -332,6 +333,8 @@ func _unhandled_input(event):
 				(_active_candidate as PokemonBedSpot).interact()
 			elif _active_candidate is EvoItemPickup:
 				(_active_candidate as EvoItemPickup).interact()
+			elif _active_candidate is HouseDoll:
+				(_active_candidate as HouseDoll).interact()
 
 	if event is InputEventMouseButton:
 		# TOUCH / MOUSE DRAG: a left press on the open map (nothing on screen took it) starts the

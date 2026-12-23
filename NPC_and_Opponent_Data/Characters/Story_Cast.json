@@ -259,6 +259,22 @@
         "move": "idle_down",
         "requires": "story: burglar..burglar",
         "loop": false
+      },
+      "Bill": {
+        "at": [
+          "Hotel_Front",
+          80,
+          34
+        ],
+        "move": "idle_cycle",
+        "requires": "story: settled",
+        "days": "2-9999",
+        "times": "M,A,E",
+        "says": {
+          "meet": "(npc_type uplink_inventor: the lines are in SilverServices)",
+          "repeat": "(npc_type uplink_inventor: the lines are in SilverServices)"
+        },
+        "loop": false
       }
     },
     "opponents": {
@@ -312,6 +328,15 @@
           "repeat": "Pick a good one! Actually, don't. Pick a bad one."
         },
         "loop": false
+      },
+      "Card Buyer": {
+        "at": "Card_Buyer",
+        "move": "idle_down",
+        "says": {
+          "meet": "The Gym Plaza got a bit quiet, so I followed the money! Same deal as always, I'll buy any card you've got more than 4 of. Interested?",
+          "repeat": "Still buying! Anything past your 4th copy, straight in my box. Want to sell some?"
+        },
+        "loop": false
       }
     },
     "opponents": {
@@ -326,6 +351,518 @@
           "first_win": "No way! You've had that deck for about four minutes!",
           "rematch_win": "No way! You've had that deck for about four minutes!",
           "loss": "YES!!! I told you this deck was good!"
+        },
+        "loop": false
+      }
+    }
+  },
+  "Port_Silver_Town_Hall": {
+    "npcs": {
+      "Neo League Registrar": {
+        "at": "Registrar",
+        "move": "idle_down",
+        "says": {
+          "meet": "(npc_type neo_registrar: the lines are in SilverServices)",
+          "repeat": "(npc_type neo_registrar: the lines are in SilverServices)"
+        },
+        "loop": false
+      },
+      "Neo Points Shopkeeper": {
+        "at": "Points_Shop",
+        "move": "idle_down",
+        "says": {
+          "meet": "Neo Points only at this counter! No cash, no buttons, no IOUs. Do you want a look?",
+          "repeat": "Back to spend some more? Go on, treat yourself."
+        },
+        "loop": false
+      }
+    }
+  },
+  "Port_Silver_Restaurant": {
+    "npcs": {
+      "Games Champion Jaxon": {
+        "at": "Games_Champion",
+        "move": "idle_down",
+        "says": {
+          "meet": "(npc_type games_champion: the lines are in SilverServices)",
+          "repeat": "(npc_type games_champion: the lines are in SilverServices)"
+        },
+        "loop": false
+      },
+      "Chef Augusto": {
+        "at": "Server",
+        "move": "idle_down",
+        "says": {
+          "meet": "Welcome in! Sit down, or take it away with you, I don't mind. Just don't let it go cold, that I do mind.",
+          "repeat": "Hungry again? Good! That is how a person should be."
+        },
+        "loop": false
+      }
+    }
+  },
+  "Port_Silver_Gift_Shop": {
+    "npcs": {
+      "Gift Seller Romy": {
+        "at": "Gift_Seller",
+        "move": "idle_down",
+        "says": {
+          "meet": "Hiya! Sleeves, coins, clothes, all sorts! If it's got a Pokémon on it, I've probably put a price on it.",
+          "repeat": "Have another rummage! I move things round when I'm bored, so you never know."
+        },
+        "loop": false
+      },
+      "Doll Maker Odette": {
+        "at": "Doll_Seller",
+        "move": "idle_down",
+        "says": {
+          "meet": "I make every one of these myself. They look lovely on a shelf. Or a bed. Or a cooker, I'm not here to judge.",
+          "repeat": "Has one of them been calling to you? They do that."
+        },
+        "loop": false
+      }
+    }
+  },
+  "Port_Silver_Food_Hall": {
+    "npcs": {
+      "Food Hall Clerk Zeke": {
+        "at": "Food_Seller",
+        "move": "idle_down",
+        "says": {
+          "meet": "Everything in the shop goes through this till. Fruit, veg, bread, meat, the lot. Yes, just the one till. Yes, just me.",
+          "repeat": "Do you want a bag? They're free. I'm not supposed to say that."
+        },
+        "loop": false
+      }
+    }
+  },
+  "Neo_Tournament_Reception": {
+    "npcs": {
+      "Neo Tournament Desk": {
+        "at": "Desk",
+        "move": "idle_down",
+        "says": {
+          "meet": "(npc_type neo_desk: the lines are in TournamentDesk)",
+          "repeat": "(npc_type neo_desk: the lines are in TournamentDesk)"
+        },
+        "loop": false
+      }
+    }
+  },
+  "Neo_Tournament_Hall": {
+    "opponents": {
+      "Neo Challenge Falkner": {
+        "at": "Falkner",
+        "move": "idle_down",
+        "says": {
+          "meet": "I'm Falkner of Violet Gym! They say one jolt of electricity is all it takes to bring down a bird. Come and see how high mine really fly!",
+          "repeat": "The wind's picked up. Shall we?",
+          "first_win": "For pity's sake... my dad's birds never lost like that. Take this, you've earned it.",
+          "rematch_win": "Down to earth again. I'll have to learn to fly higher.",
+          "loss": "You only looked up once it was too late!"
+        },
+        "match_format": "best_of_3",
+        "restrictions": {
+          "format": "neo+"
+        },
+        "sleeve": "Lugia_ETB",
+        "match_effects": [
+          {
+            "type": "free_retreat",
+            "applies_to": "opponent",
+            "pokemon_name": "Falkner's"
+          }
+        ],
+        "loop": false
+      },
+      "Neo Challenge Bugsy": {
+        "at": "Bugsy",
+        "move": "idle_down",
+        "says": {
+          "meet": "I'm Bugsy! Nobody alive knows more about Bug Pokémon than I do! I wrote the book. I'm on volume six!",
+          "repeat": "Ready to be part of my research?",
+          "first_win": "Whoa, amazing! I've got to write this down! That's a whole new chapter!",
+          "rematch_win": "You're ruining my averages, you know.",
+          "loss": "And THAT goes in the book!"
+        },
+        "match_format": "best_of_3",
+        "restrictions": {
+          "format": "neo+"
+        },
+        "sleeve": "Caterpie",
+        "match_effects": [
+          {
+            "type": "end_of_turn_heal",
+            "amount": 10,
+            "active_only": true,
+            "own_turn_only": true,
+            "applies_to": "opponent",
+            "pokemon_name": "Bugsy's"
+          }
+        ],
+        "loop": false
+      },
+      "Neo Challenge Whitney": {
+        "at": "Whitney",
+        "move": "idle_down",
+        "says": {
+          "meet": "Hi, I'm Whitney! Everyone was into card games so I got into them too! Pokémon are super cute! You want to play? I'm warning you, I'm good!",
+          "repeat": "Are you coming back for more? Ooh, brave!",
+          "first_win": "Waaah! That was MEAN! You're so mean! ...*sniff*... Fine. Here. Take it.",
+          "rematch_win": "*sniff* I'm not crying. YOU'RE crying.",
+          "loss": "Hehe! Everybody forgets about the Miltank!"
+        },
+        "match_format": "best_of_3",
+        "restrictions": {
+          "format": "neo+"
+        },
+        "sleeve": "Sylveon_Chib",
+        "match_effects": [
+          {
+            "type": "heads_chance",
+            "percent": 75,
+            "applies_to": "opponent",
+            "pokemon_name": "Whitney's"
+          }
+        ],
+        "loop": false
+      },
+      "Neo Challenge Morty": {
+        "at": "Morty",
+        "move": "idle_down",
+        "says": {
+          "meet": "I'm Morty of Ecruteak. I've trained for years so that I might see what other people can't. I saw you sitting in that chair this morning.",
+          "repeat": "I knew you'd be back. That one was easy, though.",
+          "first_win": "I see... So that's how it ends. I'd wondered. Take this, please.",
+          "rematch_win": "The ending didn't change, then.",
+          "loss": "I did try to warn you with my eyebrows."
+        },
+        "match_format": "best_of_3",
+        "restrictions": {
+          "format": "neo+"
+        },
+        "sleeve": "Umbreon_Timeless",
+        "match_effects": [
+          {
+            "type": "no_status_effects",
+            "applies_to": "opponent",
+            "pokemon_name": "Morty's"
+          }
+        ],
+        "loop": false
+      },
+      "Neo Challenge Chuck": {
+        "at": "Chuck",
+        "move": "idle_down",
+        "says": {
+          "meet": "WAHAHAH! So you've come this far! I'm Chuck, and I crush boulders with my bare hands! Cards are much harder, they're so SMALL!",
+          "repeat": "WAHAHA! Again! Again!",
+          "first_win": "WHAT?! HOW?! ...Wahahah! That was tremendous! Here, before I crush it by accident!",
+          "rematch_win": "Beaten again! I'm going to go and stand under a waterfall!",
+          "loss": "WAHAHAH! Eat more vegetables!"
+        },
+        "match_format": "best_of_3",
+        "restrictions": {
+          "format": "neo+"
+        },
+        "sleeve": "Energy_Fighting",
+        "match_effects": [
+          {
+            "type": "attack_damage_bonus",
+            "amount": 10,
+            "applies_to": "opponent",
+            "pokemon_name": "Chuck's"
+          }
+        ],
+        "loop": false
+      },
+      "Neo Challenge Jasmine": {
+        "at": "Jasmine",
+        "move": "idle_down",
+        "says": {
+          "meet": "...Thank you for coming. I'm Jasmine. I use... the Steel type. Um... They're much tougher than I am. Please don't go easy on us.",
+          "repeat": "Oh! You came back. I'm glad.",
+          "first_win": "...You're a better player than me. In skill, and in kindness too. Please, take this.",
+          "rematch_win": "Well done... Really. I mean it.",
+          "loss": "Um... I won. I'm sorry! No, wait. I'm happy!"
+        },
+        "match_format": "best_of_3",
+        "restrictions": {
+          "format": "neo+"
+        },
+        "sleeve": "Energies_2",
+        "match_effects": [
+          {
+            "type": "damage_reduction",
+            "amount": 10,
+            "applies_to": "opponent",
+            "pokemon_name": "Jasmine's"
+          }
+        ],
+        "loop": false
+      },
+      "Neo Challenge Pryce": {
+        "at": "Pryce",
+        "move": "idle_down",
+        "says": {
+          "meet": "Pokémon, and people, have many experiences. I have had more than most. I'm Pryce. Sit down. You'll want to keep your coat on.",
+          "repeat": "Back again? The ice doesn't mind waiting, and neither do I.",
+          "first_win": "Ah. I am impressed by your prowess. With a will that strong, you'll overcome anything. Take this.",
+          "rematch_win": "The thaw comes for us all.",
+          "loss": "Winter always has the last word, young one."
+        },
+        "match_format": "best_of_3",
+        "restrictions": {
+          "format": "neo+"
+        },
+        "sleeve": "Lake_Guardians",
+        "match_effects": [
+          {
+            "type": "no_weakness",
+            "applies_to": "opponent",
+            "pokemon_name": "Pryce's"
+          }
+        ],
+        "loop": false
+      },
+      "Neo Challenge Clair": {
+        "at": "Clair",
+        "move": "idle_down",
+        "says": {
+          "meet": "I am Clair. The world's best Dragon master. Anybody else would tell you that was boasting. Seven Leaders have fallen to you, so I suppose I had better stop you.",
+          "repeat": "You again. Straighten your back. We're starting.",
+          "first_win": "I... lost? No. No! I won't... Fine. FINE. A Dragon master keeps her word. You've won. Here.",
+          "rematch_win": "I've made my peace with it. I haven't, but I'm told I should say so.",
+          "loss": "As expected. Don't look so miserable, you lasted longer than the rest."
+        },
+        "match_format": "best_of_3",
+        "restrictions": {
+          "format": "neo+"
+        },
+        "sleeve": "Energies_3",
+        "match_effects": [
+          {
+            "type": "no_status_effects",
+            "applies_to": "opponent",
+            "pokemon_name": "Clair's"
+          },
+          {
+            "type": "attack_damage_bonus",
+            "amount": 10,
+            "applies_to": "opponent",
+            "pokemon_name": "Clair's"
+          },
+          {
+            "type": "damage_reduction",
+            "amount": 10,
+            "applies_to": "opponent",
+            "pokemon_name": "Clair's"
+          }
+        ],
+        "loop": false
+      }
+    },
+    "npcs": {
+      "Neo Challenge Falkner Defeated": {
+        "at": "Falkner",
+        "move": "idle_down",
+        "says": {
+          "meet": "You took the wind right out from under me. Go on, there are taller mountains than me in here.",
+          "repeat": "I'm watching the rafters. A Noctowl got in this morning."
+        },
+        "loop": false
+      },
+      "Neo Challenge Bugsy Defeated": {
+        "at": "Bugsy",
+        "move": "idle_down",
+        "says": {
+          "meet": "I've filled four pages about you. Do you moult at all?",
+          "repeat": "Volume seven's going to be a big one."
+        },
+        "loop": false
+      },
+      "Neo Challenge Whitney Defeated": {
+        "at": "Whitney",
+        "move": "idle_down",
+        "says": {
+          "meet": "I'm fine now. I had an ice cream. I'm still telling people you made me cry, though.",
+          "repeat": "Pfft. You got lucky. Super, super lucky."
+        },
+        "loop": false
+      },
+      "Neo Challenge Morty Defeated": {
+        "at": "Morty",
+        "move": "idle_down",
+        "says": {
+          "meet": "You showed me something I hadn't seen coming. That doesn't happen often. Thank you.",
+          "repeat": "There's a shadow behind you. It's fine. It's friendly."
+        },
+        "loop": false
+      },
+      "Neo Challenge Chuck Defeated": {
+        "at": "Chuck",
+        "move": "idle_down",
+        "says": {
+          "meet": "You fight with your whole body, even sitting down! My wife's going to love hearing about this one!",
+          "repeat": "Feel that arm! Go on! No? Alright!"
+        },
+        "loop": false
+      },
+      "Neo Challenge Jasmine Defeated": {
+        "at": "Jasmine",
+        "move": "idle_down",
+        "says": {
+          "meet": "I hope you win the whole thing. I'll be cheering. Quietly.",
+          "repeat": "Would you like some of my lunch? I always bring too much."
+        },
+        "loop": false
+      },
+      "Neo Challenge Pryce Defeated": {
+        "at": "Pryce",
+        "move": "idle_down",
+        "says": {
+          "meet": "In fifty years you'll tell somebody about today. Mention that I was tall.",
+          "repeat": "My knees knew it would snow. They're never wrong."
+        },
+        "loop": false
+      },
+      "Neo Challenge Clair Defeated": {
+        "at": "Clair",
+        "move": "idle_down",
+        "says": {
+          "meet": "I'm going to the Dragon's Den to think about this. Possibly for a year.",
+          "repeat": "What are you smiling at? ...Yes, alright. You may smile."
+        },
+        "loop": false
+      },
+      "Neo Challenge Clair Locked": {
+        "at": "Clair",
+        "move": "idle_down",
+        "says": {
+          "meet": "Beat the other seven. Then I'll learn your name.",
+          "repeat": "I'm not here to warm people up."
+        },
+        "loop": false
+      },
+      "Neo Announcer": {
+        "at": "Announcer",
+        "move": "idle_down",
+        "when": [
+          {
+            "requires": "flag: neo_tournament_complete",
+            "says": {
+              "meet": "The first Neo champion there's ever been, ladies and gentlemen! I was THERE! Well, obviously I was there. I was talking.",
+              "repeat": "I'm putting this one on my business card."
+            }
+          },
+          {
+            "requires": {
+              "type": "tournament_beaten",
+              "tournament": "neo",
+              "min": 7
+            },
+            "says": {
+              "meet": "All seven of them! Gone! There's one chair left, and one person in the building who isn't nervous. It's Clair. I certainly am.",
+              "repeat": "Go on. Don't keep a Dragon master waiting. I made that mistake at breakfast."
+            }
+          },
+          {
+            "requires": {
+              "type": "tournament_beaten",
+              "tournament": "neo",
+              "min": 4
+            },
+            "says": {
+              "meet": "Four down! That's HALF! I've only got the voice for about three more of these, so make them count!",
+              "repeat": "Lozenge? No? More for me, then."
+            }
+          },
+          {
+            "requires": {
+              "type": "tournament_beaten",
+              "tournament": "neo",
+              "min": 1
+            },
+            "says": {
+              "meet": "And they're OFF! One Leader down already, and I hadn't even finished my introductions!",
+              "repeat": "Who's next? You pick! I love it when people pick!"
+            }
+          },
+          {
+            "says": {
+              "meet": "WELCOME to the first ever Neo Gym Tournament! Yes, it's me again! They liked the shouting so much they paid for my train ticket!",
+              "repeat": "Eight Leaders, eight tables! Sit down anywhere there's an empty chair!"
+            }
+          }
+        ],
+        "loop": false
+      }
+    }
+  },
+  "Southern_Island": {
+    "npcs": {
+      "Sea Gallop Captain Marlow": {
+        "at": "Boat_Captain",
+        "move": "idle_down",
+        "says": {
+          "meet": "(npc_type sea_gallop: his lines are Travel.gd CAPTAIN_*)",
+          "repeat": "(npc_type sea_gallop: his lines are Travel.gd CAPTAIN_*)"
+        },
+        "loop": false
+      }
+    }
+  },
+  "Southern_Island_Card_Hut": {
+    "npcs": {
+      "Island Card Keeper": {
+        "at": "Card_Seller",
+        "move": "idle_down",
+        "requires": {
+          "type": "set_complete",
+          "target": "si1",
+          "not": true
+        },
+        "says": {
+          "meet": "See that box? Those packs have nothing but Southern Islands cards in them. They're not for sale. Not yet.",
+          "repeat": "All 18 cards, that's the deal. The people out there are the only ones who have them, so go and earn them."
+        },
+        "loop": false
+      },
+      "Island Pack Seller": {
+        "at": "Card_Seller",
+        "move": "idle_down",
+        "requires": {
+          "type": "set_complete",
+          "target": "si1"
+        },
+        "says": {
+          "meet": "You did it! All 18! Hardly anybody ever does. The box is open, if you'd like some more of them.",
+          "repeat": "Back again? I kept the box open for you."
+        },
+        "loop": false
+      }
+    }
+  },
+  "Southern_Island_Gift_Hut": {
+    "npcs": {
+      "Gift Seller Nalu": {
+        "at": "Gift_Seller",
+        "move": "idle_down",
+        "says": {
+          "meet": "Welcome! Everything in here floats. I haven't tested all of it, but I'm confident.",
+          "repeat": "Take your time! Nobody hurries on this island. The boat captain tried it once and had to have a lie down."
+        },
+        "loop": false
+      }
+    }
+  },
+  "Southern_Island_Bait_Hut": {
+    "npcs": {
+      "Bait Seller Makoa": {
+        "at": "Bait_Seller",
+        "move": "idle_down",
+        "says": {
+          "meet": "Bait! That's it. That's the whole shop. Do you want some?",
+          "repeat": "The fish have been asking after you. Do you need any bait?"
         },
         "loop": false
       }

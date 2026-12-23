@@ -316,30 +316,6 @@ const CLUB_THANKS := "Thanks for registering! Make your way up whenever you want
 ## Already a member.
 const CLUB_MEMBER_REPEAT := "Thanks again for registering! The club is upstairs, make your way up whenever you want."
 
-# GYM CHALLENGE ENTRY (npc_type "gym_registrar", Gym Receptionist 1) -- the fee is only taken
-# from a player holding the Medal of Elders (all three Card Elders beaten). She also locks the player's deck in,
-# and swaps it for a smaller fee (Tournament.gd).
-const GYM_ENTRY_NO_MEDAL := [
-	"Welcome! Are you here to enter the Gym Hero Challenge? Before I can take your entrance fee I'll need to see your Medal of Elders.",
-	"Only trainers who have defeated all 3 Card Elders at the Celeste Harbour Town Hall may enter. Come back once you've earned it!",
-]
-const GYM_ENTRY_PITCH := [
-	"Welcome! Are you here to enter the Gym Hero Challenge? May I see your Medal of Elders please?",
-	"Wonderful, that's all in order! The entrance fee is $100, paid in full up front. Winning will grant you a large cash prize, free travel on any Bakushin transport service and a unique coin!",
-]
-const GYM_ENTRY_RULES := [
-	"You may only use one deck for the whole challenge, so once it's registered it's locked in. You can lose as many times as you like, but you must beat all 8 Gym Leaders with that same deck.",
-	"The first 7 can be fought in any order. Giovanni will only see you once the others are beaten.",
-]
-const GYM_ENTRY_ASK := "Would you like to register [%s] and enter the Gym Hero Challenge for $100?"
-const GYM_ENTRY_THANKS := "Thank you, [%s] is locked in and you're all registered! Security will let you through to the hall whenever you're ready. Good luck!!"
-const GYM_ENTRY_THANKS_EARLY := "Thank you, [%s] is locked in and you're all registered! The leaders sit down on day 13 and security will let you through to the hall from then. Good luck!!"
-const GYM_ENTRY_BANNED := "I'm sorry, I can't register [%s]. Take another look at it and come back to me when it follows the rules."
-const GYM_ENTRY_SAME_DECK := "You're registered with [%s]. If you ever want to use a different deck, choose it first and then come and see me. It's $50 to change, and you'd have to start again from the first leader."
-const GYM_ENTRY_CHANGE_ASK := "You're registered with [%s]. Would you like to change to [%s] for $50? Every leader you've beaten will need to be beaten again."
-const GYM_ENTRY_CHANGED := "All done, [%s] is locked in now. That's a clean slate, so every leader is waiting for you again. Good luck!!"
-const GYM_ENTRY_CHAMPION := "Oh my goodness, it's the champion! I was the one who registered you! I've told everybody!"
-
 # It is boxed in on both sides: at the top of its arc a coin must still be on screen
 # (ROW_CENTER_Y - ARC_HEIGHT - COIN_SIZE.y/2 >= 0, currently 90px to spare) and at
 # rest it must sit clear of the message box's chip row, which starts around y=790
@@ -956,7 +932,7 @@ func _configure_opponent_node(opp: Node, entry: Dictionary) -> void:
 	opp.route_mode       = str(entry.get("route_mode", "loop"))
 	opp.wander_radius    = entry.get("wander_radius", 200.0)
 	opp.wander_box       = WorldObjectBase.box_half_extents(entry.get("wander_box"))
-	opp.restrictions     = entry.get("restrictions", {})
+	opp.restrictions     = NeoRules.restrictions_for(entry.get("restrictions", {}), opp.deck)
 	opp.match_effects    = entry.get("match_effects", [])
 	opp.match_format     = entry.get("match_format", "")
 	opp.sleeve           = entry.get("sleeve", "")
@@ -1255,8 +1231,8 @@ const FISH_COIN_CHIP_ICON := "res://Image_Assets/Icons/Reward_Icons/FishCoin.png
 ## Shop ids whose keepers also show the player's Fish Coins.
 const FISH_COIN_SHOP_IDS := ["fish_shop"]
 ## Shop ids that trade in League Points: their keepers show those instead of cash and only serve registered players.
-const LEAGUE_SHOP_IDS := ["league_shop"]
-const LEAGUE_SHOP_UNREGISTERED := "This is the League Points shop. Once you're registered with the league at the front desk you'll earn League Points for every match you win, and you can spend them here with me."
+const LEAGUE_SHOP_IDS := ["league_shop", "neo_league_shop"]
+const LEAGUE_SHOP_UNREGISTERED := "This is the %s shop. Once you're registered with the league at the front desk you'll earn %s for every match you play, and you can spend them here with me."
 
 # The Fishing Captain on the Celeste Harbour dock (npc_type "fishing_captain").
 # Each trip is offered in turn to a player holding its permit.
@@ -1280,9 +1256,10 @@ func _npc_is_vendor(npc: Node) -> bool:
 	if t == "registrar":
 		# the cash chip only while there is a fee to pay
 		return not GameState.has_item(TRACKER_ITEM) or _club_membership_on_offer()
-	if t == "gym_registrar":
-		return GameState.has_item(GameState.MEDAL_OF_ELDERS_ITEM) \
-				and not GameState.has_flag(GameState.GYM_CHALLENGE_COMPLETE_FLAG)
+	if TournamentDesk.DESKS.has(t):
+		return TournamentDesk.takes_money(t)
+	if t in SilverServices.TYPES:
+		return SilverServices.takes_money(t)
 	return t == "shop" or t == "juice_vendor" or t == "coin_flipper" or t == "card_buyer" \
 			or t == "weighted_pack_seller" or t in WorldObjectBase.SHELF_SELLER_TYPES
 
@@ -1301,7 +1278,7 @@ func _apply_cash_chip() -> void:
 					"icon_path": FISH_COIN_CHIP_ICON, "inline_icon": true })
 		if shop_id in LEAGUE_SHOP_IDS:
 			if GameState.league_active():
-				chips.append({ "text": str(GameState.league_lp()), "icon_path": League.ICON_PATH, "inline_icon": true })
+				chips.append({ "text": str(GameState.league_lp()), "icon_path": League.icon_path(), "inline_icon": true })
 		else:
 			chips.append({ "text": "$" + str(GameState.get_cash()), "icon_path": CASH_CHIP_ICON })
 		message_panel.set_right_chips(chips)
@@ -1417,7 +1394,9 @@ func _apply_actor_chips() -> void:
 		# Deck restrictions and match-wide rule modifiers are both OPTIONAL blocks on
 		# the opponent JSON, defaulted to an empty dict/array by the loader, so an
 		# ordinary opponent adds no pills and the row stays the length it was.
-		if not current_opponent.restrictions.is_empty():
+		if current_opponent.restrictions.has("format"):
+			opponent_chips.append({ "text": NeoRules.CHIP_TEXT, "icon_path": MSG_ICON_DIR + "neo_pill.png" })
+		elif not current_opponent.restrictions.is_empty():
 			opponent_chips.append({ "text": RESTRICTIONS_TEXT, "icon_path": RESTRICTIONS_ICON })
 		if not current_opponent.match_effects.is_empty():
 			opponent_chips.append({ "text": MODIFIERS_TEXT, "icon_path": MODIFIERS_ICON })
@@ -2021,9 +2000,11 @@ func _on_yes_pressed():
 		_handle_registration()
 		return
 
-	# Gym Challenge Reception — take the entry fee (the medal was checked before the ask)
-	if current_npc != null and current_npc.npc_type == "gym_registrar":
-		_handle_gym_entry()
+	if current_npc != null and TournamentDesk.DESKS.has(current_npc.npc_type):
+		TournamentDesk.accept(current_npc.npc_type)
+		return
+	if current_npc != null and current_npc.npc_type in SilverServices.TYPES:
+		SilverServices.accept(current_npc)
 		return
 
 	# Card buyer — his whole offer is a full screen, so hand over to it
@@ -3082,27 +3063,13 @@ func _on_player_npc_interact(npc: Node):
 		_run_npc_steps([Travel.captain_step(_map_data)], 0)
 		return
 
-	# Gym Challenge Reception: the $100 entry fee, taken only on sight of the Medal of Elders.
-	if npc.npc_type == "gym_registrar":
+	# A tournament's desk (TournamentDesk) or one of Port Silver's special people (SilverServices).
+	if TournamentDesk.DESKS.has(npc.npc_type) or npc.npc_type in SilverServices.TYPES:
+		var service_seen: bool = npc.has_been_met()
 		npc.mark_as_met()
 		npc.refresh_bubble()
-		var gym_steps: Array = []
-		if GameState.has_flag(GameState.GYM_CHALLENGE_COMPLETE_FLAG):
-			gym_steps.append({"text": GYM_ENTRY_CHAMPION})
-		elif Tournament.is_registered("gym"):
-			if Tournament.current_deck_is_locked("gym"):
-				gym_steps.append({"text": GYM_ENTRY_SAME_DECK % Tournament.locked_deck_name("gym")})
-			else:
-				gym_steps.append({"text": GYM_ENTRY_CHANGE_ASK % [Tournament.locked_deck_name("gym"),
-						Tournament.current_deck_name()], "ask": true})
-		elif not GameState.has_item(GameState.MEDAL_OF_ELDERS_ITEM):
-			for line in GYM_ENTRY_NO_MEDAL:
-				gym_steps.append({"text": line})
-		else:
-			for line in GYM_ENTRY_PITCH + GYM_ENTRY_RULES:
-				gym_steps.append({"text": line})
-			gym_steps.append({"text": GYM_ENTRY_ASK % Tournament.current_deck_name(), "ask": true})
-		_run_npc_steps(gym_steps, 0)
+		_run_npc_steps(TournamentDesk.steps(npc.npc_type) if TournamentDesk.DESKS.has(npc.npc_type) \
+				else SilverServices.steps(npc, service_seen), 0)
 		return
 
 	# Card buyer: buys every copy of a card beyond the fourth, priced by rarity.
@@ -3144,7 +3111,7 @@ func _on_player_npc_interact(npc: Node):
 	# lot the shop still opens, with every cell stamped OWNED.
 	if npc.npc_type in WorldObjectBase.SHELF_SELLER_TYPES:
 		if npc.shop_id in LEAGUE_SHOP_IDS and not GameState.league_active():
-			_show_message_with_ok(LEAGUE_SHOP_UNREGISTERED)
+			_show_message_with_ok(LEAGUE_SHOP_UNREGISTERED % [League.points_name(), League.points_name()])
 			return
 		var cosmetic_seen: bool = npc.has_been_met() and npc.repeat_text != ""
 		npc.mark_as_met()
@@ -3228,6 +3195,9 @@ func _run_npc_steps(steps: Array, i: int) -> void:
 		return
 	_clear_gift_display()
 	var step: Dictionary = steps[i]
+	if step.has("do"):
+		(step["do"] as Callable).call()
+		return
 	var last := i == steps.size() - 1
 	if last and bool(step.get("ask", false)):
 		_show_message_with_choices(str(step["text"]))
@@ -3333,6 +3303,12 @@ static func parse_food_list(value: String) -> Array:
 			continue
 		out.append({"name": found, "count": count})
 	return out
+
+
+## A coin, sleeve or costume fading up on the gift overlay.
+func show_gift_reveal(text: String, image_paths: Array, kind: String, on_ok: Callable) -> void:
+	_pending_ok_action = on_ok
+	_show_gift_display(text, image_paths, kind)
 
 
 ## The big centred notice on its own, with nothing shown over it.
@@ -4050,7 +4026,7 @@ func _play_card_flip_with_holo(rect: TextureRect, back_tex: Texture2D, card_tex:
 		return
 	# Check rarity post-flip
 	var card_data: Dictionary = _get_card_data(card_uid)
-	if card_data.get("rarity", "") == "Rare Holo":
+	if card_data.get("rarity", "") in PackOpeningManager.SPARKLING:
 		_start_gift_holo_sparkle(rect, card_data)
 
 # Fades a costume in: starts fully blacked-out for 0.5s, then over 1s
@@ -4411,30 +4387,6 @@ func _handle_club_registration() -> void:
 	if scene != null and scene.has_method("refresh_club_access"):
 		scene.refresh_club_access()
 	_show_message_with_ok(CLUB_THANKS)
-
-
-## Yes to the Gym Receptionist: check the deck, take the fee and lock it in. The first time, the reception
-## also walks its security guard away from the hall door while the thank-you is up.
-func _handle_gym_entry() -> void:
-	var changing: bool = Tournament.is_registered("gym")
-	var fee := int(Tournament.INFO["gym"]["change_fee" if changing else "fee"])
-	if GameState.get_cash() < fee:
-		_show_message_with_ok(REGISTRAR_BROKE_MSG)
-		return
-	var check := Tournament.check_current_deck("gym")
-	if not check["passed"]:
-		show_message_then(GYM_ENTRY_BANNED % Tournament.current_deck_name(), _handle_deck_validation_failure.bind(check))
-		return
-	GameState.add_cash(-fee)
-	Tournament.lock_current_deck("gym")
-	if changing:
-		_show_message_with_ok(GYM_ENTRY_CHANGED % Tournament.current_deck_name())
-		return
-	var scene := get_tree().current_scene
-	if scene != null and scene.has_method("refresh_hall_access"):
-		scene.refresh_hall_access()
-	var thanks: String = GYM_ENTRY_THANKS_EARLY if GameState.get_date() < BaseMapScene.GYM_CHALLENGE_START_DATE else GYM_ENTRY_THANKS
-	_show_message_with_ok(thanks % Tournament.current_deck_name())
 
 
 ## "Doesn't start for X days" / "until tomorrow" / "already underway", from today's date and

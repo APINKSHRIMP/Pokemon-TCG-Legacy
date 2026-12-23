@@ -174,6 +174,7 @@ static func can_evolve_into(species_key: String, into: String) -> bool:
 
 const AFFECTION_DEFAULT := 5
 const SOUTHERN_ISLAND_MAPS := ["Southern_Island"]
+const ALOLAN := "_Alolan"
 const ICE_MAPS := ["Ice_Map"]
 ## DEL menu: the EVOLVE row offers every evolution with no rules checked (items not needed,
 ## but used if you have one).
@@ -345,7 +346,9 @@ static func ready_targets(id: String) -> Array:
 			out.append({"into": str(into), "item": item if GameState.has_evo_item(item) else ""})
 		elif rule_met(id, rule):
 			out.append({"into": str(into), "item": str(rule["item"])})
-	return out
+	# Where the Alolan branch is open, it is the only one.
+	var alolan := out.filter(func(o: Dictionary) -> bool: return o["into"].ends_with(ALOLAN) and not id.contains(ALOLAN))
+	return alolan if not alolan.is_empty() and not debug_ignore_rules else out
 
 
 ## The bag's USE: the evolutions your FOLLOWER can do right now with `item`.

@@ -974,8 +974,8 @@ func _scheduled_actors(map_name: String, date: int, time: String, constants: Dic
 	# The Town Hall's busy Elders are NPCs this slot -- no battle dot for them.
 	if map_name == TownHallCrowd.MAP_NAME:
 		cast = TownHallCrowd.apply(cast, date, time, null)
-	elif map_name == "Gym_Challenge_Hall":
-		cast = Tournament.apply("gym", cast, null, false)
+	elif Tournament.of_map(map_name) != "":
+		cast = Tournament.apply(Tournament.of_map(map_name), cast, null, false)
 	var origin := _container_offset(map_name)
 	for section in ["opponents", "npcs"]:
 		var pool: Dictionary = constants.get(section, {})

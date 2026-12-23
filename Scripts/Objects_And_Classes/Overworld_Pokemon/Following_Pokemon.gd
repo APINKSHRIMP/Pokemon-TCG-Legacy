@@ -282,6 +282,10 @@ static func _put_follower_on_map(at_global: Variant) -> void:
 ## (PokemonHome.release).
 static func send_home() -> void:
 	PokemonHome.release(GameState.get_follower())
+	clear_from_map()
+
+
+static func clear_from_map() -> void:
 	var player := _player()
 	if player == null:
 		return

@@ -119,6 +119,8 @@ static func _cosmetic_sold_out(id: String) -> bool:
 				if not GameState.has_item(item): return false
 			"bed":
 				if PokemonHome.owned_beds(item) < PokemonHome.MAX_PER_BED: return false
+			"doll":
+				if not Dolls.has(item): return false
 			"pack", "evo_item", "food", "theme_deck":
 				return false   # consumable, always on sale
 			_:

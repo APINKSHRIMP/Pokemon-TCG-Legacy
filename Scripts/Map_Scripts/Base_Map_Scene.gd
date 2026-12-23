@@ -354,6 +354,7 @@ func _ready():
 	)
 
 	GuestBed.add_to(self)
+	Dolls.fill(self)
 	SilverStory.begin_on(self)
 
 	if MapManager.sail_arrival_pending:

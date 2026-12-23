@@ -1,7 +1,8 @@
 class_name Tournament
 extends RefCounted
 
-## TOURNAMENTS -- one locked deck against a hall of leaders (the Gym Hero Challenge).
+## TOURNAMENTS -- one locked deck against a hall of leaders (the Gym Hero Challenge in Celeste Harbour, the
+## Neo Gym Tournament in Port Silver).
 ##
 ## THE DECK LOCK. The desk takes a copy of the current deck when the player registers. Every leader is
 ## fought with that copy, whatever happens to the deck afterwards. Swapping it costs `change_fee` and puts
@@ -28,7 +29,22 @@ const INFO := {
 			"Gym Challenge Koga", "Gym Challenge Sabrina", "Gym Challenge Blaine"],
 		"boss": "Gym Challenge Giovanni",
 		"entry_flag": "gym_challenge_entered",
+		"won_flag": "gym_challenge_complete",
+		"starts": 13,
 		"fee": 100,
+		"change_fee": 50,
+	},
+	"neo": {
+		"map": "Neo_Tournament_Hall",
+		"title": "Neo Gym Tournament",
+		"prefix": "Neo Challenge ",
+		"leaders": ["Neo Challenge Falkner", "Neo Challenge Bugsy", "Neo Challenge Whitney", "Neo Challenge Morty",
+			"Neo Challenge Chuck", "Neo Challenge Jasmine", "Neo Challenge Pryce"],
+		"boss": "Neo Challenge Clair",
+		"entry_flag": "neo_tournament_entered",
+		"won_flag": "neo_tournament_complete",
+		"starts": 10,
+		"fee": 200,
 		"change_fee": 50,
 	},
 }
@@ -81,6 +97,22 @@ static func of_opponent(opponent_name: String) -> String:
 		if opponent_name in everyone(id):
 			return id
 	return ""
+
+
+## The tournament held on this map, "" for any other map.
+static func of_map(map_name: String) -> String:
+	for id: String in INFO:
+		if INFO[id]["map"] == map_name:
+			return id
+	return ""
+
+
+static func is_won(id: String) -> bool:
+	return GameState.has_flag(str(INFO[id]["won_flag"]))
+
+
+static func has_started(id: String) -> bool:
+	return GameState.get_date() >= int(INFO[id]["starts"])
 
 
 static func is_registered(id: String) -> bool:
@@ -352,6 +384,8 @@ static func _trio_lines(id: String, who: String, leader: String) -> Array:
 	elif str(m["lost_to"]) != "":
 		kind = "lost_first"
 	var pool: Array = TRIO_LINES[who][kind]
+	if BOSS_LINES.get(id, {}).get(who, {}).has(kind):
+		pool = BOSS_LINES[id][who][kind]
 	var line: Array = pool[int(m["line"]) % pool.size()]
 	var left := ""
 	for other: String in INFO[id]["leaders"]:
@@ -395,7 +429,7 @@ const TRIO_LINES := {
 		],
 		"restarted": [
 			["[BOSS] was so hard I had to register a whole new deck and start again! So, hello again, [NOW].", "I liked my old deck, too."],
-			["Fifty dollars for a new deck and I'm right back at [NOW]. [BOSS] owes me a drink.", "Not that I'd ask him for one."],
+			["Fifty dollars for a new deck and I'm right back at [NOW]. [BOSS] owes me a drink.", "Not that I'd dare ask for one."],
 		],
 	},
 	"Ellie": {
@@ -461,7 +495,33 @@ const TRIO_LINES := {
 }
 
 ## A busy leader's lines [meet, repeat].
+## What the friends say about a particular boss, in place of TRIO_LINES.
+const BOSS_LINES := {
+	"neo": {
+		"Olly": {
+			"boss": [["I got to [BOSS], mate! She keeps her Dragons in a little row and every one of them is scowling at me.", "One of them definitely moved."]],
+			"boss_again": [["Back to [BOSS]. I brought more fish this time. She says Dragons eat fish.", "They do eat fish."]],
+		},
+		"Ellie": {
+			"boss": [["I made it to [BOSS]! She's so cool! I want her cape! I'm losing really, really badly!", "Do you think she'd tell me where she got the cape?"]],
+			"boss_again": [["[BOSS] said I'm \"improving\". I've never been so happy to be losing!", "She nearly smiled. I saw it."]],
+		},
+		"Alexander": {
+			"boss": [["I was so sure I'd worked [BOSS] out. She told me I think too loudly.", "I'm trying to think quieter."]],
+			"boss_again": [["[BOSS] again. I haven't got a plan this time. I'm just seeing what happens, and I'm having a lovely time.", "What happens is that I lose. But still."]],
+		},
+	},
+}
+
 const BUSY_LINES := {
+	"Neo Challenge Falkner": ["Hold on, I'm mid-flight here! Go and see who else is free.", "Still up in the air!"],
+	"Neo Challenge Bugsy": ["Sorry! This one's right in the middle of an experiment. My experiment!", "It's just getting to the good bit!"],
+	"Neo Challenge Whitney": ["I'm busy winning! If you distract me and I lose, I'll cry, and then you'll be sorry!", "Not yet! Shoo!"],
+	"Neo Challenge Morty": ["I saw you coming. I also saw you walking off to play somebody else.", "Patience. I can't see the end of this one yet."],
+	"Neo Challenge Chuck": ["WAHAHA! Wait your turn! I'm still warming this one up!", "Do some press-ups while you wait!"],
+	"Neo Challenge Jasmine": ["Um... I'm sorry, somebody's already sitting there. Would you mind trying one of the others?", "I'm sorry. I'll be as quick as I can."],
+	"Neo Challenge Pryce": ["I have waited out longer winters than this. You can wait out one match.", "Slowly, slowly. Ice does not hurry."],
+	"Neo Challenge Clair": ["You can see that I'm busy. Stand up straight while you wait.", "Did I say I was finished?"],
 	"Gym Challenge Brock": ["Sorry, I'm mid-match. My defence takes all of my attention. Try one of the others!", "Still going. Neither of us will budge."],
 	"Gym Challenge Misty": ["Hey, I'm right in the middle of a wave here! Go and splash somebody else for a bit!", "Not yet! I'm winning!"],
 	"Gym Challenge Lt. Surge": ["Stand down, soldier! I'm busy frying this one. Find yourself another target!", "I'll call you up when it's your turn!"],

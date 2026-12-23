@@ -367,6 +367,7 @@
     "318_Carvanha": {"energy":80,"fish_size":0.7,"initial_distance":60,"lateral_speed":120,"line_strength":90,"recharge_time":1.5,"reel_step":7,"templates":["surfacing","fish_tank"]},
     "781_Dhelmise": {"big":true,"energy":220,"fish_size":1,"initial_distance":110,"lateral_speed":60,"line_strength":85,"recharge_time":3,"reel_step":4,"templates":["skittish","teleporting","static","walker"]},
     "026_Raichu": {"templates":["skittish","static","walker"]},
+    "026_Raichu_Alolan": {"templates":["skittish","static","walker"]},
     "035_Clefairy": {"templates":["skittish","static","walker"]},
     "036_Clefable": {"templates":["flyer","skittish","static","walker"]},
     "037_Vulpix": {"templates":["skittish","static","walker"]},

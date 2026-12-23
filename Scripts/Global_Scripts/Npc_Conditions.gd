@@ -45,7 +45,7 @@ const EDITOR_TYPES := {
 ## Types evaluate_extra() owns (the rest live in MapManager._evaluate_condition).
 const EXTRA_TYPES := ["medal", "wearing_costume", "following", "owns_card", "owns_costume",
 	"owns_coin", "owns_sleeve", "league_rank", "cash", "beaten_count", "has_item",
-	"tournament_beaten", "set_unlocked", "following_shiny", "medals_earned", "sets_finished", "story"]
+	"tournament_beaten", "set_unlocked", "following_shiny", "medals_earned", "sets_finished", "set_complete", "story"]
 
 ## The negated spellings the older data uses, folded into {type, not: true} for the editor.
 const NEGATED_ALIASES := {
@@ -84,14 +84,17 @@ static func evaluate_extra(cond: Dictionary) -> bool:
 			return GameState.get_cash() >= int(cond.get("min", 0))
 		"has_item":
 			return GameState.has_item(str(cond.get("target", "")))
-		"tournament_beaten":   # Gym Challenge leaders beaten so far
-			return Tournament.beaten_count("gym") >= int(cond.get("min", 1))
+		"tournament_beaten":   # leaders beaten so far in the Gym Challenge, or the "neo" one
+			return Tournament.beaten_count(str(cond.get("tournament", "gym"))) >= int(cond.get("min", 1))
 		"set_unlocked":   # its packs are on sale
 			return GameState.is_set_unlocked(str(cond.get("target", "")))
 		"following_shiny":
 			return GameState.get_follower() != "" and PokemonHome.is_shiny(GameState.get_follower())
 		"medals_earned":
 			return MedalData.count_earned(MedalData.make_context()) >= int(cond.get("min", 1))
+		"set_complete":   # every card in it owned
+			var set_tally: Dictionary = MedalData.scan_collection()["per_set"].get(str(cond.get("target", "")), {})
+			return int(set_tally.get("total", 0)) > 0 and set_tally["owned"] >= set_tally["total"]
 		"sets_finished":
 			var finished := 0
 			for tally: Dictionary in MedalData.scan_collection()["per_set"].values():

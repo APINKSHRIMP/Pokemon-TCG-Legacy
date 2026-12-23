@@ -17,7 +17,7 @@ const BATTLE_SPRITE_DIR := "res://Image_Assets/Character_Sprites/In_Battle_Sprit
 
 # Icon textures for rewards
 var pokedollar_icon_tex = preload("res://Image_Assets/Icons/Reward_Icons/pokedollar_icon.png")
-var league_icon_tex     = preload("res://Image_Assets/Icons/Reward_Icons/league_points_icon.png")
+var league_icon_tex: Texture2D = load(League.icon_path())
 var coin_icon_tex       = preload("res://Image_Assets/Icons/Reward_Icons/coin_icon.png")
 var costume_icon_tex    = preload("res://Image_Assets/Icons/Reward_Icons/costume_icon.png")
 var card_icon_tex       = preload("res://Image_Assets/Icons/Reward_Icons/card_icon.png")
@@ -537,7 +537,10 @@ func build_rewards(is_first_win: bool) -> void:
 			_coin_rewards_for_anim.append(coin_key)
 
 		# --- 3. Card reward (comma-separated) ---
-		var card_reward_str = opponent_data.get("card_reward", "")
+		var card_reward_str: String = opponent_data.get("card_reward", "")
+		var energy_gift := NeoRules.energy_gift(str(opponent_data.get("deck", "")))
+		if energy_gift != "":
+			card_reward_str = energy_gift if card_reward_str == "" else card_reward_str + "," + energy_gift
 		if card_reward_str != "":
 			GameState.give_cards(card_reward_str)
 			for raw_id in card_reward_str.split(","):
@@ -678,7 +681,7 @@ func _build_rewards_block() -> void:
 		row.size = Vector2(REWARD_BLOCK_W, REWARD_LABEL_H)
 		_league_header_anim.add_child(row)
 		_league_header_label = Label.new()
-		_league_header_label.text = "League points earned"
+		_league_header_label.text = League.points_name() + " earned"
 		_league_header_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_league_header_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_league_header_label.add_theme_font_override("font", UITheme.font_at(UITheme.FONT_MONO_MEDIUM))

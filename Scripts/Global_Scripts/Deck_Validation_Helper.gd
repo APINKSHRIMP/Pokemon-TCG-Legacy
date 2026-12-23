@@ -19,7 +19,7 @@ class_name DeckValidationHelper
 # "delta_species_only": true, # Pokémon must have " δ" in their name "no_ex_cards": true, # any card whose subtypes include
 # "ex" is invalid "allowed_pokemon_name_prefixes":["Dark "], # Pokémon name must start with one of these
 # "banned_pokemon_name_prefixes": ["Dark "], # Pokémon name must NOT start with these "min_stage_2_pokemon": 4 # require at
-# least N Stage-2 Pokémon (text-only) }
+# least N Stage-2 Pokémon (text-only), "format": "neo" | "neo+" (Neo_Rules.gd) }
 #
 # Result Dictionary:
 #   { "passed": bool,
@@ -126,7 +126,7 @@ static func validate(deck_path: String, restrictions: Dictionary) -> Dictionary:
 		var meta = meta_by_id.get(cid, null)
 		if meta == null or not (meta is Dictionary):
 			continue
-		if _card_violates(meta, cid, no_trainers, no_special_energies, special_energies_only,
+		if (restrictions.has("format") and NeoRules.breaks(restrictions["format"], cid)) or _card_violates(meta, cid, no_trainers, no_special_energies, special_energies_only,
 				basic_pokemon_only, max_hp, allowed_pokemon_types, allowed_energy_types,
 				allowed_set_ids, delta_species_only, no_ex_cards,
 				allowed_name_prefixes, banned_name_prefixes):
@@ -487,6 +487,8 @@ static func _structural_rule_lines(restrictions: Dictionary) -> Array[String]:
 	var allowed_name_prefixes := _normalise_string_array(restrictions.get("allowed_pokemon_name_prefixes", []))
 	var banned_name_prefixes  := _normalise_string_array(restrictions.get("banned_pokemon_name_prefixes", []))
 
+	if restrictions.has("format"):
+		rule_lines.append(NeoRules.rule_line(restrictions["format"]))
 	if no_trainers:
 		rule_lines.append("No Trainer cards allowed.")
 	if no_special_energies:

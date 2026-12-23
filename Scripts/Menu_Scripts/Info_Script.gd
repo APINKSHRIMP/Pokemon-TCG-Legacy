@@ -495,9 +495,9 @@ func _build_league_plate() -> void:
 	var lxp: int = GameState.league_xp()
 	var lrank: int = League.rank_for_xp(lxp)
 	var next_xp: int = League.next_visible_rank_xp(lxp)
-	var lp := "%s LP" % _thousands(lxp)
+	var lp := "%s %s" % [_thousands(lxp), League.points_short()]
 	if next_xp > 0:
-		lp = "%s / %s LP" % [_thousands(lxp), _thousands(next_xp)]
+		lp = "%s / %s %s" % [_thousands(lxp), _thousands(next_xp), League.points_short()]
 
 	var stars := InkStars.new()
 	stars.rank = lrank

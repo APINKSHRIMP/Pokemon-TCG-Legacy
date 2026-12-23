@@ -75,6 +75,8 @@ const EVO_ITEM_FOLDER := "res://Image_Assets/Evo_Items"
 const KIND_FOOD := "food"
 ## Pokémon beds, banked as spare beds. PokemonHome.MAX_PER_BED of each.
 const KIND_BED := "bed"
+## Dolls for the player's house (Dolls), one of each.
+const KIND_DOLL := "doll"
 const CART_REVIEW := preload("res://Scripts/Menu_Scripts/Cart_Review.gd")
 ## A double click on Buy must not also confirm the review it opens.
 const REVIEW_GRACE_MS := 400
@@ -214,7 +216,7 @@ func _ready() -> void:
 
 	_build_chrome()
 	wallet_chip = ShopChrome.add_wallet_chip(self, player_cash)
-	ShopChrome.token_icon = League.ICON_PATH if uses_league_points else ShopChrome.FISH_COIN_ICON
+	ShopChrome.token_icon = League.icon_path() if uses_league_points else ShopChrome.FISH_COIN_ICON
 	if uses_fish_coins or uses_league_points:
 		fish_coin_chip = ShopChrome.add_fish_coin_chip(self, player_fish_coins, wallet_chip)
 	pill_layer  = ShopChrome.add_pill_layer(self)
@@ -394,6 +396,7 @@ func _default_title(kind: String) -> String:
 		KIND_EVO_ITEM: return "Evolution Items"
 		KIND_FOOD:    return "Food"
 		KIND_BED:     return "Pokemon Beds"
+		KIND_DOLL:    return "Pokémon Dolls"
 		KIND_THEME_DECK: return "Theme Decks"
 	return "Sleeve Shop"
 
@@ -424,6 +427,7 @@ func _is_owned(item_name: String, kind: String) -> bool:
 		KIND_FOOD:    return false   # consumable: always on sale
 		KIND_THEME_DECK: return false
 		KIND_BED:     return PokemonHome.owned_beds(item_name) >= PokemonHome.MAX_PER_BED
+		KIND_DOLL:    return Dolls.has(item_name)
 	return _owned_items.has(item_name)
 
 
@@ -466,6 +470,8 @@ func _load_flat_texture(item_name: String, kind: String) -> Texture2D:
 		KIND_FOOD:
 			var food_path := FollowingPokemon.food_art_path(item_name)
 			return load(food_path) as Texture2D if food_path != "" else null
+		KIND_DOLL:
+			return Dolls.texture(item_name)
 		KIND_BED:
 			var bed_path := PokemonHome.bed_icon_path(item_name)
 			return load(bed_path) as Texture2D if bed_path != "" else null
@@ -590,7 +596,7 @@ func _build_item_grid() -> void:
 		rect.texture             = tex
 		rect.expand_mode         = TextureRect.EXPAND_IGNORE_SIZE
 		rect.stretch_mode        = TextureRect.STRETCH_SCALE
-		if kind in STACKABLE_KINDS:
+		if kind in STACKABLE_KINDS or kind == KIND_DOLL:
 			rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		rect.custom_minimum_size = disp_size
 		rect.size                = disp_size
@@ -1120,6 +1126,7 @@ func _on_buy_pressed() -> void:
 		KIND_EVO_ITEM: GameState.add_evo_item(item_name)
 		KIND_FOOD:    GameState.add_food(item_name, 1)
 		KIND_BED:     PokemonHome.add_bed(item_name)
+		KIND_DOLL:    Dolls.add(item_name)
 		KIND_THEME_DECK: ThemeDecks.grant(item_name)
 		KIND_ITEM:
 			if bool(selected_cell.get_meta("is_rod", false)):
@@ -1205,7 +1212,7 @@ func _show_purchase_display(item_name: String, kind: String, display_name: Strin
 	item_rect.pivot_offset        = disp_size / 2.0
 	item_rect.set_meta("item_name", item_name)
 	item_rect.mouse_filter        = Control.MOUSE_FILTER_IGNORE
-	if kind in STACKABLE_KINDS:
+	if kind in STACKABLE_KINDS or kind == KIND_DOLL:
 		item_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	overlay_layer.add_child(item_rect)
 
@@ -1303,6 +1310,7 @@ func _purchase_caption(label: String, kind: String) -> String:
 		KIND_EVO_ITEM: return "You got " + EvoItems.phrase(label)
 		KIND_FOOD:    return "You got 1 " + label
 		KIND_BED:     return "You got the " + label
+		KIND_DOLL:    return "You got the %s doll! Your phone's Dolls app puts it out at home." % label
 		KIND_THEME_DECK: return "You got the %s theme deck! It's in your deck list." % label
 	return "You got the " + _format_item_name(label) + " Sleeve"
 

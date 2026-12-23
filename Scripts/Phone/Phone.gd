@@ -22,7 +22,8 @@ const APPS := [
 	{"id": "music",    "name": "Music"},
 	{"id": "camera",   "name": "Camera"},
 	{"id": "games",    "name": "Games"},
-	{"id": "uplink",   "name": "Uplink", "flag": "uplink_unlocked"},
+	{"id": "uplink",   "name": "Uplink", "flag": PokemonStorage.FLAG},
+	{"id": "dolls",    "name": "Dolls", "flag": Dolls.FLAG},
 ]
 const APP_SCRIPTS := {
 	"calls":    "res://Scripts/Phone/Phone_Calls_App.gd",
@@ -31,6 +32,7 @@ const APP_SCRIPTS := {
 	"camera":   "res://Scripts/Phone/Phone_Camera_App.gd",
 	"games":    "res://Scripts/Phone/Phone_Games_App.gd",
 	"uplink":   "res://Scripts/Phone/Phone_Uplink_App.gd",
+	"dolls":    "res://Scripts/Phone/Phone_Dolls_App.gd",
 }
 
 static var _open: Phone = null
@@ -244,14 +246,20 @@ func refresh_wallpaper() -> void:
 # ============================================================
 
 func refresh_hints() -> void:
-	for c in _hints.get_children():
-		_hints.remove_child(c)
-		c.queue_free()
 	var rows: Array = app.hints() if app != null else [["move", "Choose an app"], ["accept", "Open"]]
 	rows = rows + [["back", "Back" if app != null else "Put the phone away"]]
 	if app != null:
 		rows.append(["map", "Put the phone away"])
-	var grid := WorldMap._hint_grid(WorldMap._hint_body(_hints, app.app_title() if app != null else "Phone"))
+	fill_hints(_hints, app.app_title() if app != null else "Phone", rows)
+	_place_hints()
+
+
+## A controls panel's title and its [key_name() key, what it does] rows.
+static func fill_hints(panel: PanelContainer, title: String, rows: Array) -> void:
+	for c in panel.get_children():
+		panel.remove_child(c)
+		c.queue_free()
+	var grid := WorldMap._hint_grid(WorldMap._hint_body(panel, title))
 	for r: Array in rows:
 		var key := Label.new()
 		UIKit.set_label(key, "small_label", key_name(r[0]), "accent", WorldMap.HINT_KEY_SIZE)
@@ -259,7 +267,6 @@ func refresh_hints() -> void:
 		key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		grid.add_child(key)
 		grid.add_child(WorldMap._hint_text(String(r[1])))
-	_place_hints()
 
 
 ## The name of a control on whatever the player is holding.

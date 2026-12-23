@@ -438,7 +438,7 @@ CONDITION_TYPES = {"opponent_defeated", "opponent_not_defeated", "all_opponents_
                    # IF -> THEN (Npc_Conditions.gd, 2026-12-04)
                    "medal", "wearing_costume", "following", "owns_card", "owns_costume",
                    "owns_coin", "owns_sleeve", "league_rank", "cash", "beaten_count", "tournament_beaten",
-                   "set_unlocked", "following_shiny", "medals_earned", "sets_finished"}
+                   "set_unlocked", "following_shiny", "medals_earned", "sets_finished", "set_complete"}
 SELF = "@self"   # "this NPC" inside a reaction rule
 try:
     MEDAL_IDS = {m.get("id") for m in load_json(os.path.join(ROOT, "NPC_and_Opponent_Data", "Medals.json"))}
@@ -948,6 +948,9 @@ def check_shops():
             elif k == "bed":
                 if n not in BEDS:
                     R.err(w, "bed '%s' is not in Pokemon_Beds.json" % n)
+            elif k == "doll":
+                if not os.path.exists(os.path.join(ROOT, "Image_Assets", "Dolls", n + ".png")):
+                    R.err(w, "doll '%s' has no picture in Image_Assets/Dolls" % n)
             elif k == "theme_deck":
                 if n not in THEME_DECKS:
                     R.err(w, "theme deck '%s' is not in Theme_Decks/" % n)
@@ -970,7 +973,7 @@ def check_shops():
             sid = c.get("shop_id", name.lower().replace(" ", "_"))
             if t == "shop" and sid not in shops:
                 R.err("npc '%s'" % name, "npc_type shop but shop_id '%s' is not in shops.json" % sid)
-            if t in ("sleeve_seller", "costume_seller", "food_seller", "bed_seller") and sid not in inv:
+            if t in ("sleeve_seller", "costume_seller", "food_seller", "bed_seller", "doll_seller", "theme_deck_seller") and sid not in inv:
                 R.err("npc '%s'" % name, "%s but shop_id '%s' has no block in cosmetic_shop_inventory.json" % (t, sid))
 
 

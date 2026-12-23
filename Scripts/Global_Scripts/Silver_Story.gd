@@ -34,12 +34,18 @@ const CORRIDOR := "Port_Silver_Hotel_Corridor"
 const ROOM := "Port_Silver_Hotel_Room"
 const MART := "Port_Silver_Card_Mart"
 const LAKE := "Port_Silver_Lake"
+const TOURNAMENT_DESK := "Neo_Tournament_Reception"
+const TOURNAMENT_HALL := "Neo_Tournament_Hall"
 ## The first train waits until all of these exist.
 const NEEDED_MAPS := [Travel.TRAIN_INTERIOR, STATION, CITY, HOTEL, CORRIDOR, ROOM, MART]
 
 const DROP_BAG_TEXT := "I should at least drop my bag off in my room first."
 const LONG_DAY_TEXT := "Wow, it really has been a long day. I hope the bed is comfy!"
 const LAKE_CLOSED_TEXT := "A sign on the gate says \"LAKE CLOSED. The path is flooded. Opening soon, probably. Sorry!\""
+const TOURNAMENT_NOT_READY := "It's all paint pots and ladders in there. The poster says \"NEO GYM TOURNAMENT. COMING SOON!\""
+const HALL_ENTRANTS_ONLY := "It's players only through there. I'll have to register at the desk first."
+const HALL_NOT_STARTED := "They're still setting the tables out. The leaders arrive on day %d."
+const HALL_FINISHED := "The tournament's over. They're stacking the chairs and arguing about who owns the trolley."
 const ROOM_NOTICE := "While in Port Silver, you can now sleep in your hotel room bed at night."
 const ELLIE_STOPS := {
 	"deck": "Where are you going? Come on, get a deck while you're here!",
@@ -125,6 +131,14 @@ static func begin_on(map: BaseMapScene) -> bool:
 	return true
 
 
+static func _hall_text() -> String:
+	if GameState.has_flag(NeoChampionCutscene.CHAMPION_SEEN_FLAG):
+		return HALL_FINISHED
+	if not Tournament.is_registered("neo"):
+		return HALL_ENTRANTS_ONLY
+	return "" if Tournament.has_started("neo") else HALL_NOT_STARTED % int(Tournament.INFO["neo"]["starts"])
+
+
 static func _first_look_at_the_room() -> void:
 	set_stage("bed")
 	MapManager.show_big_notice(ROOM_NOTICE, func(): MapManager.end_cutscene_message())
@@ -136,6 +150,10 @@ static func blocked_text(from_map: String, to_map: String) -> String:
 		return ""
 	if to_map == LAKE and not reached("returned"):
 		return LAKE_CLOSED_TEXT
+	if to_map == TOURNAMENT_DESK and not reached("returned"):
+		return TOURNAMENT_NOT_READY
+	if to_map == TOURNAMENT_HALL:
+		return _hall_text()
 	if FRIEND_ROOMS.has(to_map) and _is_empty(to_map):
 		return FRIEND_ROOMS[to_map]
 	match stage():

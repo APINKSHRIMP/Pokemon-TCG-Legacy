@@ -2112,30 +2112,34 @@ func record_match_feats(stats: Dictionary) -> void:
 # (drives the League Rank; spending never lowers it), rank_claimed = the highest rank whose Town Hall reward has
 # been handed over.
 
-const LEAGUE_ID := "base"
+#
+# Celeste Harbour plays in the "base" league and Port Silver in "neo"; "" in the calls below = the one of the
+# region the player is in.
 
-## The league is live (points paid, shown, spent) once the player has registered - the TCG Tracker item.
+## The league is live (points paid, shown, spent) once the player has registered with it.
 func league_active() -> bool:
-	return has_item("Map")   # MapManager.TRACKER_ITEM
+	return has_item("Map") if Travel.in_harbour() else has_flag(League.NEO_FLAG)   # MapManager.TRACKER_ITEM
 
-func _league_wallet(league_id: String = LEAGUE_ID) -> Dictionary:
+func _league_wallet(league_id: String = "") -> Dictionary:
+	if league_id == "":
+		league_id = League.current()
 	var all: Dictionary = progress.get("leagues", {})
 	if not all.has(league_id):
 		all[league_id] = {"lp": 0, "xp": 0, "rank_claimed": 1}
 	progress["leagues"] = all
 	return all[league_id]
 
-func league_lp(league_id: String = LEAGUE_ID) -> int:
+func league_lp(league_id: String = "") -> int:
 	return int(_league_wallet(league_id).get("lp", 0))
 
-func league_xp(league_id: String = LEAGUE_ID) -> int:
+func league_xp(league_id: String = "") -> int:
 	return int(_league_wallet(league_id).get("xp", 0))
 
-func league_rank(league_id: String = LEAGUE_ID) -> int:
+func league_rank(league_id: String = "") -> int:
 	return League.rank_for_xp(league_xp(league_id))
 
 ## Adds earned LP (spendable AND toward the rank).
-func league_add(amount: int, league_id: String = LEAGUE_ID) -> int:
+func league_add(amount: int, league_id: String = "") -> int:
 	var before := league_rank(league_id)
 	if amount > 0:
 		var w := _league_wallet(league_id)
@@ -2145,7 +2149,7 @@ func league_add(amount: int, league_id: String = LEAGUE_ID) -> int:
 	return before
 
 ## Spends LP (a shop).
-func league_spend(amount: int, league_id: String = LEAGUE_ID) -> bool:
+func league_spend(amount: int, league_id: String = "") -> bool:
 	var w := _league_wallet(league_id)
 	if int(w.get("lp", 0)) < amount:
 		return false
@@ -2154,10 +2158,10 @@ func league_spend(amount: int, league_id: String = LEAGUE_ID) -> bool:
 	return true
 
 ## Highest rank whose Town Hall reward has been claimed (rank-up rewards are claimed by returning to the Town Hall).
-func league_rank_claimed(league_id: String = LEAGUE_ID) -> int:
+func league_rank_claimed(league_id: String = "") -> int:
 	return int(_league_wallet(league_id).get("rank_claimed", 1))
 
-func league_set_rank_claimed(rank: int, league_id: String = LEAGUE_ID) -> void:
+func league_set_rank_claimed(rank: int, league_id: String = "") -> void:
 	_league_wallet(league_id)["rank_claimed"] = rank
 	save_progress()
 
@@ -2372,6 +2376,7 @@ func card_elders_beaten() -> int:
 ## opponent name -> flag raised by their first defeat.
 const OPPONENT_FLAG_UNLOCKS := {
 	"Gym Challenge Giovanni": GYM_CHALLENGE_COMPLETE_FLAG,
+	"Neo Challenge Clair": "neo_tournament_complete",
 }
 
 func has_flag(flag_name: String) -> bool:

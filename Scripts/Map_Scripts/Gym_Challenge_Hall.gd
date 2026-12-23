@@ -1,4 +1,4 @@
-extends BaseMapScene
+extends TournamentHall
 
 # ============================================================
 # GYM CHALLENGE HALL — interior Reached from the Gym
@@ -22,16 +22,9 @@ func _ready():
 		MapManager.spawn_npc_entry(entry)
 	GymChampionCutscene.setup_hall(self)
 
-## Walked in through the door or back from a match: Tournament rolls a new set of busy leaders.
-var _reroll := false
-
-## MapManager hands the cast over before spawning it.
-func adjust_cast(cast: Dictionary) -> Dictionary:
-	return Tournament.apply("gym", cast, _get_opponents_container().to_local(_player.global_position), _reroll)
-
 
 func _scene_setup():
-	_reroll = GameState.entering_from != "" or GameState.returning_from_battle
+	super()
 	var time_of_day: String = GameState.get_time()
 	var date: int = GameState.get_date()
 	var from_plaza: bool = GameState.progress.get("gym_challenge_audience_from_plaza", false)

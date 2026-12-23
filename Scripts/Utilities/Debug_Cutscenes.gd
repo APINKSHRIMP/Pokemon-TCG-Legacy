@@ -19,6 +19,7 @@ const TOWN_HALL_BESIDE_ALEX := Vector2(271.0, 162.0)
 const TOWN_HALL_BESIDE_ELLIE := Vector2(195.0, 162.0)
 
 const HALL := "res://Scenes/Map_Scenes/Gym_Challenge_Hall.tscn"
+const NEO_HALL := "res://Scenes/Map_Scenes/Neo_Tournament_Hall.tscn"
 const HALL_BY_GIOVANNI := Vector2(480.0, 247.0)
 const HOUSE_BY_THE_MAT := Vector2(200.0, 160.0)
 const BEDROOM := "res://Scenes/Map_Scenes/Player_House_Upstairs.tscn"
@@ -58,6 +59,7 @@ const STORY_KEYS := [
 	SilverStory.KEY, SilverStory.CALLED_FLAG, TrainDepartureCutscene.WARNED_FLAG, SilverMorningCutscene.DECK_KEY,
 	SilverMorningCutscene.GIFT_KEY, PokemonSitter.MODE_KEY, PokemonSitter.NUMBER_FLAG, Travel.REGION_KEY,
 	Travel.REGION_CLOCKS, Travel.HOURS_AHEAD, Chapter.TWO_FLAG, Theft.RETURNED_FLAG,
+	NeoChampionCutscene.WON_FLAG, NeoChampionCutscene.CHAMPION_SEEN_FLAG, NeoChampionCutscene.CHAMPION_PACKS_FLAG,
 ]
 
 
@@ -161,6 +163,7 @@ static func entries() -> Array:
 			["The card mart — a deck for the player", "silver_deck"],
 			["Day 5 — the burglar at the lake", "silver_burglar"],
 			["Day 5 — Olly's call about Primrose", "silver_returned"],
+			["The Neo tournament — beating Clair", "neo_champion"],
 		]],
 		["WINDMILL", [
 			["Verdant Forest — the camper with the key (midnight)", "windmill_key"],
@@ -391,6 +394,12 @@ static func launch(id: String) -> void:
 			_go(Travel.MAPS % Travel.HARBOUR_STATION, HARBOUR.get_file().get_basename(),
 					func(map: Node2D) -> void: TrainDepartureCutscene.start(map))
 
+		"neo_champion":
+			_in_silver(fam, int(Tournament.INFO["neo"]["starts"]), "returned")
+			GameState.set_flag(Tournament.INFO["neo"]["entry_flag"])
+			GameState.set_flag(NeoChampionCutscene.WON_FLAG)
+			_go(NEO_HALL, "Neo_Tournament_Reception")
+
 		# ---- Windmill ----
 		"windmill_key":
 			_windmill_night(fam)
@@ -442,19 +451,27 @@ const SILVER_MAPS := {
 }
 
 static func _silver(fam: String, stage: String) -> void:
+	var day := 0
+	if stage in ["morning", "mart", "deck"]:
+		day = 1
+	elif stage in ["burglar", "returned"]:
+		day = SilverStory.BURGLAR_DAY
+	_in_silver(fam, day, stage)
+	if stage == "returned":
+		PokemonSitter.set_mode(PokemonSitter.FREE)
+	_go(Travel.MAPS % SILVER_MAPS[stage][0], SILVER_MAPS[stage][1])
+
+
+## Off the train in Port Silver with chapter 1 finished, on the morning of `day` (0 = just arrived).
+static func _in_silver(fam: String, day: int, stage: String) -> void:
 	_post_intro(fam, 16, "Morning")
 	GameState.set_flag(GameState.GYM_CHALLENGE_COMPLETE_FLAG)
 	GameState.set_flag(GymChampionCutscene.TRAVEL_FLAG)
 	Travel.pass_hours(Travel.TRAIN_HOURS, Travel.SILVER)
 	Chapter.begin_two()
-	if stage in ["morning", "mart", "deck"]:
-		GameState.set_clock(1, 8.0)
-	elif stage in ["burglar", "returned"]:
-		GameState.set_clock(SilverStory.BURGLAR_DAY, 8.0)
-	if stage == "returned":
-		PokemonSitter.set_mode(PokemonSitter.FREE)
+	if day > 0:
+		GameState.set_clock(day, 8.0)
 	SilverStory.set_stage(stage)
-	_go(Travel.MAPS % SILVER_MAPS[stage][0], SILVER_MAPS[stage][1])
 
 
 # ============================================================

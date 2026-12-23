@@ -4,10 +4,9 @@ extends Control
 
 const PACK_PRICES_PATH     := "res://Card_Set_Data/pack_prices.json"
 const PACK_IMAGES_FOLDER   := "res://Image_Assets/Packs/"
-const CARD_MART_SCENE      := "res://Scenes/Map_Scenes/Card_Mart.tscn"
-const ROCKET_MART_SCENE    := "res://Scenes/Map_Scenes/Rocket_Mart.tscn"
-const SILVER_MART_SCENE    := "res://Scenes/Map_Scenes/Port_Silver_Card_Mart.tscn"
-const GYM_RECEPTION_SCENE  := "res://Scenes/Map_Scenes/Gym_Challenge_Reception.tscn"
+## The map each shop's counter stands in; anything else is the harbour's Card Mart.
+const SHOP_MAPS := {"rocket_mart": "Rocket_Mart", "gym_mart": "Gym_Challenge_Reception",
+	"silver_mart": "Port_Silver_Card_Mart", "island_mart": "Southern_Island_Card_Hut"}
 
 # ─── Weighted mode ───────────────────────────────────────────────────────────
 # The Gym Plaza Weighed Pack Seller runs this same screen with GameState.current_shop_id set to
@@ -179,10 +178,14 @@ func _load_player_data() -> void:
 		unlocked_packs = ["base5"]
 	elif shop_id == "gym_mart":
 		unlocked_packs = ["gym1", "gym2"]
+	elif shop_id == "island_mart":
+		unlocked_packs = ["si1"]
 	elif shop_id == "silver_mart":
 		unlocked_packs = ["neo1", "neo2", "neo3"]
 		if Theft.has_happened() and not Theft.is_missing():
 			unlocked_packs.append("neo4")
+		if Tournament.is_won("neo"):
+			unlocked_packs.append("vs1")
 	elif GameState.get_date() <= 2:
 		unlocked_packs = ["base1"]
 	else:
@@ -535,13 +538,7 @@ func _get_return_scene() -> String:
 	# state on the way in and the player lands back beside him on the map he was standing on.
 	if is_weighted_shop and GameState.has_menu_return_state:
 		return GameState.menu_return_scene_path
-	if GameState.current_shop_id == "rocket_mart":
-		return ROCKET_MART_SCENE
-	elif GameState.current_shop_id == "silver_mart":
-		return SILVER_MART_SCENE
-	elif GameState.current_shop_id == "gym_mart":
-		return GYM_RECEPTION_SCENE
-	return CARD_MART_SCENE
+	return "res://Scenes/Map_Scenes/%s.tscn" % SHOP_MAPS.get(GameState.current_shop_id, "Card_Mart")
 
 
 func _on_cancel_pressed() -> void:

@@ -12,6 +12,7 @@ const COLOURS := {
 	"camera":   Color("6B7280"),
 	"games":    Color("8A5BD6"),
 	"uplink":   Color("1FA3A8"),
+	"dolls":    Color("D9668F"),
 }
 const INK := Color(1, 1, 1, 0.96)
 const RADIUS := 15
@@ -106,3 +107,10 @@ func _picture(base: Color) -> void:
 			draw_arc(Vector2(0, 8), 20.0, deg_to_rad(215), deg_to_rad(325), 24, INK, 4.5, true)
 			draw_arc(Vector2(0, 8), 12.0, deg_to_rad(215), deg_to_rad(325), 24, INK, 4.5, true)
 			draw_circle(Vector2(0, 8), 5.5, INK, true, -1.0, true)
+		"dolls":
+			for side in [-1.0, 1.0]:
+				draw_circle(Vector2(13.0 * side, -12), 7.0, INK, true, -1.0, true)
+			draw_circle(Vector2(0, 0), 17.0, INK, true, -1.0, true)
+			for side in [-1.0, 1.0]:
+				draw_circle(Vector2(6.0 * side, -3), 2.6, base, true, -1.0, true)
+			draw_circle(Vector2(0, 5), 3.6, base, true, -1.0, true)

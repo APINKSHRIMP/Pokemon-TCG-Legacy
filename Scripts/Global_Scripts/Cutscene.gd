@@ -45,6 +45,13 @@ const PLAYER_ANIM_REFERENCE_SPEED: float = 160.0
 
 signal line_advanced
 
+## A hall full of people (names starting AUDIENCE_PREFIX) on their feet: celebrate().
+const AUDIENCE_PREFIX := "Spec_"
+const CROWD_HOP_HEIGHT : float = 5.0
+const CROWD_HOP_TIME : float = 0.16
+const CONFETTI_BURSTS := 3
+const CONFETTI_GAP : float = 1.1
+
 var map: Node2D = null
 var player: CharacterBody2D = null
 
@@ -249,6 +256,32 @@ const FADE_LAYER: int = 90
 
 var _fade_layer: CanvasLayer = null
 var _fade_rect: ColorRect = null
+
+
+## Applause, confetti from both sides and the whole crowd on its feet. Runs on its own.
+func celebrate() -> void:
+	for burst in CONFETTI_BURSTS:
+		if not is_inside_tree():
+			return
+		MapManager._juice_blue_celebrate()
+		_crowd_hops()
+		await get_tree().create_timer(CONFETTI_GAP).timeout
+
+
+func _crowd_hops() -> void:
+	for node in MapManager._opponents_container.get_children():
+		if not str(node.get("npc_name")).begins_with(AUDIENCE_PREFIX):
+			continue
+		var art := node.get("animated_sprite") as Node2D
+		if art == null:
+			continue
+		var rest: Vector2 = node.get_meta("hop_rest", art.position)
+		node.set_meta("hop_rest", rest)
+		var tween := node.create_tween()
+		tween.tween_interval(randf() * 0.5)
+		for hop in randi_range(1, 3):
+			tween.tween_property(art, "position:y", rest.y - CROWD_HOP_HEIGHT, CROWD_HOP_TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+			tween.tween_property(art, "position:y", rest.y, CROWD_HOP_TIME).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 
 
 func fade_out(seconds: float = FADE_TIME) -> void:

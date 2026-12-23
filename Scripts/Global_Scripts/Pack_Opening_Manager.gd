@@ -89,6 +89,8 @@ var _stack_rects         : Array           = []
 var _new_card_ids        : Dictionary      = {}
 # Indices into _pack_cards that earned the "Bonus!" flourish: the extra rare slot on a standard
 # pack, or every card of a god pack.
+## Rarities that glitter as they come out.
+const SPARKLING := ["Rare Holo", "Rare Shining", "Rare Secret"]
 var _bonus_indices       : Dictionary      = {}
 
 
@@ -492,7 +494,7 @@ func _start_pack_opening() -> void:
 
 	# Holo sparkle on first card if applicable
 	_active_particles = null
-	if _pack_cards[0].get("rarity", "") == "Rare Holo":
+	if _pack_cards[0].get("rarity", "") in SPARKLING:
 		_active_particles = _start_holo_sparkle(_face_card_rect, _pack_cards[0])
 
 	# NEW label if first card is new
@@ -520,7 +522,7 @@ func _advance_card_reveal() -> void:
 	var next_index    : int             = _current_card_index + 1
 	var new_particles : CPUParticles2D  = null
 	if next_index < _pack_cards.size():
-		if _pack_cards[next_index].get("rarity", "") == "Rare Holo":
+		if _pack_cards[next_index].get("rarity", "") in SPARKLING:
 			new_particles = _start_holo_sparkle(_stack_rects[next_index], _pack_cards[next_index])
 
 	# Fly current card off screen (non-blocking) on a random upward heading with a random spin, so
@@ -650,7 +652,7 @@ func _show_card_summary() -> void:
 
 	# Sparkle on any holo rares in the summary row
 	for i in range(card_count):
-		if _pack_cards[i].get("rarity", "") == "Rare Holo":
+		if _pack_cards[i].get("rarity", "") in SPARKLING:
 			_start_holo_sparkle(summary_rects[i], _pack_cards[i], true)
 
 	_showing_summary = true
@@ -684,12 +686,17 @@ func _generate_pack_cards(set_id: String) -> Array:
 	if all_cards.is_empty():
 		push_error("PackOpeningManager: no cards for set " + set_id)
 		return []
+	if not all_cards.any(func(card: Dictionary) -> bool: return card.has("rarity")):
+		var mixed := all_cards.duplicate()
+		mixed.shuffle()
+		return mixed.slice(0, PLAIN_PACK_CARDS)
 
 	var commons    : Array = []
 	var uncommons  : Array = []
 	var rares      : Array = []   # Non-holo rares only
 	var holo_rares : Array = []   # Rare Holo only — pulled exclusively for god packs
 	var rare_pool  : Array = []   # rares + holo_rares — used for the standard rare slot
+	var super_rares : Array = []
 
 	for card in all_cards:
 		if _is_basic_energy(card):
@@ -703,6 +710,9 @@ func _generate_pack_cards(set_id: String) -> Array:
 			"Rare Holo":
 				holo_rares.append(card)
 				rare_pool.append(card)
+			"Rare Shining", "Rare Secret":
+				if set_id not in NO_SUPER_RARES:
+					super_rares.append(card)
 
 	# ── Pack counters ───────────────────────────────────────────
 	# Two of them, and they are deliberately different numbers.
@@ -791,11 +801,24 @@ func _generate_pack_cards(set_id: String) -> Array:
 			# The extra rare always lands last, so it is the final card revealed.
 			_bonus_indices[result.size() - 1] = true
 
+	# A Shining Pokémon takes one of the commons' places and is the last card out.
+	if not super_rares.is_empty() and randf() < SUPER_RARE_CHANCE:
+		result.pop_front()
+		_bonus_indices.clear()
+		if bonus_rare:
+			_bonus_indices[result.size() - 1] = true
+		result.append(super_rares.pick_random())
+		_bonus_indices[result.size() - 1] = true
+
 	return result
 
 
-## Halved from 0.25.
+## Shining and secret rares, in the packs that have them. Dark Raichu is a prize, not a pull.
+const SUPER_RARE_CHANCE := 0.1
+const NO_SUPER_RARES := ["base5"]
 const BONUS_RARE_CHANCE := 0.125
+## A set with no rarities at all (Southern Islands): this many different cards from anywhere in it.
+const PLAIN_PACK_CARDS := 6
 const PACK_COMMONS      := 6
 const PACK_UNCOMMONS    := 3
 

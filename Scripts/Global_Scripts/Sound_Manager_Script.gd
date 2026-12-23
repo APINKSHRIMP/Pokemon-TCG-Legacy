@@ -182,6 +182,8 @@ const BGM_SEA_SOUNDS                     := BGM_DIR + "SEA SOUNDS_bgm" + BGM_EXT
 ## Until the 7th Gym Leader (Blaine) falls, then the FINAL one: only Giovanni is left.
 const BGM_GYM_CHALLENGE_HALL             := BGM_DIR + "Gym Challenge Hall (BW2 Nimbasa City Gym Runway)" + BGM_EXT
 const BGM_GYM_CHALLENGE_HALL_FINAL       := BGM_DIR + "Gym Challenge Hall Final (BW2 Nimbasa City Gym Stage)" + BGM_EXT
+const BGM_NEO_TOURNAMENT_HALL            := BGM_DIR + "Neo Tournament Hall (PTCG2 GRs Challenge Cup)" + BGM_EXT
+const BGM_NEO_TOURNAMENT_HALL_FINAL      := BGM_DIR + "Neo Tournament Hall Final (ORAS Evergrande City)" + BGM_EXT
 const BGM_FISH_SHOP                      := BGM_DIR + "FISH (RGR Summerland)" + BGM_EXT
 const BGM_WINDMILL                       := BGM_DIR + "Windmill (HGSS Ruins of Alph)" + BGM_EXT
 const BGM_CAFE                           := BGM_DIR + "Cafe (PMDEoS Spindas Cafe)" + BGM_EXT

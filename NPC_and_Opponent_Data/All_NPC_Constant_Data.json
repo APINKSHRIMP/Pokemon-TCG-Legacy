@@ -1617,6 +1617,141 @@
       "npc_type": "theme_deck_seller",
       "shop_id": "silver_theme_decks"
     },
+    "Neo League Registrar": {
+      "sprite": "Beauty7",
+      "message_colour": "white",
+      "friendly_name": "Town Hall Receptionist",
+      "npc_type": "neo_registrar"
+    },
+    "Neo Points Shopkeeper": {
+      "sprite": "PunkGirl2",
+      "message_colour": "purple",
+      "friendly_name": "Neo Points Shopkeeper",
+      "npc_type": "sleeve_seller",
+      "shop_id": "neo_league_shop"
+    },
+    "Bill": {
+      "sprite": "Bill",
+      "message_colour": "light_pink",
+      "friendly_name": "Bill",
+      "npc_type": "uplink_inventor"
+    },
+    "Games Champion Jaxon": {
+      "sprite": "StreetBoy",
+      "message_colour": "green",
+      "friendly_name": "Jaxon",
+      "npc_type": "games_champion"
+    },
+    "Chef Augusto": {
+      "sprite": "Veteran_M4",
+      "message_colour": "orange",
+      "friendly_name": "Augusto",
+      "npc_type": "food_seller",
+      "shop_id": "silver_restaurant"
+    },
+    "Gift Seller Romy": {
+      "sprite": "Beauty6",
+      "message_colour": "light_blue",
+      "friendly_name": "Romy",
+      "npc_type": "sleeve_seller",
+      "shop_id": "silver_gift_shop"
+    },
+    "Doll Maker Odette": {
+      "sprite": "ParasolLady2",
+      "message_colour": "light_pink",
+      "friendly_name": "Odette",
+      "npc_type": "doll_seller",
+      "shop_id": "silver_dolls"
+    },
+    "Food Hall Clerk Zeke": {
+      "sprite": "Youngster7",
+      "message_colour": "green",
+      "friendly_name": "Zeke",
+      "npc_type": "food_seller",
+      "shop_id": "silver_food_hall"
+    },
+    "Neo Tournament Desk": {
+      "sprite": "RisingStar_F",
+      "message_colour": "yellow",
+      "friendly_name": "Tournament Reception",
+      "npc_type": "neo_desk"
+    },
+    "Neo Announcer": {
+      "sprite": "Gentleman9",
+      "message_colour": "yellow",
+      "friendly_name": "Announcer"
+    },
+    "Neo Challenge Falkner Defeated": {
+      "sprite": "Gym_Leader_Falkner",
+      "friendly_name": "Falkner",
+      "message_colour": "light_blue"
+    },
+    "Neo Challenge Bugsy Defeated": {
+      "sprite": "Gym_Leader_Bugsy",
+      "friendly_name": "Bugsy",
+      "message_colour": "green"
+    },
+    "Neo Challenge Whitney Defeated": {
+      "sprite": "Gym_Leader_Whitney",
+      "friendly_name": "Whitney",
+      "message_colour": "light_pink"
+    },
+    "Neo Challenge Morty Defeated": {
+      "sprite": "Gym_Leader_Morty",
+      "friendly_name": "Morty",
+      "message_colour": "purple"
+    },
+    "Neo Challenge Chuck Defeated": {
+      "sprite": "Gym_Leader_Chuck",
+      "friendly_name": "Chuck",
+      "message_colour": "orange"
+    },
+    "Neo Challenge Jasmine Defeated": {
+      "sprite": "Gym_Leader_Jasmine",
+      "friendly_name": "Jasmine",
+      "message_colour": "white"
+    },
+    "Neo Challenge Pryce Defeated": {
+      "sprite": "Gym_Leader_Pryce",
+      "friendly_name": "Pryce",
+      "message_colour": "blue"
+    },
+    "Neo Challenge Clair Defeated": {
+      "sprite": "Gym_Leader_Clair",
+      "friendly_name": "Clair",
+      "message_colour": "dark_blue"
+    },
+    "Neo Challenge Clair Locked": {
+      "sprite": "Gym_Leader_Clair",
+      "friendly_name": "Clair",
+      "message_colour": "dark_blue"
+    },
+    "Island Card Keeper": {
+      "sprite": "ParasolLady",
+      "message_colour": "light_blue",
+      "friendly_name": "Kailani"
+    },
+    "Island Pack Seller": {
+      "sprite": "ParasolLady",
+      "message_colour": "light_blue",
+      "friendly_name": "Kailani",
+      "npc_type": "shop",
+      "shop_id": "island_mart"
+    },
+    "Gift Seller Nalu": {
+      "sprite": "Swimmer_M4",
+      "message_colour": "orange",
+      "friendly_name": "Nalu",
+      "npc_type": "sleeve_seller",
+      "shop_id": "island_gift_hut"
+    },
+    "Bait Seller Makoa": {
+      "sprite": "Fisher_M6",
+      "message_colour": "green",
+      "friendly_name": "Makoa",
+      "npc_type": "food_seller",
+      "shop_id": "island_bait_hut"
+    },
     "Pack Seller Silas": {
       "sprite": "Courier",
       "message_colour": "orange",
@@ -4156,6 +4291,102 @@
       "cash_reward": "250",
       "coin_reward": "Team Rocket Silver",
       "pack_reward": "gym2_d, gym2_d"
+    },
+    "Neo Challenge Falkner": {
+      "stars": 7,
+      "coin_reward": "Lugia Silver",
+      "pack_reward": "neo4_a",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
+      "deck": "Violet Skies",
+      "prize_cards": 6,
+      "sprite": "Gym_Leader_Falkner",
+      "cash_reward": "210",
+      "message_colour": "light_blue",
+      "friendly_name": "Falkner"
+    },
+    "Neo Challenge Bugsy": {
+      "stars": 7,
+      "coin_reward": "Celebi Green",
+      "pack_reward": "neo4_a",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
+      "deck": "Hive Mind",
+      "prize_cards": 6,
+      "sprite": "Gym_Leader_Bugsy",
+      "cash_reward": "210",
+      "message_colour": "green",
+      "friendly_name": "Bugsy"
+    },
+    "Neo Challenge Whitney": {
+      "stars": 7,
+      "coin_reward": "Blissey Pink",
+      "pack_reward": "neo4_a",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
+      "deck": "Milk Money",
+      "prize_cards": 6,
+      "sprite": "Gym_Leader_Whitney",
+      "cash_reward": "215",
+      "message_colour": "light_pink",
+      "friendly_name": "Whitney"
+    },
+    "Neo Challenge Morty": {
+      "stars": 7,
+      "coin_reward": "Umbreon Black",
+      "pack_reward": "neo4_a",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
+      "deck": "Curtain Call",
+      "prize_cards": 6,
+      "sprite": "Gym_Leader_Morty",
+      "cash_reward": "220",
+      "message_colour": "purple",
+      "friendly_name": "Morty"
+    },
+    "Neo Challenge Chuck": {
+      "stars": 7,
+      "coin_reward": "Lucario Gold",
+      "pack_reward": "neo4_a",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
+      "deck": "Waterfall Training",
+      "prize_cards": 6,
+      "sprite": "Gym_Leader_Chuck",
+      "cash_reward": "220",
+      "message_colour": "orange",
+      "friendly_name": "Chuck"
+    },
+    "Neo Challenge Jasmine": {
+      "stars": 7,
+      "coin_reward": "Steelix Silver",
+      "pack_reward": "neo4_a",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
+      "deck": "Iron Lighthouse",
+      "prize_cards": 6,
+      "sprite": "Gym_Leader_Jasmine",
+      "cash_reward": "225",
+      "message_colour": "white",
+      "friendly_name": "Jasmine"
+    },
+    "Neo Challenge Pryce": {
+      "stars": 7,
+      "coin_reward": "Suicune Silver",
+      "pack_reward": "neo4_a",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
+      "deck": "The Long Winter",
+      "prize_cards": 6,
+      "sprite": "Gym_Leader_Pryce",
+      "cash_reward": "225",
+      "message_colour": "blue",
+      "friendly_name": "Pryce"
+    },
+    "Neo Challenge Clair": {
+      "stars": 7,
+      "coin_reward": "Dragonite Gold 2",
+      "pack_reward": "neo4_a, neo4_b",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)",
+      "deck": "Dragon's Den",
+      "prize_cards": 6,
+      "sprite": "Gym_Leader_Clair",
+      "cash_reward": "260",
+      "message_colour": "dark_blue",
+      "friendly_name": "Clair"
     },
     "Ellie 12": {
       "friendly_name": "Ellie",

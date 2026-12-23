@@ -46,14 +46,9 @@ const HOUSE_SCENE := "res://Scenes/Map_Scenes/Player_House_Downstairs.tscn"
 # ------------------------------------------------------------
 const ANNOUNCER_NAME := "Announcer"
 const GIOVANNI_NAME := "Gym Challenge Giovanni"
-const AUDIENCE_PREFIX := "Spec_"
 const CENTRE := Vector2(361.0, 268.0)
 const AISLE_Y : float = 268.0
 const WAY_OUT := Vector2(361.0, 478.0)
-const HOP_HEIGHT : float = 5.0
-const HOP_TIME : float = 0.16
-const CONFETTI_BURSTS := 3
-const CONFETTI_GAP : float = 1.1
 const BEAT : float = 0.4
 
 const HALL_CALL := [
@@ -199,7 +194,7 @@ func run_hall() -> void:
 	await say(host, HALL_CALL[1])
 	await say(host, HALL_CALL[2])
 	close_box()
-	_celebrate()
+	celebrate()
 	SoundManagerScript.play_bgm(SoundManagerScript.BGM_VICTORY)
 	await wait(CONFETTI_GAP * CONFETTI_BURSTS)
 	await say(giovanni, GIOVANNI_LINE)
@@ -226,7 +221,7 @@ func run_hall() -> void:
 	await say_all(host, HALL_TRAVEL)
 	await say(host, HALL_LAST_CHEER)
 	close_box()
-	_celebrate()
+	celebrate()
 	await wait(CONFETTI_GAP * CONFETTI_BURSTS)
 	await say_all(host, HALL_OUT)
 	close_box()
@@ -248,32 +243,6 @@ func _night_falls() -> void:
 	if GameState.get_time() != "Bedtime":
 		GameState.progress["time"] = "Night"
 	GameState.progress["time_points"] = 0
-
-
-## Applause, confetti from both sides and the whole crowd on its feet. Runs on its own.
-func _celebrate() -> void:
-	for burst in CONFETTI_BURSTS:
-		if not is_inside_tree():
-			return
-		MapManager._juice_blue_celebrate()
-		_crowd_hops()
-		await get_tree().create_timer(CONFETTI_GAP).timeout
-
-
-func _crowd_hops() -> void:
-	for node in MapManager._opponents_container.get_children():
-		if not str(node.get("npc_name")).begins_with(AUDIENCE_PREFIX):
-			continue
-		var art := node.get("animated_sprite") as Node2D
-		if art == null:
-			continue
-		var rest: Vector2 = node.get_meta("hop_rest", art.position)
-		node.set_meta("hop_rest", rest)
-		var tween := node.create_tween()
-		tween.tween_interval(randf() * 0.5)
-		for hop in randi_range(1, 3):
-			tween.tween_property(art, "position:y", rest.y - HOP_HEIGHT, HOP_TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-			tween.tween_property(art, "position:y", rest.y, HOP_TIME).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 
 
 func _find_actor(who: String) -> Node2D:

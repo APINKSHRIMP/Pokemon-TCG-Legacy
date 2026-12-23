@@ -12,7 +12,16 @@ extends RefCounted
 # ============================================================
 
 const CONFIG_PATH := "res://NPC_and_Opponent_Data/League_Config.json"
-const ICON_PATH := "res://Image_Assets/Icons/Reward_Icons/league_points_icon.png"
+const BASE := "base"
+const NEO := "neo"
+## Set at Port Silver's Town Hall.
+const NEO_FLAG := "neo_league_registered"
+const ICONS := {
+	BASE: "res://Image_Assets/Icons/Reward_Icons/league_points_icon.png",
+	NEO: "res://Image_Assets/Icons/Reward_Icons/neo_points_icon.png",
+}
+const POINTS := {BASE: "League Points", NEO: "Neo Points"}
+const SHORT := {BASE: "LP", NEO: "NP"}
 
 const OpponentRatings := preload("res://Scripts/Global_Scripts/Opponent_Ratings.gd")
 
@@ -27,6 +36,22 @@ static func config() -> Dictionary:
 		else:
 			push_error("League: could not read " + CONFIG_PATH)
 	return _cfg
+
+
+static func current() -> String:
+	return BASE if Travel.in_harbour() else NEO
+
+
+static func icon_path() -> String:
+	return ICONS[current()]
+
+
+static func points_name() -> String:
+	return POINTS[current()]
+
+
+static func points_short() -> String:
+	return SHORT[current()]
 
 
 # ── Rank ──────────────────────────────────────────────────────────────────────────────────────

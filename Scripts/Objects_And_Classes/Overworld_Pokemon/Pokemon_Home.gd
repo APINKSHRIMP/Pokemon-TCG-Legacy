@@ -577,15 +577,17 @@ static func has_bed_in(species_key: String, home: Array, follower: String) -> bo
 
 ## Can `species_key` live at home in that what-if roster: it knows the way AND has a bed.
 static func can_live_at_home(species_key: String, home: Array, follower: String) -> bool:
-	return has_visited_home(species_key) and has_bed_in(species_key, home, follower)
+	return Travel.in_harbour() and has_visited_home(species_key) and has_bed_in(species_key, home, follower)
 
 
-## Why your follower can't go home right now ("" = it can): "lost" (never been to your
-## house) or "no_bed".
+## Why your follower can't go home right now ("" = it can): "far" (home is a train ride away), "lost"
+## (never been to your house) or "no_bed".
 static func cant_go_home_reason(new_follower: String = "") -> String:
 	var follower := GameState.get_follower()
 	if follower == "":
 		return ""
+	if not Travel.in_harbour():
+		return "far"
 	if not has_visited_home(follower):
 		return "lost"
 	var home := home_pokemon()
@@ -595,9 +597,11 @@ static func cant_go_home_reason(new_follower: String = "") -> String:
 	return "" if has_bed_in(follower, home, new_follower) else "no_bed"
 
 
+const FAR_LINE := "Home is a very long way from here. %s could never walk it."
 const LOST_LINE := "You can't send %s home -- it doesn't know where you live! Take it to your house first."
 const NO_BED_LINE := "%s has no bed in your room, so it won't stick around at home."
 ## When a new partner would replace a follower that can't go home (%s = its name).
+const FAR_PARTNER_LINE := "But %s can't get home from here, so it would wander back to the wild!"
 const LOST_PARTNER_LINE := "But %s doesn't know where you live, so it would wander back to the wild!"
 const NO_BED_PARTNER_LINE := "But there's no bed for %s at home, so it would go back to the wild!"
 
@@ -605,6 +609,7 @@ const NO_BED_PARTNER_LINE := "But there's no bed for %s at home, so it would go 
 ## The line for SEND HOME / STAY HOME that doesn't work ("" = it does).
 static func cant_go_home_line(reason: String, poke_name: String) -> String:
 	match reason:
+		"far": return FAR_LINE % poke_name
 		"lost": return LOST_LINE % poke_name
 		"no_bed": return NO_BED_LINE % poke_name
 	return ""
@@ -616,6 +621,7 @@ static func cant_go_home_line(reason: String, poke_name: String) -> String:
 static func new_partner_warning(new_follower: String = "") -> String:
 	var follower := GameState.get_follower()
 	match cant_go_home_reason(new_follower):
+		"far": return FAR_PARTNER_LINE % name_of(follower)
 		"lost": return LOST_PARTNER_LINE % name_of(follower)
 		"no_bed": return NO_BED_PARTNER_LINE % name_of(follower)
 	return ""
