@@ -1958,7 +1958,7 @@ func _match_time_points(won: bool, new_opponent: bool, forfeited: bool, series_r
 		return TIME_POINTS_FIRST_WIN if first_win else 0
 	if forfeited:
 		return _series_games_points(series_results, new_opponent) + TIME_POINTS_FORFEIT
-	var result_points: int = TIME_POINTS_LOSS
+	var result_points: int = TIME_POINTS_FIRST_WIN if is_hard_mode() else TIME_POINTS_LOSS
 	if first_win:
 		result_points = TIME_POINTS_FIRST_WIN
 	elif won:
@@ -2039,7 +2039,7 @@ func record_medal_match(won: bool, info: Dictionary) -> void:
 
 ## Flawless Victories medal: both players must start with at least this many Prize cards.
 const FLAWLESS_MIN_PRIZES := 4
-const BONUS_BEST_KEY := "bonus_best"     # progress: bonus id -> highest tier reached in any WON game
+const BONUS_COUNTS_KEY := "bonus_counts" # progress: "<bonus id>:<tier>" -> how many WON games reached that tier
 const MATCH_BEST_KEY := "match_best"     # progress: stat -> best single WON game (flips_heads, flips_tails)
 const MATCH_TOTALS_KEY := "match_totals" # progress: stat -> running total over WON games
 
@@ -2047,11 +2047,12 @@ const MATCH_TOTALS_KEY := "match_totals" # progress: stat -> running total over 
 func record_match_feats(stats: Dictionary) -> void:
 	if stats.is_empty():
 		return
-	var best: Dictionary = progress.get(BONUS_BEST_KEY, {})
+	var counts: Dictionary = progress.get(BONUS_COUNTS_KEY, {})
 	for b in League.game_bonuses(stats):
-		var id := String(b["id"])
-		best[id] = maxi(int(best.get(id, 0)), int(b["tier"]))
-	progress[BONUS_BEST_KEY] = best
+		for tier in range(1, int(b["tier"]) + 1):
+			var key := "%s:%d" % [String(b["id"]), tier]
+			counts[key] = int(counts.get(key, 0)) + 1
+	progress[BONUS_COUNTS_KEY] = counts
 	var heads := int(stats.get("flips_heads", 0))
 	var tails := int(stats.get("flips_total", 0)) - heads
 	var mb: Dictionary = progress.get(MATCH_BEST_KEY, {})
@@ -2126,7 +2127,7 @@ func league_set_rank_claimed(rank: int, league_id: String = LEAGUE_ID) -> void:
 	_league_wallet(league_id)["rank_claimed"] = rank
 	save_progress()
 
-## Raw MatchStats of every game WON in the current match / best-of series; the outro turns them into bonus rows
+## Raw MatchStats of every game finished (not forfeited) in the current match / best-of series; the outro turns them into bonus rows
 ## (League.compute_final) and clears them.
 var league_game_stats: Array = []
 
@@ -2289,6 +2290,7 @@ func record_opponent_result(opponent_name: String, won: bool) -> void:
 	var entry: Dictionary = records.get(opponent_name, {"w": 0, "l": 0})
 	entry["w" if won else "l"] = int(entry.get("w" if won else "l", 0)) + 1
 	records[opponent_name] = entry
+	Tournament.note_result(opponent_name, won)
 	save_progress()
 
 # ============================================================
@@ -2325,20 +2327,6 @@ const MEDAL_OF_ELDERS_ITEM := "Medal_of_Elders"
 const MEDAL_OF_ELDERS_LABEL := "Medal of Elders"
 ## Set with the medal; Town_Hall.gd shows the "You received" notice and clears it.
 const MEDAL_OF_ELDERS_UNSEEN := "medal_of_elders_unseen"
-
-## In the order the Gym Challenge fights them.
-const GYM_LEADERS := [
-	"Gym Challenge Brock", "Gym Challenge Misty", "Gym Challenge Lt. Surge", "Gym Challenge Erika",
-	"Gym Challenge Koga", "Gym Challenge Sabrina", "Gym Challenge Blaine", "Gym Challenge Giovanni",
-]
-
-func gym_leaders_beaten() -> int:
-	var n := 0
-	for leader in GYM_LEADERS:
-		if has_beaten_opponent(leader):
-			n += 1
-	return n
-
 
 func card_elders_beaten() -> int:
 	var n := 0

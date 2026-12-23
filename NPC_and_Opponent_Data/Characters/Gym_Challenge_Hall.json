@@ -22,325 +22,137 @@
   },
   "npcs": {
     "Gym Challenge Blaine Defeated": {
-      "at": [400, 205],
+      "at": [
+        400,
+        205
+      ],
       "move": "idle_down",
-      "requires": "beaten: Gym Challenge Blaine",
       "says": {
-        "meet": "What a blazing match! You've got real fire in you. Only Giovanni remains now - the leader of them all. Give it everything you've got! Good luck!",
-        "repeat": "Giovanni is the final wall. Burn bright, challenger!"
+        "meet": "What a blazing match! Quiz time: who's got the best shot at winning this thing? That's right, you!",
+        "repeat": "Correct answer! Now go and prove it!"
       },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ]
-    },
-    "Gym Challenge Blaine Locked": {
-      "at": [400, 205],
-      "move": "idle_down",
-      "requires": "not beaten: Gym Challenge Sabrina",
-      "says": {
-        "meet": "Cool your jets! Defeat Sabrina first, then we'll see if you can handle my flames!",
-        "repeat": "No Sabrina, no fire. Come back when you've put out her mind games!"
-      },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ]
+      "days": "13",
+      "times": "M,A,E,N"
     },
     "Gym Challenge Brock Defeated": {
-      "at": [240, 316],
+      "at": [
+        240,
+        316
+      ],
       "move": "idle_down",
-      "requires": "beaten: Gym Challenge Brock",
       "says": {
-        "meet": "Hah, that was a rock hard battle! You've got real grit, kid. The next leader is waiting for you - go and show Misty what you're made of!",
-        "repeat": "Keep that defence as solid as a rock for the leaders ahead of you."
+        "meet": "Hah, that was a rock hard battle! You've got real grit, kid. Go and show the others what you're made of!",
+        "repeat": "Keep that defence solid. You'll need it."
       },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ]
+      "days": "13",
+      "times": "M,A,E,N"
     },
     "Gym Challenge Erika Defeated": {
-      "at": [480, 316],
+      "at": [
+        480,
+        316
+      ],
       "move": "idle_down",
-      "requires": "beaten: Gym Challenge Erika",
       "says": {
-        "meet": "What a wonderful battle. We should share tea sometime. Koga awaits you next - do be careful of his poisons. May the rest of your challenge bloom beautifully.",
-        "repeat": "Take a moment to breathe before facing Koga. Good luck."
+        "meet": "What a wonderful battle that was. We really should share a pot of tea when this is all over.",
+        "repeat": "Do take a moment to breathe before your next match."
       },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ]
-    },
-    "Gym Challenge Erika Locked": {
-      "at": [480, 316],
-      "move": "idle_down",
-      "requires": "not beaten: Gym Challenge Lt. Surge",
-      "says": {
-        "meet": "Oh... I'm afraid you must defeat Lt. Surge before challenging me. Patience, like a flower, takes time to bloom.",
-        "repeat": "Please best Lt. Surge first, then return to me when you are ready."
-      },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ]
+      "days": "13",
+      "times": "M,A,E,N"
     },
     "Gym Challenge Giovanni Defeated": {
-      "at": [480, 205],
+      "at": [
+        480,
+        205
+      ],
       "move": "idle_down",
-      "requires": "beaten: Gym Challenge Giovanni",
       "says": {
-        "meet": "You have conquered the entire Gym Challenge. I underestimated you... Savour this victory, champion. You have earned my respect, and that is no small thing.",
-        "repeat": "The challenge is complete. You stand above us all now."
+        "meet": "You have won. I underestimated you, and I do not make that mistake twice.",
+        "repeat": "Savour it."
       },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ]
+      "days": "13",
+      "times": "M,A,E,N"
     },
     "Gym Challenge Giovanni Locked": {
-      "at": [480, 205],
+      "at": [
+        480,
+        205
+      ],
       "move": "idle_down",
-      "requires": "not beaten: Gym Challenge Blaine",
       "says": {
-        "meet": "You are not yet worthy to face me. Defeat Blaine, then perhaps I shall grace you with a match.",
-        "repeat": "Best Blaine first. Only then will I rise from this seat to meet you."
+        "meet": "You are not worthy of my time yet. Defeat the other seven, then perhaps I will grace you with a match.",
+        "repeat": "Seven leaders. Then me."
       },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ]
+      "days": "13",
+      "times": "M,A,E,N"
     },
     "Gym Challenge Koga Defeated": {
-      "at": [240, 205],
+      "at": [
+        240,
+        205
+      ],
       "move": "idle_down",
-      "requires": "beaten: Gym Challenge Koga",
       "says": {
-        "meet": "Fwahaha... you have bested my arts. Sabrina senses your approach already... her mind games are not to be taken lightly. Good fortune, challenger.",
-        "repeat": "Tread carefully from here - Sabrina sees all that is to come."
+        "meet": "You saw through every one of my tricks. There is one more, but you will not see it. Ever.",
+        "repeat": "You did not see it, did you? Fwahaha!"
       },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ]
-    },
-    "Gym Challenge Koga Locked": {
-      "at": [240, 205],
-      "move": "idle_down",
-      "requires": "not beaten: Gym Challenge Erika",
-      "says": {
-        "meet": "A true ninja knows their order, challenger. Defeat Erika first, then seek me out from the shadows.",
-        "repeat": "Erika stands between us. Best her, then return to face my poisons."
-      },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ]
+      "days": "13",
+      "times": "M,A,E,N"
     },
     "Gym Challenge Lt. Surge Defeated": {
-      "at": [400, 316],
+      "at": [
+        400,
+        316
+      ],
       "move": "idle_down",
-      "requires": "beaten: Gym Challenge Lt. Surge",
       "says": {
-        "meet": "Not bad, soldier! You've got the voltage after all. Erika's next - watch she doesn't put you to sleep! Good luck out there.",
-        "repeat": "Onward and upward, recruit! Don't short out now."
+        "meet": "You've got guts, kid. I'd serve with you any day. Now get out there and finish the job!",
+        "repeat": "Dismissed, soldier! That means go and win!"
       },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ]
-    },
-    "Gym Challenge Lt. Surge Locked": {
-      "at": [400, 316],
-      "move": "idle_down",
-      "requires": "not beaten: Gym Challenge Misty",
-      "says": {
-        "meet": "Whoa there, recruit! Defeat Misty before you come buzzing around me. No shortcuts in my unit!",
-        "repeat": "No Misty, no match. Go on, move it move it!"
-      },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ]
+      "days": "13",
+      "times": "M,A,E,N"
     },
     "Gym Challenge Misty Defeated": {
-      "at": [320, 316],
+      "at": [
+        320,
+        316
+      ],
       "move": "idle_down",
-      "requires": "beaten: Gym Challenge Misty",
       "says": {
-        "meet": "That was a really enjoyable match, we should play again sometime! Good luck with the rest of the challenge - Lt. Surge is up next, don't let him shock you!",
-        "repeat": "Stay afloat out there! The leaders only get tougher from here."
+        "meet": "Okay, okay, you beat me! Don't you dare lose to anyone else now, or I'll look silly!",
+        "repeat": "Go on, make a splash!"
       },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ]
-    },
-    "Gym Challenge Misty Locked": {
-      "at": [320, 316],
-      "move": "idle_down",
-      "requires": "not beaten: Gym Challenge Brock",
-      "says": {
-        "meet": "You can't challenge me without defeating Brock first! Beat him, then come back and we can play.",
-        "repeat": "Go and beat Brock over there, then it'll be my turn to make a splash with you!"
-      },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ]
+      "days": "13",
+      "times": "M,A,E,N"
     },
     "Gym Challenge Sabrina Defeated": {
-      "at": [320, 205],
+      "at": [
+        320,
+        205
+      ],
       "move": "idle_down",
-      "requires": "beaten: Gym Challenge Sabrina",
       "says": {
-        "meet": "Our minds have touched, and yours prevailed. Blaine burns bright ahead - do not let his flames consume you. Good luck.",
-        "repeat": "Blaine's fire awaits you. I have already seen it."
+        "meet": "I have stopped looking ahead at your matches. It is more fun not to know.",
+        "repeat": "...No. I will not tell you."
       },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ]
-    },
-    "Gym Challenge Sabrina Locked": {
-      "at": [320, 205],
-      "move": "idle_down",
-      "requires": "not beaten: Gym Challenge Koga",
-      "says": {
-        "meet": "I see you have not yet defeated Koga. Return when his poison no longer clouds your path.",
-        "repeat": "Koga first. The future cannot be rushed, challenger."
-      },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ]
+      "days": "13",
+      "times": "M,A,E,N"
     }
   },
   "opponents": {
     "Gym Challenge Blaine": {
-      "at": [400, 205],
+      "at": [
+        400,
+        205
+      ],
       "move": "idle_down",
-      "requires": {
-        "conditions": [
-          {
-            "target": "Gym Challenge Sabrina",
-            "type": "opponent_defeated"
-          },
-          {
-            "target": "Gym Challenge Blaine",
-            "type": "opponent_not_defeated"
-          }
-        ],
-        "type": "all"
-      },
       "says": {
-        "meet": "Hah! I'm Blaine of Cinnabar Gym! So you scattered Sabrina's mind games? Then let's heat things up! My Fire deck burns hotter than the Cinnabar volcano. Can you take the heat? And no banned trainer cards!",
+        "meet": "Hah! I'm Blaine of Cinnabar Gym, and my deck burns hotter than a volcano! Here's a quiz for you: can you take the heat?",
         "repeat": "Ready to get burned again?",
-        "first_win": "Awesome! I've burned out... You've earned this coin. Giovanni is all that stands in your way now.",
+        "first_win": "Awesome! I've burned out completely! You've earned this coin, firebrand!",
         "rematch_win": "You're a real firebrand!",
         "loss": "Hah! You got burned to a crisp! Not even ashes remain!"
       },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ],
       "match_format": "best_of_3",
       "music": "Gym Hero Battle (PTCG Club Master)",
       "restrictions": {
@@ -365,29 +177,30 @@
           "Chaos Gym"
         ]
       },
-      "sleeve": "Arcanine"
+      "sleeve": "Arcanine",
+      "days": "13",
+      "times": "M,A,E,N",
+      "match_effects": [
+        {
+          "type": "attack_energy_to_hand",
+          "applies_to": "opponent",
+          "pokemon_name": "Blaine's"
+        }
+      ]
     },
     "Gym Challenge Brock": {
-      "at": [240, 316],
+      "at": [
+        240,
+        316
+      ],
       "move": "idle_down",
-      "requires": "not beaten: Gym Challenge Brock",
       "says": {
-        "meet": "I'm Brock, leader of Pewter Gym, and the Gym Challenge starts here with me. I lead with a rock hard defence. Are you ready to face my rock hard defence deck? Remember, the banned trainer cards aren't allowed in here.",
+        "meet": "I'm Brock, leader of Pewter Gym. My defence is as hard as rock, and nobody chips away at it for long. Ready to try?",
         "repeat": "Show me that rock hard resolve again!",
-        "first_win": "Heh, you cracked right through my defence! You've earned the right to move on. Take this coin.",
+        "first_win": "Heh, you cracked right through my defence! I haven't seen that in a while. Take this coin, you've earned it.",
         "rematch_win": "Still as solid as ever, but you're the stronger one.",
         "loss": "The best offense is a good defense! That's my way of doing things. Come back when your rocks are harder!"
       },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ],
       "match_format": "best_of_3",
       "music": "Gym Hero Battle (PTCG Club Master)",
       "restrictions": {
@@ -412,41 +225,31 @@
           "Chaos Gym"
         ]
       },
-      "sleeve": "Energy_Fighting"
+      "sleeve": "Energy_Fighting",
+      "days": "13",
+      "times": "M,A,E,N",
+      "match_effects": [
+        {
+          "type": "damage_reduction",
+          "amount": 10,
+          "applies_to": "opponent",
+          "pokemon_name": "Brock's"
+        }
+      ]
     },
     "Gym Challenge Erika": {
-      "at": [480, 316],
+      "at": [
+        480,
+        316
+      ],
       "move": "idle_down",
-      "requires": {
-        "conditions": [
-          {
-            "target": "Gym Challenge Lt. Surge",
-            "type": "opponent_defeated"
-          },
-          {
-            "target": "Gym Challenge Erika",
-            "type": "opponent_not_defeated"
-          }
-        ],
-        "type": "all"
-      },
       "says": {
-        "meet": "Oh... hello. I am Erika of Celadon Gym. You made it past Lt. Surge? How lovely. My Grass Pokemon are delicate, but their bloom can be overwhelming. Shall we begin? Do mind the banned trainer cards.",
+        "meet": "Oh... hello. I am Erika of Celadon Gym. Forgive me, I nearly dozed off. My flowers are delicate, but do mind the thorns. Shall we begin?",
         "repeat": "Another match? How refreshing.",
-        "first_win": "That was a delightful match. I felt inspired. Please, take this coin.",
+        "first_win": "That was a delightful match. I feel quite awake now! Please, take this coin.",
         "rematch_win": "You play with such grace.",
         "loss": "Oh... is that all? My garden remains in full bloom."
       },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ],
       "match_format": "best_of_3",
       "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
       "restrictions": {
@@ -471,41 +274,33 @@
           "Chaos Gym"
         ]
       },
-      "sleeve": "Floral_Flurry"
+      "sleeve": "Floral_Flurry",
+      "days": "13",
+      "times": "M,A,E,N",
+      "match_effects": [
+        {
+          "type": "end_of_turn_heal",
+          "amount": 10,
+          "active_only": true,
+          "own_turn_only": true,
+          "applies_to": "opponent",
+          "pokemon_name": "Erika's"
+        }
+      ]
     },
     "Gym Challenge Giovanni": {
-      "at": [480, 205],
+      "at": [
+        480,
+        205
+      ],
       "move": "idle_down",
-      "requires": {
-        "conditions": [
-          {
-            "target": "Gym Challenge Blaine",
-            "type": "opponent_defeated"
-          },
-          {
-            "target": "Gym Challenge Giovanni",
-            "type": "opponent_not_defeated"
-          }
-        ],
-        "type": "all"
-      },
       "says": {
-        "meet": "So. You've defeated every leader to reach me. I am Giovanni of Viridian Gym, the final and greatest of the Gym Leaders. I will show you the true meaning of power. This is where your challenge ends! And yes, the banned trainer cards stay out of this.",
+        "meet": "So. Every other leader has fallen, and here you are. I am Giovanni of Viridian Gym. Enjoy the walk to this table. It is the last thing today that will go your way.",
         "repeat": "You wish to challenge me once more?",
-        "first_win": "...Impossible. You have bested every leader, even me. You are a true champion of the Gym Challenge. Take this coin - you have earned it, and more.",
+        "first_win": "...Impossible. You have bested every one of us. Take this coin. You have earned it, and a good deal more.",
         "rematch_win": "You continue to surpass my expectations.",
         "loss": "Ha! This is the extent of your power? You are not yet ready to defeat me."
       },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ],
       "match_format": "best_of_3",
       "music": "Giovanni Battle (PTCG2 The Final Duel GRs King Biruri)",
       "restrictions": {
@@ -530,41 +325,42 @@
           "Chaos Gym"
         ]
       },
-      "sleeve": "Rocket_Giovanni"
+      "sleeve": "Rocket_Giovanni",
+      "days": "13",
+      "times": "M,A,E,N",
+      "match_effects": [
+        {
+          "type": "no_status_effects",
+          "applies_to": "opponent",
+          "pokemon_name": "Giovanni's"
+        },
+        {
+          "type": "attack_damage_bonus",
+          "amount": 10,
+          "applies_to": "opponent",
+          "pokemon_name": "Giovanni's"
+        },
+        {
+          "type": "damage_reduction",
+          "amount": 10,
+          "applies_to": "opponent",
+          "pokemon_name": "Giovanni's"
+        }
+      ]
     },
     "Gym Challenge Koga": {
-      "at": [240, 205],
+      "at": [
+        240,
+        205
+      ],
       "move": "idle_down",
-      "requires": {
-        "conditions": [
-          {
-            "target": "Gym Challenge Erika",
-            "type": "opponent_defeated"
-          },
-          {
-            "target": "Gym Challenge Koga",
-            "type": "opponent_not_defeated"
-          }
-        ],
-        "type": "all"
-      },
       "says": {
-        "meet": "Fwahahaha! I am Koga of Fuchsia Gym, master of poison and the ninja arts. Erika's petals have wilted before you? Impressive. But my toxins seep where you cannot see. Prepare yourself! No banned trainer cards permitted.",
+        "meet": "Fwahahaha! I am Koga of Fuchsia Gym, master of poison and the ninja arts. You will not notice my toxins until it is far too late. Prepare yourself!",
         "repeat": "Do you dare face my poisons again?",
         "first_win": "Heh... you saw through my smoke. A worthy challenger. This coin is yours.",
         "rematch_win": "Your eyes grow sharper each time we meet.",
         "loss": "Fwahaha! My poison courses through your veins. You were no match!"
       },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ],
       "match_format": "best_of_3",
       "music": "Gym Hero Battle (PTCG Club Master)",
       "restrictions": {
@@ -589,41 +385,30 @@
           "Chaos Gym"
         ]
       },
-      "sleeve": "Weezing"
+      "sleeve": "Weezing",
+      "days": "13",
+      "times": "M,A,E,N",
+      "match_effects": [
+        {
+          "type": "free_retreat",
+          "applies_to": "opponent",
+          "pokemon_name": "Koga's"
+        }
+      ]
     },
     "Gym Challenge Lt. Surge": {
-      "at": [400, 316],
+      "at": [
+        400,
+        316
+      ],
       "move": "idle_down",
-      "requires": {
-        "conditions": [
-          {
-            "target": "Gym Challenge Misty",
-            "type": "opponent_defeated"
-          },
-          {
-            "target": "Gym Challenge Lt. Surge",
-            "type": "opponent_not_defeated"
-          }
-        ],
-        "type": "all"
-      },
       "says": {
-        "meet": "I'm Lt. Surge! You beat the little lady, huh? Don't get cocky, kid. My Electric deck'll fry you where you stand! And don't even think about those banned trainer cards.",
+        "meet": "Lt. Surge, soldier! My Electric Pokemon saved my life, and now they're going to fry you where you stand! You in?",
         "repeat": "Back for another jolt, soldier?",
         "first_win": "Ha! You shorted out my whole army. Take the coin and move out!",
         "rematch_win": "You've got more voltage than I figured, kid.",
         "loss": "Hahaha! You got SHOCKED, kid!"
       },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ],
       "match_format": "best_of_3",
       "music": "Gym Hero Battle (PTCG Club Master)",
       "restrictions": {
@@ -648,41 +433,30 @@
           "Chaos Gym"
         ]
       },
-      "sleeve": "Lightning_ETB"
+      "sleeve": "Lightning_ETB",
+      "days": "13",
+      "times": "M,A,E,N",
+      "match_effects": [
+        {
+          "type": "no_self_damage",
+          "applies_to": "opponent",
+          "pokemon_name": "Lt. Surge's"
+        }
+      ]
     },
     "Gym Challenge Misty": {
-      "at": [320, 316],
+      "at": [
+        320,
+        316
+      ],
       "move": "idle_down",
-      "requires": {
-        "conditions": [
-          {
-            "target": "Gym Challenge Brock",
-            "type": "opponent_defeated"
-          },
-          {
-            "target": "Gym Challenge Misty",
-            "type": "opponent_not_defeated"
-          }
-        ],
-        "type": "all"
-      },
       "says": {
-        "meet": "I'm Misty of Cerulean Gym! So you got past Brock? Good. My Water deck flows like a tidal wave - let's see if you can stay afloat! No banned trainer cards, remember the rules.",
+        "meet": "I'm Misty of Cerulean Gym! My Water deck hits like a tidal wave, so take a deep breath and let's see if you can stay afloat!",
         "repeat": "Ready to dive in again?",
-        "first_win": "You really are strong and skilled! Take my coin and go show Lt. Surge what you've got.",
+        "first_win": "You really are strong! Fine, take my coin. You've definitely earned it.",
         "rematch_win": "Glad to see you're really making a splash!",
         "loss": "Yaaaay! My Water Pokemon washed you right out!"
       },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ],
       "match_format": "best_of_3",
       "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
       "restrictions": {
@@ -707,41 +481,30 @@
           "Chaos Gym"
         ]
       },
-      "sleeve": "Starter_Blastoise"
+      "sleeve": "Starter_Blastoise",
+      "days": "13",
+      "times": "M,A,E,N",
+      "match_effects": [
+        {
+          "type": "no_status_effects",
+          "applies_to": "opponent",
+          "pokemon_name": "Misty's"
+        }
+      ]
     },
     "Gym Challenge Sabrina": {
-      "at": [320, 205],
+      "at": [
+        320,
+        205
+      ],
       "move": "idle_down",
-      "requires": {
-        "conditions": [
-          {
-            "target": "Gym Challenge Koga",
-            "type": "opponent_defeated"
-          },
-          {
-            "target": "Gym Challenge Sabrina",
-            "type": "opponent_not_defeated"
-          }
-        ],
-        "type": "all"
-      },
       "says": {
-        "meet": "I am Sabrina of Saffron Gym. I foresaw your arrival the moment Koga fell. My Psychic power bends the battle to my will. Let us see if your mind can withstand mine. The banned trainer cards have no place here.",
+        "meet": "I am Sabrina of Saffron Gym. I saw this match three days ago. You were sitting exactly like that. Let us see if you can change how it ends.",
         "repeat": "I already know how this ends... but play on.",
-        "first_win": "...You shattered my vision. Astonishing. Take this coin; it was always meant for you.",
+        "first_win": "...You shattered my vision. Astonishing. Take this coin, it was always meant for you.",
         "rematch_win": "Your future grows brighter.",
         "loss": "Just as I foresaw. Your mind was no match for mine."
       },
-      "when": [
-        {
-          "days": "13",
-          "times": "M,A,E"
-        },
-        {
-          "days": "13",
-          "times": "N"
-        }
-      ],
       "match_format": "best_of_3",
       "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
       "restrictions": {
@@ -766,7 +529,17 @@
           "Chaos Gym"
         ]
       },
-      "sleeve": "Mewtwo_ETB"
+      "sleeve": "Mewtwo_ETB",
+      "days": "13",
+      "times": "M,A,E,N",
+      "match_effects": [
+        {
+          "type": "heads_chance",
+          "percent": 75,
+          "applies_to": "opponent",
+          "pokemon_name": "Sabrina's"
+        }
+      ]
     }
   }
 }

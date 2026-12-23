@@ -1225,7 +1225,7 @@
     },
     "League Points Shopkeeper": {
       "says": {
-        "meet": "Good [TIME], and welcome to the League Points shop! Every official match you win earns you League Points, and this is the place to spend them. Would you like to see what I have?",
+        "meet": "Good [TIME], and welcome to the League Points shop! Every official match earns you League Points, win or lose, but winning earns far more, and this is the place to spend them. Would you like to see what I have?",
         "repeat": "Good [TIME]! Have you come to spend some League Points?"
       },
       "move": "idle_down",

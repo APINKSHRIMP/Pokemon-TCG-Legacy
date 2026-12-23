@@ -43,10 +43,10 @@ const EFFECTS := {
 	"zero_attack_damage": ["Attacks do no damage", []],
 	"raw_damage_only": ["Attacks lose their effects", []],
 	"ignore_weakness": ["No Weakness", []],
-	"ignore_resistance": ["No Resistance", []],
+	"ignore_resistance": ["No Resistance", [["pokemon_name", "text", "", "only this Pokemon"]]],
 	"ignore_weakness_and_resistance": ["No Weakness or Resistance", []],
 	"no_retreat": ["No retreating", []],
-	"free_retreat": ["Free retreat", []],
+	"free_retreat": ["Free retreat", [["pokemon_name", "text", "", "only this Pokemon"]]],
 	"retreat_cost_modifier": ["Retreat cost +/-", [["amount", "int", 1, -4, 4, 1]]],
 	"draw_count": ["Draw more each turn", [["count", "int", 2, 1, 7, 1]]],
 	"opening_hand_size": ["Opening hand size", [["count", "int", 5, 1, 15, 1]]],
@@ -56,12 +56,18 @@ const EFFECTS := {
 	"trainer_discard_cost": ["Trainers cost a discard", [["count", "int", 1, 1, 3, 1]]],
 	"no_healing": ["No healing", []],
 	"healing_multiplier": ["Healing multiplied", [["multiplier", "float", 2.0, 0.5, 5.0, 0.5]]],
-	"end_of_turn_heal": ["Heal at end of each turn", [["amount", "int", 10, 10, 100, 10]]],
+	"end_of_turn_heal": ["Heal at end of each turn", [["amount", "int", 10, 10, 100, 10], ["active_only", "flag", false, "Active only"], ["own_turn_only", "flag", false, "own turn only"], ["pokemon_name", "text", "", "only this Pokemon"]]],
 	"energy_attach_full_heal": ["Attaching Energy fully heals", []],
 	"energy_attach_halve_hp": ["Attaching Energy halves HP", []],
 	"evolve_full_heal": ["Evolving fully heals", []],
 	"max_hp_modifier": ["Max HP +/-", [["amount", "int", 20, -100, 200, 10]]],
-	"no_status_effects": ["No Special Conditions", []],
+	"no_status_effects": ["No Special Conditions", [["pokemon_name", "text", "", "only this Pokemon"]]],
+	"attack_damage_bonus": ["Attacks do more damage", [["amount", "int", 10, 10, 200, 10], ["pokemon_name", "text", "", "only this Pokemon"]]],
+	"damage_reduction": ["Takes less damage", [["amount", "int", 10, 10, 200, 10], ["pokemon_name", "text", "", "only this Pokemon"]]],
+	"no_weakness": ["Has no Weakness", [["pokemon_name", "text", "", "only this Pokemon"]]],
+	"no_self_damage": ["Attacks never hurt the attacker", [["pokemon_name", "text", "", "only this Pokemon"]]],
+	"heads_chance": ["Better coin flips", [["percent", "int", 75, 0, 100, 5], ["pokemon_name", "text", "", "only this Pokemon"]]],
+	"attack_energy_to_hand": ["Discarded attack Energy returns to hand", [["pokemon_name", "text", "", "only this Pokemon"]]],
 	"poison_damage_multiplier": ["Poison damage multiplied", [["multiplier", "float", 2.0, 0.5, 5.0, 0.5]]],
 	"double_prizes": ["Double Prizes per Knock Out", []],
 	"powers_blocked": ["No Pokemon Powers (both sides)", []],
@@ -233,6 +239,21 @@ func _add_effect_row(effect: Dictionary) -> void:
 						opt.select(i)
 				opt.item_selected.connect(func(_i: int): _emit())
 				ctl = opt
+			"text":
+				var edit := LineEdit.new()
+				edit.text = String(effect.get(key, spec[2]))
+				edit.placeholder_text = String(spec[3])
+				edit.custom_minimum_size = Vector2(170, 0)
+				edit.add_theme_font_size_override("font_size", FONT_SIZE)
+				edit.text_changed.connect(func(_t: String): _emit())
+				ctl = edit
+			"flag":
+				var tick := CheckBox.new()
+				tick.text = String(spec[3])
+				tick.button_pressed = bool(effect.get(key, spec[2]))
+				tick.add_theme_font_size_override("font_size", FONT_SIZE)
+				tick.toggled.connect(func(_on: bool): _emit())
+				ctl = tick
 			_:
 				var spin := SpinBox.new()
 				spin.min_value = float(spec[3])
@@ -403,6 +424,12 @@ func match_effects() -> Array:
 					var who := String((ctl as OptionButton).get_item_metadata((ctl as OptionButton).selected))
 					if who != "both":
 						e[key] = who   # "both" is the default, so it is not written
+				"text":
+					if (ctl as LineEdit).text.strip_edges() != "":
+						e[key] = (ctl as LineEdit).text.strip_edges()
+				"flag":
+					if (ctl as CheckBox).button_pressed:
+						e[key] = true
 				"float":
 					e[key] = (ctl as SpinBox).value
 				_:

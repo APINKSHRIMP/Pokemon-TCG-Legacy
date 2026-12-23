@@ -84,6 +84,10 @@ func _stacked() -> bool:
 	return mode == "newby" or mode == "rules"
 
 
+func stacks_opponent() -> bool:
+	return _stacked() or _olly_stack
+
+
 ## The match is over: a one-shot "next match" tutorial has been spent.
 func on_match_end() -> void:
 	GameState.mandatory_tutorial_running = false

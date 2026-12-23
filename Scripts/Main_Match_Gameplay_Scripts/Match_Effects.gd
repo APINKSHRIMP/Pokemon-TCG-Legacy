@@ -43,6 +43,17 @@ extends Node
 #   poison_damage_multiplier {multiplier:2}                     poison tick damage scaled
 #   bench_size_limit         {size:3}                           max bench size
 #   opening_hand_size        {count:5}                          opening hand is N cards
+#   attack_damage_bonus      {amount:10}                        every attack deals +X
+#   damage_reduction         {amount:10}                        every pokemon takes X less from attacks
+#   no_weakness              {}                                 these pokemon have no Weakness themselves
+#   no_self_damage           {}                                 attacks never hurt their own attacker
+#   heads_chance             {percent:75}                       own coin flips land on heads X% of the time
+#   attack_energy_to_hand    {}                                 Energy discarded by an attack's own cost or effect returns to hand
+#
+# "pokemon_name" is optional on attack_damage_bonus, damage_reduction, no_weakness, no_self_damage, heads_chance,
+# attack_energy_to_hand, no_status_effects, free_retreat, end_of_turn_heal, ignore_resistance:
+# the rule then covers just the pokemon whose name contains it ("Brock's", "Pikachu").
+# end_of_turn_heal also takes "active_only" and "own_turn_only" (true = heals after that side's own turn only).
 #
 # Interaction rules:
 #   - no_healing beats all healing (multiplier, end-of-turn, attach/evolve full heals).
@@ -64,6 +75,8 @@ const KNOWN_TYPES := [
 	"trainer_discard_cost", "end_of_turn_heal", "no_status_effects", "coin_flip_override",
 	"energy_attach_full_heal", "energy_attach_halve_hp", "evolve_full_heal", "extra_energy_per_turn",
 	"max_hp_modifier", "poison_damage_multiplier", "bench_size_limit", "opening_hand_size",
+	"attack_damage_bonus", "damage_reduction", "no_weakness", "no_self_damage", "heads_chance",
+	"attack_energy_to_hand",
 ]
 
 # ── Setup ─────────────────────────────────────────────────────────────────────────────────
@@ -116,6 +129,26 @@ func _matching(etype: String, is_opponent: bool) -> Array:
 func _active(etype: String, is_opponent: bool) -> bool:
 	return _matching(etype, is_opponent).size() > 0
 
+# Does this entry cover this pokemon? Entries with a "pokemon_name" only cover pokemon whose name contains it.
+func _covers(effect: Dictionary, card) -> bool:
+	var wanted := str(effect.get("pokemon_name", ""))
+	if wanted == "":
+		return true
+	return card != null and card.metadata != null and wanted in str(card.metadata.get("name", ""))
+
+func _active_for(etype: String, is_opponent: bool, card) -> bool:
+	for e in _matching(etype, is_opponent):
+		if _covers(e, card):
+			return true
+	return false
+
+func _sum_for(etype: String, is_opponent: bool, card, key: String = "amount") -> int:
+	var total := 0
+	for e in _matching(etype, is_opponent):
+		if _covers(e, card):
+			total += int(e.get(key, 0))
+	return total
+
 # Last matching entry's numeric param, or the fallback (for override-style effects).
 func _last_value(etype: String, is_opponent: bool, key: String, fallback: float) -> float:
 	var hits := _matching(etype, is_opponent)
@@ -133,7 +166,7 @@ func is_card_on_opponent_side(card) -> bool:
 func attack_damage_bonus(attacker, attacker_is_opponent: bool) -> int:
 	if attacker == null or attacker.metadata == null:
 		return 0
-	var bonus := 0
+	var bonus := _sum_for("attack_damage_bonus", attacker_is_opponent, attacker)
 	var attacker_types: Array = attacker.metadata.get("types", [])
 
 	for e in _matching("type_damage_bonus", attacker_is_opponent):
@@ -155,11 +188,11 @@ func attack_damage_bonus(attacker, attacker_is_opponent: bool) -> int:
 			bonus += int(e.get("stage1", 0))
 	return bonus
 
-# Flat reduction for damage dealt TO this defender (type_damage_reduction).
+# Flat reduction for damage dealt TO this defender (damage_reduction, type_damage_reduction).
 func damage_reduction_for(defender, defender_is_opponent: bool) -> int:
 	if defender == null or defender.metadata == null:
 		return 0
-	var reduction := 0
+	var reduction := _sum_for("damage_reduction", defender_is_opponent, defender)
 	var defender_types: Array = defender.metadata.get("types", [])
 	for e in _matching("type_damage_reduction", defender_is_opponent):
 		if str(e.get("pokemon_type", "")) in defender_types:
@@ -173,8 +206,8 @@ func ignore_weakness(attacker_is_opponent: bool) -> bool:
 	return _active("ignore_weakness", attacker_is_opponent) \
 		or _active("ignore_weakness_and_resistance", attacker_is_opponent)
 
-func ignore_resistance(attacker_is_opponent: bool) -> bool:
-	return _active("ignore_resistance", attacker_is_opponent) \
+func ignore_resistance(attacker_is_opponent: bool, attacker = null) -> bool:
+	return _active_for("ignore_resistance", attacker_is_opponent, attacker) \
 		or _active("ignore_weakness_and_resistance", attacker_is_opponent)
 
 # "Global" variants for damage calls that don't know the attacker (CPU planning):
@@ -184,6 +217,16 @@ func ignore_weakness_global() -> bool:
 
 func ignore_resistance_global() -> bool:
 	return ignore_resistance(true) and ignore_resistance(false)
+
+func has_no_weakness(defender, defender_is_opponent: bool) -> bool:
+	return _active_for("no_weakness", defender_is_opponent, defender)
+
+func self_damage_blocked(attacker, attacker_is_opponent: bool) -> bool:
+	return _active_for("no_self_damage", attacker_is_opponent, attacker)
+
+# True when Energy this attacker's own attack discards goes back to its owner's hand.
+func attack_energy_returns(attacker, attacker_is_opponent: bool) -> bool:
+	return _active_for("attack_energy_to_hand", attacker_is_opponent, attacker)
 
 func raw_damage_only(attacker_is_opponent: bool) -> bool:
 	return _active("raw_damage_only", attacker_is_opponent)
@@ -204,9 +247,13 @@ func modify_heal_amount(amount: int, target_is_opponent: bool) -> int:
 func healing_blocked(target_is_opponent: bool) -> bool:
 	return _active("no_healing", target_is_opponent)
 
-func end_of_turn_heal_amount(side_is_opponent: bool) -> int:
+func end_of_turn_heal_amount(card, side_is_opponent: bool, was_own_turn: bool) -> int:
 	var total := 0
 	for e in _matching("end_of_turn_heal", side_is_opponent):
+		if not _covers(e, card) or (bool(e.get("own_turn_only", false)) and not was_own_turn):
+			continue
+		if bool(e.get("active_only", false)) and card != main.player_active_pokemon and card != main.opponent_active_pokemon:
+			continue
 		total += int(e.get("amount", 0))
 	return total
 
@@ -224,8 +271,8 @@ func opening_hand_size(is_opponent: bool) -> int:
 func retreat_blocked(is_opponent: bool) -> bool:
 	return _active("no_retreat", is_opponent)
 
-func retreat_is_free(is_opponent: bool) -> bool:
-	return _active("free_retreat", is_opponent)
+func retreat_is_free(is_opponent: bool, card = null) -> bool:
+	return _active_for("free_retreat", is_opponent, card)
 
 func retreat_cost_modifier(is_opponent: bool) -> int:
 	var total := 0
@@ -246,14 +293,21 @@ func powers_blocked() -> bool:
 			return true
 	return false
 
-func status_blocked(target_is_opponent: bool) -> bool:
-	return _active("no_status_effects", target_is_opponent)
+func status_blocked(target_is_opponent: bool, target = null) -> bool:
+	return _active_for("no_status_effects", target_is_opponent, target)
 
 func poison_tick_damage(base: int, victim_is_opponent: bool) -> int:
 	var scaled := float(base)
 	for e in _matching("poison_damage_multiplier", victim_is_opponent):
 		scaled *= float(e.get("multiplier", 1))
 	return int(round(scaled))
+
+# One coin's roll. `attacker` = the pokemon whose attack is flipping, null for a trainer or power.
+func roll_heads(flipper_is_opponent: bool, attacker = null) -> bool:
+	for e in _matching("heads_chance", flipper_is_opponent):
+		if attacker == null or _covers(e, attacker):
+			return randf() * 100.0 < float(e.get("percent", 50))
+	return randi() % 2 == 0
 
 # "" = no override; otherwise "heads"/"tails".
 func coin_override(flipper_is_opponent: bool) -> String:
@@ -331,20 +385,39 @@ static func describe_entries(raw: Array) -> Array:
 		lines.append(line)
 	return lines
 
+# Who a rule covers: "ALL POKEMON", "BROCK'S POKEMON" or "PIKACHU".
+static func _subject(e: Dictionary, everyone: String = "ALL POKEMON") -> String:
+	var wanted := str(e.get("pokemon_name", "")).to_upper()
+	if wanted == "":
+		return everyone
+	return wanted + " POKEMON" if wanted.ends_with("'S") else wanted
+
 static func _describe_effect(e: Dictionary) -> String:
 	match e["type"]:
+		"attack_damage_bonus":
+			return "%s DEAL +%d ATTACK DAMAGE" % [_subject(e), int(e.get("amount", 0))]
+		"damage_reduction":
+			return "%s TAKE %d LESS DAMAGE" % [_subject(e), int(e.get("amount", 0))]
+		"no_weakness":
+			return "%s HAVE NO WEAKNESS" % _subject(e)
+		"no_self_damage":
+			return "%s NEVER HURT THEMSELVES" % _subject(e)
+		"heads_chance":
+			return "%s FLIP HEADS %d%% OF THE TIME" % [_subject(e), int(e.get("percent", 50))]
+		"attack_energy_to_hand":
+			return "ENERGY DISCARDED BY %s RETURNS TO THE HAND" % _subject(e)
 		"type_damage_bonus":
 			return "%s POKEMON DEAL +%d ATTACK DAMAGE" % [str(e.get("pokemon_type", "?")).to_upper(), int(e.get("amount", 0))]
 		"ignore_weakness":
 			return "ATTACKS IGNORE WEAKNESS"
 		"ignore_resistance":
-			return "ATTACKS IGNORE RESISTANCE"
+			return "ATTACKS IGNORE RESISTANCE" if not e.has("pokemon_name") else "%s IGNORE RESISTANCE" % _subject(e)
 		"ignore_weakness_and_resistance":
 			return "ATTACKS IGNORE WEAKNESS AND RESISTANCE"
 		"no_retreat":
 			return "POKEMON CANNOT RETREAT"
 		"free_retreat":
-			return "ALL RETREATS ARE FREE"
+			return "ALL RETREATS ARE FREE" if not e.has("pokemon_name") else "%s RETREAT FOR FREE" % _subject(e)
 		"retreat_cost_modifier":
 			var amt := int(e.get("amount", 0))
 			if amt >= 0:
@@ -387,8 +460,14 @@ static func _describe_effect(e: Dictionary) -> String:
 				return "DISCARD 1 CARD TO PLAY A TRAINER"
 			return "DISCARD %d CARDS TO PLAY A TRAINER" % cost
 		"end_of_turn_heal":
-			return "ALL POKEMON HEAL %d HP AT THE END OF EACH TURN" % int(e.get("amount", 0))
+			var healed := _subject(e)
+			if bool(e.get("active_only", false)):
+				healed = "ACTIVE " + ("POKEMON" if not e.has("pokemon_name") else healed)
+			return "%s HEAL %d HP AT THE END OF %s TURN" % [healed, int(e.get("amount", 0)),
+					"THEIR" if bool(e.get("own_turn_only", false)) else "EACH"]
 		"no_status_effects":
+			if e.has("pokemon_name"):
+				return "%s CANNOT GET SPECIAL CONDITIONS" % _subject(e)
 			return "SPECIAL CONDITIONS CANNOT BE APPLIED"
 		"coin_flip_override":
 			return "EVERY COIN FLIP LANDS ON %s" % str(e.get("result", "heads")).to_upper()

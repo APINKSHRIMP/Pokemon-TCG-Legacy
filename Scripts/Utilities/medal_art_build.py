@@ -1,6 +1,5 @@
-"""Medal art + definitions builder.
+"""Medal art builder.
 
-    python Scripts/Utilities/medal_art_build.py --init-json   # (re)write NPC_and_Opponent_Data/Medals.json
     python Scripts/Utilities/medal_art_build.py               # render Image_Assets/Medals/*.png from Medals.json
 
 Medals.json is the single list the game reads (Scripts/Global_Scripts/Medal_Data.gd). Add a medal = add one entry.
@@ -49,126 +48,6 @@ TIER_METALS = {
     5: ["slate", "bronze", "silver", "gold", "platinum"],
     6: ["slate", "bronze", "silver", "gold", "platinum", "platinum+"],   # + = studded rim
 }
-
-SETS = [
-    ("base1", "Base Set"), ("base2", "Jungle"), ("base3", "Fossil"), ("base5", "Team Rocket"), ("basep", "Wizards Promos"),
-    ("gym1", "Gym Heroes"), ("gym2", "Gym Challenge"),
-    ("neo1", "Neo Genesis"), ("neo2", "Neo Discovery"), ("neo3", "Neo Revelation"), ("neo4", "Neo Destiny"), ("np", "Neo Promos"),
-    ("ecard1", "Expedition"), ("ecard2", "Aquapolis"), ("ecard3", "Skyridge"), ("si1", "Southern Islands"),
-    ("ex1", "Ruby & Sapphire"), ("ex2", "Sandstorm"), ("ex3", "Dragon"), ("ex4", "Team Magma vs Team Aqua"), ("ex5", "Hidden Legends"),
-    ("ex6", "FireRed & LeafGreen"), ("ex7", "Team Rocket Returns"), ("ex8", "Deoxys"), ("ex9", "Emerald"), ("ex10", "Unseen Forces"),
-    ("ex11", "Delta Species"), ("ex12", "Legend Maker"), ("ex13", "Holon Phantoms"), ("ex14", "Crystal Guardians"),
-    ("ex15", "Dragon Frontiers"), ("ex16", "Power Keepers"),
-    ("pop1", "POP Series 1"), ("pop2", "POP Series 2"), ("pop3", "POP Series 3"), ("pop4", "POP Series 4"), ("pop5", "POP Series 5"),
-]
-TYPES = ["Grass", "Fire", "Water", "Lightning", "Psychic", "Fighting", "Darkness", "Metal", "Colorless"]
-LEADERS = [  # (name as it prefixes the Pokemon, display, badge) - in Kanto gym order, Rocket last
-    ("Brock", "Brock", "boulder"), ("Misty", "Misty", "cascade"), ("Lt. Surge", "Lt. Surge", "thunder"),
-    ("Erika", "Erika", "rainbow"), ("Koga", "Koga", "soul"), ("Sabrina", "Sabrina", "marsh"),
-    ("Blaine", "Blaine", "volcano"), ("Giovanni", "Giovanni", "earth"), ("Rocket", "Team Rocket", "letter_r"),
-]
-
-
-MIN_NAMES = 6   # a type / leader deck needs at least this many DIFFERENT named Pokemon
-
-
-def definitions():
-    d = []
-    for sid, name in SETS:
-        d.append({"id": "set_" + sid, "name": name, "group": "Sets", "kind": "set", "set_id": sid,
-                  "desc": "Collect every card in %s." % name, "emblem": "set:" + sid, "metal": "gold"})
-    # tiers: numbers, or "all" = every one that exists (MedalData resolves it live)
-    mil = [
-        ("cards", "Collector", "cards_owned", [100, 500, 1000, 2000, 5000], "Own %d cards.", "glyph:cards"),
-        ("cash", "Money Bags", "cash_earned", [1000, 5000, 9999, 99999], "Earn $%d in total.", "glyph:moneybag"),
-        ("packs", "Pack Ripper", "packs_opened", [10, 25, 50, 100, 200, 500], "Open %d packs.", "glyph:packs"),
-        ("wins", "Winner Winner Chicken Dinner", "matches_won", [10, 25, 50, 100, 200, 500], "Win %d matches.", "glyph:trophy"),
-        ("coins", "Coin Collector", "coins_owned", [10, 50, 100, 200, "all"], "Collect %d coins.", "glyph:coin"),
-        ("costumes", "Wardrobe", "costumes_owned", [5, 20, 50, 100, "all"], "Collect %d costumes.", "glyph:costume"),
-        ("sleeves", "Sleeve Collector", "sleeves_owned", [10, 25, 75, 150, "all"], "Collect %d sleeves.", "glyph:sleeve"),
-        ("fish_total", "Angler", "fish_caught", [10, 50, 100, 250, 500], "Catch %d fish.", "glyph:fish"),
-        ("fish_species", "Marine Biologist", "fish_species", [5, 10, 20, 50, "all"], "Catch %d different species of fish.", "glyph:fish_school"),
-    ]
-    for mid, name, stat, tiers, desc, emb in mil:
-        d.append({"id": mid, "name": name, "group": "Milestones", "kind": "stat", "stat": stat, "tiers": tiers,
-                  "desc": desc, "emblem": emb})
-    # MATCH FEATS (2026-11-22): earned in battle, like the League bonuses - every bonus has a medal. Match medals only
-    # count in games the player WINS (GameState.record_medal_match). "bonus:<id>:<tier>" = that League bonus reached
-    # that tier in one game (League_Config.json ids, tier 1-based); "best:" = best single game; "total:" = running total.
-    won = "\n• Only counts in matches you win"
-    feats_tiered = [
-        ("prizes", "Prize Hunter", "prizes_taken", [50, 200, 500, 1000], "Take %d Prize cards.", "glyph:prizes"),
-        ("flips", "Gambler", "coin_flips", [25, 100, 200, 500, 1000], "Flip %d coins in matches.", "glyph:flips"),
-        ("flawless", "Flawless Victories", "flawless_wins", [10, 25, 100, 200, 400],
-         "Win %d matches without your opponent taking a single Prize card.\n• Only counts in matches where both players start with at least 4 Prize cards", "glyph:crown"),
-        ("deckout", "Deck Out Wins", "deckout_wins", [5, 20, 50, 100, 250],
-         "Win %d matches because your opponent ran out of cards to draw.", "glyph:deckout"),
-        ("multi_ko", "Multi Knockout", "total:multi_ko_points", [10, 50, 100, 250, 500],
-         "Score %d Multi Knockout points.\n• +1 for every extra Pokemon you Knock Out in a single turn (a Double Knockout is +1, a Triple Knockout +2)" + won, "glyph:multi_ko"),
-        ("sniper", "Sniper", "total:sniper_kos", [10, 50, 100, 250, 500], "Knock Out %d Benched Pokemon." + won, "glyph:crosshair"),
-        ("healer", "Healer", "total:healed", [250, 1000, 2000, 4000, 10000], "Heal %d damage in total." + won, "glyph:healer"),
-        ("evolution", "Evolution Master", "total:evolutions", [20, 100, 250, 1000, 2500], "Evolve your Pokemon %d times." + won, "glyph:evolution"),
-        ("poison_master", "Poison Master", "total:poison_kos", [5, 20, 50, 100, 250], "Knock Out %d Pokemon with Poison." + won, "glyph:poison"),
-        ("burn_master", "Burn Master", "total:burn_kos", [5, 20, 50, 100, 250], "Knock Out %d Pokemon with a Burn." + won, "glyph:burn"),
-        ("inflictor", "Inflictor", "total:inflicts", [25, 100, 250, 500, 1000],
-         "Give your opponent's Pokemon %d Special Conditions.\n• Asleep, Confused, Paralyzed and Poisoned all count" + won, "glyph:inflictor"),
-    ]
-    for mid, name, stat, tiers, desc, emb in feats_tiered:
-        d.append({"id": mid, "name": name, "group": "Match Feats", "kind": "stat", "stat": stat, "tiers": tiers,
-                  "desc": desc, "emblem": emb})
-    feats_once = [
-        ("board_wipe", "Board Wipe", "bonus:board_wipe:1", "Knock Out 6 of your opponent's Pokemon in a single turn and win the match.", "glyph:board_wipe"),
-        ("crazy_damage", "Crazy High Damage", "bonus:damage:5", "Do 500 or more damage with a single attack and win the match.", "glyph:burst"),
-        ("ultra_healer", "Ultra Healer", "bonus:healer:4", "Heal 1,000 or more damage in a single match and win it.", "glyph:heart_plus"),
-        ("super_comeback", "Super Comeback", "bonus:comeback:2", "Win a match after falling 5 Prize cards behind your opponent.", "glyph:comeback"),
-        ("only_one", "Only One", "bonus:only_one:1", "Win a match with only one Pokemon ever played.\n• Never put a Pokemon on your Bench (evolving it is fine)", "glyph:one"),
-        ("last_resort", "Last Resort", "bonus:last_resort:1", "Win a match with your Active Pokemon on 10 HP or less and nothing on your Bench.", "glyph:last_resort"),
-        ("empty_deck", "Empty Deck", "bonus:empty_deck:1", "Win a match with no cards left in your deck.", "glyph:empty_deck"),
-        ("speedrun", "Speedrun", "bonus:speedrun:1", "Win a match within 6 turns (3 each).", "glyph:bolt"),
-        ("marathon", "Marathon", "bonus:marathon:1", "Win a match that lasts more than 49 turns.\n• Both players' turns count", "glyph:hourglass"),
-        ("hitting_yourself", "Why are you hitting yourself?", "bonus:confusion_master:1",
-         "Win a match in which one of your opponent's Pokemon Knocks itself Out with Confusion.", "glyph:dizzy"),
-        ("no_way", "There's no way...", "best:flips_heads", "Flip 25 heads in a single match." + won, "glyph:coin_h"),
-        ("rigged", "This game is rigged...", "best:flips_tails", "Flip 25 tails in a single match." + won, "glyph:coin_t"),
-    ]
-    for mid, name, stat, desc, emb in feats_once:
-        tiers = [25] if stat.startswith("best:") else [1]
-        d.append({"id": mid, "name": name, "group": "Match Feats", "kind": "stat", "stat": stat, "tiers": tiers,
-                  "desc": desc, "emblem": emb, "metal": "platinum"})
-    for t in TYPES:
-        other = ("Deck CANNOT contain any other Pokemon types" + (" (including Colorless Pokemon)" if t != "Colorless" else ""))
-        d.append({"id": "type_" + t.lower(), "name": t + " Master", "group": "Type Mastery", "kind": "archetype",
-                  "key": "type:" + t, "tiers": [5, 10, 25, 50],
-                  "desc": "Win %d matches with a deck of only " + t + " type Pokemon\n"
-                          "• Deck MUST contain at least " + str(MIN_NAMES) + " different Pokemon (with different names)\n"
-                          "• " + other + "\n"
-                          "• Deck CAN contain any Energy cards\n"
-                          "• Pokemon attack requirements do not matter",
-                  "emblem": ("glyph:fist" if t == "Fighting" else "glyph:moon" if t == "Darkness" else "energy:" + t.lower())})
-    for prefix, disp, badge in LEADERS:
-        d.append({"id": "leader_" + prefix.lower().replace(". ", "_").replace(" ", "_"), "name": disp + " Master",
-                  "group": "Gym Leaders", "kind": "archetype", "key": "leader:" + prefix, "tiers": [1, 5, 10, 20],
-                  "desc": "Win %d matches with a deck of ONLY " + prefix + "'s Pokemon\n"
-                          "• Deck MUST contain at least " + str(MIN_NAMES) + " different Pokemon (with different names)\n"
-                          "• Deck CANNOT contain any Pokemon without " + prefix + " in its name\n"
-                          "• Pokemon and Energy types do not matter\n"
-                          "• Trainer card names do not matter",
-                  "emblem": "badge:" + badge})
-    one = [
-        ("elders", "Elder Challenge Champion", "elders", "Beat all three Card Elders.", "glyph:three"),
-        ("gym_challenge", "Gym Hero Challenge Champion", "gym_challenge", "Complete the Gym Hero Challenge.", "glyph:pokeball_crown"),
-        ("nemesis", "Nemesis", "nemesis", "Beat the same opponent 10 times.", "glyph:fists"),
-    ]
-    for mid, name, stat, desc, emb in one:
-        d.append({"id": mid, "name": name, "group": "Feats", "kind": "stat", "stat": stat, "tiers": [1],
-                  "desc": desc, "emblem": emb, "metal": "platinum"})
-    # SECRET: not on the chart (or counted in its total) until earned - god packs stay a rumour
-    d.append({"id": "super_lucky", "name": "It's real!", "group": "Feats", "kind": "stat", "stat": "god_packs", "tiers": [1],
-              "desc": "Opened a pack of cards containing all rare cards!", "emblem": "glyph:godpack", "metal": "platinum", "hidden": True})
-    return d
-
-
-# ───────────────────────────── rendering ─────────────────────────────
 
 def rgb(h):
     return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
@@ -286,9 +165,4 @@ def build(only_missing=False):
 
 
 if __name__ == "__main__":
-    if "--init-json" in sys.argv:
-        with open(JSON_PATH, "w", encoding="utf8") as f:
-            json.dump(definitions(), f, indent=1, ensure_ascii=False)
-        print("wrote", JSON_PATH, len(definitions()), "medals")
-    else:
-        build("--only-missing" in sys.argv)
+    build("--only-missing" in sys.argv)

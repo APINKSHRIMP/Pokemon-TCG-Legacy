@@ -132,11 +132,19 @@ static func compute_final(games: Array) -> Array:
 	return out
 
 
-## Every bonus ONE won game earned: [{ "id", "tier", "label", "lp" }]. `id` is the League_Config key (an
+## Bonuses that describe HOW a game was won, so a lost game never pays them. Every other one pays win or lose.
+const WIN_ONLY_BONUSES := ["comeback", "only_one", "last_resort", "type_specialist", "deck_out", "empty_deck",
+		"flawless", "speedrun"]
+
+
+## Every bonus ONE finished game earned: [{ "id", "tier", "label", "lp" }]. `id` is the League_Config key (an
 ## inflictor is "<condition>_inflictor", a multi-KO kind its own id) and `tier` 1-based - the medals that stand
 ## for a bonus (Medals.json "bonus:<id>:<tier>") read these, so they never disagree with the LP rows.
 static func game_bonuses(s: Dictionary) -> Array:
-	var cfg: Dictionary = config().get("bonuses", {})
+	var cfg: Dictionary = (config().get("bonuses", {}) as Dictionary).duplicate()
+	if not bool(s.get("won", true)):
+		for key in WIN_ONLY_BONUSES:
+			cfg.erase(key)
 	var out: Array = []
 	# TIERED: only the highest tier met pays
 	_tiered(out, cfg, "damage", float(s.get("max_damage", 0)))

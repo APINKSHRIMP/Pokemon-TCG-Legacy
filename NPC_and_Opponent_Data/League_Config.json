@@ -1,5 +1,5 @@
 {
-  "_comment": "LEAGUE POINTS (LP) and League Rank. Every number here is tweakable; nothing in code. Player rank = highest rank whose xp threshold has been reached (xp = lifetime LP earned; SPENDING never lowers it). Opponents have a League Rank 1-8 (stars; 6 Elders, 7 gym leaders, 8 Mewtwo). Base LP is paid on the FIRST win over an opponent only, by that opponent's rank; every later win pays rematch_lp_per_rank x their rank; every bonus pays on every win. Bonuses: groups mean only the highest tier met pays.",
+  "_comment": "LEAGUE POINTS (LP) and League Rank. Every number here is tweakable; nothing in code. Player rank = highest rank whose xp threshold has been reached (xp = lifetime LP earned; SPENDING never lowers it). Opponents have a League Rank 1-8 (stars; 6 Elders, 7 gym leaders, 8 Mewtwo). Base LP is paid on the FIRST win over an opponent only, by that opponent's rank; every later win pays rematch_lp_per_rank x their rank; bonuses pay on every finished match, won or lost, except the ones about how it was won (League.gd WIN_ONLY_BONUSES). Bonuses: groups mean only the highest tier met pays.",
   "league_id": "base",
   "league_name": "Base League",
   "rank_xp": [0, 300, 1500, 3500, 6000, 11000, 20000],
@@ -17,7 +17,7 @@
     "7": {}
   },
   "tier_prefixes": ["", "Super", "Mega", "Ultra", "Crazy", "Insane"],
-  "_bonus_comment": "2026-11-22 rebalance. NAMES: tier 1 is the plain label, tier 2+ adds tier_prefixes (Healer, Super Healer, Mega Healer, Ultra Healer...). TIERED bonuses (tiers = [[threshold, LP], ...]) pay only the highest tier met. STACKABLE bonuses (lp_each, and each multi_ko kind) pay LP per count and take the prefix from the count (3 Bench KOs = Mega Sniper, +6); a count past the last prefix keeps the last one. Everything is worked out per WON game; a Best-of-3 shows a row earned in both games once as \"(x2)\". Medals in Medals.json read these bonuses by id + tier number (bonus:healer:4 = Ultra Healer), so adding/removing a tier here can shift which tier a one-off medal means.",
+  "_bonus_comment": "2026-11-22 rebalance. NAMES: tier 1 is the plain label, tier 2+ adds tier_prefixes (Healer, Super Healer, Mega Healer, Ultra Healer...). TIERED bonuses (tiers = [[threshold, LP], ...]) pay only the highest tier met. STACKABLE bonuses (lp_each, and each multi_ko kind) pay LP per count and take the prefix from the count (3 Bench KOs = Mega Sniper, +6); a count past the last prefix keeps the last one. Everything is worked out per finished game; a Best-of-3 shows a row earned in both games once as \"(x2)\". Medals in Medals.json read these bonuses by id + tier number (bonus:healer:4 = Ultra Healer), so adding/removing a tier here can shift which tier a one-off medal means.",
   "bonuses": {
     "damage": {"label": "High Damage", "tiers": [[100, 2], [200, 5], [250, 10], [300, 20], [500, 40]]},
     "healer": {"label": "Healer", "tiers": [[100, 2], [200, 5], [500, 10], [1000, 20]]},

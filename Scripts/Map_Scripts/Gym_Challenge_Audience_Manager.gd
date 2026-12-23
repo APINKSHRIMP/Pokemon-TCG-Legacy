@@ -196,7 +196,7 @@ static func _get_counts(date: int, time: String) -> Array:
 		return [0, 0, 0]
 	var elapsed: int = maxi(0, date - CHALLENGE_START_DAY)
 	var fill: float = base * pow(DAILY_DECAY, elapsed)
-	fill = minf(1.0, fill * (1.0 + LEADER_CROWD_BONUS * GameState.gym_leaders_beaten()))
+	fill = minf(1.0, fill * (1.0 + LEADER_CROWD_BONUS * Tournament.beaten_count("gym")))
 	return [
 		int(round(LEFT_SEATS.size() * fill)),
 		int(round(TOP_SEATS.size() * fill)),

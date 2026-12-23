@@ -1,7 +1,7 @@
 class_name FishShopDialogue
 extends RefCounted
 
-## What Olly and Alexander say when the player talks to them at the counter.
+## What Olly, Alexander, Coral and Finn say when the player talks to them at the counter.
 ##
 ## Every visit opens with the keeper's greeting ("Hey [NAME]!" / "Hey [NAME],") as part of
 ## the FIRST box.
@@ -25,11 +25,15 @@ extends RefCounted
 const KEEPERS := {
 	"Fish Shop Olly": "olly",
 	"Fish Shop Alexander": "alexander",
+	"Fish Shop Coral": "coral",
+	"Fish Shop Finn": "finn",
 }
 
 const GREETING := {
 	"olly": "Hey [NAME]! ",
 	"alexander": "Hey [NAME], ",
+	"coral": "Hiya [NAME]! ",
+	"finn": "Hey, it's [NAME]. ",
 }
 
 const MILESTONE_ORDER := ["verdant"]
@@ -57,6 +61,16 @@ const LINES := {
 			"If you haven't fished there yet and don't have a fishing permit for it then you'll have to buy one from here",
 		],
 	},
+	"coral": {
+		"verdant": [
+			"Olly left me a note! It says Verdant Forest has the best freshwater fishing around, and you'll need the forest permit before you cast a line there.",
+		],
+	},
+	"finn": {
+		"verdant": [
+			"Olly says I have to tell everyone about the Verdant Forest permit. So. There's a Verdant Forest permit.",
+		],
+	},
 }
 
 ## The everyday line once nothing new is waiting, by fish SENT TO FISH: the highest
@@ -75,6 +89,18 @@ const REGULAR := {
 		[25, "Hey [NAME], Back again! What do you need?"],
 		[10, "Hey [NAME], What are you looking for?"],
 		[0, "Hey [NAME], do you need anything?"],
+	],
+	"coral": [
+		[200, "Hiya [NAME]! Half the fish in these tanks are yours, you know! I've named most of them after you. What can I get you?"],
+		[50, "Hiya [NAME]! A big one swam up to the glass and waved at me today. I think it was a wave. What do you need?"],
+		[10, "Hiya [NAME]! I've learnt all the prices now! Well, most of them. What can I get you?"],
+		[0, "Hiya [NAME]! Do you need any FISH gear?"],
+	],
+	"finn": [
+		[200, "Hey, it's [NAME]. Olly's got your picture up in the back. It's not a very good one. What do you need?"],
+		[50, "Hey, it's [NAME]. I've been here all week and I've still never caught a fish. Don't tell Olly. Need anything?"],
+		[10, "Hey, it's [NAME]. The fish stare at me when it's quiet. It's always quiet. Need anything?"],
+		[0, "Hey, it's [NAME]. After any FISH gear?"],
 	],
 }
 

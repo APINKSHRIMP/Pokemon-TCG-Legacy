@@ -11,7 +11,7 @@ const SCENE_PATH = "res://Scenes/Map_Scenes/Gym_Challenge_Hall.tscn"
 func get_scene_path() -> String:      return SCENE_PATH
 ## One track until the 7th Gym Leader falls, another once only Giovanni is left.
 func get_bgm_path() -> String:
-	if GameState.has_beaten_opponent(GameState.GYM_LEADERS[6]):
+	if Tournament.only_boss_left("gym"):
 		return SoundManagerScript.BGM_GYM_CHALLENGE_HALL_FINAL
 	return SoundManagerScript.BGM_GYM_CHALLENGE_HALL
 func get_map_data_name() -> String: return "Gym_Challenge_Hall"
@@ -21,7 +21,16 @@ func _ready():
 	for entry in GymChallengeAudienceManager.get_audience_npc_entries():
 		MapManager.spawn_npc_entry(entry)
 
+## Walked in through the door or back from a match: Tournament rolls a new set of busy leaders.
+var _reroll := false
+
+## MapManager hands the cast over before spawning it.
+func adjust_cast(cast: Dictionary) -> Dictionary:
+	return Tournament.apply("gym", cast, _get_opponents_container().to_local(_player.global_position), _reroll)
+
+
 func _scene_setup():
+	_reroll = GameState.entering_from != "" or GameState.returning_from_battle
 	var time_of_day: String = GameState.get_time()
 	var date: int = GameState.get_date()
 	var from_plaza: bool = GameState.progress.get("gym_challenge_audience_from_plaza", false)

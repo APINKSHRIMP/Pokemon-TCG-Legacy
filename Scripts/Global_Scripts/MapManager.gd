@@ -317,8 +317,8 @@ const CLUB_THANKS := "Thanks for registering! Make your way up whenever you want
 const CLUB_MEMBER_REPEAT := "Thanks again for registering! The club is upstairs, make your way up whenever you want."
 
 # GYM CHALLENGE ENTRY (npc_type "gym_registrar", Gym Receptionist 1) -- the fee is only taken
-# from a player holding the Medal of Elders (all three Card Elders beaten).
-const GYM_ENTRY_FEE: int = 100
+# from a player holding the Medal of Elders (all three Card Elders beaten). She also locks the player's deck in,
+# and swaps it for a smaller fee (Tournament.gd).
 const GYM_ENTRY_NO_MEDAL := [
 	"Welcome! Are you here to enter the Gym Hero Challenge? Before I can take your entrance fee I'll need to see your Medal of Elders.",
 	"Only trainers who have defeated all 3 Card Elders at the Celeste Harbour Town Hall may enter. Come back once you've earned it!",
@@ -327,9 +327,18 @@ const GYM_ENTRY_PITCH := [
 	"Welcome! Are you here to enter the Gym Hero Challenge? May I see your Medal of Elders please?",
 	"Wonderful, that's all in order! The entrance fee is $100, paid in full up front. Winning will grant you a large cash prize, free travel on any Bakushin transport service and a unique coin!",
 ]
-const GYM_ENTRY_ASK := "Would you like to enter the Gym Hero Challenge for $100?"
-const GYM_ENTRY_THANKS := "Thank you, you're all registered! Security will let you through to the hall whenever you're ready. Good luck!!"
-const GYM_ENTRY_DONE := "You're registered for the Gym Hero Challenge. You only pay once, so come and go through to the hall as often as you like. Good luck!!"
+const GYM_ENTRY_RULES := [
+	"You may only use one deck for the whole challenge, so once it's registered it's locked in. You can lose as many times as you like, but you must beat all 8 Gym Leaders with that same deck.",
+	"The first 7 can be fought in any order. Giovanni will only see you once the others are beaten.",
+]
+const GYM_ENTRY_ASK := "Would you like to register [%s] and enter the Gym Hero Challenge for $100?"
+const GYM_ENTRY_THANKS := "Thank you, [%s] is locked in and you're all registered! Security will let you through to the hall whenever you're ready. Good luck!!"
+const GYM_ENTRY_THANKS_EARLY := "Thank you, [%s] is locked in and you're all registered! The leaders sit down on day 13 and security will let you through to the hall from then. Good luck!!"
+const GYM_ENTRY_BANNED := "I'm sorry, I can't register [%s]. Take another look at it and come back to me when it follows the rules."
+const GYM_ENTRY_SAME_DECK := "You're registered with [%s]. If you ever want to use a different deck, choose it first and then come and see me. It's $50 to change, and you'd have to start again from the first leader."
+const GYM_ENTRY_CHANGE_ASK := "You're registered with [%s]. Would you like to change to [%s] for $50? Every leader you've beaten will need to be beaten again."
+const GYM_ENTRY_CHANGED := "All done, [%s] is locked in now. That's a clean slate, so every leader is waiting for you again. Good luck!!"
+const GYM_ENTRY_CHAMPION := "Oh my goodness, it's the champion! I was the one who registered you! I've told everybody!"
 
 # It is boxed in on both sides: at the top of its arc a coin must still be on screen
 # (ROW_CENTER_Y - ARC_HEIGHT - COIN_SIZE.y/2 >= 0, currently 90px to spare) and at
@@ -501,31 +510,31 @@ const SERIES_GOODBYES := {
 		"loss": "Well well, a jolly good battle, but it's far too late for another! Sleep on it and come back tomorrow.",
 	},
 	"Gym Challenge Brock": {
-		"win": "You cracked my defence, but look how late it is! Get a good night's rest before you take on Misty.",
+		"win": "You cracked my defence, but look how late it is! Get a good night's rest before you take on the next leader.",
 		"loss": "My defence held, but that went on far too long. Go and get some rest, and come back harder tomorrow.",
 	},
 	"Gym Challenge Misty": {
-		"win": "Hey, we're the last ones here! That was such a good match. Good luck with Lt. Surge tomorrow!",
+		"win": "Hey, we're the last ones here! That was such a good match. Good luck with the others tomorrow!",
 		"loss": "Yay, I won, but we're the last ones here! Go dry off and get some sleep, then come back for another splash tomorrow.",
 	},
 	"Gym Challenge Lt. Surge": {
-		"win": "Lights out, soldier! That's enough for one night. Get some shut-eye before you take on Erika.",
+		"win": "Lights out, soldier! That's enough for one night. Get some shut-eye before your next battle.",
 		"loss": "Ha! I'd zap you again, kid, but it's past lights out. Get some shut-eye and report back tomorrow!",
 	},
 	"Gym Challenge Erika": {
-		"win": "It was lovely battling you, but look at how late it is! Rest well tonight, and I wish you good fortune against Koga.",
+		"win": "It was lovely battling you, but look at how late it is! Rest well tonight, and I wish you good fortune in your next match.",
 		"loss": "Oh my, even my flowers have closed for the night. Do rest well, and please come back to see me tomorrow.",
 	},
 	"Gym Challenge Koga": {
-		"win": "Fwahaha! Night has fallen, and even a ninja must rest. Sleep well, for Sabrina will see you when you return.",
+		"win": "Fwahaha! Night has fallen, and even a ninja must rest. Sleep well, for the rest of us will be waiting.",
 		"loss": "Fwahaha! Night has long since fallen, and my poison has done its work. Rest now, and return tomorrow if you dare.",
 	},
 	"Gym Challenge Sabrina": {
-		"win": "...I saw how late this would run, but not how it would end. Rest tonight. Blaine will give you everything he has when you return.",
+		"win": "...I saw how late this would run, but not how it would end. Rest tonight. You will need a clear mind for what comes next.",
 		"loss": "...As I foresaw, it is very late, and you will return tomorrow. Go and rest your mind until then.",
 	},
 	"Gym Challenge Blaine": {
-		"win": "Hah! We've burned the midnight oil! Rest up tonight, because Giovanni is all that's left and you'll need that fire.",
+		"win": "Hah! We've burned the midnight oil! Rest up tonight and keep that fire going for the next one!",
 		"loss": "Hah! We've burned the midnight oil and you're all ashes! Go and cool off, then come back for more tomorrow.",
 	},
 	"Gym Challenge Giovanni": {
@@ -1043,14 +1052,7 @@ var _debug_show_gone: bool = false
 func debug_respawn_cast(day: int, time_of_day: String) -> void:
 	if _opponents_container == null or not is_instance_valid(_opponents_container):
 		return
-	for child in _opponents_container.get_children():
-		if child.has_meta("source"):
-			_opponents_container.remove_child(child)
-			child.queue_free()
-	var cast: Dictionary = CharacterSchedule.cast_for(_map_data, day, time_of_day, evaluate_condition)
-	var cast_owner: Node = _player.get_parent() if _player != null else null
-	if cast_owner != null and cast_owner.has_method("adjust_cast"):
-		cast = cast_owner.adjust_cast(cast)
+	var cast := _clear_and_recast(day, time_of_day)
 	var real := day == GameState.get_date() and time_of_day == GameState.get_time()
 	if real:
 		var prefix := "%s|%d|%s|" % [_map_data, day, time_of_day]
@@ -1070,6 +1072,27 @@ func debug_respawn_cast(day: int, time_of_day: String) -> void:
 	_debug_show_gone = false
 	GameState.returning_from_battle = was_returning
 	_debug_authored_spawn = false
+
+
+## A cutscene changed who should be on this map: everyone goes and the slot's cast is spawned afresh.
+func respawn_cast() -> void:
+	if _opponents_container == null or not is_instance_valid(_opponents_container):
+		return
+	var cast := _clear_and_recast(GameState.get_date(), GameState.get_time())
+	_load_and_spawn_opponents(cast.get("opponents", []))
+	_load_and_spawn_npcs(cast.get("npcs", []))
+
+
+func _clear_and_recast(day: int, time_of_day: String) -> Dictionary:
+	for child in _opponents_container.get_children():
+		if child.has_meta("source"):
+			_opponents_container.remove_child(child)
+			child.queue_free()
+	var cast: Dictionary = CharacterSchedule.cast_for(_map_data, day, time_of_day, evaluate_condition)
+	var cast_owner: Node = _player.get_parent() if _player != null else null
+	if cast_owner != null and cast_owner.has_method("adjust_cast"):
+		cast = cast_owner.adjust_cast(cast)
+	return cast
 
 
 ## Instantiate a single NPC entry dict into the current opponents container.
@@ -1228,7 +1251,7 @@ func _npc_is_vendor(npc: Node) -> bool:
 		return not GameState.has_item(TRACKER_ITEM) or _club_membership_on_offer()
 	if t == "gym_registrar":
 		return GameState.has_item(GameState.MEDAL_OF_ELDERS_ITEM) \
-				and not GameState.has_flag(GameState.GYM_CHALLENGE_ENTRY_FLAG)
+				and not GameState.has_flag(GameState.GYM_CHALLENGE_COMPLETE_FLAG)
 	return t == "shop" or t == "juice_vendor" or t == "coin_flipper" or t == "card_buyer" \
 			or t == "weighted_pack_seller" or t in WorldObjectBase.SHELF_SELLER_TYPES
 
@@ -2022,7 +2045,8 @@ func _on_yes_pressed():
 		# A normal battle is never a TEST match — clear any leftover debug flag.
 		GameState.test_match_mode = false
 		# Deck-restriction gate.
-		if DeckValidationHelper.opponent_has_restrictions(current_opponent.restrictions):
+		if DeckValidationHelper.opponent_has_restrictions(current_opponent.restrictions) \
+				and Tournament.locked_cards_for(current_opponent.opponent_name).is_empty():
 			var deck_path := _current_player_deck_path()
 			var v_result := DeckValidationHelper.validate(deck_path, current_opponent.restrictions)
 			if not v_result["passed"]:
@@ -3019,15 +3043,21 @@ func _on_player_npc_interact(npc: Node):
 		npc.mark_as_met()
 		npc.refresh_bubble()
 		var gym_steps: Array = []
-		if GameState.has_flag(GameState.GYM_CHALLENGE_ENTRY_FLAG):
-			gym_steps.append({"text": GYM_ENTRY_DONE})
+		if GameState.has_flag(GameState.GYM_CHALLENGE_COMPLETE_FLAG):
+			gym_steps.append({"text": GYM_ENTRY_CHAMPION})
+		elif Tournament.is_registered("gym"):
+			if Tournament.current_deck_is_locked("gym"):
+				gym_steps.append({"text": GYM_ENTRY_SAME_DECK % Tournament.locked_deck_name("gym")})
+			else:
+				gym_steps.append({"text": GYM_ENTRY_CHANGE_ASK % [Tournament.locked_deck_name("gym"),
+						Tournament.current_deck_name()], "ask": true})
 		elif not GameState.has_item(GameState.MEDAL_OF_ELDERS_ITEM):
 			for line in GYM_ENTRY_NO_MEDAL:
 				gym_steps.append({"text": line})
 		else:
-			for line in GYM_ENTRY_PITCH:
+			for line in GYM_ENTRY_PITCH + GYM_ENTRY_RULES:
 				gym_steps.append({"text": line})
-			gym_steps.append({"text": GYM_ENTRY_ASK, "ask": true})
+			gym_steps.append({"text": GYM_ENTRY_ASK % Tournament.current_deck_name(), "ask": true})
 		_run_npc_steps(gym_steps, 0)
 		return
 
@@ -4324,18 +4354,28 @@ func _handle_club_registration() -> void:
 	_show_message_with_ok(CLUB_THANKS)
 
 
-## Yes to the Gym Receptionist: take the $100, raise the entry flag, and have the reception
-## walk its security guard away from the hall door while the thank-you is up.
+## Yes to the Gym Receptionist: check the deck, take the fee and lock it in. The first time, the reception
+## also walks its security guard away from the hall door while the thank-you is up.
 func _handle_gym_entry() -> void:
-	if GameState.get_cash() < GYM_ENTRY_FEE:
+	var changing: bool = Tournament.is_registered("gym")
+	var fee := int(Tournament.INFO["gym"]["change_fee" if changing else "fee"])
+	if GameState.get_cash() < fee:
 		_show_message_with_ok(REGISTRAR_BROKE_MSG)
 		return
-	GameState.add_cash(-GYM_ENTRY_FEE)                       # saves progress itself
-	GameState.set_flag(GameState.GYM_CHALLENGE_ENTRY_FLAG)
+	var check := Tournament.check_current_deck("gym")
+	if not check["passed"]:
+		show_message_then(GYM_ENTRY_BANNED % Tournament.current_deck_name(), _handle_deck_validation_failure.bind(check))
+		return
+	GameState.add_cash(-fee)
+	Tournament.lock_current_deck("gym")
+	if changing:
+		_show_message_with_ok(GYM_ENTRY_CHANGED % Tournament.current_deck_name())
+		return
 	var scene := get_tree().current_scene
 	if scene != null and scene.has_method("refresh_hall_access"):
 		scene.refresh_hall_access()
-	_show_message_with_ok(GYM_ENTRY_THANKS)
+	var thanks: String = GYM_ENTRY_THANKS_EARLY if GameState.get_date() < BaseMapScene.GYM_CHALLENGE_START_DATE else GYM_ENTRY_THANKS
+	_show_message_with_ok(thanks % Tournament.current_deck_name())
 
 
 ## "Doesn't start for X days" / "until tomorrow" / "already underway", from today's date and
@@ -4780,7 +4820,7 @@ func _handle_deck_validation_failure(v_result: Dictionary) -> void:
 	# Missing-only failure: re-use the standard messagebox with OK.
 	if mode == "missing":
 		var lines: Array = v_result.get("missing_lines", [])
-		var body := "You can't battle me yet:\n\n" + "\n".join(lines)
+		var body := ("" if current_opponent == null else "You can't battle me yet:\n\n") + "\n".join(lines)
 		_show_message_with_ok(body)
 		return
 

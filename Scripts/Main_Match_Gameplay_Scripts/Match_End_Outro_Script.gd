@@ -192,9 +192,10 @@ func _ready() -> void:
 	else:
 		_result_dialogue = opponent_data.get("loss_text", "")
 
-	# Build reward rows (win only), passing is_first_win to avoid recomputing it.
-	if battle_won and not GameState.theme_battle_active:
+	# League points pay out win or lose. Reward rows are win only, passing is_first_win to avoid recomputing it.
+	if not GameState.theme_battle_active and not _wants_retry_on_loss():
 		build_league_rows(is_first_win)   # LEAGUE POINTS: granted here, flown in above the rewards
+	if battle_won and not GameState.theme_battle_active:
 		build_rewards(is_first_win)
 
 	# So when there is nothing to reveal, the whole outro is ceremony over rewards the player already
@@ -242,8 +243,8 @@ func _ready() -> void:
 	if _result_dialogue != "":
 		_show_dialogue_message(_result_dialogue)
 
-	# Animate reward label fly-ins (win only); dialogue stays visible during animation
-	if battle_won:
+	# Animate the league / reward line fly-ins; dialogue stays visible during animation
+	if not reward_rows.is_empty() or not _league_rows.is_empty():
 		await animate_rewards()
 
 	click_enabled = true
@@ -358,6 +359,8 @@ func load_player_data() -> void:
 	player_data = GameState.current_data()
 	if GameState.theme_battle_active:
 		player_data["deck"] = str(GameState.theme_battle_player.get("name", ""))   # THEME DECK BATTLE
+	elif not Tournament.locked_cards_for(GameState.current_opponent_name).is_empty():
+		player_data["deck"] = Tournament.locked_deck_name(Tournament.of_opponent(GameState.current_opponent_name))
 	GameDataManager.player_data = player_data
 
 # ============================================================
@@ -389,9 +392,7 @@ func _build_frame() -> void:
 	frame.below_badge.position.y = STATS_Y + STATS_H + REWARDS_GAP
 	_build_stats_row()
 
-	# On a loss the slot below the badge stays EMPTY.
-	if battle_won:
-		_build_rewards_block()
+	_build_rewards_block()
 
 
 const HEADER_FONT : int   = 104
@@ -467,8 +468,8 @@ func _sprite_for(data: Dictionary) -> Texture2D:
 # REWARD BUILDING (win only)
 # ============================================================
 
-## LEAGUE POINTS for this win, by the opponent's League Rank: base LP for a first win, the small rematch LP after
-## that, plus every bonus the won game(s) earned (League.compute_final).
+## LEAGUE POINTS for this match, by the opponent's League Rank: base LP for a first win, the small rematch LP for a
+## later win, nothing for a loss, plus every bonus the finished game(s) earned (League.compute_final).
 func build_league_rows(is_first_win: bool) -> void:
 	_league_rows.clear()
 	_league_total = 0
@@ -477,7 +478,9 @@ func build_league_rows(is_first_win: bool) -> void:
 	if not GameState.league_active() or GameState.test_match_mode:
 		return
 	var opp_rank: int = League.opponent_rank(GameState.current_opponent_name)
-	var win_lp: int = League.base_lp_for_rank(opp_rank) if is_first_win else League.rematch_lp_for_rank(opp_rank)
+	var win_lp: int = 0
+	if battle_won:
+		win_lp = League.base_lp_for_rank(opp_rank) if is_first_win else League.rematch_lp_for_rank(opp_rank)
 	if win_lp > 0:
 		_league_rows.append(_league_row(
 				("+%d  Rank %d win" % [win_lp, opp_rank]) if is_first_win else ("+%d  Win" % win_lp), win_lp))
@@ -700,6 +703,9 @@ func _build_rewards_block() -> void:
 		for i in _league_rows.size():
 			_place_reward_row(block, _league_rows[i], REWARD_LABEL_H + LEAGUE_HEADER_GAP + float(i) * pitch)
 
+	if reward_rows.is_empty():
+		return
+
 	# The REWARDS caption.
 	_header_anim = Control.new()
 	_header_anim.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -826,8 +832,9 @@ func animate_rewards() -> void:
 			shown = to
 			at += REWARD_ROW_STAGGER
 
-	frame.drop_in(_header_anim, gs.transition_time(at - caption_lead),
-			gs.transition_time(REWARD_LABEL_TIME), REWARD_DROP_PX)
+	if _header_anim != null:
+		frame.drop_in(_header_anim, gs.transition_time(at - caption_lead),
+				gs.transition_time(REWARD_LABEL_TIME), REWARD_DROP_PX)
 	for row in reward_rows:
 		_fly_in_row(tween, row, at)
 		at += REWARD_ROW_STAGGER

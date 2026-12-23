@@ -11,7 +11,7 @@
     "loop    : set false for story characters who must never repeat when the",
     "          calendar loops -- they are matched against the real day instead.",
     "",
-    "WHO IS BEHIND THE COUNTER. Exactly one of Olly / Alexander at every time slot. The",
+    "WHO IS BEHIND THE COUNTER. Exactly one keeper at every time slot: Olly / Alexander until flag fish_new_staff (FishShopStaffCutscene, day 9), then Coral (day) / Finn (evening). The",
     "calendar mirrors Celeste Harbour's (authored through day 8, days 5-8 loop for ever):",
     "  Olly always opens and runs Morning + Afternoon; Alexander always has Evening + Night.",
     "  Day 1 is the exception: Olly all day (Ellie and Alexander are away on day 1).",
@@ -33,7 +33,10 @@
   },
   "npcs": {
     "Fish Shop Olly": {
-      "at": [108, -38],
+      "at": [
+        108,
+        -38
+      ],
       "move": "idle_down",
       "when": [
         {
@@ -62,10 +65,14 @@
       "message_colour": "aqua",
       "npc_type": "shop",
       "shop_id": "fish_shop",
-      "sprite": "1Olly_Jeans_Bag"
+      "sprite": "1Olly_Jeans_Bag",
+      "requires": "not flag: fish_new_staff"
     },
     "Fish Shop Alexander": {
-      "at": [107.5, -30.5],
+      "at": [
+        107.5,
+        -30.5
+      ],
       "move": "idle_down",
       "when": [
         {
@@ -81,7 +88,44 @@
       "message_colour": "light_blue",
       "npc_type": "shop",
       "shop_id": "fish_shop",
-      "sprite": "1Alexander"
+      "sprite": "1Alexander",
+      "requires": "not flag: fish_new_staff"
+    },
+    "Fish Shop Coral": {
+      "at": [
+        108,
+        -38
+      ],
+      "move": "idle_down",
+      "times": "M,A",
+      "requires": "flag: fish_new_staff",
+      "says": {
+        "meet": "Do you need any FISH gear?"
+      },
+      "friendly_name": "Coral",
+      "interact_facing": "up",
+      "message_colour": "green",
+      "npc_type": "shop",
+      "shop_id": "fish_shop",
+      "sprite": "Camper_F"
+    },
+    "Fish Shop Finn": {
+      "at": [
+        108,
+        -38
+      ],
+      "move": "idle_down",
+      "times": "E,N",
+      "requires": "flag: fish_new_staff",
+      "says": {
+        "meet": "Do you need any FISH gear?"
+      },
+      "friendly_name": "Finn",
+      "interact_facing": "up",
+      "message_colour": "green",
+      "npc_type": "shop",
+      "shop_id": "fish_shop",
+      "sprite": "TrialGuide_M"
     }
   },
   "opponents": {
@@ -99,25 +143,86 @@
         "speed": 60,
         "mode": "loop",
         "steps": [
-          {"wait": 3.5, "idle": "idle_left"},
-          {"to": [216, 0]},
-          {"wait": 5, "idle": "idle_right"},
-          {"to": [221, -77]},
-          {"wait": 5, "idle": "idle_up"},
-          {"to": [396, -77]},
-          {"to": [309, -81]},
-          {"wait": 5, "idle": "idle_up"},
-          {"to": [309, -145]},
-          {"wait": 5, "idle": "idle_up"},
-          {"to": [-87, -145]},
-          {"wait": 5, "idle": "idle_up"},
-          {"to": [-87, -72]},
-          {"to": [11, -72]}
+          {
+            "wait": 3.5,
+            "idle": "idle_left"
+          },
+          {
+            "to": [
+              216,
+              0
+            ]
+          },
+          {
+            "wait": 5,
+            "idle": "idle_right"
+          },
+          {
+            "to": [
+              221,
+              -77
+            ]
+          },
+          {
+            "wait": 5,
+            "idle": "idle_up"
+          },
+          {
+            "to": [
+              396,
+              -77
+            ]
+          },
+          {
+            "to": [
+              309,
+              -81
+            ]
+          },
+          {
+            "wait": 5,
+            "idle": "idle_up"
+          },
+          {
+            "to": [
+              309,
+              -145
+            ]
+          },
+          {
+            "wait": 5,
+            "idle": "idle_up"
+          },
+          {
+            "to": [
+              -87,
+              -145
+            ]
+          },
+          {
+            "wait": 5,
+            "idle": "idle_up"
+          },
+          {
+            "to": [
+              -87,
+              -72
+            ]
+          },
+          {
+            "to": [
+              11,
+              -72
+            ]
+          }
         ]
       },
       "days": "3",
       "times": "A",
-      "at": [-2, 205]
+      "at": [
+        -2,
+        205
+      ]
     }
   }
 }

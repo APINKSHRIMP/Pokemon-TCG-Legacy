@@ -331,6 +331,18 @@ func discard_energy_from_pokemon(energy: card_object, is_owner_opp: bool, is_ko_
 		if do_fly:
 			fly_card(energy, "attached", "hand", is_owner_opp, -1, fly_rect)
 		return
+	# MATCH EFFECT: attack_energy_to_hand
+	if not is_ko_discard and main.attack_effects.is_attack_in_progress() \
+			and main.attack_effects.current_attacker_is_opponent == is_owner_opp \
+			and main.match_effects.attack_energy_returns(main.attack_effects.current_attacker, is_owner_opp):
+		var own_hand = main.opponent_hand if is_owner_opp else main.player_hand
+		energy.current_location = "hand"
+		if not own_hand.has(energy):
+			own_hand.append(energy)
+		main.refresh_hand_display(is_owner_opp)
+		if do_fly:
+			fly_card(energy, "attached", "hand", is_owner_opp, -1, fly_rect)
+		return
 	# Ecogym (neo1-84): non-Colorless energies discarded by attack/power/trainer return to owner's hand
 	if not is_ko_discard and main.is_stadium_in_play(StadiumIds.ECOGYM):
 		var provided = main.get_energy_provided_by_card(energy)
@@ -763,7 +775,7 @@ func heal_pokemon(pokemon: card_object, amount: int, is_opponent: bool) -> void:
 
 func status_would_be_blocked(pokemon: card_object, status: String, is_opponent: bool) -> bool:
 	# MATCH EFFECT: no_status_effects — special conditions cannot be applied
-	if main.match_effects.status_blocked(is_opponent) and status != "":
+	if main.match_effects.status_blocked(is_opponent, pokemon) and status != "":
 		return true
 	# NEO4 Flash Touch (Light Ledian): immune to special conditions while Active
 	if pokemon != null and pokemon.neo4_immune_to_status and status != "":

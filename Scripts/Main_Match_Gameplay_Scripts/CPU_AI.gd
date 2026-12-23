@@ -3732,7 +3732,7 @@ func cpu_phase_attack(cpu_eval: Dictionary) -> void:
 		var has_energy_discard = false
 		var discard_count = 0
 		for effect in parsed_effects:
-			if effect["type"] == "self_damage":
+			if effect["type"] == "self_damage" and not main.match_effects.self_damage_blocked(main.opponent_active_pokemon, true):
 				has_self_damage = true
 				self_damage_amount = effect.get("damage", 0)
 				if String(effect.get("flip", "none")) != "none":

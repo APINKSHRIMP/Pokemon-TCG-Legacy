@@ -2,8 +2,9 @@ extends BaseMapScene
 
 ## The Fish Shop interior, off the Celeste Harbour road.
 ##
-## Who is behind the counter is Olly or Alexander on an 8-day rota that loops with
-## Celeste Harbour's calendar -- see NPC_and_Opponent_Data/Characters/Fish_Shop.json.
+## Who is behind the counter is Olly or Alexander on a rota that loops with Celeste Harbour's
+## calendar, then Coral or Finn once FishShopStaffCutscene has played -- see
+## NPC_and_Opponent_Data/Characters/Fish_Shop.json.
 
 const SCENE_PATH = "res://Scenes/Map_Scenes/Fish_Shop.tscn"
 
@@ -19,9 +20,14 @@ func _ready() -> void:
 	# A cutscene that is about to take over must not give the player a frame or two of
 	# free movement while the room fades in.
 	var intro_due := FishShopIntroCutscene.should_run()
-	if intro_due:
+	var staff_due := FishShopStaffCutscene.should_run()
+	if intro_due or staff_due:
 		_player.lock_movement()
 	await super._ready()
+	if staff_due:
+		var hiring := FishShopStaffCutscene.new()
+		hiring.install(self)
+		hiring.run()
 	if intro_due:
 		var cutscene := FishShopIntroCutscene.new()
 		cutscene.install(self)

@@ -22,7 +22,10 @@
   },
   "npcs": {
     "Coin Shopkeeper": {
-      "at": [1795, 1840],
+      "at": [
+        1795,
+        1840
+      ],
       "days": "5-12",
       "times": "M,A,E",
       "move": "idle_left",
@@ -32,7 +35,10 @@
       }
     },
     "Costume Salesman": {
-      "at": [1795, 1795],
+      "at": [
+        1795,
+        1795
+      ],
       "days": "5-12",
       "times": "M,A,E",
       "move": "idle_left",
@@ -42,7 +48,10 @@
       }
     },
     "Hex Seller": {
-      "at": [1795, 1705],
+      "at": [
+        1795,
+        1705
+      ],
       "days": "5-12",
       "times": "M,A,E",
       "move": "idle_left",
@@ -52,7 +61,10 @@
       }
     },
     "Sleeve Seller 2": {
-      "at": [1795, 1750],
+      "at": [
+        1795,
+        1750
+      ],
       "days": "5-12",
       "times": "M,A,E",
       "move": "idle_left",
@@ -62,7 +74,10 @@
       }
     },
     "Old Guy Neighbour": {
-      "at": [1502, 985],
+      "at": [
+        1502,
+        985
+      ],
       "move": "idle_down",
       "sitting": true,
       "loop": false,
@@ -86,7 +101,10 @@
       ]
     },
     "Rocket Pack Gift": {
-      "at": [329, 1136],
+      "at": [
+        329,
+        1136
+      ],
       "days": "5,7-8",
       "times": "M,A,E",
       "move": "idle_left",
@@ -98,7 +116,10 @@
       }
     },
     "Veteran Iris": {
-      "at": [1992, 103],
+      "at": [
+        1992,
+        103
+      ],
       "days": "6",
       "times": "N",
       "move": "idle_left",
@@ -109,7 +130,10 @@
       }
     },
     "Wishing Well Coin Thrower": {
-      "at": [3278, 1050],
+      "at": [
+        3278,
+        1050
+      ],
       "move": "idle_down",
       "requires": "not met: Wishing Well Coin Thrower",
       "says": {
@@ -128,7 +152,10 @@
       ]
     },
     "Forest Guide Wendy": {
-      "at": [1764, 1620],
+      "at": [
+        1764,
+        1620
+      ],
       "move": "idle_down_random",
       "says": {
         "meet": "Welcome to Verdant Forest! It's only just been reopened after the storm. Stick to the paths and follow the lamps if it gets dark. The Gym Plaza is at the far north end, that's where the Gym Hero Challenge is being held.",
@@ -138,7 +165,10 @@
         {
           "days": "5",
           "times": "M",
-          "at": [1812, 1540],
+          "at": [
+            1812,
+            1540
+          ],
           "move": "idle_down"
         },
         {
@@ -148,7 +178,10 @@
       ]
     },
     "Sweet Tooth Nina": {
-      "at": [1530, 1040],
+      "at": [
+        1530,
+        1040
+      ],
       "move": {
         "pattern": "random_wander",
         "radius": 35,
@@ -170,7 +203,10 @@
       ]
     },
     "Gastly Hunter Pip": {
-      "at": [3340, 1600],
+      "at": [
+        3340,
+        1600
+      ],
       "move": "idle_up_random",
       "says": {
         "meet": "I wish I saw a Gastly. Everyone says they float about in here at night, but every time I turn round there's nothing there.",
@@ -184,7 +220,10 @@
       ]
     },
     "Dragonair Dreamer Isla": {
-      "at": [-420, 1104],
+      "at": [
+        -420,
+        1104
+      ],
       "move": "idle_down",
       "says": {
         "meet": "My gran swears she saw a Dratini poke its head out of this lake one sunny afternoon. I've been sat waiting here ever since.",
@@ -202,16 +241,35 @@
       ]
     },
     "Early Riser Barnaby": {
-      "at": [870, 600],
+      "at": [
+        870,
+        600
+      ],
       "move": {
         "pattern": "route",
         "speed": 25,
         "mode": "pingpong",
         "steps": [
-          {"to": [0, 70]},
-          {"wait": 5, "idle": "idle_right"},
-          {"to": [0, 0]},
-          {"wait": 5, "idle": "idle_up"}
+          {
+            "to": [
+              0,
+              70
+            ]
+          },
+          {
+            "wait": 5,
+            "idle": "idle_right"
+          },
+          {
+            "to": [
+              0,
+              0
+            ]
+          },
+          {
+            "wait": 5,
+            "idle": "idle_up"
+          }
         ]
       },
       "says": {
@@ -226,7 +284,10 @@
       ]
     },
     "Bug Net Boy Dylan": {
-      "at": [1100, 1180],
+      "at": [
+        1100,
+        1180
+      ],
       "move": {
         "pattern": "random_wander",
         "radius": 40,
@@ -248,7 +309,10 @@
       ]
     },
     "Tree Shaker Mabel": {
-      "at": [2540, 1130],
+      "at": [
+        2540,
+        1130
+      ],
       "move": "idle_up_random",
       "says": {
         "meet": "Some of the bugs dangle down out of the trees on a string! I said hello to one and it went right back up.",
@@ -266,7 +330,10 @@
       ]
     },
     "Bait Expert Cormac": {
-      "at": [-620, 1104],
+      "at": [
+        -620,
+        1104
+      ],
       "move": "idle_down",
       "fishing": true,
       "says": {
@@ -289,16 +356,31 @@
       ]
     },
     "Windmill Key Camper": {
-      "at": [3590, 400],
+      "at": [
+        3590,
+        400
+      ],
       "days": "5-12",
       "times": "B",
       "requires": {
         "type": "all",
         "conditions": [
-          { "type": "flag_set", "flag": "gym_challenge_complete" },
-          { "type": "league_rank", "min": 5 },
-          { "type": "flag_not_set", "flag": "windmill_key_found" },
-          { "type": "flag_not_set", "flag": "mewtwo_vanished" }
+          {
+            "type": "flag_set",
+            "flag": "gym_challenge_complete"
+          },
+          {
+            "type": "league_rank",
+            "min": 5
+          },
+          {
+            "type": "flag_not_set",
+            "flag": "windmill_key_found"
+          },
+          {
+            "type": "flag_not_set",
+            "flag": "mewtwo_vanished"
+          }
         ]
       },
       "move": "idle_random",
@@ -308,7 +390,10 @@
       }
     },
     "Windmill Watcher Gwen": {
-      "at": [3500, 60],
+      "at": [
+        3500,
+        60
+      ],
       "move": "idle_up",
       "says": {
         "meet": "Nobody ever goes in or out of that windmill, but it's always turning. Who's it all for? That's what I want to know.",
@@ -326,7 +411,10 @@
       ]
     },
     "Well Wisher Harriet": {
-      "at": [3330, 1080],
+      "at": [
+        3330,
+        1080
+      ],
       "move": "idle_left",
       "says": {
         "meet": "They say if you make a wish in this well it'll come true. I wished for a holographic Charizard and I got a splash of water in my eye.",
@@ -340,7 +428,10 @@
       ]
     },
     "Rocket Spotter Dennis": {
-      "at": [3625, 1015],
+      "at": [
+        3625,
+        1015
+      ],
       "move": "idle_cycle",
       "says": {
         "meet": "Have you seen those people dressed in black hanging about near the well? One of them tried to sell me a pack of cards and when I said no he laughed. It wasn't a nice laugh.",
@@ -358,7 +449,10 @@
       ]
     },
     "Type Teacher Lionel": {
-      "at": [1600, 120],
+      "at": [
+        1600,
+        120
+      ],
       "move": "idle_cycle",
       "says": {
         "meet": "Always check the bottom of the card. If a Pokemon is weak to your type then every hit does double the damage. I've seen it turn a losing match right around.",
@@ -376,7 +470,10 @@
       ]
     },
     "Deck Builder Priya": {
-      "at": [1990, -38],
+      "at": [
+        1990,
+        -38
+      ],
       "move": "idle_left",
       "sitting": true,
       "says": {
@@ -395,7 +492,10 @@
       ]
     },
     "Retreating Ralph": {
-      "at": [1770, 170],
+      "at": [
+        1770,
+        170
+      ],
       "move": {
         "pattern": "random_wander",
         "radius": 35,
@@ -417,7 +517,10 @@
       ]
     },
     "Islander Grandpa Wilf": {
-      "at": [1420, 10],
+      "at": [
+        1420,
+        10
+      ],
       "move": "idle_down_random",
       "says": {
         "meet": "When I was a lad all the islands round here had their own Gym, and you didn't just battle for a badge. You'd have to ride a Pokemon or climb a mountain for it!",
@@ -431,7 +534,10 @@
       ]
     },
     "Kanto Homebody Fliss": {
-      "at": [2340, 1015],
+      "at": [
+        2340,
+        1015
+      ],
       "move": "idle_right_random",
       "says": {
         "meet": "This place reminds me of Viridian Forest back home, only about ten degrees warmer. And nobody's made me battle a Weedle yet.",
@@ -449,7 +555,10 @@
       ]
     },
     "Evolution Fan Theo": {
-      "at": [2600, 1450],
+      "at": [
+        2600,
+        1450
+      ],
       "move": "idle_cycle",
       "says": {
         "meet": "Some Pokemon need a special stone to evolve, and some just need to battle alongside you for a while. And some of them won't do it until they really, REALLY like you.",
@@ -467,7 +576,10 @@
       ]
     },
     "Shiny Seeker Juno": {
-      "at": [2460, 670],
+      "at": [
+        2460,
+        670
+      ],
       "move": "idle_cycle",
       "says": {
         "meet": "I once saw a Ledyba in completely the wrong colours. I rubbed my eyes and it was gone. I've been looking for another for three years.",
@@ -485,15 +597,29 @@
       ]
     },
     "Path Sweeper Norman": {
-      "at": [2905, 616],
+      "at": [
+        2905,
+        616
+      ],
       "move": {
         "pattern": "route",
         "speed": 25,
         "mode": "pingpong",
         "steps": [
-          {"wait": 3, "idle": "idle_down"},
-          {"to": [110, 0]},
-          {"wait": 3, "idle": "idle_down"}
+          {
+            "wait": 3,
+            "idle": "idle_down"
+          },
+          {
+            "to": [
+              110,
+              0
+            ]
+          },
+          {
+            "wait": 3,
+            "idle": "idle_down"
+          }
         ]
       },
       "says": {
@@ -512,14 +638,25 @@
       ]
     },
     "Lake Jogger Simone": {
-      "at": [-790, 1200],
+      "at": [
+        -790,
+        1200
+      ],
       "move": {
         "pattern": "route",
         "speed": 45,
         "mode": "pingpong",
         "steps": [
-          {"to": [0, 200]},
-          {"wait": 2, "idle": "idle_right"}
+          {
+            "to": [
+              0,
+              200
+            ]
+          },
+          {
+            "wait": 2,
+            "idle": "idle_right"
+          }
         ]
       },
       "says": {
@@ -538,7 +675,10 @@
       ]
     },
     "Lost Tourist Giles": {
-      "at": [40, 1490],
+      "at": [
+        40,
+        1490
+      ],
       "move": "idle_cycle",
       "says": {
         "meet": "I've walked past that same lake three times. Could you show me the way back to the ship? Actually, don't. My wife's on the ship.",
@@ -556,7 +696,10 @@
       ]
     },
     "Mushroom Picker Edith": {
-      "at": [3440, 1460],
+      "at": [
+        3440,
+        1460
+      ],
       "move": "idle_down_random",
       "says": {
         "meet": "These are lovely with a bit of butter. The trick is to check that it's a mushroom first. I've picked up two Paras this week and neither of them were happy about it.",
@@ -578,7 +721,10 @@
       ]
     },
     "Night Light Nell": {
-      "at": [2560, 10],
+      "at": [
+        2560,
+        10
+      ],
       "move": "idle_up",
       "says": {
         "meet": "Turn your back on the lamps for a minute and let your eyes settle. There! The Volbeat and Illumise are out. Aren't they beautiful?",
@@ -592,7 +738,10 @@
       ]
     },
     "Forest Photographer Kit": {
-      "at": [930, 360],
+      "at": [
+        930,
+        360
+      ],
       "move": "idle_left_random",
       "says": {
         "meet": "I'm trying to fill up a Field Guide of my own. The same spot looks totally different depending on the time of day, so I have to keep coming back.",
@@ -610,7 +759,10 @@
       ]
     },
     "Quiet Meditator Sage Ren": {
-      "at": [290, 1150],
+      "at": [
+        290,
+        1150
+      ],
       "move": "idle_down",
       "says": {
         "meet": "Sit. Listen. The Poliwag are talking to each other. Can you hear them? ...No, neither can I. But it is nice to sit.",
@@ -628,7 +780,10 @@
       ]
     },
     "Twin Seeker Bea": {
-      "at": [190, 340],
+      "at": [
+        190,
+        340
+      ],
       "move": {
         "pattern": "random_wander",
         "radius": 30,
@@ -650,7 +805,10 @@
       ]
     },
     "Card Trader Olwen": {
-      "at": [2530, 1570],
+      "at": [
+        2530,
+        1570
+      ],
       "move": "idle_down_random",
       "says": {
         "meet": "Never throw away your spare cards! There's somebody up at the Gym Plaza who buys up all the doubles you don't need. It soon adds up.",
@@ -664,7 +822,10 @@
       ]
     },
     "Follower Fan Elsie": {
-      "at": [-70, 1124],
+      "at": [
+        -70,
+        1124
+      ],
       "move": "idle_left_random",
       "says": {
         "meet": "If a Pokemon likes you then give it lots of pets! Mine does a little hop when I do it.",
@@ -682,7 +843,10 @@
       ]
     },
     "Storm Survivor Percy": {
-      "at": [745, 1080],
+      "at": [
+        745,
+        1080
+      ],
       "move": "idle_down_random",
       "says": {
         "meet": "You should have seen the size of the trees that came down in that storm. It took them days to clear it all. Good job nobody was hurt.",
@@ -700,14 +864,25 @@
       ]
     },
     "Late Night Hiker Boris": {
-      "at": [1080, 870],
+      "at": [
+        1080,
+        870
+      ],
       "move": {
         "pattern": "route",
         "speed": 35,
         "mode": "pingpong",
         "steps": [
-          {"to": [0, 110]},
-          {"wait": 4, "idle": "idle_down"}
+          {
+            "to": [
+              0,
+              110
+            ]
+          },
+          {
+            "wait": 4,
+            "idle": "idle_down"
+          }
         ]
       },
       "says": {
@@ -739,13 +914,19 @@
       "move": {
         "pattern": "random_wander",
         "speed": 40,
-        "box": [120, 16]
+        "box": [
+          120,
+          16
+        ]
       },
       "requires": "flag: forest_trio_done",
       "days": "5",
       "times": "M",
       "loop": false,
-      "at": [2350, 1672]
+      "at": [
+        2350,
+        1672
+      ]
     },
     "Ellie 5": {
       "says": {
@@ -759,16 +940,25 @@
       "move": {
         "pattern": "random_wander",
         "speed": 40,
-        "box": [120, 16]
+        "box": [
+          120,
+          16
+        ]
       },
       "requires": "flag: forest_trio_done",
       "days": "5",
       "times": "M",
       "loop": false,
-      "at": [1150, 1672]
+      "at": [
+        1150,
+        1672
+      ]
     },
     "Backpacker Patrick": {
-      "at": [57, 1683],
+      "at": [
+        57,
+        1683
+      ],
       "move": {
         "pattern": "random_wander",
         "radius": 65,
@@ -802,7 +992,10 @@
       "sleeve": "Pokeball_1_3_Ultra"
     },
     "Card Expert Aurora": {
-      "at": [2980, 1125],
+      "at": [
+        2980,
+        1125
+      ],
       "move": "idle_down",
       "says": {
         "meet": "The weather here is always good but I love a good storm.",
@@ -820,7 +1013,10 @@
       "sleeve": "Articuno_Zapdos_Moltres_ETB"
     },
     "Card Expert Nathan": {
-      "at": [3417, 1381],
+      "at": [
+        3417,
+        1381
+      ],
       "move": "idle_down",
       "sitting": true,
       "says": {
@@ -843,7 +1039,10 @@
       "sleeve": "Charizard"
     },
     "Card Expert Ruby": {
-      "at": [3018, 222],
+      "at": [
+        3018,
+        222
+      ],
       "move": "idle_right",
       "says": {
         "meet": "You have to be careful with fire in the forest!!! They're only cards though so it's completely fine!",
@@ -865,15 +1064,33 @@
       "sleeve": "Charizard_Crimson"
     },
     "Clown Glenn": {
-      "at": [488, 479],
+      "at": [
+        488,
+        479
+      ],
       "move": {
         "pattern": "route",
         "speed": 80,
         "mode": "loop",
         "steps": [
-          {"to": [0, 100]},
-          {"to": [100, 100]},
-          {"to": [100, 0]}
+          {
+            "to": [
+              0,
+              100
+            ]
+          },
+          {
+            "to": [
+              100,
+              100
+            ]
+          },
+          {
+            "to": [
+              100,
+              0
+            ]
+          }
         ]
       },
       "says": {
@@ -900,7 +1117,10 @@
       "sleeve": "Substitute"
     },
     "Clown Hubert": {
-      "at": [645, 523],
+      "at": [
+        645,
+        523
+      ],
       "move": "idle_cycle",
       "says": {
         "meet": "Can you believe that some people are actually scared of us clowns!!!",
@@ -926,13 +1146,21 @@
       "sleeve": "Wobuffet"
     },
     "Doctor Mortimor": {
-      "at": [-8, 1658],
+      "at": [
+        -8,
+        1658
+      ],
       "move": {
         "pattern": "route",
         "speed": 30,
         "mode": "pingpong",
         "steps": [
-          {"to": [3100, 0]}
+          {
+            "to": [
+              3100,
+              0
+            ]
+          }
         ]
       },
       "says": {
@@ -959,7 +1187,10 @@
       "sleeve": "Muk"
     },
     "Ex Gym Leader Blaine": {
-      "at": [455, 500],
+      "at": [
+        455,
+        500
+      ],
       "move": "idle_up",
       "requires": "met: Blaine",
       "says": {
@@ -969,16 +1200,6 @@
         "rematch_win": "I have burned down to nothing! Not even ashes remain!",
         "loss": "My fiery Pokémon will incinerate all challengers!"
       },
-      "when": [
-        {
-          "days": "6",
-          "times": "M,A"
-        },
-        {
-          "days": "8",
-          "times": "A,E,N"
-        }
-      ],
       "restrictions": {
         "banned_card_ids": [
           "base1-75",
@@ -1001,11 +1222,17 @@
           "Chaos Gym"
         ]
       },
-      "sleeve": "Arcanine"
+      "sleeve": "Arcanine",
+      "days": "5-12",
+      "times": "M,A,E,N",
+      "loop": false
     },
     "Ex Gym Leader Brock": {
-      "at": [1839, 1661],
-      "days": "6-7",
+      "at": [
+        1839,
+        1661
+      ],
+      "days": "5-12",
       "times": "M,A,E,N",
       "move": "idle_up",
       "requires": "met: Brock",
@@ -1038,12 +1265,16 @@
           "Chaos Gym"
         ]
       },
-      "sleeve": "Energy_Fighting"
+      "sleeve": "Energy_Fighting",
+      "loop": false
     },
     "Ex Gym Leader Erika": {
-      "at": [1560, 270],
-      "days": "7-8",
-      "times": "M,A",
+      "at": [
+        1560,
+        270
+      ],
+      "days": "5-12",
+      "times": "M,A,E,N",
       "move": "idle_right",
       "requires": "met: Erika",
       "says": {
@@ -1075,13 +1306,17 @@
           "Chaos Gym"
         ]
       },
-      "sleeve": "Floral_Flurry"
+      "sleeve": "Floral_Flurry",
+      "loop": false
     },
     "Ex Gym Leader Giovanni": {
-      "at": [275, 1200],
-      "days": "8",
-      "times": "E,N",
-      "move": "idle_up",
+      "at": [
+        345,
+        1098
+      ],
+      "days": "5-12",
+      "times": "M,A,E,N",
+      "move": "idle_down",
       "requires": "met: Giovanni",
       "says": {
         "meet": "I shall spare you a moment of my time. I am the ex Gym Leader Giovanni. I believe Team Rocket has arrived but I know nothing of their plans. I am merely here for the Gym Hero Challenge.",
@@ -1112,12 +1347,16 @@
           "Chaos Gym"
         ]
       },
-      "sleeve": "Rocket_Giovanni"
+      "sleeve": "Rocket_Giovanni",
+      "loop": false
     },
     "Ex Gym Leader Koga": {
-      "at": [65, 1565],
-      "days": "6,8",
-      "times": "E,N",
+      "at": [
+        65,
+        1565
+      ],
+      "days": "5-12",
+      "times": "M,A,E,N",
       "move": "idle_up",
       "requires": "met: Koga",
       "says": {
@@ -1149,12 +1388,16 @@
           "Chaos Gym"
         ]
       },
-      "sleeve": "Weezing"
+      "sleeve": "Weezing",
+      "loop": false
     },
     "Ex Gym Leader Lt. Surge": {
-      "at": [240, 480],
-      "days": "7-8",
-      "times": "E,N",
+      "at": [
+        240,
+        480
+      ],
+      "days": "5-12",
+      "times": "M,A,E,N",
       "move": "idle_left",
       "requires": "met: Lt Surge",
       "says": {
@@ -1186,10 +1429,14 @@
           "Chaos Gym"
         ]
       },
-      "sleeve": "Lightning_ETB"
+      "sleeve": "Lightning_ETB",
+      "loop": false
     },
     "Ex Gym Leader Misty": {
-      "at": [3325, 325],
+      "at": [
+        3325,
+        325
+      ],
       "move": "idle_right",
       "requires": "met: Misty",
       "says": {
@@ -1199,16 +1446,6 @@
         "rematch_win": "Glad to see you're really learning a thing or two!",
         "loss": "Yaaaay! That feels great!"
       },
-      "when": [
-        {
-          "days": "6",
-          "times": "E,N"
-        },
-        {
-          "days": "8",
-          "times": "M,A"
-        }
-      ],
       "restrictions": {
         "banned_card_ids": [
           "base1-75",
@@ -1231,12 +1468,18 @@
           "Chaos Gym"
         ]
       },
-      "sleeve": "Starter_Blastoise"
+      "sleeve": "Starter_Blastoise",
+      "days": "5-12",
+      "times": "M,A,E,N",
+      "loop": false
     },
     "Ex Gym Leader Sabrina": {
-      "at": [2060, 1180],
-      "days": "7-8",
-      "times": "E,N",
+      "at": [
+        2060,
+        1180
+      ],
+      "days": "5-12",
+      "times": "M,A,E,N",
       "move": "idle_down",
       "requires": "met: Sabrina",
       "says": {
@@ -1268,10 +1511,14 @@
           "Chaos Gym"
         ]
       },
-      "sleeve": "Mewtwo_ETB"
+      "sleeve": "Mewtwo_ETB",
+      "loop": false
     },
     "Forest Ranger Tucker": {
-      "at": [2666, 1377],
+      "at": [
+        2666,
+        1377
+      ],
       "move": {
         "pattern": "random_wander",
         "radius": 65,
@@ -1301,7 +1548,10 @@
       "sleeve": "Nidoking"
     },
     "Fossil Expert Jonathan": {
-      "at": [2716, 1331],
+      "at": [
+        2716,
+        1331
+      ],
       "move": "idle_down",
       "says": {
         "meet": "There's a lot of history in this forest, it's been around for thousands of years.",
@@ -1327,7 +1577,10 @@
       "sleeve": "Ancient"
     },
     "Gambler Victor": {
-      "at": [3498, -1],
+      "at": [
+        3498,
+        -1
+      ],
       "move": "idle_random",
       "says": {
         "meet": "You need a lot of luck in life, some things are entirely up to chance.",
@@ -1349,7 +1602,10 @@
       "sleeve": "Gholdengo_3"
     },
     "Gentleman Benedict": {
-      "at": [3711, 1101],
+      "at": [
+        3711,
+        1101
+      ],
       "move": "idle_left",
       "sitting": true,
       "says": {
@@ -1368,7 +1624,10 @@
       "sleeve": "Pokeball_1_4_Master"
     },
     "Ghost Whisperer Vera": {
-      "at": [3390, 1501],
+      "at": [
+        3390,
+        1501
+      ],
       "days": "7-8,10-12",
       "times": "N",
       "move": "idle_up",
@@ -1382,7 +1641,10 @@
       "sleeve": "Gengar_4"
     },
     "Hiker Walter": {
-      "at": [1001, 84],
+      "at": [
+        1001,
+        84
+      ],
       "move": {
         "pattern": "random_wander",
         "radius": 65,
@@ -1404,7 +1666,10 @@
       "sleeve": "Machamp"
     },
     "Lady Fiona": {
-      "at": [1565, 103],
+      "at": [
+        1565,
+        103
+      ],
       "move": "idle_right",
       "sitting": true,
       "says": {
@@ -1427,7 +1692,10 @@
       "sleeve": "Muk"
     },
     "Light Engineer Chase": {
-      "at": [2966, 347],
+      "at": [
+        2966,
+        347
+      ],
       "move": "idle_left",
       "says": {
         "meet": "My boss called me out to fix these lights but I arrived and they're all working? What a waste of my time but at least I'm being paid so fancy a match?",
@@ -1445,7 +1713,10 @@
       "sleeve": "Magnezone"
     },
     "Mad Scientist Leonard": {
-      "at": [3660, 1100],
+      "at": [
+        3660,
+        1100
+      ],
       "move": {
         "pattern": "random_wander",
         "radius": 65,
@@ -1475,7 +1746,10 @@
       "sleeve": "Psyduck_3"
     },
     "Nature Lover Erin": {
-      "at": [1780, -61],
+      "at": [
+        1780,
+        -61
+      ],
       "move": {
         "pattern": "random_wander",
         "radius": 65,
@@ -1505,13 +1779,21 @@
       "sleeve": "Starter_Venusaur"
     },
     "Ninjaboy Sasuke": {
-      "at": [2682, 8],
+      "at": [
+        2682,
+        8
+      ],
       "move": {
         "pattern": "route",
         "speed": 90,
         "mode": "pingpong",
         "steps": [
-          {"to": [240, 0]}
+          {
+            "to": [
+              240,
+              0
+            ]
+          }
         ]
       },
       "says": {
@@ -1538,7 +1820,10 @@
       "sleeve": "Pokeball_Black"
     },
     "Old Traveller Cliff": {
-      "at": [125, 1619],
+      "at": [
+        125,
+        1619
+      ],
       "move": "idle_down",
       "sitting": true,
       "says": {
@@ -1561,7 +1846,10 @@
       "sleeve": "Tyranitar_2"
     },
     "Old Traveller Harold": {
-      "at": [141, 1619],
+      "at": [
+        141,
+        1619
+      ],
       "move": "idle_down",
       "sitting": true,
       "says": {
@@ -1584,7 +1872,10 @@
       "sleeve": "Tyranitar_2"
     },
     "Parasol Lady Sylvie": {
-      "at": [3196, 1062],
+      "at": [
+        3196,
+        1062
+      ],
       "move": "idle_down_random",
       "says": {
         "meet": "Everyone else runs inside when it rains, but a dark sky is my favourite kind of weather. My deck is one big downpour, do you want to get caught in it?",
@@ -1606,7 +1897,10 @@
       "sleeve": "Starter_Blastoise"
     },
     "Pikachu Fan Cami": {
-      "at": [3600, 50],
+      "at": [
+        3600,
+        50
+      ],
       "move": {
         "pattern": "random_wander",
         "radius": 65,
@@ -1637,7 +1931,10 @@
         {
           "days": "5-12",
           "times": "M,A",
-          "at": [0, 250],
+          "at": [
+            0,
+            250
+          ],
           "move": {
             "pattern": "random_wander",
             "radius": 65,
@@ -1649,7 +1946,10 @@
           "days": "5-12",
           "times": "E",
           "kind": "npc",
-          "at": [0, 250],
+          "at": [
+            0,
+            250
+          ],
           "move": {
             "pattern": "random_wander",
             "radius": 65,
@@ -1673,7 +1973,10 @@
       "sleeve": "Pikachus"
     },
     "Pikachu Fan Juniper": {
-      "at": [-501, 1666],
+      "at": [
+        -501,
+        1666
+      ],
       "move": "idle_random",
       "requires": "not beaten: Pikachu Fan Juniper",
       "says": {
@@ -1700,7 +2003,10 @@
         {
           "days": "5-12",
           "times": "M,A",
-          "at": [125, 300],
+          "at": [
+            125,
+            300
+          ],
           "move": {
             "pattern": "random_wander",
             "radius": 65,
@@ -1712,7 +2018,10 @@
           "days": "5-12",
           "times": "E",
           "kind": "npc",
-          "at": [125, 300],
+          "at": [
+            125,
+            300
+          ],
           "move": {
             "pattern": "random_wander",
             "radius": 65,
@@ -1737,13 +2046,21 @@
       "sleeve": "Pikachus"
     },
     "Pikachu Fan Leaf": {
-      "at": [-248, 655],
+      "at": [
+        -248,
+        655
+      ],
       "move": {
         "pattern": "route",
         "speed": 50,
         "mode": "pingpong",
         "steps": [
-          {"to": [0, 350]}
+          {
+            "to": [
+              0,
+              350
+            ]
+          }
         ]
       },
       "requires": "not beaten: Pikachu Fan Leaf",
@@ -1771,7 +2088,10 @@
         {
           "days": "5-12",
           "times": "M,A",
-          "at": [275, 100],
+          "at": [
+            275,
+            100
+          ],
           "move": {
             "pattern": "random_wander",
             "radius": 65,
@@ -1783,7 +2103,10 @@
           "days": "5-12",
           "times": "E",
           "kind": "npc",
-          "at": [275, 100],
+          "at": [
+            275,
+            100
+          ],
           "move": {
             "pattern": "random_wander",
             "radius": 65,
@@ -1809,7 +2132,10 @@
       "sleeve": "Pikachus"
     },
     "Pikachu Fan Marina": {
-      "at": [2764, 1331],
+      "at": [
+        2764,
+        1331
+      ],
       "move": "idle_random",
       "requires": "not beaten: Pikachu Fan Marina",
       "says": {
@@ -1836,7 +2162,10 @@
         {
           "days": "5-12",
           "times": "M,A",
-          "at": [0, 100],
+          "at": [
+            0,
+            100
+          ],
           "move": {
             "pattern": "random_wander",
             "radius": 65,
@@ -1848,7 +2177,10 @@
           "days": "5-12",
           "times": "E",
           "kind": "npc",
-          "at": [0, 100],
+          "at": [
+            0,
+            100
+          ],
           "move": {
             "pattern": "random_wander",
             "radius": 65,
@@ -1872,7 +2204,10 @@
       "sleeve": "Pikachus"
     },
     "Pikachu Fan Raye": {
-      "at": [2025, 1025],
+      "at": [
+        2025,
+        1025
+      ],
       "move": {
         "pattern": "random_wander",
         "radius": 65,
@@ -1903,7 +2238,10 @@
         {
           "days": "5-12",
           "times": "M,A",
-          "at": [275, 250],
+          "at": [
+            275,
+            250
+          ],
           "move": {
             "pattern": "random_wander",
             "radius": 65,
@@ -1915,7 +2253,10 @@
           "days": "5-12",
           "times": "E",
           "kind": "npc",
-          "at": [275, 250],
+          "at": [
+            275,
+            250
+          ],
           "move": {
             "pattern": "random_wander",
             "radius": 65,
@@ -1940,7 +2281,10 @@
       "sleeve": "Pikachus"
     },
     "Pikachu Fan Skye": {
-      "at": [900, 1470],
+      "at": [
+        900,
+        1470
+      ],
       "move": {
         "pattern": "random_wander",
         "radius": 65,
@@ -1971,7 +2315,10 @@
         {
           "days": "5-12",
           "times": "M,A",
-          "at": [275, 100],
+          "at": [
+            275,
+            100
+          ],
           "move": {
             "pattern": "random_wander",
             "radius": 65,
@@ -1983,7 +2330,10 @@
           "days": "5-12",
           "times": "E",
           "kind": "npc",
-          "at": [275, 100],
+          "at": [
+            275,
+            100
+          ],
           "move": {
             "pattern": "random_wander",
             "radius": 65,
@@ -2008,7 +2358,10 @@
       "sleeve": "Pikachus"
     },
     "Pikachu Mum": {
-      "at": [1509, 928],
+      "at": [
+        1509,
+        928
+      ],
       "move": "idle_down",
       "requires": {
         "all_beaten": [
@@ -2036,7 +2389,10 @@
           "days": "5-12",
           "times": "E",
           "kind": "npc",
-          "at": [198, 164],
+          "at": [
+            198,
+            164
+          ],
           "move": "idle_right",
           "sitting": true,
           "says": {
@@ -2048,7 +2404,10 @@
           "days": "5-12",
           "times": "M,A",
           "kind": "npc",
-          "at": [198, 164],
+          "at": [
+            198,
+            164
+          ],
           "move": "idle_right",
           "sitting": true,
           "says": {
@@ -2070,7 +2429,10 @@
           "days": "5-12",
           "times": "E",
           "kind": "npc",
-          "at": [198, 164],
+          "at": [
+            198,
+            164
+          ],
           "move": "idle_right",
           "sitting": true,
           "says": {
@@ -2089,16 +2451,42 @@
           }
         }
       ],
-      "sleeve": "Pikachu"
+      "sleeve": "Pikachu",
+      "match_effects": [
+        {
+          "type": "attack_damage_bonus",
+          "amount": 20,
+          "applies_to": "opponent",
+          "pokemon_name": "Pikachu"
+        },
+        {
+          "type": "no_weakness",
+          "applies_to": "opponent",
+          "pokemon_name": "Pikachu"
+        },
+        {
+          "type": "ignore_resistance",
+          "applies_to": "opponent",
+          "pokemon_name": "Pikachu"
+        }
+      ]
     },
     "Police Constable Floyd": {
-      "at": [1000, 1050],
+      "at": [
+        1000,
+        1050
+      ],
       "move": {
         "pattern": "route",
         "speed": 60,
         "mode": "pingpong",
         "steps": [
-          {"to": [1520, 0]}
+          {
+            "to": [
+              1520,
+              0
+            ]
+          }
         ]
       },
       "says": {
@@ -2117,13 +2505,21 @@
       "sleeve": "Dragonite_2"
     },
     "Police Sergeant Douglas": {
-      "at": [1108, 1673],
+      "at": [
+        1108,
+        1673
+      ],
       "move": {
         "pattern": "route",
         "speed": 40,
         "mode": "pingpong",
         "steps": [
-          {"to": [2800, 0]}
+          {
+            "to": [
+              2800,
+              0
+            ]
+          }
         ]
       },
       "says": {
@@ -2142,7 +2538,10 @@
       "sleeve": "Lucario"
     },
     "Psychic Eli": {
-      "at": [294, 1190],
+      "at": [
+        294,
+        1190
+      ],
       "move": "idle_down",
       "says": {
         "meet": "I can teach you to unleash your hidden potential. You have to be ready to empty your mind, focus and concentrate.",
@@ -2160,7 +2559,10 @@
       "sleeve": "Mewtwo_Silhouette"
     },
     "Psychic Nova": {
-      "at": [270, 1190],
+      "at": [
+        270,
+        1190
+      ],
       "move": "idle_down",
       "says": {
         "meet": "If you relax your thoughts and focus your mind entirely, some people can move objects with natural telekinetic powers.",
@@ -2186,7 +2588,10 @@
       "sleeve": "Mew_ETB"
     },
     "Rocket Boss Giovanni": {
-      "at": [1783, 523],
+      "at": [
+        1783,
+        523
+      ],
       "days": "5-11/2",
       "times": "N",
       "move": "idle_left",
@@ -2200,7 +2605,10 @@
       "sleeve": "Rocket_Giovanni"
     },
     "Rocket Exec Archer": {
-      "at": [3277, 1051],
+      "at": [
+        3277,
+        1051
+      ],
       "move": "idle_down",
       "says": {
         "meet": "Hello. I'm Archer one of the 4 execs of Team Rocket. We're not here to do anything illicit. Not yet anyway. We're just getting started.",
@@ -2222,7 +2630,10 @@
       "sleeve": "Rocket_Boss"
     },
     "Rocket Exec Ariana": {
-      "at": [1760, 524],
+      "at": [
+        1760,
+        524
+      ],
       "days": "5-11/2",
       "times": "N",
       "move": "idle_right",
@@ -2236,7 +2647,10 @@
       "sleeve": "Rocket_Boss"
     },
     "Rocket Exec Petrel": {
-      "at": [3300, 1113],
+      "at": [
+        3300,
+        1113
+      ],
       "move": "idle_up",
       "says": {
         "meet": "Heh, you've found us at the right time. We've been hiding from the police... Not that we've done anything illegal, we're just here to play this card game.",
@@ -2258,7 +2672,10 @@
       "sleeve": "Rocket_Boss"
     },
     "Rocket Exec Proton": {
-      "at": [3254, 1113],
+      "at": [
+        3254,
+        1113
+      ],
       "move": "idle_up",
       "says": {
         "meet": "This well is bringing back a lot of memories... I can't imagine you've heard of Team Rocket before but you'll hear about us soon.",
@@ -2280,7 +2697,10 @@
       "sleeve": "Rocket_Boss"
     },
     "Rocket Grunt Margot": {
-      "at": [1607, 36],
+      "at": [
+        1607,
+        36
+      ],
       "move": {
         "pattern": "random_wander",
         "radius": 65,
@@ -2306,7 +2726,10 @@
       "sleeve": "Rocket"
     },
     "Shady Character Bernard": {
-      "at": [265, 1180],
+      "at": [
+        265,
+        1180
+      ],
       "move": "idle_right",
       "says": {
         "meet": "We might be shady but we're not bad guys.",
@@ -2328,7 +2751,10 @@
       "sleeve": "Charizard_Black"
     },
     "Shady Character Owen": {
-      "at": [295, 1180],
+      "at": [
+        295,
+        1180
+      ],
       "move": "idle_left",
       "says": {
         "meet": "Me and my pal here are from different gangs but we can still hang out.",
@@ -2350,7 +2776,10 @@
       "sleeve": "Raichu"
     },
     "Veteran Sylvester": {
-      "at": [1992, 103],
+      "at": [
+        1992,
+        103
+      ],
       "days": "8-12/2",
       "times": "A,E,N",
       "move": "idle_left",
@@ -2365,7 +2794,10 @@
       "sleeve": "Gyarados"
     },
     "Young Sage Kai": {
-      "at": [3709, 1102],
+      "at": [
+        3709,
+        1102
+      ],
       "move": "idle_left",
       "sitting": true,
       "says": {
@@ -2392,7 +2824,10 @@
       "sleeve": "Electrode"
     },
     "Youngster Cooper": {
-      "at": [1010, 1482],
+      "at": [
+        1010,
+        1482
+      ],
       "move": "idle_left",
       "sitting": true,
       "says": {
@@ -2419,7 +2854,10 @@
       "sleeve": "Raichu_2"
     },
     "Youngster Milo": {
-      "at": [-348, 974],
+      "at": [
+        -348,
+        974
+      ],
       "sitting": true,
       "move": {
         "pattern": "idle_down",
@@ -2450,7 +2888,10 @@
       "sleeve": "Spinarak"
     },
     "Dragon Tamer Tristan": {
-      "at": [-480, 1120],
+      "at": [
+        -480,
+        1120
+      ],
       "move": "idle_down",
       "says": {
         "meet": "They say that on a quiet afternoon you can see a Dragonair break the surface of this lake. I bought these strange dark cards from a man in a black uniform and now I've got my very own.",
@@ -2480,7 +2921,10 @@
       ]
     },
     "Chef Antoine": {
-      "at": [3290, 1176],
+      "at": [
+        3290,
+        1176
+      ],
       "move": "idle_cycle",
       "says": {
         "meet": "Non, non, NON! They asked me for a picnic with a 'light char'. There is no light char! It is either raw or it is perfect! Like my deck!",
@@ -2510,7 +2954,10 @@
       ]
     },
     "Kimono Girl Hanako": {
-      "at": [2984, 592],
+      "at": [
+        2984,
+        592
+      ],
       "move": "idle_down_random",
       "says": {
         "meet": "The flowers on those little islands are so lovely, but breathe in too much of the pollen and you'll forget which way is up. My petals are just the same.",
@@ -2540,16 +2987,35 @@
       ]
     },
     "Black Belt Kenji": {
-      "at": [600, 562],
+      "at": [
+        600,
+        562
+      ],
       "move": {
         "pattern": "route",
         "speed": 70,
         "mode": "loop",
         "steps": [
-          {"to": [0, 0]},
-          {"wait": 2, "idle": "idle_left"},
-          {"to": [-70, 0]},
-          {"wait": 2, "idle": "idle_right"}
+          {
+            "to": [
+              0,
+              0
+            ]
+          },
+          {
+            "wait": 2,
+            "idle": "idle_left"
+          },
+          {
+            "to": [
+              -70,
+              0
+            ]
+          },
+          {
+            "wait": 2,
+            "idle": "idle_right"
+          }
         ]
       },
       "says": {
@@ -2580,7 +3046,10 @@
       ]
     },
     "Picnicker Hazel": {
-      "at": [1565, -38],
+      "at": [
+        1565,
+        -38
+      ],
       "move": "idle_right",
       "sitting": true,
       "says": {
@@ -2607,7 +3076,10 @@
       ]
     },
     "Neuroscientist Helena": {
-      "at": [232, 1136],
+      "at": [
+        232,
+        1136
+      ],
       "move": "idle_right",
       "sitting": true,
       "says": {
@@ -2630,7 +3102,10 @@
       ]
     },
     "Super Nerd Egon": {
-      "at": [800, 1480],
+      "at": [
+        800,
+        1480
+      ],
       "move": "idle_right",
       "sitting": true,
       "says": {
@@ -2657,7 +3132,10 @@
       ]
     },
     "Cheerleader Brittany": {
-      "at": [128, 24],
+      "at": [
+        128,
+        24
+      ],
       "move": "idle_cycle",
       "says": {
         "meet": "Give me an E! Give me an N! Give me an... how many letters is it? Whatever! ENERGY ENERGY ENERGY!",
@@ -2683,18 +3161,45 @@
       ]
     },
     "Groundskeeper Stanley": {
-      "at": [1696, -48],
+      "at": [
+        1696,
+        -48
+      ],
       "move": {
         "pattern": "route",
         "speed": 30,
         "mode": "loop",
         "steps": [
-          {"wait": 2, "idle": "idle_right"},
-          {"to": [0, 176]},
-          {"wait": 2, "idle": "idle_right"},
-          {"to": [160, 176]},
-          {"wait": 2, "idle": "idle_left"},
-          {"to": [160, 0]}
+          {
+            "wait": 2,
+            "idle": "idle_right"
+          },
+          {
+            "to": [
+              0,
+              176
+            ]
+          },
+          {
+            "wait": 2,
+            "idle": "idle_right"
+          },
+          {
+            "to": [
+              160,
+              176
+            ]
+          },
+          {
+            "wait": 2,
+            "idle": "idle_left"
+          },
+          {
+            "to": [
+              160,
+              0
+            ]
+          }
         ]
       },
       "says": {
@@ -2721,13 +3226,21 @@
       ]
     },
     "Roller Skater Jett": {
-      "at": [-704, 1008],
+      "at": [
+        -704,
+        1008
+      ],
       "move": {
         "pattern": "route",
         "speed": 150,
         "mode": "pingpong",
         "steps": [
-          {"to": [424, 0]}
+          {
+            "to": [
+              424,
+              0
+            ]
+          }
         ]
       },
       "says": {
@@ -2750,7 +3263,10 @@
       ]
     },
     "Master Angler Seymour": {
-      "at": [-560, 1120],
+      "at": [
+        -560,
+        1120
+      ],
       "move": "idle_down",
       "fishing": true,
       "says": {
@@ -2777,7 +3293,10 @@
       ]
     },
     "Bodybuilder Magnus": {
-      "at": [1768, 1296],
+      "at": [
+        1768,
+        1296
+      ],
       "move": "idle_cycle",
       "says": {
         "meet": "Two hundred press-ups. Two hundred sit-ups. Two hundred pack openings. Every. Single. Day. Can you feel the ground shaking? That's just me standing here.",
@@ -2799,16 +3318,35 @@
       ]
     },
     "Bodybuilder Olga": {
-      "at": [1776, 248],
+      "at": [
+        1776,
+        248
+      ],
       "move": {
         "pattern": "route",
         "speed": 80,
         "mode": "loop",
         "steps": [
-          {"to": [0, 230]},
-          {"wait": 2, "idle": "idle_up"},
-          {"to": [0, 0]},
-          {"wait": 2, "idle": "idle_down"}
+          {
+            "to": [
+              0,
+              230
+            ]
+          },
+          {
+            "wait": 2,
+            "idle": "idle_up"
+          },
+          {
+            "to": [
+              0,
+              0
+            ]
+          },
+          {
+            "wait": 2,
+            "idle": "idle_down"
+          }
         ]
       },
       "says": {

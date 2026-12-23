@@ -190,6 +190,7 @@ for dp, _dn, fns in os.walk(os.path.join(ROOT, "Scripts")):
             for name, val in re.findall(r'const\s+(\w*FLAG\w*)\s*(?::\s*\w+\s*)?:?=\s*"([^"]+)"', t):
                 _flag_consts[name] = val
             KNOWN_FLAGS.update(re.findall(r'set_flag\(\s*"([^"]+)"', t))
+            KNOWN_FLAGS.update(re.findall(r'"entry_flag":\s*"([^"]+)"', t))   # Tournament.gd
             for name in re.findall(r'set_flag\(\s*(?:[\w]+\.)*(\w*FLAG\w*)', t):
                 KNOWN_FLAGS.add(("CONST", name))
 KNOWN_FLAGS = {(_flag_consts.get(f[1], None) if isinstance(f, tuple) else f) for f in KNOWN_FLAGS}

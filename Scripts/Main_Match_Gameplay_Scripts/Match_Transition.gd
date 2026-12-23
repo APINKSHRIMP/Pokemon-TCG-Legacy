@@ -259,6 +259,8 @@ func _load_player_data() -> void:
 	# THEME DECK BATTLE: the VS screen names the theme deck, not the player's own deck.
 	if GameState.theme_battle_active:
 		_player_data["deck"] = str(GameState.theme_battle_player.get("name", ""))
+	elif not Tournament.locked_cards_for(GameState.current_opponent_name).is_empty():
+		_player_data["deck"] = Tournament.locked_deck_name(Tournament.of_opponent(GameState.current_opponent_name))
 	GameDataManager.player_data = _player_data
 
 

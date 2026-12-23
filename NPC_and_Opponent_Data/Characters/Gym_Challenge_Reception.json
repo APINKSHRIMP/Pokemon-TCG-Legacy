@@ -22,7 +22,10 @@
   },
   "npcs": {
     "Gym Receptionist 1": {
-      "at": [298, 161],
+      "at": [
+        298,
+        161
+      ],
       "move": "idle_left",
       "says": {
         "meet": "(npc_type gym_registrar: her lines are MapManager GYM_ENTRY_* -- the $100 entry, Medal of Elders required)",
@@ -45,7 +48,10 @@
       ]
     },
     "Gym Receptionist 2": {
-      "at": [331, 198],
+      "at": [
+        331,
+        198
+      ],
       "move": "idle_down",
       "says": {
         "meet": "Each Gym Hero Challenge match is in best of 3 format. You must win at least 2 matches to progress to the next game. There is also a banned trainer list. You cannot use any of the following cards: Lass, Super Energy Removal, Energy Removal, Rocket's Sneak Attack, Imposter Oak's Revenge, The Rocket's Trap, No Removal Gym or Chaos Gym",
@@ -67,7 +73,10 @@
       ]
     },
     "Gym Receptionist 3": {
-      "at": [414, 161],
+      "at": [
+        414,
+        161
+      ],
       "move": "idle_right",
       "says": {
         "meet": "Welcome! Sorry - If you're looking to register to enter the challenge, please speak with my colleague on the other side of the desk. She will be able to take your entrance fee and register you into the challenge. This side is spectator entrance only.",
@@ -89,7 +98,10 @@
       ]
     },
     "Gym Receptionist 4": {
-      "at": [387, 198],
+      "at": [
+        387,
+        198
+      ],
       "move": "idle_down",
       "says": {
         "meet": "Each Gym Hero Challenge match is in best of 3 format. You must win at least 2 matches to progress to the next game. There is also a banned trainer list. You cannot use any of the following cards: Lass, Super Energy Removal, Energy Removal, Rocket's Sneak Attack, Imposter Oak's Revenge, The Rocket's Trap, No Removal Gym or Chaos Gym",
@@ -111,7 +123,10 @@
       ]
     },
     "Gym Security 1": {
-      "at": [220, 40],
+      "at": [
+        220,
+        40
+      ],
       "move": "idle_down",
       "says": {
         "meet": "Only registered entrants allowed through. Register for the Gym Hero Challenge at the desk, you'll need your Medal of Elders.",
@@ -127,13 +142,25 @@
           }
         },
         {
+          "days": "9-12",
+          "times": "M,A,E,N",
+          "requires": "flag: gym_challenge_entered",
+          "says": {
+            "meet": "You're registered! The leaders sit down on day 13. Use the time to rest, eat something and stop shaking.",
+            "repeat": "Doors open on day 13. I'll be here. I'm always here."
+          }
+        },
+        {
           "days": "9-16",
           "times": "M,A,E,N",
           "requires": "not flag: gym_challenge_entered"
         },
         {
-          "at": [188, 40],
-          "days": "9-16",
+          "at": [
+            188,
+            40
+          ],
+          "days": "13-16",
           "times": "M,A,E,N",
           "move": "idle_right",
           "requires": "flag: gym_challenge_entered",
@@ -145,15 +172,26 @@
       ]
     },
     "Gym Security 2": {
-      "at": [492, 40],
+      "at": [
+        492,
+        40
+      ],
       "move": "idle_down",
       "says": {
-        "meet": "The Gym Hero Challenge doesn't start until tomorrow morning so no spectators are allowed in until then. Please purchase a spectator entry ticket at the desk, or you can register to enter into the competition yourself.",
-        "repeat": "Only spectators will be allowed to enter through here from tomorrow onwards. All entrants into the competition need to use the other door"
+        "meet": "This way's for spectators only, and we're completely sold out today. Entrants need to use the other door.",
+        "repeat": "Entrants use the other door. Can you hear that crowd? I haven't seen a single match."
       },
       "when": [
         {
-          "days": "9-16",
+          "days": "9-12",
+          "times": "M,A,E,N",
+          "says": {
+            "meet": "The stands don't open until the challenge starts on day 13. You can buy a spectator ticket at the desk, or register to enter yourself.",
+            "repeat": "Not until day 13, I'm afraid. I've been told to stand here and practise."
+          }
+        },
+        {
+          "days": "13-16",
           "times": "M,A,E,N"
         },
         {
@@ -167,26 +205,60 @@
       ]
     },
     "Gym Shopkeeper": {
-      "at": [80, 355],
-      "days": "9-16",
-      "times": "M,A,E,N",
+      "at": [
+        80,
+        355
+      ],
       "move": "idle_right",
       "says": {
-        "meet": "Welcome! The challenge start tomorrow but you can purchase your gym hero and gym challenge packs here today!",
-        "repeat": "Welcome! The challenge start tomorrow but you can purchase your gym hero and gym challenge packs here today!"
-      }
+        "meet": "Welcome! The Gym Hero Challenge is on right now, and so is my best week of sales ever! Can I interest you in some gym packs?",
+        "repeat": "More gym packs? You can never have too many Brocks!"
+      },
+      "when": [
+        {
+          "days": "9-12",
+          "times": "M,A,E,N",
+          "says": {
+            "meet": "Welcome! The challenge hasn't started yet, but our Gym Heroes and Gym Challenge packs have! Would you like to take a look?",
+            "repeat": "Back for more packs? The challenge starts on day 13, so you've time to practise!"
+          }
+        },
+        {
+          "days": "13-16",
+          "times": "M,A,E,N"
+        }
+      ]
     },
     "Nervous Entrant Colin": {
-      "at": [448, 286],
+      "at": [
+        448,
+        286
+      ],
       "move": {
         "pattern": "route",
         "speed": 55,
         "mode": "loop",
         "steps": [
-          {"to": [-70, 0]},
-          {"wait": 1, "idle": "idle_up"},
-          {"to": [0, 0]},
-          {"wait": 1, "idle": "idle_up"}
+          {
+            "to": [
+              -70,
+              0
+            ]
+          },
+          {
+            "wait": 1,
+            "idle": "idle_up"
+          },
+          {
+            "to": [
+              0,
+              0
+            ]
+          },
+          {
+            "wait": 1,
+            "idle": "idle_up"
+          }
         ]
       },
       "says": {
@@ -205,7 +277,10 @@
       ]
     },
     "Gym Card Purist Delphine": {
-      "at": [532, 373],
+      "at": [
+        532,
+        373
+      ],
       "move": "idle_down",
       "sitting": true,
       "says": {
@@ -224,7 +299,10 @@
       ]
     },
     "Waiting Boyfriend Curtis": {
-      "at": [180, 220],
+      "at": [
+        180,
+        220
+      ],
       "move": "idle_left",
       "sitting": true,
       "says": {
@@ -243,7 +321,10 @@
       ]
     },
     "Sofa Strategist Humphrey": {
-      "at": [92, 124],
+      "at": [
+        92,
+        124
+      ],
       "move": "idle_right",
       "sitting": true,
       "says": {
@@ -262,7 +343,10 @@
       ]
     },
     "Spectator Kid Dottie": {
-      "at": [560, 320],
+      "at": [
+        560,
+        320
+      ],
       "move": {
         "pattern": "random_wander",
         "radius": 30,
@@ -284,7 +368,10 @@
       ]
     },
     "Autograph Hunter Neville": {
-      "at": [250, 300],
+      "at": [
+        250,
+        300
+      ],
       "move": "idle_right_random",
       "says": {
         "meet": "I've got seven out of the eight autographs. I can't find Koga. I think he's behind me. He's behind me, isn't he?",
@@ -302,7 +389,10 @@
       ]
     },
     "Banned Card Barrister": {
-      "at": [627, 373],
+      "at": [
+        627,
+        373
+      ],
       "move": "idle_down",
       "sitting": true,
       "says": {
@@ -321,7 +411,10 @@
       ]
     },
     "Deck Sleever Yusuf": {
-      "at": [532, 137],
+      "at": [
+        532,
+        137
+      ],
       "move": "idle_up",
       "sitting": true,
       "says": {
@@ -356,7 +449,10 @@
       "sleeve": "Ditto",
       "move": "idle_down",
       "sitting": true,
-      "at": [532, 237],
+      "at": [
+        532,
+        237
+      ],
       "when": [
         {
           "days": "9-10",
@@ -393,7 +489,10 @@
       "sleeve": "PokeBalls",
       "move": "idle_up",
       "sitting": true,
-      "at": [627, 409],
+      "at": [
+        627,
+        409
+      ],
       "when": [
         {
           "days": "9-10",
@@ -455,7 +554,10 @@
           "times": "A,E"
         }
       ],
-      "at": [452, 419],
+      "at": [
+        452,
+        419
+      ],
       "restrictions": {
         "allowed_set_ids": [
           "gym1",
@@ -464,7 +566,10 @@
       }
     },
     "Aroma Lady Marigold": {
-      "at": [532, 101],
+      "at": [
+        532,
+        101
+      ],
       "move": "idle_down",
       "sitting": true,
       "says": {
@@ -505,7 +610,10 @@
       }
     },
     "High Roller Monty": {
-      "at": [92, 220],
+      "at": [
+        92,
+        220
+      ],
       "move": "idle_right",
       "sitting": true,
       "says": {
@@ -546,7 +654,10 @@
       }
     },
     "Socialite Vivienne": {
-      "at": [180, 125],
+      "at": [
+        180,
+        125
+      ],
       "move": "idle_left",
       "sitting": true,
       "says": {
@@ -587,7 +698,10 @@
       }
     },
     "Furisode Girl Raven": {
-      "at": [644, 331],
+      "at": [
+        644,
+        331
+      ],
       "move": "idle_random",
       "says": {
         "meet": "The spirits told me you'd walk in through that door. Well, it's the only door. But they did tell me. They only speak through Gym cards.",
@@ -631,7 +745,10 @@
       }
     },
     "Collector Stuart": {
-      "at": [627, 273],
+      "at": [
+        627,
+        273
+      ],
       "move": "idle_up",
       "sitting": true,
       "says": {
@@ -668,7 +785,10 @@
       }
     },
     "Punk Girl Ember": {
-      "at": [204, 299],
+      "at": [
+        204,
+        299
+      ],
       "move": "idle_cycle",
       "says": {
         "meet": "I don't do boring. One flip, one massive flaming bird, and either you're toast or I am. Gym cards only, so no hiding behind your old stuff.",
@@ -704,7 +824,10 @@
       }
     },
     "Psychic Ambrose": {
-      "at": [627, 101],
+      "at": [
+        627,
+        101
+      ],
       "move": "idle_down",
       "sitting": true,
       "says": {

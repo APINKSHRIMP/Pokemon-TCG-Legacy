@@ -58,7 +58,7 @@ static func validate(deck_path: String, restrictions: Dictionary) -> Dictionary:
 	if restrictions == null or restrictions.is_empty():
 		return result
 
-	var deck_entries := _load_deck_entries(deck_path)
+	var deck_entries := load_deck_entries(deck_path)
 	if deck_entries.is_empty():
 		# Empty/missing deck — treat as a hard failure so the player isn't
 		# silently waved into a battle with no deck file.
@@ -416,7 +416,7 @@ static func _expand_banlist_to_ids(banned_ids: Array, banned_names: Array) -> Ar
 # DECK & METADATA LOADERS
 # ============================================================
 
-static func _load_deck_entries(deck_path: String) -> Array:
+static func load_deck_entries(deck_path: String) -> Array:
 	var f := FileAccess.open(deck_path, FileAccess.READ)
 	if f == null:
 		return []

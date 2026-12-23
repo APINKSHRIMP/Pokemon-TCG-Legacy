@@ -185,14 +185,14 @@ static func value_of(def: Dictionary, ctx: Dictionary) -> int:
 	if String(def.get("kind", "")) == "archetype":
 		return int((prog.get("archetype_wins", {}) as Dictionary).get(String(def["key"]), 0))
 	# MATCH FEATS (GameState.record_match_feats, WON games only):
-	#   "bonus:<id>:<tier>"  1 once that League bonus reached that tier in one game (bonus:healer:4 = Ultra Healer)
+	#   "bonus:<id>:<tier>"  how many games reached that tier of a League bonus (bonus:healer:4 = Ultra Healer)
 	#   "best:<stat>"        the best single game (flips_heads / flips_tails)
 	#   "total:<stat>"       the running total (healed, multi_ko_points, evolutions, sniper_kos, poison_kos, ...)
 	var stat := String(def.get("stat", ""))
 	if stat.begins_with("bonus:"):
 		var parts := stat.split(":")
-		var reached := int((prog.get(GameState.BONUS_BEST_KEY, {}) as Dictionary).get(parts[1], 0))
-		return 1 if reached >= (int(parts[2]) if parts.size() > 2 else 1) else 0
+		return int((prog.get(GameState.BONUS_COUNTS_KEY, {}) as Dictionary).get(
+				"%s:%s" % [parts[1], parts[2] if parts.size() > 2 else "1"], 0))
 	if stat.begins_with("best:"):
 		return int((prog.get(GameState.MATCH_BEST_KEY, {}) as Dictionary).get(stat.substr(5), 0))
 	if stat.begins_with("total:"):
@@ -212,10 +212,10 @@ static func value_of(def: Dictionary, ctx: Dictionary) -> int:
 		"elders": return 1 if GameState.card_elders_beaten() >= GameState.CARD_ELDERS.size() else 0
 		"gym_challenge": return 1 if GameState.has_flag(GameState.GYM_CHALLENGE_COMPLETE_FLAG) else 0
 		"nemesis":
+			var most := 0
 			for rec in (prog.get(GameState.OPPONENT_RECORD_KEY, {}) as Dictionary).values():
-				if int((rec as Dictionary).get("w", 0)) >= 10:
-					return 1
-			return 0
+				most = maxi(most, int((rec as Dictionary).get("w", 0)))
+			return most
 	return 0
 
 

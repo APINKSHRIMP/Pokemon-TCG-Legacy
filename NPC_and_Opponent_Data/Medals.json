@@ -376,11 +376,11 @@
   "kind": "stat",
   "stat": "cards_owned",
   "tiers": [
-   100,
    500,
    1000,
-   2000,
-   5000
+   2500,
+   5000,
+   10000
   ],
   "desc": "Own %d cards.",
   "emblem": "glyph:cards"
@@ -392,9 +392,9 @@
   "kind": "stat",
   "stat": "cash_earned",
   "tiers": [
-   1000,
    5000,
    9999,
+   50000,
    99999
   ],
   "desc": "Earn $%d in total.",
@@ -407,12 +407,12 @@
   "kind": "stat",
   "stat": "packs_opened",
   "tiers": [
-   10,
-   25,
    50,
    100,
    200,
-   500
+   350,
+   500,
+   1000
   ],
   "desc": "Open %d packs.",
   "emblem": "glyph:packs"
@@ -424,11 +424,11 @@
   "kind": "stat",
   "stat": "matches_won",
   "tiers": [
-   10,
    25,
    50,
    100,
    200,
+   350,
    500
   ],
   "desc": "Win %d matches.",
@@ -441,7 +441,7 @@
   "kind": "stat",
   "stat": "coins_owned",
   "tiers": [
-   10,
+   25,
    50,
    100,
    200,
@@ -457,8 +457,8 @@
   "kind": "stat",
   "stat": "costumes_owned",
   "tiers": [
-   5,
-   20,
+   10,
+   25,
    50,
    100,
    "all"
@@ -473,9 +473,9 @@
   "kind": "stat",
   "stat": "sleeves_owned",
   "tiers": [
-   10,
-   25,
-   75,
+   20,
+   40,
+   80,
    150,
    "all"
   ],
@@ -489,11 +489,11 @@
   "kind": "stat",
   "stat": "fish_caught",
   "tiers": [
-   10,
-   50,
-   100,
-   250,
-   500
+   25,
+   75,
+   150,
+   300,
+   600
   ],
   "desc": "Catch %d fish.",
   "emblem": "glyph:fish"
@@ -505,9 +505,9 @@
   "kind": "stat",
   "stat": "fish_species",
   "tiers": [
-   5,
    10,
    20,
+   30,
    50,
    "all"
   ],
@@ -521,10 +521,10 @@
   "kind": "stat",
   "stat": "prizes_taken",
   "tiers": [
-   50,
-   200,
-   500,
-   1000
+   100,
+   300,
+   750,
+   1500
   ],
   "desc": "Take %d Prize cards.",
   "emblem": "glyph:prizes"
@@ -536,11 +536,11 @@
   "kind": "stat",
   "stat": "coin_flips",
   "tiers": [
-   25,
    100,
-   200,
    500,
-   1000
+   1000,
+   2500,
+   5000
   ],
   "desc": "Flip %d coins in matches.",
   "emblem": "glyph:flips"
@@ -584,7 +584,7 @@
   "kind": "stat",
   "stat": "total:multi_ko_points",
   "tiers": [
-   10,
+   25,
    50,
    100,
    250,
@@ -600,7 +600,7 @@
   "kind": "stat",
   "stat": "total:sniper_kos",
   "tiers": [
-   10,
+   25,
    50,
    100,
    250,
@@ -616,11 +616,11 @@
   "kind": "stat",
   "stat": "total:healed",
   "tiers": [
-   250,
    1000,
-   2000,
-   4000,
-   10000
+   2500,
+   5000,
+   10000,
+   20000
   ],
   "desc": "Heal %d damage in total.\n• Only counts in matches you win",
   "emblem": "glyph:healer"
@@ -632,9 +632,9 @@
   "kind": "stat",
   "stat": "total:evolutions",
   "tiers": [
-   20,
-   100,
-   250,
+   50,
+   150,
+   400,
    1000,
    2500
   ],
@@ -680,11 +680,11 @@
   "kind": "stat",
   "stat": "total:inflicts",
   "tiers": [
-   25,
-   100,
-   250,
-   500,
-   1000
+   50,
+   150,
+   300,
+   600,
+   1200
   ],
   "desc": "Give your opponent's Pokemon %d Special Conditions.\n• Asleep, Confused, Paralyzed and Poisoned all count\n• Only counts in matches you win",
   "emblem": "glyph:inflictor"
@@ -696,11 +696,14 @@
   "kind": "stat",
   "stat": "bonus:board_wipe:1",
   "tiers": [
-   1
+   5,
+   10,
+   20,
+   35,
+   50
   ],
-  "desc": "Knock Out 6 of your opponent's Pokemon in a single turn and win the match.",
-  "emblem": "glyph:board_wipe",
-  "metal": "platinum"
+  "desc": "Win %d matches in which you Knock Out 6 of your opponent's Pokemon in a single turn.",
+  "emblem": "glyph:board_wipe"
  },
  {
   "id": "crazy_damage",
@@ -709,11 +712,14 @@
   "kind": "stat",
   "stat": "bonus:damage:5",
   "tiers": [
-   1
+   5,
+   10,
+   20,
+   35,
+   50
   ],
-  "desc": "Do 500 or more damage with a single attack and win the match.",
-  "emblem": "glyph:burst",
-  "metal": "platinum"
+  "desc": "Win %d matches in which you do 500 or more damage with a single attack.",
+  "emblem": "glyph:burst"
  },
  {
   "id": "ultra_healer",
@@ -722,11 +728,14 @@
   "kind": "stat",
   "stat": "bonus:healer:4",
   "tiers": [
-   1
+   5,
+   10,
+   20,
+   35,
+   50
   ],
-  "desc": "Heal 1,000 or more damage in a single match and win it.",
-  "emblem": "glyph:heart_plus",
-  "metal": "platinum"
+  "desc": "Win %d matches in which you heal 1,000 or more damage.",
+  "emblem": "glyph:heart_plus"
  },
  {
   "id": "super_comeback",
@@ -735,11 +744,14 @@
   "kind": "stat",
   "stat": "bonus:comeback:2",
   "tiers": [
-   1
+   5,
+   10,
+   20,
+   35,
+   50
   ],
-  "desc": "Win a match after falling 5 Prize cards behind your opponent.",
-  "emblem": "glyph:comeback",
-  "metal": "platinum"
+  "desc": "Win %d matches after falling 5 Prize cards behind your opponent.",
+  "emblem": "glyph:comeback"
  },
  {
   "id": "only_one",
@@ -748,11 +760,14 @@
   "kind": "stat",
   "stat": "bonus:only_one:1",
   "tiers": [
-   1
+   5,
+   10,
+   20,
+   35,
+   50
   ],
-  "desc": "Win a match with only one Pokemon ever played.\n• Never put a Pokemon on your Bench (evolving it is fine)",
-  "emblem": "glyph:one",
-  "metal": "platinum"
+  "desc": "Win %d matches with only one Pokemon ever played.\n• Never put a Pokemon on your Bench (evolving it is fine)",
+  "emblem": "glyph:one"
  },
  {
   "id": "last_resort",
@@ -761,11 +776,14 @@
   "kind": "stat",
   "stat": "bonus:last_resort:1",
   "tiers": [
-   1
+   5,
+   10,
+   20,
+   35,
+   50
   ],
-  "desc": "Win a match with your Active Pokemon on 10 HP or less and nothing on your Bench.",
-  "emblem": "glyph:last_resort",
-  "metal": "platinum"
+  "desc": "Win %d matches with your Active Pokemon on 10 HP or less and nothing on your Bench.",
+  "emblem": "glyph:last_resort"
  },
  {
   "id": "empty_deck",
@@ -774,11 +792,14 @@
   "kind": "stat",
   "stat": "bonus:empty_deck:1",
   "tiers": [
-   1
+   5,
+   10,
+   20,
+   35,
+   50
   ],
-  "desc": "Win a match with no cards left in your deck.",
-  "emblem": "glyph:empty_deck",
-  "metal": "platinum"
+  "desc": "Win %d matches with no cards left in your deck.",
+  "emblem": "glyph:empty_deck"
  },
  {
   "id": "speedrun",
@@ -787,11 +808,14 @@
   "kind": "stat",
   "stat": "bonus:speedrun:1",
   "tiers": [
-   1
+   5,
+   10,
+   20,
+   35,
+   50
   ],
-  "desc": "Win a match within 6 turns (3 each).",
-  "emblem": "glyph:bolt",
-  "metal": "platinum"
+  "desc": "Win %d matches within 6 turns (3 each).",
+  "emblem": "glyph:bolt"
  },
  {
   "id": "marathon",
@@ -800,11 +824,14 @@
   "kind": "stat",
   "stat": "bonus:marathon:1",
   "tiers": [
-   1
+   5,
+   10,
+   20,
+   35,
+   50
   ],
-  "desc": "Win a match that lasts more than 49 turns.\n• Both players' turns count",
-  "emblem": "glyph:hourglass",
-  "metal": "platinum"
+  "desc": "Win %d matches that last more than 49 turns.\n• Both players' turns count",
+  "emblem": "glyph:hourglass"
  },
  {
   "id": "hitting_yourself",
@@ -813,11 +840,14 @@
   "kind": "stat",
   "stat": "bonus:confusion_master:1",
   "tiers": [
-   1
+   5,
+   10,
+   20,
+   35,
+   50
   ],
-  "desc": "Win a match in which one of your opponent's Pokemon Knocks itself Out with Confusion.",
-  "emblem": "glyph:dizzy",
-  "metal": "platinum"
+  "desc": "Win %d matches in which one of your opponent's Pokemon Knocks itself Out with Confusion.",
+  "emblem": "glyph:dizzy"
  },
  {
   "id": "no_way",
@@ -826,11 +856,14 @@
   "kind": "stat",
   "stat": "best:flips_heads",
   "tiers": [
-   25
+   10,
+   15,
+   20,
+   25,
+   30
   ],
-  "desc": "Flip 25 heads in a single match.\n• Only counts in matches you win",
-  "emblem": "glyph:coin_h",
-  "metal": "platinum"
+  "desc": "Flip %d heads in a single match.\n• Only counts in matches you win",
+  "emblem": "glyph:coin_h"
  },
  {
   "id": "rigged",
@@ -839,11 +872,14 @@
   "kind": "stat",
   "stat": "best:flips_tails",
   "tiers": [
-   25
+   10,
+   15,
+   20,
+   25,
+   30
   ],
-  "desc": "Flip 25 tails in a single match.\n• Only counts in matches you win",
-  "emblem": "glyph:coin_t",
-  "metal": "platinum"
+  "desc": "Flip %d tails in a single match.\n• Only counts in matches you win",
+  "emblem": "glyph:coin_t"
  },
  {
   "id": "type_grass",
@@ -987,10 +1023,10 @@
   "kind": "archetype",
   "key": "leader:Brock",
   "tiers": [
-   1,
    5,
    10,
-   20
+   20,
+   50
   ],
   "desc": "Win %d matches with a deck of ONLY Brock's Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any Pokemon without Brock in its name\n• Pokemon and Energy types do not matter\n• Trainer card names do not matter",
   "emblem": "badge:boulder"
@@ -1002,10 +1038,10 @@
   "kind": "archetype",
   "key": "leader:Misty",
   "tiers": [
-   1,
    5,
    10,
-   20
+   20,
+   50
   ],
   "desc": "Win %d matches with a deck of ONLY Misty's Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any Pokemon without Misty in its name\n• Pokemon and Energy types do not matter\n• Trainer card names do not matter",
   "emblem": "badge:cascade"
@@ -1017,10 +1053,10 @@
   "kind": "archetype",
   "key": "leader:Lt. Surge",
   "tiers": [
-   1,
    5,
    10,
-   20
+   20,
+   50
   ],
   "desc": "Win %d matches with a deck of ONLY Lt. Surge's Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any Pokemon without Lt. Surge in its name\n• Pokemon and Energy types do not matter\n• Trainer card names do not matter",
   "emblem": "badge:thunder"
@@ -1032,10 +1068,10 @@
   "kind": "archetype",
   "key": "leader:Erika",
   "tiers": [
-   1,
    5,
    10,
-   20
+   20,
+   50
   ],
   "desc": "Win %d matches with a deck of ONLY Erika's Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any Pokemon without Erika in its name\n• Pokemon and Energy types do not matter\n• Trainer card names do not matter",
   "emblem": "badge:rainbow"
@@ -1047,10 +1083,10 @@
   "kind": "archetype",
   "key": "leader:Koga",
   "tiers": [
-   1,
    5,
    10,
-   20
+   20,
+   50
   ],
   "desc": "Win %d matches with a deck of ONLY Koga's Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any Pokemon without Koga in its name\n• Pokemon and Energy types do not matter\n• Trainer card names do not matter",
   "emblem": "badge:soul"
@@ -1062,10 +1098,10 @@
   "kind": "archetype",
   "key": "leader:Sabrina",
   "tiers": [
-   1,
    5,
    10,
-   20
+   20,
+   50
   ],
   "desc": "Win %d matches with a deck of ONLY Sabrina's Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any Pokemon without Sabrina in its name\n• Pokemon and Energy types do not matter\n• Trainer card names do not matter",
   "emblem": "badge:marsh"
@@ -1077,10 +1113,10 @@
   "kind": "archetype",
   "key": "leader:Blaine",
   "tiers": [
-   1,
    5,
    10,
-   20
+   20,
+   50
   ],
   "desc": "Win %d matches with a deck of ONLY Blaine's Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any Pokemon without Blaine in its name\n• Pokemon and Energy types do not matter\n• Trainer card names do not matter",
   "emblem": "badge:volcano"
@@ -1092,10 +1128,10 @@
   "kind": "archetype",
   "key": "leader:Giovanni",
   "tiers": [
-   1,
    5,
    10,
-   20
+   20,
+   50
   ],
   "desc": "Win %d matches with a deck of ONLY Giovanni's Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any Pokemon without Giovanni in its name\n• Pokemon and Energy types do not matter\n• Trainer card names do not matter",
   "emblem": "badge:earth"
@@ -1107,10 +1143,10 @@
   "kind": "archetype",
   "key": "leader:Rocket",
   "tiers": [
-   1,
    5,
    10,
-   20
+   20,
+   50
   ],
   "desc": "Win %d matches with a deck of ONLY Rocket's Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any Pokemon without Rocket in its name\n• Pokemon and Energy types do not matter\n• Trainer card names do not matter",
   "emblem": "badge:letter_r"
@@ -1148,11 +1184,14 @@
   "kind": "stat",
   "stat": "nemesis",
   "tiers": [
-   1
+   10,
+   20,
+   30,
+   50,
+   100
   ],
-  "desc": "Beat the same opponent 10 times.",
-  "emblem": "glyph:fists",
-  "metal": "platinum"
+  "desc": "Beat the same opponent %d times.",
+  "emblem": "glyph:fists"
  },
  {
   "id": "super_lucky",

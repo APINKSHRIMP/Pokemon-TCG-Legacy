@@ -187,22 +187,12 @@
       "friendly_name": "Blaine",
       "message_colour": "dark_red"
     },
-    "Gym Challenge Blaine Locked": {
-      "sprite": "Gym_Challenge_Blaine",
-      "friendly_name": "Blaine",
-      "message_colour": "dark_red"
-    },
     "Gym Challenge Brock Defeated": {
       "sprite": "Gym_Challenge_Brock",
       "friendly_name": "Brock",
       "message_colour": "orange"
     },
     "Gym Challenge Erika Defeated": {
-      "sprite": "Gym_Challenge_Erika",
-      "friendly_name": "Erika",
-      "message_colour": "green"
-    },
-    "Gym Challenge Erika Locked": {
       "sprite": "Gym_Challenge_Erika",
       "friendly_name": "Erika",
       "message_colour": "green"
@@ -222,17 +212,7 @@
       "friendly_name": "Koga",
       "message_colour": "dark_green"
     },
-    "Gym Challenge Koga Locked": {
-      "sprite": "Gym_Challenge_Koga",
-      "friendly_name": "Koga",
-      "message_colour": "dark_green"
-    },
     "Gym Challenge Lt. Surge Defeated": {
-      "sprite": "Gym_Challenge_Lt_Surge",
-      "friendly_name": "Lt. Surge",
-      "message_colour": "yellow"
-    },
-    "Gym Challenge Lt. Surge Locked": {
       "sprite": "Gym_Challenge_Lt_Surge",
       "friendly_name": "Lt. Surge",
       "message_colour": "yellow"
@@ -242,17 +222,7 @@
       "friendly_name": "Misty",
       "message_colour": "light_blue"
     },
-    "Gym Challenge Misty Locked": {
-      "sprite": "Gym_Challenge_Misty",
-      "friendly_name": "Misty",
-      "message_colour": "light_blue"
-    },
     "Gym Challenge Sabrina Defeated": {
-      "sprite": "Gym_Challenge_Sabrina",
-      "friendly_name": "Sabrina",
-      "message_colour": "purple"
-    },
-    "Gym Challenge Sabrina Locked": {
       "sprite": "Gym_Challenge_Sabrina",
       "friendly_name": "Sabrina",
       "message_colour": "purple"
@@ -1563,6 +1533,21 @@
       "sprite": "NPC122",
       "friendly_name": "Deck Enthusiast",
       "message_colour": "aqua"
+    },
+    "Olly Challenger": {
+      "sprite": "1Olly_Jeans_Bag",
+      "message_colour": "dark_blue",
+      "friendly_name": "Olly"
+    },
+    "Ellie Challenger": {
+      "sprite": "1Ellie_Dress",
+      "message_colour": "light_pink",
+      "friendly_name": "Ellie"
+    },
+    "Alexander Challenger": {
+      "sprite": "1Alexander",
+      "message_colour": "yellow",
+      "friendly_name": "Alexander"
     }
   },
   "opponents": {

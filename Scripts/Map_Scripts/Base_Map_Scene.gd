@@ -130,6 +130,11 @@ const FISH_NOT_OPEN_YET_TEXT := "The FISH door is locked. It seems it hasn't ope
 const TOWN_HALL_UPSTAIRS_CLOSED_TEXT := "The way upstairs is roped off. It isn't open to the public yet."
 ## Town Hall upstairs after the Gym Challenge, until club membership is bought.
 const TOWN_HALL_MEMBERS_ONLY_TEXT := "Only club members allowed upstairs. If you're interested then register at the desk."
+## The Gym Plaza is still being built until this date.
+const GYM_PLAZA_OPEN_DATE := 9
+const GYM_PLAZA_CLOSED_TEXT := "Gym Plaza is closed for finishing touches! We're still hanging the banners and nobody can find the ladder. Come back on day %d!"
+const GYM_CHALLENGE_START_DATE := 13
+const GYM_HALL_NOT_STARTED_TEXT := "The Gym Hero Challenge starts on day %d. The hall is locked until then."
 const GYM_HALL_ENTRANTS_ONLY_TEXT := "Only registered entrants allowed through. Register for the Gym Hero Challenge at the desk, you'll need your Medal of Elders."
 
 ## The message for a locked door, or "" when it opens.
@@ -144,6 +149,12 @@ func _locked_door_text(target_map: String) -> String:
 	if target_map == "Gym_Challenge_Hall" and not DebugMode.is_enabled() \
 			and not GameState.has_flag(GameState.GYM_CHALLENGE_ENTRY_FLAG):
 		return GYM_HALL_ENTRANTS_ONLY_TEXT
+	if target_map == "Gym_Challenge_Hall" and not DebugMode.is_enabled() \
+			and GameState.get_date() < GYM_CHALLENGE_START_DATE:
+		return GYM_HALL_NOT_STARTED_TEXT % GYM_CHALLENGE_START_DATE
+	if target_map == "Gym_Plaza" and get_map_data_name() == "Verdant_Forest" and not DebugMode.is_enabled() \
+			and GameState.get_date() < GYM_PLAZA_OPEN_DATE:
+		return GYM_PLAZA_CLOSED_TEXT % GYM_PLAZA_OPEN_DATE
 	# Coming back from inside the same building (Fish_Shop_Downstairs -> Fish_Shop).
 	if get_scene_path().get_file().get_basename().begins_with(target_map):
 		return ""

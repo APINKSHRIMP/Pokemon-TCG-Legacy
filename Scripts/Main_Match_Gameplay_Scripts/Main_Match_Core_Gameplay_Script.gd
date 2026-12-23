@@ -6406,9 +6406,12 @@ func load_deck_from_file(deck_file_path: String) -> Array:
 	if deck_json_parse_result != OK:
 		return deck
 	
-	# Load the deck as parsed data
-	var deck_data = new_json_object.data
+	return build_deck(new_json_object.data)
 
+
+## A shuffled deck of card objects from its [{id, count}] list.
+func build_deck(deck_data: Array) -> Array:
+	var deck = []
 	# Start every card's image loading on background threads now, so the hand,
 	# bench and pile views never wait on the disk mid-match (SceneCache card cache).
 	var image_paths : Array = []
@@ -6451,6 +6454,11 @@ func load_deck_from_file(deck_file_path: String) -> Array:
 	# Pass the deck back as a saved variable
 	return deck
 
+func _locked_player_cards() -> Array:
+	if GameState.autotest != null or GameState.test_match_mode or GameState.theme_battle_active:
+		return []
+	return Tournament.locked_cards_for(GameState.current_opponent_name)
+
 # Main function to set up the player's deck and hand at match start
 func setup_player():
 	
@@ -6462,15 +6470,16 @@ func setup_player():
 	if GameState.autotest != null:
 		player_deck_path = GameState.autotest_player_deck_path
 
-	# Load and shuffle deck
-	player_deck = load_deck_from_file(player_deck_path)
+	# A tournament leader is always fought with the deck locked in at the desk.
+	var locked: Array = _locked_player_cards()
+	player_deck = load_deck_from_file(player_deck_path) if locked.is_empty() else build_deck(locked)
 	_medal_archetypes = MedalData.classify_deck(player_deck)
 	if GameState.autotest != null:
 		GameState.autotest.stack_player_deck(player_deck)   # AUTOTEST --stack: no-op otherwise
 	tutorial.stack_deck(player_deck, false)
 
 	# Draw opening hand with mulligan (opening_hand_size match effect may override the count)
-	player_hand = draw_opening_hand(player_deck, "Player", match_effects.opening_hand_size(false))
+	player_hand = draw_opening_hand(player_deck, match_effects.opening_hand_size(false), _opening_needs(false))
 	
 	# Display the hand on the main screen at the top centre
 	_place_player_hand_box()
@@ -6494,21 +6503,66 @@ func setup_opponent(opponent_id: String):
 	tutorial.stack_deck(opponent_deck, true)
 
 	# Draw opening cards and mulligan (opening_hand_size match effect may override the count)
-	opponent_hand = draw_opening_hand(opponent_deck, "Opponent", match_effects.opening_hand_size(true))
+	opponent_hand = draw_opening_hand(opponent_deck, match_effects.opening_hand_size(true), _opening_needs(true))
 	
 	# Display the cards in the top right in tiny size just for visual cue
 	display_hand_cards_array(opponent_hand, opponent_hand_container, OPP_HAND_CARD, hide_hidden_cards, 1300.0, 12, opponent_sleeve_path)
 
+## Battles against the people the story is about: neither side should lose them to an unplayable opening hand.
+const NAMED_BATTLES := ["Olly", "Ellie", "Alexander", "Card Elder", "Ex Gym Leader", "Gym Challenge Brock",
+	"Gym Challenge Misty", "Gym Challenge Lt. Surge", "Gym Challenge Erika", "Gym Challenge Koga",
+	"Gym Challenge Sabrina", "Gym Challenge Blaine", "Gym Challenge Giovanni", "Gym Hero", "Neo Leader", "Mewtwo"]
+const NAMED_CPU_NEEDS := {"basic": 2, "energy": 3, "trainer": 2}
+const NAMED_PLAYER_NEEDS := {"basic": 2, "energy": 2}
+const MAX_OPENING_REDRAWS := 2000
+
+func _opening_needs(is_opponent: bool) -> Dictionary:
+	if tutorial.active() or GameState.theme_battle_active:
+		return {}
+	var against: String = GameState.current_opponent_name
+	if GameState.autotest != null:
+		against = str(GameState.autotest_opponent_data.get("name", ""))
+	for who in NAMED_BATTLES:
+		if against.begins_with(who):
+			if is_opponent:
+				return {} if tutorial.stacks_opponent() else NAMED_CPU_NEEDS
+			return {} if GameState.is_hard_mode() else NAMED_PLAYER_NEEDS
+	return {}
+
+func _count_kinds(cards: Array) -> Dictionary:
+	var out := {"basic": 0, "energy": 0, "trainer": 0}
+	for c in cards:
+		if is_basic_pokemon(c):
+			out["basic"] += 1
+		elif c.metadata.get("supertype", "") == "Energy":
+			out["energy"] += 1
+		elif c.metadata.get("supertype", "") == "Trainer":
+			out["trainer"] += 1
+	return out
+
+## `needs` cut down to what the deck holds and the hand has room for (Trainers go first, then Energy).
+func _reachable_needs(deck: Array, needs: Dictionary, hand_size: int) -> Dictionary:
+	var has := _count_kinds(deck)
+	var out := {}
+	var room := hand_size
+	for kind in ["basic", "energy", "trainer"]:
+		out[kind] = mini(mini(int(needs.get(kind, 0)), has[kind]), room)
+		room -= out[kind]
+	return out
+
 # Function to draw opening hand with mulligan logic for both player and opponent
 # hand_size -1 = use the default (amount_of_cards_to_draw); otherwise the opening_hand_size match effect override
-func draw_opening_hand(deck: Array, player_name: String = "", hand_size: int = -1) -> Array:
+# `needs` {basic, energy, trainer} = the least a named battle's hand may hold: it is reshuffled until it does.
+func draw_opening_hand(deck: Array, hand_size: int = -1, needs: Dictionary = {}) -> Array:
 	# Set the opening variables that will be overwritten by the function
 	var hand = []
-	var has_basic_pokemon = false
+	var playable = false
 	var cards_to_draw = amount_of_cards_to_draw if hand_size <= 0 else hand_size
+	needs = _reachable_needs(deck, needs, cards_to_draw)
+	var redraws := 0
 
 	# We need to mulligan if no basic pokemon in hand for each draw.
-	while not has_basic_pokemon:
+	while not playable:
 
 		# Clear the hand every time this loops otherwise cards would just be continued to be added
 		hand.clear()
@@ -6525,18 +6579,16 @@ func draw_opening_hand(deck: Array, player_name: String = "", hand_size: int = -
 			# Add to the hand
 			hand.append(drawn_card)
 		
-		# Check if hand contains at least one Basic Pokemon, if not hand needs to go back in deck and reshuffle
-		for card_uid in hand:
-			
-			# Is_Basic_pokemon is a function written to check if an array (the hand) contains a basic pokemon
-			if is_basic_pokemon(card_uid):
-				
-				# If one is found then we don't need to keep looping and retrying so exit out of function
-				has_basic_pokemon = true
-				break
+		# At least one Basic Pokemon, always; the rest of `needs` gives up after MAX_OPENING_REDRAWS.
+		var held := _count_kinds(hand)
+		playable = held["basic"] > 0
+		if redraws < MAX_OPENING_REDRAWS:
+			for kind in needs:
+				playable = playable and held[kind] >= needs[kind]
+		redraws += 1
 		
-		# If no Basic Pokemon, mulligan
-		if not has_basic_pokemon:
+		# If not, mulligan
+		if not playable:
 			
 			# Put hand back into deck
 			for card_uid in hand:
@@ -7565,8 +7617,9 @@ func game_end_logic(loser_is_player: bool, is_draw: bool = false) -> void:
 	GameState.record_match_result(GameState.battle_result == "win")
 	var medal_win: bool = GameState.battle_result == "win"
 	var game_stats: Dictionary = league_stats.to_dict(self)
-	if medal_win and GameState.autotest == null and not GameState.test_match_mode:
-		GameState.league_game_stats.append(game_stats)   # LEAGUE: only WON games of a series count
+	game_stats["won"] = medal_win
+	if GameState.autotest == null and not GameState.test_match_mode and not GameState.last_match_forfeited:
+		GameState.league_game_stats.append(game_stats)
 	GameState.record_medal_match(medal_win, {
 		"archetypes": _medal_archetypes,
 		"flawless": medal_win and _medal_opp_start_prizes >= GameState.FLAWLESS_MIN_PRIZES and _medal_player_start_prizes >= GameState.FLAWLESS_MIN_PRIZES 				and opponent_prize_cards.size() == _medal_opp_start_prizes,
@@ -7735,10 +7788,14 @@ const COIN_GROUP_HOLD := 0.7          # s the landed row stays up before it clea
 func _roll_coin(flipper_is_opponent: bool, counts_as_luck: bool = true) -> bool:
 	GameState.bump_counter("coin_flips_total")
 	var rule_override: String = match_effects.coin_override(flipper_is_opponent)
-	var result: bool = (rule_override == "heads") if rule_override != "" else (coin_future.pop_front() if not coin_future.is_empty() else (randi() % 2 == 0))
+	var result: bool = (rule_override == "heads") if rule_override != "" else (coin_future.pop_front() if not coin_future.is_empty() else _fresh_coin(flipper_is_opponent))
 	if not flipper_is_opponent and rule_override == "" and counts_as_luck:
 		league_stats.note_flip(result)
 	return result
+
+func _fresh_coin(flipper_is_opponent: bool) -> bool:
+	return match_effects.roll_heads(flipper_is_opponent,
+			attack_effects.current_attacker if attack_effects.is_attack_in_progress() else null)
 
 func _flip_coin_group(n: int, flipper_is_opponent: bool) -> Array:
 	irrevocable_steps += 1
@@ -7811,7 +7868,7 @@ func peek_coins(n: int) -> Array:
 	if match_effects.coin_override(true) != "":
 		return []
 	while coin_future.size() < n:
-		coin_future.append(randi() % 2 == 0)
+		coin_future.append(match_effects.roll_heads(true, opponent_active_pokemon))
 	return coin_future.slice(0, n)
 
 signal coin_call_made(called_heads: bool)
@@ -7983,7 +8040,7 @@ func flip_coin(silent: bool = false, flipper_is_opponent: bool = false, counts_a
 	GameState.bump_counter("coin_flips_total")   # MEDALS (every flip, heads or tails)
 	# MATCH EFFECT: coin_flip_override — every flip forced to heads/tails (animation still plays)
 	var rule_override: String = match_effects.coin_override(flipper_is_opponent)
-	var result: bool = (rule_override == "heads") if rule_override != "" else (coin_future.pop_front() if not coin_future.is_empty() else (randi() % 2 == 0))
+	var result: bool = (rule_override == "heads") if rule_override != "" else (coin_future.pop_front() if not coin_future.is_empty() else _fresh_coin(flipper_is_opponent))
 	if not flipper_is_opponent and rule_override == "" and counts_as_luck:
 		league_stats.note_flip(result)   # LEAGUE: lucky heads / unlucky tails
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_coin_flip_sound)
@@ -8043,7 +8100,7 @@ func flip_coin(silent: bool = false, flipper_is_opponent: bool = false, counts_a
 		if use_esp:
 			esp_owner.gym1_sabrina_esp_credit_active = false
 			await show_message("SABRINA'S ESP — RE-FLIPPING!")
-			result = (randi() % 2 == 0)
+			result = _fresh_coin(flipper_is_opponent)
 			coin.texture = heads_tex if result else tex_tails
 			if result:
 				if sparkles:
@@ -8609,9 +8666,6 @@ func inbetween_turn_checks(player_turn_just_ended: bool = true) -> void:
 	# MATCH EFFECT: end_of_turn_heal — every pokemon in play (active + bench) heals X
 	# between turns.
 	for heal_side in [false, true]:
-		var rule_heal = match_effects.end_of_turn_heal_amount(heal_side)
-		if rule_heal <= 0:
-			continue
 		var side_active = opponent_active_pokemon if heal_side else player_active_pokemon
 		var side_bench = opponent_bench if heal_side else player_bench
 		var side_pokemon = []
@@ -8619,7 +8673,8 @@ func inbetween_turn_checks(player_turn_just_ended: bool = true) -> void:
 			side_pokemon.append(side_active)
 		side_pokemon.append_array(side_bench)
 		for heal_target in side_pokemon:
-			if heal_target.current_hp < heal_target.get_max_hp() and not heal_target.is_bench_token:
+			var rule_heal: int = match_effects.end_of_turn_heal_amount(heal_target, heal_side, heal_side != player_turn_just_ended)
+			if rule_heal > 0 and heal_target.current_hp < heal_target.get_max_hp() and not heal_target.is_bench_token:
 				await card_ops.heal_pokemon(heal_target, rule_heal, heal_side)
 				if _should_bail():
 					return
@@ -10174,6 +10229,8 @@ func calculate_final_damage(base_damage: int, attacking_types: Array, defending_
 			skip_weakness = match_effects.ignore_weakness(match_effects.is_card_on_opponent_side(attacker_pokemon))
 		else:
 			skip_weakness = match_effects.ignore_weakness_global()
+	if not skip_weakness:
+		skip_weakness = match_effects.has_no_weakness(defending_pokemon, match_effects.is_card_on_opponent_side(defending_pokemon))
 	# EX7 Dragon Veil (Kingdra) / Dark Condition (Rocket's Entei ex): defender has no Weakness.
 	if not skip_weakness and powers_and_bodies.has_no_weakness_body(defending_pokemon):
 		skip_weakness = true
@@ -10238,7 +10295,7 @@ func calculate_final_damage(base_damage: int, attacking_types: Array, defending_
 	# MATCH EFFECT: ignore_resistance — same side-awareness rules as ignore_weakness above
 	if not skip_resistance:
 		if attacker_pokemon != null:
-			skip_resistance = match_effects.ignore_resistance(match_effects.is_card_on_opponent_side(attacker_pokemon))
+			skip_resistance = match_effects.ignore_resistance(match_effects.is_card_on_opponent_side(attacker_pokemon), attacker_pokemon)
 		else:
 			skip_resistance = match_effects.ignore_resistance_global()
 	if not skip_resistance:
@@ -10370,7 +10427,7 @@ func calculate_final_damage(base_damage: int, attacking_types: Array, defending_
 			damage += rule_bonus
 			modifiers_applied.append("RULE +" + str(rule_bonus))
 
-	# MATCH EFFECT: type_damage_reduction — defender-keyed, so it also applies to
+	# MATCH EFFECT: damage_reduction / type_damage_reduction — defender-keyed, so it also applies to
 	# attacker-less planning calls (the CPU correctly values it when choosing attacks)
 	if damage > 0:
 		var rule_reduction = match_effects.damage_reduction_for(defending_pokemon, match_effects.is_card_on_opponent_side(defending_pokemon))
@@ -10423,14 +10480,11 @@ func show_self_damage_modifiers(pokemon: card_object, damage: int, is_opponent: 
 func apply_self_damage_modifiers(pokemon: card_object, damage: int) -> int:
 	if pokemon == null or damage <= 0:
 		return max(0, damage)
-	var original = damage
+	if match_effects.self_damage_blocked(pokemon, match_effects.is_card_on_opponent_side(pokemon)):
+		return 0
 	if pokemon.pluspower_count > 0:
 		damage += pokemon.pluspower_count * 10
-	var reduction = get_defender_reduction(pokemon, damage)
-	damage = max(0, damage - reduction)
-	if damage != original:
-		pass
-	return damage
+	return max(0, damage - get_defender_reduction(pokemon, damage))
 
 ############################################################# Knockout functions ##################################################################
 													
@@ -10871,7 +10925,7 @@ func apply_status_effect(effect: Dictionary, attacker: card_object, defender: ca
 		return
 
 	# MATCH EFFECT: no_status_effects — special conditions cannot be applied
-	if match_effects.status_blocked(is_target_opponent):
+	if match_effects.status_blocked(is_target_opponent, target_pokemon):
 		await show_message("SPECIAL MATCH RULE: STATUS EFFECTS CANNOT BE APPLIED!")
 		return
 
@@ -11305,7 +11359,7 @@ func get_retreat_cost(pokemon: card_object) -> int:
 
 	# MATCH EFFECT: free_retreat — retreating costs nothing for this side
 	var pokemon_is_opponent = (pokemon == opponent_active_pokemon or pokemon in opponent_bench)
-	if match_effects.retreat_is_free(pokemon_is_opponent):
+	if match_effects.retreat_is_free(pokemon_is_opponent, pokemon):
 		return 0
 
 	var cost = pokemon.metadata.get("retreatCost", []).size()
@@ -13494,7 +13548,7 @@ func vfx_debugger_open() -> bool:
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	# LEAGUE: a fresh match (or the first game of a series) starts a fresh tally of won games
+	# LEAGUE: a fresh match (or the first game of a series) starts a fresh tally
 	if not GameState.series_active or GameState.series_round_results.is_empty():
 		GameState.league_game_stats.clear()
 	# Chrome and board geometry first: everything below draws into the positions
@@ -13638,6 +13692,8 @@ func _ready() -> void:
 	if GameState.theme_battle_active:
 		# THEME DECK BATTLE: a real match in every way but the stakes - the CPU's hand stays hidden.
 		player_deck_name = str(GameState.theme_battle_player.get("name", ""))
+	elif not _locked_player_cards().is_empty():
+		player_deck_name = Tournament.locked_deck_name(Tournament.of_opponent(GameState.current_opponent_name))
 	elif GameState.test_match_mode:
 		player_deck_name = "TEST"
 		hide_hidden_cards = false
