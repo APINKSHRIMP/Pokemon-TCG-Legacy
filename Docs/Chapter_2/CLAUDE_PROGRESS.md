@@ -20,8 +20,19 @@ Newest at the bottom of each list. Next session: read `PLAN.md` section 2, `CLAU
 - **H, first half: Port Silver story** (`Silver_Story.gd` lists the stages; scenes in `Scripts/Cutscenes/Silver_*`, `Train_*`, `Burglar_Cutscene.gd`; people in
   `Characters/Story_Cast.json`; `Theft.gd`; `Guest_Bed.gd`). The first train waits until the maps in `SilverStory.NEEDED_MAPS` exist. All of it is in the debug cutscene menu.
 
-## In progress
-- H, second half: Neo+ rule, energy gifts, Shining slot, Bill and Uplink, dolls, games champion, silver League Points, buyer, tournament, VS packs.
+- **H, second half** (`Silver_Services.gd`, `Tournament_Desk.gd`, `Tournament.gd` "neo", `Neo_Tournament_Hall.gd`, `Neo_Champion_Cutscene.gd`, `Neo_Rules.gd`, `Dolls.gd`,
+  `Pokemon_Storage.gd`): Neo+ rule, Special Energy gifts, Shining slot, Neo League and points shop, Bill's Uplink, dolls, games champion, card buyer, gift shop, food hall,
+  restaurant, the tournament (entry from the day the bags are back, leaders from day 10), 10 VS packs and VS packs at $300, `neo_champion` in the debug cutscene menu.
+- **Southern Island shops**: 18-card pack hut (opens when si1 is complete), gifts, bait, captain, Alolan evolutions (Raichu added).
+- **Phone**: Mum, Dad and Coral, and Port Silver lines for everybody (the `silver` blocks in `Phone_Chat.json`).
+
+## Waiting for Astra
+Maps (the first train and boat stay shut until they exist, so nothing breaks), the three Neo starter decks, Neo, club and leader decks, pack and starter box art, `vs1.json`.
+- When `vs1.json` lands: I. VS card effects, one scripted test per card.
+- When their decks land: swap Ellie 11 from "Dark Cuties", Pikachu Mum's deck and prizes, extra club decks into a fifth rotation day.
+- `content_check` shows one error until `Port_Silver_Station.tscn` lands: the harbour station's door to it.
+
+Played through on grey stand-in rooms, not the real maps: every Port Silver scene and shop. A real match against a Neo leader has not been played, because their decks don't exist yet.
 
 ## Tools
 - `Scripts/Autotest/Dev_Check.gd`: compile every script, or picture / auto-advance any map. Options at the top of the file (`--keys=` presses

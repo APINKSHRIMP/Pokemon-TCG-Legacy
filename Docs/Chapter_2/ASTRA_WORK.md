@@ -156,11 +156,9 @@ at 25%: no clipped text, right symbols, right numbers.
   Missing: Tirtouga Carracosta Pyukumuku Dracovish Mareanie Toxapex Piplup Prinplup Empoleon Eiscue Arctovish Popplio Brionne
   Primarina Sobble Drizzile Inteleon Chewtle Drednaw Dondozo Tatsugiri Anorith Armaldo Lileep Cradily Wimpod Golisopod Klawf Stunfisk
   Clobbopus Grapploct Crabrawler Crabominable Pincurchin. Check the full schedule in `Spreadsheets/Fishing Schedule.xlsx` for others.
-- **Dolls:** cut both doll sheets in Downloads into single images in `Image_Assets/Dolls/<Name>.png`.
 - **Bicycles:** cut `bicycles.png` into single bikes and the empty rack in `Image_Assets/Map_Objects/Bikes/`.
 - **Packs:** `Image_Assets/Packs/neo1_a.png` and so on, 3 designs per Neo set, plus `si1_a.png` and `vs1_a.png` to `_c`. 457x726, the same crimped
   foil look as `gym1_a.png`. Starter boxes `starterdeck2_a/b/c.png`, matching `starterdeck1_a.png` (455x725).
-- **Silver League Point icon:** the purple one, in silver.
 - **Sleeves:** pick from `Unused Assets/Images/Sleeves`. Gen 2 for Port Silver, tropical and Alolan for Southern Island. List them with prices in
   the Inbox. These sleeve groups are always sold or given together by one person: van_gogh, Type_, Tapu_, Starter_, onions, oricorio,
   pikachu_kzzzap, 24_.
@@ -203,7 +201,23 @@ Follow `NPC_and_Opponent_Data/Characters/README.md`. One file per new map. Const
 - `Port_Silver`: `Hotel_Front`, `Station_Front`, `Rock_Pool_Olly`, `Docks_Alexander`, `Lake_Entrance`, `Burglar_Start`, `Burglar_Escape`.
 - `Port_Silver_Hotel`: `Mum`, `Dad`, `Reception_Desk`, `Lift`. `Port_Silver_Hotel_Corridor`: `Lift`. `Port_Silver_Hotel_Room`: `Bed` (the middle of the bed).
 - `Southern_Island_Lodge`: `Bed`, `Pokemon_Bed` (where the follower curls up).
-- `Port_Silver_Card_Mart`: `Deck_Seller`, `Pack_Seller`, `Ellie`.
+- `Port_Silver_Card_Mart`: `Deck_Seller`, `Pack_Seller`, `Card_Buyer`, `Ellie`.
+- `Port_Silver_Town_Hall`: `Registrar` (Neo League desk), `Points_Shop`.
+- `Port_Silver_Restaurant`: `Server` (behind the counter), `Games_Champion` (at a table, with room to stand below).
+- `Port_Silver_Gift_Shop`: `Gift_Seller`, `Doll_Seller`. `Port_Silver_Food_Hall`: `Food_Seller`.
+- `Southern_Island_Card_Hut`: `Card_Seller`. `Southern_Island_Gift_Hut`: `Gift_Seller`. `Southern_Island_Bait_Hut`: `Bait_Seller`.
+- `Neo_Tournament_Reception`: `Desk`. Its script is yours, a plain `BaseMapScene`.
+- `Neo_Tournament_Hall`: use my script `Scripts/Map_Scripts/Neo_Tournament_Hall.gd`. One marker per leader where they sit: `Falkner`, `Bugsy`, `Whitney`,
+  `Morty`, `Chuck`, `Jasmine`, `Pryce`, `Clair` (Clair's table is the grand one), plus `Announcer`. A Node2D called `Seats` holds one Marker2D per crowd seat,
+  named `Left_1`, `Left_2`, `Top_1`, `Right_1` and so on by the side of the hall they are on. The crowd fills itself.
+
+Every seller stands behind a counter or table with one free tile in front, facing down.
+
+**Neo leader decks** (section 4, group 9) are looked up by these names: Falkner `Violet Skies`, Bugsy `Hive Mind`, Whitney `Milk Money`, Morty `Curtain Call`,
+Chuck `Waterfall Training`, Jasmine `Iron Lighthouse`, Pryce `The Long Winter`, Clair `Dragon's Den`. They follow the Neo+ rules. Each leader has a rule that only
+helps their own named Pokemon (Falkner's retreat for free, Jasmine's take 10 less, and so on; see `Characters/Story_Cast.json`), so their VS Pokemon must matter.
+
+**The VS set** needs `Card_Set_Data/vs1.json` plus an entry in `Set_List.json`, and every card in it needs a `rarity`, or its packs hold 6 random cards. si1 has none on purpose.
 - `Train_Interior`: `Seat_Player`, `Seat_Ellie`, `Seat_Olly`, `Seat_Alexander`, `Luggage_Rack`, `Thief_Enter`, `Thief_Exit`.
 
 **The train crossing the sea** is a picture, not a map: `Image_Assets/Map_Objects/Train/Sea_Backdrop.webp` (at least 1920x540, joins up left to
@@ -213,9 +227,16 @@ right) and `Image_Assets/Map_Objects/Train/Train.webp` (side view, facing right,
 `Player_Data/Starter_Decks/` and one in `NPC_and_Opponent_Data/Opponent_Deck_Data/` (Ellie plays them). Box art, in that order:
 `Image_Assets/Packs/starterdeck2_a.png`, `_b`, `_c`. Neo packs: `neo1_a` to `neo4_c`.
 
-**The story's own people are done** (`Characters/Story_Cast.json`): Mum, Dad, Ellie, Olly, Alexander, the police sergeant, the thief, and both Card
-Mart sellers (Cornelius and Silas). Leave them out of your map files, and don't reuse these sprites: `0mum`, `0dad`, `Policeman3`, `Policeman4`,
-`Owner`, `Courier`, `Burglar`, `DepotAgent`, `OfficeWorker_M5`, `Skier_F`, `Sailor3`, `PokemonBreeder_F4`.
+**The story's own people are done** (`Characters/Story_Cast.json`): the family, the friends, the police sergeant, the thief, every shopkeeper and desk in the scenes
+above, Bill, all eight leaders and the announcer. Leave them out of your map files, and don't reuse these sprites: `0mum`, `0dad`, `Policeman3`, `Policeman4`,
+`Owner`, `Courier`, `Burglar`, `DepotAgent`, `OfficeWorker_M5`, `Skier_F`, `Sailor3`, `PokemonBreeder_F4`, `Beauty6`, `Beauty7`, `PunkGirl2`, `Bill`, `StreetBoy`,
+`Veteran_M4`, `ParasolLady`, `ParasolLady2`, `Youngster7`, `RisingStar_F`, `Gentleman9`, `Swimmer_M4`, `Fisher_M6`, and the Johto `Gym_Leader_*`. Their first names are taken too:
+Bertram, Cornelius, Silas, Jaxon, Augusto, Romy, Odette, Zeke, Kailani, Nalu, Makoa, Marlow.
+
+**Coins already promised:** everything in `cosmetic_shop_inventory.json`, the leaders' (`Lugia Silver`, `Celebi Green`, `Blissey Pink`, `Umbreon Black`, `Lucario Gold`,
+`Steelix Silver`, `Suicune Silver`, `Dragonite Gold 2`), and `Pikachu Silver 2`, `Crobat Pink`, `Azumarill Blue`. Don't give them to opponents.
+
+**Done, so not needed from you:** dolls, the silver points icon, sleeves for sale in both places, a normal-coloured Alolan Raichu.
 
 **Already used in the Town Hall, don't use again:** the ~80 people in `Characters/TownHall_Upstairs.json` (sprites, names and coins), plus the sprites
 `StaffMember`, `TeamRocket_M3` and `OfficeWorker_F2`. Bikes are done: `Image_Assets/Map_Objects/Bikes/Bikes.png`.

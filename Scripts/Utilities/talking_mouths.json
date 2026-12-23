@@ -4,5 +4,8 @@
   "Olly/Olly_Black":           { "mouth": [344, 287], "pixel": 10, "scale": 0.58, "open_down": true },
   "Ellie/Ellie_Hoodie":        { "mouth": [500, 300], "pixel": 8 },
   "Ellie/Ellie_Dress":         { "mouth": [500, 300], "pixel": 8 },
-  "Alexander/Alexander_Black": { "mouth": [269, 187], "pixel": 8, "scale": 0.42, "offset": [2, 0], "open_down": true }
+  "Alexander/Alexander_Black": { "mouth": [269, 187], "pixel": 8, "scale": 0.42, "offset": [2, 0], "open_down": true },
+  "Mum/Mum_Hotel":             { "mouth": [486, 306], "pixel": 12, "scale": 0.4, "open_down": true },
+  "Dad/Dad_Hotel":             { "mouth": [486, 216], "pixel": 12, "scale": 0.4, "open_down": true, "offset": [-30, 0] },
+  "Coral/Coral_Shop":          { "mouth": [558, 414], "pixel": 12, "scale": 0.4, "open_down": true }
 }
