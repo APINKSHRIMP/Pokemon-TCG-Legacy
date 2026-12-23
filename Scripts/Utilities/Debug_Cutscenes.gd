@@ -54,7 +54,7 @@ const STORY_KEYS := [
 	ForestTrioCutscene.STAGE_KEY, ForestTrioCutscene.ELLIE_RESULT_KEY,
 	ForestTrioCutscene.ALEX_RESULT_KEY, ForestTrioCutscene.FOREST_TRIO_DONE_FLAG,
 	GymChampionCutscene.STAGE_KEY, GymChampionCutscene.RESULT_KEY, GymChampionCutscene.PRIZES_KEY,
-	GymChampionCutscene.TRAVEL_FLAG, FishShopStaffCutscene.DONE_FLAG, "phone_log", "phone_read", "phone_said",
+	GymChampionCutscene.TRAVEL_FLAG, ColdWaterCall.ANNOUNCED_FLAG, ColdWaterCall.PLAN_KEY, FishShopStaffCutscene.DONE_FLAG, "phone_log", "phone_read", "phone_said",
 ]
 
 
@@ -144,6 +144,7 @@ static func entries() -> Array:
 			["Bed — the night and the credits", "champion_bed"],
 			["The next morning — the travel pass on the mat", "champion_pass"],
 			["Outside — Ellie's call about Port Silver", "champion_call"],
+			["The next day — Olly's call about the ice floes", "cold_water_call"],
 		]],
 		["WINDMILL", [
 			["Verdant Forest — the camper with the key (midnight)", "windmill_key"],
@@ -336,8 +337,8 @@ static func launch(id: String) -> void:
 
 		# ---- the Gym Challenge won ----
 		"champion_hall", "champion_ellie", "champion_ellie_won", "champion_ellie_lost", "champion_bed", \
-				"champion_pass", "champion_call":
-			var morning := id in ["champion_pass", "champion_call"]
+				"champion_pass", "champion_call", "cold_water_call":
+			var morning := id in ["champion_pass", "champion_call", "cold_water_call"]
 			_post_intro(fam, 14 if morning else 13, "Morning" if morning else ("Evening" if id == "champion_hall" else "Night"))
 			GameState.set_flag(GameState.GYM_CHALLENGE_COMPLETE_FLAG)
 			_set_beaten("Gym Challenge Giovanni", true)
@@ -357,6 +358,10 @@ static func launch(id: String) -> void:
 				"champion_pass":
 					GameState.progress[GymChampionCutscene.STAGE_KEY] = GymChampionCutscene.STAGE_PASS
 					_go_at(HOUSE_DOWN, HOUSE_BY_THE_MAT, "down")
+				"cold_water_call":
+					GameState.progress[GymChampionCutscene.STAGE_KEY] = GymChampionCutscene.STAGE_DONE
+					GameState.progress[ColdWaterCall.PLAN_KEY] = {"date": 14, "slot": 0}
+					_go(HARBOUR, "Player_House_Downstairs")
 				_:
 					GameState.progress[GymChampionCutscene.STAGE_KEY] = GymChampionCutscene.STAGE_CALL
 					_go(HARBOUR, "Player_House_Downstairs")

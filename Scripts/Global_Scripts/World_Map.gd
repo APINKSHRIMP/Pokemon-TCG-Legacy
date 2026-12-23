@@ -3,7 +3,8 @@ extends CanvasLayer
 
 ## The overworld map, shown on the phone.
 ##
-## One stitched picture (WorldMap1.png) holds all three outdoor areas.
+## One stitched picture (WorldMap1.png) holds the three mainland areas; an area with its own
+## "texture" is a separate picture, shown only while the player is there.
 ##
 ## Blips are a snapshot taken when the phone opens - nothing on the map moves while it is up:
 ##   - the current map uses its LIVE actors, where they are standing right now;
@@ -118,6 +119,9 @@ const AREAS := {
 		"band": Rect2(0, 400, 1280, 548), "always": false},
 	"Gym_Plaza":       {"scale": 0.2176, "offset": Vector2(245.4, -46.6),
 		"band": Rect2(0, 0, 1280, 400), "always": false},
+	"ColdWaterFishing": {"scale": 0.5, "offset": Vector2(200, 104),
+		"band": Rect2(0, 0, 928, 640), "always": false,
+		"texture": "res://Image_Assets/Map_Maps/ColdWaterFishing.png"},
 }
 
 ## Indoor maps -> [the outdoor area they belong to, the centre of their icon on the picture].
@@ -198,6 +202,7 @@ var _time: float = 0.0
 ## Each blip: {"pos": Vector2 picture px, "colour": Color, "radius": float, "kind": String,
 ## "phase": float}.
 var _blip_list: Array[Dictionary] = []
+var _texture_path := MAP_TEXTURE     # the picture that is open
 var _pic_image: Image = null         # the picture's pixels, for keeping blips off trees and water
 var _blocked: Dictionary = {}        # BLOCKED_COLOURS as RGBA ints, for a quick lookup
 
@@ -238,6 +243,15 @@ static func area_for(map_name: String) -> String:
 	if INTERIORS.has(map_name):
 		return INTERIORS[map_name][0]
 	return ""
+
+
+static func _texture_of(area: String) -> String:
+	return str(AREAS.get(area, {}).get("texture", MAP_TEXTURE))
+
+
+## Visited, and on the picture that is open.
+func _is_area_shown(area: String) -> bool:
+	return is_area_unlocked(area) and _texture_of(area) == _texture_path
 
 
 static func is_area_unlocked(area: String) -> bool:
@@ -316,9 +330,10 @@ func _build() -> void:
 	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_content.modulate.a = 0.0
 	_screen.add_child(_content)
-	var tex: Texture2D = load(MAP_TEXTURE) if ResourceLoader.exists(MAP_TEXTURE) else null
+	_texture_path = _texture_of(area_for(MapManager.get_map_data()))
+	var tex: Texture2D = load(_texture_path) if ResourceLoader.exists(_texture_path) else null
 	if tex == null:
-		push_warning("WorldMap: map picture missing at %s (needs importing?)" % MAP_TEXTURE)
+		push_warning("WorldMap: map picture missing at %s (needs importing?)" % _texture_path)
 	else:
 		var pic := TextureRect.new()
 		pic.texture = tex
@@ -358,6 +373,8 @@ func _build() -> void:
 func _build_fog() -> void:
 	_bounds = Rect2()
 	for area in AREAS:
+		if _texture_of(area) != _texture_path:
+			continue
 		var band: Rect2 = AREAS[area]["band"]
 		if is_area_unlocked(area):
 			_bounds = band if _bounds.size == Vector2.ZERO else _bounds.merge(band)
@@ -828,7 +845,7 @@ func _collect_blips() -> void:
 	var maps: Array = AREAS.keys() + INTERIORS.keys()
 	for map_name: String in maps:
 		var area := area_for(map_name)
-		if not is_area_unlocked(area):
+		if not _is_area_shown(area):
 			continue
 		var is_interior := INTERIORS.has(map_name)
 		var actors: Array[Dictionary] = _live_actors() if map_name == current \

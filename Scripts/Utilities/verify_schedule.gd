@@ -29,6 +29,7 @@ const MAPS := {
 	"Hotel": [1, 3],
 	"Cafe": [1, 3],
 	"DeepOceanFishing": [1, 3],
+	"ColdWaterFishing": [1, 3],
 }
 const TIMES := ["Morning", "Afternoon", "Evening", "Night", "Bedtime"]
 

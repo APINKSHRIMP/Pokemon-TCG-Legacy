@@ -264,6 +264,17 @@
 	"The Olly/Alexander talking-head art does not exist yet -- the calls play with an empty screen."
   ],
 
+  "cold_water_olly": {
+	"speaker": "Olly", "character": "Olly", "clothes": "Black", "pill_sprite": "1Olly_Jeans_Bag", "colour": "aqua",
+	"lines": [
+	  "Hey [NAME]! Or should I say hey CHAMP! I've still not got over it. I've told every single person who's come in the shop.",
+	  "Anyway, you remember I said I was sending a boat out exploring? Well they're back! They went north until it started snowing and then they just kept going!",
+	  "And they've found a brand new fishing spot, right up in the ice! There's Pokemon swimming about up there that I've only ever seen in books.",
+	  "[UNLOCK]",
+	  "It's the same as last time, just show the permit to the captain on our dock and he'll take you up there whenever you want.",
+	  "Take a coat though. Two of the crew STILL can't feel their toes!"
+	]
+  },
   "fish_shop_10_olly": {
 	"speaker": "Olly", "character": "Olly", "clothes": "Black", "pill_sprite": "1Olly_Jeans_Bag", "colour": "aqua",
 	"lines": [

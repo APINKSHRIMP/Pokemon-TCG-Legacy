@@ -43,11 +43,13 @@ const PERMITS := {
 	"Celeste_Harbour": "Celeste_Harbour_Fishing_Permit",
 	"Verdant_Forest": "Verdant_Forest_Fishing_Permit",
 	"DeepOceanFishing": "Deep_Ocean_Fishing_Permit",
+	"ColdWaterFishing": "Cold_Water_Fishing_Permit",
 }
 const PERMIT_LABELS := {
 	"Celeste_Harbour_Fishing_Permit": "Celeste Harbour Fishing Permit",
 	"Verdant_Forest_Fishing_Permit": "Verdant Forest Fishing Permit",
 	"Deep_Ocean_Fishing_Permit": "Deep Ocean Fishing Permit",
+	"Cold_Water_Fishing_Permit": "Cold Water Fishing Permit",
 }
 
 const NO_ROD_MESSAGE := "You have no fishing rod to go fishing with!"

@@ -87,9 +87,13 @@ static func build_config(milestone: int) -> Dictionary:
 		config = PhoneCall.load_call_data(CALL_ID % [milestone, other])
 	if config.is_empty():
 		return {}
+	return with_reveal(config, _reveal_step(milestone))
+
+
+## A copy of `config` with `reveal` in place of its "[UNLOCK]" line, or last without one.
+static func with_reveal(config: Dictionary, reveal: Dictionary) -> Dictionary:
 	config = config.duplicate(true)
 	var lines: Array = []
-	var reveal := _reveal_step(milestone)
 	var placed := false
 	for line in config.get("lines", []):
 		if str(line).strip_edges() == UNLOCK_MARKER:

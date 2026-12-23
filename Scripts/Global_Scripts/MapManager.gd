@@ -1232,11 +1232,15 @@ const LEAGUE_SHOP_IDS := ["league_shop"]
 const LEAGUE_SHOP_UNREGISTERED := "This is the League Points shop. Once you're registered with the league at the front desk you'll earn League Points for every match you win, and you can spend them here with me."
 
 # The Fishing Captain on the Celeste Harbour dock (npc_type "fishing_captain").
-const FISHING_CAPTAIN_ASK := "Are ye looking to be going out t' fish int' deepest o' waters?"
-const DEEP_OCEAN_PERMIT := "Deep_Ocean_Fishing_Permit"
-const DEEP_OCEAN_SCENE := "res://Scenes/Map_Scenes/DeepOceanFishing.tscn"
-# The same captain also stands on the Deep Ocean boat (DeepOceanFishing.json); out there
-# he offers the trip BACK, no permit check, and Yes lands the player on the Celeste dock.
+# Each trip is offered in turn to a player holding its permit.
+const FISHING_TRIPS := [
+	{"scene": "res://Scenes/Map_Scenes/DeepOceanFishing.tscn", "permit": "Deep_Ocean_Fishing_Permit",
+		"ask": "Are ye looking to be going out t' fish int' deepest o' waters?"},
+	{"scene": "res://Scenes/Map_Scenes/ColdWaterFishing.tscn", "permit": "Cold_Water_Fishing_Permit",
+		"ask": "Wrap up warm. Shall we be tryin' the ice floes?"},
+]
+# The same captain also stands on the boat at each fishing spot; out there he offers the
+# trip BACK, no permit check, and Yes lands the player on the Celeste dock.
 const FISHING_CAPTAIN_RETURN_ASK := "Ready t' be sailin' back t' Celeste Harbour, are ye?"
 const CELESTE_HARBOUR_SCENE := "res://Scenes/Map_Scenes/Celeste_Harbour.tscn"
 var sail_arrival_pending := false
@@ -1967,7 +1971,7 @@ func _on_yes_pressed():
 		return
 
 	if current_npc != null and current_npc.npc_type == "fishing_captain":
-		_sail_to(CELESTE_HARBOUR_SCENE if _map_scene_path == DEEP_OCEAN_SCENE else DEEP_OCEAN_SCENE)
+		_sail_to(CELESTE_HARBOUR_SCENE)
 		return
 
 	# Juice vendor — handle purchase inline, bypass the shop/battle paths below
@@ -2962,16 +2966,17 @@ func _on_player_npc_interact(npc: Node):
 		_show_message_with_choices(npc.meet_text)
 		return
 
-	# Fishing Captain: the Deep Ocean trip, permit holders only.
+	# Fishing Captain: the trips out, permit holders only.
 	if npc.npc_type == "fishing_captain":
 		npc.mark_as_met()
 		npc.refresh_bubble()
-		if _map_scene_path == DEEP_OCEAN_SCENE:
+		var trips := FISHING_TRIPS.filter(func(trip): return GameState.has_item(trip["permit"]))
+		if _map_scene_path != CELESTE_HARBOUR_SCENE:
 			_show_message_with_choices(FISHING_CAPTAIN_RETURN_ASK)
-		elif GameState.has_item(DEEP_OCEAN_PERMIT):
-			_show_message_with_choices(FISHING_CAPTAIN_ASK)
-		else:
+		elif trips.is_empty():
 			_show_message_with_ok(npc.meet_text)
+		else:
+			_offer_fishing_trip(npc, trips, 0)
 		return
 
 	# Juice vendor: tiered coin lottery, $50/cup ($25 after all 3 coins won)
@@ -3146,6 +3151,14 @@ func _on_player_npc_interact(npc: Node):
 		_run_npc_steps(steps, 0)
 	else:
 		_show_message_with_ok(npc.meet_text)
+
+func _offer_fishing_trip(captain: Node, trips: Array, i: int) -> void:
+	current_npc = captain
+	_show_message_with_choices(str(trips[i]["ask"]))
+	_pending_confirm_yes = _sail_to.bind(str(trips[i]["scene"]))
+	if i + 1 < trips.size():
+		_pending_confirm_no = _offer_fishing_trip.bind(captain, trips, i + 1)
+
 
 # The captain's "Yes": the same hand-off BaseMapScene._on_door_entered() makes, so the
 # map sailed to spawns the player beside its door back to this map (Deep Ocean's deck
@@ -5351,6 +5364,8 @@ func _try_story_reminder() -> void:
 		call_id = ForestReopening.reminder_due()   # day 5: the forest has reopened
 	if call_id == "":
 		call_id = GymChampionCutscene.reminder_due()   # the morning the travel pass arrives
+	if call_id == "":
+		call_id = ColdWaterCall.reminder_due()
 	if call_id != "":
 		_ring_story_reminder(call_id)
 
@@ -5360,7 +5375,13 @@ func _ring_story_reminder(call_id: String) -> void:
 	var host: Node = _player.get_parent()
 	_player.lock_movement()
 	cutscene_active = true   # keeps the menu shut for the call
-	var call := PhoneCall.play_from_data(host, call_id)
+	var call: PhoneCall
+	if ColdWaterCall.is_reminder(call_id):
+		var config := ColdWaterCall.build_config()
+		PhoneLog.note_call(config)
+		call = PhoneCall.play_call(host, config)
+	else:
+		call = PhoneCall.play_from_data(host, call_id)
 	# Polled rather than awaiting `finished`: a call freed with its map (a quit, a debug jump)
 	# never emits it, and this would hang with _ringing_reminder stuck on for the session.
 	while call != null and is_instance_valid(call) and call.is_inside_tree() and not call.is_finished():
@@ -5373,6 +5394,8 @@ func _ring_story_reminder(call_id: String) -> void:
 		RegistrationReminders.reminder_played(call_id)
 	elif ForestReopening.is_reminder(call_id):
 		ForestReopening.reminder_played(call_id)
+	elif ColdWaterCall.is_reminder(call_id):
+		ColdWaterCall.reminder_played(call_id)
 	elif GymChampionCutscene.is_reminder(call_id):
 		GymChampionCutscene.reminder_played(call_id)
 		cutscene_active = false

@@ -120,6 +120,8 @@ static func item_unlocked(item_name: String) -> bool:
 	for milestone in UNLOCKS:
 		if UNLOCKS[milestone] == item_name:
 			return GameState.fish_shop_revealed(milestone)
+	if item_name == ColdWaterCall.PERMIT:
+		return GameState.has_flag(ColdWaterCall.ANNOUNCED_FLAG)
 	var fish_milestone := FishShopCalls.milestone_for_item(item_name)
 	if fish_milestone >= 0:
 		return GameState.fish_shop_revealed(FishShopCalls.reveal_id(fish_milestone))
