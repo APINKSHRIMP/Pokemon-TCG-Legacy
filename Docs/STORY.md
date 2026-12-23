@@ -1,6 +1,6 @@
 # The story, chapter 1 to chapter 4
 
-Status: AGREED DIRECTION (Olly, 2026-12-23). Nothing here is built yet unless it says so. This file wins over `STORY_IDEAS.md`, `Chapter_2_5/PLAN.md` and the story parts of
+Status: AGREED (Olly, 2026-12-23). Chapters 1 and 2 are being built; `Chapter_2/CLAUDE_PROGRESS.md` says how far. Chapter 2.5 onwards is not started. This file wins over `STORY_IDEAS.md`, `Chapter_2_5/PLAN.md` and the story parts of
 `Chapter_2/PLAN.md` wherever they differ.
 
 **(O)** = Olly decided it. **(S)** = suggested to fill a gap, Olly can change any of it.
@@ -55,8 +55,7 @@ A second local tournament, in the style of the Elders (O).
 | **Olivia** | The hills | Onix, Primeape, Raticate, Jigglypuff, Lickitung, Togepi |
 
 - **18 islanders (O):** each has one Southern Islands card as the star of their deck, and gives that card when beaten. 21 opponents in all.
-- **Kahuna rewards (O: three tropical promos numbered after 29).** None is officially tropical, so by their artwork (S): **Smeargle** (32, jungle temple) from Olivia, **Mew** (47, on a
-  leaf in a pond) from Hapu, **Machamp** (43, jungle flowers) from Nanu. Nothing else gives any of these yet.
+- **Kahuna rewards (O):** the three Gen 2 legendary promos. **Suicune** (53) from Nanu, **Celebi** (50) from Hapu, **Ho-oh** (52) from Olivia (S for who has which). Nothing else gives them.
 - **Kahuna Points, KP (O):** orange League Points. Islanders give some, Kahunas give far more.
 - **KP shop (O):** tiny. One coin, one costume, one sleeve.
 - **Southern Islands packs (O):** normal dollars, on sale only once all three Kahunas are beaten.
@@ -71,16 +70,15 @@ A second local tournament, in the style of the Elders (O).
 
 ## 4. Chapter 2: Port Silver
 
-### The mystery of the bag
+### The mystery of the bag (O)
 
-The thief was after **one particular bag: their own (S).** They'd just left Team Rocket to open a little shop, and their black bag held the shop sign, the first one in Team Rocket's
-history to be spelled correctly. They reached up to the rack in the dark and took yours by mistake. When they saw it was wrong they went back for the right one, and got that wrong too. By the
-time the train stopped they had five bags, a briefcase and a trombone, and every one of them was somebody else's. The black clothes and the sack are just their old work uniform.
+**It was a mix-up.** The thief had a black bag of their own on the luggage rack and picked up yours by mistake. Nothing else was taken from anybody.
 
-They wanted to give it all back, but by morning there was a drawing of them in every window.
-
-**Where was their bag? (S)** In the hotel's lost property, behind the desk. A guard had handed it in. And the guest Mum doesn't trust (O) is the thief, trying to work up the
-courage to ask for it. They signed the guest book as **"Mr Smiht, tooris"**. The player can read the guest book from day 1.
+- **Before the train (O):** Ellie asks if she can put her cards in your luggage. So the only things stolen are **yours and Ellie's**. Olly and Alexander still have theirs, and feel awful about it.
+- The thief left Team Rocket a while ago. The black clothes are their old work uniform and the only clean thing they own (S).
+- They wanted to give it back, but by morning there was a drawing of them in every window (S).
+- **Their own bag (S)** was left on the rack and handed in at the hotel's lost property, behind the desk. The guest Mum doesn't trust (O) is the thief, trying to work up the courage to ask
+  for it. They signed the guest book **"Mr Smiht, tooris"**, which the player can read from day 1.
 
 ### Day by day
 
@@ -96,9 +94,12 @@ One scene waits in each place until the player walks in, never more than one per
 | **6** | **Silph Co ring Alexander at breakfast (O).** He thinks it's Olly doing a voice. Olly is sat next to him with a mouthful of toast. He hangs up on them twice | Mr Smiht's bed hasn't been slept in. He made it anyway. Very neatly |
 | **7** | **Bill goes home to Goldenrod (O).** Station goodbye. He gets on the wrong train and has to be fetched off it | "Has he got a coat? It's cold in Goldenrod." |
 | **8** | **Giovanni and Silver (below)** | Giovanni has stayed here for years. "Lovely man. Tips well. Always has the window table." |
-| **9** | **The thief hands himself in** to Mum, which is worse than the police. Dad gives him his bag, and out comes the sign. **Evening:** the four of you, last night before the tournament | Mum makes him do the washing up, then packs him a lunch |
+| **9** | **The thief hands himself in** to Mum, which is worse than the police. Dad gives him his own bag: pyjamas, a toothbrush and a book called "How To Run A Shop". **Evening:** the four of you, last night before the tournament | Mum makes him do the washing up, then packs him a lunch |
 | **10+** | *Built:* the Neo Tournament. Silver is in the crowd, next to his dad | Both of them in the crowd, with a banner |
 | **After** | Dinner. Alexander has signed with Silph Co (O): his scanner, their factory, a brand new kind of card. **e-Cards** | |
+
+**The Cool Guy Biker Gang (O)** from the harbour car park has followed everyone here. A huge gang, 20 of them to battle, made of every punk, hooligan and ex-villain going. **No babies allowed:** no baby
+Pokemon in any deck that plays them.
 
 Between scenes, Olly and Ellie are just around: at the pools, sharing a dessert, asleep in front of the telly (O).
 
@@ -116,7 +117,11 @@ then ran away. He says he'll get strong by himself. By the end Silver has learne
 
 ---
 
-## 5. Chapter 2.5: the e-Cards
+## 5. Chapter 2.5: Goldridge and the e-Cards
+
+- **Goldridge (O):** a whole new city. Bakushin takes you there **by rail or by Sea Gallop**, once the Neo Tournament is won.
+- **Its shape (S):** an old gold-mining city stacked up a mountainside above the sea, one level for each set. The harbour and old town (Expedition), a huge aquarium built into the cliff
+  (Aquapolis), and the ridge at the top, above the clouds, with Silph Co's new building (Skyridge). A cable car joins them.
 
 - **Alexander runs it with Silph Co (O).** Cards with a strip down the side that your phone reads.
 - **Silph hold the launch (O).** Bill has turned himself into a Pokemon again, so **Alexander has to give the speech**. He's brilliant.
@@ -158,24 +163,39 @@ door than there should be. Dad swears there are only three rooms on that floor.
 
 ## 6. Chapter 3: somebody new
 
-**A new player character (O).** The e-Card final ends, and the game hands you a **passport**: choose a look, a name and a date of birth. You're a Port Silver local who has just moved to the third city,
-where the EX cards are, at the same time by coincidence.
+**A new player character (O).** The e-Card final ends, and the game hands you a **passport**: choose a look, a name and a date of birth. You're a Port Silver local who has just moved to **Emerand** (O), the
+city where the EX cards are, at the same time by coincidence.
 
 - **The handover (S):** the last shot of 2.5 is a removal van outside the Port Silver flats, driving past the winners' party. Then the passport opens.
-- **The EX series (O):** 13 sets. The three Delta sets move to the end.
+- **The EX series (O):** 12 sets. The four Delta sets move to the end.
 - **Team Magma and Team Aqua (O):** two fan clubs dressed as gangs. Card lovers who can't agree where the final should be held: up a mountain or on a beach.
 - **Team Rocket Returns (O):** Alexander's work leads to this set. Giovanni's idea is to turn the name into something people like (S).
 - **The thief's shop (O)** is open here, sign spelled correctly. He gives you a pack and checks three times that it's his to give.
 
 **The final bosses (O)** fly in for the EX tournament: Olly, Ellie, Alexander, and last of all **the player from chapters 1 and 2**, with the name and look you chose. They use the deck you won the e-Card final with (S).
 
-**Then they give you all of their cards (O).** One collection, from chapter 1 to here.
+**Then they give you everything (O):** all of their cards, coins and sleeves. One collection, from chapter 1 to here.
+
+### Swapping characters (O)
+
+After the EX final you can swap between the two at any time, like in GTA V.
+
+| | First player | Second player |
+|---|---|---|
+| Cards, coins, sleeves | None | Everything from both |
+| Battles | None, and no rank | Yes |
+| Fishing, FISH, Fish Coins | Yes | (S) Yes |
+| Followers and Pokemon | Their own | Their own |
+| Costume | Can be changed | Can be changed |
+
+- **Celeste Harbour and Verdant Forest:** the second player has never been there, so they must register at the Town Hall before battling and earning League Points.
+- **Port Silver:** already registered, at rank 1. They lived there and watched the Neo Tournament.
 
 ---
 
 ## 7. Chapter 4 (or 3.5): Holon
 
-- The new player carries on into the three Delta sets (O).
+- The new player carries on into the four Delta sets (O): Delta Species, Holon Phantoms, Crystal Guardians, Dragon Frontiers.
 - **Alexander is working with Holon and looking into the Delta Species with Olly (O).** Both are cameos.
 - Everyone else: not decided.
 
@@ -183,11 +203,7 @@ where the EX cards are, at the same time by coincidence.
 
 ## 8. Not decided yet
 
-1. **Where 2.5 happens.** Suggested: Port Silver again, with a new Silph Co hall for the launch and championship. One new building instead of a new city.
-2. **Is the thief's shop sign the right answer** to what they were looking for?
-3. **Crystal Guardians (ex14) has 13 Delta cards in it** and isn't one of the three being moved. Suggested: leave it as the last normal set, so the first strange-coloured Pokemon turn up just before Holon.
-4. **What else comes across** when the first player hands over their cards: coins, sleeves, money, followers? Suggested: coins and sleeves yes, money and followers no.
-5. **The third city's name.**
+Nothing that holds chapters 1 or 2 up. Still to design before they're built: Goldridge's people and day-by-day story, Emerand, and what happens in Holon.
 
 ---
 
@@ -199,7 +215,7 @@ where the EX cards are, at the same time by coincidence.
 | `Chapter.gd` | Rocket Mart sign becomes "OUT OF BIZZNISS" |
 | `Gym_Champion_Cutscene.gd` | Ellie "went out to Lt. Surge" becomes second place and her own pass. Giovanni's sinister line about "the people paying for it" goes |
 | `Train_Ride_Cutscene.gd` | The leader Ellie took to one Prize card is Giovanni |
-| `Theft.gd`, `Burglar_Cutscene.gd` | Ellie's pass is stolen and comes back too. The thief's lines hint at a mistake |
+| `Train_*`, `Silver_Arrival_*`, `Theft.gd`, `Burglar_Cutscene.gd` | Only yours and Ellie's things are taken. Ellie's pass goes and comes back too. The thief's lines hint at a mistake |
 | `Silver_Services.gd` | Bill's scene is rewritten for him and Alexander together. He leaves on day 7 |
 | `Neo_Champion_Cutscene.gd` | Alexander's "fourth from last" is too low for "always pretty good" |
 | Celeste Harbour and Verdant Forest people | Giovanni, the execs and grunts: harmless and hopeless instead of plotting |

@@ -5,7 +5,7 @@ Claude, is working on the same game at the same time. You make things that arriv
 and joins your work into the game.
 
 **Changed on 2026-12-23, after your last session: Southern Island (now 22 decks, a kiosk and three Kahunas), the new Port Silver markers in section 10, and what
-Bakushin is.** Your finished work all still counts. The agreed story is `Docs/STORY.md`; you only need its sections 1, 3 and 4. Chapters 2.5 onwards are not your job yet.
+Bakushin is.** Your finished work all still counts. The agreed story is `Docs/STORY.md`; you only need its sections 1, 3 and 4. Chapter 2.5 is section 11 here, last of all. Chapter 3 is not your job yet.
 
 Read `Docs/Chapter_2/PLAN.md` first (section 2 is the owner's final word, except where `Docs/STORY.md` is newer), then `Docs/Chapter_2/BRIEF_ORIGINAL.txt` for the detail of
 each map, deck group and shop. "Olly" is the game's owner and also a character in it.
@@ -58,6 +58,7 @@ Do these in order inside each lane, but swap lanes whenever one is blocked. Item
 | 9 | Port Silver Lake | Maps |
 | 10 | VS set: data and cards | Cards |
 | 11 | Neo tournament hall and leader decks | Maps, decks |
+| 12 | Goldridge, chapter 2.5 (section 11). Only after everything above is delivered | Maps, decks |
 
 ---
 
@@ -251,6 +252,15 @@ Bertram, Cornelius, Silas, Jaxon, Augusto, Romy, Odette, Zeke, Kailani, Nalu, Ma
 **Coins already promised:** everything in `cosmetic_shop_inventory.json`, the leaders' (`Lugia Silver`, `Celebi Green`, `Blissey Pink`, `Umbreon Black`, `Lucario Gold`,
 `Steelix Silver`, `Suicune Silver`, `Dragonite Gold 2`), and `Pikachu Silver 2`, `Crobat Pink`, `Azumarill Blue`. Don't give them to opponents.
 
+**The Cool Guy Biker Gang (mine, people and decks).** Twenty of them follow the player to Port Silver. Please give them somewhere to be:
+- `Port_Silver`: a scruffy car park or yard under the railway arches, with parked motorbikes, and `Gang_1` to `Gang_10` spread round it. Also `Gang_Street_1` to `Gang_Street_4` about the city.
+- `Port_Silver_Lake`: `Gang_1` to `Gang_4` near the entrance.
+- Taken sprites: `Biker`, `Roughneck`, `StreetThug`, `Rebel`, `PunkGuy2`, `TeamSkull_M`, `TeamSkull_F`, `TeamGalactic_M`, `TeamGalactic_F`, `TeamPlasma_M`, `TeamPlasma_F`, `TeamPlasma_M2`,
+  `TeamPlasma_F2`, `TeamRocket_M2`, `Cyclist_M`, `RollerSkater_F`, `NinjaBoy2`, `Smasher`, `Striker`, `BlackBelt5`.
+- Taken names: Kev, Paul, Wayne, Jinx, Spike, Dazza, Shaz, Orson, Stella, Gavin, Maude, Rodney, Trish, Leroy, Nigel, Kelly, Shane, Bernadette, Lee, Clint.
+- Taken coins: every `Darkrai`, `Zoroark`, `Yveltal`, `Tyranitar`, `Team Plasma`, `Hydreigon`, `Absol`, `Sableye`, `Dusclops`, `Giratina`, `Roaringmoon` and `Zz Charizard Black` coin still unused, and
+  `Zzzz Acerola Purple`, `Leafeon Green`, `Zz Necrozma Gold`, `Zzzz Lillie Purple`, `Croconaw Silver`. There aren't enough unused coins for everybody: when they run out, leave the coin off.
+
 **One new sprite pair:** `Burglar_Guest.webp`, overworld (256x256 sheet) and battle: the `Burglar` with no cap, a loud holiday shirt and a very fake moustache. Recolour or join
 existing people. He is "Mr Smiht", a hotel guest, and it should be just possible to recognise him.
 
@@ -258,3 +268,29 @@ existing people. He is "Mr Smiht", a hotel guest, and it should be just possible
 
 **Already used in the Town Hall, don't use again:** the ~80 people in `Characters/TownHall_Upstairs.json` (sprites, names and coins), plus the sprites
 `StaffMember`, `TeamRocket_M3` and `OfficeWorker_F2`. Bikes are done: `Image_Assets/Map_Objects/Bikes/Bikes.png`.
+
+## 11. Goldridge (chapter 2.5, the e-Card era). Do this last
+
+Read `Docs/STORY.md` section 5. The player reaches it by train or by Sea Gallop once the Neo Tournament is won. Cards: `ecard1` Expedition, `ecard2` Aquapolis, `ecard3` Skyridge.
+
+**The city:** an old gold-mining city stacked up a mountainside above the sea, in three levels joined by a cable car. Same rules as section 5. Nothing like Port Silver: stone steps, terraces, copper roofs,
+mine carts, lanterns, waterfalls, mountain flowers.
+
+| Scene | What it is |
+|---|---|
+| `Goldridge` | The harbour and old town: Sea Gallop dock, station, market, hotel, homes, a shut gold mine, the lower cable car stop |
+| `Goldridge_Station`, `Goldridge_Hotel`, `Goldridge_Hotel_Room`, `Goldridge_Card_Mart`, `Goldridge_Food_Hall`, `Goldridge_Gift_Shop`, `Goldridge_Town_Hall` | As in Port Silver, own look |
+| `Goldridge_Aquarium` | Built into the cliff: glass tunnels, big tanks, a quiet pool to fish in |
+| `Goldridge_Ridge` | Above the clouds: snow patches, viewpoints, wild flowers, the upper cable car stop, the Silph Co building |
+| `Goldridge_Silph_Lobby` | The launch: a stage, a podium, a crowd, demo tables |
+| `Goldridge_Championship_Hall` | 64-player bracket: one grand table in the middle, 8 ordinary ones, a giant blank screen on the back wall (at least 320x160, I draw the bracket on it) |
+
+**Markers,** same names and meaning as Port Silver: `Boat_Arrival`, `Boat_Captain`, `Train_Arrival`, `Station_Staff`, `Reception_Desk`, `Lift`, `Bed`, `Deck_Seller`, `Pack_Seller`, `Card_Buyer`, `Registrar`,
+`Points_Shop`, `Food_Seller`, `Gift_Seller`. Also `Cable_Car` on both levels; `Podium`, `Alexander`, `Bill`, `Giovanni`, `Crowd_1` to `Crowd_12` in the Silph lobby; `Table_Player`, `Table_Rival`, `Host` and a
+`Seats` node (as in the Neo hall) in the championship hall.
+
+**Decks:** 60 opponents. e-Card sets only, plus basic Energy: 24 easy to medium Expedition ones for the old town, 18 medium to hard with Aquapolis for the aquarium, 18 hard with Skyridge for the ridge. Six more, 5 stars,
+for the championship: three strangers, then `Alexander e-Card Final` (Porygon and machines), `Olly e-Card Final` (fish), `Ellie e-Card Final` (Eevee's evolutions, the best deck of the era). All the variety, testing and
+rating rules in section 4 still apply.
+
+**Packs:** `ecard1_a` to `ecard3_c`, three designs each.
