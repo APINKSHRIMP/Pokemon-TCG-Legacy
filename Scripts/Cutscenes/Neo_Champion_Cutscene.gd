@@ -20,7 +20,7 @@ const CALL := [
 const FRIENDS := [
 	["Ellie", "YOU DID IT AGAIN!!! I've got no voice left! This is me shouting! This is all I've got!"],
 	["Olly", "Two for two, mate! I lost to the bird one. I don't want to talk about the bird one."],
-	["Alexander", "I came fourth from last. I've never enjoyed anything so much in my life. Congratulations, [NAME]. Really."],
+	["Alexander", "I got through three of them. Three! I've never enjoyed anything so much in my life. Congratulations, [NAME]. Really."],
 ]
 const PRIZE := [
 	[ANNOUNCER, "Now, the prize! This is a bit special. These have only ever been sold in Johto, and nobody in this room has seen one opened."],

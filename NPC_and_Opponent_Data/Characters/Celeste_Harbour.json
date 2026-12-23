@@ -144,7 +144,7 @@
       "at": [680, 1695],
       "move": "idle_down",
       "says": {
-        "meet": "Heh, scram kid. We're having our biker gang meetup here so get lost.",
+        "meet": "Heh, scram kid. We're having our biker gang meetup here so get lost. No babies allowed.",
         "repeat": "Didn't you hear me? Get lost kid."
       },
       "when": [
@@ -156,7 +156,7 @@
           "days": "1",
           "times": "N",
           "says": {
-            "meet": "Heh, scram kid. We're having our biker gang meetup here so get lost.",
+            "meet": "Heh, scram kid. We're having our biker gang meetup here so get lost. No babies allowed.",
             "repeat": "Isn't it a little late for a loser like you to be wandering about?"
           }
         }
@@ -531,8 +531,8 @@
       "move": "idle_up",
       "requires": "not met: Giovanni",
       "says": {
-        "meet": "You shouldn't be out here so late, there's not always nice people wandering around at this hour. I promised not to cause trouble while I'm here but why not a little mischief? As proof I'm not evil, take this.",
-        "repeat": "I am Giovanni. I was once the leader of Team Rocket and the gym leader in Viridian. Now I'm not formally either, but Team Rocket will always live on."
+        "meet": "You shouldn't be out here so late. I'm only out here because it's the one time of day nobody asks me about Team Rocket. As proof I'm a perfectly normal businessman, take this.",
+        "repeat": "I am Giovanni. Yes, that Giovanni. No, I don't run it any more. They kept going without me, and I do wish they'd change the name."
       },
       "when": [
         {
@@ -3121,7 +3121,7 @@
       "times": "N",
       "move": "idle_left",
       "says": {
-        "meet": "I'm here on bosses orders but we're not starting until tomorrow so you'll be good practice.",
+        "meet": "We're opening a shop! It was meant to be tonight, but nobody brought the key. So you'll be good practice.",
         "repeat": "I'm not really a bad guy but I can't let people know that.",
         "first_win": "Oh no, don't tell the boss.",
         "rematch_win": "I'm gonna be toast.",
@@ -3135,11 +3135,11 @@
       "times": "N",
       "move": "idle_right",
       "says": {
-        "meet": "Team Rocket used to be the most feared group in the world. Maybe we will be again.",
+        "meet": "Team Rocket used to be the most feared group in the world. Now we do cards. The hours are much better.",
         "repeat": "Have you ever heard of us before?",
         "first_win": "Weren't you even a little bit scared?",
         "rematch_win": "I really gotta act more scary.",
-        "loss": "If you didn't already you should definitely fear us now."
+        "loss": "Be afraid! Or don't. It's up to you. Have a nice evening."
       },
       "sleeve": "Rocket"
     },

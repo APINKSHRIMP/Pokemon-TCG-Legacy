@@ -48,14 +48,14 @@ const LINES_RECOGNISE_ALEXANDER := [
 ]
 const LINES_PITCH := [
 	"I've been able to incorporate Pokeball technology directly into our fishing rods allowing you to catch them without a Pokeball!",
-	"With some investment from Silph Co I'm developing better rods but they need testing before Silph will pick them up for the mass market.",
+	"Me and Alexander built it together! He does the clever bits with his mate Bill on the phone, and I do the bits that get wet. But they need testing before we can sell any.",
 	"I knew you'd come round to fishing eventually! I could do with a huuuuuuuge favour with all this!",
 	"If I give you one of my prototype rods for free, could you just test it works properly and send me any fish you catch back for analysis?",
 ]
 # Alexander, passing on Olly's favour.
 const LINES_PITCH_ALEXANDER := [
 	"Olly's been able to incorporate Pokeball technology directly into our fishing rods allowing you to catch them without a Pokeball!",
-	"With some investment from Silph Co he's developing better rods but they need testing before Silph will pick them up for the mass market.",
+	"I built the teleporting part. Well, me and Bill. He's a sort of inventor, I've only ever spoken to him on the phone. But they need testing before we can sell any.",
 	"Olly knew you'd come round to fishing eventually! He could do with a huuuuuuuge favour with all this!",
 	"He asked if I could give you one of his prototype rods for free. Could you just test it works properly and send any fish you catch back to him for analysis?",
 ]

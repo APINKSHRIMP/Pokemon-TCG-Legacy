@@ -56,7 +56,7 @@ const HALL_CALL := [
 	"Eight Gym Leaders. One challenger. And not a single one of them left standing!",
 	"The winner of the Gym Challenge is... [NAME]!!!",
 ]
-const GIOVANNI_LINE := "...Enjoy your prize. The people paying for it were always going to get what they wanted."
+const GIOVANNI_LINE := "...Well played. I haven't enjoyed losing that much in years. Don't tell anyone I enjoyed it."
 const HALL_COME_HERE := "Come on, get out here where everyone can see you, champion!"
 const HALL_CASH := "First things first, the prize money. That's five thousand dollars, and it's all yours!"
 const HALL_CARDS := "Next, not one but TWO copies of one of the rarest cards ever printed!"
@@ -91,7 +91,8 @@ const ELLIE_RUN : float = 120.0
 const ELLIE_LINES := [
 	"THERE you are!!! I ran all the way back so I could beat you home!",
 	"You actually won it. The whole thing! I screamed so loud the man in front of me dropped his drink.",
-	"I went out to Lt. Surge in about four turns, and Alexander says he only lost because the lights were too bright.",
+	"And guess who came SECOND? ME!!! I got past seven of them! Giovanni was down to his very last Prize card and I could practically SEE it!",
+	"They gave me my own travel pass and everything! Alexander says he only lost because the lights were too bright.",
 	"So I was thinking on the way back... you've beaten every single Gym Leader there is.",
 	"Which means if I beat YOU, then technically I'm better than all of them!",
 	"I've been saving this deck. It's the best one I've ever made. One last match before bed?",

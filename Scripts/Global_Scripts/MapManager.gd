@@ -1310,6 +1310,7 @@ const RECORD_ICON_OLD  := MSG_ICON_DIR + "old_battle_pill.png"
 
 # The two rule-warning pills.
 const RESTRICTIONS_ICON := MSG_ICON_DIR + "restricted_card_pill.png"
+const NO_BABIES_TEXT := "No babies allowed"
 const RESTRICTIONS_TEXT := "Restrictions"
 const MODIFIERS_ICON    := MSG_ICON_DIR + "modifier_card_pill.png"
 const MODIFIERS_TEXT    := "Modifiers"
@@ -1394,9 +1395,12 @@ func _apply_actor_chips() -> void:
 		# Deck restrictions and match-wide rule modifiers are both OPTIONAL blocks on
 		# the opponent JSON, defaulted to an empty dict/array by the loader, so an
 		# ordinary opponent adds no pills and the row stays the length it was.
-		if current_opponent.restrictions.has("format"):
+		var is_neo: bool = current_opponent.restrictions.has("format")
+		if is_neo:
 			opponent_chips.append({ "text": NeoRules.CHIP_TEXT, "icon_path": MSG_ICON_DIR + "neo_pill.png" })
-		elif not current_opponent.restrictions.is_empty():
+		if current_opponent.restrictions.get("no_baby_pokemon", false):
+			opponent_chips.append({ "text": NO_BABIES_TEXT, "icon_path": RESTRICTIONS_ICON })
+		elif not is_neo and not current_opponent.restrictions.is_empty():
 			opponent_chips.append({ "text": RESTRICTIONS_TEXT, "icon_path": RESTRICTIONS_ICON })
 		if not current_opponent.match_effects.is_empty():
 			opponent_chips.append({ "text": MODIFIERS_TEXT, "icon_path": MODIFIERS_ICON })
@@ -2956,6 +2960,12 @@ func _on_player_npc_interact(npc: Node):
 		npc.pause_and_face(_player.global_position)
 		_face_player_toward_actor(npc)
 		npc_override.call(npc)
+		return
+	var listener := MewtwoTale.listener(npc)
+	if listener != "" and not cutscene_active:
+		npc.pause_and_face(_player.global_position)
+		_face_player_toward_actor(npc)
+		MewtwoTale.start(listener, npc, _on_player_npc_interact.bind(npc))
 		return
 	current_npc = npc
 

@@ -34,7 +34,7 @@ const OLLY_CALL_ID := "silver_olly_care"
 const OLLY_LOOK := {"speaker": "Olly", "character": "Olly", "clothes": "White", "pill_sprite": "1Olly_White", "colour": "aqua",
 	"background": "BlurryTreeBackground"}
 const OLLY_HELLO := "[NAME]!!! Ellie just told me EVERYTHING! She chased them over a FENCE! I can't believe I missed it for a bacon roll!"
-const OLLY_FREE_IS_OVER := "Oh, while I've got you. My friend Primrose has been feeding your Pokémon at home for nothing since we got robbed. I feel a bit bad about it now we've all got our wallets back."
+const OLLY_FREE_IS_OVER := "Oh, while I've got you. My friend Primrose has been feeding your Pokémon at home for nothing since you got robbed. I feel a bit bad about it now you've got your wallet back."
 const OLLY_ASK := "It'd be $%d a day for all of their food. Shall I ask her to carry on?"
 const OLLY_YES := "Brilliant, I'll tell her! She'll be so pleased, she loves them to bits."
 const OLLY_NO := "No worries, I'll let her know! Just don't leave them too long, they'll be getting hungry again."

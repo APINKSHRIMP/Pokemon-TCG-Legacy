@@ -16,7 +16,7 @@ class_name DeckValidationHelper
 # "allowed_energy_types":  ["Fire"],   # Energy cards must match (by name e.g.
 #
 # "allowed_set_ids": ["base1","base2"], # card id prefix must match one of these sets (basic Energy exempt)
-# "delta_species_only": true, # Pokémon must have " δ" in their name "no_ex_cards": true, # any card whose subtypes include
+# "delta_species_only": true, # Pokémon must have " δ" in their name "no_baby_pokemon": true, "no_ex_cards": true, # any card whose subtypes include
 # "ex" is invalid "allowed_pokemon_name_prefixes":["Dark "], # Pokémon name must start with one of these
 # "banned_pokemon_name_prefixes": ["Dark "], # Pokémon name must NOT start with these "min_stage_2_pokemon": 4 # require at
 # least N Stage-2 Pokémon (text-only), "format": "neo" | "neo+" (Neo_Rules.gd) }
@@ -121,12 +121,13 @@ static func validate(deck_path: String, restrictions: Dictionary) -> Dictionary:
 
 	rule_lines.assign(_structural_rule_lines(restrictions))
 
+	var no_babies := bool(restrictions.get("no_baby_pokemon", false))
 	for entry in deck_entries:
 		var cid: String = entry["id"]
 		var meta = meta_by_id.get(cid, null)
 		if meta == null or not (meta is Dictionary):
 			continue
-		if (restrictions.has("format") and NeoRules.breaks(restrictions["format"], cid)) or _card_violates(meta, cid, no_trainers, no_special_energies, special_energies_only,
+		if (no_babies and is_baby(meta)) or (restrictions.has("format") and NeoRules.breaks(restrictions["format"], cid)) or _card_violates(meta, cid, no_trainers, no_special_energies, special_energies_only,
 				basic_pokemon_only, max_hp, allowed_pokemon_types, allowed_energy_types,
 				allowed_set_ids, delta_species_only, no_ex_cards,
 				allowed_name_prefixes, banned_name_prefixes):
@@ -197,6 +198,10 @@ static func validate(deck_path: String, restrictions: Dictionary) -> Dictionary:
 # ============================================================
 # RULE EVALUATION
 # ============================================================
+
+static func is_baby(meta: Dictionary) -> bool:
+	return "Baby" in meta.get("subtypes", [])
+
 
 static func _card_violates(meta: Dictionary,
 		card_id: String,
@@ -507,6 +512,8 @@ static func _structural_rule_lines(restrictions: Dictionary) -> Array[String]:
 		rule_lines.append("Only cards from these sets allowed: %s (basic Energy from any set is fine)." % ", ".join(allowed_set_ids))
 	if delta_species_only:
 		rule_lines.append("Only Delta Species Pokémon (δ) allowed.")
+	if bool(restrictions.get("no_baby_pokemon", false)):
+		rule_lines.append("No Baby Pokémon allowed.")
 	if no_ex_cards:
 		rule_lines.append("No Pokémon-ex cards allowed.")
 	if not allowed_name_prefixes.is_empty():

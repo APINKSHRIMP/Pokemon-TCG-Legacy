@@ -1,9 +1,26 @@
 {
   "npcs": {
-    "Sea Gallop Captain Marlow": {"sprite": "Sailor3", "friendly_name": "Captain Marlow", "message_colour": "light_red", "npc_type": "sea_gallop"},
-    "Skier Winnie": {"sprite": "Skier_F", "friendly_name": "Winnie", "message_colour": "light_pink"},
-    "Commuter Duncan": {"sprite": "OfficeWorker_M5", "friendly_name": "Duncan", "message_colour": "dark_blue"},
-    "Station Clerk Wilbur": {"sprite": "DepotAgent", "friendly_name": "Station Clerk", "message_colour": "dark_green"},
+    "Sea Gallop Captain Marlow": {
+      "sprite": "Sailor3",
+      "friendly_name": "Captain Marlow",
+      "message_colour": "light_red",
+      "npc_type": "sea_gallop"
+    },
+    "Skier Winnie": {
+      "sprite": "Skier_F",
+      "friendly_name": "Winnie",
+      "message_colour": "light_pink"
+    },
+    "Commuter Duncan": {
+      "sprite": "OfficeWorker_M5",
+      "friendly_name": "Duncan",
+      "message_colour": "dark_blue"
+    },
+    "Station Clerk Wilbur": {
+      "sprite": "DepotAgent",
+      "friendly_name": "Station Clerk",
+      "message_colour": "dark_green"
+    },
     "2nd Woman Drinking Juice": {
       "sprite": "NPC27",
       "friendly_name": "Juice Drinker",
@@ -1793,6 +1810,11 @@
       "sprite": "1Ellie_Hoodie",
       "message_colour": "light_pink",
       "friendly_name": "Ellie"
+    },
+    "Big Kev": {
+      "friendly_name": "Big Kev",
+      "sprite": "Biker",
+      "message_colour": "dark_red"
     }
   },
   "opponents": {
@@ -4399,6 +4421,246 @@
       "coin_reward": "Eevee Gold 3",
       "pack_reward": "neo1_a",
       "stars": 2
+    },
+    "Gang Nigel": {
+      "friendly_name": "Nigel",
+      "sprite": "Cyclist_M",
+      "message_colour": "light_blue",
+      "deck": "Spin Cycle",
+      "music": "Jolly_battle (Pinball Hi Score Screen)",
+      "prize_cards": 4,
+      "cash_reward": "85",
+      "coin_reward": "Yveltal Silver",
+      "pack_reward": "neo1_a",
+      "stars": 2
+    },
+    "Gang Kelly": {
+      "friendly_name": "Kelly",
+      "sprite": "RollerSkater_F",
+      "message_colour": "light_pink",
+      "deck": "Skate or Die",
+      "music": "Medium_battle 2 (PMDTD Amp Plains)",
+      "prize_cards": 4,
+      "cash_reward": "85",
+      "coin_reward": "Team Plasma Silver 2",
+      "pack_reward": "neo1_a",
+      "stars": 2
+    },
+    "Gang Shaz": {
+      "friendly_name": "Shaz",
+      "sprite": "TeamSkull_F",
+      "message_colour": "purple",
+      "deck": "Last Orders",
+      "music": "Dark_battle_2 (PTCG2 Colorless Altar A Dark Dwelling)",
+      "prize_cards": 4,
+      "cash_reward": "95",
+      "coin_reward": "Zoroark Silver",
+      "pack_reward": "neo3_a",
+      "stars": 3
+    },
+    "Gang Dazza": {
+      "friendly_name": "Dazza",
+      "sprite": "TeamSkull_M",
+      "message_colour": "grey",
+      "deck": "Light Fingers",
+      "music": "Outlaw_battle (PMDTD Outlaw)",
+      "prize_cards": 4,
+      "cash_reward": "95",
+      "coin_reward": "Zz Zoroark Black",
+      "pack_reward": "neo1_b",
+      "stars": 3
+    },
+    "Gang Spike": {
+      "friendly_name": "Spike",
+      "sprite": "PunkGuy2",
+      "message_colour": "green",
+      "deck": "Mind the Spikes",
+      "music": "Worrying_Battle (PTCG2 GRs Fire Fighting Forts)",
+      "prize_cards": 4,
+      "cash_reward": "100",
+      "coin_reward": "Hydreigon Silver",
+      "pack_reward": "neo2_a",
+      "stars": 3
+    },
+    "Gang Orson": {
+      "friendly_name": "Orson",
+      "sprite": "TeamGalactic_M",
+      "message_colour": "aqua",
+      "deck": "Space Cadets",
+      "music": "weird_battle (PTCG Imakuni)",
+      "prize_cards": 4,
+      "cash_reward": "100",
+      "coin_reward": "Zz Darkrai Black",
+      "pack_reward": "neo3_b",
+      "stars": 3
+    },
+    "Gang Bernadette": {
+      "friendly_name": "Bernadette",
+      "sprite": "Smasher",
+      "message_colour": "white",
+      "deck": "Grand Slam",
+      "music": "Medium Battle (PMDRT Mt Freeze)",
+      "prize_cards": 4,
+      "cash_reward": "100",
+      "coin_reward": "Team Plasma Silver",
+      "pack_reward": "neo2_b",
+      "stars": 3
+    },
+    "Gang Lee": {
+      "friendly_name": "Lee",
+      "sprite": "Striker",
+      "message_colour": "dark_red",
+      "deck": "Red Card",
+      "music": "Fun Battle 3 (PMDTD Craggy Coast)",
+      "prize_cards": 4,
+      "cash_reward": "100",
+      "coin_reward": "Yveltal Red",
+      "pack_reward": "neo1_b",
+      "stars": 3
+    },
+    "Gang Jinx": {
+      "friendly_name": "Jinx",
+      "sprite": "Rebel",
+      "message_colour": "dark_pink",
+      "deck": "Don't Look At Me",
+      "music": "Tense Battle 2 (PMDX Buried Relic)",
+      "prize_cards": 4,
+      "cash_reward": "105",
+      "coin_reward": "Sableye Silver",
+      "pack_reward": "neo3_a",
+      "stars": 3
+    },
+    "Gang Stella": {
+      "friendly_name": "Stella",
+      "sprite": "TeamGalactic_F",
+      "message_colour": "lilac",
+      "deck": "Seven Years Bad Luck",
+      "music": "Dark_battle (PTCG2 Duel Vs Team GR)",
+      "prize_cards": 6,
+      "cash_reward": "125",
+      "coin_reward": "Dusclops Silver",
+      "pack_reward": "neo2_a",
+      "stars": 3
+    },
+    "Gang Paul": {
+      "friendly_name": "Bad Dude Paul",
+      "sprite": "Roughneck",
+      "message_colour": "grey",
+      "deck": "Gravel Rash",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)",
+      "prize_cards": 6,
+      "cash_reward": "140",
+      "coin_reward": "Tyranitar Gold",
+      "pack_reward": "neo4_a",
+      "stars": 4
+    },
+    "Gang Wayne": {
+      "friendly_name": "Bad Dude Wayne",
+      "sprite": "StreetThug",
+      "message_colour": "grey",
+      "deck": "Exhaust Fumes",
+      "music": "Outlaw_battle (PMDTD Outlaw)",
+      "prize_cards": 6,
+      "cash_reward": "140",
+      "coin_reward": "Zz Tyranitar Green",
+      "pack_reward": "neo4_b",
+      "stars": 4
+    },
+    "Gang Clint": {
+      "friendly_name": "Clint",
+      "sprite": "BlackBelt5",
+      "message_colour": "orange",
+      "deck": "Knuckle Sandwich",
+      "music": "Worrying_Battle (PTCG2 GRs Fire Fighting Forts)",
+      "prize_cards": 6,
+      "cash_reward": "140",
+      "coin_reward": "Roaringmoon Silver",
+      "pack_reward": "neo4_a",
+      "stars": 4
+    },
+    "Gang Leroy": {
+      "friendly_name": "Leroy",
+      "sprite": "TeamRocket_M2",
+      "message_colour": "black",
+      "deck": "Redundancy Package",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)",
+      "prize_cards": 6,
+      "cash_reward": "150",
+      "coin_reward": "Giratina Silver",
+      "pack_reward": "neo4_b",
+      "stars": 5
+    },
+    "Gang Shane": {
+      "friendly_name": "Shane",
+      "sprite": "NinjaBoy2",
+      "message_colour": "dark_green",
+      "deck": "Smoke Bomb",
+      "music": "Tense_battle (PTCG2 GRs Lightning Psychic Forts)",
+      "prize_cards": 6,
+      "cash_reward": "145",
+      "coin_reward": "Darkrai Silver",
+      "pack_reward": "neo3_b",
+      "stars": 4
+    },
+    "Gang Gavin": {
+      "friendly_name": "Gavin",
+      "sprite": "TeamPlasma_M",
+      "message_colour": "white",
+      "deck": "Suit of Armour",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)",
+      "prize_cards": 6,
+      "cash_reward": "145",
+      "coin_reward": "Team Plasma Blue",
+      "pack_reward": "neo4_a",
+      "stars": 4
+    },
+    "Gang Maude": {
+      "friendly_name": "Maude",
+      "sprite": "TeamPlasma_F",
+      "message_colour": "yellow",
+      "deck": "Spontaneous Combustion",
+      "music": "Medium_battle 2 (PMDTD Amp Plains)",
+      "prize_cards": 6,
+      "cash_reward": "145",
+      "coin_reward": "Zz Absol Black",
+      "pack_reward": "neo4_b",
+      "stars": 4
+    },
+    "Gang Trish": {
+      "friendly_name": "Trish",
+      "sprite": "TeamPlasma_F2",
+      "message_colour": "dark_blue",
+      "deck": "Walk the Plank",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)",
+      "prize_cards": 6,
+      "cash_reward": "155",
+      "coin_reward": "Darkrai Gold",
+      "pack_reward": "neo4_a",
+      "stars": 5
+    },
+    "Gang Rodney": {
+      "friendly_name": "Rodney",
+      "sprite": "TeamPlasma_M2",
+      "message_colour": "light_red",
+      "deck": "Burning Rubber",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)",
+      "prize_cards": 6,
+      "cash_reward": "155",
+      "coin_reward": "Zz Charizard Black",
+      "pack_reward": "neo4_b",
+      "stars": 5
+    },
+    "Gang Kev": {
+      "friendly_name": "Big Kev",
+      "sprite": "Biker",
+      "message_colour": "dark_red",
+      "deck": "Hell for Leather",
+      "music": "Dark_battle (PTCG2 Duel Vs Team GR)",
+      "prize_cards": 6,
+      "cash_reward": "165",
+      "coin_reward": "Tyranitar Blue",
+      "pack_reward": "neo4_a, neo4_b",
+      "stars": 6
     }
   }
 }

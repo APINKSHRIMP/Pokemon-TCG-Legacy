@@ -14,14 +14,14 @@
             "requires": "story: station..burglar",
             "says": {
               "meet": "No news yet, I'm afraid. I've got a drawing up in every shop window in town, but it does look a bit like a burglar from a cartoon.",
-              "repeat": "Try not to worry. Somebody carrying a sack that big can't hide for ever."
+              "repeat": "Try not to worry. Somebody dressed like that can't hide for ever."
             }
           },
           {
             "requires": "story: returned",
             "says": {
-              "meet": "Your friend brought that bag in! You should have seen the queue. The lady with the trombone gave us all a song.",
-              "repeat": "We haven't caught them yet. Funny thing is, nobody in town had ever seen them before."
+              "meet": "So you got it back! And not a thing missing? I've been doing this twenty six years and I've never heard of a thief who tidies.",
+              "repeat": "We haven't caught him yet. Between you and me, I'm not sure what I'd charge him with. Folding?"
             }
           }
         ],
@@ -66,7 +66,7 @@
           {
             "requires": "story: returned",
             "says": {
-              "meet": "I heard you got everything back! I told your dad there were still good people in the world. He said it was Ellie being fast.",
+              "meet": "You got your bag back! And Ellie got hers! I told your dad there were still good people in the world. He said it was Ellie being fast.",
               "repeat": "Your room's always your room. You come and go whenever you like."
             }
           }
@@ -129,7 +129,7 @@
           {
             "requires": "story: upstairs..bed",
             "says": {
-              "meet": "I can't believe all of our things got stolen. But look at this ROOM! Is this a five star hotel? It feels like a five star hotel.",
+              "meet": "I can't believe my cards are gone. And yours! I'm the one who put them in your bag! But look at this ROOM! Is this a five star hotel? It feels like a five star hotel.",
               "repeat": "This bed's so comfy. I'm going to lie here and be annoyed in luxury."
             }
           },
@@ -154,7 +154,7 @@
           {
             "requires": "story: upstairs..bed",
             "says": {
-              "meet": "That was a long train ride. I can't wait to go fishing in the morning! They can take my wallet but they'll never take my bait.",
+              "meet": "That was a long train ride. I feel awful about you two. I've told Ellie she can have half of everything I own. It's mostly bait.",
               "repeat": "There's a tiny fridge in here! It's got tiny drinks in it! Do we have to pay for the tiny drinks?"
             }
           },
@@ -180,7 +180,7 @@
             "requires": "story: upstairs..bed",
             "says": {
               "meet": "Six little soaps, [NAME]. Six. I've counted them twice.",
-              "repeat": "I'm fine, honestly. It's only cards. I'll build it all again and this time I'll enjoy doing it."
+              "repeat": "I've still got all my cards and I can't enjoy a single one of them. If you want to borrow any, just say. Except the Porygons. No, even the Porygons."
             }
           },
           {
@@ -239,7 +239,7 @@
             "requires": "story: ellie..settled",
             "times": "M,A,E",
             "says": {
-              "meet": "Cornelius gave me a deck too. No Porygon in it, but I'm trying to be open minded.",
+              "meet": "I offered Ellie my whole collection. She said it was very sweet and then she said there were a lot of Porygon in it.",
               "repeat": "Every one of those containers has BAKUSHIN on the side. How much stuff does one company need?"
             }
           },
@@ -247,7 +247,7 @@
             "requires": "story: returned",
             "times": "M,A",
             "says": {
-              "meet": "My Porygons are back in order. I did it twice, just to be sure.",
+              "meet": "You've got your cards back! I can finally look at my own again. I've put my Porygons in order to celebrate.",
               "repeat": "I still come down here for the crane. We nod at each other now."
             }
           }
@@ -275,6 +275,18 @@
           "repeat": "(npc_type uplink_inventor: the lines are in SilverServices)"
         },
         "loop": false
+      },
+      "Big Kev": {
+        "at": "Gang_1",
+        "move": "idle_down",
+        "days": "2-9999",
+        "times": "M,A,E,N",
+        "requires": "story: settled..burglar",
+        "says": {
+          "meet": "This is the Cool Guy Biker Gang's spot. We were in Celeste Harbour, but they wanted the car park back for cars. One rule: NO BABIES ALLOWED. No baby Pokémon, not one, not ever.",
+          "repeat": "You want a go at me? Beat some of the others first. I'm in the middle of polishing."
+        },
+        "loop": false
       }
     },
     "opponents": {
@@ -294,6 +306,294 @@
           "first_win": "Argh! I really thought I had you that time!",
           "rematch_win": "How do you KEEP doing that?!",
           "loss": "Yes! I'm getting really good at this, you know!"
+        },
+        "loop": false
+      },
+      "Gang Nigel": {
+        "at": "Gang_2",
+        "move": "idle_cycle",
+        "days": "2-9999",
+        "times": "M,A,E",
+        "requires": "story: settled",
+        "restrictions": {
+          "no_baby_pokemon": true
+        },
+        "says": {
+          "meet": "They said to bring a bike. I brought a bike. It's got a basket and everything. Why does everyone keep looking at it like that?",
+          "repeat": "It's got a bell too. Listen. Ding ding! Fancy a rematch?",
+          "first_win": "Oh, puncture. I've run right out of puff.",
+          "rematch_win": "That's me back on the pavement again.",
+          "loss": "Look at me go! No engine, no petrol, no babies!"
+        },
+        "loop": false
+      },
+      "Gang Kelly": {
+        "at": "Gang_3",
+        "move": "idle_cycle",
+        "days": "2-9999",
+        "times": "M,A,E",
+        "requires": "story: settled",
+        "restrictions": {
+          "no_baby_pokemon": true
+        },
+        "says": {
+          "meet": "I'm not in the biker gang. I'm in the WHEELS gang. It's one letter on the form and I'm not changing it. Battle me!",
+          "repeat": "Eight wheels! That's four times cooler than a motorbike. Again?",
+          "first_win": "Ow! Right on my bum!",
+          "rematch_win": "I've run out of wheels to blame.",
+          "loss": "Eight wheels, zero mercy!"
+        },
+        "loop": false
+      },
+      "Gang Shaz": {
+        "at": "Gang_4",
+        "move": "idle_cycle",
+        "days": "2-9999",
+        "times": "A,E,N",
+        "requires": "story: settled",
+        "restrictions": {
+          "no_baby_pokemon": true
+        },
+        "says": {
+          "meet": "Rule one of the gang: no babies. Rule two: nobody's home before nine. I made up rule two. Let's have it!",
+          "repeat": "It's gone nine somewhere. You up for another?",
+          "first_win": "Alright, alright, I'm going home.",
+          "rematch_win": "My mum's going to laugh at me for this.",
+          "loss": "Ha! Lights out, sunshine!"
+        },
+        "loop": false
+      },
+      "Gang Dazza": {
+        "at": "Gang_5",
+        "move": "idle_cycle",
+        "days": "2-9999",
+        "times": "A,E,N",
+        "requires": "story: settled",
+        "restrictions": {
+          "no_baby_pokemon": true
+        },
+        "says": {
+          "meet": "Yo yo yo! You're standing on our turf! Well, it's the council's turf. We're allowed it until ten. Battle!",
+          "repeat": "Yo yo yo! It's you you you! Go again?",
+          "first_win": "Yo yo... no.",
+          "rematch_win": "You did not have to do me like that. Again.",
+          "loss": "That's how we do it on the council's turf!"
+        },
+        "loop": false
+      },
+      "Gang Spike": {
+        "at": "Gang_6",
+        "move": "idle_cycle",
+        "days": "3-9999",
+        "times": "M,A,E",
+        "requires": "story: settled",
+        "restrictions": {
+          "no_baby_pokemon": true
+        },
+        "says": {
+          "meet": "Mind the hair! It takes two hours and a whole tub of glue. If you've got a baby in that deck then get it away from me, they grab.",
+          "repeat": "Hair's holding up nicely, thanks for asking. Another go?",
+          "first_win": "It's gone flat! My hair's gone flat!",
+          "rematch_win": "I'll need another tub after that.",
+          "loss": "Pointy, isn't it?"
+        },
+        "loop": false
+      },
+      "Gang Orson": {
+        "at": "Gang_7",
+        "move": "idle_cycle",
+        "days": "3-9999",
+        "times": "A,E,N",
+        "requires": "story: settled",
+        "restrictions": {
+          "no_baby_pokemon": true
+        },
+        "says": {
+          "meet": "I used to be in a space gang. We were going to make a whole new universe. The meetings were on Tuesdays and I could only do Wednesdays.",
+          "repeat": "This lot meet on Wednesdays. It suits me much better. Shall we?",
+          "first_win": "Houston, I've lost.",
+          "rematch_win": "And back down to Earth I come.",
+          "loss": "One small step for me!"
+        },
+        "loop": false
+      },
+      "Gang Bernadette": {
+        "at": "Gang_Street_1",
+        "move": "idle_cycle",
+        "days": "3-9999",
+        "times": "M,A",
+        "requires": "story: settled",
+        "restrictions": {
+          "no_baby_pokemon": true
+        },
+        "says": {
+          "meet": "I was banned from the tennis club for shouting. ONE TIME! Well, one time per point. The gang said I could shout all I like. SERVE!",
+          "repeat": "NEW BALLS PLEASE! Sorry. Force of habit. Another set?",
+          "first_win": "That was IN! I SAW it!",
+          "rematch_win": "You can NOT be serious!",
+          "loss": "GAME! SET! AND! MATCH!"
+        },
+        "loop": false
+      },
+      "Gang Lee": {
+        "at": "Gang_Street_2",
+        "move": "idle_cycle",
+        "days": "3-9999",
+        "times": "M,A",
+        "requires": "story: settled",
+        "restrictions": {
+          "no_baby_pokemon": true
+        },
+        "says": {
+          "meet": "Our match got called off, so I've been stood here singing on my own since Saturday. Come on then, you and me! Cards! Not fists. My nan's watching.",
+          "repeat": "Ole, ole ole ole! Second half?",
+          "first_win": "We was robbed!",
+          "rematch_win": "Sick as a Pidgeot, I am.",
+          "loss": "Back of the net!"
+        },
+        "loop": false
+      },
+      "Gang Jinx": {
+        "at": "Gang_Street_3",
+        "move": "idle_cycle",
+        "days": "4-9999",
+        "times": "M,A,E",
+        "requires": "story: settled",
+        "restrictions": {
+          "no_baby_pokemon": true
+        },
+        "says": {
+          "meet": "What are you looking at? No, really, what is it? Have I got something on my face?",
+          "repeat": "You're looking again. Fine. Cards out.",
+          "first_win": "Stop looking at me while I'm losing.",
+          "rematch_win": "I bet you've got a face on you right now. I'm not checking.",
+          "loss": "THAT'S worth looking at."
+        },
+        "loop": false
+      },
+      "Gang Stella": {
+        "at": "Gang_Street_4",
+        "move": "idle_cycle",
+        "days": "4-9999",
+        "times": "E,N",
+        "requires": "story: settled",
+        "restrictions": {
+          "no_baby_pokemon": true
+        },
+        "says": {
+          "meet": "I read the stars this morning. They said I'd meet a stranger and win a card game. They also said I'd find my keys, so let's see.",
+          "repeat": "Still no keys. The stars owe me a win.",
+          "first_win": "The stars never mentioned that.",
+          "rematch_win": "I'm switching to tea leaves.",
+          "loss": "It was written! And the keys were in my pocket!"
+        },
+        "loop": false
+      },
+      "Gang Paul": {
+        "at": "Gang_8",
+        "move": "idle_cycle",
+        "days": "5-9999",
+        "times": "M,A,E",
+        "requires": "story: returned",
+        "restrictions": {
+          "no_baby_pokemon": true
+        },
+        "says": {
+          "meet": "Hang on, I know you! You're the kid from Celeste Harbour! I've had a whole month to think about that, and I've bought a much bigger deck.",
+          "repeat": "You again. You're like a bad smell, but good at cards. Go on then.",
+          "first_win": "A bigger deck, and I still... oh, come on!",
+          "rematch_win": "I'm starting to think it isn't the deck.",
+          "loss": "HA! That's for the car park!"
+        },
+        "loop": false
+      },
+      "Gang Wayne": {
+        "at": "Gang_9",
+        "move": "idle_cycle",
+        "days": "5-9999",
+        "times": "A,E,N",
+        "requires": "story: returned",
+        "restrictions": {
+          "no_baby_pokemon": true
+        },
+        "says": {
+          "meet": "Oh no. Paul, it's them! It's the one from the harbour! Right. Deep breath. Not too deep, I'm next to the exhausts.",
+          "repeat": "I've had my window open all night and I'm thinking very clearly. Round two?",
+          "first_win": "I feel a bit queasy.",
+          "rematch_win": "I should have stayed next to the exhausts.",
+          "loss": "Paul! PAUL! I won! Did you see? Paul?"
+        },
+        "loop": false
+      },
+      "Gang Clint": {
+        "at": "Gang_10",
+        "move": "idle_cycle",
+        "days": "5-9999",
+        "times": "M,A,E",
+        "requires": "story: returned",
+        "restrictions": {
+          "no_baby_pokemon": true
+        },
+        "says": {
+          "meet": "I make the sandwiches for the gang. Cheese, ham, or knuckle. That's just a joke. I haven't got any ham left.",
+          "repeat": "There's a cheese one going spare. Play me for it?",
+          "first_win": "I've been buttered.",
+          "rematch_win": "Toast. I'm toast.",
+          "loss": "That's lunch!"
+        },
+        "loop": false
+      },
+      "Gang Leroy": {
+        "at": "Gang_Street_1",
+        "move": "idle_cycle",
+        "days": "5-9999",
+        "times": "E,N",
+        "requires": "story: returned",
+        "restrictions": {
+          "no_baby_pokemon": true
+        },
+        "says": {
+          "meet": "Eleven years I was with Team Rocket. Then one morning there's a sign on the door, spelled wrong, and that's that. They let me keep the cards.",
+          "repeat": "I've got an interview at the Food Hall tomorrow. Let's play, I need to feel good about something.",
+          "first_win": "Let go again.",
+          "rematch_win": "I'll put this down as \"work experience\".",
+          "loss": "Eleven years of experience, that is!"
+        },
+        "loop": false
+      },
+      "Gang Shane": {
+        "at": "Gang_Street_2",
+        "move": "idle_down",
+        "days": "6-9999",
+        "times": "E,N",
+        "requires": "story: returned",
+        "restrictions": {
+          "no_baby_pokemon": true
+        },
+        "says": {
+          "meet": "You can't see me. I'm a ninja. ...You can see me? Is it the light? I told them this was a bad spot.",
+          "repeat": "How do you keep finding me? Fine, but if I win then you have to pretend you can't.",
+          "first_win": "Puff! I'm gone! ...Give it a second, the smoke's slow.",
+          "rematch_win": "I'll vanish properly next time.",
+          "loss": "You never saw it coming! Because I'm a ninja!"
+        },
+        "loop": false
+      },
+      "Gang Kev": {
+        "at": "Gang_1",
+        "move": "idle_down",
+        "days": "6-9999",
+        "times": "M,A,E,N",
+        "requires": "story: returned",
+        "restrictions": {
+          "no_baby_pokemon": true
+        },
+        "says": {
+          "meet": "So you're the one who's been going through my gang. I started it with two bikes and a dream. The dream was that nobody brings a baby. A Pichu bit me once. Let's ride!",
+          "repeat": "Still no babies? Good. I check, you know. I've got the scar right here. It's small. It was a small bite. Again?",
+          "first_win": "Well, I'll be. You can be in the gang if you like. There's a form. And a sandwich.",
+          "rematch_win": "I started this gang and I can't even win in it.",
+          "loss": "That's why the jacket says BOSS! It says it on the inside. My mum sewed it."
         },
         "loop": false
       }
@@ -863,6 +1163,83 @@
         "says": {
           "meet": "Bait! That's it. That's the whole shop. Do you want some?",
           "repeat": "The fish have been asking after you. Do you need any bait?"
+        },
+        "loop": false
+      }
+    }
+  },
+  "Port_Silver_Lake": {
+    "npcs": {},
+    "opponents": {
+      "Gang Gavin": {
+        "at": "Gang_1",
+        "move": "idle_cycle",
+        "days": "6-9999",
+        "times": "M,A,E",
+        "requires": "story: returned",
+        "restrictions": {
+          "no_baby_pokemon": true
+        },
+        "says": {
+          "meet": "Halt! I am Sir Gavin! I wear the armour because it looks brilliant. I also can't get it off. The zip's stuck.",
+          "repeat": "Halt! Oh, it's you. Have you got any butter? It's for the zip. No? Then we duel!",
+          "first_win": "I yield! Mostly because I need to sit down.",
+          "rematch_win": "A noble defeat. An itchy one too.",
+          "loss": "Victory! Somebody hug me! Gently, I dent!"
+        },
+        "loop": false
+      },
+      "Gang Maude": {
+        "at": "Gang_2",
+        "move": "idle_cycle",
+        "days": "6-9999",
+        "times": "M,A,E",
+        "requires": "story: returned",
+        "restrictions": {
+          "no_baby_pokemon": true
+        },
+        "says": {
+          "meet": "Everything I own explodes sooner or later. The toaster, the kettle, my first two bikes. I just seem to have that effect.",
+          "repeat": "You might want to stand back a bit. Bit more. Lovely. Ready?",
+          "first_win": "Well, that blew up in my face.",
+          "rematch_win": "Bang goes that one, then.",
+          "loss": "BOOM! Sorry about your eyebrows."
+        },
+        "loop": false
+      },
+      "Gang Trish": {
+        "at": "Gang_3",
+        "move": "idle_cycle",
+        "days": "6-9999",
+        "times": "A,E",
+        "requires": "story: returned",
+        "restrictions": {
+          "no_baby_pokemon": true
+        },
+        "says": {
+          "meet": "We needed a boat for the gang. I said we're bikers. They said get a boat. So now I've got half a pedalo and a deck full of Feraligatr.",
+          "repeat": "The pedalo's sinking a bit. Quick one before it goes?",
+          "first_win": "Man overboard. It's me. I'm the man.",
+          "rematch_win": "Down with the pedalo I go.",
+          "loss": "Off you go, over the side!"
+        },
+        "loop": false
+      },
+      "Gang Rodney": {
+        "at": "Gang_4",
+        "move": "idle_cycle",
+        "days": "6-9999",
+        "times": "A,E,N",
+        "requires": "story: returned",
+        "restrictions": {
+          "no_baby_pokemon": true
+        },
+        "says": {
+          "meet": "Smell that? That's burning rubber. I'd love to say I did it on purpose, but I left the handbrake on all the way from the ring road.",
+          "repeat": "Handbrake's off now. I've checked. Twice. Let's go!",
+          "first_win": "I've stalled.",
+          "rematch_win": "That's another set of tyres gone.",
+          "loss": "Eat my dust! Not really. Wear a mask."
         },
         "loop": false
       }

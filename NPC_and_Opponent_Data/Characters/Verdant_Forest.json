@@ -355,7 +355,7 @@
       "at": [3625, 1015],
       "move": "idle_cycle",
       "says": {
-        "meet": "Have you seen those people dressed in black hanging about near the well? One of them tried to sell me a pack of cards and when I said no he laughed. It wasn't a nice laugh.",
+        "meet": "Have you seen those people dressed in black hanging about near the well? One of them tried to sell me a pack of cards and gave me too much change. I tried to give it back and he got upset.",
         "repeat": "They only seem to come on some days. I come on the other ones."
       },
       "when": [
@@ -1103,7 +1103,7 @@
       "move": "idle_down",
       "requires": "met: Giovanni",
       "says": {
-        "meet": "I shall spare you a moment of my time. I am the ex Gym Leader Giovanni. I believe Team Rocket has arrived but I know nothing of their plans. I am merely here for the Gym Hero Challenge.",
+        "meet": "I shall spare you a moment of my time. I am the ex Gym Leader Giovanni. I hear Team Rocket has opened a shop. It is nothing to do with me. I would like that written down.",
         "repeat": "Two things are inevitable: my success and your failure.",
         "first_win": "What? Me, lose?!",
         "rematch_win": "I hope we meet again...",
@@ -2225,7 +2225,7 @@
       "times": "N",
       "move": "idle_left",
       "says": {
-        "meet": "Good evening. I believe we may have already met? I've been working tirelessly since I arrived. There seems to be a lot of money to be made in this card game.",
+        "meet": "Good evening. I only came to ask them to stop using my picture on the posters. Then they dealt me in. I'll admit it, I love this game.",
         "repeat": "Nice to see you again. I'm willing to play again.",
         "first_win": "Interesting. You've got a great technique.",
         "rematch_win": "You could teach me a thing or two about this.",
@@ -2237,7 +2237,7 @@
       "at": [3277, 1051],
       "move": "idle_down",
       "says": {
-        "meet": "Hello. I'm Archer one of the 4 execs of Team Rocket. We're not here to do anything illicit. Not yet anyway. We're just getting started.",
+        "meet": "Hello. I'm Archer, one of the 4 execs of Team Rocket. We're a proper business now. We've got a stapler and everything.",
         "repeat": "If you're really that interested you should join us.",
         "first_win": "Enjoy the wins while they last.",
         "rematch_win": "Don't hang about too late.",
@@ -2261,7 +2261,7 @@
       "times": "N",
       "move": "idle_right",
       "says": {
-        "meet": "Have you bought any of our card packs yet? Boss wants us to make as much money as possible as soon as we can.",
+        "meet": "Have you bought any of our card packs yet? We buy them for five dollars and sell them for four. We're going to be rich.",
         "repeat": "You got one pack free but I won't be giving you another.",
         "first_win": "Here's a free one on me. Don't expect any more though.",
         "rematch_win": "Don't ask for anything from us.",
@@ -2273,10 +2273,10 @@
       "at": [3300, 1113],
       "move": "idle_up",
       "says": {
-        "meet": "Heh, you've found us at the right time. We've been hiding from the police... Not that we've done anything illegal, we're just here to play this card game.",
+        "meet": "Heh, you've found us at the right time. We've been hiding from the tax office... Not that we've done anything illegal. We just don't know how to fill in the form.",
         "repeat": "You're back for another round?",
         "first_win": "You better watch this space.",
-        "rematch_win": "You should join us, we've got big things coming.",
+        "rematch_win": "You should join us. Can you do percentages? Please say you can do percentages.",
         "loss": "Of course you didn't stand a chance against us."
       },
       "when": [
@@ -2295,11 +2295,11 @@
       "at": [3254, 1113],
       "move": "idle_up",
       "says": {
-        "meet": "This well is bringing back a lot of memories... I can't imagine you've heard of Team Rocket before but you'll hear about us soon.",
+        "meet": "This well is bringing back a lot of memories... Mostly of falling in it. You've heard of Team Rocket, haven't you? You've seen the sign? I painted the sign.",
         "repeat": "Giving me another chance huh?",
         "first_win": "Heh we're in your shadow then huh.",
         "rematch_win": "It won't always be like this.",
-        "loss": "We will be feared again."
+        "loss": "HA! Feared! Or at least noticed!"
       },
       "when": [
         {
@@ -2321,7 +2321,7 @@
         "speed": 60
       },
       "says": {
-        "meet": "Did you know Team Rocket almost ruled the world? Anybody can be a Rocket member if they want.",
+        "meet": "Did you know Team Rocket almost ruled the world? Now we've got a hut. Anybody can be a Rocket member if they want. Please.",
         "repeat": "Have you thought about joining us yet?",
         "first_win": "I'm supposed to be recruiting so take one of our uniforms if you want to join!",
         "rematch_win": "You've got everything it takes to join us.",

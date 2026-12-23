@@ -382,7 +382,7 @@
 					"says": [
 						"I keep going to get my cards out and then remembering. It's horrible. I'm alright. I'm alright!",
 						"I miss my Eevees. All of them. Even the bent one.",
-						"Who even steals a bag of cards? What are they going to do, play with them? They'd better not be good."
+						"I feel so silly. I put mine in YOUR bag to keep them safe! If I'd just packed eight jumpers instead of nine..."
 					]
 				},
 				{
@@ -738,14 +738,14 @@
 				{
 					"requires": "story: morning..burglar",
 					"says": [
-						"They took my best float, you know. My granddad's float. I hope it's being looked after.",
+						"Ellie's being so brave about her cards. I bought her a bun shaped like a Togepi. She's named it. We can't eat it now.",
 						"I've been keeping an eye out for that bag. You'd be surprised what washes up."
 					]
 				},
 				{
 					"requires": "story: returned",
 					"says": [
-						"My granddad's float was still in the bag! I've had a word with it. It's fine.",
+						"Ellie's sleeping with her cards under the pillow. I get jabbed by an Eevee about twice a night. I don't mind.",
 						"I still can't believe I missed the whole chase for a bacon roll. It was a good bacon roll, mind."
 					]
 				},
@@ -1090,22 +1090,22 @@
 				{
 					"requires": "story: morning..burglar",
 					"says": [
-						"I've given the police a list of every card in my bag. And the order they were in. They said thank you. Quite slowly.",
-						"I'm fine about the bag. I've only written two letters about it."
+						"I've given the police a list of every card Ellie's ever shown me. And when. They said thank you. Quite slowly.",
+						"I keep offering people my cards. Ellie says I'm doing guilt wrong."
 					]
 				},
 				{
 					"requires": "story: returned",
 					"says": [
-						"Everything was still in my bag, in the right order! Either that thief was very careful or they couldn't be bothered. I'm not sure which is worse.",
-						"I looked up the badge that thief dropped. There's nothing about it anywhere. There's usually SOMETHING."
+						"Ellie says nothing was missing. Five days, all that money, and nothing missing. That's either a very bad thief or not a thief.",
+						"There were two black bags on that rack, you know. I've been thinking about that. I've drawn a diagram."
 					]
 				},
 				{
 					"requires": "flag: neo_tournament_entered",
 					"says": [
 						"I lost to Bugsy and then we talked about data for an hour. He's got spreadsheets! We've swapped spreadsheets!",
-						"I'm on one win and four losses, and I've never slept better."
+						"I've won three and lost two, and I've never slept better."
 					]
 				},
 				{
@@ -1118,9 +1118,9 @@
 			"any": [
 				"Ellie's bought so much that she's asked to use my suitcase. I need my suitcase. It has my other suitcase in it.",
 				"I tried street food. It was hot, then nice, then hot again.",
-				"Nobody here knows I came second. Or third. Or ninth. It's very relaxing.",
+				"Nobody here knows where I came in the Gym Challenge. It was fine. I was fine. It's very relaxing.",
 				"I spoke to somebody about computers for three hours. They were waiting for a bus. The bus came twice.",
-				"I've been thinking about Bakushin. Trains, boats, buses, containers, tournaments. Who says no to them?",
+				"I've been counting things with BAKUSHIN on them. Trains, boats, buses, containers. My yoghurt. I had to stop at the yoghurt.",
 				"There's a vending machine here that sells umbrellas. I bought one. It isn't raining. I just wanted to see.",
 				"I keep nearly saying I'm going to be the best. Then I have a biscuit instead."
 			]
@@ -1319,7 +1319,7 @@
 				{
 					"requires": "story: returned",
 					"says": [
-						"You got everybody's bags back on your own? That's my kid. I've said that to eleven people today."
+						"You chased him down on your own? You and Ellie, then. That's my kid. I've said that to eleven people today."
 					]
 				},
 				{

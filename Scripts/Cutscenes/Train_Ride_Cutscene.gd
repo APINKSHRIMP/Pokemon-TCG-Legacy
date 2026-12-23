@@ -1,14 +1,14 @@
 class_name TrainRideCutscene
 extends PartyCutscene
 ## THE TRAIN TO PORT SILVER (Train_Interior). The four of them talk about the last few weeks while,
-## behind them, somebody in black takes the bag with everyone's cards and wallets off the luggage rack.
+## behind them, somebody in black lifts the player's bag, with Ellie's cards in it too, off the luggage rack.
 ## They only find out when the train stops.
 
 const THIEF := "Burglar"
 const CREEP_SPEED := 26.0
 const RUN_SPEED := 130.0
 const LATER_TEXT := "Later that night..."
-const STOLEN_NOTICE := "Your cards, your money and your travel pass have all been stolen!"
+const STOLEN_NOTICE := "Your cards, your money and your travel pass have all been stolen!\nAnd so have all of Ellie's."
 
 const TALK := [
 	["Olly", "Four whole hours with nothing to do but look at the sea. This might be the best day of my life."],
@@ -33,7 +33,7 @@ const HEART := [
 	["Ellie", "Oh, Alex... come here."],
 	["Alexander", "Do NOT hug me on a train."],
 	["Ellie", "I'm really proud of you, you know. You're still one of the best players I've ever seen. You're just a lot nicer to sit next to now."],
-	["Alexander", "Well, I'm proud of you too. You kept saying you weren't any good, and then I watched you take a Gym Leader down to one Prize card. I couldn't stop smiling."],
+	["Alexander", "Well, I'm proud of you too. You kept saying you weren't any good, and then you came second in the whole thing. I watched you take GIOVANNI down to one Prize card. I couldn't stop smiling."],
 	["Ellie", "...You never told me that!"],
 	["Alexander", "I'm telling you now. Don't get used to it."],
 ]
@@ -52,16 +52,16 @@ const PLANS := [
 const STOPPING := [
 	["Ellie", "We're here! Come on, grab your bags everyone."],
 	["Olly", "Rods, bait, socks... that's me!"],
-	["Alexander", "Wait. Where's the other bag? The black one, with all our cards in it."],
-	["Ellie", "It was right here. I put it on the rack myself, next to [NAME]'s."],
+	["Alexander", "Wait. Where's your bag, [NAME]? The black one?"],
+	["Ellie", "It was right here. I put it on the rack myself. My cards are in it... There's only this other black one, and that's not ours."],
 ]
 const GONE := [
-	["Ellie", "[!] It's GONE! Somebody's taken it! All of our cards, all of our wallets, EVERYTHING was in there!"],
-	["Alexander", "My Porygons. My whole collection. I'd only just finished putting them in order!"],
+	["Ellie", "[!] It's GONE! Somebody's taken it! All of your cards! All of MY cards! My purse, your wallet, EVERYTHING was in there!"],
+	["Alexander", "Mine are here. They're in my coat. Oh, I feel terrible. Why are mine still here?"],
 	["Olly", "Who does that?! Who robs people on a TRAIN?"],
-	["Ellie", "[NAME], your winnings were in there! And the travel pass! How are we even supposed to get home?"],
+	["Ellie", "[NAME], your winnings were in there! And both of our travel passes! I only put mine in for SAFETY!"],
 	["Alexander", "Did anybody see anything? Anyone walk past?"],
-	["Olly", "I was looking out of the window..."],
+	["Olly", "I was looking out of the window. I'm so sorry, you two. I'd swap you my rods if it helped. ...Most of my rods."],
 	["Ellie", "We were all talking. They must have been stood right behind us the whole time. What a horrible, horrible thing to do."],
 	["Alexander", "They can't have gone far. Come on, let's get off and find somebody who can help."],
 ]

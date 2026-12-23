@@ -27,8 +27,8 @@ const WALK_OFF := 260.0
 const OUTSIDE := [
 	["Olly", "Good [TIME]! Did you sleep? I slept like a Snorlax. That bed's ridiculous."],
 	["Ellie", "I didn't sleep much. I kept thinking about our cards."],
-	["Alexander", "Me neither. But moping about in a hotel won't bring them back."],
-	["Olly", "At least they didn't steal my fishing bait! I'm off to find those rock pools. If anybody needs me, no you don't."],
+	["Alexander", "Me neither, and I've still got mine. I kept looking at them and feeling guilty. But moping about in a hotel won't bring yours back."],
+	["Olly", "At least they didn't get my fishing bait! I'm off to find those rock pools. If anybody needs me, no you don't."],
 	["Alexander", "I'm going to have a walk down to the freight docks. I've never seen a crane up close. That's allowed to be interesting, isn't it?"],
 	["Ellie", "That's the most relaxed thing I've ever heard you say."],
 	["Ellie", "Well, I'm going straight to the card mart! Your mum and dad said the owner might help us out. Come and find me when you're ready, [NAME]!"],

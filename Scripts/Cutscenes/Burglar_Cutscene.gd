@@ -1,7 +1,7 @@
 class_name BurglarCutscene
 extends PartyCutscene
 ## PORT SILVER, DAY 5. Ellie is waiting by the way up to the lake; the thief from the train walks
-## past, panics and drops the bag. Everything goes back to the player (Theft.give_back).
+## past, panics and drops the bag. Everything goes back to the player (Theft.give_back) and Ellie.
 
 const ELLIE_NPC := "Ellie At The Lake"
 const THIEF := "Burglar"
@@ -21,20 +21,20 @@ const HELLO := [
 ]
 const SPOTTED := [
 	["Ellie", "...Hang on."],
-	["Ellie", "Hey... isn't that... wait... [NAME], look at that sack. It IS!!!"],
+	["Ellie", "Hey... isn't that... wait... [NAME], look at that bag. It IS!!!"],
 ]
 const SHOUT := ["Ellie", "HEY!!! WAIT!!! THAT'S OUR BAG!!! [!]"]
-const THIEF_PANIC := [THIEF, "Oh no. Oh no no no. The LOUD one!"]
-const THIEF_DROP := [THIEF, "OH NO!!! THE BAG!!!"]
+const THIEF_PANIC := [THIEF, "Oh no. Oh no no no. The LOUD one! I was going to give it... I was only... oh no!"]
+const THIEF_DROP := [THIEF, "TAKE IT!!! IT'S YOURS!!! I DON'T EVEN PLAY!!!"]
 const BACK := [
 	["Ellie", "Got... it...! Did you SEE that?! Straight over the fence! I've never run so fast in my life!"],
-	["Ellie", "It's heavy. Let me just... [NAME]. It's all in here! Cards, wallets, everyone's things, EVERYTHING!"],
+	["Ellie", "It's heavy. Let me just... [NAME]. It's all in here! Your cards, my cards, my purse, both the passes, EVERYTHING! He's even... has he TIDIED it?"],
 	["Ellie", "Here, this is yours!"],
 ]
-const GOT_BACK := "You got everything back!\nAll of your cards and decks, your travel pass and $%d."
+const GOT_BACK := "You got everything back!\nAll of your cards and decks, your travel pass and $%d.\nEllie got her things back too!"
 const BYE := [
-	["Ellie", "There's a trombone in here as well. Somebody's going to be very happy today."],
-	["Ellie", "I'm taking the rest of this down to the police station so everyone can get their things back. And I'm going to tell them which way that weasel ran!"],
+	["Ellie", "What a strange man, though. He's had it five days and there's not one thing missing. Who steals a bag and then doesn't take anything?"],
+	["Ellie", "I'm going to tell the police which way that weasel ran! And then I'm going to go and lie on the floor with my Eevees."],
 	["Ellie", "Oh, and your old cards! Watch out, nobody around here will play against the really old ones. It's Team Rocket, the Gym sets and the new Neo cards only, everyone's very strict about it."],
 	["Ellie", "And you can get home again now, if you want to! I think I'm going to stay a bit longer though. See you later!"],
 ]

@@ -42,6 +42,12 @@ const YES := [
 	["Olly", "Yes!!! New sea, new fish!"],
 	["Ellie", "Port Silver, here we come!"],
 ]
+const BAG := [
+	["Ellie", "Oh, before we get on! [NAME], is there any room in your bag? Can I put my cards in with yours? Mine won't shut. I may have packed nine jumpers."],
+	["Alexander", "Nine jumpers. For a city by the sea."],
+	["Ellie", "It might be CHILLY! Budge up... there. My cards, my purse and my travel pass. All in one nice safe place!"],
+	["Olly", "Look at that. You can't even tell whose is whose."],
+]
 const NO := ["Ellie", "No rush! We'll grab a drink. Just come back to the platform when you're ready."]
 
 static func start(map_scene: Node2D) -> void:
@@ -79,6 +85,7 @@ func run() -> void:
 		await _leave_them()
 		return
 	await lines(YES)
+	await lines(BAG)
 	close_box()
 	player_face("up")
 	if not PokemonHome.home_pokemon().is_empty():

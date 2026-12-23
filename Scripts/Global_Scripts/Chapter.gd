@@ -12,7 +12,7 @@ extends RefCounted
 const TWO_FLAG := "port_silver_reached"
 
 const LOCKED_DOORS := {
-	"Rocket_Mart": "Huh, a sign saying \"CLOSED PERMENENTLY. LONG LIVE TEAM ROCKET.\" spelled very poorly is on the door.",
+	"Rocket_Mart": "There's a sign on the door. \"OUT OF BIZZNISS. SORY FOR ANY INCONVEENYENTS. TEEM ROCKET.\"",
 	"Gym_Challenge_Reception": "The hall is shut, there are no events on at the moment!",
 }
 const MOVED_PACKS := ["base5", "gym1", "gym2"]

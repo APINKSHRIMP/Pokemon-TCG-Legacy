@@ -24,6 +24,7 @@ const HALL_BY_GIOVANNI := Vector2(480.0, 247.0)
 const HOUSE_BY_THE_MAT := Vector2(200.0, 160.0)
 const BEDROOM := "res://Scenes/Map_Scenes/Player_House_Upstairs.tscn"
 const WINDMILL_PLAYER_POS := Vector2(350.0, 130.0)
+const FRIEND_HOUSE := "res://Scenes/Map_Scenes/%s_House_Downstairs.tscn"
 const FOREST := "res://Scenes/Map_Scenes/Verdant_Forest.tscn"
 const FOREST_BY_KEY_CAMPER := Vector2(3590.0, 440.0)
 const FOREST_BY_WINDMILL_DOOR := Vector2(3516.0, -90.0)
@@ -59,6 +60,7 @@ const STORY_KEYS := [
 	SilverStory.KEY, SilverStory.CALLED_FLAG, TrainDepartureCutscene.WARNED_FLAG, SilverMorningCutscene.DECK_KEY,
 	SilverMorningCutscene.GIFT_KEY, PokemonSitter.MODE_KEY, PokemonSitter.NUMBER_FLAG, Travel.REGION_KEY,
 	Travel.REGION_CLOCKS, Travel.HOURS_AHEAD, Chapter.TWO_FLAG, Theft.RETURNED_FLAG,
+	MewtwoTale.TOLD_FLAG % "Ellie", MewtwoTale.TOLD_FLAG % "Olly", MewtwoTale.TOLD_FLAG % "Alexander",
 	NeoChampionCutscene.WON_FLAG, NeoChampionCutscene.CHAMPION_SEEN_FLAG, NeoChampionCutscene.CHAMPION_PACKS_FLAG,
 ]
 
@@ -173,6 +175,8 @@ static func entries() -> Array:
 			["Inside — walk up to the twinkle (Mewtwo arrives)", "mewtwo_arrival"],
 			["After Mewtwo — player WON (pass out, wake in bed)", "mewtwo_after_won"],
 			["After Mewtwo — player LOST (pass out, wake in bed)", "mewtwo_after_lost"],
+			["Telling them about Mewtwo — at Alexander's house", "mewtwo_tell_alexander"],
+			["Telling them about Mewtwo — Ellie and Olly at home", "mewtwo_tell_couple"],
 		]],
 	]
 
@@ -431,6 +435,13 @@ static func launch(id: String) -> void:
 			GameState.save_progress()
 			SceneCache.change_scene(WINDMILL)
 			return
+		"mewtwo_tell_alexander", "mewtwo_tell_couple":
+			var at_alexanders := id == "mewtwo_tell_alexander"
+			_post_intro(fam, 7 if at_alexanders else 6, "Morning" if at_alexanders else "Evening")
+			GameState.set_flag(GameState.GYM_CHALLENGE_COMPLETE_FLAG)
+			GameState.set_flag(GameState.MEWTWO_VANISHED_FLAG)
+			GameState.progress[GameState.MEWTWO_RESULT_KEY] = "won"
+			_go(FRIEND_HOUSE % ("Alexander" if at_alexanders else "Ellie"), "Celeste_Harbour")
 		_:
 			if id.begins_with("silver_"):
 				_silver(fam, id.trim_prefix("silver_"))

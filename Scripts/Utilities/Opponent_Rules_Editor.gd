@@ -29,6 +29,7 @@ const GYM_LIST_SOURCE := "res://NPC_and_Opponent_Data/Characters/Gym_Challenge_H
 const FLAGS := [
 	["no_trainers", "No Trainer cards"], ["no_special_energies", "No Special Energy"],
 	["basic_pokemon_only", "Basic Pokemon only"], ["no_ex_cards", "No ex cards"],
+	["no_baby_pokemon", "No Baby Pokemon"],
 ]
 const POKEMON_TYPES := ["Grass", "Fire", "Water", "Lightning", "Psychic", "Fighting",
 		"Colorless", "Darkness", "Metal"]

@@ -110,6 +110,8 @@ static func reply(who: String, at: Dictionary) -> Array:
 	var story := _story_reply(who)
 	if not story.is_empty():
 		return story
+	if MewtwoTale.due(who):
+		return [_words(who)["hello"].pick_random()] + MewtwoTale.tell(who).map(_spoken) + [_words(who)["bye"].pick_random()]
 	return _small_talk(who, String(at["map"]))
 
 
@@ -171,6 +173,11 @@ static func _small_talk(who: String, their_map: String) -> Array:
 	GameState.save_progress()
 	var middle: Array = line if line is Array else [line]
 	return [c["hello"].pick_random()] + middle + [c["bye"].pick_random()]
+
+
+## A line written for a message box, without the emotes that play over a person's head.
+static func _spoken(text: String) -> String:
+	return text.replace(" [!]", "").replace(" [?]", "")
 
 
 static func _mark(line) -> int:
