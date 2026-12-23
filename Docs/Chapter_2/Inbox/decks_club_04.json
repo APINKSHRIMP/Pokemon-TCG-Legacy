@@ -1,0 +1,314 @@
+[
+  {
+    "deck": "Double Drilling",
+    "stars": 4,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "raw_damage_only"
+      },
+      {
+        "type": "ignore_resistance"
+      }
+    ],
+    "idea": "Strip the two-coin test from Drill Tackle and the Lie Low requirement from Earthdrill. Rhydon gives a damaged Rhyhorn a bigger body.",
+    "winrate": 0.6667,
+    "wins": 8,
+    "matches": 12
+  },
+  {
+    "deck": "Sand in Your Shoes",
+    "stars": 4,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "poison_damage_multiplier",
+        "multiplier": 2
+      },
+      {
+        "type": "ignore_resistance"
+      }
+    ],
+    "idea": "Needles and Needle Ball punish slow retreats. If the target runs, Stretch Kick and Lucky Shot can reach the bench.",
+    "winrate": 0.6667,
+    "wins": 8,
+    "matches": 12
+  },
+  {
+    "deck": "Earth Movers",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "no_retreat"
+      },
+      {
+        "type": "type_damage_bonus",
+        "pokemon_type": "Fighting",
+        "amount": 10
+      }
+    ],
+    "idea": "Nobody can retreat, but Drag Off, Horn Toss and Knock Back can still change the opposing Active.",
+    "winrate": 0.9167,
+    "wins": 11,
+    "matches": 12
+  },
+  {
+    "deck": "A Bone to Pick",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "coin_flip_override",
+        "result": "heads"
+      },
+      {
+        "type": "bench_size_limit",
+        "size": 3
+      }
+    ],
+    "idea": "Bonemerang and Fury Swipes both reach 60 for two Energy. Rock Toss never misses and Gambler always draws eight.",
+    "winrate": 0.75,
+    "wins": 9,
+    "matches": 12
+  },
+  {
+    "deck": "Seeing Red",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "coin_flip_override",
+        "applies_to": "opponent",
+        "result": "heads"
+      },
+      {
+        "type": "ignore_resistance"
+      }
+    ],
+    "idea": "Frenzy exploits confusion without failing the check. A stadium in play also gives Mega Thrash something to smash.",
+    "winrate": 0.8333,
+    "wins": 10,
+    "matches": 12
+  },
+  {
+    "deck": "No Hard Feelings",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "no_status_effects"
+      },
+      {
+        "type": "ignore_weakness"
+      }
+    ],
+    "idea": "Tantrum and Rampage lose their confusion penalty. Rainbow Energy pays for a wakeful Lazy Attack or boosts Rampage by one counter.",
+    "winrate": 0.8333,
+    "wins": 10,
+    "matches": 12
+  },
+  {
+    "deck": "Fox in the Henhouse",
+    "stars": 4,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "rainbow_energy"
+      },
+      {
+        "type": "no_status_effects"
+      }
+    ],
+    "idea": "Messenger fetches a spare evolution. Ninetales can wear a bird or an Arcanine without losing the disguise to status.",
+    "winrate": 0.5833,
+    "wins": 7,
+    "matches": 12
+  },
+  {
+    "deck": "Thick as Thieves",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "evolve_full_heal"
+      },
+      {
+        "type": "extra_energy_per_turn",
+        "count": 2
+      }
+    ],
+    "idea": "Persian finds the boss, who can turn a newly played Magikarp into a healed Gyarados. Double attachment powers Dragon Tornado.",
+    "winrate": 0.4167,
+    "wins": 5,
+    "matches": 12,
+    "decision_flags_in_matches": 1
+  },
+  {
+    "deck": "Paws for Thought",
+    "stars": 4,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "type_damage_reduction",
+        "pokemon_type": "Colorless",
+        "amount": 10
+      },
+      {
+        "type": "free_retreat"
+      }
+    ],
+    "idea": "Pounce stacks with the protection for Colorless Pokémon. Rotate the cats through the front spot and heal the one that sat out.",
+    "winrate": 0.6667,
+    "wins": 8,
+    "matches": 12,
+    "decision_flags_in_matches": 1
+  },
+  {
+    "deck": "Heads I Win",
+    "stars": 4,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "coin_flip_override",
+        "result": "heads"
+      },
+      {
+        "type": "opening_hand_size",
+        "count": 10
+      }
+    ],
+    "idea": "Giant Growth makes Ditto an 80 HP battering ram. Keep it active for Pound or use Fuchsia City Gym to deny a prize. Pinsir never hits its own bench.",
+    "winrate": 0.6667,
+    "wins": 8,
+    "matches": 12
+  },
+  {
+    "deck": "Silent Partner",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "powers_blocked"
+      },
+      {
+        "type": "extra_energy_per_turn",
+        "count": 2
+      }
+    ],
+    "idea": "No Powers means no Rebellion. Tidal Wave is safe to fire as soon as the second pair of Water lands.",
+    "winrate": 0.4167,
+    "wins": 5,
+    "matches": 12
+  },
+  {
+    "deck": "Out for the Count",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "max_hp_modifier",
+        "amount": 30
+      },
+      {
+        "type": "no_retreat"
+      }
+    ],
+    "idea": "Collapse invites opponents to hit a sleeping giant. Switch and Scoop Up let a second wall take over without a retreat.",
+    "winrate": 1,
+    "wins": 12,
+    "matches": 12
+  },
+  {
+    "deck": "Trial by Fire",
+    "stars": 4,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "raw_damage_only"
+      },
+      {
+        "type": "ignore_weakness_and_resistance"
+      }
+    ],
+    "idea": "Dive Bomb cannot miss and Phoenix Flame never sends its owner home. The challenge is keeping the birds alive until they are charged.",
+    "winrate": 0.5833,
+    "wins": 7,
+    "matches": 12
+  },
+  {
+    "deck": "Return to Sender",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "max_hp_modifier",
+        "amount": 20
+      },
+      {
+        "type": "draw_count",
+        "count": 2
+      }
+    ],
+    "idea": "Fire Wall, Crosscounter and Restless Sleep all make attacking painful. Extra HP helps them survive to do it again.",
+    "winrate": 0.9167,
+    "wins": 11,
+    "matches": 12
+  },
+  {
+    "deck": "Stone Age",
+    "stars": 2,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "stage_damage_bonus",
+        "basic": 0,
+        "stage1": 30,
+        "stage2": 0
+      },
+      {
+        "type": "max_hp_modifier",
+        "amount": 20
+      }
+    ],
+    "idea": "The Fossil itself is worth no prize. Kabuto’s armoured Scratch and Omanyte’s Water Gun pick up the full Stage 1 bonus.",
+    "winrate": 0.25,
+    "wins": 3,
+    "matches": 12
+  },
+  {
+    "deck": "Roll With It",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "max_hp_modifier",
+        "amount": 20
+      },
+      {
+        "type": "bench_size_limit",
+        "size": 3
+      }
+    ],
+    "idea": "Evolutionary Light finds a Dark Raticate for each spare rat. The extra HP gives Hyper Fang and Slam another chance to connect.",
+    "winrate": 0.75,
+    "wins": 9,
+    "matches": 12
+  }
+]

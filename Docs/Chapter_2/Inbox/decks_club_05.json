@@ -1,0 +1,337 @@
+[
+  {
+    "deck": "Hospital Pass",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "energy_attach_full_heal"
+      },
+      {
+        "type": "max_hp_modifier",
+        "amount": 10
+      }
+    ],
+    "idea": "Slowbro takes the spare counters from a Double-edge. Attaching a single Energy can empty the whole ward.",
+    "winrate": 0.75,
+    "wins": 9,
+    "matches": 12,
+    "decision_flags_in_matches": 1
+  },
+  {
+    "deck": "Off the Record",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "free_retreat"
+      },
+      {
+        "type": "trainer_discard_cost",
+        "count": 1
+      }
+    ],
+    "idea": "Fade Out and Energy Loop return resources for the next Trainer bill. Mewtwo reaches the bench when the other side runs.",
+    "winrate": 0.5,
+    "wins": 6,
+    "matches": 12
+  },
+  {
+    "deck": "Little Sleepers",
+    "stars": 2,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "bench_size_limit",
+        "size": 3
+      },
+      {
+        "type": "max_hp_modifier",
+        "amount": -10
+      },
+      {
+        "type": "no_healing"
+      }
+    ],
+    "idea": "Invigorate brings back a half-fit Basic. Gust it into Pendulum Curse and use Long-Distance Hypnosis to keep the other side asleep.",
+    "winrate": 0.25,
+    "wins": 3,
+    "matches": 12
+  },
+  {
+    "deck": "A Sporting Chance",
+    "stars": 4,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "energy_attach_halve_hp"
+      },
+      {
+        "type": "coin_flip_override",
+        "applies_to": "opponent",
+        "result": "heads"
+      }
+    ],
+    "idea": "Extra attachments cost the defending Pokémon HP. Mew counts the Energy for Psywave and Pendulum Curse scores two damage counters for every one already there.",
+    "winrate": 0.6667,
+    "wins": 8,
+    "matches": 12
+  },
+  {
+    "deck": "Unfinished Business",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": null,
+    "match_effects": [
+      {
+        "type": "double_prizes"
+      },
+      {
+        "type": "extra_energy_per_turn",
+        "count": 2
+      },
+      {
+        "type": "damage_reduction",
+        "pokemon_name": "Rocket's",
+        "amount": 10,
+        "applies_to": "opponent"
+      }
+    ],
+    "idea": "Two prizes per knockout make hitting back on the opponent’s turn worthwhile. Crosscounter, Fire Wall, Restless Sleep and Destiny Bond all threaten a trade.",
+    "winrate": 1,
+    "wins": 12,
+    "matches": 12
+  },
+  {
+    "deck": "Safety Glass",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "powers_blocked"
+      },
+      {
+        "type": "stage_damage_bonus",
+        "basic": 0,
+        "stage1": 20,
+        "stage2": 0
+      }
+    ],
+    "idea": "Double Razor Leaf keeps its full damage with Relaxing Scent switched off. A Stage 1 bonus makes the first heads count.",
+    "winrate": 0.3333,
+    "wins": 4,
+    "matches": 12
+  },
+  {
+    "deck": "Hiss and Make Up",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "type_damage_reduction",
+        "applies_to": "opponent",
+        "pokemon_type": "Grass",
+        "amount": 10
+      },
+      {
+        "type": "poison_damage_multiplier",
+        "multiplier": 2
+      }
+    ],
+    "idea": "Koga adds poison to a hit even when Arbok skips its own Poison Buildup. Sludge Grip can bring in a new victim.",
+    "winrate": 0.8333,
+    "wins": 10,
+    "matches": 12
+  },
+  {
+    "deck": "Spare Change",
+    "stars": 4,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "coin_flip_override",
+        "result": "heads"
+      },
+      {
+        "type": "trainer_discard_cost",
+        "count": 1
+      }
+    ],
+    "idea": "Pay Day and Moonwatching find the extra card that Trainers cost. Comet Slap and Double Scratch make good use of reliable flips.",
+    "winrate": 0.6667,
+    "wins": 8,
+    "matches": 12
+  },
+  {
+    "deck": "Bell Ringers",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "extra_energy_per_turn",
+        "count": 2
+      },
+      {
+        "type": "bench_size_limit",
+        "size": 3
+      }
+    ],
+    "idea": "Stretch Vine follows up Blizzard. Fairy Power can rescue a damaged team and the second attachment rebuilds Dragonair.",
+    "winrate": 0.5,
+    "wins": 6,
+    "matches": 12,
+    "decision_flags_in_matches": 1
+  },
+  {
+    "deck": "Oil and Water",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "rainbow_energy"
+      },
+      {
+        "type": "evolved_damage_bonus",
+        "amount": 10
+      }
+    ],
+    "idea": "Any Energy can pay for Burn Up or Bubblebeam. The bonus for evolving helps the Vulpix and Staryu lines close out the game.",
+    "winrate": 0.8333,
+    "wins": 10,
+    "matches": 12
+  },
+  {
+    "deck": "The Long Arm",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "rainbow_energy"
+      },
+      {
+        "type": "bench_size_limit",
+        "size": 3
+      },
+      {
+        "type": "max_hp_modifier",
+        "amount": -10
+      }
+    ],
+    "idea": "Tunneling hits two of the three seats. Stretch Kick, Stretch Vine and Telekinesis follow their target anywhere.",
+    "winrate": 0.4167,
+    "wins": 5,
+    "matches": 12
+  },
+  {
+    "deck": "Catch and Release",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "extra_energy_per_turn",
+        "count": 2
+      },
+      {
+        "type": "free_retreat",
+        "applies_to": "opponent"
+      }
+    ],
+    "idea": "Rapids or Crystal Beam slows one target. Swap into a Water Punch fuelled by two attachments each turn.",
+    "winrate": 0.4167,
+    "wins": 5,
+    "matches": 12,
+    "decision_flags_in_matches": 1
+  },
+  {
+    "deck": "Flash Flood",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "stage_damage_bonus",
+        "basic": 0,
+        "stage1": 10,
+        "stage2": 0
+      },
+      {
+        "type": "extra_energy_per_turn",
+        "count": 2
+      }
+    ],
+    "idea": "Star Boomerang can save a fragile Basic. Both evolutions start hitting with one Water and can jump to three the next turn.",
+    "winrate": 0.75,
+    "wins": 9,
+    "matches": 12
+  },
+  {
+    "deck": "Live Wires",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "no_status_effects"
+      },
+      {
+        "type": "opening_hand_size",
+        "count": 6
+      }
+    ],
+    "idea": "A small starting hand makes Surprise valuable. Light recoil from the gym and a Defender set up Thunder Flare without relying on paralysis.",
+    "winrate": 0.4167,
+    "wins": 5,
+    "matches": 12
+  },
+  {
+    "deck": "Grounded",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "double_prizes"
+      },
+      {
+        "type": "no_weakness",
+        "pokemon_name": "Lt. Surge's",
+        "applies_to": "opponent"
+      }
+    ],
+    "idea": "Surge’s birds have no Lightning weakness. Risk Razor Wind for a quick two prizes, then use Clutch to keep the next small target in reach.",
+    "winrate": 0.5,
+    "wins": 6,
+    "matches": 12
+  },
+  {
+    "deck": "Light the Blue Touchpaper",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "max_hp_modifier",
+        "amount": 30
+      },
+      {
+        "type": "end_of_turn_heal",
+        "amount": 10
+      }
+    ],
+    "idea": "A health cushion lets Weezing and Magnemite survive their own blasts. Every passing turn patches the wounded bench.",
+    "winrate": 0.75,
+    "wins": 9,
+    "matches": 12
+  }
+]
