@@ -6,7 +6,7 @@ extends Area2D
 # Each CollisionShape2D child of this node is an interaction
 # zone.
 #
-# "TV"   -> cycling news headlines (see _interact_tv) (The bed lives in
+# "TV"   -> what's on now (TV_Guide.gd). The bed lives in
 # Player_House_Upstairs.gd.
 #
 # To add a plain flavour-text interactable: add a named
@@ -19,44 +19,9 @@ const DATA_PATH := "res://Map_Data/Interactables_Data.json"
 # Fallback text shown when a non-special shape has no JSON entry.
 const MISSING_TEXT := "There's nothing of interest here."
 
-# TV news headlines, grouped by progression stage. _tv_stage()
-# picks the highest stage whose condition is currently met, and
-# each interaction cycles to the next headline in that stage.
-const TV_NEWS := {
-	1: [
-		"Increased tariffs hit imports hard. Local shops have been left unable to import their usual products.",
-		"Verdant Forest has been closed to pedestrians due to an intense storm over the previous nights.",
-		"Local harbour excited for the arrival of the SS Anne on its annual trip.",
-	],
-	2: [
-		"Head down to your local card mart to buy packs of cards!",
-		"Verdant Forest still closed while workers attempt to clear debris.",
-		"The weather today is 28° degrees, mostly sun with a few clouds and no chance of rain.",
-	],
-	3: [
-		"Brand new cards available to buy at Celeste Harbour card mart. Head down to pick up some new sets!",
-		"SS Anne due to dock at the harbour tomorrow morning, bringing a wave of tourists into town.",
-		"Train services still slowed due to the storm, leaving many passengers stranded and unable to purchase tickets due to full trains.",
-	],
-	4: [
-		"SS Anne has officially made for port at Celeste Harbour.",
-		"Gym Hero Challenge confirmed to start in less than a week's time.",
-		"The weather today has hit record highs for this year at a scorching 31° degrees. Authorities remind you to wear sunscreen outside at all times.",
-		"Verdant Forest has nearly been cleared and should be open from tomorrow.",
-	],
-	5: [
-		"Verdant Forest successfully opened to the public.",
-		"Verdant Event Hall making preparations for the Gym Hero Challenge.",
-		"Police report possible shady behaviour in Verdant Forest, particularly at night time. A reminder to remain vigilant.",
-	],
-}
-
 var _scene_root: Node = null
 var _player: Node2D = null
 var _flavour_text: Dictionary = {}
-
-# Index into the current TV stage's headline list; advances each press.
-var _tv_index: int = 0
 
 
 func _ready() -> void:
@@ -113,7 +78,7 @@ func _trigger(shape_name: String) -> void:
 		return
 	match shape_name:
 		"TV":
-			_interact_tv()
+			MapManager.show_interactable_message(TVGuide.next_line())
 		_:
 			var text: String = _flavour_text.get(shape_name, "")
 			if text == "":
@@ -122,31 +87,3 @@ func _trigger(shape_name: String) -> void:
 				MapManager.show_interactable_message("[center]" + text + "[/center]", 38)
 			else:
 				MapManager.show_interactable_message(text)
-
-
-# ============================================================
-# TV
-# ============================================================
-
-func _interact_tv() -> void:
-	var stage := _tv_stage()
-	var headlines: Array = TV_NEWS.get(stage, TV_NEWS[1])
-	if headlines.is_empty():
-		return
-	var headline: String = headlines[_tv_index % headlines.size()]
-	_tv_index += 1
-	MapManager.show_interactable_message(headline)
-
-
-# Highest progression stage whose condition is currently met.
-func _tv_stage() -> int:
-	var date: int = GameState.get_date()
-	if date >= 4:
-		return 5  # Verdant Forest open
-	if date >= 3:
-		return 4  # SS Anne arrived
-	if GameState.is_set_unlocked("base2") or GameState.is_set_unlocked("base3"):
-		return 3  # new sets in store
-	if date >= 2:
-		return 2  # shop ready to sell packs
-	return 1

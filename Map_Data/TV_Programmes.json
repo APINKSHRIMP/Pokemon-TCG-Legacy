@@ -1,0 +1,406 @@
+{
+ "_comment": "What the TVs show. Channels take turns; within one, the newest entries that fit today play first. days = [first, last]; times = M/A/E/N/B; requires = same as in the Characters files.",
+ "programmes": [
+  {
+   "channel": "news",
+   "days": [
+    1,
+    2
+   ],
+   "text": "Trains are still slow after the storm. Many passengers are stranded because every service is full."
+  },
+  {
+   "channel": "news",
+   "days": [
+    1,
+    1
+   ],
+   "text": "Increased tariffs have hit imports hard. Local shops have been left unable to get hold of their usual products."
+  },
+  {
+   "channel": "news",
+   "days": [
+    1,
+    1
+   ],
+   "text": "Verdant Forest is closed to the public after an intense storm brought trees down over the last few nights."
+  },
+  {
+   "channel": "news",
+   "days": [
+    1,
+    1
+   ],
+   "text": "Celeste Harbour is getting excited for the SS Anne, which is due here on its annual trip in two days' time."
+  },
+  {
+   "channel": "news",
+   "days": [
+    2,
+    2
+   ],
+   "text": "The SS Anne docks tomorrow morning. Shops are getting ready for a wave of tourists."
+  },
+  {
+   "channel": "news",
+   "days": [
+    2,
+    3
+   ],
+   "text": "Verdant Forest is still closed while workers clear fallen trees from the path."
+  },
+  {
+   "channel": "news",
+   "days": [
+    2,
+    3
+   ],
+   "requires": {
+    "type": "set_unlocked",
+    "target": "base2"
+   },
+   "text": "The first delivery in weeks has reached Celeste Harbour Card Mart. New sets are on the shelves now."
+  },
+  {
+   "channel": "news",
+   "days": [
+    3,
+    4
+   ],
+   "text": "The SS Anne has arrived in Celeste Harbour! Hundreds of tourists have come ashore, and many of them have brought their decks."
+  },
+  {
+   "channel": "news",
+   "days": [
+    3,
+    7
+   ],
+   "text": "Registration for the Gym Hero Challenge is open at the Town Hall. The Elders decide who is good enough to enter."
+  },
+  {
+   "channel": "news",
+   "days": [
+    4,
+    4
+   ],
+   "text": "Workers say Verdant Forest is nearly clear. If all goes well it will open tomorrow morning."
+  },
+  {
+   "channel": "news",
+   "days": [
+    5,
+    6
+   ],
+   "text": "Verdant Forest is open again! Walkers are asked to stay on the path until the last few trees have been moved."
+  },
+  {
+   "channel": "news",
+   "days": [
+    6,
+    14
+   ],
+   "requires": "not flag: mewtwo_vanished",
+   "text": "Walkers say they've heard humming from the old windmill in Verdant Forest. The owner says nobody has had the key for years."
+  },
+  {
+   "channel": "news",
+   "days": [
+    5,
+    12
+   ],
+   "text": "Police have had reports of people in black uniforms in Verdant Forest after dark. If you're out late, keep an eye on your cards."
+  },
+  {
+   "channel": "news",
+   "days": [
+    6,
+    9
+   ],
+   "text": "A small market has set up under the trees in Verdant Forest, selling coins, sleeves and energy cards."
+  },
+  {
+   "channel": "news",
+   "requires": "flag: mewtwo_vanished",
+   "text": "Several people saw a bright light leave the old windmill at night. Experts say it was probably the weather."
+  },
+  {
+   "channel": "news",
+   "days": [
+    8,
+    8
+   ],
+   "text": "Gym Plaza opens tomorrow. Stalls are going up and the first visiting players are already queueing at the gate."
+  },
+  {
+   "channel": "news",
+   "days": [
+    9,
+    11
+   ],
+   "text": "Gym Plaza is open! There are stalls, gardens and plenty of players warming up for the Gym Hero Challenge."
+  },
+  {
+   "channel": "news",
+   "days": [
+    13,
+    18
+   ],
+   "requires": "not flag: gym_challenge_complete",
+   "text": "Bakushin, who are paying for this year's Gym Hero Challenge, say it is already the biggest one yet."
+  },
+  {
+   "channel": "news",
+   "days": [
+    12,
+    12
+   ],
+   "text": "The Gym Hero Challenge starts tomorrow. All eight leaders have now arrived in Verdant."
+  },
+  {
+   "channel": "news",
+   "days": [
+    13,
+    14
+   ],
+   "text": "After a long wait, the Gym Hero Challenge has started! The hall doors are open to everyone who has registered."
+  },
+  {
+   "channel": "news",
+   "requires": "flag: gym_challenge_complete",
+   "text": "We have a new Gym Hero Champion, and they live right here in Celeste Harbour! The crowd went wild as Giovanni's last Prize card was taken."
+  },
+  {
+   "channel": "news",
+   "requires": "flag: gym_challenge_complete",
+   "text": "The Gym Heroes are staying on for a holiday. If you see one around town, be polite before you ask for a match."
+  },
+  {
+   "channel": "news",
+   "requires": "flag: gym_challenge_complete",
+   "text": "The Town Hall has opened its upstairs club for the first time in years. Only members can go in."
+  },
+  {
+   "channel": "news",
+   "requires": "flag: travel_open",
+   "text": "The railway and the Sea Gallop boats are running normally again. Passengers with a travel pass can leave from Celeste Harbour every day until 8pm."
+  },
+  {
+   "channel": "sport",
+   "days": [
+    2,
+    8
+   ],
+   "text": "League season is under way. Win matches to earn League Points and move up the table."
+  },
+  {
+   "channel": "sport",
+   "days": [
+    3,
+    10
+   ],
+   "requires": {
+    "type": "not_all_opponents_defeated",
+    "targets": [
+     "Card Elder Hamish",
+     "Card Elder Rayne",
+     "Card Elder Waverly"
+    ]
+   },
+   "text": "The Elders are unbeaten again this week. Our expert says you shouldn't face them without a deck you know well."
+  },
+  {
+   "channel": "sport",
+   "days": [
+    13,
+    99
+   ],
+   "requires": "not flag: gym_challenge_complete",
+   "text": "The Gym Hero Challenge is under way, with key players looking good. Pick your deck carefully, because you can't change it for free once you've signed up."
+  },
+  {
+   "channel": "sport",
+   "days": [
+    13,
+    99
+   ],
+   "requires": {
+    "type": "all",
+    "conditions": [
+     {
+      "type": "tournament_beaten",
+      "min": 4
+     },
+     {
+      "type": "flag_not_set",
+      "flag": "gym_challenge_complete"
+     }
+    ]
+   },
+   "text": "Four leaders down for one local player! Can they go all the way?"
+  },
+  {
+   "channel": "sport",
+   "requires": "flag: gym_challenge_complete",
+   "text": "Tonight's replay is the final of the Gym Hero Challenge. We've watched it nine times and we still can't believe that last turn."
+  },
+  {
+   "channel": "advert",
+   "text": "Come down to Celeste Harbour town market for fresh fruit, veg, meat and bread. It's all local and it's all good!"
+  },
+  {
+   "channel": "advert",
+   "days": [
+    2,
+    99
+   ],
+   "text": "Celeste Harbour Card Mart. New packs, single cards and friendly advice, every day until late."
+  },
+  {
+   "channel": "advert",
+   "days": [
+    3,
+    99
+   ],
+   "text": "Too many copies of the same card? The Card Mart buys spares. Clear out your binder and walk away with cash!"
+  },
+  {
+   "channel": "advert",
+   "days": [
+    2,
+    99
+   ],
+   "text": "Have you got the bait? Fresh bait, new rods and boat trips at the FISH shop on the harbour."
+  },
+  {
+   "channel": "advert",
+   "days": [
+    2,
+    99
+   ],
+   "requires": {
+    "type": "set_unlocked",
+    "target": "base2"
+   },
+   "text": "Want a deck you can play today? Theme decks are 60 cards, ready to go, and on sale at the Card Mart now."
+  },
+  {
+   "channel": "advert",
+   "days": [
+    2,
+    99
+   ],
+   "text": "Harbour Café. Breakfast, lunch and the best view of the boats in town."
+  },
+  {
+   "channel": "advert",
+   "days": [
+    5,
+    99
+   ],
+   "text": "Bakushin. Whatever you're playing, we're behind you."
+  },
+  {
+   "channel": "advert",
+   "days": [
+    5,
+    99
+   ],
+   "text": "Find something different at the Forest Market. Coins, sleeves and energy cards, under the trees in Verdant."
+  },
+  {
+   "channel": "advert",
+   "requires": "flag: cold_water_announced",
+   "text": "Cold water trips are now running from the harbour. Wrap up warm and catch something you've never seen before!"
+  },
+  {
+   "channel": "advert",
+   "requires": "flag: travel_open",
+   "text": "Fancy a break? Take the train to Port Silver for shopping, beaches and a hotel with a sea view."
+  },
+  {
+   "channel": "advert",
+   "requires": "flag: travel_open",
+   "text": "Sun, sand and no signal. Southern Island is only an hour away on the Sea Gallop."
+  },
+  {
+   "channel": "weather",
+   "days": [
+    1,
+    2
+   ],
+   "text": "I'm Alistair with your weather. The storm has passed, so expect sun with a few clouds and a high of 28 degrees."
+  },
+  {
+   "channel": "weather",
+   "days": [
+    3,
+    4
+   ],
+   "text": "I'm Alistair with your weather. It's a record 31 degrees today, so wear sun cream and drink plenty of water."
+  },
+  {
+   "channel": "weather",
+   "days": [
+    5,
+    99
+   ],
+   "times": [
+    "M",
+    "A"
+   ],
+   "text": "I'm Alistair with your weather. It's warm and dry all day, with a light wind off the sea."
+  },
+  {
+   "channel": "weather",
+   "days": [
+    5,
+    99
+   ],
+   "times": [
+    "E",
+    "N",
+    "B"
+   ],
+   "text": "I'm Alistair with your weather. It'll be a clear night, so it's a good one for spotting Pokémon that sleep in the day."
+  },
+  {
+   "channel": "show",
+   "times": [
+    "M",
+    "A"
+   ],
+   "text": "\"...and that's why you never use Professor Oak with a hand full of evolution cards.\" It's a card strategy show."
+  },
+  {
+   "channel": "show",
+   "times": [
+    "M",
+    "A"
+   ],
+   "text": "\"Feed them often, walk them every day and they'll love you for it.\" It's a show about looking after Pokémon."
+  },
+  {
+   "channel": "show",
+   "times": [
+    "E"
+   ],
+   "text": "\"Stay low, move slowly and wait until it lands before you swing the net.\" It's a nature show about bug Pokémon."
+  },
+  {
+   "channel": "show",
+   "times": [
+    "E",
+    "N"
+   ],
+   "text": "\"The cards were in the house the whole time!\" It's an old detective film."
+  },
+  {
+   "channel": "show",
+   "times": [
+    "N",
+    "B"
+   ],
+   "text": "A man is selling a set of twelve knives. You've been watching for longer than you'd like to admit."
+  }
+ ]
+}
