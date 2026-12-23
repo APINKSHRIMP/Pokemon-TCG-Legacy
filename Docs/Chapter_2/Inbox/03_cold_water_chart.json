@@ -1,0 +1,20 @@
+{
+  "_for": "Scripts/Global_Scripts/World_Map.gd",
+  "MAP_TEXTURE": "res://Image_Assets/Map_Maps/ColdWaterFishing.png",
+  "AREAS": {
+    "ColdWaterFishing": {
+      "scale": 0.5,
+      "offset": [
+        200,
+        104
+      ],
+      "band": [
+        0,
+        0,
+        928,
+        640
+      ],
+      "always": false
+    }
+  }
+}

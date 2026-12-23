@@ -1,0 +1,321 @@
+{
+  "flyers": {
+    "Morning": {
+      "chance": 26,
+      "interval": 28,
+      "table": [
+        {
+          "species": "278_Wingull",
+          "percent": 68,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "species": "225_Delibird",
+          "percent": 32,
+          "min": 1,
+          "max": 2
+        }
+      ]
+    },
+    "Afternoon": {
+      "chance": 33,
+      "interval": 23,
+      "table": [
+        {
+          "species": "279_Pelipper",
+          "percent": 54,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "species": "278_Wingull",
+          "percent": 35,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "species": "225_Delibird",
+          "percent": 11,
+          "min": 1,
+          "max": 2
+        }
+      ]
+    },
+    "Evening": {
+      "chance": 23,
+      "interval": 30,
+      "table": [
+        {
+          "species": "227_Skarmory",
+          "percent": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "species": "225_Delibird",
+          "percent": 60,
+          "min": 1,
+          "max": 3
+        }
+      ]
+    },
+    "Night": {
+      "chance": 13,
+      "interval": 40,
+      "table": [
+        {
+          "species": "225_Delibird",
+          "percent": 100,
+          "min": 1,
+          "max": 2
+        }
+      ]
+    }
+  },
+  "spawn_points": [
+    {
+      "id": "fishing_spot_1",
+      "template": "fishing_spot",
+      "at": [
+        533,
+        581
+      ],
+      "group": "fishing_spot_1",
+      "region": [
+        300,
+        410,
+        766,
+        752
+      ],
+      "tables": {
+        "Morning": {
+          "table": [
+            {
+              "species": "090_Shellder",
+              "percent": 41
+            },
+            {
+              "species": "091_Cloyster",
+              "percent": 7
+            },
+            {
+              "species": "393_Piplup",
+              "percent": 38
+            },
+            {
+              "species": "394_Prinplup",
+              "percent": 12
+            },
+            {
+              "species": "395_Empoleon",
+              "percent": 2
+            }
+          ]
+        },
+        "Afternoon": {
+          "table": [
+            {
+              "species": "086_Seel",
+              "percent": 41
+            },
+            {
+              "species": "087_Dewgong",
+              "percent": 9
+            },
+            {
+              "species": "363_Spheal",
+              "percent": 38
+            },
+            {
+              "species": "364_Sealeo",
+              "percent": 10
+            },
+            {
+              "species": "365_Walrein",
+              "percent": 2
+            }
+          ]
+        },
+        "Evening": {
+          "table": [
+            {
+              "species": "131_Lapras",
+              "percent": 13
+            },
+            {
+              "species": "875_Eiscue",
+              "percent": 23
+            },
+            {
+              "species": "222_Corsola_Galarian",
+              "percent": 43
+            },
+            {
+              "species": "864_Cursola",
+              "percent": 14
+            },
+            {
+              "species": "883_Arctovish",
+              "percent": 7
+            }
+          ]
+        },
+        "Night": {
+          "table": [
+            {
+              "species": "140_Kabuto",
+              "percent": 39
+            },
+            {
+              "species": "141_Kabutops",
+              "percent": 9
+            },
+            {
+              "species": "728_Popplio",
+              "percent": 37
+            },
+            {
+              "species": "729_Brionne",
+              "percent": 13
+            },
+            {
+              "species": "730_Primarina",
+              "percent": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "surfacing_1",
+      "template": "surfacing",
+      "at": [
+        375,
+        307
+      ],
+      "group": "surfacing_1",
+      "region": [
+        345,
+        264,
+        405,
+        350
+      ],
+      "tables": {
+        "Morning": {
+          "chance": 32,
+          "interval": 9,
+          "table": [
+            {
+              "species": "090_Shellder",
+              "percent": 85
+            },
+            {
+              "species": "091_Cloyster",
+              "percent": 15
+            }
+          ]
+        },
+        "Afternoon": {
+          "chance": 36,
+          "interval": 9,
+          "table": [
+            {
+              "species": "363_Spheal",
+              "percent": 72
+            },
+            {
+              "species": "086_Seel",
+              "percent": 28
+            }
+          ]
+        },
+        "Evening": {
+          "chance": 19,
+          "interval": 12,
+          "table": [
+            {
+              "species": "131_Lapras",
+              "percent": 100
+            }
+          ]
+        },
+        "Night": {
+          "chance": 22,
+          "interval": 11,
+          "table": [
+            {
+              "species": "140_Kabuto",
+              "percent": 92
+            },
+            {
+              "species": "141_Kabutops",
+              "percent": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "surfacing_2",
+      "template": "surfacing",
+      "at": [
+        665,
+        212
+      ],
+      "group": "surfacing_2",
+      "region": [
+        635,
+        186,
+        694,
+        238
+      ],
+      "tables": {
+        "Morning": {
+          "chance": 35,
+          "interval": 13,
+          "table": [
+            {
+              "species": "090_Shellder",
+              "percent": 100
+            }
+          ]
+        },
+        "Afternoon": {
+          "chance": 43,
+          "interval": 13,
+          "table": [
+            {
+              "species": "086_Seel",
+              "percent": 80
+            },
+            {
+              "species": "087_Dewgong",
+              "percent": 20
+            }
+          ]
+        },
+        "Evening": {
+          "chance": 18,
+          "interval": 12,
+          "table": [
+            {
+              "species": "131_Lapras",
+              "percent": 100
+            }
+          ]
+        },
+        "Night": {
+          "chance": 26,
+          "interval": 16,
+          "table": [
+            {
+              "species": "140_Kabuto",
+              "percent": 100
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

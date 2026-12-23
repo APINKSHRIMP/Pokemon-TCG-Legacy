@@ -1,0 +1,26 @@
+{
+  "map": "ColdWaterFishing",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 8,
+    "loop": {
+      "from": 5,
+      "period": 4
+    }
+  },
+  "npcs": {
+    "Fishing Captain": {
+      "at": [
+        531,
+        309
+      ],
+      "times": "M,A,E,N,B",
+      "move": "idle_random",
+      "says": {
+        "meet": "Mind the rail, it sticks to yer fingers. Fancy heading back to Celeste Harbour?",
+        "repeat": "I could murder a cuppa. Shall we head back to Celeste Harbour?"
+      }
+    }
+  },
+  "opponents": {}
+}

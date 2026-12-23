@@ -1,0 +1,5 @@
+{
+  "_for": "Scripts/Global_Scripts/MapManager.gd",
+  "COLD_WATER_SCENE": "res://Scenes/Map_Scenes/ColdWaterFishing.tscn",
+  "FISHING_CAPTAIN_COLD_ASK": "Wrap up warm. Shall we try the ice floes?"
+}

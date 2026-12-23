@@ -1,0 +1,324 @@
+{
+  "_for": "NPC_and_Opponent_Data/Pokemon/Overworld_Pokemon.json",
+  "species": {
+    "090_Shellder": {
+      "energy": 80,
+      "initial_distance": 25,
+      "lateral_speed": 70,
+      "line_strength": 120,
+      "reel_step": 7,
+      "templates": [
+        "skittish",
+        "surfacing",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "recharge_time": 2,
+      "fish_size": 0.7
+    },
+    "091_Cloyster": {
+      "big": true,
+      "energy": 120,
+      "lateral_speed": 80,
+      "line_strength": 110,
+      "recharge_time": 3.5,
+      "reel_step": 4,
+      "templates": [
+        "skittish",
+        "surfacing",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "initial_distance": 85,
+      "fish_size": 0.7
+    },
+    "393_Piplup": {
+      "templates": [
+        "surfacing",
+        "skittish",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "energy": 75,
+      "initial_distance": 20,
+      "lateral_speed": 95,
+      "line_strength": 145,
+      "recharge_time": 2,
+      "reel_step": 7.5,
+      "fish_size": 0.7
+    },
+    "394_Prinplup": {
+      "templates": [
+        "surfacing",
+        "skittish",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "energy": 110,
+      "initial_distance": 55,
+      "lateral_speed": 105,
+      "line_strength": 115,
+      "recharge_time": 2,
+      "reel_step": 6,
+      "fish_size": 1.1
+    },
+    "395_Empoleon": {
+      "templates": [
+        "surfacing",
+        "skittish",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "energy": 178,
+      "initial_distance": 115,
+      "lateral_speed": 140,
+      "line_strength": 90,
+      "recharge_time": 1.7,
+      "reel_step": 5,
+      "fish_size": 0.9,
+      "big": true
+    },
+    "086_Seel": {
+      "templates": [
+        "surfacing",
+        "fish_tank"
+      ],
+      "energy": 88,
+      "initial_distance": 30,
+      "lateral_speed": 80,
+      "line_strength": 130,
+      "recharge_time": 2.4,
+      "reel_step": 7,
+      "fish_size": 1.1
+    },
+    "087_Dewgong": {
+      "templates": [
+        "surfacing",
+        "fish_tank"
+      ],
+      "energy": 135,
+      "initial_distance": 85,
+      "lateral_speed": 120,
+      "line_strength": 100,
+      "recharge_time": 1.9,
+      "reel_step": 5.5,
+      "fish_size": 0.8,
+      "big": true
+    },
+    "363_Spheal": {
+      "templates": [
+        "surfacing",
+        "fish_tank"
+      ],
+      "energy": 70,
+      "initial_distance": 15,
+      "lateral_speed": 75,
+      "line_strength": 150,
+      "recharge_time": 2.5,
+      "reel_step": 8,
+      "fish_size": 0.9
+    },
+    "364_Sealeo": {
+      "templates": [
+        "surfacing",
+        "fish_tank"
+      ],
+      "energy": 125,
+      "initial_distance": 65,
+      "lateral_speed": 100,
+      "line_strength": 105,
+      "recharge_time": 2.2,
+      "reel_step": 5.5,
+      "fish_size": 0.7,
+      "big": true
+    },
+    "365_Walrein": {
+      "templates": [
+        "skittish",
+        "surfacing",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "energy": 190,
+      "initial_distance": 110,
+      "lateral_speed": 120,
+      "line_strength": 95,
+      "recharge_time": 1.8,
+      "reel_step": 5,
+      "fish_size": 1.1,
+      "big": true
+    },
+    "131_Lapras": {
+      "templates": [
+        "surfacing",
+        "fish_tank"
+      ],
+      "energy": 165,
+      "initial_distance": 100,
+      "lateral_speed": 115,
+      "line_strength": 95,
+      "recharge_time": 2.5,
+      "reel_step": 5,
+      "fish_size": 1.2,
+      "big": true
+    },
+    "875_Eiscue": {
+      "templates": [
+        "surfacing",
+        "skittish",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "energy": 130,
+      "initial_distance": 70,
+      "lateral_speed": 85,
+      "line_strength": 120,
+      "recharge_time": 2,
+      "reel_step": 6,
+      "fish_size": 1.3
+    },
+    "222_Corsola_Galarian": {
+      "templates": [
+        "skittish",
+        "teleporting",
+        "static",
+        "walker",
+        "surfacing",
+        "fish_tank"
+      ],
+      "energy": 92,
+      "initial_distance": 30,
+      "lateral_speed": 80,
+      "line_strength": 130,
+      "recharge_time": 2.5,
+      "reel_step": 6.5,
+      "fish_size": 0.8
+    },
+    "864_Cursola": {
+      "templates": [
+        "skittish",
+        "teleporting",
+        "static",
+        "walker",
+        "surfacing",
+        "fish_tank"
+      ],
+      "energy": 137,
+      "initial_distance": 70,
+      "lateral_speed": 115,
+      "line_strength": 95,
+      "recharge_time": 1.7,
+      "reel_step": 5.5,
+      "fish_size": 1.2
+    },
+    "883_Arctovish": {
+      "templates": [
+        "surfacing",
+        "fish_tank"
+      ],
+      "energy": 165,
+      "initial_distance": 95,
+      "lateral_speed": 130,
+      "line_strength": 90,
+      "recharge_time": 1.8,
+      "reel_step": 5,
+      "fish_size": 0.9,
+      "big": true
+    },
+    "140_Kabuto": {
+      "swim_speed": 8,
+      "templates": [
+        "skittish",
+        "surfacing",
+        "burying",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "wander_speed": 60,
+      "energy": 90,
+      "initial_distance": 25,
+      "lateral_speed": 75,
+      "line_strength": 120,
+      "recharge_time": 2.5,
+      "reel_step": 7,
+      "fish_size": 0.7
+    },
+    "141_Kabutops": {
+      "swim_speed": 12,
+      "templates": [
+        "skittish",
+        "surfacing",
+        "burying",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "wander_speed": 100,
+      "energy": 150,
+      "initial_distance": 95,
+      "lateral_speed": 135,
+      "line_strength": 95,
+      "recharge_time": 1.7,
+      "reel_step": 5,
+      "fish_size": 0.8,
+      "big": true
+    },
+    "728_Popplio": {
+      "templates": [
+        "surfacing",
+        "skittish",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "energy": 70,
+      "initial_distance": 25,
+      "lateral_speed": 105,
+      "line_strength": 140,
+      "recharge_time": 2,
+      "reel_step": 7,
+      "fish_size": 0.8
+    },
+    "729_Brionne": {
+      "templates": [
+        "surfacing",
+        "skittish",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "energy": 100,
+      "initial_distance": 60,
+      "lateral_speed": 110,
+      "line_strength": 115,
+      "recharge_time": 2,
+      "reel_step": 6,
+      "fish_size": 1.2
+    },
+    "730_Primarina": {
+      "templates": [
+        "surfacing",
+        "skittish",
+        "static",
+        "walker",
+        "fish_tank"
+      ],
+      "energy": 175,
+      "initial_distance": 110,
+      "lateral_speed": 120,
+      "line_strength": 85,
+      "recharge_time": 1.6,
+      "reel_step": 5,
+      "fish_size": 1,
+      "big": true
+    }
+  }
+}

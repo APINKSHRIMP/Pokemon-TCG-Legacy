@@ -1,0 +1,9 @@
+{
+  "_for": "Scripts/Objects_And_Classes/Fishing/Fishing_Rods.gd",
+  "PERMITS": {
+    "ColdWaterFishing": "Cold_Water_Fishing_Permit"
+  },
+  "PERMIT_LABELS": {
+    "Cold_Water_Fishing_Permit": "Cold Water Fishing Permit"
+  }
+}
