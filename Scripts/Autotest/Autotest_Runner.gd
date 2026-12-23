@@ -504,7 +504,8 @@ func _play_match(i: int) -> void:
 				p_deck = _read_deck_file(bot_file)
 			elif opt_vs != "" and not player_deck_files.is_empty():
 				# Rating runs: every opposing deck in turn, so a short run is still a fair sample.
-				p_deck = _read_deck_file(player_deck_files[i % player_deck_files.size()])
+				var opposing := _opposing_decks(cur_cpu_deck)
+				p_deck = _read_deck_file(opposing[i % opposing.size()])
 			else:
 				p_deck = _read_deck_file(player_deck_files[rng.randi() % player_deck_files.size()]) if not player_deck_files.is_empty() else _build_deck(rng)
 		elif opt_tutorial == "newby":
@@ -1310,6 +1311,18 @@ func _apply_rating_options() -> void:
 	if opt_per > 0 and opt_opponent == "":
 		opt_matches = opt_per * real_entries.size()
 	print("AUTOTEST: rating options -- %d opponent(s), %d opposing deck(s), %d matches" % [real_entries.size(), player_deck_files.size(), opt_matches])
+
+
+## The benchmark's starter decks are the ones of the CPU deck's own time: a Neo deck meets the Neo starters.
+func _opposing_decks(cpu_deck: String) -> Array:
+	if opt_vs != "benchmark":
+		return player_deck_files
+	var neo_cards := 0
+	for row in _read_deck_file(AssetLookup.deck_path(cpu_deck)):
+		if str(row["id"]).begins_with("neo"):
+			neo_cards += int(row["count"])
+	var neo := neo_cards > 30
+	return player_deck_files.filter(func(path: String) -> bool: return path.get_file().begins_with("Neo ") == neo)
 
 
 ## --rate: each opponent's CPU win rate goes into Opponent_Ratings.json.
