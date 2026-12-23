@@ -20,6 +20,7 @@
 [ext_resource type="Script" uid="uid://bbrlrblh7j22j" path="res://Scripts/Objects_And_Classes/Fishing/Fishing_Zone.gd" id="99_fishzone"]
 [ext_resource type="Script" uid="uid://cphl8h5xtm64h" path="res://Scripts/Map_Scripts/Interactables_Script.gd" id="int_script"]
 [ext_resource type="Script" uid="uid://buuwmxu5npk2h" path="res://Scripts/Global_Scripts/Vehicle_Rotation.gd" id="vehicle_rotation_script"]
+[ext_resource type="Script" path="res://Scripts/Global_Scripts/Bike_Rotation.gd" id="bikerot"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bf13f"]
 size = Vector2(11.25, 10.125)
@@ -806,6 +807,7 @@ tile_set = ExtResource("2_bf13f")
 position = Vector2(2123, -511)
 tile_map_data = PackedByteArray("AADw/xgAAAAzABwAAADw/xcAAAAzABwAAADw/xYAAAAzABwAAADw/xUAAAAzABwAAADw/xQAAAAzABwAAADw/xMAAAAzABwAAADw/xIAAAAzABwAAADw/xEAAAAzABwAAAD1/xEAAAAzABwAAAD1/xIAAAAzABwAAAD1/xMAAAAzABwAAAD1/xQAAAAzABwAAAD1/xUAAAAzABwAAAD1/xYAAAAzABwAAAD1/xcAAAAzABwAAAD1/xgAAAAzABwAAADx/xEAAAA2ABgAAADy/xEAAAA3ABgAAADx/xUAAAA2ABgAAADy/xUAAAA3ABgAAAD2/xcAAAA2ABgAAAD3/xcAAAA3ABgAAADx/xMAAAA2ABkAAADy/xMAAAA3ABkAAADx/xQAAAA2ABkAAADy/xQAAAA3ABkAAAD2/xYAAAA2ABkAAAD3/xYAAAA3ABkAAAD2/xIAAAA2ABkAAAD3/xIAAAA3ABkAAAD2/xEAAAA2ABkAAAD3/xEAAAA3ABkAAADx/xgAAAA2ABkAAADy/xgAAAA3ABkAAAA=")
 tile_set = ExtResource("2_bf13f")
+script = ExtResource("bikerot")
 
 [node name="Benches" type="TileMapLayer" parent="TILE_MAPS/TOWN HALL PLAZA" unique_id=138705242]
 tile_map_data = PackedByteArray("AAB9AOn/AAAfAAgAAAB9AOr/AAAfAAkAAACaAOn/AAAfAAgAAACaAOr/AAAfAAkAAACSAOn/AAAeAAgAAACSAOr/AAAeAAkAAAB1AOn/AAAeAAgAAAB1AOr/AAAeAAkAAAA=")
@@ -955,42 +957,6 @@ shape = SubResource("RectangleShape2D_bphsk")
 [node name="Fun croagunk sign" type="CollisionShape2D" parent="TILE_MAPS/TOWN HALL PLAZA/plazacollision" unique_id=1677656726]
 position = Vector2(2490, -141)
 shape = SubResource("RectangleShape2D_ah3nq")
-
-[node name="Bikes and stands3" type="CollisionShape2D" parent="TILE_MAPS/TOWN HALL PLAZA/plazacollision" unique_id=960496747]
-position = Vector2(1887, -233)
-shape = SubResource("RectangleShape2D_bwin5")
-
-[node name="Bikes and stands4" type="CollisionShape2D" parent="TILE_MAPS/TOWN HALL PLAZA/plazacollision" unique_id=857285253]
-position = Vector2(1887, -200)
-shape = SubResource("RectangleShape2D_bwin5")
-
-[node name="Bikes and stands5" type="CollisionShape2D" parent="TILE_MAPS/TOWN HALL PLAZA/plazacollision" unique_id=1531111275]
-position = Vector2(1887, -184)
-shape = SubResource("RectangleShape2D_bwin5")
-
-[node name="Bikes and stands6" type="CollisionShape2D" parent="TILE_MAPS/TOWN HALL PLAZA/plazacollision" unique_id=1783424117]
-position = Vector2(1887, -168)
-shape = SubResource("RectangleShape2D_bwin5")
-
-[node name="Bikes and stands7" type="CollisionShape2D" parent="TILE_MAPS/TOWN HALL PLAZA/plazacollision" unique_id=2025257660]
-position = Vector2(1887, -121)
-shape = SubResource("RectangleShape2D_bwin5")
-
-[node name="Bikes and stands8" type="CollisionShape2D" parent="TILE_MAPS/TOWN HALL PLAZA/plazacollision" unique_id=177087181]
-position = Vector2(1967, -136)
-shape = SubResource("RectangleShape2D_bwin5")
-
-[node name="Bikes and stands9" type="CollisionShape2D" parent="TILE_MAPS/TOWN HALL PLAZA/plazacollision" unique_id=1848972087]
-position = Vector2(1967, -153)
-shape = SubResource("RectangleShape2D_bwin5")
-
-[node name="Bikes and stands10" type="CollisionShape2D" parent="TILE_MAPS/TOWN HALL PLAZA/plazacollision" unique_id=1755928574]
-position = Vector2(1967, -217)
-shape = SubResource("RectangleShape2D_bwin5")
-
-[node name="Bikes and stands11" type="CollisionShape2D" parent="TILE_MAPS/TOWN HALL PLAZA/plazacollision" unique_id=8283219]
-position = Vector2(1967, -233)
-shape = SubResource("RectangleShape2D_bwin5")
 
 [node name="Pink lamp" type="CollisionShape2D" parent="TILE_MAPS/TOWN HALL PLAZA/plazacollision" unique_id=1890622744]
 position = Vector2(2084, -236)
@@ -2434,6 +2400,7 @@ tile_set = ExtResource("2_bf13f")
 position = Vector2(-1, 0)
 tile_map_data = PackedByteArray("AAARAAAAAAAzABwAAAARAAEAAAAzABwAAAARAAIAAAAzABwAAAARAAMAAAAzABwAAAASAAAAAAA2ABgAAAASAAMAAAA2ABgAAAATAAAAAAA3ABgAAAATAAMAAAA3ABgAAAA=")
 tile_set = ExtResource("2_bf13f")
+script = ExtResource("bikerot")
 
 [node name="CAR PARK CARS" type="TileMap" parent="TILE_MAPS/OBJECTS" unique_id=426591114]
 scale = Vector2(0.7, 0.7)
@@ -3906,6 +3873,7 @@ tile_set = ExtResource("2_bf13f")
 position = Vector2(3706, -1015)
 tile_map_data = PackedByteArray("AADw/xgAAAAzABwAAADw/xcAAAAzABwAAADw/xYAAAAzABwAAADw/xUAAAAzABwAAADw/xQAAAAzABwAAADw/xMAAAAzABwAAADw/xIAAAAzABwAAADw/xEAAAAzABwAAAD1/xEAAAAzABwAAAD1/xIAAAAzABwAAAD1/xMAAAAzABwAAAD1/xQAAAAzABwAAAD1/xUAAAAzABwAAAD1/xYAAAAzABwAAAD1/xcAAAAzABwAAAD1/xgAAAAzABwAAADx/xEAAAA2ABgAAADy/xEAAAA3ABgAAADx/xUAAAA2ABgAAADy/xUAAAA3ABgAAAD2/xcAAAA2ABgAAAD3/xcAAAA3ABgAAADx/xMAAAA2ABkAAADy/xMAAAA3ABkAAADx/xQAAAA2ABkAAADy/xQAAAA3ABkAAAD2/xYAAAA2ABkAAAD3/xYAAAA3ABkAAAD2/xIAAAA2ABkAAAD3/xIAAAA3ABkAAAD2/xEAAAA2ABkAAAD3/xEAAAA3ABkAAADx/xgAAAA2ABkAAADy/xgAAAA3ABkAAAA=")
 tile_set = ExtResource("2_bf13f")
+script = ExtResource("bikerot")
 
 [node name="Bins" type="TileMapLayer" parent="TILE_MAPS/TRAINSTATION" unique_id=1369929361]
 position = Vector2(913, -1127)
@@ -3994,42 +3962,6 @@ shape = SubResource("RectangleShape2D_y1pys")
 [node name="Stations4" type="CollisionShape2D" parent="TILE_MAPS/TRAINSTATION/Collisio" unique_id=1213927071]
 position = Vector2(99.25, -271)
 shape = SubResource("RectangleShape2D_y1pys")
-
-[node name="Bikes and stands3" type="CollisionShape2D" parent="TILE_MAPS/TRAINSTATION/Collisio" unique_id=1485838252]
-position = Vector2(109.5, 21)
-shape = SubResource("RectangleShape2D_bwin5")
-
-[node name="Bikes and stands4" type="CollisionShape2D" parent="TILE_MAPS/TRAINSTATION/Collisio" unique_id=1439964662]
-position = Vector2(109.5, 54)
-shape = SubResource("RectangleShape2D_bwin5")
-
-[node name="Bikes and stands5" type="CollisionShape2D" parent="TILE_MAPS/TRAINSTATION/Collisio" unique_id=1830097093]
-position = Vector2(109.5, 70)
-shape = SubResource("RectangleShape2D_bwin5")
-
-[node name="Bikes and stands6" type="CollisionShape2D" parent="TILE_MAPS/TRAINSTATION/Collisio" unique_id=1830892879]
-position = Vector2(109.5, 86)
-shape = SubResource("RectangleShape2D_bwin5")
-
-[node name="Bikes and stands7" type="CollisionShape2D" parent="TILE_MAPS/TRAINSTATION/Collisio" unique_id=1615347861]
-position = Vector2(109.5, 133)
-shape = SubResource("RectangleShape2D_bwin5")
-
-[node name="Bikes and stands8" type="CollisionShape2D" parent="TILE_MAPS/TRAINSTATION/Collisio" unique_id=1623426823]
-position = Vector2(189.5, 118)
-shape = SubResource("RectangleShape2D_bwin5")
-
-[node name="Bikes and stands9" type="CollisionShape2D" parent="TILE_MAPS/TRAINSTATION/Collisio" unique_id=1824472394]
-position = Vector2(189.5, 101)
-shape = SubResource("RectangleShape2D_bwin5")
-
-[node name="Bikes and stands10" type="CollisionShape2D" parent="TILE_MAPS/TRAINSTATION/Collisio" unique_id=1694567897]
-position = Vector2(189.5, 37)
-shape = SubResource("RectangleShape2D_bwin5")
-
-[node name="Bikes and stands11" type="CollisionShape2D" parent="TILE_MAPS/TRAINSTATION/Collisio" unique_id=1993257342]
-position = Vector2(189.5, 21)
-shape = SubResource("RectangleShape2D_bwin5")
 
 [node name="Bike rack" type="CollisionShape2D" parent="TILE_MAPS/TRAINSTATION/Collisio" unique_id=2145345407]
 position = Vector2(98, 75.5)
@@ -9575,14 +9507,6 @@ shape = SubResource("RectangleShape2D_yoxck")
 [node name="Other objects" type="StaticBody2D" parent="Collision Objects" unique_id=660373257]
 position = Vector2(-15, 1865)
 collision_mask = 0
-
-[node name="Bikes and stands" type="CollisionShape2D" parent="Collision Objects/Other objects" unique_id=447359675]
-position = Vector2(305, -310.75)
-shape = SubResource("RectangleShape2D_bwin5")
-
-[node name="Bikes and stands2" type="CollisionShape2D" parent="Collision Objects/Other objects" unique_id=498342259]
-position = Vector2(305, -359)
-shape = SubResource("RectangleShape2D_bwin5")
 
 [node name="Stands" type="CollisionShape2D" parent="Collision Objects/Other objects" unique_id=1839681832]
 position = Vector2(294, -328)
