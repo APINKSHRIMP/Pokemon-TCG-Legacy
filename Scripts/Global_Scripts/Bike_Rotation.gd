@@ -6,10 +6,13 @@ extends TileMapLayer
 ## cars, each slot is the previous one with a few bikes swapped, and a slot always looks the
 ## same when you come back to it. Collision for stands and bikes is made here.
 
-## The stand's tile, and the front half of each bike (its back half is the next tile along).
+## The stand's tile, and the front half of the bikes drawn in the scene (they only show which
+## side is used: the game puts bikes of every colour from BIKES in their place).
 @export var stand := Vector2i(51, 28)
 @export var bikes: Array[Vector2i] = [Vector2i(54, 24), Vector2i(54, 25)]
 
+const BIKES := preload("res://Image_Assets/Map_Objects/Bikes/Bikes.png")
+const BIKE_COUNT := 12
 const TIMES := ["Morning", "Afternoon", "Evening", "Night", "Bedtime"]
 const SHARE := {"Morning": 0.5, "Afternoon": 0.75, "Evening": 0.5, "Night": 0.2, "Bedtime": 0.12}
 const SWAPS := Vector2i(1, 3)
@@ -20,13 +23,11 @@ const PLAYER_ROOM := 10.0
 
 
 func _ready() -> void:
-	var source := -1
 	var bays: Array[Vector2i] = []
 	var side := {}   # stand column -> 1 (bikes to its right) or -1
 	for cell in get_used_cells():
 		if get_cell_atlas_coords(cell) == stand:
 			bays.append(cell)
-			source = get_cell_source_id(cell)
 	for cell in bays:
 		for way in [1, -1]:
 			if get_cell_atlas_coords(cell + Vector2i(way, 0)) in bikes:
@@ -42,12 +43,19 @@ func _ready() -> void:
 		_clear_bike(cell, side[cell.x])
 
 	var taken := _pick(bays.size())
+	var sprites := {}
 	for i: int in taken:
 		var way: int = side[bays[i].x]
-		var flip := TileSetAtlasSource.TRANSFORM_FLIP_H if way < 0 else 0
-		var front := bays[i] + Vector2i(way, 0)
-		set_cell(front, source, bikes[taken[i]], flip)
-		set_cell(front + Vector2i(way, 0), source, bikes[taken[i]] + Vector2i.RIGHT, flip)
+		var bike := Sprite2D.new()
+		bike.texture = BIKES
+		bike.hframes = BIKE_COUNT
+		bike.frame = taken[i]
+		bike.flip_h = way < 0
+		bike.position = _corner(bays[i] + Vector2i(way, 0)) + Vector2(BIKES.get_width() / float(BIKE_COUNT), BIKES.get_height()) / 2.0
+		if way < 0:
+			bike.position.x += tile_set.tile_size.x - BIKES.get_width() / float(BIKE_COUNT)
+		add_child(bike)
+		sprites[i] = bike
 	# The player is put in place after this node is ready: never park a bike on top of them.
 	await get_tree().process_frame
 	var player := _player()
@@ -58,7 +66,7 @@ func _ready() -> void:
 		if way < 0:
 			box.position.x += tile_set.tile_size.x - box.size.x
 		if player != null and box.grow(PLAYER_ROOM).has_point(to_local(player.global_position)):
-			_clear_bike(bays[i], way)
+			sprites[i].queue_free()
 		else:
 			_add_box(body, box)
 
@@ -78,7 +86,7 @@ func _pick(count: int) -> Dictionary:
 		while taken.size() < target:
 			var bay := rng.randi() % count
 			if not taken.has(bay):
-				taken[bay] = rng.randi() % bikes.size()
+				taken[bay] = rng.randi() % BIKE_COUNT
 	return taken
 
 
