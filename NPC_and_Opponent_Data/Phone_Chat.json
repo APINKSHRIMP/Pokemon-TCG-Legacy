@@ -9,7 +9,8 @@
 		"  them_at  by the map THEY are on (or `home`). you_at: by the map the PLAYER is on.",
 		"  slot     by Morning / Afternoon / Evening / Night.   day: by '5', '3-6' or '4 E' (day then times).",
 		"  news     rules with `says`.   any: always possible.",
-		"A line is a string, or a list of strings for several message boxes. [NAME], [TIME] and expression tags such as [SAD] work as in Phone_Calls.json."
+		"A line is a string, or a list of strings for several message boxes. [NAME], [TIME] and expression tags such as [SAD] work as in Phone_Calls.json.",
+		"  silver   the same pools for Port Silver: from the day everyone travels there, them_at / slot / day / news / any / away / story come from this block instead, and its you_at is added to the usual one."
 	],
 	"Ellie": {
 		"look": {
@@ -297,7 +298,131 @@
 			"I keep thinking we should all go on holiday together one day. Wouldn't that be nice?",
 			"I tried fishing with Olly. I caught a boot. He said it was a good boot.",
 			"I went to buy bread and came home with a booster pack. We're having toast without toast."
-		]
+		],
+		"silver": {
+			"away": [
+				{
+					"requires": "story: train..upstairs"
+				}
+			],
+			"them_at": {
+				"home": [
+					"I'm in our room at the hotel. Olly's put a towel on the floor for \"wet things\". I'm not asking what things.",
+					"I'm down in the hotel lobby! Your mum keeps bringing me biscuits. I can't leave, it'd be rude.",
+					"I'm having a wander round the shops. I came out for toothpaste. I've not got any toothpaste."
+				],
+				"Port_Silver": [
+					"I'm out in the city! It's SO shiny. I've walked into two windows.",
+					"I'm out and about! There's a busker by the crossing and I've given them all my buttons."
+				],
+				"Port_Silver_Card_Mart": [
+					"I'm in the card mart! Cornelius says I can touch the display if I ask first. So I keep asking.",
+					"I'm at the card mart. I've been here an hour. Send help. Or money."
+				],
+				"Port_Silver_Hotel_Room_Olly_Ellie": [
+					"We're just in our room. The bed's so big that I lost Olly in it."
+				],
+				"Port_Silver_Hotel": [
+					"I'm in the lobby with your mum! She's showing me your baby photos. I've seen SO much."
+				]
+			},
+			"you_at": {
+				"Port_Silver": [
+					"Are you outside? I can hear trams! Or is that you? Are you doing a tram?",
+					"If you're in the city, look up! There's a Pokémon asleep on nearly every roof."
+				],
+				"Port_Silver_Card_Mart": [
+					"You're in the card mart without me?! Get me a pack! Get me two!"
+				],
+				"Port_Silver_Hotel": [
+					"You're DOWNSTAIRS? I'm upstairs! Why are we on the phone?!"
+				],
+				"Port_Silver_Hotel_Room": [
+					"Are you in your room? Knock on the wall! Actually don't, there's somebody in between."
+				],
+				"Port_Silver_Lake": [
+					"You're at the lake! Is the big fountain on? Tell me it's on.",
+					"If you see an Eevee up at the lake, it's mine. I've decided."
+				],
+				"Port_Silver_Restaurant": [
+					"You're eating without us?! What are you having? No, don't tell me. No, tell me."
+				],
+				"Port_Silver_Gift_Shop": [
+					"Oh, you're in Romy's shop! Get a doll! Get ALL the dolls!"
+				],
+				"Neo_Tournament_Reception": [
+					"Are you signing up?! I'm signing up! Everyone's signing up!"
+				],
+				"Celeste_Harbour": [
+					"You've gone back home? Say hello to the sea for me! It's the same sea, I suppose. Say it anyway."
+				],
+				"Player_House_Downstairs": [
+					"You're at your house? Can you check I turned my oven off? You can see it from your window. Sort of."
+				]
+			},
+			"slot": {
+				"Morning": [
+					"Breakfast here is unbelievable. There's a machine that makes pancakes. I've made friends with it.",
+					"Good [TIME]! I slept like an absolute Snorlax."
+				],
+				"Afternoon": [
+					"I've done ten thousand steps and most of them were in one shop."
+				],
+				"Evening": [
+					"All the lights are coming on. Have you seen it from the crossing? It's like the inside of a pack.",
+					"We're deciding what to have for tea. We've been deciding since lunch."
+				],
+				"Night": [
+					"I can't sleep, it's too exciting here. There's a sign outside our window that says NOODLES and it never turns off."
+				]
+			},
+			"news": [
+				{
+					"requires": "story: morning..burglar",
+					"says": [
+						"I keep going to get my cards out and then remembering. It's horrible. I'm alright. I'm alright!",
+						"I miss my Eevees. All of them. Even the bent one.",
+						"Who even steals a bag of cards? What are they going to do, play with them? They'd better not be good."
+					]
+				},
+				{
+					"requires": "story: returned",
+					"says": [
+						"I counted my cards twice when they came back. They're all there! Even the bent one!",
+						"I still can't believe you chased that person down. In THOSE shoes."
+					]
+				},
+				{
+					"requires": "flag: neo_tournament_entered",
+					"says": [
+						"How's the tournament going? I'm stuck on Whitney. I hate that cow. I LOVE that cow.",
+						"Jasmine shared her lunch with me between rounds. I'm going to be her best friend."
+					]
+				},
+				{
+					"requires": "flag: neo_tournament_complete",
+					"says": [
+						"Two tournaments! TWO! You're going to need another shelf.",
+						"Have you opened all those VS packs yet? Describe them to me. Slowly."
+					]
+				},
+				{
+					"requires": "flag: neo_league_registered",
+					"says": [
+						"I've joined the Neo League as well! I spent all my points on one sleeve. ONE. Worth it."
+					]
+				}
+			],
+			"any": [
+				"Your parents are the nicest people in the whole world. Can we swap?",
+				"Olly's found a rock pool he's calling \"the office\".",
+				"Do you think they'd let me live in a hotel? Forever? I'd do jobs.",
+				"Everybody's in such a hurry here. I said hi to a man and he said \"Tuesday\".",
+				"I saw a Mareep on the tram. On its own! It got off at the park!",
+				"I sent a postcard home and then realised we're all here. It's going to be so nice to come back to.",
+				"There's a bakery that does a bun shaped like a Togepi. I couldn't eat it. I've got four of them now."
+			]
+		}
 	},
 	"Olly": {
 		"look": {
@@ -546,7 +671,114 @@
 			"You ever look at the sea and just think... that's a lot of water?",
 			"Remind me to buy Ellie something nice that isn't a fish.",
 			"I've started talking to the Shellder in tank four. Good listener."
-		]
+		],
+		"silver": {
+			"away": [
+				{
+					"requires": "story: train..upstairs"
+				}
+			],
+			"them_at": {
+				"home": [
+					"I'm at the hotel. Your dad's showing me the boiler. It's a cracking boiler, to be fair.",
+					"Just having a sit down, mate. Cities are all standing up.",
+					"I'm in the bath. Don't worry, the phone's on a shelf."
+				],
+				"Port_Silver": [
+					"I'm down at the rock pools! Come and see, there's a Krabby that's taken a dislike to me.",
+					"I'm by the water. I've got a flask, a stool and no plans. Perfect."
+				],
+				"Port_Silver_Lake": [
+					"I'm up at the lake. Keep your voice down, they can hear phones.",
+					"I'm fishing at the lake. Fresh water, mate! Whole different set of excuses."
+				],
+				"Port_Silver_Hotel_Room_Olly_Ellie": [
+					"I'm in the room. Ellie's got her cards all over the bed so I'm living on the chair now."
+				]
+			},
+			"you_at": {
+				"Port_Silver": [
+					"If you're near the water, have a look in the pools. Don't touch the big one. He knows what he did."
+				],
+				"Port_Silver_Lake": [
+					"You're at the lake? What's biting? Actually don't tell me, I'll only get jealous."
+				],
+				"Port_Silver_Restaurant": [
+					"You're at the restaurant? Have the fish. Then tell me what fish. Then tell me where they got the fish."
+				],
+				"Port_Silver_Card_Mart": [
+					"Ellie's not in there with you, is she? She told me she was buying toothpaste."
+				],
+				"Southern_Island": [
+					"You're on Southern Island?! Warm water! Oh, I'm so jealous I could cry."
+				],
+				"Celeste_Harbour": [
+					"If you're back home, pop your head in at FISH for me, would you? Just check it's still standing."
+				],
+				"Fish_Shop": [
+					"You're in the shop? How are Coral and Finn doing? Is it tidy? Is it tidier than when I was there? Don't tell me."
+				]
+			},
+			"slot": {
+				"Morning": [
+					"Best time for the pools, this. Tide's out, nobody's about, and I've got a bacon roll.",
+					"I've been up since five, mate. The gulls here are louder than ours."
+				],
+				"Afternoon": [
+					"It's too bright for fishing now, so I'm just looking at the water. That's still a hobby."
+				],
+				"Evening": [
+					"The light on the water's gorgeous right now. I took a photo. It's mostly thumb."
+				],
+				"Night": [
+					"Quiet at night, isn't it? Well, it's not. There's a tram. But apart from the tram."
+				]
+			},
+			"news": [
+				{
+					"requires": "story: morning..burglar",
+					"says": [
+						"They took my best float, you know. My granddad's float. I hope it's being looked after.",
+						"I've been keeping an eye out for that bag. You'd be surprised what washes up."
+					]
+				},
+				{
+					"requires": "story: returned",
+					"says": [
+						"My granddad's float was still in the bag! I've had a word with it. It's fine.",
+						"I still can't believe I missed the whole chase for a bacon roll. It was a good bacon roll, mind."
+					]
+				},
+				{
+					"requires": "flag: pokemon_sitter_number",
+					"says": [
+						"Primrose says your lot at home are eating better than she is."
+					]
+				},
+				{
+					"requires": "flag: neo_tournament_entered",
+					"says": [
+						"I'm in the tournament as well, mate. I got Falkner first. Birds! They eat fish! It was never going to go well.",
+						"Pryce told me a story about ice fishing for forty minutes. I've never been so happy to lose."
+					]
+				},
+				{
+					"requires": "flag: neo_tournament_complete",
+					"says": [
+						"Champion again, eh? I'm telling everybody at the lake. The fish are fed up of hearing about it."
+					]
+				}
+			],
+			"any": [
+				"Coral rang. She's rearranged the tanks. I said that's fine. I'm sitting down.",
+				"The harbour here's enormous. I waved at a crane driver and he waved back with the crane.",
+				"I asked for a tea and they said \"which one?\" Which one! The tea one!",
+				"Your dad and I have been talking about gravel for two hours. Top bloke.",
+				"I found a shell shaped like a smaller shell.",
+				"I do miss the shop a bit. I don't miss mopping it.",
+				"Alexander's stopped talking about winning. It's lovely. It's a bit scary, but it's lovely."
+			]
+		}
 	},
 	"Alexander": {
 		"look": {
@@ -785,10 +1017,414 @@
 			"I bet I could beat a Gym Leader. I bet I could beat two. Not at once. Maybe at once.",
 			"Olly gave me a fish for my birthday. A dead one. He'd cooked it. It was actually really good.",
 			"I set an alarm for the afternoon."
+		],
+		"silver": {
+			"hello": [
+				"Hello, [NAME]! I'm not busy at all! It's wonderful.",
+				"Hi! I was just thinking about nothing. I've been practising.",
+				"Oh, hello! Is everything alright?",
+				"[NAME]! Good. I've got a fact for you, but it can wait."
+			],
+			"bye": [
+				"Right. Good chat. I mean that. Bye!",
+				"I'll let you go. Bye, [NAME].",
+				"Good luck with everything! Not that you need it. Statistically."
+			],
+			"away": [
+				{
+					"requires": "story: train..upstairs"
+				}
+			],
+			"them_at": {
+				"home": [
+					"I'm at the hotel. I have a desk! With a lamp! It bends!",
+					"I'm in my room reading the fire safety notice. It's very well laid out.",
+					"I'm at the city library. I'm whispering. Can you tell I'm whispering?"
+				],
+				"Port_Silver": [
+					"I'm at the docks. I'm counting containers. I'd rather not say why, but it's a lot.",
+					"I'm out for a walk. On purpose. For fun. I know!"
+				],
+				"Port_Silver_Hotel_Room_Alexander": [
+					"I'm in my room. I've worked out what I'd do if there was a fire. I'm quite looking forward to it now."
+				]
+			},
+			"you_at": {
+				"Port_Silver": [
+					"If you're near the docks, look at the writing on the containers. All of them. Isn't that a bit odd?"
+				],
+				"Port_Silver_Town_Hall": [
+					"The Town Hall here has ticket machines for the queue. You take a number! It's the best thing I've ever seen."
+				],
+				"Port_Silver_Station": [
+					"You're at the station? Check the timetable. I think the 14:06 is lying."
+				],
+				"Port_Silver_Card_Mart": [
+					"Can you ask Cornelius if he's got any Porygon2 in? He's stopped answering me."
+				],
+				"Port_Silver_Lake": [
+					"Did you know the lake's exactly round? I measured it. Well, I walked it. Twice."
+				],
+				"Neo_Tournament_Reception": [
+					"If you're at the desk, use a deck you actually like. That's my new rule. I made a chart about it."
+				],
+				"Celeste_Harbour": [
+					"If you're home, would you water my plant? It's plastic, but it likes the company."
+				]
+			},
+			"slot": {
+				"Morning": [
+					"I had breakfast with your dad. We read separate newspapers. It was perfect."
+				],
+				"Afternoon": [
+					"I've been to a museum about bricks. It's free! I can see why, but it's free."
+				],
+				"Evening": [
+					"I'm sorting my deck out. Not to win. Just to sort it. I'm a changed man."
+				],
+				"Night": [
+					"I can see the whole city from my window. I counted the lit ones. Then someone turned theirs off and I had to start again."
+				]
+			},
+			"news": [
+				{
+					"requires": "story: morning..burglar",
+					"says": [
+						"I've given the police a list of every card in my bag. And the order they were in. They said thank you. Quite slowly.",
+						"I'm fine about the bag. I've only written two letters about it."
+					]
+				},
+				{
+					"requires": "story: returned",
+					"says": [
+						"Everything was still in my bag, in the right order! Either that thief was very careful or they couldn't be bothered. I'm not sure which is worse.",
+						"I looked up the badge that thief dropped. There's nothing about it anywhere. There's usually SOMETHING."
+					]
+				},
+				{
+					"requires": "flag: neo_tournament_entered",
+					"says": [
+						"I lost to Bugsy and then we talked about data for an hour. He's got spreadsheets! We've swapped spreadsheets!",
+						"I'm on one win and four losses, and I've never slept better."
+					]
+				},
+				{
+					"requires": "flag: neo_tournament_complete",
+					"says": [
+						"I knew you'd do it. I had a graph. The graph just said \"yes\"."
+					]
+				}
+			],
+			"any": [
+				"Ellie's bought so much that she's asked to use my suitcase. I need my suitcase. It has my other suitcase in it.",
+				"I tried street food. It was hot, then nice, then hot again.",
+				"Nobody here knows I came second. Or third. Or ninth. It's very relaxing.",
+				"I spoke to somebody about computers for three hours. They were waiting for a bus. The bus came twice.",
+				"I've been thinking about Bakushin. Trains, boats, buses, containers, tournaments. Who says no to them?",
+				"There's a vending machine here that sells umbrellas. I bought one. It isn't raining. I just wanted to see.",
+				"I keep nearly saying I'm going to be the best. Then I have a biscuit instead."
+			]
+		}
+	},
+	"Mum": {
+		"requires": "story: morning",
+		"look": {
+			"speaker": "Mum",
+			"character": "Mum",
+			"clothes": "Hotel",
+			"pill_sprite": "0mum",
+			"colour": "dark_red",
+			"background": "BlurryTreeBackground"
+		},
+		"hello": [
+			"Hello, my love!",
+			"Hello darling! Is everything alright?",
+			"Port Silver Hotel, how can I... oh, it's you!",
+			"Hello sweetheart! Dad, it's [NAME]! ON THE PHONE!"
+		],
+		"bye": [
+			"Bye darling! Bye! Bye bye! Bye!",
+			"Love you! Put a coat on!",
+			"Right, somebody's at the desk. Love you lots!",
+			"Ring me later! You don't have to. But do."
+		],
+		"silver": {
+			"away": [],
+			"them_at": {
+				"home": [
+					"I'm just doing the laundry. Forty two pillowcases, and that's a quiet day."
+				],
+				"Port_Silver_Hotel": [
+					"I'm on the front desk. There's a man here who's asked for a quieter room three times. I think he brought the noise with him.",
+					"I'm in the lobby, love. I've just told a couple all about you. They only asked where the lift was."
+				]
+			},
+			"you_at": {
+				"Port_Silver_Hotel_Room": [
+					"You're upstairs, aren't you? I can hear you walking about. Do you want a sandwich?"
+				],
+				"Port_Silver_Hotel_Corridor": [
+					"Are you in the corridor? Is that carpet straight? I've been worrying about it all day."
+				],
+				"Port_Silver_Restaurant": [
+					"Are you eating out? Have some vegetables! Chips don't count. I know what you're like."
+				],
+				"Port_Silver_Lake": [
+					"You're up at the lake? Take a jumper. I don't care what the weather's doing."
+				],
+				"Port_Silver_Station": [
+					"You're not leaving, are you?! You've only just got here! Let me pack you some lunch."
+				],
+				"Celeste_Harbour": [
+					"You're back in the harbour? Go and stand by the lighthouse for me. That's where your dad asked me. He dropped the ring in the sea."
+				],
+				"Player_House_Downstairs": [
+					"Are you in the old house? Does the third floorboard still squeak? I used to know exactly what time you got in."
+				],
+				"Player_House_Upstairs": [
+					"You're in the old house! That's where I taught you to shuffle. You cried because the cards were \"too slidey\"."
+				],
+				"Southern_Island": [
+					"You're on Southern Island?! We had our honeymoon there! Your dad got burnt on the first day. Only on one side."
+				]
+			},
+			"slot": {
+				"Morning": [
+					"Have you had breakfast? A proper one? Coffee isn't breakfast, love."
+				],
+				"Afternoon": [
+					"Have you had your lunch? What did you have? Is that ALL you had?"
+				],
+				"Evening": [
+					"Will you be back for tea? I'm not nagging. I've made a lasagne the size of a door, that's all."
+				],
+				"Night": [
+					"It's late, darling! Are you wrapped up? Is somebody with you?"
+				]
+			},
+			"news": [
+				{
+					"requires": "story: morning..burglar",
+					"says": [
+						"Don't you worry about money. You've got a bed, you've got breakfast, and you've got me.",
+						"I've told every hotel in the city to look out for your bag. We've got a group chat."
+					]
+				},
+				{
+					"requires": "story: returned",
+					"says": [
+						"You CHASED them?! I've only just stopped shaking! I'm very proud of you. Never do it again."
+					]
+				},
+				{
+					"requires": "flag: neo_tournament_entered",
+					"says": [
+						"Your dad's put your tournament on in the lobby. The guests have stopped asking for the news."
+					]
+				},
+				{
+					"requires": "flag: neo_tournament_complete",
+					"says": [
+						"My baby, the CHAMPION! I've told the postman. I've told the postman twice!"
+					]
+				}
+			],
+			"any": [
+				"Your friend Ellie's an absolute delight. She folded all my napkins into Pokémon.",
+				"That Olly fixed our leaky tap! Then he told me all about where the water goes. For an hour.",
+				"Your dad says he isn't crying about you being here. He's crying near you being here.",
+				"I found one of your old drawings. It's either me or a Jynx. I've framed it either way.",
+				"Alexander thanked me for the \"thorough towels\". What a lovely boy.",
+				"You can always ring me, you know. Even if it's nothing. ESPECIALLY if it's nothing."
+			]
+		}
+	},
+	"Dad": {
+		"requires": "story: morning",
+		"look": {
+			"speaker": "Dad",
+			"character": "Dad",
+			"clothes": "Hotel",
+			"pill_sprite": "0dad",
+			"colour": "grey",
+			"background": "BlurryTreeBackground"
+		},
+		"hello": [
+			"Hello? Hello? Is this thing on?",
+			"Hello, champ!",
+			"Oh! Hello! I'll get your mum. No? You want ME?",
+			"Alright, kiddo?"
+		],
+		"bye": [
+			"Right then. Right. Good. Bye then!",
+			"I'll let you get on. This'll be costing you a fortune.",
+			"Mind how you go!",
+			"Which one's the red but..."
+		],
+		"silver": {
+			"away": [],
+			"them_at": {
+				"home": [
+					"I'm in the boiler room. It's making the noise again. I like the noise. I just don't trust it."
+				],
+				"Port_Silver_Hotel": [
+					"I'm in the lobby. I'm meant to be fixing a lamp. I've made it worse, so I'm just stood in front of it.",
+					"I'm at the hotel. The lift's working! I've been up and down four times."
+				]
+			},
+			"you_at": {
+				"Port_Silver_Hotel_Room": [
+					"Is your telly alright up there? Give it a tap on the left side. Not the right side. NOT the right side."
+				],
+				"Port_Silver_Station": [
+					"If you're at the station, the 10:15 is the one to look at. Lovely engine."
+				],
+				"Port_Silver_Card_Mart": [
+					"You're with Cornelius? Tell him I want my ladder back. He'll know."
+				],
+				"Port_Silver_Lake": [
+					"The lake, eh? I fell in there in our first week. Your mum tells it better."
+				],
+				"Celeste_Harbour": [
+					"You're in the harbour? Is my bench still there? It's not my bench. But it's my bench."
+				],
+				"Player_House_Downstairs": [
+					"You're in the old house? There's a spare key taped under the kitchen drawer. And a biscuit. I'd leave the biscuit."
+				],
+				"Southern_Island": [
+					"Southern Island! Wear sun cream. Both sides. Trust me."
+				]
+			},
+			"slot": {
+				"Morning": [
+					"I've had two breakfasts. Don't tell your mum about the first one."
+				],
+				"Afternoon": [
+					"I'm on my break. I've been on it since eleven."
+				],
+				"Evening": [
+					"I'm just checking all the lights are off. Then I'll check them again. It's a gift."
+				],
+				"Night": [
+					"Can't sleep either, eh? I'm having some cheese. You didn't hear that from me."
+				]
+			},
+			"news": [
+				{
+					"requires": "story: morning..burglar",
+					"says": [
+						"I've been out looking for that bag with a torch. In the daytime, but I had the torch."
+					]
+				},
+				{
+					"requires": "story: returned",
+					"says": [
+						"You got everybody's bags back on your own? That's my kid. I've said that to eleven people today."
+					]
+				},
+				{
+					"requires": "flag: neo_tournament_entered",
+					"says": [
+						"I've been learning the rules so I can follow it. Why does the little one turn into a big one? Do you pay extra?"
+					]
+				},
+				{
+					"requires": "flag: neo_tournament_complete",
+					"says": [
+						"Champion! I've put a sign in the window. Your mum says it's too big. You can see it from the train."
+					]
+				}
+			],
+			"any": [
+				"I bought a pack of those cards. I got a Ledyba. Is that the good one?",
+				"Your mum's teaching me that game of yours. I lost to her eight times. I think she's making up the rules.",
+				"I've labelled all the light switches. Your mum's taken the labels off.",
+				"Olly's a sensible lad. We had a proper talk about gravel.",
+				"I do like having you here, you know. The place is... well. You know. Anyway!",
+				"Is it me or are phones getting thinner? I sat on mine yesterday and didn't notice until it rang."
+			]
+		}
+	},
+	"Coral": {
+		"requires": "flag: fish_new_staff",
+		"look": {
+			"speaker": "Coral",
+			"character": "Coral",
+			"clothes": "Shop",
+			"pill_sprite": "Camper_F",
+			"colour": "aqua",
+			"background": "BlurryTreeBackground"
+		},
+		"away": [
+			{
+				"times": "N"
+			}
+		],
+		"hello": [
+			"FISH, Coral speaking!",
+			"Hi, this is FISH! Oh, hello [NAME]!",
+			"Hello! Mind the wet floor! Sorry, habit."
+		],
+		"bye": [
+			"I'd better go, something's splashing.",
+			"Pop in soon! Bye!",
+			"Got to go, Finn's holding a net and looking confused. Bye!"
+		],
+		"them_at": {
+			"home": [
+				"It's my day off! I've gone to the aquarium. I know. I KNOW."
+			],
+			"Fish_Shop": [
+				"The shop's busy today! We've had three people in. Two of them on purpose!",
+				"I've just cleaned every tank. The Goldeen watched me do it. They're very judgemental."
+			]
+		},
+		"you_at": {
+			"DeepOceanFishing": [
+				"Are you out at sea? Bring us something good back! Not something massive. We've only got the one bucket."
+			],
+			"Southern_Island": [
+				"Warm water fish? Oh, Olly's going to be unbearable about this."
+			],
+			"Port_Silver_Lake": [
+				"Lake fish! Send some down to us, would you? I'll make room. I'll move Finn."
+			]
+		},
+		"slot": {
+			"Morning": [
+				"We've just opened. Something's got into the bait. I think it was Finn."
+			],
+			"Afternoon": [
+				"It's lunchtime for the fish! It's sort of always lunchtime for the fish."
+			],
+			"Evening": [
+				"Just locking up. I say goodnight to all of them. It takes a while."
+			]
+		},
+		"news": [
+			{
+				"requires": "story: train",
+				"says": [
+					"Olly rings every single day. Yesterday he asked me to hold the phone up to a tank."
+				]
+			}
+		],
+		"any": [
+			"I named the big Magikarp after my landlord. They've got the same face.",
+			"Finn's learnt all their names. I didn't have the heart to say I'd made them up.",
+			"Somebody came in and asked for chips.",
+			"Olly left me a list of instructions. It's nineteen pages. Page twelve is a drawing of him waving."
 		]
 	},
 	"Primrose": {
 		"requires": "flag: pokemon_sitter_number",
-		"look": {"speaker": "Primrose", "character": "Primrose", "clothes": "Breeder", "pill_sprite": "PokemonBreeder_F4", "colour": "green", "background": "BlurryTreeBackground"}
+		"look": {
+			"speaker": "Primrose",
+			"character": "Primrose",
+			"clothes": "Breeder",
+			"pill_sprite": "PokemonBreeder_F4",
+			"colour": "green",
+			"background": "BlurryTreeBackground"
+		}
 	}
 }

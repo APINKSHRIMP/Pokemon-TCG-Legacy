@@ -5,12 +5,15 @@ extends RefCounted
 ## The words are NPC_and_Opponent_Data/Phone_Chat.json; its "_readme" explains the pools.
 
 const CHAT_PATH := "res://NPC_and_Opponent_Data/Phone_Chat.json"
-const CHARACTERS_DIR := "res://NPC_and_Opponent_Data/Characters/"
 const SAID_KEY := "phone_said"       ## who -> the last lines used, so nothing repeats for a while
 const SAID_KEPT := 60
 ## How likely each kind of line is, when there is one that fits.
 const WEIGHTS := {"news": 4, "them_at": 3, "you_at": 3, "day": 3, "slot": 2, "any": 2}
 const HOME := "home"
+## Everyone who came along on the train lives in Port Silver from then on.
+const TRAVELLERS := ["Ellie", "Olly", "Alexander", "Mum", "Dad"]
+const SILVER_MAPS := ["Port_Silver", "Neo_Tournament"]
+const SILVER_POOLS := ["them_at", "slot", "day", "news", "any", "away", "story"]
 
 static var _chat: Dictionary = {}
 
@@ -43,6 +46,8 @@ static func info(who: String) -> Dictionary:
 
 ## {"map": the map they are on or "home", "node": the live actor when it is this map}
 static func where_is(who: String) -> Dictionary:
+	if in_silver(who) == Travel.in_harbour():
+		return {"map": HOME, "node": null}
 	var tree: SceneTree = Engine.get_main_loop()
 	for group in ["opponents", "npcs"]:
 		for node in tree.get_nodes_in_group(group):
@@ -50,9 +55,8 @@ static func where_is(who: String) -> Dictionary:
 			var friendly := String(node.get("friendly_name")) if "friendly_name" in node else ""
 			if is_them(who, tracking, friendly) and (node as CanvasItem).is_visible_in_tree():
 				return {"map": MapManager.get_map_data(), "node": node}
-	for file in DirAccess.get_files_at(CHARACTERS_DIR):
-		var map_name := file.get_basename()
-		if file.get_extension() != "json" or map_name == MapManager.get_map_data():
+	for map_name: String in CharacterSchedule.map_names():
+		if map_name == MapManager.get_map_data() or _is_silver_map(map_name) != in_silver(who):
 			continue
 		var cast := CharacterSchedule.cast_for(map_name, GameState.get_date(), GameState.get_time(), MapManager.evaluate_condition)
 		if Tournament.of_map(map_name) != "":
@@ -63,6 +67,26 @@ static func where_is(who: String) -> Dictionary:
 						and MapManager.evaluate_condition(entry.get("condition", {})):
 					return {"map": map_name, "node": null}
 	return {"map": HOME, "node": null}
+
+
+static func in_silver(who: String) -> bool:
+	return who in TRAVELLERS and Chapter.two_started()
+
+
+static func _is_silver_map(map_name: String) -> bool:
+	return SILVER_MAPS.any(func(start: String) -> bool: return map_name.begins_with(start))
+
+
+## Everything `who` might say, from where they live now.
+static func _words(who: String) -> Dictionary:
+	var c: Dictionary = (chat()[who] as Dictionary).duplicate()
+	if in_silver(who) and c.has("silver"):
+		for pool: String in SILVER_POOLS:
+			c[pool] = c["silver"].get(pool, {})
+		for pool: String in ["hello", "bye"]:
+			c[pool] = c["silver"].get(pool, c[pool])
+		c["you_at"] = (c.get("you_at", {}) as Dictionary).merged(c["silver"].get("you_at", {}), true)
+	return c
 
 
 ## "Ellie 5" and "Fish Shop Olly" are Ellie and Olly; "Holly" is nobody.
@@ -78,10 +102,10 @@ static func reply(who: String, at: Dictionary) -> Array:
 		return PokemonSitter.call_lines() if GameState.get_time() != "Bedtime" else []
 	if at["node"] != null or GameState.get_time() == "Bedtime":
 		return []
-	for rule in chat()[who].get("away", []):
+	for rule in _words(who).get("away", []):
 		if _fits(rule):
 			return []
-	if at["map"] == "Gym_Challenge_Hall":
+	if Tournament.of_map(at["map"]) != "":
 		return []   # mid-match
 	var story := _story_reply(who)
 	if not story.is_empty():
@@ -91,7 +115,7 @@ static func reply(who: String, at: Dictionary) -> Array:
 
 ## A story call still waiting on the player: ringing back gets the same answer.
 static func _story_reply(who: String) -> Array:
-	var open: Dictionary = chat()[who].get("story", {})
+	var open: Dictionary = _words(who).get("story", {})
 	if RegistrationReminders.first_call_due() or RegistrationReminders._counting():
 		return open.get("registration", [])
 	if CafeBreakfastCutscene.is_active() and CafeBreakfastCutscene.stage() == CafeBreakfastCutscene.STAGE_NONE:
@@ -105,7 +129,7 @@ static func _story_reply(who: String) -> Array:
 
 
 static func _small_talk(who: String, their_map: String) -> Array:
-	var c: Dictionary = chat()[who]
+	var c := _words(who)
 	var time := GameState.get_time()
 	var pools := {
 		"them_at": c.get("them_at", {}).get(their_map, []),

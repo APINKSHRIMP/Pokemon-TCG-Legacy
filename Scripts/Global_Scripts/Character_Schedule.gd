@@ -57,6 +57,18 @@ static func load_map(map_name: String) -> Dictionary:
 	return doc
 
 
+## Every map with anybody on it.
+static func map_names() -> Array:
+	var out: Array = []
+	for file in DirAccess.get_files_at(DIR):
+		if file.get_extension() == "json" and file != STORY_CAST:
+			out.append(file.get_basename())
+	for map_name: String in JSON.parse_string(FileAccess.get_file_as_string(DIR + STORY_CAST)):
+		if not map_name.begins_with("_") and map_name not in out:
+			out.append(map_name)
+	return out
+
+
 ## The story's own people (Story_Cast.json) stand among the map's, placed by marker name.
 static func _add_story_cast(map_name: String, doc: Dictionary) -> void:
 	var story: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + STORY_CAST))
