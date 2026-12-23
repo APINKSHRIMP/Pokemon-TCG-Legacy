@@ -97,16 +97,16 @@ thief is a rogue grunt from the disbanded Team Rocket. Breadcrumbs only. It buil
 4. The theft never deletes anything. Cards, decks, cash and pass move into a "stolen" store in the save and are
    merged back on day 5. New cards and cash earned meanwhile are kept. Medal progress and card records never go down.
 5. Plaza stays blocked until day 9 (finishing touches), gym opponents start there on day 9, challenge starts day 13.
-6. Southern Island opens with the travel pass, before Port Silver. Its opponents use base to gym cards plus si1 and only
+6. Southern Island opponents use base to gym cards plus si1 and only
    the Neo cards an si1 line needs.
-7. Southern Island needs at least 9 opponents: 18 cards at 1 or 2 each. Plan is 9 people, 2 cards each.
+7. Leftovers of a removed character (coins, cards) are not moved anywhere.
 
 **Gym Challenge**
 8. Best of 3 stays. Losing never resets progress. Only changing the deck does ($50, back to zero leaders).
 9. Between 1 and 3 leaders are busy per visit, but at least one unbeaten leader is ALWAYS free, so nobody gets stuck.
 10. Leader perks show on the existing match modifiers box before the player says yes.
 11. The locked deck is a copy taken at registration. Editing the deck elsewhere does not change it.
-12. The minimum opening hand (2 Basics, 3 Energy, 2 Trainers) is for named CPU opponents only. The player's draw is untouched.
+12. Named opponents = Olly, Ellie, Alexander, Elders, Ex leaders, Gym Challenge leaders, Gym Heroes, Neo leaders.
 
 **Neo rules**
 13. Basic Energy from any set is always legal. Promos count by era: basep 1-30 is old, the rest is Neo.
@@ -165,7 +165,7 @@ Port Silver days 1-5 with people, shops, restaurant, rock pool.
 Lake, Neo+ rule and icon, Neo Destiny, Bill and Uplink, dolls, games champion, silver League Points, later-day cast.
 
 ### Stage 5: Neo Tournament
-VS set data, effects and cards. Venue, registration, 8 leaders, Clair last, chapter ending.
+VS set data, effects and cards. Venue, registration, 8 leaders, Clair last, 10 free VS packs, then it closes.
 
 ---
 
