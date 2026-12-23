@@ -70,3 +70,71 @@ give a kid a deck.
 
 ### What it would add to what's built
 Only additions: a ship line or two in chapter 1, then the list, Silver, the tower scene and Alexander's goodbye in chapter 2. Nothing existing has to change.
+
+---
+
+## C. Whole game, low stakes: "Painted From Life"
+
+Nobody is in danger and nobody is chosen. Four friends get into a card game, and it takes them further than they expected. The thread running behind it is one question no one thinks to ask:
+**who draws the cards?**
+
+In every area there's somebody with an easel. They're in the background, they're friendly, they ask you to budge up because you're in the light. A while later a new set comes out. Players can go the whole
+game without noticing that they've been there each time.
+
+### The four threads
+- **The painter.** Every set is wherever they've just been.
+- **Alexander's invention.** Fish teleport, then the Uplink, then Silph Co, then the strip on the e-Cards.
+- **Ellie, the rival.** Worst at the start, and one round further in every tournament until she's sat opposite you.
+- **Team Rocket trying to get a proper job.** They can't spell and they're terrible at it.
+
+### Chapter 1, Celeste Harbour: "Fancy a game?"
+- Olly buys everyone a starter deck. You turn out to be really good at this.
+- Olly and Alexander are building a rod that teleports fish, with help from "a mate called Bill" on the phone. Early tests go wrong. One Magikarp ends up in the cafe.
+- Someone is painting on the beach, then in the forest once it reopens.
+- Team Rocket open a card shop. It does badly. They leave a sign with a spelling mistake.
+- Mewtwo in the windmill. You tell everyone. Nobody believes you, and they never will.
+- You win the Gym Challenge. Ellie goes out to her first leader and is thrilled.
+
+### Chapter 2, Port Silver: "Just a week at Mum and Dad's"
+- The bag gets stolen on the train. The thief is a Rocket grunt who needed stock for a market stall.
+- Bill turns up in person, and he and Alexander put the Uplink on your phone. Bill goes home to Goldenrod. Silph Co ring Alexander, who thinks it's Olly doing a voice.
+- On Southern Island the painter is working on a set of beach pictures.
+- At the Neo Tournament the painter has set up in the corridor and the eight leaders are queueing for portraits, grumbling. That's why your prize is a set with leaders on it.
+- Ellie reaches the last four. Olly loses to the bird one.
+
+### Chapter 2.5, Saffron City: "Alexander's Big Day"
+- Silph Co are putting Alexander's system into cards: a strip down the side that your phone can read. That's the e-Card. He's the guest of honour and he's terrified.
+- The launch is a treasure hunt round the city, one part per set. **Expedition:** scan cards hidden in the streets. **Aquapolis:** a night at the aquarium, where Olly gets put in charge of a tank. **Skyridge:** the final, on the
+  roof of the Silph building.
+- Rocket are outside selling fakes. "Charzard." "Pickachu." The scanner goes off every time.
+- The night before the launch it all breaks. The four of you sit on the office floor with takeaway and fix it. Best scene in the chapter, and nobody plays a card.
+- On stage, Bill has turned himself into a Pokemon again. Alexander has to do the speech alone, and he's great.
+
+### Chapter 3, Hoenn: "The Tour"
+- EX cards are huge, and there's a proper tour: a new town for every set or two. The four of you go round it by bus.
+- Team Magma and Team Aqua are two fan clubs who can't agree whether the finals should be up a mountain or on a beach. Both keep asking you to settle it.
+- Small stories at each stop: a desert sandstorm that traps everyone in a cafe, a meteor shower on a hill, a trip back to Kanto where the first opponent you ever beat wants another go.
+- People have started recognising Ellie before you.
+- **Team Rocket Returns:** they open a real shop, licensed, with the sign spelled right. The grunt from the train is on the till and gives you a pack, by way of sorry.
+- Olly opens a second fish shop. It's exactly the same as the first.
+
+### Chapter 3.5, Holon: "The Finals"
+- The World Finals are in Holon, a research town that's very proud of itself.
+- The new cards come out wrong. A Fire Pokemon is Water. Metal is everywhere. Everyone has a theory: an experiment, a code, a new species. The painter got their paints mixed up and was too embarrassed to say. Everyone
+  loves them, so they carry on.
+- You finally meet the painter properly. They've drawn every place you've been, and they remember you. "You were always stood in the light."
+- They hand you an old sketch: Mewtwo, in the windmill. They saw it too.
+- The final is **you against Ellie**. Whoever wins, she's not the girl who couldn't shuffle.
+
+### Ending
+- Back at the cafe where you had your first breakfast matches. No trophy scene. Olly has bought everyone a new starter deck.
+- The painter sends a parcel. The last card in the game is the four of you round that table. It can't be bought, and it has no attacks.
+
+### Small jokes that run all the way through
+- People almost recognise you. "Aren't you the one who does the fishing?"
+- Bakushin's logo is an upside-down R because Giovanni sold them the old sign cheap and they hung it wrong.
+- Giovanni isn't up to anything. He's retired, he loves cards, and he's sick of being asked.
+- Somebody is always looking for a trombone.
+
+### What it needs
+An easel person in each area, a few lines each. Everything built in chapters 1 and 2 stays as it is, apart from the Alexander, Bill and Silph Co changes already agreed.
