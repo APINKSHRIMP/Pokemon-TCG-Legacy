@@ -1,0 +1,271 @@
+{
+ "_readme": [
+  "Small remarks ordinary people make instead of their usual repeat line, about one talk in three (Passing_Remarks.gd).",
+  "requires = same as the Characters files; times = M/A/E/N/B; days = [first, last]; maps = list. {pokemon} = the one following the player.",
+  "Named story people, Elders, leaders and Pokémon never use these."
+ ],
+ "remarks": [
+  {
+   "times": [
+    "M"
+   ],
+   "lines": [
+    "Good [TIME]! You're up early. The best part of the day, if you ask me.",
+    "Morning! I haven't had breakfast yet, so forgive me if I don't make any sense."
+   ]
+  },
+  {
+   "times": [
+    "A"
+   ],
+   "lines": [
+    "Lovely afternoon for it, isn't it? Whatever it is you're doing.",
+    "Is it afternoon already? I've got nothing done today."
+   ]
+  },
+  {
+   "times": [
+    "E"
+   ],
+   "lines": [
+    "It's getting late, isn't it? I should be heading home soon.",
+    "I like it when the lights come on in the evening. Makes everything look nicer."
+   ]
+  },
+  {
+   "times": [
+    "N"
+   ],
+   "lines": [
+    "You're still up? Me too. I never sleep well when it's warm.",
+    "Mind how you go in the dark. I walked into a bin last night."
+   ]
+  },
+  {
+   "requires": {
+    "type": "following",
+    "target": ""
+   },
+   "lines": [
+    "Aww, is that {pokemon} with you? Can I say hello?",
+    "That {pokemon} hasn't taken its eyes off you. It must really like you!",
+    "I've never had a Pokémon follow me anywhere. How did you get {pokemon} to do that?",
+    "Does {pokemon} eat a lot? It looks like it eats a lot."
+   ]
+  },
+  {
+   "requires": {
+    "type": "following_shiny"
+   },
+   "lines": [
+    "Is that {pokemon} a different colour to normal? I've never seen one like that!",
+    "Wait... that's a shiny {pokemon}! Do you know how rare that is?"
+   ]
+  },
+  {
+   "requires": {
+    "type": "following",
+    "target": "025_Pikachu"
+   },
+   "lines": [
+    "A Pikachu! My little cousin would lose her mind if she saw this."
+   ]
+  },
+  {
+   "requires": {
+    "type": "following",
+    "target": "092_Gastly"
+   },
+   "lines": [
+    "Is that a Gastly behind you? Did you know there's a Gastly behind you?"
+   ]
+  },
+  {
+   "requires": {
+    "type": "following",
+    "target": "133_Eevee"
+   },
+   "lines": [
+    "An Eevee! What are you going to evolve it into? No, don't tell me, let it be a surprise."
+   ]
+  },
+  {
+   "requires": {
+    "type": "following",
+    "target": "129_Magikarp"
+   },
+   "lines": [
+    "You're walking a Magikarp. On land. I'm not going to ask."
+   ]
+  },
+  {
+   "requires": {
+    "type": "following",
+    "target": "143_Snorlax"
+   },
+   "lines": [
+    "That's a Snorlax! Does it actually keep up with you?"
+   ]
+  },
+  {
+   "requires": {
+    "type": "medals_earned",
+    "min": 5
+   },
+   "lines": [
+    "Are those medals? You've got a few of them now!",
+    "You clink when you walk. Is that all your medals?"
+   ]
+  },
+  {
+   "requires": {
+    "type": "medals_earned",
+    "min": 20
+   },
+   "lines": [
+    "How many medals is that now? You'll need a bigger coat.",
+    "I've been trying to count your medals while we've been talking. I gave up."
+   ]
+  },
+  {
+   "requires": {
+    "type": "league_rank",
+    "min": 3
+   },
+   "lines": [
+    "I saw your name in the League table. You're climbing fast!",
+    "My friend checks the League every morning and says you're one to watch."
+   ]
+  },
+  {
+   "requires": {
+    "type": "beaten_count",
+    "min": 25
+   },
+   "lines": [
+    "You beat somebody I know the other day. They haven't stopped talking about it.",
+    "People say you win a lot. I'd ask for a match, but I like having some confidence left."
+   ]
+  },
+  {
+   "requires": {
+    "type": "beaten_count",
+    "min": 80
+   },
+   "lines": [
+    "Is there anybody left around here you haven't beaten?"
+   ]
+  },
+  {
+   "requires": {
+    "type": "all_opponents_defeated",
+    "targets": [
+     "Card Elder Hamish",
+     "Card Elder Rayne",
+     "Card Elder Waverly"
+    ]
+   },
+   "lines": [
+    "You're the one who beat the Card Elders! My grandad says that hasn't happened in years."
+   ]
+  },
+  {
+   "requires": "flag: gym_challenge_complete",
+   "lines": [
+    "It's you! You're the Gym Hero Champion! I watched the whole final on TV!",
+    "Hey, champion! Can you sign something for me? I've only got this receipt.",
+    "I told everyone at work that I've met the Gym Hero Champion. Nobody believed me."
+   ]
+  },
+  {
+   "requires": {
+    "type": "owns_card",
+    "card": "base1-4"
+   },
+   "lines": [
+    "Is it true you've got a Charizard? A real one? Can I see it? No, wait, I'd only drop it."
+   ]
+  },
+  {
+   "requires": {
+    "type": "owns_card",
+    "card": "base1-2"
+   },
+   "lines": [
+    "Somebody said you own a Blastoise. I've wanted that card since I was six."
+   ]
+  },
+  {
+   "requires": {
+    "type": "owns_card",
+    "card": "base1-10"
+   },
+   "lines": [
+    "I heard you've got a Mewtwo card. I once swapped mine for a sandwich. It was a good sandwich."
+   ]
+  },
+  {
+   "requires": {
+    "type": "owns_card",
+    "card": "base5-4"
+   },
+   "lines": [
+    "You've got a Dark Charizard? That one gives me the creeps."
+   ]
+  },
+  {
+   "requires": {
+    "type": "sets_finished",
+    "min": 1
+   },
+   "lines": [
+    "You've finished a whole set? Every single card? I've been stuck on one card for months!",
+    "I heard you completed a full set. What do you do now? Start again?"
+   ]
+  },
+  {
+   "requires": {
+    "type": "sets_finished",
+    "min": 4
+   },
+   "lines": [
+    "How many full sets have you got now? You should open a museum."
+   ]
+  },
+  {
+   "requires": {
+    "type": "cash",
+    "min": 3000
+   },
+   "lines": [
+    "You look like someone who's got money to spend. The shops round here are going to love you."
+   ]
+  },
+  {
+   "maps": [
+    "Celeste_Harbour"
+   ],
+   "lines": [
+    "Listen. You can hear the sea from here if everybody stops talking.",
+    "The boats look different every time I come down here."
+   ]
+  },
+  {
+   "maps": [
+    "Verdant_Forest"
+   ],
+   "lines": [
+    "It smells so good in here after it rains, doesn't it?",
+    "If you hear buzzing, stand still. If you hear a lot of buzzing, run."
+   ]
+  },
+  {
+   "maps": [
+    "Gym_Plaza"
+   ],
+   "lines": [
+    "I can't believe how many people are here. It was just grass a few weeks ago."
+   ]
+  }
+ ]
+}

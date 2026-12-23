@@ -1,0 +1,87 @@
+{
+ "_readme": [
+  "What the friends say about the running score: `match` after a match (added to their own line), `phone` when rung.",
+  "ahead / behind / level are the PLAYER's side of it. {you} = player's wins, {me} = the friend's."
+ ],
+ "Ellie": {
+  "match": {
+   "ahead": [
+    "That's {you} to you and {me} to me. I'm keeping count!",
+    "{you} - {me} to you. I'll catch up, you'll see!"
+   ],
+   "behind": [
+    "That's {me} to me and only {you} to you! I'm writing this down.",
+    "I'm winning {me} - {you}! Don't tell me the score doesn't matter."
+   ],
+   "level": [
+    "That makes it {you} each! I can't believe how close we are.",
+    "{you} - {me}. The next one decides it!"
+   ]
+  },
+  "phone": {
+   "ahead": [
+    "I've been keeping score, by the way. It's {you} - {me} to you. Enjoy it while it lasts!"
+   ],
+   "behind": [
+    "Did you know I'm beating you {me} - {you}? I've got it stuck on the fridge."
+   ],
+   "level": [
+    "We're level at {you} - {me}, you know. I've got it stuck on the fridge."
+   ]
+  }
+ },
+ "Olly": {
+  "match": {
+   "ahead": [
+    "{you} - {me} to you. The biggest fish always get away.",
+    "That's {you} to you, {me} to me. I'm just letting the line out a bit."
+   ],
+   "behind": [
+    "{me} - {you} to me! I'm on a good run here.",
+    "That's {me} to me now, and {you} to you. No rush!"
+   ],
+   "level": [
+    "{you} each! Neither of us is getting off the hook.",
+    "All square at {you} - {me}. I like it like that."
+   ]
+  },
+  "phone": {
+   "ahead": [
+    "You're {you} - {me} up on me, mate. I blame the salt on my cards."
+   ],
+   "behind": [
+    "I'm {me} - {you} up on you, mate. I'll buy you a coffee to say sorry."
+   ],
+   "level": [
+    "It's {you} - {me}, mate. All square. Winner of the next one buys nobody anything."
+   ]
+  }
+ },
+ "Alexander": {
+  "match": {
+   "ahead": [
+    "{you} - {me} means nothing. Those first few were warm-ups.",
+    "Fine, {you} to you and {me} to me. The computer says my luck was bad."
+   ],
+   "behind": [
+    "{me} - {you}. To me. In case you weren't counting.",
+    "That's {me} wins to me. You've got {you}. It's a big gap, isn't it?"
+   ],
+   "level": [
+    "{you} each? That can't be right. I'm checking my spreadsheet.",
+    "{you} - {me}. A draw is basically a win for me."
+   ]
+  },
+  "phone": {
+   "ahead": [
+    "I put our matches in a spreadsheet. It says {you} - {me} to you. I think the spreadsheet's broken."
+   ],
+   "behind": [
+    "I put our matches in a spreadsheet. {me} - {you} to me. I made a graph as well."
+   ],
+   "level": [
+    "My spreadsheet says we're level at {you} - {me}. I've added a column for style, and I'm winning that."
+   ]
+  }
+ }
+}

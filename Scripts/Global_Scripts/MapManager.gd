@@ -3143,7 +3143,8 @@ func _on_player_npc_interact(npc: Node):
 	npc.mark_as_met()
 	npc.refresh_bubble()
 	if use_repeat:
-		_show_message_with_ok(npc.repeat_text)
+		var remark := PassingRemarks.for_npc(npc)
+		_show_message_with_ok(remark if remark != "" else npc.repeat_text)
 	elif not npc.lead_in.is_empty():
 		var steps: Array = []
 		for line in npc.lead_in + [npc.meet_text]:

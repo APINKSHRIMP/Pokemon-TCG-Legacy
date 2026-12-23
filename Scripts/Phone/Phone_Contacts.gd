@@ -121,6 +121,10 @@ static func _small_talk(who: String, their_map: String) -> Array:
 		if _fits(rule):
 			pools["news"].append_array(rule["says"])
 
+	var score_line := FriendScore.line(who, "phone")
+	if score_line != "":
+		pools["any"] = pools["any"] + [score_line]
+
 	var said: Dictionary = GameState.progress.get(SAID_KEY, {})
 	var used: Array = said.get(who, [])
 	var choices: Array = []

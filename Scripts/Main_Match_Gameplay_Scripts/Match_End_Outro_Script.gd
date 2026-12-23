@@ -191,6 +191,9 @@ func _ready() -> void:
 		_result_dialogue = opponent_data.get("first_win_text" if is_first_win else "rematch_win_text", "")
 	else:
 		_result_dialogue = opponent_data.get("loss_text", "")
+	if not GameState.theme_battle_active:
+		var score_line := FriendScore.line(GameState.battle_display_name(GameState.current_opponent_name), "match")
+		_result_dialogue = ("%s %s" % [_result_dialogue, score_line]).strip_edges()
 
 	# League points pay out win or lose. Reward rows are win only, passing is_first_win to avoid recomputing it.
 	if not GameState.theme_battle_active and not _wants_retry_on_loss():
@@ -447,7 +450,9 @@ func _build_stats_row() -> void:
 	# reads as the player expects: the score INCLUDING the game they just finished.
 	if GameState.theme_battle_active:
 		return   # THEME DECK BATTLE: nothing is recorded, so no "Record vs" stat
-	var record: Array = GameState.get_opponent_record(GameState.current_opponent_name)
+	var who := GameState.battle_display_name(GameState.current_opponent_name)
+	var record: Array = FriendScore.tally(who) if FriendScore.is_friend(who) \
+			else GameState.get_opponent_record(GameState.current_opponent_name)
 	var short_name := GameState.battle_display_name(str(opponent_data.get("name", GameState.current_opponent_name)))
 	row.add_child(frame.make_stat("Record vs %s" % short_name.replace("_", " "),
 			"%d – %d" % [record[0], record[1]]))
