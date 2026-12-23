@@ -39,7 +39,54 @@
       "days": "4",
       "times": "M,A",
       "loop": false,
-      "at": [52, 86]
+      "at": [50, 120]
+    },
+    "Alexander 7": {
+      "at": [50, 120],
+      "move": "idle_right",
+      "sitting": true,
+      "says": {
+        "meet": "Hey.",
+        "repeat": "Hey."
+      },
+      "when": [
+        {
+          "days": "5,7",
+          "times": "M",
+          "requires": "not flag: gym_challenge_complete",
+          "says": {
+            "meet": "Shh, I'm testing something. If I go first and draw two Energy I win sixty one percent of the time. If I don't, I don't.",
+            "repeat": "You're affecting the results just by standing there you know."
+          }
+        },
+        {
+          "days": "6,8",
+          "times": "A",
+          "requires": "not flag: gym_challenge_complete",
+          "says": {
+            "meet": "Do you know how long it takes to sort four thousand cards? Because I do. I've got a spreadsheet of it.",
+            "repeat": "I've got a spreadsheet of the spreadsheets as well."
+          }
+        },
+        {
+          "days": "5,7",
+          "times": "M",
+          "requires": "flag: gym_challenge_complete",
+          "says": {
+            "meet": "I fed your final into the computer. It says you should have lost. I've told it that it's wrong.",
+            "repeat": "It's still sulking about it."
+          }
+        },
+        {
+          "days": "6,8",
+          "times": "A",
+          "requires": "flag: gym_challenge_complete",
+          "says": {
+            "meet": "I'm having a proper day off. No matches, no spreadsheets. I've been sat here for four hours and it's horrible.",
+            "repeat": "Is this what people do?"
+          }
+        }
+      ]
     }
   },
   "opponents": {}

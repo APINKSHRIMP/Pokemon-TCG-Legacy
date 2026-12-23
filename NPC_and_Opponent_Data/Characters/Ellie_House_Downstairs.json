@@ -39,7 +39,7 @@
       "days": "4",
       "times": "E",
       "loop": false,
-      "at": [145, 34]
+      "at": [207, 40]
     },
     "Ellie 9": {
       "lead_in": [
@@ -54,7 +54,7 @@
       "days": "4",
       "times": "E",
       "loop": false,
-      "at": [52, 86]
+      "at": [48, 106]
     },
     "Ellie 7": {
       "lead_in": [
@@ -70,7 +70,136 @@
       "days": "4",
       "times": "M",
       "loop": false,
-      "at": [52, 86]
+      "at": [48, 106]
+    },
+    "Ellie 12": {
+      "at": [48, 106],
+      "move": "idle_right",
+      "sitting": true,
+      "says": {
+        "meet": "Hey you!",
+        "repeat": "Hey you!"
+      },
+      "when": [
+        {
+          "days": "6",
+          "times": "E",
+          "requires": "not flag: gym_challenge_complete",
+          "says": {
+            "meet": "Hey you! Come in, come in! Olly's making tea, which means we're having fish. We're always having fish.",
+            "repeat": "Don't tell him, but I've got a pizza in the freezer for afterwards."
+          }
+        },
+        {
+          "days": "7",
+          "times": "E,N",
+          "requires": "not flag: gym_challenge_complete",
+          "says": {
+            "meet": "I've got every Eevee I own out on the table and I still can't decide which ones to use. It's like picking a favourite child.",
+            "repeat": "It's the shiny one. It's obviously the shiny one."
+          }
+        },
+        {
+          "days": "8",
+          "times": "E",
+          "requires": "not flag: gym_challenge_complete",
+          "says": {
+            "meet": "You'd better be practising! I've been playing against Olly every night and I'm starting to feel bad for him.",
+            "repeat": "He's asked if we can play Snap instead."
+          }
+        },
+        {
+          "days": "6",
+          "times": "E",
+          "requires": "flag: gym_challenge_complete",
+          "says": {
+            "meet": "Oh look, the champion's come to visit us normal people! Do we have to bow? I'm not bowing.",
+            "repeat": "I bragged about you to the lady at the bakery today. She gave me a free bun!"
+          }
+        },
+        {
+          "days": "7",
+          "times": "E,N",
+          "requires": "flag: gym_challenge_complete",
+          "says": {
+            "meet": "I keep thinking about our last match. I've already changed four cards because of it.",
+            "repeat": "Five cards now."
+          }
+        },
+        {
+          "days": "8",
+          "times": "E",
+          "requires": "flag: gym_challenge_complete",
+          "says": {
+            "meet": "I've started packing for Port Silver. Olly says I don't need nine pairs of shoes. Olly's wrong.",
+            "repeat": "Ten. I found another pair."
+          }
+        }
+      ]
+    },
+    "Olly 8": {
+      "at": [207, 40],
+      "move": "idle_up",
+      "says": {
+        "meet": "Hey!",
+        "repeat": "Hey!"
+      },
+      "when": [
+        {
+          "days": "6",
+          "times": "E",
+          "requires": "not flag: gym_challenge_complete",
+          "says": {
+            "meet": "Hey [NAME]! You staying for tea? It's a new recipe. It's fish, but this time there's a lemon on it.",
+            "repeat": "The lemon's the new bit."
+          }
+        },
+        {
+          "days": "7",
+          "times": "E,N",
+          "requires": "not flag: gym_challenge_complete",
+          "says": {
+            "meet": "I've been trying to teach Gerald to come to the glass when I whistle. So far he's taught ME to whistle when he comes to the glass.",
+            "repeat": "Gerald's the Magikarp. Obviously."
+          }
+        },
+        {
+          "days": "8",
+          "times": "E",
+          "requires": "not flag: gym_challenge_complete",
+          "says": {
+            "meet": "Ellie's beaten me eleven times in a row now. I think I'm getting closer though!",
+            "repeat": "Twelve times."
+          }
+        },
+        {
+          "days": "6",
+          "times": "E",
+          "requires": "flag: gym_challenge_complete",
+          "says": {
+            "meet": "I've put a sign up in the shop! It says \"The Gym Challenge champion buys their bait here\". You do still buy your bait here right?",
+            "repeat": "I might put a picture of you holding a fish on it. Do you have a picture of you holding a fish?"
+          }
+        },
+        {
+          "days": "7",
+          "times": "E,N",
+          "requires": "flag: gym_challenge_complete",
+          "says": {
+            "meet": "I'm making enough food for five of us and I've just remembered there's three of us. Take a plate home will you?",
+            "repeat": "Seriously. Take two."
+          }
+        },
+        {
+          "days": "8",
+          "times": "E",
+          "requires": "flag: gym_challenge_complete",
+          "says": {
+            "meet": "Apparently they've got a lake near Port Silver that's so big you can't see the other side. I've packed four rods.",
+            "repeat": "And a spare."
+          }
+        }
+      ]
     }
   },
   "opponents": {}

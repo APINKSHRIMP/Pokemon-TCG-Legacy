@@ -12,12 +12,10 @@
     "          calendar loops -- they are matched against the real day instead."
   ],
   "map": "Card_Mart",
-  "calendar": {
-
-  },
+  "calendar": {},
   "npcs": {
     "Shopkeeper": {
-      "at": [87, -27],
+      "at": [65, -27],
       "move": "idle_down",
       "says": {
         "meet": "Welcome! Would you like to browse the shop?"
@@ -30,21 +28,23 @@
       "sprite": "Shopkeeper"
     },
     "Card Mart Sleeve Seller": {
-      "at": [171, -11],
+      "at": [109, -27],
       "move": "idle_down",
       "says": {
         "meet": "Hello! My boss sells the packs and I sell the sleeves! I've got one for every energy type, so there's bound to be one to match your deck. They're only $50 each, do you want to take a look?",
         "repeat": "Hello again! Do you want to take a look at my energy sleeves? They're only $50 each!"
-      }
+      },
+      "interact_facing": "up"
     },
     "Holo Rare Shopkeeper": {
-      "at": [3, -11],
+      "at": [-19, 8],
       "days": "3-9999",
-      "move": "idle_down",
+      "move": "idle_right",
       "says": {
         "meet": "Welcome! I run a Holo Rare card gacha shop. For $400 you can choose one of 7 mystery cards. You'll receive a random Holo Rare from either the Base, Jungle or Fossil set. You'll know what energy type the card is but won't know what card you're going to get until after you buy it!",
         "repeat": "Welcome back! Seven types, one pick - pay $400 and find out what fate has in store for you!"
-      }
+      },
+      "interact_facing": "left"
     },
     "Ellie 2": {
       "says": {
@@ -55,14 +55,33 @@
       "move": "idle_down",
       "requires": "not flag: mart_duo_gone",
       "when": [
-        { "days": "2", "times": "A",
-          "requires": { "type": "all", "conditions": [
-            { "type": "flag_set", "flag": "mart_duo_bonus_done" },
-            { "type": "flag_not_set", "flag": "mart_duo_gone" } ] },
-          "says": { "meet": "I've got quite a few holos already", "repeat": "I've got quite a few holos already" } },
-        { "days": "2", "times": "A" }
+        {
+          "days": "2",
+          "times": "A",
+          "requires": {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "flag_set",
+                "flag": "mart_duo_bonus_done"
+              },
+              {
+                "type": "flag_not_set",
+                "flag": "mart_duo_gone"
+              }
+            ]
+          },
+          "says": {
+            "meet": "I've got quite a few holos already",
+            "repeat": "I've got quite a few holos already"
+          }
+        },
+        {
+          "days": "2",
+          "times": "A"
+        }
       ],
-      "at": [5, 37]
+      "at": [33, 45]
     },
     "Alexander 2": {
       "says": {
@@ -73,17 +92,34 @@
       "loop": false,
       "requires": "not flag: mart_duo_gone",
       "when": [
-        { "days": "2", "times": "A",
-          "requires": { "type": "all", "conditions": [
-            { "type": "flag_set", "flag": "mart_duo_bonus_done" },
-            { "type": "flag_not_set", "flag": "mart_duo_gone" } ] },
-          "says": { "meet": "I've heard people claim they got a 'god pack' just full of holos but I don't believe it at all.", "repeat": "I've heard people claim they got a 'god pack' just full of holos but I don't believe it at all." } },
-        { "days": "2", "times": "A" }
+        {
+          "days": "2",
+          "times": "A",
+          "requires": {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "flag_set",
+                "flag": "mart_duo_bonus_done"
+              },
+              {
+                "type": "flag_not_set",
+                "flag": "mart_duo_gone"
+              }
+            ]
+          },
+          "says": {
+            "meet": "I've heard people claim they got a 'god pack' just full of holos but I don't believe it at all.",
+            "repeat": "I've heard people claim they got a 'god pack' just full of holos but I don't believe it at all."
+          }
+        },
+        {
+          "days": "2",
+          "times": "A"
+        }
       ],
-      "at": [5, 69]
+      "at": [33, 77]
     }
   },
-  "opponents": {
-
-  }
+  "opponents": {}
 }

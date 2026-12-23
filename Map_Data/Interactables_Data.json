@@ -39,11 +39,19 @@
 	"Ellie_House_Upstairs": {
 		"Bed": "Better not, this isn't my bed."
 	},
-	"Ellie_House_Downstairs": {},
+	"Ellie_House_Downstairs": {
+		"Fish_Tank": "A Magikarp. There's a little sticker on the glass that says \"GERALD - DO NOT FEED HIM AGAIN - ELLIE\".",
+		"Bookcase": "Three shelves of Eevee books and one very thumbed copy of \"Fishing For Two\"."
+	},
 	"Alexander_House_Upstairs": {
 		"Bed": "Better not, this isn't my bed."
 	},
-	"Alexander_House_Downstairs": {},
+	"Alexander_House_Downstairs": {
+		"Computers": "Three screens, all of them running the same thousand practice matches. He's losing most of them.",
+		"Servers": "It's very warm back here. There's a jumper drying on it.",
+		"Jukebox": "Every single song on it is the same song.",
+		"Card_Boxes": "Boxes and boxes of opened packs. The commons are sorted by how much he dislikes them."
+	},
 	"TownHall_Upstairs": {},
 	"Hotel": {}
 }

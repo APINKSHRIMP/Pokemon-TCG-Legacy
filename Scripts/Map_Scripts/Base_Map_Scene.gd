@@ -124,6 +124,12 @@ const BEDTIME_LOCKED_DOOR_LINES := {
 	"Ellie_House_Downstairs": "It's way past a socially acceptable time to just be dropping by now...",
 	"Alexander_House_Downstairs": "The lights are off. Knocking at this hour would be a terrible way to stay friends...",
 }
+## Friends' houses are locked while nobody is in.
+const NOBODY_HOME_LINES := {
+	"Ellie_House_Downstairs": "The door's locked. Ellie and Olly must both be out.",
+	"Alexander_House_Downstairs": "The door's locked. It doesn't look like Alexander's in.",
+}
+const SNOOPING_TEXT := "Going upstairs in their house to snoop around uninvited would be really weird..."
 ## Day 2 until Olly has been played (CafeBreakfastCutscene.fish_shop_locked()).
 const FISH_NOT_OPEN_YET_TEXT := "The FISH door is locked. It seems it hasn't opened up yet."
 ## Town Hall upstairs, until the Gym Challenge is complete.
@@ -165,6 +171,11 @@ func _locked_door_text(target_map: String) -> String:
 			return BEDTIME_LOCKED_DOOR_LINES[target_map]
 		if BEDTIME_LOCKED_DOORS.has(target_map):
 			return DOOR_CLOSED_FOR_NIGHT_TEXT % BEDTIME_LOCKED_DOORS[target_map]
+	if NOBODY_HOME_LINES.has(target_map) and not DebugMode.is_enabled():
+		var cast := CharacterSchedule.cast_for(target_map, GameState.get_date(), GameState.get_time(),
+				Callable(MapManager, "evaluate_condition"))
+		if cast["npcs"].is_empty():
+			return NOBODY_HOME_LINES[target_map]
 	return ""
 
 # ============================================================

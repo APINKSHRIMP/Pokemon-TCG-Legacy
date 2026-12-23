@@ -1553,6 +1553,21 @@
       "sprite": "1Alexander",
       "message_colour": "yellow",
       "friendly_name": "Alexander"
+    },
+    "Ellie 12": {
+      "sprite": "1Ellie_Hoodie",
+      "message_colour": "lilac",
+      "friendly_name": "Ellie"
+    },
+    "Olly 8": {
+      "sprite": "1Olly_Jeans_Bag",
+      "message_colour": "dark_blue",
+      "friendly_name": "Olly"
+    },
+    "Alexander 7": {
+      "sprite": "1Alexander",
+      "message_colour": "yellow",
+      "friendly_name": "Alexander"
     }
   },
   "opponents": {
