@@ -404,9 +404,9 @@ var _bait: String = ""
 var _bait_taken: bool = false
 ## This bite is shiny (OverworldPokemonData.roll_shiny, one roll per fish).
 var _fish_shiny: bool = false
-## The rolled row's weight on its table (its rarity, for the Fish Coin reward) and this
-## particular fish's size roll, FishingData.FISH_SIZE_ROLL_MIN..MAX.
-var _fish_rate: float = 0.0
+## The rolled row off the spot's table, and this particular fish's size roll,
+## FishingData.FISH_SIZE_ROLL_MIN..MAX.
+var _fish_row: Dictionary = {}
 var _size_roll: float = 1.0
 ## Decided when the catch is banked (_show_catch_message): true = there was room at
 ## FISH, so it is beamed there for the bonus; false = it hops back into the water.
@@ -928,17 +928,16 @@ func _tick_bobber_idle(delta: float) -> void:
 # ============================================================
 
 func _spawn_fish() -> void:
-	var row := FishingData.pick_fish_row(_spot, _bait)
-	_fish_species = str(row.get("species", ""))
+	_fish_row = FishingData.pick_fish_row(_spot, _bait)
+	_fish_species = str(_fish_row.get("species", ""))
 	_fish_shiny = _fish_species != "" and OverworldPokemonData.roll_shiny()
-	_fish_rate = float(row.get("percent", 0.0))
-	_stats = OverworldPokemonData.fish_stats(_fish_species)
+	_stats = FishingData.row_stats(_fish_row)
 	if _fish_species == "":
 		return  # nothing lives here at this hour; the player reels in by hand
 	# The rod's side of the fight.
 	for key in ["line_strength", "reel_step", "recharge_time"]:
 		_stats[key] = float(_stats[key]) * _rod_factor
-	_fish_big = OverworldPokemonData.species_big_fish(_fish_species)
+	_fish_big = FishingData.row_is_big(_fish_row)
 	_size_roll = FishingData.roll_fish_size()
 	_fish_size = FISH_SCALE * float(_stats["fish_size"]) * _size_roll
 	_fish_flip = false
@@ -1670,7 +1669,7 @@ func _show_catch_message() -> void:
 	GameState.record_fish_species(_fish_species)   # MEDALS: Marine Biologist
 	CafeBreakfastCutscene.note_fish_caught()   # the café morning's "are you fishing?" call
 	ForestReopening.note_fish_caught()   # day 5: dawdling on the way to the forest
-	var reward := FishingData.fish_coin_reward(_fish_species, _fish_rate, _size_roll)
+	var reward := FishingData.fish_coin_reward(_fish_row, _size_roll)
 	GameState.add_fish_coins(reward)
 	# Sent to FISH is banked here too, for the same reason: the tally moves once.
 	var old_follower := GameState.get_follower()
@@ -1720,7 +1719,7 @@ func _bank_in_fish_shop() -> void:
 	_send_to_shop = FishShopTanks.has_room(_fish_species)
 	if _send_to_shop:
 		GameState.record_fish_sent(_fish_species)
-		_shop_bonus = FishingData.fish_shop_bonus(_fish_species)
+		_shop_bonus = FishingData.fish_shop_bonus(_fish_big)
 		GameState.add_fish_coins(_shop_bonus)
 		_filled_last_slot = not FishShopTanks.has_room(_fish_species)
 

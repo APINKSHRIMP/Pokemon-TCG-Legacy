@@ -22,6 +22,7 @@ extends RefCounted
 ## The six numbers that make up a fish's fight (energy, line strength, recharge time, reel
 ## step, initial distance, lateral speed) are NOT here: they belong to the species, in
 ## Overworld_Pokemon.json, so a species fights the same way at every spot and time of day.
+## A row may carry its own `big` and `fish_size` for an outsized one (the rock pools' Crustle).
 
 static var _cache: Dictionary = {}
 
@@ -71,8 +72,7 @@ static func pick_fish_row(spot: Dictionary, bait: String = "") -> Dictionary:
 		if not row is Dictionary:
 			continue
 		var species := str(row.get("species", ""))
-		var w := FishingRods.adjusted_rate(maxf(0.0, float(row.get("percent", 0))),
-				OverworldPokemonData.species_big_fish(species))
+		var w := FishingRods.adjusted_rate(maxf(0.0, float(row.get("percent", 0))), row_is_big(row))
 		if w <= 0.0:
 			continue
 		if bait != "" and PokemonPrefs.bait_of(species).to_lower() == bait.to_lower():
@@ -88,6 +88,18 @@ static func pick_fish_row(spot: Dictionary, bait: String = "") -> Dictionary:
 		if r <= 0.0:
 			return rows[i]
 	return rows[rows.size() - 1]
+
+
+## The six fight numbers and the size a row's fish has.
+static func row_stats(row: Dictionary) -> Dictionary:
+	var stats := OverworldPokemonData.fish_stats(str(row.get("species", "")))
+	stats["fish_size"] = float(row.get("fish_size", stats["fish_size"]))
+	return stats
+
+
+## Hooked as one of the BIG silhouettes.
+static func row_is_big(row: Dictionary) -> bool:
+	return bool(row.get("big", OverworldPokemonData.species_big_fish(str(row.get("species", "")))))
 
 
 static func baits_for_spot(spot: Dictionary) -> Array:
@@ -148,15 +160,8 @@ static func roll_fish_size() -> float:
 	return randf_range(FISH_SIZE_ROLL_MIN, FISH_SIZE_ROLL_MAX)
 
 
-## The un-rolled reward sum for a species caught off a row of rate `rate` -- the
-## spreadsheet's CALCULATION column.
-static func fish_coin_points(species: String, rate: float) -> float:
-	return fish_coin_points_for(OverworldPokemonData.fish_stats(species), rate,
-			OverworldPokemonData.species_big_fish(species))
-
-
-## The same sum from a stats dictionary (the fish_stats() keys) rather than the saved
-## registry -- what the FISH TABLE editor uses to price a row as it is being edited.
+## The un-rolled reward sum for a fish of these stats (the fish_stats() keys) caught off a row
+## of rate `rate` -- the spreadsheet's CALCULATION column.
 static func fish_coin_points_for(s: Dictionary, rate: float, big: bool) -> float:
 	var line := maxf(0.01, float(s["line_strength"]) / 100.0)
 	var reel := maxf(0.01, float(s["reel_step"]))
@@ -175,9 +180,9 @@ static func fish_coin_points_for(s: Dictionary, rate: float, big: bool) -> float
 
 ## What one landed fish is worth. fish_stats() clamps every stat above zero, so none of
 ## the divisions can blow up.
-static func fish_coin_reward(species: String, rate: float, size_roll: float) -> int:
-	var coins := fish_coin_points(species, rate) / FISH_COIN_DIVISOR * size_roll
-	return maxi(1, int(round(coins)))
+static func fish_coin_reward(row: Dictionary, size_roll: float) -> int:
+	var points := fish_coin_points_for(row_stats(row), float(row.get("percent", 0.0)), row_is_big(row))
+	return maxi(1, int(round(points / FISH_COIN_DIVISOR * size_roll)))
 
 
 ## The AVERAGE reward for a catch with these stats -- a size roll of 1.0, the middle of
@@ -186,10 +191,9 @@ static func average_fish_coin_reward(stats: Dictionary, rate: float, big: bool) 
 	return maxi(1, int(round(fish_coin_points_for(stats, rate, big) / FISH_COIN_DIVISOR)))
 
 
-## The sent-to-FISH bonus for this species (see FISH_SHOP_BONUS_*).
-static func fish_shop_bonus(species: String) -> int:
-	return FISH_SHOP_BONUS_BIG if OverworldPokemonData.species_big_fish(species) \
-			else FISH_SHOP_BONUS_SMALL
+## The sent-to-FISH bonus (see FISH_SHOP_BONUS_*).
+static func fish_shop_bonus(big: bool) -> int:
+	return FISH_SHOP_BONUS_BIG if big else FISH_SHOP_BONUS_SMALL
 
 
 ## Dropped after the placement tool writes, so the next cast reads the new spots.

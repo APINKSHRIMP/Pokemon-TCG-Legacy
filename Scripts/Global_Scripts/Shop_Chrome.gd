@@ -541,6 +541,32 @@ static func spread_left(width: float, cols: int, cell_w: float, gap: float) -> f
 
 
 ## The pill colour for a state (OWNED never reaches the two-pill branch).
+## "You got the ..." under a purchase reveal.
+static func style_caption(label: Label) -> void:
+	label.add_theme_font_override("font", _font())
+	label.add_theme_font_size_override("font_size", 50)
+	label.add_theme_color_override("font_color", Color.WHITE)
+
+
+## A purchase reveal's OK button, with the menu cursor on it.
+static func show_ok(ok_btn: Button) -> void:
+	ok_btn.visible = true
+	if UIKit.nav_active():
+		ok_btn.grab_focus()
+
+
+## The menu cursor once a reveal has closed: back on item number `at` of the shelf, or the first one that can still be bought.
+static func cursor_back(shelf: Control, at: int = -1) -> void:
+	await shelf.get_tree().process_frame
+	if not is_instance_valid(shelf) or not UIKit.nav_active():
+		return
+	var item: Control = shelf.get_child(at) if at >= 0 and at < shelf.get_child_count() else null
+	if item == null or item.focus_mode == Control.FOCUS_NONE:
+		item = InputDevice.first_focusable_in(shelf)
+	if item != null:
+		item.grab_focus()
+
+
 static func _state_col(state: int) -> Color:
 	match state:
 		OWNED:        return _col_owned()

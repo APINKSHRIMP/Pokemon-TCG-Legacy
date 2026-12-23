@@ -38,6 +38,10 @@ window/size/mode=4
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[gui]
+
+theme/custom_font="res://UI_Themes/Baloo2-Medium.ttf"
+
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0

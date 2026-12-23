@@ -1167,6 +1167,7 @@ func _show_purchase_display(item_name: String, kind: String, display_name: Strin
 	_in_purchase_seq = true
 	buy_btn.disabled    = true
 	cancel_btn.disabled = true
+	get_viewport().gui_release_focus()
 
 	var item_tex := _load_item_texture(item_name, kind)
 
@@ -1222,8 +1223,7 @@ func _show_purchase_display(item_name: String, kind: String, display_name: Strin
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.position             = Vector2((vp_size.x - 1600.0) / 2.0, caption_y)
 	label.size                 = Vector2(1600.0, 80.0)
-	label.add_theme_font_size_override("font_size", 50)
-	label.add_theme_color_override("font_color", Color.WHITE)
+	ShopChrome.style_caption(label)
 	label.modulate             = Color(1, 1, 1, 0)   # fades up with the item
 	overlay_layer.add_child(label)
 
@@ -1237,7 +1237,7 @@ func _show_purchase_display(item_name: String, kind: String, display_name: Strin
 	overlay_layer.add_child(ok_btn)
 
 	await _play_fadein(item_rect, label, kind)
-	ok_btn.visible = true
+	ShopChrome.show_ok(ok_btn)
 	_reveal_ok_btn = ok_btn   # _input() presses this from the keyboard
 
 	# Wait for the player to dismiss
@@ -1247,6 +1247,7 @@ func _show_purchase_display(item_name: String, kind: String, display_name: Strin
 
 	# Stamp the purchased item as owned in the grid
 	var purchased_cell := selected_cell
+	var bought_at := purchased_cell.get_index() if is_instance_valid(purchased_cell) else -1
 	if purchased_cell != null and is_instance_valid(purchased_cell):
 		if _active_tween:
 			_active_tween.kill()
@@ -1268,6 +1269,7 @@ func _show_purchase_display(item_name: String, kind: String, display_name: Strin
 	cancel_btn.disabled    = false
 	_in_purchase_seq       = false
 	_update_buy_button()
+	ShopChrome.cursor_back(grid, bought_at)
 
 
 ## Costume-style reveal, from MapManager._play_costume_fadein: black up to full colour over

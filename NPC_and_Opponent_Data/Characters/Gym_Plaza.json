@@ -166,7 +166,7 @@
       ]
     },
     "Car Enthusiast Barry": {
-      "at": [1050, 1300],
+      "at": [1204, 1300],
       "move": "idle_left_random",
       "says": {
         "meet": "I don't play the cards. I just come for the car park. There's a smashing selection in today.",
@@ -184,7 +184,7 @@
       ]
     },
     "Taxi Driver Mo": {
-      "at": [2455, 1640],
+      "at": [2270, 1600],
       "move": {
         "pattern": "random_wander",
         "radius": 20,

@@ -1,44 +1,48 @@
 {
 	"_comment": "Flavour text for plain interactable signs. Keyed by scene name, then by the CollisionShape2D node name under that scene's 'Interactables' node. Special shapes ('Bed', 'TV') are handled in code and need no entry here.",
 	"Celeste_Harbour": {
-		"Sign_Forest": "Verdant Forest — nature trails and the Event Hall this way.",
-		"Sign_Shop": "Celeste Harbour Card Mart — packs, singles and supplies.",
-		"Sign_Beach_Left_Big": "Beach access. Mind the tide times!",
-		"Sign_Beach_Right_Big": "‹ Magikarp Pond  |  Pikachu Pond ›",
-		"Sign_Beach_Right_Small": "Please keep the beach clean. Bins provided.",
-		"Sign_Left_Dock_Left": "West Dock — fishing boats only beyond this point.",
-		"Sign_JuiceBar": "Fresh hot berry juice served here — try your luck for a coin!",
-		"Sign_Left_Dock_Right": "Harbour Dock — watch your step near the water.",
-		"Sign_Right_Dock_Left": "East Dock — the SS Anne berths here on its annual visit.",
-		"Sign_Right_Dock_Right": "Cargo loading area — authorised personnel only.",
-		"Sign_Shop_Holo": "Holo Mart — rare holographic cards bought and sold.",
-		"Sign_Shop_Coin": "Coin Mart — collectible coins for every trainer.",
-		"Sign_Shop_Costume": "Poke Lovers Costume shop for all your poke costume needs",
-		"Sign_Shop_Sleeve": "Protect your beloved pokemon cards with a perfect fit sleeve",
-		"Sign_Shop_Lighthouse": "Celeste Lighthouse — guiding ships safely home.",
-		"Sign_Celestite": "CELESTITE LEGEND: This is the carved remains of the meteorite that fell here tens of thousands of years ago. This Meteorite contained a new metal never before seen on earth and was named Celestite for it's beautiful hue. Since falling it is said to have brought everlasting pleasant winds to the coast and has made Celeste Harbour (named so for this very meteorite) a forever temperate but warm climate."
+		"Sign_Forest": "↑ Verdant Forest and Gym Plaza\nIt's a long walk, so go before you leave.",
+		"Sign_Shop": "Celeste Harbour Card Mart\nPacks, singles and supplies. Please don't bend anything.",
+		"Sign_Beach_Left_Big": "Celeste Beach\nMind the tide times!",
+		"Sign_Beach_Right_Big": "← Lighthouse  |  Juice Bar →\n↓ Harbour Docks",
+		"Sign_Beach_Right_Small": "Please keep the beach clean.\nThe bin is right there.",
+		"Sign_Left_Dock_Left": "West Dock\nFishing boats only. If it isn't a boat, you can't park it here.",
+		"Sign_JuiceBar": "Fresh berry juice!\nEvery cup is a chance to win a coin!",
+		"Sign_Left_Dock_Right": "Harbour Dock\nMind your step. The water is wetter than it looks.",
+		"Sign_Right_Dock_Left": "East Dock\nThe SS Anne stops here once a year. Please don't scratch it.",
+		"Sign_Right_Dock_Right": "Cargo loading area\nStaff only. It's just boxes anyway.",
+		"Sign_Bakushin_Dock": "Bakushin Sea Gallop\nThe fastest boat to Southern Island. No sailings after 8pm.",
+		"Sign_Stall_Geologist": "Rocks and Stones\nAll dug up by hand. Please don't lick the display.",
+		"Sign_Stall_Baker": "Bread, croissants, donuts and cookies\nFollow your nose!",
+		"Sign_Stall_Butcher": "Fresh Meat and Fish\nCut this morning. Also swimming this morning.",
+		"Sign_Stall_Greengrocer": "Fruit, Veg and Seeds\nThe jam is homemade. The seeds are for the birds.",
+		"Sign_Stall_Garden": "Garden Furniture\nLogs, rocks and stumps. Yes, people really pay for them.",
+		"Sign_Stall_Beds": "Pokémon Beds\nAll built by hand. No sleeping on the display models.",
+		"Sign_Shop_Lighthouse": "Celeste Lighthouse\nGuiding ships safely home.",
+		"Sign_Celestite": "CELESTITE LEGEND: This is the carved remains of the meteorite that fell here tens of thousands of years ago. This meteorite contained a new metal never before seen on earth and was named Celestite for its beautiful hue. Since falling it is said to have brought everlasting pleasant winds to the coast and has made Celeste Harbour (named so for this very meteorite) a forever temperate but warm climate."
 	},
 	"Verdant_Forest": {
-		"Sign_Entrance": "Verdant Forest National Park\nPlease stick to walking routes to avoid potentailly dangerous Pokemon and place all litter into the bins provided",
-		"Sign_GoldPlaza": "\nAurelius Plaza",
-		"Sign_Windmill": "Verdant Windmill\nHistoric building over 500 years old. Please do not touch.",
-		"Sign_Pokeball": "\nPokeball Plaza",
-		"Sign_Fishpond": "Fishing Pond\nFishing Permit Required. No angling permitted without license.",
-		"Sign_Johto": "\nMemory of the Johto Guardians",
-		"Sign_RoadsignC": "^     \n< Magikarp Pond | Aurelius Plaza | Wishing Well >",
-		"Sign_RoadsignCW": "^   \n< Magikarp Pond | Plazas | Pikachu Pond >\nV Forest Market",
-		"Sign_RoadsignCE": "^     \n< Pikachu Pond | Aurelius Bridge | Wishing Well >",
-		"Sign_RoadsignE": "< Aurelius Bridge | Wishing Well | Verdant Windmill >\nV  ",
-		"Sign_RoadsignNE": "< Aurelius Plaza | Aurelius Bridge | Verdant Windmill >\nV  ",
-		"Sign_RoadsignNW": "< Pokeball Plaza | Magikarp Pond | Aurelius Plaza >   \nV  ",
-		"Sign_RoadsignW": "^ Pokeball Plaza | Fishing Pond | Magikarp Pond >\nV Forest Market",
-		"Sign_RoadsignSW": "^ Forest Market\n< Fishing Pond | Forest Entrance >"
+		"Sign_Entrance": "Verdant Forest National Park\nPlease stick to the paths to avoid dangerous Pokémon, and put all your litter in the bins provided.",
+		"Sign_GoldPlaza": "Aurelius Plaza\nIt isn't real gold. Please stop checking.",
+		"Sign_Windmill": "Verdant Windmill\nOver 500 years old. Please do not touch.",
+		"Sign_Pokeball": "Poké Ball Plaza\nPlease don't throw coins in the fountain. The Magikarp eat them.",
+		"Sign_Fishpond": "Fishing Pond\nPermits required. The Fish Shop in Celeste Harbour sells them.",
+		"Sign_Johto": "The Johto Guardians\nRaikou, Suicune and Entei",
+		"Sign_RoadsignC": "↑ Aurelius Plaza\n← Magikarp Pond  |  Wishing Well →",
+		"Sign_RoadsignCW": "↑ Plazas\n← Magikarp Pond  |  Pikachu Pond →\n↓ Forest Market",
+		"Sign_RoadsignCE": "↑ Aurelius Bridge\n← Pikachu Pond  |  Wishing Well →",
+		"Sign_RoadsignE": "← Aurelius Bridge  |  Verdant Windmill →\n↓ Wishing Well",
+		"Sign_RoadsignNE": "← Aurelius Plaza  |  Verdant Windmill →\n↓ Aurelius Bridge",
+		"Sign_RoadsignNW": "← Poké Ball Plaza  |  Aurelius Plaza →\n↓ Magikarp Pond",
+		"Sign_RoadsignW": "↑ Poké Ball Plaza\n← Fishing Pond  |  Magikarp Pond →\n↓ Forest Market",
+		"Sign_RoadsignSW": "↑ Forest Market\n← Fishing Pond  |  Forest Entrance →"
+	},
+	"Gym_Plaza": {
+		"Sign_Entrance": "Gym Plaza\n↑ Gym Challenge Hall\nBikes in the bike racks, please."
 	},
 	"Port_Silver_Hotel": {
 		"Guest_Book": "The guest book. The last few names say:\n\"Mr G. Giovanni, business.\"\n\"Bill, visiting a friend. And maybe his friend.\"\n\"Mr Smiht, tooris.\""
 	},
-	"Player_House_Upstairs": {},
-	"Player_House_Downstairs": {},
 	"Ellie_House_Upstairs": {
 		"Bed": "Better not, this isn't my bed."
 	},
@@ -54,7 +58,5 @@
 		"Servers": "It's very warm back here. There's a jumper drying on it.",
 		"Jukebox": "Every single song on it is the same song.",
 		"Card_Boxes": "Boxes and boxes of opened packs. The commons are sorted by how much he dislikes them."
-	},
-	"TownHall_Upstairs": {},
-	"Hotel": {}
+	}
 }

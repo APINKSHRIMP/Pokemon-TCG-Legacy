@@ -250,12 +250,14 @@ func _on_buy_pressed() -> void:
 	# _build_display() re-rolls the row and rebuilds the pills with it, so a purchase that
 	# drops the balance below CARD_COST turns the whole row red on its own.
 	await _build_display()
+	ShopChrome.cursor_back(card_hbox)
 
 
 func _show_card_reveal(card: Dictionary) -> void:
 	_in_purchase_seq    = true
 	buy_btn.disabled    = true
 	cancel_btn.disabled = true
+	get_viewport().gui_release_focus()
 
 	var overlay_layer := CanvasLayer.new()
 	overlay_layer.layer = 10
@@ -302,8 +304,7 @@ func _show_card_reveal(card: Dictionary) -> void:
 	got_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	got_label.position             = Vector2((vp_size.x - 1600.0) / 2.0, reveal_rect.position.y + REVEAL_SIZE.y + 20.0)
 	got_label.size                 = Vector2(1600.0, 80.0)
-	got_label.add_theme_font_size_override("font_size", 50)
-	got_label.add_theme_color_override("font_color", Color.WHITE)
+	ShopChrome.style_caption(got_label)
 	got_label.mouse_filter         = Control.MOUSE_FILTER_IGNORE
 	overlay_layer.add_child(got_label)
 
@@ -313,6 +314,7 @@ func _show_card_reveal(card: Dictionary) -> void:
 	ok_btn.position = Vector2(vp_size.x / 2.0 - 200.0, got_label.position.y + 90.0)
 	UIKit.style_button(ok_btn, "good")
 	overlay_layer.add_child(ok_btn)
+	ShopChrome.show_ok(ok_btn)
 	_reveal_ok_btn = ok_btn
 
 	await ok_btn.pressed

@@ -149,6 +149,21 @@ size = Vector2(54, 28)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_w8rq4"]
 size = Vector2(27, 29.375)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wtree"]
+size = Vector2(80, 1950)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nwtr1"]
+size = Vector2(120, 170)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_swtr1"]
+size = Vector2(80, 340)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_swtr2"]
+size = Vector2(190, 120)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_swtr3"]
+size = Vector2(60, 76)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2dtkk"]
 size = Vector2(283.5, 39.65625)
 
@@ -6780,6 +6795,26 @@ shape = SubResource("RectangleShape2D_dy23j")
 position = Vector2(-343.5, 1050)
 shape = SubResource("RectangleShape2D_dy23j")
 
+[node name="Under Trees West" type="CollisionShape2D" parent="Objects/Collisions"]
+position = Vector2(-856, 725)
+shape = SubResource("RectangleShape2D_wtree")
+
+[node name="Under Trees NW" type="CollisionShape2D" parent="Objects/Collisions"]
+position = Vector2(-838, -203)
+shape = SubResource("RectangleShape2D_nwtr1")
+
+[node name="Under Trees SW 1" type="CollisionShape2D" parent="Objects/Collisions"]
+position = Vector2(-808, 1800)
+shape = SubResource("RectangleShape2D_swtr1")
+
+[node name="Under Trees SW 2" type="CollisionShape2D" parent="Objects/Collisions"]
+position = Vector2(-675, 1744)
+shape = SubResource("RectangleShape2D_swtr2")
+
+[node name="Under Trees SW 3" type="CollisionShape2D" parent="Objects/Collisions"]
+position = Vector2(-550, 1766)
+shape = SubResource("RectangleShape2D_swtr3")
+
 [node name="Player" parent="." unique_id=510514557 instance=ExtResource("2_06m8d")]
 position = Vector2(1771, 1050)
 
@@ -7337,7 +7372,6 @@ position = Vector2(3105, 35)
 shape = SubResource("RectangleShape2D_mu53r")
 
 [node name="Interactables" type="Area2D" parent="." unique_id=1773960785]
-position = Vector2(-397, 990)
 script = ExtResource("int_script")
 
 [node name="Sign_Entrance" type="CollisionShape2D" parent="Interactables" unique_id=1519012387]
@@ -7353,15 +7387,15 @@ position = Vector2(3678, 40)
 shape = SubResource("RectangleShape2D_8xcuo")
 
 [node name="Windmill_Door" type="CollisionShape2D" parent="Interactables"]
-position = Vector2(3917, -1096)
+position = Vector2(3520, -106)
 shape = SubResource("RectangleShape2D_wmdoor")
 
 [node name="Sign_Pokeball" type="CollisionShape2D" parent="Interactables" unique_id=291602878]
-position = Vector2(490, -744)
+position = Vector2(93, 246)
 shape = SubResource("RectangleShape2D_8xcuo")
 
 [node name="Sign_Fishpond" type="CollisionShape2D" parent="Interactables" unique_id=500274020]
-position = Vector2(364, 696.3125)
+position = Vector2(-33, 1686.3125)
 shape = SubResource("RectangleShape2D_w8rq4")
 
 [node name="Sign_Johto" type="CollisionShape2D" parent="Interactables" unique_id=547986021]

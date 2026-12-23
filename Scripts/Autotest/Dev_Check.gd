@@ -5,7 +5,7 @@ extends Node
 ##   --map=NAME[,NAME]              loads each map and saves a picture of the whole of it (needs a window)
 ##     --day=13 --time=Afternoon    the slot to load it in
 ##     --flags=a,b                  progress flags to raise first
-##     --beaten=NAME|NAME           opponents already beaten
+##     --beaten=NAME|NAME           opponents already beaten;  --met=NAME|NAME  people already met
 ##     --from=MAP                   walked in from that map (a door)
 ##     --sprite=NAME                the player's sprite
 ##     --set=key:value,key:value    whole-number progress values
@@ -122,6 +122,8 @@ func _shoot(map_name: String) -> void:
 		GameState.progress[flag] = true
 	for who in String(_args.get("beaten", "")).split("|", false):
 		GameState.mark_opponent_beaten(who)
+	for who in String(_args.get("met", "")).split("|", false):
+		GameState.mark_npc_met(who)
 	for item in String(_args.get("items", "")).split(",", false):
 		GameState.add_item_to_collection(item)
 	if _args.has("unlock"):

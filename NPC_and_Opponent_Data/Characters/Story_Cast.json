@@ -880,7 +880,7 @@
         "at": "Gift_Seller",
         "move": "idle_down",
         "says": {
-          "meet": "Hiya! Sleeves, coins, clothes, all sorts! If it's got a Pokémon on it, I've probably put a price on it.",
+          "meet": "Hiya! Sleeves, coins, clothes, all sorts! If it's got a Pokémon on it, I've probably put a price on it. Evolution stones are at the back. If your Pokémon touches one and turns into something else, you've bought it.",
           "repeat": "Have another rummage! I move things round when I'm bored, so you never know."
         },
         "loop": false

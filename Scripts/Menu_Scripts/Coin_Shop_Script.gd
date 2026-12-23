@@ -290,6 +290,7 @@ func _show_purchase_display(coin_filename: String) -> void:
 	_in_purchase_seq = true
 	buy_btn.disabled  = true
 	cancel_btn.disabled = true
+	get_viewport().gui_release_focus()
 
 	var coin_tex  : Texture2D = load(COIN_FOLDER + "/" + coin_filename) as Texture2D
 	var back_tex  : Texture2D = preload(COINBACK_PATH) as Texture2D
@@ -331,8 +332,7 @@ func _show_purchase_display(coin_filename: String) -> void:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.position            = Vector2((vp_size.x - 1600.0) / 2.0, coin_pos.y + GIFT_COIN_SIZE.y + 20.0)
 	label.size                = Vector2(1600.0, 80.0)
-	label.add_theme_font_size_override("font_size", 50)
-	label.add_theme_color_override("font_color", Color.WHITE)
+	ShopChrome.style_caption(label)
 	overlay_layer.add_child(label)
 
 	# OK button — hidden until animation finishes
@@ -346,7 +346,7 @@ func _show_purchase_display(coin_filename: String) -> void:
 
 	# Play flip animation, then reveal OK
 	await Spin3D.flip_reveal(coin_rect, back_tex, coin_tex)
-	ok_btn.visible = true
+	ShopChrome.show_ok(ok_btn)
 	_reveal_ok_btn = ok_btn
 
 	# Wait for player to dismiss
@@ -376,6 +376,7 @@ func _show_purchase_display(coin_filename: String) -> void:
 	cancel_btn.disabled = false
 	_in_purchase_seq = false
 	_update_buy_button()
+	ShopChrome.cursor_back(grid)
 
 
 # ─── Cancel / Escape ─────────────────────────────────────────────────────────

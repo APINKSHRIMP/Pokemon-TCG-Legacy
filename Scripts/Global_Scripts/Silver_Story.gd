@@ -85,12 +85,12 @@ static func ready_to_leave() -> bool:
 			and _anybody_to_play()
 
 
-## The starter decks are in, and so is somebody to play besides the bikers.
+## The starter decks are in, and so is somebody to play besides the bikers (the story's own people stand at a named marker).
 static func _anybody_to_play() -> bool:
 	if not SilverMorningCutscene.DECKS.keys().all(func(deck: String) -> bool: return FileAccess.file_exists(STARTER_DECK % deck)):
 		return false
-	var doc := CharacterSchedule.load_map(CITY)
-	return doc.get("opponents", {}).keys().any(func(who: String) -> bool: return not doc["opponents"][who].has("at"))
+	var opponents: Dictionary = CharacterSchedule.load_map(CITY).get("opponents", {})
+	return opponents.values().any(func(who: Dictionary) -> bool: return who.get("at") is Array and not who["at"][0] is String)
 
 
 ## Nobody battles until the player has a deck, nor on day 5 until the burglar is found.

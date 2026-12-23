@@ -2532,7 +2532,7 @@ metadata/_edit_use_anchors_ = true
 script = ExtResource("17_2oycc")
 
 [node name="Sign_Entrance" type="CollisionShape2D" parent="Interactables" unique_id=1519012387]
-position = Vector2(1878.5, 1710)
+position = Vector2(1878.5, 1726)
 shape = SubResource("RectangleShape2D_8xcuo")
 
 [node name="Collision" type="Control" parent="." unique_id=1375372029]

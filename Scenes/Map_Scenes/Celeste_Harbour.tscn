@@ -68,6 +68,9 @@ size = Vector2(341, 5.5)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_e3a3c"]
 size = Vector2(4495.5, 339.5)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wallr"]
+size = Vector2(3312, 339.5)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5gpvx"]
 size = Vector2(584, 13.5)
 
@@ -1116,6 +1119,10 @@ z_index = 50
 [node name="long wall" type="CollisionShape2D" parent="TILE_MAPS/TRAIN TRACKS/Collision" unique_id=1760391361]
 position = Vector2(-1386.75, -855.75)
 shape = SubResource("RectangleShape2D_e3a3c")
+
+[node name="long wall east" type="CollisionShape2D" parent="TILE_MAPS/TRAIN TRACKS/Collision"]
+position = Vector2(2646, -855.75)
+shape = SubResource("RectangleShape2D_wallr")
 
 [node name="WINDYHILL" type="TileMap" parent="TILE_MAPS" unique_id=722396172]
 position = Vector2(48, 0)
@@ -5150,20 +5157,28 @@ shape = SubResource("RectangleShape2D_d4ef1")
 position = Vector2(2719, 3073)
 shape = SubResource("RectangleShape2D_d4ef1")
 
-[node name="Sign_Shop_Holo" type="CollisionShape2D" parent="Interactables" unique_id=1113862036]
+[node name="Sign_Stall_Geologist" type="CollisionShape2D" parent="Interactables" unique_id=1113862036]
 position = Vector2(2022, 1495)
 shape = SubResource("RectangleShape2D_r50et")
 
-[node name="Sign_Shop_Coin" type="CollisionShape2D" parent="Interactables" unique_id=1279739434]
+[node name="Sign_Stall_Baker" type="CollisionShape2D" parent="Interactables" unique_id=1279739434]
 position = Vector2(2135, 1397)
 shape = SubResource("RectangleShape2D_r50et")
 
-[node name="Sign_Shop_Costume" type="CollisionShape2D" parent="Interactables" unique_id=1663229621]
+[node name="Sign_Stall_Beds" type="CollisionShape2D" parent="Interactables" unique_id=1663229621]
 position = Vector2(2424, 1592)
 shape = SubResource("RectangleShape2D_r50et")
 
-[node name="Sign_Shop_Sleeve" type="CollisionShape2D" parent="Interactables" unique_id=193883232]
+[node name="Sign_Stall_Greengrocer" type="CollisionShape2D" parent="Interactables" unique_id=193883232]
 position = Vector2(2136, 1591)
+shape = SubResource("RectangleShape2D_r50et")
+
+[node name="Sign_Stall_Butcher" type="CollisionShape2D" parent="Interactables"]
+position = Vector2(2424, 1397)
+shape = SubResource("RectangleShape2D_r50et")
+
+[node name="Sign_Stall_Garden" type="CollisionShape2D" parent="Interactables"]
+position = Vector2(2535, 1495)
 shape = SubResource("RectangleShape2D_r50et")
 
 [node name="Sign_Shop_Lighthouse" type="CollisionShape2D" parent="Interactables" unique_id=656852934]

@@ -42,7 +42,7 @@
       "move": "idle_down",
       "says": {
         "meet": "Hehehe... you can feel it too, can't you? The forest is full of old magic. I love hexes, curses, all of it! I brew these potions myself, and the ectoplasm was... donated. Don't ask about the bones. Your ghostly friends will adore it all. Care to look?",
-        "repeat": "Hehehe... I knew you'd come back, I saw it in my cauldron. Care to look at my potions?"
+        "repeat": "Hehehe... I knew you'd come back, I saw it in my cauldron. I've put a few cursed things out too, but don't look the teapot in the eye. Care to browse?"
       }
     },
     "Sleeve Seller 2": {
@@ -1211,7 +1211,7 @@
       "loop": false
     },
     "Ex Gym Leader Misty": {
-      "at": [3325, 325],
+      "at": [3005, 325],
       "move": "idle_right",
       "requires": "met: Misty",
       "says": {

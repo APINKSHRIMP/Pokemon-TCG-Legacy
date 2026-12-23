@@ -100,7 +100,7 @@
       "times": "M,A",
       "requires": "flag: fish_new_staff",
       "says": {
-        "meet": "Do you need any FISH gear?"
+        "meet": "Do you need any FISH gear? There's a box of odd bits from the nets, too."
       },
       "friendly_name": "Coral",
       "interact_facing": "up",
@@ -118,7 +118,7 @@
       "times": "E,N",
       "requires": "flag: fish_new_staff",
       "says": {
-        "meet": "Do you need any FISH gear?"
+        "meet": "Do you need any FISH gear? Mind the big tooth, it came up in a net and nobody's claimed it."
       },
       "friendly_name": "Finn",
       "interact_facing": "up",

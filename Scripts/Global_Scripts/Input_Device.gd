@@ -546,7 +546,10 @@ func _search_root() -> Node:
 	return overlay
 
 
-## The top-left focusable control under `root`, on the highest layer that has one.
+## A screen's page-turning buttons.
+const PAGE_ARROWS: Array[String] = ["<", ">"]
+
+## The top-left focusable control under `root`, on the highest layer that has one. Page arrows only when there is nothing else.
 func first_focusable_in(root: Node) -> Control:
 	var buttons: Array = []
 	_collect_buttons(root, buttons)
@@ -557,16 +560,19 @@ func first_focusable_in(root: Node) -> Control:
 		top_layer = maxi(top_layer, _layer_of(b))
 	var best: Control = null
 	for b in buttons:
-		if _layer_of(b) != top_layer:
-			continue
-		if best == null:
-			best = b
-			continue
-		var p: Vector2 = (b as Control).global_position
-		var q: Vector2 = best.global_position
-		if p.y < q.y - 4.0 or (absf(p.y - q.y) <= 4.0 and p.x < q.x):
+		if _layer_of(b) == top_layer and (best == null or _comes_first(b, best)):
 			best = b
 	return best
+
+
+func _comes_first(a: Control, b: Control) -> bool:
+	var a_turns_pages: bool = a is Button and (a as Button).text in PAGE_ARROWS
+	var b_turns_pages: bool = b is Button and (b as Button).text in PAGE_ARROWS
+	if a_turns_pages != b_turns_pages:
+		return b_turns_pages
+	var p := a.global_position
+	var q := b.global_position
+	return p.y < q.y - 4.0 or (absf(p.y - q.y) <= 4.0 and p.x < q.x)
 
 
 ## Buttons and UIKit nav tiles - everything the menu cursor can land on.
