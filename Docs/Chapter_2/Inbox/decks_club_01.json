@@ -1,0 +1,309 @@
+[
+  {
+    "deck": "Down the Plug",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "no_retreat"
+      },
+      {
+        "type": "opening_hand_size",
+        "count": 9
+      }
+    ],
+    "idea": "Gust strands a costly attacker. Crystal Beam throttles attachments while Whirlpool takes away what got through.",
+    "winrate": 0.3333,
+    "wins": 4,
+    "matches": 12,
+    "decision_flags_in_matches": 1
+  },
+  {
+    "deck": "Closing Time",
+    "stars": 4,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "retreat_cost_modifier",
+        "amount": 2
+      },
+      {
+        "type": "poison_damage_multiplier",
+        "multiplier": 2
+      }
+    ],
+    "idea": "Breeder skips straight to Fragrance Trap. A poisoned visitor has a long walk back to the bench.",
+    "winrate": 0.6667,
+    "wins": 8,
+    "matches": 12,
+    "decision_flags_in_matches": 1
+  },
+  {
+    "deck": "Ring Round the Bath",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "max_hp_modifier",
+        "amount": -10
+      },
+      {
+        "type": "no_healing"
+      }
+    ],
+    "idea": "Only Water types sit on this bench. Water Ring chips everyone else and the smaller health totals turn that chip into prizes.",
+    "winrate": 0.3333,
+    "wins": 4,
+    "matches": 12
+  },
+  {
+    "deck": "Perennial",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "healing_multiplier",
+        "multiplier": 2
+      }
+    ],
+    "idea": "Every step from Blot to Healing Pollen to Mega Drain pays back twice as much. Pollen Defense makes tackling the flower hurt.",
+    "winrate": 0.4167,
+    "wins": 5,
+    "matches": 12
+  },
+  {
+    "deck": "Backdraft",
+    "stars": 4,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "extra_energy_per_turn",
+        "count": 2
+      },
+      {
+        "type": "trainer_discard_cost",
+        "count": 1
+      }
+    ],
+    "idea": "Feed two Fire to Roaring Flames in a turn. Vulpix retrieves the fuel that Bonfire or an expensive Trainer discarded.",
+    "winrate": 0.5833,
+    "wins": 7,
+    "matches": 12
+  },
+  {
+    "deck": "Royal Rumble",
+    "stars": 4,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "stage_damage_bonus",
+        "basic": 0,
+        "stage1": 10,
+        "stage2": 30
+      },
+      {
+        "type": "evolve_full_heal"
+      }
+    ],
+    "idea": "Nidoran and Nidorina take recoil then evolve it away. A boosted Mega Kick closes the game while Nidorino picks off the wounded.",
+    "winrate": 0.5833,
+    "wins": 7,
+    "matches": 12
+  },
+  {
+    "deck": "Last Man Standing",
+    "stars": 4,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "evolve_full_heal"
+      },
+      {
+        "type": "max_hp_modifier",
+        "amount": 20
+      }
+    ],
+    "idea": "Bide time behind a huge Onix. Evolving heals the punches Machop took and Last Resort can reset Machamp after Fortitude.",
+    "winrate": 0.5833,
+    "wins": 7,
+    "matches": 12
+  },
+  {
+    "deck": "A Bit Peckish",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "raw_damage_only"
+      }
+    ],
+    "idea": "Mega Peck and Horn Charge keep the printed numbers without the miss. One Double Colorless is enough for Dodrio.",
+    "winrate": 1,
+    "wins": 12,
+    "matches": 12
+  },
+  {
+    "deck": "Cut Both Ways",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "energy_attach_halve_hp"
+      },
+      {
+        "type": "no_status_effects"
+      }
+    ],
+    "idea": "Every attachment brings Rage, Rampage and Retaliate closer to lethal. Defender keeps the battered attacker upright.",
+    "winrate": 0.8333,
+    "wins": 10,
+    "matches": 12
+  },
+  {
+    "deck": "Send It Back",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "max_hp_modifier",
+        "amount": 30
+      },
+      {
+        "type": "rainbow_energy"
+      }
+    ],
+    "idea": "Snivel and the extra HP buy time to copy the opposition with Mini-Metronome, Mirror Move or Transform.",
+    "winrate": 0.4167,
+    "wins": 5,
+    "matches": 12
+  },
+  {
+    "deck": "Triple Cannon Club",
+    "stars": 2,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "type_damage_reduction",
+        "pokemon_type": "Water",
+        "amount": 10
+      },
+      {
+        "type": "no_status_effects"
+      }
+    ],
+    "idea": "Shell Armor stacks with the Water reduction. No status means Cloyster keeps its shell up while a loaded Marill waits.",
+    "winrate": 0.25,
+    "wins": 3,
+    "matches": 12
+  },
+  {
+    "deck": "Hot to Trot",
+    "stars": 4,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "free_retreat"
+      },
+      {
+        "type": "draw_count",
+        "count": 2
+      }
+    ],
+    "idea": "Hind Kick, Alert and Star Boomerang keep the line moving. Free retreats put Rapidash back in front to Stamp the bench.",
+    "winrate": 0.6667,
+    "wins": 8,
+    "matches": 12
+  },
+  {
+    "deck": "Darts League",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "bench_size_limit",
+        "size": 3
+      },
+      {
+        "type": "max_hp_modifier",
+        "amount": -10
+      }
+    ],
+    "idea": "Mud Splash marks a small bench. Pick out the softened target for Seadra’s cheap Tail Snap or gamble on Knockout Needle.",
+    "winrate": 0.5,
+    "wins": 6,
+    "matches": 12
+  },
+  {
+    "deck": "Bull in a Coin Shop",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "coin_flip_override",
+        "result": "heads"
+      },
+      {
+        "type": "double_prizes"
+      }
+    ],
+    "idea": "Full Speed Charge always lands all four flips without self-damage. Mankey can hit for 30 on the first attachment.",
+    "winrate": 0.9167,
+    "wins": 11,
+    "matches": 12
+  },
+  {
+    "deck": "Feed the Furnace",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "extra_energy_per_turn",
+        "count": 3
+      },
+      {
+        "type": "opening_hand_size",
+        "count": 10
+      }
+    ],
+    "idea": "Stoke starts the engine. Use the huge hand to refuel Firestorm in a single turn or load up a five-Energy Phoenix Flame.",
+    "winrate": 0.8333,
+    "wins": 10,
+    "matches": 12
+  },
+  {
+    "deck": "Four of a Kind",
+    "stars": 4,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "bench_size_limit",
+        "size": 3
+      },
+      {
+        "type": "type_damage_bonus",
+        "pokemon_type": "Grass",
+        "amount": 10
+      }
+    ],
+    "idea": "One Zubat can fill exactly three empty places with Group Attack. Messenger and Obscuring Gas leave those places open.",
+    "winrate": 0.6667,
+    "wins": 8,
+    "matches": 12
+  }
+]
