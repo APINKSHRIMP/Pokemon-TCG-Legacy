@@ -45,6 +45,8 @@ extends Control
 #
 # PACKS.
 #
+# A page with "set": "<set id>" stays hidden until that set's packs are unlocked.
+#
 # There is deliberately NO sold-out gate. A seller's shelf is finite and never restocks,
 # so once the player owns the lot the shop simply opens with everything stamped OWNED
 # rather than being replaced by a "come back later" line that would never come true.
@@ -75,6 +77,9 @@ const KIND_BED := "bed"
 const CART_REVIEW := preload("res://Scripts/Menu_Scripts/Cart_Review.gd")
 ## A double click on Buy must not also confirm the review it opens.
 const REVIEW_GRACE_MS := 400
+## A boxed 60-card deck, named "<set id>_<Deck Name>" as its box art is (ThemeDecks). Its cards
+## are banked and the deck is saved to the player's deck list; never OWNED.
+const KIND_THEME_DECK := "theme_deck"
 ## Can be bought more than once, and drawn as spinning pixel art.
 const STACKABLE_KINDS := [KIND_EVO_ITEM, KIND_FOOD, KIND_BED]
 const BED_NAME_SUFFIX := " Pokemon Bed"
@@ -130,6 +135,8 @@ const REVEAL_COIN_BACK  := "res://Image_Assets/Coins/Back Basic.webp"
 ## grows a full-size cell by ~20px a side, still inside the 60px CELL_SEP so
 ## neighbours do not touch.
 const SELECT_PULSE     := 1.10
+const BOX_NODE         := "ThemeDeckBox"
+const BOX_VIEW         := 1.45
 
 
 # ─── State ───────────────────────────────────────────────────────────────────
@@ -344,7 +351,7 @@ func _load_inventory() -> void:
 	_pages = []
 	if block.get("pages") is Array:
 		for page in block["pages"]:
-			if page is Dictionary:
+			if page is Dictionary and (not page.has("set") or GameState.is_set_unlocked(String(page["set"]))):
 				_pages.append(page)
 	if _pages.is_empty():
 		_pages.append({"title": "", "kind": shop_kind, "columns": shop_columns,
@@ -385,6 +392,7 @@ func _default_title(kind: String) -> String:
 		KIND_EVO_ITEM: return "Evolution Items"
 		KIND_FOOD:    return "Food"
 		KIND_BED:     return "Pokemon Beds"
+		KIND_THEME_DECK: return "Theme Decks"
 	return "Sleeve Shop"
 
 
@@ -412,6 +420,7 @@ func _is_owned(item_name: String, kind: String) -> bool:
 		KIND_PACK:    return false   # consumable: always on sale
 		KIND_EVO_ITEM: return false  # consumable: always on sale
 		KIND_FOOD:    return false   # consumable: always on sale
+		KIND_THEME_DECK: return false
 		KIND_BED:     return PokemonHome.owned_beds(item_name) >= PokemonHome.MAX_PER_BED
 	return _owned_items.has(item_name)
 
@@ -449,6 +458,9 @@ func _load_flat_texture(item_name: String, kind: String) -> Texture2D:
 		KIND_ITEM: folder = ITEM_FOLDER
 		KIND_PACK: folder = PACK_FOLDER
 		KIND_EVO_ITEM: folder = EVO_ITEM_FOLDER
+		KIND_THEME_DECK:
+			var box_path := ThemeDeckBox3D.art_path(ThemeDecks.set_of(item_name), ThemeDecks.deck_of(item_name))
+			return load(box_path) as Texture2D if box_path != "" else null
 		KIND_FOOD:
 			var food_path := FollowingPokemon.food_art_path(item_name)
 			return load(food_path) as Texture2D if food_path != "" else null
@@ -490,8 +502,9 @@ func _build_item_grid() -> void:
 
 	# One cell shape for the whole shelf, from the BLOCK's kind: a mixed shop is square and
 	# each row's art is aspect-fitted inside it.
-	var aspect   : float = SLEEVE_ASPECT if shop_kind == KIND_SLEEVE else COSTUME_ASPECT
-	var max_cell : float = SLEEVE_MAX_CELL if shop_kind == KIND_SLEEVE else COSTUME_MAX_CELL
+	var portrait : bool = shop_kind in [KIND_SLEEVE, KIND_THEME_DECK]
+	var aspect   : float = SLEEVE_ASPECT if portrait else COSTUME_ASPECT
+	var max_cell : float = SLEEVE_MAX_CELL if portrait else COSTUME_MAX_CELL
 
 	var area_size := _grid_area_size()
 	# Width: the whole screen, CELL_SEP at least between items and at each edge -- the row
@@ -523,6 +536,8 @@ func _build_item_grid() -> void:
 		var label     : String = String(entry.get("label", _format_item_name(item_name)))
 		if kind == KIND_EVO_ITEM and not entry.has("label"):
 			label = EvoItems.label(item_name)
+		if kind == KIND_THEME_DECK:
+			label = ThemeDecks.deck_of(item_name)
 		if item_name == "":
 			continue
 
@@ -776,9 +791,37 @@ func _deselect_item(cell: Control) -> void:
 	if is_instance_valid(cell) and not cell.get_meta("is_owned", false):
 		var art := _art_rect(cell)
 		if art != null:
+			_clear_box(art)
 			art.self_modulate = UNSELECTED_DIM
 		cell.scale        = Vector2(1.0, 1.0)
 		cell.pivot_offset = cell.size / 2.0
+
+
+## The deck's box, turning, in place of its flat front.
+func _show_box(art: TextureRect, item_name: String) -> void:
+	var box := ThemeDeckBox3D.new()
+	box.name = BOX_NODE
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# The box is drawn smaller than its view so the turning corners stay inside it.
+	box.size = art.size.y * Vector2.ONE * BOX_VIEW
+	box.position = (art.size - box.size) / 2.0
+	art.add_child(box)
+	_set_flat_shadow(art, false)
+	art.self_modulate = Color(1, 1, 1, 0)
+	box.show_deck(ThemeDecks.set_of(item_name), ThemeDecks.deck_of(item_name))
+
+
+func _clear_box(art: TextureRect) -> void:
+	var box := art.get_node_or_null(NodePath(BOX_NODE)) if art != null else null
+	if box != null:
+		box.free()
+		_set_flat_shadow(art, true)
+
+
+func _set_flat_shadow(art: TextureRect, on: bool) -> void:
+	var shadow := art.get_node_or_null("drop_shadow") as Control
+	if shadow != null:
+		shadow.visible = on
 
 
 func _apply_selected_animation(cell: Control) -> void:
@@ -791,6 +834,9 @@ func _apply_selected_animation(cell: Control) -> void:
 	art.self_modulate = Color.WHITE
 	# The glow pulses on the overlay (the art's self_modulate is what hides its flat drawing).
 	var kind := String(cell.get_meta("item_kind", shop_kind))
+	if kind == KIND_THEME_DECK:
+		_show_box(art, String(cell.get_meta("item_name", "")))
+		return
 	if (kind == KIND_COIN or kind == KIND_COSTUME or kind in STACKABLE_KINDS) and art.texture != null:
 		var spin := Spin3D.overlay_on(art, art.texture,
 				load(REVEAL_COIN_BACK) as Texture2D if kind == KIND_COIN else null,
@@ -826,8 +872,12 @@ func _zoom_info(tile: Control) -> Dictionary:
 	match kind:
 		KIND_FOOD: text = FollowingPokemon.food_description(item_name)
 		KIND_BED:  text = PokemonHome.bed_description(item_name)
+		KIND_THEME_DECK: text = ThemeDecks.contents_text(item_name)
 	if text == "":
 		return {}
+	if kind == KIND_THEME_DECK:
+		return {"texture": _load_item_texture(item_name, kind), "max": Vector2.ONE * INFO_ART_MAX,
+				"title": String(tile.get_meta("item_label", item_name)), "text": text}
 	return {"texture": _load_item_texture(item_name, kind), "max": Vector2.ONE * INFO_ART_MAX,
 			"filter": CanvasItem.TEXTURE_FILTER_NEAREST,
 			"title": String(tile.get_meta("item_label", item_name)), "text": text}
@@ -1068,6 +1118,7 @@ func _on_buy_pressed() -> void:
 		KIND_EVO_ITEM: GameState.add_evo_item(item_name)
 		KIND_FOOD:    GameState.add_food(item_name, 1)
 		KIND_BED:     PokemonHome.add_bed(item_name)
+		KIND_THEME_DECK: ThemeDecks.grant(item_name)
 		KIND_ITEM:
 			if bool(selected_cell.get_meta("is_rod", false)):
 				FishingRods.grant(item_name)   # and every worse rod with it
@@ -1150,6 +1201,7 @@ func _show_purchase_display(item_name: String, kind: String, display_name: Strin
 	item_rect.size                = disp_size
 	item_rect.position            = item_pos
 	item_rect.pivot_offset        = disp_size / 2.0
+	item_rect.set_meta("item_name", item_name)
 	item_rect.mouse_filter        = Control.MOUSE_FILTER_IGNORE
 	if kind in STACKABLE_KINDS:
 		item_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -1226,6 +1278,8 @@ func _play_fadein(rect: TextureRect, label: Label, kind: String = "") -> void:
 		await Spin3D.flip_reveal(rect, load(REVEAL_COIN_BACK) as Texture2D, rect.texture, "average",
 				GameState.item_time(1.48))
 		return
+	if kind == KIND_THEME_DECK:
+		_show_box(rect, rect.get_meta("item_name", ""))
 	if (kind == KIND_COSTUME or kind in STACKABLE_KINDS) and rect.texture != null:
 		Spin3D.overlay_on(rect, rect.texture, null, "darken").spin_speed = REVEAL_SPIN_SPEED
 	rect.modulate  = Color(0, 0, 0, 1)   # fully black, opaque
@@ -1247,6 +1301,7 @@ func _purchase_caption(label: String, kind: String) -> String:
 		KIND_EVO_ITEM: return "You got " + EvoItems.phrase(label)
 		KIND_FOOD:    return "You got 1 " + label
 		KIND_BED:     return "You got the " + label
+		KIND_THEME_DECK: return "You got the %s theme deck! It's in your deck list." % label
 	return "You got the " + _format_item_name(label) + " Sleeve"
 
 

@@ -1568,6 +1568,27 @@
       "sprite": "1Alexander",
       "message_colour": "yellow",
       "friendly_name": "Alexander"
+    },
+    "Card Mart Theme Deck Seller": {
+      "sprite": "StaffMember",
+      "message_colour": "aqua",
+      "friendly_name": "Theme Deck Seller",
+      "npc_type": "theme_deck_seller",
+      "shop_id": "card_mart_theme_decks"
+    },
+    "Rocket Theme Deck Seller": {
+      "sprite": "TeamRocket_M3",
+      "message_colour": "black",
+      "friendly_name": "Rocket Deck Seller",
+      "npc_type": "theme_deck_seller",
+      "shop_id": "rocket_theme_decks"
+    },
+    "Gym Theme Deck Seller": {
+      "sprite": "OfficeWorker_F2",
+      "message_colour": "dark_red",
+      "friendly_name": "Gym Deck Seller",
+      "npc_type": "theme_deck_seller",
+      "shop_id": "gym_theme_decks"
     }
   },
   "opponents": {

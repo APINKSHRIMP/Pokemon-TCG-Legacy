@@ -18,7 +18,8 @@ extends CharacterBody2D
 # ============================================================
 
 ## npc_types that open the cosmetic shop screen with their shop_id's stock.
-const SHELF_SELLER_TYPES := ["sleeve_seller", "costume_seller", "food_seller", "bed_seller"]
+const SHELF_SELLER_TYPES := ["sleeve_seller", "costume_seller", "food_seller", "bed_seller",
+	"theme_deck_seller"]
 
 var sprite: String = ""
 

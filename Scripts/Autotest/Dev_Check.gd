@@ -10,11 +10,11 @@ extends Node
 ##     --sprite=NAME                the player's sprite
 ##     --set=key:value,key:value    whole-number progress values
 ##     --advance                    presses Confirm all through --wait, and prints whether the player is free after it
-##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds
+##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds (hold:shift alone never lets go), tp:x:y moves the player
 ##     --print=a,b                  progress values to print at the end
 ##     --wait=SECONDS               time before the picture (a cutscene playing)
 ##     --items=a,b                  key items owned
-##     --keys=...                   key names, hold:KEY:SECONDS, click:x:y, tp:x:y (moves the player), waitN, shot
+##     --unlock=base2,base3         sets whose packs are on sale;  --cash=N  extra money
 ##     --at=x,y --zoom=2            a close-up around a point instead of the whole map
 ##   --cutscene=ID[,ID]              launches debug-menu cutscenes (DebugCutscenes ids) one after another
 ##     --film=SECONDS [--every=2]   saves one sheet of small pictures, one every so often (with --advance, Confirm all through)
@@ -113,6 +113,10 @@ func _shoot(map_name: String) -> void:
 		GameState.mark_opponent_beaten(who)
 	for item in String(_args.get("items", "")).split(",", false):
 		GameState.add_item_to_collection(item)
+	if _args.has("unlock"):
+		GameState.progress["packs_unlocked"] = Array(String(_args["unlock"]).split(",", false))
+	if _args.has("cash"):
+		GameState.add_cash(int(_args["cash"]))
 	for pair in String(_args.get("set", "")).split(",", false):
 		GameState.progress[pair.get_slice(":", 0)] = int(pair.get_slice(":", 1))
 	GameState.entering_from = String(_args.get("from", ""))
@@ -181,13 +185,13 @@ func _press_keys(steps: PackedStringArray) -> void:
 			continue
 		if step.begins_with("hold:"):
 			var key := OS.find_keycode_from_string(step.get_slice(":", 1))
-			for down in [true, false]:
+			for down in ([true, false] if step.get_slice_count(":") > 2 else [true]):
 				var hold := InputEventKey.new()
 				hold.keycode = key
 				hold.physical_keycode = key
 				hold.pressed = down
 				Input.parse_input_event(hold)
-				if down:
+				if down and step.get_slice_count(":") > 2:
 					await get_tree().create_timer(float(step.get_slice(":", 2))).timeout
 			continue
 		for down in [true, false]:

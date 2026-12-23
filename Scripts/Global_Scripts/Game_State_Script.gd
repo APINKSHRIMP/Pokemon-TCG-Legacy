@@ -1679,17 +1679,22 @@ func story_deck(opponent_name: String, deck: String) -> String:
 ## The deck's cards as a give_cards() string, basic Energy left out: no owned-cards
 ## file tracks basic Energy (it is unlimited, from the deck builder's energy section).
 func starter_deck_card_csv(deck_name: String) -> String:
-	var deck = JSON.parse_string(FileAccess.get_file_as_string(STARTER_DECKS_FOLDER + deck_name + ".json"))
+	return _deck_file_csv(STARTER_DECKS_FOLDER + deck_name + ".json")
+
+
+func is_basic_energy_id(card_id: String) -> bool:
+	return ENERGY_STYLES.values().any(func(ids: Array) -> bool: return card_id in ids)
+
+
+func _deck_file_csv(path: String) -> String:
+	var deck = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not deck is Array:
-		push_error("GameState: no starter deck " + deck_name)
+		push_error("GameState: no deck " + path)
 		return ""
-	var basic_energy: Array = []
-	for ids in ENERGY_STYLES.values():
-		basic_energy.append_array(ids)
 	var ids: PackedStringArray = []
 	for entry in deck:
 		var id := String(entry.get("id", ""))
-		if id == "" or id in basic_energy:
+		if id == "" or is_basic_energy_id(id):
 			continue
 		for i in int(entry.get("count", 0)):
 			ids.append(id)
@@ -1698,19 +1703,25 @@ func starter_deck_card_csv(deck_name: String) -> String:
 
 ## Gives the deck's cards, saves the deck into this slot and makes it the active one.
 func grant_starter_deck(deck_name: String) -> void:
-	var csv := starter_deck_card_csv(deck_name)
+	if grant_deck_file(STARTER_DECKS_FOLDER + deck_name + ".json", deck_name):
+		update_current_data({"deck": deck_name})
+
+
+## Gives the cards of the deck file at `path` and saves it into this slot as `deck_name`,
+## unless the player already has a deck of that name.
+func grant_deck_file(path: String, deck_name: String) -> bool:
+	var csv := _deck_file_csv(path)
 	if csv == "":
-		return
+		return false
 	give_cards(csv)
-
 	DirAccess.make_dir_recursive_absolute(PLAYER_DECKS_FOLDER)
-	var text := FileAccess.get_file_as_string(STARTER_DECKS_FOLDER + deck_name + ".json")
-	var out := FileAccess.open(PLAYER_DECKS_FOLDER + deck_name + ".json", FileAccess.WRITE)
-	if out != null:
-		out.store_string(text)
-		out.close()
-
-	update_current_data({"deck": deck_name})
+	var target := PLAYER_DECKS_FOLDER + deck_name + ".json"
+	if not FileAccess.file_exists(target):
+		var out := FileAccess.open(target, FileAccess.WRITE)
+		if out != null:
+			out.store_string(FileAccess.get_file_as_string(path))
+			out.close()
+	return true
 
 
 # ============================================================

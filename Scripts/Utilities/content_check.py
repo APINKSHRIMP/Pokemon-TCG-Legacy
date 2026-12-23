@@ -437,7 +437,8 @@ CONDITION_TYPES = {"opponent_defeated", "opponent_not_defeated", "all_opponents_
                    "npc_met", "npc_not_met", "flag_set", "flag_not_set",
                    # IF -> THEN (Npc_Conditions.gd, 2026-12-04)
                    "medal", "wearing_costume", "following", "owns_card", "owns_costume",
-                   "owns_coin", "owns_sleeve", "league_rank", "cash", "beaten_count", "tournament_beaten"}
+                   "owns_coin", "owns_sleeve", "league_rank", "cash", "beaten_count", "tournament_beaten",
+                   "set_unlocked"}
 SELF = "@self"   # "this NPC" inside a reaction rule
 try:
     MEDAL_IDS = {m.get("id") for m in load_json(os.path.join(ROOT, "NPC_and_Opponent_Data", "Medals.json"))}

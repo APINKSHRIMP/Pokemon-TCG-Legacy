@@ -15,7 +15,7 @@
   "calendar": {},
   "npcs": {
     "Rocket_Shopkeeper": {
-      "at": [87, -27],
+      "at": [65, -27],
       "move": "idle_down",
       "says": {
         "meet": "Interested in buying some special packs?"
@@ -26,6 +26,15 @@
       "npc_type": "shop",
       "shop_id": "rocket_mart",
       "sprite": "Rocket_Shopkeeper"
+    },
+    "Rocket Theme Deck Seller": {
+      "at": [109, -27],
+      "move": "idle_down",
+      "interact_facing": "up",
+      "says": {
+        "meet": "Psst. Packs are for people with patience. I've got the whole deck, boxed up and ready to go. Don't ask where the boxes came from. You want in?",
+        "repeat": "Knew you'd be back. You want in?"
+      }
     }
   },
   "opponents": {}

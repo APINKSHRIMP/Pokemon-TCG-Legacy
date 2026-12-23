@@ -45,7 +45,7 @@ const EDITOR_TYPES := {
 ## Types evaluate_extra() owns (the rest live in MapManager._evaluate_condition).
 const EXTRA_TYPES := ["medal", "wearing_costume", "following", "owns_card", "owns_costume",
 	"owns_coin", "owns_sleeve", "league_rank", "cash", "beaten_count", "has_item",
-	"tournament_beaten"]
+	"tournament_beaten", "set_unlocked"]
 
 ## The negated spellings the older data uses, folded into {type, not: true} for the editor.
 const NEGATED_ALIASES := {
@@ -84,6 +84,8 @@ static func evaluate_extra(cond: Dictionary) -> bool:
 			return GameState.has_item(str(cond.get("target", "")))
 		"tournament_beaten":   # Gym Challenge leaders beaten so far
 			return Tournament.beaten_count("gym") >= int(cond.get("min", 1))
+		"set_unlocked":   # its packs are on sale
+			return GameState.is_set_unlocked(str(cond.get("target", "")))
 		"beaten_count":
 			return (GameState.progress.get("opponents_beaten", []) as Array).size() >= int(cond.get("min", 0))
 	return true

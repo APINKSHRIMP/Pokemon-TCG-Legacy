@@ -41,7 +41,18 @@
       "move": "idle_right",
       "days": "8-11",
       "times": "M,A,E,N,B",
-      "at": [-58, 72]
+      "at": [-58, 46]
+    },
+    "Gym Theme Deck Seller": {
+      "at": [-58, 100],
+      "move": "idle_right",
+      "interact_facing": "left",
+      "says": {
+        "meet": "The Gym Challenge left all of its decks behind, one for every Gym Leader! Their real decks were much better than these, but don't tell anyone I said that. Do you want to see them?",
+        "repeat": "Still got plenty of Gym Leader decks left! Do you want to see them?"
+      },
+      "days": "8-11",
+      "times": "M,A,E,N,B"
     }
   },
   "opponents": {

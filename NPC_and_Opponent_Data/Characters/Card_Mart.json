@@ -37,7 +37,7 @@
       "interact_facing": "up"
     },
     "Holo Rare Shopkeeper": {
-      "at": [-19, 8],
+      "at": [-16, 8],
       "days": "3-9999",
       "move": "idle_right",
       "says": {
@@ -119,6 +119,28 @@
         }
       ],
       "at": [33, 77]
+    },
+    "Card Mart Theme Deck Seller": {
+      "at": [190, 8],
+      "requires": {
+        "type": "any",
+        "conditions": [
+          {
+            "type": "set_unlocked",
+            "target": "base2"
+          },
+          {
+            "type": "set_unlocked",
+            "target": "base3"
+          }
+        ]
+      },
+      "move": "idle_left",
+      "interact_facing": "right",
+      "says": {
+        "meet": "Hiya! They've finally given me my own counter! I sell theme decks. Every box has a whole 60 card deck in it, ready to play the second you open it. Want to have a look?",
+        "repeat": "Back for another box? Want to have a look?"
+      }
     }
   },
   "opponents": {}

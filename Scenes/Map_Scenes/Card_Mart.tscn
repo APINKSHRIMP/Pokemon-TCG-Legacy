@@ -65,7 +65,7 @@ tile_set = ExtResource("2_jgrli")
 
 [node name="Furniture Bottom 2" type="TileMapLayer" parent="MART" unique_id=171845890]
 position = Vector2(10, 1)
-tile_map_data = PackedByteArray("AAASAAEAAQAtABAAAAATAAEAAQAuABAAAAATAAQAAQAqABYAABATAAcAAQAqABYAABATAAoAAQAqABYAABA=")
+tile_map_data = PackedByteArray("AAASAAEAAQAtABAAAAATAAEAAQAuABAAAAATAAoAAQAqABYAAAA=")
 tile_set = ExtResource("2_jgrli")
 
 [node name="Furniture Top" type="TileMapLayer" parent="MART" unique_id=2009846859]
@@ -77,7 +77,7 @@ tile_set = ExtResource("2_jgrli")
 [node name="Furniture Top 2" type="TileMapLayer" parent="MART" unique_id=716351416]
 z_index = 10
 position = Vector2(10, 1)
-tile_map_data = PackedByteArray("AAASAP//AQAtAA4AAAASAAAAAQAtAA8AAAATAP//AQAuAA4AAAATAAAAAQAuAA8AAAATAAIAAQAqABQAABATAAMAAQAqABUAABATAAUAAQAqABQAABATAAYAAQAqABUAABATAAgAAQAqABQAABATAAkAAQAqABUAABA=")
+tile_map_data = PackedByteArray("AAASAP//AQAtAA4AAAASAAAAAQAtAA8AAAATAP//AQAuAA4AAAATAAAAAQAuAA8AAAATAAgAAQAqABQAAAATAAkAAQAqABUAAAA=")
 tile_set = ExtResource("2_jgrli")
 
 [node name="Side Counter" type="TileMapLayer" parent="MART"]
@@ -86,6 +86,14 @@ tile_set = ExtResource("2_jgrli")
 
 [node name="Side Counter Front" type="TileMapLayer" parent="MART"]
 tile_map_data = PackedByteArray("AAAFAAUAAQArAA8AAAAGAAUAAQArAA8AAAAFAAYAAQArABAAAAAGAAYAAQArABAAAAAHAAUAAQAsAA8AAAAHAAYAAQAsABAAAAA=")
+tile_set = ExtResource("2_jgrli")
+
+[node name="Right Counter" type="TileMapLayer" parent="MART"]
+tile_map_data = PackedByteArray("AAASAAIAAQAoAA8AAAASAAMAAQAoABAAAAASAAQAAQAoABAAAAASAAUAAQAoABAAAAASAAYAAQAoABAAAAA=")
+tile_set = ExtResource("2_jgrli")
+
+[node name="Right Counter Front" type="TileMapLayer" parent="MART"]
+tile_map_data = PackedByteArray("AAASAAUAAQAqAA8AAAATAAUAAQArAA8AAAAUAAUAAQArAA8AAAASAAYAAQAqABAAAAATAAYAAQArABAAAAAUAAYAAQArABAAAAA=")
 tile_set = ExtResource("2_jgrli")
 
 [node name="Counter" type="TileMapLayer" parent="MART" unique_id=2000455421]
@@ -128,6 +136,14 @@ shape = SubResource("SideDesk")
 position = Vector2(106, 98)
 shape = SubResource("SideDeskFront")
 
+[node name="Right Desk" type="CollisionShape2D" parent="Collision"]
+position = Vector2(296, 72)
+shape = SubResource("SideDesk")
+
+[node name="Right Desk Front" type="CollisionShape2D" parent="Collision"]
+position = Vector2(310, 98)
+shape = SubResource("SideDeskFront")
+
 [node name="Wall V" type="CollisionShape2D" parent="Collision" unique_id=2075642488]
 position = Vector2(85, 80)
 shape = SubResource("RectangleShape2D_c761d")
@@ -146,14 +162,6 @@ shape = SubResource("RectangleShape2D_xfu8l")
 
 [node name="Stand3" type="CollisionShape2D" parent="Collision" unique_id=2044246749]
 position = Vector2(94, 158)
-shape = SubResource("RectangleShape2D_4btxk")
-
-[node name="Stand4" type="CollisionShape2D" parent="Collision" unique_id=1509403652]
-position = Vector2(322, 63)
-shape = SubResource("RectangleShape2D_4btxk")
-
-[node name="Stand5" type="CollisionShape2D" parent="Collision" unique_id=54243851]
-position = Vector2(322, 110.5)
 shape = SubResource("RectangleShape2D_4btxk")
 
 [node name="Stand6" type="CollisionShape2D" parent="Collision" unique_id=1494884268]

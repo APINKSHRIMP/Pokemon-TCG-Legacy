@@ -340,5 +340,94 @@
 				{"name": "Zz Mewtwo Purple 2",  "lp_cost": 500}
 			]}
 		]
-	}
+	},
+  "card_mart_theme_decks": {
+    "kind": "theme_deck",
+    "title": "Theme Decks",
+    "pages": [
+      {
+        "title": "Base",
+        "kind": "theme_deck",
+        "columns": 3,
+        "items": [
+          { "name": "base1_2-Player Starter Set", "cost": 400 },
+          { "name": "base1_Overgrowth", "cost": 400 },
+          { "name": "base1_Brushfire", "cost": 400 },
+          { "name": "base1_Zap!", "cost": 400 },
+          { "name": "base1_Blackout", "cost": 400 },
+          { "name": "base1_Lightning Bug", "cost": 400 }
+        ]
+      },
+      {
+        "title": "Jungle",
+        "set": "base2",
+        "kind": "theme_deck",
+        "columns": 3,
+        "items": [
+          { "name": "base2_Water Blast", "cost": 500 },
+          { "name": "base2_Power Reserve", "cost": 500 },
+          { "name": "base2_Grass Chopper", "cost": 500 },
+          { "name": "base2_Hot Water", "cost": 500 },
+          { "name": "base2_Psych Out", "cost": 500 },
+          { "name": "base2_2-Player CD-ROM Starter Set", "cost": 500 }
+        ]
+      },
+      {
+        "title": "Fossil",
+        "set": "base3",
+        "kind": "theme_deck",
+        "columns": 2,
+        "items": [
+          { "name": "base3_BodyGuard", "cost": 500 },
+          { "name": "base3_LockDown", "cost": 500 }
+        ]
+      }
+    ]
+  },
+  "rocket_theme_decks": {
+    "kind": "theme_deck",
+    "title": "Rocket Theme Decks",
+    "pages": [
+      {
+        "title": "Rocket",
+        "kind": "theme_deck",
+        "columns": 4,
+        "items": [
+          { "name": "base5_Trouble", "cost": 600 },
+          { "name": "base5_Devastation", "cost": 600 },
+          { "name": "base5_Turmoil", "cost": 600 },
+          { "name": "base5_Lava", "cost": 600 }
+        ]
+      }
+    ]
+  },
+  "gym_theme_decks": {
+    "kind": "theme_deck",
+    "title": "Gym Theme Decks",
+    "pages": [
+      {
+        "title": "Gym Heroes",
+        "kind": "theme_deck",
+        "columns": 5,
+        "items": [
+          { "name": "gym1_Brock", "cost": 700 },
+          { "name": "gym1_Misty", "cost": 700 },
+          { "name": "gym1_Lt. Surge", "cost": 700 },
+          { "name": "gym1_Erika", "cost": 700 },
+          { "name": "gym1_Thunderstorm", "cost": 700 }
+        ]
+      },
+      {
+        "title": "Gym Challenge",
+        "kind": "theme_deck",
+        "columns": 4,
+        "items": [
+          { "name": "gym2_Blaine", "cost": 700 },
+          { "name": "gym2_Koga", "cost": 700 },
+          { "name": "gym2_Sabrina", "cost": 700 },
+          { "name": "gym2_Giovanni", "cost": 700 }
+        ]
+      }
+    ]
+  }
 }
