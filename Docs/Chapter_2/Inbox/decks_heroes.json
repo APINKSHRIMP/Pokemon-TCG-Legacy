@@ -1,0 +1,94 @@
+[
+  {
+    "deck": "Mind the Fault",
+    "stars": 5,
+    "for": "Gym Hero Brock",
+    "prizes": 6,
+    "match_effects": [],
+    "idea": "Brock’s Diglett shakes the whole bench for an early 40. Brock patches the team up together so Mankey still hits at full strength.",
+    "winrate": 0.8333,
+    "wins": 20,
+    "matches": 24,
+    "decision_flags_in_matches": 1
+  },
+  {
+    "deck": "Dragon Rage",
+    "stars": 5,
+    "for": "Gym Hero Misty",
+    "prizes": 6,
+    "match_effects": [],
+    "idea": "Shut off Misty’s Gyarados’s Rebellion with Muk or Goop Gas, then keep it swinging.",
+    "winrate": 0.4583,
+    "wins": 11,
+    "matches": 24,
+    "decision_flags_in_matches": 1
+  },
+  {
+    "deck": "Jump Leads",
+    "stars": 5,
+    "for": "Gym Hero Lt. Surge",
+    "prizes": 6,
+    "match_effects": [],
+    "idea": "Search and Oak put Lightning in the bin. Surge’s Electabuzz charges up and passes it on with Electric Current, then Zapdos burns through a big Active.",
+    "winrate": 0.625,
+    "wins": 15,
+    "matches": 24
+  },
+  {
+    "deck": "Freshly Picked",
+    "stars": 5,
+    "for": "Gym Hero Erika",
+    "prizes": 6,
+    "match_effects": [],
+    "idea": "Pull a fresh target forward for a full Pulled Punch. Dratini buys time against Basics and the two Scyther finish damaged targets.",
+    "winrate": 0.75,
+    "wins": 18,
+    "matches": 24
+  },
+  {
+    "deck": "Hive Minded",
+    "stars": 5,
+    "for": "Gym Hero Koga",
+    "prizes": 6,
+    "match_effects": [],
+    "idea": "Koga turns Smokescreen and Sharp Stinger into poison attacks. Kakuna can bring out a free-retreat Beedrill to paralyse and sting again.",
+    "winrate": 0.625,
+    "wins": 15,
+    "matches": 24
+  },
+  {
+    "deck": "Night Shift",
+    "stars": 5,
+    "for": "Gym Hero Sabrina",
+    "prizes": 6,
+    "match_effects": [],
+    "idea": "Jynx buys a turn with guaranteed sleep. Sabrina transfers spare Psychic to Gastly for HP and a quick 30. Mewtwo recovers the energy discarded to dig for the pieces.",
+    "winrate": 0.5,
+    "wins": 12,
+    "matches": 24
+  },
+  {
+    "deck": "Incinerator",
+    "stars": 5,
+    "for": "Gym Hero Blaine",
+    "prizes": 6,
+    "match_effects": [],
+    "idea": "A deck full of Fire keeps Blaine’s Magmar hitting hard. Trash Exchange and Nightly Garbage Run put fuel back.",
+    "winrate": 0.4583,
+    "wins": 11,
+    "matches": 24,
+    "decision_flags_in_matches": 3
+  },
+  {
+    "deck": "Hostile Takeover",
+    "stars": 5,
+    "for": "Gym Hero Giovanni",
+    "prizes": 6,
+    "match_effects": [],
+    "idea": "Giovanni evolves Nidoran early and Viridian City Gym heals its Double-edge recoil. Defender covers Poison Sting Tackle. Pinsir needs just Grass and Double Colorless for 40.",
+    "winrate": 0.5833,
+    "wins": 14,
+    "matches": 24,
+    "decision_flags_in_matches": 2
+  }
+]
