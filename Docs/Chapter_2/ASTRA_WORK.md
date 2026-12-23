@@ -187,3 +187,26 @@ Follow `NPC_and_Opponent_Data/Characters/README.md`. One file per new map. Const
 3. Every new map loads, every door works both ways, and you have looked at a screenshot of all of it in day and night.
 4. Decks have been played as in section 4.
 5. No debug prints, no leftovers, no comments about what the code used to do.
+
+## 10. Names Claude's code already looks for (use exactly these)
+
+**Scenes** in `Scenes/Map_Scenes/`, with a script and a Characters file of the same name:
+`Southern_Island`, `Southern_Island_Card_Hut`, `Southern_Island_Gift_Hut`, `Southern_Island_Bait_Hut`, `Southern_Island_Lodge`,
+`Port_Silver`, `Port_Silver_Station`, `Port_Silver_Hotel` (lobby), `Port_Silver_Hotel_Corridor`, `Port_Silver_Hotel_Room` (player),
+`Port_Silver_Hotel_Room_Olly_Ellie`, `Port_Silver_Hotel_Room_Alexander`, `Port_Silver_Restaurant`, `Port_Silver_Card_Mart`,
+`Port_Silver_Food_Hall`, `Port_Silver_Gift_Shop`, `Port_Silver_Town_Hall`, `Port_Silver_Flats`, `Port_Silver_Lake`, `Train_Interior`,
+`Neo_Tournament_Reception`, `Neo_Tournament_Hall`.
+
+**Marker2D nodes** at the scene root, so cutscenes and travel know where to put people:
+- `Southern_Island`: `Boat_Arrival` (the player steps off here), `Boat_Captain`.
+- `Port_Silver_Station`: `Train_Arrival`, `Station_Staff`, `Police_Officer`.
+- `Port_Silver`: `Hotel_Front`, `Station_Front`, `Rock_Pool_Olly`, `Docks_Alexander`, `Lake_Entrance`, `Burglar_Start`, `Burglar_Escape`.
+- `Port_Silver_Hotel`: `Mum`, `Dad`, `Reception_Desk`, `Lift`. `Port_Silver_Hotel_Corridor`: `Lift`.
+- `Port_Silver_Card_Mart`: `Deck_Seller`, `Pack_Seller`, `Ellie`.
+- `Train_Interior`: `Seat_Player`, `Seat_Ellie`, `Seat_Olly`, `Seat_Alexander`, `Luggage_Rack`, `Thief_Enter`, `Thief_Exit`.
+
+**The train crossing the sea** is a picture, not a map: `Image_Assets/Map_Objects/Train/Sea_Backdrop.webp` (at least 1920x540, joins up left to
+right) and `Image_Assets/Map_Objects/Train/Train.webp` (side view, facing right, see-through background).
+
+**Already used in the Town Hall, don't use again:** the ~80 people in `Characters/TownHall_Upstairs.json` (sprites, names and coins), plus the sprites
+`StaffMember`, `TeamRocket_M3` and `OfficeWorker_F2`. Bikes are done: `Image_Assets/Map_Objects/Bikes/Bikes.png`.
