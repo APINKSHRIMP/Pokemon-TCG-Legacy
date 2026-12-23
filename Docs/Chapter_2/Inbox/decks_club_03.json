@@ -1,0 +1,325 @@
+[
+  {
+    "deck": "The Family Claw",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "energy_attach_halve_hp"
+      },
+      {
+        "type": "max_hp_modifier",
+        "amount": 30
+      }
+    ],
+    "idea": "Call for Family gets Krabby out of the deck. Extra HP turns halving into a bigger Flail for Kingler and Magikarp.",
+    "winrate": 0.8333,
+    "wins": 10,
+    "matches": 12
+  },
+  {
+    "deck": "Hard Shell Soft Centre",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "coin_flip_override",
+        "result": "heads"
+      },
+      {
+        "type": "evolve_full_heal"
+      }
+    ],
+    "idea": "A reliable Horn Hazard covers Shellder as it lines up a guaranteed pair of 30s with Spike Cannon.",
+    "winrate": 0.5,
+    "wins": 6,
+    "matches": 12
+  },
+  {
+    "deck": "Three Wishes",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "extra_energy_per_turn",
+        "count": 3
+      },
+      {
+        "type": "evolved_damage_bonus",
+        "amount": 10
+      }
+    ],
+    "idea": "Three attachments take Magikarp straight to Rapid Evolution. Dragon Rage offers certainty and Dark Gyarados threatens Final Beam.",
+    "winrate": 0.8333,
+    "wins": 10,
+    "matches": 12,
+    "decision_flags_in_matches": 1
+  },
+  {
+    "deck": "Flee Market",
+    "stars": 4,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "energy_attach_full_heal"
+      },
+      {
+        "type": "retreat_cost_modifier",
+        "amount": 1
+      }
+    ],
+    "idea": "Flee rotates a hurt jellyfish to safety. The next attachment heals it while Seadra risks Agility.",
+    "winrate": 0.5833,
+    "wins": 7,
+    "matches": 12,
+    "decision_flags_in_matches": 1
+  },
+  {
+    "deck": "Sealed With a Kick",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "raw_damage_only"
+      },
+      {
+        "type": "extra_energy_per_turn",
+        "count": 2
+      }
+    ],
+    "idea": "Ancestral Memory keeps its 40 and Dewgong loses the recoil on Take Down. Double Colorless gets the kick going early.",
+    "winrate": 0.75,
+    "wins": 9,
+    "matches": 12
+  },
+  {
+    "deck": "Odd Ducks",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "rainbow_energy"
+      },
+      {
+        "type": "trainer_discard_cost",
+        "count": 1
+      }
+    ],
+    "idea": "Water and Psychic attacks share a fuel supply. Dizziness and Energy Retrieval cover a Trainer tax while Electro Beam spends the energy.",
+    "winrate": 0.3333,
+    "wins": 4,
+    "matches": 12
+  },
+  {
+    "deck": "Slippery When Wet",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "free_retreat"
+      },
+      {
+        "type": "poison_damage_multiplier",
+        "multiplier": 2
+      },
+      {
+        "type": "rainbow_energy"
+      }
+    ],
+    "idea": "Oddish and Venonat poison for one Energy. The opponent can switch out for free but Crystal Beam makes building a replacement awkward.",
+    "winrate": 0.4167,
+    "wins": 5,
+    "matches": 12
+  },
+  {
+    "deck": "Lightning Conductor",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "ignore_resistance"
+      },
+      {
+        "type": "type_damage_bonus",
+        "pokemon_type": "Lightning",
+        "amount": 10
+      }
+    ],
+    "idea": "Energy Bomb passes the charge to the bench. Surge’s Magneton pulls it back for Mega Shock with no Resistance in the way.",
+    "winrate": 0.5,
+    "wins": 6,
+    "matches": 12
+  },
+  {
+    "deck": "Circuit Breaker",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "no_retreat"
+      },
+      {
+        "type": "draw_count",
+        "count": 2
+      }
+    ],
+    "idea": "Magnetic Lines pushes energy off the stranded Active. Removal Pulse gets rid of the next attachment.",
+    "winrate": 0.75,
+    "wins": 9,
+    "matches": 12
+  },
+  {
+    "deck": "A Short Fuse",
+    "stars": 4,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "coin_flip_override",
+        "result": "tails"
+      },
+      {
+        "type": "end_of_turn_heal",
+        "amount": 10
+      }
+    ],
+    "idea": "Shock Blast always triggers when hit. The automatic heal pays back the cost of Bouncing Ball.",
+    "winrate": 0.6667,
+    "wins": 8,
+    "matches": 12
+  },
+  {
+    "deck": "Power Cut",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "opening_hand_size",
+        "count": 10
+      },
+      {
+        "type": "extra_energy_per_turn",
+        "count": 2
+      },
+      {
+        "type": "ignore_resistance"
+      }
+    ],
+    "idea": "Thunderbolt spends the whole stack. Charge and Energy Retrieval recover the discard for the next discharge.",
+    "winrate": 0.75,
+    "wins": 9,
+    "matches": 12,
+    "decision_flags_in_matches": 1
+  },
+  {
+    "deck": "A Bolt from the Blue",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "coin_flip_override",
+        "result": "heads"
+      },
+      {
+        "type": "extra_energy_per_turn",
+        "count": 2
+      }
+    ],
+    "idea": "Double Spin buys time for a Thunderstorm that hits every opposing seat without any backlash.",
+    "winrate": 0.8333,
+    "wins": 10,
+    "matches": 12,
+    "decision_flags_in_matches": 1
+  },
+  {
+    "deck": "Two for Flinching",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "double_prizes"
+      },
+      {
+        "type": "max_hp_modifier",
+        "amount": -10
+      }
+    ],
+    "idea": "Drill Peck or Speed Ball puts a small Basic in reach for two quick prizes. Rattata and Pikachu turn a single Double Colorless into a Quick Attack.",
+    "winrate": 0.4167,
+    "wins": 5,
+    "matches": 12
+  },
+  {
+    "deck": "Half Measures",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "max_hp_modifier",
+        "amount": 50
+      },
+      {
+        "type": "no_healing"
+      }
+    ],
+    "idea": "Super Fang scales with the swollen health totals. Use the one-Energy version early and Bite when half a target is no longer enough.",
+    "winrate": 0.5,
+    "wins": 6,
+    "matches": 12,
+    "decision_flags_in_matches": 1
+  },
+  {
+    "deck": "Freewheel",
+    "stars": 3,
+    "for": "Town Hall club",
+    "prizes": 4,
+    "match_effects": [
+      {
+        "type": "free_retreat"
+      },
+      {
+        "type": "stage_damage_bonus",
+        "basic": 0,
+        "stage1": 10,
+        "stage2": 0
+      }
+    ],
+    "idea": "Dark Rapidash tags a small target with Flame Pillar, then hands the front spot to Dodrio for a single big peck.",
+    "winrate": 0.5,
+    "wins": 6,
+    "matches": 12
+  },
+  {
+    "deck": "Out of the Frying Pan",
+    "stars": 5,
+    "for": "Town Hall club",
+    "prizes": 6,
+    "match_effects": [
+      {
+        "type": "healing_multiplier",
+        "multiplier": 3
+      },
+      {
+        "type": "extra_energy_per_turn",
+        "count": 2
+      }
+    ],
+    "idea": "Each Fire attachment to Ninetales counts as three counters of healing. Agility gives it time to rebuild after Burn Up.",
+    "winrate": 0.75,
+    "wins": 9,
+    "matches": 12
+  }
+]
