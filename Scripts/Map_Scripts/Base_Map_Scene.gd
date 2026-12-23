@@ -147,6 +147,8 @@ const GYM_HALL_ENTRANTS_ONLY_TEXT := "Only registered entrants allowed through. 
 func _locked_door_text(target_map: String) -> String:
 	if Chapter.locked_door_text(target_map) != "":
 		return Chapter.locked_door_text(target_map)
+	if SilverStory.blocked_text(get_map_data_name(), target_map) != "":
+		return SilverStory.blocked_text(get_map_data_name(), target_map)
 	if Travel.locked_text(get_map_data_name(), target_map) != "":
 		return Travel.locked_text(get_map_data_name(), target_map)
 	if target_map == "TownHall_Upstairs" and not DebugMode.is_enabled():
@@ -247,6 +249,7 @@ func _ready():
 	# Time moves on as maps load too, so any points still waiting (a fish banked just before a
 	# quit, say) land before anything below reads the time.
 	GameState.settle_time_points()
+	SilverStory.note_day()
 	SoundManagerScript.phone_track = ""
 	GameState.going_to_bed = false   # woken up: the clock may peek again
 	var is_sleep_wakeup := GameState.sleep_wakeup_fade
@@ -349,6 +352,9 @@ func _ready():
 		scene_path,
 		[]
 	)
+
+	GuestBed.add_to(self)
+	SilverStory.begin_on(self)
 
 	if MapManager.sail_arrival_pending:
 		MapManager.sail_arrival_pending = false

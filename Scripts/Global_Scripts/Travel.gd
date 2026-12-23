@@ -127,7 +127,7 @@ static func locked_text(from_map: String, target_map: String) -> String:
 		return ""
 	if not has_pass():
 		return NO_TICKET_TEXT if in_harbour() else STOLEN_PASS_TEXT
-	if not is_built(target_map):
+	if not is_built(target_map) or not SilverStory.ready_to_leave():
 		return NOT_RUNNING_TEXT
 	if too_late():
 		return LAST_TRAIN_TEXT
@@ -154,7 +154,7 @@ static func takes_over(map: BaseMapScene, target_map: String) -> bool:
 
 static func ride_train(target_map: String) -> void:
 	pass_hours(TRAIN_HOURS, REGION_OF_STATION[target_map])
-	_leave_for(target_map, TRAIN_MARKER, TravelCrossing.TRAIN)
+	leave_for(target_map, TRAIN_MARKER, TravelCrossing.TRAIN)
 
 
 # ============================================================
@@ -174,10 +174,11 @@ static func captain_step(map_name: String) -> Dictionary:
 
 static func ride_boat(from_map: String) -> void:
 	pass_hours(BOAT_HOURS, region())
-	_leave_for(BOATS[from_map], BOAT_MARKER, TravelCrossing.BOAT)
+	leave_for(BOATS[from_map], BOAT_MARKER, TravelCrossing.BOAT)
 
 
-static func _leave_for(map_name: String, marker: String, kind: String) -> void:
+## `later` is what a crossing without its picture says, "" for nothing.
+static func leave_for(map_name: String, marker: String, kind: String, later: String = TravelCrossing.LATER) -> void:
 	GameState.entering_from = ""
 	GameState.arrive_at_marker = marker
-	TravelCrossing.play(kind, MAPS % map_name)
+	TravelCrossing.play(kind, MAPS % map_name, later)

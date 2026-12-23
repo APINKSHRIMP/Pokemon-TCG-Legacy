@@ -12,6 +12,8 @@ extends RefCounted
 
 const DIR := "res://NPC_and_Opponent_Data/Characters/"
 
+const STORY_CAST := "Story_Cast.json"
+
 const TIME_LETTERS := {
 	"M": "Morning", "A": "Afternoon", "E": "Evening", "N": "Night", "B": "Bedtime",
 }
@@ -50,8 +52,18 @@ static func load_map(map_name: String) -> Dictionary:
 				doc = parsed
 			else:
 				push_error("CharacterSchedule: %s is not a JSON object" % path)
+	_add_story_cast(map_name, doc)
 	_cache[map_name] = doc
 	return doc
+
+
+## The story's own people (Story_Cast.json) stand among the map's, placed by marker name.
+static func _add_story_cast(map_name: String, doc: Dictionary) -> void:
+	var story: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + STORY_CAST))
+	for section: String in story.get(map_name, {}):
+		if not doc.has(section):
+			doc[section] = {}
+		doc[section].merge(story[map_name][section])
 
 
 ## Drop the cache so an edited file is picked up without restarting.
@@ -172,6 +184,8 @@ static func to_condition(req: Variant) -> Dictionary:
 			return {"type": "npc_not_met" if negated else "npc_met", "target": arg}
 		"flag":
 			return {"type": "flag_not_set" if negated else "flag_set", "flag": arg}
+		"story":
+			return {"type": "story", "stage": arg, "not": negated}
 	push_warning("CharacterSchedule: unknown requires head: " + head)
 	return {}
 
@@ -193,7 +207,12 @@ static func to_entry(name: String, body: Dictionary) -> Dictionary:
 
 	var at = body.get("at")
 	if at is Array and at.size() >= 2:
-		entry["position"] = {"x": at[0], "y": at[1]}
+		if at[0] is String:
+			entry["at_marker"] = at
+		else:
+			entry["position"] = {"x": at[0], "y": at[1]}
+	elif at is String:
+		entry["at_marker"] = [at, 0, 0]
 
 	var move = body.get("move")
 	if move is String:

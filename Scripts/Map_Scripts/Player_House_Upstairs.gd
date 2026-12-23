@@ -7,13 +7,6 @@ const SCENE_PATH = "res://Scenes/Map_Scenes/Player_House_Upstairs.tscn"
 var _player_in_bed_area: bool = true  # starts true to suppress any load-time trigger
 const SLEEP_FADE_DURATION := 2.5
 const LIGHTS_OFF_PAUSE := 0.5
-## A missing file is skipped.
-const BEDTIME_SFX_PATH := "res://Audio/SFX/Goodnight.ogg"
-const BED_TOO_EARLY_TEXT := {
-	"Morning":   "I've only just woken up, I'm not getting back in bed now!",
-	"Afternoon": "I'd love an afternoon nap... but I'd end up sleeping for hours...",
-	"Evening":   "Nothing wrong with an early night but it's far too early to go to sleep now!",
-}
 const FOLLOWER_TO_BED_TIME := 0.8
 
 # Lights off -> the player walks to the side of the bed, faces down, hops up onto it in an arc,
@@ -127,24 +120,11 @@ func _on_bed_body_entered(body: Node2D) -> void:
 		# POKÉMON AT HOME: a follower with no bed blocks this until it is settled.
 		MapManager.confirm_sleep(_do_sleep)
 	else:
-		MapManager.show_player_thought(BED_TOO_EARLY_TEXT.get(GameState.get_time(), BED_TOO_EARLY_TEXT["Evening"]))
-
-## Just before the night: everyone is paid their hours up to bedtime; the night they sleep
-## through does not count, but a night in a bed is worth GAIN_PER_NIGHT_IN_BED.
-static func settle_before_sleep() -> void:
-	PokemonAffection.credit_hours()
-	PokemonCare.credit_hunger()   # HUNGER (and being ignored) stop for the night too
-	PokemonAffection.credit_night_in_bed()
-
+		MapManager.show_player_thought(NightRest.TOO_EARLY_TEXT.get(GameState.get_time(), NightRest.TOO_EARLY_TEXT["Evening"]))
 
 ## Moves on to the next day and has this room load with the player waking up in bed.
 static func pass_night() -> void:
-	GameState.save_menu_return_state(SCENE_PATH, IN_BED_POS, "down")
-	GameState.sleep_until_next_day()
-	PokemonAffection.start_all_clocks()
-	PokemonCare.restart_hunger_clocks()
-	PokemonSitter.new_day()
-	GameState.sleep_wakeup_fade = true
+	NightRest.pass_night(SCENE_PATH, IN_BED_POS)
 	_wake_in_bed = true
 
 
@@ -156,11 +136,9 @@ func _do_sleep() -> void:
 		_player.lock_movement()
 	var scene_path := get_scene_path()
 	GameState.going_to_bed = true   # no clock until the player wakes up
-	settle_before_sleep()
+	NightRest.settle()
 	var on_my_bed := PokemonHome.sleeps_on_player_bed(GameState.get_follower())
-	SoundManagerScript.stop_bgm()
-	if ResourceLoader.exists(BEDTIME_SFX_PATH):
-		SoundManagerScript.play_sfx_from_path(BEDTIME_SFX_PATH)
+	NightRest.play_bedtime_tune()
 	# Lights out first: every lamp in the room goes off.
 	for light in find_children("*", "PointLight2D", true, false):
 		(light as PointLight2D).visible = false

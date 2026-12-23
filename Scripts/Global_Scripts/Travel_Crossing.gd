@@ -10,6 +10,7 @@ const ART := "res://Image_Assets/Map_Objects/Train/%s.webp"
 const BACKDROP := "Sea_Backdrop"
 const VEHICLES := {TRAIN: "Train", BOAT: "Sea_Gallop"}
 const VEHICLE_Y := {TRAIN: 0.62, BOAT: 0.70}
+const LATER := "*"
 const LATER_TEXT := {TRAIN: "4 hours later...", BOAT: "1 hour later..."}
 const LAYER := 120
 const FADE_TIME := 0.5
@@ -22,6 +23,7 @@ const FONT := "res://UI_Themes/Baloo2-ExtraBold.ttf"
 
 var _kind := TRAIN
 var _scene := ""
+var _later := ""
 var _homeward := false
 var _sky: TextureRect = null
 var _vehicle: Sprite2D = null
@@ -29,10 +31,12 @@ var _time := 0.0
 var _vehicle_y := 0.0
 
 
-static func play(kind: String, scene_path: String) -> void:
+## `later`: the words on the black screen (LATER = how long the trip took).
+static func play(kind: String, scene_path: String, later: String = LATER) -> void:
 	var crossing := TravelCrossing.new()
 	crossing._kind = kind
 	crossing._scene = scene_path
+	crossing._later = LATER_TEXT[kind] if later == LATER else later
 	crossing._homeward = scene_path.get_file().get_basename() in [Travel.HARBOUR_STATION, "Celeste_Harbour"]
 	crossing.layer = LAYER
 	(Engine.get_main_loop() as SceneTree).root.add_child(crossing)
@@ -56,7 +60,7 @@ func _run() -> void:
 		await get_tree().create_timer(RIDE_TIME).timeout
 		await _fade(black, 1.0)
 		picture.queue_free()
-	else:
+	elif _later != "":
 		await _say_later(black)
 	MapManager.cutscene_active = false
 	SceneCache.change_scene(_scene)
@@ -115,7 +119,7 @@ func _process(delta: float) -> void:
 
 func _say_later(black: ColorRect) -> void:
 	var label := Label.new()
-	label.text = LATER_TEXT[_kind]
+	label.text = _later
 	label.add_theme_font_override("font", load(FONT))
 	label.add_theme_font_size_override("font_size", 24)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

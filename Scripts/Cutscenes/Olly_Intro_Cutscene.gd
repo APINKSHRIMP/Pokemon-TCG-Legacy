@@ -347,7 +347,7 @@ func _play_handover() -> void:
 ## The three decks over the map, then "are you sure?".
 func _pick_deck() -> String:
 	var suffix := GameState.intro_deck_suffix()
-	var choice := IntroDeckChoice.show_on(map._ui_layer, suffix)
+	var choice := IntroDeckChoice.show_on(map._ui_layer, IntroDeckChoice.olly_decks(suffix))
 	while true:
 		var pair: String = await choice.picked
 		if await ask(_speaker, TEXT_CONFIRM_PICK % (pair + suffix)):

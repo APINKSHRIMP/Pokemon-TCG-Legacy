@@ -10,7 +10,7 @@ extends Node
 ##     --sprite=NAME                the player's sprite
 ##     --set=key:value,key:value    whole-number progress values
 ##     --advance                    presses Confirm all through --wait, and prints whether the player is free after it
-##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds (hold:shift alone never lets go), tp:x:y moves the player, talk:4 presses Confirm 4 times, do:EXPRESSION runs and prints it (~ for a comma)
+##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds (hold:shift alone never lets go), tp:x:y moves the player, talk:4 presses Confirm 4 times, adv:20 presses it all through 20 seconds, do:EXPRESSION runs and prints it (~ for a comma)
 ##     --print=a,b                  progress values to print at the end
 ##     --wait=SECONDS               time before the picture (a cutscene playing)
 ##     --items=a,b                  key items owned
@@ -152,11 +152,11 @@ func _shoot(map_name: String) -> void:
 	print("SAVED %s bounds %s" % [file, bounds])
 
 
-func _wait_through(seconds: float) -> void:
+func _wait_through(seconds: float, press_confirm: bool = _args.has("advance")) -> void:
 	var until := Time.get_ticks_msec() + int(seconds * 1000.0)
 	while Time.get_ticks_msec() < until:
 		await get_tree().create_timer(0.15).timeout
-		if _args.has("advance"):
+		if press_confirm:
 			for down in [true, false]:
 				var press := InputEventKey.new()
 				press.keycode = KEY_SPACE
@@ -185,6 +185,9 @@ func _press_keys(steps: Array) -> void:
 		if step.begins_with("talk:"):
 			for i in int(step.trim_prefix("talk:")):
 				await _press_keys(["space"])
+			continue
+		if step.begins_with("adv:"):
+			await _wait_through(float(step.trim_prefix("adv:")), true)
 			continue
 		if step.begins_with("tp:"):
 			var walker := get_tree().current_scene.get_node("Player") as Node2D

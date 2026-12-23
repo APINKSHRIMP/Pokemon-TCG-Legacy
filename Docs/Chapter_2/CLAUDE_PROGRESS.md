@@ -15,8 +15,13 @@ Newest at the bottom of each list. Next session: read `PLAN.md` section 2, `CLAU
   (`Scripts/Global_Scripts/Chapter_Credits.gd`), pass on the mat, Ellie's call, `TRAVEL_FLAG`. All seven steps are in the debug cutscene menu.
   Ellie 11 plays "Dark Cuties" until Astra's best Eevee deck arrives. Station, dock and the care service move into G with the maps they lead to.
 
+- **F. After the challenge** and **G. Travel** (`Chapter.gd`, `Travel.gd`, `Travel_Crossing.gd`, `Pokemon_Sitter.gd`): closing chapter 1, trains and the Sea
+  Gallop, a day count per region, Primrose's care service.
+- **H, first half: Port Silver story** (`Silver_Story.gd` lists the stages; scenes in `Scripts/Cutscenes/Silver_*`, `Train_*`, `Burglar_Cutscene.gd`; people in
+  `Characters/Story_Cast.json`; `Theft.gd`; `Guest_Bed.gd`). The first train waits until the maps in `SilverStory.NEEDED_MAPS` exist. All of it is in the debug cutscene menu.
+
 ## In progress
-- F. After the challenge.
+- H, second half: Neo+ rule, energy gifts, Shining slot, Bill and Uplink, dolls, games champion, silver League Points, buyer, tournament, VS packs.
 
 ## Tools
 - `Scripts/Autotest/Dev_Check.gd`: compile every script, or picture / auto-advance any map. Options at the top of the file (`--keys=` presses

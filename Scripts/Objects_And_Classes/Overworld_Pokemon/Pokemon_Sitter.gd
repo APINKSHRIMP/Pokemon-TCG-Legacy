@@ -30,6 +30,17 @@ const CARRY_ON := "Great, I'll see them in the morning!"
 const CANCELLED := "Alright, I'll leave their food to you from now on. Don't forget, they get hungry!"
 const STOPPED_TEXT := "Primrose couldn't take today's $%d, so she has stopped feeding the Pokémon at home."
 
+const OLLY_CALL_ID := "silver_olly_care"
+const OLLY_LOOK := {"speaker": "Olly", "character": "Olly", "clothes": "White", "pill_sprite": "1Olly_White", "colour": "aqua",
+	"background": "BlurryTreeBackground"}
+const OLLY_HELLO := "[NAME]!!! Ellie just told me EVERYTHING! She chased them over a FENCE! I can't believe I missed it for a bacon roll!"
+const OLLY_FREE_IS_OVER := "Oh, while I've got you. My friend Primrose has been feeding your Pokémon at home for nothing since we got robbed. I feel a bit bad about it now we've all got our wallets back."
+const OLLY_ASK := "It'd be $%d a day for all of their food. Shall I ask her to carry on?"
+const OLLY_YES := "Brilliant, I'll tell her! She'll be so pleased, she loves them to bits."
+const OLLY_NO := "No worries, I'll let her know! Just don't leave them too long, they'll be getting hungry again."
+const OLLY_NOBODY_HOME := "Oh, while I've got you. My friend Primrose looks after people's Pokémon at home while they're away. She's brilliant with them."
+const OLLY_BYE := "I'll send you her number. Give her a ring whenever you want to start or stop. Right, I've got a lake to fish! See ya!"
+
 static var _food_prices: Dictionary = {}
 
 
@@ -114,6 +125,36 @@ static func take_stopped_notice() -> String:
 
 
 # ---- on the phone ---------------------------------------------------------------
+
+## Olly, once everyone has their money back: Primrose stops working for nothing.
+static func olly_call() -> Dictionary:
+	var call: Dictionary = OLLY_LOOK.duplicate()
+	call["lines"] = [OLLY_HELLO]
+	if mode() == FREE and not PokemonHome.home_pokemon().is_empty():
+		call["lines"].append(OLLY_FREE_IS_OVER)
+		call["lines"].append({"ask": OLLY_ASK % daily_cost(), "yes": _olly_yes, "no": _olly_no})
+	else:
+		call["lines"].append(OLLY_NOBODY_HOME)
+	call["lines"].append(OLLY_BYE)
+	return call
+
+
+static func _olly_yes() -> Array:
+	return [OLLY_YES] if _start()[0] != TOO_POOR % daily_cost() else _olly_no()
+
+
+static func _olly_no() -> Array:
+	PokemonAffection.credit_hours()
+	PokemonCare.credit_hunger()
+	set_mode("")
+	return [OLLY_NO]
+
+
+static func olly_call_played() -> void:
+	if mode() == FREE:
+		_olly_no()
+	GameState.set_flag(NUMBER_FLAG)
+
 
 static func call_lines() -> Array:
 	if PokemonHome.home_pokemon().is_empty():

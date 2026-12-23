@@ -1677,6 +1677,8 @@ const OLLY_PAIR_OPPONENTS := ["Olly 4"]
 func story_deck(opponent_name: String, deck: String) -> String:
 	if opponent_name in OLLY_PAIR_OPPONENTS:
 		return olly_pair_deck()
+	if opponent_name == SilverMorningCutscene.ELLIE:
+		return SilverMorningCutscene.ellie_deck()
 	return deck
 
 
@@ -1849,7 +1851,7 @@ func get_time_points() -> int:
 
 ## Nothing scores on the café morning (fish, packs, anything): see score_cafe_morning_battle().
 func add_time_points(amount: int) -> void:
-	if CafeBreakfastCutscene.is_active() or ForestReopening.holding():
+	if CafeBreakfastCutscene.is_active() or ForestReopening.holding() or SilverStory.holding():
 		return
 	var total: int = get_time_points() + amount
 	# Registration morning (day 3) before the TCG Tracker App: the clock stops at
@@ -1891,7 +1893,8 @@ func extras_advance_time() -> bool:
 ## True when enough points have built up to move into the next slot. Never on the café morning:
 ## only the café scene moves that morning on, straight to the afternoon with the points zeroed.
 func time_slot_change_due() -> bool:
-	if CafeBreakfastCutscene.is_active() or TownHallTrioCutscene.morning_locked() or ForestReopening.holding():
+	if CafeBreakfastCutscene.is_active() or TownHallTrioCutscene.morning_locked() \
+			or ForestReopening.holding() or SilverStory.holding():
 		return false
 	return get_time() != "Bedtime" and get_time_points() >= time_points_to_advance()
 

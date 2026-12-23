@@ -381,5 +381,15 @@
 	  "[UNLOCK]",
 	  "It's honestly the best rod I think has ever existed and makes fishing a breeze. It's just a bit pricey but we've got it if you want it."
 	]
+  },
+  "_silver_readme": "Port Silver, day 5: SilverStory.reminder_due(). The clock stands still until the player has met Ellie at Lake_Entrance.",
+  "silver_lake_call": {
+	"speaker": "Ellie", "character": "Ellie", "clothes": "Hoodie", "pill_sprite": "1Ellie_Hoodie", "colour": "light_pink", "background": "BlurryTreeBackground",
+	"lines": [
+	  "Good [TIME]! Are you up? Are you dressed? Get dressed!",
+	  "They're finally opening the path up to the lake today! It's right at the top of town, and everyone says it's gorgeous.",
+	  "I'm stood by the entrance now. Come and meet me, we can be the first ones in!",
+	  "Hurry up, before Olly gets back and scares all the fish! Byee!"
+	]
   }
 }

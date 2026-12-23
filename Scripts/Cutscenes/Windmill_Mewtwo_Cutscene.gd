@@ -95,6 +95,6 @@ func _pass_out() -> void:
 	await wait(BLACK_PAUSE)
 	await map.show_next_morning(_fade_layer)
 	# The night passes only now, so a quit before this point comes back to the passing out.
-	Bedroom.settle_before_sleep()
+	NightRest.settle()
 	Bedroom.pass_night()
 	SceneCache.change_scene(Bedroom.SCENE_PATH)

@@ -19,6 +19,11 @@
 	"menu_scene": "res://Scenes/Main_Menu_Scenes/Pack_Purchase.tscn",
 	"return_mode": "spawn_position"
   },
+  "silver_mart": {
+	"always_open": true,
+	"menu_scene": "res://Scenes/Main_Menu_Scenes/Pack_Purchase.tscn",
+	"return_mode": "spawn_position"
+  },
   "coin_mart": {
 	"always_open": true,
 	"menu_scene": "res://Scenes/Main_Menu_Scenes/Coin_Shop.tscn",

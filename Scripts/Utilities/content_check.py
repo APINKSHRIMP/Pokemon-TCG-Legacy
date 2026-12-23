@@ -895,6 +895,16 @@ FOODS = _foods()
 BEDS = set(load_json(os.path.join(DATA, "Pokemon", "Pokemon_Beds.json")).get("beds", {}))
 
 
+def _theme_decks():
+    names = {s["set_name"]: s["set_id"] for s in load_json(os.path.join(ROOT, "Card_Set_Data", "Set_List.json"))["set_list"]}
+    root = os.path.join(DATA, "Theme_Decks")
+    return {names.get(d, d) + "_" + f[:-5] for d in os.listdir(root) if os.path.isdir(os.path.join(root, d))
+            for f in os.listdir(os.path.join(root, d)) if f.endswith(".json")}
+
+
+THEME_DECKS = _theme_decks()
+
+
 def check_shops():
     shops = load_json(os.path.join(DATA, "Shop_Config", "shops.json"))
     for sid, cfg in shops.items():
@@ -938,6 +948,9 @@ def check_shops():
             elif k == "bed":
                 if n not in BEDS:
                     R.err(w, "bed '%s' is not in Pokemon_Beds.json" % n)
+            elif k == "theme_deck":
+                if n not in THEME_DECKS:
+                    R.err(w, "theme deck '%s' is not in Theme_Decks/" % n)
             elif k == "item":
                 if n not in ITEMS and not it.get("label"):
                     R.err(w, "item '%s' has no art and no label" % n)

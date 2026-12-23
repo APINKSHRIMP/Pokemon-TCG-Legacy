@@ -1,5 +1,5 @@
 class_name TrainDepartureCutscene
-extends Cutscene
+extends PartyCutscene
 ## THE FIRST TRAIN TO PORT SILVER -- Celeste Harbour Train Station, the first times the player goes
 ## for Platform 1 with the travel pass. Ellie, Olly and Alexander catch up, say what leaving means
 ## (it closes chapter 1) and ask. No = they wait, and next time only the question is asked.
@@ -14,10 +14,7 @@ const FRIENDS := [
 	{"who": "Olly", "at": Vector2(48.0, 116.0)},
 	{"who": "Alexander", "at": Vector2(108.0, 116.0)},
 ]
-const LOOKS := {"Ellie": "1Ellie_Hoodie", "Olly": "1Olly_Jeans_Bag", "Alexander": "1Alexander"}
-const COLOURS := {"Ellie": "light_pink", "Olly": "aqua", "Alexander": "yellow"}
 const WALK := 110.0
-const BEAT := 0.35
 
 const SHOUT := ["Ellie", "[NAME]! Wait for us! [!]"]
 const HELLO := [
@@ -47,9 +44,6 @@ const YES := [
 ]
 const NO := ["Ellie", "No rush! We'll grab a drink. Just come back to the platform when you're ready."]
 
-var _friends: Dictionary = {}
-
-
 static func start(map_scene: Node2D) -> void:
 	var cs := TrainDepartureCutscene.new()
 	cs.install(map_scene)
@@ -61,30 +55,30 @@ func run() -> void:
 	await wait(BEAT)
 	_arrive()
 	await wait(BEAT)
-	await _line(SHOUT)
+	await line(SHOUT)
 	close_box()
 	await player_walk_to(PLAYER_SPOT)
 	player_face("down")
-	while _friends.values().any(func(a) -> bool: return a.has_meta("walking")):
+	while _cast.values().any(func(a) -> bool: return a.has_meta("walking")):
 		await get_tree().process_frame
 	if not again:
-		await _lines(HELLO)
-		await _lines(WARNING)
+		await lines(HELLO)
+		await lines(WARNING)
 		if not PokemonHome.home_pokemon().is_empty():
-			await _lines(AT_HOME)
+			await lines(AT_HOME)
 		GameState.set_flag(WARNED_FLAG)
 	var follower := GameState.get_follower()
 	if follower != "":
-		for line in FOLLOWER:
-			await _line([line[0], line[1] % PokemonHome.name_of(follower)])
+		for pair in FOLLOWER:
+			await line([pair[0], pair[1] % PokemonHome.name_of(follower)])
 		await _leave_them()
 		return
 	var question: Array = ASK_AGAIN if again else ASK
-	if not await ask(_speaker(question[0]), question[1]):
-		await _line(NO)
+	if not await ask(speaker(question[0]), question[1]):
+		await line(NO)
 		await _leave_them()
 		return
-	await _lines(YES)
+	await lines(YES)
 	close_box()
 	player_face("up")
 	if not PokemonHome.home_pokemon().is_empty():
@@ -95,25 +89,11 @@ func run() -> void:
 	TrainRideCutscene.leave_harbour()
 
 
-func _speaker(who: String) -> Dictionary:
-	return {"name": who, "sprite": LOOKS[who], "colour": COLOURS[who], "node": _friends.get(who)}
-
-
-func _line(line: Array) -> void:
-	await say(_speaker(line[0]), line[1])
-
-
-func _lines(lines: Array) -> void:
-	for line in lines:
-		await _line(line)
-
-
 func _arrive() -> void:
 	for i in FRIENDS.size():
 		var who: String = FRIENDS[i]["who"]
 		var spot: Vector2 = FRIENDS[i]["at"]
-		var actor := spawn(who, LOOKS[who], DOOR + Vector2(0, i * 14.0), "up")
-		_friends[who] = actor
+		var actor := add_friend(who, DOOR + Vector2(0, i * 14.0), "up")
 		actor.set_meta("walking", true)
 		_walk_in(actor, [Vector2(DOOR.x, AISLE_Y + i * 6.0), Vector2(spot.x, AISLE_Y + i * 6.0), spot])
 
@@ -129,7 +109,7 @@ func _leave_them() -> void:
 	close_box()
 	for i in FRIENDS.size():
 		var who: String = FRIENDS[i]["who"]
-		(_friends[who] as CutsceneActor).walk_path([Vector2(FRIENDS[i]["at"].x, AISLE_Y + i * 6.0),
+		friend(who).walk_path([Vector2(FRIENDS[i]["at"].x, AISLE_Y + i * 6.0),
 				Vector2(DOOR.x, AISLE_Y + i * 6.0), DOOR], WALK)
 	await wait(1.6)
 	await fade_out()

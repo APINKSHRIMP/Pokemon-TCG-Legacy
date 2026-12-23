@@ -201,12 +201,21 @@ Follow `NPC_and_Opponent_Data/Characters/README.md`. One file per new map. Const
 - `Southern_Island`: `Boat_Arrival` (the player steps off here), `Boat_Captain`.
 - `Port_Silver_Station`: `Train_Arrival`, `Station_Staff`, `Police_Officer`.
 - `Port_Silver`: `Hotel_Front`, `Station_Front`, `Rock_Pool_Olly`, `Docks_Alexander`, `Lake_Entrance`, `Burglar_Start`, `Burglar_Escape`.
-- `Port_Silver_Hotel`: `Mum`, `Dad`, `Reception_Desk`, `Lift`. `Port_Silver_Hotel_Corridor`: `Lift`.
+- `Port_Silver_Hotel`: `Mum`, `Dad`, `Reception_Desk`, `Lift`. `Port_Silver_Hotel_Corridor`: `Lift`. `Port_Silver_Hotel_Room`: `Bed` (the middle of the bed).
+- `Southern_Island_Lodge`: `Bed`, `Pokemon_Bed` (where the follower curls up).
 - `Port_Silver_Card_Mart`: `Deck_Seller`, `Pack_Seller`, `Ellie`.
 - `Train_Interior`: `Seat_Player`, `Seat_Ellie`, `Seat_Olly`, `Seat_Alexander`, `Luggage_Rack`, `Thief_Enter`, `Thief_Exit`.
 
 **The train crossing the sea** is a picture, not a map: `Image_Assets/Map_Objects/Train/Sea_Backdrop.webp` (at least 1920x540, joins up left to
-right) and `Image_Assets/Map_Objects/Train/Train.webp` (side view, facing right, see-through background).
+right) and `Image_Assets/Map_Objects/Train/Train.webp` (side view, facing right, see-through background). The Sea Gallop needs the same: `Image_Assets/Map_Objects/Train/Sea_Gallop.webp`.
+
+**Starter decks:** `Neo Fire Fighting Deck.json`, `Neo Water Shock Deck.json`, `Neo Grass Psy Deck.json`, one copy of each in
+`Player_Data/Starter_Decks/` and one in `NPC_and_Opponent_Data/Opponent_Deck_Data/` (Ellie plays them). Box art, in that order:
+`Image_Assets/Packs/starterdeck2_a.png`, `_b`, `_c`. Neo packs: `neo1_a` to `neo4_c`.
+
+**The story's own people are done** (`Characters/Story_Cast.json`): Mum, Dad, Ellie, Olly, Alexander, the police sergeant, the thief, and both Card
+Mart sellers (Cornelius and Silas). Leave them out of your map files, and don't reuse these sprites: `0mum`, `0dad`, `Policeman3`, `Policeman4`,
+`Owner`, `Courier`, `Burglar`, `DepotAgent`, `OfficeWorker_M5`, `Skier_F`, `Sailor3`, `PokemonBreeder_F4`.
 
 **Already used in the Town Hall, don't use again:** the ~80 people in `Characters/TownHall_Upstairs.json` (sprites, names and coins), plus the sprites
 `StaffMember`, `TeamRocket_M3` and `OfficeWorker_F2`. Bikes are done: `Image_Assets/Map_Objects/Bikes/Bikes.png`.

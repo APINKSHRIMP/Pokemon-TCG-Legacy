@@ -6,6 +6,7 @@ const PACK_PRICES_PATH     := "res://Card_Set_Data/pack_prices.json"
 const PACK_IMAGES_FOLDER   := "res://Image_Assets/Packs/"
 const CARD_MART_SCENE      := "res://Scenes/Map_Scenes/Card_Mart.tscn"
 const ROCKET_MART_SCENE    := "res://Scenes/Map_Scenes/Rocket_Mart.tscn"
+const SILVER_MART_SCENE    := "res://Scenes/Map_Scenes/Port_Silver_Card_Mart.tscn"
 const GYM_RECEPTION_SCENE  := "res://Scenes/Map_Scenes/Gym_Challenge_Reception.tscn"
 
 # ─── Weighted mode ───────────────────────────────────────────────────────────
@@ -178,6 +179,10 @@ func _load_player_data() -> void:
 		unlocked_packs = ["base5"]
 	elif shop_id == "gym_mart":
 		unlocked_packs = ["gym1", "gym2"]
+	elif shop_id == "silver_mart":
+		unlocked_packs = ["neo1", "neo2", "neo3"]
+		if Theft.has_happened() and not Theft.is_missing():
+			unlocked_packs.append("neo4")
 	elif GameState.get_date() <= 2:
 		unlocked_packs = ["base1"]
 	else:
@@ -532,6 +537,8 @@ func _get_return_scene() -> String:
 		return GameState.menu_return_scene_path
 	if GameState.current_shop_id == "rocket_mart":
 		return ROCKET_MART_SCENE
+	elif GameState.current_shop_id == "silver_mart":
+		return SILVER_MART_SCENE
 	elif GameState.current_shop_id == "gym_mart":
 		return GYM_RECEPTION_SCENE
 	return CARD_MART_SCENE

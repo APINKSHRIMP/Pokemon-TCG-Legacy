@@ -878,9 +878,10 @@ func _freeze_overworld_actors() -> void:
 func _load_and_spawn_opponents(entries: Array):
 	_load_constant_data()
 	# Morning 5 until the forest is entered: everyone is off to Verdant Forest.
-	if ForestReopening.holding():
-		entries = []
+	if ForestReopening.holding() or SilverStory.no_opponents():
+		entries = entries.filter(func(entry) -> bool: return entry.get("story", false))
 	for entry in entries:
+		_place_at_marker(entry)
 		var consts: Dictionary = _opponent_constants.get(entry.get("name", ""), {})
 		for key in consts:
 			if not entry.has(key):
@@ -964,9 +965,27 @@ func _configure_opponent_node(opp: Node, entry: Dictionary) -> void:
 # NPC SPAWNING
 # ============================================================
 
+## `"at": ["Marker_Name", dx, dy]` -- beside one of the map's Marker2Ds ("@middle" = the middle of the floor).
+func _place_at_marker(entry: Dictionary) -> void:
+	if not entry.has("at_marker"):
+		return
+	var at: Array = entry["at_marker"]
+	var root := _player.get_parent()
+	var spot: Vector2 = root.to_global(root.get_default_spawn())
+	if str(at[0]) == "@middle":
+		var middle: Variant = PokemonHome._room_middle(root)
+		if middle is Vector2:
+			spot = middle
+	elif root.get_node_or_null(str(at[0])) is Node2D:
+		spot = (root.get_node(str(at[0])) as Node2D).global_position
+	spot = _opponents_container.to_local(spot + Vector2(at[1], at[2]))
+	entry["position"] = {"x": spot.x, "y": spot.y}
+
+
 func _load_and_spawn_npcs(entries: Array):
 	_load_constant_data()
 	for entry in entries:
+		_place_at_marker(entry)
 		var consts: Dictionary = _npc_constants.get(entry.get("name", ""), {})
 		for key in consts:
 			if not entry.has(key):
@@ -1093,6 +1112,14 @@ func _clear_and_recast(day: int, time_of_day: String) -> Dictionary:
 	if cast_owner != null and cast_owner.has_method("adjust_cast"):
 		cast = cast_owner.adjust_cast(cast)
 	return cast
+
+
+## Hides (or brings back) this map's own people while a cutscene stands actors in their places.
+func set_people_visible(names: Array, shown: bool) -> void:
+	for child in _opponents_container.get_children():
+		if str(child.get("npc_name")) in names:
+			child.visible = shown
+			child.process_mode = Node.PROCESS_MODE_INHERIT if shown else Node.PROCESS_MODE_DISABLED
 
 
 ## Instantiate a single NPC entry dict into the current opponents container.
@@ -5367,6 +5394,9 @@ func _try_story_reminder() -> void:
 		_show_message_with_ok(sitter_notice)
 		return
 	if not Travel.in_harbour():
+		var silver_call := SilverStory.reminder_due()
+		if silver_call != "":
+			_ring_story_reminder(silver_call)
 		return
 	ForestReopening.note_player_at(_map_data, _player.global_position)
 	var call_id := CafeBreakfastCutscene.reminder_due()
@@ -5388,8 +5418,8 @@ func _ring_story_reminder(call_id: String) -> void:
 	_player.lock_movement()
 	cutscene_active = true   # keeps the menu shut for the call
 	var call: PhoneCall
-	if ColdWaterCall.is_reminder(call_id):
-		var config := ColdWaterCall.build_config()
+	if ColdWaterCall.is_reminder(call_id) or call_id == PokemonSitter.OLLY_CALL_ID:
+		var config := PokemonSitter.olly_call() if call_id == PokemonSitter.OLLY_CALL_ID else ColdWaterCall.build_config()
 		PhoneLog.note_call(config)
 		call = PhoneCall.play_call(host, config)
 	else:
@@ -5408,6 +5438,10 @@ func _ring_story_reminder(call_id: String) -> void:
 		ForestReopening.reminder_played(call_id)
 	elif ColdWaterCall.is_reminder(call_id):
 		ColdWaterCall.reminder_played(call_id)
+	elif call_id == SilverStory.CALL_ID:
+		GameState.set_flag(SilverStory.CALLED_FLAG)
+	elif call_id == PokemonSitter.OLLY_CALL_ID:
+		PokemonSitter.olly_call_played()
 	elif GymChampionCutscene.is_reminder(call_id):
 		GymChampionCutscene.reminder_played(call_id)
 		cutscene_active = false

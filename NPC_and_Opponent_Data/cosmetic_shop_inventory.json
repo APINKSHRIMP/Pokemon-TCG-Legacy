@@ -341,6 +341,40 @@
 			]}
 		]
 	},
+  "silver_theme_decks": {
+    "kind": "theme_deck",
+    "title": "Neo Theme Decks",
+    "pages": [
+      {
+        "title": "Neo Genesis",
+        "kind": "theme_deck",
+        "columns": 2,
+        "items": [
+          { "name": "neo1_Cold Fusion", "cost": 600 },
+          { "name": "neo1_Hotfoot", "cost": 600 }
+        ]
+      },
+      {
+        "title": "Neo Discovery",
+        "kind": "theme_deck",
+        "columns": 2,
+        "items": [
+          { "name": "neo2_BrainWave", "cost": 600 },
+          { "name": "neo2_Wallop", "cost": 600 }
+        ]
+      },
+      {
+        "title": "Neo Destiny",
+        "flag": "stolen_returned",
+        "kind": "theme_deck",
+        "columns": 2,
+        "items": [
+          { "name": "neo4_Dark", "cost": 700 },
+          { "name": "neo4_Light", "cost": 700 }
+        ]
+      }
+    ]
+  },
   "card_mart_theme_decks": {
     "kind": "theme_deck",
     "title": "Theme Decks",

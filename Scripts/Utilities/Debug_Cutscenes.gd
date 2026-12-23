@@ -55,6 +55,9 @@ const STORY_KEYS := [
 	ForestTrioCutscene.ALEX_RESULT_KEY, ForestTrioCutscene.FOREST_TRIO_DONE_FLAG,
 	GymChampionCutscene.STAGE_KEY, GymChampionCutscene.RESULT_KEY, GymChampionCutscene.PRIZES_KEY,
 	GymChampionCutscene.TRAVEL_FLAG, ColdWaterCall.ANNOUNCED_FLAG, ColdWaterCall.PLAN_KEY, FishShopStaffCutscene.DONE_FLAG, "phone_log", "phone_read", "phone_said",
+	SilverStory.KEY, SilverStory.CALLED_FLAG, TrainDepartureCutscene.WARNED_FLAG, SilverMorningCutscene.DECK_KEY,
+	SilverMorningCutscene.GIFT_KEY, PokemonSitter.MODE_KEY, PokemonSitter.NUMBER_FLAG, Travel.REGION_KEY,
+	Travel.REGION_CLOCKS, Travel.HOURS_AHEAD, Chapter.TWO_FLAG, Theft.RETURNED_FLAG,
 ]
 
 
@@ -145,6 +148,19 @@ static func entries() -> Array:
 			["The next morning — the travel pass on the mat", "champion_pass"],
 			["Outside — Ellie's call about Port Silver", "champion_call"],
 			["The next day — Olly's call about the ice floes", "cold_water_call"],
+		]],
+		["PORT SILVER", [
+			["The station — everyone joins you for the train", "silver_departure"],
+			["On the train — the ride and the theft", "silver_train"],
+			["Port Silver station — the police", "silver_station"],
+			["The walk to the hotel", "silver_city"],
+			["The hotel — Mum and Dad", "silver_hotel"],
+			["First night — the room", "silver_upstairs"],
+			["Day 1 — outside the hotel", "silver_morning"],
+			["The card mart — Ellie's new deck", "silver_mart"],
+			["The card mart — a deck for the player", "silver_deck"],
+			["Day 5 — the burglar at the lake", "silver_burglar"],
+			["Day 5 — Olly's call about Primrose", "silver_returned"],
 		]],
 		["WINDMILL", [
 			["Verdant Forest — the camper with the key (midnight)", "windmill_key"],
@@ -366,6 +382,15 @@ static func launch(id: String) -> void:
 					GameState.progress[GymChampionCutscene.STAGE_KEY] = GymChampionCutscene.STAGE_CALL
 					_go(HARBOUR, "Player_House_Downstairs")
 
+		# ---- Port Silver ----
+		"silver_departure":
+			_post_intro(fam, 16, "Morning")
+			GameState.set_flag(GameState.GYM_CHALLENGE_COMPLETE_FLAG)
+			GameState.set_flag(GymChampionCutscene.TRAVEL_FLAG)
+			GameState.add_item_to_collection(Travel.PASS_ITEM)
+			_go(Travel.MAPS % Travel.HARBOUR_STATION, HARBOUR.get_file().get_basename(),
+					func(map: Node2D) -> void: TrainDepartureCutscene.start(map))
+
 		# ---- Windmill ----
 		"windmill_key":
 			_windmill_night(fam)
@@ -398,11 +423,38 @@ static func launch(id: String) -> void:
 			SceneCache.change_scene(WINDMILL)
 			return
 		_:
-			if id.begins_with("fish_call_"):
+			if id.begins_with("silver_"):
+				_silver(fam, id.trim_prefix("silver_"))
+			elif id.begins_with("fish_call_"):
 				_fish_milestone_call(fam, id)
 			else:
 				push_error("DebugCutscenes: no launcher for '%s'" % id)
 				return
+
+
+## [map, the map the player comes from] for each Port Silver stage.
+const SILVER_MAPS := {
+	"train": [Travel.TRAIN_INTERIOR, ""], "station": [SilverStory.STATION, ""],
+	"city": [SilverStory.CITY, SilverStory.STATION], "hotel": [SilverStory.HOTEL, SilverStory.CITY],
+	"upstairs": [SilverStory.CORRIDOR, SilverStory.HOTEL], "morning": [SilverStory.CITY, SilverStory.HOTEL],
+	"mart": [SilverStory.MART, SilverStory.CITY], "deck": [SilverStory.MART, SilverStory.CITY],
+	"burglar": [SilverStory.CITY, SilverStory.HOTEL], "returned": [SilverStory.CITY, SilverStory.HOTEL],
+}
+
+static func _silver(fam: String, stage: String) -> void:
+	_post_intro(fam, 16, "Morning")
+	GameState.set_flag(GameState.GYM_CHALLENGE_COMPLETE_FLAG)
+	GameState.set_flag(GymChampionCutscene.TRAVEL_FLAG)
+	Travel.pass_hours(Travel.TRAIN_HOURS, Travel.SILVER)
+	Chapter.begin_two()
+	if stage in ["morning", "mart", "deck"]:
+		GameState.set_clock(1, 8.0)
+	elif stage in ["burglar", "returned"]:
+		GameState.set_clock(SilverStory.BURGLAR_DAY, 8.0)
+	if stage == "returned":
+		PokemonSitter.set_mode(PokemonSitter.FREE)
+	SilverStory.set_stage(stage)
+	_go(Travel.MAPS % SILVER_MAPS[stage][0], SILVER_MAPS[stage][1])
 
 
 # ============================================================

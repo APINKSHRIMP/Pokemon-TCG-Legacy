@@ -1,0 +1,334 @@
+{
+  "_readme": [
+    "The people the Port Silver story puts on a map, on top of that map's own file. Same fields as every",
+    "Characters file, except `at` is a Marker2D's name: \"Mum\" or [\"Mum\", dx, dy] (\"@middle\" = the middle of the room).",
+    "`requires`: \"story: FIRST..LAST\" (SilverStory.STAGES)."
+  ],
+  "Port_Silver_Station": {
+    "npcs": {
+      "Police Sergeant Bertram": {
+        "at": "Police_Officer",
+        "move": "idle_cycle",
+        "when": [
+          {
+            "requires": "story: station..burglar",
+            "says": {
+              "meet": "No news yet, I'm afraid. I've got a drawing up in every shop window in town, but it does look a bit like a burglar from a cartoon.",
+              "repeat": "Try not to worry. Somebody carrying a sack that big can't hide for ever."
+            }
+          },
+          {
+            "requires": "story: returned",
+            "says": {
+              "meet": "Your friend brought that bag in! You should have seen the queue. The lady with the trombone gave us all a song.",
+              "repeat": "We haven't caught them yet. Funny thing is, nobody in town had ever seen them before."
+            }
+          }
+        ],
+        "loop": false
+      }
+    }
+  },
+  "Port_Silver_Hotel": {
+    "npcs": {
+      "Mum": {
+        "at": "Mum",
+        "move": "idle_down",
+        "when": [
+          {
+            "requires": "story: hotel..bed",
+            "says": {
+              "meet": "Go on up, love. The lift's just there. You look exhausted!",
+              "repeat": "First door out of the lift. I've put the good towels in there."
+            }
+          },
+          {
+            "requires": "story: morning..deck",
+            "says": {
+              "meet": "Good [TIME] love! Did you sleep alright? Go and get some fresh air, the others are just getting their coats on.",
+              "repeat": "Go and see Cornelius at the card mart. Tell him Mum and Dad sent you!"
+            }
+          },
+          {
+            "requires": "story: ellie..settled",
+            "says": {
+              "meet": "You look happier today! Is that a new deck? You'll have to teach me one day.",
+              "repeat": "Are you eating properly? You'd tell me if you weren't, wouldn't you?"
+            }
+          },
+          {
+            "requires": "story: burglar",
+            "says": {
+              "meet": "Ellie rushed out of here like the building was on fire. Something about a lake?",
+              "repeat": "You'd better go and find her, love."
+            }
+          },
+          {
+            "requires": "story: returned",
+            "says": {
+              "meet": "I heard you got everything back! I told your dad there were still good people in the world. He said it was Ellie being fast.",
+              "repeat": "Your room's always your room. You come and go whenever you like."
+            }
+          }
+        ],
+        "loop": false
+      },
+      "Dad": {
+        "at": "Dad",
+        "move": "idle_down",
+        "when": [
+          {
+            "requires": "story: hotel..bed",
+            "says": {
+              "meet": "Try the bed by the way. It's better than ours.",
+              "repeat": "We'll sort it all out in the morning. Get some rest, champ."
+            }
+          },
+          {
+            "requires": "story: morning..deck",
+            "says": {
+              "meet": "Morning, champ! Well, or whatever time it is. I've been up since five.",
+              "repeat": "The card mart's not far. Cornelius owes me for the thing with the boiler."
+            }
+          },
+          {
+            "requires": "story: ellie..settled",
+            "says": {
+              "meet": "A guest asked me who the kid in the photo was. I talked about you for forty minutes. They missed their train.",
+              "repeat": "There's a photo of you in the lift now. Your mum wanted a bigger one."
+            }
+          },
+          {
+            "requires": "story: burglar",
+            "says": {
+              "meet": "The lake's opening today! I've not been up there since before you were born.",
+              "repeat": "Off you go. Bring me back a nice stick."
+            }
+          },
+          {
+            "requires": "story: returned",
+            "says": {
+              "meet": "Over a fence?! I wish I'd seen that. I'd have got them with my shoe.",
+              "repeat": "If you go back home, check on the gutters for me. I lived in that house twenty years and I still worry about those gutters."
+            }
+          }
+        ],
+        "loop": false
+      }
+    }
+  },
+  "Port_Silver_Hotel_Room_Olly_Ellie": {
+    "npcs": {
+      "Ellie At The Hotel": {
+        "at": [
+          "@middle",
+          -18,
+          0
+        ],
+        "when": [
+          {
+            "requires": "story: upstairs..bed",
+            "says": {
+              "meet": "I can't believe all of our things got stolen. But look at this ROOM! Is this a five star hotel? It feels like a five star hotel.",
+              "repeat": "This bed's so comfy. I'm going to lie here and be annoyed in luxury."
+            }
+          },
+          {
+            "requires": "story: settled",
+            "times": "N,B",
+            "says": {
+              "meet": "I've been practising all day and I'm shattered. These Neo cards make my brain hurt in a good way.",
+              "repeat": "Night [NAME]! See you tomorrow!"
+            }
+          }
+        ],
+        "loop": false
+      },
+      "Olly At The Hotel": {
+        "at": [
+          "@middle",
+          18,
+          0
+        ],
+        "when": [
+          {
+            "requires": "story: upstairs..bed",
+            "says": {
+              "meet": "That was a long train ride. I can't wait to go fishing in the morning! They can take my wallet but they'll never take my bait.",
+              "repeat": "There's a tiny fridge in here! It's got tiny drinks in it! Do we have to pay for the tiny drinks?"
+            }
+          },
+          {
+            "requires": "story: settled",
+            "times": "N,B",
+            "says": {
+              "meet": "I caught something today that I couldn't even put a name to. It looked at me like I owed it money.",
+              "repeat": "Shhh, Ellie's nearly asleep. She's already dreaming about Eevee."
+            }
+          }
+        ],
+        "loop": false
+      }
+    }
+  },
+  "Port_Silver_Hotel_Room_Alexander": {
+    "npcs": {
+      "Alexander At The Hotel": {
+        "at": "@middle",
+        "when": [
+          {
+            "requires": "story: upstairs..bed",
+            "says": {
+              "meet": "Six little soaps, [NAME]. Six. I've counted them twice.",
+              "repeat": "I'm fine, honestly. It's only cards. I'll build it all again and this time I'll enjoy doing it."
+            }
+          },
+          {
+            "requires": "story: settled",
+            "times": "N,B",
+            "says": {
+              "meet": "I spent the whole afternoon watching a crane. A person gave me a hard hat. It was brilliant.",
+              "repeat": "No fish smell. No alarm. I could get used to this."
+            }
+          }
+        ],
+        "loop": false
+      }
+    }
+  },
+  "Port_Silver": {
+    "npcs": {
+      "Olly At The Rock Pools": {
+        "at": "Rock_Pool_Olly",
+        "fishing": true,
+        "move": "idle_down",
+        "when": [
+          {
+            "requires": "story: mart..settled",
+            "times": "M,A,E",
+            "says": {
+              "meet": "Look at these pools! There's a whole little world in every single one. I might never leave.",
+              "repeat": "Shh. Something's under that rock and it's got claws."
+            }
+          },
+          {
+            "requires": "story: returned",
+            "times": "M,A",
+            "days": "*",
+            "says": {
+              "meet": "Bacon roll. I missed the whole thing for a bacon roll.",
+              "repeat": "I'm sticking with the rock pools today. The lake's a bit busy for my liking."
+            }
+          }
+        ],
+        "loop": false
+      },
+      "Alexander At The Docks": {
+        "at": "Docks_Alexander",
+        "move": "idle_cycle",
+        "when": [
+          {
+            "requires": "story: mart..deck",
+            "times": "M,A,E",
+            "says": {
+              "meet": "Did you know that crane can lift forty tonnes? The person who drives it told me. Then I asked if I could have a go and they said no.",
+              "repeat": "I haven't thought about being the best at anything for a whole hour. It's quite nice."
+            }
+          },
+          {
+            "requires": "story: ellie..settled",
+            "times": "M,A,E",
+            "says": {
+              "meet": "Cornelius gave me a deck too. No Porygon in it, but I'm trying to be open minded.",
+              "repeat": "Every one of those containers has BAKUSHIN on the side. How much stuff does one company need?"
+            }
+          },
+          {
+            "requires": "story: returned",
+            "times": "M,A",
+            "says": {
+              "meet": "My Porygons are back in order. I did it twice, just to be sure.",
+              "repeat": "I still come down here for the crane. We nod at each other now."
+            }
+          }
+        ],
+        "loop": false
+      },
+      "Ellie At The Lake": {
+        "at": "Lake_Entrance",
+        "move": "idle_down",
+        "requires": "story: burglar..burglar",
+        "loop": false
+      }
+    },
+    "opponents": {
+      "Ellie 12": {
+        "at": [
+          "Station_Front",
+          56,
+          20
+        ],
+        "move": "idle_cycle",
+        "story": true,
+        "times": "M,A,E",
+        "requires": "story: settled..settled",
+        "says": {
+          "meet": "I've played five people already and I've got it all worked out now! Rematch?",
+          "repeat": "You again! Good, I've been waiting. Shall we have another go?",
+          "first_win": "Argh! I really thought I had you that time!",
+          "rematch_win": "How do you KEEP doing that?!",
+          "loss": "Yes! I'm getting really good at this, you know!"
+        },
+        "loop": false
+      }
+    }
+  },
+  "Port_Silver_Card_Mart": {
+    "npcs": {
+      "Card Mart Owner Cornelius": {
+        "at": "Deck_Seller",
+        "move": "idle_down",
+        "says": {
+          "meet": "Good to see you, [NAME]! Would you like to have a look at the Neo theme decks?",
+          "repeat": "Have a look at the theme decks, take as long as you like!"
+        },
+        "loop": false
+      },
+      "Pack Seller Silas": {
+        "at": "Pack_Seller",
+        "move": "idle_down",
+        "says": {
+          "meet": "Afternoon! Or morning. I've been in the stock room. Do you want some packs?",
+          "repeat": "Back for more? Everybody always is."
+        },
+        "loop": false
+      },
+      "Ellie At The Card Mart": {
+        "at": "Ellie",
+        "move": "idle_up",
+        "requires": "story: mart..deck",
+        "says": {
+          "meet": "Go on, go and talk to Cornelius! Get yourself a deck!",
+          "repeat": "Pick a good one! Actually, don't. Pick a bad one."
+        },
+        "loop": false
+      }
+    },
+    "opponents": {
+      "Ellie 12": {
+        "at": "Ellie",
+        "move": "idle_down",
+        "story": true,
+        "requires": "story: ellie..ellie",
+        "says": {
+          "meet": "Brand new deck against brand new deck! Are you ready?",
+          "repeat": "Come on, don't leave me hanging! Let's try these decks out!",
+          "first_win": "No way! You've had that deck for about four minutes!",
+          "rematch_win": "No way! You've had that deck for about four minutes!",
+          "loss": "YES!!! I told you this deck was good!"
+        },
+        "loop": false
+      }
+    }
+  }
+}

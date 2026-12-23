@@ -1593,6 +1593,71 @@
       "friendly_name": "Gym Deck Seller",
       "npc_type": "theme_deck_seller",
       "shop_id": "gym_theme_decks"
+    },
+    "Mum": {
+      "sprite": "0mum",
+      "message_colour": "dark_red"
+    },
+    "Dad": {
+      "sprite": "0dad",
+      "message_colour": "grey"
+    },
+    "Burglar": {
+      "sprite": "Burglar",
+      "message_colour": "black"
+    },
+    "Police Sergeant Bertram": {
+      "sprite": "Policeman3",
+      "message_colour": "dark_blue"
+    },
+    "Card Mart Owner Cornelius": {
+      "sprite": "Owner",
+      "message_colour": "dark_red",
+      "friendly_name": "Cornelius",
+      "npc_type": "theme_deck_seller",
+      "shop_id": "silver_theme_decks"
+    },
+    "Pack Seller Silas": {
+      "sprite": "Courier",
+      "message_colour": "orange",
+      "friendly_name": "Silas",
+      "npc_type": "shop",
+      "shop_id": "silver_mart"
+    },
+    "Ellie At The Hotel": {
+      "sprite": "1Ellie_Hoodie",
+      "message_colour": "light_pink",
+      "friendly_name": "Ellie"
+    },
+    "Olly At The Hotel": {
+      "sprite": "1Olly_Jeans_Bag",
+      "message_colour": "aqua",
+      "friendly_name": "Olly"
+    },
+    "Alexander At The Hotel": {
+      "sprite": "1Alexander",
+      "message_colour": "yellow",
+      "friendly_name": "Alexander"
+    },
+    "Olly At The Rock Pools": {
+      "sprite": "1Olly_Jeans_Bag",
+      "message_colour": "aqua",
+      "friendly_name": "Olly"
+    },
+    "Alexander At The Docks": {
+      "sprite": "1Alexander",
+      "message_colour": "yellow",
+      "friendly_name": "Alexander"
+    },
+    "Ellie At The Lake": {
+      "sprite": "1Ellie_Hoodie",
+      "message_colour": "light_pink",
+      "friendly_name": "Ellie"
+    },
+    "Ellie At The Card Mart": {
+      "sprite": "1Ellie_Hoodie",
+      "message_colour": "light_pink",
+      "friendly_name": "Ellie"
     }
   },
   "opponents": {
@@ -4091,6 +4156,18 @@
       "cash_reward": "250",
       "coin_reward": "Team Rocket Silver",
       "pack_reward": "gym2_d, gym2_d"
+    },
+    "Ellie 12": {
+      "friendly_name": "Ellie",
+      "sprite": "1Ellie_Hoodie",
+      "message_colour": "light_pink",
+      "deck": "Neo Grass Psy Deck",
+      "music": "Ellie Battle (PMDX Makuhita Dojo)",
+      "prize_cards": 4,
+      "cash_reward": "150",
+      "coin_reward": "Eevee Gold 3",
+      "pack_reward": "neo1_a",
+      "stars": 2
     }
   }
 }

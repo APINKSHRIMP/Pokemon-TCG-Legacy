@@ -2,15 +2,17 @@ class_name IntroDeckChoice
 extends Control
 
 # ============================================================
-# OLLY'S DECK CHOICE — three decks fanned out over the map
+# A DECK CHOICE — three decks fanned out over the map
 # ============================================================
 # Each deck's box at the front of four of its headline cards spread like a hand, with the deck's name under
 # them and a system box along the bottom ("Choose which deck you want to keep").
 #
-#   var choice := IntroDeckChoice.show_on(_ui_layer, " Starter Deck")
-#   var pair: String = await choice.picked
+#   var choice := IntroDeckChoice.show_on(_ui_layer, IntroDeckChoice.olly_decks(" Starter Deck"))
+#   var id: String = await choice.picked
+#
+# One deck is {"id", "title", "art": its box (Image_Assets/Packs/<id>.png), "cards": four card ids}.
 
-signal picked(pair: String)
+signal picked(id: String)
 
 # Each pair's four showcase cards, for the Starter Decks and the full Decks.
 const SHOWCASE := {
@@ -54,9 +56,8 @@ const DECK_FLY_FROM_Y := 520.0  # how far below its resting place a deck starts
 const CARD_DEAL_TIME    := 0.45
 const CARD_DEAL_STAGGER := 0.12
 
-var _suffix: String = ""
 var _groups: Array[Control] = []
-var _pairs: Array = []
+var _decks: Array = []
 var _hovered: int = -1
 var _pulse: Tween = null
 var _armed: bool = false
@@ -67,9 +68,15 @@ var _cards: Array = []           # per group: its fan cards, front to back
 var _entrance: Tween = null
 
 
-static func show_on(parent: Node, suffix: String) -> IntroDeckChoice:
+## Olly's three, " Starter Deck" or " Deck".
+static func olly_decks(suffix: String) -> Array:
+	return GameState.STARTER_DECK_PAIRS.map(func(pair: String) -> Dictionary:
+		return {"id": pair, "title": pair + suffix, "art": DECK_ART[pair], "cards": SHOWCASE[suffix][pair]})
+
+
+static func show_on(parent: Node, decks: Array) -> IntroDeckChoice:
 	var choice := IntroDeckChoice.new()
-	choice._suffix = suffix
+	choice._decks = decks
 	parent.add_child(choice)
 	return choice
 
@@ -77,15 +84,14 @@ static func show_on(parent: Node, suffix: String) -> IntroDeckChoice:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_pairs = GameState.STARTER_DECK_PAIRS.duplicate()
 	_dim = ColorRect.new()
 	_dim.color = Color(0, 0, 0, DIM_ALPHA)
 	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP   # nothing behind the decks is clickable
 	add_child(_dim)
-	for i in _pairs.size():
+	for i in _decks.size():
 		_cards.append([])
-		_groups.append(_build_group(_pairs[i], GROUP_CENTRES[i]))
+		_groups.append(_build_group(_decks[i], GROUP_CENTRES[i]))
 		_rest_y.append(_groups[i].position.y)
 	_build_prompt()
 	_play_entrance()
@@ -126,15 +132,16 @@ func _play_entrance() -> void:
 	_entrance.chain().tween_callback(func() -> void: _armed = true)
 
 
-func _build_group(pair: String, centre_x: float) -> Control:
-	var ids: Array = SHOWCASE.get(_suffix, SHOWCASE[" Deck"]).get(pair, [])
+func _build_group(deck: Dictionary, centre_x: float) -> Control:
+	var ids: Array = deck["cards"]
 	# The deck box is the front (left) slot of the fan; the four cards follow behind it.
 	var slots: int = ids.size() + 1
 	var fan_w: float = CARD_SIZE.x + FAN_STEP.x * (slots - 1)
 	var fan_h: float = CARD_SIZE.y + FAN_STEP.y * (slots - 1)
 
 	# The deck box: in front of every card, sitting where the first card would.
-	var box_tex: Texture2D = load("res://Image_Assets/Packs/" + str(DECK_ART.get(pair, "starterdeck1_d")) + ".png")
+	var box_path := "res://Image_Assets/Packs/" + str(deck["art"]) + ".png"
+	var box_tex: Texture2D = load(box_path) if ResourceLoader.exists(box_path) else null
 	var box_size := Vector2(BOX_HEIGHT * 0.623, BOX_HEIGHT)
 	if box_tex != null and box_tex.get_height() > 0:
 		box_size.x = BOX_HEIGHT * float(box_tex.get_width()) / float(box_tex.get_height())
@@ -176,7 +183,7 @@ func _build_group(pair: String, centre_x: float) -> Control:
 
 	var label := Label.new()
 	# The dialogue font, in sentence case -- the same face as every message box.
-	UIKit.set_label(label, "body", pair + _suffix, "field_fg", NAME_SIZE)
+	UIKit.set_label(label, "body", str(deck["title"]), "field_fg", NAME_SIZE)
 	label.add_theme_font_override("font", UITheme.font_card("body"))
 	label.add_theme_color_override("font_color", Color.WHITE)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -270,7 +277,7 @@ func _choose(index: int) -> void:
 	_armed = false
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gamemode_select)
 	visible = false
-	picked.emit(_pairs[index])
+	picked.emit(str(_decks[index]["id"]))
 
 
 ## The player answered No to "are you sure?": show the decks again.
