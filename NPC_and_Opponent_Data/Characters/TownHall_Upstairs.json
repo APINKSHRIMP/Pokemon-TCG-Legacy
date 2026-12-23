@@ -26,10 +26,10 @@
   "map": "TownHall_Upstairs",
   "calendar": {
     "opens": 8,
-    "authored_through": 10,
+    "authored_through": 11,
     "loop": {
       "from": 8,
-      "period": 3
+      "period": 4
     }
   },
   "npcs": {
@@ -39,7 +39,7 @@
         "repeat": "Wanna play a theme deck match?"
       },
       "move": "idle_right",
-      "days": "8-10",
+      "days": "8-11",
       "times": "M,A,E,N,B",
       "at": [-58, 72]
     }
@@ -47,7 +47,7 @@
   "opponents": {
     "Card Elder Hamish": {
       "at": [319, 141],
-      "days": "8-10",
+      "days": "8-11",
       "times": "M,A,E,N",
       "move": "idle_left",
       "requires": "flag: gym_challenge_complete",
@@ -63,7 +63,7 @@
     },
     "Card Elder Rayne": {
       "at": [319, 1],
-      "days": "8-10",
+      "days": "8-11",
       "times": "M,A,E,N",
       "move": "idle_left",
       "requires": "flag: gym_challenge_complete",
@@ -79,7 +79,7 @@
     },
     "Card Elder Waverly": {
       "at": [319, 71],
-      "days": "8-10",
+      "days": "8-11",
       "times": "M,A,E,N",
       "move": "idle_left",
       "requires": "flag: gym_challenge_complete",
@@ -92,6 +92,1988 @@
         "loss": "When you fail, get up and try again."
       },
       "sleeve": "Starter_Charizard"
+    },
+    "Cyclist Bethany": {
+      "at": [96, 22],
+      "days": "8",
+      "times": "M",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "free_retreat"
+        },
+        {
+          "type": "stage_damage_bonus",
+          "basic": 0,
+          "stage1": 10,
+          "stage2": 0
+        }
+      ],
+      "says": {
+        "meet": "I haven't touched the brakes since the top of the hill. I don't think I've GOT brakes!",
+        "repeat": "On your left!",
+        "first_win": "Puncture! I had a puncture!",
+        "rematch_win": "You were in my slipstream the whole way.",
+        "loss": "Whheeeeeeeeeee!"
+      },
+      "sleeve": "Arcanine"
+    },
+    "Basketball Player Jerome": {
+      "at": [207, 22],
+      "days": "8",
+      "times": "M",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "rainbow_energy"
+        },
+        {
+          "type": "bench_size_limit",
+          "size": 3
+        },
+        {
+          "type": "max_hp_modifier",
+          "amount": -10
+        }
+      ],
+      "says": {
+        "meet": "You can put it on the bench, behind the bench or in the car park. I can still reach it.",
+        "repeat": "Tip off!",
+        "first_win": "Blocked! How did you block THAT?",
+        "rematch_win": "I'm only getting taller, you know.",
+        "loss": "Nothing but net!"
+      },
+      "sleeve": "Machamp"
+    },
+    "Fortune Teller Esme": {
+      "at": [16, 149],
+      "days": "8",
+      "times": "M",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "extra_energy_per_turn",
+          "count": 2
+        },
+        {
+          "type": "ignore_resistance"
+        }
+      ],
+      "says": {
+        "meet": "Don't tell me. You've come to play cards. Oh, I AM good.",
+        "repeat": "I knew you'd be back. I wrote it down and everything.",
+        "first_win": "I didn't see that coming. Please don't tell my customers.",
+        "rematch_win": "The spirits are having an off day.",
+        "loss": "It's all in the cards. MY cards, luckily."
+      },
+      "sleeve": "Mew_2"
+    },
+    "Blacksmith Rowena": {
+      "at": [127, 149],
+      "days": "8",
+      "times": "M",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "energy_attach_halve_hp"
+        },
+        {
+          "type": "no_status_effects"
+        }
+      ],
+      "says": {
+        "meet": "I like my cards like my swords. Sharp at both ends and dangerous to be holding.",
+        "repeat": "Watch the edge. Both of them.",
+        "first_win": "A clean cut. I can respect that.",
+        "rematch_win": "Chipped my best blade on you.",
+        "loss": "It stings a bit, but you should see the other one."
+      },
+      "sleeve": "Meowth"
+    },
+    "Storm Chaser Bridget": {
+      "at": [239, 149],
+      "days": "8",
+      "times": "M",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "opening_hand_size",
+          "count": 10
+        },
+        {
+          "type": "extra_energy_per_turn",
+          "count": 2
+        },
+        {
+          "type": "ignore_resistance"
+        }
+      ],
+      "says": {
+        "meet": "I've driven towards every storm that's ever hit this island. Best one so far? Sharpedo week.",
+        "repeat": "There's another front moving in. Can you feel it?",
+        "first_win": "And then it just blew over. Typical.",
+        "rematch_win": "I'm going to need a taller aerial.",
+        "loss": "Lights out!"
+      },
+      "sleeve": "Electrode"
+    },
+    "Twins Pixie And Dot": {
+      "at": [96, 22],
+      "days": "8",
+      "times": "A",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "no_status_effects"
+        },
+        {
+          "type": "opening_hand_size",
+          "count": 6
+        }
+      ],
+      "says": {
+        "meet": "I'm Pixie!... I'm Dot!... We only shuffled once!... Because we were too excited!",
+        "repeat": "You're back!... You're back!... JINX!",
+        "first_win": "We lost!... We lost!... It was her fault!... It was HER fault!",
+        "rematch_win": "Best of a hundred!... Best of a MILLION!",
+        "loss": "We won!... We won!... High five!... Low five!"
+      },
+      "sleeve": "Energy_Lightning"
+    },
+    "Little Rascal Ozzie": {
+      "at": [207, 22],
+      "days": "8",
+      "times": "A",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "double_prizes"
+        },
+        {
+          "type": "max_hp_modifier",
+          "amount": -10
+        }
+      ],
+      "says": {
+        "meet": "BOO! You flinched! Two for flinching!",
+        "repeat": "BOO! ...You didn't even blink. No fair.",
+        "first_win": "MUUUUM! They didn't flinch!",
+        "rematch_win": "I'm telling on you!",
+        "loss": "You flinched! That's two! That's the RULES!"
+      },
+      "sleeve": "Energy_Colorless"
+    },
+    "Falconer Edmunda": {
+      "at": [16, 149],
+      "days": "8",
+      "times": "A",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "raw_damage_only"
+        },
+        {
+          "type": "ignore_weakness_and_resistance"
+        }
+      ],
+      "says": {
+        "meet": "They take a long time to get going. But when they do, I'd stand back. No, further.",
+        "repeat": "They're in the air already.",
+        "first_win": "Grounded! That doesn't happen often.",
+        "rematch_win": "I launched a bit too early there.",
+        "loss": "And THAT'S what we were all waiting for!"
+      },
+      "sleeve": "Energy_Fire"
+    },
+    "Lamp Collector Zahra": {
+      "at": [127, 149],
+      "days": "8",
+      "times": "A",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "extra_energy_per_turn",
+          "count": 3
+        },
+        {
+          "type": "evolved_damage_bonus",
+          "amount": 10
+        }
+      ],
+      "says": {
+        "meet": "You get three wishes. I've already used all of mine and they were all \"win this match\".",
+        "repeat": "I got my wishes back! Funny how that works.",
+        "first_win": "I should've been more careful how I worded that.",
+        "rematch_win": "I wished for a rematch and I've wasted another one.",
+        "loss": "Wish granted!"
+      },
+      "sleeve": "Lapras_2"
+    },
+    "Mushroom Farmer Edwin": {
+      "at": [239, 149],
+      "days": "8",
+      "times": "A",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "bench_size_limit",
+          "size": 3
+        },
+        {
+          "type": "stage_damage_bonus",
+          "basic": 0,
+          "stage1": 20,
+          "stage2": 0
+        }
+      ],
+      "says": {
+        "meet": "It's only a small shed so there isn't much room for the rest of them. The big fella takes up most of it.",
+        "repeat": "Close the door behind you, he doesn't like the light.",
+        "first_win": "I'll try growing him in the dark a bit longer.",
+        "rematch_win": "Right, back to the shed with him.",
+        "loss": "He's not much to look at but he's got a good right arm!"
+      },
+      "sleeve": "Weezing"
+    },
+    "Wrestling Fan Bruno": {
+      "at": [96, 22],
+      "days": "8",
+      "times": "E",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "stage_damage_bonus",
+          "basic": 0,
+          "stage1": 10,
+          "stage2": 30
+        },
+        {
+          "type": "evolve_full_heal"
+        }
+      ],
+      "says": {
+        "meet": "IN THE BLUE CORNER, THAT'S ME! IN THE RED CORNER, THAT'S YOU! DING DING!",
+        "repeat": "DING DING! ROUND TWO!",
+        "first_win": "He's down! He's down! ...That's me, I'm down.",
+        "rematch_win": "The belt stays with you then. For NOW.",
+        "loss": "AND THE CROWD GOES WILD!"
+      },
+      "sleeve": "Energy_Grass"
+    },
+    "Bird Keeper Rupert": {
+      "at": [207, 22],
+      "days": "8",
+      "times": "E",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "raw_damage_only"
+        }
+      ],
+      "says": {
+        "meet": "They've not been fed since this morning so mind your fingers.",
+        "repeat": "Have you got any seeds on you?",
+        "first_win": "Everyone back in the cage please. No, don't look at me like that.",
+        "rematch_win": "I'll bring bigger birds next time. Are there bigger birds?",
+        "loss": "Pecked to bits. They do love a new face."
+      },
+      "sleeve": "Snorlax_3"
+    },
+    "Mime Artist Etienne": {
+      "at": [16, 149],
+      "days": "8",
+      "times": "E",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "zero_attack_damage"
+        },
+        {
+          "type": "poison_damage_multiplier",
+          "multiplier": 2
+        }
+      ],
+      "says": {
+        "meet": "...",
+        "repeat": "...!",
+        "first_win": "...! ...?!",
+        "rematch_win": "...Bof.",
+        "loss": "...! *takes a bow*"
+      },
+      "sleeve": "Bulbasaur"
+    },
+    "Bell Collector Winifred": {
+      "at": [127, 149],
+      "days": "8",
+      "times": "E",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "type_damage_reduction",
+          "pokemon_type": "Water",
+          "amount": 10
+        },
+        {
+          "type": "no_status_effects"
+        }
+      ],
+      "says": {
+        "meet": "It's a very slow deck and I'm a very slow lady. We've all day haven't we?",
+        "repeat": "You came back! Most people your age don't have the patience.",
+        "first_win": "Oh you cracked it! Well done dear.",
+        "rematch_win": "I nearly had three heads that time, did you see?",
+        "loss": "Three heads! THREE! Oh my heart."
+      },
+      "sleeve": "Energy_Water"
+    },
+    "Pub Champion Sheila": {
+      "at": [239, 149],
+      "days": "8",
+      "times": "E",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "coin_flip_override",
+          "result": "heads"
+        },
+        {
+          "type": "max_hp_modifier",
+          "amount": -10
+        }
+      ],
+      "says": {
+        "meet": "They won't let me play in the league any more. Said it takes the fun out of it when nobody else gets a turn.",
+        "repeat": "Another? Go on then, I've not even sat down yet.",
+        "first_win": "Now THAT'S how you throw. Good girl. Good boy. Whichever.",
+        "rematch_win": "I'll be under that board practising all night.",
+        "loss": "Treble top, treble top, treble top. Never in doubt."
+      },
+      "sleeve": "Energy_Psychic"
+    },
+    "Nurse Winona": {
+      "at": [96, 22],
+      "days": "8",
+      "times": "N",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "healing_multiplier",
+          "multiplier": 2
+        },
+        {
+          "type": "max_hp_modifier",
+          "amount": 10
+        }
+      ],
+      "says": {
+        "meet": "This won't hurt a bit. Well, it won't hurt ME a bit.",
+        "repeat": "Roll your sleeve up, you're due another one.",
+        "first_win": "You're in remarkably good health, aren't you?",
+        "rematch_win": "I'll put you down as a repeat donor.",
+        "loss": "Just a pint. Maybe two. Have a biscuit."
+      },
+      "sleeve": "Caterpie"
+    },
+    "Matador Alejandro": {
+      "at": [207, 22],
+      "days": "8",
+      "times": "N",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "coin_flip_override",
+          "applies_to": "opponent",
+          "result": "heads"
+        },
+        {
+          "type": "ignore_resistance"
+        }
+      ],
+      "says": {
+        "meet": "You wave the cape. He gets angry. You step to one side. It is art.",
+        "repeat": "Ole! Once more!",
+        "first_win": "Today, the bull is gone and I am embarrassed.",
+        "rematch_win": "I stepped left. I should have stepped right.",
+        "loss": "OLE!"
+      },
+      "sleeve": "Energy_Fighting"
+    },
+    "Choir Leader Dorothea": {
+      "at": [16, 149],
+      "days": "8",
+      "times": "N",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "extra_energy_per_turn",
+          "count": 2
+        },
+        {
+          "type": "bench_size_limit",
+          "size": 3
+        }
+      ],
+      "says": {
+        "meet": "We do weddings, birthdays and card matches. And one, and two, and...",
+        "repeat": "From the top! And one, and two...",
+        "first_win": "We came in a bit flat at the end there.",
+        "rematch_win": "I'm blaming the altos.",
+        "loss": "Now THAT was a high note!"
+      },
+      "sleeve": "Wigglytuff"
+    },
+    "Pond Warden Percival": {
+      "at": [127, 149],
+      "days": "8",
+      "times": "N",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "rainbow_energy"
+        },
+        {
+          "type": "trainer_discard_cost",
+          "count": 1
+        }
+      ],
+      "says": {
+        "meet": "There's three ducks on my pond and not one of them is right in the head.",
+        "repeat": "They were asking about you. Well, one of them was. I think.",
+        "first_win": "And that's the ducks gone home.",
+        "rematch_win": "They've all got a headache now. So have I.",
+        "loss": "Quack! That one means \"good game\"."
+      },
+      "sleeve": "Squirtle_2"
+    },
+    "Showjumper Annabel": {
+      "at": [239, 149],
+      "days": "8",
+      "times": "N",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "free_retreat"
+        },
+        {
+          "type": "draw_count",
+          "count": 2
+        }
+      ],
+      "says": {
+        "meet": "Clear round today, I can feel it. Mind the hooves, they're a little bit on fire.",
+        "repeat": "She's all warmed up again. Literally.",
+        "first_win": "A refusal at the last fence. How embarrassing.",
+        "rematch_win": "Four faults to you. Fair enough.",
+        "loss": "And that's a clear round!"
+      },
+      "sleeve": "Charizard_Crimson"
+    },
+    "Pickpocket Rufus": {
+      "at": [96, 22],
+      "days": "9",
+      "times": "M",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "retreat_cost_modifier",
+          "amount": 1
+        },
+        {
+          "type": "type_damage_reduction",
+          "pokemon_type": "Grass",
+          "amount": 10
+        }
+      ],
+      "says": {
+        "meet": "I'm retired. Retired! But you'd be amazed what sticks to me.",
+        "repeat": "Is this yours? I found it in your pocket. I mean on the floor.",
+        "first_win": "Caught red handed. Fair play.",
+        "rematch_win": "That's it, I'm going properly straight now.",
+        "loss": "You can have it all back. Except the win."
+      },
+      "sleeve": "Exeggutor"
+    },
+    "Plumber Reginald": {
+      "at": [207, 22],
+      "days": "9",
+      "times": "M",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "no_retreat"
+        },
+        {
+          "type": "opening_hand_size",
+          "count": 9
+        }
+      ],
+      "says": {
+        "meet": "Forty years unblocking drains and I've learned one thing. Nobody gets out once they're stuck.",
+        "repeat": "Back for another go down the plughole?",
+        "first_win": "Ah, you've sprung me a leak there!",
+        "rematch_win": "Drained again. Every time!",
+        "loss": "And round and round you go. Glug glug glug."
+      },
+      "sleeve": "Karp"
+    },
+    "Con Artist Sebastian": {
+      "at": [16, 149],
+      "days": "9",
+      "times": "M",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "evolve_full_heal"
+        },
+        {
+          "type": "extra_energy_per_turn",
+          "count": 2
+        }
+      ],
+      "says": {
+        "meet": "Lovely to meet you. Have you met my associate? He's behind you. Only joking. ...Or am I?",
+        "repeat": "My associate speaks very highly of you.",
+        "first_win": "The jig is up. Run! No, not you, I was talking to the cat.",
+        "rematch_win": "I'd shake your hand but I'd like to keep my watch.",
+        "loss": "Pleasure doing business with you."
+      },
+      "sleeve": "Pokemon_Sprites"
+    },
+    "Costume Designer Margaux": {
+      "at": [127, 149],
+      "days": "9",
+      "times": "M",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "rainbow_energy"
+        },
+        {
+          "type": "no_status_effects"
+        }
+      ],
+      "says": {
+        "meet": "You'd never know that's a fox under there. I did the feathers myself.",
+        "repeat": "I've got a new outfit for her. You'll never guess what she is now.",
+        "first_win": "You saw straight through the disguise!",
+        "rematch_win": "The stitching must have been showing.",
+        "loss": "She fits right in, doesn't she?"
+      },
+      "sleeve": "Ninetales"
+    },
+    "Paramedic Rhiannon": {
+      "at": [239, 149],
+      "days": "9",
+      "times": "M",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "energy_attach_full_heal"
+        },
+        {
+          "type": "max_hp_modifier",
+          "amount": 10
+        }
+      ],
+      "says": {
+        "meet": "Everyone gets patched up on my shift. My side, anyway.",
+        "repeat": "Who's hurt? Nobody? Give it a minute.",
+        "first_win": "Right, that one's going to need a sit down and a cup of tea.",
+        "rematch_win": "I'm putting myself on a break after that.",
+        "loss": "Discharged! Next!"
+      },
+      "sleeve": "Gengar_4"
+    },
+    "Lost Property Officer Enid": {
+      "at": [96, 22],
+      "days": "9",
+      "times": "A",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "trainer_discard_cost",
+          "count": 1
+        },
+        {
+          "type": "draw_count",
+          "count": 2
+        }
+      ],
+      "says": {
+        "meet": "Is this one yours? How about this one? It all has to go somewhere, love, so it goes in the deck.",
+        "repeat": "Did you find your umbrella?",
+        "first_win": "You've claimed that one fair and square. Sign here.",
+        "rematch_win": "I had the right card. It's in here somewhere...",
+        "loss": "If nobody claims it in thirty days, it's mine!"
+      },
+      "sleeve": "Slowpoke_2"
+    },
+    "Greenhouse Keeper Tobias": {
+      "at": [207, 22],
+      "days": "9",
+      "times": "A",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "powers_blocked"
+        },
+        {
+          "type": "stage_damage_bonus",
+          "basic": 0,
+          "stage1": 20,
+          "stage2": 0
+        }
+      ],
+      "says": {
+        "meet": "People in greenhouses shouldn't throw stones. Leaves are fine though. Loads of leaves.",
+        "repeat": "Wipe your feet, you'll let the slugs in.",
+        "first_win": "That's a smashed pane, that is.",
+        "rematch_win": "I'll have the glazier round. Again.",
+        "loss": "Clean cut! Mind the edges."
+      },
+      "sleeve": "Weezing"
+    },
+    "Karate Master Hideo": {
+      "at": [16, 149],
+      "days": "9",
+      "times": "A",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "evolve_full_heal"
+        },
+        {
+          "type": "max_hp_modifier",
+          "amount": 20
+        }
+      ],
+      "says": {
+        "meet": "Many hits. Little hits. They do not matter. Only who is standing at the end.",
+        "repeat": "You return. So do I. Standing.",
+        "first_win": "I am... sitting down for a moment.",
+        "rematch_win": "My knees are not what they were.",
+        "loss": "You fell. I did not. That is all there is."
+      },
+      "sleeve": "Diglett"
+    },
+    "Rancher Clementine": {
+      "at": [127, 149],
+      "days": "9",
+      "times": "A",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "coin_flip_override",
+          "result": "heads"
+        },
+        {
+          "type": "double_prizes"
+        }
+      ],
+      "says": {
+        "meet": "He never misses, he never stops, and I've stopped paying for what he breaks.",
+        "repeat": "He's seen you. Oh he's seen you alright.",
+        "first_win": "Well I never. Somebody closed the gate.",
+        "rematch_win": "He's sulking. He's actually sulking.",
+        "loss": "Four heads. It's ALWAYS four heads. Isn't he wonderful?"
+      },
+      "sleeve": "Meowth"
+    },
+    "Postwoman Janice": {
+      "at": [239, 149],
+      "days": "9",
+      "times": "A",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "max_hp_modifier",
+          "amount": 20
+        },
+        {
+          "type": "draw_count",
+          "count": 2
+        }
+      ],
+      "says": {
+        "meet": "I've got something for you here. You just need to hit me and I'll hand it straight over.",
+        "repeat": "Another delivery! You'll have to sign for this one.",
+        "first_win": "I'll leave it with the neighbour.",
+        "rematch_win": "Undeliverable. I'll have to try again tomorrow.",
+        "loss": "Signed, sealed, delivered!"
+      },
+      "sleeve": "Arcanine"
+    },
+    "Lifeguard Brody": {
+      "at": [96, 22],
+      "days": "9",
+      "times": "E",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "max_hp_modifier",
+          "amount": -10
+        },
+        {
+          "type": "no_healing"
+        }
+      ],
+      "says": {
+        "meet": "No running, no diving, no healing. Those are the pool rules and I didn't write them.",
+        "repeat": "Shower before you get in please.",
+        "first_win": "Alright, everybody out of the pool!",
+        "rematch_win": "I need to go and get my whistle.",
+        "loss": "You've got to respect the water!"
+      },
+      "sleeve": "Jellicent"
+    },
+    "Night Gardener Imelda": {
+      "at": [207, 22],
+      "days": "9",
+      "times": "E",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "retreat_cost_modifier",
+          "amount": 2
+        },
+        {
+          "type": "poison_damage_multiplier",
+          "multiplier": 2
+        }
+      ],
+      "says": {
+        "meet": "Come and smell my flowers. They only open in the evening and you won't want to leave. You won't be able to, actually.",
+        "repeat": "Oh good, the flowers were asking after you.",
+        "first_win": "You held your breath the whole time, didn't you? Clever.",
+        "rematch_win": "Somebody's been at my flowers with the secateurs.",
+        "loss": "That's the poison settling in. Do sit down."
+      },
+      "sleeve": "Energy_Grass"
+    },
+    "Electrician Piers": {
+      "at": [16, 149],
+      "days": "9",
+      "times": "E",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "no_retreat"
+        },
+        {
+          "type": "draw_count",
+          "count": 2
+        }
+      ],
+      "says": {
+        "meet": "Whatever you do, don't touch that one. Or that one. Actually just keep your hands on your cards.",
+        "repeat": "It's all rewired. I'm fairly sure it's safe.",
+        "first_win": "You've tripped the whole building!",
+        "rematch_win": "I turned it off and on again and everything!",
+        "loss": "No power, no attack, no problem."
+      },
+      "sleeve": "Pikachu_Power_Grid"
+    },
+    "Night Porter Cedric": {
+      "at": [127, 149],
+      "days": "9",
+      "times": "E",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "retreat_cost_modifier",
+          "amount": 1
+        },
+        {
+          "type": "no_status_effects",
+          "applies_to": "opponent"
+        }
+      ],
+      "says": {
+        "meet": "Checking in? I'm afraid everybody who stays with us sleeps extremely well.",
+        "repeat": "Your usual room? You slept through breakfast last time.",
+        "first_win": "Up and about already? Most irregular.",
+        "rematch_win": "I shall have to have a word with the kitchen about that coffee.",
+        "loss": "Do not disturb. Quite right. Goodnight."
+      },
+      "sleeve": "Bulbasaur"
+    },
+    "Airfield Mechanic Sid": {
+      "at": [239, 149],
+      "days": "9",
+      "times": "E",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "double_prizes"
+        },
+        {
+          "type": "no_weakness",
+          "pokemon_name": "Lt. Surge's",
+          "applies_to": "opponent"
+        }
+      ],
+      "says": {
+        "meet": "Nothing takes off from here without my say so. Except those two. They never listen.",
+        "repeat": "Runway's clear. Off you go.",
+        "first_win": "Well, that's them grounded for a fortnight.",
+        "rematch_win": "I'll be checking those wings again.",
+        "loss": "Cleared for landing!"
+      },
+      "sleeve": "Energy_Colorless"
+    },
+    "Fire Marshal Grant": {
+      "at": [96, 22],
+      "days": "9",
+      "times": "N",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "extra_energy_per_turn",
+          "count": 2
+        },
+        {
+          "type": "trainer_discard_cost",
+          "count": 1
+        }
+      ],
+      "says": {
+        "meet": "I inspected this building myself, so I know exactly how fast it would go up. Shall we?",
+        "repeat": "I brought my own extinguisher this time.",
+        "first_win": "Alright, that's me put out.",
+        "rematch_win": "Doused. Again. I should be better at this.",
+        "loss": "And THAT is why you never open the door!"
+      },
+      "sleeve": "Energy_Fire"
+    },
+    "Weather Presenter Alistair": {
+      "at": [207, 22],
+      "days": "9",
+      "times": "N",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "coin_flip_override",
+          "result": "heads"
+        },
+        {
+          "type": "extra_energy_per_turn",
+          "count": 2
+        }
+      ],
+      "says": {
+        "meet": "Today's forecast is sunny spells, with a hundred percent chance of thunder directly over your bench.",
+        "repeat": "And now the outlook for the rest of your day... not good.",
+        "first_win": "Clear skies for you then. I'll correct that on the evening report.",
+        "rematch_win": "I did say \"chance of\".",
+        "loss": "And that's the weather. Back to you in the studio."
+      },
+      "sleeve": "Magnemite"
+    },
+    "Firework Maker Leopold": {
+      "at": [16, 149],
+      "days": "9",
+      "times": "N",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "max_hp_modifier",
+          "amount": 30
+        },
+        {
+          "type": "end_of_turn_heal",
+          "amount": 10
+        }
+      ],
+      "says": {
+        "meet": "Light it, stand well back, and never return to a lit firework. That's my only rule and I've broken it eleven times.",
+        "repeat": "I've got a bigger one round the back!",
+        "first_win": "A bit damp. I left the box outside.",
+        "rematch_win": "That's the last time I buy cheap matches.",
+        "loss": "OOOOOOOH! ...Aaaaaah!"
+      },
+      "sleeve": "Caterpie"
+    },
+    "Bouncer Vince": {
+      "at": [127, 149],
+      "days": "9",
+      "times": "N",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "coin_flip_override",
+          "result": "tails"
+        },
+        {
+          "type": "opening_hand_size",
+          "count": 9
+        }
+      ],
+      "says": {
+        "meet": "Bit packed in there behind you isn't it? You'd be surprised how much that hurts.",
+        "repeat": "You're on the list. You're ALWAYS on the list.",
+        "first_win": "Alright, alright. You can come in.",
+        "rematch_win": "I'll be finding out who let you in.",
+        "loss": "One in, one out, mate."
+      },
+      "sleeve": "Unown"
+    },
+    "Party Planner Felicity": {
+      "at": [239, 149],
+      "days": "9",
+      "times": "N",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "energy_attach_halve_hp"
+        },
+        {
+          "type": "rainbow_energy"
+        },
+        {
+          "type": "no_healing"
+        }
+      ],
+      "says": {
+        "meet": "When the music stops, whoever's holding all the damage is out! Ready?",
+        "repeat": "Ooh are we playing again? I'll wrap another one!",
+        "first_win": "It was me holding it! It's always me!",
+        "rematch_win": "I need more layers on that next time.",
+        "loss": "Music's stopped! And look who's holding it!"
+      },
+      "sleeve": "Lapras_2"
+    },
+    "Digger Driver Roy": {
+      "at": [96, 22],
+      "days": "10",
+      "times": "M",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "no_retreat"
+        },
+        {
+          "type": "type_damage_bonus",
+          "pokemon_type": "Fighting",
+          "amount": 10
+        }
+      ],
+      "says": {
+        "meet": "Nobody walks off my site until I say so. I might drag you off it though.",
+        "repeat": "Watch your toes. Digger's running.",
+        "first_win": "You've left a right hole in my plans.",
+        "rematch_win": "I'll need planning permission for a bigger one.",
+        "loss": "Mind the gap!"
+      },
+      "sleeve": "Machamp"
+    },
+    "Grandad Horace": {
+      "at": [207, 22],
+      "days": "10",
+      "times": "M",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "energy_attach_halve_hp"
+        },
+        {
+          "type": "max_hp_modifier",
+          "amount": 30
+        }
+      ],
+      "says": {
+        "meet": "Four generations of us and every one of us can give you a nasty nip. Family tradition.",
+        "repeat": "Come back for seconds? That's what I like to hear!",
+        "first_win": "You've got us all in the bucket!",
+        "rematch_win": "Your nan would have been proud of that one.",
+        "loss": "Never upset a big family. There's always another one coming."
+      },
+      "sleeve": "Energy_Water"
+    },
+    "Darts Captain Terry": {
+      "at": [16, 149],
+      "days": "10",
+      "times": "M",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "bench_size_limit",
+          "size": 3
+        },
+        {
+          "type": "max_hp_modifier",
+          "amount": -10
+        }
+      ],
+      "says": {
+        "meet": "Best of three legs? No? One's fine, I've got the van outside.",
+        "repeat": "Mind the oche. You're standing on it.",
+        "first_win": "Bounced off the wire. Unlucky Terry.",
+        "rematch_win": "You've got a better arm than half my team.",
+        "loss": "ONE HUNDRED AND... well, it was a lot anyway!"
+      },
+      "sleeve": "Squirtle_2"
+    },
+    "Perfumer Celestine": {
+      "at": [127, 149],
+      "days": "10",
+      "times": "M",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "poison_damage_multiplier",
+          "multiplier": 3
+        },
+        {
+          "type": "bench_size_limit",
+          "size": 3
+        }
+      ],
+      "says": {
+        "meet": "I mix all of these myself. You'll notice the first one straight away, and the second one tomorrow morning.",
+        "repeat": "I've bottled a new one. Would you sniff this for me?",
+        "first_win": "Did you have a peg on your nose that whole time?",
+        "rematch_win": "Too much top note, not enough poison.",
+        "loss": "Top notes of sleep, with a long lasting finish."
+      },
+      "sleeve": "Exeggutor"
+    },
+    "Cat Lady Agatha": {
+      "at": [239, 149],
+      "days": "10",
+      "times": "M",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "type_damage_reduction",
+          "pokemon_type": "Colorless",
+          "amount": 10
+        },
+        {
+          "type": "free_retreat"
+        }
+      ],
+      "says": {
+        "meet": "This is Tiddles, that's Mittens, and that one is Lord Pouncington the Third. He bites.",
+        "repeat": "Lord Pouncington's been asking for you. He's very hungry.",
+        "first_win": "Oh dear, everyone's hiding under the sofa now.",
+        "rematch_win": "They'll be off their food for a week!",
+        "loss": "Who's a good boy? Who is? You are! Not you, dear. Him."
+      },
+      "sleeve": "Snorlax_3"
+    },
+    "Street Food Chef Rosalind": {
+      "at": [96, 22],
+      "days": "10",
+      "times": "A",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "healing_multiplier",
+          "multiplier": 3
+        },
+        {
+          "type": "extra_energy_per_turn",
+          "count": 2
+        }
+      ],
+      "says": {
+        "meet": "It's got a kick to it, a burn after it, and then it starts healing you. Best seller.",
+        "repeat": "Extra hot this time?",
+        "first_win": "You asked for mild and you got mild. My mistake.",
+        "rematch_win": "That's put me right off my dinner.",
+        "loss": "Too spicy for you?"
+      },
+      "sleeve": "Charizard_Crimson"
+    },
+    "Fossil Hunter Digby": {
+      "at": [207, 22],
+      "days": "10",
+      "times": "A",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "stage_damage_bonus",
+          "basic": 0,
+          "stage1": 30,
+          "stage2": 0
+        },
+        {
+          "type": "max_hp_modifier",
+          "amount": 20
+        }
+      ],
+      "says": {
+        "meet": "They've waited a hundred million years for a rematch. You can wait five minutes for me to set up.",
+        "repeat": "What's another five minutes, eh?",
+        "first_win": "And it's extinct again.",
+        "rematch_win": "Back in the museum with you lot.",
+        "loss": "Older AND wiser!"
+      },
+      "sleeve": "Karp"
+    },
+    "Impressionist Marcel": {
+      "at": [16, 149],
+      "days": "10",
+      "times": "A",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "max_hp_modifier",
+          "amount": 30
+        },
+        {
+          "type": "rainbow_energy"
+        }
+      ],
+      "says": {
+        "meet": "Anything you can do, I can do. Slightly worse, but with more confidence.",
+        "repeat": "Anything you can do, I can do. Slightly worse, but with more confidence! See? I copied myself.",
+        "first_win": "I can't copy that. I wasn't watching properly.",
+        "rematch_win": "How did you do that? No, really, slower.",
+        "loss": "Look familiar?"
+      },
+      "sleeve": "Wigglytuff"
+    },
+    "Angry Gareth": {
+      "at": [127, 149],
+      "days": "10",
+      "times": "A",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "coin_flip_override",
+          "result": "tails"
+        },
+        {
+          "type": "end_of_turn_heal",
+          "amount": 10
+        }
+      ],
+      "says": {
+        "meet": "WHAT ARE YOU LOOKING AT?! ...Sorry. That was loud. Do you want a match?",
+        "repeat": "OH IT'S YOU AGAIN! ...That's nice actually. Match?",
+        "first_win": "I'M NOT EVEN ANGRY!!! ...I'm honestly not. That was really fun.",
+        "rematch_win": "RIGHT! THAT'S IT! ...I'm going to go and have a glass of water.",
+        "loss": "HA! ...Good effort though. Seriously."
+      },
+      "sleeve": "Electrode"
+    },
+    "Glassblower Matilda": {
+      "at": [239, 149],
+      "days": "10",
+      "times": "A",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "extra_energy_per_turn",
+          "count": 3
+        },
+        {
+          "type": "opening_hand_size",
+          "count": 10
+        }
+      ],
+      "says": {
+        "meet": "Keep it hot, keep it fed, and never ever turn your back on it.",
+        "repeat": "Furnace is up to temperature. Shall we?",
+        "first_win": "Gone cold on me. That'll be hours to heat back up.",
+        "rematch_win": "You let all the heat out again!",
+        "loss": "Lovely. Look at that glow!"
+      },
+      "sleeve": "Ninetales"
+    },
+    "Egg Seller Maureen": {
+      "at": [96, 22],
+      "days": "10",
+      "times": "E",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "rainbow_energy"
+        },
+        {
+          "type": "opening_hand_size",
+          "count": 5
+        }
+      ],
+      "says": {
+        "meet": "Half a dozen eggs, love? No? Just the match then. Don't shake the table!",
+        "repeat": "Free range they are. That's why I can never find them.",
+        "first_win": "Well that's that lot scrambled.",
+        "rematch_win": "You're a tough one to crack!",
+        "loss": "Sunny side up!"
+      },
+      "sleeve": "Weezing"
+    },
+    "Librarian Eunice": {
+      "at": [207, 22],
+      "days": "10",
+      "times": "E",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "powers_blocked"
+        },
+        {
+          "type": "extra_energy_per_turn",
+          "count": 2
+        }
+      ],
+      "says": {
+        "meet": "Shhh. No talking, no eating and absolutely NO Pokemon Powers.",
+        "repeat": "You're overdue. Sit down. Quietly.",
+        "first_win": "Well done. *whispers* Well done.",
+        "rematch_win": "There will be a fine for that.",
+        "loss": "Shhhhhhh."
+      },
+      "sleeve": "Jellicent"
+    },
+    "Dentist Rowland": {
+      "at": [16, 149],
+      "days": "10",
+      "times": "E",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "raw_damage_only"
+        },
+        {
+          "type": "ignore_resistance"
+        }
+      ],
+      "says": {
+        "meet": "Open wide. This one's just a check up. The next one's the drill. So's the one after.",
+        "repeat": "It's been six months already?",
+        "first_win": "Not a single cavity. Remarkable.",
+        "rematch_win": "You HAVE been flossing.",
+        "loss": "All done! You can rinse now."
+      },
+      "sleeve": "Energy_Fighting"
+    },
+    "Busker Flora": {
+      "at": [127, 149],
+      "days": "10",
+      "times": "E",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "coin_flip_override",
+          "result": "heads"
+        },
+        {
+          "type": "trainer_discard_cost",
+          "count": 1
+        }
+      ],
+      "says": {
+        "meet": "Any requests? I know three songs and they're all this one.",
+        "repeat": "Same song, second verse!",
+        "first_win": "I'll give you your money back.",
+        "rematch_win": "Tough crowd today.",
+        "loss": "Thank you! There's a hat just there if you enjoyed that."
+      },
+      "sleeve": "Pokemon_Sprites"
+    },
+    "Ghost Tour Guide Morwenna": {
+      "at": [239, 149],
+      "days": "10",
+      "times": "E",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "double_prizes"
+        },
+        {
+          "type": "extra_energy_per_turn",
+          "count": 2
+        },
+        {
+          "type": "damage_reduction",
+          "pokemon_name": "Rocket's",
+          "amount": 10,
+          "applies_to": "opponent"
+        }
+      ],
+      "says": {
+        "meet": "They say this building's haunted. I say it. I'm the one that says it. Two dollars fifty please.",
+        "repeat": "You heard the footsteps last time too, didn't you?",
+        "first_win": "Finally at rest. Until half past seven, when the next tour starts.",
+        "rematch_win": "I'll haunt YOU for that!",
+        "loss": "They always come back for one more. Woooooo!"
+      },
+      "sleeve": "Mew_2"
+    },
+    "Dressing Gown Cuthbert": {
+      "at": [96, 22],
+      "days": "10",
+      "times": "N",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "no_status_effects"
+        },
+        {
+          "type": "free_retreat"
+        }
+      ],
+      "says": {
+        "meet": "I've come straight from bed. I'm going straight back after as well.",
+        "repeat": "Is it morning? It feels like morning.",
+        "first_win": "Right. I'm going back to bed.",
+        "rematch_win": "I was asleep for most of that.",
+        "loss": "Wait, I won? I wasn't even properly awake!"
+      },
+      "sleeve": "Energy_Psychic"
+    },
+    "Market Trader Donovan": {
+      "at": [207, 22],
+      "days": "10",
+      "times": "N",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "energy_attach_full_heal"
+        },
+        {
+          "type": "retreat_cost_modifier",
+          "amount": 1
+        }
+      ],
+      "says": {
+        "meet": "Everything must go! Quite literally, they all run off the second you look at them.",
+        "repeat": "Back for more bargains?",
+        "first_win": "Sold! To the one with the good deck.",
+        "rematch_win": "I'll do you two for one next time. Hang on, no I won't.",
+        "loss": "No refunds!"
+      },
+      "sleeve": "Lapras_2"
+    },
+    "Caver Isolde": {
+      "at": [16, 149],
+      "days": "10",
+      "times": "N",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "max_hp_modifier",
+          "amount": -10
+        },
+        {
+          "type": "free_retreat"
+        }
+      ],
+      "says": {
+        "meet": "Turn your torch off a minute. Hear that? That's all of them waking up.",
+        "repeat": "They remember you. They're very excited.",
+        "first_win": "Lights on, everybody home.",
+        "rematch_win": "I'll find a deeper cave and get bigger ones.",
+        "loss": "You never even saw them coming. Nobody does."
+      },
+      "sleeve": "Energy_Grass"
+    },
+    "Salad Chef Bartholomew": {
+      "at": [127, 149],
+      "days": "10",
+      "times": "N",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "rainbow_energy"
+        },
+        {
+          "type": "evolved_damage_bonus",
+          "amount": 10
+        }
+      ],
+      "says": {
+        "meet": "Everyone says these two don't mix. You just have to shake it harder.",
+        "repeat": "I've added a bit of mustard this time.",
+        "first_win": "It's gone and separated again!",
+        "rematch_win": "That needed another shake.",
+        "loss": "Well blended!"
+      },
+      "sleeve": "Arcanine"
+    },
+    "Astronomer Ophelia": {
+      "at": [239, 149],
+      "days": "10",
+      "times": "N",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "evolve_full_heal"
+        },
+        {
+          "type": "evolved_damage_bonus",
+          "amount": 10
+        }
+      ],
+      "says": {
+        "meet": "The moon is always up there, even in the daytime. Mine's just closer.",
+        "repeat": "It's a waxing moon tonight. That's good for me.",
+        "first_win": "A total eclipse. Rare, but it does happen.",
+        "rematch_win": "I'll consult my charts. I blame Tuesday.",
+        "loss": "Everything looks better by moonlight. Except your chances."
+      },
+      "sleeve": "Meowth"
+    },
+    "Demolition Expert Dilys": {
+      "at": [96, 22],
+      "days": "11",
+      "times": "M",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "end_of_turn_heal",
+          "amount": 10
+        },
+        {
+          "type": "max_hp_modifier",
+          "amount": 20
+        }
+      ],
+      "says": {
+        "meet": "Hard hat on, ear defenders in, and stand behind that line. No, that line.",
+        "repeat": "You're keen! Most people only do this once.",
+        "first_win": "Well that didn't go off how I planned.",
+        "rematch_win": "A dud! I got sold a dud!",
+        "loss": "BOOM! Oh I LOVE this job."
+      },
+      "sleeve": "Bulbasaur"
+    },
+    "Beachcomber Coralie": {
+      "at": [207, 22],
+      "days": "11",
+      "times": "M",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "poison_damage_multiplier",
+          "multiplier": 2
+        },
+        {
+          "type": "ignore_resistance"
+        }
+      ],
+      "says": {
+        "meet": "I love the beach but it does follow you home. It's in my hair, it's in my bed, and it's all through this deck.",
+        "repeat": "I've still got some of it in my left shoe.",
+        "first_win": "I'm going to go and stand in the shower for an hour.",
+        "rematch_win": "Shaken right out of me!",
+        "loss": "You'll be finding that for weeks."
+      },
+      "sleeve": "Diglett"
+    },
+    "Rat Catcher Lenny": {
+      "at": [16, 149],
+      "days": "11",
+      "times": "M",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "max_hp_modifier",
+          "amount": 20
+        },
+        {
+          "type": "bench_size_limit",
+          "size": 3
+        }
+      ],
+      "says": {
+        "meet": "You think you've got one, and then there's another one behind it. And another one. They're lovely really.",
+        "repeat": "There's more of them now. Sorry.",
+        "first_win": "That's the last of them! I think.",
+        "rematch_win": "You brought cheese, didn't you?",
+        "loss": "They get everywhere!"
+      },
+      "sleeve": "Energy_Colorless"
+    },
+    "Chocolatier Colette": {
+      "at": [127, 149],
+      "days": "11",
+      "times": "M",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "coin_flip_override",
+          "result": "heads"
+        },
+        {
+          "type": "evolve_full_heal"
+        }
+      ],
+      "says": {
+        "meet": "They look tough but everybody's lovely in the middle. Except that one. That one's coffee.",
+        "repeat": "Would you like the last one? Nobody wants it, it's the coffee one.",
+        "first_win": "You went straight through the shell!",
+        "rematch_win": "I should have left you the coffee ones.",
+        "loss": "Crunch! And that's how you do that."
+      },
+      "sleeve": "Energy_Water"
+    },
+    "Orchestra Conductor Ludwig": {
+      "at": [239, 149],
+      "days": "11",
+      "times": "M",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "ignore_resistance"
+        },
+        {
+          "type": "type_damage_bonus",
+          "pokemon_type": "Lightning",
+          "amount": 10
+        }
+      ],
+      "says": {
+        "meet": "Quiet please. From the top, and I'd like it LOUD.",
+        "repeat": "The audience demands an encore!",
+        "first_win": "A flat ending. How disappointing.",
+        "rematch_win": "The percussion let me down again.",
+        "loss": "Bravo! Bravo! Oh, that's me. Thank you, thank you!"
+      },
+      "sleeve": "Energy_Lightning"
+    },
+    "Dinosaur Fan Rex": {
+      "at": [96, 22],
+      "days": "11",
+      "times": "A",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "coin_flip_override",
+          "result": "heads"
+        },
+        {
+          "type": "bench_size_limit",
+          "size": 3
+        }
+      ],
+      "says": {
+        "meet": "Did you know a boomerang bone hits you twice? Did you know most dinosaurs had bones? I know LOADS of bone facts.",
+        "repeat": "Do you want to hear another bone fact while I set up?",
+        "first_win": "Did you know you just won? That's a fact as well.",
+        "rematch_win": "My mum says I can stay for one more match.",
+        "loss": "Both heads! It's ALWAYS both heads!"
+      },
+      "sleeve": "Machamp"
+    },
+    "Sleep Researcher Cordelia": {
+      "at": [207, 22],
+      "days": "11",
+      "times": "A",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "max_hp_modifier",
+          "amount": 30
+        },
+        {
+          "type": "no_retreat"
+        }
+      ],
+      "says": {
+        "meet": "He's been asleep for three weeks now. Please, do whatever you like to him. It's for science.",
+        "repeat": "He rolled over since last time! It was very exciting.",
+        "first_win": "He woke up! Quick, write that down!",
+        "rematch_win": "I think that was just a snore.",
+        "loss": "Still asleep. Remarkable."
+      },
+      "sleeve": "Snorlax_3"
+    },
+    "River Warden Ingrid": {
+      "at": [16, 149],
+      "days": "11",
+      "times": "A",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "extra_energy_per_turn",
+          "count": 2
+        },
+        {
+          "type": "free_retreat",
+          "applies_to": "opponent"
+        }
+      ],
+      "says": {
+        "meet": "I don't keep any of them, I just like to look at them for a bit. Then they swim off and I do it again.",
+        "repeat": "They're biting today!",
+        "first_win": "That's the one that got away.",
+        "rematch_win": "I had it right there in the net!",
+        "loss": "Back in you go, little one. Better luck next time."
+      },
+      "sleeve": "Squirtle_2"
+    },
+    "Vinyl Collector Otis": {
+      "at": [127, 149],
+      "days": "11",
+      "times": "A",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "free_retreat"
+        },
+        {
+          "type": "trainer_discard_cost",
+          "count": 1
+        }
+      ],
+      "says": {
+        "meet": "It sounds better on vinyl. EVERYTHING sounds better on vinyl. Even losing.",
+        "repeat": "I'll flip it to the B side.",
+        "first_win": "That was a bit of a scratch on my record.",
+        "rematch_win": "Wrong speed. I had it on the wrong speed.",
+        "loss": "And that's going straight to number one!"
+      },
+      "sleeve": "Gengar_4"
+    },
+    "Card Sharp Lorenzo": {
+      "at": [239, 149],
+      "days": "11",
+      "times": "A",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "bench_size_limit",
+          "size": 3
+        },
+        {
+          "type": "type_damage_bonus",
+          "pokemon_type": "Grass",
+          "amount": 10
+        }
+      ],
+      "says": {
+        "meet": "I'm not cheating. I just happen to always have four of them.",
+        "repeat": "Same game? I've shuffled. You can check. Please don't check.",
+        "first_win": "You counted my cards, didn't you?",
+        "rematch_win": "The house doesn't usually lose. I'll be having a word with the house.",
+        "loss": "Four of a kind. What are the odds? High, actually."
+      },
+      "sleeve": "Caterpie"
+    },
+    "Anger Coach Serena": {
+      "at": [96, 22],
+      "days": "11",
+      "times": "E",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "no_status_effects"
+        },
+        {
+          "type": "ignore_weakness"
+        }
+      ],
+      "says": {
+        "meet": "Let it all out! Rage, shout, throw things! And then we shake hands after, okay?",
+        "repeat": "How did that make you feel last time?",
+        "first_win": "I feel... fine about that. I'm breathing. I'm fine.",
+        "rematch_win": "In through the nose, out through the mouth...",
+        "loss": "Doesn't that feel better? No? It does for me!"
+      },
+      "sleeve": "Energy_Fighting"
+    },
+    "Nanny Philippa": {
+      "at": [207, 22],
+      "days": "11",
+      "times": "E",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "bench_size_limit",
+          "size": 3
+        },
+        {
+          "type": "max_hp_modifier",
+          "amount": -10
+        },
+        {
+          "type": "no_healing"
+        }
+      ],
+      "says": {
+        "meet": "Shhh, I've only just got them down. If you wake them up you're putting them back to bed.",
+        "repeat": "They've had their milk and they're all tucked in.",
+        "first_win": "Now look, they're all wide awake!",
+        "rematch_win": "I'm going to have to do the bedtime story all over again.",
+        "loss": "Out like a light, bless them."
+      },
+      "sleeve": "Slowpoke_2"
+    },
+    "Aroma Therapist Willow": {
+      "at": [16, 149],
+      "days": "11",
+      "times": "E",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "healing_multiplier",
+          "multiplier": 2
+        }
+      ],
+      "says": {
+        "meet": "I don't really attack people. I just keep getting better until they give up.",
+        "repeat": "Same time as always? I've had a lovely rest.",
+        "first_win": "Pulled up by the roots! I'll grow back though.",
+        "rematch_win": "You found the weedkiller again then.",
+        "loss": "Patience. It works on everything in the end."
+      },
+      "sleeve": "Exeggutor"
+    },
+    "Lucky Guess Larry": {
+      "at": [127, 149],
+      "days": "11",
+      "times": "E",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "coin_flip_override",
+          "result": "heads"
+        },
+        {
+          "type": "opening_hand_size",
+          "count": 10
+        }
+      ],
+      "says": {
+        "meet": "Heads I win, tails you lose. Sounds fair to me!",
+        "repeat": "Same rules as before?",
+        "first_win": "How did you beat a guy who can't flip tails?",
+        "rematch_win": "I want my coin looked at.",
+        "loss": "Heads! Would you look at that!"
+      },
+      "sleeve": "Wigglytuff"
+    },
+    "Snake Charmer Indira": {
+      "at": [239, 149],
+      "days": "11",
+      "times": "E",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "type_damage_reduction",
+          "applies_to": "opponent",
+          "pokemon_type": "Grass",
+          "amount": 10
+        },
+        {
+          "type": "poison_damage_multiplier",
+          "multiplier": 2
+        }
+      ],
+      "says": {
+        "meet": "Don't look at my hands. Look at the snake. Lovely. Now you're poisoned.",
+        "repeat": "He's in a much better mood today. Mostly.",
+        "first_win": "He's gone back in his basket. He never does that.",
+        "rematch_win": "Wrong tune. That was my fault.",
+        "loss": "You kissed and made up. He just didn't mean it."
+      },
+      "sleeve": "Weezing"
+    },
+    "Dietician Prudence": {
+      "at": [96, 22],
+      "days": "11",
+      "times": "N",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "max_hp_modifier",
+          "amount": 50
+        },
+        {
+          "type": "no_healing"
+        }
+      ],
+      "says": {
+        "meet": "I only ever have half. Half a biscuit, half a cake, half of whatever's in front of me.",
+        "repeat": "Half a rematch? Oh go on, a whole one.",
+        "first_win": "I should have gone for the other half as well.",
+        "rematch_win": "Halfway there again. Story of my life.",
+        "loss": "Half and half again and half again. See? It adds up!"
+      },
+      "sleeve": "Pokemon_Sprites"
+    },
+    "Cleaner Doreen": {
+      "at": [207, 22],
+      "days": "11",
+      "times": "N",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "free_retreat"
+        },
+        {
+          "type": "poison_damage_multiplier",
+          "multiplier": 2
+        },
+        {
+          "type": "rainbow_energy"
+        }
+      ],
+      "says": {
+        "meet": "I've JUST mopped that. Go on then, walk across it, see what happens.",
+        "repeat": "Shoes OFF this time.",
+        "first_win": "You've left footprints all over my nice clean win.",
+        "rematch_win": "Did you bring your own mat or something?",
+        "loss": "Told you. There was a sign and everything."
+      },
+      "sleeve": "Energy_Grass"
+    },
+    "Referee Quentin": {
+      "at": [16, 149],
+      "days": "11",
+      "times": "N",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "energy_attach_halve_hp"
+        },
+        {
+          "type": "coin_flip_override",
+          "applies_to": "opponent",
+          "result": "heads"
+        }
+      ],
+      "says": {
+        "meet": "I want a good clean match. No biting, no scratching, and no arguing with the referee. I'm the referee.",
+        "repeat": "Shake hands. Coin toss. You know how this goes.",
+        "first_win": "I'm booking myself for that.",
+        "rematch_win": "I've checked the rule book. It's allowed. Sadly.",
+        "loss": "That's a red card! Off you go!"
+      },
+      "sleeve": "Unown"
+    },
+    "Dam Engineer Constance": {
+      "at": [127, 149],
+      "days": "11",
+      "times": "N",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "stage_damage_bonus",
+          "basic": 0,
+          "stage1": 10,
+          "stage2": 0
+        },
+        {
+          "type": "extra_energy_per_turn",
+          "count": 2
+        }
+      ],
+      "says": {
+        "meet": "It holds, and it holds, and it holds... and then it really, really doesn't.",
+        "repeat": "I'm hearing a creaking noise. It's probably fine.",
+        "first_win": "All under control. That's a shame actually.",
+        "rematch_win": "You'd make a decent dam yourself.",
+        "loss": "I'd move the furniture upstairs if I were you!"
+      },
+      "sleeve": "Karp"
+    },
+    "Footballer Mina": {
+      "at": [239, 149],
+      "days": "11",
+      "times": "N",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "raw_damage_only"
+        },
+        {
+          "type": "extra_energy_per_turn",
+          "count": 2
+        }
+      ],
+      "says": {
+        "meet": "I play up front so I don't really do defending. Ready for kick off?",
+        "repeat": "Second half! Change ends!",
+        "first_win": "Full time. Fair result, that.",
+        "rematch_win": "I'm asking for a video review.",
+        "loss": "GOOOOAAAAL!"
+      },
+      "sleeve": "Jellicent"
     }
   }
 }

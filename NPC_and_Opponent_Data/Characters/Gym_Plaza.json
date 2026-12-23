@@ -251,9 +251,15 @@
         "mode": "loop",
         "steps": [
           {"to": [110, 0]},
-          {"wait": 1, "idle": "idle_down"},
+          {
+            "wait": 1,
+            "idle": "idle_down"
+          },
           {"to": [0, 0]},
-          {"wait": 1, "idle": "idle_down"}
+          {
+            "wait": 1,
+            "idle": "idle_down"
+          }
         ]
       },
       "says": {
@@ -302,7 +308,10 @@
         "mode": "pingpong",
         "steps": [
           {"to": [0, 180]},
-          {"wait": 4, "idle": "idle_left"}
+          {
+            "wait": 4,
+            "idle": "idle_left"
+          }
         ]
       },
       "says": {
@@ -363,9 +372,15 @@
         "mode": "loop",
         "steps": [
           {"to": [200, 0]},
-          {"wait": 2, "idle": "idle_down"},
+          {
+            "wait": 2,
+            "idle": "idle_down"
+          },
           {"to": [0, 0]},
-          {"wait": 2, "idle": "idle_down"}
+          {
+            "wait": 2,
+            "idle": "idle_down"
+          }
         ]
       },
       "says": {
@@ -427,6 +442,60 @@
         {
           "days": "16",
           "times": "M,A,E"
+        }
+      ]
+    },
+    "Gym Hero Blaine": {
+      "at": [2250, 1450],
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "sleeve": "Arcanine",
+      "says": {
+        "meet": "Hah! Quiz time, champ! How many Fire Energy can one man fit in one deck? Come and find out!",
+        "repeat": "Hah! Quiz time! Same question, and I've added another one!",
+        "first_win": "Correct! Full marks! And I've got ash in my moustache again.",
+        "rematch_win": "Hah! Out of fuel! I didn't think that was possible!",
+        "loss": "Wrong answer! The correct answer was FORTY FOUR!"
+      },
+      "when": [
+        {
+          "days": "13",
+          "times": "M,A"
+        },
+        {
+          "days": "14",
+          "times": "A,E"
+        },
+        {
+          "days": "16",
+          "times": "M,A"
+        }
+      ]
+    },
+    "Gym Hero Giovanni": {
+      "at": [2250, 1640],
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "sleeve": "Rocket_Giovanni",
+      "says": {
+        "meet": "The champion. I don't often lose, and I never forget it when I do. Consider this a business meeting.",
+        "repeat": "I've cleared my schedule. Again. Sit.",
+        "first_win": "Hm. I underestimated the asking price.",
+        "rematch_win": "You would have done very well working for me. A pity.",
+        "loss": "Everything has a price. That was yours."
+      },
+      "when": [
+        {
+          "days": "13",
+          "times": "E,N"
+        },
+        {
+          "days": "15",
+          "times": "A,E"
+        },
+        {
+          "days": "16",
+          "times": "N"
         }
       ]
     }

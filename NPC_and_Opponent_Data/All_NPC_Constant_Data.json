@@ -3163,6 +3163,894 @@
       "deck": "ESP Foresight",
       "message_colour": "lilac",
       "stars": 3
+    },
+    "Cyclist Bethany": {
+      "stars": 3,
+      "deck": "Freewheel",
+      "prize_cards": 4,
+      "sprite": "Cyclist_F2",
+      "message_colour": "aqua",
+      "music": "Calm Battle (PMDTD Surrounded Sea)",
+      "cash_reward": "150",
+      "coin_reward": "Raichu Gold 3"
+    },
+    "Basketball Player Jerome": {
+      "stars": 3,
+      "deck": "The Long Arm",
+      "prize_cards": 4,
+      "sprite": "RisingStar_M",
+      "message_colour": "orange",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "cash_reward": "150",
+      "coin_reward": "Zz Mimikyu Gold"
+    },
+    "Fortune Teller Esme": {
+      "stars": 4,
+      "deck": "Cold Reading",
+      "prize_cards": 6,
+      "sprite": "FurisodeGirl4",
+      "message_colour": "purple",
+      "music": "Medium Battle (PMDRT Mt Freeze)",
+      "cash_reward": "180",
+      "coin_reward": "Mewtwo Gold"
+    },
+    "Blacksmith Rowena": {
+      "stars": 5,
+      "deck": "Cut Both Ways",
+      "prize_cards": 4,
+      "sprite": "BattleGirl4",
+      "message_colour": "dark_red",
+      "music": "Dark_battle (PTCG2 Duel Vs Team GR)",
+      "cash_reward": "170",
+      "coin_reward": "Persian Silver"
+    },
+    "Storm Chaser Bridget": {
+      "stars": 5,
+      "deck": "Power Cut",
+      "prize_cards": 6,
+      "sprite": "WingGlider_F",
+      "message_colour": "dark_blue",
+      "music": "Dark_battle_2 (PTCG2 Colorless Altar A Dark Dwelling)",
+      "cash_reward": "190",
+      "coin_reward": "Zapdos Gold"
+    },
+    "Twins Pixie And Dot": {
+      "stars": 3,
+      "deck": "Live Wires",
+      "prize_cards": 6,
+      "sprite": "Twins",
+      "message_colour": "yellow",
+      "music": "Calm Battle 3 (PMDTD Drenched Bluff)",
+      "cash_reward": "170",
+      "coin_reward": "Pikachu Silver 3"
+    },
+    "Little Rascal Ozzie": {
+      "stars": 3,
+      "deck": "Two for Flinching",
+      "prize_cards": 6,
+      "sprite": "Preschooler_M",
+      "message_colour": "orange",
+      "music": "Fun Battle 3 (PMDTD Craggy Coast)",
+      "cash_reward": "170",
+      "coin_reward": "Raticate Silver"
+    },
+    "Falconer Edmunda": {
+      "stars": 4,
+      "deck": "Trial by Fire",
+      "prize_cards": 6,
+      "sprite": "DragonTamer3",
+      "message_colour": "light_red",
+      "music": "Medium Battle (PMDTD Mt Bristle)",
+      "cash_reward": "180",
+      "coin_reward": "Charizard Gold"
+    },
+    "Lamp Collector Zahra": {
+      "stars": 5,
+      "deck": "Three Wishes",
+      "prize_cards": 6,
+      "sprite": "FurisodeGirl3",
+      "message_colour": "aqua",
+      "music": "Easy tense Battle (Pinball Catchem Evolution in Blue Field)",
+      "cash_reward": "190",
+      "coin_reward": "Gyarados Gold"
+    },
+    "Mushroom Farmer Edwin": {
+      "stars": 2,
+      "deck": "Room for One",
+      "prize_cards": 4,
+      "sprite": "Camper_M2",
+      "message_colour": "dark_green",
+      "music": "Calm Battle (PMDTD Surrounded Sea)",
+      "cash_reward": "140",
+      "coin_reward": "Parasect Green"
+    },
+    "Wrestling Fan Bruno": {
+      "stars": 4,
+      "deck": "Royal Rumble",
+      "prize_cards": 6,
+      "sprite": "BlackBelt4",
+      "message_colour": "purple",
+      "music": "Medium Battle 5 (PMDX Mt Steel)",
+      "cash_reward": "180",
+      "coin_reward": "Energies Purple"
+    },
+    "Bird Keeper Rupert": {
+      "stars": 5,
+      "deck": "A Bit Peckish",
+      "prize_cards": 4,
+      "sprite": "BirdKeeper_M2",
+      "message_colour": "yellow",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)",
+      "cash_reward": "170",
+      "coin_reward": "Spearow Red"
+    },
+    "Mime Artist Etienne": {
+      "stars": 5,
+      "deck": "No Hands",
+      "prize_cards": 4,
+      "sprite": "Rogue",
+      "message_colour": "white",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)",
+      "cash_reward": "170",
+      "coin_reward": "Haunter Purple"
+    },
+    "Bell Collector Winifred": {
+      "stars": 2,
+      "deck": "Triple Cannon Club",
+      "prize_cards": 6,
+      "sprite": "Madame2",
+      "message_colour": "light_blue",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "cash_reward": "160",
+      "coin_reward": "Blastoise Blue 3"
+    },
+    "Pub Champion Sheila": {
+      "stars": 3,
+      "deck": "One Hundred and Eighty",
+      "prize_cards": 4,
+      "sprite": "Veteran_F3",
+      "message_colour": "light_red",
+      "music": "Fun_battle (Pinball Red Field)",
+      "cash_reward": "150",
+      "coin_reward": "Arcanine Gold"
+    },
+    "Nurse Winona": {
+      "stars": 5,
+      "deck": "Blood Bank",
+      "prize_cards": 6,
+      "sprite": "Doctor_F",
+      "message_colour": "light_red",
+      "music": "Outlaw_battle (PMDTD Outlaw)",
+      "cash_reward": "190",
+      "coin_reward": "Chansey Silver 2"
+    },
+    "Matador Alejandro": {
+      "stars": 5,
+      "deck": "Seeing Red",
+      "prize_cards": 6,
+      "sprite": "Veteran_M5",
+      "message_colour": "dark_red",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)",
+      "cash_reward": "190",
+      "coin_reward": "Growlithe Red"
+    },
+    "Choir Leader Dorothea": {
+      "stars": 3,
+      "deck": "Bell Ringers",
+      "prize_cards": 6,
+      "sprite": "PokemonBreeder_F5",
+      "message_colour": "lilac",
+      "music": "Jolly_battle (Pinball Hi Score Screen)",
+      "cash_reward": "170",
+      "coin_reward": "Chansey Green"
+    },
+    "Pond Warden Percival": {
+      "stars": 3,
+      "deck": "Odd Ducks",
+      "prize_cards": 6,
+      "sprite": "Fisher_M4",
+      "message_colour": "yellow",
+      "music": "Jolly_battle 2 (Pinball Catchem Evolution in Red Field)",
+      "cash_reward": "170",
+      "coin_reward": "Psyduck Gold"
+    },
+    "Showjumper Annabel": {
+      "stars": 4,
+      "deck": "Hot to Trot",
+      "prize_cards": 6,
+      "sprite": "CowGirl",
+      "message_colour": "orange",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)",
+      "cash_reward": "180",
+      "coin_reward": "Ponyta Blue"
+    },
+    "Pickpocket Rufus": {
+      "stars": 5,
+      "deck": "Sticky Fingers",
+      "prize_cards": 6,
+      "sprite": "Delinquent",
+      "message_colour": "grey",
+      "music": "Tense Battle 2 (PMDX Buried Relic)",
+      "cash_reward": "190",
+      "coin_reward": "Meowth Silver"
+    },
+    "Plumber Reginald": {
+      "stars": 3,
+      "deck": "Down the Plug",
+      "prize_cards": 6,
+      "sprite": "Janitor3",
+      "message_colour": "dark_blue",
+      "music": "Laid Back Battle (Pinball Blue Field)",
+      "cash_reward": "170",
+      "coin_reward": "coin_pokeball_blue"
+    },
+    "Con Artist Sebastian": {
+      "stars": 3,
+      "deck": "Thick as Thieves",
+      "prize_cards": 6,
+      "sprite": "OfficeWorker_M3",
+      "message_colour": "black",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)",
+      "cash_reward": "170",
+      "coin_reward": "Meowth Gold"
+    },
+    "Costume Designer Margaux": {
+      "stars": 4,
+      "deck": "Fox in the Henhouse",
+      "prize_cards": 6,
+      "sprite": "Model_F",
+      "message_colour": "dark_pink",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)",
+      "cash_reward": "180",
+      "coin_reward": "Ninetales Gold"
+    },
+    "Paramedic Rhiannon": {
+      "stars": 5,
+      "deck": "Hospital Pass",
+      "prize_cards": 6,
+      "sprite": "PokemonRanger_F3",
+      "message_colour": "light_red",
+      "music": "Tense_battle (PTCG2 GRs Lightning Psychic Forts)",
+      "cash_reward": "190",
+      "coin_reward": "Chansey Pink"
+    },
+    "Lost Property Officer Enid": {
+      "stars": 2,
+      "deck": "Lost Property",
+      "prize_cards": 6,
+      "sprite": "Socialite3",
+      "message_colour": "grey",
+      "music": "Calm Battle 3 (PMDTD Drenched Bluff)",
+      "cash_reward": "160",
+      "coin_reward": "Metapod Green"
+    },
+    "Greenhouse Keeper Tobias": {
+      "stars": 3,
+      "deck": "Safety Glass",
+      "prize_cards": 6,
+      "sprite": "PokemonBreeder_M3",
+      "message_colour": "green",
+      "music": "Calm Battle (PMDTD Surrounded Sea)",
+      "cash_reward": "170",
+      "coin_reward": "Bulbasaur Gold"
+    },
+    "Karate Master Hideo": {
+      "stars": 4,
+      "deck": "Last Man Standing",
+      "prize_cards": 6,
+      "sprite": "BlackBelt7",
+      "message_colour": "orange",
+      "music": "Medium_battle 2 (PMDTD Amp Plains)",
+      "cash_reward": "180",
+      "coin_reward": "Hitmonlee Brown"
+    },
+    "Rancher Clementine": {
+      "stars": 5,
+      "deck": "Bull in a Coin Shop",
+      "prize_cards": 6,
+      "sprite": "Rancher_F",
+      "message_colour": "dark_red",
+      "music": "Worrying_Battle (PTCG2 GRs Fire Fighting Forts)",
+      "cash_reward": "190",
+      "coin_reward": "Kabuto Gold"
+    },
+    "Postwoman Janice": {
+      "stars": 5,
+      "deck": "Return to Sender",
+      "prize_cards": 6,
+      "sprite": "Postman",
+      "message_colour": "dark_blue",
+      "music": "Dark_battle (PTCG2 Duel Vs Team GR)",
+      "cash_reward": "190",
+      "coin_reward": "Lucario Red"
+    },
+    "Lifeguard Brody": {
+      "stars": 3,
+      "deck": "Ring Round the Bath",
+      "prize_cards": 6,
+      "sprite": "Triathlete",
+      "message_colour": "aqua",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "cash_reward": "170",
+      "coin_reward": "Vaporeon Silver"
+    },
+    "Night Gardener Imelda": {
+      "stars": 4,
+      "deck": "Closing Time",
+      "prize_cards": 6,
+      "sprite": "Madame3",
+      "message_colour": "dark_green",
+      "music": "normal_battle (PTCG Normal Duel)",
+      "cash_reward": "180",
+      "coin_reward": "Zz Venusaur Green"
+    },
+    "Electrician Piers": {
+      "stars": 5,
+      "deck": "Circuit Breaker",
+      "prize_cards": 6,
+      "sprite": "Worker3",
+      "message_colour": "yellow",
+      "music": "Dark_battle_2 (PTCG2 Colorless Altar A Dark Dwelling)",
+      "cash_reward": "190",
+      "coin_reward": "Pikachu Silver"
+    },
+    "Night Porter Cedric": {
+      "stars": 5,
+      "deck": "The Night Porter",
+      "prize_cards": 6,
+      "sprite": "CafeMaster",
+      "message_colour": "black",
+      "music": "Easy tense Battle (Pinball Catchem Evolution in Blue Field)",
+      "cash_reward": "190",
+      "coin_reward": "Parasect Red"
+    },
+    "Airfield Mechanic Sid": {
+      "stars": 3,
+      "deck": "Grounded",
+      "prize_cards": 4,
+      "sprite": "Worker4",
+      "message_colour": "grey",
+      "music": "Calm Battle 3 (PMDTD Drenched Bluff)",
+      "cash_reward": "150",
+      "coin_reward": "Corviknight Silver"
+    },
+    "Fire Marshal Grant": {
+      "stars": 4,
+      "deck": "Backdraft",
+      "prize_cards": 6,
+      "sprite": "Kindler",
+      "message_colour": "light_red",
+      "music": "weird_battle (PTCG Imakuni)",
+      "cash_reward": "180",
+      "coin_reward": "Charmander Gold"
+    },
+    "Weather Presenter Alistair": {
+      "stars": 5,
+      "deck": "A Bolt from the Blue",
+      "prize_cards": 6,
+      "sprite": "Model_M",
+      "message_colour": "light_blue",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)",
+      "cash_reward": "190",
+      "coin_reward": "Zapdos Gold 2"
+    },
+    "Firework Maker Leopold": {
+      "stars": 5,
+      "deck": "Light the Blue Touchpaper",
+      "prize_cards": 6,
+      "sprite": "DragonTamer2",
+      "message_colour": "dark_pink",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)",
+      "cash_reward": "190",
+      "coin_reward": "Volcanion Red"
+    },
+    "Bouncer Vince": {
+      "stars": 3,
+      "deck": "Crowd Trouble",
+      "prize_cards": 6,
+      "sprite": "BlackBelt",
+      "message_colour": "grey",
+      "music": "Fun Battle 3 (PMDTD Craggy Coast)",
+      "cash_reward": "170",
+      "coin_reward": "coin_pokeball_red"
+    },
+    "Party Planner Felicity": {
+      "stars": 3,
+      "deck": "Pass the Parcel",
+      "prize_cards": 4,
+      "sprite": "Beauty5",
+      "message_colour": "light_pink",
+      "music": "Fun_battle (Pinball Red Field)",
+      "cash_reward": "150",
+      "coin_reward": "Mew Pink"
+    },
+    "Digger Driver Roy": {
+      "stars": 5,
+      "deck": "Earth Movers",
+      "prize_cards": 6,
+      "sprite": "Worker5",
+      "message_colour": "yellow",
+      "music": "Outlaw_battle (PMDTD Outlaw)",
+      "cash_reward": "190",
+      "coin_reward": "Infernape Gallade Gold"
+    },
+    "Grandad Horace": {
+      "stars": 5,
+      "deck": "The Family Claw",
+      "prize_cards": 6,
+      "sprite": "Janitor2",
+      "message_colour": "orange",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)",
+      "cash_reward": "190",
+      "coin_reward": "Mudkip Blue"
+    },
+    "Darts Captain Terry": {
+      "stars": 3,
+      "deck": "Darts League",
+      "prize_cards": 4,
+      "sprite": "PokeFan_M4",
+      "message_colour": "dark_blue",
+      "music": "Jolly_battle (Pinball Hi Score Screen)",
+      "cash_reward": "150",
+      "coin_reward": "Seadra Blue"
+    },
+    "Perfumer Celestine": {
+      "stars": 3,
+      "deck": "Something in the Air",
+      "prize_cards": 4,
+      "sprite": "Beauty4",
+      "message_colour": "light_pink",
+      "music": "Jolly_battle 2 (Pinball Catchem Evolution in Red Field)",
+      "cash_reward": "150",
+      "coin_reward": "Koffing Purple"
+    },
+    "Cat Lady Agatha": {
+      "stars": 4,
+      "deck": "Paws for Thought",
+      "prize_cards": 4,
+      "sprite": "Madame4",
+      "message_colour": "lilac",
+      "music": "Medium Battle (PMDRT Mt Freeze)",
+      "cash_reward": "160",
+      "coin_reward": "Eevee Blue"
+    },
+    "Street Food Chef Rosalind": {
+      "stars": 5,
+      "deck": "Out of the Frying Pan",
+      "prize_cards": 6,
+      "sprite": "Waitress2",
+      "message_colour": "light_red",
+      "music": "Tense Battle 2 (PMDX Buried Relic)",
+      "cash_reward": "190",
+      "coin_reward": "Ninetales Red"
+    },
+    "Fossil Hunter Digby": {
+      "stars": 2,
+      "deck": "Stone Age",
+      "prize_cards": 4,
+      "sprite": "PokemonRanger_M4",
+      "message_colour": "dark_green",
+      "music": "Easy Battle 2 (PMDTD Foggy Forest)",
+      "cash_reward": "140",
+      "coin_reward": "Kleavor Brown"
+    },
+    "Impressionist Marcel": {
+      "stars": 3,
+      "deck": "Send It Back",
+      "prize_cards": 4,
+      "sprite": "Artist_M3",
+      "message_colour": "lilac",
+      "music": "Laid Back Battle (Pinball Blue Field)",
+      "cash_reward": "150",
+      "coin_reward": "Zz Munchlax Blue"
+    },
+    "Angry Gareth": {
+      "stars": 4,
+      "deck": "A Short Fuse",
+      "prize_cards": 6,
+      "sprite": "PunkGuy",
+      "message_colour": "dark_red",
+      "music": "Medium Battle (PMDTD Mt Bristle)",
+      "cash_reward": "180",
+      "coin_reward": "Energies Red"
+    },
+    "Glassblower Matilda": {
+      "stars": 5,
+      "deck": "Feed the Furnace",
+      "prize_cards": 6,
+      "sprite": "Teacher2",
+      "message_colour": "light_red",
+      "music": "Tense_battle (PTCG2 GRs Lightning Psychic Forts)",
+      "cash_reward": "190",
+      "coin_reward": "Zz Charizard Red"
+    },
+    "Egg Seller Maureen": {
+      "stars": 1,
+      "deck": "Shell Game",
+      "prize_cards": 6,
+      "sprite": "PokeFan_F4",
+      "message_colour": "white",
+      "music": "Easy Battle 2 (PMDTD Foggy Forest)",
+      "cash_reward": "150",
+      "coin_reward": "Zz Psyduck Gold"
+    },
+    "Librarian Eunice": {
+      "stars": 3,
+      "deck": "Silent Partner",
+      "prize_cards": 6,
+      "sprite": "SchoolKid_F3",
+      "message_colour": "grey",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)",
+      "cash_reward": "170",
+      "coin_reward": "Mew Silver"
+    },
+    "Dentist Rowland": {
+      "stars": 4,
+      "deck": "Double Drilling",
+      "prize_cards": 6,
+      "sprite": "Doctor_M2",
+      "message_colour": "white",
+      "music": "Medium Battle 5 (PMDX Mt Steel)",
+      "cash_reward": "180",
+      "coin_reward": "Pikachu Snorlax Silver"
+    },
+    "Busker Flora": {
+      "stars": 4,
+      "deck": "Spare Change",
+      "prize_cards": 4,
+      "sprite": "Guitarist_F",
+      "message_colour": "yellow",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)",
+      "cash_reward": "160",
+      "coin_reward": "Zzz Pokeball Gold"
+    },
+    "Ghost Tour Guide Morwenna": {
+      "stars": 5,
+      "deck": "Unfinished Business",
+      "prize_cards": 6,
+      "sprite": "PunkGirl",
+      "message_colour": "purple",
+      "music": "Worrying_Battle (PTCG2 GRs Fire Fighting Forts)",
+      "cash_reward": "190",
+      "coin_reward": "Zz Gengar Silver"
+    },
+    "Dressing Gown Cuthbert": {
+      "stars": 3,
+      "deck": "Late Checkout",
+      "prize_cards": 6,
+      "sprite": "Gentleman8",
+      "message_colour": "light_pink",
+      "music": "Calm Battle (PMDTD Surrounded Sea)",
+      "cash_reward": "170",
+      "coin_reward": "Stunfisk Gold"
+    },
+    "Market Trader Donovan": {
+      "stars": 4,
+      "deck": "Flee Market",
+      "prize_cards": 6,
+      "sprite": "Boarder",
+      "message_colour": "light_blue",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)",
+      "cash_reward": "180",
+      "coin_reward": "Starmie Gold"
+    },
+    "Caver Isolde": {
+      "stars": 5,
+      "deck": "Bat Signal",
+      "prize_cards": 4,
+      "sprite": "RuinManiac_F",
+      "message_colour": "purple",
+      "music": "Dark_battle (PTCG2 Duel Vs Team GR)",
+      "cash_reward": "170",
+      "coin_reward": "Energies Brown"
+    },
+    "Salad Chef Bartholomew": {
+      "stars": 5,
+      "deck": "Oil and Water",
+      "prize_cards": 6,
+      "sprite": "Janitor",
+      "message_colour": "dark_green",
+      "music": "Dark_battle_2 (PTCG2 Colorless Altar A Dark Dwelling)",
+      "cash_reward": "190",
+      "coin_reward": "Ninetales Silver"
+    },
+    "Astronomer Ophelia": {
+      "stars": 3,
+      "deck": "By Moonlight",
+      "prize_cards": 6,
+      "sprite": "Scientist_F2",
+      "message_colour": "dark_blue",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "cash_reward": "170",
+      "coin_reward": "Clefairy Gold"
+    },
+    "Demolition Expert Dilys": {
+      "stars": 4,
+      "deck": "Hazard Pay",
+      "prize_cards": 6,
+      "sprite": "Worker7",
+      "message_colour": "yellow",
+      "music": "Medium_battle 2 (PMDTD Amp Plains)",
+      "cash_reward": "180",
+      "coin_reward": "Voltorb Red"
+    },
+    "Beachcomber Coralie": {
+      "stars": 4,
+      "deck": "Sand in Your Shoes",
+      "prize_cards": 6,
+      "sprite": "ParasolLady4",
+      "message_colour": "orange",
+      "music": "normal_battle (PTCG Normal Duel)",
+      "cash_reward": "180",
+      "coin_reward": "Sandshrew Brown"
+    },
+    "Rat Catcher Lenny": {
+      "stars": 5,
+      "deck": "Roll With It",
+      "prize_cards": 6,
+      "sprite": "BugManiac",
+      "message_colour": "purple",
+      "music": "Easy tense Battle (Pinball Catchem Evolution in Blue Field)",
+      "cash_reward": "190",
+      "coin_reward": "Zz Eevee Brown"
+    },
+    "Chocolatier Colette": {
+      "stars": 3,
+      "deck": "Hard Shell Soft Centre",
+      "prize_cards": 4,
+      "sprite": "Maid2",
+      "message_colour": "light_pink",
+      "music": "Calm Battle 3 (PMDTD Drenched Bluff)",
+      "cash_reward": "150",
+      "coin_reward": "coin_pokeball_gold"
+    },
+    "Orchestra Conductor Ludwig": {
+      "stars": 3,
+      "deck": "Lightning Conductor",
+      "prize_cards": 6,
+      "sprite": "CafeMaster2",
+      "message_colour": "yellow",
+      "music": "Fun Battle 3 (PMDTD Craggy Coast)",
+      "cash_reward": "170",
+      "coin_reward": "Raichu Silver"
+    },
+    "Dinosaur Fan Rex": {
+      "stars": 5,
+      "deck": "A Bone to Pick",
+      "prize_cards": 4,
+      "sprite": "SchoolKid_M4",
+      "message_colour": "green",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)",
+      "cash_reward": "170",
+      "coin_reward": "Garchomp Gold"
+    },
+    "Sleep Researcher Cordelia": {
+      "stars": 5,
+      "deck": "Out for the Count",
+      "prize_cards": 6,
+      "sprite": "Scientist_M4",
+      "message_colour": "dark_blue",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)",
+      "cash_reward": "190",
+      "coin_reward": "Munchlax Silver"
+    },
+    "River Warden Ingrid": {
+      "stars": 3,
+      "deck": "Catch and Release",
+      "prize_cards": 6,
+      "sprite": "PokemonRanger_M3",
+      "message_colour": "aqua",
+      "music": "Fun_battle (Pinball Red Field)",
+      "cash_reward": "170",
+      "coin_reward": "Zz Gyarados Blue"
+    },
+    "Vinyl Collector Otis": {
+      "stars": 3,
+      "deck": "Off the Record",
+      "prize_cards": 6,
+      "sprite": "Guitarist_M3",
+      "message_colour": "black",
+      "music": "Jolly_battle (Pinball Hi Score Screen)",
+      "cash_reward": "170",
+      "coin_reward": "Zz Toxtricity Purple"
+    },
+    "Card Sharp Lorenzo": {
+      "stars": 4,
+      "deck": "Four of a Kind",
+      "prize_cards": 4,
+      "sprite": "Gentleman6",
+      "message_colour": "black",
+      "music": "weird_battle (PTCG Imakuni)",
+      "cash_reward": "160",
+      "coin_reward": "Zubat Blue"
+    },
+    "Anger Coach Serena": {
+      "stars": 5,
+      "deck": "No Hard Feelings",
+      "prize_cards": 6,
+      "sprite": "Jogger2",
+      "message_colour": "dark_pink",
+      "music": "Outlaw_battle (PMDTD Outlaw)",
+      "cash_reward": "190",
+      "coin_reward": "Zz Lucario Blue"
+    },
+    "Nanny Philippa": {
+      "stars": 2,
+      "deck": "Little Sleepers",
+      "prize_cards": 4,
+      "sprite": "Maid",
+      "message_colour": "light_pink",
+      "music": "Easy tense Battle (Pinball Catchem Evolution in Blue Field)",
+      "cash_reward": "140",
+      "coin_reward": "Clefairy Pink 2"
+    },
+    "Aroma Therapist Willow": {
+      "stars": 3,
+      "deck": "Perennial",
+      "prize_cards": 6,
+      "sprite": "PokemonBreeder_F3",
+      "message_colour": "green",
+      "music": "Jolly_battle 2 (Pinball Catchem Evolution in Red Field)",
+      "cash_reward": "170",
+      "coin_reward": "Tangela Green"
+    },
+    "Lucky Guess Larry": {
+      "stars": 4,
+      "deck": "Heads I Win",
+      "prize_cards": 4,
+      "sprite": "Biker2",
+      "message_colour": "orange",
+      "music": "Medium Battle (PMDRT Mt Freeze)",
+      "cash_reward": "160",
+      "coin_reward": "Pikachu Gold 8"
+    },
+    "Snake Charmer Indira": {
+      "stars": 5,
+      "deck": "Hiss and Make Up",
+      "prize_cards": 6,
+      "sprite": "FurisodeGirl2",
+      "message_colour": "dark_green",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)",
+      "cash_reward": "190",
+      "coin_reward": "Weedle Green"
+    },
+    "Dietician Prudence": {
+      "stars": 3,
+      "deck": "Half Measures",
+      "prize_cards": 6,
+      "sprite": "Doctor_M3",
+      "message_colour": "green",
+      "music": "Laid Back Battle (Pinball Blue Field)",
+      "cash_reward": "170",
+      "coin_reward": "Munchlax Gold"
+    },
+    "Cleaner Doreen": {
+      "stars": 3,
+      "deck": "Slippery When Wet",
+      "prize_cards": 4,
+      "sprite": "Maid3",
+      "message_colour": "light_blue",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)",
+      "cash_reward": "150",
+      "coin_reward": "Venonat Purple"
+    },
+    "Referee Quentin": {
+      "stars": 4,
+      "deck": "A Sporting Chance",
+      "prize_cards": 4,
+      "sprite": "PokemonBreeder_M5",
+      "message_colour": "black",
+      "music": "Medium Battle (PMDTD Mt Bristle)",
+      "cash_reward": "160",
+      "coin_reward": "Mew Gold"
+    },
+    "Dam Engineer Constance": {
+      "stars": 5,
+      "deck": "Flash Flood",
+      "prize_cards": 6,
+      "sprite": "OfficeWorker_F3",
+      "message_colour": "light_blue",
+      "music": "Tense Battle 2 (PMDX Buried Relic)",
+      "cash_reward": "190",
+      "coin_reward": "Charmander Squirtle Blue"
+    },
+    "Footballer Mina": {
+      "stars": 5,
+      "deck": "Sealed With a Kick",
+      "prize_cards": 6,
+      "sprite": "Infielder",
+      "message_colour": "green",
+      "music": "Tense_battle (PTCG2 GRs Lightning Psychic Forts)",
+      "cash_reward": "190",
+      "coin_reward": "Energies Blue"
+    },
+    "Gym Hero Brock": {
+      "stars": 5,
+      "deck": "Mind the Fault",
+      "prize_cards": 6,
+      "sprite": "Gym_Hero_Brock",
+      "message_colour": "orange",
+      "music": "Gym Hero Battle (PTCG Club Master)",
+      "cash_reward": "250",
+      "coin_reward": "Groudon Red",
+      "pack_reward": "gym1_a, gym1_a"
+    },
+    "Gym Hero Misty": {
+      "stars": 5,
+      "deck": "Dragon Rage",
+      "prize_cards": 6,
+      "sprite": "Gym_Hero_Misty",
+      "message_colour": "light_blue",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
+      "cash_reward": "250",
+      "coin_reward": "Gyarados Silver",
+      "pack_reward": "gym1_b, gym1_b"
+    },
+    "Gym Hero Lt. Surge": {
+      "stars": 5,
+      "deck": "Jump Leads",
+      "prize_cards": 6,
+      "sprite": "Gym_Hero_Lt_Surge",
+      "message_colour": "yellow",
+      "music": "Gym Hero Battle (PTCG Club Master)",
+      "cash_reward": "250",
+      "coin_reward": "Magmortar Electrivire Gold",
+      "pack_reward": "gym1_c, gym1_c"
+    },
+    "Gym Hero Erika": {
+      "stars": 5,
+      "deck": "Freshly Picked",
+      "prize_cards": 6,
+      "sprite": "Gym_Hero_Erika",
+      "message_colour": "light_pink",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
+      "cash_reward": "250",
+      "coin_reward": "Zzzz Erika Purple",
+      "pack_reward": "gym1_d, gym1_d"
+    },
+    "Gym Hero Koga": {
+      "stars": 5,
+      "deck": "Hive Minded",
+      "prize_cards": 6,
+      "sprite": "Gym_Hero_Koga",
+      "message_colour": "purple",
+      "music": "Gym Hero Battle (PTCG Club Master)",
+      "cash_reward": "250",
+      "coin_reward": "Zz Goomy Purple",
+      "pack_reward": "gym2_a, gym2_a"
+    },
+    "Gym Hero Sabrina": {
+      "stars": 5,
+      "deck": "Night Shift",
+      "prize_cards": 6,
+      "sprite": "Gym_Hero_Sabrina",
+      "message_colour": "lilac",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
+      "cash_reward": "250",
+      "coin_reward": "Zz Mewtwo Purple 2",
+      "pack_reward": "gym2_b, gym2_b"
+    },
+    "Gym Hero Blaine": {
+      "stars": 5,
+      "deck": "Incinerator",
+      "prize_cards": 6,
+      "sprite": "Gym_Hero_Blaine",
+      "message_colour": "dark_red",
+      "music": "Gym Hero Battle (PTCG Club Master)",
+      "cash_reward": "250",
+      "coin_reward": "Arcanine Red",
+      "pack_reward": "gym2_c, gym2_c"
+    },
+    "Gym Hero Giovanni": {
+      "stars": 5,
+      "deck": "Hostile Takeover",
+      "prize_cards": 6,
+      "sprite": "Gym_Hero_Giovanni",
+      "message_colour": "black",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
+      "cash_reward": "250",
+      "coin_reward": "Team Rocket Silver",
+      "pack_reward": "gym2_d, gym2_d"
     }
   }
 }

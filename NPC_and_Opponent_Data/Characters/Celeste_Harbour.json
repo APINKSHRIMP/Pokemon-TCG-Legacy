@@ -2041,18 +2041,39 @@
         "speed": 60,
         "mode": "random",
         "steps": [
-          {"wait": 1, "idle": "idle_up"},
+          {
+            "wait": 1,
+            "idle": "idle_up"
+          },
           {"to": [0, 12]},
-          {"wait": 1, "idle": "idle_down"},
+          {
+            "wait": 1,
+            "idle": "idle_down"
+          },
           {"to": [112, -4]},
-          {"wait": 1, "idle": "idle_up"},
+          {
+            "wait": 1,
+            "idle": "idle_up"
+          },
           {"to": [112, 16]},
-          {"wait": 1, "idle": "idle_down"},
+          {
+            "wait": 1,
+            "idle": "idle_down"
+          },
           {"to": [224, -1]},
-          {"wait": 1, "idle": "idle_up"},
+          {
+            "wait": 1,
+            "idle": "idle_up"
+          },
           {"to": [224, 16]},
-          {"wait": 1, "idle": "idle_down"},
-          {"to": [-1, 1], "speed": 70}
+          {
+            "wait": 1,
+            "idle": "idle_down"
+          },
+          {
+            "to": [-1, 1],
+            "speed": 70
+          }
         ]
       },
       "when": [
@@ -2187,7 +2208,10 @@
         "mode": "pingpong",
         "steps": [
           {"to": [320, 0]},
-          {"wait": 4, "idle": "idle_down"}
+          {
+            "wait": 4,
+            "idle": "idle_down"
+          }
         ]
       },
       "says": {
@@ -3717,9 +3741,15 @@
         "speed": 30,
         "mode": "pingpong",
         "steps": [
-          {"wait": 3, "idle": "idle_down"},
+          {
+            "wait": 3,
+            "idle": "idle_down"
+          },
           {"to": [480, 0]},
-          {"wait": 3, "idle": "idle_down"}
+          {
+            "wait": 3,
+            "idle": "idle_down"
+          }
         ]
       },
       "says": {
@@ -3870,9 +3900,15 @@
         "mode": "loop",
         "steps": [
           {"to": [110, 0]},
-          {"wait": 1.5, "idle": "idle_left"},
+          {
+            "wait": 1.5,
+            "idle": "idle_left"
+          },
           {"to": [0, 0]},
-          {"wait": 1.5, "idle": "idle_right"}
+          {
+            "wait": 1.5,
+            "idle": "idle_right"
+          }
         ]
       },
       "says": {
@@ -3910,6 +3946,87 @@
         {
           "days": "8",
           "times": "M,A,E"
+        }
+      ]
+    },
+    "Gym Hero Misty": {
+      "at": [98, 2338],
+      "move": "idle_down",
+      "requires": "flag: gym_challenge_complete",
+      "sleeve": "Karp",
+      "says": {
+        "meet": "Oh, it's you! I'm on holiday now so I've brought my angry fish out for some fresh air. Want to meet him?",
+        "repeat": "He's still angry. Want another go?",
+        "first_win": "He's gone back to being a Magikarp out of embarrassment!",
+        "rematch_win": "Hmph. I'm still on holiday, so it doesn't count.",
+        "loss": "See? I told you he was angry!"
+      },
+      "when": [
+        {
+          "days": "5",
+          "times": "A,E"
+        },
+        {
+          "days": "6",
+          "times": "M,A"
+        },
+        {
+          "days": "7",
+          "times": "E,N"
+        }
+      ]
+    },
+    "Gym Hero Lt. Surge": {
+      "at": [-715, 2680],
+      "move": "idle_down",
+      "requires": "flag: gym_challenge_complete",
+      "sleeve": "Lightning_ETB",
+      "says": {
+        "meet": "At ease, champ! No rules, no uniform, just a couple of big batteries and a bad attitude. You ready?",
+        "repeat": "Back for another jolt? That's the spirit!",
+        "first_win": "Ha! You blew my fuse, kid! Fair and square!",
+        "rematch_win": "You're tougher than half my old unit!",
+        "loss": "BOOM! Now that's how you jump start a morning!"
+      },
+      "when": [
+        {
+          "days": "5",
+          "times": "M,A"
+        },
+        {
+          "days": "7",
+          "times": "A,E"
+        },
+        {
+          "days": "8",
+          "times": "E,N"
+        }
+      ]
+    },
+    "Gym Hero Sabrina": {
+      "at": [-220, 2490],
+      "move": "idle_down",
+      "requires": "flag: gym_challenge_complete",
+      "sleeve": "Mewtwo_ETB",
+      "says": {
+        "meet": "I knew you would win the challenge. I also know what you're about to say. Yes, I would like a match.",
+        "repeat": "You were always going to come back today.",
+        "first_win": "That is not what I saw. How exciting.",
+        "rematch_win": "Again the future refuses to do as it's told.",
+        "loss": "Exactly as I saw it. Even the part where you sighed."
+      },
+      "when": [
+        {
+          "days": "5",
+          "times": "N"
+        },
+        {
+          "days": "6",
+          "times": "E,N"
+        },
+        {
+          "days": "8",
+          "times": "M,A"
         }
       ]
     }

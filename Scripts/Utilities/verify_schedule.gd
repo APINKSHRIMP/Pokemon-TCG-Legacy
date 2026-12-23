@@ -237,10 +237,10 @@ func _check_loop_identity() -> int:
 		var period: int = int(loop["period"])
 		for day in range(from, from + period):
 			for time in TIMES:
-				var a := _names(CharacterSchedule.cast_for(map_name, day, time))
+				var a := _names(CharacterSchedule.cast_for(map_name, day, time), doc)
 				for cycle in [1, 2, 7]:
 					var later: int = day + period * cycle
-					var b := _names(CharacterSchedule.cast_for(map_name, later, time))
+					var b := _names(CharacterSchedule.cast_for(map_name, later, time), doc)
 					if a != b:
 						printerr("  %s %s: day %d and day %d differ" % [map_name, time, day, later])
 						bad += 1
@@ -292,10 +292,12 @@ func _check_closed_before_opening() -> int:
 	return bad
 
 
-func _names(cast: Dictionary) -> Array:
+func _names(cast: Dictionary, doc: Dictionary = {}) -> Array:
 	var out: Array = []
 	for section in ["npcs", "opponents"]:
 		for entry in cast[section]:
-			out.append(entry.get("name", ""))
+			var name: String = entry.get("name", "")
+			if doc.get(section, {}).get(name, {}).get("loop", true):
+				out.append(name)
 	out.sort()
 	return out
