@@ -172,6 +172,7 @@ func _build_world_column(col: VBoxContainer) -> void:
 	_heading(col, "Fish shop")
 	_fish_sent_edit = _number_row(col, "Fish sent", "Amount", "Set", _set_fish_sent)
 	col.add_child(_button("Fill every tank", _fill_fish_tanks))
+	col.add_child(_button("Nearest fishing character catches one now", _npc_fish_catch))
 	col.add_child(_note("Every milestone up to this number counts as reached. Leave and re-enter the Fish Shop to see it."))
 
 	_heading(col, "Following Pokémon")
@@ -693,6 +694,21 @@ func _debug_send_follower_home() -> void:
 func _fill_fish_tanks() -> void:
 	FishShopCalls.debug_fill_tanks()
 	_say("Every FISH tank filled for %d fish sent. Re-enter FISH to see it." % GameState.fish_sent_total())
+
+
+func _npc_fish_catch() -> void:
+	var players := get_tree().get_nodes_in_group("player")
+	if players.is_empty():
+		return
+	var fisher := NpcFishCatch.nearest_fisher((players[0] as Node2D).global_position, get_tree())
+	if fisher == null:
+		_say("Nobody on this map is fishing with their rod out.", BAD_COLOUR)
+		return
+	if NpcFishCatch.pick_species(fisher) == NpcFishCatch.NO_FISH_SPECIES:
+		_say("%s: nothing bites at their spot at this time of day." % str(fisher.get("opponent_name") if fisher.get("opponent_name") != null else fisher.get("npc_name")), BAD_COLOUR)
+		return
+	MapManager.close_debug_menu()
+	NpcFishCatch.play(fisher)
 
 
 func _set_clock() -> void:

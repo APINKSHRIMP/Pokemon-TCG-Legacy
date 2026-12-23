@@ -868,6 +868,9 @@ func _freeze_overworld_actors() -> void:
 
 func _load_and_spawn_opponents(entries: Array):
 	_load_constant_data()
+	# Morning 5 until the forest is entered: everyone is off to Verdant Forest.
+	if ForestReopening.holding():
+		entries = []
 	for entry in entries:
 		var consts: Dictionary = _opponent_constants.get(entry.get("name", ""), {})
 		for key in consts:
@@ -923,7 +926,7 @@ func _configure_opponent_node(opp: Node, entry: Dictionary) -> void:
 	opp.opponent_name    = entry.get("name", "")
 	opp.sprite           = entry.get("sprite", "")
 	opp.music            = entry.get("music", "")
-	opp.deck             = entry.get("deck", "")
+	opp.deck             = GameState.story_deck(str(opp.opponent_name), str(entry.get("deck", "")))
 	opp.prize_cards      = entry.get("prize_cards", 6)
 	opp.meet_text        = entry.get("meet_text", "")
 	opp.repeat_text      = entry.get("repeat_text", "")
@@ -935,6 +938,7 @@ func _configure_opponent_node(opp: Node, entry: Dictionary) -> void:
 	opp.message_colour   = entry.get("message_colour", "")
 	opp.movement_pattern = entry.get("pattern", "idle_random")
 	opp.interact_facing  = entry.get("interact_facing", "")
+	opp.lead_in          = _lead_in_lines(entry)
 	opp.fishing          = bool(entry.get("fishing", false))
 	opp.sitting          = bool(entry.get("sitting", false))
 	opp.patrol_speed     = entry.get("patrol_speed", 60.0)
@@ -980,6 +984,14 @@ func _load_and_spawn_npcs(entries: Array):
 		_opponents_container.add_child(npc)
 
 
+## The entry's `lead_in` as a list of lines (one line may be written as a plain string).
+static func _lead_in_lines(entry: Dictionary) -> Array:
+	var raw = entry.get("lead_in", [])
+	if raw is String:
+		return [raw] if raw != "" else []
+	return (raw as Array).duplicate() if raw is Array else []
+
+
 ## Copy one NPC entry's fields onto a freshly instantiated node.
 ##
 ## Fixed in the data, not here: Local Man -> Youngcouple2   /   Local Woman ->
@@ -1003,6 +1015,7 @@ func _configure_npc_node(npc: Node, entry: Dictionary, is_shop: bool) -> void:
 	npc.wander_radius    = entry.get("wander_radius", 200.0)
 	npc.wander_box       = WorldObjectBase.box_half_extents(entry.get("wander_box"))
 	npc.interact_facing  = entry.get("interact_facing", "")
+	npc.lead_in          = _lead_in_lines(entry)
 	npc.fishing          = bool(entry.get("fishing", false))
 	npc.sitting          = bool(entry.get("sitting", false))
 
@@ -1879,6 +1892,7 @@ func _on_player_interact(opponent: Node):
 		return
 	CafeBreakfastCutscene.note_npc_talk()
 	RegistrationReminders.note_npc_talk()
+	ForestReopening.note_npc_talk()
 	# A story opponent whose talk is a cutscene (the café breakfast): the map's script
 	# registered a handler by name, and it takes over instead of the Yes/No challenge.
 	var override: Callable = opponent_interact_overrides.get(opponent.opponent_name, Callable())
@@ -1899,9 +1913,21 @@ func _on_player_interact(opponent: Node):
 		await _show_message_with_ok(opponent.rematch_win_text)
 		message_panel.set_button_notice(HARD_MODE_NO_REMATCH_TEXT)
 		return
+	if not opponent.lead_in.is_empty():
+		await _play_lead_in(opponent.lead_in)
 	await _show_message_with_choices(opponent.get_greeting_text())
 	_show_modifiers_box()
 	_show_difficulty_stars()
+
+
+signal _lead_in_advanced
+
+## An opponent's `lead_in` lines, one OK box each, before the Yes/No.
+func _play_lead_in(lines: Array) -> void:
+	for line in lines:
+		_pending_ok_action = func(): _lead_in_advanced.emit()
+		await _show_message_with_ok(str(line))
+		await _lead_in_advanced
 
 func _on_yes_pressed():
 	await _flush_after_emote()
@@ -2006,6 +2032,8 @@ func _on_yes_pressed():
 		GameState.current_opponent_name      = current_opponent.opponent_name
 		GameState.current_opponent_deck      = current_opponent.deck
 		GameState.forced_opponent_overrides  = {}
+		if current_opponent.opponent_name in GameState.OLLY_PAIR_OPPONENTS:
+			GameState.forced_opponent_overrides["deck"] = current_opponent.deck
 		GameState.current_opponent_map = _map_data
 		GameState.player_position            = _player.position
 		GameState.save_player_direction(_player.get_current_direction())
@@ -2877,6 +2905,7 @@ func _on_player_npc_interact(npc: Node):
 		return
 	CafeBreakfastCutscene.note_npc_talk()
 	RegistrationReminders.note_npc_talk()
+	ForestReopening.note_npc_talk()
 	# An NPC whose talk is a cutscene (Ellie / Alexander queuing at the Town Hall on morning 3):
 	# the map's script registered a handler by name, and it takes over.
 	var npc_override: Callable = npc_interact_overrides.get(str(npc.npc_name), Callable())
@@ -3080,6 +3109,11 @@ func _on_player_npc_interact(npc: Node):
 	npc.refresh_bubble()
 	if use_repeat:
 		_show_message_with_ok(npc.repeat_text)
+	elif not npc.lead_in.is_empty():
+		var steps: Array = []
+		for line in npc.lead_in + [npc.meet_text]:
+			steps.append({"text": str(line)})
+		_run_npc_steps(steps, 0)
 	else:
 		_show_message_with_ok(npc.meet_text)
 
@@ -5238,9 +5272,12 @@ func _try_story_reminder() -> void:
 		return
 	if message_panel == null or not is_instance_valid(message_panel) or message_panel.visible:
 		return
+	ForestReopening.note_player_at(_map_data, _player.global_position)
 	var call_id := CafeBreakfastCutscene.reminder_due()
 	if call_id == "":
 		call_id = RegistrationReminders.reminder_due()   # day 3: get to the Town Hall
+	if call_id == "":
+		call_id = ForestReopening.reminder_due()   # day 5: the forest has reopened
 	if call_id != "":
 		_ring_story_reminder(call_id)
 
@@ -5261,6 +5298,8 @@ func _ring_story_reminder(call_id: String) -> void:
 		return
 	if RegistrationReminders.is_reminder(call_id):
 		RegistrationReminders.reminder_played(call_id)
+	elif ForestReopening.is_reminder(call_id):
+		ForestReopening.reminder_played(call_id)
 	else:
 		CafeBreakfastCutscene.reminder_played(call_id)
 	cutscene_active = false

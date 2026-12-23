@@ -58,6 +58,7 @@ Which section a character sits in decides whether they're battleable. There's no
 | `loop` | `false` for story characters that must never repeat |
 | `fishing` | `true` = holding a rod; needs a `move` that pins one direction |
 | `sitting` | `true` = on a chair, bench or sunbed: never turns to face backwards when talked to, looks over a shoulder instead; needs a `move` that pins one direction |
+| `lead_in` | lines said one box each before the usual text: an NPC's before its `meet` (first talk only), an opponent's before its Yes/No greeting every time |
 | `when` | rule list, first match wins |
 
 Anything else (`match_effects`, `restrictions`, `npc_type`, `shop_id`,

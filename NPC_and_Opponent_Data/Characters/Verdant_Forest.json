@@ -136,6 +136,12 @@
       },
       "when": [
         {
+          "days": "5",
+          "times": "M",
+          "at": [1812, 1540],
+          "move": "idle_down"
+        },
+        {
           "days": "5-12",
           "times": "M,A"
         }
@@ -721,6 +727,46 @@
     }
   },
   "opponents": {
+    "Alexander 5": {
+      "says": {
+        "meet": "Are you that desperate to lose?",
+        "repeat": "Are you that desperate to lose?",
+        "first_win": "Were you just born good at this or something?",
+        "rematch_win": "Were you just born good at this or something?",
+        "loss": "I think there's plenty of kids playing that might be more your speed..."
+      },
+      "sleeve": "Porygon_Grass",
+      "move": {
+        "pattern": "random_wander",
+        "speed": 40,
+        "box": [120, 16]
+      },
+      "requires": "flag: forest_trio_done",
+      "days": "5",
+      "times": "M",
+      "loop": false,
+      "at": [2350, 1672]
+    },
+    "Ellie 5": {
+      "says": {
+        "meet": "So you did want that rematch then?",
+        "repeat": "So you did want that rematch then?",
+        "first_win": "I'm just gonna keep practicing.",
+        "rematch_win": "I'm just gonna keep practicing.",
+        "loss": "I only ever needed some better cards!"
+      },
+      "sleeve": "Van_Gogh_Eevee",
+      "move": {
+        "pattern": "random_wander",
+        "speed": 40,
+        "box": [120, 16]
+      },
+      "requires": "flag: forest_trio_done",
+      "days": "5",
+      "times": "M",
+      "loop": false,
+      "at": [1150, 1672]
+    },
     "Backpacker Patrick": {
       "at": [57, 1683],
       "move": {

@@ -25,6 +25,53 @@
       "period": 4
     }
   },
-  "npcs": {},
+  "npcs": {
+    "Olly 6": {
+      "lead_in": [
+        "Hey! I've just finished up at work.",
+        "We're having our tea and then we might have a stroll around the harbour."
+      ],
+      "says": {
+        "meet": "I wish I could have gone fishing but I'm too tired... At least the forest should be opening again soon!",
+        "repeat": "Tea's nearly ready!"
+      },
+      "move": "idle_up",
+      "days": "4",
+      "times": "E",
+      "loop": false,
+      "at": [145, 34]
+    },
+    "Ellie 9": {
+      "lead_in": [
+        "Olly has to do the cooking tonight since I did all the shopping!"
+      ],
+      "says": {
+        "meet": "I think he's making us a Pikacurry, it's one of my favourites!",
+        "repeat": "It smells so good in here!"
+      },
+      "move": "idle_right",
+      "sitting": true,
+      "days": "4",
+      "times": "E",
+      "loop": false,
+      "at": [52, 86]
+    },
+    "Ellie 7": {
+      "lead_in": [
+        "Oh hey! I'm just sorting out all of my things this morning.",
+        "I'm rebuilding my deck to make it even stronger!"
+      ],
+      "says": {
+        "meet": "I've got loads of errands to run today and I have to go food shopping at the market, so I won't be around for a match later. Sorry!",
+        "repeat": "Errands, errands, errands... at least my deck will be stronger after!"
+      },
+      "move": "idle_right",
+      "sitting": true,
+      "days": "4",
+      "times": "M",
+      "loop": false,
+      "at": [52, 86]
+    }
+  },
   "opponents": {}
 }

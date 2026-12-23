@@ -13,13 +13,15 @@ extends Cutscene
 #   2. The queue chat, the Challenger at the front leaves, Alexander and Ellie take their
 #      turns at the counter, then the player's.
 #   3. The receptionist: Yes pays; No or no cash brings Ellie over (and she pays).
-#   4. The gift (the phone map). Registering adds REGISTERED_POINTS (+20) to the clock.
-#   5. Back with the two of them: a FORCED match with Ellie, then one with Alexander while she
-#      stays to watch. Each is +MATCH_POINTS (+10) won or lost ("time_points" override, read by
-#      the outro), so the player always leaves in the afternoon: 0 + 20 + 10 + 10 = 12pm, or
-#      later with the Twins' 20 carried over. The matches are against the overworld entries
-#      (Ellie 4 in Celeste Harbour, Alexander 4 in the Fish Shop), so beating them here counts there.
-#   6. Ellie's comment on Alexander's match, then they say goodbye and walk out of the door.
+#   4. The gift (the phone map). While the map covers the hall a newcomer joins the back of the
+#      queue. Registering adds REGISTERED_POINTS (+10) to the clock, so it is still the morning.
+#   5. Back with the two of them: Ellie's SS Anne chat and a FORCED match with her (the clock
+#      holds). Back from it the old queue has gone and two new people are waiting; Alexander
+#      has his say and his match tops the clock up to the afternoon (_alex_points). The
+#      matches are against the overworld entries (Ellie 4 in Celeste Harbour, Alexander 4 in
+#      the Fish Shop), so beating them here counts there.
+#   6. Back in the afternoon (one new person at the desk, from TownHall.json): Ellie's comment
+#      on Alexander's match, then they say goodbye and walk out of the door.
 #
 # STAGE_KEY carries the scene across the matches (the map is unloaded).
 #
@@ -32,7 +34,7 @@ const MORNING := "Morning"
 const MAP_NAME := "TownHall"
 
 const MORNING_POINTS_CAP := 20
-const REGISTERED_POINTS := 20
+const REGISTERED_POINTS := 10
 const MATCH_POINTS := 10
 
 const STAGE_KEY          := "town_hall_trio_stage"
@@ -50,6 +52,8 @@ const ELLIE_NAME := "Ellie"
 const ALEX_NAME  := "Alexander"
 const FRONT_NAME := "Challenger"
 const QUEUE_BEHIND := ["Challenger 2", "Challenger 3", "Challenger 4"]
+const NEWCOMER := "Challenger 7"                          # joins the back while the phone map is up
+const SECOND_QUEUE := ["Challenger 8", "Challenger 9"]    # waiting after Ellie's match
 const RECEPTIONIST := "Town Hall Receptionist"
 
 # The overworld opponents the two matches count as (the user's day 3 Afternoon entries --
@@ -61,19 +65,19 @@ const ALEX_BATTLE  := {"map": "Fish_Shop", "name": "Alexander 4", "time": "After
 # ------------------------------------------------------------
 const CENTRE_X : float = 112.0     # straight behind the counter spot
 const COUNTER  := Vector2(112.0, 75.0)   # in front of the desk, facing the receptionist
-const ROW_Y    : float = 103.0     # the line the three of them stand in
+const ROW_Y    : float = 103.0     # the line the three of them stand in (the first row)
+const ROW_GAP  : float = 24.0      # each row of the queue behind it
 const GAP      : float = 20.0      # side by side in the line
+const PAIR_X   : float = 10.0      # two to a row: either side of the centre line
 const ROUND_X  : float = 26.0      # how far out to the side someone walks to get round another
 const TALK_Y   : float = 86.0      # stepping back from the counter to face the line
 const ASIDE_SIDE : float = -1.0    # which side Ellie and Alexander step aside to: -1 left (less crowded)
 const ASIDE_Y  : float = 96.0      # Ellie and Alexander stood aside chatting (between the line and the counter)
 const ASIDE_NEAR : float = 44.0    # Alexander, from the centre line
 const ASIDE_FAR  : float = 66.0    # Ellie, from the centre line (clear of the desk's left edge)
-const GROUP_Y  : float = 126.0    # the player stood with them afterwards
-const STEP_OUT : float = 20.0      # the player steps this far out from the counter on the way back
+const GROUP_Y  : float = 116.0    # the player stood with them afterwards
+const STEP_OUT : float = 28.0      # the player steps this far out from the counter on the way back
 const EXIT_OUT : float = 84.0      # out past everyone, from the centre line, before heading for the door
-const QUEUE_NUDGE : float = 8.0    # the rest of the queue shuffling up as the player goes to the desk
-const QUEUE_STEP  : float = 40.0   # ...and stepping up again once the player has finished
 const SPARE_SPOT := Vector2(225.0, 95.0)    # where the Challenger goes to stand after registering
 const DOOR      := Vector2(111.0, 210.0)    # on the door mat (the floor ends at about y 216); they fade out here
 const EXIT_Y    : float = 196.0    # the row they walk along to the mat
@@ -83,6 +87,10 @@ const SCOOT_SPEED : float = 40.0
 const EXIT_SPEED  : float = 70.0
 const DOOR_FADE   : float = 0.35
 const LOOK_PAUSE  : float = 0.5    # Ellie looks at the player this long before turning to Alexander
+const ASIDE_FOLLOW : float = 0.6   # Alexander sets off this long after Ellie when they step aside
+const DESK_GO      : float = 1.4   # ...and the player sets off for the desk this long after her
+const QUEUE_ROW_DELAY : float = 0.25   # each row of the queue moves up this long after the one in front
+const SWAP_DELAY   : float = 1.2   # Alexander steps into Ellie's place once she is round him
 const BEAT        : float = 0.35
 const AWKWARD_PAUSE : float = 1.0  # after each of Alexander's "Soooo......." / "Seen any good films" lines
 ## The Town Hall draws its people in tree order (no y-sort), so while the scene runs the cast
@@ -133,10 +141,25 @@ const ELLIE_BROKE_1    := "Oh you should have said if you didn't have any cash o
 const ELLIE_BROKE_2    := "Here."
 const ELLIE_BROKE_3    := "I know you'll pay me back don't worry about it"
 
-const ELLIE_FIRST_MATCH := "This will be my first official match after registering!"
+## Before Ellie's match: the SS Anne.
+const ELLIE_SS_ANNE := [
+	"It's so funny that we actually all ended up registering! I really didn't think I would, at least.",
+	"Do you want to go and check out the SS Anne? It's on its way straight from Vermilion!",
+	"I wish I was rich enough to travel the world on the SS Anne.",
+	"Maybe I'll become a world champion TCG player and win a free cruise!",
+]
+const ALEX_SS_ANNE := [
+	"Well when I AM world champion I'll pay for you to go.",
+	"Of course in the cheapest cabin but the offer is there.",
+]
+const ELLIE_THANKS := "Thanks..."
+const ELLIE_FIRST_MATCH := [
+	"They should be letting all the passengers off board in a bit, I've heard all of the ex Kanto Gym Leaders are on board ready for the Tournament next week.",
+	"Let's have a quick match before we head over. It'll be our first official match!",
+]
 ## Alexander, straight after Ellie's match, then his (forced) match.
-const ALEX_AFTER_ELLIE_PLAYER_LOST := "Wow [NAME] you must be bad! You won't beat me then haha"
-const ALEX_AFTER_ELLIE_PLAYER_WON  := "Well of course you can beat Ellie but you'll never beat me!"
+const ALEX_AFTER_ELLIE_PLAYER_WON  := ["You're definitely better at this than El is. But not as good as me.", "Alright let's have one."]
+const ALEX_AFTER_ELLIE_PLAYER_LOST := ["I was going to have a match with you as well but if you're that bad what's the point...", "Alright let's have one."]
 ## Ellie watched Alexander's match: her comment, to him.
 const ELLIE_ALEX_WON  := "Ugh... I wish you'd just stop winning for once!!!"
 const ELLIE_ALEX_LOST := "Finally! See you're not as good as you think you are!!!"
@@ -153,7 +176,8 @@ var _c: Node2D = null                 # the NPC container
 var _ellie: CutsceneActor = null
 var _alex: CutsceneActor = null
 var _front: CutsceneActor = null
-var _behind: Array = []               # CutsceneActors standing in for QUEUE_BEHIND
+var _behind: Array = []               # CutsceneActors standing in for QUEUE_BEHIND, then the NEWCOMER
+var _second: Array = []               # the SECOND_QUEUE actors
 var _hidden: Array = []               # world nodes hidden while their actors stand in
 var _sp_ellie: Dictionary = {}
 var _sp_alex: Dictionary = {}
@@ -247,12 +271,16 @@ func run_from_talk(npc: Node) -> void:
 ## The Town Hall loaded part-way through the matches: back from one, or a quit.
 func run_resume() -> void:
 	_setup()
-	_side = float(GameState.progress.get(SIDE_KEY, 1.0))
+	_side = float(GameState.progress.get(SIDE_KEY, ASIDE_SIDE))
 	_ellie = _spawn_as(ELLIE_NAME, _aside_ellie(), "")
 	_alex = _spawn_as(ALEX_NAME, _aside_alex(), "")
 	player.global_position = _g(_group_spot())
 	_face_group()
-	_queue_as_left()
+	if GameState.get_time() == MORNING:
+		if stage() == STAGE_ELLIE_NEXT:
+			_queue_as_left()
+		else:
+			_second_queue()
 	await wait(BEAT * 2.0)
 	match stage():
 		STAGE_ELLIE_BATTLE when _result(ELLIE_RESULT_KEY) != "":
@@ -287,12 +315,13 @@ func _queue_chat() -> void:
 	# Alexander up to the counter; Ellie and the player close the gap behind him.
 	var ellie_slot: float = CENTRE_X + GAP * 0.5 * _ellie_side_now()   # Ellie keeps her side
 	var player_slot: float = CENTRE_X - GAP * 0.5 * _ellie_side_now()
-	var alex_route: Array = []
-	if absf(_alex.global_position.x - _g(Vector2(CENTRE_X, 0)).x) > 1.0:
-		alex_route.append(_g(Vector2(_c.to_local(_alex.global_position).x, TALK_Y)))
-	alex_route.append(_g(COUNTER))
+	# Up out of the line, across to the middle, up to the desk.
+	var alex_x: float = _c.to_local(_alex.global_position).x
+	var alex_route: Array = [_g(Vector2(alex_x, TALK_Y)), _g(Vector2(CENTRE_X, TALK_Y)), _g(COUNTER)]
 	await _together([
-		func(): await _alex.glide_path(alex_route, WALK_SPEED, "up"),
+		func():
+			await _alex.glide_path(alex_route, WALK_SPEED)
+			_alex.face("up"),
 		func():
 			await wait(0.4)
 			await _ellie.glide_to(_g(Vector2(ellie_slot, ROW_Y)), SCOOT_SPEED, "", true),
@@ -317,19 +346,19 @@ func _queue_chat() -> void:
 	close_box()
 
 	# Ellie looks at the player, a beat, at Alexander, then goes round him to the counter
-	# while he steps back into her place.
+	# while he steps across and back into her place.
 	_ellie.face_position(player.global_position)
 	await wait(LOOK_PAUSE)
 	_ellie.face_position(_alex.global_position)
 	await wait(BEAT)
 	var e_side: float = _ellie_side_now()
-	var ellie_place := _ellie.global_position
+	var ellie_place := _c.to_local(_ellie.global_position)
 	var round_x: float = CENTRE_X + ROUND_X * e_side
 	await _together([
 		func(): await _ellie.glide_path([_g(Vector2(round_x, ROW_Y)), _g(Vector2(round_x, COUNTER.y)), _g(COUNTER)], WALK_SPEED),
 		func():
-			await wait(0.5)
-			await _alex.glide_path([ellie_place], SCOOT_SPEED),
+			await wait(SWAP_DELAY)
+			await _alex.glide_path([_g(Vector2(ellie_place.x, TALK_Y)), _g(ellie_place)], SCOOT_SPEED),
 	])
 	_ellie.face("up")
 	_alex.face("up")
@@ -352,31 +381,26 @@ func _queue_chat() -> void:
 	await _to_the_desk()
 
 
+## Ellie leads the two of them off to the side (Alexander following her along the same row),
+## then the player steps into the middle and up to the desk, and the queue moves up a row.
 func _to_the_desk() -> void:
-	var p_side: float = signf(_c.to_local(player.global_position).x - CENTRE_X)
-	if p_side == 0.0:
-		p_side = -1.0
 	_side = ASIDE_SIDE
 	GameState.progress[SIDE_KEY] = _side
-	var p_round: float = CENTRE_X + ROUND_X * p_side
-	await player_walk_path([_g(Vector2(p_round, ROW_Y)), _g(Vector2(p_round, COUNTER.y)), _g(COUNTER)], WALK_SPEED)
-	player_face("up")
-	await wait(BEAT)
+	var alex_x: float = _c.to_local(_alex.global_position).x
 	await _together([
 		func():
-			await _alex.glide_path([_g(Vector2(_c.to_local(_alex.global_position).x, ASIDE_Y)), _g(_aside_alex())], SCOOT_SPEED)
+			await _ellie.glide_path([_g(Vector2(_aside_ellie().x, TALK_Y)), _g(_aside_ellie())], SCOOT_SPEED)
+			_ellie.face("right" if _side < 0.0 else "left"),
+		func():
+			await wait(ASIDE_FOLLOW)
+			await _alex.glide_path([_g(Vector2(alex_x, TALK_Y)), _g(Vector2(_aside_alex().x, TALK_Y)), _g(_aside_alex())], SCOOT_SPEED)
 			_alex.face("left" if _side < 0.0 else "right"),
 		func():
-			await wait(0.3)
-			# Left along her own row (above Alexander's), then into her spot.
-			await _ellie.glide_path([_g(Vector2(_aside_ellie().x, _c.to_local(_ellie.global_position).y)), _g(_aside_ellie())], SCOOT_SPEED)
-			_ellie.face("right" if _side < 0.0 else "left"),
+			await wait(DESK_GO)
+			await player_walk_path([_g(Vector2(CENTRE_X, ROW_Y)), _g(COUNTER)], WALK_SPEED)
+			player_face("up"),
 	])
-	var queue_jobs: Array = []
-	for a in _behind:
-		queue_jobs.append(func():
-			await a.glide_to(a.global_position + Vector2(0, -QUEUE_NUDGE), SCOOT_SPEED, "up", true))
-	await _together(queue_jobs)
+	await _queue_up([_row_spot(0, 0.0), _row_spot(1, -1.0), _row_spot(1, 1.0)])
 	player_face("up")
 	await wait(BEAT)
 	await _registration()
@@ -455,6 +479,7 @@ func _gift(pay: bool) -> void:
 func _show_tracker_app() -> void:
 	var phone := WorldMap.open(map, player)
 	phone.hold_for_message()
+	_join_queue(NEWCOMER, _row_spot(2, 0.0))
 	var ui: CanvasLayer = MapManager._ui_layer
 	var old_layer: int = ui.layer
 	ui.layer = WorldMap.LAYER + 1
@@ -485,7 +510,7 @@ func _back_to_the_two(ellie_came: bool) -> void:
 	var jobs: Array = []
 	if ellie_came:
 		jobs.append(func():
-			await _ellie.glide_path([_g(Vector2(CENTRE_X + ASIDE_FAR * _side, COUNTER.y)), _g(_aside_ellie())], WALK_SPEED))
+			await _ellie.glide_path([_g(Vector2(_aside_ellie().x, COUNTER.y)), _g(_aside_ellie())], WALK_SPEED))
 		jobs.append(func():
 			await wait(0.3)
 			await player_walk_path(player_route, WALK_SPEED))
@@ -493,32 +518,36 @@ func _back_to_the_two(ellie_came: bool) -> void:
 		jobs.append(func(): await player_walk_path(player_route, WALK_SPEED))
 	await _together(jobs)
 	_face_group()
-	# The queue: the next one up to the counter, the rest step up behind.
-	var queue_jobs: Array = []
-	for i in _behind.size():
-		var a: CutsceneActor = _behind[i]
-		if i == 0:
-			queue_jobs.append(func(): await a.glide_path([Vector2(a.global_position.x, _g(COUNTER).y + 0.0), _g(COUNTER)], WALK_SPEED, "up"))
-		else:
-			queue_jobs.append(func():
-				await wait(0.5)
-				await a.glide_to(a.global_position + Vector2(0, -QUEUE_STEP), WALK_SPEED, "up"))
-	_together(queue_jobs)   # runs on under the conversation
+	# The queue: the next one up to the counter, the rest up a row behind.
+	_queue_up([COUNTER, _row_spot(0, -1.0), _row_spot(0, 1.0), _row_spot(1, 0.0)])   # runs on under the chat
 	await wait(BEAT)
 	await _ellie_match()
 
 
-## Ellie's match, no question asked.
+## The SS Anne chat, then Ellie's match, no question asked. The clock holds for it.
 func _ellie_match() -> void:
-	await say(_sp_ellie, ELLIE_FIRST_MATCH)
-	_start_battle(ELLIE_BATTLE, ELLIE_RESULT_KEY, STAGE_ELLIE_BATTLE)
+	_face_group()
+	await say_all(_sp_ellie, ELLIE_SS_ANNE)
+	_alex.face_position(_ellie.global_position)
+	await say_all(_sp_alex, ALEX_SS_ANNE)
+	_ellie.face_position(_alex.global_position)
+	await say(_sp_ellie, ELLIE_THANKS)
+	_face_group()
+	await say_all(_sp_ellie, ELLIE_FIRST_MATCH)
+	_start_battle(ELLIE_BATTLE, ELLIE_RESULT_KEY, STAGE_ELLIE_BATTLE, {"no_time_advance": true})
 
 
 ## Alexander chimes in on Ellie's result, then his match.
 func _alex_match() -> void:
 	var player_won := _result(ELLIE_RESULT_KEY) == "won"
-	await say(_sp_alex, ALEX_AFTER_ELLIE_PLAYER_WON if player_won else ALEX_AFTER_ELLIE_PLAYER_LOST)
-	_start_battle(ALEX_BATTLE, ALEX_RESULT_KEY, STAGE_ALEX_BATTLE)
+	await say_all(_sp_alex, ALEX_AFTER_ELLIE_PLAYER_WON if player_won else ALEX_AFTER_ELLIE_PLAYER_LOST)
+	_start_battle(ALEX_BATTLE, ALEX_RESULT_KEY, STAGE_ALEX_BATTLE, {"time_points": _alex_points()})
+
+
+## Alexander's match, won or lost, always ends the morning: at least MATCH_POINTS, and
+## whatever else the morning still needs.
+static func _alex_points() -> int:
+	return maxi(MATCH_POINTS, GameState.time_points_to_advance() - GameState.get_time_points())
 
 
 ## Ellie turns to Alexander for her comment on his match, then the goodbyes.
@@ -572,7 +601,7 @@ func _finish_scene() -> void:
 # THE MATCHES
 # ============================================================
 
-func _start_battle(who: Dictionary, result_key: String, battle_stage: String) -> void:
+func _start_battle(who: Dictionary, result_key: String, battle_stage: String, clock: Dictionary) -> void:
 	close_box()
 	var entry := CharacterSchedule.find_opponent(str(who["map"]), str(who["name"]),
 		DAY, str(who["time"]), MapManager.evaluate_condition)
@@ -585,13 +614,14 @@ func _start_battle(who: Dictionary, result_key: String, battle_stage: String) ->
 	_set_stage(battle_stage)
 	# Saved standing with the two of them, so a quit mid-match comes back to the lead-in line.
 	GameState.save_current_location(map.get_scene_path(), player.position)
-	MapManager.start_forced_battle(entry, {
+	var overrides := {
 		"retry_on_loss": false,
 		"result_key":    result_key,
-		"time_points":   MATCH_POINTS,   # won or lost (Match_End_Outro_Script)
 		# Their own map, so the match reads the very same entry as the overworld one.
 		"opponent_map":  str(who["map"]),
-	})
+	}
+	overrides.merge(clock)   # no_time_advance / time_points (Match_End_Outro_Script)
+	MapManager.start_forced_battle(entry, overrides)
 
 
 # ============================================================
@@ -667,22 +697,54 @@ func _release_cast() -> void:
 	_hidden.clear()
 
 
-## Still the morning when the hall reloads mid-scene: its queue NPCs spawn back at their file
-## spots, so stand them where the scene left them (the Challenger off at the spare spot, the
-## next one at the counter, the other two stepped up behind).
+## Registered but Ellie's match not started when the hall reloads (a quit): its queue NPCs
+## spawn back at their file spots, so stand them where the scene left them (the Challenger
+## off at the spare spot, the next one at the counter, the other two up behind) and the
+## newcomer behind them.
 func _queue_as_left() -> void:
+	var spots := {
+		FRONT_NAME: SPARE_SPOT,
+		QUEUE_BEHIND[0]: COUNTER,
+		QUEUE_BEHIND[1]: _row_spot(0, -1.0),
+		QUEUE_BEHIND[2]: _row_spot(0, 1.0),
+	}
+	var nodes := _world_nodes(spots.keys())
+	for n in nodes:
+		nodes[n].global_position = _g(spots[n])
+	_join_queue(NEWCOMER, _row_spot(1, 0.0))
+
+
+## Back from Ellie's match, still the morning: the old queue has registered and gone, and two
+## new people are waiting their turn.
+func _second_queue() -> void:
 	var nodes := _world_nodes([FRONT_NAME] + QUEUE_BEHIND)
 	for n in nodes:
-		var node: Node2D = nodes[n]
-		var at: Vector2 = _c.to_local(node.global_position)
-		match n:
-			FRONT_NAME:
-				at = SPARE_SPOT
-			"Challenger 2":
-				at = COUNTER
-			_:
-				at.y -= QUEUE_NUDGE + QUEUE_STEP
-		node.global_position = _g(at)
+		nodes[n].queue_free()
+	for i in SECOND_QUEUE.size():
+		var at: Vector2 = COUNTER if i == 0 else _row_spot(i - 1, 0.0)
+		_second.append(_spawn_as(SECOND_QUEUE[i], at, "up"))
+
+
+## Someone new joins the back of the line at `local_pos`, facing the desk.
+func _join_queue(npc_name: String, local_pos: Vector2) -> void:
+	_behind.append(_spawn_as(npc_name, local_pos, "up"))
+
+
+## The queue behind the player moves to `spots` (one per _behind actor, in order): across at
+## their own row, then straight up, each row a moment after the one in front.
+func _queue_up(spots: Array) -> void:
+	var jobs: Array = []
+	for i in mini(_behind.size(), spots.size()):
+		var a: CutsceneActor = _behind[i]
+		var to: Vector2 = spots[i]
+		if a == null or not is_instance_valid(a):
+			continue
+		var here := _c.to_local(a.global_position)
+		jobs.append(func():
+			await wait(QUEUE_ROW_DELAY * floorf((here.y - ROW_Y) / ROW_GAP))
+			await a.glide_path([_g(Vector2(to.x, here.y)), _g(to)], SCOOT_SPEED)
+			a.face("up"))
+	await _together(jobs)
 
 
 func _world_nodes(names: Array) -> Dictionary:
@@ -702,7 +764,7 @@ func _world_nodes(names: Array) -> Dictionary:
 ## Every frame: the actors and the player stacked by their y (see DEPTH_Z_BASE).
 func _process(_delta: float) -> void:
 	var people: Array = []
-	for a in [_ellie, _alex, _front] + _behind:
+	for a in [_ellie, _alex, _front] + _behind + _second:
 		if a != null and is_instance_valid(a):
 			people.append(a)
 	if player != null and is_instance_valid(player):
@@ -727,6 +789,12 @@ func _aside_alex() -> Vector2:
 
 func _aside_ellie() -> Vector2:
 	return Vector2(CENTRE_X + ASIDE_FAR * _side, ASIDE_Y)
+
+
+## A place in the queue: `row` 0 is the first row behind the counter; `side` -1 / +1 is the
+## left / right of a pair, 0 alone in the middle.
+func _row_spot(row: int, side: float) -> Vector2:
+	return Vector2(CENTRE_X + PAIR_X * side, ROW_Y + ROW_GAP * row)
 
 
 func _group_spot() -> Vector2:

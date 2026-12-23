@@ -19,7 +19,7 @@
 [ext_resource type="PackedScene" uid="uid://bw46iqrxgoxpp" path="res://Image_Assets/Map_Objects/Forest/LightVinesTree.tscn" id="20_yapn8"]
 [ext_resource type="Script" uid="uid://bbrlrblh7j22j" path="res://Scripts/Objects_And_Classes/Fishing/Fishing_Zone.gd" id="99_fishzone"]
 [ext_resource type="Script" uid="uid://cphl8h5xtm64h" path="res://Scripts/Map_Scripts/Interactables_Script.gd" id="int_script"]
-[ext_resource type="Script" path="res://Scripts/Global_Scripts/Vehicle_Rotation.gd" id="vehicle_rotation_script"]
+[ext_resource type="Script" uid="uid://buuwmxu5npk2h" path="res://Scripts/Global_Scripts/Vehicle_Rotation.gd" id="vehicle_rotation_script"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bf13f"]
 size = Vector2(11.25, 10.125)
@@ -2441,7 +2441,6 @@ format = 2
 
 [node name="ROTATING CARS" type="Node2D" parent="TILE_MAPS/OBJECTS/CAR PARK CARS" unique_id=1964692183]
 script = ExtResource("vehicle_rotation_script")
-kind = "cars"
 empty_on_days = PackedInt32Array(1)
 
 [node name="Bay 01" type="Node2D" parent="TILE_MAPS/OBJECTS/CAR PARK CARS/ROTATING CARS" unique_id=817342511]
@@ -5245,6 +5244,7 @@ shape = SubResource("RectangleShape2D_r50et")
 z_index = 1
 
 [node name="LIGHTS" type="Control" parent="." unique_id=563581829]
+visible = false
 layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0

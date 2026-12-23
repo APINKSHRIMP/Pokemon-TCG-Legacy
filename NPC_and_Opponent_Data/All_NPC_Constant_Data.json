@@ -1097,12 +1097,52 @@
       "message_colour": "white",
       "friendly_name": "Cafe Chef"
     },
-    "Olly 3": {
+    "Olly 5": {
       "sprite": "1Olly_Jeans_Bag",
       "message_colour": "dark_blue",
       "friendly_name": "Olly"
     },
-    "Olly 4": {
+    "Olly 6": {
+      "sprite": "1Olly_Jeans_Bag",
+      "message_colour": "dark_blue",
+      "friendly_name": "Olly"
+    },
+    "Olly 7": {
+      "sprite": "1Olly_Jeans_Bag",
+      "message_colour": "dark_blue",
+      "friendly_name": "Olly"
+    },
+    "Ellie 6": {
+      "sprite": "1Ellie_Dress",
+      "message_colour": "light_pink",
+      "friendly_name": "Ellie"
+    },
+    "Ellie 7": {
+      "sprite": "1Ellie_Hoodie",
+      "message_colour": "lilac",
+      "friendly_name": "Ellie"
+    },
+    "Ellie 8": {
+      "sprite": "1Ellie_Dress",
+      "message_colour": "light_pink",
+      "friendly_name": "Ellie"
+    },
+    "Ellie 9": {
+      "sprite": "1Ellie_Hoodie",
+      "message_colour": "lilac",
+      "friendly_name": "Ellie"
+    },
+    "Ellie 10": {
+      "sprite": "1Ellie_Hoodie",
+      "message_colour": "lilac",
+      "friendly_name": "Ellie"
+    },
+    "Alexander 6": {
+      "sprite": "1Alexander",
+      "message_colour": "yellow",
+      "friendly_name": "Alexander"
+    },
+    "Olly 3": {
       "sprite": "1Olly_Jeans_Bag",
       "message_colour": "dark_blue",
       "friendly_name": "Olly"
@@ -1165,6 +1205,26 @@
     "Challenger 6": {
       "sprite": "NPC94",
       "message_colour": "dark_red",
+      "friendly_name": "Challenger"
+    },
+    "Challenger 7": {
+      "sprite": "NPCTeenager",
+      "message_colour": "green",
+      "friendly_name": "Challenger"
+    },
+    "Challenger 8": {
+      "sprite": "Backer_F",
+      "message_colour": "purple",
+      "friendly_name": "Challenger"
+    },
+    "Challenger 9": {
+      "sprite": "Hoopster",
+      "message_colour": "orange",
+      "friendly_name": "Challenger"
+    },
+    "Challenger 10": {
+      "sprite": "OfficeWorker_M2",
+      "message_colour": "grey",
       "friendly_name": "Challenger"
     },
     "Elder Elder": {
@@ -2689,6 +2749,44 @@
       "cpu_retreat_rate": 0,
       "stars": 1,
       "coin_reward": "Squirtle Gold"
+    },
+    "Olly 4": {
+      "friendly_name": "Olly",
+      "sprite": "1Olly_Jeans_Bag",
+      "message_colour": "aqua",
+      "deck": "Water Fight Deck",
+      "music": "Olly Battle (PTCG Ronalds Theme)",
+      "prize_cards": 4,
+      "cash_reward": "150",
+      "coin_reward": "Squirtle Blue 2",
+      "pack_reward": "base1_b",
+      "stars": 2
+    },
+    "Ellie 5": {
+      "friendly_name": "Ellie",
+      "sprite": "1Ellie_Dress",
+      "message_colour": "light_pink",
+      "deck": "Cuties Twoties",
+      "music": "Ellie Battle (PMDX Makuhita Dojo)",
+      "prize_cards": 4,
+      "cash_reward": "200",
+      "coin_reward": "Eevee Gold 2",
+      "card_reward": "basep-11",
+      "pack_reward": "base2_a",
+      "stars": 2
+    },
+    "Alexander 5": {
+      "friendly_name": "Alexander",
+      "sprite": "1Alexander",
+      "message_colour": "yellow",
+      "deck": "Conversion 2",
+      "music": "Alexander Battle (PTCG2 Duel Vs Fortress Leader)",
+      "prize_cards": 4,
+      "cash_reward": "200",
+      "coin_reward": "Rotom Silver",
+      "card_reward": "basep-15, basep-16",
+      "pack_reward": "base1_c",
+      "stars": 2
     },
     "Ellie 4": {
       "sprite": "1Ellie_Dress",

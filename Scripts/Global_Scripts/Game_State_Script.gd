@@ -1655,6 +1655,27 @@ func olly_intro_deck() -> String:
 	return spec
 
 
+## Olly's own pair as the full Deck once the intro is over: the one he played against the
+## player's pair (the strong one when his intro deck wasn't a pair), Water Fight if the
+## player never picked a pair.
+func olly_pair_deck() -> String:
+	var pair: String = progress.get(INTRO_PAIR_KEY, "")
+	if not OLLY_DECK_STRONG.has(pair):
+		return "Water Fight Deck"
+	var table: Dictionary = OLLY_DECK_WEAK if get_intro_profile().get("olly_deck", "") == "weak" else OLLY_DECK_STRONG
+	return str(table[pair]) + " Deck"
+
+
+## Story opponents whose deck depends on the save: the constants file holds a stand-in
+## (MapManager swaps it in when they spawn and passes it to the match).
+const OLLY_PAIR_OPPONENTS := ["Olly 4"]
+
+func story_deck(opponent_name: String, deck: String) -> String:
+	if opponent_name in OLLY_PAIR_OPPONENTS:
+		return olly_pair_deck()
+	return deck
+
+
 ## The deck's cards as a give_cards() string, basic Energy left out: no owned-cards
 ## file tracks basic Energy (it is unlimited, from the deck builder's energy section).
 func starter_deck_card_csv(deck_name: String) -> String:
@@ -1813,7 +1834,7 @@ func get_time_points() -> int:
 
 ## Nothing scores on the café morning (fish, packs, anything): see score_cafe_morning_battle().
 func add_time_points(amount: int) -> void:
-	if CafeBreakfastCutscene.is_active():
+	if CafeBreakfastCutscene.is_active() or ForestReopening.holding():
 		return
 	var total: int = get_time_points() + amount
 	# Registration morning (day 3) before the TCG Tracker App: the clock stops at
@@ -1855,7 +1876,7 @@ func extras_advance_time() -> bool:
 ## True when enough points have built up to move into the next slot. Never on the café morning:
 ## only the café scene moves that morning on, straight to the afternoon with the points zeroed.
 func time_slot_change_due() -> bool:
-	if CafeBreakfastCutscene.is_active() or TownHallTrioCutscene.morning_locked():
+	if CafeBreakfastCutscene.is_active() or TownHallTrioCutscene.morning_locked() or ForestReopening.holding():
 		return false
 	return get_time() != "Bedtime" and get_time_points() >= time_points_to_advance()
 

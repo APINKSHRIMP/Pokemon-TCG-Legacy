@@ -1285,6 +1285,16 @@
       "requires": "not flag: town_hall_trio_done",
       "at": [127, 103]
     },
+    "Challenger 10": {
+      "says": {
+        "meet": "Have you already registered? I can't believe they're charging a fee.",
+        "repeat": "That's fifty dollars I could have spent on booster packs..."
+      },
+      "move": "idle_up",
+      "days": "3",
+      "times": "A",
+      "at": [112, 75]
+    },
     "Challenger 2": {
       "says": {
         "meet": "I'm going to be the first to beat the Elder Challenge, then first to beat the Gym Hero Challenge.",
@@ -1293,7 +1303,7 @@
       "move": "idle_up",
       "days": "3",
       "times": "M",
-      "at": [114, 131]
+      "at": [112, 127]
     },
     "Challenger 3": {
       "says": {
@@ -1303,7 +1313,7 @@
       "move": "idle_up",
       "days": "3",
       "times": "M",
-      "at": [100, 155]
+      "at": [102, 151]
     },
     "Challenger 4": {
       "says": {
@@ -1313,7 +1323,7 @@
       "move": "idle_up",
       "days": "3",
       "times": "M",
-      "at": [131, 154]
+      "at": [122, 151]
     },
     "Spectator": {
       "says": {

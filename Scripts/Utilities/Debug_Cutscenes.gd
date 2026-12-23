@@ -44,6 +44,11 @@ const STORY_KEYS := [
 	RegistrationReminders.TRIO_DONE_FLAG, RegistrationReminders.FIRST_CALL_FLAG,
 	RegistrationReminders.STEP_KEY, RegistrationReminders.BATTLES_KEY, RegistrationReminders.TALKS_KEY,
 	RegistrationReminders.EXITS_KEY, RegistrationReminders.PACKS_KEY,
+	ForestReopening.ENTERED_FLAG, ForestReopening.ELLIE_CALL_FLAG, ForestReopening.LATE_FLAG,
+	ForestReopening.HOME_CALL_FLAG, ForestReopening.EXITS_KEY, ForestReopening.TALKS_KEY,
+	ForestReopening.FISH_KEY,
+	ForestTrioCutscene.STAGE_KEY, ForestTrioCutscene.ELLIE_RESULT_KEY,
+	ForestTrioCutscene.ALEX_RESULT_KEY, ForestTrioCutscene.FOREST_TRIO_DONE_FLAG,
 ]
 
 
@@ -105,6 +110,16 @@ static func entries() -> Array:
 			["After Ellie's match, player LOST (Alexander's match next)", "reg_after_ellie_lost"],
 			["Ending — Alexander WON his match", "reg_end_alex_won"],
 			["Ending — Alexander LOST his match", "reg_end_alex_lost"],
+		]],
+		["MORNING 5 — VERDANT FOREST REOPENS", [
+			["Ellie's call (a few steps out into the harbour)", "forest_call_ellie"],
+			["Alexander rings (dawdling after Ellie's call)", "forest_remind_alexander"],
+			["Crossroad — walk up to Ellie + Alexander", "forest_meet"],
+			["Crossroad — walk up, Alexander had to ring (late line)", "forest_meet_late"],
+			["After Ellie's match, player WON (Alexander's match next)", "forest_after_ellie_won"],
+			["After Ellie's match, player LOST (Alexander's match next)", "forest_after_ellie_lost"],
+			["Ending — back from Alexander's match (they head off)", "forest_end"],
+			["Afternoon — Ellie rings: gone home", "forest_call_home"],
 		]],
 		["AFTERNOON 2 — CARD MART", [
 			["Ellie + Alexander pack chat (after buying a pack)", "mart_duo"],
@@ -244,7 +259,7 @@ static func launch(id: String) -> void:
 				"reg_after_ellie_won", "reg_after_ellie_lost":
 					GameState.progress[TownHallTrioCutscene.STAGE_KEY] = TownHallTrioCutscene.STAGE_ELLIE_BATTLE
 					GameState.progress[TownHallTrioCutscene.ELLIE_RESULT_KEY] = "won" if id.ends_with("won") else "lost"
-					GameState.progress["time_points"] = TownHallTrioCutscene.REGISTERED_POINTS + TownHallTrioCutscene.MATCH_POINTS
+					GameState.progress["time_points"] = TownHallTrioCutscene.REGISTERED_POINTS   # her match held the clock
 				_:
 					# The ending: both matches played, it's 12pm.
 					GameState.progress[TownHallTrioCutscene.STAGE_KEY] = TownHallTrioCutscene.STAGE_ALEX_BATTLE
@@ -252,6 +267,39 @@ static func launch(id: String) -> void:
 					GameState.progress[TownHallTrioCutscene.ALEX_RESULT_KEY] = "lost" if id == "reg_end_alex_won" else "won"
 					GameState.progress["time"] = "Afternoon"
 			_go(TOWN_HALL, "Celeste_Harbour")
+
+		# ---- morning 5: the forest reopens ----
+		"forest_call_ellie", "forest_remind_alexander":
+			_forest_morning(fam, "Morning")
+			if id == "forest_call_ellie":
+				ForestReopening.walked = ForestReopening.ELLIE_CALL_STEPS
+			else:
+				GameState.progress[ForestReopening.ELLIE_CALL_FLAG] = true
+				GameState.progress[ForestReopening.EXITS_KEY] = ForestReopening.LATE["exits"]
+			_go(HARBOUR, "Player_House_Downstairs")
+		"forest_meet", "forest_meet_late":
+			_forest_morning(fam, "Morning")
+			GameState.progress[ForestReopening.ELLIE_CALL_FLAG] = true
+			if id == "forest_meet_late":
+				GameState.progress[ForestReopening.LATE_FLAG] = true
+			_go(FOREST, "Celeste_Harbour")
+		"forest_after_ellie_won", "forest_after_ellie_lost", "forest_end":
+			_forest_morning(fam, "Morning")
+			GameState.progress[ForestReopening.ENTERED_FLAG] = true
+			if id == "forest_end":
+				GameState.progress[ForestTrioCutscene.STAGE_KEY] = ForestTrioCutscene.STAGE_ALEX_BATTLE
+				GameState.progress[ForestTrioCutscene.ELLIE_RESULT_KEY] = "won"
+				GameState.progress[ForestTrioCutscene.ALEX_RESULT_KEY] = "won"
+			else:
+				GameState.progress[ForestTrioCutscene.STAGE_KEY] = ForestTrioCutscene.STAGE_ELLIE_BATTLE
+				GameState.progress[ForestTrioCutscene.ELLIE_RESULT_KEY] = "won" if id.ends_with("won") else "lost"
+			_go(FOREST, "Celeste_Harbour")
+		"forest_call_home":
+			_forest_morning(fam, "Afternoon")
+			GameState.progress[ForestReopening.ENTERED_FLAG] = true
+			GameState.progress[ForestTrioCutscene.STAGE_KEY] = ForestTrioCutscene.STAGE_DONE
+			GameState.progress[ForestTrioCutscene.FOREST_TRIO_DONE_FLAG] = true
+			_go(HARBOUR, "Verdant_Forest")
 
 		# ---- Card Mart ----
 		"mart_duo":
@@ -399,6 +447,19 @@ const FISH_DAY := 4
 static func _fish_shop_shift(familiarity: String, keeper: String) -> void:
 	_post_intro(familiarity, FISH_DAY, "Morning" if keeper == "olly" else "Evening")
 	GameState.progress[CafeBreakfastCutscene.STAGE_KEY] = CafeBreakfastCutscene.STAGE_DONE
+
+
+## Morning 5 (or `time`) with days 2-3 done: the forest has just reopened.
+static func _forest_morning(familiarity: String, time: String) -> void:
+	_post_intro(familiarity, ForestReopening.DAY, time)
+	GameState.progress[CafeBreakfastCutscene.STAGE_KEY] = CafeBreakfastCutscene.STAGE_DONE
+	GameState.progress[TownHallTrioCutscene.STAGE_KEY] = TownHallTrioCutscene.STAGE_DONE
+	GameState.progress[RegistrationReminders.TRIO_DONE_FLAG] = true
+	var items: Array = GameState.progress.get("items", [])
+	if not items.has(MapManager.TRACKER_ITEM):
+		items.append(MapManager.TRACKER_ITEM)
+	GameState.progress["items"] = items
+	ForestReopening.walked = 0.0
 
 
 ## Midnight, the windmill story not started.

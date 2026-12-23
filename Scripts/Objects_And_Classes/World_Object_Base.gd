@@ -49,6 +49,10 @@ var lock_facing: bool = false
 # ("up"/"down"/"left"/"right").
 var interact_facing: String = ""
 
+## Lines said one box each before the usual text (the character file's `lead_in`): an NPC's
+## before its meet text, an opponent's before its Yes/No greeting.
+var lead_in: Array = []
+
 var _wander_origin: Vector2 = Vector2.ZERO
 var _wander_target: Vector2 = Vector2.ZERO
 var _is_wandering: bool = false
@@ -152,9 +156,13 @@ func _process(delta: float) -> void:
 var fishing: bool = false
 var _fishing_rod: Sprite2D = null
 var _fishing_paused: bool = false
+## Now and then a fisher lands one of their own (NpcFishCatch). Nobody can talk to them
+## while it plays.
+var fish_catch_busy: bool = false
+var _catch_timer: Timer = null
 
 ## The direction this character fishes or sits in -- the one its pattern pins.
-func _pinned_dir() -> String:
+func pinned_dir() -> String:
 	match movement_pattern:
 		"idle_down", "idle_down_random":   return "down"
 		"idle_up", "idle_up_random":       return "up"
@@ -166,7 +174,7 @@ func _pinned_dir() -> String:
 ## Builds the rod exactly as Fishing_Minigame._build_rod / _apply_rod place the
 ## player's, at its rest (cast-out) angle.
 func _setup_fishing_rod() -> void:
-	var dir := _pinned_dir()
+	var dir := pinned_dir()
 	if not fishing:
 		return
 	if dir == "":
@@ -187,6 +195,51 @@ func _setup_fishing_rod() -> void:
 	_fishing_rod.rotation_degrees = float(FishingMinigame.ROD_REST_ANGLE.get(dir, 0.0))
 	add_child(_fishing_rod)
 	_refresh_fishing_rod()
+	_arm_fish_catch(NpcFishCatch.next_wait())
+
+
+## Rod in hand and facing the water.
+func rod_out() -> bool:
+	return _fishing_rod != null and is_instance_valid(_fishing_rod) and _fishing_rod.visible
+
+
+func _arm_fish_catch(wait: float) -> void:
+	if _catch_timer == null:
+		_catch_timer = Timer.new()
+		_catch_timer.one_shot = true
+		_catch_timer.timeout.connect(_on_catch_timer)
+		add_child(_catch_timer)
+	_catch_timer.start(wait)
+
+
+func _on_catch_timer() -> void:
+	if not NpcFishCatch.can_start(self):
+		_arm_fish_catch(NpcFishCatch.retry_wait())
+	elif not NpcFishCatch.play(self):
+		_arm_fish_catch(NpcFishCatch.next_wait())
+
+
+## NpcFishCatch takes over: frozen, no talk bubble, its own rod in their hands.
+func begin_fish_catch() -> void:
+	fish_catch_busy = true
+	if _catch_timer != null:
+		_catch_timer.stop()
+	hide_bubble()
+	freeze()
+
+
+## Back to fishing, talkable again.
+func end_fish_catch() -> void:
+	fish_catch_busy = false
+	resume_movement()
+	if _restore_timer != null and is_instance_valid(_restore_timer) \
+			and _restore_timer.timeout.is_connected(_on_restore_facing):
+		_restore_timer.timeout.disconnect(_on_restore_facing)
+		_on_restore_facing()
+	_arm_fish_catch(NpcFishCatch.next_wait())
+	for p in get_tree().get_nodes_in_group("player"):
+		if p.has_method("_update_active_candidate"):
+			p._update_active_candidate()
 
 
 func _set_fishing_paused(paused: bool) -> void:
@@ -197,7 +250,7 @@ func _set_fishing_paused(paused: bool) -> void:
 func _refresh_fishing_rod() -> void:
 	if _fishing_rod == null or not is_instance_valid(_fishing_rod):
 		return
-	_fishing_rod.visible = not _fishing_paused and current_facing == _pinned_dir()
+	_fishing_rod.visible = not _fishing_paused and current_facing == pinned_dir()
 
 
 # ── Sitting characters ───────────────────────────────────────────────────────
@@ -212,7 +265,7 @@ func facing_toward(target_position: Vector2) -> String:
 	var horizontal := "right" if diff.x > 0 else "left"
 	var vertical := "down" if diff.y > 0 else "up"
 	var facing := horizontal if absf(diff.x) > absf(diff.y) else vertical
-	var seat_dir := _pinned_dir() if sitting else ""
+	var seat_dir := pinned_dir() if sitting else ""
 	if seat_dir == "" or DIR_VECTORS[facing] != -DIR_VECTORS[seat_dir]:
 		return facing
 	return vertical if facing == horizontal else horizontal
@@ -330,7 +383,7 @@ func _get_bubble_texture() -> Texture2D:
 	return load("res://Image_Assets/Icons/Message_Icons/new_talk.png")
 
 func show_bubble():
-	if _bubble_sprite == null:
+	if _bubble_sprite == null or fish_catch_busy:
 		return
 	_bubble_sprite.texture = _get_bubble_texture()
 	_bubble_sprite.visible = true

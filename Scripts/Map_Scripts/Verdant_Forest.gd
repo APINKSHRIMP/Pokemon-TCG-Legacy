@@ -18,8 +18,15 @@ const WINDMILL_LOCKED_TEXT := "An old locked door. Doesn't even look sturdy, you
 const WINDMILL_KEY_SNAPPED_TEXT := "The old rusted key snapped in the lock!"
 const WINDMILL_SEALED_TEXT := "Huh? No sign of a keyhole at all and the door is jammed tight?!"
 
+## Morning 5: the forest has just reopened (ForestReopening) and Ellie and Alexander are
+## waiting at the crossroad (ForestTrioCutscene).
 func _ready() -> void:
+	ForestReopening.note_forest_entered()
+	var resume: bool = ForestTrioCutscene.should_resume()
+	if resume:
+		_player.lock_movement()
 	await super._ready()
+	ForestTrioCutscene.setup(self)
 	MapManager.npc_interact_overrides[WindmillKeyCutscene.NPC_NAME] = func(npc: Node) -> void:
 		var cs := WindmillKeyCutscene.new()
 		cs.install(self)

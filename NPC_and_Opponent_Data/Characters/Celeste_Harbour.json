@@ -21,6 +21,74 @@
     }
   },
   "npcs": {
+    "Olly 7": {
+      "says": {
+        "meet": "Nothing beats sitting by the sea at night. I'd be fishing if I wasn't so tired!",
+        "repeat": "I can almost hear the fish laughing at me..."
+      },
+      "move": "idle_down",
+      "sitting": true,
+      "days": "4",
+      "times": "N",
+      "loop": false,
+      "at": [670, 2078]
+    },
+    "Ellie 10": {
+      "says": {
+        "meet": "Olly's Pikacurry was amazing! We came out for a little stroll to walk it off.",
+        "repeat": "The sea is so calm tonight. You'd never know there was a storm this week."
+      },
+      "move": "idle_down",
+      "sitting": true,
+      "days": "4",
+      "times": "N",
+      "loop": false,
+      "at": [648, 2078]
+    },
+    "Ellie 8": {
+      "lead_in": [
+        "I hate food shopping. Why can't all shopping be fun?"
+      ],
+      "says": {
+        "meet": "I'll have to get a little sweet treat from the Baker to make it worthwhile.",
+        "repeat": "Maybe two little sweet treats..."
+      },
+      "move": "idle_up",
+      "days": "4",
+      "times": "A",
+      "loop": false,
+      "at": [2075, 1440]
+    },
+    "Ellie 6": {
+      "lead_in": [
+        "Alexander is on his evening shift at FISH now so that gives me more chance to practice!"
+      ],
+      "says": {
+        "meet": "I'm going to do as much battling as I can later!",
+        "repeat": "Just finishing my drink, then it's battling time!"
+      },
+      "move": "idle_right",
+      "sitting": true,
+      "days": "3",
+      "times": "E",
+      "loop": false,
+      "at": [1065, 2321]
+    },
+    "Olly 5": {
+      "lead_in": [
+        "Oh hey, I just got out the shop so thought I would meet El for a drink here."
+      ],
+      "says": {
+        "meet": "I'm glad it's still warm in the evening this time of year. I might fish at the lighthouse tonight.",
+        "repeat": "I might head down to the lighthouse and fish later on."
+      },
+      "move": "idle_left",
+      "sitting": true,
+      "days": "3",
+      "times": "E",
+      "loop": false,
+      "at": [1112, 2321]
+    },
     "Fishing Captain": {
       "at": [-2013, 1061],
       "move": "idle_random",
@@ -2052,17 +2120,6 @@
       "at": [-877, 805],
       "fishing": true
     },
-    "Olly 4": {
-      "fishing": true,
-      "says": {
-        "meet": "Nothing beats fishing at night, it's so quiet and peaceful...",
-        "repeat": "El doesn't like me staying up and out late so I don't get to fish late this often..."
-      },
-      "move": "idle_down",
-      "days": "3",
-      "times": "N",
-      "at": [-602, 2736]
-    },
     "Harbour Florist": {
       "says": {
         "meet": "I help tend to all the flowers in the harbour.",
@@ -2274,6 +2331,21 @@
     }
   },
   "opponents": {
+    "Olly 4": {
+      "says": {
+        "meet": "I rarely get time to fish any more, but I rarely get time to play cards either so let's go!",
+        "repeat": "I can't focus on both fishing and cards... but I love both. Another match?",
+        "first_win": "I was too busy watching my float... that's my excuse anyway.",
+        "rematch_win": "Caught out again! Maybe I should stick to fishing.",
+        "loss": "Reeled you in! Hook, line and sinker."
+      },
+      "fishing": true,
+      "move": "idle_down",
+      "days": "3",
+      "times": "N",
+      "loop": false,
+      "at": [-602, 2736]
+    },
     "Aromagirl Penelope": {
       "at": [2167, 2305],
       "move": "idle_up",
@@ -3429,12 +3501,24 @@
           "times": "A"
         },
         {
-          "at": [855, 2315],
           "days": "3",
-          "times": "E",
-          "move": "idle_right"
+          "times": "N",
+          "at": [-582, 2694],
+          "move": "idle_down",
+          "sitting": false,
+          "lead_in": [
+            "I'm still learning but I'm winning more now. I'm definitely getting better so I bet I'll beat you now!"
+          ],
+          "says": {
+            "meet": "Hopefully by tomorrow I'll be able to beat Alexander! Fancy a match?",
+            "repeat": "Hopefully by tomorrow I'll be able to beat Alexander! Fancy another match?",
+            "first_win": "Ugh! I really thought I had you that time!",
+            "rematch_win": "Ugh! I really thought I had you that time!",
+            "loss": "See! I told you I was getting better!"
+          }
         }
-      ]
+      ],
+      "loop": false
     },
     "Team Magma Archie": {
       "says": {

@@ -200,6 +200,43 @@
 	]
   },
 
+  "_forest_reopening_readme": [
+	"Morning 5: Verdant Forest reopens (ForestReopening, Scripts/Cutscenes/Forest_Reopening.gd).",
+	"forest_call_ellie rings a couple of dozen steps out into Celeste Harbour. forest_reminder_alexander",
+	"rings if the player then dawdles: interior-to-outside exits / NPC talks / fish / steps, whichever",
+	"comes first. forest_call_home rings once the forest scene is done and the morning is over."
+  ],
+
+  "forest_call_ellie": {
+	"speaker": "Ellie", "character": "Ellie", "clothes": "Dress", "pill_sprite": "1Ellie_Dress", "colour": "light_pink",
+	"background": "BlurryTreeBackground", "phone": "iPhone4",
+	"lines": [
+	  "Hey, I was up extra early this morning so took Alexander some leftovers round.",
+	  "We decided to go for a walk and thank goodness they've just reopened the forest this morning.",
+	  "Looks like you're already up and about too so head over and meet us at the forest entrance, there's loads of people itching for matches already!",
+	  "Hurry up!"
+	]
+  },
+
+  "forest_reminder_alexander": {
+	"speaker": "Alexander", "character": "Alexander", "clothes": "Black", "pill_sprite": "1Alexander", "colour": "yellow",
+	"background": "BlurryTreeBackground", "phone": "iPhone4",
+	"lines": [
+	  "You could have like at least told us you were going to be late...",
+	  "We've just been stood around at the entrance of the forest waiting all this time...",
+	  "If we knew you weren't coming right away we could have at least had a walk over to the pond or something.",
+	  "Are you coming to the forest or not?"
+	]
+  },
+
+  "forest_call_home": {
+	"speaker": "Ellie", "character": "Ellie", "clothes": "Dress", "pill_sprite": "1Ellie_Dress", "colour": "light_pink",
+	"background": "BlurryTreeBackground", "phone": "iPhone4",
+	"lines": [
+	  "Hey! Just in case you're looking for us and can't find us, we've gone home. I'll probs see you tomorrow! Byee!"
+	]
+  },
+
   "_fish_shop_readme": [
 	"FISH milestone calls: fish_shop_<N>_olly / fish_shop_<N>_alexander, rung by FishShopCalls the",
 	"moment the player has SENT N fish to FISH. Whoever is behind the counter today rings (the other",

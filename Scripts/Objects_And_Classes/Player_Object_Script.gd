@@ -324,6 +324,9 @@ func _unhandled_input(event):
 				return
 
 		if _active_candidate != null and is_instance_valid(_active_candidate):
+			# A fisher mid-catch (NpcFishCatch) can't be talked to.
+			if _active_candidate.get("fish_catch_busy") == true:
+				return
 			if _active_candidate.is_in_group("opponents"):
 				interact_pressed.emit(_active_candidate)
 			elif _active_candidate.is_in_group("npcs"):

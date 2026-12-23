@@ -331,6 +331,7 @@ func _ready():
 	if came_outside:
 		CafeBreakfastCutscene.note_exterior_return()
 		RegistrationReminders.note_exterior_return()   # and the day-3 registration calls
+		ForestReopening.note_exterior_return()   # and Alexander's day-5 "are you coming?"
 	GameState.last_map_was_interior = not uses_time_of_day()
 	_add_clock(clock_slides_in, CLOCK_WAKE_DELAY if is_sleep_wakeup else 0.0, from_battle)
 	# The slot changed since the player last saw a map, however that happened: the banner.
