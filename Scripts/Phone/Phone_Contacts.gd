@@ -46,8 +46,6 @@ static func info(who: String) -> Dictionary:
 
 ## {"map": the map they are on or "home", "node": the live actor when it is this map}
 static func where_is(who: String) -> Dictionary:
-	if in_silver(who) == Travel.in_harbour():
-		return {"map": HOME, "node": null}
 	var tree: SceneTree = Engine.get_main_loop()
 	for group in ["opponents", "npcs"]:
 		for node in tree.get_nodes_in_group(group):
@@ -55,6 +53,8 @@ static func where_is(who: String) -> Dictionary:
 			var friendly := String(node.get("friendly_name")) if "friendly_name" in node else ""
 			if is_them(who, tracking, friendly) and (node as CanvasItem).is_visible_in_tree():
 				return {"map": MapManager.get_map_data(), "node": node}
+	if in_silver(who) == Travel.in_harbour():
+		return {"map": HOME, "node": null}
 	for map_name: String in CharacterSchedule.map_names():
 		if map_name == MapManager.get_map_data() or _is_silver_map(map_name) != in_silver(who):
 			continue

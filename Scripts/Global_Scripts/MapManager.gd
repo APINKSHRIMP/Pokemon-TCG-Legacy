@@ -1231,8 +1231,8 @@ const FISH_COIN_CHIP_ICON := "res://Image_Assets/Icons/Reward_Icons/FishCoin.png
 ## Shop ids whose keepers also show the player's Fish Coins.
 const FISH_COIN_SHOP_IDS := ["fish_shop"]
 ## Shop ids that trade in League Points: their keepers show those instead of cash and only serve registered players.
-const LEAGUE_SHOP_IDS := ["league_shop", "neo_league_shop"]
-const LEAGUE_SHOP_UNREGISTERED := "This is the %s shop. Once you're registered with the league at the front desk you'll earn %s for every match you play, and you can spend them here with me."
+const LEAGUE_SHOP_IDS := ["league_shop", "neo_league_shop", "kahuna_shop"]
+const LEAGUE_SHOP_UNREGISTERED := "This is the %s shop. Once you're %s you'll earn %s for every match you play, and you can spend them here with me."
 
 # The Fishing Captain on the Celeste Harbour dock (npc_type "fishing_captain").
 # Each trip is offered in turn to a player holding its permit.
@@ -3121,7 +3121,7 @@ func _on_player_npc_interact(npc: Node):
 	# lot the shop still opens, with every cell stamped OWNED.
 	if npc.npc_type in WorldObjectBase.SHELF_SELLER_TYPES:
 		if npc.shop_id in LEAGUE_SHOP_IDS and not GameState.league_active():
-			_show_message_with_ok(LEAGUE_SHOP_UNREGISTERED % [League.points_name(), League.points_name()])
+			_show_message_with_ok(LEAGUE_SHOP_UNREGISTERED % [League.points_name(), League.SIGN_UP[League.current()], League.points_name()])
 			return
 		var cosmetic_seen: bool = npc.has_been_met() and npc.repeat_text != ""
 		npc.mark_as_met()

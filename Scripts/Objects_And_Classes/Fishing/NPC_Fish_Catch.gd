@@ -131,9 +131,10 @@ static func pick_species(who: WorldObjectBase) -> String:
 	return NO_FISH_SPECIES
 
 
-## Plays one catch on `who`. False when nothing bites there at this hour.
-static func play(who: WorldObjectBase) -> bool:
-	var species := pick_species(who)
+## Plays one catch on `who`: `species`, or whatever is biting. False when nothing bites there at this hour.
+static func play(who: WorldObjectBase, species: String = "") -> bool:
+	if species == "":
+		species = pick_species(who)
 	if species == NO_FISH_SPECIES:
 		return false
 	var c := NpcFishCatch.new()

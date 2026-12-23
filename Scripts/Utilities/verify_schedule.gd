@@ -30,7 +30,33 @@ const MAPS := {
 	"Cafe": [1, 3],
 	"DeepOceanFishing": [1, 3],
 	"ColdWaterFishing": [1, 3],
+	"Neo_Tournament_Hall": [1, 3],
+	"Neo_Tournament_Reception": [1, 3],
+	"Port_Silver": [1, 14],
+	"Port_Silver_Card_Mart": [1, 3],
+	"Port_Silver_Flats": [1, 3],
+	"Port_Silver_Food_Hall": [1, 3],
+	"Port_Silver_Gift_Shop": [1, 3],
+	"Port_Silver_Hotel": [1, 14],
+	"Port_Silver_Hotel_Corridor": [1, 3],
+	"Port_Silver_Hotel_Room": [1, 3],
+	"Port_Silver_Hotel_Room_Alexander": [1, 3],
+	"Port_Silver_Hotel_Room_Olly_Ellie": [1, 3],
+	"Port_Silver_Lake": [1, 14],
+	"Port_Silver_Restaurant": [1, 3],
+	"Port_Silver_Station": [1, 3],
+	"Port_Silver_Town_Hall": [1, 3],
+	"Southern_Island": [1, 14],
+	"Southern_Island_Bait_Hut": [1, 3],
+	"Southern_Island_Card_Hut": [1, 3],
+	"Southern_Island_Gift_Hut": [1, 3],
+	"Southern_Island_Lodge": [1, 3],
+	"Train_Interior": [1, 3],
 }
+## A `days` still matching this late never ends.
+const LONG_AFTER := 200
+var _markers: Dictionary = {}   # map -> {node path: true}
+
 const TIMES := ["Morning", "Afternoon", "Evening", "Night", "Bedtime"]
 
 
@@ -108,10 +134,26 @@ func _check_entries(map_name: String, day: int, time: String, cast: Dictionary) 
 				printerr("  %s d%d %s: %s spawns twice in one slot" % [map_name, day, time, name])
 				bad += 1
 			seen[name] = true
-			if not entry.has("position") and not entry.get("placeholder", false):
+			if entry.has("at_marker"):
+				if not _has_marker(map_name, str(entry["at_marker"][0])):
+					printerr("  %s d%d %s: %s stands at a marker the map has not got: %s" % [map_name, day, time, name, entry["at_marker"][0]])
+					bad += 1
+			elif not entry.has("position") and not entry.get("placeholder", false):
 				printerr("  %s d%d %s: %s has no position" % [map_name, day, time, name])
 				bad += 1
 	return bad
+
+
+func _has_marker(map_name: String, path: String) -> bool:
+	if path.begins_with("@"):
+		return true
+	if not _markers.has(map_name):
+		var paths := {}
+		var state: SceneState = (load("res://Scenes/Map_Scenes/%s.tscn" % map_name) as PackedScene).get_state()
+		for i in state.get_node_count():
+			paths[str(state.get_node_path(i)).trim_prefix("./")] = true
+		_markers[map_name] = paths
+	return _markers[map_name].has(path)
 
 
 ## A character with rules gated on opposite sides of a condition must resolve to a
@@ -250,7 +292,7 @@ func _check_loop_identity() -> int:
 	return bad
 
 
-## loop:false characters must NOT come back when the calendar comes round again.
+## loop:false characters whose days run out must NOT come back when the calendar comes round again.
 func _check_story_characters() -> int:
 	var bad := 0
 	for map_name in MAPS:
@@ -258,7 +300,7 @@ func _check_story_characters() -> int:
 		for section in ["npcs", "opponents"]:
 			for name in doc.get(section, {}):
 				var character: Dictionary = doc[section][name]
-				if character.get("loop", true):
+				if character.get("loop", true) or not _days_run_out(character):
 					continue
 				var seen_late := false
 				for day in range(30, 46):
@@ -270,6 +312,15 @@ func _check_story_characters() -> int:
 					bad += 1
 	print("story characters (loop:false): checked they stay gone through day 45")
 	return bad
+
+
+func _days_run_out(character: Dictionary) -> bool:
+	var spans: Array = [character]
+	if character.get("when") is Array and not character.has("days"):
+		spans = character["when"]
+	return spans.all(func(span: Dictionary) -> bool:
+		return span.has("days") and not range(LONG_AFTER, LONG_AFTER + 40).any(
+				func(day: int) -> bool: return CharacterSchedule.days_match(span["days"], day)))
 
 
 ## A map must be deserted on every day before it opens.

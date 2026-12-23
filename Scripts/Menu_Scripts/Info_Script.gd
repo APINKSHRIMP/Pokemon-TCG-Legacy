@@ -186,7 +186,7 @@ func _build_card_left() -> void:
 ## would run off the plate).
 func _fit_name_font() -> void:
 	var avail: float = name_box.size.x - 8.0
-	if GameState.league_active():
+	if GameState.league_active() and League.has_ranks():
 		avail -= RANK_STAR_PX * 5.0 + RANK_STAR_GAP * 4.0 + 12.0
 	var f: Font = UITheme.font("name")
 	var fs := NAME_FONT
@@ -494,12 +494,13 @@ func _build_league_plate() -> void:
 		return
 	var lxp: int = GameState.league_xp()
 	var lrank: int = League.rank_for_xp(lxp)
-	var next_xp: int = League.next_visible_rank_xp(lxp)
+	var next_xp: int = League.next_visible_rank_xp(lxp) if League.has_ranks() else -1
 	var lp := "%s %s" % [_thousands(lxp), League.points_short()]
 	if next_xp > 0:
 		lp = "%s / %s %s" % [_thousands(lxp), _thousands(next_xp), League.points_short()]
 
 	var stars := InkStars.new()
+	stars.visible = League.has_ranks()
 	stars.rank = lrank
 	stars.star_px = RANK_STAR_PX
 	stars.gap = RANK_STAR_GAP

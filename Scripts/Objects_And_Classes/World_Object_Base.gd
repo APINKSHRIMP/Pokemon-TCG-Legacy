@@ -182,21 +182,27 @@ func _setup_fishing_rod() -> void:
 		push_warning("%s has fishing: true but pattern \"%s\" has no fishing direction -- no rod shown"
 				% [name, movement_pattern])
 		return
-	var vertical := dir == "up" or dir == "down"
-	_fishing_rod = Sprite2D.new()
-	_fishing_rod.texture = FishingArt.rod_texture(vertical)
-	_fishing_rod.centered = false
-	_fishing_rod.offset = -FishingArt.rod_pivot(vertical)
-	_fishing_rod.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_fishing_rod.z_as_relative = false
-	_fishing_rod.z_index = FishingMinigame.ROD_Z
-	_fishing_rod.position = FishingMinigame.HAND_OFFSET.get(dir, Vector2.ZERO)
-	var s: float = FishingMinigame.ROD_SCALE
-	_fishing_rod.scale = Vector2(-s if dir == "left" else s, s)
-	_fishing_rod.rotation_degrees = float(FishingMinigame.ROD_REST_ANGLE.get(dir, 0.0))
+	_fishing_rod = make_rod(dir)
 	add_child(_fishing_rod)
 	_refresh_fishing_rod()
 	_arm_fish_catch(NpcFishCatch.next_wait())
+
+
+## A rod at its rest angle, for the hands of somebody facing `dir`.
+static func make_rod(dir: String) -> Sprite2D:
+	var vertical := dir == "up" or dir == "down"
+	var rod := Sprite2D.new()
+	rod.texture = FishingArt.rod_texture(vertical)
+	rod.centered = false
+	rod.offset = -FishingArt.rod_pivot(vertical)
+	rod.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	rod.z_as_relative = false
+	rod.z_index = FishingMinigame.ROD_Z
+	rod.position = FishingMinigame.HAND_OFFSET.get(dir, Vector2.ZERO)
+	var s: float = FishingMinigame.ROD_SCALE
+	rod.scale = Vector2(-s if dir == "left" else s, s)
+	rod.rotation_degrees = float(FishingMinigame.ROD_REST_ANGLE.get(dir, 0.0))
+	return rod
 
 
 ## Rod in hand and facing the water.

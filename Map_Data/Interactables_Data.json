@@ -34,6 +34,9 @@
 		"Sign_RoadsignW": "^ Pokeball Plaza | Fishing Pond | Magikarp Pond >\nV Forest Market",
 		"Sign_RoadsignSW": "^ Forest Market\n< Fishing Pond | Forest Entrance >"
 	},
+	"Port_Silver_Hotel": {
+		"Guest_Book": "The guest book. The last few names say:\n\"Mr G. Giovanni, business.\"\n\"Bill, visiting a friend. And maybe his friend.\"\n\"Mr Smiht, tooris.\""
+	},
 	"Player_House_Upstairs": {},
 	"Player_House_Downstairs": {},
 	"Ellie_House_Upstairs": {

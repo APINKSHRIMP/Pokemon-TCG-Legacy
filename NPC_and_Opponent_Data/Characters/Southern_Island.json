@@ -9,5 +9,258 @@
     }
   },
   "npcs": {},
-  "opponents": {}
+  "opponents": {
+    "Islander Carys": {
+      "at": [
+        846,
+        599
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "My paint water and my squash are the same colour. Keep an eye on me.",
+        "repeat": "I've labelled both cups now.",
+        "first_win": "That shade of red is me blushing.",
+        "rematch_win": "You've had plenty of practice since I saw you.",
+        "loss": "Hold that face. I'll need it for the portrait."
+      }
+    },
+    "Islander Gethin": {
+      "at": [
+        730,
+        437
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "The birds nicked my bootlaces while I was in the hammock.",
+        "repeat": "They've got a very smart nest.",
+        "first_win": "You flew through that.",
+        "rematch_win": "That was even closer than last time.",
+        "loss": "I'll give you a whistle when the nest is empty."
+      }
+    },
+    "Islander Ianto": {
+      "at": [
+        1335,
+        560
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I carried my tent all the way up here. Left the poles on the boat.",
+        "repeat": "Got room under your awning?",
+        "first_win": "That's me pegged.",
+        "rematch_win": "I'll tell the others you're on form.",
+        "loss": "I might sleep under the stars."
+      }
+    },
+    "Islander Eira": {
+      "at": [
+        1176,
+        612
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I was promised a lie-in. The birds had other ideas.",
+        "repeat": "There's a tiny snore coming from my bag.",
+        "first_win": "Shh! You'll wake the egg.",
+        "rematch_win": "I owe you a cold drink after that.",
+        "loss": "Right, back to bed."
+      }
+    },
+    "Islander Isobel": {
+      "at": [
+        699,
+        563
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I've grown a tomato the size of my head.",
+        "repeat": "It's won the show three years running. It's plastic.",
+        "first_win": "You've earned a slice of the real one.",
+        "rematch_win": "My luck's gone out with the tide.",
+        "loss": "Fancy a sandwich?"
+      }
+    },
+    "Islander Cai": {
+      "at": [
+        741,
+        1051
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I put my lunch in a tin to keep the rats out.",
+        "repeat": "Now I can't get the lid off.",
+        "first_win": "You've cracked it. Try the tin next.",
+        "rematch_win": "You could make a living at this.",
+        "loss": "I'll take my prize in crisps."
+      }
+    },
+    "Islander Mabli": {
+      "at": [
+        474,
+        562
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I count spots for the island wildlife survey.",
+        "repeat": "One keeps turning round. I'm up to forty.",
+        "first_win": "Better put a tick by your name.",
+        "rematch_win": "You've had plenty of practice since I saw you.",
+        "loss": "That's one for the field notes."
+      }
+    },
+    "Islander Eleri": {
+      "at": [
+        1148,
+        804
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I sing at weddings. Usually right up until the guests nod off.",
+        "repeat": "I've got a booking at the lodge.",
+        "first_win": "You deserve an encore.",
+        "rematch_win": "That was even closer than last time.",
+        "loss": "You stayed awake for the whole thing!"
+      }
+    },
+    "Islander Branwen": {
+      "at": [
+        592,
+        663
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I planted those flowers for the butterflies.",
+        "repeat": "They prefer my hat.",
+        "first_win": "You've got a lovely light touch.",
+        "rematch_win": "I'll tell the others you're on form.",
+        "loss": "I'll put the kettle on. Mind the moths."
+      }
+    },
+    "Islander Vaughan": {
+      "at": [
+        1174,
+        1104
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "Something in the shallows shook my hand.",
+        "repeat": "I'm still waiting for it to let go.",
+        "first_win": "Could you sign my cast?",
+        "rematch_win": "I owe you a cold drink after that.",
+        "loss": "That deserves eight high fives."
+      }
+    },
+    "Islander Ffion": {
+      "at": [
+        892,
+        1016
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "My little brother keeps splashing me from behind that palm.",
+        "repeat": "He's got excellent aim.",
+        "first_win": "You spotted my hiding place.",
+        "rematch_win": "My luck's gone out with the tide.",
+        "loss": "Sorry about the spray."
+      }
+    },
+    "Islander Idris": {
+      "at": [
+        613,
+        973
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I know a sea shanty with eighty verses.",
+        "repeat": "I've forgotten the first line.",
+        "first_win": "That brought it all flooding back!",
+        "rematch_win": "You could make a living at this.",
+        "loss": "I'll spare you the chorus."
+      }
+    },
+    "Islander Osian": {
+      "at": [
+        1196,
+        697
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "Two steps left, one step right. That's how I got here.",
+        "repeat": "I was trying to get to the pier.",
+        "first_win": "You led that one beautifully.",
+        "rematch_win": "You've had plenty of practice since I saw you.",
+        "loss": "Same again, with feeling?"
+      }
+    },
+    "Islander Nerys": {
+      "at": [
+        1513,
+        739
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I booked a return ticket for yesterday.",
+        "repeat": "I've decided to think it over slowly.",
+        "first_win": "A very wise move. Which one was it again?",
+        "rematch_win": "That was even closer than last time.",
+        "loss": "I knew the answer would come eventually."
+      }
+    },
+    "Islander Rhys": {
+      "at": [
+        1293,
+        995
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I've been teaching the little ones to float.",
+        "repeat": "One's just overtaken me.",
+        "first_win": "You're ready for the deep end.",
+        "rematch_win": "I'll tell the others you're on form.",
+        "loss": "Another length?"
+      }
+    },
+    "Islander Elin": {
+      "at": [
+        799,
+        789
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I've tried every flavour of ice cream here.",
+        "repeat": "Even the one marked Display Only.",
+        "first_win": "That's left a funny taste.",
+        "rematch_win": "I owe you a cold drink after that.",
+        "loss": "Time for a second scoop."
+      }
+    },
+    "Islander Lowri": {
+      "at": [
+        1224,
+        879
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "Do you know what's worse than hay fever?",
+        "repeat": "Sneezing with a mouthful of sand.",
+        "first_win": "Have a flower. I insist.",
+        "rematch_win": "My luck's gone out with the tide.",
+        "loss": "Pass the tissues, would you?"
+      }
+    },
+    "Islander Wyn": {
+      "at": [
+        1570,
+        899
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "My coach said to run up the steps whenever I get cross.",
+        "repeat": "I'm on my eleventh lap.",
+        "first_win": "Right. See you at the top.",
+        "rematch_win": "You could make a living at this.",
+        "loss": "I might just sit here for a minute."
+      }
+    }
+  }
 }

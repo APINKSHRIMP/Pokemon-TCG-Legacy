@@ -14,14 +14,20 @@ extends RefCounted
 const CONFIG_PATH := "res://NPC_and_Opponent_Data/League_Config.json"
 const BASE := "base"
 const NEO := "neo"
+## The Kahuna Challenge: points to spend, no ranks.
+const ISLAND := "island"
 ## Set at Port Silver's Town Hall.
 const NEO_FLAG := "neo_league_registered"
 const ICONS := {
 	BASE: "res://Image_Assets/Icons/Reward_Icons/league_points_icon.png",
 	NEO: "res://Image_Assets/Icons/Reward_Icons/neo_points_icon.png",
+	ISLAND: "res://Image_Assets/Icons/Reward_Icons/kahuna_points_icon.png",
 }
-const POINTS := {BASE: "League Points", NEO: "Neo Points"}
-const SHORT := {BASE: "LP", NEO: "NP"}
+const POINTS := {BASE: "League Points", NEO: "Neo Points", ISLAND: "Kahuna Points"}
+const SHORT := {BASE: "LP", NEO: "NP", ISLAND: "KP"}
+## Where a league shop sends somebody who hasn't joined.
+const SIGN_UP := {BASE: "registered at the front desk", NEO: "registered at the front desk",
+	ISLAND: "signed up at the kiosk next door"}
 
 const OpponentRatings := preload("res://Scripts/Global_Scripts/Opponent_Ratings.gd")
 
@@ -39,7 +45,13 @@ static func config() -> Dictionary:
 
 
 static func current() -> String:
+	if IslandStory.on_island():
+		return ISLAND
 	return BASE if Travel.in_harbour() else NEO
+
+
+static func has_ranks() -> bool:
+	return current() != ISLAND
 
 
 static func icon_path() -> String:
@@ -101,6 +113,14 @@ static func opponent_rank(opponent_name: String) -> int:
 static func base_lp_for_rank(opponent_rank_value: int) -> int:
 	var t: Array = config().get("base_lp_by_opponent_rank", [10])
 	return int(t[clampi(opponent_rank_value - 1, 0, t.size() - 1)])
+
+
+## What this win pays before bonuses. The Kahunas are worth far more than their rank.
+static func win_points(opponent_name: String, first: bool) -> int:
+	if opponent_name in IslandStory.KAHUNAS:
+		return int(config()["kahuna_points"]["first" if first else "rematch"])
+	var rank := opponent_rank(opponent_name)
+	return base_lp_for_rank(rank) if first else rematch_lp_for_rank(rank)
 
 
 ## What beating them AGAIN pays, before bonuses.

@@ -485,7 +485,7 @@ func build_league_rows(is_first_win: bool) -> void:
 	var opp_rank: int = League.opponent_rank(GameState.current_opponent_name)
 	var win_lp: int = 0
 	if battle_won:
-		win_lp = League.base_lp_for_rank(opp_rank) if is_first_win else League.rematch_lp_for_rank(opp_rank)
+		win_lp = League.win_points(GameState.current_opponent_name, is_first_win)
 	if win_lp > 0:
 		_league_rows.append(_league_row(
 				("+%d  Rank %d win" % [win_lp, opp_rank]) if is_first_win else ("+%d  Win" % win_lp), win_lp))
@@ -495,7 +495,7 @@ func build_league_rows(is_first_win: bool) -> void:
 		_league_total += int(b["lp"])
 	_league_rank_before = GameState.league_add(_league_total)
 	_league_rank_after = GameState.league_rank()
-	if _league_total > 0 and _league_rank_after > _league_rank_before:
+	if League.has_ranks() and _league_total > 0 and _league_rank_after > _league_rank_before:
 		var up := _league_row("League Rank %d!" % _league_rank_after, 0)
 		up["note"] = "(Rank up!)"
 		_league_rows.append(up)

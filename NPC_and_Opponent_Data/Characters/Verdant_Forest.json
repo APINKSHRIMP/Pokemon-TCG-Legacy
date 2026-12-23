@@ -2024,6 +2024,7 @@
       "sleeve": "Pikachus"
     },
     "Pikachu Mum": {
+      "match_effects": [{"type": "attack_damage_bonus", "amount": 20, "applies_to": "opponent", "pokemon_name": "Pikachu"}, {"type": "no_weakness", "applies_to": "opponent", "pokemon_name": "Pikachu"}, {"type": "ignore_resistance", "applies_to": "opponent", "pokemon_name": "Pikachu"}],
       "at": [1509, 928],
       "move": "idle_down",
       "requires": {

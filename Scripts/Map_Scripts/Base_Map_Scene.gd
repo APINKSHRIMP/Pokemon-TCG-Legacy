@@ -250,6 +250,7 @@ func _ready():
 	# quit, say) land before anything below reads the time.
 	GameState.settle_time_points()
 	SilverStory.note_day()
+	IslandStory.note_day(get_map_data_name())
 	SoundManagerScript.phone_track = ""
 	GameState.going_to_bed = false   # woken up: the clock may peek again
 	var is_sleep_wakeup := GameState.sleep_wakeup_fade
@@ -355,7 +356,8 @@ func _ready():
 
 	GuestBed.add_to(self)
 	Dolls.fill(self)
-	SilverStory.begin_on(self)
+	if not SilverStory.begin_on(self) and not SilverDays.begin_on(self):
+		IslandStory.begin_on(self)
 
 	if MapManager.sail_arrival_pending:
 		MapManager.sail_arrival_pending = false

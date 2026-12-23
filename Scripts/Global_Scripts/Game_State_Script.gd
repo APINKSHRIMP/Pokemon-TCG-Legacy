@@ -2113,12 +2113,17 @@ func record_match_feats(stats: Dictionary) -> void:
 # been handed over.
 
 #
-# Celeste Harbour plays in the "base" league and Port Silver in "neo"; "" in the calls below = the one of the
+# Celeste Harbour plays in the "base" league, Port Silver in "neo" and Southern Island in "island"; "" in the calls below = the one of the
 # region the player is in.
 
 ## The league is live (points paid, shown, spent) once the player has registered with it.
 func league_active() -> bool:
-	return has_item("Map") if Travel.in_harbour() else has_flag(League.NEO_FLAG)   # MapManager.TRACKER_ITEM
+	match League.current():
+		League.ISLAND:
+			return IslandStory.entered()
+		League.NEO:
+			return has_flag(League.NEO_FLAG)
+	return has_item("Map")   # MapManager.TRACKER_ITEM
 
 func _league_wallet(league_id: String = "") -> Dictionary:
 	if league_id == "":

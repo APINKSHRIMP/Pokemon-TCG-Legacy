@@ -64,6 +64,36 @@
             }
           },
           {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "neo_tournament_entered"
+                },
+                {
+                  "type": "flag_set",
+                  "flag": "silver_day_thief"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "neo_champion_seen"
+                }
+              ]
+            },
+            "says": {
+              "meet": "We've only nipped back to put a wash on! We'll be in our seats before you are, love.",
+              "repeat": "Your dad's made a banner. I've checked the spelling."
+            }
+          },
+          {
+            "requires": "flag: silver_day_thief",
+            "says": {
+              "meet": "Trevor's done all the glasses, and he's lined them up in order of height. I don't know how we ever managed without him.",
+              "repeat": "He's got a proper job if he wants one. I've told him so. He said sorry."
+            }
+          },
+          {
             "requires": "story: returned",
             "says": {
               "meet": "You got your bag back! And Ellie got hers! I told your dad there were still good people in the world. He said it was Ellie being fast.",
@@ -106,10 +136,73 @@
             }
           },
           {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "neo_tournament_entered"
+                },
+                {
+                  "type": "flag_set",
+                  "flag": "silver_day_thief"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "neo_champion_seen"
+                }
+              ]
+            },
+            "says": {
+              "meet": "Tournament day, champ! I've got a banner, a flask and three kinds of sandwich.",
+              "repeat": "If anybody asks, the bloke shouting at the back is nothing to do with me. It's me."
+            }
+          },
+          {
+            "requires": "flag: silver_day_thief",
+            "says": {
+              "meet": "Case closed! I've put the magnifying glass in a frame.",
+              "repeat": "I'd like it on record that I found that biscuit all by myself."
+            }
+          },
+          {
             "requires": "story: returned",
             "says": {
               "meet": "Over a fence?! I wish I'd seen that. I'd have got them with my shoe.",
               "repeat": "If you go back home, check on the gutters for me. I lived in that house twenty years and I still worry about those gutters."
+            }
+          }
+        ],
+        "loop": false
+      },
+      "Mr Smiht": {
+        "at": "Mr_Smiht",
+        "move": "idle_down",
+        "requires": "story: morning..settled",
+        "times": "M,A,E",
+        "says": {
+          "meet": "Hello! I'm a tooris. Look at me. I'm on my holidays.",
+          "repeat": "I've been to all the places. The big one. And the other one. Very nice."
+        },
+        "loop": false
+      },
+      "Trevor": {
+        "at": "Mr_Smiht",
+        "move": "idle_down",
+        "requires": "flag: silver_day_thief",
+        "times": "M,A,E",
+        "when": [
+          {
+            "requires": "flag: neo_champion_seen",
+            "says": {
+              "meet": "Your mum's been teaching me to say \"good morning\" without saying sorry straight after it. I'm getting there. Sorry.",
+              "repeat": "Your dad says there might be a little shop coming up for rent somewhere. With a bell on the door and everything!"
+            }
+          },
+          {
+            "says": {
+              "meet": "I've washed four hundred plates. I counted. Your mum says that I'm a natural.",
+              "repeat": "Page one of the book says \"First, get a shop.\" I've been stuck on page one for a while."
             }
           }
         ],
@@ -236,11 +329,39 @@
             }
           },
           {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "silver_day_docks"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "bill_left"
+                }
+              ]
+            },
+            "times": "M,A,E",
+            "says": {
+              "meet": "Bill's been showing me the plans for his old teleporter. It's got a sign on it that says \"DO NOT\". Just that. \"DO NOT\".",
+              "repeat": "Have you used the Uplink yet? You don't have to tell me. You can tell me, though."
+            }
+          },
+          {
             "requires": "story: ellie..settled",
             "times": "M,A,E",
             "says": {
               "meet": "I offered Ellie my whole collection. She said it was very sweet and then she said there were a lot of Porygon in it.",
               "repeat": "Every one of those containers has BAKUSHIN on the side. How much stuff does one company need?"
+            }
+          },
+          {
+            "requires": "flag: bill_left",
+            "times": "M,A",
+            "says": {
+              "meet": "Bill rang. He made it home! He went via Olivine City, Mahogany Town and somebody's garden, but he made it home.",
+              "repeat": "Every Sunday, same as always. It's better now I know what his face is doing."
             }
           },
           {
@@ -261,14 +382,21 @@
         "loop": false
       },
       "Bill": {
-        "at": [
-          "Hotel_Front",
-          80,
-          34
-        ],
+        "at": "Docks_Bill",
         "move": "idle_cycle",
-        "requires": "story: settled",
-        "days": "2-9999",
+        "requires": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "flag_set",
+              "flag": "silver_day_docks"
+            },
+            {
+              "type": "flag_not_set",
+              "flag": "bill_left"
+            }
+          ]
+        },
         "times": "M,A,E",
         "says": {
           "meet": "(npc_type uplink_inventor: the lines are in SilverServices)",
@@ -285,6 +413,40 @@
         "says": {
           "meet": "This is the Cool Guy Biker Gang's spot. We were in Celeste Harbour, but they wanted the car park back for cars. One rule: NO BABIES ALLOWED. No baby Pokémon, not one, not ever.",
           "repeat": "You want a go at me? Beat some of the others first. I'm in the middle of polishing."
+        },
+        "loop": false
+      },
+      "Olly At The Docks": {
+        "at": [
+          "Docks_Alexander",
+          -40,
+          4
+        ],
+        "move": "idle_cycle",
+        "requires": "scene: docks",
+        "says": {
+          "meet": "He's made me stand up straight.",
+          "repeat": "He's made me stand up straight."
+        },
+        "loop": false
+      },
+      "Ellie At The Rock Pools": {
+        "at": "Rock_Pool_Ellie",
+        "move": "idle_cycle",
+        "requires": "scene: pools",
+        "says": {
+          "meet": "Come on, over here!",
+          "repeat": "Come on, over here!"
+        },
+        "loop": false
+      },
+      "Silver In The City": {
+        "at": "Silver_Meet",
+        "move": "idle_cycle",
+        "requires": "scene: tower",
+        "says": {
+          "meet": "You. Good.",
+          "repeat": "You. Good."
         },
         "loop": false
       }
@@ -594,6 +756,18 @@
           "first_win": "Well, I'll be. You can be in the gang if you like. There's a form. And a sandwich.",
           "rematch_win": "I started this gang and I can't even win in it.",
           "loss": "That's why the jacket says BOSS! It says it on the inside. My mum sewed it."
+        },
+        "loop": false
+      },
+      "Silver": {
+        "placeholder": true,
+        "move": "idle_down",
+        "says": {
+          "meet": "",
+          "repeat": "",
+          "first_win": "",
+          "rematch_win": "",
+          "loss": ""
         },
         "loop": false
       }
@@ -1095,6 +1269,50 @@
           }
         ],
         "loop": false
+      },
+      "Mum In The Crowd": {
+        "at": "Seats/Top_2",
+        "move": "idle_down",
+        "sitting": true,
+        "requires": "flag: silver_day_party",
+        "says": {
+          "meet": "Hold your end UP, love, they can't read it! Go on, [NAME]! That's ours, that is! That one there!",
+          "repeat": "I've told everybody in this row. And that row. I'm going to start on the other side in a minute."
+        },
+        "loop": false
+      },
+      "Dad In The Crowd": {
+        "at": "Seats/Top_3",
+        "move": "idle_down",
+        "sitting": true,
+        "requires": "flag: silver_day_party",
+        "says": {
+          "meet": "I don't understand a single thing that's happening, and I'm having the time of my life.",
+          "repeat": "Do you want a sandwich? I've got egg, cheese, and a surprise one."
+        },
+        "loop": false
+      },
+      "Silver In The Crowd": {
+        "at": "Seats/Right_5",
+        "move": "idle_left",
+        "sitting": true,
+        "requires": "flag: silver_day_tower",
+        "says": {
+          "meet": "I'm only here because this seat was free. Next to him. By accident.",
+          "repeat": "You're holding your cards too high. I can see them from here. ...What? I'm HELPING."
+        },
+        "loop": false
+      },
+      "Giovanni In The Crowd": {
+        "at": "Seats/Right_6",
+        "move": "idle_left",
+        "sitting": true,
+        "requires": "flag: silver_day_tower",
+        "says": {
+          "meet": "I've been asked if I'm in Team Rocket eleven times since I sat down. I've had a badge made. It says \"NO\".",
+          "repeat": "We've been to the same place at the same time twice in a fortnight. I'm calling that a good year."
+        },
+        "loop": false
       }
     }
   },
@@ -1108,6 +1326,195 @@
           "repeat": "(npc_type sea_gallop: his lines are Travel.gd CAPTAIN_*)"
         },
         "loop": false
+      },
+      "Challenge Guide Keoni": {
+        "at": "Kiosk",
+        "move": "idle_down",
+        "says": {
+          "meet": "(npc_type kahuna_kiosk: the lines are in IslandStory)",
+          "repeat": "(npc_type kahuna_kiosk: the lines are in IslandStory)"
+        },
+        "loop": false
+      },
+      "Kahuna Points Shopkeeper": {
+        "at": "Points_Shop",
+        "move": "idle_down",
+        "says": {
+          "meet": "Three things! One sleeve, one coin and one outfit. I could stock more, but then you'd have to choose.",
+          "repeat": "Still three things. Well, less than that if you've been busy."
+        },
+        "loop": false
+      },
+      "Ellie On The Island": {
+        "at": [
+          "Kiosk",
+          -60,
+          60
+        ],
+        "move": "idle_cycle",
+        "requires": "flag: island_ellie_met",
+        "when": [
+          {
+            "requires": "flag: kahuna_challenge_complete",
+            "says": {
+              "meet": "We did it! Both of us! Technically I did it first, but you did it faster, so let's call it a draw. A draw where I beat Olivia first.",
+              "repeat": "I'm going to have one more swim. I've been saying that since Tuesday."
+            }
+          },
+          {
+            "requires": {
+              "all_beaten": [
+                "Kahuna Nanu",
+                "Kahuna Hapu",
+                "Kahuna Olivia"
+              ]
+            },
+            "says": {
+              "meet": "ALL THREE?! That's you finished! Go and tell Keoni, quick! He's been stood there pretending he isn't excited.",
+              "repeat": "Go on, he's just there! He's waving. He's waving at both of us."
+            }
+          },
+          {
+            "requires": {
+              "type": "opponent_defeated",
+              "target": "Kahuna Olivia"
+            },
+            "says": {
+              "meet": "You beat Olivia! Good, isn't she? I beat her as well, you know. First.",
+              "repeat": "Nanu fell asleep in the middle of our match. I still lost. How do you lose to somebody who's asleep?"
+            }
+          },
+          {
+            "requires": "flag: kahuna_challenge_entered",
+            "says": {
+              "meet": "You've signed up! Olivia's the one in the hills. I don't know if I've mentioned it, but I've beaten Olivia.",
+              "repeat": "Hapu says I play like the wind. I think that was nice? She said it quite crossly."
+            }
+          },
+          {
+            "says": {
+              "meet": "The kiosk's just there! Go and sign up! I want us both on the board.",
+              "repeat": "Have you tried the sea yet? It's warm! It's actually WARM! Not like ours."
+            }
+          }
+        ],
+        "loop": false
+      },
+      "Olly On The Pier": {
+        "at": "Fishing_Olly",
+        "fishing": true,
+        "move": "idle_down",
+        "times": "M,A,E",
+        "requires": "flag: island_olly_fishing",
+        "says": {
+          "meet": "Shh. I can hear them thinking about it.",
+          "repeat": "I'm keeping the boot. I'm going to put a plant in it."
+        },
+        "loop": false
+      }
+    },
+    "opponents": {
+      "Kahuna Nanu": {
+        "at": "Kahuna_Nanu",
+        "move": "idle_down",
+        "match_format": "best_of_3",
+        "when": [
+          {
+            "requires": "flag: kahuna_challenge_entered",
+            "says": {
+              "meet": "Another one. Alright. Best of three, and if I shut my eyes I'm thinking.",
+              "repeat": "You again? Fine. I was only listening to the sea.",
+              "first_win": "Hm. That's that, then. Take this Suicune, it kept looking at me. Now I can go and lie down.",
+              "rematch_win": "Beaten twice by the same kid. I'll live. I'll do it sitting down.",
+              "loss": "That's low tide for you. It always looks like nothing's happening."
+            }
+          },
+          {
+            "kind": "npc",
+            "says": {
+              "meet": "You'll want Keoni at the kiosk. Forms and that. Take your time. Honestly, take ages.",
+              "repeat": "Still here. Still not standing up until you've signed something."
+            }
+          }
+        ],
+        "loop": false
+      },
+      "Kahuna Hapu": {
+        "at": "Kahuna_Hapu",
+        "move": "idle_down",
+        "match_format": "best_of_3",
+        "when": [
+          {
+            "requires": "flag: kahuna_challenge_entered",
+            "says": {
+              "meet": "So thou art here for the challenge! My grandfather was Kahuna before me, and he never lost to anybody in shorts. Best of three!",
+              "repeat": "Thou hast returned! Good. The jungle was getting dull.",
+              "first_win": "Well fought! Very well fought! This Celebi hath lived in my deck a long time. Now it shall live in thine.",
+              "rematch_win": "Again?! I must have words with my deck. Stern ones.",
+              "loss": "Ha! The jungle always wins in the end. Come back when thou hast had a sandwich."
+            }
+          },
+          {
+            "kind": "npc",
+            "says": {
+              "meet": "Thou hast not signed up! Go to Keoni at the kiosk. I shall wait. I am very good at waiting.",
+              "repeat": "The kiosk is in the middle of the island. Thou cannot miss it. It hath a sign."
+            }
+          }
+        ],
+        "loop": false
+      },
+      "Kahuna Olivia": {
+        "at": "Kahuna_Olivia",
+        "move": "idle_down",
+        "match_format": "best_of_3",
+        "when": [
+          {
+            "requires": "flag: kahuna_challenge_entered",
+            "says": {
+              "meet": "Another challenger! I had a girl with a ponytail up here who screamed when she won. I think they heard her on the boat. Best of three, then!",
+              "repeat": "Back up the hill! That's half the challenge, if you ask me.",
+              "first_win": "Oh, well done, you! Here, this Ho-oh is for you. You did it much more quietly than your friend, too.",
+              "rematch_win": "You've got the hang of me now, haven't you? Never mind. It's a lovely view.",
+              "loss": "Never mind, love. Sit down, have a look at the view, and have another go when you've got your breath back."
+            }
+          },
+          {
+            "kind": "npc",
+            "says": {
+              "meet": "Hello, sweetheart! Pop down to the kiosk and sign up with Keoni first. I'm not going anywhere, I've only just got up this hill.",
+              "repeat": "Have you signed up yet? It's free, and Keoni gets lonely."
+            }
+          }
+        ],
+        "loop": false
+      },
+      "Olly 9": {
+        "at": "Fishing_Olly",
+        "move": "idle_down",
+        "story": true,
+        "times": "M,A,E",
+        "requires": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "flag_set",
+              "flag": "island_olly_match"
+            },
+            {
+              "type": "opponent_not_defeated",
+              "target": "Olly 9"
+            }
+          ]
+        },
+        "says": {
+          "meet": "There you are! I've been stood here with a deck in one hand and a rod in the other like a lemon. All sea, no land. Ready?",
+          "repeat": "Another go? The tide's in now. That's got to count for something.",
+          "first_win": "Brilliant! Sunk! That's me done, mate. I'm sunburnt and I've got sand in places I didn't know I had. I'm going home. Beat Olivia for me!",
+          "rematch_win": "Sunk again!",
+          "loss": "YES! The sea always wins! Come back whenever you like, I'm here all day."
+        },
+        "loop": false
       }
     }
   },
@@ -1117,13 +1524,15 @@
         "at": "Card_Seller",
         "move": "idle_down",
         "requires": {
-          "type": "set_complete",
-          "target": "si1",
-          "not": true
+          "not_all_beaten": [
+            "Kahuna Nanu",
+            "Kahuna Hapu",
+            "Kahuna Olivia"
+          ]
         },
         "says": {
           "meet": "See that box? Those packs have nothing but Southern Islands cards in them. They're not for sale. Not yet.",
-          "repeat": "All 18 cards, that's the deal. The people out there are the only ones who have them, so go and earn them."
+          "repeat": "Beat all three of the Kahunas, that's the deal. Nanu, Hapu and Olivia. If you just want the cards then try the islanders, everybody's got one."
         },
         "loop": false
       },
@@ -1131,11 +1540,14 @@
         "at": "Card_Seller",
         "move": "idle_down",
         "requires": {
-          "type": "set_complete",
-          "target": "si1"
+          "all_beaten": [
+            "Kahuna Nanu",
+            "Kahuna Hapu",
+            "Kahuna Olivia"
+          ]
         },
         "says": {
-          "meet": "You did it! All 18! Hardly anybody ever does. The box is open, if you'd like some more of them.",
+          "meet": "All three of the Kahunas! Hardly anybody ever does that. A deal's a deal. The box is open!",
           "repeat": "Back again? I kept the box open for you."
         },
         "loop": false

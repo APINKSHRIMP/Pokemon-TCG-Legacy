@@ -30,6 +30,8 @@ const FOREST_BY_KEY_CAMPER := Vector2(3590.0, 440.0)
 const FOREST_BY_WINDMILL_DOOR := Vector2(3516.0, -90.0)
 ## Seconds after the new map appears before a talk-started cutscene is kicked off.
 const AUTO_START_DELAY := 0.7
+## Where _go_beside puts the player.
+const BESIDE := Vector2(-60.0, 0.0)
 
 ## Every story key a cutscene reads.
 const STORY_KEYS := [
@@ -62,6 +64,10 @@ const STORY_KEYS := [
 	Travel.REGION_CLOCKS, Travel.HOURS_AHEAD, Chapter.TWO_FLAG, Theft.RETURNED_FLAG,
 	MewtwoTale.TOLD_FLAG % "Ellie", MewtwoTale.TOLD_FLAG % "Olly", MewtwoTale.TOLD_FLAG % "Alexander",
 	NeoChampionCutscene.WON_FLAG, NeoChampionCutscene.CHAMPION_SEEN_FLAG, NeoChampionCutscene.CHAMPION_PACKS_FLAG,
+	SilverDays.SLOT_KEY, SilverDays.LOBBY_KEY, SilverDaysCutscene.BILL_LEFT_FLAG, SilverRivalCutscene.STAGE_KEY,
+	SilverRivalCutscene.RESULT_KEY, PokemonStorage.FLAG, "neo_tournament_entered",
+	IslandStory.ENTERED_FLAG, IslandStory.CROWNED_FLAG, IslandStory.MET_ELLIE_FLAG, IslandStory.FISHED_FLAG,
+	IslandStory.OLLY_FISHING_FLAG, IslandStory.OLLY_MATCH_FLAG, IslandStory.DAYS_KEY, IslandStory.LAST_DAY_KEY,
 ]
 
 
@@ -166,6 +172,37 @@ static func entries() -> Array:
 			["Day 5 — the burglar at the lake", "silver_burglar"],
 			["Day 5 — Olly's call about Primrose", "silver_returned"],
 			["The Neo tournament — beating Clair", "neo_champion"],
+		]],
+		["PORT SILVER — DAY BY DAY", [
+			["Day 1 — dinner for four", "day_dinner_one"],
+			["Day 2 — Alexander meets Bill, the Uplink", "day_docks"],
+			["Day 3 — the rock pools", "day_pools"],
+			["Day 3 — noodles and telly", "day_telly"],
+			["Day 4 — Silver bumps into you", "day_silver"],
+			["Day 4 — after Silver's match, player WON", "day_silver_won"],
+			["Day 4 — after Silver's match, player LOST", "day_silver_lost"],
+			["Day 5 — the lobby party", "day_party"],
+			["Day 6 — Silph Co ring at breakfast", "day_breakfast"],
+			["Day 7 — Bill goes home", "day_bill_leaves"],
+			["Day 8 — Silver and Giovanni at the tower", "day_tower"],
+			["Day 9 — Mr Smiht owns up", "day_thief"],
+			["Day 9 — the last dinner before the tournament", "day_dinner_last"],
+			["After the tournament — Alexander's news", "day_dinner_silph"],
+		]],
+		["PORT SILVER — MUM AND DAD'S DESK", [
+			["Day 1 — the postman", "day_lobby_1"],
+			["Day 2 — Mr Smiht and the lost property", "day_lobby_2"],
+			["Day 3 — the biscuit", "day_lobby_3"],
+			["Day 4 — tooris", "day_lobby_4"],
+			["Day 6 — the swan", "day_lobby_6"],
+			["Day 7 — Bill's coat", "day_lobby_7"],
+			["Day 8 — Giovanni's visitor", "day_lobby_8"],
+		]],
+		["SOUTHERN ISLAND", [
+			["First visit — Ellie off the boat", "island_arrive"],
+			["Second day — fishing with Olly and Ellie", "island_fishing"],
+			["Third day — Olly wants a match", "island_olly"],
+			["All three Kahunas beaten — the kiosk", "island_crowned"],
 		]],
 		["WINDMILL", [
 			["Verdant Forest — the camper with the key (midnight)", "windmill_key"],
@@ -443,13 +480,69 @@ static func launch(id: String) -> void:
 			GameState.progress[GameState.MEWTWO_RESULT_KEY] = "won"
 			_go(FRIEND_HOUSE % ("Alexander" if at_alexanders else "Ellie"), "Celeste_Harbour")
 		_:
-			if id.begins_with("silver_"):
+			if id.begins_with("day_"):
+				_silver_day(fam, id.trim_prefix("day_"))
+			elif id.begins_with("island_"):
+				_island(fam, id.trim_prefix("island_"))
+			elif id.begins_with("silver_"):
 				_silver(fam, id.trim_prefix("silver_"))
 			elif id.begins_with("fish_call_"):
 				_fish_milestone_call(fam, id)
 			else:
 				push_error("DebugCutscenes: no launcher for '%s'" % id)
 				return
+
+
+## One of SilverDays' scenes with everything it needs already seen.
+static func _silver_day(fam: String, id: String) -> void:
+	var after_match := id.trim_prefix("silver_") if id in ["silver_won", "silver_lost"] else ""
+	if after_match != "":
+		id = "silver"
+	var scene: Dictionary = SilverDays.SCENES[id]
+	var returned: bool = int(scene["day"]) > 4 or scene.get("stages", "") == "returned"
+	_in_silver(fam, int(scene["day"]), "returned" if returned else "settled")
+	var times: Array = scene.get("times", ["Morning"])
+	GameState.set_clock(int(scene["day"]), {"Morning": 8.0, "Afternoon": 13.0, "Evening": 18.0, "Night": 21.0}[times[0]])
+	if scene.has("after"):
+		GameState.set_flag(SilverDays.SEEN % scene["after"])
+	if scene.has("flag"):
+		GameState.set_flag(scene["flag"])
+	if id == "tower":
+		GameState.set_flag(GameState.MEWTWO_VANISHED_FLAG)
+	var map_path: String = Travel.MAPS % scene["map"]
+	if after_match != "":
+		GameState.progress[SilverRivalCutscene.STAGE_KEY] = SilverRivalCutscene.BATTLE
+		_set_beaten(SilverRivalCutscene.SILVER, after_match == "won")
+	if scene.has("mark"):
+		_go_beside(map_path, scene["mark"])
+	else:
+		_go(map_path, SilverStory.CORRIDOR if scene["map"] == SilverStory.HOTEL else SilverStory.CITY)
+
+
+static func _island(fam: String, id: String) -> void:
+	_post_intro(fam, 16, "Morning")
+	GameState.set_flag(GameState.GYM_CHALLENGE_COMPLETE_FLAG)
+	GameState.add_item_to_collection(Travel.PASS_ITEM)
+	for who in IslandStory.KAHUNAS + ["Olly 9"]:
+		_set_beaten(who, id == "crowned" and who in IslandStory.KAHUNAS)
+	if id != "arrive":
+		GameState.set_flag(IslandStory.MET_ELLIE_FLAG)
+		GameState.set_flag(IslandStory.ENTERED_FLAG)
+		GameState.progress[IslandStory.DAYS_KEY] = 1
+	if id == "olly":
+		GameState.set_flag(IslandStory.FISHED_FLAG)
+	var marks := {"arrive": Travel.BOAT_MARKER, "fishing": "Fishing_Player", "olly": "Fishing_Olly", "crowned": "Kiosk"}
+	_go_beside(Travel.MAPS % IslandStory.MAPS, marks[id], Vector2.ZERO if id == "arrive" else BESIDE)
+
+
+## Onto a map a few steps from one of its Marker2Ds.
+static func _go_beside(map_path: String, marker_name: String, offset: Vector2 = BESIDE) -> void:
+	var nodes: SceneState = (load(map_path) as PackedScene).get_state()
+	for i in nodes.get_node_count():
+		if nodes.get_node_name(i) == marker_name:
+			for p in nodes.get_node_property_count(i):
+				if nodes.get_node_property_name(i, p) == "position":
+					_go_at(map_path, nodes.get_node_property_value(i, p) + offset, "right")
 
 
 ## [map, the map the player comes from] for each Port Silver stage.
@@ -492,6 +585,8 @@ static func _in_silver(fam: String, day: int, stage: String) -> void:
 static func _reset_story() -> void:
 	for key in STORY_KEYS:
 		GameState.progress.erase(key)
+	for id: String in SilverDays.SCENES:
+		GameState.progress.erase(SilverDays.SEEN % id)
 	GameState.progress["time_points"] = 0
 	GameState.forced_opponent_overrides = {}
 	GameState.clear_menu_return_state()

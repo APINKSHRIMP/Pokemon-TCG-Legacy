@@ -341,6 +341,16 @@
 			]}
 		]
 	},
+  "kahuna_shop": {
+    "kind": "sleeve",
+    "title": "Kahuna Points Shop",
+    "league_points": true,
+    "pages": [
+      { "title": "Sleeve", "kind": "sleeve", "columns": 1, "items": [{ "name": "Ludicolo", "lp_cost": 250 }] },
+      { "title": "Coin", "kind": "coin", "columns": 1, "items": [{ "name": "Zzzz Lillie Purple", "lp_cost": 350 }] },
+      { "title": "Costume", "kind": "costume", "columns": 1, "items": [{ "name": "Hau", "lp_cost": 500 }] }
+    ]
+  },
   "neo_league_shop": {
     "kind": "sleeve",
     "title": "Neo Points Shop",

@@ -44,19 +44,10 @@ var _bag: Sprite2D = null
 
 ## Keeps an eye out for the player getting close to Ellie.
 static func wait_at_the_lake(map_scene: Node2D) -> void:
-	var cs := BurglarCutscene.new()
-	cs.map = map_scene
-	cs.player = map_scene.get_node("Player")
-	map_scene.add_child(cs)
-
-
-func _process(_delta: float) -> void:
-	if MapManager.cutscene_active or not player.can_move:
-		return
-	if player.global_position.distance_to(marker("Lake_Entrance")) < NEAR:
-		set_process(false)
-		install(map)
-		run()
+	SceneTrigger.wait_at(map_scene, "Lake_Entrance", NEAR, func() -> void:
+		var cs := BurglarCutscene.new()
+		cs.install(map_scene)
+		cs.run())
 
 
 func run() -> void:

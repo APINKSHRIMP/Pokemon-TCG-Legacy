@@ -198,6 +198,8 @@ static func to_condition(req: Variant) -> Dictionary:
 			return {"type": "flag_not_set" if negated else "flag_set", "flag": arg}
 		"story":
 			return {"type": "story", "stage": arg, "not": negated}
+		"scene":
+			return {"type": "scene", "scene": arg, "not": negated}
 	push_warning("CharacterSchedule: unknown requires head: " + head)
 	return {}
 

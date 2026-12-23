@@ -122,6 +122,15 @@ const AREAS := {
 	"ColdWaterFishing": {"scale": 0.5, "offset": Vector2(200, 104),
 		"band": Rect2(0, 0, 928, 640), "always": false,
 		"texture": "res://Image_Assets/Map_Maps/ColdWaterFishing.png"},
+	"Southern_Island": {"scale": 0.5, "offset": Vector2(0, 0),
+		"band": Rect2(0, 0, 1024, 768), "always": false,
+		"texture": "res://Image_Assets/Map_Maps/Southern_Island.png"},
+	"Port_Silver": {"scale": 0.25, "offset": Vector2(0, 0),
+		"band": Rect2(0, 0, 1024, 640), "always": false,
+		"texture": "res://Image_Assets/Map_Maps/Port_Silver.png"},
+	"Port_Silver_Lake": {"scale": 0.32, "offset": Vector2(0, 0),
+		"band": Rect2(0, 0, 1024, 718), "always": false,
+		"texture": "res://Image_Assets/Map_Maps/Port_Silver_Lake.png"},
 }
 
 ## Indoor maps -> [the outdoor area they belong to, the centre of their icon on the picture].
@@ -145,6 +154,19 @@ const INTERIORS := {
 	"Windmill":                   ["Verdant_Forest", Vector2(1010, 422)],
 	"Gym_Challenge_Reception":    ["Gym_Plaza", Vector2(625, 213)],
 	"Gym_Challenge_Hall":         ["Gym_Plaza", Vector2(625, 213)],
+	"Southern_Island_Lodge":       ["Southern_Island", Vector2(520, 300)],
+	"Southern_Island_Card_Hut":    ["Southern_Island", Vector2(310, 402)],
+	"Southern_Island_Gift_Hut":    ["Southern_Island", Vector2(704, 418)],
+	"Southern_Island_Bait_Hut":    ["Southern_Island", Vector2(236, 454)],
+	"Port_Silver_Station":         ["Port_Silver", Vector2(296, 334)],
+	"Port_Silver_Hotel":           ["Port_Silver", Vector2(296, 208)],
+	"Port_Silver_Card_Mart":       ["Port_Silver", Vector2(434, 208)],
+	"Port_Silver_Town_Hall":       ["Port_Silver", Vector2(578, 206)],
+	"Port_Silver_Food_Hall":       ["Port_Silver", Vector2(432, 334)],
+	"Port_Silver_Gift_Shop":       ["Port_Silver", Vector2(576, 334)],
+	"Port_Silver_Restaurant":      ["Port_Silver", Vector2(718, 326)],
+	"Port_Silver_Flats":           ["Port_Silver", Vector2(150, 206)],
+	"Neo_Tournament_Reception":    ["Port_Silver", Vector2(726, 202)],
 }
 
 # ─── TWEAKABLE: the controls + legend panels either side of the phone ─────────

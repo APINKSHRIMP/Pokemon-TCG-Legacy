@@ -1815,6 +1815,94 @@
       "friendly_name": "Big Kev",
       "sprite": "Biker",
       "message_colour": "dark_red"
+    },
+    "Kahuna Nanu": {
+      "sprite": "KahunaNanu",
+      "friendly_name": "Kahuna Nanu",
+      "message_colour": "dark_blue"
+    },
+    "Kahuna Hapu": {
+      "sprite": "KahunaHapu",
+      "friendly_name": "Kahuna Hapu",
+      "message_colour": "dark_green"
+    },
+    "Kahuna Olivia": {
+      "sprite": "KahunaOlivia",
+      "friendly_name": "Kahuna Olivia",
+      "message_colour": "light_pink"
+    },
+    "Challenge Guide Keoni": {
+      "sprite": "TrialGuide_M",
+      "message_colour": "aqua",
+      "friendly_name": "Keoni",
+      "npc_type": "kahuna_kiosk"
+    },
+    "Kahuna Points Shopkeeper": {
+      "sprite": "Lana",
+      "message_colour": "light_blue",
+      "friendly_name": "Leilani",
+      "npc_type": "sleeve_seller",
+      "shop_id": "kahuna_shop"
+    },
+    "Ellie On The Island": {
+      "sprite": "1Ellie_Hoodie",
+      "message_colour": "light_pink",
+      "friendly_name": "Ellie"
+    },
+    "Olly On The Pier": {
+      "sprite": "1Olly_Jeans_Bag",
+      "message_colour": "aqua",
+      "friendly_name": "Olly"
+    },
+    "Silver": {
+      "sprite": "Silver",
+      "message_colour": "dark_red",
+      "friendly_name": "Silver"
+    },
+    "Silver In The City": {
+      "sprite": "Silver",
+      "message_colour": "dark_red",
+      "friendly_name": "Silver"
+    },
+    "Silver In The Crowd": {
+      "sprite": "Silver",
+      "message_colour": "dark_red",
+      "friendly_name": "Silver"
+    },
+    "Giovanni In The Crowd": {
+      "sprite": "Ex_Gym_Leader_Giovanni",
+      "message_colour": "black",
+      "friendly_name": "Giovanni"
+    },
+    "Mum In The Crowd": {
+      "sprite": "0mum",
+      "message_colour": "dark_red",
+      "friendly_name": "Mum"
+    },
+    "Dad In The Crowd": {
+      "sprite": "0dad",
+      "message_colour": "grey",
+      "friendly_name": "Dad"
+    },
+    "Mr Smiht": {
+      "sprite": "Swimmer_M6",
+      "message_colour": "light_blue",
+      "friendly_name": "Mr Smiht"
+    },
+    "Trevor": {
+      "sprite": "Swimmer_M6",
+      "message_colour": "light_blue",
+      "friendly_name": "Trevor"
+    },
+    "Olly At The Docks": {
+      "sprite": "1Olly_Jeans_Bag",
+      "message_colour": "aqua",
+      "friendly_name": "Olly"
+    },
+    "Ellie At The Rock Pools": {
+      "sprite": "1Ellie_Hoodie",
+      "message_colour": "light_pink",
+      "friendly_name": "Ellie"
     }
   },
   "opponents": {
@@ -2605,13 +2693,13 @@
       "coin_reward": "Zz Pikachu Gold",
       "card_reward": "basep-24",
       "music": "Nice_battle (PTCG2 GRs Grass Water Forts)",
-      "deck": "All The Pikachu",
-      "prize_cards": 1,
+      "deck": "Many Happy Returns",
+      "prize_cards": 4,
       "costume_reward": "PokeKid",
       "sprite": "PokeFan_F",
-      "cash_reward": "65",
+      "cash_reward": "145",
       "message_colour": "yellow",
-      "stars": 2
+      "stars": 5
     },
     "Police Constable Floyd": {
       "prize_cards": 6,
@@ -3018,7 +3106,7 @@
       "friendly_name": "Ellie",
       "sprite": "1Ellie_Dress",
       "message_colour": "light_pink",
-      "deck": "Dark Cuties",
+      "deck": "A Spark Between Friends",
       "music": "Ellie Battle (PMDX Makuhita Dojo)",
       "prize_cards": 6,
       "cash_reward": "500",
@@ -4441,10 +4529,10 @@
       "deck": "Skate or Die",
       "music": "Medium_battle 2 (PMDTD Amp Plains)",
       "prize_cards": 4,
-      "cash_reward": "85",
+      "cash_reward": "95",
       "coin_reward": "Team Plasma Silver 2",
       "pack_reward": "neo1_a",
-      "stars": 2
+      "stars": 3
     },
     "Gang Shaz": {
       "friendly_name": "Shaz",
@@ -4465,10 +4553,10 @@
       "deck": "Light Fingers",
       "music": "Outlaw_battle (PMDTD Outlaw)",
       "prize_cards": 4,
-      "cash_reward": "95",
+      "cash_reward": "85",
       "coin_reward": "Zz Zoroark Black",
       "pack_reward": "neo1_b",
-      "stars": 3
+      "stars": 2
     },
     "Gang Spike": {
       "friendly_name": "Spike",
@@ -4597,10 +4685,10 @@
       "deck": "Smoke Bomb",
       "music": "Tense_battle (PTCG2 GRs Lightning Psychic Forts)",
       "prize_cards": 6,
-      "cash_reward": "145",
+      "cash_reward": "155",
       "coin_reward": "Darkrai Silver",
       "pack_reward": "neo3_b",
-      "stars": 4
+      "stars": 5
     },
     "Gang Gavin": {
       "friendly_name": "Gavin",
@@ -4645,10 +4733,10 @@
       "deck": "Burning Rubber",
       "music": "Hard Battle 3 (PMDX Mt Blaze Peak)",
       "prize_cards": 6,
-      "cash_reward": "155",
+      "cash_reward": "145",
       "coin_reward": "Zz Charizard Black",
       "pack_reward": "neo4_b",
-      "stars": 5
+      "stars": 4
     },
     "Gang Kev": {
       "friendly_name": "Big Kev",
@@ -4657,10 +4745,284 @@
       "deck": "Hell for Leather",
       "music": "Dark_battle (PTCG2 Duel Vs Team GR)",
       "prize_cards": 6,
-      "cash_reward": "165",
+      "cash_reward": "155",
       "coin_reward": "Tyranitar Blue",
       "pack_reward": "neo4_a, neo4_b",
-      "stars": 6
+      "stars": 5
+    },
+    "Islander Carys": {
+      "sprite": "Artist_M2",
+      "deck": "All the Colours",
+      "prize_cards": 4,
+      "coin_reward": "Mew Blue",
+      "card_reward": "si1-1",
+      "stars": 2,
+      "cash_reward": "80",
+      "message_colour": "dark_blue",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "friendly_name": "Carys"
+    },
+    "Islander Gethin": {
+      "sprite": "PokemonRanger_M2",
+      "deck": "Tailwind Express",
+      "prize_cards": 4,
+      "coin_reward": "Dragonite Pink",
+      "card_reward": "si1-2",
+      "stars": 4,
+      "cash_reward": "100",
+      "message_colour": "dark_green",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "friendly_name": "Gethin"
+    },
+    "Islander Ianto": {
+      "sprite": "Camper_F",
+      "deck": "Rock the Boat",
+      "prize_cards": 4,
+      "coin_reward": "Dragonite Silver",
+      "card_reward": "si1-3",
+      "stars": 4,
+      "cash_reward": "100",
+      "message_colour": "light_red",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "friendly_name": "Ianto"
+    },
+    "Islander Eira": {
+      "sprite": "Lass5",
+      "deck": "Tears Before Tea",
+      "prize_cards": 4,
+      "coin_reward": "Pikachu Gold 9",
+      "card_reward": "si1-4",
+      "stars": 2,
+      "cash_reward": "80",
+      "message_colour": "dark_blue",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "friendly_name": "Eira"
+    },
+    "Islander Isobel": {
+      "sprite": "PokemonBreeder_F",
+      "deck": "Leaf it to Me",
+      "prize_cards": 4,
+      "coin_reward": "Bulbasaur Green 2",
+      "card_reward": "si1-5",
+      "stars": 4,
+      "cash_reward": "100",
+      "message_colour": "dark_green",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "friendly_name": "Isobel"
+    },
+    "Islander Cai": {
+      "sprite": "Swimmer_M2",
+      "deck": "Mind the Gap",
+      "prize_cards": 4,
+      "coin_reward": "Eevee Gold 4",
+      "card_reward": "si1-6",
+      "stars": 4,
+      "cash_reward": "100",
+      "message_colour": "light_red",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "friendly_name": "Cai"
+    },
+    "Islander Mabli": {
+      "sprite": "Lass6",
+      "deck": "Ladybird Landing",
+      "prize_cards": 4,
+      "coin_reward": "Energies Green",
+      "card_reward": "si1-7",
+      "stars": 4,
+      "cash_reward": "100",
+      "message_colour": "dark_blue",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "friendly_name": "Mabli"
+    },
+    "Islander Eleri": {
+      "sprite": "Beauty3",
+      "deck": "Pillow Fort",
+      "prize_cards": 4,
+      "coin_reward": "Pikachu Gold 10",
+      "card_reward": "si1-8",
+      "stars": 4,
+      "cash_reward": "100",
+      "message_colour": "dark_green",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "friendly_name": "Eleri"
+    },
+    "Islander Branwen": {
+      "sprite": "PokemonRanger_F2",
+      "deck": "Powder Room",
+      "prize_cards": 4,
+      "coin_reward": "Hooh Red",
+      "card_reward": "si1-9",
+      "stars": 4,
+      "cash_reward": "100",
+      "message_colour": "light_red",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "friendly_name": "Branwen"
+    },
+    "Islander Vaughan": {
+      "sprite": "Swimmer_M3",
+      "deck": "In Good Hands",
+      "prize_cards": 4,
+      "coin_reward": "Feraligatr Blue",
+      "card_reward": "si1-10",
+      "stars": 2,
+      "cash_reward": "80",
+      "message_colour": "dark_blue",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "friendly_name": "Vaughan"
+    },
+    "Islander Ffion": {
+      "sprite": "Swimmer_F3",
+      "deck": "Splash Zone",
+      "prize_cards": 4,
+      "coin_reward": "Piplup Blue",
+      "card_reward": "si1-11",
+      "stars": 3,
+      "cash_reward": "90",
+      "message_colour": "dark_green",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "friendly_name": "Ffion"
+    },
+    "Islander Idris": {
+      "sprite": "Sailor2",
+      "deck": "A Song for the Sea",
+      "prize_cards": 4,
+      "coin_reward": "Lugia Blue",
+      "card_reward": "si1-12",
+      "stars": 4,
+      "cash_reward": "100",
+      "message_colour": "light_red",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "friendly_name": "Idris"
+    },
+    "Islander Osian": {
+      "sprite": "Dancer_M",
+      "deck": "Six of One",
+      "prize_cards": 4,
+      "coin_reward": "Pikachu Bulbasaur Silver",
+      "card_reward": "si1-13",
+      "stars": 2,
+      "cash_reward": "80",
+      "message_colour": "dark_blue",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "friendly_name": "Osian"
+    },
+    "Islander Nerys": {
+      "sprite": "Tourist_F2",
+      "deck": "Royal Appointment",
+      "prize_cards": 4,
+      "coin_reward": "Slowpoke Purple",
+      "card_reward": "si1-14",
+      "stars": 3,
+      "cash_reward": "90",
+      "message_colour": "dark_green",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "friendly_name": "Nerys"
+    },
+    "Islander Rhys": {
+      "sprite": "Swimmer_M5",
+      "deck": "Full to the Brim",
+      "prize_cards": 4,
+      "coin_reward": "Charmander Squirtle Red",
+      "card_reward": "si1-15",
+      "stars": 4,
+      "cash_reward": "100",
+      "message_colour": "light_red",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "friendly_name": "Rhys"
+    },
+    "Islander Elin": {
+      "sprite": "Beauty8",
+      "deck": "Just a Taste",
+      "prize_cards": 4,
+      "coin_reward": "Pikachu Gold 11",
+      "card_reward": "si1-16",
+      "stars": 2,
+      "cash_reward": "80",
+      "message_colour": "dark_blue",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "friendly_name": "Elin"
+    },
+    "Islander Lowri": {
+      "sprite": "PokemonRanger_F4",
+      "deck": "Hay Fever",
+      "prize_cards": 4,
+      "coin_reward": "Zz Vulpix Blue",
+      "card_reward": "si1-17",
+      "stars": 4,
+      "cash_reward": "100",
+      "message_colour": "dark_green",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "friendly_name": "Lowri"
+    },
+    "Islander Wyn": {
+      "sprite": "AceTrainer_M2",
+      "deck": "Short Fuse",
+      "prize_cards": 4,
+      "coin_reward": "Raikou Gold",
+      "card_reward": "si1-18",
+      "stars": 3,
+      "cash_reward": "90",
+      "message_colour": "light_red",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "friendly_name": "Wyn"
+    },
+    "Kahuna Nanu": {
+      "stars": 5,
+      "prize_cards": 6,
+      "cash_reward": "195",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
+      "friendly_name": "Kahuna Nanu",
+      "sprite": "KahunaNanu",
+      "deck": "Low Tide",
+      "coin_reward": "Zzzz Acerola Purple",
+      "card_reward": "basep-53",
+      "message_colour": "dark_blue"
+    },
+    "Kahuna Hapu": {
+      "stars": 5,
+      "prize_cards": 6,
+      "cash_reward": "195",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
+      "friendly_name": "Kahuna Hapu",
+      "sprite": "KahunaHapu",
+      "deck": "Overgrown",
+      "coin_reward": "Leafeon Green",
+      "card_reward": "basep-50",
+      "message_colour": "dark_green"
+    },
+    "Kahuna Olivia": {
+      "stars": 5,
+      "prize_cards": 6,
+      "cash_reward": "195",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
+      "friendly_name": "Kahuna Olivia",
+      "sprite": "KahunaOlivia",
+      "deck": "Over the Hills",
+      "coin_reward": "Zz Necrozma Gold",
+      "card_reward": "basep-52",
+      "message_colour": "light_pink"
+    },
+    "Olly 9": {
+      "friendly_name": "Olly",
+      "sprite": "1Olly_Jeans_Bag",
+      "message_colour": "aqua",
+      "deck": "Beach Day",
+      "music": "Olly Battle (PTCG Ronalds Theme)",
+      "prize_cards": 4,
+      "cash_reward": "165",
+      "coin_reward": "Manaphy Blue",
+      "stars": 4
+    },
+    "Silver": {
+      "friendly_name": "Silver",
+      "sprite": "Silver",
+      "message_colour": "dark_red",
+      "deck": "None of Your Business",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
+      "prize_cards": 4,
+      "cash_reward": "115",
+      "coin_reward": "Croconaw Silver",
+      "stars": 4
     }
   }
 }

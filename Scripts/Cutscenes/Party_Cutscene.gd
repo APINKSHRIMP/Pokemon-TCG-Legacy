@@ -11,6 +11,9 @@ const PARTY_GAP := 24.0
 const BEAT := 0.35
 
 var _cast: Dictionary = {}
+var _rods: Array = []
+## who -> a sprite worn for this scene instead of the usual one.
+var outfits: Dictionary = {}
 
 
 ## A map's Marker2D, or `fallback` until the map has one.
@@ -22,7 +25,7 @@ func marker(marker_name: String, fallback: Vector2 = Vector2.INF) -> Vector2:
 
 
 func add_friend(who: String, at: Vector2, facing: String = "down") -> CutsceneActor:
-	var actor := spawn(who, LOOKS[who], at, facing)
+	var actor := spawn(who, outfits.get(who, LOOKS[who]), at, facing)
 	_cast[who] = actor
 	return actor
 
@@ -43,7 +46,7 @@ func speaker(who: String) -> Dictionary:
 		var block := speaker_for(who, "npcs")
 		block["node"] = _cast.get(who)
 		return block
-	return {"name": who, "sprite": LOOKS[who], "colour": COLOURS[who], "node": _cast.get(who)}
+	return {"name": who, "sprite": outfits.get(who, LOOKS[who]), "colour": COLOURS[who], "node": _cast.get(who)}
 
 
 ## [who, text]; an empty `who` is a plain system line.
@@ -60,6 +63,54 @@ func notice(text: String) -> void:
 	MapManager.show_big_notice(text, func(): line_advanced.emit())
 	await line_advanced
 	close_box()
+
+
+## The player and these people turn to the water below with a rod each.
+func go_fishing(who: Array) -> void:
+	player_face("down")
+	for person in [player] + who.map(friend):
+		if person is CutsceneActor:
+			person.face("down")
+		var rod := WorldObjectBase.make_rod("down")
+		person.add_child(rod)
+		_rods.append(rod)
+	await wait(BEAT)
+
+
+func stop_fishing() -> void:
+	for rod: Node in _rods:
+		rod.queue_free()
+	_rods.clear()
+
+
+## Somebody fishing pulls one out, and it goes back in.
+func land_a_fish(who: String, species: String) -> void:
+	var actor := friend(who)
+	for rod: Node in _rods.filter(func(r: Node) -> bool: return r.get_parent() == actor):
+		_rods.erase(rod)
+		rod.queue_free()
+	actor.movement_pattern = "idle_down"
+	NpcFishCatch.play(actor, species)
+	while actor.fish_catch_busy:
+		await get_tree().process_frame
+	actor.movement_pattern = "cutscene"
+
+
+## The player and all three round a table, behind a fade: markers "<table>_Player", "<table>_Ellie" ...
+func sit_down(table: String) -> void:
+	await fade_out()
+	player.global_position = marker(table + "_Player")
+	for who in ORDER:
+		var seat := marker("%s_%s" % [table, who])
+		if friend(who) == null:
+			add_friend(who, seat)
+		friend(who).global_position = seat
+	var middle := marker(table + "_Player").lerp(marker(table + "_Alexander"), 0.5)
+	player_face("right" if player.global_position.x < middle.x else "left")
+	for who in ORDER:
+		friend(who).face("right" if friend(who).global_position.x < middle.x else "left")
+	await fade_in()
+	await wait(BEAT)
 
 
 ## Everyone turns to look at a GLOBAL point.
