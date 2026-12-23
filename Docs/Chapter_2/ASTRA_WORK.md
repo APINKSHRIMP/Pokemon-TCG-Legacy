@@ -251,6 +251,15 @@ Bertram, Cornelius, Silas, Jaxon, Augusto, Romy, Odette, Zeke, Kailani, Nalu, Ma
 **Coins already promised:** everything in `cosmetic_shop_inventory.json`, the leaders' (`Lugia Silver`, `Celebi Green`, `Blissey Pink`, `Umbreon Black`, `Lucario Gold`,
 `Steelix Silver`, `Suicune Silver`, `Dragonite Gold 2`), and `Pikachu Silver 2`, `Crobat Pink`, `Azumarill Blue`. Don't give them to opponents.
 
+**The Cool Guy Biker Gang (mine, people and decks).** Twenty of them follow the player to Port Silver. Please give them somewhere to be:
+- `Port_Silver`: a scruffy car park or yard under the railway arches, with parked motorbikes, and `Gang_1` to `Gang_10` spread round it. Also `Gang_Street_1` to `Gang_Street_4` about the city.
+- `Port_Silver_Lake`: `Gang_1` to `Gang_4` near the entrance.
+- Taken sprites: `Biker`, `Roughneck`, `StreetThug`, `Rebel`, `PunkGuy2`, `TeamSkull_M`, `TeamSkull_F`, `TeamGalactic_M`, `TeamGalactic_F`, `TeamPlasma_M`, `TeamPlasma_F`, `TeamPlasma_M2`,
+  `TeamPlasma_F2`, `TeamRocket_M2`, `Cyclist_M`, `RollerSkater_F`, `NinjaBoy2`, `Smasher`, `Striker`, `BlackBelt5`.
+- Taken names: Kev, Paul, Wayne, Jinx, Spike, Dazza, Shaz, Orson, Stella, Gavin, Maude, Rodney, Trish, Leroy, Nigel, Kelly, Shane, Bernadette, Lee, Clint.
+- Taken coins: every `Darkrai`, `Zoroark`, `Yveltal`, `Tyranitar`, `Team Plasma`, `Hydreigon`, `Absol`, `Sableye`, `Dusclops`, `Giratina`, `Roaringmoon` and `Zz Charizard Black` coin still unused, and
+  `Zzzz Acerola Purple`, `Leafeon Green`, `Zz Necrozma Gold`, `Zzzz Lillie Purple`, `Croconaw Silver`. There aren't enough unused coins for everybody: when they run out, leave the coin off.
+
 **One new sprite pair:** `Burglar_Guest.webp`, overworld (256x256 sheet) and battle: the `Burglar` with no cap, a loud holiday shirt and a very fake moustache. Recolour or join
 existing people. He is "Mr Smiht", a hotel guest, and it should be just possible to recognise him.
 
