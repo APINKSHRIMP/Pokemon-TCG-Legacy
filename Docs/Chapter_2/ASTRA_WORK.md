@@ -34,8 +34,10 @@ Olly plays games on the main monitor while you work. Nothing of yours may open t
 **The original artwork behind every front is in `D:\PKM TCG LEGACY\Card Maker\Original artwork`**, one folder per set, big and clean, nearly all cut out already. Each file starts with the name of our pack (`base1_a Charizard.png`) and shows the same drawing in the same pose as the
 official front. Read `LIST.txt` in it first: it says what is special about a set and where a small bit has to come from the pack picture.
 
-1. **Rebuild each front in HD from its real parts:** the artwork from that folder, the real set logo (the two Gym logos are in there; take the others from Olly's packs and boxes, or redraw them sharply over the scan), the Pokemon and "Trading Card Game" logos out of Olly's packs, and the
-   background repainted from the scan at full size.
+**Every logo is in that folder too**, big, sharp and see-through: `<Set> logo.png` in each set's folder, and in `_On every pack` the Pokemon logo and the red "Trading Card Game" plate exactly as the old packs have it (Olly's packs have the later one with narrow letters: don't use it).
+For Pokemon VS the logo and the lines at the bottom are already redrawn in English. Never type a logo or a set name yourself. Bigger photos of some packs and boxes for the backgrounds: `Official packs\Bigger photos`.
+
+1. **Rebuild each front in HD from its real parts:** the artwork and the logos from that folder, and the background repainted from the scan at full size.
 2. Lay yours over the official one at half strength: the logo, the artwork and the set name sit in the same places, at the same size.
 3. Match the colours of the artwork to the pack, not the other way round: the scans of the drawings are a little paler or a little stronger than the print.
 
@@ -55,7 +57,7 @@ official front. Read `LIST.txt` in it first: it says what is special about a set
 | `neo2_a`, `_b`, `_c`, **new `_d`** | Umbreon, Scizor, Xatu, Smeargle, in front of the ruins |
 | `neo3_a`, `_b`, `_c`, **new `_d`** | Entei, Suicune, Raikou, Misdreavus, in the blue hall |
 | `neo4_a`, `_b`, `_c`, **new `_d`** | Celebi, Togetic, Noctowl, Tyranitar, with the light behind them |
-| `vs1_a`, `_b`, `_c` | The Japanese packs: Will, Janine, Clair. Everything the same, but in English, in the same slanted lettering: "Pokemon Card VS", "Fighting Psychic Half Deck", "Grass Lightning Half Deck", "Water Fire Half Deck", "Leaders' Pokemon". The line with the number of cards and the price goes |
+| `vs1_a`, `_b`, `_c` | The Japanese packs: Will, Janine, Clair. Everything the same, with the English lettering from the folder (`Pokemon Card VS logo (English).png`, one half deck line each, `Leaders' Pokemon (English).png`). The line with the number of cards and the price goes |
 | `starterdeck1_a` to `_d` | No booster: they are boxes. Copy the official 1999 deck boxes in `Image_Assets/Theme_Decks` (`base1_Brushfire`, `base1_Overgrowth`, `base1_Blackout`, `base1_2-Player Starter Set`) with our names: Fire Shock, Grass Psy, Water Fight, Starter Deck |
 | `starterdeck2_a` to `_c` | The same with the official Neo boxes (`neo1_Hotfoot`, `neo1_Cold Fusion`): Typhlosion, Feraligatr, Meganium, and the names they have now |
 | `si1_a` to `_c` | Never sold as boosters in English. Copy the real product: the Japanese "Tropical Island" and "Rainbow Island" packs and the English Southern Islands folder. The six pictures the cards are cut from and the Rainbow Island folder are in `Original artwork`, 4096 px wide |

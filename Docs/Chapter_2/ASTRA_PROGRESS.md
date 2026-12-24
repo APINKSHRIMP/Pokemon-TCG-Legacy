@@ -91,6 +91,7 @@
 
 ### New (24 December, evening)
 - The original artwork behind every pack front is ready, big and mostly cut out: `D:\PKM TCG LEGACY\Card Maker\Original artwork` (read `LIST.txt`). The three VS packs are in `Official packs` in big. Sections 4 and 7 of `ASTRA_WORK.md` say how to use them. Nothing needs to be downloaded.
+- Every set's full logo with its lettering is in the same folders now, plus the Pokemon logo and the old "Trading Card Game" plate in `_On every pack`, and the VS lettering redrawn in English.
 
 ### To do again (24 December, afternoon)
 - Olly looked at the last round: all packs, the VS cards and Southern Islands are to be done again, as `ASTRA_WORK.md` now says. The rooms below stay, with the fixes listed there.
