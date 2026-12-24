@@ -72,6 +72,7 @@
 - Reward correction after tracing Match_End_Outro and NeoRules. Six of the nine Special Energy lists already trigger an automatic reward. Removed six duplicate manual entries in Inbox 13. Midnight Furnace, Foundry Shift and Heavy Footfall still need a manual copy. Back on the Grid and Blackout Drill also qualify automatically because of Metal Pokémon.
 
 ## Pictures
+- Hotel Room 301 — patterned bedside rug, small planter and finished wood trim.
 - Silver Quay corridor — dark wood wall caps and a silver planter beside the lift.
 - Neo Tournament Reception — blue steel trim and clear approach to the arena gate.
 - Town Hall — warm stone wall trim behind the registration queue and waiting seats.
