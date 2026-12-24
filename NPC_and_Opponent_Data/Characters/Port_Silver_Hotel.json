@@ -8,6 +8,100 @@
       "period": 4
     }
   },
-  "npcs": {},
-  "opponents": {}
+  "npcs": {
+    "Hotel Guest On The Sofa": {
+      "at": "Guest_1",
+      "days": "1-7",
+      "times": "M,A,E",
+      "move": "idle_down",
+      "says": {
+        "meet": "We came for the sea view. He's been looking at it since we got here. I'm not sure he knows I'm still in the room.",
+        "repeat": "He's asked it to dinner."
+      }
+    },
+    "Hotel Breakfast Gentleman": {
+      "at": "Guest_2",
+      "days": "1-7",
+      "times": "M,A",
+      "move": "idle_down",
+      "says": {
+        "meet": "Breakfast is included in the price, so I've had three.",
+        "repeat": "I'm not hungry. It's the principle."
+      }
+    },
+    "Biscuit Conference Guest": {
+      "at": "Guest_3",
+      "days": "1-7",
+      "times": "A,E,N",
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm here for the biscuit conference. It's three days long. It could've been one biscuit.",
+        "repeat": "There was a fight over dunking. I saw things I can't unsee."
+      }
+    },
+    "Lift Kid": {
+      "at": "Guest_4",
+      "days": "1-7",
+      "times": "M,A,E",
+      "move": "idle_random",
+      "says": {
+        "meet": "There's a lift! I've been to every floor. There's only one, but I've been to it loads.",
+        "repeat": "Mum says I live in the lift now."
+      }
+    }
+  },
+  "opponents": {
+    "Rounders Player Desmond": {
+      "at": [
+        239,
+        430
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I asked the front desk to ring me at seven. They did. It was the wrong seven.",
+        "repeat": "The team won without me. They've asked if I can sleep in again on Sunday.",
+        "first_win": "I think I'm still asleep. That would explain it.",
+        "rematch_win": "Can you pinch me? No? Fair enough.",
+        "loss": "I'm wide awake now!"
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "M,A"
+        },
+        {
+          "days": "4,5",
+          "times": "A"
+        },
+        {
+          "days": "7",
+          "times": "A"
+        }
+      ]
+    },
+    "Skier Anders": {
+      "at": [
+        538,
+        447
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I booked two weeks in the snow. This is a harbour. I've written a very strongly worded postcard.",
+        "repeat": "I tried skiing down the station stairs. Good slope, bad ending.",
+        "first_win": "It's all downhill from here. I wish.",
+        "rematch_win": "My bag's gone to the mountains without me.",
+        "loss": "Fresh powder!"
+      },
+      "when": [
+        {
+          "days": "2,5",
+          "times": "N"
+        },
+        {
+          "days": "3,4",
+          "times": "N"
+        }
+      ]
+    }
+  }
 }

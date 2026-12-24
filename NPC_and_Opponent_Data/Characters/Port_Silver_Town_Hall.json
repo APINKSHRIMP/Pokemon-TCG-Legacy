@@ -8,6 +8,62 @@
       "period": 4
     }
   },
-  "npcs": {},
-  "opponents": {}
+  "npcs": {
+    "Ticket Four Hundred And Twelve": {
+      "at": [
+        120,
+        330
+      ],
+      "days": "1-7",
+      "times": "M,A,E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I'm number 412. They're on number 9. I've brought a book.",
+        "repeat": "It was a good book. They're on number 11."
+      }
+    },
+    "Councillor Winterbourne": {
+      "at": [
+        300,
+        340
+      ],
+      "days": "1-7",
+      "times": "M,A",
+      "move": "idle_random",
+      "says": {
+        "meet": "We voted to fix the lake path in ten minutes. Then we voted on which biscuits to have. We finished at midnight.",
+        "repeat": "It was custard creams. Between you and me, there'll be trouble."
+      }
+    }
+  },
+  "opponents": {
+    "IT Support Graham": {
+      "at": [
+        490,
+        232
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "Have you tried turning it off and on again? Sorry. I say that in my sleep.",
+        "repeat": "The town hall's got one computer and nine people who've broken it.",
+        "first_win": "That's not a fault with the cards. You're just better than me.",
+        "rematch_win": "I'll log that as a known issue.",
+        "loss": "Problem solved. Please rate my service out of five."
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "A,E"
+        },
+        {
+          "days": "3,6",
+          "times": "M"
+        },
+        {
+          "days": "4",
+          "times": "M"
+        }
+      ]
+    }
+  }
 }

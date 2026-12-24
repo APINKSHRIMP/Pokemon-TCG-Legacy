@@ -8,6 +8,33 @@
       "period": 4
     }
   },
-  "npcs": {},
+  "npcs": {
+    "Free Sample Man": {
+      "at": [
+        420,
+        240
+      ],
+      "days": "1-7",
+      "times": "M,A,E",
+      "move": "idle_random",
+      "says": {
+        "meet": "That's my fourteenth free sample. I'm about to go out and come back in as somebody else.",
+        "repeat": "Hello. I'm a completely different man. What are those, sausages?"
+      }
+    },
+    "Wonky Trolley Lady": {
+      "at": [
+        180,
+        240
+      ],
+      "days": "1-7",
+      "times": "A,E",
+      "move": "idle_random",
+      "says": {
+        "meet": "One of these wheels only goes left. I came in for milk and I've been round the bread nine times.",
+        "repeat": "I've still not got the milk."
+      }
+    }
+  },
   "opponents": {}
 }

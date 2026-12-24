@@ -8,7 +8,7 @@ extends Node
 ##     --beaten=NAME|NAME           opponents already beaten;  --met=NAME|NAME  people already met
 ##     --from=MAP                   walked in from that map (a door)
 ##     --sprite=NAME                the player's sprite
-##     --set=key:value,key:value    whole-number progress values
+##     --set=key:value,key:value    progress values (whole numbers or words)
 ##     --advance                    presses Confirm all through --wait, and prints whether the player is free after it
 ##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds (hold:shift alone never lets go), tp:x:y moves the player, go:Town_Hall_Receptionist stands them beside somebody, talk:4 presses Confirm 4 times, adv:20 presses it all through 20 seconds, do:EXPRESSION runs and prints it (~ for a comma), menu:Options_Scene opens a menu scene, pad:a presses a controller button (PAD_BUTTONS)
 ##     --print=a,b                  progress values to print at the end
@@ -131,7 +131,8 @@ func _shoot(map_name: String) -> void:
 	if _args.has("cash"):
 		GameState.add_cash(int(_args["cash"]))
 	for pair in String(_args.get("set", "")).split(",", false):
-		GameState.progress[pair.get_slice(":", 0)] = int(pair.get_slice(":", 1))
+		var value := pair.get_slice(":", 1)
+		GameState.progress[pair.get_slice(":", 0)] = int(value) if value.is_valid_int() else value
 	GameState.entering_from = String(_args.get("from", ""))
 	get_tree().change_scene_to_file("res://Scenes/Map_Scenes/%s.tscn" % map_name)
 	for i in SETTLE_FRAMES:

@@ -8,6 +8,79 @@
       "period": 4
     }
   },
-  "npcs": {},
-  "opponents": {}
+  "npcs": {
+    "Waiting For The Lift": {
+      "at": [
+        300,
+        190
+      ],
+      "days": "1-7",
+      "times": "M,A,E",
+      "move": "idle_up",
+      "says": {
+        "meet": "The lift's been broken since I moved in. I'll move in properly when it's fixed.",
+        "repeat": "Any day now, they say. They said it when I had hair."
+      }
+    },
+    "Third Floor Neighbour": {
+      "at": [
+        440,
+        330
+      ],
+      "days": "2-7",
+      "times": "M,A",
+      "move": "idle_random",
+      "says": {
+        "meet": "My sheets came out of the wash pink. So did my curtains. So did the cat.",
+        "repeat": "I've painted the walls to match. We're all pink now."
+      }
+    },
+    "Washing Machine Fan": {
+      "at": [
+        430,
+        170
+      ],
+      "days": "1-7",
+      "times": "A,E",
+      "move": "idle_up",
+      "says": {
+        "meet": "Number four's the best one. It does a little jump at the end.",
+        "repeat": "It jumped! Did you see it? It JUMPED!"
+      }
+    }
+  },
+  "opponents": {
+    "Launderette Yvonne": {
+      "at": [
+        98,
+        165
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I put one red sock in with everyone's sheets. Don't tell the third floor.",
+        "repeat": "The third floor's gone pink. They think it's a design choice.",
+        "first_win": "I've been put through the wringer.",
+        "rematch_win": "Hung out to dry again.",
+        "loss": "A clean sweep! A clean everything!"
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "E,N"
+        },
+        {
+          "days": "3",
+          "times": "M"
+        },
+        {
+          "days": "4",
+          "times": "A"
+        },
+        {
+          "days": "7",
+          "times": "A"
+        }
+      ]
+    }
+  }
 }

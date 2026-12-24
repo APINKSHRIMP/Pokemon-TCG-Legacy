@@ -8,6 +8,94 @@
       "period": 4
     }
   },
-  "npcs": {},
-  "opponents": {}
+  "npcs": {
+    "Silver Trainspotter": {
+      "at": [
+        250,
+        238
+      ],
+      "days": "1-7",
+      "times": "M,A,E",
+      "move": "idle_up",
+      "says": {
+        "meet": "That's the Celeste Express! Eight carriages, blue stripe, slightly dented. I've seen it nine thousand times and it still gives me goosebumps.",
+        "repeat": "There it goes again. Nine thousand and one."
+      }
+    },
+    "Hat Box Lady": {
+      "at": [
+        300,
+        345
+      ],
+      "days": "1-7",
+      "times": "A,E",
+      "move": "idle_random",
+      "says": {
+        "meet": "They've sent my hat box to Celeste Harbour. My hats have never travelled alone.",
+        "repeat": "The hats have written to me. They're having a wonderful time."
+      }
+    }
+  },
+  "opponents": {
+    "Commuter Adrian": {
+      "at": [
+        478,
+        143
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "The 8:15 is delayed because the 7:45 is still here. It's a nice train. I've got to know it.",
+        "repeat": "It's moved! It went backwards, but it's moved.",
+        "first_win": "We apologise for the inconvenience.",
+        "rematch_win": "I'll claim that back. There's a form.",
+        "loss": "Finally, something's arrived on time."
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "M,A"
+        },
+        {
+          "days": "5,6",
+          "times": "M"
+        },
+        {
+          "days": "7",
+          "times": "M"
+        }
+      ]
+    },
+    "Left Luggage Basil": {
+      "at": [
+        462,
+        339
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "If nobody collects something in thirty days, I get to wear it.",
+        "repeat": "Someone's left a tuba. I've got eleven days to go.",
+        "first_win": "I'll put that loss on the shelf with the others.",
+        "rematch_win": "That's the second thing I've lost today, and I work in Left Luggage.",
+        "loss": "Nobody's claiming that win but me."
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "E,N"
+        },
+        {
+          "days": "5",
+          "times": "N"
+        },
+        {
+          "days": "6",
+          "times": "A"
+        },
+        {
+          "days": "7",
+          "times": "N"
+        }
+      ]
+    }
+  }
 }

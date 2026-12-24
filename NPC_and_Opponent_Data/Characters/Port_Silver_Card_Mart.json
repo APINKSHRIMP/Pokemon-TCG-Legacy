@@ -8,6 +8,33 @@
       "period": 4
     }
   },
-  "npcs": {},
+  "npcs": {
+    "Card Mart Regular": {
+      "at": [
+        420,
+        330
+      ],
+      "days": "1-7",
+      "times": "M,A,E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've opened thirty packs looking for one card. I've forgotten which card it was.",
+        "repeat": "It might've been this one. It wasn't."
+      }
+    },
+    "Card Mart Mum": {
+      "at": [
+        180,
+        330
+      ],
+      "days": "1-7",
+      "times": "A,E",
+      "move": "idle_random",
+      "says": {
+        "meet": "He wants the one with the shiny bit. They've all got a shiny bit. I've been here since lunch.",
+        "repeat": "I've bought him socks."
+      }
+    }
+  },
   "opponents": {}
 }

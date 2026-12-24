@@ -8,6 +8,71 @@
       "period": 4
     }
   },
-  "npcs": {},
+  "npcs": {
+    "Lake Fisherman": {
+      "at": [
+        800,
+        1812
+      ],
+      "days": "1-7",
+      "times": "M,A",
+      "move": "idle_up",
+      "says": {
+        "meet": "The flood's gone down. It took my sandwiches with it, so there's a very happy Magikarp somewhere.",
+        "repeat": "I'd tell you what I've caught, but it's a cold."
+      }
+    },
+    "Duck Counter": {
+      "at": [
+        1190,
+        1805
+      ],
+      "days": "1-7",
+      "times": "M,A,E",
+      "move": "idle_up",
+      "says": {
+        "meet": "Forty-one Psyduck. No, forty. That last one's a hat.",
+        "repeat": "Now there are two hats. This is getting complicated."
+      }
+    },
+    "Picnic Planner": {
+      "at": [
+        2060,
+        1812
+      ],
+      "days": "1-7",
+      "times": "A,E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I brought the blanket. He was bringing the food. It's a very nice blanket.",
+        "repeat": "He's here! He brought a second blanket."
+      }
+    },
+    "Lake Jogger": {
+      "at": [
+        495,
+        1500
+      ],
+      "days": "1-7",
+      "times": "M,E",
+      "move": {
+        "pattern": "route",
+        "speed": 100,
+        "mode": "pingpong",
+        "steps": [
+          {
+            "to": [
+              0,
+              -900
+            ]
+          }
+        ]
+      },
+      "says": {
+        "meet": "Once round the lake every day. The first half's lovely. The second half's the same but backwards.",
+        "repeat": "Don't stop me now! I'll never get going again."
+      }
+    }
+  },
   "opponents": {}
 }

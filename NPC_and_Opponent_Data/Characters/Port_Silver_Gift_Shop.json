@@ -8,6 +8,20 @@
       "period": 4
     }
   },
-  "npcs": {},
+  "npcs": {
+    "Souvenir Hunter": {
+      "at": [
+        420,
+        240
+      ],
+      "days": "1-7",
+      "times": "M,A,E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I need eleven presents by Friday. Does everybody like dolls? They do now.",
+        "repeat": "My sister gets the ugly one. She'll know why."
+      }
+    }
+  },
   "opponents": {}
 }

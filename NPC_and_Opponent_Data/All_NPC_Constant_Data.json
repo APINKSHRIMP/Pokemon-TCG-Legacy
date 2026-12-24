@@ -1903,6 +1903,221 @@
       "sprite": "1Ellie_Hoodie",
       "message_colour": "light_pink",
       "friendly_name": "Ellie"
+    },
+    "Fountain Painter": {
+      "sprite": "NPC196",
+      "friendly_name": "Painter",
+      "message_colour": "dark_red"
+    },
+    "Silver Traffic Warden": {
+      "sprite": "NPC220",
+      "friendly_name": "Traffic Warden",
+      "message_colour": "dark_blue"
+    },
+    "Bakushin Window Cleaner": {
+      "sprite": "NPC249",
+      "friendly_name": "Window Cleaner",
+      "message_colour": "yellow"
+    },
+    "Bakushin Employee": {
+      "sprite": "NPC225",
+      "friendly_name": "Office Worker",
+      "message_colour": "dark_blue"
+    },
+    "Tourist With A Map": {
+      "sprite": "NPC71",
+      "friendly_name": "Tourist",
+      "message_colour": "light_pink"
+    },
+    "Statue Man": {
+      "sprite": "NPC62",
+      "friendly_name": "Living Statue",
+      "message_colour": "lime"
+    },
+    "Square Busker": {
+      "sprite": "NPC64",
+      "friendly_name": "Busker",
+      "message_colour": "orange"
+    },
+    "Neo Cup Painter": {
+      "sprite": "NPC218",
+      "friendly_name": "Decorator",
+      "message_colour": "yellow"
+    },
+    "First In The Queue": {
+      "sprite": "NPC190",
+      "friendly_name": "Card Player",
+      "message_colour": "dark_pink"
+    },
+    "Bus Stop Man": {
+      "sprite": "NPC223",
+      "friendly_name": "Old Man",
+      "message_colour": "grey"
+    },
+    "Dock Crane Operator": {
+      "sprite": "NPC174",
+      "friendly_name": "Crane Driver",
+      "message_colour": "orange"
+    },
+    "Dock Container Counter": {
+      "sprite": "NPC230",
+      "friendly_name": "Dock Worker",
+      "message_colour": "light_blue"
+    },
+    "Dock Sailor With The Crate": {
+      "sprite": "NPC246",
+      "friendly_name": "Sailor",
+      "message_colour": "light_blue"
+    },
+    "Rock Pool Kid": {
+      "sprite": "NPC305",
+      "friendly_name": "Little Kid",
+      "message_colour": "green"
+    },
+    "Rock Pool Regular": {
+      "sprite": "NPC299",
+      "friendly_name": "Old Lady",
+      "message_colour": "lilac"
+    },
+    "Row House Gardener": {
+      "sprite": "NPC116",
+      "friendly_name": "Neighbour",
+      "message_colour": "dark_green"
+    },
+    "City Jogger Petra": {
+      "sprite": "NPC176",
+      "friendly_name": "Jogger",
+      "message_colour": "light_red"
+    },
+    "Night Shift Baker": {
+      "sprite": "NPC129",
+      "friendly_name": "Baker",
+      "message_colour": "light_blue"
+    },
+    "Moon Watcher": {
+      "sprite": "NPC59",
+      "friendly_name": "Night Owl",
+      "message_colour": "purple"
+    },
+    "Lost Delivery Driver": {
+      "sprite": "NPC286",
+      "friendly_name": "Delivery Driver",
+      "message_colour": "green"
+    },
+    "Lake Fisherman": {
+      "sprite": "NPC208",
+      "friendly_name": "Fisherman",
+      "message_colour": "dark_green"
+    },
+    "Duck Counter": {
+      "sprite": "NPC202",
+      "friendly_name": "Duck Counter",
+      "message_colour": "green"
+    },
+    "Picnic Planner": {
+      "sprite": "NPC147",
+      "friendly_name": "Picnicker",
+      "message_colour": "light_pink"
+    },
+    "Lake Jogger": {
+      "sprite": "NPC83",
+      "friendly_name": "Jogger",
+      "message_colour": "aqua"
+    },
+    "Silver Trainspotter": {
+      "sprite": "NPC301",
+      "friendly_name": "Trainspotter",
+      "message_colour": "purple"
+    },
+    "Hat Box Lady": {
+      "sprite": "NPC204",
+      "friendly_name": "Glamorous Lady",
+      "message_colour": "dark_pink"
+    },
+    "Hotel Guest On The Sofa": {
+      "sprite": "NPC143",
+      "friendly_name": "Hotel Guest",
+      "message_colour": "light_blue"
+    },
+    "Hotel Breakfast Gentleman": {
+      "sprite": "NPC198",
+      "friendly_name": "Old Gentleman",
+      "message_colour": "dark_red"
+    },
+    "Biscuit Conference Guest": {
+      "sprite": "NPC159",
+      "friendly_name": "Businessman",
+      "message_colour": "black"
+    },
+    "Lift Kid": {
+      "sprite": "NPC300",
+      "friendly_name": "Little Guest",
+      "message_colour": "orange"
+    },
+    "Card Mart Regular": {
+      "sprite": "NPC306",
+      "friendly_name": "Card Player",
+      "message_colour": "yellow"
+    },
+    "Card Mart Mum": {
+      "sprite": "NPC140",
+      "friendly_name": "Confused Mum",
+      "message_colour": "dark_red"
+    },
+    "Free Sample Man": {
+      "sprite": "NPC224",
+      "friendly_name": "Shopper",
+      "message_colour": "light_pink"
+    },
+    "Wonky Trolley Lady": {
+      "sprite": "NPC291",
+      "friendly_name": "Shopper",
+      "message_colour": "orange"
+    },
+    "Souvenir Hunter": {
+      "sprite": "NPC178",
+      "friendly_name": "Tourist",
+      "message_colour": "aqua"
+    },
+    "Ticket Four Hundred And Twelve": {
+      "sprite": "NPC302",
+      "friendly_name": "Local Man",
+      "message_colour": "purple"
+    },
+    "Councillor Winterbourne": {
+      "sprite": "NPC181",
+      "friendly_name": "Councillor",
+      "message_colour": "dark_red"
+    },
+    "Fussy Diner": {
+      "sprite": "NPC114",
+      "friendly_name": "Fussy Diner",
+      "message_colour": "purple"
+    },
+    "Birthday Boy": {
+      "sprite": "NPC22",
+      "friendly_name": "Birthday Boy",
+      "message_colour": "dark_blue"
+    },
+    "Hopeful Date": {
+      "sprite": "NPC270",
+      "friendly_name": "Diner",
+      "message_colour": "light_red"
+    },
+    "Waiting For The Lift": {
+      "sprite": "NPC232",
+      "friendly_name": "Old Neighbour",
+      "message_colour": "light_blue"
+    },
+    "Third Floor Neighbour": {
+      "sprite": "NPC72",
+      "friendly_name": "Third Floor Neighbour",
+      "message_colour": "light_pink"
+    },
+    "Washing Machine Fan": {
+      "sprite": "NPC113",
+      "friendly_name": "Little Boy",
+      "message_colour": "green"
     }
   },
   "opponents": {
@@ -5023,6 +5238,366 @@
       "cash_reward": "115",
       "coin_reward": "Croconaw Silver",
       "stars": 4
+    },
+    "School Kid Alfie": {
+      "sprite": "SchoolKid_M2",
+      "deck": "Finders Keepers",
+      "prize_cards": 2,
+      "coin_reward": "Grookey Green",
+      "stars": 1,
+      "cash_reward": "50",
+      "message_colour": "dark_blue",
+      "music": "Easy_battle (PMDTD Beach Cave)"
+    },
+    "Rounders Captain Barney": {
+      "sprite": "Backer_M",
+      "deck": "Queue Jumper",
+      "prize_cards": 2,
+      "coin_reward": "Scorbunny Red",
+      "stars": 1,
+      "cash_reward": "50",
+      "message_colour": "yellow",
+      "music": "Fun_battle (Pinball Red Field)"
+    },
+    "Karate Student Hiroshi": {
+      "sprite": "BlackBelt6",
+      "deck": "Practice Makes Perfect",
+      "prize_cards": 2,
+      "coin_reward": "Chimchar Red",
+      "stars": 1,
+      "cash_reward": "50",
+      "message_colour": "light_red",
+      "music": "normal_battle (PTCG Normal Duel)"
+    },
+    "Little Lottie": {
+      "sprite": "Preschooler_F3",
+      "deck": "Tin Whistle",
+      "prize_cards": 2,
+      "coin_reward": "Sylveon Pink",
+      "stars": 2,
+      "cash_reward": "60",
+      "message_colour": "light_pink",
+      "music": "Jolly_battle (Pinball Hi Score Screen)"
+    },
+    "Shop Assistant Priya": {
+      "sprite": "Clerk_F",
+      "deck": "Small Change",
+      "prize_cards": 2,
+      "coin_reward": "Yampa Gold",
+      "stars": 2,
+      "cash_reward": "60",
+      "message_colour": "dark_pink",
+      "music": "Easy tense Battle (Pinball Catchem Evolution in Blue Field)"
+    },
+    "School Kid Martha": {
+      "sprite": "SchoolKid_F2",
+      "deck": "Ink Blot",
+      "prize_cards": 2,
+      "coin_reward": "Sobble Blue",
+      "stars": 1,
+      "cash_reward": "50",
+      "message_colour": "dark_blue",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
+    },
+    "Grower Bramley": {
+      "sprite": "PokemonBreeder_M",
+      "deck": "Pick Your Own",
+      "prize_cards": 2,
+      "coin_reward": "Turtwig Green",
+      "stars": 1,
+      "cash_reward": "50",
+      "message_colour": "green",
+      "music": "Easy Battle 2 (PMDTD Foggy Forest)"
+    },
+    "Twins Bea and Dee": {
+      "sprite": "Twins3",
+      "deck": "Tangled Up",
+      "prize_cards": 2,
+      "coin_reward": "Froakie Chespin Fennekin Silver",
+      "stars": 1,
+      "cash_reward": "50",
+      "message_colour": "lilac",
+      "music": "Jolly_battle 2 (Pinball Catchem Evolution in Red Field)"
+    },
+    "Bird Lady Mavis": {
+      "sprite": "Socialite2",
+      "deck": "In a Flap",
+      "prize_cards": 2,
+      "coin_reward": "Sirfetchd Green",
+      "stars": 1,
+      "cash_reward": "50",
+      "message_colour": "purple",
+      "music": "Calm Battle 3 (PMDTD Drenched Bluff)"
+    },
+    "Swimmer Dominic": {
+      "sprite": "Swimmer_M6",
+      "deck": "Foam Party",
+      "prize_cards": 2,
+      "coin_reward": "Empoleon Blue",
+      "stars": 1,
+      "cash_reward": "50",
+      "message_colour": "aqua",
+      "music": "Laid Back Battle (Pinball Blue Field)"
+    },
+    "Ranger Heather": {
+      "sprite": "PokemonRanger_F",
+      "deck": "Early Warning",
+      "prize_cards": 2,
+      "coin_reward": "Chespin Silver",
+      "stars": 1,
+      "cash_reward": "50",
+      "message_colour": "light_red",
+      "music": "Medium Battle (PMDRT Mt Freeze)"
+    },
+    "Glider Felix": {
+      "sprite": "WingGlider_M",
+      "deck": "Soft Landing",
+      "prize_cards": 2,
+      "coin_reward": "Zz Sprigatito Green",
+      "stars": 1,
+      "cash_reward": "50",
+      "message_colour": "light_blue",
+      "music": "Nice_battle (PTCG2 GRs Grass Water Forts)"
+    },
+    "Nursery Worker Bryony": {
+      "sprite": "NurseryAide",
+      "deck": "Half Asleep",
+      "prize_cards": 2,
+      "coin_reward": "Snom Blue",
+      "stars": 1,
+      "cash_reward": "50",
+      "message_colour": "yellow",
+      "music": "easy_chilled_battle (PTCG Masons Lab)"
+    },
+    "Waiter Julian": {
+      "sprite": "Waiter2",
+      "deck": "Club Sandwich",
+      "prize_cards": 2,
+      "coin_reward": "Fennekin Silver",
+      "stars": 2,
+      "cash_reward": "60",
+      "message_colour": "dark_red",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)"
+    },
+    "Actress Genevieve": {
+      "sprite": "Idol",
+      "deck": "Take Two",
+      "prize_cards": 2,
+      "coin_reward": "Zzzz Serena Red",
+      "stars": 1,
+      "cash_reward": "50",
+      "message_colour": "light_pink",
+      "music": "Fun Battle 3 (PMDTD Craggy Coast)"
+    },
+    "Rich Boy Rafferty": {
+      "sprite": "RichBoy2",
+      "deck": "Hook Line and Sinker",
+      "prize_cards": 2,
+      "coin_reward": "Zz Glaceon Blue",
+      "stars": 1,
+      "cash_reward": "50",
+      "message_colour": "white",
+      "music": "Calm Battle (PMDTD Surrounded Sea)"
+    },
+    "Runner Keiko": {
+      "sprite": "BattleGirl2",
+      "deck": "Second Wind",
+      "prize_cards": 2,
+      "coin_reward": "Darmanitan Blue",
+      "stars": 2,
+      "cash_reward": "65",
+      "message_colour": "dark_red",
+      "music": "Medium_battle 2 (PMDTD Amp Plains)"
+    },
+    "Street Cleaner Gordon": {
+      "sprite": "PokemonBreeder_M4",
+      "deck": "Feather Duster",
+      "prize_cards": 4,
+      "coin_reward": "Zz Toedscool Red",
+      "stars": 2,
+      "cash_reward": "85",
+      "message_colour": "green",
+      "music": "Simple_battle (PTCG2 Mr Ishiharas Villa)"
+    },
+    "Commuter Adrian": {
+      "sprite": "Clerk_M",
+      "deck": "Signal Failure",
+      "prize_cards": 2,
+      "coin_reward": "Genesect Silver",
+      "stars": 2,
+      "cash_reward": "65",
+      "message_colour": "grey",
+      "music": "Tense_battle (PTCG2 GRs Lightning Psychic Forts)"
+    },
+    "Proud Dad Geoff": {
+      "sprite": "PokeFan_M2",
+      "deck": "Rough and Tumble",
+      "prize_cards": 4,
+      "coin_reward": "Grookey Scorbunny Sobble Silver",
+      "stars": 2,
+      "cash_reward": "85",
+      "message_colour": "orange",
+      "music": "Medium Battle 5 (PMDX Mt Steel)"
+    },
+    "Rounders Player Desmond": {
+      "sprite": "Backer_M2",
+      "deck": "Forgotten Wake-up Call",
+      "prize_cards": 2,
+      "coin_reward": "Sprigatito Silver",
+      "stars": 2,
+      "cash_reward": "65",
+      "message_colour": "light_blue",
+      "music": "Easy_battle (PMDTD Beach Cave)"
+    },
+    "Cheeky Kid Ralph": {
+      "sprite": "Preschooler_M3",
+      "deck": "Apple Scrumpers",
+      "prize_cards": 4,
+      "coin_reward": "Zz Chimchar Red",
+      "stars": 2,
+      "cash_reward": "85",
+      "message_colour": "orange",
+      "music": "Jolly_battle (Pinball Hi Score Screen)"
+    },
+    "Fairy Tilly": {
+      "sprite": "FairyGirl",
+      "deck": "Leap of Faith",
+      "prize_cards": 2,
+      "coin_reward": "Energy Fairy Pink",
+      "stars": 2,
+      "cash_reward": "65",
+      "message_colour": "dark_pink",
+      "music": "weird_battle (PTCG Imakuni)"
+    },
+    "Maths Teacher Mr Pemberton": {
+      "sprite": "Scientist_M3",
+      "deck": "Show Your Working",
+      "prize_cards": 4,
+      "coin_reward": "Zzzz Oak Silver",
+      "stars": 2,
+      "cash_reward": "85",
+      "message_colour": "white",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Hedge Trimmer Linden": {
+      "sprite": "CoolTrainer_M",
+      "deck": "Hedge Your Bets",
+      "prize_cards": 2,
+      "coin_reward": "Zz Gardevoir Green",
+      "stars": 2,
+      "cash_reward": "65",
+      "message_colour": "dark_green",
+      "music": "Nice_battle (PTCG2 GRs Grass Water Forts)"
+    },
+    "Estate Agent Portia": {
+      "sprite": "Beauty2",
+      "deck": "Small Print",
+      "prize_cards": 2,
+      "coin_reward": "Sylveon Pink 2",
+      "stars": 2,
+      "cash_reward": "65",
+      "message_colour": "dark_blue",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)"
+    },
+    "School Kid Harvey": {
+      "sprite": "SchoolKid_M3",
+      "deck": "Penny Arcade",
+      "prize_cards": 4,
+      "coin_reward": "Magmortar Electrivire Red",
+      "stars": 2,
+      "cash_reward": "85",
+      "message_colour": "dark_green",
+      "music": "Fun_battle (Pinball Red Field)"
+    },
+    "Swimmer Jodie": {
+      "sprite": "Swimmer_F4",
+      "deck": "Tide Timetable",
+      "prize_cards": 2,
+      "coin_reward": "Glaceon Blue",
+      "stars": 2,
+      "cash_reward": "65",
+      "message_colour": "light_red",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Strongman Gunther": {
+      "sprite": "BlackBelt3",
+      "deck": "Tug of War",
+      "prize_cards": 2,
+      "coin_reward": "Melmetal Silver",
+      "stars": 2,
+      "cash_reward": "65",
+      "message_colour": "dark_red",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Electrician Dean": {
+      "sprite": "CoolTrainer_M4",
+      "deck": "Loose Ends",
+      "prize_cards": 4,
+      "coin_reward": "Roaringbolt Gold",
+      "stars": 2,
+      "cash_reward": "85",
+      "message_colour": "light_blue",
+      "music": "Medium Battle (PMDTD Mt Bristle)"
+    },
+    "IT Support Graham": {
+      "sprite": "Scientist_M5",
+      "deck": "At Your Service",
+      "prize_cards": 2,
+      "coin_reward": "Zzzz Iono Gold",
+      "stars": 2,
+      "cash_reward": "65",
+      "message_colour": "grey",
+      "music": "Easy tense Battle (Pinball Catchem Evolution in Blue Field)"
+    },
+    "Cabbie Vernon": {
+      "sprite": "Cabbie",
+      "deck": "Kettle On",
+      "prize_cards": 4,
+      "coin_reward": "Chiyu Red",
+      "stars": 2,
+      "cash_reward": "85",
+      "message_colour": "black",
+      "music": "Laid Back Battle (Pinball Blue Field)"
+    },
+    "Clubber Saskia": {
+      "sprite": "CoolTrainer_F",
+      "deck": "Night Bus",
+      "prize_cards": 2,
+      "coin_reward": "Zz Sylveon Pink",
+      "stars": 2,
+      "cash_reward": "65",
+      "message_colour": "lime",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)"
+    },
+    "Left Luggage Basil": {
+      "sprite": "Scientist_M6",
+      "deck": "Left Luggage",
+      "prize_cards": 4,
+      "coin_reward": "Zzz Bakushin Red",
+      "stars": 2,
+      "cash_reward": "85",
+      "message_colour": "aqua",
+      "music": "weird_battle (PTCG Imakuni)"
+    },
+    "Launderette Yvonne": {
+      "sprite": "PokeFan_F2",
+      "deck": "Wash and Go",
+      "prize_cards": 4,
+      "coin_reward": "Scream Tail Pink",
+      "stars": 2,
+      "cash_reward": "85",
+      "message_colour": "lilac",
+      "music": "Easy Battle 2 (PMDTD Foggy Forest)"
+    },
+    "Skier Anders": {
+      "sprite": "Skier_M",
+      "deck": "Overnight Bag",
+      "prize_cards": 4,
+      "coin_reward": "Fluttermane Silver",
+      "stars": 2,
+      "cash_reward": "85",
+      "message_colour": "grey",
+      "music": "Medium Battle (PMDRT Mt Freeze)"
     }
   }
 }

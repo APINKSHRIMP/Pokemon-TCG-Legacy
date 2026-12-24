@@ -8,6 +8,75 @@
       "period": 4
     }
   },
-  "npcs": {},
-  "opponents": {}
+  "npcs": {
+    "Fussy Diner": {
+      "at": [
+        290,
+        470
+      ],
+      "days": "1-7",
+      "times": "A,E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I asked for the soup without the soup. They brought me a bowl. Finally, somebody who listens.",
+        "repeat": "The bowl was a bit bland."
+      }
+    },
+    "Birthday Boy": {
+      "at": [
+        400,
+        480
+      ],
+      "days": "1-7",
+      "times": "M,A,E",
+      "move": "idle_random",
+      "says": {
+        "meet": "It's my birthday! It was my birthday yesterday as well. They bring you a free pudding.",
+        "repeat": "I'm going to be ninety-four by Sunday."
+      }
+    },
+    "Hopeful Date": {
+      "at": [
+        620,
+        470
+      ],
+      "days": "1-7",
+      "times": "E,N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've been on this date for an hour. Nobody else has turned up yet, but it's going really well.",
+        "repeat": "I've ordered for two. I think we've got a lot in common."
+      }
+    }
+  },
+  "opponents": {
+    "Waiter Julian": {
+      "at": [
+        250,
+        208
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "Welcome to Pier Nine. We've run out of everything except sandwiches and me.",
+        "repeat": "Table for one? Lovely. I'll fetch the sandwich.",
+        "first_win": "I'll bring you the bill. Oh. It's mine.",
+        "rematch_win": "My compliments to the chef. That's you, in this situation.",
+        "loss": "And would you like anything else with that?"
+      },
+      "when": [
+        {
+          "days": "1",
+          "times": "E,N"
+        },
+        {
+          "days": "3,5",
+          "times": "N"
+        },
+        {
+          "days": "6",
+          "times": "N"
+        }
+      ]
+    }
+  }
 }

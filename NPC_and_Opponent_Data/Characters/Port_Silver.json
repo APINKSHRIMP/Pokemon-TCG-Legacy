@@ -8,6 +8,1394 @@
       "period": 4
     }
   },
-  "npcs": {},
-  "opponents": {}
+  "npcs": {
+    "Fountain Painter": {
+      "at": [
+        2255,
+        960
+      ],
+      "days": "1-7",
+      "times": "M,A",
+      "move": "idle_left",
+      "says": {
+        "meet": "I've been painting this fountain for a week. It won't keep still.",
+        "repeat": "Water's very difficult. I might do a nice wall next."
+      }
+    },
+    "Silver Traffic Warden": {
+      "at": [
+        3160,
+        628
+      ],
+      "days": "1-7",
+      "times": "M,A,E",
+      "move": "idle_up",
+      "says": {
+        "meet": "That taxi's been parked there since the spring. I've given it ninety tickets and a birthday card.",
+        "repeat": "Ninety-one. Many happy returns."
+      }
+    },
+    "Bakushin Window Cleaner": {
+      "at": [
+        3440,
+        945
+      ],
+      "days": "1,3,5-7",
+      "times": "M,A",
+      "move": "idle_up",
+      "says": {
+        "meet": "It takes me a month to clean every window on this tower. By then the first one's filthy again.",
+        "repeat": "Somebody on the top floor waves at me. I can't wave back, I'm holding on."
+      }
+    },
+    "Bakushin Employee": {
+      "at": [
+        3560,
+        968
+      ],
+      "days": "1-3,5-6",
+      "times": "A,E",
+      "move": {
+        "pattern": "random_wander",
+        "speed": 30,
+        "box": [
+          80,
+          24
+        ]
+      },
+      "says": {
+        "meet": "I work for Bakushin. I think I'm in trains. It might be biscuits. It's a very big building.",
+        "repeat": "I found out! I'm in door handles."
+      }
+    },
+    "Tourist With A Map": {
+      "at": [
+        1985,
+        560
+      ],
+      "days": "1-4",
+      "times": "M,A",
+      "move": "idle_up",
+      "says": {
+        "meet": "My map says the lake's open. The sign says it's flooded. The sign's wetter than my map, so I believe the sign.",
+        "repeat": "I might walk round the city again. It's shaped like a waffle."
+      }
+    },
+    "Statue Man": {
+      "at": [
+        1935,
+        1010
+      ],
+      "days": "1-7",
+      "times": "A,E",
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm a statue. Statues don't talk. Please move along.",
+        "repeat": "... My nose is itchy. Could you... no. No, I'm a statue."
+      }
+    },
+    "Square Busker": {
+      "at": [
+        2175,
+        1010
+      ],
+      "days": "1-7",
+      "times": "E,N",
+      "move": "idle_down",
+      "says": {
+        "meet": "This one's about my ex. So was the last one. The next one's about a sandwich, but it's really about my ex.",
+        "repeat": "Any requests? Other than stopping?"
+      }
+    },
+    "Neo Cup Painter": {
+      "at": [
+        2985,
+        950
+      ],
+      "days": "1-7",
+      "times": "M,A",
+      "move": "idle_up",
+      "says": {
+        "meet": "Mind the wet paint. No, not there. There. Yes, that's it, the bit on your sleeve.",
+        "repeat": "It's a second coat. The first one's on me."
+      }
+    },
+    "First In The Queue": {
+      "at": [
+        2870,
+        962
+      ],
+      "days": "1-7",
+      "times": "A,E,N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I'm first in the queue for the Neo Cup! There isn't a queue yet, so I'm also last.",
+        "repeat": "I've brought a tent. And a smaller tent, for my cards."
+      }
+    },
+    "Bus Stop Man": {
+      "at": [
+        1425,
+        955
+      ],
+      "days": "1-7",
+      "times": "M,A,E",
+      "move": "idle_random",
+      "says": {
+        "meet": "Three buses at once, then none for an hour. I don't need one. I just like to see them try.",
+        "repeat": "That one was only six minutes late. It must be ill."
+      }
+    },
+    "Dock Crane Operator": {
+      "at": [
+        1130,
+        1850
+      ],
+      "days": "1-7",
+      "times": "M,A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've got a crane, a cheese sandwich and a sea view. I don't know what everybody else is in such a hurry for.",
+        "repeat": "I can lift a bus with that crane. I'm not allowed to any more."
+      }
+    },
+    "Dock Container Counter": {
+      "at": [
+        1845,
+        1865
+      ],
+      "days": "1,3-4,6-7",
+      "times": "M,A,E",
+      "move": {
+        "pattern": "random_wander",
+        "speed": 30,
+        "box": [
+          70,
+          24
+        ]
+      },
+      "says": {
+        "meet": "Red, blue, green, orange. I'm meant to be counting them, but I've started having favourites.",
+        "repeat": "It's the green one. Don't tell the blue one."
+      }
+    },
+    "Dock Sailor With The Crate": {
+      "at": [
+        620,
+        1900
+      ],
+      "days": "1-3,5,7",
+      "times": "M,A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've unloaded this crate three times today. I think the crane keeps putting it back.",
+        "repeat": "Four times. I've started saying hello to it."
+      }
+    },
+    "Rock Pool Kid": {
+      "at": [
+        2700,
+        1655
+      ],
+      "days": "1-7",
+      "times": "M,A",
+      "move": "idle_random",
+      "says": {
+        "meet": "My Krabby's called Steven. He hasn't got a name for me, but he's got my finger.",
+        "repeat": "Steven let go! I miss him."
+      }
+    },
+    "Rock Pool Regular": {
+      "at": [
+        3650,
+        1700
+      ],
+      "days": "1-7",
+      "times": "A,E",
+      "move": "idle_down",
+      "says": {
+        "meet": "I've sat by this pool every summer for forty years, and the same Krabby's pinched me every time. I'd worry if he stopped.",
+        "repeat": "He's late today. I hope he's eating properly."
+      }
+    },
+    "Row House Gardener": {
+      "at": [
+        700,
+        470
+      ],
+      "days": "1-7",
+      "times": "M,A",
+      "move": {
+        "pattern": "random_wander",
+        "speed": 30,
+        "box": [
+          60,
+          20
+        ]
+      },
+      "says": {
+        "meet": "Somebody's been at my apple tree. They've left little footprints and one shoelace.",
+        "repeat": "I've put up a sign that says \"NO SCRUMPING\". They've had that as well."
+      }
+    },
+    "City Jogger Petra": {
+      "at": [
+        2050,
+        520
+      ],
+      "days": "1,3,5-7",
+      "times": "M,E",
+      "move": {
+        "pattern": "route",
+        "speed": 100,
+        "mode": "pingpong",
+        "steps": [
+          {
+            "to": [
+              0,
+              250
+            ]
+          }
+        ]
+      },
+      "says": {
+        "meet": "I moved here for the sea air. It's mostly bus.",
+        "repeat": "If I run fast enough, I can't smell the harbour."
+      }
+    },
+    "Night Shift Baker": {
+      "at": [
+        1770,
+        1452
+      ],
+      "days": "1-7",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I start work when everybody goes to bed. I haven't seen a lunchtime since I was nineteen.",
+        "repeat": "What's it like? Lunchtime? Is it nice?"
+      }
+    },
+    "Moon Watcher": {
+      "at": [
+        2360,
+        1830
+      ],
+      "days": "1-7",
+      "times": "N",
+      "move": "idle_down",
+      "says": {
+        "meet": "You can see Celeste Harbour's lighthouse from here on a clear night. It winks. I wink back.",
+        "repeat": "It's nice having somebody to wink at."
+      }
+    },
+    "Lost Delivery Driver": {
+      "at": [
+        3000,
+        470
+      ],
+      "days": "1,3,5,7",
+      "times": "A,E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've got a parcel for \"the blue house\". There are six blue houses. I've got one parcel.",
+        "repeat": "One down. He gave me a biscuit and it wasn't his parcel."
+      }
+    }
+  },
+  "opponents": {
+    "School Kid Alfie": {
+      "at": [
+        1935,
+        1135
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I found this deck on a bench. I've looked everywhere for the owner. Well, I've looked behind the bench.",
+        "repeat": "Nobody's come to claim it yet. I check the bench every day, from quite far away.",
+        "first_win": "Are you the owner? You play like you own it.",
+        "rematch_win": "Losers weepers, then. I'm the weeper.",
+        "loss": "Finders keepers, winners... also keepers."
+      },
+      "when": [
+        {
+          "days": "1",
+          "times": "M,A"
+        },
+        {
+          "days": "3",
+          "times": "E"
+        },
+        {
+          "days": "5",
+          "times": "M",
+          "at": [
+            1760,
+            690
+          ],
+          "move": "idle_down"
+        },
+        {
+          "days": "7",
+          "times": "A",
+          "at": [
+            1760,
+            690
+          ],
+          "move": "idle_down"
+        }
+      ]
+    },
+    "Rounders Captain Barney": {
+      "at": [
+        1010,
+        955
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "There was a queue for the bus, so I got on at the front of it. Apparently that's frowned upon.",
+        "repeat": "You're next. See? I do know how queues work.",
+        "first_win": "Fine, fine. Back of the queue for me.",
+        "rematch_win": "Can I go again? I was definitely here first.",
+        "loss": "Straight to the front! That's how it's done."
+      },
+      "when": [
+        {
+          "days": "1",
+          "times": "M,A"
+        },
+        {
+          "days": "3",
+          "times": "A"
+        },
+        {
+          "days": "4",
+          "times": "M",
+          "at": [
+            3600,
+            1445
+          ]
+        },
+        {
+          "days": "7",
+          "times": "A",
+          "at": [
+            3600,
+            1445
+          ]
+        }
+      ]
+    },
+    "Karate Student Hiroshi": {
+      "at": [
+        672,
+        948
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "I've kicked this lamp post a thousand times today. Neither of us is getting anywhere.",
+        "repeat": "One thousand and one. I think it wobbled.",
+        "first_win": "Again! Sorry, that's just what I always say.",
+        "rematch_win": "My teacher says every loss is a lesson. I must be nearly a professor.",
+        "loss": "It worked! I don't know which bit, but it worked!"
+      },
+      "when": [
+        {
+          "days": "1",
+          "times": "M,A"
+        },
+        {
+          "days": "3",
+          "times": "A",
+          "at": [
+            2360,
+            1705
+          ],
+          "move": "idle_random"
+        },
+        {
+          "days": "5",
+          "times": "E"
+        },
+        {
+          "days": "7",
+          "times": "M",
+          "at": [
+            2360,
+            1705
+          ],
+          "move": "idle_random"
+        }
+      ]
+    },
+    "Little Lottie": {
+      "at": [
+        2165,
+        1135
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "TOOT! Grandad gave me this whistle. Mummy isn't talking to Grandad.",
+        "repeat": "TOOT TOOT! I know two notes now!",
+        "first_win": "Toot...",
+        "rematch_win": "Mummy says you can win as much as you like if it stops the whistling.",
+        "loss": "TOOOOOOT! That's the winning song!"
+      },
+      "when": [
+        {
+          "days": "1",
+          "times": "M,A"
+        },
+        {
+          "days": "4",
+          "times": "A"
+        },
+        {
+          "days": "5",
+          "times": "A",
+          "at": [
+            2180,
+            1445
+          ]
+        },
+        {
+          "days": "6",
+          "times": "M",
+          "at": [
+            2180,
+            1445
+          ]
+        }
+      ]
+    },
+    "Shop Assistant Priya": {
+      "at": [
+        1645,
+        957
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Don't move! There's a coin by your foot and I've only got four hundred more to pick up.",
+        "repeat": "I found one behind the till from before I was born.",
+        "first_win": "That's alright. I'm used to coming up short.",
+        "rematch_win": "Keep the change. No, actually, give it back, I've got to count it.",
+        "loss": "The exact amount! That never happens."
+      },
+      "when": [
+        {
+          "days": "1",
+          "times": "A,E"
+        },
+        {
+          "days": "3",
+          "times": "E",
+          "at": [
+            1850,
+            1445
+          ],
+          "move": "idle_random"
+        },
+        {
+          "days": "5",
+          "times": "M",
+          "at": [
+            1850,
+            1445
+          ],
+          "move": "idle_random"
+        },
+        {
+          "days": "7",
+          "times": "M"
+        }
+      ]
+    },
+    "School Kid Martha": {
+      "at": [
+        2300,
+        690
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "My homework's under this ink somewhere. It was about neatness.",
+        "repeat": "My teacher asked what the blot looked like to me. I said it looked like a C minus.",
+        "first_win": "I'll blame the pen for that one.",
+        "rematch_win": "I'd write down what went wrong, but, well. Ink.",
+        "loss": "Gold star for me! I do my own stars now."
+      },
+      "when": [
+        {
+          "days": "1",
+          "times": "A,E"
+        },
+        {
+          "days": "4,5",
+          "times": "M",
+          "at": [
+            1777,
+            1200
+          ]
+        },
+        {
+          "days": "6",
+          "times": "M"
+        }
+      ]
+    },
+    "Grower Bramley": {
+      "at": [
+        1610,
+        1447
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "Pick your own strawberries, $2 a punnet! You'd be amazed how many people pay to do my job for me.",
+        "repeat": "I weighed a man on his way in and on his way out. He owes me eleven punnets.",
+        "first_win": "You've picked me clean.",
+        "rematch_win": "It's just been a bad crop this year.",
+        "loss": "Ripe for the picking, you were!"
+      },
+      "when": [
+        {
+          "days": "1",
+          "times": "A,E"
+        },
+        {
+          "days": "3",
+          "times": "M"
+        },
+        {
+          "days": "4",
+          "times": "M",
+          "at": [
+            2880,
+            690
+          ]
+        },
+        {
+          "days": "7",
+          "times": "E",
+          "at": [
+            2880,
+            690
+          ]
+        }
+      ]
+    },
+    "Twins Bea and Dee": {
+      "at": [
+        2240,
+        1200
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "We're knitting one scarf from both ends. We've met in the middle and now we can't get out.",
+        "repeat": "We got out! Then we started a hat.",
+        "first_win": "That was her fault. No, hers. No, hers.",
+        "rematch_win": "We've dropped a stitch. We've dropped all of them.",
+        "loss": "Two heads are better than one! So are four hands!"
+      },
+      "when": [
+        {
+          "days": "1,6",
+          "times": "A"
+        },
+        {
+          "days": "3",
+          "times": "M",
+          "at": [
+            3523,
+            1195
+          ]
+        },
+        {
+          "days": "5",
+          "times": "A",
+          "at": [
+            3523,
+            1195
+          ]
+        }
+      ]
+    },
+    "Bird Lady Mavis": {
+      "at": [
+        1930,
+        925
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I only came out with one bag of seed. That was in the spring.",
+        "repeat": "That one's Keith. That one's also Keith. They know who I mean.",
+        "first_win": "Oh, now you've set them all off.",
+        "rematch_win": "Never mind, dear. Keith thinks you cheated, but I told him to hush.",
+        "loss": "Birds of a feather, dear. Mine all win together."
+      },
+      "when": [
+        {
+          "days": "1",
+          "times": "E"
+        },
+        {
+          "days": "3",
+          "times": "A"
+        },
+        {
+          "days": "4",
+          "times": "M",
+          "at": [
+            1700,
+            472
+          ]
+        },
+        {
+          "days": "5",
+          "times": "A",
+          "at": [
+            1700,
+            472
+          ]
+        }
+      ]
+    },
+    "Swimmer Dominic": {
+      "at": [
+        2990,
+        1642
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "There's a foam party in that rock pool! It's just me and a Staryu so far, but it's early.",
+        "repeat": "The Staryu left. It's a very exclusive party now.",
+        "first_win": "Well, that burst my bubble.",
+        "rematch_win": "I'm all washed up.",
+        "loss": "The party's over for you!"
+      },
+      "when": [
+        {
+          "days": "1",
+          "times": "E"
+        },
+        {
+          "days": "5",
+          "times": "N"
+        },
+        {
+          "days": "6",
+          "times": "N",
+          "at": [
+            2755,
+            1872
+          ]
+        },
+        {
+          "days": "7",
+          "times": "E",
+          "at": [
+            2755,
+            1872
+          ]
+        }
+      ]
+    },
+    "Ranger Heather": {
+      "at": [
+        1985,
+        1850
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I'm the early warning system. So far I've warned people about rain, a loose drain and you.",
+        "repeat": "Stand back! Sorry, false alarm. It was a crisp packet.",
+        "first_win": "I didn't see that coming. That's quite bad, in my job.",
+        "rematch_win": "I'll put that one down as a near miss.",
+        "loss": "Well, you can't say I didn't warn you."
+      },
+      "when": [
+        {
+          "days": "1",
+          "times": "E,N"
+        },
+        {
+          "days": "3",
+          "times": "M",
+          "at": [
+            3360,
+            955
+          ]
+        },
+        {
+          "days": "5",
+          "times": "A"
+        },
+        {
+          "days": "7",
+          "times": "N",
+          "at": [
+            3360,
+            955
+          ]
+        }
+      ]
+    },
+    "Glider Felix": {
+      "at": [
+        3640,
+        958
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I jumped off the top of the Bakushin tower. They'd like me to stop doing that.",
+        "repeat": "I was aiming for the lake. The wind was aiming for the bins.",
+        "first_win": "Down I go again. At least this one didn't hurt.",
+        "rematch_win": "I'm getting very good at coming down.",
+        "loss": "Now that's what I call a soft landing!"
+      },
+      "when": [
+        {
+          "days": "1,7",
+          "times": "E"
+        },
+        {
+          "days": "3",
+          "times": "A",
+          "at": [
+            1250,
+            1850
+          ]
+        },
+        {
+          "days": "5",
+          "times": "M",
+          "at": [
+            1250,
+            1850
+          ]
+        }
+      ]
+    },
+    "Nursery Worker Bryony": {
+      "at": [
+        1350,
+        957
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "Nap time went brilliantly today. The children didn't sleep, but I had a lovely one.",
+        "repeat": "Twelve toddlers, one box of raisins. Quick, let's play before they find me.",
+        "first_win": "Sorry, I nodded off. What did I miss?",
+        "rematch_win": "I lost? Well, nobody cried, so it's still a good day.",
+        "loss": "Well done for trying! Would you like a sticker?"
+      },
+      "when": [
+        {
+          "days": "1,6",
+          "times": "N"
+        },
+        {
+          "days": "3",
+          "times": "E",
+          "at": [
+            560,
+            472
+          ]
+        },
+        {
+          "days": "4",
+          "times": "N",
+          "at": [
+            560,
+            472
+          ]
+        }
+      ]
+    },
+    "Actress Genevieve": {
+      "at": [
+        2760,
+        957
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "Act one, scene one. A stranger approaches. They're a bit shorter than I'd imagined.",
+        "repeat": "Take two! Walk over again, but this time look amazed.",
+        "first_win": "Cut! Cut! That's not how it's written!",
+        "rematch_win": "And then I faint, beautifully. Thank you. Thank you.",
+        "loss": "And that's a wrap!"
+      },
+      "when": [
+        {
+          "days": "1",
+          "times": "N"
+        },
+        {
+          "days": "4",
+          "times": "E"
+        },
+        {
+          "days": "6",
+          "times": "E",
+          "at": [
+            2172,
+            925
+          ]
+        },
+        {
+          "days": "7",
+          "times": "A",
+          "at": [
+            2172,
+            925
+          ]
+        }
+      ]
+    },
+    "Rich Boy Rafferty": {
+      "at": [
+        3440,
+        1652
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "My fishing rod cost more than that boat. I haven't caught anything, but I've done it in style.",
+        "repeat": "Father says if I don't catch one by Friday, he'll buy me one.",
+        "first_win": "I'll have to ask Father for better cards.",
+        "rematch_win": "That's alright. I usually pay someone to lose for me.",
+        "loss": "Hook, line and sinker! I've been waiting all week to say that."
+      },
+      "when": [
+        {
+          "days": "1,3",
+          "times": "N"
+        },
+        {
+          "days": "4,6",
+          "times": "N",
+          "at": [
+            930,
+            1862
+          ]
+        }
+      ]
+    },
+    "Runner Keiko": {
+      "at": [
+        2572,
+        1036
+      ],
+      "move": {
+        "pattern": "route",
+        "speed": 110,
+        "mode": "loop",
+        "steps": [
+          {
+            "to": [
+              685,
+              0
+            ]
+          },
+          {
+            "to": [
+              685,
+              496
+            ]
+          },
+          {
+            "to": [
+              0,
+              496
+            ]
+          }
+        ]
+      },
+      "says": {
+        "meet": "Ten laps of the city and I feel amazing. Just stand there a minute while I can't breathe.",
+        "repeat": "Twelve laps today. I got lost on two of them.",
+        "first_win": "I'll get my second wind in a minute. Any minute now.",
+        "rematch_win": "No, no, you go on ahead. I'll catch you up.",
+        "loss": "There it is! Second wind!"
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "M,A"
+        },
+        {
+          "days": "5,6,7",
+          "times": "E"
+        }
+      ]
+    },
+    "Street Cleaner Gordon": {
+      "at": [
+        2430,
+        957
+      ],
+      "move": {
+        "pattern": "random_wander",
+        "speed": 30,
+        "box": [
+          90,
+          30
+        ]
+      },
+      "says": {
+        "meet": "I sweep this street every morning, and every afternoon the birds un-sweep it.",
+        "repeat": "Mind your feet. And your elbows. And that pile.",
+        "first_win": "Swept aside. And that's supposed to be my job.",
+        "rematch_win": "I'll just tidy those cards away, shall I?",
+        "loss": "Spotless!"
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "M,A"
+        },
+        {
+          "days": "3",
+          "times": "E"
+        },
+        {
+          "days": "6",
+          "times": "A",
+          "at": [
+            1010,
+            1447
+          ]
+        },
+        {
+          "days": "7",
+          "times": "E",
+          "at": [
+            1010,
+            1447
+          ]
+        }
+      ]
+    },
+    "Proud Dad Geoff": {
+      "at": [
+        2165,
+        1135
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "He wanted a shoulder ride. That was on Tuesday.",
+        "repeat": "Is he still up there? I stopped being able to feel it a while ago.",
+        "first_win": "Don't tell his mum I lost. He'll tell her anyway.",
+        "rematch_win": "He's pulling my hair, which means he's on your side.",
+        "loss": "Did you see that, little man? Your dad did a thing!"
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "M,A"
+        },
+        {
+          "days": "3",
+          "times": "A"
+        },
+        {
+          "days": "6",
+          "times": "A",
+          "at": [
+            2540,
+            1655
+          ]
+        },
+        {
+          "days": "7",
+          "times": "M",
+          "at": [
+            2540,
+            1655
+          ]
+        }
+      ]
+    },
+    "Cheeky Kid Ralph": {
+      "at": [
+        3110,
+        472
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "These are my apples. I found them on a tree, in a garden, behind a wall.",
+        "repeat": "Do you want an apple? You have to eat it quickly, and facing that way.",
+        "first_win": "You can't tell anyone. About the match OR the apples.",
+        "rematch_win": "I'm going to go and climb something.",
+        "loss": "Ha! And I've got your shoelace!"
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "A,E"
+        },
+        {
+          "days": "4",
+          "times": "M",
+          "at": [
+            500,
+            690
+          ]
+        },
+        {
+          "days": "5",
+          "times": "A",
+          "at": [
+            500,
+            690
+          ]
+        },
+        {
+          "days": "6",
+          "times": "M"
+        }
+      ]
+    },
+    "Fairy Tilly": {
+      "at": [
+        3250,
+        1642
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I'm a real fairy. I can fly off that wall, but Mum says not on a school day.",
+        "repeat": "I did fly yesterday. It was mostly downwards.",
+        "first_win": "I'm turning you into a frog. It takes a while to work.",
+        "rematch_win": "My wand needs new batteries.",
+        "loss": "Magic! I told you!"
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "A"
+        },
+        {
+          "days": "4",
+          "times": "A",
+          "at": [
+            1930,
+            925
+          ]
+        },
+        {
+          "days": "5",
+          "times": "M"
+        },
+        {
+          "days": "7",
+          "times": "E",
+          "at": [
+            1930,
+            925
+          ]
+        }
+      ]
+    },
+    "Maths Teacher Mr Pemberton": {
+      "at": [
+        2245,
+        695
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "If I've got six cards and you take away four, what have I got? A grudge.",
+        "repeat": "I've marked your last match. See me after class.",
+        "first_win": "Correct. But you only get full marks if you show your working.",
+        "rematch_win": "I've checked it twice and I've still lost.",
+        "loss": "Therefore, I win. Any questions?"
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "A,E"
+        },
+        {
+          "days": "3",
+          "times": "M"
+        },
+        {
+          "days": "4",
+          "times": "E",
+          "at": [
+            1660,
+            472
+          ]
+        },
+        {
+          "days": "7",
+          "times": "M",
+          "at": [
+            1660,
+            472
+          ]
+        }
+      ]
+    },
+    "Hedge Trimmer Linden": {
+      "at": [
+        2920,
+        472
+      ],
+      "move": "idle_up",
+      "says": {
+        "meet": "It was going to be a Ponyta. Then I sneezed. It's a hedge now.",
+        "repeat": "The council asked for something tasteful, so they're getting a Snorlax. It's the easiest one.",
+        "first_win": "You've cut me right down.",
+        "rematch_win": "I only asked for a bit off the top.",
+        "loss": "Never bet against a man with shears."
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "A,E"
+        },
+        {
+          "days": "4,5",
+          "times": "E",
+          "at": [
+            3625,
+            1195
+          ]
+        },
+        {
+          "days": "6",
+          "times": "A"
+        }
+      ]
+    },
+    "Estate Agent Portia": {
+      "at": [
+        1350,
+        472
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "One bedroom, very cosy, lovely sea view. You can see the sea if you stand in the bath.",
+        "repeat": "It comes with its own parking space. The flat is the parking space.",
+        "first_win": "Did you not read the small print? It says I win.",
+        "rematch_win": "I'm willing to negotiate. No? Worth asking.",
+        "loss": "Sold! No refunds!"
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "A,E"
+        },
+        {
+          "days": "4",
+          "times": "A"
+        },
+        {
+          "days": "5,6",
+          "times": "E",
+          "at": [
+            3580,
+            472
+          ]
+        }
+      ]
+    },
+    "School Kid Harvey": {
+      "at": [
+        2440,
+        1447
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I've put nineteen coins in the claw machine to win a keyring. It's a really good keyring.",
+        "repeat": "I won the keyring! I haven't got any keys.",
+        "first_win": "Game over. Insert coin.",
+        "rematch_win": "That's all my coins gone. How am I getting home?",
+        "loss": "High score! Put my initials in!"
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "E"
+        },
+        {
+          "days": "3,4",
+          "times": "E",
+          "at": [
+            1860,
+            1200
+          ]
+        },
+        {
+          "days": "7",
+          "times": "A"
+        }
+      ]
+    },
+    "Swimmer Jodie": {
+      "at": [
+        2480,
+        1655
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "The timetable says the tide's due at quarter past. It's never late, unlike the trains.",
+        "repeat": "High tide's in a bit. If I suddenly run, that's why.",
+        "first_win": "Right, that's me swept out.",
+        "rematch_win": "What goes out must come in. That's the tide. Not my cards.",
+        "loss": "Right on time!"
+      },
+      "when": [
+        {
+          "days": "2,6",
+          "times": "E"
+        },
+        {
+          "days": "4",
+          "times": "A",
+          "at": [
+            3420,
+            1905
+          ]
+        },
+        {
+          "days": "5",
+          "times": "E",
+          "at": [
+            3420,
+            1905
+          ]
+        }
+      ]
+    },
+    "Strongman Gunther": {
+      "at": [
+        1500,
+        1850
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "We've got the tug of war final on Sunday. The other team's got a tugboat.",
+        "repeat": "They've let us have a second rope. I don't think that's going to help.",
+        "first_win": "You pulled that off, and I didn't.",
+        "rematch_win": "My arms are two inches longer than they were last week.",
+        "loss": "HEAVE! Sorry. Force of habit."
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "E,N"
+        },
+        {
+          "days": "4,7",
+          "times": "N",
+          "at": [
+            560,
+            1850
+          ]
+        },
+        {
+          "days": "6",
+          "times": "E"
+        }
+      ]
+    },
+    "Electrician Dean": {
+      "at": [
+        3105,
+        957
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "I fixed all these street lights. Except that one. We don't talk about that one.",
+        "repeat": "Red wire, blue wire. It's always the one you didn't pick.",
+        "first_win": "Well, that was a shock.",
+        "rematch_win": "Somebody's tripped my fuse.",
+        "loss": "Live and let live. That wire's live, by the way. Don't touch it."
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "E,N"
+        },
+        {
+          "days": "3,6",
+          "times": "N",
+          "at": [
+            2705,
+            957
+          ]
+        },
+        {
+          "days": "4",
+          "times": "N"
+        }
+      ]
+    },
+    "Cabbie Vernon": {
+      "at": [
+        1235,
+        1452
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'd run you across town, but the kettle's just gone on. You can't rush a kettle.",
+        "repeat": "Second brew of the shift. It's the nineteenth, but who's counting?",
+        "first_win": "That's my tea gone cold.",
+        "rematch_win": "You'll never guess who I had in the cab last week. Nor can I. He never said.",
+        "loss": "Where to next, then?"
+      },
+      "when": [
+        {
+          "days": "2,3",
+          "times": "N"
+        },
+        {
+          "days": "5,7",
+          "times": "N",
+          "at": [
+            2405,
+            965
+          ]
+        }
+      ]
+    },
+    "Clubber Saskia": {
+      "at": [
+        1010,
+        955
+      ],
+      "move": "idle_random",
+      "says": {
+        "meet": "My feet hurt, my ears are ringing and the night bus is only a rumour. Best night ever.",
+        "repeat": "The bus came! It was full. We all waved.",
+        "first_win": "I'm far too tired to be annoyed.",
+        "rematch_win": "Wake me up when it's my stop.",
+        "loss": "Encore! Encore!"
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "N"
+        },
+        {
+          "days": "4",
+          "times": "E"
+        },
+        {
+          "days": "5",
+          "times": "E",
+          "at": [
+            2760,
+            957
+          ]
+        },
+        {
+          "days": "7",
+          "times": "N",
+          "at": [
+            2760,
+            957
+          ]
+        }
+      ]
+    }
+  }
 }
