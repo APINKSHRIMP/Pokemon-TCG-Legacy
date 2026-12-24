@@ -118,20 +118,11 @@ def tide(t):
             d.line((u,1968,u-k*8,2006,x+k*31,2054),'#ddb67a')
 
 def overhead(t):
-    """Cables above alleys, hotel glass and laundry over the yard."""
+    """Laundry and bunting anchored to the new facades."""
     d=ImageDraw.Draw(t.over)
-    for x,y,w,kind in [(477,808,106,'laundry'),(625,818,78,'laundry'),(1030,812,94,'glass'),
-                       (1248,828,68,'glass'),(1626,824,81,'flags'),(2356,808,69,'glass'),
-                       (1764,1316,91,'flags'),(2324,1315,108,'flags'),(2772,1297,52,'lights'),
-                       (2921,1308,64,'lights'),(3032,1319,76,'lights')]:
-        if kind=='glass':
-            d.rectangle((x,y,x+w,y+22),'#455367')
-            for u in range(x+2,x+w-8,9):
-                d.rectangle((u,y+2,u+6,y+18),'#84adb9')
-                d.line((u,y+9,u+6,y+2),'#d9eeed',2)
-                d.line((u,y+16,u+6,y+9),'#b5d9e0')
-            d.line((x,y+20,x+w,y+20),'#d2ac78')
-            continue
+    for x,y,w,kind in [(481,795,64,'laundry'),(612,795,71,'laundry'),
+                       (1764,1316,91,'flags'),(2324,1315,108,'flags'),
+                       (2772,1297,52,'lights')]:
         def sag(k):
             return y+round(sin(k/w*3.14159)*10)
         d.line([(x+k,sag(k)) for k in range(w+1)],'#40394c')

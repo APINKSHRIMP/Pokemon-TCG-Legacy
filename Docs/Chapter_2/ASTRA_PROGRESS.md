@@ -73,6 +73,8 @@
 
 ## Pictures
 
+- Port Silver exterior • Walled terraces and Quayside Flats, joined hotel wings, civic pair, markets, station taxis, arena booths and matching warehouses. Day, night and walk checked. 0 content errors.
+
 ### For Claude
 - Dev_Check reported unresolved uid://bu728heuvb32t in the shop and custom_samplers errors on Port Silver. Screenshots and walk output saved.
 
@@ -80,7 +82,7 @@
 - The original artwork behind every pack front is ready, big and mostly cut out: `D:\PKM TCG LEGACY\Card Maker\Original artwork` (read `LIST.txt`). The three VS packs are in `Official packs` in big. Sections 4 and 7 of `ASTRA_WORK.md` say how to use them. Nothing needs to be downloaded.
 
 ### To do again (24 December, afternoon)
-- Olly looked at the last round: all packs, the VS cards, Southern Islands and the outside of Port Silver are to be done again, as `ASTRA_WORK.md` now says. The rooms below stay, with the fixes listed there.
+- Olly looked at the last round: all packs, the VS cards and Southern Islands are to be done again, as `ASTRA_WORK.md` now says. The rooms below stay, with the fixes listed there.
 
 ### Finished in the last round
 - VS 53–102 and 142 rendered and reviewed against Neo Genesis.
