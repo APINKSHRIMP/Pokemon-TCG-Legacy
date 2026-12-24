@@ -61,6 +61,11 @@
 			"era": "neo"
 		},
 		{
+			"set_id": "vs1",
+			"set_name": "Pokémon VS",
+			"era": "neo"
+		},
+		{
 			"set_id": "ecard1",
 			"set_name": "Expedition",
 			"era": "ecard"

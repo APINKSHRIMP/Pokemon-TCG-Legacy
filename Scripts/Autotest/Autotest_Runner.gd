@@ -78,7 +78,7 @@ var opt_counters_path := ""        # --counters=<abs path>: learned counter tabl
 var opt_record := false            # --record: also run the dev match recorder (to test it)
 var opt_plan_turns := 0
 var opt_era_mix := 0.0             # --era-mix=0..1: share of --real matches played with GENERATED era-pure decks
-const ERA_SETS := {"neo": ["neo1", "neo2", "neo3", "neo4", "np", "basep", "si1"], "ecard": ["ecard1", "ecard2", "ecard3"],
+const ERA_SETS := {"neo": ["neo1", "neo2", "neo3", "neo4", "np", "basep", "si1", "vs1"], "ecard": ["ecard1", "ecard2", "ecard3"],
 	"ex": ["ex1", "ex2", "ex3", "ex4", "ex5", "ex6", "ex7", "ex8", "ex9", "ex10", "ex11", "ex12", "ex13", "ex14", "ex15", "ex16",
 		"pop1", "pop2", "pop3", "pop4", "pop5"]}
 var opt_learned_path := ""        # --learned=<abs path>: learned matchup table for this job

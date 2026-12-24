@@ -596,7 +596,7 @@ func _describe(card: Dictionary) -> Array:
 	# rules[] does double duty in this data: on a Pokemon it is always
 	# boilerplate, on a Trainer or Energy it is usually the card's actual
 	# effect text with the boilerplate (if any) sitting in front of it.
-	for entry in _string_array(card.get("rules", [])):
+	for entry in _string_array(card.get("printed_rules", card.get("rules", []))):
 		if entry.begins_with(DUAL_TYPE_PREFIX):
 			continue                                   # said by the header icons
 		# Classify on the RAW text — BOILERPLATE_PREFIXES matches the wording in
@@ -727,7 +727,7 @@ func _measure(section: Dictionary, shrink: int) -> Dictionary:
 								 _line_height(String(attack.get("name", "")), title2, true))
 			title_h2 = maxf(title_h2, _line_height("0", damage_size, true))
 			var h2 := BOX_PAD_Y + title_h2
-			var text2 := String(attack.get("text", ""))
+			var text2 := String(attack.get("printed", attack.get("text", "")))
 			var lines4: Array = []
 			if text2 != "":
 				lines4 = _wrap(_tokenise(text2, body2), content_w, body2)

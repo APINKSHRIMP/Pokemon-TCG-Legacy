@@ -47,7 +47,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "10",
-        "text": "After damage, your opponent chooses a Benched Pokémon to replace their Active Pokémon if possible."
+        "text": "If your opponent has any Benched Pokémon, he or she chooses 1 of them and switches it with the Defending Pokémon. (Do the damage before switching the Pokémon.)",
+        "printed": "After damage, your opponent chooses a Benched Pokémon to replace their Active Pokémon if possible."
       },
       {
         "name": "Quick Turn",
@@ -57,7 +58,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20×",
-        "text": "Flip 2 coins. Deal 20 damage per heads."
+        "text": "Flip 2 coins. This attack does 20 damage times the number of heads.",
+        "printed": "Flip 2 coins. Deal 20 damage per heads."
       }
     ]
   },
@@ -226,7 +228,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "20×",
-        "text": "Flip 3 coins. Deal 20 damage per heads."
+        "text": "Flip 3 coins. This attack does 20 damage times the number of heads.",
+        "printed": "Flip 3 coins. Deal 20 damage per heads."
       }
     ]
   },
@@ -278,7 +281,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "Flip a coin. On heads, heal 30 damage from one of your Benched Pokémon and switch it with this Pokémon."
+        "text": "Flip a coin. If heads, choose 1 of your Benched Pokémon. Remove 3 damage counters from it (all if there are less than 3) and put it into the Active spot in place of Falkner's Togetic.",
+        "printed": "Flip a coin. On heads, heal 30 damage from one of your Benched Pokémon and switch it with this Pokémon."
       },
       {
         "name": "Agility",
@@ -288,7 +292,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20",
-        "text": "Flip a coin. On heads, this Pokémon is protected from all attack effects and damage next turn."
+        "text": "Flip a coin. If heads, during your opponent's next turn, prevent all effects of attacks, including damage, done to Falkner's Togetic.",
+        "printed": "Flip a coin. On heads, this Pokémon is protected from all attack effects and damage next turn."
       }
     ]
   },
@@ -350,7 +355,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "",
-        "text": "If your Bench is empty, do nothing. Otherwise, put this Pokémon and its attachments on top of your deck. Find a Trainer in your deck, reveal it, then take it into your hand and shuffle your deck."
+        "text": "If you have no Benched Pokémon, this attack does nothing. Put Falkner's Delibird and all cards attached to it on top of your deck. Then search your deck for a Trainer card, show it to your opponent, and put it into your hand. Shuffle your deck afterward.",
+        "printed": "If your Bench is empty, do nothing. Otherwise, put this Pokémon and its attachments on top of your deck. Find a Trainer in your deck, reveal it, then take it into your hand and shuffle your deck."
       }
     ]
   },
@@ -412,7 +418,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "30",
-        "text": "Flip a coin. A tails means this attack fails."
+        "text": "Flip a coin. If tails, this attack does nothing.",
+        "printed": "Flip a coin. A tails means this attack fails."
       }
     ]
   },
@@ -465,7 +472,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "10",
-        "text": "After damage, your opponent chooses a Benched Pokémon to replace their Active Pokémon if possible."
+        "text": "If your opponent has any Benched Pokémon, he or she chooses 1 of them and switches it with the Defending Pokémon. (Do the damage before switching the Pokémon.)",
+        "printed": "After damage, your opponent chooses a Benched Pokémon to replace their Active Pokémon if possible."
       },
       {
         "name": "Psybeam",
@@ -476,7 +484,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "20",
-        "text": "Flip a coin. On heads, confuse the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Confused.",
+        "printed": "Flip a coin. On heads, confuse the Defending Pokémon."
       }
     ]
   },
@@ -528,7 +537,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "10×",
-        "text": "Flip 2 coins. Deal 10 damage per heads."
+        "text": "Flip 2 coins. This attack does 10 damage times the number of heads.",
+        "printed": "Flip 2 coins. Deal 10 damage per heads."
       },
       {
         "name": "Twineedle",
@@ -539,7 +549,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "30×",
-        "text": "Flip 2 coins. Deal 30 damage per heads."
+        "text": "Flip 2 coins. This attack does 30 damage times the number of heads.",
+        "printed": "Flip 2 coins. Deal 30 damage per heads."
       }
     ]
   },
@@ -595,7 +606,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20×",
-        "text": "Flip 2 coins. Deal 20 damage per heads."
+        "text": "Flip 2 coins. This attack does 20 damage times the number of heads.",
+        "printed": "Flip 2 coins. Deal 20 damage per heads."
       }
     ]
   },
@@ -657,7 +669,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "10×",
-        "text": "Flip 4 coins. Deal 10 damage per heads."
+        "text": "Flip 4 coins. This attack does 10 damage times the number of heads.",
+        "printed": "Flip 4 coins. Deal 10 damage per heads."
       }
     ]
   },
@@ -710,7 +723,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "",
-        "text": "Flip a coin. On heads, confuse the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Confused.",
+        "printed": "Flip a coin. On heads, confuse the Defending Pokémon."
       },
       {
         "name": "Sonicboom",
@@ -720,7 +734,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20",
-        "text": "Ignore Weakness and Resistance."
+        "text": "This attack's damage isn't affected by Weakness or Resistance.",
+        "printed": "Ignore Weakness and Resistance."
       }
     ]
   },
@@ -783,7 +798,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20+",
-        "text": "Flip a coin. On heads, add 10 damage."
+        "text": "Flip a coin. If heads, this attack does 20 damage plus 10 more damage.",
+        "printed": "Flip a coin. On heads, add 10 damage."
       }
     ]
   },
@@ -830,7 +846,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20×",
-        "text": "Flip 2 coins. Deal 20 damage per heads."
+        "text": "Flip 2 coins. This attack does 20 damage times the number of heads.",
+        "printed": "Flip 2 coins. Deal 20 damage per heads."
       }
     ]
   },
@@ -887,7 +904,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "20",
-        "text": "Flip a coin. On heads, reduce the Defending Pokémon’s attack damage to this Pokémon by 20 next turn, after Weakness and Resistance. Benching either ends this effect."
+        "text": "Flip a coin. If heads, if the Defending Pokémon attacks Whitney's Wigglytuff during your opponent's next turn, any damage done by the attack is reduced by 20 (after applying Weakness and Resistance). (Benching either Pokémon ends this effect.)",
+        "printed": "Flip a coin. On heads, reduce the Defending Pokémon’s attack damage to this Pokémon by 20 next turn, after Weakness and Resistance. Benching either ends this effect."
       }
     ]
   },
@@ -944,7 +962,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "20×",
-        "text": "Flip 3 coins. Deal 20 damage per heads."
+        "text": "Flip 3 coins. This attack does 20 damage times the number of heads.",
+        "printed": "Flip 3 coins. Deal 20 damage per heads."
       }
     ]
   },
@@ -992,7 +1011,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed.",
+        "printed": "Flip a coin. On heads, paralyze the Defending Pokémon."
       },
       {
         "name": "Tail Slap",
@@ -1059,7 +1079,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20×",
-        "text": "Flip 2 coins. Deal 20 damage per heads."
+        "text": "Flip 2 coins. This attack does 20 damage times the number of heads.",
+        "printed": "Flip 2 coins. Deal 20 damage per heads."
       }
     ]
   },
@@ -1106,7 +1127,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "Flip a coin. On heads, prevent attack damage to this Pokémon next turn."
+        "text": "Flip a coin. If heads, prevent all damage done to Whitney's Miltank during your opponent's next turn. (Any other effects of attacks still happen.)",
+        "printed": "Flip a coin. On heads, prevent attack damage to this Pokémon next turn."
       },
       {
         "name": "Rollout",
@@ -1162,7 +1184,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "Flip 3 coins. Return an Energy card from your discard pile to your hand for each heads."
+        "text": "Flip 3 coins. For each heads, put an Energy card from your discard pile into your hand. If you have fewer Energy cards than that in your discard pile, put all of them into your hand.",
+        "printed": "Flip 3 coins. Return an Energy card from your discard pile to your hand for each heads."
       },
       {
         "name": "Flickering Flames",
@@ -1172,7 +1195,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20",
-        "text": "The Defending Pokémon falls Asleep."
+        "text": "The Defending Pokémon is now Asleep.",
+        "printed": "The Defending Pokémon falls Asleep."
       }
     ]
   },
@@ -1224,7 +1248,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "The Defending Pokémon falls Asleep."
+        "text": "The Defending Pokémon is now Asleep.",
+        "printed": "The Defending Pokémon falls Asleep."
       },
       {
         "name": "Transfer Pain",
@@ -1233,7 +1258,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "Transfer a damage counter from any of your Pokémon to any opposing Pokémon. This can cause a Knock Out."
+        "text": "Choose 1 damage counter on 1 of your Pokémon and move it to 1 of your opponent's Pokémon (even if it would Knock Out that Pokémon).",
+        "printed": "Transfer a damage counter from any of your Pokémon to any opposing Pokémon. This can cause a Knock Out."
       }
     ]
   },
@@ -1290,7 +1316,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "30",
-        "text": "Also deal 10 damage to one opposing Benched Pokémon, ignoring Weakness and Resistance."
+        "text": "If your opponent has any Benched Pokémon, choose 1 of them and this attack does 10 damage to it. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+        "printed": "Also deal 10 damage to one opposing Benched Pokémon, ignoring Weakness and Resistance."
       }
     ]
   },
@@ -1343,7 +1370,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20×",
-        "text": "Keep flipping a coin until tails. Deal 20 damage for each heads."
+        "text": "Flip a coin until you get tails. This attack does 20 damage times the number of heads.",
+        "printed": "Keep flipping a coin until tails. Deal 20 damage for each heads."
       }
     ]
   },
@@ -1395,7 +1423,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "See the cards in your opponent’s hand."
+        "text": "Look at your opponent's hand.",
+        "printed": "See the cards in your opponent’s hand."
       },
       {
         "name": "Double Peck",
@@ -1405,7 +1434,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20×",
-        "text": "Flip 2 coins. Deal 20 damage per heads."
+        "text": "Flip 2 coins. This attack does 20 damage times the number of heads.",
+        "printed": "Flip 2 coins. Deal 20 damage per heads."
       }
     ]
   },
@@ -1457,7 +1487,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "Bring an opposing Benched Pokémon of your choice into the Active Spot if possible. Put the Defending Pokémon to sleep."
+        "text": "If your opponent has any Benched Pokémon, choose 1 of them and switch it with the Defending Pokémon. Then the Defending Pokémon is now Asleep.",
+        "printed": "Bring an opposing Benched Pokémon of your choice into the Active Spot if possible. Put the Defending Pokémon to sleep."
       },
       {
         "name": "Clutch",
@@ -1467,7 +1498,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20",
-        "text": "The Defending Pokémon cannot retreat next turn."
+        "text": "The Defending Pokémon can't retreat during your opponent's next turn.",
+        "printed": "The Defending Pokémon cannot retreat next turn."
       }
     ]
   },
@@ -1520,7 +1552,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20",
-        "text": "The Defending Pokémon falls Asleep."
+        "text": "The Defending Pokémon is now Asleep.",
+        "printed": "The Defending Pokémon falls Asleep."
       }
     ]
   },
@@ -1576,7 +1609,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "40",
-        "text": "To attack, discard every Energy attached to this Pokémon."
+        "text": "Discard all Energy cards attached to Jasmine's Raichu in order to use this attack.",
+        "printed": "To attack, discard every Energy attached to this Pokémon."
       }
     ]
   },
@@ -1624,7 +1658,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "30",
-        "text": "Ignore Weakness and Resistance."
+        "text": "This attack's damage isn't affected by Weakness or Resistance.",
+        "printed": "Ignore Weakness and Resistance."
       }
     ]
   },
@@ -1680,7 +1715,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "30",
-        "text": "Flip a coin. On tails, this Pokémon takes 10 damage."
+        "text": "Flip a coin. If tails, Jasmine's Electabuzz does 10 damage to itself.",
+        "printed": "Flip a coin. On tails, this Pokémon takes 10 damage."
       }
     ]
   },
@@ -1727,7 +1763,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20",
-        "text": "Ignore Weakness, Resistance and all effects on the Defending Pokémon when calculating damage."
+        "text": "This attack's damage isn't affected by Weakness, Resistance, Pokémon Powers, or any other effects on the Defending Pokémon.",
+        "printed": "Ignore Weakness, Resistance and all effects on the Defending Pokémon when calculating damage."
       }
     ]
   },
@@ -1776,7 +1813,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "30+",
-        "text": "Flip a coin. Heads adds 20 damage. On tails, this Pokémon takes 20 damage."
+        "text": "Flip a coin. If heads, this attack does 30 damage plus 20 more damage; if tails, this attack does 30 damage and Jasmine's Ampharos does 20 damage to itself.",
+        "printed": "Flip a coin. Heads adds 20 damage. On tails, this Pokémon takes 20 damage."
       }
     ]
   },
@@ -1832,7 +1870,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "10",
-        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed.",
+        "printed": "Flip a coin. On heads, paralyze the Defending Pokémon."
       },
       {
         "name": "Iron Tail",
@@ -1842,7 +1881,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20×",
-        "text": "Keep flipping a coin until tails. Deal 20 damage for each heads."
+        "text": "Flip a coin until you get tails. This attack does 20 damage times the number of heads.",
+        "printed": "Keep flipping a coin until tails. Deal 20 damage for each heads."
       }
     ]
   },
@@ -1899,7 +1939,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "20+",
-        "text": "Flip a coin. On heads, add 10 damage per damage counter on this Pokémon."
+        "text": "Flip a coin. If heads, this attack does 20 damage plus 10 more damage for each damage counter on Chuck's Primeape.",
+        "printed": "Flip a coin. On heads, add 10 damage per damage counter on this Pokémon."
       }
     ]
   },
@@ -1948,7 +1989,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "30",
-        "text": "Ignore Weakness and Resistance."
+        "text": "This attack's damage isn't affected by Weakness or Resistance.",
+        "printed": "Ignore Weakness and Resistance."
       }
     ]
   },
@@ -2003,7 +2045,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "30",
-        "text": "Flip a coin. On heads, also deal 20 damage to one opposing Benched Pokémon, ignoring Weakness and Resistance."
+        "text": "Flip a coin. If heads and if your opponent has any Benched Pokémon, choose 1 of them and this attack does 20 damage to it. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+        "printed": "Flip a coin. On heads, also deal 20 damage to one opposing Benched Pokémon, ignoring Weakness and Resistance."
       }
     ]
   },
@@ -2062,7 +2105,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "40",
-        "text": "This Pokémon also takes 20 damage."
+        "text": "Chuck's Tauros does 20 damage to itself.",
+        "printed": "This Pokémon also takes 20 damage."
       }
     ]
   },
@@ -2108,7 +2152,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "Flip a coin. On heads, your opponent chooses a Benched Pokémon to replace their Active Pokémon if possible."
+        "text": "Flip a coin. If heads and if your opponent has any Benched Pokémon, he or she chooses 1 of them and switches it with the Defending Pokémon.",
+        "printed": "Flip a coin. On heads, your opponent chooses a Benched Pokémon to replace their Active Pokémon if possible."
       },
       {
         "name": "Chomp",
@@ -2118,7 +2163,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "10+",
-        "text": "Flip one coin per damage counter on this Pokémon. Add 10 damage per heads."
+        "text": "Flip a number of coins equal to the number of damage counters on Chuck's Granbull. This attack does 10 damage plus 10 more damage for each heads.",
+        "printed": "Flip one coin per damage counter on this Pokémon. Add 10 damage per heads."
       }
     ]
   },
@@ -2171,7 +2217,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "10×",
-        "text": "Flip 2 coins. Deal 10 damage per heads."
+        "text": "Flip 2 coins. This attack does 10 damage times the number of heads.",
+        "printed": "Flip 2 coins. Deal 10 damage per heads."
       },
       {
         "name": "Overrun",
@@ -2181,7 +2228,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "10",
-        "text": "Flip a coin. On heads, also deal 20 damage to one opposing Benched Pokémon, ignoring Weakness and Resistance."
+        "text": "Flip a coin. If heads and if your opponent has any Benched Pokémon, choose 1 of them and this attack does 20 damage to it. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+        "printed": "Flip a coin. On heads, also deal 20 damage to one opposing Benched Pokémon, ignoring Weakness and Resistance."
       }
     ]
   },
@@ -2227,7 +2275,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "10×",
-        "text": "Flip 2 coins. Deal 10 damage per heads."
+        "text": "Flip 2 coins. This attack does 10 damage times the number of heads.",
+        "printed": "Flip 2 coins. Deal 10 damage per heads."
       },
       {
         "name": "Ice Beam",
@@ -2238,7 +2287,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "20",
-        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed.",
+        "printed": "Flip a coin. On heads, paralyze the Defending Pokémon."
       }
     ]
   },
@@ -2285,7 +2335,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "10",
-        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed.",
+        "printed": "Flip a coin. On heads, paralyze the Defending Pokémon."
       },
       {
         "name": "Shell Attack",
@@ -2341,7 +2392,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "Flip a coin. On heads, put the Defending Pokémon to sleep."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Asleep.",
+        "printed": "Flip a coin. On heads, put the Defending Pokémon to sleep."
       },
       {
         "name": "Tsunami",
@@ -2351,7 +2403,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "10",
-        "text": "Flip a coin. On heads, deal 10 damage to every opposing Benched Pokémon, ignoring Weakness and Resistance."
+        "text": "Flip a coin. If heads, this attack does 10 damage to each of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+        "printed": "Flip a coin. On heads, deal 10 damage to every opposing Benched Pokémon, ignoring Weakness and Resistance."
       }
     ]
   },
@@ -2406,7 +2459,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "30",
-        "text": "The Defending Pokémon falls Asleep."
+        "text": "The Defending Pokémon is now Asleep.",
+        "printed": "The Defending Pokémon falls Asleep."
       }
     ]
   },
@@ -2468,7 +2522,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20+",
-        "text": "Flip a coin. On heads, add 10 damage and put the Defending Pokémon to sleep."
+        "text": "Flip a coin. If heads, this attack does 20 damage plus 10 more damage and the Defending Pokémon is now Asleep.",
+        "printed": "Flip a coin. On heads, add 10 damage and put the Defending Pokémon to sleep."
       }
     ]
   },
@@ -2515,7 +2570,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "Flip a coin. On heads, deal 10 damage to all opposing Pokémon. Ignore Weakness and Resistance."
+        "text": "Flip a coin. If heads, this attack does 10 damage to each of your opponent's Pokémon. This attack's damage isn't affected by Weakness or Resistance.",
+        "printed": "Flip a coin. On heads, deal 10 damage to all opposing Pokémon. Ignore Weakness and Resistance."
       },
       {
         "name": "Take Down",
@@ -2525,7 +2581,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "30",
-        "text": "This Pokémon also takes 10 damage."
+        "text": "Pryce's Piloswine does 10 damage to itself.",
+        "printed": "This Pokémon also takes 10 damage."
       }
     ]
   },
@@ -2578,7 +2635,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "",
-        "text": "Flip a coin separately for every opposing Pokémon. Each one that gets heads takes 10 damage. Ignore Weakness and Resistance."
+        "text": "Flip a coin for each of your opponent's Pokémon. If heads, this attack does 10 damage to that Pokémon. This attack's damage isn't affected by Weakness or Resistance.",
+        "printed": "Flip a coin separately for every opposing Pokémon. Each one that gets heads takes 10 damage. Ignore Weakness and Resistance."
       }
     ]
   },
@@ -2626,7 +2684,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "20+",
-        "text": "Flip one coin per Energy attached to this Pokémon. Add 10 damage per heads."
+        "text": "Flip a number of coins equal to the number of Energy attached to Clair's Blastoise. This attack does 20 damage plus 10 more damage for each heads.",
+        "printed": "Flip one coin per Energy attached to this Pokémon. Add 10 damage per heads."
       }
     ]
   },
@@ -2682,7 +2741,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "10+",
-        "text": "Flip a coin. On heads, add 10 damage and confuse the Defending Pokémon."
+        "text": "Flip a coin. If heads, this attack does 10 damage plus 10 more damage and the Defending Pokémon is now Confused.",
+        "printed": "Flip a coin. On heads, add 10 damage and confuse the Defending Pokémon."
       }
     ]
   },
@@ -2736,7 +2796,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed.",
+        "printed": "Flip a coin. On heads, paralyze the Defending Pokémon."
       },
       {
         "name": "Thrash",
@@ -2747,7 +2808,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "30+",
-        "text": "Flip a coin. Heads adds 10 damage. On tails, this Pokémon takes 10 damage."
+        "text": "Flip a coin. If heads, this attack does 30 damage plus 10 more damage; if tails, this attack does 30 damage and Clair's Gyarados does 10 damage to itself.",
+        "printed": "Flip a coin. Heads adds 10 damage. On tails, this Pokémon takes 10 damage."
       }
     ]
   },
@@ -2790,7 +2852,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "20",
-        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed.",
+        "printed": "Flip a coin. On heads, paralyze the Defending Pokémon."
       }
     ]
   },
@@ -2837,7 +2900,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20+",
-        "text": "Flip a coin. On heads, add 20 damage."
+        "text": "Flip a coin. If heads, this attack does 20 damage plus 20 more damage.",
+        "printed": "Flip a coin. On heads, add 20 damage."
       }
     ]
   },
@@ -2958,7 +3022,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "30+",
-        "text": "Flip 2 coins. Add 10 damage per heads."
+        "text": "Flip 2 coins. This attack does 30 damage plus 10 more damage for each heads.",
+        "printed": "Flip 2 coins. Add 10 damage per heads."
       }
     ]
   },
@@ -3014,7 +3079,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20",
-        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed.",
+        "printed": "Flip a coin. On heads, paralyze the Defending Pokémon."
       }
     ]
   },
@@ -3062,7 +3128,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20",
-        "text": "Also deal 10 damage to one opposing Benched Pokémon, ignoring Weakness and Resistance."
+        "text": "If your opponent has any Benched Pokémon, choose 1 of them and this attack does 10 damage to it. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+        "printed": "Also deal 10 damage to one opposing Benched Pokémon, ignoring Weakness and Resistance."
       }
     ]
   },
@@ -3116,7 +3183,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "",
-        "text": "Switch this Pokémon with one on your Bench if possible."
+        "text": "Switch Sabrina's Xatu with 1 of your Benched Pokémon.",
+        "printed": "Switch this Pokémon with one on your Bench if possible."
       },
       {
         "name": "Sharp Beak",
@@ -3126,7 +3194,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "10+",
-        "text": "Flip a coin. On heads, add 30 damage."
+        "text": "Flip a coin. If heads, this attack does 10 damage plus 30 more damage.",
+        "printed": "Flip a coin. On heads, add 30 damage."
       }
     ]
   },
@@ -3172,7 +3241,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "Next turn, if the Defending Pokémon attempts an attack, your opponent must flip a coin. Tails cancels the attack."
+        "text": "If the Defending Pokémon tries to attack during your opponent's next turn, your opponent flips a coin. If tails, that attack does nothing.",
+        "printed": "Next turn, if the Defending Pokémon attempts an attack, your opponent must flip a coin. Tails cancels the attack."
       },
       {
         "name": "Psywave",
@@ -3181,7 +3251,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "10×",
-        "text": "Deal 10 damage per Energy card on the Defending Pokémon."
+        "text": "Does 10 damage times the number of Energy cards attached to the Defending Pokémon.",
+        "printed": "Deal 10 damage per Energy card on the Defending Pokémon."
       }
     ]
   },
@@ -3227,7 +3298,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "Flip a coin. On heads, heal each of your Pokémon by 10 damage."
+        "text": "Flip a coin. If heads, remove 1 damage counter from each of your Pokémon.",
+        "printed": "Flip a coin. On heads, heal each of your Pokémon by 10 damage."
       },
       {
         "name": "Giant Wave",
@@ -3237,7 +3309,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "30",
-        "text": "This Pokémon cannot attack on your next turn."
+        "text": "Misty's Lapras can't attack during your next turn.",
+        "printed": "This Pokémon cannot attack on your next turn."
       }
     ]
   },
@@ -3293,7 +3366,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20",
-        "text": "Flip a coin. On heads, the Defending Pokémon cannot retreat next turn."
+        "text": "Flip a coin. If heads, the Defending Pokémon can't retreat during your opponent's next turn.",
+        "printed": "Flip a coin. On heads, the Defending Pokémon cannot retreat next turn."
       }
     ]
   },
@@ -3348,7 +3422,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "30×",
-        "text": "Flip 3 coins. Deal 30 damage per heads."
+        "text": "Flip 3 coins. This attack does 30 damage times the number of heads.",
+        "printed": "Flip 3 coins. Deal 30 damage per heads."
       }
     ]
   },
@@ -3400,7 +3475,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "10×",
-        "text": "Flip 2 coins. Deal 10 damage per heads. Heal this Pokémon by the damage dealt to the Defending Pokémon."
+        "text": "Flip 2 coins. This attack does 10 damage times the number of heads. Remove damage counters from Erika's Jumpluff equal to the damage done to the Defending Pokémon (after applying Weakness and Resistance).",
+        "printed": "Flip 2 coins. Deal 10 damage per heads. Heal this Pokémon by the damage dealt to the Defending Pokémon."
       }
     ]
   },
@@ -3453,7 +3529,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "10",
-        "text": "Flip a coin. On heads, this Pokémon is protected from all attack effects and damage next turn."
+        "text": "Flip a coin. If heads, during your opponent's next turn, prevent all effects of attacks, including damage, done to Janine's Beedrill.",
+        "printed": "Flip a coin. On heads, this Pokémon is protected from all attack effects and damage next turn."
       },
       {
         "name": "Poison Sting",
@@ -3463,7 +3540,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20",
-        "text": "Flip a coin. On heads, poison the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Poisoned.",
+        "printed": "Flip a coin. On heads, poison the Defending Pokémon."
       }
     ]
   },
@@ -3510,7 +3588,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "10",
-        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed.",
+        "printed": "Flip a coin. On heads, paralyze the Defending Pokémon."
       }
     ]
   },
@@ -3562,7 +3641,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "Flip a coin. On heads, choose Asleep, Confused, Paralyzed or Poisoned for the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now either Asleep, Confused, Paralyzed, or Poisoned (your choice).",
+        "printed": "Flip a coin. On heads, choose Asleep, Confused, Paralyzed or Poisoned for the Defending Pokémon."
       },
       {
         "name": "Razor Wind",
@@ -3572,7 +3652,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "30",
-        "text": "Flip a coin. A tails means this attack fails."
+        "text": "Flip a coin. If tails, this attack does nothing.",
+        "printed": "Flip a coin. A tails means this attack fails."
       }
     ]
   },
@@ -3619,7 +3700,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20",
-        "text": "Flip a coin. On heads, poison the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Poisoned.",
+        "printed": "Flip a coin. On heads, poison the Defending Pokémon."
       }
     ]
   },
@@ -3665,7 +3747,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed.",
+        "printed": "Flip a coin. On heads, paralyze the Defending Pokémon."
       },
       {
         "name": "Poison Fang",
@@ -3676,7 +3759,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "20",
-        "text": "Poison the Defending Pokémon."
+        "text": "The Defending Pokémon is now Poisoned.",
+        "printed": "Poison the Defending Pokémon."
       }
     ]
   },
@@ -3728,7 +3812,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "Flip a coin. On heads, confuse the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Confused.",
+        "printed": "Flip a coin. On heads, confuse the Defending Pokémon."
       },
       {
         "name": "Spiral Dive",
@@ -3739,7 +3824,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "",
-        "text": "Deal 10 damage to all opposing Pokémon. Ignore Weakness and Resistance."
+        "text": "Does 10 damage to each of your opponent's Pokémon. This attack's damage isn't affected by Weakness or Resistance.",
+        "printed": "Deal 10 damage to all opposing Pokémon. Ignore Weakness and Resistance."
       }
     ]
   },
@@ -3795,7 +3881,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20",
-        "text": "Flip a coin. On heads, poison the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Poisoned.",
+        "printed": "Flip a coin. On heads, poison the Defending Pokémon."
       }
     ]
   },
@@ -3842,7 +3929,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "Choose an opposing Benched Pokémon to replace the Defending Pokémon if possible."
+        "text": "If your opponent has any Benched Pokémon, choose 1 of them and switch it with the Defending Pokémon.",
+        "printed": "Choose an opposing Benched Pokémon to replace the Defending Pokémon if possible."
       },
       {
         "name": "Poison Tentacles",
@@ -3852,7 +3940,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20",
-        "text": "Flip a coin. On heads, poison the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Poisoned.",
+        "printed": "Flip a coin. On heads, poison the Defending Pokémon."
       }
     ]
   },
@@ -3899,7 +3988,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20",
-        "text": "Ignore Weakness and Resistance. If the Defending Pokémon has a Resistance, deal 40 damage instead."
+        "text": "If the Defending Pokémon has a Resistance, this attack does 40 damage instead of 20. This attack's damage isn't affected by Weakness or Resistance.",
+        "printed": "Ignore Weakness and Resistance. If the Defending Pokémon has a Resistance, deal 40 damage instead."
       }
     ]
   },
@@ -3956,7 +4046,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "30",
-        "text": "Discard an Energy from this Pokémon. After damage, your opponent chooses a Benched Pokémon to replace their Active Pokémon if possible."
+        "text": "Discard 1 Energy card attached to Blaine's Typhlosion. If your opponent has any Benched Pokémon, he or she chooses 1 of them and switches it with the Defending Pokémon. (Do the damage before switching the Pokémon.)",
+        "printed": "Discard an Energy from this Pokémon. After damage, your opponent chooses a Benched Pokémon to replace their Active Pokémon if possible."
       }
     ]
   },
@@ -4004,7 +4095,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "10+",
-        "text": "Flip a coin. On heads, add 10 damage."
+        "text": "Flip a coin. If heads, this attack does 10 damage plus 10 more damage.",
+        "printed": "Flip a coin. On heads, add 10 damage."
       },
       {
         "name": "Body Slam",
@@ -4015,7 +4107,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "20",
-        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed.",
+        "printed": "Flip a coin. On heads, paralyze the Defending Pokémon."
       }
     ]
   },
@@ -4061,7 +4154,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "Block one attack of your choice on the Defending Pokémon for your opponent’s next turn."
+        "text": "Choose 1 of the Defending Pokémon's attacks. That Pokémon can't use that attack during your opponent's next turn.",
+        "printed": "Block one attack of your choice on the Defending Pokémon for your opponent’s next turn."
       },
       {
         "name": "Body Slam",
@@ -4072,7 +4166,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "20",
-        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed.",
+        "printed": "Flip a coin. On heads, paralyze the Defending Pokémon."
       }
     ]
   },
@@ -4119,7 +4214,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "40",
-        "text": "Flip a coin. On tails, this attack fails and this Pokémon takes 20 damage."
+        "text": "Flip a coin. If tails, this attack does nothing and Will's Exeggutor does 20 damage to itself.",
+        "printed": "Flip a coin. On tails, this attack fails and this Pokémon takes 20 damage."
       }
     ]
   },
@@ -4165,7 +4261,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "The Defending Pokémon falls Asleep."
+        "text": "The Defending Pokémon is now Asleep.",
+        "printed": "The Defending Pokémon falls Asleep."
       },
       {
         "name": "Meditate",
@@ -4175,7 +4272,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "10+",
-        "text": "Add 10 damage for every damage counter on the Defending Pokémon."
+        "text": "Does 10 damage plus 10 more damage for each damage counter on the Defending Pokémon.",
+        "printed": "Add 10 damage for every damage counter on the Defending Pokémon."
       }
     ]
   },
@@ -4237,7 +4335,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "",
-        "text": "Give every damaged opposing Pokémon one extra damage counter."
+        "text": "Put a damage counter on each of your opponent's Pokémon that already has any damage counters on it.",
+        "printed": "Give every damaged opposing Pokémon one extra damage counter."
       }
     ]
   },
@@ -4294,7 +4393,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "30",
-        "text": "Flip a coin. On heads, confuse the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Confused.",
+        "printed": "Flip a coin. On heads, confuse the Defending Pokémon."
       }
     ]
   },
@@ -4353,7 +4453,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "",
-        "text": "Deal 30 damage to any one opposing Pokémon. Ignore Weakness and Resistance."
+        "text": "Choose 1 of your opponent's Pokémon. This attack does 30 damage to that Pokémon. This attack's damage isn't affected by Weakness or Resistance.",
+        "printed": "Deal 30 damage to any one opposing Pokémon. Ignore Weakness and Resistance."
       }
     ]
   },
@@ -4409,7 +4510,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20",
-        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed.",
+        "printed": "Flip a coin. On heads, paralyze the Defending Pokémon."
       }
     ]
   },
@@ -4472,7 +4574,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "10",
-        "text": "If this attack damages the Defending Pokémon, poison it. Heal this Pokémon by the damage dealt to the Defending Pokémon."
+        "text": "If this attack damages the Defending Pokémon, the Defending Pokémon is now Poisoned and you remove damage counters from Koga's Crobat equal to that damage.",
+        "printed": "If this attack damages the Defending Pokémon, poison it. Heal this Pokémon by the damage dealt to the Defending Pokémon."
       }
     ]
   },
@@ -4530,7 +4633,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "40",
-        "text": "This Pokémon also takes 20 damage."
+        "text": "Koga's Forretress does 20 damage to itself.",
+        "printed": "This Pokémon also takes 20 damage."
       }
     ]
   },
@@ -4581,7 +4685,8 @@
         ],
         "convertedEnergyCost": 4,
         "damage": "50×",
-        "text": "Flip 2 coins. Deal 50 damage per heads."
+        "text": "Flip 2 coins. This attack does 50 damage times the number of heads.",
+        "printed": "Flip 2 coins. Deal 50 damage per heads."
       }
     ]
   },
@@ -4638,7 +4743,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "30",
-        "text": "Ignore Weakness and Resistance."
+        "text": "This attack's damage isn't affected by Weakness or Resistance.",
+        "printed": "Ignore Weakness and Resistance."
       }
     ]
   },
@@ -4685,7 +4791,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "10×",
-        "text": "Flip 4 coins. Deal 10 damage per heads."
+        "text": "Flip 4 coins. This attack does 10 damage times the number of heads.",
+        "printed": "Flip 4 coins. Deal 10 damage per heads."
       },
       {
         "name": "Lucky Punch",
@@ -4696,7 +4803,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "20+",
-        "text": "Flip a coin. On heads, add 30 damage."
+        "text": "Flip a coin. If heads, this attack does 20 damage plus 30 more damage.",
+        "printed": "Flip a coin. On heads, add 30 damage."
       }
     ]
   },
@@ -4762,7 +4870,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "20+",
-        "text": "Flip a coin. On heads, add 20 damage."
+        "text": "Flip a coin. If heads, this attack does 20 damage plus 20 more damage.",
+        "printed": "Flip a coin. On heads, add 20 damage."
       }
     ]
   },
@@ -4820,7 +4929,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "10+",
-        "text": "Flip a coin. On heads, add 20 damage and paralyze the Defending Pokémon."
+        "text": "Flip a coin. If heads, this attack does 10 damage plus 20 more damage and the Defending Pokémon is now Paralyzed.",
+        "printed": "Flip a coin. On heads, add 20 damage and paralyze the Defending Pokémon."
       }
     ]
   },
@@ -4866,7 +4976,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "On your next turn this Pokémon’s Spinning Head has a base damage of 40."
+        "text": "During your next turn, Bruno's Hitmontop's Spinning Head attack's base damage is 40.",
+        "printed": "On your next turn this Pokémon’s Spinning Head has a base damage of 40."
       },
       {
         "name": "Spinning Head",
@@ -4876,7 +4987,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20",
-        "text": "Flip a coin. On heads, switch this Pokémon with one on your Bench if possible."
+        "text": "Flip a coin. If heads, switch Bruno's Hitmontop with 1 of your Benched Pokémon.",
+        "printed": "Flip a coin. On heads, switch this Pokémon with one on your Bench if possible."
       }
     ]
   },
@@ -4933,7 +5045,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "20",
-        "text": "Flip a coin. On heads, this Pokémon is protected from all attack effects and damage next turn."
+        "text": "Flip a coin. If heads, during your opponent's next turn, prevent all effects of attacks, including damage, done to Karen's Rapidash.",
+        "printed": "Flip a coin. On heads, this Pokémon is protected from all attack effects and damage next turn."
       }
     ]
   },
@@ -4989,7 +5102,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "30",
-        "text": "Discard a Fire Energy from this Pokémon to attack."
+        "text": "Discard a Fire Energy card attached to Karen's Magmar in order to use this attack.",
+        "printed": "Discard a Fire Energy from this Pokémon to attack."
       }
     ]
   },
@@ -5090,7 +5204,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "10+",
-        "text": "Flip a coin. On heads, add 10 damage."
+        "text": "Flip a coin. If heads, this attack does 10 damage plus 10 more damage.",
+        "printed": "Flip a coin. On heads, add 10 damage."
       },
       {
         "name": "Pitch",
@@ -5101,7 +5216,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "30",
-        "text": "After damage, your opponent chooses a Benched Pokémon to replace their Active Pokémon if possible."
+        "text": "If your opponent has any Benched Pokémon, he or she chooses 1 of them and switches it with the Defending Pokémon. (Do the damage before switching the Pokémon.)",
+        "printed": "After damage, your opponent chooses a Benched Pokémon to replace their Active Pokémon if possible."
       }
     ]
   },
@@ -5153,7 +5269,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed.",
+        "printed": "Flip a coin. On heads, paralyze the Defending Pokémon."
       },
       {
         "name": "Gouge",
@@ -5163,7 +5280,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20+",
-        "text": "Flip a coin. On heads, add 10 damage."
+        "text": "Flip a coin. If heads, this attack does 20 damage plus 10 more damage.",
+        "printed": "Flip a coin. On heads, add 10 damage."
       }
     ]
   },
@@ -5209,7 +5327,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "Flip a coin. On heads, your opponent chooses a Benched Pokémon to replace their Active Pokémon if possible."
+        "text": "Flip a coin. If heads and if your opponent has any Benched Pokémon, he or she chooses 1 of them and switches it with the Defending Pokémon.",
+        "printed": "Flip a coin. On heads, your opponent chooses a Benched Pokémon to replace their Active Pokémon if possible."
       },
       {
         "name": "Blazing Breath",
@@ -5219,7 +5338,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20+",
-        "text": "Flip a coin. On heads, discard an Energy from this Pokémon and add 20 damage."
+        "text": "Flip a coin. If heads, discard 1 Energy card attached to Karen's Houndoom and this attack does 20 damage plus 20 more damage.",
+        "printed": "Flip a coin. On heads, discard an Energy from this Pokémon and add 20 damage."
       }
     ]
   },
@@ -5266,7 +5386,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "30",
-        "text": "Flip a coin. On tails, deal the 30 damage to one of your own Pokémon instead, ignoring Weakness and Resistance."
+        "text": "Flip a coin. If tails, this attack does 30 damage to 1 of your own Pokémon instead. (Don't apply Weakness and Resistance.)",
+        "printed": "Flip a coin. On tails, deal the 30 damage to one of your own Pokémon instead, ignoring Weakness and Resistance."
       }
     ]
   },
@@ -5314,7 +5435,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "30",
-        "text": "Flip a coin. Also deal 20 damage to one Benched Pokémon on your opponent’s side for heads or on your side for tails. Ignore Weakness and Resistance on the Bench."
+        "text": "Flip a coin. If heads and if your opponent has any Benched Pokémon, choose 1 of them and this attack does 20 damage to it. If tails and if you have any Benched Pokémon, choose 1 of them and this attack does 20 damage to it. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+        "printed": "Flip a coin. Also deal 20 damage to one Benched Pokémon on your opponent’s side for heads or on your side for tails. Ignore Weakness and Resistance on the Bench."
       }
     ]
   },
@@ -5363,7 +5485,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "40",
-        "text": "Discard an Energy from this Pokémon. It also takes 10 damage."
+        "text": "Discard 1 Energy card attached to Rocket's Entei. Rocket's Entei does 10 damage to itself.",
+        "printed": "Discard an Energy from this Pokémon. It also takes 10 damage."
       }
     ]
   },
@@ -5411,7 +5534,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "40",
-        "text": "If you have a Benched Pokémon, flip a coin. On tails, shuffle this Pokémon and its Energy into your deck. Discard other attachments."
+        "text": "If you have any Benched Pokémon, flip a coin. If tails, shuffle Rocket's Suicune and all Energy cards attached to it into your deck. (Discard its other attached cards.)",
+        "printed": "If you have a Benched Pokémon, flip a coin. On tails, shuffle this Pokémon and its Energy into your deck. Discard other attachments."
       }
     ]
   },
@@ -5467,7 +5591,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "40",
-        "text": "Discard a Fire Energy from this Pokémon to attack."
+        "text": "Discard a Fire Energy card attached to Lance's Charizard in order to use this attack.",
+        "printed": "Discard a Fire Energy from this Pokémon to attack."
       }
     ]
   },
@@ -5521,7 +5646,8 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "10",
-        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed.",
+        "printed": "Flip a coin. On heads, paralyze the Defending Pokémon."
       },
       {
         "name": "Dragon Storm",
@@ -5532,7 +5658,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "30",
-        "text": "Flip a coin. On heads, deal 10 damage to every opposing Benched Pokémon, ignoring Weakness and Resistance."
+        "text": "Flip a coin. If heads, this attack does 10 damage to each of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+        "printed": "Flip a coin. On heads, deal 10 damage to every opposing Benched Pokémon, ignoring Weakness and Resistance."
       }
     ]
   },
@@ -5596,7 +5723,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "40",
-        "text": "Flip a coin. On tails, this Pokémon takes 20 damage, ignoring Weakness and Resistance."
+        "text": "Flip a coin. If tails, Lance's Aerodactyl does 20 damage to itself.",
+        "printed": "Flip a coin. On tails, this Pokémon takes 20 damage, ignoring Weakness and Resistance."
       }
     ]
   },
@@ -5639,7 +5767,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "30×",
-        "text": "Flip 2 coins. Deal 30 damage per heads."
+        "text": "Flip 2 coins. This attack does 30 damage times the number of heads.",
+        "printed": "Flip 2 coins. Deal 30 damage per heads."
       }
     ]
   },
@@ -5698,7 +5827,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "20",
-        "text": "Flip a coin. On heads, discard an Energy from the Defending Pokémon."
+        "text": "Flip a coin. If heads and if the Defending Pokémon has any Energy cards attached to it, choose 1 of them and discard it.",
+        "printed": "Flip a coin. On heads, discard an Energy from the Defending Pokémon."
       }
     ]
   },
@@ -5756,7 +5886,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "20+",
-        "text": "Flip 2 coins. Add 20 damage per heads."
+        "text": "Flip 2 coins. This attack does 20 damage plus 20 more damage for each heads.",
+        "printed": "Flip 2 coins. Add 20 damage per heads."
       }
     ]
   },
@@ -5778,7 +5909,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Falkner” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Falkner in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Falkner's TM 01."
     ],
     "attacks": [
       {
@@ -5789,8 +5920,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "",
-        "text": "Flip a coin. On heads, deal 30 damage to any one opposing Pokémon. Ignore Weakness and Resistance."
+        "text": "Flip a coin. If heads, choose 1 of your opponent's Pokémon. This attack does 30 damage to that Pokémon. This attack's damage isn't affected by Weakness or Resistance.",
+        "printed": "Flip a coin. On heads, deal 30 damage to any one opposing Pokémon. Ignore Weakness and Resistance."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Falkner” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -5811,7 +5946,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Falkner” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Falkner in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Falkner's TM 02."
     ],
     "attacks": [
       {
@@ -5823,8 +5958,12 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "40",
-        "text": "Flip a coin. On tails, shuffle this Pokémon and its Energy into your deck. Discard other attachments."
+        "text": "Flip a coin. If tails, shuffle this Pokémon and all Energy cards attached to it into your deck. (Discard its other attached cards.)",
+        "printed": "Flip a coin. On tails, shuffle this Pokémon and its Energy into your deck. Discard other attachments."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Falkner” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -5845,7 +5984,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Bugsy” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Bugsy in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Bugsy's TM 01."
     ],
     "attacks": [
       {
@@ -5856,8 +5995,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20+",
-        "text": "Flip 4 coins. For 1, 2, 3 or 4 heads, add 10, 20, 40 or 80 damage respectively."
+        "text": "Flip 4 coins. If 1 of them is heads, this attack does 20 damage plus 10 more damage. If 2 of them are heads, this attack does 20 damage plus 20 more damage. If 3 of them are heads, this attack does 20 damage plus 40 more damage. If all of them are heads, this attack does 20 damage plus 80 more damage.",
+        "printed": "Flip 4 coins. For 1, 2, 3 or 4 heads, add 10, 20, 40 or 80 damage respectively."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Bugsy” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -5878,7 +6021,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Bugsy” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Bugsy in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Bugsy's TM 02."
     ],
     "attacks": [
       {
@@ -5889,8 +6032,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "30",
-        "text": "Flip a coin. On heads, heal this Pokémon by the damage you dealt to the Defending Pokémon."
+        "text": "Flip a coin. If heads, remove damage counters from this Pokémon equal to the damage done to the Defending Pokémon (after applying Weakness and Resistance).",
+        "printed": "Flip a coin. On heads, heal this Pokémon by the damage you dealt to the Defending Pokémon."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Bugsy” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -5911,7 +6058,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Whitney” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Whitney in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Whitney's TM 01."
     ],
     "attacks": [
       {
@@ -5922,8 +6069,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "",
-        "text": "Flip a coin. On heads, use any attack of any opposing Pokémon without paying its Energy cost. Other requirements still apply. This Pokémon keeps its type."
+        "text": "Flip a coin. If heads, choose an attack on 1 of your opponent's Pokémon. Super Metronome copies that attack except for its Energy cost. (You must still do anything else in order to use that attack.) (This Pokémon's type stays the same.)",
+        "printed": "Flip a coin. On heads, use any attack of any opposing Pokémon without paying its Energy cost. Other requirements still apply. This Pokémon keeps its type."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Whitney” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -5944,7 +6095,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Whitney” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Whitney in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Whitney's TM 02."
     ],
     "attacks": [
       {
@@ -5956,8 +6107,12 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "30×",
-        "text": "Flip 3 coins. Deal 30 damage per heads."
+        "text": "Flip 3 coins. This attack does 30 damage times the number of heads.",
+        "printed": "Flip 3 coins. Deal 30 damage per heads."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Whitney” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -5978,7 +6133,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Morty” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Morty in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Morty's TM 01."
     ],
     "attacks": [
       {
@@ -5989,8 +6144,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "50",
-        "text": "Only usable against a sleeping Pokémon."
+        "text": "You can't use this attack unless the Defending Pokémon is Asleep.",
+        "printed": "Only usable against a sleeping Pokémon."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Morty” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6011,7 +6170,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Morty” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Morty in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Morty's TM 02."
     ],
     "attacks": [
       {
@@ -6022,8 +6181,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "",
-        "text": "Discard this Pokémon’s Energy, then transfer all its damage counters to the Defending Pokémon."
+        "text": "Discard all Energy cards attached to this Pokémon. Then move all damage counters from this Pokémon to the Defending Pokémon. (This isn't affected by Weakness or Resistance.)",
+        "printed": "Discard this Pokémon’s Energy, then transfer all its damage counters to the Defending Pokémon."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Morty” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6044,7 +6207,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Jasmine” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Jasmine in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Jasmine's TM 01."
     ],
     "attacks": [
       {
@@ -6055,8 +6218,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "",
-        "text": "Flip a coin. Heal each of your Pokémon by 30 damage on heads or 10 on tails."
+        "text": "Flip a coin. If heads, remove 3 damage counters from each of your Pokémon. If tails, remove 1 damage counter from each of your Pokémon.",
+        "printed": "Flip a coin. Heal each of your Pokémon by 30 damage on heads or 10 on tails."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Jasmine” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6077,7 +6244,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Jasmine” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Jasmine in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Jasmine's TM 02."
     ],
     "attacks": [
       {
@@ -6088,8 +6255,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "40",
-        "text": "Flip a coin. On tails, this Pokémon takes 20 damage."
+        "text": "Flip a coin. If tails, this Pokémon does 20 damage to itself.",
+        "printed": "Flip a coin. On tails, this Pokémon takes 20 damage."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Jasmine” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6110,7 +6281,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Chuck” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Chuck in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Chuck's TM 01."
     ],
     "attacks": [
       {
@@ -6121,8 +6292,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20+",
-        "text": "Flip a coin. On heads, add 20 damage and confuse the Defending Pokémon."
+        "text": "Flip a coin. If heads, this attack does 20 damage plus 20 more damage and the Defending Pokémon is now Confused.",
+        "printed": "Flip a coin. On heads, add 20 damage and confuse the Defending Pokémon."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Chuck” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6143,7 +6318,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Chuck” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Chuck in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Chuck's TM 02."
     ],
     "attacks": [
       {
@@ -6154,8 +6329,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "40",
-        "text": "This Pokémon also takes 10 damage."
+        "text": "This Pokémon does 10 damage to itself.",
+        "printed": "This Pokémon also takes 10 damage."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Chuck” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6176,7 +6355,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Pryce” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Pryce in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Pryce's TM 01."
     ],
     "attacks": [
       {
@@ -6187,8 +6366,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "30",
-        "text": "Flip a coin. On heads, every opposing Benched Pokémon takes 10 damage. On tails, every Pokémon on your Bench takes 10 instead. Ignore Weakness and Resistance."
+        "text": "Flip a coin. If heads, this attack does 10 damage to each of your opponent's Benched Pokémon. If tails, this attack does 10 damage to each of your own Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)",
+        "printed": "Flip a coin. On heads, every opposing Benched Pokémon takes 10 damage. On tails, every Pokémon on your Bench takes 10 instead. Ignore Weakness and Resistance."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Pryce” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6209,7 +6392,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Pryce” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Pryce in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Pryce's TM 02."
     ],
     "attacks": [
       {
@@ -6220,8 +6403,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "30",
-        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed.",
+        "printed": "Flip a coin. On heads, paralyze the Defending Pokémon."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Pryce” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6242,7 +6429,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Clair” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Clair in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Clair's TM 01."
     ],
     "attacks": [
       {
@@ -6253,8 +6440,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "50",
-        "text": "Flip a coin. Heads paralyzes the Defending Pokémon. On tails, the whole attack fails."
+        "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed. If tails, this attack does nothing (not even damage).",
+        "printed": "Flip a coin. Heads paralyzes the Defending Pokémon. On tails, the whole attack fails."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Clair” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6275,7 +6466,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Clair” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Clair in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Clair's TM 02."
     ],
     "attacks": [
       {
@@ -6286,8 +6477,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "40",
-        "text": "Flip 2 coins. Two tails cancels this attack. Discard one Energy from the Defending Pokémon per heads."
+        "text": "Flip 2 coins. If both are tails, this attack does nothing (not even damage). For each heads, choose 1 Energy card attached to the Defending Pokémon, if any, and discard it.",
+        "printed": "Flip 2 coins. Two tails cancels this attack. Discard one Energy from the Defending Pokémon per heads."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Clair” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6308,7 +6503,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Janine” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Janine in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Janine's TM 01."
     ],
     "attacks": [
       {
@@ -6319,8 +6514,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "",
-        "text": "Poison the Defending Pokémon. This Poison places two damage counters between turns."
+        "text": "The Defending Pokémon is now Poisoned. It now takes 20 Poison damage instead of 10 after each player's turn (even if it was already Poisoned).",
+        "printed": "Poison the Defending Pokémon. This Poison places two damage counters between turns."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Janine” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6341,7 +6540,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Janine” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Janine in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Janine's TM 02."
     ],
     "attacks": [
       {
@@ -6352,8 +6551,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "30",
-        "text": "Take this Pokémon and its Energy back into your hand. Discard other attachments."
+        "text": "Return this Pokémon and all Energy cards attached to it to your hand. (Discard its other attached cards.)",
+        "printed": "Take this Pokémon and its Energy back into your hand. Discard other attachments."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Janine” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6374,7 +6577,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Will” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Will in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Will's TM 01."
     ],
     "attacks": [
       {
@@ -6385,8 +6588,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "30",
-        "text": "Move an Energy of your choice from the Defending Pokémon to an opposing Benched Pokémon of your choice if possible."
+        "text": "If the Defending Pokémon has any Energy cards attached to it and if your opponent has any Benched Pokémon, choose 1 of those Energy cards and move it to 1 of those Benched Pokémon.",
+        "printed": "Move an Energy of your choice from the Defending Pokémon to an opposing Benched Pokémon of your choice if possible."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Will” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6407,7 +6614,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Will” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Will in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Will's TM 02."
     ],
     "attacks": [
       {
@@ -6418,8 +6625,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20+",
-        "text": "Add 10 damage per Energy card on the Defending Pokémon."
+        "text": "Does 20 damage plus 10 more damage for each Energy card attached to the Defending Pokémon.",
+        "printed": "Add 10 damage per Energy card on the Defending Pokémon."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Will” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6440,7 +6651,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Bruno” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Bruno in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Bruno's TM 01."
     ],
     "attacks": [
       {
@@ -6451,8 +6662,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "30",
-        "text": "Before damage, you may bring an opposing Benched Pokémon into the Active Spot. Hit that Pokémon instead if you do."
+        "text": "Before doing damage, you may choose 1 of your opponent's Benched Pokémon and switch it with the Defending Pokémon. If you do, this attack does 30 damage to the new Defending Pokémon.",
+        "printed": "Before damage, you may bring an opposing Benched Pokémon into the Active Spot. Hit that Pokémon instead if you do."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Bruno” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6473,7 +6688,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Bruno” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Bruno in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Bruno's TM 02."
     ],
     "attacks": [
       {
@@ -6484,8 +6699,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "30+",
-        "text": "Flip a coin. On heads, add 20 damage."
+        "text": "Flip a coin. If heads, this attack does 30 damage plus 20 more damage.",
+        "printed": "Flip a coin. On heads, add 20 damage."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Bruno” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6506,7 +6725,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Karen” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Karen in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Karen's TM 01."
     ],
     "attacks": [
       {
@@ -6517,8 +6736,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "",
-        "text": "Deal 20 damage to any one opposing Pokémon, ignoring Weakness, Resistance and all effects on that Pokémon."
+        "text": "Choose 1 of your opponent's Pokémon. This attack does 20 damage to that Pokémon. This attack's damage isn't affected by Weakness, Resistance, Pokémon Powers, or any other effects on that Pokémon.",
+        "printed": "Deal 20 damage to any one opposing Pokémon, ignoring Weakness, Resistance and all effects on that Pokémon."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Karen” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6539,7 +6762,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Karen” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Karen in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Karen's TM 02."
     ],
     "attacks": [
       {
@@ -6550,8 +6773,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "20+",
-        "text": "Add 20 damage if the Defending Pokémon has any damage counters."
+        "text": "If the Defending Pokémon already has any damage counters on it, this attack does 20 damage plus 20 more damage.",
+        "printed": "Add 20 damage if the Defending Pokémon has any damage counters."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Karen” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6572,7 +6799,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Rocket” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Rocket in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Rocket's TM 01."
     ],
     "attacks": [
       {
@@ -6584,8 +6811,12 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "",
-        "text": "Discard all Energy from this Pokémon. Deal 20 damage to all opposing Pokémon. Ignore Weakness and Resistance."
+        "text": "Discard all Energy cards attached to this Pokémon. This attack does 20 damage to each of your opponent's Pokémon. This attack's damage isn't affected by Weakness or Resistance.",
+        "printed": "Discard all Energy from this Pokémon. Deal 20 damage to all opposing Pokémon. Ignore Weakness and Resistance."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Rocket” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6606,7 +6837,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Lance” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Lance in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Lance's TM 01."
     ],
     "attacks": [
       {
@@ -6617,8 +6848,12 @@
         ],
         "convertedEnergyCost": 2,
         "damage": "50",
-        "text": "Discard a Fire Energy card and a Water Energy card from this Pokémon."
+        "text": "Discard a Fire Energy card and a Water Energy card attached to this Pokémon.",
+        "printed": "Discard a Fire Energy card and a Water Energy card from this Pokémon."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Lance” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6639,7 +6874,7 @@
       "Technical Machine"
     ],
     "rules": [
-      "Attach to one of your Pokémon with “Lance” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
+      "Attach this card to 1 of your Pokémon that has Lance in its name. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Lance's TM 02."
     ],
     "attacks": [
       {
@@ -6651,8 +6886,12 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "70",
-        "text": "Flip a coin. A tails means this attack fails."
+        "text": "Flip a coin. If tails, this attack does nothing.",
+        "printed": "Flip a coin. A tails means this attack fails."
       }
+    ],
+    "printed_rules": [
+      "Attach to one of your Pokémon with “Lance” in its name. It can use the attack below in place of its own. Discard this card when your turn ends."
     ]
   },
   {
@@ -6670,6 +6909,9 @@
       "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-130.webp"
     },
     "rules": [
+      "Remove up to 2 damage counters from 1 of your Pokémon."
+    ],
+    "printed_rules": [
       "Heal one of your Pokémon by 20 damage."
     ]
   },
@@ -6688,6 +6930,9 @@
       "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-131.webp"
     },
     "rules": [
+      "Choose 1 of your Pokémon. Flip 2 coins. Remove 2 damage counters times the number of heads from that Pokémon. If the Pokémon has fewer damage counters than that, remove all of them."
+    ],
+    "printed_rules": [
       "Pick one of your Pokémon and flip 2 coins. Heal it by 20 damage per heads."
     ]
   },
@@ -6706,6 +6951,9 @@
       "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-132.webp"
     },
     "rules": [
+      "Your Active Pokémon is no longer Asleep, Confused, Paralyzed, or Poisoned."
+    ],
+    "printed_rules": [
       "Clear Sleep, Confusion, Paralysis and Poison from your Active Pokémon."
     ]
   },
@@ -6724,6 +6972,9 @@
       "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-133.webp"
     },
     "rules": [
+      "Choose 1 of your opponent's Benched Pokémon. Flip a coin. If heads, switch that Pokémon with the Defending Pokémon."
+    ],
+    "printed_rules": [
       "Pick an opposing Benched Pokémon and flip a coin. Heads makes it the new Active Pokémon."
     ]
   },
@@ -6742,6 +6993,9 @@
       "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-134.webp"
     },
     "rules": [
+      "Switch 1 of your own Benched Pokémon with your Active Pokémon."
+    ],
+    "printed_rules": [
       "Move your Active Pokémon to the Bench and promote one of your Benched Pokémon."
     ]
   },
@@ -6760,6 +7014,9 @@
       "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-135.webp"
     },
     "rules": [
+      "If your opponent has any Benched Pokémon, he or she chooses 1 of them and switches it with his or her Active Pokémon, then, if you have any Benched Pokémon, you switch 1 of them with your Active Pokémon."
+    ],
+    "printed_rules": [
       "Your opponent switches their Active Pokémon with a Benched Pokémon of their choice if possible. Then you do the same."
     ]
   },
@@ -6778,6 +7035,9 @@
       "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-136.webp"
     },
     "rules": [
+      "Flip a coin. If heads, return 1 of your Pokémon and all cards attached to it to your hand."
+    ],
+    "printed_rules": [
       "Flip a coin. On heads, take one of your Pokémon and its attachments back into your hand."
     ]
   },
@@ -6796,6 +7056,9 @@
       "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-137.webp"
     },
     "rules": [
+      "For each of your Pokémon, you may return any number of Energy cards attached to it to your hand."
+    ],
+    "printed_rules": [
       "Take as many attached Energy cards as you like from your Pokémon back into your hand."
     ]
   },
@@ -6814,6 +7077,9 @@
       "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-138.webp"
     },
     "rules": [
+      "Flip a coin. If heads, shuffle up to 2 Energy cards from your discard pile into your deck."
+    ],
+    "printed_rules": [
       "Flip a coin. On heads, shuffle up to two discarded Energy cards back into your deck."
     ]
   },
@@ -6832,6 +7098,9 @@
       "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-139.webp"
     },
     "rules": [
+      "Flip 2 coins. For each heads, search your deck for a Basic Energy card. Show that card to your opponent, then put it into your hand. Shuffle your deck afterward."
+    ],
+    "printed_rules": [
       "Flip 2 coins. For each heads, find a basic Energy card in your deck, reveal it and take it into your hand. Then shuffle your deck."
     ]
   },
@@ -6850,6 +7119,9 @@
       "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-140.webp"
     },
     "rules": [
+      "Flip 3 coins. For each heads, put a Basic Energy card from your discard pile into your hand. If you don't have that many basic Energy cards in your discard pile, put all of them into your hand."
+    ],
+    "printed_rules": [
       "Flip 3 coins. Recover one discarded basic Energy card per heads, or all of them if you have fewer. Put them in your hand."
     ]
   },
@@ -6868,6 +7140,9 @@
       "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-141.webp"
     },
     "rules": [
+      "Look at 7 cards from the top of your deck. You may choose a Basic Pokémon or Evolution card from those cards, show it to your opponent, then put it into your hand. Shuffle the rest into your deck."
+    ],
+    "printed_rules": [
       "Check the top 7 cards of your deck. You may reveal one Basic Pokémon or Evolution card there and take it into your hand. Shuffle the rest back in."
     ]
   },
@@ -6921,7 +7196,8 @@
         ],
         "convertedEnergyCost": 1,
         "damage": "",
-        "text": "Flip a coin. On heads, discard an Energy from the Defending Pokémon."
+        "text": "Flip a coin. If heads and if the Defending Pokémon has any Energy cards attached to it, choose 1 of them and discard it.",
+        "printed": "Flip a coin. On heads, discard an Energy from the Defending Pokémon."
       },
       {
         "name": "Slam",
@@ -6932,7 +7208,8 @@
         ],
         "convertedEnergyCost": 3,
         "damage": "30×",
-        "text": "Flip 2 coins. Deal 30 damage per heads."
+        "text": "Flip 2 coins. This attack does 30 damage times the number of heads.",
+        "printed": "Flip 2 coins. Deal 30 damage per heads."
       }
     ]
   }
