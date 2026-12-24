@@ -51,3 +51,10 @@
 - Neo pack art finished, 12 designs using project scans, logo and set symbols. SI and VS packs finished, three each. VS features the supplied Falkner, Jasmine and Clair sprites. Foil edges at both ends. All 18 reviewed together and loaded by Godot at 457×726.
 - Starter boxes finished, Quilava, Croconaw and Bayleef in that order, matching 455×725 sizes in Godot. Starter balance is still in progress. The first two trials had Water winning 63 and 64 against Fire. Do not ship lists until all pairings meet the cap.
 - Day 1 in Port Silver finished. 16 decks, four per slot. The visitors won 51 of 239 completed two-prize matches against the three starter lists. Every deck completed at least 10 games without flags. One incomplete game excluded. Content check 0 errors. Names and schedules follow with the other Neo opponents.
+
+## 24 December 2026 — Port Silver day 3
+- Synced e421b669 after clearing 26 local copies. Main has the corrected day 2 and starter decks. The old starter warning above is superseded.
+- 24 four-prize Neo decks complete. Inbox 11 has the constants and schedule for Claude, six visitors each in M/A/E/N. Used vacant slots at existing opponent coordinates, with separate names, paired sprites and coins. No shared files changed. Three stars and 100 cash each.
+- Godot 4.6.1 checked the proposed cast using a temporary resource pack. Port Silver walk found 272,499 reachable positions and no inaccessible conversations or signs. Headless shader and shutdown diagnostics remain. No new maps, doors or project scripts.
+- 288 CPU games at four prizes against the revised starters, four per pairing. 184 visitor wins in 286 clean games, 11–12 clean per deck. Reviewed attack output. Two damage discrepancies reproduced at normal speed and excluded. Inbox 12 has seeds and details. Ratings in decks_neo_day3.json. Content check 0 errors, 29 warnings, 150 to-do items before integration.
+- Next are days 4–7. To reach 150 total Neo visitors after 36 + 24, allocate 90 more across the 16 slots. Check available paired sprites and coins before expanding the roster. Keep VS, leaders and Goldridge gated as agreed.

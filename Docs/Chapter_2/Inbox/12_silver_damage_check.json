@@ -1,0 +1,9 @@
+{
+  "_for": "Scripts/Autotest/Autotest_Runner.gd",
+  "request": "Check these two damage discrepancies against the battle engine, including any prior attack modifiers. Each repeated at normal speed. Both attacks were by the starter side. No match effects. Both games excluded from the day-three rates.",
+  "settings": {"bot":"cpu","prizes":4,"effects":[]},
+  "cases": [
+    {"cpu":"Snooze Button","bot_deck":"Neo Water Shock Deck","seed":731310,"turn":7,"detail":"Hoothoot neo1-60 Peck dealt 40 to Paras neo3-47. Oracle expected 20."},
+    {"cpu":"Rinse Cycle","bot_deck":"Neo Water Shock Deck","seed":731701,"turn":11,"detail":"Flaaffy neo3-28 Electric Punch dealt 40 to Dark Croconaw neo4-32. Oracle expected 20."}
+  ]
+}
