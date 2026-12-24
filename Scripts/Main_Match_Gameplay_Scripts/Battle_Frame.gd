@@ -365,7 +365,7 @@ func set_trainer(f: Fighter, tex: Texture2D, trainer_name: String, deck_name: St
 		_add_sprite_shadow(f.sprite)
 
 	f.name_label.text = ui.cased("name", trainer_name.replace("_", " "))
-	f.deck_label.text = deck_name.replace("_", " ")
+	f.deck_label.text = ui.accents(deck_name.replace("_", " "))
 
 
 ## Greys and dims one trainer. Never called on the best-of-three screen.

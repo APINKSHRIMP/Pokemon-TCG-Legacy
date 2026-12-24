@@ -30,7 +30,7 @@ should blend in, and it should all fit the lore. Keep going all night over as ma
 
 **2. Balance**
 - **The match tester was ignoring every opponent's match rules.** Fixed. Everybody with a rule (the club, the Gym Challenge, the Pikachu fans, Mewtwo) was tested again, 48 matches each, and their stars and cash corrected.
-- 27 weak decks brought up to their day. Lt. Surge was the only easy Gym Challenge leader: he now wins about as often as the others. Mewtwo used to lose three matches in four: his Pokemon have 40 more HP.
+- 25 weak decks brought up to their day. Lt. Surge was the only easy Gym Challenge leader: he now wins about as often as the others. Mewtwo used to lose three matches in four: his Pokemon have 40 more HP.
 - The three Neo starter decks beat each other 48 to 56% of the time.
 - Money: no way to buy something and sell it for more. Fish fights get longer and harder with rarity in every place, old and new.
 
