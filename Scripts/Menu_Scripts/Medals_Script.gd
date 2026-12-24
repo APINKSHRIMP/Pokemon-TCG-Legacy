@@ -55,7 +55,7 @@ func _ready() -> void:
 	UIKit.set_label(title, "title", "Medals", "chrome_fg")
 	header.centre.add_child(title)
 	_count_holder = header.left
-	var cancel := UIKit.make_footer_button("Cancel", "negative")
+	var cancel := UIKit.make_footer_button("Back", "negative")
 	cancel.pressed.connect(_on_cancel_pressed)
 	footer.centre.add_child(cancel)
 

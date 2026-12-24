@@ -283,7 +283,8 @@ func _load_pack_images(pack_id: String) -> void:
 		pack_hbox.add_child(rect)
 		UIKit.add_drop_shadow(rect)
 	var sw: float = UIKit.screen_w()
-	if pack_hbox.get_child_count() >= 4:
+	var count: int = pack_hbox.get_child_count()
+	if count >= 4:
 		pack_hbox.add_theme_constant_override("separation", int(round(30.0 * UIKit.item_scale())))
 		pack_hbox.offset_left  = 60.0
 		pack_hbox.offset_right = sw - 60.0
@@ -293,6 +294,12 @@ func _load_pack_images(pack_id: String) -> void:
 		pack_hbox.offset_right = sw - 133.0
 	var row_h: float = minf(PACK_ROW_H * UIKit.item_scale(),
 		UIKit.content_bottom() - PACK_ROW_BOTTOM_GAP - PACK_ROW_MIN_TOP)
+	# Four wide packs must leave the last price its place on the screen.
+	if count > 0:
+		var art: Vector2 = (pack_hbox.get_child(0) as TextureRect).texture.get_size()
+		var room: float = pack_hbox.offset_right - pack_hbox.offset_left \
+			- pack_hbox.get_theme_constant("separation") * (count - 1)
+		row_h = minf(row_h, room / count * art.y / art.x)
 	var mid_y: float = PACK_ROW_MID_Y + UIKit.screen_extra().y * 0.5
 	pack_hbox.offset_top    = maxf(PACK_ROW_MIN_TOP, mid_y - row_h * 0.5)
 	pack_hbox.offset_bottom = pack_hbox.offset_top + row_h
@@ -386,6 +393,7 @@ func _refresh_pills() -> void:
 		# _get_drawn_texture_rect() already does this maths for the fly-to-centre animation.
 		ShopChrome.add_price_pill(pill_layer, _get_drawn_texture_rect(child),
 								  state, cost, old_price)
+		child.set_meta(UIKit.RING_UNDER_META, pill_layer)
 
 
 # ─── Pack selection ──────────────────────────────────────────────────────────

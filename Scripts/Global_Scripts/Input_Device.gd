@@ -793,7 +793,7 @@ func _process(_delta: float) -> void:
 		and (focus is BaseButton or focus.has_meta(UIKit.NAV_TILE_META) or (focus is Range and not focus is ScrollBar)) \
 		and not focus.has_meta("own_ring")
 	if not show:
-		if _ring != null:
+		if is_instance_valid(_ring):
 			_ring.visible = false
 		return
 	# The ring layer is screen space; a button inside a scaled / scrolled canvas reports
@@ -806,9 +806,7 @@ func _process(_delta: float) -> void:
 		local = Rect2(gxf.affine_inverse() * art.position, art.size / gxf.get_scale())
 	var xf := focus.get_global_transform_with_canvas()
 	var r := Rect2(xf * local.position, local.size * xf.get_scale()).grow(NAV_RING_GAP)
-	if _ring == null or not is_instance_valid(_ring):
-		_ring = UIKit.add_selection_ring_rect(_ring_layer, r)
-		UIKit.strengthen_ring(_ring)
+	_host_ring(focus, r)
 	_ring.visible = true
 	UIKit.place_selection_ring(_ring, r)
 	# A tile can say how round its art is (ring_radius_frac, a share of its width - the pause menu's
@@ -818,6 +816,23 @@ func _process(_delta: float) -> void:
 		radius = minf(r.size.x, r.size.y) - NAV_RING_GAP * 2.0
 		radius *= float(focus.get_meta("ring_radius_frac"))   # a share of the SHORTER side
 	UIKit.set_ring_radius(_ring, radius + NAV_RING_GAP)
+
+
+## Puts the ring in its own layer above every menu, or just beneath the prices of the shelf `focus` is on.
+func _host_ring(focus: Control, r: Rect2) -> void:
+	var over: Variant = focus.get_meta(UIKit.RING_UNDER_META) if focus.has_meta(UIKit.RING_UNDER_META) else null
+	var under: bool = is_instance_valid(over) and over.is_inside_tree()
+	var host: Node = over.get_parent() if under else _ring_layer
+	if not is_instance_valid(_ring):
+		_ring = UIKit.add_selection_ring_rect(host, r)
+		UIKit.strengthen_ring(_ring)
+	elif _ring.get_parent() != host:
+		_ring.reparent(host, false)
+	else:
+		return
+	_ring.z_index = over.z_index if under else UIKit.Z_RING
+	if under:
+		host.move_child(_ring, over.get_index())
 
 
 ## The scroll box (or self-clipping list, like the deck builder's card grid) `c` sits in, or

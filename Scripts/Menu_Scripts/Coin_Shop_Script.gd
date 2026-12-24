@@ -74,7 +74,7 @@ func _ready() -> void:
 ## Swaps the old bordered chrome for the Spectrum Night bars and moves this
 ## screen's controls into them.
 func _build_chrome() -> void:
-	var bars := UIKit.convert_legacy_screen(self, "Coin shop")
+	var bars := UIKit.convert_legacy_screen(self, "Coin Shop")
 	var old_title := get_node_or_null("large_header_text_label")
 	if old_title != null:
 		old_title.queue_free()
@@ -188,6 +188,7 @@ func _refresh_pills() -> void:
 		else:
 			state = ShopChrome.UNAFFORDABLE
 		ShopChrome.add_price_pill(pill_layer, child.get_global_rect(), state, cost)
+		child.set_meta(UIKit.RING_UNDER_META, pill_layer)
 
 
 # ─── Click / selection ───────────────────────────────────────────────────────

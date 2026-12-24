@@ -27,6 +27,12 @@ should blend in, and it should all fit the lore. Keep going all night over as ma
 - A deck in use can't be deleted and a deck that isn't 60 cards can't be played, so no story match can be started with a broken deck.
 - Locked doors push you back a step instead of letting you stand in them. The pause menu puts the cursor back on the tile you opened.
 - Buying evolution items, and what each one works on, in the shops and the bag.
+- **A match could freeze for good**: cards that flip until they get tails never stopped under the "every coin is heads" rule. They stop at ten heads now.
+- Opponents allowed several Energy a turn didn't attach the ones they drew late in the turn. Pilfer lost the Tool on Aipom. Pokemon returned to a hand or a deck kept effects they should have lost.
+- About 19,700 test matches were played overnight. The last 3,300, with all of the fixes in, had no problems.
+- Every menu, shop and phone app was walked with the arrow keys and a pad. The bag's items, the bottom row of Medals and the last row of Options couldn't be reached that way: they can now.
+- Three dock signs in Celeste and the juice bar's sign could not be read, and the hurried barista could not be talked to.
+- Quitting and coming back on the fishing boat works, and so does every story door in Port Silver at the stage it should be shut.
 
 **2. Balance**
 - **The match tester was ignoring every opponent's match rules.** Fixed. Everybody with a rule (the club, the Gym Challenge, the Pikachu fans, Mewtwo) was tested again, 48 matches each, and their stars and cash corrected.
@@ -44,12 +50,16 @@ should blend in, and it should all fit the lore. Keep going all night over as ma
 - Every line in the game was read: dialogue, phone, messages, signs, medals, tutorials. British spelling, no repeated lines, and Pokemon, Cafe and Poke Ball always get their accents on screen.
 
 **6. Cheats and exploits**
-- Map edges closed, the viaduct can't be walked behind, no story step can be reached out of order. Mr. Debug still works in release builds, see below.
+- Map edges closed, the viaduct can't be walked behind, every story door was tried at the wrong time. Mr. Debug still works in release builds, see below.
 
 **7. Looks**
 - All nineteen indoor places on the island and in Port Silver, the city and the lake were redrawn at Celeste's scale. New: a tram, a train that comes in over the viaduct, a fountain in the lake, Pokemon asleep on the
   roofs (Ellie mentions them on the phone), lit windows at night, thirty signs to read, and new phone maps for all three outdoor places.
 - Holo cards: the shine is slower, comes round more often and follows the picture.
+- Southern Island was painted again: jungle, hill, thatched huts, lanterns, waves on the beach, signs, new phone map. Celeste's station has benches and plants.
+- The map in the bag was a scribble and the Elders' medal a white square: both drawn. Every item in the bag says what it is for. The trainer card goes silver with the Silver and Gold theme.
+- The phone's music list uses the songs' real names under the game they come from.
+- Shops: the cursor no longer runs across a price, four packs in a row fit on the screen, the mystery holo cards have gaps between them. The board's "Opponent's bench" label can be read over attached Energy.
 
 ## Needs Olly
 - **Silver on day 4** beats a plain Neo starter deck 77% of the time. By then you'd have three days of new cards, but have a go and say if he's too much.

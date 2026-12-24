@@ -737,6 +737,7 @@ func _refresh_pills() -> void:
 		var old_fish : int = full_fish if on_sale and state != ShopChrome.OWNED else 0
 		var pills_top := ShopChrome.add_price_pill(pill_layer, child.get_global_rect(), state,
 				cost, old_cost, fish_cost, old_fish, fish_state)
+		child.set_meta(UIKit.RING_UNDER_META, pill_layer)
 		var count_text := _count_text(child)
 		if count_text != "":
 			ShopChrome.add_count_pill(pill_layer, child.get_global_rect(), count_text, true)

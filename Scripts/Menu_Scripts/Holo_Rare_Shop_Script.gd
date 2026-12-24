@@ -6,8 +6,8 @@ const CARD_SETS       := ["base1", "base2", "base3"]
 const TARGET_TYPES    := ["Fire", "Water", "Grass", "Lightning", "Psychic", "Fighting", "Colorless"]
 const CARD_COST       := 400
 ## Grows with the screen (UIKit.item_scale()).
-var CARD_SIZE         := Vector2(265, 364) * UIKit.item_scale()
-const CARD_SEPARATION := 3
+var CARD_SIZE         := Vector2(244, 335) * UIKit.item_scale()
+const CARD_SEPARATION := 22
 const REVEAL_SIZE     := Vector2(477, 655.5)
 const CARD_BACK_PATH  := "res://Image_Assets/Sleeves/1_Default_English.webp"
 
@@ -53,7 +53,7 @@ func _ready() -> void:
 	# The row spans the live screen, spread evenly (same gap between cards as to the
 	# edges), and stays centred on the band it was authored on.
 	var extra := UIKit.screen_extra()
-	var grow_h: float = CARD_SIZE.y - 364.0
+	var grow_h: float = CARD_SIZE.y - (card_hbox.offset_bottom - card_hbox.offset_top)
 	card_hbox.offset_right = UIKit.screen_w()
 	card_hbox.offset_top += extra.y * 0.5 - grow_h * 0.5
 	card_hbox.offset_bottom += extra.y * 0.5 + grow_h * 0.5
@@ -74,7 +74,7 @@ func _ready() -> void:
 ## Swaps the old bordered chrome for the Spectrum Night bars and moves this
 ## screen's controls into them.
 func _build_chrome() -> void:
-	var bars := UIKit.convert_legacy_screen(self, "Holo rare")
+	var bars := UIKit.convert_legacy_screen(self, "Holo Rares")
 	var old_title := get_node_or_null("large_header_text_label")
 	if old_title != null:
 		old_title.queue_free()
@@ -192,6 +192,7 @@ func _refresh_pills() -> void:
 	for rect in _card_rects:
 		if rect is TextureRect and is_instance_valid(rect):
 			ShopChrome.add_price_pill(pill_layer, rect.get_global_rect(), state, CARD_COST)
+			rect.set_meta(UIKit.RING_UNDER_META, pill_layer)
 
 
 # ─── Card interaction ────────────────────────────────────────────────────────

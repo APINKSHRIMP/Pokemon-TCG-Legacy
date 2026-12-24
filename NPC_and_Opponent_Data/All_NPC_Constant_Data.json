@@ -821,7 +821,7 @@
       "friendly_name": "Bug Catcher"
     },
     "Fisher": {
-      "sprite": "Fisher_F",
+      "sprite": "PokemonBreeder_F4",
       "message_colour": "yellow",
       "friendly_name": "Fisher"
     },
@@ -1144,7 +1144,7 @@
       "friendly_name": "Olly"
     },
     "Cafe Barista 2": {
-      "sprite": "Waiter",
+      "sprite": "Waiter4",
       "message_colour": "grey",
       "friendly_name": "Cafe Barista"
     },
@@ -3414,7 +3414,7 @@
       "message_colour": "light_pink",
       "stars": 1
     },
-    "Fisher Coral": {
+    "Fisher Pearl": {
       "prize_cards": 3,
       "coin_reward": "Horsea Blue",
       "sprite": "Fisher_F",

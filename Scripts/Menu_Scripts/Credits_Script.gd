@@ -27,7 +27,7 @@ func _ready() -> void:
 	SoundManagerScript.start_menu_bgm(self)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bars := UIKit.convert_legacy_screen(self, "Credits")
-	var cancel := UIKit.make_footer_button("Cancel", "negative")
+	var cancel := UIKit.make_footer_button("Back", "negative")
 	cancel.pressed.connect(_on_cancel_pressed)
 	bars["footer"].centre.add_child(cancel)
 	_build()

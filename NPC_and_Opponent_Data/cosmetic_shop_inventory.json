@@ -14,7 +14,7 @@
 				{"name": "Amazing_Rod",  "label": "Amazing Rod",  "rod": true, "cost": 1500, "fish_cost": 5000},
 				{"name": "Gold_Rod",     "label": "Gold Rod",     "rod": true, "cost": 3000, "fish_cost": 10000}
 			]},
-			{"title": "Bait", "kind": "food", "cart": true, "columns": 3, "items": [
+			{"title": "Bait", "kind": "food", "cart": true, "columns": 3, "show_names": true, "items": [
 				{"name": "Earthworm Bait", "cost": 50},
 				{"name": "Leech Bait",     "cost": 50},
 				{"name": "Bug Bait",       "cost": 50},
@@ -516,7 +516,7 @@
       {
         "title": "Pokémon Dolls",
         "kind": "doll",
-        "columns": 6,
+        "columns": 6, "show_names": true,
         "items": [
           { "name": "Caterpie", "cost": 60 },
           { "name": "Metapod", "cost": 60 },
@@ -535,7 +535,7 @@
       {
         "title": "Big Dolls",
         "kind": "doll",
-        "columns": 6,
+        "columns": 6, "show_names": true,
         "items": [
           { "name": "Beedrill", "cost": 100 },
           { "name": "Parasect", "cost": 100 },
@@ -772,7 +772,7 @@
         "title": "Bait",
         "kind": "food",
         "cart": true,
-        "columns": 3,
+        "columns": 3, "show_names": true,
         "items": [
           { "name": "Earthworm Bait", "cost": 50 },
           { "name": "Leech Bait", "cost": 50 },

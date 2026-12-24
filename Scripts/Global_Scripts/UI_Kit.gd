@@ -1275,6 +1275,8 @@ static func make_dropdown(min_w: float, text_role: String = "name") -> UIDropdow
 #     tile scrolled out of view brings it into view.
 # The hold-to-zoom previews find the tile through pointer_control() below.
 const NAV_TILE_META := "nav_tile"
+## A tile whose cursor ring is drawn beneath this Control (a shop's price pills), not over everything.
+const RING_UNDER_META := "ring_under"
 ## Everywhere else it is left alone, so the DEL debug menu / REPORT BUG still opens while
 ## a tile (a coin) holds focus.
 const NAV_DELETE_META := "nav_tile_delete"
