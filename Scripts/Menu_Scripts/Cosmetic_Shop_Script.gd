@@ -406,7 +406,7 @@ func _default_title(kind: String) -> String:
 		KIND_PACK:    return "Pack Shop"
 		KIND_EVO_ITEM: return "Evolution Items"
 		KIND_FOOD:    return "Food"
-		KIND_BED:     return "Pokemon Beds"
+		KIND_BED:     return "Pokémon Beds"
 		KIND_DOLL:    return "Pokémon Dolls"
 		KIND_THEME_DECK: return "Theme Decks"
 	return "Sleeve Shop"

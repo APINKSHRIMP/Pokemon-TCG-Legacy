@@ -17,7 +17,7 @@
   "npcs": {
     "Coin Flipper": {
       "says": {
-        "meet": "Fancy trying your luck? We're running a special game of chance in order to win a unique Golden Pokeball coin to commomerate the Gym Challenge. Flip a coin 5 times and if you can get 5 heads in a row without getting a tails, you'll win the prize. It's $50 per try if you want to give it a go",
+        "meet": "Fancy trying your luck? We're running a special game of chance in order to win a unique Golden Pokeball coin to commemorate the Gym Challenge. Flip a coin 5 times and if you can get 5 heads in a row without getting a tails, you'll win the prize. It's $50 per try if you want to give it a go!",
         "repeat": "Fancy trying your luck again? Remember it's $50 per entry and you just need to flip 5 heads in a row to win a Golden Pokeball coin."
       },
       "move": "idle_right",
@@ -27,7 +27,7 @@
     },
     "Card Buyer": {
       "says": {
-        "meet": "You look like you're sitting on a massive stash of cards there. I'll buy the spare cards in your collection as you won't need more than 4 of each. I'll buy all your spares or can sell just the spares of each rarity to me if you don't want them. I'll give you a good price!",
+        "meet": "You look like you're sitting on a massive stash of cards there. I'll buy the spare cards in your collection as you won't need more than 4 of each. I'll buy all your spares, or you can sell me just the spares of one rarity if you'd rather. I'll give you a good price!",
         "repeat": "You looking to sell off your old bulk that you don't need? I'll take it all off your hands for a good price. You can sell everything all at once or just sell certain rarities at a time if you want."
       },
       "move": "idle_left",

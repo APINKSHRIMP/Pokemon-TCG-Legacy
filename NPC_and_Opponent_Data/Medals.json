@@ -590,7 +590,7 @@
    250,
    500
   ],
-  "desc": "Score %d Multi Knockout points.\n• +1 for every extra Pokemon you Knock Out in a single turn (a Double Knockout is +1, a Triple Knockout +2)\n• Only counts in matches you win",
+  "desc": "Score %d Multi Knockout points.\n• +1 for every extra Pokémon you Knock Out in a single turn (a Double Knockout is +1, a Triple Knockout +2)\n• Only counts in matches you win",
   "emblem": "glyph:multi_ko"
  },
  {
@@ -606,7 +606,7 @@
    250,
    500
   ],
-  "desc": "Knock Out %d Benched Pokemon.\n• Only counts in matches you win",
+  "desc": "Knock Out %d Benched Pokémon.\n• Only counts in matches you win",
   "emblem": "glyph:crosshair"
  },
  {
@@ -638,7 +638,7 @@
    1000,
    2500
   ],
-  "desc": "Evolve your Pokemon %d times.\n• Only counts in matches you win",
+  "desc": "Evolve your Pokémon %d times.\n• Only counts in matches you win",
   "emblem": "glyph:evolution"
  },
  {
@@ -654,7 +654,7 @@
    100,
    250
   ],
-  "desc": "Knock Out %d Pokemon with Poison.\n• Only counts in matches you win",
+  "desc": "Knock Out %d Pokémon with Poison.\n• Only counts in matches you win",
   "emblem": "glyph:poison"
  },
  {
@@ -670,7 +670,7 @@
    100,
    250
   ],
-  "desc": "Knock Out %d Pokemon with a Burn.\n• Only counts in matches you win",
+  "desc": "Knock Out %d Pokémon with a Burn.\n• Only counts in matches you win",
   "emblem": "glyph:burn"
  },
  {
@@ -686,7 +686,7 @@
    600,
    1200
   ],
-  "desc": "Give your opponent's Pokemon %d Special Conditions.\n• Asleep, Confused, Paralyzed and Poisoned all count\n• Only counts in matches you win",
+  "desc": "Give your opponent's Pokémon %d Special Conditions.\n• Asleep, Confused, Paralyzed and Poisoned all count\n• Only counts in matches you win",
   "emblem": "glyph:inflictor"
  },
  {
@@ -702,7 +702,7 @@
    35,
    50
   ],
-  "desc": "Win %d matches in which you Knock Out 6 of your opponent's Pokemon in a single turn.",
+  "desc": "Win %d matches in which you Knock Out 6 of your opponent's Pokémon in a single turn.",
   "emblem": "glyph:board_wipe"
  },
  {
@@ -766,7 +766,7 @@
    35,
    50
   ],
-  "desc": "Win %d matches with only one Pokemon ever played.\n• Never put a Pokemon on your Bench (evolving it is fine)",
+  "desc": "Win %d matches with only one Pokémon ever played.\n• Never put a Pokémon on your Bench (evolving it is fine)",
   "emblem": "glyph:one"
  },
  {
@@ -782,7 +782,7 @@
    35,
    50
   ],
-  "desc": "Win %d matches with your Active Pokemon on 10 HP or less and nothing on your Bench.",
+  "desc": "Win %d matches with your Active Pokémon on 10 HP or less and nothing on your Bench.",
   "emblem": "glyph:last_resort"
  },
  {
@@ -846,7 +846,7 @@
    35,
    50
   ],
-  "desc": "Win %d matches in which one of your opponent's Pokemon Knocks itself Out with Confusion.",
+  "desc": "Win %d matches in which one of your opponent's Pokémon Knocks itself Out with Confusion.",
   "emblem": "glyph:dizzy"
  },
  {
@@ -893,7 +893,7 @@
    25,
    50
   ],
-  "desc": "Win %d matches with a deck of only Grass type Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any other Pokemon types (including Colorless Pokemon)\n• Deck CAN contain any Energy cards\n• Pokemon attack requirements do not matter",
+  "desc": "Win %d matches with a deck of only Grass type Pokémon\n• Deck MUST contain at least 6 different Pokémon (with different names)\n• Deck CANNOT contain any other Pokémon types (including Colorless Pokémon)\n• Deck CAN contain any Energy cards\n• Pokémon attack requirements do not matter",
   "emblem": "energy:grass"
  },
  {
@@ -908,7 +908,7 @@
    25,
    50
   ],
-  "desc": "Win %d matches with a deck of only Fire type Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any other Pokemon types (including Colorless Pokemon)\n• Deck CAN contain any Energy cards\n• Pokemon attack requirements do not matter",
+  "desc": "Win %d matches with a deck of only Fire type Pokémon\n• Deck MUST contain at least 6 different Pokémon (with different names)\n• Deck CANNOT contain any other Pokémon types (including Colorless Pokémon)\n• Deck CAN contain any Energy cards\n• Pokémon attack requirements do not matter",
   "emblem": "energy:fire"
  },
  {
@@ -923,7 +923,7 @@
    25,
    50
   ],
-  "desc": "Win %d matches with a deck of only Water type Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any other Pokemon types (including Colorless Pokemon)\n• Deck CAN contain any Energy cards\n• Pokemon attack requirements do not matter",
+  "desc": "Win %d matches with a deck of only Water type Pokémon\n• Deck MUST contain at least 6 different Pokémon (with different names)\n• Deck CANNOT contain any other Pokémon types (including Colorless Pokémon)\n• Deck CAN contain any Energy cards\n• Pokémon attack requirements do not matter",
   "emblem": "energy:water"
  },
  {
@@ -938,7 +938,7 @@
    25,
    50
   ],
-  "desc": "Win %d matches with a deck of only Lightning type Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any other Pokemon types (including Colorless Pokemon)\n• Deck CAN contain any Energy cards\n• Pokemon attack requirements do not matter",
+  "desc": "Win %d matches with a deck of only Lightning type Pokémon\n• Deck MUST contain at least 6 different Pokémon (with different names)\n• Deck CANNOT contain any other Pokémon types (including Colorless Pokémon)\n• Deck CAN contain any Energy cards\n• Pokémon attack requirements do not matter",
   "emblem": "energy:lightning"
  },
  {
@@ -953,7 +953,7 @@
    25,
    50
   ],
-  "desc": "Win %d matches with a deck of only Psychic type Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any other Pokemon types (including Colorless Pokemon)\n• Deck CAN contain any Energy cards\n• Pokemon attack requirements do not matter",
+  "desc": "Win %d matches with a deck of only Psychic type Pokémon\n• Deck MUST contain at least 6 different Pokémon (with different names)\n• Deck CANNOT contain any other Pokémon types (including Colorless Pokémon)\n• Deck CAN contain any Energy cards\n• Pokémon attack requirements do not matter",
   "emblem": "energy:psychic"
  },
  {
@@ -968,7 +968,7 @@
    25,
    50
   ],
-  "desc": "Win %d matches with a deck of only Fighting type Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any other Pokemon types (including Colorless Pokemon)\n• Deck CAN contain any Energy cards\n• Pokemon attack requirements do not matter",
+  "desc": "Win %d matches with a deck of only Fighting type Pokémon\n• Deck MUST contain at least 6 different Pokémon (with different names)\n• Deck CANNOT contain any other Pokémon types (including Colorless Pokémon)\n• Deck CAN contain any Energy cards\n• Pokémon attack requirements do not matter",
   "emblem": "glyph:fist"
  },
  {
@@ -983,7 +983,7 @@
    25,
    50
   ],
-  "desc": "Win %d matches with a deck of only Darkness type Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any other Pokemon types (including Colorless Pokemon)\n• Deck CAN contain any Energy cards\n• Pokemon attack requirements do not matter",
+  "desc": "Win %d matches with a deck of only Darkness type Pokémon\n• Deck MUST contain at least 6 different Pokémon (with different names)\n• Deck CANNOT contain any other Pokémon types (including Colorless Pokémon)\n• Deck CAN contain any Energy cards\n• Pokémon attack requirements do not matter",
   "emblem": "glyph:moon"
  },
  {
@@ -998,7 +998,7 @@
    25,
    50
   ],
-  "desc": "Win %d matches with a deck of only Metal type Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any other Pokemon types (including Colorless Pokemon)\n• Deck CAN contain any Energy cards\n• Pokemon attack requirements do not matter",
+  "desc": "Win %d matches with a deck of only Metal type Pokémon\n• Deck MUST contain at least 6 different Pokémon (with different names)\n• Deck CANNOT contain any other Pokémon types (including Colorless Pokémon)\n• Deck CAN contain any Energy cards\n• Pokémon attack requirements do not matter",
   "emblem": "energy:metal"
  },
  {
@@ -1013,7 +1013,7 @@
    25,
    50
   ],
-  "desc": "Win %d matches with a deck of only Colorless type Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any other Pokemon types\n• Deck CAN contain any Energy cards\n• Pokemon attack requirements do not matter",
+  "desc": "Win %d matches with a deck of only Colorless type Pokémon\n• Deck MUST contain at least 6 different Pokémon (with different names)\n• Deck CANNOT contain any other Pokémon types\n• Deck CAN contain any Energy cards\n• Pokémon attack requirements do not matter",
   "emblem": "energy:colorless"
  },
  {
@@ -1028,7 +1028,7 @@
    20,
    50
   ],
-  "desc": "Win %d matches with a deck of ONLY Brock's Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any Pokemon without Brock in its name\n• Pokemon and Energy types do not matter\n• Trainer card names do not matter",
+  "desc": "Win %d matches with a deck of ONLY Brock's Pokémon\n• Deck MUST contain at least 6 different Pokémon (with different names)\n• Deck CANNOT contain any Pokémon without Brock in its name\n• Pokémon and Energy types do not matter\n• Trainer card names do not matter",
   "emblem": "badge:boulder"
  },
  {
@@ -1043,7 +1043,7 @@
    20,
    50
   ],
-  "desc": "Win %d matches with a deck of ONLY Misty's Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any Pokemon without Misty in its name\n• Pokemon and Energy types do not matter\n• Trainer card names do not matter",
+  "desc": "Win %d matches with a deck of ONLY Misty's Pokémon\n• Deck MUST contain at least 6 different Pokémon (with different names)\n• Deck CANNOT contain any Pokémon without Misty in its name\n• Pokémon and Energy types do not matter\n• Trainer card names do not matter",
   "emblem": "badge:cascade"
  },
  {
@@ -1058,7 +1058,7 @@
    20,
    50
   ],
-  "desc": "Win %d matches with a deck of ONLY Lt. Surge's Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any Pokemon without Lt. Surge in its name\n• Pokemon and Energy types do not matter\n• Trainer card names do not matter",
+  "desc": "Win %d matches with a deck of ONLY Lt. Surge's Pokémon\n• Deck MUST contain at least 6 different Pokémon (with different names)\n• Deck CANNOT contain any Pokémon without Lt. Surge in its name\n• Pokémon and Energy types do not matter\n• Trainer card names do not matter",
   "emblem": "badge:thunder"
  },
  {
@@ -1073,7 +1073,7 @@
    20,
    50
   ],
-  "desc": "Win %d matches with a deck of ONLY Erika's Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any Pokemon without Erika in its name\n• Pokemon and Energy types do not matter\n• Trainer card names do not matter",
+  "desc": "Win %d matches with a deck of ONLY Erika's Pokémon\n• Deck MUST contain at least 6 different Pokémon (with different names)\n• Deck CANNOT contain any Pokémon without Erika in its name\n• Pokémon and Energy types do not matter\n• Trainer card names do not matter",
   "emblem": "badge:rainbow"
  },
  {
@@ -1088,7 +1088,7 @@
    20,
    50
   ],
-  "desc": "Win %d matches with a deck of ONLY Koga's Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any Pokemon without Koga in its name\n• Pokemon and Energy types do not matter\n• Trainer card names do not matter",
+  "desc": "Win %d matches with a deck of ONLY Koga's Pokémon\n• Deck MUST contain at least 6 different Pokémon (with different names)\n• Deck CANNOT contain any Pokémon without Koga in its name\n• Pokémon and Energy types do not matter\n• Trainer card names do not matter",
   "emblem": "badge:soul"
  },
  {
@@ -1103,7 +1103,7 @@
    20,
    50
   ],
-  "desc": "Win %d matches with a deck of ONLY Sabrina's Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any Pokemon without Sabrina in its name\n• Pokemon and Energy types do not matter\n• Trainer card names do not matter",
+  "desc": "Win %d matches with a deck of ONLY Sabrina's Pokémon\n• Deck MUST contain at least 6 different Pokémon (with different names)\n• Deck CANNOT contain any Pokémon without Sabrina in its name\n• Pokémon and Energy types do not matter\n• Trainer card names do not matter",
   "emblem": "badge:marsh"
  },
  {
@@ -1118,7 +1118,7 @@
    20,
    50
   ],
-  "desc": "Win %d matches with a deck of ONLY Blaine's Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any Pokemon without Blaine in its name\n• Pokemon and Energy types do not matter\n• Trainer card names do not matter",
+  "desc": "Win %d matches with a deck of ONLY Blaine's Pokémon\n• Deck MUST contain at least 6 different Pokémon (with different names)\n• Deck CANNOT contain any Pokémon without Blaine in its name\n• Pokémon and Energy types do not matter\n• Trainer card names do not matter",
   "emblem": "badge:volcano"
  },
  {
@@ -1133,7 +1133,7 @@
    20,
    50
   ],
-  "desc": "Win %d matches with a deck of ONLY Giovanni's Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any Pokemon without Giovanni in its name\n• Pokemon and Energy types do not matter\n• Trainer card names do not matter",
+  "desc": "Win %d matches with a deck of ONLY Giovanni's Pokémon\n• Deck MUST contain at least 6 different Pokémon (with different names)\n• Deck CANNOT contain any Pokémon without Giovanni in its name\n• Pokémon and Energy types do not matter\n• Trainer card names do not matter",
   "emblem": "badge:earth"
  },
  {
@@ -1148,7 +1148,7 @@
    20,
    50
   ],
-  "desc": "Win %d matches with a deck of ONLY Rocket's Pokemon\n• Deck MUST contain at least 6 different Pokemon (with different names)\n• Deck CANNOT contain any Pokemon without Rocket in its name\n• Pokemon and Energy types do not matter\n• Trainer card names do not matter",
+  "desc": "Win %d matches with a deck of ONLY Rocket's Pokémon\n• Deck MUST contain at least 6 different Pokémon (with different names)\n• Deck CANNOT contain any Pokémon without Rocket in its name\n• Pokémon and Energy types do not matter\n• Trainer card names do not matter",
   "emblem": "badge:letter_r"
  },
  {

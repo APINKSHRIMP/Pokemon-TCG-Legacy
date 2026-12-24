@@ -469,7 +469,8 @@
           "rematch_win": "How do you KEEP doing that?!",
           "loss": "Yes! I'm getting really good at this, you know!"
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Eevee_And_Eeveelutions"
       },
       "Gang Nigel": {
         "at": "Gang_2",
@@ -487,7 +488,8 @@
           "rematch_win": "That's me back on the pavement again.",
           "loss": "Look at me go! No engine, no petrol, no babies!"
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "PikaPikachu_BL"
       },
       "Gang Kelly": {
         "at": "Gang_3",
@@ -505,7 +507,8 @@
           "rematch_win": "I've run out of wheels to blame.",
           "loss": "Eight wheels, zero mercy!"
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Oricorio_Yellow"
       },
       "Gang Shaz": {
         "at": "Gang_4",
@@ -523,7 +526,8 @@
           "rematch_win": "My mum's going to laugh at me for this.",
           "loss": "Ha! Lights out, sunshine!"
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Espeon_Umbreon_Day_Night"
       },
       "Gang Dazza": {
         "at": "Gang_5",
@@ -541,7 +545,8 @@
           "rematch_win": "You did not have to do me like that. Again.",
           "loss": "That's how we do it on the council's turf!"
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Energy_Darkness"
       },
       "Gang Spike": {
         "at": "Gang_6",
@@ -559,7 +564,8 @@
           "rematch_win": "I'll need another tub after that.",
           "loss": "Pointy, isn't it?"
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Pikachu_Black"
       },
       "Gang Orson": {
         "at": "Gang_7",
@@ -577,7 +583,8 @@
           "rematch_win": "And back down to Earth I come.",
           "loss": "One small step for me!"
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Jirachi"
       },
       "Gang Bernadette": {
         "at": "Gang_Street_1",
@@ -595,7 +602,8 @@
           "rematch_win": "You can NOT be serious!",
           "loss": "GAME! SET! AND! MATCH!"
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Eeveelutions_5"
       },
       "Gang Lee": {
         "at": "Gang_Street_2",
@@ -613,7 +621,8 @@
           "rematch_win": "Sick as a Pidgeot, I am.",
           "loss": "Back of the net!"
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Type_Red"
       },
       "Gang Jinx": {
         "at": "Gang_Street_3",
@@ -631,7 +640,8 @@
           "rematch_win": "I bet you've got a face on you right now. I'm not checking.",
           "loss": "THAT'S worth looking at."
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Onions_Sir"
       },
       "Gang Stella": {
         "at": "Gang_Street_4",
@@ -649,7 +659,8 @@
           "rematch_win": "I'm switching to tea leaves.",
           "loss": "It was written! And the keys were in my pocket!"
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Celestial_Umbreon"
       },
       "Gang Paul": {
         "at": "Gang_8",
@@ -667,7 +678,8 @@
           "rematch_win": "I'm starting to think it isn't the deck.",
           "loss": "HA! That's for the car park!"
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Koffing"
       },
       "Gang Wayne": {
         "at": "Gang_9",
@@ -685,7 +697,8 @@
           "rematch_win": "I should have stayed next to the exhausts.",
           "loss": "Paul! PAUL! I won! Did you see? Paul?"
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Weezing"
       },
       "Gang Clint": {
         "at": "Gang_10",
@@ -703,7 +716,8 @@
           "rematch_win": "Toast. I'm toast.",
           "loss": "That's lunch!"
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Energy_Fighting"
       },
       "Gang Leroy": {
         "at": "Gang_Street_1",
@@ -721,7 +735,8 @@
           "rematch_win": "I'll put this down as \"work experience\".",
           "loss": "Eleven years of experience, that is!"
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Rocket"
       },
       "Gang Shane": {
         "at": "Gang_Street_2",
@@ -739,7 +754,8 @@
           "rematch_win": "I'll vanish properly next time.",
           "loss": "You never saw it coming! Because I'm a ninja!"
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Koffing"
       },
       "Gang Kev": {
         "at": "Gang_1",
@@ -757,7 +773,8 @@
           "rematch_win": "I started this gang and I can't even win in it.",
           "loss": "That's why the jacket says BOSS! It says it on the inside. My mum sewed it."
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Charizard_ETB"
       },
       "Silver": {
         "placeholder": true,
@@ -769,7 +786,8 @@
           "rematch_win": "",
           "loss": ""
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Totodile"
       }
     }
   },
@@ -826,7 +844,8 @@
           "rematch_win": "No way! You've had that deck for about four minutes!",
           "loss": "YES!!! I told you this deck was good!"
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Eevee_And_Eeveelutions"
       }
     }
   },
@@ -989,7 +1008,7 @@
         "restrictions": {
           "format": "neo+"
         },
-        "sleeve": "Sylveon_Chib",
+        "sleeve": "Miltank",
         "match_effects": [
           {
             "type": "heads_chance",
@@ -1014,7 +1033,7 @@
         "restrictions": {
           "format": "neo+"
         },
-        "sleeve": "Umbreon_Timeless",
+        "sleeve": "Gengar_Flowers",
         "match_effects": [
           {
             "type": "no_status_effects",
@@ -1063,7 +1082,7 @@
         "restrictions": {
           "format": "neo+"
         },
-        "sleeve": "Energies_2",
+        "sleeve": "Energy_Metal",
         "match_effects": [
           {
             "type": "damage_reduction",
@@ -1088,7 +1107,7 @@
         "restrictions": {
           "format": "neo+"
         },
-        "sleeve": "Lake_Guardians",
+        "sleeve": "Ninetales",
         "match_effects": [
           {
             "type": "no_weakness",
@@ -1112,7 +1131,7 @@
         "restrictions": {
           "format": "neo+"
         },
-        "sleeve": "Energies_3",
+        "sleeve": "Rayquaza",
         "match_effects": [
           {
             "type": "no_status_effects",
@@ -1437,7 +1456,8 @@
             }
           }
         ],
-        "loop": false
+        "loop": false,
+        "sleeve": "Wailord"
       },
       "Kahuna Hapu": {
         "at": "Kahuna_Hapu",
@@ -1462,7 +1482,8 @@
             }
           }
         ],
-        "loop": false
+        "loop": false,
+        "sleeve": "Leafeon"
       },
       "Kahuna Olivia": {
         "at": "Kahuna_Olivia",
@@ -1487,7 +1508,8 @@
             }
           }
         ],
-        "loop": false
+        "loop": false,
+        "sleeve": "Solrock_Lunatone"
       },
       "Olly 9": {
         "at": "Fishing_Olly",
@@ -1514,7 +1536,8 @@
           "rematch_win": "Sunk again!",
           "loss": "YES! The sea always wins! Come back whenever you like, I'm here all day."
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Magikarp"
       }
     }
   },
@@ -1599,7 +1622,8 @@
           "rematch_win": "A noble defeat. An itchy one too.",
           "loss": "Victory! Somebody hug me! Gently, I dent!"
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Lugia_Relic"
       },
       "Gang Maude": {
         "at": "Gang_2",
@@ -1617,7 +1641,8 @@
           "rematch_win": "Bang goes that one, then.",
           "loss": "BOOM! Sorry about your eyebrows."
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Electrode"
       },
       "Gang Trish": {
         "at": "Gang_3",
@@ -1635,7 +1660,8 @@
           "rematch_win": "Down with the pedalo I go.",
           "loss": "Off you go, over the side!"
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Gyarados"
       },
       "Gang Rodney": {
         "at": "Gang_4",
@@ -1653,7 +1679,8 @@
           "rematch_win": "That's another set of tyres gone.",
           "loss": "Eat my dust! Not really. Wear a mask."
         },
-        "loop": false
+        "loop": false,
+        "sleeve": "Charizard_Sugi"
       }
     }
   }

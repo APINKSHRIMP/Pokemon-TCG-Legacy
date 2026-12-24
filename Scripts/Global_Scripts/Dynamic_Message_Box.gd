@@ -1149,10 +1149,10 @@ const TOKEN_NAME       := "[NAME]"
 
 ## Replaces every known dialogue token in `text`.
 func _resolve_tokens(text: String) -> String:
-	if not text.contains("["):
-		return text
+	var out := UITheme.accents(text)
+	if not out.contains("["):
+		return out
 
-	var out := text
 	if out.contains(TOKEN_TIME_UPPER) or out.contains(TOKEN_TIME_LOWER):
 		# GameState.get_time() already returns "Morning"/"Afternoon"/"Evening"/"Night".
 		var tod := GameState.get_time()
@@ -1177,10 +1177,6 @@ func set_body_text(text: String, max_font_size: int = -1, retype: bool = true) -
 	# Dialogue tokens ([TIME], [NAME]) resolve here, before anything measures or
 	# parses the string - see _resolve_tokens() above.
 	text = _resolve_tokens(text)
-	# No card text uses a capital delta, so put the Delta Species δ back (the system font fallback
-	# draws it).
-	if text.contains("Δ"):
-		text = text.replace("Δ", "δ")
 	_body_text = text
 	_body_ceiling = max_font_size
 

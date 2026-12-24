@@ -68,7 +68,7 @@
         "repeat": "Hoh Hoh, welcome to the club! Fancy a friendly game? No best of three up here, just a good old battle.",
         "first_win": "Well done, that was quite the battle.",
         "rematch_win": "Battling like this makes me feel young again.",
-        "loss": "Don't be disheartened, the rain will always stop."
+        "loss": "Hoh Hoh! There's life in these old fists yet. Have a rest and try me again."
       },
       "sleeve": "Starter_Venusaur"
     },
@@ -819,7 +819,7 @@
       },
       "sleeve": "Meowth"
     },
-    "Postwoman Janice": {
+    "Postman Norris": {
       "at": [239, 149],
       "days": "9",
       "times": "A",
@@ -1367,7 +1367,7 @@
       },
       "sleeve": "Weezing"
     },
-    "Librarian Eunice": {
+    "Library Monitor Eunice": {
       "at": [207, 22],
       "days": "10",
       "times": "E",
@@ -1835,7 +1835,7 @@
       },
       "sleeve": "Caterpie"
     },
-    "Anger Coach Serena": {
+    "Anger Coach Hector": {
       "at": [96, 22],
       "days": "11",
       "times": "E",
@@ -1959,7 +1959,7 @@
       },
       "sleeve": "Weezing"
     },
-    "Dietician Prudence": {
+    "Dietician Crispin": {
       "at": [96, 22],
       "days": "11",
       "times": "N",
@@ -2062,7 +2062,7 @@
       },
       "sleeve": "Karp"
     },
-    "Footballer Mina": {
+    "Pitcher Nolan": {
       "at": [239, 149],
       "days": "11",
       "times": "N",
@@ -2078,11 +2078,11 @@
         }
       ],
       "says": {
-        "meet": "I play up front so I don't really do defending. Ready for kick off?",
-        "repeat": "Second half! Change ends!",
-        "first_win": "Full time. Fair result, that.",
+        "meet": "Everybody says I throw like I'm kicking it, so I built a deck with a lot of kicking in it.",
+        "repeat": "Second innings! Swap sides!",
+        "first_win": "Three strikes. That's me out.",
         "rematch_win": "I'm asking for a video review.",
-        "loss": "GOOOOAAAAL!"
+        "loss": "OUT OF THE PARK!"
       },
       "sleeve": "Jellicent"
     },

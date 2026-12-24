@@ -318,12 +318,12 @@
     },
     "Juicebar Woman": {
       "npc_type": "juice_vendor",
-      "sprite": "YoungCouple_2",
+      "sprite": "NPC217",
       "friendly_name": "Juice Bar Vendor",
       "message_colour": "orange"
     },
     "Kid Opening Packs": {
-      "sprite": "NPC02",
+      "sprite": "NPC34",
       "friendly_name": "Young Collector",
       "message_colour": "light_blue"
     },
@@ -479,7 +479,7 @@
       "message_colour": "grey"
     },
     "Plaza Challenger 7b": {
-      "sprite": "NPC12",
+      "sprite": "NPC207",
       "friendly_name": "Spectator",
       "message_colour": "light_pink"
     },
@@ -566,7 +566,7 @@
     "Sunbathing Coin Giver": {
       "gift_type": "coin",
       "gift_value": "Krabby Blue",
-      "sprite": "NPC03",
+      "sprite": "NPC282",
       "friendly_name": "Sunbather",
       "message_colour": "green"
     },
@@ -647,7 +647,7 @@
       "message_colour": "light_blue"
     },
     "Woman Trying To Shop": {
-      "sprite": "NPC27",
+      "sprite": "NPC195",
       "friendly_name": "Shopper",
       "message_colour": "yellow"
     },
@@ -805,10 +805,10 @@
       "message_colour": "dark_blue",
       "friendly_name": "Windmill Technician"
     },
-    "Old guy": {
+    "Old Guy": {
       "sprite": "NPC16",
       "message_colour": "grey",
-      "friendly_name": "Old guy"
+      "friendly_name": "Old Guy"
     },
     "Hiker": {
       "sprite": "Backpacker_F",
@@ -976,7 +976,7 @@
       "message_colour": "purple"
     },
     "Town Hall Spectator 22": {
-      "sprite": "Hiker3",
+      "sprite": "NPC141",
       "friendly_name": "Hiker",
       "message_colour": "dark_green"
     },
@@ -1149,7 +1149,7 @@
       "friendly_name": "Cafe Barista"
     },
     "Harbour Florist": {
-      "sprite": "Gardener2",
+      "sprite": "NPC253",
       "message_colour": "green",
       "friendly_name": "Harbour Florist"
     },
@@ -1228,10 +1228,10 @@
       "message_colour": "grey",
       "friendly_name": "Elder Elder"
     },
-    "Poke Archeologist": {
+    "Poke Archaeologist": {
       "sprite": "NPC267",
       "message_colour": "yellow",
-      "friendly_name": "Poke Archeologist"
+      "friendly_name": "Poke Archaeologist"
     },
     "Town Hall Maintenance": {
       "sprite": "OfficeWorker_M4",
@@ -1832,7 +1832,7 @@
       "message_colour": "light_pink"
     },
     "Challenge Guide Keoni": {
-      "sprite": "TrialGuide_M",
+      "sprite": "NPC179",
       "message_colour": "aqua",
       "friendly_name": "Keoni",
       "npc_type": "kahuna_kiosk"
@@ -2467,7 +2467,7 @@
       "sprite": "FireBreather",
       "music": "Medium Battle (PMDTD Mt Bristle)",
       "cash_reward": "85",
-      "deck": "Quadrapedal Firestarters",
+      "deck": "Quadrupedal Firestarters",
       "message_colour": "dark_red",
       "stars": 2
     },
@@ -3379,7 +3379,7 @@
       "pack_reward": "base2_c",
       "stars": 1
     },
-    "Team Magma Archie": {
+    "Team Magma Maxie": {
       "sprite": "TeamMagmaMaxie",
       "message_colour": "dark_red",
       "deck": "Magma Groudon",
@@ -4019,7 +4019,7 @@
       "cash_reward": "190",
       "coin_reward": "Kabuto Gold"
     },
-    "Postwoman Janice": {
+    "Postman Norris": {
       "stars": 5,
       "deck": "Return to Sender",
       "prize_cards": 6,
@@ -4239,7 +4239,7 @@
       "cash_reward": "150",
       "coin_reward": "Zz Psyduck Gold"
     },
-    "Librarian Eunice": {
+    "Library Monitor Eunice": {
       "stars": 3,
       "deck": "Silent Partner",
       "prize_cards": 6,
@@ -4429,7 +4429,7 @@
       "cash_reward": "160",
       "coin_reward": "Zubat Blue"
     },
-    "Anger Coach Serena": {
+    "Anger Coach Hector": {
       "stars": 5,
       "deck": "No Hard Feelings",
       "prize_cards": 6,
@@ -4479,7 +4479,7 @@
       "cash_reward": "190",
       "coin_reward": "Weedle Green"
     },
-    "Dietician Prudence": {
+    "Dietician Crispin": {
       "stars": 3,
       "deck": "Half Measures",
       "prize_cards": 6,
@@ -4519,7 +4519,7 @@
       "cash_reward": "190",
       "coin_reward": "Charmander Squirtle Blue"
     },
-    "Footballer Mina": {
+    "Pitcher Nolan": {
       "stars": 5,
       "deck": "Sealed With a Kick",
       "prize_cards": 6,
@@ -4965,7 +4965,7 @@
       "pack_reward": "neo4_a, neo4_b",
       "stars": 5
     },
-    "Islander Carys": {
+    "Islander Emlyn": {
       "sprite": "Artist_M2",
       "deck": "All the Colours",
       "prize_cards": 4,
@@ -4975,7 +4975,7 @@
       "cash_reward": "80",
       "message_colour": "dark_blue",
       "music": "Calm Battle 2 (PMDTD Crystal Cave)",
-      "friendly_name": "Carys"
+      "friendly_name": "Emlyn"
     },
     "Islander Gethin": {
       "sprite": "PokemonRanger_M2",
@@ -4989,8 +4989,8 @@
       "music": "Calm Battle 2 (PMDTD Crystal Cave)",
       "friendly_name": "Gethin"
     },
-    "Islander Ianto": {
-      "sprite": "Camper_F",
+    "Islander Seren": {
+      "sprite": "Preschooler_F",
       "deck": "Rock the Boat",
       "prize_cards": 4,
       "coin_reward": "Dragonite Silver",
@@ -4999,7 +4999,7 @@
       "cash_reward": "100",
       "message_colour": "light_red",
       "music": "Calm Battle 2 (PMDTD Crystal Cave)",
-      "friendly_name": "Ianto"
+      "friendly_name": "Seren"
     },
     "Islander Eira": {
       "sprite": "Lass5",
@@ -5244,8 +5244,8 @@
       "deck": "Finders Keepers",
       "prize_cards": 2,
       "coin_reward": "Grookey Green",
-      "stars": 1,
-      "cash_reward": "50",
+      "stars": 2,
+      "cash_reward": "60",
       "message_colour": "dark_blue",
       "music": "Easy_battle (PMDTD Beach Cave)"
     },
@@ -5344,8 +5344,8 @@
       "deck": "Early Warning",
       "prize_cards": 2,
       "coin_reward": "Chespin Silver",
-      "stars": 1,
-      "cash_reward": "50",
+      "stars": 2,
+      "cash_reward": "60",
       "message_colour": "light_red",
       "music": "Medium Battle (PMDRT Mt Freeze)"
     },
@@ -5354,8 +5354,8 @@
       "deck": "Soft Landing",
       "prize_cards": 2,
       "coin_reward": "Zz Sprigatito Green",
-      "stars": 1,
-      "cash_reward": "50",
+      "stars": 2,
+      "cash_reward": "60",
       "message_colour": "light_blue",
       "music": "Nice_battle (PTCG2 GRs Grass Water Forts)"
     },
@@ -5464,8 +5464,8 @@
       "deck": "Leap of Faith",
       "prize_cards": 2,
       "coin_reward": "Energy Fairy Pink",
-      "stars": 2,
-      "cash_reward": "65",
+      "stars": 3,
+      "cash_reward": "75",
       "message_colour": "dark_pink",
       "music": "weird_battle (PTCG Imakuni)"
     },
@@ -5514,8 +5514,8 @@
       "deck": "Tide Timetable",
       "prize_cards": 2,
       "coin_reward": "Glaceon Blue",
-      "stars": 2,
-      "cash_reward": "65",
+      "stars": 3,
+      "cash_reward": "75",
       "message_colour": "light_red",
       "music": "Calm Battle 2 (PMDTD Crystal Cave)"
     },
@@ -5524,8 +5524,8 @@
       "deck": "Tug of War",
       "prize_cards": 2,
       "coin_reward": "Melmetal Silver",
-      "stars": 2,
-      "cash_reward": "65",
+      "stars": 1,
+      "cash_reward": "55",
       "message_colour": "dark_red",
       "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
     },
@@ -5564,8 +5564,8 @@
       "deck": "Night Bus",
       "prize_cards": 2,
       "coin_reward": "Zz Sylveon Pink",
-      "stars": 2,
-      "cash_reward": "65",
+      "stars": 3,
+      "cash_reward": "75",
       "message_colour": "lime",
       "music": "jazzy_battle (PTCG Grass Lightning Club)"
     },

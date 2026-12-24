@@ -73,7 +73,7 @@
         1985,
         560
       ],
-      "days": "1-4",
+      "days": "1-3",
       "times": "M,A",
       "move": "idle_up",
       "says": {
@@ -344,7 +344,8 @@
           ],
           "move": "idle_down"
         }
-      ]
+      ],
+      "sleeve": "1_Default_Japanese_Old"
     },
     "Rounders Captain Barney": {
       "at": [
@@ -384,7 +385,8 @@
             1445
           ]
         }
-      ]
+      ],
+      "sleeve": "Pokeball_3"
     },
     "Karate Student Hiroshi": {
       "at": [
@@ -426,7 +428,8 @@
           ],
           "move": "idle_random"
         }
-      ]
+      ],
+      "sleeve": "Katakana"
     },
     "Little Lottie": {
       "at": [
@@ -466,7 +469,8 @@
             1445
           ]
         }
-      ]
+      ],
+      "sleeve": "Chibis"
     },
     "Shop Assistant Priya": {
       "at": [
@@ -508,7 +512,8 @@
           "days": "7",
           "times": "M"
         }
-      ]
+      ],
+      "sleeve": "24_Pikachu"
     },
     "School Kid Martha": {
       "at": [
@@ -540,7 +545,8 @@
           "days": "6",
           "times": "M"
         }
-      ]
+      ],
+      "sleeve": "Van_Gogh_Smeargle"
     },
     "Grower Bramley": {
       "at": [
@@ -580,7 +586,8 @@
             690
           ]
         }
-      ]
+      ],
+      "sleeve": "Van_Gogh_Sunflora"
     },
     "Twins Bea and Dee": {
       "at": [
@@ -616,7 +623,8 @@
             1195
           ]
         }
-      ]
+      ],
+      "sleeve": "PikachuPikachu"
     },
     "Bird Lady Mavis": {
       "at": [
@@ -656,7 +664,8 @@
             472
           ]
         }
-      ]
+      ],
+      "sleeve": "Onions_Far"
     },
     "Swimmer Dominic": {
       "at": [
@@ -696,7 +705,8 @@
             1872
           ]
         }
-      ]
+      ],
+      "sleeve": "Ludicolo"
     },
     "Ranger Heather": {
       "at": [
@@ -736,7 +746,8 @@
             955
           ]
         }
-      ]
+      ],
+      "sleeve": "Mew_4"
     },
     "Glider Felix": {
       "at": [
@@ -772,7 +783,8 @@
             1850
           ]
         }
-      ]
+      ],
+      "sleeve": "Pikachu_Sky"
     },
     "Nursery Worker Bryony": {
       "at": [
@@ -808,7 +820,8 @@
             472
           ]
         }
-      ]
+      ],
+      "sleeve": "Blissey"
     },
     "Actress Genevieve": {
       "at": [
@@ -848,7 +861,8 @@
             925
           ]
         }
-      ]
+      ],
+      "sleeve": "Opening_Scene"
     },
     "Rich Boy Rafferty": {
       "at": [
@@ -876,7 +890,8 @@
             1862
           ]
         }
-      ]
+      ],
+      "sleeve": "Gholdengo_3"
     },
     "Runner Keiko": {
       "at": [
@@ -924,7 +939,8 @@
           "days": "5,6,7",
           "times": "E"
         }
-      ]
+      ],
+      "sleeve": "Pikachu_Drawing"
     },
     "Street Cleaner Gordon": {
       "at": [
@@ -971,7 +987,8 @@
             1447
           ]
         }
-      ]
+      ],
+      "sleeve": "Onions_Far_G"
     },
     "Proud Dad Geoff": {
       "at": [
@@ -1011,7 +1028,8 @@
             1655
           ]
         }
-      ]
+      ],
+      "sleeve": "Charizard_Comic"
     },
     "Cheeky Kid Ralph": {
       "at": [
@@ -1051,7 +1069,8 @@
           "days": "6",
           "times": "M"
         }
-      ]
+      ],
+      "sleeve": "Pikachu_Yurutoo"
     },
     "Fairy Tilly": {
       "at": [
@@ -1091,7 +1110,8 @@
             925
           ]
         }
-      ]
+      ],
+      "sleeve": "Cleffa"
     },
     "Maths Teacher Mr Pemberton": {
       "at": [
@@ -1131,7 +1151,8 @@
             472
           ]
         }
-      ]
+      ],
+      "sleeve": "Unown"
     },
     "Hedge Trimmer Linden": {
       "at": [
@@ -1163,7 +1184,8 @@
           "days": "6",
           "times": "A"
         }
-      ]
+      ],
+      "sleeve": "Type_Green"
     },
     "Estate Agent Portia": {
       "at": [
@@ -1195,7 +1217,8 @@
             472
           ]
         }
-      ]
+      ],
+      "sleeve": "Pokemon_Blocks"
     },
     "School Kid Harvey": {
       "at": [
@@ -1227,7 +1250,8 @@
           "days": "7",
           "times": "A"
         }
-      ]
+      ],
+      "sleeve": "Eeveelutions_Sprite"
     },
     "Swimmer Jodie": {
       "at": [
@@ -1263,7 +1287,8 @@
             1905
           ]
         }
-      ]
+      ],
+      "sleeve": "Latias_Latios_3"
     },
     "Strongman Gunther": {
       "at": [
@@ -1295,7 +1320,8 @@
           "days": "6",
           "times": "E"
         }
-      ]
+      ],
+      "sleeve": "Machamp"
     },
     "Electrician Dean": {
       "at": [
@@ -1327,7 +1353,8 @@
           "days": "4",
           "times": "N"
         }
-      ]
+      ],
+      "sleeve": "Pikachu_Kzzzap_Black"
     },
     "Cabbie Vernon": {
       "at": [
@@ -1355,7 +1382,8 @@
             965
           ]
         }
-      ]
+      ],
+      "sleeve": "24_Larvitar"
     },
     "Clubber Saskia": {
       "at": [
@@ -1395,7 +1423,8 @@
             957
           ]
         }
-      ]
+      ],
+      "sleeve": "Umbreon_Chib"
     }
   }
 }

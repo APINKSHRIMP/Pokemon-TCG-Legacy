@@ -55,8 +55,8 @@
       "times": "M",
       "move": "idle_up",
       "says": {
-        "meet": "I'm in the middle of an impornt match here don't disturb me!",
-        "repeat": "Hey can you let me concentrate I'm losing here!"
+        "meet": "I'm in the middle of an important match here, don't disturb me!",
+        "repeat": "Hey, can you let me concentrate? I'm losing here!"
       }
     },
     "Plaza Challenger 2": {
@@ -65,7 +65,7 @@
       "times": "M",
       "move": "idle_up",
       "says": {
-        "meet": "I'm definitely going to lose here this is so tough.",
+        "meet": "I'm definitely going to lose here, this is so tough.",
         "repeat": "I've never battled a deck as hard as this before."
       }
     },
@@ -102,7 +102,7 @@
       "at": [231, 95.5],
       "move": "idle_up",
       "says": {
-        "meet": "I enjoy watching the elders play, they're so highly skilled",
+        "meet": "I enjoy watching the Elders play, they're so highly skilled.",
         "repeat": "Have you beaten them yourself yet?"
       },
       "when": [
@@ -134,7 +134,7 @@
           "times": "N",
           "says": {
             "meet": "I've been watching everyone play all day.",
-            "repeat": "if you're going to try it then good luck!!!"
+            "repeat": "If you're going to try it then good luck!!!"
           }
         }
       ]
@@ -143,7 +143,7 @@
       "at": [425, 78.5],
       "move": "idle_left",
       "says": {
-        "meet": "I thought I was too old to be good at this, but the elders are amazing.",
+        "meet": "I thought I was too old to be good at this, but the Elders are amazing.",
         "repeat": "Maybe you CAN teach an old dog new tricks ho ho."
       },
       "when": [
@@ -162,7 +162,7 @@
           "times": "N",
           "move": "idle_up",
           "says": {
-            "meet": "I thought I was too old to be good at this, but the elders are amazing and have been playing all day long.",
+            "meet": "I thought I was too old to be good at this, but the Elders are amazing and have been playing all day long.",
             "repeat": "If you win then maybe you can teach me how to play."
           }
         }
@@ -172,7 +172,7 @@
       "at": [424.5, 103.5],
       "move": "idle_up",
       "says": {
-        "meet": "Hey get in line!! There's a queue of us here.",
+        "meet": "Hey, get in line!! There's a queue of us here.",
         "repeat": "Ya gotta wait ya turn."
       },
       "when": [
@@ -191,7 +191,7 @@
       "at": [384.5, 108.5],
       "move": "idle_up",
       "says": {
-        "meet": "Wow! I wish I could play as good as these.",
+        "meet": "Wow! I wish I could play as well as this lot.",
         "repeat": "I'm pretty new to this whole card thing."
       },
       "when": [
@@ -1234,7 +1234,7 @@
     },
     "Town Hall Receptionist": {
       "says": {
-        "meet": "Good [TIME]! I think I know what you're here for, I've been so busy running non stop registrations and you look like you know how to play! That is what you're here for right, are you looking to officially register with the Pokemon TCG Championships? it's only a one off registration fee of $50 and all proceeds go right back into making the town better!",
+        "meet": "Good [TIME]! I think I know what you're here for, I've been so busy running non stop registrations and you look like you know how to play! That is what you're here for, right? Are you looking to officially register with the Pokemon TCG Championships? It's only a one off registration fee of $50 and all proceeds go right back into making the town better!",
         "repeat": "Are you here to register with the Pokemon TCG Championships? Registration is a one off payment of $50."
       },
       "move": "idle_down",
@@ -1267,7 +1267,7 @@
     "Challenger": {
       "says": {
         "meet": "I am SO ready to take part in this challenge.",
-        "repeat": "I've been practicing all day every day for weeks now."
+        "repeat": "I've been practising all day every day for weeks now."
       },
       "move": "idle_up",
       "days": "3",
@@ -1298,7 +1298,7 @@
     "Challenger 2": {
       "says": {
         "meet": "I'm going to be the first to beat the Elder Challenge, then first to beat the Gym Hero Challenge.",
-        "repeat": "This league will be a piece of cake"
+        "repeat": "This league will be a piece of cake."
       },
       "move": "idle_up",
       "days": "3",
@@ -1327,7 +1327,7 @@
     },
     "Spectator": {
       "says": {
-        "meet": "I have absolutely no idea how to play this game but I'm trying to figure out if it's worthwhile",
+        "meet": "I have absolutely no idea how to play this game but I'm trying to figure out if it's worthwhile.",
         "repeat": "What even is a damage counter??"
       },
       "move": "idle_random",
@@ -1337,7 +1337,7 @@
     "Tourist": {
       "says": {
         "meet": "I actually came by the town hall to check out all of these old fossils.",
-        "repeat": "Root Fossil, Helix Fossil, Dome fossil, Old Amber... There's so much from the past we haven't even begun to uncover"
+        "repeat": "Root Fossil, Helix Fossil, Dome Fossil, Old Amber... There's so much from the past we haven't even begun to uncover."
       },
       "move": {
         "pattern": "random_wander",
@@ -1350,7 +1350,7 @@
     },
     "Challenger 5": {
       "says": {
-        "meet": "I signed up first thing this morning",
+        "meet": "I signed up first thing this morning.",
         "repeat": "I'm not missing out on this challenge."
       },
       "move": "idle_left",
@@ -1378,10 +1378,10 @@
       "times": "M,A",
       "at": [244, 155]
     },
-    "Poke Archeologist": {
+    "Poke Archaeologist": {
       "says": {
         "meet": "You might not believe me, but I've dug up more than my fair share of fossils in my time.",
-        "repeat": "I'm actually responsible for finding one of the oldest helix fossils on earth!"
+        "repeat": "I'm actually responsible for finding one of the oldest Helix Fossils on Earth!"
       },
       "move": "idle_up",
       "when": [
@@ -1474,7 +1474,7 @@
         "repeat": "Very well, I always enjoy a good challenge!",
         "first_win": "Well done, that was quite the battle. Take my medal and continue forth.",
         "rematch_win": "Battling like this makes me feel young again.",
-        "loss": "Don't be disheartened, the rain will always stop."
+        "loss": "Hoh Hoh! There's life in these old fists yet. Have a rest and try me again."
       },
       "when": [
         {

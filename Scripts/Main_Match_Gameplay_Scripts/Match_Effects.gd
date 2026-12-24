@@ -386,11 +386,11 @@ static func describe_entries(raw: Array) -> Array:
 	return lines
 
 # Who a rule covers: "ALL POKEMON", "BROCK'S POKEMON" or "PIKACHU".
-static func _subject(e: Dictionary, everyone: String = "ALL POKEMON") -> String:
+static func _subject(e: Dictionary, everyone: String = "ALL POKÉMON") -> String:
 	var wanted := str(e.get("pokemon_name", "")).to_upper()
 	if wanted == "":
 		return everyone
-	return wanted + " POKEMON" if wanted.ends_with("'S") else wanted
+	return wanted + " POKÉMON" if wanted.ends_with("'S") else wanted
 
 static func _describe_effect(e: Dictionary) -> String:
 	match e["type"]:
@@ -407,7 +407,7 @@ static func _describe_effect(e: Dictionary) -> String:
 		"attack_energy_to_hand":
 			return "ENERGY DISCARDED BY %s RETURNS TO THE HAND" % _subject(e)
 		"type_damage_bonus":
-			return "%s POKEMON DEAL +%d ATTACK DAMAGE" % [str(e.get("pokemon_type", "?")).to_upper(), int(e.get("amount", 0))]
+			return "%s POKÉMON DEAL +%d ATTACK DAMAGE" % [str(e.get("pokemon_type", "?")).to_upper(), int(e.get("amount", 0))]
 		"ignore_weakness":
 			return "ATTACKS IGNORE WEAKNESS"
 		"ignore_resistance":
@@ -415,7 +415,7 @@ static func _describe_effect(e: Dictionary) -> String:
 		"ignore_weakness_and_resistance":
 			return "ATTACKS IGNORE WEAKNESS AND RESISTANCE"
 		"no_retreat":
-			return "POKEMON CANNOT RETREAT"
+			return "POKÉMON CANNOT RETREAT"
 		"free_retreat":
 			return "ALL RETREATS ARE FREE" if not e.has("pokemon_name") else "%s RETREAT FOR FREE" % _subject(e)
 		"retreat_cost_modifier":
@@ -424,7 +424,7 @@ static func _describe_effect(e: Dictionary) -> String:
 				return "RETREATING COSTS %d MORE ENERGY" % amt
 			return "RETREATING COSTS %d LESS ENERGY" % -amt
 		"evolved_damage_bonus":
-			return "EVOLVED POKEMON DEAL +%d DAMAGE" % int(e.get("amount", 0))
+			return "EVOLVED POKÉMON DEAL +%d DAMAGE" % int(e.get("amount", 0))
 		"stage_damage_bonus":
 			var parts := []
 			if int(e.get("basic", 0)) != 0:
@@ -433,7 +433,7 @@ static func _describe_effect(e: Dictionary) -> String:
 				parts.append("STAGE 1 +%d" % int(e.get("stage1", 0)))
 			if int(e.get("stage2", 0)) != 0:
 				parts.append("STAGE 2 +%d" % int(e.get("stage2", 0)))
-			return "POKEMON DEAL BONUS DAMAGE: " + ", ".join(parts)
+			return "POKÉMON DEAL BONUS DAMAGE: " + ", ".join(parts)
 		"draw_count":
 			return "DRAW %d CARDS AT THE START OF EACH TURN" % int(e.get("count", 1))
 		"zero_attack_damage":
@@ -445,11 +445,11 @@ static func _describe_effect(e: Dictionary) -> String:
 				return "ALL HEALING IS DOUBLED"
 			return "ALL HEALING IS x%s" % str(e.get("multiplier", 1))
 		"type_damage_reduction":
-			return "%s POKEMON TAKE %d LESS DAMAGE" % [str(e.get("pokemon_type", "?")).to_upper(), int(e.get("amount", 0))]
+			return "%s POKÉMON TAKE %d LESS DAMAGE" % [str(e.get("pokemon_type", "?")).to_upper(), int(e.get("amount", 0))]
 		"double_prizes":
 			return "EVERY KNOCKOUT AWARDS 2 PRIZE CARDS"
 		"powers_blocked":
-			return "ALL POKEMON POWERS ARE BLOCKED"
+			return "ALL POKÉMON POWERS ARE BLOCKED"
 		"raw_damage_only":
 			return "ATTACKS HAVE NO EFFECTS - ONLY PRINTED DAMAGE"
 		"rainbow_energy":
@@ -462,7 +462,7 @@ static func _describe_effect(e: Dictionary) -> String:
 		"end_of_turn_heal":
 			var healed := _subject(e)
 			if bool(e.get("active_only", false)):
-				healed = "ACTIVE " + ("POKEMON" if not e.has("pokemon_name") else healed)
+				healed = "ACTIVE " + ("POKÉMON" if not e.has("pokemon_name") else healed)
 			return "%s HEAL %d HP AT THE END OF %s TURN" % [healed, int(e.get("amount", 0)),
 					"THEIR" if bool(e.get("own_turn_only", false)) else "EACH"]
 		"no_status_effects":
@@ -472,24 +472,24 @@ static func _describe_effect(e: Dictionary) -> String:
 		"coin_flip_override":
 			return "EVERY COIN FLIP LANDS ON %s" % str(e.get("result", "heads")).to_upper()
 		"energy_attach_full_heal":
-			return "ATTACHING ENERGY FULLY HEALS THAT POKEMON"
+			return "ATTACHING ENERGY FULLY HEALS THAT POKÉMON"
 		"energy_attach_halve_hp":
-			return "ATTACHING ENERGY HALVES THAT POKEMON'S HP"
+			return "ATTACHING ENERGY HALVES THAT POKÉMON'S HP"
 		"evolve_full_heal":
-			return "EVOLVING FULLY HEALS THE POKEMON"
+			return "EVOLVING FULLY HEALS THE POKÉMON"
 		"extra_energy_per_turn":
 			return "YOU MAY ATTACH %d ENERGY PER TURN" % int(e.get("count", 2))
 		"max_hp_modifier":
 			var amt := int(e.get("amount", 0))
 			if amt >= 0:
-				return "ALL POKEMON HAVE +%d MAX HP" % amt
-			return "ALL POKEMON HAVE %d MAX HP" % amt
+				return "ALL POKÉMON HAVE +%d MAX HP" % amt
+			return "ALL POKÉMON HAVE %d MAX HP" % amt
 		"poison_damage_multiplier":
 			if float(e.get("multiplier", 1)) == 2.0:
 				return "POISON DAMAGE IS DOUBLED"
 			return "POISON DAMAGE IS x%s" % str(e.get("multiplier", 1))
 		"bench_size_limit":
-			return "BENCH IS LIMITED TO %d POKEMON" % int(e.get("size", 5))
+			return "BENCH IS LIMITED TO %d POKÉMON" % int(e.get("size", 5))
 		"opening_hand_size":
 			return "OPENING HANDS ARE %d CARDS" % int(e.get("count", 7))
 	return ""

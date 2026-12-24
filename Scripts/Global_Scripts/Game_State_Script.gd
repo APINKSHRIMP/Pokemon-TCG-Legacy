@@ -23,7 +23,7 @@ static func battle_display_name(opponent_name: String) -> String:
 		cut -= 1
 	if cut < shown.length() and cut > 0 and shown[cut - 1] == " ":
 		shown = shown.substr(0, cut).strip_edges()
-	return shown
+	return UITheme.accents(shown)
 
 # Names are bare basenames, matching everything else in progress["sleeves"].
 const STARTER_SLEEVES: Array = [

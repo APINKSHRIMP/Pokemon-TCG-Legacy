@@ -122,7 +122,7 @@
       "sitting": true,
       "says": {
         "meet": "I just saw the girl over there get a bonus coin in her cup.",
-        "repeat": "I also got a munchlax coin once just like that but mine was a different colour!"
+        "repeat": "I also got a Munchlax coin once just like that but mine was a different colour!"
       },
       "when": [
         {
@@ -259,7 +259,7 @@
       "at": [240, 1070],
       "move": "idle_up",
       "says": {
-        "meet": "Does this make it more exciting if I add an agg.",
+        "meet": "Does this make it more exciting if I add an egg.",
         "repeat": "🥚"
       },
       "when": [
@@ -323,7 +323,7 @@
       "sitting": true,
       "requires": "not met: Blaine",
       "says": {
-        "meet": "The name's Blaine. I was the gym leader on Cinnabar years ago before the volcano erupted. We moved to the Seafoam islands for a while but it was just never the same. I was the strongest Gym leader back then so take my strongest card.",
+        "meet": "The name's Blaine. I was the Gym Leader on Cinnabar years ago before the volcano erupted. We moved to the Seafoam islands for a while but it was just never the same. I was the strongest Gym Leader back then so take my strongest card.",
         "repeat": "The Cinnabar eruption wasn't the largest shock, we knew we were on a volcano but it was still devastating. Thankfully nobody was hurt but the island was lost almost entirely."
       },
       "when": [
@@ -352,7 +352,7 @@
       "move": "idle_random",
       "says": {
         "meet": "I'm Callum's boss. My boss told me to come here to check everything was being done correctly but of course it's all fine.",
-        "repeat": "I trust my employees fully, but I don't think my boss trusts me!! "
+        "repeat": "I trust my employees fully, but I don't think my boss trusts me!!"
       }
     },
     "Brock": {
@@ -396,8 +396,8 @@
       "at": [628, 1190],
       "move": "idle_down",
       "says": {
-        "meet": "Sorry, I can't let you into the car park unless you have car!",
-        "repeat": "It's too dangerous to be wondering around on the road you know, I can't let any accidents happen under my watch."
+        "meet": "Sorry, I can't let you into the car park unless you have a car!",
+        "repeat": "It's too dangerous to be wandering around on the road you know, I can't let any accidents happen under my watch."
       },
       "when": [
         {
@@ -473,7 +473,7 @@
       "move": "idle_left",
       "sitting": true,
       "says": {
-        "meet": "I'm an employee on the SS Anne. It's hard work sometimes but it definitely has it's perks.",
+        "meet": "I'm an employee on the SS Anne. It's hard work sometimes but it definitely has its perks.",
         "repeat": "I'm on a rest day today so I can enjoy this beautiful harbour."
       }
     },
@@ -482,7 +482,7 @@
       "move": "idle_down",
       "requires": "not met: Erika",
       "says": {
-        "meet": "Hello, I'm Erika. I used to be a Gym Leader over in Kanto but I've sinced moved on. I'm still a Pokemon Trainer but it looks like there aren't a lot of trainers around here and every plays the TCG more. I've got a lot of cards too so you can have this.",
+        "meet": "Hello, I'm Erika. I used to be a Gym Leader over in Kanto but I've since moved on. I'm still a Pokemon Trainer but it looks like there aren't a lot of trainers around here and everyone plays the TCG more. I've got a lot of cards too so you can have this.",
         "repeat": "The flowers here are beautiful and the weather is so nice. I hope I have some time to enjoy myself outside of the Gym Hero Challenge."
       },
       "when": [
@@ -511,7 +511,7 @@
       "move": "idle_right",
       "sitting": true,
       "says": {
-        "meet": "Aint no fish biting today, sharpedo must have scared them all off so we're relaxing today.",
+        "meet": "Ain't no fish biting today, Sharpedo must have scared them all off so we're relaxing today.",
         "repeat": "Can't wait to get back to fishin'!"
       }
     },
@@ -691,7 +691,7 @@
       },
       "requires": "not met: Koga",
       "says": {
-        "meet": "Out here in the cover of darkness too? I'm Koga. I was once the Gym Leader of Fuschia and then made it as an Indigo League Elite 4 member. I've been asked here to help in the Gym Hero challenge. As you're out here at this hour you might appreciate this.",
+        "meet": "Out here in the cover of darkness too? I'm Koga. I was once the Gym Leader of Fuchsia and then made it as an Indigo League Elite 4 member. I've been asked here to help in the Gym Hero challenge. As you're out here at this hour you might appreciate this.",
         "repeat": "I won't take it easy on you if you come to take the challenge so be prepared."
       },
       "when": [
@@ -728,7 +728,7 @@
       "move": "idle_up",
       "requires": "not met: Lt Surge",
       "says": {
-        "meet": "The lighthouse here reminds me of the one in Olivine City. Sorry, I didn't introduce myself there first - I'm LT Surge, I'm one of the ex Kanto Gym Leaders. Take this card as an apology.",
+        "meet": "The lighthouse here reminds me of the one in Olivine City. Sorry, I didn't introduce myself there first - I'm Lt. Surge, I'm one of the ex Kanto Gym Leaders. Take this card as an apology.",
         "repeat": "Looks like you play the TCG too huh? If you earn entry into the challenge and can beat all 8 of us you'll get a lot of good stuff."
       },
       "when": [
@@ -763,7 +763,7 @@
           "times": "M,A,E",
           "says": {
             "meet": "Sorry, the forest is closed off while we do some essential maintenance. We had even more wind than usual last night resulting in a lot of falling branches causing a safety hazard.",
-            "repeat": "Sorry but it's going to take a least another day or maybe two. Once we've cleared all the loose branches and removed the fallen trees it'll be safe for people to enter again."
+            "repeat": "Sorry but it's going to take at least another day or maybe two. Once we've cleared all the loose branches and removed the fallen trees it'll be safe for people to enter again."
           }
         }
       ]
@@ -785,7 +785,7 @@
           "times": "M",
           "says": {
             "meet": "The lighthouse electrics have been a bit iffy since I replaced the bulb the other day so I've gotta go back up and take a look.",
-            "repeat": "This is the only excercise I do and even that is too much..."
+            "repeat": "This is the only exercise I do and even that is too much..."
           }
         }
       ]
@@ -869,7 +869,7 @@
           "move": "idle_down",
           "sitting": true,
           "says": {
-            "meet": "Hello! Celeste Harbour is so serene. It's such a great place to live and got everything you could ever need.",
+            "meet": "Hello! Celeste Harbour is so serene. It's such a great place to live and it's got everything you could ever need.",
             "repeat": "Me and my girlfriend moved here recently, it's always so quiet and the water is always warm. I don't think we'll ever leave."
           }
         },
@@ -892,7 +892,7 @@
       "sitting": true,
       "requires": "not met: Misty",
       "says": {
-        "meet": "Hey! I'm misty one of the ex Kanto Gym Leaders. A few of us have travelled here on the SS Anne to run the Gym Hero Challenge. If you're into the Pokemon TCG then you should try and challenge us in the Gym Hero Challenge. Take this card as a good luck gift, it's my favourite Pokemon!",
+        "meet": "Hey! I'm Misty, one of the ex Kanto Gym Leaders. A few of us have travelled here on the SS Anne to run the Gym Hero Challenge. If you're into the Pokemon TCG then you should try and challenge us in the Gym Hero Challenge. Take this card as a good luck gift, it's my favourite Pokemon!",
         "repeat": "If you're good enough and beat us you can even buy our cards. But you need the medals of your local elders first before you can even challenge us!"
       },
       "when": [
@@ -930,8 +930,8 @@
       "move": "idle_down",
       "sitting": true,
       "says": {
-        "meet": "My kids love to build sandcastles every day and play that pokemon card game everyone is crazy for.",
-        "repeat": "I don't like to build sandcastles or play pokemon, but I love lying on the beach so I'm not complaining!"
+        "meet": "My kids love to build sandcastles every day and play that Pokemon card game everyone is crazy for.",
+        "repeat": "I don't like to build sandcastles or play Pokemon, but I love lying on the beach so I'm not complaining!"
       },
       "when": [
         {
@@ -1063,7 +1063,7 @@
       "move": "idle_left",
       "sitting": true,
       "says": {
-        "meet": "Hello! I'm not very good at the Pokemon card game so I gave my cards to my Grandson. He always says 'Weaknesses' and 'Resistances' are key Grandma, but I never understood it myself!.",
+        "meet": "Hello! I'm not very good at the Pokemon card game so I gave my cards to my Grandson. He always says 'Weaknesses' and 'Resistances' are key Grandma, but I never understood it myself!",
         "repeat": "If you always pay attention to a Pokemon's Weaknesses and Resistances then you'll always have a good chance of winning I believe. You can always buy new cards from the Card Mart and hope you get some good ones!"
       },
       "when": [
@@ -1075,8 +1075,8 @@
           "days": "1",
           "times": "E",
           "says": {
-            "meet": "It's getting late already, oh my how the days fly when you're at my age. After a long day, make sure you always go to bed and get a good nights rest!",
-            "repeat": "Nothing beats going to bed early and having a good nights sleep. I'm getting tired just thinking about going to bed."
+            "meet": "It's getting late already, oh my how the days fly when you're at my age. After a long day, make sure you always go to bed and get a good night's rest!",
+            "repeat": "Nothing beats going to bed early and having a good night's sleep. I'm getting tired just thinking about going to bed."
           }
         }
       ]
@@ -1132,7 +1132,7 @@
       "move": "idle_up",
       "says": {
         "meet": "The SS Anne has ruined my daily meditation so I've had to try a new spot today.",
-        "repeat": "It's not quite as good of a spot as the dock is but here but it's still peaceful enough."
+        "repeat": "It's not quite as good a spot as the dock, but it's still peaceful enough."
       },
       "when": [
         {
@@ -1173,8 +1173,8 @@
       "times": "M,A,E",
       "move": "idle_left",
       "says": {
-        "meet": "I've only been a waiter around a week, they were short staffed so offered me a high pay.",
-        "repeat": "I highly reccomend it as a career, but I don't know what I'll do after the ship returns back to Vermillion."
+        "meet": "I've only been a waiter around a week, they were short staffed so they offered me really good pay.",
+        "repeat": "I highly recommend it as a career, but I don't know what I'll do when the ship goes back to Vermilion."
       }
     },
     "SS Anne Waitress": {
@@ -1215,7 +1215,7 @@
       "move": "idle_random",
       "says": {
         "meet": "With the arrival of the SS Anne we're even busier than usual. We've never had this many tourists in the harbour at once.",
-        "repeat": "Sigh.. I wish I could just on the SS Anne and sail away on it forever."
+        "repeat": "Sigh.. I wish I could just get on the SS Anne and sail away on it forever."
       },
       "when": [
         {
@@ -1241,7 +1241,7 @@
           "times": "M,A",
           "says": {
             "meet": "Yesterday was super busy with the SS Anne. We've never had this many tourists in the harbour at once.",
-            "repeat": "At least it's not as busy today but I still wish I could just on the SS Anne and sail away on it forever."
+            "repeat": "At least it's not as busy today but I still wish I could just get on the SS Anne and sail away on it forever."
           }
         },
         {
@@ -1343,8 +1343,8 @@
         ]
       },
       "says": {
-        "meet": "The SS Anne will be sailing for a long time. ",
-        "repeat": "It only makes it's trip once a year so there's a lot of work to be done when it sails."
+        "meet": "The SS Anne will be sailing for a long time.",
+        "repeat": "It only makes its trip once a year so there's a lot of work to be done when it sails."
       },
       "when": [
         {
@@ -1369,7 +1369,7 @@
           "times": "N",
           "move": "random_wander",
           "says": {
-            "meet": "I've been working all day I'm absolutely shattered.",
+            "meet": "I've been working all day, I'm absolutely shattered.",
             "repeat": "Most passengers went back to the ship earlier but I saw some shady characters actually getting off."
           }
         }
@@ -1437,7 +1437,7 @@
       "sitting": true,
       "says": {
         "meet": "There's always a lot of shells on this beach that have washed up from the water, but I also found this coin. I don't play the Pokemon TCG so you can have it.",
-        "repeat": "One time I saw a shellder washed up so I helped it back into the ocean."
+        "repeat": "One time I saw a Shellder washed up so I helped it back into the ocean."
       }
     },
     "Sunbathing Couple F": {
@@ -1467,8 +1467,8 @@
       "move": "idle_down",
       "sitting": true,
       "says": {
-        "meet": "We've been at sea for a few days now and finally docked here so it's nice to be back on Land.",
-        "repeat": "I've come all the way from Saffron city, I'm one of the managers working at Silph Co."
+        "meet": "We've been at sea for a few days now and finally docked here so it's nice to be back on land.",
+        "repeat": "I've come all the way from Saffron City, I'm one of the managers working at Silph Co."
       },
       "when": [
         {
@@ -1520,7 +1520,7 @@
       "sitting": true,
       "says": {
         "meet": "I got nothing to do until tonight so I'm taking it easy.",
-        "repeat": "I aint doing work if I aint being paid for it."
+        "repeat": "I ain't doing work if I ain't being paid for it."
       }
     },
     "Sunbathing Sailor 2": {
@@ -1528,7 +1528,7 @@
       "move": "idle_down",
       "sitting": true,
       "says": {
-        "meet": "I actually battled Misty years ago, back when she was Cerulean's gym leader.",
+        "meet": "I actually battled Misty years ago, back when she was Cerulean's Gym Leader.",
         "repeat": "I lost and I'm too shy to say hello. Not like she'd remember me anyway."
       },
       "when": [
@@ -1642,8 +1642,8 @@
         "speed": 40
       },
       "says": {
-        "meet": "I'm been tasked with litter picking with the influx of tourist.",
-        "repeat": "There's plenty of bins around so I don't why people don't use them."
+        "meet": "I've been put on litter picking with all these tourists about.",
+        "repeat": "There's plenty of bins around so I don't know why people don't use them."
       },
       "when": [
         {
@@ -1675,7 +1675,7 @@
       "sitting": true,
       "says": {
         "meet": "I'm so glad we moved here. It smells like freshly cut grass and warm sea air every day here.",
-        "repeat": "My husband is so kind and generous, we've already made a lot of great friends here."
+        "repeat": "My boyfriend is so kind and generous, we've already made a lot of great friends here."
       }
     },
     "Woman Trying To Shop": {
@@ -1747,7 +1747,7 @@
             ]
           },
           "says": {
-            "meet": "Hello! Nice to meet you, I live in the neighbourhood at number 11. I've just going for my morning walk to get my daily steps in!",
+            "meet": "Hello! Nice to meet you, I live in the neighbourhood at number 11. I'm just going for my morning walk to get my daily steps in!",
             "repeat": "How is the harbour treating you? My parents have lived here since before I was born so I'm sure we'll bump into each other again!"
           }
         },
@@ -1758,7 +1758,7 @@
           "move": "idle_left",
           "sitting": true,
           "says": {
-            "meet": "I managed to walk 20,000 steps today I'm absolutely worn out.",
+            "meet": "I managed to walk 20,000 steps today, I'm absolutely worn out.",
             "repeat": "I think I walked a bit too far today."
           }
         }
@@ -1906,7 +1906,7 @@
       "times": "A,E",
       "at": [-390, 535]
     },
-    "Old guy": {
+    "Old Guy": {
       "says": {
         "meet": "Do you believe the legend?",
         "repeat": "I believe it!"
@@ -1919,7 +1919,7 @@
     "Hiker": {
       "says": {
         "meet": "It was a bad idea hiking all this way on a Bank Holiday...",
-        "repeat": "I could really use a drink"
+        "repeat": "I could really use a drink."
       },
       "move": "idle_left",
       "days": "1",
@@ -1995,7 +1995,7 @@
     "Waitress": {
       "says": {
         "meet": "I've got a pretty easy job and I get paid well to do it so I don't have any complaints.",
-        "repeat": "I get to meet lot's of people doing this job."
+        "repeat": "I get to meet lots of people doing this job."
       },
       "move": "random_wander",
       "when": [
@@ -2363,6 +2363,7 @@
       "sleeve": "Van_Gogh_Eevee"
     },
     "Olly 4": {
+      "sleeve": "Karp",
       "says": {
         "meet": "I rarely get time to fish any more, but I rarely get time to play cards either so let's go!",
         "repeat": "I can't focus on both fishing and cards... but I love both. Another match?",
@@ -2384,7 +2385,7 @@
         "meet": "Plants can grow in all weird shapes and sizes, they're not just flowers and trees, there's a lot of different kinds out there.",
         "repeat": "I've catalogued a lot of crazy plants recently.",
         "first_win": "I wish I could photosynthesize.",
-        "rematch_win": "I could do with some water",
+        "rematch_win": "I could do with some water.",
         "loss": "Grass Pokemon are great!"
       },
       "when": [
@@ -2428,8 +2429,8 @@
       },
       "says": {
         "meet": "I caught these bad looking dudes heading to the forest and they gave me some interesting cards and went on their way.",
-        "repeat": "I won't lost this time.",
-        "first_win": "You even seen a Dark Pokemon before?",
+        "repeat": "I won't lose this time.",
+        "first_win": "You ever seen a Dark Pokemon before?",
         "rematch_win": "I need some more of these Dark cards.",
         "loss": "You didn't stand a chance."
       },
@@ -2461,7 +2462,7 @@
       "at": [480, 2380],
       "move": "idle_left",
       "says": {
-        "meet": "I heard there's a scary Pokemon called Sandyghast. They sound scary and I don't like scary Pokemon, I only like cute pokemon!!",
+        "meet": "I heard there's a scary Pokemon called Sandyghast. They sound scary and I don't like scary Pokemon, I only like cute Pokemon!!",
         "repeat": "Yes let's play again!",
         "first_win": "You haven't seen a Sandyghast have you?",
         "rematch_win": "If you see a Sandyghast please let me know!!",
@@ -2485,7 +2486,7 @@
           "days": "2",
           "times": "E",
           "says": {
-            "meet": "I hope mummy brings us back to the beach to play again tomorrow.",
+            "meet": "I hope Mummy brings us back to the beach to play again tomorrow.",
             "repeat": "We normally come to the beach every day to play!"
           }
         }
@@ -2533,7 +2534,7 @@
       "says": {
         "meet": "My friend said this is a great spot to find them but also a great spot to battle.",
         "repeat": "This really is a great spot for birds and cards!",
-        "first_win": "Do you hate birds or something?.",
+        "first_win": "Do you hate birds or something?",
         "rematch_win": "Well at least I can watch the birds from around here.",
         "loss": "Looking after birds really isn't easy!"
       },
@@ -2553,7 +2554,7 @@
       "at": [1886, 2360],
       "move": "idle_random",
       "says": {
-        "meet": "These Palms attract a lot of Bird Pokemon so its a good spot to watch them.",
+        "meet": "These Palms attract a lot of Bird Pokemon so it's a good spot to watch them.",
         "repeat": "Looking for more Birds round here?",
         "first_win": "I wish I could just fly away.",
         "rematch_win": "You can't fly away from all your troubles.",
@@ -2595,7 +2596,7 @@
       },
       "says": {
         "meet": "Some people hate bugs but I love them! Do you love bugs too?",
-        "repeat": "You just love bugs as much as I do then?",
+        "repeat": "You must love bugs as much as I do then?",
         "first_win": "Maybe bugs aren't as good as I thought...",
         "rematch_win": "Me and my bugs will win one of these days!",
         "loss": "I knew bugs were the best!!"
@@ -2620,7 +2621,7 @@
         "repeat": "Seen any cool bug Pokemon around here since our last match?",
         "first_win": "My bugs clearly aren't as strong as the ones around here.",
         "rematch_win": "Hmm I wish I could get my hands on some of these bugs instead.",
-        "loss": "Bug pokemon really aren't as weak as people think."
+        "loss": "Bug Pokemon really aren't as weak as people think."
       },
       "when": [
         {
@@ -2671,11 +2672,11 @@
       "at": [900, 3155],
       "move": "idle_up",
       "says": {
-        "meet": "Hey, I've been working hard all day so I'm ready to play",
+        "meet": "Hey, I've been working hard all day so I'm ready to play!",
         "repeat": "It's rare I have to work at night so I'm free for another match.",
         "first_win": "I simply cannot fix that at all.",
         "rematch_win": "I'm going to weld my cards at this rate.",
-        "loss": "You just need to work harder"
+        "loss": "You just need to work harder."
       },
       "when": [
         {
@@ -2697,7 +2698,7 @@
         "meet": "I've been breathing that much fire that I needed an ice cold bev to cool my mouth down, but I'm ready for a match if you want.",
         "repeat": "I'm fired up and ready for another match if you want.",
         "first_win": "I burned out too quick.",
-        "rematch_win": "I could teach you how to firebreath... but maybe you should teach me how to play cards better!",
+        "rematch_win": "I could teach you how to firebreathe... but maybe you should teach me how to play cards better!",
         "loss": "That juice was just what I needed!"
       },
       "when": [
@@ -2820,7 +2821,7 @@
       "move": "idle_down",
       "says": {
         "meet": "I joined my buddies here to fish today but we were actually catching sooo much that they ended up leaving!",
-        "repeat": "Fishing by yourslef can get lonely when nothing bites.",
+        "repeat": "Fishing by yourself can get lonely when nothing bites.",
         "first_win": "Dang, I never lose against my buddies.",
         "rematch_win": "You're probably a really good fisherman too.",
         "loss": "I'm the only fisherman and best card player on this pier!"
@@ -2932,7 +2933,7 @@
         "repeat": "I've got time for a rematch before my next shift.",
         "first_win": "I'm clearly too worn out from such a long shift.",
         "rematch_win": "I'll win when I'm fully rested.",
-        "loss": "Even after a hard days work I can still win!"
+        "loss": "Even after a hard day's work I can still win!"
       },
       "when": [
         {
@@ -3066,9 +3067,9 @@
       "move": "idle_down",
       "sitting": true,
       "says": {
-        "meet": "I've been training for my marathon all day so I'm worn out, I've ran over 30km today alone.",
+        "meet": "I've been training for my marathon all day so I'm worn out, I've run over 30km today alone.",
         "repeat": "I'm still taking a break before heading home.",
-        "first_win": "I've ran far too much today I should have just rested.",
+        "first_win": "I've run far too much today, I should have just rested.",
         "rematch_win": "I'm just going to focus on my running from now on.",
         "loss": "I'm glad I decided to take a break, that's given me an extra push to carry on."
       },
@@ -3151,7 +3152,7 @@
         "repeat": "There's still time before the SS Anne arrives.",
         "first_win": "I should at least pretend to do some work on the dock.",
         "rematch_win": "I won't have a lot of time to play when the ship docks.",
-        "loss": "All this spare time has given me a chance to practice."
+        "loss": "All this spare time has given me a chance to practise."
       },
       "when": [
         {
@@ -3171,8 +3172,8 @@
           "days": "3",
           "times": "M",
           "says": {
-            "meet": "I'm going to busy until this evening now the SS Anne has docked. There were even more passengers than I initially thought there would be.",
-            "repeat": "I wonder what Vermillion city is like? It's crazy to see so many Pokemon trainers in one place, barely anyone is a Pokemon trainer around here."
+            "meet": "I'm going to be busy until this evening now the SS Anne has docked. There were even more passengers than I initially thought there would be.",
+            "repeat": "I wonder what Vermilion City is like? It's crazy to see so many Pokemon trainers in one place, barely anyone is a Pokemon trainer around here."
           }
         },
         {
@@ -3180,8 +3181,8 @@
           "days": "4-5,7",
           "times": "M,A",
           "says": {
-            "meet": "I'm going to busy until this evening now the SS Anne has docked. There were even more passengers than I initially thought there would be.",
-            "repeat": "I wonder what Vermillion city is like? It's crazy to see so many Pokemon trainers in one place, barely anyone is a Pokemon trainer around here."
+            "meet": "I'm going to be busy until this evening now the SS Anne has docked. There were even more passengers than I initially thought there would be.",
+            "repeat": "I wonder what Vermilion City is like? It's crazy to see so many Pokemon trainers in one place, barely anyone is a Pokemon trainer around here."
           }
         },
         {
@@ -3189,8 +3190,8 @@
           "days": "2",
           "times": "M,A",
           "says": {
-            "meet": "I'm just finishing the final preparations for the arrival of the SS Anne tomorrow, there isn't much to do so I'll be done by tonight free.",
-            "repeat": "The arrival of the SS Anne has been a big deal around here, It's coming straight from Vermillion city so should be packed full of Pokemon trainers."
+            "meet": "I'm just finishing the final preparations for the arrival of the SS Anne tomorrow, there isn't much to do so I'll be free by tonight.",
+            "repeat": "The arrival of the SS Anne has been a big deal around here. It's coming straight from Vermilion City so it should be packed full of Pokemon trainers."
           }
         }
       ],
@@ -3314,7 +3315,7 @@
         "meet": "Nothing feels better than the sand beneath your toes after being stuck in your cabin for days on end.",
         "repeat": "I'm so relaxed I could stay here all day.",
         "first_win": "Have you ever been on a cruise before?",
-        "rematch_win": "I'll have to practice more when I'm back on board.",
+        "rematch_win": "I'll have to practise more when I'm back on board.",
         "loss": "Oh wonderful! I do love it when I win!"
       },
       "when": [
@@ -3357,11 +3358,11 @@
       "move": "idle_left",
       "sitting": true,
       "says": {
-        "meet": "I've always wanted to play with Pokemon Cards and mummy finally got us some!",
+        "meet": "I've always wanted to play with Pokemon cards and Mummy finally got us some!",
         "repeat": "Yay we get to play again?",
         "first_win": "Oh nooooo, I really wanted to win.",
         "rematch_win": "Please let me win!!",
-        "loss": "Yay!! mummy must have got us the best cards ever."
+        "loss": "Yay!! Mummy must have got us the best cards ever."
       },
       "when": [
         {
@@ -3384,11 +3385,11 @@
       "move": "idle_left",
       "sitting": true,
       "says": {
-        "meet": "I've always wanted to play with Pokemon Cards and mummy finally got us some!",
+        "meet": "I've always wanted to play with Pokemon cards and Mummy finally got us some!",
         "repeat": "Yay we get to play again?",
         "first_win": "Oh nooooo, I really wanted to win.",
         "rematch_win": "Please let me win!!",
-        "loss": "Yay!! mummy must have got us the best cards ever."
+        "loss": "Yay!! Mummy must have got us the best cards ever."
       },
       "when": [
         {
@@ -3416,7 +3417,7 @@
       "says": {
         "meet": "I just got given some cards off my grandma, she's so cool. I'm not really good at battling yet but it's a lot of fun!",
         "repeat": "I'm getting better at playing!",
-        "first_win": "Take these full heal cards, you can use them to heal any status conditions your pokemon get. They're really useful.",
+        "first_win": "Take these full heal cards, you can use them to heal any status conditions your Pokemon get. They're really useful.",
         "rematch_win": "I'm going to win one day!",
         "loss": "I didn't expect to win at all! These cards must be really good."
       },
@@ -3472,7 +3473,7 @@
       "says": {
         "meet": "Oh you're finally here. You kept us waiting, we've been here for ages.",
         "repeat": "Go on then sit down and play.",
-        "first_win": "Well... you must have just gotten really lucky that's all. If you're so lucky, see what you can get out of this pack",
+        "first_win": "Well... you must have just gotten really lucky that's all. If you're so lucky, see what you can get out of this pack!",
         "rematch_win": "Well... you must have just gotten really lucky that's all.",
         "loss": "This game is too easy!"
       },
@@ -3551,7 +3552,7 @@
       ],
       "loop": false
     },
-    "Team Magma Archie": {
+    "Team Magma Maxie": {
       "says": {
         "meet": "Hm",
         "repeat": "Hmm",

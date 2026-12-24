@@ -10,7 +10,7 @@
   },
   "npcs": {},
   "opponents": {
-    "Islander Carys": {
+    "Islander Emlyn": {
       "at": [
         846,
         599
@@ -20,9 +20,10 @@
         "meet": "My paint water and my squash are the same colour. Keep an eye on me.",
         "repeat": "I've labelled both cups now.",
         "first_win": "That shade of red is me blushing.",
-        "rematch_win": "You've had plenty of practice since I saw you.",
+        "rematch_win": "I've drunk the paint water again. That didn't help.",
         "loss": "Hold that face. I'll need it for the portrait."
-      }
+      },
+      "sleeve": "Mew_5"
     },
     "Islander Gethin": {
       "at": [
@@ -34,23 +35,25 @@
         "meet": "The birds nicked my bootlaces while I was in the hammock.",
         "repeat": "They've got a very smart nest.",
         "first_win": "You flew through that.",
-        "rematch_win": "That was even closer than last time.",
+        "rematch_win": "The birds have got my hat now as well. It's not my week.",
         "loss": "I'll give you a whistle when the nest is empty."
-      }
+      },
+      "sleeve": "Dragonite_2"
     },
-    "Islander Ianto": {
+    "Islander Seren": {
       "at": [
         1335,
         560
       ],
       "move": "idle_random",
       "says": {
-        "meet": "I carried my tent all the way up here. Left the poles on the boat.",
-        "repeat": "Got room under your awning?",
-        "first_win": "That's me pegged.",
-        "rematch_win": "I'll tell the others you're on form.",
-        "loss": "I might sleep under the stars."
-      }
+        "meet": "I carried my tent all the way up here by myself. Dad's got the poles. Dad's on the boat.",
+        "repeat": "It's not a tent any more. It's a blanket.",
+        "first_win": "Don't tell Dad.",
+        "rematch_win": "I'm going in my blanket.",
+        "loss": "I won! I'm telling Dad when the boat comes back!"
+      },
+      "sleeve": "Sandygast"
     },
     "Islander Eira": {
       "at": [
@@ -62,9 +65,10 @@
         "meet": "I was promised a lie-in. The birds had other ideas.",
         "repeat": "There's a tiny snore coming from my bag.",
         "first_win": "Shh! You'll wake the egg.",
-        "rematch_win": "I owe you a cold drink after that.",
+        "rematch_win": "The egg woke up. It's not pleased with either of us.",
         "loss": "Right, back to bed."
-      }
+      },
+      "sleeve": "Togepi_2"
     },
     "Islander Isobel": {
       "at": [
@@ -76,9 +80,10 @@
         "meet": "I've grown a tomato the size of my head.",
         "repeat": "It's won the show three years running. It's plastic.",
         "first_win": "You've earned a slice of the real one.",
-        "rematch_win": "My luck's gone out with the tide.",
+        "rematch_win": "That's it. I'm growing a marrow instead.",
         "loss": "Fancy a sandwich?"
-      }
+      },
+      "sleeve": "Venusaur_Tropical"
     },
     "Islander Cai": {
       "at": [
@@ -90,9 +95,10 @@
         "meet": "I put my lunch in a tin to keep the rats out.",
         "repeat": "Now I can't get the lid off.",
         "first_win": "You've cracked it. Try the tin next.",
-        "rematch_win": "You could make a living at this.",
+        "rematch_win": "I got the lid off! It was yesterday's lunch.",
         "loss": "I'll take my prize in crisps."
-      }
+      },
+      "sleeve": "Meowth"
     },
     "Islander Mabli": {
       "at": [
@@ -104,9 +110,10 @@
         "meet": "I count spots for the island wildlife survey.",
         "repeat": "One keeps turning round. I'm up to forty.",
         "first_win": "Better put a tick by your name.",
-        "rematch_win": "You've had plenty of practice since I saw you.",
+        "rematch_win": "Now I've lost count. Back to one.",
         "loss": "That's one for the field notes."
-      }
+      },
+      "sleeve": "Pokemon_Blocks_2"
     },
     "Islander Eleri": {
       "at": [
@@ -118,9 +125,10 @@
         "meet": "I sing at weddings. Usually right up until the guests nod off.",
         "repeat": "I've got a booking at the lodge.",
         "first_win": "You deserve an encore.",
-        "rematch_win": "That was even closer than last time.",
+        "rematch_win": "I was flat. Don't tell the bride.",
         "loss": "You stayed awake for the whole thing!"
-      }
+      },
+      "sleeve": "Jigglypuff"
     },
     "Islander Branwen": {
       "at": [
@@ -132,9 +140,10 @@
         "meet": "I planted those flowers for the butterflies.",
         "repeat": "They prefer my hat.",
         "first_win": "You've got a lovely light touch.",
-        "rematch_win": "I'll tell the others you're on form.",
+        "rematch_win": "Even the hat's wilted.",
         "loss": "I'll put the kettle on. Mind the moths."
-      }
+      },
+      "sleeve": "Floral_Flurry"
     },
     "Islander Vaughan": {
       "at": [
@@ -146,9 +155,10 @@
         "meet": "Something in the shallows shook my hand.",
         "repeat": "I'm still waiting for it to let go.",
         "first_win": "Could you sign my cast?",
-        "rematch_win": "I owe you a cold drink after that.",
+        "rematch_win": "We've shaken hands so many times now that I think we're in business together.",
         "loss": "That deserves eight high fives."
-      }
+      },
+      "sleeve": "Jellicent"
     },
     "Islander Ffion": {
       "at": [
@@ -160,9 +170,10 @@
         "meet": "My little brother keeps splashing me from behind that palm.",
         "repeat": "He's got excellent aim.",
         "first_win": "You spotted my hiding place.",
-        "rematch_win": "My luck's gone out with the tide.",
+        "rematch_win": "That was him again. I'm blaming him for all of it.",
         "loss": "Sorry about the spray."
-      }
+      },
+      "sleeve": "Squirtle_2"
     },
     "Islander Idris": {
       "at": [
@@ -174,9 +185,10 @@
         "meet": "I know a sea shanty with eighty verses.",
         "repeat": "I've forgotten the first line.",
         "first_win": "That brought it all flooding back!",
-        "rematch_win": "You could make a living at this.",
+        "rematch_win": "Verse eighty-one. It's about you.",
         "loss": "I'll spare you the chorus."
-      }
+      },
+      "sleeve": "Lapras_2"
     },
     "Islander Osian": {
       "at": [
@@ -188,9 +200,10 @@
         "meet": "Two steps left, one step right. That's how I got here.",
         "repeat": "I was trying to get to the pier.",
         "first_win": "You led that one beautifully.",
-        "rematch_win": "You've had plenty of practice since I saw you.",
+        "rematch_win": "One step forward, two steps back. That's always been my trouble.",
         "loss": "Same again, with feeling?"
-      }
+      },
+      "sleeve": "Oricorio_Red"
     },
     "Islander Nerys": {
       "at": [
@@ -202,9 +215,10 @@
         "meet": "I booked a return ticket for yesterday.",
         "repeat": "I've decided to think it over slowly.",
         "first_win": "A very wise move. Which one was it again?",
-        "rematch_win": "That was even closer than last time.",
+        "rematch_win": "I'll think of a good comeback for that by Thursday.",
         "loss": "I knew the answer would come eventually."
-      }
+      },
+      "sleeve": "24_Slowpoke"
     },
     "Islander Rhys": {
       "at": [
@@ -216,9 +230,10 @@
         "meet": "I've been teaching the little ones to float.",
         "repeat": "One's just overtaken me.",
         "first_win": "You're ready for the deep end.",
-        "rematch_win": "I'll tell the others you're on form.",
+        "rematch_win": "The little ones have started teaching me.",
         "loss": "Another length?"
-      }
+      },
+      "sleeve": "Squirtle"
     },
     "Islander Elin": {
       "at": [
@@ -230,9 +245,10 @@
         "meet": "I've tried every flavour of ice cream here.",
         "repeat": "Even the one marked Display Only.",
         "first_win": "That's left a funny taste.",
-        "rematch_win": "I owe you a cold drink after that.",
+        "rematch_win": "I need a flake after that.",
         "loss": "Time for a second scoop."
-      }
+      },
+      "sleeve": "Oricorio_Pink"
     },
     "Islander Lowri": {
       "at": [
@@ -244,9 +260,10 @@
         "meet": "Do you know what's worse than hay fever?",
         "repeat": "Sneezing with a mouthful of sand.",
         "first_win": "Have a flower. I insist.",
-        "rematch_win": "My luck's gone out with the tide.",
+        "rematch_win": "Achoo! Sorry. That was meant to be \"well done\".",
         "loss": "Pass the tissues, would you?"
-      }
+      },
+      "sleeve": "Energy_Grass"
     },
     "Islander Wyn": {
       "at": [
@@ -258,9 +275,10 @@
         "meet": "My coach said to run up the steps whenever I get cross.",
         "repeat": "I'm on my eleventh lap.",
         "first_win": "Right. See you at the top.",
-        "rematch_win": "You could make a living at this.",
+        "rematch_win": "Twelve laps. My legs are furious.",
         "loss": "I might just sit here for a minute."
-      }
+      },
+      "sleeve": "Lucario"
     }
   }
 }

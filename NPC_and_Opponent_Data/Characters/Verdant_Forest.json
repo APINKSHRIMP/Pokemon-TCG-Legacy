@@ -98,8 +98,8 @@
       "move": "idle_left",
       "sitting": true,
       "says": {
-        "meet": "Me and my husband used to go everywhere, all over the world, but we've slowed down since moving here. It's peaceful here and it makes you appreciate the smaller things",
-        "repeat": "The world is large and there's a lot in it, but even this forest itself is a world of it's own, full of life entirely self contained that will never leave it's boundaries."
+        "meet": "Me and my husband used to go everywhere, all over the world, but we've slowed down since moving here. It's peaceful here and it makes you appreciate the smaller things.",
+        "repeat": "The world is large and there's a lot in it, but even even this forest is a world of its own, full of life that will never leave it."
       }
     },
     "Wishing Well Coin Thrower": {
@@ -316,7 +316,7 @@
       "move": "idle_random",
       "says": {
         "meet": "I found this mysterious key near the windmill and I was plucking up the courage to let myself in but I'm too scared.",
-        "repeat": "You keep it, I'm too chicken"
+        "repeat": "You keep it, I'm too chicken."
       }
     },
     "Windmill Watcher Gwen": {
@@ -775,8 +775,8 @@
       "says": {
         "meet": "So you did want that rematch then?",
         "repeat": "So you did want that rematch then?",
-        "first_win": "I'm just gonna keep practicing.",
-        "rematch_win": "I'm just gonna keep practicing.",
+        "first_win": "I'm just gonna keep practising.",
+        "rematch_win": "I'm just gonna keep practising.",
         "loss": "I only ever needed some better cards!"
       },
       "sleeve": "Van_Gogh_Eevee",
@@ -800,10 +800,10 @@
       },
       "says": {
         "meet": "I've been all over the world and seen a lot of different places.",
-        "repeat": "Nothing like putting on a backpack and going exploring",
+        "repeat": "Nothing like putting on a backpack and going exploring.",
         "first_win": "It's all about the experience.",
         "rematch_win": "I should get going...",
-        "loss": "Carrying all this weight makes me stronger in every sense"
+        "loss": "Carrying all this weight makes me stronger in every sense."
       },
       "when": [
         {
@@ -850,9 +850,9 @@
       "says": {
         "meet": "Fire Pokemon are my favourite. They're so strong.",
         "repeat": "Looking for another solid match?",
-        "first_win": "Fire Pokemon are strong but they still have their weaknesses",
-        "rematch_win": "It's not just about having strong Pokemon",
-        "loss": "Nothing can beat the strongest Pokemon"
+        "first_win": "Fire Pokemon are strong but they still have their weaknesses.",
+        "rematch_win": "It's not just about having strong Pokemon.",
+        "loss": "Nothing can beat the strongest Pokemon."
       },
       "when": [
         {
@@ -871,7 +871,7 @@
       "move": "idle_right",
       "says": {
         "meet": "You have to be careful with fire in the forest!!! They're only cards though so it's completely fine!",
-        "repeat": "I've been practicing safety since we last met.",
+        "repeat": "I've been practising safety since we last met.",
         "first_win": "I was far too safe.",
         "rematch_win": "I might try using water instead of fire, I might have better luck with that.",
         "loss": "Don't play with fire if you don't know what you're doing."
@@ -905,7 +905,7 @@
         "repeat": "I told my wife I was going to clown college....",
         "first_win": ".....Because they sleep funny!",
         "rematch_win": "..... She said you can't be serious!!!",
-        "loss": "*honk* *honk* Nevermind, that's a better punchline!"
+        "loss": "*honk* *honk* Never mind, that's a better punchline!"
       },
       "when": [
         {
@@ -931,7 +931,7 @@
         "repeat": "I'm glad you don't find me scary!",
         "first_win": "I ran away from the circus for this?",
         "rematch_win": "I wonder if the circus will take me back....",
-        "loss": "*honk* *honk* I can teach you how to ride a unicycle"
+        "loss": "*honk* *honk* I can teach you how to ride a unicycle."
       },
       "when": [
         {
@@ -962,7 +962,7 @@
       "says": {
         "meet": "I'm a pretty good Doctor but the work is stressful so I like to take a walk in the forest to clear my head in the evening.",
         "repeat": "I'm still enjoying the fresh air after my long shift.",
-        "first_win": "Medical school is long and hard, I didn't have a lot of time to practice cards.",
+        "first_win": "Medical school is long and hard, I didn't have a lot of time to practise cards.",
         "rematch_win": "I'm always too tired!",
         "loss": "I can treat you for any bad ailment other than a loss!"
       },
@@ -1027,11 +1027,11 @@
       "move": "idle_up",
       "requires": "met: Brock",
       "says": {
-        "meet": "I'm Brock, the Ex Gym Leader of Pewter City and expert on Rock-type Pokemon. I'm practicing hard before the challenge begins. Did you know about the ruleset? Some trainer cards are banned for the challenge so you can't use them in your deck. Show me your best.",
+        "meet": "I'm Brock, the Ex Gym Leader of Pewter City and expert on Rock-type Pokemon. I'm practising hard before the challenge begins. Did you know about the ruleset? Some trainer cards are banned for the challenge so you can't use them in your deck. Show me your best.",
         "repeat": "I really enjoyed our last match. Want to give it another shot?",
         "first_win": "You overcame my rock hard defence!",
         "rematch_win": "Looks like you're the stronger one.",
-        "loss": "The best offense is a good defense! That's my way of doing things!"
+        "loss": "The best offence is a good defence! That's my way of doing things!"
       },
       "restrictions": {
         "banned_card_ids": [
@@ -1067,7 +1067,7 @@
       "says": {
         "meet": "Hello, such pleasant weather here, I'm afraid I may doze off... My name is Erika. I was the leader of Celadon Gym. If you want a match with me you'll need to make sure you don't use any banned trainer cards.",
         "repeat": "Plants are such delicate things. The amount of water, the condition of the soil, the temperature differences, the changing weather can have such a huge effect. Sorry.. you want another match?",
-        "first_win": "That was a delightful match. I felt inspired",
+        "first_win": "That was a delightful match. I felt inspired.",
         "rematch_win": "Losing leaves a bitter aftertaste... But knowing that there are strong players spurs me to do better...",
         "loss": "Oh... Is that all?"
       },
@@ -1144,7 +1144,7 @@
         "meet": "Fwahaha! I am Koga. I was part of the Elite Four but most importantly an Ex Gym Leader. My style will confound and destroy you! Confusion, sleep, poison... Prepare to be the victim of my sinister technique!",
         "repeat": "I, too, must pursue further discipline.",
         "first_win": "Humph! You have proven your worth!",
-        "rematch_win": "I subjected you to everything I could muster. But my efforts failed. I must hone my skills",
+        "rematch_win": "I subjected you to everything I could muster. But my efforts failed. I must hone my skills.",
         "loss": "Have you learned to fear the techniques of the ninja?"
       },
       "restrictions": {
@@ -1179,10 +1179,10 @@
       "move": "idle_left",
       "requires": "met: Lt Surge",
       "says": {
-        "meet": "Hey Kid, you're in for a shock if you think you can beat me at the Gym Challenge. You'll need to hold your nerve against me. I'm using the Gym Challenge rules, so don't think about using any banned trainer cards.",
+        "meet": "Hey kid, you're in for a shock if you think you can beat me at the Gym Challenge. You'll need to hold your nerve against me. I'm using the Gym Challenge rules, so don't think about using any banned trainer cards.",
         "repeat": "Still slugging and chugging away?",
         "first_win": "Even my electric tricks lost. You're good at this.",
-        "rematch_win": "When it comes to Electric type Pokemon, I'm number one. Card games? Clearly not so much hahaha.",
+        "rematch_win": "When it comes to Electric type Pokemon, I'm number one. Card games? Clearly not so much, hahaha.",
         "loss": "Ha, you shorted out?"
       },
       "restrictions": {
@@ -1348,7 +1348,7 @@
       "says": {
         "meet": "You need a lot of luck in life, some things are entirely up to chance.",
         "repeat": "You can't let things get you down if you get unlucky.",
-        "first_win": "Heh, next time I might win, next time I might not. It's all a gamble",
+        "first_win": "Heh, next time I might win, next time I might not. It's all a gamble.",
         "rematch_win": "If I flip a coin 10,000 times, there's still a chance I never get heads.",
         "loss": "Was that luck or was it skill?"
       },
@@ -1390,7 +1390,7 @@
       "move": "idle_up",
       "says": {
         "meet": "This forest is haunted. I am here to speak with those from the past.",
-        "repeat": "Hope you haven't joined any gangs.",
+        "repeat": "The forest has been very chatty since you left.",
         "first_win": "Someone is looking over your shoulder.",
         "rematch_win": "The spirits must be guiding you.",
         "loss": "I was getting help from the other side."
@@ -1447,7 +1447,7 @@
       "move": "idle_left",
       "says": {
         "meet": "My boss called me out to fix these lights but I arrived and they're all working? What a waste of my time but at least I'm being paid so fancy a match?",
-        "repeat": "I can't leave this early or I won't be paid",
+        "repeat": "I can't leave this early or I won't be paid.",
         "first_win": "Being paid to be beaten, well I'm not complaining.",
         "rematch_win": "I'd rather be working...",
         "loss": "Well I'm glad I didn't have to do any work now!"
@@ -1469,9 +1469,9 @@
       },
       "says": {
         "meet": "I'm right on the edge of finishing my best invention, it's going to change the world.",
-        "repeat": "I still haven't figure out the right formulas yet.",
-        "first_win": "I just can't seem to get the right formula. I need more assistants",
-        "rematch_win": "You could defintely help me with this.",
+        "repeat": "I still haven't figured out the right formulas yet.",
+        "first_win": "I just can't seem to get the right formula. I need more assistants.",
+        "rematch_win": "You could definitely help me with this.",
         "loss": "Remember my name, I'll be all over every scientific news outlet soon!"
       },
       "when": [
@@ -1535,7 +1535,7 @@
         "repeat": "I'm still training hard!",
         "first_win": "I should have been more sneaky.",
         "rematch_win": "It's hard to focus when you always lose!",
-        "loss": "At least with age comes experience!"
+        "loss": "Silent, sneaky and super strong! That's how a ninja does it!"
       },
       "when": [
         {
@@ -1582,7 +1582,7 @@
       "sitting": true,
       "says": {
         "meet": "I'm travelling the world with my old friend. We've been to many places in our time.",
-        "repeat": "Won't be long until we move onto the next place",
+        "repeat": "Won't be long until we move on to the next place.",
         "first_win": "Well done. You could travel with us if you were older too ho ho ho.",
         "rematch_win": "Have you been aboard the SS Anne at all?",
         "loss": "Don't you worry, life isn't all about winning and losing."
@@ -1631,10 +1631,10 @@
       "requires": "not beaten: Pikachu Fan Cami",
       "says": {
         "meet": "I love taking pictures of Pokemon, especially Pikachu!",
-        "repeat": "I'm really good with a Camera!",
-        "first_win": "I took a really good picture of Pikachu and put it on this card",
+        "repeat": "I'm really good with a camera!",
+        "first_win": "I took a really good picture of Pikachu and put it on this card!",
         "rematch_win": "Do you want to see more pictures of Pikachu?",
-        "loss": "I'll have to take a photo to remember this moment"
+        "loss": "I'll have to take a photo to remember this moment!"
       },
       "when": [
         {
@@ -1829,10 +1829,10 @@
       "move": "idle_random",
       "requires": "not beaten: Pikachu Fan Marina",
       "says": {
-        "meet": "Have you ever seen a Pikachu Surf, Some are really really good on a surfboard!!",
+        "meet": "Have you ever seen a Pikachu surf? Some are really, really good on a surfboard!!",
         "repeat": "Have you seen a Pikachu on a surfboard yet?",
-        "first_win": "If you haven't seen a Pikachu use surf you can have this then!",
-        "rematch_win": "I wish I could surf like a Pikachu",
+        "first_win": "If you haven't seen a Pikachu use Surf then you can have this!",
+        "rematch_win": "I wish I could surf like a Pikachu!",
         "loss": "Pikachu can do everything, it's the best!!!"
       },
       "when": [
@@ -1897,9 +1897,9 @@
       "requires": "not beaten: Pikachu Fan Raye",
       "says": {
         "meet": "Go Pikachu, use Thunderbolt!!!.... I don't really have a Pikachu.",
-        "repeat": "I wish I could have a Pikachu for real",
+        "repeat": "I wish I could have a Pikachu for real.",
         "first_win": "Have this Pikachu card and if you get a real Pikachu can you let me have it?",
-        "rematch_win": "I still don't have a Pikachu at all",
+        "rematch_win": "I still don't have a Pikachu at all.",
         "loss": "My Pikachu would be really strong too!"
       },
       "when": [
@@ -1964,10 +1964,10 @@
       },
       "requires": "not beaten: Pikachu Fan Skye",
       "says": {
-        "meet": "Some Pokemon can use fly to take you somewhere you want to go. Turns out so can Pikachu!",
-        "repeat": "I want to take a ride on a flying Pikachu",
+        "meet": "Some Pokemon can use Fly to take you somewhere you want to go. Turns out so can Pikachu!",
+        "repeat": "I want to take a ride on a flying Pikachu!",
         "first_win": "Hold onto this and try not to float away!",
-        "rematch_win": "I've never see a flying Pikachu",
+        "rematch_win": "I've never seen a flying Pikachu.",
         "loss": "You'll never catch a Pikachu that's flying away!"
       },
       "when": [
@@ -2038,10 +2038,10 @@
         ]
       },
       "says": {
-        "meet": "Thank you for getting them all to come back and stay here, I don't know the rules very well of this game but I'll play you as a thanks!",
+        "meet": "Thank you for getting them all to come back and stay here, I don't know the rules of this game very well but I'll play you as a thanks!",
         "repeat": "Want to see all of my Pikachu again?",
         "first_win": "As a thank you again, take these!",
-        "rematch_win": "My kids could learn a lot from you",
+        "rematch_win": "My kids could learn a lot from you.",
         "loss": "I didn't know Pikachu could be so strong!"
       },
       "when": [
@@ -2137,7 +2137,7 @@
         ]
       },
       "says": {
-        "meet": "Because we've just reopened the forest, my boss wants us to keep a patrol to keep an eye out for any trouble.",
+        "meet": "Because we've just reopened the forest, my boss wants us out on patrol to keep an eye out for any trouble.",
         "repeat": "Have you seen anything suspicious recently?",
         "first_win": "It's a good thing this area is so safe.",
         "rematch_win": "I need more training.",
@@ -2162,7 +2162,7 @@
         ]
       },
       "says": {
-        "meet": "You better not be up to anything. I'm the searge round ere. I'm keeping my eyes out for anything that aint right.",
+        "meet": "You better not be up to anything. I'm the sarge round 'ere. I'm keeping my eyes out for anything that ain't right.",
         "repeat": "We're lucky nothing ever really happens round these parts.",
         "first_win": "Report back to me if you see anything dodgy immediately.",
         "rematch_win": "Don't tell anyone I'm rubbish at this.",
@@ -2181,7 +2181,7 @@
       "move": "idle_down",
       "says": {
         "meet": "I can teach you to unleash your hidden potential. You have to be ready to empty your mind, focus and concentrate.",
-        "repeat": "I am now able speak to you through your mind without the need to talk.",
+        "repeat": "I am now able to speak to you through your mind without the need to talk.",
         "first_win": "You have the power. Focus. Direct. Start small and train hard.",
         "rematch_win": "You have great potential. I think you have what it takes.",
         "loss": "I was wrong. You lack the discipline it takes."
@@ -2199,9 +2199,9 @@
       "move": "idle_down",
       "says": {
         "meet": "If you relax your thoughts and focus your mind entirely, some people can move objects with natural telekinetic powers.",
-        "repeat": "I hope you've been focusing",
+        "repeat": "I hope you've been focusing.",
         "first_win": "I have a friend who can bring out your hidden powers.",
-        "rematch_win": "You have great potential. I think you have what it takes.",
+        "rematch_win": "I tried to move your cards with my mind. They didn't budge.",
         "loss": "You'll never be a master of your mind if you don't focus."
       },
       "when": [
@@ -2370,7 +2370,7 @@
         "repeat": "You not joined our crew yet?",
         "first_win": "Heh you could be cool enough to be one of us too.",
         "rematch_win": "You should really think about signing up.",
-        "loss": "You're too weak to join a cool crew like us"
+        "loss": "You're too weak to join a cool crew like us."
       },
       "when": [
         {
@@ -2431,10 +2431,10 @@
       "move": "idle_left",
       "sitting": true,
       "says": {
-        "meet": "Have you ever seen a pokemon EXPLODE before? It's CRAZY!",
+        "meet": "Have you ever seen a Pokemon EXPLODE before? It's CRAZY!",
         "repeat": "I PROMISE I haven't blown anything up!!",
-        "first_win": "Nothing worse than a dud",
-        "rematch_win": "I feel like I'm going to explode",
+        "first_win": "Nothing worse than a dud.",
+        "rematch_win": "I feel like I'm going to explode.",
         "loss": "BOOOOOOOOOOM!!!"
       },
       "when": [

@@ -29,7 +29,7 @@ var _met : Dictionary = {}
 
 func _configure() -> void:
 	title = "Field guide"
-	show_all_text = "Show all Pokemon"
+	show_all_text = "Show all Pokémon"
 	show_less_text = "Show met only"
 	# 228 wide: a tile has to hold "019 RATTATA (ALOLAN)" across its foot.
 	cell_base = Vector2(228.0, 228.0)

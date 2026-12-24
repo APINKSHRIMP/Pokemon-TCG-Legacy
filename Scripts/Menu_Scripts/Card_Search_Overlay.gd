@@ -211,7 +211,7 @@ const TRAINER_SUBS : Array = [
 #   dualtype -> more than one entry in the card's "types" array (e.g. Psychic/Metal Metagross).
 #               First appears in ex4 (Team Aqua's Cacturne, Grass/Darkness).
 const POKEMON_SUBS : Array = [
-	{"key": "ex",       "icon": "ex",       "tip": "Pokemon ex",      "gate": "ex1"},
+	{"key": "ex",       "icon": "ex",       "tip": "Pokémon ex",      "gate": "ex1"},
 	{"key": "shining",  "icon": "shining",  "tip": "Shining / Star",  "gate": "neo1"},
 	{"key": "delta",    "icon": "delta",    "tip": "Delta Species",   "gate": "ex11"},
 	{"key": "dualtype", "icon": "dualtype", "tip": "Dual Type",       "gate": "ex4"},

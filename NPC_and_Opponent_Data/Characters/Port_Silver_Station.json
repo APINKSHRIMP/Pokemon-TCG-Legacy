@@ -63,7 +63,8 @@
           "days": "7",
           "times": "M"
         }
-      ]
+      ],
+      "sleeve": "Pikachu_Kzzzap_White"
     },
     "Left Luggage Basil": {
       "at": [
@@ -95,7 +96,8 @@
           "days": "7",
           "times": "N"
         }
-      ]
+      ],
+      "sleeve": "Plushies"
     }
   }
 }

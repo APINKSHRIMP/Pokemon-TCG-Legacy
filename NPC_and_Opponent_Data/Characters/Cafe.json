@@ -60,7 +60,7 @@
     "Cafe Barista 2": {
       "says": {
         "meet": "I live my life always in a hurry...",
-        "repeat": "This job is too much for me sometimes"
+        "repeat": "This job is too much for me sometimes."
       },
       "move": {
         "pattern": "route",

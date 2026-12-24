@@ -4368,6 +4368,7 @@ func _skip_msgbox_typing() -> bool:
 # instead of one by one.
 var _plural_regex: RegEx = null
 func fix_plurals(text: String) -> String:
+	text = UITheme.accents(text)
 	if text.find("(") == -1:
 		return text
 	if _plural_regex == null:
@@ -5138,7 +5139,7 @@ func show_floating_label(message: String, spawn_position: Vector2, label_color: 
 	if message.begins_with("-") or message.begins_with("+") or message.ends_with("HP"):
 		_hp_label_any_ms = Time.get_ticks_msec()
 	var label = Label.new()
-	label.text = message
+	label.text = UITheme.accents(message)
 	
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.custom_minimum_size = Vector2(300, 0)
@@ -13022,8 +13023,10 @@ func _process(_delta: float) -> void:
 	_watch_hp_changes()
 	_poll_status_badges()
 	league_stats.poll(self)
-	if header_label != null and String(header_label.text).contains("Δ"):
-		header_label.text = String(header_label.text).replace("Δ", "δ")
+	for line: Label in [header_label, hint_label]:
+		var spelled := UITheme.accents(line.text)
+		if spelled != line.text:
+			line.text = spelled
 	# DEV: hold Ctrl to see the opponent's hand + Prize cards.
 	if DebugMode.is_enabled() and GameState.autotest == null:
 		var ctrl_held := Input.is_key_pressed(KEY_CTRL)

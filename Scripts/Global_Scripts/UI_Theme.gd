@@ -1107,19 +1107,39 @@ const _NORMAL_CASE_SMALL := ["a", "an", "and", "as", "at", "by", "for", "from", 
 	"of", "on", "or", "the", "to", "with"]
 
 static func normal_case(text: String) -> String:
+	text = accents(text)
 	if text.to_lower() == text or text.to_upper() != text:
 		return text
 	var words := text.split(" ")
 	for i in words.size():
 		var w: String = words[i].to_lower()
-		if w.begins_with("pokemon") or w.begins_with("pokémon"):
-			w = "Pokémon" + w.substr(7)
-		elif w.begins_with("pokedex") or w.begins_with("pokédex"):
-			w = "Pokédex" + w.substr(7)
-		elif w.length() > 0 and not (i > 0 and w in _NORMAL_CASE_SMALL):
+		if w.length() > 0 and not (i > 0 and w in _NORMAL_CASE_SMALL):
 			w = w.substr(0, 1).to_upper() + w.substr(1)
 		words[i] = w
 	return " ".join(words)
+
+
+## Text is written with plain letters ("Pokemon", "Cafe") and shown with the accents they really have.
+const _ACCENTED := {
+	"Pokemon": "Pokémon", "POKEMON": "POKÉMON", "Pokeball": "Poké Ball", "Pokeballs": "Poké Balls",
+	"Pokedex": "Pokédex", "POKEDEX": "POKÉDEX", "Pokegear": "Pokégear", "POKEGEAR": "POKÉGEAR",
+	"PokeNav": "PokéNav", "POKENAV": "POKÉNAV", "Poke": "Poké", "POKE": "POKÉ", "Cafe": "Café", "CAFE": "CAFÉ",
+}
+static var _accent_words: RegEx = null
+
+static func accents(text: String) -> String:
+	if text.contains("Δ"):   # no card text uses a capital delta: it's a Delta Species δ after to_upper()
+		text = text.replace("Δ", "δ")
+	if not (text.containsn("poke") or text.containsn("cafe")):
+		return text
+	if _accent_words == null:
+		_accent_words = RegEx.create_from_string("\\[img[^\\]]*\\][^\\[]*|(?<![\\w/])(%s)(?![\\w/])" % "|".join(_ACCENTED.keys()))
+	var out := ""
+	var last := 0
+	for m in _accent_words.search_all(text):
+		out += text.substr(last, m.get_start() - last) + String(_ACCENTED.get(m.get_string(), m.get_string()))
+		last = m.get_end()
+	return out + text.substr(last)
 
 
 ## Applies a role's casing to a string.

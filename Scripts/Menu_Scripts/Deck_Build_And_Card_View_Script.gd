@@ -3497,7 +3497,7 @@ func _deck_save_blocker() -> String:
 		return "Deck has too many cards. 60 cards required"
 
 	if not _deck_has_basic_pokemon():
-		return "Deck needs at least 1 Basic Pokemon"
+		return "Deck needs at least 1 Basic Pokémon"
 
 	if deck_name_edit.text.strip_edges() == "":
 		return "No Deck name entered"

@@ -93,7 +93,7 @@
 
 	"forest_sleeves": {
 		"kind": "sleeve",
-		"title": "Pokemon Sleeves",
+		"title": "Pokémon Sleeves",
 		"columns": 4,
 		"items": [
 			{"name": "Caterpie",      "cost": 150},
@@ -258,9 +258,9 @@
 
 	"harbour_market_home_beds": {
 		"kind": "bed",
-		"title": "Pokemon Beds",
+		"title": "Pokémon Beds",
 		"pages": [
-			{"title": "Pokemon Beds", "kind": "bed", "columns": 5, "show_names": true, "items": [
+			{"title": "Pokémon Beds", "kind": "bed", "columns": 5, "show_names": true, "items": [
 				{"name": "Leaf Pile Pokemon Bed",       "cost": 50},
 				{"name": "Hay Bale Pokemon Bed",        "cost": 75},
 				{"name": "Fluffy Cushion Pokemon Bed",  "cost": 100},
@@ -331,7 +331,7 @@
 
 	"forest_costumes": {
 		"kind": "costume",
-		"title": "Pokemaniac Costumes",
+		"title": "Poké Maniac Costumes",
 		"items": [
 			{"name": "Pokemaniac_Red",    "cost": 200},
 			{"name": "Pokemaniac_Blue",   "cost": 200},
