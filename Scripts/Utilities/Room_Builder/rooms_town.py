@@ -22,6 +22,7 @@ def turned(things, by):
 
 def station():
     r = Room("Port_Silver_Station", 31, 17, wall=(0, 8), floor=(4, 30), wall_rows=4)
+    interior_art.concourse(r)
     r.way_out("Port_Silver", mat=P["mat_blue"])
     train = train_side(r.w, 34)
     for x, w in ((22, 56), (84, 56), (221, 36)):

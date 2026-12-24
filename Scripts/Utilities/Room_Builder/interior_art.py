@@ -221,3 +221,38 @@ def quay_lobby(r):
             d.ellipse((u-1,y-9,u+1,y-6),'#ffe16a')
         d.ellipse((x-2,38,x+2,44),'#ffc968')
         pool(r,x,31,28,29,strength=93)
+
+def concourse(r):
+    boards(r,(144,150,150),32,16)
+    d=ImageDraw.Draw(r.ground)
+    for y in range(6,62,6):
+        for x in range(12,476,12):
+            u=x+y%12
+            d.rectangle((u,y,u+10,y+4),['#995f50','#915444','#ad7054'][x//12%3])
+    for x in [17,80,142,215,259,331,480]:
+        d.rectangle((x-3,6,x+3,63),'#243941')
+        d.line((x-1,6,x-1,62),'#739293')
+        for y in range(9,63,12):
+            d.point((x+1,y),'#d0b689')
+        for k in (-1,1):
+            if 14<x+18*k<482:
+                d.line((x,25,x+18*k,7),'#324b4d',3)
+    d.rectangle((14,6,482,10),'#263d43')
+    for x in [184,294]:
+        for u in [x-22,x+22]:
+            for y in range(113,190,9):
+                d.line((u,y,u,y+6),'#f0c147',2)
+        for y in (129,158,184):
+            d.line((x-6,y+4,x,y,x+6,y+4),'#d5d4bb',2)
+    for y in range(118,240,16):
+        d.rectangle((114,y,118,y+12),'#cec299')
+    for x in [42,116,237,376]:
+        pool(r,x,74,36,64,(255,228,176),76)
+    canopy(ImageDraw.Draw(r.over),388,119,80,(40,84,94))
+    for x,y in [(146,217),(158,208),(343,196)]:
+        d.ellipse((x-6,y,x+6,y+3),'#727679')
+        d.ellipse((x-5,y-5,x+3,y+1),'#536371')
+        d.ellipse((x,y-9,x+4,y-5),'#344853')
+        d.line((x-3,y-3,x,y-2),'#a7bdd1')
+        d.point((x+3,y-8),'#fcad44')
+        d.point((x+5,y-6),'#da8050')
