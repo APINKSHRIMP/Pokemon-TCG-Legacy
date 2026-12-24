@@ -8,9 +8,16 @@ const COLOURS := {"Ellie": "light_pink", "Olly": "aqua", "Alexander": "yellow"}
 const ORDER := ["Ellie", "Olly", "Alexander"]
 const PARTY_SPEED := 80.0
 const PARTY_GAP := 24.0
+const CATCH_UP := 1.25
+const IN_THE_WAY := 15.0
+const STEP_ASIDE := 20.0
+const BESIDE := 12.0
+const APPEAR_TIME := 0.15
 const BEAT := 0.35
 
 var _cast: Dictionary = {}
+## People walking about on their own just now: nobody_busy() waits for them.
+var _busy := 0
 var _rods: Array = []
 ## who -> a sprite worn for this scene instead of the usual one.
 var outfits: Dictionary = {}
@@ -127,37 +134,111 @@ func look_at_point(point: Vector2, seconds: float = 1.0) -> void:
 	view.create_tween().set_trans(Tween.TRANS_SINE).tween_property(view, "offset", point - player.global_position, seconds)
 
 
-## The three stand in a line behind the player (`behind` = which way that is).
-func line_up(behind: Vector2) -> void:
-	for i in ORDER.size():
-		var at := player.global_position + behind * PARTY_GAP * (i + 1)
-		if friend(ORDER[i]) == null:
-			add_friend(ORDER[i], at)
-		else:
-			friend(ORDER[i]).global_position = at
+func nobody_busy() -> void:
+	while _busy > 0:
+		await get_tree().process_frame
 
 
-## The player walks to a GLOBAL point round the walls with the others following on.
+## The three are still on the other side of the door the player has just come through: walk_party() brings them out of it
+## one after another.
+func behind_the_door() -> void:
+	for who in ORDER:
+		add_friend(who, player.global_position).modulate.a = 0.0
+
+
+## The player walks to a GLOBAL point round the walls and the others fall in behind, the nearest first. Anybody
+## standing in the way steps aside until the player is past.
 func walk_party(to: Vector2) -> void:
 	var from := player.global_position
-	var path := MapPath.find(map, from, to)
-	for i in ORDER.size():
-		var who := friend(ORDER[i])
-		if who != null:
-			who.glide_path(MapPath.trimmed(who.global_position, [from] + path, PARTY_GAP * (i + 1)), PARTY_SPEED)
-	await player_walk_path(path, PARTY_SPEED)
+	var line: Array = [from] + MapPath.find(map, from, to)
+	var length := MapPath.length(from, line)
+	var walkers := [{"who": player, "route": line, "stop": length, "after": 0.0, "aside": 0.0, "done": 0.0}]
+	var others := []
+	for actor: CutsceneActor in ORDER.map(friend):
+		if actor != null:
+			others.append([actor] + MapPath.nearest(line, actor.global_position, PARTY_GAP * 4.0))
+	others.sort_custom(func(a: Array, b: Array) -> bool:
+		return a[1] < b[1] or (is_equal_approx(a[1], b[1]) and a[2] < b[2]))
+	for i in others.size():
+		walkers.append(_fall_in(others[i][0], others[i][1], others[i][2], others[i][3], line, length, PARTY_GAP * (i + 1)))
+	var walked := 0.0
+	while walkers.any(func(w: Dictionary) -> bool: return w["done"] < w["stop"]):
+		var step := PARTY_SPEED * get_process_delta_time()
+		walked += step
+		for w: Dictionary in walkers:
+			var goal := minf(maxf(walked - w["after"], minf(walked, w["aside"])), w["stop"])
+			_walk_on(w, minf(goal, w["done"] + step * CATCH_UP))
+		await get_tree().process_frame
 	await wait(BEAT)
 
 
-## The three come up beside the player, two on one side and one on the other, all looking at `point`.
+## How one of the others joins the line `gap` px behind the player: `along` / `off` / `corner` are MapPath.nearest()'s.
+func _fall_in(actor: CutsceneActor, along: float, off: float, corner: int, line: Array, length: float, gap: float) -> Dictionary:
+	var route: Array = [actor.global_position]
+	var aside := 0.0
+	if along > 0.0 and off < IN_THE_WAY:
+		var out: Vector2 = line[corner - 1].direction_to(line[corner]).orthogonal() * STEP_ASIDE
+		var spot := actor.global_position + out
+		route.append(spot if MapPath.is_free(map, spot) else actor.global_position - out)
+		aside = STEP_ASIDE
+	route.append(MapPath.along(line, along)[0])
+	var joins := MapPath.length(route[0], route)
+	route.append_array(line.slice(corner))
+	return {"who": actor, "route": route, "stop": maxf(joins + length - along - gap, aside), "after": along + gap - joins,
+			"aside": aside, "done": 0.0}
+
+
+## Puts a walker `far` px along their route, walking, or standing if that is where they are already.
+func _walk_on(walker: Dictionary, far: float) -> void:
+	var who: Node2D = walker["who"]
+	var sprite: AnimatedSprite2D = who.animated_sprite
+	if far <= walker["done"]:
+		if sprite.animation.begins_with("walk_"):
+			sprite.speed_scale = 1.0
+			sprite.play(sprite.animation.replace("walk_", "idle_"))
+		return
+	if who.modulate.a == 0.0:
+		who.create_tween().tween_property(who, "modulate:a", 1.0, APPEAR_TIME)
+	walker["done"] = far
+	var at := MapPath.along(walker["route"], far)
+	who.global_position = at[0]
+	if who is CutsceneActor:
+		who.face_along(at[1])
+		sprite.speed_scale = PARTY_SPEED / CutsceneActor.ANIM_REFERENCE_SPEED
+		sprite.play("walk_" + who.current_facing)
+	else:
+		var way: Vector2 = at[1]
+		who.current_direction = ("right" if way.x > 0.0 else "left") if absf(way.x) > absf(way.y) else ("down" if way.y > 0.0 else "up")
+		sprite.speed_scale = PARTY_SPEED / PLAYER_ANIM_REFERENCE_SPEED
+		sprite.play("walk_" + who.current_direction)
+
+
+## The three come up beside the player in a row, each on the side they are nearest, and everyone looks at `point`.
 func gather(point: Vector2) -> void:
-	var side := player.global_position.direction_to(point).orthogonal() * PARTY_GAP
+	var side := player.global_position.direction_to(point).orthogonal()
 	if absf(side.x) > absf(side.y) and side.x < 0.0:
 		side = -side
-	for i in ORDER.size():
-		friend(ORDER[i]).glide_to(player.global_position + side * [-1.0, 1.0, 2.0][i], PARTY_SPEED)
-	await wait(0.7)
+	var others := ORDER.map(friend)
+	others.sort_custom(func(a: Node2D, b: Node2D) -> bool:
+		return a.global_position.distance_to(player.global_position) < b.global_position.distance_to(player.global_position))
+	var stand := {-1: 0, 1: 0}
+	for actor: CutsceneActor in others:
+		var off := (actor.global_position - player.global_position).dot(side)
+		var way: int = (-1 if stand[-1] <= stand[1] else 1) if absf(off) < BESIDE else int(signf(off))
+		if not MapPath.is_free(map, player.global_position + side * PARTY_GAP * (stand[way] + 1) * way):
+			way = -way
+		stand[way] += 1
+		_come_to(actor, player.global_position + side * PARTY_GAP * stand[way] * way)
+	await nobody_busy()
 	all_face(point)
+
+
+func _come_to(actor: CutsceneActor, spot: Vector2) -> void:
+	_busy += 1
+	if actor.modulate.a == 0.0:
+		actor.create_tween().tween_property(actor, "modulate:a", 1.0, APPEAR_TIME)
+	await actor.glide_to(spot, PARTY_SPEED)
+	_busy -= 1
 
 
 ## One person walks to a GLOBAL point round the walls.

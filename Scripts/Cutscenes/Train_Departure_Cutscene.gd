@@ -100,12 +100,15 @@ func _arrive() -> void:
 	for i in FRIENDS.size():
 		var who: String = FRIENDS[i]["who"]
 		var spot: Vector2 = FRIENDS[i]["at"]
-		var actor := add_friend(who, DOOR + Vector2(0, i * 14.0), "up")
+		var actor := add_friend(who, DOOR, "up")
+		actor.visible = false
 		actor.set_meta("walking", true)
-		_walk_in(actor, [Vector2(DOOR.x, AISLE_Y + i * 6.0), Vector2(spot.x, AISLE_Y + i * 6.0), spot])
+		_walk_in(actor, [Vector2(DOOR.x, AISLE_Y + i * 6.0), Vector2(spot.x, AISLE_Y + i * 6.0), spot], i * PARTY_GAP / WALK)
 
 
-func _walk_in(actor: CutsceneActor, path: Array) -> void:
+func _walk_in(actor: CutsceneActor, path: Array, after: float) -> void:
+	await wait(after)
+	actor.visible = true
 	await actor.walk_path(path, WALK)
 	if is_instance_valid(actor):
 		actor.face("up")

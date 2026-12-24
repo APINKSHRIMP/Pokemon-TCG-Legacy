@@ -7,7 +7,7 @@ This file was rewritten on the afternoon of 24 December 2026 after Olly looked a
 
 - **Packs: "terrible compared to mine".** One template in different colours is not what a set looks like. Each pack has to be **the real English booster of that set**, copied as closely as possible, in HD.
 - **City: "too varied and wrong sizes".** Every building sheet got emptied onto the map. Homes should all look alike and stand behind walls; only real places get a special building.
-- **Rooms:** they have to look human. Chairs face the wrong way, and the view out of the train stands still.
+- **Rooms:** they have to look human. Chairs face the wrong way.
 - **VS cards:** they have to be **the official Japanese cards**, with the Japanese words taken off and English put on in the real card font.
 - **Southern Islands:** the font is wrong. It has to look exactly like a real card.
 
@@ -26,24 +26,15 @@ Olly plays games on the main monitor while you work. Nothing of yours may open t
 
 ## 4. Job 1: the packs, the real ones
 
-**The front of every official booster is in `D:\PKM TCG LEGACY\Card Maker\Official packs`**, one picture per set with all its designs (from https://www.elitefourum.com/t/english-and-japanese-booster-pack-arts/28522). They show you exactly what to copy, but each pack is only about
-620 px tall there: **never enlarge those into the game.**
+**Where it stands:** your fronts from the afternoon of 24 December have the right Pokemon and the right logos. Their backgrounds are drawn out of plain shapes (flat pyramid, grey tubes instead of the silver ribbon, stripes instead of the
+Gym's lights), the Gym people are cut out with straight edges and the colours are paler than the print. **They stay on your branch: don't push them.** The three Southern Islands fronts are good, keep those.
 
-**Everything you need is on this PC. You don't have to download or search for anything.**
+**The new way: `D:\PKM TCG LEGACY\Card Maker\Pack kit`. Read `READ ME.txt` there first.** It has every official front straight, clean and in game size (914 x 1452), two finished examples to match, and the tools they were made with. The real front is the
+bottom layer, so there is no background to draw any more. You lay the original artwork and the logos exactly on top and take off the line with the number of cards.
 
-**The original artwork behind every front is in `D:\PKM TCG LEGACY\Card Maker\Original artwork`**, one folder per set, big and clean, nearly all cut out already. Each file starts with the name of our pack (`base1_a Charizard.png`) and shows the same drawing in the same pose as the
-official front. Read `LIST.txt` in it first: it says what is special about a set and where a small bit has to come from the pack picture.
+The artwork and the logos are in `D:\PKM TCG LEGACY\Card Maker\Original artwork` (`LIST.txt` says what is special). **Everything you need is on this PC. Don't search, download, generate or draw anything, and never type a logo or a set name yourself.**
 
-**Every logo is in that folder too**, big, sharp and see-through: `<Set> logo.png` in each set's folder, and in `_On every pack` the Pokemon logo and the red "Trading Card Game" plate exactly as the old packs have it (Olly's packs have the later one with narrow letters: don't use it).
-For Pokemon VS the logo and the lines at the bottom are already redrawn in English. Never type a logo or a set name yourself. Bigger photos of some packs and boxes for the backgrounds: `Official packs\Bigger photos`.
-
-1. **Rebuild each front in HD from its real parts:** the artwork and the logos from that folder, and the background repainted from the scan at full size.
-2. Lay yours over the official one at half strength: the logo, the artwork and the set name sit in the same places, at the same size.
-3. Match the colours of the artwork to the pack, not the other way round: the scans of the drawings are a little paler or a little stronger than the print.
-
-**Take off:** the "11 additional game cards" (or "11 Tradable Game Cards") line, the "1st Edition" stamp, bar codes and small print. Fill the gap with the background, so nobody can see that something was there.
-
-**Olly's own Jungle, Fossil and Rocket packs are the standard to beat** (`Image_Assets/Packs`, bigger in `D:\PKM TCG LEGACY\Backups\Pack art before 24 December 2026`): the real logo, the real artwork, clean and sharp.
+**Take off:** the "11 additional game cards" (or "11 Tradable Game Cards") line, the "1st Edition" stamp, TM and (R), bar codes and small print. Nobody may see that something was there.
 
 | Files | The official front |
 |---|---|
@@ -63,10 +54,8 @@ For Pokemon VS the logo and the lines at the bottom are already redrawn in Engli
 | `si1_a` to `_c` | Never sold as boosters in English. Copy the real product: the Japanese "Tropical Island" and "Rainbow Island" packs and the English Southern Islands folder. The six pictures the cards are cut from and the Rainbow Island folder are in `Original artwork`, 4096 px wide |
 | `bonus1_a` to `_c`, `starter1_a` | Olly's own ideas: your three new Base Set fronts in black and white with "Bonus Pack", and the three starters on one Base Set front with "Starter Pack" |
 
-**The VS packs are in `Official packs` in big too**, straight and clean: `3v7qbdjxnnzt0n8ma5hm3bl29bzr.webp` (Will), `vd3e9jjaqynimk43znotn3mji9hm.webp` (Janine), `owtqdmmkeovoiwybtaqqycp9gk1n.webp` (Clair).
-
 Format: `.webp`, quality 92, 914 x 1452, transparent outside the pack, with the real crimped ends. The top 11 % is torn off when a pack is opened: logo below that line. Leave `Image_Assets/Theme_Decks` alone.
-**Finish Base Set and Neo Genesis first, put them next to the official ones, and go on only when a stranger would take them for the real packs.** Then look at some in the shop:
+**Finish Base Set and Neo Genesis first, put them next to the two examples, and go on only when they are just as good.** Then look at some in the shop:
 `python Scripts/Utilities/quiet_run.py res://Scenes/Autotest/Dev_Check.tscn -- --window=1920x1080 --map=Card_Mart --day=2 --time=Afternoon --unlock=base2,base3 "--keys=wait1,menu:Pack_Purchase,wait2,shot" --out=FOLDER`
 
 ## 5. Job 2: Port Silver, planned like a real city
@@ -127,18 +116,19 @@ Then go through every other chair, stool, sofa, bed, screen and till in chapter 
 - `Port_Silver_Flats`: the stairs are a red escalator, there are zigzag lines on the floor, and six identical pictures hang over the washing machines.
 - `Port_Silver_Food_Hall`: a carpet on a wet market floor. `Port_Silver_Restaurant`: the carpet looks like a runway.
 
-**The train.** Claude makes the view move: it rushes past while the friends talk, slows down when the arrival is announced and stops at the platform. You draw it:
+**The train is done, and the view moves.** When you touch the carriage or the strips again, these have to stay:
 
-- `Train_Interior`: a real carriage. Seats in pairs facing each other across a table, a luggage rack over the windows, lamps, doors at both ends, and one long row of big windows. **The glass is a real hole: fully see-through pixels in the sheet.**
-- `Image_Assets/Map_Objects/Train_View/`, as `.png`, 1024 x 64, one pixel of art for one pixel of the game, in daylight. The first four repeat without a seam from left to right; everything but the sky is see-through where there is nothing:
-  `Sky.png` (clouds), `Sea.png` (horizon, islands, a few boats), `Shore.png` (fields, trees, small houses), `Near.png` (poles, fences, bushes that rush by), and two that pass only once: `City.png` (the edge of Port Silver with your new houses, the
-  arches and the tower) and `Station.png` (the platform at Port Silver: signs, lamps, benches, people waiting).
+- The glass is a real hole (fully see-through pixels) between y 24 and y 52. The camera stands still at zoom 4 with the whole carriage above the talking box.
+- `Image_Assets/Map_Objects/Train_View/`: `.png`, 1024 x 64, daylight. `Sky`, `Sea`, `Shore`, `Near` repeat without a seam, `City` and `Station` pass once. **New: `Shore_Open_Lights`, `City_Open_Lights` and `Station_Open_Lights`** are the lit windows and
+  lamps of those strips on nothing, same size and place. Redraw them with the strip, or the lights hang in the air after dark.
+- `Station.png`: on the sign in the middle, the gap between PORT and SILVER stays at x 509. That is where the window post is when the train stands still.
+- The same strips, the train, the bridge and the sea pass by in the train and boat crossings (`Travel_Crossing.gd`): `Image_Assets/Map_Objects/Train/` with `Train`, `Bridge`, `Sea_Backdrop`, `Sea_Gallop` and their `_Open_Lights`.
+- The bags people take down from the rack are in `Map_Objects/Train_Bags/`, one colour each. The rack in the room has no bags painted on it.
 
 **Rooms you haven't done yet, in this order:**
 
 | Scene | Aim for |
 |---|---|
-| `Train_Interior` | See above |
 | `Port_Silver_Town_Hall` (Neo League) | Stone, columns, portraits, ticket queue, service windows with the seats facing them |
 | `Neo_Tournament_Reception`, `Neo_Tournament_Hall` | A modern arena, not the gym hall in another colour: dark floor, light strips, big screens, raked stands that look at the tables |
 | `Southern_Island_Card_Hut`, `_Gift_Hut`, `_Bait_Hut`, `_Lodge` | Four different huts: driftwood and shells; a surf shack; a fisherman's shed with nets and tanks; a breezy beach house |
@@ -208,7 +198,8 @@ Measured on real cards at 600 x 825. "Width" means the letters are squeezed to t
 - `Port_Silver_Restaurant`: `Server`, `Games_Champion`, `Table_Player`, `_Ellie`, `_Olly`, `_Alexander` (one table). `Port_Silver_Food_Hall`: `Food_Seller`. `Port_Silver_Gift_Shop`: `Gift_Seller`, `Doll_Seller`.
 - `Port_Silver_Town_Hall`: `Registrar`, `Points_Shop`. `Port_Silver_Lake`: `Gang_1` to `Gang_4`.
 - `Neo_Tournament_Reception`: `Desk`. `Neo_Tournament_Hall`: the eight leaders by name, `Announcer`, and `Seats` with its 30 seats.
-- `Train_Interior`: `Player_Bag`, `Luggage_Rack`, `Thief_Enter`, `Thief_Exit`, `Seat_Player`, `_Ellie`, `_Olly`, `_Alexander`.
+- `Train_Interior`: `Luggage_Rack` and the seven bags on it (`Bag_Alexander`, `Bag_Passenger_4`, `Bag_Ellie`, `Bag_Passenger_Asleep`, `Bag_Player`, `Bag_Passenger_2`, `Bag_Olly`), `Thief_Enter`, `Thief_Exit`, `Door_Left`, `Door_Right`,
+  `Seat_Player`, `_Ellie`, `_Olly`, `_Alexander`, `Passenger_1` to `_4`, `Passenger_Asleep`.
 - `Southern_Island`: `Boat_Arrival`, `Boat_Captain`, `Kiosk`, `Points_Shop`, `Kahuna_Nanu`, `Kahuna_Hapu`, `Kahuna_Olivia`, `Fishing_Player`, `_Olly`, `_Ellie`. Huts: `Card_Seller`, `Gift_Seller`, `Bait_Seller`, `Bed`, `Pokemon_Bed`.
 
 **Room to move.** Story scenes walk several people around these spots, so keep the floor open for about 100 px beside and below `Train_Arrival`, `Station_Front`, `Hotel_Front`, `Docks_Alexander`, `Docks_Bill` (and 180 px to its right),

@@ -23,10 +23,6 @@ const BUBBLE_Y_OFFSET := -19.0
 const CRY_INTERVAL := 2.0
 const CRY_CHANCE := 5.0
 const FISHING_CRY_CHANCE := 0.4
-## The sleeping "z": seconds per float, how far it rises (world px), its size.
-const SLEEP_Z_PERIOD := 1.8
-const SLEEP_Z_RISE := 10.0
-const SLEEP_Z_FONT_SIZE := 9
 # -----------------------------------------------------------------------------
 
 ## Every overworld Pokémon of every template (SUPER FOOD looks them up through it).
@@ -74,7 +70,7 @@ var _frame: int = 0
 var _anim_time: float = 0.0
 var _bubble: Sprite2D = null
 var _is_gone: bool = false
-var _sleep_z: Label = null
+var _sleep_z: SleepZ = null
 
 static var _art_rows_cache: Dictionary = {}
 
@@ -280,29 +276,12 @@ func start_sleep_z() -> void:
 	_apply_region()
 	if _sleep_z != null:
 		return
-	_sleep_z = Label.new()
-	_sleep_z.text = "z"
-	_sleep_z.add_theme_font_size_override("font_size", SLEEP_Z_FONT_SIZE)
-	_sleep_z.add_theme_color_override("font_color", Color(1, 1, 1))
-	_sleep_z.add_theme_color_override("font_outline_color", Color(0.1, 0.1, 0.2))
-	_sleep_z.add_theme_constant_override("outline_size", 3)
-	_sleep_z.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_sleep_z.z_index = 5
-	add_child(_sleep_z)
-	var top := (art_top - cell.y * 0.5) * draw_scale()
-	var start := Vector2(4, top - 10)
-	var tween := _sleep_z.create_tween().set_loops()
-	tween.tween_callback(func():
-		_sleep_z.position = start
-		_sleep_z.modulate.a = 0.0)
-	tween.tween_property(_sleep_z, "modulate:a", 1.0, SLEEP_Z_PERIOD * 0.3)
-	tween.parallel().tween_property(_sleep_z, "position", start + Vector2(4, -SLEEP_Z_RISE), SLEEP_Z_PERIOD)
-	tween.tween_property(_sleep_z, "modulate:a", 0.0, SLEEP_Z_PERIOD * 0.3)
+	_sleep_z = SleepZ.over(self, Vector2(4, (art_top - cell.y * 0.5) * draw_scale() - 10))
 
 
 func stop_sleep_z() -> void:
 	if _sleep_z != null:
-		_sleep_z.free()   # now, not at frame end: its looping tween's callbacks use _sleep_z
+		_sleep_z.queue_free()
 		_sleep_z = null
 
 

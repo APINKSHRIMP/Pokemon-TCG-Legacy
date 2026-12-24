@@ -98,8 +98,8 @@ func run_outside() -> void:
 	player_face("down")
 	await wait(0.8)
 	await player_walk_to(door + Vector2(0, 40))
-	var spots := {"Ellie": Vector2(0, 8), "Olly": Vector2(-28, 16), "Alexander": Vector2(28, 16)}
-	for who in ORDER:
+	var spots := {"Ellie": Vector2(0, 8), "Olly": Vector2(28, 16), "Alexander": Vector2(-28, 16)}
+	for who in ["Olly", "Alexander", "Ellie"]:
 		var actor := add_friend(who, door)
 		actor.modulate.a = 0.0
 		actor.create_tween().tween_property(actor, "modulate:a", 1.0, 0.2)

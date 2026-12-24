@@ -180,12 +180,13 @@ def stops(layers):
         for y in (31,35,40):
             panel(d,x+14,y,44,3,'#aa6045',DARK)
             panel(d,x+15,y,42,1,'#f9b66d')
-    for x in (105,470,866):
-        board=sign('PORT SILVER',board=(32,85,105,255))
+    # the train stops at the middle one, with a window post between its two words (STATION_MIDDLE in Train_View.gd)
+    for x,name in ((105,'PORT SILVER'),(470,'PORT     SILVER'),(866,'PORT SILVER')):
+        board=sign(name,board=(32,85,105,255))
         for u in (x+4,x+board.width-7):
             panel(d,u,25,3,15,DARK)
         station.alpha_composite(board,(x,24))
-    for i,x in enumerate((92,188,219,300,352,366,555,675,785,798,957)):
+    for i,x in enumerate((92,188,219,300,352,366,576,675,785,798,957)):
         y=50+i%3
         for u in (-4,1):
             panel(d,x+u,y-9,3,9,DARK)
@@ -198,8 +199,50 @@ def stops(layers):
     return layers
 
 
+def lights(layers):
+    """What glows after dark in the layers that have lamps or windows: a picture of the same size, see-through elsewhere."""
+    def rgb(c):
+        return tuple(int(c[i:i+2],16) for i in (1,3,5))
+    def lamps(name,colours):
+        im=layers[name]
+        out=Image.new('RGBA',im.size)
+        on={}
+        rng=Random(41)
+        for y in range(H):
+            for x in range(W):
+                hit=colours.get(im.getpixel((x,y))[:3])
+                if hit is None:
+                    continue
+                colour,share,cell=hit
+                key=(colour,cell(x,y))
+                if key not in on:
+                    on[key]=rng.random()<share
+                if on[key]:
+                    out.putpixel((x,y),rgb(colour)+(255,))
+        return out
+    one=lambda x,y:0
+    flat=lambda x,y:((x-45)//80,(x-45)%80//27,(y+14)//32)
+    office=lambda x,y:((x-908 if x>800 else x-365)//7,(y-12)//6,x>800)
+    out={'Shore':lamps('Shore',{rgb('#4c7884'):('#ffd98a',0.8,lambda x,y:x//24)}),
+        'City':lamps('City',{rgb('#a4cedd'):('#ffdc93',0.7,flat),rgb('#637d91'):('#f6dc9c',0.45,office),rgb('#ec4d43'):('#ff6a5a',1,one)}),
+        'Station':lamps('Station',{rgb('#fff2b3'):('#fff2b3',1,one),rgb('#fff6d6'):('#fff6d6',1,one)})}
+    halo=Image.new('RGBA',(W,H))
+    for x in range(32,W,196):
+        for v in range(H):
+            for u in range(max(0,x-20),min(W,x+20)):
+                far=((u-x)**2+(v-28)**2)**0.5
+                if far<20:
+                    halo.putpixel((u,v),(255,214,130,round(92*(1-far/20)**1.5)))
+    halo.alpha_composite(out['Station'])
+    out['Station']=halo
+    return out
+
+
 def save_views():
     root=Path(PROJECT)/'Image_Assets/Map_Objects/Train_View'
     root.mkdir(parents=True,exist_ok=True)
-    for name,im in stops(landscape()).items():
+    layers=stops(landscape())
+    for name,im in layers.items():
         im.save(root/(name+'.png'))
+    for name,im in lights(layers).items():
+        im.save(root/(name+'_Open_Lights.png'))

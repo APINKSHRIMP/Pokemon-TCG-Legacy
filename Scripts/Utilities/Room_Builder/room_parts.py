@@ -116,9 +116,14 @@ def wall_shelf(w, things):
     goods = row_of(things, w - 4)
     out = Image.new("RGBA", (w, goods.height + 4))
     out.alpha_composite(goods, (2, 0))
-    out.paste(LINE, (0, goods.height, w, goods.height + 4))
-    out.paste((214, 156, 96, 255), (1, goods.height + 1, w - 1, goods.height + 2))
-    out.paste((176, 116, 74, 255), (1, goods.height + 2, w - 1, goods.height + 3))
+    out.alpha_composite(shelf_board(w), (0, goods.height))
+    return out
+
+
+def shelf_board(w):
+    out = Image.new("RGBA", (w, 4), LINE)
+    out.paste((214, 156, 96, 255), (1, 1, w - 1, 2))
+    out.paste((176, 116, 74, 255), (1, 2, w - 1, 3))
     return out
 
 

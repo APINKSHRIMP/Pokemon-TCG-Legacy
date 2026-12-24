@@ -21,6 +21,7 @@ extends Node
 ##   --play=new|rules|played|expert  starts the real game with that answer at the taxi ride (--play=continue: carries on from the last save) and presses --keys in it
 ##     --speed=3                    everything runs that much faster;  --strict  stops at the first until: / when: that never comes true
 ##     --overlaps                   prints everybody who stands on top of somebody else during a cutscene
+##       --trace=NAME,NAME            and where these people are, ten times a second
 ##     --monkey=SECONDS [--seed=1]  a restless player for that much game time: random keys, clicks, doors, people, matches won and
 ##                                  lost. Prints STUCK when nothing new happens any more. Headless with --fixed-fps 60 it is quick
 ##       --table=SECONDS             how long each match lasts (25), watching for cards that are in two places or in none; for that,
@@ -72,6 +73,9 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var parts := a.trim_prefix("--").split("=", true, 1)
 		_args[parts[0]] = parts[1] if parts.size() > 1 else ""
+	if DisplayServer.get_name() == "headless":
+		get_window().size = Vector2i(1920, 1080)
+		get_tree().process_frame.connect(func() -> void: RenderingServer.frame_post_draw.emit())   # menus and matches wait for it
 	if _args.has("scripts"):
 		_check_scripts()
 		get_tree().quit()
@@ -120,6 +124,10 @@ func _process(delta: float) -> void:
 		if scene.has_node("Player"):
 			people.append(scene.get_node("Player"))
 		people = people.filter(func(who: Node2D) -> bool: return who.is_visible_in_tree() and who.modulate.a > 0.5)
+		var traced := String(_args.get("trace", "")).split(",", false)
+		for who: Node2D in people:
+			if _who(who) in traced:
+				print("TRACE %.1f %s %s" % [_now, _who(who), who.global_position.round()])
 		for i in people.size():
 			for j in range(i + 1, people.size()):
 				var gap: Vector2 = (people[i].global_position - people[j].global_position).abs()
@@ -161,9 +169,6 @@ func _play_on(from: String) -> void:
 
 
 func _monkey(seconds: float) -> void:
-	if DisplayServer.get_name() == "headless":
-		get_window().size = Vector2i(1920, 1080)
-		get_tree().process_frame.connect(func() -> void: RenderingServer.frame_post_draw.emit())   # menus and matches wait for it
 	_match_tester = load("res://Scripts/Autotest/Autotest_Runner.gd").new()
 	var dice := RandomNumberGenerator.new()
 	dice.seed = int(_args.get("seed", "1"))

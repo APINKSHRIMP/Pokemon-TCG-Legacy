@@ -139,9 +139,9 @@ static var _sheet_materials := {}   # sheet path + lights suffix -> ShaderMateri
 static var _lights_suffix := OPEN_LIGHTS_SUFFIX   # set by apply_time, read when a tilemap is graded
 
 
-## Writes the four globals for a moment on the clock: the colour blended between the two
-## neighbouring peaks in GRADE_PEAK_HOURS.
-static func apply_clock(hours: float, slot: String, interior: bool = false) -> void:
+## The grade for a moment on the clock: its four rows, blended between the two neighbouring peaks in
+## GRADE_PEAK_HOURS. curve.w is how far the lamps are on.
+static func rows_at(hours: float, interior: bool = false) -> Dictionary:
 	var low: Array = GRADE_PEAK_HOURS[0]
 	var high: Array = GRADE_PEAK_HOURS[GRADE_PEAK_HOURS.size() - 1]
 	for i in GRADE_PEAK_HOURS.size() - 1:
@@ -150,19 +150,33 @@ static func apply_clock(hours: float, slot: String, interior: bool = false) -> v
 			high = GRADE_PEAK_HOURS[i + 1]
 			break
 	var t := clampf(inverse_lerp(float(low[0]), float(high[0]), hours), 0.0, 1.0)
-	if interior:
-		pass
 	var a := _resolved_grade(String(low[1]), interior)
 	var b := _resolved_grade(String(high[1]), interior)
 	var c: Vector3 = (a["curve"] as Vector3).lerp(b["curve"], t)
+	return {
+		"red": (a["red"] as Vector4).lerp(b["red"], t),
+		"green": (a["green"] as Vector4).lerp(b["green"], t),
+		"blue": (a["blue"] as Vector4).lerp(b["blue"], t),
+		"curve": Vector4(c.x, c.y, c.z, lights_strength(hours)),
+	}
+
+
+## Writes the globals every world shader reads.
+static func apply_clock(hours: float, slot: String, interior: bool = false) -> void:
 	_lights_suffix = CLOSED_LIGHTS_SUFFIX if CLOSED_LIGHTS_TIMES.has(slot) else OPEN_LIGHTS_SUFFIX
-	RenderingServer.global_shader_parameter_set("tod_red", (a["red"] as Vector4).lerp(b["red"], t))
-	RenderingServer.global_shader_parameter_set("tod_green", (a["green"] as Vector4).lerp(b["green"], t))
-	RenderingServer.global_shader_parameter_set("tod_blue", (a["blue"] as Vector4).lerp(b["blue"], t))
-	RenderingServer.global_shader_parameter_set("tod_curve", Vector4(c.x, c.y, c.z, lights_strength(hours)))
+	var rows := rows_at(hours, interior)
+	for row: String in rows:
+		RenderingServer.global_shader_parameter_set("tod_" + row, rows[row])
 	_apply_glint(hours)
 	_apply_wind(hours)
 	_apply_wave(hours)
+
+
+## The grade on one picture with an hour of its own (Passing_Scenery.gdshader): outdoors, or `lit` by lamps.
+static func tint(picture: ShaderMaterial, hours: float, lit: bool = false) -> void:
+	var rows := rows_at(hours, lit)
+	for row: String in rows:
+		picture.set_shader_parameter("view_" + row, rows[row])
 
 
 ## Lamp / lighthouse glints at night are separate (World_Time_Grade lamp_glint_*).

@@ -160,6 +160,10 @@ const INTERIORS := {
 	"Southern_Island_Bait_Hut":    ["Southern_Island", Vector2(236, 432)],
 	"Port_Silver_Station":         ["Port_Silver", Vector2(296, 336)],
 	"Port_Silver_Hotel":           ["Port_Silver", Vector2(296, 204)],
+	"Port_Silver_Hotel_Corridor":  ["Port_Silver", Vector2(296, 204)],
+	"Port_Silver_Hotel_Room":      ["Port_Silver", Vector2(296, 204)],
+	"Port_Silver_Hotel_Room_Alexander": ["Port_Silver", Vector2(296, 204)],
+	"Port_Silver_Hotel_Room_Olly_Ellie": ["Port_Silver", Vector2(296, 204)],
 	"Port_Silver_Card_Mart":       ["Port_Silver", Vector2(434, 204)],
 	"Port_Silver_Town_Hall":       ["Port_Silver", Vector2(576, 204)],
 	"Port_Silver_Food_Hall":       ["Port_Silver", Vector2(432, 332)],
@@ -167,6 +171,7 @@ const INTERIORS := {
 	"Port_Silver_Restaurant":      ["Port_Silver", Vector2(718, 328)],
 	"Port_Silver_Flats":           ["Port_Silver", Vector2(144, 204)],
 	"Neo_Tournament_Reception":    ["Port_Silver", Vector2(724, 202)],
+	"Neo_Tournament_Hall":         ["Port_Silver", Vector2(724, 202)],
 }
 
 # ─── TWEAKABLE: the controls + legend panels either side of the phone ─────────
