@@ -1,6 +1,7 @@
 """The rest of Port Silver, the Neo tournament, the train and the island huts."""
 import os
 import interior_art
+import railway
 
 from room_kit import LINE, PROJECT, Image, Room, beside, carpet, flip, on_top, sea_window, shade, sign, stack
 from room_parts import (PACK_COLOURS, ball, banner, booster, counter, deck_box, doll, hatbox, led_board, led_number, match_table,
@@ -354,27 +355,23 @@ def tournament_hall():
 
 
 def train():
-    r = Room("Train_Interior", 26, 10, wall=(11, 15), floor=(8, 30))
-    for i, x in enumerate((44, 104, 164)):
-        r.hang(sea_window(44, 30), x, 9)
-    r.hang(sea_window(44, 30), 372, 9)
+    r = Room("Train_Interior", 26, 10, wall=(11, 15), floor=(8, 30), wall_rows=4)
+    railway.carriage(r)
+    railway.save_views()
     # the luggage rack: one black bag that belongs to somebody else, and a gap beside it for the player's
     ours = suitcase((40, 40, 56))
     bags = [suitcase((150, 90, 60)), suitcase((74, 112, 160)), hatbox((206, 110, 150)), suitcase((86, 132, 92)), ours,
             Image.new("RGBA", ours.size, (0, 0, 0, 1)), suitcase((178, 78, 66))]
     rack = wall_shelf(118, bags)
-    r.hang(rack, 268, 24)
+    r.hang(rack, 268, 2)
     ours.save(os.path.join(PROJECT, "Image_Assets", "Map_Objects", "Black_Bag.png"))
-    r.marker("Player_Bag", 268 + 26, 24 + rack.height - 4 - ours.height / 2)
-    r.marker("Luggage_Rack", 268, 40)
+    r.marker("Player_Bag", 268 + 26, 2 + rack.height - 4 - ours.height / 2)
+    r.marker("Luggage_Rack", 268, 50)
     r.marker("Thief_Enter", 28, 76)
     r.marker("Thief_Exit", 388, 76)
     # seats four and four about a table
     for x in (76, 208, 340):
         r.stand(on_top(P["table_pale"], *([(P["plate"], 5, 14), (P["pie"], 21, 28)] if x == 208 else [(P["coffee"], 12, 20)] if x == 76 else [(P["fruit"], 12, 22)])), x, 146, tall=False)
-        for side, chair in ((-28, "seat_blue_right"), (28, "seat_blue_left")):
-            for y in (112, 136):
-                r.put(P[chair], x + side - 5, y - 10)
     r.marker("Seat_Player", 180, 112)
     r.marker("Seat_Ellie", 236, 112)
     r.marker("Seat_Olly", 236, 136)

@@ -73,9 +73,12 @@
 
 ## Pictures
 
+- Train • Six clear windows, 12 inward-facing seats, overhead luggage and six 1024 x 64 scenery layers. Day, night and walk checked.
+
 - Port Silver exterior • Walled terraces and Quayside Flats, joined hotel wings, civic pair, markets, station taxis, arena booths and matching warehouses. Day, night and walk checked. 0 content errors.
 
 ### For Claude
+- Train_View PNGs ready. Draw behind Ground (z below -3), y=0, glass y=24–52. Loop Sky/Sea/Shore/Near, then City and Station once. Player_Bag is a prop above the aisle.
 - Dev_Check reported unresolved uid://bu728heuvb32t in the shop and custom_samplers errors on Port Silver. Screenshots and walk output saved.
 
 ### New (24 December, evening)
