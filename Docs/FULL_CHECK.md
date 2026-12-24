@@ -3,22 +3,63 @@
 Goes over as many sessions as it takes. Fix what is found, write it here, tick it off. **Only when every box is ticked: save, push, shut the PC down.**
 
 Also asked for in the same message, before the check:
-- [ ] New **Silver and Gold** theme. The Ruby Sapphire theme is renamed **Red and Blue**. Waking up in the Port Silver hotel sets Silver and Gold. Options can switch between them.
-- [ ] Are the evolution items in, and can they be found in Port Silver?
-- [ ] Full review of the plan (`Chapter_2/PLAN.md`, `STORY.md`): consistent, on track, no blockers.
+- [x] New **Silver and Gold** theme. The Ruby Sapphire theme is renamed **Red and Blue**. Waking up in the Port Silver hotel sets Silver and Gold. Options can switch between them.
+- [x] Are the evolution items in, and can they be found in Port Silver?
+- [x] Full review of the plan (`Chapter_2/PLAN.md`, `STORY.md`): consistent, on track, no blockers.
 
 **Widened by Olly later the same night:** look at every nook and cranny. Bugs, issues, oversights, fun tweaks, aesthetic changes, as much spit and polish as possible. Everything should look great, the pixel art
 should blend in, and it should all fit the lore. Keep going all night over as many usage sessions as it takes. Shut down only when everything that can be done unsupervised is done. Decisions that are his go on the list at the bottom.
 
 ## The seven checks (his words, shortened)
 - [ ] 1. **Functionality.** Works as expected, everything can be pressed and reacts as you would think, basic controls covered, controller and mouse/keyboard supported everywhere.
-- [ ] 2. **Balance.** Opponents start easy and slowly get hard. Cards bought fast and rewardingly enough. Cash and league/neo points worth the time. Gifts meaningful and logical. Fish fights the right length and difficulty for rarity and rod. No deck far too weak for its day.
-- [ ] 3. **Fullness.** Every NPC has audio, coin reward, cash reward, and text for win, loss and rematches.
-- [ ] 4. **Lore logic.** Right music, right style of coin, right deck and trainer type for who they are and what they say.
-- [ ] 5. **English human writing.** All text, messages and TV sound human and written by Olly.
-- [ ] 6. **Cheats and exploits.** Nothing done out of order, no unintended cheats, no way into debug mode, no clipping out of bounds.
-- [ ] 7. **Looks.** Every place looks right and makes sense: paths, layouts, interior size and proportion, shops big and full enough, sensible stock.
+- [x] 2. **Balance.** Opponents start easy and slowly get hard. Cards bought fast and rewardingly enough. Cash and league/neo points worth the time. Gifts meaningful and logical. Fish fights the right length and difficulty for rarity and rod. No deck far too weak for its day.
+- [x] 3. **Fullness.** Every NPC has audio, coin reward, cash reward, and text for win, loss and rematches.
+- [x] 4. **Lore logic.** Right music, right style of coin, right deck and trainer type for who they are and what they say.
+- [x] 5. **English human writing.** All text, messages and TV sound human and written by Olly.
+- [x] 6. **Cheats and exploits.** Nothing done out of order, no unintended cheats, no way into debug mode, no clipping out of bounds.
+- [x] 7. **Looks.** Every place looks right and makes sense: paths, layouts, interior size and proportion, shops big and full enough, sensible stock.
 
 ## Found and fixed
 
-## Needs Olly or Astra
+**1. Functionality**
+- Half the shopkeepers in Port Silver stood too far behind their counters to be talked to. Every room was rebuilt and every person in the game is now checked by a tool that walks up to them.
+- A pack from a set with no cards in it froze the game: it is skipped now. The Neo Tournament would have ended on one, so its desk stays shut until the VS set exists.
+- A deck in use can't be deleted and a deck that isn't 60 cards can't be played, so no story match can be started with a broken deck.
+- Locked doors push you back a step instead of letting you stand in them. The pause menu puts the cursor back on the tile you opened.
+- Buying evolution items, and what each one works on, in the shops and the bag.
+
+**2. Balance**
+- **The match tester was ignoring every opponent's match rules.** Fixed. Everybody with a rule (the club, the Gym Challenge, the Pikachu fans, Mewtwo) was tested again, 48 matches each, and their stars and cash corrected.
+- 27 weak decks brought up to their day. Lt. Surge was the only easy Gym Challenge leader: he now wins about as often as the others. Mewtwo used to lose three matches in four: his Pokemon have 40 more HP.
+- The three Neo starter decks beat each other 48 to 56% of the time.
+- Money: no way to buy something and sell it for more. Fish fights get longer and harder with rarity in every place, old and new.
+
+**3. Fullness**
+- Every opponent has a sleeve, a coin of their own, cash, music and all five lines. The islanders have their own music. Kahuna and Neo champion medals.
+
+**4. Lore logic**
+- Eight people shared a first name with somebody else and eight shared a face: all changed. Famous characters' faces are only used for themselves.
+
+**5. Writing**
+- Every line in the game was read: dialogue, phone, messages, signs, medals, tutorials. British spelling, no repeated lines, and Pokemon, Cafe and Poke Ball always get their accents on screen.
+
+**6. Cheats and exploits**
+- Map edges closed, the viaduct can't be walked behind, no story step can be reached out of order. Mr. Debug still works in release builds, see below.
+
+**7. Looks**
+- All nineteen indoor places on the island and in Port Silver, the city and the lake were redrawn at Celeste's scale. New: a tram, a train that comes in over the viaduct, a fountain in the lake, Pokemon asleep on the
+  roofs (Ellie mentions them on the phone), lit windows at night, thirty signs to read, and new phone maps for all three outdoor places.
+- Holo cards: the shine is slower, comes round more often and follows the picture.
+
+## Needs Olly
+- **Silver on day 4** beats a plain Neo starter deck 77% of the time. By then you'd have three days of new cards, but have a go and say if he's too much.
+- **The Fire starter** does better against Port Silver than Water or Grass (55%, 37% and 33% of matches won).
+- **Stars you gave yourself that test very differently:** Toby's Gigashock (1 star) wins 92%, Nurse Joyce's Jungle Migraine (3) 88%, Dean And Rosie's Boyfriend and Girlfriend (2) 89%. Alexander's Conversion 2 (2) wins 28% and Dexter's
+  Transform (2) 33%.
+- **The Pikachu fans** win 85 to 100% with their rules on. They're four stars now, but still only pay $55.
+- **Mewtwo's 40 HP** (`Characters/Windmill.json`) and evolution items at $250 to $600: happy with both?
+- **League rank rewards**: I picked them.
+- **Mr. Debug** can be reached in a release build. Fine while you test, but he has to go before anybody else plays it.
+
+## Needs Astra
+- Section 0 of `Chapter_2/ASTRA_WORK.md`: people for day 3 onwards in Port Silver, the eight Neo leader decks, the VS set.
