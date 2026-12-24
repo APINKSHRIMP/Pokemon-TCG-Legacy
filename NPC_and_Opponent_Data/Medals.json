@@ -1169,12 +1169,40 @@
   "name": "Gym Hero Challenge Champion",
   "group": "Feats",
   "kind": "stat",
-  "stat": "gym_challenge",
+  "stat": "flag:gym_challenge_complete",
   "tiers": [
    1
   ],
   "desc": "Complete the Gym Hero Challenge.",
   "emblem": "glyph:pokeball_crown",
+  "metal": "platinum"
+ },
+ {
+  "id": "kahuna_challenge",
+  "name": "Kahuna Challenge Champion",
+  "group": "Feats",
+  "kind": "stat",
+  "stat": "flag:kahuna_challenge_complete",
+  "after_flag": "travel_open",
+  "tiers": [
+   1
+  ],
+  "desc": "Beat all three Kahunas on Southern Island.",
+  "emblem": "glyph:palm",
+  "metal": "platinum"
+ },
+ {
+  "id": "neo_tournament",
+  "name": "Neo Gym Tournament Champion",
+  "group": "Feats",
+  "kind": "stat",
+  "stat": "flag:neo_tournament_complete",
+  "after_flag": "neo_league_registered",
+  "tiers": [
+   1
+  ],
+  "desc": "Win the Neo Gym Tournament in Port Silver.",
+  "emblem": "glyph:wing",
   "metal": "platinum"
  },
  {

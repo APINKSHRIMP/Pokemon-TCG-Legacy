@@ -597,6 +597,9 @@ def main():
     for name, c in C_OPP.items():
         if "stars" not in c:
             R.err("opponent '%s'" % name, "has no 'stars' (League Points use it)")
+        if name not in placed and c.get("coin_reward"):
+            check_coin("opponent '%s'" % name, c["coin_reward"])
+            coin_givers[c["coin_reward"]].append(name)
 
     # Flags.
     for where, flag in flags_used:
@@ -613,6 +616,9 @@ def main():
                 R.err("coin_shop_inventory.json", "coin '%s' has no art" % fn)
     except FileNotFoundError:
         pass
+    with open(os.path.join(ROOT, "Scripts", "Global_Scripts", "MapManager.gd"), encoding="utf-8") as f:
+        for place, coin in re.findall(r'const (JUICE|COINFLIP)_\w*COIN\w*: String\s*= "([^"]+)"', f.read()):
+            coin_givers[coin].append({"JUICE": "the juice bar", "COINFLIP": "the coin flipper"}[place])
     for coin, who in coin_givers.items():
         if coin in ("REPLACECOIN", ""):
             continue

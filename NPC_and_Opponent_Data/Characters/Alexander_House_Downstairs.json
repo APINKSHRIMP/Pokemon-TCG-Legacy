@@ -55,7 +55,7 @@
           "times": "M",
           "requires": "not flag: gym_challenge_complete",
           "says": {
-            "meet": "Shh, I'm testing something. If I go first and draw two Energy I win sixty one percent of the time. If I don't, I don't.",
+            "meet": "Shh, I'm testing something. If I go first and draw two Energy I win sixty-one percent of the time. If I don't, I don't.",
             "repeat": "You're affecting the results just by standing there you know."
           }
         },

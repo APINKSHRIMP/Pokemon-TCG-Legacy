@@ -20,7 +20,7 @@
           {
             "requires": "story: returned",
             "says": {
-              "meet": "So you got it back! And not a thing missing? I've been doing this twenty six years and I've never heard of a thief who tidies.",
+              "meet": "So you got it back! And not a thing missing? I've been doing this twenty-six years and I've never heard of a thief who tidies.",
               "repeat": "We haven't caught him yet. Between you and me, I'm not sure what I'd charge him with. Folding?"
             }
           }

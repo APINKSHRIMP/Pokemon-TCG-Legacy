@@ -477,7 +477,7 @@ const TRIO_LINES := {
 			["I beat [WON]! That's a professional win, that is. [NOW] will be my next professional win.", "This is a professional setback."],
 		],
 		"again": [
-			["[NOW] got lucky last time. I checked, and it was a one in forty chance. It can't happen twice.", "It has happened twice."],
+			["[NOW] got lucky last time. I checked, and it was a one-in-forty chance. It can't happen twice.", "It has happened twice."],
 			["A rematch with [NOW]. I've studied every mistake I made. It took a while.", "I've found a new one."],
 		],
 		"lost_first": [

@@ -4207,7 +4207,7 @@
       "message_colour": "lilac",
       "music": "Laid Back Battle (Pinball Blue Field)",
       "cash_reward": "150",
-      "coin_reward": "Zz Munchlax Blue"
+      "coin_reward": "Zz Silvally Silver"
     },
     "Angry Gareth": {
       "stars": 4,
@@ -4267,7 +4267,7 @@
       "message_colour": "yellow",
       "music": "Medium Battle 6 (PMDTD Cave and Side Path)",
       "cash_reward": "160",
-      "coin_reward": "Zzz Pokeball Gold"
+      "coin_reward": "Pichu Gold"
     },
     "Ghost Tour Guide Morwenna": {
       "stars": 5,
@@ -4397,7 +4397,7 @@
       "message_colour": "dark_blue",
       "music": "Hard Battle 4 (PMDX Magma Cavern)",
       "cash_reward": "190",
-      "coin_reward": "Munchlax Silver"
+      "coin_reward": "Darkrai Umbreon Silver"
     },
     "River Warden Ingrid": {
       "stars": 3,
@@ -4487,7 +4487,7 @@
       "message_colour": "green",
       "music": "Laid Back Battle (Pinball Blue Field)",
       "cash_reward": "170",
-      "coin_reward": "Munchlax Gold"
+      "coin_reward": "Zz Altaria Blue"
     },
     "Cleaner Doreen": {
       "stars": 3,
@@ -4733,7 +4733,7 @@
       "music": "Jolly_battle (Pinball Hi Score Screen)",
       "prize_cards": 4,
       "cash_reward": "85",
-      "coin_reward": "Yveltal Silver",
+      "coin_reward": "Miraidon Purple",
       "pack_reward": "neo1_a",
       "stars": 2
     },
@@ -4781,7 +4781,7 @@
       "music": "Worrying_Battle (PTCG2 GRs Fire Fighting Forts)",
       "prize_cards": 4,
       "cash_reward": "100",
-      "coin_reward": "Hydreigon Silver",
+      "coin_reward": "Koraidon Red",
       "pack_reward": "neo2_a",
       "stars": 3
     },
@@ -4974,7 +4974,7 @@
       "stars": 2,
       "cash_reward": "80",
       "message_colour": "dark_blue",
-      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "music": "Nice_battle (PTCG2 GRs Grass Water Forts)",
       "friendly_name": "Emlyn"
     },
     "Islander Gethin": {
@@ -4986,7 +4986,7 @@
       "stars": 4,
       "cash_reward": "100",
       "message_colour": "dark_green",
-      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "music": "Medium_battle 2 (PMDTD Amp Plains)",
       "friendly_name": "Gethin"
     },
     "Islander Seren": {
@@ -4998,7 +4998,7 @@
       "stars": 4,
       "cash_reward": "100",
       "message_colour": "light_red",
-      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "music": "Jolly_battle (Pinball Hi Score Screen)",
       "friendly_name": "Seren"
     },
     "Islander Eira": {
@@ -5022,7 +5022,7 @@
       "stars": 4,
       "cash_reward": "100",
       "message_colour": "dark_green",
-      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "music": "Easy Battle 2 (PMDTD Foggy Forest)",
       "friendly_name": "Isobel"
     },
     "Islander Cai": {
@@ -5034,7 +5034,7 @@
       "stars": 4,
       "cash_reward": "100",
       "message_colour": "light_red",
-      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)",
       "friendly_name": "Cai"
     },
     "Islander Mabli": {
@@ -5046,7 +5046,7 @@
       "stars": 4,
       "cash_reward": "100",
       "message_colour": "dark_blue",
-      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "music": "Easy_battle (PMDTD Beach Cave)",
       "friendly_name": "Mabli"
     },
     "Islander Eleri": {
@@ -5058,7 +5058,7 @@
       "stars": 4,
       "cash_reward": "100",
       "message_colour": "dark_green",
-      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "music": "easy_chilled_battle (PTCG Masons Lab)",
       "friendly_name": "Eleri"
     },
     "Islander Branwen": {
@@ -5082,7 +5082,7 @@
       "stars": 2,
       "cash_reward": "80",
       "message_colour": "dark_blue",
-      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "music": "Calm Battle 3 (PMDTD Drenched Bluff)",
       "friendly_name": "Vaughan"
     },
     "Islander Ffion": {
@@ -5094,7 +5094,7 @@
       "stars": 3,
       "cash_reward": "90",
       "message_colour": "dark_green",
-      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "music": "Fun_battle (Pinball Red Field)",
       "friendly_name": "Ffion"
     },
     "Islander Idris": {
@@ -5106,7 +5106,7 @@
       "stars": 4,
       "cash_reward": "100",
       "message_colour": "light_red",
-      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "music": "Fun Battle 3 (PMDTD Craggy Coast)",
       "friendly_name": "Idris"
     },
     "Islander Osian": {
@@ -5118,19 +5118,19 @@
       "stars": 2,
       "cash_reward": "80",
       "message_colour": "dark_blue",
-      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)",
       "friendly_name": "Osian"
     },
     "Islander Nerys": {
       "sprite": "Tourist_F2",
       "deck": "Royal Appointment",
       "prize_cards": 4,
-      "coin_reward": "Slowpoke Purple",
+      "coin_reward": "Xerneas Blue",
       "card_reward": "si1-14",
       "stars": 3,
       "cash_reward": "90",
       "message_colour": "dark_green",
-      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "music": "Laid Back Battle (Pinball Blue Field)",
       "friendly_name": "Nerys"
     },
     "Islander Rhys": {
@@ -5142,7 +5142,7 @@
       "stars": 4,
       "cash_reward": "100",
       "message_colour": "light_red",
-      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "music": "Calm Battle (PMDTD Surrounded Sea)",
       "friendly_name": "Rhys"
     },
     "Islander Elin": {
@@ -5154,7 +5154,7 @@
       "stars": 2,
       "cash_reward": "80",
       "message_colour": "dark_blue",
-      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "music": "Jolly_battle 2 (Pinball Catchem Evolution in Red Field)",
       "friendly_name": "Elin"
     },
     "Islander Lowri": {
@@ -5166,7 +5166,7 @@
       "stars": 4,
       "cash_reward": "100",
       "message_colour": "dark_green",
-      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "music": "Medium Battle (PMDTD Mt Bristle)",
       "friendly_name": "Lowri"
     },
     "Islander Wyn": {
@@ -5178,7 +5178,7 @@
       "stars": 3,
       "cash_reward": "90",
       "message_colour": "light_red",
-      "music": "Calm Battle 2 (PMDTD Crystal Cave)",
+      "music": "Medium Battle 5 (PMDX Mt Steel)",
       "friendly_name": "Wyn"
     },
     "Kahuna Nanu": {

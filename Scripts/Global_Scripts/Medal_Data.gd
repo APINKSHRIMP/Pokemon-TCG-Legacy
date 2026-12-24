@@ -197,6 +197,8 @@ static func value_of(def: Dictionary, ctx: Dictionary) -> int:
 		return int((prog.get(GameState.MATCH_BEST_KEY, {}) as Dictionary).get(stat.substr(5), 0))
 	if stat.begins_with("total:"):
 		return int((prog.get(GameState.MATCH_TOTALS_KEY, {}) as Dictionary).get(stat.substr(6), 0))
+	if stat.begins_with("flag:"):
+		return 1 if GameState.has_flag(stat.substr(5)) else 0
 	match stat:
 		"cards_owned": return int(ctx.get("cards_owned", 0))
 		"cash_earned": return int(prog.get("cash_earned_total", 0))
@@ -210,7 +212,6 @@ static func value_of(def: Dictionary, ctx: Dictionary) -> int:
 		"coins_owned", "costumes_owned", "sleeves_owned", "fish_species": return int(ctx.get(String(def["stat"]), 0))
 		"fish_caught": return GameState.get_fish_caught()
 		"elders": return 1 if GameState.card_elders_beaten() >= GameState.CARD_ELDERS.size() else 0
-		"gym_challenge": return 1 if GameState.has_flag(GameState.GYM_CHALLENGE_COMPLETE_FLAG) else 0
 		"nemesis":
 			var most := 0
 			for rec in (prog.get(GameState.OPPONENT_RECORD_KEY, {}) as Dictionary).values():
@@ -312,6 +313,8 @@ static func is_visible(def: Dictionary, ctx: Dictionary) -> bool:
 		return true
 	if bool(def.get("hidden", false)):
 		return false   # a secret medal: not on the chart, and not in its total, until earned
+	if def.has("after_flag") and not GameState.has_flag(String(def["after_flag"])):
+		return false   # a place the story hasn't reached yet
 	match String(def.get("group", "")):
 		"Sets": return GameState.is_set_unlocked(String(def.get("set_id", "")))
 		"Gym Leaders": return GameState.is_set_unlocked("gym1") or GameState.is_set_unlocked("gym2")

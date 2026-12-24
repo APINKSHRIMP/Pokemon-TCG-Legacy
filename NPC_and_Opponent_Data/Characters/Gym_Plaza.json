@@ -449,7 +449,7 @@
         "repeat": "Hah! Quiz time! Same question, and I've added another one!",
         "first_win": "Correct! Full marks! And I've got ash in my moustache again.",
         "rematch_win": "Hah! Out of fuel! I didn't think that was possible!",
-        "loss": "Wrong answer! The correct answer was FORTY FOUR!"
+        "loss": "Wrong answer! The correct answer was FORTY-FOUR!"
       },
       "when": [
         {

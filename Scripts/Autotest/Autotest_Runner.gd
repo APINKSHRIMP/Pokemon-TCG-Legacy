@@ -1414,6 +1414,9 @@ func log_message(text: String, turn: int, opp_turn: bool) -> void:
 	# "can't attack" line: the Baby rule's tails, Scare, Rebellion, Pattern Distraction, Holon Circle.
 	if opp_turn and text.begins_with("Opponent's ") and " used " in text:
 		_cpu_attempted = true
+	# A Confused Active flips before the attack is announced.
+	if opp_turn and text.ends_with(" IS CONFUSED! FLIPPING COIN..."):
+		_cpu_attempted = true
 	_scan_log_text(text)
 	if opt_strict and is_instance_valid(current_main) and not originals[0].is_empty():
 		for side in [false, true]:
