@@ -1210,6 +1210,10 @@ func _flags(c) -> String:
 
 # ───────────────────────────── extra per-turn checks ─────────────────────────────
 
+## Effects found once after the turn they should have ended with ("instance|name" -> the effect). A lock on
+## a Pokemon's NEXT turn (Giant Wave) is rightly still there then; the same one a check later is stale.
+var _outlived: Dictionary = {}
+
 func _extra_checks(m) -> void:
 	for side in [false, true]:
 		var nm := "CPU" if side else "BOT"
@@ -1225,6 +1229,10 @@ func _extra_checks(m) -> void:
 			for k in p.active_effects:
 				var dur: String = p.active_effects[k].get("duration", "")
 				if (side and dur == "end_of_own_turn") or (not side and dur == "end_of_opponent_turn"):
+					var found := "%d|%s" % [p.get_instance_id(), k]
+					if not is_same(_outlived.get(found), p.active_effects[k]):
+						_outlived[found] = p.active_effects[k]
+						continue
 					_problem("STALE EFFECT", "%s's %s still has '%s' (%s) after that turn ended" % [nm, _cname(p), k, dur], "stale" + k + str(p.get_instance_id()))
 			for e in p.attached_energies:
 				# "You can attach this card to your Pokémon that has..." (Bounce Energy) is checked only AT attach time —
@@ -1572,7 +1580,7 @@ func _state_flags(m) -> String:
 			"trainer_reorder_active", "knockout_bench_selection_active", "prize_card_selection_active",
 			"forced_switch_selection_active", "card_attach_mode_active", "evolution_mode_active",
 			"retreat_mode_active", "retreat_bench_selection_active", "special_attack_selection_active",
-			"power_menu_active", "_anim_in_flight", "game_is_over"]:
+			"play_running", "_anim_in_flight", "game_is_over"]:
 		if m.get(f):
 			flags.append(f)
 	if m.msgbox_container.visible: flags.append("msgbox")

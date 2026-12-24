@@ -241,8 +241,10 @@ var opponent_attacked_this_turn: bool = false
 var player_attacked_turn_just_ended: bool = false
 var opponent_attacked_turn_just_ended: bool = false
 
+# One of the player's Trainers, Powers or Stadium effects is being worked out: nothing else can be started.
+var play_running: bool = false
+
 # TRAINER CARD VARIABLES
-var trainer_card_mode_active: bool = false
 var trainer_discard_selection_active: bool = false
 var trainer_discard_cards_needed: int = 0
 # MULTI-SELECT: the fewest cards the confirm button accepts. -1 = "exactly trainer_discard_cards_needed"
@@ -317,7 +319,6 @@ var vermilion_lt_surge_attacker_is_opponent: bool = false  # which side the pend
 var vermilion_lt_surge_attacker: card_object = null
 
 # POKEMON POWER VARIABLES
-var power_menu_active: bool = false
 var damage_swap_mode_active: bool = false
 var rain_dance_mode_active: bool = false
 var energy_trans_mode_active: bool = false
@@ -2029,7 +2030,6 @@ func _place_turn_divider() -> void:
 	_turn_divider_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_turn_divider_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_turn_divider_label.autowrap_mode = TextServer.AUTOWRAP_WORD
-	UIKit.set_label(_turn_divider_label, "small_label", TURN_LABEL_YOURS, "accent")
 	_turn_divider_label.z_index = DUEL_DIVIDER_Z
 	add_child(_turn_divider_label)
 	_refresh_turn_divider()
@@ -2135,12 +2135,16 @@ var _turn_pulse_tween: Tween = null
 func _refresh_turn_divider() -> void:
 	if _turn_divider_label == null or not is_instance_valid(_turn_divider_label):
 		return
+	# Nobody's turn yet while the match is being set up.
+	if turn_number <= 0:
+		_turn_divider_label.text = ""
+		return
 	var theirs := opponents_turn_active
 	UIKit.set_label(_turn_divider_label, "small_label",
-		(TURN_LABEL_THEIRS if theirs else TURN_LABEL_YOURS) + " %d" % maxi(turn_number, 1),
+		(TURN_LABEL_THEIRS if theirs else TURN_LABEL_YOURS) + " %d" % turn_number,
 		"accent_2" if theirs else "accent")
 	var side := 1 if theirs else 0
-	if _turn_divider_side != -1 and side != _turn_divider_side:
+	if side != _turn_divider_side:
 		_pulse_turn_divider()
 	_turn_divider_side = side
 
@@ -2256,7 +2260,7 @@ func open_stadium_use(entry: Dictionary = {}) -> void:
 			SoundManagerScript.play_sfx(SoundManagerScript.SFX_minus_select)
 			return
 		_close_stadium_detail()
-		await powers_and_bodies.activate_power(null, ability)
+		await use_power(null, ability)
 		_refresh_action_panels())
 	if InputDevice.using_nav():
 		(yes if usable else no).grab_focus()
@@ -2391,6 +2395,7 @@ func _setup_end_turn_row() -> void:
 		_end_turn_btn.get_parent().remove_child(_end_turn_btn)
 	add_child(_end_turn_btn)
 	_end_turn_btn.theme = null
+	_end_turn_btn.disabled = true
 	_end_turn_btn.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_end_turn_btn.custom_minimum_size = Vector2.ZERO
 	_end_turn_btn.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
@@ -2632,8 +2637,8 @@ func _make_bench_power_button(mon: card_object, entry: Dictionary,
 	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	_style_bench_power_button(btn, mon, ability)
 	btn.pressed.connect(func():
-		if powers_and_bodies.is_power_usable(mon, ability) and not opponents_turn_active:
-			powers_and_bodies.activate_power(mon, ability))
+		if powers_and_bodies.is_power_usable(mon, ability):
+			use_power(mon, ability))
 	_bench_power_btns.append([btn, mon, ability])
 	return btn
 
@@ -2679,10 +2684,8 @@ func _powers_hidden_for_selection() -> bool:
 
 ## Every action row on the player's panel goes through this first.
 ##
-## The list mirrors update_main_screen_buttons()'s `should_disable` — the End Turn
-## button and the action rows must never disagree about whose turn it is — plus
-## is_pokemon_selection_mode_active(), which covers the target-picking modes.
-
+## End turn follows it too (_follow_player_can_act): the button and the rows must never disagree
+## about whose turn it is. is_pokemon_selection_mode_active() covers the target-picking modes.
 func _player_can_act_now() -> bool:
 	if game_is_over or opponents_turn_active:
 		return false
@@ -2691,14 +2694,13 @@ func _player_can_act_now() -> bool:
 	# Between "Done" on the bench setup and the coin deciding who goes first there is now a
 	# long sequence (match-rule messages, the prize cards dealt one at a time, a pause, the
 	# coin call) and nothing else closed this window.
-	if turn_number <= 0:
+	if turn_number <= 0 or player_turn_start_running:
 		return false
-	if card_selection_mode_enabled or power_menu_active or copy_pick_active:
+	if card_selection_mode_enabled or play_running or copy_pick_active:
 		return false
-	if trainer_card_mode_active or trainer_discard_selection_active \
-			or trainer_deck_search_active or yes_no_prompt_active:
+	if trainer_deck_search_active or yes_no_prompt_active or retreat_bench_selection_active:
 		return false
-	if prize_card_selection_active or knockout_bench_selection_active:
+	if prize_card_selection_active:
 		return false
 	if is_pokemon_selection_mode_active():
 		return false
@@ -2934,7 +2936,7 @@ func _build_action_panel() -> void:
 				"text": String(ability.get("name", "Power")),
 				"enabled": live,
 				"disabled_reason": powers_and_bodies.power_block_reason(mon, ability) if (not live and _player_can_act_now()) else "",
-				"action": func(): await powers_and_bodies.activate_power(mon, ability),
+				"action": func(): await use_power(mon, ability),
 			})
 		# Nothing a person could press reached these before - they were only in the unused Power menu.
 		for st_entry in powers_and_bodies.stadium_action_entries_for_player():
@@ -3278,6 +3280,16 @@ func _on_disabled_row_input(event: InputEvent, catcher: Control) -> void:
 	_disabled_reason_showing = false
 
 
+## Every Power and Stadium effect the player presses.
+func use_power(mon: card_object, ability: Dictionary) -> void:
+	if play_running or opponents_turn_active:
+		return
+	play_running = true
+	await powers_and_bodies.activate_power(mon, ability)
+	play_running = false
+	update_main_screen_buttons()
+
+
 ##
 ## The rows are rebuilt from scratch by _build_action_panel on the next board
 ## refresh (and on every turn transition, see _refresh_action_panels), so nothing
@@ -3287,6 +3299,8 @@ func _run_action_row(row: Dictionary) -> void:
 	# The tutorial may block this row; the rows are left live so the player can choose again. never an
 	# effect's own answer rows (copy / option) - the effect is already under way.
 	var row_kind := String(row.get("kind", ""))
+	if play_running and row_kind not in ["copy", "option"]:
+		return
 	var tut_block: String = "" if row_kind in ["copy", "option"] else tutorial.gate(row_kind, {"attack": row.get("attack", {})})
 	if tut_block != "":
 		await tutorial.show_block(tut_block)
@@ -3306,9 +3320,7 @@ func _run_action_row(row: Dictionary) -> void:
 	row["action"].call()
 
 
-##
-## Also used by End Turn: pressing it commits the turn, so the rows must go dead
-## at the same instant rather than staying live through the hand-over.
+## A pressed row commits the player, so all of them go dead at that instant.
 func set_action_rows_disabled(off: bool) -> void:
 	if _player_action_panel == null or not is_instance_valid(_player_action_panel):
 		return
@@ -4687,38 +4699,29 @@ func animate_deck_shuffle(is_opponent: bool) -> void:
 	# Rebuild the icon so positions and z-order snap back to a clean stack.
 	update_deck_icon(is_opponent)
 
-# Enables or disables all main screen buttons based on current game state
+# Only End Turn is left on the footer; attacks, powers and retreat are rows on the Pokemon and
+# disable themselves per row.
 func update_main_screen_buttons() -> void:
-	var should_disable = (
-		match_just_started_basic_pokemon_required or
-		bench_setup_phase_active or
-		turn_number <= 0 or
-		card_selection_mode_enabled or
-		opponents_turn_active or
-		card_attach_mode_active or
-		evolution_mode_active or
-		retreat_mode_active or
-		retreat_bench_selection_active or
-		trainer_pokemon_selection_active or
-		trainer_discard_selection_active or
-		trainer_deck_search_active or
-		power_menu_active
-	)
-
-	# Only End Turn is left on the footer; attacks, powers and retreat are rows on
-	# the Pokemon and disable themselves per row.
 	if _end_turn_btn != null and is_instance_valid(_end_turn_btn):
-		_end_turn_btn.disabled = should_disable
 		_end_turn_btn.visible = not (card_selection_mode_enabled
 			or match_just_started_basic_pokemon_required or bench_setup_phase_active
 			or _card_showcase_active or game_is_over)
+	_could_act = not _player_can_act_now()
+	_follow_player_can_act()
 
-	#
-	# _player_can_act_now() / _player_can_attack_now() were correct, but the only
-	# thing that calls them is _build_action_panel, and the only thing that calls
-	# THAT is display_pokemon() - which runs when the board contents change, not
-	# when whose-turn-it-is changes.
-	_refresh_action_panels()
+
+## What _player_can_act_now() said when the action rows were last drawn for it.
+var _could_act: bool = false
+
+## Every frame: End turn and the action rows go grey, and come back, with _player_can_act_now(),
+## whichever screen or effect was open the last time they were drawn.
+func _follow_player_can_act() -> void:
+	var can_act := _player_can_act_now()
+	if _end_turn_btn != null and is_instance_valid(_end_turn_btn):
+		_end_turn_btn.disabled = not can_act
+	if can_act != _could_act:
+		_could_act = can_act
+		_refresh_action_panels()
 
 
 func _refresh_action_panels() -> void:
@@ -8332,6 +8335,7 @@ func player_start_turn_checks() -> void:
 
 	refresh_hand_display(false)
 	player_turn_start_running = false
+	update_main_screen_buttons()
 	update_deck_icon(false)
 	powers_and_bodies.refresh_holon_veil()   # EX15 Holon Veil: recompute board-wide δ grant
 
@@ -8343,6 +8347,8 @@ func player_start_turn_checks() -> void:
 	await tutorial.on_player_turn_start()
 
 func _on_end_turn_pressed() -> void:
+	if turn_number <= 0 or player_turn_start_running or opponents_turn_active or play_running:
+		return
 	# The tutorial may not want the turn ended yet; it says why instead.
 	var tut_block: String = tutorial.gate("end_turn")
 	if tut_block != "":
@@ -8350,9 +8356,6 @@ func _on_end_turn_pressed() -> void:
 		return
 	if _rec() != null and not opponents_turn_active:
 		_rec().decision("end_turn", {})
-	if _end_turn_btn != null and is_instance_valid(_end_turn_btn):
-		_end_turn_btn.disabled = true
-	set_action_rows_disabled(true)
 	player_end_turn_checks()
 
 
@@ -8361,10 +8364,10 @@ func player_end_turn_checks() -> void:
 	# if the game already ended (e.g. the attack that ends this turn took the last prize card),
 	# don't run end-turn processing or flash the "End turn" label over the "You won!" message — the
 	# match is already over.
-	if game_is_over:
+	# A turn ends once: a second call would give the opponent two turns at the same time.
+	if game_is_over or opponents_turn_active:
 		return
-	if not opponents_turn_active:
-		_log_match_message("You ended your turn")
+	_log_match_message("You ended your turn")
 	opponent_blocker.visible = true
 	opponents_turn_active = true
 	_refresh_turn_divider()
@@ -12233,7 +12236,10 @@ func handle_action_normal_card() -> void:
 				clear_current_action_selection()
 				return
 			hide_selection_mode_display_main()
+			play_running = true
 			await trainer_effects.play_trainer_card(trainer_to_play, false)
+			play_running = false
+			update_main_screen_buttons()
 			# TRAINER UNDO: a card taken back is in the hand again - it was never played.
 			if not game_is_over and trainer_to_play not in player_hand:
 				await tutorial.on_trainer_played(trainer_to_play)
@@ -12387,7 +12393,7 @@ func array_container_clicked(event: InputEvent, card_array: Array) -> void:
 		# Scrolling is not a click.
 		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
 			return
-		if msgbox_container.visible or coin_container.visible: return
+		if msgbox_container.visible or coin_container.visible or play_running: return
 		# On the player's own turn a plain mouse click never opens the large hand: Alt + click does.
 		if card_array == player_hand and InputDevice.last == InputDevice.MOUSE and not event.alt_pressed \
 				and turn_number > 0 and not opponents_turn_active:
@@ -13062,6 +13068,7 @@ func _process(_delta: float) -> void:
 		_last_anim_busy_ms = Time.get_ticks_msec()
 	_watch_hp_changes()
 	_poll_status_badges()
+	_follow_player_can_act()
 	league_stats.poll(self)
 	for line in [header_label, hint_label, action_button]:
 		var spelled := UITheme.accents(line.text)

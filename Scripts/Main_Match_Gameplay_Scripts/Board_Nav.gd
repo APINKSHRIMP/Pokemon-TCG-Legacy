@@ -110,7 +110,7 @@ func _active() -> bool:
 		return false
 	# The opponent's turn blocks the board for the mouse; the cursor follows suit -
 	# except over a screen the player must answer mid-turn (a forced switch, a coin call).
-	if main.opponent_blocker.visible and _mode_now() == "board":
+	if (main.opponent_blocker.visible or main.play_running) and _mode_now() == "board":
 		return false
 	return true
 

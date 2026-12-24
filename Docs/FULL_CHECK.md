@@ -11,7 +11,7 @@ Also asked for in the same message, before the check:
 should blend in, and it should all fit the lore. Keep going all night over as many usage sessions as it takes. Shut down only when everything that can be done unsupervised is done. Decisions that are his go on the list at the bottom.
 
 ## The seven checks (his words, shortened)
-- [ ] 1. **Functionality.** Works as expected, everything can be pressed and reacts as you would think, basic controls covered, controller and mouse/keyboard supported everywhere.
+- [x] 1. **Functionality.** Works as expected, everything can be pressed and reacts as you would think, basic controls covered, controller and mouse/keyboard supported everywhere.
 - [x] 2. **Balance.** Opponents start easy and slowly get hard. Cards bought fast and rewardingly enough. Cash and league/neo points worth the time. Gifts meaningful and logical. Fish fights the right length and difficulty for rarity and rod. No deck far too weak for its day.
 - [x] 3. **Fullness.** Every NPC has audio, coin reward, cash reward, and text for win, loss and rematches.
 - [x] 4. **Lore logic.** Right music, right style of coin, right deck and trainer type for who they are and what they say.
@@ -37,6 +37,13 @@ should blend in, and it should all fit the lore. Keep going all night over as ma
 - Opponents allowed several Energy a turn didn't attach the ones they drew late in the turn. Pilfer lost the Tool on Aipom. Pokemon returned to a hand or a deck kept effects they should have lost.
 - About 19,700 test matches were played overnight. The last 3,300, with all of the fixes in, had no problems.
 - Every menu, shop and phone app was walked with the arrow keys and a pad. The bag's items, the bottom row of Medals and the last row of Options couldn't be reached that way: they can now.
+- **The opponent could get two turns at the same time**: pressing End turn while the prizes were still being dealt started their turn on top of yours. The button waits for your first turn now, and a turn can only end once. Found by a
+  test player who presses everything, everywhere, much too fast: 17 saves, 51 long runs in the world and then hours at the match table, where every card is counted the whole time.
+- Two Trainers played in the second after a draw were worked out on top of each other. Nothing else can be started now while one of your Trainers or Powers is being worked out.
+- End turn could stay grey for a whole turn if you were looking at a pile when the turn began: it follows the match every moment now.
+- The label in the middle of the board said "Your turn 1" during the coin toss and when the opponent began: it is blank until somebody's first turn, then says whose it is.
+- Holding Shift on a line of the deck's contents list broke the card preview, and a stray "Name:" showed in the deck viewer.
+- Card search and its effects list: normal capitals, section names beside their effects, and nothing hidden behind Done.
 - Three dock signs in Celeste and the juice bar's sign could not be read, and the hurried barista could not be talked to.
 - Quitting and coming back on the fishing boat works, and so does every story door in Port Silver at the stage it should be shut.
 

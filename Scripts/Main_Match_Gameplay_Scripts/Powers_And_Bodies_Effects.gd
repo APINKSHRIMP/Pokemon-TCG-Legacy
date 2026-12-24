@@ -1020,7 +1020,7 @@ func open_power_menu() -> void:
 	var pick: int = await main.pick_option("USE WHICH POWER?", labels, labels.size() - 1)
 	if main._should_bail() or pick < 0 or pick >= available_powers.size():
 		return
-	await activate_power(available_powers[pick]["pokemon"], available_powers[pick]["ability"])
+	await main.use_power(available_powers[pick]["pokemon"], available_powers[pick]["ability"])
 
 # Activates a specific Pokemon Power
 

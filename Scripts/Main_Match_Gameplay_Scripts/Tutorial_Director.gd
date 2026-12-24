@@ -139,22 +139,21 @@ const RULES_PLAYER := {
 		"prizes": ["Water", "Water", "Fighting", "Fighting"],
 		"draws": ["Potion", "Bill", "Water", "Rattata", "Switch", "Gust of Wind", "Professor Oak",
 			"Wartortle", "Water", "Water", "Water", "Super Potion", "Full Heal", "Defender",
-			"Water", "Water", "Water", "Fighting", "Water", "Water", "Fighting", "Fighting"],
+			"Water", "Water", "Water", "Fighting", "Water", "Fighting", "Fighting"],
 	},
 	"Grass Psy": {
 		"hand": ["Bulbasaur", "Bulbasaur", "Drowzee", "Psychic", "Psychic", "Grass", "Grass"],
 		"prizes": ["Grass", "Grass", "Psychic", "Psychic"],
 		"draws": ["Potion", "Bill", "Grass", "Rattata", "Switch", "Gust of Wind", "Professor Oak",
 			"Ivysaur", "Grass", "Grass", "Grass", "Super Potion", "Full Heal", "Defender",
-			"Grass", "Grass", "Grass", "Psychic", "Grass", "Grass", "Grass", "Grass", "Grass",
-			"Psychic", "Psychic"],
+			"Grass", "Grass", "Grass", "Psychic", "Grass", "Grass", "Grass", "Psychic", "Psychic"],
 	},
 	"Fire Shock": {
 		"hand": ["Charmander", "Charmander", "Pikachu", "Lightning", "Lightning", "Fire", "Fire"],
 		"prizes": ["Fire", "Fire", "Lightning", "Lightning"],
 		"draws": ["Potion", "Bill", "Fire", "Rattata", "Switch", "Gust of Wind", "Professor Oak",
 			"Charmeleon", "Fire", "Fire", "Fire", "Super Potion", "Full Heal", "Defender",
-			"Fire", "Fire", "Fire", "Lightning", "Fire", "Fire", "Fire", "Fire", "Lightning"],
+			"Fire", "Fire", "Fire", "Lightning", "Fire", "Fire", "Fire", "Lightning"],
 	},
 }
 const RULES_OPPONENT := {

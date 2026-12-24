@@ -212,10 +212,11 @@ func _monkey(seconds: float) -> void:
 					return l.visible and l.get_child_count() > 0).map(func(l: CanvasLayer) -> String: return str(l.get_path()).right(50)))
 			print("  after: ", ", ".join(_did), " ... ", ", ".join(_lately))
 			if scene.name == MATCH_SCENE:
-				print("  match: ", _match_tester._state_flags(scene), ", turn ", scene.turn_number, ", header '", scene.header_label.text,
-					"', hint '", scene.hint_label.text, "'")
-				for line: Dictionary in scene._match_log.slice(-12):
-					print("    ", line["turn"], " ", "CPU " if line["opp"] else "", line["text"])
+				print("  match: ", _match_tester._state_flags(scene), ", hint '", scene.hint_label.text, "', End turn ",
+					"shown" if scene._end_turn_btn.is_visible_in_tree() else "hidden", " and ", "off" if scene._end_turn_btn.disabled else "on",
+					", board free: ", scene.hand_drag.board_free(), ", turn starting: ", scene.player_turn_start_running, ", blockers: ",
+					scene.animation_blocker.visible, " ", scene.opponent_blocker.visible, ", zoomed: ", scene.is_zoomed)
+				_print_log(scene)
 			return
 	print("SAVED MONKEY done: ", been.size(), " places, ", matches, " matches, $", GameState.get_cash(), ", day ", GameState.get_date())
 
@@ -238,6 +239,12 @@ func _watch_table(table: Node) -> void:
 		elif _now - _table[card] > CARD_ASTRAY:
 			_table[card] = INF
 			print("ERROR: CARD ", card.metadata.get("name"), " is in ", places.get(card, []), ", after: ", ", ".join(_lately))
+			_print_log(table)
+
+
+func _print_log(table: Node) -> void:
+	for line: Dictionary in table._match_log.slice(-16):
+		print("    ", line["turn"], " ", "CPU " if line["opp"] else "", line["text"])
 
 
 func _exit_tree() -> void:
@@ -297,6 +304,8 @@ func _monkey_move(dice: RandomNumberGenerator) -> void:
 			_hold(way, false)
 			return
 	await get_tree().create_timer(dice.randf_range(0.03, 0.4)).timeout
+	if get_tree().current_scene == null:
+		return
 	for menu in get_tree().root.find_children("*", "Control", true, false):
 		if menu.get("quit_dialog") != null:
 			menu.call("_on_quit_cancelled")

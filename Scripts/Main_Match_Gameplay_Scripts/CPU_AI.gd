@@ -61,12 +61,12 @@ func opponent_start_turn_checks() -> void:
 	if main._should_bail():
 		return
 	main.turn_number += 1
+	main.opponents_turn_active = true
 	main._refresh_turn_divider()
 	await main.turn_label_gap()
 	if main._should_bail(): return
 	await get_tree().create_timer(GameState.match_time(0.5)).timeout
 	if main._should_bail(): return
-	main.opponents_turn_active = true
 	main.reset_field_pokemon_turn_flags(true)
 	main.card_ops.reveal_context_text = ""
 	main.tutorial.on_cpu_turn_start()
