@@ -73,6 +73,8 @@
 
 ## Pictures
 
+- Interiors • 18 rooms including Neo League, tournament, hotel and four huts. All 30 spectator markers retained. Day, night and walk passed for each.
+
 - Train • Six clear windows, 12 inward-facing seats, overhead luggage and six 1024 x 64 scenery layers. Day, night and walk checked.
 
 - Port Silver exterior • Walled terraces and Quayside Flats, joined hotel wings, civic pair, markets, station taxis, arena booths and matching warehouses. Day, night and walk checked. 0 content errors.

@@ -23,7 +23,22 @@ def boards(r,base,w,h,stagger=True):
         d.line((0,i,patch.width,i),fill=tone(base,-27+3*i))
     r.put(patch,16,r.wall)
 
+def sides(r,base,edge):
+    d=ImageDraw.Draw(r.ground)
+    for x,step in ((0,1),(r.w-1,-1)):
+        for i in range(16):
+            u=x+i*step
+            d.line((u,5,u,r.h-7),tone(base,-26 if i<12 else -46))
+        for i in (3,12,15):
+            u=x+i*step
+            d.line((u,5,u,r.h-7),tone(edge,13 if i==12 else -36))
+        d.line((x+4*step,6,x+15*step,r.wall-1),tone(edge,-29),2)
+        for y in range(r.wall+22,r.h-9,32):
+            d.line((x+4*step,y,x+11*step,y+4),tone(base,-47))
+
+
 def panel(r,base,step,edge):
+    sides(r,base,edge)
     d=ImageDraw.Draw(r.ground)
     for x in range(12,r.w-12):
         n=x%step
@@ -94,9 +109,6 @@ def kitchen(r):
             d.rounded_rectangle((18,y-42,46,y-3),4,'#522939')
             for j in range(y-40,y-6,6):
                 d.rounded_rectangle((20,j,43,j+5),2,'#a83e48',outline='#762c37')
-    for y in range(123,269,9):
-        for x in [176,236]:
-            d.rectangle((x,y,x+3,y+3),'#dfb873')
     d.rectangle((16,106,150,110),'#695143')
     d.rectangle((16,107,150,108),'#b88f54')
 
@@ -190,9 +202,6 @@ def quay_lobby(r):
         d.line((x+1,53,x+1,303),'#f3d99f')
     for y in (56,147,303):
         d.line((25,y,457,y),'#8c7058',2)
-    for x in list(range(18,151,7))+list(range(272,346,7)):
-        d.rectangle((x,34,x+3,46),'#462f36')
-        d.line((x+1,35,x+1,45),'#d6af75')
     d.rectangle((403,10,462,48),'#674634')
     d.rectangle((406,13,459,46),'#a67556')
     d.rounded_rectangle((413,17,452,46),6,'#332632')
@@ -211,11 +220,11 @@ def quay_lobby(r):
     for x in range(341,453,12):
         d.polygon([(x,155),(x+5,150),(x+10,155),(x+5,160)],'#42756b')
     d=ImageDraw.Draw(r.over)
-    for x in (191,286):
+    for x in (185,295):
         d.line((x,6,x,28),'#513737',2)
         for k in range(-2,3):
             u=x+k*5
-            y=34-abs(k)*4
+            y=39-abs(k)*3
             d.line((x,38,u,y),'#b47a38',3)
             d.line((u,y,u,y-5),'#fff0c7',2)
             d.ellipse((u-1,y-9,u+1,y-6),'#ffe16a')
@@ -223,6 +232,7 @@ def quay_lobby(r):
         pool(r,x,31,28,29,strength=93)
 
 def concourse(r):
+    sides(r,(150,84,68),(44,64,74))
     boards(r,(144,150,150),32,16)
     d=ImageDraw.Draw(r.ground)
     for y in range(6,62,6):
@@ -359,17 +369,12 @@ def residents(r):
     for y in range(48,162,10):
         for x in range(244,393,10):
             d.rectangle((x,y,x+8,y+8),'#a1c1c1' if x%20==4 else '#bfdbd2')
-    for x in range(257,393,24):
-        d.rectangle((x,8,x+20,26),'#425763',outline='#d1c390')
-        for j in range(3):
-            d.rectangle((x+3+j*6,16-j*2,x+6+j*6,24),['#e39d6a','#d6e6e2','#d46b61'][j])
-            d.point((x+5+j*6,15-j*2),'#eeedce')
-    for x in [78,126]:
-        d.rectangle((x,74,x+1,137),'#7d7565')
-        for y in range(78,135,6):
-            d.line((x,y,x+4,y+2),'#b1a899')
-    for x,y in [(185,147),(236,171),(160,96),(66,192)]:
-        d.line((x,y,x+4,y+5,x+15,y+3,x+21,y+9),'#696057')
+    d.rectangle((261,15,375,19),'#514949')
+    for x,c in [(268,'#f2d684'),(283,'#6094b1'),(341,'#e8ecec')]:
+        d.rectangle((x,6,x+9,15),c,outline='#4b534b')
+        d.rectangle((x+3,4,x+7,6),'#935b48')
+    for j in range(3):
+        d.rectangle((305,12-3*j,327,15-3*j),['#f2ddc6','#68978a','#f6e6bb'][j])
     for x,y in [(46,120)]:
         for u in (x,x+24):
             d.ellipse((u-8,y-8,u+8,y+8),outline='#373442',width=2)
@@ -383,3 +388,64 @@ def residents(r):
     for x in (316,337,371):
         d.line((x,76,x+8,76),'#d8e4dc')
     pool(r,321,64,76,50,(177,238,255),106)
+
+
+def stairs(r):
+    d=ImageDraw.Draw(r.ground)
+    d.rectangle((25,6,78,54),'#41434b')
+    for j in range(8):
+        x,y=40-j,10+5*j
+        d.rectangle((x,y,103-x,y+4),tone((132,124,106),j*6),outline='#574e4b')
+        d.line((x+1,y,102-x,y),'#eadfc2')
+    for x,k in ((29,1),(74,-1)):
+        d.line((x,52,x+8*k,8),'#5e453b',4)
+        d.line((x,49,x+8*k,7),'#e0b16f',2)
+
+
+def runner(r):
+    d=ImageDraw.Draw(r.ground)
+    d.rectangle((54,72,362,101),'#753946')
+    for x in range(62,360,16):
+        d.polygon([(x-7,86),(x,78),(x+7,86),(x,94)],'#a05457',outline='#c48665')
+    for y in (74,98):
+        d.line((56,y,360,y),'#cd9572')
+
+
+def island_room(r):
+    style=r.name.split('_')[2]
+    wood,wall,trim={
+        'Card':((172,132,90),(132,98,72),(58,116,116)),
+        'Gift':((208,157,112),(53,158,161),(224,102,67)),
+        'Bait':((99,102,93),(69,96,102),(144,108,62)),
+        'Lodge':((224,200,162),(158,200,202),(240,242,212))
+    }[style]
+    boards(r,wood,42,9)
+    panel(r,wall,10,trim)
+    d=ImageDraw.Draw(r.ground)
+    if style=='Bait':
+        for x in (64,160):
+            for j in range(-8,13,5):
+                d.line((x+j,10,x+j+10,42),'#b5ac83')
+                d.line((x+j+10,10,x+j,42),'#b5ac83')
+        for x in (60,140):
+            for k in range(4):
+                d.line((x+k*6,137,x+k*6+3,136),'#74989e')
+    elif style=='Card':
+        for x in (70,154):
+            d.line((x,7,x,52),'#e8b581',3)
+            for j,c in enumerate(('#f6e2bd','#e89378','#ffe6ba','#efac8b')):
+                d.pieslice((x-4,12+j*10,x+4,20+j*10),0,180,c,'#724a3e')
+        for x in (58,166):
+            d.arc((x-9,112,x+9,130),10,320,'#f4deb4',2)
+    elif style=='Gift':
+        for x in range(17,206,12):
+            d.polygon([(x,5),(x+11,5),(x+5,13)],'#fff2bb' if (x//12)%2 else '#fd8669')
+        for j,c in enumerate(('#da6650','#fff3cd','#348794')):
+            d.line((18,150+j*3,206,150+j*3),c,2)
+    else:
+        for x in (77,142):
+            d.rectangle((x,7,x+6,48),'#f7f0cf')
+            d.line((x+2,8,x+2,47),'#d1d5b7')
+            d.rectangle((x,32,x+6,34),'#61a6a2')
+        for x in (93,111,129):
+            d.polygon([(x,48),(x+12,48),(x-8,77),(x-18,77)],'#f5deb2')

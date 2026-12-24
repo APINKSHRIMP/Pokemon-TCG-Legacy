@@ -15,7 +15,6 @@ def lobby():
     r = Room("Port_Silver_Hotel", 30, 20, wall=WALL, floor=(4, 6))
     interior_art.quay_lobby(r)
     r.way_out("Port_Silver", mat=P["mat_red"])
-    r.lay(carpet(56, 60, CRIMSON), 240, 270)
     r.lay(carpet(176, 92, CRIMSON), 240, 196)
     # the front desk
     r.hang(sign("THE SILVER QUAY"), 240, 8)
@@ -36,7 +35,7 @@ def lobby():
     # the lounge
     r.hang(sea_window(54, 30, panes=3), 54, 10)
     r.hang(sea_window(54, 30, panes=3), 122, 10)
-    r.lay(carpet(112, 66, NAVY), 88, 128)
+    r.lay(P["rug_blue"], 88, 128)
     r.stand(P["sofa_blue"], 88, 100)
     r.stand(P["sofa_blue_left"], 40, 150)
     r.stand(P["sofa_blue_right"], 136, 150)
@@ -50,7 +49,6 @@ def lobby():
     r.stand(P["plant_big"], 136, 284)
     r.marker("Mr_Smiht", 112, 262)
     # breakfast
-    r.lay(carpet(118, 118, SAGE, band=CREAM), 396, 222)
     r.stand(on_top(P["table_cloth_white"], (P["breakfast"], 3, 16), (P["fruit_plate"], 15, 18), (P["plate"], 9, 30)), 396, 238, tall=False)
     for x, chair in ((368, "chair_right"), (424, "chair_left")):
         for y in (212, 236):
@@ -59,14 +57,19 @@ def lobby():
     r.marker("Breakfast_Ellie", 424, 200)
     r.marker("Breakfast_Olly", 368, 224)
     r.marker("Breakfast_Alexander", 424, 224)
-    r.stand(on_top(P["sideboard"], (P["doughnuts"], 0, 8)), 447, 74)
-    r.stand(on_top(P["sideboard_small"], (P["coffee"], 5, 10)), 416, 74)
-    r.stand(on_top(P["table_round_yellow"], (P["pie"], 6, 14)), 440, 132)
-    r.put(P["stool"], 416, 118)
+    r.stand(on_top(P["sideboard"], (P["doughnuts"], 0, 8)), 444, 176)
+    r.stand(on_top(P["sideboard_small"], (P["coffee"], 5, 10)), 413, 176)
+    r.stand(on_top(P["table_round_yellow"], (P["pie"], 6, 14)), 436, 132)
+    r.put(P["chair_right"], 410, 106)
     r.marker("Guest_2", 422, 116)
     r.stand(on_top(P["table_round_yellow"], (P["plate"], 6, 13)), 336, 292)
     r.marker("Guest_3", 310, 280)
-    r.stand(P["palm"], 446, 304)
+    r.put(P["chair_right"], 305, 265)
+    r.put(P["chair_left"], 356, 265)
+    r.stand(on_top(P["table_cloth_red"], (P["bread_basket"], 4, 18)), 416, 299)
+    r.put(P["chair_right"], 382, 267)
+    r.put(P["chair_left"], 438, 267)
+    r.put(P["chair_left"], 449, 111)
     r.marker("Mum", 206, 168)
     r.marker("Dad", 274, 168)
     r.person("Rounders Player Desmond", 84, 238)
@@ -79,7 +82,7 @@ def lobby():
 def corridor():
     r = Room("Port_Silver_Hotel_Corridor", 26, 8, wall=WALL, floor=(4, 6))
     interior_art.landing(r)
-    r.lay(carpet(352, 34, CRIMSON), 208, 86)
+    interior_art.runner(r)
     r.wall_door(P["lift"], "Port_Silver_Hotel", 48)
     r.hang(sign("LIFT"), 48, 7)
     r.marker("Lift", 48, 66)
@@ -96,7 +99,6 @@ def corridor():
     r.stand(P["plant"], 84, 66, depth=14)
     r.stand(on_top(P["sideboard_small"], (P["table_lamp_red"], 7, 8)), 172, 64, depth=20)
     r.stand(on_top(P["sideboard_small"], (P["flowers_yellow"], 6, 9)), 260, 64, depth=20)
-    r.stand(P["plant_big"], 30, 120, depth=16)
     r.stand(P["bin"], 392, 120, depth=12)
     r.spawn = (48, 82)
     for x in (88, 216, 344):
@@ -130,7 +132,7 @@ def room_301():
     r.stand(P["tv"], 34, 124, depth=20)
     r.stand(P["plant"], 28, 164)
     r.stand(on_top(P["table_small_yellow"], (P["phone_blue"], 3, 14)), 190, 152)
-    r.put(P["chair_down"], 162, 126)
+    r.put(P["chair_right"], 162, 126)
 
     r.hang(P["picture_beach"], 50, 12)
     r.hang(P["picture_sea"], 176, 14)
