@@ -5,9 +5,10 @@ extends Control
 const CARD_SETS       := ["base1", "base2", "base3"]
 const TARGET_TYPES    := ["Fire", "Water", "Grass", "Lightning", "Psychic", "Fighting", "Colorless"]
 const CARD_COST       := 400
-## Grows with the screen (UIKit.item_scale()).
-var CARD_SIZE         := Vector2(244, 335) * UIKit.item_scale()
 const CARD_SEPARATION := 22
+## Grows with the screen (UIKit.item_scale()), as long as the whole row still fits its width.
+var CARD_SIZE         := Vector2(244, 335) * minf(UIKit.item_scale(),
+	(UIKit.screen_w() - CARD_SEPARATION * (TARGET_TYPES.size() + 1)) / (244.0 * TARGET_TYPES.size()))
 const REVEAL_SIZE     := Vector2(477, 655.5)
 const CARD_BACK_PATH  := "res://Image_Assets/Sleeves/1_Default_English.webp"
 

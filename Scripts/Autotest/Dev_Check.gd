@@ -10,7 +10,7 @@ extends Node
 ##     --sprite=NAME                the player's sprite
 ##     --set=key:value,key:value    progress values (whole numbers or words)
 ##     --advance                    presses Confirm all through --wait, and prints whether the player is free after it
-##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds (hold:shift alone never lets go), tp:x:y moves the player, go:Town_Hall_Receptionist stands them beside somebody, door:Cafe walks them into the door to that map, talk:4 presses Confirm 4 times, adv:20 presses it all through 20 seconds, until:EXPRESSION presses it until that is true (90 seconds at most; when:EXPRESSION only waits), do:EXPRESSION runs and prints it (~ for a comma), menu:Options_Scene opens a menu scene, pad:a presses a controller button (PAD_BUTTONS), cursor walks the menu cursor over the screen that is up and lists what the arrow keys never get to
+##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds (hold:shift alone never lets go), tp:x:y moves the player, go:Town_Hall_Receptionist stands them beside somebody, door:Cafe walks them into the door to that map, talk:4 presses Confirm 4 times, adv:20 presses it all through 20 seconds, until:EXPRESSION presses it until that is true (90 seconds at most; when:EXPRESSION only waits), do:EXPRESSION runs and prints it (~ for a comma), menu:Options_Scene opens a menu scene, cost:3 prints what a frame costs over 3 seconds, pad:a presses a controller button (PAD_BUTTONS), cursor walks the menu cursor over the screen that is up and lists what the arrow keys never get to
 ##     --print=a,b                  progress values to print at the end
 ##     --wait=SECONDS               time before the picture (a cutscene playing)
 ##     --items=a,b                  key items owned
@@ -522,6 +522,9 @@ func _press_keys(steps: Array) -> void:
 		if step.begins_with("do:"):
 			_run_line(step.trim_prefix("do:").replace("~", ","))
 			continue
+		if step.begins_with("cost:"):
+			await _cost(float(step.trim_prefix("cost:")))
+			continue
 		if step.begins_with("menu:"):
 			SceneCache.change_scene("res://Scenes/Main_Menu_Scenes/%s.tscn" % step.trim_prefix("menu:"))
 			continue
@@ -675,6 +678,31 @@ func _use_door(to_map: String) -> void:
 	for i in SETTLE_FRAMES:
 		await get_tree().process_frame
 	print("SAVED DOOR to ", to_map, ", now on ", get_tree().current_scene.name)
+
+
+## What a frame of the screen that is up costs: scripts, drawing on the processor and on the graphics card.
+func _cost(seconds: float) -> void:
+	var view := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(view, true)
+	var script_ms := 0.0
+	var draw_ms := 0.0
+	var gpu_ms := 0.0
+	var worst := 0.0
+	var frames := 0
+	var last := Time.get_ticks_usec()
+	var stop := Time.get_ticks_msec() + int(seconds * 1000.0)
+	while Time.get_ticks_msec() < stop:
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		worst = maxf(worst, (now - last) / 1000.0)
+		last = now
+		script_ms += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+		draw_ms += RenderingServer.viewport_get_measured_render_time_cpu(view)
+		gpu_ms += RenderingServer.viewport_get_measured_render_time_gpu(view)
+		frames += 1
+	print("SAVED COST %s: %.0f fps, scripts %.2f ms, drawing %.2f ms, graphics card %.2f ms, slowest frame %.0f ms, %d draw calls, %d nodes" % [
+		get_tree().current_scene.name, frames / seconds, script_ms / frames, draw_ms / frames, gpu_ms / frames, worst,
+		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
 
 
 ## One expression that may use GameState, MapManager, the current scene (`scene`) and any class_name.
