@@ -87,3 +87,4 @@
 - Port_Silver_Restaurant • Tile kitchen, ice display, booths and candlelight.
 - Port_Silver_Food_Hall • Market awnings, stone paving and hanging lamps.
 - Port_Silver_Gift_Shop • Floral walls, sea window, counter trim and toy ladder.
+- Port_Silver_Hotel • Gallery, fireplace, chandeliers and inlaid lobby floor.

@@ -1,4 +1,5 @@
 """The Silver Quay: lobby, corridor and the three rooms on the third floor."""
+import interior_art
 from room_kit import Room, carpet, on_top, sea_window, sign
 from room_parts import reception, soap_trolley, suitcase
 from room_props import P
@@ -12,6 +13,7 @@ WALL = (22, 12)
 
 def lobby():
     r = Room("Port_Silver_Hotel", 30, 20, wall=WALL, floor=(4, 6))
+    interior_art.quay_lobby(r)
     r.way_out("Port_Silver", mat=P["mat_red"])
     r.lay(carpet(56, 60, CRIMSON), 240, 270)
     r.lay(carpet(176, 92, CRIMSON), 240, 196)

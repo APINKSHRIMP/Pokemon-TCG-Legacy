@@ -177,3 +177,47 @@ def keepsakes(r):
         d.line((x,124,x-6,170),'#d39549',2)
     for i in range(6):
         d.line((277-i,129+7*i,290-i,129+7*i),'#f2bb79',2)
+
+def quay_lobby(r):
+    boards(r,(200,179,151),24,24,False)
+    panel(r,(105,64,55),12,(211,161,88))
+    d=ImageDraw.Draw(r.ground)
+    for x in range(16,465,24):
+        for y in range(48,306,24):
+            d.polygon([(x-3,y),(x,y-3),(x+3,y),(x,y+3)],'#826553')
+    for x in [23,327,456]:
+        d.rectangle((x,53,x+3,303),'#886349')
+        d.line((x+1,53,x+1,303),'#f3d99f')
+    for y in (56,147,303):
+        d.line((25,y,457,y),'#8c7058',2)
+    for x in list(range(18,151,7))+list(range(272,346,7)):
+        d.rectangle((x,34,x+3,46),'#462f36')
+        d.line((x+1,35,x+1,45),'#d6af75')
+    d.rectangle((403,10,462,48),'#674634')
+    d.rectangle((406,13,459,46),'#a67556')
+    d.rounded_rectangle((413,17,452,46),6,'#332632')
+    d.rectangle((401,10,464,14),'#e1bd83')
+    for x,h in [(418,9),(424,14),(431,21),(438,13),(446,11)]:
+        d.polygon([(x-4,43),(x,43-h),(x+4,43)],'#ec6434')
+        d.polygon([(x-2,43),(x,43-h//2),(x+2,43)],'#ffd170')
+    pool(r,432,45,46,51,strength=123)
+    for x in (159,322):
+        d.rectangle((x-7,69,x+7,74),'#825c45')
+        for y in range(47,70):
+            width=5 if 51<y<65 else 8
+            d.line((x-width,y,x+width,y),'#987758')
+            d.line((x-width+2,y,x+width-4,y),'#e8cd9a')
+            d.point((x-2,y),'#fff1c8')
+    for x in range(341,453,12):
+        d.polygon([(x,155),(x+5,150),(x+10,155),(x+5,160)],'#42756b')
+    d=ImageDraw.Draw(r.over)
+    for x in (191,286):
+        d.line((x,6,x,28),'#513737',2)
+        for k in range(-2,3):
+            u=x+k*5
+            y=34-abs(k)*4
+            d.line((x,38,u,y),'#b47a38',3)
+            d.line((u,y,u,y-5),'#fff0c7',2)
+            d.ellipse((u-1,y-9,u+1,y-6),'#ffe16a')
+        d.ellipse((x-2,38,x+2,44),'#ffc968')
+        pool(r,x,31,28,29,strength=93)
