@@ -130,3 +130,5 @@
 - [x] Gym Challenge (gym2) • Rebuilt pack fronts and compared with supplied references.
 
 - [x] Neo Discovery (neo2) • Rebuilt pack fronts and compared with supplied references.
+
+- [x] Neo Revelation (neo3) • Rebuilt pack fronts and compared with supplied references.
