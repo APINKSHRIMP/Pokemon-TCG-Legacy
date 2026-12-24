@@ -130,6 +130,8 @@ def _shop(name, title, cols, rows, wall, floor, mat="mat_red"):
         interior_art.market(r)
     if name == "Port_Silver_Gift_Shop":
         interior_art.keepsakes(r)
+    if name == "Port_Silver_Flats":
+        interior_art.residents(r)
     if name == "Port_Silver_Card_Mart":
         interior_art.silver_cards(r)
     r.way_out("Port_Silver", mat=P[mat])

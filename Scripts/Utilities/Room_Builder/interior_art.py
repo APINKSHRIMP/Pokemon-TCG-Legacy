@@ -351,3 +351,35 @@ def laptop(r):
         d.ellipse((x+4,y,x+8,y+4),outline='#ebe2d2')
         d.rectangle((x,y,x+5,y+6),'#ddd4bb')
         d.ellipse((x,y-1,x+5,y+2),'#532d25',outline='#ffefd9')
+
+def residents(r):
+    boards(r,(151,149,126),18,18,False)
+    panel(r,(135,156,122),24,(94,80,67))
+    d=ImageDraw.Draw(r.ground)
+    for y in range(48,162,10):
+        for x in range(244,393,10):
+            d.rectangle((x,y,x+8,y+8),'#a1c1c1' if x%20==4 else '#bfdbd2')
+    for x in range(257,393,24):
+        d.rectangle((x,8,x+20,26),'#425763',outline='#d1c390')
+        for j in range(3):
+            d.rectangle((x+3+j*6,16-j*2,x+6+j*6,24),['#e39d6a','#d6e6e2','#d46b61'][j])
+            d.point((x+5+j*6,15-j*2),'#eeedce')
+    for x in [78,126]:
+        d.rectangle((x,74,x+1,137),'#7d7565')
+        for y in range(78,135,6):
+            d.line((x,y,x+4,y+2),'#b1a899')
+    for x,y in [(185,147),(236,171),(160,96),(66,192)]:
+        d.line((x,y,x+4,y+5,x+15,y+3,x+21,y+9),'#696057')
+    for x,y in [(46,120)]:
+        for u in (x,x+24):
+            d.ellipse((u-8,y-8,u+8,y+8),outline='#373442',width=2)
+            d.line((u-4,y+4,u+4,y-4),'#c9c6b9')
+        d.line((x,y,x+7,y-12,x+15,y,x,y,x+20,y-11,x+24,y),'#a84831',2)
+        d.line((x+16,y-13,x+22,y-13),'#313345',2)
+        d.line((x+3,y-13,x+10,y-13),'#453536',2)
+    d=ImageDraw.Draw(r.over)
+    for i in range(2):
+        d.line((191,34+i*11,224,46-i*11),'#e7ac35',3)
+    for x in (316,337,371):
+        d.line((x,76,x+8,76),'#d8e4dc')
+    pool(r,321,64,76,50,(177,238,255),106)

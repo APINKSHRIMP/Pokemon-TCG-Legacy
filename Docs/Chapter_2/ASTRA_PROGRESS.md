@@ -93,3 +93,4 @@
 - Port_Silver_Hotel_Room • Sea-blue curtains and unpacked luggage in 301.
 - Port_Silver_Hotel_Room_Olly_Ellie • Wet boots, fishing mat and framed Eevee in 302.
 - Port_Silver_Hotel_Room_Alexander • Desk electronics, cables and notes in 303.
+- Port_Silver_Flats • Laundry tiles, supplies, bicycle and taped lift.
