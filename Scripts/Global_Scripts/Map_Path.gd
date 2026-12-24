@@ -36,7 +36,10 @@ static func find(map: Node2D, from: Vector2, to: Vector2) -> Array:
 			query.transform = Transform2D(0.0, origin + Vector2(x, y) * CELL + FEET)
 			if not space.intersect_shape(query, 1).is_empty():
 				grid.set_point_solid(Vector2i(x, y))
-	for who: Node2D in map.find_children("*", "WorldObjectBase", true, false):
+	var people := map.find_children("*", "WorldObjectBase", true, false)
+	if map.has_node("Player"):
+		people.append(map.get_node("Player"))
+	for who: Node2D in people:
 		var at := who.global_position
 		if not who.is_visible_in_tree() or at.distance_to(from) < CELL or at.distance_to(to) < CELL:
 			continue

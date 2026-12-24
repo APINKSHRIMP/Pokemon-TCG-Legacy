@@ -682,19 +682,16 @@ func _begin_opening_sequence() -> void:
 func _on_pack_opening_finished() -> void:
 	_in_opening_sequence = false
 
-	if selected_pack_rect != null and is_instance_valid(selected_pack_rect):
-		selected_pack_rect.visible = true
 	_clear_selection()
 
-	# Rebuilt BEFORE the fade list is taken, so the pills fade back in with the packs they
-	# belong to instead of popping in afterwards.
-	await _refresh_pills()
-
+	# Every pack back in the row first, unseen: a pill goes by where its pack is, and the pills
+	# fade in with the packs.
 	var ui_nodes := _get_ui_nodes_to_toggle()
 	for node in ui_nodes:
 		if node != null and is_instance_valid(node):
 			node.visible   = true
 			node.modulate.a = 0.0
+	await _refresh_pills()
 
 	var fade_in_tw := create_tween()
 	fade_in_tw.set_parallel(true)

@@ -38,6 +38,7 @@ Olly plays games on the main monitor while you work. Nothing of yours may open t
 - **Look at eight side by side with real `neo1` cards before you run the rest.** They should pass as printed cards at arm's length.
 - Then the 18 `si1` cards: put them next to `neo1` too and fix whatever looks cheaper. Nothing to redo if nothing does.
 - Push after 102, after 129 and at the end: Claude is waiting for them to open the Neo Tournament.
+- If a card is ever drawn again: `printed` and `printed_rules` in `vs1.json` are the words on the picture, `text` and `rules` the longer wording the game works with.
 
 ## 5. Job 2: packs and starter decks
 
@@ -96,6 +97,9 @@ Finish one, check it, push it, then start the next.
 | 15 | Phone maps of 1 and 14 | Drawn from the old city | Redraw whatever changed (`phone_maps.py`) |
 
 After that, go round again and fix whatever you like least. Goldridge waits until Olly says so.
+
+**Last of all, the 90 visitors** (`In_Battle_Sprites/SilverGuest_01` to `_90`, `.webp`, 160 x 160): they stand in only two poses and all hold a ball. Give them the thing they do for a living and a pose of their own (a tray, a rope, a
+camera, a pram, folded arms, a fishing rod over the shoulder), going by their names and lines in `Characters/Port_Silver.json`. Same face, hair, clothes and size, so they still match their walking and talking pictures.
 
 **What makes a place feel real:** uneven spacing, things in use rather than on show, wear where people walk, one odd detail per room, light with a reason (a lamp, a window, a screen), shadows under everything, corners that
 aren't all pot plants. A few small things that move: a clock, a fish tank, steam, a flag, a fan. Movement is smooth and subtle.

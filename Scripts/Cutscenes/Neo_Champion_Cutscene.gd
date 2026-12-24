@@ -60,15 +60,18 @@ func run() -> void:
 	await wait(CONFETTI_GAP * CONFETTI_BURSTS)
 	var door: Vector2 = map.to_global(map.get_default_spawn())
 	var here := player.global_position
+	var places := {}
 	for i in ORDER.size():
 		add_friend(ORDER[i], door + Vector2((i - 1) * GAP, 0.0), "up")
-	for i in ORDER.size():
-		var beside := here + Vector2((i - 1) * GAP, GAP * 1.6)
-		if i == ORDER.size() - 1:
-			await walk_person(ORDER[i], beside, RUN)
-		else:
-			walk_person(ORDER[i], beside, RUN)
-			await wait(STAGGER)
+		places[ORDER[i]] = here + Vector2((i - 1) * GAP, GAP * 1.6)
+	# Whoever has the furthest to go sets off first, so nobody has to pass anybody.
+	var running := ORDER.duplicate()
+	running.sort_custom(func(a: String, b: String) -> bool: return door.distance_to(places[a]) > door.distance_to(places[b]))
+	var last: String = running.pop_back()
+	for who: String in running:
+		walk_person(who, places[who], RUN)
+		await wait(STAGGER)
+	await walk_person(last, places[last], RUN)
 	await wait(BEAT)
 	player_face("down")
 	all_face(here)

@@ -21,6 +21,7 @@ const TOWN_HALL_BESIDE_ELLIE := Vector2(195.0, 162.0)
 const HALL := "res://Scenes/Map_Scenes/Gym_Challenge_Hall.tscn"
 const NEO_HALL := "res://Scenes/Map_Scenes/Neo_Tournament_Hall.tscn"
 const AT_CLAIRS_TABLE := Vector2(0.0, 44.0)
+const BY_THE_LAKE := Vector2(0.0, 72.0)
 const HALL_BY_GIOVANNI := Vector2(480.0, 247.0)
 const HOUSE_BY_THE_MAT := Vector2(200.0, 160.0)
 const BEDROOM := "res://Scenes/Map_Scenes/Player_House_Upstairs.tscn"
@@ -565,7 +566,10 @@ static func _silver(fam: String, stage: String) -> void:
 	_in_silver(fam, day, stage)
 	if stage == "returned":
 		PokemonSitter.set_mode(PokemonSitter.FREE)
-	_go(Travel.MAPS % SILVER_MAPS[stage][0], SILVER_MAPS[stage][1])
+	if stage == "burglar":
+		_go_beside(Travel.MAPS % SILVER_MAPS[stage][0], "Lake_Entrance", BY_THE_LAKE)
+	else:
+		_go(Travel.MAPS % SILVER_MAPS[stage][0], SILVER_MAPS[stage][1])
 
 
 ## Off the train in Port Silver with chapter 1 finished, on the morning of `day` (0 = just arrived).

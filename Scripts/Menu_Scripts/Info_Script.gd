@@ -32,9 +32,10 @@ const THUMB_CAPTION_GAP := 8.0
 ## birthday and cash (with League Points at the right).
 const PLATE_RECT    := Rect2(158.0, 642.0, 431.0, 124.0)
 const PLATE_PAD_X   := 34.0
-const PLATE_GAP     := 4.0
+const PLATE_GAP     := 9.0
+const NAME_INSET    := 12.0        # between the name and its focus box
 const NAME_FONT     := 40          # shrinks to fit a long name, never below NAME_FONT_MIN
-const NAME_FONT_MIN := 22
+const NAME_FONT_MIN := 18
 const PLATE_SUB_FONT := 18
 const PLATE_SUB_H   := 22.0
 const RANK_STAR_PX  := 19.0
@@ -158,6 +159,8 @@ func _build_card_left() -> void:
 	name_box.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	for state in ["normal", "focus", "read_only"]:
 		var empty := StyleBoxEmpty.new()
+		empty.content_margin_left = NAME_INSET
+		empty.content_margin_right = NAME_INSET
 		name_box.add_theme_stylebox_override(state, empty)
 	name_box.add_theme_color_override("font_color", TrainerCardArt.colour("ink"))
 	name_box.add_theme_color_override("caret_color", TrainerCardArt.colour("ink"))
@@ -167,8 +170,8 @@ func _build_card_left() -> void:
 	# The focus box goes round the whole line of text, so the second line starts below that.
 	var name_h := name_box.get_combined_minimum_size().y
 	var top := PLATE_RECT.position.y + (PLATE_RECT.size.y - name_h - PLATE_GAP - PLATE_SUB_H) * 0.5
-	name_box.position = _card_origin + Vector2(text_x, top)
-	name_box.size = Vector2(text_w, name_h)
+	name_box.position = _card_origin + Vector2(text_x - NAME_INSET, top)
+	name_box.size = Vector2(text_w + NAME_INSET * 2.0, name_h)
 	name_box.custom_minimum_size = name_box.size
 
 	dob_cash_lbl.theme = null
@@ -185,15 +188,20 @@ func _build_card_left() -> void:
 ## Shrinks the name until it fits beside the rank stars (a 21-character name at 40px
 ## would run off the plate).
 func _fit_name_font() -> void:
-	var avail: float = name_box.size.x - 8.0
+	var avail: float = name_box.size.x - NAME_INSET * 2.0 - 8.0
 	if GameState.league_active() and League.has_ranks():
-		avail -= RANK_STAR_PX * 5.0 + RANK_STAR_GAP * 4.0 + 12.0
+		avail -= _stars_width(League.rank_for_xp(GameState.league_xp())) + 12.0
 	var f: Font = UITheme.font("name")
 	var fs := NAME_FONT
 	var t: String = name_box.text if name_box.text != "" else " "
 	while fs > NAME_FONT_MIN and f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > avail:
 		fs -= 1
 	name_box.add_theme_font_size_override("font_size", fs)
+
+
+static func _stars_width(rank: int) -> float:
+	var shown := maxi(5, rank)
+	return RANK_STAR_PX * shown + RANK_STAR_GAP * (shown - 1)
 
 
 ## One equipped-cosmetic thumbnail with its caption underneath, on the card.
@@ -505,9 +513,8 @@ func _build_league_plate() -> void:
 	stars.star_px = RANK_STAR_PX
 	stars.gap = RANK_STAR_GAP
 	stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var shown: int = maxi(5, lrank)
-	stars.size = Vector2(RANK_STAR_PX * shown + RANK_STAR_GAP * (shown - 1), RANK_STAR_PX)
-	stars.position = Vector2(name_box.position.x + name_box.size.x - stars.size.x,
+	stars.size = Vector2(_stars_width(lrank), RANK_STAR_PX)
+	stars.position = Vector2(name_box.position.x + name_box.size.x - NAME_INSET - stars.size.x,
 		name_box.position.y + (name_box.size.y - stars.size.y) * 0.5)
 	add_child(stars)
 	_plate_extras.append(stars)

@@ -23,6 +23,7 @@ extends Node
 ##     --overlaps                   prints everybody who stands on top of somebody else during a cutscene
 ##   --cutscene=ID[,ID]              launches debug-menu cutscenes (DebugCutscenes ids) one after another
 ##     --film=SECONDS [--every=2]   saves one sheet of small pictures, one every so often (with --advance, Confirm all through)
+##     --short                      the film stops once three pictures in a row had no cutscene running
 ##     --out=DIR                    where the pictures go
 ## Maps need APPDATA pointing inside the temp folder (it starts a new game in slot 1), and refuse to run otherwise.
 
@@ -38,6 +39,7 @@ const GROUND_CELL := 8.0
 const BARE_ENOUGH := 1500     # this many steps on nothing and the flood has made its point
 const FILM_CELL := Vector2i(480, 270)
 const FILM_COLUMNS := 4
+const SHORT_IDLE := 3
 const CURSOR_STOPS := 160     # a whole card library would take for ever
 const OVERLAP := Vector2(12.0, 12.0)
 const OVERLAP_TIME := 0.35
@@ -142,7 +144,11 @@ func _play_on(from: String) -> void:
 func _film(id: String) -> void:
 	var every := float(_args.get("every", "2"))
 	var shots: Array[Image] = []
+	var idle := 0
 	for i in int(float(_args.get("film", "30")) / every):
+		idle = 0 if MapManager.cutscene_active else idle + 1
+		if _args.has("short") and idle > SHORT_IDLE:
+			break
 		await _wait_through(every)
 		await RenderingServer.frame_post_draw
 		var shot := get_viewport().get_texture().get_image()

@@ -23,7 +23,13 @@ should blend in, and it should all fit the lore. Keep going all night over as ma
 
 **1. Functionality**
 - Half the shopkeepers in Port Silver stood too far behind their counters to be talked to. Every room was rebuilt and every person in the game is now checked by a tool that walks up to them.
-- A pack from a set with no cards in it froze the game: it is skipped now. The Neo Tournament would have ended on one, so its desk stays shut until the VS set exists.
+- A pack from a set with no cards in it froze the game: it is skipped now.
+- **The Neo Tournament was played from the entry desk to the champion scene**, a loss and a deck change included. Beaten leaders stood there twice, challengers went missing after a match, and a leader could be asked for after the
+  tournament was over: all fixed.
+- **Pokemon VS cards**: every attack, Technical Machine and Trainer was tried with heads, tails, a full board and an empty one. Cards from the set weren't being kept by the player, couldn't be searched for and were never shiny: they are now,
+  and the set has its medal. Double Gust follows the order on the card.
+- **The whole story was replayed on the new maps** with a watcher that reports anybody standing on top of somebody else: Mum and Dad, Ellie, Alexander and a whole row of friends were, in eight scenes. People now walk round each other.
+- The sailor in Celeste no longer walks into the crates by the SS Anne.
 - A deck in use can't be deleted and a deck that isn't 60 cards can't be played, so no story match can be started with a broken deck.
 - Locked doors push you back a step instead of letting you stand in them. The pause menu puts the cursor back on the tile you opened.
 - Buying evolution items, and what each one works on, in the shops and the bag.
@@ -38,10 +44,13 @@ should blend in, and it should all fit the lore. Keep going all night over as ma
 - **The match tester was ignoring every opponent's match rules.** Fixed. Everybody with a rule (the club, the Gym Challenge, the Pikachu fans, Mewtwo) was tested again, 48 matches each, and their stars and cash corrected.
 - 25 weak decks brought up to their day. Lt. Surge was the only easy Gym Challenge leader: he now wins about as often as the others. Mewtwo used to lose three matches in four: his Pokemon have 40 more HP.
 - The three Neo starter decks beat each other 48 to 56% of the time.
+- **The eight Neo leaders**: decks reworked and played 24 times each against six decks a player could have on day 10. They win 54 to 92% of matches, Falkner and Bugsy gentle, Clair the hardest. Each has a rule of their own (Pryce's cold hurts
+  your Active when it doesn't attack).
+- All 114 visitors for Port Silver's days 3 to 7 are in, and the eight weakest decks were rebuilt.
 - Money: no way to buy something and sell it for more. Fish fights get longer and harder with rarity in every place, old and new.
 
 **3. Fullness**
-- Every opponent has a sleeve, a coin of their own, cash, music and all five lines. The islanders have their own music. Kahuna and Neo champion medals.
+- Every opponent has a sleeve, a coin of their own, cash, music and all five lines (Hiker Ben had none for winning on two days). The islanders have their own music. Kahuna and Neo champion medals.
 
 **4. Lore logic**
 - Eight people shared a first name with somebody else and eight shared a face: all changed. Famous characters' faces are only used for themselves.
