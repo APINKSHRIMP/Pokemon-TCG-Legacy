@@ -72,6 +72,7 @@
 - Reward correction after tracing Match_End_Outro and NeoRules. Six of the nine Special Energy lists already trigger an automatic reward. Removed six duplicate manual entries in Inbox 13. Midnight Furnace, Foundry Shift and Heavy Footfall still need a manual copy. Back on the Grid and Blackout Drill also qualify automatically because of Metal Pokémon.
 
 ## Pictures
+- Quayside Flats — olive wall caps around the residents’ lounge and laundry.
 - Food Hall — dark market timber trim around the stone aisles and service counter.
 - Pier Nine — stools and chairs close to the tables, clear timber dining floor and teal cornice.
 - Neo Tournament Hall — centred league banner between screens, outer flags and steel wall trim.
