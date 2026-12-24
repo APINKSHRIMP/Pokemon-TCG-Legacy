@@ -74,6 +74,7 @@
 ## Pictures
 
 ### For Claude
+- Dev_Check reported unresolved uid://bu728heuvb32t in the shop and custom_samplers errors on Port Silver. Screenshots and walk output saved.
 
 ### Finished
 - VS 53–102 and 142 rendered and reviewed against Neo Genesis.
@@ -81,3 +82,13 @@
 - Reviewed all 18 Southern Islands cards beside Neo Genesis. Kept the existing artwork.
 - Complete VS Trainers 130–141 and both set icons.
 - Replace 49 pack and starter deck pictures and verify the Base Set shop display.
+- Port Silver district paving, shopfronts, alleys, freight rails and moorings.
+- Port_Silver_Card_Mart • Walnut floor, display cases, posters and tabletop cards.
+- Port_Silver_Restaurant • Tile kitchen, ice display, booths and candlelight.
+- Port_Silver_Food_Hall • Market awnings, stone paving and hanging lamps.
+- Port_Silver_Gift_Shop • Floral walls, sea window, counter trim and toy ladder.
+- Port_Silver_Hotel • Gallery, fireplace, chandeliers and inlaid lobby floor.
+- Port_Silver_Station • Railway brickwork, ironwork, queue lines and pigeons.
+- Port_Silver_Hotel_Corridor • Gallery frames, brass lamps and runner inlay.
+- Port_Silver_Hotel_Room • Sea-blue curtains and unpacked luggage in 301.
+- Port_Silver_Hotel_Room_Olly_Ellie • Wet boots, fishing mat and framed Eevee in 302.

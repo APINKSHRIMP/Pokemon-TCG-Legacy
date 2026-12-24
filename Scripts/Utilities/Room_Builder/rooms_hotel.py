@@ -1,4 +1,5 @@
 """The Silver Quay: lobby, corridor and the three rooms on the third floor."""
+import interior_art
 from room_kit import Room, carpet, on_top, sea_window, sign
 from room_parts import reception, soap_trolley, suitcase
 from room_props import P
@@ -12,6 +13,7 @@ WALL = (22, 12)
 
 def lobby():
     r = Room("Port_Silver_Hotel", 30, 20, wall=WALL, floor=(4, 6))
+    interior_art.quay_lobby(r)
     r.way_out("Port_Silver", mat=P["mat_red"])
     r.lay(carpet(56, 60, CRIMSON), 240, 270)
     r.lay(carpet(176, 92, CRIMSON), 240, 196)
@@ -76,6 +78,7 @@ def lobby():
 
 def corridor():
     r = Room("Port_Silver_Hotel_Corridor", 26, 8, wall=WALL, floor=(4, 6))
+    interior_art.landing(r)
     r.lay(carpet(352, 34, CRIMSON), 208, 86)
     r.wall_door(P["lift"], "Port_Silver_Hotel", 48)
     r.hang(sign("LIFT"), 48, 7)
@@ -103,6 +106,10 @@ def corridor():
 
 def _bedroom(name, floor=(0, 28), wall=(22, 4)):
     r = Room(name, 14, 11, wall=wall, floor=floor)
+    if name == "Port_Silver_Hotel_Room_Olly_Ellie":
+        interior_art.twins(r)
+    if name == "Port_Silver_Hotel_Room":
+        interior_art.travel(r)
     r.way_out("Port_Silver_Hotel_Corridor", mat=P["mat_blue"])
     r.hang(sea_window(44, 28), 112, 10)
     r.light(112, 60)
@@ -122,7 +129,7 @@ def room_301():
     r.stand(P["plant"], 28, 164)
     r.stand(on_top(P["table_small_yellow"], (P["phone_blue"], 3, 14)), 190, 152)
     r.put(P["chair_down"], 162, 126)
-    r.put(suitcase((62, 62, 82)), 150, 82)
+
     r.hang(P["picture_beach"], 50, 12)
     r.hang(P["picture_sea"], 176, 14)
     return r
@@ -136,7 +143,7 @@ def room_302():
     r.stand(on_top(P["nightstand"], (P["table_lamp_cream"], 2, 10)), 68, 70, depth=16)
     r.stand(on_top(P["nightstand"], (P["teddy"], 1, 10)), 156, 70, depth=16)
     r.hang(P["fish_picture"], 40, 14)
-    r.hang(P["fish_picture_2"], 184, 14)
+
     r.stand(P["rods"], 30, 146, depth=18)
     r.stand(P["cool_blue"], 60, 150)
     r.stand(P["vanity"], 192, 146, depth=18)

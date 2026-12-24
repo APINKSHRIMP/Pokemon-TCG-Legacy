@@ -1,5 +1,6 @@
 """The rest of Port Silver, the Neo tournament, the train and the island huts."""
 import os
+import interior_art
 
 from room_kit import LINE, PROJECT, Image, Room, beside, carpet, flip, on_top, sea_window, shade, sign, stack
 from room_parts import (PACK_COLOURS, ball, banner, booster, counter, deck_box, doll, hatbox, led_board, led_number, match_table,
@@ -21,6 +22,7 @@ def turned(things, by):
 
 def station():
     r = Room("Port_Silver_Station", 31, 17, wall=(0, 8), floor=(4, 30), wall_rows=4)
+    interior_art.concourse(r)
     r.way_out("Port_Silver", mat=P["mat_blue"])
     train = train_side(r.w, 34)
     for x, w in ((22, 56), (84, 56), (221, 36)):
@@ -69,6 +71,7 @@ def station():
 
 def restaurant():
     r = Room("Port_Silver_Restaurant", 26, 18, wall=(22, 13), floor=(4, 12))
+    interior_art.kitchen(r)
     r.way_out("Port_Silver", mat=P["mat_red"])
     r.lay(carpet(48, 150, CRIMSON), 208, 200)
     r.hang(sign("PIER NINE"), 208, 8)
@@ -89,7 +92,8 @@ def restaurant():
     def table(x, base, cloth, *things, chairs=True):
         r.stand(on_top(P[cloth], *things), x, base, tall=False)
         if chairs:
-            r.put(P["chair_right"], x - 34, base - 34)
+            if x != 66:
+                r.put(P["chair_right"], x - 34, base - 34)
             r.put(P["chair_left"], x + 21, base - 34)
 
     table(66, 170, "table_cloth_red", (P["breakfast"], 3, 18), (P["plate"], 14, 30))
@@ -107,6 +111,7 @@ def restaurant():
     r.marker("Table_Ellie", 368, 108)
     r.marker("Table_Olly", 312, 132)
     r.marker("Table_Alexander", 368, 132)
+    interior_art.supper(r)
     r.marker("Games_Champion", 340, 84)
     r.stand(P["palm"], 34, 278)
     r.stand(P["palm"], 382, 278)
@@ -121,6 +126,12 @@ def restaurant():
 
 def _shop(name, title, cols, rows, wall, floor, mat="mat_red"):
     r = Room(name, cols, rows, wall=wall, floor=floor)
+    if name == "Port_Silver_Food_Hall":
+        interior_art.market(r)
+    if name == "Port_Silver_Gift_Shop":
+        interior_art.keepsakes(r)
+    if name == "Port_Silver_Card_Mart":
+        interior_art.silver_cards(r)
     r.way_out("Port_Silver", mat=P[mat])
     r.hang(sign(title), r.w // 2, 8)
     for x in (r.w // 4, r.w * 3 // 4):
@@ -131,6 +142,7 @@ def _shop(name, title, cols, rows, wall, floor, mat="mat_red"):
 
 def card_mart():
     r = _shop("Port_Silver_Card_Mart", "SILVER CARDS", 24, 16, (22, 4), (12, 30), "mat_blue")
+
     for i, (who, x) in enumerate((("Deck_Seller", 80), ("Pack_Seller", 192), ("Card_Buyer", 304))):
         r.stand(counter(84, "wood", (P["monitor"], 58, 10), ((row_of(DECKS if i == 0 else PACKS, 34)), 6, 12)), x, 106)
         r.marker(who, x, 106 - KEEPER)
@@ -148,6 +160,7 @@ def card_mart():
     r.put(P["stool_red"], 186, 140)
     r.stand(P["plant_big"], 124, 228, solid=True)
     r.stand(P["plant_big"], 262, 228)
+    interior_art.collectibles(r)
     r.marker("Ellie", 128, 150)
     r.person("Card Mart Regular", 290, 196)
     r.person("Card Mart Mum", 92, 200)
@@ -156,6 +169,7 @@ def card_mart():
 
 def gift_shop():
     r = _shop("Port_Silver_Gift_Shop", "KEEPSAKES", 22, 15, (22, 2), (4, 2))
+    r.hang(sea_window(54, 20, panes=3), 176, 25)
     toys = [doll(n) for n in ("Caterpie", "Ledyba", "Mew", "Celebi", "Venonat", "Scyther", "Heracross", "Butterfree", "Yanma", "Paras")]
     r.stand(counter(84, "weave", (P["vase_small_blue"], 8, 14), (P["vase_small_gold"], 22, 14), (P["monitor"], 58, 10)), 88, 106)
     r.marker("Gift_Seller", 88, 106 - KEEPER)
