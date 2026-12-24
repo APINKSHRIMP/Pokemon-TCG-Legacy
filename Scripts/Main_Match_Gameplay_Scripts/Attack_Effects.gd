@@ -1740,12 +1740,7 @@ func resolve_attack_variable_damage(attack: Dictionary, attacker: card_object, d
 		# Use silent mode for multi-flips — just animate quickly, show summary at end
 		var use_silent = (flip_count > 1 or flip_until_tails)
 		if flip_until_tails:
-			while true:
-				var coin = await main.flip_coin(use_silent, is_opponent)
-				if coin:
-					heads_count += 1
-				else:
-					break
+			heads_count = await main.heads_before_tails(use_silent, is_opponent)
 		else:
 			# batch so Sabrina's ESP can re-flip all of them together
 			heads_count = (await main.flip_coins_batch(flip_count, is_opponent)).count(true)
@@ -10767,12 +10762,8 @@ func execute_neo2_hidden_power(attacker: card_object, defender: card_object, is_
 	if xxxxx_check == -1:
 		await main.show_message("[XXXXX]! FLIPPING UNTIL TAILS...")
 		if main._should_bail(): return
-		var xxxxx_heads = 0
-		while true:
-			var coin = await main.flip_coin(false, is_opponent)
-			if main._should_bail(): return
-			if not coin: break
-			xxxxx_heads += 1
+		var xxxxx_heads: int = await main.heads_before_tails(false, is_opponent)
+		if main._should_bail(): return
 		bonus += xxxxx_heads * 10
 		main.xxxxx_used_this_turn = true
 		if xxxxx_heads > 0:
@@ -12091,14 +12082,8 @@ func execute_neo3_flock_attack(attacker: card_object, defender: card_object, is_
 func execute_neo3_needle_storm(attacker: card_object, defender: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var heads = 0
-	while true:
-		var coin = await main.flip_coin(true, is_opponent)
-		if main._should_bail(): return
-		if coin:
-			heads += 1
-		else:
-			break
+	var heads: int = await main.heads_before_tails(true, is_opponent)
+	if main._should_bail(): return
 	var damage = heads * 20
 	await main.show_message("NEEDLE STORM! " + str(heads) + " HEADS — " + str(damage) + " DAMAGE!")
 	if main._should_bail(): return
@@ -14451,14 +14436,8 @@ func execute_neo4_mountain_crush(attacker: card_object, defender: card_object, i
 	if await handle_attack_blind(attacker, is_opponent): return
 	await _neo4_deal(attacker, defender, 30, is_opponent)
 	if main._should_bail(): return
-	var heads = 0
-	while true:
-		var coin = await main.flip_coin(true, is_opponent)
-		if main._should_bail(): return
-		if coin:
-			heads += 1
-		else:
-			break
+	var heads: int = await main.heads_before_tails(true, is_opponent)
+	if main._should_bail(): return
 	var opp_deck = main.player_deck if is_opponent else main.opponent_deck
 	var opp_discard = main.player_discard_pile if is_opponent else main.opponent_discard_pile
 	for i in range(heads):
@@ -19994,14 +19973,8 @@ func execute_ex3_slimy_water(attacker: card_object, defender: card_object, is_op
 func execute_ex3_spiral_growth(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var heads = 0
-	while true:
-		var coin = await main.flip_coin(true, is_opponent)
-		if main._should_bail(): return
-		if coin:
-			heads += 1
-		else:
-			break
+	var heads: int = await main.heads_before_tails(true, is_opponent)
+	if main._should_bail(): return
 	var discard = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	var attached = 0
 	var player_picks: Array = []
@@ -23265,14 +23238,8 @@ func execute_ex6_hyper_whirlpool(attacker: card_object, defender: card_object, i
 	if main._should_bail(): return
 	if not _ko_alive(defender):
 		return
-	var heads = 0
-	while true:
-		var coin = await main.flip_coin(true, is_opponent)
-		if main._should_bail(): return
-		if coin:
-			heads += 1
-		else:
-			break
+	var heads: int = await main.heads_before_tails(true, is_opponent)
+	if main._should_bail(): return
 	for i in range(heads):
 		if defender.attached_energies.is_empty(): break
 		await main.card_ops.remove_one_energy(defender, not is_opponent, is_opponent if attacker_picks else not is_opponent)
@@ -27122,12 +27089,7 @@ func execute_ex10_hidden_power(attacker: card_object, defender: card_object, is_
 				main.update_deck_icon(is_opponent); main.update_discard_pile_display(is_opponent)
 				await main.show_message("HIDDEN POWER! PUT " + pick.metadata.get("name","").to_upper() + " ON TOP OF YOUR DECK!")
 		"X":
-			var heads = 0
-			while true:
-				var c = await main.flip_coin(true, is_opponent)
-				if main._should_bail(): break
-				if not c: break
-				heads += 1
+			var heads: int = await main.heads_before_tails(true, is_opponent)
 			var dmg = base * heads
 			await main.show_message("HIDDEN POWER! " + str(heads) + " HEADS — " + str(dmg) + " DAMAGE!")
 			if dmg > 0 and defender != null and not main._should_bail():
@@ -28747,12 +28709,8 @@ func execute_ex12_vortex_chop(attacker: card_object, defender: card_object, is_o
 func execute_ex12_whimsy_draw(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
-	var heads = 0
-	while true:
-		var coin = await main.flip_coin(true, is_opponent)
-		if main._should_bail(): return
-		if coin: heads += 1
-		else: break
+	var heads: int = await main.heads_before_tails(true, is_opponent)
+	if main._should_bail(): return
 	var n = heads * 2
 	await main.show_message("WHIMSY DRAW! GOT " + str(heads) + " HEADS!")
 	if main._should_bail(): return
@@ -28971,12 +28929,8 @@ func execute_ex13_gyarados_spiral(attacker: card_object, defender: card_object, 
 	await main.check_all_knockouts()
 	if main._should_bail(): return
 	if not _ko_alive(attacker): return
-	var heads = 0
-	while true:
-		var coin = await main.flip_coin(true, is_opponent)
-		if main._should_bail(): return
-		if coin: heads += 1
-		else: break
+	var heads: int = await main.heads_before_tails(true, is_opponent)
+	if main._should_bail(): return
 	var discard = main.opponent_discard_pile if is_opponent else main.player_discard_pile
 	var sg_picks: Array = []
 	if not is_opponent and heads > 0:
@@ -31738,10 +31692,8 @@ func r3_crushing_lava(atk, a, d, opp) -> int:
 # SPIRAL PUNCH (ecard3-26): flip until tails, 40 + 20 per heads.
 func r3_spiral_punch(atk, a, d, opp) -> int:
 	if await _r3_stop(a, opp): return 0
-	var heads := 0
-	while await main.flip_coin(true, opp):
-		heads += 1
-		if main._should_bail(): return 0
+	var heads: int = await main.heads_before_tails(true, opp)
+	if main._should_bail(): return 0
 	var dmg = 40 + 20 * heads
 	await main.show_message(str(heads) + " HEADS — " + str(dmg) + " DAMAGE!")
 	await gym1_hit_active(a, d, opp, dmg)
@@ -31754,10 +31706,8 @@ func r3_flip_until_tails_plus(atk, a, d, opp) -> int:
 	var base := parse_attack_base_damage(atk)
 	var per := extract_number_before(text, "more damage for each heads")
 	if per <= 0: per = 10
-	var heads := 0
-	while await main.flip_coin(true, opp):
-		heads += 1
-		if main._should_bail(): return 0
+	var heads: int = await main.heads_before_tails(true, opp)
+	if main._should_bail(): return 0
 	var dmg = base + per * heads
 	await main.show_message(str(heads) + " HEADS — " + str(dmg) + " DAMAGE!")
 	await gym1_hit_active(a, d, opp, dmg)

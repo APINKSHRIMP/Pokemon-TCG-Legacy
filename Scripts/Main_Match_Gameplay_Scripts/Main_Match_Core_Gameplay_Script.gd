@@ -8029,6 +8029,20 @@ func choose_heads_or_tails() -> bool:
 	overlay.queue_free()
 	return called_heads
 
+## A match rule can put every coin on heads, so "flip until you get tails" stops here.
+const MOST_HEADS_IN_A_ROW := 10
+
+## Flips until tails comes up; how many heads came first.
+func heads_before_tails(silent: bool, flipper_is_opponent: bool) -> int:
+	var heads := 0
+	var always_heads: bool = match_effects.coin_override(flipper_is_opponent) == "heads"
+	while await flip_coin(silent, flipper_is_opponent):
+		heads += 1
+		if _should_bail() or (always_heads and heads == MOST_HEADS_IN_A_ROW):
+			break
+	return heads
+
+
 ## `counts_as_luck` false = the opening "who goes first" toss: it still counts for Gambler (every flip) but not
 ## for Lucky Heads / Unlucky Tails or the 25-heads / 25-tails medals.
 ## `from_heads`: the face showing as the coin goes up.

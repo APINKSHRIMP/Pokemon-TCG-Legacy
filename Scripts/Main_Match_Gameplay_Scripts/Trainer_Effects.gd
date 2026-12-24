@@ -8024,14 +8024,8 @@ func effect_neo4_impostor_oaks_invention(is_opponent: bool) -> void:
 func effect_neo4_thought_wave_machine(is_opponent: bool) -> void:
 	var opp_active = main.player_active_pokemon if is_opponent else main.opponent_active_pokemon
 	var opp_hand = main.player_hand if is_opponent else main.opponent_hand
-	var heads = 0
-	while true:
-		var coin = await main.flip_coin(true, is_opponent)
-		if main._should_bail(): return
-		if coin:
-			heads += 1
-		else:
-			break
+	var heads: int = await main.heads_before_tails(true, is_opponent)
+	if main._should_bail(): return
 	var returned = 0
 	if opp_active != null and heads > 0 and not opp_active.attached_energies.is_empty():
 		# With fewer heads than attached Energy, the player of the card chooses which ones go back (the CPU takes the
@@ -8562,15 +8556,8 @@ func effect_ecard1_energy_restore(is_opponent: bool) -> void:
 func effect_ecard1_marys_impulse(is_opponent: bool) -> void:
 	await main.show_message("MARY'S IMPULSE: FLIPPING COINS...")
 	if main._should_bail(): return
-	var heads_count = 0
-	while true:
-		var coin = await main.flip_coin(false, is_opponent)
-		if main._should_bail(): return
-		if not coin:
-			break
-		heads_count += 1
-		if heads_count >= 20:  # safety cap against pathological RNG streaks
-			break
+	var heads_count: int = await main.heads_before_tails(false, is_opponent)
+	if main._should_bail(): return
 	if heads_count == 0:
 		await main.show_message("MARY'S IMPULSE: TAILS ON FIRST FLIP!")
 		if main._should_bail(): return

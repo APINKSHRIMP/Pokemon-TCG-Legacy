@@ -14453,12 +14453,8 @@ func check_ex7_spiny(defender: card_object, attacker: card_object, is_def_opp: b
 	if not defender.has_ability("Spiny") or is_power_blocked_by_status(defender): return
 	var def_active = main.opponent_active_pokemon if is_def_opp else main.player_active_pokemon
 	if defender != def_active: return
-	var heads = 0
-	while true:
-		var coin = await main.flip_coin(true, is_def_opp)
-		if main._should_bail(): return
-		if coin: heads += 1
-		else: break
+	var heads: int = await main.heads_before_tails(true, is_def_opp)
+	if main._should_bail(): return
 	if heads > 0:
 		attacker.current_hp = max(0, attacker.current_hp - heads * 10)
 		main.display_hp_circles_above_align(attacker, not is_def_opp)
