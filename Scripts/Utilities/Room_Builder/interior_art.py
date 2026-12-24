@@ -79,3 +79,43 @@ def collectibles(r):
         for y in [123,189]:
             d.rectangle((x-21,y-2,x+20,y),'#eac26b')
             pool(r,x,y+11,32,34,strength=80)
+
+def kitchen(r):
+    boards(r,(158,121,90),9,36)
+    panel(r,(43,90,99),8,(180,131,73))
+    d=ImageDraw.Draw(r.ground)
+    for y in range(10,108,8):
+        for x in range(16,148,8):
+            d.rectangle((x,y,x+7,y+7),'#64848a')
+            d.rectangle((x,y,x+6,y+6),'#cee2dc' if (x+y)%16==2 else '#99c4c8')
+    for x,y in [(66,170),(66,236),(140,206),(272,246),(362,236)]:
+        d.ellipse((x-30,y-16,x+30,y+2),'#77554a')
+        if x==66:
+            d.rounded_rectangle((18,y-42,46,y-3),4,'#522939')
+            for j in range(y-40,y-6,6):
+                d.rounded_rectangle((20,j,43,j+5),2,'#a83e48',outline='#762c37')
+    for y in range(123,269,9):
+        for x in [176,236]:
+            d.rectangle((x,y,x+3,y+3),'#dfb873')
+    d.rectangle((16,106,150,110),'#695143')
+    d.rectangle((16,107,150,108),'#b88f54')
+
+def supper(r):
+    d=ImageDraw.Draw(r.ground)
+    for x,y in [(75,141),(75,207),(148,178),(280,216),(355,206),(340,122)]:
+        d.ellipse((x-3,y-1,x+3,y+2),'#995339')
+        d.rectangle((x-1,y-7,x+1,y),'#fff3cd')
+        d.ellipse((x-1,y-11,x+1,y-8),'#ffad40')
+        pool(r,x,y-8,30,23,strength=96)
+    for x in [62,79,95]:
+        d.rectangle((x-5,37,x+5,41),'#384957')
+        d.line((x-6,36,x+6,36),'#cddbe5')
+        for i in range(3):
+            d.line((x+i,33-i*4,x-2+i,30-i*4,x+i,27-i*4),'#f5f0dc')
+    d=ImageDraw.Draw(r.over)
+    for x in [102,116,130]:
+        d.rectangle((x-6,81,x+6,89),'#b2dbed',outline='#495f70')
+        d.ellipse((x-4,83,x+3,87),'#4f919f')
+        d.point((x-2,84),'white')
+        d.polygon([(x+3,85),(x+5,83),(x+5,87)],'#d77359')
+    pool(r,338,50,69,46,(130,209,241),78)

@@ -70,6 +70,7 @@ def station():
 
 def restaurant():
     r = Room("Port_Silver_Restaurant", 26, 18, wall=(22, 13), floor=(4, 12))
+    interior_art.kitchen(r)
     r.way_out("Port_Silver", mat=P["mat_red"])
     r.lay(carpet(48, 150, CRIMSON), 208, 200)
     r.hang(sign("PIER NINE"), 208, 8)
@@ -90,7 +91,8 @@ def restaurant():
     def table(x, base, cloth, *things, chairs=True):
         r.stand(on_top(P[cloth], *things), x, base, tall=False)
         if chairs:
-            r.put(P["chair_right"], x - 34, base - 34)
+            if x != 66:
+                r.put(P["chair_right"], x - 34, base - 34)
             r.put(P["chair_left"], x + 21, base - 34)
 
     table(66, 170, "table_cloth_red", (P["breakfast"], 3, 18), (P["plate"], 14, 30))
@@ -108,6 +110,7 @@ def restaurant():
     r.marker("Table_Ellie", 368, 108)
     r.marker("Table_Olly", 312, 132)
     r.marker("Table_Alexander", 368, 132)
+    interior_art.supper(r)
     r.marker("Games_Champion", 340, 84)
     r.stand(P["palm"], 34, 278)
     r.stand(P["palm"], 382, 278)
