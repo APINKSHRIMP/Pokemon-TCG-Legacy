@@ -61,7 +61,7 @@ const EMOTE_PAUSE : float = 0.2
 # ------------------------------------------------------------
 # DIALOGUE
 # ------------------------------------------------------------
-const ALEX_LATE := "Wow did you get lost? Did you forget that the forest is the thing with all the trees in it?"
+const ALEX_LATE := "Wow, did you get lost? Did you forget that the forest is the thing with all the trees in it?"
 const ELLIE_1 := [
 	"It took them ages to reopen, it's been so boring being stuck at home basically all week.",
 	"Although of course if a branch was going to fall out of a tree and kill someone it would only happen to me...",

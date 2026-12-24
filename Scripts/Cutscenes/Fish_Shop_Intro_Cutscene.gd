@@ -62,7 +62,7 @@ const LINES_PITCH_ALEXANDER := [
 const REVEAL_ROD := "You got the Proto Rod!"
 const REVEAL_PERMIT := "You got the Celeste Harbour Fishing Permit!"
 const LINES_AFTER_ALEXANDER := [
-	"There's a couple fishing spots around the harbour, simply catch any fish like normal and they'll be sent directly back here for Olly's research.",
+	"There's a couple of fishing spots around the harbour, simply catch any fish like normal and they'll be sent directly back here for Olly's research.",
 	"For every fish you catch and send, Olly will pay you in FISHCOIN which you can then spend here to get even more FISH gear!",
 	"You'll not only be doing Olly a massive favour but also we're really out here helping protect the local Pokemon so you'll be doing a good thing!",
 	"You'll probably be really good at it, it's a lot easier than you think it is don't worry.",
@@ -70,7 +70,7 @@ const LINES_AFTER_ALEXANDER := [
 	"Good luck!",
 ]
 const LINES_AFTER := [
-	"There's a couple fishing spots around the harbour, simply catch any fish like normal and they'll be sent directly back to me for my research.",
+	"There's a couple of fishing spots around the harbour, simply catch any fish like normal and they'll be sent directly back to me for my research.",
 	"For every fish you catch and send, I'll pay you in FISHCOIN which you can then spend here to get even more FISH gear!",
 	"You'll not only be doing me a massive favour but also we're really out here helping protect the local Pokemon so you'll be doing a good thing!",
 	"You'll probably be really good at it, it's a lot easier than you think it is don't worry.",

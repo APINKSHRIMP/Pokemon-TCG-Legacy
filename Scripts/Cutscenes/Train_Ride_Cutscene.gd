@@ -33,7 +33,7 @@ const HEART := [
 	["Ellie", "Oh, Alex... come here."],
 	["Alexander", "Do NOT hug me on a train."],
 	["Ellie", "I'm really proud of you, you know. You're still one of the best players I've ever seen. You're just a lot nicer to sit next to now."],
-	["Alexander", "Well, I'm proud of you too. You kept saying you weren't any good, and then you came second in the whole thing. I watched you take GIOVANNI down to one Prize card. I couldn't stop smiling."],
+	["Alexander", "Well, I'm proud of you too. You kept saying you weren't any good, and then you came second in the whole thing. I watched you get within one Prize card of beating GIOVANNI. I couldn't stop smiling."],
 	["Ellie", "...You never told me that!"],
 	["Alexander", "I'm telling you now. Don't get used to it."],
 ]

@@ -11,7 +11,7 @@ extends Cutscene
 const NPC_NAME := "Windmill Key Camper"
 const LINES := [
 	"I found this mysterious key near the windmill and I was plucking up the courage to let myself in but I'm too scared.",
-	"You keep it, I'm too chicken",
+	"You keep it, I'm too chicken.",
 ]
 const RECEIVED_TEXT := "You received the %s!"
 const KEY_ART := "res://Image_Assets/Assorted_Extras/Windmill_Key.png"

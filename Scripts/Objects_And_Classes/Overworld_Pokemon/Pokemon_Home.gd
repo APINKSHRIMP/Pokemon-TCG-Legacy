@@ -598,7 +598,7 @@ static func cant_go_home_reason(new_follower: String = "") -> String:
 
 
 const FAR_LINE := "Home is a very long way from here. %s could never walk it."
-const LOST_LINE := "You can't send %s home -- it doesn't know where you live! Take it to your house first."
+const LOST_LINE := "You can't send %s home, it doesn't know where you live! Take it to your house first."
 const NO_BED_LINE := "%s has no bed in your room, so it won't stick around at home."
 ## When a new partner would replace a follower that can't go home (%s = its name).
 const FAR_PARTNER_LINE := "But %s can't get home from here, so it would wander back to the wild!"

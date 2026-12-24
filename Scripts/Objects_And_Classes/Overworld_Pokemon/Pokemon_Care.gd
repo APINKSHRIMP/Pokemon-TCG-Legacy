@@ -99,7 +99,7 @@ const LEVEL_UP_LINES := [
 	"%s seems to trust you somewhat more now... It looks like you can probably pet it.",
 	"%s feels like it can fully trust you. You could definitely pet it now.",
 	"%s seems to be getting comfortable around you. It seems it wants you to pet it.",
-	"%s feels super comfortable around you now. It wants to be pet!",
+	"%s feels super comfortable around you now. It wants to be petted!",
 	"%s feels a lot closer to you! It's asking you to pet it!",
 	"%s feels closer to you than ever!",
 ]

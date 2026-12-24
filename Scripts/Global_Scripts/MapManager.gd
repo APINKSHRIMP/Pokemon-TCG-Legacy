@@ -268,14 +268,14 @@ const CARD_ELDER_FALLBACK_START: int = 6
 ## left.
 const REGISTRATION_OPEN_DAY: int = 3
 const REGISTRAR_CLOSED := "Ho ho ho slow down there eager beaver, we're closed today so if you're looking for something you'll have to come back!"
-const REGISTRAR_CLOSED_TOMORROW := "You look like you're here to register in the Pokemon TCG championships? Well registration for that doesn't open until tomorrow anyway so come back first thing in the morning."
-const REGISTRAR_CLOSED_LATER := "You look like you're here to register in the Pokemon TCG championships? Well registration for that doesn't open until the day after tomorrow anyway so come back then."
+const REGISTRAR_CLOSED_TOMORROW := "You look like you're here to register for the Pokemon TCG Championships? Well registration for that doesn't open until tomorrow anyway so come back first thing in the morning."
+const REGISTRAR_CLOSED_LATER := "You look like you're here to register for the Pokemon TCG Championships? Well registration for that doesn't open until the day after tomorrow anyway so come back then."
 
 ## First meeting: these boxes in order, the last one a Yes/No.
 const REGISTRAR_MEET := [
-	"Good [TIME]! I think I know what you're here for, I've been so busy running non stop registrations and you look like you know how to play!",
-	"That is what you're here for right? It's only a one off registration fee of $50 and all proceeds go right back into making the town better!",
-	"By registering you will also gain access to the TCG Tracker App, making it easier for you to find like minded opponents to play against.",
+	"Good [TIME]! I think I know what you're here for, I've been so busy running non-stop registrations and you look like you know how to play!",
+	"That is what you're here for right? It's only a one-off registration fee of $50 and all proceeds go right back into making the town better!",
+	"By registering you will also gain access to the TCG Tracker App, making it easier for you to find like-minded opponents to play against.",
 	"Be warned though, without registering you won't be able to enter the Gym Hero Challenge! To be granted access you'll also need to defeat all 3 of our Card Elders and earn the Medal of Elders.",
 ]
 ## Day ELDER_CHALLENGE_LAST_DAY + 1 on, all three Elders beaten: the challenge is over (the
@@ -287,14 +287,14 @@ const REGISTRAR_ELDERS_ENDED := [
 ]
 const REGISTRAR_ASK    := "Are you looking to officially register with the Pokemon TCG Championships?"
 ## Met before, not registered yet: a single Yes/No.
-const REGISTRAR_REPEAT := "Are you here to register with the Pokemon TCG Championships? Registration is a one off payment of $50."
+const REGISTRAR_REPEAT := "Are you here to register with the Pokemon TCG Championships? Registration is a one-off payment of $50."
 const REGISTRAR_THANKS := "Thank you so much, your registration is complete and you are now officially registered into the system."
 const REGISTRAR_ELDER_DAYS     := "The Card Elder Challenge doesn't start for another %d days."
 const REGISTRAR_ELDER_TOMORROW := "The Card Elder Challenge doesn't start until tomorrow."
 const REGISTRAR_ELDER_UNDERWAY := "The Card Elder Challenge is already underway, simply speak with any of the Card Elders to begin the challenge!"
 const REGISTRAR_LEAGUE := "Now you're officially registered, every official league match will reward you with League Points that you can redeem at participating shops."
 const REGISTRAR_LOGIN  := "You'll be automatically logged into your TCG Tracker App, just open the app up with [M]/[Back] and you'll be able to see all the other registrants around your area. Do come back if you need anything else!"
-const REGISTRAR_RECEIVED := "You received the TCG Tracker App"
+const REGISTRAR_RECEIVED := "You received the TCG Tracker App!"
 ## Already registered: these boxes, no question.
 const REGISTRAR_DONE := [
 	"Press [M]/[Back] to open the TCG Tracker App wherever you are to look for other players in the area. Each player can be seen with a different coloured dot.",
@@ -311,7 +311,7 @@ const CLUB_PITCH := [
 	"Welcome back, the TCG proved so popular for the harbour we've turned one of our upstairs rooms into a dedicated TCG club!",
 	"For permanent access it's a registration fee of $50... again all proceeds go straight back into maintaining the town hall for the public.",
 ]
-const CLUB_ASK := "Would you like to register? It's a one time fee giving you permanent access to the club upstairs?"
+const CLUB_ASK := "Would you like to register? It's a one-off fee giving you permanent access to the club upstairs."
 const CLUB_THANKS := "Thanks for registering! Make your way up whenever you want."
 ## Already a member.
 const CLUB_MEMBER_REPEAT := "Thanks again for registering! The club is upstairs, make your way up whenever you want."
@@ -455,14 +455,14 @@ func initialise(
 ## colours and name pill -- and are gone on the click that closes it.
 const LATE_DISMISS_DELAY := 0.3
 const LATE_LINES_A := [
-	"Is that really the time!", "Oh no I didn't see the time!", "Wow, it's late!",
+	"Is that really the time!", "Oh no, I didn't see the time!", "Wow, it's late!",
 	"We've played so late...", "I can't believe how late it is!",
 	"Oops, didn't mean to stay out this late...", "I really lost track of time...",
 ]
 const LATE_LINES_B := [
 	"I've got places to be!", "I gotta head home!", "I really have to go!",
 	"I should have been back ages ago.", "Gotta go!", "I need to head off.",
-	"Sorry, gotta go!", "I best be going.",
+	"Sorry, gotta go!", "I'd best be going.",
 ]
 
 ## in place of the random lines above.
@@ -4241,9 +4241,9 @@ func _juice_greeting_text() -> String:
 		"gold":
 			return "You won a Silver Munchlax coin? Well done! Would you like a chance at another coin with another cup? Just $" + str(JUICE_COST) + "!"
 		"blue":
-			return "Wow you won both the silver and gold munchlax huh? You've only the Rare coin to find now! Would you like another cup? Just $" + str(JUICE_COST) + "!"
+			return "Wow, you've won both the Silver and Gold Munchlax coins, huh? You've only the Rare one to find now! Would you like another cup? Just $" + str(JUICE_COST) + "!"
 		_:
-			return "Wow no way, you're so lucky, you've won all 3 juice coins! Congrats!!! Thanks for your ongoing support at our Juice bar! While we don't have any new coins for you to win, you do get 50% off all future juice! Would you like a cup for just $" + str(JUICE_COST_DISCOUNT) + "?"
+			return "Wow, no way, you're so lucky! You've won all 3 juice coins! Congrats!!! Thanks for your ongoing support at our Juice Bar! While we don't have any new coins for you to win, you do get 50% off all future juice! Would you like a cup for just $" + str(JUICE_COST_DISCOUNT) + "?"
 
 # Called when the player clicks Yes on the juice greeting.
 func _handle_juice_purchase() -> void:
@@ -4597,11 +4597,11 @@ func _coinflip_launch_one(rect: TextureRect, landed_heads: bool, flight: float) 
 
 func _coinflip_loss_text(tails: int) -> String:
 	match tails:
-		1: return "Wow that was so close!!"
+		1: return "Wow, that was so close!!"
 		2: return "Very close there, almost had it!"
 		3: return "No luck at all this time."
 		4: return "That's some tough luck there."
-		_: return "Wow incredibly unlucky!!!"
+		_: return "Wow, incredibly unlucky!!!"
 
 # OK on the win message: fade the coins away, bank the prize, then hand it over
 # through the ordinary gift pipeline (_pending_gift_display is what the NEXT OK

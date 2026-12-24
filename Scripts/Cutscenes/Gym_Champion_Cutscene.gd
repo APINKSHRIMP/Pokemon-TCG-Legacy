@@ -91,7 +91,7 @@ const ELLIE_RUN : float = 120.0
 const ELLIE_LINES := [
 	"THERE you are!!! I ran all the way back so I could beat you home!",
 	"You actually won it. The whole thing! I screamed so loud the man in front of me dropped his drink.",
-	"And guess who came SECOND? ME!!! I got past seven of them! Giovanni was down to his very last Prize card and I could practically SEE it!",
+	"And guess who came SECOND? ME!!! I got past seven of them! I was down to my very last Prize card and I could practically SEE it!",
 	"They gave me my own travel pass and everything! Alexander says he only lost because the lights were too bright.",
 	"So I was thinking on the way back... you've beaten every single Gym Leader there is.",
 	"Which means if I beat YOU, then technically I'm better than all of them!",
@@ -111,7 +111,7 @@ const ELLIE_BYE := [
 ]
 
 const DOOR_TEXT := "I can barely keep my eyes open. I really need to go to bed..."
-const PASS_TEXT := "My unlimited travel pass has arrived from winning the gym challenge tournament!"
+const PASS_TEXT := "My unlimited travel pass has arrived from winning the Gym Challenge!"
 const TRAVEL_TEXT := "You can now travel to Port Silver via the Celeste Harbour Train Station, or to Southern Island via the Sea Gallop on the east dock!"
 
 

@@ -42,7 +42,7 @@ const MILESTONE_ORDER := ["verdant"]
 const UNLOCKS := {
 	"verdant": "Verdant_Forest_Fishing_Permit",
 }
-const UNLOCK_NOTICE := "%s can now be purchased in the FISH shop"
+const UNLOCK_NOTICE := "%s can now be purchased in the FISH shop!"
 
 ## Verdant Forest opens on this real date (the gate in Celeste_Harbour.gd uses the same).
 const VERDANT_OPEN_DATE := 5
@@ -51,14 +51,14 @@ const VERDANT_OPEN_DATE := 5
 const LINES := {
 	"olly": {
 		"verdant": [
-			"I've finished clearing out downstairs so I've got way more room now. Have you tried your rod out over in Verdant forest yet?",
+			"I've finished clearing out downstairs so I've got way more room now. Have you tried your rod out over in Verdant Forest yet?",
 			"Make sure you buy a forest fishing permit from here if you haven't already and are wanting to fish there! You only need to buy the permit once but you can't fish in the forest without one.",
 		],
 	},
 	"alexander": {
 		"verdant": [
-			"looks like they finally cleared out and reopened Verdant forest again.",
-			"If you haven't fished there yet and don't have a fishing permit for it then you'll have to buy one from here",
+			"looks like they've finally cleared out and reopened Verdant Forest.",
+			"If you haven't fished there yet and don't have a fishing permit for it then you'll have to buy one from here.",
 		],
 	},
 	"coral": {
@@ -79,15 +79,15 @@ const REGULAR := {
 	"olly": [
 		[200, "Hey [NAME]! Celeste Harbour's greatest fisher is back! What FISH gear can I get you today?"],
 		[50, "Hey [NAME]! Have you been out to the deep ocean yet? The rarest fish are all out there! What FISH gear do you need?"],
-		[25, "Hey [NAME], Don't forget FISH when you're a world famous Fisher! What FISH supplies do you need today?"],
+		[25, "Hey [NAME]! Don't forget FISH when you're a world famous fisher! What FISH supplies do you need today?"],
 		[10, "Hey [NAME], keeping up the killer casting! Do you need any FISH gear?"],
 		[0, "Hey [NAME]! I hope the waters are treating you well! Do you need any FISH gear?"],
 	],
 	"alexander": [
 		[200, "Hey [NAME], our best customer! What can I get for you?"],
 		[50, "Hey [NAME], the captain's down on the dock whenever you want to head out. Need anything?"],
-		[25, "Hey [NAME], Back again! What do you need?"],
-		[10, "Hey [NAME], What are you looking for?"],
+		[25, "Hey [NAME], back again! What do you need?"],
+		[10, "Hey [NAME], what are you looking for?"],
 		[0, "Hey [NAME], do you need anything?"],
 	],
 	"coral": [

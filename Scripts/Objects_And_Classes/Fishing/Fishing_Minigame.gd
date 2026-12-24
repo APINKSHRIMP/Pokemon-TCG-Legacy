@@ -332,7 +332,7 @@ const JINGLE_AFTER_CRY_LEAD := 0.06
 ## than being left to work it out: the line ran red (too much wrong input), the line ran
 ## blue (no tension at all), or the strike window closed.
 const BREAK_MESSAGE := "The line snapped!"
-const SLACK_MESSAGE := "No tension on rod, the fish broke free!"
+const SLACK_MESSAGE := "No tension on the rod, the fish broke free!"
 const TOO_LATE_MESSAGE := "You reeled in too late, the fish got away!"
 const ESCAPED_MESSAGE := "It got away..."
 ## Struck while the fish was still sniffing at it (before the bite) = the fish is lost but the
@@ -340,7 +340,7 @@ const ESCAPED_MESSAGE := "It got away..."
 const SCARED_KEPT_BAIT_MESSAGE := "The fish got scared off, but it didn't take my bait."
 const TOO_LATE_BAIT_MESSAGE := "You reeled in too late, the fish got away and stole my bait!!"
 const BREAK_BAIT_MESSAGE := "The line snapped! The fish got away and stole my bait!!"
-const SLACK_BAIT_MESSAGE := "No tension on rod, the fish broke free and stole my bait!!"
+const SLACK_BAIT_MESSAGE := "No tension on the rod, the fish broke free and stole my bait!!"
 # -----------------------------------------------------------------------------
 
 enum State {

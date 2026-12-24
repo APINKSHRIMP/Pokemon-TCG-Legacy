@@ -102,12 +102,12 @@ const DEPTH_Z_BASE : int = 1
 # ------------------------------------------------------------
 const Q_ELLIE_1 := "I'm so excited, I've just built my first deck too and I'm so ready to use it!"
 const Q_ALEX_1  := "Yep me too, I got some really cool cards this morning so I'm so ready to try them."
-const Q_ELLIE_2 := "I don't think I'll be good enough to enter the Elder Challenge but I'll try anyway"
+const Q_ELLIE_2 := "I don't think I'll be good enough to enter the Elder Challenge but I'll try anyway."
 const Q_ALEX_2  := "It's okay because I'm going to win it all anyway."
 const Q_ELLIE_3 := "........."
 const Q_ELLIE_4 := [
 	"I don't know why I'm kind of nervous to take part.",
-	"I don't even care about winning that much, just as long as I can beat Alexander at least once I'll be happy",
+	"I don't even care about winning that much, just as long as I can beat Alexander at least once I'll be happy.",
 ]
 const Q_ELLIE_5 := "If I can't beat him, I hope you at least win!!!!"
 const Q_ALEX_3  := "I asked if they had a different league for pro players like me but apparently not."
@@ -123,23 +123,23 @@ const Q_ELLIE_6 := "Okay your turn, hope you remembered to bring your registrati
 ## The receptionist's usual first meeting (MapManager.REGISTRAR_MEET), reworded for a player
 ## who has just queued up with everyone else.
 const DESK_MEET := [
-	"Good [TIME]! Are you here for the registration too? I've been so busy running non stop registrations and you look like you know how to play!",
-	"It's only a one off registration fee of $50 and all proceeds go right back into making the town better!",
-	"By registering you will also gain access to the TCG Tracker App, making it easier for you to find like minded opponents to play against.",
+	"Good [TIME]! Are you here for the registration too? I've been so busy running non-stop registrations and you look like you know how to play!",
+	"It's only a one-off registration fee of $50 and all proceeds go right back into making the town better!",
+	"By registering you will also gain access to the TCG Tracker App, making it easier for you to find like-minded opponents to play against.",
 	"Be warned though, without registering you won't be able to enter the Gym Hero Challenge! To be granted access you'll also need to defeat all 3 of our Card Elders and earn the Medal of Elders.",
 ]
 const DESK_ASK_AGAIN := "Have you changed your mind, are you registering now for $50?"
 
 const ELLIE_NO := [
 	"What??? Have you changed your mind or something? You were the one who wanted to play the most out of all of us!",
-	"Don't be silly now, we've both signed up and it's not even that much",
+	"Don't be silly now, we've both signed up and it's not even that much.",
 ]
 const ELLIE_NO_AGAIN_1 := "........."
-const ELLIE_NO_AGAIN_2 := "Look if you're worried about the cost of registering, I'll just pay your fee, it's really not that much"
+const ELLIE_NO_AGAIN_2 := "Look if you're worried about the cost of registering, I'll just pay your fee, it's really not that much."
 const ELLIE_PAYS       := "I'll get this, here's [NAME]'s entrance fee."
 const ELLIE_BROKE_1    := "Oh you should have said if you didn't have any cash on you."
 const ELLIE_BROKE_2    := "Here."
-const ELLIE_BROKE_3    := "I know you'll pay me back don't worry about it"
+const ELLIE_BROKE_3    := "I know you'll pay me back, don't worry about it."
 
 ## Before Ellie's match: the SS Anne.
 const ELLIE_SS_ANNE := [
@@ -154,7 +154,7 @@ const ALEX_SS_ANNE := [
 ]
 const ELLIE_THANKS := "Thanks..."
 const ELLIE_FIRST_MATCH := [
-	"They should be letting all the passengers off board in a bit, I've heard all of the ex Kanto Gym Leaders are on board ready for the Tournament next week.",
+	"They should be letting all the passengers off in a bit, I've heard all of the ex Kanto Gym Leaders are on board ready for the Tournament next week.",
 	"Let's have a quick match before we head over. It'll be our first official match!",
 ]
 ## Alexander, straight after Ellie's match, then his (forced) match.
@@ -164,7 +164,7 @@ const ALEX_AFTER_ELLIE_PLAYER_LOST := ["I was going to have a match with you as 
 const ELLIE_ALEX_WON  := "Ugh... I wish you'd just stop winning for once!!!"
 const ELLIE_ALEX_LOST := "Finally! See you're not as good as you think you are!!!"
 const ELLIE_BYE       := ["Well I'm going to use this new app to go out and find some other people to play against then!", "Byeeeee"]
-const ALEX_BYE        := ["I'm gonna go help Olly in the shop actually, I promised I would go earlier for my shift.", "See yuh."]
+const ALEX_BYE        := ["I'm gonna go help Olly in the shop actually, I promised I would go earlier for my shift.", "See ya."]
 
 ## The receptionist's line while the morning is locked and someone talks to him directly.
 const DESK_QUEUE_LINE := "Ho ho, hold your horses! There's a queue for registration I'm afraid, you'll have to wait your turn in line with everyone else."

@@ -97,7 +97,7 @@ const LINES_PICKED_BEFORE_MATCH := [
 	"Let's have a match right now!",
 ]
 const LINES_HARD_PACKS := [
-	"It's annoying that I couldn't get a hold of a deck in the end either, but it's kind of fun that we will just have to build one with what we have.",
+	"It's annoying that I couldn't get hold of a deck in the end either, but it's kind of fun that we will just have to build one with what we have.",
 	"Here, we'll split the packs 50/50, you take this half and I'll keep this half. Let's open them together now!",
 ]
 const LINE_HARD_AFTER_PACKS := "Wow!! We both got some really good cards there."
@@ -109,20 +109,20 @@ const LINES_HARD_BUILD := [
 const LINE_HARD_BEFORE_MATCH := "Okay, let me see how good your first deck is!"
 
 const LINE_WON := "That was so much fun!! You're definitely better than me!"
-const LINE_LOST := "I must be better at this than I thought I would be! I didn't think I would win that"
-const LINES_NEW_BONUS := ["I got 2 special bonus pack of cards for buying all 3 decks at once so you can have one!"]
-const TEXT_NEW_BONUS := "You got starter card pack!"
-const LINES_RULES_BONUS := ["That deck came with a special bonus pack of cards for buying all 3 decks at once so you can have one!"]
-const TEXT_RULES_BONUS := "You got bonus card pack!"
+const LINE_LOST := "I must be better at this than I thought I would be! I didn't think I would win that!"
+const LINES_NEW_BONUS := ["I got 2 special bonus packs of cards for buying all 3 decks at once so you can have one!"]
+const TEXT_NEW_BONUS := "You got a starter card pack!"
+const LINES_RULES_BONUS := ["I got a special bonus pack of cards for buying all 3 decks at once, so you can have it!"]
+const TEXT_RULES_BONUS := "You got a bonus card pack!"
 const LINES_AFTER_BONUS := [
 	"Your deck can only keep 60 cards at a time so you will need to take some cards out of your deck first to put these ones in.",
 	"Just put them all in your card binder for now and then you can change your deck whenever you want.",
-	"He also gave me a load of each energy card so we'll never run out. Here.",
+	"The card mart also gave me a load of each Energy card so we'll never run out. Here.",
 ]
-const TEXT_ENERGY := "You received a load of energy cards!"
+const TEXT_ENERGY := "You received a load of Energy cards!"
 # LINES_AFTER_BONUS[0] opens it; the binder line is dropped there (the walkthrough builds the
 # deck instead) and the energy line follows it.
-const LINE_ENERGY_AFTER_BONUS := "He also gave me a load of each energy card so we'll never run out. Here."
+const LINE_ENERGY_AFTER_BONUS := "The card mart also gave me a load of each Energy card so we'll never run out. Here."
 const NEWBY_BETTER_DECK := "Better Deck"
 const LINE_WALK_OPEN_DECK := "Open your Cards & Deck option here in the menu to see all of your cards."
 const LINE_WALK_BINDER    := "You can put all of your cards in here. Let's put yours in now!"
@@ -139,15 +139,15 @@ const LINES_COIN := [
 	"Put the coin I just gave you in there, for your next match you can use that instead if you prefer it!",
 ]
 # "new" / "rules" meet Olly on day 1: the day after tomorrow.
-const LINE_TOWN_HALL := "The official registration service doesn't start at the Town Hall until the day after tomorrow. I'll be there as will Ellie and Alexander, so make sure you pop into the Town Hall first thing that morning! We'll be able to track each other in the Tournament app!"
+const LINE_TOWN_HALL := "The official registration service doesn't start at the Town Hall until the day after tomorrow. I'll be there as will Ellie and Alexander, so make sure you pop into the Town Hall first thing that morning! We'll be able to track each other in the TCG Tracker App!"
 # "played" meets him on the morning of day 2: registration is tomorrow.
-const LINE_TOWN_HALL_TOMORROW := "The official registration service starts at the Town Hall tomorrow. I'll be there as will Ellie and Alexander, so make sure you pop into the Town Hall first thing tomorrow morning! We'll be able to track each other in the Tournament app!"
+const LINE_TOWN_HALL_TOMORROW := "The official registration service starts at the Town Hall tomorrow. I'll be there as will Ellie and Alexander, so make sure you pop into the Town Hall first thing tomorrow morning! We'll be able to track each other in the TCG Tracker App!"
 # "expert" (and Hard Mode) meet him on the morning of day 3 itself, registration morning: these
 # replace the Town Hall line and his "Catch ya later." goodbye.
 const LINES_DAY3_TOWN_HALL := [
 	"El and Alexander are probably already waiting in line at the Town Hall right now trying to register with the league.",
 	"Me? I'll have to call in later, I don't have time to queue up all morning like they do.",
-	"Head to the Town Hall now and meet El and Alexander there, they're expecting you! You might even be able to jump in line with those two.",
+	"Head to the Town Hall now and meet El and Alexander there, they're expecting you! You might even be able to jump the queue with those two.",
 	"Catch ya later.",
 ]
 const LINES_NEW_GOODBYE := [
@@ -169,10 +169,10 @@ const LINES_CAFE_MORNING := [
 	"Before you get there, call in at the Card Mart and get yourself some new packs!",
 	"Make sure your deck is the best it can be, they'll want to battle when you get there!",
 	"El told me to tell you to meet them at the café ASAP, she said they'll be waiting for you.",
-	"There isn't much to do around here this morning so you might as well at least stop by the Cafe for a drink if nothing else.",
+	"There isn't much to do around here this morning so you might as well at least stop by the café for a drink if nothing else.",
 ]
 const LINES_ADVANCED_GOODBYE := [
-	"I've gotta go back to the shop for now, If you're still interested in fishing then you should swing by and I'll hook you up with a rod!",
+	"I've gotta go back to the shop for now. If you're still interested in fishing then you should swing by and I'll hook you up with a rod!",
 	"Catch ya later.",
 ]
 

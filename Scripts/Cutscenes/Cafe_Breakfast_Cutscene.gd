@@ -102,13 +102,13 @@ const ELLIE_WALKED_PAST := "Hey! We're over here, you walked right past us…"
 const PLAYER_WATCH_LEAVE_DELAY : float = 1.5
 const OPEN_ELLIE_2 := [
 	"I can't wait for the Gym Challenge to start, that'll be really good to watch... At least I know the rules now so I can actually follow a match along.",
-	"There's not much to do today, given it's the bank holiday nearly everything is shut so we're just sitting here practicing this all morning.",
+	"There's not much to do today, given it's the bank holiday nearly everything is shut so we've just been sitting here practising this all morning.",
 ]
 const OPEN_OLLY_1  := "Yeah nearly everything is shut but some of us still have things to do and can't just sit here playing cards all day..."
 const OPEN_ELLIE_3 := "I still don't know how to play very well at all. I don't know if I'm just no good or if Alexander is cheating."
 const OPEN_ALEX_2  := "Yeah I'm absolutely not cheating, I've just been destroying El all morning, I'm obviously just way better."
 const OPEN_OLLY_2  := "And obviously I'm not going to lose to you either!"
-const OPEN_ELLIE_PLEASE := "...... Can you help me practice instead? Pleeeeeaase?"
+const OPEN_ELLIE_PLEASE := "...... Can you help me practise instead? Pleeeeeaase?"
 const OLLY_BEFORE_ASK := "I've got to open the shop like now, let me have a quick match first."
 const OLLY_ASK        := "Are you ready?"
 const OLLY_NO         := "Well I can't hang about much longer, if you've got something to do first make it quick."
