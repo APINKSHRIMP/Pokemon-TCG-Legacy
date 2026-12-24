@@ -76,7 +76,10 @@
 ### For Claude
 - Dev_Check reported unresolved uid://bu728heuvb32t in the shop and custom_samplers errors on Port Silver. Screenshots and walk output saved.
 
-### Finished
+### To do again (24 December, afternoon)
+- Olly looked at the last round: all packs, the VS cards, Southern Islands and the outside of Port Silver are to be done again, as `ASTRA_WORK.md` now says. The rooms below stay, with the fixes listed there.
+
+### Finished in the last round
 - VS 53–102 and 142 rendered and reviewed against Neo Genesis.
 - Draw and review VS Technical Machines 103–129.
 - Reviewed all 18 Southern Islands cards beside Neo Genesis. Kept the existing artwork.

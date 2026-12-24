@@ -1,17 +1,17 @@
 # Astra: everything you can see
 
-Pokemon TCG Legacy is a private, free, single-player fan game in Godot 4.6.1. "Olly" owns it. Claude works on it at the same time.
+Pokemon TCG Legacy is a private, free, single-player fan game in Godot 4.6.1. "Olly" owns it. Claude works on it at the same time and does everything that isn't a picture (scripts, story scenes, people, decks, card effects, testing).
+This file was rewritten on the afternoon of 24 December 2026 after Olly looked at your last round. It replaces everything you were told before. It is all you need.
 
-**From 24 December 2026 you do all the pictures: cards, packs, boxes and maps.** Claude does everything else (decks, card effects, people, dialogue, scripts, story, testing), including what was left on your old list.
-This file is all you need: don't spend usage on re-reading the plan, the brief or the old part of `ASTRA_PROGRESS.md`. The files Claude works from are `CONTENT_RULES.md` and `CLAUDE_WORK.md`.
+## 1. What Olly said about the last round
 
-## 1. What Olly wants
+- **Packs: "terrible compared to mine".** One template in different colours is not what a set looks like. Each pack has to be **the real English booster of that set**, copied as closely as possible, in HD.
+- **City: "too varied and wrong sizes".** Every building sheet got emptied onto the map. Homes should all look alike and stand behind walls; only real places get a special building.
+- **Rooms:** they have to look human. Chairs face the wrong way, and the view out of the train stands still.
+- **VS cards:** they have to be **the official Japanese cards**, with the Japanese words taken off and English put on in the real card font.
+- **Southern Islands:** the font is wrong. It has to look exactly like a real card.
 
-- **Cards:** finish the VS set, then a last look over Southern Islands.
-- **Packs and starter decks:** new artwork for every one of them. Same idea as now, made out of what we already have, but much better. The official theme decks stay as they are.
-- **Maps:** the layouts are fine. The **looks** are your job: polished, realistic, human, lived in. The city and every room should feel like people live and work there.
-  **Every shop, cafe, restaurant and hut is its own place.** Nobody should be able to tell that two rooms came out of the same tile set. Different floor, walls, counter, lighting, furniture, room shape and mess in each one.
-- It still has to look like one game: Pokemon Gen 4/5 pixel art for the maps, like Celeste Harbour, and the real Wizards-era cards and packs for the rest.
+The rule behind all of it: **copy the real thing first.** Don't invent a design when an official one exists, and never use a font that isn't on the real card.
 
 ## 2. Nothing on Olly's screen
 
@@ -20,89 +20,172 @@ Olly plays games on the main monitor while you work. Nothing of yours may open t
 - Start Godot only like this, for everything, with a window or without: `python Scripts/Utilities/quiet_run.py <Godot arguments>`. It runs muted on a desktop nobody sees, at low priority, and saves pictures as usual. It adds `--path` itself.
 - One Godot at a time. No editor, no image viewer, no browser window. If something can't run hidden, put it on monitor 2 (left edge at x 1133, top at y -1080), never on the main one.
 
-## 3. First, tidy up the old chat
+## 3. Before you start
 
-1. Your folder holds eight leader decks that were never committed: `Curtain Call`, `Dragon's Den`, `Hive Mind`, `Iron Lighthouse`, `Milk Money`, `The Long Winter`, `Violet Skies`, `Waterfall Training`, in `NPC_and_Opponent_Data/Opponent_Deck_Data/`.
-   Claude has copied them into `main` and finishes them. Delete those eight files from your folder and throw away any other uncommitted change.
-2. `git fetch`, then merge `origin/main` into `astra`.
-3. Your card and pack scripts are in `Scripts/Utilities/Card_Maker/` now, and their layer pictures in `D:\PKM TCG LEGACY\Card Maker\layers`. Run them in the project folder with `NODE_PATH` set to `node_modules` in your old temp folder
-   (`C:\Users\Olly9\AppData\Local\Temp\AstraCh2-5fc715f1`).
+`git fetch`, then merge `origin/main` into `astra`. Olly's own packs are back in the game until yours are better, so keep the versions from `main`. In your folder there is a stray `VS_Effects.gd.uid`: delete it.
 
-## 4. Job 1: the VS cards, then Southern Islands
+## 4. Job 1: the packs, the real ones
 
-- 142 cards (141 and the secret Rocket's Tyranitar). **All the data is in `Card_Set_Data/vs1.json`, 1 to 142.** Claude is writing the effects from it: draw what it says and don't change it. A mistake in it goes under "For Claude".
-- **1 to 52 are drawn. Do 53 to 102 and 142 next:** `cardsvs.cjs FROM TO`, with the source pictures in `vsrc.json`. Then **103 to 129, the Technical Machines, and 130 to 141, the Trainers.** They need a Trainer layout in the same frame: title bar,
-  picture, rule text, and for a Technical Machine its attack with the Energy cost. 32 of them have no source picture yet: pick art from our own library that suits the card.
-- Pictures go in `Image_Assets/Card_Image_Library/vs1/Large/vs1-N.webp`, 600 x 825, quality 90. All words are real type, sharp, spelled as in the data. No drawn foil: the game adds it.
-- Draw the set's symbol too: `icon_vs1.png` and `color_icon_vs1.png` in `Image_Assets/Icons/Set_Icons`, the same sizes as `icon_si1.png` and `color_icon_si1.png`.
-- **Look at eight side by side with real `neo1` cards before you run the rest.** They should pass as printed cards at arm's length.
-- Then the 18 `si1` cards: put them next to `neo1` too and fix whatever looks cheaper. Nothing to redo if nothing does.
-- Push after 102, after 129 and at the end: Claude is waiting for them to open the Neo Tournament.
-- If a card is ever drawn again: `printed` and `printed_rules` in `vs1.json` are the words on the picture, `text` and `rules` the longer wording the game works with.
+**The front of every official booster is in `D:\PKM TCG LEGACY\Card Maker\Official packs`**, one picture per set with all its designs (from https://www.elitefourum.com/t/english-and-japanese-booster-pack-arts/28522). They show you exactly what to copy, but each pack is only about
+620 px tall there: **never enlarge those into the game.**
 
-## 5. Job 2: packs and starter decks
+1. **Look for a big, clean scan or straight photo of the same pack first** (at least 1200 px tall: marketplace photos ending in `s-l1600`, auction houses, collectors' sites; `Neo_Genesis_HD_photo.jpg` in that folder is a good size). Straighten it, take out the glare and creases, and clean it up.
+2. **No good scan? Rebuild the same front in HD from the same parts:** the official Ken Sugimori artwork that is on the pack (the big versions, same pose), the real set logo, the Pokemon and "Trading Card Game" logos out of Olly's packs, and the
+   background repainted from the scan at full size.
+3. Lay yours over the official one at half strength: the logo, the Pokemon and the set name sit in the same places.
 
-**All 49 pictures in `Image_Assets/Packs`, replaced under the same names.** `.webp`, quality 92, 914 x 1452, transparent outside the pack. The old ones, full size, are in `D:\PKM TCG LEGACY\Backups\Pack art before 24 December 2026`: cut the Pokemon
-logo, the set logos and anything else you need out of those.
+**Take off:** the "11 additional game cards" (or "11 Tradable Game Cards") line, the "1st Edition" stamp, bar codes and small print. Fill the gap with the background, so nobody can see that something was there.
 
-| Files | On them now, and it stays | What's wrong with it |
+**Olly's own Jungle, Fossil and Rocket packs are the standard to beat** (`Image_Assets/Packs`, bigger in `D:\PKM TCG LEGACY\Backups\Pack art before 24 December 2026`): the real logo, the real artwork, clean and sharp.
+
+| Files | The official front |
+|---|---|
+| `base1_a`, `_b`, `_c` | Charizard, Venusaur, Blastoise |
+| `base2_a`, `_b`, `_c` | Flareon, Scyther, Wigglytuff, with the Poke Ball and the "Jungle" plate |
+| `base3_a`, `_b`, `_c` | Zapdos, Aerodactyl, Lapras, out of torn paper |
+| `base5_a`, `_b`, `_c`, **new `_d`** | Jessie and James, Giovanni, Dark Gyarados, and the one with all of them |
+| `gym1_a` to `_d` | Brock, Misty, Lt. Surge, Erika |
+| `gym2_a` to `_d` | Koga, Sabrina, Blaine, Giovanni |
+| `neo1_a`, `_b`, `_c`, **new `_d`** | Lugia, Typhlosion, Feraligatr, Meganium, on the silver ribbon |
+| `neo2_a`, `_b`, `_c`, **new `_d`** | Umbreon, Scizor, Xatu, Smeargle, in front of the ruins |
+| `neo3_a`, `_b`, `_c`, **new `_d`** | Entei, Suicune, Raikou, Misdreavus, in the blue hall |
+| `neo4_a`, `_b`, `_c`, **new `_d`** | Celebi, Togetic, Noctowl, Tyranitar, with the light behind them |
+| `vs1_a`, `_b`, `_c` | The Japanese packs: Will, Janine, Clair. Everything the same, but in English, in the same slanted lettering: "Pokemon Card VS", "Fighting Psychic Half Deck", "Grass Lightning Half Deck", "Water Fire Half Deck", "Leaders' Pokemon". The line with the number of cards and the price goes |
+| `starterdeck1_a` to `_d` | No booster: they are boxes. Copy the official 1999 deck boxes in `Image_Assets/Theme_Decks` (`base1_Brushfire`, `base1_Overgrowth`, `base1_Blackout`, `base1_2-Player Starter Set`) with our names: Fire Shock, Grass Psy, Water Fight, Starter Deck |
+| `starterdeck2_a` to `_c` | The same with the official Neo boxes (`neo1_Hotfoot`, `neo1_Cold Fusion`): Typhlosion, Feraligatr, Meganium, and the names they have now |
+| `si1_a` to `_c` | Never sold as boosters in English. Copy the real product: the Japanese "Tropical Island" and "Rainbow Island" packs and the English Southern Islands folder |
+| `bonus1_a` to `_c`, `starter1_a` | Olly's own ideas: your three new Base Set fronts in black and white with "Bonus Pack", and the three starters on one Base Set front with "Starter Pack" |
+
+https://www.artofpkm.com/sets/46/products has the VS packs bigger, but it checks for robots. Don't try to get round that: use the picture in the folder, or ask Olly to save them for you.
+
+Format: `.webp`, quality 92, 914 x 1452, transparent outside the pack, with the real crimped ends. The top 11 % is torn off when a pack is opened: logo below that line. Leave `Image_Assets/Theme_Decks` alone.
+**Finish Base Set and Neo Genesis first, put them next to the official ones, and go on only when a stranger would take them for the real packs.** Then look at some in the shop:
+`python Scripts/Utilities/quiet_run.py res://Scenes/Autotest/Dev_Check.tscn -- --window=1920x1080 --map=Card_Mart --day=2 --time=Afternoon --unlock=base2,base3 "--keys=wait1,menu:Pack_Purchase,wait2,shot" --out=FOLDER`
+
+## 5. Job 2: Port Silver, planned like a real city
+
+**Look at Celeste Harbour first (never change it): it already does this right.** Every home there is the same house with a red or a blue roof, each behind the same white wall. If you can't go in, the wooden gate is shut. Only the Town Hall, the station, the hotel
+and the shops look different, because they are different.
+
+1. **One set of tiles for homes, and only one.** A town house (2 or 3 floors, joined to the next one in a terrace) and a block of flats (4 or 5 floors), with the same bricks, windows, doors, roof and gutters. They differ in small things only: roof in two or
+   three shades, curtains, balconies, plants, a satellite dish, washing.
+2. **Homes stand behind a wall.** One low wall or railing round the whole row, with hedges, bins and bikes behind it and a closed gate or a locked entrance with a door panel. The player must see at once that people live there and that there is nothing to go into.
+3. **Special buildings only for real places.** The bigger and finer the place, the bigger and finer the building.
+4. **Everything else goes.** A building nobody can name comes off the map. It becomes part of the building next to it, or open space with a use: a car park, a playground, trees, seats, a market. Fewer buildings is better.
+5. **One scale. Measure the door.** A person is 16 x 26 px, so every door in the city is 16 to 20 px wide and 26 to 30 px tall, and one floor is 30 to 34 px. Shop 2 floors, flats 4 to 5, hotel 6, tower 9 or more. If a building off a sheet has doors or windows of another size,
+   rebuild it from its tiles. Never stretch it.
+
+| Block (x, y in the map) | Now | Make it |
 |---|---|---|
-| `base1_a` to `_c` | Charizard, Venusaur, Blastoise on deep blue | Cut-outs on a flat colour, blurry beams |
-| `base2_a` to `_c` | Flareon, Scyther, Wigglytuff, Jungle green | Pale and empty, no jungle in it |
-| `base3_a` to `_c` | Zapdos, Aerodactyl, Lapras breaking out of stone | The hole is a flat black star |
-| `base5_a` to `_c` | Jessie and James, Giovanni, a Rocket on black | A picture strip on an empty pack |
-| `bonus1_a` to `_c` | The three starters in black and white: the bonus pack | Hard, jagged cut-outs |
-| `gym1_a` to `_d`, `gym2_a` to `_d` | One gym leader each, stadium and rays | Smudged edges, the stadium cuts through them |
-| `neo1` to `neo4`, `si1`, `vs1`, `_a` to `_c` | One Pokemon each (a Johto leader on VS) | One template in six colours. The VS ones are pixel sprites on a plain oval |
-| `starter1_a` | The three starters on black: the starter pack | Three cut-outs in a pile |
-| `starterdeck1_a` to `_d` | Fire Shock, Grass Psy, Water Fight, and the plain Starter Deck | A flat lilac square |
-| `starterdeck2_a` to `_c` | Typhlosion, Feraligatr, Meganium: the Neo starter decks | The booster template again |
+| x 355-780, y 260-495 | Three different houses | Terrace of town houses, walled |
+| x 882-1438, y 260-495 | Five different houses | Terrace of town houses, walled |
+| x 1553-1995, y 260-495 | Pond | Stays the park |
+| x 2100-2525, y 260-495 | Greenhouse and beds | Stays, with a fence and a gate |
+| x 2627-3197, y 260-495 | Six blue huts | Terrace of town houses, walled |
+| x 3314-3735, y 260-495 | Two beach villas | End of the terrace, sea view, walled |
+| x 355-780, y 595-990 | Quayside Flats between two other houses | Three matching blocks of flats behind one wall. The middle one is Quayside Flats: open gate, door where it is now |
+| x 882-1438, y 595-990 | The Silver Quay between a pool and a chapel, on glass bridges | One grand hotel: the pool and a dining wing are part of the same building |
+| x 1553-1870, y 595-990 | Silver Cards, a yellow house, a car park | Silver Cards and its car park |
+| x 2225-2525, y 595-990 | Town Hall and Card Museum | The two finest old buildings in the city, side by side |
+| x 2627-3197, y 595-990 | Neo Cup between two other halls | The arena alone, with ticket booths, flags and queue barriers |
+| x 3314-3735, y 595-990 | Bakushin tower | Stays, the tallest building |
+| x 355-780, y 1110-1485 | The bikers' yard under the arches | Stays |
+| x 882-1438, y 1110-1485 | Station and an orange house | The station, taxis, a bus stop |
+| x 1553-1995, y 1110-1485 | Food hall, arcade, stalls, a green shop | The market: food hall, arcade and stalls that belong together |
+| x 2100-2525, y 1110-1485 | Gifts, a greengrocer, a white dome | Two shops in one row, and a bandstand or playground instead of the dome |
+| x 2627-3197, y 1110-1485 | Club, Pier Nine, a chapel, a blue garage, a court | Pier Nine and Club Umbreon as one evening street, and the court |
+| x 3314-3735, y 1110-1485 | Theatre | Theatre with its garden |
+| x 355-2300, y 1585-2010 | Docks: five sheds in five styles | One style of warehouse, the Harbour Office, containers in straight rows, cranes standing at the quay |
 
-- **Same Pokemon, same person, same set colours and logo, a far better picture.** A real booster: crimped ends, soft creases in the foil, a sheen that follows the light, a painted background out of that set's own card art, the Pokemon lit by it and
-  breaking out of its frame, a shadow under the logo. Every set gets its own composition, and its three designs belong together.
-- **Starter decks are boxes, not foil:** the front of a card box with its lid, a label with the deck's name and types, "60-card deck", the starter filling the front.
-- Use what we have: the card pictures in `Image_Assets/Card_Image_Library` (600 x 825), the trainers in `Image_Assets/Character_Sprites`, the old packs, `D:\PKM TCG LEGACY`. Small art never gets blown up into mush or pixels.
-- **The top 11 % of a pack is torn off when it is opened.** Keep the logo below that line. Leave `Image_Assets/Theme_Decks` alone.
-- Look at all 49 on one sheet, then at a few in the shop:
-  `python Scripts/Utilities/quiet_run.py res://Scenes/Autotest/Dev_Check.tscn -- --window=1920x1080 --map=Card_Mart --day=2 --time=Afternoon --unlock=base2,base3 "--keys=wait1,menu:Pack_Purchase,wait2,shot" --out=FOLDER`
+The signs, streets, tram, square, viaduct, rock pools and all the doors you can use stay where they are. When a home moves, the Pokemon asleep on its roof moves with it.
 
-## 6. Job 3: the maps
+## 6. Job 3: rooms that people use
 
-Every map was rebuilt on the night of 23 December, after you last touched them, and they are a good base now. **Look at them in `main` before you change anything.** Keep: the scale, the doors, the markers, the streets you can walk,
-the lights at night, the tram, the viaduct train, the fountain, the signs you can read, the Pokemon asleep on the roofs. Take it from tidy to beautiful.
+Before you call a room done, ask of every single thing: who uses it, from which side, and what do they look at?
 
-**Celeste Harbour, Verdant Forest, the Gym Plaza, the Windmill and every room that belongs to them are Olly's own. Never touch them.** They are the standard: look at `Cafe`, `Hotel`, `TownHall` and `Fish_Shop` for how
-different two rooms can be.
+**Chairs.** Someone sitting at a table faces the table; someone waiting faces what they are waiting for. A side-on chair has its **back away from the table**. These are wrong now:
 
-### In this order
+- `Train_Interior`: all twelve chairs have their backs to the tables.
+- `Neo_Tournament_Hall`: both rows along the side walls face the wall.
+- `Port_Silver_Town_Hall`: all sixteen seats have their backs to the counters.
+- `Port_Silver_Hotel_Room`: the chair next to the phone table faces the player, not the table.
 
-Finish one, check it, push it, then start the next.
+Then go through every other chair, stool, sofa, bed, screen and till in chapter 2, indoors and outdoors.
 
-| # | Scene | What still looks like a test | Aim for (ideas, beat them if you can) |
+**The rooms you already did are much better. What still looks wrong in them:**
+
+- The side walls are still the old rooms' pale strips. Paint them like the back wall, with a clean corner.
+- The same carpet with the gold border lies in nine rooms, the same cream counter in five and the same pot plant in nearly all. One each, at most.
+- `Port_Silver_Hotel`: loose posts run across the wall and the windows (a balcony rail without a rail), the chandeliers hang in front of the hotel's name, the coffee stand blocks the fireplace, and there is one breakfast table for a whole hotel.
+- `Port_Silver_Flats`: the stairs are a red escalator, there are zigzag lines on the floor, and six identical pictures hang over the washing machines.
+- `Port_Silver_Food_Hall`: a carpet on a wet market floor. `Port_Silver_Restaurant`: the carpet looks like a runway.
+
+**The train.** Claude makes the view move: it rushes past while the friends talk, slows down when the arrival is announced and stops at the platform. You draw it:
+
+- `Train_Interior`: a real carriage. Seats in pairs facing each other across a table, a luggage rack over the windows, lamps, doors at both ends, and one long row of big windows. **The glass is a real hole: fully see-through pixels in the sheet.**
+- `Image_Assets/Map_Objects/Train_View/`, as `.png`, 1024 x 64, one pixel of art for one pixel of the game, in daylight. The first four repeat without a seam from left to right; everything but the sky is see-through where there is nothing:
+  `Sky.png` (clouds), `Sea.png` (horizon, islands, a few boats), `Shore.png` (fields, trees, small houses), `Near.png` (poles, fences, bushes that rush by), and two that pass only once: `City.png` (the edge of Port Silver with your new houses, the
+  arches and the tower) and `Station.png` (the platform at Port Silver: signs, lamps, benches, people waiting).
+
+**Rooms you haven't done yet, in this order:**
+
+| Scene | Aim for |
+|---|---|
+| `Train_Interior` | See above |
+| `Port_Silver_Town_Hall` (Neo League) | Stone, columns, portraits, ticket queue, service windows with the seats facing them |
+| `Neo_Tournament_Reception`, `Neo_Tournament_Hall` | A modern arena, not the gym hall in another colour: dark floor, light strips, big screens, raked stands that look at the tables |
+| `Southern_Island_Card_Hut`, `_Gift_Hut`, `_Bait_Hut`, `_Lodge` | Four different huts: driftwood and shells; a surf shack; a fisherman's shed with nets and tanks; a breezy beach house |
+| `Southern_Island`, `Port_Silver_Lake` | A last coat: fewer things placed evenly, more variety on the ground, small stories |
+| Phone maps of the city, the island and the lake | Redrawn from the new maps (`phone_maps.py`) |
+| The 90 visitors (`In_Battle_Sprites/SilverGuest_01` to `_90`, `.webp`, 160 x 160) | They stand in two poses and all hold a ball. Give each the thing they do for a living and a pose of their own. Same face, hair, clothes and size |
+
+**Celeste Harbour, Verdant Forest, the Gym Plaza, the Windmill and every room that belongs to them are Olly's own. Never touch them.**
+
+## 7. Job 4: the cards
+
+**This job is last because Claude may take it over. If `ASTRA_PROGRESS.md` or Olly says "Claude does the cards", skip it.**
+
+### The font
+
+Real Wizards cards are set in **Gill Sans and nothing else**. It is on this PC: `C:\Windows\Fonts\GIL_____.TTF` (regular), `GILB____.TTF` (bold), `GILI____.TTF` (italic), `GILBI___.TTF` (bold italic). Yours were in Calibri, Trebuchet and Franklin.
+Measured on real cards at 600 x 825. "Width" means the letters are squeezed to that share of their normal width. A gap between two words in a title is 0.4 of the size. Lines of text are 1.14 x the size apart.
+
+| Words | Style | Expedition layout (use it for VS) | Neo layout (use it for Southern Islands) |
 |---|---|---|---|
-| 1 | `Port_Silver` | A chessboard: 18 equal blocks, one road width, buildings standing alone in the middle of bare grey paving, ruler-straight coast, boats parked at random in the sea, the rock pools a rectangle of ovals | Districts you could name with your eyes shut. Terraces and shop fronts that touch, alleys, back yards, washing lines, bins, bikes, awnings, cafe tables, notice boards, cracks, puddles, kerbs, weeds. Each district its own ground (cobbles, brick, slabs, planks, tarmac). A working dock with rails, ropes, pallets, oil stains and ships tied up at the quay. A ragged shore with a sea wall, steps, seaweed and driftwood. Same streets and doors |
-| 2 | `Port_Silver_Card_Mart` (Silver Cards) | A box with three equal counters and four equal shelves | A proper collector's shop: dark wood or slick modern, glass cabinets with spotlights, posters, a play table in use, stacked boxes behind the till |
-| 3 | `Port_Silver_Restaurant` (Pier Nine) | Rows of the same table | A seafood place on the quay: open kitchen with steam, tiles, fish on ice, booths along the wall, candles, a view |
-| 4 | `Port_Silver_Food_Hall` (Port Market) | Supermarket shelves in white space | A covered market: striped awnings, crates, hanging lamps, wet stone floor, stalls that each sell something else |
-| 5 | `Port_Silver_Gift_Shop` (Keepsakes) | Two counters, a rug, shelves | An overstuffed little shop: patterned wallpaper, creaky boards, dolls on every surface, a ladder, a window display |
-| 6 | `Port_Silver_Hotel` (The Silver Quay) | Furniture dotted round a beige hall | A seaside grand hotel: panelling, a staircase or gallery, a chandelier, a fireplace corner, a breakfast room that feels like a room |
-| 7 | `Port_Silver_Station` | A big pale floor | Brick, iron and glass, a kiosk, pigeons, timetables, worn lines on the floor where people queue |
-| 8 | `Port_Silver_Hotel_Corridor`, `_Hotel_Room`, `_Hotel_Room_Olly_Ellie`, `_Hotel_Room_Alexander` | The same bedroom three times | Three rooms that show who sleeps there: unpacked bags, Olly's rods and wet boots, Ellie's Eevee things, Alexander's cables, laptops and mugs |
-| 9 | `Port_Silver_Flats` | A chequered hall | A shabby, loved lobby: post boxes, prams, bikes, a laundry with the machines going, a broken lift sign, somebody's plants |
-| 10 | `Port_Silver_Town_Hall` (Neo League) | An office with a red rug | Civic pride: stone, columns, portraits, ticket queue, service windows |
-| 11 | `Neo_Tournament_Reception`, `Neo_Tournament_Hall` | The gym hall recoloured | A modern arena: dark floor, light strips, big screens, raked stands, sponsor boards |
-| 12 | `Train_Interior` | A blue room with tables | A real carriage: curved ceiling, seat rows, panels, lamps, the sea going past |
-| 13 | `Southern_Island_Card_Hut`, `_Gift_Hut`, `_Bait_Hut`, `_Lodge` | One hut four times | Driftwood and shells; a surf shack; a working fisherman's shed with nets and tanks; a breezy beach house |
-| 14 | `Southern_Island`, `Port_Silver_Lake` | Nearly there | A last coat: more variety on the ground, fewer things placed evenly, small stories (a sandcastle, a forgotten towel, a picnic) |
-| 15 | Phone maps of 1 and 14 | Drawn from the old city | Redraw whatever changed (`phone_maps.py`) |
+| Name | Bold | 40.5 px, width 90 %, from x 80, baseline 71 | 40.5 px, width 87 %, spacing 1.3 px, from x 55, baseline 80 |
+| HP number, then "HP" | Regular, then bold | 38 px, and 34 px at width 78 %, up to x 518, baseline 73 | 30 px at width 110 %, and 28 px at width 81 %, up to x 504, baseline 77 |
+| "Basic Pokemon" | Bold italic | 15.5 px, up to x 577, baseline 99.5 | 15 px, up to x 540, baseline 91 |
+| Line under the picture | Bold italic | 13 px, to fit | 18.5 px, width 98 %, centred on x 300, baseline 461 |
+| Attack name | Bold | 34 px, width 84 %, spacing 0.8 px, from x 173 | 31 to 34 px, width 86 %, spacing 0.7 px; centred on x 290 when it has no text |
+| Attack text, on the same line | Regular, brackets in italic | 27 px, or 19 px when it is long, width 97 % | 23.5 px, or smaller when it is long, width 98 %, from x 119 |
+| Damage | Regular | 46.5 px, width 106 %, up to x 556 | 47.5 px, up to x 545 |
+| weakness, resistance, retreat cost | Bold | 18 px, width 94 %, baseline 718 | 18 px, width 93 %, baseline 695.5 |
+| Pokedex text | Bold italic | None | 16.5 px, width 97 %, from x 65, baselines 754 and 772.5 |
+| Illus. and number | Bold | Leave the printed ones | 13.3 and 16 px, width 88 %, baseline 796.5 |
+| Copyright line | Regular | Leave the printed one | 12.4 px, width 94 %, baseline 798 |
+| Trainer: name, then text | Bold | 40 px, width 86 %, spacing 1.5 px, up to x 520, baseline 114; text 30 px, width 88 %, from x 107 | None |
 
-After that, go round again and fix whatever you like least. Goldridge waits until Olly says so.
+**Prove it before you draw a card:** type the words of `neo1-37` and of `ecard1-76` with your settings and lay them over the real cards. Every letter has to land on its printed twin. If one doesn't, your settings are wrong, not the card.
 
-**Last of all, the 90 visitors** (`In_Battle_Sprites/SilverGuest_01` to `_90`, `.webp`, 160 x 160): they stand in only two poses and all hold a ball. Give them the thing they do for a living and a pose of their own (a tray, a rope, a
-camera, a pram, folded arms, a fishing rod over the shoulder), going by their names and lines in `Characters/Port_Silver.json`. Same face, hair, clothes and size, so they still match their walking and talking pictures.
+### Pokemon VS, 142 cards
 
-**What makes a place feel real:** uneven spacing, things in use rather than on show, wear where people walk, one odd detail per room, light with a reason (a lamp, a window, a screen), shadows under everything, corners that
-aren't all pot plants. A few small things that move: a clock, a fish tank, steam, a flag, a fan. Movement is smooth and subtle.
+- **The official Japanese cards are in `D:\PKM TCG LEGACY\Card Maker\VS scans (official, Japanese)`, `1.jpg` to `142.jpg`** (593 x 834, clean, no watermark, from https://www.tcgcollector.com/sets/11283/pokemon-vs; 143 to 151 are the Energy cards). The pokecardex.com ones have a watermark, the pokellector.com
+  ones are smaller.
+- **Keep everything that is printed:** frame, picture, the leader's portrait, symbols, the VS sign, "(c) Pokemon", "Illus." and the number. Only the Japanese words and the "HP60" come off.
+- **You don't need to paint or generate a background.** The print behind the words is the same on every card of a type. Lay all scans of one type exactly over each other and take the middle value of each pixel: the words vanish and the real background stays. Tried on the 18 Colorless
+  cards, and it works. Take the pixels under the words from there. Only the little labels that every card has ("weakness" and so on) need a small fill.
+- **Expedition is this same frame in English**, printed by Wizards a year later. `ecard1-76` shows how a Pokemon is set, `ecard1-139` a Trainer. Copy where the words go: attack name and text in one block, the Energy beside its middle, the damage on the right.
+- **The words:** `text` and `rules` in `Card_Set_Data/vs1.json`, which is how Wizards wrote. Not `printed` and `printed_rules`. The line under the picture is the kind of Pokemon, length and weight, the way `neo1` writes it: feet and inches, pounds.
+- 600 x 825, `.webp`, quality 90, in `Image_Assets/Card_Image_Library/vs1/Large/`.
+
+### Southern Islands, 18 cards
+
+- **The official English scans are in `D:\PKM TCG LEGACY\Card Maker\Southern Islands scans (official, English)`.** Twelve of them are perfect: 2, 3, 5, 6, 8, 9, 10, 12, 13, 15, 16, 18. **Put those back as they are.**
+- Six are reverse holos nobody can read: 1 Mew, 4 Togepi, 7 Ledyba, 11 Marill, 14 Slowking, 17 Vileplume. Rebuild them to match the twelve: picture, frame line and symbols from their own scan, a clean background of that type out of real `neo1` cards (same trick as above), and all the words of
+  the real card in the real font, including the line with length and weight, the level and the Pokedex number.
+- Lay the 18 out together. If you can pick out the six, they aren't finished.
+
+## 8. Maps: what must stay, and how they are made
 
 ### What must stay
 
@@ -124,7 +207,7 @@ aren't all pot plants. A few small things that move: a clock, a fish tank, steam
 **Room to move.** Story scenes walk several people around these spots, so keep the floor open for about 100 px beside and below `Train_Arrival`, `Station_Front`, `Hotel_Front`, `Docks_Alexander`, `Docks_Bill` (and 180 px to its right),
 `Rock_Pool_Olly`, `Silver_Meet`, `Tower_Front`, `Mum`, `Dad`, `Reception_Desk` and both tables for four, and a clear run from `Burglar_Start` to `Burglar_Escape`.
 
-**People stand at fixed places too** (`"at": [x, y]` in `NPC_and_Opponent_Data/Characters/<map>.json`). About 150 people use the city: Claude is adding 114 of them today, all on spots that are in use now. Keep those spots walkable. When one is
+**People stand at fixed places too** (`"at": [x, y]` in `NPC_and_Opponent_Data/Characters/<map>.json`). About 150 people use the city. Keep those spots walkable. When one is
 really in your way, change only that person's `at` numbers, by hand, and nothing else in the file. The Pokemon asleep on the roofs have their spots in `NPC_and_Opponent_Data/Pokemon/Spawns/Port_Silver.json`: move them when
 a roof moves. The train on the viaduct and the lake's fountain are placed in the two map scripts
 (`Port_Silver.gd`, `Port_Silver_Lake.gd`).
@@ -137,7 +220,7 @@ a roof moves. The train on the viaduct and the lake's fountain are placed in the
   A map that no longer comes from a script loses its script, so nobody builds over your work.
   `python -B Scripts/Utilities/Room_Builder/build_rooms.py --look FOLDER NAME` draws one without touching the game; without `--look` it writes the scene, tile sheet, collision, doors, lights, markers and signs. Then import:
   `python Scripts/Utilities/quiet_run.py --headless --import`.
-- **Yours to edit:** the scenes and small map scripts of the maps above, the pictures of jobs 1 and 2, `Image_Assets/Map_Sheets`, `Map_Objects` and `Map_Maps`, their own blocks in `Map_Data/Interactables_Data.json`, the `TOWN_KIT` list in `World_Tile_FX.gd` (it comes from
+- **Yours to edit:** the scenes and small map scripts of the maps above, the packs and cards, `Image_Assets/Map_Sheets`, `Map_Objects` and `Map_Maps`, their own blocks in `Map_Data/Interactables_Data.json`, the `TOWN_KIT` list in `World_Tile_FX.gd` (it comes from
   `town_kit.fx_lines()` when trees, water or grass change) and the door pins of these maps in `World_Map.gd` (printed by `phone_maps.py`). **Everything else is Claude's.** Need something there? One line under "For Claude" in `ASTRA_PROGRESS.md`.
 - **Art to draw from. Mix them, and draw your own where a place deserves it:** the LimeZu interiors in `C:\Users\Olly9\Downloads\PAID_FOR_INTERIORS` (26 themes; ready-made rooms to learn from in `6_Home_Designs`; animated things in
   `3_Animated_objects`), the other sheets in `C:\Users\Olly9\Downloads`, `D:\PKM TCG LEGACY\Unused Assets`, and `GEN3.5.png`, `GEN4.png`, `GEN4CUSTOM.png`, `GEN5BASIC.png`, `GEN5BUILDINGS.png` on the Desktop. Only open image files there, the rest is
@@ -159,7 +242,7 @@ a roof moves. The train on the viaduct and the lake's fountain are placed in the
 - Draw everything in daylight: the game tints it for the time of day. Lamps, windows and screens get lights for the night. Small furniture in a huge room looks empty: make the room smaller.
 - No picture over 4096 px. No text in pictures that a player should be able to read, except shop signs.
 
-## 7. Check it, then push it
+### Check it, then push it
 
 `APPDATA` must point into your temp folder before you start the game, or `Dev_Check` refuses (that keeps Olly's save safe).
 
@@ -172,9 +255,10 @@ a roof moves. The train on the viaduct and the lake's fountain are placed in the
 
 Claude replays the whole story and every door after each push, so you needn't.
 
-## 8. Working on half a week's usage
+## 9. How to work
 
-- Cards, then packs, then maps. Inside each job, finish one batch or one map and push it before the next. If your usage runs out, everything pushed still counts.
-- No decks, no matches, no effects or people work, no long reports. In `ASTRA_PROGRESS.md` start a new part called "Pictures", with one line for each finished batch or map and a "For Claude" list.
+- **Packs, then the city, then the rooms, then the cards.** Finish one batch or one map, push it, start the next. If your usage runs out, everything pushed still counts.
+- **Compare before you push.** Every picture goes next to the real thing, or next to Celeste Harbour for the maps. If it looks like a template or a test, it isn't done.
+- No decks, matches, effects or people work, and no long reports. One line for each finished batch in `ASTRA_PROGRESS.md` under "Pictures", and a "For Claude" list for anything you need.
 - You work in `C:\Pokemon TCG Legacy Astra` on branch `astra`. Never edit `C:\Pokemon TCG Legacy`: Claude and Olly use it live.
-- Don't stop to ask. Pick what looks best and carry on.
+- Don't stop to ask. When you have to choose, choose what is closest to the real thing.

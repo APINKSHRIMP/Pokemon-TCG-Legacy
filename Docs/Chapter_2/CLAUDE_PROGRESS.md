@@ -34,6 +34,10 @@ Newest at the bottom of each list. Next session: read `PLAN.md` section 2, `CLAU
   tournament opened and played through. Decks tuned with the match tester.
 
 ## Next
+- **The train ride** (`Train_Ride_Cutscene.gd`): the view rushes past the windows all the way, evening comes while they talk, the train slows down, the arrival is announced, everybody gets up and checks their bags while it comes to a stop. No black screen, no "Later that night...". Then the
+  same moving view for the other train rides. Stand-in strips until Astra's are in `Image_Assets/Map_Objects/Train_View/`.
+- Waiting for Olly's answer: Claude makes the VS and Southern Islands cards (sources, sizes and method in `ASTRA_WORK.md`, job 4).
+- The illustrators in `Card_Set_Data/vs1.json` don't match the real cards: read them off the scans.
 - After each of Astra's pushes: replay the story scenes, the doors and the walk check on the maps it changed.
 - After new card pictures for Pokemon VS: rebuild its foil masks (`Scripts/Utilities/card_foil_build.py`) and look at the proof, or the shine lands on the wrong part of the picture.
 - Olly's decisions are at the end of `Docs/FULL_CHECK.md`.
