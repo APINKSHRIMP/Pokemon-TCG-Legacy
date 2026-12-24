@@ -246,3 +246,72 @@ def assay():
 
 ROOMS={'Goldridge_Inn':inn,'Goldridge_Inn_Room':bunk,'Goldridge_Silph_Lobby':lobby,
        'Goldridge_Silph_Lab':lab,'Goldridge_Arena':arena,'Goldridge_Card_Shop':assay}
+
+
+def mirror():
+    """The frame is part of the wall. Game reflection and glass go behind it."""
+    from pathlib import Path
+    from room_kit import PROJECT
+    r=Room('Port_Silver_Mirror_Room',14,12,wall=(22,9),floor=(0,28),wall_rows=6)
+    art.boards(r,(117,88,72),42,8)
+    art.panel(r,(82,54,69),8,(135,97,63))
+    r.way_out('Port_Silver_Hotel_Corridor')
+    d=ImageDraw.Draw(r.ground)
+    rng=Random(743)
+    for u in range(8,217,8):
+        for y in range(10,94,10):
+            d.polygon([(u,y),(u+3,y+4),(u,y+8),(u-3,y+4)],'#a37265',a.INK)
+    for i,c in enumerate((a.INK,'#73513b','#da9948','#f4d183','#945e35','#472f37','#ebb650','#bf7f37',a.INK)):
+        d.rectangle((15+i,9+i,208-i,90-i),outline=c)
+    for x in range(23,205,9):
+        for y in (13,86):
+            d.ellipse((x-2,y-2,x+2,y+2),'#f7cb74','#733927')
+            d.point((x,y),'#fff2bb')
+    for y in range(21,82,9):
+        for x in (19,204):
+            d.ellipse((x-2,y-2,x+2,y+2),'#edaa4b','#492d31')
+    r.ground.paste((0,0,0,0),(24,18,200,82))
+    for x in range(22,104,9):
+        for _ in range(6):
+            u=x+rng.randrange(5)
+            v=rng.randrange(98,181)
+            for z in (u,223-u):
+                d.point((z,v),'#d9b88e')
+    cloth,pen=a.canvas(40,44)
+    pen.polygon([(1,40),(6,18),(12,14),(12,4),(28,4),(29,15),(35,21),(39,42),(24,39),(13,43)],'#b5a79c',a.INK)
+    pen.polygon([(6,21),(13,17),(13,6),(25,6),(22,15),(12,34),(5,39)],'#e0d2b9')
+    pen.line((29,18,25,27,27,38),'#897777',3)
+    pen.line((14,23,11,39),'#938177',2)
+    for x in (42,182):
+        r.stand(cloth if x<112 else cloth.transpose(Image.Transpose.FLIP_LEFT_RIGHT),x,137,depth=21)
+        for y in (148,164):
+            a.joist(d,x-13,y-6,26,15)
+            d.line((x-10,y-4,x+9,y+6),'#cd8e5c',2)
+        r.solid(x-13,143,26,26)
+    d.rectangle((108,4,115,13),'#e5b151',a.INK)
+    d.line((110,8,113,8),'#fff4c1',3)
+    r.light(112,89,1.1,.48)
+    r.marker('Mirror',112,50)
+    r.marker('Centre',112,118)
+    folder=Path(PROJECT)/'Image_Assets/Map_Objects/Mirror'
+    folder.mkdir(parents=True,exist_ok=True)
+    cracks,c=a.canvas(176,64)
+    for tip in ((-5,8),(28,-6),(88,-2),(160,-4),(182,20),(150,65),(64,67),(1,61)):
+        x,y=75,34
+        for k in range(1,7):
+            u=round(75+(tip[0]-75)*k/6)+rng.randint(-3,3)
+            v=round(34+(tip[1]-34)*k/6)+rng.randint(-3,3)
+            c.line((x,y,u,v),(255,255,255,211))
+            if k in (2,4):
+                c.line((u,v,u+rng.randint(-13,11),v+rng.randint(-12,13)),(255,255,255,140))
+            x,y=u,v
+    cracks.save(folder/'Cracks.png')
+    glass,g=a.canvas(176,64)
+    g.rectangle((0,0,175,63),(156,205,224,26))
+    for x,w in ((24,5),(33,14),(108,4),(159,2)):
+        g.polygon([(x,0),(x+w,0),(x+w-38,64),(x-38,64)],(255,255,255,48))
+    glass.save(folder/'Glass.png')
+    return r
+
+
+ROOMS['Port_Silver_Mirror_Room']=mirror

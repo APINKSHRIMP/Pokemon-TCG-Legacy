@@ -172,6 +172,7 @@ const INTERIORS := {
 	"Southern_Island_Bait_Hut":    ["Southern_Island", Vector2(236, 432)],
 	"Goldridge_Aquarium": ["Goldridge_Cliff", Vector2(500, 340)],
 	"Goldridge_Aquarium_Tunnel": ["Goldridge_Cliff", Vector2(500, 340)],
+	"Port_Silver_Mirror_Room": ["Port_Silver", Vector2(296, 204)],
 	"Goldridge_Inn": ["Goldridge_Harbour", Vector2(354, 352)],
 	"Goldridge_Inn_Room": ["Goldridge_Harbour", Vector2(354, 352)],
 	"Goldridge_Card_Shop": ["Goldridge_Harbour", Vector2(622, 352)],

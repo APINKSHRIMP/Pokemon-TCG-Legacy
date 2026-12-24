@@ -95,6 +95,9 @@ def corridor():
     r.hang(P["picture_wave"], 172, 12)
     r.hang(P["picture_ship"], 260, 12)
     r.hang(sea_window(40, 28), 354, 11)
+    # The story replaces this window and enables the passage at bedtime.
+    r.door("Port_Silver_Mirror_Room",354,45,"below")
+    r.arrivals.add("Port_Silver_Mirror_Room")
     r.stand(P["vending_drink"], 394, 72, depth=22)
     r.stand(P["plant_silver_big"], 84, 66, depth=14)
     r.stand(on_top(P["sideboard_small"], (P["table_lamp_red"], 7, 8)), 172, 64, depth=20)

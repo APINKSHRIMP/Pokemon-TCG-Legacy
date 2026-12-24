@@ -72,6 +72,8 @@
 - Reward correction after tracing Match_End_Outro and NeoRules. Six of the nine Special Energy lists already trigger an automatic reward. Removed six duplicate manual entries in Inbox 13. Midnight Furnace, Foundry Shift and Heavy Footfall still need a manual copy. Back on the Grid and Blackout Drill also qualify automatically because of Metal Pokémon.
 
 ## Pictures
+- Mirror Room — 176 × 64 transparent glass, cracked and clear overlays, paired dust sheets.
+- Silver Quay corridor — return point at the window beyond room 303.
 - Goldridge Cliff — glass domes, cascade, cable station and cliff phone map.
 - Goldridge Aquarium — six clear tank centres for the game to populate.
 - Aquarium Tunnel — two water layers, glass ribs and group seating.
@@ -120,6 +122,7 @@
 - Port Silver exterior • Walled terraces and Quayside Flats, joined hotel wings, civic pair, markets, station taxis, arena booths and matching warehouses. Day, night and walk checked. 0 content errors.
 
 ### For Claude
+- At Bedtime, replace the window at x 354 in the Silver Quay corridor and enable DoorArea_Port_Silver_Mirror_Room when the story permits.
 - Goldridge arrivals use the disabled return shape at Platform 2. The active Town_3 gate keeps its existing lock until Travel unlocks Goldridge.
 - Train_View PNGs ready. Draw behind Ground (z below -3), y=0, glass y=24–52. Loop Sky/Sea/Shore/Near, then City and Station once. Player_Bag is a prop above the aisle.
 - Dev_Check reported unresolved uid://bu728heuvb32t in the shop and custom_samplers errors on Port Silver. Screenshots and walk output saved.

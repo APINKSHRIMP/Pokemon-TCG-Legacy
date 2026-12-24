@@ -359,4 +359,11 @@ shape = SubResource("Box_8")
 metadata/target_scene = "res://Scenes/Map_Scenes/Port_Silver_Hotel_Room_Alexander.tscn"
 metadata/spawn_side = "below"
 
+[node name="DoorArea_Port_Silver_Mirror_Room" type="CollisionShape2D" parent="Door Areas"]
+position = Vector2(354, 45)
+shape = SubResource("Box_8")
+metadata/target_scene = "res://Scenes/Map_Scenes/Port_Silver_Mirror_Room.tscn"
+metadata/spawn_side = "below"
+disabled = true
+
 [node name="UILAYER" type="CanvasLayer" parent="."]
