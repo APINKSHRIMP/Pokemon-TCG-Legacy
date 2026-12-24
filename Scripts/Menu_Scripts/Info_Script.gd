@@ -12,7 +12,7 @@ const OWNED_CARDS_SUFFIX := "_player_owned_cards.json"
 # ── Layout: THE BLUE CARD ─────────────────────────────────
 # The glass-panel dashboard is gone.
 
-## basep (Wizard Promos) and np (EX Promos) are gift-only, so they can never be
+## basep (Wizards Promos) and np (EX Promos) are gift-only, so they can never be
 ## completed by playing and must not sit at the top of the nearest-sets list.
 const PROMO_SET_IDS := ["basep", "np"]
 const NEAREST_SETS  := 3
@@ -35,7 +35,6 @@ const PLATE_PAD_X   := 34.0
 const PLATE_GAP     := 4.0
 const NAME_FONT     := 40          # shrinks to fit a long name, never below NAME_FONT_MIN
 const NAME_FONT_MIN := 22
-const NAME_ROW_H    := 44.0
 const PLATE_SUB_FONT := 18
 const PLATE_SUB_H   := 22.0
 const RANK_STAR_PX  := 19.0
@@ -155,30 +154,31 @@ func _build_card_left() -> void:
 	# The name, printed on the plate.
 	var text_x := PLATE_RECT.position.x + PLATE_PAD_X
 	var text_w := PLATE_RECT.size.x - PLATE_PAD_X * 2.0
-	var block_h := NAME_ROW_H + PLATE_GAP + PLATE_SUB_H
-	var top := PLATE_RECT.position.y + (PLATE_RECT.size.y - block_h) * 0.5
 	name_box.theme = null
-	name_box.position = _card_origin + Vector2(text_x, top)
-	name_box.size = Vector2(text_w, NAME_ROW_H)
-	name_box.custom_minimum_size = name_box.size
 	name_box.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	for state in ["normal", "focus", "read_only"]:
 		var empty := StyleBoxEmpty.new()
 		name_box.add_theme_stylebox_override(state, empty)
-	name_box.add_theme_color_override("font_color", TrainerCardArt.C_INK)
-	name_box.add_theme_color_override("caret_color", TrainerCardArt.C_INK)
-	name_box.add_theme_color_override("selection_color", Color(TrainerCardArt.C_INK, 0.25))
+	name_box.add_theme_color_override("font_color", TrainerCardArt.colour("ink"))
+	name_box.add_theme_color_override("caret_color", TrainerCardArt.colour("ink"))
+	name_box.add_theme_color_override("selection_color", Color(TrainerCardArt.colour("ink"), 0.25))
 	name_box.add_theme_font_override("font", UITheme.font("name"))
 	name_box.add_theme_font_size_override("font_size", NAME_FONT)
+	# The focus box goes round the whole line of text, so the second line starts below that.
+	var name_h := name_box.get_combined_minimum_size().y
+	var top := PLATE_RECT.position.y + (PLATE_RECT.size.y - name_h - PLATE_GAP - PLATE_SUB_H) * 0.5
+	name_box.position = _card_origin + Vector2(text_x, top)
+	name_box.size = Vector2(text_w, name_h)
+	name_box.custom_minimum_size = name_box.size
 
 	dob_cash_lbl.theme = null
 	UIKit.style_label(dob_cash_lbl, "body")
 	dob_cash_lbl.add_theme_font_override("font", UITheme.font_at(UITheme.FONT_UI_SEMIBOLD))
 	dob_cash_lbl.add_theme_font_size_override("font_size", PLATE_SUB_FONT)
-	dob_cash_lbl.add_theme_color_override("font_color", TrainerCardArt.C_INK)
+	dob_cash_lbl.add_theme_color_override("font_color", TrainerCardArt.colour("ink"))
 	dob_cash_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	dob_cash_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	dob_cash_lbl.position = _card_origin + Vector2(text_x, top + NAME_ROW_H + PLATE_GAP)
+	dob_cash_lbl.position = _card_origin + Vector2(text_x, top + name_h + PLATE_GAP)
 	dob_cash_lbl.size = Vector2(text_w, PLATE_SUB_H)
 
 
@@ -220,7 +220,7 @@ func _add_equipped_thumb(path: String, pos: Vector2, box: Vector2, caption: Stri
 ## A small label printed on the card: the Sentence-case label role, in card ink.
 func _card_label(lbl: Label, text: String) -> void:
 	UIKit.set_label(lbl, "small_label", text)
-	lbl.add_theme_color_override("font_color", TrainerCardArt.C_INK)
+	lbl.add_theme_color_override("font_color", TrainerCardArt.colour("ink"))
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
@@ -436,7 +436,7 @@ func _stat_row(label_text: String, value_text: String, frac: float, w: float) ->
 	row.clip_contents = true
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = TrainerCardArt.C_ROW
+	sb.bg_color = TrainerCardArt.colour("row")
 	sb.set_corner_radius_all(ROW_RADIUS)
 	sb.anti_aliasing = true
 	row.add_theme_stylebox_override("panel", sb)
@@ -447,7 +447,7 @@ func _stat_row(label_text: String, value_text: String, frac: float, w: float) ->
 		fill.size = Vector2(w * clampf(frac, 0.0, 1.0), ROW_H)
 		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var fsb := StyleBoxFlat.new()
-		fsb.bg_color = TrainerCardArt.C_FILL
+		fsb.bg_color = TrainerCardArt.colour("fill")
 		fsb.corner_radius_top_left = ROW_RADIUS
 		fsb.corner_radius_bottom_left = ROW_RADIUS
 		if frac >= 1.0:
@@ -461,7 +461,7 @@ func _stat_row(label_text: String, value_text: String, frac: float, w: float) ->
 	name_lbl.text = label_text
 	name_lbl.add_theme_font_override("font", UITheme.font_at(UITheme.FONT_UI_BOLD))
 	name_lbl.add_theme_font_size_override("font_size", ROW_FONT)
-	name_lbl.add_theme_color_override("font_color", TrainerCardArt.C_INK)
+	name_lbl.add_theme_color_override("font_color", TrainerCardArt.colour("ink"))
 	name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_lbl.clip_text = true
 	name_lbl.position = Vector2(ROW_PAD_X, 0.0)
@@ -473,7 +473,7 @@ func _stat_row(label_text: String, value_text: String, frac: float, w: float) ->
 	val.text = value_text
 	val.add_theme_font_override("font", UITheme.font_at(UITheme.FONT_MONO))
 	val.add_theme_font_size_override("font_size", ROW_FONT)
-	val.add_theme_color_override("font_color", TrainerCardArt.C_INK)
+	val.add_theme_color_override("font_color", TrainerCardArt.colour("ink"))
 	val.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	val.position = Vector2(ROW_PAD_X, 0.0)
@@ -516,7 +516,7 @@ func _build_league_plate() -> void:
 	lp_lbl.text = lp
 	lp_lbl.add_theme_font_override("font", UITheme.font_at(UITheme.FONT_MONO))
 	lp_lbl.add_theme_font_size_override("font_size", PLATE_SUB_FONT)
-	lp_lbl.add_theme_color_override("font_color", TrainerCardArt.C_INK)
+	lp_lbl.add_theme_color_override("font_color", TrainerCardArt.colour("ink"))
 	lp_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	lp_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lp_lbl.position = dob_cash_lbl.position
@@ -552,10 +552,10 @@ class InkStars extends Control:
 			var centre := Vector2(float(n) * (star_px + gap) + star_px * 0.5, size.y * 0.5)
 			var pts: PackedVector2Array = DifficultyStars.star_points(centre, star_px * 0.5)
 			if n < rank:
-				draw_colored_polygon(pts, TrainerCardArt.C_INK)
+				draw_colored_polygon(pts, TrainerCardArt.colour("ink"))
 			var outline := pts.duplicate()
 			outline.append(pts[0])
-			draw_polyline(outline, TrainerCardArt.C_INK, 1.6, true)
+			draw_polyline(outline, TrainerCardArt.colour("ink"), 1.6, true)
 
 
 ## The three sets closest to being finished.

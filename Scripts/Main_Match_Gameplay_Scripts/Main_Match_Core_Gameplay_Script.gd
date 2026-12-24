@@ -1052,7 +1052,7 @@ func hide_selection_mode_display_main() -> void:
 	hint_label.visible = false
 	header_label.visible = false
 	
-	action_button.text = "Select a Card"
+	action_button.text = "Select a card"
 	action_button.disabled = true
 	action_button.theme = theme_disabled
 	
@@ -1709,6 +1709,7 @@ const TUT_ATTACKS_GAP      := 4.0    # px between the "Attacks" caption and the 
 const TUT_HAND_LABEL_GAP   := 4.0    # px between "Your hand" and the top of the hand
 const TUT_BENCH_LABEL_GAP  := 2.0    # px between a bench caption and its bench row
 const TUT_CAPTION_H        := 22.0
+const TUT_CAPTION_OUTLINE  := 7      # keeps a caption readable over the cards it crosses
 
 
 func _apply_board_labels() -> void:
@@ -1763,8 +1764,8 @@ func _build_hand_and_bench_labels() -> void:
 	_add_tutorial_caption("Your bench",
 		Vector2(bench_x, PLAYER_BENCH_Y - TUT_CAPTION_H - TUT_BENCH_LABEL_GAP),
 		row_w, HORIZONTAL_ALIGNMENT_CENTER, "field_mute", true, "your_bench")
-	_add_tutorial_caption("Opponent's bench",
-		Vector2(bench_x, OPP_BENCH_Y - TUT_CAPTION_H - TUT_BENCH_LABEL_GAP),
+	# In line with the captions either side: that clears two attached Energy.
+	_add_tutorial_caption("Opponent's bench", Vector2(bench_x, OPP_HAND_Y - RAIL_CAPTION_DY),
 		row_w, HORIZONTAL_ALIGNMENT_CENTER, "field_mute", true, "opp_bench")
 
 
@@ -1786,6 +1787,8 @@ func _add_tutorial_caption(text: String, pos: Vector2, width: float, align: int,
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if on_top:
 		lbl.z_index = UIKit.Z_CHROME + 20
+		lbl.add_theme_constant_override("outline_size", TUT_CAPTION_OUTLINE)
+		lbl.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
 	add_child(lbl)
 	# Registered with the attachment captions so a selection screen hides them too.
 	_attach_captions.append(lbl)
@@ -3655,9 +3658,9 @@ func update_action_button() -> void:
 		
 		# Specific requirement for the first turn, ONLY a basic pokemon can be set and nothing else so change text accordingly
 		if match_just_started_basic_pokemon_required:
-			action_button.text = "Select Basic Pokemon"
+			action_button.text = "Select a Basic Pokémon"
 		else:
-			action_button.text = "Select A Card"
+			action_button.text = "Select a card"
 		
 		# If no card is selected, disable the button and change the colour to show it can't be clicked	
 		action_button.disabled = true
@@ -3677,7 +3680,7 @@ func update_action_button() -> void:
 	elif match_just_started_basic_pokemon_required:
 		
 		# Match just started BUT wrong card or no card type selected
-		action_button.text = "Select Basic Pokemon"
+		action_button.text = "Select a Basic Pokémon"
 		
 		# Disable the button and change the colour
 		action_button.disabled = true
@@ -6636,7 +6639,7 @@ func start_bench_setup_phase() -> void:
 	# Set the flag so we know we're in bench setup mode
 	bench_setup_phase_active = true
 	cry_watch_armed = false   # MATCH CRIES: silent through the setup (each best-of-3 game too)
-	action_button.text = "Select a Card"
+	action_button.text = "Select a card"
 	action_button.disabled = true
 	action_button.theme = theme_disabled
 	
@@ -7089,7 +7092,7 @@ func get_card_action(card: card_object) -> Dictionary:
 		return {"action": "NONE", "button_text": ""}
 	
 	if prize_card_selection_active:
-		return {"action": "TAKE_PRIZE", "button_text": "TAKE PRIZE"}
+		return {"action": "TAKE_PRIZE", "button_text": "Take prize"}
 	
 	# We need to get the cards type whether it's trainer pokemon or energy
 	var card_metadata = card.metadata
@@ -7103,14 +7106,14 @@ func get_card_action(card: card_object) -> Dictionary:
 			"pokémon":
 				if is_basic_pokemon(card):
 					# If the selected card is a basic pokemon then it can be SET AS ACTIVE POKEMON pokemon on turn one
-					return {"action": "SET_POKEMON", "button_text": "SET AS ACTIVE POKEMON"}
+					return {"action": "SET_POKEMON", "button_text": "Set as active Pokémon"}
 				else:
 					# Stage 1 or Stage 2 cannot be played on turn 1
-					return {"action": "NONE", "button_text": "Select Basic Pokemon"}
+					return {"action": "NONE", "button_text": "Select a Basic Pokémon"}
 					
 			# trainers and energy cannot be played until a basic pokemon is set
 			"trainer","energy":
-					return {"action": "NONE", "button_text": "Select Basic Pokemon"}
+					return {"action": "NONE", "button_text": "Select a Basic Pokémon"}
 	
 	elif bench_setup_phase_active:
 		# Only a pokemon card can be played and ONLY if that pokemon card is basic
@@ -7118,14 +7121,14 @@ func get_card_action(card: card_object) -> Dictionary:
 			"pokémon":
 				if is_basic_pokemon(card):
 					# If the selected card is a basic pokemon then it can be SET AS ACTIVE POKEMON pokemon on turn one
-					return {"action": "SET_POKEMON", "button_text": "PLACE ON BENCH"}
+					return {"action": "SET_POKEMON", "button_text": "Place on Bench"}
 				else:
 					# Stage 1 or Stage 2 cannot be played on turn 1
-					return {"action": "NONE", "button_text": "Select Basic Pokemon"}
+					return {"action": "NONE", "button_text": "Select a Basic Pokémon"}
 					
 			# trainers and energy cannot be played until a basic pokemon is set
 			"trainer","energy":
-					return {"action": "NONE", "button_text": "Select Basic Pokemon"}
+					return {"action": "NONE", "button_text": "Select a Basic Pokémon"}
 					
 	# If turn one is done and a basic pokemon has been played then any card can be played with different actions
 	else:
@@ -9201,7 +9204,7 @@ func start_retreat() -> void:
 
 	header_label.text = "Retreat - select energy to discard"
 	hint_label.text = fix_plurals("Select " + str(retreat_cost_remaining) + " energy card(s) to discard")
-	action_button.text = str(retreat_cost_remaining) + " ENERGY REMAINING"
+	action_button.text = str(retreat_cost_remaining) + " Energy remaining"
 	action_button.disabled = true
 	action_button.theme = theme_disabled
 	tutorial.on_retreat_energy_shown()
@@ -11809,7 +11812,7 @@ func play_opponent_music():
 # Function to set up opponent's active and bench pokemon using the priority condition criteria scoring selection
 func action_button_pressed_perform_action() -> void:
 	
-	action_button.text = "Select a Card"
+	action_button.text = "Select a card"
 	action_button.disabled = true
 	action_button.theme = theme_disabled
 	
@@ -12682,7 +12685,7 @@ func _handle_card_click(clicked_card: card_object) -> void:
 				action_button.disabled = false
 				action_button.theme = theme_green
 			else:
-				action_button.text = str(retreat_cost_remaining) + " ENERGY REMAINING"
+				action_button.text = str(retreat_cost_remaining) + " Energy remaining"
 				action_button.disabled = true
 				action_button.theme = theme_disabled
 			return
@@ -12880,7 +12883,7 @@ func refresh_multi_select_labels() -> void:
 		count_txt = str(picked) + "/" + str(need) + " selected (up to " + str(need) + ")"
 	hint_label.text = (multi_select_hint_base + "  —  " + count_txt) if multi_select_hint_base != "" else count_txt
 	if picked < min_n:
-		action_button.text = str(min_n - picked) + " MORE"
+		action_button.text = str(min_n - picked) + " more"
 		action_button.disabled = true
 		action_button.theme = theme_disabled
 	else:
@@ -12907,7 +12910,7 @@ func clear_current_action_selection() -> void:
 		var cost = get_retreat_cost(player_active_pokemon)
 		retreat_cost_remaining = cost
 		hint_label.text = fix_plurals("Select " + str(cost) + " energy card(s) to discard")
-		action_button.text = str(cost) + " ENERGY REMAINING"
+		action_button.text = str(cost) + " Energy remaining"
 		action_button.disabled = true
 		action_button.theme = theme_disabled
 		return
@@ -13034,7 +13037,7 @@ func _process(_delta: float) -> void:
 	_watch_hp_changes()
 	_poll_status_badges()
 	league_stats.poll(self)
-	for line: Label in [header_label, hint_label]:
+	for line in [header_label, hint_label, action_button]:
 		var spelled := UITheme.accents(line.text)
 		if spelled != line.text:
 			line.text = spelled

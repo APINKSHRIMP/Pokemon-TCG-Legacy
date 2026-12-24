@@ -4,6 +4,7 @@
 [ext_resource type="TileSet" uid="uid://yus3igcnpw1m" path="res://Image_Assets/Map_Sheets/Tile_Sets/Player_Home_Tileset.tres" id="2_3r6w2"]
 [ext_resource type="TileSet" uid="uid://butqsxecpp355" path="res://Image_Assets/Map_Sheets/Tile_Sets/Gym_Hall_Interior.tres" id="2_ltd8k"]
 [ext_resource type="PackedScene" uid="uid://bprufyh8mxqom" path="res://Scenes/Objects/Player_Object_Scene.tscn" id="3_ltd8k"]
+[ext_resource type="Texture2D" uid="uid://bjdw87l8t0fgw" path="res://Image_Assets/Map_Sheets/Image_Sheets/Event_Stadium_Interior.png" id="4_furni"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_e0b18"]
 size = Vector2(48, 19.5)
@@ -22,6 +23,27 @@ size = Vector2(208, 74)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j34lu"]
 size = Vector2(40.75, 96)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_plant"]
+size = Vector2(16, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bin"]
+size = Vector2(14, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_couch"]
+size = Vector2(48, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_couch_left"]
+size = Vector2(14, 46)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_couch_right"]
+size = Vector2(14, 46)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pot_tall"]
+size = Vector2(15, 38)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pot_round"]
+size = Vector2(15, 29)
 
 [node name="TRAIN STATION" type="Node2D" unique_id=1007463427]
 position = Vector2(2, 55)
@@ -109,6 +131,112 @@ tile_set = ExtResource("2_ltd8k")
 position = Vector2(0, 8)
 tile_set = ExtResource("2_3r6w2")
 
+[node name="Furniture" type="Node2D" parent="."]
+
+[node name="Plant" type="Sprite2D" parent="Furniture"]
+position = Vector2(2, -12)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_furni")
+centered = false
+region_enabled = true
+region_rect = Rect2(256, 330, 32, 82)
+
+[node name="Plant2" type="Sprite2D" parent="Furniture"]
+position = Vector2(446, -12)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_furni")
+centered = false
+region_enabled = true
+region_rect = Rect2(256, 330, 32, 82)
+
+[node name="Couch" type="Sprite2D" parent="Furniture"]
+position = Vector2(114, -3)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_furni")
+centered = false
+region_enabled = true
+region_rect = Rect2(318, 542, 96, 58)
+
+[node name="Couch2" type="Sprite2D" parent="Furniture"]
+position = Vector2(297, -3)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_furni")
+centered = false
+region_enabled = true
+region_rect = Rect2(318, 542, 96, 58)
+
+[node name="Couch_Left" type="Sprite2D" parent="Furniture"]
+position = Vector2(1, 46)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_furni")
+centered = false
+region_enabled = true
+region_rect = Rect2(448, 504, 30, 96)
+
+[node name="Pot_Left" type="Sprite2D" parent="Furniture"]
+position = Vector2(1, 97)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_furni")
+centered = false
+region_enabled = true
+region_rect = Rect2(416, 404, 32, 62)
+
+[node name="Couch_Left2" type="Sprite2D" parent="Furniture"]
+position = Vector2(1, 131)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_furni")
+centered = false
+region_enabled = true
+region_rect = Rect2(448, 504, 30, 96)
+
+[node name="Couch_Right" type="Sprite2D" parent="Furniture"]
+position = Vector2(448, 46)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_furni")
+centered = false
+region_enabled = true
+region_rect = Rect2(416, 504, 30, 96)
+
+[node name="Pot_Right" type="Sprite2D" parent="Furniture"]
+position = Vector2(447, 97)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_furni")
+centered = false
+region_enabled = true
+region_rect = Rect2(416, 404, 32, 62)
+
+[node name="Couch_Right2" type="Sprite2D" parent="Furniture"]
+position = Vector2(448, 131)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_furni")
+centered = false
+region_enabled = true
+region_rect = Rect2(416, 504, 30, 96)
+
+[node name="Pot_Door" type="Sprite2D" parent="Furniture"]
+position = Vector2(186, 142)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_furni")
+centered = false
+region_enabled = true
+region_rect = Rect2(384, 386, 30, 80)
+
+[node name="Pot_Door2" type="Sprite2D" parent="Furniture"]
+position = Vector2(263, 142)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_furni")
+centered = false
+region_enabled = true
+region_rect = Rect2(384, 386, 30, 80)
+
+[node name="Bin" type="Sprite2D" parent="Furniture"]
+position = Vector2(166, 162)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_furni")
+centered = false
+region_enabled = true
+region_rect = Rect2(290, 376, 30, 36)
+
 [node name="Player" parent="." unique_id=510514557 instance=ExtResource("3_ltd8k")]
 position = Vector2(238, 64)
 
@@ -177,6 +305,58 @@ shape = SubResource("RectangleShape2D_j34lu")
 [node name="Stand4" type="CollisionShape2D" parent="Collision" unique_id=328474987]
 position = Vector2(444.625, -46)
 shape = SubResource("RectangleShape2D_j34lu")
+
+[node name="Plant" type="CollisionShape2D" parent="Collision"]
+position = Vector2(10, 23)
+shape = SubResource("RectangleShape2D_plant")
+
+[node name="Plant2" type="CollisionShape2D" parent="Collision"]
+position = Vector2(454, 23)
+shape = SubResource("RectangleShape2D_plant")
+
+[node name="Couch" type="CollisionShape2D" parent="Collision"]
+position = Vector2(138, 13)
+shape = SubResource("RectangleShape2D_couch")
+
+[node name="Couch2" type="CollisionShape2D" parent="Collision"]
+position = Vector2(321, 13)
+shape = SubResource("RectangleShape2D_couch")
+
+[node name="Couch_Left" type="CollisionShape2D" parent="Collision"]
+position = Vector2(8, 69)
+shape = SubResource("RectangleShape2D_couch_left")
+
+[node name="Pot_Left" type="CollisionShape2D" parent="Collision"]
+position = Vector2(8.5, 111.5)
+shape = SubResource("RectangleShape2D_pot_round")
+
+[node name="Couch_Left2" type="CollisionShape2D" parent="Collision"]
+position = Vector2(8, 154)
+shape = SubResource("RectangleShape2D_couch_left")
+
+[node name="Couch_Right" type="CollisionShape2D" parent="Collision"]
+position = Vector2(455, 69)
+shape = SubResource("RectangleShape2D_couch_right")
+
+[node name="Pot_Right" type="CollisionShape2D" parent="Collision"]
+position = Vector2(454.5, 111.5)
+shape = SubResource("RectangleShape2D_pot_round")
+
+[node name="Couch_Right2" type="CollisionShape2D" parent="Collision"]
+position = Vector2(455, 154)
+shape = SubResource("RectangleShape2D_couch_right")
+
+[node name="Pot_Door" type="CollisionShape2D" parent="Collision"]
+position = Vector2(193.5, 161)
+shape = SubResource("RectangleShape2D_pot_tall")
+
+[node name="Pot_Door2" type="CollisionShape2D" parent="Collision"]
+position = Vector2(270.5, 161)
+shape = SubResource("RectangleShape2D_pot_tall")
+
+[node name="Bin" type="CollisionShape2D" parent="Collision"]
+position = Vector2(173, 172)
+shape = SubResource("RectangleShape2D_bin")
 
 [node name="Train_Arrival" type="Marker2D" parent="."]
 position = Vector2(76, 40)

@@ -16,6 +16,8 @@ signal built
 var title          : String  = ""
 var show_all_text  : String  = "Show all"
 var show_less_text : String  = "Show owned only"
+## Shown in place of an empty grid.
+var none_text      : String  = ""
 ## The Player_Current_Data field the pick is saved under; "" = a look-only screen.
 var save_key       : String  = ""
 var cell_base      : Vector2 = Vector2(200.0, 200.0)
@@ -48,6 +50,7 @@ var _chip_holder  : Control = null
 var _scroll       : ScrollContainer = null
 var _zoom         : HoldZoomPreview = null
 var _loading      : MenuLoadingOverlay = MenuLoadingOverlay.new()
+var _none_label   : Label = null
 
 @onready var grid       : GridContainer = $grid
 @onready var cancel_btn : Button        = $cancel_button
@@ -204,6 +207,9 @@ func _fill_grid() -> void:
 	if _items.is_empty():
 		_items = _list_items()
 	UIKit.set_count_chip(_chip_holder, "%d / %d" % [_owned_count(), _items.size()])
+	if _none_label != null:
+		_none_label.queue_free()
+		_none_label = null
 
 	SceneCache.start_build_budget()
 	for item in _items:
@@ -226,6 +232,13 @@ func _fill_grid() -> void:
 			UIKit.make_nav_tile(tile, _can_pick())
 		grid.add_child(tile)
 		await SceneCache.yield_if_over_budget()
+	if grid.get_child_count() == 0 and none_text != "":
+		_none_label = Label.new()
+		UIKit.set_label(_none_label, "body", none_text)
+		_none_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_none_label.position = Vector2(0.0, UIKit.CONTENT_TOP + UIKit.content_h() * 0.4)
+		_none_label.size = Vector2(UIKit.screen_w(), 60.0)
+		add_child(_none_label)
 
 
 ## A tile's art, centred in the cell. `fill` covers the cell, otherwise the whole picture shows at

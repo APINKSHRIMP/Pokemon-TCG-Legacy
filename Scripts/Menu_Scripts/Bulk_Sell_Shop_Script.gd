@@ -261,8 +261,8 @@ func _build_chrome() -> void:
 
 	_count_chip_holder = bars["header"].left
 
-	_place_footer_button(home_cancel_btn, "secondary", 0)
-	_place_footer_button(list_cancel_btn, "secondary", -1)
+	_place_footer_button(home_cancel_btn, "negative", 0)
+	_place_footer_button(list_cancel_btn, "negative", -1)
 	_place_footer_button(list_sell_btn, "primary", 1)
 
 	# The four tier buttons and the grand total sit IN the content, not on the

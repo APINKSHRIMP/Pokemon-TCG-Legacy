@@ -2,7 +2,7 @@ extends Control
 
 ## THE BAG — the player's things, opened from the menu's Stats page.
 ##
-##   KEY ITEMS   the TCG Tracker Map, the Medal of the Elders, rods and fishing permits
+##   KEY ITEMS   the TCG Tracker App, the Medal of Elders, rods and fishing permits
 ##   FOOD        Pokémon foods with how many you carry (art: Image_Assets/Food)
 ##   BAIT        the fishing baits (foods with "Bait" in the name)
 ##   ITEMS       evolution items xN (Image_Assets/Evo_Items, EvoItems) -- more kinds later
@@ -89,10 +89,12 @@ func _section_entries(id: String) -> Array:
 		"key":
 			# The TCG Tracker App, from registering at the Town Hall (MapManager._handle_registration).
 			if GameState.has_item(MapManager.TRACKER_ITEM):
-				out.append({"label": MapManager.TRACKER_LABEL, "art": MapManager.TRACKER_ITEM})
+				out.append({"label": MapManager.TRACKER_LABEL, "art": MapManager.TRACKER_ITEM,
+						"description": "Shows where everybody's playing, on your phone's map."})
 			# Beating all three Town Hall Card Elders (GameState.mark_opponent_beaten).
 			if GameState.has_item(GameState.MEDAL_OF_ELDERS_ITEM):
-				out.append({"label": GameState.MEDAL_OF_ELDERS_LABEL, "art": GameState.MEDAL_OF_ELDERS_ITEM})
+				out.append({"label": GameState.MEDAL_OF_ELDERS_LABEL, "art": GameState.MEDAL_OF_ELDERS_ITEM,
+						"description": "You beat all three Card Elders at the Town Hall. They still talk about it."})
 			if GameState.has_item(GameState.WINDMILL_KEY_ITEM):
 				out.append({"label": GameState.WINDMILL_KEY_LABEL, "art": GameState.WINDMILL_KEY_ITEM,
 						"description": "An old rusted key, found near the windmill in Verdant Forest."})
@@ -101,10 +103,10 @@ func _section_entries(id: String) -> Array:
 						"description": "Free travel on Bakushin Rail and the Sea Gallop, for you, your family and your friends."})
 			for rod in FishingRods.ROD_ORDER:
 				if GameState.has_item(rod):
-					out.append({"label": FishingRods.label(rod), "art": rod})
+					out.append({"label": FishingRods.label(rod), "art": rod, "description": FishingRods.about(rod)})
 			for permit in FishingRods.PERMIT_LABELS:
 				if GameState.has_item(permit):
-					out.append({"label": FishingRods.label(permit), "art": permit})
+					out.append({"label": FishingRods.label(permit), "art": permit, "description": FishingRods.about(permit)})
 			for row in FLAG_ITEMS:
 				if bool(GameState.progress.get(row["flag"], false)):
 					out.append({"label": row["label"], "art": row["art"]})
@@ -266,7 +268,8 @@ func _make_cell(entry: Dictionary) -> Control:
 	var cell := UIKit.make_panel()
 	cell.custom_minimum_size = CELL_SIZE
 	cell.mouse_filter = Control.MOUSE_FILTER_STOP
-	cell.focus_mode = Control.FOCUS_ALL
+	UIKit.make_nav_tile(cell, false)
+	cell.set_meta("own_ring", true)   # _select() rings the picked cell for the mouse too
 	cell.set_meta("entry", entry)
 	cell.gui_input.connect(func(event: InputEvent) -> void:
 		if UIInput.is_click(event):
@@ -294,9 +297,12 @@ func _make_cell(entry: Dictionary) -> Control:
 		rect.stretch_mode = TextureRect.STRETCH_SCALE
 		rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		rect.custom_minimum_size = tex_size * fit
-		rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		box.add_child(rect)
+		var frame := CenterContainer.new()   # one height, so the names below line up
+		frame.custom_minimum_size.y = ART_BOX
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame.add_child(rect)
+		box.add_child(frame)
 		cell.set_meta("art_node", rect)
 
 	var name_label := Label.new()

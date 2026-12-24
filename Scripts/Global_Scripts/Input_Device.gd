@@ -224,8 +224,8 @@ func _swallow_stick_drift(event: InputEvent) -> void:
 #   - hopping DIAGONALLY between a scrolling list and the panels round it costs extra
 #     (NAV_GROUP_PENALTY), and inside one grid only the cell in line counts;
 #   - nothing that way = the cursor stays where it is (no wrap-around surprises);
-#   - controls clipped out of a scroll box don't count (a grid cell is reached by the grid
-#     step above, which scrolls as it goes).
+#   - UP / DOWN inside a scroll box go on through the box, scrolling as they go, until it has
+#     nothing further that way; other controls clipped out of a scroll box don't count.
 # Left alone: hand-wired neighbours (focus_neighbor_* set - the pause menu's two columns),
 # text fields, and left / right on a slider (that changes its value).
 const NAV_ROW_WEIGHT := 3.0
@@ -266,10 +266,15 @@ func _human_step(f: Control, v: Vector2, root: Node) -> Control:
 	var f_grid: Node = _grid_of(f)
 	var best: Control = null
 	var best_s := INF
+	var best_in_box := false
 	for c in all:
-		if c == f or not _on_screen(c):
+		if c == f:
 			continue
-		var b: Rect2 = _visible_rect(c)   # measured from what the player can SEE of it
+		var in_box: bool = v.y != 0.0 and f_group is ScrollContainer and _scroll_group(c) == f_group
+		if not in_box and (best_in_box or not _on_screen(c)):
+			continue
+		# Measured from what the player can SEE of it, but the rest of a scroll box is there to be scrolled to.
+		var b: Rect2 = c.get_global_rect() if in_box else _visible_rect(c)
 		var dc: Vector2 = b.get_center() - a.get_center()
 		if dc.dot(v) <= 4.0:
 			continue
@@ -307,9 +312,10 @@ func _human_step(f: Control, v: Vector2, root: Node) -> Control:
 			# something there: up from View Deck goes up the side panel, not into the card beside it.
 			if perp_x > 0.0 and _scroll_group(c) != f_group:
 				s += NAV_GROUP_PENALTY
-		if s < best_s:
+		if s < best_s or (in_box and not best_in_box):
 			best_s = s
 			best = c
+			best_in_box = in_box
 	return best
 
 

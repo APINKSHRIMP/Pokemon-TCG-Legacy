@@ -595,26 +595,39 @@ static func is_battle_bgm(track_name: String) -> bool:
 # tracks, Platinum re-used Diamond & Pearl's, and so on); remakes with new arrangements keep
 # their own acronym (ORAS, HGSS, FRLG, PMDX).
 const BGM_GAME_NAMES := {
-	"PTCG": "Pokemon Trading Card Game",
-	"PTCG2": "Pokemon Trading Card Game 2",
-	"GS": "Pokemon Gold & Silver",
-	"RS": "Pokemon Ruby & Sapphire",
-	"FRLG": "Pokemon FireRed & LeafGreen",
-	"DP": "Pokemon Diamond & Pearl",
-	"HGSS": "Pokemon HeartGold & SoulSilver",
-	"BW": "Pokemon Black & White",
-	"BW2": "Pokemon Black & White 2",
-	"ORAS": "Pokemon Omega Ruby & Alpha Sapphire",
-	"PMDRT": "Pokemon Mystery Dungeon Red & Blue Rescue Team",
-	"PMDTD": "Pokemon Mystery Dungeon Explorers of Time & Darkness",
-	"PMDEoS": "Pokemon Mystery Dungeon Explorers of Sky",
-	"PMDX": "Pokemon Mystery Dungeon Rescue Team DX",
-	"RGR": "Pokemon Ranger",
-	"Pinball": "Pokemon Pinball",
+	"PTCG": "Pokémon Trading Card Game",
+	"PTCG2": "Pokémon Trading Card Game 2",
+	"GS": "Pokémon Gold & Silver",
+	"RS": "Pokémon Ruby & Sapphire",
+	"FRLG": "Pokémon FireRed & LeafGreen",
+	"DP": "Pokémon Diamond & Pearl",
+	"HGSS": "Pokémon HeartGold & SoulSilver",
+	"BW": "Pokémon Black & White",
+	"BW2": "Pokémon Black & White 2",
+	"ORAS": "Pokémon Omega Ruby & Alpha Sapphire",
+	"PMDRT": "Pokémon Mystery Dungeon Red & Blue Rescue Team",
+	"PMDTD": "Pokémon Mystery Dungeon Explorers of Time & Darkness",
+	"PMDEoS": "Pokémon Mystery Dungeon Explorers of Sky",
+	"PMDX": "Pokémon Mystery Dungeon Rescue Team DX",
+	"RGR": "Pokémon Ranger",
+	"Pinball": "Pokémon Pinball",
 	"Undertale": "Undertale",
 }
 
-# --- Bare track name -> "Pokemon <Game> - <Song>" for pickers --- Only names with
+## What a file name leaves out of a song's title.
+const SONG_SPELLINGS := {
+	"Spindas Cafe": "Spinda's Café", "Poke Mart": "Poké Mart", "Duel Vs ": "Duel vs. ", "Mt ": "Mt. ",
+	"Mr Ishiharas": "Mr. Ishihara's", "Ronalds": "Ronald's", "Hi Score": "Hi-Score", "Evergrande": "Ever Grande",
+	"Altar A Dark": "Altar: A Dark", "Final Duel GRs": "Final Duel: GR's", "GRs ": "GR's ",
+	"Catchem Evolution in Blue Field": "Catch 'Em & Evolution (Blue Field)",
+	"Catchem Evolution in Red Field": "Catch 'Em & Evolution (Red Field)",
+	"Grass Water Forts": "Grass & Water Forts", "Fire Fighting Forts": "Fire & Fighting Forts",
+	"Lightning Psychic Forts": "Lightning & Psychic Forts", "Grass Lightning Club": "Grass & Lightning Club",
+	"Water Rock Psychic Club Remastered": "Water, Rock & Psychic Club (Remastered)",
+	"Masons Lab": "Mason's Lab", "Imakuni": "Imakuni?",
+}
+
+# --- Bare track name -> "Pokémon <Game> - <Song>" for pickers --- Only names with
 # "(...)" are translated: the bracket is "<ACRONYM> <Song>", everything outside it (the
 # in-game purpose) is dropped.
 static func bgm_display_name(track_name: String) -> String:
@@ -628,6 +641,8 @@ static func bgm_display_name(track_name: String) -> String:
 	var song := "" if space_i < 0 else inner.substr(space_i + 1).strip_edges()
 	if not BGM_GAME_NAMES.has(acronym):
 		return inner
+	for spelt in SONG_SPELLINGS:
+		song = song.replace(spelt, SONG_SPELLINGS[spelt])
 	var game: String = BGM_GAME_NAMES[acronym]
 	return game if song.is_empty() else game + " - " + song
 
@@ -637,7 +652,7 @@ static func is_music_track(track_name: String) -> bool:
 	return not bgm_game_name(track_name).is_empty()
 
 
-## The full name of the game a track comes from ("Pokemon HeartGold & SoulSilver"), or ""
+## The full name of the game a track comes from ("Pokémon HeartGold & SoulSilver"), or ""
 ## when the name has no recognised "(ACRONYM ...)" bracket.
 static func bgm_game_name(track_name: String) -> String:
 	var open_i := track_name.rfind("(")

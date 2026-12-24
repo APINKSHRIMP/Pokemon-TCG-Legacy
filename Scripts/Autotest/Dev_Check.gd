@@ -10,7 +10,7 @@ extends Node
 ##     --sprite=NAME                the player's sprite
 ##     --set=key:value,key:value    progress values (whole numbers or words)
 ##     --advance                    presses Confirm all through --wait, and prints whether the player is free after it
-##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds (hold:shift alone never lets go), tp:x:y moves the player, go:Town_Hall_Receptionist stands them beside somebody, talk:4 presses Confirm 4 times, adv:20 presses it all through 20 seconds, until:EXPRESSION presses it until that is true (90 seconds at most), do:EXPRESSION runs and prints it (~ for a comma), menu:Options_Scene opens a menu scene, pad:a presses a controller button (PAD_BUTTONS)
+##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds (hold:shift alone never lets go), tp:x:y moves the player, go:Town_Hall_Receptionist stands them beside somebody, talk:4 presses Confirm 4 times, adv:20 presses it all through 20 seconds, until:EXPRESSION presses it until that is true (90 seconds at most), do:EXPRESSION runs and prints it (~ for a comma), menu:Options_Scene opens a menu scene, pad:a presses a controller button (PAD_BUTTONS), cursor walks the menu cursor over the screen that is up and lists what the arrow keys never get to
 ##     --print=a,b                  progress values to print at the end
 ##     --wait=SECONDS               time before the picture (a cutscene playing)
 ##     --items=a,b                  key items owned
@@ -35,6 +35,7 @@ const GROUND_CELL := 8.0
 const BARE_ENOUGH := 1500     # this many steps on nothing and the flood has made its point
 const FILM_CELL := Vector2i(480, 270)
 const FILM_COLUMNS := 4
+const CURSOR_STOPS := 160     # a whole card library would take for ever
 
 var _args: Dictionary = {}
 
@@ -202,6 +203,9 @@ func _press_keys(steps: Array) -> void:
 		if step.begins_with("menu:"):
 			SceneCache.change_scene("res://Scenes/Main_Menu_Scenes/%s.tscn" % step.trim_prefix("menu:"))
 			continue
+		if step == "cursor":
+			await _check_cursor()
+			continue
 		if step.begins_with("talk:"):
 			for i in int(step.trim_prefix("talk:")):
 				await _press_keys(["space"])
@@ -256,6 +260,61 @@ func _press_keys(steps: Array) -> void:
 
 
 ## Puts the player in the nearest free spot to somebody on this map, facing them.
+func _check_cursor() -> void:
+	var root: Node = InputDevice.call("_trap_root")
+	if root == null:
+		root = InputDevice.call("_search_root")
+	if root == null:
+		print("ERROR: no menu is up")
+		return
+	await _tap(KEY_DOWN)
+	var first := get_viewport().gui_get_focus_owner()
+	if first == null:
+		print("SAVED CURSOR nothing takes it on ", root.name)
+		return
+	var seen: Array = [first]
+	var i := 0
+	while i < seen.size() and i < CURSOR_STOPS:
+		var from: Control = seen[i]
+		i += 1
+		for key in [KEY_RIGHT, KEY_DOWN, KEY_LEFT, KEY_UP]:
+			if not is_instance_valid(from) or not from.is_visible_in_tree():
+				break
+			from.grab_focus()
+			await get_tree().process_frame
+			await _tap(key)
+			var to := get_viewport().gui_get_focus_owner()
+			if to != null and to not in seen:
+				seen.append(to)
+	var all: Array = []
+	InputDevice.call("_collect_buttons", root, all)
+	print("SAVED CURSOR %s: %d of %d reached" % [root.name, seen.size(), all.size()])
+	for c in all:
+		if c not in seen and i >= seen.size():
+			print("SAVED CURSOR NEVER GETS TO ", _describe(root, c))
+	for c in root.find_children("*", "Control", true, false):
+		var box := c as Control
+		if not box.is_visible_in_tree() or box in all or box is LineEdit or box is Range or box.mouse_filter != Control.MOUSE_FILTER_STOP:
+			continue
+		if (box is BaseButton and not (box as BaseButton).disabled) or not box.get_signal_connection_list("gui_input").is_empty():
+			print("SAVED CURSOR MOUSE ONLY ", _describe(root, box))
+
+
+func _describe(root: Node, c: Control) -> String:
+	return "%s %s '%s'" % [root.get_path_to(c), Rect2i(c.get_global_rect()), str(c.get("text")) if c.get("text") != null else ""]
+
+
+func _tap(key: Key) -> void:
+	for down in [true, false]:
+		var press := InputEventKey.new()
+		press.keycode = key
+		press.physical_keycode = key
+		press.pressed = down
+		Input.parse_input_event(press)
+		await get_tree().process_frame
+	await get_tree().process_frame
+
+
 func _stand_beside(who: String) -> void:
 	var player := get_tree().current_scene.get_node("Player") as CharacterBody2D
 	for group in ["npcs", "opponents"]:

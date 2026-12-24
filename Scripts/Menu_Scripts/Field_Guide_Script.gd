@@ -31,6 +31,7 @@ func _configure() -> void:
 	title = "Field guide"
 	show_all_text = "Show all Pokémon"
 	show_less_text = "Show met only"
+	none_text = "You haven't met any Pokémon yet. Keep an eye on the grass, the treetops and the sea."
 	# 228 wide: a tile has to hold "019 RATTATA (ALOLAN)" across its foot.
 	cell_base = Vector2(228.0, 228.0)
 	scrollbar_room = 12.0

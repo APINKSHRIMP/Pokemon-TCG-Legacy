@@ -885,7 +885,7 @@ const INFO_ART_MAX := 560.0
 const NOTE_FONT := 26
 const NOTE_H := 56.0
 
-## What holding Shift over `tile` shows; {} for anything that isn't a food or a bed.
+## What holding Shift over `tile` shows; {} for anything there is nothing to say about.
 func _zoom_info(tile: Control) -> Dictionary:
 	var item_name := String(tile.get_meta("item_name"))
 	var kind := String(tile.get_meta("item_kind", ""))
@@ -895,6 +895,7 @@ func _zoom_info(tile: Control) -> Dictionary:
 		KIND_BED:  text = PokemonHome.bed_description(item_name)
 		KIND_THEME_DECK: text = ThemeDecks.contents_text(item_name)
 		KIND_EVO_ITEM: text = EvoItems.about(item_name)
+		KIND_ITEM: text = FishingRods.about(item_name)
 	if text == "":
 		return {}
 	if kind == KIND_THEME_DECK:

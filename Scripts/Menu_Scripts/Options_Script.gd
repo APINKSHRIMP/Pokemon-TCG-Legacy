@@ -436,16 +436,7 @@ func _new_row(parent: VBoxContainer, label_text: String, sub_text: String = "") 
 
 		var sub := Label.new()
 		UIKit.set_label(sub, "small_label", sub_text, "field_mute", ROW_SUB_SIZE)
-		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		# Centred under the WORDS, so the note is measured against the label's own
-		# rendered width rather than the width of the column it sits in.
-		var name_font: Font = label.get_theme_font("font")
-		var name_w: float = LABEL_W
-		if name_font != null:
-			name_w = name_font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT,
-				-1, ROW_LABEL_SIZE).x
-		sub.custom_minimum_size = Vector2(name_w, 0)
 		sub.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		col.add_child(sub)
 

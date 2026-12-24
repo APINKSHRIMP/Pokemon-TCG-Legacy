@@ -7,6 +7,7 @@ extends RefCounted
 ## their art in Image_Assets/Assorted_Extras.
 ##
 ## Per rod:
+##   about       the bag's and the shop's line about it.
 ##   modifier    applied to the player's side of the fight as x (1 + modifier):
 ##               the fish's line_strength, reel_step and recharge_time (rest), the
 ##               energy correct input drains (Fishing_Minigame.ENERGY_DRAIN) and the
@@ -22,17 +23,29 @@ extends RefCounted
 ##               rod owned. Not cumulative: only the best owned rod's discount counts.
 ##
 const RODS := {
-	"Proto_Rod": {"label": "Proto Rod", "modifier": -0.30, "throw": 0.25, "big": false,
+	"Proto_Rod": {"label": "Proto Rod",
+			"about": "A stick with ambitions. Big fish won't even look at it.",
+			"modifier": -0.30, "throw": 0.25, "big": false,
 			"big_flat": 0.0, "big_mult": 1.0, "small_flat": 0.0, "small_mult": 1.0, "discount": 0.0},
-	"Improved_Rod": {"label": "Improved Rod", "modifier": -0.15, "throw": 0.40, "big": false,
+	"Improved_Rod": {"label": "Improved Rod",
+			"about": "A better stick. It throws further, but the big ones still aren't interested.",
+			"modifier": -0.15, "throw": 0.40, "big": false,
 			"big_flat": 0.0, "big_mult": 1.0, "small_flat": 0.0, "small_mult": 1.0, "discount": 0.10},
-	"Good_Rod": {"label": "Good Rod", "modifier": -0.05, "throw": 0.50, "big": true,
+	"Good_Rod": {"label": "Good Rod",
+			"about": "A proper rod at last, and strong enough for the big ones.",
+			"modifier": -0.05, "throw": 0.50, "big": true,
 			"big_flat": 0.0, "big_mult": 1.0, "small_flat": 0.0, "small_mult": 1.0, "discount": 0.20},
-	"Super_Rod": {"label": "Super Rod", "modifier": 0.05, "throw": 0.60, "big": true,
+	"Super_Rod": {"label": "Super Rod",
+			"about": "Throws further, reels easier, and the big ones bite more often.",
+			"modifier": 0.05, "throw": 0.60, "big": true,
 			"big_flat": 1.0, "big_mult": 1.10, "small_flat": -5.0, "small_mult": 0.90, "discount": 0.30},
-	"Amazing_Rod": {"label": "Amazing Rod", "modifier": 0.15, "throw": 0.70, "big": true,
+	"Amazing_Rod": {"label": "Amazing Rod",
+			"about": "More big fish, fewer tiddlers. It's amazing. It says so on the handle.",
+			"modifier": 0.15, "throw": 0.70, "big": true,
 			"big_flat": 5.0, "big_mult": 1.20, "small_flat": -10.0, "small_mult": 0.80, "discount": 0.50},
-	"Gold_Rod": {"label": "Gold Rod", "modifier": 0.30, "throw": 0.80, "big": true,
+	"Gold_Rod": {"label": "Gold Rod",
+			"about": "There isn't a better one. The big fish practically queue up.",
+			"modifier": 0.30, "throw": 0.80, "big": true,
 			"big_flat": 15.0, "big_mult": 1.50, "small_flat": -20.0, "small_mult": 0.50, "discount": 0.0},
 }
 ## Worst to best.
@@ -50,6 +63,12 @@ const PERMIT_LABELS := {
 	"Verdant_Forest_Fishing_Permit": "Verdant Forest Fishing Permit",
 	"Deep_Ocean_Fishing_Permit": "Deep Ocean Fishing Permit",
 	"Cold_Water_Fishing_Permit": "Cold Water Fishing Permit",
+}
+const PERMIT_ABOUT := {
+	"Celeste_Harbour_Fishing_Permit": "Lets you fish off the docks in Celeste Harbour.",
+	"Verdant_Forest_Fishing_Permit": "Lets you fish the ponds in Verdant Forest.",
+	"Deep_Ocean_Fishing_Permit": "Lets you fish on the deep ocean trips. The fish down there have opinions.",
+	"Cold_Water_Fishing_Permit": "Lets you fish on the cold water trips. Wrap up warm.",
 }
 
 const NO_ROD_MESSAGE := "You have no fishing rod to go fishing with!"
@@ -82,6 +101,13 @@ static func label(item_name: String) -> String:
 	if RODS.has(item_name):
 		return str(RODS[item_name]["label"])
 	return str(PERMIT_LABELS.get(item_name, item_name.replace("_", " ")))
+
+
+## What the bag and the shop say about a rod or a permit; "" for anything else.
+static func about(item_name: String) -> String:
+	if RODS.has(item_name):
+		return str(RODS[item_name]["about"])
+	return str(PERMIT_ABOUT.get(item_name, ""))
 
 
 ## The numbers of the rod being fished with.

@@ -258,7 +258,7 @@ const MAP_AMBIENCE_GROUP := "map_ambience"
 # ------------------------------------------------------------
 # The Town Hall Receptionist charges a one-off $50 to register with the TCG Championships.
 const TRACKER_ITEM: String     = "Map"          # Image_Assets/Assorted_Extras/Map.png, the bag's art
-const TRACKER_LABEL: String    = "TCG Tracker Map"
+const TRACKER_LABEL: String    = "TCG Tracker App"
 const REGISTRATION_FEE: int    = 50
 ## The opponent whose first battle day is the start of the Card Elder Challenge.
 const CARD_ELDER_NAME: String  = "Card Elder Hamish"

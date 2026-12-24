@@ -2378,8 +2378,7 @@ const MEWTWO_VANISHED_FLAG := "mewtwo_vanished"
 # ── CARD ELDER CHALLENGE ──────────────────────────────────────────────────────
 ## The three Town Hall Card Elders.
 const CARD_ELDERS := ["Card Elder Hamish", "Card Elder Rayne", "Card Elder Waverly"]
-## The key item (bag art: Image_Assets/Assorted_Extras/Medal_of_Elders.png, text only
-## until drawn).
+## The key item (bag art: Image_Assets/Assorted_Extras/Medal_of_Elders.png).
 const MEDAL_OF_ELDERS_ITEM := "Medal_of_Elders"
 const MEDAL_OF_ELDERS_LABEL := "Medal of Elders"
 ## Set with the medal; Town_Hall.gd shows the "You received" notice and clears it.
