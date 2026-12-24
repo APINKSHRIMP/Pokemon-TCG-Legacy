@@ -12354,8 +12354,10 @@ func cancel_button_pressed_hide_selection_mode() -> void:
 		# MATCH EFFECTS: announce this opponent's special rules at the start of each game
 		if match_effects.has_any():
 			await show_message("SPECIAL MATCH RULES ARE IN EFFECT!")
-			for rule_line in match_effects.get_announcement_lines():
+			for rule_line in match_effects.get_announcement_lines(false):
 				await show_message(rule_line)
+			await trainer_effects.play_starting_stadium()
+			if _should_bail(): return
 
 		# Both sides' prizes, announced, then dealt off the decks one at a time.
 		await _play_prize_draw()

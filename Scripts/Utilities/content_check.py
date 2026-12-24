@@ -919,6 +919,8 @@ def check_rules_block(where, kind, block):
                 R.err(where, "match_effects type '%s' is unknown (ignored by Match_Effects.gd)%s" % (e["type"], suggest(e["type"], MATCH_EFFECT_TYPES)))
             elif e.get("applies_to", "both") not in ("both", "player", "opponent"):
                 R.err(where, "match_effects applies_to '%s' must be both / player / opponent" % e.get("applies_to"))
+            elif e["type"] == "starting_stadium" and "Stadium" not in ((CARDS.get(e.get("card_id")) or {}).get("subtypes") or []):
+                R.err(where, "match_effects starting_stadium: '%s' is not a Stadium card" % e.get("card_id"))
     else:
         if not isinstance(block, dict):
             R.err(where, "restrictions must be an object")
