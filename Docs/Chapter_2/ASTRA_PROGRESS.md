@@ -126,3 +126,5 @@
 - [x] Team Rocket (base5) • Rebuilt pack fronts and compared with supplied references.
 
 - [x] Gym Heroes (gym1) • Rebuilt pack fronts and compared with supplied references.
+
+- [x] Gym Challenge (gym2) • Rebuilt pack fronts and compared with supplied references.
