@@ -219,9 +219,7 @@ func due_to(key: String) -> String:
 	if c.is_empty():
 		return ""
 	if int(c.get("id", -1)) == get_instance_id():
-		var own: String = String(c["text"])
-		var cut: int = own.find("'s ")
-		return " (it used " + (own.substr(cut + 3) if cut >= 0 else own) + " last turn)"
+		return " (it used " + String(c["text"]).trim_prefix(String(metadata.get("name", "")) + "'s ") + " last turn)"
 	return " due to " + String(c["text"])
 
 ## disabled_attacks[name] = duration, remembering what did it
@@ -239,6 +237,11 @@ func get_effect_data(effect_id: String):
 
 func clear_effect(effect_id: String) -> void:
 	active_effects.erase(effect_id)
+
+func change_effects_duration(from: String, to: String) -> void:
+	for k in active_effects:
+		if active_effects[k]["duration"] == from:
+			active_effects[k]["duration"] = to
 
 func clear_effects_with_duration(duration: String) -> void:
 	var to_remove: Array = []

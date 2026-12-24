@@ -324,6 +324,7 @@ var energy_trans_mode_active: bool = false
 
 # Special Energy Effects handler
 var special_energy_effects: Node
+var vs_effects: Node
 
 # BASE5 (TEAM ROCKET) VARIABLES
 var goop_gas_active: bool = false:
@@ -4817,7 +4818,7 @@ func _status_badges_for(pokemon: card_object, is_opponent: bool) -> Array:
 		b.append("status_focused.png")
 	else:
 		for k in ["ex1_stockpile", "ex3_dragon_dance", "ex2_vigoroth_focus", "ex14_hjk_focus",
-				"pop_swellow_focus", "ex11_glide_boost", "ex10_standing_by", "ex5_extra_comet"]:
+				"pop_swellow_focus", "ex11_glide_boost", "ex10_standing_by", "ex5_extra_comet", vs_effects.QUICK_ROTATION]:
 			if pokemon.has_effect(k):
 				b.append("status_focused.png")
 				break
@@ -9403,7 +9404,7 @@ func get_attacks_for_card(card: card_object) -> Array:
 				var tm_name = atk.get("name", "")
 				if tm_name != "" and not tm_seen.has(tm_name):
 					tm_seen[tm_name] = true
-					tm_extra.append(atk)
+					tm_extra.append(vs_effects.held_attack(atk, card))
 	if not tm_extra.is_empty():
 		attacks = attacks + tm_extra
 
@@ -10890,8 +10891,8 @@ func handle_post_knockout(is_opponent: bool) -> void:
 		knockout_bench_selection_active = true
 		show_enlarged_array_selection_mode(player_bench)
 		cancel_button.visible = false
-		header_label.text = "Your active Pokémon was knocked out"
-		hint_label.text = "Choose a bench Pokemon to set as your new active"
+		header_label.text = "Choose Your New Active Pokémon"
+		hint_label.text = "Choose 1 of your Benched Pokémon to take the empty spot"
 		action_button.text = "Select Pokémon"
 		action_button.disabled = true
 		# It was forced on, which is right during the opponent's attack but froze the player's own
@@ -11140,6 +11141,7 @@ func clear_all_statuses(pokemon: card_object, is_opponent: bool) -> void:
 	pokemon.attack_blocked_by_id = -1
 	pokemon.ink_spurt_blind = false
 	pokemon.clear_effects_with_duration("until_benched")
+	pokemon.clear_effect("cant_attack_next_turn")
 	pokemon.clear_effect("neo_growl")
 	pokemon.jaw_clamp_locked = false
 	pokemon.neo4_immune_to_status = false
@@ -13600,6 +13602,11 @@ func _ready() -> void:
 	special_energy_effects.set_script(preload("res://Scripts/Main_Match_Gameplay_Scripts/Special_Energy_Effects.gd"))
 	add_child(special_energy_effects)
 	special_energy_effects.main = self
+
+	vs_effects = Node.new()
+	vs_effects.set_script(preload("res://Scripts/Main_Match_Gameplay_Scripts/VS_Effects.gd"))
+	vs_effects.main = self
+	add_child(vs_effects)
 
 	card_ops = Node.new()
 	card_ops.set_script(preload("res://Scripts/Main_Match_Gameplay_Scripts/Card_Ops.gd"))

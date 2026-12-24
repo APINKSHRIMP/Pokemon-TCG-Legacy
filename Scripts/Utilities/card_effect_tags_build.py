@@ -383,7 +383,8 @@ def tag_text(sents, src, is_attack, damage_str, card):
             if (has(r"(damage|counters?) (to|on) (each of |1 of |2 of )?your (own )?(benched )?pokemon|each benched pokemon|each player'?s|both yours|yours and your opponent|your own or your opponent|including your own|even your own|each pokemon\b|each non-\w+ pokemon|each active pokemon|either player'?s", ctx)
                     or own_bench_them) \
                     and not has(r"^your opponent'?s", s) \
-                    and not (has(r"each active pokemon", s) and not has(r"bench", s)):
+                    and not (has(r"each active pokemon", s) and not has(r"bench", s)) \
+                    and not has(r"counters? on 1 of your (own )?pokemon and move it to 1 of your opponent'?s", s):
                 tags.add("bench_own")
         if not is_attack and has(r"\bthis power does \d+ damage to (?!the attacking)", s):
             tags.add("place_counters")    # a Power's own damage (Dark Ampharos, Dark Magcargo)
@@ -711,7 +712,7 @@ def tag_text(sents, src, is_attack, damage_str, card):
                 tags.add("switch")
             elif has(r"switch (1|\d+) of them with @(?![\w'])", s):
                 tags.add("switch")
-        if has(r"into play as your active pokemon", s):
+        if has(r"into play as your active pokemon|into the active spot in place of @", s):
             tags.add("switch")
         if has(r"no retreat cost|retreat cost[^.]*(is 0|less|reduced|zero|for free|is (\w+ )?less)|retreat (for free|without (discarding|paying))|(lower|reduce)s? [^.]*retreat|retreat cost (\w+ ){0,3}-|retreat \w+ (for|without)|doesn'?t have to discard [^.]*retreat|ignore [^.]*retreat cost|retreat cost of [^.]*0|(retreat|retreats) [^.]*free|less to retreat|no energy cost to retreat|can retreat even|instead of discarding energy", s) \
                 and not has(r"additional|more to retreat", s):
@@ -1220,6 +1221,9 @@ def build():
         name = c["name"]
         ctags = defaultdict(int)
         for src, raw, is_attack, dmg in iter_effects(c):
+            # A Technical Machine's attack calls its holder "this Pokémon".
+            if is_attack and "Technical Machine" in (c.get("subtypes") or []):
+                raw = re.sub("(?i)this pokémon", "@", raw)
             cleaned = clean(raw, name, c.get("supertype") == "Pokémon")
             sents = sentences(cleaned)
             # Synergy also reads the boilerplate: a Tool's attach line can name its family ("Attach Team

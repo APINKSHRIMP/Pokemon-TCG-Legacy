@@ -48,6 +48,8 @@ func _ensure_trainer_dispatch_ready() -> void:
 	_register_ex15_trainers()
 	_register_ex16_trainers()
 	_register_pop_trainers()
+	for id in main.vs_effects.REPRINTS:
+		_trainer_dispatch[id] = _trainer_dispatch[main.vs_effects.REPRINTS[id]]
 
 # EX9 (EX EMERALD) trainers.
 func _register_ex9_trainers() -> void:
@@ -427,7 +429,9 @@ func _ensure_validator_dispatch_ready() -> void:
 	_register_ex13_validations()
 	_register_ex14_validations()
 	_register_ex16_validations()
-	# When adding Neo1/Neo2/etc., append: _register_neo1_validations()
+	for id in main.vs_effects.REPRINTS:
+		if _validator_dispatch.has(main.vs_effects.REPRINTS[id]):
+			_validator_dispatch[id] = _validator_dispatch[main.vs_effects.REPRINTS[id]]
 
 func _register_ex4_validations() -> void:
 	for bid in ["ex4-71", "ex4-73"]:
@@ -1155,6 +1159,9 @@ func validate_trainer_can_be_played(card: card_object, is_opponent: bool) -> Str
 	var team_ok := tool_team_filter(card) if "Pokémon Tool" in card.metadata.get("subtypes", []) else Callable()
 	if team_ok.is_valid() and not build_field_pokemon_array(is_opponent).any(func(p): return team_ok.call(p)):
 		return "You have no Pokémon this Tool can be attached to!"
+
+	if "Technical Machine" in card.metadata.get("subtypes", []) and not build_field_pokemon_array(is_opponent).any(func(p): return tm_attach_ok(card, p)):
+		return "You have no Pokémon this Technical Machine can be attached to!"
 
 	# ex5 Block Dust (Vileplume ex ex5-100): opponent can't play non-Supporter Trainer cards
 	if "Supporter" not in card.metadata.get("subtypes", []) and main.powers_and_bodies.is_ex5_block_dust_blocking(is_opponent):
@@ -3279,9 +3286,9 @@ func tm_attach_ok(card: card_object, p: card_object) -> bool:
 	var m := RegEx.create_from_string("Attach this card to 1 of your ([^.]*?)in play").search(rules)
 	var clause: String = m.get_string(1) if m != null else ""
 	var p_name: String = p.metadata.get("name", "")
-	for team in ["Team Aqua", "Team Magma"]:
-		if ("has " + team) in rules and team not in p_name:
-			return false
+	var needed := RegEx.create_from_string("that has ([^.]+?) in its name").search(rules)
+	if needed != null and needed.get_string(1) not in p_name:
+		return false
 	if "Evolved" in clause and main.is_basic_pokemon(p):
 		return false
 	if "excluding Pokémon-ex" in clause and main.is_ex_pokemon(p):
@@ -4118,7 +4125,7 @@ func gym1_end_of_turn_cleanup(side_is_opponent: bool) -> void:
 			bp.swords_dance_active = false
 			bp.swords_dance_slash_damage = 0
 			bp.lock_on_active = false
-			for k in ["ex2_vigoroth_focus", "pop_swellow_focus", "ex14_hjk_focus", "ex1_stockpile", "ex10_standing_by", "ex11_glide_boost"]:
+			for k in ["ex2_vigoroth_focus", "pop_swellow_focus", "ex14_hjk_focus", "ex1_stockpile", "ex10_standing_by", "ex11_glide_boost", main.vs_effects.QUICK_ROTATION]:
 				bp.clear_effect(k)
 	for bp in main.card_ops.get_all_pokemon_in_play(side_is_opponent):
 		if bp.has_effect("neo4_armor_up") and main.turn_number > int(bp.get_effect_data("neo4_armor_up")):
@@ -4386,6 +4393,7 @@ func gym1_end_of_turn_cleanup(side_is_opponent: bool) -> void:
 
 		# Generic expiring-effects: clear everything tagged end_of_own_turn for this side.
 		pokemon.clear_effects_with_duration("end_of_own_turn")
+		pokemon.change_effects_duration("end_of_next_own_turn", "end_of_own_turn")
 
 	# EX14 Mysterious Shard (ex14-81 Pokémon Tool): "Discard this card at the end of your opponent's next
 	# turn." Armed at the end of the turn it was played (its holder's own turn) and discarded at the

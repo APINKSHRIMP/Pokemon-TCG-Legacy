@@ -94,7 +94,7 @@ function ribbon(g,a,c){
  stamp(g,a.si1,524,424,38)
 }
 function attackMeasure(a,sz,max=524){
- let name=a.name,txt=a.text||'',amount=a.damage||'',n=(a.cost||[]).length
+ let name=a.name,txt=a.printed||a.text||'',amount=a.damage||'',n=(a.cost||[]).length
  let x=n===1?91:n?117:44,start=40,dm=amount?Math.min(82,Math.max(52,width(amount,'CardTitle',37)+10)):0
  let available=max+start-x-dm
  let head=Math.min(sz*1.15,24.5),tag=width(name,'CardBold',head),first=tag+7

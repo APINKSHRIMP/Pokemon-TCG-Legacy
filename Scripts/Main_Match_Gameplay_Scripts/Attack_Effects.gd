@@ -468,6 +468,9 @@ func dispatch_attack(attack: Dictionary, attacker: card_object, defender: card_o
 
 	# ============================= Registry dispatch (GYM2 + future sets) ================================
 
+	if attack.has("printed"):
+		return await main.vs_effects.dispatch(attack, attacker, defender, is_opponent)
+
 	if _attack_dispatch.has(an):
 		await _attack_dispatch[an].call(attack, attacker, defender, is_opponent)
 		return true
@@ -947,8 +950,8 @@ func r3_pick_defender_energy(defender: card_object, is_opponent: bool, header: S
 # WHY: the CPU's attack scorer credits base damage from `min`, and `min` is 0 for every coin-flip
 # attack.
 func estimate_attack_damage_range(attack: Dictionary, attacker: card_object = null, defender: card_object = null) -> Dictionary:
-	var special := _estimate_board_scaled(attack, attacker, defender)
-	if special.is_empty():
+	var special: Dictionary = main.vs_effects.estimate(attack, attacker, defender) if attack.has("printed") else _estimate_board_scaled(attack, attacker, defender)
+	if special.is_empty() and not attack.has("printed"):
 		special = _r3_estimate(attack, attacker, defender)
 	if not special.is_empty():
 		return special
@@ -2953,8 +2956,8 @@ func apply_self_switch(attacker: card_object, is_opponent_attacking: bool, optio
 		main.forced_switch_selection_active = true
 		main.show_enlarged_array_selection_mode(bench)
 		main.cancel_button.visible = false
-		main.header_label.text = "Teleport: choose replacement"
-		main.hint_label.text = "Select a bench Pokemon to switch in"
+		main.header_label.text = "Choose Your New Active Pokémon"
+		main.hint_label.text = "Choose 1 of your Benched Pokémon to switch in"
 		main.action_button.text = "Switch"
 		main.action_button.disabled = true
 		main.action_button.theme = main.theme_disabled
@@ -10493,6 +10496,10 @@ func execute_neo2_energy_cycle(attacker: card_object, defender: card_object, is_
 		await main.show_message("TAILS! ENERGY CYCLE FAILS!")
 		if main._should_bail(): return
 		return
+	await move_defender_energy_to_bench(defender, is_opponent, "ENERGY CYCLE")
+
+# The attacker moves 1 Energy card from the Defending Pokemon to one of its own Benched Pokemon.
+func move_defender_energy_to_bench(defender: card_object, is_opponent: bool, title: String) -> void:
 	if defender == null or defender.attached_energies.is_empty():
 		await main.show_message("NO ENERGY ON DEFENDING POKEMON!")
 		if main._should_bail(): return
@@ -10504,7 +10511,6 @@ func execute_neo2_energy_cycle(attacker: card_object, defender: card_object, is_
 		return
 	var energy: card_object = null
 	var target_bench: card_object = null
-	var def_is_opp = not is_opponent
 	if is_protected_from_effects(defender):
 		return
 	if is_opponent:
@@ -10512,10 +10518,10 @@ func execute_neo2_energy_cycle(attacker: card_object, defender: card_object, is_
 		if energy == null: energy = defender.attached_energies[0]
 		target_bench = main.cpu_ai.cpu_pick_energy_dump_target(opp_bench, energy)
 	else:
-		energy = await main.card_ops.prompt_select_card(defender.attached_energies, "ENERGY CYCLE", "Choose energy to take from defending pokemon", "SELECT", def_is_opp)
+		energy = await main.card_ops.prompt_select_card(defender.attached_energies, title, "Choose 1 Energy card attached to the Defending Pokémon", "SELECT", false)
 		if main._should_bail(): return
 		if energy == null: return
-		target_bench = await main.card_ops.prompt_select_card(opp_bench, "ENERGY CYCLE", "Choose bench pokemon to receive the energy", "SELECT", def_is_opp)
+		target_bench = await main.card_ops.prompt_select_card(opp_bench, title, "Choose the Benched Pokémon that gets the Energy", "SELECT", false)
 		if main._should_bail(): return
 		if target_bench == null: return
 	var _emr_11062: Dictionary = main.card_ops.capture_rect(energy, "attached", false)
@@ -10527,7 +10533,7 @@ func execute_neo2_energy_cycle(attacker: card_object, defender: card_object, is_
 	energy.current_location = "bench"
 	main.display_active_pokemon_energies(not is_opponent)
 	main.display_active_pokemon_energies(is_opponent)
-	await main.show_message("ENERGY CYCLE! ENERGY MOVED TO " + target_bench.metadata.get("name","").to_upper() + "!")
+	await main.show_message(title + "! ENERGY MOVED TO " + target_bench.metadata.get("name","").to_upper() + "!")
 	if main._should_bail(): return
 
 # WORK TOGETHER (neo2-56 Kabuto): 10 + flip — if heads, +10 per fossil pokemon on bench

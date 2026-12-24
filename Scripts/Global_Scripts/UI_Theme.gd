@@ -1103,18 +1103,26 @@ func is_upper(role: String) -> bool:
 ## uppercased into them) because the old roles uppercased everything anyway, so the ones
 ## that reach the screen through a shared path - the match header, the select prompts'
 ## buttons - pass through here.
-const _NORMAL_CASE_SMALL := ["a", "an", "and", "as", "at", "by", "for", "from", "in", "into",
+const _NORMAL_CASE_SMALL := ["a", "an", "and", "as", "at", "by", "ex", "for", "from", "in", "into",
 	"of", "on", "or", "the", "to", "with"]
+const _NORMAL_CASE_CAPITALS := ["ESP", "EXP.ALL", "FF", "GL", "HANDY909", "HP", "TM", "TV", "VS", "WP", "δ"]
 
 static func normal_case(text: String) -> String:
 	text = accents(text)
-	if text.to_lower() == text or text.to_upper() != text:
+	var letters := text.replace("δ", "")
+	if letters.to_lower() == letters or letters.to_upper() != letters:
 		return text
 	var words := text.split(" ")
 	for i in words.size():
+		if words[i].rstrip(".,:;!?") in _NORMAL_CASE_CAPITALS:
+			continue
 		var w: String = words[i].to_lower()
-		if w.length() > 0 and not (i > 0 and w in _NORMAL_CASE_SMALL):
-			w = w.substr(0, 1).to_upper() + w.substr(1)
+		if not (i > 0 and w in _NORMAL_CASE_SMALL):
+			var parts := w.split("-")
+			for k in parts.size():
+				if k == 0 or parts[k] != "ex":
+					parts[k] = parts[k].substr(0, 1).to_upper() + parts[k].substr(1)
+			w = "-".join(parts)
 		words[i] = w
 	return " ".join(words)
 

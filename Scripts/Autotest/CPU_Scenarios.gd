@@ -10,6 +10,7 @@ const HELPERS := {
 	"cpu_ai": "res://Scripts/Main_Match_Gameplay_Scripts/CPU_AI.gd",
 	"powers_and_bodies": "res://Scripts/Main_Match_Gameplay_Scripts/Powers_And_Bodies_Effects.gd",
 	"special_energy_effects": "res://Scripts/Main_Match_Gameplay_Scripts/Special_Energy_Effects.gd",
+	"vs_effects": "res://Scripts/Main_Match_Gameplay_Scripts/VS_Effects.gd",
 	"card_ops": "res://Scripts/Main_Match_Gameplay_Scripts/Card_Ops.gd",
 	"match_effects": "res://Scripts/Main_Match_Gameplay_Scripts/Match_Effects.gd",
 	"tutorial": "res://Scripts/Main_Match_Gameplay_Scripts/Tutorial_Director.gd",

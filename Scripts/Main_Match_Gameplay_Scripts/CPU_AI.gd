@@ -3626,6 +3626,9 @@ func cpu_phase_attack(cpu_eval: Dictionary) -> void:
 		var attack = attacks[i]
 		var attack_name_lower = attack.get("name", "").to_lower()
 		var attack_text = attack.get("text", "").to_lower()
+		# A VS attack often shares its name with an older one that does something else.
+		if attack.has("printed") and attack_name_lower != "super metronome":
+			attack_name_lower = ""
 
 		if get_unmet_energy_count(attack, main.opponent_active_pokemon) > 0:
 			continue
@@ -5672,7 +5675,7 @@ func cpu_score_trainer_card(card: card_object) -> float:
 	return nested_score
 
 func _cpu_score_trainer_card_inner(card: card_object) -> float:
-	var card_id = card.uid.to_lower()
+	var card_id: String = main.vs_effects.original_uid(card)
 
 	# EX1+ one-Supporter-per-turn rule: if the CPU has already played a Supporter this turn, a
 	# second one is unplayable — score it far below the play threshold so the CPU keeps evaluating
@@ -5688,6 +5691,8 @@ func _cpu_score_trainer_card_inner(card: card_object) -> float:
 		var g := _cpu_score_attack_granting(card)
 		if g > 0.0:
 			return g
+		if card_id.begins_with("vs1-"):
+			return -100.0
 
 	match card_id:
 		"base1-91": return 100.0 if main.opponent_deck.size() > 3 else -100.0 # Bill: always play (never into a deck-out)
@@ -6557,6 +6562,10 @@ func _cpu_score_attack_granting(card: card_object) -> float:
 	var foe = main.player_active_pokemon
 	if me == null or foe == null or not _cpu_active_can_attack_or_could(me):
 		return 0.0
+	if "Technical Machine" in card.metadata.get("subtypes", []) and not main.trainer_effects.tm_attach_ok(card, me):
+		return 0.0
+	if card.uid.to_lower().begins_with("vs1-"):
+		return main.vs_effects.cpu_tm_score(card, me, foe)
 	var before := _cpu_best_damage(me, me.attached_energies, foe)
 	me.attached_cards.append(card)
 	var after := _cpu_best_damage(me, me.attached_energies, foe)
@@ -7844,7 +7853,7 @@ func cpu_search_deck_for_best_pokemon(pokemon_list: Array) -> card_object:
 func cpu_decision_override(_card: card_object, _context: String) -> float:
 	if _card == null or not (_context in ["keep", "discard"]):
 		return 0.0
-	var uid := _card.uid.to_lower()
+	var uid: String = main.vs_effects.original_uid(_card)
 	var cname: String = _card.metadata.get("name", "")
 	var field: Array = get_all_cpu_field_pokemon()
 	var has_power := func(power: String) -> bool:
@@ -8798,6 +8807,8 @@ func _cpu_score_ex5_atm(attack_name: String) -> float:
 	return -100.0 if v <= 0.0 else clampf(v, 31.0, 75.0)
 
 func cpu_utility_attack_value(attack: Dictionary, me: card_object, foe: card_object, doomed: bool) -> float:
+	if attack.has("printed"):
+		return main.vs_effects.cpu_value(attack, me, foe, doomed)
 	var n: String = attack.get("name", "").to_lower()
 	var t: String = attack.get("text", "").to_lower()
 	var hand = main.opponent_hand
