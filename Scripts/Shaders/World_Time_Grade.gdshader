@@ -84,6 +84,16 @@ const int FX_BEACH = 6;
 varying vec2 world_px;      // canvas position, so gusts and waves roll across the whole map
 varying float lamp_glint;   // fragment -> light(): sparkle a lamp's light can bring out
 
+// ---- SURF ------------------------------------------------------------------------------------
+// Waves that run up a whole beach, from every side. surf_map is the map at half size
+// (<sheet>_Surf.png): red = how far from the water's edge (128 = the edge, 8 a sprite pixel, more up
+// the beach), green = bare sand or water.
+uniform bool has_surf = false;
+uniform sampler2D surf_map : filter_linear, repeat_disable;
+uniform float surf_run_px = 4.0;       // how far a wave runs up the sand
+uniform float surf_start_px = 11.0;    // how far out its white line first shows
+uniform float surf_beat = 0.15;        // waves per second
+
 // ---- BOATS (World_Boat_Bob.gd gives each moored boat its own copy of this material) ----------
 // The whole boat bobs as one piece around boat_pivot.
 uniform bool boat = false;
@@ -220,6 +230,33 @@ float sparkle(vec2 p, float density, float size, float spread, float seed) {
 		}
 	}
 	return g;
+}
+
+// A wave at map spot p: its white line rolls in, runs up the sand as a thin sheet of water and
+// slides back, leaving the sand dark until it dries. Each stretch of beach keeps its own time.
+vec3 surf(vec3 rgb, vec2 p) {
+	vec4 s = texture(surf_map, p * 0.5 / vec2(textureSize(surf_map, 0)));
+	float d = (s.r * 255.0 - 128.0) / 8.0;
+	if (s.g < 0.5 || abs(d) > 14.0) {
+		return rgb;
+	}
+	float run = surf_run_px * (1.0 + 0.4 * (world_wave - 1.0));
+	float u = fract(TIME * surf_beat + noise2(p * 0.004) * 2.5);
+	float coming = min(u / 0.6, 1.0);
+	float going = max((u - 0.6) / 0.4, 0.0);
+	float front = mix(-surf_start_px, run, 1.0 - (1.0 - coming) * (1.0 - coming));
+	front = mix(front, -1.5, smoothstep(0.0, 1.0, going));
+	float white = smoothstep(0.0, 0.5, coming) * (1.0 - smoothstep(0.0, 0.8, going));
+	float broken = smoothstep(0.2, 0.7, noise2(p * 0.4 + vec2(TIME * 0.5, -TIME * 0.35)));
+	float behind = front - d;
+	float passed = smoothstep(0.0, 1.0, behind);
+	if (d > 0.0) {
+		float wet = max(passed, 1.0 - coming) * (1.0 - smoothstep(run - 1.5, run + 0.5, d));
+		rgb *= 1.0 - surf_wet * wet;
+		rgb = mix(rgb, vec3(0.60, 0.86, 0.88), 0.5 * passed);
+	}
+	float line = smoothstep(-0.7, 0.3, behind) * (1.0 - smoothstep(0.8, 3.4, behind));
+	return mix(rgb, vec3(0.97, 0.99, 1.0), line * white * surf_foam * (0.5 + 0.5 * broken));
 }
 
 // Pixel art drawn with soft one-screen-pixel edges between texels instead of hard nearest steps,
@@ -442,6 +479,10 @@ void fragment() {
 			c = (uv.x < 0.0 || uv.x > 1.0) ? vec4(0.0) : texture(TEXTURE, uv) * node_modulate;
 		}
 		c.rgb *= rustle(wp, c.rgb);
+	}
+
+	if (has_surf) {
+		c.rgb = surf(c.rgb, wp);
 	}
 
 	day_albedo = c.rgb;

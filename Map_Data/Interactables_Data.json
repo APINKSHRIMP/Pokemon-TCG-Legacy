@@ -100,5 +100,23 @@
 		"Sign_Swim": "No Swimming\nThe water's freezing and the Magikarp stare.",
 		"Sign_Flood": "This path was under water last week.\nIf you find a left welly, it's ours.",
 		"Sign_Picnic": "Picnic Area\nPlease take your crumbs home. The Psyduck don't share."
+	},
+	"Southern_Island": {
+		"Sign_Guest_One": "Guest Hut One\nPlease don't knock. They've been on holiday since Tuesday and they haven't got up yet.",
+		"Sign_Guest_Two": "Guest Hut Two\nThere's a wet towel on the rail and sand coming out from under the door.",
+		"Sign_Kiosk": "Kahuna Challenge\nThree Kahunas, best of three each. Bring a deck, and a hat if you burn easily.",
+		"Sign_Fishing": "Fishing Deck\nIf it looks at you funny, put it back.",
+		"Sign_View": "You can see the whole island from up here. Somebody's waving. It isn't at you.",
+		"Sign_Hills": "The Hills\nKahuna Olivia's at the top. It isn't far. It only feels it.",
+		"Sign_Shrine": "It's very old and very serious. Somebody's left it a sandwich.",
+		"Sign_Jungle": "The Jungle\nKahuna Hapu's in here somewhere. Follow the shouting.",
+		"Sign_Gifts": "Salt & Shell\nEverything's made on the island, apart from the things that aren't.",
+		"Sign_Cards": "Island Cards\nThe best box is behind the counter. You'll know when it's yours.",
+		"Sign_Bait": "Hook & Line\nBait, rods and advice. The advice is free.",
+		"Sign_Welcome": "Welcome to Southern Island\nPlease take your shoes off. Everybody does in the end.",
+		"Sign_Castle": "Somebody's written KEEP OUT on the drawbridge. It's four inches wide.",
+		"Sign_Nanu": "Quiet Beach\nPlease don't wake Nanu unless it's for a match. He'll say it isn't a good time. It never is.",
+		"Sign_Bottle": "There's a message in the bottle. It says \"Please send biscuits\". It's dated last Tuesday.",
+		"Sign_Rock": "The Rock\nThere's a very long story about it. It turns out to be a rock."
 	}
 }

@@ -23,7 +23,9 @@ FILES = {
     "gen5": ("Desktop/GEN5BUILDINGS.png", 2), "gen4": ("Desktop/GEN4.png", 1), "gen5basic": ("Desktop/GEN5BASIC.png", 2),
     "boats": ("Downloads/big_boats_small_boats_ferry_yacht_and_more_by_terriblejared_dmhfmtk-pre.png", 1),
     "bikes": ("Downloads/bicycles.png", 1), "alola": ("Downloads/alola_tile_dump_3_check_description__by_kingtapir_ddjc4y8.png", 1),
+    "alola_town": ("Downloads/alola_tile_dump_1_6_revamped__by_kingtapir_de2bmli.png", 1),
 }
+ON_CHECKERS = ("alola_town",)     # sheets whose background is a painted chequerboard
 
 BUILDINGS = {
     "clinic": (400, 121, 495, 259), "blue_cottage": (9, 136, 103, 222), "ivy_block": (118, 146, 229, 297), "farmhouse": (245, 147, 394, 274),
@@ -87,8 +89,33 @@ def art(name):
     if name not in _files:
         path, by = FILES[name]
         im = Image.open(os.path.join(HOME, path)).convert("RGBA")
+        if name in ON_CHECKERS:
+            im = off_checkers(im)
         _files[name] = im.resize((im.width // by, im.height // by), Image.NEAREST) if by > 1 else im
     return _files[name]
+
+
+def off_checkers(im):
+    """The sprites without the chequerboard they were painted on; the grey under them becomes a real shadow."""
+    px = np.array(im)
+    rgb = px[:, :, :3].astype(int)
+    squares, dim = (rgb == 174).all(2) | (rgb == 204).all(2), (rgb == 120).all(2)
+    free = squares | dim
+    out = np.zeros_like(free)
+    out[0], out[-1], out[:, 0], out[:, -1] = free[0], free[-1], free[:, 0], free[:, -1]
+    while True:
+        more = out.copy()
+        more[1:] |= out[:-1]
+        more[:-1] |= out[1:]
+        more[:, 1:] |= out[:, :-1]
+        more[:, :-1] |= out[:, 1:]
+        more &= free
+        if (more == out).all():
+            break
+        out = more
+    px[out & squares] = 0
+    px[out & dim] = SHADOW
+    return Image.fromarray(px)
 
 
 _built = {}
@@ -286,21 +313,41 @@ def _tree_art():
         "teal_fir": (leaves(ch(10, 0, 14, 5, False), TEAL), 26, 14), "teal_shag": (leaves(ch(18, 0, 22, 4, False), TEAL), 30, 14),
         "teal_round": (leaves(ch(3, 9, 6, 12, False), TEAL), 26, 12), "silver_round": (leaves(ch(0, 3, 3, 6, False), SILVER), 24, 12),
         "birch": (leaves(ch(6, 9, 10, 14, False), BIRCH, BARK), 18, 12), "snowy": (leaves(big, SNOWY), 28, 14), "snowy_small": (leaves(ch(0, 9, 3, 12, False), SNOWY), 26, 12),
+        "palm_tall": (_palm(160, 272, 208, 352), 14, 10), "palm_mid": (_palm(112, 288, 160, 352), 14, 10), "palm_low": (_palm(64, 304, 112, 352), 14, 10),
     }
+
+
+def _palm(x0, y0, x1, y1):
+    """A palm whose shadow suits sand as well as grass."""
+    im = art("alola_town").crop((x0, y0, x1, y1))
+    px = im.load()
+    for y in range(im.height - 12, im.height):
+        for x in range(im.width):
+            dim = {(95, 177, 119): 46, (86, 136, 92): 76, (69, 107, 75): 104}.get(px[x, y][:3])
+            if dim and px[x, y][3]:
+                px[x, y] = (40, 32, 64, dim)
+    return im
 
 
 WATERS = {  # name -> (Celeste tile box, kind, amounts)
     "deep": ((1, 35, 3, 37), "sea", (1.0,)), "mid": ((5, 35, 7, 37), "sea", (0.75,)), "light": ((24, 46, 26, 48), "sea", (0.5,)),
     "pond": ((9, 55, 11, 57), "pond", ()), "pool": ((17, 51, 19, 53), "pond", ()), "lake": ((1, 63, 3, 65), "pond", ()),
     "tarn": ((1, 63, 3, 65), "pond", ()), "tarn_mid": ((1, 63, 3, 65), "pond", ()), "tarn_light": ((1, 63, 3, 65), "pond", ()),
+    "lagoon": ((24, 46, 26, 48), "sea", (0.35,)), "shallows": ((24, 46, 26, 48), "sea", (0.5,)),
+    "reef": ((5, 35, 7, 37), "sea", (0.75,)), "ocean": ((5, 35, 7, 37), "sea", (1.0,)),
 }
-GRASSES = {"grass": (16, 27, 18, 29), "meadow": (28, 6, 30, 8), "moss": (16, 27, 18, 29), "moss_dark": (16, 27, 18, 29)}
+GRASSES = {"grass": (16, 27, 18, 29), "meadow": (28, 6, 30, 8), "moss": (16, 27, 18, 29), "moss_dark": (16, 27, 18, 29), "jungle": (28, 6, 30, 8), "jungle_dark": (28, 6, 30, 8)}
 # The fixed tiles that wear other colours than on Celeste's sheet.
 OTHER_COLOURS = {
     "tarn": ramp((0, (58, 116, 154)), (112, (58, 116, 154)), (128, (84, 146, 180)), (140, (138, 194, 214))),
     "tarn_mid": ramp((0, (78, 142, 176)), (112, (78, 142, 176)), (128, (104, 168, 194)), (140, (158, 210, 224))),
     "tarn_light": ramp((0, (112, 176, 196)), (112, (112, 176, 196)), (128, (140, 198, 210)), (140, (190, 228, 232))),
     "moss": lambda c: (c[0] * 0.74, c[1] * 0.91, c[2] * 1.08), "moss_dark": lambda c: (c[0] * 0.47, c[1] * 0.67, c[2] * 0.86),
+    "lagoon": ramp((0, (112, 208, 210)), (163, (112, 208, 210)), (180, (134, 222, 219)), (193, (160, 233, 227)), (206, (200, 245, 237))),
+    "shallows": ramp((0, (72, 182, 206)), (163, (72, 182, 206)), (180, (90, 197, 213)), (193, (118, 211, 223)), (206, (160, 229, 235))),
+    "reef": ramp((0, (54, 160, 200)), (129, (54, 160, 200)), (163, (88, 186, 215)), (180, (112, 202, 223))),
+    "ocean": ramp((0, (42, 134, 186)), (129, (42, 134, 186)), (163, (68, 158, 202)), (180, (92, 177, 213))),
+    "jungle": lambda c: (c[0] * 0.78, c[1] * 0.90, c[2] * 0.62), "jungle_dark": lambda c: (c[0] * 0.42, c[1] * 0.62, c[2] * 0.46),
 }
 ACROSS = 64
 _first = {}

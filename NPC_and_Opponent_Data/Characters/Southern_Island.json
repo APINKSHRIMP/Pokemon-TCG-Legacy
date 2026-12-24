@@ -207,8 +207,8 @@
     },
     "Islander Nerys": {
       "at": [
-        1513,
-        739
+        1570,
+        899
       ],
       "move": "idle_random",
       "says": {
@@ -267,8 +267,8 @@
     },
     "Islander Wyn": {
       "at": [
-        1570,
-        899
+        1513,
+        739
       ],
       "move": "idle_random",
       "says": {

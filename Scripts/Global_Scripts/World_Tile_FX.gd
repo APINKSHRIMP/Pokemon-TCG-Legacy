@@ -32,10 +32,16 @@ const TOWN_KIT := [
 	["pond", 12, 0, 13, 1],   # tarn
 	["pond", 14, 0, 15, 1],   # tarn_mid
 	["pond", 16, 0, 17, 1],   # tarn_light
-	["gust", 18, 0, 19, 1],   # grass
-	["gust", 20, 0, 21, 1],   # meadow
-	["gust", 22, 0, 23, 1],   # moss
-	["gust", 24, 0, 25, 1],   # moss_dark
+	["sea", 18, 0, 19, 1, 0.35],   # lagoon
+	["sea", 20, 0, 21, 1, 0.5],   # shallows
+	["sea", 22, 0, 23, 1, 0.75],   # reef
+	["sea", 24, 0, 25, 1, 1],   # ocean
+	["gust", 26, 0, 27, 1],   # grass
+	["gust", 28, 0, 29, 1],   # meadow
+	["gust", 30, 0, 31, 1],   # moss
+	["gust", 32, 0, 33, 1],   # moss_dark
+	["gust", 34, 0, 35, 1],   # jungle
+	["gust", 36, 0, 37, 1],   # jungle_dark
 	["canopy", 0, 2, 2, 4],   # round
 	["canopy", 3, 2, 5, 4],   # round_dark
 	["canopy", 6, 2, 9, 5],   # large
@@ -69,6 +75,9 @@ const TOWN_KIT := [
 	["canopy", 49, 7, 52, 11],   # birch
 	["canopy", 53, 7, 56, 10],   # snowy
 	["canopy", 57, 7, 59, 9],   # snowy_small
+	["canopy", 60, 7, 62, 11],   # palm_tall
+	["canopy", 0, 12, 2, 15],   # palm_mid
+	["canopy", 3, 12, 5, 14],   # palm_low
 ]
 
 const SHEETS := {
@@ -134,6 +143,7 @@ const SHEETS := {
 	],
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Port_Silver.png": TOWN_KIT,
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Port_Silver_Lake.png": TOWN_KIT,
+	"res://Image_Assets/Map_Sheets/Image_Sheets/Southern_Island.png": TOWN_KIT,
 }
 
 static var _textures := {}   # sheet path -> ImageTexture (or null when the sheet has no FX)

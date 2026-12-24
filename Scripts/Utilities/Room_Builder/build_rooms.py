@@ -15,6 +15,7 @@ room_props.load()
 
 import map_silver_city
 import map_silver_lake
+import map_southern_island
 import rooms_hotel
 import rooms_town
 import town_kit
@@ -23,6 +24,7 @@ from room_kit import Image
 ROOMS = {}
 ROOMS.update(map_silver_city.MAPS)
 ROOMS.update(map_silver_lake.MAPS)
+ROOMS.update(map_southern_island.MAPS)
 ROOMS.update(rooms_hotel.ROOMS)
 ROOMS.update(rooms_town.ROOMS)
 

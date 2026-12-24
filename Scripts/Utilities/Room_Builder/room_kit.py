@@ -240,6 +240,7 @@ class Area:
         self.over = Image.new("RGBA", (self.w, self.h))
         self.solids, self.markers, self.lights, self.doors, self.people, self.fishing = [], [], [], [], [], []
         self.signs = []          # (name, text, x, y, w, h): what can be read, and where you stand to read it
+        self.images = []         # (name, res:// path, x, y, scale, z): pictures that stay pictures, such as a ship
         self.spawn = (self.w // 2, self.h - 40)
 
     # -- things ------------------------------------------------------------------------------------
@@ -381,6 +382,10 @@ class Area:
                 struct.pack("<hhHHHH", cx, cy, 0, i % across, i // across, 0) for cx, cy, i in cells)
             body.append('[node name="%s" type="TileMapLayer" parent="TILE_MAPS%s"]\nz_index = %d\ntile_map_data = PackedByteArray("%s")\n'
                         'tile_set = SubResource("Tiles")\n' % (layer, "/" + group if group else "", z, base64.b64encode(raw).decode()))
+        for i, (name, path, x, y, scale, z) in enumerate(self.images):
+            head[-1:] = [head[-1].rstrip("\n"), '[ext_resource type="Texture2D" path="%s" id="picture_%d"]\n' % (path, i)]
+            body.append('[node name="%s" type="Sprite2D" parent="TILE_MAPS"]\nz_index = %d\nposition = Vector2(%g, %g)\nscale = Vector2(%g, %g)\n'
+                        'texture = ExtResource("picture_%d")\n' % (name, z, x, y, scale, scale, i))
         body.append('[node name="Collision" type="StaticBody2D" parent="."]\n')
         body += solids
         body.append('[node name="LIGHTS" type="Node2D" parent="."]\n')

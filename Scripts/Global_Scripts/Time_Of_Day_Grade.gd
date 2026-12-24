@@ -90,6 +90,9 @@ const LIGHTS_PEAK_HOUR := 20.0
 const OPEN_LIGHTS_SUFFIX := "_Open_Lights.png"
 const CLOSED_LIGHTS_SUFFIX := "_Closed_Lights.png"
 const CLOSED_LIGHTS_TIMES := ["Bedtime"]
+## A map with a beach has a picture of its waterline beside its sheet; waves run over this layer.
+const SURF_SUFFIX := "_Surf.png"
+const SURF_LAYER := &"Ground"
 
 ## ---- INTERIORS ------------------------------------------------------------------
 ## Indoors wears a much softer version of the same grade: a room has its own lighting, so
@@ -353,7 +356,9 @@ static func _material_for_tilemap(layer: TileMapLayer) -> ShaderMaterial:
 	var sheet := _sheet_path(layer.tile_set)
 	if sheet == "":
 		return _shared_world_material()
-	var cache_key := sheet + "|" + _lights_suffix
+	var surf_path := sheet.get_basename() + SURF_SUFFIX
+	var has_surf := layer.name == SURF_LAYER and ResourceLoader.exists(surf_path)
+	var cache_key := sheet + "|" + _lights_suffix + ("|surf" if has_surf else "")
 	if _sheet_materials.has(cache_key):
 		return _sheet_materials[cache_key]
 	var mat := _shared_world_material()
@@ -375,6 +380,9 @@ static func _material_for_tilemap(layer: TileMapLayer) -> ShaderMaterial:
 		if fx_map != null:
 			mat.set_shader_parameter("has_fx", true)
 			mat.set_shader_parameter("fx_map", fx_map)
+		if has_surf:
+			mat.set_shader_parameter("has_surf", true)
+			mat.set_shader_parameter("surf_map", load(surf_path))
 	_sheet_materials[cache_key] = mat
 	return mat
 

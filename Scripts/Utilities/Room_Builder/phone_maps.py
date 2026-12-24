@@ -535,29 +535,46 @@ def lake():
 
 
 def island():
+    import map_southern_island as real
+
     s = Sheet("Southern_Island", 512, 384, 0.25)
-    step = [(624, 288, 960, 336), (400, 336, 1384, 416), (304, 480, 1632, 576), (400, 400, 1632, 500), (272, 576, 1736, 840), (352, 840, 1664, 1010),
-            (544, 1000, 1456, 1110), (768, 1100, 1248, 1170)]
-    land = s.mask(*step)
-    s.shore(land, (200, 168, 104))
-    s.sand(land)
-    grass = s.mask((464, 368, 912, 480), (672, 336, 912, 370), (376, 480, 856, 568), (376, 560, 752, 610), (448, 600, 752, 656))
+    town = real.Island("Southern_Island", 128, 96, seed=9)
+    real.shapes(town)
+
+    def shape(*names):
+        whole = np.logical_or.reduce([town.where[n] for n in names])
+        return Image.fromarray(whole.astype("uint8") * 255).resize((s.w, s.h), Image.BOX).point(lambda v: 255 * (v > 127))
+
+    s.shore(shape("land"), (200, 168, 104))
+    s.sand(shape("land"))
+    s.im.paste((232, 204, 128), (0, 0), shape("way"))
+    clearing = shape("clearing")
+    grass = shape("jungle")
     s.im.paste((104, 168, 64), (0, 0), grown(grass, 1))
     s.grass(grass)
-    s.forest(s.mask((476, 372, 900, 440)))
-    s.d.rectangle(s.at(1296, 480, 1584, 652), fill=(160, 104, 56), outline=(112, 72, 24))
-    s.d.rectangle(tuple(v + k for v, k in zip(s.at(1296, 480, 1584, 652), (2, 2, -2, -2))), fill=(208, 160, 104))
-    for x, y in ((854, 690), (1134, 690), (850, 860), (804, 890), (904, 850), (1172, 884), (1332, 940), (1354, 1016), (1586, 920), (1650, 640), (1494, 690), (1640, 764),
-                 (370, 740), (374, 800), (578, 990), (886, 1060), (1182, 1030), (1152, 410), (940, 406)):
+    s.forest(grown(grown(ImageChops.subtract(grown(grass, -2), grown(clearing, 1)), -2), 2))
+    for name, tall in (("terrace", 5), ("hill", 5), ("peak", 8)):
+        top = shape(name)
+        for by, colour in ((tall + 1, (112, 72, 24)), (tall, (176, 120, 72))):
+            for k in range(by + 1):
+                s.im.paste(colour, (0, k), top)
+        s.im.paste((80, 136, 56), (0, 0), top)
+        s.grass(grown(top, -1))
+    s.forest(grown(shape("peak"), -3))
+    for x, y in ((1440, 640), (1440, 706)):
+        s.wood(x - 40, y - 8, x + 40, y + 22)
+    s.wood(*real.PIER)
+    s.wood(*real.DECK)
+    for x, y in ((956, 556), (1126, 548), (716, 806), (516, 1010), (330, 860), (876, 1064), (1096, 1024), (836, 960), (1210, 960), (1390, 986), (1540, 960), (1650, 850),
+                 (1748, 640), (1556, 1066), (1036, 420), (1160, 388), (980, 380), (1212, 420), (318, 640), (430, 720), (1600, 764), (1240, 1120), (160, 966), (1884, 402), (1890, 1246)):
         s.palm(x, y)
-    s.icon("bed", 1036, 560, "Southern_Island_Lodge")
-    s.icon("shop", 620, 760, "Southern_Island_Card_Hut")
-    s.icon("fish", 470, 860, "Southern_Island_Bait_Hut")
-    s.icon("gift", 1406, 790, "Southern_Island_Gift_Hut")
-    s.icon("cup", 1020, 750)
-    s.icon("trophy", 1440, 566, paint=GOLD)
-    s.wood(628, 1096, 738, 1290)
-    s.icon("liner", 850, 1250)
+    s.icon("bed", 1040, 600, "Southern_Island_Lodge")
+    s.icon("shop", 626, 790, "Southern_Island_Card_Hut")
+    s.icon("fish", 472, 866, "Southern_Island_Bait_Hut")
+    s.icon("gift", 1402, 820, "Southern_Island_Gift_Hut")
+    s.icon("cup", 1020, 746)
+    s.icon("trophy", 1438, 552, paint=GOLD)
+    s.icon("liner", 500, 1244)
     return s
 
 
