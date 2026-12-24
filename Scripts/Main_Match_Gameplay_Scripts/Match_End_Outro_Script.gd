@@ -614,8 +614,8 @@ func _validated_pack_arts(raw: String) -> Array:
 		var art: String = piece.strip_edges()
 		if art == "":
 			continue
-		if not ResourceLoader.exists(PACK_IMAGE_DIR + art + ".png"):
-			push_error("Match outro: pack_reward art not found, reward skipped: '%s' (expected %s%s.png)"
+		if not ResourceLoader.exists(PACK_IMAGE_DIR + art + ".webp"):
+			push_error("Match outro: pack_reward art not found, reward skipped: '%s' (expected %s%s.webp)"
 					% [art, PACK_IMAGE_DIR, art])
 			continue
 		out.append(art)
@@ -1014,7 +1014,7 @@ func _play_gift_sequence() -> void:
 
 	# Packs go LAST, after every other reveal is finished and cleared.
 	for pack_art in _pack_rewards_for_anim:
-		var img: Texture2D = load(PACK_IMAGE_DIR + pack_art + ".png")
+		var img: Texture2D = load(PACK_IMAGE_DIR + pack_art + ".webp")
 		if img == null:
 			continue
 		# A fade-in rather than the card/coin flip: a booster pack has no back to

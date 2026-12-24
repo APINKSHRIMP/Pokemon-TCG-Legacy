@@ -11,7 +11,7 @@ const QUIT_BTN_GAP := 14
 const QUIT_FADE := 0.8          # Quit to Main Menu: the game fading to black
 const QUIT_FADE_REDUCED := 0.2
 
-const MENU_FONT := preload("res://UI_Themes/kenneyUI.tres")
+const LINE_GAP := -62      # pulls "Cards & / Deck" together: the font is tall
 const ART := "res://Image_Assets/Main_Menu_Images/"
 const LOCKED_TINT := Color(0.4, 0.4, 0.4, 1.0)
 
@@ -25,59 +25,59 @@ const PAGE_STYLE := "style"
 const TILES := {
 	"cards": {"page": PAGE_MAIN, "art": "Box_Cards", "rect": Rect2(31, 47, 670, 788), "radius": 0.135,
 		"icon": "Icon_Cards", "icon_rect": Rect2(97, 323, 600, 492),
-		"text": "Cards &\nDeck", "text_rect": Rect2(107, 89, 556, 243), "font": 106, "after_intro": true,
+		"text": "Cards &\nDeck", "text_rect": Rect2(88, 58, 556, 250), "font": 130, "after_intro": true,
 		"opens": "res://Scenes/Main_Menu_Scenes/Deck_Build_And_Card_View_Scene.tscn"},
 	"options": {"page": PAGE_MAIN, "art": "Box_Options", "rect": Rect2(31, 854, 673, 123), "radius": 0.135,
 		"icon": "Icon_Options", "icon_rect": Rect2(47, 841, 149, 149),
-		"text": "Options", "text_rect": Rect2(149, 872, 564, 123), "font": 76,
+		"text": "Options", "text_rect": Rect2(149, 857, 564, 123), "font": 96,
 		"opens": "res://Scenes/Main_Menu_Scenes/Options_Scene.tscn"},
 	"stats": {"page": PAGE_MAIN, "art": "Bar_Stats", "rect": Rect2(750, 47, 1140, 288), "radius": 0.305,
 		"icon": "Icon_ID", "icon_rect": Rect2(810, 91, 292, 200),
-		"text": "Stats", "text_rect": Rect2(1130, 47, 720, 278), "font": 110, "opens": "page:stats"},
+		"text": "Stats", "text_rect": Rect2(1130, 47, 720, 278), "font": 150, "opens": "page:stats"},
 	"style": {"page": PAGE_MAIN, "art": "Bar_Style", "rect": Rect2(750, 368, 1140, 288), "radius": 0.305,
 		"icon": "Icon_Costumes", "icon_rect": Rect2(752, 352, 420, 296),
-		"text": "Customise", "text_rect": Rect2(1130, 368, 740, 278), "font": 99, "opens": "page:style"},
+		"text": "Customise", "text_rect": Rect2(1130, 368, 740, 278), "font": 144, "opens": "page:style"},
 	"phone": {"page": PAGE_MAIN, "art": "Bar_Phone", "rect": Rect2(750, 689, 1140, 288), "radius": 0.305,
 		"icon": "Icon_Phone", "icon_rect": Rect2(822, 703, 268, 260),
-		"text": "Phone", "text_rect": Rect2(1130, 689, 720, 278), "font": 110, "opens": "phone"},
+		"text": "Phone", "text_rect": Rect2(1130, 689, 720, 278), "font": 150, "opens": "phone"},
 
 	"info": {"page": PAGE_STATS, "art": "Tall_Stats", "rect": Rect2(31, 47, 670, 788), "radius": 0.135,
 		"icon": "Icon_ID", "icon_rect": Rect2(106, 390, 520, 356),
-		"text": "Player\nInfo", "text_rect": Rect2(88, 89, 556, 243), "font": 106,
+		"text": "Player\nInfo", "text_rect": Rect2(88, 66, 556, 250), "font": 130,
 		"opens": "res://Scenes/Main_Menu_Scenes/Info_Scene.tscn"},
 	"medals": {"page": PAGE_STATS, "art": "Big_Medals", "rect": Rect2(750, 47, 1140, 441), "radius": 0.225,
 		"icon": "Icon_Medals", "icon_rect": Rect2(790, 95, 440, 330),
-		"text": "Medals", "text_rect": Rect2(1230, 47, 630, 431), "font": 110,
+		"text": "Medals", "text_rect": Rect2(1230, 47, 630, 431), "font": 150,
 		"opens": "res://Scenes/Main_Menu_Scenes/Medals_Scene.tscn"},
 	"bag": {"page": PAGE_STATS, "art": "Big_Bag", "rect": Rect2(750, 536, 1140, 441), "radius": 0.225,
 		"icon": "Icon_Bag", "icon_rect": Rect2(800, 582, 430, 350),
-		"text": "Bag", "text_rect": Rect2(1230, 536, 630, 431), "font": 110,
+		"text": "Bag", "text_rect": Rect2(1230, 536, 630, 431), "font": 150,
 		"opens": "res://Scenes/Main_Menu_Scenes/Bag_Scene.tscn"},
 
 	"costumes": {"page": PAGE_STYLE, "art": "Tall_Style", "rect": Rect2(31, 47, 670, 788), "radius": 0.135,
 		"icon": "Icon_Costumes", "icon_rect": Rect2(36, 300, 660, 490),
-		"text": "Costumes", "text_rect": Rect2(51, 89, 630, 160), "font": 90,
+		"text": "Costumes", "text_rect": Rect2(51, 89, 630, 160), "font": 126,
 		"opens": "res://Scenes/Main_Menu_Scenes/Costume_Scene.tscn"},
 	"coins": {"page": PAGE_STYLE, "art": "Big_Coins", "rect": Rect2(750, 47, 1140, 441), "radius": 0.225,
 		"icon": "Icon_Coins", "icon_rect": Rect2(765, 125, 500, 285), "after_intro": true,
-		"text": "Coins", "text_rect": Rect2(1260, 47, 600, 431), "font": 110,
+		"text": "Coins", "text_rect": Rect2(1260, 47, 600, 431), "font": 150,
 		"opens": "res://Scenes/Main_Menu_Scenes/Coin_Case_Scene.tscn"},
 	"sleeves": {"page": PAGE_STYLE, "art": "Big_Sleeves", "rect": Rect2(750, 536, 1140, 441), "radius": 0.225,
 		"icon": "Icon_Sleeves", "icon_rect": Rect2(765, 584, 500, 337), "after_intro": true,
-		"text": "Sleeves", "text_rect": Rect2(1260, 536, 600, 431), "font": 99,
+		"text": "Sleeves", "text_rect": Rect2(1260, 536, 600, 431), "font": 144,
 		"opens": "res://Scenes/Main_Menu_Scenes/Sleeves_Scene.tscn"},
 
 	"back": {"page": "sub", "art": "Box_Options", "rect": Rect2(31, 854, 673, 123), "radius": 0.135,
 		"icon": "Icon_Back", "icon_rect": Rect2(77, 871, 90, 90),
-		"text": "Back", "text_rect": Rect2(149, 872, 564, 123), "font": 76, "opens": "page:main"},
+		"text": "Back", "text_rect": Rect2(149, 857, 564, 123), "font": 96, "opens": "page:main"},
 
-	"close": {"page": "all", "art": "Icon_Close", "rect": Rect2(225, 999, 60, 62), "radius": 0.115,
-		"text": "Close menu", "text_rect": Rect2(294, 999, 432, 62), "font": 54, "opens": "close"},
-	"credits": {"page": "all", "art": "Icon_Credits", "rect": Rect2(835, 999, 60, 62), "radius": 0.115,
-		"text": "Credits", "text_rect": Rect2(904, 999, 312, 62), "font": 54,
+	"close": {"page": "all", "art": "Icon_Close", "rect": Rect2(330, 999, 60, 62), "radius": 0.115,
+		"text": "Close menu", "text_rect": Rect2(402, 999, 340, 62), "font": 58, "opens": "close"},
+	"credits": {"page": "all", "art": "Icon_Credits", "rect": Rect2(861, 999, 60, 62), "radius": 0.115,
+		"text": "Credits", "text_rect": Rect2(933, 999, 220, 62), "font": 58,
 		"opens": "res://Scenes/Main_Menu_Scenes/Credits_Scene.tscn"},
-	"exit": {"page": "all", "art": "Icon_Power", "rect": Rect2(1322, 999, 60, 62), "radius": 0.115,
-		"text": "Exit Game", "text_rect": Rect2(1391, 999, 372, 62), "font": 54, "opens": "quit"},
+	"exit": {"page": "all", "art": "Icon_Power", "rect": Rect2(1263, 999, 60, 62), "radius": 0.115,
+		"text": "Exit Game", "text_rect": Rect2(1335, 999, 300, 62), "font": 58, "opens": "quit"},
 }
 
 ## The cursor's route on each page: the two columns, top to bottom, over the shared bottom row.
@@ -158,12 +158,13 @@ func _build_tiles() -> void:
 			box.add_child(_picture(spec["icon"], spec["icon_rect"], TextureRect.STRETCH_KEEP_ASPECT_CENTERED))
 		var text_rect: Rect2 = spec["text_rect"]
 		var label := Label.new()
-		label.theme = MENU_FONT
+		label.add_theme_font_override("font", UITheme.font_at(UITheme.FONT_UI_BOLD))
+		label.add_theme_constant_override("line_spacing", LINE_GAP)
 		label.add_theme_color_override("font_outline_color", Color.BLACK)
 		label.add_theme_constant_override("outline_size", 20)
 		label.add_theme_font_size_override("font_size", int(spec["font"]))
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER if text_rect.size.y > 250.0 else VERTICAL_ALIGNMENT_TOP
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if spec["page"] == "all" else HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		label.text = spec["text"]
 		label.position = text_rect.position
 		label.size = text_rect.size

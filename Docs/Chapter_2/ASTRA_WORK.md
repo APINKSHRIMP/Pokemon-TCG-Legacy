@@ -1,18 +1,71 @@
-# Astra: the maps
+# Astra: everything you can see
 
 Pokemon TCG Legacy is a private, free, single-player fan game in Godot 4.6.1. "Olly" owns it. Claude works on it at the same time.
 
-**From 24 December 2026 you do one thing: make every new map look wonderful.** Claude does everything else (decks, cards, people, dialogue, scripts, story, testing), including what was left on your old
-list. This file is all you need: don't spend usage on re-reading the plan, the brief or the old part of `ASTRA_PROGRESS.md`. The files Claude works from are `CONTENT_RULES.md` and `CLAUDE_WORK.md`.
+**From 24 December 2026 you do all the pictures: cards, packs, boxes and maps.** Claude does everything else (decks, card effects, people, dialogue, scripts, story, testing), including what was left on your old list.
+This file is all you need: don't spend usage on re-reading the plan, the brief or the old part of `ASTRA_PROGRESS.md`. The files Claude works from are `CONTENT_RULES.md` and `CLAUDE_WORK.md`.
 
 ## 1. What Olly wants
 
-- The layouts are fine. The **looks** are your job: polished, realistic, human, lived in. The city and every room should feel like people live and work there.
-- **Every shop, cafe, restaurant and hut is its own place.** Nobody should be able to tell that two rooms came out of the same tile set. Different floor, walls, counter, lighting, furniture, room shape and
-  mess in each one.
-- It still has to look like one game: Pokemon Gen 4/5 pixel art, like Celeste Harbour.
+- **Cards:** finish the VS set, then a last look over Southern Islands.
+- **Packs and starter decks:** new artwork for every one of them. Same idea as now, made out of what we already have, but much better. The official theme decks stay as they are.
+- **Maps:** the layouts are fine. The **looks** are your job: polished, realistic, human, lived in. The city and every room should feel like people live and work there.
+  **Every shop, cafe, restaurant and hut is its own place.** Nobody should be able to tell that two rooms came out of the same tile set. Different floor, walls, counter, lighting, furniture, room shape and mess in each one.
+- It still has to look like one game: Pokemon Gen 4/5 pixel art for the maps, like Celeste Harbour, and the real Wizards-era cards and packs for the rest.
 
-## 2. Where it stands
+## 2. Nothing on Olly's screen
+
+Olly plays games on the main monitor while you work. Nothing of yours may open there, make a sound or take the keyboard, not even for a second.
+
+- Start Godot only like this, for everything, with a window or without: `python Scripts/Utilities/quiet_run.py <Godot arguments>`. It runs muted on a desktop nobody sees, at low priority, and saves pictures as usual. It adds `--path` itself.
+- One Godot at a time. No editor, no image viewer, no browser window. If something can't run hidden, put it on monitor 2 (left edge at x 1133, top at y -1080), never on the main one.
+
+## 3. First, tidy up the old chat
+
+1. Your folder holds eight leader decks that were never committed: `Curtain Call`, `Dragon's Den`, `Hive Mind`, `Iron Lighthouse`, `Milk Money`, `The Long Winter`, `Violet Skies`, `Waterfall Training`, in `NPC_and_Opponent_Data/Opponent_Deck_Data/`.
+   Claude has copied them into `main` and finishes them. Delete those eight files from your folder and throw away any other uncommitted change.
+2. `git fetch`, then merge `origin/main` into `astra`.
+3. Your card and pack scripts are in `Scripts/Utilities/Card_Maker/` now, and their layer pictures in `D:\PKM TCG LEGACY\Card Maker\layers`. Run them in the project folder with `NODE_PATH` set to `node_modules` in your old temp folder
+   (`C:\Users\Olly9\AppData\Local\Temp\AstraCh2-5fc715f1`).
+
+## 4. Job 1: the VS cards, then Southern Islands
+
+- 142 cards (141 and the secret Rocket's Tyranitar). **All the data is in `Card_Set_Data/vs1.json`, 1 to 142.** Claude is writing the effects from it: draw what it says and don't change it. A mistake in it goes under "For Claude".
+- **1 to 52 are drawn. Do 53 to 102 and 142 next:** `cardsvs.cjs FROM TO`, with the source pictures in `vsrc.json`. Then **103 to 129, the Technical Machines, and 130 to 141, the Trainers.** They need a Trainer layout in the same frame: title bar,
+  picture, rule text, and for a Technical Machine its attack with the Energy cost. 32 of them have no source picture yet: pick art from our own library that suits the card.
+- Pictures go in `Image_Assets/Card_Image_Library/vs1/Large/vs1-N.webp`, 600 x 825, quality 90. All words are real type, sharp, spelled as in the data. No drawn foil: the game adds it.
+- Draw the set's symbol too: `icon_vs1.png` and `color_icon_vs1.png` in `Image_Assets/Icons/Set_Icons`, the same sizes as `icon_si1.png` and `color_icon_si1.png`.
+- **Look at eight side by side with real `neo1` cards before you run the rest.** They should pass as printed cards at arm's length.
+- Then the 18 `si1` cards: put them next to `neo1` too and fix whatever looks cheaper. Nothing to redo if nothing does.
+- Push after 102, after 129 and at the end: Claude is waiting for them to open the Neo Tournament.
+
+## 5. Job 2: packs and starter decks
+
+**All 49 pictures in `Image_Assets/Packs`, replaced under the same names.** `.webp`, quality 92, 914 x 1452, transparent outside the pack. The old ones, full size, are in `D:\PKM TCG LEGACY\Backups\Pack art before 24 December 2026`: cut the Pokemon
+logo, the set logos and anything else you need out of those.
+
+| Files | On them now, and it stays | What's wrong with it |
+|---|---|---|
+| `base1_a` to `_c` | Charizard, Venusaur, Blastoise on deep blue | Cut-outs on a flat colour, blurry beams |
+| `base2_a` to `_c` | Flareon, Scyther, Wigglytuff, Jungle green | Pale and empty, no jungle in it |
+| `base3_a` to `_c` | Zapdos, Aerodactyl, Lapras breaking out of stone | The hole is a flat black star |
+| `base5_a` to `_c` | Jessie and James, Giovanni, a Rocket on black | A picture strip on an empty pack |
+| `bonus1_a` to `_c` | The three starters in black and white: the bonus pack | Hard, jagged cut-outs |
+| `gym1_a` to `_d`, `gym2_a` to `_d` | One gym leader each, stadium and rays | Smudged edges, the stadium cuts through them |
+| `neo1` to `neo4`, `si1`, `vs1`, `_a` to `_c` | One Pokemon each (a Johto leader on VS) | One template in six colours. The VS ones are pixel sprites on a plain oval |
+| `starter1_a` | The three starters on black: the starter pack | Three cut-outs in a pile |
+| `starterdeck1_a` to `_d` | Fire Shock, Grass Psy, Water Fight, and the plain Starter Deck | A flat lilac square |
+| `starterdeck2_a` to `_c` | Typhlosion, Feraligatr, Meganium: the Neo starter decks | The booster template again |
+
+- **Same Pokemon, same person, same set colours and logo, a far better picture.** A real booster: crimped ends, soft creases in the foil, a sheen that follows the light, a painted background out of that set's own card art, the Pokemon lit by it and
+  breaking out of its frame, a shadow under the logo. Every set gets its own composition, and its three designs belong together.
+- **Starter decks are boxes, not foil:** the front of a card box with its lid, a label with the deck's name and types, "60-card deck", the starter filling the front.
+- Use what we have: the card pictures in `Image_Assets/Card_Image_Library` (600 x 825), the trainers in `Image_Assets/Character_Sprites`, the old packs, `D:\PKM TCG LEGACY`. Small art never gets blown up into mush or pixels.
+- **The top 11 % of a pack is torn off when it is opened.** Keep the logo below that line. Leave `Image_Assets/Theme_Decks` alone.
+- Look at all 49 on one sheet, then at a few in the shop:
+  `python Scripts/Utilities/quiet_run.py res://Scenes/Autotest/Dev_Check.tscn -- --window=1920x1080 --map=Card_Mart --day=2 --time=Afternoon --unlock=base2,base3 "--keys=wait1,menu:Pack_Purchase,wait2,shot" --out=FOLDER`
+
+## 6. Job 3: the maps
 
 Every map was rebuilt on the night of 23 December, after you last touched them, and they are a good base now. **Look at them in `main` before you change anything.** Keep: the scale, the doors, the markers, the streets you can walk,
 the lights at night, the tram, the viaduct train, the fountain, the signs you can read, the Pokemon asleep on the roofs. Take it from tidy to beautiful.
@@ -20,9 +73,9 @@ the lights at night, the tram, the viaduct train, the fountain, the signs you ca
 **Celeste Harbour, Verdant Forest, the Gym Plaza, the Windmill and every room that belongs to them are Olly's own. Never touch them.** They are the standard: look at `Cafe`, `Hotel`, `TownHall` and `Fish_Shop` for how
 different two rooms can be.
 
-## 3. The maps, in this order
+### In this order
 
-Finish one, check it, push it, then start the next. If your usage runs out, everything pushed still counts.
+Finish one, check it, push it, then start the next.
 
 | # | Scene | What still looks like a test | Aim for (ideas, beat them if you can) |
 |---|---|---|---|
@@ -47,7 +100,7 @@ After that, go round again and fix whatever you like least. Goldridge waits unti
 **What makes a place feel real:** uneven spacing, things in use rather than on show, wear where people walk, one odd detail per room, light with a reason (a lamp, a window, a screen), shadows under everything, corners that
 aren't all pot plants. A few small things that move: a clock, a fish tank, steam, a flag, a fan. Movement is smooth and subtle.
 
-## 4. What must stay
+### What must stay
 
 **Scene names, and the doors between them.** Doors sit under `Door Areas` with `metadata/target_scene` and `metadata/spawn_side`. A door may move a little with its building.
 
@@ -74,13 +127,13 @@ a roof moves. The train on the viaduct and the lake's fountain are placed in the
 
 **Fishing areas, readable signs and lights** keep their node structure (`FishingAreas`, `Interactables`, `LIGHTS`).
 
-## 5. How the maps are made
+### How they are made
 
 - They come out of `Scripts/Utilities/Room_Builder/` (Python): rooms from `room_kit.py` and `rooms_*.py`, the outdoor maps from `town_kit.py` and `map_*.py`. **That folder is yours now**: change it, extend it, or build a map another way if it looks better.
   A map that no longer comes from a script loses its script, so nobody builds over your work.
   `python -B Scripts/Utilities/Room_Builder/build_rooms.py --look FOLDER NAME` draws one without touching the game; without `--look` it writes the scene, tile sheet, collision, doors, lights, markers and signs. Then import:
-  `C:\Godot\Godot_v4.6.1-stable_win64_console.exe --headless --path . --import`.
-- **Yours to edit:** the scenes and small map scripts of the maps above, `Image_Assets/Map_Sheets`, `Map_Objects` and `Map_Maps`, their own blocks in `Map_Data/Interactables_Data.json`, the `TOWN_KIT` list in `World_Tile_FX.gd` (it comes from
+  `python Scripts/Utilities/quiet_run.py --headless --import`.
+- **Yours to edit:** the scenes and small map scripts of the maps above, the pictures of jobs 1 and 2, `Image_Assets/Map_Sheets`, `Map_Objects` and `Map_Maps`, their own blocks in `Map_Data/Interactables_Data.json`, the `TOWN_KIT` list in `World_Tile_FX.gd` (it comes from
   `town_kit.fx_lines()` when trees, water or grass change) and the door pins of these maps in `World_Map.gd` (printed by `phone_maps.py`). **Everything else is Claude's.** Need something there? One line under "For Claude" in `ASTRA_PROGRESS.md`.
 - **Art to draw from. Mix them, and draw your own where a place deserves it:** the LimeZu interiors in `C:\Users\Olly9\Downloads\PAID_FOR_INTERIORS` (26 themes; ready-made rooms to learn from in `6_Home_Designs`; animated things in
   `3_Animated_objects`), the other sheets in `C:\Users\Olly9\Downloads`, `D:\PKM TCG LEGACY\Unused Assets`, and `GEN3.5.png`, `GEN4.png`, `GEN4CUSTOM.png`, `GEN5BASIC.png`, `GEN5BUILDINGS.png` on the Desktop. Only open image files there, the rest is
@@ -102,19 +155,22 @@ a roof moves. The train on the viaduct and the lake's fountain are placed in the
 - Draw everything in daylight: the game tints it for the time of day. Lamps, windows and screens get lights for the night. Small furniture in a huge room looks empty: make the room smaller.
 - No picture over 4096 px. No text in pictures that a player should be able to read, except shop signs.
 
-## 6. Check each map, then push it
+## 7. Check it, then push it
 
-1. Look at it by day and by night (this never opens on Olly's screen; `APPDATA` must point into your temp folder first, or it refuses):
-   `<godot> --path . --position 10000,10000 --audio-driver Dummy res://Scenes/Autotest/Dev_Check.tscn -- --map=NAME --day=2 --time=Afternoon --set=region:silver,silver_stage:returned --out=FOLDER` (then `--time=Night`; `--at=x,y --zoom=3` for a close-up).
-2. The same with `--headless` and `--walk`: no `CAN'T TALK`, `CAN'T READ` or `UNREACHABLE` line, and no way off the map in the picture it saves.
-3. `py -3 -I Scripts/Utilities/content_check.py`: 0 errors.
-4. Commit, `git fetch`, merge `origin/main`, then `git push origin astra:main`. If it is refused, merge again and retry. Never force push, never rebase.
+`APPDATA` must point into your temp folder before you start the game, or `Dev_Check` refuses (that keeps Olly's save safe).
+
+1. New or changed pictures: `python Scripts/Utilities/quiet_run.py --headless --import` first.
+2. A map, by day and by night: `python Scripts/Utilities/quiet_run.py res://Scenes/Autotest/Dev_Check.tscn -- --map=NAME --day=2 --time=Afternoon --set=region:silver,silver_stage:returned --out=FOLDER`
+   (then `--time=Night`; `--at=x,y --zoom=3` for a close-up).
+3. The same map with `--headless` before the scene and `--walk` at the end: no `CAN'T TALK`, `CAN'T READ` or `UNREACHABLE` line, and no way off the map in the picture it saves.
+4. `py -3 -I Scripts/Utilities/content_check.py`: 0 errors.
+5. Commit, `git fetch`, merge `origin/main`, then `git push origin astra:main`. If it is refused, merge again and retry. Never force push, never rebase.
 
 Claude replays the whole story and every door after each push, so you needn't.
 
-## 7. Working on half a week's usage
+## 8. Working on half a week's usage
 
-- One map at a time, start to finish, pushed before the next one.
-- No decks, no matches, no card or people work, no long reports. In `ASTRA_PROGRESS.md` start a new part called "Maps", with one line for each finished map and a "For Claude" list.
+- Cards, then packs, then maps. Inside each job, finish one batch or one map and push it before the next. If your usage runs out, everything pushed still counts.
+- No decks, no matches, no effects or people work, no long reports. In `ASTRA_PROGRESS.md` start a new part called "Pictures", with one line for each finished batch or map and a "For Claude" list.
 - You work in `C:\Pokemon TCG Legacy Astra` on branch `astra`. Never edit `C:\Pokemon TCG Legacy`: Claude and Olly use it live.
 - Don't stop to ask. Pick what looks best and carry on.

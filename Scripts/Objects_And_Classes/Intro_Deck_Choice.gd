@@ -10,7 +10,7 @@ extends Control
 #   var choice := IntroDeckChoice.show_on(_ui_layer, IntroDeckChoice.olly_decks(" Starter Deck"))
 #   var id: String = await choice.picked
 #
-# One deck is {"id", "title", "art": its box (Image_Assets/Packs/<id>.png), "cards": four card ids}.
+# One deck is {"id", "title", "art": its box (Image_Assets/Packs/<id>.webp), "cards": four card ids}.
 
 signal picked(id: String)
 
@@ -28,7 +28,7 @@ const SHOWCASE := {
 	},
 }
 const PROMPT_TEXT := "Choose which deck you want to keep"
-# The boxed deck, the front card of each fan (Image_Assets/Packs/<id>.png).
+# The boxed deck, the front card of each fan (Image_Assets/Packs/<id>.webp).
 const DECK_ART := {"Fire Shock": "starterdeck1_a", "Grass Psy": "starterdeck1_b", "Water Fight": "starterdeck1_c"}
 
 # ── TWEAKABLE layout (1920x1080 reference px) ─────────────────────────────
@@ -140,7 +140,7 @@ func _build_group(deck: Dictionary, centre_x: float) -> Control:
 	var fan_h: float = CARD_SIZE.y + FAN_STEP.y * (slots - 1)
 
 	# The deck box: in front of every card, sitting where the first card would.
-	var box_path := "res://Image_Assets/Packs/" + str(deck["art"]) + ".png"
+	var box_path := "res://Image_Assets/Packs/" + str(deck["art"]) + ".webp"
 	var box_tex: Texture2D = load(box_path) if ResourceLoader.exists(box_path) else null
 	var box_size := Vector2(BOX_HEIGHT * 0.623, BOX_HEIGHT)
 	if box_tex != null and box_tex.get_height() > 0:

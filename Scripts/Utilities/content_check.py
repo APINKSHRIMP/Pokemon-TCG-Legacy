@@ -162,7 +162,7 @@ BATTLE_SPRITES = files_in(BATTLE_SPRITE_DIR, {".webp"})
 BATTLE_SPRITES_LC = lower_map(BATTLE_SPRITES)
 OVERWORLD_SPRITES = files_in(OVERWORLD_SPRITE_DIR, {".webp"})
 SLEEVES = files_in(SLEEVE_DIR, {".webp"})
-PACKS = files_in(PACK_DIR, {".png"})
+PACKS = files_in(PACK_DIR, {".webp"})
 ITEMS = files_in(ITEM_DIR, {".png"})
 BGM = files_in(BGM_DIR, {".ogg", ".mp3", ".wav"})
 DECKS = files_in(DECK_DIR, {".json"})
@@ -266,7 +266,7 @@ def check_sleeve(where, name):
 
 def check_pack(where, art):
     if art not in PACKS:
-        R.err(where, "pack '%s' has no Image_Assets/Packs/%s.png (the outro skips it)%s" % (art, art, suggest(art, PACKS, 0.6)))
+        R.err(where, "pack '%s' has no Image_Assets/Packs/%s.webp (the outro skips it)%s" % (art, art, suggest(art, PACKS, 0.6)))
 
 
 def check_bgm(where, track):

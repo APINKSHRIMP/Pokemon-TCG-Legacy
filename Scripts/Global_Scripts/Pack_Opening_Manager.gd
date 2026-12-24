@@ -302,7 +302,7 @@ func _on_summary_dismissed() -> void:
 func _start_pack_opening() -> void:
 	var viewport_size : Vector2 = get_viewport().get_visible_rect().size
 
-	var pack_path : String    = PACK_IMAGES_FOLDER + _current_pack_art + ".png"
+	var pack_path : String    = PACK_IMAGES_FOLDER + _current_pack_art + ".webp"
 	var pack_tex  : Texture2D = _load_texture(pack_path)
 	if pack_tex == null:
 		push_error("PackOpeningManager: pack texture not found: " + pack_path)

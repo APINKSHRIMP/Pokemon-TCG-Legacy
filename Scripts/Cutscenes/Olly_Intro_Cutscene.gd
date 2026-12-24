@@ -368,7 +368,7 @@ func _reveal_cards(text: String, card_ids: Array, fly: bool = true) -> void:
 
 ## A deck box or pack fading up on the gift overlay with the big notice.
 func _reveal_art(text: String, art_id: String) -> void:
-	MapManager.show_pack_reveal(text, "res://Image_Assets/Packs/" + art_id + ".png",
+	MapManager.show_pack_reveal(text, "res://Image_Assets/Packs/" + art_id + ".webp",
 			func(): line_advanced.emit())
 	await line_advanced
 	close_box()
@@ -380,7 +380,7 @@ const GIFT_DONE_KEY := "olly_intro_pack_given"
 func _gift_pack(text: String, art_id: String) -> void:
 	if GameState.progress.get(GIFT_DONE_KEY, false):
 		return
-	MapManager.show_pack_reveal(text, "res://Image_Assets/Packs/" + art_id + ".png",
+	MapManager.show_pack_reveal(text, "res://Image_Assets/Packs/" + art_id + ".webp",
 			func(): line_advanced.emit())
 	await line_advanced
 	var shown: TextureRect = MapManager._single_gift_pack_rect()

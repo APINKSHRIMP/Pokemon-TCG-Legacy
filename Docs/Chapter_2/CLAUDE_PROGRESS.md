@@ -32,7 +32,8 @@ Newest at the bottom of each list. Next session: read `PLAN.md` section 2, `CLAU
 
 ## Next
 - Astra's people for days 3 to 7 are in `Inbox/11` to `14`: 114 opponents to place.
-- The eight Neo leader decks and `vs1.json`. The Neo Tournament's desk stays shut until both exist (`Tournament.is_ready`). Then I. VS card effects, one scripted test per card.
+- The eight Neo leader decks are Astra's first versions: test, tune and rate them. `vs1.json` holds all 142 cards; Astra is drawing 53 to 142. Then I. VS card effects, one scripted test per card. The Neo Tournament's desk stays shut until
+  the set is in `Set_List.json` (`Tournament.is_ready`).
 - 20 more club decks are in `Inbox/Done/decks_club_06.json` without people: a fifth rotation day (`authored_through` 12, period 5) once 20 more people are chosen.
 
 ## Tools

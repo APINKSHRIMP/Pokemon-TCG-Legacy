@@ -486,7 +486,7 @@ func _load_flat_texture(item_name: String, kind: String) -> Texture2D:
 		KIND_BED:
 			var bed_path := PokemonHome.bed_icon_path(item_name)
 			return load(bed_path) as Texture2D if bed_path != "" else null
-	var path := AssetLookup.resolve(folder, item_name, ".webp" if kind in [KIND_COIN, KIND_COSTUME] else ".png")
+	var path := AssetLookup.resolve(folder, item_name, ".webp" if kind in [KIND_COIN, KIND_COSTUME, KIND_PACK] else ".png")
 	if path != "" and ResourceLoader.exists(path):
 		var tex := load(path) as Texture2D
 		if tex != null:

@@ -1,6 +1,6 @@
 # Decks, cards and people: the rules
 
-Written for the first half of chapter 2 and still true. Claude makes all of these now; Astra only makes maps (`ASTRA_WORK.md`).
+Written for the first half of chapter 2 and still true. Claude makes the decks, data, effects and people; Astra makes the pictures: cards, packs, starter boxes and maps (`ASTRA_WORK.md`).
 
 ## 1. Decks
 
@@ -86,8 +86,7 @@ at 25%: no clipped text, right symbols, right numbers.
   Primarina Sobble Drizzile Inteleon Chewtle Drednaw Dondozo Tatsugiri Anorith Armaldo Lileep Cradily Wimpod Golisopod Klawf Stunfisk
   Clobbopus Grapploct Crabrawler Crabominable Pincurchin. Check the full schedule in `Spreadsheets/Fishing Schedule.xlsx` for others.
 - **Bicycles:** cut `bicycles.png` into single bikes and the empty rack in `Image_Assets/Map_Objects/Bikes/`.
-- **Packs:** `Image_Assets/Packs/neo1_a.png` and so on, 3 designs per Neo set, plus `si1_a.png` and `vs1_a.png` to `_c`. 457x726, the same crimped
-  foil look as `gym1_a.png`. Starter boxes `starterdeck2_a/b/c.png`, matching `starterdeck1_a.png` (455x725).
+- **Packs and starter boxes:** `Image_Assets/Packs/<name>.webp`, 914 x 1452, three designs a set (`ASTRA_WORK.md` has the list).
 - **Sleeves:** pick from `Unused Assets/Images/Sleeves`. Gen 2 for Port Silver, tropical and Alolan for Southern Island. List them with prices in
   the Inbox. These sleeve groups are always sold or given together by one person: van_gogh, Type_, Tapu_, Starter_, onions, oricorio,
   pikachu_kzzzap, 24_.

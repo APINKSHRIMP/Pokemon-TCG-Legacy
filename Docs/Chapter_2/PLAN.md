@@ -171,7 +171,7 @@ VS set data, effects and cards. Venue, registration, 8 leaders, Clair last, 10 f
 
 ## 6. Who does what
 
-**Changed on 24 December 2026, by Olly:** Astra designs, builds and improves the maps and does nothing else (`ASTRA_WORK.md`). Claude does everything else: story, scripts, decks, cards, people, sprites, testing
+**Changed on 24 December 2026, by Olly:** Astra makes everything you can see: the pictures of the Southern Islands and VS cards, all pack and starter deck art, and the maps (`ASTRA_WORK.md`). Claude does everything else: story, scripts, decks, card data and effects, people, sprites, testing
 (`CLAUDE_WORK.md`, with the rules for new content in `CONTENT_RULES.md`). Neither edits the other's files.
 
 Each worker has its own copy of the project (git worktree) and merges to `main` often in small commits.

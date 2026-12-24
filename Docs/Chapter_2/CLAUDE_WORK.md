@@ -4,8 +4,11 @@ Read `PLAN.md` (section 2 wins), then this, then `CLAUDE_PROGRESS.md` for where 
 playtests, no approval between items. Commit to `main` after each finished item. Merge `origin/main` before starting each one, and empty
 `Inbox/` whenever something is in there.
 
-Astra makes the maps and nothing else (`ASTRA_WORK.md`): don't edit a Port Silver, lake, island, train or tournament map, its tile sheet or `Room_Builder/`. After each of its pushes, replay the story scenes, the doors and the walk
-check on the maps it changed. Everything else is yours, decks, cards, people and sprites included (`CONTENT_RULES.md`).
+Astra makes everything you can see (`ASTRA_WORK.md`): the pictures of the VS and Southern Islands cards, all pack and starter deck art, and the maps. Don't edit a Port Silver, lake, island, train or tournament map, its tile sheet or
+`Room_Builder/`. After each of its pushes, replay the story scenes, the doors and the walk check on the maps it changed, and open the new packs and cards once. Everything else is yours, decks, card data and effects, people and sprites
+included (`CONTENT_RULES.md`).
+
+**Olly plays on the main monitor.** Start every Godot run, windowed or not, with `python Scripts/Utilities/quiet_run.py <Godot arguments>`: muted, low priority, on a desktop nobody sees.
 
 ## A. Rules
 1. Medal tiers. 2. League feats on a loss. 3. Hard Mode loss moves the clock like a win. 4. Opening hands for named battles.
@@ -44,4 +47,4 @@ Neo Destiny, Shining slot, dolls, games champion, silver League Points, buyer, t
 From `vs1.json` as it arrives, leaders first. One scripted test per card.
 
 ## J. Taken over from Astra on 24 December
-1. The people of days 3 to 7 (`Inbox/11` to `14`). 2. The eight Neo leader decks. 3. The VS set: data, cards, effects. 4. Goldridge's decks and people, when Olly says so.
+1. The people of days 3 to 7 (`Inbox/11` to `14`). 2. The eight Neo leader decks. 3. The VS set: data and effects (Astra draws the cards). 4. Goldridge's decks and people, when Olly says so.

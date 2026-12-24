@@ -268,7 +268,7 @@ func _load_pack_images(pack_id: String) -> void:
 		child.queue_free()
 	var letters : Array[String] = ["a", "b", "c", "d"]
 	for letter in letters:
-		var path : String = PACK_IMAGES_FOLDER + pack_id + "_" + letter + ".png"
+		var path : String = PACK_IMAGES_FOLDER + pack_id + "_" + letter + ".webp"
 		var tex : Texture2D = _load_texture(path)
 		if tex == null:
 			continue
@@ -335,7 +335,7 @@ func _prefetch_neighbour_packs() -> void:
 		for letter in ["a", "b", "c", "d"]:
 			if not is_inside_tree():
 				return
-			_load_texture(PACK_IMAGES_FOLDER + String(pack_id) + "_" + letter + ".png")
+			_load_texture(PACK_IMAGES_FOLDER + String(pack_id) + "_" + letter + ".webp")
 			await get_tree().process_frame
 
 

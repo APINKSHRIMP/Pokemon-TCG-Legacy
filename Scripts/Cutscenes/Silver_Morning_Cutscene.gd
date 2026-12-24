@@ -154,7 +154,7 @@ func run_owner() -> void:
 		GameState.progress[DECK_KEY] = deck
 		GameState.grant_starter_deck(deck)
 		GameState.save_progress()
-		MapManager.show_pack_reveal(GOT_DECK_TEXT % deck, "res://Image_Assets/Packs/%s.png" % DECKS[deck],
+		MapManager.show_pack_reveal(GOT_DECK_TEXT % deck, "res://Image_Assets/Packs/%s.webp" % DECKS[deck],
 				func(): line_advanced.emit())
 		await line_advanced
 		close_box()
