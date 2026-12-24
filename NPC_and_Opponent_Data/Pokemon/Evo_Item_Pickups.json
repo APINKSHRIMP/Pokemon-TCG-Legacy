@@ -19,7 +19,7 @@
 		{"id": "silver_tower", "item": "up-grade", "at": ["Tower_Front", 118, 40]}
 	],
 	"Port_Silver_Lake": [
-		{"id": "lake_inlet", "item": "dragon-scale", "at": [2508, 712]}
+		{"id": "lake_inlet", "item": "dragon-scale", "at": [2628, 1123]}
 	],
 	"Southern_Island": [
 		{"id": "island_palms", "item": "shiny-stone", "at": [930, 335]}

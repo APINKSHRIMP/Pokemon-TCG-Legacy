@@ -20,6 +20,57 @@ const FX_BEACH := 6
 
 const TILE := 16
 
+# Every sheet built by Room_Builder/town_kit.py starts with the same tiles in the same places
+# (town_kit.fx_lines() prints this list).
+const TOWN_KIT := [
+	["sea", 0, 0, 1, 1, 1],   # deep
+	["sea", 2, 0, 3, 1, 0.75],   # mid
+	["sea", 4, 0, 5, 1, 0.5],   # light
+	["pond", 6, 0, 7, 1],   # pond
+	["pond", 8, 0, 9, 1],   # pool
+	["pond", 10, 0, 11, 1],   # lake
+	["pond", 12, 0, 13, 1],   # tarn
+	["pond", 14, 0, 15, 1],   # tarn_mid
+	["pond", 16, 0, 17, 1],   # tarn_light
+	["gust", 18, 0, 19, 1],   # grass
+	["gust", 20, 0, 21, 1],   # meadow
+	["gust", 22, 0, 23, 1],   # moss
+	["gust", 24, 0, 25, 1],   # moss_dark
+	["canopy", 0, 2, 2, 4],   # round
+	["canopy", 3, 2, 5, 4],   # round_dark
+	["canopy", 6, 2, 9, 5],   # large
+	["canopy", 10, 2, 13, 5],   # large_dark
+	["canopy", 14, 2, 17, 5],   # pink
+	["canopy", 18, 2, 21, 4],   # palm
+	["canopy", 22, 2, 24, 4],   # bottle
+	["canopy", 25, 2, 28, 4],   # cone
+	["canopy", 29, 2, 31, 4],   # root
+	["canopy", 32, 2, 35, 4],   # cloud
+	["canopy", 36, 2, 39, 6],   # fir
+	["canopy", 40, 2, 43, 6],   # fir_dark
+	["canopy", 44, 2, 47, 6],   # shag
+	["canopy", 48, 2, 51, 5],   # shag_dark
+	["canopy", 52, 2, 55, 6],   # oak
+	["canopy", 56, 2, 59, 6],   # oak_dark
+	["canopy", 0, 7, 4, 11],   # plaza
+	["canopy", 5, 7, 7, 9],   # olive
+	["canopy", 8, 7, 10, 9],   # night
+	["canopy", 11, 7, 13, 10],   # pear
+	["canopy", 14, 7, 16, 9],   # small
+	["canopy", 17, 7, 19, 9],   # small_dark
+	["canopy", 20, 7, 22, 9],   # pink_small
+	["canopy", 23, 7, 26, 10],   # blossom
+	["canopy", 27, 7, 30, 11],   # silver_fir
+	["canopy", 31, 7, 34, 11],   # silver_fir_dark
+	["canopy", 35, 7, 38, 11],   # teal_fir
+	["canopy", 39, 7, 42, 10],   # teal_shag
+	["canopy", 43, 7, 45, 9],   # teal_round
+	["canopy", 46, 7, 48, 9],   # silver_round
+	["canopy", 49, 7, 52, 11],   # birch
+	["canopy", 53, 7, 56, 10],   # snowy
+	["canopy", 57, 7, 59, 9],   # snowy_small
+]
+
 const SHEETS := {
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Celeste_Harbour.png": [
 		# Trees
@@ -81,6 +132,8 @@ const SHEETS := {
 		["gust", 20, 8, 21, 9],       # ground grass
 		# Left still on purpose: flower box (28,21-22).
 	],
+	"res://Image_Assets/Map_Sheets/Image_Sheets/Port_Silver.png": TOWN_KIT,
+	"res://Image_Assets/Map_Sheets/Image_Sheets/Port_Silver_Lake.png": TOWN_KIT,
 }
 
 static var _textures := {}   # sheet path -> ImageTexture (or null when the sheet has no FX)

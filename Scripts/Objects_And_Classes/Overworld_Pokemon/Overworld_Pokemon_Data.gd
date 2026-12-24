@@ -103,7 +103,7 @@ const DEFAULT_TANK_SIZE := Vector2(60, 26)
 ## either way.
 const TANK_SIZE_VARIATION := 0.1
 
-const STATIC_PATTERNS := ["idle_cycle", "idle_random", "idle_down", "patrol_line", "patrol_square"]
+const STATIC_PATTERNS := ["idle_cycle", "idle_random", "idle_down", "patrol_line", "patrol_square", "asleep_on_roof"]
 
 ## The ways a skittish Pokémon may bolt when the player gets close.
 const SKITTISH_FLEE_DIRECTIONS := ["left", "right", "up", "down"]

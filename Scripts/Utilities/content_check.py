@@ -50,6 +50,7 @@ NEVER_OPPONENT_DECKS = {"Conversion 2", "Conversion 3", "Dark Cuties", "Cuties T
 
 # Doors that point at a scene that doesn't exist ON PURPOSE (inert until a later area).
 INERT_DOOR_TARGETS = {("TrainStation", "Aurum_Town"), ("TrainStation", "Town_3"),
+                      ("Port_Silver_Station", "Town_3"),
                       ("Fish_Shop", "Fish_Shop_Upstairs")}
 
 # Characters deliberately defined on more than one map (same person, different place).

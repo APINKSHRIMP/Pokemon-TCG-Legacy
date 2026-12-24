@@ -1,10 +1,11 @@
-"""Builds the rooms of Port Silver, the train and the island huts from room_kit and room_props.
+"""Builds Port Silver itself, its lake and rooms, the train and the island huts from room_kit, town_kit and room_props.
 
-    py -3 Scripts/Utilities/Room_Builder/build_rooms.py [room ...]        (no names = every room)
-    py -3 Scripts/Utilities/Room_Builder/build_rooms.py --look FOLDER [room ...]   pictures only, 3x
+    py -3 Scripts/Utilities/Room_Builder/build_rooms.py [map ...]        (no names = every one)
+    py -3 Scripts/Utilities/Room_Builder/build_rooms.py --look FOLDER [map ...]   pictures only, rooms at 3x
 
-Saving a room writes its tile sheet and its scene (collision, doors, lights, markers), the spawn point in
-its map script and the people with a spot of their own in Characters/<map>.json. Import afterwards.
+Saving a map writes its tile sheets and its scene (collision, doors, lights, markers), the spawn point in
+its map script, the people with a spot of their own in Characters/<map>.json and what its signs say in
+Interactables_Data.json. Import afterwards.
 """
 import sys
 
@@ -12,16 +13,25 @@ import room_props
 
 room_props.load()
 
+import map_silver_city
+import map_silver_lake
 import rooms_hotel
 import rooms_town
+import town_kit
 from room_kit import Image
 
 ROOMS = {}
+ROOMS.update(map_silver_city.MAPS)
+ROOMS.update(map_silver_lake.MAPS)
 ROOMS.update(rooms_hotel.ROOMS)
 ROOMS.update(rooms_town.ROOMS)
 
 
 def look(room, folder):
+    if isinstance(room, town_kit.Town):
+        spots = [m[1:3] for m in room.markers] + [p[1:3] for p in room.people] + [room.spawn]
+        town_kit.picture(room, spots).convert("RGB").save("%s/%s.png" % (folder, room.name))
+        return
     whole = Image.new("RGBA", (room.w, room.h), (24, 24, 32, 255))
     whole.alpha_composite(room.ground)
     body = Image.new("RGBA", (12, 21), (226, 60, 120, 170))

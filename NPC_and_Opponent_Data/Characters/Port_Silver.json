@@ -69,10 +69,7 @@
       }
     },
     "Tourist With A Map": {
-      "at": [
-        1985,
-        560
-      ],
+      "at": [1978, 482],
       "days": "1-3",
       "times": "M,A",
       "move": "idle_up",
@@ -573,18 +570,12 @@
         {
           "days": "4",
           "times": "M",
-          "at": [
-            2880,
-            690
-          ]
+          "at": [2400, 470]
         },
         {
           "days": "7",
           "times": "E",
-          "at": [
-            2880,
-            690
-          ]
+          "at": [2400, 470]
         }
       ],
       "sleeve": "Van_Gogh_Sunflora"
@@ -1221,10 +1212,7 @@
       "sleeve": "Pokemon_Blocks"
     },
     "School Kid Harvey": {
-      "at": [
-        2440,
-        1447
-      ],
+      "at": [2486, 1446],
       "move": "idle_random",
       "says": {
         "meet": "I've put nineteen coins in the claw machine to win a keyring. It's a really good keyring.",
@@ -1410,18 +1398,12 @@
         {
           "days": "5",
           "times": "E",
-          "at": [
-            2760,
-            957
-          ]
+          "at": [2760, 1440]
         },
         {
           "days": "7",
           "times": "N",
-          "at": [
-            2760,
-            957
-          ]
+          "at": [2760, 1440]
         }
       ],
       "sleeve": "Umbreon_Chib"

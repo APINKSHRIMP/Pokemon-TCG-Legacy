@@ -22,10 +22,6 @@ const COLLISION_OFFSET := Vector2(0, 5)
 const RESTING_Z := 1
 ## Asleep at the foot of YOUR bed: over the bed sprite (the bedroom's own hop uses 2 too).
 const ON_PLAYER_BED_Z := 2
-## The sleeping "z": seconds per float, how far it rises (world px), its size.
-const SLEEP_Z_PERIOD := 1.8
-const SLEEP_Z_RISE := 10.0
-const SLEEP_Z_FONT_SIZE := 9
 
 ## How close (world px, centre to centre) counts as bumping.
 const BUMP_DISTANCE := 18.0
@@ -72,7 +68,6 @@ var _talking: bool = false
 var resting: bool = false
 var asleep: bool = false
 var seat: Vector2 = Vector2.ZERO
-var _sleep_z: Label = null
 ## MEETINGS: in one now / seconds until it can meet again / walks left heading away from
 ## `_avoid_from` (where the other one was).
 var meeting: bool = false
@@ -120,10 +115,7 @@ func fall_asleep() -> void:
 	velocity = Vector2.ZERO
 	animating = false
 	set_facing("down")
-	_frame = 0
-	_apply_region()
-	if _sleep_z == null:
-		_start_sleep_z()
+	start_sleep_z()
 
 
 func wake_up() -> void:
@@ -131,9 +123,7 @@ func wake_up() -> void:
 		return
 	asleep = false
 	animating = true
-	if _sleep_z != null:
-		_sleep_z.free()   # now, not at frame end: its looping tween's callbacks use _sleep_z
-		_sleep_z = null
+	stop_sleep_z()
 
 
 func _template_ready() -> void:
@@ -161,27 +151,6 @@ func _template_ready() -> void:
 		set_facing("down")
 		if asleep:
 			fall_asleep()
-
-
-func _start_sleep_z() -> void:
-	_sleep_z = Label.new()
-	_sleep_z.text = "z"
-	_sleep_z.add_theme_font_size_override("font_size", SLEEP_Z_FONT_SIZE)
-	_sleep_z.add_theme_color_override("font_color", Color(1, 1, 1))
-	_sleep_z.add_theme_color_override("font_outline_color", Color(0.1, 0.1, 0.2))
-	_sleep_z.add_theme_constant_override("outline_size", 3)
-	_sleep_z.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_sleep_z.z_index = 5
-	add_child(_sleep_z)
-	var top := (art_top - cell.y * 0.5) * draw_scale()
-	var start := Vector2(4, top - 10)
-	var tween := _sleep_z.create_tween().set_loops()
-	tween.tween_callback(func():
-		_sleep_z.position = start
-		_sleep_z.modulate.a = 0.0)
-	tween.tween_property(_sleep_z, "modulate:a", 1.0, SLEEP_Z_PERIOD * 0.3)
-	tween.parallel().tween_property(_sleep_z, "position", start + Vector2(4, -SLEEP_Z_RISE), SLEEP_Z_PERIOD)
-	tween.tween_property(_sleep_z, "modulate:a", 0.0, SLEEP_Z_PERIOD * 0.3)
 
 
 func is_interactable() -> bool:

@@ -6,6 +6,7 @@ Art comes from the game's own sheets and from the bought LimeZu "Modern Interior
 itself may not be shared, so it stays in the PACK folder and only finished rooms go in the project.
 """
 import base64
+import json
 import os
 import re
 import struct
@@ -228,17 +229,231 @@ def sea_window(w, h, frame=(248, 248, 248, 255), panes=2, sill=True):
     return out
 
 
-class Room:
-    """One room. Everything is in pixels from the top left corner; the floor starts at (SIDE, wall)."""
+class Area:
+    """A composed map: two pictures (under and over the people) with its solids, doors, lights and markers.
+    Everything is in pixels from the top left corner."""
 
-    def __init__(self, name, cols, rows, wall, floor, wall_rows=3, script=None):
+    def __init__(self, name, cols, rows, script=None):
         self.name, self.w, self.h = name, cols * T, rows * T
         self.script = script or name
-        self.wall = wall_rows * T
         self.ground = Image.new("RGBA", (self.w, self.h))
         self.over = Image.new("RGBA", (self.w, self.h))
-        self.solids, self.markers, self.lights, self.doors, self.people = [], [], [], [], []
+        self.solids, self.markers, self.lights, self.doors, self.people, self.fishing = [], [], [], [], [], []
+        self.signs = []          # (name, text, x, y, w, h): what can be read, and where you stand to read it
         self.spawn = (self.w // 2, self.h - 40)
+
+    # -- things ------------------------------------------------------------------------------------
+    def put(self, im, x, y, over=False):
+        """Flat, by its top left corner."""
+        (self.over if over else self.ground).alpha_composite(im, (round(x), round(y)))
+
+    def lay(self, im, cx, cy):
+        """On the floor, centred: rugs and mats."""
+        self.put(im, cx - im.width // 2, cy - im.height // 2)
+
+    def stand(self, im, cx, base, solid=True, depth=None, width=None, tall=True):
+        """Furniture standing on the line `base`. What rises above its solid part is drawn over anyone behind it."""
+        x, y = round(cx - im.width / 2), round(base - im.height)
+        depth = min(im.height, depth or max(12, round(im.height * 0.62)))
+        cut_at = im.height - depth
+        if solid and tall and cut_at > 0:
+            self.put(im.crop((0, cut_at, im.width, im.height)), x, y + cut_at)
+            self.put(im.crop((0, 0, im.width, cut_at)), x, y, over=True)
+        else:
+            self.put(im, x, y)
+        if solid:
+            wide = width or im.width
+            self.solid(cx - wide / 2, base - depth, wide, max(4, depth - HEAD_ROOM))
+        return x, y
+
+    def solid(self, x, y, w, h):
+        self.solids.append((x + w / 2, y + h / 2, w, h))
+
+    def marker(self, name, x, y, parent="."):
+        self.markers.append((name, x, y, parent))
+
+    def person(self, name, x, y):
+        """Somebody with a fixed spot of their own in Characters/<map>.json: build_rooms moves it there."""
+        self.people.append((name, x, y, "."))
+
+    def light(self, x, y, scale=1.4, energy=0.33):
+        self.lights.append((x, y, scale, energy))
+
+    def door(self, target, x, y, side="above", size=None):
+        """side: "above" for the way out at the bottom, "below" for a door in the back wall."""
+        self.doors.append((target, x, y, side, size or ((36, 10) if side == "above" else (28, 12))))
+
+    # -- output ------------------------------------------------------------------------------------
+    def pictures(self):
+        """(layer, z, picture, the same picture with only what glows at night or None), bottom first."""
+        return [("Ground", -3, self.ground, None), ("Overhead", 10, self.over, None)]
+
+    def first_tiles(self):
+        """Tiles that must keep a fixed place at the top of the sheet: a picture as wide as the sheet, or None."""
+        return None
+
+    def more_layers(self):
+        """Layers laid tile by tile from first_tiles(): (layer, z, [(column, row, tile number)])."""
+        return []
+
+    def save(self, across=64):
+        atlas, glow, index, layers = [], [], {}, []
+        dark = Image.new("RGBA", (T, T))
+        first = self.first_tiles()
+        if first:
+            for i in range(across * (first.height // T)):
+                tile = first.crop((i % across * T, i // across * T, i % across * T + T, i // across * T + T))
+                atlas.append(tile)
+                glow.append(dark)
+                index.setdefault((tile.tobytes(), dark.tobytes()), i)
+        for layer, z, im, lit in self.pictures():
+            cells = []
+            for cy in range(self.h // T):
+                for cx in range(self.w // T):
+                    box = (cx * T, cy * T, cx * T + T, cy * T + T)
+                    tile = im.crop(box)
+                    data = tile.tobytes()
+                    if not any(data[3::4]):
+                        continue
+                    shine = lit.crop(box) if lit else dark
+                    key = (data, shine.tobytes())
+                    if key not in index:
+                        index[key] = len(atlas)
+                        atlas.append(tile)
+                        glow.append(shine)
+                    cells.append((cx, cy, index[key]))
+            if cells:
+                layers.append((layer, z, cells))
+        layers += self.more_layers()
+        rows = (len(atlas) + across - 1) // across
+        for tiles, ending in ((atlas, ""), (glow, "_Open_Lights")):
+            if ending and all(tile is dark or not tile.getbbox() for tile in glow):
+                continue
+            out = Image.new("RGBA", (across * T, rows * T))
+            for i, tile in enumerate(tiles):
+                out.paste(tile, (i % across * T, i // across * T))
+            out.save(os.path.join(PROJECT, SHEETS, self.name + ending + ".png"), optimize=True)
+        self._scene(layers, len(atlas), across)
+        self._script()
+        self._people()
+        self._read()
+
+    def _scene(self, layers, count, across):
+        sub, body, shapes = [], [], {}
+
+        def shape(w, h):
+            key = (round(w, 1), round(h, 1))
+            if key not in shapes:
+                shapes[key] = "Box_%d" % (len(shapes) + 1)
+                sub.append('[sub_resource type="RectangleShape2D" id="%s"]\nsize = Vector2(%g, %g)\n' % ((shapes[key],) + key))
+            return shapes[key]
+
+        solids, doors, lights = [], [], []
+        for i, (x, y, w, h) in enumerate(self.solids, 1):
+            solids.append('[node name="Solid%d" type="CollisionShape2D" parent="Collision"]\nposition = Vector2(%g, %g)\nshape = SubResource("%s")\n'
+                          % (i, x, y, shape(w, h)))
+        for target, x, y, side, size in self.doors:
+            doors.append('[node name="DoorArea_%s" type="CollisionShape2D" parent="Door Areas"]\nposition = Vector2(%g, %g)\nshape = SubResource("%s")\n'
+                         'metadata/target_scene = "res://Scenes/Map_Scenes/%s.tscn"\nmetadata/spawn_side = "%s"\n'
+                         % (target, x, y, shape(*size), target, side))
+        for i, (x, y, scale, energy) in enumerate(self.lights, 1):
+            lights.append('[node name="Lantern%d" type="PointLight2D" parent="LIGHTS"]\nposition = Vector2(%g, %g)\ncolor = Color(1, 0.73, 0.42, 1)\n'
+                          'energy = %g\ntexture = SubResource("Glow")\ntexture_scale = %g\n' % (i, x, y, energy, scale))
+        head = ['[gd_scene format=4]\n',
+                '[ext_resource type="Script" path="res://Scripts/Map_Scripts/%s.gd" id="1"]' % self.script,
+                '[ext_resource type="Texture2D" path="res://%s/%s.png" id="2"]' % (SHEETS, self.name),
+                '[ext_resource type="PackedScene" path="res://Scenes/Objects/Player_Object_Scene.tscn" id="3"]\n']
+        if lights:
+            sub.append('[sub_resource type="Gradient" id="Fade"]\noffsets = PackedFloat32Array(0, 0.42, 1)\n'
+                       'colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.48, 1, 1, 1, 0)\n')
+            sub.append('[sub_resource type="GradientTexture2D" id="Glow"]\ngradient = SubResource("Fade")\nwidth = 128\nheight = 128\n'
+                       'fill = 1\nfill_from = Vector2(0.5, 0.5)\nfill_to = Vector2(1, 0.5)\n')
+        tiles = "\n".join("%d:%d/0 = 0" % (i % across, i // across) for i in range(count))
+        sub.append('[sub_resource type="TileSetAtlasSource" id="Atlas"]\ntexture = ExtResource("2")\n%s\n' % tiles)
+        sub.append('[sub_resource type="TileSet" id="Tiles"]\nsources/0 = SubResource("Atlas")\n')
+        body.append('[node name="%s" type="Node2D"]\nscript = ExtResource("1")\n' % self.name)
+        body.append('[node name="TILE_MAPS" type="Node2D" parent="."]\n')
+        for group in dict.fromkeys(layer.split("/")[0] for layer, _, _ in layers if "/" in layer):
+            body.append('[node name="%s" type="Node2D" parent="TILE_MAPS"]\n' % group)
+        for layer, z, cells in layers:
+            group, _, layer = layer.rpartition("/")
+            raw = struct.pack("<H", 0) + b"".join(
+                struct.pack("<hhHHHH", cx, cy, 0, i % across, i // across, 0) for cx, cy, i in cells)
+            body.append('[node name="%s" type="TileMapLayer" parent="TILE_MAPS%s"]\nz_index = %d\ntile_map_data = PackedByteArray("%s")\n'
+                        'tile_set = SubResource("Tiles")\n' % (layer, "/" + group if group else "", z, base64.b64encode(raw).decode()))
+        body.append('[node name="Collision" type="StaticBody2D" parent="."]\n')
+        body += solids
+        body.append('[node name="LIGHTS" type="Node2D" parent="."]\n')
+        body += lights
+        if self.fishing:
+            head[-1:] = [head[-1].rstrip("\n"),
+                         '[ext_resource type="Script" path="res://Scripts/Objects_And_Classes/Fishing/Fishing_Zone.gd" id="4"]\n']
+            body.append('[node name="FishingAreas" type="Area2D" parent="."]\nscript = ExtResource("4")\n')
+            for name, x, y, w, h in self.fishing:
+                body.append('[node name="%s" type="CollisionShape2D" parent="FishingAreas"]\nposition = Vector2(%g, %g)\nshape = SubResource("%s")\n'
+                            % (name, x, y, shape(w, h)))
+        if self.signs:
+            head[-1:] = [head[-1].rstrip("\n"),
+                         '[ext_resource type="Script" path="res://Scripts/Map_Scripts/Interactables_Script.gd" id="5"]\n']
+            body.append('[node name="Interactables" type="Area2D" parent="."]\nscript = ExtResource("5")\n')
+            for name, _, x, y, w, h in self.signs:
+                body.append('[node name="%s" type="CollisionShape2D" parent="Interactables"]\nposition = Vector2(%g, %g)\nshape = SubResource("%s")\n'
+                            % (name, x, y, shape(w, h)))
+        for parent in dict.fromkeys(m[3] for m in self.markers if m[3] != "."):
+            body.append('[node name="%s" type="Node2D" parent="."]\n' % parent)
+        for name, x, y, parent in self.markers:
+            body.append('[node name="%s" type="Marker2D" parent="%s"]\nposition = Vector2(%g, %g)\n' % (name, parent, x, y))
+        body.append('[node name="NPCS" type="Node2D" parent="."]\n')
+        body.append('[node name="OPPONENTS" type="Node2D" parent="."]\n')
+        body.append('[node name="Player" parent="." instance=ExtResource("3")]\nposition = Vector2(%g, %g)\n' % self.spawn)
+        body.append('[node name="Door Areas" type="Area2D" parent="."]\n')
+        body += doors
+        body.append('[node name="UILAYER" type="CanvasLayer" parent="."]\n')
+        with open(os.path.join(PROJECT, SCENES, self.name + ".tscn"), "w", encoding="utf-8", newline="\n") as f:
+            f.write("\n".join(head + sub + body))
+
+    def _people(self):
+        path = os.path.join(PROJECT, "NPC_and_Opponent_Data", "Characters", self.name + ".json")
+        if not self.people:
+            return
+        with open(path, encoding="utf-8", newline="") as f:
+            text = f.read()
+        for name, x, y, _ in self.people:
+            text, found = re.subn(r'("%s": \{.*?"at": )\[[^\]]*\]' % re.escape(name), r"\g<1>[%d, %d]" % (x, y), text, count=1, flags=re.S)
+            if not found:
+                raise SystemExit("%s: nobody called %s" % (self.name, name))
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+
+    def _read(self):
+        """What the signs say goes into the game's list of things to read."""
+        if not self.signs:
+            return
+        path = os.path.join(PROJECT, "Map_Data", "Interactables_Data.json")
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        data[self.name] = {name: text for name, text, *_ in self.signs}
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(data, ensure_ascii=False, indent="\t") + "\n")
+
+    def _script(self):
+        """The map script keeps the spawn point, so it is moved with the room."""
+        path = os.path.join(PROJECT, "Scripts", "Map_Scripts", self.script + ".gd")
+        with open(path, encoding="utf-8", newline="") as f:
+            text = f.read()
+        new = re.sub(r"(func get_default_spawn\(\) -> Vector2: return Vector2\()[^)]*\)",
+                     lambda m: "%s%g, %g)" % ((m.group(1),) + self.spawn), text)
+        if new != text:
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                f.write(new)
+
+
+class Room(Area):
+    """One room; the floor starts at (SIDE, wall)."""
+
+    def __init__(self, name, cols, rows, wall, floor, wall_rows=3, script=None):
+        super().__init__(name, cols, rows, script)
+        self.wall = wall_rows * T
         self._shell(wall, floor)
 
     # -- the shell ---------------------------------------------------------------------------------
@@ -301,50 +516,10 @@ class Room:
         x = w - SIDE if right else SIDE - 1
         g.paste(LINE, (x, self.wall - 1, x + 1, self.h))
 
-    # -- things ------------------------------------------------------------------------------------
-    def put(self, im, x, y, over=False):
-        """Flat, by its top left corner."""
-        (self.over if over else self.ground).alpha_composite(im, (round(x), round(y)))
-
+    # -- on the walls ------------------------------------------------------------------------------
     def hang(self, im, cx, y):
         """On the back wall, centred on cx with its top at y."""
         self.put(im, cx - im.width // 2, y)
-
-    def lay(self, im, cx, cy):
-        """On the floor, centred: rugs and mats."""
-        self.put(im, cx - im.width // 2, cy - im.height // 2)
-
-    def stand(self, im, cx, base, solid=True, depth=None, width=None, tall=True):
-        """Furniture standing on the line `base`. What rises above its solid part is drawn over anyone behind it."""
-        x, y = round(cx - im.width / 2), round(base - im.height)
-        depth = min(im.height, depth or max(12, round(im.height * 0.62)))
-        cut_at = im.height - depth
-        if solid and tall and cut_at > 0:
-            self.put(im.crop((0, cut_at, im.width, im.height)), x, y + cut_at)
-            self.put(im.crop((0, 0, im.width, cut_at)), x, y, over=True)
-        else:
-            self.put(im, x, y)
-        if solid:
-            wide = width or im.width
-            self.solid(cx - wide / 2, base - depth, wide, max(4, depth - HEAD_ROOM))
-        return x, y
-
-    def solid(self, x, y, w, h):
-        self.solids.append((x + w / 2, y + h / 2, w, h))
-
-    def marker(self, name, x, y, parent="."):
-        self.markers.append((name, x, y, parent))
-
-    def person(self, name, x, y):
-        """Somebody with a fixed spot of their own in Characters/<map>.json: build_rooms moves it there."""
-        self.people.append((name, x, y, "."))
-
-    def light(self, x, y, scale=1.4, energy=0.33):
-        self.lights.append((x, y, scale, energy))
-
-    def door(self, target, x, y, side="above", size=None):
-        """side: "above" for the way out at the bottom, "below" for a door in the back wall."""
-        self.doors.append((target, x, y, side, size or ((36, 10) if side == "above" else (28, 12))))
 
     def way_out(self, target, x=None, mat=None):
         """A gap in the front wall with a mat in it."""
@@ -363,111 +538,3 @@ class Room:
         """A door in the back wall."""
         self.put(im, cx - im.width // 2, self.wall - im.height)
         self.door(target, cx, self.wall - 3, "below")
-
-    # -- output ------------------------------------------------------------------------------------
-    def save(self):
-        cells, atlas, index = {"Ground": [], "Overhead": []}, [], {}
-        for layer, im in (("Ground", self.ground), ("Overhead", self.over)):
-            for cy in range(self.h // T):
-                for cx in range(self.w // T):
-                    tile = im.crop((cx * T, cy * T, cx * T + T, cy * T + T))
-                    data = tile.tobytes()
-                    if not any(data[3::4]):
-                        continue
-                    if data not in index:
-                        index[data] = len(atlas)
-                        atlas.append(tile)
-                    cells[layer].append((cx, cy, index[data]))
-        across = 64
-        rows = (len(atlas) + across - 1) // across
-        out = Image.new("RGBA", (across * T, rows * T))
-        for i, tile in enumerate(atlas):
-            out.paste(tile, (i % across * T, i // across * T))
-        out.save(os.path.join(PROJECT, SHEETS, self.name + ".png"), optimize=True)
-        self._scene(cells, len(atlas), across)
-        self._script()
-        self._people()
-
-    def _scene(self, cells, count, across):
-        sub, body, shapes = [], [], {}
-
-        def shape(w, h):
-            key = (round(w, 1), round(h, 1))
-            if key not in shapes:
-                shapes[key] = "Box_%d" % (len(shapes) + 1)
-                sub.append('[sub_resource type="RectangleShape2D" id="%s"]\nsize = Vector2(%g, %g)\n' % ((shapes[key],) + key))
-            return shapes[key]
-
-        solids, doors, lights = [], [], []
-        for i, (x, y, w, h) in enumerate(self.solids, 1):
-            solids.append('[node name="Solid%d" type="CollisionShape2D" parent="Collision"]\nposition = Vector2(%g, %g)\nshape = SubResource("%s")\n'
-                          % (i, x, y, shape(w, h)))
-        for target, x, y, side, size in self.doors:
-            doors.append('[node name="DoorArea_%s" type="CollisionShape2D" parent="Door Areas"]\nposition = Vector2(%g, %g)\nshape = SubResource("%s")\n'
-                         'metadata/target_scene = "res://Scenes/Map_Scenes/%s.tscn"\nmetadata/spawn_side = "%s"\n'
-                         % (target, x, y, shape(*size), target, side))
-        for i, (x, y, scale, energy) in enumerate(self.lights, 1):
-            lights.append('[node name="Lantern%d" type="PointLight2D" parent="LIGHTS"]\nposition = Vector2(%g, %g)\ncolor = Color(1, 0.73, 0.42, 1)\n'
-                          'energy = %g\ntexture = SubResource("Glow")\ntexture_scale = %g\n' % (i, x, y, energy, scale))
-        head = ['[gd_scene format=4]\n',
-                '[ext_resource type="Script" path="res://Scripts/Map_Scripts/%s.gd" id="1"]' % self.script,
-                '[ext_resource type="Texture2D" path="res://%s/%s.png" id="2"]' % (SHEETS, self.name),
-                '[ext_resource type="PackedScene" path="res://Scenes/Objects/Player_Object_Scene.tscn" id="3"]\n']
-        if lights:
-            sub.append('[sub_resource type="Gradient" id="Fade"]\noffsets = PackedFloat32Array(0, 0.42, 1)\n'
-                       'colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.48, 1, 1, 1, 0)\n')
-            sub.append('[sub_resource type="GradientTexture2D" id="Glow"]\ngradient = SubResource("Fade")\nwidth = 128\nheight = 128\n'
-                       'fill = 1\nfill_from = Vector2(0.5, 0.5)\nfill_to = Vector2(1, 0.5)\n')
-        tiles = "\n".join("%d:%d/0 = 0" % (i % across, i // across) for i in range(count))
-        sub.append('[sub_resource type="TileSetAtlasSource" id="Atlas"]\ntexture = ExtResource("2")\n%s\n' % tiles)
-        sub.append('[sub_resource type="TileSet" id="Tiles"]\nsources/0 = SubResource("Atlas")\n')
-        body.append('[node name="%s" type="Node2D"]\nscript = ExtResource("1")\n' % self.name)
-        body.append('[node name="TILE_MAPS" type="Node2D" parent="."]\n')
-        for layer, z in (("Ground", -3), ("Overhead", 10)):
-            if not cells[layer]:
-                continue
-            raw = struct.pack("<H", 0) + b"".join(
-                struct.pack("<hhHHHH", cx, cy, 0, i % across, i // across, 0) for cx, cy, i in cells[layer])
-            body.append('[node name="%s" type="TileMapLayer" parent="TILE_MAPS"]\nz_index = %d\ntile_map_data = PackedByteArray("%s")\n'
-                        'tile_set = SubResource("Tiles")\n' % (layer, z, base64.b64encode(raw).decode()))
-        body.append('[node name="Collision" type="StaticBody2D" parent="."]\n')
-        body += solids
-        body.append('[node name="LIGHTS" type="Node2D" parent="."]\n')
-        body += lights
-        for parent in dict.fromkeys(m[3] for m in self.markers if m[3] != "."):
-            body.append('[node name="%s" type="Node2D" parent="."]\n' % parent)
-        for name, x, y, parent in self.markers:
-            body.append('[node name="%s" type="Marker2D" parent="%s"]\nposition = Vector2(%g, %g)\n' % (name, parent, x, y))
-        body.append('[node name="NPCS" type="Node2D" parent="."]\n')
-        body.append('[node name="OPPONENTS" type="Node2D" parent="."]\n')
-        body.append('[node name="Player" parent="." instance=ExtResource("3")]\nposition = Vector2(%g, %g)\n' % self.spawn)
-        body.append('[node name="Door Areas" type="Area2D" parent="."]\n')
-        body += doors
-        body.append('[node name="UILAYER" type="CanvasLayer" parent="."]\n')
-        with open(os.path.join(PROJECT, SCENES, self.name + ".tscn"), "w", encoding="utf-8", newline="\n") as f:
-            f.write("\n".join(head + sub + body))
-
-    def _people(self):
-        path = os.path.join(PROJECT, "NPC_and_Opponent_Data", "Characters", self.name + ".json")
-        if not self.people:
-            return
-        with open(path, encoding="utf-8", newline="") as f:
-            text = f.read()
-        for name, x, y, _ in self.people:
-            text, found = re.subn(r'("%s": \{.*?"at": )\[[^\]]*\]' % re.escape(name), r"\g<1>[%d, %d]" % (x, y), text, count=1, flags=re.S)
-            if not found:
-                raise SystemExit("%s: nobody called %s" % (self.name, name))
-        with open(path, "w", encoding="utf-8", newline="") as f:
-            f.write(text)
-
-    def _script(self):
-        """The map script keeps the spawn point, so it is moved with the room."""
-        path = os.path.join(PROJECT, "Scripts", "Map_Scripts", self.script + ".gd")
-        with open(path, encoding="utf-8", newline="") as f:
-            text = f.read()
-        new = re.sub(r"(func get_default_spawn\(\) -> Vector2: return Vector2\()[^)]*\)",
-                     lambda m: "%s%g, %g)" % ((m.group(1),) + self.spawn), text)
-        if new != text:
-            with open(path, "w", encoding="utf-8", newline="") as f:
-                f.write(new)
-

@@ -302,7 +302,7 @@ func _spawn_at(point: Dictionary, config: Dictionary) -> OverworldPokemon:
 		spawn_pos = Vector2(randf_range(region.position.x, region.end.x),
 				randf_range(region.position.y, region.end.y)).round()
 	# Elbow room: this roll is dropped if one of its own kind is already out too close.
-	if not preview and _is_crowded(template, spawn_pos):
+	if not preview and _is_crowded(point, spawn_pos):
 		return null
 	var pokemon := make_pokemon(template)
 	if pokemon == null:
@@ -392,17 +392,24 @@ func _clear_flock(id: String) -> void:
 
 ## True if a Pokémon of the same kind is already out within GROUND_SPACING of
 ## `spawn_pos` (a global position).
-func _is_crowded(template: String, spawn_pos: Vector2) -> bool:
-	var surfacing := template == "surfacing"
+func _is_crowded(point: Dictionary, spawn_pos: Vector2) -> bool:
+	var level := _level_of(point)
+	if level == "roof":
+		return false
 	for pokemon in _live.values():
-		if not is_instance_valid(pokemon):
-			continue
-		if (str(pokemon.spawn_point.get("template", "")) == "surfacing") != surfacing:
+		if not is_instance_valid(pokemon) or _level_of(pokemon.spawn_point) != level:
 			continue
 		var offset: Vector2 = (pokemon.global_position - spawn_pos).abs()
 		if offset.x <= GROUND_SPACING.x and offset.y <= GROUND_SPACING.y:
 			return true
 	return false
+
+
+## Only Pokémon in the same place get in each other's way: in the water, on the roofs, on the ground.
+func _level_of(point: Dictionary) -> String:
+	if str(point.get("template", "")) == "surfacing":
+		return "water"
+	return "roof" if str(point.get("pattern", "")) == "asleep_on_roof" else "ground"
 
 
 # ============================================================

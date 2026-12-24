@@ -8,6 +8,7 @@ extends OverworldPokemon
 ##   idle_down      stands still facing down
 ##   patrol_line    walks `distance` back and forth on `axis` at `speed`
 ##   patrol_square  walks a `distance`-sided square at `speed`
+##   asleep_on_roof fast asleep on top of a building: over the roofs, nothing to bump into
 ## Space makes it say its name.
 
 # ---- tweakables -------------------------------------------------------------
@@ -20,6 +21,8 @@ const LOOK_MAX := 4.0
 const PLAYER_BLOCK_DISTANCE := 30.0
 const COLLISION_SIZE := Vector2(14, 10)
 const COLLISION_OFFSET := Vector2(0, 5)
+## Over a town map's Overhead (10), under its fruit (12).
+const ROOF_Z := 11
 # -----------------------------------------------------------------------------
 
 const SQUARE_ORDER := ["down", "right", "up", "left"]
@@ -37,6 +40,12 @@ var _talking: bool = false
 
 func _template_ready() -> void:
 	z_as_relative = false
+	pattern = str(spawn_point.get("pattern", "idle_cycle"))
+	if pattern == "asleep_on_roof":
+		z_index = ROOF_Z
+		can_cry = false
+		start_sleep_z()
+		return
 	z_index = Z
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	collision_layer = 4
@@ -50,7 +59,6 @@ func _template_ready() -> void:
 	add_child(shape)
 	add_to_group("pokemon")
 
-	pattern = str(spawn_point.get("pattern", "idle_cycle"))
 	_speed = float(spawn_point.get("speed", DEFAULT_SPEED))
 	_distance = float(spawn_point.get("distance", DEFAULT_DISTANCE))
 	_axis = str(spawn_point.get("axis", "horizontal"))
@@ -58,7 +66,7 @@ func _template_ready() -> void:
 
 
 func is_interactable() -> bool:
-	return not _is_gone
+	return not _is_gone and pattern != "asleep_on_roof"
 
 
 func _reset_pattern() -> void:
