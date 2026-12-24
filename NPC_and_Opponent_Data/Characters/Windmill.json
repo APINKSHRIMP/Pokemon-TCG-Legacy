@@ -29,7 +29,10 @@
         "rematch_win": "................................................",
         "loss": "................................................"
       },
-      "sleeve": "Ancient"
+      "sleeve": "Ancient",
+      "match_effects": [
+        {"type": "max_hp_modifier", "amount": 90, "applies_to": "opponent"}
+      ]
     }
   }
 }
