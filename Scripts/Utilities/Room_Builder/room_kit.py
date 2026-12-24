@@ -486,15 +486,26 @@ class Room(Area):
             g.paste(strip.crop((0, T, T, T * 2)), (x, face - T))
         self._side(0, 0.80)
         self._side(1, 0.90)
-        g.paste(LINE, (0, 0, w, 1))
-        g.paste(CAP, (0, 1, w, 5))
-        g.paste(LINE, (0, 5, w, 6))
-        for x0 in (0, w - FRAME):
-            g.paste(LINE, (x0, 0, x0 + FRAME, h))
-            g.paste(CAP, (x0 + 1, 1, x0 + FRAME - 1, h - 1))
-        g.paste(CAP, (1, 1, w - 1, 5))
-        g.paste(LINE, (0, h - FRAME, w, h))
-        g.paste(CAP, (1, h - FRAME + 1, w - 1, h - 1))
+        # Mitred timber or metal coping, matched to the interior finish.
+        trim = {
+            'Port_Silver_Hotel': (121,74,52), 'Port_Silver_Hotel_Corridor': (97,59,54),
+            'Port_Silver_Restaurant': (54,93,94), 'Port_Silver_Food_Hall': (110,73,52),
+            'Port_Silver_Flats': (107,107,79), 'Port_Silver_Station': (86,100,110),
+            'Port_Silver_Card_Mart': (61,76,98), 'Port_Silver_Gift_Shop': (153,86,75),
+            'Port_Silver_Town_Hall': (133,114,87), 'Southern_Island_Lodge': (155,117,75),
+            'Southern_Island_Gift_Hut': (51,129,131), 'Southern_Island_Card_Hut': (134,99,67),
+            'Southern_Island_Bait_Hut': (68,101,97),
+        }.get(self.name, (55,70,98) if self.name.startswith("Neo_") else (89,74,68))
+        for i,k in enumerate((0, .68, 1.48, 1.12, .94, .58, 0)):
+            c = shade(trim,k) if k else LINE
+            g.paste(c,(i,i,w-i,i+1))
+            g.paste(c,(i,h-i-1,w-i,h-i))
+            for x in (i,w-1-i):
+                g.paste(c,(x,i,x+1,h-i))
+        for x in range(26,w-20,48):
+            for y in (2,h-5):
+                g.paste(shade(trim,.52),(x,y,x+1,y+3))
+                g.paste(shade(trim,1.52),(x+1,y,x+2,y+3))
         self.solid(0, 0, w, face - HEAD_ROOM)
         self.solid(0, 0, SIDE, h)
         self.solid(w - SIDE, 0, SIDE, h)

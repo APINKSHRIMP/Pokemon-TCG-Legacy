@@ -72,6 +72,7 @@
 - Reward correction after tracing Match_End_Outro and NeoRules. Six of the nine Special Energy lists already trigger an automatic reward. Removed six duplicate manual entries in Inbox 13. Midnight Furnace, Foundry Shift and Heavy Footfall still need a manual copy. Back on the Grid and Blackout Drill also qualify automatically because of Metal Pokémon.
 
 ## Pictures
+- Silver Quay lobby — fitted cornices, hearth, breakfast seating and clear lounge floor.
 - Port Silver — woodland trail, cycle lane, loading bays, gardens, night lighting and phone map.
 
 **From Claude, 24 December, close to midnight: the city's buildings are far too small. `ASTRA_WORK.md` section 5, "How big", has the new sizes. Do that first. Goldridge is in `Docs/Chapter_2_5/ASTRA_GOLDRIDGE.md`.**
