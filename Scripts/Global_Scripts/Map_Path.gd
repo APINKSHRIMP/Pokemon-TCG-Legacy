@@ -1,13 +1,17 @@
 class_name MapPath
 extends RefCounted
-## A walkable line between two GLOBAL points on the current map, round its walls: for scripted walks
-## that shouldn't care how the map is laid out. Straight there when nothing better is found.
+## A walkable line between two GLOBAL points on the current map, round its walls and the people standing
+## about: for scripted walks that shouldn't care how the map is laid out. Straight there when nothing
+## better is found.
 
 const CELL := 16.0
 const MARGIN := 480.0
 const WALLS := 1
 const BODY := Vector2(15.0, 10.0)
 const FEET := Vector2(0.0, 8.0)
+const PERSON := Vector2(20.0, 18.0)
+## Walking through somebody counts as this many steps: only when there is no way round.
+const THROUGH_A_PERSON := 12.0
 
 
 static func find(map: Node2D, from: Vector2, to: Vector2) -> Array:
@@ -32,6 +36,16 @@ static func find(map: Node2D, from: Vector2, to: Vector2) -> Array:
 			query.transform = Transform2D(0.0, origin + Vector2(x, y) * CELL + FEET)
 			if not space.intersect_shape(query, 1).is_empty():
 				grid.set_point_solid(Vector2i(x, y))
+	for who: Node2D in map.find_children("*", "WorldObjectBase", true, false):
+		var at := who.global_position
+		if not who.is_visible_in_tree() or at.distance_to(from) < CELL or at.distance_to(to) < CELL:
+			continue
+		var near := Vector2i(((at - origin) / CELL).round())
+		for x in range(near.x - 2, near.x + 3):
+			for y in range(near.y - 2, near.y + 3):
+				var off := (origin + Vector2(x, y) * CELL - at).abs()
+				if grid.is_in_bounds(x, y) and off.x < PERSON.x and off.y < PERSON.y:
+					grid.set_point_weight_scale(Vector2i(x, y), THROUGH_A_PERSON)
 	var start := Vector2i(((from - origin) / CELL).round())
 	var goal := Vector2i(((to - origin) / CELL).round())
 	grid.set_point_solid(start, false)

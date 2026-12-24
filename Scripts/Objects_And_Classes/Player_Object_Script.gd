@@ -495,6 +495,14 @@ func _update_active_candidate():
 		_active_candidate = null
 		return
 
+	# Nobody can be talked to while a scene plays.
+	if MapManager.cutscene_active:
+		for n in _nearby_candidates:
+			if n.has_method("hide_bubble"):
+				n.hide_bubble()
+		_active_candidate = null
+		return
+
 	var closest: Node = null
 	var closest_dist_sq: float = INF
 	for n in _nearby_candidates:

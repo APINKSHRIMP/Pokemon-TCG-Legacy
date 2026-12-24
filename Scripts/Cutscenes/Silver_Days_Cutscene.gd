@@ -226,7 +226,7 @@ func run_docks() -> void:
 	MapManager.set_people_visible(["Alexander At The Docks", "Olly At The Docks"], false)
 	var alex := add_friend("Alexander", marker("Docks_Alexander"))
 	var olly := add_friend("Olly", alex.global_position + Vector2(-40, 4))
-	await _walk_up_to(alex.global_position + Vector2(-16, 0), 44.0)
+	await _join(alex.global_position + Vector2(4, 36))
 	alex.face_position(player.global_position)
 	olly.face_position(player.global_position)
 	await lines(DOCKS_WAIT)
@@ -264,7 +264,7 @@ func run_bill_leaves() -> void:
 	var alex := add_friend("Alexander", platform + Vector2(-26, 62), "right")
 	var bill := add_person("Bill", platform + Vector2(14, 62), "left")
 	await wait(0.6)
-	await _walk_up_to(platform + Vector2(-6, 62), 40.0)
+	await _join(platform + Vector2(-6, 94))
 	alex.face_position(player.global_position)
 	bill.face_position(player.global_position)
 	await lines(BILL_BYE)
@@ -397,9 +397,7 @@ func _ring() -> void:
 	await say({}, RINGING)
 
 
-## The player comes up to within `short_of` px of a GLOBAL point and looks at it.
-func _walk_up_to(point: Vector2, short_of: float) -> void:
-	var from := player.global_position
-	if from.distance_to(point) > short_of:
-		await player_walk_path(MapPath.trimmed(from, MapPath.find(map, from, point), short_of))
-	player_face_position(point)
+## The player comes over to a GLOBAL spot and looks up at whoever is standing above it.
+func _join(spot: Vector2) -> void:
+	await player_walk_path(MapPath.find(map, player.global_position, spot))
+	player_face("up")

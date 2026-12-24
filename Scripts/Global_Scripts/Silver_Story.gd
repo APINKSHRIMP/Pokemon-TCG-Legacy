@@ -186,6 +186,19 @@ static func blocked_text(from_map: String, to_map: String) -> String:
 	return ""
 
 
+## A door that won't open: Ellie stops the player herself, the hotel's are the player's own thoughts, and
+## anything else is a plain notice.
+static func say_at_door(text: String) -> void:
+	if text in ELLIE_STOPS.values():
+		var ellie := CharacterSchedule.merge_constants({}, "npcs", SilverMorningCutscene.ELLIE_NPC)
+		MapManager.show_cutscene_message(text, {"name": ellie["friendly_name"], "sprite": ellie["sprite"],
+				"colour": ellie["message_colour"]}, func(): MapManager.end_cutscene_message())
+	elif text in [DROP_BAG_TEXT, LONG_DAY_TEXT]:
+		MapManager.show_player_thought(text)
+	else:
+		MapManager._show_message_with_ok(text)
+
+
 static func _is_empty(map_name: String) -> bool:
 	var cast := CharacterSchedule.cast_for(map_name, GameState.get_date(), GameState.get_time(),
 			Callable(MapManager, "evaluate_condition"))

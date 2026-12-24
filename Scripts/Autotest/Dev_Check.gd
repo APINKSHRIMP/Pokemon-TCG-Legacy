@@ -10,7 +10,7 @@ extends Node
 ##     --sprite=NAME                the player's sprite
 ##     --set=key:value,key:value    progress values (whole numbers or words)
 ##     --advance                    presses Confirm all through --wait, and prints whether the player is free after it
-##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds (hold:shift alone never lets go), tp:x:y moves the player, go:Town_Hall_Receptionist stands them beside somebody, talk:4 presses Confirm 4 times, adv:20 presses it all through 20 seconds, until:EXPRESSION presses it until that is true (90 seconds at most), do:EXPRESSION runs and prints it (~ for a comma), menu:Options_Scene opens a menu scene, pad:a presses a controller button (PAD_BUTTONS), cursor walks the menu cursor over the screen that is up and lists what the arrow keys never get to
+##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds (hold:shift alone never lets go), tp:x:y moves the player, go:Town_Hall_Receptionist stands them beside somebody, door:Cafe walks them into the door to that map, talk:4 presses Confirm 4 times, adv:20 presses it all through 20 seconds, until:EXPRESSION presses it until that is true (90 seconds at most; when:EXPRESSION only waits), do:EXPRESSION runs and prints it (~ for a comma), menu:Options_Scene opens a menu scene, pad:a presses a controller button (PAD_BUTTONS), cursor walks the menu cursor over the screen that is up and lists what the arrow keys never get to
 ##     --print=a,b                  progress values to print at the end
 ##     --wait=SECONDS               time before the picture (a cutscene playing)
 ##     --items=a,b                  key items owned
@@ -18,6 +18,9 @@ extends Node
 ##     --at=x,y --zoom=2            a close-up around a point instead of the whole map
 ##     --walk [--step=4]            no picture: finds everywhere the player can walk to from the doors, saves it as MAP_walk.png
 ##                                  (white = reachable, red = off the map) and lists ways off the map, and people, signs and doors nobody can get to
+##   --play=new|rules|played|expert  starts the real game with that answer at the taxi ride (--play=continue: carries on from the last save) and presses --keys in it
+##     --speed=3                    everything runs that much faster;  --strict  stops at the first until: / when: that never comes true
+##     --overlaps                   prints everybody who stands on top of somebody else during a cutscene
 ##   --cutscene=ID[,ID]              launches debug-menu cutscenes (DebugCutscenes ids) one after another
 ##     --film=SECONDS [--every=2]   saves one sheet of small pictures, one every so often (with --advance, Confirm all through)
 ##     --out=DIR                    where the pictures go
@@ -36,8 +39,14 @@ const BARE_ENOUGH := 1500     # this many steps on nothing and the flood has mad
 const FILM_CELL := Vector2i(480, 270)
 const FILM_COLUMNS := 4
 const CURSOR_STOPS := 160     # a whole card library would take for ever
+const OVERLAP := Vector2(12.0, 12.0)
+const OVERLAP_TIME := 0.35
+const OVERLAP_EVERY := 0.1
 
 var _args: Dictionary = {}
+var _shots := 0
+var _overlap_clock := 0.0
+var _overlapping := {}   # "a + b" -> seconds so far
 
 
 func _ready() -> void:
@@ -53,9 +62,15 @@ func _ready() -> void:
 		print("ERROR: point APPDATA at a folder inside the temp folder first")
 		get_tree().quit(1)
 		return
+	Engine.time_scale = float(_args.get("speed", "1"))
+	if _args.has("play"):
+		await _play_on(String(_args["play"]))
+		get_tree().quit()
+		return
 	GameState.start_new_game(1)
 	GameState.apply_new_game_answers(GameState.FAMILIARITY_PLAYED, false)
 	GameState.progress[GameState.INTRO_DONE_FLAG] = true
+	GameState.progress.erase(GameState.ARRIVAL_NIGHT_KEY)
 	GameState.update_current_data({"name": "Tester", "sprite": _args.get("sprite", "1Ellie_Dress")})
 	get_tree().current_scene = null   # so changing map does not free this node
 	await get_tree().process_frame
@@ -68,6 +83,59 @@ func _ready() -> void:
 			await _press_keys(String(_args["keys"]).split(",", false))
 		await _film(id)
 	get_tree().quit()
+
+
+func _process(delta: float) -> void:
+	if not _args.has("overlaps"):
+		return
+	_overlap_clock += delta
+	if _overlap_clock < OVERLAP_EVERY:
+		return
+	var passed := _overlap_clock
+	_overlap_clock = 0.0
+	var scene := get_tree().current_scene
+	var now := {}
+	if scene != null and MapManager.cutscene_active:
+		var people: Array = scene.find_children("*", "WorldObjectBase", true, false)
+		if scene.has_node("Player"):
+			people.append(scene.get_node("Player"))
+		people = people.filter(func(who: Node2D) -> bool: return who.is_visible_in_tree() and who.modulate.a > 0.5)
+		for i in people.size():
+			for j in range(i + 1, people.size()):
+				var gap: Vector2 = (people[i].global_position - people[j].global_position).abs()
+				if gap.x < OVERLAP.x and gap.y < OVERLAP.y:
+					var pair := "%s + %s" % [_who(people[i]), _who(people[j])]
+					now[pair] = float(_overlapping.get(pair, 0.0)) + passed
+					if now[pair] >= OVERLAP_TIME and float(_overlapping.get(pair, 0.0)) < OVERLAP_TIME:
+						print("OVERLAP ", scene.name, ": ", pair, " at ", people[i].global_position.round())
+	_overlapping = now
+
+
+func _who(node: Node) -> String:
+	for key in ["npc_name", "opponent_name"]:
+		if str(node.get(key)) not in ["", "<null>"]:
+			return str(node.get(key))
+	return String(node.name)
+
+
+## The real game from the taxi ride, or carried on from the last save, with --keys pressed in it.
+func _play_on(from: String) -> void:
+	get_tree().current_scene = null
+	await get_tree().process_frame
+	if from == "continue":
+		GameState.load_slot(1)
+		GameState.save_menu_return_state(GameState.get_saved_scene_path(), GameState.get_saved_player_position(), GameState.get_player_direction())
+		SceneCache.change_scene(GameState.get_saved_scene_path())
+	else:
+		GameState.start_new_game(1)
+		GameState.update_current_data({"name": "Tester", "sprite": "1Ellie_Dress", "date_of_birth": "01/01/2000"})
+		GameState.apply_new_game_answers(from, false)
+		GameState.progress["taxi_intro_pending"] = true
+		GameState.mark_first_launch_complete()
+		SceneCache.change_scene("res://Scenes/Map_Scenes/Celeste_Harbour.tscn")
+	for i in SETTLE_FRAMES:
+		await get_tree().process_frame
+	await _press_keys(String(_args.get("keys", "")).split(",", false))
 
 
 ## A contact sheet of the next --film seconds.
@@ -185,11 +253,10 @@ func _wait_through(seconds: float, press_confirm: bool = _args.has("advance")) -
 
 
 func _press_keys(steps: Array) -> void:
-	var shots := 0
 	for step in steps:
 		if step == "shot":
-			shots += 1
-			var file := "%s/keys%s_%d.png" % [_args.get("out", "user://"), _args.get("tag", ""), shots]
+			_shots += 1
+			var file := "%s/keys%s_%d.png" % [_args.get("out", "user://"), _args.get("tag", ""), _shots]
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(file)
 			print("SAVED ", file)
@@ -213,12 +280,18 @@ func _press_keys(steps: Array) -> void:
 		if step.begins_with("adv:"):
 			await _wait_through(float(step.trim_prefix("adv:")), true)
 			continue
-		if step.begins_with("until:"):
-			var goal := String(step).trim_prefix("until:").replace("~", ",")
+		if step.begins_with("until:") or step.begins_with("when:"):
+			var goal := String(step).substr(step.find(":") + 1).replace("~", ",")
 			var give_up := Time.get_ticks_msec() + 90000
 			while not _value_of(goal) and Time.get_ticks_msec() < give_up:
-				await _wait_through(0.3, true)
+				if step.begins_with("until:"):
+					await _tap(KEY_SPACE)
+				await get_tree().create_timer(0.3).timeout
 			print("SAVED REACHED " if Time.get_ticks_msec() < give_up else "ERROR: never reached ", goal)
+			if _args.has("strict") and Time.get_ticks_msec() >= give_up:
+				await _press_keys(["shot"])
+				get_tree().quit(1)
+				return
 			continue
 		if step.begins_with("tp:"):
 			var walker := get_tree().current_scene.get_node("Player") as Node2D
@@ -226,6 +299,9 @@ func _press_keys(steps: Array) -> void:
 			continue
 		if step.begins_with("go:"):
 			await _stand_beside(step.trim_prefix("go:").replace("_", " "))
+			continue
+		if step.begins_with("door:"):
+			await _use_door(step.trim_prefix("door:"))
 			continue
 		if step.begins_with("hold:"):
 			var key := OS.find_keycode_from_string(step.get_slice(":", 1))
@@ -259,7 +335,7 @@ func _press_keys(steps: Array) -> void:
 		await get_tree().create_timer(0.4).timeout
 
 
-## Puts the player in the nearest free spot to somebody on this map, facing them.
+## Walks the menu cursor over everything on the screen that is up.
 func _check_cursor() -> void:
 	var root: Node = InputDevice.call("_trap_root")
 	if root == null:
@@ -315,6 +391,7 @@ func _tap(key: Key) -> void:
 	await get_tree().process_frame
 
 
+## Puts the player in the nearest free spot to somebody on this map, facing them.
 func _stand_beside(who: String) -> void:
 	var player := get_tree().current_scene.get_node("Player") as CharacterBody2D
 	for group in ["npcs", "opponents"]:
@@ -333,14 +410,32 @@ func _stand_beside(who: String) -> void:
 	print("ERROR: nobody called ", who, " here")
 
 
+func _use_door(to_map: String) -> void:
+	await _press_keys(["when:not MapManager.cutscene_active and scene.get_node('Player').can_move"])
+	var from := get_tree().current_scene
+	var door: CollisionShape2D = from.call("_find_arrival_door", to_map)
+	if door == null:
+		print("ERROR: ", from.name, " has no door to ", to_map)
+		return
+	(from.get_node("Player") as Node2D).global_position = door.global_position
+	var give_up := Time.get_ticks_msec() + 4000
+	while get_tree().current_scene == from and Time.get_ticks_msec() < give_up:
+		await get_tree().process_frame
+	for i in SETTLE_FRAMES:
+		await get_tree().process_frame
+	print("SAVED DOOR to ", to_map, ", now on ", get_tree().current_scene.name)
+
+
 ## One expression that may use GameState, MapManager, the current scene (`scene`) and any class_name.
 func _run_line(line: String) -> void:
 	print("SAVED VALUE ", line, " = ", _value_of(line))
 
 
 func _value_of(line: String) -> Variant:
-	var names: PackedStringArray = ["GameState", "MapManager", "GameDataManager", "UITheme", "InputDevice", "scene"]
-	var values: Array = [GameState, MapManager, GameDataManager, UITheme, InputDevice, get_tree().current_scene]
+	if get_tree().current_scene == null:   # between two maps
+		return null
+	var names: PackedStringArray = ["GameState", "MapManager", "GameDataManager", "UITheme", "InputDevice", "SceneCache", "Input", "WorldMap", "SilverStory", "scene"]
+	var values: Array = [GameState, MapManager, GameDataManager, UITheme, InputDevice, SceneCache, Input, WorldMap, SilverStory, get_tree().current_scene]
 	for info in ProjectSettings.get_global_class_list():
 		if String(info["class"]) in line:
 			names.append(info["class"])

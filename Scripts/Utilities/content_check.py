@@ -54,7 +54,8 @@ INERT_DOOR_TARGETS = {("TrainStation", "Aurum_Town"), ("TrainStation", "Town_3")
                       ("Fish_Shop", "Fish_Shop_Upstairs")}
 
 # Characters deliberately defined on more than one map (same person, different place).
-MULTI_MAP_OK = {"Card Elder Hamish", "Card Elder Rayne", "Card Elder Waverly", "Old Guy Neighbour"}
+MULTI_MAP_OK = {"Card Elder Hamish", "Card Elder Rayne", "Card Elder Waverly", "Old Guy Neighbour",
+                "Card Buyer", "Ellie 12", "Fishing Captain", "Sea Gallop Captain Marlow"}
 
 # Card set -> generation (memory: deck era rules). Bridging sets mix with anything.
 ERA = {}
@@ -178,7 +179,7 @@ _kt = _kt[:_kt.find("]")]
 MATCH_EFFECT_TYPES = set(re.findall(r'"([a-z_]+)"', _kt))
 
 _dvh = read(os.path.join(ROOT, "Scripts", "Global_Scripts", "Deck_Validation_Helper.gd"))
-RESTRICTION_KEYS = set(re.findall(r'restrictions\.get\("([a-z_0-9]+)"', _dvh)) | \
+RESTRICTION_KEYS = set(re.findall(r'restrictions\.(?:get|has)\("([a-z_0-9]+)"', _dvh)) | \
     set(re.findall(r'^#\s+"([a-z_0-9]+)":', _dvh, re.M))
 
 # Every flag the game can set: GameState.set_flag(...) with a literal or a *FLAG* constant.
@@ -192,7 +193,7 @@ for dp, _dn, fns in os.walk(os.path.join(ROOT, "Scripts")):
                 _flag_consts[name] = val
             KNOWN_FLAGS.update(re.findall(r'set_flag\(\s*"([^"]+)"', t))
             KNOWN_FLAGS.update(re.findall(r'"entry_flag":\s*"([^"]+)"', t))   # Tournament.gd
-            for name in re.findall(r'set_flag\(\s*(?:[\w]+\.)*(\w*FLAG\w*)', t):
+            for name in re.findall(r'(?:set_flag\(\s*|GameState\.progress\[)(?:[\w]+\.)*(\w*FLAG\w*)', t):
                 KNOWN_FLAGS.add(("CONST", name))
 KNOWN_FLAGS = {(_flag_consts.get(f[1], None) if isinstance(f, tuple) else f) for f in KNOWN_FLAGS}
 # GameState.OPPONENT_FLAG_UNLOCKS: {"Opponent": FLAG_CONST or "flag"} raised by mark_opponent_beaten().
@@ -202,6 +203,15 @@ _ofu = _ofu[:_ofu.find("}")]
 for _v in re.findall(r':\s*([A-Z_][A-Z0-9_]*|"[^"]+")', _ofu):
     KNOWN_FLAGS.add(_v.strip('"') if _v.startswith('"') else _flag_consts.get(_v))
 KNOWN_FLAGS.discard(None)
+
+# "story: from..to" and "scene: id" (Story_Cast.json).
+_ss = read(os.path.join(ROOT, "Scripts", "Global_Scripts", "Silver_Story.gd"))
+_ss = _ss[_ss.find("const STAGES"):]
+STORY_STAGES = set(re.findall(r'"([a-z_]*)"', _ss[:_ss.find("]")]))
+_sd = read(os.path.join(ROOT, "Scripts", "Global_Scripts", "Silver_Days.gd"))
+_sd = _sd[_sd.find("const SCENES"):]
+STORY_SCENES = set(re.findall(r'^\t"([a-z_0-9]+)":', _sd[:_sd.find("\n}")], re.M))
+KNOWN_FLAGS.update("silver_day_" + s for s in STORY_SCENES)
 
 
 # ---------------------------------------------------------------------- helpers
@@ -373,6 +383,18 @@ def iter_rules(body):
                 yield "when[%d]" % i, r
 
 
+def check_marker(map_name, where, at):
+    """Story_Cast's `at`: a Marker2D in the map's scene, or "@middle"."""
+    name = at[0] if isinstance(at, list) and at else at
+    if not isinstance(name, str) or name.startswith("@"):
+        return
+    path = os.path.join(ROOT, "Scenes", "Map_Scenes", map_name + ".tscn")
+    if not os.path.exists(path):
+        R.err(where, "map '%s' has no scene" % map_name)
+    elif '[node name="%s" type="Marker2D"' % name.split("/")[-1] not in read(path):
+        R.err(where, "stands at marker '%s', which %s doesn't have" % (name, map_name))
+
+
 def check_days(where, spec):
     if spec is None:
         return
@@ -429,8 +451,15 @@ def check_requires(where, req, maps_flags_used):
             R.err(where, "requires 'met: %s' — no NPC has that name%s" % (arg, suggest(arg, list(ALL_NPC_NAMES.values()) + list(ALL_OPP_NAMES.values()))))
     elif head == "flag":
         maps_flags_used.append((where, arg))
+    elif head == "story":
+        for stage in arg.split(".."):
+            if stage.strip() not in STORY_STAGES:
+                R.err(where, "requires 'story: %s' — '%s' is no stage (SilverStory.STAGES)" % (arg, stage))
+    elif head == "scene":
+        if arg not in STORY_SCENES:
+            R.err(where, "requires 'scene: %s' — no such scene (SilverDays.SCENES)" % arg)
     else:
-        R.err(where, "requires head '%s' is unknown (beaten / met / flag)" % head)
+        R.err(where, "requires head '%s' is unknown (beaten / met / flag / story / scene)" % head)
 
 
 CONDITION_TYPES = {"opponent_defeated", "opponent_not_defeated", "all_opponents_defeated",
@@ -538,7 +567,11 @@ def main():
     for fn in sorted(os.listdir(CHAR_DIR)):
         if fn.endswith(".json"):
             try:
-                maps[fn[:-5]] = load_json(os.path.join(CHAR_DIR, fn))
+                doc = load_json(os.path.join(CHAR_DIR, fn))
+                if fn == "Story_Cast.json":   # one block per map, each like a map's own file
+                    maps.update({"Story_Cast " + m: block for m, block in doc.items() if not m.startswith("_")})
+                else:
+                    maps[fn[:-5]] = doc
             except Exception as e:
                 R.err("Characters/" + fn, "is not valid JSON (%s)" % e)
 
@@ -561,6 +594,14 @@ def main():
 
     flags_used = []
     coin_givers = defaultdict(list)
+
+    for m, doc in maps.items():
+        if m.startswith("Story_Cast "):
+            for sec in ("npcs", "opponents"):
+                for name, body in (doc.get(sec) or {}).items():
+                    for _r, rule in iter_rules(body):
+                        if "at" in rule:
+                            check_marker(m.split(" ", 1)[1], "%s / '%s'" % (m, name), rule["at"])
 
     # ---------------------------------------------------------------- opponents
     for m, doc in maps.items():
@@ -749,7 +790,7 @@ def check_character(where, name, body, const, is_opp, flags_used, coin_givers):
         if kind is not None and kind not in ("npc", "opponent"):
             R.err(w, "kind '%s' must be npc or opponent" % kind)
         says = rule.get("says")
-        if says is not None:
+        if says is not None and not body.get("placeholder"):
             if not isinstance(says, dict):
                 R.err(w, "'says' must be an object of meet/repeat/... lines")
             else:
@@ -823,7 +864,10 @@ def check_opponent(where, name, merged, coin_givers):
     if not deck:
         R.err(where, "has no deck")
     elif str(deck).lower() not in DECKS_LC:
-        R.err(where, "deck '%s' has no file in Opponent_Deck_Data%s" % (deck, suggest(deck, DECKS, 0.6)))
+        if "Tournament_Hall" in where:   # Tournament.is_ready() keeps the desk shut until then
+            R.td("Tournament decks still to be made (its desk stays shut until then)", "%s (%s)" % (deck, name))
+        else:
+            R.err(where, "deck '%s' has no file in Opponent_Deck_Data%s" % (deck, suggest(deck, DECKS, 0.6)))
     else:
         if DECKS_LC[str(deck).lower()] != deck:
             R.warn(where, "deck '%s' is spelled '%s' on disk (found anyway)" % (deck, DECKS_LC[str(deck).lower()]))

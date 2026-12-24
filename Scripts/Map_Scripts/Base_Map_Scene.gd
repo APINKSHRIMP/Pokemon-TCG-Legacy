@@ -554,7 +554,7 @@ func _on_door_entered(body: Node2D):
 	var locked_text := _locked_door_text(target.get_file().get_basename())
 	if locked_text != "":
 		step_back_from_door()
-		MapManager._show_message_with_ok(locked_text)
+		SilverStory.say_at_door(locked_text)
 		return
 
 	# A door may point at a map that is not built yet: it stays inert until that scene exists.

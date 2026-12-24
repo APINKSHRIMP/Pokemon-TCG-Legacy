@@ -17,9 +17,9 @@ const TEXT := {
 			"You may only use one deck for the whole challenge, so once it's registered it's locked in. You can lose as many times as you like, but you must beat all 8 Gym Leaders with that same deck.",
 			"The first 7 can be fought in any order. Giovanni will only see you once the others are beaten.",
 		],
-		"ask": "Would you like to register [%s] and enter the Gym Hero Challenge for $100?",
-		"thanks": "Thank you, [%s] is locked in and you're all registered! Security will let you through to the hall whenever you're ready. Good luck!!",
-		"thanks_early": "Thank you, [%s] is locked in and you're all registered! The leaders sit down on day 13 and security will let you through to the hall from then. Good luck!!",
+		"ask": "Would you like to register \"%s\" and enter the Gym Hero Challenge for $100?",
+		"thanks": "Thank you, \"%s\" is locked in and you're all registered! Security will let you through to the hall whenever you're ready. Good luck!!",
+		"thanks_early": "Thank you, \"%s\" is locked in and you're all registered! The leaders sit down on day 13 and security will let you through to the hall from then. Good luck!!",
 		"champion": "Oh my goodness, it's the champion! I was the one who registered you! I've told everybody!",
 	},
 	"neo": {
@@ -33,16 +33,16 @@ const TEXT := {
 			"It's one deck for the whole tournament, locked in from the moment I stamp it. Lose as often as you like, but all 8 have to be beaten with that same deck.",
 			"You can play the first 7 in any order. Clair says she'll come out when there's somebody worth coming out for.",
 		],
-		"ask": "Would you like to register [%s] and enter the Neo Gym Tournament for $200?",
-		"thanks": "[%s] is stamped and locked in! The hall's just through there. Good luck, we're all rooting for you!",
-		"thanks_early": "[%s] is stamped and locked in! The leaders get here on day 10, so come back then and go straight through. Good luck!",
+		"ask": "Would you like to register \"%s\" and enter the Neo Gym Tournament for $200?",
+		"thanks": "\"%s\" is stamped and locked in! The hall's just through there. Good luck, we're all rooting for you!",
+		"thanks_early": "\"%s\" is stamped and locked in! The leaders get here on day 10, so come back then and go straight through. Good luck!",
 		"champion": "It's you! The Neo champion! I kept the stamp. I'm having it framed.",
 	},
 }
-const BANNED := "I'm sorry, I can't register [%s]. Take another look at it and come back to me when it follows the rules."
-const SAME_DECK := "You're registered with [%s]. If you ever want to use a different deck, choose it first and then come and see me. It's $%d to change, and you'd have to start again from the first leader."
-const CHANGE_ASK := "You're registered with [%s]. Would you like to change to [%s] for $%d? Every leader you've beaten will need to be beaten again."
-const CHANGED := "All done, [%s] is locked in now. That's a clean slate, so every leader is waiting for you again. Good luck!!"
+const BANNED := "I'm sorry, I can't register \"%s\". Take another look at it and come back to me when it follows the rules."
+const SAME_DECK := "You're registered with \"%s\". If you ever want to use a different deck, choose it first and then come and see me. It's $%d to change, and you'd have to start again from the first leader."
+const CHANGE_ASK := "You're registered with \"%s\". Would you like to change to \"%s\" for $%d? Every leader you've beaten will need to be beaten again."
+const CHANGED := "All done, \"%s\" is locked in now. That's a clean slate, so every leader is waiting for you again. Good luck!!"
 
 
 static func _may_enter(id: String) -> bool:

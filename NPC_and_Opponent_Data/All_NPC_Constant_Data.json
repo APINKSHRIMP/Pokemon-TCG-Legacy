@@ -1731,7 +1731,7 @@
     "Neo Challenge Pryce Defeated": {
       "sprite": "Gym_Leader_Pryce",
       "friendly_name": "Pryce",
-      "message_colour": "blue"
+      "message_colour": "aqua"
     },
     "Neo Challenge Clair Defeated": {
       "sprite": "Gym_Leader_Clair",
@@ -4703,7 +4703,7 @@
       "prize_cards": 6,
       "sprite": "Gym_Leader_Pryce",
       "cash_reward": "225",
-      "message_colour": "blue",
+      "message_colour": "aqua",
       "friendly_name": "Pryce"
     },
     "Neo Challenge Clair": {

@@ -124,7 +124,7 @@ func _build_frame(round_results: Array, current_result: String, current_round: i
 # The word ROUND and the number, announcing the round about to be played - or the
 # one just decided, when the series ends here.
 func _build_title(current_round: int, result: String) -> void:
-	var shown_round: int = mini(current_round + 1, 3)
+	var shown_round: int = current_round if _decided else current_round + 1
 	var accent: Color = UITheme.outcome_grad(result)[1]
 
 	var title := Label.new()

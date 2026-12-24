@@ -1546,8 +1546,8 @@ const BED_SLEEP_PROMPT_NIGHT_EXTRAS: Dictionary = {
 	1: "Hopefully the beach is open tomorrow.",
 	2: "The SS Anne docks tomorrow. I've never seen it with my own eyes!",
 	3: "Hopefully the forest will be open again in the morning.",
-	7: "The Gym Hero Challenge registration opens in the morning.",
-	8: "The Gym Hero Challenge starts tomorrow!"
+	8: "The Gym Plaza opens in the morning, and I can finally register for the Gym Hero Challenge.",
+	12: "The Gym Hero Challenge starts tomorrow!"
 }
 
 
