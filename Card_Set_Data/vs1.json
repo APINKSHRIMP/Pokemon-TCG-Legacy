@@ -1,0 +1,2965 @@
+[
+  {
+    "id": "vs1-1",
+    "name": "Falkner's Pidgeot",
+    "supertype": "Pokémon",
+    "number": "1",
+    "rarity": "Common",
+    "artist": "Keiko Fukuyama",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-1.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-1.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Colorless"
+    ],
+    "nationalPokedexNumbers": [
+      18
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Lightning",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Whirlwind",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": "After damage, your opponent chooses a Benched Pokémon to replace their Active Pokémon if possible."
+      },
+      {
+        "name": "Quick Turn",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20×",
+        "text": "Flip 2 coins. Deal 20 damage per heads."
+      }
+    ]
+  },
+  {
+    "id": "vs1-2",
+    "name": "Falkner's Fearow",
+    "supertype": "Pokémon",
+    "number": "2",
+    "rarity": "Common",
+    "artist": "Mitsuhiro Arita",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-2.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-2.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Colorless"
+    ],
+    "nationalPokedexNumbers": [
+      22
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Lightning",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Drill Peck",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20",
+        "text": ""
+      }
+    ]
+  },
+  {
+    "id": "vs1-3",
+    "name": "Falkner's Farfetch'd",
+    "supertype": "Pokémon",
+    "number": "3",
+    "rarity": "Common",
+    "artist": "Ken Sugimori",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-3.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-3.webp"
+    },
+    "hp": "50",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Colorless"
+    ],
+    "nationalPokedexNumbers": [
+      83
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Lightning",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Beat",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      },
+      {
+        "name": "Gust",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20",
+        "text": ""
+      }
+    ]
+  },
+  {
+    "id": "vs1-4",
+    "name": "Falkner's Dodrio",
+    "supertype": "Pokémon",
+    "number": "4",
+    "rarity": "Common",
+    "artist": "Mitsuhiro Arita",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-4.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-4.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Colorless"
+    ],
+    "nationalPokedexNumbers": [
+      85
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Lightning",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Triple Headbutt",
+        "cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "20×",
+        "text": "Flip 3 coins. Deal 20 damage per heads."
+      }
+    ]
+  },
+  {
+    "id": "vs1-5",
+    "name": "Falkner's Togetic",
+    "supertype": "Pokémon",
+    "number": "5",
+    "rarity": "Common",
+    "artist": "Ken Sugimori",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-5.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-5.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Colorless"
+    ],
+    "nationalPokedexNumbers": [
+      176
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Lightning",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Healing Touch",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "",
+        "text": "Flip a coin. On heads, heal 30 damage from one of your Benched Pokémon and switch it with this Pokémon."
+      },
+      {
+        "name": "Agility",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20",
+        "text": "Flip a coin. On heads, this Pokémon is protected from all attack effects and damage next turn."
+      }
+    ]
+  },
+  {
+    "id": "vs1-6",
+    "name": "Falkner's Delibird",
+    "supertype": "Pokémon",
+    "number": "6",
+    "rarity": "Common",
+    "artist": "Tomokazu Komiya",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-6.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-6.webp"
+    },
+    "hp": "50",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Colorless"
+    ],
+    "nationalPokedexNumbers": [
+      225
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Lightning",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Ram",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      },
+      {
+        "name": "Package Delivery",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "",
+        "text": "If your Bench is empty, do nothing. Otherwise, put this Pokémon and its attachments on top of your deck. Find a Trainer in your deck, reveal it, then take it into your hand and shuffle your deck."
+      }
+    ]
+  },
+  {
+    "id": "vs1-7",
+    "name": "Falkner's Skarmory",
+    "supertype": "Pokémon",
+    "number": "7",
+    "rarity": "Rare Holo",
+    "artist": "Aya Kusube",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-7.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-7.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Metal"
+    ],
+    "nationalPokedexNumbers": [
+      227
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fire",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Grass",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Peck",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      },
+      {
+        "name": "Wing Cutter",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "30",
+        "text": "Flip a coin. A tails means this attack fails."
+      }
+    ]
+  },
+  {
+    "id": "vs1-8",
+    "name": "Bugsy's Butterfree",
+    "supertype": "Pokémon",
+    "number": "8",
+    "rarity": "Common",
+    "artist": "Kagemaru Himeno",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-8.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-8.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Grass"
+    ],
+    "nationalPokedexNumbers": [
+      12
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fire",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Whirlwind",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "10",
+        "text": "After damage, your opponent chooses a Benched Pokémon to replace their Active Pokémon if possible."
+      },
+      {
+        "name": "Psybeam",
+        "cost": [
+          "Grass",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "20",
+        "text": "Flip a coin. On heads, confuse the Defending Pokémon."
+      }
+    ]
+  },
+  {
+    "id": "vs1-9",
+    "name": "Bugsy's Beedrill",
+    "supertype": "Pokémon",
+    "number": "9",
+    "rarity": "Common",
+    "artist": "Ken Sugimori",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-9.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-9.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Grass"
+    ],
+    "nationalPokedexNumbers": [
+      15
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fire",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Fury Attack",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10×",
+        "text": "Flip 2 coins. Deal 10 damage per heads."
+      },
+      {
+        "name": "Twineedle",
+        "cost": [
+          "Grass",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "30×",
+        "text": "Flip 2 coins. Deal 30 damage per heads."
+      }
+    ]
+  },
+  {
+    "id": "vs1-10",
+    "name": "Bugsy's Pinsir",
+    "supertype": "Pokémon",
+    "number": "10",
+    "rarity": "Common",
+    "artist": "Kagemaru Himeno",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-10.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-10.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Grass"
+    ],
+    "nationalPokedexNumbers": [
+      127
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fire",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Vise Grip",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      },
+      {
+        "name": "Double Stab",
+        "cost": [
+          "Grass",
+          "Grass"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20×",
+        "text": "Flip 2 coins. Deal 20 damage per heads."
+      }
+    ]
+  },
+  {
+    "id": "vs1-11",
+    "name": "Bugsy's Ledian",
+    "supertype": "Pokémon",
+    "number": "11",
+    "rarity": "Common",
+    "artist": "Ken Sugimori",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-11.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-11.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Grass"
+    ],
+    "nationalPokedexNumbers": [
+      166
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fire",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Tackle",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      },
+      {
+        "name": "Comet Punch",
+        "cost": [
+          "Grass",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "10×",
+        "text": "Flip 4 coins. Deal 10 damage per heads."
+      }
+    ]
+  },
+  {
+    "id": "vs1-12",
+    "name": "Bugsy's Yanma",
+    "supertype": "Pokémon",
+    "number": "12",
+    "rarity": "Common",
+    "artist": "Atsuko Nishida",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-12.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-12.webp"
+    },
+    "hp": "50",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Grass"
+    ],
+    "nationalPokedexNumbers": [
+      193
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fire",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Supersonic",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "",
+        "text": "Flip a coin. On heads, confuse the Defending Pokémon."
+      },
+      {
+        "name": "Sonicboom",
+        "cost": [
+          "Grass",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20",
+        "text": "Ignore Weakness and Resistance."
+      }
+    ]
+  },
+  {
+    "id": "vs1-13",
+    "name": "Bugsy's Scizor",
+    "supertype": "Pokémon",
+    "number": "13",
+    "rarity": "Rare Holo",
+    "artist": "Hironobu Yoshida",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-13.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-13.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Metal"
+    ],
+    "nationalPokedexNumbers": [
+      212
+    ],
+    "convertedRetreatCost": 2,
+    "retreatCost": [
+      "Colorless",
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fire",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Grass",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Slash",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      },
+      {
+        "name": "Steel Headbutt",
+        "cost": [
+          "Metal",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20+",
+        "text": "Flip a coin. On heads, add 10 damage."
+      }
+    ]
+  },
+  {
+    "id": "vs1-14",
+    "name": "Whitney's Clefable",
+    "supertype": "Pokémon",
+    "number": "14",
+    "rarity": "Common",
+    "artist": "Mitsuhiro Arita",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-14.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-14.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Colorless"
+    ],
+    "nationalPokedexNumbers": [
+      36
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Double Slap",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20×",
+        "text": "Flip 2 coins. Deal 20 damage per heads."
+      }
+    ]
+  },
+  {
+    "id": "vs1-15",
+    "name": "Whitney's Wigglytuff",
+    "supertype": "Pokémon",
+    "number": "15",
+    "rarity": "Common",
+    "artist": "Mitsuhiro Arita",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-15.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-15.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Colorless"
+    ],
+    "nationalPokedexNumbers": [
+      40
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Slap",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      },
+      {
+        "name": "Inflate",
+        "cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "20",
+        "text": "Flip a coin. On heads, reduce the Defending Pokémon’s attack damage to this Pokémon by 20 next turn, after Weakness and Resistance. Benching either ends this effect."
+      }
+    ]
+  },
+  {
+    "id": "vs1-16",
+    "name": "Whitney's Persian",
+    "supertype": "Pokémon",
+    "number": "16",
+    "rarity": "Common",
+    "artist": "Kagemaru Himeno",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-16.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-16.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Colorless"
+    ],
+    "nationalPokedexNumbers": [
+      53
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Scratch",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      },
+      {
+        "name": "Fury Swipes",
+        "cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "20×",
+        "text": "Flip 3 coins. Deal 20 damage per heads."
+      }
+    ]
+  },
+  {
+    "id": "vs1-17",
+    "name": "Whitney's Lickitung",
+    "supertype": "Pokémon",
+    "number": "17",
+    "rarity": "Common",
+    "artist": "Mitsuhiro Arita",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-17.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-17.webp"
+    },
+    "hp": "70",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Colorless"
+    ],
+    "nationalPokedexNumbers": [
+      108
+    ],
+    "convertedRetreatCost": 3,
+    "retreatCost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Lick",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "",
+        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+      },
+      {
+        "name": "Tail Slap",
+        "cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "30",
+        "text": ""
+      }
+    ]
+  },
+  {
+    "id": "vs1-18",
+    "name": "Whitney's Furret",
+    "supertype": "Pokémon",
+    "number": "18",
+    "rarity": "Common",
+    "artist": "Ken Sugimori",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-18.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-18.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Colorless"
+    ],
+    "nationalPokedexNumbers": [
+      162
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Scratch",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      },
+      {
+        "name": "Slam",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20×",
+        "text": "Flip 2 coins. Deal 20 damage per heads."
+      }
+    ]
+  },
+  {
+    "id": "vs1-19",
+    "name": "Whitney's Miltank",
+    "supertype": "Pokémon",
+    "number": "19",
+    "rarity": "Common",
+    "artist": "Ken Sugimori",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-19.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-19.webp"
+    },
+    "hp": "70",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Colorless"
+    ],
+    "nationalPokedexNumbers": [
+      241
+    ],
+    "convertedRetreatCost": 2,
+    "retreatCost": [
+      "Colorless",
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Defense Curl",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "",
+        "text": "Flip a coin. On heads, prevent attack damage to this Pokémon next turn."
+      },
+      {
+        "name": "Rollout",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20",
+        "text": ""
+      }
+    ]
+  },
+  {
+    "id": "vs1-20",
+    "name": "Morty's Ninetales",
+    "supertype": "Pokémon",
+    "number": "20",
+    "rarity": "Common",
+    "artist": "Ken Sugimori",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-20.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-20.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Fire"
+    ],
+    "nationalPokedexNumbers": [
+      38
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Water",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Call Will-O-Wisp",
+        "cost": [
+          "Fire"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "",
+        "text": "Flip 3 coins. Return an Energy card from your discard pile to your hand for each heads."
+      },
+      {
+        "name": "Flickering Flames",
+        "cost": [
+          "Fire",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20",
+        "text": "The Defending Pokémon falls Asleep."
+      }
+    ]
+  },
+  {
+    "id": "vs1-21",
+    "name": "Morty's Gengar",
+    "supertype": "Pokémon",
+    "number": "21",
+    "rarity": "Common",
+    "artist": "Keiji Kinebuchi",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-21.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-21.webp"
+    },
+    "hp": "70",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Psychic"
+    ],
+    "nationalPokedexNumbers": [
+      94
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Darkness",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Hypnosis",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "",
+        "text": "The Defending Pokémon falls Asleep."
+      },
+      {
+        "name": "Transfer Pain",
+        "cost": [
+          "Psychic"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "",
+        "text": "Transfer a damage counter from any of your Pokémon to any opposing Pokémon. This can cause a Knock Out."
+      }
+    ]
+  },
+  {
+    "id": "vs1-22",
+    "name": "Morty's Hypno",
+    "supertype": "Pokémon",
+    "number": "22",
+    "rarity": "Common",
+    "artist": "Ken Sugimori",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-22.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-22.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Psychic"
+    ],
+    "nationalPokedexNumbers": [
+      97
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Psychic",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Pound",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      },
+      {
+        "name": "Dark Mind",
+        "cost": [
+          "Psychic",
+          "Psychic",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "30",
+        "text": "Also deal 10 damage to one opposing Benched Pokémon, ignoring Weakness and Resistance."
+      }
+    ]
+  },
+  {
+    "id": "vs1-23",
+    "name": "Morty's Marowak",
+    "supertype": "Pokémon",
+    "number": "23",
+    "rarity": "Common",
+    "artist": "Mitsuhiro Arita",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-23.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-23.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Fighting"
+    ],
+    "nationalPokedexNumbers": [
+      105
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Grass",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Lightning",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Bone Rush",
+        "cost": [
+          "Fighting",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20×",
+        "text": "Keep flipping a coin until tails. Deal 20 damage for each heads."
+      }
+    ]
+  },
+  {
+    "id": "vs1-24",
+    "name": "Morty's Noctowl",
+    "supertype": "Pokémon",
+    "number": "24",
+    "rarity": "Common",
+    "artist": "Ken Sugimori",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-24.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-24.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Colorless"
+    ],
+    "nationalPokedexNumbers": [
+      164
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Lightning",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "See Through",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "",
+        "text": "See the cards in your opponent’s hand."
+      },
+      {
+        "name": "Double Peck",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20×",
+        "text": "Flip 2 coins. Deal 20 damage per heads."
+      }
+    ]
+  },
+  {
+    "id": "vs1-25",
+    "name": "Morty's Murkrow",
+    "supertype": "Pokémon",
+    "number": "25",
+    "rarity": "Rare Holo",
+    "artist": "Shin-ichi Yoshida",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-25.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-25.webp"
+    },
+    "hp": "50",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Darkness"
+    ],
+    "nationalPokedexNumbers": [
+      198
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Psychic",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Entice",
+        "cost": [
+          "Darkness"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "",
+        "text": "Bring an opposing Benched Pokémon of your choice into the Active Spot if possible. Put the Defending Pokémon to sleep."
+      },
+      {
+        "name": "Clutch",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20",
+        "text": "The Defending Pokémon cannot retreat next turn."
+      }
+    ]
+  },
+  {
+    "id": "vs1-26",
+    "name": "Morty's Misdreavus",
+    "supertype": "Pokémon",
+    "number": "26",
+    "rarity": "Common",
+    "artist": "Shin-ichi Yoshida",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-26.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-26.webp"
+    },
+    "hp": "50",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Psychic"
+    ],
+    "nationalPokedexNumbers": [
+      200
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Darkness",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Nightmare",
+        "cost": [
+          "Psychic",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20",
+        "text": "The Defending Pokémon falls Asleep."
+      }
+    ]
+  },
+  {
+    "id": "vs1-27",
+    "name": "Jasmine's Raichu",
+    "supertype": "Pokémon",
+    "number": "27",
+    "rarity": "Common",
+    "artist": "Masako Yamashita",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-27.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-27.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Lightning"
+    ],
+    "nationalPokedexNumbers": [
+      26
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Tail Slap",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      },
+      {
+        "name": "Thunderbolt",
+        "cost": [
+          "Lightning",
+          "Lightning"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "40",
+        "text": "To attack, discard every Energy attached to this Pokémon."
+      }
+    ]
+  },
+  {
+    "id": "vs1-28",
+    "name": "Jasmine's Magneton",
+    "supertype": "Pokémon",
+    "number": "28",
+    "rarity": "Common",
+    "artist": "Keiji Kinebuchi",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-28.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-28.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Lightning"
+    ],
+    "nationalPokedexNumbers": [
+      82
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Sonic Boom",
+        "cost": [
+          "Lightning",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "30",
+        "text": "Ignore Weakness and Resistance."
+      }
+    ]
+  },
+  {
+    "id": "vs1-29",
+    "name": "Jasmine's Electabuzz",
+    "supertype": "Pokémon",
+    "number": "29",
+    "rarity": "Common",
+    "artist": "Ken Sugimori",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-29.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-29.webp"
+    },
+    "hp": "50",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Lightning"
+    ],
+    "nationalPokedexNumbers": [
+      125
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Punch",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      },
+      {
+        "name": "Thunder Jolt",
+        "cost": [
+          "Lightning",
+          "Lightning"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "30",
+        "text": "Flip a coin. On tails, this Pokémon takes 10 damage."
+      }
+    ]
+  },
+  {
+    "id": "vs1-30",
+    "name": "Jasmine's Jolteon",
+    "supertype": "Pokémon",
+    "number": "30",
+    "rarity": "Common",
+    "artist": "Kagemaru Himeno",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-30.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-30.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Lightning"
+    ],
+    "nationalPokedexNumbers": [
+      135
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Swift",
+        "cost": [
+          "Lightning",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20",
+        "text": "Ignore Weakness, Resistance and all effects on the Defending Pokémon when calculating damage."
+      }
+    ]
+  },
+  {
+    "id": "vs1-31",
+    "name": "Jasmine's Ampharos",
+    "supertype": "Pokémon",
+    "number": "31",
+    "rarity": "Common",
+    "artist": "Ken Sugimori",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-31.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-31.webp"
+    },
+    "hp": "70",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Lightning"
+    ],
+    "nationalPokedexNumbers": [
+      181
+    ],
+    "convertedRetreatCost": 2,
+    "retreatCost": [
+      "Colorless",
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Thunder Punch",
+        "cost": [
+          "Lightning",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "30+",
+        "text": "Flip a coin. Heads adds 20 damage. On tails, this Pokémon takes 20 damage."
+      }
+    ]
+  },
+  {
+    "id": "vs1-32",
+    "name": "Jasmine's Steelix",
+    "supertype": "Pokémon",
+    "number": "32",
+    "rarity": "Rare Holo",
+    "artist": "Ken Sugimori",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-32.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-32.webp"
+    },
+    "hp": "80",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Metal"
+    ],
+    "nationalPokedexNumbers": [
+      208
+    ],
+    "convertedRetreatCost": 4,
+    "retreatCost": [
+      "Colorless",
+      "Colorless",
+      "Colorless",
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fire",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Grass",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Bind",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "10",
+        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+      },
+      {
+        "name": "Iron Tail",
+        "cost": [
+          "Metal",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20×",
+        "text": "Keep flipping a coin until tails. Deal 20 damage for each heads."
+      }
+    ]
+  },
+  {
+    "id": "vs1-33",
+    "name": "Chuck's Primeape",
+    "supertype": "Pokémon",
+    "number": "33",
+    "rarity": "Common",
+    "artist": "Kagemaru Himeno",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-33.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-33.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Fighting"
+    ],
+    "nationalPokedexNumbers": [
+      57
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Psychic",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Scratch",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      },
+      {
+        "name": "Rage Kick",
+        "cost": [
+          "Fighting",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "20+",
+        "text": "Flip a coin. On heads, add 10 damage per damage counter on this Pokémon."
+      }
+    ]
+  },
+  {
+    "id": "vs1-34",
+    "name": "Chuck's Poliwrath",
+    "supertype": "Pokémon",
+    "number": "34",
+    "rarity": "Common",
+    "artist": "Ken Sugimori",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-34.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-34.webp"
+    },
+    "hp": "70",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Fighting"
+    ],
+    "nationalPokedexNumbers": [
+      62
+    ],
+    "convertedRetreatCost": 2,
+    "retreatCost": [
+      "Colorless",
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Psychic",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Powerful Punch",
+        "cost": [
+          "Fighting",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "30",
+        "text": "Ignore Weakness and Resistance."
+      }
+    ]
+  },
+  {
+    "id": "vs1-35",
+    "name": "Chuck's Rhydon",
+    "supertype": "Pokémon",
+    "number": "35",
+    "rarity": "Common",
+    "artist": "Kagemaru Himeno",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-35.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-35.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Fighting"
+    ],
+    "nationalPokedexNumbers": [
+      112
+    ],
+    "convertedRetreatCost": 2,
+    "retreatCost": [
+      "Colorless",
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Grass",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Lightning",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Drill Horn",
+        "cost": [
+          "Fighting",
+          "Fighting",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "30",
+        "text": "Flip a coin. On heads, also deal 20 damage to one opposing Benched Pokémon, ignoring Weakness and Resistance."
+      }
+    ]
+  },
+  {
+    "id": "vs1-36",
+    "name": "Chuck's Tauros",
+    "supertype": "Pokémon",
+    "number": "36",
+    "rarity": "Common",
+    "artist": "Kagemaru Himeno",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-36.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-36.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Colorless"
+    ],
+    "nationalPokedexNumbers": [
+      128
+    ],
+    "convertedRetreatCost": 2,
+    "retreatCost": [
+      "Colorless",
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Tackle",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20",
+        "text": ""
+      },
+      {
+        "name": "Take Down",
+        "cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "40",
+        "text": "This Pokémon also takes 20 damage."
+      }
+    ]
+  },
+  {
+    "id": "vs1-37",
+    "name": "Chuck's Granbull",
+    "supertype": "Pokémon",
+    "number": "37",
+    "rarity": "Common",
+    "artist": "Ken Sugimori",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-37.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-37.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Colorless"
+    ],
+    "nationalPokedexNumbers": [
+      210
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Roar",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "",
+        "text": "Flip a coin. On heads, your opponent chooses a Benched Pokémon to replace their Active Pokémon if possible."
+      },
+      {
+        "name": "Chomp",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "10+",
+        "text": "Flip one coin per damage counter on this Pokémon. Add 10 damage per heads."
+      }
+    ]
+  },
+  {
+    "id": "vs1-38",
+    "name": "Chuck's Donphan",
+    "supertype": "Pokémon",
+    "number": "38",
+    "rarity": "Common",
+    "artist": "Ken Sugimori",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-38.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-38.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Fighting"
+    ],
+    "nationalPokedexNumbers": [
+      232
+    ],
+    "convertedRetreatCost": 2,
+    "retreatCost": [
+      "Colorless",
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Grass",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Lightning",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Fury Attack",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10×",
+        "text": "Flip 2 coins. Deal 10 damage per heads."
+      },
+      {
+        "name": "Overrun",
+        "cost": [
+          "Fighting",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "10",
+        "text": "Flip a coin. On heads, also deal 20 damage to one opposing Benched Pokémon, ignoring Weakness and Resistance."
+      }
+    ]
+  },
+  {
+    "id": "vs1-39",
+    "name": "Pryce's Dewgong",
+    "supertype": "Pokémon",
+    "number": "39",
+    "rarity": "Common",
+    "artist": "Mitsuhiro Arita",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-39.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-39.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Water"
+    ],
+    "nationalPokedexNumbers": [
+      87
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Metal",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Tail Rap",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10×",
+        "text": "Flip 2 coins. Deal 10 damage per heads."
+      },
+      {
+        "name": "Ice Beam",
+        "cost": [
+          "Water",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "20",
+        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+      }
+    ]
+  },
+  {
+    "id": "vs1-40",
+    "name": "Pryce's Cloyster",
+    "supertype": "Pokémon",
+    "number": "40",
+    "rarity": "Common",
+    "artist": "Kagemaru Himeno",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-40.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-40.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Water"
+    ],
+    "nationalPokedexNumbers": [
+      91
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Metal",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Shell Grab",
+        "cost": [
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "10",
+        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+      },
+      {
+        "name": "Shell Attack",
+        "cost": [
+          "Water",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20",
+        "text": ""
+      }
+    ]
+  },
+  {
+    "id": "vs1-41",
+    "name": "Pryce's Lapras",
+    "supertype": "Pokémon",
+    "number": "41",
+    "rarity": "Common",
+    "artist": "Naoyo Kimura",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-41.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-41.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Water"
+    ],
+    "nationalPokedexNumbers": [
+      131
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Metal",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Sing",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "",
+        "text": "Flip a coin. On heads, put the Defending Pokémon to sleep."
+      },
+      {
+        "name": "Tsunami",
+        "cost": [
+          "Water",
+          "Water"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "10",
+        "text": "Flip a coin. On heads, deal 10 damage to every opposing Benched Pokémon, ignoring Weakness and Resistance."
+      }
+    ]
+  },
+  {
+    "id": "vs1-42",
+    "name": "Pryce's Articuno",
+    "supertype": "Pokémon",
+    "number": "42",
+    "rarity": "Common",
+    "artist": "Toshinao Aoki",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-42.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-42.webp"
+    },
+    "hp": "70",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Water"
+    ],
+    "nationalPokedexNumbers": [
+      144
+    ],
+    "convertedRetreatCost": 2,
+    "retreatCost": [
+      "Colorless",
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Metal",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Icy Wind",
+        "cost": [
+          "Water",
+          "Water",
+          "Water"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "30",
+        "text": "The Defending Pokémon falls Asleep."
+      }
+    ]
+  },
+  {
+    "id": "vs1-43",
+    "name": "Pryce's Sneasel",
+    "supertype": "Pokémon",
+    "number": "43",
+    "rarity": "Rare Holo",
+    "artist": "Ken Sugimori",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-43.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-43.webp"
+    },
+    "hp": "50",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Darkness"
+    ],
+    "nationalPokedexNumbers": [
+      215
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Fighting",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Psychic",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Scratch",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      },
+      {
+        "name": "Ice Claw",
+        "cost": [
+          "Water",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20+",
+        "text": "Flip a coin. On heads, add 10 damage and put the Defending Pokémon to sleep."
+      }
+    ]
+  },
+  {
+    "id": "vs1-44",
+    "name": "Pryce's Piloswine",
+    "supertype": "Pokémon",
+    "number": "44",
+    "rarity": "Common",
+    "artist": "Ken Sugimori",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-44.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-44.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Water"
+    ],
+    "nationalPokedexNumbers": [
+      221
+    ],
+    "convertedRetreatCost": 2,
+    "retreatCost": [
+      "Colorless",
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Metal",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Super Icy Wind",
+        "cost": [
+          "Water"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "",
+        "text": "Flip a coin. On heads, deal 10 damage to all opposing Pokémon. Ignore Weakness and Resistance."
+      },
+      {
+        "name": "Take Down",
+        "cost": [
+          "Water",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "30",
+        "text": "This Pokémon also takes 10 damage."
+      }
+    ]
+  },
+  {
+    "id": "vs1-45",
+    "name": "Pryce's Delibird",
+    "supertype": "Pokémon",
+    "number": "45",
+    "rarity": "Common",
+    "artist": "Tomokazu Komiya",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-45.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-45.webp"
+    },
+    "hp": "50",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Water"
+    ],
+    "nationalPokedexNumbers": [
+      225
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Metal",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Ice Throw",
+        "cost": [
+          "Water",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "",
+        "text": "Flip a coin separately for every opposing Pokémon. Each one that gets heads takes 10 damage. Ignore Weakness and Resistance."
+      }
+    ]
+  },
+  {
+    "id": "vs1-46",
+    "name": "Clair's Blastoise",
+    "supertype": "Pokémon",
+    "number": "46",
+    "rarity": "Common",
+    "artist": "Ken Sugimori",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-46.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-46.webp"
+    },
+    "hp": "70",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Water"
+    ],
+    "nationalPokedexNumbers": [
+      9
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Lightning",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Hydro Blast",
+        "cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "20+",
+        "text": "Flip one coin per Energy attached to this Pokémon. Add 10 damage per heads."
+      }
+    ]
+  },
+  {
+    "id": "vs1-47",
+    "name": "Clair's Jynx",
+    "supertype": "Pokémon",
+    "number": "47",
+    "rarity": "Common",
+    "artist": "Ken Sugimori",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-47.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-47.webp"
+    },
+    "hp": "50",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Water"
+    ],
+    "nationalPokedexNumbers": [
+      124
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Metal",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Pound",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      },
+      {
+        "name": "Strange Kiss",
+        "cost": [
+          "Water",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "10+",
+        "text": "Flip a coin. On heads, add 10 damage and confuse the Defending Pokémon."
+      }
+    ]
+  },
+  {
+    "id": "vs1-48",
+    "name": "Clair's Gyarados",
+    "supertype": "Pokémon",
+    "number": "48",
+    "rarity": "Common",
+    "artist": "Mitsuhiro Arita",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-48.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-48.webp"
+    },
+    "hp": "70",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Water"
+    ],
+    "nationalPokedexNumbers": [
+      130
+    ],
+    "convertedRetreatCost": 3,
+    "retreatCost": [
+      "Colorless",
+      "Colorless",
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Lightning",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Paralyzing Gaze",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "",
+        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+      },
+      {
+        "name": "Thrash",
+        "cost": [
+          "Water",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "30+",
+        "text": "Flip a coin. Heads adds 10 damage. On tails, this Pokémon takes 10 damage."
+      }
+    ]
+  },
+  {
+    "id": "vs1-49",
+    "name": "Clair's Dragonite",
+    "supertype": "Pokémon",
+    "number": "49",
+    "rarity": "Common",
+    "artist": "Kagemaru Himeno",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-49.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-49.webp"
+    },
+    "hp": "70",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Colorless"
+    ],
+    "nationalPokedexNumbers": [
+      149
+    ],
+    "convertedRetreatCost": 2,
+    "retreatCost": [
+      "Colorless",
+      "Colorless"
+    ],
+    "attacks": [
+      {
+        "name": "Body Slam",
+        "cost": [
+          "Colorless",
+          "Colorless",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "20",
+        "text": "Flip a coin. On heads, paralyze the Defending Pokémon."
+      }
+    ]
+  },
+  {
+    "id": "vs1-50",
+    "name": "Clair's Politoed",
+    "supertype": "Pokémon",
+    "number": "50",
+    "rarity": "Common",
+    "artist": "Tomokazu Komiya",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-50.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-50.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Water"
+    ],
+    "nationalPokedexNumbers": [
+      186
+    ],
+    "convertedRetreatCost": 1,
+    "retreatCost": [
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Lightning",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Frog Hop",
+        "cost": [
+          "Water",
+          "Water"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20+",
+        "text": "Flip a coin. On heads, add 20 damage."
+      }
+    ]
+  },
+  {
+    "id": "vs1-51",
+    "name": "Clair's Mantine",
+    "supertype": "Pokémon",
+    "number": "51",
+    "rarity": "Common",
+    "artist": "Ken Sugimori",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-51.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-51.webp"
+    },
+    "hp": "60",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Water"
+    ],
+    "nationalPokedexNumbers": [
+      226
+    ],
+    "convertedRetreatCost": 2,
+    "retreatCost": [
+      "Colorless",
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Lightning",
+        "value": "×2"
+      }
+    ],
+    "resistances": [
+      {
+        "type": "Fighting",
+        "value": "-30"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Tackle",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      },
+      {
+        "name": "Wave Splash",
+        "cost": [
+          "Water",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 2,
+        "damage": "20",
+        "text": ""
+      }
+    ]
+  },
+  {
+    "id": "vs1-52",
+    "name": "Clair's Kingdra",
+    "supertype": "Pokémon",
+    "number": "52",
+    "rarity": "Common",
+    "artist": "Mitsuhiro Arita",
+    "legalities": {
+      "unlimited": "Legal"
+    },
+    "images": {
+      "large": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-52.webp",
+      "small": "res://Image_Assets/Card_Image_Library/vs1/Large/vs1-52.webp"
+    },
+    "hp": "70",
+    "subtypes": [
+      "Basic"
+    ],
+    "types": [
+      "Water"
+    ],
+    "nationalPokedexNumbers": [
+      230
+    ],
+    "convertedRetreatCost": 2,
+    "retreatCost": [
+      "Colorless",
+      "Colorless"
+    ],
+    "weaknesses": [
+      {
+        "type": "Lightning",
+        "value": "×2"
+      }
+    ],
+    "attacks": [
+      {
+        "name": "Ram",
+        "cost": [
+          "Colorless"
+        ],
+        "convertedEnergyCost": 1,
+        "damage": "10",
+        "text": ""
+      },
+      {
+        "name": "Torrent",
+        "cost": [
+          "Water",
+          "Water",
+          "Colorless"
+        ],
+        "convertedEnergyCost": 3,
+        "damage": "30+",
+        "text": "Flip 2 coins. Add 10 damage per heads."
+      }
+    ]
+  }
+]
