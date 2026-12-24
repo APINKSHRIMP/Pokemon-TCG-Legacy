@@ -86,3 +86,4 @@
 - Port_Silver_Card_Mart • Walnut floor, display cases, posters and tabletop cards.
 - Port_Silver_Restaurant • Tile kitchen, ice display, booths and candlelight.
 - Port_Silver_Food_Hall • Market awnings, stone paving and hanging lamps.
+- Port_Silver_Gift_Shop • Floral walls, sea window, counter trim and toy ladder.

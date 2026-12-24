@@ -150,3 +150,30 @@ def market(r):
         for u in (x,x+w-2):
             d.rectangle((u,y+14,u+2,y+45),'#6b492f')
         pool(r,x+w//2,y+41,w//2,37,strength=74)
+
+def keepsakes(r):
+    boards(r,(169,113,78),13,48)
+    panel(r,(198,135,140),14,(104,65,57))
+    d=ImageDraw.Draw(r.ground)
+    for x in range(18,339,14):
+        for y in (13,29):
+            d.line((x,y,x+2,y+7),'#777947')
+            d.ellipse((x-2,y-2,x+2,y+2),'#a94758')
+            d.point((x,y),'#ffe79e')
+            d.line((x+2,y+4,x+4,y+2),'#57634a')
+    for x in [86,263]:
+        d.rounded_rectangle((x-45,84,x+45,112),4,'#633e3b')
+        for k in range(x-38,x+38,12):
+            d.polygon([(k,106),(k+5,111),(k+10,106)],'#eed5a0')
+    for x in (22,277):
+        d.rectangle((x,124,x+51,228),'#73463c')
+    for x in (111,220):
+        for y in range(132,200,6):
+            d.line((x,y,x+19,y),'#e0bf89')
+    pool(r,177,51,64,53,(255,223,170),90)
+    d=ImageDraw.Draw(r.over)
+    for x in (277,290):
+        d.line((x,124,x-6,170),'#56392b',4)
+        d.line((x,124,x-6,170),'#d39549',2)
+    for i in range(6):
+        d.line((277-i,129+7*i,290-i,129+7*i),'#f2bb79',2)

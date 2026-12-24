@@ -127,6 +127,8 @@ def _shop(name, title, cols, rows, wall, floor, mat="mat_red"):
     r = Room(name, cols, rows, wall=wall, floor=floor)
     if name == "Port_Silver_Food_Hall":
         interior_art.market(r)
+    if name == "Port_Silver_Gift_Shop":
+        interior_art.keepsakes(r)
     if name == "Port_Silver_Card_Mart":
         interior_art.silver_cards(r)
     r.way_out("Port_Silver", mat=P[mat])
@@ -166,6 +168,7 @@ def card_mart():
 
 def gift_shop():
     r = _shop("Port_Silver_Gift_Shop", "KEEPSAKES", 22, 15, (22, 2), (4, 2))
+    r.hang(sea_window(54, 20, panes=3), 176, 25)
     toys = [doll(n) for n in ("Caterpie", "Ledyba", "Mew", "Celebi", "Venonat", "Scyther", "Heracross", "Butterfree", "Yanma", "Paras")]
     r.stand(counter(84, "weave", (P["vase_small_blue"], 8, 14), (P["vase_small_gold"], 22, 14), (P["monitor"], 58, 10)), 88, 106)
     r.marker("Gift_Seller", 88, 106 - KEEPER)
