@@ -326,6 +326,9 @@
         "meet": "The name's Blaine. I was the Gym Leader on Cinnabar years ago before the volcano erupted. We moved to the Seafoam islands for a while but it was just never the same. I was the strongest Gym Leader back then so take my strongest card.",
         "repeat": "The Cinnabar eruption wasn't the largest shock, we knew we were on a volcano but it was still devastating. Thankfully nobody was hurt but the island was lost almost entirely."
       },
+      "reactions": [
+        {"id": "after_challenge", "if": [{"type": "flag_set", "flag": "gym_challenge_complete"}], "first": "Hah! The champ! I had a card ready for you before the challenge, but you never came near me. It's my strongest one, so mind your fingers, it's hot.", "after": "I like it here. It's warm, and nothing's erupted yet.", "gift_type": "card", "gift_value": "basep-6"}
+      ],
       "when": [
         {
           "days": "4",
@@ -363,6 +366,9 @@
         "meet": "Hey I'm Brock. I used to be a Gym Leader a long time ago. Battling wasn't for me so I gave it up to become a Pokemon Breeder and travel the world. Have this card of my favourite Pokemon.",
         "repeat": "I much prefer to play the TCG than battling so I'm looking forward to the challenge."
       },
+      "reactions": [
+        {"id": "after_challenge", "if": [{"type": "flag_set", "flag": "gym_challenge_complete"}], "first": "There you are, champ! I kept a good luck card for you all week and never bumped into you. It's my favourite Pokemon.", "after": "I came here to run a challenge and I've mostly been feeding the Pidgey.", "gift_type": "card", "gift_value": "basep-7"}
+      ],
       "when": [
         {
           "days": "3",
@@ -485,6 +491,9 @@
         "meet": "Hello, I'm Erika. I used to be a Gym Leader over in Kanto but I've since moved on. I'm still a Pokemon Trainer but it looks like there aren't a lot of trainers around here and everyone plays the TCG more. I've got a lot of cards too so you can have this.",
         "repeat": "The flowers here are beautiful and the weather is so nice. I hope I have some time to enjoy myself outside of the Gym Hero Challenge."
       },
+      "reactions": [
+        {"id": "after_challenge", "if": [{"type": "flag_set", "flag": "gym_challenge_complete"}], "first": "Hello again... or is it for the first time? I meant to give you this before the challenge, but I fell asleep.", "after": "The flowers here are still beautiful. I've missed two boats home because of them.", "gift_type": "card", "gift_value": "basep-13"}
+      ],
       "when": [
         {
           "days": "3",
@@ -534,6 +543,9 @@
         "meet": "You shouldn't be out here so late. I'm only out here because it's the one time of day nobody asks me about Team Rocket. As proof I'm a perfectly normal businessman, take this.",
         "repeat": "I am Giovanni. Yes, that Giovanni. No, I don't run it any more. They kept going without me, and I do wish they'd change the name."
       },
+      "reactions": [
+        {"id": "after_challenge", "if": [{"type": "flag_set", "flag": "gym_challenge_complete"}], "first": "The champion, out for a stroll at this hour. I meant to give you this before our match, but it might have looked like a bribe. Now it's only a present.", "after": "A perfectly normal present, from a perfectly normal businessman.", "gift_type": "card", "gift_value": "basep-18"}
+      ],
       "when": [
         {
           "days": "4",
@@ -694,6 +706,9 @@
         "meet": "Out here in the cover of darkness too? I'm Koga. I was once the Gym Leader of Fuchsia and then made it as an Indigo League Elite 4 member. I've been asked here to help in the Gym Hero challenge. As you're out here at this hour you might appreciate this.",
         "repeat": "I won't take it easy on you if you come to take the challenge so be prepared."
       },
+      "reactions": [
+        {"id": "after_challenge", "if": [{"type": "flag_set", "flag": "gym_challenge_complete"}], "first": "Fwahaha! You beat me in that hall and never once noticed me out here, night after night. Take this as a token of respect.", "after": "You see nothing. You saw nobody. Good night.", "gift_type": "card", "gift_value": "basep-10"}
+      ],
       "when": [
         {
           "days": "3",
@@ -731,6 +746,9 @@
         "meet": "The lighthouse here reminds me of the one in Olivine City. Sorry, I didn't introduce myself there first - I'm Lt. Surge, I'm one of the ex Kanto Gym Leaders. Take this card as an apology.",
         "repeat": "Looks like you play the TCG too huh? If you earn entry into the challenge and can beat all 8 of us you'll get a lot of good stuff."
       },
+      "reactions": [
+        {"id": "after_challenge", "if": [{"type": "flag_set", "flag": "gym_challenge_complete"}], "first": "You marched straight past me before the challenge, soldier! I was holding a good luck card for you. You clearly didn't need the luck, so just take the card.", "after": "That lighthouse still reminds me of Olivine. I've had a great time here. Don't tell the others.", "gift_type": "card", "gift_value": "basep-2"}
+      ],
       "when": [
         {
           "days": "3",
@@ -895,6 +913,9 @@
         "meet": "Hey! I'm Misty, one of the ex Kanto Gym Leaders. A few of us have travelled here on the SS Anne to run the Gym Hero Challenge. If you're into the Pokemon TCG then you should try and challenge us in the Gym Hero Challenge. Take this card as a good luck gift, it's my favourite Pokemon!",
         "repeat": "If you're good enough and beat us you can even buy our cards. But you need the medals of your local elders first before you can even challenge us!"
       },
+      "reactions": [
+        {"id": "after_challenge", "if": [{"type": "flag_set", "flag": "gym_challenge_complete"}], "first": "Champ! You beat all eight of us and you never once came to say hello out here. I'd put a card by for you and everything. Here, it's my favourite Pokemon!", "after": "The others keep asking when I'm coming home. I keep saying Tuesday.", "gift_type": "card", "gift_value": "basep-20"}
+      ],
       "when": [
         {
           "days": "3",
@@ -1195,6 +1216,9 @@
         "meet": "Your town is much quieter than Saffron. I'm Sabrina, I knew you would be coming. You'll be challenging me soon I can see that, but this might help you win against me.",
         "repeat": "Good luck with the Gym Hero Challenge. I know you're going to do well."
       },
+      "reactions": [
+        {"id": "after_challenge", "if": [{"type": "flag_set", "flag": "gym_challenge_complete"}], "first": "I foresaw us meeting here before the challenge. You went the other way. This card was always going to be yours, so here it is.", "after": "You're about to say thank you. You're welcome.", "gift_type": "card", "gift_value": "basep-19"}
+      ],
       "when": [
         {
           "days": "4",
@@ -3948,7 +3972,7 @@
     "Gym Hero Misty": {
       "at": [98, 2338],
       "move": "idle_down",
-      "requires": "flag: gym_challenge_complete",
+      "requires": {"type": "all", "conditions": [{"type": "flag_set", "flag": "gym_challenge_complete"}, {"type": "npc_met", "target": "Misty"}]},
       "sleeve": "Karp",
       "says": {
         "meet": "Oh, it's you! I'm on holiday now so I've brought my angry fish out for some fresh air. Want to meet him?",
@@ -3975,7 +3999,7 @@
     "Gym Hero Lt. Surge": {
       "at": [-715, 2680],
       "move": "idle_down",
-      "requires": "flag: gym_challenge_complete",
+      "requires": {"type": "all", "conditions": [{"type": "flag_set", "flag": "gym_challenge_complete"}, {"type": "npc_met", "target": "Lt Surge"}]},
       "sleeve": "Lightning_ETB",
       "says": {
         "meet": "At ease, champ! No rules, no uniform, just a couple of big batteries and a bad attitude. You ready?",
@@ -4002,7 +4026,7 @@
     "Gym Hero Sabrina": {
       "at": [-220, 2490],
       "move": "idle_down",
-      "requires": "flag: gym_challenge_complete",
+      "requires": {"type": "all", "conditions": [{"type": "flag_set", "flag": "gym_challenge_complete"}, {"type": "npc_met", "target": "Sabrina"}]},
       "sleeve": "Mewtwo_ETB",
       "says": {
         "meet": "I knew you would win the challenge. I also know what you're about to say. Yes, I would like a match.",
