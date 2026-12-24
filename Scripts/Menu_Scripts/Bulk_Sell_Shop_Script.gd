@@ -344,20 +344,8 @@ func _get_card_meta(card_id: String) -> Variant:
 
 # ─── Rarity banding ──────────────────────────────────────────────────────────
 
-## Which price band a card falls in, or BAND_NONE if the Card Buyer won't take it.
-##
-## The three bands between them cover every rarity the player can reach — they only ever
-## get as far as the Gym packs, so no secret rares, ex rares or shining cards come into
-## it — with two deliberate exclusions:
-##
-##   BASIC ENERGY has no rarity field at all in the card data (verified across every
-##   gen-1 set: the only 18 cards game-wide without one are the six basic energies in
-##   base1, gym1 and gym2), so it would fall out anyway. It is tested for explicitly
-##   because the deck builder treats basic energy as unlimited and never spends the owned
-##   count on it, which makes the owned figure meaningless — selling against it would be
-##   selling nothing.
-##
-## PROMOS (all 54 basep cards, rarity "Promo") are excluded by the user's decision.
+## Which price band a card falls in, or BAND_NONE if the Card Buyer won't take it: basic Energy (the deck builder treats
+## it as unlimited, so the owned count means nothing) and promos.
 func _band_for_card(card_id: String) -> int:
 	var meta = _get_card_meta(card_id)
 	if meta == null:

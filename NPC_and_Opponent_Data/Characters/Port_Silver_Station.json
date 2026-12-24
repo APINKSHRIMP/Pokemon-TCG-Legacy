@@ -15,8 +15,18 @@
       "times": "M,A,E",
       "move": "idle_up",
       "says": {
-        "meet": "That's the Celeste Express! Eight carriages, blue stripe, slightly dented. I've seen it nine thousand times and it still gives me goosebumps.",
+        "meet": "That's the Celeste Express! Six carriages, blue stripe, slightly dented. I've seen it nine thousand times and it still gives me goosebumps.",
         "repeat": "There it goes again. Nine thousand and one."
+      }
+    },
+    "Silver Ticket Clerk": {
+      "at": "Station_Staff",
+      "days": "1-7",
+      "times": "M,A,E,N",
+      "move": "idle_down",
+      "says": {
+        "meet": "Good [TIME]! Celeste Harbour is Platform 1, Goldenrod is Platform 2. Anywhere else is a taxi.",
+        "repeat": "If the board says LATE, that's a guess. If it says HERE, go and have a look first."
       }
     },
     "Hat Box Lady": {

@@ -1,6 +1,7 @@
 # The story, chapter 1 to chapter 4
 
-Status: AGREED (Olly, 2026-12-23). Chapters 1 and 2 are being built; `Chapter_2/CLAUDE_PROGRESS.md` says how far. Chapter 2.5 onwards is not started. This file wins over `STORY_IDEAS.md`, `Chapter_2_5/PLAN.md` and the story parts of
+Status: AGREED (Olly, 2026-12-23). Chapter 1 and Southern Island are built. Chapter 2 is built up to Bill going home and the thief's goodbye; the Neo Tournament's scenes are written but its desk waits for the eight leader decks
+and the VS set. Chapter 2.5 onwards is not started. `Chapter_2/CLAUDE_PROGRESS.md` has the detail. This file wins over `STORY_IDEAS.md`, `Chapter_2_5/PLAN.md` and the story parts of
 `Chapter_2/PLAN.md` wherever they differ.
 
 **(O)** = Olly decided it. **(S)** = suggested to fill a gap, Olly can change any of it.
@@ -207,7 +208,7 @@ Nothing that holds chapters 1 or 2 up. Still to design before they're built: Gol
 
 ---
 
-## 9. What changes in what's already built
+## 9. What this changed in what was already built (all done, except the bracket tournament, the mirror room, the passport and the second character)
 
 | Where | Change |
 |---|---|

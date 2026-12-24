@@ -26,13 +26,15 @@ Newest at the bottom of each list. Next session: read `PLAN.md` section 2, `CLAU
 - **Southern Island shops**: 18-card pack hut (opens when si1 is complete), gifts, bait, captain, Alolan evolutions (Raichu added).
 - **Phone**: Mum, Dad and Coral, and Port Silver lines for everybody (the `silver` blocks in `Phone_Chat.json`).
 
-## Waiting for Astra
-Maps (the first train and boat stay shut until they exist, so nothing breaks), the three Neo starter decks, Neo, club and leader decks, pack and starter box art, `vs1.json`.
-- When `vs1.json` lands: I. VS card effects, one scripted test per card.
-- When their decks land: swap Ellie 11 from "Dark Cuties", Pikachu Mum's deck and prizes, extra club decks into a fifth rotation day.
-- `content_check` shows one error until `Port_Silver_Station.tscn` lands: the harbour station's door to it.
+- **24 December, the night shift:** the biker gang (20, days 1 onwards at Celeste, then Port Silver); all maps joined up and playable from the first train to the bags coming back; every indoor and outdoor
+  place on the island and in Port Silver rebuilt at Celeste's scale (`Scripts/Utilities/Room_Builder/`); 36 Port Silver opponents on days 1 and 2; the 80 club decks with their rules; evolution items to find; Silver and
+  Gold theme; the holo pattern follows the artwork; the full check in `Docs/FULL_CHECK.md`.
 
-Played through on grey stand-in rooms, not the real maps: every Port Silver scene and shop. A real match against a Neo leader has not been played, because their decks don't exist yet.
+## Waiting for Astra
+- Port Silver opponents for day 3 and the four-day rotation. Until then days 3 to 7 have 5 or 6 people a slot, plus the gang.
+- The eight Neo leader decks and `vs1.json`. The Neo Tournament's desk stays shut until both exist (`Tournament.is_ready`).
+- When `vs1.json` lands: I. VS card effects, one scripted test per card.
+- 20 more club decks are in `Inbox/Done/decks_club_06.json` without people: a fifth rotation day (`authored_through` 12, period 5) once 20 more people are chosen.
 
 ## Tools
 - `Scripts/Autotest/Dev_Check.gd`: compile every script, or picture / auto-advance any map. Options at the top of the file (`--keys=` presses

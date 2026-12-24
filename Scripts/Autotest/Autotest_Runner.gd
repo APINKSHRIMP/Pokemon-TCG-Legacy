@@ -966,18 +966,23 @@ var current_opponent_label := ""
 var current_match_effects: Array = []
 var balance: Dictionary = {}          # label -> {"games", "cpu_wins", "bot_wins", "turns"}
 
-## Every opponent entry in NPC_and_Opponent_Data (Characters/*.json + All_NPC_Constant_Data.json): anything with a "deck".
+## Every opponent with a deck, as the match gets them: where they stand (Characters/*.json, which holds the match
+## rules) laid over who they are (All_NPC_Constant_Data.json, which holds the deck).
 func _load_real_entries() -> void:
 	real_entries = []
-	var files: Array = ["res://NPC_and_Opponent_Data/All_NPC_Constant_Data.json"]
-	var d := DirAccess.open("res://NPC_and_Opponent_Data/Characters")
-	if d != null:
-		for f in d.get_files():
-			if f.ends_with(".json"):
-				files.append("res://NPC_and_Opponent_Data/Characters/" + f)
-	for f in files:
-		var data = JSON.parse_string(FileAccess.get_file_as_string(f))
-		_walk_entries(data, "")
+	var people: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GameState.NPC_CONSTANT_DATA_PATH))["opponents"]
+	var placed: Dictionary = {}
+	const FOLDER := "res://NPC_and_Opponent_Data/Characters/"
+	for f in DirAccess.get_files_at(FOLDER):
+		if not f.ends_with(".json"):
+			continue
+		var here: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FOLDER + f)).get("opponents", {})
+		for who in here:
+			placed[who] = true
+			_add_real_entry(who, here[who].merged(people.get(who, {})))
+	for who in people:
+		if not placed.has(who):
+			_add_real_entry(who, people[who])
 	var seen: Dictionary = {}
 	var unique: Array = []
 	for e in real_entries:
@@ -994,19 +999,12 @@ func _load_real_entries() -> void:
 	print("AUTOTEST: --real — ", real_entries.size(), " opponent entries, ", player_deck_files.size(), " player decks")
 
 
-func _walk_entries(o, parent_key: String) -> void:
-	if o is Dictionary:
-		if o.has("deck") and o["deck"] is String and String(o["deck"]) != "":
-			var label := String(o.get("name", parent_key))
-			if label == "": label = String(o["deck"])
-			real_entries.append({"label": label, "deck": o["deck"], "sprite": o.get("sprite", ""),
-				"prize_cards": int(o.get("prize_cards", 6)), "match_effects": o.get("match_effects", []),
-				"cpu_retreat_rate": float(o.get("cpu_retreat_rate", 1.0)), "cpu_cheat_coins": float(o.get("cpu_cheat_coins", 0.0))})
-		for k in o:
-			_walk_entries(o[k], String(k) if not (o[k] is Array) else parent_key)
-	elif o is Array:
-		for v in o:
-			_walk_entries(v, parent_key)
+func _add_real_entry(who: String, o: Dictionary) -> void:
+	if str(o.get("deck", "")) == "":
+		return
+	real_entries.append({"label": who, "deck": o["deck"], "sprite": o.get("sprite", ""),
+		"prize_cards": int(o.get("prize_cards", 6)), "match_effects": o.get("match_effects", []),
+		"cpu_retreat_rate": float(o.get("cpu_retreat_rate", 1.0)), "cpu_cheat_coins": float(o.get("cpu_cheat_coins", 0.0))})
 
 
 func _read_deck_file(path: String) -> Array:

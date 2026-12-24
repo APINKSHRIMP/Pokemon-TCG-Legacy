@@ -15,41 +15,44 @@ each map, deck group and shop. "Olly" is the game's owner and also a character i
 
 ---
 
-## 0. START HERE: the scale is wrong. Fix it before anything new (added 2026-12-23, from Olly)
+## 0. START HERE (24 December 2026)
 
-**Some of the art you used was drawn on a 32 x 32 grid. This game is 16 x 16, so those pieces are twice the size they should be. Halve them.**
-People are right and stay as they are. The furniture, plants and trees around them are what's wrong.
+**1. Get in step with `main`, in this order.**
+- Your 20 day-two decks and the three Neo starter decks are **already in `main`**: I took them from your folder, put right one with five Mareep in it and evened the starters out (48 to 56% against each other).
+  **Delete your own uncommitted copies of those 23 decks first** (the starters are in two folders), or git refuses the merge. Commit anything else you have half done.
+- `git fetch`, then merge `origin/main` into `astra`. Take the `main` side of any clash in a Port Silver, island, lake or train file.
 
-**The reference is Celeste Harbour and its insides:** `Hotel`, `Cafe`, `Card_Mart`, `TownHall`, `Player_House_Upstairs`, `Player_House_Downstairs` (tilesets `Cafe.tres` and
-`Player_Home_Tileset.tres`), then `Celeste_Harbour` and `Verdant_Forest` outdoors. Put the same kind of thing side by side at the same zoom, with a person next to both, before you call it done.
+**2. The scale is fixed. Please leave these maps alone.** Every indoor place on Southern Island and in Port Silver, the train, the tournament rooms, the city, the lake and the phone's pictures of all three outdoor maps have been
+rebuilt at Celeste Harbour's scale. They are now **made by scripts** in `Scripts/Utilities/Room_Builder/`, so anything changed by hand in those scenes is lost the next time one is built. If something there needs changing, change the script.
 
-Measured in game pixels, width x height:
+**3. What is left for you, in order.**
+1. **Port Silver, day 3 and the four-day rotation** (section 8): at least 6 new opponents in each time slot on day 3, then 4 to 6 a slot on days 4 to 7. Days 1 and 2 (36 opponents, 43 townsfolk) are placed. People go in by marker name or
+   by position in `Characters/Port_Silver.json`, `Port_Silver_Lake.json` and the shops' files, only where nobody stands yet.
+2. **The eight Neo leader decks** (section 10). The Neo Tournament's desk stays shut until all eight exist **and** the VS set does, because its prize is ten VS packs.
+3. **The VS set** (section 6). The eight leaders' Pokemon first.
+4. Goldridge (section 11), last.
 
-| Thing | Celeste Harbour | Yours now |
-|---|---|---|
-| Single bed | 32 x 55 | 55 x 85 |
-| Stool | 12 x 14 | 26 x 28 |
-| Table for two to four | 31 x 35 | 65 x 63 |
-| Pot plant | 17 x 23 | 32 x 54 |
-| Window | 30 x 20 | 46 x 43 |
-| Door mat | 25 x 14 | 63 x 26 |
-| Hotel lobby, whole room | 256 x 208 | 768 x 512 |
-| Palm tree | about 36 wide | about 54 wide |
-| Street lamp | about 44 tall | about 64 tall |
-| Bench | about 28 wide | about 66 wide |
+**4. The rules for anything new, Goldridge included.** Measure it against Celeste Harbour before you place it, in game pixels, width x height:
 
-1. **Check every map you have made**, not only these: all of `Port_Silver*`, `Southern_Island*`, `Port_Silver_Lake`, `Train_Interior`, `Neo_Tournament_Reception`, `Neo_Tournament_Hall`. Things to look at: beds, chairs, tables,
-   sofas, shelves, counters, rugs, plants, lamps, windows, doors, signs, trees, bushes, flowers, benches, planters, rocks. The Lake's trees are about 80 x 104.
-2. **Halve with whole pixels** (nearest neighbour, exactly 50%), and only art that was doubled or drawn for 32 x 32. One pixel of art must equal one pixel of the game everywhere. If exact halving ruins a piece, use a
-   proper 16 x 16 one from the project's own tilesets instead. Never scale by an in-between amount.
-3. **Shrink the rooms as well.** Small furniture in the same huge room will look empty. Aim for the size of the Celeste Harbour rooms, a little bigger where a scene needs the space.
-4. **Outdoors, keep the streets, buildings, doors and map sizes.** The houses are already right. Fix the trees, lamps, benches and planters, then fill the gaps: smaller trees need more of them.
-5. **Move the collision, the drawing order and every marker with the art.** Keep every marker in section 10 and its exact name: the scenes are finished and play on them. In the hotel lobby, leave clear floor from `Mum` and
-   `Dad` down to 60 px below them, and 80 px to each side of the point between them: six people stand there. `Mr_Smiht` needs a clear walk to that spot. The four seats at `Breakfast_*` and `Table_*` stay round one table.
-   `Tower_Front` needs 50 px clear below and to its left.
-6. Afterwards load every map, walk through every door both ways, take a picture by day and by night next to a Celeste Harbour one, and run section 9.
+| Thing | Size |
+|---|---|
+| Single bed | 32 x 55 |
+| Stool | 12 x 14 |
+| Table for two to four | 31 x 35 |
+| Pot plant | 17 x 23 |
+| Window | 30 x 20 |
+| Door mat | 25 x 14 |
+| Hotel lobby, whole room | 256 x 208 |
+| House, from outside | about 70 x 80 |
+| Palm tree | about 36 wide |
+| Street lamp | about 44 tall |
+| Bench | about 28 wide |
 
-The rule for everything from now on, Goldridge included: **measure it against Celeste Harbour before you place it.**
+- One pixel of art is one pixel of the game, everywhere. Art drawn for a 32 x 32 grid is halved exactly (nearest neighbour), never scaled by an in-between amount.
+- Small furniture in a huge room looks empty: make the room smaller too.
+- **A counter's solid part must end no lower than 30 px below its keeper's position**, or the player cannot reach far enough to talk to them. Half the shops had this.
+- A sign you can read answers before a person does: keep its area 40 px away from anywhere somebody stands.
+- Build rooms with `room_kit.py` and towns with `town_kit.py` if you can: collision, drawing order, lights at night, doors and markers come out right by themselves. `build_rooms.py --look FOLDER` draws them without touching the game.
 
 ---
 
@@ -85,18 +88,17 @@ Do these in order inside each lane, but swap lanes whenever one is blocked. Item
 
 | # | Item | Lane |
 |---|---|---|
-| 0 | **FIRST** Fix the scale of every map (section 0) | Maps |
-| 1 | **FIRST** Gym Hero decks and Town Hall club decks (section 4) | Decks |
-| 2 | **FIRST** Mum and Dad overworld sheets, 34 fish sheets (section 7) | Sprites |
-| 3 | Cold water fishing map | Maps |
-| 4 | Southern Islands card remakes (section 6) | Cards |
-| 5 | Southern Island map, interiors, 22 decks, 18 islanders | Maps, decks |
-| 6 | Port Silver starter decks, Neo pack art, starter box art | Decks, art |
-| 7 | Port Silver map, station, hotel, restaurant, shops, card mart, train interior | Maps |
-| 8 | Neo decks for Port Silver and people for every map | Decks, people |
-| 9 | Port Silver Lake | Maps |
+| 1 | *Done.* Gym Hero decks and Town Hall club decks (section 4) | Decks |
+| 2 | *Done.* Mum and Dad overworld sheets, 34 fish sheets (section 7) | Sprites |
+| 3 | *Done.* Cold water fishing map | Maps |
+| 4 | *Done.* Southern Islands card remakes (section 6) | Cards |
+| 5 | *Done.* Southern Island map, interiors, 22 decks, 18 islanders | Maps, decks |
+| 6 | *Done.* Port Silver starter decks, Neo pack art, starter box art | Decks, art |
+| 7 | *Done.* Port Silver map, station, hotel, restaurant, shops, card mart, train interior | Maps |
+| 8 | **Next.** Neo decks for Port Silver and people: day 3 and the rotation | Decks, people |
+| 9 | *Done.* Port Silver Lake | Maps |
 | 10 | VS set: data and cards | Cards |
-| 11 | Neo tournament hall and leader decks | Maps, decks |
+| 11 | Leader decks (the hall is done) | Maps, decks |
 | 12 | Goldridge, chapter 2.5 (section 11). Only after everything above is delivered | Maps, decks |
 
 ---
@@ -146,7 +148,8 @@ Neo decks use nothing older than Team Rocket, except basic Energy.
 
 **Testing:** the game plays itself. Read the options at the top of `Scripts/Autotest/Autotest_Runner.gd`.
 `<godot> --headless --fixed-fps 60 --path . res://Scenes/Autotest/Autotest_Runner.tscn -- --matches=100`, about 3 seconds a match.
-Every deck needs at least 10 CPU against CPU matches with no errors. Replace a deck that never does its plan. Report the win rate and a
+`--real "--opponent=NAME"` plays an opponent that is already in the game, with their own match rules switched on (until 24 December it left the rules out, so older win rates of anyone with a rule
+are wrong). Every deck needs at least 10 CPU against CPU matches with no errors. Replace a deck that never does its plan. Report the win rate and a
 1-5 star rating for each in `Inbox/decks_<group>.json`: `{"deck","stars","for","prizes","match_effects","idea","winrate"}`.
 
 ## 5. Maps
@@ -233,8 +236,9 @@ Follow `NPC_and_Opponent_Data/Characters/README.md`. One file per new map. Const
 1. `py -3 -I Scripts/Utilities/content_check.py` shows 0 errors.
 2. Every new script passes `<godot> --headless --path . --check-only --script <file>`.
 3. Every new map loads, every door works both ways, and you have looked at a screenshot of all of it in day and night.
-4. Decks have been played as in section 4.
-5. No debug prints, no leftovers, no comments about what the code used to do.
+4. `<godot> --headless --path . res://Scenes/Autotest/Dev_Check.tscn -- --map=NAME --walk --out=FOLDER` walks every new map: nobody listed as `CAN'T TALK`, and the picture it saves shows no way out of the map.
+5. Decks have been played as in section 4.
+6. No debug prints, no leftovers, no comments about what the code used to do.
 
 ## 10. Names Claude's code already looks for (use exactly these)
 

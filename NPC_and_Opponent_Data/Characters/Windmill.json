@@ -31,7 +31,7 @@
       },
       "sleeve": "Ancient",
       "match_effects": [
-        {"type": "max_hp_modifier", "amount": 90, "applies_to": "opponent"}
+        {"type": "max_hp_modifier", "amount": 40, "applies_to": "opponent"}
       ]
     }
   }
