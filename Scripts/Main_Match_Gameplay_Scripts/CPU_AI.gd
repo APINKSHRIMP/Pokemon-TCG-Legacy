@@ -206,16 +206,7 @@ func cpu_turn_orchestrator() -> void:
 	invalidate_cpu_evaluation()
 	cpu_eval = get_cpu_evaluation()
 
-	# MATCH EFFECT: extra_energy_per_turn — loop until the per-turn limit is reached
-	# (the phase early-returns once opponent_energy_played_this_turn flips or hand is empty)
-	for _attach_round in range(main.match_effects.energy_attach_limit(true)):
-		await cpu_phase_energy_attachment(cpu_eval)
-		if main._should_bail(): return
-		if main.opponent_energy_played_this_turn:
-			break
-		invalidate_cpu_evaluation()
-		cpu_eval = get_cpu_evaluation()
-
+	await cpu_attach_up_to_limit(cpu_eval)
 	if main._should_bail():
 		return
 	# Phase 7: Second retreat pass (only if Phase 5 deferred pending energy)
@@ -248,7 +239,7 @@ func cpu_turn_orchestrator() -> void:
 		if main._should_bail(): return
 		if not main.opponent_energy_played_this_turn:
 			invalidate_cpu_evaluation()
-			await cpu_phase_energy_attachment(get_cpu_evaluation())
+			await cpu_attach_up_to_limit(get_cpu_evaluation())
 			if main._should_bail(): return
 		cpu_undeveloped_draw = false
 		await cpu_phase_play_trainer_cards_remaining()
@@ -271,7 +262,7 @@ func cpu_turn_orchestrator() -> void:
 	var energy_after_final: int = main.opponent_hand.filter(func(c): return c.metadata.get("supertype", "") == "Energy").size()
 	if energy_after_final > energy_before_final and not main.opponent_energy_played_this_turn and not main.opponent_turn_force_end:
 		invalidate_cpu_evaluation()
-		await cpu_phase_energy_attachment(get_cpu_evaluation())
+		await cpu_attach_up_to_limit(get_cpu_evaluation())
 		if main._should_bail(): return
 	if main.opponent_turn_force_end:
 		main.opponent_turn_force_end = false
@@ -2320,6 +2311,16 @@ func score_bench_as_replacement(bench_pokemon: card_object, against_pokemon: car
 	score += CpuWeights.g("learn.matchup", 100.0) * cpu_learned_matchup(bench_pokemon, against_pokemon)
 
 	return score
+
+## One Energy a turn, or as many as this match's rules allow.
+func cpu_attach_up_to_limit(cpu_eval: Dictionary) -> void:
+	for _round in range(main.match_effects.energy_attach_limit(true)):
+		await cpu_phase_energy_attachment(cpu_eval)
+		if main._should_bail() or main.opponent_energy_played_this_turn:
+			return
+		invalidate_cpu_evaluation()
+		cpu_eval = get_cpu_evaluation()
+
 
 # Scores a single (pokemon, energy_card) pair using all Phase 2 rules
 func cpu_phase_energy_attachment(cpu_eval: Dictionary) -> void:

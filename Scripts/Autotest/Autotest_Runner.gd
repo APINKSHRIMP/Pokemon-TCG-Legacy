@@ -769,7 +769,7 @@ func cpu_attack_phase(m) -> void:
 			continue
 		_cpu_offered["attack|" + mon.uid + "|" + an] = true
 		var foe = m.player_active_pokemon
-		if foe != null:
+		if foe != null and not foe.is_invincible:
 			var rng_d: Dictionary = m.attack_effects.estimate_attack_damage_range(a, mon, foe)
 			var mn := int(rng_d.get("min", 0))
 			if mn > 0:
