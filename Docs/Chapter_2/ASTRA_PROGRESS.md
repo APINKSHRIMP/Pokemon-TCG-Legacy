@@ -78,3 +78,5 @@
 ### Finished
 - VS 53–102 and 142 rendered and reviewed against Neo Genesis.
 - Draw and review VS Technical Machines 103–129.
+- Reviewed all 18 Southern Islands cards beside Neo Genesis. Kept the existing artwork.
+- Complete VS Trainers 130–141 and both set icons.
