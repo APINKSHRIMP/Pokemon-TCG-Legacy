@@ -6746,6 +6746,206 @@
       "cash_reward": "150",
       "message_colour": "dark_red",
       "music": "Easy tense Battle (Pinball Catchem Evolution in Blue Field)"
+    },
+    "Film Critic Xanthe": {
+      "sprite": "GoldGuest_77",
+      "deck": "Midnight Matinee",
+      "prize_cards": 6,
+      "coin_reward": "TCG Club 01",
+      "stars": 4,
+      "cash_reward": "155",
+      "message_colour": "dark_blue",
+      "music": "Medium Battle (PMDRT Mt Freeze)"
+    },
+    "Antiques Dealer Fabian": {
+      "sprite": "GoldGuest_70",
+      "deck": "Unfair Exchange",
+      "prize_cards": 6,
+      "coin_reward": "TCG Club 02",
+      "stars": 5,
+      "cash_reward": "165",
+      "message_colour": "light_blue",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Magician Dashiell": {
+      "sprite": "GoldGuest_66",
+      "deck": "No Strings Attached",
+      "prize_cards": 6,
+      "coin_reward": "TCG Club 03",
+      "stars": 3,
+      "cash_reward": "145",
+      "message_colour": "orange",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)"
+    },
+    "Kickboxer Nadia": {
+      "sprite": "GoldGuest_71",
+      "deck": "Kick the Habit",
+      "prize_cards": 6,
+      "coin_reward": "TCG Club 04",
+      "stars": 4,
+      "cash_reward": "155",
+      "message_colour": "dark_green",
+      "music": "Worrying_Battle (PTCG2 GRs Fire Fighting Forts)"
+    },
+    "Exam Candidate Oscar": {
+      "sprite": "GoldGuest_68",
+      "deck": "The Nerve Centre",
+      "prize_cards": 6,
+      "coin_reward": "TCG Club 05",
+      "stars": 5,
+      "cash_reward": "165",
+      "message_colour": "purple",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Landlord Otto": {
+      "sprite": "GoldGuest_64",
+      "deck": "Drinks on the House",
+      "prize_cards": 6,
+      "coin_reward": "TCG Club 06",
+      "stars": 3,
+      "cash_reward": "145",
+      "message_colour": "grey",
+      "music": "Medium_battle 2 (PMDTD Amp Plains)"
+    },
+    "Weightlifter Stefan": {
+      "sprite": "GoldGuest_74",
+      "deck": "Man of the Match",
+      "prize_cards": 6,
+      "coin_reward": "TCG Club 07",
+      "stars": 5,
+      "cash_reward": "165",
+      "message_colour": "dark_red",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Umbrella Salesman Hugo": {
+      "sprite": "GoldGuest_76",
+      "deck": "An Ill Wind",
+      "prize_cards": 6,
+      "coin_reward": "TCG Club 08",
+      "stars": 4,
+      "cash_reward": "155",
+      "message_colour": "yellow",
+      "music": "Tense_battle (PTCG2 GRs Lightning Psychic Forts)"
+    },
+    "Toast Chef Quincy": {
+      "sprite": "GoldGuest_78",
+      "deck": "No Smoke Without Fire",
+      "prize_cards": 6,
+      "coin_reward": "TCG Club 09",
+      "stars": 4,
+      "cash_reward": "155",
+      "message_colour": "light_red",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
+    },
+    "Morris Dancer Fergus": {
+      "sprite": "GoldGuest_82",
+      "deck": "Horn Section",
+      "prize_cards": 4,
+      "coin_reward": "TCG Club 10",
+      "stars": 5,
+      "cash_reward": "145",
+      "message_colour": "dark_blue",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Schoolgirl Josephine": {
+      "sprite": "GoldGuest_67",
+      "deck": "Lucky Dip",
+      "prize_cards": 4,
+      "coin_reward": "TCG Club 11",
+      "stars": 3,
+      "cash_reward": "125",
+      "message_colour": "grey",
+      "music": "Medium_battle 2 (PMDTD Amp Plains)"
+    },
+    "Agony Aunt Prudence": {
+      "sprite": "GoldGuest_65",
+      "deck": "A Little Bit of Venom",
+      "prize_cards": 4,
+      "coin_reward": "TCG Club 12",
+      "stars": 5,
+      "cash_reward": "145",
+      "message_colour": "light_pink",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Waltz Teacher Hester": {
+      "sprite": "GoldGuest_69",
+      "deck": "One Good Turn",
+      "prize_cards": 6,
+      "coin_reward": "TCG Club 13",
+      "stars": 5,
+      "cash_reward": "165",
+      "message_colour": "black",
+      "music": "Tense_battle (PTCG2 GRs Lightning Psychic Forts)"
+    },
+    "Karaoke King Orlando": {
+      "sprite": "GoldGuest_72",
+      "deck": "Break the Sound Barrier",
+      "prize_cards": 6,
+      "coin_reward": "TCG Club 14",
+      "stars": 5,
+      "cash_reward": "165",
+      "message_colour": "green",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Jumble Sale Queen Gilda": {
+      "sprite": "GoldGuest_75",
+      "deck": "Rubbish Day",
+      "prize_cards": 6,
+      "coin_reward": "TCG Club 15",
+      "stars": 5,
+      "cash_reward": "165",
+      "message_colour": "lilac",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Navigator Eloise": {
+      "sprite": "GoldGuest_83",
+      "deck": "Plain Sailing",
+      "prize_cards": 6,
+      "coin_reward": "TCG Club 16",
+      "stars": 5,
+      "cash_reward": "165",
+      "message_colour": "aqua",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Allotment Holder Clara": {
+      "sprite": "GoldGuest_73",
+      "deck": "Waterproof",
+      "prize_cards": 6,
+      "coin_reward": "TCG Club 17",
+      "stars": 4,
+      "cash_reward": "155",
+      "message_colour": "dark_pink",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Groom Wallace": {
+      "sprite": "GoldGuest_80",
+      "deck": "One Hit Wonders",
+      "prize_cards": 4,
+      "coin_reward": "TCG Club 18",
+      "stars": 4,
+      "cash_reward": "135",
+      "message_colour": "white",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Doll Collector Rosamund": {
+      "sprite": "GoldGuest_81",
+      "deck": "Dolly Mixture",
+      "prize_cards": 6,
+      "coin_reward": "TCG Club 19",
+      "stars": 5,
+      "cash_reward": "165",
+      "message_colour": "yellow",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Cat Cafe Owner Thea": {
+      "sprite": "GoldGuest_79",
+      "deck": "The Last Straw",
+      "prize_cards": 6,
+      "coin_reward": "TCG Club 20",
+      "stars": 5,
+      "cash_reward": "165",
+      "message_colour": "light_blue",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
     }
   }
 }

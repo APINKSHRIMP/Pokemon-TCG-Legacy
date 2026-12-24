@@ -26,10 +26,10 @@
   "map": "TownHall_Upstairs",
   "calendar": {
     "opens": 8,
-    "authored_through": 11,
+    "authored_through": 12,
     "loop": {
       "from": 8,
-      "period": 4
+      "period": 5
     }
   },
   "npcs": {
@@ -39,7 +39,7 @@
         "repeat": "Wanna play a theme deck match?"
       },
       "move": "idle_right",
-      "days": "8-11",
+      "days": "8-12",
       "times": "M,A,E,N,B",
       "at": [-58, 46]
     },
@@ -51,14 +51,14 @@
         "meet": "The Gym Challenge left all of its decks behind, one for every Gym Leader! Their real decks were much better than these, but don't tell anyone I said that. Do you want to see them?",
         "repeat": "Still got plenty of Gym Leader decks left! Do you want to see them?"
       },
-      "days": "8-11",
+      "days": "8-12",
       "times": "M,A,E,N,B"
     }
   },
   "opponents": {
     "Card Elder Hamish": {
       "at": [319, 141],
-      "days": "8-11",
+      "days": "8-12",
       "times": "M,A,E,N",
       "move": "idle_left",
       "requires": "flag: gym_challenge_complete",
@@ -74,7 +74,7 @@
     },
     "Card Elder Rayne": {
       "at": [319, 1],
-      "days": "8-11",
+      "days": "8-12",
       "times": "M,A,E,N",
       "move": "idle_left",
       "requires": "flag: gym_challenge_complete",
@@ -90,7 +90,7 @@
     },
     "Card Elder Waverly": {
       "at": [319, 71],
-      "days": "8-11",
+      "days": "8-12",
       "times": "M,A,E,N",
       "move": "idle_left",
       "requires": "flag: gym_challenge_complete",
@@ -2100,7 +2100,7 @@
       "sleeve": "Ditto",
       "when": [
         {
-          "days": "8",
+          "days": "8,12",
           "times": "M",
           "at": [16, 22],
           "move": "idle_right"
@@ -2145,7 +2145,7 @@
       "sleeve": "PokeBalls",
       "when": [
         {
-          "days": "8",
+          "days": "8,12",
           "times": "M",
           "at": [180, 205],
           "move": "idle_down"
@@ -2184,7 +2184,7 @@
       "sleeve": "Exeggutor",
       "when": [
         {
-          "days": "8",
+          "days": "8,12",
           "times": "A",
           "at": [16, 22],
           "move": "idle_right"
@@ -2223,7 +2223,7 @@
       "sleeve": "Starter_Venusaur",
       "when": [
         {
-          "days": "8",
+          "days": "8,12",
           "times": "A",
           "at": [180, 205],
           "move": "idle_down"
@@ -2262,7 +2262,7 @@
       "sleeve": "Gholdengo_3",
       "when": [
         {
-          "days": "8",
+          "days": "8,12",
           "times": "E",
           "at": [16, 22],
           "move": "idle_right"
@@ -2301,7 +2301,7 @@
       "sleeve": "Mix_Au_Lait",
       "when": [
         {
-          "days": "8",
+          "days": "8,12",
           "times": "E",
           "at": [180, 205],
           "move": "idle_down"
@@ -2340,7 +2340,7 @@
       "sleeve": "Gengar_4",
       "when": [
         {
-          "days": "8",
+          "days": "8,12",
           "times": "N",
           "at": [16, 22],
           "move": "idle_right"
@@ -2379,7 +2379,7 @@
       "sleeve": "Energy_Fighting",
       "when": [
         {
-          "days": "8",
+          "days": "8,12",
           "times": "N",
           "at": [180, 205],
           "move": "idle_down"
@@ -2487,6 +2487,593 @@
           "gym2"
         ]
       }
+    },
+    "Film Critic Xanthe": {
+      "at": [
+        96,
+        22
+      ],
+      "days": "12",
+      "times": "M",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "rainbow_energy"
+        },
+        {
+          "type": "healing_multiplier",
+          "multiplier": 2
+        },
+        {
+          "type": "heads_chance",
+          "pokemon_name": "Sabrina's",
+          "percent": 75,
+          "applies_to": "opponent"
+        }
+      ],
+      "says": {
+        "meet": "I give everything two stars. Two stars is generous.",
+        "repeat": "The sequel is never as good. Prove me wrong.",
+        "first_win": "A gripping second half. I hated it. Three stars.",
+        "rematch_win": "Same ending again? Lazy writing.",
+        "loss": "Predictable, but I enjoyed my own performance."
+      },
+      "sleeve": "Espeon_Umbreon_Constellations"
+    },
+    "Antiques Dealer Fabian": {
+      "at": [
+        207,
+        22
+      ],
+      "days": "12",
+      "times": "M",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "coin_flip_override",
+          "applies_to": "opponent",
+          "result": "heads"
+        },
+        {
+          "type": "extra_energy_per_turn",
+          "count": 2
+        }
+      ],
+      "says": {
+        "meet": "This table is two hundred years old. So is that sandwich, I'm afraid. Shall we trade?",
+        "repeat": "Ah, back to haggle.",
+        "first_win": "I paid far too much for that lesson.",
+        "rematch_win": "Going... going... gone. Again.",
+        "loss": "A bargain! For me, I mean."
+      },
+      "sleeve": "Dragonite_4"
+    },
+    "Magician Dashiell": {
+      "at": [
+        16,
+        149
+      ],
+      "days": "12",
+      "times": "M",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "trainer_discard_cost",
+          "count": 2
+        },
+        {
+          "type": "type_damage_bonus",
+          "pokemon_type": "Fighting",
+          "amount": 10
+        }
+      ],
+      "says": {
+        "meet": "Pick a card. Any card. No, not that one, I need that one.",
+        "repeat": "For my next trick I'll beat you. It's a new trick.",
+        "first_win": "And I've vanished. Watch. ...I'm supposed to vanish.",
+        "rematch_win": "You saw how it's done. Nobody likes that.",
+        "loss": "Ta-da!"
+      },
+      "sleeve": "Mew_Mewtwo_ETB"
+    },
+    "Kickboxer Nadia": {
+      "at": [
+        127,
+        149
+      ],
+      "days": "12",
+      "times": "M",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "energy_attach_full_heal"
+        },
+        {
+          "type": "opening_hand_size",
+          "count": 8
+        },
+        {
+          "type": "attack_energy_to_hand",
+          "pokemon_name": "Rapidash",
+          "applies_to": "opponent"
+        }
+      ],
+      "says": {
+        "meet": "I gave up biting my nails by kicking things. The doctor says it's fine. He says it from the corridor.",
+        "repeat": "Stand a bit closer. Bit closer.",
+        "first_win": "Fair fight. My foot's asleep.",
+        "rematch_win": "I'm going home to kick a cushion.",
+        "loss": "Out in the third round!"
+      },
+      "sleeve": "Charizard_Crimson"
+    },
+    "Exam Candidate Oscar": {
+      "at": [
+        239,
+        149
+      ],
+      "days": "12",
+      "times": "M",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "rainbow_energy"
+        },
+        {
+          "type": "type_damage_reduction",
+          "pokemon_type": "Colorless",
+          "amount": 10
+        }
+      ],
+      "says": {
+        "meet": "My exam's in ten minutes. I've revised everything except the subject.",
+        "repeat": "Quiz me. No, don't, I'll cry.",
+        "first_win": "Fail. That's a fail, isn't it?",
+        "rematch_win": "Can I sit it again in the summer?",
+        "loss": "Full marks! Where was this on Tuesday?"
+      },
+      "sleeve": "Magnemite"
+    },
+    "Landlord Otto": {
+      "at": [
+        96,
+        22
+      ],
+      "days": "12",
+      "times": "A",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "rainbow_energy"
+        },
+        {
+          "type": "no_status_effects"
+        },
+        {
+          "type": "opening_hand_size",
+          "count": 9
+        }
+      ],
+      "says": {
+        "meet": "Everything's on the house. I've been told I don't understand running a pub.",
+        "repeat": "Usual table? Usual beating?",
+        "first_win": "That's last orders for me, then.",
+        "rematch_win": "I'll be sweeping up if anybody needs me.",
+        "loss": "Time, please!"
+      },
+      "sleeve": "Pikachu_Kzzzap_Black"
+    },
+    "Weightlifter Stefan": {
+      "at": [
+        207,
+        22
+      ],
+      "days": "12",
+      "times": "A",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "raw_damage_only"
+        },
+        {
+          "type": "double_prizes"
+        }
+      ],
+      "says": {
+        "meet": "I warmed up by shuffling. Three sets of ten.",
+        "repeat": "Back for leg day?",
+        "first_win": "I pulled something. It was the wrong card.",
+        "rematch_win": "My mum's going to see that on the telly.",
+        "loss": "And REST."
+      },
+      "sleeve": "Tyranitar_2"
+    },
+    "Umbrella Salesman Hugo": {
+      "at": [
+        16,
+        149
+      ],
+      "days": "12",
+      "times": "A",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "rainbow_energy"
+        },
+        {
+          "type": "max_hp_modifier",
+          "amount": 10
+        }
+      ],
+      "says": {
+        "meet": "It's always about to rain somewhere. That's not a weather forecast, that's my business model.",
+        "repeat": "Bit breezy in here, isn't it? Only forty dollars.",
+        "first_win": "Turned inside out! In front of everyone!",
+        "rematch_win": "I'd like my money back. From myself.",
+        "loss": "Should have bought an umbrella."
+      },
+      "sleeve": "PokeBalls"
+    },
+    "Toast Chef Quincy": {
+      "at": [
+        127,
+        149
+      ],
+      "days": "12",
+      "times": "A",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "coin_flip_override",
+          "result": "heads"
+        },
+        {
+          "type": "no_healing"
+        }
+      ],
+      "says": {
+        "meet": "I only cook toast. If you only cook one thing, nobody can say it's your worst.",
+        "repeat": "You smell that? That's concentration.",
+        "first_win": "Burnt. Badly burnt.",
+        "rematch_win": "Scrape the black bits off and I'm fine underneath.",
+        "loss": "Golden on both sides!"
+      },
+      "sleeve": "Charizard_Crimson"
+    },
+    "Morris Dancer Fergus": {
+      "at": [
+        239,
+        149
+      ],
+      "days": "12",
+      "times": "A",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "type_damage_bonus",
+          "pokemon_type": "Grass",
+          "amount": 10
+        },
+        {
+          "type": "coin_flip_override",
+          "applies_to": "opponent",
+          "result": "heads"
+        },
+        {
+          "type": "no_self_damage",
+          "pokemon_name": "Erika's Bellsprout",
+          "applies_to": "opponent"
+        }
+      ],
+      "says": {
+        "meet": "The bells are upstairs. They've asked me not to wear the bells upstairs.",
+        "repeat": "I brought the bells. They're in my pocket. Shh.",
+        "first_win": "A hush fell over the village green.",
+        "rematch_win": "The stick usually goes better than this.",
+        "loss": "Hey nonny YES!"
+      },
+      "sleeve": "Raichu_2"
+    },
+    "Schoolgirl Josephine": {
+      "at": [
+        96,
+        22
+      ],
+      "days": "12",
+      "times": "E",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "rainbow_energy"
+        },
+        {
+          "type": "opening_hand_size",
+          "count": 12
+        },
+        {
+          "type": "double_prizes"
+        }
+      ],
+      "says": {
+        "meet": "I'm not allowed to play cards at school. I'm not allowed to be here, either. It's double maths.",
+        "repeat": "If a teacher comes in, I'm fourteen and I'm your cousin.",
+        "first_win": "I've got homework anyway.",
+        "rematch_win": "I'm writing about this in English.",
+        "loss": "Ten out of ten! Smiley face!"
+      },
+      "sleeve": "151_ETB"
+    },
+    "Agony Aunt Prudence": {
+      "at": [
+        207,
+        22
+      ],
+      "days": "12",
+      "times": "E",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "poison_damage_multiplier",
+          "multiplier": 3
+        },
+        {
+          "type": "coin_flip_override",
+          "applies_to": "opponent",
+          "result": "heads"
+        }
+      ],
+      "says": {
+        "meet": "People write to me with their problems, dear. I'm about to be yours.",
+        "repeat": "Still not over it? Sit down. Tell me everything.",
+        "first_win": "Dear Prudence, I have just lost to a stranger...",
+        "rematch_win": "I'd tell anybody else to let it go.",
+        "loss": "I know, dear. Let it all out."
+      },
+      "sleeve": "Nidoking"
+    },
+    "Waltz Teacher Hester": {
+      "at": [
+        16,
+        149
+      ],
+      "days": "12",
+      "times": "E",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "no_retreat"
+        },
+        {
+          "type": "rainbow_energy",
+          "applies_to": "opponent"
+        }
+      ],
+      "says": {
+        "meet": "One, two, three. One, two, three. You're standing on my foot already.",
+        "repeat": "From the top, and this time with feeling.",
+        "first_win": "You led that beautifully. I was supposed to be leading.",
+        "rematch_win": "Two left feet. Mine, this time.",
+        "loss": "And bow to your partner."
+      },
+      "sleeve": "Eeveelutions_ETB_3"
+    },
+    "Karaoke King Orlando": {
+      "at": [
+        127,
+        149
+      ],
+      "days": "12",
+      "times": "E",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "ignore_resistance"
+        },
+        {
+          "type": "stage_damage_bonus",
+          "basic": 0,
+          "stage1": 20,
+          "stage2": 0
+        }
+      ],
+      "says": {
+        "meet": "You'll want to stand further back. The people at the harbour can usually hear me.",
+        "repeat": "Requests? No? Then I'll choose.",
+        "first_win": "I've lost my voice. Everybody's clapping. Why's everybody clapping?",
+        "rematch_win": "That was in the wrong key.",
+        "loss": "Thank you, Celeste Harbour! I'm here all week!"
+      },
+      "sleeve": "Pikachu_Kzzzap_Black"
+    },
+    "Jumble Sale Queen Gilda": {
+      "at": [
+        239,
+        149
+      ],
+      "days": "12",
+      "times": "E",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "draw_count",
+          "count": 3
+        },
+        {
+          "type": "trainer_discard_cost",
+          "count": 1
+        }
+      ],
+      "says": {
+        "meet": "You'd be amazed what people throw away. I found this deck under a lamp.",
+        "repeat": "Fifty pence for the lot, love, and I'll carry it to the door.",
+        "first_win": "Well, that can go back in the box.",
+        "rematch_win": "I'm keeping the lamp, though.",
+        "loss": "One person's rubbish, dear."
+      },
+      "sleeve": "Small_Fellas"
+    },
+    "Navigator Eloise": {
+      "at": [
+        96,
+        22
+      ],
+      "days": "12",
+      "times": "N",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "raw_damage_only"
+        },
+        {
+          "type": "max_hp_modifier",
+          "amount": 20
+        }
+      ],
+      "says": {
+        "meet": "I got us here with a map, a compass and the sun. I was looking for the swimming baths.",
+        "repeat": "You found your way back. Can you show me how?",
+        "first_win": "Off course again.",
+        "rematch_win": "I blame the map. It was upside down.",
+        "loss": "Exactly where I meant to be, for once."
+      },
+      "sleeve": "Articuno_Zapdos_Moltres_ETB"
+    },
+    "Allotment Holder Clara": {
+      "at": [
+        207,
+        22
+      ],
+      "days": "12",
+      "times": "N",
+      "move": "idle_left",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "no_healing"
+        },
+        {
+          "type": "extra_energy_per_turn",
+          "count": 2
+        },
+        {
+          "type": "max_hp_modifier",
+          "amount": 10
+        },
+        {
+          "type": "attack_damage_bonus",
+          "pokemon_name": "Articuno",
+          "amount": 10,
+          "applies_to": "opponent"
+        }
+      ],
+      "says": {
+        "meet": "It's rained on my marrows for eleven days. I've stopped fighting it and joined in.",
+        "repeat": "Mind the mud. I am the mud.",
+        "first_win": "Washed out.",
+        "rematch_win": "Slugs in my marrows, and now this.",
+        "loss": "That'll bring the beans on lovely."
+      },
+      "sleeve": "Venusaur_Tropical"
+    },
+    "Groom Wallace": {
+      "at": [
+        16,
+        149
+      ],
+      "days": "12",
+      "times": "N",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "double_prizes"
+        },
+        {
+          "type": "opening_hand_size",
+          "count": 5
+        }
+      ],
+      "says": {
+        "meet": "I'm getting married in an hour. I only had to remember two words and I've forgotten one of them.",
+        "repeat": "I do! That was it! I do!",
+        "first_win": "Don't tell my wife. I like saying that. My WIFE.",
+        "rematch_win": "She plays better than I do, too.",
+        "loss": "Best day of my life! Joint best!"
+      },
+      "sleeve": "Pokemon_Blocks"
+    },
+    "Doll Collector Rosamund": {
+      "at": [
+        127,
+        149
+      ],
+      "days": "12",
+      "times": "N",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "bench_size_limit",
+          "size": 3
+        },
+        {
+          "type": "double_prizes"
+        }
+      ],
+      "says": {
+        "meet": "I've got four hundred at home. They all face the door. Isn't that nice?",
+        "repeat": "They've been asking about you.",
+        "first_win": "Never mind. I'll tell them you cheated.",
+        "rematch_win": "They're going to be so quiet tonight.",
+        "loss": "They knew. They always know."
+      },
+      "sleeve": "Substitute"
+    },
+    "Cat Cafe Owner Thea": {
+      "at": [
+        239,
+        149
+      ],
+      "days": "12",
+      "times": "N",
+      "move": "idle_right",
+      "requires": "flag: gym_challenge_complete",
+      "match_effects": [
+        {
+          "type": "draw_count",
+          "count": 3
+        },
+        {
+          "type": "type_damage_reduction",
+          "applies_to": "opponent",
+          "pokemon_type": "Fire",
+          "amount": 10
+        }
+      ],
+      "says": {
+        "meet": "It's a cafe for cats. People can come in if a cat brings them.",
+        "repeat": "The ears stay on. It's policy.",
+        "first_win": "I've had bigger scratches off smaller customers.",
+        "rematch_win": "That's it. I'm telling Persian.",
+        "loss": "Clear the table, please. Slowly. She's asleep."
+      },
+      "sleeve": "PikaPika"
     }
   }
 }
