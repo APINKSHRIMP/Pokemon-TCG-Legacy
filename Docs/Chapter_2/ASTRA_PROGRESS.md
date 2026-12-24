@@ -72,6 +72,9 @@
 - Reward correction after tracing Match_End_Outro and NeoRules. Six of the nine Special Energy lists already trigger an automatic reward. Removed six duplicate manual entries in Inbox 13. Midnight Furnace, Foundry Shift and Heavy Footfall still need a manual copy. Back on the Grid and Blackout Drill also qualify automatically because of Metal Pokémon.
 
 ## Pictures
+- Goldridge Cliff — glass domes, cascade, cable station and cliff phone map.
+- Goldridge Aquarium — six clear tank centres for the game to populate.
+- Aquarium Tunnel — two water layers, glass ribs and group seating.
 - Goldridge Ridge — summit square, launch stage, weather station and lookout.
 - Silph Lobby — reader portal and glass service desks.
 - Silph Lab — transfer pods, workbenches and printer.

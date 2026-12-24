@@ -143,6 +143,7 @@ const SHEETS := {
 	],
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Goldridge_Harbour.png": TOWN_KIT,
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Goldridge_Mine.png": TOWN_KIT,
+	"res://Image_Assets/Map_Sheets/Image_Sheets/Goldridge_Cliff.png": TOWN_KIT,
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Port_Silver.png": TOWN_KIT,
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Port_Silver_Lake.png": TOWN_KIT,
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Southern_Island.png": TOWN_KIT,

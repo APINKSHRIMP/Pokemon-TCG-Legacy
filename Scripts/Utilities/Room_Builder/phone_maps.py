@@ -693,7 +693,24 @@ def gold_mine():
     return s
 
 
+def gold_cliff():
+    s=Sheet('Goldridge_Cliff',500,300,.25)
+    for l,r,h in ((224,1824,1050),(138,1904,882),(54,1960,684),(410,1570,1114)):
+        s.d.rectangle(s.at(l,0,r,h),fill=(147,99,79),outline=NAVY)
+    s.d.rounded_rectangle(s.at(248,506,1776,940),18,fill=(168,192,180),outline=NAVY)
+    s.d.rectangle(s.at(454,778,1484,1000),fill=(168,192,180))
+    for x,y,w,h in ((544,668,110,58),(1520,808,96,46),(637,854,78,45),(1422,612,132,75)):
+        s.d.ellipse(s.at(x-w,y-h,x+w,y+h),fill=CYAN,outline=TEAL)
+    s.d.line(s.at(1420,0,1420,610),fill=CYAN,width=22)
+    for x,r in ((1000,160),(814,94),(1186,94)):
+        s.d.rounded_rectangle(s.at(x-r,560-r,x+r,716),round(r*.24),fill=TEAL,outline=WHITE,width=2)
+    s.icon('fish',1000,680,('Goldridge_Aquarium','Goldridge_Aquarium_Tunnel'))
+    s.icon('tower',356,630,paint=ORANGE)
+    s.icon('cup',1660,708)
+    return s
+
+
 if __name__ == "__main__":
     folder = sys.argv[2].rstrip("/\\") + "/" if "--look" in sys.argv else FOLDER
-    for make in (city, lake, island, gold_harbour, gold_ridge, gold_mine):
+    for make in (city, lake, island, gold_harbour, gold_ridge, gold_mine, gold_cliff):
         make().save(folder)
