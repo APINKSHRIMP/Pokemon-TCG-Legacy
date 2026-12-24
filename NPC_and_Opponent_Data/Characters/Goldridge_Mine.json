@@ -1,0 +1,178 @@
+{
+  "map": "Goldridge_Mine",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 8,
+    "loop": {
+      "from": 5,
+      "period": 4
+    }
+  },
+  "npcs": {},
+  "opponents": {
+    "Rope Guide Romola": {
+      "at": [
+        "Spot_1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Hold the rope, watch your head, and don't touch the left wall. Or the right wall.",
+        "repeat": "You touched the wall.",
+        "first_win": "I've come to the end of my rope.",
+        "rematch_win": "I'm going to go and shout into a hole.",
+        "loss": "This way to the gold! And the exit!"
+      },
+      "when": [
+        {
+          "days": "6",
+          "times": "M"
+        },
+        {
+          "days": "6",
+          "times": "E"
+        },
+        {
+          "days": "7,8",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Rayquaza"
+    },
+    "Bone Hunter Lucius": {
+      "at": [
+        "Spot_2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I've found a ten-million-year-old Kabutops. It still beat me at cards.",
+        "repeat": "He wants a rematch. So do I.",
+        "first_win": "Buried.",
+        "rematch_win": "I'll be a fossil before I beat you.",
+        "loss": "A complete set!"
+      },
+      "when": [
+        {
+          "days": "6",
+          "times": "M"
+        },
+        {
+          "days": "6",
+          "times": "E"
+        },
+        {
+          "days": "7,8",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Small_Fellas"
+    },
+    "Cave Historian Perpetua": {
+      "at": [
+        "Spot_3"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Look at this drawing. A person, a Pokémon, and what I think is a queue.",
+        "repeat": "I've found another. It's the same queue. It's moved a bit.",
+        "first_win": "History won't remember this. Good.",
+        "rematch_win": "I'll carve it on the wall. Very small.",
+        "loss": "One for the history books!"
+      },
+      "when": [
+        {
+          "days": "6",
+          "times": "M"
+        },
+        {
+          "days": "6",
+          "times": "E"
+        },
+        {
+          "days": "7,8",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Starter_Charizard"
+    },
+    "Echo Tester Florian": {
+      "at": [
+        "Spot_4"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "HELLO! ...Hello. ...hello. See? He never lets me have the last word.",
+        "repeat": "READY? ...Ready. ...ready.",
+        "first_win": "OH NO! ...Oh no. ...oh no.",
+        "rematch_win": "Say that again. No, don't, he will.",
+        "loss": "I WON! ...I won. ...i won."
+      },
+      "when": [
+        {
+          "days": "6",
+          "times": "M"
+        },
+        {
+          "days": "6",
+          "times": "N"
+        },
+        {
+          "days": "7",
+          "times": "A"
+        },
+        {
+          "days": "8",
+          "times": "E"
+        }
+      ],
+      "sleeve": "Totodile"
+    },
+    "Crystal Expert Isadora": {
+      "at": [
+        "Spot_5"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Every crystal in this wall has a voice. They're mostly saying \"leave me alone, Isadora\".",
+        "repeat": "Shh. That one's telling a joke.",
+        "first_win": "Cracked.",
+        "rematch_win": "They're all laughing now. Very high-pitched.",
+        "loss": "Flawless!"
+      },
+      "when": [
+        {
+          "days": "6",
+          "times": "A"
+        },
+        {
+          "days": "6",
+          "times": "N"
+        },
+        {
+          "days": "7,8",
+          "times": "E"
+        }
+      ],
+      "sleeve": "1_Default_Japanese_New"
+    },
+    "Blacksmith Brunhilda": {
+      "at": [
+        "Spot_6"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "There's no wind down here, no rain, and nobody to complain about the singing. Except you.",
+        "repeat": "You know this one. Join in!",
+        "first_win": "The fire's gone out.",
+        "rematch_win": "I'll hum the sad one.",
+        "loss": "Everybody sing!"
+      },
+      "when": [
+        {
+          "days": "7,8",
+          "times": "M"
+        }
+      ],
+      "sleeve": "Eeveelutions_ETB_4"
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "map": "Goldridge_Card_Shop",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 8,
+    "loop": {
+      "from": 5,
+      "period": 4
+    }
+  },
+  "npcs": {},
+  "opponents": {
+    "Schoolboy Wilbert": {
+      "at": [
+        "Spot_1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I swapped my sandwiches for this deck. I'm so hungry.",
+        "repeat": "Have you got any crisps?",
+        "first_win": "I want my sandwiches back.",
+        "rematch_win": "I could have had cheese AND pickle.",
+        "loss": "Worth it! So worth it!"
+      },
+      "when": [
+        {
+          "days": "1",
+          "times": "M"
+        },
+        {
+          "days": "1,2",
+          "times": "A"
+        },
+        {
+          "days": "3,4,5,6,7,8",
+          "times": "E"
+        }
+      ],
+      "sleeve": "Blissey"
+    },
+    "Accountant Bartleby": {
+      "at": [
+        "Spot_2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I've weighed up the risks. They weigh about the same as a packet of crisps.",
+        "repeat": "According to my records, I'm due a win.",
+        "first_win": "A loss. I'll spread it over three years.",
+        "rematch_win": "Written off entirely.",
+        "loss": "Everything adds up!"
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "M"
+        },
+        {
+          "days": "2",
+          "times": "N"
+        },
+        {
+          "days": "3,5,6,7,8",
+          "times": "A"
+        },
+        {
+          "days": "4",
+          "times": "E"
+        }
+      ],
+      "sleeve": "Leafeon"
+    },
+    "Assayer Drusilla": {
+      "at": [
+        "Spot_3"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I weighed the town's gold for forty years. The last of it was somebody's tooth.",
+        "repeat": "Put your deck on the scales, dear. Hmm. Light.",
+        "first_win": "You're worth your weight.",
+        "rematch_win": "My scales must be off.",
+        "loss": "Fool's gold, dear."
+      },
+      "when": [
+        {
+          "days": "3,4,5,6,7,8",
+          "times": "M"
+        }
+      ],
+      "sleeve": "Pokeball_1_3_Ultra"
+    }
+  }
+}

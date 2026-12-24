@@ -1,0 +1,522 @@
+{
+  "map": "Goldridge_Harbour",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 8,
+    "loop": {
+      "from": 5,
+      "period": 4
+    }
+  },
+  "npcs": {},
+  "opponents": {
+    "Miner Amos": {
+      "at": [
+        "Spot_1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "My grandad dug this mountain for gold for fifty years. Found a spoon.",
+        "repeat": "Back down the pit, are we?",
+        "first_win": "That's my shift over, then.",
+        "rematch_win": "I'll put it in the book. Nil.",
+        "loss": "There's gold in here somewhere!"
+      },
+      "when": [
+        {
+          "days": "1",
+          "times": "M"
+        },
+        {
+          "days": "1,2",
+          "times": "A"
+        },
+        {
+          "days": "3,4,5,6,7,8",
+          "times": "E"
+        }
+      ],
+      "sleeve": "1_Default_Japanese_Old"
+    },
+    "Market Shopper Hettie": {
+      "at": [
+        "Spot_2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I came out for a loaf and two pints of milk. That was Tuesday.",
+        "repeat": "Still no milk.",
+        "first_win": "Well, that's me told.",
+        "rematch_win": "I'd better get that milk.",
+        "loss": "Ooh, I'll have that!"
+      },
+      "when": [
+        {
+          "days": "1",
+          "times": "M"
+        },
+        {
+          "days": "1",
+          "times": "A"
+        },
+        {
+          "days": "2",
+          "times": "E"
+        },
+        {
+          "days": "3,4,5,6,7,8",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Charizard_Comic"
+    },
+    "Lamplighter Ezra": {
+      "at": [
+        "Spot_3"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I light every lamp in the old town. By the time I've finished it's morning and I blow them all out again.",
+        "repeat": "Mind the step. I haven't done that one yet.",
+        "first_win": "Lights out.",
+        "rematch_win": "The wick's gone on me again.",
+        "loss": "That's brightened things up!"
+      },
+      "when": [
+        {
+          "days": "1",
+          "times": "M"
+        },
+        {
+          "days": "1",
+          "times": "A"
+        },
+        {
+          "days": "2",
+          "times": "E"
+        },
+        {
+          "days": "3,4,5,6,7,8",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Diglett"
+    },
+    "Baker Philomena": {
+      "at": [
+        "Spot_4"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I bake forty loaves a day and the Pidgey have thirty of them.",
+        "repeat": "Crumbs? No? They'll be so disappointed.",
+        "first_win": "Flat as a pancake.",
+        "rematch_win": "They laughed at me. The birds. I heard them.",
+        "loss": "Risen beautifully!"
+      },
+      "when": [
+        {
+          "days": "1",
+          "times": "M"
+        },
+        {
+          "days": "1",
+          "times": "E"
+        },
+        {
+          "days": "2",
+          "times": "A"
+        },
+        {
+          "days": "3,4,5,6,7,8",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Eeveelutions_3"
+    },
+    "Gardener Jessamy": {
+      "at": [
+        "Spot_5"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "They stopped digging for gold here, so I started digging for potatoes. I'm doing better than they did.",
+        "repeat": "Don't step on the carrots.",
+        "first_win": "Dug up by the roots.",
+        "rematch_win": "Back to the compost heap.",
+        "loss": "Nipped that in the bud!"
+      },
+      "when": [
+        {
+          "days": "1",
+          "times": "A"
+        },
+        {
+          "days": "1,2",
+          "times": "E"
+        },
+        {
+          "days": "3,4,5,6,7,8",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Energy_Dragon"
+    },
+    "Clerk Horatio": {
+      "at": [
+        "Spot_6"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm at work. If anybody asks, this newspaper is a very important document.",
+        "repeat": "Is it five o'clock yet?",
+        "first_win": "I'll have to file a report about this.",
+        "rematch_win": "Put it in the tray marked \"Never\".",
+        "loss": "Employee of the month!"
+      },
+      "when": [
+        {
+          "days": "1",
+          "times": "A"
+        },
+        {
+          "days": "1,2",
+          "times": "E"
+        },
+        {
+          "days": "3,4,5,6,7,8",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Energy_Water"
+    },
+    "Schoolgirl Dulcie": {
+      "at": [
+        "Spot_7"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I get two dollars a week and a pack's more than that. So I've formed a company with my sister.",
+        "repeat": "My sister says no refunds.",
+        "first_win": "I have to tell the shareholders.",
+        "rematch_win": "My sister's going to be so cross.",
+        "loss": "Profits are up!"
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "M"
+        },
+        {
+          "days": "2",
+          "times": "E"
+        },
+        {
+          "days": "3,4,5,6,7,8",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Jirachi"
+    },
+    "Florist Lavinia": {
+      "at": [
+        "Spot_8"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I sneezed on Monday and there was a storm on Thursday. I'm keeping an eye on it.",
+        "repeat": "Don't make any sudden moves.",
+        "first_win": "I knew I shouldn't have moved that vase.",
+        "rematch_win": "Something's going to fall over in Celeste Harbour because of this.",
+        "loss": "And it all started with one petal!"
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "M"
+        },
+        {
+          "days": "2",
+          "times": "N"
+        },
+        {
+          "days": "3,5,6,7,8",
+          "times": "A"
+        },
+        {
+          "days": "4",
+          "times": "E"
+        }
+      ],
+      "sleeve": "Magikarp"
+    },
+    "Miner Gideon": {
+      "at": [
+        "Spot_9"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "They closed the mine nine years ago. Nobody told me until lunchtime.",
+        "repeat": "I'm on nights this week.",
+        "first_win": "I'm knocking off early.",
+        "rematch_win": "My back's gone. And my Active.",
+        "loss": "Time and a half!"
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "M"
+        },
+        {
+          "days": "2",
+          "times": "N"
+        },
+        {
+          "days": "3,5,6,7,8",
+          "times": "E"
+        },
+        {
+          "days": "4",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Miltank"
+    },
+    "Caretaker Lemuel": {
+      "at": [
+        "Spot_10"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "There's water coming up through the floor, water coming down through the roof, and me in the middle with a broom.",
+        "repeat": "Watch your feet. It's wet. It's always wet.",
+        "first_win": "Washed my hands of it.",
+        "rematch_win": "I'll fetch the big mop.",
+        "loss": "Dry as a bone!"
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "A"
+        },
+        {
+          "days": "2",
+          "times": "N"
+        },
+        {
+          "days": "3,4,5,6,7,8",
+          "times": "E"
+        }
+      ],
+      "sleeve": "Onions_Far"
+    },
+    "Baker Cosmo": {
+      "at": [
+        "Spot_11"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "It's a seeded loaf. The seeds cost extra and I'm not saying where I get them.",
+        "repeat": "You didn't see any seeds.",
+        "first_win": "Stale. I'm going stale.",
+        "rematch_win": "That's the crust knocked off me.",
+        "loss": "Baker's dozen!"
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "A"
+        },
+        {
+          "days": "2",
+          "times": "N"
+        },
+        {
+          "days": "3,4,5,6,7,8",
+          "times": "E"
+        }
+      ],
+      "sleeve": "PikaPika"
+    },
+    "Electrician Cuthwin": {
+      "at": [
+        "Spot_12"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "The whole town runs off one plug. Please don't touch the kettle.",
+        "repeat": "You touched the kettle, didn't you?",
+        "first_win": "Blew a fuse.",
+        "rematch_win": "I'll be off, then. And so will the lights.",
+        "loss": "Shocking! Sorry. I have to say it. It's in my contract."
+      },
+      "when": [
+        {
+          "days": "3,4,5,6,7,8",
+          "times": "M"
+        }
+      ],
+      "sleeve": "Pikachu_Drawing"
+    },
+    "Pan Seller Goldie": {
+      "at": [
+        "Spot_13"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Pans! Get your pans! Two dollars, or three for ten!",
+        "repeat": "Best of three?",
+        "first_win": "Nothing in it but mud.",
+        "rematch_win": "Third time's got to come eventually.",
+        "loss": "Struck it rich!"
+      },
+      "when": [
+        {
+          "days": "3,4,5,6,7,8",
+          "times": "M"
+        }
+      ],
+      "sleeve": "Pikachu_Tail"
+    },
+    "Foreman Zelda": {
+      "at": [
+        "Spot_14"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I ran forty miners and a canteen. The canteen was the dangerous part.",
+        "repeat": "You're late. I'll dock you an hour.",
+        "first_win": "I'm writing myself a warning.",
+        "rematch_win": "I'd sack me, but who'd do the paperwork?",
+        "loss": "Back to work, the lot of you!"
+      },
+      "when": [
+        {
+          "days": "3,4,5,6,7,8",
+          "times": "M"
+        }
+      ],
+      "sleeve": "Pokemon_Blocks_2"
+    },
+    "Dinner Man Everard": {
+      "at": [
+        "Spot_15"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I sieve the flour, I sieve the gravel. Only one sieve, mind. Do you want a sandwich?",
+        "repeat": "There's grit in it. That's flavour.",
+        "first_win": "Toasted on both sides.",
+        "rematch_win": "I've lost my appetite. That's never happened.",
+        "loss": "Snap!"
+      },
+      "when": [
+        {
+          "days": "3,5,6,7,8",
+          "times": "M"
+        },
+        {
+          "days": "4",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Raichu"
+    },
+    "Reporter Imogen": {
+      "at": [
+        "Spot_16"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm from the Goldridge Gazette. Can I quote you as saying \"Oh no\"?",
+        "repeat": "Any comment? Any at all? I've got half a page to fill.",
+        "first_win": "Don't print that.",
+        "rematch_win": "\"Local Reporter Loses Again.\" I'm not writing it.",
+        "loss": "Hold the front page!"
+      },
+      "when": [
+        {
+          "days": "3,5,6,7,8",
+          "times": "A"
+        },
+        {
+          "days": "4",
+          "times": "M"
+        }
+      ],
+      "sleeve": "Squirtle"
+    },
+    "Panner Wilhelmina": {
+      "at": [
+        "Spot_17"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I knit in the winter and pan in the summer. This jumper's got eight grams of gold in it. It weighs a ton.",
+        "repeat": "Hold this wool for me, would you?",
+        "first_win": "I've dropped a stitch.",
+        "rematch_win": "I'll unpick it all and start again.",
+        "loss": "Knit one, pearl one, win one!"
+      },
+      "when": [
+        {
+          "days": "3,5,6,7,8",
+          "times": "A"
+        },
+        {
+          "days": "4",
+          "times": "M"
+        }
+      ],
+      "sleeve": "Sylveon_Chib"
+    },
+    "Drifter Ezekiel": {
+      "at": [
+        "Spot_21"
+      ],
+      "move": "idle_down",
+      "requires": "flag: gold_champion",
+      "says": {
+        "meet": "I've walked here from the other side of the mountain. There's a bus, it turns out.",
+        "repeat": "The wind's changed. It says you're going to lose. It's a horrible wind.",
+        "first_win": "Blown clean away.",
+        "rematch_win": "I'll be moving on, then. Bus is at ten past.",
+        "loss": "Dust to dust."
+      },
+      "loop": false,
+      "sleeve": "Gardevoir"
+    },
+    "Painter Evangeline": {
+      "at": [
+        "Spot_22"
+      ],
+      "move": "idle_down",
+      "requires": "flag: gold_champion",
+      "says": {
+        "meet": "Hold that worried face. Lovely. I'm calling it \"Before the Match\".",
+        "repeat": "I've finished it. I've given you a nicer nose.",
+        "first_win": "I'm calling this one \"Oh\".",
+        "rematch_win": "I'll be in my blue period until Thursday.",
+        "loss": "A masterpiece! Signed, dated, framed."
+      },
+      "loop": false,
+      "sleeve": "Jigglypuff"
+    },
+    "Grandmaster Vladislav": {
+      "at": [
+        "Spot_23"
+      ],
+      "move": "idle_down",
+      "requires": "flag: gold_champion",
+      "says": {
+        "meet": "In chess I'm unbeatable. This isn't chess, my doctor keeps telling me.",
+        "repeat": "Check. No? Not yet? Fine.",
+        "first_win": "I knock over my king. I brought my own king.",
+        "rematch_win": "Next time I bring a queen.",
+        "loss": "Checkmate! What do you call it here? Oh. \"Winning\". How dull."
+      },
+      "loop": false,
+      "sleeve": "Latias_Latios_3"
+    }
+  }
+}

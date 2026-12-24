@@ -6946,6 +6946,636 @@
       "cash_reward": "165",
       "message_colour": "light_blue",
       "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Miner Amos": {
+      "sprite": "GoldGuest_01",
+      "deck": "First Shift",
+      "prize_cards": 3,
+      "coin_reward": "Goldridge 01",
+      "stars": 1,
+      "cash_reward": "85",
+      "message_colour": "yellow",
+      "music": "Easy_battle (PMDTD Beach Cave)"
+    },
+    "Schoolboy Wilbert": {
+      "sprite": "GoldGuest_17",
+      "deck": "Rattle and Bite",
+      "prize_cards": 3,
+      "coin_reward": "Goldridge 02",
+      "stars": 1,
+      "cash_reward": "85",
+      "message_colour": "light_pink",
+      "music": "Easy Battle 2 (PMDTD Foggy Forest)"
+    },
+    "Market Shopper Hettie": {
+      "sprite": "GoldGuest_12",
+      "deck": "Small Fry",
+      "prize_cards": 3,
+      "coin_reward": "Goldridge 03",
+      "stars": 1,
+      "cash_reward": "85",
+      "message_colour": "black",
+      "music": "easy_chilled_battle (PTCG Masons Lab)"
+    },
+    "Lamplighter Ezra": {
+      "sprite": "GoldGuest_03",
+      "deck": "Night Light",
+      "prize_cards": 3,
+      "coin_reward": "Goldridge 04",
+      "stars": 1,
+      "cash_reward": "85",
+      "message_colour": "dark_blue",
+      "music": "Laid Back Battle (Pinball Blue Field)"
+    },
+    "Baker Philomena": {
+      "sprite": "GoldGuest_24",
+      "deck": "Bird Table",
+      "prize_cards": 3,
+      "coin_reward": "Goldridge 05",
+      "stars": 1,
+      "cash_reward": "85",
+      "message_colour": "dark_red",
+      "music": "Simple_battle (PTCG2 Mr Ishiharas Villa)"
+    },
+    "Tea Lady Ernestine": {
+      "sprite": "GoldGuest_14",
+      "deck": "Warm Milk",
+      "prize_cards": 3,
+      "coin_reward": "Goldridge 06",
+      "stars": 1,
+      "cash_reward": "85",
+      "message_colour": "aqua",
+      "music": "Easy_battle (PMDTD Beach Cave)"
+    },
+    "Gardener Jessamy": {
+      "sprite": "GoldGuest_22",
+      "deck": "Weed Killer",
+      "prize_cards": 3,
+      "coin_reward": "Goldridge 07",
+      "stars": 1,
+      "cash_reward": "85",
+      "message_colour": "white",
+      "music": "Easy Battle 2 (PMDTD Foggy Forest)"
+    },
+    "Clerk Horatio": {
+      "sprite": "GoldGuest_09",
+      "deck": "Nine to Five",
+      "prize_cards": 4,
+      "coin_reward": "Goldridge 08",
+      "stars": 2,
+      "cash_reward": "105",
+      "message_colour": "orange",
+      "music": "Fun_battle (Pinball Red Field)"
+    },
+    "Landlady Constantia": {
+      "sprite": "GoldGuest_06",
+      "deck": "Haunted Boarding House",
+      "prize_cards": 4,
+      "coin_reward": "Goldridge 09",
+      "stars": 2,
+      "cash_reward": "110",
+      "message_colour": "green",
+      "music": "Fun Battle 3 (PMDTD Craggy Coast)"
+    },
+    "Schoolgirl Dulcie": {
+      "sprite": "GoldGuest_18",
+      "deck": "Pocket Money",
+      "prize_cards": 4,
+      "coin_reward": "Goldridge 10",
+      "stars": 2,
+      "cash_reward": "110",
+      "message_colour": "lilac",
+      "music": "Jolly_battle (Pinball Hi Score Screen)"
+    },
+    "Accountant Bartleby": {
+      "sprite": "GoldGuest_19",
+      "deck": "Shell Company",
+      "prize_cards": 4,
+      "coin_reward": "Goldridge 11",
+      "stars": 2,
+      "cash_reward": "110",
+      "message_colour": "grey",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)"
+    },
+    "Florist Lavinia": {
+      "sprite": "GoldGuest_16",
+      "deck": "Butterfly Effect",
+      "prize_cards": 4,
+      "coin_reward": "Goldridge 12",
+      "stars": 2,
+      "cash_reward": "110",
+      "message_colour": "light_red",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Waiter Ambrosio": {
+      "sprite": "GoldGuest_15",
+      "deck": "Frying Tonight",
+      "prize_cards": 4,
+      "coin_reward": "Goldridge 13",
+      "stars": 2,
+      "cash_reward": "110",
+      "message_colour": "dark_pink",
+      "music": "Calm Battle (PMDTD Surrounded Sea)"
+    },
+    "Miner Gideon": {
+      "sprite": "GoldGuest_05",
+      "deck": "Long Shift",
+      "prize_cards": 4,
+      "coin_reward": "Goldridge 14",
+      "stars": 2,
+      "cash_reward": "110",
+      "message_colour": "light_blue",
+      "music": "Fun_battle (Pinball Red Field)"
+    },
+    "Caretaker Lemuel": {
+      "sprite": "GoldGuest_21",
+      "deck": "Damp Course",
+      "prize_cards": 4,
+      "coin_reward": "Goldridge 15",
+      "stars": 2,
+      "cash_reward": "110",
+      "message_colour": "dark_green",
+      "music": "Fun Battle 3 (PMDTD Craggy Coast)"
+    },
+    "Baker Cosmo": {
+      "sprite": "GoldGuest_23",
+      "deck": "Seedy Business",
+      "prize_cards": 4,
+      "coin_reward": "Goldridge 16",
+      "stars": 2,
+      "cash_reward": "110",
+      "message_colour": "purple",
+      "music": "Jolly_battle (Pinball Hi Score Screen)"
+    },
+    "Electrician Cuthwin": {
+      "sprite": "GoldGuest_13",
+      "deck": "Bare Wires",
+      "prize_cards": 4,
+      "coin_reward": "Goldridge 17",
+      "stars": 2,
+      "cash_reward": "115",
+      "message_colour": "yellow",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)"
+    },
+    "Pan Seller Goldie": {
+      "sprite": "GoldGuest_02",
+      "deck": "Third Time Lucky",
+      "prize_cards": 4,
+      "coin_reward": "Goldridge 18",
+      "stars": 2,
+      "cash_reward": "115",
+      "message_colour": "light_pink",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Assayer Drusilla": {
+      "sprite": "GoldGuest_20",
+      "deck": "Spoon Bender",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 19",
+      "stars": 3,
+      "cash_reward": "145",
+      "message_colour": "black",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Foreman Zelda": {
+      "sprite": "GoldGuest_08",
+      "deck": "Dark Satanic Mills",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 20",
+      "stars": 3,
+      "cash_reward": "145",
+      "message_colour": "dark_blue",
+      "music": "Medium_battle 2 (PMDTD Amp Plains)"
+    },
+    "Dinner Man Everard": {
+      "sprite": "GoldGuest_07",
+      "deck": "Croque Monsieur",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 21",
+      "stars": 3,
+      "cash_reward": "145",
+      "message_colour": "dark_red",
+      "music": "Medium Battle 5 (PMDX Mt Steel)"
+    },
+    "Colonel Archibald": {
+      "sprite": "GoldGuest_11",
+      "deck": "Full of Hot Air",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 22",
+      "stars": 3,
+      "cash_reward": "145",
+      "message_colour": "aqua",
+      "music": "Nice_battle (PTCG2 GRs Grass Water Forts)"
+    },
+    "Reporter Imogen": {
+      "sprite": "GoldGuest_10",
+      "deck": "Carrier Pigeon",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 23",
+      "stars": 3,
+      "cash_reward": "145",
+      "message_colour": "white",
+      "music": "normal_battle (PTCG Normal Duel)"
+    },
+    "Panner Wilhelmina": {
+      "sprite": "GoldGuest_04",
+      "deck": "Steel Wool",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 24",
+      "stars": 3,
+      "cash_reward": "145",
+      "message_colour": "orange",
+      "music": "Calm Battle 3 (PMDTD Drenched Bluff)"
+    },
+    "Rock Pooler Marisol": {
+      "sprite": "GoldGuest_36",
+      "deck": "Rock Pool Rules",
+      "prize_cards": 4,
+      "coin_reward": "Goldridge 25",
+      "stars": 2,
+      "cash_reward": "115",
+      "message_colour": "green",
+      "music": "Calm Battle (PMDTD Surrounded Sea)"
+    },
+    "Tank Cleaner Ingram": {
+      "sprite": "GoldGuest_25",
+      "deck": "Tank Cleaner",
+      "prize_cards": 4,
+      "coin_reward": "Goldridge 26",
+      "stars": 2,
+      "cash_reward": "115",
+      "message_colour": "lilac",
+      "music": "Fun_battle (Pinball Red Field)"
+    },
+    "Diver Anton": {
+      "sprite": "GoldGuest_27",
+      "deck": "Bubble Bath",
+      "prize_cards": 4,
+      "coin_reward": "Goldridge 27",
+      "stars": 3,
+      "cash_reward": "125",
+      "message_colour": "grey",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Birdwatcher Cecily": {
+      "sprite": "GoldGuest_34",
+      "deck": "Nesting Season",
+      "prize_cards": 4,
+      "coin_reward": "Goldridge 28",
+      "stars": 3,
+      "cash_reward": "125",
+      "message_colour": "light_red",
+      "music": "Medium_battle 2 (PMDTD Amp Plains)"
+    },
+    "Pensioner Thaddeus": {
+      "sprite": "GoldGuest_39",
+      "deck": "Slow Motion",
+      "prize_cards": 4,
+      "coin_reward": "Goldridge 29",
+      "stars": 3,
+      "cash_reward": "125",
+      "message_colour": "dark_pink",
+      "music": "Medium Battle 5 (PMDX Mt Steel)"
+    },
+    "Lamp Fish Keeper Yuki": {
+      "sprite": "GoldGuest_38",
+      "deck": "Lantern Fish",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 30",
+      "stars": 3,
+      "cash_reward": "150",
+      "message_colour": "light_blue",
+      "music": "Nice_battle (PTCG2 GRs Grass Water Forts)"
+    },
+    "Drizzle Expert Henrietta": {
+      "sprite": "GoldGuest_42",
+      "deck": "Glass Half Full",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 31",
+      "stars": 3,
+      "cash_reward": "150",
+      "message_colour": "dark_green",
+      "music": "normal_battle (PTCG Normal Duel)"
+    },
+    "Sign Writer Basilio": {
+      "sprite": "GoldGuest_31",
+      "deck": "High Voltage Do Not Lick",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 32",
+      "stars": 3,
+      "cash_reward": "150",
+      "message_colour": "purple",
+      "music": "Calm Battle 3 (PMDTD Drenched Bluff)"
+    },
+    "Ice Cream Fan Giselle": {
+      "sprite": "GoldGuest_30",
+      "deck": "Egg Timer",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 33",
+      "stars": 3,
+      "cash_reward": "150",
+      "message_colour": "yellow",
+      "music": "Medium Battle (PMDRT Mt Freeze)"
+    },
+    "Net Mender Sabine": {
+      "sprite": "GoldGuest_28",
+      "deck": "Web of Lies",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 34",
+      "stars": 3,
+      "cash_reward": "150",
+      "message_colour": "light_pink",
+      "music": "Medium Battle (PMDTD Mt Bristle)"
+    },
+    "Snorkeller Lars": {
+      "sprite": "GoldGuest_33",
+      "deck": "Sleeper Carriage",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 35",
+      "stars": 3,
+      "cash_reward": "150",
+      "message_colour": "black",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Seahorse Keeper Noemi": {
+      "sprite": "GoldGuest_26",
+      "deck": "Seahorse Race",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 36",
+      "stars": 4,
+      "cash_reward": "160",
+      "message_colour": "dark_blue",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Head Keeper Marguerite": {
+      "sprite": "GoldGuest_32",
+      "deck": "Do Not Tap the Glass",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 37",
+      "stars": 4,
+      "cash_reward": "165",
+      "message_colour": "dark_red",
+      "music": "Tense_battle (PTCG2 GRs Lightning Psychic Forts)"
+    },
+    "Umbrella Man Torsten": {
+      "sprite": "GoldGuest_41",
+      "deck": "Iron Rations",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 38",
+      "stars": 4,
+      "cash_reward": "165",
+      "message_colour": "aqua",
+      "music": "Worrying_Battle (PTCG2 GRs Fire Fighting Forts)"
+    },
+    "Holidaymaker Rufino": {
+      "sprite": "GoldGuest_29",
+      "deck": "Dog Days",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 39",
+      "stars": 4,
+      "cash_reward": "165",
+      "message_colour": "white",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
+    },
+    "Shell Collector Coralina": {
+      "sprite": "GoldGuest_40",
+      "deck": "Flower Show",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 40",
+      "stars": 4,
+      "cash_reward": "165",
+      "message_colour": "orange",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)"
+    },
+    "Lobster Man Ulric": {
+      "sprite": "GoldGuest_35",
+      "deck": "Pincer Movement",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 41",
+      "stars": 4,
+      "cash_reward": "165",
+      "message_colour": "green",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Fishmonger Benoit": {
+      "sprite": "GoldGuest_37",
+      "deck": "Fishy Business",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 42",
+      "stars": 4,
+      "cash_reward": "165",
+      "message_colour": "lilac",
+      "music": "Tense_battle (PTCG2 GRs Lightning Psychic Forts)"
+    },
+    "Climber Dieter": {
+      "sprite": "GoldGuest_43",
+      "deck": "Falling Rocks",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 43",
+      "stars": 3,
+      "cash_reward": "155",
+      "message_colour": "grey",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Hill Walker Euphrasia": {
+      "sprite": "GoldGuest_46",
+      "deck": "Thin Air",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 44",
+      "stars": 3,
+      "cash_reward": "155",
+      "message_colour": "light_red",
+      "music": "Medium_battle 2 (PMDTD Amp Plains)"
+    },
+    "Cloud Watcher Jasper": {
+      "sprite": "GoldGuest_45",
+      "deck": "Snow Day",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 45",
+      "stars": 4,
+      "cash_reward": "165",
+      "message_colour": "dark_pink",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)"
+    },
+    "Reader Engineer Matteo": {
+      "sprite": "GoldGuest_47",
+      "deck": "Lightning Rod",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 46",
+      "stars": 4,
+      "cash_reward": "165",
+      "message_colour": "light_blue",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Strongman Bjorn": {
+      "sprite": "GoldGuest_55",
+      "deck": "Bear With Me",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 47",
+      "stars": 4,
+      "cash_reward": "165",
+      "message_colour": "dark_green",
+      "music": "Tense_battle (PTCG2 GRs Lightning Psychic Forts)"
+    },
+    "Rope Guide Romola": {
+      "sprite": "GoldGuest_44",
+      "deck": "Gold in Them Hills",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 48",
+      "stars": 4,
+      "cash_reward": "170",
+      "message_colour": "purple",
+      "music": "Worrying_Battle (PTCG2 GRs Fire Fighting Forts)"
+    },
+    "Bone Hunter Lucius": {
+      "sprite": "GoldGuest_53",
+      "deck": "Old Bones",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 49",
+      "stars": 4,
+      "cash_reward": "170",
+      "message_colour": "yellow",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
+    },
+    "Cave Historian Perpetua": {
+      "sprite": "GoldGuest_54",
+      "deck": "Cave Paintings",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 50",
+      "stars": 4,
+      "cash_reward": "170",
+      "message_colour": "light_pink",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)"
+    },
+    "Echo Tester Florian": {
+      "sprite": "GoldGuest_51",
+      "deck": "Belfry Full",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 51",
+      "stars": 4,
+      "cash_reward": "170",
+      "message_colour": "black",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Dowager Euphemia": {
+      "sprite": "GoldGuest_60",
+      "deck": "Family Tree",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 52",
+      "stars": 4,
+      "cash_reward": "170",
+      "message_colour": "dark_blue",
+      "music": "Tense_battle (PTCG2 GRs Lightning Psychic Forts)"
+    },
+    "Beekeeper Tamara": {
+      "sprite": "GoldGuest_52",
+      "deck": "Sting Operation",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 53",
+      "stars": 4,
+      "cash_reward": "170",
+      "message_colour": "dark_red",
+      "music": "Worrying_Battle (PTCG2 GRs Fire Fighting Forts)"
+    },
+    "Crystal Expert Isadora": {
+      "sprite": "GoldGuest_48",
+      "deck": "Crystal Clear",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 54",
+      "stars": 4,
+      "cash_reward": "170",
+      "message_colour": "aqua",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
+    },
+    "Choir Master Ignatius": {
+      "sprite": "GoldGuest_57",
+      "deck": "Frog Chorus",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 55",
+      "stars": 5,
+      "cash_reward": "185",
+      "message_colour": "white",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Sir Percivale": {
+      "sprite": "GoldGuest_59",
+      "deck": "Round Table",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 56",
+      "stars": 5,
+      "cash_reward": "185",
+      "message_colour": "orange",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Radio Host Calliope": {
+      "sprite": "GoldGuest_58",
+      "deck": "Phantom Signal",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 57",
+      "stars": 5,
+      "cash_reward": "185",
+      "message_colour": "green",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Professor Archimedes": {
+      "sprite": "GoldGuest_49",
+      "deck": "Mind Your Head",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 58",
+      "stars": 5,
+      "cash_reward": "185",
+      "message_colour": "lilac",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Blacksmith Brunhilda": {
+      "sprite": "GoldGuest_56",
+      "deck": "Campfire Songs",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 59",
+      "stars": 5,
+      "cash_reward": "185",
+      "message_colour": "grey",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Weather Scientist Ottoline": {
+      "sprite": "GoldGuest_50",
+      "deck": "Flame Vapour",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 60",
+      "stars": 5,
+      "cash_reward": "185",
+      "message_colour": "light_red",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Drifter Ezekiel": {
+      "sprite": "GoldGuest_61",
+      "deck": "Dust Devil",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 61",
+      "stars": 5,
+      "cash_reward": "250",
+      "message_colour": "dark_pink",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Painter Evangeline": {
+      "sprite": "GoldGuest_62",
+      "deck": "Red Sky at Night",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 62",
+      "stars": 5,
+      "cash_reward": "250",
+      "message_colour": "lilac",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Grandmaster Vladislav": {
+      "sprite": "GoldGuest_63",
+      "deck": "Grandmaster Flash",
+      "prize_cards": 6,
+      "coin_reward": "Goldridge 63",
+      "stars": 5,
+      "cash_reward": "250",
+      "message_colour": "white",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
     }
   }
 }

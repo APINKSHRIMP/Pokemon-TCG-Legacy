@@ -1,0 +1,70 @@
+{
+  "map": "Goldridge_Aquarium_Tunnel",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 8,
+    "loop": {
+      "from": 5,
+      "period": 4
+    }
+  },
+  "npcs": {},
+  "opponents": {
+    "Snorkeller Lars": {
+      "at": [
+        "Spot_1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "It's so quiet down here. I sat down for a minute last spring.",
+        "repeat": "Mmf? Is it morning?",
+        "first_win": "I'm going back to sleep.",
+        "rematch_win": "I dreamt this would happen.",
+        "loss": "Did I win? I had my eyes shut."
+      },
+      "when": [
+        {
+          "days": "4",
+          "times": "A"
+        },
+        {
+          "days": "4",
+          "times": "N"
+        },
+        {
+          "days": "5,6,7,8",
+          "times": "E"
+        }
+      ],
+      "sleeve": "Espeon_Umbreon_Day_Night"
+    },
+    "Fishmonger Benoit": {
+      "at": [
+        "Spot_2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm a fishmonger. I'm only looking. Why's everybody watching me?",
+        "repeat": "They made me leave my ice at the door.",
+        "first_win": "Gone off.",
+        "rematch_win": "I'll never sell that one.",
+        "loss": "Fresh today!"
+      },
+      "when": [
+        {
+          "days": "5,8",
+          "times": "A"
+        },
+        {
+          "days": "6,7",
+          "times": "M"
+        },
+        {
+          "days": "7",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Opening_Scene"
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "map": "Goldridge_Inn",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 8,
+    "loop": {
+      "from": 5,
+      "period": 4
+    }
+  },
+  "npcs": {},
+  "opponents": {
+    "Tea Lady Ernestine": {
+      "at": [
+        "Spot_1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "You look frozen, my love. Sit down, I'll warm you up, and then I'll beat you.",
+        "repeat": "Two sugars, wasn't it?",
+        "first_win": "You've let it go cold.",
+        "rematch_win": "I'll put the kettle on and we'll say no more about it.",
+        "loss": "There, there. Have a biscuit."
+      },
+      "when": [
+        {
+          "days": "1",
+          "times": "M"
+        },
+        {
+          "days": "1",
+          "times": "E"
+        },
+        {
+          "days": "2",
+          "times": "A"
+        },
+        {
+          "days": "3,4,5,6,7,8",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Eeveelutions_Sprite"
+    },
+    "Landlady Constantia": {
+      "at": [
+        "Spot_2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "My rooms aren't haunted. The guests just leave quickly and don't come back for their luggage.",
+        "repeat": "Room nine's free again.",
+        "first_win": "I'll be knocking on your wall tonight. Not me. Something.",
+        "rematch_win": "Even the ghost felt sorry for me.",
+        "loss": "Breakfast's at seven. Don't look in the wardrobe."
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "M"
+        },
+        {
+          "days": "2",
+          "times": "E"
+        },
+        {
+          "days": "3,4,5,6,7,8",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Gengar_4"
+    },
+    "Waiter Ambrosio": {
+      "at": [
+        "Spot_3"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "The special is chips. The starter's chips as well, but smaller.",
+        "repeat": "Table for two? One of you won't be staying long.",
+        "first_win": "Battered.",
+        "rematch_win": "Salt in the wound. And vinegar.",
+        "loss": "Order up!"
+      },
+      "when": [
+        {
+          "days": "2",
+          "times": "M"
+        },
+        {
+          "days": "2",
+          "times": "N"
+        },
+        {
+          "days": "3,5,6,7,8",
+          "times": "E"
+        },
+        {
+          "days": "4",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Mew_4"
+    },
+    "Colonel Archibald": {
+      "at": [
+        "Spot_4"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Did I ever tell you about the time I crossed the bridge in a balloon? No? Sit down. It's four hours.",
+        "repeat": "Now, where was I? Ah yes. Hour three.",
+        "first_win": "That's not how I'll tell it.",
+        "rematch_win": "In my version of this story, I win.",
+        "loss": "And THAT is how it's done, young 'un!"
+      },
+      "when": [
+        {
+          "days": "3,5,6,7,8",
+          "times": "M"
+        },
+        {
+          "days": "4",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Sandygast"
+    }
+  }
+}

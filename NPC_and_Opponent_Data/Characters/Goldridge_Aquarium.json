@@ -1,0 +1,270 @@
+{
+  "map": "Goldridge_Aquarium",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 8,
+    "loop": {
+      "from": 5,
+      "period": 4
+    }
+  },
+  "npcs": {},
+  "opponents": {
+    "Tank Cleaner Ingram": {
+      "at": [
+        "Spot_1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I clean the inside of the glass. They've started leaving me messages on it.",
+        "repeat": "They wrote \"MISSED A BIT\".",
+        "first_win": "Wiped out.",
+        "rematch_win": "I need a longer sponge.",
+        "loss": "Spotless!"
+      },
+      "when": [
+        {
+          "days": "3",
+          "times": "M"
+        },
+        {
+          "days": "3,4",
+          "times": "A"
+        },
+        {
+          "days": "5,6,7,8",
+          "times": "E"
+        }
+      ],
+      "sleeve": "Van_Gogh_Smeargle"
+    },
+    "Birdwatcher Cecily": {
+      "at": [
+        "Spot_2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Shh. She's sitting on an egg. No, not that one. That one's a football.",
+        "repeat": "She's still on the football.",
+        "first_win": "I'll be over here, being very quiet.",
+        "rematch_win": "I got a lovely photo of my own thumb, though.",
+        "loss": "Did you hear that? That was a win. Very rare around here."
+      },
+      "when": [
+        {
+          "days": "3",
+          "times": "M"
+        },
+        {
+          "days": "3",
+          "times": "A"
+        },
+        {
+          "days": "4",
+          "times": "E"
+        },
+        {
+          "days": "5,6,7,8",
+          "times": "N"
+        }
+      ],
+      "sleeve": "24_Slowpoke"
+    },
+    "Pensioner Thaddeus": {
+      "at": [
+        "Spot_3"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I only came in to look at the map, and I've been here since it opened. In 1962.",
+        "repeat": "No rush. There's never any rush.",
+        "first_win": "...Oh. Was that it?",
+        "rematch_win": "I'll be upset about this on Friday.",
+        "loss": "Slow and steady. Mostly slow."
+      },
+      "when": [
+        {
+          "days": "3",
+          "times": "M"
+        },
+        {
+          "days": "3",
+          "times": "A"
+        },
+        {
+          "days": "4",
+          "times": "E"
+        },
+        {
+          "days": "5,6,7,8",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Celestial_Espeon"
+    },
+    "Lamp Fish Keeper Yuki": {
+      "at": [
+        "Spot_4"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "The Lanturn are my night shift. They're bright, but they won't fill in a timesheet.",
+        "repeat": "They've been asking about your deck. Blink, blink.",
+        "first_win": "All the lights went out.",
+        "rematch_win": "I'll have to tell the Lanturn.",
+        "loss": "Lit!"
+      },
+      "when": [
+        {
+          "days": "4",
+          "times": "M"
+        },
+        {
+          "days": "4",
+          "times": "E"
+        },
+        {
+          "days": "5,6,7,8",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Charizard_Sugi"
+    },
+    "Sign Writer Basilio": {
+      "at": [
+        "Spot_5"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I write the signs for the tanks. You'd be amazed what people need to be told.",
+        "repeat": "I've had to do another one. It just says \"SIR. PLEASE.\"",
+        "first_win": "I'll put a sign up about you.",
+        "rematch_win": "Nobody reads them anyway.",
+        "loss": "It DID say!"
+      },
+      "when": [
+        {
+          "days": "4",
+          "times": "M"
+        },
+        {
+          "days": "4",
+          "times": "E"
+        },
+        {
+          "days": "5,6,7,8",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Eeveelutions_ETB_1"
+    },
+    "Net Mender Sabine": {
+      "at": [
+        "Spot_6"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I've never lost a match. I've also never told a lie. Only one of those is true, and it's neither.",
+        "repeat": "I've been to the moon, you know.",
+        "first_win": "I let you win. That's true. That's nearly true.",
+        "rematch_win": "I wasn't even here today.",
+        "loss": "I always knew I'd win. Also not true!"
+      },
+      "when": [
+        {
+          "days": "4",
+          "times": "M"
+        },
+        {
+          "days": "4",
+          "times": "N"
+        },
+        {
+          "days": "5,7,8",
+          "times": "E"
+        },
+        {
+          "days": "6",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Energy_Grass"
+    },
+    "Seahorse Keeper Noemi": {
+      "at": [
+        "Spot_7"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "They race every day at three. Nobody's finished yet.",
+        "repeat": "He's nearly at the first corner!",
+        "first_win": "Pipped at the post.",
+        "rematch_win": "Fell at the first bubble.",
+        "loss": "By a nose!"
+      },
+      "when": [
+        {
+          "days": "4",
+          "times": "A"
+        },
+        {
+          "days": "4",
+          "times": "N"
+        },
+        {
+          "days": "5,6,7,8",
+          "times": "E"
+        }
+      ],
+      "sleeve": "Gyarados"
+    },
+    "Head Keeper Marguerite": {
+      "at": [
+        "Spot_8"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Hands where I can see them. You've got the look of a tapper.",
+        "repeat": "I've counted the fingerprints. Forty-one. I'll find out whose they are.",
+        "first_win": "Fine. ONE tap.",
+        "rematch_win": "I'm going to go and stand in the pump room for a bit.",
+        "loss": "Banned for life! Until tomorrow."
+      },
+      "when": [
+        {
+          "days": "5,6,7,8",
+          "times": "M"
+        },
+        {
+          "days": "5,8",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Koffing"
+    },
+    "Lobster Man Ulric": {
+      "at": [
+        "Spot_9"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I went in to feed them with ten fingers. I still have ten! But they've had a think about it.",
+        "repeat": "Don't show them your hands.",
+        "first_win": "Got me right on the thumb.",
+        "rematch_win": "I'm wearing the big gloves from now on.",
+        "loss": "SNIP!"
+      },
+      "when": [
+        {
+          "days": "5,6,7,8",
+          "times": "M"
+        },
+        {
+          "days": "7",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Muk"
+    }
+  }
+}

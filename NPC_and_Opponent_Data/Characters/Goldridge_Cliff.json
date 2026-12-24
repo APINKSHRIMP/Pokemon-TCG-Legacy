@@ -1,0 +1,210 @@
+{
+  "map": "Goldridge_Cliff",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 8,
+    "loop": {
+      "from": 5,
+      "period": 4
+    }
+  },
+  "npcs": {},
+  "opponents": {
+    "Rock Pooler Marisol": {
+      "at": [
+        "Spot_1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Rule one: put the rock back. Somebody lives under there.",
+        "repeat": "Did you put it back?",
+        "first_win": "Out with the tide.",
+        "rematch_win": "I'm going to go and sit in a bucket.",
+        "loss": "Nipped you!"
+      },
+      "when": [
+        {
+          "days": "3",
+          "times": "M"
+        },
+        {
+          "days": "3,4",
+          "times": "A"
+        },
+        {
+          "days": "4,5,6,7,8",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Tyranitar_2"
+    },
+    "Diver Anton": {
+      "at": [
+        "Spot_2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I can hold my breath for four minutes. I only found out because I dropped my keys.",
+        "repeat": "I've still not found the keys.",
+        "first_win": "Glub.",
+        "rematch_win": "I'm out of my depth.",
+        "loss": "Come on in! The water's horrible!"
+      },
+      "when": [
+        {
+          "days": "3",
+          "times": "M"
+        },
+        {
+          "days": "3,4",
+          "times": "A"
+        },
+        {
+          "days": "5,6,7,8",
+          "times": "E"
+        }
+      ],
+      "sleeve": "Wobuffet"
+    },
+    "Drizzle Expert Henrietta": {
+      "at": [
+        "Spot_3"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "It's lovely weather for somebody. Not for me. For a Poliwag.",
+        "repeat": "Still raining. Still lovely.",
+        "first_win": "Half empty, then.",
+        "rematch_win": "It's a glass. I should have brought a bucket.",
+        "loss": "Full to the brim!"
+      },
+      "when": [
+        {
+          "days": "4",
+          "times": "M"
+        },
+        {
+          "days": "4",
+          "times": "E"
+        },
+        {
+          "days": "5,6,7,8",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Dragonite_4"
+    },
+    "Ice Cream Fan Giselle": {
+      "at": [
+        "Spot_4"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I can eat one of these in four minutes exactly. I've trained for this.",
+        "repeat": "Loser buys the cones.",
+        "first_win": "It's all down my arm.",
+        "rematch_win": "Brain freeze. That's my excuse and it's a good one.",
+        "loss": "Ding! Time's up!"
+      },
+      "when": [
+        {
+          "days": "4",
+          "times": "M"
+        },
+        {
+          "days": "4",
+          "times": "N"
+        },
+        {
+          "days": "5,7,8",
+          "times": "A"
+        },
+        {
+          "days": "6",
+          "times": "E"
+        }
+      ],
+      "sleeve": "Energies_2"
+    },
+    "Umbrella Man Torsten": {
+      "at": [
+        "Spot_5"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "It's a steel umbrella. It keeps the rain off and I can't lift my arm any more.",
+        "repeat": "Hold it for me. Both hands. Bend your knees.",
+        "first_win": "Rusted through.",
+        "rematch_win": "I'll be seized up for a week.",
+        "loss": "Bounced right off!"
+      },
+      "when": [
+        {
+          "days": "5,7,8",
+          "times": "M"
+        },
+        {
+          "days": "5,8",
+          "times": "N"
+        },
+        {
+          "days": "6",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Ludicolo"
+    },
+    "Holidaymaker Rufino": {
+      "at": [
+        "Spot_6"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "It's my first holiday in eleven years. It hasn't stopped raining and my ice cream's got chips in it.",
+        "repeat": "I'm having a lovely time. I'm having a LOVELY time.",
+        "first_win": "I'm going home. I'm not. I've paid until Sunday.",
+        "rematch_win": "I'll give the hotel two stars. And myself one.",
+        "loss": "Now THIS is a holiday!"
+      },
+      "when": [
+        {
+          "days": "5,6,7,8",
+          "times": "M"
+        },
+        {
+          "days": "6",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Meowth"
+    },
+    "Shell Collector Coralina": {
+      "at": [
+        "Spot_7"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "If you hold this to your ear you can hear the sea. You can hear it anyway. It's just there.",
+        "repeat": "This one plays the radio. I don't know why.",
+        "first_win": "Washed up.",
+        "rematch_win": "I can hear the sea laughing.",
+        "loss": "A perfect specimen!"
+      },
+      "when": [
+        {
+          "days": "5,6,8",
+          "times": "M"
+        },
+        {
+          "days": "6",
+          "times": "N"
+        },
+        {
+          "days": "7",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Mew_Mewtwo_ETB"
+    }
+  }
+}

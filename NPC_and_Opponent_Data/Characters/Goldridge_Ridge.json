@@ -1,0 +1,346 @@
+{
+  "map": "Goldridge_Ridge",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 8,
+    "loop": {
+      "from": 5,
+      "period": 4
+    }
+  },
+  "npcs": {},
+  "opponents": {
+    "Climber Dieter": {
+      "at": [
+        "Spot_1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I came up the outside. There's a cable car? Since when?",
+        "repeat": "I'm going down the outside as well. I've got to. I left my lunch halfway.",
+        "first_win": "I've lost my footing.",
+        "rematch_win": "It's a long way down from here.",
+        "loss": "Look out below!"
+      },
+      "when": [
+        {
+          "days": "5",
+          "times": "M"
+        },
+        {
+          "days": "5,6",
+          "times": "A"
+        },
+        {
+          "days": "6,7,8",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Pikachu"
+    },
+    "Hill Walker Euphrasia": {
+      "at": [
+        "Spot_2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I walk up here every morning, dear. By the time I've got my breath back it's time to go home.",
+        "repeat": "One moment. ...One more moment.",
+        "first_win": "I need a sit down.",
+        "rematch_win": "It's the altitude. It was the altitude yesterday, too.",
+        "loss": "Lovely and fresh, isn't it?"
+      },
+      "when": [
+        {
+          "days": "5",
+          "times": "M"
+        },
+        {
+          "days": "5,6",
+          "times": "A"
+        },
+        {
+          "days": "7,8",
+          "times": "E"
+        }
+      ],
+      "sleeve": "Pikachu_Kzzzap_White"
+    },
+    "Cloud Watcher Jasper": {
+      "at": [
+        "Spot_3"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "That one looks like a Snorlax. That one looks like a Snorlax too. They're mostly Snorlax.",
+        "repeat": "Oh, look! A Snorlax!",
+        "first_win": "A cloud went over the sun.",
+        "rematch_win": "It's going to rain on me specifically.",
+        "loss": "Not a cloud in the sky! They're all underneath."
+      },
+      "when": [
+        {
+          "days": "5",
+          "times": "M"
+        },
+        {
+          "days": "5,6",
+          "times": "A"
+        },
+        {
+          "days": "7,8",
+          "times": "E"
+        }
+      ],
+      "sleeve": "Plushies"
+    },
+    "Reader Engineer Matteo": {
+      "at": [
+        "Spot_4"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm testing the reader's battery. It's fine. I'm testing it by standing next to it in a storm.",
+        "repeat": "My hair's going to stay like this, they said.",
+        "first_win": "Flat battery.",
+        "rematch_win": "Have I tried turning it off and on again? ...I have now.",
+        "loss": "Full charge!"
+      },
+      "when": [
+        {
+          "days": "5",
+          "times": "M"
+        },
+        {
+          "days": "5",
+          "times": "A"
+        },
+        {
+          "days": "6",
+          "times": "E"
+        },
+        {
+          "days": "7,8",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Pokeball_3"
+    },
+    "Strongman Bjorn": {
+      "at": [
+        "Spot_5"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I wrestled an Ursaring once. We both agreed not to talk about it.",
+        "repeat": "He rang last night. He's fine.",
+        "first_win": "Down for the count.",
+        "rematch_win": "Don't tell the Ursaring.",
+        "loss": "And stay down!"
+      },
+      "when": [
+        {
+          "days": "5",
+          "times": "M"
+        },
+        {
+          "days": "5",
+          "times": "A"
+        },
+        {
+          "days": "6",
+          "times": "E"
+        },
+        {
+          "days": "7,8",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Porygon"
+    },
+    "Dowager Euphemia": {
+      "at": [
+        "Spot_6"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "This tiara belonged to my great-grandmother. She found it on a bus.",
+        "repeat": "Curtsey, darling. Lower.",
+        "first_win": "How terribly common of me.",
+        "rematch_win": "One simply doesn't talk about it.",
+        "loss": "Off you trot, darling."
+      },
+      "when": [
+        {
+          "days": "6",
+          "times": "M"
+        },
+        {
+          "days": "6",
+          "times": "N"
+        },
+        {
+          "days": "7",
+          "times": "E"
+        },
+        {
+          "days": "8",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Umbreon_Timeless"
+    },
+    "Beekeeper Tamara": {
+      "at": [
+        "Spot_7"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "They told me nothing would sting at this height. I took it as a challenge.",
+        "repeat": "Stand still. Stiller. That's just my scarf.",
+        "first_win": "Ow. Ow. Ow.",
+        "rematch_win": "I'm all out of honey.",
+        "loss": "Buzz off!"
+      },
+      "when": [
+        {
+          "days": "6",
+          "times": "A"
+        },
+        {
+          "days": "6",
+          "times": "N"
+        },
+        {
+          "days": "7,8",
+          "times": "E"
+        }
+      ],
+      "sleeve": "Vulpixes"
+    },
+    "Choir Master Ignatius": {
+      "at": [
+        "Spot_8"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "We've got nine basses and they're all Politoed. It's not a choir. It's a pond.",
+        "repeat": "From the top! And somebody move the lily pad.",
+        "first_win": "Flat. Very flat.",
+        "rematch_win": "That one croaked.",
+        "loss": "Bravo! Ribbit!"
+      },
+      "when": [
+        {
+          "days": "7,8",
+          "times": "M"
+        },
+        {
+          "days": "7",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Articuno_Zapdos_Moltres_ETB"
+    },
+    "Sir Percivale": {
+      "at": [
+        "Spot_9"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm not a real knight. I found the crown in a cracker and my life's been better ever since.",
+        "repeat": "Kneel! Only if your knees are all right.",
+        "first_win": "I yield, I yield!",
+        "rematch_win": "Back in the cracker I go.",
+        "loss": "Huzzah!"
+      },
+      "when": [
+        {
+          "days": "7",
+          "times": "M"
+        },
+        {
+          "days": "7",
+          "times": "N"
+        },
+        {
+          "days": "8",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Charizard_Black"
+    },
+    "Radio Host Calliope": {
+      "at": [
+        "Spot_10"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "You're listening to Ridge Radio! There's nobody up here, so you're listening to it from quite close.",
+        "repeat": "And we're back! Did you miss me? You were stood right there.",
+        "first_win": "We seem to be having technical difficulties.",
+        "rematch_win": "And now, three minutes of silence.",
+        "loss": "That one goes out to me, from me!"
+      },
+      "when": [
+        {
+          "days": "7,8",
+          "times": "M"
+        },
+        {
+          "days": "8",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Cleffa"
+    },
+    "Professor Archimedes": {
+      "at": [
+        "Spot_11"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I've calculated the odds of you beating me. Then I sneezed, and now I've lost the bit of paper.",
+        "repeat": "I found the bit of paper. It's a shopping list.",
+        "first_win": "Fascinating. I hate it.",
+        "rematch_win": "Back to the drawing board. That's also gone.",
+        "loss": "Exactly as calculated! Probably!"
+      },
+      "when": [
+        {
+          "days": "7,8",
+          "times": "M"
+        },
+        {
+          "days": "8",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Eeveelutions_2"
+    },
+    "Weather Scientist Ottoline": {
+      "at": [
+        "Spot_12"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Tomorrow will be cloudy. Below us. It's always cloudy below us. I love this job.",
+        "repeat": "Today's forecast: you, losing. Light winds.",
+        "first_win": "I didn't predict that. I don't predict much.",
+        "rematch_win": "Outlook: gloomy.",
+        "loss": "A warm front, right to the face!"
+      },
+      "when": [
+        {
+          "days": "7",
+          "times": "A"
+        },
+        {
+          "days": "8",
+          "times": "M"
+        }
+      ],
+      "sleeve": "Energy_Darkness"
+    }
+  }
+}
