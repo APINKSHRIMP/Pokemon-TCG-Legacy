@@ -78,6 +78,7 @@ def lobby():
 
 def corridor():
     r = Room("Port_Silver_Hotel_Corridor", 26, 8, wall=WALL, floor=(4, 6))
+    interior_art.landing(r)
     r.lay(carpet(352, 34, CRIMSON), 208, 86)
     r.wall_door(P["lift"], "Port_Silver_Hotel", 48)
     r.hang(sign("LIFT"), 48, 7)

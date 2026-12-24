@@ -89,3 +89,4 @@
 - Port_Silver_Gift_Shop • Floral walls, sea window, counter trim and toy ladder.
 - Port_Silver_Hotel • Gallery, fireplace, chandeliers and inlaid lobby floor.
 - Port_Silver_Station • Railway brickwork, ironwork, queue lines and pigeons.
+- Port_Silver_Hotel_Corridor • Gallery frames, brass lamps and runner inlay.

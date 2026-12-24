@@ -256,3 +256,21 @@ def concourse(r):
         d.line((x-3,y-3,x,y-2),'#a7bdd1')
         d.point((x+3,y-8),'#fcad44')
         d.point((x+5,y-6),'#da8050')
+
+def landing(r):
+    panel(r,(92,58,59),10,(200,145,77))
+    boards(r,(153,117,89),32,8)
+    d=ImageDraw.Draw(r.ground)
+    for x in [70,106,149,194,236,280,324,379]:
+        d.rectangle((x-3,10,x+3,42),'#623736',outline='#ba8e5a')
+        d.ellipse((x-3,17,x+3,27),'#ffdb83')
+        d.line((x,18,x,24),'#fffdeb')
+        pool(r,x,29,19,30,strength=100)
+    for x in range(32,385,16):
+        for y in [66,105]:
+            d.rectangle((x,y,x+10,y+1),'#ebc489')
+    for x in (128,216,304):
+        d.rectangle((x-20,48,x+20,65),'#744843')
+        d.line((x-18,64,x+18,64),'#edcb8d')
+    for x in (89,172,260):
+        d.rectangle((x-18,9,x+18,37),'#573c33',outline='#ebc486')
