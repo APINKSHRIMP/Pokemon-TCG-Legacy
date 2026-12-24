@@ -672,13 +672,13 @@ const FOLLOWUP_TIP_ORDER_PAD := ["preview", "attached", "log", "forfeit"]
 
 # Viewing a pile for the first time (both NewbyTutorialMatch.txt and the generic set).
 const PILE_LINES := {
-	"opponent_hand":    "You are viewing your opponent's hand. You cannot see what cards they have",
-	"player_discard":   "You are viewing your discard pile. Your trainer cards, discarded energy or knocked out pokemon go here",
-	"opponent_discard": "You are viewing your opponent's discard pile. Their trainers, energy or knocked out pokemon go here",
-	"player_bench":     "You are viewing your bench. All of your benched pokemon will be shown here",
-	"opponent_bench":   "You are viewing your opponent's bench. All of their benched pokemon will be shown here",
-	"player_prizes":    "You are viewing your prize cards. You take one every time you knock out one of your opponent's Pokemon",
-	"opponent_prizes":  "You are viewing your opponent's prize cards. They take one each time they knock out one of your Pokemon",
+	"opponent_hand":    "You are viewing your opponent's hand. You cannot see what cards they have.",
+	"player_discard":   "You are viewing your discard pile. Your Trainer cards, discarded Energy and knocked out Pokemon go here.",
+	"opponent_discard": "You are viewing your opponent's discard pile. Their Trainers, Energy and knocked out Pokemon go here.",
+	"player_bench":     "You are viewing your Bench. All of your Benched Pokemon will be shown here.",
+	"opponent_bench":   "You are viewing your opponent's Bench. All of their Benched Pokemon will be shown here.",
+	"player_prizes":    "You are viewing your Prize cards. You take one every time you knock out one of your opponent's Pokemon.",
+	"opponent_prizes":  "You are viewing your opponent's Prize cards. They take one each time they knock out one of your Pokemon.",
 }
 
 
@@ -687,8 +687,8 @@ const PILE_LINES := {
 # ============================================================
 
 ## The opening screen: the hand, waiting for an Active to be chosen.
-const CAPS_HINT_KM := "Press [CAPS LOCK] to read back any of these help messages"
-const CAPS_HINT_PAD := "Press [PAD_VIEW] to read back any of these help messages"
+const CAPS_HINT_KM := "Press [CAPS LOCK] to read back any of these help messages."
+const CAPS_HINT_PAD := "Press [PAD_VIEW] to read back any of these help messages."
 
 
 func _caps_hint() -> String:
@@ -1074,9 +1074,9 @@ const RULES_T1_AIM := [
 	"In the Pokemon TCG the general aim is to knock out your opponent's Pokemon...",
 	"You will do this by attacking their active Pokemon with your active Pokemon...",
 	"Knocking out an opponent's Pokemon wins you a 'Prize Card'...",
-	"To win - take every prize card, or knockout all of your opponents Pokemon...",
+	"To win, take every Prize card or knock out all of your opponent's Pokemon...",
 	"Every Pokemon needs 'Energy' attached to it in order to use one of its attacks...",
-	"You will first need to attach an energy card to your active [POKEMON]...",
+	"You will first need to attach an Energy card to your Active [POKEMON]...",
 ]
 const NEWBY_T1_ENERGY_KM := ["Voltorb's Tackle can be used once Voltorb has any Energy attached. Drag an Energy card from your hand at the bottom of the screen onto Voltorb."]
 const NEWBY_T1_ENERGY_PAD := ["Voltorb's Tackle can be used once Voltorb has any Energy attached. Press [PAD_A] to open your hand, select an Energy card, then select Voltorb."]

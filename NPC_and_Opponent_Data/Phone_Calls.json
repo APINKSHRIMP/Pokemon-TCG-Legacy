@@ -42,7 +42,7 @@
 	"speaker": "Olly", "character": "Olly", "clothes": "White", "pill_sprite": "1Olly_White", "colour": "aqua",
 	"background": "BlurryTreeBackground", "phone": "iPhone4",
 	"lines": [
-	  "Hey! Well that did end up being a late one then. I'm guessing the tournament must have overran?",
+	  "Hey! Well that did end up being a late one then. I'm guessing the tournament must have overrun?",
 	  "I bet it was fun at least! I'm so jealous I couldn't get tickets for it but Alexander couldn't watch the shop for me tonight.",
 	  "I think I can see you, I only just got back myself actually, ended up staying a little late.",
 	  "Don't worry, I managed to get the last of the starter sets from the card shop on my lunch and was able to snag you one too!",
@@ -61,7 +61,7 @@
 	  "Don't worry, I managed to get the last of the starter sets from the card shop on my lunch and was able to snag you one too!",
 	  "He didn't have any packs left in stock and said he won't have any in until tomorrow.",
 	  "I was going to bring the decks round tomorrow but in that case I'll come round now! I'll just lock the shop up quickly.",
-	  "I'll meet you at yours, just gimme a sec"
+	  "I'll meet you at yours, just gimme a sec!"
 	]
   },
 
@@ -69,7 +69,7 @@
 	"speaker": "Olly", "character": "Olly", "clothes": "White", "pill_sprite": "1Olly_White", "colour": "aqua",
 	"background": "BlurryTreeBackground", "phone": "iPhone4",
 	"lines": [
-	  "Hey! Well that did end up being a late one then. I'm guessing the tournament must have overran?",
+	  "Hey! Well that did end up being a late one then. I'm guessing the tournament must have overrun?",
 	  "I bet it was fun at least! I'm so jealous I couldn't get tickets for it but Alexander couldn't watch the shop for me tonight.",
 	  "I think I can see you, I only just got back myself actually, ended up staying a little late.",
 	  "Don't worry, I managed to get the last of the decks from the card shop on my lunch and was able to snag you one too!",
@@ -83,7 +83,7 @@
 	"speaker": "Olly", "character": "Olly", "clothes": "White", "pill_sprite": "1Olly_White", "colour": "aqua",
 	"background": "BlurryTreeBackground", "phone": "iPhone4",
 	"lines": [
-	  "Hey! Well that did end up being a late one then. I'm guessing the tournament must have overran?",
+	  "Hey! Well that did end up being a late one then. I'm guessing the tournament must have overrun?",
 	  "I bet it was fun at least! I'm so jealous I couldn't get tickets for it, I was stuck running the shop all day.",
 	  "I think I can see you, I only just got back myself actually, ended up staying a little late.",
 	  "Don't worry, I managed to get the last of the decks from the card shop on my lunch and was able to snag you one too!",
@@ -97,10 +97,10 @@
 	"speaker": "Olly", "character": "Olly", "clothes": "White", "pill_sprite": "1Olly_White", "colour": "aqua",
 	"background": "BlurryTreeBackground", "phone": "iPhone4",
 	"lines": [
-	  "Hey! I assume you're just coming round the corner now then? That ended up being so late, I guess the tournament must have overran?",
+	  "Hey! I assume you're just coming round the corner now then? That ended up being so late, I guess the tournament must have overrun?",
 	  "I hope it was fun! I'm so jealous I couldn't get tickets for it, tell me about it tomorrow.",
 	  "I went by the shop earlier to go and get one of the starter sets but he was all sold out!! He had no decks or anything left!",
-	  "He says he won't be stocking any more of them so I just had to buy a bunch of packs instead. He had plenty of those in stock at least",
+	  "He says he won't be stocking any more of them so I just had to buy a bunch of packs instead. He had plenty of those in stock at least.",
 	  "No biggie, I'll bring some packs round tomorrow and we can let luck decide our decks!",
 	  "Catch ya in the morning!"
 	]
@@ -116,7 +116,7 @@
 	"background": "BlurryTreeBackground", "phone": "iPhone4",
 	"lines": [
 	  "Hey! Me, Olly and Alexander went out for breakfast at Café Mieux this morning if you're interested?",
-	  "Alexander's off until he takes over the shop tonight. It's bank holiday but Ol is still opening up this afternoon anyway.",
+	  "Alexander's off until he takes over the shop tonight. It's a bank holiday but Ol is still opening up this afternoon anyway.",
 	  "We all got some better cards from the card mart so we've been trying to play all morning.",
 	  "Before you get here, call in at the Card Mart and get yourself some new packs!",
 	  "Make sure your deck is the best it can be and we can battle when you get here!",
@@ -134,8 +134,8 @@
 	"speaker": "Ellie", "character": "Ellie", "clothes": "Hoodie", "pill_sprite": "1Ellie_Hoodie", "colour": "lilac",
 	"background": "BlurryTreeBackground", "phone": "iPhone4",
 	"lines": [
-	  "Hey! Did Olly say we were at the Cafe? You should come by while we're still here!",
-	  "We'll be waiting at the cafe for you so hurry up!"
+	  "Hey! Did Olly say we were at the café? You should come by while we're still here!",
+	  "We'll be waiting at the café for you so hurry up!"
 	]
   },
 
@@ -144,7 +144,7 @@
 	"background": "BlurryTreeBackground", "phone": "iPhone4",
 	"lines": [
 	  "Hey, will you get over here please, I've gotta head down to the shop asap.",
-	  "I'll be waiting at the cafe until you get here."
+	  "I'll be waiting at the café until you get here."
 	]
   },
 
@@ -153,7 +153,7 @@
 	"background": "BlurryTreeBackground", "phone": "iPhone4",
 	"lines": [
 	  "...... Are you fishing right now?",
-	  "Look, I wish I was out there with ya fishing too, but we're waiting on you at the cafe!!!"
+	  "Look, I wish I was out there with ya fishing too, but we're waiting on you at the café!!!"
 	]
   },
 
@@ -163,7 +163,7 @@
 	"lines": [
 	  "Please can you come here like right now? My sister is doing my head in.",
 	  "I don't mind playing this game a bit but this is relentless.",
-	  "Please come to the cafe like now please. PLEASE."
+	  "Please come to the café like now please. PLEASE."
 	]
   },
 
