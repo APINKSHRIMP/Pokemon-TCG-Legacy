@@ -1625,6 +1625,11 @@ func _snapshot_originals() -> void:
 				originals[int(side)][pair[0].get_instance_id()] = pair[0]
 
 
+## A card the match itself brings in (a special rule's Stadium).
+func extra_card(card, is_opponent: bool) -> void:
+	originals[int(is_opponent)][card.get_instance_id()] = card
+
+
 func _check_cards(m) -> void:
 	var seen_any: Dictionary = {}
 	for side in [false, true]:

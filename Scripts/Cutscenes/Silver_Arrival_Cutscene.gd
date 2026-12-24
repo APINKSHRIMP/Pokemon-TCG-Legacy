@@ -8,6 +8,7 @@ const OFFICER := "Police Sergeant Bertram"
 const POCKET_MONEY := 500
 const MONEY_TEXT := "You received $%d!"
 const LIFT_PAUSE := 0.6
+const OFF_THE_TRAIN := 80.0
 
 const POLICE := [
 	["Ellie", "[!] Look, there's a police officer! Come on!"],
@@ -87,11 +88,11 @@ static func start(map_scene: Node2D) -> void:
 
 func run_station() -> void:
 	player.global_position = marker(Travel.TRAIN_MARKER)
-	line_up(Vector2.UP)
+	behind_the_door()
 	MapManager.set_people_visible([OFFICER], false)
-	await wait(1.0)
 	var officer := add_person(OFFICER, marker("Police_Officer"))
-	SpeechEmote.play(friend("Ellie"), "!")
+	await wait(0.8)
+	await walk_party(player.global_position + Vector2(0, OFF_THE_TRAIN))
 	await lines(POLICE)
 	close_box()
 	var from := player.global_position
@@ -104,7 +105,7 @@ func run_station() -> void:
 
 func run_city() -> void:
 	player.global_position = marker("Station_Front")
-	line_up(Vector2.UP)
+	behind_the_door()
 	await wait(1.0)
 	var hotel := marker("Hotel_Front")
 	var path := MapPath.find(map, player.global_position, hotel)
@@ -122,7 +123,7 @@ func run_hotel() -> void:
 	var mum := add_person("Mum", marker("Mum"))
 	var dad := add_person("Dad", marker("Dad"))
 	var door := player.global_position
-	line_up(Vector2.DOWN * 0.01)
+	behind_the_door()
 	await wait(0.6)
 	SpeechEmote.play(mum, "!")
 	SpeechEmote.play(dad, "!")

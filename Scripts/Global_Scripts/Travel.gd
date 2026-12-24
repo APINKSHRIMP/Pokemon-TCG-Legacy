@@ -155,8 +155,9 @@ static func takes_over(map: BaseMapScene, target_map: String) -> bool:
 
 
 static func ride_train(target_map: String) -> void:
+	var leaves := GameState.clock_hours()
 	pass_hours(TRAIN_HOURS, REGION_OF_STATION[target_map])
-	leave_for(target_map, TRAIN_MARKER, TravelCrossing.TRAIN)
+	leave_for(target_map, TRAIN_MARKER, TravelCrossing.TRAIN, leaves, TRAIN_HOURS)
 
 
 # ============================================================
@@ -175,12 +176,13 @@ static func captain_step(map_name: String) -> Dictionary:
 
 
 static func ride_boat(from_map: String) -> void:
+	var leaves := GameState.clock_hours()
 	pass_hours(BOAT_HOURS, region())
-	leave_for(BOATS[from_map], BOAT_MARKER, TravelCrossing.BOAT)
+	leave_for(BOATS[from_map], BOAT_MARKER, TravelCrossing.BOAT, leaves, BOAT_HOURS)
 
 
-## `later` is what a crossing without its picture says, "" for nothing.
-static func leave_for(map_name: String, marker: String, kind: String, later: String = TravelCrossing.LATER) -> void:
+## `leaves` and `hours`: what the light outside shows on the way.
+static func leave_for(map_name: String, marker: String, kind: String, leaves: float, hours: float) -> void:
 	GameState.entering_from = ""
 	GameState.arrive_at_marker = marker
-	TravelCrossing.play(kind, MAPS % map_name, later)
+	TravelCrossing.play(kind, MAPS % map_name, leaves, leaves + hours)

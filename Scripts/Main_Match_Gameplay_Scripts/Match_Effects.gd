@@ -50,10 +50,12 @@ extends Node
 #   no_self_damage           {}                                 attacks never hurt their own attacker
 #   heads_chance             {percent:75}                       own coin flips land on heads X% of the time
 #   attack_energy_to_hand    {}                                 Energy discarded by an attack's own cost or effect returns to hand
+#   starting_stadium         {card_id:"gym1-115"}              that Stadium is in play from the start, an extra card on top of the deck
 #
 # "pokemon_name" is optional on attack_damage_bonus, damage_reduction, no_weakness, no_self_damage, heads_chance,
 # attack_energy_to_hand, no_status_effects, free_retreat, end_of_turn_heal, end_of_turn_damage, ignore_resistance:
 # the rule then covers just the pokemon whose name contains it ("Brock's", "Pikachu").
+# starting_stadium: "applies_to" says whose card it is (the opponent's unless it is "player").
 # end_of_turn_heal and end_of_turn_damage also take "active_only" and "own_turn_only" (true = after that side's own
 # turn only). end_of_turn_damage: "idle_only" (true = only when that side didn't attack this turn), "from" names what
 # hurts them, for the message.
@@ -79,7 +81,7 @@ const KNOWN_TYPES := [
 	"energy_attach_full_heal", "energy_attach_halve_hp", "evolve_full_heal", "extra_energy_per_turn",
 	"max_hp_modifier", "poison_damage_multiplier", "bench_size_limit", "opening_hand_size",
 	"attack_damage_bonus", "damage_reduction", "no_weakness", "no_self_damage", "heads_chance",
-	"attack_energy_to_hand",
+	"attack_energy_to_hand", "starting_stadium",
 ]
 
 # ── Setup ─────────────────────────────────────────────────────────────────────────────────
@@ -376,12 +378,20 @@ func max_bench_size_override() -> int:
 			limit = int(e.get("size", -1))
 	return limit
 
+# The Stadium this match opens with: {card_id, applies_to}, {} = none.
+func starting_stadium() -> Dictionary:
+	for e in effects:
+		if e["type"] == "starting_stadium":
+			return e
+	return {}
+
 # ── Announcement ──────────────────────────────────────────────────────────────────────────
 
-# One human-readable uppercase line per effect, shown at the start of each game.
-func get_announcement_lines() -> Array:
+# One human-readable uppercase line per effect. The start of each game leaves the Stadium out (`with_stadium`
+# false): the card itself is shown there.
+func get_announcement_lines(with_stadium: bool = true) -> Array:
 	var lines := []
-	for line in describe_entries(effects):
+	for line in describe_entries(effects.filter(func(e): return with_stadium or e["type"] != "starting_stadium")):
 		lines.append(line + "!")
 	return lines
 
@@ -394,6 +404,9 @@ static func describe_entries(raw: Array) -> Array:
 			continue
 		var line := _describe_effect(e)
 		if line == "":
+			continue
+		if e["type"] == "starting_stadium":
+			lines.append(line)
 			continue
 		match str(e.get("applies_to", "both")):
 			"player":
@@ -519,4 +532,6 @@ static func _describe_effect(e: Dictionary) -> String:
 			return "BENCH IS LIMITED TO %d POKÉMON" % int(e.get("size", 5))
 		"opening_hand_size":
 			return "OPENING HANDS ARE %d CARDS" % int(e.get("count", 7))
+		"starting_stadium":
+			return "%s IS IN PLAY FROM THE START" % str(GameDataManager.card(str(e.get("card_id", ""))).get("name", "A STADIUM")).to_upper()
 	return ""

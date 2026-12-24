@@ -13,7 +13,9 @@ const KEPT_SEATS := {"Top_2": FAMILY_FLAG, "Top_3": FAMILY_FLAG,
 const BANNER := "GO ON %s"
 const BANNER_CLOTH := Color("fff6dc")
 const BANNER_INK := Color("b3262e")
-const BANNER_LIFT := -44.0
+const BANNER_DROP := 7.0
+## The lettering is drawn this much bigger than it is shown, so it stays sharp when the camera is close.
+const BANNER_SHARP := 3.0
 const FACING := {"Left": "idle_right", "Top": "idle_down", "Right": "idle_left"}
 
 
@@ -32,7 +34,7 @@ func _ready():
 	NeoChampionCutscene.setup_hall(self)
 
 
-## Mum and Dad's, held up between their two seats.
+## Mum and Dad's, hung over the front of the stand between their two seats.
 func _hang_banner() -> void:
 	var left := get_node_or_null("Seats/Top_2") as Node2D
 	var right := get_node_or_null("Seats/Top_3") as Node2D
@@ -41,18 +43,21 @@ func _hang_banner() -> void:
 	var banner := Label.new()
 	banner.text = BANNER % GameState.get_player_name().to_upper()
 	banner.add_theme_font_override("font", UITheme.font("name"))
-	banner.add_theme_font_size_override("font_size", 9)
+	banner.add_theme_font_size_override("font_size", int(9 * BANNER_SHARP))
 	banner.add_theme_color_override("font_color", BANNER_INK)
 	var cloth := StyleBoxFlat.new()
 	cloth.bg_color = BANNER_CLOTH
 	cloth.border_color = BANNER_INK
-	cloth.set_border_width_all(1)
-	cloth.set_content_margin_all(3.0)
+	cloth.set_border_width_all(int(BANNER_SHARP))
+	cloth.set_content_margin_all(3.0 * BANNER_SHARP)
 	banner.add_theme_stylebox_override("normal", cloth)
 	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	banner.custom_minimum_size.x = right.global_position.x - left.global_position.x
+	banner.custom_minimum_size.x = (right.global_position.x - left.global_position.x) * BANNER_SHARP
+	banner.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	banner.scale = Vector2.ONE / BANNER_SHARP
 	add_child(banner)
-	banner.global_position = left.global_position + Vector2(0, BANNER_LIFT)
+	var middle := (left.global_position + right.global_position) * 0.5
+	banner.global_position = middle + Vector2(-banner.get_combined_minimum_size().x * 0.5 / BANNER_SHARP, BANNER_DROP)
 
 
 ## The same people keep the same seats until the time of day moves on.

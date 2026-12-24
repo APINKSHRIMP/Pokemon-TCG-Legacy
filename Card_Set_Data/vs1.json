@@ -5,7 +5,7 @@
     "supertype": "Pokémon",
     "number": "1",
     "rarity": "Common",
-    "artist": "Keiko Fukuyama",
+    "artist": "Atsuko Nishida",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -69,7 +69,7 @@
     "supertype": "Pokémon",
     "number": "2",
     "rarity": "Common",
-    "artist": "Mitsuhiro Arita",
+    "artist": "Atsuko Nishida",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -122,7 +122,7 @@
     "supertype": "Pokémon",
     "number": "3",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Atsuko Nishida",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -184,7 +184,7 @@
     "supertype": "Pokémon",
     "number": "4",
     "rarity": "Common",
-    "artist": "Mitsuhiro Arita",
+    "artist": "Atsuko Nishida",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -239,7 +239,7 @@
     "supertype": "Pokémon",
     "number": "5",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Atsuko Nishida",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -303,7 +303,7 @@
     "supertype": "Pokémon",
     "number": "6",
     "rarity": "Common",
-    "artist": "Tomokazu Komiya",
+    "artist": "Atsuko Nishida",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -366,7 +366,7 @@
     "supertype": "Pokémon",
     "number": "7",
     "rarity": "Rare Holo",
-    "artist": "Aya Kusube",
+    "artist": "Atsuko Nishida",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -429,7 +429,7 @@
     "supertype": "Pokémon",
     "number": "8",
     "rarity": "Common",
-    "artist": "Kagemaru Himeno",
+    "artist": "Kyoko Umemoto",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -495,7 +495,7 @@
     "supertype": "Pokémon",
     "number": "9",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Kyoko Umemoto",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -560,7 +560,7 @@
     "supertype": "Pokémon",
     "number": "10",
     "rarity": "Common",
-    "artist": "Kagemaru Himeno",
+    "artist": "Kyoko Umemoto",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -617,7 +617,7 @@
     "supertype": "Pokémon",
     "number": "11",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Kyoko Umemoto",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -680,7 +680,7 @@
     "supertype": "Pokémon",
     "number": "12",
     "rarity": "Common",
-    "artist": "Atsuko Nishida",
+    "artist": "Kyoko Umemoto",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -745,7 +745,7 @@
     "supertype": "Pokémon",
     "number": "13",
     "rarity": "Rare Holo",
-    "artist": "Hironobu Yoshida",
+    "artist": "Kyoko Umemoto",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -809,7 +809,7 @@
     "supertype": "Pokémon",
     "number": "14",
     "rarity": "Common",
-    "artist": "Mitsuhiro Arita",
+    "artist": "Miki Tanaka",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -857,7 +857,7 @@
     "supertype": "Pokémon",
     "number": "15",
     "rarity": "Common",
-    "artist": "Mitsuhiro Arita",
+    "artist": "Miki Tanaka",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -915,7 +915,7 @@
     "supertype": "Pokémon",
     "number": "16",
     "rarity": "Common",
-    "artist": "Kagemaru Himeno",
+    "artist": "Miki Tanaka",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -973,7 +973,7 @@
     "supertype": "Pokémon",
     "number": "17",
     "rarity": "Common",
-    "artist": "Mitsuhiro Arita",
+    "artist": "Miki Tanaka",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -1033,7 +1033,7 @@
     "supertype": "Pokémon",
     "number": "18",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Miki Tanaka",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -1090,7 +1090,7 @@
     "supertype": "Pokémon",
     "number": "19",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Miki Tanaka",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -1148,7 +1148,7 @@
     "supertype": "Pokémon",
     "number": "20",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Naoyo Kimura",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -1206,7 +1206,7 @@
     "supertype": "Pokémon",
     "number": "21",
     "rarity": "Common",
-    "artist": "Keiji Kinebuchi",
+    "artist": "Naoyo Kimura",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -1269,7 +1269,7 @@
     "supertype": "Pokémon",
     "number": "22",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Naoyo Kimura",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -1327,7 +1327,7 @@
     "supertype": "Pokémon",
     "number": "23",
     "rarity": "Common",
-    "artist": "Mitsuhiro Arita",
+    "artist": "Naoyo Kimura",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -1381,7 +1381,7 @@
     "supertype": "Pokémon",
     "number": "24",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Naoyo Kimura",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -1445,7 +1445,7 @@
     "supertype": "Pokémon",
     "number": "25",
     "rarity": "Rare Holo",
-    "artist": "Shin-ichi Yoshida",
+    "artist": "Naoyo Kimura",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -1509,7 +1509,7 @@
     "supertype": "Pokémon",
     "number": "26",
     "rarity": "Common",
-    "artist": "Shin-ichi Yoshida",
+    "artist": "Naoyo Kimura",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -1563,7 +1563,7 @@
     "supertype": "Pokémon",
     "number": "27",
     "rarity": "Common",
-    "artist": "Masako Yamashita",
+    "artist": "Yukiko Baba",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -1620,7 +1620,7 @@
     "supertype": "Pokémon",
     "number": "28",
     "rarity": "Common",
-    "artist": "Keiji Kinebuchi",
+    "artist": "Yukiko Baba",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -1669,7 +1669,7 @@
     "supertype": "Pokémon",
     "number": "29",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Yukiko Baba",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -1726,7 +1726,7 @@
     "supertype": "Pokémon",
     "number": "30",
     "rarity": "Common",
-    "artist": "Kagemaru Himeno",
+    "artist": "Yukiko Baba",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -1774,7 +1774,7 @@
     "supertype": "Pokémon",
     "number": "31",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Yukiko Baba",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -1824,7 +1824,7 @@
     "supertype": "Pokémon",
     "number": "32",
     "rarity": "Rare Holo",
-    "artist": "Ken Sugimori",
+    "artist": "Yukiko Baba",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -1892,7 +1892,7 @@
     "supertype": "Pokémon",
     "number": "33",
     "rarity": "Common",
-    "artist": "Kagemaru Himeno",
+    "artist": "Masako Yamashita",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -1950,7 +1950,7 @@
     "supertype": "Pokémon",
     "number": "34",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Masako Yamashita",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -2000,7 +2000,7 @@
     "supertype": "Pokémon",
     "number": "35",
     "rarity": "Common",
-    "artist": "Kagemaru Himeno",
+    "artist": "Masako Yamashita",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -2056,7 +2056,7 @@
     "supertype": "Pokémon",
     "number": "36",
     "rarity": "Common",
-    "artist": "Kagemaru Himeno",
+    "artist": "Masako Yamashita",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -2116,7 +2116,7 @@
     "supertype": "Pokémon",
     "number": "37",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Masako Yamashita",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -2174,7 +2174,7 @@
     "supertype": "Pokémon",
     "number": "38",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Masako Yamashita",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -2298,7 +2298,7 @@
     "supertype": "Pokémon",
     "number": "40",
     "rarity": "Common",
-    "artist": "Kagemaru Himeno",
+    "artist": "Mitsuhiro Arita",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -2356,7 +2356,7 @@
     "supertype": "Pokémon",
     "number": "41",
     "rarity": "Common",
-    "artist": "Naoyo Kimura",
+    "artist": "Mitsuhiro Arita",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -2414,7 +2414,7 @@
     "supertype": "Pokémon",
     "number": "42",
     "rarity": "Common",
-    "artist": "Toshinao Aoki",
+    "artist": "Mitsuhiro Arita",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -2470,7 +2470,7 @@
     "supertype": "Pokémon",
     "number": "43",
     "rarity": "Rare Holo",
-    "artist": "Ken Sugimori",
+    "artist": "Mitsuhiro Arita",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -2533,7 +2533,7 @@
     "supertype": "Pokémon",
     "number": "44",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Mitsuhiro Arita",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -2592,7 +2592,7 @@
     "supertype": "Pokémon",
     "number": "45",
     "rarity": "Common",
-    "artist": "Tomokazu Komiya",
+    "artist": "Mitsuhiro Arita",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -2646,7 +2646,7 @@
     "supertype": "Pokémon",
     "number": "46",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Shin-ichi Yoshida",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -2695,7 +2695,7 @@
     "supertype": "Pokémon",
     "number": "47",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Shin-ichi Yoshida",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -2752,7 +2752,7 @@
     "supertype": "Pokémon",
     "number": "48",
     "rarity": "Common",
-    "artist": "Mitsuhiro Arita",
+    "artist": "Shin-ichi Yoshida",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -2819,7 +2819,7 @@
     "supertype": "Pokémon",
     "number": "49",
     "rarity": "Common",
-    "artist": "Kagemaru Himeno",
+    "artist": "Shin-ichi Yoshida",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -2863,7 +2863,7 @@
     "supertype": "Pokémon",
     "number": "50",
     "rarity": "Common",
-    "artist": "Tomokazu Komiya",
+    "artist": "Shin-ichi Yoshida",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -2911,7 +2911,7 @@
     "supertype": "Pokémon",
     "number": "51",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Shin-ichi Yoshida",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -2974,7 +2974,7 @@
     "supertype": "Pokémon",
     "number": "52",
     "rarity": "Common",
-    "artist": "Mitsuhiro Arita",
+    "artist": "Shin-ichi Yoshida",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -3033,7 +3033,7 @@
     "supertype": "Pokémon",
     "number": "53",
     "rarity": "Common",
-    "artist": "Masako Yamashita",
+    "artist": "Etsuya Hattori",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -3090,7 +3090,7 @@
     "supertype": "Pokémon",
     "number": "54",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Etsuya Hattori",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -3139,7 +3139,7 @@
     "supertype": "Pokémon",
     "number": "55",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Asuka Iwashita",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -3205,7 +3205,7 @@
     "supertype": "Pokémon",
     "number": "56",
     "rarity": "Common",
-    "artist": "Naoyo Kimura",
+    "artist": "Asuka Iwashita",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -3262,7 +3262,7 @@
     "supertype": "Pokémon",
     "number": "57",
     "rarity": "Common",
-    "artist": "Naoyo Kimura",
+    "artist": "Satoshi Ohta",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -3320,7 +3320,7 @@
     "supertype": "Pokémon",
     "number": "58",
     "rarity": "Common",
-    "artist": "Atsuko Nishida",
+    "artist": "Satoshi Ohta",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -3377,7 +3377,7 @@
     "supertype": "Pokémon",
     "number": "59",
     "rarity": "Common",
-    "artist": "Atsuko Nishida",
+    "artist": "Motofumi Fujiwara",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -3433,7 +3433,7 @@
     "supertype": "Pokémon",
     "number": "60",
     "rarity": "Common",
-    "artist": "Atsuko Nishida",
+    "artist": "Motofumi Fujiwara",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -3486,7 +3486,7 @@
     "supertype": "Pokémon",
     "number": "61",
     "rarity": "Common",
-    "artist": "Aya Kusube",
+    "artist": "Tomokazu Komiya",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -3551,7 +3551,7 @@
     "supertype": "Pokémon",
     "number": "62",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Tomokazu Komiya",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -3599,7 +3599,7 @@
     "supertype": "Pokémon",
     "number": "63",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Tomokazu Komiya",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -3663,7 +3663,7 @@
     "supertype": "Pokémon",
     "number": "64",
     "rarity": "Common",
-    "artist": "Mitsuhiro Arita",
+    "artist": "Tomokazu Komiya",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -3711,7 +3711,7 @@
     "supertype": "Pokémon",
     "number": "65",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Tomokazu Komiya",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -3770,7 +3770,7 @@
     "supertype": "Pokémon",
     "number": "66",
     "rarity": "Common",
-    "artist": "Shin-ichi Yoshida",
+    "artist": "Tomokazu Komiya",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -3835,7 +3835,7 @@
     "supertype": "Pokémon",
     "number": "67",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Tomokazu Komiya",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -3892,7 +3892,7 @@
     "supertype": "Pokémon",
     "number": "68",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Kei Hoshiba",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -3951,7 +3951,7 @@
     "supertype": "Pokémon",
     "number": "69",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Katsura Tabata",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -3999,7 +3999,7 @@
     "supertype": "Pokémon",
     "number": "70",
     "rarity": "Common",
-    "artist": "Shin-ichi Yoshida",
+    "artist": "Kimiya Masago",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -4057,7 +4057,7 @@
     "supertype": "Pokémon",
     "number": "71",
     "rarity": "Common",
-    "artist": "Shin-ichi Yoshida",
+    "artist": "Kimiya Masago",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -4225,7 +4225,7 @@
     "supertype": "Pokémon",
     "number": "74",
     "rarity": "Common",
-    "artist": "Tomokazu Komiya",
+    "artist": "Kagemaru Himeno",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -4283,7 +4283,7 @@
     "supertype": "Pokémon",
     "number": "75",
     "rarity": "Common",
-    "artist": "Sumiyoshi Kizuki",
+    "artist": "Kagemaru Himeno",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -4346,7 +4346,7 @@
     "supertype": "Pokémon",
     "number": "76",
     "rarity": "Common",
-    "artist": "Naoyo Kimura",
+    "artist": "Kagemaru Himeno",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -4404,7 +4404,7 @@
     "supertype": "Pokémon",
     "number": "77",
     "rarity": "Common",
-    "artist": "Naoyo Kimura",
+    "artist": "Kagemaru Himeno",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -4464,7 +4464,7 @@
     "supertype": "Pokémon",
     "number": "78",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Kagemaru Himeno",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -4521,7 +4521,7 @@
     "supertype": "Pokémon",
     "number": "79",
     "rarity": "Common",
-    "artist": "Shin-ichi Yoshida",
+    "artist": "Toshinao Aoki",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -4585,7 +4585,7 @@
     "supertype": "Pokémon",
     "number": "80",
     "rarity": "Common",
-    "artist": "CR CG gangs",
+    "artist": "Toshinao Aoki",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -4644,7 +4644,7 @@
     "supertype": "Pokémon",
     "number": "81",
     "rarity": "Common",
-    "artist": "Tomokazu Komiya",
+    "artist": "Yuka Morii",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -4696,7 +4696,7 @@
     "supertype": "Pokémon",
     "number": "82",
     "rarity": "Common",
-    "artist": "Yukiko Baba",
+    "artist": "Yuka Morii",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -4754,7 +4754,7 @@
     "supertype": "Pokémon",
     "number": "83",
     "rarity": "Common",
-    "artist": "Shin-ichi Yoshida",
+    "artist": "Yuka Morii",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -4814,7 +4814,7 @@
     "supertype": "Pokémon",
     "number": "84",
     "rarity": "Rare Holo",
-    "artist": "Ken Sugimori",
+    "artist": "Yuka Morii",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -4881,7 +4881,7 @@
     "supertype": "Pokémon",
     "number": "85",
     "rarity": "Common",
-    "artist": "Naoyo Kimura",
+    "artist": "Yuka Morii",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -4940,7 +4940,7 @@
     "supertype": "Pokémon",
     "number": "86",
     "rarity": "Common",
-    "artist": "Atsuko Nishida",
+    "artist": "Yuka Morii",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -4998,7 +4998,7 @@
     "supertype": "Pokémon",
     "number": "87",
     "rarity": "Common",
-    "artist": "Mitsuhiro Arita",
+    "artist": "Hajime Kusajima",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -5056,7 +5056,7 @@
     "supertype": "Pokémon",
     "number": "88",
     "rarity": "Common",
-    "artist": "Ken Sugimori",
+    "artist": "Hajime Kusajima",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -5113,7 +5113,7 @@
     "supertype": "Pokémon",
     "number": "89",
     "rarity": "Common",
-    "artist": "Kagemaru Himeno",
+    "artist": "Hajime Kusajima",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -5160,7 +5160,7 @@
     "supertype": "Pokémon",
     "number": "90",
     "rarity": "Rare Holo",
-    "artist": "Hironobu Yoshida",
+    "artist": "Hajime Kusajima",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -5227,7 +5227,7 @@
     "supertype": "Pokémon",
     "number": "91",
     "rarity": "Rare Holo",
-    "artist": "Naoyo Kimura",
+    "artist": "Hajime Kusajima",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -5291,7 +5291,7 @@
     "supertype": "Pokémon",
     "number": "92",
     "rarity": "Common",
-    "artist": "Shin-ichi Yoshida",
+    "artist": "Hajime Kusajima",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -5397,7 +5397,7 @@
     "supertype": "Pokémon",
     "number": "94",
     "rarity": "Rare Holo",
-    "artist": "Naoyo Kimura",
+    "artist": "Hironobu Yoshida",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -5446,7 +5446,7 @@
     "supertype": "Pokémon",
     "number": "95",
     "rarity": "Rare Holo",
-    "artist": "Ken Sugimori",
+    "artist": "Hironobu Yoshida",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -5496,7 +5496,7 @@
     "supertype": "Pokémon",
     "number": "96",
     "rarity": "Rare Holo",
-    "artist": "Atsuko Nishida",
+    "artist": "Hironobu Yoshida",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -5545,7 +5545,7 @@
     "supertype": "Pokémon",
     "number": "97",
     "rarity": "Common",
-    "artist": "Mitsuhiro Arita",
+    "artist": "Aya Kusube",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -5602,7 +5602,7 @@
     "supertype": "Pokémon",
     "number": "98",
     "rarity": "Common",
-    "artist": "Mitsuhiro Arita",
+    "artist": "Aya Kusube",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -5669,7 +5669,7 @@
     "supertype": "Pokémon",
     "number": "99",
     "rarity": "Common",
-    "artist": "Shin-ichi Yoshida",
+    "artist": "Aya Kusube",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -5734,7 +5734,7 @@
     "supertype": "Pokémon",
     "number": "100",
     "rarity": "Common",
-    "artist": "Toshinao Aoki",
+    "artist": "Aya Kusube",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -5778,7 +5778,7 @@
     "supertype": "Pokémon",
     "number": "101",
     "rarity": "Common",
-    "artist": "Toshinao Aoki",
+    "artist": "Aya Kusube",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -5838,7 +5838,7 @@
     "supertype": "Pokémon",
     "number": "102",
     "rarity": "Common",
-    "artist": "Mitsuhiro Arita",
+    "artist": "Aya Kusube",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -5897,7 +5897,7 @@
     "supertype": "Trainer",
     "number": "103",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -5934,7 +5934,7 @@
     "supertype": "Trainer",
     "number": "104",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -5972,7 +5972,7 @@
     "supertype": "Trainer",
     "number": "105",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6009,7 +6009,7 @@
     "supertype": "Trainer",
     "number": "106",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6046,7 +6046,7 @@
     "supertype": "Trainer",
     "number": "107",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6083,7 +6083,7 @@
     "supertype": "Trainer",
     "number": "108",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6121,7 +6121,7 @@
     "supertype": "Trainer",
     "number": "109",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6158,7 +6158,7 @@
     "supertype": "Trainer",
     "number": "110",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6195,7 +6195,7 @@
     "supertype": "Trainer",
     "number": "111",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6232,7 +6232,7 @@
     "supertype": "Trainer",
     "number": "112",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6269,7 +6269,7 @@
     "supertype": "Trainer",
     "number": "113",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6306,7 +6306,7 @@
     "supertype": "Trainer",
     "number": "114",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6343,7 +6343,7 @@
     "supertype": "Trainer",
     "number": "115",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6380,7 +6380,7 @@
     "supertype": "Trainer",
     "number": "116",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6417,7 +6417,7 @@
     "supertype": "Trainer",
     "number": "117",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6454,7 +6454,7 @@
     "supertype": "Trainer",
     "number": "118",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6491,7 +6491,7 @@
     "supertype": "Trainer",
     "number": "119",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6528,7 +6528,7 @@
     "supertype": "Trainer",
     "number": "120",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6565,7 +6565,7 @@
     "supertype": "Trainer",
     "number": "121",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6602,7 +6602,7 @@
     "supertype": "Trainer",
     "number": "122",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6639,7 +6639,7 @@
     "supertype": "Trainer",
     "number": "123",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6676,7 +6676,7 @@
     "supertype": "Trainer",
     "number": "124",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6713,7 +6713,7 @@
     "supertype": "Trainer",
     "number": "125",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6750,7 +6750,7 @@
     "supertype": "Trainer",
     "number": "126",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6787,7 +6787,7 @@
     "supertype": "Trainer",
     "number": "127",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6825,7 +6825,7 @@
     "supertype": "Trainer",
     "number": "128",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6862,7 +6862,7 @@
     "supertype": "Trainer",
     "number": "129",
     "rarity": "Uncommon",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -6963,7 +6963,7 @@
     "supertype": "Trainer",
     "number": "133",
     "rarity": "Common",
-    "artist": "Legacy",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -7005,7 +7005,7 @@
     "supertype": "Trainer",
     "number": "135",
     "rarity": "Common",
-    "artist": "Legacy",
+    "artist": "Keiji Kinebuchi",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -7047,7 +7047,7 @@
     "supertype": "Trainer",
     "number": "137",
     "rarity": "Common",
-    "artist": "Legacy",
+    "artist": "Keiji Kinebuchi",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -7089,7 +7089,7 @@
     "supertype": "Trainer",
     "number": "139",
     "rarity": "Common",
-    "artist": "\"Big Mama\" Tagawa & Benimaru Itoh",
+    "artist": "\"Big Mama\" Tagawa",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -7110,7 +7110,7 @@
     "supertype": "Trainer",
     "number": "140",
     "rarity": "Common",
-    "artist": "Legacy",
+    "artist": "Hideyuki Nakajima",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -7131,7 +7131,7 @@
     "supertype": "Trainer",
     "number": "141",
     "rarity": "Common",
-    "artist": "Legacy",
+    "artist": "Keiji Kinebuchi",
     "legalities": {
       "unlimited": "Legal"
     },
@@ -7152,7 +7152,7 @@
     "supertype": "Pokémon",
     "number": "142",
     "rarity": "Rare Secret",
-    "artist": "Hironobu Yoshida",
+    "artist": "Hiromichi Sugiyama",
     "legalities": {
       "unlimited": "Legal"
     },

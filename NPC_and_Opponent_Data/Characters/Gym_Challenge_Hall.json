@@ -264,6 +264,11 @@
           "type": "attack_energy_to_hand",
           "applies_to": "opponent",
           "pokemon_name": "Blaine's"
+        },
+        {
+          "type": "starting_stadium",
+          "card_id": "gym2-113",
+          "applies_to": "opponent"
         }
       ]
     },
@@ -313,6 +318,11 @@
           "amount": 10,
           "applies_to": "opponent",
           "pokemon_name": "Brock's"
+        },
+        {
+          "type": "starting_stadium",
+          "card_id": "gym1-115",
+          "applies_to": "opponent"
         }
       ]
     },
@@ -364,6 +374,11 @@
           "own_turn_only": true,
           "applies_to": "opponent",
           "pokemon_name": "Erika's"
+        },
+        {
+          "type": "starting_stadium",
+          "card_id": "gym1-107",
+          "applies_to": "opponent"
         }
       ]
     },
@@ -424,6 +439,11 @@
           "amount": 10,
           "applies_to": "opponent",
           "pokemon_name": "Giovanni's"
+        },
+        {
+          "type": "starting_stadium",
+          "card_id": "gym2-123",
+          "applies_to": "opponent"
         }
       ]
     },
@@ -472,6 +492,11 @@
           "type": "free_retreat",
           "applies_to": "opponent",
           "pokemon_name": "Koga's"
+        },
+        {
+          "type": "starting_stadium",
+          "card_id": "gym2-114",
+          "applies_to": "opponent"
         }
       ]
     },
@@ -520,6 +545,11 @@
           "type": "no_self_damage",
           "applies_to": "opponent",
           "pokemon_name": "Lt. Surge's"
+        },
+        {
+          "type": "starting_stadium",
+          "card_id": "gym1-120",
+          "applies_to": "opponent"
         }
       ]
     },
@@ -568,6 +598,11 @@
           "type": "no_status_effects",
           "applies_to": "opponent",
           "pokemon_name": "Misty's"
+        },
+        {
+          "type": "starting_stadium",
+          "card_id": "gym1-108",
+          "applies_to": "opponent"
         }
       ]
     },
@@ -617,6 +652,11 @@
           "percent": 75,
           "applies_to": "opponent",
           "pokemon_name": "Sabrina's"
+        },
+        {
+          "type": "starting_stadium",
+          "card_id": "gym2-122",
+          "applies_to": "opponent"
         }
       ]
     }

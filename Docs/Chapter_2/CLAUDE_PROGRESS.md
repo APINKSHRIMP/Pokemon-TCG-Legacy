@@ -33,11 +33,16 @@ Newest at the bottom of each list. Next session: read `PLAN.md` section 2, `CLAU
 - **24 December, daytime. I and J:** the VS set (effects in `VS_Effects.gd`, reprints, Technical Machines, search, shiny, medal), the 114 people of days 3 to 7, the eight Neo leaders with their rules in `Characters/Story_Cast.json`, and the
   tournament opened and played through. Decks tuned with the match tester.
 
+- **24 December, evening:**
+  - **The train ride** (`Train_Ride_Cutscene.gd`, `Train_View.gd`, `Passing_Scenery.gd`): 17:00 to 21:00 with the view going past, the lit city, the train slowing down, the announcement, everybody fetching their bags, the platform coming to rest at the doors.
+    The same view in every train and boat crossing (`Travel_Crossing.gd`).
+  - **Friends walking together** (`Party_Cutscene.gd`: `walk_party`, `behind_the_door`, `gather`): nobody stands on or walks through anybody in any of the 110 debug scenes (`--overlaps`).
+  - Pikachu's cry was silent (mp3 named ogg); the phone map in the hotel rooms and the Neo hall; Mum and Dad's banner; all 142 VS illustrators read off the real cards; every screen on 21:9 and 4:3.
+  - For Astra on D: every official front in game size, the original artwork, every set's logo, and `Card Maker/Pack kit` with two finished fronts.
+
 ## Next
-- **The train ride** (`Train_Ride_Cutscene.gd`): the view rushes past the windows all the way, evening comes while they talk, the train slows down, the arrival is announced, everybody gets up and checks their bags while it comes to a stop. No black screen, no "Later that night...". Then the
-  same moving view for the other train rides. Stand-in strips until Astra's are in `Image_Assets/Map_Objects/Train_View/`.
-- Waiting for Olly's answer: Claude makes the VS and Southern Islands cards (sources, sizes and method in `ASTRA_WORK.md`, job 4).
-- The illustrators in `Card_Set_Data/vs1.json` don't match the real cards: read them off the scans.
+- **Packs:** Astra redoes its fronts with the pack kit (or Claude does, if Olly says so). The versions on its branch from the afternoon don't go into main.
+- **VS and Southern Islands cards:** Astra makes them first (`ASTRA_WORK.md`, job 4), then Olly compares and decides.
 - After each of Astra's pushes: replay the story scenes, the doors and the walk check on the maps it changed.
 - After new card pictures for Pokemon VS: rebuild its foil masks (`Scripts/Utilities/card_foil_build.py`) and look at the proof, or the shine lands on the wrong part of the picture.
 - Olly's decisions are at the end of `Docs/FULL_CHECK.md`.

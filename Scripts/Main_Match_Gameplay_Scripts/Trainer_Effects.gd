@@ -1450,7 +1450,8 @@ func _chaos_gym_offer_steal(card: card_object, stealer_is_opp: bool) -> void:
 # Displays the trainer card animation overlay
 ## Returns true when the player took the card back on "You played X!" (allow_cancel only): the
 ## showcase is cleared and the card does NOT fly anywhere - play_trainer_card puts it back.
-func show_trainer_card_played_animation(card: card_object, is_opponent: bool, allow_cancel: bool = false) -> bool:
+func show_trainer_card_played_animation(card: card_object, is_opponent: bool, allow_cancel: bool = false,
+		verb: String = "played") -> bool:
 	var who = "Opponent" if is_opponent else "You"
 	var card_name = card.metadata.get("name", "Unknown")
 	
@@ -1468,7 +1469,7 @@ func show_trainer_card_played_animation(card: card_object, is_opponent: bool, al
 	# Show message.
 	main.msg_cancelled = false
 	main.msg_cancel_window = allow_cancel
-	await main.show_message(who + " played " + card_name + "!")
+	await main.show_message("%s %s %s!" % [who, verb, card_name])
 	var taken_back: bool = allow_cancel and main.msg_cancelled
 	main.msg_cancel_window = false
 	main.msg_cancelled = false
@@ -5504,6 +5505,21 @@ func resolve_stadium_trainer(card: card_object, is_opponent: bool) -> void:
 		await gym1_narrow_gym_on_play()
 	elif uid == "ex12-75":
 		await ex12_giant_stump_on_play(is_opponent)
+
+## MATCH EFFECT starting_stadium: the card is extra, it comes from neither deck.
+func play_starting_stadium() -> void:
+	var rule: Dictionary = main.match_effects.starting_stadium()
+	if rule.is_empty():
+		return
+	var uid := str(rule.get("card_id", ""))
+	var is_opponent: bool = rule["applies_to"] != "player"
+	var card := card_object.new(uid, main.get_card_metadata(uid))
+	if GameState.autotest != null: GameState.autotest.extra_card(card, is_opponent)
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_trainer_sound)
+	await show_trainer_card_played_animation(card, is_opponent, false, "starts with" if is_opponent else "start with")
+	if main._should_bail(): return
+	await resolve_stadium_trainer(card, is_opponent)
+
 
 func _redraw_board_for_stadium(why: String) -> void:
 	main.stadium_card_container.visible = true

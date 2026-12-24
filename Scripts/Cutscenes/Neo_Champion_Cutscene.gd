@@ -61,17 +61,21 @@ func run() -> void:
 	var door: Vector2 = map.to_global(map.get_default_spawn())
 	var here := player.global_position
 	var places := {}
+	var far := {}
 	for i in ORDER.size():
-		add_friend(ORDER[i], door + Vector2((i - 1) * GAP, 0.0), "up")
+		add_friend(ORDER[i], door, "up").modulate.a = 0.0
 		places[ORDER[i]] = here + Vector2((i - 1) * GAP, GAP * 1.6)
-	# Whoever has the furthest to go sets off first, so nobody has to pass anybody.
+		far[ORDER[i]] = MapPath.length(door, MapPath.find(map, door, places[ORDER[i]]))
+	# They all come the same way, to the nearest of the three places and along the row from there: whoever has the
+	# furthest to go is in front, so nobody has to pass anybody.
+	var near: Vector2 = places[ORDER.reduce(func(a: String, b: String) -> String: return a if far[a] <= far[b] else b)]
+	var way := MapPath.find(map, door, near)
 	var running := ORDER.duplicate()
-	running.sort_custom(func(a: String, b: String) -> bool: return door.distance_to(places[a]) > door.distance_to(places[b]))
-	var last: String = running.pop_back()
+	running.sort_custom(func(a: String, b: String) -> bool: return near.distance_to(places[a]) > near.distance_to(places[b]))
 	for who: String in running:
-		walk_person(who, places[who], RUN)
+		_run_up(friend(who), way + [places[who]])
 		await wait(STAGGER)
-	await walk_person(last, places[last], RUN)
+	await nobody_busy()
 	await wait(BEAT)
 	player_face("down")
 	all_face(here)
@@ -95,3 +99,10 @@ func run() -> void:
 	var hall := map
 	finish(true)
 	hall.enter_scene(RECEPTION)
+
+
+func _run_up(actor: CutsceneActor, path: Array) -> void:
+	_busy += 1
+	actor.create_tween().tween_property(actor, "modulate:a", 1.0, APPEAR_TIME)
+	await actor.glide_path(path, RUN)
+	_busy -= 1

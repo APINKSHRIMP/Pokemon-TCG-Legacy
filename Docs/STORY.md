@@ -1,8 +1,8 @@
 # The story, chapter 1 to chapter 4
 
-Status: AGREED (Olly, 2026-12-23). Chapter 1 and Southern Island are built. Chapter 2 is built up to Bill going home and the thief's goodbye; the Neo Tournament's scenes are written but its desk waits for the eight leader decks
-and the VS set. Chapter 2.5 onwards is not started. `Chapter_2/CLAUDE_PROGRESS.md` has the detail. This file wins over `STORY_IDEAS.md`, `Chapter_2_5/PLAN.md` and the story parts of
-`Chapter_2/PLAN.md` wherever they differ.
+Status: AGREED (Olly, 2026-12-23). Chapters 1 and 2 are built from the first morning to the Neo Tournament, with Southern Island, Port Silver, the thief, Bill and the Pokemon VS set. From chapter 2.5 on nothing is built except the cards themselves
+(every e-Card, EX, POP and promo card works). Still to design: section 8. `Chapter_2/CLAUDE_PROGRESS.md` has the detail. This file wins over `STORY_IDEAS.md`,
+`Chapter_2_5/PLAN.md` and the story parts of `Chapter_2/PLAN.md` wherever they differ.
 
 **(O)** = Olly decided it. **(S)** = suggested to fill a gap, Olly can change any of it.
 

@@ -74,6 +74,7 @@ const EFFECTS := {
 	"double_prizes": ["Double Prizes per Knock Out", []],
 	"powers_blocked": ["No Pokemon Powers (both sides)", []],
 	"coin_flip_override": ["Every coin flip is fixed", [["result", "coin", "heads"]]],
+	"starting_stadium": ["Stadium in play from the start", [["card_id", "text", "", "card id (gym1-115)"]]],
 }
 ## Who an effect applies to. powers_blocked ignores it (always both sides) so has no picker.
 const WHO := [["both", "Both sides"], ["player", "Player only"], ["opponent", "CPU only"]]
