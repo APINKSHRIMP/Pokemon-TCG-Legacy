@@ -70,3 +70,13 @@
 - Day 7 complete. 102 wins in 275 clean decisive games, one draw excluded (772003). Kept revised Trap Door Theatre and Crowded Platform after tests. Rejected a trial Gas Works variant for exceeding the four-copy limit across printings. Rechecked counts by card name for every delivered list. Coal Scuttle, Gas Works, Harbour Crane and Substation Seven only won twice against the stronger benchmark decks. No extra rules added to inflate results.
 - Final rotation checks: 0 content errors, 59 warnings including the 30 deliberate mixed-set decks, 150 to-do items pending integration. Repeated the schedule load and walk check with night selected. No inaccessible conversations or signs. The city and shared data are untouched. Next: leader VS cards, then leader decks, remaining VS cards and finally Goldridge.
 - Reward correction after tracing Match_End_Outro and NeoRules. Six of the nine Special Energy lists already trigger an automatic reward. Removed six duplicate manual entries in Inbox 13. Midnight Furnace, Foundry Shift and Heavy Footfall still need a manual copy. Back on the Grid and Blackout Drill also qualify automatically because of Metal Pokémon.
+
+## Pictures
+
+### For Claude
+
+### Finished
+- VS 53–102 and 142 rendered and reviewed against Neo Genesis.
+- Draw and review VS Technical Machines 103–129.
+- Reviewed all 18 Southern Islands cards beside Neo Genesis. Kept the existing artwork.
+- Complete VS Trainers 130–141 and both set icons.
