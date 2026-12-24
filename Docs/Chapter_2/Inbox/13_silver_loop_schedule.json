@@ -1,0 +1,1175 @@
+{
+  "_for": "NPC_and_Opponent_Data/Characters/Port_Silver.json",
+  "opponents": {
+    "Gardener Aled": {
+      "at": [
+        672,
+        948
+      ],
+      "days": "4",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "The hotel asked me to tidy the beds. I've done the roses.",
+        "repeat": "Apparently I'm on the wrong floor."
+      }
+    },
+    "Goalie Ailsa": {
+      "at": [
+        2360,
+        1705
+      ],
+      "days": "4",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've got a bruise shaped like the county.",
+        "repeat": "You can just make out the river."
+      }
+    },
+    "Mechanic Alun": {
+      "at": [
+        2165,
+        1135
+      ],
+      "days": "4",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I can get any engine going with this spanner.",
+        "repeat": "Getting it to stop takes the other one."
+      }
+    },
+    "Boat Hire Alys": {
+      "at": [
+        2180,
+        1445
+      ],
+      "days": "4",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I charge by the hour. The tide's my best customer.",
+        "repeat": "It brings the boats back eventually."
+      }
+    },
+    "Diver Alasdair": {
+      "at": [
+        1645,
+        957
+      ],
+      "days": "4",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "Somebody dropped a watch off the pier in 1983.",
+        "repeat": "I'm still looking. They've paid up front."
+      }
+    },
+    "Surveyor Annis": {
+      "at": [
+        1850,
+        1445
+      ],
+      "days": "4",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I measured the shelter twice. It's bigger inside.",
+        "repeat": "I'd included my thumb the first time."
+      }
+    },
+    "Potter Angus": {
+      "at": [
+        2180,
+        1445
+      ],
+      "days": "4",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I make the little dishes they put your change in.",
+        "repeat": "Funny how nobody ever tips me."
+      }
+    },
+    "Deckhand Aoife": {
+      "at": [
+        1645,
+        957
+      ],
+      "days": "4",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "It's my first day ashore in six months.",
+        "repeat": "I wish the pavement would settle down."
+      }
+    },
+    "Caretaker Aneurin": {
+      "at": [
+        1850,
+        1445
+      ],
+      "days": "4",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "The museum pays me to dust a collection of dust samples.",
+        "repeat": "I leave the lids on."
+      }
+    },
+    "Tailor Arwen": {
+      "at": [
+        2300,
+        690
+      ],
+      "days": "4",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've got two identical suits and one hanger.",
+        "repeat": "I have to go to work even on Sundays."
+      }
+    },
+    "Florist Arwel": {
+      "at": [
+        1777,
+        1200
+      ],
+      "days": "4",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I caught the bouquet at my sister's wedding.",
+        "repeat": "I'd only gone to deliver it."
+      }
+    },
+    "Usher Avril": {
+      "at": [
+        2300,
+        690
+      ],
+      "days": "4",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I show people to their seats at the cinema.",
+        "repeat": "Last week I saw the first minute of a film forty times."
+      }
+    },
+    "Sweep Arwyn": {
+      "at": [
+        1610,
+        1447
+      ],
+      "days": "4",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I found a postcard up a chimney this week.",
+        "repeat": "It said the weather was lovely."
+      }
+    },
+    "Singer Betsan": {
+      "at": [
+        2400,
+        470
+      ],
+      "days": "4",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I'm in the choir at the boating club.",
+        "repeat": "We do requests. Usually from the neighbours."
+      }
+    },
+    "Steward Bedwyr": {
+      "at": [
+        2240,
+        1200
+      ],
+      "days": "4",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "My job's to count everyone on the excursion.",
+        "repeat": "Would you mind standing still for a tick?"
+      }
+    },
+    "Glazier Bethan": {
+      "at": [
+        3523,
+        1195
+      ],
+      "days": "4",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "It took three of us to carry the new window here.",
+        "repeat": "We're waiting for someone to open the door."
+      }
+    },
+    "Electrician Benji": {
+      "at": [
+        1930,
+        925
+      ],
+      "days": "4",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I changed the bulb in the lighthouse.",
+        "repeat": "Nobody believes it only took one of us."
+      }
+    },
+    "Courier Bronwen": {
+      "at": [
+        3523,
+        1195
+      ],
+      "days": "4",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "Someone posted me a parcel to save me a trip.",
+        "repeat": "I've got to go and collect it."
+      }
+    },
+    "Lifeguard Berwyn": {
+      "at": [
+        1930,
+        925
+      ],
+      "days": "4",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I mark the high tide in chalk every day.",
+        "repeat": "I should probably do it above the line."
+      }
+    },
+    "Glassmaker Carys": {
+      "at": [
+        1700,
+        472
+      ],
+      "days": "4",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I blew a glass swan for the hotel lobby.",
+        "repeat": "They've put it in the duck pond."
+      }
+    },
+    "Pianist Blaise": {
+      "at": [
+        2990,
+        1642
+      ],
+      "days": "4",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I tune pianos by ear. The hotel one took all day.",
+        "repeat": "Turned out the kitchen bell was flat."
+      }
+    },
+    "Porter Ceinwen": {
+      "at": [
+        2755,
+        1872
+      ],
+      "days": "4",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "That suitcase has done more miles than its owner.",
+        "repeat": "He's still filling in the claim form."
+      }
+    },
+    "Orchard Keeper Bowen": {
+      "at": [
+        2180,
+        1445
+      ],
+      "days": "5",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "We've started charging the bats rent.",
+        "repeat": "They've paid in plum stones."
+      }
+    },
+    "Camper Ceridwen": {
+      "at": [
+        1645,
+        957
+      ],
+      "days": "5",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "My caravan's got a sea view from every window.",
+        "repeat": "Could do with a tow, actually."
+      }
+    },
+    "Photographer Bryn": {
+      "at": [
+        2300,
+        690
+      ],
+      "days": "5",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I got a cracking picture of the lake at dawn.",
+        "repeat": "Look closely and you can see me falling in."
+      }
+    },
+    "Librarian Cerys": {
+      "at": [
+        1610,
+        1447
+      ],
+      "days": "5",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've put all the mind reading books on a different shelf.",
+        "repeat": "The regulars will know where."
+      }
+    },
+    "Confectioner Brynmor": {
+      "at": [
+        2400,
+        470
+      ],
+      "days": "5",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I made a batch of toffee that sets in seconds.",
+        "repeat": "We're down to our last spoon."
+      }
+    },
+    "Breakdown Driver Ceryn": {
+      "at": [
+        2240,
+        1200
+      ],
+      "days": "5",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've had to tow my own van home.",
+        "repeat": "A long rope and a very patient friend."
+      }
+    },
+    "Decorator Byron": {
+      "at": [
+        2300,
+        690
+      ],
+      "days": "5",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "The paint tin says dry in two hours.",
+        "repeat": "I've been watching it for three."
+      }
+    },
+    "Shutter Fitter Clodagh": {
+      "at": [
+        1610,
+        1447
+      ],
+      "days": "5",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I tested the storm shutters from outside.",
+        "repeat": "Now I'm waiting for my flatmate."
+      }
+    },
+    "Grocer Caradoc": {
+      "at": [
+        2400,
+        470
+      ],
+      "days": "5",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "We've stopped selling loose peas.",
+        "repeat": "One got under the scales and did quite well for itself."
+      }
+    },
+    "Locksmith Delyth": {
+      "at": [
+        2240,
+        1200
+      ],
+      "days": "5",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've got the only spare key to the shop.",
+        "repeat": "It's perfectly safe in the till."
+      }
+    },
+    "Architect Caspar": {
+      "at": [
+        1930,
+        925
+      ],
+      "days": "5",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "My first building's just gone up.",
+        "repeat": "It's the little roof over the ticket machine."
+      }
+    },
+    "Geologist Eluned": {
+      "at": [
+        3523,
+        1195
+      ],
+      "days": "5",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "That cliff's been moving a centimetre a year.",
+        "repeat": "I've asked the council for a longer ruler."
+      }
+    },
+    "Warden Celyn": {
+      "at": [
+        1930,
+        925
+      ],
+      "days": "5",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "The beach bonfire permit came through at last.",
+        "repeat": "It's valid for last Tuesday."
+      }
+    },
+    "Watchmaker Enfys": {
+      "at": [
+        1700,
+        472
+      ],
+      "days": "5",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I can fix a clock with my eyes closed.",
+        "repeat": "Reading it afterwards is a bit harder."
+      }
+    },
+    "Technician Conall": {
+      "at": [
+        2990,
+        1642
+      ],
+      "days": "5",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I wired up the new emergency lights.",
+        "repeat": "I keep wanting the old ones to fail."
+      }
+    },
+    "Archivist Freya": {
+      "at": [
+        2755,
+        1872
+      ],
+      "days": "5",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "My grandad took a photo here every summer.",
+        "repeat": "You can see the pier getting longer."
+      }
+    },
+    "Optician Dafydd": {
+      "at": [
+        1985,
+        1850
+      ],
+      "days": "5",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I found my first pair of specs in a drawer.",
+        "repeat": "Everything's much smaller than I remembered."
+      }
+    },
+    "Bell Ringer Gwyneth": {
+      "at": [
+        2755,
+        1872
+      ],
+      "days": "5",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "We practise on Thursdays with the clappers tied up.",
+        "repeat": "Much easier to agree we've improved."
+      }
+    },
+    "Upholsterer Dai": {
+      "at": [
+        1985,
+        1850
+      ],
+      "days": "5",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I put a zip on the wrong side of a cushion.",
+        "repeat": "There's a very comfortable chair in my workshop now."
+      }
+    },
+    "Stoker Haf": {
+      "at": [
+        3360,
+        955
+      ],
+      "days": "5",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I brought a hot potato from the engine room.",
+        "repeat": "Give it another hour and it'll be safe to hold."
+      }
+    },
+    "Engineer Denzil": {
+      "at": [
+        3640,
+        958
+      ],
+      "days": "5",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I built a little dam in the bath to show the children.",
+        "repeat": "The ceiling downstairs is due a repaint."
+      }
+    },
+    "Stagehand Heledd": {
+      "at": [
+        1250,
+        1850
+      ],
+      "days": "5",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "The green room's beige. Nobody warned me.",
+        "repeat": "I brought a tin of paint just in case."
+      }
+    },
+    "Ferry Pilot Dewi": {
+      "at": [
+        1610,
+        1447
+      ],
+      "days": "6",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've crossed this harbour eleven thousand times.",
+        "repeat": "One of these days I'll get off at the other side."
+      }
+    },
+    "Track Marshal Iona": {
+      "at": [
+        2400,
+        470
+      ],
+      "days": "6",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I fired the starting pistol and the entire crowd ran.",
+        "repeat": "The runners were still tying their laces."
+      }
+    },
+    "Allotment Holder Dilwyn": {
+      "at": [
+        2240,
+        1200
+      ],
+      "days": "6",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "The man next door grows marrows the size of canoes.",
+        "repeat": "We borrow one each summer."
+      }
+    },
+    "Conjurer Jemima": {
+      "at": [
+        3523,
+        1195
+      ],
+      "days": "6",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "Pick a card. Actually, could you put that one back?",
+        "repeat": "It holds the little spring down."
+      }
+    },
+    "Linesman Edric": {
+      "at": [
+        1930,
+        925
+      ],
+      "days": "6",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "Someone's painted the touchline through my garden.",
+        "repeat": "We've had two corners in the shed already."
+      }
+    },
+    "Scrap Dealer Kerensa": {
+      "at": [
+        1700,
+        472
+      ],
+      "days": "6",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've sold the same wheelbarrow three times this week.",
+        "repeat": "Everyone brings their scrap in it."
+      }
+    },
+    "Toll Collector Elgan": {
+      "at": [
+        3523,
+        1195
+      ],
+      "days": "6",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "Pedestrians go free. That includes you.",
+        "repeat": "I spend the day giving people their pennies back."
+      }
+    },
+    "Reservoir Keeper Llinos": {
+      "at": [
+        1930,
+        925
+      ],
+      "days": "6",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I can tell how much rain we've had by looking at that hill.",
+        "repeat": "If I can see it, we're short."
+      }
+    },
+    "Auctioneer Emrys": {
+      "at": [
+        1700,
+        472
+      ],
+      "days": "6",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I sold a whole box of missing socks this afternoon.",
+        "repeat": "There was quite a bidding war between two laundries."
+      }
+    },
+    "Cloakroom Attendant Lorna": {
+      "at": [
+        2990,
+        1642
+      ],
+      "days": "6",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "Somebody left a coat with a cloakroom ticket in it.",
+        "repeat": "I've followed the trail through six coats so far."
+      }
+    },
+    "Beekeeper Euan": {
+      "at": [
+        2755,
+        1872
+      ],
+      "days": "6",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "My bees have developed a taste for the hotel's marmalade.",
+        "repeat": "I've had to book them a table outside."
+      }
+    },
+    "Blacksmith Mairead": {
+      "at": [
+        1985,
+        1850
+      ],
+      "days": "6",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I put a lovely curl on the end of every railing.",
+        "repeat": "It's how I recognise my work in the fog."
+      }
+    },
+    "Baker Ewan": {
+      "at": [
+        2755,
+        1872
+      ],
+      "days": "6",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "My night shift starts as soon as the last bus leaves.",
+        "repeat": "The driver gets a warm loaf for waiting."
+      }
+    },
+    "Driving Instructor Mari": {
+      "at": [
+        1985,
+        1850
+      ],
+      "days": "6",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've taught three generations of one family to reverse.",
+        "repeat": "They still ask me to do the drive at Christmas."
+      }
+    },
+    "Pruner Finbar": {
+      "at": [
+        3360,
+        955
+      ],
+      "days": "6",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "The council asked me to cut the hedge into a ship.",
+        "repeat": "I got carried away. It's a submarine now."
+      }
+    },
+    "Dance Tutor Megan": {
+      "at": [
+        3640,
+        958
+      ],
+      "days": "6",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've invented a dance based on the ferry crossing.",
+        "repeat": "Two steps left and then you sit down quickly."
+      }
+    },
+    "Columnist Finlay": {
+      "at": [
+        1250,
+        1850
+      ],
+      "days": "6",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've got a weekly column in the local paper.",
+        "repeat": "This week it's a very narrow one."
+      }
+    },
+    "Seed Merchant Mhairi": {
+      "at": [
+        1350,
+        957
+      ],
+      "days": "6",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've swapped a packet of beans for a pocketful of peas.",
+        "repeat": "There's a market for that sort of thing."
+      }
+    },
+    "Bookbinder Fraser": {
+      "at": [
+        1250,
+        1850
+      ],
+      "days": "6",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "People leave the strangest things between pages.",
+        "repeat": "I found a beautifully pressed piece of toast."
+      }
+    },
+    "Ticket Clerk Morag": {
+      "at": [
+        560,
+        472
+      ],
+      "days": "6",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I keep every ticket with a funny number.",
+        "repeat": "I'm having to be much stricter about what's funny."
+      }
+    },
+    "Lock Keeper Gwilym": {
+      "at": [
+        2172,
+        925
+      ],
+      "days": "6",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've been winding that handle since breakfast.",
+        "repeat": "At some point the boat should go up."
+      }
+    },
+    "Coal Merchant Nesta": {
+      "at": [
+        3440,
+        1652
+      ],
+      "days": "6",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I promise same day delivery anywhere in town.",
+        "repeat": "I'm regretting the new flats on the hill."
+      }
+    },
+    "Postie Harri": {
+      "at": [
+        2572,
+        1036
+      ],
+      "days": "6",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "There's a letter here addressed to the red door by the sea.",
+        "repeat": "I've narrowed it down to a street."
+      }
+    },
+    "Weather Observer Niamh": {
+      "at": [
+        3523,
+        1195
+      ],
+      "days": "7",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "My rain gauge overflowed. I've put a bucket under it.",
+        "repeat": "The official reading is now two buckets."
+      }
+    },
+    "Test Pilot Iestyn": {
+      "at": [
+        1930,
+        925
+      ],
+      "days": "7",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I'm grounded until the wind drops.",
+        "repeat": "I was only testing a kite."
+      }
+    },
+    "Nursery Owner Pippa": {
+      "at": [
+        2990,
+        1642
+      ],
+      "days": "7",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I started with one little cutting from my aunt.",
+        "repeat": "She's asked for it back. It's a tree."
+      }
+    },
+    "Road Inspector Ifan": {
+      "at": [
+        2755,
+        1872
+      ],
+      "days": "7",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "There's a pothole deep enough to need its own postcode.",
+        "repeat": "Someone's just put a little bridge across it."
+      }
+    },
+    "Stage Manager Rhoswen": {
+      "at": [
+        1985,
+        1850
+      ],
+      "days": "7",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "The trapdoor opens on the word farewell.",
+        "repeat": "It's quite a short production."
+      }
+    },
+    "Bugler Iolo": {
+      "at": [
+        3360,
+        955
+      ],
+      "days": "7",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "They asked me to play a farewell as the boat left.",
+        "repeat": "It came back for a missing suitcase halfway through."
+      }
+    },
+    "Gas Fitter Rhian": {
+      "at": [
+        2755,
+        1872
+      ],
+      "days": "7",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I can hear a leaking pipe from the other end of the road.",
+        "repeat": "This time it was somebody practising the flute."
+      }
+    },
+    "Storm Chaser Iori": {
+      "at": [
+        1985,
+        1850
+      ],
+      "days": "7",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I spent all day chasing one cloud up the coast.",
+        "repeat": "It waited until I got home to rain."
+      }
+    },
+    "Bonfire Steward Rona": {
+      "at": [
+        3360,
+        955
+      ],
+      "days": "7",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "We've built a bonfire in the shape of a castle.",
+        "repeat": "The children have moved in. Slight snag."
+      }
+    },
+    "Crane Driver Irfon": {
+      "at": [
+        3640,
+        958
+      ],
+      "days": "7",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I can lift twenty tonnes with my little finger.",
+        "repeat": "It's the finger I use for the button."
+      }
+    },
+    "Platform Guard Sian": {
+      "at": [
+        1250,
+        1850
+      ],
+      "days": "7",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "A whole coach party got off here looking for the coach.",
+        "repeat": "They meant the fellow who trains the team."
+      }
+    },
+    "Landlady Jac": {
+      "at": [
+        1350,
+        957
+      ],
+      "days": "7",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "Every room's taken. Even the one with the sloping floor.",
+        "repeat": "That guest sleeps with his feet uphill."
+      }
+    },
+    "Foundry Worker Sioned": {
+      "at": [
+        1250,
+        1850
+      ],
+      "days": "7",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I cast the bell for the station clock.",
+        "repeat": "Every hour I get a little reminder."
+      }
+    },
+    "Shell Collector Jago": {
+      "at": [
+        1350,
+        957
+      ],
+      "days": "7",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "My best shell sounds exactly like the sea.",
+        "repeat": "I should try it a bit further inland."
+      }
+    },
+    "Kiln Keeper Siobhan": {
+      "at": [
+        560,
+        472
+      ],
+      "days": "7",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "The tiles came out a lovely shade of blue.",
+        "repeat": "They were meant to be plates."
+      }
+    },
+    "Footpath Warden Keir": {
+      "at": [
+        2760,
+        957
+      ],
+      "days": "7",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've put a little arrow on every bend in the path.",
+        "repeat": "I did the whole thing backwards on the way home."
+      }
+    },
+    "Meter Reader Sorcha": {
+      "at": [
+        2172,
+        925
+      ],
+      "days": "7",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "The meter's behind a very protective rose bush.",
+        "repeat": "I'm billing them for a new jumper."
+      }
+    },
+    "Sailmaker Kester": {
+      "at": [
+        3440,
+        1652
+      ],
+      "days": "7",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I made a sail out of old hotel sheets.",
+        "repeat": "It still says Room Twelve in the corner."
+      }
+    },
+    "Harbour Master Tesni": {
+      "at": [
+        2172,
+        925
+      ],
+      "days": "7",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've asked everyone to tie their boats up twice today.",
+        "repeat": "I meant with two knots."
+      }
+    },
+    "Station Announcer Lachlan": {
+      "at": [
+        3440,
+        1652
+      ],
+      "days": "7",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've been announcing trains from an empty platform.",
+        "repeat": "A gull's started doing the first three stops."
+      }
+    },
+    "Fireman Una": {
+      "at": [
+        930,
+        1862
+      ],
+      "days": "7",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I shovel coal on the heritage train at weekends.",
+        "repeat": "It's the only gym that takes me anywhere."
+      }
+    },
+    "Ward Clerk Leighton": {
+      "at": [
+        2572,
+        1036
+      ],
+      "days": "7",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "The hospital garden's full of butterflies.",
+        "repeat": "We leave the windows open for visiting hours."
+      }
+    },
+    "Night Porter Verity": {
+      "at": [
+        1010,
+        1447
+      ],
+      "days": "7",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've got a flask of tea for the last train home.",
+        "repeat": "The first train out might get some too."
+      }
+    }
+  }
+}

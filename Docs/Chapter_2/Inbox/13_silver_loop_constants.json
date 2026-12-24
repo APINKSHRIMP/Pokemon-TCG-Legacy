@@ -1,0 +1,824 @@
+{
+  "_for": "NPC_and_Opponent_Data/All_NPC_Constant_Data.json",
+  "opponents": {
+    "Gardener Aled": {
+      "sprite": "SilverGuest_01",
+      "deck": "Garden Leave",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 01",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Goalie Ailsa": {
+      "sprite": "SilverGuest_02",
+      "deck": "Bruised Shins",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 02",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Mechanic Alun": {
+      "sprite": "SilverGuest_03",
+      "deck": "Back on the Grid",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 03",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Boat Hire Alys": {
+      "sprite": "SilverGuest_04",
+      "deck": "River Dredger",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 04",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Diver Alasdair": {
+      "sprite": "SilverGuest_05",
+      "deck": "Deep End",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 05",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Surveyor Annis": {
+      "sprite": "SilverGuest_06",
+      "deck": "Blast Shelter",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 06",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Potter Angus": {
+      "sprite": "SilverGuest_07",
+      "deck": "Slow Roast",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 07",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Deckhand Aoife": {
+      "sprite": "SilverGuest_08",
+      "deck": "Sea Legs",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 08",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Caretaker Aneurin": {
+      "sprite": "SilverGuest_09",
+      "deck": "Dust Bunnies",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 09",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Tailor Arwen": {
+      "sprite": "SilverGuest_10",
+      "deck": "In Two Minds",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 10",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Florist Arwel": {
+      "sprite": "SilverGuest_11",
+      "deck": "Wedding Bouquet",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 11",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Usher Avril": {
+      "sprite": "SilverGuest_12",
+      "deck": "Tail Lights",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 12",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Sweep Arwyn": {
+      "sprite": "SilverGuest_13",
+      "deck": "Fire Escape",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 13",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Singer Betsan": {
+      "sprite": "SilverGuest_14",
+      "deck": "Pond Chorus",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 14",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Steward Bedwyr": {
+      "sprite": "SilverGuest_15",
+      "deck": "Head Count",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 15",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Glazier Bethan": {
+      "sprite": "SilverGuest_16",
+      "deck": "Clean Break",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 16",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Electrician Benji": {
+      "sprite": "SilverGuest_17",
+      "deck": "Bedside Lamp",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 17",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Courier Bronwen": {
+      "sprite": "SilverGuest_18",
+      "deck": "Starter Motor",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 18",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Lifeguard Berwyn": {
+      "sprite": "SilverGuest_19",
+      "deck": "High Water Mark",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 19",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Glassmaker Carys": {
+      "sprite": "SilverGuest_20",
+      "deck": "Glass Blower",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 20",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Pianist Blaise": {
+      "sprite": "SilverGuest_21",
+      "deck": "House Calls",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 21",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Porter Ceinwen": {
+      "sprite": "SilverGuest_22",
+      "deck": "Rolling Stock",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 22",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue"
+    },
+    "Orchard Keeper Bowen": {
+      "sprite": "SilverGuest_23",
+      "deck": "Fruit Bats",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 23",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Camper Ceridwen": {
+      "sprite": "SilverGuest_24",
+      "deck": "Static Caravan",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 24",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Photographer Bryn": {
+      "sprite": "SilverGuest_25",
+      "deck": "Mirror Pond",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 25",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Librarian Cerys": {
+      "sprite": "SilverGuest_26",
+      "deck": "Mind Reader Fees",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 26",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Confectioner Brynmor": {
+      "sprite": "SilverGuest_27",
+      "deck": "Cinder Toffee",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 27",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Breakdown Driver Ceryn": {
+      "sprite": "SilverGuest_28",
+      "deck": "Tow Away Zone",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 28",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Decorator Byron": {
+      "sprite": "SilverGuest_29",
+      "deck": "Sticky Situation",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 29",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Shutter Fitter Clodagh": {
+      "sprite": "SilverGuest_30",
+      "deck": "Storm Shutters",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 30",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Grocer Caradoc": {
+      "sprite": "SilverGuest_31",
+      "deck": "Three Bags Full",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 31",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Locksmith Delyth": {
+      "sprite": "SilverGuest_32",
+      "deck": "Lockjaw Lane",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 32",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Architect Caspar": {
+      "sprite": "SilverGuest_33",
+      "deck": "Odd Angles",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 33",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Geologist Eluned": {
+      "sprite": "SilverGuest_34",
+      "deck": "Landslip",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 34",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Warden Celyn": {
+      "sprite": "SilverGuest_35",
+      "deck": "Bonfire Licence",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 35",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Watchmaker Enfys": {
+      "sprite": "SilverGuest_36",
+      "deck": "Dandelion Clock",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 36",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Technician Conall": {
+      "sprite": "SilverGuest_37",
+      "deck": "Blackout Drill",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 37",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Archivist Freya": {
+      "sprite": "SilverGuest_38",
+      "deck": "Family Album",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 38",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Optician Dafydd": {
+      "sprite": "SilverGuest_39",
+      "deck": "Second Sight",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 39",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Bell Ringer Gwyneth": {
+      "sprite": "SilverGuest_40",
+      "deck": "Belfry Club",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 40",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Upholsterer Dai": {
+      "sprite": "SilverGuest_41",
+      "deck": "Pillow Fight",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 41",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Stoker Haf": {
+      "sprite": "SilverGuest_42",
+      "deck": "Hot Coals",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 42",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Engineer Denzil": {
+      "sprite": "SilverGuest_43",
+      "deck": "Dam Busters",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 43",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Stagehand Heledd": {
+      "sprite": "SilverGuest_44",
+      "deck": "Green Room",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 44",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue"
+    },
+    "Ferry Pilot Dewi": {
+      "sprite": "SilverGuest_45",
+      "deck": "Undertow Club",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 45",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue"
+    },
+    "Track Marshal Iona": {
+      "sprite": "SilverGuest_46",
+      "deck": "Cinder Track",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 46",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue"
+    },
+    "Allotment Holder Dilwyn": {
+      "sprite": "SilverGuest_47",
+      "deck": "Double Allotment",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 47",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue"
+    },
+    "Conjurer Jemima": {
+      "sprite": "SilverGuest_48",
+      "deck": "Disappearing Act",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 48",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue"
+    },
+    "Linesman Edric": {
+      "sprite": "SilverGuest_49",
+      "deck": "Out of Bounds",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 49",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue"
+    },
+    "Scrap Dealer Kerensa": {
+      "sprite": "SilverGuest_50",
+      "deck": "Scrap Exchange",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 50",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue"
+    },
+    "Toll Collector Elgan": {
+      "sprite": "SilverGuest_51",
+      "deck": "Toxic Tolls",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 51",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue"
+    },
+    "Reservoir Keeper Llinos": {
+      "sprite": "SilverGuest_52",
+      "deck": "Reservoir Dogs",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 52",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue"
+    },
+    "Auctioneer Emrys": {
+      "sprite": "SilverGuest_53",
+      "deck": "Flame Auction",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 53",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue"
+    },
+    "Cloakroom Attendant Lorna": {
+      "sprite": "SilverGuest_54",
+      "deck": "Lost Property Office",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 54",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue"
+    },
+    "Beekeeper Euan": {
+      "sprite": "SilverGuest_55",
+      "deck": "Hay Fever Season",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 55",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue"
+    },
+    "Blacksmith Mairead": {
+      "sprite": "SilverGuest_56",
+      "deck": "Iron Railings",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 56",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue",
+      "card_reward": "neo1-19"
+    },
+    "Baker Ewan": {
+      "sprite": "SilverGuest_57",
+      "deck": "Midnight Furnace",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 57",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue",
+      "card_reward": "neo1-104"
+    },
+    "Driving Instructor Mari": {
+      "sprite": "SilverGuest_58",
+      "deck": "Blind Corner",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 58",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue",
+      "card_reward": "neo1-104"
+    },
+    "Pruner Finbar": {
+      "sprite": "SilverGuest_59",
+      "deck": "Silver Secateurs",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 59",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue",
+      "card_reward": "neo1-19"
+    },
+    "Dance Tutor Megan": {
+      "sprite": "SilverGuest_60",
+      "deck": "Whirlpool Steps",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 60",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue"
+    },
+    "Columnist Finlay": {
+      "sprite": "SilverGuest_61",
+      "deck": "Current Affairs",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 61",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue"
+    },
+    "Seed Merchant Mhairi": {
+      "sprite": "SilverGuest_62",
+      "deck": "Seed Exchange",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 62",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue"
+    },
+    "Bookbinder Fraser": {
+      "sprite": "SilverGuest_63",
+      "deck": "Quiet Reading",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 63",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue"
+    },
+    "Ticket Clerk Morag": {
+      "sprite": "SilverGuest_64",
+      "deck": "Return Ticket Office",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 64",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue"
+    },
+    "Lock Keeper Gwilym": {
+      "sprite": "SilverGuest_65",
+      "deck": "Canal Locks",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 65",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue"
+    },
+    "Coal Merchant Nesta": {
+      "sprite": "SilverGuest_66",
+      "deck": "Coal Scuttle",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 66",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue"
+    },
+    "Postie Harri": {
+      "sprite": "SilverGuest_67",
+      "deck": "Hive Delivery",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 67",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue"
+    },
+    "Weather Observer Niamh": {
+      "sprite": "SilverGuest_68",
+      "deck": "Flood Warning",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 68",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue"
+    },
+    "Test Pilot Iestyn": {
+      "sprite": "SilverGuest_69",
+      "deck": "Afterburners",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 69",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue"
+    },
+    "Nursery Owner Pippa": {
+      "sprite": "SilverGuest_70",
+      "deck": "Growing Concern",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 70",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue"
+    },
+    "Road Inspector Ifan": {
+      "sprite": "SilverGuest_71",
+      "deck": "Road Subsidence",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 71",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue"
+    },
+    "Stage Manager Rhoswen": {
+      "sprite": "SilverGuest_72",
+      "deck": "Trap Door Theatre",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 72",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue"
+    },
+    "Bugler Iolo": {
+      "sprite": "SilverGuest_73",
+      "deck": "Final Salute",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 73",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue"
+    },
+    "Gas Fitter Rhian": {
+      "sprite": "SilverGuest_74",
+      "deck": "Gas Works",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 74",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue"
+    },
+    "Storm Chaser Iori": {
+      "sprite": "SilverGuest_75",
+      "deck": "Thunderheads",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 75",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue"
+    },
+    "Bonfire Steward Rona": {
+      "sprite": "SilverGuest_76",
+      "deck": "Prize Bonfire",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 76",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue"
+    },
+    "Crane Driver Irfon": {
+      "sprite": "SilverGuest_77",
+      "deck": "Harbour Crane",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 77",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue"
+    },
+    "Platform Guard Sian": {
+      "sprite": "SilverGuest_78",
+      "deck": "Crowded Platform",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 78",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue"
+    },
+    "Landlady Jac": {
+      "sprite": "SilverGuest_79",
+      "deck": "Full House Rules",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 79",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue",
+      "card_reward": "neo1-104"
+    },
+    "Foundry Worker Sioned": {
+      "sprite": "SilverGuest_80",
+      "deck": "Foundry Shift",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 80",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue",
+      "card_reward": "neo1-19"
+    },
+    "Shell Collector Jago": {
+      "sprite": "SilverGuest_81",
+      "deck": "Conductive Shell",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 81",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue",
+      "card_reward": "neo1-19"
+    },
+    "Kiln Keeper Siobhan": {
+      "sprite": "SilverGuest_82",
+      "deck": "Midnight Ember",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 82",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue",
+      "card_reward": "neo1-104"
+    },
+    "Footpath Warden Keir": {
+      "sprite": "SilverGuest_83",
+      "deck": "Heavy Footfall",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 83",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue",
+      "card_reward": "neo1-104"
+    },
+    "Meter Reader Sorcha": {
+      "sprite": "SilverGuest_84",
+      "deck": "Substation Seven",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 84",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue"
+    },
+    "Sailmaker Kester": {
+      "sprite": "SilverGuest_85",
+      "deck": "Crosswinds",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 85",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue"
+    },
+    "Harbour Master Tesni": {
+      "sprite": "SilverGuest_86",
+      "deck": "Squall Line",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 86",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue"
+    },
+    "Station Announcer Lachlan": {
+      "sprite": "SilverGuest_87",
+      "deck": "Ghost Station",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 87",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue"
+    },
+    "Fireman Una": {
+      "sprite": "SilverGuest_88",
+      "deck": "Firebox Express",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 88",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue"
+    },
+    "Ward Clerk Leighton": {
+      "sprite": "SilverGuest_89",
+      "deck": "Cocoon Ward",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 89",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue"
+    },
+    "Night Porter Verity": {
+      "sprite": "SilverGuest_90",
+      "deck": "Last Train Home",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 90",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue"
+    }
+  }
+}
