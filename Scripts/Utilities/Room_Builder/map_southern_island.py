@@ -1,6 +1,7 @@
 """Southern Island: a beach all the way round, a jungle, a hill and a handful of huts. The doors, the markers and the
 islanders keep the spots the story knows them by."""
 import math
+import lakeside
 import os
 
 import numpy as np
@@ -618,7 +619,7 @@ def beach(t):
     thing(t, swimming_pool(), 886, 592, depth=60, inset=4)
     thing(t, easel(), 820, 604, depth=8, inset=5)
     red, orange, lilac = ch(47, 14.7, 48, 17), ch(48, 14.7, 49, 17), ch(49, 14.7, 50, 17)
-    for im, x, y in ((lilac, 1212, 606), (red, 1164, 612), (orange, 1000, 1046), (lilac, 1390, 1070), (red, 1410, 1072), (orange, 1300, 1112), (red, 330, 780), (lilac, 1700, 760)):
+    for im, x, y in ((lilac, 1212, 606), (red, 1164, 612), (lilac, 1390, 1070), (red, 1410, 1072), (orange, 1300, 1112), (red, 330, 780), (lilac, 1708, 756)):
         thing(t, im, x, y, depth=18, inset=1)
     for name, x, y in (("umbrella", 1070, 1048), ("umbrella_red", 1436, 1060), ("umbrella", 354, 772), ("umbrella_red", 1672, 748), ("umbrella", 1330, 1106)):
         thing(t, prop(name), x, y, depth=12, inset=8)
@@ -729,7 +730,7 @@ def lamps(t):
     """Lanterns along the paths, lit from tea time."""
     left = art("alola_town").crop((33, 30, 63, 80))
     glow = neon(left, 200, 110)
-    for x, y, turned in ((770, 1000, 1), (636, 1000, 0), (772, 880, 0), (900, 892, 1), (1156, 884, 0), (1246, 806, 1), (1056, 960, 1), (984, 960, 0), (1236, 690, 0), (1154, 742, 1), (862, 742, 1), (738, 706, 1), (560, 880, 1),
+    for x, y, turned in ((770, 1000, 1), (636, 1000, 0), (772, 880, 0), (900, 892, 1), (1156, 884, 0), (1246, 806, 1), (1056, 960, 1), (1236, 690, 0), (862, 742, 1), (560, 880, 1),
                          (1300, 836, 0), (668, 648, 0), (1352, 620, 0), (1532, 620, 1), (836, 640, 0), (742, 1160, 1), (742, 1296, 1), (622, 1160, 0)):
         im, lit = (flip(left), flip(glow)) if turned else (left, glow)
         x0, y0 = t.build(im, x, y, depth=8, inset=11, glow=lit)
@@ -755,7 +756,7 @@ def palms(t):
     """Palms along the beach in twos and threes, a few by the huts, and the ones on the hill."""
     w = t.where
     for x, y, name in ((956, 556, "palm_tall"), (1126, 548, "palm_tall"), (1238, 566, "palm_mid"), (846, 500, "palm_mid"), (556, 806, "palm_tall"), (716, 806, "palm_mid"), (1452, 800, "palm_mid"),
-                       (516, 1010, "palm_mid"), (396, 846, "palm_tall"), (876, 1064, "palm_tall"), (900, 1072, "palm_low"), (1096, 1024, "palm_tall"), (1184, 1050, "palm_low"), (836, 960, "palm_mid"), (1120, 960, "palm_low"),
+                       (516, 1010, "palm_mid"), (396, 846, "palm_tall"), (876, 1064, "palm_tall"), (900, 1072, "palm_low"), (1096, 1024, "palm_tall"), (1184, 1050, "palm_low"),
                        (1380, 986, "palm_tall"), (1406, 994, "palm_mid"), (1540, 960, "palm_mid"), (1230, 948, "palm_mid"), (1650, 848, "palm_tall"), (1676, 856, "palm_low"), (1748, 640, "palm_mid"), (1556, 1066, "palm_tall"),
                        (1500, 868, "palm_low"), (1036, 420, "palm_tall"), (1062, 428, "palm_mid"), (1160, 388, "palm_tall"), (980, 380, "palm_mid"), (1100, 480, "palm_low"), (1212, 420, "palm_mid"), (318, 640, "palm_tall"),
                        (344, 648, "palm_low"), (300, 840, "palm_mid"), (420, 720, "palm_tall"), (446, 728, "palm_mid"), (502, 740, "palm_low"), (390, 990, "palm_mid"), (460, 1010, "palm_low"), (850, 700, "palm_low"),
@@ -810,7 +811,7 @@ def growing(t):
     for i in picks:
         x, y = int(xs[i]), int(ys[i])
         kind = "dune" if t.rng.random() < 0.42 else "find"
-        if count[kind] >= {"dune": 46, "find": 62}[kind] or not inland[max(0, y - 9):y + 9, max(0, x - 10):x + 10].all():
+        if count[kind] >= {"dune": 35, "find": 49}[kind] or not inland[max(0, y - 9):y + 9, max(0, x - 10):x + 10].all():
             continue
         count[kind] += 1
         inland[max(0, y - 30):y + 30, max(0, x - 34):x + 34] = False
@@ -911,6 +912,7 @@ def island():
     lamps(t)
     palms(t)
     growing(t)
+    lakeside.tide_marks(t)
     walls(t)
     t.spawn = (682, 1190)
     return t

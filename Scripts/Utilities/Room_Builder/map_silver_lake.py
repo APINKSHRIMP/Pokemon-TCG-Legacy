@@ -1,5 +1,6 @@
 """Port Silver Lake: a wide, cold lake in a forest of silver firs, with a path all the way round."""
 import math
+import lakeside
 
 import numpy as np
 from PIL import ImageDraw, ImageFilter
@@ -264,14 +265,14 @@ def furniture(t):
     t.read("Sign_Lake", "Silver Lake\nOnce round takes ten minutes. Twenty if you've brought somebody who likes birds.", 1500, 1900, 50)
     t.set("bin_green", 1700, 1908, depth=8)
     # lamps and benches round the path
-    for a in range(6, 360, 20):
+    for a in (5, 23, 50, 73, 117, 129, 159, 191, 215, 242, 269, 283, 311, 331, 352):
         if a in (86, 106):
             continue
         x, y = on(PATH, a, 40 if (a // 20) % 2 else -40)
         if not t.busy[round(y) - 20:round(y) + 4, round(x) - 10:round(x) + 10].any():
             t.lamp(round(x), round(y), "lamp_small")
             taken(t, x, y - 8, 20, 34)
-    for a in (222, 243, 256, 285, 298, 318):
+    for a in (222, 243, 285, 318):
         x, y = on(PATH, a, 52)
         t.set("bench", round(x), round(y), depth=10)
         taken(t, x, y - 8, 40, 30)
@@ -429,7 +430,7 @@ def growing(t):
     t.rng.shuffle(spots)
     left = set(spots)
     tuft, stones = ch(20, 47, 21, 48, False), [ch(9, 32, 10, 33, False), ch(9, 33, 10, 34, False)]
-    for x, y in spots[:74]:
+    for x, y in spots[:57]:
         colours = t.rng.choice(((1, 5, 9), (2, 6, 9), (9, 9, 5), (10, 9, 0), (6, 1, 2)))
         for dx, dy in ((0, 0), (16, 0), (0, 16), (-16, 0), (16, 16), (0, -16)):
             at = (x + dx, y + dy)
@@ -475,6 +476,7 @@ def lake():
     shoreline(t)
     lone_trees(t)
     growing(t)
+    lakeside.flood_and_picnic(t,on,PATH)
     woods(t)
     walls(t)
     t.spawn = (1600, 2048)

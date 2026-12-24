@@ -73,6 +73,8 @@
 
 ## Pictures
 
+- Southern Island and Port Silver Lake • Tide marks, sand fort, footprints, oars, picnic tracks and lost boot. Both passed day, night and walk.
+
 - Interiors • 18 rooms including Neo League, tournament, hotel and four huts. All 30 spectator markers retained. Day, night and walk passed for each.
 
 - Train • Six clear windows, 12 inward-facing seats, overhead luggage and six 1024 x 64 scenery layers. Day, night and walk checked.
