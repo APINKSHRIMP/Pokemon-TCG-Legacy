@@ -274,3 +274,28 @@ def landing(r):
         d.line((x-18,64,x+18,64),'#edcb8d')
     for x in (89,172,260):
         d.rectangle((x-18,9,x+18,37),'#573c33',outline='#ebc486')
+
+def curtains(r,base):
+    d=ImageDraw.Draw(r.ground)
+    d.line((77,8,147,8),'#56352f',2)
+    for u in [80,134]:
+        for i in range(10):
+            d.line((u+i,9,u+i,43-(i%3)),tone(base,(i%4)*11))
+        d.line((u,28,u+9,28),'#ecbc69',2)
+
+def travel(r):
+    boards(r,(194,165,130),40,8)
+    panel(r,(129,173,182),14,(101,72,57))
+    curtains(r,(32,74,113))
+    pool(r,112,56,58,57,(255,247,182),104)
+    d=ImageDraw.Draw(r.ground)
+    d.rectangle((148,90,174,96),'#be9367',outline='#432e32')
+    d.line((156,93,166,93),'#946846')
+    d.rectangle((148,97,174,110),'#432e32')
+    d.rectangle((149,98,173,108),'#835149')
+    for x,c in [(150,'#ebe5cd'),(158,'#ac4441'),(165,'#4d6f87')]:
+        d.rectangle((x,99,x+6,106),c)
+        d.line((x+1,100,x+4,100),'#ffffdc')
+    d.rectangle((136,112,146,118),'#fff3c2')
+    d.line((137,113,141,116,145,113),'#b78c69')
+    pool(r,149,64,30,34,strength=68)

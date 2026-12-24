@@ -106,6 +106,8 @@ def corridor():
 
 def _bedroom(name, floor=(0, 28), wall=(22, 4)):
     r = Room(name, 14, 11, wall=wall, floor=floor)
+    if name == "Port_Silver_Hotel_Room":
+        interior_art.travel(r)
     r.way_out("Port_Silver_Hotel_Corridor", mat=P["mat_blue"])
     r.hang(sea_window(44, 28), 112, 10)
     r.light(112, 60)
@@ -125,7 +127,7 @@ def room_301():
     r.stand(P["plant"], 28, 164)
     r.stand(on_top(P["table_small_yellow"], (P["phone_blue"], 3, 14)), 190, 152)
     r.put(P["chair_down"], 162, 126)
-    r.put(suitcase((62, 62, 82)), 150, 82)
+
     r.hang(P["picture_beach"], 50, 12)
     r.hang(P["picture_sea"], 176, 14)
     return r

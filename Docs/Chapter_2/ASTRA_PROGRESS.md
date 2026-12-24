@@ -90,3 +90,4 @@
 - Port_Silver_Hotel • Gallery, fireplace, chandeliers and inlaid lobby floor.
 - Port_Silver_Station • Railway brickwork, ironwork, queue lines and pigeons.
 - Port_Silver_Hotel_Corridor • Gallery frames, brass lamps and runner inlay.
+- Port_Silver_Hotel_Room • Sea-blue curtains and unpacked luggage in 301.
