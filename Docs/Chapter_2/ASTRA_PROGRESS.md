@@ -124,3 +124,5 @@
 - [x] Fossil (base3) • Rebuilt pack fronts and compared with supplied references.
 
 - [x] Team Rocket (base5) • Rebuilt pack fronts and compared with supplied references.
+
+- [x] Gym Heroes (gym1) • Rebuilt pack fronts and compared with supplied references.
