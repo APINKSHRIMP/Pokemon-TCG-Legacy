@@ -122,3 +122,5 @@
 - [x] Jungle (base2) • Rebuilt pack fronts and compared with supplied references.
 
 - [x] Fossil (base3) • Rebuilt pack fronts and compared with supplied references.
+
+- [x] Team Rocket (base5) • Rebuilt pack fronts and compared with supplied references.
