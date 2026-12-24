@@ -22,6 +22,8 @@ const CARDBACK_PATH      := "res://Image_Assets/Sleeves/1_Default_English.webp"
 # The pack sits exactly this many pixels proud of the revealed card on every side, so it fully
 # covers the cards underneath and slides away to reveal them rather than being drawn over.
 const PACK_CARD_MARGIN : float = 5.0
+# A real pack's edges are uneven: inside it the cards are this much smaller, or they would stick out.
+const CARD_IN_PACK_SCALE : float = 0.92
 # Pack halves always draw above every card/cardback in the overlay (card z tops out at ~11).
 const PACK_Z_INDEX     : int   = 500
 const PACK_TOP_FRACTION : float = 0.11  # Share of the pack's height that is snipped off and flies away
@@ -387,6 +389,7 @@ func _start_pack_opening() -> void:
 	_cardback_rect.size               = actual_card_size
 	_cardback_rect.position           = card_pos
 	_cardback_rect.pivot_offset       = actual_card_size / 2.0
+	_cardback_rect.scale              = Vector2.ONE * CARD_IN_PACK_SCALE
 	_cardback_rect.z_index            = _pack_cards.size() + 1
 	_cardback_rect.mouse_filter       = Control.MOUSE_FILTER_IGNORE
 	_overlay.add_child(_cardback_rect)
@@ -442,6 +445,7 @@ func _start_pack_opening() -> void:
 	# ── Slide body off downward, revealing cardback ──
 	var slide_tw := create_tween()
 	slide_tw.tween_property(_pack_body_rect, "position:y", viewport_size.y + 50.0, open_time(PACK_FLY_OFF_TIME)).set_ease(Tween.EASE_IN)
+	slide_tw.parallel().tween_property(_cardback_rect, "scale", Vector2.ONE, open_time(PACK_FLY_OFF_TIME))
 	await slide_tw.finished
 	_pack_body_rect.queue_free()
 	_pack_body_rect = null
