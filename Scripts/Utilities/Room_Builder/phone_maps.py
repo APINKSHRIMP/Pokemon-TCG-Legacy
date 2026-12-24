@@ -418,7 +418,7 @@ def city():
     s.paving(s.mask((WALK[0], 0, WALK[1], FRONT)))
     for name, (a, b) in COLS.items():
         for row, (p, q) in ROWS.items():
-            green = row == 1 and name not in "B"
+            green = row == 1
             lay = s.mask((a, p, b, q))
             s.im.paste((64, 72, 80), (0, 0), lay)
             (s.grass if green else s.paving)(grown(lay, -1))
@@ -455,20 +455,32 @@ def city():
     # the bird park's pond
     s.d.ellipse(s.at(1650, 322, 1790, 372), fill=(136, 192, 240), outline=(40, 88, 40))
     s.icon("bird", 1890, 400)
-    for x, roof in ((444, (224, 72, 120)), (566, (200, 128, 56)), (678, (128, 112, 200)), (936, (96, 88, 96)), (1042, (40, 136, 128)), (1146, (224, 104, 48)),
-                    (1250, (72, 96, 144)), (1366, (104, 72, 128)), (2676, BLUE), (2768, BLUE), (2864, BLUE), (2958, BLUE), (3050, BLUE), (3146, BLUE),
-                    (3463, (232, 208, 152)), (3606, (40, 168, 152))):
-        s.house(x, 424, roof)
+    roofs = [(96,108,136),(168,88,72),(64,104,120)]
+    for start,count,style in ((414,5,0),(960,6,2),(2712,6,1),(3368,5,2)):
+        for i in range(count):
+            x = start+i*80
+            s.house(x,414,roofs[(style+i//2)%3])
+            s.d.line(s.at(x-40,448,x+40,448),fill=NAVY)
+            s.d.line(s.at(x-9,448,x+9,448),fill=(156,96,64))
     s.icon("leaf", 2183, 380)
     for x in (2290, 2350, 2410, 2470):
         for y in (300, 372):
             a, p, b, q = s.at(x - 20, y - 18, x + 20, y + 18)
             s.d.rectangle((a, p, b, q), fill=(160, 104, 56), outline=(104, 168, 64))
-    s.icon("home", 596, 820, ("Port_Silver_Flats",))
-    s.house(448, 860, (176, 88, 56))
-    s.house(720, 860, (56, 168, 120))
+    s.icon("home", 578, 820, ("Port_Silver_Flats",))
+    s.house(452, 862, roofs[0])
+    s.house(704, 862, roofs[1])
     s.icon("tower", 1184, 820, "Port_Silver_Hotel")
-    s.icon("hall", 1330, 820, paint=SLATE)
+    s.d.rectangle(s.at(981,742,1088,791),fill=CYAN,outline=NAVY)
+    for x in (2710,3100):
+        s.d.rectangle(s.at(x-28,792,x+28,840),fill=RED,outline=NAVY)
+    for x in (452,984,2040):
+        s.d.rectangle(s.at(x-55,1650,x+55,1744),fill=SLATE,outline=NAVY)
+        s.d.rectangle(s.at(x-55,1650,x+55,1700),fill=(88,131,176),outline=NAVY)
+    for x in (1176,1384,1850):
+        for i,c in enumerate((TEAL,RED,ORANGE)):
+            u=x+i*46-62
+            s.d.rectangle(s.at(u,1660,u+42,1700),fill=c,outline=NAVY)
     s.icon("shop", 1736, 820, "Port_Silver_Card_Mart")
     s.icon("hall", 2300, 820, "Port_Silver_Town_Hall")
     s.icon("cards", 2456, 820)
@@ -529,7 +541,13 @@ def lake():
     s.icon("jets", 1600, 1090)
     s.icon("rod", 1584, 400)
     s.icon("oars", 560, 1090)
-    s.icon("basket", 2130, 1780)
+    for angle in (222,243,285,318):
+        x,y=m.on(m.PATH,angle,52)
+        s.d.rectangle(s.at(x-16,y-6,x+16,y+6),fill=(146,90,48),outline=NAVY)
+    for angle in (121,129,137):
+        x,y=m.on(m.PATH,angle)
+        s.d.ellipse(s.at(x-14,y-8,x+14,y+8),fill=(112,166,214))
+    s.icon("basket", 2030, 1776)
     s.icon("mind", 930, 1660)
     return s
 
@@ -568,6 +586,10 @@ def island():
     for x, y in ((956, 556), (1126, 548), (716, 806), (516, 1010), (330, 860), (876, 1064), (1096, 1024), (836, 960), (1210, 960), (1390, 986), (1540, 960), (1650, 850),
                  (1748, 640), (1556, 1066), (1036, 420), (1160, 388), (980, 380), (1212, 420), (318, 640), (430, 720), (1600, 764), (1240, 1120), (160, 966), (1884, 402), (1890, 1246)):
         s.palm(x, y)
+    s.d.rectangle(s.at(840,535,932,592),fill=CYAN,outline=WHITE)
+    for x,y,c in ((1070,1048,CYAN),(1436,1060,RED),(354,772,CYAN),(1672,748,RED),(1330,1106,CYAN)):
+        s.d.ellipse(s.at(x-16,y-18,x+16,y+10),fill=c,outline=NAVY)
+        s.d.line(s.at(x,y-16,x,y+10),fill=WHITE)
     s.icon("bed", 1040, 600, "Southern_Island_Lodge")
     s.icon("shop", 626, 790, "Southern_Island_Card_Hut")
     s.icon("fish", 472, 866, "Southern_Island_Bait_Hut")

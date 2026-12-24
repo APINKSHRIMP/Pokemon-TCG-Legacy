@@ -73,6 +73,8 @@
 
 ## Pictures
 
+- Phone maps • Redrew the city, lake and island. Checked all 13 interior pins and aligned Quayside Flats.
+
 - Southern Island and Port Silver Lake • Tide marks, sand fort, footprints, oars, picnic tracks and lost boot. Both passed day, night and walk.
 
 - Interiors • 18 rooms including Neo League, tournament, hotel and four huts. All 30 spectator markers retained. Day, night and walk passed for each.

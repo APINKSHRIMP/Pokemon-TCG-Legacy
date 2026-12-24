@@ -165,7 +165,7 @@ const INTERIORS := {
 	"Port_Silver_Food_Hall":       ["Port_Silver", Vector2(432, 332)],
 	"Port_Silver_Gift_Shop":       ["Port_Silver", Vector2(576, 332)],
 	"Port_Silver_Restaurant":      ["Port_Silver", Vector2(718, 328)],
-	"Port_Silver_Flats":           ["Port_Silver", Vector2(148, 204)],
+	"Port_Silver_Flats":           ["Port_Silver", Vector2(144, 204)],
 	"Neo_Tournament_Reception":    ["Port_Silver", Vector2(724, 202)],
 }
 
