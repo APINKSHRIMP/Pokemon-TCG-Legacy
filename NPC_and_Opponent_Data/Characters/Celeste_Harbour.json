@@ -612,7 +612,7 @@
       }
     },
     "Dessert Seller": {
-      "at": [1085, 2190],
+      "at": [1120, 2192],
       "days": "3-8",
       "times": "M,A,E",
       "move": "idle_down",

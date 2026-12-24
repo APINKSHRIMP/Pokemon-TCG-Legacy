@@ -5142,15 +5142,15 @@ position = Vector2(1084, 2171)
 shape = SubResource("RectangleShape2D_d4ef1")
 
 [node name="Sign_Left_Dock_Right" type="CollisionShape2D" parent="Interactables" unique_id=1739272687]
-position = Vector2(1006, 3166)
+position = Vector2(1006, 3154)
 shape = SubResource("RectangleShape2D_d4ef1")
 
 [node name="Sign_Bakushin_Dock" type="CollisionShape2D" parent="Interactables" unique_id=1690806508]
-position = Vector2(3051, 1563)
+position = Vector2(3051, 1551)
 shape = SubResource("RectangleShape2D_d4ef1")
 
 [node name="Sign_Right_Dock_Left" type="CollisionShape2D" parent="Interactables" unique_id=555167584]
-position = Vector2(2094, 3165)
+position = Vector2(2094, 3153)
 shape = SubResource("RectangleShape2D_d4ef1")
 
 [node name="Sign_Right_Dock_Right" type="CollisionShape2D" parent="Interactables" unique_id=1658794289]

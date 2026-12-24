@@ -362,28 +362,38 @@ func _walk(map_name: String) -> void:
 			picture.set_pixelv(dot, Color.WHITE if seen[cell] else Color.RED)
 	picture.save_png("%s/%s_walk.png" % [_args.get("out", "user://"), map_name])
 	print("SAVED %s: %d places, map %s" % [map_name, seen.size(), bounds])
+	var stands: Array = seen.keys().map(func(cell: Vector2i) -> Vector2: return origin + Vector2(cell) * step)
 	for shape in scene.find_children("*", "CollisionShape2D", true, false):
 		var home := shape.get_parent()
 		if home.name in ["Door Areas", "Interactables", "FishingAreas"] and not shape.disabled and shape.shape != null:
 			var size: Vector2 = shape.shape.get_rect().size * shape.global_scale.abs()
-			if not _is_near(walked, Rect2(shape.global_position - size * 0.5, size)):
+			var area := Rect2(shape.global_position - size * 0.5, size)
+			if not _is_near(walked, area):
 				print("SAVED UNREACHABLE %s %s %s at %s" % [map_name, home.name, shape.name, shape.global_position])
-	var stands: Array = seen.keys().map(func(cell: Vector2i) -> Vector2: return origin + Vector2(cell) * step)
-	for body in get_tree().get_nodes_in_group("npcs") + get_tree().get_nodes_in_group("opponents"):
-		var short := _talk_gap(player, stands, body.global_position)
-		if body.visible and short > 0.0:
-			var who: String = body.npc_name if "npc_name" in body else body.opponent_name
-			print("SAVED CAN'T TALK %s %s at %s, %.1f too far" % [map_name, who, body.global_position, short])
+			elif home.name == "Interactables":
+				var short := _closest(player, stands, func(at: Vector2) -> float: return at.distance_to(at.clamp(area.position, area.end)))
+				if short > 0.0:
+					print("SAVED CAN'T READ %s %s at %s, %.1f too far" % [map_name, shape.name, area, short])
 	var path := "res://NPC_and_Opponent_Data/Characters/%s.json" % scene.get_map_data_name()
-	if FileAccess.file_exists(path):
-		var cast: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
-		for group in ["npcs", "opponents"]:
-			for who in cast.get(group, {}):
-				var home: Transform2D = MapManager._opponents_container.global_transform
-				for at: Array in _spots_of(cast[group][who]):
-					var short := _talk_gap(player, stands, home * Vector2(at[0], at[1]))
-					if short > 0.0:
-						print("SAVED CAN'T TALK %s %s at %s, %.1f too far" % [map_name, who, at, short])
+	var cast: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
+	var scheduled: Dictionary = {}
+	for group in ["npcs", "opponents"]:
+		for who in cast.get(group, {}):
+			scheduled[who] = true
+			var home: Transform2D = MapManager._opponents_container.global_transform
+			for at: Array in _spots_of(cast[group][who]):
+				var short := INF
+				for step_to: Vector2 in _route_of(cast[group][who]):
+					short = minf(short, _talk_gap(player, stands, home * (Vector2(at[0], at[1]) + step_to)))
+					if short <= 0.0:
+						break
+				if short > 0.0:
+					print("SAVED CAN'T TALK %s %s at %s, %.1f too far" % [map_name, who, at, short])
+	for body in get_tree().get_nodes_in_group("npcs") + get_tree().get_nodes_in_group("opponents"):
+		var who: String = body.npc_name if "npc_name" in body else body.opponent_name
+		var short := _talk_gap(player, stands, body.global_position)
+		if body.visible and short > 0.0 and not scheduled.has(who):
+			print("SAVED CAN'T TALK %s %s at %s, %.1f too far" % [map_name, who, body.global_position, short])
 	for pickup: EvoItemPickup in get_tree().get_nodes_in_group(EvoItemPickup.GROUP):
 		if not _is_near(walked, Rect2(pickup.global_position, Vector2.ONE)):
 			print("SAVED UNREACHABLE %s item on the ground %s at %s" % [map_name, pickup.pickup_id, pickup.global_position])
@@ -400,6 +410,20 @@ func _spots_of(who) -> Array:
 			var at = rule.get("at") if rule is Dictionary else null
 			if at is Array and at.size() == 2 and not at[0] is String and not at in out:
 				out.append(at)
+	return out
+
+
+## Where a character's route takes them, from the spot they start on.
+func _route_of(who) -> Array:
+	var out: Array = [Vector2.ZERO]
+	var move = who.get("move") if who is Dictionary else null
+	if move is Dictionary and move.get("steps") is Array:
+		for leg in move["steps"]:
+			if leg is Dictionary and leg.get("to") is Array:
+				var to := Vector2(leg["to"][0], leg["to"][1])
+				var from: Vector2 = out[-1]
+				for n in range(1, ceili(from.distance_to(to) / 16.0) + 1):
+					out.append(from.move_toward(to, 16.0 * n))
 	return out
 
 
@@ -422,9 +446,13 @@ func _ground_cells(scene: Node) -> Dictionary:
 
 ## How far the player's talking circle falls short of somebody standing at `where`, from the best place to stand.
 func _talk_gap(player: CharacterBody2D, stands: Array, where: Vector2) -> float:
-	var gap := func(at: Vector2) -> float:
+	return _closest(player, stands, func(at: Vector2) -> float:
 		var circle := at + Vector2(-1.0, 1.0)
-		return circle.distance_to(circle.clamp(where + Vector2(-11.0, -10.0), where + Vector2(11.0, 15.0))) - 26.0
+		return circle.distance_to(circle.clamp(where + Vector2(-11.0, -10.0), where + Vector2(11.0, 15.0))) - 26.0)
+
+
+## The smallest `gap` the player can get to: from the best of `stands`, then a pixel at a time.
+func _closest(player: CharacterBody2D, stands: Array, gap: Callable) -> float:
 	var best := INF
 	var spot := Vector2.ZERO
 	for at: Vector2 in stands:
@@ -435,10 +463,10 @@ func _talk_gap(player: CharacterBody2D, stands: Array, where: Vector2) -> float:
 		if best <= 0.0:
 			return best
 	for push in 8:
-		for way: Vector2 in [Vector2(signf(where.x - spot.x), 0.0), Vector2(0.0, signf(where.y - spot.y))]:
-			if not player.test_move(Transform2D(0.0, spot), way):
+		for way: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+			if gap.call(spot + way) < best and not player.test_move(Transform2D(0.0, spot), way):
 				spot += way
-				best = minf(best, gap.call(spot))
+				best = gap.call(spot)
 	return best
 
 
