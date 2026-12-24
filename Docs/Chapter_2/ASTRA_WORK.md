@@ -26,8 +26,7 @@ Olly plays games on the main monitor while you work. Nothing of yours may open t
 
 ## 4. Job 1: the packs, the real ones
 
-**Where it stands:** your fronts from the afternoon of 24 December have the right Pokemon and the right logos. Their backgrounds are drawn out of plain shapes (flat pyramid, grey tubes instead of the silver ribbon, stripes instead of the
-Gym's lights), the Gym people are cut out with straight edges and the colours are paler than the print. **They stay on your branch: don't push them.** The three Southern Islands fronts are good, keep those.
+**Claude makes the packs, boxes and bonus packs now (24 December, evening).** Leave `Image_Assets/Packs` as `origin/main` has it and don't push your own fronts. The rest of this section is only here for later sets.
 
 **The new way: `D:\PKM TCG LEGACY\Card Maker\Pack kit`. Read `READ ME.txt` there first.** It has every official front straight, clean and in game size (914 x 1452), two finished examples to match, and the tools they were made with. The real front is the
 bottom layer, so there is no background to draw any more. You lay the original artwork and the logos exactly on top and take off the line with the number of cards.
@@ -140,7 +139,7 @@ Then go through every other chair, stool, sofa, bed, screen and till in chapter 
 
 ## 7. Job 4: the cards
 
-**This job is yours, and it comes last.** Olly looks at your cards when they are done and decides then.
+**Claude makes the VS and Southern Islands cards now (24 December, evening).** Don't touch `Image_Assets/Card_Image_Library/vs1` or `si1`. The rest of this section is only here for later sets.
 
 ### The font
 
