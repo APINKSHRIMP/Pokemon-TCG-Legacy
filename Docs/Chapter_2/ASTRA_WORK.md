@@ -3,6 +3,9 @@
 Pokemon TCG Legacy is a private, free, single-player fan game in Godot 4.6.1. "Olly" owns it. Claude works on it at the same time and does everything that isn't a picture (scripts, story scenes, people, decks, card effects, testing).
 This file was rewritten on the afternoon of 24 December 2026 after Olly looked at your last round. It replaces everything you were told before. It is all you need.
 
+> **NEW, 24 December, close to midnight: Port Silver is far too small. Olly: "All the building sizing is WHACK, the flats and everything are really really small. Bakushin tower looks about the right size. It's a large city, they're big tower buildings."
+> This comes before every other job. The sizes are in section 5, "How big". It replaces every size you were given before.**
+
 ## 1. What Olly said about the last round
 
 - **Packs: "terrible compared to mine".** One template in different colours is not what a set looks like. Each pack has to be **the real English booster of that set**, copied as closely as possible, in HD.
@@ -62,23 +65,45 @@ Format: `.webp`, quality 92, 914 x 1452, transparent outside the pack, with the 
 **Look at Celeste Harbour first (never change it): it already does this right.** Every home there is the same house with a red or a blue roof, each behind the same white wall. If you can't go in, the wooden gate is shut. Only the Town Hall, the station, the hotel
 and the shops look different, because they are different.
 
-1. **One set of tiles for homes, and only one.** A town house (2 or 3 floors, joined to the next one in a terrace) and a block of flats (4 or 5 floors), with the same bricks, windows, doors, roof and gutters. They differ in small things only: roof in two or
+1. **One set of tiles for homes, and only one.** Tall terraces and blocks of flats with the same bricks, windows, doors, roof and gutters. They differ in small things only: roof in two or
    three shades, curtains, balconies, plants, a satellite dish, washing.
 2. **Homes stand behind a wall.** One low wall or railing round the whole row, with hedges, bins and bikes behind it and a closed gate or a locked entrance with a door panel. The player must see at once that people live there and that there is nothing to go into.
 3. **Special buildings only for real places.** The bigger and finer the place, the bigger and finer the building.
 4. **Everything else goes.** A building nobody can name comes off the map. It becomes part of the building next to it, or open space with a use: a car park, a playground, trees, seats, a market. Fewer buildings is better.
-5. **One scale. Measure the door.** A person is 16 x 26 px, so every door in the city is 16 to 20 px wide and 26 to 30 px tall, and one floor is 30 to 34 px. Shop 2 floors, flats 4 to 5, hotel 6, tower 9 or more. If a building off a sheet has doors or windows of another size,
-   rebuild it from its tiles. Never stretch it.
+5. **One scale. Measure the door.** A person is 16 x 26 px, so a door is 16 to 20 px wide and 26 to 30 px tall, and one floor is 30 to 34 px. A grand entrance is two of those doors under a taller porch. If a building off a sheet has doors or windows of another size,
+   rebuild it from its tiles. **Never stretch a building to make it bigger: add floors and add windows across.**
+
+### How big
+
+**Bakushin's tower is the yardstick: about 195 px wide and 365 px tall, 11 floors, and it fills its block from front to back.** The rest of the city has to look as if it belongs next to it. Now the flats are 205 px tall, the hotel 225, the Town Hall 170 and the card shop 95. That is a village.
+
+| Building | Floors | Size (wide x tall) |
+|---|---|---|
+| Quayside Flats and the two blocks beside it | 11 to 13 | Three towers, 125 to 150 x 360 to 400 each |
+| The Silver Quay hotel | 10 to 11, two lower wings with 6 to 7 | 450 or more x 350 |
+| Terraces along the top row | 7 to 9 | 60 to 80 per house, joined, 240 to 300. They rise in front of the trees behind them, that's what makes a skyline |
+| Silver Cards, gift shop, greengrocer, food hall, arcade | A shop at street level, 6 to 8 floors of flats or offices above it | 140 to 220 x 220 to 290. No low sheds in the middle of a city |
+| Town Hall, Card Museum | 5 to 6 tall floors, a clock tower or a dome on top | 200 or more x 300 |
+| Neo Cup arena | One huge hall | 380 or more x 280 |
+| Station | One huge hall with an arched glass roof | 320 or more x 230 |
+| Theatre, Pier Nine, Club Umbreon | 5 to 7, with a big lit front | 160 to 240 x 220 to 260 |
+| Two or three office towers nobody can enter | 12 to 15, plain glass or concrete | 130 to 180 x 380 to 440. Put them where a block still looks empty |
+| Warehouses at the docks, Harbour Office | Tall sheds, office with 5 floors | Sheds 160 x 130, office 150 x 200. Real cranes: 250 or more tall |
+
+- **Every door stays exactly where it is.** A building grows upwards and sideways from its door, and covers the empty ground behind it.
+- Nobody may end up hidden behind a tall building: people, signs and sleeping Pokemon that stood there move to its front or side (`at` numbers, `Spawns/Port_Silver.json`). `--walk` finds them.
+- A tall building throws a shade on the ground beside it. Lower floors are darker, the roof has tanks, vents, aerials and lights. At night about half the windows are lit.
+- Take a picture of the whole city when you're done and put your finger over Bakushin's tower. It should not be missed: the skyline has to work without it.
 
 | Block (x, y in the map) | Now | Make it |
 |---|---|---|
-| x 355-780, y 260-495 | Three different houses | Terrace of town houses, walled |
+| x 355-780, y 260-495 | Three different houses | Tall terrace, walled |
 | x 882-1438, y 260-495 | Five different houses | Terrace of town houses, walled |
 | x 1553-1995, y 260-495 | Pond | Stays the park |
 | x 2100-2525, y 260-495 | Greenhouse and beds | Stays, with a fence and a gate |
 | x 2627-3197, y 260-495 | Six blue huts | Terrace of town houses, walled |
 | x 3314-3735, y 260-495 | Two beach villas | End of the terrace, sea view, walled |
-| x 355-780, y 595-990 | Quayside Flats between two other houses | Three matching blocks of flats behind one wall. The middle one is Quayside Flats: open gate, door where it is now |
+| x 355-780, y 595-990 | Quayside Flats between two other houses | Three matching towers of flats behind one wall. The middle one is Quayside Flats: open gate, door where it is now |
 | x 882-1438, y 595-990 | The Silver Quay between a pool and a chapel, on glass bridges | One grand hotel: the pool and a dining wing are part of the same building |
 | x 1553-1870, y 595-990 | Silver Cards, a yellow house, a car park | Silver Cards and its car park |
 | x 2225-2525, y 595-990 | Town Hall and Card Museum | The two finest old buildings in the city, side by side |
