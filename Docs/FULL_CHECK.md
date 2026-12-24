@@ -70,6 +70,3 @@ should blend in, and it should all fit the lore. Keep going all night over as ma
 - **Mewtwo's 40 HP** (`Characters/Windmill.json`) and evolution items at $250 to $600: happy with both?
 - **League rank rewards**: I picked them.
 - **Mr. Debug** can be reached in a release build. Fine while you test, but he has to go before anybody else plays it.
-
-## Needs Astra
-- Section 0 of `Chapter_2/ASTRA_WORK.md`: people for day 3 onwards in Port Silver, the eight Neo leader decks, the VS set.

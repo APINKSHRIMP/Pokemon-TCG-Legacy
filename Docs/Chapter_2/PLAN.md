@@ -171,18 +171,8 @@ VS set data, effects and cards. Venue, registration, 8 leaders, Clair last, 10 f
 
 ## 6. Who does what
 
-Rule: split by FILES, not by feature. Two workers never have the same file open.
-
-| | Claude (Opus 5.6) | Astra |
-|---|---|---|
-| Owns | All existing `.gd` scripts, story, cutscenes, dialogue, phone, gym rules, save changes, chapter switch, card effects | New content that arrives as separate files |
-| Lane 1 | Stage 1 in full | Card remakes: si1 (18), then VS (142) from one template with real text, not painted text |
-| Lane 2 | Hooks each new map needs | Maps: Southern Island, Port Silver, Lake, cold water, tournament venue, interiors |
-| Lane 3 | Neo+ rule, perks, League | Neo decks (150+), club decks (48-100), hero decks, each played by the autotester and star rated |
-| Lane 4 | VS card effects | Pack art, starter box art, Bakushin tower, Mum and Dad sheets, 34 fish sprites, dolls, sprite cutting |
-
-Shared data files (`All_NPC_Constant_Data.json`, `Medals.json`, `League_Config.json`, shops) belong to Claude. Astra delivers
-additions as small separate files in `Docs/Chapter_2/Inbox/`, and Claude merges and runs the content checker.
+**Changed on 24 December 2026, by Olly:** Astra designs, builds and improves the maps and does nothing else (`ASTRA_WORK.md`). Claude does everything else: story, scripts, decks, cards, people, sprites, testing
+(`CLAUDE_WORK.md`, with the rules for new content in `CONTENT_RULES.md`). Neither edits the other's files.
 
 Each worker has its own copy of the project (git worktree) and merges to `main` often in small commits.
 

@@ -30,10 +30,9 @@ Newest at the bottom of each list. Next session: read `PLAN.md` section 2, `CLAU
   place on the island and in Port Silver rebuilt at Celeste's scale (`Scripts/Utilities/Room_Builder/`); 36 Port Silver opponents on days 1 and 2; the 80 club decks with their rules; evolution items to find; Silver and
   Gold theme; the holo pattern follows the artwork; the full check in `Docs/FULL_CHECK.md`.
 
-## Waiting for Astra
-- Port Silver opponents for day 3 and the four-day rotation. Until then days 3 to 7 have 5 or 6 people a slot, plus the gang.
-- The eight Neo leader decks and `vs1.json`. The Neo Tournament's desk stays shut until both exist (`Tournament.is_ready`).
-- When `vs1.json` lands: I. VS card effects, one scripted test per card.
+## Next
+- Astra's people for days 3 to 7 are in `Inbox/11` to `14`: 114 opponents to place.
+- The eight Neo leader decks and `vs1.json`. The Neo Tournament's desk stays shut until both exist (`Tournament.is_ready`). Then I. VS card effects, one scripted test per card.
 - 20 more club decks are in `Inbox/Done/decks_club_06.json` without people: a fifth rotation day (`authored_through` 12, period 5) once 20 more people are chosen.
 
 ## Tools

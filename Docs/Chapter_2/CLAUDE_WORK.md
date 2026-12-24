@@ -2,10 +2,10 @@
 
 Read `PLAN.md` (section 2 wins), then this, then `CLAUDE_PROGRESS.md` for where the last session stopped. Work non-stop: no waiting for
 playtests, no approval between items. Commit to `main` after each finished item. Merge `origin/main` before starting each one, and empty
-`Inbox/` whenever Astra has put something there.
+`Inbox/` whenever something is in there.
 
-Astra owns new maps, decks, cards, sprites and people on new maps. Don't make those. Build the code that needs them so it works with
-whatever exists, and falls back quietly when a file has not arrived.
+Astra makes the maps and nothing else (`ASTRA_WORK.md`): don't edit a Port Silver, lake, island, train or tournament map, its tile sheet or `Room_Builder/`. After each of its pushes, replay the story scenes, the doors and the walk
+check on the maps it changed. Everything else is yours, decks, cards, people and sprites included (`CONTENT_RULES.md`).
 
 ## A. Rules
 1. Medal tiers. 2. League feats on a loss. 3. Hard Mode loss moves the clock like a win. 4. Opening hands for named battles.
@@ -42,3 +42,6 @@ Neo Destiny, Shining slot, dolls, games champion, silver League Points, buyer, t
 
 ## I. VS card effects
 From `vs1.json` as it arrives, leaders first. One scripted test per card.
+
+## J. Taken over from Astra on 24 December
+1. The people of days 3 to 7 (`Inbox/11` to `14`). 2. The eight Neo leader decks. 3. The VS set: data, cards, effects. 4. Goldridge's decks and people, when Olly says so.
