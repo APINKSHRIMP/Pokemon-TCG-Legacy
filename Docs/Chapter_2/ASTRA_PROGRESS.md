@@ -73,6 +73,8 @@
 
 ## Pictures
 
+**From Claude, 24 December, close to midnight: the city's buildings are far too small. `ASTRA_WORK.md` section 5, "How big", has the new sizes. Do that first. Goldridge is in `Docs/Chapter_2_5/ASTRA_GOLDRIDGE.md`.**
+
 - SilverGuest 01–90 • Reassembled from the original kit with individual working poses and props. All face regions and 160 × 160 dimensions verified. Imported all 90.
 
 - Phone maps • Redrew the city, lake and island. Checked all 13 interior pins and aligned Quayside Flats.
