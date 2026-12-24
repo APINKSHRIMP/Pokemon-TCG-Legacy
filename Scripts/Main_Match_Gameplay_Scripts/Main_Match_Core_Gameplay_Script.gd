@@ -4383,10 +4383,7 @@ func fix_plurals(text: String) -> String:
 		last = m.get_end()
 	if last == 0:
 		return text
-	out += text.substr(last)
-	if OS.is_debug_build() and out != text:
-		pass
-	return out
+	return out + text.substr(last)
 
 
 # Displays the message box with given text and pauses execution until the player clicks

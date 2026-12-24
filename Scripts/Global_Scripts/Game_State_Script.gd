@@ -1712,6 +1712,21 @@ func grant_starter_deck(deck_name: String) -> void:
 		update_current_data({"deck": deck_name})
 
 
+## The story can't turn a match down: a deck a trade has left short is swapped for one that can be played.
+func pick_up_a_playable_deck() -> void:
+	var playable := func(deck_name: String) -> bool:
+		return DeckValidationHelper.deck_problem(PLAYER_DECKS_FOLDER + deck_name + ".json") == ""
+	if playable.call(str(current_data().get("deck", ""))):
+		return
+	for file_name in DirAccess.get_files_at(PLAYER_DECKS_FOLDER):
+		if file_name.ends_with(".json") and playable.call(file_name.get_basename()):
+			update_current_data({"deck": file_name.get_basename()})
+			return
+	var spare := str(progress.get(SilverMorningCutscene.DECK_KEY, "Fire Shock Starter Deck"))
+	write_text_atomic(PLAYER_DECKS_FOLDER + spare + ".json", FileAccess.get_file_as_string(STARTER_DECKS_FOLDER + spare + ".json"))
+	update_current_data({"deck": spare})
+
+
 ## Gives the cards of the deck file at `path` and saves it into this slot as `deck_name`,
 ## unless the player already has a deck of that name.
 func grant_deck_file(path: String, deck_name: String) -> bool:

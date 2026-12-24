@@ -104,7 +104,7 @@ const COUNT_STRIP_FONT := 17
 const COLUMNS_BASE  := 8
 var COLUMNS           := COLUMNS_BASE   # cards per row, set by the card size slider
 const MAX_COPIES    := 4
-const DECK_SIZE     := 60
+const DECK_SIZE     := DeckValidationHelper.DECK_SIZE
 
 # ─── DEBUG-ONLY DECK RULES ──────────────────────────────────────────────────
 # While debug mode is on (DebugMode.is_enabled(), see Debug_Mode.gd) the deck
@@ -3793,6 +3793,9 @@ func _active_deck_name() -> String:
 ## Trash pressed — confirm first, in the same styled Yes/No box the game uses to ask before
 ## quitting or emptying a deck.
 func _on_delete_deck_pressed(deck_name: String) -> void:
+	if deck_name == str(GameState.current_data().get("deck", "")):
+		_show_deck_message("That's the deck you're using. Load a different one first")
+		return
 	var shown := deck_name.replace("_", " ")
 	_show_confirm_popup("Are you sure you want to delete\n\"%s\"?\nThis cannot be undone." % shown,
 		"Delete", func(): _delete_deck(deck_name))

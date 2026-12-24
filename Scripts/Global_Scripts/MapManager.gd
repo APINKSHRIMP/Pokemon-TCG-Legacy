@@ -1707,6 +1707,7 @@ func start_forced_battle(entry: Dictionary, overrides: Dictionary = {}) -> void:
 	entry = entry.duplicate()
 	entry.merge(overrides, true)
 	GameState.forced_opponent_overrides = overrides.duplicate()
+	GameState.pick_up_a_playable_deck()
 
 	GameState.test_match_mode = false
 	GameState.current_opponent_name = str(entry.get("name", ""))
@@ -2065,6 +2066,10 @@ func _on_yes_pressed():
 	if current_opponent != null:
 		# A normal battle is never a TEST match — clear any leftover debug flag.
 		GameState.test_match_mode = false
+		var deck_problem := DeckValidationHelper.deck_problem(_current_player_deck_path())
+		if deck_problem != "" and Tournament.locked_cards_for(current_opponent.opponent_name).is_empty():
+			_handle_deck_validation_failure({"mode": "missing", "missing_lines": [deck_problem]})
+			return
 		# Deck-restriction gate.
 		if DeckValidationHelper.opponent_has_restrictions(current_opponent.restrictions) \
 				and Tournament.locked_cards_for(current_opponent.opponent_name).is_empty():

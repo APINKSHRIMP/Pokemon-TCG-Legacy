@@ -49,7 +49,6 @@ const INFO := {
 	},
 }
 
-const DECK_SIZE := 60
 ## Leader's position -> the chair across the table.
 const CHALLENGER_OFFSET := Vector2(0, 42)
 const PLAYER_CLEARANCE := 18.0
@@ -187,10 +186,10 @@ static func check_current_deck(id: String) -> Dictionary:
 	var size := 0
 	for n in _tally(DeckValidationHelper.load_deck_entries(current_deck_path())).values():
 		size += int(n)
-	if result["passed"] and size != DECK_SIZE:
+	if result["passed"] and size != DeckValidationHelper.DECK_SIZE:
 		result["passed"] = false
 		result["mode"] = "missing"
-		result["missing_lines"] = ["Your deck needs exactly %d cards. This one has %d." % [DECK_SIZE, size]]
+		result["missing_lines"] = ["Your deck needs exactly %d cards. This one has %d." % [DeckValidationHelper.DECK_SIZE, size]]
 	return result
 
 

@@ -45,6 +45,24 @@ const ENERGY_SUPERTYPE  := "energy"
 static func opponent_has_restrictions(restrictions: Dictionary) -> bool:
 	return not restrictions.is_empty()
 
+const DECK_SIZE := 60
+
+
+## Why this deck can't be played by anybody's rules ("" = it can). Debug mode's odd-sized decks are let through.
+static func deck_problem(deck_path: String) -> String:
+	var total := 0
+	var has_basic := false
+	for entry in load_deck_entries(deck_path):
+		total += int(entry["count"])
+		var card := GameDataManager.card(str(entry["id"]))
+		has_basic = has_basic or (str(card.get("supertype", "")) == "Pokémon" and "Basic" in card.get("subtypes", []))
+	if total == 0:
+		return "No deck found. Select a deck before battling."
+	if total != DECK_SIZE and not DebugMode.is_enabled():
+		return "Your deck has %d cards in it and it needs exactly %d." % [total, DECK_SIZE]
+	return "" if has_basic else "Your deck needs at least 1 Basic Pokémon."
+
+
 # Validates the given player deck file path against the restrictions dict.
 static func validate(deck_path: String, restrictions: Dictionary) -> Dictionary:
 	var result := {
