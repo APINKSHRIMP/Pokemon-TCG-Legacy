@@ -120,3 +120,5 @@
 - [x] Neo Genesis (neo1) • Rebuilt pack fronts and compared with supplied references.
 
 - [x] Jungle (base2) • Rebuilt pack fronts and compared with supplied references.
+
+- [x] Fossil (base3) • Rebuilt pack fronts and compared with supplied references.
