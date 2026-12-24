@@ -498,6 +498,14 @@ def city():
     s.icon("anchor", 1560, 1700)
     s.icon("fish", 2192, 1700)
     s.icon("rod", 3114, 1660)
+    for left,right in ((370,1970),(2126,3724)):
+        s.d.line([s.at(x,132+39*math.sin(x/103)+11*math.cos(x/41)) for x in range(left,right,16)],fill=(224,192,128),width=2)
+    for a,b in COLS.values():
+        s.d.line(s.at(a+40,578,b-40,578),fill=TEAL,width=2)
+    for box in ((3508,1220,3708,1270),(3490,1330,3728,1390),(2984,1204,3184,1384),(384,606,768,668)):
+        s.grass(s.mask(box))
+    s.icon("sail",2196,2130)
+    s.icon("sail",180,360)
     s.icon("liner", 1240, 2110)
     s.icon("sail", 3920, 1300)
     return s

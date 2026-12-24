@@ -210,15 +210,13 @@ def quay_lobby(r):
         d.polygon([(x-4,43),(x,43-h),(x+4,43)],'#ec6434')
         d.polygon([(x-2,43),(x,43-h//2),(x+2,43)],'#ffd170')
     pool(r,432,45,46,51,strength=123)
-    for x in (159,322):
-        d.rectangle((x-7,69,x+7,74),'#825c45')
-        for y in range(47,70):
-            width=5 if 51<y<65 else 8
-            d.line((x-width,y,x+width,y),'#987758')
-            d.line((x-width+2,y,x+width-4,y),'#e8cd9a')
-            d.point((x-2,y),'#fff1c8')
-    for x in range(341,453,12):
-        d.polygon([(x,155),(x+5,150),(x+10,155),(x+5,160)],'#42756b')
+    # Stone hearth with a brass fender and a stepped mantel.
+    d.rectangle((398,47,463,53),'#694739','#382836')
+    d.rectangle((400,47,461,50),'#d6ae79')
+    d.line((410,46,454,46),'#edbf66',2)
+    for x in range(412,455,7):
+        d.line((x,42,x,47),'#bc8553')
+    r.light(432,54)
     d=ImageDraw.Draw(r.over)
     for x in (185,295):
         d.line((x,6,x,28),'#513737',2)

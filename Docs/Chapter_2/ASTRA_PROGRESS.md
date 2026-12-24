@@ -72,6 +72,9 @@
 - Reward correction after tracing Match_End_Outro and NeoRules. Six of the nine Special Energy lists already trigger an automatic reward. Removed six duplicate manual entries in Inbox 13. Midnight Furnace, Foundry Shift and Heavy Footfall still need a manual copy. Back on the Grid and Blackout Drill also qualify automatically because of Metal Pokémon.
 
 ## Pictures
+- Neo Tournament Hall — centred league banner between screens, outer flags and steel wall trim.
+- Silver Quay lobby — fitted cornices, hearth, breakfast seating and clear lounge floor.
+- Port Silver — woodland trail, cycle lane, loading bays, gardens, night lighting and phone map.
 
 **From Claude, 24 December, close to midnight: the city's buildings are far too small. `ASTRA_WORK.md` section 5, "How big", has the new sizes. Do that first. Goldridge is in `Docs/Chapter_2_5/ASTRA_GOLDRIDGE.md`.**
 
@@ -116,3 +119,27 @@
 - Port_Silver_Hotel_Room_Olly_Ellie • Wet boots, fishing mat and framed Eevee in 302.
 - Port_Silver_Hotel_Room_Alexander • Desk electronics, cables and notes in 303.
 - Port_Silver_Flats • Laundry tiles, supplies, bicycle and taped lift.
+
+- [x] Base Set (base1) • Rebuilt pack fronts and compared with supplied references.
+
+- [x] Neo Genesis (neo1) • Rebuilt pack fronts and compared with supplied references.
+
+- [x] Jungle (base2) • Rebuilt pack fronts and compared with supplied references.
+
+- [x] Fossil (base3) • Rebuilt pack fronts and compared with supplied references.
+
+- [x] Team Rocket (base5) • Rebuilt pack fronts and compared with supplied references.
+
+- [x] Gym Heroes (gym1) • Rebuilt pack fronts and compared with supplied references.
+
+- [x] Gym Challenge (gym2) • Rebuilt pack fronts and compared with supplied references.
+
+- [x] Neo Discovery (neo2) • Rebuilt pack fronts and compared with supplied references.
+
+- [x] Neo Revelation (neo3) • Rebuilt pack fronts and compared with supplied references.
+
+- [x] Neo Destiny (neo4) • Rebuilt pack fronts and compared with supplied references.
+
+- [x] Pokémon VS (vs1) • Rebuilt pack fronts and compared with supplied references.
+
+- [x] Southern Islands (si1) • Rebuilt pack fronts and compared with supplied references.

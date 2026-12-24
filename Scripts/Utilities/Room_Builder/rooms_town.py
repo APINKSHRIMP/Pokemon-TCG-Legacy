@@ -91,8 +91,8 @@ def restaurant():
         r.stand(on_top(P[cloth], *things), x, base, tall=False)
         if chairs:
             if x != 66:
-                r.put(P["chair_right"], x - 34, base - 34)
-            r.put(P["chair_left"], x + 21, base - 34)
+                r.put(P["chair_right"], x - 29, base - 34)
+            r.put(P["chair_left"], x + 16, base - 34)
 
     table(66, 170, "table_cloth_red", (P["breakfast"], 3, 18), (P["plate"], 14, 30))
     table(66, 236, "table_cloth_white", (P["salad"], 3, 18), (P["fruit_plate"], 14, 30))
@@ -303,8 +303,8 @@ def tournament_hall():
     r = Room("Neo_Tournament_Hall", 40, 29, wall=(22, 0), floor=(0, 24))
     venues.arena(r, True)
     r.way_out("Neo_Tournament_Reception", mat=P["mat_red"])
-    r.hang(sign("NEO LEAGUE  PORT SILVER", board=(150, 42, 58, 255)), 320, 6)
-    for i, x in enumerate((52, 244, 396, 588)):
+    r.hang(sign("NEO LEAGUE  PORT SILVER", board=(150, 42, 58, 255)), 320, 19)
+    for i, x in enumerate((47, 593)):
         r.hang(banner(22, 38, (52, 78, 128) if i % 2 else (150, 42, 58), ball(12)), x, 7)
     # the middle of the floor
     r.put(ball(72, top=(196, 70, 84, 255)), 284, 210)
