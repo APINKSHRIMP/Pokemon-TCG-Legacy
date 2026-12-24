@@ -72,6 +72,7 @@
 - Reward correction after tracing Match_End_Outro and NeoRules. Six of the nine Special Energy lists already trigger an automatic reward. Removed six duplicate manual entries in Inbox 13. Midnight Furnace, Foundry Shift and Heavy Footfall still need a manual copy. Back on the Grid and Blackout Drill also qualify automatically because of Metal Pokémon.
 
 ## Pictures
+- Port Silver skyline — eleven-storey flats, hotel wings, civic halls, high streets, office towers, station, arena, crane and rooftop sleepers.
 - Salt and Shell — sea-green trim and open floor between the surf racks.
 - Island Cards — dark timber frame and surfboard display in the stock corner.
 - Train — brass riveted rails above the luggage rack and beneath the seating bays.

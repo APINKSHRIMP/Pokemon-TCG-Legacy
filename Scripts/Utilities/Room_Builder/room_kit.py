@@ -326,7 +326,30 @@ class Area:
             if cells:
                 layers.append((layer, z, cells))
         layers += self.more_layers()
+        # Preserve world FX coordinates in the fixed tile bank when a large
+        # town needs a wider sheet. Remap both image layers and scene cells.
+        if len(atlas) > across * (4096 // T):
+            old = across
+            fixed = first.height // T if first else 0
+            across = 128
+            gap = across - old
+
+            def expand(tiles):
+                head = []
+                for row in range(fixed):
+                    head.extend(tiles[row*old:(row+1)*old])
+                    head.extend([dark]*gap)
+                return head + tiles[fixed*old:]
+
+            def slot(i):
+                return i + min(fixed, i // old) * gap
+
+            atlas, glow = expand(atlas), expand(glow)
+            layers = [(name, z, [(x, y, slot(i)) for x, y, i in cells])
+                      for name, z, cells in layers]
         rows = (len(atlas) + across - 1) // across
+        if rows*T > 4096:
+            raise ValueError(f"{self.name} needs a larger tile bank")
         for tiles, ending in ((atlas, ""), (glow, "_Open_Lights")):
             if ending and all(tile is dark or not tile.getbbox() for tile in glow):
                 continue

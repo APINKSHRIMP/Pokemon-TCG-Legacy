@@ -159,7 +159,7 @@ def edges(t):
                 y = row*33+r.randrange(14,36)
                 if not -8 < y-trail(x) < 49 and all((x-u)**2+2*(y-v)**2>79**2 for u,v in ((740,90),(1510,145),(2610,170),(3360,80))):
                     kind = r.choice(kinds[:3] if math.sin(x/87)>0.4 else kinds[3:])
-                    t.tree(kind,x,y,solid=False)
+                    t.tree(kind,x,y,behind=True,solid=False)
                 x += r.randint(29,49)
     for x,y in ((740,90),(1510,145),(2610,170),(3360,80)):
         tufts(t,x-48,y-26,x+48,y+24,26)
@@ -251,7 +251,9 @@ def shop(t, name, cx, base, label=None, up=40, board=(38, 98, 112, 255), depth=N
         x, y = im.width//2 + dx, im.height-rise
         street.panel(d, x-span//2, y-29, span, 29, "#435269", LINE)
         street.door(d, x, y, name in ("arena", "station", "restaurant"))
-    glow = windows(im, t.rng)
+    depth = depth or round(im.height*.55)
+    im = street.shade_tower(street.crown(im,name))
+    glow = windows(im, t.rng,.55,.08)
     if name in town_kit.NEON:
         glow.alpha_composite(town_kit.neon(im))
     t.build(im, cx, base, depth, glow=glow)
@@ -376,22 +378,14 @@ def strawberry():
 def middle(t):
     """The flats, the hotel, the card mart, the town hall, the arena and the Bakushin tower."""
     # A: flats round a playground
-    t.lawn(384, 606, 768, 668)
     street.row(t, 452, 3, 0, flats=True)
     t.sign("FLATS", 578, 836, over=True)
     t.door("Port_Silver_Flats", 578, 876, "below", (42, 16))
-    t.flat(building("sandpit"), 704, 638)
-    for x, name in ((400, "round"), (460, "pink_small"), (540, "round_dark"), (600, "round")):
-        t.tree(name, x, 656)
-    t.set("bench", 500, 660, depth=10)
     bed(t, 384, 930, 520, 958, (0, 9, 10, 5))
     t.set("bench", 560, 956, depth=10)
     t.lamp(692, 962)
 
     # B: the Silver Quay hotel, its roof pool wing and its garden
-    t.lawn(896, 606, 1424, 660)
-    for i, x in enumerate(range(916, 1424, 56)):
-        t.tree(("palm", "round")[i % 2], x, 650)
     path(t, GOLD.crop((16, 16, 48, 48)), 1140, 886, 1228, 988)
     t.flat(carpet(34, 96, (166, 40, 60, 255)), 1184, 940)
     street.hotel(t)
@@ -409,8 +403,7 @@ def middle(t):
     t.nine(g4(0, 16704), 1568, 608, 1856, 704)
     for x in range(1600, 1856, 72):
         t.ground.paste(PAINT, (x + 34, 616, x + 36, 668))
-    for x, car in ((1598, "car_teal"), (1670, "car_white"), (1814, "car_gold")):
-        t.set(car, x, 662, depth=24)
+    t.set("car_teal",1598,662,depth=24)
     t.nine(g4(0, 16704), 1568, 700, 1656, 882)
     for y, car in ((742, "car_gold"), (806, "car_white")):
         t.set(car, 1608, y, depth=24)
@@ -423,11 +416,12 @@ def middle(t):
     t.set("bench", 1838, 906, depth=10)
 
     # D: the town hall, the museum and the clerks' garden
-    t.lawn(2136, 606, 2512, 668)
-    for x, name in ((2156, "round"), (2216, "topiary_tall"), (2360, "topiary_tall"), (2424, "round_dark"), (2492, "round")):
-        t.tree(name, x, 656) if not name.startswith("topiary") else t.set(name, x, 654, depth=9)
-    t.set("bench", 2272, 660, depth=10)
+    t.lawn(2136, 606, 2160, 852)
+    for y in (620,770,830):
+        t.set("topiary_leaf",2150,y,depth=8)
+    t.set("bench",2170,890,depth=10)
     path(t, SAND.crop((16, 16, 48, 48)), 2286, 880, 2342, 988)
+    t.pavement(FLAG,2512,594,2588,992)
     street.civic(t, 2314, 883)
     street.civic(t, 2456, 880, museum=True)
     t.door("Port_Silver_Town_Hall", 2314, 875, "below", (42, 16))
@@ -438,29 +432,24 @@ def middle(t):
         t.build(taxi(), x, 1036, depth=26)
 
     # E: the arena, home of the Neo Cup
-    street.booth(t, 2710)
+    street.booth(t, 2668)
     shop(t, "arena", 2901, 866)
-    street.booth(t, 3100)
+    street.booth(t, 3028, 932)
     t.sign("NEO CUP", 2900, 786, (132, 34, 58, 255), over=True)
     t.door("Neo_Tournament_Reception", 2900, 858, "below", (42, 16))
     path(t, BRICK.crop((16, 16, 48, 48)), 2856, 868, 2944, 988)
     for x in (2800, 3002):
         t.set("banner_moon", x, 906, depth=8)
     tent(t, 2846, 950)
-    for x in (2648, 2664, 2752, 3060, 3164, 3180):
-        t.set("pot", x, 900, depth=8)
+    for x in (2648, 2664, 2752, 3164, 3180):
+        t.set("pot", x, 918, depth=8)
     t.ground.paste((236, 232, 214, 255), (2972, 912, 3000, 934))
     t.ground.paste((250, 248, 236, 255), (2974, 914, 2998, 932))
-    t.set("cone", 3012, 938, depth=7)
     t.set("cone", 2960, 938, depth=7)
     t.lamp(3134, 966, light=False)
     t.lamp(2640, 966)
     t.lamp(2820, 984)
-    t.lawn(2640, 606, 2760, 700)
-    t.lawn(3040, 660, 3184, 740)
-    for x, y, name in ((2664, 660, "round"), (2726, 688, "pink_small"), (3066, 726, "round_dark"), (3150, 726, "round")):
-        t.tree(name, x, y)
-    t.build(taxi(), 3160, 584, depth=26)
+    street.offices(t,3158,916,"#567879")
 
     # F: the Bakushin tower
     tower(t, 3497, 900)
@@ -659,8 +648,8 @@ def tower(t, cx, base):
         t.set("topiary_tall", x, 926, depth=9)
         t.lamp(x + (-18 if x < cx else 18), 984)
     t.lawn(3328, 760, 3384, 900)
-    t.lawn(3612, 760, 3728, 900)
-    for x, y, name in ((3356, 830, "round_dark"), (3356, 890, "round"), (3640, 830, "round"), (3696, 820, "round_dark"), (3640, 892, "pink_small"), (3700, 890, "round")):
+    street.offices(t,3672,930,"#706d82")
+    for x, y, name in ((3356, 830, "round_dark"), (3356, 890, "round")):
         t.tree(name, x, y)
 
 
@@ -814,8 +803,8 @@ def lower(t):
     for x in (1328, 1398):
         t.build(taxi(), x, 1450, depth=26)
     t.door("Port_Silver_Station", 1184, 1381, "below", (42, 16))
-    t.lawn(896, 1300, 1064, 1360)
-    for x, name in ((924, "round"), (984, "pink_small"), (1040, "round_dark")):
+    t.lawn(896, 1300, 1016, 1360)
+    for x, name in ((924, "round"), (984, "pink_small")):
         t.tree(name, x, 1350)
     t.lawn(1326, 1104, 1428, 1240)
     for x, y, name in ((1352, 1160, "round"), (1404, 1160, "round_dark"), (1378, 1226, "pink_small")):
@@ -834,22 +823,13 @@ def lower(t):
     t.door("Port_Silver_Food_Hall", 1728, 1381, "below", (42, 16))
     street.market(t, 1876, 1389, "BAKERY", "#a04c38")
     t.set("stall_red", 1602, 1384, depth=26)
-    t.set("stall_blue", 1620, 1260, depth=24)
-    t.set("stall_pink", 1620, 1180, depth=24)
-    for x, name in ((1564, "crate"), (1580, "crates_brown"), (1660, "crate_brown"), (1646, "box_orange")):
-        t.set(name, x, 1270, depth=9)
-    street.market(t, 1796, 1180, "ARCADE", "#613978")
-    claw_machine(t, 1888, 1176)
-    t.set("bench", 1700, 1260, depth=10)
-    for x, y, name in ((1750, 1258, "round"), (1880, 1262, "round_dark")):
-        t.tree(name, x, y)
+    street.market(t, 1580, 1300, "ARCADE", "#613978")
+    claw_machine(t, 1556, 1372)
 
     # D: the gift shop, a bandstand and the greengrocer
-    t.lawn(2264, 1104, 2516, 1262)
+    t.lawn(2104, 1218, 2224, 1330)
     street.bandstand(t)
-    path(t, LIGHT.crop((16, 16, 32, 32)), 2380, 1250, 2412, 1264)
-    for x, y, name in ((2286, 1150, "round"), (2500, 1140, "round_dark"), (2290, 1250, "pink_small"), (2500, 1250, "pink_small")):
-        t.tree(name, x, y)
+    path(t, LIGHT.crop((16, 16, 48, 48)), 2150, 1320, 2182, 1354)
     path(t, SAND.crop((16, 16, 48, 48)), 2276, 1380, 2332, 1484)
     street.market(t, 2304, 1389, "GIFTS", "#a2495e", True)
     street.market(t, 2452, 1389, "GREENGROCER", "#407459")
@@ -859,10 +839,10 @@ def lower(t):
     t.set("bench", 2220, 1392, depth=10)
 
     # E: a court, the club, Pier Nine and the evening garden
-    court(t, 2648, 1108)
-    t.lawn(2824, 1108, 3184, 1176)
-    for x, name in ((2846, "round"), (2910, "pink_small"), (2976, "round_dark"), (3040, "pink_small"), (3104, "round"), (3164, "round_dark")):
-        t.tree(name, x, 1166)
+    court(t, 3010, 1098)
+    t.lawn(2642, 1100, 2790, 1140)
+    for x, name in ((2668, "round_dark"), (2720, "pink_small"), (2770, "round")):
+        t.tree(name, x, 1132)
     shop(t, "club", 2712, 1384, "CLUB UMBREON", 70, (52, 28, 92, 255))
     shop(t, "restaurant", 2874, 1361, "PIER NINE", 92, (110, 40, 44, 255))
     t.lawn(2984, 1204, 3184, 1384)
@@ -883,7 +863,7 @@ def lower(t):
     t.lamp(3108, 1474)
 
     # F: the topiary garden and the theatre
-    t.lawn(3480, 1100, 3728, 1172)
+    t.lawn(3504, 1100, 3728, 1172)
     for i, x in enumerate(range(3500, 3720, 38)):
         t.set(("topiary_leaf", "topiary_tall", "topiary")[i % 3], x, 1140, depth=9)
     t.hedge(3500, 1146, 3560, 1168)
@@ -1052,7 +1032,7 @@ def docks(t):
     shop(t, "warehouse", 452, 1744)
     stack(t, 806, 1700, (("green",), ("blue",)))
     shop(t, "warehouse", 984, 1744)
-    t.build(building("crane"), 702, 1802, depth=20, inset=60)
+    t.build(street.gantry(building("crane")), 702, 1802, depth=20, inset=60)
     t.set("crate", 652, 1908, depth=10)
     t.set("crates_brown", 372 + 24, 1770, depth=10)
     t.set("crate_tall", 412, 1772, depth=10)
@@ -1260,10 +1240,10 @@ def readable(t):
         ("Sign_Burger_Van", "Burgers\nSmall, medium or are you sure?", 424, 1322, 70),
         ("Sign_Food_Hall", "Food Hall\nSmell everything. Pay for some of it.", 1728, 1388, 110),
         ("Sign_Bakery", "Bakery\nWe bake all night, so please buy a bun and keep us awake.", 1872, 1384, 70),
-        ("Sign_Arcade", "Arcade\nOut of order: the racing game, the photo booth and the front door.", 1790, 1178, 70),
-        ("Sign_Claw", "A keyring is wedged against the glass. It's a really good keyring.", 1888, 1174, 18),
+        ("Sign_Arcade", "Arcade\nOut of order: the racing game, the photo booth and the front door.", 1580, 1298, 70),
+        ("Sign_Claw", "A keyring is wedged against the glass. It's a really good keyring.", 1556, 1370, 18),
         ("Sign_Gifts", "Silver Gifts\nPresents for everybody you forgot about until now.", 2304, 1389, 120),
-        ("Sign_Bandstand", "Bandstand\nBrass band every Sunday. Peace and quiet every Monday.", 2396, 1258, 90),
+        ("Sign_Bandstand", "Bandstand\nBrass band every Sunday. Peace and quiet every Monday.", 2166, 1326, 90),
         ("Sign_Club", "Club Umbreon\nWe open when it gets dark and close when it stops.", 2716, 1384, 110),
         ("Sign_Pier_Nine", "Pier Nine\nThere isn't a pier, and nobody's ever found the other eight.", 2874, 1360, 90),
         ("Sign_Theatre", "Theatre\nTonight: a very long play about a lighthouse. Tomorrow: the other half.", 3404, 1384, 90),
@@ -1289,7 +1269,7 @@ def places(t):
                        ("Burglar_Start", 1800, 470), ("Burglar_Escape", 2256, 476), ("Tower_Front", 3497, 930), ("Silver_Meet", 1765, 957),
                        ("Gang_1", 493, 1265), ("Gang_2", 592, 1274), ("Gang_3", 701, 1267), ("Gang_4", 542, 1326), ("Gang_5", 657, 1328), ("Gang_6", 478, 1376),
                        ("Gang_7", 600, 1380), ("Gang_8", 708, 1374), ("Gang_9", 546, 1412), ("Gang_10", 658, 1410),
-                       ("Gang_Street_1", 873, 703), ("Gang_Street_2", 2400, 712), ("Gang_Street_3", 3402, 1210), ("Gang_Street_4", 736, 1818)):
+                       ("Gang_Street_1", 873, 703), ("Gang_Street_2", 2190, 932), ("Gang_Street_3", 3498, 1210), ("Gang_Street_4", 736, 1818)):
         t.marker(name, x, y)
     t.person("Tourist With A Map", 1978, 482)
     t.person("School Kid Harvey", 2486, 1446)
@@ -1339,7 +1319,7 @@ def cycleway(t):
         for _ in range(64):
             x,y=r.randint(x0,x1-19),r.choice((515,531,556,582,1014,1030,1062))+r.randint(-3,3)
             d.line((x,y,x+r.randint(2,18),y),r.choice(('#536f71','#688b80') if y>575 and y<590 else ('#535c69','#69727e')))
-    for x,y,c in ((514,537,'navy'),(593,537,'red'),(1350,535,'teal'),(2410,535,'white'),
+    for x,y,c in ((1366,533,'red'),(940,535,'teal'),(2410,535,'white'),
                   (3050,534,'blue'),(3540,535,'dark'),(3610,535,'gold'),
                   (452,1030,'white'),(955,1031,'teal'),(2680,1030,'navy'),(3150,1031,'red')):
         t.set('car_'+c,x,y,depth=21)
@@ -1388,8 +1368,8 @@ def neighbourhoods(t):
     for x in (3576,3642):
         t.set('bench',x,1292,depth=10)
     t.set('bench',3680,1466,depth=10)
-    bed(t,3334,1120,3450,1150,(0,3,5))
-    for x,y in ((497,1815),(954,1864),(2480,1034)):
+    bed(t,3334,1100,3450,1122,(0,3,5))
+    for x,y in ((497,1815),(954,1864),(2280,1034)):
         t.build(delivery(),x,y,depth=19)
     for x,y in ((397,1854),(582,1668),(803,1836),(1040,1796)):
         for dx,dy,key in ((0,0,'crates_brown'),(28,3,'crate_tall'),(13,16,'crate')):
