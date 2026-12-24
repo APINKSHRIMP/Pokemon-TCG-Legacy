@@ -72,6 +72,7 @@
 - Reward correction after tracing Match_End_Outro and NeoRules. Six of the nine Special Energy lists already trigger an automatic reward. Removed six duplicate manual entries in Inbox 13. Midnight Furnace, Foundry Shift and Heavy Footfall still need a manual copy. Back on the Grid and Blackout Drill also qualify automatically because of Metal Pokémon.
 
 ## Pictures
+- Town Hall — warm stone wall trim behind the registration queue and waiting seats.
 - Port Silver Station — metal edging above platforms and at the concourse exit.
 - Keepsakes — rosewood trim around the display shelves and doll counters.
 - Silver Cards — slate cornice and bare boards around the match table.
