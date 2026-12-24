@@ -368,6 +368,12 @@ func _walk(map_name: String) -> void:
 			var size: Vector2 = shape.shape.get_rect().size * shape.global_scale.abs()
 			if not _is_near(walked, Rect2(shape.global_position - size * 0.5, size)):
 				print("SAVED UNREACHABLE %s %s %s at %s" % [map_name, home.name, shape.name, shape.global_position])
+	var stands: Array = seen.keys().map(func(cell: Vector2i) -> Vector2: return origin + Vector2(cell) * step)
+	for body in get_tree().get_nodes_in_group("npcs") + get_tree().get_nodes_in_group("opponents"):
+		var short := _talk_gap(player, stands, body.global_position)
+		if body.visible and short > 0.0:
+			var who: String = body.npc_name if "npc_name" in body else body.opponent_name
+			print("SAVED CAN'T TALK %s %s at %s, %.1f too far" % [map_name, who, body.global_position, short])
 	var path := "res://NPC_and_Opponent_Data/Characters/%s.json" % scene.get_map_data_name()
 	if FileAccess.file_exists(path):
 		var cast: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -375,8 +381,9 @@ func _walk(map_name: String) -> void:
 			for who in cast.get(group, {}):
 				var home: Transform2D = MapManager._opponents_container.global_transform
 				for at: Array in _spots_of(cast[group][who]):
-					if not _is_near(walked, Rect2(home * Vector2(at[0], at[1]), Vector2.ONE)):
-						print("SAVED UNREACHABLE %s %s %s at %s" % [map_name, group, who, at])
+					var short := _talk_gap(player, stands, home * Vector2(at[0], at[1]))
+					if short > 0.0:
+						print("SAVED CAN'T TALK %s %s at %s, %.1f too far" % [map_name, who, at, short])
 	for pickup: EvoItemPickup in get_tree().get_nodes_in_group(EvoItemPickup.GROUP):
 		if not _is_near(walked, Rect2(pickup.global_position, Vector2.ONE)):
 			print("SAVED UNREACHABLE %s item on the ground %s at %s" % [map_name, pickup.pickup_id, pickup.global_position])
@@ -413,7 +420,29 @@ func _ground_cells(scene: Node) -> Dictionary:
 	return out
 
 
-## Can the player stand close enough to talk to it?
+## How far the player's talking circle falls short of somebody standing at `where`, from the best place to stand.
+func _talk_gap(player: CharacterBody2D, stands: Array, where: Vector2) -> float:
+	var gap := func(at: Vector2) -> float:
+		var circle := at + Vector2(-1.0, 1.0)
+		return circle.distance_to(circle.clamp(where + Vector2(-11.0, -10.0), where + Vector2(11.0, 15.0))) - 26.0
+	var best := INF
+	var spot := Vector2.ZERO
+	for at: Vector2 in stands:
+		var short: float = gap.call(at)
+		if short < best:
+			best = short
+			spot = at
+		if best <= 0.0:
+			return best
+	for push in 8:
+		for way: Vector2 in [Vector2(signf(where.x - spot.x), 0.0), Vector2(0.0, signf(where.y - spot.y))]:
+			if not player.test_move(Transform2D(0.0, spot), way):
+				spot += way
+				best = minf(best, gap.call(spot))
+	return best
+
+
+## Can the player stand close enough to use it?
 func _is_near(walked: Dictionary, spot: Rect2) -> bool:
 	var reach := spot.grow(TALK_DISTANCE)
 	for x in range(floori(reach.position.x / 8.0), ceili(reach.end.x / 8.0) + 1):

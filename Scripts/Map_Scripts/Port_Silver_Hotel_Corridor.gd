@@ -3,4 +3,4 @@ extends BaseMapScene
 func get_scene_path() -> String: return "res://Scenes/Map_Scenes/Port_Silver_Hotel_Corridor.tscn"
 func get_map_data_name() -> String: return "Port_Silver_Hotel_Corridor"
 func get_bgm_path() -> String: return SoundManagerScript.BGM_HOTEL
-func get_default_spawn() -> Vector2: return Vector2(336, 190)
+func get_default_spawn() -> Vector2: return Vector2(48, 82)

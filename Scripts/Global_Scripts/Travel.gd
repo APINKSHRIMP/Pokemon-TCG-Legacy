@@ -43,6 +43,7 @@ const STOLEN_PASS_TEXT := "I can't get through without my travel pass, and I don
 const LAST_TRAIN_TEXT := "The last train has already left. The board says the next one is in the morning."
 const NOT_RUNNING_TEXT := "The board says there are no trains running from this platform today."
 const SPARE_PLATFORM_TEXT := "There's a chain across the stairs. This platform isn't being used."
+const PLATFORM_2_TEXT := "This is the platform for Goldenrod. Trains to Celeste Harbour go from Platform 1."
 const FOLLOWER_TEXT := "The sign says no Pokémon on the train unless they're in a Poké Ball. I'll have to take %s home first."
 const TRAIN_ASK := "Take the train to %s? The journey takes 4 hours."
 
@@ -121,8 +122,8 @@ static func is_built(map_name: String) -> bool:
 
 ## BaseMapScene._locked_door_text: why the platform door from `from_map` won't open, "" when it does.
 static func locked_text(from_map: String, target_map: String) -> String:
-	if from_map == HARBOUR_STATION and target_map == SPARE_PLATFORM:
-		return SPARE_PLATFORM_TEXT
+	if target_map == SPARE_PLATFORM:
+		return SPARE_PLATFORM_TEXT if from_map == HARBOUR_STATION else PLATFORM_2_TEXT
 	if str(TRAINS.get(from_map, "")) != target_map:
 		return ""
 	if not has_pass():

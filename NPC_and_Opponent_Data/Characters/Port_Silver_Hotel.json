@@ -52,10 +52,7 @@
   },
   "opponents": {
     "Rounders Player Desmond": {
-      "at": [
-        239,
-        430
-      ],
+      "at": [84, 238],
       "move": "idle_random",
       "says": {
         "meet": "I asked the front desk to ring me at seven. They did. It was the wrong seven.",
@@ -81,10 +78,7 @@
       "sleeve": "Slowpoke"
     },
     "Skier Anders": {
-      "at": [
-        538,
-        447
-      ],
+      "at": [176, 262],
       "move": "idle_random",
       "says": {
         "meet": "I booked two weeks in the snow. This is a harbour. I've written a very strongly worded postcard.",

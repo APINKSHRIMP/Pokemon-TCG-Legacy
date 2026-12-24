@@ -43,6 +43,7 @@ const INFO := {
 		"boss": "Neo Challenge Clair",
 		"entry_flag": "neo_tournament_entered",
 		"won_flag": "neo_tournament_complete",
+		"prize_set": "vs1",
 		"starts": 10,
 		"fee": 200,
 		"change_fee": 50,
@@ -106,8 +107,10 @@ static func of_map(map_name: String) -> String:
 	return ""
 
 
-## Does every leader have a deck to play?
+## Does every leader have a deck to play, and do the prize packs exist?
 static func is_ready(id: String) -> bool:
+	if INFO[id].has("prize_set") and GameDataManager.set_cards(str(INFO[id]["prize_set"])).is_empty():
+		return false
 	return everyone(id).all(func(leader: String) -> bool:
 		return AssetLookup.deck_path(str(CharacterSchedule.merge_constants({}, "opponents", leader).get("deck", ""))) != "")
 

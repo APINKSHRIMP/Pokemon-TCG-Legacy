@@ -10,10 +10,7 @@
   },
   "npcs": {
     "Silver Trainspotter": {
-      "at": [
-        250,
-        238
-      ],
+      "at": [112, 78],
       "days": "1-7",
       "times": "M,A,E",
       "move": "idle_up",
@@ -23,10 +20,7 @@
       }
     },
     "Hat Box Lady": {
-      "at": [
-        300,
-        345
-      ],
+      "at": [320, 214],
       "days": "1-7",
       "times": "A,E",
       "move": "idle_random",
@@ -38,10 +32,7 @@
   },
   "opponents": {
     "Commuter Adrian": {
-      "at": [
-        478,
-        143
-      ],
+      "at": [350, 138],
       "move": "idle_random",
       "says": {
         "meet": "The 8:15 is delayed because the 7:45 is still here. It's a nice train. I've got to know it.",
@@ -67,10 +58,7 @@
       "sleeve": "Pikachu_Kzzzap_White"
     },
     "Left Luggage Basil": {
-      "at": [
-        462,
-        339
-      ],
+      "at": [428, 210],
       "move": "idle_random",
       "says": {
         "meet": "If nobody collects something in thirty days, I get to wear it.",

@@ -10,10 +10,7 @@
   },
   "npcs": {
     "Card Mart Regular": {
-      "at": [
-        420,
-        330
-      ],
+      "at": [290, 196],
       "days": "1-7",
       "times": "M,A,E",
       "move": "idle_random",
@@ -23,10 +20,7 @@
       }
     },
     "Card Mart Mum": {
-      "at": [
-        180,
-        330
-      ],
+      "at": [92, 200],
       "days": "1-7",
       "times": "A,E",
       "move": "idle_random",

@@ -7,6 +7,7 @@ extends PartyCutscene
 const THIEF := "Burglar"
 const CREEP_SPEED := 26.0
 const RUN_SPEED := 130.0
+const BAG := preload("res://Image_Assets/Map_Objects/Black_Bag.png")
 const LATER_TEXT := "Later that night..."
 const STOLEN_NOTICE := "Your cards, your money and your travel pass have all been stolen!\nAnd so have all of Ellie's."
 
@@ -88,10 +89,15 @@ func run() -> void:
 	player_face("right" if seats[""].x < middle.x else "left")
 	for who in ORDER:
 		add_friend(who, seats[who], "right" if seats[who].x < middle.x else "left")
+	var bag := Sprite2D.new()
+	bag.texture = BAG
+	bag.z_index = -2
+	map.add_child(bag)
+	bag.global_position = marker("Player_Bag")
 	await wait(1.2)
 	await lines(TALK)
 	var stolen := [false]
-	_steal_the_bag(rack, stolen)
+	_steal_the_bag(rack, bag, stolen)
 	await lines(HEART)
 	await lines(PLANS)
 	close_box()
@@ -125,7 +131,7 @@ func run() -> void:
 	SceneCache.change_scene(Travel.MAPS % SilverStory.STATION)
 
 
-func _steal_the_bag(rack: Vector2, done: Array) -> void:
+func _steal_the_bag(rack: Vector2, bag: Sprite2D, done: Array) -> void:
 	var way_in := marker("Thief_Enter")
 	var thief := add_person(THIEF, way_in)
 	thief.modulate.a = 0.0
@@ -138,6 +144,7 @@ func _steal_the_bag(rack: Vector2, done: Array) -> void:
 	await _look_about(thief, ["left", "right", "down"])
 	thief.face("up")
 	await wait(1.2)
+	bag.queue_free()
 	await _look_about(thief, ["down", "left", "right"])
 	await send_away(THIEF, marker("Thief_Exit"), RUN_SPEED)
 	done[0] = true

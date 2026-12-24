@@ -116,6 +116,9 @@ size = Vector2(86, 42)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_167"]
 size = Vector2(120, 82)
 
+[sub_resource type="RectangleShape2D" id="Stall_Counter"]
+size = Vector2(156, 10)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_170"]
 size = Vector2(156, 24)
 
@@ -6162,8 +6165,8 @@ texture = SubResource("GradientTexture2D_157")
 texture_scale = 1.328125
 
 [node name="Solid169" type="CollisionShape2D" parent="Collision"]
-position = Vector2(1020, 794)
-shape = SubResource("RectangleShape2D_170")
+position = Vector2(1020, 787)
+shape = SubResource("Stall_Counter")
 
 [node name="Solid171" type="CollisionShape2D" parent="Collision"]
 position = Vector2(1020, 724.5)

@@ -318,6 +318,9 @@ func _start_pack_opening() -> void:
 		var pack_id_for_set : String = _current_pack_art.rsplit("_", true, 1)[0]
 		_pack_cards   = _generate_pack_cards(pack_id_for_set)
 		_new_card_ids = _save_cards_to_player(pack_id_for_set, _pack_cards)
+	if _pack_cards.is_empty():
+		_open_next_pack()
+		return
 	_current_card_index = 0
 
 	# Go straight from the buy press to the finished row of cards — no fade-in, no tear, no cardback

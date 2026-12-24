@@ -10,10 +10,7 @@
   },
   "npcs": {
     "Free Sample Man": {
-      "at": [
-        420,
-        240
-      ],
+      "at": [264, 156],
       "days": "1-7",
       "times": "M,A,E",
       "move": "idle_random",
@@ -23,10 +20,7 @@
       }
     },
     "Wonky Trolley Lady": {
-      "at": [
-        180,
-        240
-      ],
+      "at": [126, 184],
       "days": "1-7",
       "times": "A,E",
       "move": "idle_random",

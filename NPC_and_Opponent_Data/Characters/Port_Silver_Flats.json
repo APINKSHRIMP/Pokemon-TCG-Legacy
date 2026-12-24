@@ -10,10 +10,7 @@
   },
   "npcs": {
     "Waiting For The Lift": {
-      "at": [
-        300,
-        190
-      ],
+      "at": [208, 100],
       "days": "1-7",
       "times": "M,A,E",
       "move": "idle_up",
@@ -23,10 +20,7 @@
       }
     },
     "Third Floor Neighbour": {
-      "at": [
-        440,
-        330
-      ],
+      "at": [330, 196],
       "days": "2-7",
       "times": "M,A",
       "move": "idle_random",
@@ -36,10 +30,7 @@
       }
     },
     "Washing Machine Fan": {
-      "at": [
-        430,
-        170
-      ],
+      "at": [334, 98],
       "days": "1-7",
       "times": "A,E",
       "move": "idle_up",
@@ -51,10 +42,7 @@
   },
   "opponents": {
     "Launderette Yvonne": {
-      "at": [
-        98,
-        165
-      ],
+      "at": [290, 112],
       "move": "idle_random",
       "says": {
         "meet": "I put one red sock in with everyone's sheets. Don't tell the third floor.",

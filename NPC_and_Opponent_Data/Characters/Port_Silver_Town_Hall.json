@@ -10,10 +10,7 @@
   },
   "npcs": {
     "Ticket Four Hundred And Twelve": {
-      "at": [
-        120,
-        330
-      ],
+      "at": [122, 184],
       "days": "1-7",
       "times": "M,A,E",
       "move": "idle_random",
@@ -23,10 +20,7 @@
       }
     },
     "Councillor Winterbourne": {
-      "at": [
-        300,
-        340
-      ],
+      "at": [150, 222],
       "days": "1-7",
       "times": "M,A",
       "move": "idle_random",
@@ -38,10 +32,7 @@
   },
   "opponents": {
     "IT Support Graham": {
-      "at": [
-        490,
-        232
-      ],
+      "at": [342, 116],
       "move": "idle_random",
       "says": {
         "meet": "Have you tried turning it off and on again? Sorry. I say that in my sleep.",

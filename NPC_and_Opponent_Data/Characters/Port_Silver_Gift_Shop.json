@@ -10,10 +10,7 @@
   },
   "npcs": {
     "Souvenir Hunter": {
-      "at": [
-        420,
-        240
-      ],
+      "at": [230, 160],
       "days": "1-7",
       "times": "M,A,E",
       "move": "idle_random",
