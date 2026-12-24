@@ -72,6 +72,7 @@
 - Reward correction after tracing Match_End_Outro and NeoRules. Six of the nine Special Energy lists already trigger an automatic reward. Removed six duplicate manual entries in Inbox 13. Midnight Furnace, Foundry Shift and Heavy Footfall still need a manual copy. Back on the Grid and Blackout Drill also qualify automatically because of Metal Pokémon.
 
 ## Pictures
+- Keepsakes — rosewood trim around the display shelves and doll counters.
 - Silver Cards — slate cornice and bare boards around the match table.
 - Quayside Flats — olive wall caps around the residents’ lounge and laundry.
 - Food Hall — dark market timber trim around the stone aisles and service counter.
