@@ -72,6 +72,10 @@
 - Reward correction after tracing Match_End_Outro and NeoRules. Six of the nine Special Energy lists already trigger an automatic reward. Removed six duplicate manual entries in Inbox 13. Midnight Furnace, Foundry Shift and Heavy Footfall still need a manual copy. Back on the Grid and Blackout Drill also qualify automatically because of Metal Pokémon.
 
 ## Pictures
+- Goldridge Ridge — summit square, launch stage, weather station and lookout.
+- Silph Lobby — reader portal and glass service desks.
+- Silph Lab — transfer pods, workbenches and printer.
+- Goldridge Arena — circular stage, 40 seats and blank 440 × 128 bracket screen.
 - Goldridge Harbour — five terraces, station, market, pier and cable station.
 - Gold Pan — lodge bar, miners’ tables and fire.
 - Gold Pan bunk room — four bunks and a low bed.
