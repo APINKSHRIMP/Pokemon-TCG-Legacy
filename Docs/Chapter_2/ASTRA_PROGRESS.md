@@ -72,6 +72,12 @@
 - Reward correction after tracing Match_End_Outro and NeoRules. Six of the nine Special Energy lists already trigger an automatic reward. Removed six duplicate manual entries in Inbox 13. Midnight Furnace, Foundry Shift and Heavy Footfall still need a manual copy. Back on the Grid and Blackout Drill also qualify automatically because of Metal Pokémon.
 
 ## Pictures
+- Goldridge Harbour — five terraces, station, market, pier and cable station.
+- Gold Pan — lodge bar, miners’ tables and fire.
+- Gold Pan bunk room — four bunks and a low bed.
+- Assay Office — brass scales and drawers behind barred windows.
+- Goldridge Mine — quartz, rails, panning stream and fishing lake.
+- Port Silver Station — Platform 2 return point for Goldridge.
 - Port Silver skyline — eleven-storey flats, hotel wings, civic halls, high streets, office towers, station, arena, crane and rooftop sleepers.
 - Salt and Shell — sea-green trim and open floor between the surf racks.
 - Island Cards — dark timber frame and surfboard display in the stock corner.
@@ -107,6 +113,7 @@
 - Port Silver exterior • Walled terraces and Quayside Flats, joined hotel wings, civic pair, markets, station taxis, arena booths and matching warehouses. Day, night and walk checked. 0 content errors.
 
 ### For Claude
+- Goldridge arrivals use the disabled return shape at Platform 2. The active Town_3 gate keeps its existing lock until Travel unlocks Goldridge.
 - Train_View PNGs ready. Draw behind Ground (z below -3), y=0, glass y=24–52. Loop Sky/Sea/Shore/Near, then City and Station once. Player_Bag is a prop above the aisle.
 - Dev_Check reported unresolved uid://bu728heuvb32t in the shop and custom_samplers errors on Port Silver. Screenshots and walk output saved.
 

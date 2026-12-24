@@ -37,6 +37,9 @@ def station():
         r.stand(P["gate_right"], x + 32, 116, depth=20)
     r.wall_door(P["door_glass"], "TrainStation", 184)
     r.wall_door(P["door_glass"], "Town_3", 294)
+    # Arrival only. Travel keeps control of the existing Platform 2 lock.
+    r.door("Goldridge_Harbour",294,61,"below")
+    r.arrivals.add("Goldridge_Harbour")
     r.marker("Train_Arrival", 184, 84)
     # tickets, and the board nobody believes
     office = P["ticket_office"].copy()
