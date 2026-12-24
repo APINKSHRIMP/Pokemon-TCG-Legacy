@@ -309,6 +309,22 @@
 				"label": "#446 still the menu track back on the pause menu"
 			},
 			{
+				"expect": "focus() == 'coins_tile'",
+				"show": "focus()",
+				"label": "the cursor is back on Coins"
+			},
+			{
+				"pad": "B"
+			},
+			{
+				"wait": 0.8
+			},
+			{
+				"expect": "focus() == 'style_tile'",
+				"show": "focus()",
+				"label": "B goes back to the first page, on Customise"
+			},
+			{
 				"pad": "B"
 			},
 			{
@@ -614,7 +630,10 @@
 				1000,
 				900
 			],
-			"facing": "down"
+			"facing": "down",
+			"pre": [
+				"GS.set_flag('silver_gold_theme')"
+			]
 		},
 		"steps": [
 			{
@@ -1345,14 +1364,16 @@
 				"label": "juice greeting Yes/No"
 			},
 			{
-				"pad": "A"
-			},
-			{
-				"wait": 1.5
-			},
-			{
+				"repeat": [
+					{
+						"pad": "A"
+					},
+					{
+						"wait": 0.8
+					}
+				],
 				"until": "message().contains('delicious')",
-				"timeout": 6,
+				"timeout": 12,
 				"label": "the 'delicious' line"
 			},
 			{
@@ -2218,9 +2239,12 @@
 				1000,
 				900
 			],
-			"facing": "down"
+			"facing": "down",
+			"pre": [
+				"GS.grant_starter_deck('Fire Shock Starter Deck')"
+			]
 		},
-		"note": "The slot has no deck chosen, so the match is lost at once (empty hand) - the quickest real battle round trip.",
+		"note": "Forfeits as soon as the match is up - the quickest real battle round trip.",
 		"steps": [
 			{
 				"until": "opp_mover() != null",
@@ -2273,6 +2297,12 @@
 				"until": "match_main() != null",
 				"timeout": 30,
 				"label": "match loaded"
+			},
+			{
+				"wait": 3.0
+			},
+			{
+				"call": "match_main().end_game()"
 			},
 			{
 				"repeat": [

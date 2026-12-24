@@ -89,6 +89,8 @@ var _tiles: Dictionary = {}      # tile id -> its container
 var _page: String = PAGE_MAIN
 ## The main page's tile that was opened, so Back lands on it again.
 var _page_tile: String = "cards"
+## The tile that opened the sub-menu on show, so leaving it lands the cursor there again.
+var _opened_from: Control = null
 var tweens: Dictionary = {}
 var quit_dialog: CanvasLayer = null
 var is_overlay: bool = false
@@ -236,15 +238,17 @@ func _close_overlay() -> void:
 # ============================================================
 # MUSIC
 # ============================================================
-# BaseMapScene pauses us on the way into a sub-menu and resumes on the way back.
+# BaseMapScene calls these on the way into a sub-menu and on the way back.
 func pause_music() -> void:
 	if audio_player != null and is_instance_valid(audio_player) and audio_player.playing:
 		audio_player.stream_paused = true
 
 
-func resume_music() -> void:
+func back_from_submenu() -> void:
 	if audio_player != null and is_instance_valid(audio_player):
 		audio_player.stream_paused = false
+	if InputDevice.using_nav() and _opened_from != null and is_ancestor_of(_opened_from):
+		_opened_from.grab_focus()
 
 
 ## ANY SCREEN SHAPE: the tile mosaic is authored at 1920x1080.
@@ -437,6 +441,7 @@ func _on_tile_input(event: InputEvent, id: String) -> void:
 
 
 func _open_tile(opens: String) -> void:
+	_opened_from = get_viewport().gui_get_focus_owner()
 	if opens.begins_with("page:"):
 		show_page(opens.trim_prefix("page:"))
 	elif opens == "phone":

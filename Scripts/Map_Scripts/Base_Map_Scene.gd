@@ -849,8 +849,8 @@ func close_submenu_overlay(restore_menu: bool = true) -> void:
 		_menu_canvas_layer.visible = true
 	if _menu_instance != null and is_instance_valid(_menu_instance):
 		_menu_instance.set_process_input(true)
-		if _menu_instance.has_method("resume_music"):
-			_menu_instance.resume_music()
+		if _menu_instance.has_method("back_from_submenu"):
+			_menu_instance.back_from_submenu()
 	# Top the pools back up for the next pick (skips anything cached).
 	SceneCache.predict_menu_screens.call_deferred()
 	if _player != null and is_instance_valid(_player) and _player.has_method("refresh_sprite"):
