@@ -485,10 +485,14 @@ def city():
     s.icon("hall", 2300, 820, "Port_Silver_Town_Hall")
     s.icon("cards", 2456, 820)
     s.icon("trophy", 2900, 810, "Neo_Tournament_Reception", GOLD)
+    for x in (3158,3672):
+        s.d.rectangle(s.at(x-58,638,x+58,890),fill=SLATE,outline=NAVY)
+        for y in range(660,884,32):
+            s.d.line(s.at(x-48,y,x+48,y),fill=CYAN)
     s.icon("b", 3497, 800)
     s.icon("train", 1184, 1340, "Port_Silver_Station")
     s.icon("bike", 570, 1360)
-    s.icon("stick", 1796, 1160)
+    s.icon("stick", 1580, 1230)
     s.icon("cup", 1727, 1330, "Port_Silver_Food_Hall")
     s.icon("gift", 2304, 1330, "Port_Silver_Gift_Shop")
     s.icon("note", 2706, 1310)
@@ -502,7 +506,7 @@ def city():
         s.d.line([s.at(x,132+39*math.sin(x/103)+11*math.cos(x/41)) for x in range(left,right,16)],fill=(224,192,128),width=2)
     for a,b in COLS.values():
         s.d.line(s.at(a+40,578,b-40,578),fill=TEAL,width=2)
-    for box in ((3508,1220,3708,1270),(3490,1330,3728,1390),(2984,1204,3184,1384),(384,606,768,668)):
+    for box in ((3508,1220,3708,1270),(3490,1330,3728,1390),(2984,1204,3184,1384)):
         s.grass(s.mask(box))
     s.icon("sail",2196,2130)
     s.icon("sail",180,360)

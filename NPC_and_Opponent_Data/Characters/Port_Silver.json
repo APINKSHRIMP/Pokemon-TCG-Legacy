@@ -1454,8 +1454,8 @@
       },
       "when": [
         {"days": "3", "times": "M,A"},
-        {"days": "4", "times": "M", "at": [2300, 690]},
-        {"days": "6", "times": "M", "at": [2245, 695]}
+        {"days": "4", "times": "M", "at": [2146, 934]},
+        {"days": "6", "times": "M", "at": [2128, 708]}
       ],
       "sleeve": "Ninetales"
     },
@@ -1494,7 +1494,7 @@
       "sleeve": "Unown"
     },
     "Constable Barnabas": {
-      "at": [2300, 690],
+      "at": [2146, 934],
       "move": "idle_random",
       "says": {
         "meet": "Somebody's handed in a single roller skate.",
@@ -1562,7 +1562,7 @@
       "sleeve": "Charmander_ETB"
     },
     "Teacher Morwen": {
-      "at": [2245, 695],
+      "at": [2128, 708],
       "move": "idle_random",
       "says": {
         "meet": "I've had to give my glasses their own peg in class.",
@@ -1573,8 +1573,8 @@
       },
       "when": [
         {"days": "3", "times": "A,E"},
-        {"days": "4", "times": "A", "at": [2300, 690]},
-        {"days": "7", "times": "M", "at": [2300, 690]}
+        {"days": "4", "times": "A", "at": [2146, 934]},
+        {"days": "7", "times": "M", "at": [2146, 934]}
       ],
       "sleeve": "Slowpoke_2"
     },
@@ -1630,7 +1630,7 @@
       "sleeve": "Poliwrath"
     },
     "Lass Anwen": {
-      "at": [500, 690],
+      "at": [472, 975],
       "move": "idle_random",
       "says": {
         "meet": "My alarm clock wakes next door before it wakes me.",
@@ -1664,7 +1664,7 @@
       "sleeve": "Arcanine"
     },
     "Trainer Catrin": {
-      "at": [2300, 690],
+      "at": [2146, 934],
       "move": "idle_random",
       "says": {
         "meet": "I've started timing my runs up the hill.",
@@ -1681,7 +1681,7 @@
       "sleeve": "Mew_3"
     },
     "Guide Cadwaladr": {
-      "at": [2240, 1200],
+      "at": [2244, 1446],
       "move": "idle_random",
       "says": {
         "meet": "My walking tour's lost eight people since the bakery.",
@@ -1715,7 +1715,7 @@
       "sleeve": "Lapras_2"
     },
     "Collector Osric": {
-      "at": [500, 690],
+      "at": [472, 975],
       "move": "idle_random",
       "says": {
         "meet": "There's a spider living in my bicycle basket.",
@@ -1847,7 +1847,7 @@
       "sleeve": "Diglett"
     },
     "Mechanic Alun": {
-      "at": [1760, 690],
+      "at": [1610, 859],
       "move": "idle_random",
       "says": {
         "meet": "I can get any engine going with this spanner.",
@@ -1952,7 +1952,7 @@
       "sleeve": "24_Larvitar"
     },
     "Tailor Arwen": {
-      "at": [1777, 1200],
+      "at": [1806, 1424],
       "move": "idle_random",
       "says": {
         "meet": "I've got two identical suits and one hanger.",
@@ -2192,7 +2192,7 @@
       "sleeve": "Type_Blue"
     },
     "Librarian Cerys": {
-      "at": [2300, 690],
+      "at": [2146, 934],
       "move": "idle_random",
       "says": {
         "meet": "I've put all the mind reading books on a different shelf.",
@@ -2267,7 +2267,7 @@
       "sleeve": "Pikachu_Pixel"
     },
     "Grocer Caradoc": {
-      "at": [1860, 1200],
+      "at": [1946, 1444],
       "move": "idle_random",
       "says": {
         "meet": "We've stopped selling loose peas.",
@@ -2282,7 +2282,7 @@
       "sleeve": "Toedscool"
     },
     "Locksmith Delyth": {
-      "at": [2240, 1200],
+      "at": [2244, 1446],
       "move": "idle_random",
       "says": {
         "meet": "I've got the only spare key to the shop.",
@@ -2387,7 +2387,7 @@
       "sleeve": "Magikarp"
     },
     "Optician Dafydd": {
-      "at": [1777, 1200],
+      "at": [1806, 1424],
       "move": "idle_random",
       "says": {
         "meet": "I found my first pair of specs in a drawer.",
@@ -2717,7 +2717,7 @@
       "sleeve": "Lapras_2"
     },
     "Columnist Finlay": {
-      "at": [2300, 690],
+      "at": [2146, 934],
       "move": "idle_random",
       "says": {
         "meet": "I've got a weekly column in the local paper.",
@@ -2732,7 +2732,7 @@
       "sleeve": "PikachuPikachu"
     },
     "Seed Merchant Mhairi": {
-      "at": [1777, 1200],
+      "at": [1806, 1424],
       "move": "idle_random",
       "says": {
         "meet": "I've swapped a packet of beans for a pocketful of peas.",
@@ -3137,7 +3137,7 @@
       "sleeve": "Ninetales"
     },
     "Ward Clerk Leighton": {
-      "at": [1760, 690],
+      "at": [1610, 859],
       "move": "idle_random",
       "says": {
         "meet": "The hospital garden's full of butterflies.",

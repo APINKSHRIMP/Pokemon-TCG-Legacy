@@ -1,5 +1,5 @@
 """Port Silver street elevations. All dimensions are in native map pixels."""
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageChops
 from town_kit import windows, piece
 
 INK = '#373446'
@@ -86,6 +86,13 @@ def residence(w, floors, style, public=False):
             else:
                 pane(d,x,y+7,('#e57561','#f2bc68','#62978f')[(style+k+i)%3],
                      i>0 and not k and (w>90 or style%2==0))
+    if floors>=7:
+        panel(d,w-31,14,21,12,'#939b9d',INK)
+        for y in range(17,25,3):
+            panel(d,w-28,y,15,1,SLATE)
+        if style%3==0:
+            panel(d,w-10,0,2,24,INK)
+            panel(d,w-11,0,4,3,'#ff8050')
     for x in (0,w-4):
         panel(d,x,33,4,h-33,SLATE,INK)
         panel(d,x+1,35,1,h-37,'#a1b0b3')
@@ -128,7 +135,7 @@ def boundary(t, left, right, y, gates, entrance=None):
 
 
 def row(t, start, count, style, flats=False):
-    stride, width, base, fence = (126,116,884,916) if flats else (80,80,414,448)
+    stride, width, base, fence = (126,126,884,916) if flats else (80,80,414,448)
     centres = [start+i*stride for i in range(count)]
     left, right = start-stride//2, centres[-1]+stride//2
     t.lawn(left,718 if flats else 268,right,fence)
@@ -137,9 +144,9 @@ def row(t, start, count, style, flats=False):
             t.tree('palm' if start>3300 else ('pear','round_dark')[i%2],centres[i],303,behind=True)
     for i,cx in enumerate(centres):
         active = flats and i==1
-        floors = (5 if active else 4) if flats else 3
+        floors = 11 if flats else 7+(style+i//2)%2
         im = residence(width,floors,style+i//2,active)
-        t.build(im,cx,base,depth=76 if flats else 58,inset=0,glow=windows(im,t.rng))
+        highrise(t,im,cx,base,76 if flats else 58)
         t.ground.paste((204,193,168,255),(cx-12,base,cx+13,fence))
         for y in range(base+4,fence,8):
             t.ground.paste((161,152,144,255),(cx-12,y,cx+13,y+1))
@@ -201,11 +208,28 @@ def hotel(t):
     panel(d,165,186,110,10,'#a33842',INK)
     panel(d,166,193,108,2,'#ffce75')
     d.polygon([(173,9),(220,0),(267,9)],'#47787b',INK)
-    t.build(im,1184,890,depth=98,glow=windows(im,t.rng,top=.1))
+    tall=Image.new("RGBA",(452,354))
+    for x,w,dy in ((0,136,32),(136,168,0),(304,136,32)):
+        section=im.crop((x,0,x+w,226))
+        tall.paste(section.crop((0,0,w,130)),(x+6,dy))
+        for y in range(130+dy,258,32):
+            tall.paste(section.crop((0,98 if y%64==2 else 130,w,130 if y%64==2 else 162)),(x+6,y))
+        tall.paste(section.crop((0,130,w,226)),(x+6,258))
+    d=ImageDraw.Draw(tall)
+    for x in (0,440):
+        panel(d,x,110,12,244,'#b89573',INK)
+        panel(d,x+2,111,5,242,STONE)
+        for v in range(130,354,32):
+            panel(d,x,v,12,4,SLATE,INK)
+    for x in (168,259):
+        panel(d,x,6,24,13,STONE,INK)
+        for v in (9,12,15):
+            panel(d,x+4,v,16,1,SLATE)
+    highrise(t,tall,1184,890,98)
     t.sign("SILVER QUAY",1184,842,over=False)
 
 
-def booth(t,cx):
+def booth(t,cx,base=840):
     im = Image.new('RGBA',(58,57))
     d = ImageDraw.Draw(im)
     panel(d,4,13,50,44,'#516084',INK)
@@ -216,10 +240,10 @@ def booth(t,cx):
     for i in range(7):
         panel(d,1+8*i,8,8,10,'#c0495e' if i%2 else STONE)
     panel(d,0,5,58,4,SLATE,INK)
-    t.build(im,cx,840,depth=28,glow=windows(im,t.rng))
-    t.set("banner_moon",cx-38,841,depth=8)
+    t.build(im,cx,base,depth=28,glow=windows(im,t.rng))
+    t.set("banner_moon",cx-38,base+1,depth=8)
     for x in (cx-21,cx+21):
-        for y in (850,868,886):
+        for y in (base+10,base+28,base+46):
             panel(ImageDraw.Draw(t.ground),x-1,y-9,3,18,'#963947')
             t.set("cone",x,y,depth=7)
 
@@ -240,14 +264,15 @@ def bandstand(t):
         d.polygon([(61,2),(k*16,39),(123-k*16,39)],c,INK)
     panel(d,0,37,124,6,'#467272',INK)
     panel(d,59,0,6,7,'#ffce6d',INK)
-    t.build(im,2396,1258,depth=40)
+    t.build(im,2166,1326,depth=40)
 
 
 def civic(t, cx, base, museum=False):
     """Twin limestone public buildings with copper roofs and recessed porticos."""
-    w = 132 if museum else 148
-    x = w//2
-    h = 144 if museum else 176
+    # Offset porticoes leave the existing thresholds on their original axes.
+    w,h=208,308
+    left=2370 if museum else 2164
+    x=cx-left
     im = Image.new('RGBA',(w,h))
     d = ImageDraw.Draw(im)
     panel(d,3,19,w-6,h-19,'#d7bf99',INK)
@@ -262,12 +287,13 @@ def civic(t, cx, base, museum=False):
         panel(d,u,45,9,h-45,STONE,INK)
         for j in range(48,h,7):
             panel(d,u,j,9,2,'#fff1cd')
-    for j in range(48,h,32):
-        for u in (24,w-24):
-            pane(d,u,j+6,'#a66755')
-        if j<h-64:
-            for u in (x-22,x,x+22):
-                pane(d,u,j+6,'#674858')
+    for j in range(50,h-12,42):
+        for u in range(26,w-15,26):
+            if j>h-96 and abs(u-x)<50:
+                continue
+            pane(d,u,j+8,'#674858' if museum else '#a66755')
+            d.arc((u-10,j+2,u+10,j+15),180,360,SLATE,2)
+            panel(d,u-9,j+31,18,3,STONE,INK)
         panel(d,2,j,w-4,4,STONE,SLATE)
     if museum:
         d.pieslice((x-32,2,x+32,56),180,360,'#54898a',INK)
@@ -292,7 +318,7 @@ def civic(t, cx, base, museum=False):
     for j in range(3):
         panel(d,x-24-j*2,h-6+2*j,48+j*4,2,'#9c8d83')
         panel(d,x-24-j*2,h-6+2*j,48+j*4,1,'#f6e4bc')
-    t.build(im,cx,base,depth=72,glow=windows(im,t.rng))
+    highrise(t,im,left+w//2,base,72)
     t.sign("CARD MUSEUM" if museum else "TOWN HALL",cx,base-53,over=False)
 
 
@@ -322,5 +348,129 @@ def market(t, cx, base, name, colour, public=False):
     panel(d,0,60,148,4,colour,INK)
     panel(d,0,34,148,5,colour,INK)
     panel(d,0,35,148,1,'#fff0b8')
-    t.build(im,cx,base,depth=56,glow=windows(im,t.rng))
+    highrise(t,upper(im,6 if name in ("FOOD HALL","GIFTS") else 5,colour),cx,base,56)
     t.sign(name,cx,base-55,tuple(bytes.fromhex(colour[1:]))+(255,),over=False)
+
+
+def shade_tower(im):
+    w,h=im.size
+    veil=Image.new('RGBA',im.size)
+    d=ImageDraw.Draw(veil)
+    for y in range(h//2,h):
+        d.line((0,y,w,y),(29,32,62,12*(1+(y-h//2)//80)))
+    veil.putalpha(ImageChops.multiply(veil.getchannel('A'),im.getchannel('A')))
+    return Image.alpha_composite(im,veil)
+
+
+def highrise(t,im,cx,base,depth):
+    x=cx+im.width//2
+    shadow=Image.new('RGBA',(44,im.height//3))
+    ImageDraw.Draw(shadow).polygon([(0,0),(41,0),(41,shadow.height-40),(0,shadow.height-1)],(40,38,60,55))
+    t.ground.alpha_composite(shadow,(x,base-shadow.height))
+    im=shade_tower(im)
+    t.build(im,cx,base,depth=depth,glow=windows(im,t.rng,.52,.06))
+
+
+def upper(im,n,colour):
+    w,h=im.size
+    out=Image.new('RGBA',(w,h+32*n))
+    out.paste(im.crop((0,0,w,37)))
+    out.paste(im.crop((0,37,w,h)),(0,37+32*n))
+    d=ImageDraw.Draw(out)
+    for u in (14,98):
+        panel(d,u,6,26,17,'#93a1a0',INK)
+        for v in range(9,21,3):
+            panel(d,u+3,v,20,1,SLATE)
+    for k in range(n):
+        y=37+32*k
+        panel(d,1,y,w-2,32,'#e0b482',INK)
+        panel(d,3,y+1,w-6,27,'#e0b796' if n==6 else '#d5d2bb')
+        for x in range(19,w-9,27):
+            pane(d,x,y+4,colour,k%3==1 and x in (46,100))
+        panel(d,1,y+28,w-2,4,colour,INK)
+    return out
+
+
+def crown(im,name):
+    """Add independent wings behind the original ground floor and entrance."""
+    w,h={
+        'station':(324,248),'arena':(384,282),'theatre':(176,248),
+        'club':(160,227),'restaurant':(160,239),'harbour_office':(152,204),
+        'warehouse':(160,150)
+    }[name]
+    out=Image.new('RGBA',(w,h))
+    d=ImageDraw.Draw(out)
+    hall=name in ('station','arena')
+    colour={'club':'#604174','restaurant':'#9e534a','theatre':'#36716d',
+            'arena':'#375585','station':'#657580'}.get(name,'#53748b')
+    start=78 if hall else 28
+    panel(d,2,start,w-4,h-start-6,colour,INK)
+    if hall:
+        for y in range(8,start+1):
+            margin=int((1-((1-((start-y)/70)**2)**.5))*(w/2-3))+2
+            panel(d,margin,y,w-2*margin,1,'#93c9d6' if y%8 else '#52748a')
+            for x in range(margin,w-margin,24):
+                panel(d,x,y,4,1,'#e4e2cf')
+                panel(d,x+4,y,2,1,SLATE)
+        panel(d,2,start-3,w-4,8,colour,INK)
+    else:
+        panel(d,2,14,w-4,20,SLATE,INK)
+        panel(d,6,16,w-12,12,'#869aaa')
+        for u in range(14,w-28,45):
+            panel(d,u,8,22,14,STONE,INK)
+            for v in range(12,20,3):
+                panel(d,u+3,v,16,1,SLATE)
+    for y in range(start+6,h-35,32):
+        panel(d,3,y,w-6,3,STONE,INK)
+        for x in range(12,w-18,24):
+            if hall or name=='warehouse':
+                panel(d,x,y+6,18,22,'#aaceda',INK)
+                panel(d,x+7,y+6,3,22,SLATE)
+                panel(d,x,y+14,18,2,SLATE)
+            else:
+                pane(d,x+7,y+7,colour)
+    for x in (3,w-10):
+        panel(d,x,start,7,h-start-5,STONE,INK)
+    out.alpha_composite(im,((w-im.width)//2,h-im.height))
+    return out
+
+
+def offices(t,cx,base,accent):
+    im=Image.new('RGBA',(132,416))
+    d=ImageDraw.Draw(im)
+    panel(d,2,16,128,400,accent,INK)
+    panel(d,5,18,122,15,'#a8aca5',INK)
+    for x in (14,41,78):
+        panel(d,x,10,22,15,'#bed1c8',INK)
+        for y in range(13,23,3):
+            panel(d,x+4,y,14,1,SLATE)
+    panel(d,115,1,2,25,INK)
+    panel(d,114,0,4,4,'#ff5442')
+    for y in range(34,416,32):
+        panel(d,2,y,128,4,STONE,SLATE)
+        for x in range(10,125,19):
+            panel(d,x,y+6,17,22,'#53758b',INK)
+            panel(d,x+1,y+8,15,16,'#a6ccdc')
+            d.line((x+2,y+18,x+11,y+9),'#e3f0ef',2)
+            panel(d,x,y+12,17,2,SLATE)
+    for x in (4,63,123):
+        panel(d,x,32,5,383,accent,INK)
+    for x in (24,90):
+        panel(d,x,405,19,10,SLATE,INK)
+    highrise(t,im,cx,base,66)
+
+
+def gantry(im):
+    w,h=im.size
+    out=Image.new('RGBA',(w,h+64))
+    out.paste(im.crop((0,0,w,h-27)))
+    d=ImageDraw.Draw(out)
+    for y in range(h-27,h+37,16):
+        panel(d,62,y,74,16,'#a99d8b',INK)
+        for x in (62,123):
+            panel(d,x,y,13,16,'#b36045',INK)
+            panel(d,x+2,y,3,16,'#d99063')
+        d.line((77,y+1,121,y+14),'#814539',3)
+        d.line((121,y+1,77,y+14),'#da855c',3)
+    out.alpha_composite(im.crop((0,h-27,w,h)),(0,h+37))
+    return out
