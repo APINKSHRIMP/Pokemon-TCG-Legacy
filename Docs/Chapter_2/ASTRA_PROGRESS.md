@@ -83,3 +83,4 @@
 - Complete VS Trainers 130–141 and both set icons.
 - Replace 49 pack and starter deck pictures and verify the Base Set shop display.
 - Port Silver district paving, shopfronts, alleys, freight rails and moorings.
+- Port_Silver_Card_Mart • Walnut floor, display cases, posters and tabletop cards.

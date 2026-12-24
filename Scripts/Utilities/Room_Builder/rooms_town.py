@@ -1,5 +1,6 @@
 """The rest of Port Silver, the Neo tournament, the train and the island huts."""
 import os
+import interior_art
 
 from room_kit import LINE, PROJECT, Image, Room, beside, carpet, flip, on_top, sea_window, shade, sign, stack
 from room_parts import (PACK_COLOURS, ball, banner, booster, counter, deck_box, doll, hatbox, led_board, led_number, match_table,
@@ -121,6 +122,8 @@ def restaurant():
 
 def _shop(name, title, cols, rows, wall, floor, mat="mat_red"):
     r = Room(name, cols, rows, wall=wall, floor=floor)
+    if name == "Port_Silver_Card_Mart":
+        interior_art.silver_cards(r)
     r.way_out("Port_Silver", mat=P[mat])
     r.hang(sign(title), r.w // 2, 8)
     for x in (r.w // 4, r.w * 3 // 4):
@@ -131,6 +134,7 @@ def _shop(name, title, cols, rows, wall, floor, mat="mat_red"):
 
 def card_mart():
     r = _shop("Port_Silver_Card_Mart", "SILVER CARDS", 24, 16, (22, 4), (12, 30), "mat_blue")
+
     for i, (who, x) in enumerate((("Deck_Seller", 80), ("Pack_Seller", 192), ("Card_Buyer", 304))):
         r.stand(counter(84, "wood", (P["monitor"], 58, 10), ((row_of(DECKS if i == 0 else PACKS, 34)), 6, 12)), x, 106)
         r.marker(who, x, 106 - KEEPER)
@@ -148,6 +152,7 @@ def card_mart():
     r.put(P["stool_red"], 186, 140)
     r.stand(P["plant_big"], 124, 228, solid=True)
     r.stand(P["plant_big"], 262, 228)
+    interior_art.collectibles(r)
     r.marker("Ellie", 128, 150)
     r.person("Card Mart Regular", 290, 196)
     r.person("Card Mart Mum", 92, 200)
