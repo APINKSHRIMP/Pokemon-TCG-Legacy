@@ -32,7 +32,7 @@ SCALE = 0.5   # mask pixels per card pixel
 WINDOWS = {
     "base1": (63, 98, 537, 426), "base2": (64, 94, 535, 422), "base3": (61, 91, 538, 421), "base5": (64, 94, 536, 422),
     "gym1": (64, 94, 536, 421), "gym2": (65, 97, 535, 423),
-    "neo1": (66, 95, 534, 421), "neo2": (67, 96, 535, 422), "neo3": (65, 95, 534, 422), "neo4": (64, 95, 535, 424), "vs1": (63, 99, 537, 417),
+    "neo1": (66, 95, 534, 421), "neo2": (67, 96, 535, 422), "neo3": (65, 95, 534, 422), "neo4": (64, 95, 535, 424), "vs1": (66, 103, 575, 403),
     "ecard1": (59, 98, 580, 401), "ecard2": (59, 98, 578, 401), "ecard3": (60, 97, 579, 400),
     "ex1": (47, 79, 557, 388), "ex2": (43, 77, 555, 384), "ex3": (54, 84, 548, 384), "ex4": (45, 76, 558, 385),
     "ex5": (44, 77, 556, 384), "ex6": (54, 86, 546, 385), "ex7": (42, 74, 556, 382), "ex8": (42, 75, 555, 382),
@@ -51,6 +51,8 @@ OTHER_WINDOWS = {
 BADGES = {"base": (81, 86, 60, 58), "neo": (55, 77, 52, 50), "ex": (60, 403, 47, 42)}
 # The curve on the left of an e-Card picture: how far it cuts in, across and down.
 ECARD_CORNER = (140, 82)
+# The leader in the bottom right corner of a Pokemon VS picture: centre x, y, radius x, y.
+LEADER = (537, 405, 40, 50)
 # Cards the usual model gets wrong: the model that gets them right, and how to show it the picture ("filled" = badge
 # and corners covered up, "calm" = that and the foil sparkle smoothed away).
 TRICKY = {
@@ -62,7 +64,7 @@ TRICKY = {
         "ecard2-150 ecard3-H3 ex15-12"
     ),
     ("birefnet-massive", "calm"): (
-        "ecard1-8 ex2-7 ex9-1 ex10-16 ex13-8 ex13-16 ex14-4"
+        "ecard1-8 ex2-7 ex9-1 ex10-16 ex13-8 ex13-16 ex14-4 vs1-13 vs1-90"
     ),
     ("birefnet-massive", "filled"): (
         "ecard1-15 ecard2-149 ecard3-H13 ecard3-H26 ecard3-145 ex2-11 ex3-100 ex10-1 ex10-3 ex10-19 ex12-13 "
@@ -236,7 +238,7 @@ def window_shape(card):
     left, top, right, bottom = window_of(card)
     ys, xs = np.mgrid[top:bottom, left:right].astype(np.float32)
     shape = np.ones(xs.shape, np.float32)
-    if era == "ecard":
+    if era in ("ecard", "vs"):
         wide, high = ECARD_CORNER
         for corner_y, inward in ((top + high, ys < top + high), (bottom - high, ys > bottom - high)):
             curve = ((left + wide - xs) / wide) ** 2 + ((ys - corner_y) / high) ** 2 > 1.0
@@ -244,6 +246,9 @@ def window_shape(card):
     badge = BADGES.get({"gym": "base"}.get(era, era))
     if badge and any(stage in card.get("subtypes", []) for stage in ("Stage 1", "Stage 2")):
         x, y, across, down = badge
+        shape[((xs - x) / across) ** 2 + ((ys - y) / down) ** 2 < 1.0] = 0.0
+    if era == "vs":
+        x, y, across, down = LEADER
         shape[((xs - x) / across) ** 2 + ((ys - y) / down) ** 2 < 1.0] = 0.0
     return shape
 
