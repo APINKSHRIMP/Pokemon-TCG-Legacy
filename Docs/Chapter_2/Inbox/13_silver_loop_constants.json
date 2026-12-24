@@ -503,8 +503,7 @@
       "coin_reward": "Port Silver 56",
       "stars": 4,
       "cash_reward": "145",
-      "message_colour": "dark_blue",
-      "card_reward": "neo1-19"
+      "message_colour": "dark_blue"
     },
     "Baker Ewan": {
       "sprite": "SilverGuest_57",
@@ -523,8 +522,7 @@
       "coin_reward": "Port Silver 58",
       "stars": 4,
       "cash_reward": "145",
-      "message_colour": "dark_blue",
-      "card_reward": "neo1-104"
+      "message_colour": "dark_blue"
     },
     "Pruner Finbar": {
       "sprite": "SilverGuest_59",
@@ -533,8 +531,7 @@
       "coin_reward": "Port Silver 59",
       "stars": 4,
       "cash_reward": "145",
-      "message_colour": "dark_blue",
-      "card_reward": "neo1-19"
+      "message_colour": "dark_blue"
     },
     "Dance Tutor Megan": {
       "sprite": "SilverGuest_60",
@@ -714,8 +711,7 @@
       "coin_reward": "Port Silver 79",
       "stars": 4,
       "cash_reward": "150",
-      "message_colour": "dark_blue",
-      "card_reward": "neo1-104"
+      "message_colour": "dark_blue"
     },
     "Foundry Worker Sioned": {
       "sprite": "SilverGuest_80",
@@ -734,8 +730,7 @@
       "coin_reward": "Port Silver 81",
       "stars": 4,
       "cash_reward": "150",
-      "message_colour": "dark_blue",
-      "card_reward": "neo1-19"
+      "message_colour": "dark_blue"
     },
     "Kiln Keeper Siobhan": {
       "sprite": "SilverGuest_82",
@@ -744,8 +739,7 @@
       "coin_reward": "Port Silver 82",
       "stars": 4,
       "cash_reward": "150",
-      "message_colour": "dark_blue",
-      "card_reward": "neo1-104"
+      "message_colour": "dark_blue"
     },
     "Footpath Warden Keir": {
       "sprite": "SilverGuest_83",
