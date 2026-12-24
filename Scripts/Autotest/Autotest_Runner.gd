@@ -1196,6 +1196,9 @@ func _flags(c) -> String:
 		var nm: String = prop["name"]
 		if prop["type"] == TYPE_BOOL and c.get(nm) == true and nm not in ["placed_on_field_this_turn"]:
 			out.append(nm)
+	for nm: String in ["screech_damage_bonus", "swords_dance_slash_damage", "imprison_markers", "shockwave_markers"]:
+		if c.get(nm) > 0:
+			out.append(nm)
 	if not c.active_effects.is_empty():
 		out.append("effects:" + str(c.active_effects.keys()))
 	if c.special_condition != "":
