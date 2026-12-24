@@ -77,3 +77,4 @@
 
 ### Finished
 - VS 53–102 and 142 rendered and reviewed against Neo Genesis.
+- Draw and review VS Technical Machines 103–129.
