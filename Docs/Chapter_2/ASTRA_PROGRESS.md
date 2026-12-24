@@ -136,3 +136,5 @@
 - [x] Neo Destiny (neo4) • Rebuilt pack fronts and compared with supplied references.
 
 - [x] Pokémon VS (vs1) • Rebuilt pack fronts and compared with supplied references.
+
+- [x] Southern Islands (si1) • Rebuilt pack fronts and compared with supplied references.
