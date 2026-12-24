@@ -72,6 +72,7 @@
 - Reward correction after tracing Match_End_Outro and NeoRules. Six of the nine Special Energy lists already trigger an automatic reward. Removed six duplicate manual entries in Inbox 13. Midnight Furnace, Foundry Shift and Heavy Footfall still need a manual copy. Back on the Grid and Blackout Drill also qualify automatically because of Metal Pokémon.
 
 ## Pictures
+- Port Silver — woodland trail, cycle lane, loading bays, gardens, night lighting and phone map.
 
 - SilverGuest 01–90 • Reassembled from the original kit with individual working poses and props. All face regions and 160 × 160 dimensions verified. Imported all 90.
 

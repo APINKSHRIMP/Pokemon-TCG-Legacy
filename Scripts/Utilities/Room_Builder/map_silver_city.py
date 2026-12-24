@@ -141,12 +141,28 @@ def edges(t):
     t.fill("meadow", x0, 0, WALK[0] - 4, 236)
     t.fill("meadow", WALK[1] + 4, 0, x1, 236)
     kinds = ["round_dark", "large_dark", "bottle", "root", "round", "large", "small_dark", "olive"]
-    for row, base in enumerate((34, 74, 114, 154, 194, 228)):
-        for side in ((x0 + 14, WALK[0] - 34), (WALK[1] + 34, x1 - 14)):
-            x = side[0] + (row % 2) * 18
-            while x <= side[1]:
-                t.tree(t.rng.choice(kinds if row < 5 else kinds[:1] + kinds[2:5]), x, base + t.rng.choice((-6, 0, 0, 6)), solid=False)
-                x += t.rng.choice((38, 40, 44))
+    from random import Random
+    r = Random(88)
+    d = ImageDraw.Draw(t.ground)
+    for left, right in ((370, 1970), (2126, 3724)):
+        def trail(x):
+            return round(132 + 39*math.sin(x/103) + 11*math.cos(x/41))
+        points = [(x, trail(x)) for x in range(left, right, 3)]
+        for width, colour in ((21, '#79964d'), (17, '#c8ad72'), (12, '#e2c68c')):
+            d.line(points, colour, width)
+        for x,y in points:
+            v = y+r.choice((-1,1))*r.randrange(5,22)
+            d.line((x,v,x+2,v),r.choice(('#a59458','#e7dd90','#88ae54')))
+        for row in range(7):
+            x = left+r.randrange(30)
+            while x < right:
+                y = row*33+r.randrange(14,36)
+                if not -8 < y-trail(x) < 49 and all((x-u)**2+2*(y-v)**2>79**2 for u,v in ((740,90),(1510,145),(2610,170),(3360,80))):
+                    kind = r.choice(kinds[:3] if math.sin(x/87)>0.4 else kinds[3:])
+                    t.tree(kind,x,y,solid=False)
+                x += r.randint(29,49)
+    for x,y in ((740,90),(1510,145),(2610,170),(3360,80)):
+        tufts(t,x-48,y-26,x+48,y+24,26)
     for a, b in ((x0, WALK[0] - 4), (WALK[1] + 4, x1)):
         t.hedge(a, 232, b, 256)
         t.solid(a, 0, b - a, 250)
@@ -1213,17 +1229,19 @@ def harbour(t):
     sails = [ship(85, 2071, 127, 2107), ship(0, 2113, 42, 2150), ship(0, 2156, 42, 2192), ship(0, 2241, 42, 2291)]
     masts = [ship(214, 2200, 281, 2263), ship(209, 2264, 275, 2326)]
     rowing, tender = ship(0, 1788, 66, 1823), ship(12, 2356, 80, 2388)
-    for im, x, base in ((cargo, 476, 2092), (red, 676, 2096), (purple, 900, 2098), (rowing, 1056, 2060), (ferry, 1220, 2116), (empty, 1420, 2094),
-                        (cream, 1670, 2152), (motor, 1910, 2086), (sails[0], 2032, 2058), (masts[0], 2130, 2090), (sails[1], 2220, 2056), (masts[1], 2300, 2092),
-                        (sails[2], 2400, 2060), (tender, 2520, 2074), (prop("yacht_blue"), 2700, 2096), (sails[3], 2860, 2080), (masts[0], 2990, 2110),
-                        (prop("yacht_gold"), 3180, 2100), (sails[0], 3330, 2076), (red_left, 3520, 2110), (sails[1], 3700, 2070)):
-        t.boat(im, x, base)
-    for im, x, base in ((prop("yacht_left"), 180, 360), (sails[2], 90, 470), (masts[1], 250, 560), (prop("yacht_black"), 150, 700), (sails[0], 260, 800), (prop("yacht_up"), 300, 1000),
-                        (sails[3], 90, 960), (masts[0], 120, 1380), (prop("yacht_blue"), 240, 1520), (sails[1], 90, 1600), (tender, 250, 1700), (cargo, 140, 1840),
-                        (prop("yacht_up"), 3796, 420), (sails[1], 3930, 380), (prop("yacht_right"), 3960, 560), (masts[0], 3840, 700), (sails[3], 4000, 760),
-                        (prop("yacht_gold"), 3900, 900), (sails[0], 3800, 1010), (cream, 3960, 1230), (sails[2], 3810, 1330), (masts[1], 3990, 1400), (prop("yacht_up"), 3800, 1540),
-                        (motor, 3950, 1620), (sails[1], 3830, 1760), (prop("yacht_black"), 3960, 1880)):
-        t.boat(im, x, base)
+    for im, x, base in (
+        (cargo,476,2100), (red,684,2134), (rowing,842,2058),
+        (ferry,1220,2116), (tender,1352,2068), (cream,1660,2220),
+        (sails[0],2110,2060), (masts[0],2196,2130), (sails[2],2290,2055),
+        (sails[1],2250,2240), (prop("yacht_blue"),2420,2130),
+        (prop("yacht_gold"),3220,2130), (sails[3],3360,2060),
+        (red_left,3580,2280), (prop("yacht_left"),180,360),
+        (sails[2],90,470), (masts[1],250,500), (prop("yacht_up"),284,1040),
+        (masts[0],108,1590), (tender,252,1650), (cargo,140,1840),
+        (prop("yacht_up"),3808,420), (sails[1],3930,380),
+        (prop("yacht_right"),3960,560), (cream,3950,1260),
+        (sails[2],3810,1330), (masts[1],3990,1400), (motor,3910,1900)):
+        t.boat(im,x,base)
 
 
 def readable(t):
@@ -1283,6 +1301,7 @@ def city():
     t.spawn = (1184, 1422)
     streets(t)
     silver_detail.kerbs(t,COLS.values(),ROWS.values())
+    cycleway(t)
     edges(t)
     walk(t)
     square(t)
@@ -1290,6 +1309,7 @@ def city():
     middle(t)
     lower(t)
     docks(t)
+    neighbourhoods(t)
     pools(t)
     silver_detail.tide(t)
     harbour(t)
@@ -1301,3 +1321,77 @@ def city():
 
 
 MAPS = {"Port_Silver": city}
+
+def cycleway(t):
+    from random import Random
+    r = Random(202)
+    d = ImageDraw.Draw(t.ground)
+    for a,b in COLS.values():
+        x0,x1 = a+40,b-40
+        d.rectangle((x0,569,x1,587),'#427d79')
+        d.line((x0,569,x1,569),'#c9d9cc',2)
+        for x in range(x0+36,x1-32,128):
+            for u in (x,x+12):
+                d.ellipse((u-4,578,u+4,585),outline='#eee9cd')
+            d.line((x,581,x+4,575,x+7,581,x,581,x+10,576,x+12,581),'#eee9cd')
+            d.line((x+8,574,x+11,574),'#eee9cd')
+            d.line((x+22,575,x+27,579,x+22,583),'#eee9cd',2)
+        for _ in range(64):
+            x,y=r.randint(x0,x1-19),r.choice((515,531,556,582,1014,1030,1062))+r.randint(-3,3)
+            d.line((x,y,x+r.randint(2,18),y),r.choice(('#536f71','#688b80') if y>575 and y<590 else ('#535c69','#69727e')))
+    for x,y,c in ((514,537,'navy'),(593,537,'red'),(1350,535,'teal'),(2410,535,'white'),
+                  (3050,534,'blue'),(3540,535,'dark'),(3610,535,'gold'),
+                  (452,1030,'white'),(955,1031,'teal'),(2680,1030,'navy'),(3150,1031,'red')):
+        t.set('car_'+c,x,y,depth=21)
+
+
+def delivery():
+    im = Image.new('RGBA',(68,44))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((1,35,67,43),4,(30,35,54,85))
+    d.polygon([(2,35),(2,19),(11,7),(27,7),(27,36)],'#36878d',LINE)
+    d.polygon([(4,20),(12,10),(22,10),(22,20)],'#364760',LINE)
+    d.line((7,18,13,11,20,11),'#96d6df',2)
+    d.rectangle((25,2,65,36),'#e5dfc9',LINE)
+    d.rectangle((26,3,64,10),'#fff9df')
+    d.rectangle((26,26,64,32),'#30808a')
+    d.rectangle((2,25,6,28),'#ffe999')
+    d.line((17,23,21,23),LINE,2)
+    d.polygon([(36,17),(45,21),(55,17),(51,24),(40,24)],'#275469')
+    d.polygon([(45,11),(45,19),(37,16)],'#d47140')
+    for x in (13,54):
+        d.ellipse((x-6,29,x+6,41),'#292b3b')
+        d.ellipse((x-3,32,x+3,38),'#9cabb5',LINE)
+    return im
+
+
+def neighbourhoods(t):
+    for x,y in ((734,968),(1596,973),(2704,1464)):
+        for u in (x-12,x+12):
+            t.build(piece('bikes',0,0,40,32),u,y,depth=9)
+    for x,y in ((394,968),(1530+37,946),(1846,960),(2958,1380),(3510,1280),(3700,1280),(560,1810),(942,1810)):
+        t.lamp(x,y,reach=1.8,energy=.65)
+    for x,y in ((578,836),(1735,824),(2874,1276),(3404,1316),(2712,1320)):
+        t.light(x,y,1.3,.48)
+    t.set('bench',626,963,depth=10)
+    t.set('bin_green',518,965,depth=8)
+    t.set('topiary_leaf',1820,957,depth=9)
+    for x in (2990,3050):
+        for dx,side in ((-20,'left'),(20,'right')):
+            t.set('chair_'+side,x+dx,1436,depth=8)
+    bed(t,3110,1412,3178,1440,(4,5,8))
+    bed(t,3000,1306,3166,1336,(4,6,7))
+    t.lawn(3508,1220,3708,1270)
+    for x in (3530,3686):
+        t.tree('pink_small',x,1260)
+    bed(t,3560,1230,3656,1258,(1,4,9))
+    for x in (3576,3642):
+        t.set('bench',x,1292,depth=10)
+    t.set('bench',3680,1466,depth=10)
+    bed(t,3334,1120,3450,1150,(0,3,5))
+    for x,y in ((497,1815),(954,1864),(2480,1034)):
+        t.build(delivery(),x,y,depth=19)
+    for x,y in ((397,1854),(582,1668),(803,1836),(1040,1796)):
+        for dx,dy,key in ((0,0,'crates_brown'),(28,3,'crate_tall'),(13,16,'crate')):
+            t.set(key,x+dx,y+dy,depth=11)
+    stack(t,560,1884,(('blue',),('orange',)))
