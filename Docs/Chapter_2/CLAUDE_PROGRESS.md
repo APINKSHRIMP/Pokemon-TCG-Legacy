@@ -35,6 +35,7 @@ Newest at the bottom of each list. Next session: read `PLAN.md` section 2, `CLAU
 
 ## Next
 - After each of Astra's pushes: replay the story scenes, the doors and the walk check on the maps it changed.
+- After new card pictures for Pokemon VS: rebuild its foil masks (`Scripts/Utilities/card_foil_build.py`) and look at the proof, or the shine lands on the wrong part of the picture.
 - Olly's decisions are at the end of `Docs/FULL_CHECK.md`.
 - 20 more club decks are in `Inbox/Done/decks_club_06.json` without people: a fifth rotation day (`authored_through` 12, period 5) once 20 more people are chosen.
 - Not before Olly says so: chapter 2.5, Goldridge, the mirror boss, chapter 3.
