@@ -42,7 +42,8 @@ Newest at the bottom of each list. Next session: read `PLAN.md` section 2, `CLAU
 
 ## Next
 - **Packs:** done by Claude, in main. The versions on Astra's branch don't go into main.
-- **VS and Southern Islands cards:** Claude makes them, last steps in `Docs/OVERNIGHT_BRIEF.md`.
+- **VS and Southern Islands cards: done** (all 142 and all 18, foil masks rebuilt, seen in a match). Scripts: `D:\PKM TCG LEGACY\Card Maker\VS and Southern Islands card scripts`.
+- **83 new people** from the sprite kit (`Room_Builder/gold_guest_builder.py`): `GoldGuest_01` to `_24` old town, `_25` to `_42` aquarium, `_43` to `_60` ridge and mine, `_61` to `_63` finalists, `_64` to `_83` Town Hall club.
 - After each of Astra's pushes: replay the story scenes, the doors and the walk check on the maps it changed.
 - After new card pictures for Pokemon VS: rebuild its foil masks (`Scripts/Utilities/card_foil_build.py`) and look at the proof, or the shine lands on the wrong part of the picture.
 - Olly's decisions are at the end of `Docs/FULL_CHECK.md`.
