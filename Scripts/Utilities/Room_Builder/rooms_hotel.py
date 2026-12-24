@@ -96,7 +96,7 @@ def corridor():
     r.hang(P["picture_ship"], 260, 12)
     r.hang(sea_window(40, 28), 354, 11)
     r.stand(P["vending_drink"], 394, 72, depth=22)
-    r.stand(P["plant"], 84, 66, depth=14)
+    r.stand(P["plant_silver_big"], 84, 66, depth=14)
     r.stand(on_top(P["sideboard_small"], (P["table_lamp_red"], 7, 8)), 172, 64, depth=20)
     r.stand(on_top(P["sideboard_small"], (P["flowers_yellow"], 6, 9)), 260, 64, depth=20)
     r.stand(P["bin"], 392, 120, depth=12)
@@ -123,14 +123,14 @@ def _bedroom(name, floor=(0, 28), wall=(22, 4)):
 
 def room_301():
     r = _bedroom("Port_Silver_Hotel_Room")
-    r.lay(P["rug_blue"], 108, 108)
+    r.lay(P["rug_persian"], 108, 108)
     r.stand(P["bed_blue"], 176, 90, width=24)
     r.marker("Bed", 176, 72)
     r.stand(on_top(P["nightstand"], (P["table_lamp_blue"], 2, 10)), 148, 70, depth=16)
     r.stand(P["wardrobe"], 34, 74, depth=18)
     r.stand(on_top(P["sideboard"], (P["fruit"], 9, 11)), 72, 66, depth=16)
     r.stand(P["tv"], 34, 124, depth=20)
-    r.stand(P["plant"], 28, 164)
+    r.stand(P["plant_small"], 28, 164)
     r.stand(on_top(P["table_small_yellow"], (P["phone_blue"], 3, 14)), 190, 152)
     r.put(P["chair_right"], 162, 126)
 
@@ -174,7 +174,7 @@ def room_303():
     r.stand(P["wardrobe"], 34, 158, depth=18)
     r.hang(P["map_wall"], 44, 12)
     r.hang(P["clock_blue"], 146, 14)
-    r.stand(P["plant"], 200, 164)
+    r.stand(P["plant_silver"], 200, 164)
     return r
 
 
