@@ -91,3 +91,4 @@
 - Port_Silver_Station • Railway brickwork, ironwork, queue lines and pigeons.
 - Port_Silver_Hotel_Corridor • Gallery frames, brass lamps and runner inlay.
 - Port_Silver_Hotel_Room • Sea-blue curtains and unpacked luggage in 301.
+- Port_Silver_Hotel_Room_Olly_Ellie • Wet boots, fishing mat and framed Eevee in 302.

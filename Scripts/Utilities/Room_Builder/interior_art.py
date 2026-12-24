@@ -299,3 +299,25 @@ def travel(r):
     d.rectangle((136,112,146,118),'#fff3c2')
     d.line((137,113,141,116,145,113),'#b78c69')
     pool(r,149,64,30,34,strength=68)
+
+def twins(r):
+    boards(r,(133,113,86),10,36)
+    panel(r,(171,200,166),7,(94,69,51))
+    curtains(r,(117,65,63))
+    d=ImageDraw.Draw(r.ground)
+    d.rounded_rectangle((18,96,76,155),6,'#59716c',outline='#e7d299')
+    for x,y in [(58,113),(68,116)]:
+        d.ellipse((x-7,y-3,x+7,y+2),'#7da3ad')
+        d.rectangle((x-3,y-13,x+3,y-2),'#243a38')
+        d.ellipse((x-4,y-5,x+2,y),'#344e47')
+        d.line((x-2,y-12,x+2,y-12),'#ae9c4a')
+        d.line((x-5,y,x+3,y),'#233535')
+    d.rounded_rectangle((148,100,195,151),6,'#ba7079',outline='#ffdc9e')
+    for x in [156,172]:
+        d.ellipse((x-4,112,x+4,118),'#f7d196')
+        for k in [-4,0,4]:
+            d.ellipse((x+k-1,108,x+k+1,110),'#f7d196')
+    d.rectangle((167,10,200,38),'#754636',outline='#ffdb8d')
+    d.rectangle((170,13,197,35),'#814859')
+    coin=Image.open('Image_Assets/Card_Image_Library/base2/Large/base2-51.webp').convert('RGBA').crop((123,120,465,400))
+    r.put(coin.resize((26,21),Image.Resampling.LANCZOS),171,14)
