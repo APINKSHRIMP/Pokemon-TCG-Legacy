@@ -100,7 +100,6 @@ def restaurant():
     table(272, 246, "table_cloth_white", (P["plate"], 3, 18), (P["plate"], 14, 30))
     table(362, 236, "table_cloth_red", (P["pie"], 8, 22))
     # the champion's table by the window, and room for four
-    r.lay(P["rug_dark_green"], 340, 128)
     r.stand(on_top(P["table_cloth_white"], (P["breakfast"], 2, 14), (P["fruit_plate"], 16, 16), (P["salad"], 8, 30)), 340, 146, tall=False)
     for x, chair in ((312, "chair_right"), (368, "chair_left")):
         for y in (120, 144):
@@ -111,8 +110,8 @@ def restaurant():
     r.marker("Table_Alexander", 368, 132)
     interior_art.supper(r)
     r.marker("Games_Champion", 340, 84)
-    r.stand(P["palm"], 34, 278)
-    r.stand(P["palm"], 382, 278)
+    r.stand(P["flowers_red"], 34, 278)
+    r.stand(P["flowers_red"], 382, 278)
     r.person("Fussy Diner", 40, 214)
     r.person("Birthday Boy", 114, 184)
     r.person("Hopeful Date", 244, 222)
@@ -158,7 +157,6 @@ def card_mart():
     for x in (16 + 26, 384 - 16 - 26):
         r.stand(shelves(48, PACKS, turned(PACKS, 2), DECKS), x, 160)
         r.stand(shelves(48, turned(PACKS, 4), turned(DECKS, 2), turned(PACKS, 1)), x, 226)
-    r.lay(P["rug_blue"], 192, 176)
     r.stand(match_table((74, 132, 190)), 192, 190, depth=24)
     r.put(P["stool_red"], 186, 194)
     r.put(P["stool_red"], 186, 140)
@@ -414,7 +412,7 @@ def card_hut():
     r.hang(wall_shelf(52, turned(PACKS, 3)), 188, 16)
     r.hang(wall_shelf(52, turned(DECKS, 4)), 188, 32)
     r.stand(shelves(42, turned(PACKS, 2), DECKS), 40, 156)
-    r.stand(P["palm"], 196, 158)
+    r.stand(P["surf_green"], 196, 158)
     r.lay(P["rug_olive"], 112, 134)
     return r
 
@@ -448,8 +446,8 @@ def lodge():
     r.put(P["stool"], 64, 118)
     r.hang(P["beach_picture"], 40, 14)
     r.hang(sea_window(36, 26), 184, 11)
-    r.lay(P["rug_blue"], 112, 112)
-    r.stand(P["palm"], 30, 166)
+    r.lay(P["rug_purple"], 112, 112)
+    r.stand(P["vase_blue"], 30, 166)
     r.stand(P["surf_blue"], 76, 74, depth=14)
     return r
 

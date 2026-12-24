@@ -17,7 +17,7 @@ size = Vector2(416, 16)
 size = Vector2(21, 13)
 
 [sub_resource type="RectangleShape2D" id="Box_5"]
-size = Vector2(14, 5)
+size = Vector2(22, 5)
 
 [sub_resource type="RectangleShape2D" id="Box_6"]
 size = Vector2(25, 11)

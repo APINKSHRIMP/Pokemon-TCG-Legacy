@@ -17,6 +17,11 @@ def carriage(r):
     d = ImageDraw.Draw(r.ground)
     panel(d,0,0,r.w,r.h,DARK)
     panel(d,3,3,410,154,'#466571')
+    for y in (1,155):
+        panel(d,5,y,406,3,'#243949')
+        panel(d,6,y+1,404,1,'#9a7353')
+        for u in range(12,407,20):
+            panel(d,u,y,2,2,BRASS)
     panel(d,16,62,384,92,'#445969')
     for y in range(62,154,4):
         for x in range(17+(y%8),400,8):

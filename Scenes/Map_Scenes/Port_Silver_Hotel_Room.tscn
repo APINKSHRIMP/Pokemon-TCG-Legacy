@@ -29,7 +29,7 @@ size = Vector2(32, 7)
 size = Vector2(32, 11)
 
 [sub_resource type="RectangleShape2D" id="Box_9"]
-size = Vector2(14, 9)
+size = Vector2(14, 5)
 
 [sub_resource type="RectangleShape2D" id="Box_10"]
 size = Vector2(22, 4)
@@ -283,7 +283,7 @@ position = Vector2(34, 109.5)
 shape = SubResource("Box_8")
 
 [node name="Solid10" type="CollisionShape2D" parent="Collision"]
-position = Vector2(28, 150.5)
+position = Vector2(28, 152.5)
 shape = SubResource("Box_9")
 
 [node name="Solid11" type="CollisionShape2D" parent="Collision"]
