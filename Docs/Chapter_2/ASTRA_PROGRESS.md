@@ -134,3 +134,5 @@
 - [x] Neo Revelation (neo3) • Rebuilt pack fronts and compared with supplied references.
 
 - [x] Neo Destiny (neo4) • Rebuilt pack fronts and compared with supplied references.
+
+- [x] Pokémon VS (vs1) • Rebuilt pack fronts and compared with supplied references.
