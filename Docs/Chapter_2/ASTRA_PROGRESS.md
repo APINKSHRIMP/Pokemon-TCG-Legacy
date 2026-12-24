@@ -85,3 +85,4 @@
 - Port Silver district paving, shopfronts, alleys, freight rails and moorings.
 - Port_Silver_Card_Mart • Walnut floor, display cases, posters and tabletop cards.
 - Port_Silver_Restaurant • Tile kitchen, ice display, booths and candlelight.
+- Port_Silver_Food_Hall • Market awnings, stone paving and hanging lamps.

@@ -119,3 +119,34 @@ def supper(r):
         d.point((x-2,84),'white')
         d.polygon([(x+3,85),(x+5,83),(x+5,87)],'#d77359')
     pool(r,338,50,69,46,(130,209,241),78)
+
+def canopy(d,x,y,w,col):
+    d.rectangle((x-1,y-1,x+w,y+13),'#462e36')
+    for u in range(x,x+w,8):
+        c=col if (u-x)%16 else (247,223,176)
+        d.rectangle((u,y,u+7,y+9),c)
+        d.rounded_rectangle((u,y+7,u+7,y+15),3,tone(c,-38))
+        d.line((u,y+6,u+7,y+6),tone(c,8))
+
+def market(r):
+    boards(r,(117,129,133),24,16)
+    panel(r,(120,68,54),6,(69,58,48))
+    d=ImageDraw.Draw(r.ground)
+    for x in (20,82,153,262,329,390):
+        d.rectangle((x,6,x+5,47),'#35434a')
+        d.line((x+1,7,x+1,45),'#99aaa0')
+    for x in (46,106,310,370):
+        d.line((x,6,x,21),'#382620')
+        d.ellipse((x-6,22,x+6,32),'#ffe48a')
+        d.polygon([(x-10,25),(x,16),(x+10,25)],'#273a42')
+        pool(r,x,30,29,24,strength=126)
+    for x,y in [(119,156),(252,218),(148,112),(280,182),(88,225),(262,127)]:
+        for k in range(7):
+            u=x+k*5%19
+            d.line((u,y+k*2,u+17-k*2,y+k*2),'#a1b2b9' if k%3 else '#637887')
+    for x,y,w,c in [(18,101,96,(168,53,48)),(18,159,96,(182,114,41)),(288,101,112,(47,118,78)),(288,159,112,(204,81,43)),(288,212,112,(47,100,161)),(144,39,128,(52,100,94))]:
+        canopy(ImageDraw.Draw(r.over),x,y,w,c)
+        d.rectangle((x,y+16,x+w,y+44),'#514638')
+        for u in (x,x+w-2):
+            d.rectangle((u,y+14,u+2,y+45),'#6b492f')
+        pool(r,x+w//2,y+41,w//2,37,strength=74)

@@ -125,6 +125,8 @@ def restaurant():
 
 def _shop(name, title, cols, rows, wall, floor, mat="mat_red"):
     r = Room(name, cols, rows, wall=wall, floor=floor)
+    if name == "Port_Silver_Food_Hall":
+        interior_art.market(r)
     if name == "Port_Silver_Card_Mart":
         interior_art.silver_cards(r)
     r.way_out("Port_Silver", mat=P[mat])
