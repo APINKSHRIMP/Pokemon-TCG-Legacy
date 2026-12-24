@@ -29,10 +29,15 @@ Olly plays games on the main monitor while you work. Nothing of yours may open t
 **The front of every official booster is in `D:\PKM TCG LEGACY\Card Maker\Official packs`**, one picture per set with all its designs (from https://www.elitefourum.com/t/english-and-japanese-booster-pack-arts/28522). They show you exactly what to copy, but each pack is only about
 620 px tall there: **never enlarge those into the game.**
 
-1. **Look for a big, clean scan or straight photo of the same pack first** (at least 1200 px tall: marketplace photos ending in `s-l1600`, auction houses, collectors' sites; `Neo_Genesis_HD_photo.jpg` in that folder is a good size). Straighten it, take out the glare and creases, and clean it up.
-2. **No good scan? Rebuild the same front in HD from the same parts:** the official Ken Sugimori artwork that is on the pack (the big versions, same pose), the real set logo, the Pokemon and "Trading Card Game" logos out of Olly's packs, and the
+**Everything you need is on this PC. You don't have to download or search for anything.**
+
+**The original artwork behind every front is in `D:\PKM TCG LEGACY\Card Maker\Original artwork`**, one folder per set, big and clean, nearly all cut out already. Each file starts with the name of our pack (`base1_a Charizard.png`) and shows the same drawing in the same pose as the
+official front. Read `LIST.txt` in it first: it says what is special about a set and where a small bit has to come from the pack picture.
+
+1. **Rebuild each front in HD from its real parts:** the artwork from that folder, the real set logo (the two Gym logos are in there; take the others from Olly's packs and boxes, or redraw them sharply over the scan), the Pokemon and "Trading Card Game" logos out of Olly's packs, and the
    background repainted from the scan at full size.
-3. Lay yours over the official one at half strength: the logo, the Pokemon and the set name sit in the same places.
+2. Lay yours over the official one at half strength: the logo, the artwork and the set name sit in the same places, at the same size.
+3. Match the colours of the artwork to the pack, not the other way round: the scans of the drawings are a little paler or a little stronger than the print.
 
 **Take off:** the "11 additional game cards" (or "11 Tradable Game Cards") line, the "1st Edition" stamp, bar codes and small print. Fill the gap with the background, so nobody can see that something was there.
 
@@ -53,10 +58,10 @@ Olly plays games on the main monitor while you work. Nothing of yours may open t
 | `vs1_a`, `_b`, `_c` | The Japanese packs: Will, Janine, Clair. Everything the same, but in English, in the same slanted lettering: "Pokemon Card VS", "Fighting Psychic Half Deck", "Grass Lightning Half Deck", "Water Fire Half Deck", "Leaders' Pokemon". The line with the number of cards and the price goes |
 | `starterdeck1_a` to `_d` | No booster: they are boxes. Copy the official 1999 deck boxes in `Image_Assets/Theme_Decks` (`base1_Brushfire`, `base1_Overgrowth`, `base1_Blackout`, `base1_2-Player Starter Set`) with our names: Fire Shock, Grass Psy, Water Fight, Starter Deck |
 | `starterdeck2_a` to `_c` | The same with the official Neo boxes (`neo1_Hotfoot`, `neo1_Cold Fusion`): Typhlosion, Feraligatr, Meganium, and the names they have now |
-| `si1_a` to `_c` | Never sold as boosters in English. Copy the real product: the Japanese "Tropical Island" and "Rainbow Island" packs and the English Southern Islands folder |
+| `si1_a` to `_c` | Never sold as boosters in English. Copy the real product: the Japanese "Tropical Island" and "Rainbow Island" packs and the English Southern Islands folder. The six pictures the cards are cut from and the Rainbow Island folder are in `Original artwork`, 4096 px wide |
 | `bonus1_a` to `_c`, `starter1_a` | Olly's own ideas: your three new Base Set fronts in black and white with "Bonus Pack", and the three starters on one Base Set front with "Starter Pack" |
 
-https://www.artofpkm.com/sets/46/products has the VS packs bigger, but it checks for robots. Don't try to get round that: use the picture in the folder, or ask Olly to save them for you.
+**The VS packs are in `Official packs` in big too**, straight and clean: `3v7qbdjxnnzt0n8ma5hm3bl29bzr.webp` (Will), `vd3e9jjaqynimk43znotn3mji9hm.webp` (Janine), `owtqdmmkeovoiwybtaqqycp9gk1n.webp` (Clair).
 
 Format: `.webp`, quality 92, 914 x 1452, transparent outside the pack, with the real crimped ends. The top 11 % is torn off when a pack is opened: logo below that line. Leave `Image_Assets/Theme_Decks` alone.
 **Finish Base Set and Neo Genesis first, put them next to the official ones, and go on only when a stranger would take them for the real packs.** Then look at some in the shop:
@@ -143,7 +148,7 @@ Then go through every other chair, stool, sofa, bed, screen and till in chapter 
 
 ## 7. Job 4: the cards
 
-**This job is last because Claude may take it over. If `ASTRA_PROGRESS.md` or Olly says "Claude does the cards", skip it.**
+**This job is yours, and it comes last.** Olly looks at your cards when they are done and decides then.
 
 ### The font
 
@@ -181,7 +186,7 @@ Measured on real cards at 600 x 825. "Width" means the letters are squeezed to t
 ### Southern Islands, 18 cards
 
 - **The official English scans are in `D:\PKM TCG LEGACY\Card Maker\Southern Islands scans (official, English)`.** Twelve of them are perfect: 2, 3, 5, 6, 8, 9, 10, 12, 13, 15, 16, 18. **Put those back as they are.**
-- Six are reverse holos nobody can read: 1 Mew, 4 Togepi, 7 Ledyba, 11 Marill, 14 Slowking, 17 Vileplume. Rebuild them to match the twelve: picture, frame line and symbols from their own scan, a clean background of that type out of real `neo1` cards (same trick as above), and all the words of
+- Six are reverse holos nobody can read: 1 Mew, 4 Togepi, 7 Ledyba, 11 Marill, 14 Slowking, 17 Vileplume. Rebuild them to match the twelve: the picture out of the big clean paintings in `D:\PKM TCG LEGACY\Card Maker\Original artwork\si1 Southern Islands` (each card is a cut-out of one of them), frame line and symbols from their own scan, a clean background of that type out of real `neo1` cards (same trick as above), and all the words of
   the real card in the real font, including the line with length and weight, the level and the Pokedex number.
 - Lay the 18 out together. If you can pick out the six, they aren't finished.
 
