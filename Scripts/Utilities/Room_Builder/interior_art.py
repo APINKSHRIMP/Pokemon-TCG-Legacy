@@ -321,3 +321,33 @@ def twins(r):
     d.rectangle((170,13,197,35),'#814859')
     coin=Image.open('Image_Assets/Card_Image_Library/base2/Large/base2-51.webp').convert('RGBA').crop((123,120,465,400))
     r.put(coin.resize((26,21),Image.Resampling.LANCZOS),171,14)
+
+def study(r):
+    boards(r,(90,91,108),16,16,False)
+    panel(r,(66,78,106),16,(108,130,154))
+    curtains(r,(45,47,69))
+    d=ImageDraw.Draw(r.ground)
+    d.line((204,49,204,92,191,92,191,86,180,86,180,104),'#24212c',2)
+    d.rectangle((201,44,206,51),'#e2d4cc')
+    d.rectangle((200,60,207,70),'#323240')
+    d.point((204,61),'#80f597')
+    for x,y in [(56,132),(62,126),(71,136)]:
+        d.rectangle((x,y,x+12,y+9),'#ded9c8')
+        for k in (2,4,6):
+            d.line((x+2,y+k,x+8,y+k),'#8294a8')
+    pool(r,182,112,40,38,(80,206,255),100)
+
+
+def laptop(r):
+    d=ImageDraw.Draw(r.over)
+    d.rectangle((169,94,188,106),'#292531')
+    d.rectangle((171,96,186,104),'#499cbd')
+    for y in [97,100,102]:
+        d.line((173,y,181+y%4,y),'#bcefea')
+    d.rectangle((169,107,188,113),'#9495a6',outline='#292531')
+    for x in range(171,187,3):
+        d.line((x,108,x,110),'#464358')
+    for x,y in [(191,109),(187,121)]:
+        d.ellipse((x+4,y,x+8,y+4),outline='#ebe2d2')
+        d.rectangle((x,y,x+5,y+6),'#ddd4bb')
+        d.ellipse((x,y-1,x+5,y+2),'#532d25',outline='#ffefd9')

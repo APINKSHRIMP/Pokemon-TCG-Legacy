@@ -106,6 +106,8 @@ def corridor():
 
 def _bedroom(name, floor=(0, 28), wall=(22, 4)):
     r = Room(name, 14, 11, wall=wall, floor=floor)
+    if name == "Port_Silver_Hotel_Room_Alexander":
+        interior_art.study(r)
     if name == "Port_Silver_Hotel_Room_Olly_Ellie":
         interior_art.twins(r)
     if name == "Port_Silver_Hotel_Room":
@@ -164,6 +166,7 @@ def room_303():
     r.stand(P["bookcase"], 176, 72, depth=20)
     r.stand(P["globe"], 144, 66, depth=12)
     r.stand(on_top(P["table_red"], (P["books"], 5, 26)), 184, 136)
+    interior_art.laptop(r)
     r.put(P["chair_right"], 150, 110)
     r.put(suitcase((44, 44, 60)), 26, 106)
     r.stand(P["wardrobe"], 34, 158, depth=18)
