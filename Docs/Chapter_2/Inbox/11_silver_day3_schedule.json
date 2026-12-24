@@ -1,0 +1,389 @@
+{
+  "_for": "NPC_and_Opponent_Data/Characters/Port_Silver.json",
+  "opponents": {
+    "Swimmer Orla": {
+      "at": [
+        1935,
+        1135
+      ],
+      "days": "3",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "The lido's shut for water damage. I've read the notice twice.",
+        "repeat": "Apparently it's the bit outside the pool.",
+        "first_win": "That was a proper soaking.",
+        "rematch_win": "I'm putting you in the fast lane.",
+        "loss": "Back in the shallow end with you."
+      }
+    },
+    "Camper Elspeth": {
+      "at": [
+        1760,
+        690
+      ],
+      "days": "3",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "My tent sleeps four. That's three more than I managed.",
+        "repeat": "Something outside was snoring in my key.",
+        "first_win": "That's me pegged.",
+        "rematch_win": "I might take up glamping.",
+        "loss": "I knew the practice in the tent would pay off."
+      }
+    },
+    "Cameraman Ivor": {
+      "at": [
+        1010,
+        955
+      ],
+      "days": "3",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I filmed a whole wedding with the lens cap on.",
+        "repeat": "Lovely sound, mind. You can hear the groom faint.",
+        "first_win": "Please tell me I pressed record.",
+        "rematch_win": "I've got that one in focus.",
+        "loss": "Can we do another take from your side?"
+      }
+    },
+    "Cyclist Torquil": {
+      "at": [
+        3600,
+        1445
+      ],
+      "days": "3",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've fitted a dynamo to my bike to charge the lights.",
+        "repeat": "It's the only reason I keep going uphill.",
+        "first_win": "You've left me standing.",
+        "rematch_win": "I'll need another gear.",
+        "loss": "All downhill from here."
+      }
+    },
+    "Reporter Fenella": {
+      "at": [
+        672,
+        948
+      ],
+      "days": "3",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I'm covering the ferry strike. Both ferries have turned up.",
+        "repeat": "I've got six inches of newspaper to fill by lunch.",
+        "first_win": "That's tomorrow's front page sorted.",
+        "rematch_win": "Same headline as last time, then.",
+        "loss": "I'll write this one myself."
+      }
+    },
+    "Constable Barnabas": {
+      "at": [
+        2360,
+        1705
+      ],
+      "days": "3",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "Somebody's handed in a single roller skate.",
+        "repeat": "I'm looking for a child going round in circles.",
+        "first_win": "You've got away clean.",
+        "rematch_win": "I recognised the technique too late.",
+        "loss": "A fair cop, I'd say."
+      }
+    },
+    "Supporter Angharad": {
+      "at": [
+        1935,
+        1135
+      ],
+      "days": "3",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I knitted a scarf for the relay team.",
+        "repeat": "One scarf. They'll need to run quite close together.",
+        "first_win": "I'll cheer for you in the next one.",
+        "rematch_win": "I'm getting quite good at applauding.",
+        "loss": "I never know what to do with my hands when I win."
+      }
+    },
+    "Skier Solveig": {
+      "at": [
+        1760,
+        690
+      ],
+      "days": "3",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've come to complain about the snow report.",
+        "repeat": "It says powder. That's sand.",
+        "first_win": "I went straight through the netting.",
+        "rematch_win": "You've shaved seconds off that.",
+        "loss": "I think that merits a little flag."
+      }
+    },
+    "Scientist Oswin": {
+      "at": [
+        3600,
+        1445
+      ],
+      "days": "3",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "My kiln's finally hot enough. Now I can't remember what I made.",
+        "repeat": "There was a handle involved.",
+        "first_win": "You've made a mug of me.",
+        "rematch_win": "That's a matching pair.",
+        "loss": "I'll put the kettle on."
+      }
+    },
+    "Teacher Morwen": {
+      "at": [
+        672,
+        948
+      ],
+      "days": "3",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've had to give my glasses their own peg in class.",
+        "repeat": "The children put them there while I'm wearing them.",
+        "first_win": "I saw that coming. Couldn't stop it.",
+        "rematch_win": "Full marks again.",
+        "loss": "We'll go over that bit next lesson."
+      }
+    },
+    "Collector Llewelyn": {
+      "at": [
+        2180,
+        1445
+      ],
+      "days": "3",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I bought a doorbell that plays the local anthem.",
+        "repeat": "We get through two verses before I reach the door.",
+        "first_win": "I should've answered the door.",
+        "rematch_win": "You really rang the changes.",
+        "loss": "That's my cue for the second verse."
+      }
+    },
+    "Veteran Wilfred": {
+      "at": [
+        1645,
+        957
+      ],
+      "days": "3",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I can sleep standing up on the train.",
+        "repeat": "Getting off at the right stop's the tricky bit.",
+        "first_win": "I was awake for most of that.",
+        "rematch_win": "Missed my stop again.",
+        "loss": "Years of practice. And a decent nap."
+      }
+    },
+    "Paddler Kitto": {
+      "at": [
+        1760,
+        690
+      ],
+      "days": "3",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I jumped in so hard I got the lifeguard wet.",
+        "repeat": "He gave me a six. Bit mean.",
+        "first_win": "You get a ten from me.",
+        "rematch_win": "Hardly a splash that time.",
+        "loss": "Did the lifeguard see that?"
+      }
+    },
+    "Lass Anwen": {
+      "at": [
+        1010,
+        955
+      ],
+      "days": "3",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "My alarm clock wakes next door before it wakes me.",
+        "repeat": "They bang on the wall. Works a treat.",
+        "first_win": "That woke me up.",
+        "rematch_win": "Five more minutes?",
+        "loss": "They'll hear me celebrating next door."
+      }
+    },
+    "Beautician Leonora": {
+      "at": [
+        3600,
+        1445
+      ],
+      "days": "3",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've put heated insoles in my best shoes.",
+        "repeat": "I smell faintly of toast.",
+        "first_win": "My feet are warm but my hands went cold.",
+        "rematch_win": "I need heated gloves.",
+        "loss": "These shoes are lucky. I'm keeping them on."
+      }
+    },
+    "Trainer Catrin": {
+      "at": [
+        672,
+        948
+      ],
+      "days": "3",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've started timing my runs up the hill.",
+        "repeat": "My best time includes a stop for chips.",
+        "first_win": "You've set a new course record.",
+        "rematch_win": "I didn't even get the chips out.",
+        "loss": "Race you back down?"
+      }
+    },
+    "Guide Cadwaladr": {
+      "at": [
+        2360,
+        1705
+      ],
+      "days": "3",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "My walking tour's lost eight people since the bakery.",
+        "repeat": "I did warn them about the custard slices.",
+        "first_win": "I've lost another one.",
+        "rematch_win": "At least you came back.",
+        "loss": "Right, next stop's the bakery."
+      }
+    },
+    "Swimmer Huw": {
+      "at": [
+        2165,
+        1135
+      ],
+      "days": "3",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've washed my trunks with a red sock.",
+        "repeat": "The club's asking where I got the new kit.",
+        "first_win": "You've taken the colour out of me.",
+        "rematch_win": "I'm going to try a cold wash.",
+        "loss": "Pink suits me after all."
+      }
+    },
+    "Collector Osric": {
+      "at": [
+        1935,
+        1135
+      ],
+      "days": "3",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "There's a spider living in my bicycle basket.",
+        "repeat": "It gets a better view than I do.",
+        "first_win": "You slipped through a gap.",
+        "rematch_win": "I'll tell the spider.",
+        "loss": "That took a bit of patience."
+      }
+    },
+    "Trainer Alwyn": {
+      "at": [
+        1760,
+        690
+      ],
+      "days": "3",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I can see the lighthouse from my bedroom.",
+        "repeat": "Every nine seconds I can see everything else as well.",
+        "first_win": "You spotted the opening.",
+        "rematch_win": "I blinked at the wrong moment.",
+        "loss": "I saw that one a mile off."
+      }
+    },
+    "Pupil Eirlys": {
+      "at": [
+        1010,
+        955
+      ],
+      "days": "3",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I rang the number on my lunchbox to see who'd answer.",
+        "repeat": "Mum says I can walk home.",
+        "first_win": "Mum's going to hear about this.",
+        "rematch_win": "I know her number now.",
+        "loss": "I'll save you half my sandwich."
+      }
+    },
+    "Collector Rhodri": {
+      "at": [
+        3600,
+        1445
+      ],
+      "days": "3",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've bought a job lot of birthday candles.",
+        "repeat": "If I light them all I can cook the cake.",
+        "first_win": "That blew the lot out.",
+        "rematch_win": "I've run out of matches.",
+        "loss": "Make a wish."
+      }
+    },
+    "Trainer Romilly": {
+      "at": [
+        672,
+        948
+      ],
+      "days": "3",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I asked for a sunny room at the hotel.",
+        "repeat": "The curtains have got little yellow suns on them.",
+        "first_win": "You've earned the window seat.",
+        "rematch_win": "Still sunny on your side.",
+        "loss": "I'd better draw those curtains."
+      }
+    },
+    "Swimmer Arianwen": {
+      "at": [
+        2360,
+        1705
+      ],
+      "days": "3",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I wrote my locker number on my hand in washable ink.",
+        "repeat": "I'm up to locker thirty-seven.",
+        "first_win": "I've just remembered. It was twelve.",
+        "rematch_win": "It wasn't twelve.",
+        "loss": "Your turn to try a key."
+      }
+    }
+  }
+}

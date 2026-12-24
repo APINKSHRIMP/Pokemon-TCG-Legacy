@@ -1,0 +1,8 @@
+{
+  "_for": "Scripts/Autotest/Autotest_Runner.gd",
+  "request": "A third Water Shock damage discrepancy, as in Inbox 12. Please check for carry-over from Screech or another damage modifier before changing card effects.",
+  "settings": {"bot": "cpu", "prizes": 4, "effects": []},
+  "cases": [
+    {"cpu": "Landslip", "bot_deck": "Neo Water Shock Deck", "seed": 751110, "turn": 23, "detail": "Totodile neo1-80 Bite dealt 30 to Dark Donphan neo4-3. Oracle expected 10."}
+  ]
+}

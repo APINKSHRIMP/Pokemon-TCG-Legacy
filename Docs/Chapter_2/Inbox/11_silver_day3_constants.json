@@ -1,0 +1,221 @@
+{
+  "_for": "NPC_and_Opponent_Data/All_NPC_Constant_Data.json",
+  "opponents": {
+    "Swimmer Orla": {
+      "sprite": "Swimmer_F5",
+      "deck": "Spray Zone",
+      "prize_cards": 4,
+      "coin_reward": "Azumarill Blue",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Camper Elspeth": {
+      "sprite": "Camper_F",
+      "deck": "Fly Paper",
+      "prize_cards": 4,
+      "coin_reward": "Flygon Green",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Cameraman Ivor": {
+      "sprite": "Cameraman2",
+      "deck": "Smoke Alarm",
+      "prize_cards": 4,
+      "coin_reward": "Charmander Red 2",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Cyclist Torquil": {
+      "sprite": "Cyclist_M2",
+      "deck": "Spare Battery",
+      "prize_cards": 4,
+      "coin_reward": "Pikachu Silver 2",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Reporter Fenella": {
+      "sprite": "Reporter2",
+      "deck": "Missed Connection",
+      "prize_cards": 4,
+      "coin_reward": "Espeon Purple",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Constable Barnabas": {
+      "sprite": "Policeman4",
+      "deck": "Return Address",
+      "prize_cards": 4,
+      "coin_reward": "Metagross Silver",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Supporter Angharad": {
+      "sprite": "Backer_F2",
+      "deck": "Relay Race",
+      "prize_cards": 4,
+      "coin_reward": "Chikorita Green",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Skier Solveig": {
+      "sprite": "Skier_F2",
+      "deck": "Cold Snap",
+      "prize_cards": 4,
+      "coin_reward": "Zz Suicune Blue",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Scientist Oswin": {
+      "sprite": "Scientist_M",
+      "deck": "Kiln Fired",
+      "prize_cards": 4,
+      "coin_reward": "Entei Red",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Teacher Morwen": {
+      "sprite": "Teacher",
+      "deck": "Reading Glasses",
+      "prize_cards": 4,
+      "coin_reward": "Espeon Pink",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Collector Llewelyn": {
+      "sprite": "Pokemaniac_Blue",
+      "deck": "Live Wire",
+      "prize_cards": 4,
+      "coin_reward": "Dialga Blue 2",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Veteran Wilfred": {
+      "sprite": "Veteran_M",
+      "deck": "Forty Winks",
+      "prize_cards": 4,
+      "coin_reward": "Munchlax Silver",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Paddler Kitto": {
+      "sprite": "Tuber_M2",
+      "deck": "Belly Flop",
+      "prize_cards": 4,
+      "coin_reward": "Swampert Blue",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Lass Anwen": {
+      "sprite": "Lass3",
+      "deck": "Snooze Button",
+      "prize_cards": 4,
+      "coin_reward": "Slowpoke Purple",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Beautician Leonora": {
+      "sprite": "Beauty",
+      "deck": "Underfloor Heating",
+      "prize_cards": 4,
+      "coin_reward": "Flareon Red",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Trainer Catrin": {
+      "sprite": "AceTrainer_F2",
+      "deck": "Peak Demand",
+      "prize_cards": 4,
+      "coin_reward": "Gardevoir Purple",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Guide Cadwaladr": {
+      "sprite": "TrialGuide_M",
+      "deck": "Clear the Way",
+      "prize_cards": 4,
+      "coin_reward": "Zz Quagsire Blue",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Swimmer Huw": {
+      "sprite": "Swimmer_M7",
+      "deck": "Rinse Cycle",
+      "prize_cards": 4,
+      "coin_reward": "Totodile Blue",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Collector Osric": {
+      "sprite": "Pokemaniac_Green",
+      "deck": "Web Design",
+      "prize_cards": 4,
+      "coin_reward": "Crobat Pink",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Trainer Alwyn": {
+      "sprite": "CoolTrainer_M2",
+      "deck": "Beacon Hill",
+      "prize_cards": 4,
+      "coin_reward": "Zz Pichu Gold",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Pupil Eirlys": {
+      "sprite": "SchoolKid_F",
+      "deck": "Wrong Number",
+      "prize_cards": 4,
+      "coin_reward": "Zz Mewtwo Purple 2",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Collector Rhodri": {
+      "sprite": "Pokemaniac_Red",
+      "deck": "Fire Sale",
+      "prize_cards": 4,
+      "coin_reward": "Cyndaquil Red",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Trainer Romilly": {
+      "sprite": "CoolTrainer_F2",
+      "deck": "Sunny Side Up",
+      "prize_cards": 4,
+      "coin_reward": "Sceptile Green",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    },
+    "Swimmer Arianwen": {
+      "sprite": "Swimmer_F6",
+      "deck": "Vanishing Ink",
+      "prize_cards": 4,
+      "coin_reward": "Kyogre Blue",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue"
+    }
+  }
+}

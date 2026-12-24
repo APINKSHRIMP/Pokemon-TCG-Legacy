@@ -1,0 +1,1445 @@
+{
+  "_for": "NPC_and_Opponent_Data/Characters/Port_Silver.json",
+  "opponents": {
+    "Gardener Aled": {
+      "at": [
+        672,
+        948
+      ],
+      "days": "4",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "The hotel asked me to tidy the beds. I've done the roses.",
+        "repeat": "Apparently I'm on the wrong floor.",
+        "first_win": "That's the roses watered. I'm off for a lie down.",
+        "rematch_win": "You caught me on the back foot.",
+        "loss": "Saved it at the last minute."
+      }
+    },
+    "Goalie Ailsa": {
+      "at": [
+        2360,
+        1705
+      ],
+      "days": "4",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've got a bruise shaped like the county.",
+        "repeat": "You can just make out the river.",
+        "first_win": "You put that straight past me.",
+        "rematch_win": "Same corner, too.",
+        "loss": "Clean sheet!"
+      }
+    },
+    "Mechanic Alun": {
+      "at": [
+        2165,
+        1135
+      ],
+      "days": "4",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I can get any engine going with this spanner.",
+        "repeat": "Getting it to stop takes the other one.",
+        "first_win": "You've found the loose nut.",
+        "rematch_win": "Still rattling, then.",
+        "loss": "Runs like a dream."
+      }
+    },
+    "Boat Hire Alys": {
+      "at": [
+        2180,
+        1445
+      ],
+      "days": "4",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I charge by the hour. The tide's my best customer.",
+        "repeat": "It brings the boats back eventually.",
+        "first_win": "I owe you a free hour.",
+        "rematch_win": "You know the currents now.",
+        "loss": "Time's up!"
+      }
+    },
+    "Diver Alasdair": {
+      "at": [
+        1645,
+        957
+      ],
+      "days": "4",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "Somebody dropped a watch off the pier in 1983.",
+        "repeat": "I'm still looking. They've paid up front.",
+        "first_win": "You've got an eye for hidden treasures.",
+        "rematch_win": "Found another one, have you?",
+        "loss": "That was worth diving for."
+      }
+    },
+    "Surveyor Annis": {
+      "at": [
+        1850,
+        1445
+      ],
+      "days": "4",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I measured the shelter twice. It's bigger inside.",
+        "repeat": "I'd included my thumb the first time.",
+        "first_win": "You had an inch to spare.",
+        "rematch_win": "I checked twice this time.",
+        "loss": "Just within the lines."
+      }
+    },
+    "Potter Angus": {
+      "at": [
+        2180,
+        1445
+      ],
+      "days": "4",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I make the little dishes they put your change in.",
+        "repeat": "Funny how nobody ever tips me.",
+        "first_win": "I've made a bit of a mess of that.",
+        "rematch_win": "Back on the wheel I go.",
+        "loss": "That came out beautifully."
+      }
+    },
+    "Deckhand Aoife": {
+      "at": [
+        1645,
+        957
+      ],
+      "days": "4",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "It's my first day ashore in six months.",
+        "repeat": "I wish the pavement would settle down.",
+        "first_win": "I need to find my land legs.",
+        "rematch_win": "Still wobbling.",
+        "loss": "Steady as she goes."
+      }
+    },
+    "Caretaker Aneurin": {
+      "at": [
+        1850,
+        1445
+      ],
+      "days": "4",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "The museum pays me to dust a collection of dust samples.",
+        "repeat": "I leave the lids on.",
+        "first_win": "You wiped the floor with me.",
+        "rematch_win": "Spotless again.",
+        "loss": "I kept that one under wraps."
+      }
+    },
+    "Tailor Arwen": {
+      "at": [
+        2300,
+        690
+      ],
+      "days": "4",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've got two identical suits and one hanger.",
+        "repeat": "I have to go to work even on Sundays.",
+        "first_win": "You had me all sewn up.",
+        "rematch_win": "Another perfect fit.",
+        "loss": "Made to measure!"
+      }
+    },
+    "Florist Arwel": {
+      "at": [
+        1777,
+        1200
+      ],
+      "days": "4",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I caught the bouquet at my sister's wedding.",
+        "repeat": "I'd only gone to deliver it.",
+        "first_win": "I'd throw you a bouquet if I had one.",
+        "rematch_win": "You deserve the whole vase.",
+        "loss": "Everything came up roses."
+      }
+    },
+    "Usher Avril": {
+      "at": [
+        2300,
+        690
+      ],
+      "days": "4",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I show people to their seats at the cinema.",
+        "repeat": "Last week I saw the first minute of a film forty times.",
+        "first_win": "I'd pay to see that again.",
+        "rematch_win": "Just as good the second time.",
+        "loss": "Roll the credits!"
+      }
+    },
+    "Sweep Arwyn": {
+      "at": [
+        1610,
+        1447
+      ],
+      "days": "4",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I found a postcard up a chimney this week.",
+        "repeat": "It said the weather was lovely.",
+        "first_win": "You've cleared me out.",
+        "rematch_win": "Nothing left up there now.",
+        "loss": "That did the trick."
+      }
+    },
+    "Singer Betsan": {
+      "at": [
+        2400,
+        470
+      ],
+      "days": "4",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I'm in the choir at the boating club.",
+        "repeat": "We do requests. Usually from the neighbours.",
+        "first_win": "I came in a bar late.",
+        "rematch_win": "I missed my cue again.",
+        "loss": "We finished together!"
+      }
+    },
+    "Steward Bedwyr": {
+      "at": [
+        2240,
+        1200
+      ],
+      "days": "4",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "My job's to count everyone on the excursion.",
+        "repeat": "Would you mind standing still for a tick?",
+        "first_win": "I'll count that as a win for you.",
+        "rematch_win": "I'm losing count now.",
+        "loss": "Everyone accounted for."
+      }
+    },
+    "Glazier Bethan": {
+      "at": [
+        3523,
+        1195
+      ],
+      "days": "4",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "It took three of us to carry the new window here.",
+        "repeat": "We're waiting for someone to open the door.",
+        "first_win": "I could see what you were doing the whole time.",
+        "rematch_win": "Clear as day. Still couldn't stop you.",
+        "loss": "Lovely finish on that."
+      }
+    },
+    "Electrician Benji": {
+      "at": [
+        1930,
+        925
+      ],
+      "days": "4",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I changed the bulb in the lighthouse.",
+        "repeat": "Nobody believes it only took one of us.",
+        "first_win": "That was quick as a flash.",
+        "rematch_win": "You've got my number.",
+        "loss": "Lights out!"
+      }
+    },
+    "Courier Bronwen": {
+      "at": [
+        3523,
+        1195
+      ],
+      "days": "4",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "Someone posted me a parcel to save me a trip.",
+        "repeat": "I've got to go and collect it.",
+        "first_win": "You got there first.",
+        "rematch_win": "I took the long way round again.",
+        "loss": "Delivered on time."
+      }
+    },
+    "Lifeguard Berwyn": {
+      "at": [
+        1930,
+        925
+      ],
+      "days": "4",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I mark the high tide in chalk every day.",
+        "repeat": "I should probably do it above the line.",
+        "first_win": "I was out of my depth.",
+        "rematch_win": "You've got quite a stroke.",
+        "loss": "I kept my head above water."
+      }
+    },
+    "Glassmaker Carys": {
+      "at": [
+        1700,
+        472
+      ],
+      "days": "4",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I blew a glass swan for the hotel lobby.",
+        "repeat": "They've put it in the duck pond.",
+        "first_win": "That went to pieces rather quickly.",
+        "rematch_win": "There goes the other wing.",
+        "loss": "You should see it catch the light."
+      }
+    },
+    "Pianist Blaise": {
+      "at": [
+        2990,
+        1642
+      ],
+      "days": "4",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I tune pianos by ear. The hotel one took all day.",
+        "repeat": "Turned out the kitchen bell was flat.",
+        "first_win": "I'll have to practise that bit.",
+        "rematch_win": "I always stumble on the ending.",
+        "loss": "Perfect pitch."
+      }
+    },
+    "Porter Ceinwen": {
+      "at": [
+        2755,
+        1872
+      ],
+      "days": "4",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "That suitcase has done more miles than its owner.",
+        "repeat": "He's still filling in the claim form.",
+        "first_win": "You've sent me packing.",
+        "rematch_win": "My bags are ready this time.",
+        "loss": "I'll carry those for you."
+      }
+    },
+    "Orchard Keeper Bowen": {
+      "at": [
+        2180,
+        1445
+      ],
+      "days": "5",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "We've started charging the bats rent.",
+        "repeat": "They've paid in plum stones.",
+        "first_win": "I'll have to prune this deck.",
+        "rematch_win": "That's another branch gone.",
+        "loss": "A decent crop this year."
+      }
+    },
+    "Camper Ceridwen": {
+      "at": [
+        1645,
+        957
+      ],
+      "days": "5",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "My caravan's got a sea view from every window.",
+        "repeat": "Could do with a tow, actually.",
+        "first_win": "I should put the brakes on sooner.",
+        "rematch_win": "Still rolling backwards.",
+        "loss": "We're on solid ground."
+      }
+    },
+    "Photographer Bryn": {
+      "at": [
+        2300,
+        690
+      ],
+      "days": "5",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I got a cracking picture of the lake at dawn.",
+        "repeat": "Look closely and you can see me falling in.",
+        "first_win": "I wish I'd caught that on film.",
+        "rematch_win": "Got it this time!",
+        "loss": "That's one for the album."
+      }
+    },
+    "Librarian Cerys": {
+      "at": [
+        1610,
+        1447
+      ],
+      "days": "5",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've put all the mind reading books on a different shelf.",
+        "repeat": "The regulars will know where.",
+        "first_win": "I should have read ahead.",
+        "rematch_win": "I know how this ends.",
+        "loss": "You can borrow my notes."
+      }
+    },
+    "Confectioner Brynmor": {
+      "at": [
+        2400,
+        470
+      ],
+      "days": "5",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I made a batch of toffee that sets in seconds.",
+        "repeat": "We're down to our last spoon.",
+        "first_win": "You've cracked it.",
+        "rematch_win": "There goes another spoon.",
+        "loss": "Just the right temperature."
+      }
+    },
+    "Breakdown Driver Ceryn": {
+      "at": [
+        2240,
+        1200
+      ],
+      "days": "5",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've had to tow my own van home.",
+        "repeat": "A long rope and a very patient friend.",
+        "first_win": "I'll need a lift after that.",
+        "rematch_win": "At least I know who to call.",
+        "loss": "That'll get you moving."
+      }
+    },
+    "Decorator Byron": {
+      "at": [
+        2300,
+        690
+      ],
+      "days": "5",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "The paint tin says dry in two hours.",
+        "repeat": "I've been watching it for three.",
+        "first_win": "I painted myself into a corner.",
+        "rematch_win": "Still waiting for an exit.",
+        "loss": "A lovely even coat."
+      }
+    },
+    "Shutter Fitter Clodagh": {
+      "at": [
+        1610,
+        1447
+      ],
+      "days": "5",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I tested the storm shutters from outside.",
+        "repeat": "Now I'm waiting for my flatmate.",
+        "first_win": "You got in before I shut up shop.",
+        "rematch_win": "I left a gap again.",
+        "loss": "All secure."
+      }
+    },
+    "Grocer Caradoc": {
+      "at": [
+        2400,
+        470
+      ],
+      "days": "5",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "We've stopped selling loose peas.",
+        "repeat": "One got under the scales and did quite well for itself.",
+        "first_win": "I owe you a little extra.",
+        "rematch_win": "I'll put another one in the bag.",
+        "loss": "Fair and square."
+      }
+    },
+    "Locksmith Delyth": {
+      "at": [
+        2240,
+        1200
+      ],
+      "days": "5",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've got the only spare key to the shop.",
+        "repeat": "It's perfectly safe in the till.",
+        "first_win": "You've found the spare key.",
+        "rematch_win": "I really must change that lock.",
+        "loss": "That clicked nicely."
+      }
+    },
+    "Architect Caspar": {
+      "at": [
+        1930,
+        925
+      ],
+      "days": "5",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "My first building's just gone up.",
+        "repeat": "It's the little roof over the ticket machine.",
+        "first_win": "My whole plan fell down.",
+        "rematch_win": "Back to the drawing board.",
+        "loss": "That should stand for years."
+      }
+    },
+    "Geologist Eluned": {
+      "at": [
+        3523,
+        1195
+      ],
+      "days": "5",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "That cliff's been moving a centimetre a year.",
+        "repeat": "I've asked the council for a longer ruler.",
+        "first_win": "I felt the ground move.",
+        "rematch_win": "There goes another inch.",
+        "loss": "Solid footing helps."
+      }
+    },
+    "Warden Celyn": {
+      "at": [
+        1930,
+        925
+      ],
+      "days": "5",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "The beach bonfire permit came through at last.",
+        "repeat": "It's valid for last Tuesday.",
+        "first_win": "That put me out.",
+        "rematch_win": "Still a bit of smoke left.",
+        "loss": "That went up a treat."
+      }
+    },
+    "Watchmaker Enfys": {
+      "at": [
+        1700,
+        472
+      ],
+      "days": "5",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I can fix a clock with my eyes closed.",
+        "repeat": "Reading it afterwards is a bit harder.",
+        "first_win": "You timed that to the second.",
+        "rematch_win": "I could set my watch by you.",
+        "loss": "Right on time."
+      }
+    },
+    "Technician Conall": {
+      "at": [
+        2990,
+        1642
+      ],
+      "days": "5",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I wired up the new emergency lights.",
+        "repeat": "I keep wanting the old ones to fail.",
+        "first_win": "That was a nasty little surge.",
+        "rematch_win": "I should've checked the fuse.",
+        "loss": "Everything's working again."
+      }
+    },
+    "Archivist Freya": {
+      "at": [
+        2755,
+        1872
+      ],
+      "days": "5",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "My grandad took a photo here every summer.",
+        "repeat": "You can see the pier getting longer.",
+        "first_win": "I'll make a note of that.",
+        "rematch_win": "I've got a whole file on you now.",
+        "loss": "One for the records."
+      }
+    },
+    "Optician Dafydd": {
+      "at": [
+        1985,
+        1850
+      ],
+      "days": "5",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I found my first pair of specs in a drawer.",
+        "repeat": "Everything's much smaller than I remembered.",
+        "first_win": "I didn't see that coming.",
+        "rematch_win": "I saw it that time. Didn't help.",
+        "loss": "Much clearer now."
+      }
+    },
+    "Bell Ringer Gwyneth": {
+      "at": [
+        2755,
+        1872
+      ],
+      "days": "5",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "We practise on Thursdays with the clappers tied up.",
+        "repeat": "Much easier to agree we've improved.",
+        "first_win": "That rang a bell.",
+        "rematch_win": "I know that tune now.",
+        "loss": "I got the timing right."
+      }
+    },
+    "Upholsterer Dai": {
+      "at": [
+        1985,
+        1850
+      ],
+      "days": "5",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I put a zip on the wrong side of a cushion.",
+        "repeat": "There's a very comfortable chair in my workshop now.",
+        "first_win": "You knocked the stuffing out of me.",
+        "rematch_win": "I'll need a firmer seat.",
+        "loss": "Quite a comfortable finish."
+      }
+    },
+    "Stoker Haf": {
+      "at": [
+        3360,
+        955
+      ],
+      "days": "5",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I brought a hot potato from the engine room.",
+        "repeat": "Give it another hour and it'll be safe to hold.",
+        "first_win": "That's taken the heat out of me.",
+        "rematch_win": "I need another potato.",
+        "loss": "Still piping hot."
+      }
+    },
+    "Engineer Denzil": {
+      "at": [
+        3640,
+        958
+      ],
+      "days": "5",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I built a little dam in the bath to show the children.",
+        "repeat": "The ceiling downstairs is due a repaint.",
+        "first_win": "That was the last straw for the dam.",
+        "rematch_win": "It's leaking again.",
+        "loss": "Held up rather well."
+      }
+    },
+    "Stagehand Heledd": {
+      "at": [
+        1250,
+        1850
+      ],
+      "days": "5",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "The green room's beige. Nobody warned me.",
+        "repeat": "I brought a tin of paint just in case.",
+        "first_win": "That's my cue to leave.",
+        "rematch_win": "An encore for you.",
+        "loss": "Curtain down!"
+      }
+    },
+    "Ferry Pilot Dewi": {
+      "at": [
+        1610,
+        1447
+      ],
+      "days": "6",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've crossed this harbour eleven thousand times.",
+        "repeat": "One of these days I'll get off at the other side.",
+        "first_win": "You're ready to take the wheel.",
+        "rematch_win": "I know a regular when I see one.",
+        "loss": "Safe arrival."
+      }
+    },
+    "Track Marshal Iona": {
+      "at": [
+        2400,
+        470
+      ],
+      "days": "6",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I fired the starting pistol and the entire crowd ran.",
+        "repeat": "The runners were still tying their laces.",
+        "first_win": "You crossed the line first.",
+        "rematch_win": "Another personal best.",
+        "loss": "Photo finish!"
+      }
+    },
+    "Allotment Holder Dilwyn": {
+      "at": [
+        2240,
+        1200
+      ],
+      "days": "6",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "The man next door grows marrows the size of canoes.",
+        "repeat": "We borrow one each summer.",
+        "first_win": "That's a prize specimen.",
+        "rematch_win": "You've got a knack for this.",
+        "loss": "I'll save you some seeds."
+      }
+    },
+    "Conjurer Jemima": {
+      "at": [
+        3523,
+        1195
+      ],
+      "days": "6",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "Pick a card. Actually, could you put that one back?",
+        "repeat": "It holds the little spring down.",
+        "first_win": "You spotted the trick.",
+        "rematch_win": "I need a new sleeve.",
+        "loss": "Now where did that last card go?"
+      }
+    },
+    "Linesman Edric": {
+      "at": [
+        1930,
+        925
+      ],
+      "days": "6",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "Someone's painted the touchline through my garden.",
+        "repeat": "We've had two corners in the shed already.",
+        "first_win": "That was well inside the line.",
+        "rematch_win": "I had a better view this time.",
+        "loss": "Just stayed in."
+      }
+    },
+    "Scrap Dealer Kerensa": {
+      "at": [
+        1700,
+        472
+      ],
+      "days": "6",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've sold the same wheelbarrow three times this week.",
+        "repeat": "Everyone brings their scrap in it.",
+        "first_win": "I'll give you a good price for that deck.",
+        "rematch_win": "My offer stands.",
+        "loss": "Plenty of life in these yet."
+      }
+    },
+    "Toll Collector Elgan": {
+      "at": [
+        3523,
+        1195
+      ],
+      "days": "6",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "Pedestrians go free. That includes you.",
+        "repeat": "I spend the day giving people their pennies back.",
+        "first_win": "Through you go.",
+        "rematch_win": "I recognise you. No charge.",
+        "loss": "I'll lift the barrier anyway."
+      }
+    },
+    "Reservoir Keeper Llinos": {
+      "at": [
+        1930,
+        925
+      ],
+      "days": "6",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I can tell how much rain we've had by looking at that hill.",
+        "repeat": "If I can see it, we're short.",
+        "first_win": "You've opened the floodgates.",
+        "rematch_win": "That's another inch gone.",
+        "loss": "Plenty in reserve."
+      }
+    },
+    "Auctioneer Emrys": {
+      "at": [
+        1700,
+        472
+      ],
+      "days": "6",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I sold a whole box of missing socks this afternoon.",
+        "repeat": "There was quite a bidding war between two laundries.",
+        "first_win": "Going, going, gone.",
+        "rematch_win": "Sold to the same bidder.",
+        "loss": "Better luck at the next lot."
+      }
+    },
+    "Cloakroom Attendant Lorna": {
+      "at": [
+        2990,
+        1642
+      ],
+      "days": "6",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "Somebody left a coat with a cloakroom ticket in it.",
+        "repeat": "I've followed the trail through six coats so far.",
+        "first_win": "I seem to have misplaced the last prize.",
+        "rematch_win": "It's always in the other pocket.",
+        "loss": "Found it!"
+      }
+    },
+    "Beekeeper Euan": {
+      "at": [
+        2755,
+        1872
+      ],
+      "days": "6",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "My bees have developed a taste for the hotel's marmalade.",
+        "repeat": "I've had to book them a table outside.",
+        "first_win": "That had a sting in it.",
+        "rematch_win": "I should've worn gloves.",
+        "loss": "Sweet as honey."
+      }
+    },
+    "Blacksmith Mairead": {
+      "at": [
+        1985,
+        1850
+      ],
+      "days": "6",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I put a lovely curl on the end of every railing.",
+        "repeat": "It's how I recognise my work in the fog.",
+        "first_win": "You bent me out of shape.",
+        "rematch_win": "I'll get the hammer.",
+        "loss": "That'll hold."
+      }
+    },
+    "Baker Ewan": {
+      "at": [
+        2755,
+        1872
+      ],
+      "days": "6",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "My night shift starts as soon as the last bus leaves.",
+        "repeat": "The driver gets a warm loaf for waiting.",
+        "first_win": "That's me done for the night.",
+        "rematch_win": "Time for another batch.",
+        "loss": "Lovely crust on that."
+      }
+    },
+    "Driving Instructor Mari": {
+      "at": [
+        1985,
+        1850
+      ],
+      "days": "6",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've taught three generations of one family to reverse.",
+        "repeat": "They still ask me to do the drive at Christmas.",
+        "first_win": "Passed first time.",
+        "rematch_win": "You can have my parking space.",
+        "loss": "Try again when you're ready."
+      }
+    },
+    "Pruner Finbar": {
+      "at": [
+        3360,
+        955
+      ],
+      "days": "6",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "The council asked me to cut the hedge into a ship.",
+        "repeat": "I got carried away. It's a submarine now.",
+        "first_win": "That's cut me down to size.",
+        "rematch_win": "Any shorter and it'll be a dinghy.",
+        "loss": "Nice clean edges."
+      }
+    },
+    "Dance Tutor Megan": {
+      "at": [
+        3640,
+        958
+      ],
+      "days": "6",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've invented a dance based on the ferry crossing.",
+        "repeat": "Two steps left and then you sit down quickly.",
+        "first_win": "I couldn't keep up with those steps.",
+        "rematch_win": "Show me that turn again.",
+        "loss": "We got there in the end."
+      }
+    },
+    "Columnist Finlay": {
+      "at": [
+        1250,
+        1850
+      ],
+      "days": "6",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've got a weekly column in the local paper.",
+        "repeat": "This week it's a very narrow one.",
+        "first_win": "There's my headline.",
+        "rematch_win": "You've made the front page twice.",
+        "loss": "I'll try to be modest in print."
+      }
+    },
+    "Seed Merchant Mhairi": {
+      "at": [
+        1350,
+        957
+      ],
+      "days": "6",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've swapped a packet of beans for a pocketful of peas.",
+        "repeat": "There's a market for that sort of thing.",
+        "first_win": "A good trade for you.",
+        "rematch_win": "I've got a pocket left.",
+        "loss": "Worth every bean."
+      }
+    },
+    "Bookbinder Fraser": {
+      "at": [
+        1250,
+        1850
+      ],
+      "days": "6",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "People leave the strangest things between pages.",
+        "repeat": "I found a beautifully pressed piece of toast.",
+        "first_win": "I lost my place.",
+        "rematch_win": "I should've used a bookmark.",
+        "loss": "Lovely ending."
+      }
+    },
+    "Ticket Clerk Morag": {
+      "at": [
+        560,
+        472
+      ],
+      "days": "6",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I keep every ticket with a funny number.",
+        "repeat": "I'm having to be much stricter about what's funny.",
+        "first_win": "That's your ticket punched.",
+        "rematch_win": "You're collecting quite a few.",
+        "loss": "All change here."
+      }
+    },
+    "Lock Keeper Gwilym": {
+      "at": [
+        2172,
+        925
+      ],
+      "days": "6",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've been winding that handle since breakfast.",
+        "repeat": "At some point the boat should go up.",
+        "first_win": "You got through in record time.",
+        "rematch_win": "The gate's open for you.",
+        "loss": "Just enough water."
+      }
+    },
+    "Coal Merchant Nesta": {
+      "at": [
+        3440,
+        1652
+      ],
+      "days": "6",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I promise same day delivery anywhere in town.",
+        "repeat": "I'm regretting the new flats on the hill.",
+        "first_win": "You made light work of that.",
+        "rematch_win": "Another load shifted.",
+        "loss": "I had a bit in reserve."
+      }
+    },
+    "Postie Harri": {
+      "at": [
+        2572,
+        1036
+      ],
+      "days": "6",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "There's a letter here addressed to the red door by the sea.",
+        "repeat": "I've narrowed it down to a street.",
+        "first_win": "You've got the right address.",
+        "rematch_win": "I remember this doorstep.",
+        "loss": "Signed for and delivered."
+      }
+    },
+    "Weather Observer Niamh": {
+      "at": [
+        3523,
+        1195
+      ],
+      "days": "7",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "My rain gauge overflowed. I've put a bucket under it.",
+        "repeat": "The official reading is now two buckets.",
+        "first_win": "I didn't forecast that.",
+        "rematch_win": "More of the same tomorrow.",
+        "loss": "Sunshine at last."
+      }
+    },
+    "Test Pilot Iestyn": {
+      "at": [
+        1930,
+        925
+      ],
+      "days": "7",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I'm grounded until the wind drops.",
+        "repeat": "I was only testing a kite.",
+        "first_win": "I came down with a bump.",
+        "rematch_win": "I need a longer string.",
+        "loss": "Perfect landing."
+      }
+    },
+    "Nursery Owner Pippa": {
+      "at": [
+        2990,
+        1642
+      ],
+      "days": "7",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "I started with one little cutting from my aunt.",
+        "repeat": "She's asked for it back. It's a tree.",
+        "first_win": "You've got green fingers.",
+        "rematch_win": "You're putting down roots here.",
+        "loss": "That's grown on me."
+      }
+    },
+    "Road Inspector Ifan": {
+      "at": [
+        2755,
+        1872
+      ],
+      "days": "7",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "There's a pothole deep enough to need its own postcode.",
+        "repeat": "Someone's just put a little bridge across it.",
+        "first_win": "That was a bumpy ride.",
+        "rematch_win": "I've marked the spot.",
+        "loss": "Smooth all the way."
+      }
+    },
+    "Stage Manager Rhoswen": {
+      "at": [
+        1985,
+        1850
+      ],
+      "days": "7",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "The trapdoor opens on the word farewell.",
+        "repeat": "It's quite a short production.",
+        "first_win": "Farewell! Mind the gap.",
+        "rematch_win": "Straight through the floor again.",
+        "loss": "Take a bow."
+      }
+    },
+    "Bugler Iolo": {
+      "at": [
+        3360,
+        955
+      ],
+      "days": "7",
+      "times": "M",
+      "move": "idle_random",
+      "says": {
+        "meet": "They asked me to play a farewell as the boat left.",
+        "repeat": "It came back for a missing suitcase halfway through.",
+        "first_win": "I'll play you out.",
+        "rematch_win": "I've learnt a second verse.",
+        "loss": "That's the signal!"
+      }
+    },
+    "Gas Fitter Rhian": {
+      "at": [
+        2755,
+        1872
+      ],
+      "days": "7",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I can hear a leaking pipe from the other end of the road.",
+        "repeat": "This time it was somebody practising the flute.",
+        "first_win": "You've found the weak joint.",
+        "rematch_win": "I can hear it now.",
+        "loss": "Tight as a drum."
+      }
+    },
+    "Storm Chaser Iori": {
+      "at": [
+        1985,
+        1850
+      ],
+      "days": "7",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I spent all day chasing one cloud up the coast.",
+        "repeat": "It waited until I got home to rain.",
+        "first_win": "You beat me to it.",
+        "rematch_win": "I was a mile behind.",
+        "loss": "Caught up at last."
+      }
+    },
+    "Bonfire Steward Rona": {
+      "at": [
+        3360,
+        955
+      ],
+      "days": "7",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "We've built a bonfire in the shape of a castle.",
+        "repeat": "The children have moved in. Slight snag.",
+        "first_win": "That brought the roof down.",
+        "rematch_win": "There goes the drawbridge.",
+        "loss": "The castle stands."
+      }
+    },
+    "Crane Driver Irfon": {
+      "at": [
+        3640,
+        958
+      ],
+      "days": "7",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "I can lift twenty tonnes with my little finger.",
+        "repeat": "It's the finger I use for the button.",
+        "first_win": "I couldn't get a grip on it.",
+        "rematch_win": "That one's too heavy even for me.",
+        "loss": "Nice and steady."
+      }
+    },
+    "Platform Guard Sian": {
+      "at": [
+        1250,
+        1850
+      ],
+      "days": "7",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "A whole coach party got off here looking for the coach.",
+        "repeat": "They meant the fellow who trains the team.",
+        "first_win": "I nearly missed the finish.",
+        "rematch_win": "Right on schedule.",
+        "loss": "All aboard."
+      }
+    },
+    "Landlady Jac": {
+      "at": [
+        1350,
+        957
+      ],
+      "days": "7",
+      "times": "A",
+      "move": "idle_random",
+      "says": {
+        "meet": "Every room's taken. Even the one with the sloping floor.",
+        "repeat": "That guest sleeps with his feet uphill.",
+        "first_win": "You can have the best room.",
+        "rematch_win": "I'll keep it free for you.",
+        "loss": "Full up, I'm afraid."
+      }
+    },
+    "Foundry Worker Sioned": {
+      "at": [
+        1250,
+        1850
+      ],
+      "days": "7",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I cast the bell for the station clock.",
+        "repeat": "Every hour I get a little reminder.",
+        "first_win": "You earned that chime.",
+        "rematch_win": "Twice round the clock.",
+        "loss": "Sounds just right."
+      }
+    },
+    "Shell Collector Jago": {
+      "at": [
+        1350,
+        957
+      ],
+      "days": "7",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "My best shell sounds exactly like the sea.",
+        "repeat": "I should try it a bit further inland.",
+        "first_win": "That's a rare find.",
+        "rematch_win": "Another one for your collection.",
+        "loss": "Listen to that!"
+      }
+    },
+    "Kiln Keeper Siobhan": {
+      "at": [
+        560,
+        472
+      ],
+      "days": "7",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "The tiles came out a lovely shade of blue.",
+        "repeat": "They were meant to be plates.",
+        "first_win": "I let it run a bit hot.",
+        "rematch_win": "I'll turn it down again.",
+        "loss": "No cracks this time."
+      }
+    },
+    "Footpath Warden Keir": {
+      "at": [
+        2760,
+        957
+      ],
+      "days": "7",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've put a little arrow on every bend in the path.",
+        "repeat": "I did the whole thing backwards on the way home.",
+        "first_win": "You didn't need my directions.",
+        "rematch_win": "You know the way by now.",
+        "loss": "Follow me back."
+      }
+    },
+    "Meter Reader Sorcha": {
+      "at": [
+        2172,
+        925
+      ],
+      "days": "7",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "The meter's behind a very protective rose bush.",
+        "repeat": "I'm billing them for a new jumper.",
+        "first_win": "I make that a win for you.",
+        "rematch_win": "Your score's going up nicely.",
+        "loss": "That's a better reading."
+      }
+    },
+    "Sailmaker Kester": {
+      "at": [
+        3440,
+        1652
+      ],
+      "days": "7",
+      "times": "E",
+      "move": "idle_random",
+      "says": {
+        "meet": "I made a sail out of old hotel sheets.",
+        "repeat": "It still says Room Twelve in the corner.",
+        "first_win": "You took the wind right out of me.",
+        "rematch_win": "Another seam to mend.",
+        "loss": "We caught a breeze."
+      }
+    },
+    "Harbour Master Tesni": {
+      "at": [
+        2172,
+        925
+      ],
+      "days": "7",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've asked everyone to tie their boats up twice today.",
+        "repeat": "I meant with two knots.",
+        "first_win": "Permission to come ashore granted.",
+        "rematch_win": "Welcome back, captain.",
+        "loss": "Staying put for now."
+      }
+    },
+    "Station Announcer Lachlan": {
+      "at": [
+        3440,
+        1652
+      ],
+      "days": "7",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've been announcing trains from an empty platform.",
+        "repeat": "A gull's started doing the first three stops.",
+        "first_win": "The next prize goes to you.",
+        "rematch_win": "Same destination as before.",
+        "loss": "That concludes the service."
+      }
+    },
+    "Fireman Una": {
+      "at": [
+        930,
+        1862
+      ],
+      "days": "7",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I shovel coal on the heritage train at weekends.",
+        "repeat": "It's the only gym that takes me anywhere.",
+        "first_win": "I'm running out of steam.",
+        "rematch_win": "I'll need another shovelful.",
+        "loss": "Full steam ahead."
+      }
+    },
+    "Ward Clerk Leighton": {
+      "at": [
+        2572,
+        1036
+      ],
+      "days": "7",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "The hospital garden's full of butterflies.",
+        "repeat": "We leave the windows open for visiting hours.",
+        "first_win": "I'll put that on your chart.",
+        "rematch_win": "Steady improvement.",
+        "loss": "Time for a rest."
+      }
+    },
+    "Night Porter Verity": {
+      "at": [
+        1010,
+        1447
+      ],
+      "days": "7",
+      "times": "N",
+      "move": "idle_random",
+      "says": {
+        "meet": "I've got a flask of tea for the last train home.",
+        "repeat": "The first train out might get some too.",
+        "first_win": "You just caught the last one.",
+        "rematch_win": "I'll pour you another cup.",
+        "loss": "There's always the morning train."
+      }
+    }
+  }
+}
