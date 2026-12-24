@@ -167,7 +167,7 @@ static func blocked_text(from_map: String, to_map: String) -> String:
 		return ""
 	if to_map == LAKE and not reached("returned"):
 		return LAKE_CLOSED_TEXT
-	if to_map == TOURNAMENT_DESK and not reached("returned"):
+	if to_map == TOURNAMENT_DESK and not (reached("returned") and Tournament.is_ready("neo")):
 		return TOURNAMENT_NOT_READY
 	if to_map == TOURNAMENT_HALL:
 		return _hall_text()

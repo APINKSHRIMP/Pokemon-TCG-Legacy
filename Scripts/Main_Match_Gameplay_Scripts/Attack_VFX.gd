@@ -321,7 +321,7 @@ func _prewarm_recipe(r: Dictionary) -> void:
 			_prewarm_add("sfx", one, SFX_DIR + one + ".ogg")
 	for n in _anims_of(r):
 		for g in pack.graphics_of(pack.anim(n)):
-			if not pack.has_texture(g):
+			if not pack.has_texture(g) and ResourceLoader.exists(pack.IMG_DIR + g):
 				_prewarm_add("tex", g, pack.IMG_DIR + g)
 
 

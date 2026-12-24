@@ -107,6 +107,12 @@ static func of_map(map_name: String) -> String:
 	return ""
 
 
+## Does every leader have a deck to play?
+static func is_ready(id: String) -> bool:
+	return everyone(id).all(func(leader: String) -> bool:
+		return AssetLookup.deck_path(str(CharacterSchedule.merge_constants({}, "opponents", leader).get("deck", ""))) != "")
+
+
 static func is_won(id: String) -> bool:
 	return GameState.has_flag(str(INFO[id]["won_flag"]))
 

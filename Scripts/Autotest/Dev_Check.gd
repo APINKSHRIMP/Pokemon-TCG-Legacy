@@ -10,7 +10,7 @@ extends Node
 ##     --sprite=NAME                the player's sprite
 ##     --set=key:value,key:value    progress values (whole numbers or words)
 ##     --advance                    presses Confirm all through --wait, and prints whether the player is free after it
-##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds (hold:shift alone never lets go), tp:x:y moves the player, go:Town_Hall_Receptionist stands them beside somebody, talk:4 presses Confirm 4 times, adv:20 presses it all through 20 seconds, do:EXPRESSION runs and prints it (~ for a comma), menu:Options_Scene opens a menu scene, pad:a presses a controller button (PAD_BUTTONS)
+##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds (hold:shift alone never lets go), tp:x:y moves the player, go:Town_Hall_Receptionist stands them beside somebody, talk:4 presses Confirm 4 times, adv:20 presses it all through 20 seconds, until:EXPRESSION presses it until that is true (90 seconds at most), do:EXPRESSION runs and prints it (~ for a comma), menu:Options_Scene opens a menu scene, pad:a presses a controller button (PAD_BUTTONS)
 ##     --print=a,b                  progress values to print at the end
 ##     --wait=SECONDS               time before the picture (a cutscene playing)
 ##     --items=a,b                  key items owned
@@ -209,6 +209,13 @@ func _press_keys(steps: Array) -> void:
 		if step.begins_with("adv:"):
 			await _wait_through(float(step.trim_prefix("adv:")), true)
 			continue
+		if step.begins_with("until:"):
+			var goal := String(step).trim_prefix("until:").replace("~", ",")
+			var give_up := Time.get_ticks_msec() + 90000
+			while not _value_of(goal) and Time.get_ticks_msec() < give_up:
+				await _wait_through(0.3, true)
+			print("SAVED REACHED " if Time.get_ticks_msec() < give_up else "ERROR: never reached ", goal)
+			continue
 		if step.begins_with("tp:"):
 			var walker := get_tree().current_scene.get_node("Player") as Node2D
 			walker.global_position = Vector2(float(step.get_slice(":", 1)), float(step.get_slice(":", 2)))
@@ -269,6 +276,10 @@ func _stand_beside(who: String) -> void:
 
 ## One expression that may use GameState, MapManager, the current scene (`scene`) and any class_name.
 func _run_line(line: String) -> void:
+	print("SAVED VALUE ", line, " = ", _value_of(line))
+
+
+func _value_of(line: String) -> Variant:
 	var names: PackedStringArray = ["GameState", "MapManager", "GameDataManager", "UITheme", "InputDevice", "scene"]
 	var values: Array = [GameState, MapManager, GameDataManager, UITheme, InputDevice, get_tree().current_scene]
 	for info in ProjectSettings.get_global_class_list():
@@ -278,8 +289,8 @@ func _run_line(line: String) -> void:
 	var expression := Expression.new()
 	if expression.parse(line, names) != OK:
 		print("ERROR: ", expression.get_error_text(), " in ", line)
-		return
-	print("SAVED VALUE ", line, " = ", expression.execute(values))
+		return null
+	return expression.execute(values)
 
 
 ## Floods out from every door and arrival point with the player's own body, stopping at doors. People don't block it.
