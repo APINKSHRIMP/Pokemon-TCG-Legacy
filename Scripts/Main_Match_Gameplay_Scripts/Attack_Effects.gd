@@ -4046,8 +4046,7 @@ func execute_fling(attacker: card_object, defender: card_object, is_opponent: bo
 	
 	# Shuffle the active pokemon itself back
 	target_active.current_location = "deck"
-	main.clear_all_statuses(target_active, !is_opponent)
-	target_active.current_hp = target_active.get_max_hp()
+	main.card_ops.reset_returned_pokemon(target_active, !is_opponent)
 	target_deck.append(target_active)
 	
 	# Shuffle deck
@@ -4850,6 +4849,7 @@ func gym1_shuffle_into_deck(pokemon: card_object, is_pokemon_opponent: bool) -> 
 	pokemon.attached_energies.clear()
 	for pre in pokemon.attached_pre_evolutions:
 		pre.current_location = "deck"
+		main.card_ops.reset_returned_pokemon(pre, is_pokemon_opponent)
 		deck.append(pre)
 		main.card_ops.fly_card(pre, "attached", "deck", is_pokemon_opponent, -1, {})
 	main.card_ops.release_special_forms(pokemon, is_pokemon_opponent, "deck")
@@ -4859,8 +4859,7 @@ func gym1_shuffle_into_deck(pokemon: card_object, is_pokemon_opponent: bool) -> 
 		deck.append(ac)
 		main.card_ops.fly_card(ac, "attached", "deck", is_pokemon_opponent, -1, {})
 	pokemon.attached_cards.clear()
-	main.clear_all_statuses(pokemon, is_pokemon_opponent)
-	pokemon.current_hp = pokemon.get_max_hp()
+	main.card_ops.reset_returned_pokemon(pokemon, is_pokemon_opponent)
 	pokemon.current_location = "deck"
 	deck.append(pokemon)
 	main.card_ops.fly_card(pokemon, "play", "deck", is_pokemon_opponent, -1, {})
@@ -5561,8 +5560,7 @@ func gym1_return_pokemon_to_hand(pokemon: card_object, is_pokemon_opponent: bool
 		hand.append(ac)
 		main.card_ops.fly_card(ac, "attached", "hand", is_pokemon_opponent, -1, {})
 	pokemon.attached_cards.clear()
-	main.clear_all_statuses(pokemon, is_pokemon_opponent)
-	pokemon.current_hp = pokemon.get_max_hp()
+	main.card_ops.reset_returned_pokemon(pokemon, is_pokemon_opponent)
 	pokemon.current_location = "hand"
 	hand.append(pokemon)
 	main.card_ops.fly_card(pokemon, "play", "hand", is_pokemon_opponent, -1, {})
@@ -9121,36 +9119,8 @@ func execute_neo1_pilfer(attacker: card_object, is_opponent: bool) -> void:
 	if await handle_attack_confusion(attacker, is_opponent): return
 	if await handle_attack_blind(attacker, is_opponent): return
 	var deck = main.opponent_deck if is_opponent else main.player_deck
-	var hand = main.opponent_hand if is_opponent else main.player_hand
 	var discard = main.opponent_discard_pile if is_opponent else main.player_discard_pile
-	# Shuffle Aipom + attached into deck
-	for e in attacker.attached_energies.duplicate():
-		var _fr1: Dictionary = main.card_ops.capture_rect(e, "attached", is_opponent)
-		attacker.attached_energies.erase(e)
-		e.current_location = "deck"
-		deck.append(e)
-		await main.card_ops.fly_card(e, "attached", "deck", is_opponent, -1, _fr1)
-	for pre in attacker.attached_pre_evolutions.duplicate():
-		var _fr2: Dictionary = main.card_ops.capture_rect(pre, "attached", is_opponent)
-		attacker.attached_pre_evolutions.erase(pre)
-		pre.current_location = "deck"
-		main.card_ops.reset_returned_pokemon(pre, is_opponent)
-		deck.append(pre)
-		await main.card_ops.fly_card(pre, "attached", "deck", is_opponent, -1, _fr2)
-	var bench = main.opponent_bench if is_opponent else main.player_bench
-	var is_active = (attacker == (main.opponent_active_pokemon if is_opponent else main.player_active_pokemon))
-	attacker.current_location = "deck"
-	main.card_ops.reset_returned_pokemon(attacker, is_opponent)
-	deck.append(attacker)
-	main.card_ops.fly_card(attacker, "play", "deck", is_opponent, -1, {})
-	if is_active:
-		if is_opponent: main.opponent_active_pokemon = null
-		else: main.player_active_pokemon = null
-	else:
-		bench.erase(attacker)
-	deck.shuffle()
-	main.display_pokemon(is_opponent)
-	main.update_deck_icon(is_opponent)
+	var is_active: bool = gym1_shuffle_into_deck(attacker, is_opponent)
 	await main.show_message("PILFER! AIPOM SHUFFLED ITSELF INTO THE DECK!")
 	if main._should_bail(): return
 	# Flip — heads: shuffle 1 card from discard into deck
@@ -16718,8 +16688,7 @@ func execute_ecard2_skedaddle(attacker: card_object, is_opponent: bool) -> void:
 	attacker.attached_cards.clear()
 	var sk_new_rect: Dictionary = main.card_ops.capture_rect(new_active, "play", is_opponent)
 	bench.erase(new_active)
-	main.clear_all_statuses(attacker, is_opponent)
-	attacker.current_hp = attacker.get_max_hp()
+	main.card_ops.reset_returned_pokemon(attacker, is_opponent)
 	attacker.current_location = "hand"
 	hand.append(attacker)
 	main.card_ops.fly_card(attacker, "play", "hand", is_opponent, -1, sk_rect)
@@ -27183,9 +27152,7 @@ func _ex10_return_pokemon_to_hand(pokemon: card_object, owner_is_opp: bool) -> v
 	main.card_ops.release_special_forms(pokemon, owner_is_opp, "hand")
 	pokemon.attached_pre_evolutions.clear()
 	# Reset runtime state and move the Pokemon to hand.
-	main.clear_all_statuses(pokemon, owner_is_opp)
-	pokemon.current_hp = pokemon.get_max_hp()
-	pokemon.special_condition = ""; pokemon.is_poisoned = false; pokemon.is_burned = false
+	main.card_ops.reset_returned_pokemon(pokemon, owner_is_opp)
 	var active = main.opponent_active_pokemon if owner_is_opp else main.player_active_pokemon
 	var bench = main.opponent_bench if owner_is_opp else main.player_bench
 	pokemon.current_location = "hand"

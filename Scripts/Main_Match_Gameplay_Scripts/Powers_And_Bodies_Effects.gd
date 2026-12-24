@@ -5110,8 +5110,7 @@ func check_bolt(damaged: card_object, attacker: card_object, damage: int, is_dam
 		deck.append(ac)
 		await main.card_ops.fly_card(ac, "attached", "deck", is_damaged_opp, -1, {})
 	damaged.attached_cards.clear()
-	main.clear_all_statuses(damaged, is_damaged_opp)
-	damaged.current_hp = damaged.get_max_hp()
+	main.card_ops.reset_returned_pokemon(damaged, is_damaged_opp)
 	damaged.current_location = "deck"
 	deck.append(damaged)
 	main.card_ops.fly_card(damaged, "play", "deck", is_damaged_opp, -1, {})
@@ -18531,8 +18530,7 @@ func check_ex14_time_travel(pokemon: card_object, attacker: card_object, is_opp:
 		discard_pile.append(ac)
 		await main.card_ops.fly_card(ac, "attached", "discard", is_opp, -1, {})
 	pokemon.attached_cards.clear()
-	main.clear_all_statuses(pokemon, is_opp)
-	pokemon.current_hp = pokemon.get_max_hp()
+	main.card_ops.reset_returned_pokemon(pokemon, is_opp)
 	pokemon.current_location = "deck"
 	deck.append(pokemon)
 	main.card_ops.fly_card(pokemon, "play", "deck", is_opp)
