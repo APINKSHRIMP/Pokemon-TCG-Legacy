@@ -133,7 +133,7 @@ Bertram, Cornelius, Silas, Jaxon, Augusto, Romy, Odette, Zeke, Kailani, Nalu, Ma
 
 ---
 
-## 5. Goldridge (chapter 2.5), when Olly says so
+## 5. Goldridge (chapter 2.5)
 
 **Decks:** 60 opponents. e-Card sets only, plus basic Energy: 24 easy to medium Expedition ones for the old town, 18 medium to hard with Aquapolis for the aquarium, 18 hard with Skyridge for the ridge. Six more, 5 stars,
 for the championship: three strangers, then `Alexander e-Card Final` (Porygon and machines), `Olly e-Card Final` (fish), `Ellie e-Card Final` (Eevee's evolutions, the best deck of the era). All the variety, testing and

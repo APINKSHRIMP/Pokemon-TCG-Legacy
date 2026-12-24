@@ -1,7 +1,7 @@
 # The story, chapter 1 to chapter 4
 
-Status: AGREED (Olly, 2026-12-23). Chapters 1 and 2 are built from the first morning to the Neo Tournament, with Southern Island, Port Silver, the thief, Bill and the Pokemon VS set. From chapter 2.5 on nothing is built except the cards themselves
-(every e-Card, EX, POP and promo card works). Still to design: section 8. `Chapter_2/CLAUDE_PROGRESS.md` has the detail. This file wins over `STORY_IDEAS.md`,
+Status: AGREED (Olly, 2026-12-23). Chapters 1 and 2 are built from the first morning to the Neo Tournament, with Southern Island, Port Silver, the thief, Bill and the Pokemon VS set. Olly said yes to building chapter 2.5 and to preparing
+chapter 3 on 2026-12-24 (every e-Card, EX, POP and promo card already works). Chapter 2.5 day by day: `Chapter_2_5/DESIGN.md`. Still to design: section 8. `Chapter_2/CLAUDE_PROGRESS.md` has the detail. This file wins over `STORY_IDEAS.md`,
 `Chapter_2_5/PLAN.md` and the story parts of `Chapter_2/PLAN.md` wherever they differ.
 
 **(O)** = Olly decided it. **(S)** = suggested to fill a gap, Olly can change any of it.
@@ -204,7 +204,7 @@ After the EX final you can swap between the two at any time, like in GTA V.
 
 ## 8. Not decided yet
 
-Nothing that holds chapters 1 or 2 up. Still to design before they're built: Goldridge's people and day-by-day story, Emerand, and what happens in Holon.
+Nothing that holds chapters 1 or 2 up. Still to design before they're built: Emerand, and what happens in Holon.
 
 ---
 

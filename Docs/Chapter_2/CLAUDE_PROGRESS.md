@@ -41,13 +41,13 @@ Newest at the bottom of each list. Next session: read `PLAN.md` section 2, `CLAU
   - For Astra on D: every official front in game size, the original artwork, every set's logo, and `Card Maker/Pack kit` with two finished fronts.
 
 ## Next
-- **Packs:** Astra redoes its fronts with the pack kit (or Claude does, if Olly says so). The versions on its branch from the afternoon don't go into main.
-- **VS and Southern Islands cards:** Astra makes them first (`ASTRA_WORK.md`, job 4), then Olly compares and decides.
+- **Packs:** done by Claude, in main. The versions on Astra's branch don't go into main.
+- **VS and Southern Islands cards:** Claude makes them, last steps in `Docs/OVERNIGHT_BRIEF.md`.
 - After each of Astra's pushes: replay the story scenes, the doors and the walk check on the maps it changed.
 - After new card pictures for Pokemon VS: rebuild its foil masks (`Scripts/Utilities/card_foil_build.py`) and look at the proof, or the shine lands on the wrong part of the picture.
 - Olly's decisions are at the end of `Docs/FULL_CHECK.md`.
 - 20 more club decks are in `Inbox/Done/decks_club_06.json` without people: a fifth rotation day (`authored_through` 12, period 5) once 20 more people are chosen.
-- Not before Olly says so: chapter 2.5, Goldridge, the mirror boss, chapter 3.
+- Chapter 2.5, the mirror boss and the preparation of chapter 3 have Olly's yes (24 December, night). The order of work is in `Docs/OVERNIGHT_BRIEF.md`.
 
 ## Tools
 - `Scripts/Autotest/Dev_Check.gd`: compile every script, or picture / auto-advance any map. Options at the top of the file (`--keys=` presses
