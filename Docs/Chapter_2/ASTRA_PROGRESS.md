@@ -73,6 +73,8 @@
 
 ## Pictures
 
+- SilverGuest 01–90 • Reassembled from the original kit with individual working poses and props. All face regions and 160 × 160 dimensions verified. Imported all 90.
+
 - Phone maps • Redrew the city, lake and island. Checked all 13 interior pins and aligned Quayside Flats.
 
 - Southern Island and Port Silver Lake • Tide marks, sand fort, footprints, oars, picnic tracks and lost boot. Both passed day, night and walk.
