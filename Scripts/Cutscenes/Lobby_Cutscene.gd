@@ -139,7 +139,7 @@ func run_party() -> void:
 	close_box()
 	SilverDays.done("party")
 	await fade_out()
-	for who in ORDER:
+	for who in ORDER + ["Mum", "Dad"]:
 		friend(who).visible = false
 	MapManager.respawn_cast()
 	await fade_in()

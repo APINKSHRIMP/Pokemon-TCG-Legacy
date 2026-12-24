@@ -9,6 +9,7 @@ const NEAR := 78.0
 const STROLL := 34.0
 const PANIC := 150.0
 const CHASE := 125.0
+const CHASE_GAP := 30.0
 const WALK_OFF := 260.0
 const BAG_ART := "res://Image_Assets/Map_Objects/Stolen_Bag.png"
 const HOP_HEIGHT := 14.0
@@ -91,7 +92,10 @@ func _run_for_it(thief: CutsceneActor) -> void:
 	var path := MapPath.find(map, from, fence)
 	var ellie := friend("Ellie")
 	var chase := MapPath.find(map, ellie.global_position, fence)
-	ellie.glide_path(MapPath.trimmed(ellie.global_position, chase, 60.0), CHASE)
+	# He has to get past her first.
+	var head_start := MapPath.length(from, path) - MapPath.length(ellie.global_position, chase) + CHASE_GAP
+	get_tree().create_timer(maxf(head_start, 0.0) / PANIC).timeout.connect(func() -> void:
+		ellie.glide_path(MapPath.trimmed(ellie.global_position, chase, 60.0), CHASE))
 	var run := MapPath.trimmed(from, path, 20.0)
 	look_at_point(run[-1], MapPath.length(from, run) / PANIC)
 	await thief.glide_path(run, PANIC)

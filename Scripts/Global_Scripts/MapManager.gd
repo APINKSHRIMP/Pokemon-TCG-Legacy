@@ -851,6 +851,9 @@ func _freeze_overworld_actors() -> void:
 	if _player != null and is_instance_valid(_player):
 		_player.lock_movement()
 
+## Meta on everybody who came with the time slot's cast, schedule or not (a tournament's challengers).
+const FROM_CAST := "from_cast"
+
 func _load_and_spawn_opponents(entries: Array):
 	_load_constant_data()
 	# Morning 5 until the forest is entered: everyone is off to Verdant Forest.
@@ -876,6 +879,7 @@ func _load_and_spawn_opponents(entries: Array):
 		_assign_actor_position(opp, entry.get("name", ""), Vector2(entry["position"]["x"], entry["position"]["y"]))
 		if entry.has("_source"):
 			opp.set_meta("source", entry["_source"])
+		opp.set_meta(FROM_CAST, true)
 		_opponents_container.add_child(opp)
 
 	# Re-spawning it here crashed on the very first missing key ("meet_text"), and would have gone on to
@@ -884,7 +888,8 @@ func _load_and_spawn_opponents(entries: Array):
 		pass
 	elif GameState.returning_from_battle and not GameState.last_battled_opponent_entry.is_empty():
 		var lbe = GameState.last_battled_opponent_entry
-		var already_spawned = false
+		# A tournament's hall has its own beaten version of everybody.
+		var already_spawned = Tournament.of_opponent(str(lbe.get("name", ""))) != ""
 		for child in _opponents_container.get_children():
 			if child.is_in_group("opponents") and child.opponent_name == lbe.get("name", ""):
 				already_spawned = true
@@ -985,6 +990,7 @@ func _load_and_spawn_npcs(entries: Array):
 		_assign_actor_position(npc, entry["name"], Vector2(entry["position"]["x"], entry["position"]["y"]))
 		if entry.has("_source"):
 			npc.set_meta("source", entry["_source"])
+		npc.set_meta(FROM_CAST, true)
 		_opponents_container.add_child(npc)
 
 
@@ -1080,7 +1086,7 @@ func respawn_cast() -> void:
 
 func _clear_and_recast(day: int, time_of_day: String) -> Dictionary:
 	for child in _opponents_container.get_children():
-		if child.has_meta("source"):
+		if child.has_meta("source") or child.has_meta(FROM_CAST):
 			_opponents_container.remove_child(child)
 			child.queue_free()
 	var cast: Dictionary = CharacterSchedule.cast_for(_map_data, day, time_of_day, evaluate_condition)
@@ -1093,7 +1099,7 @@ func _clear_and_recast(day: int, time_of_day: String) -> Dictionary:
 ## Hides (or brings back) this map's own people while a cutscene stands actors in their places.
 func set_people_visible(names: Array, shown: bool) -> void:
 	for child in _opponents_container.get_children():
-		if str(child.get("npc_name")) in names:
+		if str(child.get("npc_name")) in names or str(child.get("opponent_name")) in names:
 			child.visible = shown
 			child.process_mode = Node.PROCESS_MODE_INHERIT if shown else Node.PROCESS_MODE_DISABLED
 

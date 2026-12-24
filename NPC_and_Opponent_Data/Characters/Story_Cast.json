@@ -1129,6 +1129,7 @@
             "amount": 10,
             "active_only": true,
             "own_turn_only": true,
+            "idle_only": true,
             "from": "the cold",
             "applies_to": "player"
           }

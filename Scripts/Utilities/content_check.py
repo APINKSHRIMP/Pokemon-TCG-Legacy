@@ -197,19 +197,18 @@ for dp, _dn, fns in os.walk(os.path.join(ROOT, "Scripts")):
         if fn.endswith(".gd"):
             t = read(os.path.join(dp, fn))
             for name, val in re.findall(r'const\s+(\w*FLAG\w*)\s*(?::\s*\w+\s*)?:?=\s*"([^"]+)"', t):
-                _flag_consts[name] = val
+                _flag_consts.setdefault(name, set()).add(val)
             KNOWN_FLAGS.update(re.findall(r'set_flag\(\s*"([^"]+)"', t))
             KNOWN_FLAGS.update(re.findall(r'"entry_flag":\s*"([^"]+)"', t))   # Tournament.gd
             for name in re.findall(r'(?:set_flag\(\s*|GameState\.progress\[)(?:[\w]+\.)*(\w*FLAG\w*)', t):
                 KNOWN_FLAGS.add(("CONST", name))
-KNOWN_FLAGS = {(_flag_consts.get(f[1], None) if isinstance(f, tuple) else f) for f in KNOWN_FLAGS}
+KNOWN_FLAGS = {v for f in KNOWN_FLAGS for v in (_flag_consts.get(f[1], ()) if isinstance(f, tuple) else (f,))}
 # GameState.OPPONENT_FLAG_UNLOCKS: {"Opponent": FLAG_CONST or "flag"} raised by mark_opponent_beaten().
 _gs = read(os.path.join(ROOT, "Scripts", "Global_Scripts", "Game_State_Script.gd"))
 _ofu = _gs[_gs.find("const OPPONENT_FLAG_UNLOCKS"):]
 _ofu = _ofu[:_ofu.find("}")]
 for _v in re.findall(r':\s*([A-Z_][A-Z0-9_]*|"[^"]+")', _ofu):
-    KNOWN_FLAGS.add(_v.strip('"') if _v.startswith('"') else _flag_consts.get(_v))
-KNOWN_FLAGS.discard(None)
+    KNOWN_FLAGS.update([_v.strip('"')] if _v.startswith('"') else _flag_consts.get(_v, ()))
 
 # "story: from..to" and "scene: id" (Story_Cast.json).
 _ss = read(os.path.join(ROOT, "Scripts", "Global_Scripts", "Silver_Story.gd"))

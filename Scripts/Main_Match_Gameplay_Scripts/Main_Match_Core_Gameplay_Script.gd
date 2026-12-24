@@ -11061,8 +11061,9 @@ func process_status_between_turns(pokemon: card_object, is_opponent: bool) -> vo
 
 # MATCH EFFECT: end_of_turn_damage — this side's pokemon in play (or just the Active) lose X between turns.
 func _apply_end_of_turn_damage(is_opponent: bool, was_own_turn: bool) -> void:
+	var attacked: bool = opponent_attacked_turn_just_ended if is_opponent else player_attacked_turn_just_ended
 	for pokemon in card_ops.get_all_pokemon_in_play(is_opponent):
-		var amount: int = match_effects.end_of_turn_damage_amount(pokemon, is_opponent, was_own_turn)
+		var amount: int = match_effects.end_of_turn_damage_amount(pokemon, is_opponent, was_own_turn, attacked)
 		if amount <= 0 or pokemon.current_hp <= 0 or pokemon.is_bench_token:
 			continue
 		pokemon.current_hp = max(0, pokemon.current_hp - amount)

@@ -55,7 +55,8 @@ extends Node
 # attack_energy_to_hand, no_status_effects, free_retreat, end_of_turn_heal, end_of_turn_damage, ignore_resistance:
 # the rule then covers just the pokemon whose name contains it ("Brock's", "Pikachu").
 # end_of_turn_heal and end_of_turn_damage also take "active_only" and "own_turn_only" (true = after that side's own
-# turn only); "from" names what hurts them, for the message.
+# turn only). end_of_turn_damage: "idle_only" (true = only when that side didn't attack this turn), "from" names what
+# hurts them, for the message.
 #
 # Interaction rules:
 #   - no_healing beats all healing (multiplier, end-of-turn, attach/evolve full heals).
@@ -252,8 +253,8 @@ func healing_blocked(target_is_opponent: bool) -> bool:
 func end_of_turn_heal_amount(card, side_is_opponent: bool, was_own_turn: bool) -> int:
 	return _end_of_turn_total("end_of_turn_heal", card, side_is_opponent, was_own_turn)
 
-func end_of_turn_damage_amount(card, side_is_opponent: bool, was_own_turn: bool) -> int:
-	return _end_of_turn_total("end_of_turn_damage", card, side_is_opponent, was_own_turn)
+func end_of_turn_damage_amount(card, side_is_opponent: bool, was_own_turn: bool, attacked: bool = true) -> int:
+	return _end_of_turn_total("end_of_turn_damage", card, side_is_opponent, was_own_turn, attacked)
 
 # What the end-of-turn damage comes from, "" when the rule does not say.
 func end_of_turn_damage_source(side_is_opponent: bool) -> String:
@@ -262,12 +263,14 @@ func end_of_turn_damage_source(side_is_opponent: bool) -> String:
 			return str(e["from"])
 	return ""
 
-func _end_of_turn_total(etype: String, card, side_is_opponent: bool, was_own_turn: bool) -> int:
+func _end_of_turn_total(etype: String, card, side_is_opponent: bool, was_own_turn: bool, attacked: bool = true) -> int:
 	var total := 0
 	for e in _matching(etype, side_is_opponent):
 		if not _covers(e, card) or (bool(e.get("own_turn_only", false)) and not was_own_turn):
 			continue
 		if bool(e.get("active_only", false)) and card != main.player_active_pokemon and card != main.opponent_active_pokemon:
+			continue
+		if attacked and bool(e.get("idle_only", false)):
 			continue
 		total += int(e.get("amount", 0))
 	return total
@@ -484,6 +487,8 @@ static func _describe_effect(e: Dictionary) -> String:
 			var hurt := _subject(e)
 			if bool(e.get("active_only", false)):
 				hurt = "ACTIVE " + ("POKÉMON" if not e.has("pokemon_name") else hurt)
+			if bool(e.get("idle_only", false)):
+				hurt += " THAT DON'T ATTACK"
 			var from := " FROM " + str(e["from"]).to_upper() if e.has("from") else ""
 			return "%s TAKE %d DAMAGE%s AT THE END OF %s TURN" % [hurt, int(e.get("amount", 0)), from,
 					"THEIR" if bool(e.get("own_turn_only", false)) else "EACH"]
@@ -500,7 +505,7 @@ static func _describe_effect(e: Dictionary) -> String:
 		"evolve_full_heal":
 			return "EVOLVING FULLY HEALS THE POKÉMON"
 		"extra_energy_per_turn":
-			return "YOU MAY ATTACH %d ENERGY PER TURN" % int(e.get("count", 2))
+			return "UP TO %d ENERGY CAN BE ATTACHED EACH TURN" % int(e.get("count", 2))
 		"max_hp_modifier":
 			var amt := int(e.get("amount", 0))
 			if amt >= 0:

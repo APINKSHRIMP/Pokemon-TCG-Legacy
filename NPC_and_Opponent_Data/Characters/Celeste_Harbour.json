@@ -1357,7 +1357,7 @@
       "gift_value": "Sailor"
     },
     "Sailor Working On SS Anne": {
-      "at": [2150, 3150],
+      "at": [2150, 3126],
       "move": {
         "pattern": "route",
         "speed": 60,
@@ -3041,6 +3041,7 @@
             "meet": "The forest has finally reopened! After all that waiting I've walked it top to bottom twice today, so now I'm too tired to do anything except play cards.",
             "repeat": "I'm heading straight back into the forest first thing tomorrow.",
             "first_win": "Well that's a disappointing end to a great day.",
+            "rematch_win": "Beaten again! I should have stayed in the forest.",
             "loss": "What a day! The forest is open and I'm winning!"
           }
         },
@@ -3050,6 +3051,8 @@
           "says": {
             "meet": "I've hiked through the forest every day since it opened. I was beginning to think they'd never let me in.",
             "repeat": "The forest has been lovely this week, you should go if you haven't already.",
+            "first_win": "All that fresh air and I still couldn't win.",
+            "rematch_win": "Oh well. At least the forest is still open.",
             "loss": "All that fresh forest air must be doing me some good."
           }
         }
@@ -3152,7 +3155,20 @@
         "rematch_win": "I'm gonna be toast.",
         "loss": "Ha ha, you didn't put up much of a fight."
       },
-      "sleeve": "Rocket"
+      "sleeve": "Rocket",
+      "when": [
+        {
+          "requires": "flag: forest_reopened_entered",
+          "says": {
+            "meet": "Our shop's open! It's in the forest, and somebody's finally brought the key. Trade's a bit slow though, so you'll be good practice.",
+            "repeat": "I'm not really a bad guy but I can't let people know that.",
+            "first_win": "Oh no, don't tell the boss.",
+            "rematch_win": "I'm gonna be toast.",
+            "loss": "Ha ha, you didn't put up much of a fight."
+          }
+        },
+        {}
+      ]
     },
     "Rocket Grunt Penny": {
       "at": [900, 1050],

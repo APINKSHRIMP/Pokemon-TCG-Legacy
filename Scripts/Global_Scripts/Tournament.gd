@@ -262,6 +262,8 @@ static func apply(id: String, cast: Dictionary, player_pos, reroll: bool) -> Dic
 ## Who is busy, and with whom: {leader: challenger}.
 static func _roll(id: String, spots: Dictionary, player_pos) -> Dictionary:
 	_settle_trio(id)
+	if is_won(id):
+		return {}
 	var out := {}
 	var fought: String = GameState.current_opponent_name if GameState.returning_from_battle else ""
 	var can_be_busy := func(leader: String) -> bool:
@@ -502,7 +504,6 @@ const TRIO_LINES := {
 	},
 }
 
-## A busy leader's lines [meet, repeat].
 ## What the friends say about a particular boss, in place of TRIO_LINES.
 const BOSS_LINES := {
 	"neo": {
@@ -521,6 +522,7 @@ const BOSS_LINES := {
 	},
 }
 
+## A busy leader's lines [meet, repeat].
 const BUSY_LINES := {
 	"Neo Challenge Falkner": ["Hold on, I'm mid-flight here! Go and see who else is free.", "Still up in the air!"],
 	"Neo Challenge Bugsy": ["Sorry! This one's right in the middle of an experiment. My experiment!", "It's just getting to the good bit!"],

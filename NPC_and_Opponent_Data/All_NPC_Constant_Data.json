@@ -5747,10 +5747,10 @@
     "Beautician Leonora": {
       "sprite": "Beauty",
       "deck": "Underfloor Heating",
-      "prize_cards": 4,
+      "prize_cards": 6,
       "coin_reward": "Flareon Red",
-      "stars": 3,
-      "cash_reward": "100",
+      "stars": 4,
+      "cash_reward": "130",
       "message_colour": "dark_blue",
       "music": "Hard Battle 4 (PMDX Magma Cavern)"
     },
@@ -6730,10 +6730,10 @@
     "Ward Clerk Leighton": {
       "sprite": "SilverGuest_89",
       "deck": "Cocoon Ward",
-      "prize_cards": 6,
+      "prize_cards": 4,
       "coin_reward": "Port Silver 89",
-      "stars": 4,
-      "cash_reward": "150",
+      "stars": 3,
+      "cash_reward": "120",
       "message_colour": "dark_green",
       "music": "Jolly_battle 2 (Pinball Catchem Evolution in Red Field)"
     },

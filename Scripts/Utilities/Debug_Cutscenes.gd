@@ -20,6 +20,7 @@ const TOWN_HALL_BESIDE_ELLIE := Vector2(195.0, 162.0)
 
 const HALL := "res://Scenes/Map_Scenes/Gym_Challenge_Hall.tscn"
 const NEO_HALL := "res://Scenes/Map_Scenes/Neo_Tournament_Hall.tscn"
+const AT_CLAIRS_TABLE := Vector2(0.0, 44.0)
 const HALL_BY_GIOVANNI := Vector2(480.0, 247.0)
 const HOUSE_BY_THE_MAT := Vector2(200.0, 160.0)
 const BEDROOM := "res://Scenes/Map_Scenes/Player_House_Upstairs.tscn"
@@ -440,7 +441,7 @@ static func launch(id: String) -> void:
 			_in_silver(fam, int(Tournament.INFO["neo"]["starts"]), "returned")
 			GameState.set_flag(Tournament.INFO["neo"]["entry_flag"])
 			GameState.set_flag(NeoChampionCutscene.WON_FLAG)
-			_go(NEO_HALL, "Neo_Tournament_Reception")
+			_go_beside(NEO_HALL, "Clair", AT_CLAIRS_TABLE)
 
 		# ---- Windmill ----
 		"windmill_key":

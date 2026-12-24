@@ -58,7 +58,7 @@ const EFFECTS := {
 	"no_healing": ["No healing", []],
 	"healing_multiplier": ["Healing multiplied", [["multiplier", "float", 2.0, 0.5, 5.0, 0.5]]],
 	"end_of_turn_heal": ["Heal at end of each turn", [["amount", "int", 10, 10, 100, 10], ["active_only", "flag", false, "Active only"], ["own_turn_only", "flag", false, "own turn only"], ["pokemon_name", "text", "", "only this Pokemon"]]],
-	"end_of_turn_damage": ["Damage at end of each turn", [["amount", "int", 10, 10, 100, 10], ["active_only", "flag", true, "Active only"], ["own_turn_only", "flag", true, "own turn only"], ["from", "text", "", "from (the cold)"], ["pokemon_name", "text", "", "only this Pokemon"]]],
+	"end_of_turn_damage": ["Damage at end of each turn", [["amount", "int", 10, 10, 100, 10], ["active_only", "flag", true, "Active only"], ["own_turn_only", "flag", true, "own turn only"], ["idle_only", "flag", false, "only without an attack"], ["from", "text", "", "from (the cold)"], ["pokemon_name", "text", "", "only this Pokemon"]]],
 	"energy_attach_full_heal": ["Attaching Energy fully heals", []],
 	"energy_attach_halve_hp": ["Attaching Energy halves HP", []],
 	"evolve_full_heal": ["Evolving fully heals", []],

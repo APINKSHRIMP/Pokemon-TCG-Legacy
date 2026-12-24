@@ -90,7 +90,7 @@ const LOOK_PAUSE  : float = 0.5    # Ellie looks at the player this long before 
 const ASIDE_FOLLOW : float = 0.6   # Alexander sets off this long after Ellie when they step aside
 const DESK_GO      : float = 1.4   # ...and the player sets off for the desk this long after her
 const QUEUE_ROW_DELAY : float = 0.25   # each row of the queue moves up this long after the one in front
-const SWAP_DELAY   : float = 1.2   # Alexander steps into Ellie's place once she is round him
+const SWAP_DELAY   : float = 0.5   # Alexander steps into Ellie's place once she has left it
 const BEAT        : float = 0.35
 const AWKWARD_PAUSE : float = 1.0  # after each of Alexander's "Soooo......." / "Seen any good films" lines
 ## The Town Hall draws its people in tree order (no y-sort), so while the scene runs the cast
@@ -346,7 +346,7 @@ func _queue_chat() -> void:
 	close_box()
 
 	# Ellie looks at the player, a beat, at Alexander, then goes round him to the counter
-	# while he steps across and back into her place.
+	# while he steps back into her place.
 	_ellie.face_position(player.global_position)
 	await wait(LOOK_PAUSE)
 	_ellie.face_position(_alex.global_position)
@@ -358,7 +358,7 @@ func _queue_chat() -> void:
 		func(): await _ellie.glide_path([_g(Vector2(round_x, ROW_Y)), _g(Vector2(round_x, COUNTER.y)), _g(COUNTER)], WALK_SPEED),
 		func():
 			await wait(SWAP_DELAY)
-			await _alex.glide_path([_g(Vector2(ellie_place.x, TALK_Y)), _g(ellie_place)], SCOOT_SPEED),
+			await _alex.glide_to(_g(ellie_place), SCOOT_SPEED),
 	])
 	_ellie.face("up")
 	_alex.face("up")

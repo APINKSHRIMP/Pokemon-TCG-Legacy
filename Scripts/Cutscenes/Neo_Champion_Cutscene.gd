@@ -11,6 +11,8 @@ const ANNOUNCER := "Neo Announcer"
 const PRIZE_PACKS := ["vs1_a", "vs1_b", "vs1_c", "vs1_a", "vs1_b", "vs1_c", "vs1_a", "vs1_b", "vs1_c", "vs1_a"]
 const RECEPTION := "res://Scenes/Map_Scenes/Neo_Tournament_Reception.tscn"
 const GAP := 26.0
+const RUN := PARTY_SPEED * 1.4
+const STAGGER := 0.35
 
 const CALL := [
 	[ANNOUNCER, "IT'S OVER! IT'S ALL OVER! CLAIR IS OUT!!!"],
@@ -61,8 +63,13 @@ func run() -> void:
 	for i in ORDER.size():
 		add_friend(ORDER[i], door + Vector2((i - 1) * GAP, 0.0), "up")
 	for i in ORDER.size():
-		walk_person(ORDER[i], here + Vector2((i - 1) * GAP, GAP * 1.6), PARTY_SPEED * 1.4)
-	await wait(maxf(door.distance_to(here) / (PARTY_SPEED * 1.4), 0.5) + BEAT)
+		var beside := here + Vector2((i - 1) * GAP, GAP * 1.6)
+		if i == ORDER.size() - 1:
+			await walk_person(ORDER[i], beside, RUN)
+		else:
+			walk_person(ORDER[i], beside, RUN)
+			await wait(STAGGER)
+	await wait(BEAT)
 	player_face("down")
 	all_face(here)
 	await lines(FRIENDS)
