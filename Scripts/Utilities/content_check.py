@@ -70,6 +70,13 @@ for i in range(1, 17):
 ERA["np"] = "ex"
 BRIDGE_SETS = {"basep", "si1", "pop1", "pop2", "pop3", "pop4", "pop5"}
 
+
+def neo_plus_allows(set_id, name):
+    """Port Silver's Neo+ format (Neo_Rules.gd): Neo cards beside Team Rocket and Gym ones is a legal mix."""
+    text = open(os.path.join(ROOT, "Scripts", "Global_Scripts", "Neo_Rules.gd"), encoding="utf-8").read()
+    listed = lambda key: re.findall(r'"([^"]+)"', re.search(key + r" := \[(.*?)\]", text, re.S).group(1))
+    return set_id in listed("NEO_SETS") + listed("PLUS_SETS") and name not in listed("BANNED")
+
 # Dialogue tokens DynamicMessageBox.set_body_text() substitutes (Dynamic_Message_Box.gd).
 DIALOGUE_TOKENS = {"[TIME]", "[time]", "[NAME]"}
 # Speech emotes, only at the very start/end of a line (MapManager.split_emote_tags).
@@ -337,6 +344,7 @@ def deck_era_and_legality(deck_name, live=True):
     total = 0
     groups = Counter()
     eras = Counter()
+    neo_plus = True
     for e in entries:
         if not isinstance(e, dict) or "id" not in e or "count" not in e:
             bad(where, "entry %r is not {count, id}" % (e,))
@@ -352,6 +360,7 @@ def deck_era_and_legality(deck_name, live=True):
         set_id = cid.split("-")[0].lower()
         if set_id in ERA and not (sup == "Energy" and "Basic" in subs):
             eras[ERA[set_id]] += n
+            neo_plus = neo_plus and neo_plus_allows(set_id, name)
         if sup == "Energy" and "Basic" in subs:
             continue
         if sup != "Pokémon":
@@ -369,7 +378,7 @@ def deck_era_and_legality(deck_name, live=True):
             bad(where, "has %d Pokémon ★ cards (only 1 ★ in total is allowed)" % n)
         elif g != "__star__" and n > 4:
             bad(where, "has %d copies of '%s' (max 4)" % (n, g))
-    if len(eras) > 1:
+    if len(eras) > 1 and not neo_plus:
         R.warn(where, "mixes generations %s (fine only for a deliberate 'fun' deck)" % dict(eras))
 
 

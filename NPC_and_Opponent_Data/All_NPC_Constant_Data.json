@@ -5603,6 +5603,1149 @@
       "cash_reward": "85",
       "message_colour": "grey",
       "music": "Medium Battle (PMDRT Mt Freeze)"
+    },
+    "Swimmer Orla": {
+      "sprite": "Swimmer_F5",
+      "deck": "Spray Zone",
+      "prize_cards": 4,
+      "coin_reward": "Azumarill Blue",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "yellow",
+      "music": "Calm Battle (PMDTD Surrounded Sea)"
+    },
+    "Camper Elspeth": {
+      "sprite": "Camper_F",
+      "deck": "Fly Paper",
+      "prize_cards": 4,
+      "coin_reward": "Flygon Green",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "aqua",
+      "music": "Nice_battle (PTCG2 GRs Grass Water Forts)"
+    },
+    "Cameraman Ivor": {
+      "sprite": "Cameraman2",
+      "deck": "Smoke Alarm",
+      "prize_cards": 4,
+      "coin_reward": "Charmander Red 2",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "light_pink",
+      "music": "Worrying_Battle (PTCG2 GRs Fire Fighting Forts)"
+    },
+    "Cyclist Torquil": {
+      "sprite": "Cyclist_M2",
+      "deck": "Spare Battery",
+      "prize_cards": 4,
+      "coin_reward": "Pikachu Silver 2",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "lilac",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Reporter Fenella": {
+      "sprite": "Reporter2",
+      "deck": "Missed Connection",
+      "prize_cards": 4,
+      "coin_reward": "Espeon Purple",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "yellow",
+      "music": "easy_chilled_battle (PTCG Masons Lab)"
+    },
+    "Constable Barnabas": {
+      "sprite": "Policeman4",
+      "deck": "Return Address",
+      "prize_cards": 4,
+      "coin_reward": "Metagross Silver",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "lilac",
+      "music": "Medium Battle (PMDTD Mt Bristle)"
+    },
+    "Supporter Angharad": {
+      "sprite": "Backer_F2",
+      "deck": "Relay Race",
+      "prize_cards": 4,
+      "coin_reward": "Chikorita Green",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "yellow",
+      "music": "Easy Battle 2 (PMDTD Foggy Forest)"
+    },
+    "Skier Solveig": {
+      "sprite": "Skier_F2",
+      "deck": "Cold Snap",
+      "prize_cards": 4,
+      "coin_reward": "Zz Suicune Blue",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "light_pink",
+      "music": "Fun Battle 3 (PMDTD Craggy Coast)"
+    },
+    "Scientist Oswin": {
+      "sprite": "Scientist_M",
+      "deck": "Kiln Fired",
+      "prize_cards": 4,
+      "coin_reward": "Entei Red",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "white",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Teacher Morwen": {
+      "sprite": "Teacher",
+      "deck": "Reading Glasses",
+      "prize_cards": 4,
+      "coin_reward": "Espeon Pink",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "black",
+      "music": "weird_battle (PTCG Imakuni)"
+    },
+    "Collector Llewelyn": {
+      "sprite": "Pokemaniac_Blue",
+      "deck": "Live Wire",
+      "prize_cards": 4,
+      "coin_reward": "Dialga Blue 2",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "light_blue",
+      "music": "Medium_battle 2 (PMDTD Amp Plains)"
+    },
+    "Veteran Wilfred": {
+      "sprite": "Veteran_M",
+      "deck": "Forty Winks",
+      "prize_cards": 4,
+      "coin_reward": "Wooloo Silver",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "black",
+      "music": "Easy tense Battle (Pinball Catchem Evolution in Blue Field)"
+    },
+    "Paddler Kitto": {
+      "sprite": "Tuber_M2",
+      "deck": "Belly Flop",
+      "prize_cards": 4,
+      "coin_reward": "Swampert Blue",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "light_blue",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Lass Anwen": {
+      "sprite": "Lass3",
+      "deck": "Snooze Button",
+      "prize_cards": 4,
+      "coin_reward": "Slowpoke Purple",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "yellow",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)"
+    },
+    "Beautician Leonora": {
+      "sprite": "Beauty",
+      "deck": "Underfloor Heating",
+      "prize_cards": 4,
+      "coin_reward": "Flareon Red",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Trainer Catrin": {
+      "sprite": "AceTrainer_F2",
+      "deck": "Peak Demand",
+      "prize_cards": 4,
+      "coin_reward": "Gardevoir Purple",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "lime",
+      "music": "Tense_battle (PTCG2 GRs Lightning Psychic Forts)"
+    },
+    "Guide Cadwaladr": {
+      "sprite": "TrialGuide_M",
+      "deck": "Clear the Way",
+      "prize_cards": 4,
+      "coin_reward": "Zz Quagsire Blue",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "aqua",
+      "music": "Medium Battle 5 (PMDX Mt Steel)"
+    },
+    "Swimmer Huw": {
+      "sprite": "Swimmer_M7",
+      "deck": "Rinse Cycle",
+      "prize_cards": 4,
+      "coin_reward": "Totodile Blue",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_blue",
+      "music": "Laid Back Battle (Pinball Blue Field)"
+    },
+    "Collector Osric": {
+      "sprite": "Pokemaniac_Green",
+      "deck": "Web Design",
+      "prize_cards": 4,
+      "coin_reward": "Crobat Pink",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_green",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
+    },
+    "Trainer Alwyn": {
+      "sprite": "CoolTrainer_M2",
+      "deck": "Beacon Hill",
+      "prize_cards": 4,
+      "coin_reward": "Zz Pichu Gold",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "orange",
+      "music": "Jolly_battle (Pinball Hi Score Screen)"
+    },
+    "Pupil Eirlys": {
+      "sprite": "SchoolKid_F",
+      "deck": "Wrong Number",
+      "prize_cards": 4,
+      "coin_reward": "Zz Mewtwo Purple 2",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "aqua",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Collector Rhodri": {
+      "sprite": "Pokemaniac_Red",
+      "deck": "Fire Sale",
+      "prize_cards": 4,
+      "coin_reward": "Cyndaquil Red",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "dark_red",
+      "music": "Fun_battle (Pinball Red Field)"
+    },
+    "Trainer Romilly": {
+      "sprite": "CoolTrainer_F2",
+      "deck": "Sunny Side Up",
+      "prize_cards": 4,
+      "coin_reward": "Sceptile Green",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "orange",
+      "music": "normal_battle (PTCG Normal Duel)"
+    },
+    "Swimmer Arianwen": {
+      "sprite": "Swimmer_F6",
+      "deck": "Vanishing Ink",
+      "prize_cards": 4,
+      "coin_reward": "Kyogre Blue",
+      "stars": 3,
+      "cash_reward": "100",
+      "message_colour": "yellow",
+      "music": "Calm Battle 3 (PMDTD Drenched Bluff)"
+    },
+    "Gardener Aled": {
+      "sprite": "SilverGuest_01",
+      "deck": "Garden Leave",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 01",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "grey",
+      "music": "Jolly_battle 2 (Pinball Catchem Evolution in Red Field)"
+    },
+    "Goalie Ailsa": {
+      "sprite": "SilverGuest_02",
+      "deck": "Bruised Shins",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 02",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "light_blue",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)"
+    },
+    "Mechanic Alun": {
+      "sprite": "SilverGuest_03",
+      "deck": "Back on the Grid",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 03",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "aqua",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Boat Hire Alys": {
+      "sprite": "SilverGuest_04",
+      "deck": "River Dredger",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 04",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "orange",
+      "music": "Medium Battle (PMDRT Mt Freeze)"
+    },
+    "Diver Alasdair": {
+      "sprite": "SilverGuest_05",
+      "deck": "Deep End",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 05",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue",
+      "music": "Simple_battle (PTCG2 Mr Ishiharas Villa)"
+    },
+    "Surveyor Annis": {
+      "sprite": "SilverGuest_06",
+      "deck": "Blast Shelter",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 06",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "white",
+      "music": "Nice_battle (PTCG2 GRs Grass Water Forts)"
+    },
+    "Potter Angus": {
+      "sprite": "SilverGuest_07",
+      "deck": "Slow Roast",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 07",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_pink",
+      "music": "Easy_battle (PMDTD Beach Cave)"
+    },
+    "Deckhand Aoife": {
+      "sprite": "SilverGuest_08",
+      "deck": "Sea Legs",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 08",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_pink",
+      "music": "Calm Battle (PMDTD Surrounded Sea)"
+    },
+    "Caretaker Aneurin": {
+      "sprite": "SilverGuest_09",
+      "deck": "Dust Bunnies",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 09",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_pink",
+      "music": "Medium Battle (PMDTD Mt Bristle)"
+    },
+    "Tailor Arwen": {
+      "sprite": "SilverGuest_10",
+      "deck": "In Two Minds",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 10",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue",
+      "music": "easy_chilled_battle (PTCG Masons Lab)"
+    },
+    "Florist Arwel": {
+      "sprite": "SilverGuest_11",
+      "deck": "Wedding Bouquet",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 11",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "grey",
+      "music": "Easy Battle 2 (PMDTD Foggy Forest)"
+    },
+    "Usher Avril": {
+      "sprite": "SilverGuest_12",
+      "deck": "Tail Lights",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 12",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "aqua",
+      "music": "Medium_battle 2 (PMDTD Amp Plains)"
+    },
+    "Sweep Arwyn": {
+      "sprite": "SilverGuest_13",
+      "deck": "Fire Escape",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 13",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue",
+      "music": "Worrying_Battle (PTCG2 GRs Fire Fighting Forts)"
+    },
+    "Singer Betsan": {
+      "sprite": "SilverGuest_14",
+      "deck": "Pond Chorus",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 14",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "green",
+      "music": "Fun Battle 3 (PMDTD Craggy Coast)"
+    },
+    "Steward Bedwyr": {
+      "sprite": "SilverGuest_15",
+      "deck": "Head Count",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 15",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_blue",
+      "music": "weird_battle (PTCG Imakuni)"
+    },
+    "Glazier Bethan": {
+      "sprite": "SilverGuest_16",
+      "deck": "Clean Break",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 16",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "light_pink",
+      "music": "Easy tense Battle (Pinball Catchem Evolution in Blue Field)"
+    },
+    "Electrician Benji": {
+      "sprite": "SilverGuest_17",
+      "deck": "Bedside Lamp",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 17",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "dark_pink",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)"
+    },
+    "Courier Bronwen": {
+      "sprite": "SilverGuest_18",
+      "deck": "Starter Motor",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 18",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "light_pink",
+      "music": "Tense_battle (PTCG2 GRs Lightning Psychic Forts)"
+    },
+    "Lifeguard Berwyn": {
+      "sprite": "SilverGuest_19",
+      "deck": "High Water Mark",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 19",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "light_blue",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Glassmaker Carys": {
+      "sprite": "SilverGuest_20",
+      "deck": "Glass Blower",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 20",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "green",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Pianist Blaise": {
+      "sprite": "SilverGuest_21",
+      "deck": "House Calls",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 21",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "orange",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Porter Ceinwen": {
+      "sprite": "SilverGuest_22",
+      "deck": "Rolling Stock",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 22",
+      "stars": 3,
+      "cash_reward": "105",
+      "message_colour": "light_pink",
+      "music": "Medium Battle 5 (PMDX Mt Steel)"
+    },
+    "Orchard Keeper Bowen": {
+      "sprite": "SilverGuest_23",
+      "deck": "Fruit Bats",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 23",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "white",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
+    },
+    "Camper Ceridwen": {
+      "sprite": "SilverGuest_24",
+      "deck": "Static Caravan",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 24",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_pink",
+      "music": "Jolly_battle (Pinball Hi Score Screen)"
+    },
+    "Photographer Bryn": {
+      "sprite": "SilverGuest_25",
+      "deck": "Mirror Pond",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 25",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "grey",
+      "music": "Laid Back Battle (Pinball Blue Field)"
+    },
+    "Librarian Cerys": {
+      "sprite": "SilverGuest_26",
+      "deck": "Mind Reader Fees",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 26",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "grey",
+      "music": "Simple_battle (PTCG2 Mr Ishiharas Villa)"
+    },
+    "Confectioner Brynmor": {
+      "sprite": "SilverGuest_27",
+      "deck": "Cinder Toffee",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 27",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "grey",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Breakdown Driver Ceryn": {
+      "sprite": "SilverGuest_28",
+      "deck": "Tow Away Zone",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 28",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_blue",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)"
+    },
+    "Decorator Byron": {
+      "sprite": "SilverGuest_29",
+      "deck": "Sticky Situation",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 29",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "aqua",
+      "music": "normal_battle (PTCG Normal Duel)"
+    },
+    "Shutter Fitter Clodagh": {
+      "sprite": "SilverGuest_30",
+      "deck": "Storm Shutters",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 30",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "orange",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Grocer Caradoc": {
+      "sprite": "SilverGuest_31",
+      "deck": "Three Bags Full",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 31",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "green",
+      "music": "Jolly_battle 2 (Pinball Catchem Evolution in Red Field)"
+    },
+    "Locksmith Delyth": {
+      "sprite": "SilverGuest_32",
+      "deck": "Lockjaw Lane",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 32",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_red",
+      "music": "Calm Battle 3 (PMDTD Drenched Bluff)"
+    },
+    "Architect Caspar": {
+      "sprite": "SilverGuest_33",
+      "deck": "Odd Angles",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 33",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "light_pink",
+      "music": "easy_chilled_battle (PTCG Masons Lab)"
+    },
+    "Geologist Eluned": {
+      "sprite": "SilverGuest_34",
+      "deck": "Landslip",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 34",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_red",
+      "music": "Medium Battle (PMDTD Mt Bristle)"
+    },
+    "Warden Celyn": {
+      "sprite": "SilverGuest_35",
+      "deck": "Bonfire Licence",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 35",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "yellow",
+      "music": "Fun_battle (Pinball Red Field)"
+    },
+    "Watchmaker Enfys": {
+      "sprite": "SilverGuest_36",
+      "deck": "Dandelion Clock",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 36",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "grey",
+      "music": "Nice_battle (PTCG2 GRs Grass Water Forts)"
+    },
+    "Technician Conall": {
+      "sprite": "SilverGuest_37",
+      "deck": "Blackout Drill",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 37",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "green",
+      "music": "Medium_battle 2 (PMDTD Amp Plains)"
+    },
+    "Archivist Freya": {
+      "sprite": "SilverGuest_38",
+      "deck": "Family Album",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 38",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "purple",
+      "music": "Medium Battle (PMDRT Mt Freeze)"
+    },
+    "Optician Dafydd": {
+      "sprite": "SilverGuest_39",
+      "deck": "Second Sight",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 39",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "light_pink",
+      "music": "weird_battle (PTCG Imakuni)"
+    },
+    "Bell Ringer Gwyneth": {
+      "sprite": "SilverGuest_40",
+      "deck": "Belfry Club",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 40",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_red",
+      "music": "Easy Battle 2 (PMDTD Foggy Forest)"
+    },
+    "Upholsterer Dai": {
+      "sprite": "SilverGuest_41",
+      "deck": "Pillow Fight",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 41",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "dark_pink",
+      "music": "Worrying_Battle (PTCG2 GRs Fire Fighting Forts)"
+    },
+    "Stoker Haf": {
+      "sprite": "SilverGuest_42",
+      "deck": "Hot Coals",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 42",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "grey",
+      "music": "Easy_battle (PMDTD Beach Cave)"
+    },
+    "Engineer Denzil": {
+      "sprite": "SilverGuest_43",
+      "deck": "Dam Busters",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 43",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "light_blue",
+      "music": "Calm Battle (PMDTD Surrounded Sea)"
+    },
+    "Stagehand Heledd": {
+      "sprite": "SilverGuest_44",
+      "deck": "Green Room",
+      "prize_cards": 4,
+      "coin_reward": "Port Silver 44",
+      "stars": 3,
+      "cash_reward": "110",
+      "message_colour": "light_blue",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)"
+    },
+    "Ferry Pilot Dewi": {
+      "sprite": "SilverGuest_45",
+      "deck": "Undertow Club",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 45",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue",
+      "music": "Fun Battle 3 (PMDTD Craggy Coast)"
+    },
+    "Track Marshal Iona": {
+      "sprite": "SilverGuest_46",
+      "deck": "Cinder Track",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 46",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_red",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Allotment Holder Dilwyn": {
+      "sprite": "SilverGuest_47",
+      "deck": "Double Allotment",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 47",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "orange",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
+    },
+    "Conjurer Jemima": {
+      "sprite": "SilverGuest_48",
+      "deck": "Disappearing Act",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 48",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "lilac",
+      "music": "Tense_battle (PTCG2 GRs Lightning Psychic Forts)"
+    },
+    "Linesman Edric": {
+      "sprite": "SilverGuest_49",
+      "deck": "Out of Bounds",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 49",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_red",
+      "music": "Easy tense Battle (Pinball Catchem Evolution in Blue Field)"
+    },
+    "Scrap Dealer Kerensa": {
+      "sprite": "SilverGuest_50",
+      "deck": "Scrap Exchange",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 50",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue",
+      "music": "Jolly_battle (Pinball Hi Score Screen)"
+    },
+    "Toll Collector Elgan": {
+      "sprite": "SilverGuest_51",
+      "deck": "Toxic Tolls",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 51",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_red",
+      "music": "normal_battle (PTCG Normal Duel)"
+    },
+    "Reservoir Keeper Llinos": {
+      "sprite": "SilverGuest_52",
+      "deck": "Reservoir Dogs",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 52",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "green",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Auctioneer Emrys": {
+      "sprite": "SilverGuest_53",
+      "deck": "Flame Auction",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 53",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "grey",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Cloakroom Attendant Lorna": {
+      "sprite": "SilverGuest_54",
+      "deck": "Lost Property Office",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 54",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Beekeeper Euan": {
+      "sprite": "SilverGuest_55",
+      "deck": "Hay Fever Season",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 55",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "purple",
+      "music": "Jolly_battle 2 (Pinball Catchem Evolution in Red Field)"
+    },
+    "Blacksmith Mairead": {
+      "sprite": "SilverGuest_56",
+      "deck": "Iron Railings",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 56",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "light_red",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Baker Ewan": {
+      "sprite": "SilverGuest_57",
+      "deck": "Midnight Furnace",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 57",
+      "card_reward": "neo1-104",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_red",
+      "music": "Dark_battle_2 (PTCG2 Colorless Altar A Dark Dwelling)"
+    },
+    "Driving Instructor Mari": {
+      "sprite": "SilverGuest_58",
+      "deck": "Blind Corner",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 58",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue",
+      "music": "Dark_battle (PTCG2 Duel Vs Team GR)"
+    },
+    "Pruner Finbar": {
+      "sprite": "SilverGuest_59",
+      "deck": "Silver Secateurs",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 59",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "grey",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Dance Tutor Megan": {
+      "sprite": "SilverGuest_60",
+      "deck": "Whirlpool Steps",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 60",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "light_blue",
+      "music": "Laid Back Battle (Pinball Blue Field)"
+    },
+    "Columnist Finlay": {
+      "sprite": "SilverGuest_61",
+      "deck": "Current Affairs",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 61",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Seed Merchant Mhairi": {
+      "sprite": "SilverGuest_62",
+      "deck": "Seed Exchange",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 62",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "light_blue",
+      "music": "Nice_battle (PTCG2 GRs Grass Water Forts)"
+    },
+    "Bookbinder Fraser": {
+      "sprite": "SilverGuest_63",
+      "deck": "Quiet Reading",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 63",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_red",
+      "music": "Simple_battle (PTCG2 Mr Ishiharas Villa)"
+    },
+    "Ticket Clerk Morag": {
+      "sprite": "SilverGuest_64",
+      "deck": "Return Ticket Office",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 64",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "dark_blue",
+      "music": "Medium Battle 5 (PMDX Mt Steel)"
+    },
+    "Lock Keeper Gwilym": {
+      "sprite": "SilverGuest_65",
+      "deck": "Canal Locks",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 65",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "lilac",
+      "music": "Calm Battle 3 (PMDTD Drenched Bluff)"
+    },
+    "Coal Merchant Nesta": {
+      "sprite": "SilverGuest_66",
+      "deck": "Coal Scuttle",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 66",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "yellow",
+      "music": "Fun_battle (Pinball Red Field)"
+    },
+    "Postie Harri": {
+      "sprite": "SilverGuest_67",
+      "deck": "Hive Delivery",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 67",
+      "stars": 4,
+      "cash_reward": "145",
+      "message_colour": "white",
+      "music": "Easy Battle 2 (PMDTD Foggy Forest)"
+    },
+    "Weather Observer Niamh": {
+      "sprite": "SilverGuest_68",
+      "deck": "Flood Warning",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 68",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "orange",
+      "music": "Medium Battle (PMDRT Mt Freeze)"
+    },
+    "Test Pilot Iestyn": {
+      "sprite": "SilverGuest_69",
+      "deck": "Afterburners",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 69",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "grey",
+      "music": "Easy_battle (PMDTD Beach Cave)"
+    },
+    "Nursery Owner Pippa": {
+      "sprite": "SilverGuest_70",
+      "deck": "Growing Concern",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 70",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "aqua",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)"
+    },
+    "Road Inspector Ifan": {
+      "sprite": "SilverGuest_71",
+      "deck": "Road Subsidence",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 71",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)"
+    },
+    "Stage Manager Rhoswen": {
+      "sprite": "SilverGuest_72",
+      "deck": "Trap Door Theatre",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 72",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "green",
+      "music": "easy_chilled_battle (PTCG Masons Lab)"
+    },
+    "Bugler Iolo": {
+      "sprite": "SilverGuest_73",
+      "deck": "Final Salute",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 73",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "light_red",
+      "music": "Calm Battle (PMDTD Surrounded Sea)"
+    },
+    "Gas Fitter Rhian": {
+      "sprite": "SilverGuest_74",
+      "deck": "Gas Works",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 74",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "light_blue",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
+    },
+    "Storm Chaser Iori": {
+      "sprite": "SilverGuest_75",
+      "deck": "Thunderheads",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 75",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue",
+      "music": "Medium_battle 2 (PMDTD Amp Plains)"
+    },
+    "Bonfire Steward Rona": {
+      "sprite": "SilverGuest_76",
+      "deck": "Prize Bonfire",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 76",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "aqua",
+      "music": "Worrying_Battle (PTCG2 GRs Fire Fighting Forts)"
+    },
+    "Crane Driver Irfon": {
+      "sprite": "SilverGuest_77",
+      "deck": "Harbour Crane",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 77",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "light_blue",
+      "music": "Medium Battle (PMDTD Mt Bristle)"
+    },
+    "Platform Guard Sian": {
+      "sprite": "SilverGuest_78",
+      "deck": "Crowded Platform",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 78",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue",
+      "music": "weird_battle (PTCG Imakuni)"
+    },
+    "Landlady Jac": {
+      "sprite": "SilverGuest_79",
+      "deck": "Full House Rules",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 79",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_pink",
+      "music": "Outlaw_battle (PMDTD Outlaw)"
+    },
+    "Foundry Worker Sioned": {
+      "sprite": "SilverGuest_80",
+      "deck": "Foundry Shift",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 80",
+      "card_reward": "neo1-19",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Shell Collector Jago": {
+      "sprite": "SilverGuest_81",
+      "deck": "Conductive Shell",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 81",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "light_blue",
+      "music": "Medium Battle 5 (PMDX Mt Steel)"
+    },
+    "Kiln Keeper Siobhan": {
+      "sprite": "SilverGuest_82",
+      "deck": "Midnight Ember",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 82",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_pink",
+      "music": "Dark_battle_2 (PTCG2 Colorless Altar A Dark Dwelling)"
+    },
+    "Footpath Warden Keir": {
+      "sprite": "SilverGuest_83",
+      "deck": "Heavy Footfall",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 83",
+      "card_reward": "neo1-104",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "yellow",
+      "music": "Dark_battle (PTCG2 Duel Vs Team GR)"
+    },
+    "Meter Reader Sorcha": {
+      "sprite": "SilverGuest_84",
+      "deck": "Substation Seven",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 84",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "grey",
+      "music": "Tense_battle (PTCG2 GRs Lightning Psychic Forts)"
+    },
+    "Sailmaker Kester": {
+      "sprite": "SilverGuest_85",
+      "deck": "Crosswinds",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 85",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "grey",
+      "music": "normal_battle (PTCG Normal Duel)"
+    },
+    "Harbour Master Tesni": {
+      "sprite": "SilverGuest_86",
+      "deck": "Squall Line",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 86",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue",
+      "music": "Fun Battle 3 (PMDTD Craggy Coast)"
+    },
+    "Station Announcer Lachlan": {
+      "sprite": "SilverGuest_87",
+      "deck": "Ghost Station",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 87",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "aqua",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Fireman Una": {
+      "sprite": "SilverGuest_88",
+      "deck": "Firebox Express",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 88",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_blue",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Ward Clerk Leighton": {
+      "sprite": "SilverGuest_89",
+      "deck": "Cocoon Ward",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 89",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_green",
+      "music": "Jolly_battle 2 (Pinball Catchem Evolution in Red Field)"
+    },
+    "Night Porter Verity": {
+      "sprite": "SilverGuest_90",
+      "deck": "Last Train Home",
+      "prize_cards": 6,
+      "coin_reward": "Port Silver 90",
+      "stars": 4,
+      "cash_reward": "150",
+      "message_colour": "dark_red",
+      "music": "Easy tense Battle (Pinball Catchem Evolution in Blue Field)"
     }
   }
 }
