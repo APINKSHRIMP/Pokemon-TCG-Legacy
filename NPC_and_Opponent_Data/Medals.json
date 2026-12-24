@@ -160,6 +160,16 @@
   "metal": "gold"
  },
  {
+  "id": "set_vs1",
+  "name": "Pokémon VS",
+  "group": "Sets",
+  "kind": "set",
+  "set_id": "vs1",
+  "desc": "Collect every card in Pokémon VS.",
+  "emblem": "set:vs1",
+  "metal": "gold"
+ },
+ {
   "id": "set_ex1",
   "name": "Ruby & Sapphire",
   "group": "Sets",

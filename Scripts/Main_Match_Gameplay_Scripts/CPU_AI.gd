@@ -427,7 +427,7 @@ func evaluate_single_pokemon(pokemon: card_object) -> Dictionary:
 func status_damage_before_next_attack(pokemon: card_object, is_opponent: bool) -> int:
 	if pokemon == null:
 		return 0
-	var total = 0
+	var total = main.match_effects.end_of_turn_damage_amount(pokemon, is_opponent, false)
 	if pokemon.is_poisoned:
 		total += main.match_effects.poison_tick_damage(pokemon.poison_damage, is_opponent)
 	if pokemon.is_burned and main.burn_rules == "modern_era_burn_rules":
@@ -6393,15 +6393,36 @@ func _cpu_player_inflicts_condition() -> bool:
 				return true
 	return false
 
+## Double Gust: the player picks our new Active first, then we pick theirs. Only when even the worst pick for us leaves
+## a better exchange than staying, or it swaps a ready attacker of theirs for an unready one at no cost to ours.
 func _cpu_score_neo1_double_gust() -> float:
-	# Use when player has a weaker benched target
-	var player_bench = main.player_bench
-	if player_bench.size() == 0: return -50.0
-	var weakest_bench_hp = 9999
-	for bp in player_bench:
-		weakest_bench_hp = min(weakest_bench_hp, bp.current_hp)
-	var player_active_hp = main.player_active_pokemon.current_hp if main.player_active_pokemon != null else 9999
-	return 60.0 if weakest_bench_hp < player_active_hp else 20.0
+	var me = main.opponent_active_pokemon
+	var foe = main.player_active_pokemon
+	if me == null or foe == null or main.player_bench.is_empty():
+		return -50.0
+	if main.opponent_bench.is_empty():
+		return _cpu_score_gust_of_wind()
+	var la = _la()
+	var extra: int = la._attach_left()
+	var worst := INF
+	for b in main.opponent_bench:
+		var best := -INF
+		for f in main.player_bench:
+			best = maxf(best, la.exchange(b, f, false, extra))
+		worst = minf(worst, best)
+	var gain: float = worst - la.exchange(me, foe, true, extra)
+	var me_ready: bool = _cpu_mon_ready(me) and me.special_condition not in ["Asleep", "Paralyzed"]
+	var bench_ready: bool = main.opponent_bench.all(func(b): return _cpu_mon_ready(b))
+	if me_ready and not bench_ready:
+		gain -= 80.0
+	elif bench_ready and not me_ready:
+		gain += 60.0
+	if _cpu_mon_ready(foe) and foe.special_condition not in ["Asleep", "Paralyzed"]:
+		if main.player_bench.any(func(f): return not _cpu_mon_ready(f)):
+			gain += 60.0
+	elif foe.special_condition != "" or foe.is_poisoned or foe.is_burned:
+		gain -= 60.0
+	return clampf(30.0 + gain * 0.25, 30.0, 85.0) if gain > CpuWeights.g("look.gust_min", 40.0) else -50.0
 
 func _cpu_score_neo1_moo_moo_milk() -> float:
 	var all_cpu: Array = []

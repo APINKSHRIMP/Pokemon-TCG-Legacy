@@ -33,6 +33,7 @@ extends Node
 #   rainbow_energy           {}                                 every energy provides any type (DCE provides 2)
 #   trainer_discard_cost     {count:1}                          discard N from hand to play a trainer
 #   end_of_turn_heal         {amount:10}                        all in-play pokemon heal X at end of turn
+#   end_of_turn_damage       {amount:10, from:"the cold"}       all in-play pokemon take X at end of turn
 #   no_status_effects        {}                                 special conditions cannot be applied
 #   coin_flip_override       {result:"heads"|"tails"}           every coin flip forced
 #   energy_attach_full_heal  {}                                 attaching energy fully heals that pokemon
@@ -51,9 +52,10 @@ extends Node
 #   attack_energy_to_hand    {}                                 Energy discarded by an attack's own cost or effect returns to hand
 #
 # "pokemon_name" is optional on attack_damage_bonus, damage_reduction, no_weakness, no_self_damage, heads_chance,
-# attack_energy_to_hand, no_status_effects, free_retreat, end_of_turn_heal, ignore_resistance:
+# attack_energy_to_hand, no_status_effects, free_retreat, end_of_turn_heal, end_of_turn_damage, ignore_resistance:
 # the rule then covers just the pokemon whose name contains it ("Brock's", "Pikachu").
-# end_of_turn_heal also takes "active_only" and "own_turn_only" (true = heals after that side's own turn only).
+# end_of_turn_heal and end_of_turn_damage also take "active_only" and "own_turn_only" (true = after that side's own
+# turn only); "from" names what hurts them, for the message.
 #
 # Interaction rules:
 #   - no_healing beats all healing (multiplier, end-of-turn, attach/evolve full heals).
@@ -72,7 +74,7 @@ const KNOWN_TYPES := [
 	"no_retreat", "free_retreat", "retreat_cost_modifier", "evolved_damage_bonus",
 	"stage_damage_bonus", "draw_count", "zero_attack_damage", "no_healing", "healing_multiplier",
 	"type_damage_reduction", "double_prizes", "powers_blocked", "raw_damage_only", "rainbow_energy",
-	"trainer_discard_cost", "end_of_turn_heal", "no_status_effects", "coin_flip_override",
+	"trainer_discard_cost", "end_of_turn_heal", "end_of_turn_damage", "no_status_effects", "coin_flip_override",
 	"energy_attach_full_heal", "energy_attach_halve_hp", "evolve_full_heal", "extra_energy_per_turn",
 	"max_hp_modifier", "poison_damage_multiplier", "bench_size_limit", "opening_hand_size",
 	"attack_damage_bonus", "damage_reduction", "no_weakness", "no_self_damage", "heads_chance",
@@ -248,8 +250,21 @@ func healing_blocked(target_is_opponent: bool) -> bool:
 	return _active("no_healing", target_is_opponent)
 
 func end_of_turn_heal_amount(card, side_is_opponent: bool, was_own_turn: bool) -> int:
+	return _end_of_turn_total("end_of_turn_heal", card, side_is_opponent, was_own_turn)
+
+func end_of_turn_damage_amount(card, side_is_opponent: bool, was_own_turn: bool) -> int:
+	return _end_of_turn_total("end_of_turn_damage", card, side_is_opponent, was_own_turn)
+
+# What the end-of-turn damage comes from, "" when the rule does not say.
+func end_of_turn_damage_source(side_is_opponent: bool) -> String:
+	for e in _matching("end_of_turn_damage", side_is_opponent):
+		if e.has("from"):
+			return str(e["from"])
+	return ""
+
+func _end_of_turn_total(etype: String, card, side_is_opponent: bool, was_own_turn: bool) -> int:
 	var total := 0
-	for e in _matching("end_of_turn_heal", side_is_opponent):
+	for e in _matching(etype, side_is_opponent):
 		if not _covers(e, card) or (bool(e.get("own_turn_only", false)) and not was_own_turn):
 			continue
 		if bool(e.get("active_only", false)) and card != main.player_active_pokemon and card != main.opponent_active_pokemon:
@@ -464,6 +479,13 @@ static func _describe_effect(e: Dictionary) -> String:
 			if bool(e.get("active_only", false)):
 				healed = "ACTIVE " + ("POKÉMON" if not e.has("pokemon_name") else healed)
 			return "%s HEAL %d HP AT THE END OF %s TURN" % [healed, int(e.get("amount", 0)),
+					"THEIR" if bool(e.get("own_turn_only", false)) else "EACH"]
+		"end_of_turn_damage":
+			var hurt := _subject(e)
+			if bool(e.get("active_only", false)):
+				hurt = "ACTIVE " + ("POKÉMON" if not e.has("pokemon_name") else hurt)
+			var from := " FROM " + str(e["from"]).to_upper() if e.has("from") else ""
+			return "%s TAKE %d DAMAGE%s AT THE END OF %s TURN" % [hurt, int(e.get("amount", 0)), from,
 					"THEIR" if bool(e.get("own_turn_only", false)) else "EACH"]
 		"no_status_effects":
 			if e.has("pokemon_name"):

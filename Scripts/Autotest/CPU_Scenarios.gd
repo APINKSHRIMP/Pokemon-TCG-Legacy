@@ -1137,6 +1137,18 @@ func sc_qa523_pluspower_final_stand() -> void:
 	var s: float = ai._cpu_score_pluspower()
 	check("#523 doomed Beedrill, Twineedle max 60 + 2 PlusPower >= 70 -> gamble (85)", s >= 85.0, "score %d" % s)
 
+# Double Gust: the player picks our new Active, so it stays in hand while an unready Pokémon could come up.
+func sc_double_gust_timing() -> void:
+	cpu_active(mon("neo1-59", ["base1-97", "base1-97"]))       # Gligar, ready
+	cpu_bench(mon("neo1-59"))
+	foe(mon("neo1-23", ["base1-98"]))                          # Magby, ready
+	m.player_bench = [mon("neo1-59")]
+	var held: float = ai._cpu_score_neo1_double_gust()
+	m.opponent_active_pokemon.attached_energies.clear()
+	m.opponent_bench[0].attached_energies.append_array(cards(["base1-97", "base1-97"]))
+	var played: float = ai._cpu_score_neo1_double_gust()
+	check("Double Gust: held with an unready Bench, played when the Bench is ready and the Active is not", held < 0.0 and played > ai.CPU_TRAINER_PLAY_THRESHOLD, "held %d played %d" % [held, played])
+
 # Screech sets up +20 on the next hit - it was written off as "does nothing" (0 damage, no parsed effect) and the CPU
 # passed.
 func sc_qa585_screech_used() -> void:

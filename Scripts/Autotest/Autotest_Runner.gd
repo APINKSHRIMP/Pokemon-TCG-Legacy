@@ -976,10 +976,12 @@ func _load_real_entries() -> void:
 	for f in DirAccess.get_files_at(FOLDER):
 		if not f.ends_with(".json"):
 			continue
-		var here: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FOLDER + f)).get("opponents", {})
-		for who in here:
-			placed[who] = true
-			_add_real_entry(who, here[who].merged(people.get(who, {})))
+		var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FOLDER + f))
+		for block in (file.values() if f == "Story_Cast.json" else [file]):   # Story_Cast holds one block per map
+			var here: Dictionary = block.get("opponents", {}) if block is Dictionary else {}
+			for who in here:
+				placed[who] = true
+				_add_real_entry(who, here[who].merged(people.get(who, {})))
 	for who in people:
 		if not placed.has(who):
 			_add_real_entry(who, people[who])

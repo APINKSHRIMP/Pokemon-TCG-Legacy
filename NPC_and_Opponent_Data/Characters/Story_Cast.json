@@ -963,6 +963,11 @@
             "type": "free_retreat",
             "applies_to": "opponent",
             "pokemon_name": "Falkner's"
+          },
+          {
+            "type": "extra_energy_per_turn",
+            "count": 2,
+            "applies_to": "opponent"
           }
         ],
         "loop": false
@@ -985,7 +990,7 @@
         "match_effects": [
           {
             "type": "end_of_turn_heal",
-            "amount": 10,
+            "amount": 20,
             "active_only": true,
             "own_turn_only": true,
             "applies_to": "opponent",
@@ -1036,6 +1041,10 @@
         "sleeve": "Gengar_Flowers",
         "match_effects": [
           {
+            "type": "no_retreat",
+            "applies_to": "player"
+          },
+          {
             "type": "no_status_effects",
             "applies_to": "opponent",
             "pokemon_name": "Morty's"
@@ -1061,7 +1070,7 @@
         "match_effects": [
           {
             "type": "attack_damage_bonus",
-            "amount": 10,
+            "amount": 20,
             "applies_to": "opponent",
             "pokemon_name": "Chuck's"
           }
@@ -1089,6 +1098,12 @@
             "amount": 10,
             "applies_to": "opponent",
             "pokemon_name": "Jasmine's"
+          },
+          {
+            "type": "damage_reduction",
+            "amount": 10,
+            "applies_to": "opponent",
+            "pokemon_name": "Jasmine's Steelix"
           }
         ],
         "loop": false
@@ -1110,9 +1125,12 @@
         "sleeve": "Ninetales",
         "match_effects": [
           {
-            "type": "no_weakness",
-            "applies_to": "opponent",
-            "pokemon_name": "Pryce's"
+            "type": "end_of_turn_damage",
+            "amount": 10,
+            "active_only": true,
+            "own_turn_only": true,
+            "from": "the cold",
+            "applies_to": "player"
           }
         ],
         "loop": false

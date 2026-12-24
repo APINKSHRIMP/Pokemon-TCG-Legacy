@@ -540,6 +540,9 @@ func _register_base_validations() -> void:
 		var opp_bench = main.player_bench if opp else main.opponent_bench
 		return "" if opp_bench.size() > 0 else "Opponent has no bench Pokemon!"
 
+	_validator_dispatch["neo1-100"] = func(_c, _opp):  # Double Gust
+		return "No Benched Pokemon to switch!" if main.player_bench.is_empty() and main.opponent_bench.is_empty() else ""
+
 	_validator_dispatch["base1-95"] = func(c, opp):  # Switch
 		var bench = main.opponent_bench if opp else main.player_bench
 		return "" if bench.size() > 0 else "No bench Pokemon to switch with!"
@@ -7404,71 +7407,26 @@ func effect_neo1_super_scoop_up(is_opponent: bool) -> void:
 	if is_active:
 		await main.handle_post_knockout(is_opponent)
 
-# DOUBLE GUST (neo1-100): opponent switches player's chosen bench with player's active; player switches opponent's chosen bench with opponent's active
+# DOUBLE GUST (neo1-100): the other side switches in one of the user's Benched Pokemon, then the user switches in one
+# of theirs.
 func effect_neo1_double_gust(is_opponent: bool) -> void:
-	# Step 1: The player who played Double Gust forces the opponent to switch
-	var opp_bench_for_gust = main.player_bench if is_opponent else main.opponent_bench
-	if opp_bench_for_gust.size() > 0 and await switch_blocked(not is_opponent):
-		opp_bench_for_gust = []
-	if opp_bench_for_gust.size() > 0:
-		var gust_target: card_object = null
-		if is_opponent:
-			# CPU chose a bench pokemon from player's side to bring up
-			opp_bench_for_gust.sort_custom(func(a,b): return a.current_hp < b.current_hp)
-			gust_target = opp_bench_for_gust[0]
-		else:
-			gust_target = await main.card_ops.prompt_select_card(opp_bench_for_gust, "DOUBLE GUST: CHOOSE OPPONENT'S BENCH", "Choose which opponent bench Pokemon to bring up", "SELECT", false)
-			if main._should_bail(): return
-		if gust_target != null:
-			var old_active = main.player_active_pokemon if is_opponent else main.opponent_active_pokemon
-			if old_active != null:
-				await main.animate_retreat(old_active, gust_target, [], not is_opponent, true)
-				if main._should_bail(): return
-			elif is_opponent:
-				main.player_bench.erase(gust_target)
-				if old_active != null: main.player_bench.append(old_active)
-				main.player_active_pokemon = gust_target
-			else:
-				main.opponent_bench.erase(gust_target)
-				if old_active != null: main.opponent_bench.append(old_active)
-				main.opponent_active_pokemon = gust_target
-			if old_active != null: old_active.current_location = "bench"
-			gust_target.current_location = "active"
-			main.clear_all_statuses(old_active, not is_opponent)
-			main.display_pokemon(not is_opponent)
-			await main.show_message("DOUBLE GUST! " + gust_target.metadata.get("name","").to_upper() + " WAS DRAGGED OUT!")
-			if main._should_bail(): return
-	# Step 2: Now the opponent forces the other player to switch
-	var own_bench_for_gust = main.opponent_bench if is_opponent else main.player_bench
-	if own_bench_for_gust.size() > 0 and await switch_blocked(is_opponent):
-		own_bench_for_gust = []
-	if own_bench_for_gust.size() > 0:
-		var gust_target2: card_object = null
-		if is_opponent:
-			gust_target2 = await main.card_ops.prompt_select_card(own_bench_for_gust, "DOUBLE GUST: OPPONENT CHOOSES YOUR BENCH", "Opponent is choosing which of your bench Pokemon to bring up", "SELECT", false)
-			if main._should_bail(): return
-		else:
-			own_bench_for_gust.sort_custom(func(a,b): return a.current_hp < b.current_hp)
-			gust_target2 = own_bench_for_gust[0]
-		if gust_target2 != null:
-			var old_active2 = main.opponent_active_pokemon if is_opponent else main.player_active_pokemon
-			if old_active2 != null:
-				await main.animate_retreat(old_active2, gust_target2, [], is_opponent, true)
-				if main._should_bail(): return
-			elif is_opponent:
-				main.opponent_bench.erase(gust_target2)
-				if old_active2 != null: main.opponent_bench.append(old_active2)
-				main.opponent_active_pokemon = gust_target2
-			else:
-				main.player_bench.erase(gust_target2)
-				if old_active2 != null: main.player_bench.append(old_active2)
-				main.player_active_pokemon = gust_target2
-			if old_active2 != null: old_active2.current_location = "bench"
-			gust_target2.current_location = "active"
-			main.clear_all_statuses(old_active2, is_opponent)
-			main.display_pokemon(is_opponent)
-			await main.show_message("DOUBLE GUST! " + gust_target2.metadata.get("name","").to_upper() + " WAS BROUGHT OUT!")
-			if main._should_bail(): return
+	await _double_gust_switch(is_opponent, not is_opponent)
+	if main._should_bail(): return
+	await _double_gust_switch(not is_opponent, is_opponent)
+
+func _double_gust_switch(side_is_opp: bool, chooser_is_opp: bool) -> void:
+	var bench: Array = main.opponent_bench if side_is_opp else main.player_bench
+	var active: card_object = main.opponent_active_pokemon if side_is_opp else main.player_active_pokemon
+	if bench.is_empty() or active == null or await switch_blocked(side_is_opp):
+		return
+	var pick: card_object = bench[0]
+	if chooser_is_opp:
+		pick = main.cpu_ai.cpu_pick_gust_target(bench, main.cpu_ai.cpu_best_damage_vs_any(), main.opponent_active_pokemon)
+	elif bench.size() > 1:
+		pick = await main.card_ops.prompt_select_card(bench, "DOUBLE GUST", "Choose the opponent's new Active Pokemon", "SWITCH", false)
+		if main._should_bail(): return
+	if pick != null:
+		await main.animate_retreat(active, pick, [], side_is_opp, true)
 
 # MOO-MOO MILK (neo1-101): choose 1 pokemon, flip 2, remove 2 damage counters × heads
 func effect_neo1_moo_moo_milk(is_opponent: bool) -> void:

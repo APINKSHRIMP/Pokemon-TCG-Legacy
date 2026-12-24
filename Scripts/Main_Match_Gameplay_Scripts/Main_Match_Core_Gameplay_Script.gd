@@ -8613,6 +8613,10 @@ func inbetween_turn_checks(player_turn_just_ended: bool = true) -> void:
 		await process_status_between_turns(opponent_active_pokemon, true)
 	if _should_bail():
 		return
+	for rule_side in [false, true]:
+		await _apply_end_of_turn_damage(rule_side, rule_side != player_turn_just_ended)
+		if _should_bail():
+			return
 
 	await check_all_knockouts()
 	if _should_bail():
@@ -11054,6 +11058,22 @@ func process_status_between_turns(pokemon: card_object, is_opponent: bool) -> vo
 			else:
 				if card_fx != null: card_fx.status(pokemon, "Asleep")
 				await show_message(pokemon_name.to_upper() + " IS STILL ASLEEP!")
+
+# MATCH EFFECT: end_of_turn_damage — this side's pokemon in play (or just the Active) lose X between turns.
+func _apply_end_of_turn_damage(is_opponent: bool, was_own_turn: bool) -> void:
+	for pokemon in card_ops.get_all_pokemon_in_play(is_opponent):
+		var amount: int = match_effects.end_of_turn_damage_amount(pokemon, is_opponent, was_own_turn)
+		if amount <= 0 or pokemon.current_hp <= 0 or pokemon.is_bench_token:
+			continue
+		pokemon.current_hp = max(0, pokemon.current_hp - amount)
+		SoundManagerScript.play_sfx(SoundManagerScript.SFX_damage_sound)
+		float_label_over(pokemon, "-" + str(amount) + "HP", Color.SKY_BLUE, is_opponent)
+		display_hp_circles_above_align(pokemon, is_opponent)
+		var source: String = match_effects.end_of_turn_damage_source(is_opponent)
+		await show_message(pokemon.metadata.get("name", "").to_upper() + " TAKES " + str(amount) + " DAMAGE"
+				+ (" FROM " + source.to_upper() if source != "" else "") + "!")
+		if _should_bail():
+			return
 
 # Checks confusion retreat rules at the given phase, returns true if retreat should proceed
 func check_confused_retreat(pokemon: card_object, is_opponent: bool, phase: String, retreat_energies: Array = []) -> bool:

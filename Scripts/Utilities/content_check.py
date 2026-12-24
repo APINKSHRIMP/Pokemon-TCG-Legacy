@@ -61,7 +61,7 @@ MULTI_MAP_OK = {"Card Elder Hamish", "Card Elder Rayne", "Card Elder Waverly", "
 ERA = {}
 for s in ["base1", "base2", "base3", "base5", "gym1", "gym2"]:
     ERA[s] = "base"
-for s in ["neo1", "neo2", "neo3", "neo4"]:
+for s in ["neo1", "neo2", "neo3", "neo4", "vs1"]:
     ERA[s] = "neo"
 for s in ["ecard1", "ecard2", "ecard3"]:
     ERA[s] = "e-card"
@@ -695,6 +695,7 @@ def main():
 
     # ---------------------------------------------------------------- shops
     check_shops()
+    check_sets()
 
     # ---------------------------------------------------------------- league rank rewards
     lc = load_json(os.path.join(DATA, "League_Config.json"))
@@ -1039,6 +1040,32 @@ def check_shops():
                 R.err("npc '%s'" % name, "npc_type shop but shop_id '%s' is not in shops.json" % sid)
             if t in ("sleeve_seller", "costume_seller", "food_seller", "bed_seller", "doll_seller", "theme_deck_seller") and sid not in inv:
                 R.err("npc '%s'" % name, "%s but shop_id '%s' has no block in cosmetic_shop_inventory.json" % (t, sid))
+
+
+def check_sets():
+    """Every set in Set_List.json has its cards, the player's own list of them (no list = nothing is ever kept),
+    its icons and its medal."""
+    medals = {m.get("set_id") for m in load_json(os.path.join(DATA, "Medals.json"))}
+    icons = os.path.join(ROOT, "Image_Assets", "Icons", "Set_Icons")
+    for entry in load_json(os.path.join(CARD_DIR, "Set_List.json"))["set_list"]:
+        set_id = entry["set_id"]
+        cards_path = os.path.join(CARD_DIR, set_id + ".json")
+        owned_path = os.path.join(ROOT, "Player_Data", "Player_Owned_Cards", set_id + "_player_owned_cards.json")
+        for path in (cards_path, owned_path):
+            if not os.path.exists(path):
+                R.err("Set_List.json", "%s has no %s" % (set_id, os.path.relpath(path, ROOT)))
+        if os.path.exists(cards_path) and os.path.exists(owned_path):
+            # Never counted: basic Energy (unlimited), and Mew 8, which is Mew 9 over again.
+            cards = {c["id"] for c in load_json(cards_path) if c["id"] != "basep-8"
+                     and not (c["supertype"] == "Energy" and "Basic" in c.get("subtypes", []))}
+            listed = {c["card_id"] for c in load_json(owned_path)["owned_cards"]}
+            if cards != listed:
+                R.err(os.path.basename(owned_path), "does not list the set's cards: %s" % ", ".join(sorted(cards ^ listed)[:8]))
+        for kind in ("icon_", "color_icon_"):
+            if not os.path.exists(os.path.join(icons, kind + set_id + ".png")):
+                R.warn("Set_Icons", "%s%s.png is missing" % (kind, set_id))
+        if set_id not in medals:
+            R.warn("Medals.json", "no medal for collecting all of %s" % set_id)
 
 
 def check_doors():

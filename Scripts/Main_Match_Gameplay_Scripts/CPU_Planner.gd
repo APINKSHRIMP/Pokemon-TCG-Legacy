@@ -294,8 +294,8 @@ func _between_turns(st: Dictionary, s_key: String) -> void:
 		var a = st[k]["active"]
 		if a == null:
 			continue
-		if int(a["poison"]) > 0:
-			a["hp"] = float(a["hp"]) - float(a["poison"])
+		var in_play = main.opponent_active_pokemon if k == "me" else main.player_active_pokemon
+		a["hp"] = float(a["hp"]) - float(a["poison"]) - main.match_effects.end_of_turn_damage_amount(in_play, k == "me", k == s_key)
 		if k == s_key and a.get("status", "") == "Paralyzed":
 			a["status"] = ""
 		if a.get("status", "") == "Asleep" and _rng.randf() < 0.5:

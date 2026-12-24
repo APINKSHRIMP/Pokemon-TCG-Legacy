@@ -17,6 +17,7 @@ const CARD_SIZE := Vector2(600, 825)
 ## Frame depth left, top, right, bottom on a 600 x 825 card, by set; sets not listed use the era's.
 const SET_BORDERS := {
 	"base3": Vector4(17, 17, 17, 17),
+	"vs1": Vector4(26, 27, 25, 33),
 	"ex1": Vector4(15, 15, 15, 47),
 	"ex2": Vector4(15, 15, 15, 51),
 	"ex3": Vector4(25, 23, 25, 62),

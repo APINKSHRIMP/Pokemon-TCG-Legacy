@@ -200,7 +200,7 @@ const TRAINER_SUBS : Array = [
 	{"key": "Pokémon Tool",      "label": "TOOL",              "gate": "neo1"},
 	{"key": "Supporter",         "label": "SUPPORTER",         "gate": "ecard1"},
 	{"key": "Stadium",           "label": "STADIUM",           "gate": "gym1"},
-	{"key": "Technical Machine", "label": "TECHNICAL MACHINE", "gate": "ecard1"},
+	{"key": "Technical Machine", "label": "TECHNICAL MACHINE", "gate": "vs1 ecard1"},
 ]
 
 # Pokemon sub types. These are NOT plain subtype lookups — see Deck_Build_And_Card_View_Script's
@@ -827,14 +827,11 @@ func _build_sort_row(y: float) -> float:
 # The notes above that name them are the layout's history.
 
 
-## Filters an option table down to the entries whose unlock gate has been met.
+## Filters an option table down to the entries whose unlock gate has been met: any one of the sets named in it.
 func _visible_options(table: Array) -> Array:
-	var out : Array = []
-	for entry in table:
-		var gate : String = entry.get("gate", "")
-		if gate == "" or gate in _unlocked:
-			out.append(entry)
-	return out
+	return table.filter(func(entry):
+		var sets : PackedStringArray = String(entry.get("gate", "")).split(" ", false)
+		return sets.is_empty() or Array(sets).any(func(set_id): return set_id in _unlocked))
 
 
 func _add_row_label(text: String, y: float, h: float) -> void:

@@ -1,0 +1,573 @@
+{
+	"set_unlocked": false,
+	"owned_cards": [
+		{
+			"card_id": "vs1-1",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-2",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-3",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-4",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-5",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-6",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-7",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-8",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-9",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-10",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-11",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-12",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-13",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-14",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-15",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-16",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-17",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-18",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-19",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-20",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-21",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-22",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-23",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-24",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-25",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-26",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-27",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-28",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-29",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-30",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-31",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-32",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-33",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-34",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-35",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-36",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-37",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-38",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-39",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-40",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-41",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-42",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-43",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-44",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-45",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-46",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-47",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-48",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-49",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-50",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-51",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-52",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-53",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-54",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-55",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-56",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-57",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-58",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-59",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-60",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-61",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-62",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-63",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-64",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-65",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-66",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-67",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-68",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-69",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-70",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-71",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-72",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-73",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-74",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-75",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-76",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-77",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-78",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-79",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-80",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-81",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-82",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-83",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-84",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-85",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-86",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-87",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-88",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-89",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-90",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-91",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-92",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-93",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-94",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-95",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-96",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-97",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-98",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-99",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-100",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-101",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-102",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-103",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-104",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-105",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-106",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-107",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-108",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-109",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-110",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-111",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-112",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-113",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-114",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-115",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-116",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-117",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-118",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-119",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-120",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-121",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-122",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-123",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-124",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-125",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-126",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-127",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-128",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-129",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-130",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-131",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-132",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-133",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-134",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-135",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-136",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-137",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-138",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-139",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-140",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-141",
+			"owned": 0
+		},
+		{
+			"card_id": "vs1-142",
+			"owned": 0
+		}
+	]
+}
