@@ -622,7 +622,95 @@ def palm(self, x, y):
 
 Sheet.palm = palm
 
+def gold_harbour():
+    from map_goldridge import LEVELS
+    s=Sheet("Goldridge_Harbour",512,384,.16)
+    s.shore(s.mask(*[(l,b-160,r,f) for l,r,b,f,_ in LEVELS],(1424,2040,1712,2320)))
+    for l,r,b,f,stairs in LEVELS:
+        s.d.rectangle(s.at(l,b-160,r,b),fill=(140,88,72),outline=NAVY)
+        for v in range(b-150,b,25):
+            s.d.line(s.at(l,v,r,v),fill=(194,138,84))
+        s.paving(s.mask((l,b,r,f)),((214,184,150),(187,147,112),(236,216,184)))
+    for l,r,b,f,stairs in LEVELS:
+        for x in stairs:
+            s.d.rectangle(s.at(x-48,f-8,x+48,f+170),fill=GOLD,outline=NAVY)
+            for v in range(f,f+166,18):
+                s.d.line(s.at(x-41,v,x+41,v),fill=WHITE)
+    for x,y,n in ((1408,336,4),(522,738,5),(1330,748,4),(1844,736,3),(2360,744,4),
+                  (390,1120,4),(2560,1130,4),(1450,1518,3),(1900,1540,6),(474,1896,3),(2336,1896,4)):
+        for j in range(n):
+            s.house(x+j*84,y,(TEAL,RED,SLATE)[(x+j//2)%3])
+    s.d.rectangle(s.at(1424,2040,1712,2320),fill=(155,92,56),outline=NAVY)
+    for x in (2066,2134):
+        s.d.line(s.at(x,244,x+184,0),fill=NAVY,width=2)
+    s.icon("crane",984,312)
+    s.icon("tower",2100,320,paint=ORANGE)
+    s.icon("bed",1104,1100,("Goldridge_Inn","Goldridge_Inn_Room"))
+    s.icon("shop",1944,1100,"Goldridge_Card_Shop")
+    s.icon("train",724,1500)
+    s.icon("fish",948,1910)
+    s.icon("stall",1920,1910)
+    s.icon("liner",1856,2210)
+    return s
+
+
+def gold_ridge():
+    s=Sheet("Goldridge_Ridge",480,320,.2)
+    s.d.rectangle((0,0,480,320),fill=(200,226,244))
+    for _ in range(80):
+        u,v=s.rng.randrange(480),s.rng.randrange(320)
+        s.d.ellipse((u-30,v-12,u+34,v+12),fill=WHITE)
+    s.d.polygon([s.at(x,y) for x,y in ((160,784),(256,416),(592,340),(1160,360),(1490,498),(1890,352),
+                 (2180,568),(2250,914),(2098,1190),(1580,1380),(1210,1302),(864,1380),(456,1296))],fill=(167,197,150),outline=NAVY)
+    s.d.line([s.at(x,y) for x,y in ((374,736),(550,920),(1780,920),(2050,688))],fill=WHITE,width=14)
+    s.d.line(s.at(1160,920,1160,1280),fill=WHITE,width=14)
+    s.d.ellipse(s.at(944,602,1444,1108),fill=(218,226,215),outline=TEAL,width=2)
+    s.d.rectangle(s.at(584,402,844,820),fill=WHITE,outline=NAVY)
+    s.d.ellipse(s.at(1454,518,1874,818),fill=CYAN,outline=NAVY)
+    s.icon("tower",374,736,paint=ORANGE)
+    s.icon("hall",714,792,("Goldridge_Silph_Lobby","Goldridge_Silph_Lab"))
+    s.icon("trophy",1664,780,"Goldridge_Arena")
+    s.icon("stage",1190,740)
+    s.icon("home",696,1150)
+    s.icon("leaf",2040,684)
+    return s
+
+
+def gold_mine():
+    s=Sheet("Goldridge_Mine",480,320,.4)
+    s.d.rectangle((0,0,480,320),fill=(56,43,62))
+    for box in ((100,480,500,708),(332,118,660,382),(715,352,1104,650),(811,96,1126,521)):
+        s.d.rounded_rectangle(s.at(*box),24,fill=(150,118,90),outline=SLATE,width=4)
+    for path in (((220,785),(220,552),(442,552),(442,278)),((562,226),(770,226),(770,508),(942,508)),
+                 ((440,610),(828,610)),((230,518),(230,311),(368,311))):
+        s.d.line([s.at(x,y) for x,y in path],fill=(150,118,90),width=39,joint="curve")
+        s.d.line([s.at(x,y) for x,y in path],fill=GOLD,width=3)
+    s.d.ellipse(s.at(836,114,1100,292),fill=BLUE,outline=CYAN,width=3)
+    s.d.line([s.at(x,y) for x,y in ((1090,412),(974,445),(910,548),(849,580),(841,643))],fill=BLUE,width=12)
+    s.icon("rod",968,288)
+    s.icon("crane",220,732)
+    s.icon("mind",517,165,paint=CYAN)
+    return s
+
+
+def gold_cliff():
+    s=Sheet('Goldridge_Cliff',500,300,.25)
+    for l,r,h in ((224,1824,1050),(138,1904,882),(54,1960,684),(410,1570,1114)):
+        s.d.rectangle(s.at(l,0,r,h),fill=(147,99,79),outline=NAVY)
+    s.d.rounded_rectangle(s.at(248,506,1776,940),18,fill=(168,192,180),outline=NAVY)
+    s.d.rectangle(s.at(454,778,1484,1000),fill=(168,192,180))
+    for x,y,w,h in ((544,668,110,58),(1520,808,96,46),(637,854,78,45),(1422,612,132,75)):
+        s.d.ellipse(s.at(x-w,y-h,x+w,y+h),fill=CYAN,outline=TEAL)
+    s.d.line(s.at(1420,0,1420,610),fill=CYAN,width=22)
+    for x,r in ((1000,160),(814,94),(1186,94)):
+        s.d.rounded_rectangle(s.at(x-r,560-r,x+r,716),round(r*.24),fill=TEAL,outline=WHITE,width=2)
+    s.icon('fish',1000,680,('Goldridge_Aquarium','Goldridge_Aquarium_Tunnel'))
+    s.icon('tower',356,630,paint=ORANGE)
+    s.icon('cup',1660,708)
+    return s
+
+
 if __name__ == "__main__":
     folder = sys.argv[2].rstrip("/\\") + "/" if "--look" in sys.argv else FOLDER
-    for make in (city, lake, island):
+    for make in (city, lake, island, gold_harbour, gold_ridge, gold_mine, gold_cliff):
         make().save(folder)

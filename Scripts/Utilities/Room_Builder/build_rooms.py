@@ -13,19 +13,24 @@ import room_props
 
 room_props.load()
 
+import goldridge_cliff
+import map_goldridge
 import map_silver_city
 import map_silver_lake
 import map_southern_island
+import rooms_goldridge
 import rooms_hotel
 import rooms_town
 import town_kit
 from room_kit import Image
 
-ROOMS = {}
+ROOMS = dict(map_goldridge.MAPS)
+ROOMS.update(goldridge_cliff.MAPS)
 ROOMS.update(map_silver_city.MAPS)
 ROOMS.update(map_silver_lake.MAPS)
 ROOMS.update(map_southern_island.MAPS)
 ROOMS.update(rooms_hotel.ROOMS)
+ROOMS.update(rooms_goldridge.ROOMS)
 ROOMS.update(rooms_town.ROOMS)
 
 

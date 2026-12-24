@@ -807,4 +807,11 @@ shape = SubResource("Box_15")
 metadata/target_scene = "res://Scenes/Map_Scenes/Town_3.tscn"
 metadata/spawn_side = "below"
 
+[node name="DoorArea_Goldridge_Harbour" type="CollisionShape2D" parent="Door Areas"]
+position = Vector2(294, 61)
+shape = SubResource("Box_15")
+metadata/target_scene = "res://Scenes/Map_Scenes/Goldridge_Harbour.tscn"
+metadata/spawn_side = "below"
+disabled = true
+
 [node name="UILAYER" type="CanvasLayer" parent="."]

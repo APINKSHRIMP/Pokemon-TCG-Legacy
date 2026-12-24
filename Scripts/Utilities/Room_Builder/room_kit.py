@@ -240,6 +240,7 @@ class Area:
         self.over = Image.new("RGBA", (self.w, self.h))
         self.solids, self.markers, self.lights, self.doors, self.people, self.fishing = [], [], [], [], [], []
         self.signs = []          # (name, text, x, y, w, h): what can be read, and where you stand to read it
+        self.arrivals = set()
         self.images = []         # (name, res:// path, x, y, scale, z): pictures that stay pictures, such as a ship
         self.spawn = (self.w // 2, self.h - 40)
 
@@ -380,6 +381,8 @@ class Area:
             doors.append('[node name="DoorArea_%s" type="CollisionShape2D" parent="Door Areas"]\nposition = Vector2(%g, %g)\nshape = SubResource("%s")\n'
                          'metadata/target_scene = "res://Scenes/Map_Scenes/%s.tscn"\nmetadata/spawn_side = "%s"\n'
                          % (target, x, y, shape(*size), target, side))
+            if target in self.arrivals:
+                doors[-1] += "disabled = true\n"
         for i, (x, y, scale, energy) in enumerate(self.lights, 1):
             lights.append('[node name="Lantern%d" type="PointLight2D" parent="LIGHTS"]\nposition = Vector2(%g, %g)\ncolor = Color(1, 0.73, 0.42, 1)\n'
                           'energy = %g\ntexture = SubResource("Glow")\ntexture_scale = %g\n' % (i, x, y, energy, scale))
