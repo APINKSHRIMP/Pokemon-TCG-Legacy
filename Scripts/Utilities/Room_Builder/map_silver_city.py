@@ -1,5 +1,6 @@
 """Port Silver: six blocks across and three down, a fountain square in the middle, docks and rock pools along the front."""
 import math
+import silver_detail
 
 from PIL import ImageChops, ImageDraw, ImageFilter
 
@@ -40,7 +41,7 @@ def streets(t):
     t.ground.paste(ASPHALT, (x0, y0, x1, y1))
     for a, b in COLS.values():
         for p, q in ROWS.values():
-            t.pavement(FLAG, a, p, b, q)
+            t.pavement(silver_detail.masonry(list(COLS.values()).index((a,b)), list(ROWS.values()).index((p,q))), a, p, b, q)
     cols, rows = list(COLS.values()), list(ROWS.values())
     gaps_x = [(cols[i][1], cols[i + 1][0]) for i in range(5)]
     gaps_y = [(rows[0][1], rows[1][0]), (rows[1][1], rows[2][0]), (rows[2][1], FRONT)]
@@ -163,6 +164,7 @@ def edges(t):
         for x in range(x0 + (j % 2) * 12, x1, 24):
             d.rectangle((x, y, x + 22, y + 5), outline=(132, 142, 156, 255), fill=(158, 168, 180, 255))
     d.line((x0, y1 + 20, x1 - 1, y1 + 20), fill=(196, 226, 240, 255))
+    silver_detail.quay(t)
     side = ch(31, 24, 32, 26, False)
     for y in range(256, 1968, 32):
         t.ground.alpha_composite(side, (x0 - 2, y))
@@ -220,6 +222,7 @@ def square(t):
 
 
 def shop(t, name, cx, base, label=None, up=40, board=(38, 98, 112, 255), depth=None):
+    silver_detail.frontage(t,name,cx,base,building(name).width)
     t.house(name, cx, base, depth)
     if label:
         t.sign(label, cx, base - up, board, over=up > (depth or building(name).height * 0.55))
@@ -1063,6 +1066,7 @@ def docks(t):
     t.ground.paste((74, 82, 96, 255), (x0, y0 - 2, x1, y0 + 2))
     t.ground.paste((222, 228, 232, 255), (x0, y0, x1, y0 + 3))
     t.pave(concrete(t), x0, y0 + 3, x1, y1)
+    silver_detail.quay(t)
     side = ch(31, 24, 32, 26, False)
     for y in range(FRONT, 1968, 32):
         t.ground.alpha_composite(side, (LAND[0] - 2, y))
@@ -1325,6 +1329,7 @@ def city():
     t = Town("Port_Silver", 256, 160)
     t.spawn = (1184, 1422)
     streets(t)
+    silver_detail.kerbs(t,COLS.values(),ROWS.values())
     edges(t)
     walk(t)
     square(t)
@@ -1333,9 +1338,11 @@ def city():
     lower(t)
     docks(t)
     pools(t)
+    silver_detail.tide(t)
     harbour(t)
     tramway(t)
     readable(t)
+    silver_detail.overhead(t)
     places(t)
     return t
 

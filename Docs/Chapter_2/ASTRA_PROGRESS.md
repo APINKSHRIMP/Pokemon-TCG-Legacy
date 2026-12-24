@@ -74,6 +74,7 @@
 ## Pictures
 
 ### For Claude
+- Dev_Check reported unresolved uid://bu728heuvb32t in the shop and custom_samplers errors on Port Silver. Screenshots and walk output saved.
 
 ### Finished
 - VS 53–102 and 142 rendered and reviewed against Neo Genesis.
@@ -81,3 +82,4 @@
 - Reviewed all 18 Southern Islands cards beside Neo Genesis. Kept the existing artwork.
 - Complete VS Trainers 130–141 and both set icons.
 - Replace 49 pack and starter deck pictures and verify the Base Set shop display.
+- Port Silver district paving, shopfronts, alleys, freight rails and moorings.
