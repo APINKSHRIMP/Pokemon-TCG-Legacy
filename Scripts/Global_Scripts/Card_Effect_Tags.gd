@@ -25,15 +25,15 @@ const SRC_ALL    := 7
 
 ## Display names for the picker's section headers, keyed by the JSON "group".
 const GROUP_TITLES := {
-	"DAMAGE":  "ATTACK DAMAGE",
-	"DEFENCE": "DEFENCE & HEALING",
-	"STATUS":  "SPECIAL CONDITIONS",
-	"ENERGY":  "ENERGY",
-	"CARDS":   "CARDS & DECK",
-	"BOARD":   "BENCH & EVOLUTION",
-	"RULES":   "RULES & LOCKS",
-	"SYNERGY": "SYNERGY",
-	"VERSUS":  "VS OPPONENT",
+	"DAMAGE":  "Attack damage",
+	"DEFENCE": "Defence & healing",
+	"STATUS":  "Special Conditions",
+	"ENERGY":  "Energy",
+	"CARDS":   "Cards & deck",
+	"BOARD":   "Bench & evolution",
+	"RULES":   "Rules & locks",
+	"SYNERGY": "Synergy",
+	"VERSUS":  "Against the opponent",
 }
 
 static var _loaded := false

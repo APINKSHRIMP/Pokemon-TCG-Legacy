@@ -26,20 +26,20 @@ const PICKER_Z      := 300      # above the overlay's CONTENT_Z (250) and the de
 # Transparent: the search overlay hides its rows while the picker is open, so its own dimmed view of the
 # deck's animated background shows through unchanged (no solid colour jump going in / out).
 const BACKDROP      := Color(0.0, 0.0, 0.0, 0.0)
-const SIDE_X        := 60.0     # left / right margin of the chip area
+const SIDE_X        := 60.0     # left / right margin
+const CHIPS_X       := 320.0    # the chips start here, right of their section's name
 const TITLE_FONT    := 46
 const HEADER_H      := 96.0
 const CTRL_Y        := 104.0    # MATCH / FOUND ON row
 const CTRL_LABEL_FONT := 20
 const SECTIONS_TOP  := 166.0
-const SECTION_FONT  := 18
-const SECTION_H     := 28.0     # section header line
-const SECTION_GAP   := 10.0     # space under the last chip line of a section
+const SECTION_FONT  := 20
+const SECTION_GAP   := 16.0     # space under the last chip line of a section
 const CHIP_H        := 40.0
 const CHIP_FONT     := 15
 const CHIP_PAD_X    := 12.0
 const CHIP_GAP_X    := 10.0
-const CHIP_GAP_Y    := 8.0
+const CHIP_GAP_Y    := 6.0
 const ICON_PX       := 26       # the badge drawn on each chip (art is 64px)
 const DESC_FONT     := 20
 const BTN_H         := 40.0
@@ -128,15 +128,15 @@ func _build_header() -> void:
 func _build_controls() -> void:
 	var x := SIDE_X
 	x = _ctrl_label("Match", x)
-	for entry in [["any", "ANY OF THEM"], ["all", "ALL OF THEM"]]:
+	for entry in [["any", "Any of them"], ["all", "All of them"]]:
 		var b := _make_btn(entry[1], x, CTRL_Y, 190.0)
 		b.pressed.connect(_on_mode_pressed.bind(entry[0]))
 		_mode_btn[entry[0]] = b
 		x += 190.0 + 14.0
 	x += 50.0
 	x = _ctrl_label("Found on", x)
-	for entry in [[EffectTags.SRC_ATTACK, "ATTACKS"], [EffectTags.SRC_POWER, "POWERS & BODIES"],
-			[EffectTags.SRC_CARD, "TRAINERS & ENERGY"]]:
+	for entry in [[EffectTags.SRC_ATTACK, "Attacks"], [EffectTags.SRC_POWER, "Powers & Bodies"],
+			[EffectTags.SRC_CARD, "Trainers & Energy"]]:
 		var b2 := _make_btn(entry[1], x, CTRL_Y, 230.0)
 		b2.pressed.connect(_on_scope_pressed.bind(entry[0]))
 		_scope_btn[entry[0]] = b2
@@ -176,13 +176,12 @@ func _build_sections() -> float:
 	var right := UIKit.screen_w() - SIDE_X
 	for g in groups:
 		_section_header(g, y)
-		y += SECTION_H
-		var x := SIDE_X
+		var x := CHIPS_X
 		for c in by_group[g]:
 			var chip := _make_chip(c)
 			var w := chip.size.x
-			if x > SIDE_X and x + w > right:
-				x = SIDE_X
+			if x > CHIPS_X and x + w > right:
+				x = CHIPS_X
 				y += CHIP_H + CHIP_GAP_Y
 			chip.position = Vector2(x, y)
 			chip.pivot_offset = chip.size / 2.0
@@ -194,8 +193,8 @@ func _build_sections() -> float:
 func _section_header(group: String, y: float) -> void:
 	var bar := ColorRect.new()
 	bar.color = _group_colour(group)
-	bar.position = Vector2(SIDE_X, y + 5)
-	bar.size = Vector2(6, SECTION_H - 12)
+	bar.position = Vector2(SIDE_X, y + 9)
+	bar.size = Vector2(6, CHIP_H - 18)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bar)
 	var l := Label.new()
@@ -204,8 +203,8 @@ func _section_header(group: String, y: float) -> void:
 	l.add_theme_font_size_override("font_size", SECTION_FONT)
 	l.add_theme_color_override("font_color", _group_colour(group).lightened(0.35))
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.position = Vector2(SIDE_X + 16, y - 2)
-	l.size = Vector2(600, SECTION_H - 2)
+	l.position = Vector2(SIDE_X + 16, y)
+	l.size = Vector2(CHIPS_X - SIDE_X - 16, CHIP_H)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(l)
 
@@ -227,7 +226,7 @@ func _group_colour(group: String) -> Color:
 
 func _make_chip(c: Dictionary) -> Button:
 	var key := String(c["key"])
-	var label := String(c["label"])
+	var label := UITheme.accents(String(c["label"]))
 	var chip := Button.new()
 	chip.text = label
 	chip.icon = EffectTags.icon(key, ICON_PX)
@@ -395,7 +394,7 @@ func _show_desc(key: String) -> void:
 			_desc.text = "Pick one or more effects.  Hover a chip to see what it covers."
 		else:
 			_desc.text = "%d effect%s picked  -  cards must have %s" % [n, "" if n == 1 else "s",
-				"ALL of them" if String(_state.get("mode", "any")) == "all" else "ANY of them"]
+				"all of them" if String(_state.get("mode", "any")) == "all" else "any of them"]
 		return
 	var c := EffectTags.category(key)
-	_desc.text = "%s  -  %s" % [String(c.get("label", key)), String(c.get("desc", ""))]
+	_desc.text = UITheme.accents("%s  -  %s" % [String(c.get("label", key)), String(c.get("desc", ""))])

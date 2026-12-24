@@ -182,25 +182,25 @@ const POKEMON_TYPES : Array = [
 
 # Card supertypes.
 const CARD_TYPES : Array = [
-	{"key": "Pokémon", "label": "POKEMON"},
-	{"key": "Trainer", "label": "TRAINER"},
-	{"key": "Energy",  "label": "ENERGY"},
+	{"key": "Pokémon", "label": "Pokemon"},
+	{"key": "Trainer", "label": "Trainer"},
+	{"key": "Energy",  "label": "Energy"},
 ]
 
 # Pokemon stages.
 const STAGES : Array = [
-	{"key": "Baby",    "label": "BABY",    "gate": "neo1"},
-	{"key": "Basic",   "label": "BASIC",   "gate": ""},
-	{"key": "Stage 1", "label": "STAGE 1", "gate": ""},
-	{"key": "Stage 2", "label": "STAGE 2", "gate": ""},
+	{"key": "Baby",    "label": "Baby",    "gate": "neo1"},
+	{"key": "Basic",   "label": "Basic",   "gate": ""},
+	{"key": "Stage 1", "label": "Stage 1", "gate": ""},
+	{"key": "Stage 2", "label": "Stage 2", "gate": ""},
 ]
 
 # Trainer sub types.
 const TRAINER_SUBS : Array = [
-	{"key": "Pokémon Tool",      "label": "TOOL",              "gate": "neo1"},
-	{"key": "Supporter",         "label": "SUPPORTER",         "gate": "ecard1"},
-	{"key": "Stadium",           "label": "STADIUM",           "gate": "gym1"},
-	{"key": "Technical Machine", "label": "TECHNICAL MACHINE", "gate": "vs1 ecard1"},
+	{"key": "Pokémon Tool",      "label": "Tool",              "gate": "neo1"},
+	{"key": "Supporter",         "label": "Supporter",         "gate": "ecard1"},
+	{"key": "Stadium",           "label": "Stadium",           "gate": "gym1"},
+	{"key": "Technical Machine", "label": "Technical Machine", "gate": "vs1 ecard1"},
 ]
 
 # Pokemon sub types. These are NOT plain subtype lookups — see Deck_Build_And_Card_View_Script's
@@ -252,10 +252,10 @@ const EffectPicker = preload("res://Scripts/Menu_Scripts/Card_Effect_Picker.gd")
 ## The ordering itself lives in the deck builder's _sort_cards — this table only names the
 ## modes.
 const SORT_MODES : Array = [
-	{"key": "set",   "label": "SET"},
-	{"key": "name",  "label": "NAME"},
-	{"key": "type",  "label": "TYPE"},
-	{"key": "owned", "label": "# OWNED"},
+	{"key": "set",   "label": "Set"},
+	{"key": "name",  "label": "Name"},
+	{"key": "type",  "label": "Type"},
+	{"key": "owned", "label": "Number owned"},
 ]
 
 
@@ -394,7 +394,7 @@ func _build_header() -> void:
 
 	var reset := Button.new()
 	reset.theme = _theme_red
-	reset.text  = "RESET"
+	reset.text  = "Reset"
 	reset.add_theme_font_size_override("font_size", BTN_FONT)
 	reset.position = Vector2(RESET_X, RESET_Y)
 	reset.size     = Vector2(RESET_W, RESET_H)
@@ -408,7 +408,7 @@ func _build_header() -> void:
 func _build_footer() -> void:
 	_confirm_btn = Button.new()
 	UIKit.style_button(_confirm_btn, "primary")
-	_confirm_btn.text  = "SEARCH"
+	_confirm_btn.text  = "Search"
 	_confirm_btn.add_theme_font_size_override("font_size", BTN_FONT)
 	_confirm_btn.position = Vector2(SEARCH_X, FOOT_BTN_Y)
 	_confirm_btn.size     = Vector2(FOOT_BTN_W, FOOT_BTN_H)
@@ -419,7 +419,7 @@ func _build_footer() -> void:
 
 	var cancel := Button.new()
 	cancel.theme = _theme_red
-	cancel.text  = "CANCEL"
+	cancel.text  = "Cancel"
 	cancel.add_theme_font_size_override("font_size", BTN_FONT)
 	cancel.position = Vector2(CANCEL_X, FOOT_BTN_Y)
 	cancel.size     = Vector2(FOOT_BTN_W, FOOT_BTN_H)
@@ -474,14 +474,14 @@ func _build_name_row(y: float) -> float:
 	_name_edit.add_theme_font_size_override("font_size", NAME_FONT)
 	# Black was left over from the light filter panel.
 	_name_edit.add_theme_color_override("font_color", UITheme.col("field_fg"))
-	_name_edit.placeholder_text = "Card name..... (comma-separate for several)"
+	_name_edit.placeholder_text = "Card name (commas between several)"
 	_name_edit.z_index = CONTENT_Z
 	_name_edit.text_changed.connect(_on_name_changed)
 	# Enter in the name box runs the search, as long as something is actually filled in
 	_name_edit.text_submitted.connect(func(_t: String): _on_confirm_pressed())
 	add_child(_name_edit)
 	# On-screen keyboard (any device).
-	OnScreenKeyboard.attach(_name_edit, {"title": "Card name (comma-separate for several)",
+	OnScreenKeyboard.attach(_name_edit, {"title": "Card name (commas between several)",
 		"submit": false})
 
 	return y + h + ROW_GAP
@@ -635,12 +635,12 @@ func _build_illustrator_row(y: float) -> float:
 	_illus_edit.custom_minimum_size = Vector2(ILLUS_W, ILLUS_H)
 	_illus_edit.add_theme_font_size_override("font_size", ILLUS_FONT)
 	_illus_edit.add_theme_color_override("font_color", UITheme.col("field_fg"))
-	_illus_edit.placeholder_text = "Illustrator name..... (comma-separate for several)"
+	_illus_edit.placeholder_text = "Illustrator name (commas between several)"
 	_illus_edit.z_index = CONTENT_Z
 	_illus_edit.text_changed.connect(_on_name_changed)
 	_illus_edit.text_submitted.connect(func(_t: String): _on_confirm_pressed())
 	add_child(_illus_edit)
-	OnScreenKeyboard.attach(_illus_edit, {"title": "Illustrator (comma-separate for several)",
+	OnScreenKeyboard.attach(_illus_edit, {"title": "Illustrator (commas between several)",
 		"submit": false})
 
 	return y + ILLUS_H + ROW_GAP
@@ -660,7 +660,7 @@ func _build_effect_row(y: float) -> float:
 	_add_row_label("Effects", y, BTN_H)
 	_effect_row_y = y
 
-	_effect_btn = _make_button("CHOOSE EFFECTS", CTRL_X, y, EFFECT_BTN_W, BTN_FONT)
+	_effect_btn = _make_button("Choose effects", CTRL_X, y, EFFECT_BTN_W, BTN_FONT)
 	_effect_btn.pressed.connect(open_effects_picker)
 
 	_effect_summary = Control.new()
@@ -686,7 +686,7 @@ func _refresh_effect_row() -> void:
 	for c in _effect_summary.get_children():
 		c.queue_free()
 	if n == 0:
-		_summary_text_chip("ANY EFFECT", 0.0, false)
+		_summary_text_chip("Any effect", 0.0, false)
 		return
 
 	var keys : Array = []
@@ -698,19 +698,19 @@ func _refresh_effect_row() -> void:
 	var room := _effect_summary.size.x
 	# MATCH ALL with more than one pick changes what the row MEANS, so it leads the line.
 	if String(_effect_state.get("mode", "any")) == "all" and n > 1:
-		x = _summary_text_chip("ALL OF", x, true) + CHIP_GAP_X
+		x = _summary_text_chip("All of", x, true) + CHIP_GAP_X
 	var scope_txt := _scope_text(int(_effect_state.get("scope", EffectTags.SRC_ALL)))
 	var tail_w := 0.0
 	if scope_txt != "":
 		tail_w = _chip_width(scope_txt) + CHIP_GAP_X
 	for i in range(keys.size()):
 		var cat2 := EffectTags.category(keys[i])
-		var label := String(cat2.get("label", keys[i]))
+		var label := UITheme.accents(String(cat2.get("label", keys[i])))
 		var w := _chip_width(label) + EFFECT_GLYPH + 6.0
 		var left := keys.size() - i - 1
-		var more_w := (_chip_width("+%d MORE" % left) + CHIP_GAP_X) if left > 0 else 0.0
+		var more_w := (_chip_width("+%d more" % left) + CHIP_GAP_X) if left > 0 else 0.0
 		if x + w + more_w + tail_w > room:
-			x = _summary_text_chip("+%d MORE" % (keys.size() - i), x, true) + CHIP_GAP_X
+			x = _summary_text_chip("+%d more" % (keys.size() - i), x, true) + CHIP_GAP_X
 			break
 		var chip := Button.new()
 		chip.text = label
@@ -751,12 +751,12 @@ func _scope_text(scope: int) -> String:
 		return ""
 	var parts : Array = []
 	if scope & EffectTags.SRC_ATTACK:
-		parts.append("ATTACKS")
+		parts.append("attacks")
 	if scope & EffectTags.SRC_POWER:
-		parts.append("POWERS")
+		parts.append("powers")
 	if scope & EffectTags.SRC_CARD:
-		parts.append("TRAINERS")
-	return "ON " + " + ".join(parts)
+		parts.append("Trainers")
+	return "On " + " + ".join(parts)
 
 
 func effects_picker_open() -> bool:
@@ -931,11 +931,12 @@ func _flow_chips(entries: Array, y: float, category: String, store: Dictionary) 
 	var line_y := y
 	for entry in entries:
 		var key: String = String(entry["key"])
-		var w := _chip_width(String(entry["tip"]))
+		var tip := UITheme.accents(String(entry["tip"]))
+		var w := _chip_width(tip)
 		if x > CTRL_X and x + w > CTRL_X + CTRL_W:
 			x = CTRL_X
 			line_y += CHIP_H + CHIP_GAP_Y
-		var chip := _make_icon("", key, CHIP_H, Vector2(x, line_y), String(entry["tip"]))
+		var chip := _make_icon("", key, CHIP_H, Vector2(x, line_y), tip)
 		chip.gui_input.connect(_on_icon_input.bind(chip, category, key))
 		store[key] = chip
 		x += w + CHIP_GAP_X
@@ -945,7 +946,7 @@ func _flow_chips(entries: Array, y: float, category: String, store: Dictionary) 
 func _make_button(text: String, x: float, y: float, w: float, font_size: int) -> Button:
 	var btn := Button.new()
 	btn.theme = _theme_white
-	btn.text  = text
+	btn.text  = UITheme.accents(text)
 	btn.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	btn.add_theme_font_size_override("font_size", font_size)
 	btn.position = Vector2(x, y)

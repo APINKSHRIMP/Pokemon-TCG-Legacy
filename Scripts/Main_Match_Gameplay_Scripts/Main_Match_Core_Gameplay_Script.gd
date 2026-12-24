@@ -7717,7 +7717,10 @@ func settle_after_draw() -> void:
 	var left: float = GameState.match_time(DRAW_SETTLE_TIME) - float(Time.get_ticks_msec() - _draw_landed_msec) / 1000.0
 	_draw_landed_msec = 0
 	if left > 0.0:
+		# Shuts the board: a second Trainer played meanwhile would resolve on top of this one.
+		animation_blocker.visible = true
 		await get_tree().create_timer(left).timeout
+		animation_blocker.visible = _anim_in_flight
 
 func draw_animation_speed_multiplier(total_cards: int) -> float:
 	match total_cards:

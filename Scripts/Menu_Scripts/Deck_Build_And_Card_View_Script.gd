@@ -218,6 +218,7 @@ var _loading_overlay : MenuLoadingOverlay = MenuLoadingOverlay.new()
 
 ## The hold-Shift card preview.
 var _zoom : HoldZoomPreview = null
+var _name_tag : Label = null
 
 # RichTextLabel showing the per-set deck breakdown (created in _ready).
 
@@ -315,7 +316,7 @@ var _energy_style_btn_shown := false
 # still set when pressed while results are on display
 @onready var search_btn        : Button = $search_button
 
-const SEARCH_MODE_LABEL := "SEARCH MODE ACTIVE"
+const SEARCH_MODE_LABEL := "Search results"
 
 @onready var background_scroller  : TextureRect = $BACKGROUND/background_scroller
 @onready var top_and_right_border : TextureRect = $BACKGROUND/top_and_right_border
@@ -570,10 +571,10 @@ func _build_chrome() -> void:
 
 	# The slot is an HBoxContainer, so adding the label first is what shifts
 	# the field right.
-	var name_tag := Label.new()
-	UIKit.set_label(name_tag, "small_label", "Name:", "chrome_fg")
-	name_tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	name_holder.add_child(name_tag)
+	_name_tag = Label.new()
+	UIKit.set_label(_name_tag, "small_label", "Name:", "chrome_fg")
+	_name_tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	name_holder.add_child(_name_tag)
 
 	deck_name_edit.get_parent().remove_child(deck_name_edit)
 	deck_name_edit.set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -3354,6 +3355,7 @@ func _set_ui_visibility(visible_flag: bool) -> void:
 		next_btn,
 		prev_btn,
 		set_label,
+		_name_tag,
 		deck_name_edit,
 		# Leaving it in this list made every return from the deck viewer or the
 		# search screen show the old 61px "XX / XX" back in the middle of the

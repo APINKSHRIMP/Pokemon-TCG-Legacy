@@ -142,15 +142,16 @@ func _show(tile: Control) -> void:
 		_show_art(art)
 	else:
 		var card_id := String(tile.get_meta(_tag))
+		var picture := tile as TextureRect   # null for a row of text: the card fades in then
 		_open_overlay(false)   # the card panel paints its own background
 		if _card == null:
 			_card = CardDetailPanel.new()
 			_overlay.add_child(_card)
 			_card.show_card(card_id)
-			_card.open_from(tile)
+			_card.open_from(picture)
 		else:
 			_card.show_card(card_id)
-			_card.retarget(tile)
+			_card.retarget(picture)
 	_tile = tile
 
 

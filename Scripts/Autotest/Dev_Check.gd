@@ -21,6 +21,10 @@ extends Node
 ##   --play=new|rules|played|expert  starts the real game with that answer at the taxi ride (--play=continue: carries on from the last save) and presses --keys in it
 ##     --speed=3                    everything runs that much faster;  --strict  stops at the first until: / when: that never comes true
 ##     --overlaps                   prints everybody who stands on top of somebody else during a cutscene
+##     --monkey=SECONDS [--seed=1]  a restless player for that much game time: random keys, clicks, doors, people, matches won and
+##                                  lost. Prints STUCK when nothing new happens any more. Headless with --fixed-fps 60 it is quick
+##       --table=SECONDS             how long each match lasts (25), watching for cards that are in two places or in none; for that,
+##                                  headless with --max-fps 60: the match's own waits run on real time
 ##   --cutscene=ID[,ID]              launches debug-menu cutscenes (DebugCutscenes ids) one after another
 ##     --film=SECONDS [--every=2]   saves one sheet of small pictures, one every so often (with --advance, Confirm all through)
 ##     --short                      the film stops once three pictures in a row had no cutscene running
@@ -34,12 +38,20 @@ const PAD_BUTTONS := {
 	"back": JOY_BUTTON_BACK, "lb": JOY_BUTTON_LEFT_SHOULDER, "rb": JOY_BUTTON_RIGHT_SHOULDER, "l3": JOY_BUTTON_LEFT_STICK,
 	"r3": JOY_BUTTON_RIGHT_STICK,
 }
+const MATCH_SCENE := "MAIN GAME CONTROL NODE"
 const TALK_DISTANCE := 34.0   # the player's talking circle plus half a person
 const GROUND_CELL := 8.0
 const BARE_ENOUGH := 1500     # this many steps on nothing and the flood has made its point
 const FILM_CELL := Vector2i(480, 270)
 const FILM_COLUMNS := 4
 const SHORT_IDLE := 3
+const MONKEY_STUCK := 150.0   # game seconds without anything new on the screen
+const CARD_ASTRAY := 6.0      # seconds a card may be on its way from one place to the next
+const MONKEY_MEMORY := 8
+const MONKEY_KEYS := [
+	KEY_ENTER, KEY_ESCAPE, KEY_ESCAPE, KEY_BACKSPACE, KEY_M, KEY_TAB, KEY_Q, KEY_E, KEY_F, KEY_C, KEY_X, KEY_V, KEY_SHIFT, KEY_CTRL,
+	KEY_CAPSLOCK, KEY_PAGEUP, KEY_PAGEDOWN, KEY_1, KEY_2, KEY_9, KEY_0, KEY_H, KEY_N, KEY_DELETE,
+]
 const CURSOR_STOPS := 160     # a whole card library would take for ever
 const OVERLAP := Vector2(12.0, 12.0)
 const OVERLAP_TIME := 0.35
@@ -49,6 +61,11 @@ var _args: Dictionary = {}
 var _shots := 0
 var _overlap_clock := 0.0
 var _overlapping := {}   # "a + b" -> seconds so far
+var _now := 0.0          # game time
+var _did: Array[String] = []   # the monkey's moves round the time the player was last free, and its latest ones
+var _lately := []
+var _table := {}               # the match's cards -> when each was last in one place only
+var _match_tester: Node = null
 
 
 func _ready() -> void:
@@ -88,6 +105,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_now += delta
 	if not _args.has("overlaps"):
 		return
 	_overlap_clock += delta
@@ -138,6 +156,228 @@ func _play_on(from: String) -> void:
 	for i in SETTLE_FRAMES:
 		await get_tree().process_frame
 	await _press_keys(String(_args.get("keys", "")).split(",", false))
+	if _args.has("monkey"):
+		await _monkey(float(_args["monkey"]))
+
+
+func _monkey(seconds: float) -> void:
+	if DisplayServer.get_name() == "headless":
+		get_window().size = Vector2i(1920, 1080)
+		get_tree().process_frame.connect(func() -> void: RenderingServer.frame_post_draw.emit())   # menus and matches wait for it
+	_match_tester = load("res://Scripts/Autotest/Autotest_Runner.gd").new()
+	var dice := RandomNumberGenerator.new()
+	dice.seed = int(_args.get("seed", "1"))
+	seed(dice.seed)
+	var seen := {}
+	var been := {}
+	var last_new := _now
+	var match_since := INF
+	var matches := 0
+	var until := _now + seconds
+	var table_time := float(_args.get("table", "25"))
+	while _now < until:
+		await _monkey_move(dice)
+		var scene := get_tree().current_scene
+		if scene == null:
+			continue
+		if not been.has(scene.name):
+			been[scene.name] = true
+			print("SAVED MONKEY at ", roundi(_now), " s: ", scene.name, ", day ", GameState.get_date(), " ", GameState.get_time())
+		if scene.name != MATCH_SCENE:
+			match_since = INF
+		elif match_since == INF:
+			match_since = _now
+			_table = {}
+		elif _now - match_since > table_time:
+			match_since = _now
+			matches += 1
+			DebugMode.enter()
+			await _tap(KEY_9 if dice.randf() < 0.6 else KEY_0)
+			DebugMode._resolved = 0
+			seen.clear()
+			last_new = _now
+		else:
+			_watch_table(scene)
+		var state := _screen_state(scene)
+		if _monkey_free() or not seen.has(state):
+			if _monkey_free():
+				seen.clear()
+			seen[state] = true
+			last_new = _now
+		elif _now - last_new > MONKEY_STUCK:
+			var player := scene.get_node_or_null("Player")
+			print("ERROR: STUCK in ", state, ", cutscene: ", MapManager.cutscene_active, ", paused: ", get_tree().paused,
+				", can move: ", player.get("can_move") if player != null else null, ", on top: ",
+				get_tree().root.find_children("*", "CanvasLayer", true, false).filter(func(l: CanvasLayer) -> bool:
+					return l.visible and l.get_child_count() > 0).map(func(l: CanvasLayer) -> String: return str(l.get_path()).right(50)))
+			print("  after: ", ", ".join(_did), " ... ", ", ".join(_lately))
+			if scene.name == MATCH_SCENE:
+				print("  match: ", _match_tester._state_flags(scene), ", turn ", scene.turn_number, ", header '", scene.header_label.text,
+					"', hint '", scene.hint_label.text, "'")
+				for line: Dictionary in scene._match_log.slice(-12):
+					print("    ", line["turn"], " ", "CPU " if line["opp"] else "", line["text"])
+			return
+	print("SAVED MONKEY done: ", been.size(), " places, ", matches, " matches, $", GameState.get_cash(), ", day ", GameState.get_date())
+
+
+## Every card of the match has to be in exactly one place.
+func _watch_table(table: Node) -> void:
+	if table.get("turn_number") == null or table.turn_number <= 0 or table.game_is_over:
+		return
+	var places := {}
+	for side: bool in [false, true]:
+		for pair: Array in _match_tester._zones(table, side):
+			if pair[0] is Object:
+				places[pair[0]] = places.get(pair[0], []) + [("CPU " if side else "player's ") + pair[1]]
+	for card: Object in places:
+		if not _table.has(card):
+			_table[card] = _now
+	for card: Object in _table:
+		if places.get(card, []).size() == 1:
+			_table[card] = _now
+		elif _now - _table[card] > CARD_ASTRAY:
+			_table[card] = INF
+			print("ERROR: CARD ", card.metadata.get("name"), " is in ", places.get(card, []), ", after: ", ", ".join(_lately))
+
+
+func _exit_tree() -> void:
+	if _match_tester != null:
+		_match_tester.free()
+	if not _lately.is_empty():
+		print("SAVED MONKEY left at ", roundi(_now), " s, after: ", ", ".join(_lately.slice(-MONKEY_MEMORY)))
+
+
+func _monkey_free() -> bool:
+	var scene := get_tree().current_scene
+	var player := scene.get_node_or_null("Player") if scene != null else null
+	return player != null and player.get("can_move") == true and not MapManager.cutscene_active and not MapManager.message_panel.visible
+
+
+## What a stuck screen would keep showing.
+func _screen_state(scene: Node) -> String:
+	var said := MapManager.message_label.text if MapManager.message_panel != null and is_instance_valid(MapManager.message_panel) \
+		and MapManager.message_panel.visible else ""
+	var focus := get_viewport().gui_get_focus_owner()
+	if scene.name == MATCH_SCENE:   # going round in circles is fine at the table
+		said = "%s, %s, %d" % [scene.header_label.text, scene.hint_label.text, scene._match_log.size()]
+	return "%s | %s | %s" % [scene.name, said.left(80), scene.get_path_to(focus) if focus != null else "no focus"]
+
+
+func _monkey_move(dice: RandomNumberGenerator) -> void:
+	var roll := dice.randf()
+	if _monkey_free():
+		var scene := get_tree().current_scene
+		if roll < 0.05:
+			var doors := scene.find_children("*", "CollisionShape2D", true, false).filter(func(a: Node) -> bool: return a.has_meta("target_scene"))
+			if not doors.is_empty():
+				var door: CollisionShape2D = doors[dice.randi() % doors.size()]
+				_note("door to " + str(door.get_meta("target_scene")).get_file())
+				(scene.get_node("Player") as Node2D).global_position = door.global_position
+			await get_tree().create_timer(1.0).timeout
+			return
+		if roll < (0.7 if _args.has("table") else 0.18):
+			# Never MR.DEBUG: the developer tools write project files.
+			var people := get_tree().get_nodes_in_group("opponents")
+			if people.is_empty() or not _args.has("table"):
+				people += get_tree().get_nodes_in_group("npcs").filter(func(n: Node) -> bool: return _who(n) != "MR.DEBUG")
+			if not people.is_empty():
+				var who := _who(people[dice.randi() % people.size()])
+				_note("talks to " + who)
+				await _stand_beside(who)
+				await _tap(KEY_SPACE)
+			return
+		for n in get_tree().get_nodes_in_group("npcs"):
+			if _who(n) == "MR.DEBUG":
+				n.queue_free()
+		if roll < 0.6:
+			var way: Key = [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN][dice.randi() % 4]
+			_note("walks " + OS.get_keycode_string(way))
+			_hold(way, true)
+			await get_tree().create_timer(dice.randf_range(0.2, 1.5)).timeout
+			_hold(way, false)
+			return
+	await get_tree().create_timer(dice.randf_range(0.03, 0.4)).timeout
+	for menu in get_tree().root.find_children("*", "Control", true, false):
+		if menu.get("quit_dialog") != null:
+			menu.call("_on_quit_cancelled")
+	if get_tree().current_scene.name == MATCH_SCENE and dice.randf() < 0.35:
+		await _monkey_drag(dice)
+	elif roll < 0.45:
+		_note("Space")
+		await _tap(KEY_SPACE)
+	elif roll < 0.55:
+		_note("arrow")
+		await _tap([KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN][dice.randi() % 4])
+	elif roll < 0.85:
+		var size := get_viewport().get_visible_rect().size
+		var at := Vector2(dice.randf(), dice.randf()) * size
+		var buttons := get_tree().root.find_children("*", "BaseButton", true, false).filter(func(b: BaseButton) -> bool:
+			return b.is_visible_in_tree() and not b.disabled and not "Quit" in str(b.get("text")))
+		if not buttons.is_empty() and dice.randf() < 0.7:
+			var button: BaseButton = buttons[dice.randi() % buttons.size()]
+			at = button.get_global_rect().get_center()
+			_note("button '%s' %s" % [str(button.get("text")), button.name])
+		else:
+			_note("click %s" % at.round())
+		var finger := MOUSE_BUTTON_LEFT if dice.randf() < 0.9 else MOUSE_BUTTON_RIGHT
+		for down in [true, false]:
+			_mouse(at, finger, down)
+			await get_tree().process_frame
+	else:
+		var key: Key = MONKEY_KEYS[dice.randi() % MONKEY_KEYS.size()]
+		_note(OS.get_keycode_string(key))
+		await _tap(key)
+
+
+## A hand card carried to somewhere on the board.
+func _monkey_drag(dice: RandomNumberGenerator) -> void:
+	var hand: Array[Node] = get_tree().current_scene.player_hand_container.get_children().filter(func(n: Node) -> bool:
+		return n is Control and n.is_visible_in_tree())
+	if hand.is_empty():
+		return
+	var card: Control = hand[dice.randi() % hand.size()]
+	var from := card.get_global_rect().get_center()
+	var to := Vector2(dice.randf_range(0.2, 0.8), dice.randf_range(0.2, 0.75)) * get_viewport().get_visible_rect().size
+	_note("drags a card")
+	_mouse(from, MOUSE_BUTTON_LEFT, true)
+	for step in 6:
+		await get_tree().process_frame
+		var move := InputEventMouseMotion.new()
+		move.button_mask = MOUSE_BUTTON_MASK_LEFT
+		move.position = from.lerp(to, step / 5.0)
+		move.global_position = move.position
+		move.relative = (to - from) / 5.0
+		Input.parse_input_event(move)
+	await get_tree().process_frame
+	_mouse(to, MOUSE_BUTTON_LEFT, false)
+	await get_tree().process_frame
+
+
+func _mouse(at: Vector2, finger: MouseButton, down: bool) -> void:
+	var click := InputEventMouseButton.new()
+	click.button_index = finger
+	click.position = at
+	click.global_position = at
+	click.pressed = down
+	Input.parse_input_event(click)
+
+
+## Keeps the last moves before the player was busy and the first ones after.
+func _note(what: String) -> void:
+	_lately = _lately.slice(1 - MONKEY_MEMORY * 5) + [what]
+	if _monkey_free():
+		_did = _did.slice(-MONKEY_MEMORY)
+		_did.append(what)
+	elif _did.size() < MONKEY_MEMORY * 5:
+		_did.append("(busy) " + what)
+
+
+func _hold(key: Key, down: bool) -> void:
+	var press := InputEventKey.new()
+	press.keycode = key
+	press.physical_keycode = key
+	press.pressed = down
+	Input.parse_input_event(press)
 
 
 ## A contact sheet of the next --film seconds.
@@ -388,11 +628,7 @@ func _describe(root: Node, c: Control) -> String:
 
 func _tap(key: Key) -> void:
 	for down in [true, false]:
-		var press := InputEventKey.new()
-		press.keycode = key
-		press.physical_keycode = key
-		press.pressed = down
-		Input.parse_input_event(press)
+		_hold(key, down)
 		await get_tree().process_frame
 	await get_tree().process_frame
 
