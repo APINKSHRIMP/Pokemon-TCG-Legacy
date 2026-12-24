@@ -116,3 +116,5 @@
 - Port_Silver_Flats • Laundry tiles, supplies, bicycle and taped lift.
 
 - [x] Base Set (base1) • Rebuilt pack fronts and compared with supplied references.
+
+- [x] Neo Genesis (neo1) • Rebuilt pack fronts and compared with supplied references.
