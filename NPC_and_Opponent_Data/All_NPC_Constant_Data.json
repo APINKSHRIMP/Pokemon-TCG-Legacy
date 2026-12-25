@@ -4447,6 +4447,7 @@
     "Library Monitor Eunice": {
       "stars": 4,
       "deck": "Silent Partner",
+      "card_reward": "basep-29",
       "prize_cards": 6,
       "sprite": "SchoolKid_F3",
       "message_colour": "grey",
@@ -4707,6 +4708,7 @@
     "Referee Quentin": {
       "stars": 4,
       "deck": "A Sporting Chance",
+      "card_reward": "basep-8",
       "prize_cards": 4,
       "sprite": "PokemonBreeder_M5",
       "message_colour": "black",
@@ -5091,6 +5093,7 @@
       "sprite": "TeamRocket_M2",
       "message_colour": "black",
       "deck": "Redundancy Package",
+      "card_reward": "basep-49",
       "music": "Serious Battle (PTCG2 GR Rises to Power)",
       "prize_cards": 6,
       "cash_reward": "150",
@@ -5447,6 +5450,7 @@
     "School Kid Alfie": {
       "sprite": "SchoolKid_M2",
       "deck": "Finders Keepers",
+      "card_reward": "basep-35",
       "prize_cards": 2,
       "coin_reward": "Grookey Green",
       "stars": 2,
@@ -5467,6 +5471,7 @@
     "Karate Student Hiroshi": {
       "sprite": "BlackBelt6",
       "deck": "Practice Makes Perfect",
+      "card_reward": "basep-40",
       "prize_cards": 2,
       "coin_reward": "Chimchar Red",
       "stars": 1,
@@ -5567,6 +5572,7 @@
     "Nursery Worker Bryony": {
       "sprite": "NurseryAide",
       "deck": "Half Asleep",
+      "card_reward": "basep-36",
       "prize_cards": 2,
       "coin_reward": "Snom Blue",
       "stars": 1,
@@ -5587,6 +5593,7 @@
     "Actress Genevieve": {
       "sprite": "Idol",
       "deck": "Take Two",
+      "card_reward": "basep-32",
       "prize_cards": 2,
       "coin_reward": "Zzzz Serena Red",
       "stars": 1,
@@ -5667,6 +5674,7 @@
     "Fairy Tilly": {
       "sprite": "FairyGirl",
       "deck": "Leap of Faith",
+      "card_reward": "basep-31",
       "prize_cards": 2,
       "coin_reward": "Energy Fairy Pink",
       "stars": 3,
@@ -5837,6 +5845,7 @@
     "Cyclist Torquil": {
       "sprite": "Cyclist_M2",
       "deck": "Spare Battery",
+      "card_reward": "basep-46",
       "prize_cards": 4,
       "coin_reward": "Pikachu Silver 2",
       "stars": 3,
@@ -5877,6 +5886,7 @@
     "Skier Solveig": {
       "sprite": "Skier_F2",
       "deck": "Cold Snap",
+      "card_reward": "basep-48",
       "prize_cards": 4,
       "coin_reward": "Zz Suicune Blue",
       "stars": 3,
@@ -5917,6 +5927,7 @@
     "Veteran Wilfred": {
       "sprite": "Veteran_M",
       "deck": "Forty Winks",
+      "card_reward": "basep-42",
       "prize_cards": 4,
       "coin_reward": "Wooloo Silver",
       "stars": 3,
@@ -6007,6 +6018,7 @@
     "Pupil Eirlys": {
       "sprite": "SchoolKid_F",
       "deck": "Wrong Number",
+      "card_reward": "basep-39",
       "prize_cards": 4,
       "coin_reward": "Zz Mewtwo Purple 2",
       "stars": 3,
@@ -6057,6 +6069,7 @@
     "Goalie Ailsa": {
       "sprite": "SilverGuest_02",
       "deck": "Bruised Shins",
+      "card_reward": "basep-37",
       "prize_cards": 4,
       "coin_reward": "Port Silver 02",
       "stars": 3,
@@ -6107,6 +6120,7 @@
     "Potter Angus": {
       "sprite": "SilverGuest_07",
       "deck": "Slow Roast",
+      "card_reward": "basep-51",
       "prize_cards": 4,
       "coin_reward": "Port Silver 07",
       "stars": 3,
@@ -6237,6 +6251,7 @@
     "Glassmaker Carys": {
       "sprite": "SilverGuest_20",
       "deck": "Glass Blower",
+      "card_reward": "basep-47",
       "prize_cards": 4,
       "coin_reward": "Port Silver 20",
       "stars": 3,
@@ -6297,6 +6312,7 @@
     "Librarian Cerys": {
       "sprite": "SilverGuest_26",
       "deck": "Mind Reader Fees",
+      "card_reward": "basep-38",
       "prize_cards": 4,
       "coin_reward": "Port Silver 26",
       "stars": 3,
@@ -6507,6 +6523,7 @@
     "Allotment Holder Dilwyn": {
       "sprite": "SilverGuest_47",
       "deck": "Double Allotment",
+      "card_reward": "basep-45",
       "prize_cards": 6,
       "coin_reward": "Port Silver 47",
       "stars": 4,
@@ -6628,6 +6645,7 @@
     "Pruner Finbar": {
       "sprite": "SilverGuest_59",
       "deck": "Silver Secateurs",
+      "card_reward": "basep-33",
       "prize_cards": 6,
       "coin_reward": "Port Silver 59",
       "stars": 4,
@@ -6678,6 +6696,7 @@
     "Ticket Clerk Morag": {
       "sprite": "SilverGuest_64",
       "deck": "Return Ticket Office",
+      "card_reward": "basep-41",
       "prize_cards": 6,
       "coin_reward": "Port Silver 64",
       "stars": 4,
@@ -6798,6 +6817,7 @@
     "Bonfire Steward Rona": {
       "sprite": "SilverGuest_76",
       "deck": "Prize Bonfire",
+      "card_reward": "basep-44",
       "prize_cards": 6,
       "coin_reward": "Port Silver 76",
       "stars": 4,
@@ -6808,6 +6828,7 @@
     "Crane Driver Irfon": {
       "sprite": "SilverGuest_77",
       "deck": "Harbour Crane",
+      "card_reward": "basep-43",
       "prize_cards": 6,
       "coin_reward": "Port Silver 77",
       "stars": 4,
@@ -6920,6 +6941,7 @@
     "Fireman Una": {
       "sprite": "SilverGuest_88",
       "deck": "Firebox Express",
+      "card_reward": "basep-34",
       "prize_cards": 6,
       "coin_reward": "Port Silver 88",
       "stars": 4,
@@ -7050,6 +7072,7 @@
     "Schoolgirl Josephine": {
       "sprite": "GoldGuest_67",
       "deck": "Lucky Dip",
+      "card_reward": "basep-30",
       "prize_cards": 4,
       "coin_reward": "TCG Club 11",
       "stars": 3,
