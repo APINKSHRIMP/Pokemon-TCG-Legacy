@@ -361,6 +361,14 @@ func _unhandled_input(event):
 				camera.zoom = (camera.zoom - Vector2(0.05, 0.05)).clamp(DEBUG_WIDEST_ZOOM, Vector2(10, 10))
 				_apply_camera_room()
 
+## The signs ask this first: looking straight at somebody talks to them, not to the wall behind.
+func faces_a_person() -> bool:
+	if not has_interact_candidate() or not (_active_candidate.is_in_group("npcs") or _active_candidate.is_in_group("opponents")):
+		return false
+	var ahead: Vector2 = {"up": Vector2.UP, "down": Vector2.DOWN, "left": Vector2.LEFT, "right": Vector2.RIGHT}[current_direction]
+	return ahead.dot(global_position.direction_to((_active_candidate as Node2D).global_position)) > 0.7
+
+
 ## The FishingZone asks this first - talking always beats casting.
 func has_interact_candidate(skip_follower: bool = false) -> bool:
 	if _active_candidate == null or not is_instance_valid(_active_candidate):

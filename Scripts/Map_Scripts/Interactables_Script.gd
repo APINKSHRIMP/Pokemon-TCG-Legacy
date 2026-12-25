@@ -52,7 +52,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _player == null or not is_instance_valid(_player) or not _player.can_move:
 		return
 	var shape_name := _shape_at(_player.global_position)
-	if shape_name == "":
+	if shape_name == "" or (_player.has_method("faces_a_person") and _player.faces_a_person()):
 		return
 	# Consume the press so it can't also trigger an opponent/NPC interaction.
 	get_viewport().set_input_as_handled()

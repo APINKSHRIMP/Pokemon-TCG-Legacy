@@ -31,6 +31,10 @@ const LEVEL_NAMES := {HARBOUR: "the old town", CLIFF: "the aquarium", RIDGE: "th
 const SHOP_SHUT := "There's a sign on the door. \"PACKS TOMORROW. The queue starts here. No pickaxes.\""
 const AQUARIUM_SHUT := "There's a sign on the door. \"OPENING ON DAY 3. The fish are still practising.\""
 const ARENA_SHUT := "It's all ladders and cables in there. Somebody's shouting \"Who's got the big screwdriver?\""
+const ARENA_BETWEEN := "It's locked. There's a note. \"THE CONFETTI IS BEING COUNTED. PLEASE COME BACK FOR THE CHAMPIONSHIP.\""
+const ARENA_NOT_IN := "It's players only. You can sign up with Xenia, in the Silph Co lobby."
+const ARENA_NIGHT := "It's shut for the night. The championship starts again in the morning."
+const ARENA_AFTER := "It's locked. Somebody's left a sign on the door. \"THANK YOU FOR COMING. WHOSE CUSHION IS THIS?\""
 const MINE_SHUT := "There's a chain across, and a sign. \"MINE CLOSED FOR A TIDY. Open from day 6. Yes, we know it's a mine.\""
 const ROOM_SHUT := "I should find the others first. I don't even know which bunk's mine."
 const TUNNEL_SHUT := "The tunnel's shut for a bit. There's a sign with a picture of a Lapras and the word \"SOON\"."
@@ -47,7 +51,7 @@ const CUP_SHORT := "The Championship's for anybody with %d E-Points. You're %d s
 const CUP_ASK := "You've got the points! I can put you in the Championship with the deck you're using now, \"%s\". The reader takes a copy, so that's the one you'll play with. Shall I?"
 const CUP_LATER := "Take your time. I'm here all day. I live quite near."
 const CUP_BAD_DECK := "The reader's gone red. It says: \"%s\""
-const CUP_NOTICE := "You're in the e-Card Championship!\nIt starts in the arena on day 9, any time before the evening's over."
+const CUP_NOTICE := "You're in the e-Card Championship!\nIt's in the arena from day 9. Go in any time before night."
 const CUP_IN := "You're number 1 of 64! That isn't a prediction, it's just the order they came in. It's in the arena, from day 9."
 const CUP_WON := "You WON! I put your name in the computer and it asked if I'd spelled \"champion\" right. I had."
 const REGISTRAR_EARLY := "The readers get switched on after the launch. If you touch one now it just says \"HELLO ALAN\"."
@@ -96,10 +100,22 @@ static func blocked_text(from_map: String, to_map: String) -> String:
 		MINE:
 			return "" if GameState.get_date() >= 6 else MINE_SHUT
 		ARENA:
-			return "" if GoldDays.is_due("launch") or GoldCup.is_on() else ARENA_SHUT
+			return _arena_text()
 		INN_ROOM:
 			return "" if GoldDays.seen("inn") else ROOM_SHUT
 	return ""
+
+
+static func _arena_text() -> String:
+	if GoldDays.is_due("launch") or GoldCup.is_on():
+		return ""
+	if not GoldDays.seen("launch"):
+		return ARENA_SHUT
+	if GoldCup.is_won():
+		return ARENA_AFTER
+	if not GoldDays.seen("announce") or GameState.get_date() < GoldCup.FIRST_DAY:
+		return ARENA_BETWEEN
+	return ARENA_NIGHT if GoldCup.has_entered() else ARENA_NOT_IN
 
 
 # ============================================================

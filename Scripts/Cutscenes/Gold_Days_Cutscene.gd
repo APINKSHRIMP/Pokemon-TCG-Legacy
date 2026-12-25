@@ -258,7 +258,7 @@ const MINE := [
 ]
 const MINE_GOLD := [
 	["Alexander", "[!] Is that..."],
-	["Ellie", "THREE DAYS. Three DAYS I've been doing this, and you did it with CHEESE."],
+	["Ellie", "HOURS. I've been doing this for HOURS, and you did it with CHEESE."],
 	["Olly", "It's for you, El. You did all the swirling."],
 	["Ellie", "...Really? ...It's fool's gold, isn't it."],
 	["Olly", "Is it? I don't know. You can have it either way."],
