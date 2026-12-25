@@ -4,6 +4,7 @@ extends ColorRect
 
 const SHADER := preload("res://Scripts/Shaders/Cloud_Cover.gdshader")
 const OVER_EVERYTHING := 900
+const LIGHT := {"Morning": Color(1.0, 0.98, 0.95), "Evening": Color(1.0, 0.92, 0.87), "Night": Color(0.42, 0.46, 0.64), "Bedtime": Color(0.3, 0.34, 0.52)}
 
 var _player: Node2D
 
@@ -25,5 +26,6 @@ static func lay_over(map: BaseMapScene, area: Rect2) -> CloudCover:
 
 
 func _process(_delta: float) -> void:
+	(material as ShaderMaterial).set_shader_parameter("light_colour", LIGHT.get(GameState.get_time(), Color.WHITE))
 	if _player != null and is_instance_valid(_player):
 		(material as ShaderMaterial).set_shader_parameter("player", _player.global_position - global_position)
