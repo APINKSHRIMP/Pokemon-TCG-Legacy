@@ -9,6 +9,7 @@ Story `../STORY.md` section 6, design `DESIGN.md`, maps `MAPS.md`. No map of Eme
 - **Swapping:** the Swap app on the phone, there once everything has been handed over. Both ways tested.
 - Friends don't ring the second player, and the Port Silver and Goldridge scenes with the friends don't start for them.
 - Debug menu: CHAPTER 3.
+- **24 people with decks for days 1 to 4:** `Inbox/people_days_1_to_4.json` (name, first day, five lines, 60 cards each; counts, evolutions and energy checked by script). Not in the game yet: they need places to stand, sprites (`EmeraldGuest_01` on) and coins. Their stars are estimates, no matches have been played with them.
 
 ## Next
 - Maps, once agreed. Then region "emerand", days, EX rules and league as in `DESIGN.md`.

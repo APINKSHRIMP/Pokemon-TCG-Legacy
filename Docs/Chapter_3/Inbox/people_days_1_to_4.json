@@ -1,0 +1,1914 @@
+[
+ {
+  "name": "Neighbour Ned",
+  "first_day": 1,
+  "deck": "Spare Parts",
+  "stars": 1,
+  "prize_cards": 2,
+  "says": {
+   "meet": "I've never won a match. I'm very good at losing, though. Watch.",
+   "repeat": "Same again? I'll put the kettle on. It's your kettle.",
+   "first_win": "There it is. Textbook.",
+   "rematch_win": "That one was close! It wasn't, was it?",
+   "loss": "I WON? Hang on. Stay there. I'm telling my mum."
+  },
+  "cards": [
+   {
+    "id": "ex1-44",
+    "count": 3
+   },
+   {
+    "id": "ex1-29",
+    "count": 2
+   },
+   {
+    "id": "ex1-79",
+    "count": 3
+   },
+   {
+    "id": "ex1-38",
+    "count": 2
+   },
+   {
+    "id": "ex1-72",
+    "count": 2
+   },
+   {
+    "id": "ex1-46",
+    "count": 1
+   },
+   {
+    "id": "ex1-63",
+    "count": 3
+   },
+   {
+    "id": "ex1-42",
+    "count": 2
+   },
+   {
+    "id": "ex1-45",
+    "count": 2
+   },
+   {
+    "id": "ex1-47",
+    "count": 1
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-91",
+    "count": 3
+   },
+   {
+    "id": "ex1-92",
+    "count": 2
+   },
+   {
+    "id": "ex1-89",
+    "count": 3
+   },
+   {
+    "id": "ex1-90",
+    "count": 2
+   },
+   {
+    "id": "ex1-83",
+    "count": 1
+   },
+   {
+    "id": "ex1-93",
+    "count": 3
+   },
+   {
+    "id": "ex1-105",
+    "count": 12
+   },
+   {
+    "id": "ex1-104",
+    "count": 10
+   }
+  ]
+ },
+ {
+  "name": "Courier Marnie",
+  "first_day": 1,
+  "deck": "Next Day Delivery",
+  "stars": 1,
+  "prize_cards": 2,
+  "says": {
+   "meet": "I've got a box for you. Sign here. It's not your box, but sign here.",
+   "repeat": "Were you in? I left a card. It was a holo.",
+   "first_win": "Return to sender.",
+   "rematch_win": "I'll try again between seven and seven.",
+   "loss": "Delivered! With a smile and everything."
+  },
+  "cards": [
+   {
+    "id": "ex1-52",
+    "count": 3
+   },
+   {
+    "id": "ex1-30",
+    "count": 1
+   },
+   {
+    "id": "ex1-39",
+    "count": 3
+   },
+   {
+    "id": "ex1-9",
+    "count": 1
+   },
+   {
+    "id": "ex2-72",
+    "count": 3
+   },
+   {
+    "id": "ex2-35",
+    "count": 2
+   },
+   {
+    "id": "ex2-36",
+    "count": 2
+   },
+   {
+    "id": "ex1-72",
+    "count": 3
+   },
+   {
+    "id": "ex1-46",
+    "count": 2
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-90",
+    "count": 2
+   },
+   {
+    "id": "ex1-91",
+    "count": 4
+   },
+   {
+    "id": "ex1-109",
+    "count": 24
+   }
+  ]
+ },
+ {
+  "name": "Busker Thelonious",
+  "first_day": 1,
+  "deck": "Three Chords",
+  "stars": 1,
+  "prize_cards": 2,
+  "says": {
+   "meet": "I know three songs and one deck. The deck's better.",
+   "repeat": "Any requests? Not that one.",
+   "first_win": "Cheers, you've been a lovely crowd.",
+   "rematch_win": "I'll play you out. It's the sad one.",
+   "loss": "Thank you! I'm here every day! I live opposite!"
+  },
+  "cards": [
+   {
+    "id": "ex2-31",
+    "count": 2
+   },
+   {
+    "id": "ex2-68",
+    "count": 4
+   },
+   {
+    "id": "ex2-30",
+    "count": 3
+   },
+   {
+    "id": "ex1-77",
+    "count": 3
+   },
+   {
+    "id": "ex1-19",
+    "count": 2
+   },
+   {
+    "id": "ex1-55",
+    "count": 3
+   },
+   {
+    "id": "ex1-21",
+    "count": 2
+   },
+   {
+    "id": "ex1-48",
+    "count": 3
+   },
+   {
+    "id": "ex1-14",
+    "count": 1
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-89",
+    "count": 3
+   },
+   {
+    "id": "ex1-92",
+    "count": 2
+   },
+   {
+    "id": "ex1-91",
+    "count": 3
+   },
+   {
+    "id": "ex1-90",
+    "count": 2
+   },
+   {
+    "id": "ex1-88",
+    "count": 2
+   },
+   {
+    "id": "ex1-106",
+    "count": 22
+   }
+  ]
+ },
+ {
+  "name": "Gardener Lavender",
+  "first_day": 1,
+  "deck": "Window Box",
+  "stars": 1,
+  "prize_cards": 2,
+  "says": {
+   "meet": "There's a tree growing through my kitchen. I've put a doily round it.",
+   "repeat": "It's grown. The tree. I've lost the toaster.",
+   "first_win": "Cut right back. It'll do me good.",
+   "rematch_win": "I'll come up again in spring.",
+   "loss": "Look at that! Full bloom!"
+  },
+  "cards": [
+   {
+    "id": "ex1-78",
+    "count": 4
+   },
+   {
+    "id": "ex1-43",
+    "count": 2
+   },
+   {
+    "id": "ex1-26",
+    "count": 2
+   },
+   {
+    "id": "ex1-2",
+    "count": 2
+   },
+   {
+    "id": "ex1-6",
+    "count": 2
+   },
+   {
+    "id": "ex1-75",
+    "count": 3
+   },
+   {
+    "id": "ex1-31",
+    "count": 2
+   },
+   {
+    "id": "ex1-11",
+    "count": 1
+   },
+   {
+    "id": "ex1-69",
+    "count": 3
+   },
+   {
+    "id": "ex1-16",
+    "count": 2
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 2
+   },
+   {
+    "id": "ex1-91",
+    "count": 3
+   },
+   {
+    "id": "ex1-90",
+    "count": 3
+   },
+   {
+    "id": "ex1-104",
+    "count": 22
+   }
+  ]
+ },
+ {
+  "name": "Student Barnabus",
+  "first_day": 1,
+  "deck": "Late Homework",
+  "stars": 2,
+  "prize_cards": 2,
+  "says": {
+   "meet": "I'm studying for an exam. It's this. This is the exam.",
+   "repeat": "I'm allowed notes this time.",
+   "first_win": "Can I have it back? I'd like to resit.",
+   "rematch_win": "See me after class. I'm talking to myself.",
+   "loss": "Full marks! Out of ten! I got eleven!"
+  },
+  "cards": [
+   {
+    "id": "ex1-66",
+    "count": 4
+   },
+   {
+    "id": "ex1-34",
+    "count": 3
+   },
+   {
+    "id": "ex1-7",
+    "count": 2
+   },
+   {
+    "id": "ex2-54",
+    "count": 2
+   },
+   {
+    "id": "ex2-26",
+    "count": 2
+   },
+   {
+    "id": "ex2-61",
+    "count": 3
+   },
+   {
+    "id": "ex2-4",
+    "count": 2
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-91",
+    "count": 2
+   },
+   {
+    "id": "ex1-90",
+    "count": 2
+   },
+   {
+    "id": "ex1-82",
+    "count": 2
+   },
+   {
+    "id": "ex1-81",
+    "count": 2
+   },
+   {
+    "id": "ex2-88",
+    "count": 1
+   },
+   {
+    "id": "ex1-107",
+    "count": 23
+   }
+  ]
+ },
+ {
+  "name": "Tram Driver Sigmund",
+  "first_day": 1,
+  "deck": "Hot Sauce",
+  "stars": 2,
+  "prize_cards": 3,
+  "says": {
+   "meet": "I'm on my break. It's a long break. There are forty people on that tram.",
+   "repeat": "They're still on there. I waved.",
+   "first_win": "All change, please.",
+   "rematch_win": "This service terminates here.",
+   "loss": "Mind the doors!"
+  },
+  "cards": [
+   {
+    "id": "ex1-73",
+    "count": 4
+   },
+   {
+    "id": "ex1-28",
+    "count": 3
+   },
+   {
+    "id": "ex1-3",
+    "count": 2
+   },
+   {
+    "id": "ex2-65",
+    "count": 3
+   },
+   {
+    "id": "ex2-15",
+    "count": 2
+   },
+   {
+    "id": "ex1-100",
+    "count": 1
+   },
+   {
+    "id": "ex2-59",
+    "count": 2
+   },
+   {
+    "id": "ex2-51",
+    "count": 2
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex1-90",
+    "count": 3
+   },
+   {
+    "id": "ex1-91",
+    "count": 3
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-82",
+    "count": 2
+   },
+   {
+    "id": "ex1-108",
+    "count": 23
+   }
+  ]
+ },
+ {
+  "name": "Red Queuer Augusta",
+  "first_day": 2,
+  "deck": "Wrong End of the Queue",
+  "stars": 2,
+  "prize_cards": 3,
+  "says": {
+   "meet": "This is the Magma queue. The Aqua queue is the one that pushes in.",
+   "repeat": "I've been here since Tuesday. I don't know what we're queueing for.",
+   "first_win": "I've lost my place, haven't I?",
+   "rematch_win": "I'll go to the back. The other back.",
+   "loss": "I was first! I was FIRST!"
+  },
+  "cards": [
+   {
+    "id": "ex1-61",
+    "count": 4
+   },
+   {
+    "id": "ex1-4",
+    "count": 2
+   },
+   {
+    "id": "ex3-72",
+    "count": 3
+   },
+   {
+    "id": "ex1-62",
+    "count": 3
+   },
+   {
+    "id": "ex1-17",
+    "count": 2
+   },
+   {
+    "id": "ex1-73",
+    "count": 3
+   },
+   {
+    "id": "ex1-27",
+    "count": 2
+   },
+   {
+    "id": "ex1-15",
+    "count": 1
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-91",
+    "count": 2
+   },
+   {
+    "id": "ex1-90",
+    "count": 3
+   },
+   {
+    "id": "ex1-82",
+    "count": 2
+   },
+   {
+    "id": "ex1-108",
+    "count": 12
+   },
+   {
+    "id": "ex1-105",
+    "count": 11
+   }
+  ]
+ },
+ {
+  "name": "Blue Queuer Meredith",
+  "first_day": 2,
+  "deck": "Pushing In",
+  "stars": 2,
+  "prize_cards": 3,
+  "says": {
+   "meet": "This is the Aqua queue. We don't push in. We flow.",
+   "repeat": "Somebody saved me a place with a bucket.",
+   "first_win": "That's washed me out.",
+   "rematch_win": "I'll come back on the tide. About ten past four.",
+   "loss": "Splashdown!"
+  },
+  "cards": [
+   {
+    "id": "ex1-51",
+    "count": 3
+   },
+   {
+    "id": "ex1-22",
+    "count": 2
+   },
+   {
+    "id": "ex1-59",
+    "count": 3
+   },
+   {
+    "id": "ex1-41",
+    "count": 2
+   },
+   {
+    "id": "ex1-13",
+    "count": 2
+   },
+   {
+    "id": "ex1-48",
+    "count": 3
+   },
+   {
+    "id": "ex1-14",
+    "count": 2
+   },
+   {
+    "id": "ex1-77",
+    "count": 3
+   },
+   {
+    "id": "ex1-19",
+    "count": 2
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-91",
+    "count": 2
+   },
+   {
+    "id": "ex1-90",
+    "count": 2
+   },
+   {
+    "id": "ex1-82",
+    "count": 2
+   },
+   {
+    "id": "ex1-106",
+    "count": 22
+   }
+  ]
+ },
+ {
+  "name": "Umbrella Seller Fitzgerald",
+  "first_day": 2,
+  "deck": "Scattered Showers",
+  "stars": 1,
+  "prize_cards": 3,
+  "says": {
+   "meet": "Umbrellas! It isn't raining. It will be when I've finished.",
+   "repeat": "Still dry. I'm ruined.",
+   "first_win": "That's my rainy day gone.",
+   "rematch_win": "I might try sun cream.",
+   "loss": "It's POURING! In a good way!"
+  },
+  "cards": [
+   {
+    "id": "ex2-66",
+    "count": 4
+   },
+   {
+    "id": "ex2-46",
+    "count": 3
+   },
+   {
+    "id": "ex2-7",
+    "count": 2
+   },
+   {
+    "id": "ex1-77",
+    "count": 3
+   },
+   {
+    "id": "ex1-19",
+    "count": 2
+   },
+   {
+    "id": "ex2-83",
+    "count": 2
+   },
+   {
+    "id": "ex1-14",
+    "count": 1
+   },
+   {
+    "id": "ex2-68",
+    "count": 2
+   },
+   {
+    "id": "ex2-30",
+    "count": 1
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-91",
+    "count": 3
+   },
+   {
+    "id": "ex1-90",
+    "count": 3
+   },
+   {
+    "id": "ex1-82",
+    "count": 2
+   },
+   {
+    "id": "ex1-106",
+    "count": 22
+   }
+  ]
+ },
+ {
+  "name": "Builder Ronaldo",
+  "first_day": 2,
+  "deck": "Scaffolding",
+  "stars": 2,
+  "prize_cards": 3,
+  "says": {
+   "meet": "This'll be sixteen floors when it's done. It's one floor. It's been one floor since March.",
+   "repeat": "It's still one floor. But it's a lovely floor.",
+   "first_win": "Knocked right down.",
+   "rematch_win": "I'll send you the bill. It'll be more than I said.",
+   "loss": "Solid as a rock! Usually!"
+  },
+  "cards": [
+   {
+    "id": "ex1-25",
+    "count": 4
+   },
+   {
+    "id": "ex1-37",
+    "count": 3
+   },
+   {
+    "id": "ex1-1",
+    "count": 2
+   },
+   {
+    "id": "ex2-71",
+    "count": 3
+   },
+   {
+    "id": "ex2-23",
+    "count": 2
+   },
+   {
+    "id": "ex1-18",
+    "count": 2
+   },
+   {
+    "id": "ex1-56",
+    "count": 3
+   },
+   {
+    "id": "ex1-33",
+    "count": 2
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex1-90",
+    "count": 3
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-91",
+    "count": 2
+   },
+   {
+    "id": "ex1-82",
+    "count": 1
+   },
+   {
+    "id": "ex1-94",
+    "count": 4
+   },
+   {
+    "id": "ex1-105",
+    "count": 19
+   }
+  ]
+ },
+ {
+  "name": "Office Worker Petronella",
+  "first_day": 2,
+  "deck": "Lunch Hour",
+  "stars": 2,
+  "prize_cards": 3,
+  "says": {
+   "meet": "I've got fifty minutes and a sandwich. Deal.",
+   "repeat": "Forty-eight minutes. Talk less.",
+   "first_win": "I've spilt mayonnaise on my Slaking.",
+   "rematch_win": "I'm going back to work. I like it there. It's quiet.",
+   "loss": "And with ten minutes left for the crisps!"
+  },
+  "cards": [
+   {
+    "id": "ex1-45",
+    "count": 4
+   },
+   {
+    "id": "ex1-47",
+    "count": 3
+   },
+   {
+    "id": "ex1-12",
+    "count": 2
+   },
+   {
+    "id": "ex1-72",
+    "count": 3
+   },
+   {
+    "id": "ex1-46",
+    "count": 2
+   },
+   {
+    "id": "ex1-44",
+    "count": 3
+   },
+   {
+    "id": "ex1-5",
+    "count": 2
+   },
+   {
+    "id": "ex1-96",
+    "count": 1
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-88",
+    "count": 2
+   },
+   {
+    "id": "ex1-91",
+    "count": 3
+   },
+   {
+    "id": "ex1-82",
+    "count": 2
+   },
+   {
+    "id": "ex1-105",
+    "count": 11
+   },
+   {
+    "id": "ex1-106",
+    "count": 12
+   }
+  ]
+ },
+ {
+  "name": "Film Extra Roderick",
+  "first_day": 3,
+  "deck": "Sandstorm Take Two",
+  "stars": 2,
+  "prize_cards": 3,
+  "says": {
+   "meet": "I play a rock in the film. I'm the rock on the left.",
+   "repeat": "They've made me a bigger rock. It's a big day.",
+   "first_win": "Cut!",
+   "rematch_win": "My agent said this would happen.",
+   "loss": "And that's a wrap!"
+  },
+  "cards": [
+   {
+    "id": "ex2-75",
+    "count": 4
+   },
+   {
+    "id": "ex2-21",
+    "count": 3
+   },
+   {
+    "id": "ex2-82",
+    "count": 2
+   },
+   {
+    "id": "ex2-71",
+    "count": 2
+   },
+   {
+    "id": "ex1-62",
+    "count": 3
+   },
+   {
+    "id": "ex1-17",
+    "count": 2
+   },
+   {
+    "id": "ex2-13",
+    "count": 2
+   },
+   {
+    "id": "ex1-18",
+    "count": 2
+   },
+   {
+    "id": "ex1-56",
+    "count": 3
+   },
+   {
+    "id": "ex1-8",
+    "count": 2
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-91",
+    "count": 2
+   },
+   {
+    "id": "ex1-82",
+    "count": 2
+   },
+   {
+    "id": "ex1-105",
+    "count": 21
+   }
+  ]
+ },
+ {
+  "name": "Wind Machine Operator Bettina",
+  "first_day": 3,
+  "deck": "Somebody Left The Fan On",
+  "stars": 2,
+  "prize_cards": 3,
+  "says": {
+   "meet": "I only pressed it once. In 1998.",
+   "repeat": "Sorry about your hat. Everybody's hats.",
+   "first_win": "That's blown over.",
+   "rematch_win": "I'll find the switch one day.",
+   "loss": "Hold on to something!"
+  },
+  "cards": [
+   {
+    "id": "ex1-72",
+    "count": 4
+   },
+   {
+    "id": "ex1-46",
+    "count": 3
+   },
+   {
+    "id": "ex2-81",
+    "count": 3
+   },
+   {
+    "id": "ex2-37",
+    "count": 3
+   },
+   {
+    "id": "ex3-75",
+    "count": 3
+   },
+   {
+    "id": "ex3-2",
+    "count": 2
+   },
+   {
+    "id": "ex2-14",
+    "count": 2
+   },
+   {
+    "id": "ex2-18",
+    "count": 1
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex3-88",
+    "count": 3
+   },
+   {
+    "id": "ex1-91",
+    "count": 2
+   },
+   {
+    "id": "ex1-82",
+    "count": 2
+   },
+   {
+    "id": "ex1-106",
+    "count": 11
+   },
+   {
+    "id": "ex1-109",
+    "count": 11
+   }
+  ]
+ },
+ {
+  "name": "Archaeologist Erasmus",
+  "first_day": 3,
+  "deck": "Found in the Park",
+  "stars": 3,
+  "prize_cards": 4,
+  "says": {
+   "meet": "I dug this up in the park. It's a deck. It's from last week.",
+   "repeat": "I've labelled everything. You're \"small, cross\".",
+   "first_win": "Back in the ground with me.",
+   "rematch_win": "It belongs in a museum. So do I, my knees say.",
+   "loss": "A remarkable find!"
+  },
+  "cards": [
+   {
+    "id": "ex2-90",
+    "count": 4
+   },
+   {
+    "id": "ex2-92",
+    "count": 4
+   },
+   {
+    "id": "ex2-27",
+    "count": 4
+   },
+   {
+    "id": "ex2-1",
+    "count": 2
+   },
+   {
+    "id": "ex2-42",
+    "count": 4
+   },
+   {
+    "id": "ex2-3",
+    "count": 2
+   },
+   {
+    "id": "ex2-14",
+    "count": 3
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex2-87",
+    "count": 2
+   },
+   {
+    "id": "ex1-86",
+    "count": 2
+   },
+   {
+    "id": "ex1-82",
+    "count": 2
+   },
+   {
+    "id": "ex1-88",
+    "count": 1
+   },
+   {
+    "id": "ex2-93",
+    "count": 2
+   },
+   {
+    "id": "ex1-105",
+    "count": 11
+   },
+   {
+    "id": "ex1-104",
+    "count": 10
+   }
+  ]
+ },
+ {
+  "name": "Cactus Collector Dolores",
+  "first_day": 3,
+  "deck": "Don't Touch",
+  "stars": 2,
+  "prize_cards": 3,
+  "says": {
+   "meet": "Don't touch that one. Or that one. Did you touch that one?",
+   "repeat": "You've still got one in your sleeve, dear.",
+   "first_win": "That smarts.",
+   "rematch_win": "I'll go and hug something. Not here.",
+   "loss": "I did say not to touch!"
+  },
+  "cards": [
+   {
+    "id": "ex2-58",
+    "count": 4
+   },
+   {
+    "id": "ex2-2",
+    "count": 3
+   },
+   {
+    "id": "ex2-77",
+    "count": 3
+   },
+   {
+    "id": "ex2-49",
+    "count": 2
+   },
+   {
+    "id": "ex2-22",
+    "count": 2
+   },
+   {
+    "id": "ex2-11",
+    "count": 2
+   },
+   {
+    "id": "ex2-64",
+    "count": 3
+   },
+   {
+    "id": "ex2-29",
+    "count": 2
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-91",
+    "count": 3
+   },
+   {
+    "id": "ex1-90",
+    "count": 2
+   },
+   {
+    "id": "ex1-82",
+    "count": 2
+   },
+   {
+    "id": "ex1-93",
+    "count": 4
+   },
+   {
+    "id": "ex1-104",
+    "count": 18
+   }
+  ]
+ },
+ {
+  "name": "Night Porter Mortimer",
+  "first_day": 3,
+  "deck": "Lights Out",
+  "stars": 3,
+  "prize_cards": 4,
+  "says": {
+   "meet": "I work nights. This is my evening. You're my breakfast.",
+   "repeat": "Shh. People are asleep. It's three in the afternoon.",
+   "first_win": "I'm off to bed.",
+   "rematch_win": "I've seen worse. It was dark, so I'm not sure.",
+   "loss": "Good night!"
+  },
+  "cards": [
+   {
+    "id": "ex2-61",
+    "count": 4
+   },
+   {
+    "id": "ex2-4",
+    "count": 3
+   },
+   {
+    "id": "ex2-10",
+    "count": 3
+   },
+   {
+    "id": "ex2-69",
+    "count": 3
+   },
+   {
+    "id": "ex2-55",
+    "count": 2
+   },
+   {
+    "id": "ex2-8",
+    "count": 2
+   },
+   {
+    "id": "ex2-26",
+    "count": 2
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-91",
+    "count": 2
+   },
+   {
+    "id": "ex1-82",
+    "count": 2
+   },
+   {
+    "id": "ex2-87",
+    "count": 2
+   },
+   {
+    "id": "ex1-93",
+    "count": 3
+   },
+   {
+    "id": "ex1-107",
+    "count": 22
+   }
+  ]
+ },
+ {
+  "name": "Twin Castor",
+  "first_day": 3,
+  "deck": "Plus One",
+  "stars": 2,
+  "prize_cards": 3,
+  "says": {
+   "meet": "My twin brother's got the other half of this deck. He won't give it back.",
+   "repeat": "He's still got it. We're not speaking. We share a room.",
+   "first_win": "That was his half's fault.",
+   "rematch_win": "I'm telling him you said he's better.",
+   "loss": "Did you see that? Did HE see that?"
+  },
+  "cards": [
+   {
+    "id": "ex3-8",
+    "count": 4
+   },
+   {
+    "id": "ex3-7",
+    "count": 2
+   },
+   {
+    "id": "ex3-64",
+    "count": 4
+   },
+   {
+    "id": "ex3-27",
+    "count": 3
+   },
+   {
+    "id": "ex3-89",
+    "count": 1
+   },
+   {
+    "id": "ex3-61",
+    "count": 4
+   },
+   {
+    "id": "ex3-35",
+    "count": 3
+   },
+   {
+    "id": "ex1-97",
+    "count": 1
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-91",
+    "count": 2
+   },
+   {
+    "id": "ex1-82",
+    "count": 2
+   },
+   {
+    "id": "ex1-81",
+    "count": 1
+   },
+   {
+    "id": "ex1-109",
+    "count": 23
+   }
+  ]
+ },
+ {
+  "name": "Twin Pollux",
+  "first_day": 3,
+  "deck": "Minus One",
+  "stars": 2,
+  "prize_cards": 3,
+  "says": {
+   "meet": "My twin brother says I took half his deck. I took the good half.",
+   "repeat": "We've made up. I'm giving him back the Potion.",
+   "first_win": "He'll be so happy when he hears.",
+   "rematch_win": "Don't tell him. Tell him it rained.",
+   "loss": "I'm the good twin!"
+  },
+  "cards": [
+   {
+    "id": "ex3-7",
+    "count": 4
+   },
+   {
+    "id": "ex3-8",
+    "count": 2
+   },
+   {
+    "id": "ex1-52",
+    "count": 4
+   },
+   {
+    "id": "ex1-9",
+    "count": 2
+   },
+   {
+    "id": "ex1-39",
+    "count": 2
+   },
+   {
+    "id": "ex2-72",
+    "count": 3
+   },
+   {
+    "id": "ex2-98",
+    "count": 1
+   },
+   {
+    "id": "ex2-35",
+    "count": 2
+   },
+   {
+    "id": "ex2-36",
+    "count": 2
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-91",
+    "count": 3
+   },
+   {
+    "id": "ex1-82",
+    "count": 2
+   },
+   {
+    "id": "ex1-90",
+    "count": 1
+   },
+   {
+    "id": "ex1-109",
+    "count": 22
+   }
+  ]
+ },
+ {
+  "name": "Zookeeper Anselm",
+  "first_day": 4,
+  "deck": "Feeding Time",
+  "stars": 3,
+  "prize_cards": 3,
+  "says": {
+   "meet": "A Snorlax has got your coat on. I'm not getting it back. Would you?",
+   "repeat": "It suits it. Everybody says so.",
+   "first_win": "They'll have to feed themselves today.",
+   "rematch_win": "I'm going to stand in with the Wailmer. They understand.",
+   "loss": "Down in one!"
+  },
+  "cards": [
+   {
+    "id": "ex3-60",
+    "count": 4
+   },
+   {
+    "id": "ex3-32",
+    "count": 3
+   },
+   {
+    "id": "ex3-51",
+    "count": 3
+   },
+   {
+    "id": "ex3-48",
+    "count": 2
+   },
+   {
+    "id": "ex3-54",
+    "count": 3
+   },
+   {
+    "id": "ex3-3",
+    "count": 2
+   },
+   {
+    "id": "ex1-48",
+    "count": 3
+   },
+   {
+    "id": "ex1-14",
+    "count": 1
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-91",
+    "count": 2
+   },
+   {
+    "id": "ex1-82",
+    "count": 2
+   },
+   {
+    "id": "ex1-90",
+    "count": 2
+   },
+   {
+    "id": "ex1-106",
+    "count": 23
+   }
+  ]
+ },
+ {
+  "name": "Dragon Dancer Valentina",
+  "first_day": 4,
+  "deck": "Second Half of the Dragon",
+  "stars": 3,
+  "prize_cards": 4,
+  "says": {
+   "meet": "I'm the back legs. It's a very important part of the dragon.",
+   "repeat": "They've made me the middle. It's going well.",
+   "first_win": "My half's fine. It's the front half that lost.",
+   "rematch_win": "I'll be in here if you need me. I can't get out.",
+   "loss": "And everybody bows! Both ends!"
+  },
+  "cards": [
+   {
+    "id": "ex3-50",
+    "count": 4
+   },
+   {
+    "id": "ex3-42",
+    "count": 3
+   },
+   {
+    "id": "ex3-10",
+    "count": 2
+   },
+   {
+    "id": "ex3-26",
+    "count": 3
+   },
+   {
+    "id": "ex3-14",
+    "count": 2
+   },
+   {
+    "id": "ex3-75",
+    "count": 3
+   },
+   {
+    "id": "ex3-2",
+    "count": 2
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-82",
+    "count": 3
+   },
+   {
+    "id": "ex2-88",
+    "count": 2
+   },
+   {
+    "id": "ex1-91",
+    "count": 1
+   },
+   {
+    "id": "ex2-93",
+    "count": 3
+   },
+   {
+    "id": "ex1-108",
+    "count": 11
+   },
+   {
+    "id": "ex1-106",
+    "count": 11
+   }
+  ]
+ },
+ {
+  "name": "Sound Engineer Clementina",
+  "first_day": 4,
+  "deck": "Can You Hear That",
+  "stars": 3,
+  "prize_cards": 4,
+  "says": {
+   "meet": "Can you hear that hum? Good. Nobody else can. They've stopped inviting me.",
+   "repeat": "It's an F sharp. I've had to move house.",
+   "first_win": "Silence. Lovely, actually.",
+   "rematch_win": "I'll listen back to that and cry.",
+   "loss": "Turn it UP!"
+  },
+  "cards": [
+   {
+    "id": "ex3-79",
+    "count": 4
+   },
+   {
+    "id": "ex3-47",
+    "count": 3
+   },
+   {
+    "id": "ex3-4",
+    "count": 3
+   },
+   {
+    "id": "ex2-75",
+    "count": 3
+   },
+   {
+    "id": "ex2-21",
+    "count": 2
+   },
+   {
+    "id": "ex3-55",
+    "count": 3
+   },
+   {
+    "id": "ex3-29",
+    "count": 2
+   },
+   {
+    "id": "ex3-5",
+    "count": 1
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-82",
+    "count": 3
+   },
+   {
+    "id": "ex1-91",
+    "count": 2
+   },
+   {
+    "id": "ex2-88",
+    "count": 1
+   },
+   {
+    "id": "ex1-105",
+    "count": 12
+   },
+   {
+    "id": "ex1-104",
+    "count": 11
+   }
+  ]
+ },
+ {
+  "name": "Lifeguard Octavian",
+  "first_day": 4,
+  "deck": "Nobody Swims Here",
+  "stars": 3,
+  "prize_cards": 4,
+  "says": {
+   "meet": "I've been a lifeguard for eleven years. There isn't a pool. There was a mix-up.",
+   "repeat": "I rescued a duck today. It didn't want me to.",
+   "first_win": "I'm out of my depth.",
+   "rematch_win": "I'll blow my whistle. I'm allowed one a day.",
+   "loss": "Everybody out of the water!"
+  },
+  "cards": [
+   {
+    "id": "ex3-58",
+    "count": 4
+   },
+   {
+    "id": "ex3-39",
+    "count": 3
+   },
+   {
+    "id": "ex3-92",
+    "count": 1
+   },
+   {
+    "id": "ex3-54",
+    "count": 3
+   },
+   {
+    "id": "ex3-13",
+    "count": 2
+   },
+   {
+    "id": "ex1-77",
+    "count": 3
+   },
+   {
+    "id": "ex1-19",
+    "count": 2
+   },
+   {
+    "id": "ex1-99",
+    "count": 1
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-82",
+    "count": 3
+   },
+   {
+    "id": "ex1-91",
+    "count": 2
+   },
+   {
+    "id": "ex3-87",
+    "count": 3
+   },
+   {
+    "id": "ex1-106",
+    "count": 23
+   }
+  ]
+ },
+ {
+  "name": "Locksmith Griselda",
+  "first_day": 4,
+  "deck": "Locked Out",
+  "stars": 3,
+  "prize_cards": 4,
+  "says": {
+   "meet": "I'm locked out. Yes, I know. Yes, I'm aware. Everybody's said it.",
+   "repeat": "I got back in. My keys are now out here.",
+   "first_win": "That's got me picked.",
+   "rematch_win": "I'll let myself out. I won't, will I?",
+   "loss": "Click! Open sesame!"
+  },
+  "cards": [
+   {
+    "id": "ex1-25",
+    "count": 4
+   },
+   {
+    "id": "ex1-37",
+    "count": 3
+   },
+   {
+    "id": "ex2-95",
+    "count": 1
+   },
+   {
+    "id": "ex2-71",
+    "count": 2
+   },
+   {
+    "id": "ex2-23",
+    "count": 2
+   },
+   {
+    "id": "ex3-21",
+    "count": 3
+   },
+   {
+    "id": "ex2-9",
+    "count": 3
+   },
+   {
+    "id": "ex3-71",
+    "count": 3
+   },
+   {
+    "id": "ex3-28",
+    "count": 2
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-82",
+    "count": 2
+   },
+   {
+    "id": "ex1-91",
+    "count": 2
+   },
+   {
+    "id": "ex1-94",
+    "count": 4
+   },
+   {
+    "id": "ex1-105",
+    "count": 10
+   },
+   {
+    "id": "ex1-104",
+    "count": 9
+   }
+  ]
+ },
+ {
+  "name": "Snow Globe Maker Isidore",
+  "first_day": 4,
+  "deck": "Shake Well",
+  "stars": 3,
+  "prize_cards": 4,
+  "says": {
+   "meet": "I make little cities with snow in. I've put you in one. You're by the bin.",
+   "repeat": "I've moved you. You're next to a lamp now.",
+   "first_win": "Oh, that's cracked it.",
+   "rematch_win": "I need to settle. Give me a minute.",
+   "loss": "Shaken! Not stirred, that's somebody else!"
+  },
+  "cards": [
+   {
+    "id": "ex3-44",
+    "count": 4
+   },
+   {
+    "id": "ex2-84",
+    "count": 3
+   },
+   {
+    "id": "ex2-50",
+    "count": 2
+   },
+   {
+    "id": "ex3-73",
+    "count": 4
+   },
+   {
+    "id": "ex3-6",
+    "count": 3
+   },
+   {
+    "id": "ex3-16",
+    "count": 3
+   },
+   {
+    "id": "ex2-54",
+    "count": 2
+   },
+   {
+    "id": "ex2-26",
+    "count": 2
+   },
+   {
+    "id": "ex1-101",
+    "count": 1
+   },
+   {
+    "id": "ex1-89",
+    "count": 4
+   },
+   {
+    "id": "ex1-92",
+    "count": 3
+   },
+   {
+    "id": "ex1-86",
+    "count": 3
+   },
+   {
+    "id": "ex1-82",
+    "count": 2
+   },
+   {
+    "id": "ex1-91",
+    "count": 1
+   },
+   {
+    "id": "ex1-106",
+    "count": 11
+   },
+   {
+    "id": "ex1-107",
+    "count": 12
+   }
+  ]
+ }
+]
