@@ -2,14 +2,45 @@
 from pathlib import Path
 from random import Random
 from PIL import Image, ImageDraw
-from room_kit import PROJECT
+from room_kit import PROJECT, sign
 from town_kit import Town, windows
 import goldridge_art as a
+import goldridge_town as g
 
 # Left, right, back, front, stairs down to the next street.
 LEVELS = [(624,2624,256,496,(1152,2192)),(400,2784,656,896,(816,1680,2464)),
           (272,2928,1056,1296,(1312,2240)),(160,2832,1456,1664,(672,1728,2576)),
           (352,2736,1824,2056,())]
+
+# The houses of each street: (middle, foot, what stands there). See goldridge_town.house.
+STREETS = [
+    [(690,332,'workshop_green'),(1122,326,'hut'),(1240,330,'workshop_blue'),(1412,334,'rust3'),(1498,338,'cream4+'),
+     (1584,334,'timber_house'),(1672,336,'slate3'),(1786,332,'crimson_house'),(1880,336,'sage4'),
+     (2262,332,'honey3'),(2350,336,'cream4'),(2438,334,'stone_cottage'),(2536,336,'rust4')],
+    [(470,736,'sage4'),(556,740,'cream5'),(642,736,'orange_shop'),(730,738,'slate4+'),(818,738,'honey5'),(906,732,'crimson_house'),(1000,738,'rose3'),
+     (1270,742,'bakery'),(1358,746,'cream4'),(1444,748,'rust5'),(1530,748,'sage3+'),(1622,744,'timber_house'),
+     (1898,738,'honey4'),(1984,736,'rose5'),(2072,738,'anchor_house'),
+     (2320,744,'cream3+'),(2406,746,'slate5'),(2494,742,'purple_house'),(2582,744,'honey4'),(2668,744,'rust3+')],
+    [(334,1118,'stone_cottage'),(424,1120,'rust4'),(510,1120,'cream5'),(596,1120,'honey3+'),(684,1118,'farmhouse'),
+     (1290,1120,'timber_house'),(1376,1122,'rose4'),(1464,1118,'grocer'),(1552,1122,'slate4'),(1638,1122,'honey3'),
+     (2116,1100,'sage3'),(2202,1102,'rust4'),(2290,1100,'crimson_house'),(2394,1104,'cream3+'),
+     (2560,1130,'slate4'),(2646,1130,'honey5'),(2732,1128,'cottage_orange'),(2824,1130,'sage4')],
+    [(1420,1518,'cream4+'),(1506,1520,'rust5'),(1592,1516,'timber_house'),(1678,1518,'honey4'),(1764,1518,'slate3+'),
+     (1858,1530,'anchor_house'),(1948,1534,'rose4'),(2034,1534,'cream5'),(2122,1530,'bakery'),
+     (2360,1536,'sage4'),(2446,1538,'honey3+'),(2534,1534,'crimson_house'),(2622,1536,'cream4'),(2712,1534,'workshop_green')],
+    [(410,1894,'workshop_blue'),(496,1896,'cream4'),(582,1896,'honey5'),
+     (1150,1894,'olive_house'),(1236,1896,'rust3+'),(1322,1896,'slate4'),(1410,1894,'stone_cottage'),
+     (2096,1894,'purple_house'),(2184,1896,'cream3+'),(2272,1896,'honey4'),(2358,1896,'sage5'),(2446,1894,'orange_shop'),(2660,1896,'rust4')]]
+# What lines the seaward side of each street, between the stairs.
+FRONTS = [
+    [('yard',660,900),('garden',930,1060),('garden',1250,1400),('cafe',1420,1560),('beds',1580,1770),('garden',1800,1980),('market',2290,2420),('garden',2440,2570)],
+    [('garden',440,560),('wash',576,690),('plot',900,1080),('garden',1100,1250),('beds',1262,1380),('garden',1540,1600),('cafe',1846,1960),
+     ('garden',1980,2160),('wash',2176,2290),('plot',2300,2390),('garden',2550,2720)],
+    [('plot',310,470),('wash',490,600),('garden',620,800),('beds',820,950),('cafe',990,1200),('garden',1400,1560),('yard',1580,1730),('garden',1750,1900),
+     ('beds',1930,2060),('garden',2070,2160),('market',2320,2530),('garden',2560,2720),('wash',2740,2860)],
+    [('garden',210,370),('beds',440,600),('garden',750,900),('wash',920,1010),('garden',1080,1240),('plot',1260,1440),('market',1540,1660),
+     ('garden',1810,1990),('cafe',2100,2220),('garden',2240,2400),('yard',2420,2520),('garden',2650,2780)],
+    [('garden',400,590),('wash',690,800),('beds',820,940),('cafe',1010,1140),('garden',1170,1380),('garden',2380,2560),('beds',2580,2700)]]
 
 
 def stops(t,points,spots):
@@ -46,33 +77,49 @@ def lift(t,x,y):
         light(t,u,y+14)
 
 
-def row(t,x,y,count,style):
-    for k in range(count):
-        u=x+84*k
-        im=a.tenement(style+k//3,4+(k+style)%3)
-        t.build(im,u,y,depth=72,glow=windows(im,t.rng,.6,.12))
-        t.ground.alpha_composite(a.steps(30,16),(u-15,y))
-        if k%3==1:
-            t.build(a.yucca(k),u+30,y+14,depth=6)
-    fence(t,x-42,u+42,y+28)
-    t.solid(x-42,y-12,84*count,40)
-    light(t,x-49,y+32)
+def board(t,text,x,y,colour):
+    """A shop's name in letters twice the usual size."""
+    im=sign(text,colour)
+    im=im.resize((im.width*2,im.height*2),Image.NEAREST)
+    t.over.alpha_composite(im,(x-im.width//2,y))
 
 
-def inn(t,x,y,shop=False):
-    for i in (-1,1):
-        im=a.tenement(1 if shop else 0,4)
-        t.build(im,x+84*i,y,depth=72,glow=windows(im,t.rng,.6,.1))
-    im=a.tenement(0 if shop else 1,5)
-    t.build(im,x,y,depth=72,glow=windows(im,t.rng,.6,.1))
+def inn(t,x,y):
+    """The Gold Pan: cream walls, red roofs and a pan as big as a door."""
+    for i,floors in ((-1,4),(1,4),(0,5)):
+        im=g.painted(1,floors,'cream')
+        if i: g.shop_front(im,g.AWNINGS[0],3+i)
+        t.build(im,x+84*i,y,depth=72,glow=windows(im,t.rng,.8,.1))
     d=ImageDraw.Draw(t.over)
-    for u in (x-126,x+46):
-        for j in range(10):
-            d.rectangle((u+j*8,y-43,u+j*8+7,y-29),a.CREAM if j%2 else a.COPPER if shop else '#aa4336')
-    t.sign('ASSAY OFFICE' if shop else 'THE GOLD PAN',x,y-46,(81,43,38,255),over=False)
+    d.ellipse((x-24,y-150,x+24,y-102),'#a8682c',a.INK)
+    d.ellipse((x-20,y-147,x+20,y-107),'#f0b83e',a.INK)
+    d.ellipse((x-13,y-140,x+13,y-114),'#ffe07a','#c07a2b')
+    d.arc((x-17,y-144,x+17,y-110),200,260,'#fff6d8',2)
+    board(t,'THE GOLD PAN',x,y-74,(132,44,38,255))
+    for u in (x-112,x+112):
+        t.build(g.barrel(),u,y+12,depth=8)
     for u in (x-57,x+57):
         light(t,u,y+6)
-    t.door('Goldridge_Card_Shop' if shop else 'Goldridge_Inn',x,y-6,'below')
+    t.door('Goldridge_Inn',x,y-6,'below')
+
+
+def assay_office(t,x,y):
+    """The card shop: mint walls, gold awnings, two giant cards beside the name."""
+    for i,floors in ((-1,3),(1,3),(0,4)):
+        im=g.painted(0,floors,'mint')
+        if i: g.shop_front(im,g.AWNINGS[2],8+i)
+        t.build(im,x+84*i,y,depth=72,glow=windows(im,t.rng,.8,.1))
+    d=ImageDraw.Draw(t.over)
+    for u,c in ((x-84,'#4c86b0'),(x+84,'#c5483c')):
+        d.rounded_rectangle((u-15,y-104,u+15,y-62),3,'#f0c850',a.INK)
+        d.rectangle((u-11,y-98,u+11,y-83),c,a.INK)
+        d.ellipse((u-6,y-96,u+6,y-85),a.CREAM,a.INK)
+        for v in (y-78,y-73,y-68):
+            d.line((u-10,v,u+10,v),'#8a5540')
+    board(t,'ASSAY OFFICE',x,y-74,(46,92,92,255))
+    for u in (x-57,x+57):
+        light(t,u,y+6)
+    t.door('Goldridge_Card_Shop',x,y-6,'below')
 
 
 def harbour():
@@ -81,7 +128,7 @@ def harbour():
     t.fill('deep',0,0,t.w,t.h)
     d=ImageDraw.Draw(t.ground)
     outcrops(t)
-    rock=a.crag(384,192,4)
+    rock=g.calm(a.crag(384,192,4))
     cobble=a.cobbles()
     # Carve out the connected walking surface before adding furniture.
     mask=Image.new('L',(t.w,t.h),255)
@@ -89,6 +136,7 @@ def harbour():
     for i,(l,r,b,f,stairs) in enumerate(LEVELS):
         top=b-160 if i else 0
         t.pave(rock,l,top,r,f)
+        g.shade_rock(t,l,r,top,b)
         t.pave(cobble,l,b,r,f)
         m.rectangle((l+12,b+4,r-12,f-9),0)
         for edge in (l,r-12):
@@ -101,10 +149,6 @@ def harbour():
             start=u+48
         for u in (l+30,r-30):
             light(t,u,f-26)
-        for u in range(l+50,r-32,94):
-            if any(abs(u-x)<85 for x in stairs): continue
-            if t.rng.random()<.4:
-                t.build(a.yucca(u),u,f-12,depth=7)
         if i:
             for u in LEVELS[i-1][-1]:
                 t.ground.alpha_composite(a.steps(96,176),(u-48,top-8))
@@ -138,26 +182,17 @@ def harbour():
         t.build(a.ore_cart(x!=818),x,387,depth=10)
     for x in (892,1076):
         light(t,x,358)
-    row(t,1408,336,4,2)
+    for x,base,what in STREETS[0]: g.house(t,x,base,what)
     lift(t,2100,340)
     # Upper street and seaward balcony.
-    row(t,522,738,5,1)
-    row(t,1330,748,4,0)
-    row(t,1844,736,3,2)
-    row(t,2360,744,4,1)
-    for x in (984,1092,1830,1990,2304):
-        t.set('bench',x,857,depth=9)
+    for x,base,what in STREETS[1]: g.house(t,x,base,what)
     # Nugget Street.
-    row(t,390,1120,4,2)
+    for x,base,what in STREETS[2]: g.house(t,x,base,what)
     inn(t,1104,1136)
-    inn(t,1944,1140,True)
-    row(t,2560,1130,4,0)
+    assay_office(t,1944,1140)
     t.set('table_grey',2168,1154,depth=14)
     for x in (2144,2194):
         t.set('crate',x,1154,depth=10)
-    for x in (1364,1494):
-        t.build(a.pine(x%7),x,1150,depth=12)
-    t.set('bench',1424,1150,depth=10)
     # Train emerging from a rock cutting, with a brass exit gate.
     train_im=Image.open(train/'Train.webp').convert('RGBA')
     t.ground.alpha_composite(a.track(1060),(200,1486))
@@ -170,18 +205,17 @@ def harbour():
     t.door('Port_Silver_Station',724,1520,'below',(54,16))
     for x in (346,542,890,1166):
         light(t,x,1550)
-    row(t,1450,1518,3,1)
-    row(t,1900,1540,6,0)
+    for x,base,what in STREETS[3]: g.house(t,x,base,what)
     # Fish market, sail lofts, promenade.
-    row(t,474,1896,3,0)
-    row(t,2336,1896,4,2)
+    for x,base,what in STREETS[4]: g.house(t,x,base,what)
     for i,x in enumerate((868,960,1052,1820,1912,2004)):
         t.set(('stall_blue','stall_red','stall_pink')[i%3],x,1918,depth=26)
         t.set('crate',x+34,1922,depth=10)
     for x in (780,1160,1416,1720,2108,2260):
         light(t,x,2008)
-    for x in (1220,1280,2176,2236):
-        t.set('bench',x,1894,depth=10)
+    for k,(level,plan) in enumerate(zip(LEVELS,FRONTS)): g.front(t,level[3],plan)
+    g.waterfall(t,1744,1806,896,1070)
+    g.basin(t,1732,1818,1056,1108)
     # Weathered patches, wildflowers and ore tubs at the terrace ends.
     for l,r,b,f,stairs in LEVELS:
         for x in (l+68,r-76):
@@ -213,7 +247,7 @@ def outcrops(t):
                 y=b-140+k*31
                 w=rng.randint(3,10)*16
                 u=x-w if side<0 else x
-                t.pave(a.crag(128,96,k%3),u,y,u+w,y+64)
+                t.pave(g.calm(a.crag(128,96,k%3)),u,y,u+w,y+64)
                 if k%3:
                     t.build(a.pine(k%5),u+w//2,y+34,solid=False)
     for x in range(680,2580,40):
@@ -242,8 +276,8 @@ def detail(t):
                 u,v=x+rng.randrange(19),y+rng.randrange(9)
                 d.line((u,v,u+3,v-1),rng.choice(('#7e6b65','#dcb87e','#916c4a')))
     # Covered ore bridge across a cleft on the upper street.
+    g.waterfall(t,1744,1806,496,660)
     for y in range(505,656,14):
-        d.rectangle((1712,y,1819,y+13),'#3b3548')
         d.line((1712,y,1733,y+10,1736,y+14),'#61536a',8)
         d.line((1819,y,1792,y+6,1788,y+14),'#695667',9)
     for x in range(1700,1830,10):
