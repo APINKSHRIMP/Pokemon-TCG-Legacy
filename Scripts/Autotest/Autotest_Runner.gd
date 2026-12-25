@@ -29,6 +29,8 @@ extends Node
 #   --reset-usage       start the cumulative CPU-usage tally from zero (the old cpu_usage.json is archived with a date)
 #   --opponent=NAME     with --real: only that opponent (the placement tool's DECK TEST)
 #   --vs=benchmark|PATH with --real: the bot's decks -- every starter deck in turn (the difficulty benchmark),
+#   --cast=PATH         with --real: the opponents come from this list of people with their "cards" (Docs/Chapter_3/Inbox),
+#                       for decks that aren't in the game yet
 #   --per=N             with --real and no --opponent: N matches against EVERY real opponent in turn
 #   --rate              at the end, write each opponent's CPU win rate to Opponent_Ratings.json
 #                       (only a --vs=benchmark run sets their stars)
@@ -91,6 +93,7 @@ var opt_worker := "0"              # --worker=<id>: keeps parallel jobs' scratch
 var opt_tutorial := ""
 var opt_opponent := ""             # --opponent=NAME: --real against this one opponent only
 var opt_vs := ""                   # --vs=benchmark|PATH: the bot's decks for --real
+var opt_cast := ""                 # --cast=PATH: people with decks who aren't in the game yet
 var opt_bot_all := false           # --bot-decks=all: the bot plays a RANDOM deck from every opponent + starter deck (league bonus sims)
 var opt_per := 0                   # --per=N: N matches per real opponent
 var opt_rate := false              # --rate: record win rates in Opponent_Ratings.json
@@ -301,6 +304,7 @@ func _parse_args() -> void:
 			"tutorial": opt_tutorial = v
 			"opponent": opt_opponent = v
 			"vs": opt_vs = v
+			"cast": opt_cast = v
 			"bot-decks": opt_bot_all = (v == "all")
 			"per": opt_per = int(v)
 			"rate": opt_rate = true
@@ -495,7 +499,7 @@ func _play_match(i: int) -> void:
 			if opt_per > 0:
 				entry_i = int(i / opt_per) % real_entries.size()
 			var entry: Dictionary = real_entries[entry_i]
-			o_deck = _read_deck_file(AssetLookup.deck_path(entry["deck"]))
+			o_deck = entry["cards"] if entry.has("cards") else _read_deck_file(AssetLookup.deck_path(entry["deck"]))
 			cur_cpu_deck = String(entry["deck"])
 			opp_data = real_opponent_data_for(entry)
 			if opt_bot_all and not all_deck_files.is_empty():
@@ -970,6 +974,11 @@ var balance: Dictionary = {}          # label -> {"games", "cpu_wins", "bot_wins
 ## rules) laid over who they are (All_NPC_Constant_Data.json, which holds the deck).
 func _load_real_entries() -> void:
 	real_entries = []
+	if opt_cast != "":
+		for person: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(opt_cast)):
+			_add_real_entry(person["name"], person)
+			real_entries[-1]["cards"] = person["cards"]
+		return
 	var people: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GameState.NPC_CONSTANT_DATA_PATH))["opponents"]
 	var placed: Dictionary = {}
 	const FOLDER := "res://NPC_and_Opponent_Data/Characters/"
