@@ -2,7 +2,7 @@
 from random import Random
 import numpy as np
 from PIL import Image, ImageDraw
-from town_kit import building, flower, prop, windows
+from town_kit import flower, prop, windows
 from room_kit import sign
 import goldridge_art as a
 
@@ -19,13 +19,103 @@ def rgba(c):
     return tuple(int(c[i:i+2],16) for i in (1,3,5))+(255,)
 
 
-def painted(style,floors,paint):
-    """A timber house in one of the paints."""
-    px=np.array(a.tenement(style,floors) if floors>1 else a.cottage(style))
+def tiled(d,rows,colours):
+    """Roof tiles between a left and a right edge that change from row to row."""
+    dark,mid,high=colours
+    for k,(y,l,r) in enumerate(rows):
+        d.rectangle((l,y,r,y+3),mid)
+        d.line((l,y,r,y),high)
+        for u in range(l+3+k%2*4,r,8):
+            d.line((u,y+1,u,y+3),dark)
+
+
+def pitched(d,colours):
+    """A roof along the street with two little windows in it."""
+    d.rectangle((66,1,75,16),'#98503d',a.INK); a.joist(d,64,0,14,4)
+    d.polygon([(10,8),(78,8),(88,41),(0,41)],colours[0],a.INK)
+    tiled(d,[(y,10-(y-8)*10//33+1,78+(y-8)*10//33-1) for y in range(9,40,4)],colours)
+    a.joist(d,8,5,73,5)
+    for x in (24,64):
+        d.rectangle((x-9,20,x+9,38),a.PINE,a.INK)
+        a.sash(d,x-5,23,11,13)
+        d.polygon([(x-13,21),(x,11),(x+13,21)],colours[1],a.INK)
+        d.line((x-11,20,x,12,x+11,20),colours[2])
+    a.joist(d,0,39,88,5)
+
+
+def false_front(d,colours,wall):
+    """The boards of the front go up past the roof, in steps, under a heavy cornice."""
+    d.polygon([(7,42),(7,22),(22,22),(22,9),(66,9),(66,22),(81,22),(81,42)],wall[0],a.INK)
+    for y in range(12,42,5):
+        l,r=(23,65) if y<22 else (8,80)
+        d.line((l,y,r,y),wall[1]); d.line((l,y+1,r,y+1),wall[2])
+    a.sash(d,37,18,13,16)
+    for l,w,y in ((18,52,5),(3,21,18),(64,21,18)):
+        a.joist(d,l,y,w,6)
+        for u in range(l+3,l+w-3,6):
+            d.rectangle((u,y+6,u+2,y+8),colours[1],a.INK)
+    a.joist(d,3,39,82,5)
+
+
+def half_hip(d,colours):
+    """A steep roof with its point cut off."""
+    d.rectangle((13,6,22,30),'#98503d',a.INK); a.joist(d,11,4,14,5)
+    d.polygon([(0,40),(26,7),(62,7),(88,40)],colours[0],a.INK)
+    tiled(d,[(y,27-(y-8)*26//32,61+(y-8)*26//32) for y in range(9,39,4)],colours)
+    d.line((0,40,26,7,62,7,88,40),a.EDGE,2)
+    d.rectangle((33,16,55,38),a.PINE,a.INK)
+    a.sash(d,37,20,15,15)
+    a.joist(d,30,13,29,5)
+    a.joist(d,0,39,88,5)
+
+
+def workshop_door(im):
+    """Two leaves wide enough for a cart, and a lamp over them."""
+    d=ImageDraw.Draw(im)
+    h=im.height
+    d.rectangle((10,h-34,78,h-11),a.PINE,a.INK)
+    for x in (24,45):
+        d.rectangle((x,h-32,x+19,h-3),'#5b7a6c',a.INK)
+        for u in range(x+4,x+19,4):
+            d.line((u,h-31,u,h-4),'#46604f')
+        d.line((x+2,h-5,x+17,h-30),a.EDGE,2)
+        d.rectangle((x+1,h-31,x+18,h-29),a.EDGE)
+    for x in (12,68):
+        a.sash(d,x,h-29,8,14)
+    d.rectangle((20,h-2,68,h-1),'#bca687',a.INK)
+    return im
+
+
+ROOF_COLOURS=(('#24485b',a.COPPER,a.MINT),('#783c3b','#b95139','#ed9560'),('#394158','#576283','#9da7b4'))
+
+
+def painted(style,floors,paint,roof='g'):
+    """A timber house in one of the paints. Roofs: g gable, p pitched, f false front, h half hip."""
+    im=a.tenement(style,floors)
+    if roof!='g':
+        im.paste((0,0,0,0),(0,0,89,42))
+        d=ImageDraw.Draw(im)
+        colours=ROOF_COLOURS[style%3]
+        if roof=='f': false_front(d,colours,PAINTS['honey'])
+        else: (pitched if roof=='p' else half_hip)(d,colours)
+    px=np.array(im)
     was=[(px==rgba(c)).all(axis=2) for c in PAINTS['honey']]
     for there,c in zip(was,PAINTS[paint]):
         px[there]=rgba(c)
     return Image.fromarray(px)
+
+
+def flower_boxes(im,floors,seed):
+    """Something red and yellow on every balcony."""
+    d=ImageDraw.Draw(im)
+    r=Random(seed)
+    for k in range(floors-1):
+        y=im.height-49-32*k
+        for x in (6,62):
+            for u in range(x,x+22,4):
+                d.rectangle((u,y,u+3,y+2),'#4d7d46')
+                d.point((u+r.randrange(3),y),r.choice(('#e9554d','#f4c542','#f6f1e4','#d77fc0')))
+                d.point((u+1,y-1),'#64944d')
 
 
 def shop_front(im,colours,goods):
@@ -131,23 +221,25 @@ ICONS=('bread','boot','cup','key','leaf','fish')
 
 
 def house(t,x,base,what):
-    """'cream3' a painted house of so many floors, 'cream3+' with a shop below, or a building by name."""
-    shop=what.endswith('+')
-    name=what.rstrip('+')
-    if name[-1].isdigit() and name[:-1] in PAINTS:
-        style=(x//7)%3
-        im=painted(style,int(name[-1]),name[:-1])
-        if shop:
-            shop_front(im,AWNINGS[(x//11)%5],x)
-        t.build(im,x,base,depth=64,glow=windows(im,t.rng,.6,.12))
-        t.ground.alpha_composite(a.steps(30,10),(x-15,base))
-        if shop:
-            hanging_sign(ImageDraw.Draw(t.over),x+24,base-62,ICONS[(x//13)%6])
-        elif x%2:
-            t.build(a.yucca(x),x+31,base+8,depth=6)
-        return
-    im=building(name)
-    t.build(im,x,base,depth=60,glow=windows(im,t.rng,.6))
+    """'cream3' a painted house of so many floors, with a letter behind it for the roof; '+' a shop below, '=' a workshop."""
+    shop,works=what[-1]=='+',what[-1]=='='
+    name=what.rstrip('+=')
+    roof=name[-1] if name[-1].isalpha() else 'gphf'[(x//9)%4]
+    name=name.rstrip('gphf')
+    floors=int(name[-1])
+    im=painted((x//7)%3,floors,name[:-1],roof)
+    if shop:
+        shop_front(im,AWNINGS[(x//11)%5],x)
+    elif works:
+        workshop_door(im)
+    if x%3==0:
+        flower_boxes(im,floors,x)
+    t.build(im,x,base,depth=64,glow=windows(im,t.rng,.6,.05))
+    t.ground.alpha_composite(a.steps(30,10),(x-15,base))
+    if shop:
+        hanging_sign(ImageDraw.Draw(t.over),x+24,base-62,ICONS[(x//13)%6])
+    elif x%2:
+        t.build(a.yucca(x),x+31,base+8,depth=6)
 
 
 def garden(t,x0,x1,f,seed):

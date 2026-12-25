@@ -14,23 +14,23 @@ LEVELS = [(624,2624,256,496,(1152,2192)),(400,2784,656,896,(816,1680,2464)),
 
 # The houses of each street: (middle, foot, what stands there). See goldridge_town.house.
 STREETS = [
-    [(690,332,'workshop_green'),(1122,326,'hut'),(1240,330,'workshop_blue'),(1412,334,'rust3'),(1498,338,'cream4+'),
-     (1584,334,'timber_house'),(1672,336,'slate3'),(1786,332,'crimson_house'),(1880,336,'sage4'),
-     (2262,332,'honey3'),(2350,336,'cream4'),(2438,334,'stone_cottage'),(2536,336,'rust4')],
-    [(470,736,'sage4'),(556,740,'cream5'),(642,736,'orange_shop'),(730,738,'slate4+'),(818,738,'honey5'),(906,732,'crimson_house'),(1000,738,'rose3'),
-     (1270,742,'bakery'),(1358,746,'cream4'),(1444,748,'rust5'),(1530,748,'sage3+'),(1622,744,'timber_house'),
-     (1898,738,'honey4'),(1984,736,'rose5'),(2072,738,'anchor_house'),
-     (2320,744,'cream3+'),(2406,746,'slate5'),(2494,742,'purple_house'),(2582,744,'honey4'),(2668,744,'rust3+')],
-    [(334,1118,'stone_cottage'),(424,1120,'rust4'),(510,1120,'cream5'),(596,1120,'honey3+'),(684,1118,'farmhouse'),
-     (1290,1120,'timber_house'),(1376,1122,'rose4'),(1464,1118,'grocer'),(1552,1122,'slate4'),(1638,1122,'honey3'),
-     (2116,1100,'sage3'),(2202,1102,'rust4'),(2290,1100,'crimson_house'),(2394,1104,'cream3+'),
-     (2560,1130,'slate4'),(2646,1130,'honey5'),(2732,1128,'cottage_orange'),(2824,1130,'sage4')],
-    [(1420,1518,'cream4+'),(1506,1520,'rust5'),(1592,1516,'timber_house'),(1678,1518,'honey4'),(1764,1518,'slate3+'),
-     (1858,1530,'anchor_house'),(1948,1534,'rose4'),(2034,1534,'cream5'),(2122,1530,'bakery'),
-     (2360,1536,'sage4'),(2446,1538,'honey3+'),(2534,1534,'crimson_house'),(2622,1536,'cream4'),(2712,1534,'workshop_green')],
-    [(410,1894,'workshop_blue'),(496,1896,'cream4'),(582,1896,'honey5'),
-     (1150,1894,'olive_house'),(1236,1896,'rust3+'),(1322,1896,'slate4'),(1410,1894,'stone_cottage'),
-     (2096,1894,'purple_house'),(2184,1896,'cream3+'),(2272,1896,'honey4'),(2358,1896,'sage5'),(2446,1894,'orange_shop'),(2660,1896,'rust4')]]
+    [(690,332,'slate2='),(1122,326,'sage2p'),(1240,330,'rust3='),(1412,334,'rust3'),(1498,338,'cream4+'),
+     (1584,334,'mint3'),(1672,336,'slate3'),(1786,332,'rose3'),(1880,336,'sage4'),
+     (2262,332,'honey3'),(2350,336,'cream4'),(2438,334,'rust2p'),(2536,336,'rust4')],
+    [(470,736,'sage4'),(556,740,'cream5'),(642,736,'honey2+'),(730,738,'slate4+'),(818,738,'honey5'),(906,732,'mint3+'),(1000,738,'rose3'),
+     (1270,742,'rose3+'),(1358,746,'cream4'),(1444,748,'rust5'),(1530,748,'sage3+'),(1622,744,'mint4'),
+     (1898,738,'honey4'),(1984,736,'rose5'),(2072,738,'mint3'),
+     (2320,744,'cream3+'),(2406,746,'slate5'),(2494,742,'cream3'),(2582,744,'honey4'),(2668,744,'rust3+')],
+    [(334,1118,'mint3'),(424,1120,'rust4'),(510,1120,'cream5'),(596,1120,'honey3+'),(684,1118,'mint2'),
+     (1290,1120,'sage4'),(1376,1122,'rose4'),(1464,1118,'sage3+'),(1552,1122,'slate4'),(1638,1122,'honey3'),
+     (2116,1100,'sage3'),(2202,1102,'rust4'),(2290,1100,'mint2'),(2394,1104,'cream3+'),
+     (2560,1130,'slate4'),(2646,1130,'honey5'),(2732,1128,'rust2p'),(2824,1130,'sage4')],
+    [(1420,1518,'cream4+'),(1506,1520,'rust5'),(1592,1516,'rose3'),(1678,1518,'honey4'),(1764,1518,'slate3+'),
+     (1858,1530,'mint2+'),(1948,1534,'rose4'),(2034,1534,'cream5'),(2122,1530,'sage3+'),
+     (2360,1536,'sage4'),(2446,1538,'honey3+'),(2534,1534,'slate3'),(2622,1536,'cream4'),(2712,1534,'rust2=')],
+    [(410,1894,'slate3='),(496,1896,'cream4'),(582,1896,'honey5'),
+     (1150,1894,'mint3'),(1236,1896,'rust3+'),(1322,1896,'slate4'),(1410,1894,'mint2p'),
+     (2096,1894,'rose3'),(2184,1896,'cream3+'),(2272,1896,'honey4'),(2358,1896,'sage5'),(2446,1894,'cream3+'),(2660,1896,'rust4')]]
 # What lines the seaward side of each street, between the stairs.
 FRONTS = [
     [('yard',660,900),('garden',930,1060),('garden',1250,1400),('cafe',1420,1560),('beds',1580,1770),('garden',1800,1980),('market',2290,2420),('garden',2440,2570)],
@@ -158,7 +158,9 @@ def harbour():
         for edge in (l,r):
             for k in range(6):
                 x=edge+(1 if edge==l else -1)*t.rng.randrange(6,155)
-                t.build(a.pine(k),x,t.rng.randrange(top+80,b+16),solid=False)
+                y=t.rng.randrange(top+80,b+16)
+                if any(abs(x-u)<96 for u in (LEVELS[i-1][-1] if i else ())): continue
+                t.build(a.pine(k),x,y,solid=False)
     detail(t)
     # The pier has an open landward end and a fishing apron.
     for y in range(2032,2320,8):
@@ -220,8 +222,9 @@ def harbour():
     g.waterfall(t,1744,1806,896,1070)
     g.basin(t,1732,1818,1056,1108)
     # Weathered patches, wildflowers and ore tubs at the terrace ends.
-    for l,r,b,f,stairs in LEVELS:
+    for (l,r,b,f,stairs),row in zip(LEVELS,STREETS):
         for x in (l+68,r-76):
+            if any(abs(x-u)<72 for u,_,_ in row): continue
             t.build(a.ore_cart(False),x,b+85,depth=9)
             for u in (-9,2,9):
                 t.build(a.yucca(x+u),x+u,b+71,solid=False)
@@ -297,9 +300,9 @@ def detail(t):
         for side,c in ((1,a.CREAM),(-1,'#c68a42')):
             d.polygon([(1568,1940),tip,(1568+14*(dx+dy*side),1940+14*(dy-dx*side))],c,a.INK)
     d.ellipse((1559,1931,1577,1949),a.EDGE,a.INK)
-    for x,y in ((1320,1898),(2120,1898),(1580,380),(2578,1534),(857,1154)):
-        t.build(a.pine(4),x+32,y-10,depth=12)
-        t.build(a.yucca(x),x+10,y,depth=6)
+    for x,y in ((1366,1898),(2140,1898),(1628,380),(2578,1534),(889,1154)):
+        t.build(a.pine(4),x,y-10,depth=12)
+        t.build(a.yucca(x),x-3,y,depth=6)
     # The fish arcade is built into the cliff under three skylights.
     for x in (860,1812):
         for u in range(x-40,x+224,88):
