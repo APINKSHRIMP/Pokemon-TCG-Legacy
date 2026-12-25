@@ -812,6 +812,8 @@ func _walk(map_name: String) -> void:
 				var short := _closest(player, stands, func(at: Vector2) -> float: return at.distance_to(at.clamp(area.position, area.end)))
 				if short > 0.0:
 					print("SAVED CAN'T READ %s %s at %s, %.1f too far" % [map_name, shape.name, area, short])
+			elif home.name == "FishingAreas" and not stands.any(func(at: Vector2) -> bool: return area.has_point(at)):
+				print("SAVED CAN'T FISH %s %s at %s" % [map_name, shape.name, area])
 	var path := "res://NPC_and_Opponent_Data/Characters/%s.json" % scene.get_map_data_name()
 	var cast: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 	var scheduled: Dictionary = {}

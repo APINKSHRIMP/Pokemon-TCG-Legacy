@@ -2057,7 +2057,7 @@ func _update_camera(delta: float) -> void:
 		focus = _fish.global_position
 	elif _state in [State.CAST, State.WAIT, State.SINK, State.BITE]:
 		focus = _bobber.global_position
-	var want := focus - _player.global_position
+	var want: Vector2 = _player.camera_middle(focus) - _player.camera_middle(_player.global_position)
 	_player.camera.offset = _player.camera.offset.lerp(want, clampf(CAMERA_LERP * delta, 0.0, 1.0))
 
 

@@ -152,12 +152,25 @@ func _process(delta: float) -> void:
 func _pan(screen_px: Vector2) -> void:
 	var reach: Vector2 = _camera.get_viewport_rect().size / _old_zoom * PAN_REACH
 	_camera.offset = (_camera.offset + screen_px / _camera.zoom).clamp(_old_offset - reach, _old_offset + reach)
+	_stay_on_map()
 
 
 func _zoom(factor: float) -> void:
-	var widest: float = _old_zoom.x if _camera.limit_enabled else _old_zoom.x * WIDEST
+	var widest: float = _old_zoom.x * WIDEST if _outdoors() else _old_zoom.x
 	_camera.zoom = Vector2.ONE * clampf(_camera.zoom.x * factor, widest, _old_zoom.x * CLOSEST)
 	phone.player._apply_camera_room()
+	_stay_on_map()
+
+
+func _outdoors() -> bool:
+	return get_tree().current_scene.uses_time_of_day()
+
+
+func _stay_on_map() -> void:
+	if not _outdoors():
+		return
+	var here: Vector2 = phone.player.global_position
+	_camera.offset = phone.player.camera_middle(here + _camera.offset) - phone.player.camera_middle(here)
 
 
 func _shoot() -> void:

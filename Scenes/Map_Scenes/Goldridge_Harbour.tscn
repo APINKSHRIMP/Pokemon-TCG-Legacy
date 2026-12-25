@@ -11890,10 +11890,10 @@ texture = ExtResource("2")
 sources/0 = SubResource("Atlas")
 
 [sub_resource type="RectangleShape2D" id="Box_64"]
-size = Vector2(248, 24)
+size = Vector2(248, 48)
 
 [sub_resource type="RectangleShape2D" id="Box_65"]
-size = Vector2(520, 20)
+size = Vector2(520, 44)
 
 [node name="Goldridge_Harbour" type="Node2D"]
 script = ExtResource("1")
@@ -13441,11 +13441,11 @@ texture_scale = 1.6
 script = ExtResource("4")
 
 [node name="Fish_Down" type="CollisionShape2D" parent="FishingAreas"]
-position = Vector2(1568, 2308)
+position = Vector2(1568, 2296)
 shape = SubResource("Box_64")
 
 [node name="Fish_Down_2" type="CollisionShape2D" parent="FishingAreas"]
-position = Vector2(2100, 2046)
+position = Vector2(2100, 2034)
 shape = SubResource("Box_65")
 
 [node name="Train_Arrival" type="Marker2D" parent="."]

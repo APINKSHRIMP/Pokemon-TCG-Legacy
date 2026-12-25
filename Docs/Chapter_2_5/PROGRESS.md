@@ -20,3 +20,8 @@ Every scene is in the debug cutscene menu under GOLDRIDGE, THE e-CARD CHAMPIONSH
 
 - Every opponent and flavour line read once more in the game.
 - Passing remarks, TV programmes.
+
+## Last round (25 December, night)
+- Things to read on every Goldridge map (`Reading_Spots.gd`), passing remarks, fishing from the pier, the harbour wall and the mine lake.
+- Outdoor maps made from one picture (Port Silver, lake, island, Goldridge) keep the camera on the picture: `camera_stays_on_map()` in the map script. Camera offsets go through `Player.camera_middle()`.
+- `--walk` also reports fishing spots nobody can stand in.

@@ -377,6 +377,16 @@ var _camera_room: Rect2 = Rect2()
 const CAMERA_ROOM_SLACK := 28.0
 
 
+## Where the camera's middle ends up when it looks at `at`. Its limits hold it; an offset (a cutscene, fishing, the
+## phone's camera) doesn't know them, so offsets are worked out between two of these.
+func camera_middle(at: Vector2) -> Vector2:
+	if not camera.limit_enabled:
+		return at
+	var half: Vector2 = get_viewport().get_visible_rect().size / camera.zoom * 0.5
+	return at.clamp(Vector2(camera.limit_left, camera.limit_top) + half,
+		Vector2(camera.limit_right, camera.limit_bottom) - half)
+
+
 ## `room` in world px; an empty rect turns the limits off (the outdoor maps).
 func set_camera_room(room: Rect2) -> void:
 	_camera_room = room

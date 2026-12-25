@@ -131,7 +131,8 @@ func all_face(point: Vector2) -> void:
 ## The view slides over to a GLOBAL point; the player's own position brings it back.
 func look_at_point(point: Vector2, seconds: float = 1.0) -> void:
 	var view: Camera2D = player.camera
-	view.create_tween().set_trans(Tween.TRANS_SINE).tween_property(view, "offset", point - player.global_position, seconds)
+	view.create_tween().set_trans(Tween.TRANS_SINE).tween_property(view, "offset",
+		player.camera_middle(point) - player.camera_middle(player.global_position), seconds)
 
 
 func nobody_busy() -> void:

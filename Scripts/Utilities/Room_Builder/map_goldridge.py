@@ -124,7 +124,7 @@ def harbour():
             d.ellipse((x-6,y-5,x+6,y+6),'#996a4b',a.INK)
     m.rectangle((1440,2024,1696,2303),0)
     t.block(mask,8)
-    t.fishing.extend([('Fish_Down',1568,2308,248,24),('Fish_Down_2',2100,2046,520,20)])
+    t.fishing.extend([('Fish_Down',1568,2296,248,48),('Fish_Down_2',2100,2034,520,44)])
     train=Path(PROJECT)/'Image_Assets/Map_Objects/Train'
     ship=Image.open(train/'Sea_Gallop.webp').convert('RGBA')
     t.boat(ship,1856,2270)

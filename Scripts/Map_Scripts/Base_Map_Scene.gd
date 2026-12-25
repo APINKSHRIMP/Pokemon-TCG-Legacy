@@ -409,9 +409,14 @@ func camera_room_margin() -> float:
 	return 8.0
 
 
+## False on outdoor maps with ragged edges, where the camera simply follows the player.
+func camera_stays_on_map() -> bool:
+	return not uses_time_of_day()
+
+
 ## The rect the camera stays inside, world px.
 func get_camera_room() -> Rect2:
-	if uses_time_of_day():
+	if not camera_stays_on_map():
 		return Rect2()
 	var room := Rect2()
 	for layer in find_children("*", "TileMapLayer", true, false):
@@ -428,7 +433,7 @@ func get_camera_room() -> Rect2:
 		room = r if room.size == Vector2.ZERO else room.merge(r)
 	if room.size == Vector2.ZERO:
 		return room
-	return room.grow(camera_room_margin())
+	return room if uses_time_of_day() else room.grow(camera_room_margin())
 
 
 func _apply_camera_room() -> void:
