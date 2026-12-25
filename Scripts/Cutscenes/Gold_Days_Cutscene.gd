@@ -125,7 +125,6 @@ const LAUNCH_ONE := [
 	[PRESIDENT, "Good evening! I'm the president of Silph Co, and it's my great pleasure to introduce the man behind all of this. Mr ALAN DEXTER!"],
 	["Olly", "WOOO! GO ON, ALAN!"],
 	["Alexander", "Hello. I'm... thank you. Good evening. If you look at the big screen behind me, you'll see the first..."],
-	["", "The big screen goes \"fzzt\", and then it goes dark."],
 	["Alexander", "...You'd have seen the first of 64 slides."],
 	["Ellie", "Oh no. He's got nothing. He's just got cards."],
 ]
@@ -134,10 +133,14 @@ const LAUNCH_TWO := [
 	["Alexander", "When I was little, I used to line my cards up on the windowsill before school. And all day long, I'd wonder what they were getting up to."],
 	["Alexander", "I'd come home and they'd all be in the same places. But I always thought, well, they WOULD be. They'd have heard me on the stairs."],
 	["Alexander", "I never stopped wondering. So I built the thing that asks them."],
-	["", "He puts a card in the reader."],
-	["", "\"CUBONE. FEELING: BRAVE. BREAKFAST: TOAST, AT THE WINDOW. IT WAITED FOR YOU.\""],
 	["Olly", "I'm not crying. You're crying. The Slowpoke's crying."],
 ]
+const LAUNCH_CARD := "ecard1-103"
+const LAUNCH_POKEMON := preload("res://Image_Assets/Pokemon_Sprites/Field_Guide_Sprites/104_Cubone.webp")
+const LAUNCH_ANSWER := ["CUBONE", "FEELING: BRAVE\nBREAKFAST: TOAST, AT THE WINDOW\nIT WAITED FOR YOU"]
+const LAUNCH_VIEW := Vector2(320, 226)
+const SPEECH_VIEW := Vector2(320, 272)
+const CARD_WIDTH := 26.0
 const LAUNCH_THREE := [
 	[PRESIDENT, "Well! I think we'd all like a go with that! Who'll play the very first match? You two, at the front!"],
 	["Ellie", "[!] US?! Come on, [NAME]! I've learned all their names!"],
@@ -561,15 +564,31 @@ func run_launch() -> void:
 	await alex.glide_to(stage, PARTY_SPEED)
 	alex.face("down")
 	await wait(0.8)
+	look_at_point(LAUNCH_VIEW, 1.4)
 	await lines(LAUNCH_ONE.slice(2, 3))
-	map.clear_screen()
+	close_box()
+	alex.face("up")
+	await wait(0.5)
+	SoundManagerScript.fade_out_bgm(0.6)
+	await map.screen_fails()
+	await wait(0.7)
+	look_at_point(SPEECH_VIEW, 1.4)
+	var hall: ColorRect = map.spotlight(stage + Vector2(0, 6), 1.2)
+	await wait(1.4)
+	alex.face("down")
 	await lines(LAUNCH_ONE.slice(3))
 	close_box()
-	SoundManagerScript.fade_out_bgm(1.5)
-	await wait(2.0)
-	await lines(LAUNCH_TWO)
+	await wait(1.2)
+	await lines(LAUNCH_TWO.slice(0, -1))
+	close_box()
+	look_at_point(LAUNCH_VIEW, 1.4)
+	await _scan_a_card(alex)
+	map.show_answer(LAUNCH_POKEMON, LAUNCH_ANSWER[0], LAUNCH_ANSWER[1])
+	await wait(6.5)
+	await line(LAUNCH_TWO[-1])
 	close_box()
 	celebrate()
+	await map.house_lights(hall, 0.8)
 	await wait(2.5)
 	await lines(LAUNCH_THREE)
 	close_box()
@@ -586,8 +605,31 @@ func run_launch() -> void:
 		"loss_text": "I'm not even going to pretend to be calm about this!"})
 
 
+## A card is held up in the light, and then it goes through the reader.
+func _scan_a_card(who: CutsceneActor) -> void:
+	var card := Sprite2D.new()
+	card.texture = load(MapManager._get_card_image_path(LAUNCH_CARD))
+	card.scale = Vector2.ONE * CARD_WIDTH / card.texture.get_width()
+	card.z_index = map.SPOT_Z + 1
+	card.modulate.a = 0.0
+	map.add_child(card)
+	card.global_position = who.global_position + Vector2(0, -16)
+	var up := card.create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	up.tween_property(card, "modulate:a", 1.0, 0.25)
+	up.tween_property(card, "global_position:y", who.global_position.y - 42.0, 0.6)
+	await up.finished
+	await wait(1.3)
+	var through := card.create_tween().set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_QUAD)
+	through.tween_property(card, "global_position:x", who.global_position.x + 26.0, 0.35)
+	through.tween_property(card, "global_position:x", who.global_position.x - 26.0, 0.45)
+	through.parallel().tween_property(card, "modulate:a", 0.0, 0.2).set_delay(0.25)
+	await through.finished
+	card.queue_free()
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_plus_select, 1.6)
+	await wait(0.6)
+
+
 func run_launch_after() -> void:
-	map.clear_screen()
 	friends_at({"Olly": ["Waiting_Olly"], "Ellie": ["Waiting_Ellie"], "Alexander": ["Waiting_Alexander"]})
 	player.global_position = marker("Waiting_Player")
 	var middle := marker("Waiting_Olly").lerp(marker("Waiting_Ellie"), 0.5)

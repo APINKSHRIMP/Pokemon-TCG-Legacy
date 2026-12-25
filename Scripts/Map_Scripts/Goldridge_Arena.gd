@@ -10,6 +10,12 @@ const LINE_SIZE := 17
 ## The lettering is drawn this much bigger than it is shown, so it stays sharp when the camera is close.
 const SHARP := 4.0
 const LAUNCH_TEXT := ["e-CARDS", "by ALAN DEXTER"]
+const EMBLEM := preload("res://Image_Assets/Map_Objects/E_Card_Emblem.png")
+const SPOT_SHADER := preload("res://Scripts/Shaders/Stage_Spot.gdshader")
+const SPOT_Z := 60
+const SPOT_COVER := Vector2(2400, 1400)
+const FLICKERS := [0.25, 1.0, 0.1, 0.85, 0.3, 1.0, 0.05, 0.6]
+const LETTERS_A_SECOND := 24.0
 const ROUND_TEXT := "%s  -  %d players left"
 const CHAMPION_TEXT := "CHAMPION: %s"
 const CUP_TEXT := "e-CARD CHAMPIONSHIP"
@@ -26,9 +32,12 @@ func _ready() -> void:
 	if GoldCup.is_on():
 		HallCrowd.fill(self, CROWD)
 		show_round()
-	elif GoldDays.is_due("launch") or GoldDaysCutscene.back_from_match():
+	elif GoldDaysCutscene.back_from_match():
 		HallCrowd.fill(self, CROWD)
-		show_on_screen(LAUNCH_TEXT[0], LAUNCH_TEXT[1])
+		show_on_screen(GoldDaysCutscene.LAUNCH_ANSWER[0], GoldDaysCutscene.LAUNCH_ANSWER[1], GoldDaysCutscene.LAUNCH_POKEMON)
+	elif GoldDays.is_due("launch"):
+		HallCrowd.fill(self, CROWD)
+		show_on_screen(LAUNCH_TEXT[0], LAUNCH_TEXT[1], EMBLEM)
 
 
 ## Where the Championship has got to.
@@ -40,7 +49,8 @@ func show_round() -> void:
 		show_on_screen(CUP_TEXT, ROUND_TEXT % [GoldCup.ROUND_NAMES[r], GoldCup.PLAYERS >> r])
 
 
-func show_on_screen(title: String, line: String) -> void:
+## `picture` stands to the left of the words.
+func show_on_screen(title: String, line: String, picture: Texture2D = null) -> void:
 	clear_screen()
 	var rows := VBoxContainer.new()
 	rows.name = "Screen_Text"
@@ -58,9 +68,98 @@ func show_on_screen(title: String, line: String) -> void:
 		label.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		rows.add_child(label)
 	add_child(rows)
+	if picture != null:
+		_add_picture(rows, picture)
+
+
+func _add_picture(rows: VBoxContainer, picture: Texture2D) -> void:
+	var side := SCREEN.y * 0.66 * SHARP
+	var frame := TextureRect.new()
+	frame.name = "Picture"
+	var trimmed := AtlasTexture.new()
+	trimmed.atlas = picture
+	trimmed.region = picture.get_image().get_used_rect()
+	frame.texture = trimmed
+	frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	frame.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	frame.size = Vector2(side, side)
+	frame.scale = rows.scale
+	frame.position = Vector2(rows.position.x + 22.0, rows.position.y + (SCREEN.y - side / SHARP) * 0.5)
+	add_child(frame)
+	rows.position.x += side / SHARP * 0.5
+
+
+## The picture stutters, shrinks to a line and is gone.
+func screen_fails() -> void:
+	var parts := _on_the_screen()
+	var tween := create_tween()
+	for strength: float in FLICKERS:
+		for part: Control in parts:
+			tween.parallel().tween_property(part, "modulate:a", strength, 0.03)
+		tween.tween_interval(randf_range(0.04, 0.16))
+	var line := ColorRect.new()
+	line.color = SCREEN_INK
+	line.size = Vector2(SCREEN.x * 0.8, 2)
+	line.pivot_offset = line.size * 0.5
+	line.position = (get_node("Board") as Node2D).position - line.size * 0.5
+	line.modulate.a = 0.0
+	add_child(line)
+	await tween.finished
+	clear_screen()
+	line.modulate.a = 1.0
+	var out := line.create_tween()
+	out.tween_property(line, "scale:x", 0.01, 0.28).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	out.tween_property(line, "modulate:a", 0.0, 0.2)
+	await out.finished
+	line.queue_free()
+
+
+## What a card says when it is read, typed out over the darkness of a spotlight().
+func show_answer(picture: Texture2D, title: String, line: String) -> void:
+	show_on_screen(title, line, picture)
+	var parts := _on_the_screen()
+	for part: Control in parts:
+		part.z_index = SPOT_Z + 1
+	for label: Label in parts[0].get_children():
+		label.visible_characters = 0
+	for label: Label in parts[0].get_children():
+		var typing := label.create_tween()
+		typing.tween_property(label, "visible_characters", label.text.length(), label.text.length() / LETTERS_A_SECOND)
+		await typing.finished
+
+
+func _on_the_screen() -> Array:
+	return [get_node_or_null("Screen_Text"), get_node_or_null("Picture")].filter(func(part: Node) -> bool: return part != null)
+
+
+## Every light goes but the one on `at`. Hand what it returns to house_lights().
+func spotlight(at: Vector2, seconds: float) -> ColorRect:
+	var hall := ColorRect.new()
+	hall.size = SPOT_COVER
+	hall.position = (get_node("Board") as Node2D).position - SPOT_COVER * 0.5
+	hall.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hall.z_index = SPOT_Z
+	var look := ShaderMaterial.new()
+	look.shader = SPOT_SHADER
+	look.set_shader_parameter("pool", at)
+	look.set_shader_parameter("dark", 0.0)
+	hall.material = look
+	add_child(hall)
+	hall.create_tween().tween_property(look, "shader_parameter/dark", 1.0, seconds)
+	return hall
+
+
+func house_lights(hall: ColorRect, seconds: float) -> void:
+	var up := hall.create_tween()
+	up.tween_property(hall.material, "shader_parameter/dark", 0.0, seconds)
+	await up.finished
+	hall.queue_free()
 
 
 func clear_screen() -> void:
+	var picture := get_node_or_null("Picture")
+	if picture != null:
+		picture.free()
 	var old := get_node_or_null("Screen_Text")
 	if old != null:
 		old.free()
