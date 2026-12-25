@@ -173,7 +173,7 @@ const DINNER_SILPH := [
 	["Olly", "What's the \"e\" for?"],
 	["Alexander", "I've asked four people. Nobody knows. They've already printed the boxes."],
 	["Ellie", "A brand new kind of card, and it's YOURS. I'm going to cry on my fish."],
-	["Alexander", "It'll be a while before they're ready. But when they are, you three are having the first ones."],
+	["Alexander", "They're nearly ready. And when they are, you three are having the first ones."],
 ]
 
 

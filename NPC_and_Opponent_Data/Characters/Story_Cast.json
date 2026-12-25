@@ -57,7 +57,7 @@
             }
           },
           {
-            "requires": "story: burglar",
+            "requires": "story: burglar..burglar",
             "says": {
               "meet": "Ellie rushed out of here like the building was on fire. Something about a lake?",
               "repeat": "You'd better go and find her, love."
@@ -129,7 +129,7 @@
             }
           },
           {
-            "requires": "story: burglar",
+            "requires": "story: burglar..burglar",
             "says": {
               "meet": "The lake's opening today! I've not been up there since before you were born.",
               "repeat": "Off you go. Bring me back a nice stick."
@@ -3009,25 +3009,53 @@
       "Olly At The Goldridge Pier": {
         "at": "Fishing_Olly",
         "move": "idle_down",
-        "requires": {
-          "type": "all",
-          "conditions": [
-            {
-              "type": "flag_set",
-              "flag": "gold_day_launch"
+        "loop": false,
+        "when": [
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "gold_day_launch"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_party"
+                },
+                {
+                  "type": "flag_set",
+                  "flag": "gold_day_aquarium"
+                }
+              ]
             },
-            {
-              "type": "flag_not_set",
-              "flag": "gold_day_party"
+            "times": "M",
+            "says": {
+              "meet": "The fish here are massive. They've got nothing to do but swim uphill.",
+              "repeat": "They won't let me fish at work. So I fish here, and then I go and say sorry to the ones at work."
             }
-          ]
-        },
-        "times": "M",
-        "says": {
-          "meet": "The fish here are massive. They've got nothing to do but swim uphill.",
-          "repeat": "They won't let me fish at work. So I fish here, and then I go and say sorry to the ones at work."
-        },
-        "loop": false
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "gold_day_launch"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_party"
+                }
+              ]
+            },
+            "times": "M",
+            "says": {
+              "meet": "The fish here are massive. They've got nothing to do but swim uphill.",
+              "repeat": "I've had one bite, and it was a wasp. There's an aquarium opening today, so I'll go and ask in there."
+            }
+          }
+        ]
       },
       "Rocket Grunt Pip": {
         "at": "Rocket_1",

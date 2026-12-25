@@ -21,13 +21,26 @@
     },
     "Silver Ticket Clerk": {
       "at": "Station_Staff",
-      "days": "1-7",
-      "times": "M,A,E,N",
       "move": "idle_down",
       "says": {
         "meet": "Good [TIME]! Celeste Harbour is Platform 1, Goldenrod is Platform 2. Anywhere else is a taxi.",
         "repeat": "If the board says LATE, that's a guess. If it says HERE, go and have a look first."
-      }
+      },
+      "when": [
+        {
+          "days": "1-7",
+          "times": "M,A,E,N",
+          "requires": "flag: gold_invited",
+          "says": {
+            "meet": "Good [TIME]! Celeste Harbour's Platform 1. Goldridge AND Goldenrod are Platform 2, so please read the front of the train. We've had incidents.",
+            "repeat": "One gentleman's been to Goldenrod four times now. He's stopped minding."
+          }
+        },
+        {
+          "days": "1-7",
+          "times": "M,A,E,N"
+        }
+      ]
     },
     "Hat Box Lady": {
       "at": [320, 214],

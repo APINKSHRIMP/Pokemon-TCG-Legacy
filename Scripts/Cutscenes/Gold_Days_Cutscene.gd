@@ -193,7 +193,7 @@ const BILL_BACK := [
 	[BILL, "...and in conclusion, thank you all for coming!"],
 	["Olly", "Welcome back, mate."],
 	[BILL, "[!] Was that it? Did I do it? How did it go?"],
-	["Alexander", "It was three days ago, Bill. I did it."],
+	["Alexander", "It was DAYS ago, Bill. I did it."],
 	[BILL, "YOU did? Did you do the bit about the soup?"],
 	["Alexander", "There was a bit about soup?"],
 	[BILL, "It was MOSTLY soup!"],
