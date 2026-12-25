@@ -887,7 +887,7 @@
   "name": "Film Extra Roderick",
   "first_day": 3,
   "deck": "Sandstorm Take Two",
-  "stars": 2,
+  "stars": 1,
   "prize_cards": 3,
   "says": {
    "meet": "I play a rock in the film. I'm the rock on the left.",
@@ -967,7 +967,7 @@
   "name": "Wind Machine Operator Bettina",
   "first_day": 3,
   "deck": "Somebody Left The Fan On",
-  "stars": 2,
+  "stars": 3,
   "prize_cards": 3,
   "says": {
    "meet": "I only pressed it once. In 1998.",
@@ -1439,7 +1439,7 @@
   "name": "Zookeeper Anselm",
   "first_day": 4,
   "deck": "Feeding Time",
-  "stars": 3,
+  "stars": 2,
   "prize_cards": 3,
   "says": {
    "meet": "A Snorlax has got your coat on. I'm not getting it back. Would you?",
@@ -1515,7 +1515,7 @@
   "name": "Dragon Dancer Valentina",
   "first_day": 4,
   "deck": "Second Half of the Dragon",
-  "stars": 3,
+  "stars": 4,
   "prize_cards": 4,
   "says": {
    "meet": "I'm the back legs. It's a very important part of the dragon.",
@@ -1595,7 +1595,7 @@
   "name": "Sound Engineer Clementina",
   "first_day": 4,
   "deck": "Can You Hear That",
-  "stars": 3,
+  "stars": 2,
   "prize_cards": 4,
   "says": {
    "meet": "Can you hear that hum? Good. Nobody else can. They've stopped inviting me.",
@@ -1751,7 +1751,7 @@
   "name": "Locksmith Griselda",
   "first_day": 4,
   "deck": "Locked Out",
-  "stars": 3,
+  "stars": 2,
   "prize_cards": 4,
   "says": {
    "meet": "I'm locked out. Yes, I know. Yes, I'm aware. Everybody's said it.",

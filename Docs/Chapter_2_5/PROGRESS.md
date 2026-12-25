@@ -16,9 +16,9 @@ The plan is in `DESIGN.md`, the fixed story in `../STORY.md`, section 5.
 
 Every scene is in the debug cutscene menu under GOLDRIDGE, THE e-CARD CHAMPIONSHIP and THE MIRROR.
 
-## Next
-
-- Every opponent and flavour line read once more in the game.
+## Matches (25 December, early morning)
+- 24 automatic matches for each of the 63 opponents, against Echo, Electric Garden, Abyss and Mind Machine: no errors. Three decks in the mine were weak for 4 stars: Florian's Murkrow could never pay for their attack and Lucius had too few Basics, so both decks were changed and went from about half to 70 to 75 % wins; Isadora now has 3 stars. Anton has 4, Bartleby, Marisol and Cosmo 3. The cash follows the stars.
+- The bot that plays the player's side loses most matches to nearly everybody, so the win rates are only good for comparing opponents with each other.
 
 ## Last round (25 December, night)
 - Things to read on every Goldridge map (`Reading_Spots.gd`), passing remarks, fishing from the pier, the harbour wall and the mine lake.
