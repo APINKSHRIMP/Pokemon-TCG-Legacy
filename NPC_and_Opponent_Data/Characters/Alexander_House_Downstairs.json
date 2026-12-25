@@ -23,7 +23,10 @@
     "loop": {
       "from": 5,
       "period": 4
-    }
+    },
+    "chapter_1_only": [
+      "Alexander 7"
+    ]
   },
   "npcs": {
     "Alexander 6": {

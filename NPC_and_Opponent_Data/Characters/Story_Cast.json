@@ -234,7 +234,128 @@
             }
           },
           {
-            "requires": "story: settled",
+            "requires": {
+              "type": "flag_set",
+              "flag": "gold_day_party"
+            },
+            "times": "E,N,B",
+            "says": {
+              "meet": "Four of us in one room was the best two weeks ever. This room's so quiet. I can hear Olly's sandwich.",
+              "repeat": "Night [NAME]! Shout if you need anything. We won't hear you, the walls here are really good."
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "neo_champion_seen"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "flag_not_set",
+                      "flag": "gold_day_arrive"
+                    },
+                    {
+                      "type": "flag_set",
+                      "flag": "gold_day_party"
+                    }
+                  ]
+                }
+              ]
+            },
+            "times": "E,N,B",
+            "says": {
+              "meet": "I still can't talk properly from all the shouting. Olly says it's the quietest holiday he's ever had.",
+              "repeat": "Night, champion! I'm allowed to say that. I was there."
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "neo_tournament_entered"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "neo_champion_seen"
+                }
+              ]
+            },
+            "times": "E,N,B",
+            "says": {
+              "meet": "You should be in BED! You've got leaders to beat! What are you doing in our room?",
+              "repeat": "Go to bed! I'm going to stand here until you go to bed."
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "silver_day_breakfast"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "flag_not_set",
+                      "flag": "gold_day_arrive"
+                    },
+                    {
+                      "type": "flag_set",
+                      "flag": "gold_day_party"
+                    }
+                  ]
+                }
+              ]
+            },
+            "times": "E,N,B",
+            "says": {
+              "meet": "Alexander's ironing. He's ironed all of his clothes, and now he's doing the curtains. I think Silph Co rang again.",
+              "repeat": "Do you think he'd do my hoodie?"
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "story",
+                  "stage": "returned"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "flag_not_set",
+                      "flag": "gold_day_arrive"
+                    },
+                    {
+                      "type": "flag_set",
+                      "flag": "gold_day_party"
+                    }
+                  ]
+                }
+              ]
+            },
+            "times": "E,N,B",
+            "says": {
+              "meet": "I've had every one of my cards out on the bed to say hello to them. Olly's had to sleep round the edge.",
+              "repeat": "Night [NAME]! Night, Eevee. Night, other Eevee."
+            }
+          },
+          {
+            "requires": {
+              "type": "story",
+              "stage": "settled..settled"
+            },
             "times": "N,B",
             "says": {
               "meet": "I've been practising all day and I'm shattered. These Neo cards make my brain hurt in a good way.",
@@ -259,7 +380,128 @@
             }
           },
           {
-            "requires": "story: settled",
+            "requires": {
+              "type": "flag_set",
+              "flag": "gold_day_party"
+            },
+            "times": "E,N,B",
+            "says": {
+              "meet": "I've got a bed that's the right way up, and nobody's underneath me. I can't sleep like this.",
+              "repeat": "I might get in the wardrobe."
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "neo_champion_seen"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "flag_not_set",
+                      "flag": "gold_day_arrive"
+                    },
+                    {
+                      "type": "flag_set",
+                      "flag": "gold_day_party"
+                    }
+                  ]
+                }
+              ]
+            },
+            "times": "E,N,B",
+            "says": {
+              "meet": "Your dad gave me all of the leftover sandwiches. There were thirty-one. I say \"were\".",
+              "repeat": "I can't lie on my front."
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "neo_tournament_entered"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "neo_champion_seen"
+                }
+              ]
+            },
+            "times": "E,N,B",
+            "says": {
+              "meet": "Early night for you, champ. I'd have one as well, but there's a thing on about eels.",
+              "repeat": "Did you know that nobody knows where eels go? They just GO."
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "silver_day_breakfast"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "flag_not_set",
+                      "flag": "gold_day_arrive"
+                    },
+                    {
+                      "type": "flag_set",
+                      "flag": "gold_day_party"
+                    }
+                  ]
+                }
+              ]
+            },
+            "times": "E,N,B",
+            "says": {
+              "meet": "I had a go at the telly. Somehow I've made it Italian.",
+              "repeat": "I think he's just told her he's a horse."
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "story",
+                  "stage": "returned"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "flag_not_set",
+                      "flag": "gold_day_arrive"
+                    },
+                    {
+                      "type": "flag_set",
+                      "flag": "gold_day_party"
+                    }
+                  ]
+                }
+              ]
+            },
+            "times": "E,N,B",
+            "says": {
+              "meet": "She's introduced me to all of her cards. I've met about two hundred so far. Lovely bunch.",
+              "repeat": "I'm on this bit of the mattress. This bit here."
+            }
+          },
+          {
+            "requires": {
+              "type": "story",
+              "stage": "settled..settled"
+            },
             "times": "N,B",
             "says": {
               "meet": "I caught something today that I couldn't even put a name to. It looked at me like I owed it money.",
@@ -284,7 +526,128 @@
             }
           },
           {
-            "requires": "story: settled",
+            "requires": {
+              "type": "flag_set",
+              "flag": "gold_day_party"
+            },
+            "times": "E,N,B",
+            "says": {
+              "meet": "The six little soaps were still here. They'd kept the room exactly how I left it. I got a bit emotional about a soap.",
+              "repeat": "I'm going to keep one for the new place. For luck."
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "neo_champion_seen"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "flag_not_set",
+                      "flag": "silver_day_dinner_silph"
+                    },
+                    {
+                      "type": "flag_set",
+                      "flag": "gold_day_party"
+                    }
+                  ]
+                }
+              ]
+            },
+            "times": "E,N,B",
+            "says": {
+              "meet": "I keep picking up the phone to ring Silph Co, and then I put it down and iron something.",
+              "repeat": "I've run out of things to iron. I'll have to ring them."
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "neo_tournament_entered"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "neo_champion_seen"
+                }
+              ]
+            },
+            "times": "E,N,B",
+            "says": {
+              "meet": "I've put your matches in the computer. It says \"good luck\". I didn't program it to say that.",
+              "repeat": "It might be my handwriting."
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "silver_day_breakfast"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "flag_not_set",
+                      "flag": "silver_day_dinner_silph"
+                    },
+                    {
+                      "type": "flag_set",
+                      "flag": "gold_day_party"
+                    }
+                  ]
+                }
+              ]
+            },
+            "times": "E,N,B",
+            "says": {
+              "meet": "They want to MEET me, [NAME]. Silph Co! I've only got one tie, and it's got a Porygon on it.",
+              "repeat": "It's a very serious Porygon, though."
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "story",
+                  "stage": "returned"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "flag_not_set",
+                      "flag": "silver_day_dinner_silph"
+                    },
+                    {
+                      "type": "flag_set",
+                      "flag": "gold_day_party"
+                    }
+                  ]
+                }
+              ]
+            },
+            "times": "E,N,B",
+            "says": {
+              "meet": "I've checked the numbers. If somebody takes a bag by mistake, there's a four percent chance you ever see it again. Four! And Ellie went over a FENCE.",
+              "repeat": "I'm never going to bet against Ellie. It's a bad bet."
+            }
+          },
+          {
+            "requires": {
+              "type": "story",
+              "stage": "settled..settled"
+            },
             "times": "N,B",
             "says": {
               "meet": "I spent the whole afternoon watching a crane. A person gave me a hard hat. It was brilliant.",
@@ -304,7 +667,20 @@
         "move": "idle_down",
         "when": [
           {
-            "requires": "story: mart..settled",
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "story",
+                  "stage": "mart..settled"
+                },
+                {
+                  "type": "scene",
+                  "scene": "docks",
+                  "not": true
+                }
+              ]
+            },
             "times": "M,A,E",
             "says": {
               "meet": "Look at these pools! There's a whole little world in every single one. I might never leave.",
@@ -312,7 +688,146 @@
             }
           },
           {
-            "requires": "story: returned",
+            "requires": {
+              "type": "flag_set",
+              "flag": "gold_day_party"
+            },
+            "times": "M,A",
+            "says": {
+              "meet": "I've handed in my lanyard. Gary didn't even look up. The other Gary did.",
+              "repeat": "It's nice to be back with fish who don't know my name."
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "neo_champion_seen"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "flag_not_set",
+                      "flag": "gold_day_arrive"
+                    },
+                    {
+                      "type": "flag_set",
+                      "flag": "gold_day_party"
+                    }
+                  ]
+                }
+              ]
+            },
+            "times": "M,A",
+            "says": {
+              "meet": "I told that crab my best mate's the Neo champion. It went sideways. That's a big reaction for a crab.",
+              "repeat": "I'll get a sign made for these pools as well. \"The champion once stood here and got a wet sock.\""
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "neo_tournament_entered"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "neo_champion_seen"
+                }
+              ]
+            },
+            "times": "M,A",
+            "says": {
+              "meet": "I'm not nervous for you. I've just been holding the wrong end of this rod for an hour.",
+              "repeat": "Watch out for the bird one. Don't ask me how I know."
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "silver_day_tower"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "flag_not_set",
+                      "flag": "gold_day_arrive"
+                    },
+                    {
+                      "type": "flag_set",
+                      "flag": "gold_day_party"
+                    }
+                  ]
+                }
+              ]
+            },
+            "times": "M,A",
+            "says": {
+              "meet": "You were up the tower with GIOVANNI? What's he like? Does he fish? He LOOKS like he fishes.",
+              "repeat": "I'd have asked him what bait he uses. You never think of these things until later, do you?"
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "silver_day_breakfast"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "flag_not_set",
+                      "flag": "gold_day_arrive"
+                    },
+                    {
+                      "type": "flag_set",
+                      "flag": "gold_day_party"
+                    }
+                  ]
+                }
+              ]
+            },
+            "times": "M,A",
+            "says": {
+              "meet": "All I did was sit there with toast in my mouth, and Alexander hung up on the biggest company in the world. Twice.",
+              "repeat": "Best breakfast of my life. The toast was good as well."
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "story",
+                  "stage": "returned"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "flag_not_set",
+                      "flag": "gold_day_arrive"
+                    },
+                    {
+                      "type": "flag_set",
+                      "flag": "gold_day_party"
+                    }
+                  ]
+                }
+              ]
+            },
             "times": "M,A",
             "days": "*",
             "says": {
@@ -364,7 +879,88 @@
             }
           },
           {
-            "requires": "flag: bill_left",
+            "requires": {
+              "type": "flag_set",
+              "flag": "gold_day_party"
+            },
+            "times": "M,A",
+            "says": {
+              "meet": "Somebody at the crates called me \"Alexander\" this morning. I didn't know where to look.",
+              "repeat": "The crane driver's got a Pidgey card. I didn't bring a reader. I just asked her how it was."
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "neo_champion_seen"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "flag_not_set",
+                      "flag": "silver_day_dinner_silph"
+                    },
+                    {
+                      "type": "flag_set",
+                      "flag": "gold_day_party"
+                    }
+                  ]
+                }
+              ]
+            },
+            "times": "M,A",
+            "says": {
+              "meet": "I worked out the odds of you winning both of them. I'm not going to tell you. You'd start being careful.",
+              "repeat": "Three leaders, though. Me! I've written their names on my hard hat."
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "neo_tournament_entered"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "neo_champion_seen"
+                }
+              ]
+            },
+            "times": "M,A",
+            "says": {
+              "meet": "I've got notes on all eight of them, if you'd like. They mostly say \"ouch\".",
+              "repeat": "Page four's Clair. It's just a drawing of me lying down."
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "bill_left"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "flag_not_set",
+                      "flag": "silver_day_dinner_silph"
+                    },
+                    {
+                      "type": "flag_set",
+                      "flag": "gold_day_party"
+                    }
+                  ]
+                }
+              ]
+            },
             "times": "M,A",
             "says": {
               "meet": "Bill rang. He made it home! He went via Olivine City, Mahogany Town and somebody's garden, but he made it home.",
@@ -372,7 +968,28 @@
             }
           },
           {
-            "requires": "story: returned",
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "story",
+                  "stage": "returned"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "flag_not_set",
+                      "flag": "silver_day_dinner_silph"
+                    },
+                    {
+                      "type": "flag_set",
+                      "flag": "gold_day_party"
+                    }
+                  ]
+                }
+              ]
+            },
             "times": "M,A",
             "says": {
               "meet": "You've got your cards back! I can finally look at my own again. I've put my Porygons in order to celebrate.",
@@ -460,24 +1077,252 @@
     },
     "opponents": {
       "Ellie 12": {
-        "at": [
-          "Station_Front",
-          56,
-          20
-        ],
         "move": "idle_cycle",
         "story": true,
-        "times": "M,A,E",
-        "requires": "story: settled..settled",
-        "says": {
-          "meet": "I've played five people already and I've got it all worked out now! Rematch?",
-          "repeat": "You again! Good, I've been waiting. Shall we have another go?",
-          "first_win": "Argh! I really thought I had you that time!",
-          "rematch_win": "How do you KEEP doing that?!",
-          "loss": "Yes! I'm getting really good at this, you know!"
-        },
         "loop": false,
-        "sleeve": "Eevee_And_Eeveelutions"
+        "sleeve": "Eevee_And_Eeveelutions",
+        "when": [
+          {
+            "at": [
+              "Station_Front",
+              56,
+              20
+            ],
+            "times": "M,A,E",
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "story",
+                  "stage": "settled..settled"
+                },
+                {
+                  "type": "scene",
+                  "scene": "pools",
+                  "not": true
+                }
+              ]
+            },
+            "says": {
+              "meet": "I've played five people already and I've got it all worked out now! Rematch?",
+              "repeat": "You again! Good, I've been waiting. Shall we have another go?",
+              "first_win": "Argh! I really thought I had you that time!",
+              "rematch_win": "How do you KEEP doing that?!",
+              "loss": "Yes! I'm getting really good at this, you know!"
+            }
+          },
+          {
+            "at": "Rock_Pool_Ellie",
+            "times": "M,A",
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "gold_day_party"
+                },
+                {
+                  "type": "scene",
+                  "scene": "pools",
+                  "not": true
+                }
+              ]
+            },
+            "says": {
+              "meet": "I've still got the hat on. The mining one. It's really good for rock pools, actually. It's got a LIGHT. Quick match?",
+              "repeat": "Go on, one more! I'll turn the light off so that it's fair.",
+              "first_win": "Argh! I really thought I had you that time!",
+              "rematch_win": "How do you KEEP doing that?!",
+              "loss": "Yes! I'm getting really good at this, you know!"
+            }
+          },
+          {
+            "at": "Rock_Pool_Ellie",
+            "times": "M,A",
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "neo_champion_seen"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "flag_not_set",
+                      "flag": "gold_day_arrive"
+                    },
+                    {
+                      "type": "flag_set",
+                      "flag": "gold_day_party"
+                    }
+                  ]
+                },
+                {
+                  "type": "scene",
+                  "scene": "pools",
+                  "not": true
+                }
+              ]
+            },
+            "says": {
+              "meet": "I need to beat you just once while you're the champion. Then I can tell people I beat the champion. Ready?",
+              "repeat": "It still counts if it's next to a puddle. Go again?",
+              "first_win": "Argh! I really thought I had you that time!",
+              "rematch_win": "How do you KEEP doing that?!",
+              "loss": "Yes! I'm getting really good at this, you know!"
+            }
+          },
+          {
+            "at": "Rock_Pool_Ellie",
+            "times": "M,A",
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "all",
+                  "conditions": [
+                    {
+                      "type": "flag_set",
+                      "flag": "neo_tournament_entered"
+                    },
+                    {
+                      "type": "flag_not_set",
+                      "flag": "neo_champion_seen"
+                    }
+                  ]
+                },
+                {
+                  "type": "scene",
+                  "scene": "pools",
+                  "not": true
+                }
+              ]
+            },
+            "says": {
+              "meet": "Whitney's Miltank rolled right over me. I cried, then SHE cried, then we had an ice cream. Warm-up match?",
+              "repeat": "Again! You've got to stay warm! Is that a thing with cards? I'm saying it's a thing.",
+              "first_win": "Argh! I really thought I had you that time!",
+              "rematch_win": "How do you KEEP doing that?!",
+              "loss": "Yes! I'm getting really good at this, you know!"
+            }
+          },
+          {
+            "at": "Rock_Pool_Ellie",
+            "times": "M,A",
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "silver_day_tower"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "flag_not_set",
+                      "flag": "gold_day_arrive"
+                    },
+                    {
+                      "type": "flag_set",
+                      "flag": "gold_day_party"
+                    }
+                  ]
+                },
+                {
+                  "type": "scene",
+                  "scene": "pools",
+                  "not": true
+                }
+              ]
+            },
+            "says": {
+              "meet": "I've been learning the names of all eight leaders. Olly's testing me. He's making some of them up. Do you want a match?",
+              "repeat": "There's no leader called Trevor of the Bins. I KNEW it. Again?",
+              "first_win": "Argh! I really thought I had you that time!",
+              "rematch_win": "How do you KEEP doing that?!",
+              "loss": "Yes! I'm getting really good at this, you know!"
+            }
+          },
+          {
+            "at": "Rock_Pool_Ellie",
+            "times": "M,A",
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "silver_day_breakfast"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "flag_not_set",
+                      "flag": "gold_day_arrive"
+                    },
+                    {
+                      "type": "flag_set",
+                      "flag": "gold_day_party"
+                    }
+                  ]
+                },
+                {
+                  "type": "scene",
+                  "scene": "pools",
+                  "not": true
+                }
+              ]
+            },
+            "says": {
+              "meet": "Olly's fishing, so I'm the lookout. I don't know what I'm looking out for. Shall we have a match while I look?",
+              "repeat": "Nothing yet. Another one?",
+              "first_win": "Argh! I really thought I had you that time!",
+              "rematch_win": "How do you KEEP doing that?!",
+              "loss": "Yes! I'm getting really good at this, you know!"
+            }
+          },
+          {
+            "at": "Rock_Pool_Ellie",
+            "times": "M,A",
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "story",
+                  "stage": "returned"
+                },
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "flag_not_set",
+                      "flag": "gold_day_arrive"
+                    },
+                    {
+                      "type": "flag_set",
+                      "flag": "gold_day_party"
+                    }
+                  ]
+                },
+                {
+                  "type": "scene",
+                  "scene": "pools",
+                  "not": true
+                }
+              ]
+            },
+            "says": {
+              "meet": "I went over a FENCE for these cards, so now I'm going to use them. Well, not in this deck. I like this deck. Match?",
+              "repeat": "My knees still hurt. My shuffling's fine! Another go?",
+              "first_win": "Argh! I really thought I had you that time!",
+              "rematch_win": "How do you KEEP doing that?!",
+              "loss": "Yes! I'm getting really good at this, you know!"
+            }
+          }
+        ]
       },
       "Gang Nigel": {
         "at": "Gang_2",
@@ -1727,6 +2572,10 @@
                 {
                   "type": "flag_not_set",
                   "flag": "gold_day_launch"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_party"
                 }
               ]
             },
@@ -1743,6 +2592,10 @@
                 {
                   "type": "flag_set",
                   "flag": "gold_day_launch"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_party"
                 }
               ]
             },
@@ -1770,6 +2623,10 @@
                 {
                   "type": "flag_not_set",
                   "flag": "gold_day_launch"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_party"
                 }
               ]
             },
@@ -1786,6 +2643,10 @@
                 {
                   "type": "flag_set",
                   "flag": "gold_day_launch"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_party"
                 }
               ]
             },
@@ -1813,6 +2674,10 @@
                 {
                   "type": "flag_not_set",
                   "flag": "gold_day_launch"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_party"
                 }
               ]
             },
@@ -1829,6 +2694,10 @@
                 {
                   "type": "flag_set",
                   "flag": "gold_day_launch"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_party"
                 }
               ]
             },
@@ -1883,6 +2752,10 @@
                 {
                   "type": "flag_not_set",
                   "flag": "gold_day_practice"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_party"
                 }
               ]
             },
@@ -1903,6 +2776,10 @@
                 {
                   "type": "flag_not_set",
                   "flag": "gold_day_bill"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_party"
                 }
               ]
             },
@@ -1923,6 +2800,10 @@
                 {
                   "type": "flag_not_set",
                   "flag": "gold_day_sunset"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_party"
                 }
               ]
             },
@@ -1939,6 +2820,10 @@
                 {
                   "type": "flag_set",
                   "flag": "gold_day_sunset"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_party"
                 }
               ]
             },
@@ -1987,6 +2872,10 @@
             {
               "type": "flag_set",
               "flag": "gold_day_aquarium"
+            },
+            {
+              "type": "flag_not_set",
+              "flag": "gold_day_party"
             }
           ]
         },
@@ -2006,6 +2895,10 @@
             {
               "type": "flag_set",
               "flag": "gold_day_aquarium"
+            },
+            {
+              "type": "flag_not_set",
+              "flag": "gold_day_party"
             }
           ]
         },
@@ -2030,6 +2923,10 @@
             {
               "type": "flag_set",
               "flag": "gold_day_mine"
+            },
+            {
+              "type": "flag_not_set",
+              "flag": "gold_day_party"
             }
           ]
         },
@@ -2091,6 +2988,10 @@
             {
               "type": "flag_set",
               "flag": "gold_day_clouds"
+            },
+            {
+              "type": "flag_not_set",
+              "flag": "gold_day_party"
             }
           ]
         },
@@ -2114,6 +3015,10 @@
             {
               "type": "flag_set",
               "flag": "gold_day_launch"
+            },
+            {
+              "type": "flag_not_set",
+              "flag": "gold_day_party"
             }
           ]
         },

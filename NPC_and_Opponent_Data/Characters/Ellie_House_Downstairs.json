@@ -23,7 +23,11 @@
     "loop": {
       "from": 5,
       "period": 4
-    }
+    },
+    "chapter_1_only": [
+      "Ellie 12",
+      "Olly 8"
+    ]
   },
   "npcs": {
     "Olly 6": {

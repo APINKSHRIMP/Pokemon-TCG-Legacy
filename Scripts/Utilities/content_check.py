@@ -480,7 +480,7 @@ CONDITION_TYPES = {"opponent_defeated", "opponent_not_defeated", "all_opponents_
                    # IF -> THEN (Npc_Conditions.gd, 2026-12-04)
                    "medal", "wearing_costume", "following", "owns_card", "owns_costume",
                    "owns_coin", "owns_sleeve", "league_rank", "cash", "beaten_count", "tournament_beaten",
-                   "set_unlocked", "following_shiny", "medals_earned", "sets_finished", "set_complete"}
+                   "set_unlocked", "following_shiny", "medals_earned", "sets_finished", "set_complete", "story", "scene"}
 SELF = "@self"   # "this NPC" inside a reaction rule
 try:
     MEDAL_IDS = {m.get("id") for m in load_json(os.path.join(ROOT, "NPC_and_Opponent_Data", "Medals.json"))}
@@ -511,6 +511,8 @@ def check_condition_dict(where, cond, maps_flags_used):
         x = str(cond.get("target", "")).lower()
         if cond.get("target") != SELF and x not in ALL_NPC_NAMES and x not in ALL_OPP_NAMES:
             R.err(where, "condition target '%s' is no NPC" % cond.get("target"))
+    elif t in ("story", "scene"):
+        check_requires(where, "%s: %s" % (t, cond.get("stage" if t == "story" else "scene", "")), maps_flags_used)
     elif t in ("flag_set", "flag_not_set"):
         maps_flags_used.append((where, cond.get("flag", "")))
     elif t == "medal":
