@@ -289,6 +289,7 @@ func _ready():
 	_setup_doors()
 	_setup_time_of_day_grade()
 	_scene_setup()
+	ReadingSpots.add_to(self, get_map_data_name())
 	if uses_time_of_day() or uses_interior_grade():
 		TimeOfDayGrade.style_lights(self, GameState.clock_hours())
 	if not uses_time_of_day():

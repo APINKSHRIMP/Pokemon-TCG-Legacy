@@ -13444,7 +13444,7 @@ script = ExtResource("4")
 position = Vector2(1568, 2308)
 shape = SubResource("Box_64")
 
-[node name="Fish_Wall" type="CollisionShape2D" parent="FishingAreas"]
+[node name="Fish_Down_2" type="CollisionShape2D" parent="FishingAreas"]
 position = Vector2(2100, 2046)
 shape = SubResource("Box_65")
 

@@ -118,5 +118,76 @@
 		"Sign_Nanu": "Quiet Beach\nPlease don't wake Nanu unless it's for a match. He'll say it isn't a good time. It never is.",
 		"Sign_Bottle": "There's a message in the bottle. It says \"Please send biscuits\". It's dated last Tuesday.",
 		"Sign_Rock": "The Rock\nThere's a very long story about it. It turns out to be a rock."
+	},
+	"Goldridge_Harbour": {
+		"Minecarts": "Three old minecarts, full to the top with gold. A little sign says \"IT'S PAINT. SORRY.\"",
+		"Cable_Bench": "There's a brass plate on the bench. \"For Arthur, who said he'd just sit down for a minute.\"",
+		"Terrace_Bench": "It's a good bench. You can see the whole harbour, and somebody's washing.",
+		"Deck": "You can see all the way down to the sea from here. You can also see how many stairs there are.",
+		"Inn_Bench": "Somebody's scratched \"I SCANNED MY GRAN\" into the bench. Underneath it says \"RARE\".",
+		"Platform": "\"PORT SILVER. 4 hours. Please stand behind the line. The other side of the line is a cliff.\"",
+		"Stalls": "\"GOLDRIDGE FISH. If it's still moving, it's not for sale.\"",
+		"Stalls_2": "\"ROPE, BUCKETS, HATS. Also fish. Everybody here sells fish.\"",
+		"Compass": "It's a compass set into the stone. North is up the stairs. So is everything else."
+	},
+	"Goldridge_Cliff": {
+		"Waterfall": "It takes nine seconds for the water to come down. You counted. It's ten if you blink.",
+		"Pond": "\"Please don't throw coins in the pond. The Swanna have started saving up.\"",
+		"Little_Pond": "Something small looks up at you, thinks about it, and goes back down.",
+		"Rail": "You look over the rail. That's a long way down. The rail feels quite old."
+	},
+	"Goldridge_Ridge": {
+		"Weather": "\"GOLDRIDGE WEATHER STATION. Today: cloud. Tomorrow: the other side of the cloud.\"",
+		"Stage": "There's a lot of confetti between the boards. It'll be here for years.",
+		"Stones": "It's an old standing stone. Somebody's carved a little square into it, with a picture in the top half. That can't be right.",
+		"Stones_2": "The stone's a bit warm. A sign says \"PLEASE DON'T SCAN THE STONES\".",
+		"Telescope": "It costs $1 to look through the telescope. It's pointing at the other telescope.",
+		"Telescope_2": "It costs $1 to look through the telescope. It's pointing at the other telescope."
+	},
+	"Goldridge_Mine": {
+		"Crystals": "You can see about forty of yourself in the crystal. Thirty-nine of them are doing the same thing as you.",
+		"Crystals_2": "The crystal's as clear as glass. Your reflection looks a little bit late.",
+		"Cart": "This one's gravel. Somebody's put a bit of glitter on the top.",
+		"Stream": "Something's shining in the stream. It's a bottle top. The one next to it is a bottle top as well."
+	},
+	"Goldridge_Inn": {
+		"Fire": "The fire's been lit since the inn opened. Nobody's ever found out how to put it out.",
+		"Pans": "Three gold pans on the wall. One has a hole in it. That's the one that belonged to the man who found nothing.",
+		"Chest": "It's a prize wheel. It's got two prizes on it. They're both soup."
+	},
+	"Goldridge_Inn_Room": {
+		"Washing": "It's Olly's washing. The socks have Magikarp on. One of them has a hole, right where it says \"SPLASH\".",
+		"Stove": "There's a note on the stove. \"NO COOKING IN THE BUNK ROOM. This means you, bottom bunk.\"",
+		"Rods": "Six fishing rods and a mop. The mop's caught more."
+	},
+	"Goldridge_Card_Shop": {
+		"Safe": "It's the old gold safe. There's a label on it. \"HOLOS\".",
+		"Drawers": "The drawers still have the old labels on. You look under \"DUST\". It's full of basic Energy."
+	},
+	"Goldridge_Silph_Lobby": {
+		"Gate": "The gate goes \"ping\" when you walk through it. A little screen says \"HUMAN. COMMON.\"",
+		"Plant": "It's a plastic plant. Somebody's been watering it."
+	},
+	"Goldridge_Silph_Lab": {
+		"Reader": "It's the very first reader. It's been shown four thousand cards and a slice of toast. It liked the toast.",
+		"Tube": "It's a big glass tube with a light in it. It doesn't do anything. Every lab has to have one.",
+		"Tube_2": "This one doesn't do anything either.",
+		"Phone": "There's a note on the phone. \"If it's Bill, please speak slowly. He's thinking.\""
+	},
+	"Goldridge_Aquarium": {
+		"Tank_1": "\"MAGIKARP AND FRIENDS. The Magikarp is the one in charge. Nobody knows why.\"",
+		"Tank_2": "\"HORSEA. They hold on to things with their tails so that they don't float off. So does the keeper.\"",
+		"Tank_3": "\"TENTACOOL. They're 99% water. The other 1% is why there's a lid.\"",
+		"Tank_4": "\"LUVDISC. If you see two of them together, please be quiet and walk away slowly.\"",
+		"Tank_5": "\"MANTINE. The little ones underneath are Remoraid. They think it's a bus.\"",
+		"Tank_6": "\"SEAKING. King of this tank. The Qwilfish didn't vote.\""
+	},
+	"Goldridge_Aquarium_Tunnel": {
+		"Glass": "Something big goes past on the other side of the glass, and has a good look at you.",
+		"Glass_2": "There's a nose print on the glass. It's on the outside."
+	},
+	"Goldridge_Arena": {
+		"Table": "It's the big table. There's a tiny card reader on each side, and a tiny sign. \"NO SOUP.\"",
+		"Microphone": "You tap the microphone. All the way up at the top of the stands, somebody drops their lunch."
 	}
 }

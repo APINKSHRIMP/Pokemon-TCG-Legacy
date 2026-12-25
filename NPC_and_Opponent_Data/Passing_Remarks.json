@@ -266,6 +266,59 @@
    "lines": [
     "I can't believe how many people are here. It was just grass a few weeks ago."
    ]
-  }
- ]
+  },
+   {
+    "maps": [
+     "Goldridge_Harbour"
+    ],
+    "lines": [
+     "It's all stairs, this town. My calves are the size of a Snorlax.",
+     "My grandad dug for gold here for thirty years. He found a spoon. We've still got it."
+    ]
+   },
+   {
+    "maps": [
+     "Goldridge_Cliff"
+    ],
+    "lines": [
+     "You can't hear yourself think next to that waterfall. It's lovely.",
+     "I had an ice cream here once. A Wingull had most of it."
+    ]
+   },
+   {
+    "maps": [
+     "Goldridge_Ridge"
+    ],
+    "lines": [
+     "You get used to the thin air. I had to sit down twice to tell you that.",
+     "On a clear day you can see Port Silver. I've never been here on a clear day."
+    ]
+   },
+   {
+    "maps": [
+     "Goldridge_Mine"
+    ],
+    "lines": [
+     "Mind your head. Mind the other bit as well."
+    ]
+   },
+   {
+    "maps": [
+     "Port_Silver"
+    ],
+    "lines": [
+     "I've lived here all my life, and I still get lost behind the station.",
+     "If you're after somewhere quiet, there isn't one. Isn't it great?"
+    ]
+   },
+   {
+    "maps": [
+     "Port_Silver_Lake"
+    ],
+    "lines": [
+     "Shh. I'm listening to the reeds.",
+     "Nobody ever comes up here. I say that to everybody I meet up here."
+    ]
+   }
+]
 }
