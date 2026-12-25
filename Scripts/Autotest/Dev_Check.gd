@@ -10,7 +10,7 @@ extends Node
 ##     --sprite=NAME                the player's sprite
 ##     --set=key:value,key:value    progress values (whole numbers or words)
 ##     --advance                    presses Confirm all through --wait, and prints whether the player is free after it
-##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds (hold:shift alone never lets go), tp:x:y moves the player, go:Town_Hall_Receptionist stands them beside somebody, door:Cafe walks them into the door to that map, talk:4 presses Confirm 4 times, adv:20 presses it all through 20 seconds, until:EXPRESSION presses it until that is true (90 seconds at most; when:EXPRESSION only waits), do:EXPRESSION runs and prints it (~ for a comma), menu:Options_Scene opens a menu scene, cost:3 prints what a frame costs over 3 seconds, pad:a presses a controller button (PAD_BUTTONS), cursor walks the menu cursor over the screen that is up and lists what the arrow keys never get to
+##     --keys=m,right,space,shot    presses each key in turn (KEY_ names); wait1.5 pauses, shot saves the screen, click:x:y clicks, hold:down:1.5 holds (hold:shift alone never lets go), tp:x:y moves the player, go:Town_Hall_Receptionist stands them beside somebody, door:Cafe walks them into the door to that map, talk:4 presses Confirm 4 times, adv:20 presses it all through 20 seconds, until:EXPRESSION presses it until that is true (90 seconds at most; when:EXPRESSION only waits), do:EXPRESSION runs and prints it (~ for a comma), menu:Options_Scene opens a menu scene, cost:3 prints what a frame costs over 3 seconds, play lets the autotest bot play the match on screen to its end, pad:a presses a controller button (PAD_BUTTONS), cursor walks the menu cursor over the screen that is up and lists what the arrow keys never get to
 ##     --print=a,b                  progress values to print at the end
 ##     --wait=SECONDS               time before the picture (a cutscene playing)
 ##     --items=a,b                  key items owned
@@ -530,6 +530,9 @@ func _press_keys(steps: Array) -> void:
 		if step.begins_with("cost:"):
 			await _cost(float(step.trim_prefix("cost:")))
 			continue
+		if step == "play":
+			await _play_match()
+			continue
 		if step.begins_with("menu:"):
 			SceneCache.change_scene("res://Scenes/Main_Menu_Scenes/%s.tscn" % step.trim_prefix("menu:"))
 			continue
@@ -683,6 +686,24 @@ func _use_door(to_map: String) -> void:
 	for i in SETTLE_FRAMES:
 		await get_tree().process_frame
 	print("SAVED DOOR to ", to_map, ", now on ", get_tree().current_scene.name)
+
+
+## The bot plays the match on the screen, card by card, until somebody has won.
+func _play_match() -> void:
+	var table := get_tree().current_scene
+	var referee: Node = preload("res://Scripts/Autotest/Autotest_Runner.gd").new()
+	referee.set("current_main", table)
+	referee.set("opt_bot_smart", true)
+	var bot: Node = preload("res://Scripts/Autotest/Autotest_Bot.gd").new()
+	bot.call("setup", table, referee, 1)
+	add_child(bot)
+	while get_tree().current_scene == table and not bool(table.get("game_is_over")):
+		if int(table.get("turn_number")) == 0:   # the coin toss is the one thing the bot leaves to the player
+			await _tap(KEY_SPACE)
+		await get_tree().create_timer(1.0).timeout
+	print("SAVED MATCH over after turn ", table.get("turn_number"), ", last move: ", bot.get("last_action"))
+	bot.queue_free()
+	referee.free()
 
 
 ## What a frame of the screen that is up costs: scripts, drawing on the processor and on the graphics card.
