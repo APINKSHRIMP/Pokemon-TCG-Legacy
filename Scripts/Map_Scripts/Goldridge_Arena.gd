@@ -9,8 +9,9 @@ const TITLE_SIZE := 30
 const LINE_SIZE := 17
 ## The lettering is drawn this much bigger than it is shown, so it stays sharp when the camera is close.
 const SHARP := 4.0
-const LAUNCH_TEXT := ["e-CARDS", "by ALAN DEXTER"]
-const EMBLEM := preload("res://Image_Assets/Map_Objects/E_Card_Emblem.png")
+const LAUNCH_LINE := "by ALAN DEXTER"
+const LAUNCH_LOGO := preload("res://Image_Assets/Map_Objects/Expedition_Logo.webp")
+const LOGO_HEIGHT := 78.0
 const SPOT_SHADER := preload("res://Scripts/Shaders/Stage_Spot.gdshader")
 const SPOT_Z := 60
 const SPOT_COVER := Vector2(2400, 1400)
@@ -37,7 +38,7 @@ func _ready() -> void:
 		show_on_screen(GoldDaysCutscene.LAUNCH_ANSWER[0], GoldDaysCutscene.LAUNCH_ANSWER[1], GoldDaysCutscene.LAUNCH_POKEMON)
 	elif GoldDays.is_due("launch"):
 		HallCrowd.fill(self, CROWD)
-		show_on_screen(LAUNCH_TEXT[0], LAUNCH_TEXT[1], EMBLEM)
+		show_logo(LAUNCH_LOGO, LAUNCH_LINE)
 
 
 ## Where the Championship has got to.
@@ -70,6 +71,21 @@ func show_on_screen(title: String, line: String, picture: Texture2D = null) -> v
 	add_child(rows)
 	if picture != null:
 		_add_picture(rows, picture)
+
+
+## A set's own logo across the screen, `line` under it.
+func show_logo(logo: Texture2D, line: String) -> void:
+	show_on_screen("", line)
+	var rows := get_node("Screen_Text") as VBoxContainer
+	rows.get_child(0).free()
+	var picture := TextureRect.new()
+	picture.texture = logo
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.custom_minimum_size.y = LOGO_HEIGHT * SHARP
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	rows.add_child(picture)
+	rows.move_child(picture, 0)
 
 
 func _add_picture(rows: VBoxContainer, picture: Texture2D) -> void:
