@@ -98,6 +98,9 @@ func _section_entries(id: String) -> Array:
 			if GameState.has_item(GameState.WINDMILL_KEY_ITEM):
 				out.append({"label": GameState.WINDMILL_KEY_LABEL, "art": GameState.WINDMILL_KEY_ITEM,
 						"description": "An old rusted key, found near the windmill in Verdant Forest."})
+			if GameState.has_item(MirrorMatch.ITEM):
+				out.append({"label": MirrorMatch.LABEL, "art": MirrorMatch.ITEM,
+						"description": "Morty gave it to you. It works best last thing at night, somewhere with a lot of doors."})
 			if GameState.has_item(GymChampionCutscene.TRAVEL_PASS_ITEM):
 				out.append({"label": GymChampionCutscene.TRAVEL_PASS_LABEL, "art": GymChampionCutscene.TRAVEL_PASS_ITEM,
 						"description": "Free travel on Bakushin Rail and the Sea Gallop, for you, your family and your friends."})

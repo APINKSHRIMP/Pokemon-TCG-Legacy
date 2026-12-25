@@ -35,6 +35,15 @@ const AFTER := [
 	["Olly", "Come on, dinner's on your mum and dad. I've already told them. They've already said yes."],
 	[ANNOUNCER, "That's all from us! Thank you, Port Silver, and mind the step on your way out!"],
 ]
+const MORTY := "Neo Challenge Morty Defeated"
+const MORTY_GIVES := [MORTY, "You dropped this, [NAME]. Or you're about to. I do get those two mixed up."]
+const MIRROR_NOTICE := "You received a cracked hand mirror!"
+const MORTY_AFTER := [
+	["Olly", "Is it for doing your hair?"],
+	[MORTY, "Take it for a walk, last thing at night. Somewhere with a lot of doors. Count them."],
+	["Ellie", "That's not spooky AT ALL."],
+	[MORTY, "You'll be fine. I've seen you there. Both of you."],
+]
 
 
 ## Neo_Tournament_Hall.gd, once its cast and crowd are up.
@@ -93,12 +102,34 @@ func run() -> void:
 	close_box()
 	celebrate()
 	await wait(CONFETTI_GAP)
+	await _morty()
 	GameState.set_flag(CHAMPION_SEEN_FLAG)
 	SoundManagerScript.fade_out_bgm(FADE_TIME)
 	await fade_out()
 	var hall := map
 	finish(true)
 	hall.enter_scene(RECEPTION)
+
+
+## Morty comes over with something that isn't yours yet.
+func _morty() -> void:
+	var from := marker("Morty")
+	for node in MapManager._opponents_container.get_children():
+		if MORTY.begins_with(str(node.get("npc_name") if node.get("npc_name") else node.get("opponent_name"))):
+			node.queue_free()
+	var here := player.global_position
+	var morty := add_person(MORTY, from)
+	await morty.glide_path(MapPath.find(map, from, here + Vector2(-GAP, 0)), PARTY_SPEED)
+	morty.face_position(here)
+	all_face(morty.global_position)
+	await line(MORTY_GIVES)
+	close_box()
+	if not GameState.has_item(MirrorMatch.ITEM):
+		GameState.add_item_to_collection(MirrorMatch.ITEM)
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gift_received)
+	await notice(MIRROR_NOTICE)
+	await lines(MORTY_AFTER)
+	close_box()
 
 
 func _run_up(actor: CutsceneActor, path: Array) -> void:

@@ -47,7 +47,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_accept"):
 		return
 	# A dialog is already open — let the player / MapManager handle it.
-	if MapManager.wants_message_input():
+	if MapManager.wants_message_input() or MapManager.cutscene_active:
 		return
 	if _player == null or not is_instance_valid(_player) or not _player.can_move:
 		return

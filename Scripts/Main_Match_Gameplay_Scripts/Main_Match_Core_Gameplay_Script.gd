@@ -6494,6 +6494,8 @@ func setup_player():
 func setup_opponent(opponent_id: String):
 	
 	var opponent_deck_path = "" if GameState.test_match_mode else AssetLookup.deck_path(opponent_id)
+	if GameState.current_opponent_name == MirrorMatch.OPPONENT:
+		opponent_deck_path = GameState.PLAYER_DECKS_FOLDER + player_deck_name + ".json"
 	if opponent_deck_path == "" and not GameState.test_match_mode:
 		push_error("No deck file matching '%s' in Opponent_Deck_Data/" % opponent_id)
 	if GameState.test_match_mode:
@@ -6516,7 +6518,8 @@ func setup_opponent(opponent_id: String):
 ## Battles against the people the story is about: neither side should lose them to an unplayable opening hand.
 const NAMED_BATTLES := ["Olly", "Ellie", "Alexander", "Card Elder", "Ex Gym Leader", "Gym Challenge Brock",
 	"Gym Challenge Misty", "Gym Challenge Lt. Surge", "Gym Challenge Erika", "Gym Challenge Koga",
-	"Gym Challenge Sabrina", "Gym Challenge Blaine", "Gym Challenge Giovanni", "Gym Hero", "Neo Leader", "Mewtwo"]
+	"Gym Challenge Sabrina", "Gym Challenge Blaine", "Gym Challenge Giovanni", "Gym Hero", "Neo Leader", "Mewtwo",
+	MirrorMatch.OPPONENT]
 const NAMED_CPU_NEEDS := {"basic": 2, "energy": 3, "trainer": 2}
 const NAMED_PLAYER_NEEDS := {"basic": 2, "energy": 2}
 const MAX_OPENING_REDRAWS := 2000

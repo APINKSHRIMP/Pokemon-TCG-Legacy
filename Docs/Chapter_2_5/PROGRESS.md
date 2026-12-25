@@ -11,11 +11,11 @@ The plan is in `DESIGN.md`, the fixed story in `../STORY.md`, section 5.
 - **Story, days 1 to 8:** arrival, the ridge, the lab and the first deck, the inn, the Slowpoke, the launch, jenuine cards, the aquarium, getting Bill back, the clouds, Giovanni and Silver's table, the mine, the tunnel, the announcement.
 - **Scan app:** a different breakfast for all 251 Pokemon in the three sets, and a medal.
 - **The Championship:** 64 names, six rounds, the board, Retry or Quit. Then the contract on the ridge and the party in Port Silver.
+- **The mirror:** Morty hands over a cracked hand mirror after the Neo final. At Bedtime there is a fourth door in the hotel corridor.
 
-Every scene is in the debug cutscene menu under GOLDRIDGE and THE e-CARD CHAMPIONSHIP.
+Every scene is in the debug cutscene menu under GOLDRIDGE, THE e-CARD CHAMPIONSHIP and THE MIRROR.
 
 ## Next
 
-- The mirror.
 - Fishing and wild Pokemon.
 - Passing remarks, TV programmes.

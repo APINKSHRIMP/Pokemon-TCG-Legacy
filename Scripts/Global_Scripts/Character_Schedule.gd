@@ -477,7 +477,10 @@ static func find_opponent(map_name: String, opponent_name: String,
 			if key not in SCHEDULE_KEYS:
 				body[key] = character[key]
 		return merge_constants(to_entry(matched, body), "opponents", matched)
-	return {}
+	# Somebody only a cutscene fights stands on no map at all.
+	var made_up := {"name": opponent_name}
+	var known := merge_constants(made_up.duplicate(), "opponents", opponent_name)
+	return known if known.size() > made_up.size() else {}
 
 
 ## Layer All_NPC_Constant_Data.json underneath an entry.

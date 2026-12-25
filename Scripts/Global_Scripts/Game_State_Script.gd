@@ -17,6 +17,8 @@ var last_seen_clock_hours: float = -1.0
 ## How an opponent's name reads on the battle screens: a trailing " 2" / " 3" that only
 ## tells repeat encounters apart ("Ellie 3", "Olly 2") is dropped, underscores become spaces.
 static func battle_display_name(opponent_name: String) -> String:
+	if opponent_name == MirrorMatch.OPPONENT:
+		return GameState.get_player_name()
 	var shown := opponent_name.replace("_", " ").strip_edges()
 	var cut := shown.length()
 	while cut > 0 and shown[cut - 1] in "0123456789":

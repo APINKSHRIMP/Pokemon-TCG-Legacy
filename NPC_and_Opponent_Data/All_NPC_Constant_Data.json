@@ -2972,6 +2972,13 @@
       "cash_reward": "450",
       "message_colour": "purple"
     },
+    "The Mirror": {
+      "stars": 7,
+      "music": "Dark_battle_2 (PTCG2 Colorless Altar A Dark Dwelling)",
+      "prize_cards": 6,
+      "cash_reward": "500",
+      "message_colour": "grey"
+    },
     "Nature Lover Erin": {
       "prize_cards": 6,
       "coin_reward": "Ivysaur Green",

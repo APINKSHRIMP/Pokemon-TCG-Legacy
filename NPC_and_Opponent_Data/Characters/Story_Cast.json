@@ -159,6 +159,13 @@
             }
           },
           {
+            "requires": {"type": "flag_set", "flag": "neo_champion_seen"},
+            "says": {
+              "meet": "There's my champ! I've told every guest. I've told the lift.",
+              "repeat": "Four doors? No, there are three rooms on that floor. I've counted. I've got three keys."
+            }
+          },
+          {
             "requires": "flag: silver_day_thief",
             "says": {
               "meet": "Case closed! I've put the magnifying glass in a frame.",

@@ -242,6 +242,12 @@ static func entries() -> Array:
 			["Semi-final won — Ellie in the final", "cup_won_5"],
 			["Final won — champion", "cup_won_6"],
 		]],
+		["THE MIRROR", [
+			["The corridor at Bedtime — one door too many", "mirror_door"],
+			["Talking to the reflection", "mirror_talk"],
+			["After the match, player LOST", "mirror_lost"],
+			["After the match, player WON — the grey comes off", "mirror_won"],
+		]],
 		["WINDMILL", [
 			["Verdant Forest — the camper with the key (midnight)", "windmill_key"],
 			["Windmill door — midnight, key in the bag", "windmill_door_key"],
@@ -524,6 +530,8 @@ static func launch(id: String) -> void:
 				_gold(fam, id.trim_prefix("gold_"))
 			elif id.begins_with("cup_"):
 				_cup(fam, id.trim_prefix("cup_"))
+			elif id.begins_with("mirror_"):
+				_mirror(fam, id.trim_prefix("mirror_"))
 			elif id.begins_with("island_"):
 				_island(fam, id.trim_prefix("island_"))
 			elif id.begins_with("silver_"):
@@ -533,6 +541,19 @@ static func launch(id: String) -> void:
 			else:
 				push_error("DebugCutscenes: no launcher for '%s'" % id)
 				return
+
+
+static func _mirror(fam: String, id: String) -> void:
+	_in_silver(fam, 14, "settled")
+	GameState.set_clock(14, 23.5)
+	GameState.set_flag(NeoChampionCutscene.CHAMPION_SEEN_FLAG)
+	GameState.add_item_to_collection(MirrorMatch.ITEM)
+	if id == "door":
+		_go_beside(Travel.MAPS % SilverStory.CORRIDOR, "Lift", Vector2.ZERO)
+		return
+	if id in ["won", "lost"]:
+		GameState.progress[MirrorMatch.RESULT_KEY] = id
+	_go_beside(Travel.MAPS % MirrorMatch.ROOM, "Centre", Vector2.ZERO)
 
 
 ## One of SilverDays' scenes with everything it needs already seen.
