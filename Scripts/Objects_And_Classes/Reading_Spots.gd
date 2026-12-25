@@ -22,7 +22,7 @@ const SPOTS := {
 	},
 	"Goldridge_Inn": {"Fire": [287, 90, 50, 30], "Pans": [205, 76, 120, 24], "Chest": [36, 252, 50, 26]},
 	"Goldridge_Inn_Room": {"Washing": [128, 70, 80, 30], "Stove": [211, 184, 34, 26], "Rods": [34, 186, 34, 26]},
-	"Goldridge_Card_Shop": {"Safe": [80, 176, 24, 50], "Drawers": [160, 70, 220, 24]},
+	"Goldridge_Card_Shop": {"Safe": [80, 176, 24, 50], "Rack": [260, 176, 26, 50]},
 	"Goldridge_Silph_Lobby": {"Gate": [247, 230, 60, 36], "Plant": [55, 172, 60, 30]},
 	"Goldridge_Silph_Lab": {
 		"Reader": [176, 116, 90, 30], "Tube": [62, 130, 50, 26], "Tube_2": [290, 130, 50, 26], "Phone": [280, 212, 40, 28],

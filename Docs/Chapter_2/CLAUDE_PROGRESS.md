@@ -47,8 +47,8 @@ Newest at the bottom of each list. Next session: read `PLAN.md` section 2, `CLAU
 - After each of Astra's pushes: replay the story scenes, the doors and the walk check on the maps it changed.
 - After new card pictures for Pokemon VS: rebuild its foil masks (`Scripts/Utilities/card_foil_build.py`) and look at the proof, or the shine lands on the wrong part of the picture.
 - Olly's decisions are at the end of `Docs/FULL_CHECK.md`.
-- 20 more club decks are in `Inbox/Done/decks_club_06.json` without people: a fifth rotation day (`authored_through` 12, period 5) once 20 more people are chosen.
-- Chapter 2.5, the mirror boss and the preparation of chapter 3 have Olly's yes (24 December, night). The order of work is in `Docs/OVERNIGHT_BRIEF.md`.
+- Chapter 2.5 and the mirror are built: `Docs/Chapter_2_5/PROGRESS.md`. Morty hands over the mirror at the end of the Neo final.
+- All Port Silver, lake and island maps looked at again after Astra's last push (25 December): building sizes right, the two arcs on the card hut's floor gone.
 
 ## Tools
 - `Scripts/Autotest/Dev_Check.gd`: compile every script, or picture / auto-advance any map. Options at the top of the file (`--keys=` presses

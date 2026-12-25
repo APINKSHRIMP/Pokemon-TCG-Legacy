@@ -433,8 +433,6 @@ def island_room(r):
             d.line((x,7,x,52),'#e8b581',3)
             for j,c in enumerate(('#f6e2bd','#e89378','#ffe6ba','#efac8b')):
                 d.pieslice((x-4,12+j*10,x+4,20+j*10),0,180,c,'#724a3e')
-        for x in (58,166):
-            d.arc((x-9,112,x+9,130),10,320,'#f4deb4',2)
     elif style=='Gift':
         for x in range(17,206,12):
             d.polygon([(x,5),(x+11,5),(x+5,13)],'#fff2bb' if (x//12)%2 else '#fd8669')
