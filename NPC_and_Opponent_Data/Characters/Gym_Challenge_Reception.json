@@ -60,6 +60,15 @@
       "when": [
         {
           "days": "9-16",
+          "times": "M,A,E,N",
+          "requires": "flag: gym_challenge_complete",
+          "says": {
+            "meet": "Congratulations! I've read those rules out four hundred times this week, and you're the first person who's made it look easy.",
+            "repeat": "Best of three, banned Trainer list, no Lass... Sorry. It just comes out now."
+          }
+        },
+        {
+          "days": "9-16",
           "times": "M,A,E,N"
         },
         {
@@ -83,6 +92,15 @@
         "repeat": "Welcome! Sorry - If you're looking to register to enter the challenge, please speak with my colleague on the other side of the desk. She will be able to take your entrance fee and register you into the challenge. This side is spectator entrance only."
       },
       "when": [
+        {
+          "days": "9-16",
+          "times": "M,A,E,N",
+          "requires": "flag: gym_challenge_complete",
+          "says": {
+            "meet": "Well done! We've had people asking if they can have the ticket for the seat behind your chair. It isn't a seat. It's a plant pot.",
+            "repeat": "We sold it anyway. They were very happy with it."
+          }
+        },
         {
           "days": "9-16",
           "times": "M,A,E,N"
@@ -110,6 +128,15 @@
       "when": [
         {
           "days": "9-16",
+          "times": "M,A,E,N",
+          "requires": "flag: gym_challenge_complete",
+          "says": {
+            "meet": "You went and won the whole thing! I had you down as \"polite, nervous, probably round two\". I've crossed that out.",
+            "repeat": "I've written \"champion\" now. In pen!"
+          }
+        },
+        {
+          "days": "9-16",
           "times": "M,A,E,N"
         },
         {
@@ -133,6 +160,15 @@
         "repeat": "Only registered entrants allowed through. Register for the Gym Hero Challenge at the desk, you'll need your Medal of Elders."
       },
       "when": [
+        {
+          "days": "9-16",
+          "times": "M,A,E,N",
+          "requires": "flag: gym_challenge_complete",
+          "says": {
+            "meet": "It's you! The champion! I've told my mum I've stood next to you. Would you mind just standing there for a second?",
+            "repeat": "That's it. Lovely. She'll be made up."
+          }
+        },
         {
           "days": "9-16",
           "times": "B",
@@ -183,6 +219,15 @@
       },
       "when": [
         {
+          "days": "9-16",
+          "times": "M,A,E,N",
+          "requires": "flag: gym_challenge_complete",
+          "says": {
+            "meet": "I heard the whole final through this door. I still haven't seen a single match, but I'd know that cheer anywhere.",
+            "repeat": "My brother-in-law had a seat. He had his eyes shut for the end of it."
+          }
+        },
+        {
           "days": "9-12",
           "times": "M,A,E,N",
           "says": {
@@ -215,6 +260,15 @@
         "repeat": "More gym packs? You can never have too many Brocks!"
       },
       "when": [
+        {
+          "days": "9-16",
+          "times": "M,A,E,N",
+          "requires": "flag: gym_challenge_complete",
+          "says": {
+            "meet": "The champion's in my shop! Everybody wants whatever you're having. What ARE you having?",
+            "repeat": "I've put up a sign that says \"as opened by the champion\". You'd better open one, or it's a lie."
+          }
+        },
         {
           "days": "9-12",
           "times": "M,A,E,N",

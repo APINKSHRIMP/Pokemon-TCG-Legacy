@@ -111,11 +111,11 @@
  },
  {
   "id": "set_np",
-  "name": "Neo Promos",
+  "name": "EX Promos",
   "group": "Sets",
   "kind": "set",
   "set_id": "np",
-  "desc": "Collect every card in Neo Promos.",
+  "desc": "Collect every card in EX Promos.",
   "emblem": "set:np",
   "metal": "gold"
  },
@@ -1244,7 +1244,7 @@
    175,
    251
   ],
-  "desc": "Asked %d e-Card Pokemon what they had for breakfast.",
+  "desc": "Ask %d e-Card Pokemon what they had for breakfast.",
   "emblem": "glyph:toast"
  },
  {
@@ -1256,7 +1256,7 @@
   "tiers": [
    1
   ],
-  "desc": "Won the e-Card Championship in Goldridge.",
+  "desc": "Win the e-Card Championship in Goldridge.",
   "emblem": "glyph:ecard",
   "metal": "platinum"
  },

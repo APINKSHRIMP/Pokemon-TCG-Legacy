@@ -52,6 +52,8 @@ static func _on_now(channel: String) -> Array:
 	var time := GameState.get_time().left(1)
 	var out: Array = []
 	for show: Dictionary in _programmes:
+		if show.get("region", Travel.HARBOUR) != Travel.region():
+			continue
 		var days: Array = show.get("days", [])
 		if show["channel"] != channel or (not days.is_empty() and (day < days[0] or day > days[1])):
 			continue

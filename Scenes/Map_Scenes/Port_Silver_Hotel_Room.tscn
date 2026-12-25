@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://Scripts/Map_Scripts/Port_Silver_Hotel_Room.gd" id="1"]
 [ext_resource type="Texture2D" path="res://Image_Assets/Map_Sheets/Image_Sheets/Port_Silver_Hotel_Room.png" id="2"]
 [ext_resource type="PackedScene" path="res://Scenes/Objects/Player_Object_Scene.tscn" id="3"]
+[ext_resource type="Script" path="res://Scripts/Map_Scripts/Interactables_Script.gd" id="5"]
 
 [sub_resource type="RectangleShape2D" id="Box_1"]
 size = Vector2(224, 39)
@@ -229,6 +230,9 @@ texture = ExtResource("2")
 [sub_resource type="TileSet" id="Tiles"]
 sources/0 = SubResource("Atlas")
 
+[sub_resource type="RectangleShape2D" id="Box_12"]
+size = Vector2(36, 24)
+
 [node name="Port_Silver_Hotel_Room" type="Node2D"]
 script = ExtResource("1")
 
@@ -305,6 +309,13 @@ color = Color(1, 0.73, 0.42, 1)
 energy = 0.33
 texture = SubResource("Glow")
 texture_scale = 1.2
+
+[node name="Interactables" type="Area2D" parent="."]
+script = ExtResource("5")
+
+[node name="TV" type="CollisionShape2D" parent="Interactables"]
+position = Vector2(34, 134)
+shape = SubResource("Box_12")
 
 [node name="Bed" type="Marker2D" parent="."]
 position = Vector2(176, 72)

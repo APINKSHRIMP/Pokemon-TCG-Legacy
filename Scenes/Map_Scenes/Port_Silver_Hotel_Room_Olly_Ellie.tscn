@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://Scripts/Map_Scripts/Port_Silver_Hotel_Room_Olly_Ellie.gd" id="1"]
 [ext_resource type="Texture2D" path="res://Image_Assets/Map_Sheets/Image_Sheets/Port_Silver_Hotel_Room_Olly_Ellie.png" id="2"]
 [ext_resource type="PackedScene" path="res://Scenes/Objects/Player_Object_Scene.tscn" id="3"]
+[ext_resource type="Script" path="res://Scripts/Map_Scripts/Interactables_Script.gd" id="5"]
 
 [sub_resource type="RectangleShape2D" id="Box_1"]
 size = Vector2(224, 39)
@@ -20,15 +21,18 @@ size = Vector2(32, 15)
 size = Vector2(16, 7)
 
 [sub_resource type="RectangleShape2D" id="Box_6"]
-size = Vector2(24, 9)
+size = Vector2(32, 11)
 
 [sub_resource type="RectangleShape2D" id="Box_7"]
-size = Vector2(30, 7)
+size = Vector2(24, 9)
 
 [sub_resource type="RectangleShape2D" id="Box_8"]
-size = Vector2(28, 9)
+size = Vector2(30, 7)
 
 [sub_resource type="RectangleShape2D" id="Box_9"]
+size = Vector2(28, 9)
+
+[sub_resource type="RectangleShape2D" id="Box_10"]
 size = Vector2(36, 10)
 
 [sub_resource type="Gradient" id="Fade"]
@@ -212,9 +216,16 @@ texture = ExtResource("2")
 36:2/0 = 0
 37:2/0 = 0
 38:2/0 = 0
+39:2/0 = 0
+40:2/0 = 0
+41:2/0 = 0
+42:2/0 = 0
 
 [sub_resource type="TileSet" id="Tiles"]
 sources/0 = SubResource("Atlas")
+
+[sub_resource type="RectangleShape2D" id="Box_11"]
+size = Vector2(36, 24)
 
 [node name="Port_Silver_Hotel_Room_Olly_Ellie" type="Node2D"]
 script = ExtResource("1")
@@ -228,7 +239,7 @@ tile_set = SubResource("Tiles")
 
 [node name="Overhead" type="TileMapLayer" parent="TILE_MAPS"]
 z_index = 10
-tile_map_data = PackedByteArray("AAADAAIAAAAPAAIAAAAEAAIAAAAQAAIAAAAJAAIAAAARAAIAAAAKAAIAAAASAAIAAAABAAMAAAATAAIAAAACAAMAAAAUAAIAAAADAAMAAAAVAAIAAAAEAAMAAAAWAAIAAAAJAAMAAAAXAAIAAAAKAAMAAAAYAAIAAAALAAMAAAAUAAIAAAAMAAMAAAAZAAIAAAABAAQAAAAaAAIAAAACAAQAAAAbAAIAAAADAAQAAAAcAAIAAAAKAAQAAAAaAAIAAAALAAQAAAAbAAIAAAAMAAQAAAAcAAIAAAABAAYAAAAdAAIAAAACAAYAAAAeAAIAAAABAAcAAAAfAAIAAAACAAcAAAAgAAIAAAADAAcAAAAhAAIAAAAEAAcAAAAiAAIAAAALAAcAAAAjAAIAAAAMAAcAAAAkAAIAAAADAAgAAAAlAAIAAAAEAAgAAAAmAAIAAAA=")
+tile_map_data = PackedByteArray("AAADAAIAAAAPAAIAAAAEAAIAAAAQAAIAAAAGAAIAAAARAAIAAAAHAAIAAAASAAIAAAAJAAIAAAATAAIAAAAKAAIAAAAUAAIAAAABAAMAAAAVAAIAAAACAAMAAAAWAAIAAAADAAMAAAAXAAIAAAAEAAMAAAAYAAIAAAAGAAMAAAAZAAIAAAAHAAMAAAAaAAIAAAAJAAMAAAAbAAIAAAAKAAMAAAAcAAIAAAALAAMAAAAWAAIAAAAMAAMAAAAdAAIAAAABAAQAAAAeAAIAAAACAAQAAAAfAAIAAAADAAQAAAAgAAIAAAAKAAQAAAAeAAIAAAALAAQAAAAfAAIAAAAMAAQAAAAgAAIAAAABAAYAAAAhAAIAAAACAAYAAAAiAAIAAAABAAcAAAAjAAIAAAACAAcAAAAkAAIAAAADAAcAAAAlAAIAAAAEAAcAAAAmAAIAAAALAAcAAAAnAAIAAAAMAAcAAAAoAAIAAAADAAgAAAApAAIAAAAEAAgAAAAqAAIAAAA=")
 tile_set = SubResource("Tiles")
 
 [node name="Collision" type="StaticBody2D" parent="."]
@@ -266,16 +277,20 @@ position = Vector2(156, 57.5)
 shape = SubResource("Box_5")
 
 [node name="Solid9" type="CollisionShape2D" parent="Collision"]
-position = Vector2(30, 132.5)
+position = Vector2(112, 57.5)
 shape = SubResource("Box_6")
 
 [node name="Solid10" type="CollisionShape2D" parent="Collision"]
-position = Vector2(60, 137.5)
+position = Vector2(30, 132.5)
 shape = SubResource("Box_7")
 
 [node name="Solid11" type="CollisionShape2D" parent="Collision"]
-position = Vector2(192, 132.5)
+position = Vector2(60, 137.5)
 shape = SubResource("Box_8")
+
+[node name="Solid12" type="CollisionShape2D" parent="Collision"]
+position = Vector2(192, 132.5)
+shape = SubResource("Box_9")
 
 [node name="LIGHTS" type="Node2D" parent="."]
 
@@ -292,6 +307,13 @@ color = Color(1, 0.73, 0.42, 1)
 energy = 0.33
 texture = SubResource("Glow")
 texture_scale = 1.2
+
+[node name="Interactables" type="Area2D" parent="."]
+script = ExtResource("5")
+
+[node name="TV" type="CollisionShape2D" parent="Interactables"]
+position = Vector2(112, 82)
+shape = SubResource("Box_11")
 
 [node name="Olly" type="Marker2D" parent="."]
 position = Vector2(90, 100)
@@ -313,7 +335,7 @@ position = Vector2(112, 138)
 
 [node name="DoorArea_Port_Silver_Hotel_Corridor" type="CollisionShape2D" parent="Door Areas"]
 position = Vector2(112, 172)
-shape = SubResource("Box_9")
+shape = SubResource("Box_10")
 metadata/target_scene = "res://Scenes/Map_Scenes/Port_Silver_Hotel_Corridor.tscn"
 metadata/spawn_side = "above"
 

@@ -109,6 +109,10 @@ def corridor():
     return r
 
 
+# What is on comes from TV_Guide.gd.
+TELLY = ("TV", "There's nothing on.")
+
+
 def _bedroom(name, floor=(0, 28), wall=(22, 4)):
     r = Room(name, 14, 11, wall=wall, floor=floor)
     if name == "Port_Silver_Hotel_Room_Alexander":
@@ -133,6 +137,7 @@ def room_301():
     r.stand(P["wardrobe"], 34, 74, depth=18)
     r.stand(on_top(P["sideboard"], (P["fruit"], 9, 11)), 72, 66, depth=16)
     r.stand(P["tv"], 34, 124, depth=20)
+    r.signs.append(TELLY + (34, 134, 36, 24))
     r.stand(P["plant_small"], 28, 164)
     r.stand(on_top(P["table_small_yellow"], (P["phone_blue"], 3, 14)), 190, 152)
     r.put(P["chair_right"], 162, 126)
@@ -149,6 +154,8 @@ def room_302():
     r.stand(P["bed_yellow"], 184, 92)
     r.stand(on_top(P["nightstand"], (P["table_lamp_cream"], 2, 10)), 68, 70, depth=16)
     r.stand(on_top(P["nightstand"], (P["teddy"], 1, 10)), 156, 70, depth=16)
+    r.stand(P["tv"], 112, 72, depth=20)
+    r.signs.append(TELLY + (112, 82, 36, 24))
     r.hang(P["fish_picture"], 40, 14)
 
     r.stand(P["rods"], 30, 146, depth=18)

@@ -1,5 +1,5 @@
 {
- "_comment": "What the TVs show. Channels take turns; within one, the newest entries that fit today play first. days = [first, last]; times = M/A/E/N/B; requires = same as in the Characters files.",
+ "_comment": "What the TVs show. Channels take turns; within one, the newest entries that fit today play first. days = [first, last]; times = M/A/E/N/B; requires = same as in the Characters files; region = silver or gold (none = Celeste Harbour and Southern Island).",
  "programmes": [
   {
    "channel": "news",
@@ -401,6 +401,29 @@
     "B"
    ],
    "text": "A man is selling a set of twelve knives. You've been watching for longer than you'd like to admit."
-  }
- ]
+  },
+		{"channel": "news", "region": "silver", "requires": "story: settled..burglar", "text": "A black bag has gone missing from the Celeste Express. Police have put a drawing of the suspect in every window in the city. It could be anybody. It could be a hat stand."},
+		{"channel": "news", "region": "silver", "days": [1, 4], "text": "The path round Silver Lake is still flooded. The council says it'll open again \"when it's less wet\"."},
+		{"channel": "news", "region": "silver", "days": [1, 3], "text": "A gang of twenty bikers has arrived in Port Silver. So far they've paid for their parking, picked up some litter and asked where the nice cafés are."},
+		{"channel": "news", "region": "silver", "requires": "story: returned", "days": [5, 8], "text": "Silver Lake is open again! Walkers are asked not to chase anybody over the fence. It was only painted last week."},
+		{"channel": "news", "region": "silver", "requires": "story: returned", "days": [5, 7], "text": "The missing bag has turned up! Its owner says everything's still inside, and nothing's even creased."},
+		{"channel": "news", "region": "silver", "days": [7, 8], "requires": "flag: silver_day_breakfast", "text": "Silph Co won't say who they rang at breakfast yesterday, or why they were hung up on. Twice."},
+		{"channel": "news", "region": "silver", "days": [9, 11], "text": "Eight Gym Leaders from Johto were seen on the same train this morning. One of them had brought a Miltank. It had its own seat."},
+		{"channel": "news", "region": "silver", "requires": "flag: neo_champion_seen", "text": "Port Silver has a Neo Champion, and their mum and dad run the hotel! We went to talk to them. We were given a sandwich and shown forty photos."},
+		{"channel": "news", "region": "silver", "requires": "flag: gold_invited", "text": "Trains to Goldridge are packed. If you're going for the e-Cards, take a coat. If you're going for the gold, you're about ninety years late."},
+		{"channel": "sport", "region": "silver", "days": [5, 9], "text": "The Neo Gym Tournament starts on day 10. Eight leaders, one trophy, and a lot of people practising on benches."},
+		{"channel": "sport", "region": "silver", "days": [10, 99], "requires": "not flag: neo_champion_seen", "text": "The Neo Gym Tournament is on! Falkner says he isn't worried. His Pidgeot looks a bit worried."},
+		{"channel": "sport", "region": "silver", "days": [1, 99], "text": "The Neo League table's out. Win matches in the city to climb it. The person at the bottom says somebody has to be."},
+		{"channel": "sport", "region": "silver", "requires": "flag: neo_champion_seen", "text": "Tonight's replay is the Neo final. If you listen closely, you can hear a dad shouting \"GO ON\" for eleven minutes."},
+		{"channel": "advert", "region": "silver", "text": "Port Silver Card Mart. Neo packs, Neo decks and an owner who'll tell you about his boiler."},
+		{"channel": "advert", "region": "silver", "text": "The Food Hall. If you can't decide, have two."},
+		{"channel": "advert", "region": "silver", "text": "Bakushin. The train you came on, the crane you're looking at and quite possibly this telly."},
+		{"channel": "advert", "region": "silver", "text": "Port Silver Restaurant. Every table's a window table if you lean."},
+		{"channel": "advert", "region": "silver", "days": [2, 99], "text": "Do you still use a deck from last year? Your Special Energy knows. Neo decks at the Card Mart, from today."},
+		{"channel": "weather", "region": "silver", "times": ["M", "A"], "text": "I'm Alistair with your weather. I've been moved to the city. It's grey, but it's a very expensive grey."},
+		{"channel": "weather", "region": "silver", "times": ["E", "N", "B"], "text": "I'm Alistair with your weather. It'll be a clear night over the harbour, so the lights will look lovely. I'm told that's not weather."},
+		{"channel": "show", "region": "silver", "times": ["M", "A"], "text": "\"It's not the size of the crane, it's how gently you put it down.\" It's a show about cranes. Alexander's definitely watching this."},
+		{"channel": "show", "region": "silver", "times": ["E", "N"], "text": "\"I'm not your brother! I'm your OTHER brother!\" It's the soap everybody at the tram stop's been talking about."},
+		{"channel": "show", "region": "silver", "times": ["N", "B"], "text": "A man is selling a set of twelve knives. He's got to twenty-four since last week."}
+	]
 }

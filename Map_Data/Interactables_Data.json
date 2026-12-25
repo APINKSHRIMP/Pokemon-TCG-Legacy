@@ -189,5 +189,11 @@
 	"Goldridge_Arena": {
 		"Table": "It's the big table. There's a tiny card reader on each side, and a tiny sign. \"NO SOUP.\"",
 		"Microphone": "You tap the microphone. All the way up at the top of the stands, somebody drops their lunch."
+	},
+	"Port_Silver_Hotel_Room": {
+		"TV": "There's nothing on."
+	},
+	"Port_Silver_Hotel_Room_Olly_Ellie": {
+		"TV": "There's nothing on."
 	}
 }
