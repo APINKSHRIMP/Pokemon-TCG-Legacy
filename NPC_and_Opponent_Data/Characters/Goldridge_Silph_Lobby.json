@@ -1,0 +1,41 @@
+{
+  "map": "Goldridge_Silph_Lobby",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 8,
+    "loop": {
+      "from": 5,
+      "period": 4
+    }
+  },
+  "npcs": {
+    "E-Card Registrar Xenia": {
+      "at": "Registrar",
+      "move": "idle_down",
+      "says": {
+        "meet": ".",
+        "repeat": "."
+      },
+      "loop": false
+    },
+    "Points Clerk Isambard": {
+      "at": "Points_Shop",
+      "move": "idle_down",
+      "says": {
+        "meet": "You bring me E-Points, I give you things. I used to do this with money, but the points are shinier. Shall we?",
+        "repeat": "Back with more points? It goes \"ping\" when you spend them, too. I asked them to add that."
+      },
+      "loop": false
+    },
+    "Silph Greeter Marcelline": {
+      "at": "Reception_Desk",
+      "move": "idle_down",
+      "says": {
+        "meet": "Welcome to Silph Co. If you're looking for Alexandra, the lab's just up there. He's lovely.",
+        "repeat": "We've ordered him a new door sign. It says \"ALEKZANDER\". We're getting closer."
+      },
+      "loop": false
+    }
+  },
+  "opponents": {}
+}

@@ -132,7 +132,7 @@ func run() -> void:
 	_steal_the_bag()
 	await _talk_until(HEART, HEART_UNTIL)
 	_view.land_ahead()
-	await _talk_until(PLANS.slice(0, -2), Travel.FIRST_ARRIVAL_HOUR)
+	await _talk_until(PLANS.slice(0, -2), Travel.FIRST_ARRIVAL[Travel.SILVER][1])
 	_view.town_ahead()
 	await line(PLANS[-2])
 	close_box()

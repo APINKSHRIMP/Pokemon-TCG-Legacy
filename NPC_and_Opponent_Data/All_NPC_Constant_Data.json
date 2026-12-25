@@ -2123,6 +2123,199 @@
       "sprite": "NPC113",
       "friendly_name": "Little Boy",
       "message_colour": "green"
+    },
+    "Cable Operator Hamish": {
+      "sprite": "GoldGuest_85",
+      "message_colour": "yellow",
+      "friendly_name": "Hamish",
+      "npc_type": "cable_car"
+    },
+    "Cable Operator Lucinda": {
+      "sprite": "GoldGuest_86",
+      "message_colour": "yellow",
+      "friendly_name": "Lucinda",
+      "npc_type": "cable_car"
+    },
+    "Cable Operator Rupert": {
+      "sprite": "GoldGuest_87",
+      "message_colour": "yellow",
+      "friendly_name": "Rupert",
+      "npc_type": "cable_car"
+    },
+    "Assay Officer Gulliver": {
+      "sprite": "GoldGuest_88",
+      "message_colour": "orange",
+      "friendly_name": "Gulliver",
+      "npc_type": "shop",
+      "shop_id": "gold_mart"
+    },
+    "Deck Seller Araminta": {
+      "sprite": "GoldGuest_89",
+      "message_colour": "dark_red",
+      "friendly_name": "Araminta",
+      "npc_type": "theme_deck_seller",
+      "shop_id": "gold_theme_decks"
+    },
+    "Innkeeper Theodora": {
+      "sprite": "GoldGuest_90",
+      "message_colour": "light_pink",
+      "friendly_name": "Theodora"
+    },
+    "Cook Bertrand": {
+      "sprite": "GoldGuest_91",
+      "message_colour": "orange",
+      "friendly_name": "Bertrand",
+      "npc_type": "food_seller",
+      "shop_id": "gold_inn_food"
+    },
+    "Gift Seller Nerida": {
+      "sprite": "GoldGuest_92",
+      "message_colour": "aqua",
+      "friendly_name": "Nerida",
+      "npc_type": "sleeve_seller",
+      "shop_id": "aquarium_gifts"
+    },
+    "Head Of Rods Montague": {
+      "sprite": "GoldGuest_93",
+      "message_colour": "light_blue",
+      "friendly_name": "Montague",
+      "npc_type": "shop",
+      "shop_id": "aquarium_mart"
+    },
+    "E-Card Registrar Xenia": {
+      "sprite": "GoldGuest_94",
+      "message_colour": "purple",
+      "friendly_name": "Xenia",
+      "npc_type": "gold_registrar"
+    },
+    "Points Clerk Isambard": {
+      "sprite": "GoldGuest_95",
+      "message_colour": "light_blue",
+      "friendly_name": "Isambard",
+      "npc_type": "sleeve_seller",
+      "shop_id": "gold_points_shop"
+    },
+    "Silph Greeter Marcelline": {
+      "sprite": "GoldGuest_84",
+      "message_colour": "purple",
+      "friendly_name": "Marcelline"
+    },
+    "Old Miner Jebediah": {
+      "sprite": "GoldGuest_96",
+      "message_colour": "orange",
+      "friendly_name": "Jebediah"
+    },
+    "Ticket Seller Winifred": {
+      "sprite": "GoldGuest_99",
+      "message_colour": "aqua",
+      "friendly_name": "Winifred"
+    },
+    "Ice Cream Seller Fabrizio": {
+      "sprite": "GoldGuest_100",
+      "message_colour": "light_pink",
+      "friendly_name": "Fabrizio",
+      "npc_type": "food_seller",
+      "shop_id": "beach_desserts"
+    },
+    "Ferryman Fergal": {
+      "sprite": "GoldGuest_97",
+      "message_colour": "light_blue",
+      "friendly_name": "Fergal"
+    },
+    "Ellie At The Inn": {
+      "sprite": "1Ellie_Hoodie",
+      "message_colour": "light_pink",
+      "friendly_name": "Ellie"
+    },
+    "Ellie At The View": {
+      "sprite": "1Ellie_Hoodie",
+      "message_colour": "light_pink",
+      "friendly_name": "Ellie"
+    },
+    "Ellie At The Mine": {
+      "sprite": "1Ellie_Hoodie",
+      "message_colour": "light_pink",
+      "friendly_name": "Ellie"
+    },
+    "Olly At The Inn": {
+      "sprite": "1Olly_Jeans_Bag",
+      "message_colour": "aqua",
+      "friendly_name": "Olly"
+    },
+    "Olly At The View": {
+      "sprite": "1Olly_Jeans_Bag",
+      "message_colour": "aqua",
+      "friendly_name": "Olly"
+    },
+    "Olly At The Aquarium": {
+      "sprite": "1Olly_Jeans_Bag",
+      "message_colour": "aqua",
+      "friendly_name": "Olly"
+    },
+    "Olly At The Goldridge Pier": {
+      "sprite": "1Olly_Jeans_Bag",
+      "message_colour": "aqua",
+      "friendly_name": "Olly"
+    },
+    "Alexander At The Inn": {
+      "sprite": "1Alexander",
+      "message_colour": "yellow",
+      "friendly_name": "Alexander"
+    },
+    "Alexander At The View": {
+      "sprite": "1Alexander",
+      "message_colour": "yellow",
+      "friendly_name": "Alexander"
+    },
+    "Alexander At The Lab": {
+      "sprite": "1Alexander",
+      "message_colour": "yellow",
+      "friendly_name": "Alexander"
+    },
+    "Bill The Slowpoke": {
+      "sprite": "Bill_Slowpoke",
+      "message_colour": "light_pink",
+      "friendly_name": "Slowpoke"
+    },
+    "Silph President": {
+      "sprite": "GoldGuest_101",
+      "message_colour": "purple",
+      "friendly_name": "Silph President"
+    },
+    "Arena Announcer": {
+      "sprite": "GoldGuest_98",
+      "message_colour": "orange",
+      "friendly_name": "Announcer"
+    },
+    "Rocket Grunt Pip": {
+      "sprite": "TeamRocket_M",
+      "message_colour": "black",
+      "friendly_name": "Rocket Grunt"
+    },
+    "Rocket Grunt Mo": {
+      "sprite": "TeamRocket_M3",
+      "message_colour": "black",
+      "friendly_name": "Rocket Grunt"
+    },
+    "Giovanni On The Ridge": {
+      "sprite": "Ex_Gym_Leader_Giovanni",
+      "message_colour": "black",
+      "friendly_name": "Giovanni"
+    },
+    "Silver On The Ridge": {
+      "sprite": "Silver",
+      "message_colour": "dark_red",
+      "friendly_name": "Silver"
+    },
+    "Mr Smiht In Training": {
+      "sprite": "Burglar_Guest",
+      "message_colour": "light_blue",
+      "friendly_name": "Mr Smiht"
+    },
+    "Bill By The Fire": {
+      "sprite": "Bill",
+      "message_colour": "light_pink",
+      "friendly_name": "Bill"
     }
   },
   "opponents": {
@@ -7576,6 +7769,51 @@
       "cash_reward": "250",
       "message_colour": "white",
       "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Ellie On Stage": {
+      "friendly_name": "Ellie",
+      "sprite": "1Ellie_Hoodie",
+      "message_colour": "light_pink",
+      "deck": "Ellie's Electric Garden",
+      "music": "Ellie Battle (PMDX Makuhita Dojo)",
+      "prize_cards": 4,
+      "cash_reward": "65",
+      "coin_reward": "Deoxys Red",
+      "pack_reward": "ecard1_a, ecard1_b",
+      "stars": 2
+    },
+    "Alexander Finalist": {
+      "friendly_name": "Alexander",
+      "sprite": "1Alexander",
+      "message_colour": "yellow",
+      "deck": "Alexander e-Card Final",
+      "music": "Alexander Battle (PTCG2 Duel Vs Fortress Leader)",
+      "prize_cards": 6,
+      "cash_reward": "200",
+      "coin_reward": "Dialga Silver",
+      "stars": 5
+    },
+    "Olly Finalist": {
+      "friendly_name": "Olly",
+      "sprite": "1Olly_Jeans_Bag",
+      "message_colour": "aqua",
+      "deck": "Olly e-Card Final",
+      "music": "Olly Battle (PTCG Ronalds Theme)",
+      "prize_cards": 6,
+      "cash_reward": "200",
+      "coin_reward": "Roaringbolt Silver",
+      "stars": 5
+    },
+    "Ellie Finalist": {
+      "friendly_name": "Ellie",
+      "sprite": "1Ellie_Hoodie",
+      "message_colour": "light_pink",
+      "deck": "Ellie e-Card Final",
+      "music": "Ellie Battle (PMDX Makuhita Dojo)",
+      "prize_cards": 6,
+      "cash_reward": "250",
+      "coin_reward": "Palkia Silver",
+      "stars": 5
     }
   }
 }

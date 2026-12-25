@@ -1,10 +1,10 @@
 class_name Travel
 extends RefCounted
-## TRAVEL -- the train between Celeste Harbour and Port Silver, and the Sea Gallop between Celeste
-## Harbour and Southern Island. Both need the Travel Pass and stop at LAST_DEPARTURE.
+## TRAVEL -- the trains from Port Silver to Celeste Harbour and to Goldridge, and the Sea Gallop between Celeste
+## Harbour and Southern Island. All need the Travel Pass and stop at LAST_DEPARTURE.
 ##
 ## REGIONS. Each region keeps its own day and clock; progress["date"] / ["time"] / ["time_points"]
-## are always the ones of the region the player is in, and the other region's day waits in
+## are always the ones of the region the player is in, and the other regions' days wait in
 ## REGION_CLOCKS until they come back. Southern Island shares the harbour's.
 ## progress[HOURS_AHEAD] keeps PokemonAffection.now_hours() running on across the change.
 ##
@@ -13,26 +13,30 @@ extends RefCounted
 
 const HARBOUR := "harbour"
 const SILVER := "silver"
+const GOLD := "gold"
 const REGION_KEY := "region"
 const REGION_CLOCKS := "region_clocks"
+## region -> the deck in use when the player last left it.
+const REGION_DECKS := "region_decks"
 const HOURS_AHEAD := "region_hours_ahead"
 
 const PASS_ITEM := "Travel_Pass"
 const TRAIN_HOURS := 4.0
 const BOAT_HOURS := 1.0
 const LAST_DEPARTURE := 20.0
-## The first train always gets in at this hour, before Port Silver's day 1.
-const FIRST_ARRIVAL_HOUR := 21.0
+## region -> the day and hour the first train always gets in (Port Silver: the night before its day 1).
+const FIRST_ARRIVAL := {SILVER: [0, 21.0], GOLD: [1, 11.0]}
 
 const MAPS := "res://Scenes/Map_Scenes/%s.tscn"
 const HARBOUR_STATION := "TrainStation"
 const SILVER_STATION := "Port_Silver_Station"
 const TRAIN_INTERIOR := "Train_Interior"
 const SPARE_PLATFORM := "Town_3"
+const GOLD_STATION := "Goldridge_Harbour"
 ## station -> the station its train goes to, and the region that is in.
-const TRAINS := {HARBOUR_STATION: SILVER_STATION, SILVER_STATION: HARBOUR_STATION}
-const REGION_OF_STATION := {HARBOUR_STATION: HARBOUR, SILVER_STATION: SILVER}
-const PLACE_NAMES := {HARBOUR_STATION: "Celeste Harbour", SILVER_STATION: "Port Silver"}
+const TRAINS := {HARBOUR_STATION: SILVER_STATION, SILVER_STATION: HARBOUR_STATION, GOLD_STATION: SILVER_STATION}
+const REGION_OF_STATION := {HARBOUR_STATION: HARBOUR, SILVER_STATION: SILVER, GOLD_STATION: GOLD}
+const PLACE_NAMES := {HARBOUR_STATION: "Celeste Harbour", SILVER_STATION: "Port Silver", GOLD_STATION: "Goldridge"}
 ## map -> where its Sea Gallop goes.
 const BOATS := {"Celeste_Harbour": "Southern_Island", "Southern_Island": "Celeste_Harbour"}
 const TRAIN_MARKER := "Train_Arrival"
@@ -68,6 +72,19 @@ static func in_harbour() -> bool:
 	return region() == HARBOUR
 
 
+static func in_silver() -> bool:
+	return region() == SILVER
+
+
+## Every region has its own rules about cards, so each keeps its own deck in use.
+static func _swap_decks(from: String, to: String) -> void:
+	var decks: Dictionary = GameState.progress.get(REGION_DECKS, {})
+	decks[from] = str(GameState.current_data().get("deck", ""))
+	GameState.progress[REGION_DECKS] = decks
+	if FileAccess.file_exists(GameState.PLAYER_DECKS_FOLDER + str(decks.get(to, "")) + ".json"):
+		GameState.update_current_data({"deck": decks[to]})
+
+
 ## The night of the first arrival: no clock and no day until the player has slept.
 static func clock_hidden() -> bool:
 	return region() == SILVER and GameState.get_date() < 1
@@ -89,9 +106,10 @@ static func pass_hours(hours: float, to: String) -> void:
 			if arrive <= float(clocks[to]["hour"]):
 				date += 1
 		else:
-			date = 0
-			arrive = FIRST_ARRIVAL_HOUR
+			date = FIRST_ARRIVAL[to][0]
+			arrive = FIRST_ARRIVAL[to][1]
 		GameState.progress[REGION_CLOCKS] = clocks
+		_swap_decks(region(), to)
 		GameState.progress[REGION_KEY] = to
 	GameState.set_clock(date, arrive)
 	GameState.last_seen_time = GameState.get_time()
@@ -122,9 +140,10 @@ static func is_built(map_name: String) -> bool:
 
 ## BaseMapScene._locked_door_text: why the platform door from `from_map` won't open, "" when it does.
 static func locked_text(from_map: String, target_map: String) -> String:
+	target_map = _through(from_map, target_map)
 	if target_map == SPARE_PLATFORM:
 		return SPARE_PLATFORM_TEXT if from_map == HARBOUR_STATION else PLATFORM_2_TEXT
-	if str(TRAINS.get(from_map, "")) != target_map:
+	if not _has_train(from_map, target_map):
 		return ""
 	if not has_pass():
 		return NO_TICKET_TEXT if in_harbour() else STOLEN_PASS_TEXT
@@ -137,10 +156,20 @@ static func locked_text(from_map: String, target_map: String) -> String:
 	return ""
 
 
+## Platform 2 in Port Silver goes to Goldridge, once Alexander has sent the tickets.
+static func _through(from_map: String, target_map: String) -> String:
+	return GOLD_STATION if target_map == SPARE_PLATFORM and from_map == SILVER_STATION and Goldridge.is_open() else target_map
+
+
+static func _has_train(from_map: String, target_map: String) -> bool:
+	return str(TRAINS.get(from_map, "")) == target_map or (from_map == SILVER_STATION and target_map == GOLD_STATION)
+
+
 ## A platform door that opened: asks, then rides. True when the door was a train's.
 static func takes_over(map: BaseMapScene, target_map: String) -> bool:
 	var from_map := map.get_map_data_name()
-	if str(TRAINS.get(from_map, "")) != target_map:
+	target_map = _through(from_map, target_map)
+	if not _has_train(from_map, target_map):
 		return false
 	if not Chapter.two_started():
 		TrainDepartureCutscene.start(map)

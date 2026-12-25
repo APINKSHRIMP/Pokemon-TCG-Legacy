@@ -1,7 +1,7 @@
 class_name GuestBed
 extends Node2D
-## A bed that isn't the player's own: the hotel room in Port Silver and the lodge on Southern
-## Island. The map needs a Marker2D called Bed in the middle of it, and one called Pokemon_Bed when
+## A bed that isn't the player's own: the hotel room in Port Silver, the lodge on Southern
+## Island and the bunk room in Goldridge. The map needs a Marker2D called Bed in the middle of it, and one called Pokemon_Bed when
 ## it has somewhere for the follower.
 
 const BED_MARKER := "Bed"
@@ -9,6 +9,7 @@ const POKEMON_BED_MARKER := "Pokemon_Bed"
 const ROOMS := {
 	"Port_Silver_Hotel_Room": {"price": 0},
 	"Southern_Island_Lodge": {"price": 50},
+	"Goldridge_Inn_Room": {"price": 0},
 }
 const REACH := 24.0
 const WALK_AWAY := 34.0

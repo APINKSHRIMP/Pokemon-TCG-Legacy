@@ -2,10 +2,12 @@ class_name TravelCrossing
 extends CanvasLayer
 ## The few seconds between two places: the train running along the bridge across the sea (or the
 ## Sea Gallop on it), left to right for a trip out and right to left coming home, while the light turns
-## from the hour it leaves at to the hour it gets in. Sits on the root so the map can change behind it.
+## from the hour it leaves at to the hour it gets in. The cable car goes up or down Goldridge's mountain instead.
+## Sits on the root so the map can change behind it.
 
 const TRAIN := "train"
 const BOAT := "boat"
+const CABLE := "cable"
 const ART := "res://Image_Assets/Map_Objects/Train/%s.webp"
 const BACKDROP := "Sea_Backdrop"
 ## The backdrop's rows, from and to, and how fast they go by (its px a second): the clouds, the islands, then the sea
@@ -15,14 +17,20 @@ const BANDS := [[0, 190, 10.0], [190, 256, 30.0], [256, 304, 55.0], [304, 352, 9
 const BRIDGE := "Bridge"
 const BRIDGE_ROW := 396.0
 const BRIDGE_SPEED := 420.0
-const VEHICLES := {TRAIN: "Train", BOAT: "Sea_Gallop"}
-const VEHICLE_Y := {TRAIN: 0.62, BOAT: 0.70}
-const SOUNDS := {TRAIN: "res://Audio/SFX/TrainWheels.ogg", BOAT: SoundManagerScript.BGM_OCEAN_CLOSE}
+const VEHICLES := {TRAIN: "Train", BOAT: "Sea_Gallop", CABLE: "Cable_Car"}
+const VEHICLE_Y := {TRAIN: 0.62, BOAT: 0.70, CABLE: 0.52}
+const SOUNDS := {TRAIN: "res://Audio/SFX/TrainWheels.ogg", BOAT: SoundManagerScript.BGM_OCEAN_CLOSE, CABLE: "res://Audio/SFX/TrainWheels.ogg"}
 const LAYER := 120
 const FADE_TIME := 0.5
 const RIDE_TIME := 4.5
-const BOB_HEIGHT := {TRAIN: 1.5, BOAT: 7.0}
-const BOB_TIME := {TRAIN: 0.12, BOAT: 0.9}
+const BOB_HEIGHT := {TRAIN: 1.5, BOAT: 7.0, CABLE: 2.5}
+const BOB_TIME := {TRAIN: 0.12, BOAT: 0.9, CABLE: 1.7}
+const MOUNTAIN := "Mountain"
+## Each level's row on the mountain, and how many rows of it fill the screen.
+const STATIONS := {Goldridge.RIDGE: 677.0, Goldridge.CLIFF: 2306.0, Goldridge.HARBOUR: 2912.0}
+const ROWS_SHOWN := 560.0
+const ROPE_COLOUR := Color("20242c")
+const CABIN_SIZE := 0.6
 
 var _kind := TRAIN
 var _scene := ""
@@ -35,6 +43,15 @@ var _sound: AudioStreamPlayer = null
 var _time := 0.0
 var _vehicle_y := 0.0
 var _width := 0.0
+var _climb := [0.0, 0.0]
+var _mountain: PassingScenery = null
+
+static var _next_climb := [0.0, 0.0]
+
+
+## The levels the next cable car goes between.
+static func climb(from_map: String, to_map: String) -> void:
+	_next_climb = [STATIONS[from_map], STATIONS[to_map]]
 
 
 static func play(kind: String, scene_path: String, leaves: float, arrives: float) -> void:
@@ -44,6 +61,7 @@ static func play(kind: String, scene_path: String, leaves: float, arrives: float
 	crossing._leaves = leaves
 	crossing._arrives = arrives
 	crossing._homeward = scene_path.get_file().get_basename() in [Travel.HARBOUR_STATION, "Celeste_Harbour"]
+	crossing._climb = _next_climb
 	crossing.layer = LAYER
 	(Engine.get_main_loop() as SceneTree).root.add_child(crossing)
 	crossing._run()
@@ -59,7 +77,7 @@ func _run() -> void:
 	black.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(black)
 	await _fade(black, 1.0)
-	var picture := _build_picture()
+	var picture := _build_mountain() if _kind == CABLE else _build_picture()
 	move_child(picture, 0)
 	_play_sound()
 	await _fade(black, 0.0)
@@ -120,6 +138,33 @@ func _build_picture() -> Control:
 	return root
 
 
+## The mountain slides past behind the cabin, which hangs still on its rope.
+func _build_mountain() -> Control:
+	var screen := get_viewport().get_visible_rect().size
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.clip_contents = true
+	add_child(root)
+	_mountain = PassingScenery.open(ART % MOUNTAIN)
+	var zoom := maxf(screen.y / ROWS_SHOWN, screen.x / _mountain.texture.get_width())
+	_mountain.scale = Vector2(zoom, zoom)
+	root.add_child(_mountain)
+	_width = screen.y / zoom
+	_vehicle_y = screen.y * VEHICLE_Y[CABLE]
+	var rope := ColorRect.new()
+	rope.color = ROPE_COLOUR
+	rope.size = Vector2(zoom * 2.0, screen.y)
+	rope.position = Vector2((screen.x - rope.size.x) * 0.5, 0)
+	root.add_child(rope)
+	_vehicle = PassingScenery.open(ART % VEHICLES[CABLE])
+	_vehicle.centered = true
+	_vehicle.scale = Vector2(zoom, zoom) * CABIN_SIZE
+	_vehicle.position = Vector2(screen.x * 0.5, _vehicle_y)
+	root.add_child(_vehicle)
+	_process(0.0)
+	return root
+
+
 func _add_strip(root: Control, picture: String, speed: float) -> PassingScenery:
 	var strip := PassingScenery.open(ART % picture, speed)
 	root.add_child(strip)
@@ -131,7 +176,13 @@ func _process(delta: float) -> void:
 	if _vehicle == null or not is_instance_valid(_vehicle):
 		return
 	_time += delta
-	var hours := lerpf(_leaves, _arrives, clampf(_time / (RIDE_TIME + FADE_TIME * 2.0), 0.0, 1.0))
+	var part := clampf(_time / (RIDE_TIME + FADE_TIME * 2.0), 0.0, 1.0)
+	var hours := lerpf(_leaves, _arrives, part)
+	if _mountain != null and is_instance_valid(_mountain):
+		var tall := float(_mountain.texture.get_height())
+		var row := lerpf(_climb[0], _climb[1], smoothstep(0.0, 1.0, part)) - _width * 0.5
+		_mountain.region_rect = Rect2(0, clampf(row, 0.0, tall - _width), _mountain.texture.get_width(), _width)
+		_mountain.show_hour(hours)
 	for strip in _strips:
 		strip.show_from((-_time if _homeward else _time) * strip.speed, _width)
 		strip.show_hour(hours)

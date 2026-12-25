@@ -1232,6 +1232,35 @@
   "emblem": "glyph:fists"
  },
  {
+  "id": "breakfast_club",
+  "name": "Breakfast Club",
+  "group": "Feats",
+  "kind": "stat",
+  "stat": "scanned",
+  "tiers": [
+   10,
+   50,
+   100,
+   175,
+   251
+  ],
+  "desc": "Asked %d e-Card Pokemon what they had for breakfast.",
+  "emblem": "glyph:toast"
+ },
+ {
+  "id": "ecard_champion",
+  "name": "e-Card Champion",
+  "group": "Feats",
+  "kind": "stat",
+  "stat": "flag:gold_champion",
+  "tiers": [
+   1
+  ],
+  "desc": "Won the e-Card Championship in Goldridge.",
+  "emblem": "glyph:ecard",
+  "metal": "platinum"
+ },
+ {
   "id": "super_lucky",
   "name": "It's real!",
   "group": "Feats",

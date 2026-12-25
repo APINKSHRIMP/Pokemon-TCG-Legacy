@@ -12,8 +12,9 @@ const WEIGHTS := {"news": 4, "them_at": 3, "you_at": 3, "day": 3, "slot": 2, "an
 const HOME := "home"
 ## Everyone who came along on the train lives in Port Silver from then on.
 const TRAVELLERS := ["Ellie", "Olly", "Alexander", "Mum", "Dad"]
-const SILVER_MAPS := ["Port_Silver", "Neo_Tournament"]
-const SILVER_POOLS := ["them_at", "slot", "day", "news", "any", "away", "story"]
+## How the map names of each region away from the harbour start.
+const REGION_MAPS := {Travel.SILVER: ["Port_Silver", "Neo_Tournament"], Travel.GOLD: ["Goldridge"]}
+const AWAY_POOLS := ["them_at", "slot", "day", "news", "any", "away", "story"]
 
 static var _chat: Dictionary = {}
 
@@ -53,10 +54,10 @@ static func where_is(who: String) -> Dictionary:
 			var friendly := String(node.get("friendly_name")) if "friendly_name" in node else ""
 			if is_them(who, tracking, friendly) and (node as CanvasItem).is_visible_in_tree():
 				return {"map": MapManager.get_map_data(), "node": node}
-	if in_silver(who) == Travel.in_harbour():
+	if home_region(who) != Travel.region():
 		return {"map": HOME, "node": null}
 	for map_name: String in CharacterSchedule.map_names():
-		if map_name == MapManager.get_map_data() or _is_silver_map(map_name) != in_silver(who):
+		if map_name == MapManager.get_map_data() or _region_of_map(map_name) != home_region(who):
 			continue
 		var cast := CharacterSchedule.cast_for(map_name, GameState.get_date(), GameState.get_time(), MapManager.evaluate_condition)
 		if Tournament.of_map(map_name) != "":
@@ -69,23 +70,31 @@ static func where_is(who: String) -> Dictionary:
 	return {"map": HOME, "node": null}
 
 
-static func in_silver(who: String) -> bool:
-	return who in TRAVELLERS and Chapter.two_started()
+## Where they are staying: the three follow the story from city to city, everybody else stays put.
+static func home_region(who: String) -> String:
+	if not who in TRAVELLERS or not Chapter.two_started():
+		return Travel.HARBOUR
+	var gone := Goldridge.is_open() if who == "Alexander" else GoldDays.seen("arrive")
+	return Travel.GOLD if gone and not GoldDays.seen("sunset") else Travel.SILVER
 
 
-static func _is_silver_map(map_name: String) -> bool:
-	return SILVER_MAPS.any(func(start: String) -> bool: return map_name.begins_with(start))
+static func _region_of_map(map_name: String) -> String:
+	for region: String in REGION_MAPS:
+		if REGION_MAPS[region].any(func(start: String) -> bool: return map_name.begins_with(start)):
+			return region
+	return Travel.HARBOUR
 
 
 ## Everything `who` might say, from where they live now.
 static func _words(who: String) -> Dictionary:
 	var c: Dictionary = (chat()[who] as Dictionary).duplicate()
-	if in_silver(who) and c.has("silver"):
-		for pool: String in SILVER_POOLS:
-			c[pool] = c["silver"].get(pool, {})
+	var region := home_region(who)
+	if region != Travel.HARBOUR and c.has(region):
+		for pool: String in AWAY_POOLS:
+			c[pool] = c[region].get(pool, {})
 		for pool: String in ["hello", "bye"]:
-			c[pool] = c["silver"].get(pool, c[pool])
-		c["you_at"] = (c.get("you_at", {}) as Dictionary).merged(c["silver"].get("you_at", {}), true)
+			c[pool] = c[region].get(pool, c[pool])
+		c["you_at"] = (c.get("you_at", {}) as Dictionary).merged(c[region].get("you_at", {}), true)
 	return c
 
 

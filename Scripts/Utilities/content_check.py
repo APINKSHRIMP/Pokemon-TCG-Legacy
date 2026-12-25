@@ -218,6 +218,10 @@ _sd = read(os.path.join(ROOT, "Scripts", "Global_Scripts", "Silver_Days.gd"))
 _sd = _sd[_sd.find("const SCENES"):]
 STORY_SCENES = set(re.findall(r'^\t"([a-z_0-9]+)":', _sd[:_sd.find("\n}")], re.M))
 KNOWN_FLAGS.update("silver_day_" + s for s in STORY_SCENES)
+_gd = open(os.path.join(ROOT, "Scripts", "Global_Scripts", "Gold_Days.gd"), encoding="utf-8").read()
+_gd = _gd[_gd.index("const SCENES"):]
+GOLD_SCENES = set(re.findall(r'^\t"([a-z_0-9]+)":', _gd[:_gd.find("\n}")], re.M))
+KNOWN_FLAGS.update("gold_day_" + s for s in GOLD_SCENES)
 
 
 # ---------------------------------------------------------------------- helpers
@@ -464,7 +468,7 @@ def check_requires(where, req, maps_flags_used):
             if stage.strip() not in STORY_STAGES:
                 R.err(where, "requires 'story: %s' — '%s' is no stage (SilverStory.STAGES)" % (arg, stage))
     elif head == "scene":
-        if arg not in STORY_SCENES:
+        if arg not in STORY_SCENES | GOLD_SCENES:
             R.err(where, "requires 'scene: %s' — no such scene (SilverDays.SCENES)" % arg)
     else:
         R.err(where, "requires head '%s' is unknown (beaten / met / flag / story / scene)" % head)

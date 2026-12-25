@@ -71,6 +71,9 @@ const STORY_KEYS := [
 	SilverRivalCutscene.RESULT_KEY, PokemonStorage.FLAG, "neo_tournament_entered",
 	IslandStory.ENTERED_FLAG, IslandStory.CROWNED_FLAG, IslandStory.MET_ELLIE_FLAG, IslandStory.FISHED_FLAG,
 	IslandStory.OLLY_FISHING_FLAG, IslandStory.OLLY_MATCH_FLAG, IslandStory.DAYS_KEY, IslandStory.LAST_DAY_KEY,
+	Goldridge.INVITED_FLAG, GoldDays.SLOT_KEY, GoldDaysCutscene.DECK_KEY, GoldDaysCutscene.RESULT_KEY, GoldDaysCutscene.BATTLE_KEY,
+	GoldCup.STATE_KEY, GoldCup.RESULT_KEY, GoldCup.ENTERED_FLAG, GoldCup.WON_FLAG, League.GOLD_FLAG, Travel.REGION_DECKS,
+	"bill_himself_again", GoldDaysCutscene.CLOUDS_FLAG, "chapter_two_and_a_half_complete",
 ]
 
 
@@ -206,6 +209,38 @@ static func entries() -> Array:
 			["Second day — fishing with Olly and Ellie", "island_fishing"],
 			["Third day — Olly wants a match", "island_olly"],
 			["All three Kahunas beaten — the kiosk", "island_crowned"],
+		]],
+		["GOLDRIDGE", [
+			["Port Silver — Alexander's call about the launch", "gold_call"],
+			["Day 1 — off the train", "gold_arrive"],
+			["Day 1 — the ridge, in cloud", "gold_ridge"],
+			["Day 1 — the lab, choose a deck", "gold_lab"],
+			["Day 1 — checking in at the Gold Pan", "gold_inn"],
+			["Day 2 — the Slowpoke at breakfast", "gold_breakfast"],
+			["Day 2 — Alexander practises", "gold_practice"],
+			["Day 2 — the launch", "gold_launch"],
+			["Day 2 — after the first match, player WON", "gold_launch_won"],
+			["Day 2 — after the first match, player LOST", "gold_launch_lost"],
+			["Day 3 — jenuine cards", "gold_fever"],
+			["Day 3 — Olly and the aquarium", "gold_aquarium"],
+			["Day 4 — getting Bill back", "gold_bill"],
+			["Day 5 — the clouds lift", "gold_clouds"],
+			["Day 5 — Giovanni and Silver's table", "gold_giovanni"],
+			["Day 6 — panning for gold", "gold_mine"],
+			["Day 7 — the aquarium at night", "gold_tunnel"],
+			["Day 8 — the Championship is announced", "gold_announce"],
+			["After the Championship — the contract", "gold_sunset"],
+			["Port Silver — the winners' party", "gold_party"],
+		]],
+		["THE e-CARD CHAMPIONSHIP", [
+			["Round 1 — walking in", "cup_0"],
+			["Round 1 LOST — Retry or Quit", "cup_lost"],
+			["Round 1 won — round 2", "cup_won_1"],
+			["Round 2 won — Alexander", "cup_won_2"],
+			["Last 16 won — the quarter-final", "cup_won_3"],
+			["Quarter-final won — Olly", "cup_won_4"],
+			["Semi-final won — Ellie in the final", "cup_won_5"],
+			["Final won — champion", "cup_won_6"],
 		]],
 		["WINDMILL", [
 			["Verdant Forest — the camper with the key (midnight)", "windmill_key"],
@@ -485,6 +520,10 @@ static func launch(id: String) -> void:
 		_:
 			if id.begins_with("day_"):
 				_silver_day(fam, id.trim_prefix("day_"))
+			elif id.begins_with("gold_"):
+				_gold(fam, id.trim_prefix("gold_"))
+			elif id.begins_with("cup_"):
+				_cup(fam, id.trim_prefix("cup_"))
 			elif id.begins_with("island_"):
 				_island(fam, id.trim_prefix("island_"))
 			elif id.begins_with("silver_"):
@@ -520,6 +559,71 @@ static func _silver_day(fam: String, id: String) -> void:
 		_go_beside(map_path, scene["mark"])
 	else:
 		_go(map_path, SilverStory.CORRIDOR if scene["map"] == SilverStory.HOTEL else SilverStory.CITY)
+
+
+## Goldridge on `day` at `time`, with every scene before `id` seen.
+static func _in_gold(fam: String, id: String, day: int, time: String) -> void:
+	_in_silver(fam, 11, "returned")
+	for before: String in SilverDays.SCENES:
+		GameState.set_flag(SilverDays.SEEN % before)
+	GameState.set_flag(Goldridge.INVITED_FLAG)
+	GameState.add_item_to_collection(Travel.PASS_ITEM)
+	Travel.pass_hours(Travel.TRAIN_HOURS, Travel.GOLD)
+	GameState.set_clock(day, {"Morning": 11.0, "Afternoon": 13.0, "Evening": 18.0, "Night": 21.0}[time])
+	for before: String in GoldDays.SCENES:
+		if before == id:
+			break
+		GameState.set_flag(GoldDays.SEEN % before)
+	if day > 1 or GoldDays.seen("lab"):
+		GameState.progress[GoldDaysCutscene.DECK_KEY] = "Echo"
+		GameState.grant_deck_file(GoldDaysCutscene.THEME_DECK % "Echo", "Echo")
+		GameState.update_current_data({"deck": "Echo"})
+	if GoldDays.seen("clouds"):
+		GameState.set_flag(GoldDaysCutscene.CLOUDS_FLAG)
+	if GoldDays.seen("launch"):
+		GameState.set_flag(League.GOLD_FLAG)
+
+
+static func _gold(fam: String, id: String) -> void:
+	if id == "call":
+		_in_silver(fam, 12, "returned")
+		GameState.set_flag(SilverDays.SEEN % "dinner_silph")
+		_go(Travel.MAPS % SilverStory.CITY, SilverStory.HOTEL)
+		return
+	var after_match := id.trim_prefix("launch_") if id in ["launch_won", "launch_lost"] else ""
+	if after_match != "":
+		id = "launch"
+	var scene: Dictionary = GoldDays.SCENES[id]
+	_in_gold(fam, id, int(scene["day"]), str(scene.get("times", ["Morning"])[0]))
+	if scene.has("flag"):
+		GameState.set_flag(scene["flag"])
+	if after_match != "":
+		GameState.set_flag(GoldDaysCutscene.BATTLE_KEY)
+		GameState.progress[GoldDaysCutscene.RESULT_KEY] = after_match
+	if scene.has("silver"):
+		Travel.pass_hours(Travel.TRAIN_HOURS, Travel.SILVER)
+		GameState.set_clock(GameState.get_date(), 18.0)
+	var map_path: String = Travel.MAPS % scene["map"]
+	if scene.has("mark"):
+		_go_beside(map_path, scene["mark"])
+	elif id == "arrive":
+		_go_beside(map_path, Travel.TRAIN_MARKER, Vector2.ZERO)
+	elif id == "ridge":
+		_go_beside(map_path, Goldridge.CABLE_MARKER, Vector2.ZERO)
+	else:
+		_go(map_path, {Goldridge.LAB: Goldridge.LOBBY, Goldridge.INN: Goldridge.HARBOUR, Goldridge.ARENA: Goldridge.RIDGE,
+				Goldridge.AQUARIUM: Goldridge.CLIFF, Goldridge.TUNNEL: Goldridge.AQUARIUM, SilverStory.HOTEL: SilverStory.CITY}[scene["map"]])
+
+
+static func _cup(fam: String, id: String) -> void:
+	_in_gold(fam, "sunset", GoldCup.FIRST_DAY, "Afternoon")
+	GameState.progress.erase(GoldCup.STATE_KEY)
+	GoldCup.enter()
+	if id != "0":
+		GoldCup._state()["round"] = maxi(int(id.trim_prefix("won_")) - 1, 0)
+		GoldCup._state()["playing"] = true
+		GameState.progress[GoldCup.RESULT_KEY] = "lost" if id == "lost" else "won"
+	_go(Travel.MAPS % Goldridge.ARENA, Goldridge.RIDGE)
 
 
 static func _island(fam: String, id: String) -> void:
@@ -593,6 +697,8 @@ static func _reset_story() -> void:
 		GameState.progress.erase(key)
 	for id: String in SilverDays.SCENES:
 		GameState.progress.erase(SilverDays.SEEN % id)
+	for id: String in GoldDays.SCENES:
+		GameState.progress.erase(GoldDays.SEEN % id)
 	GameState.progress["time_points"] = 0
 	GameState.forced_opponent_overrides = {}
 	GameState.clear_menu_return_state()

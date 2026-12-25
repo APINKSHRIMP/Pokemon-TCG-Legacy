@@ -8,7 +8,26 @@
       "period": 4
     }
   },
-  "npcs": {},
+  "npcs": {
+    "Gift Seller Nerida": {
+      "at": "Gift_Seller",
+      "move": "idle_down",
+      "says": {
+        "meet": "Exit through the gift shop! It's also the way in. Would you like something with a fish on it?",
+        "repeat": "Everything's got a fish on it. That's sort of the point of me."
+      },
+      "loop": false
+    },
+    "Head Of Rods Montague": {
+      "at": "Rod_Desk",
+      "move": "idle_down",
+      "says": {
+        "meet": "No fishing in the aquarium. You'd think that would go without saying. I've got 14 rods behind this desk. I do have Aquapolis packs, though?",
+        "repeat": "I've got 15 rods now. Packs? You're allowed those near the fish."
+      },
+      "loop": false
+    }
+  },
   "opponents": {
     "Tank Cleaner Ingram": {
       "at": [

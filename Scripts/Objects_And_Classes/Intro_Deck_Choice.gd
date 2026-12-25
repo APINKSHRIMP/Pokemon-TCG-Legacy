@@ -10,7 +10,7 @@ extends Control
 #   var choice := IntroDeckChoice.show_on(_ui_layer, IntroDeckChoice.olly_decks(" Starter Deck"))
 #   var id: String = await choice.picked
 #
-# One deck is {"id", "title", "art": its box (Image_Assets/Packs/<id>.webp), "cards": four card ids}.
+# One deck is {"id", "title", "art": its box (Image_Assets/Packs/<art>.webp, or a whole path), "cards": four card ids}.
 
 signal picked(id: String)
 
@@ -35,6 +35,7 @@ const DECK_ART := {"Fire Shock": "starterdeck1_a", "Grass Psy": "starterdeck1_b"
 const CARD_SIZE      := Vector2(170.0, 237.0)   # one card in a fan
 const FAN_STEP       := Vector2(78.0, 10.0)     # each card sits this far right/down of the last
 const GROUP_CENTRES  := [320.0, 960.0, 1600.0]  # x centre of each deck group (box included)
+const PAIR_CENTRES := [600.0, 1320.0]
 const CARDS_MID_Y    := 540.0                   # the middle of the fan sits here (screen middle)
 const NAME_GAP       := 34.0                    # fan bottom -> deck name
 # The deck box is the front card of the fan (left, over the other four), centred on a
@@ -91,7 +92,7 @@ func _ready() -> void:
 	add_child(_dim)
 	for i in _decks.size():
 		_cards.append([])
-		_groups.append(_build_group(_decks[i], GROUP_CENTRES[i]))
+		_groups.append(_build_group(_decks[i], GROUP_CENTRES[i] if _decks.size() > 2 else PAIR_CENTRES[i]))
 		_rest_y.append(_groups[i].position.y)
 	_build_prompt()
 	_play_entrance()
@@ -140,7 +141,9 @@ func _build_group(deck: Dictionary, centre_x: float) -> Control:
 	var fan_h: float = CARD_SIZE.y + FAN_STEP.y * (slots - 1)
 
 	# The deck box: in front of every card, sitting where the first card would.
-	var box_path := "res://Image_Assets/Packs/" + str(deck["art"]) + ".webp"
+	var box_path := str(deck["art"])
+	if not box_path.begins_with("res://"):
+		box_path = "res://Image_Assets/Packs/%s.webp" % box_path
 	var box_tex: Texture2D = load(box_path) if ResourceLoader.exists(box_path) else null
 	var box_size := Vector2(BOX_HEIGHT * 0.623, BOX_HEIGHT)
 	if box_tex != null and box_tex.get_height() > 0:

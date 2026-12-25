@@ -153,11 +153,15 @@ static func note_result(opponent_name: String, won: bool) -> void:
 
 ## The locked cards [{id, count}] a match against this opponent is played with, [] for a normal match.
 static func locked_cards_for(opponent_name: String) -> Array:
+	if GoldCup.is_playing():
+		return GoldCup.cards()
 	var id := of_opponent(opponent_name)
 	return [] if id == "" else _state(id)["cards"]
 
 
 static func locked_deck_name(id: String) -> String:
+	if GoldCup.is_playing():
+		return GoldCup.deck_name()
 	return str(_state(id)["deck_name"])
 
 

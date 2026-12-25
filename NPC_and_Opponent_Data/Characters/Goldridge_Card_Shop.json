@@ -8,7 +8,35 @@
       "period": 4
     }
   },
-  "npcs": {},
+  "npcs": {
+    "Assay Officer Gulliver": {
+      "at": "Pack_Seller",
+      "move": "idle_down",
+      "says": {
+        "meet": "This was the Assay Office. They'd bring me gold and I'd weigh it. Now I bring them packs, and they bring them BACK, and ask me to weigh them. Fancy a few?",
+        "repeat": "No weighing the packs. It's on the sign. It's on both signs."
+      },
+      "loop": false
+    },
+    "Deck Seller Araminta": {
+      "at": "Deck_Seller",
+      "move": "idle_down",
+      "says": {
+        "meet": "Theme decks! 60 cards in a box, and the box is a lot cleaner than anything else that's ever come out of this mountain. Have a look?",
+        "repeat": "Which one's caught your eye? Don't say the box."
+      },
+      "loop": false
+    },
+    "Card Buyer": {
+      "at": "Card_Buyer",
+      "move": "idle_down",
+      "says": {
+        "meet": "I heard there was a gold rush, so I followed the money again! Same deal as always, I'll buy any card you've got more than 4 of. Interested?",
+        "repeat": "Still buying! Anything past your 4th copy, straight in my box. Want to sell some?"
+      },
+      "loop": false
+    }
+  },
   "opponents": {
     "Schoolboy Wilbert": {
       "at": [

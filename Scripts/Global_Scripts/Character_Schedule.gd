@@ -220,7 +220,9 @@ static func to_entry(name: String, body: Dictionary) -> Dictionary:
 	var entry: Dictionary = {"name": name}
 
 	var at = body.get("at")
-	if at is Array and at.size() >= 2:
+	if at is Array and at.size() == 1:
+		entry["at_marker"] = [at[0], 0, 0]
+	elif at is Array and at.size() >= 2:
 		if at[0] is String:
 			entry["at_marker"] = at
 		else:

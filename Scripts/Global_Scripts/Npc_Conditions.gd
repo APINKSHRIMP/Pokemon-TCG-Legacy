@@ -61,7 +61,7 @@ static func evaluate_extra(cond: Dictionary) -> bool:
 		"story":
 			return SilverStory.in_range(str(cond["stage"]))
 		"scene":   # one of SilverDays' is waiting to be walked into
-			return SilverDays.is_due(str(cond["scene"]))
+			return GoldDays.is_due(str(cond["scene"])) if GoldDays.SCENES.has(str(cond["scene"])) else SilverDays.is_due(str(cond["scene"]))
 		"medal":
 			return medal_tier(str(cond.get("medal", ""))) >= maxi(0, int(cond.get("tier", -1)))
 		"wearing_costume":

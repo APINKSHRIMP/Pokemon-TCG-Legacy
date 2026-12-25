@@ -8,7 +8,35 @@
       "period": 4
     }
   },
-  "npcs": {},
+  "npcs": {
+    "Cable Operator Lucinda": {
+      "at": "Cable_Operator",
+      "move": "idle_down",
+      "says": {
+        "meet": "This is the middle one. Up for a view of a cloud, down for a sandwich.",
+        "repeat": "Mind the gap! It's a big one. It's most of the mountain."
+      },
+      "loop": false
+    },
+    "Ticket Seller Winifred": {
+      "at": "Ticket_Seller",
+      "move": "idle_down",
+      "says": {
+        "meet": "The aquarium's free! I just sell the tickets. They're also free. I don't know what I'm doing here either.",
+        "repeat": "Here's another ticket. They're lovely tickets. I drew the squid."
+      },
+      "loop": false
+    },
+    "Ice Cream Seller Fabrizio": {
+      "at": "Ice_Cream",
+      "move": "idle_down",
+      "says": {
+        "meet": "Ice cream! It doesn't melt up here. It doesn't do anything up here, it's freezing. Want one?",
+        "repeat": "Same again? You're my best customer. You're my customer."
+      },
+      "loop": false
+    }
+  },
   "opponents": {
     "Rock Pooler Marisol": {
       "at": [

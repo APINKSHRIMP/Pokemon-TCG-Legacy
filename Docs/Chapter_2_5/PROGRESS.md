@@ -1,0 +1,21 @@
+# Chapter 2.5: how far it is
+
+The plan is in `DESIGN.md`, the fixed story in `../STORY.md`, section 5.
+
+## Done
+
+- **Maps:** all 13 by Astra. The aquarium and its tunnel have swimming Pokemon in them, and the ridge is inside a cloud until day 5.
+- **People and decks:** 60 opponents, three finalists, the three friends' decks, 18 people who work there. All decks tested against the starter decks.
+- **Packs, theme decks, shops:** 12 official pack fronts, the six official theme decks, card shop, inn, aquarium shop, E-Points shop.
+- **Region, train, cable car:** Platform 2 in Port Silver opens once Alexander has rung (the day after his news at dinner). Each region keeps its own day and its own deck.
+- **Story, days 1 to 8:** arrival, the ridge, the lab and the first deck, the inn, the Slowpoke, the launch, jenuine cards, the aquarium, getting Bill back, the clouds, Giovanni and Silver's table, the mine, the tunnel, the announcement.
+- **Scan app:** a different breakfast for all 251 Pokemon in the three sets, and a medal.
+- **The Championship:** 64 names, six rounds, the board, Retry or Quit. Then the contract on the ridge and the party in Port Silver.
+
+Every scene is in the debug cutscene menu under GOLDRIDGE and THE e-CARD CHAMPIONSHIP.
+
+## Next
+
+- The mirror.
+- Fishing and wild Pokemon.
+- Passing remarks, TV programmes.

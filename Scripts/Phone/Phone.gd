@@ -24,6 +24,7 @@ const APPS := [
 	{"id": "games",    "name": "Games"},
 	{"id": "uplink",   "name": "Uplink", "flag": PokemonStorage.FLAG},
 	{"id": "dolls",    "name": "Dolls", "flag": Dolls.FLAG},
+	{"id": "scan",     "name": "Scan", "flag": CardScan.FLAG},
 ]
 const APP_SCRIPTS := {
 	"calls":    "res://Scripts/Phone/Phone_Calls_App.gd",
@@ -33,6 +34,7 @@ const APP_SCRIPTS := {
 	"games":    "res://Scripts/Phone/Phone_Games_App.gd",
 	"uplink":   "res://Scripts/Phone/Phone_Uplink_App.gd",
 	"dolls":    "res://Scripts/Phone/Phone_Dolls_App.gd",
+	"scan":     "res://Scripts/Phone/Phone_Scan_App.gd",
 }
 
 static var _open: Phone = null

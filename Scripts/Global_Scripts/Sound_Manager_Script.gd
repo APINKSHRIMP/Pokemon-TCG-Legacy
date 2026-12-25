@@ -189,6 +189,12 @@ const BGM_WINDMILL                       := BGM_DIR + "Windmill (HGSS Ruins of A
 const BGM_CAFE                           := BGM_DIR + "Cafe (PMDEoS Spindas Cafe)" + BGM_EXT
 const BGM_CARD_MART                      := BGM_DIR + "Card Mart (ORAS Poke Mart)" + BGM_EXT
 const BGM_HOTEL                          := BGM_DIR + "Hotel (ORAS Lilycove City)" + BGM_EXT
+const BGM_GOLDRIDGE_HARBOUR              := BGM_DIR + "Goldridge Harbour (ORAS Fallarbor Town)" + BGM_EXT
+const BGM_GOLDRIDGE_CLIFF                := BGM_DIR + "Goldridge Cliff (ORAS Fortree City)" + BGM_EXT
+const BGM_GOLDRIDGE_RIDGE                := BGM_DIR + "Goldridge Ridge (DP Route 216)" + BGM_EXT
+const BGM_GOLDRIDGE_AQUARIUM             := BGM_DIR + "Goldridge Aquarium (ORAS Dive)" + BGM_EXT
+const BGM_GOLDRIDGE_MINE                 := BGM_DIR + "Goldridge Mine (BW2 Cave of Being)" + BGM_EXT
+const BGM_MIRROR_ROOM                    := BGM_DIR + "Mirror Room (ORAS Sealed Chamber)" + BGM_EXT
 ## Both floors.
 const BGM_TOWN_HALL                      := BGM_DIR + "Town Hall (ORAS Oceanic Museum)" + BGM_EXT
 const BGM_PLAYER_HOME_DAY                := BGM_DIR + "Player Home Day (PMDX File Select)" + BGM_EXT

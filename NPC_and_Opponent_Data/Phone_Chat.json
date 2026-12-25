@@ -422,6 +422,71 @@
 				"I sent a postcard home and then realised we're all here. It's going to be so nice to come back to.",
 				"There's a bakery that does a bun shaped like a Togepi. I couldn't eat it. I've got four of them now."
 			]
+		},
+		"gold": {
+			"them_at": {
+				"home": [
+					"I'm in the bunk room. Olly's hung his socks on the lamp. I think he thinks it's a radiator.",
+					"I'm in the old town! I've bought a hat. I've bought a SECOND hat."
+				],
+				"Goldridge_Inn": [
+					"I'm in the Gold Pan. They've got a pie here called \"The Collapse\". I'm on my second.",
+					"I'm at the inn! There's a man here who's been telling the same story since breakfast. It's still really good."
+				],
+				"Goldridge_Mine": [
+					"I'm in the mine! Shh. I'm panning.",
+					"I've found a nail, a button and a bit of a teapot. It's going REALLY well."
+				],
+				"Goldridge_Aquarium": [
+					"I'm at the aquarium. There's a Mantine and we've got an understanding."
+				]
+			},
+			"you_at": {
+				"Goldridge_Harbour": [
+					"Are you in the old town? Take the stairs! No, don't. Take the cable car. I took the stairs."
+				],
+				"Goldridge_Cliff": [
+					"You're by the waterfall? Get an ice cream! Get me an ice cream! It'll melt. Get it anyway."
+				],
+				"Goldridge_Ridge": [
+					"Are you up at the top? Don't look down. Actually, do. It's brilliant."
+				],
+				"Goldridge_Mine": [
+					"You're in the mine? If you find any gold, it's mine. That's why they call it that."
+				],
+				"Goldridge_Card_Shop": [
+					"You're in the card shop! What have you got? Don't tell me. What have you GOT?"
+				],
+				"Goldridge_Aquarium_Tunnel": [
+					"You're in the tunnel?! Is the big one there? Tell it I said hello."
+				]
+			},
+			"slot": {
+				"Morning": [
+					"There's a sausage here as long as my arm. I've measured."
+				],
+				"Afternoon": [
+					"I scanned my Clefairy and it did a DANCE about a biscuit. I haven't stopped smiling."
+				],
+				"Evening": [
+					"All the lights go on up the hill, one street at a time. It's like somebody's tidying up the dark."
+				],
+				"Night": [
+					"Olly's asleep. I can hear the wall shaking."
+				]
+			},
+			"any": [
+				"I don't know why the readers go \"ping\". I don't want to know. I just want to hear it.",
+				"I've counted the stairs from the harbour to the mine. There's a lot. I lost count at \"a lot\"."
+			],
+			"hello": [
+				"[NAME]! Hiya!",
+				"It's you! Hi! Hang on, I've got a hat in the way."
+			],
+			"bye": [
+				"Byeee! Mind the edge!",
+				"See you at dinner!"
+			]
 		}
 	},
 	"Olly": {
@@ -778,6 +843,64 @@
 				"I do miss the shop a bit. I don't miss mopping it.",
 				"Alexander's stopped talking about winning. It's lovely. It's a bit scary, but it's lovely."
 			]
+		},
+		"gold": {
+			"them_at": {
+				"home": [
+					"I'm in the bunk room. Bottom bunk. It's the safest place for all of us.",
+					"I'm out for a wander. I went downhill, so I'll need a minute to get back."
+				],
+				"Goldridge_Inn": [
+					"I'm at the inn. I'm not eating. I'm between eating."
+				],
+				"Goldridge_Aquarium": [
+					"I'm at work! I've got WORK! I can't talk, there's a crab looking at me.",
+					"Deputy Head of Crabs speaking. Oh, it's you. Hiya, mate."
+				],
+				"Goldridge_Harbour": [
+					"I'm on the pier with the rod. They let me have it back at the weekend."
+				]
+			},
+			"you_at": {
+				"Goldridge_Aquarium": [
+					"You're at the aquarium? Go and say hello to Gary. Either of them."
+				],
+				"Goldridge_Harbour": [
+					"You're by the pier? How's it looking? Is it flat? Is it biting?"
+				],
+				"Goldridge_Mine": [
+					"There's a lake at the back of the mine. Nobody knows how deep it is. I dropped a chip in and it never came back."
+				],
+				"Goldridge_Ridge": [
+					"You're at the top? Bit thin, the air. I had to have two lunches."
+				]
+			},
+			"slot": {
+				"Morning": [
+					"Breakfast's on till eleven. It's on till twelve if you stand there looking sad."
+				],
+				"Afternoon": [
+					"I've fed forty fish and one of them was me."
+				],
+				"Evening": [
+					"The Lanturn come on about now. Best bit of the day, that."
+				],
+				"Night": [
+					"I fell out of bed again. I'm comfy, though. I'll stop here."
+				]
+			},
+			"any": [
+				"I scanned my Magikarp. It said \"IT MISSED.\" I've never felt so close to anybody.",
+				"They gave me a badge with my name on it. They spelled it right first time. Don't tell Alexander."
+			],
+			"hello": [
+				"Alright, mate!",
+				"Hiya, [NAME]!"
+			],
+			"bye": [
+				"See you later, mate.",
+				"Right, I'm off. There's a pie with my name on it."
+			]
 		}
 	},
 	"Alexander": {
@@ -1123,6 +1246,61 @@
 				"I've been counting things with BAKUSHIN on them. Trains, boats, buses, containers. My yoghurt. I had to stop at the yoghurt.",
 				"There's a vending machine here that sells umbrellas. I bought one. It isn't raining. I just wanted to see.",
 				"I keep nearly saying I'm going to be the best. Then I have a biscuit instead."
+			]
+		},
+		"gold": {
+			"them_at": {
+				"home": [
+					"I'm in the bunk room. I've got the top one. I've put a rail on it. I've put a rail on Olly's as well.",
+					"I'm somewhere up on the ridge. I can't be more exact. It's quite cloudy."
+				],
+				"Goldridge_Silph_Lab": [
+					"I'm in the lab! I've lost my pen. It's behind my ear. I've found my pen.",
+					"I'm in the lab. Somebody's just called me Alan and I answered. I think it's happening."
+				],
+				"Goldridge_Inn": [
+					"I'm at the inn. People keep sending over puddings. I've had to start a list."
+				],
+				"Goldridge_Ridge": [
+					"I'm at the lookout. It's good for thinking. You can see your thoughts coming."
+				]
+			},
+			"you_at": {
+				"Goldridge_Silph_Lobby": [
+					"You're in the lobby? That big card strip on the wall's a real one. If you scan it, it says \"WALL\"."
+				],
+				"Goldridge_Arena": [
+					"Are you in the arena? I had a dream about that room. I was wearing slippers."
+				],
+				"Goldridge_Card_Shop": [
+					"You're in the shop? The drawers are all still labelled for gold. I looked under \"nuggets\". It was Potions."
+				]
+			},
+			"slot": {
+				"Morning": [
+					"I've had the same breakfast as my Bulbasaur. Half a lettuce. I don't recommend it."
+				],
+				"Afternoon": [
+					"I've been fixing the reader that says HELLO ALAN. It says HELLO ALANA now."
+				],
+				"Evening": [
+					"I like it when they turn the machines off. You can hear the wind trying the windows."
+				],
+				"Night": [
+					"I can't sleep. It's fine. I had an idea, and now it won't lie down."
+				]
+			},
+			"any": [
+				"The strips hold about 2,000 letters. Most Pokemon only need about ten. Slowpoke needed one.",
+				"Somebody wrote in to say that the app made them feel bad for their Weedle. I wrote back. I said the Weedle was fine."
+			],
+			"hello": [
+				"Hello! It's me. Oh, you rang me. Hello!",
+				"[NAME]! Good timing, I've just burned something."
+			],
+			"bye": [
+				"Bye! Thanks for ringing. I mean it.",
+				"Speak soon! Come up to the lab, if you like."
 			]
 		}
 	},

@@ -218,7 +218,7 @@ func gather(point: Vector2) -> void:
 	var side := player.global_position.direction_to(point).orthogonal()
 	if absf(side.x) > absf(side.y) and side.x < 0.0:
 		side = -side
-	var others := ORDER.map(friend)
+	var others := ORDER.map(friend).filter(func(actor: CutsceneActor) -> bool: return actor != null)
 	others.sort_custom(func(a: Node2D, b: Node2D) -> bool:
 		return a.global_position.distance_to(player.global_position) < b.global_position.distance_to(player.global_position))
 	var stand := {-1: 0, 1: 0}

@@ -212,6 +212,7 @@ static func value_of(def: Dictionary, ctx: Dictionary) -> int:
 		"coins_owned", "costumes_owned", "sleeves_owned", "fish_species": return int(ctx.get(String(def["stat"]), 0))
 		"fish_caught": return GameState.get_fish_caught()
 		"elders": return 1 if GameState.card_elders_beaten() >= GameState.CARD_ELDERS.size() else 0
+		"scanned": return CardScan.count()
 		"nemesis":
 			var most := 0
 			for rec in (prog.get(GameState.OPPONENT_RECORD_KEY, {}) as Dictionary).values():

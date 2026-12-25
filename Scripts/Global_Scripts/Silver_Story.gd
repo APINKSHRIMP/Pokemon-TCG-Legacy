@@ -95,12 +95,12 @@ static func _anybody_to_play() -> bool:
 
 ## Nobody battles until the player has a deck, nor on day 5 until the burglar is found.
 static func no_opponents() -> bool:
-	return not Travel.in_harbour() and (not reached("settled") or holding())
+	return Travel.in_silver() and (not reached("settled") or holding())
 
 
 ## Day 5's clock stands still until the player has met Ellie at the lake.
 static func holding() -> bool:
-	return stage() == "burglar" and not Travel.in_harbour()
+	return stage() == "burglar" and Travel.in_silver()
 
 
 # ============================================================
@@ -109,13 +109,13 @@ static func holding() -> bool:
 
 ## Before a map's people are picked: day 5 begins.
 static func note_day() -> void:
-	if not Travel.in_harbour() and stage() == "settled" and GameState.get_date() >= BURGLAR_DAY:
+	if Travel.in_silver() and stage() == "settled" and GameState.get_date() >= BURGLAR_DAY:
 		set_stage("burglar")
 
 
 ## Plays whatever this map has waiting. True when a scene started.
 static func begin_on(map: BaseMapScene) -> bool:
-	if Travel.in_harbour():
+	if not Travel.in_silver():
 		return false
 	var here := map.get_map_data_name()
 	match [stage(), here]:
@@ -163,7 +163,7 @@ static func _first_look_at_the_room() -> void:
 
 ## Why a door here won't open just now ("" = it does).
 static func blocked_text(from_map: String, to_map: String) -> String:
-	if Travel.in_harbour():
+	if not Travel.in_silver():
 		return ""
 	if to_map == LAKE and not reached("returned"):
 		return LAKE_CLOSED_TEXT

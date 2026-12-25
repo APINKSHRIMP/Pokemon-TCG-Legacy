@@ -19,6 +19,16 @@
 	"menu_scene": "res://Scenes/Main_Menu_Scenes/Pack_Purchase.tscn",
 	"return_mode": "spawn_position"
   },
+  "gold_mart": {
+	"always_open": true,
+	"menu_scene": "res://Scenes/Main_Menu_Scenes/Pack_Purchase.tscn",
+	"return_mode": "spawn_position"
+  },
+  "aquarium_mart": {
+	"always_open": true,
+	"menu_scene": "res://Scenes/Main_Menu_Scenes/Pack_Purchase.tscn",
+	"return_mode": "spawn_position"
+  },
   "island_mart": {
 	"always_open": true,
 	"menu_scene": "res://Scenes/Main_Menu_Scenes/Pack_Purchase.tscn",

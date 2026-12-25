@@ -8,7 +8,17 @@
       "period": 4
     }
   },
-  "npcs": {},
+  "npcs": {
+    "Old Miner Jebediah": {
+      "at": "Old_Miner",
+      "move": "idle_down",
+      "says": {
+        "meet": "There's no gold left. I come down here for the peace and quiet. HELLO! ...See? Nobody answers.",
+        "repeat": "Best mirrors in the country came out of this wall. People complained that their reflections were late."
+      },
+      "loop": false
+    }
+  },
   "opponents": {
     "Rope Guide Romola": {
       "at": [

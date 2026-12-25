@@ -6,7 +6,8 @@ const PACK_PRICES_PATH     := "res://Card_Set_Data/pack_prices.json"
 const PACK_IMAGES_FOLDER   := "res://Image_Assets/Packs/"
 ## The map each shop's counter stands in; anything else is the harbour's Card Mart.
 const SHOP_MAPS := {"rocket_mart": "Rocket_Mart", "gym_mart": "Gym_Challenge_Reception",
-	"silver_mart": "Port_Silver_Card_Mart", "island_mart": "Southern_Island_Card_Hut"}
+	"silver_mart": "Port_Silver_Card_Mart", "island_mart": "Southern_Island_Card_Hut",
+	"gold_mart": "Goldridge_Card_Shop", "aquarium_mart": "Goldridge_Aquarium"}
 
 # ─── Weighted mode ───────────────────────────────────────────────────────────
 # The Gym Plaza Weighed Pack Seller runs this same screen with GameState.current_shop_id set to
@@ -180,6 +181,10 @@ func _load_player_data() -> void:
 		unlocked_packs = ["gym1", "gym2"]
 	elif shop_id == "island_mart":
 		unlocked_packs = ["si1"]
+	elif shop_id == "gold_mart":
+		unlocked_packs = Goldridge.packs_in_stock()
+	elif shop_id == "aquarium_mart":
+		unlocked_packs = ["ecard2"]
 	elif shop_id == "silver_mart":
 		unlocked_packs = ["neo1", "neo2", "neo3"]
 		if Theft.has_happened() and not Theft.is_missing():

@@ -54,5 +54,17 @@
   {
     "pack": "vs1",
     "cost": "300"
+  },
+  {
+    "pack": "ecard1",
+    "cost": "250"
+  },
+  {
+    "pack": "ecard2",
+    "cost": "250"
+  },
+  {
+    "pack": "ecard3",
+    "cost": "300"
   }
 ]

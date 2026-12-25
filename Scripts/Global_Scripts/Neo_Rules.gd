@@ -29,10 +29,10 @@ const ENERGY_GIFTS := {"Darkness": "neo1-104", "Metal": "neo1-19"}
 
 ## The restrictions an opponent on the current map plays by, given their own block and deck.
 static func restrictions_for(own: Dictionary, deck: String) -> Dictionary:
-	if own.has("format") or Travel.in_harbour() or not SilverStory.reached("returned"):
+	if own.has("format") or Travel.in_harbour() or (Travel.in_silver() and not SilverStory.reached("returned")):
 		return own
 	var rules := own.duplicate(true)
-	rules["format"] = format_of(deck)
+	rules["format"] = Goldridge.FORMAT if Goldridge.here() else format_of(deck)
 	return rules
 
 
@@ -47,6 +47,8 @@ static func breaks(format: String, card_id: String) -> bool:
 	var card := GameDataManager.card(card_id)
 	if card.get("supertype", "") == "Energy" and "Basic" in card.get("subtypes", []):
 		return false
+	if format == Goldridge.FORMAT:
+		return Goldridge.breaks(card_id)
 	var set_id := card_id.get_slice("-", 0)
 	if set_id in NEO_SETS or (set_id == PROMO_SET and int(card_id.get_slice("-", 1)) >= FIRST_NEO_PROMO):
 		return false
@@ -54,6 +56,8 @@ static func breaks(format: String, card_id: String) -> bool:
 
 
 static func rule_line(format: String) -> String:
+	if format == Goldridge.FORMAT:
+		return Goldridge.RULE_TEXT
 	return RULE_TEXT[format] % ", ".join(BANNED) if format == NEO_PLUS else RULE_TEXT[format]
 
 

@@ -1702,5 +1702,490 @@
         "sleeve": "Charizard_Sugi"
       }
     }
+  },
+  "Goldridge_Inn": {
+    "npcs": {
+      "Olly At The Inn": {
+        "at": "Table_Olly",
+        "move": "idle_down",
+        "when": [
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "gold_day_inn"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_launch"
+                }
+              ]
+            },
+            "says": {
+              "meet": "I've had the pie. I've had the other pie. There's a third pie, but you've got to know somebody.",
+              "repeat": "I know somebody now."
+            },
+            "times": "M"
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "gold_day_launch"
+                }
+              ]
+            },
+            "says": {
+              "meet": "Did you know that they do breakfast until it's tomorrow?",
+              "repeat": "I've stopped counting the sausages. It's better for everyone."
+            },
+            "times": "M"
+          }
+        ],
+        "loop": false
+      },
+      "Ellie At The Inn": {
+        "at": "Table_Ellie",
+        "move": "idle_down",
+        "when": [
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "gold_day_inn"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_launch"
+                }
+              ]
+            },
+            "says": {
+              "meet": "I slept in the top bunk. Olly fell out of the bottom one. AGAIN.",
+              "repeat": "He didn't even wake up. He just carried on, on the floor."
+            },
+            "times": "M,N"
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "gold_day_launch"
+                }
+              ]
+            },
+            "says": {
+              "meet": "I've named the whole deck. That's Kevin. That's also Kevin.",
+              "repeat": "Nobody touch Kevin."
+            },
+            "times": "M,N"
+          }
+        ],
+        "loop": false
+      },
+      "Alexander At The Inn": {
+        "at": "Table_Alexander",
+        "move": "idle_down",
+        "when": [
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "gold_day_inn"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_launch"
+                }
+              ]
+            },
+            "says": {
+              "meet": "I dreamed the reader could read ME. It said I'd had toast. I HAD had toast.",
+              "repeat": "I'm going to have something else tomorrow, just to see."
+            },
+            "times": "N"
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "gold_day_launch"
+                }
+              ]
+            },
+            "says": {
+              "meet": "A lady asked me to sign her card. I wrote \"Alexander\". She asked me who that was.",
+              "repeat": "I told her I was Alan's friend."
+            },
+            "times": "N"
+          }
+        ],
+        "loop": false
+      },
+      "Bill The Slowpoke": {
+        "at": "By_The_Fire",
+        "move": "idle_down",
+        "requires": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "flag_set",
+              "flag": "gold_day_inn"
+            },
+            {
+              "type": "flag_not_set",
+              "flag": "gold_day_bill"
+            }
+          ]
+        },
+        "times": "N",
+        "says": {
+          "meet": "...pie...",
+          "repeat": "...warm..."
+        },
+        "loop": false
+      }
+    }
+  },
+  "Goldridge_Silph_Lab": {
+    "npcs": {
+      "Alexander At The Lab": {
+        "at": "Alexander",
+        "move": "idle_down",
+        "when": [
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "gold_day_lab"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_practice"
+                }
+              ]
+            },
+            "says": {
+              "meet": "I'd offer you a chair, but I've used it to build a different chair.",
+              "repeat": "That's my desk, there. The other one's where I put things so that my desk looks tidy."
+            },
+            "times": "M,A"
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "gold_day_launch"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_bill"
+                }
+              ]
+            },
+            "says": {
+              "meet": "Bill's fine! He's just slow. I'm nearly there. I need the strip, a phone, and for him to stand still. He's got that last one covered.",
+              "repeat": "Come back on day 4. I'll have it ready."
+            },
+            "times": "M,A"
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "gold_day_bill"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_sunset"
+                }
+              ]
+            },
+            "says": {
+              "meet": "I keep getting letters. \"Dear Alan, my Pidgey says it had chips. We didn't HAVE chips.\" I'm writing back to all of them.",
+              "repeat": "I've done forty. I've got eleven thousand left."
+            },
+            "times": "M,A"
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "gold_day_sunset"
+                }
+              ]
+            },
+            "says": {
+              "meet": "I'm clearing my desk. I found a sandwich from the first week. It's got its own strip.",
+              "repeat": "I think I'm really going to miss it here. And then I think about the big ones."
+            },
+            "times": "M,A"
+          }
+        ],
+        "loop": false
+      },
+      "Bill The Slowpoke": {
+        "at": "Bill",
+        "move": "idle_down",
+        "requires": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "flag_set",
+              "flag": "gold_day_breakfast"
+            },
+            {
+              "type": "flag_not_set",
+              "flag": "gold_day_bill"
+            }
+          ]
+        },
+        "times": "M,A,E",
+        "says": {
+          "meet": "...der...",
+          "repeat": "...lunch..."
+        },
+        "loop": false
+      }
+    }
+  },
+  "Goldridge_Aquarium": {
+    "npcs": {
+      "Olly At The Aquarium": {
+        "at": "Olly",
+        "move": "idle_down",
+        "requires": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "flag_set",
+              "flag": "gold_day_aquarium"
+            }
+          ]
+        },
+        "times": "A,E",
+        "says": {
+          "meet": "I got the JOB! I've got a lanyard. I've got a bucket. I've got a crab who doesn't like me, and I respect that.",
+          "repeat": "That one's Gary. That one's also Gary. Don't tell either of them."
+        },
+        "loop": false
+      },
+      "Ellie At The View": {
+        "at": "Ellie",
+        "move": "idle_down",
+        "requires": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "flag_set",
+              "flag": "gold_day_aquarium"
+            }
+          ]
+        },
+        "times": "A",
+        "days": "3-5",
+        "says": {
+          "meet": "I've been stood here for ten minutes, and I think that Mantine's waving at me.",
+          "repeat": "It's definitely waving at me."
+        },
+        "loop": false
+      }
+    }
+  },
+  "Goldridge_Mine": {
+    "npcs": {
+      "Ellie At The Mine": {
+        "at": "Pan_Ellie",
+        "move": "idle_down",
+        "requires": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "flag_set",
+              "flag": "gold_day_mine"
+            }
+          ]
+        },
+        "times": "A",
+        "says": {
+          "meet": "Swirl. Tip. Swirl. I've found a spoon! I've put it with the other spoon.",
+          "repeat": "That man over there's been doing this for fifty years. He's got eleven spoons."
+        },
+        "loop": false
+      }
+    }
+  },
+  "Goldridge_Ridge": {
+    "npcs": {
+      "Giovanni On The Ridge": {
+        "at": "Giovanni",
+        "move": "idle_down",
+        "requires": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "flag_set",
+              "flag": "gold_day_giovanni"
+            }
+          ]
+        },
+        "times": "A",
+        "says": {
+          "meet": "I'm not lost. I'm thinking. It's a different way of standing still.",
+          "repeat": "He's got a very good hand. I can tell. He's stopped insulting me."
+        },
+        "loop": false
+      },
+      "Silver On The Ridge": {
+        "at": "Silver",
+        "move": "idle_down",
+        "requires": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "flag_set",
+              "flag": "gold_day_giovanni"
+            }
+          ]
+        },
+        "times": "A",
+        "says": {
+          "meet": "It's his go. It's always his go. I've read a book.",
+          "repeat": "He brought his own cushion. Don't tell anybody that I know that."
+        },
+        "loop": false
+      },
+      "Alexander At The View": {
+        "at": "Lookout_Alexander",
+        "move": "idle_down",
+        "requires": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "flag_set",
+              "flag": "gold_day_clouds"
+            }
+          ]
+        },
+        "times": "E",
+        "says": {
+          "meet": "I come up here when the lab gets loud. You can see the hotel, if you know which bit to squint at.",
+          "repeat": "I can't see it today. I still like knowing it's there."
+        },
+        "loop": false
+      }
+    }
+  },
+  "Goldridge_Harbour": {
+    "npcs": {
+      "Olly At The Goldridge Pier": {
+        "at": "Fishing_Olly",
+        "move": "idle_down",
+        "requires": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "flag_set",
+              "flag": "gold_day_launch"
+            }
+          ]
+        },
+        "times": "M",
+        "says": {
+          "meet": "The fish here are massive. They've got nothing to do but swim uphill.",
+          "repeat": "They won't let me fish at work. So I fish here, and then I go and say sorry to the ones at work."
+        },
+        "loop": false
+      },
+      "Rocket Grunt Pip": {
+        "at": "Rocket_1",
+        "move": "idle_down",
+        "requires": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "flag_set",
+              "flag": "gold_day_fever"
+            },
+            {
+              "type": "flag_not_set",
+              "flag": "gold_day_announce"
+            }
+          ]
+        },
+        "times": "M,A,E",
+        "says": {
+          "meet": "Pokeman cards! Two for five, or one for five!",
+          "repeat": "No refunds. No refund's what we call our refunds."
+        },
+        "loop": false
+      },
+      "Rocket Grunt Mo": {
+        "at": "Rocket_2",
+        "move": "idle_down",
+        "requires": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "flag_set",
+              "flag": "gold_day_fever"
+            },
+            {
+              "type": "flag_not_set",
+              "flag": "gold_day_announce"
+            }
+          ]
+        },
+        "times": "M,A,E",
+        "says": {
+          "meet": "I do the drawings. I can do horses, but there's no call for it.",
+          "repeat": "I'm working on a MEWFOUR."
+        },
+        "loop": false
+      }
+    }
+  },
+  "Goldridge_Card_Shop": {
+    "npcs": {
+      "Mr Smiht In Training": {
+        "at": "Trainee",
+        "move": "idle_down",
+        "requires": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "flag_set",
+              "flag": "gold_day_launch"
+            }
+          ]
+        },
+        "times": "M,A,E",
+        "says": {
+          "meet": "Hello! It's me, Mr Smiht! I'm on a training course. I'm learning about tills. I was ever so surprised. You put money IN them.",
+          "repeat": "Gulliver says that I've got the tidiest drawers he's ever seen. I've got a gift."
+        },
+        "loop": false
+      }
+    }
   }
 }

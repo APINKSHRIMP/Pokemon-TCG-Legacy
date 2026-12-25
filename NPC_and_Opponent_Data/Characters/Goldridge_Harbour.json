@@ -8,7 +8,26 @@
       "period": 4
     }
   },
-  "npcs": {},
+  "npcs": {
+    "Cable Operator Hamish": {
+      "at": "Cable_Operator",
+      "move": "idle_down",
+      "says": {
+        "meet": "Up, up or up? I say that to everybody. There's only the two stops. Hold on to your hat.",
+        "repeat": "Back again! I've been up and down 11 times today and I've still not been anywhere."
+      },
+      "loop": false
+    },
+    "Ferryman Fergal": {
+      "at": "Boat_Captain",
+      "move": "idle_down",
+      "says": {
+        "meet": "The Sea Gallop's stopping here for a rest. Aye, the boat. It had a big week. Take the train, it's quicker and it doesn't bounce.",
+        "repeat": "She's asleep. Keep your voice down."
+      },
+      "loop": false
+    }
+  },
   "opponents": {
     "Miner Amos": {
       "at": [

@@ -16,7 +16,6 @@ const BANNER_INK := Color("b3262e")
 const BANNER_DROP := 7.0
 ## The lettering is drawn this much bigger than it is shown, so it stays sharp when the camera is close.
 const BANNER_SHARP := 3.0
-const FACING := {"Left": "idle_right", "Top": "idle_down", "Right": "idle_left"}
 
 
 func get_scene_path() -> String:      return SCENE_PATH
@@ -29,7 +28,8 @@ func get_bgm_path() -> String:
 
 func _ready():
 	super._ready()
-	_fill_seats()
+	HallCrowd.fill(self, float(CROWD.get(GameState.get_time(), 0.0)),
+			KEPT_SEATS.keys().filter(func(seat: String) -> bool: return GameState.has_flag(KEPT_SEATS[seat])))
 	_hang_banner()
 	NeoChampionCutscene.setup_hall(self)
 
@@ -58,24 +58,3 @@ func _hang_banner() -> void:
 	add_child(banner)
 	var middle := (left.global_position + right.global_position) * 0.5
 	banner.global_position = middle + Vector2(-banner.get_combined_minimum_size().x * 0.5 / BANNER_SHARP, BANNER_DROP)
-
-
-## The same people keep the same seats until the time of day moves on.
-func _fill_seats() -> void:
-	var seats := get_node_or_null("Seats")
-	if seats == null:
-		return
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([GameState.get_date(), GameState.get_time()])
-	var sprites: Array = GymChallengeAudienceManager.NPC_SPRITE_POOL
-	for seat: Node2D in seats.get_children():
-		var empty := rng.randf() > float(CROWD.get(GameState.get_time(), 0.0))
-		if empty or KEPT_SEATS.has(str(seat.name)) and GameState.has_flag(KEPT_SEATS[str(seat.name)]):
-			continue
-		var at := _get_opponents_container().to_local(seat.global_position)
-		var pattern: String = FACING.get(str(seat.name).get_slice("_", 0), "idle_down")
-		MapManager.spawn_npc_entry({
-			"name": Cutscene.AUDIENCE_PREFIX + str(seat.name), "sprite": sprites[rng.randi() % sprites.size()],
-			"position": {"x": at.x, "y": at.y}, "pattern": pattern + ("_random" if rng.randf() < 0.3 else ""),
-			"sitting": true, "meet_text": "", "repeat_text": "",
-		})

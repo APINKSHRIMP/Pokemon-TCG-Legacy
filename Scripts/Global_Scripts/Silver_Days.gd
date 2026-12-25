@@ -59,7 +59,7 @@ static func done(id: String) -> void:
 
 static func is_due(id: String) -> bool:
 	var scene: Dictionary = SCENES[id]
-	if Travel.in_harbour() or seen(id) or SilverStory.holding() or not SilverStory.in_range(scene.get("stages", "settled")):
+	if not Travel.in_silver() or seen(id) or SilverStory.holding() or not SilverStory.in_range(scene.get("stages", "settled")):
 		return false
 	if GameState.get_date() < int(scene["day"]) or not GameState.get_time() in scene.get("times", [GameState.get_time()]):
 		return false
@@ -78,7 +78,7 @@ static func _slot() -> String:
 
 ## Plays, or sets waiting, whatever this map has. True when a scene started.
 static func begin_on(map: BaseMapScene) -> bool:
-	if Travel.in_harbour():
+	if not Travel.in_silver():
 		return false
 	var here := map.get_map_data_name()
 	if here == SilverStory.CITY and SilverRivalCutscene.back_from_match():

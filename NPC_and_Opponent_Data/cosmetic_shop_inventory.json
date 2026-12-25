@@ -943,5 +943,385 @@
         ]
       }
     ]
+  },
+  "gold_theme_decks": {
+    "kind": "theme_deck",
+    "title": "e-Card Theme Decks",
+    "pages": [
+      {
+        "title": "Expedition",
+        "kind": "theme_deck",
+        "columns": 2,
+        "items": [
+          {
+            "name": "ecard1_Echo",
+            "cost": 700
+          },
+          {
+            "name": "ecard1_Electric Garden",
+            "cost": 700
+          }
+        ]
+      },
+      {
+        "title": "Aquapolis",
+        "kind": "theme_deck",
+        "columns": 2,
+        "flag": "gold_day_aquarium",
+        "items": [
+          {
+            "name": "ecard2_Abyss",
+            "cost": 700
+          },
+          {
+            "name": "ecard2_Rock Garden",
+            "cost": 700
+          }
+        ]
+      },
+      {
+        "title": "Skyridge",
+        "kind": "theme_deck",
+        "columns": 2,
+        "flag": "gold_day_clouds",
+        "items": [
+          {
+            "name": "ecard3_Eeveelution",
+            "cost": 700
+          },
+          {
+            "name": "ecard3_Mind Machine",
+            "cost": 700
+          }
+        ]
+      }
+    ]
+  },
+  "gold_inn_food": {
+    "kind": "food",
+    "title": "The Gold Pan",
+    "cart": true,
+    "pages": [
+      {
+        "title": "From The Pan",
+        "kind": "food",
+        "columns": 5,
+        "show_names": true,
+        "items": [
+          {
+            "name": "Bacon (Fried)",
+            "cost": 15
+          },
+          {
+            "name": "Egg (Fried)",
+            "cost": 10
+          },
+          {
+            "name": "Hot Dog",
+            "cost": 20
+          },
+          {
+            "name": "Steak (Fried)",
+            "cost": 45
+          },
+          {
+            "name": "Meat On The Bone",
+            "cost": 35
+          },
+          {
+            "name": "Fish Skewer (Fried)",
+            "cost": 20
+          },
+          {
+            "name": "Fish Steak (Fried)",
+            "cost": 30
+          },
+          {
+            "name": "Beef Soup",
+            "cost": 40
+          },
+          {
+            "name": "Fish Soup",
+            "cost": 40
+          },
+          {
+            "name": "Sandwich",
+            "cost": 100
+          }
+        ]
+      },
+      {
+        "title": "Rocks (For Pokemon)",
+        "kind": "food",
+        "columns": 3,
+        "show_names": true,
+        "items": [
+          {
+            "name": "Soft Rock",
+            "cost": 10
+          },
+          {
+            "name": "Crunchy Rock (Warm)",
+            "cost": 25
+          },
+          {
+            "name": "Crunchy Rock (Cold)",
+            "cost": 25
+          },
+          {
+            "name": "Geode (Jade)",
+            "cost": 150
+          },
+          {
+            "name": "Geode (Amethyst)",
+            "cost": 250
+          }
+        ]
+      },
+      {
+        "title": "Drinks & Puddings",
+        "kind": "food",
+        "columns": 4,
+        "show_names": true,
+        "items": [
+          {
+            "name": "Cup Of Tea",
+            "cost": 10
+          },
+          {
+            "name": "Cup Of Coffee",
+            "cost": 10
+          },
+          {
+            "name": "Milk",
+            "cost": 5
+          },
+          {
+            "name": "Mince Pie",
+            "cost": 20
+          },
+          {
+            "name": "Scone",
+            "cost": 40
+          },
+          {
+            "name": "Blueberry Pie",
+            "cost": 50
+          },
+          {
+            "name": "Yule Log",
+            "cost": 100
+          }
+        ]
+      }
+    ]
+  },
+  "aquarium_gifts": {
+    "kind": "sleeve",
+    "title": "Aquarium Gifts",
+    "pages": [
+      {
+        "title": "Sleeves",
+        "kind": "sleeve",
+        "columns": 4,
+        "items": [
+          {
+            "name": "Squirtle_2",
+            "cost": 200
+          },
+          {
+            "name": "Totodile",
+            "cost": 200
+          },
+          {
+            "name": "Slowpoke_2",
+            "cost": 200
+          },
+          {
+            "name": "Pyukumuku",
+            "cost": 200
+          },
+          {
+            "name": "Toedscool",
+            "cost": 200
+          },
+          {
+            "name": "Lake_Guardians",
+            "cost": 300
+          },
+          {
+            "name": "Starter_Blastoise",
+            "cost": 300
+          },
+          {
+            "name": "Mew_2",
+            "cost": 350
+          }
+        ]
+      },
+      {
+        "title": "Coins",
+        "kind": "coin",
+        "columns": 4,
+        "items": [
+          {
+            "name": "Primal Kyogre Blue",
+            "cost": 250
+          },
+          {
+            "name": "Lugia Silver 2",
+            "cost": 300
+          },
+          {
+            "name": "Treeko Torchic Mudkip Silver",
+            "cost": 250
+          },
+          {
+            "name": "Team Aqua Blue",
+            "cost": 250
+          }
+        ]
+      },
+      {
+        "title": "Dolls",
+        "kind": "doll",
+        "columns": 6,
+        "show_names": true,
+        "items": [
+          {
+            "name": "Shuckle",
+            "cost": 60
+          },
+          {
+            "name": "Yanma",
+            "cost": 60
+          },
+          {
+            "name": "Venonat",
+            "cost": 60
+          },
+          {
+            "name": "Paras",
+            "cost": 60
+          },
+          {
+            "name": "Ledyba",
+            "cost": 60
+          },
+          {
+            "name": "Butterfree",
+            "cost": 60
+          }
+        ]
+      }
+    ]
+  },
+  "gold_points_shop": {
+    "kind": "sleeve",
+    "title": "E-Points Shop",
+    "league_points": true,
+    "pages": [
+      {
+        "title": "Sleeves",
+        "kind": "sleeve",
+        "columns": 5,
+        "items": [
+          {
+            "name": "Porygon",
+            "lp_cost": 120
+          },
+          {
+            "name": "Magnezone",
+            "lp_cost": 120
+          },
+          {
+            "name": "Wobuffet",
+            "lp_cost": 120
+          },
+          {
+            "name": "Miltank",
+            "lp_cost": 120
+          },
+          {
+            "name": "Snorlax_3",
+            "lp_cost": 150
+          },
+          {
+            "name": "Arcanine",
+            "lp_cost": 150
+          },
+          {
+            "name": "Machamp",
+            "lp_cost": 150
+          },
+          {
+            "name": "Tyranitar_2",
+            "lp_cost": 200
+          },
+          {
+            "name": "Dragonite_4",
+            "lp_cost": 250
+          },
+          {
+            "name": "Charizard_Crimson",
+            "lp_cost": 500
+          }
+        ]
+      },
+      {
+        "title": "Coins",
+        "kind": "coin",
+        "columns": 4,
+        "items": [
+          {
+            "name": "Energy Dragon Gold",
+            "lp_cost": 200
+          },
+          {
+            "name": "Zz Espeon Umbreon Silver",
+            "lp_cost": 300
+          },
+          {
+            "name": "Rayquaza Gold",
+            "lp_cost": 400
+          },
+          {
+            "name": "Zz Arceus Silver",
+            "lp_cost": 800
+          }
+        ]
+      },
+      {
+        "title": "Costumes",
+        "kind": "costume",
+        "columns": 3,
+        "items": [
+          {
+            "name": "Gold_Miner_M",
+            "lp_cost": 150
+          },
+          {
+            "name": "Gold_Miner_F",
+            "lp_cost": 150
+          },
+          {
+            "name": "Gold_Diver_M",
+            "lp_cost": 250
+          },
+          {
+            "name": "Gold_Diver_F",
+            "lp_cost": 300
+          },
+          {
+            "name": "Gold_Climber_M",
+            "lp_cost": 300
+          },
+          {
+            "name": "Gold_Climber_F",
+            "lp_cost": 400
+          }
+        ]
+      }
+    ]
   }
 }

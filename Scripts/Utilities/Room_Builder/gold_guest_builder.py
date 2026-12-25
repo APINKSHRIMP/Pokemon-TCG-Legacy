@@ -54,7 +54,21 @@ GUESTS = [
  "f 1 brown|jumpsuit red|jumpsuit red|light|youngster yellow|spade 32", "m 2 purple|tank red|jeans grey|dark|youngster yellow|dumbbell 43", "f 4 blue|open jacket green|shorts white|light|straw hat|basket 36",
  "m 3 pink|v-neck black|capri beige|pale|sun hat|umbrella 47", "f 3 cyan|open jacket black|jeans aqua|medium||newspaper 50", "m 4 pink|hoodie yellow|shorts black|medium|cat|bread 49",
  "f 4 pink|hoodie red|jeans blue|pale|cat|tray 46", "f 3 blond|collared pink|long skirt blue|light|bonnet|teapot 52", "m 3 black|vest blue|formal grey|dark|feather hat|stick 53", "f 1 cyan|scarf yellow|jeans red|light|sun hat|map 54", "m 1 blond|formal white|classy white|light|flower red|flowers 51",
+ # Goldridge's staff: Silph Co, the cable car, the shops, the inn, the aquarium, the arena
+ "f 3 black|formal white|pencil skirt black|light|flower blue|clipboard 14", "m 1 black|jumpsuit yellow|jumpsuit yellow|medium|youngster yellow|flag 5", "f 1 black|jumpsuit yellow|jumpsuit yellow|dark|youngster yellow|flag 10",
+ "m 2 brown|jumpsuit yellow|jumpsuit yellow|pale|beanie black|flag 9", "m 4 white|vest black|formal black|light|fedora|scales 21", "f 4 red|vest red|long skirt black|pale|glasses red|cards 20",
+ "f 2 white|collared pink|long skirt red|light|bonnet|lantern 6", "m 3 ginger|classy red|formal white|medium||tray 13", "f 3 cyan|shirt combo blue|ribbon skirt blue|dark|ribbon|shell 24",
+ "m 1 blond|collared blue|formal navy|pale|youngster blue|clipboard 17", "f 2 purple|formal white|long skirt navy|light|glasses blue|reader 28", "m 2 cyan|formal white|formal navy|dark|glasses blue|cards 31",
+ "m 1 white|tank white|jumpsuit alt blue|light|mining|lantern 27", "m 3 white|turtleneck blue|pants and boots navy|medium|beanie black|rope 19", "m 4 blond|classy yellow|classy black|light|feather hat|microphone 7",
+ "f 1 ginger|collared red|pencil skirt navy|light|youngster red|map 22", "m 2 pink|shirt combo red|capri white|medium|sun hat|ice cream 23", "m 4 purple|formal navy|formal navy|pale|glasses red|stick 29",
 ]
+
+# costumes for the player, sold for E-Points
+COSTUMES = {
+ "Gold_Miner_M": "m 3 brown|jumpsuit yellow|jumpsuit yellow|light|mining|pickaxe 5", "Gold_Miner_F": "f 1 red|jumpsuit yellow|jumpsuit yellow|light|mining|pickaxe 10",
+ "Gold_Diver_M": "m 1 cyan|beach|beach bottom|medium||goggles 9", "Gold_Diver_F": "f 2 blue|tank blue|shorts navy|medium|ribbon|goggles 20",
+ "Gold_Climber_M": "m 2 ginger|scarf red|pants and boots black|light|beanie black|rope 13", "Gold_Climber_F": "f 4 purple|scarf red|pants and boots black|light|beanie purple|rope 24",
+}
 
 def thing(d, x, y, what):
     """What they hold, drawn round the hand at x, y on the 80 grid."""
@@ -205,4 +219,7 @@ if __name__ == '__main__':
     for i, spec in enumerate(GUESTS, 1):
         battle(spec).save(a/f'GoldGuest_{i:02d}.webp', lossless=True)
         walk(spec).save(b/f'GoldGuest_{i:02d}.webp', lossless=True)
+    for name, spec in COSTUMES.items():
+        battle(spec).save(a/f'{name}.webp', lossless=True)
+        walk(spec).save(b/f'{name}.webp', lossless=True)
     print(len(GUESTS))
