@@ -424,6 +424,26 @@
 		{"channel": "weather", "region": "silver", "times": ["E", "N", "B"], "text": "I'm Alistair with your weather. It'll be a clear night over the harbour, so the lights will look lovely. I'm told that's not weather."},
 		{"channel": "show", "region": "silver", "times": ["M", "A"], "text": "\"It's not the size of the crane, it's how gently you put it down.\" It's a show about cranes. Alexander's definitely watching this."},
 		{"channel": "show", "region": "silver", "times": ["E", "N"], "text": "\"I'm not your brother! I'm your OTHER brother!\" It's the soap everybody at the tram stop's been talking about."},
-		{"channel": "show", "region": "silver", "times": ["N", "B"], "text": "A man is selling a set of twelve knives. He's got to twenty-four since last week."}
+		{"channel": "show", "region": "silver", "times": ["N", "B"], "text": "A man is selling a set of twelve knives. He's got to twenty-four since last week."},
+		{"channel": "news", "region": "gold", "requires": "not flag: gold_day_launch", "text": "Goldridge is getting ready for something big. Silph Co won't say what it is, but they've ordered 4,000 sandwiches."},
+		{"channel": "news", "region": "gold", "requires": "flag: gold_day_launch", "text": "The e-Card is here! It's a card you can put in a machine. The machine then tells you what the card had for breakfast. Nobody's sure who asked for that."},
+		{"channel": "news", "region": "gold", "requires": "flag: gold_day_fever", "text": "Police say to look closely before you buy e-Cards in the street. One man paid $40 for a \"Charzard\". It was a drawing of a horse."},
+		{"channel": "news", "region": "gold", "requires": "flag: gold_day_clouds", "text": "The clouds over the ridge have finally moved. Visitors say the view is \"massive\", and that the edge was much closer than they'd thought."},
+		{"channel": "news", "region": "gold", "requires": "flag: gold_day_mine", "text": "The old mine is open again after its tidy. The council found eleven lunchboxes, a bicycle and no gold."},
+		{"channel": "news", "region": "gold", "requires": "flag: gold_day_tunnel", "text": "A Lapras has been singing in the aquarium tunnel. Staff say it's the same song every night and that they've started joining in."},
+		{"channel": "news", "region": "gold", "requires": "flag: gold_champion", "text": "Goldridge has a champion! 64 people went in and one came out with the cup. The other 63 came out as well, but with less."},
+		{"channel": "sport", "region": "gold", "text": "The e-Card League table updates every time a reader goes \"ping\". The man who looks after it hasn't slept since Tuesday."},
+		{"channel": "sport", "region": "gold", "requires": "flag: gold_day_announce", "text": "The e-Card Championship starts on day 9. 64 players, six rounds, and one very long queue for the toilet."},
+		{"channel": "sport", "region": "gold", "requires": "flag: gold_champion", "text": "We'd like to show you the final again. We'd also like to say sorry for the camera, which was pointing at a plant."},
+		{"channel": "advert", "region": "gold", "text": "The Assay Office. We used to weigh gold. Now we sell cards. It's the same scales."},
+		{"channel": "advert", "region": "gold", "text": "Stay at the Gold Pan! Four beds to a room, a fire that won't go out, and soup."},
+		{"channel": "advert", "region": "gold", "days": [3, 99], "text": "Goldridge Aquarium. It's like the sea, but with a gift shop at the end of it."},
+		{"channel": "advert", "region": "gold", "text": "Goldridge Cable Car. Because you've seen the stairs."},
+		{"channel": "weather", "region": "gold", "times": ["M", "A"], "requires": "not flag: gold_day_clouds", "text": "I'm Alistair with your weather. I'm on the ridge, and I can't see the map. I can't see the camera either. Am I on?"},
+		{"channel": "weather", "region": "gold", "times": ["M", "A"], "requires": "flag: gold_day_clouds", "text": "I'm Alistair with your weather. It's sunny! I've been stood in a cloud for days, so I'd like everybody to go outside and look at something."},
+		{"channel": "weather", "region": "gold", "times": ["E", "N", "B"], "text": "I'm Alistair with your weather. It'll be cold up on the ridge tonight and a bit less cold for every step you go down."},
+		{"channel": "show", "region": "gold", "times": ["M", "A"], "text": "\"My great-grandad came here for gold,\" says a man in a hat. \"So did mine,\" says another man in a hat. It goes on like this for an hour."},
+		{"channel": "show", "region": "gold", "times": ["E", "N"], "text": "\"There's something in the mine, Margaret.\" \"Is it gold?\" \"...It's Kevin.\" It's the last episode. Everybody downstairs is crying."},
+		{"channel": "show", "region": "gold", "times": ["N", "B"], "text": "A man is selling a set of twelve knives. He says he's never been to Goldridge. You can see Goldridge behind him."}
 	]
 }

@@ -2220,7 +2220,8 @@
     "Ferryman Fergal": {
       "sprite": "GoldGuest_97",
       "message_colour": "light_blue",
-      "friendly_name": "Fergal"
+      "friendly_name": "Fergal",
+      "npc_type": "sea_gallop"
     },
     "Ellie At The Inn": {
       "sprite": "1Ellie_Hoodie",

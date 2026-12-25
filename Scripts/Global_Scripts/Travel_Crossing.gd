@@ -60,7 +60,7 @@ static func play(kind: String, scene_path: String, leaves: float, arrives: float
 	crossing._scene = scene_path
 	crossing._leaves = leaves
 	crossing._arrives = arrives
-	crossing._homeward = scene_path.get_file().get_basename() in [Travel.HARBOUR_STATION, "Celeste_Harbour"]
+	crossing._homeward = int(Travel.DISTANCE.get(scene_path.get_file().get_basename(), 0)) < int(Travel.DISTANCE.get(MapManager.get_map_data(), 0))
 	crossing._climb = _next_climb
 	crossing.layer = LAYER
 	(Engine.get_main_loop() as SceneTree).root.add_child(crossing)

@@ -1,7 +1,7 @@
 class_name Travel
 extends RefCounted
-## TRAVEL -- the trains from Port Silver to Celeste Harbour and to Goldridge, and the Sea Gallop between Celeste
-## Harbour and Southern Island. All need the Travel Pass and stop at LAST_DEPARTURE.
+## TRAVEL -- the trains from Port Silver to Celeste Harbour and to Goldridge, and the Sea Gallop from Celeste
+## Harbour to Southern Island and from Port Silver to Goldridge. All need the Travel Pass and stop at LAST_DEPARTURE.
 ##
 ## REGIONS. Each region keeps its own day and clock; progress["date"] / ["time"] / ["time_points"]
 ## are always the ones of the region the player is in, and the other regions' days wait in
@@ -22,7 +22,8 @@ const HOURS_AHEAD := "region_hours_ahead"
 
 const PASS_ITEM := "Travel_Pass"
 const TRAIN_HOURS := 4.0
-const BOAT_HOURS := 1.0
+const ISLAND_BOAT_HOURS := 1.0
+const GOLD_BOAT_HOURS := 4.0
 const LAST_DEPARTURE := 20.0
 ## region -> the day and hour the first train always gets in (Port Silver: the night before its day 1).
 const FIRST_ARRIVAL := {SILVER: [0, 21.0], GOLD: [1, 11.0]}
@@ -33,12 +34,16 @@ const SILVER_STATION := "Port_Silver_Station"
 const TRAIN_INTERIOR := "Train_Interior"
 const SPARE_PLATFORM := "Town_3"
 const GOLD_STATION := "Goldridge_Harbour"
+const SILVER_DOCKS := "Port_Silver"
 ## station -> the station its train goes to, and the region that is in.
 const TRAINS := {HARBOUR_STATION: SILVER_STATION, SILVER_STATION: HARBOUR_STATION, GOLD_STATION: SILVER_STATION}
 const REGION_OF_STATION := {HARBOUR_STATION: HARBOUR, SILVER_STATION: SILVER, GOLD_STATION: GOLD}
 const PLACE_NAMES := {HARBOUR_STATION: "Celeste Harbour", SILVER_STATION: "Port Silver", GOLD_STATION: "Goldridge"}
 ## map -> where its Sea Gallop goes.
-const BOATS := {"Celeste_Harbour": "Southern_Island", "Southern_Island": "Celeste_Harbour"}
+const BOATS := {"Celeste_Harbour": "Southern_Island", "Southern_Island": "Celeste_Harbour",
+		SILVER_DOCKS: GOLD_STATION, GOLD_STATION: SILVER_DOCKS}
+## Which way the picture runs: a trip to a lower number is a trip home.
+const DISTANCE := {HARBOUR_STATION: 0, "Celeste_Harbour": 0, SILVER_STATION: 1, SILVER_DOCKS: 1, "Southern_Island": 1, GOLD_STATION: 2}
 const TRAIN_MARKER := "Train_Arrival"
 const BOAT_MARKER := "Boat_Arrival"
 
@@ -49,12 +54,18 @@ const NOT_RUNNING_TEXT := "The board says there are no trains running from this 
 const SPARE_PLATFORM_TEXT := "There's a chain across the stairs. This platform isn't being used."
 const PLATFORM_2_TEXT := "This is the platform for Goldenrod. Trains to Celeste Harbour go from Platform 1."
 const FOLLOWER_TEXT := "The sign says no Pokémon on the train unless they're in a Poké Ball. I'll have to take %s home first."
+const BOAT_FOLLOWER_TEXT := "No Pokémon on deck unless they're in a Poké Ball. The last one bit the anchor. You'll have to take %s home first."
 const TRAIN_ASK := "Take the train to %s? The journey takes 4 hours."
 
 const CAPTAIN_ASK := {
 	"Celeste_Harbour": "Ahoy! The Sea Gallop's ready to sail to Southern Island. It takes about an hour, and your travel pass covers it. Shall we go?",
 	"Southern_Island": "Had enough sun? I can have you back in Celeste Harbour in about an hour. Shall we go?",
+	SILVER_DOCKS: "Aye aye! We're off to Goldridge. It's four hours up the coast, your pass covers it, and it only bounces a wee bit. Are you coming?",
+	GOLD_STATION: "Back to Port Silver? It's four hours, and it's downhill all the way. That's a joke. It's the sea. Are you coming?",
 }
+const FERGAL_NO_PASS := "This is the Sea Gallop, and that's the sea. I can let you look at them both, but you'll need a travel pass to get on."
+const FERGAL_NOT_YET := "The Sea Gallop goes to Goldridge, up the coast. It's invitation only just now. There's something big on, and nobody will tell me what."
+const FERGAL_TOO_LATE := "It's too late now. We don't sail after 8pm, there's rocks out there and they don't have lights on. Come back in the morning."
 const CAPTAIN_NO_PASS := "Ahoy! This is the Bakushin Sea Gallop, the fastest boat to Southern Island. You'll need a ticket or a travel pass to come aboard, I'm afraid."
 const CAPTAIN_TOO_LATE := "Sorry, it's too dark to sail now. The Sea Gallop doesn't run after 8pm. Come back in the morning!"
 const CAPTAIN_NOT_RUNNING := "Ahoy! We're not sailing today, the sea's far too rough around Southern Island. Come back another day!"
@@ -195,6 +206,8 @@ static func ride_train(target_map: String) -> void:
 
 ## What the captain says here and now: {"text", "ask"}.
 static func captain_step(map_name: String) -> Dictionary:
+	if map_name in [SILVER_DOCKS, GOLD_STATION]:
+		return _fergal_step(map_name)
 	if not has_pass():
 		return {"text": CAPTAIN_NO_PASS}
 	if not is_built(BOATS.get(map_name, "")):
@@ -204,10 +217,26 @@ static func captain_step(map_name: String) -> Dictionary:
 	return {"text": CAPTAIN_ASK[map_name], "ask": true}
 
 
+## The boat between Port Silver and Goldridge keeps the train's rules.
+static func _fergal_step(map_name: String) -> Dictionary:
+	if not has_pass():
+		return {"text": FERGAL_NO_PASS}
+	if not Goldridge.is_open():
+		return {"text": FERGAL_NOT_YET}
+	if too_late():
+		return {"text": FERGAL_TOO_LATE}
+	if GameState.get_follower() != "":
+		return {"text": BOAT_FOLLOWER_TEXT % PokemonHome.name_of(GameState.get_follower())}
+	return {"text": CAPTAIN_ASK[map_name], "ask": true}
+
+
 static func ride_boat(from_map: String) -> void:
 	var leaves := GameState.clock_hours()
-	pass_hours(BOAT_HOURS, region())
-	leave_for(BOATS[from_map], BOAT_MARKER, TravelCrossing.BOAT, leaves, BOAT_HOURS)
+	var to_map: String = BOATS[from_map]
+	var to_region: String = {SILVER_DOCKS: SILVER, GOLD_STATION: GOLD}.get(to_map, region())
+	var hours := ISLAND_BOAT_HOURS if to_region == region() else GOLD_BOAT_HOURS
+	pass_hours(hours, to_region)
+	leave_for(to_map, BOAT_MARKER, TravelCrossing.BOAT, leaves, hours)
 
 
 ## `leaves` and `hours`: what the light outside shows on the way.

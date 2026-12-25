@@ -87,6 +87,8 @@ def bunk():
             a.joist(d,u,19,4,98)
         for y in range(52,116,9):
             a.joist(d,x+4,y,14,4)
+    r.stand(P['tv'],128,84,depth=18)
+    r.signs.append(("TV","There's nothing on.",128,94,36,24))
     r.stand(P['bed_blue'],80,178,depth=45)
     r.stand(P['rods'],34,180,depth=18)
     r.stand(P['stove'],212,176,depth=21)

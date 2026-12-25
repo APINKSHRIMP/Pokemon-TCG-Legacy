@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://Scripts/Map_Scripts/Goldridge_Inn_Room.gd" id="1"]
 [ext_resource type="Texture2D" path="res://Image_Assets/Map_Sheets/Image_Sheets/Goldridge_Inn_Room.png" id="2"]
 [ext_resource type="PackedScene" path="res://Scenes/Objects/Player_Object_Scene.tscn" id="3"]
+[ext_resource type="Script" path="res://Scripts/Map_Scripts/Interactables_Script.gd" id="5"]
 
 [sub_resource type="RectangleShape2D" id="Box_1"]
 size = Vector2(256, 55)
@@ -17,12 +18,15 @@ size = Vector2(256, 16)
 size = Vector2(32, 29)
 
 [sub_resource type="RectangleShape2D" id="Box_5"]
-size = Vector2(24, 9)
+size = Vector2(32, 9)
 
 [sub_resource type="RectangleShape2D" id="Box_6"]
-size = Vector2(16, 12)
+size = Vector2(24, 9)
 
 [sub_resource type="RectangleShape2D" id="Box_7"]
+size = Vector2(16, 12)
+
+[sub_resource type="RectangleShape2D" id="Box_8"]
 size = Vector2(36, 10)
 
 [sub_resource type="Gradient" id="Fade"]
@@ -236,9 +240,16 @@ texture = ExtResource("2")
 2:3/0 = 0
 3:3/0 = 0
 4:3/0 = 0
+5:3/0 = 0
+6:3/0 = 0
+7:3/0 = 0
+8:3/0 = 0
 
 [sub_resource type="TileSet" id="Tiles"]
 sources/0 = SubResource("Atlas")
+
+[sub_resource type="RectangleShape2D" id="Box_9"]
+size = Vector2(36, 24)
 
 [node name="Goldridge_Inn_Room" type="Node2D"]
 script = ExtResource("1")
@@ -252,7 +263,7 @@ tile_set = SubResource("Tiles")
 
 [node name="Overhead" type="TileMapLayer" parent="TILE_MAPS"]
 z_index = 10
-tile_map_data = PackedByteArray("AAABAAkAAAA/AAIAAAACAAkAAAAAAAMAAAAMAAkAAAABAAMAAAANAAkAAAACAAMAAAABAAoAAAADAAMAAAACAAoAAAAEAAMAAAA=")
+tile_map_data = PackedByteArray("AAAHAAMAAAA/AAIAAAAIAAMAAAAAAAMAAAAHAAQAAAABAAMAAAAIAAQAAAACAAMAAAABAAkAAAADAAMAAAACAAkAAAAEAAMAAAAMAAkAAAAFAAMAAAANAAkAAAAGAAMAAAABAAoAAAAHAAMAAAACAAoAAAAIAAMAAAA=")
 tile_set = SubResource("Tiles")
 
 [node name="Collision" type="StaticBody2D" parent="."]
@@ -282,16 +293,20 @@ position = Vector2(210, 95.5)
 shape = SubResource("Box_4")
 
 [node name="Solid7" type="CollisionShape2D" parent="Collision"]
+position = Vector2(128, 70.5)
+shape = SubResource("Box_5")
+
+[node name="Solid8" type="CollisionShape2D" parent="Collision"]
 position = Vector2(80, 154.5)
 shape = SubResource("Box_4")
 
-[node name="Solid8" type="CollisionShape2D" parent="Collision"]
-position = Vector2(34, 166.5)
-shape = SubResource("Box_5")
-
 [node name="Solid9" type="CollisionShape2D" parent="Collision"]
-position = Vector2(212, 161)
+position = Vector2(34, 166.5)
 shape = SubResource("Box_6")
+
+[node name="Solid10" type="CollisionShape2D" parent="Collision"]
+position = Vector2(212, 161)
+shape = SubResource("Box_7")
 
 [node name="LIGHTS" type="Node2D" parent="."]
 
@@ -308,6 +323,13 @@ color = Color(1, 0.73, 0.42, 1)
 energy = 0.5
 texture = SubResource("Glow")
 texture_scale = 0.95
+
+[node name="Interactables" type="Area2D" parent="."]
+script = ExtResource("5")
+
+[node name="TV" type="CollisionShape2D" parent="Interactables"]
+position = Vector2(128, 94)
+shape = SubResource("Box_9")
 
 [node name="Bed" type="Marker2D" parent="."]
 position = Vector2(80, 157)
@@ -338,7 +360,7 @@ position = Vector2(128, 170)
 
 [node name="DoorArea_Goldridge_Inn" type="CollisionShape2D" parent="Door Areas"]
 position = Vector2(128, 204)
-shape = SubResource("Box_7")
+shape = SubResource("Box_8")
 metadata/target_scene = "res://Scenes/Map_Scenes/Goldridge_Inn.tscn"
 metadata/spawn_side = "above"
 

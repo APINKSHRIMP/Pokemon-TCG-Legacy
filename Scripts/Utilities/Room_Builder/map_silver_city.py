@@ -1,5 +1,6 @@
 """Port Silver: six blocks across and three down, a fountain square in the middle, docks and rock pools along the front."""
 import math
+from pathlib import Path
 import town_kit
 import silver_detail
 import silver_streets as street
@@ -1211,7 +1212,7 @@ def harbour(t):
     rowing, tender = ship(0, 1788, 66, 1823), ship(12, 2356, 80, 2388)
     for im, x, base in (
         (cargo,476,2100), (red,684,2134), (rowing,842,2058),
-        (ferry,1220,2116), (tender,1352,2068), (cream,1660,2220),
+        (ferry,1220,2116), (tender,1352,2068), (cream,1600,2250),
         (sails[0],2110,2060), (masts[0],2196,2130), (sails[2],2290,2055),
         (sails[1],2250,2240), (prop("yacht_blue"),2420,2130),
         (prop("yacht_gold"),3220,2130), (sails[3],3360,2060),
@@ -1222,6 +1223,10 @@ def harbour(t):
         (prop("yacht_right"),3960,560), (cream,3950,1260),
         (sails[2],3810,1330), (masts[1],3990,1400), (motor,3910,1900)):
         t.boat(im,x,base)
+    train = Path(PROJECT) / "Image_Assets/Map_Objects/Train"
+    gallop = Image.open(train / "Sea_Gallop.webp").convert("RGBA")
+    t.boat(gallop, 1924, 2168)
+    t.extra["Boats/Moored"][2].alpha_composite(Image.open(train / "Sea_Gallop_Open_Lights.webp").convert("RGBA"), (1924 - gallop.width // 2, 2168 - gallop.height))
 
 
 def readable(t):
@@ -1252,6 +1257,7 @@ def readable(t):
     ):
         t.read(name, text, cx, base, w)
     t.post("Sign_Bird_Park", "Bird Park\nPlease don't feed the birds. They've had four breakfasts.", 1748, 452)
+    t.post("Sign_Sea_Gallop", "Bakushin Sea Gallop\nTo Goldridge, with a travel pass. No sailings after 8pm. Please don't shout \"giddy up\". It's been done.", 1976, 1938)
     t.post("Sign_Allotments", "Silver Allotments\nWe've counted the strawberries.", 2236, 452)
 
 
@@ -1265,7 +1271,7 @@ def places(t):
     t.solid(1990, 226, 116, 20)
     t.fishing.append(("Fish_Down", 3114, 1715, 410, 29))
     for name, x, y in (("Station_Front", 1184, 1422), ("Hotel_Front", 1184, 920), ("Rock_Pool_Olly", 3070, 1717), ("Rock_Pool_Ellie", 3158, 1717),
-                       ("Rock_Pool_Player", 3114, 1717), ("Docks_Alexander", 1667, 1840), ("Docks_Bill", 1711, 1840), ("Lake_Entrance", 2048, 352),
+                       ("Rock_Pool_Player", 3114, 1717), ("Docks_Alexander", 1667, 1840), ("Docks_Bill", 1711, 1840), ("Boat_Arrival", 1920, 1912), ("Boat_Captain", 1884, 1952), ("Lake_Entrance", 2048, 352),
                        ("Burglar_Start", 1800, 470), ("Burglar_Escape", 2256, 476), ("Tower_Front", 3497, 930), ("Silver_Meet", 1765, 957),
                        ("Gang_1", 493, 1265), ("Gang_2", 592, 1274), ("Gang_3", 701, 1267), ("Gang_4", 542, 1326), ("Gang_5", 657, 1328), ("Gang_6", 478, 1376),
                        ("Gang_7", 600, 1380), ("Gang_8", 708, 1374), ("Gang_9", 546, 1412), ("Gang_10", 658, 1410),

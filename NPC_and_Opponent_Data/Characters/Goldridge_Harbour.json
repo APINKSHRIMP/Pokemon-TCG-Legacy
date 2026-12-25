@@ -22,8 +22,8 @@
       "at": "Boat_Captain",
       "move": "idle_down",
       "says": {
-        "meet": "The Sea Gallop's stopping here for a rest. Aye, the boat. It had a big week. Take the train, it's quicker and it doesn't bounce.",
-        "repeat": "She's asleep. Keep your voice down."
+        "meet": "(npc_type sea_gallop: the lines are Travel.gd FERGAL_* and CAPTAIN_ASK)",
+        "repeat": "(npc_type sea_gallop: the lines are Travel.gd FERGAL_* and CAPTAIN_ASK)"
       },
       "loop": false
     }

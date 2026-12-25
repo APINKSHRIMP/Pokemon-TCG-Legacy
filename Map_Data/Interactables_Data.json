@@ -88,6 +88,7 @@
 		"Sign_Harbour_Office": "Harbour Office\nPlease don't feed the cranes.",
 		"Sign_Fish_Market": "Fish Market\nFresh this morning. Please don't ask us in the afternoon.",
 		"Sign_Bird_Park": "Bird Park\nPlease don't feed the birds. They've had four breakfasts.",
+		"Sign_Sea_Gallop": "Bakushin Sea Gallop\nTo Goldridge, with a travel pass. No sailings after 8pm. Please don't shout \"giddy up\". It's been done.",
 		"Sign_Allotments": "Silver Allotments\nWe've counted the strawberries."
 	},
 	"Port_Silver_Lake": {
@@ -156,9 +157,7 @@
 		"Chest": "It's a prize wheel. It's got two prizes on it. They're both soup."
 	},
 	"Goldridge_Inn_Room": {
-		"Washing": "It's Olly's washing. The socks have Magikarp on. One of them has a hole, right where it says \"SPLASH\".",
-		"Stove": "There's a note on the stove. \"NO COOKING IN THE BUNK ROOM. This means you, bottom bunk.\"",
-		"Rods": "Six fishing rods and a mop. The mop's caught more."
+		"TV": "There's nothing on."
 	},
 	"Goldridge_Card_Shop": {
 		"Safe": "It's the old gold safe. There's a label on it. \"HOLOS\".",

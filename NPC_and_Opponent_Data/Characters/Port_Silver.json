@@ -9,6 +9,15 @@
     }
   },
   "npcs": {
+    "Ferryman Fergal": {
+      "at": "Boat_Captain",
+      "move": "idle_down",
+      "says": {
+        "meet": "(npc_type sea_gallop: the lines are Travel.gd FERGAL_* and CAPTAIN_ASK)",
+        "repeat": "(npc_type sea_gallop: the lines are Travel.gd FERGAL_* and CAPTAIN_ASK)"
+      },
+      "loop": false
+    },
     "Fountain Painter": {
       "at": [
         2255,

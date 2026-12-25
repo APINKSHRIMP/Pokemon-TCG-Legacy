@@ -40,7 +40,7 @@ const ROOM_SHUT := "I should find the others first. I don't even know which bunk
 const TUNNEL_SHUT := "The tunnel's shut for a bit. There's a sign with a picture of a Lapras and the word \"SOON\"."
 
 const CABLE_NOTHING := "No rush. It only goes the two ways."
-const CABLE_NOT_YET := "They're polishing the seats. Go and find your friends first, they were stood by the station."
+const CABLE_NOT_YET := "They're polishing the seats. Go and find your friends first, there was somebody down there with a sign."
 const REGISTRAR_MEET := [
 	"Welcome to Silph Co! Sorry, I've got to read this off the card. \"Every match in Goldridge goes through a reader, and the reader never forgets.\" That sounds worse than it is.",
 	"Win, and it gives you E-Points. You can spend them over there. Lose, and it makes a little noise. We've asked for the noise to be changed.",
