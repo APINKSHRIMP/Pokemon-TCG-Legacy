@@ -14,6 +14,7 @@ const COLOURS := {
 	"uplink":   Color("1FA3A8"),
 	"dolls":    Color("D9668F"),
 	"scan":     Color("2B6F8F"),
+	"swap":     Color("2F9E6E"),
 }
 const INK := Color(1, 1, 1, 0.96)
 const RADIUS := 15
@@ -124,3 +125,8 @@ func _picture(base: Color) -> void:
 				draw_rect(Rect2(-10, -15 + y * 4.5, 4 if y % 2 == 0 else 2.5, 2.5), base)
 			draw_rect(Rect2(-3, -14, 12, 11), base)
 			draw_rect(Rect2(-20, 3, 40, 4), Color("7df0e2"))
+		"swap":
+			for side in [-1.0, 1.0]:
+				draw_circle(Vector2(11.0 * side, -9), 6.0, INK, true, -1.0, true)
+				draw_arc(Vector2(11.0 * side, 9), 8.0, deg_to_rad(180), deg_to_rad(360), 20, INK, 5.0, true)
+				draw_polyline(PackedVector2Array([Vector2(10.0 * side, 16), Vector2(-10.0 * side, 16 + 4.0 * side)]), INK, 2.5, true)

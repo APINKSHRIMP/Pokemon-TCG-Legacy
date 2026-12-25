@@ -115,6 +115,8 @@ static func note_day() -> void:
 
 ## Plays whatever this map has waiting. True when a scene started.
 static func begin_on(map: BaseMapScene) -> bool:
+	if SecondPlayer.is_active():
+		return false
 	if not Travel.in_silver():
 		return false
 	var here := map.get_map_data_name()

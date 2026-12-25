@@ -22,7 +22,7 @@ The biggest city there is, between a mountain and a beach. Green everywhere: tra
 |---|---|---|---|---|
 | 1 | `Emerand_Old_Quarter` | 3200 x 2400. Your street, the thief's shop, the ferry steps, the tram | `Emerand_Flat_Stairs`, `Emerand_Thief_Shop`, `Emerand_Centre`, `Emerand_Beach` | `Ferry_Arrival`, `Tram_Stop`, `Neighbour`, `Spot_1` to `_20` |
 | 2 | `Emerand_Flat` | 240 x 192. One room with a bed, a window over the roofs and space for eight pieces of furniture | `Emerand_Flat_Stairs` | `Bed`, `Kettle`, `Box_1` to `Box_8` |
-| 3 | `Emerand_Flat_Stairs` | 192 x 256. Post boxes, a bike, Wally's door | `Emerand_Flat`, `Emerand_Old_Quarter` | `Wally`, `Post_Box` |
+| 3 | `Emerand_Flat_Stairs` | 192 x 256. Post boxes, a bike, Ned's door | `Emerand_Flat`, `Emerand_Old_Quarter` | `Ned`, `Post_Box` |
 | 4 | `Emerand_Thief_Shop` | 288 x 208. Everything has a receipt pinned to it | `Emerand_Old_Quarter` | `Thief`, `Counter` |
 | 5 | `Emerand_Centre` | 4096 x 2560. The square, the card shop with room for two queues, Bakushin's second tower with Alexander's window on the second floor, the museum, the town hall | `Emerand_Card_Shop`, `Emerand_Museum`, `Emerand_Town_Hall`, `Emerand_Old_Quarter`, `Emerand_Mountain`, `Emerand_Beach` | `Queue_Red_1` to `_5`, `Queue_Blue_1` to `_5`, `Under_The_Window`, `Tram_Stop`, `Spot_1` to `_24` |
 | 6 | `Emerand_Card_Shop` | 416 x 288 | `Emerand_Centre` | `Seller_1` to `_4` |

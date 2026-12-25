@@ -23,7 +23,7 @@ static func has_happened() -> bool:
 
 
 static func _store() -> String:
-	return GameState.slot_folder(GameState.current_slot) + STORE
+	return GameState.save_folder() + STORE
 
 
 static func _saved_files(folder: String) -> Array:
@@ -61,7 +61,7 @@ static func give_back() -> Dictionary:
 	var store := _store()
 	var back := {"cash": int(stolen["cash"]), "cards": 0, "decks": 0}
 	for file in _saved_files(store + CARDS):
-		back["cards"] += _merge_cards(store + CARDS + file, GameState.OWNED_CARDS_FOLDER + file)
+		back["cards"] += merge_cards(store + CARDS + file, GameState.OWNED_CARDS_FOLDER + file)
 	for file in _saved_files(store + DECKS):
 		var target: String = file
 		if FileAccess.file_exists(GameState.PLAYER_DECKS_FOLDER + file):
@@ -78,7 +78,7 @@ static func give_back() -> Dictionary:
 	return back
 
 
-static func _merge_cards(from: String, into: String) -> int:
+static func merge_cards(from: String, into: String) -> int:
 	var stolen: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(from))
 	var now: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(into))
 	var rows := {}

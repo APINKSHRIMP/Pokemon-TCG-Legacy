@@ -28,6 +28,8 @@ const BEDROOM := "res://Scenes/Map_Scenes/Player_House_Upstairs.tscn"
 const WINDMILL_PLAYER_POS := Vector2(350.0, 130.0)
 const FRIEND_HOUSE := "res://Scenes/Map_Scenes/%s_House_Downstairs.tscn"
 const FOREST := "res://Scenes/Map_Scenes/Verdant_Forest.tscn"
+const SILVER_CITY := "res://Scenes/Map_Scenes/Port_Silver.tscn"
+const PASSPORT := "res://Scenes/Intro_And_Animation_Scenes/Passport_Scene.tscn"
 const FOREST_BY_KEY_CAMPER := Vector2(3590.0, 440.0)
 const FOREST_BY_WINDMILL_DOOR := Vector2(3516.0, -90.0)
 ## Seconds after the new map appears before a talk-started cutscene is kicked off.
@@ -248,6 +250,10 @@ static func entries() -> Array:
 			["After the match, player LOST", "mirror_lost"],
 			["After the match, player WON — the grey comes off", "mirror_won"],
 		]],
+		["CHAPTER 3", [
+			["The passport — somebody new", "passport"],
+			["Everything handed over — swap on the phone", "handed_over"],
+		]],
 		["WINDMILL", [
 			["Verdant Forest — the camper with the key (midnight)", "windmill_key"],
 			["Windmill door — midnight, key in the bag", "windmill_door_key"],
@@ -280,6 +286,16 @@ static func launch(id: String) -> void:
 	_reset_story()
 	var fam := GameState.FAMILIARITY_NEW
 	match id:
+		# ---- chapter 3 ----
+		"passport":
+			SceneCache.change_scene(PASSPORT)
+		"handed_over":
+			GameState.give_cards("base1-4, base1-4, base1-58")
+			_in_silver(fam, 12, "settled")
+			SecondPlayer.begin({"name": "Number Nine", "sprite": "1BrendanEmerald", "date_of_birth": "09/09"})
+			_in_silver(fam, 12, "settled")
+			SecondPlayer.hand_over()
+			_go(SILVER_CITY)
 		# ---- arrival ----
 		"taxi_new", "taxi_rules", "taxi_played", "taxi_expert", "taxi_hard":
 			var answers := _answers(id.trim_prefix("taxi_"))

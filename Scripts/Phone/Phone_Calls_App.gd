@@ -2,6 +2,7 @@ extends PhoneApp
 
 ## Ring somebody. Whether they pick up, and what they say, is PhoneContacts.
 
+const NOBODY := "You don't have anybody's number yet."
 const RING_TIME := 1.6
 const NO_ANSWER_HOLD := 1.6
 
@@ -25,6 +26,8 @@ func _show_list() -> void:
 	new_page()
 	set_title(app_title())
 	var column := scroll_column()
+	if PhoneContacts.numbers().is_empty():
+		text_label(column, NOBODY, 15, "field_mute", HORIZONTAL_ALIGNMENT_CENTER)
 	for who: String in PhoneContacts.numbers():
 		list_button(column, who, _ring.bind(who), String(PhoneContacts.info(who).get("pill_sprite", "")), "secondary", 58.0)
 	focus_first()

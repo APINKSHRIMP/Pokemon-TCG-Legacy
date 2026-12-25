@@ -1064,16 +1064,30 @@ var current_slot: int = 1
 func slot_folder(slot: int) -> String:
 	return "user://Save_Slot_%d/" % slot
 
+## The second player's own save inside the slot (SecondPlayer), and the file that says who is active.
+const SECOND_PLAYER := "Second_Player/"
+const ACTIVE_PERSON := "Active_Player.json"
+var second_player: bool = false
+
+func person_folder(slot: int, second: bool) -> String:
+	return slot_folder(slot) + (SECOND_PLAYER if second else "")
+
+func save_folder() -> String:
+	return person_folder(current_slot, second_player)
+
+func _second_is_active(slot: int) -> bool:
+	return bool(_read_json_dict(slot_folder(slot) + ACTIVE_PERSON).get("second", false))
+
 var PROGRESS_PATH: String:
-	get: return slot_folder(current_slot) + "Player_Game_Progress.json"
+	get: return save_folder() + "Player_Game_Progress.json"
 var PLAYER_CURRENT_DATA_PATH: String:
-	get: return slot_folder(current_slot) + "Player_Current_Data.json"
+	get: return save_folder() + "Player_Current_Data.json"
 var OWNED_CARDS_FOLDER: String:
-	get: return slot_folder(current_slot) + "Player_Owned_Cards/"
+	get: return save_folder() + "Player_Owned_Cards/"
 var PLAYER_DECKS_FOLDER: String:
-	get: return slot_folder(current_slot) + "Player_Decks/"
+	get: return save_folder() + "Player_Decks/"
 var NATURE_GUIDE_PATH: String:
-	get: return slot_folder(current_slot) + "Nature_guide.json"
+	get: return save_folder() + "Nature_guide.json"
 
 # The shipped seeds a new slot is copied from. Never written back.
 const PROGRESS_SEED_PATH = "res://Player_Data/Player_Game_Progress.json"
@@ -1118,6 +1132,7 @@ func _ready():
 
 	# The LAST slot played is loaded on boot, before the title screen has asked.
 	current_slot = clampi(int(_read_settings().get("last_slot", 1)), 1, SAVE_SLOT_COUNT)
+	second_player = _second_is_active(current_slot)
 	_ensure_user_data_exists()
 	load_progress()
 
@@ -1125,7 +1140,7 @@ func _ready():
 # ============================================================
 
 func _ensure_user_data_exists():
-	DirAccess.make_dir_recursive_absolute(slot_folder(current_slot))
+	DirAccess.make_dir_recursive_absolute(save_folder())
 	recover_save_folder(slot_folder(current_slot))
 
 
@@ -1192,6 +1207,18 @@ func _copy_seed_folder(seed_folder: String, dest_folder: String):
 func load_slot(slot: int) -> void:
 	current_slot = clampi(slot, 1, SAVE_SLOT_COUNT)
 	_save_setting_field("last_slot", current_slot)
+	second_player = _second_is_active(current_slot)
+	_load_person()
+
+
+## Makes the first or the second player of this slot the live save. The caller saves the one who was active.
+func switch_person(second: bool) -> void:
+	second_player = second
+	write_text_atomic(slot_folder(current_slot) + ACTIVE_PERSON, JSON.stringify({"second": second}))
+	_load_person()
+
+
+func _load_person() -> void:
 	# Another save's clock: no banner or hand sweep from the slot played before it.
 	last_seen_time = ""
 	last_seen_clock_hours = -1.0
@@ -1240,7 +1267,11 @@ func slot_has_save(slot: int) -> bool:
 func get_slot_summary(slot: int) -> Dictionary:
 	if not slot_has_save(slot):
 		return {}
-	var folder := slot_folder(slot)
+	return person_summary(slot, _second_is_active(slot))
+
+
+func person_summary(slot: int, second: bool) -> Dictionary:
+	var folder := person_folder(slot, second)
 	var prog := _read_json_dict(folder + "Player_Game_Progress.json")
 	var current := _read_json_dict(folder + "Player_Current_Data.json")
 	return {
@@ -1251,6 +1282,7 @@ func get_slot_summary(slot: int) -> Dictionary:
 		"coin":          String(current.get("coin", "")),
 		"cash":          prog.get("cash", 0),
 		"trainer_since": String(prog.get("trainer_since", "")),
+		"map":           String(prog.get("current_scene_path", DEFAULT_START_SCENE)).get_file().get_basename(),
 	}
 
 
@@ -1762,7 +1794,7 @@ const INTRO_RESTART_KEY := "olly_intro_restart"
 
 
 func _intro_checkpoint_folder() -> String:
-	return slot_folder(current_slot) + INTRO_CHECKPOINT_DIR
+	return save_folder() + INTRO_CHECKPOINT_DIR
 
 
 ## Snapshots the slot as it stands now.

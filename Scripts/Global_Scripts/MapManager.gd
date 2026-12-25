@@ -5227,6 +5227,8 @@ func _refresh_time_visuals() -> void:
 ## other, with the player frozen from the moment fishing ends until the last one hangs
 ## up.
 func ring_fish_shop_calls(delay: float = 0.0) -> void:
+	if SecondPlayer.is_active():   # nobody who rings knows them
+		return
 	var due := FishShopCalls.pending()
 	if due.is_empty() or _player == null or not is_instance_valid(_player):
 		return
@@ -5321,6 +5323,8 @@ func _try_story_reminder() -> void:
 	var sitter_notice := PokemonSitter.take_stopped_notice()
 	if sitter_notice != "":
 		_show_message_with_ok(sitter_notice)
+		return
+	if SecondPlayer.is_active():
 		return
 	if not Travel.in_harbour():
 		var silver_call := Goldridge.CALL_ID if Goldridge.call_due() else SilverStory.reminder_due()

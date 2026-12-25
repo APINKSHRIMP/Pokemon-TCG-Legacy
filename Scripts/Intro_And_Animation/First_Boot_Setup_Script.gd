@@ -291,23 +291,6 @@ func _on_input_changed(_text: String) -> void:
 	_refresh_save_btn()
 
 
-## Days in each month; February allows the 29th so a leap-day birthday is accepted.
-const MONTH_DAYS := [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-
-func _is_valid_dob(text: String) -> bool:
-	if text.length() != 5 or text[2] != "/":
-		return false
-	var day_str   := text.substr(0, 2)
-	var month_str := text.substr(3, 2)
-	if not day_str.is_valid_int() or not month_str.is_valid_int():
-		return false
-	var day   := int(day_str)
-	var month := int(month_str)
-	if month < 1 or month > 12:
-		return false
-	return day >= 1 and day <= int(MONTH_DAYS[month - 1])
-
-
 # ─── On-screen keyboard hand-offs ─────────────────────────────────────────────
 
 func _name_kb_opts() -> Dictionary:
@@ -323,7 +306,7 @@ func _dob_kb_opts() -> Dictionary:
 func _after_name_done() -> void:
 	if _page != 0 or _switching or _leaving:
 		return
-	if not _is_valid_dob(_dob_box.text):
+	if not UIInput.is_birthday(_dob_box.text):
 		OnScreenKeyboard.open(_dob_box, _dob_kb_opts())
 
 
@@ -340,7 +323,7 @@ func _after_dob_done() -> void:
 
 func _refresh_save_btn() -> void:
 	var name_ok   := _name_box.text.strip_edges().length() > 0
-	var dob_ok    := _is_valid_dob(_dob_box.text)
+	var dob_ok    := UIInput.is_birthday(_dob_box.text)
 	var sprite_ok := _selected_cell != null
 	var all_ok    := name_ok and dob_ok and sprite_ok
 

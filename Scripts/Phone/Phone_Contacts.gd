@@ -29,6 +29,8 @@ static func chat() -> Dictionary:
 ## Names in the order they are listed, only those whose number the player has.
 static func numbers() -> Array:
 	var out: Array = []
+	if SecondPlayer.is_active():   # they have only just moved here
+		return out
 	for who: String in chat():
 		if not who.begins_with("_") and _fits(chat()[who]):
 			out.append(who)

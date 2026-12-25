@@ -34,7 +34,7 @@ One scene waits in each place until the player walks in, at most one per time of
 
 | Day | Scenes | Sets on sale |
 |---|---|---|
-| **1** | **Moving in.** Off the ferry with a kettle. The flat has a bed, a window and a neighbour, **Wally**, who has never won a match and is very good at losing. He gives you his spare deck: Ruby or Sapphire. First match against him, on a cardboard box. | EX Ruby & Sapphire |
+| **1** | **Moving in.** Off the ferry with a kettle. The flat has a bed, a window and a neighbour, **Ned**, who has never won a match and is very good at losing. He gives you his spare deck: Ruby or Sapphire. First match against him, on a cardboard box. | EX Ruby & Sapphire |
 | **2** | **Two queues.** Two crowds in red and blue outside the same card shop. Each thinks the other lot are pushing in. You're asked to sign two petitions with the same pen. | |
 | **3** | **The sandpit.** A sandstorm blows through the park at the same time every day, because someone left the fan on at the film studio. Pokemon-ex explained by being beaten by one: two Prizes. | EX Sandstorm |
 | **4** | **The first box.** Your winter coats, delivered to the zoo. A Snorlax is wearing one, and it suits it. | EX Dragon |
@@ -46,28 +46,20 @@ One scene waits in each place until the player walks in, at most one per time of
 | **10** | **The petition is counted.** 40,000 votes each. The mayor suggests somewhere that is both: a beach at the bottom of a mountain. Silence. "...We could have done that in the first place," says Archie. "Put it in the minutes," says Maxie. | EX Emerald |
 | **11** | **Friends you haven't met.** Coral and Finn are here on holiday, with a photo of the beach in the wrong country. | EX Unseen Forces |
 | **12** | **The hall is being built** and everybody has a job. Yours is holding a rope. It turns out not to be attached to anything. | EX Legend Maker |
-| **13** | **The night before.** Wally wins a match. Against you, if you let him play it. The whole stairwell hears about it. | EX Power Keepers |
+| **13** | **The night before.** Ned wins a match. Against you, if you let him play it. The whole stairwell hears about it. | EX Power Keepers |
 | **14 on** | **The EX Tournament.** The final bosses fly in (O): Olly, Ellie, Alexander, and last of all the player from chapters 1 and 2, with the name, the look and the deck that won the e-Card final. They say very little. You always chose their lines yourself. | |
 | **After** | **They give you everything (O):** cards, coins, sleeves. "You'll look after them better. I've got fishing." Four of you on a bench, then five. From then on you can swap between the two. | |
 
 ## Systems to build
 
-- **The passport:** a screen with a photo box (choose a look), a name and a date of birth. Two save profiles in one slot. *(started, see PROGRESS.md)*
-- **Swapping characters** (O): from the pause menu, once the EX final is won. The first player keeps fishing, Pokemon and costumes; battles, cards and rank belong to the second.
+- **The passport:** a screen with a photo box (choose a look), a name and a date of birth. Two save profiles in one slot. *(built, see PROGRESS.md)*
+- **Swapping characters** (O): the Swap app on the phone, once the EX final is won. *(built)* The first player keeps fishing, Pokemon and costumes; battles, cards and rank belong to the second.
 - **Region "emerand"** in `Travel.gd`, own day count and own deck, in the style of Goldridge.
 - **EX Rules** (`Neo_Rules.gd` style): tables take `ex1` to `ex16`. Pokemon-ex give two Prizes, which the match engine already knows.
 - **EX League** with its own desk and points shop. The rank for the tournament: about 30 wins.
 - **Boxes:** eight pieces of furniture for the flat, one a day from day 4, each in an odd place.
 - **Clubs:** a flag for Magma, Aqua or neither. Greetings and one costume, nothing that locks anything.
-- **Packs and theme decks:** the official English fronts for the twelve sets and their official theme decks (names below, recipes to be looked up).
-
-| Set | Theme decks |
-|---|---|
-| EX Ruby & Sapphire | Ruby, Sapphire |
-| EX Sandstorm | see the official list |
-| EX Dragon | see the official list |
-| EX Team Magma vs Team Aqua | Team Magma, Team Aqua |
-| the others | see the official list |
+- **Packs and theme decks:** the official English fronts for the twelve sets. All 24 official theme decks are already in `NPC_and_Opponent_Data/Theme_Decks/`.
 
 ## People and decks
 
@@ -77,7 +69,7 @@ One scene waits in each place until the player walks in, at most one per time of
 
 ## For Olly to decide
 
-1. Is **Wally** all right as the neighbour, or should it be somebody of your own?
+1. Is **Ned** all right as the neighbour, or should it be somebody of your own? (Not Wally: that is one of the looks the player can choose.)
 2. **Emerand** as a harbour city with a mountain behind it, so that both clubs are nearly right?
 3. The first player's last lines: silent, as above, or should they talk?
 4. Does joining Magma or Aqua matter more than a hoodie and a hello?

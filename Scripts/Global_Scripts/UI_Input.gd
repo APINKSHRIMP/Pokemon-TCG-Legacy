@@ -416,3 +416,21 @@ static func is_nav_event(event: InputEvent) -> bool:
 	if event is InputEventJoypadMotion:
 		return event.axis == JOY_AXIS_LEFT_X or event.axis == JOY_AXIS_LEFT_Y
 	return false
+
+
+## Days in each month; February allows the 29th so a leap-day birthday is accepted.
+const MONTH_DAYS := [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+
+## "DD/MM", and a day that exists.
+static func is_birthday(text: String) -> bool:
+	if text.length() != 5 or text[2] != "/":
+		return false
+	var day_str   := text.substr(0, 2)
+	var month_str := text.substr(3, 2)
+	if not day_str.is_valid_int() or not month_str.is_valid_int():
+		return false
+	var day   := int(day_str)
+	var month := int(month_str)
+	if month < 1 or month > 12:
+		return false
+	return day >= 1 and day <= int(MONTH_DAYS[month - 1])

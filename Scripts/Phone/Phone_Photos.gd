@@ -74,4 +74,4 @@ static func wallpaper() -> Texture2D:
 
 
 static func _wallpaper_path() -> String:
-	return GameState.slot_folder(GameState.current_slot) + WALLPAPER_FILE
+	return GameState.save_folder() + WALLPAPER_FILE
