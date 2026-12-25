@@ -8,6 +8,7 @@ from map_goldridge import lift, stops, light, fence
 from rooms_goldridge import fixture, shell
 from map_silver_city import pond
 import goldridge_art as a
+import goldridge_town as g
 
 IVORY='#f8f5d9'
 BRONZE='#8a805e'
@@ -68,7 +69,7 @@ def cliff():
     t.spawn=(1000,886)
     t.fill('deep',0,0,t.w,t.h)
     d=ImageDraw.Draw(t.ground)
-    rock=a.crag(320,144,212)
+    rock=g.calm(a.crag(320,144,212))
     for l,r,h in ((224,1824,1050),(138,1904,882),(54,1960,684),(410,1570,1114)):
         t.pave(rock,l,0,r,h)
     mask=Image.new('L',t.ground.size)
@@ -138,6 +139,17 @@ def cliff():
     t.build(van,1660,708,depth=23)
     t.sign('ICES',1660,675,over=True)
     fence(t,510,1430,988)
+    g.garden(t,572,768,988,4)
+    g.garden(t,1232,1370,988,9)
+    g.beds(t,796,900,984,3)
+    g.beds(t,1092,1200,984,6)
+    g.garden(t,470,560,800,2)
+    g.garden(t,1690,1770,934,5)
+    g.cafe(t,1636,1770,784,1)
+    for x in (926,1074):
+        for y in (806,880,950):
+            t.set('banner_fish',x,y,depth=8)
+            t.light(x,y-18)
     for x,y in ((324,866),(405,894),(717,932),(1300,945),(1630,922),(1728,840),(1616,590)):
         t.build(a.pine(x%5),x,y,depth=10)
         t.build(a.yucca(y),x+28,y+6,depth=7)

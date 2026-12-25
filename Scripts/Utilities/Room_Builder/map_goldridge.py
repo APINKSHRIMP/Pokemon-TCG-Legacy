@@ -34,8 +34,8 @@ STREETS = [
 # What lines the seaward side of each street, between the stairs.
 FRONTS = [
     [('yard',660,900),('garden',930,1060),('garden',1250,1400),('cafe',1420,1560),('beds',1580,1770),('garden',1800,1980),('market',2290,2420),('garden',2440,2570)],
-    [('garden',440,560),('wash',576,690),('plot',900,1080),('garden',1100,1250),('beds',1262,1380),('garden',1540,1600),('cafe',1846,1960),
-     ('garden',1980,2160),('wash',2176,2290),('plot',2300,2390),('garden',2550,2720)],
+    [('garden',440,560),('wash',576,690),('beds',884,944),('garden',1132,1250),('beds',1262,1380),('garden',1540,1600),('cafe',1850,1950),
+     ('garden',2030,2160),('wash',2170,2280),('plot',2330,2400),('garden',2550,2720)],
     [('plot',310,470),('wash',490,600),('garden',620,800),('beds',820,950),('cafe',990,1200),('garden',1400,1560),('yard',1580,1730),('garden',1750,1900),
      ('beds',1930,2060),('garden',2070,2160),('market',2320,2530),('garden',2560,2720),('wash',2740,2860)],
     [('garden',210,370),('beds',440,600),('garden',750,900),('wash',920,1010),('garden',1080,1240),('plot',1260,1440),('market',1540,1660),
@@ -186,8 +186,11 @@ def harbour():
     lift(t,2100,340)
     # Upper street and seaward balcony.
     for x,base,what in STREETS[1]: g.house(t,x,base,what)
+    for x in (984,1092,1990,2304):
+        t.set('bench',x,857,depth=9)
     # Nugget Street.
     for x,base,what in STREETS[2]: g.house(t,x,base,what)
+    t.set('bench',1422,1152,depth=10)
     inn(t,1104,1136)
     assay_office(t,1944,1140)
     t.set('table_grey',2168,1154,depth=14)
@@ -313,21 +316,6 @@ def detail(t):
         t.boat(prop(name),x,y)
 
 
-def cloudbank(width=1024,height=256,seed=17):
-    im,d=a.canvas(width,height)
-    r=Random(seed)
-    for y in range(40,height+80,60):
-        for x in range(0,width,64):
-            v=y+r.randrange(-26,26)
-            w=r.randrange(42,100)
-            for shift in (-width,0,width):
-                u=x+shift
-                for dy,c in ((25,'#91a8ca'),(14,'#c2d7e9'),(0,'#f7fafa')):
-                    d.ellipse((u-w,v-w//2+dy,u+w,v+w//2+dy),c)
-                d.arc((u-w+4,v-w//2+8,u+w-4,v+w//2+3),8,138,'#e1eaf5',5)
-    return im
-
-
 def glasshouse(arena=False):
     w,h=(420,300) if arena else (260,460)
     im,d=a.canvas(w,h)
@@ -375,33 +363,20 @@ def glasshouse(arena=False):
 def ridge():
     t=Town('Goldridge_Ridge',150,100,195)
     t.spawn=(1184,1024)
-    t.ground.paste('#97bada',(0,0,t.w,t.h))
-    for y in range(-88,t.h,235):
-        strip=cloudbank(1024,256,y)
-        for x in range(0,t.w,1024):
-            t.ground.alpha_composite(strip,(x,y))
+    t.ground.paste(g.clouds_below(t.w,t.h,19))
     mask=Image.new('L',(t.w,t.h))
     m=ImageDraw.Draw(mask)
     outline=[(160,784),(256,416),(592,340),(840,418),(1160,360),(1490,498),(1890,352),(2180,568),(2250,914),(2098,1190),(1790,1234),(1580,1380),(1210,1302),(864,1380),(456,1296),(346,1050)]
+    outline=g.rounded_off(outline)
     m.polygon(outline,255)
     from PIL import ImageFilter,ImageChops
-    wall=t.pattern(a.crag(256,160,22),t.w,t.h)
+    wall=t.pattern(g.calm(a.crag(256,160,22)),t.w,t.h)
     t.ground.paste(wall,(0,0),ImageChops.offset(mask,0,108))
-    t.ground.paste('#c6d5be',(0,0,t.w,t.h),mask)
+    t.fill('grass',0,0,t.w,t.h,mask)
     d=ImageDraw.Draw(t.ground)
-    d.line(outline+[outline[0]],'#f5faf4',14)
+    d.line(outline+[outline[0]],'#5c8a4e',9)
+    d.line(outline+[outline[0]],'#a9cf7c',4)
     t.block(ImageChops.invert(mask.filter(ImageFilter.MinFilter(21))),8)
-    r=t.rng
-    for _ in range(1800):
-        x,y=r.randrange(t.w),r.randrange(t.h)
-        if mask.getpixel((x,y)):
-            for i in range(3):
-                u=x+i*3
-                d.line((u,y,u+3,y-4),r.choice(('#91b396','#e9f2d9','#a3b79d')))
-    for x,y in ((504,490),(386,850),(790,1150),(1770,1060),(1480,606),(991,566),(1590,1270),(1990,530)):
-        for i in range(22):
-            u,v=x+r.randrange(-94,94),y+r.randrange(-40,40)
-            d.ellipse((u-28,v-12,u+28,v+12),'#f5f8ff')
     stone=a.cobbles().convert('L').point(lambda z:min(247,z+57)).convert('RGBA')
     plaza=Image.new('L',mask.size)
     p=ImageDraw.Draw(plaza)
@@ -410,8 +385,21 @@ def ridge():
     for path in ([(366,765),(558,942),(934,940),(1160,1166),(1160,1274)],
                  [(1772,894),(1960,894),(2050,774),(2050,652)],[(1590,939),(1732,1146),(1884,1146)]):
         p.line(path,255,74,joint='curve')
+    r=t.rng
+    lawn=mask.filter(ImageFilter.MinFilter(41))
+    kerb=plaza.filter(ImageFilter.MaxFilter(5))
+    t.ground.paste('#8b968c',(0,0,t.w,t.h),ImageChops.darker(kerb,mask))
     t.pave(stone,0,0,t.w,t.h,plaza)
+    near=kerb.filter(ImageFilter.MaxFilter(25))
+    for k,(x,y) in enumerate(((504,470),(386,866),(770,1160),(1290,480),(1590,1270),(1970,540))):
+        g.snow(t,x,y,k)
+    g.meadow(t,lambda x,y: lawn.getpixel((x,y)) and not near.getpixel((x,y)),41,210)
+    for k,(x,y) in enumerate(((560,1150),(470,980),(880,520),(1130,470),(1440,1260),(1660,1250),(2050,1050),(2140,900),(1960,1190),(470,620),(300,700),(900,1300),(1390,560))):
+        t.tree(('fir','small','fir_dark','round','silver_fir')[k%5],x,y)
+    for k,(x0,x1,y) in enumerate(((1470,1560,1082),(1300,1420,1212),(900,1000,1222))):
+        g.beds(t,x0,x1,y,k*5)
     d.arc((940,602,1444,1108),0,360,'#458f96',7)
+    d.arc((952,614,1432,1096),0,360,'#8fc3bf',2)
     for x,y,is_arena in ((714,820,False),(1664,818,True)):
         im=glasshouse(is_arena)
         t.build(im,x,y,depth=86,glow=windows(im,t.rng,.48,.04))
@@ -488,7 +476,7 @@ def mine():
         m.line(path,255,98,joint='curve')
     rim=mask.filter(ImageFilter.MaxFilter(29))
     for off in (72,48,24,0):
-        t.ground.paste(t.pattern(a.crag(256,128,28),1200,800),(0,0),ImageChops.offset(rim,0,-off))
+        t.ground.paste(t.pattern(g.calm(a.crag(256,128,28),.3),1200,800),(0,0),ImageChops.offset(rim,0,-off))
     floor=a.cobbles(45).convert('L').point(lambda z:round(z*.45)).convert('RGBA')
     t.pave(floor,0,0,1200,800,mask)
     t.block(ImageChops.invert(mask),8)

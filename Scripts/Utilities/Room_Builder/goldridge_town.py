@@ -272,3 +272,61 @@ def front(t,f,plan):
     kinds=dict(garden=garden,beds=beds,plot=allotment,wash=drying,market=market,yard=yard,cafe=cafe)
     for k,(kind,x0,x1) in enumerate(plan):
         kinds[kind](t,x0,x1,f,k*7+x0//50)
+
+
+def rounded_off(points,times=3):
+    """The corners of an outline, worn down."""
+    for _ in range(times):
+        out=[]
+        for (x0,y0),(x1,y1) in zip(points,points[1:]+points[:1]):
+            out+=[(x0*.75+x1*.25,y0*.75+y1*.25),(x0*.25+x1*.75,y0*.25+y1*.75)]
+        points=out
+    return points
+
+
+def clouds_below(w,h,seed):
+    """The tops of the clouds, seen from above: soft heaps, lit from the top left, in a handful of colours."""
+    rng=np.random.default_rng(seed)
+    total=np.zeros((h//2,w//2))
+    for cell,weight in ((150,1.),(75,.55),(36,.3),(17,.16)):
+        grid=Image.fromarray((rng.random((h//2//cell+3,w//2//cell+3))*255).astype('uint8'))
+        big=grid.resize((grid.width*cell,grid.height*cell),Image.BICUBIC).crop((0,0,w//2,h//2))
+        total+=np.asarray(big)/255*weight
+    total=(total-total.min())/(total.max()-total.min())
+    light=total-np.roll(total,(5,5),(0,1))
+    light[:5]=light[5]; light[:,:5]=light[:,5:6]
+    tone=np.clip(total*.85+light*1.5+.24,0,.999)
+    ramp=[rgba(c) for c in ('#8fb0d6','#a5c2e2','#bcd3ec','#d2e2f3','#e4eef9','#f1f6fc','#fbfdff')]
+    px=np.array(ramp,'uint8')[(tone*len(ramp)).astype(int)]
+    return Image.fromarray(px).resize((w,h),Image.NEAREST)
+
+
+def snow(t,x,y,seed):
+    """What's left of the winter."""
+    r=Random(seed)
+    im,d=a.canvas(220,110)
+    spots=[(110+r.randrange(-62,63),52+r.randrange(-22,23),r.randrange(14,36)) for _ in range(12)]
+    for dy,c in ((4,'#8aa0b8'),(2,'#c9d8ea'),(0,'#f5f9ff')):
+        for u,v,w in spots:
+            d.ellipse((u-w,v-w//2+dy,u+w,v+w//2+dy),c)
+    t.flat(im,x,y)
+
+
+def meadow(t,inside,seed,count,trees=()):
+    """Flowers, stones and bushes wherever `inside(x, y)` says there is open grass."""
+    r=Random(seed)
+    laid=0
+    while laid<count:
+        x,y=r.randrange(24,t.w-24),r.randrange(24,t.h-24)
+        if not inside(x,y): continue
+        laid+=1
+        k=r.random()
+        if k<.72:
+            i=r.randrange(13)
+            for _ in range(r.randrange(1,5)):
+                u,v=x+r.randrange(-22,23),y+r.randrange(-14,15)
+                if inside(u,v): t.flat(flower(i),u,v)
+        elif k<.86:
+            t.flat(prop('bush'),x,y)
+        else:
+            t.flat(prop(r.choice(('rock','rock_grey'))),x,y)

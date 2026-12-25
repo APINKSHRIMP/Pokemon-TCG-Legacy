@@ -40,6 +40,10 @@ Newest at the bottom of each list. Next session: read `PLAN.md` section 2, `CLAU
   - Pikachu's cry was silent (mp3 named ogg); the phone map in the hotel rooms and the Neo hall; Mum and Dad's banner; all 142 VS illustrators read off the real cards; every screen on 21:9 and 4:3.
   - For Astra on D: every official front in game size, the original artwork, every set's logo, and `Card Maker/Pack kit` with two finished fronts.
 
+- **25 December, night: the search for gaps in chapters 1 and 2 (done).** Every slot swept for somebody to play and every friend's line checked against the day.
+  Friends in Port Silver have lines per stage, are in one place at a time, and are away while they're in Goldridge. The 23 Wizards promos nobody could get have a giver.
+  Port Silver has its own TV programmes (`region` key in `TV_Programmes.json`; none = Celeste Harbour). Gym staff know the champion. Mum and Dad's lines move on after day 5.
+
 ## Next
 - **Packs:** done by Claude, in main. The versions on Astra's branch don't go into main.
 - **VS and Southern Islands cards: done** (all 142 and all 18, foil masks rebuilt, seen in a match). Scripts: `D:\PKM TCG LEGACY\Card Maker\VS and Southern Islands card scripts`.

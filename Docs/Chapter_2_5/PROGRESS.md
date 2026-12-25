@@ -25,3 +25,9 @@ Every scene is in the debug cutscene menu under GOLDRIDGE, THE e-CARD CHAMPIONSH
 - Things to read on every Goldridge map (`Reading_Spots.gd`), passing remarks, fishing from the pier, the harbour wall and the mine lake.
 - Outdoor maps made from one picture (Port Silver, lake, island, Goldridge) keep the camera on the picture: `camera_stays_on_map()` in the map script. Camera offsets go through `Player.camera_middle()`.
 - `--walk` also reports fishing spots nobody can stand in.
+
+## Played through (25 December, late night)
+- One save from the evening after the Neo Tournament to the removal van: the call, the train both ways, days 1 to 10, 600 E-Points won in matches, the Championship with a win, a Retry, a Quit and a load in the middle, the mirror lost and won, the party. No dead ends left. There is no boat to Goldridge: Ferryman Fergal says to take the train.
+- Fixed on the way: the friends' lines keep up with the Championship and nobody is in two places; the arena door says why it's shut; people standing beside a sign can be talked to (`Player.faces_a_person()`).
+- **Looks:** the old town has painted houses, shop fronts, gardens, stalls, washing and a waterfall (`goldridge_town.py`: `STREETS` and `FRONTS` in `map_goldridge.py` say what stands where). Ridge with real grass and soft clouds below, aquarium terrace with beds and banners, calmer rock everywhere. The other rooms were looked at by day and night and left as they were.
+- The spots in `Reading_Spots.gd` belong to things in the pictures: when a map changes, look whether the bench or stall is still there.
