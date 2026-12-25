@@ -283,10 +283,15 @@ const TUNNEL_DARK := [
 	["Olly", "I come and tell them goodnight. I know it's daft."],
 	["Ellie", "It's not daft."],
 ]
+const LAMP_FISH := ["170_Chinchou", "171_Lanturn"]
+const AFTER_CLOSING := Color(0.24, 0.32, 0.56)
+const BIG_SHAPE := preload("res://Image_Assets/Map_Objects/Big_Shape.png")
+const BIG_SHAPE_SHADER := preload("res://Scripts/Shaders/Big_Shape.gdshader")
+const BIG_LENGTH := 1180.0
+const BIG_HEIGHT := 250.0
+const BIG_TIME := 8.5
+const BIG_Z := 40
 const TUNNEL_BIG := [
-	["", "Something goes past the glass. It's very big, and very slow, and it takes a long time to finish going past."],
-	["Alexander", "..."],
-	["Ellie", "..."],
 	["Olly", "...That's not on the list."],
 	["Ellie", "Pass the chips."],
 ]
@@ -818,28 +823,25 @@ func run_tunnel() -> void:
 	for who: String in ORDER:
 		friend(who).face("up")
 	var night := CanvasModulate.new()
-	night.color = Color(0.34, 0.42, 0.66)
-	if map.find_children("*", "CanvasModulate", true, false).is_empty():
-		map.add_child(night)
+	night.color = AFTER_CLOSING
+	map.add_child(night)
+	(map.get_node("LIGHTS") as Node2D).visible = false
+	_only_lamp_fish(true)
 	SoundManagerScript.fade_out_bgm(1.5)
 	await fade_in()
 	await wait(2.0)
 	await lines(TUNNEL_DARK)
 	close_box()
-	await wait(1.5)
-	var shape := _something_big()
-	var swim := shape.create_tween()
-	swim.tween_property(shape, "global_position:x", marker("Bench_Player").x + 620.0, 9.0)
-	await wait(4.5)
-	await line(TUNNEL_BIG[0])
-	close_box()
-	await wait(3.0)
-	await lines(TUNNEL_BIG.slice(1))
+	await wait(1.8)
+	await _something_big()
+	await wait(1.6)
+	await lines(TUNNEL_BIG)
 	close_box()
 	GoldDays.done("tunnel")
 	await fade_out()
-	shape.queue_free()
 	night.queue_free()
+	(map.get_node("LIGHTS") as Node2D).visible = true
+	_only_lamp_fish(false)
 	for who: String in ORDER:
 		friend(who).visible = false
 	SoundManagerScript.play_bgm(map.get_bgm_path())
@@ -848,25 +850,37 @@ func run_tunnel() -> void:
 	finish()
 
 
-## A shadow the length of the tunnel's window.
-func _something_big() -> Polygon2D:
-	var shape := Polygon2D.new()
-	var points := PackedVector2Array()
-	for i in 25:
-		var t := float(i) / 24.0
-		points.append(Vector2(lerpf(-170.0, 150.0, t), -26.0 * sin(t * PI) - 4.0 * sin(t * PI * 3.0)))
-	points.append(Vector2(205, -22))
-	points.append(Vector2(190, 0))
-	points.append(Vector2(205, 22))
-	for i in 25:
-		var t := 1.0 - float(i) / 24.0
-		points.append(Vector2(lerpf(-170.0, 150.0, t), 22.0 * sin(t * PI)))
-	shape.polygon = points
-	shape.color = Color(0.03, 0.09, 0.2, 0.72)
-	shape.scale = Vector2(-1, 1)
+## The others have gone to sleep: only the ones that glow are about.
+func _only_lamp_fish(on: bool) -> void:
+	for node in map.get_children():
+		if node is PokemonFishTank and not node.species in LAMP_FISH:
+			node.visible = not on
+
+
+## Something swims over the tunnel, head first and longer than the tunnel itself, and takes its time.
+func _something_big() -> void:
+	var tanks: Dictionary = map.TANKS
+	var windows: Array[Rect2] = []
+	for tank in ["Tank_1", "Tank_2"]:
+		windows.append(Rect2(marker(tank) - tanks[tank][0] * 0.5, tanks[tank][0]).grow_individual(26, 4, 26, 4))
+	var look := ShaderMaterial.new()
+	look.shader = BIG_SHAPE_SHADER
+	look.set_shader_parameter("upper", Vector2(windows[0].position.y, windows[0].end.y))
+	look.set_shader_parameter("lower", Vector2(windows[1].position.y, windows[1].end.y))
+	look.set_shader_parameter("sides", Vector2(windows[0].position.x, windows[0].end.x))
+	var shape := Sprite2D.new()
+	shape.name = "Big_Shape"
+	shape.texture = BIG_SHAPE
+	shape.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	shape.material = look
+	shape.scale = Vector2(BIG_LENGTH, BIG_HEIGHT) / BIG_SHAPE.get_size()
+	shape.z_index = BIG_Z
 	map.add_child(shape)
-	shape.global_position = marker("Tank_1") + Vector2(-620, 0)
-	return shape
+	shape.global_position = Vector2(windows[0].position.x - BIG_LENGTH * 0.5, windows[0].position.lerp(windows[1].end, 0.5).y)
+	var swim := shape.create_tween()
+	swim.tween_property(shape, "global_position:x", windows[0].end.x + BIG_LENGTH * 0.5, BIG_TIME)
+	await swim.finished
+	shape.queue_free()
 
 
 func run_announce() -> void:
