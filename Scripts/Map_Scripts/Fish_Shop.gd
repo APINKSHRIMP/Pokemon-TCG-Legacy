@@ -19,7 +19,7 @@ func get_map_data_name() -> String: return "Fish_Shop"
 func _ready() -> void:
 	# A cutscene that is about to take over must not give the player a frame or two of
 	# free movement while the room fades in.
-	var intro_due := FishShopIntroCutscene.should_run()
+	var intro_due := FishShopIntroCutscene.should_run() and not SecondPlayer.is_active()
 	var staff_due := FishShopStaffCutscene.should_run()
 	if intro_due or staff_due:
 		_player.lock_movement()

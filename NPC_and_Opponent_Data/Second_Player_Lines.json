@@ -1,0 +1,103 @@
+{
+  "_readme": "What people say to the SECOND player of a save (Second_Player.gd) instead of their usual lines, which are for somebody they know. A name is a whole name from a Characters file, or a first word for the friends. 'before' = strangers; 'after' = once the first player has given them everything. One pair without before/after is said either way. [OTHER] = the first player's name.",
+  "people": {
+    "Olly": {
+      "before": {
+        "meet": "Oh, hello! Sorry, have we met? I'm Olly. I'm good with fish and bad with faces.",
+        "repeat": "It's you! From before! See, I'm getting better at it."
+      },
+      "after": {
+        "meet": "[NAME]! Is it true [OTHER] gave you the lot? I got a fridge magnet when I moved house.",
+        "repeat": "Look after those cards. And [OTHER], if you see them first."
+      }
+    },
+    "Ellie": {
+      "before": {
+        "meet": "Hiya! You're new. I like your outfit. I'm Ellie, and I'll be your friend in about three minutes, so get ready.",
+        "repeat": "That's three minutes. We're friends now. There's no form."
+      },
+      "after": {
+        "meet": "[NAME]! I've known those cards since they were in a carrier bag. Tell them I said hello.",
+        "repeat": "[OTHER] says you're brilliant. I said I'd be the judge of that. You are, though."
+      }
+    },
+    "Alexander": {
+      "before": {
+        "meet": "Good [TIME]. I'm Alexander. Not Alan, and not Alexandra. I'm saying it early this time.",
+        "repeat": "You remembered! Most people need about four goes."
+      },
+      "after": {
+        "meet": "[NAME]. I made a list of every card [OTHER] gave you, in case you lose one. It's laminated.",
+        "repeat": "No, you can't have the list. You can look at the list."
+      }
+    },
+    "Mum": {
+      "before": {
+        "meet": "Welcome to the Silver Quay, love! Are you stopping with us? You look like you could do with a sandwich.",
+        "repeat": "Take a biscuit for your pocket. Everybody needs a pocket biscuit."
+      },
+      "after": {
+        "meet": "So you're [NAME]! [OTHER]'s told us all about you. The room upstairs is yours whenever you want it. I've put the good towels in.",
+        "repeat": "Are you eating properly? I ask everybody. I just ask some people twice."
+      }
+    },
+    "Dad": {
+      "before": {
+        "meet": "Good [TIME]! Lift's over there, breakfast's from seven. That's our [OTHER] in the photo. Neo Champion. I only mention it to everybody.",
+        "repeat": "There's a bigger photo, if you'd like to see it. It's no trouble."
+      },
+      "after": {
+        "meet": "[NAME]! Any friend of [OTHER]'s gets the family rate. It's the same as the normal rate, but I say it nicer.",
+        "repeat": "We've got a space on the wall for another photo. No pressure, champ."
+      }
+    },
+    "Trevor": {
+      "meet": "Hello. I do the plates. I used to do something else, but I've stopped. I'm sorry. I don't know what for, it just comes out.",
+      "repeat": "Is that your bag? It's a lovely bag. I'm not going to touch it."
+    },
+    "Mr Smiht": {
+      "meet": "Hello! I'm Mr Smiht. We've never met. That's true, that is! It's nice when it's true.",
+      "repeat": "Smiht. It's spelled like it sounds."
+    },
+    "Mr Smiht In Training": {
+      "meet": "Hello! I'm Mr Smiht. I'm on a course about tills. You put the money IN them. I was ever so surprised.",
+      "repeat": "I've got a certificate coming. It's got my name on it. They've spelled it wrong, I think. They've put Smith."
+    },
+    "Police Sergeant Bertram": {
+      "meet": "Welcome to Port Silver! It's a very safe city. We had one crime last year, and he gave it all back.",
+      "repeat": "Keep hold of your bag, mind. It's only a habit."
+    },
+    "Card Mart Owner Cornelius": {
+      "meet": "Good [TIME]! You're from the flats, aren't you? I never forget a window. Would you like to have a look at the Neo theme decks?",
+      "repeat": "Back again! That's what I like about people from the flats. Theme decks?"
+    },
+    "Card Buyer": {
+      "meet": "I go where the money goes. I'll buy any card you've got more than 4 of. Interested?",
+      "repeat": "Still buying! Anything past your 4th copy, straight in my box. Want to sell some?"
+    },
+    "Cook Bertrand": {
+      "meet": "New face! Everything on the menu is served in a gold pan. It isn't gold. It's a pan. Hungry?",
+      "repeat": "Rocks are on page 2. For the Pokemon. I've stopped asking who they're for."
+    },
+    "Old Guy Neighbour": {
+      "meet": "Good [TIME]! I don't think I know you. I know everybody on this road. That's you as well, now.",
+      "repeat": "If you're looking for [OTHER], they've done ever so well for themselves. I used to say good morning to them."
+    },
+    "Neo League Registrar": {
+      "meet": "You're already on the list! You lived here, so we signed you up. Neo Rank 1. It's the one everybody starts on. Your Neo Points can be spent just over there.",
+      "repeat": "Still Rank 1? No rush. The lady who's been on it longest brings us cake."
+    },
+    "Neo Tournament Desk": {
+      "meet": "The Neo Tournament's finished, I'm afraid. We've got a champion and everything. You can have some confetti. There's a lot of confetti.",
+      "repeat": "We're still finding confetti."
+    }
+  },
+  "retired": [
+    "You've given away ALL of your cards? To somebody you met at a tournament? ...No, no. That's lovely. There's not a lot I can do for you, though.",
+    "There's nothing here for somebody without a single card. I could show you the box they come in.",
+    "No cards? Not even one? I've never had to say this before. Have you thought about fishing?"
+  ],
+  "not_registered": "You're not on the list! Nobody plays in Celeste Harbour until they've signed up at the Town Hall. I don't make the rules. I just enjoy them.",
+  "fish": ["Hiya! You're new. I'm meant to say something about the waters, but I've lost the card. Have you got a rod?", "No? Everybody gets a rod. It's the one thing Olly was really clear about."],
+  "fish_notice": "You received the Proto Rod and the Celeste Harbour Fishing Permit!"
+}

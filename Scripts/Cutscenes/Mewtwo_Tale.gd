@@ -50,6 +50,8 @@ static func due(who: String) -> bool:
 
 ## The friend this is, when there's something to tell them and they haven't been asked about it today.
 static func listener(npc: Node) -> String:
+	if SecondPlayer.is_active():
+		return ""
 	for who: String in LINES:
 		if due(who) and _said_no_on.get(who, -1) != GameState.get_date() \
 				and PhoneContacts.is_them(who, str(npc.npc_name), str(npc.friendly_name)):

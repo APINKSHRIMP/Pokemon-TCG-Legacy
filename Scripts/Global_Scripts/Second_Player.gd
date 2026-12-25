@@ -6,12 +6,28 @@ extends RefCounted
 ##
 ## After the EX final the first player gives the second everything (hand_over), and from then on the phone's Swap app
 ## goes back and forth between the two.
+##
+## The second player meets the old towns as a stranger: _open_the_world() leaves the stories there told, and recast()
+## gives people the lines in Second_Player_Lines.json. The first one, once everything is handed over (is_retired),
+## still fishes, eats, dresses and buys dolls, but has no cards: nobody challenges them and no card counter serves them.
 
 ## In both saves once the first player has given everything away. The Swap app needs it.
 const HANDED_OVER := "handed_over"
 
 ## What moves across besides the cards: lists in progress.
 const COLLECTIONS := ["coins", "sleeves", "energy_styles", "packs_unlocked"]
+
+const LINES_PATH := "res://NPC_and_Opponent_Data/Second_Player_Lines.json"
+const FRIENDS := ["Olly", "Ellie", "Alexander", "Mum", "Dad"]
+## Counters with nothing for somebody without a card.
+const CARD_COUNTERS := ["shop", "card_buyer", "weighted_pack_seller", "theme_deck_battler", "theme_deck_seller",
+		"registrar", "gym_registrar", "neo_registrar", "neo_desk", "kahuna_kiosk", "gold_registrar"]
+const SLEEVE_SHOPS := ["gym_plaza_sleeves", "forest_sleeves", "card_mart_sleeves"]
+## Region -> the day it is there when the second player first turns up: after everything the first one saw.
+const FIRST_DAYS := {Travel.HARBOUR: 40, Travel.SILVER: 30, Travel.GOLD: 20}
+const FIRST_HOUR := 9.0
+
+static var _lines: Dictionary = {}
 
 
 static func exists() -> bool:
@@ -31,7 +47,108 @@ static func begin(fields: Dictionary) -> void:
 	GameState.progress["trainer_since"] = GameState.today_string()
 	GameState.progress["familiarity"] = GameState.FAMILIARITY_EXPERT
 	GameState.add_costumes_to_collection(starting_looks())
+	_open_the_world()
 	GameState.mark_first_launch_complete()
+
+
+## The stories of chapters 1 to 2.5 are over, the trains run and the clocks stand after all of it.
+static func _open_the_world() -> void:
+	Chapter.begin_two()
+	GameState.progress[OllyIntroCutscene.STAGE_KEY] = OllyIntroCutscene.STAGE_DONE
+	GameState.progress[SilverStory.KEY] = SilverStory.STAGES[-1]
+	var done := [GameState.INTRO_DONE_FLAG, GymChampionCutscene.TRAVEL_FLAG, Goldridge.INVITED_FLAG, League.NEO_FLAG,
+			FishShopStaffCutscene.DONE_FLAG, RegistrationReminders.TRIO_DONE_FLAG, ForestTrioCutscene.FOREST_TRIO_DONE_FLAG,
+			CardMartDuoCutscene.GONE_FLAG, GameState.MEWTWO_VANISHED_FLAG, IslandStory.MET_ELLIE_FLAG]
+	done += SilverDays.SCENES.keys().map(func(id: String) -> String: return SilverDays.SEEN % id)
+	done += GoldDays.SCENES.keys().map(func(id: String) -> String: return GoldDays.SEEN % id)
+	for flag: String in done:
+		GameState.set_flag(flag)
+	GameState.add_item_to_collection(Travel.PASS_ITEM)
+	var clocks := {}
+	for region: String in FIRST_DAYS:
+		clocks[region] = {"date": FIRST_DAYS[region], "hour": FIRST_HOUR}
+	GameState.progress[Travel.REGION_CLOCKS] = clocks
+	GameState.set_clock(FIRST_DAYS[Travel.region()], FIRST_HOUR)
+
+
+## The first player, with nothing left to play with.
+static func is_retired() -> bool:
+	return not is_active() and GameState.has_flag(HANDED_OVER)
+
+
+# ============================================================
+# WHAT PEOPLE MAKE OF THEM
+# ============================================================
+
+static func _text(key: String) -> Variant:
+	if _lines.is_empty():
+		_lines = JSON.parse_string(FileAccess.get_file_as_string(LINES_PATH))
+	return _lines[key]
+
+
+## A map's people, reworked for whoever is playing.
+static func recast(cast: Dictionary) -> Dictionary:
+	if is_retired():
+		for who: Dictionary in cast.get("opponents", []):
+			var idle := CharacterSchedule.merge_constants(who, "opponents", str(who["name"]))
+			idle.erase("lead_in")
+			cast["npcs"].append(idle)
+		cast["opponents"] = []
+	if not is_active():
+		return cast
+	cast["opponents"] = cast.get("opponents", []).filter(func(who: Dictionary) -> bool:
+		return not str(who["name"]).get_slice(" ", 0) in FRIENDS)
+	for who: Dictionary in cast.get("npcs", []):
+		var said := _said_by(str(who["name"]))
+		if said.is_empty():
+			continue
+		for key in ["lead_in", "reactions", "trade", "gift_type", "gift_value"]:
+			who.erase(key)
+		who["meet_text"] = said["meet"]
+		who["repeat_text"] = said["repeat"]
+	return cast
+
+
+static func _said_by(who: String) -> Dictionary:
+	var people: Dictionary = _text("people")
+	var said: Dictionary = people.get(who, {})
+	if said.is_empty() and who.get_slice(" ", 0) in FRIENDS:
+		said = people[who.get_slice(" ", 0)]
+	if said.has("before"):
+		said = said["after" if GameState.has_flag(HANDED_OVER) else "before"]
+	if said.is_empty():
+		return {}
+	var first := str(other().get("name", ""))
+	return {"meet": str(said["meet"]).replace("[OTHER]", first), "repeat": str(said["repeat"]).replace("[OTHER]", first)}
+
+
+## What somebody says instead of whatever their job is, [] when they do their job.
+static func steps(npc: Node, seen: bool) -> Array:
+	if is_retired():
+		var turned_away: bool = (npc.npc_type in CARD_COUNTERS and not FishShopDialogue.is_keeper(npc.npc_name)) \
+				or str(npc.get("shop_id")) in SLEEVE_SHOPS
+		return [{"text": (_text("retired") as Array)[absi(hash(npc.npc_name)) % 3]}] if turned_away else []
+	if not is_active():
+		return []
+	if FishShopDialogue.is_keeper(npc.npc_name) and not GameState.has_flag(GameState.FISH_SHOP_INTRO_FLAG):
+		return (_text("fish") as Array).map(func(line: String) -> Dictionary: return {"text": line}) + [{"do": _give_rod}]
+	if npc.npc_type in ["neo_registrar", "neo_desk"]:
+		return [{"text": npc.repeat_text if seen else npc.meet_text}]
+	return []
+
+
+static func _give_rod() -> void:
+	GameState.add_item_to_collection(FishShopIntroCutscene.PROTO_ROD)
+	GameState.add_item_to_collection(FishShopIntroCutscene.CELESTE_PERMIT)
+	GameState.set_flag(GameState.FISH_SHOP_INTRO_FLAG)
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gift_received)
+	MapManager.show_big_notice(_text("fish_notice"), func() -> void: MapManager._end_or_next_step([], 0))
+
+
+## Why an opponent won't play them just now, "" when they will.
+static func refusal() -> String:
+	var unknown := is_active() and Travel.in_harbour() and not GameState.league_active()
+	return str(_text("not_registered")) if unknown else ""
 
 
 ## The looks a new player can choose from, which are theirs to keep.

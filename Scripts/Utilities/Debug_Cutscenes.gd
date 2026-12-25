@@ -252,6 +252,8 @@ static func entries() -> Array:
 		]],
 		["CHAPTER 3", [
 			["The passport — somebody new", "passport"],
+			["The second player in Celeste Harbour, a stranger", "second_harbour"],
+			["The second player in Port Silver, a stranger", "second_silver"],
 			["Everything handed over — swap on the phone", "handed_over"],
 		]],
 		["WINDMILL", [
@@ -289,12 +291,16 @@ static func launch(id: String) -> void:
 		# ---- chapter 3 ----
 		"passport":
 			SceneCache.change_scene(PASSPORT)
-		"handed_over":
+		"second_harbour", "second_silver", "handed_over":
 			GameState.give_cards("base1-4, base1-4, base1-58")
-			_in_silver(fam, 12, "settled")
+			_in_silver(fam, 12, "returned")
 			SecondPlayer.begin({"name": "Number Nine", "sprite": "1BrendanEmerald", "date_of_birth": "09/09"})
-			_in_silver(fam, 12, "settled")
-			SecondPlayer.hand_over()
+			if id == "second_harbour":
+				_go(HARBOUR)
+				return
+			Travel.pass_hours(Travel.TRAIN_HOURS, Travel.SILVER)
+			if id == "handed_over":
+				SecondPlayer.hand_over()
 			_go(SILVER_CITY)
 		# ---- arrival ----
 		"taxi_new", "taxi_rules", "taxi_played", "taxi_expert", "taxi_hard":

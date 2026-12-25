@@ -107,6 +107,8 @@ static func blocked_text(from_map: String, to_map: String) -> String:
 
 
 static func _arena_text() -> String:
+	if SecondPlayer.is_active():
+		return ARENA_AFTER
 	if GoldDays.is_due("launch") or GoldCup.is_on():
 		return ""
 	if not GoldDays.seen("launch"):
@@ -137,6 +139,8 @@ static func steps(npc: Node, seen: bool) -> Array:
 
 static func _cup_steps() -> Array:
 	var points := GameState.league_xp(League.GOLD)
+	if SecondPlayer.is_active():
+		return [{"text": REGISTRAR_REPEAT % points}]
 	if GoldCup.is_won():
 		return [{"text": CUP_WON}]
 	if GoldCup.has_entered():

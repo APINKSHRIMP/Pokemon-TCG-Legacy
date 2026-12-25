@@ -414,6 +414,7 @@ func initialise(
 	var cast_owner: Node = player.get_parent()
 	if cast_owner != null and cast_owner.has_method("adjust_cast"):
 		cast = cast_owner.adjust_cast(cast)
+	cast = SecondPlayer.recast(cast)
 	_load_and_spawn_opponents(cast.get("opponents", []))
 	_load_and_spawn_npcs(cast.get("npcs", []))
 
@@ -1093,7 +1094,7 @@ func _clear_and_recast(day: int, time_of_day: String) -> Dictionary:
 	var cast_owner: Node = _player.get_parent() if _player != null else null
 	if cast_owner != null and cast_owner.has_method("adjust_cast"):
 		cast = cast_owner.adjust_cast(cast)
-	return cast
+	return SecondPlayer.recast(cast)
 
 
 ## Hides (or brings back) this map's own people while a cutscene stands actors in their places.
@@ -1952,6 +1953,10 @@ func _on_player_interact(opponent: Node):
 	_face_player_toward_actor(opponent)
 	# Keep bubble visible during messagebox; refresh in case state changed
 	opponent.refresh_bubble()
+	var refusal := SecondPlayer.refusal()
+	if refusal != "":
+		_show_message_with_ok(refusal)
+		return
 	# Hard Mode: no rematches.
 	if GameState.is_hard_mode() and GameState.has_beaten_opponent(opponent.opponent_name):
 		await _show_message_with_ok(opponent.rematch_win_text)
@@ -2982,6 +2987,14 @@ func _on_player_npc_interact(npc: Node):
 
 	npc.pause_and_face(_player.global_position)
 	_face_player_toward_actor(npc)
+
+	var instead := SecondPlayer.steps(npc, npc.has_method("has_been_met") and npc.has_been_met())
+	if not instead.is_empty():
+		if npc.has_method("mark_as_met"):
+			npc.mark_as_met()
+		npc.refresh_bubble()
+		_run_npc_steps(instead, 0)
+		return
 
 	# Olly / Alexander at the Fish Shop: their own milestone conversation, which ends in
 	# the usual Yes/No into the shop (FishShopDialogue).

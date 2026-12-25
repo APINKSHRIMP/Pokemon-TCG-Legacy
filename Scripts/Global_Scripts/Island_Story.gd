@@ -73,7 +73,7 @@ static func note_day(map_name: String) -> void:
 
 
 static func begin_on(map: BaseMapScene) -> void:
-	if map.get_map_data_name() != MAPS:
+	if map.get_map_data_name() != MAPS or SecondPlayer.is_active():
 		return
 	if not GameState.has_flag(MET_ELLIE_FLAG):
 		IslandCutscene.start(map, "arrive")
