@@ -337,11 +337,9 @@ const PARTY := [
 	["Ellie", "And we'll come and bother you every single lunchtime."],
 	["Alexander", "...Good."],
 ]
-const PARTY_VAN := [
-	["", "Outside, down by the flats, somebody's loading boxes into a removal van."],
-	["", "The last box says \"CARDS. FRAGILE. DO NOT WEIGH.\" The doors shut, and the van drives away."],
-	["", "End of chapter 2.5"],
-]
+const RemovalVan := preload("res://Scripts/Cutscenes/Removal_Van.gd")
+const THE_END := "End of chapter 2.5"
+const THE_END_SIZE := 72
 
 
 static func start(map_scene: Node2D, id: String) -> void:
@@ -941,8 +939,15 @@ func run_party() -> void:
 	close_box()
 	SoundManagerScript.fade_out_bgm(2.0)
 	await fade_out(1.2)
-	await lines(PARTY_VAN)
-	close_box()
+	var van := RemovalVan.new()
+	van.set_up(map)
+	await fade_in(1.6)
+	await van.play()
+	await fade_out(1.6)
+	van.queue_free()
+	player.camera.make_current()
+	map.refresh_time_visuals()
+	await title_card(THE_END, THE_END_SIZE)
 	GoldDays.done("party")
 	GameState.set_flag("chapter_two_and_a_half_complete")
 	for who: String in ORDER + ["Mum", "Dad"]:

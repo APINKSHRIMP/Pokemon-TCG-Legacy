@@ -299,6 +299,27 @@ func fade_in(seconds: float = FADE_TIME) -> void:
 	await tween.finished
 
 
+## White words on the black of a fade_out(), on their own for a few seconds.
+func title_card(text: String, font_size: int, seconds: float = 3.5) -> void:
+	_ensure_fade_sheet()
+	var title := Label.new()
+	title.text = text
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.add_theme_font_override("font", UITheme.font("name"))
+	title.add_theme_font_size_override("font_size", font_size)
+	title.add_theme_color_override("font_color", Color.WHITE)
+	title.set_anchors_preset(Control.PRESET_FULL_RECT)
+	title.modulate.a = 0.0
+	_fade_layer.add_child(title)
+	var tween := title.create_tween()
+	tween.tween_property(title, "modulate:a", 1.0, 0.9)
+	tween.tween_interval(seconds)
+	tween.tween_property(title, "modulate:a", 0.0, 0.9)
+	await tween.finished
+	title.queue_free()
+
+
 func _ensure_fade_sheet() -> void:
 	if _fade_rect != null:
 		return
