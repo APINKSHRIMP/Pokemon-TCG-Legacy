@@ -1,7 +1,7 @@
 # Olly's decisions, 26 December 2026
 
-**This file wins over every other story, chapter or plan document wherever they differ.** All of it comes from Olly unless it is marked (S), a suggestion Olly can change. Nothing here is built yet. Olly's notes on the
-map pictures (`Map_Pictures/index.html`) are still to come: no split of the work and no map changes before them. Claude then does nearly everything, ChatGPT only something small (about 10 % of its weekly usage is left).
+**This file wins over every other story, chapter or plan document wherever they differ.** All of it comes from Olly unless it is marked (S), a suggestion Olly can change. Nothing here is built yet. **Section 9 holds Olly's
+later answers and wins over sections 1 to 8.** Olly's map notes are in `Map_Pictures/NOTES.md`, the job list in `NEXT_CLAUDE.md`.
 
 ## 1. The sets, in game order
 ex1 RS, ex2 Sandstorm, ex3 Dragon, ex4 Magma vs Aqua, ex5 Hidden Legends, ex6 FRLG, ex7 Rocket Returns, ex8 Deoxys, ex9 Emerald, ex10 Unseen Forces, **ex16 Power Keepers, ex12 Legend Maker, ex11 Delta Species**, ex13 Holon Phantoms,
@@ -57,7 +57,7 @@ The map is Olly's "Holon world maps" canvas (https://claude.ai/artifact/MLvuBUHX
 6. Silver on day 4 stays hard. 7. The Neo starters stay. 11. Evolution item prices stay.
 8. Gigashock and Boyfriend and Girlfriend: 4 stars, on a later day. The other three stay.
 9. Pikachu fans stay: gimmick bosses, easy with the right deck.
-10. Mewtwo: only Ancient Mew and Trainers. Ancient Mew's HP doubled. Three on the Bench and one Active before the match starts, then a hand of 7.
+10. Mewtwo: see section 9.
 12. League rank 7 gives the Mewtwo costume.
 13. The looks are right, except: the VS packs lose "POKEMON CARD" and "(TYPE) HALF DECK / LEADER'S POKEMON", leaving the normal Pokemon logo and the VS logo like every other pack. Swap `si1_b` and `si1_c`, so the island is in the middle.
 14. Finish ChatGPT's unsaved extras. 15. Mr. Debug stays, and stands in every major map (Celeste Harbour, Port Silver, Goldridge, EX League...).
@@ -75,7 +75,7 @@ The biker gang is in Port Silver from day 3, 4 or 5, so there are 5 or 6 days wi
 - **Stays:** the old mountain town, the shared room at the inn, Bill turning into a Pokemon, panning for gold, Giovanni and Alexander.
 - **The reader** just registers cards to you: they can't be stolen, and nobody can use cards in a match that aren't theirs. No breakfasts.
 - **Goes:** Rocket's "jenuine" cards, Bill cured by an e-Card, a mountain in the clouds, Olly giving up his rod, the huge thing in the aquarium, the windowsill speech, the match on stage, every joke about spelling Alexander.
-- (S) Bill is turned back by the Uplink machine, as in the games. (S) The removal van goes too: the new player is a spectator at the Championship, and the passport is for the flight.
+- Bill is turned back by the Uplink machine. The removal van goes: see section 9.
 
 ## 8. What Claude checked, and still has to ask (26 December)
 **Already there:** a Stadium in play from the start of a match (`starting_stadium`; "always on" still needs a version that can't be replaced). Stadium cards for nearly every place: High and Low Pressure System, Ancient Tomb, Desert Ruins,
@@ -84,11 +84,16 @@ The official Team Aqua and Team Magma theme decks hold only that team's Pokemon,
 **Missing:** sprites for Scott, Glacia and Drake (official art first).
 **Reusable:** the 24 tested Ruby & Sapphire/Sandstorm decks in `Chapter_3/Inbox`, the passport, the second save, swapping.
 
-**Open questions**
-- a. Emerald packs: in the hub from the start (Olly's text) or only from the space area (Olly's table)? (S) Space; hub starts with ex1 and ex2.
-- b. When does an area's second set open? (S) With the harder second half, after all four minibosses, together with Power Keepers.
-- c. Mewtwo's deck is already Ancient Mew, Trainers and 19 Psychic Energy, and Psyche costs two Energy, so without Energy it can't attack. Its HP is already 30 + 40 = 70; double would be 60, so weaker. (S) Keep the Energy and 70 HP, add the Bench of three.
-- d. After the last final: does the first player still hand over everything, with swapping between the two, as agreed before?
-- e. The removal van at the end of 2.5: gone, replaced by the spectator?
-
-**Order of work, after the map notes (S):** 1. chapter 1, 2 and 2.5 corrections, decks, VS packs. 2. Always-on Stadiums, set order, bonus rules. 3. Hub and camp, playable. 4. Desert, space, city. 5. Elite Four and the ending. 6. Holon. ChatGPT: only question 14.
+## 9. Olly's later answers (26 December, wins over everything above)
+- **Packs in the hub at the start:** Ruby & Sapphire and Sandstorm. Emerald only together with Deoxys, in the space area.
+- **Unlocking:** beating an area's miniboss opens BOTH its sets. Only two exceptions: Team Rocket Returns after Magma/Aqua, Power Keepers after all the other minibosses. Opponents and bosses may mix their area's two sets in one deck.
+- **Mewtwo:** deck, Energy and HP stay as they are. The only change: the three other Ancient Mew are on his Bench from the start.
+- **The two players:** after the last final the first player hands over everything, then chapter 3 is free to roam and you can switch between them.
+  First player: fishing, catching Pokemon, exploring. No matches, sleeves, coins and so on. Second player: all the cards and all the matches. No fishing, no catching.
+- **No house move.** The EX League is a place you travel to for the tournament. No removal van, no new home.
+- **Bill** is turned back by the Uplink. Make it clear that humans must NOT be uplinked. Bill does it at his own risk because he knows the consequences: turning into a Pokemon is nothing compared with every atom in your body exploding.
+- **Everything in the 2.5 "Goes" list goes.**
+- **Silph Co. is not in Goldridge:** lobby and lab are removed. Alexander still joins Silph under Giovanni, but flies to Kanto for it. A lab elsewhere only if the story really needs one.
+- **The mountain is lower,** not above the clouds. The cable car goes DOWN from the top. The top is a scenic lookout, with at most the arena on it.
+- **No words in the overworld or inside** (signs, shop names, "NEO LEAGUE", "LOST LUGGAGE"). A building shows what it is by its shape and an icon. Celeste Harbour is the example: only MIEUX and MART have letters.
+- **ChatGPT's unsaved extras are dropped (Claude's call):** lake and island are redesigned anyway, so they would be thrown away. Its folder stays untouched.

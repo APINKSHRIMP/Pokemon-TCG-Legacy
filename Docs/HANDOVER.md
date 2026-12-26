@@ -1,5 +1,8 @@
 # Handover, 26 December 2026
 
+**Newer: `NEXT_CLAUDE.md` is the job list, `DECISIONS_2026-12-26.md` the story. Sections 1, 6 and 7 below are out of date; 2, 4, 8 and the picture commands still count.**
+
+
 For a new Claude window. Read all of it before you do anything. Whatever Olly writes in the new chat wins over this file. `CLAUDE.md` and the memory notes load by themselves; open other documents only when this one sends you there.
 
 Olly is the developer. There is also an Olly in the game (Ellie's boyfriend, the one with the fishing rod); in here that one is always "Olly in the game".
