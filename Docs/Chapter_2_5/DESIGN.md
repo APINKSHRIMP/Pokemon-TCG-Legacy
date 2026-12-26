@@ -1,5 +1,7 @@
 # Chapter 2.5: Goldridge and the e-Cards, day by day
 
+**Parts of this are dropped: read `../DECISIONS_2026-12-26.md`, section 7, first.**
+
 Fills in section 5 of `../STORY.md`, which wins wherever the two differ. What is marked (O) there is fixed; everything here is a suggestion Olly can change. `PLAN.md` in this folder is dead: ignore it.
 Maps and marker names: `ASTRA_GOLDRIDGE.md`. Rules for decks, people and dialogue: `../Chapter_2/CONTENT_RULES.md`.
 

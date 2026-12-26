@@ -1,5 +1,7 @@
 # Chapter 3: Emerand and the EX cards
 
+**Dead since 26 December: chapter 3 is now the Pokemon EX League, see `../DECISIONS_2026-12-26.md`.**
+
 Fills in section 6 of `../STORY.md`, which wins wherever the two differ. What is marked (O) there is fixed; everything here is a suggestion Olly can change.
 Maps and marker names: `MAPS.md` in this folder. Rules for decks, people and dialogue: `../Chapter_2/CONTENT_RULES.md`.
 

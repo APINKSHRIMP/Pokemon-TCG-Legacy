@@ -134,6 +134,8 @@ Olly has a summary of all of it and will send changes by place and day ("Port Si
 
 ## 6. Questions for Olly
 
+**All answered on 26 December: `DECISIONS_2026-12-26.md`, section 4.** The map notes are still to come.
+
 The numbers are the ones Olly answers with.
 
 **Before chapter 3 can be built**

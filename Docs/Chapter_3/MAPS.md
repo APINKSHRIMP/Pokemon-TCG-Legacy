@@ -1,5 +1,7 @@
 # Emerand: the maps to make (chapter 3)
 
+**Dead since 26 December: chapter 3 is now the Pokemon EX League, see `../DECISIONS_2026-12-26.md`.**
+
 For whoever draws them. Sizes, layers, doors, signs, how to test and how to push are in `../Chapter_2/ASTRA_WORK.md`, sections 5 ("How big"), 6 and 8. **Olly hasn't agreed to this list yet.**
 
 ## What kind of place it is
