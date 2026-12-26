@@ -14,7 +14,7 @@ Olly liked: the island's palm and beach layout, Port Silver's pink tree street a
 glass tunnel as ideas. Everything Olly called an "idea" needs a new picture, not a repair.
 
 ## Rules for every map and room
-- **Celeste Harbour is the yardstick**, outside and inside (Hotel, TrainStation, Card_Mart, TownHall, Gym_Challenge_Hall). Look at them first. Reuse their tiles, ropes, stands, platforms and icons.
+- **Celeste Harbour is the yardstick**, outside and inside (Hotel, TrainStation, Card_Mart, TownHall, Gym_Challenge_Hall). Look at them first; `Map_Maps/WorldMap1.png` shows how the town is laid out. Reuse their tiles, ropes, stands, platforms and icons.
 - **Plan before you place:** what the place is for, where people walk, what stands where and why. Every object needs a reason and a neighbour (parasol with sunbeds, vending machine against a wall).
 - **Real tiles only.** Sheets: `Image_Assets/Map_Sheets/Image_Sheets`, `Downloads/PAID_FOR_INTERIORS` (never into git), and the Gen 4, Gen 5 and Alola sheets on the Desktop and in Downloads (listed in `town_kit.py`). If something is missing, look for another tile, else leave it out.
 - **Few things.** One lamp style per map, well apart and really bright at night. One paving style for paths, one for foundations. One sand texture. Two or three kinds of tree, no crowns on top of each other, shadows that fit.

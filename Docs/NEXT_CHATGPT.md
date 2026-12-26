@@ -3,7 +3,7 @@ You are drawing five picture sheets for my game Pokémon TCG Legacy, a top-down 
 You have very little usage left, so:
 - Only make pictures. Don't read, search, change, build or test the project, and don't touch git or any existing folder.
 - Look at exactly two pictures first, for the style:
-  C:\Pokemon TCG Legacy\Image_Assets\Map_Maps\Celeste_Harbour.png
+  C:\Pokemon TCG Legacy\Image_Assets\Map_Sheets\Image_Sheets\Celeste_Harbour.png (the real building blocks of my first town: match these exactly)
   C:\Pokemon TCG Legacy\Docs\Map_Pictures\25_Goldridge_Harbour.png (this is how it should NOT look: far too busy)
 - One picture per sheet, in this order. At most one retry each. If you run out, stop: the first ones matter most.
 - Save them as PNG in D:\PKM TCG LEGACY\From ChatGPT under the names below. If you can't save files, show them to me and I'll save them.
