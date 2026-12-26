@@ -7,6 +7,8 @@ Olly is the developer. There is also an Olly in the game (Ellie's boyfriend, the
 ## 1. Your jobs
 
 ### Job 1: pictures of every new area (start with this, then stop and wait)
+**Done on 26 December:** 73 pictures on `Docs/Map_Pictures/index.html`, waiting for Olly's notes. The train (7) needs `--keys=do:TrainView.open(scene~15.0),...,shot`, or its windows are black.
+
 1. Photograph the 36 places in section 4 with the commands there: one picture of each by day. The seven big outdoor places also get one by night, and enough close-ups to see every corner properly.
 2. Look at every picture before Olly does. Black, half loaded, in a cloud, or with a message box or phone across it: take it again.
 3. Put them on one local page, `Docs/Map_Pictures/index.html`, in the order and with the numbers of section 4 (8, 8 night, 8a, 8b ...). A picture opens full size on a click. Under each one is a box for Olly's notes that survives closing the page. One button at the top copies all notes with their numbers and names.
