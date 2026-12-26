@@ -76,3 +76,19 @@ The biker gang is in Port Silver from day 3, 4 or 5, so there are 5 or 6 days wi
 - **The reader** just registers cards to you: they can't be stolen, and nobody can use cards in a match that aren't theirs. No breakfasts.
 - **Goes:** Rocket's "jenuine" cards, Bill cured by an e-Card, a mountain in the clouds, Olly giving up his rod, the huge thing in the aquarium, the windowsill speech, the match on stage, every joke about spelling Alexander.
 - (S) Bill is turned back by the Uplink machine, as in the games. (S) The removal van goes too: the new player is a spectator at the Championship, and the passport is for the flight.
+
+## 8. What Claude checked, and still has to ask (26 December)
+**Already there:** a Stadium in play from the start of a match (`starting_stadium`; "always on" still needs a version that can't be replaced). Stadium cards for nearly every place: High and Low Pressure System, Ancient Tomb, Desert Ruins,
+Island Cave, both hideouts, Rocket's Hideout, Rocket's Tricky Gym, Space Center, Meteor Falls, Mt. Moon, Battle Frontier, all four Elite Four Stadiums, and in Holon Power Tree, Cursed Stone, Strange Cave, Giant Stump, Holon Lake, Holon Circle, Crystal Beach.
+The official Team Aqua and Team Magma theme decks hold only that team's Pokemon, so the grunts can hand over costume and deck together. Sprites: Archie, Maxie, their admins and grunts, Sidney, Phoebe, a Kimono Girl, Brock, Surge, Misty, Sabrina, Mewtwo.
+**Missing:** sprites for Scott, Glacia and Drake (official art first).
+**Reusable:** the 24 tested Ruby & Sapphire/Sandstorm decks in `Chapter_3/Inbox`, the passport, the second save, swapping.
+
+**Open questions**
+- a. Emerald packs: in the hub from the start (Olly's text) or only from the space area (Olly's table)? (S) Space; hub starts with ex1 and ex2.
+- b. When does an area's second set open? (S) With the harder second half, after all four minibosses, together with Power Keepers.
+- c. Mewtwo's deck is already Ancient Mew, Trainers and 19 Psychic Energy, and Psyche costs two Energy, so without Energy it can't attack. Its HP is already 30 + 40 = 70; double would be 60, so weaker. (S) Keep the Energy and 70 HP, add the Bench of three.
+- d. After the last final: does the first player still hand over everything, with swapping between the two, as agreed before?
+- e. The removal van at the end of 2.5: gone, replaced by the spectator?
+
+**Order of work, after the map notes (S):** 1. chapter 1, 2 and 2.5 corrections, decks, VS packs. 2. Always-on Stadiums, set order, bonus rules. 3. Hub and camp, playable. 4. Desert, space, city. 5. Elite Four and the ending. 6. Holon. ChatGPT: only question 14.
