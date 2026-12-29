@@ -17411,7 +17411,7 @@ position = Vector2(1568, 2192)
 position = Vector2(1664, 2200)
 
 [node name="Welcome" type="Marker2D" parent="."]
-position = Vector2(1568, 1960)
+position = Vector2(1568, 1916)
 
 [node name="Cable_Arrival" type="Marker2D" parent="."]
 position = Vector2(2100, 406)

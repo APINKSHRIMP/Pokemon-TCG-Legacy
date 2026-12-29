@@ -229,7 +229,7 @@ def harbour():
             for u in (-9,2,9):
                 t.build(a.yucca(x+u),x+u,b+71,solid=False)
     stops(t,dict(Train_Arrival=(724,1580),Boat_Arrival=(1568,2192),Boat_Captain=(1664,2200),
-        Welcome=(1568,1960),Cable_Arrival=(2100,406),Cable_Operator=(2160,366),
+        Welcome=(1568,1916),Cable_Arrival=(2100,406),Cable_Operator=(2160,366),
         Notice_Board=(2168,1154),
         Shop_Queue_1=(1976,1170),Shop_Queue_2=(2004,1180),Shop_Queue_3=(2028,1198),Shop_Queue_4=(2054,1218),
         View_Player=(1440,864),View_Olly=(1408,864),View_Ellie=(1472,864),View_Alexander=(1504,864),

@@ -27,10 +27,8 @@ glass tunnel as ideas. Everything Olly called an "idea" needs a new picture, not
 - Nothing floating, nothing block-coloured, no furniture in the middle of a floor that belongs against a wall.
 
 ## Order of work
-1. **Two samples:** Southern Island (1) and the hotel lobby (10), redesigned from scratch by these rules. Look at your own pictures next to Celeste Harbour and at each of Olly's notes before you show anything. Put before and after on one page.
-2. **While Olly looks at them,** do everything that needs no taste: DECISIONS sections 4 to 7 and 9 (chapters 1, 2 and 2.5, Bill and the Uplink, Mewtwo's Bench, deck ratings, rank 7 costume, VS packs without the Japanese words, `si1_b`/`si1_c` swapped,
-   set order, Mr. Debug everywhere). Remove Silph Co. and everything in the "Goes" list, with its code, lines and art. Test it.
-   Then stop until Olly has judged the samples.
+1. **Done (29 December):** the two samples (island and hotel lobby, before and after in `Map_Pictures/Sample_1` to `Sample_3`), and everything that isn't a map: chapters 1, 2 and 2.5, Bill, Mewtwo, VS packs, set order, the two players' rules.
+2. **Wait for Olly's verdict on the samples.** No other map before that.
 3. The other maps, in the order of the notes: island huts and lodge, Port Silver, its rooms, the lake, the tournament, Goldridge. A page of pictures per group.
 4. Always-on Stadiums and boss rules, then the EX League: hub and camp first, then desert, space, city, the Elite Four, the ending and the two players.
 5. Holon.
@@ -38,10 +36,9 @@ glass tunnel as ideas. Everything Olly called an "idea" needs a new picture, not
 Port Silver needs a real street plan: districts, streets that bend and end somewhere, calmer flats with fewer windows but the same size, a harbour with big cranes and one huge freight ship. Goldridge has to read as a town climbing a mountain.
 
 ## ChatGPT
-Draws five sheets and nothing else, saved in `D:\PKM TCG LEGACY\From ChatGPT`: `1_harbour`, `2_goldridge`, `3_aquarium`, `4_arena`, `5_ex_league`. It never touches the project. Cut, shrink to the tile grid and match the colours yourself; use a piece only if it sits well
-beside the real tiles. Do not wait for them: start with maps that don't need them. Scott, Glacia and Drake come from official or existing sprites, not from ChatGPT.
+Draws picture sheets and nothing else, in `D:\PKM TCG LEGACY\From ChatGPT`. Sheets 2 to 5, `1a_ship`, `1b_cranes` and 06 to 26 are made and have the right view; `1_harbour` doesn't (only its low stone quay may be used). Sheets 27 to 100 are ordered in `NEXT_CHATGPT.md`.
+Cut them out of the magenta, shrink to the tile grid and match the colours; use a piece only if it sits well beside the real tiles. Scott, Glacia and Drake come from official or existing sprites, not from ChatGPT.
 
 Leave `C:\Pokemon TCG Legacy Astra` alone: unsaved work, no longer needed, but Olly's to delete.
 
-## Pictures from ChatGPT (29 December)
-Olly keeps `2_goldridge`, `3_aquarium`, `4_arena` and `5_ex_league` (D:\PKM TCG LEGACY\From ChatGPT): the right view. From `1_harbour` only the low stone quay with its steps may be used: the ship and both cranes are drawn flat from the side. New ones are asked for in `NEXT_CHATGPT.md` (`1a_ship`, `1b_cranes`). The right view is `Image_Assets/Map_Objects/ssanne.png`: from above, the top of everything visible.
+Still on the ridge map until the style is agreed: the clouds round it and its signs. Only the Silph tower is gone.

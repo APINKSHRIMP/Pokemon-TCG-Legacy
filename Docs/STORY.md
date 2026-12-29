@@ -122,15 +122,11 @@ then ran away. He says he'll get strong by himself. By the end Silver has learne
 
 ## 5. Chapter 2.5: Goldridge and the e-Cards
 
-- **Goldridge (O):** a whole new city. Bakushin takes you there **by rail or by Sea Gallop**, once the Neo Tournament is won.
-- **Its shape (S):** an old gold-mining city stacked up a mountainside above the sea, one level for each set. The harbour and old town (Expedition), a huge aquarium built into the cliff
-  (Aquapolis), and the ridge at the top, above the clouds, with Silph Co's new building (Skyridge). A cable car joins them.
-
-- **Alexander runs it with Silph Co (O).** Cards with a strip down the side that your phone reads.
-- **Silph hold the launch (O).** Bill has turned himself into a Pokemon again, so **Alexander has to give the speech**. He's brilliant.
+- **Goldridge (O):** an old gold-mining town on a mountainside above the sea: harbour and old town (Expedition), the aquarium (Aquapolis), a lookout with the arena at the top (Skyridge). A cable car joins them. By rail or Sea Gallop, once the Neo Tournament is won.
+- **Alexander's reader:** a grey box that registers a card to one person. Nobody can steal it or play with somebody else's. The idea came from the bag the thief took in Port Silver. At the launch the slides fail, Olly "steals" Alexander's Cubone on stage and the reader refuses him.
+- **Everybody stays at the Gold Pan,** in one bunk room. The Slowpoke by the fire is **Bill**. The Uplink on your phone turns him back. It is only for Pokemon, never for a person: he takes the risk because he knows what it can do.
+- **Giovanni** tries to scan Silver's card and is refused, admires the reader and has bought Silph Co. He offers Alexander a job in Saffron City. The morning after the party Alexander flies to Kanto; he can still be rung up. End of chapter 2.5.
 - **E-Points, EP (O):** every e-Card match goes through the reader, which keeps your rank.
-- **Team Rocket (S)** sell fakes outside. "CHARZARD." The reader rejects every one.
-- **Giovanni notices Alexander (O)**, because the readers are the cleverest thing he's seen in years.
 
 ### The e-Card Championship (O)
 
@@ -148,7 +144,7 @@ The first real bracket in the game: **64 players**, played on the readers, one b
 - The game saves just before you go in. **Lose, and you choose Retry or Quit.** Retry plays that round again. Quit goes back to the save, and you start again with whatever deck you like.
 - The rest of the bracket is filled with people you've met before (S).
 
-**After it, Giovanni hires Alexander into Bakushin (O)** to help make the next cards: the EX series.
+**After it, Giovanni hires Alexander for Silph Co, in Kanto (O)**, to help make the next cards: the EX series.
 
 ### The mirror (O)
 
@@ -169,7 +165,6 @@ door than there should be. Dad swears there are only three rooms on that floor.
 **A new player character (O).** The e-Card final ends, and the game hands you a **passport**: choose a look, a name and a date of birth. You're a Port Silver local who has just moved to **Emerand** (O), the
 city where the EX cards are, at the same time by coincidence.
 
-- **The handover (S):** the last shot of 2.5 is a removal van outside the Port Silver flats, driving past the winners' party. Then the passport opens.
 - **The EX series (O):** 12 sets. The four Delta sets move to the end.
 - **Team Magma and Team Aqua (O):** two fan clubs dressed as gangs. Card lovers who can't agree where the final should be held: up a mountain or on a beach.
 - **Team Rocket Returns (O):** Alexander's work leads to this set. Giovanni's idea is to turn the name into something people like (S).
