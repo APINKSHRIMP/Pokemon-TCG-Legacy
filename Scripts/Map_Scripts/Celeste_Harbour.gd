@@ -2,6 +2,12 @@ extends BaseMapScene
 
 const SCENE_PATH = "res://Scenes/Map_Scenes/Celeste_Harbour.tscn"
 
+const LineTrain := preload("res://Scripts/Objects_And_Classes/Line_Train.gd")
+const RAILS := ^"TILE_MAPS/TRAIN TRACKS"
+const RAILS_BEGIN_AND_END := Vector2(-3200.0, 5040.0)
+## Where the middle of the station is.
+const STATION_X := 3047.0
+
 const DEFAULT_SPAWN_POSITION             = Vector2(-600, 1500)
 
 const TAXI_START_POS := Vector2(2573.0, 1816.0)
@@ -316,11 +322,24 @@ func _scripted_walk(direction: String, distance: float, speed: float = 80.0) -> 
 
 func _scene_setup():
 	$Taxi.visible = false
+	_run_trains()
 	load("res://Scripts/Objects_And_Classes/Ocean_Ambience.gd").attach(self, _player)
 	var time_of_day: String = GameState.get_time()
 	var date: int = GameState.get_date()
 	set_time_of_day(time_of_day)
 	apply_permanent_unlocks(date)
+
+## The train stands on the line in the scene; from here on it comes and goes.
+func _run_trains() -> void:
+	var rails: Node2D = get_node(RAILS)
+	var train: TileMapLayer = rails.get_node("train")
+	train.z_index = (rails.get_node("Rail") as TileMapLayer).z_index   # under the roofs that stand up into the line
+	var cells := train.get_used_rect()
+	var cell := Vector2(train.tile_set.tile_size)
+	var box := train.transform * Rect2(Vector2(cells.position) * cell, Vector2(cells.size) * cell)
+	LineTrain.run(rails, train, box, STATION_X - box.get_center().x, RAILS_BEGIN_AND_END,
+			[LineTrain.LEFTWARD, LineTrain.RIGHTWARD], get_map_data_name())
+
 
 # Colours come from the time-of-day grade (BaseMapScene); this only handles what the time
 # switches on or off.
