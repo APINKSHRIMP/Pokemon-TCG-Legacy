@@ -39,9 +39,15 @@ func add_friend(who: String, at: Vector2, facing: String = "down") -> CutsceneAc
 
 ## Somebody other than the three, spoken for by their entry in All_NPC_Constant_Data.json.
 func add_person(who: String, at: Vector2, facing: String = "down") -> CutsceneActor:
-	var actor := spawn(who, str(speaker_for(who, "npcs")["sprite"]), at, facing)
+	var actor := spawn(who, str(_about(who)["sprite"]), at, facing)
 	_cast[who] = actor
 	return actor
+
+
+## Name, sprite and colour of somebody the player may or may not be able to battle.
+func _about(who: String) -> Dictionary:
+	var about := speaker_for(who, "npcs")
+	return about if about["sprite"] != "" else speaker_for(who)
 
 
 func friend(who: String) -> CutsceneActor:
@@ -50,7 +56,7 @@ func friend(who: String) -> CutsceneActor:
 
 func speaker(who: String) -> Dictionary:
 	if not LOOKS.has(who):
-		var block := speaker_for(who, "npcs")
+		var block := _about(who)
 		block["node"] = _cast.get(who)
 		return block
 	return {"name": who, "sprite": outfits.get(who, LOOKS[who]), "colour": COLOURS[who], "node": _cast.get(who)}

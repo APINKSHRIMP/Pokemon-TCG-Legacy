@@ -1,0 +1,51 @@
+{
+ "map": "EX_Elite_Phoebe",
+ "code": "ElitePhoebe",
+ "coin": "Elite Phoebe",
+ "emblems": [
+  "lantern"
+ ],
+ "days": 6,
+ "crowd": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "npcs": [],
+ "opponents": [
+  {
+   "name": "Elite Four Phoebe",
+   "sprite": "E4Phoebe",
+   "colour": "light_blue",
+   "at": "Elite",
+   "move": "idle_down",
+   "stars": 5,
+   "prizes": 6,
+   "cash": 375,
+   "always": true,
+   "deck": "Things In Sheets",
+   "cards": "3 ex16-50, 3 ex16-14, 4 ex16-61, 4 ex16-4, 4 ex16-44, 3 ex16-93, 2 ex16-22, 4 ex16-80, 3 ex16-83, 2 ex15-79, 2 ex14-73, 3 ex14-78, 2 ex10-88, 2 ex15-83, 2 ex6-87, 2 ex16-74, 1 ex16-75, 14 ex16-107",
+   "music": "Eerie Battle (HGSS Radio Unown)",
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex16-79",
+     "locked": true
+    },
+    {
+     "type": "ignore_resistance",
+     "pokemon_type": "Psychic",
+     "applies_to": "opponent"
+    }
+   ],
+   "says": {
+    "meet": "Boo! Sorry. I've been saving that. Nothing in here is Resistant to my ghosts, by the way. I asked them to try harder.",
+    "repeat": "Boo again! It's not the same twice, is it?",
+    "first_win": "Oh, that was LOVELY! My gran always said, never trust a ghost with your Prize cards. I should've listened. Mind how you go, it gets cold.",
+    "rematch_win": "You weren't even a bit scared. I'll have to buy another sheet.",
+    "loss": "We won! I say we. I'm the only one here. Probably."
+   }
+  }
+ ]
+}

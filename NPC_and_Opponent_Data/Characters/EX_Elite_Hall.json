@@ -17,6 +17,50 @@
         "repeat": "They've each picked their own floor. Nobody's asked me about the floors."
       },
       "loop": false
+    },
+    "Hall Cleaner Merryn": {
+      "at": "Spot_6",
+      "move": "idle_left",
+      "says": {
+        "meet": "Four rooms, four floors. Sidney's is black. He says it's for the mood. I've swept it. It's for the crisps.",
+        "repeat": "I did Glacia's in socks once. I've still not stopped."
+      },
+      "times": "M,A",
+      "reactions": [
+        {
+          "id": "won",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_champion"
+            }
+          ],
+          "first": "So it was you! There's confetti in the light fittings. I'm leaving it. It makes a change from crisps.",
+          "after": "There's a bit of confetti left by the door, if you want a bit."
+        }
+      ]
+    },
+    "Autograph Hunter Rollo": {
+      "at": "Spot_3",
+      "move": "idle_right",
+      "says": {
+        "meet": "I've got three of the four! Drake signed twice. He'd run out of page on the first one. It was mostly anchor.",
+        "repeat": "Glacia's one smells of mint. I'm not allowed to touch it."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "won",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_champion"
+            }
+          ],
+          "first": "Can I have yours? Big! Bigger! That's the best one in the book. I'm going to show it to everybody except my brother.",
+          "after": "I showed it to my brother. He did the face."
+        }
+      ]
     }
   },
   "opponents": {}

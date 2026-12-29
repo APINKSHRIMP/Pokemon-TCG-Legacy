@@ -1,0 +1,118 @@
+{
+  "map": "EX_Elite_Final",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 6,
+    "loop": {
+      "from": 1,
+      "period": 6
+    }
+  },
+  "npcs": {
+    "Commentator Gwenda": {
+      "at": "Commentator",
+      "move": "idle_down",
+      "says": {
+        "meet": "It's quiet now. I still do it, though. \"They're walking in. They've stopped. They're looking at me.\"",
+        "repeat": "\"They're BACK, ladies and gentlemen!\" There's nobody here. I do it for the echo."
+      },
+      "loop": false
+    }
+  },
+  "opponents": {
+    "Ellie In The Final": {
+      "at": [
+        "Final_Ellie"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Again? YES! I've brought plasters for everybody. They only fit mine.",
+        "repeat": "Again? YES! I've brought plasters for everybody. They only fit mine.",
+        "first_win": "I lost, and I'm SO happy, and I don't know why I'm crying. It's just my face.",
+        "rematch_win": "I lost, and I'm SO happy, and I don't know why I'm crying. It's just my face.",
+        "loss": "I WON? I'm so sorry! I'm not sorry! I'm a bit sorry!"
+      },
+      "requires": "flag: ex_champion",
+      "sleeve": "Jirachi",
+      "match_effects": [
+        {
+          "type": "end_of_turn_heal",
+          "amount": 10,
+          "active_only": true,
+          "own_turn_only": true,
+          "applies_to": "opponent"
+        }
+      ]
+    },
+    "Olly In The Final": {
+      "at": [
+        "Final_Olly"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Go on, then. I've had my chips. Both senses.",
+        "repeat": "Go on, then. I've had my chips. Both senses.",
+        "first_win": "Fair play. I'm starving. Losing makes me hungry. So does winning.",
+        "rematch_win": "Fair play. I'm starving. Losing makes me hungry. So does winning.",
+        "loss": "Get IN! Sorry. That was loud. GET IN!"
+      },
+      "requires": "flag: ex_champion",
+      "sleeve": "Leafeon",
+      "match_effects": [
+        {
+          "type": "extra_energy_per_turn",
+          "count": 2,
+          "applies_to": "opponent"
+        }
+      ]
+    },
+    "Alexander In The Final": {
+      "at": [
+        "Final_Alexander"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I've tested this deck 400 times. I've never tested it with my hands shaking.",
+        "repeat": "I've tested this deck 400 times. I've never tested it with my hands shaking.",
+        "first_win": "That wasn't in the tests. I'll add it to the tests.",
+        "rematch_win": "That wasn't in the tests. I'll add it to the tests.",
+        "loss": "It worked. It WORKED! I need to sit down and write down what I did."
+      },
+      "requires": "flag: ex_champion",
+      "sleeve": "Magikarp",
+      "match_effects": [
+        {
+          "type": "heads_chance",
+          "percent": 65,
+          "applies_to": "opponent"
+        }
+      ]
+    },
+    "The First Player": {
+      "at": [
+        "Final_First"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "...",
+        "repeat": "...",
+        "first_win": "...!",
+        "rematch_win": "...!",
+        "loss": "..."
+      },
+      "requires": "flag: ex_champion",
+      "sleeve": "Mew_4",
+      "match_effects": [
+        {
+          "type": "attack_damage_bonus",
+          "amount": 10,
+          "applies_to": "opponent"
+        },
+        {
+          "type": "no_weakness",
+          "applies_to": "opponent"
+        }
+      ]
+    }
+  }
+}

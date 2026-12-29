@@ -2492,6 +2492,219 @@
       "message_colour": "blue",
       "friendly_name": "Amelia",
       "npc_type": "pilot"
+    },
+    "Autograph Hunter Rollo": {
+      "sprite": "ExHall_03",
+      "message_colour": "yellow",
+      "friendly_name": "Rollo"
+    },
+    "Hall Cleaner Merryn": {
+      "sprite": "ExHall_02",
+      "message_colour": "grey",
+      "friendly_name": "Merryn"
+    },
+    "Commentator Gwenda": {
+      "sprite": "ExEliteFinal_01",
+      "message_colour": "orange",
+      "friendly_name": "Gwenda"
+    },
+    "Toffee Apple Seller Bernice": {
+      "sprite": "ExSpace_01",
+      "message_colour": "orange",
+      "friendly_name": "Bernice",
+      "npc_type": "food_seller",
+      "shop_id": "beach_desserts"
+    },
+    "Meteorite Professor Quigley": {
+      "sprite": "ExSpace_02",
+      "message_colour": "yellow",
+      "friendly_name": "Quigley"
+    },
+    "Definitely Deoxys": {
+      "sprite": "ExSpace_03",
+      "message_colour": "light_red",
+      "friendly_name": "Deoxys"
+    },
+    "Flag Holder Perdita": {
+      "sprite": "ExSpace_04",
+      "message_colour": "aqua",
+      "friendly_name": "Perdita"
+    },
+    "Cat Owner Jocasta": {
+      "sprite": "ExSpace_05",
+      "message_colour": "lilac",
+      "friendly_name": "Jocasta"
+    },
+    "Ticket Inspector Rudyard": {
+      "sprite": "ExSpace_06",
+      "message_colour": "dark_blue",
+      "friendly_name": "Rudyard"
+    },
+    "Telescope Cleaner Hildegard": {
+      "sprite": "ExSpace_07",
+      "message_colour": "light_blue",
+      "friendly_name": "Hildegard"
+    },
+    "Postcard Writer Dorabella": {
+      "sprite": "ExSpace_08",
+      "message_colour": "light_pink",
+      "friendly_name": "Dorabella"
+    },
+    "Navigator Ignatia": {
+      "sprite": "ExControl_01",
+      "message_colour": "aqua",
+      "friendly_name": "Ignatia"
+    },
+    "Biscuit Arm Operator Thomasina": {
+      "sprite": "ExControl_02",
+      "message_colour": "white",
+      "friendly_name": "Thomasina"
+    },
+    "Quiet Technician Leander": {
+      "sprite": "ExControl_03",
+      "message_colour": "grey",
+      "friendly_name": "Leander"
+    },
+    "Stall Holder Beryl": {
+      "sprite": "ExCamp_01",
+      "message_colour": "orange",
+      "friendly_name": "Beryl",
+      "npc_type": "food_seller",
+      "shop_id": "beach_desserts"
+    },
+    "Tent Pitcher Chester": {
+      "sprite": "ExCamp_02",
+      "message_colour": "green",
+      "friendly_name": "Chester"
+    },
+    "Scout Leader Edna": {
+      "sprite": "ExCamp_03",
+      "message_colour": "lime",
+      "friendly_name": "Edna"
+    },
+    "Scout Pippin": {
+      "sprite": "ExCamp_04",
+      "message_colour": "lime",
+      "friendly_name": "Pippin"
+    },
+    "Rower Hobart": {
+      "sprite": "ExCamp_05",
+      "message_colour": "aqua",
+      "friendly_name": "Hobart"
+    },
+    "Line Painter Stanton": {
+      "sprite": "ExCamp_06",
+      "message_colour": "grey",
+      "friendly_name": "Stanton"
+    },
+    "Rambler Cyril": {
+      "sprite": "ExCamp_07",
+      "message_colour": "green",
+      "friendly_name": "Cyril"
+    },
+    "Stargazer Fleur": {
+      "sprite": "ExCamp_08",
+      "message_colour": "dark_blue",
+      "friendly_name": "Fleur"
+    },
+    "Fire Watcher Enoch": {
+      "sprite": "ExCamp_09",
+      "message_colour": "orange",
+      "friendly_name": "Enoch"
+    },
+    "Aqua Plumber Walt": {
+      "sprite": "TeamAqua_M",
+      "message_colour": "light_blue",
+      "friendly_name": "Walt"
+    },
+    "Magma Cook Ignatia": {
+      "sprite": "TeamMagma_F",
+      "message_colour": "orange",
+      "friendly_name": "Ignatia"
+    },
+    "Wind Machine Assistant Osgood": {
+      "sprite": "ExDesert_04",
+      "message_colour": "light_red",
+      "friendly_name": "Osgood"
+    },
+    "Shade Renter Maurice": {
+      "sprite": "ExDesert_05",
+      "message_colour": "orange",
+      "friendly_name": "Maurice"
+    },
+    "Rain Minder Cecil": {
+      "sprite": "ExDesert_07",
+      "message_colour": "light_blue",
+      "friendly_name": "Cecil"
+    },
+    "Rock Seller Edgar": {
+      "sprite": "ExDesert_08",
+      "message_colour": "green",
+      "friendly_name": "Edgar"
+    },
+    "Boat Owner Dudley": {
+      "sprite": "ExDesert_09",
+      "message_colour": "dark_blue",
+      "friendly_name": "Dudley"
+    },
+    "Duck Minder Thora": {
+      "sprite": "ExDesert_10",
+      "message_colour": "lime",
+      "friendly_name": "Thora"
+    },
+    "Echo Tester Winslow": {
+      "sprite": "ExTombRock_02",
+      "message_colour": "yellow",
+      "friendly_name": "Winslow"
+    },
+    "Ice Lolly Seller Gwendoline": {
+      "sprite": "ExTombIce_01",
+      "message_colour": "light_pink",
+      "friendly_name": "Gwendoline",
+      "npc_type": "food_seller",
+      "shop_id": "beach_desserts"
+    },
+    "Too Warm Stanislaus": {
+      "sprite": "ExTombIce_02",
+      "message_colour": "light_red",
+      "friendly_name": "Stanislaus"
+    },
+    "Tin Collector Fitzroy": {
+      "sprite": "ExTombSteel_01",
+      "message_colour": "grey",
+      "friendly_name": "Fitzroy"
+    },
+    "Nap Taker Reynard": {
+      "sprite": "ExTombSteel_02",
+      "message_colour": "dark_blue",
+      "friendly_name": "Reynard"
+    },
+    "Tea Maker Hepzibah": {
+      "sprite": "ExDesert_01",
+      "message_colour": "light_red",
+      "friendly_name": "Hepzibah",
+      "npc_type": "food_seller",
+      "shop_id": "gold_inn_food"
+    },
+    "Club Treasurer Ptolemy": {
+      "sprite": "ExDesert_02",
+      "message_colour": "grey",
+      "friendly_name": "Ptolemy"
+    },
+    "Sun Minder Rosabel": {
+      "sprite": "ExDesert_06",
+      "message_colour": "yellow",
+      "friendly_name": "Rosabel"
+    },
+    "Cheese Taster Clarissa": {
+      "sprite": "ExTombRock_01",
+      "message_colour": "orange",
+      "friendly_name": "Clarissa"
+    },
+    "Finds Labeller Philberta": {
+      "sprite": "ExDesert_03",
+      "message_colour": "aqua",
+      "friendly_name": "Philberta"
     }
   },
   "opponents": {
@@ -8248,6 +8461,796 @@
       "cash_reward": "240",
       "message_colour": "dark_red",
       "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Elite Four Sidney": {
+      "sprite": "E4Sidney",
+      "deck": "Crumbs Don't Show",
+      "prize_cards": 6,
+      "coin_reward": "Elite Sidney 01",
+      "stars": 5,
+      "cash_reward": "350",
+      "message_colour": "dark_red",
+      "music": "Dark_battle (PTCG2 Duel Vs Team GR)"
+    },
+    "Elite Four Phoebe": {
+      "sprite": "E4Phoebe",
+      "deck": "Things In Sheets",
+      "prize_cards": 6,
+      "coin_reward": "Elite Phoebe 01",
+      "stars": 5,
+      "cash_reward": "375",
+      "message_colour": "light_blue",
+      "music": "Eerie Battle (HGSS Radio Unown)"
+    },
+    "Elite Four Glacia": {
+      "sprite": "E4Glacia",
+      "deck": "Put A Jumper On",
+      "prize_cards": 6,
+      "coin_reward": "Elite Glacia 01",
+      "stars": 5,
+      "cash_reward": "400",
+      "message_colour": "lilac",
+      "music": "Medium Battle (PMDRT Mt Freeze)"
+    },
+    "Elite Four Drake": {
+      "sprite": "E4Drake",
+      "deck": "This Big",
+      "prize_cards": 6,
+      "coin_reward": "Elite Drake 01",
+      "stars": 5,
+      "cash_reward": "450",
+      "message_colour": "dark_blue",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)"
+    },
+    "Ellie In The Final": {
+      "sprite": "1Ellie_Dress",
+      "deck": "Everybody Gets A Bow",
+      "prize_cards": 6,
+      "coin_reward": "EX Final 01",
+      "stars": 5,
+      "cash_reward": "300",
+      "message_colour": "light_pink",
+      "music": "Ellie Battle (PMDX Makuhita Dojo)",
+      "friendly_name": "Ellie"
+    },
+    "Olly In The Final": {
+      "sprite": "1Olly_Jeans_Bag",
+      "deck": "Bring A Towel",
+      "prize_cards": 6,
+      "coin_reward": "EX Final 02",
+      "stars": 5,
+      "cash_reward": "300",
+      "message_colour": "aqua",
+      "music": "Olly Battle (PTCG Ronalds Theme)",
+      "friendly_name": "Olly"
+    },
+    "Alexander In The Final": {
+      "sprite": "1Alexander",
+      "deck": "Working As Intended",
+      "prize_cards": 6,
+      "coin_reward": "EX Final 03",
+      "stars": 5,
+      "cash_reward": "300",
+      "message_colour": "yellow",
+      "music": "Alexander Battle (PTCG2 Duel Vs Fortress Leader)",
+      "friendly_name": "Alexander"
+    },
+    "The First Player": {
+      "sprite": "1Alexander",
+      "deck": "Where It All Began",
+      "prize_cards": 6,
+      "coin_reward": "EX Final 04",
+      "stars": 5,
+      "cash_reward": "500",
+      "message_colour": "white",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)"
+    },
+    "Rocket Engineer Eustace": {
+      "sprite": "ExSpace_09",
+      "deck": "Eleven Days Late",
+      "prize_cards": 4,
+      "coin_reward": "EX Space 01",
+      "stars": 3,
+      "cash_reward": "215",
+      "message_colour": "yellow",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Stargazer Tabitha": {
+      "sprite": "ExSpace_10",
+      "deck": "The Sun Is Also A Star",
+      "prize_cards": 4,
+      "coin_reward": "EX Space 02",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "dark_blue",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Ladder Man Norbert": {
+      "sprite": "ExSpace_11",
+      "deck": "Who Has The Ladder",
+      "prize_cards": 4,
+      "coin_reward": "EX Space 03",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "orange",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
+    },
+    "Home-Made Alien Zebedee": {
+      "sprite": "ExSpace_12",
+      "deck": "Take Me To Your Dealer",
+      "prize_cards": 4,
+      "coin_reward": "EX Space 04",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "lime",
+      "music": "Fun_battle (Pinball Red Field)"
+    },
+    "Late Psychic Sybil": {
+      "sprite": "ExSpace_13",
+      "deck": "I Knew That Would Happen",
+      "prize_cards": 4,
+      "coin_reward": "EX Space 05",
+      "stars": 3,
+      "cash_reward": "215",
+      "message_colour": "purple",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Sandwich Maker Hortense": {
+      "sprite": "ExSpace_14",
+      "deck": "Packed Lunch",
+      "prize_cards": 4,
+      "coin_reward": "EX Space 06",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "light_red",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Countdown Reader Aloysius": {
+      "sprite": "ExSpace_15",
+      "deck": "Ten Nine Lunch",
+      "prize_cards": 4,
+      "coin_reward": "EX Space 07",
+      "stars": 3,
+      "cash_reward": "215",
+      "message_colour": "white",
+      "music": "Medium Battle 5 (PMDX Mt Steel)"
+    },
+    "Moon Gardener Olive": {
+      "sprite": "ExSpace_16",
+      "deck": "Nothing Grows Here",
+      "prize_cards": 4,
+      "coin_reward": "EX Space 08",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "green",
+      "music": "Fun_battle (Pinball Red Field)"
+    },
+    "Rover Driver Tarquin": {
+      "sprite": "ExSpace_17",
+      "deck": "Six Miles An Hour",
+      "prize_cards": 4,
+      "coin_reward": "EX Space 09",
+      "stars": 3,
+      "cash_reward": "215",
+      "message_colour": "light_blue",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Space Tourist Millicent": {
+      "sprite": "ExSpace_18",
+      "deck": "Window Seat",
+      "prize_cards": 4,
+      "coin_reward": "EX Space 10",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "light_pink",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Crater Inspector Fenwick": {
+      "sprite": "ExSpace_19",
+      "deck": "It Was Like That",
+      "prize_cards": 4,
+      "coin_reward": "EX Space 11",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "grey",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
+    },
+    "Flight Commander Minerva": {
+      "sprite": "ExSpace_20",
+      "deck": "We Have Liftoff",
+      "prize_cards": 6,
+      "coin_reward": "EX Space 12",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_red",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Astronomer Prospero": {
+      "sprite": "ExSpace_21",
+      "deck": "Medium Moon",
+      "prize_cards": 6,
+      "coin_reward": "EX Space 13",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_blue",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Meteorite Dealer Cosima": {
+      "sprite": "ExSpace_22",
+      "deck": "Rock Rock And Rock",
+      "prize_cards": 6,
+      "coin_reward": "EX Space 14",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "light_red",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Night Watch Marmaduke": {
+      "sprite": "ExSpace_23",
+      "deck": "Nearly Always Night",
+      "prize_cards": 6,
+      "coin_reward": "EX Space 15",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "grey",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Space Tailor Evadne": {
+      "sprite": "ExSpace_24",
+      "deck": "No Pockets",
+      "prize_cards": 6,
+      "coin_reward": "EX Space 16",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "lilac",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Airlock Cleaner Lettice": {
+      "sprite": "ExSpace_25",
+      "deck": "Bat In The Airlock",
+      "prize_cards": 6,
+      "coin_reward": "EX Space 17",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_green",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Psychic Twin Tate": {
+      "sprite": "Gym_Leader_Tate",
+      "deck": "After You",
+      "prize_cards": 6,
+      "coin_reward": "EX Space 18",
+      "stars": 5,
+      "cash_reward": "350",
+      "message_colour": "light_blue",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)",
+      "friendly_name": "Tate"
+    },
+    "Psychic Twin Liza": {
+      "sprite": "Gym_Leader_Liza",
+      "deck": "No After You",
+      "prize_cards": 6,
+      "coin_reward": "EX Space 19",
+      "stars": 5,
+      "cash_reward": "350",
+      "message_colour": "light_pink",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)",
+      "friendly_name": "Liza"
+    },
+    "Mission Controller Octavia": {
+      "sprite": "ExControl_04",
+      "deck": "Everybody Stay Calm",
+      "prize_cards": 3,
+      "coin_reward": "EX Control 01",
+      "stars": 3,
+      "cash_reward": "250",
+      "message_colour": "dark_blue",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Button Presser Ursula": {
+      "sprite": "ExControl_05",
+      "deck": "Do Not Press",
+      "prize_cards": 4,
+      "coin_reward": "EX Control 02",
+      "stars": 3,
+      "cash_reward": "215",
+      "message_colour": "light_blue",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)"
+    },
+    "Otter Fan Barnum": {
+      "sprite": "ExControl_06",
+      "deck": "The Otters Again",
+      "prize_cards": 4,
+      "coin_reward": "EX Control 03",
+      "stars": 3,
+      "cash_reward": "215",
+      "message_colour": "light_blue",
+      "music": "Medium Battle 5 (PMDX Mt Steel)"
+    },
+    "Backup Astronaut Peregrine": {
+      "sprite": "ExControl_07",
+      "deck": "Second Choice",
+      "prize_cards": 6,
+      "coin_reward": "EX Control 04",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "yellow",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Aqua Grunt Brooke": {
+      "sprite": "TeamAqua_F",
+      "deck": "Bring A Snorkel",
+      "prize_cards": 4,
+      "coin_reward": "EX Camp 01",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "blue",
+      "music": "Jolly_battle (Pinball Hi Score Screen)"
+    },
+    "Aqua Grunt Wesley": {
+      "sprite": "TeamAqua_M",
+      "deck": "Small Fish Big Teeth",
+      "prize_cards": 4,
+      "coin_reward": "EX Camp 02",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "blue",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Aqua Grunt Delilah": {
+      "sprite": "TeamAqua_F",
+      "deck": "Hairdryer In The Bath",
+      "prize_cards": 4,
+      "coin_reward": "EX Camp 03",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "blue",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
+    },
+    "Aqua Grunt Gil": {
+      "sprite": "TeamAqua_M",
+      "deck": "Something In My Welly",
+      "prize_cards": 4,
+      "coin_reward": "EX Camp 04",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "blue",
+      "music": "Fun_battle (Pinball Red Field)"
+    },
+    "Aqua Grunt Nerissa": {
+      "sprite": "TeamAqua_F",
+      "deck": "Prickly When Wet",
+      "prize_cards": 4,
+      "coin_reward": "EX Camp 05",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "blue",
+      "music": "Jolly_battle (Pinball Hi Score Screen)"
+    },
+    "Magma Grunt Cole": {
+      "sprite": "TeamMagma_M",
+      "deck": "Warm Socks",
+      "prize_cards": 4,
+      "coin_reward": "EX Camp 06",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "red",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Magma Grunt Cindy": {
+      "sprite": "TeamMagma_F",
+      "deck": "Crumbly Bits",
+      "prize_cards": 4,
+      "coin_reward": "EX Camp 07",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "red",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
+    },
+    "Magma Grunt Ashley": {
+      "sprite": "TeamMagma_F",
+      "deck": "Spinning Plates",
+      "prize_cards": 4,
+      "coin_reward": "EX Camp 08",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "red",
+      "music": "Fun_battle (Pinball Red Field)"
+    },
+    "Magma Grunt Bernie": {
+      "sprite": "TeamMagma_M",
+      "deck": "Slow Cooker",
+      "prize_cards": 4,
+      "coin_reward": "EX Camp 09",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "red",
+      "music": "Jolly_battle (Pinball Hi Score Screen)"
+    },
+    "Magma Grunt Phyllis": {
+      "sprite": "TeamMagma_F",
+      "deck": "Mind The Carpet",
+      "prize_cards": 4,
+      "coin_reward": "EX Camp 10",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "red",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Business Partner Archer": {
+      "sprite": "TeamRocketArcher",
+      "deck": "Synergy",
+      "prize_cards": 6,
+      "coin_reward": "EX Camp 11",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "grey",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Business Partner Ariana": {
+      "sprite": "TeamRocketAriana",
+      "deck": "Passive Income",
+      "prize_cards": 6,
+      "coin_reward": "EX Camp 12",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "grey",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Business Partner Petrel": {
+      "sprite": "TeamRocketPetrel",
+      "deck": "Definitely Somebody Else",
+      "prize_cards": 6,
+      "coin_reward": "EX Camp 13",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "grey",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Business Partner Proton": {
+      "sprite": "TeamRocketProton",
+      "deck": "Cold Call",
+      "prize_cards": 6,
+      "coin_reward": "EX Camp 14",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "grey",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Rocket Rep Sheldon": {
+      "sprite": "TeamRocket_M",
+      "deck": "Free Pen",
+      "prize_cards": 6,
+      "coin_reward": "EX Camp 15",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "grey",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Rocket Rep Mildred": {
+      "sprite": "TeamRocket_F",
+      "deck": "Terms And Conditions",
+      "prize_cards": 6,
+      "coin_reward": "EX Camp 16",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "grey",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Rocket Rep Norbert": {
+      "sprite": "TeamRocket_M3",
+      "deck": "Please Take One",
+      "prize_cards": 6,
+      "coin_reward": "EX Camp 17",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "grey",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Rocket Partner Archie": {
+      "sprite": "TeamAquaArchie",
+      "deck": "Bath Is Booked",
+      "prize_cards": 6,
+      "coin_reward": "EX Camp 18",
+      "stars": 5,
+      "cash_reward": "420",
+      "message_colour": "blue",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)",
+      "friendly_name": "Archie"
+    },
+    "Rocket Partner Maxie": {
+      "sprite": "TeamMagmaMaxie",
+      "deck": "Hands Off My Saucepan",
+      "prize_cards": 6,
+      "coin_reward": "EX Camp 19",
+      "stars": 5,
+      "cash_reward": "420",
+      "message_colour": "red",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)",
+      "friendly_name": "Maxie"
+    },
+    "Businessman Giovanni": {
+      "sprite": "Ex_Gym_Leader_Giovanni",
+      "deck": "The Golden Handshake",
+      "prize_cards": 6,
+      "coin_reward": "EX Camp 20",
+      "stars": 5,
+      "cash_reward": "520",
+      "message_colour": "dark_red",
+      "music": "Giovanni Battle (PTCG2 The Final Duel GRs King Biruri)",
+      "friendly_name": "Giovanni"
+    },
+    "Team Aqua Leader Archie": {
+      "sprite": "TeamAquaArchie",
+      "deck": "My Turn For The Bath",
+      "prize_cards": 4,
+      "coin_reward": "EX Aqua 01",
+      "stars": 3,
+      "cash_reward": "300",
+      "message_colour": "blue",
+      "music": "Nice_battle (PTCG2 GRs Grass Water Forts)",
+      "friendly_name": "Archie"
+    },
+    "Aqua Deputy Shelly": {
+      "sprite": "TeamAquaShelly",
+      "deck": "House Meeting",
+      "prize_cards": 4,
+      "coin_reward": "EX Aqua 02",
+      "stars": 3,
+      "cash_reward": "215",
+      "message_colour": "blue",
+      "music": "Medium_battle 2 (PMDTD Amp Plains)"
+    },
+    "Aqua Deputy Matt": {
+      "sprite": "TeamAquaMatt",
+      "deck": "Cannonball",
+      "prize_cards": 4,
+      "coin_reward": "EX Aqua 03",
+      "stars": 3,
+      "cash_reward": "215",
+      "message_colour": "blue",
+      "music": "Medium Battle 5 (PMDX Mt Steel)"
+    },
+    "Team Magma Leader Maxie": {
+      "sprite": "TeamMagmaMaxie",
+      "deck": "It's My Saucepan",
+      "prize_cards": 4,
+      "coin_reward": "EX Magma 01",
+      "stars": 3,
+      "cash_reward": "300",
+      "message_colour": "red",
+      "music": "Worrying_Battle (PTCG2 GRs Fire Fighting Forts)",
+      "friendly_name": "Maxie"
+    },
+    "Magma Deputy Courtney": {
+      "sprite": "TeamMagmaCourtney",
+      "deck": "Hot Water Bottle",
+      "prize_cards": 4,
+      "coin_reward": "EX Magma 02",
+      "stars": 3,
+      "cash_reward": "215",
+      "message_colour": "red",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Magma Deputy Tabitha": {
+      "sprite": "TeamMagmaTabitha",
+      "deck": "Any Other Business",
+      "prize_cards": 4,
+      "coin_reward": "EX Magma 03",
+      "stars": 3,
+      "cash_reward": "215",
+      "message_colour": "red",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)"
+    },
+    "Dig Leader Cassandra": {
+      "sprite": "ExDesert_11",
+      "deck": "The Urn Comes First",
+      "prize_cards": 3,
+      "coin_reward": "EX Desert 01",
+      "stars": 3,
+      "cash_reward": "205",
+      "message_colour": "orange",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Sunbather Monica": {
+      "sprite": "ExDesert_12",
+      "deck": "Turn Over At Half Past",
+      "prize_cards": 4,
+      "coin_reward": "EX Desert 02",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "light_pink",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Heat Lover Reuben": {
+      "sprite": "ExDesert_13",
+      "deck": "Is It Just Me",
+      "prize_cards": 4,
+      "coin_reward": "EX Desert 03",
+      "stars": 3,
+      "cash_reward": "215",
+      "message_colour": "dark_red",
+      "music": "Medium Battle 5 (PMDX Mt Steel)"
+    },
+    "Raincoat Wearer Muriel": {
+      "sprite": "ExDesert_15",
+      "deck": "Lovely Weather For It",
+      "prize_cards": 4,
+      "coin_reward": "EX Desert 05",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "yellow",
+      "music": "Jolly_battle (Pinball Hi Score Screen)"
+    },
+    "Puddle Jumper Roland": {
+      "sprite": "ExDesert_16",
+      "deck": "Both Feet",
+      "prize_cards": 4,
+      "coin_reward": "EX Desert 06",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "lime",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Storm Watcher Phyllida": {
+      "sprite": "ExDesert_17",
+      "deck": "Count The Seconds",
+      "prize_cards": 4,
+      "coin_reward": "EX Desert 07",
+      "stars": 3,
+      "cash_reward": "215",
+      "message_colour": "purple",
+      "music": "Medium Battle 5 (PMDX Mt Steel)"
+    },
+    "New Digger Trudy": {
+      "sprite": "ExDesert_18",
+      "deck": "Dug With A Teaspoon",
+      "prize_cards": 4,
+      "coin_reward": "EX Desert 08",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "green",
+      "music": "Fun_battle (Pinball Red Field)"
+    },
+    "Sandcastle Architect Ernest": {
+      "sprite": "ExDesert_19",
+      "deck": "Planning Permission",
+      "prize_cards": 4,
+      "coin_reward": "EX Desert 09",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "white",
+      "music": "Jolly_battle (Pinball Hi Score Screen)"
+    },
+    "Lost Postman Derek": {
+      "sprite": "ExDesert_20",
+      "deck": "Return To Sender",
+      "prize_cards": 4,
+      "coin_reward": "EX Desert 10",
+      "stars": 3,
+      "cash_reward": "215",
+      "message_colour": "dark_blue",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)"
+    },
+    "Ruin Photographer Hilda": {
+      "sprite": "ExDesert_21",
+      "deck": "Say Cheese, Statue",
+      "prize_cards": 4,
+      "coin_reward": "EX Desert 11",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "light_purple",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
+    },
+    "Thunder Collector Gladys": {
+      "sprite": "ExDesert_23",
+      "deck": "One Elephant, Two Elephant",
+      "prize_cards": 6,
+      "coin_reward": "EX Desert 13",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "yellow",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Dust Professor Lancelot": {
+      "sprite": "ExDesert_24",
+      "deck": "Dust To Dust",
+      "prize_cards": 6,
+      "coin_reward": "EX Desert 14",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "grey",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Dune Listener Hermione": {
+      "sprite": "ExDesert_25",
+      "deck": "It's Singing, Listen",
+      "prize_cards": 6,
+      "coin_reward": "EX Desert 15",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "light_purple",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Tomb Guide Brenda": {
+      "sprite": "ExDesert_27",
+      "deck": "Mind Your Heads",
+      "prize_cards": 6,
+      "coin_reward": "EX Desert 17",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "orange",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Rival Digger Ethel": {
+      "sprite": "ExDesert_28",
+      "deck": "We Dug It First",
+      "prize_cards": 6,
+      "coin_reward": "EX Desert 18",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "lilac",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Tomb Keeper Obadiah": {
+      "sprite": "ExTombRock_03",
+      "deck": "Best Before Forever",
+      "prize_cards": 6,
+      "coin_reward": "EX Tomb Rock 01",
+      "stars": 5,
+      "cash_reward": "400",
+      "message_colour": "orange",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Tomb Keeper Isidora": {
+      "sprite": "ExTombIce_03",
+      "deck": "Behind The Milk",
+      "prize_cards": 6,
+      "coin_reward": "EX Tomb Ice 01",
+      "stars": 5,
+      "cash_reward": "400",
+      "message_colour": "light_blue",
+      "music": "Medium Battle (PMDRT Mt Freeze)"
+    },
+    "Tomb Keeper Ferdinand": {
+      "sprite": "ExTombSteel_03",
+      "deck": "Tins Go On The Left",
+      "prize_cards": 6,
+      "coin_reward": "EX Tomb Steel 01",
+      "stars": 5,
+      "cash_reward": "400",
+      "message_colour": "grey",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)"
+    },
+    "Sunburnt Lorcan": {
+      "sprite": "ExDesert_22",
+      "deck": "Don't Touch My Shoulders",
+      "prize_cards": 6,
+      "coin_reward": "EX Desert 12",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_red",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Mirage Expert Balthazar": {
+      "sprite": "ExDesert_26",
+      "deck": "It Was Right There",
+      "prize_cards": 6,
+      "coin_reward": "EX Desert 16",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "purple",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Sandal Wearer Evander": {
+      "sprite": "ExDesert_14",
+      "deck": "Socks And Sandals",
+      "prize_cards": 4,
+      "coin_reward": "EX Desert 04",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "light_blue",
+      "music": "Fun_battle (Pinball Red Field)"
     }
   }
 }

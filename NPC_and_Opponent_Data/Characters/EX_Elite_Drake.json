@@ -1,0 +1,39 @@
+{
+  "map": "EX_Elite_Drake",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 6,
+    "loop": {
+      "from": 1,
+      "period": 6
+    }
+  },
+  "npcs": {},
+  "opponents": {
+    "Elite Four Drake": {
+      "at": [
+        "Elite"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "So you've come through all three of them. Good! Dragons, now. Mine haven't got a Weakness between them. I trained it out of them at sea. In a boat. This big.",
+        "repeat": "Permission to come aboard? Granted. It's a floor. Come aboard it.",
+        "first_win": "Ha HA! Beaten, on my own deck! There's a door behind me. I've been told to say nothing about it. There's a trophy, and four people, and I've said too much.",
+        "rematch_win": "Sunk again! I'll be telling people that you were a whale.",
+        "loss": "Never turn your back on the sea. Or on me. I'm mostly on dry land these days, but it still counts."
+      },
+      "sleeve": "Heatran",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex16-72",
+          "locked": true
+        },
+        {
+          "type": "no_weakness",
+          "applies_to": "opponent"
+        }
+      ]
+    }
+  }
+}

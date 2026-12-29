@@ -230,7 +230,7 @@ def chamber(who):
             col, row = i % 4, i // 4 % 2
             u = (70, 160, r.w - 160, r.w - 70)[i // 4]
             r.marker("Seat_%d" % (i + 1), u - 30 + (i % 4) * 20, 134 + (i % 2) * 14, "Seats")
-        for name, at in {"Commentator": (mid - 190, 250), "Scott": (mid + 190, 250), "Final_Ellie": (mid - 50, base + 26), "Final_Olly": (mid + 50, base + 26), "Final_Alexander": (mid - 80, base + 36), "Final_First": (mid + 80, base + 36)}.items():
+        for name, at in {"Commentator": (mid - 190, 250), "Scott": (mid + 190, 250), "Final_Ellie": (mid - 130, table - 12), "Final_Olly": (mid - 98, table + 14), "Final_Alexander": (mid + 98, table + 14), "Final_First": (mid + 130, table - 12)}.items():
             r.marker(name, *at)
     for x in (24, r.w - 24):
         for y in (r.wall + 24, r.h - 14):

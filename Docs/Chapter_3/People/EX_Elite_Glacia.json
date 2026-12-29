@@ -1,0 +1,52 @@
+{
+ "map": "EX_Elite_Glacia",
+ "code": "EliteGlacia",
+ "coin": "Elite Glacia",
+ "emblems": [
+  "crystal"
+ ],
+ "days": 6,
+ "crowd": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "npcs": [],
+ "opponents": [
+  {
+   "name": "Elite Four Glacia",
+   "sprite": "E4Glacia",
+   "colour": "lilac",
+   "at": "Elite",
+   "move": "idle_down",
+   "stars": 5,
+   "prizes": 6,
+   "cash": 400,
+   "always": true,
+   "deck": "Put A Jumper On",
+   "cards": "4 ex16-65, 2 ex16-37, 3 ex16-99, 4 ex9-64, 4 ex16-30, 2 ex4-94, 1 ex14-95, 4 ex16-80, 3 ex16-83, 2 ex15-79, 2 ex14-73, 3 ex14-78, 2 ex10-88, 2 ex15-83, 4 ex13-90, 1 ex16-75, 2 ex16-74, 15 ex16-105",
+   "music": "Medium Battle (PMDRT Mt Freeze)",
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex16-76",
+     "locked": true
+    },
+    {
+     "type": "type_damage_reduction",
+     "pokemon_type": "Water",
+     "amount": 10,
+     "applies_to": "opponent"
+    }
+   ],
+   "says": {
+    "meet": "Please keep your coat on. I shall not be apologising for the temperature. Ice is thicker in here, so my Water Pokemon take a little less damage.",
+    "repeat": "You came back without a scarf. I admire it. I don't understand it.",
+    "first_win": "Splendid. I felt quite warm for a moment. I didn't care for it. Go on through. He'll be telling the one about the whale.",
+    "rematch_win": "Twice! I shall have to sit nearer the window.",
+    "loss": "You've gone a little blue. There's a blanket by the door. It's Drake's, so it's got a hole in it."
+   }
+  }
+ ]
+}

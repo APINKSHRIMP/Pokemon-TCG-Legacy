@@ -2,7 +2,7 @@ class_name ChapterCredits
 extends CanvasLayer
 
 # ============================================================
-# THE CHAPTER 1 CREDITS - played over the night after the Gym Challenge is won
+# THE CREDITS - after the Gym Challenge, the EX League's last final and the last match in Holon
 # ============================================================
 # A run of slides, each with the people behind one part of the game and that art on parade under
 # their names (CreditsData). There is no skipping it; holding accept or cancel runs it at
@@ -50,13 +50,18 @@ const SLIDES := [
 	{"title": "Attack animations and sound", "sections": ["Attack animations and sound"], "ground": Color("5b3b86"), "parade": "attacks", "seconds": 6.0},
 ]
 const DEEP := Color("14161f")
-const OPENING := ["The idea was Olly's.", "The real work was done by the people you're about to meet."]
 const THANKS := "Almost everything you see and hear in this game was shared for free, by people who love Pokémon as much as you do. Thank you."
 const YOU_TEXT := "And you, %s."
-const YOU_TITLE := "Gym Challenge Champion"
-const END_ONE := "Chapter 1 complete"
-const END_TWO := "Chapter 2 begins"
+const CHAPTERS := {
+	1: {"opening": ["The idea was Olly's.", "The real work was done by the people you're about to meet."],
+		"title": "Gym Challenge Champion", "end": ["Chapter 1 complete", "Chapter 2 begins"], "friends": ["1Olly_White", "1Ellie_Dress", "1Alexander"]},
+	3: {"opening": ["You flew in with a kettle.", "You're going home with a trophy. You've put the kettle in it."],
+		"title": "Pokémon EX League Champion", "end": ["Chapter 3 complete", "Chapter 4 begins"], "friends": ["1Ellie_Dress", "1Olly_Jeans_Bag", "1Alexander"]},
+	4: {"opening": ["That was the last one.", "Everybody's already asking when the next one is."],
+		"title": "Winner of the last tournament, for now", "end": ["Chapter 4 complete", "And the next invitation is yours to write"], "friends": ["1Ellie_Shorts", "1Olly_Jeans_Bag", "1Alexander"]},
+}
 
+var _chapter: Dictionary = {}
 var _screen := Vector2.ZERO
 var _slide: Control = null
 var _walkers: Array = []      # {rect, atlas, cell, speed, row}
@@ -66,8 +71,9 @@ var _speed : float = 1.0
 var _tweens: Array[Tween] = []
 
 
-static func play(host: Node) -> void:
+static func play(host: Node, chapter: int = 1) -> void:
 	var credits := ChapterCredits.new()
+	credits._chapter = CHAPTERS[chapter]
 	host.add_child(credits)
 	await credits._run()
 
@@ -90,8 +96,8 @@ func _run() -> void:
 	await _show(_words_slide(DEEP, [[THANKS, TEXT_SIZE]]), 5.0)
 	await _show(_you_slide(), 7.0)
 	SoundManagerScript.fade_out_bgm(4.0)
-	await _show(_words_slide(Color.BLACK, [[END_ONE, BIG_SIZE]]), 3.0)
-	await _show(_words_slide(Color.BLACK, [[END_TWO, BIG_SIZE]]), 3.0)
+	for words: String in _chapter["end"]:
+		await _show(_words_slide(Color.BLACK, [[words, BIG_SIZE]]), 3.0)
 	SoundManagerScript.stop_bgm()
 
 
@@ -162,8 +168,8 @@ func _text(parent: Control, text: String, font_size: int, at: Vector2, width: fl
 
 func _opening_slide() -> Control:
 	var slide := _blank(DEEP)
-	_text(slide, OPENING[0], TEXT_SIZE, Vector2(0, _screen.y * 0.36), _screen.x)
-	var second := _text(slide, OPENING[1], TEXT_SIZE + 10, Vector2(0, _screen.y * 0.48), _screen.x, TITLE_FONT)
+	_text(slide, _chapter["opening"][0], TEXT_SIZE, Vector2(0, _screen.y * 0.36), _screen.x)
+	var second := _text(slide, _chapter["opening"][1], TEXT_SIZE + 10, Vector2(0, _screen.y * 0.48), _screen.x, TITLE_FONT)
 	second.modulate.a = 0.0
 	var tween := _tween()
 	tween.tween_interval(1.8)
@@ -338,20 +344,22 @@ func _you_slide() -> Control:
 	var slide := _blank(Color("8a6a1f"))
 	var who := GameState.get_player_name()
 	_text(slide, YOU_TEXT % (who if who != "" else "Champion"), TITLE_SIZE, Vector2(0, 60), _screen.x, TITLE_FONT)
-	_text(slide, YOU_TITLE, TEXT_SIZE, Vector2(0, 142), _screen.x)
+	_text(slide, _chapter["title"], TEXT_SIZE, Vector2(0, 142), _screen.x)
 	var stats := [
 		["Days", GameState.get_date()],
 		["Matches won", int(GameState.progress.get("matches_won", 0))],
 		["Opponents beaten", (GameState.progress.get("opponents_beaten", []) as Array).size()],
 		["Packs opened", int(GameState.progress.get("packs_opened_total", 0))],
-		["Fish caught", GameState.get_fish_caught()],
 	]
+	if GameState.get_fish_caught() > 0:
+		stats.append(["Fish caught", GameState.get_fish_caught()])
 	var each := _screen.x * 0.84 / stats.size()
 	for i in stats.size():
 		var x := _screen.x * 0.08 + each * i
 		_text(slide, str(stats[i][1]), TITLE_SIZE + 10, Vector2(x, 280), each, TITLE_FONT)
 		_text(slide, stats[i][0], NAME_SIZE, Vector2(x, 372), each)
-	var line_up := ["1Alexander", "1Ellie_Dress", NpcConditions.worn_sprite(), "1Olly_White"]
+	var line_up: Array = _chapter["friends"].duplicate()
+	line_up.insert(2, NpcConditions.worn_sprite())
 	var x := _screen.x * 0.5 - line_up.size() * 88.0
 	for sprite: String in line_up:
 		var walker := _walker(slide, SPRITES % sprite.get_basename(), 0, 0.0)

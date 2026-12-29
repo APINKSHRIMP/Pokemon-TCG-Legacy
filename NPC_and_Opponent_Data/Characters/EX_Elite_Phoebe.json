@@ -1,0 +1,40 @@
+{
+  "map": "EX_Elite_Phoebe",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 6,
+    "loop": {
+      "from": 1,
+      "period": 6
+    }
+  },
+  "npcs": {},
+  "opponents": {
+    "Elite Four Phoebe": {
+      "at": [
+        "Elite"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Boo! Sorry. I've been saving that. Nothing in here is Resistant to my ghosts, by the way. I asked them to try harder.",
+        "repeat": "Boo again! It's not the same twice, is it?",
+        "first_win": "Oh, that was LOVELY! My gran always said, never trust a ghost with your Prize cards. I should've listened. Mind how you go, it gets cold.",
+        "rematch_win": "You weren't even a bit scared. I'll have to buy another sheet.",
+        "loss": "We won! I say we. I'm the only one here. Probably."
+      },
+      "sleeve": "Tyranitar_2",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex16-79",
+          "locked": true
+        },
+        {
+          "type": "ignore_resistance",
+          "pokemon_type": "Psychic",
+          "applies_to": "opponent"
+        }
+      ]
+    }
+  }
+}

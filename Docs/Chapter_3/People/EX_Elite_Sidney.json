@@ -1,0 +1,52 @@
+{
+ "map": "EX_Elite_Sidney",
+ "code": "EliteSidney",
+ "coin": "Elite Sidney",
+ "emblems": [
+  "ball"
+ ],
+ "days": 6,
+ "crowd": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "npcs": [],
+ "opponents": [
+  {
+   "name": "Elite Four Sidney",
+   "sprite": "E4Sidney",
+   "colour": "dark_red",
+   "at": "Elite",
+   "move": "idle_down",
+   "stars": 5,
+   "prizes": 6,
+   "cash": 350,
+   "always": true,
+   "deck": "Crumbs Don't Show",
+   "cards": "4 ex16-58, 4 ex16-18, 4 ex16-60, 2 ex16-36, 3 ex16-97, 3 ex16-92, 4 ex16-80, 3 ex16-83, 2 ex15-79, 2 ex14-73, 3 ex14-78, 2 ex10-88, 2 ex15-83, 4 ex13-90, 1 ex16-74, 4 ex16-87, 4 ex7-94, 4 ex16-89, 3 ex14-88, 2 ex16-91",
+   "music": "Dark_battle (PTCG2 Duel Vs Team GR)",
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex16-82",
+     "locked": true
+    },
+    {
+     "type": "type_damage_bonus",
+     "pokemon_type": "Darkness",
+     "amount": 10,
+     "applies_to": "opponent"
+    }
+   ],
+   "says": {
+    "meet": "I like your face. You look like somebody who's about to have a good time. In here everything dark hits a bit harder. House rules. It's my house.",
+    "repeat": "Back in the dark, then! Watch the step. I never do.",
+    "first_win": "Ha! That's how you lose. Loudly, with your hair right. Go on, Phoebe's next. Don't tell her what I said about the sheets.",
+    "rematch_win": "Again! And my hair moved! That's never happened.",
+    "loss": "That's one for me. Have a crisp. There's one by your foot."
+   }
+  }
+ ]
+}

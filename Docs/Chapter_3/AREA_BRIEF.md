@@ -11,6 +11,28 @@ For a fresh agent that builds ONE area completely. Read this, then your area at 
 6. **Its picture on the phone**: write `Image_Assets/Map_Maps/<MAP>.png` from your builder's shapes the way `gold_mine()` in `phone_maps.py` does (flat colours, dark outlines, simple icons, no shrunk screenshot), about 700 to 1000 px wide, and report the scale (picture px per world px). Do not edit `World_Map.gd` or `world_map.py`: report the line instead.
 7. **Tested** with every tool below, no mistakes left, pictures of day and night looked at.
 
+## THE RING (Olly, 2026-12-29: this wins over everything below about maps)
+"I want the entire EX Battle League to be HUGE. ALL SEPARATE MAPS CONNECTED." The plaza is one big map of its own in the middle. Every area is its own map with a road to the plaza, just like walking from Celeste Harbour into Verdant Forest, **and it shares an edge with the area on either side of it**, so that all of them together make one giant circle around the plaza:
+
+```
+                 EX_Space (north, a bow over the plaza)
+   EX_Desert (west)        EX_Hub           EX_Camp (east)
+        EX_Airfield (south-west)     EX_City (south-east)
+```
+Sea lies all round the outside: together it is one round island.
+
+| Map | Exits: to the plaza | to its neighbours | Its shape |
+|---|---|---|---|
+| `EX_Space` | bottom middle | bottom left end to `EX_Desert`, bottom right end to `EX_Camp` | a bow lying like a rainbow, about 3400 x 2300; the sky and horizon stay at the top; the bottom edge bends up in the middle around the plaza |
+| `EX_Desert` | right side, middle | top (towards the right) to `EX_Space`, bottom (towards the right) to `EX_Airfield` | like a "(", about 2700 x 3000; sea along the outer left; the right side bends inwards around the plaza |
+| `EX_Camp` | left side, middle | top (towards the left) to `EX_Space`, bottom (towards the left) to `EX_City` | like a ")", about 2700 x 3000; lake and sea along the outer right |
+| `EX_City` | top left | top right to `EX_Camp`, left side at the bottom to `EX_Airfield` | the lower right quarter, about 2900 x 2500; sea lower right |
+| `EX_Airfield` | top right | top left to `EX_Desert`, right side at the bottom to `EX_City` | the lower left quarter, sea and runway at the bottom |
+
+- Three exits per map, each a real road that visibly goes on, with a `t.door("<MAP>", ...)` right at the edge, wide enough to find. Close to an exit the ground, trees and rocks slowly turn into those of the map on the other side (sand creeping into the grass, the first cherry trees, moon dust on the path), so that crossing over feels like walking on. A big gate stands at the way in from the plaza, a small landmark at the others.
+- What isn't a road is closed by something natural: cliffs, thick woods, rocks, sea. The curve towards the plaza too.
+- **Bigger, not emptier:** each area has several quarters of its own (at least five different places worth walking to), long ways round, side paths with a find or a joke at the end, and something large that can be seen from far away. People are spread over the whole map; 18 to 24 opponents is fine.
+
 ## Hard rules
 - **Never git commit, push, stash, checkout, reset or rebase.** Leave your files; the main chat checks and commits. Other agents work in this folder at the same time: touch only your own files.
 - Your files: `area_<area>.py`, your People lists, your cutscene class, your map scripts in `Scripts/Map_Scripts` (exist already, music set), your Living_Maps rules, `Image_Assets/...` with your prefix, new small scripts only if you must. **Not** shared code (MapManager, ExLeague, ExDays, Match_Effects, CPU_AI ...). If you need a change there, or find a bug in it, make the area work without it if you can and put the exact change in your report.
@@ -23,9 +45,10 @@ For a fresh agent that builds ONE area completely. Read this, then your area at 
 - Names: every first name once in the whole game (`ex_people.py` checks). No title twice in a map. No sleeve as a reward.
 
 ## The map
+- **Shape, size and exits: see THE RING above** (EX League), and for Holon each place is its own map with its own look.
 - Yardstick: Celeste Harbour, and the finished hub (`Docs/Map_Pictures/EX/EX_Hub_Day.png`). Read `map_ex_hub.py` first, then `map_southern_island.py` or `map_goldridge.py`; the helpers there (paint, blob, cover, lit, lantern, bunting, art/drawn/ch, woods, night_glow, City.build/thing/read/door/marker/plant ...) do nearly everything. Rooms: `rooms_ex.py`, `rooms_goldridge.py`, `halls.py`, `room_kit.py`.
 - ChatGPT's sheets for your area are named below. `drawn("67_name", n, width)` cuts thing number n out of a sheet and scales it to that width; look at the sheets first (`sheet.py`, `contact.py` in the scratchpad) and use them for nearly everything. The plan pictures show the idea of the area, not the exact layout.
-- EX areas are large, colourful and playful ("this is the desert", "this is space"), each its own shape and colours, never the same layout as the hub. Aim for about 1800 to 2400 px wide and 1500 to 2200 tall.
+- EX areas are large, colourful and playful ("this is the desert", "this is space"), each its own shape and colours, never the same layout as the hub. Sizes: THE RING.
 - Every edge ends in something natural (sea, cliffs, thick trees, dunes, rock), you can't walk behind it and never see the end of the drawing. The way back to the hub is a door (`t.door("EX_Hub", ...)`) at the edge, with the gate or a path that visibly goes on.
 - People are 16 x 26 px. A door is 16 to 20 wide and 26 to 30 tall, a floor 30 to 34. Everything to the same scale. Few things, well placed, in groups; no carpet of single props. No floating things: whatever stands has its foot on the ground and something under it. Nothing cut in half.
 - Nobody stands hidden behind something, keepers stand at their counter where the player can reach them, no narrow place is blocked by a person.
@@ -92,6 +115,21 @@ Sets ex6 FireRed & LeafGreen, ex10 Unseen Forces. Sheets 22, 80, 80b, 81, 82, 83
 - **Final boss:** the pair `City Leader Misty` and `City Leader Sabrina` (existing sprites; on holiday, they just like playing).
 - **Story:** each sister believes her own Eevee evolution is the sensible one. They haven't agreed on a restaurant for eleven years either, so they've eaten at the same bad noodle stall every Friday. The player finds out they all like the same place. The performance at the theatre in the evening. Eevee itself hasn't decided and is not going to.
 
+## Holon: five maps, five moods (Olly, 2026-12-29)
+"Mirage Forest, Holon, Holon Lake, Crystal Island, Crystal Cave all need to be their own maps with unique vibes." You walk from one into the next like from Celeste Harbour into Verdant Forest:
+
+`Holon_Mirage_Forest` -> `Holon_Village` -> `Holon_Lake` -> (boat) `Holon_Crystal_Island` -> `Holon_Crystal_Cave`
+
+| Map | Mood |
+|---|---|
+| Mirage Forest | dim green and gold, mist between giant trees and stumps, glowing mushrooms, you never see far |
+| Holon | bright, wrong colours: a research village in pink grass and blue wheat with the transmitter tower humming over it |
+| Holon Lake | wide, silent and silver: mirror water, reeds, jetties, stilt huts, floating platforms, fog in the morning |
+| Crystal Island | warm turquoise and violet: beaches, palms, crystals growing out of the sand, a wreck, a tournament under paper lanterns |
+| Crystal Cave | dark and glowing: underground lakes, bridges, chambers in different crystal colours, light falling through a hole |
+
+Each about 2200 to 3000 px across, none of them laid out like another.
+
 ## Mirage Forest: `Holon_Mirage_Forest` (letter f, class `Holon_Forest_Cutscene.gd`, file `area_forest.py`)
 Set ex12 Legend Maker. Region `holon`, sheets 24, 25, 26, 84, 108, 150, 162, 172; plans in `../Map_Pictures/HOLON_CANVAS.md`. The plane of Pilot Bessie puts you down in a clearing (marker `Plane_Arrival`); at the far end the way goes on to `Holon_Village`, open once `ex_mini_forest` is up. A big misty forest with giant stumps, stones with moss, glowing mushrooms, paths that seem to go round in circles (but the map itself is honest and easy to walk).
 - Its first scene is the arrival (`"after"` nothing, on the way in, `"region": Travel.HOLON`): the player's own cards go into a locker (cards from outside go wrong here), and they get a Legend Maker theme deck (Groundbreaker or Shadowquake). The League's rule for Holon (`ExLeague.FORMAT_HOLON`) already stops other cards.
@@ -99,12 +137,12 @@ Set ex12 Legend Maker. Region `holon`, sheets 24, 25, 26, 84, 108, 150, 162, 172
 - A pack seller at a folding table (`shop_id` `mirage_mart`), a tent with a bed only if it is easy.
 - **Story:** the invitation came with a map that is wrong. A small group of other winners walks through and all pretend not to be lost.
 
-## Holon: `Holon_Village`, `Holon_Lab`, `Holon_Guest_House`, `Holon_Card_Shop` (letter h, class `Holon_Village_Cutscene.gd`, file `area_village.py`)
-Sets ex11 Delta Species, ex13 Holon Phantoms. Sheets 85 to 91, 120, 134, 151, 163, 173, 175, 216; `HOLON_CANVAS.md`. A small research village at a still lake with a big transmitter tower; everything a little the wrong colour.
+## Holon: `Holon_Village`, `Holon_Lake`, `Holon_Lab`, `Holon_Guest_House`, `Holon_Card_Shop` (letter h, class `Holon_Village_Cutscene.gd`, file `area_village.py`)
+Sets ex11 Delta Species (village), ex13 Holon Phantoms (lake). Sheets 85 to 91, 120, 134, 151, 163, 173, 175, 216; `HOLON_CANVAS.md`. A research village with a big transmitter tower, everything a little the wrong colour; the lake is the next map, with the boat to the crystal island at its far jetty.
 - `Holon_Guest_House` has a bed (markers `Bed`, see `Guest_Bed.gd`), the shop has packs (`holon_mart`) and theme decks (`holon_theme_decks`).
 - **Final boss:** `Holon Head Researcher`; after that the boat to the crystal island goes. Researchers are the names on the ex11/ex13 Supporter cards.
 - **Story:** the tower's waves change Pokemon's types, and with that every deck. The researchers can't agree why. The player helps the way a card player can: matches with each one's theory as the rule (one bonus rule per scientist), and a report. **Alexander** comes as Silph's man, for the first time with a job somebody checks. He measures honestly, finds that it is Silph's own old transmitter, and has to say so out loud. He does. The head researcher would rather play for the last word than read the report.
 
-## Crystal island: `Holon_Crystal_Island` (letter i, class `Holon_Island_Cutscene.gd`, file `area_crystal.py`)
-Sets ex14 Crystal Guardians, ex15 Dragon Frontiers. Sheets 90, 91, 120, 134, 152, 164, 218. Quiet beaches with humming crystals, turquoise and violet. Boat from the village's jetty, a pack seller (`crystal_mart`).
+## Crystal island and cave: `Holon_Crystal_Island`, `Holon_Crystal_Cave` (letter i, class `Holon_Island_Cutscene.gd`, file `area_crystal.py`)
+Sets ex15 Dragon Frontiers (island), ex14 Crystal Guardians (cave). Sheets 90, 91, 120, 134, 152, 164, 218. Quiet beaches with humming crystals, turquoise and violet. Boat from the lake, a pack seller (`crystal_mart`).
 - One last informal tournament without prize money, which everyone takes far more seriously than all the others. You find out who the others are when they aren't competing. Ellie and Olly come on a day trip. Alexander decides what he does next. **Final boss:** `Crystal Champion`, the best deck in the game and the best loser in the game. At the end the player is asked to write the next invitation.

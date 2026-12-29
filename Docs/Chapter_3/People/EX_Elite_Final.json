@@ -1,0 +1,155 @@
+{
+ "map": "EX_Elite_Final",
+ "code": "EliteFinal",
+ "coin": "EX Final",
+ "emblems": [
+  "cup"
+ ],
+ "days": 6,
+ "crowd": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "npcs": [
+  {
+   "name": "Commentator Gwenda",
+   "look": "f 4 ginger|classy navy|pencil skirt navy|light||microphone 8",
+   "colour": "orange",
+   "at": "Commentator",
+   "move": "idle_down",
+   "says": {
+    "meet": "It's quiet now. I still do it, though. \"They're walking in. They've stopped. They're looking at me.\"",
+    "repeat": "\"They're BACK, ladies and gentlemen!\" There's nobody here. I do it for the echo."
+   }
+  }
+ ],
+ "opponents": [
+  {
+   "name": "Ellie In The Final",
+   "sprite": "1Ellie_Dress",
+   "colour": "light_pink",
+   "at": "Final_Ellie",
+   "move": "idle_down",
+   "stars": 5,
+   "prizes": 6,
+   "cash": 300,
+   "always": true,
+   "deck": "Everybody Gets A Bow",
+   "cards": "4 ex16-59, 2 ex16-31, 3 ex16-9, 2 ex2-96, 3 ex2-79, 3 ex16-8, 1 ex8-9, 1 ex16-24, 4 ex16-80, 3 ex16-83, 2 ex15-79, 2 ex14-73, 3 ex14-78, 2 ex10-88, 2 ex15-83, 4 ex13-90, 1 ex16-75, 2 ex6-87, 14 ex16-107, 2 ex16-89",
+   "music": "Ellie Battle (PMDX Makuhita Dojo)",
+   "effects": [
+    {
+     "type": "end_of_turn_heal",
+     "amount": 10,
+     "active_only": true,
+     "own_turn_only": true,
+     "applies_to": "opponent"
+    }
+   ],
+   "says": {
+    "meet": "Again? YES! I've brought plasters for everybody. They only fit mine.",
+    "repeat": "Again? YES! I've brought plasters for everybody. They only fit mine.",
+    "first_win": "I lost, and I'm SO happy, and I don't know why I'm crying. It's just my face.",
+    "rematch_win": "I lost, and I'm SO happy, and I don't know why I'm crying. It's just my face.",
+    "loss": "I WON? I'm so sorry! I'm not sorry! I'm a bit sorry!"
+   },
+   "friendly": "Ellie",
+   "requires": "flag: ex_champion"
+  },
+  {
+   "name": "Olly In The Final",
+   "sprite": "1Olly_Jeans_Bag",
+   "colour": "aqua",
+   "at": "Final_Olly",
+   "move": "idle_down",
+   "stars": 5,
+   "prizes": 6,
+   "cash": 300,
+   "always": true,
+   "deck": "Bring A Towel",
+   "cards": "4 ex6-82, 2 ex6-50, 3 ex6-104, 3 ex14-57, 1 ex9-36, 2 ex14-98, 2 ex4-94, 1 ex14-95, 4 ex16-80, 3 ex16-83, 2 ex15-79, 2 ex14-73, 3 ex14-78, 2 ex10-88, 2 ex15-83, 4 ex13-90, 1 ex16-75, 1 ex16-73, 1 ex16-74, 17 ex16-105",
+   "music": "Olly Battle (PTCG Ronalds Theme)",
+   "effects": [
+    {
+     "type": "extra_energy_per_turn",
+     "count": 2,
+     "applies_to": "opponent"
+    }
+   ],
+   "says": {
+    "meet": "Go on, then. I've had my chips. Both senses.",
+    "repeat": "Go on, then. I've had my chips. Both senses.",
+    "first_win": "Fair play. I'm starving. Losing makes me hungry. So does winning.",
+    "rematch_win": "Fair play. I'm starving. Losing makes me hungry. So does winning.",
+    "loss": "Get IN! Sorry. That was loud. GET IN!"
+   },
+   "friendly": "Olly",
+   "requires": "flag: ex_champion"
+  },
+  {
+   "name": "Alexander In The Final",
+   "sprite": "1Alexander",
+   "colour": "yellow",
+   "at": "Final_Alexander",
+   "move": "idle_down",
+   "stars": 5,
+   "prizes": 6,
+   "cash": 300,
+   "always": true,
+   "deck": "Working As Intended",
+   "cards": "4 ex5-29, 3 ex5-21, 2 ex8-11, 2 ex5-95, 1 ex16-95, 3 ex6-47, 2 ex11-25, 1 ex8-9, 4 ex16-80, 3 ex16-83, 2 ex15-79, 2 ex14-73, 3 ex14-78, 2 ex10-88, 2 ex15-83, 4 ex13-90, 1 ex16-75, 1 ex6-87, 4 ex16-88, 4 ex7-94, 8 ex16-107, 2 ex16-89",
+   "music": "Alexander Battle (PTCG2 Duel Vs Fortress Leader)",
+   "effects": [
+    {
+     "type": "heads_chance",
+     "percent": 65,
+     "applies_to": "opponent"
+    }
+   ],
+   "says": {
+    "meet": "I've tested this deck 400 times. I've never tested it with my hands shaking.",
+    "repeat": "I've tested this deck 400 times. I've never tested it with my hands shaking.",
+    "first_win": "That wasn't in the tests. I'll add it to the tests.",
+    "rematch_win": "That wasn't in the tests. I'll add it to the tests.",
+    "loss": "It worked. It WORKED! I need to sit down and write down what I did."
+   },
+   "friendly": "Alexander",
+   "requires": "flag: ex_champion"
+  },
+  {
+   "name": "The First Player",
+   "sprite": "1Alexander",
+   "colour": "white",
+   "at": "Final_First",
+   "move": "idle_down",
+   "stars": 5,
+   "prizes": 6,
+   "cash": 500,
+   "always": true,
+   "deck": "Where It All Began",
+   "cards": "4 ex6-57, 2 ex6-31, 3 ex6-105, 3 ex13-78, 3 ex9-97, 3 ex6-73, 1 ex6-45, 2 ex6-10, 4 ex16-80, 3 ex16-83, 2 ex15-79, 2 ex14-73, 3 ex14-78, 2 ex10-88, 2 ex15-83, 4 ex13-90, 1 ex16-75, 9 ex16-104, 7 ex16-106",
+   "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
+   "effects": [
+    {
+     "type": "attack_damage_bonus",
+     "amount": 10,
+     "applies_to": "opponent"
+    },
+    {
+     "type": "no_weakness",
+     "applies_to": "opponent"
+    }
+   ],
+   "says": {
+    "meet": "...",
+    "repeat": "...",
+    "first_win": "...!",
+    "rematch_win": "...!",
+    "loss": "..."
+   },
+   "requires": "flag: ex_champion"
+  }
+ ]
+}

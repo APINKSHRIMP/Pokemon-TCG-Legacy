@@ -35,6 +35,11 @@ func come_here(who: String, distance: float = 30.0, speed: float = PARTY_SPEED) 
 	player_face_position(actor.global_position)
 
 
+## [OTHER] in a line is the name of the player who came first.
+func line(pair: Array) -> void:
+	await super([pair[0], str(pair[1]).replace("[OTHER]", first_player())])
+
+
 func talk(pairs: Array) -> void:
 	await lines(pairs)
 	close_box()

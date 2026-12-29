@@ -175,9 +175,7 @@ func run_arrive() -> void:
 	close_box()
 	add_person(SCOTT, marker("Welcome"))
 	await come_here(SCOTT, 32.0, 120.0)
-	for pair: Array in HELLO:
-		await line([pair[0], str(pair[1]).replace("[OTHER]", first_player())])
-	close_box()
+	await talk(HELLO)
 	var deck := await pick_deck(DECKS, SCOTT, SURE)
 	GameState.progress[DECK_KEY] = deck
 	await give_deck(DECKS[deck][0], deck)

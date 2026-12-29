@@ -19,7 +19,9 @@ var last_seen_clock_hours: float = -1.0
 static func battle_display_name(opponent_name: String) -> String:
 	if opponent_name == MirrorMatch.OPPONENT:
 		return GameState.get_player_name()
-	var shown := opponent_name.replace("_", " ").strip_edges()
+	if opponent_name == ExLeague.FIRST_PLAYER and SecondPlayer.is_active():
+		return str(SecondPlayer.other().get("name", opponent_name))
+	var shown := opponent_name.replace("_", " ").trim_suffix(ExLeague.IN_THE_FINAL).strip_edges()
 	var cut := shown.length()
 	while cut > 0 and shown[cut - 1] in "0123456789":
 		cut -= 1

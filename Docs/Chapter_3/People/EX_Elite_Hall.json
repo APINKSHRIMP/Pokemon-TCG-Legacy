@@ -21,6 +21,56 @@
     "meet": "Welcome to the Elite Hall. One room after another: Sidney, Phoebe, Glacia, Drake. You can come out whenever you like. You can't come out through Drake.",
     "repeat": "They've each picked their own floor. Nobody's asked me about the floors."
    }
+  },
+  {
+   "name": "Hall Cleaner Merryn",
+   "look": "f 4 white|vest grey|pants and boots black|medium||broom 24",
+   "colour": "grey",
+   "at": "Spot_6",
+   "move": "idle_left",
+   "times": "M,A",
+   "says": {
+    "meet": "Four rooms, four floors. Sidney's is black. He says it's for the mood. I've swept it. It's for the crisps.",
+    "repeat": "I did Glacia's in socks once. I've still not stopped."
+   },
+   "reactions": [
+    {
+     "id": "won",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_champion"
+      }
+     ],
+     "first": "So it was you! There's confetti in the light fittings. I'm leaving it. It makes a change from crisps.",
+     "after": "There's a bit of confetti left by the door, if you want a bit."
+    }
+   ]
+  },
+  {
+   "name": "Autograph Hunter Rollo",
+   "look": "m 1 blond|t-shirt red|shorts blue|light|youngster blue|notebook 19",
+   "colour": "yellow",
+   "at": "Spot_3",
+   "move": "idle_right",
+   "times": "M,A,E",
+   "says": {
+    "meet": "I've got three of the four! Drake signed twice. He'd run out of page on the first one. It was mostly anchor.",
+    "repeat": "Glacia's one smells of mint. I'm not allowed to touch it."
+   },
+   "reactions": [
+    {
+     "id": "won",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_champion"
+      }
+     ],
+     "first": "Can I have yours? Big! Bigger! That's the best one in the book. I'm going to show it to everybody except my brother.",
+     "after": "I showed it to my brother. He did the face."
+    }
+   ]
   }
  ],
  "opponents": []

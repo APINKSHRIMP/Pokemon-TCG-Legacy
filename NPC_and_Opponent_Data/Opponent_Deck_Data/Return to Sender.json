@@ -1,62 +1,70 @@
 [
 	{
 		"count": 4,
-		"id": "gym1-12"
+		"id": "ex3-76"
+	},
+	{
+		"count": 3,
+		"id": "ex3-45"
 	},
 	{
 		"count": 4,
-		"id": "gym1-11"
+		"id": "ex5-60"
+	},
+	{
+		"count": 3,
+		"id": "ex5-33"
 	},
 	{
 		"count": 4,
-		"id": "gym1-33"
+		"id": "ex3-75"
 	},
 	{
-		"count": 4,
-		"id": "base5-17"
-	},
-	{
-		"count": 4,
-		"id": "base1-96"
-	},
-	{
-		"count": 4,
-		"id": "base1-91"
+		"count": 3,
+		"id": "ex3-2"
 	},
 	{
 		"count": 2,
-		"id": "base1-88"
+		"id": "ex3-16"
+	},
+	{
+		"count": 4,
+		"id": "ex1-89"
+	},
+	{
+		"count": 2,
+		"id": "ex1-83"
 	},
 	{
 		"count": 3,
-		"id": "base1-71"
+		"id": "ex1-86"
 	},
 	{
 		"count": 3,
-		"id": "base1-95"
+		"id": "ex1-92"
 	},
 	{
 		"count": 3,
-		"id": "base1-80"
+		"id": "ex1-91"
 	},
 	{
-		"count": 3,
-		"id": "base1-93"
+		"count": 2,
+		"id": "ex3-88"
 	},
 	{
-		"count": 3,
-		"id": "base5-77"
+		"count": 1,
+		"id": "ex1-88"
 	},
 	{
-		"count": 3,
-		"id": "base1-81"
+		"count": 7,
+		"id": "ex1-106"
+	},
+	{
+		"count": 7,
+		"id": "ex1-109"
 	},
 	{
 		"count": 5,
-		"id": "base1-97"
-	},
-	{
-		"count": 11,
-		"id": "base1-98"
+		"id": "ex1-107"
 	}
 ]

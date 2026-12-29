@@ -279,6 +279,9 @@ static func _ex_entries() -> Array:
 		if not groups.has(group):
 			groups[group] = []
 		groups[group].append([str(scene["title"]), "ex_" + id])
+		var variants: Dictionary = scene.get("variants", {})
+		for variant: String in variants:
+			groups[group].append([str(variants[variant]), "ex_%s@%s" % [id, variant]])
 	return groups.keys().map(func(group: String) -> Array: return [group, groups[group]])
 
 
@@ -673,8 +676,9 @@ static func _second_player(fam: String) -> void:
 
 
 ## One of ExDays' scenes, with every scene and flag it needs behind it.
-static func _ex(fam: String, id: String) -> void:
+static func _ex(fam: String, which: String) -> void:
 	_second_player(fam)
+	var id := which.get_slice("@", 0)
 	var scene: Dictionary = ExDays.scenes()[id]
 	if id != "arrive":
 		var deck: String = ExHubCutscene.DECKS.keys()[0]
@@ -696,6 +700,8 @@ static func _ex(fam: String, id: String) -> void:
 	var flags: Variant = scene.get("flag", [])
 	for flag: String in (flags if flags is Array else [flags]):
 		GameState.set_flag(flag)
+	if which.contains("@"):
+		scene["cast"].set_up_variant(which.get_slice("@", 1))
 	var map_path: String = Travel.MAPS % scene["map"]
 	if id == "arrive":
 		_go_beside(map_path, ExLeague.PLANE_MARKER, Vector2.ZERO)

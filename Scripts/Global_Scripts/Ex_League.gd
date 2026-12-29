@@ -292,13 +292,18 @@ static func scott_says(seen: bool) -> String:
 # ============================================================
 
 const FIRST_PLAYER := "The First Player"
+const IN_THE_FINAL := " In The Final"
 
 ## The player who came before stands in the final with their own name and face.
+static func dress_first_player(who: Dictionary) -> void:
+	if who.get("name", "") == FIRST_PLAYER:
+		var first := SecondPlayer.other()
+		who["friendly_name"] = str(first.get("name", "Champion"))
+		who["sprite"] = str(first.get("sprite", who.get("sprite", "")))
+
+
 static func recast(cast: Dictionary) -> Dictionary:
-	var first := SecondPlayer.other()
 	for section in ["opponents", "npcs"]:
 		for who: Dictionary in cast.get(section, []):
-			if who["name"] == FIRST_PLAYER:
-				who["friendly_name"] = str(first.get("name", "Champion"))
-				who["sprite"] = str(first.get("sprite", ""))
+			dress_first_player(who)
 	return cast

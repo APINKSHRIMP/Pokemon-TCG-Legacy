@@ -724,16 +724,16 @@ position = Vector2(162, 250)
 position = Vector2(542, 250)
 
 [node name="Final_Ellie" type="Marker2D" parent="."]
-position = Vector2(302, 474)
+position = Vector2(222, 351)
 
 [node name="Final_Olly" type="Marker2D" parent="."]
-position = Vector2(402, 474)
+position = Vector2(254, 377)
 
 [node name="Final_Alexander" type="Marker2D" parent="."]
-position = Vector2(272, 484)
+position = Vector2(450, 377)
 
 [node name="Final_First" type="Marker2D" parent="."]
-position = Vector2(432, 484)
+position = Vector2(482, 351)
 
 [node name="NPCS" type="Node2D" parent="."]
 

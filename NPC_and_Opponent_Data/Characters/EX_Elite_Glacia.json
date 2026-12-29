@@ -1,0 +1,41 @@
+{
+  "map": "EX_Elite_Glacia",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 6,
+    "loop": {
+      "from": 1,
+      "period": 6
+    }
+  },
+  "npcs": {},
+  "opponents": {
+    "Elite Four Glacia": {
+      "at": [
+        "Elite"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Please keep your coat on. I shall not be apologising for the temperature. Ice is thicker in here, so my Water Pokemon take a little less damage.",
+        "repeat": "You came back without a scarf. I admire it. I don't understand it.",
+        "first_win": "Splendid. I felt quite warm for a moment. I didn't care for it. Go on through. He'll be telling the one about the whale.",
+        "rematch_win": "Twice! I shall have to sit nearer the window.",
+        "loss": "You've gone a little blue. There's a blanket by the door. It's Drake's, so it's got a hole in it."
+      },
+      "sleeve": "Small_Fellas",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex16-76",
+          "locked": true
+        },
+        {
+          "type": "type_damage_reduction",
+          "pokemon_type": "Water",
+          "amount": 10,
+          "applies_to": "opponent"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+ "map": "EX_Elite_Drake",
+ "code": "EliteDrake",
+ "coin": "Elite Drake",
+ "emblems": [
+  "fish"
+ ],
+ "days": 6,
+ "crowd": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "npcs": [],
+ "opponents": [
+  {
+   "name": "Elite Four Drake",
+   "sprite": "E4Drake",
+   "colour": "dark_blue",
+   "at": "Elite",
+   "move": "idle_down",
+   "stars": 5,
+   "prizes": 6,
+   "cash": 450,
+   "always": true,
+   "deck": "This Big",
+   "cards": "4 ex16-66, 4 ex16-2, 4 ex16-68, 2 ex16-40, 4 ex16-94, 1 ex16-25, 1 ex8-9, 4 ex16-80, 3 ex16-83, 2 ex15-79, 2 ex14-73, 3 ex14-78, 2 ex10-88, 2 ex15-83, 4 ex13-90, 1 ex16-75, 1 ex6-87, 14 ex16-105, 2 ex16-91",
+   "music": "Serious Battle (PTCG2 GR Rises to Power)",
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex16-72",
+     "locked": true
+    },
+    {
+     "type": "no_weakness",
+     "applies_to": "opponent"
+    }
+   ],
+   "says": {
+    "meet": "So you've come through all three of them. Good! Dragons, now. Mine haven't got a Weakness between them. I trained it out of them at sea. In a boat. This big.",
+    "repeat": "Permission to come aboard? Granted. It's a floor. Come aboard it.",
+    "first_win": "Ha HA! Beaten, on my own deck! There's a door behind me. I've been told to say nothing about it. There's a trophy, and four people, and I've said too much.",
+    "rematch_win": "Sunk again! I'll be telling people that you were a whale.",
+    "loss": "Never turn your back on the sea. Or on me. I'm mostly on dry land these days, but it still counts."
+   }
+  }
+ ]
+}
