@@ -486,50 +486,34 @@ def city():
 
 def lake():
     import map_silver_lake as m
-    s = Sheet("Port_Silver_Lake", 512, 359, 0.16)
-    s.forest(Image.new("L", s.im.size, 255))
 
-    def ring(size, out=0):
-        im = Image.new("L", s.im.size)
-        ImageDraw.Draw(im).polygon([s.at(*m.on(size, a, out)) for a in range(0, 360, 3)], fill=255)
-        return im
-    s.grass(ring(m.WOODS, 6))
-    clearing = Image.new("L", s.im.size)
-    d = ImageDraw.Draw(clearing)
-    d.polygon([s.at(*p) for p in ((1470, 1700), (1730, 1700), (1690, 2240), (1510, 2240))], fill=255)
-    s.grass(clearing)
-    way = Image.new("L", s.im.size)
-    d = ImageDraw.Draw(way)
-    points = [s.at(*m.on(m.PATH, a)) for a in range(0, 363, 3)]
-    d.line(points, fill=255, width=5, joint="curve")
-    d.line(s.at(1600, 1740, 1600, 2240), fill=255, width=5)
-    s.track(way)
-    water, stream = ring(m.SHORE), Image.new("L", s.im.size)
-    ImageDraw.Draw(stream).line([s.at(*p) for p in m.STREAM], fill=255, width=6, joint="curve")
-    wet = ImageChops.lighter(water, stream)
+    s = Sheet("Port_Silver_Lake", 512, 352, 0.2)
+    town = m.Town("Port_Silver_Lake", m.W // 16, m.H // 16, seed=5)
+    m.shapes(town)
+
+    def shape(*names):
+        whole = np.logical_or.reduce([town.where[n] for n in names])
+        return Image.fromarray(whole.astype("uint8") * 255).resize((s.w, s.h), Image.BOX).point(lambda v: 255 * (v > 110))
+    s.forest(Image.new("L", s.im.size, 255))
+    s.grass(shape("open"))
+    s.track(shape("path"))
+    wet = shape("lake", "land", "stream")
     fresh = Sheet("", s.w, s.h, 1).im
     s.im.paste((40, 88, 40), (0, 0), grown(wet, 1))
     s.im.paste((136, 192, 240), (0, 0), wet)
     s.im.paste(fresh, (0, 0), grown(wet, -2))
-    for x, y, a, b in m.ISLANDS:
-        isle = Image.new("L", s.im.size)
-        ImageDraw.Draw(isle).ellipse(s.at(x - a, y - b, x + a, y + b), fill=255)
-        s.shore(isle)
-        s.grass(isle)
-    s.wood(*m.DECK)
+    isle = shape("land")
+    s.shore(isle)
+    s.grass(isle)
+    x, y0, y1 = m.PIER
+    s.wood(x - 22, y0, x + 22, y1)
     s.wood(*m.JETTY)
-    s.wood(2596, 964, 2694, 1040)
-    s.icon("jets", 1600, 1090)
-    s.icon("rod", 1584, 400)
-    s.icon("oars", 560, 1090)
-    for angle in (222,243,285,318):
-        x,y=m.on(m.PATH,angle,52)
-        s.d.rectangle(s.at(x-16,y-6,x+16,y+6),fill=(146,90,48),outline=NAVY)
-    for angle in (121,129,137):
-        x,y=m.on(m.PATH,angle)
-        s.d.ellipse(s.at(x-14,y-8,x+14,y+8),fill=(112,166,214))
-    s.icon("basket", 2030, 1776)
-    s.icon("mind", 930, 1660)
+    x = m.CX + m.PATH[0]
+    s.wood(x - 34, m.CY - 34, x + 34, m.CY + 34)
+    s.icon("jets", *m.FOUNTAIN)
+    s.icon("rod", m.PIER[0], m.PIER[2])
+    s.icon("oars", 720, 780)
+    s.icon("basket", *m.PICNIC)
     return s
 
 

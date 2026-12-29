@@ -4,13 +4,105 @@ from random import Random
 from PIL import Image, ImageDraw
 from room_kit import PROJECT, sign
 
-from silver_streets import panel, residence
 
 W = 1024
 H = 64
 DARK = '#233344'
 BRASS = '#edb366'
 CREAM = '#f6e5bd'
+
+
+def panel(d, x, y, w, h, fill, outline=None):
+    d.rectangle((x, y, x+w-1, y+h-1), fill, outline)
+
+
+def pane(d, x, y, curtain, balcony=False):
+    panel(d, x-10, y-2, 20, 23, '#865c57')
+    panel(d, x-9, y-2, 18, 22, STONE, INK)
+    panel(d, x-7, y, 14, 18, '#567287')
+    panel(d, x-6, y+2, 12, 15, '#a4cedd')
+    for side in (-1, 1):
+        edge = x-6 if side == -1 else x+5
+        d.polygon([(edge,y+1),(edge-side*3,y+1),(edge,y+13)], curtain)
+    d.line((x-4,y+14,x+3,y+7), '#d5f1ef')
+    panel(d,x-1,y,2,18,'#f6e3bf')
+    panel(d,x-7,y+5,14,2,'#f6e3bf')
+    panel(d,x-10,y+19,20,2,'#fff0cd')
+    if balcony:
+        for i in range(-12,13,4):
+            panel(d,x+i,y+13,2,9,INK)
+        for j in (12,21):
+            panel(d,x-13,y+j,28,3,INK)
+            panel(d,x-13,y+j,28,1,'#9295a2')
+
+
+def door(d, x, bottom, public=False):
+    y = bottom-28
+    panel(d,x-12,y-2,24,30,STONE,INK)
+    panel(d,x-9,y,18,28,'#38576a' if not public else '#25293b',INK)
+    if not public:
+        for dx in (-6,1):
+            panel(d,x+dx,y+3,5,10,'#accddb','#263850')
+            panel(d,x+dx,y+16,5,9,'#54778a','#263850')
+        panel(d,x-6,y+14,3,2,'#ffd16d')
+        panel(d,x+12,y+7,4,8,SLATE,INK)
+        d.point((x+13,y+9),'#ff8d61')
+    else:
+        for dx in (-8,5):
+            panel(d,x+dx,y+1,3,26,'#90b9c6')
+        panel(d,x-8,y+25,16,3,'#8b827a')
+    panel(d,x-12,y-3,24,2,'#fff1ce')
+
+
+def residence(w, floors, style, public=False):
+    h = floors*FLOOR+36
+    im = Image.new('RGBA',(w,h))
+    d = ImageDraw.Draw(im)
+    dark, tile, light = ROOFS[style%3]
+    panel(d,0,5,w,31,dark,INK)
+    for y in range(7,33,5):
+        panel(d,1,y,w-2,4,tile)
+        panel(d,1,y,w-2,1,light)
+        for x in range(3+y%2*5,w-1,10):
+            panel(d,x,y,1,4,dark)
+    panel(d,0,5,w,2,light)
+    panel(d,9,0,11,16,'#b67254',INK)
+    panel(d,7,0,15,5,STONE,INK)
+    panel(d,11,1,7,2,INK)
+    if style%5 == 1:
+        d.line((w-16,17,w-16,4),INK,2)
+        d.pieslice((w-24,1,w-9,14),15,195,'#d6dbdb',INK)
+        d.line((w-16,10,w-11,3),SLATE,2)
+    panel(d,0,35,w,h-35,'#ae6955',INK)
+    for y in range(36,h-1,4):
+        for x in range(-4 if y%8 else 0,w,9):
+            panel(d,x,y,8,3,('#ca8766','#d99670','#ce8965')[(x+y)%3 if y%8 else (x+y//4)%3])
+    for i in range(floors):
+        y = h-(i+1)*FLOOR
+        panel(d,0,y,w,4,'#91594c')
+        panel(d,0,y,w,2,STONE)
+        for k in range(-(w//48),w//48+1):
+            x = w//2+k*24
+            if not k and not i:
+                door(d,x,h,public)
+            else:
+                pane(d,x,y+7,('#e57561','#f2bc68','#62978f')[(style+k+i)%3],
+                     i>0 and not k and (w>90 or style%2==0))
+    if floors>=7:
+        panel(d,w-31,14,21,12,'#939b9d',INK)
+        for y in range(17,25,3):
+            panel(d,w-28,y,15,1,SLATE)
+        if style%3==0:
+            panel(d,w-10,0,2,24,INK)
+            panel(d,w-11,0,4,3,'#ff8050')
+    for x in (0,w-4):
+        panel(d,x,33,4,h-33,SLATE,INK)
+        panel(d,x+1,35,1,h-37,'#a1b0b3')
+        for y in range(50,h,32):
+            panel(d,x,y,4,2,INK)
+    panel(d,0,32,w,5,SLATE,INK)
+    panel(d,0,33,w,1,'#b8c6c7')
+    return im
 
 
 def carriage(r):

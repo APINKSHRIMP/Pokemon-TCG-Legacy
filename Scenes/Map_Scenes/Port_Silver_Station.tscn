@@ -521,7 +521,7 @@ position = Vector2(184, 84)
 position = Vector2(420, 71)
 
 [node name="Police_Officer" type="Marker2D" parent="."]
-position = Vector2(160, 136)
+position = Vector2(256, 152)
 
 [node name="NPCS" type="Node2D" parent="."]
 

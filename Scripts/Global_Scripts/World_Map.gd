@@ -140,8 +140,8 @@ const AREAS := {
 	"Port_Silver": {"scale": 0.29091, "offset": Vector2(0, 0),
 		"band": Rect2(0, 0, 1024, 670), "always": false,
 		"texture": "res://Image_Assets/Map_Maps/Port_Silver.png"},
-	"Port_Silver_Lake": {"scale": 0.32, "offset": Vector2(0, 0),
-		"band": Rect2(0, 0, 1024, 718), "always": false,
+	"Port_Silver_Lake": {"scale": 0.4, "offset": Vector2(0, 0),
+		"band": Rect2(0, 0, 1024, 704), "always": false,
 		"texture": "res://Image_Assets/Map_Maps/Port_Silver_Lake.png"},
 }
 

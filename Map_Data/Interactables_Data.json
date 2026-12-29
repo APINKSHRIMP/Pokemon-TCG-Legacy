@@ -81,14 +81,12 @@
 		"Sign_Allotments": "Silver Allotments\nWe've counted the strawberries."
 	},
 	"Port_Silver_Lake": {
+		"Sign_Boats": "Boats for Hire\nShut. The man who minds them has gone for a row.",
 		"Sign_Lake": "Silver Lake\nOnce round takes ten minutes. Twenty if you've brought somebody who likes birds.",
-		"Sign_Boats": "Boats for Hire\nShut. All the boats are out, and so is the man who minds them.",
-		"Sign_Viewer": "It's pointing at the big island. You can see a statue, a tree and a bit of your own eyelash.",
+		"Sign_Deck": "Fishing Pier\nPlease throw back anything bigger than you.",
 		"Sign_Fountain": "The Silver Fountain\nOn from breakfast until bedtime. Stand downwind for a free wash.",
-		"Sign_Deck": "Fishing Deck\nPlease throw back anything bigger than you.",
-		"Sign_Bridge": "Weak Bridge\nIt's doing its best.",
 		"Sign_Swim": "No Swimming\nThe water's freezing and the Magikarp stare.",
-		"Sign_Flood": "This path was under water last week.\nIf you find a left welly, it's ours.",
+		"Sign_Bridge": "Weak Bridge\nIt's doing its best.",
 		"Sign_Picnic": "Picnic Area\nPlease take your crumbs home. The Psyduck don't share."
 	},
 	"Southern_Island": {
