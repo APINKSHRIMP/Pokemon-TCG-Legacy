@@ -1,6 +1,6 @@
 # Map changes asked for on 29 December, second round
 
-**All four jobs are done** (Goldridge, Port Silver and the railway, rooms and both tournaments and the lake, Verdant Forest). Pictures: `Map_Pictures/After_30_December`. Port Silver also has its pictures from ChatGPT's list 3 (sheets 221 to 239, `Port_Silver_new_art_*.png`). Next: list 3 for the other maps; then Olly's notes on these maps.
+**All four jobs are done** (Goldridge, Port Silver and the railway, rooms and both tournaments and the lake, Verdant Forest). Pictures: `Map_Pictures/After_30_December`. Port Silver also has its pictures from ChatGPT's list 3 (sheets 221 to 239, `Port_Silver_new_art_*.png`). The other maps have theirs too (sheets 241 to 276, `New_art_*.png`). Next: Olly's notes on these maps.
 
 Olly looked at every redrawn map. The way of drawing (few things, clean, real tiles, ChatGPT sheets) stays. What follows wins over `Map_Pictures/NOTES.md`, `NEXT_CLAUDE.md` and the story documents where they disagree.
 
