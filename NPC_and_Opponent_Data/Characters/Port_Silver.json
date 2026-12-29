@@ -27,6 +27,15 @@
       },
       "loop": false
     },
+    "Pilot Amelia": {
+      "at": "Plane_Pilot",
+      "move": "idle_down",
+      "says": {
+        "meet": "(ExLeague.FLIGHTS)",
+        "repeat": "(ExLeague.FLIGHTS)"
+      },
+      "loop": false
+    },
     "Fountain Painter": {
       "at": [1824, 1380],
       "days": "1-7",
@@ -788,7 +797,8 @@
       "when": [
         {
           "days": "2",
-          "times": "M,A"
+          "times": "M,A",
+          "at": [1040, 1503]
         },
         {
           "days": "3",

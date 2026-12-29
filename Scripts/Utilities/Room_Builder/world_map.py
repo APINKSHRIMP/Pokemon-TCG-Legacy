@@ -62,7 +62,7 @@ PLACES = {
     "Southern_Island": ("Southern Island", (ISLAND[0] + 256, ISLAND[1] + 326), (ISLAND[0], ISLAND[1] + 40, ISLAND[0] + 512, ISLAND[1] + 330)),
     "ColdWaterFishing": ("Cold Water", (COLD[0], COLD[1] + 118), (COLD[0] - 150, COLD[1] - 110, COLD[0] + 150, COLD[1] + 110)),
     "DeepOceanFishing": ("Deep Ocean", (DEEP[0], DEEP[1] + 66), (DEEP[0] - 170, DEEP[1] - 120, DEEP[0] + 170, DEEP[1] + 120)),
-    "EX_League": ("EX League", (LEAGUE[0], LEAGUE[1] + 272), (LEAGUE[0] - 330, LEAGUE[1] - 290, LEAGUE[0] + 330, LEAGUE[1] + 290)),
+    "EX_Hub": ("EX League", (LEAGUE[0], LEAGUE[1] + 272), (LEAGUE[0] - 330, LEAGUE[1] - 290, LEAGUE[0] + 330, LEAGUE[1] + 290)),
 }
 
 
@@ -556,6 +556,16 @@ def league(w, land):
     for u, v in ((-262, -10), (-250, 80), (262, 0), (252, 84), (-120, -196), (120, -200), (-190, 150), (0, 216), (90, 208)):
         if land[y + v, x + u]:
             w.palm(x + u, y + v)
+
+    # where everything on the real island is: the plaza in the middle on the stadium, a quarter of its size
+    def spot(u, v):
+        return round(x + (u - 1120) / 4), round(y - 16 + (v - 1010) / 4)
+    w.areas["EX_Hub"] = (0.5, spot(0, 0)[0] * 2, spot(0, 0)[1] * 2)
+    for what, u, v, names in (("trophy", 1120, 330, ("EX_Elite_Hall", "EX_Elite_Sidney", "EX_Elite_Phoebe", "EX_Elite_Glacia", "EX_Elite_Drake", "EX_Elite_Final")),
+                              ("shop", 640, 800, ("EX_Card_Shop",)), ("bed", 1600, 800, ("EX_Hotel", "EX_Hotel_Room"))):
+        w.icon(what, *spot(u, v))
+        for name in names:
+            w.icons[name] = ("EX_Hub", spot(u, v)[0] * 2, spot(u, v)[1] * 2)
 
 
 def pixels_at(self, a, b, c, d):

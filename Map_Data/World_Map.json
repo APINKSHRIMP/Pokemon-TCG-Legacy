@@ -11,9 +11,18 @@
 		"Southern_Island": {"name": "Southern Island", "label": [2632, 4542], "mist": [2120, 3970, 3144, 4550], "scale": 0.5, "offset": [2120, 3890]},
 		"ColdWaterFishing": {"name": "Cold Water", "label": [2040, 536], "mist": [1740, 80, 2340, 520]},
 		"DeepOceanFishing": {"name": "Deep Ocean", "label": [690, 4392], "mist": [350, 4020, 1030, 4500]},
-		"EX_League": {"name": "EX League", "label": [2870, 1704], "mist": [2210, 580, 3530, 1740]}
+		"EX_Hub": {"name": "EX League", "label": [2870, 1704], "mist": [2210, 580, 3530, 1740], "scale": 0.5, "offset": [2310, 624]}
 	},
 	"icons": {
+		"EX_Elite_Hall": ["EX_Hub", [2870, 788]],
+		"EX_Elite_Sidney": ["EX_Hub", [2870, 788]],
+		"EX_Elite_Phoebe": ["EX_Hub", [2870, 788]],
+		"EX_Elite_Glacia": ["EX_Hub", [2870, 788]],
+		"EX_Elite_Drake": ["EX_Hub", [2870, 788]],
+		"EX_Elite_Final": ["EX_Hub", [2870, 788]],
+		"EX_Card_Shop": ["EX_Hub", [2630, 1024]],
+		"EX_Hotel": ["EX_Hub", [3110, 1024]],
+		"EX_Hotel_Room": ["EX_Hub", [3110, 1024]],
 		"Goldridge_Arena": ["Goldridge_Ridge", [1266, 464]],
 		"Goldridge_Mine": ["Goldridge_Harbour", [650, 1224]],
 		"Goldridge_Inn": ["Goldridge_Harbour", [706, 1628]],

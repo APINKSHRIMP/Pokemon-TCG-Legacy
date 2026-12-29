@@ -847,7 +847,13 @@ func _generate_ex_pack(commons: Array, uncommons: Array, rares: Array, holo_rare
 		result.append(_pick_unique(uncommons, used_ids))
 	var any_card : Array = letters
 	if letters.is_empty() or randf() >= EX_LETTER_CHANCE:
-		any_card = commons + uncommons + rares + holo_rares
+		var kind : float = randf()
+		if kind < EX_ANY_COMMON:
+			any_card = commons
+		elif kind < EX_ANY_COMMON + EX_ANY_UNCOMMON:
+			any_card = uncommons
+		else:
+			any_card = rares + holo_rares
 	result.append(_pick_unique(any_card, used_ids))
 
 	var rare_slot : Array = rares
@@ -877,6 +883,9 @@ const EX_SECRET_CHANCE := 1.0 / 72.0
 const EX_EX_CHANCE     := 1.0 / 12.0
 const EX_HOLO_CHANCE   := 0.25
 const EX_LETTER_CHANCE := 0.25
+## The reverse holo's place: this often a common or an uncommon, otherwise a rare.
+const EX_ANY_COMMON    := 0.6
+const EX_ANY_UNCOMMON  := 0.3
 
 ## Shining and secret rares, in the packs that have them. Dark Raichu is a prize, not a pull.
 const SUPER_RARE_CHANCE := 0.1

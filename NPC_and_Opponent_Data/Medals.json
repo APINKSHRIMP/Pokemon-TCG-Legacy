@@ -1245,6 +1245,174 @@
   "metal": "platinum"
  },
  {
+  "id": "ex_mini_camp",
+  "name": "Peacekeeper",
+  "group": "Feats",
+  "kind": "stat",
+  "stat": "flag:ex_mini_camp",
+  "after_flag": "ex_league_registered",
+  "tiers": [
+   1
+  ],
+  "desc": "Beat Archie or Maxie at the EX League's camp.",
+  "emblem": "glyph:tent",
+  "metal": "silver"
+ },
+ {
+  "id": "ex_mini_desert",
+  "name": "Digging Club",
+  "group": "Feats",
+  "kind": "stat",
+  "stat": "flag:ex_mini_desert",
+  "after_flag": "ex_league_registered",
+  "tiers": [
+   1
+  ],
+  "desc": "Beat Cassandra in the EX League's desert.",
+  "emblem": "glyph:teacup",
+  "metal": "silver"
+ },
+ {
+  "id": "ex_mini_space",
+  "name": "Cleared For Take-Off",
+  "group": "Feats",
+  "kind": "stat",
+  "stat": "flag:ex_mini_space",
+  "after_flag": "ex_league_registered",
+  "tiers": [
+   1
+  ],
+  "desc": "Beat Octavia in the EX League's space centre.",
+  "emblem": "glyph:rocket",
+  "metal": "silver"
+ },
+ {
+  "id": "ex_mini_city",
+  "name": "Sensible Evolution",
+  "group": "Feats",
+  "kind": "stat",
+  "stat": "flag:ex_mini_city",
+  "after_flag": "ex_league_registered",
+  "tiers": [
+   1
+  ],
+  "desc": "Beat three of the five kimono sisters in the EX League's old city.",
+  "emblem": "glyph:blossom",
+  "metal": "silver"
+ },
+ {
+  "id": "ex_boss_camp",
+  "name": "Camp Champion",
+  "group": "Feats",
+  "kind": "stat",
+  "stat": "flag:ex_boss_camp",
+  "after_flag": "ex_league_registered",
+  "tiers": [
+   1
+  ],
+  "desc": "Beat Giovanni, Archie and Maxie at the EX League's camp.",
+  "emblem": "glyph:tent",
+  "metal": "gold"
+ },
+ {
+  "id": "ex_boss_desert",
+  "name": "Tomb Champion",
+  "group": "Feats",
+  "kind": "stat",
+  "stat": "flag:ex_boss_desert",
+  "after_flag": "ex_league_registered",
+  "tiers": [
+   1
+  ],
+  "desc": "Beat the keepers of all three tombs in the EX League's desert.",
+  "emblem": "glyph:teacup",
+  "metal": "gold"
+ },
+ {
+  "id": "ex_boss_space",
+  "name": "Star Champion",
+  "group": "Feats",
+  "kind": "stat",
+  "stat": "flag:ex_boss_space",
+  "after_flag": "ex_league_registered",
+  "tiers": [
+   1
+  ],
+  "desc": "Beat Tate and Liza in the EX League's space centre.",
+  "emblem": "glyph:rocket",
+  "metal": "gold"
+ },
+ {
+  "id": "ex_boss_city",
+  "name": "City Champion",
+  "group": "Feats",
+  "kind": "stat",
+  "stat": "flag:ex_boss_city",
+  "after_flag": "ex_league_registered",
+  "tiers": [
+   1
+  ],
+  "desc": "Beat Misty and Sabrina in the EX League's old city.",
+  "emblem": "glyph:blossom",
+  "metal": "gold"
+ },
+ {
+  "id": "ex_champion",
+  "name": "EX League Champion",
+  "group": "Feats",
+  "kind": "stat",
+  "stat": "flag:ex_champion",
+  "after_flag": "ex_league_registered",
+  "tiers": [
+   1
+  ],
+  "desc": "Win the final of the EX League.",
+  "emblem": "glyph:plane",
+  "metal": "platinum"
+ },
+ {
+  "id": "ex_mini_forest",
+  "name": "Nearly There",
+  "group": "Feats",
+  "kind": "stat",
+  "stat": "flag:ex_mini_forest",
+  "after_flag": "holon_invited",
+  "tiers": [
+   1
+  ],
+  "desc": "Find your way through Mirage Forest.",
+  "emblem": "glyph:signpost",
+  "metal": "silver"
+ },
+ {
+  "id": "ex_boss_village",
+  "name": "Holon Researcher",
+  "group": "Feats",
+  "kind": "stat",
+  "stat": "flag:ex_boss_village",
+  "after_flag": "holon_invited",
+  "tiers": [
+   1
+  ],
+  "desc": "Beat the head researcher in Holon.",
+  "emblem": "glyph:antenna",
+  "metal": "gold"
+ },
+ {
+  "id": "holon_champion",
+  "name": "Crystal Champion",
+  "group": "Feats",
+  "kind": "stat",
+  "stat": "flag:holon_champion",
+  "after_flag": "holon_invited",
+  "tiers": [
+   1
+  ],
+  "desc": "Win the last tournament on the crystal island.",
+  "emblem": "glyph:crystal",
+  "metal": "platinum"
+ },
+ {
   "id": "super_lucky",
   "name": "It's real!",
   "group": "Feats",

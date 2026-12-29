@@ -112,8 +112,8 @@ def bunting(t, *points):
             t.build(post, x, y + 38, depth=6, inset=1)
 
 
-def plane():
-    """A little white aeroplane with a blue stripe, seen from the side it's boarded from."""
+def plane(floats=False):
+    """A little white aeroplane with a blue stripe, seen from the side it's boarded from; with `floats` it lands on water."""
     k = 8
     im = Image.new("RGBA", (212 * k, 104 * k))
     d = ImageDraw.Draw(im)
@@ -142,7 +142,12 @@ def plane():
     shape([(104, 56), (150, 56), (170, 90), (158, 94), (142, 92)], white)                        # the near wing
     d.line([(108 * k, 58 * k), (150 * k, 91 * k)], fill=blue, width=k * 3)
     oval(110, 62, 130, 72, dark)
-    for x in (34, 118):
+    if floats:
+        for x in (44, 116):
+            d.line((x * k, 64 * k, (x + 6) * k, 82 * k), fill=INK, width=k * 3)
+        shape([(8, 82), (20, 78), (140, 78), (158, 84), (140, 95), (22, 95)], shade)
+        d.line([(12 * k, 85 * k), (152 * k, 85 * k)], fill=blue, width=k * 3)
+    for x in () if floats else (34, 118):
         d.line((x * k, 64 * k, x * k, 80 * k), fill=INK, width=k * 3)
         oval(x - 7, 76, x + 7, 90, (60, 60, 72, 255))
         oval(x - 2, 81, x + 2, 85, shade)
@@ -154,8 +159,8 @@ def plane():
     return Image.fromarray(px).convert("RGB").quantize(28, dither=Image.NONE).convert("RGBA"), px[:, :, 3]
 
 
-def plane_picture():
-    im, alpha = plane()
+def plane_picture(floats=False):
+    im, alpha = plane(floats)
     im.putalpha(Image.fromarray(alpha))
     return im
 

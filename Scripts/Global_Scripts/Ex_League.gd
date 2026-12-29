@@ -94,6 +94,7 @@ const FLIGHTS := {
 		"shut": "This one goes to Holon. You need an invitation, and I need a compass that works."},
 	"Pilot Bessie": {"to": HUB, "ask": "Back to the EX League? I've left the engine running. I couldn't work out how to stop it. Shall we go?"},
 }
+const PLANE_FULL := "This one goes to the EX League. It's got six seats and they're all taken until the spring. One of them's taken by a cello."
 const PLANE_LATE := "It's too dark to take off now. The runway's only lit by a man called Keith, and he's gone home. Come back in the morning."
 const PLANE_FOLLOWER := "Pokémon have to be in a Poké Ball for take-off. The last one pressed something. You'll have to take %s home first."
 
@@ -249,6 +250,8 @@ static func _pilot_steps(npc: Node) -> Array:
 	var flight: Dictionary = FLIGHTS[npc.npc_name]
 	if flight["to"] == FOREST and (not GameState.has_flag(HOLON_FLAG) or not Travel.is_built(FOREST)):
 		return [{"text": flight["shut"]}]
+	if not SecondPlayer.is_active():
+		return [{"text": PLANE_FULL}]
 	if Travel.too_late():
 		return [{"text": PLANE_LATE}]
 	if GameState.get_follower() != "":

@@ -2486,6 +2486,12 @@
       "sprite": "ExHall_01",
       "message_colour": "white",
       "friendly_name": "Rosamond"
+    },
+    "Pilot Amelia": {
+      "sprite": "ExPilot_01",
+      "message_colour": "blue",
+      "friendly_name": "Amelia",
+      "npc_type": "pilot"
     }
   },
   "opponents": {

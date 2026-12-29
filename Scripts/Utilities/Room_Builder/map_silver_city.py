@@ -623,6 +623,9 @@ def boats(t):
     x, base = PIER[1] + 10 + gallop.width // 2, 2260
     t.boat(gallop, x, base)
     t.extra["Boats/Moored"][2].alpha_composite(Image.open(train + "Sea_Gallop_Open_Lights.webp").convert("RGBA"), (x - gallop.width // 2, base - gallop.height))
+    # the seaplane from the EX League, nose to the harbour wall
+    from map_ex_hub import plane_picture
+    t.boat(plane_picture(floats=True), PIER[0] - 104, 2232)
     # the big one, under the cranes
     t.boat(drawn("1a_ship", 1, 720, colours=40), 500, 2356)
     for n, x, y in ((1, 2560, 2150), (4, 2480, 2300), (1, 1440, 2290)):
@@ -639,7 +642,7 @@ def trees(t):
 
 
 MARKERS = {"Station_Front": (2640, 910), "Hotel_Front": (2030, 896), "Rock_Pool_Olly": (3084, 1744), "Rock_Pool_Ellie": (3164, 1744), "Rock_Pool_Player": (3124, 1744),
-           "Docks_Alexander": (984, 1806), "Docks_Bill": (1028, 1806), "Boat_Arrival": (2024, 2210), "Boat_Captain": (2036, 2060), "Lake_Entrance": (AXIS, 96),
+           "Docks_Alexander": (984, 1806), "Docks_Bill": (1028, 1806), "Boat_Arrival": (2024, 2210), "Boat_Captain": (2036, 2060), "Plane_Arrival": (PIER[0] + 44, 2236), "Plane_Pilot": (PIER[0] + 18, 2252), "Lake_Entrance": (AXIS, 96),
            "Burglar_Start": (AXIS, 930), "Burglar_Escape": (AXIS - 40, 800), "Tower_Front": (2600, 1462), "Silver_Meet": (AXIS, 1080),
            "Gang_1": (708, 1286), "Gang_2": (780, 1300), "Gang_3": (850, 1286), "Gang_4": (930, 1304), "Gang_5": (1010, 1288), "Gang_6": (1110, 1304),
            "Gang_7": (1210, 1286), "Gang_8": (1320, 1304), "Gang_9": (1400, 1286), "Gang_10": (1500, 1304),
