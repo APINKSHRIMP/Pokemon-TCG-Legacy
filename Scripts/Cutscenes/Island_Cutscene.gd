@@ -1,10 +1,10 @@
 class_name IslandCutscene
 extends PartyCutscene
 ## SOUTHERN ISLAND: Ellie meeting the player off the boat the first time (arrive), and a day's
-## fishing off the pier with her and Olly the second (fishing). IslandStory says when.
+## fishing off the beach with her and Olly the second (fishing). IslandStory says when.
 
 const ELLIE_NPC := "Ellie On The Island"
-const OLLY_NPC := "Olly On The Pier"
+const OLLY_NPC := "Olly On The Beach"
 const NEAR := 30.0
 
 const ARRIVE := [
@@ -16,7 +16,7 @@ const ARRIVE := [
 	["Ellie", "Oh, and Alexander's just sent me a photo. It's a crane. He's not even in it."],
 ]
 const FISHING_HELLO := [
-	["Olly", "Look who it is! Pull up a bit of pier, mate, I've brought a spare rod."],
+	["Olly", "Look who it is! Pull up a bit of beach, mate, I've brought a spare rod."],
 	["Ellie", "He's brought four spare rods."],
 	["Olly", "I've been told I'm not allowed to talk about cards today. I'm on holiday. From my holiday."],
 ]

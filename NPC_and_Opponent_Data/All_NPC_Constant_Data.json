@@ -1849,7 +1849,7 @@
       "message_colour": "light_pink",
       "friendly_name": "Ellie"
     },
-    "Olly On The Pier": {
+    "Olly On The Beach": {
       "sprite": "1Olly_Jeans_Bag",
       "message_colour": "aqua",
       "friendly_name": "Olly"
@@ -2044,9 +2044,14 @@
       "friendly_name": "Hotel Guest",
       "message_colour": "light_blue"
     },
+    "Hotel Receptionist": {
+      "sprite": "NPC183",
+      "friendly_name": "Receptionist",
+      "message_colour": "dark_red"
+    },
     "Hotel Breakfast Gentleman": {
-      "sprite": "NPC198",
-      "friendly_name": "Old Gentleman",
+      "sprite": "NPC117",
+      "friendly_name": "Hungry Guest",
       "message_colour": "dark_red"
     },
     "Biscuit Conference Guest": {

@@ -578,11 +578,9 @@ def island():
     s.shore(shape("land"), (200, 168, 104))
     s.sand(shape("land"))
     s.im.paste((232, 204, 128), (0, 0), shape("way"))
-    clearing = shape("clearing")
     grass = shape("jungle")
     s.im.paste((104, 168, 64), (0, 0), grown(grass, 1))
     s.grass(grass)
-    s.forest(grown(grown(ImageChops.subtract(grown(grass, -2), grown(clearing, 1)), -2), 2))
     for name, tall in (("terrace", 5), ("hill", 5), ("peak", 8)):
         top = shape(name)
         for by, colour in ((tall + 1, (112, 72, 24)), (tall, (176, 120, 72))):
@@ -593,22 +591,20 @@ def island():
     s.forest(grown(shape("peak"), -3))
     for x, y in ((1440, 640), (1440, 706)):
         s.wood(x - 40, y - 8, x + 40, y + 22)
-    s.wood(*real.PIER)
-    s.wood(*real.DECK)
-    for x, y in ((956, 556), (1126, 548), (716, 806), (516, 1010), (330, 860), (876, 1064), (1096, 1024), (836, 960), (1210, 960), (1390, 986), (1540, 960), (1650, 850),
-                 (1748, 640), (1556, 1066), (1036, 420), (1160, 388), (980, 380), (1212, 420), (318, 640), (430, 720), (1600, 764), (1240, 1120), (160, 966), (1884, 402), (1890, 1246)):
+    s.wood(*real.DOCK)
+    for x, y in ((424, 480), (490, 410), (536, 380), (600, 370), (728, 370), (792, 350), (840, 400), (840, 510), (392, 540), (328, 620), (424, 670), (952, 415), (1128, 380),
+                 (1192, 425), (360, 940), (616, 890), (568, 1020), (936, 1115), (1176, 985), (1448, 875), (1576, 985), (1592, 780), (1688, 890), (1736, 780), (1884, 380), (160, 1090), (1896, 1230)):
         s.palm(x, y)
-    s.d.rectangle(s.at(840,535,932,592),fill=CYAN,outline=WHITE)
-    for x,y,c in ((1070,1048,CYAN),(1436,1060,RED),(354,772,CYAN),(1672,748,RED),(1330,1106,CYAN)):
+    for x, y, c in ((444, 870, RED), (532, 870, CYAN), (1344, 1005, CYAN), (1432, 1005, RED), (1520, 1005, CYAN), (1388, 1085, RED), (1476, 1085, CYAN)):
         s.d.ellipse(s.at(x-16,y-18,x+16,y+10),fill=c,outline=NAVY)
         s.d.line(s.at(x,y-16,x,y+10),fill=WHITE)
-    s.icon("bed", 1040, 600, "Southern_Island_Lodge")
-    s.icon("shop", 626, 790, "Southern_Island_Card_Hut")
-    s.icon("fish", 472, 866, "Southern_Island_Bait_Hut")
-    s.icon("gift", 1402, 820, "Southern_Island_Gift_Hut")
-    s.icon("cup", 1020, 746)
+    s.icon("bed", 1064, 620, "Southern_Island_Lodge")
+    s.icon("shop", 520, 710, "Southern_Island_Card_Hut")
+    s.icon("fish", 858, 980, "Southern_Island_Bait_Hut")
+    s.icon("gift", 790, 710, "Southern_Island_Gift_Hut")
+    s.icon("cup", 1296, 850)
     s.icon("trophy", 1438, 552, paint=GOLD)
-    s.icon("liner", 500, 1244)
+    s.icon("liner", 176, 890)
     return s
 
 

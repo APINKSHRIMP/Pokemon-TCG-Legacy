@@ -42,3 +42,6 @@ Draws five sheets and nothing else, saved in `D:\PKM TCG LEGACY\From ChatGPT`: `
 beside the real tiles. Do not wait for them: start with maps that don't need them. Scott, Glacia and Drake come from official or existing sprites, not from ChatGPT.
 
 Leave `C:\Pokemon TCG Legacy Astra` alone: unsaved work, no longer needed, but Olly's to delete.
+
+## Pictures from ChatGPT (29 December)
+Olly keeps `2_goldridge`, `3_aquarium`, `4_arena` and `5_ex_league` (D:\PKM TCG LEGACY\From ChatGPT): the right view. From `1_harbour` only the low stone quay with its steps may be used: the ship and both cranes are drawn flat from the side. New ones are asked for in `NEXT_CHATGPT.md` (`1a_ship`, `1b_cranes`). The right view is `Image_Assets/Map_Objects/ssanne.png`: from above, the top of everything visible.

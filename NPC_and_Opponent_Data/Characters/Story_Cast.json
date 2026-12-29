@@ -2290,7 +2290,7 @@
         ],
         "loop": false
       },
-      "Olly On The Pier": {
+      "Olly On The Beach": {
         "at": "Fishing_Olly",
         "fishing": true,
         "move": "idle_down",
@@ -2349,7 +2349,7 @@
             "kind": "npc",
             "says": {
               "meet": "Thou hast not signed up! Go to Keoni at the kiosk. I shall wait. I am very good at waiting.",
-              "repeat": "The kiosk is in the middle of the island. Thou cannot miss it. It hath a sign."
+              "repeat": "The kiosk is in the middle of the island. Thou cannot miss it. It hath stripes."
             }
           }
         ],

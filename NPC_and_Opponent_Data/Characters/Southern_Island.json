@@ -11,10 +11,7 @@
   "npcs": {},
   "opponents": {
     "Islander Emlyn": {
-      "at": [
-        846,
-        599
-      ],
+      "at": [1070, 440],
       "move": "idle_random",
       "says": {
         "meet": "My paint water and my squash are the same colour. Keep an eye on me.",
@@ -26,10 +23,7 @@
       "sleeve": "Mew_5"
     },
     "Islander Gethin": {
-      "at": [
-        730,
-        437
-      ],
+      "at": [792, 494],
       "move": "idle_random",
       "says": {
         "meet": "The birds nicked my bootlaces while I was in the hammock.",
@@ -41,10 +35,7 @@
       "sleeve": "Dragonite_2"
     },
     "Islander Seren": {
-      "at": [
-        1335,
-        560
-      ],
+      "at": [1300, 550],
       "move": "idle_random",
       "says": {
         "meet": "I carried my tent all the way up here by myself. Dad's got the poles. Dad's on the boat.",
@@ -56,10 +47,7 @@
       "sleeve": "Sandygast"
     },
     "Islander Eira": {
-      "at": [
-        1176,
-        612
-      ],
+      "at": [488, 890],
       "move": "idle_random",
       "says": {
         "meet": "I was promised a lie-in. The birds had other ideas.",
@@ -71,10 +59,7 @@
       "sleeve": "Togepi_2"
     },
     "Islander Isobel": {
-      "at": [
-        699,
-        563
-      ],
+      "at": [482, 596],
       "move": "idle_random",
       "says": {
         "meet": "I've grown a tomato the size of my head.",
@@ -86,10 +71,7 @@
       "sleeve": "Venusaur_Tropical"
     },
     "Islander Cai": {
-      "at": [
-        741,
-        1051
-      ],
+      "at": [600, 1126],
       "move": "idle_random",
       "says": {
         "meet": "I put my lunch in a tin to keep the rats out.",
@@ -101,10 +83,7 @@
       "sleeve": "Meowth"
     },
     "Islander Mabli": {
-      "at": [
-        474,
-        562
-      ],
+      "at": [524, 520],
       "move": "idle_random",
       "says": {
         "meet": "I count spots for the island wildlife survey.",
@@ -116,10 +95,7 @@
       "sleeve": "Pokemon_Blocks_2"
     },
     "Islander Eleri": {
-      "at": [
-        1148,
-        804
-      ],
+      "at": [1180, 700],
       "move": "idle_random",
       "says": {
         "meet": "I sing at weddings. Usually right up until the guests nod off.",
@@ -131,10 +107,7 @@
       "sleeve": "Jigglypuff"
     },
     "Islander Branwen": {
-      "at": [
-        592,
-        663
-      ],
+      "at": [586, 622],
       "move": "idle_random",
       "says": {
         "meet": "I planted those flowers for the butterflies.",
@@ -146,10 +119,7 @@
       "sleeve": "Floral_Flurry"
     },
     "Islander Vaughan": {
-      "at": [
-        1174,
-        1104
-      ],
+      "at": [1150, 1178],
       "move": "idle_random",
       "says": {
         "meet": "Something in the shallows shook my hand.",
@@ -161,10 +131,7 @@
       "sleeve": "Jellicent"
     },
     "Islander Ffion": {
-      "at": [
-        892,
-        1016
-      ],
+      "at": [560, 1074],
       "move": "idle_random",
       "says": {
         "meet": "My little brother keeps splashing me from behind that palm.",
@@ -176,10 +143,7 @@
       "sleeve": "Squirtle_2"
     },
     "Islander Idris": {
-      "at": [
-        613,
-        973
-      ],
+      "at": [366, 716],
       "move": "idle_random",
       "says": {
         "meet": "I know a sea shanty with eighty verses.",
@@ -191,14 +155,11 @@
       "sleeve": "Lapras_2"
     },
     "Islander Osian": {
-      "at": [
-        1196,
-        697
-      ],
+      "at": [1210, 820],
       "move": "idle_random",
       "says": {
         "meet": "Two steps left, one step right. That's how I got here.",
-        "repeat": "I was trying to get to the pier.",
+        "repeat": "I was trying to get to the boat.",
         "first_win": "You led that one beautifully.",
         "rematch_win": "One step forward, two steps back. That's always been my trouble.",
         "loss": "Same again, with feeling?"
@@ -206,10 +167,7 @@
       "sleeve": "Oricorio_Red"
     },
     "Islander Nerys": {
-      "at": [
-        1570,
-        899
-      ],
+      "at": [1560, 760],
       "move": "idle_random",
       "says": {
         "meet": "I booked a return ticket for yesterday.",
@@ -221,10 +179,7 @@
       "sleeve": "24_Slowpoke"
     },
     "Islander Rhys": {
-      "at": [
-        1293,
-        995
-      ],
+      "at": [1432, 1144],
       "move": "idle_random",
       "says": {
         "meet": "I've been teaching the little ones to float.",
@@ -236,10 +191,7 @@
       "sleeve": "Squirtle"
     },
     "Islander Elin": {
-      "at": [
-        799,
-        789
-      ],
+      "at": [1330, 846],
       "move": "idle_random",
       "says": {
         "meet": "I've tried every flavour of ice cream here.",
@@ -251,10 +203,7 @@
       "sleeve": "Oricorio_Pink"
     },
     "Islander Lowri": {
-      "at": [
-        1224,
-        879
-      ],
+      "at": [1590, 606],
       "move": "idle_random",
       "says": {
         "meet": "Do you know what's worse than hay fever?",
@@ -266,10 +215,7 @@
       "sleeve": "Energy_Grass"
     },
     "Islander Wyn": {
-      "at": [
-        1513,
-        739
-      ],
+      "at": [1514, 736],
       "move": "idle_random",
       "says": {
         "meet": "My coach said to run up the steps whenever I get cross.",

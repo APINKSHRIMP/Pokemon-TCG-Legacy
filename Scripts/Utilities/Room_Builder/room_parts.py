@@ -31,21 +31,6 @@ def counter(w, style="wood", *things):
     return on_top(base, *things) if things else base
 
 
-def reception(w, row=0.3):
-    """The curved front desk, wide enough for a lobby."""
-    whole = cut("Hospital", 5, row, 9, row + 2.6, trimmed=False)
-    left, right = whole.crop((0, 0, 14, whole.height)), whole.crop((50, 0, 64, whole.height))
-    middle = whole.crop((14, 0, 50, whole.height))
-    middle.paste((0, 0, 0, 0), (0, 0, 36, 17))
-    out = Image.new("RGBA", (w, whole.height))
-    for x in range(14, w - 14, 36):
-        out.paste(middle, (x, 0))
-    out.paste((0, 0, 0, 0), (w - 14, 0, w, whole.height))
-    out.paste(left, (0, 0))
-    out.paste(right, (w - 14, 0))
-    return trim(out)
-
-
 def booster(colour):
     """A booster pack, 7x10."""
     c = colour + (255,)
@@ -173,34 +158,6 @@ def tuba():
         for x, c in enumerate(row):
             if c in inks:
                 out.putpixel((x, y), inks[c])
-    return out
-
-
-def soap_trolley():
-    """The chambermaid's trolley: towels and little soaps on top, a sack of washing below."""
-    metal, light = (150, 160, 186, 255), (214, 222, 236, 255)
-    out = Image.new("RGBA", (30, 30))
-    for x in (1, 27):
-        out.paste(LINE, (x - 1, 6, x + 3, 27))
-        out.paste(metal, (x, 7, x + 2, 26))
-        out.paste(LINE, (x - 1, 26, x + 3, 30))
-        out.paste((96, 96, 118, 255), (x, 27, x + 2, 29))
-    for y in (12, 23):
-        out.paste(LINE, (0, y, 30, y + 4))
-        out.paste(light, (1, y + 1, 29, y + 2))
-        out.paste(metal, (1, y + 2, 29, y + 3))
-    out.paste((120, 126, 156, 255), (3, 16, 27, 23))
-    for i, c in enumerate(((250, 250, 252, 255), (150, 196, 232, 255), (250, 250, 252, 255))):
-        out.paste(LINE, (3, 2 + i * 3, 14, 6 + i * 3))
-        out.paste(c, (4, 3 + i * 3, 13, 5 + i * 3))
-    for i, c in enumerate(((246, 164, 190), (250, 222, 130), (160, 222, 176), (246, 164, 190))):
-        x, y = 16 + i % 2 * 6, 9 - i // 2 * 4
-        out.paste(LINE, (x, y - 1, x + 5, y + 3))
-        out.paste(c + (255,), (x + 1, y, x + 4, y + 2))
-        out.putpixel((x + 1, y), CAP)
-    out.paste(LINE, (6, 15, 24, 23))
-    out.paste((236, 228, 212, 255), (7, 16, 23, 23))
-    out.paste((206, 194, 178, 255), (7, 20, 23, 23))
     return out
 
 

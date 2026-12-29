@@ -580,3 +580,35 @@ class Room(Area):
         """A door in the back wall."""
         self.put(im, cx - im.width // 2, self.wall - im.height)
         self.door(target, cx, self.wall - 3, "below")
+
+
+class TimberRoom(Area):
+    """A room built from Celeste Harbour's own hotel tiles: planks to the edge, a timber and plaster wall,
+    a doormat lying on the last row of the floor. The top row stays empty for a chimney."""
+
+    def __init__(self, name, cols, rows, script=None):
+        super().__init__(name, cols, rows, script)
+        self.wall = 3 * T
+        inn = sheet("half:Hotel_Bar_Interior")
+        planks = inn.crop((192, 112, 224, 128))
+        for y in range(self.wall, self.h, T):
+            for x in range(-(y // T % 2) * T, self.w, planks.width):
+                self.ground.paste(planks, (x, y))
+        panel, post = inn.crop((20, 0, 28, 32)), inn.crop((33, 0, 39, 32))
+        for x in range(0, self.w, panel.width):
+            self.ground.paste(panel, (x, T))
+        for x in range(2 * T - T // 2, self.w, 3 * T):
+            self.ground.paste(post, (x - post.width // 2, T))
+        self.solid(0, 0, self.w, self.wall - HEAD_ROOM)
+        self.solid(-T, 0, T, self.h)
+        self.solid(self.w, 0, T, self.h)
+        self.solid(0, self.h, self.w, T)
+
+    hang = Room.hang
+    wall_door = Room.wall_door
+
+    def way_out(self, target, mat, x=None):
+        x = x or self.w // 2
+        self.put(mat, x - mat.width // 2, self.h - mat.height)
+        self.door(target, x, self.h - 4)
+        self.spawn = (x, self.h - 34)
