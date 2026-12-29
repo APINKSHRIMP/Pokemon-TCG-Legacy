@@ -3601,14 +3601,14 @@
       "stars": 5
     },
     "School Kid Toby": {
-      "prize_cards": 2,
+      "prize_cards": 4,
       "coin_reward": "Raichu Gold",
       "sprite": "SchoolKid_M",
       "music": "Jolly_battle (Pinball Hi Score Screen)",
-      "cash_reward": "50",
+      "cash_reward": "120",
       "deck": "Gigashock",
       "message_colour": "yellow",
-      "stars": 1
+      "stars": 4
     },
     "Preschooler Poppy": {
       "prize_cards": 2,
@@ -3655,10 +3655,10 @@
       "coin_reward": "Nidoqueen Pink",
       "sprite": "YoungCouple",
       "music": "Jolly_battle 2 (Pinball Catchem Evolution in Red Field)",
-      "cash_reward": "95",
+      "cash_reward": "125",
       "deck": "Boyfriend and Girlfriend",
       "message_colour": "light_pink",
-      "stars": 2
+      "stars": 4
     },
     "Juggler Casper": {
       "prize_cards": 4,

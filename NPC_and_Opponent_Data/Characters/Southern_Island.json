@@ -8,7 +8,17 @@
       "period": 4
     }
   },
-  "npcs": {},
+  "npcs": {
+    "MR.DEBUG": {
+      "at": [716, 728],
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "says": {
+        "meet": "I AM MR.DEBUG",
+        "repeat": "I AM MR.DEBUG"
+      }
+    }
+  },
   "opponents": {
     "Islander Emlyn": {
       "at": [1070, 440],

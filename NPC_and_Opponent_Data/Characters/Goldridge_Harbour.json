@@ -9,6 +9,15 @@
     }
   },
   "npcs": {
+    "MR.DEBUG": {
+      "at": [1632, 1958],
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "says": {
+        "meet": "I AM MR.DEBUG",
+        "repeat": "I AM MR.DEBUG"
+      }
+    },
     "Cable Operator Hamish": {
       "at": "Cable_Operator",
       "move": "idle_down",

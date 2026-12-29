@@ -324,6 +324,11 @@ func opponent_setup_pokemon_from_hand() -> void:
 		bench_pokemon.current_location = "bench"
 		bench_pokemon.placed_on_field_this_turn = true
 		main.opponent_bench.append(bench_pokemon)
+	for bench_pokemon in main.opponent_starting_bench:
+		bench_pokemon.current_location = "bench"
+		bench_pokemon.placed_on_field_this_turn = true
+		main.opponent_bench.append(bench_pokemon)
+	main.opponent_starting_bench = []
 	
 	# Update displays
 	main.display_pokemon(true)  # true = opponent

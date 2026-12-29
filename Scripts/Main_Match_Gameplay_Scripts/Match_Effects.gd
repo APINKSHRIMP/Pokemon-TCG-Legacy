@@ -50,6 +50,7 @@ extends Node
 #   no_self_damage           {}                                 attacks never hurt their own attacker
 #   heads_chance             {percent:75}                       own coin flips land on heads X% of the time
 #   attack_energy_to_hand    {}                                 Energy discarded by an attack's own cost or effect returns to hand
+#   starting_bench           {card_id:"basep-99", count:3}     the opponent's Bench holds that many copies from the start, taken out of the deck
 #   starting_stadium         {card_id:"gym1-115"}              that Stadium is in play from the start, an extra card on top of the deck
 #
 # "pokemon_name" is optional on attack_damage_bonus, damage_reduction, no_weakness, no_self_damage, heads_chance,
@@ -81,7 +82,7 @@ const KNOWN_TYPES := [
 	"energy_attach_full_heal", "energy_attach_halve_hp", "evolve_full_heal", "extra_energy_per_turn",
 	"max_hp_modifier", "poison_damage_multiplier", "bench_size_limit", "opening_hand_size",
 	"attack_damage_bonus", "damage_reduction", "no_weakness", "no_self_damage", "heads_chance",
-	"attack_energy_to_hand", "starting_stadium",
+	"attack_energy_to_hand", "starting_stadium", "starting_bench",
 ]
 
 # ── Setup ─────────────────────────────────────────────────────────────────────────────────
@@ -385,6 +386,18 @@ func starting_stadium() -> Dictionary:
 			return e
 	return {}
 
+# Takes the cards the opponent's Bench opens with out of `deck`. One Basic Pokemon always stays behind for the opening hand.
+func take_starting_bench(deck: Array) -> Array:
+	var out := []
+	for e in effects:
+		if e["type"] != "starting_bench":
+			continue
+		var copies: Array = deck.filter(func(c) -> bool: return c.uid == str(e.get("card_id", "")))
+		for c in copies.slice(0, mini(int(e.get("count", 1)), copies.size() - 1)):
+			deck.erase(c)
+			out.append(c)
+	return out
+
 # ── Announcement ──────────────────────────────────────────────────────────────────────────
 
 # One human-readable uppercase line per effect. The start of each game leaves the Stadium out (`with_stadium`
@@ -405,7 +418,7 @@ static func describe_entries(raw: Array) -> Array:
 		var line := _describe_effect(e)
 		if line == "":
 			continue
-		if e["type"] == "starting_stadium":
+		if e["type"] in ["starting_stadium", "starting_bench"]:
 			lines.append(line)
 			continue
 		match str(e.get("applies_to", "both")):
@@ -532,6 +545,8 @@ static func _describe_effect(e: Dictionary) -> String:
 			return "BENCH IS LIMITED TO %d POKÉMON" % int(e.get("size", 5))
 		"opening_hand_size":
 			return "OPENING HANDS ARE %d CARDS" % int(e.get("count", 7))
+		"starting_bench":
+			return "%d MORE %s START ON THE OPPONENT'S BENCH" % [int(e.get("count", 1)), str(GameDataManager.card(str(e.get("card_id", ""))).get("name", "POKÉMON")).to_upper()]
 		"starting_stadium":
 			return "%s IS IN PLAY FROM THE START" % str(GameDataManager.card(str(e.get("card_id", ""))).get("name", "A STADIUM")).to_upper()
 	return ""

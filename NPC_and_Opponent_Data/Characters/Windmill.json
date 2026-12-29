@@ -31,7 +31,8 @@
       },
       "sleeve": "Ancient",
       "match_effects": [
-        {"type": "max_hp_modifier", "amount": 40, "applies_to": "opponent"}
+        {"type": "max_hp_modifier", "amount": 40, "applies_to": "opponent"},
+        {"type": "starting_bench", "card_id": "basep-99", "count": 3}
       ]
     }
   }

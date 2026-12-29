@@ -9,6 +9,15 @@
     }
   },
   "npcs": {
+    "MR.DEBUG": {
+      "at": [1240, 1436],
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "says": {
+        "meet": "I AM MR.DEBUG",
+        "repeat": "I AM MR.DEBUG"
+      }
+    },
     "Ferryman Fergal": {
       "at": "Boat_Captain",
       "move": "idle_down",

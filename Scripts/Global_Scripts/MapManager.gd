@@ -3121,7 +3121,7 @@ func _on_player_npc_interact(npc: Node):
 		_show_message_with_choices(npc.repeat_text if buyer_seen else npc.meet_text)
 		return
 
-	# Mr.Debug (Celeste Harbour): his line, then a Yes/No into the DEL debug menu.
+	# Mr.Debug (every major map): his line, then a Yes/No into the DEL debug menu.
 	if npc.npc_type == "debug_menu":
 		npc.mark_as_met()
 		npc.refresh_bubble()

@@ -131,13 +131,18 @@
 			"era": "ex"
 		},
 		{
-			"set_id": "ex11",
-			"set_name": "EX Delta Species",
+			"set_id": "ex16",
+			"set_name": "EX Power Keepers",
 			"era": "ex"
 		},
 		{
 			"set_id": "ex12",
 			"set_name": "EX Legend Maker",
+			"era": "ex"
+		},
+		{
+			"set_id": "ex11",
+			"set_name": "EX Delta Species",
 			"era": "ex"
 		},
 		{
@@ -153,11 +158,6 @@
 		{
 			"set_id": "ex15",
 			"set_name": "EX Dragon Frontiers",
-			"era": "ex"
-		},
-		{
-			"set_id": "ex16",
-			"set_name": "EX Power Keepers",
 			"era": "ex"
 		},
 		{

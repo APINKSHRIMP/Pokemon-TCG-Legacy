@@ -3620,16 +3620,12 @@
       "sleeve": "PikaPikachu_YE",
       "when": [
         {
-          "days": "1",
-          "times": "M,A"
-        },
-        {
-          "days": "2",
-          "times": "A,E"
-        },
-        {
           "days": "5",
           "times": "M"
+        },
+        {
+          "days": "6",
+          "times": "A,E"
         },
         {
           "days": "7",
@@ -3798,12 +3794,8 @@
       "sleeve": "Wigglytuff",
       "when": [
         {
-          "days": "4",
+          "days": "6",
           "times": "A,E"
-        },
-        {
-          "days": "5",
-          "times": "E"
         },
         {
           "days": "7",

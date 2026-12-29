@@ -122,6 +122,7 @@ var player_discard_pile: Array = []
 var opponent_hand: Array = []
 var opponent_deck: Array = []
 var opponent_bench: Array = []
+var opponent_starting_bench: Array = []   # MATCH EFFECTS starting_bench: waiting for the opponent to put its Active down
 var opponent_prize_cards = []
 var opponent_active_pokemon: card_object = null
 var opponent_discard_pile: Array = []
@@ -6508,6 +6509,7 @@ func setup_opponent(opponent_id: String):
 	# Load the deck from the opponent data folder file
 	opponent_deck = load_deck_from_file(opponent_deck_path)
 	tutorial.stack_deck(opponent_deck, true)
+	opponent_starting_bench = match_effects.take_starting_bench(opponent_deck)
 
 	# Draw opening cards and mulligan (opening_hand_size match effect may override the count)
 	opponent_hand = draw_opening_hand(opponent_deck, match_effects.opening_hand_size(true), _opening_needs(true))
