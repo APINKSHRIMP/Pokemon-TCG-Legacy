@@ -1,6 +1,8 @@
 # The next Claude: what to do
 
 ## Read first
+**`CHAPTERS_3_AND_4.md` is the current job (29 December): what Olly wants next, in which order, and what is newer than the decisions.**
+
 0. `MAP_CHANGES_2026-12-29.md`: Olly's second round of map notes and the four jobs that come from them. It wins over the map notes below.
 1. `DECISIONS_2026-12-26.md`, all of it. Section 9 wins over the rest, the file wins over every older story document.
 2. `Map_Pictures/NOTES.md`: Olly's notes on every map, word for word, next to the pictures they are about. Local only, not in git.

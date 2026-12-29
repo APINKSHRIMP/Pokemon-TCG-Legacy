@@ -1,0 +1,70 @@
+# Finish chapters 1 to 3, then build chapter 4
+
+Written 29 December 2026 for a fresh Claude. The first part is what Olly asked for that day; everything marked (S) is a suggestion that Olly can change and you may improve.
+`DECISIONS_2026-12-26.md` stays the rulebook (its section 9 wins inside it). **Where this file says something newer, this file wins.**
+
+## 1. What Olly asked for (29 December, his order)
+1. **Chapters 1 to 3 completely, 100% finished:** from Base Set and the Gym Challenge, through Neo and the VS leaders and the e-Card Championship, to the EX League with all eleven of its sets, plus a mini story for every sub-area, plus the Team Rocket storyline with Magma and Aqua.
+2. **Then chapter 4, delta species:** a new story in Holon.
+   - The second player goes there **as the winner of the last tournament**, to join the super elite card players who are investigating the delta species.
+   - It starts in **Mirage Forest** with the Mirage Forest cards (Legend Maker). Through the forest to **Holon**: Delta Species and Holon Phantoms cards, a complete story chapter with some kind of boss at the end. Then to the **crystal island** for the last two sets
+     (Crystal Guardians, Dragon Frontiers) with a whole story and plot line of its own.
+   - Some of the scientists are the well-known names from the delta species cards (the Holon researchers on the Trainer cards: look them up through `GameDataManager`, ex11 and ex13).
+   - **Alexander plays into the story here.** Ellie and Olly make cameos.
+   - **The first player takes no part.** You can swap to that player, but they can go neither to the EX League nor to any chapter 4 place.
+3. **More story everywhere, chapters 1 to 4**, "as much story as you can to flesh the world out": mostly mundane. "It's a card game and we're entering tournaments. Just every day life style storylines and hanging out with friends to win the tournaments." Nothing crazy, mythical or legendary.
+
+### How that fits with the decisions of 26 December
+- The first player can't be **played** in the EX League. They still stand there as the fourth and last final opponent, silent ("..."), as decided on the 26th.
+- "Winner of the last tournament" is the reason for the invitation. That you start with a given deck and none of your own cards also stays (the locker: cards from outside "go wrong" there).
+- Legend Maker opens in Mirage Forest, Delta Species and Holon Phantoms in the village, Crystal Guardians and Dragon Frontiers on the crystal island.
+- Order in game: ex16 Power Keepers closes chapter 3; ex12, ex11, ex13, ex14, ex15 are chapter 4.
+
+## 2. Where things stand (29 December)
+- **Chapter 1:** built and playable. **Chapter 2 and 2.5:** built and playable; all maps redrawn, see `MAP_CHANGES_2026-12-29.md`. Olly's new notes on them come first, always.
+- **Chapter 3:** only the groundwork: second player, passport, swapping, handover, 24 tested Ruby & Sapphire/Sandstorm decks in `Chapter_3/Inbox`. No map, no opponent placed, no story. The EX League island is already drawn on the phone's world map (`world_map.py`, under mist).
+- **Chapter 4:** nothing but the decisions, and `Map_Pictures/HOLON_CANVAS.md` (read that text, never the canvas pictures).
+- **Art:** `D:\PKM TCG LEGACY\From ChatGPT`. For chapter 3: 62 to 83, 100, 103 to 107, 117 to 119, 134, 135, 145 to 149, 157 to 161, 168 to 170, 176, 206, 216, 217, 277 to 281, 297, 298, 305. For chapter 4: 20s, 84 to 91, 108, 120, 150 to 152, 162 to 164, 172, 173, 175, 218. New ones follow from `LIST_4.md` and `LIST_5.md` there.
+- **Missing sprites:** Scott, Glacia, Drake (official art first). Look for the Holon researchers too.
+
+## 3. The work, in order
+Commit after each step; each step must be playable on its own.
+
+**A. Make chapters 1 to 2.5 airtight.** Play through on the test tools from a new game to the end of the Championship: every day, every scene (many have never been followed to their end, `DEBUG` cutscene menu, `--film`), every opponent winnable, every card obtainable, no dead ends, every reward given. Write a short list of what is missing, then fix it. Then the small stories (section 4).
+
+**B. EX League, the frame:** travel by plane (first time a scene, afterwards quick), the hub, shops with ex1 and ex2, Scott, always-on Stadiums that can't be replaced, boss bonus rules, miniboss and final boss gates, medals, the Elite Four building. A few hub opponents, playable from start to finish with placeholders in the four areas.
+
+**C. The four areas, one after the other, complete each time** (map, day and night, music, opponents with decks, miniboss, final boss, shop, story): camp with the Rocket storyline first, then desert, space, city.
+
+**D. The end of chapter 3:** all minibosses open Power Keepers, the four Elite Four, then Ellie, Olly, Alexander and the first player; the handover; swapping; credits.
+
+**E. Chapter 4:** forest, village and lake, crystal island, each complete in the same way.
+
+**F. A full run through everything**, then a list of what only Olly can judge.
+
+## 4. Story ideas (S)
+Tone: dry British humour, low stakes, everyone likes cards. Nobody evil, nothing to save. Each story is three to five short scenes spread over days, mostly talk on the way to something, never a wall of text; every one ends in a match, a small present or a good joke.
+
+**Everywhere in chapters 1 to 2.5:** neighbours with something going on that moves a little each day. (S) The fish shop's rota nobody can read. Two old men who have been playing the same match for years and need a third person to look up a rule. A child saving up for one pack who finally opens it with you there. Somebody who lent out a card and is too polite to ask for it back. Ellie trying to learn to cook one dish before the Championship. Olly's lucky hat goes through the wash.
+
+**Chapter 3, the hub:** (S) Scott, who arranged everything except enough chairs. A queue that everybody joins without knowing what it's for. A runner who keeps the scoreboard by hand. The friends don't say they'll be in the final; you find out.
+- **Camp:** as decided: costume from both sides, harmless rivalry, then Giovanni the businessman makes peace, for a share of the snack stall. Archie and Maxie used to be flatmates (S).
+- **Desert:** (S) a digging club that has found three sealed tombs, and a tea urn they're much prouder of. Are the Regis real? Nobody gets a proper answer, and the club is happier that way.
+- **Space:** (S) a rocket that has been about to start for eleven days; the reason is always something small. A psychic who foresees everything one minute too late.
+- **City:** (S) the kimono sisters each believe their own Eevee evolution is the sensible one. They haven't agreed on a restaurant either.
+
+**Chapter 4** (S, the plot in one line each):
+- **Mirage Forest:** the invitation comes with a map that is wrong. You walk through with a small group of other winners who all pretend not to be lost. Miniboss: the one who has been "nearly there" for two days.
+- **Holon:** the tower's waves change Pokemon's types, and with that every deck. The researchers can't agree why. You help the way a card player can: play matches with each one's theory as the rule (one bonus rule per scientist), write down what happens. Alexander arrives as Silph's man, for the first time with a job somebody checks. He measures honestly, finds that it's Silph's own old transmitter, and has to say so out loud. That is his story: he does it. The boss is the head researcher, who would rather play for the last word than read the report.
+- **Crystal island:** the quiet place where the elite players go when the tower is off. The crystals hum, the types come out new every day, and there is one last informal tournament without prize money, which everyone takes far more seriously than all the others. You find out who the others are when they aren't competing. Ellie and Olly turn up on a day trip. Alexander decides what he does next. The final boss plays the best deck in the game and the best loser in the game. At the end you're asked to write the invitation for the next one.
+
+## 5. Never
+Everything in the "Goes" lists and among the vetoes: always-visible displays in the overworld, progress bars for time, multi-pack buying, an owned mark in the holo shop, pack odds, number counters for Bench and Prizes, sample hands, sudden death, "Sixty-One", conspiracies about who pays or who draws the cards, Emerand and all its people, removal van or house move, Silph in Goldridge, a mountain above the clouds. No threats to the world, no villains.
+
+## 6. How to work
+- Maps: `MAP_CHANGES_2026-12-29.md`, rules and "How to work". Each area its own character; every edge closed by something natural; people never hidden, keepers at their till; water, fire and flags move (`Living_Maps`); afterwards `world_map.py` again.
+- Decks: only official cards of the right sets, 60 cards, no mixed eras; strong enough by simulation; `restrictions` and `match_effects` for the bosses.
+- Everything the player can reach must be saved, survive a reload and work for both players (`SecondPlayer`).
+- One fresh agent per large, separate piece, two or three at once at most, each with its own files and its own test slots; check their result yourself, with pictures.
+- Show Olly pictures of each finished area, before and after where there is one, and one short film per chapter. The final message is all Olly reads.
+- Keep this file up to date: mark what is done, with the commit.
