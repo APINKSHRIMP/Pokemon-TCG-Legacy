@@ -10,6 +10,7 @@ func get_default_spawn() -> Vector2: return DEFAULT_SPAWN_POSITION
 func get_map_data_name() -> String: return "Verdant_Forest"
 func uses_time_of_day() -> bool: return true
 
+const ForestMagic := preload("res://Scripts/Map_Scripts/Forest_Magic.gd")
 const WindmillKeyCutscene := preload("res://Scripts/Cutscenes/Windmill_Key_Cutscene.gd")
 
 const WINDMILL_SCENE := "res://Scenes/Map_Scenes/Windmill.tscn"
@@ -17,6 +18,8 @@ const WINDMILL_DOOR := "Windmill_Door"   # the Interactables shape
 const WINDMILL_LOCKED_TEXT := "An old locked door. Doesn't even look sturdy, you could probably push the door open if you tried hard enough but that would be vandalism!"
 const WINDMILL_KEY_SNAPPED_TEXT := "The old rusted key snapped in the lock!"
 const WINDMILL_SEALED_TEXT := "Huh? No sign of a keyhole at all and the door is jammed tight?!"
+
+var _magic: ForestMagic
 
 ## Morning 5: the forest has just reopened (ForestReopening) and Ellie and Alexander are
 ## waiting at the crossroad (ForestTrioCutscene).
@@ -50,6 +53,14 @@ func on_interactable(shape_name: String) -> bool:
 func _scene_setup():
 	var time_of_day: String = GameState.get_time()
 	set_time_of_day(time_of_day)
+	_magic = ForestMagic.new()
+	add_child(_magic)
+	move_child(_magic, _player.get_index())
+	_magic.setup(_player)
+
+func refresh_time_visuals() -> void:
+	super.refresh_time_visuals()
+	_magic.show_hour(GameState.clock_hours())
 
 # Colours come from the time-of-day grade (BaseMapScene); this only handles what the time
 # switches on or off.
