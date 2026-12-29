@@ -10,8 +10,12 @@ import json
 import os
 import re
 import struct
+import sys
 
 from PIL import Image
+
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from shared_file import alone
 
 PROJECT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 PACK = os.path.join(os.path.expanduser("~"), "Downloads", "PAID_FOR_INTERIORS", "1_Interiors", "16x16")
@@ -461,11 +465,12 @@ class Area:
         if not self.signs:
             return
         path = os.path.join(PROJECT, "Map_Data", "Interactables_Data.json")
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-        data[self.name] = {name: text for name, text, *_ in self.signs}
-        with open(path, "w", encoding="utf-8", newline="\n") as f:
-            f.write(json.dumps(data, ensure_ascii=False, indent="\t") + "\n")
+        with alone(path):
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+            data[self.name] = {name: text for name, text, *_ in self.signs}
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(json.dumps(data, ensure_ascii=False, indent="\t") + "\n")
 
     def _script(self):
         """The map script keeps the spawn point, so it is moved with the room."""

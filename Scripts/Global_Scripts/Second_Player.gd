@@ -69,6 +69,7 @@ static func _open_the_world() -> void:
 	for flag: String in done:
 		GameState.set_flag(flag)
 	GameState.add_item_to_collection(Travel.PASS_ITEM)
+	GameState.add_item_to_collection(MapManager.TRACKER_ITEM)
 	var clocks := {}
 	for region: String in FIRST_DAYS:
 		clocks[region] = {"date": FIRST_DAYS[region], "hour": FIRST_HOUR}

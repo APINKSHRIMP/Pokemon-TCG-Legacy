@@ -150,6 +150,13 @@ const SHEETS := {
 		# Left still on purpose: flower box (28,21-22).
 	],
 	"res://Image_Assets/Map_Sheets/Image_Sheets/EX_Hub.png": TOWN_KIT,
+	"res://Image_Assets/Map_Sheets/Image_Sheets/EX_Camp.png": TOWN_KIT,
+	"res://Image_Assets/Map_Sheets/Image_Sheets/EX_Desert.png": TOWN_KIT,
+	"res://Image_Assets/Map_Sheets/Image_Sheets/EX_Space.png": TOWN_KIT,
+	"res://Image_Assets/Map_Sheets/Image_Sheets/EX_City.png": TOWN_KIT,
+	"res://Image_Assets/Map_Sheets/Image_Sheets/Holon_Mirage_Forest.png": TOWN_KIT,
+	"res://Image_Assets/Map_Sheets/Image_Sheets/Holon_Village.png": TOWN_KIT,
+	"res://Image_Assets/Map_Sheets/Image_Sheets/Holon_Crystal_Island.png": TOWN_KIT,
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Goldridge_Harbour.png": TOWN_KIT,
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Goldridge_Mine.png": TOWN_KIT,
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Goldridge_Ridge.png": TOWN_KIT,

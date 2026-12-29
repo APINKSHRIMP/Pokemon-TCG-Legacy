@@ -23,6 +23,8 @@ import re
 import sys
 from pathlib import Path
 
+from shared_file import alone
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "Scripts/Utilities"), str(ROOT / "Scripts/Utilities/Room_Builder")]
 DATA = ROOT / "NPC_and_Opponent_Data"
@@ -133,8 +135,7 @@ def take_turns(people, days, crowd):
 def build(name, check, art):
     plan = json.loads((LISTS / (name + ".json")).read_text(encoding="utf-8"))
     library, faults = Library(), []
-    text = CONSTANTS.read_text(encoding="utf-8")
-    known = json.loads(text)
+    entries, known = [], json.loads(CONSTANTS.read_text(encoding="utf-8"))
     others = {}
     for path in LISTS.glob("*.json"):
         if path.stem != name:
@@ -199,7 +200,7 @@ def build(name, check, art):
                             import numbered_coins_build as mint
                             mint.coin(plan["coin"], number, plan["emblems"][number % len(plan["emblems"])], mint.METALS[(number * 3 + number // 10) % len(mint.METALS)])
                 entry.update(p.get("extra", {}))
-                text = put_in(text, kind, who, entry)
+                entries.append((kind, who, entry))
             row = {k: p[k] for k in STAFF_ORDER if k in p}
             row.setdefault("move", "idle_down")
             if kind == "opponents":
@@ -223,8 +224,12 @@ def build(name, check, art):
         print("  !", f)
     print("%s: %d npcs, %d opponents, %d mistakes" % (name, len(plan.get("npcs", [])), len(plan.get("opponents", [])), len(faults)))
     if not check:
-        json.loads(text)
-        CONSTANTS.write_text(text, encoding="utf-8", newline="\n")
+        with alone(CONSTANTS):   # another area's people may have gone in meanwhile
+            text = CONSTANTS.read_text(encoding="utf-8")
+            for kind, who, entry in entries:
+                text = put_in(text, kind, who, entry)
+            json.loads(text)
+            CONSTANTS.write_text(text, encoding="utf-8", newline="\n")
         (DATA / "Characters" / (name + ".json")).write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 

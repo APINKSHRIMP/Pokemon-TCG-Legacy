@@ -75,6 +75,11 @@ MAPS = {
     "Fish_Shop_Downstairs": {"bubbles": [(x, y, 128, 46, 4) for x in (-78, 122) for y in (46, 174, 302)]},
 }
 
+for _name in os.listdir(os.path.dirname(os.path.abspath(__file__))):   # an area of the EX League or Holon keeps its own rules, <map>.json
+    if _name.endswith(".json"):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), _name), encoding="utf-8") as _f:
+            MAPS[_name[:-5]] = json.load(_f)
+
 
 def spread(points, gap):
     """Some of the points, none nearer than `gap` to another."""

@@ -7,6 +7,9 @@ Saving a map writes its tile sheets and its scene (collision, doors, lights, mar
 its map script, the people with a spot of their own in Characters/<map>.json and what its signs say in
 Interactables_Data.json. Import afterwards.
 """
+import glob
+import importlib
+import os
 import sys
 
 import room_props
@@ -39,6 +42,8 @@ ROOMS.update(rooms_ex.ROOMS)
 ROOMS.update(rooms_train.ROOMS)
 ROOMS.update(rooms_silver.ROOMS)
 ROOMS.update(rooms_arena.ROOMS)
+for path in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "area_*.py"))):   # one file for each area of the EX League and Holon
+    ROOMS.update(importlib.import_module(os.path.basename(path)[:-3]).MAPS)
 
 
 def look(room, folder):
