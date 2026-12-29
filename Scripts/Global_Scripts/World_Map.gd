@@ -3,8 +3,9 @@ extends CanvasLayer
 
 ## The overworld map, shown on the phone.
 ##
-## One stitched picture (WorldMap1.png) holds the three mainland areas; an area with its own
-## "texture" is a separate picture, shown only while the player is there.
+## One picture holds the whole world; World_Map.json says where every area and every building's icon is on it.
+## Scripts/Utilities/Room_Builder/world_map.py draws the picture and writes that file. Areas the player has not
+## been to lie under a mist. A place in OWN_PICTURES shows its own picture while the player is there.
 ##
 ## Blips are a snapshot taken when the phone opens - nothing on the map moves while it is up:
 ##   - the current map uses its LIVE actors, where they are standing right now;
@@ -13,9 +14,10 @@ extends CanvasLayer
 ##     CLUSTER_PER_ROW: the player, Olly / Ellie / Alexander, and every opponent battleable there
 ##     right now (in their own shade of red), exactly as outdoors.
 
-const MAP_TEXTURE := "res://Image_Assets/Map_Maps/WorldMap1.png"
+const MAP_TEXTURE := "res://Image_Assets/Map_Maps/World_Map.png"
+const PLACES_PATH := "res://Map_Data/World_Map.json"
+const FIRST_AREA := "Celeste_Harbour"   # known from the start
 const PHONE_ART   := "res://Image_Assets/Character_Sprites/Talking_Sprites/Phones/iPhone4.png"
-const SCENE_DIR   := "res://Scenes/Map_Scenes/"
 const CONSTANTS_PATH := "res://NPC_and_Opponent_Data/All_NPC_Constant_Data.json"
 const VISIT_FLAG_PREFIX := "map_visited_"
 
@@ -47,9 +49,9 @@ const LOADING_WORD     : String = "Loading Maps"
 # ─── TWEAKABLE: moving about ──────────────────────────────────────────────────
 # Zoom is screen px per picture px.
 const ZOOM_DEFAULT : float = 1.25
-const ZOOM_MIN     : float = 0.6
 const ZOOM_MAX     : float = 3.0
-const ZOOM_STEP    : float = 1.15    # per mouse-wheel notch
+const ZOOM_STEP    : float = 1.25    # per mouse-wheel notch
+const KEY_ZOOM_RATE: float = 4.0     # zoom multiplies by this per second with + / -
 const PAN_SPEED    : float = 420.0   # screen px per second with WASD / arrows
 
 # ─── TWEAKABLE: blips ─────────────────────────────────────────────────────────
@@ -109,86 +111,67 @@ const SNAP_MAX : int = 40
 ## "Ellie's Mum" all count, but "Holly" or "Kellie" never do.
 static var _story_regex: RegEx = null
 
-# ─── THE PICTURE ──────────────────────────────────────────────────────────────
-## Per outdoor area: picture_px = world_px * scale + offset, and the horizontal band of the
-## picture that area occupies (covered until visited).
-const AREAS := {
-	"Celeste_Harbour": {"scale": 0.1755, "offset": Vector2(462.3, 924.0),
-		"band": Rect2(0, 948, 1280, 582), "always": true},
-	"Verdant_Forest":  {"scale": 0.2166, "offset": Vector2(235.9, 476.3),
-		"band": Rect2(0, 400, 1280, 548), "always": false},
-	"Gym_Plaza":       {"scale": 0.2176, "offset": Vector2(245.4, -46.6),
-		"band": Rect2(0, 0, 1280, 400), "always": false},
-	"ColdWaterFishing": {"scale": 0.5, "offset": Vector2(200, 104),
-		"band": Rect2(0, 0, 928, 640), "always": false,
-		"texture": "res://Image_Assets/Map_Maps/ColdWaterFishing.png"},
-	"Southern_Island": {"scale": 0.5, "offset": Vector2(0, 0),
-		"band": Rect2(0, 0, 1024, 768), "always": false,
-		"texture": "res://Image_Assets/Map_Maps/Southern_Island.png"},
-	"Goldridge_Harbour": {"scale": 0.4, "offset": Vector2(0, 0),
-		"band": Rect2(0, 0, 896, 986), "always": false,
-		"texture": "res://Image_Assets/Map_Maps/Goldridge_Harbour.png"},
-	"Goldridge_Ridge": {"scale": 0.5, "offset": Vector2(0, 0),
-		"band": Rect2(0, 0, 800, 640), "always": false,
-		"texture": "res://Image_Assets/Map_Maps/Goldridge_Ridge.png"},
-	"Goldridge_Mine": {"scale": 0.8, "offset": Vector2(0, 0),
-		"band": Rect2(0, 0, 960, 640), "always": false,
-		"texture": "res://Image_Assets/Map_Maps/Goldridge_Mine.png"},
-	"Port_Silver": {"scale": 0.29091, "offset": Vector2(0, 0),
-		"band": Rect2(0, 0, 1024, 698), "always": false,
-		"texture": "res://Image_Assets/Map_Maps/Port_Silver.png"},
-	"Port_Silver_Lake": {"scale": 0.4, "offset": Vector2(0, 0),
-		"band": Rect2(0, 0, 1024, 704), "always": false,
-		"texture": "res://Image_Assets/Map_Maps/Port_Silver_Lake.png"},
+# ─── THE PICTURES ─────────────────────────────────────────────────────────────
+## The world is saved at one pixel for every two picture px.
+const WORLD_PX : float = 2.0
+## Underground places with a picture of their own: picture_px = world_px * scale.
+const OWN_PICTURES := {
+	"Goldridge_Mine": {"scale": 0.8, "texture": "res://Image_Assets/Map_Maps/Goldridge_Mine.png"},
 }
 
-## Indoor maps -> [the outdoor area they belong to, the centre of their icon on the picture].
-const INTERIORS := {
-	"Player_House_Downstairs":    ["Celeste_Harbour", Vector2(300, 1168)],
-	"Player_House_Upstairs":      ["Celeste_Harbour", Vector2(300, 1168)],
-	"Ellie_House_Downstairs":     ["Celeste_Harbour", Vector2(378, 1168)],
-	"Ellie_House_Upstairs":       ["Celeste_Harbour", Vector2(378, 1168)],
-	"Alexander_House_Downstairs": ["Celeste_Harbour", Vector2(542, 1010)],
-	"Alexander_House_Upstairs":   ["Celeste_Harbour", Vector2(542, 1010)],
-	"Card_Mart":                  ["Celeste_Harbour", Vector2(538, 1168)],
-	"Fish_Shop":                  ["Celeste_Harbour", Vector2(167, 1010)],
-	"Fish_Shop_Downstairs":       ["Celeste_Harbour", Vector2(167, 1010)],
-	"DeepOceanFishing":           ["Celeste_Harbour", Vector2(50, 1120)],
-	"TownHall":                   ["Celeste_Harbour", Vector2(708, 1092)],
-	"TownHall_Upstairs":          ["Celeste_Harbour", Vector2(708, 1092)],
-	"Cafe":                       ["Celeste_Harbour", Vector2(816, 1093)],
-	"TrainStation":               ["Celeste_Harbour", Vector2(1002, 1043)],
-	"Hotel":                      ["Celeste_Harbour", Vector2(1072, 1045)],
-	"Rocket_Mart":                ["Verdant_Forest", Vector2(333, 775)],
-	"Windmill":                   ["Verdant_Forest", Vector2(1010, 422)],
-	"Gym_Challenge_Reception":    ["Gym_Plaza", Vector2(625, 213)],
-	"Gym_Challenge_Hall":         ["Gym_Plaza", Vector2(625, 213)],
-	"Southern_Island_Lodge":       ["Southern_Island", Vector2(532, 310)],
-	"Southern_Island_Card_Hut":    ["Southern_Island", Vector2(260, 356)],
-	"Southern_Island_Gift_Hut":    ["Southern_Island", Vector2(396, 356)],
-	"Southern_Island_Bait_Hut":    ["Southern_Island", Vector2(428, 490)],
-	"Goldridge_Aquarium": ["Goldridge_Harbour", Vector2(212, 732)],
-	"Goldridge_Aquarium_Tunnel": ["Goldridge_Harbour", Vector2(212, 732)],
-	"Port_Silver_Mirror_Room": ["Port_Silver", Vector2(590, 248)],
-	"Goldridge_Inn": ["Goldridge_Harbour", Vector2(376, 588)],
-	"Goldridge_Inn_Room": ["Goldridge_Harbour", Vector2(376, 588)],
-	"Goldridge_Card_Shop": ["Goldridge_Harbour", Vector2(476, 588)],
-	"Goldridge_Arena": ["Goldridge_Ridge", Vector2(576, 264)],
-	"Port_Silver_Station":         ["Port_Silver", Vector2(768, 248)],
-	"Port_Silver_Hotel":           ["Port_Silver", Vector2(590, 248)],
-	"Port_Silver_Hotel_Corridor":  ["Port_Silver", Vector2(590, 248)],
-	"Port_Silver_Hotel_Room":      ["Port_Silver", Vector2(590, 248)],
-	"Port_Silver_Hotel_Room_Alexander": ["Port_Silver", Vector2(590, 248)],
-	"Port_Silver_Hotel_Room_Olly_Ellie": ["Port_Silver", Vector2(590, 248)],
-	"Port_Silver_Card_Mart":       ["Port_Silver", Vector2(242, 352)],
-	"Port_Silver_Town_Hall":       ["Port_Silver", Vector2(446, 248)],
-	"Port_Silver_Food_Hall":       ["Port_Silver", Vector2(242, 416)],
-	"Port_Silver_Gift_Shop":       ["Port_Silver", Vector2(258, 248)],
-	"Port_Silver_Restaurant":      ["Port_Silver", Vector2(730, 500)],
-	"Port_Silver_Flats":           ["Port_Silver", Vector2(186, 140)],
-	"Neo_Tournament_Reception":    ["Port_Silver", Vector2(616, 414)],
-	"Neo_Tournament_Hall":         ["Port_Silver", Vector2(616, 414)],
+# ─── TWEAKABLE: place names and mist ──────────────────────────────────────────
+const NAME_SIZE      : int   = 12
+const NAME_PAD       := Vector2(8.0, 2.0)
+const NAMES_FULL     : float = 0.45   # names are solid up to this zoom...
+const NAMES_GONE     : float = 0.85   # ...and gone from this one
+const UNKNOWN_NAME   : String = "???"
+const DOTS_SMALL     : float = 0.5    # how big blips are with the whole world in view...
+const DOTS_FULL_ZOOM : float = 0.7    # ...growing to their own size at this zoom
+const MIST_SOFT      : float = 70.0   # picture px over which the mist thins out at its edge
+const MIST_SHADER := """
+shader_type canvas_item;
+uniform sampler2D map : source_color, filter_linear_mipmap;
+uniform vec2 map_size;
+uniform vec4 boxes[16];
+uniform int box_count = 0;
+uniform float soft = 35.0;
+
+float cell(vec2 p) {
+	p = fract(p * vec2(0.1031, 0.1030));
+	p += dot(p, p.yx + 33.33);
+	return fract((p.x + p.y) * p.x);
 }
+
+float cloud(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(cell(i), cell(i + vec2(1.0, 0.0)), f.x), mix(cell(i + vec2(0.0, 1.0)), cell(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+void fragment() {
+	vec2 at = UV * map_size;
+	vec2 share = clamp(fwidth(at), vec2(0.0001), vec2(1.0));
+	vec2 corner = at - 0.5 * share;
+	vec2 sharp = (floor(corner) + 0.5 + clamp((fract(corner) - (1.0 - share)) / share, 0.0, 1.0)) / map_size;
+	vec3 colour = textureGrad(map, sharp, dFdx(UV), dFdy(UV)).rgb;
+	float mist = 0.0;
+	if (box_count > 0) {
+		vec2 drift = vec2(TIME * 1.6, TIME * 0.5);
+		float puff = cloud((at + drift) / 46.0) * 0.65 + cloud((at - drift.yx) / 19.0) * 0.35;
+		for (int i = 0; i < box_count; i++) {
+			vec2 beyond = abs(at - (boxes[i].xy + boxes[i].zw) * 0.5) - (boxes[i].zw - boxes[i].xy) * 0.5 + soft * 1.6;
+			float inside = soft * 1.6 - length(max(beyond, 0.0)) - min(max(beyond.x, beyond.y), 0.0);
+			mist = max(mist, smoothstep(-0.5, 0.5, inside / soft + 0.45 + (puff - 0.5) * 1.3));
+		}
+		vec3 vague = textureLod(map, UV, 3.0).rgb;
+		vague = mix(vague, vec3(dot(vague, vec3(0.3, 0.59, 0.11))), 0.55);
+		vague = mix(vague, vec3(0.86, 0.90, 0.95), 0.40 + 0.34 * puff);
+		colour = mix(colour, vague, mist);
+	}
+	COLOR = vec4(colour, COLOR.a);
+}
+"""
 
 # ─── TWEAKABLE: the controls + legend panels either side of the phone ─────────
 # Shown every time the map opens.
@@ -202,15 +185,13 @@ const HINT_TEXT_SIZE    : int   = 17
 const LEGEND_DOT_RADIUS : float = 7.0    # bigger than a map dot (DOT_RADIUS) so it reads at a glance
 const LEGEND_DOT_BOX    : float = 30.0
 
-# ─── TWEAKABLE: pad zoom (the triggers; the mouse wheel does it on K&M) ──────
-const PAD_ZOOM_RATE      : float = 2.2   # zoom multiplies by this per second at a full pull
+# ─── Pad zoom: the triggers, KEY_ZOOM_RATE at a full pull ────────────────────
 const PAD_TRIGGER_DEADZONE : float = 0.15
 
 const LAYER : int = 175
 
 static var _open: WorldMap = null
-## map name -> its actor container's offset; scene files do not change while the game runs.
-static var _offset_cache: Dictionary = {}
+static var _places: Dictionary = {}   # World_Map.json: see _place_data()
 
 # ─── Nodes ───────────────────────────────────────────────────────────────────
 var _dim: ColorRect = null
@@ -219,6 +200,8 @@ var _screen: Control = null
 var _close_x: Button = null
 var _content: Control = null
 var _blips: Control = null
+var _names: Control = null           # the place names, between the other blips and the player's
+var _player_blip: Control = null
 var _cover: Control = null
 var _spinner: ColorRect = null
 var _spinner_tween: Tween = null
@@ -236,7 +219,8 @@ var _screen_size := Vector2.ZERO
 var _rest_y: float = 0.0
 var _zoom: float = ZOOM_DEFAULT
 var _centre := Vector2.ZERO          # picture px at the middle of the phone's screen
-var _bounds := Rect2()               # the unlocked part of the picture
+var _bounds := Rect2()               # the picture
+var _zoom_min: float = 0.1           # the whole picture just fills the phone's screen
 var _dragging := false
 var _ready_for_input := false
 var _closing := false
@@ -245,8 +229,9 @@ var _time: float = 0.0
 ## Each blip: {"pos": Vector2 picture px, "colour": Color, "radius": float, "kind": String,
 ## "phase": float}.
 var _blip_list: Array[Dictionary] = []
-var _texture_path := MAP_TEXTURE     # the picture that is open
+var _own := ""                       # the place in OWN_PICTURES that is open, "" for the world
 var _pic_image: Image = null         # the picture's pixels, for keeping blips off trees and water
+var _pic_px: float = WORLD_PX        # picture px per pixel of it
 var _blocked: Dictionary = {}        # BLOCKED_COLOURS as RGBA ints, for a quick lookup
 
 
@@ -281,26 +266,50 @@ static func note_visit(scene_path: String) -> void:
 
 ## The outdoor area a map belongs to - itself for an outdoor map.
 static func area_for(map_name: String) -> String:
-	if AREAS.has(map_name):
+	if _areas().has(map_name):
 		return map_name
-	if INTERIORS.has(map_name):
-		return INTERIORS[map_name][0]
+	if _icons().has(map_name):
+		return _icons()[map_name][0]
 	return ""
 
 
-static func _texture_of(area: String) -> String:
-	return str(AREAS.get(area, {}).get("texture", MAP_TEXTURE))
-
-
-## Visited, and on the picture that is open.
-func _is_area_shown(area: String) -> bool:
-	return is_area_unlocked(area) and _texture_of(area) == _texture_path
+## What the place a map belongs to is called.
+static func place_name(map_name: String) -> String:
+	return String(_areas().get(area_for(map_name), {}).get("name", ""))
 
 
 static func is_area_unlocked(area: String) -> bool:
-	if not AREAS.has(area):
-		return false
-	return bool(AREAS[area]["always"]) or GameState.has_flag(VISIT_FLAG_PREFIX + area)
+	return area == FIRST_AREA or GameState.has_flag(VISIT_FLAG_PREFIX + area)
+
+
+## Per area: "name", "label" and "mist" (picture px), and for one that can be walked "scale" and "offset":
+## picture_px = world_px * scale + offset.
+static func _areas() -> Dictionary:
+	return _place_data()["areas"]
+
+
+## Indoor maps, and places too small to draw -> [the area they belong to, the centre of their icon on the picture].
+static func _icons() -> Dictionary:
+	return _place_data()["icons"]
+
+
+static func _place_data() -> Dictionary:
+	if _places.is_empty():
+		_places = JSON.parse_string(FileAccess.get_file_as_string(PLACES_PATH))
+	return _places
+
+
+static func _icon_at(map_name: String) -> Vector2:
+	var at: Array = _icons()[map_name][1]
+	return Vector2(at[0], at[1])
+
+
+## A spot in an outdoor map, on the picture.
+static func _on_picture(area: String, world_pos: Vector2) -> Vector2:
+	if OWN_PICTURES.has(area):
+		return world_pos * float(OWN_PICTURES[area]["scale"])
+	var place: Dictionary = _areas()[area]
+	return world_pos * float(place["scale"]) + Vector2(place["offset"][0], place["offset"][1])
 
 
 # ============================================================
@@ -373,11 +382,13 @@ func _build() -> void:
 	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_content.modulate.a = 0.0
 	_screen.add_child(_content)
-	_texture_path = _texture_of(area_for(MapManager.get_map_data()))
-	var tex: Texture2D = load(_texture_path) if ResourceLoader.exists(_texture_path) else null
+	_own = MapManager.get_map_data() if OWN_PICTURES.has(MapManager.get_map_data()) else ""
+	var path: String = MAP_TEXTURE if _own == "" else OWN_PICTURES[_own]["texture"]
+	var tex: Texture2D = load(path) if ResourceLoader.exists(path) else null
 	if tex == null:
-		push_warning("WorldMap: map picture missing at %s (needs importing?)" % _texture_path)
+		push_warning("WorldMap: map picture missing at %s (needs importing?)" % path)
 	else:
+		_pic_px = WORLD_PX if _own == "" else 1.0
 		var pic := TextureRect.new()
 		pic.texture = tex
 		_pic_image = PhoneCall._readable_image(tex)
@@ -388,17 +399,27 @@ func _build() -> void:
 		pic.stretch_mode = TextureRect.STRETCH_SCALE
 		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		pic.size = Vector2(tex.get_width(), tex.get_height())
+		pic.size = tex.get_size() * _pic_px
+		_bounds = Rect2(Vector2.ZERO, pic.size)
+		_zoom_min = maxf(hole.size.x / pic.size.x, hole.size.y / pic.size.y)
+		if _own == "":
+			pic.material = _mist_material(tex)
 		_content.add_child(pic)
-	_build_fog()
 
 	# Blips are drawn in SCREEN px over the picture, so they keep their size at any zoom.
 	_blips = Control.new()
 	_blips.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_blips.size = hole.size
 	_blips.modulate.a = 0.0
-	_blips.draw.connect(_draw_blips)
+	_blips.draw.connect(_draw_blips.bind(_blips, false))
 	_screen.add_child(_blips)
+	if _own == "":
+		_build_names()
+	_player_blip = Control.new()
+	_player_blip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_player_blip.size = hole.size
+	_player_blip.draw.connect(_draw_blips.bind(_player_blip, true))
+	_blips.add_child(_player_blip)
 
 	_build_cover(hole.size)
 
@@ -412,24 +433,56 @@ func _build() -> void:
 	_rig.add_child(phone_rect)
 
 
-## Covers every area not yet visited, and works out the unlocked rect the view is kept inside.
-func _build_fog() -> void:
-	_bounds = Rect2()
-	for area in AREAS:
-		if _texture_of(area) != _texture_path:
-			continue
-		var band: Rect2 = AREAS[area]["band"]
-		if is_area_unlocked(area):
-			_bounds = band if _bounds.size == Vector2.ZERO else _bounds.merge(band)
-			continue
-		var fog := ColorRect.new()
-		fog.color = COL_FOG
-		fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		fog.position = band.position
-		fog.size = band.size
-		_content.add_child(fog)
-	if _bounds.size == Vector2.ZERO:
-		_bounds = AREAS["Celeste_Harbour"]["band"]
+## The world with a mist over every area not yet visited.
+func _mist_material(tex: Texture2D) -> ShaderMaterial:
+	var boxes := PackedVector4Array()
+	for area: String in _areas():
+		if not is_area_unlocked(area):
+			var b: Array = _areas()[area]["mist"]
+			boxes.append(Vector4(b[0], b[1], b[2], b[3]) / WORLD_PX)
+	var shader := Shader.new()
+	shader.code = MIST_SHADER
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	mat.set_shader_parameter("map", tex)
+	mat.set_shader_parameter("map_size", tex.get_size())
+	mat.set_shader_parameter("box_count", boxes.size())
+	mat.set_shader_parameter("soft", MIST_SOFT / WORLD_PX)
+	if not boxes.is_empty():
+		mat.set_shader_parameter("boxes", boxes)
+	return mat
+
+
+## Every area's name on a small plate, "???" while it is unknown.
+func _build_names() -> void:
+	_names = Control.new()
+	_names.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_blips.add_child(_names)
+	for area: String in _areas():
+		var place: Dictionary = _areas()[area]
+		var plate := StyleBoxFlat.new()
+		plate.bg_color = UITheme.col_a("chip_bg", 0.88)
+		plate.set_corner_radius_all(8)
+		plate.content_margin_left = NAME_PAD.x
+		plate.content_margin_right = NAME_PAD.x
+		plate.content_margin_top = NAME_PAD.y
+		plate.content_margin_bottom = NAME_PAD.y
+		var label := Label.new()
+		UIKit.set_label(label, "small_label", String(place["name"]) if is_area_unlocked(area) else UNKNOWN_NAME, "chip_fg", NAME_SIZE)
+		label.add_theme_stylebox_override("normal", plate)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.set_meta("at", Vector2(place["label"][0], place["label"][1]))
+		_names.add_child(label)
+		label.size = label.get_combined_minimum_size()
+
+
+func _place_names() -> void:
+	if _names == null:
+		return
+	_names.modulate.a = clampf(inverse_lerp(NAMES_GONE, NAMES_FULL, _zoom), 0.0, 1.0)
+	_names.visible = _names.modulate.a > 0.0
+	for label: Label in _names.get_children():
+		label.position = (_to_screen(label.get_meta("at")) - label.size * 0.5).round()
 
 
 ## The "Loading Maps" screen: the phone call's connecting cover with a different word.
@@ -559,7 +612,7 @@ func _fill_controls() -> void:
 		rows = [
 			["WASD / Arrows", "Move the map"],
 			["Left-click + drag", "Move the map"],
-			["Mouse wheel", "Zoom in / out"],
+			["Mouse wheel or + / -", "Zoom in / out"],
 			["Esc", "Back" if _phone != null else "Close"],
 			["M", "Put the phone away"],
 		]
@@ -810,14 +863,17 @@ func _process(delta: float) -> void:
 		if dir != Vector2.ZERO:
 			_centre += dir.normalized() * PAN_SPEED * delta / _zoom
 			_apply_view()
-		# Pad zoom: RT in, LT out, about the middle of the screen.
+		# + in, - out, and RT in, LT out on a pad, about the middle of the screen.
 		var pull: float = 0.0
+		if Input.is_key_pressed(KEY_EQUAL) or Input.is_key_pressed(KEY_PLUS) or Input.is_key_pressed(KEY_KP_ADD): pull += 1.0
+		if Input.is_key_pressed(KEY_MINUS) or Input.is_key_pressed(KEY_KP_SUBTRACT): pull -= 1.0
 		for id in Input.get_connected_joypads():
 			pull += Input.get_joy_axis(id, JOY_AXIS_TRIGGER_RIGHT) - Input.get_joy_axis(id, JOY_AXIS_TRIGGER_LEFT)
 		if absf(pull) > PAD_TRIGGER_DEADZONE:
-			_zoom_at(pow(PAD_ZOOM_RATE, clampf(pull, -1.0, 1.0) * delta), _screen_size * 0.5)
+			_zoom_at(pow(KEY_ZOOM_RATE, clampf(pull, -1.0, 1.0) * delta), _screen_size * 0.5)
 	if _blips != null:
 		_blips.queue_redraw()
+		_player_blip.queue_redraw()
 	for d in _legend_dots:
 		d.queue_redraw()
 
@@ -826,10 +882,12 @@ func _process(delta: float) -> void:
 # THE VIEW
 # ============================================================
 
-## Opens centred on the player (or the middle of what is unlocked, if they are on no area).
+## Opens centred on the player (or on the first area, if they are on none).
 func _start_view() -> void:
 	_zoom = ZOOM_DEFAULT
 	_centre = _bounds.get_center()
+	if _own == "":
+		_centre = Vector2(_areas()[FIRST_AREA]["label"][0], _areas()[FIRST_AREA]["label"][1])
 	for b in _blip_list:
 		if b["kind"] == "player":
 			_centre = b["pos"]
@@ -839,7 +897,7 @@ func _start_view() -> void:
 
 ## Zooms by `factor`, keeping the picture point under `screen_point` where it is.
 func _zoom_at(factor: float, screen_point: Vector2) -> void:
-	var new_zoom := clampf(_zoom * factor, ZOOM_MIN, ZOOM_MAX)
+	var new_zoom := clampf(_zoom * factor, _zoom_min, ZOOM_MAX)
 	if is_equal_approx(new_zoom, _zoom):
 		return
 	var half := _screen_size * 0.5
@@ -849,7 +907,7 @@ func _zoom_at(factor: float, screen_point: Vector2) -> void:
 	_apply_view()
 
 
-## Keeps the view inside the unlocked part of the picture and moves the content to match.
+## Keeps the view inside the picture and moves the content to match.
 func _apply_view() -> void:
 	if _content == null:
 		return
@@ -863,6 +921,7 @@ func _apply_view() -> void:
 			_centre[axis] = clampf(_centre[axis], lo, hi)
 	_content.scale = Vector2(_zoom, _zoom)
 	_content.position = _screen_size * 0.5 - _centre * _zoom
+	_place_names()
 
 
 func _to_screen(picture_pos: Vector2) -> Vector2:
@@ -885,12 +944,13 @@ func _collect_blips() -> void:
 	var time: String = GameState.get_time()
 	var indoors: Dictionary = {}   # icon Vector2 -> Array of blips, laid out side by side at the end
 
-	var maps: Array = AREAS.keys() + INTERIORS.keys()
+	var maps: Array = [_own]
+	if _own == "":
+		maps = _areas().keys().filter(func(area: String) -> bool: return _areas()[area].has("scale")) + _icons().keys()
 	for map_name: String in maps:
-		var area := area_for(map_name)
-		if not _is_area_shown(area):
+		if not is_area_unlocked(area_for(map_name)):
 			continue
-		var is_interior := INTERIORS.has(map_name)
+		var is_interior := _own == "" and _icons().has(map_name)
 		var actors: Array[Dictionary] = _live_actors() if map_name == current \
 			else _scheduled_actors(map_name, date, time, constants)
 		for a in actors:
@@ -898,26 +958,24 @@ func _collect_blips() -> void:
 			if blip.is_empty():
 				continue
 			if is_interior:
-				var icon: Vector2 = INTERIORS[map_name][1]
+				var icon := _icon_at(map_name)
 				if not indoors.has(icon):
 					indoors[icon] = []
 				indoors[icon].append(blip)
 			else:
-				blip["pos"] = _off_blocked(Vector2(a["pos"]) * float(AREAS[map_name]["scale"])
-					+ Vector2(AREAS[map_name]["offset"]))
+				blip["pos"] = _off_blocked(_on_picture(map_name, a["pos"]))
 				_blip_list.append(blip)
 
 	# The player, last so they draw over everyone.
 	var me := {"kind": "player", "colour": COL_PLAYER, "radius": PLAYER_RADIUS, "phase": 0.0}
-	if AREAS.has(current) and _player != null and is_instance_valid(_player):
-		me["pos"] = _off_blocked((_player as Node2D).global_position * float(AREAS[current]["scale"])
-			+ Vector2(AREAS[current]["offset"]))
-		_blip_list.append(me)
-	elif INTERIORS.has(current):
-		var icon: Vector2 = INTERIORS[current][1]
+	if _own == "" and _icons().has(current):
+		var icon := _icon_at(current)
 		if not indoors.has(icon):
 			indoors[icon] = []
 		indoors[icon].append(me)
+	elif (_own != "" or _areas().has(current)) and _player != null and is_instance_valid(_player):
+		me["pos"] = _off_blocked(_on_picture(current, (_player as Node2D).global_position))
+		_blip_list.append(me)
 
 	# Each building's dots in a centred grid, CLUSTER_PER_ROW to a row: the player first, then
 	# Olly / Ellie / Alexander, then the opponents (stable within each kind).
@@ -1019,7 +1077,6 @@ func _scheduled_actors(map_name: String, date: int, time: String, constants: Dic
 		cast = TownHallCrowd.apply(cast, date, time, null)
 	elif Tournament.of_map(map_name) != "":
 		cast = Tournament.apply(Tournament.of_map(map_name), cast, null, false)
-	var origin := _container_offset(map_name)
 	for section in ["opponents", "npcs"]:
 		var pool: Dictionary = constants.get(section, {})
 		for entry: Dictionary in cast.get(section, []):
@@ -1035,34 +1092,8 @@ func _scheduled_actors(map_name: String, date: int, time: String, constants: Dic
 			var p: Dictionary = entry["position"]
 			out.append({"name": name, "friendly": String(entry.get("friendly_name", name)),
 				"npc_type": String(entry.get("npc_type", "")), "is_opponent": section == "opponents",
-				"pos": origin + Vector2(float(p["x"]), float(p["y"]))})
+				"pos": Vector2(float(p["x"]), float(p["y"]))})
 	return out
-
-
-## Actor positions in the character files are relative to the map's OPPONENTS/NPCS container, so
-## its offset is read off the packed scene (nothing is instanced).
-func _container_offset(map_name: String) -> Vector2:
-	if not _offset_cache.has(map_name):
-		_offset_cache[map_name] = _read_container_offset(map_name)
-	return _offset_cache[map_name]
-
-
-func _read_container_offset(map_name: String) -> Vector2:
-	var path := SCENE_DIR + map_name + ".tscn"
-	var packed: PackedScene = SceneCache.get_packed_scene(path)
-	if packed == null and ResourceLoader.exists(path):
-		packed = load(path)
-	if packed == null:
-		return Vector2.ZERO
-	var state := packed.get_state()
-	for i in state.get_node_count():
-		var node_path := String(state.get_node_path(i))
-		if node_path == "./OPPONENTS" or node_path == "./NPCS":
-			for j in state.get_node_property_count(i):
-				if state.get_node_property_name(i, j) == &"position":
-					return state.get_node_property_value(i, j)
-			return Vector2.ZERO
-	return Vector2.ZERO
 
 
 ## `pos` if it is not on a tree or water pixel, else the nearest pixel that is not, searched in
@@ -1090,7 +1121,8 @@ func _off_blocked(pos: Vector2) -> Vector2:
 	return pos
 
 
-func _is_blocked(p: Vector2i) -> bool:
+func _is_blocked(at: Vector2i) -> bool:
+	var p := Vector2i((Vector2(at) / _pic_px).floor())
 	if p.x < 0 or p.y < 0 or p.x >= _pic_image.get_width() or p.y >= _pic_image.get_height():
 		return true
 	return _blocked.has(_pic_image.get_pixelv(p).to_rgba32())
@@ -1109,13 +1141,18 @@ func _load_constants() -> Dictionary:
 # DRAWING
 # ============================================================
 
-func _draw_blips() -> void:
+## The player's blip is on a canvas of its own, over the place names.
+func _draw_blips(canvas: Control, player_only: bool) -> void:
 	var pulse_t: float = _time * TAU / PULSE_TIME
+	var small: float = 1.0 if _own != "" else clampf(remap(_zoom, _zoom_min, DOTS_FULL_ZOOM, DOTS_SMALL, 1.0), DOTS_SMALL, 1.0)
 	for b in _blip_list:
-		var at: Vector2 = _to_screen(b["pos"]) + Vector2(b.get("offset", Vector2.ZERO))
+		if (b["kind"] == "player") != player_only:
+			continue
+		var size: float = 1.0 if player_only else small
+		var at: Vector2 = _to_screen(b["pos"]) + Vector2(b.get("offset", Vector2.ZERO)) * small
 		var phase: float = float(b["phase"])
 		var wave: float = sin(pulse_t + phase * TAU)                 # -1..1
-		var r: float = float(b["radius"]) * (1.0 + PULSE_GROW * wave)
+		var r: float = float(b["radius"]) * size * (1.0 + PULSE_GROW * wave)
 		if at.x < -r * RING_REACH or at.y < -r * RING_REACH \
 				or at.x > _screen_size.x + r * RING_REACH or at.y > _screen_size.y + r * RING_REACH:
 			continue
@@ -1131,9 +1168,9 @@ func _draw_blips() -> void:
 				var p: float = fposmod(_time / RING_TIME + phase + k * 0.5, 1.0)
 				var ring_col := colour
 				ring_col.a = (1.0 - p) * 0.7
-				_blips.draw_arc(at, float(b["radius"]) * (1.0 + p * (RING_REACH - 1.0)), 0.0, TAU,
+				canvas.draw_arc(at, float(b["radius"]) * size * (1.0 + p * (RING_REACH - 1.0)), 0.0, TAU,
 					32, ring_col, RING_WIDTH, true)
-		_draw_dot(_blips, at, r, colour)
+		_draw_dot(canvas, at, r, colour)
 
 
 ## One blip's body: soft halo, dark rim, fill.

@@ -24,7 +24,7 @@ func open() -> void:
 	pair.add_theme_constant_override("separation", 10)
 	column.add_child(pair)
 	_person(pair, GameState.current_data(), HERE % str(GameState.current_data().get("name", "")), false)
-	_person(pair, other, THERE % [other["name"], WorldMap.area_for(other["map"]).replace("_", " ")], true)
+	_person(pair, other, THERE % [other["name"], WorldMap.place_name(other["map"])], true)
 	list_button(column, "Swap to %s" % other["name"], _swap, "", "primary", 56.0)
 	focus_first()
 
