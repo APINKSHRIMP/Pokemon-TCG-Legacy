@@ -31,7 +31,7 @@ SEA = [(56, 109, 139), (60, 132, 166), (52, 99, 126), (81, 145, 177), (120, 176,
        (91, 177, 213), (0, 88, 200), (0, 112, 200), (0, 128, 200)]
 POND = [(48, 176, 240), (64, 184, 240), (72, 200, 240), (59, 159, 198), (86, 175, 209), (40, 128, 240), (32, 152, 240), (24, 168, 240),
         (61, 120, 157), (80, 142, 176), (105, 165, 193), (81, 145, 178), (100, 164, 191), (125, 185, 206), (115, 179, 198), (136, 195, 208),
-        (160, 210, 219)]
+        (160, 210, 219), (67, 192, 185), (54, 177, 168), (37, 159, 154)]
 
 # Falling water, spray and basins are boxes: left, top, right, bottom on the map. The colours inside decide what is water.
 MAPS = {
@@ -46,6 +46,11 @@ MAPS = {
                  (1665, 1262, 1723, 1326), (1667, 1572, 1725, 1641)],
         "foam": [(1662, 114, 1739, 140), (1670, 260, 1746, 286), (1653, 429, 1729, 455), (1662, 708, 1738, 734), (1671, 1025, 1748, 1050),
                  (1656, 1318, 1732, 1343), (1658, 1633, 1734, 1658)],
+    },
+    "Port_Silver": {
+        "basin": [(1690, 1200, 1832, 1328)],
+        "fall": [(1753, 1225, 1769, 1247), (1753, 1265, 1769, 1290), (1721, 1243, 1738, 1270), (1783, 1243, 1800, 1270)],
+        "foam": [(1746, 1243, 1776, 1258), (1708, 1260, 1736, 1284), (1785, 1260, 1813, 1284), (1740, 1284, 1781, 1306)],
     },
     "Port_Silver_Lake": {
         "basin": [(1190, 800, 1370, 945)],
@@ -158,8 +163,9 @@ def kinds_of(name, rgb, at):
     return kind, np.clip(np.round(grey), 0, 255).astype(np.uint8)
 
 
-def layers_of(cells):
-    """The layers with water or a beach in them: ten tiles or more that are a third water or sand."""
+def layers_of(cells, basin):
+    """The layers with water or a beach in them: ten tiles or more that are a third water or sand. The top of a fountain's
+    basin is drawn over people's heads."""
     out, wet, sheets = [], {}, {}
     for layer in cells["layers"]:
         count = 0
@@ -172,7 +178,7 @@ def layers_of(cells):
                 wet[sheet, ax, ay] = tile is not None and tile.size > 0 and \
                     ((close(tile[..., :3], SEA + POND) | is_sand(tile[..., :3])) & (tile[..., 3] > 200)).mean() > 0.33
             count += wet[sheet, ax, ay]
-        if count >= 10:
+        if count >= 10 or basin and layer["name"].endswith("/Overhead"):
             out.append(layer["name"])
     return out
 
@@ -201,7 +207,7 @@ def build(survey, name):
         sheet[y:y + h, x:x + w, 1] = kind[part]
     Image.fromarray(sheet, "LA").save(os.path.join(OUT, name + "_Shore.png"), optimize=True)
     with open(os.path.join(OUT, name + "_Shore.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"at": at, "size": [across, down], "layers": layers_of(cells), "blocks": index}, f, separators=(",", ":"))
+        json.dump({"at": at, "size": [across, down], "layers": layers_of(cells, "basin" in MAPS[name]), "blocks": index}, f, separators=(",", ":"))
     print(name, raw.size, "%d blocks of %d" % (len(kept), across * down), {k: int((kind == v).sum()) for k, v in KINDS.items()})
     return kind, grey
 

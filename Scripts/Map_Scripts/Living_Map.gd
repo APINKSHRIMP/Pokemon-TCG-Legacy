@@ -29,7 +29,8 @@ const SWARMS := {
 const AIR_Z := 21
 const LOW := ["glints", "bubbles"]
 ## Picture row, how far the wind takes a puff, how high it climbs, puffs at once.
-const PUFFS := {"smoke": [0.0, 15.0, 42.0, 6], "dark_smoke": [8.0, 15.0, 46.0, 7], "steam": [1.0, 4.0, 17.0, 4]}
+const PUFFS := {"smoke": [0.0, 15.0, 42.0, 6], "dark_smoke": [8.0, 15.0, 46.0, 7], "steam": [1.0, 4.0, 17.0, 4],
+		"plume": [1.0, 34.0, 74.0, 12]}
 const MOTHS := 3
 const MOTH_ROOM := 9.0
 ## A lamp's light lies a little below its lantern.
