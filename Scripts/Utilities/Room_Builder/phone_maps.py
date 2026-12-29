@@ -1,9 +1,14 @@
-"""The areas of the phone's map, each drawn from its real map in the style of Celeste's island, which Olly traced: flat
-colours and an icon on everything worth finding. world_map.py puts them together and writes the pictures. Needs numpy.
+"""The phone's maps of Port Silver, its lake and Southern Island, drawn like WorldMap1: flat colours, one drawn pixel
+is two, and an icon on everything worth finding.
+
+    python -B phone_maps.py            writes the three pictures
+    python -B phone_maps.py --look F   writes them to folder F instead
+
+World_Map.gd needs to know where each indoor place's icon stands: the list is printed as it is drawn. Needs numpy.
 """
 import math
 import random
-from pathlib import Path
+import sys
 
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -11,7 +16,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from room_kit import PROJECT
 
 FOLDER = PROJECT + "/Image_Assets/Map_Maps/"
-OLD = Image.open(Path(__file__).parent / "traced/Celeste_Island.png").convert("RGB")
+OLD = Image.open(FOLDER + "WorldMap1.png").convert("RGB")
 OLD = OLD.resize((OLD.width // 2, OLD.height // 2), Image.NEAREST)
 
 NAVY, WHITE = (32, 40, 56), (248, 248, 248)
@@ -230,7 +235,7 @@ def grown(mask, by):
 
 def quilt(w, h, size=48, lap=10):
     """As much of WorldMap1's forest as asked for, cut and joined where the trees match best."""
-    rng, old = random.Random(8), np.asarray(OLD.crop((5, 5, 196, 200))).astype(int)
+    rng, old = random.Random(8), np.asarray(OLD.crop((4, 4, 196, 200))).astype(int)
     out = np.zeros((h + size, w + size, 3), int)
 
     def seam(diff):
@@ -356,13 +361,6 @@ class Sheet:
         for x in range(x0, x1, 288):
             self.im.paste(strip.crop((0, 0, min(288, x1 - x), 21)), (x, y))
 
-    def block(self, x, base, wide, tall, fill=SLATE):
-        """A tower with rows of lit windows."""
-        a, p, b, q = self.at(x - wide / 2, base - tall, x + wide / 2, base)
-        self.d.rectangle((a, p, b, q), fill=fill, outline=NAVY)
-        for v in range(p + 3, q - 1, 3):
-            self.d.line((a + 2, v, b - 2, v), fill=CYAN)
-
     def house(self, x, base, roof=(224, 88, 64)):
         x, base = self.at(x, base)
         ink = {"N": NAVY, "R": roof, "W": WHITE, "B": (120, 144, 184), "D": (160, 96, 48)}
@@ -405,6 +403,8 @@ class Sheet:
         for i, colour in enumerate((NAVY, NAVY, WHITE, WHITE, NAVY)):
             self.d.rectangle((i, i, self.w - 1 - i, self.h - 1 - i), outline=colour)
         self.im.resize((self.w * 2, self.h * 2), Image.NEAREST).save(folder + self.name + ".png", optimize=True)
+        for name, x, y in self.pins:
+            print('\t"%s": ["%s", Vector2(%d, %d)],' % (name, self.name, x, y))
 
 
 def city():
@@ -446,16 +446,22 @@ def city():
             u, v = s.at(x, y)
             s.d.ellipse((u - 4, v - 4, u + 4, v + 4), fill=pink, outline=NAVY)
     s.icon("jets", *real.FOUNTAIN)
+
+    def block(x, base, wide, tall, fill=SLATE):
+        a, p, b, q = s.at(x - wide / 2, base - tall, x + wide / 2, base)
+        s.d.rectangle((a, p, b, q), fill=fill, outline=NAVY)
+        for v in range(round(p) + 3, round(q) - 1, 3):
+            s.d.line((a + 2, v, b - 2, v), fill=CYAN)
     greys = (SLATE, (120, 132, 156), (96, 104, 124))
     for n, (first, last, base, tall) in enumerate(((70, 1620, 280, 210), (1930, 3480, 280, 210), (240, 560, 530, 170), (740, 1130, 530, 170), (1230, 1620, 700, 130),
                                                    (1930, 2420, 690, 150), (2560, 3480, 545, 170), (70, 440, 1350, 190), (70, 440, 1610, 190), (3110, 3460, 1350, 190))):
         for k, x in enumerate(range(first, last, 116)):
-            s.block(x, base, 84, tall - 34 * ((k + n) % 3), greys[(k * 2 + n) % 3])
-    s.block(real.TOWER[0], real.TOWER[1], 130, 330)
+            block(x, base, 84, tall - 34 * ((k + n) % 3), greys[(k * 2 + n) % 3])
+    block(real.TOWER[0], real.TOWER[1], 130, 330)
     for x in (2412, 2782):
-        s.block(x, 1446, 84, 250, greys[1])
+        block(x, 1446, 84, 250, greys[1])
     for x, base in ((378, 880), (626, 880), (2366, 880), (704, 1250), (928, 1250), (1164, 1250), (1428, 1250), (1536, 1250), (948, 1478), (1192, 1478), (1438, 1478), (1544, 1478)):
-        s.block(x, base, 84, 110, greys[(x // 10) % 3])
+        block(x, base, 84, 110, greys[(x // 10) % 3])
     # the small shops, each with the colour of its own roof
     for x, base, roof in ((254, 880, (136, 132, 164)), (750, 880, RED), (1222, 880, (120, 88, 184)), (2234, 880, RED), (1040, 1250, (96, 108, 156)), (1304, 1250, (96, 108, 156)),
                           (1070, 1478, ORANGE), (1312, 1478, ORANGE), (2782, 1470, ORANGE), (788, 526, (96, 108, 156)), (1240, 1790, (96, 128, 172))):
@@ -582,9 +588,8 @@ Sheet.palm = palm
 DIRT, CRAG, LYING = (204, 168, 124), (164, 128, 108), (240, 246, 255)
 
 
-def mountain(name, scale, bare=False):
-    """The bottom or the top of Goldridge: its shelves one above the other in dirt and rock, with whatever lies or grows on them.
-    `bare` leaves out the streets and the river."""
+def mountain(name, scale):
+    """The bottom or the top of Goldridge: its shelves one above the other in dirt and rock, with whatever lies or grows on them."""
     import map_goldridge as real
 
     town = real.MAPS[name]()
@@ -617,9 +622,8 @@ def mountain(name, scale, bare=False):
         s.im.paste(LYING, (0, 0), ImageChops.subtract(shape(town.phone["snow"]), walls))
     else:
         s.grass(ImageChops.subtract(shape(town.phone["green"]), walls))
-    if not bare:
-        s.paving(shape(town.phone["path"]))
-    if "wet" in town.phone and not bare:
+    s.paving(shape(town.phone["path"]))
+    if "wet" in town.phone:
         s.im.paste((88, 160, 232), (0, 0), shape(town.phone["wet"]))
     for tree in town.trees:
         s.fir(tree[1] * 16 + 24, tree[2] * 16 + 40, cold)
@@ -693,3 +697,9 @@ def gold_mine():
     s.icon("mind", 560, 165, paint=CYAN)
     return s
 
+
+if __name__ == "__main__":
+    folder = sys.argv[2].rstrip("/\\") + "/" if "--look" in sys.argv else FOLDER
+    names = [a for a in sys.argv[1:] if a in globals()]
+    for make in [globals()[n] for n in names] or (city, lake, island, gold_harbour, gold_ridge, gold_mine):
+        make().save(folder)
