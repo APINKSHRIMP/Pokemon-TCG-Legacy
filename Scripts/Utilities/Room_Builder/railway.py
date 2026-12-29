@@ -29,11 +29,6 @@ def carriage(r):
     for y in (68,90,150):
         panel(d,16,y,384,2,'#27394c')
         panel(d,16,y,384,1,BRASS)
-    for x in (76,208,340):
-        panel(d,x-44,96,88,52,'#344657',DARK)
-        panel(d,x-41,98,82,48,'#406576','#728890')
-        for u in range(x-40,x+41,5):
-            panel(d,u,99,1,46,'#375967')
     panel(d,6,4,404,58,'#be8254',DARK)
     for x in range(8,408,8):
         panel(d,x,5,2,55,'#9a6146')
@@ -68,11 +63,11 @@ def carriage(r):
         for side in (-28,28):
             for y in (112,136):
                 u=x+side
-                panel(d,u-10,y-11,21,22,'#233344',DARK)
-                panel(d,u-9,y-10,19,17,'#427696','#182c46')
-                panel(d,u-8,y-9,17,3,'#86bec8')
-                panel(d,u-8,y+3,17,2,'#315879')
-                back=u-11 if side<0 else u+5
+                panel(d,u-8,y-11,17,20,'#233344',DARK)
+                panel(d,u-7,y-10,15,15,'#427696','#182c46')
+                panel(d,u-6,y-9,13,3,'#86bec8')
+                panel(d,u-6,y+2,13,2,'#315879')
+                back=u-10 if side<0 else u+4
                 panel(d,back,y-17,7,25,'#264869',DARK)
                 panel(d,back+1,y-16,5,18,'#5688a7')
                 panel(d,back+1,y-16,5,6,CREAM)

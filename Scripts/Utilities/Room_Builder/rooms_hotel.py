@@ -41,7 +41,7 @@ def lobby():
         r.solid(middle + side * 40 - 8, 48, 16, 24)
     r.put(inn(50, 262, 64, 280), middle - 47, 60, over=True)
     r.marker("Reception_Desk", middle, 112)
-    r.marker("Receptionist", middle, 66)
+    r.marker("Receptionist", middle, 60)
     book = trim(sheet("half:Starting_Areas_Interiors").crop((416, 32, 425, 41)))
     r.put(book, middle + 40 - book.width // 2, 78, over=True)
     r.marker("Guest_Book", middle + 38, 98)
@@ -74,7 +74,7 @@ def lobby():
     r.marker("Guest_3", 344, 206)
     # the lounge fills the corner
     r.lay(P["rug_blue"], 72, 216)
-    r.stand(inn(224, 233, 256, 256), 72, 190)
+    r.stand(inn(224, 233, 256, 256), 72, 190, depth=23, tall=False)
     r.stand(inn(176, 250, 192, 288), 14, 238)
     r.stand(inn(224, 269, 256, 288), 72, 266)
     r.stand(inn(176, 370, 208, 396), 72, 228, tall=False)

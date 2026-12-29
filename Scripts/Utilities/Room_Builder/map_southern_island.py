@@ -9,8 +9,9 @@ import os
 import numpy as np
 from PIL import ImageDraw
 
+from drawn import drawn
 from map_silver_lake import noise, picture_of, rough, shift
-from room_kit import PROJECT, SHEETS, Image, flip, trim
+from room_kit import PROJECT, SHEETS, Image, flip, sheet, trim
 from town_kit import HOME, SHADOW, Town, art, ch, flower, neon, piece, prop, ramp, recolour, split_shadow, windows
 
 COAST = [(262, 690), (272, 600), (318, 520), (352, 430), (420, 352), (520, 312), (640, 268), (770, 250), (880, 262), (960, 306), (1060, 322), (1170, 300),
@@ -275,11 +276,11 @@ def stalls(t):
         tent, dim = split_shadow(prop("stall_red"))
         x, base = cx - tent.width // 2, 846
         t.ground.alpha_composite(dim, (x, base - tent.height))
-        t.over.alpha_composite(tent.crop((0, 0, tent.width, 46)), (x, base - tent.height))
-        t.ground.alpha_composite(tent.crop((0, 46, tent.width, tent.height)), (x, base - tent.height + 46))
+        t.over.alpha_composite(tent.crop((0, 0, tent.width, 42)), (x, base - tent.height))
+        t.ground.alpha_composite(tent.crop((0, 42, tent.width, tent.height)), (x, base - tent.height + 42))
         desk = counter(tent.width - 14)
-        t.ground.alpha_composite(desk.crop((0, 0, desk.width, 20)), (cx - desk.width // 2, base + 2))
-        t.solid(x, base + 2, tent.width, 16)
+        t.ground.alpha_composite(desk.crop((0, 0, desk.width, 20)), (cx - desk.width // 2, base + 12))
+        t.solid(x, base + 12, tent.width, 15)
         for side in (x, x + tent.width - 6):
             t.solid(side, base - 34, 6, 36)
         taken(t, x - 4, base - tent.height, x + tent.width + 4, base + 34)
@@ -365,11 +366,11 @@ def beach(t):
         for side in (-1, 1):
             seat = ch(49, 32, 50, 33)
             thing(t, seat, x + side * 24, 922, depth=9, inset=2)
-    beds = [ch(47, 14.7, 48, 17), ch(48, 14.7, 49, 17), ch(49, 14.7, 50, 17)]
+    bed = drawn("49_beach", 5, 18)
     for i, (x, y) in enumerate(((1344, 1036), (1432, 1036), (1520, 1036), (1388, 1112), (1476, 1112), (444, 900), (532, 900))):
-        thing(t, prop(("umbrella", "umbrella_red")[i % 2]), x, y - 14, depth=10, inset=9)
+        thing(t, drawn("49_beach", (3, 1)[i % 2], 32), x, y - 14, depth=10, inset=9)
         for side in (-1, 1):
-            thing(t, beds[i % 3], x + side * 24, y, depth=20, inset=1)
+            thing(t, bed, x + side * 24, y, depth=16, inset=1)
     thing(t, ch(17, 36, 19, 38), 1264, 1104, depth=20, inset=3)
     t.read("Sign_Castle", "Somebody's written KEEP OUT on the drawbridge. It's four inches wide.", 1264, 1102, 34, 22)
     thing(t, prop("log"), 1640, 936, depth=9)
@@ -432,10 +433,10 @@ def growing(t):
                 t.flat(t.rng.choice(dune), cx + dx, cy + dy)
 
 
-PEOPLE = [("Islander Emlyn", 1070, 440), ("Islander Gethin", 792, 494), ("Islander Seren", 1300, 550), ("Islander Eira", 488, 890), ("Islander Isobel", 482, 596), ("Islander Cai", 600, 1126),
+PEOPLE = [("Islander Emlyn", 1070, 440), ("Islander Gethin", 752, 512), ("Islander Seren", 1300, 550), ("Islander Eira", 488, 890), ("Islander Isobel", 482, 596), ("Islander Cai", 600, 1126),
           ("Islander Mabli", 524, 520), ("Islander Eleri", 1180, 700), ("Islander Branwen", 586, 622), ("Islander Vaughan", 1150, 1178), ("Islander Ffion", 560, 1074), ("Islander Idris", 366, 716),
           ("Islander Osian", 1210, 820), ("Islander Nerys", 1560, 760), ("Islander Rhys", 1432, 1144), ("Islander Elin", 1330, 846), ("Islander Lowri", 1590, 606), ("Islander Wyn", 1514, 736)]
-MARKERS = (("Boat_Arrival", 176, 780), ("Boat_Captain", 236, 762), ("Kiosk", 992, 836), ("Points_Shop", 1136, 836), ("Kahuna_Nanu", 1640, 960), ("Kahuna_Hapu", 664, 506),
+MARKERS = (("Boat_Arrival", 176, 780), ("Boat_Captain", 236, 762), ("Kiosk", 992, 843), ("Points_Shop", 1136, 843), ("Kahuna_Nanu", 1640, 960), ("Kahuna_Hapu", 664, 506),
            ("Kahuna_Olivia", 1438, 546), ("Fishing_Player", 1000, 1136), ("Fishing_Olly", 956, 1136), ("Fishing_Ellie", 1044, 1136))
 
 

@@ -6,8 +6,8 @@ func get_bgm_path() -> String: return SoundManagerScript.BGM_HOTEL
 func get_default_spawn() -> Vector2: return Vector2(48, 82)
 
 const FOURTH_DOOR := preload("res://Image_Assets/Map_Objects/Mirror/Fourth_Door.png")
-## The picture's middle, over the window at the end.
-const FOURTH_DOOR_SPOT := Vector2(354.5, 35.5)
+## The picture's middle, on the bare wall at the end.
+const FOURTH_DOOR_SPOT := Vector2(354.5, 30.0)
 
 
 func _scene_setup() -> void:

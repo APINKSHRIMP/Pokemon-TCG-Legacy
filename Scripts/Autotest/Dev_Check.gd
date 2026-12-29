@@ -18,6 +18,8 @@ extends Node
 ##     --at=x,y --zoom=2            a close-up around a point instead of the whole map
 ##     --walk [--step=4]            no picture: finds everywhere the player can walk to from the doors, saves it as MAP_walk.png
 ##                                  (white = reachable, red = off the map) and lists ways off the map, and people, signs and doors nobody can get to
+##     --people                     no picture of the map: a close-up of everybody on it in one sheet, MAP_people.png, and lists who is
+##                                  covered by something (COVERED, with how much of them) and who has their feet in something solid (STANDS IN)
 ##   --play=new|rules|played|expert  starts the real game with that answer at the taxi ride (--play=continue: carries on from the last save) and presses --keys in it
 ##     --speed=3                    everything runs that much faster;  --strict  stops at the first until: / when: that never comes true
 ##     --overlaps                   prints everybody who stands on top of somebody else during a cutscene
@@ -39,6 +41,12 @@ const PAD_BUTTONS := {
 	"back": JOY_BUTTON_BACK, "lb": JOY_BUTTON_LEFT_SHOULDER, "rb": JOY_BUTTON_RIGHT_SHOULDER, "l3": JOY_BUTTON_LEFT_STICK,
 	"r3": JOY_BUTTON_RIGHT_STICK,
 }
+const PORTRAIT := 64.0       # map pixels round a person in the --people sheet
+const PORTRAIT_SHOWN := 192
+const PORTRAIT_COLUMNS := 8
+const COVERED_ENOUGH := 0.06
+const PERSON_BOX := Rect2(-16.0, -20.0, 32.0, 40.0)
+const FEET_BOX := Rect2(-6.0, 11.0, 12.0, 4.0)
 const MATCH_SCENE := "MAIN GAME CONTROL NODE"
 const TALK_DISTANCE := 34.0   # the player's talking circle plus half a person
 const GROUND_CELL := 8.0
@@ -470,6 +478,9 @@ func _shoot(map_name: String) -> void:
 	if _args.has("walk"):
 		await _walk(map_name)
 		return
+	if _args.has("people"):
+		await _look_at_people(map_name)
+		return
 	if _args.has("keys"):
 		await _press_keys(String(_args["keys"]).split(",", false))
 		return
@@ -496,6 +507,76 @@ func _shoot(map_name: String) -> void:
 	var file := "%s/%s_%s_%s.png" % [_args.get("out", "user://"), map_name, _args.get("day", "13"), _args.get("time", "Afternoon")]
 	get_viewport().get_texture().get_image().save_png(file)
 	print("SAVED %s bounds %s" % [file, bounds])
+
+
+func _look_at_people(map_name: String) -> void:
+	var scene := get_tree().current_scene
+	var people: Array = (get_tree().get_nodes_in_group("npcs") + get_tree().get_nodes_in_group("opponents")).filter(
+			func(body: Node2D) -> bool: return body.is_visible_in_tree())
+	people.sort_custom(func(a: Node2D, b: Node2D) -> bool: return a.global_position.y < b.global_position.y)
+	(scene.get_node("Player") as CanvasItem).hide()
+	var view := get_viewport().get_visible_rect().size
+	var cam := Camera2D.new()
+	cam.zoom = Vector2.ONE * floorf(view.y / PORTRAIT)
+	cam.process_mode = Node.PROCESS_MODE_ALWAYS
+	scene.add_child(cam)
+	cam.make_current()
+	var sheet := Image.create_empty(PORTRAIT_COLUMNS * PORTRAIT_SHOWN, ceili(people.size() / float(PORTRAIT_COLUMNS)) * PORTRAIT_SHOWN,
+			false, Image.FORMAT_RGBA8)
+	get_tree().paused = true
+	for i in people.size():
+		var body: Node2D = people[i]
+		var who: String = body.npc_name if "npc_name" in body else body.opponent_name
+		var usual := body.z_index
+		cam.global_position = body.global_position
+		var plain: Image = await _snap()
+		body.z_index = RenderingServer.CANVAS_ITEM_Z_MAX
+		var in_front: Image = await _snap()
+		body.hide()
+		var gone: Image = await _snap()
+		body.show()
+		body.z_index = usual
+		var own := 0
+		var covered := 0
+		for x in range(int(PERSON_BOX.position.x), int(PERSON_BOX.end.x)):
+			for y in range(int(PERSON_BOX.position.y), int(PERSON_BOX.end.y)):
+				var at := Vector2i(((Vector2(x, y) + Vector2(0.5, 0.5)) * cam.zoom.x + Vector2(plain.get_size()) * 0.5).floor())
+				var there := in_front.get_pixelv(at)
+				if not _is_other(there, gone.get_pixelv(at)):
+					continue
+				own += 1
+				covered += int(_is_other(there, plain.get_pixelv(at)))
+		var share := covered / maxf(1.0, own)
+		if share > COVERED_ENOUGH:
+			print("SAVED COVERED %s %s at %s, %d%%" % [map_name, who, body.global_position, roundi(share * 100.0)])
+		var ask := PhysicsShapeQueryParameters2D.new()
+		ask.shape = RectangleShape2D.new()
+		ask.shape.size = FEET_BOX.size
+		ask.transform = Transform2D(0.0, body.global_position + FEET_BOX.get_center())
+		ask.collision_mask = 1
+		if get_viewport().world_2d.direct_space_state.intersect_shape(ask).any(
+				func(hit: Dictionary) -> bool: return hit["collider"] is StaticBody2D or hit["collider"] is TileMapLayer):
+			print("SAVED STANDS IN %s %s at %s" % [map_name, who, body.global_position])
+		var side := mini(plain.get_width(), plain.get_height())
+		var piece := plain.get_region(Rect2i((plain.get_size() - Vector2i(side, side)) / 2, Vector2i(side, side)))
+		piece.convert(Image.FORMAT_RGBA8)
+		piece.resize(PORTRAIT_SHOWN, PORTRAIT_SHOWN, Image.INTERPOLATE_LANCZOS)
+		sheet.blit_rect(piece, Rect2i(0, 0, PORTRAIT_SHOWN, PORTRAIT_SHOWN),
+				Vector2i(i % PORTRAIT_COLUMNS, i / PORTRAIT_COLUMNS) * PORTRAIT_SHOWN)
+		print("SAVED PERSON %s %d %s at %s" % [map_name, i + 1, who, body.global_position])
+	get_tree().paused = false
+	if not people.is_empty():
+		sheet.save_png("%s/%s_people.png" % [_args.get("out", "user://"), map_name])
+
+
+func _snap() -> Image:
+	for i in 2:
+		await RenderingServer.frame_post_draw
+	return get_viewport().get_texture().get_image()
+
+
+func _is_other(a: Color, b: Color) -> bool:
+	return absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b) > 0.08
 
 
 func _wait_through(seconds: float, press_confirm: bool = _args.has("advance")) -> void:

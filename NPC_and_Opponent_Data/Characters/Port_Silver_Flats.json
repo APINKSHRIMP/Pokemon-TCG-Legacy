@@ -20,7 +20,7 @@
       }
     },
     "Third Floor Neighbour": {
-      "at": [330, 196],
+      "at": [390, 196],
       "days": "2-7",
       "times": "M,A",
       "move": "idle_random",
@@ -30,7 +30,7 @@
       }
     },
     "Washing Machine Fan": {
-      "at": [334, 98],
+      "at": [322, 90],
       "days": "1-7",
       "times": "A,E",
       "move": "idle_up",
@@ -42,7 +42,7 @@
   },
   "opponents": {
     "Launderette Yvonne": {
-      "at": [290, 112],
+      "at": [290, 138],
       "move": "idle_random",
       "says": {
         "meet": "I put one red sock in with everyone's sheets. Don't tell the third floor.",

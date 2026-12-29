@@ -33,7 +33,7 @@
       "sleeve": "Mew_5"
     },
     "Islander Gethin": {
-      "at": [792, 494],
+      "at": [752, 512],
       "move": "idle_random",
       "says": {
         "meet": "The birds nicked my bootlaces while I was in the hammock.",

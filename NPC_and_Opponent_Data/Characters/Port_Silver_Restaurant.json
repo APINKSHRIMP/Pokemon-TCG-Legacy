@@ -10,7 +10,7 @@
   },
   "npcs": {
     "Fussy Diner": {
-      "at": [40, 214],
+      "at": [39, 220],
       "days": "1-7",
       "times": "A,E",
       "move": "idle_random",
@@ -20,7 +20,7 @@
       }
     },
     "Birthday Boy": {
-      "at": [114, 184],
+      "at": [133, 188],
       "days": "1-7",
       "times": "M,A,E",
       "move": "idle_random",
@@ -30,7 +30,7 @@
       }
     },
     "Hopeful Date": {
-      "at": [244, 222],
+      "at": [245, 206],
       "days": "1-7",
       "times": "E,N",
       "move": "idle_random",
@@ -42,7 +42,7 @@
   },
   "opponents": {
     "Waiter Julian": {
-      "at": [176, 122],
+      "at": [200, 146],
       "move": "idle_random",
       "says": {
         "meet": "Welcome to Pier Nine. We've run out of everything except sandwiches and me.",

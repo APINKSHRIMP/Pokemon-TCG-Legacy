@@ -10,7 +10,7 @@
   },
   "npcs": {
     "Ticket Four Hundred And Twelve": {
-      "at": [122, 184],
+      "at": [124, 172],
       "days": "1-7",
       "times": "M,A,E",
       "move": "idle_random",
@@ -32,7 +32,7 @@
   },
   "opponents": {
     "IT Support Graham": {
-      "at": [342, 116],
+      "at": [366, 116],
       "move": "idle_random",
       "says": {
         "meet": "Have you tried turning it off and on again? Sorry. I say that in my sleep.",

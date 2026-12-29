@@ -14,13 +14,16 @@ import room_props
 room_props.load()
 
 import goldridge_cliff
+import halls
 import map_goldridge
 import map_silver_city
 import map_silver_lake
 import map_southern_island
+import rooms_arena
 import rooms_goldridge
 import rooms_hotel
-import rooms_town
+import rooms_silver
+import rooms_train
 import town_kit
 from room_kit import Image
 
@@ -31,7 +34,9 @@ ROOMS.update(map_silver_lake.MAPS)
 ROOMS.update(map_southern_island.MAPS)
 ROOMS.update(rooms_hotel.ROOMS)
 ROOMS.update(rooms_goldridge.ROOMS)
-ROOMS.update(rooms_town.ROOMS)
+ROOMS.update(rooms_train.ROOMS)
+ROOMS.update(rooms_silver.ROOMS)
+ROOMS.update(rooms_arena.ROOMS)
 
 
 def look(room, folder):
@@ -60,3 +65,6 @@ if __name__ == "__main__":
         else:
             room.save()
         print(name, room.w, room.h)
+        for who, hidden in halls.covered(room):
+            print("    COVERED", who, "%d%%" % hidden)
+        print("    in something solid:", ", ".join(halls.standing_in(room)) or "nobody")

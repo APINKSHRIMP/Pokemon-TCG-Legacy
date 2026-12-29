@@ -1687,6 +1687,11 @@
       "npc_type": "food_seller",
       "shop_id": "silver_food_hall"
     },
+    "Neo Security": {
+      "sprite": "Gym_Security",
+      "friendly_name": "Tournament Security",
+      "message_colour": "black"
+    },
     "Neo Tournament Desk": {
       "sprite": "RisingStar_F",
       "message_colour": "yellow",
@@ -1744,19 +1749,19 @@
       "message_colour": "dark_blue"
     },
     "Island Card Keeper": {
-      "sprite": "ParasolLady",
+      "sprite": "NPC241",
       "message_colour": "light_blue",
       "friendly_name": "Kailani"
     },
     "Island Pack Seller": {
-      "sprite": "ParasolLady",
+      "sprite": "NPC241",
       "message_colour": "light_blue",
       "friendly_name": "Kailani",
       "npc_type": "shop",
       "shop_id": "island_mart"
     },
     "Gift Seller Nalu": {
-      "sprite": "Swimmer_M4",
+      "sprite": "NPC177",
       "message_colour": "orange",
       "friendly_name": "Nalu",
       "npc_type": "sleeve_seller",

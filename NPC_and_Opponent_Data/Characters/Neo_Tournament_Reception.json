@@ -8,6 +8,17 @@
       "period": 4
     }
   },
-  "npcs": {},
+  "npcs": {
+    "Neo Security": {
+      "at": [232, 66],
+      "days": "1-7",
+      "times": "M,A,E,N",
+      "move": "idle_down",
+      "says": {
+        "meet": "Straight through for the arena. Mind the ropes. We only bought them last week.",
+        "repeat": "I used to do the door at the Gym Challenge. It's the same job, but the ropes are blue."
+      }
+    }
+  },
   "opponents": {}
 }
