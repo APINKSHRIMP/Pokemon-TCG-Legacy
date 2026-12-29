@@ -1,5 +1,45 @@
 {
   "npcs": {
+    "Endless Match Reginald": {
+      "sprite": "NPC197",
+      "friendly_name": "Reginald",
+      "message_colour": "grey"
+    },
+    "Endless Match Cuthbert": {
+      "sprite": "NPC199",
+      "friendly_name": "Cuthbert",
+      "message_colour": "orange"
+    },
+    "Pocket Money Poppy": {
+      "sprite": "NPC17_1",
+      "friendly_name": "Poppy",
+      "message_colour": "light_pink"
+    },
+    "Polite Horace": {
+      "sprite": "NPCMan_1",
+      "friendly_name": "Horace",
+      "message_colour": "light_blue"
+    },
+    "Grateful Colin": {
+      "sprite": "NPC102",
+      "friendly_name": "Colin",
+      "message_colour": "green"
+    },
+    "Rota Reader Doreen": {
+      "sprite": "NPC187",
+      "friendly_name": "Doreen",
+      "message_colour": "purple"
+    },
+    "Laundry Maid Maud": {
+      "sprite": "NPC23",
+      "friendly_name": "Maud",
+      "message_colour": "dark_pink"
+    },
+    "Kitchen Porter Ignatius": {
+      "sprite": "NPC233",
+      "friendly_name": "Ignatius",
+      "message_colour": "yellow"
+    },
     "Sea Gallop Captain Marlow": {
       "sprite": "Sailor3",
       "friendly_name": "Captain Marlow",

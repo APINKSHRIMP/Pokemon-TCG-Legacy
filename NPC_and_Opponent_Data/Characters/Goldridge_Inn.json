@@ -9,6 +9,55 @@
     }
   },
   "npcs": {
+    "Kitchen Porter Ignatius": {
+      "at": [
+        196,
+        146
+      ],
+      "move": "idle_left",
+      "days": "2-8",
+      "times": "M,A,E",
+      "requires": "flag: gold_day_inn",
+      "says": {
+        "meet": "Your friend Ellie asked if she could borrow the kitchen. She's learning to cook one thing before the championship. I asked what. She said \"soup, probably\".",
+        "repeat": "It's gone quiet in there. I don't like it when it's quiet."
+      },
+      "reactions": [
+        {
+          "id": "soup",
+          "if": [
+            {
+              "type": "day",
+              "min": 8
+            }
+          ],
+          "first": "She's done it. It's soup. It's really soup! She cried, I cried, the cook had to sit down. She made enough for sixty-four players and she won't let anybody touch it until the final.",
+          "after": "I had a spoonful when she wasn't looking. It tastes of effort."
+        },
+        {
+          "id": "handle",
+          "if": [
+            {
+              "type": "day",
+              "min": 5
+            }
+          ],
+          "first": "It's not soup any more. It stopped being soup about lunchtime. You can pick it up by the spoon.",
+          "after": "We've used it to prop the back door open."
+        },
+        {
+          "id": "pan",
+          "if": [
+            {
+              "type": "day",
+              "min": 3
+            }
+          ],
+          "first": "I've got the pan back. It used to be a flat one.",
+          "after": "She says that she's \"getting a feel for it\"."
+        }
+      ]
+    },
     "Innkeeper Theodora": {
       "at": "Innkeeper",
       "move": "idle_down",

@@ -32,6 +32,54 @@
     }
   },
   "npcs": {
+    "Rota Reader Doreen": {
+      "at": [
+        198,
+        -15
+      ],
+      "move": "idle_up",
+      "days": "3-8",
+      "times": "M,A",
+      "says": {
+        "meet": "I don't buy fish. I just come in to read the rota. Next Thursday it says \"Finn?\", with a question mark.",
+        "repeat": "Under that it says \"Finn!\". Then it says \"sorry\"."
+      },
+      "reactions": [
+        {
+          "id": "fish",
+          "if": [
+            {
+              "type": "day",
+              "min": 10
+            }
+          ],
+          "first": "They've made a new rota. It's just a drawing of a fish with a clock in it. Everybody turned up on time. Nobody can explain it.",
+          "after": "I asked for a copy. I've got it on my fridge."
+        },
+        {
+          "id": "friday",
+          "if": [
+            {
+              "type": "day",
+              "min": 7
+            }
+          ],
+          "first": "Somebody's spilled something on Friday. We may never know who was working on Friday.",
+          "after": "It might be gravy. It might be a signature."
+        },
+        {
+          "id": "help",
+          "if": [
+            {
+              "type": "day",
+              "min": 5
+            }
+          ],
+          "first": "There's a new line on it today. \"Morning: Olly. Afternoon: Olly. Evening: help.\"",
+          "after": "I think \"help\" is a person. They've spelled it with a capital."
+        }
+      ]
+    },
     "Fish Shop Olly": {
       "at": [
         108,

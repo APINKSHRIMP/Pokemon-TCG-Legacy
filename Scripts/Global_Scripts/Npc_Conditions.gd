@@ -40,12 +40,13 @@ const EDITOR_TYPES := {
 	"cash":              ["Has money at least", "number"],
 	"beaten_count":      ["Has beaten N opponents", "number"],
 	"flag_set":          ["Story flag is set", "flag"],
+	"day":               ["Day at least", "number"],
 }
 
 ## Types evaluate_extra() owns (the rest live in MapManager._evaluate_condition).
 const EXTRA_TYPES := ["medal", "wearing_costume", "following", "owns_card", "owns_costume",
 	"owns_coin", "owns_sleeve", "league_rank", "cash", "beaten_count", "has_item",
-	"tournament_beaten", "set_unlocked", "following_shiny", "medals_earned", "sets_finished", "set_complete", "story", "scene"]
+	"tournament_beaten", "set_unlocked", "following_shiny", "medals_earned", "sets_finished", "set_complete", "story", "scene", "day"]
 
 ## The negated spellings the older data uses, folded into {type, not: true} for the editor.
 const NEGATED_ALIASES := {
@@ -60,6 +61,8 @@ static func evaluate_extra(cond: Dictionary) -> bool:
 	match str(cond.get("type", "")):
 		"story":
 			return SilverStory.in_range(str(cond["stage"]))
+		"day":
+			return GameState.get_date() >= int(cond.get("min", 1))
 		"scene":   # one of SilverDays' is waiting to be walked into
 			return GoldDays.is_due(str(cond["scene"])) if GoldDays.SCENES.has(str(cond["scene"])) else SilverDays.is_due(str(cond["scene"]))
 		"medal":

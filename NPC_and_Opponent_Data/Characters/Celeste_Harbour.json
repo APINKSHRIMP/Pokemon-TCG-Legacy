@@ -15,6 +15,256 @@
   "calendar": {"opens": 1, "authored_through": 8, "loop": {"from": 5, "period": 4},
     "chapter_1_only": ["Employee F Drinking Juice", "SS Anne Waiter", "SS Anne Waitress", "Juice Drinking Sailor 1", "Juice Drinking Sailor 2", "Sunbathing Sailor 1", "Sunbathing Sailor 2", "Smoking Sailor", "Sailor 2 Pier 1", "Sailor Working On Dock", "Sailor Working On SS Anne", "Train Employee 1", "Train Employee 2", "Woman Trying To Shop", "Cruise Passenger Beatrix", "Psychic Brienne", "Worker On Dock", "Sailor Bob", "Swimmer Jordan", "Swimmer Melissa", "Tourist Alissa", "Tourist Edmund", "Rocket Grunt Damien", "Rocket Grunt Penny", "Gym Hero Misty", "Gym Hero Lt. Surge", "Gym Hero Sabrina"]},
   "npcs": {
+    "Endless Match Reginald": {
+      "at": [
+        952,
+        2318
+      ],
+      "move": "idle_right",
+      "sitting": true,
+      "days": "3-8",
+      "times": "M,A",
+      "says": {
+        "meet": "Shh. It's his turn. It's been his turn since about the spring.",
+        "repeat": "Take your time, Cuthbert."
+      },
+      "reactions": [
+        {
+          "id": "end",
+          "if": [
+            {
+              "type": "day",
+              "min": 11
+            }
+          ],
+          "first": "We finished! He won, and I've never seen him so miserable. He had nothing to do on Tuesday. So we've started another one. Here, this is the card that beat me. I don't want it in the house.",
+          "after": "He's shuffling. He should be done by Thursday.",
+          "gift_type": "card",
+          "gift_value": "base1-94"
+        },
+        {
+          "id": "book",
+          "if": [
+            {
+              "type": "day",
+              "min": 9
+            }
+          ],
+          "first": "He's found the rule book. It was under his chair. It turns out that we've both been playing with eight cards in our hands since the spring.",
+          "after": "We've decided not to tell anybody."
+        },
+        {
+          "id": "potion",
+          "if": [
+            {
+              "type": "day",
+              "min": 6
+            }
+          ],
+          "first": "You'll know this. He wants to use a Potion. Does it go before the attack or after? ...Before? Oh, don't say it like that, he heard you.",
+          "after": "He's been smiling at me for an hour. I told him \"after\" for three weeks."
+        }
+      ]
+    },
+    "Endless Match Cuthbert": {
+      "at": [
+        1002,
+        2318
+      ],
+      "move": "idle_left",
+      "sitting": true,
+      "days": "3-8",
+      "times": "M,A",
+      "says": {
+        "meet": "I'm not slow. I'm careful. When we started this match I still had hair.",
+        "repeat": "Don't rush me. I've got it down to two cards."
+      },
+      "reactions": [
+        {
+          "id": "end",
+          "if": [
+            {
+              "type": "day",
+              "min": 11
+            }
+          ],
+          "first": "I won. It was awful. I went home and looked at the wall. Then Reginald came round with his deck and said \"best of three?\", and I nearly cried.",
+          "after": "It's my turn to shuffle. I like to do it properly."
+        },
+        {
+          "id": "book",
+          "if": [
+            {
+              "type": "day",
+              "min": 9
+            }
+          ],
+          "first": "Eight cards! Do you know how many clever things I've done with that eighth card? I've had to take some of them back.",
+          "after": "I kept one. It was very clever."
+        },
+        {
+          "id": "potion",
+          "if": [
+            {
+              "type": "day",
+              "min": 6
+            }
+          ],
+          "first": "Before! Hah! Before, he said! I'm going to use it now. In a minute. I'm going to enjoy it first.",
+          "after": "I haven't used it yet. I'm still enjoying it."
+        }
+      ]
+    },
+    "Pocket Money Poppy": {
+      "at": [
+        330,
+        1590
+      ],
+      "move": "idle_up",
+      "days": "2-8",
+      "times": "M,A",
+      "says": {
+        "meet": "I've got ninety cents. A pack's a lot more than ninety cents. The man let me hold one, though.",
+        "repeat": "It was quite light. You'd think it would be heavier."
+      },
+      "reactions": [
+        {
+          "id": "open",
+          "if": [
+            {
+              "type": "day",
+              "min": 10
+            }
+          ],
+          "first": "I got one! I opened it really slowly so it would last. And this one's for you, because you've been watching me save up and you never said \"why don't you just ask your dad\".",
+          "after": "I've started saving for the next one. I've got four cents.",
+          "gift_type": "card",
+          "gift_value": "base1-58"
+        },
+        {
+          "id": "enough",
+          "if": [
+            {
+              "type": "day",
+              "min": 8
+            }
+          ],
+          "first": "I've got enough. I've got EXACTLY enough. I'm just going to stand here for a bit and have enough.",
+          "after": "Tomorrow. I'll do it tomorrow. Today I'm rich."
+        },
+        {
+          "id": "gran",
+          "if": [
+            {
+              "type": "day",
+              "min": 5
+            }
+          ],
+          "first": "My gran gave me two dollars for finding her glasses. They were on her head. She's lost them again now. I'm on my way.",
+          "after": "It's three dollars if they're in the fridge."
+        },
+        {
+          "id": "brother",
+          "if": [
+            {
+              "type": "day",
+              "min": 4
+            }
+          ],
+          "first": "I've got one dollar fifty now. Mum says that I'm not allowed to sell my brother.",
+          "after": "I'd only want him sold for the weekend."
+        }
+      ]
+    },
+    "Polite Horace": {
+      "at": [
+        -130,
+        1962
+      ],
+      "move": "idle_down",
+      "sitting": true,
+      "days": "3-8",
+      "times": "M,A",
+      "says": {
+        "meet": "I lent my neighbour a card in March. He says he's enjoying it. It's my favourite, so I'm glad. I don't like to ask.",
+        "repeat": "It's only been a while. I'm sure he's nearly finished with it."
+      },
+      "reactions": [
+        {
+          "id": "back",
+          "if": [
+            {
+              "type": "day",
+              "min": 10
+            }
+          ],
+          "first": "He's given it back! He's been trying to since March. He thought I'd be upset. He gave me this one as well, to say sorry, but I've already got it. Would you... only if it's no trouble.",
+          "after": "I've got my card back. I feel I ought to lend it to somebody.",
+          "gift_type": "card",
+          "gift_value": "base1-26"
+        },
+        {
+          "id": "note",
+          "if": [
+            {
+              "type": "day",
+              "min": 7
+            }
+          ],
+          "first": "I've written him a note. Then I read it back, and it sounded a bit sharp. It said \"hello\". I've put it in my pocket with the other notes.",
+          "after": "I'll try it without the \"hello\"."
+        },
+        {
+          "id": "weather",
+          "if": [
+            {
+              "type": "day",
+              "min": 5
+            }
+          ],
+          "first": "I saw him this morning. I was going to say \"could I have my card back?\". What came out was \"lovely weather\".",
+          "after": "It was raining, too."
+        }
+      ]
+    },
+    "Grateful Colin": {
+      "at": [
+        -580,
+        1962
+      ],
+      "move": "idle_down",
+      "sitting": true,
+      "days": "4-8",
+      "times": "M,A",
+      "says": {
+        "meet": "My neighbour lent me a card in March. I finished with it in March. But if I give it back, he'll think that I didn't like it.",
+        "repeat": "I tell him I'm enjoying it. He looks so pleased."
+      },
+      "reactions": [
+        {
+          "id": "back",
+          "if": [
+            {
+              "type": "day",
+              "min": 10
+            }
+          ],
+          "first": "I did it! I put it through his door in an envelope and ran. He came round five minutes later and we both said sorry for an hour.",
+          "after": "He asked if I'd like to borrow it again. I said yes. I panicked."
+        },
+        {
+          "id": "weather",
+          "if": [
+            {
+              "type": "day",
+              "min": 6
+            }
+          ],
+          "first": "He said \"lovely weather\" to me yesterday. In the rain. What do you think he meant by that?",
+          "after": "I said \"yes, isn't it\". I hope that was right."
+        }
+      ]
+    },
     "Sea Gallop Captain Marlow": {"at": [3398, 1494], "move": "idle_down", "times": "M,A,E,N", "requires": "flag: travel_open", "says": {"meet": "(npc_type sea_gallop: his lines are Travel.gd CAPTAIN_*)", "repeat": "(npc_type sea_gallop: his lines are Travel.gd CAPTAIN_*)"}},
     "Olly 7": {
       "says": {

@@ -9,6 +9,44 @@
     }
   },
   "npcs": {
+    "Laundry Maid Maud": {
+      "at": [
+        142,
+        134
+      ],
+      "move": "idle_down",
+      "days": "1-7",
+      "times": "M,A",
+      "requires": "flag: port_silver_reached",
+      "says": {
+        "meet": "Your friend gave me his lucky hat to wash. He says it's never been washed, because that's where the luck is. So I've washed it.",
+        "repeat": "It went in blue. I'm not going to talk about what it is now."
+      },
+      "reactions": [
+        {
+          "id": "won",
+          "if": [
+            {
+              "type": "day",
+              "min": 8
+            }
+          ],
+          "first": "He won a match with the hat in his pocket! He says it's luckier now, because there's less of it and the luck's closer together.",
+          "after": "I offered to do his lucky socks. He went quite pale."
+        },
+        {
+          "id": "thumb",
+          "if": [
+            {
+              "type": "day",
+              "min": 5
+            }
+          ],
+          "first": "He's had his hat back. It fits his thumb. He said \"thank you\" and walked into the lift. The lift wasn't there. He's fine.",
+          "after": "He's keeping it on his thumb. He says that it's a start."
+        }
+      ]
+    },
     "Hotel Receptionist": {
       "at": "Receptionist",
       "days": "1-7",
