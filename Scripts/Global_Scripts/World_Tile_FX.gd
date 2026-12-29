@@ -78,6 +78,12 @@ const TOWN_KIT := [
 	["canopy", 60, 7, 62, 11],   # palm_tall
 	["canopy", 0, 12, 2, 15],   # palm_mid
 	["canopy", 3, 12, 5, 14],   # palm_low
+	["canopy", 6, 12, 9, 14],   # pine
+	["canopy", 10, 12, 13, 14],   # pine_short
+	["canopy", 14, 12, 17, 14],   # pine_slim
+	["canopy", 18, 12, 21, 14],   # frost
+	["canopy", 22, 12, 25, 14],   # frost_short
+	["canopy", 26, 12, 29, 14],   # frost_slim
 ]
 
 const SHEETS := {
@@ -143,7 +149,6 @@ const SHEETS := {
 	],
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Goldridge_Harbour.png": TOWN_KIT,
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Goldridge_Mine.png": TOWN_KIT,
-	"res://Image_Assets/Map_Sheets/Image_Sheets/Goldridge_Cliff.png": TOWN_KIT,
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Goldridge_Ridge.png": TOWN_KIT,
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Port_Silver.png": TOWN_KIT,
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Port_Silver_Lake.png": TOWN_KIT,

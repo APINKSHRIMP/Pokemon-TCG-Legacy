@@ -1,25 +1,118 @@
-"""Goldridge outdoors: a gold town that climbs a mountain from the sea to the mine, the aquarium's ledge above it and
-the lookout on top.
+"""Goldridge outdoors: the old mining town at the foot of the mountain, and the cold top of it, with nothing but a cable
+car in between.
 
-The harbour town is five streets, each on its own shelf of the mountain and each a little shorter than the one below.
-Stairs join them, one stream falls past all of them into the sea, the train stops half-way up, and the cable car
-leaves from the top street. Everything above that is mountain.
+The bottom is four streets of dirt and paving, each on its own shelf and each a little shorter than the one below, over
+a harbour with the aquarium in it. The higher the shelf, the less grass and the fewer pines. The top is dirt and rock
+under thin snow: the arena, the lookout, and rock faces going down on every side.
 """
 import math
 
 import numpy as np
-from PIL import ImageDraw
+from PIL import ImageDraw, ImageFilter
 
 import map_southern_island as isl
 import rocks
 from drawn import things
-from city_kit import City, PAVING, curve, drawn, flip, noise, picture_of, quay_wall, shift, slabs
+from city_kit import City, PAVING, drawn, noise, picture_of, quay_wall, shift, slabs
 from map_silver_lake import span
-from room_kit import PROJECT, Image
-from town_kit import flower, recolour
+from room_kit import PROJECT, Image, beside
+from town_kit import art, flower, recolour, soften
 
 INK = (52, 40, 48, 255)
 STAIR = 97
+PINES = ("pine", "pine", "pine_slim", "pine_short", "teal_fir")
+FROSTED = ("frost", "frost", "frost_slim", "frost_short")
+DIRT = recolour(art("gen5tiles").crop((32, 4607, 64, 4639)), lambda c: (c[0] * 0.55 + 66, c[1] * 0.62 + 50, c[2] * 0.58 + 48))
+ROCK = recolour(art("gen5tiles").crop((32, 16, 64, 48)), lambda c: (c[0] * 0.98, c[1] * 0.96, c[2] * 0.98))
+SNOW = recolour(art("gen5tiles").crop((32, 1600, 64, 1632)), lambda c: (c[0] * 0.95, c[1] * 0.99 + 2, min(255, c[2] * 1.02)))
+
+
+def share_of(where, grain, share):
+    """The `share` of `where` in which `grain` is highest."""
+    if share <= 0 or not where.any():
+        return np.zeros_like(where)
+    return where & (grain > np.quantile(grain[where], 1 - share))
+
+
+def patchy(t, seed):
+    """Big soft patches with a ragged edge."""
+    return noise(t, 88, seed) + noise(t, 34, seed + 1) * 0.5 + noise(t, 9, seed + 2) * 0.16 + noise(t, 4, seed + 3) * 0.07
+
+
+def cover(t, m, tile, rim=None, under=None):
+    """Lay `tile` over m; rim: the colour of its edge, under: of the line of shadow south of it."""
+    px = np.array(t.ground)
+    flat = np.array(t.pattern(tile, t.w, t.h))
+    px[m] = flat[m]
+    if rim:
+        px[rocks.edge_of(m)] = rim
+    if under:
+        px[shift(m, 0, 1) & ~m] = under
+    t.ground = Image.fromarray(px)
+
+
+def earth(t, where, seed):
+    """Dirt with bare rock coming through it."""
+    cover(t, where, DIRT)
+    cover(t, share_of(where, patchy(t, seed), 0.36), ROCK, rim=(146, 120, 98, 255))
+
+
+def green(t, parts, seed):
+    """Grass in patches: [(where, how much of it)]. Gives back where it grew."""
+    grain, grown = patchy(t, seed), np.zeros((t.h, t.w), dtype=bool)
+    for where, share in parts:
+        grown |= share_of(where, grain, share)
+    t.fill("grass", 0, 0, t.w, t.h, picture_of(grown))
+    px = np.array(t.ground)
+    px[rocks.edge_of(grown)] = (132, 158, 92, 255)
+    px[shift(grown, 0, 1) & ~grown] = (112, 92, 74, 255)
+    t.ground = Image.fromarray(px)
+    return grown
+
+
+def snow(t, parts, seed):
+    """Thin snow in patches: [(where, how much of it)]."""
+    grain, lying = patchy(t, seed), np.zeros((t.h, t.w), dtype=bool)
+    for where, share in parts:
+        lying |= share_of(where, grain, share)
+    cover(t, lying, SNOW, rim=(212, 220, 238, 255), under=(120, 106, 112, 255))
+    return lying
+
+
+def capped(im, deep=4, seed=1):
+    """A thing with a little snow on whatever faces the sky."""
+    px = np.array(im)
+    solid = px[:, :, 3] > 200
+    rng = np.random.default_rng(seed)
+    wave = np.convolve(rng.random(im.width + 8), np.ones(5) / 5, "same")[4:im.width + 4]
+    for x in range(im.width):
+        ys = np.nonzero(solid[:, x])[0]
+        if not len(ys) or ys[0] > im.height * 0.62:
+            continue
+        thick = max(1, round(deep * (0.45 + wave[x])))
+        for k in range(1, thick + 1):
+            y = ys[0] + k
+            if y < im.height and solid[y, x]:
+                px[y, x] = (246, 248, 254, 255) if k < thick else (196, 208, 232, 255)
+    return Image.fromarray(px)
+
+
+def lips(t, tops):
+    """The light edge along the top of every rock face."""
+    px = np.array(t.ground)
+    for m in tops:
+        px[m & ~shift(m, 0, -3) & shift(m, 0, -1)] = (206, 180, 150, 255)
+    t.ground = Image.fromarray(px)
+
+
+def snowy_lips(t, tops, seed):
+    """White along the upper edge of every rock face."""
+    px, grain = np.array(t.ground), noise(t, 14, seed)
+    for m in tops:
+        for k in range(7):
+            line = m & ~shift(m, 0, -(k + 1)) & (grain > k * 0.26 - 1.0)
+            px[line] = (244, 247, 253, 255) if k else (190, 202, 228, 255)
+    t.ground = Image.fromarray(px)
 
 
 def contour(cx, half, base, drop, bend, seed, close=0):
@@ -27,8 +120,16 @@ def contour(cx, half, base, drop, bend, seed, close=0):
     close: how sharply its two ends turn uphill, for a shelf narrower than the map."""
     def y(x):
         u = abs(x - cx) / half
-        return base - drop * u * u - close * max(0, u - 0.72) ** 2 * 10 + bend * math.sin(x / 118 + seed) + bend * 0.5 * math.sin(x / 47 + seed * 2)
+        return max(1, base - drop * u * u - close * max(0, u - 0.72) ** 2 * 10 + bend * math.sin(x / 118 + seed) + bend * 0.5 * math.sin(x / 47 + seed * 2))
     return y
+
+
+def above(edges, gap=44):
+    """Each edge kept well clear of the one before it."""
+    out = edges[:1]
+    for e in edges[1:]:
+        out.append(lambda x, e=e, last=out[-1]: max(1, min(e(x), last(x) - gap)))
+    return out
 
 
 def shelf(t, edge):
@@ -52,9 +153,9 @@ def pave(t, mask, tile=PAVING):
     t.ground = Image.fromarray(px)
 
 
-def rail(t, edge, x0, x1, gaps, lift=4):
+def rail(t, edge, x0, x1, gaps, lift=4, cold=False):
     """One unbroken railing that follows an edge, open where the stairs are."""
-    whole = np.array(drawn("15_lookout", 2, 62))
+    whole = np.array(drawn("15_lookout", 2, 62) if not cold else capped(drawn("15_lookout", 2, 62), 3))
     h = whole.shape[0]
     runs = [x for x in range(x0, x1 - 57, 57) if not any(a - 34 < x + 28 < b + 34 for a, b in gaps)]
     for x in runs:
@@ -92,6 +193,15 @@ def fall(t, x, y0, y1, wide, foam=True):
         foot = drawn("56_waterfalls", 3, round(wide * 1.34))
         foot = foot.crop((0, foot.height - round(wide * 0.36), foot.width, foot.height))
         t.ground.alpha_composite(foot, (round(x - foot.width / 2), round(y1 - foot.height * 0.45)))
+
+
+def boulders(t, *spots, cold=False):
+    """Loose rock: (x, y, which of the brown ones, how wide)."""
+    for x, y, n, wide in spots:
+        im = drawn("99_rocks", n, wide)
+        x0, x1 = round(x - wide / 2), round(x + wide / 2)
+        if t.free(x0, y - im.height * 0.7, x1, y) and not t.face[round(y - im.height * 0.5):y, max(0, x0):x1].any():
+            t.thing(capped(im, 5, x) if cold else im, x, y, depth=round(im.height * 0.6))
 
 
 def heather(t, *spots):
@@ -178,25 +288,30 @@ def flowers(t, *beds):
                 t.take(u, v, u + 14, v + 14)
 
 
-def firs(t, x0, y0, x1, y1, chance=1.0):
-    t.grow(("teal_fir",), x0, y0, x1, y1, 60, 54, chance, keep=27, loose=12)
+def pines(t, x0, y0, x1, y1, chance, kinds=PINES, across=46, down=38):
+    for _ in range(2):
+        t.grow(kinds, x0, y0, x1, y1, across, down, chance * 0.72, keep=22, loose=17)
 
 
-# -- the harbour town ----------------------------------------------------------------------------------
+# -- the bottom ----------------------------------------------------------------------------------------
 W, H, MID = 2240, 2464, 1120
 TALL = rocks.STEP * 2
+SHEER = rocks.STEP * 4
 QUAY = 2068
-EDGES = [contour(MID, 1120, *e) for e in ((1772, 150, 7, 1.0), (1476, 170, 8, 2.1), (1180, 190, 8, 0.4), (884, 210, 8, 3.0))]
+EDGES = [contour(MID, 1120, *e) for e in ((1612, 150, 7, 1.0), (1316, 170, 8, 2.1), (1020, 190, 8, 0.4), (724, 210, 8, 3.0))]
 RANGE = [(250, 1990), (250, 1960), (420, 1880), (560, 1800)]          # how far each street goes
-STAIRS = [(760, 1400), (1080, 1540), (720, 1500), (1100,)]
-PEAKS = [contour(MID, 1120, 580, 200, 12, 1.4), contour(1120, 1500, 384, 180, 12, 0.3), contour(900, 720, 256, 60, 12, 2.0, 600), contour(880, 420, 130, 30, 10, 0.9, 500)]
+STAIRS = [(830, 1400), (1080, 1540), (720, 1500), (1100,)]
+PEAKS = above([contour(MID, 1120, 356, 170, 14, 1.4), contour(1040, 1120, 186, 130, 14, 0.3), contour(1200, 1120, 24, 90, 12, 2.0)], 128)
+CRAGS = [(0, 1352, 196, 92), (0, 742, 210, 96), (0, 440, 250, 110), (W, 1346, 190, 96), (W, 1044, 212, 96), (W, 742, 230, 96), (W, 440, 260, 110)]
 STREAM = 1700
+GREENERY = (0.46, 0.28, 0.16, 0.07)     # how much of each shelf is grass
+TREES = (1.0, 0.84, 0.6, 0.42)
 
 
-def houses(t, level, *row):
+def houses(t, level, *row, sheet="53_old_town_houses", wide=106):
     """Houses along a street, each standing back from its edge: (where, which)."""
     for x, n in row:
-        lit(t, "53_old_town_houses", n, 106, x, round(EDGES[level](x)) - 88)
+        lit(t, sheet, n, wide, x, round(EDGES[level](x)) - 88)
 
 
 def harbour():
@@ -205,10 +320,17 @@ def harbour():
     t.start()
     w, t.open = t.where, []
     tops = [shelf(t, e) for e in EDGES] + [shelf(t, p) for p in PEAKS]
-    low = t.drawing(("box", 330, 1700, 1910, QUAY))
+    ys, xs = np.indices((H, W))
+    run = np.array([STREAM + 9 * math.sin(y / 70) for y in range(H)])
+    line = np.abs(xs - run[:, None]) < 25
+    canal = (np.abs(xs - STREAM) < 31) & (ys > EDGES[0](STREAM))
+    low = t.drawing(("box", 176, 1500, 2064, QUAY)) & ~canal
+    built = low & ~tops[0]
     w.update(high=tops[0], low=low, land=tops[0] | low | shift(tops[0], 0, TALL), islets=np.zeros_like(low))
     isl.sea(t)
-    t.fill("grass", 0, 0, W, H, picture_of(tops[0]))
+    earth(t, tops[0] | low, 21)
+    levels = [tops[i] & ~tops[i + 1] for i in range(4)]
+    grown = green(t, [(built & (ys < 1980), 0.40)] + list(zip(levels, GREENERY)), 40)
     streets = np.zeros_like(low)
     for level, (a, b) in enumerate(RANGE):
         streets |= band(t, EDGES[level], 12, 86, a, b)
@@ -217,46 +339,47 @@ def harbour():
             under = y + TALL
             to = QUAY - 40 if level == 0 else EDGES[level - 1](x) - 50
             streets |= t.drawing(("box", x - 27, y - 40, x + 27, y), ("box", x - 27, under, x + 27, to)) & (tops[level - 1] if level else low)
-    # the station's platform and the way up to the mine and the cable car
-    streets |= t.drawing(("box", 190, 1290, 700, 1480)) & shift(tops[1], 0, -14)
-    for x, y in ((800, 660), (1420, 664)):
-        streets |= t.drawing(("box", x - 24, y - 6, x + 24, EDGES[3](x) - 40))
-    pave(t, streets & tops[0])
-    pave(t, low & ~tops[0], recolour(slabs(t.rng), lambda c: (c[0] * 1.05, c[1] * 1.06, c[2] * 0.9)))
-    w["low_face"] = quay_wall(t, low & ~tops[0], 26, tops[0])
+    # the station's platform, and the ways up to the mine and the cable car
+    streets |= t.drawing(("box", 190, 1130, 700, 1320)) & shift(tops[1], 0, -14)
+    for x in (800, 1420):
+        streets |= t.drawing(("box", x - 24, 490, x + 24, EDGES[3](x) - 40))
+    # down at the water: a promenade, the round square with the compass, and the aquarium's forecourt
+    streets |= t.drawing(("box", 176, QUAY - 74, 2064, QUAY), ("round", MID - 280, 1836, MID + 280, 2150), ("box", 830, 1920, 1400, QUAY), ("box", 300, 1866, 760, QUAY)) & built
+    pave(t, streets)
+    w["low_face"] = quay_wall(t, built, 26, tops[0])
+    rails(t, [(-20, 1106), (660, 1106)])
     faces = np.zeros_like(low)
-    for i, m in enumerate(tops):        # the two highest are bare rock
-        faces |= rocks.raise_rock(t, m, TALL, paint_top=i > 5) & ~m
+    for i, m in enumerate(tops):
+        faces |= rocks.raise_rock(t, m, SHEER if i > 3 else TALL, paint_top=False) & ~m
+    lips(t, tops)
+    crags = np.zeros_like(low)
+    for i, (x, y, a, b) in enumerate(CRAGS):
+        crags |= rocks.rough_shape(t, [(x + a * math.cos(k), y + b * math.sin(k)) for k in np.linspace(0, 6.28, 20)], 0.34, 9, 11 + i)
+    cover(t, crags, ROCK)
+    faces |= rocks.raise_rock(t, crags, TALL, paint_top=False)
+    lips(t, [crags])
     # the stream, and every fall it makes on the way down
-    ys = np.arange(H)
-    run = np.array([STREAM + 9 * math.sin(y / 70) for y in ys])
-    line = np.abs(np.indices((H, W))[1] - run[:, None]) < 25
-    water(t, line & tops[0] & ~faces & (np.indices((H, W))[0] < EDGES[0](STREAM)))
-    for e in PEAKS[1::-1] + EDGES[::-1]:
+    water(t, line & tops[0] & ~faces & (ys < EDGES[0](STREAM)))
+    for e, tall in [(p, SHEER) for p in PEAKS[::-1]] + [(e, TALL) for e in EDGES[::-1]]:
         y = round(e(STREAM))
-        fall(t, run[y], y - 3, y + TALL + 2, 54)
+        fall(t, run[max(0, y)], y - 3, y + tall + (8 if e is EDGES[0] else 2), 54)
     t.stream = line & tops[0]
-    t.take(STREAM - 44, 0, STREAM + 44, 1900)
-    t.shelves = tops
-    t.phone = {"steps": tops, "path": streets, "slab": low & ~tops[0], "wet": line & tops[0], "land": w["land"]}
+    t.take(STREAM - 44, 0, STREAM + 44, QUAY)
+    t.shelves, t.crags = tops, crags
+    t.phone = {"steps": tops, "crags": crags, "green": grown, "path": streets, "slab": low & ~tops[0], "wet": line & tops[0], "land": w["land"]}
     t.face = faces
-    t.grass = tops[0] & ~streets & ~faces & ~line & ~tops[6]
-    for level, xs in enumerate(STAIRS):
-        for x in xs:
+    open_ground = (tops[0] | built) & ~streets & ~faces & ~line
+    t.grass = open_ground
+    for level, row in enumerate(STAIRS):
+        for x in row:
             stairs(t, EDGES[level], x, TALL)
-    for level in range(1, 4):       # over the stream
-        im = drawn("37_bridges", 1, 88)
-        y = round(EDGES[level](STREAM)) - 76
-        t.ground.alpha_composite(im, (round(run[y] - 44), y))
-        t.open.append((STREAM - 44, y + 12, STREAM + 44, y + im.height - 14))
-    y = round(EDGES[0](STREAM)) - 76
-    im = drawn("37_bridges", 1, 88)
-    t.ground.alpha_composite(im, (round(run[y] - 44), y))
-    t.open.append((STREAM - 44, y + 12, STREAM + 44, y + im.height - 14))
+    for level in range(4):       # over the stream
+        cross(t, run, round(EDGES[level](STREAM)) - 76)
+    cross(t, run, QUAY - 68)
     station(t)
     for level, (a, b) in enumerate(RANGE):
         rail(t, EDGES[level], a, b, [(x - 30, x + 30) for x in STAIRS[level]] + [(STREAM - 26, STREAM + 26)])
-    # first street: the shop and the inn, side by side in the middle
+    # first street: the inn and the card shop, side by side in the middle
     for n, x, sign, room, down in ((2, 940, pan_sign(), "Goldridge_Inn", 60), (1, 1190, cards_sign(), "Goldridge_Card_Shop", 44)):
         base = round(EDGES[0](x)) - 88
         im = lit(t, "54_old_town_shops", n, 130, x, base)
@@ -264,34 +387,80 @@ def harbour():
         t.door(room, x, base - 6, "below")
         for side in (-1, 1):
             t.street_lamp(x + side * 80, base + 12)
-    houses(t, 0, (320, 4 - 1), (450, 1), (580, 6), (1830, 5), (1944, 1))
+    houses(t, 0, (320, 3), (450, 1), (580, 6), (1830, 5), (1944, 1))
     lit(t, "54_old_town_shops", 5, 146, 1610, round(EDGES[0](1610)) - 88)
-    houses(t, 1, (790, 2), (920, 5), (1210, 1), (1330, 3), (1440, 6), (1800, 2), (1920, 5))
-    houses(t, 2, (500, 5), (620, 1), (840, 6), (960, 2), (1220, 3), (1390, 5), (1800, 1))
+    houses(t, 1, (790, 2), (920, 5), (1210, 1), (1440, 6), (1920, 5))
+    houses(t, 1, (1330, 2), (1800, 1), sheet="53b_old_town_houses", wide=104)
+    houses(t, 2, (500, 5), (840, 6), (1220, 3), (1800, 1))
+    houses(t, 2, (620, 6), (960, 3), (1390, 5), sheet="53b_old_town_houses", wide=108)
     lit(t, "54_old_town_shops", 4, 128, 1090, round(EDGES[2](1090)) - 88)
-    houses(t, 3, (620, 3), (950, 1), (1250, 2))
+    houses(t, 3, (620, 5), (1250, 3), sheet="53b_old_town_houses", wide=110)
+    houses(t, 3, (950, 1))
     top_street(t)
-    quay(t)
+    waterfront(t)
     street_things(t)
-    for x0, y0, x1, y1 in ((20, 60, W - 20, 560), (20, 620, 540, 900), (1840, 600, W - 20, 900), (20, 900, 400, 1230), (1900, 900, W - 20, 1240), (20, 1370, 220, 1660), (2000, 1280, W - 20, 1700), (1240, 600, 1640, 700)):
-        firs(t, x0, y0, x1, y1)
-    flowers(t, (700, 1640, 3), (1330, 1650, 5), (1060, 1330, 1), (1580, 1340, 3), (1330, 1030, 5), (760, 1010, 1), (1100, 730, 5), (1880, 1350, 1))
+    boulders(t, (110, 1560, 5, 60), (2150, 1540, 6, 92), (90, 1150, 4, 34), (470, 830, 5, 54), (2010, 820, 6, 88), (700, 560, 4, 32), (1610, 560, 5, 56), (1250, 640, 4, 30), (1960, 560, 6, 90),
+             (430, 545, 6, 92), (1500, 660, 4, 30), (1010, 960, 4, 30), (350, 900, 4, 36), (1840, 1650, 4, 34), (2030, 1730, 5, 52), (232, 1760, 5, 50), (1560, 1720, 4, 34), (1290, 1245, 4, 30))
+    lawns = [(20, 1236, W - 20, 1600), (20, 960, W - 20, 1300), (20, 660, W - 20, 1000), (20, 420, W - 20, 700)]
+    for m, (x0, y0, x1, y1), chance in zip(levels, lawns, TREES):
+        t.grass = open_ground & m & ~crags
+        pines(t, x0, y0 - 150, x1, y1, chance)
+    t.grass = open_ground & built & (ys < QUAY - 90)
+    pines(t, 190, 1600, 2050, 1970, 0.8)
+    t.grass = tops[4] & ~faces & ~line
+    pines(t, 20, 20, W - 20, 400, 0.3)
+    t.grass = crags
+    pines(t, 24, 340, W - 24, 1460, 0.8)
+    t.grass = open_ground & grown
+    flowers(t, (700, 1480, 3), (1330, 1490, 5), (1060, 1170, 1), (1580, 1180, 3), (1880, 1190, 1), (1500, 1800, 5), (820, 1760, 3))
     walls(t)
     marks(t)
     return t
 
 
+def cross(t, run, y):
+    """A stone bridge over the stream."""
+    im = drawn("37_bridges", 1, 88)
+    t.ground.alpha_composite(im, (round(run[y] - 44), y))
+    t.open.append((STREAM - 44, y + 8, STREAM + 44, y + im.height - 8))
+
+
+def rails(t, points, dim=1.0):
+    """One unbroken line of track along `points`, bent as they bend: the drawn straight piece laid along it."""
+    from city_kit import along, curve
+    bar = drawn("57_mine_inside", 1, 48).crop((1, 0, 47, 28))
+    px, tile = np.array(t.ground), np.array(bar)
+    if dim != 1:
+        tile[:, :, :3] = tile[:, :, :3] * dim
+    line = along(curve(points) if len(points) > 2 else points, 1)
+    cx = np.array([p[0] for p in line])
+    cy = np.array([p[1] for p in line])
+    best = np.full((t.h, t.w), 1e9, dtype=np.float32)
+    s_of, v_of = np.zeros((t.h, t.w), dtype=np.int32), np.zeros((t.h, t.w), dtype=np.int32)
+    for i, (x, y, dx, dy) in enumerate(line):
+        x0, x1, y0, y1 = max(0, int(x) - 22), min(t.w, int(x) + 23), max(0, int(y) - 22), min(t.h, int(y) + 23)
+        if x0 >= x1 or y0 >= y1:
+            continue
+        v, u = np.mgrid[y0:y1, x0:x1]
+        far = (u - x) ** 2 + (v - y) ** 2
+        near = far < best[y0:y1, x0:x1]
+        best[y0:y1, x0:x1][near] = far[near]
+        s_of[y0:y1, x0:x1][near] = i
+        v_of[y0:y1, x0:x1][near] = np.round((v - y) * dx - (u - x) * dy)[near]
+    hit = (best < 380) & (np.abs(v_of) < 14)
+    ys, xs = np.nonzero(hit)
+    got = tile[np.clip(v_of[ys, xs] + 14, 0, 27), s_of[ys, xs] % 46]
+    seen = got[:, 3] > 200
+    px[ys[seen], xs[seen]] = got[seen]
+    t.ground = Image.fromarray(px)
+    return hit
+
+
 def station(t):
     """In from the west along the mountain, and no further than the buffers. The train is at the platform."""
-    bar, stop = drawn("57_mine_inside", 1, 60), drawn("57_mine_inside", 8, 60)
-    y = 1252
-    t.ground.paste((150, 142, 134, 255), (0, y - 4, 690, y + bar.height + 6))
-    d = ImageDraw.Draw(t.ground)
-    for v in (y - 5, y + bar.height + 6):
-        d.line((0, v, 690, v), fill=(112, 106, 100, 255))
-    for x in range(0, 630, 52):
-        t.ground.alpha_composite(bar.crop((4, 0, 56, bar.height)), (x, y))
-    t.ground.alpha_composite(stop, (632, y))
+    stop = drawn("57_mine_inside", 8, 60)
+    y = 1092
+    t.ground.alpha_composite(stop, (632, y - 6))
     x = 180
     for n in (4, 2, 1):
         car = drawn("46_train", n, 148)
@@ -301,63 +470,81 @@ def station(t):
     t.take(0, y - 60, 700, y + 82)
     t.where["track"] = t.drawing(("box", 0, y - 30, 690, y + 36))
     t.door("Port_Silver_Station", 420, y + 40, "below", (54, 16))
-    t.build(drawn("15_lookout", 4, 40), 290, 1312, depth=10)
-    t.build(drawn("31_city_street", 4, 15), 326, 1312, depth=8)
-    t.read("Platform", "\"PORT SILVER. 4 hours. Please stand behind the line. The other side of the line is a cliff.\"", 560, 1296, 60)
+    t.build(drawn("15_lookout", 4, 40), 290, y + 60, depth=10)
+    t.build(drawn("31_city_street", 4, 15), 326, y + 60, depth=8)
+    t.read("Platform", "\"PORT SILVER. 4 hours. Please stand behind the line. The other side of the line is a train.\"", 560, y + 44, 60)
     for u in (240, 370, 500, 630):
-        t.street_lamp(u, 1312)
+        t.street_lamp(u, y + 60)
 
 
 def top_street(t):
     """The mine on the left, the cable car on the right."""
     mine = drawn("2_goldridge", 8, 128)
-    base = 662
+    base = 506
     t.build(mine, 800, base, depth=60, inset=4)
-    t.take(730, 540, 870, 720)
+    t.take(730, 380, 870, 560)
     t.door("Goldridge_Mine", 800, base - 6, "below", (34, 14))
     for x, n in ((890, 5), (930, 5), (970, 5)):
         t.build(drawn("16_inn_and_mine", n, 36), x, base + 14, depth=14)
-    t.take(868, 610, 992, 684)
+    t.take(868, 450, 992, 528)
     t.read("Minecarts", "Three old minecarts, full to the top with gold. A little sign says \"IT'S PAINT. SORRY.\"", 930, base + 10, 110)
-    base = 668
-    cable(t, [(1420, base - 92), (1530, 330), (1610, -10)], ((1575, 150),))
+    base = 510
     pylon = drawn("58_cable_car", 2, 66)
-    t.build(pylon, 1530, 330 + pylon.height - 8, depth=16)
-    t.take(1480, 320, 1580, 440)
-    t.take(1440, 420, 1510, 520)
-    t.take(1530, 0, 1640, 320)
+    head = 326 - pylon.height
+    cable(t, [(1420, base - 92), (1530, head + 8), (1610, -10)], ((1566, 80),))
+    t.build(pylon, 1530, 326, depth=16)
+    t.take(1480, head - 10, 1580, 336)
+    t.take(1440, 260, 1510, 380)
+    t.take(1530, 0, 1640, head)
     lit(t, "58_cable_car", 1, 136, 1420, base)
     for side in (-1, 1):
         t.street_lamp(1420 + side * 84, base + 12)
 
 
-def quay(t):
-    """The square with the compass, two fish stalls, and the pier."""
-    compass(t, MID, 1990)
-    t.read("Compass", "It's a compass set into the stone. North is up the stairs. So is everything else.", MID, 1975, 60)
-    for x, name, words in ((520, "Stalls", "\"GOLDRIDGE FISH. If it's still moving, it's not for sale.\""), (1580, "Stalls_2", "\"ROPE, BUCKETS, HATS. Also fish. Everybody here sells fish.\"")):
-        lit(t, "54_old_town_shops", 3, 116, x, 1964)
-        t.read(name, words, x, 1960, 80)
-    for x, n, wide in ((640, 6, 36), (1690, 7, 34)):
-        t.thing(drawn("35_warehouses", n, wide), x, 1962)
-    for x in (400, 640, 900, 1010, 1230, 1500, 1720, 1860):
-        t.thing(drawn("09_harbour_boats", 7, 15), x, QUAY - 8, depth=8)
-    for x in (450, 720, 960, 1280, 1480, 1800):
-        t.street_lamp(x, QUAY - 10)
-    for x in (820, 1420):
-        t.thing(drawn("15_lookout", 4, 40), x, QUAY - 12, depth=10)
+def waterfront(t):
+    """The aquarium on the left, the square with the compass and its two stalls in the middle, the pier in front."""
+    base = 1880
+    t.front(drawn("3_aquarium", 1, 372), 530, base, target="Goldridge_Aquarium", path=0, size=(44, 14), share=1)
+    t.put_up()
+    booth = drawn("61_aquarium_more", 1, 62)
+    pink = recolour(booth, lambda c: (c[2], c[1] * 0.72 + 20, c[1] * 0.8 + 30) if c[2] > c[0] + 50 else c)
+    t.thing(booth, 344, 1966, depth=30)
+    t.thing(pink, 716, 1966, depth=30)
+    for u in (420, 640):
+        t.street_lamp(u, 1912)
+    compass(t, MID, 1962)
+    t.read("Compass", "It's a compass set into the stone. North is up the stairs. So is everything else.", MID, 1947, 60)
+    for x, name, words in ((956, "Stalls", "\"GOLDRIDGE FISH. If it's still moving, it's not for sale.\""), (1284, "Stalls_2", "\"ROPE, BUCKETS, HATS. Also fish. Everybody here sells fish.\"")):
+        lit(t, "54_old_town_shops", 3, 112, x, 1850)
+        t.read(name, words, x, 1846, 80)
+    for x, n, wide in ((884, 6, 34), (1358, 7, 32)):
+        t.thing(drawn("35_warehouses", n, wide), x, 1848)
+    houses(t, 0)
+    for x, n, base in ((1826, 4, 1806), (1960, 6, 1830)):
+        lit(t, "53_old_town_houses", n, 106, x, base)
+        way = t.drawing(("box", x - 13, base - 2, x + 13, QUAY - 70))
+        pave(t, way)
+        t.take(x - 18, base, x + 18, QUAY - 70)
+    net = drawn("09_harbour_boats", 7, 15)
+    for x in (230, 460, 600, 800, 1010, 1230, 1500, 1640, 1790, 1930):
+        t.thing(net, x, QUAY - 8, depth=8)
+    for x in (270, 800, 950, 1290, 1470, 1780, 2010):
+        t.street_lamp(x, QUAY - 78)
+    for x in (880, 1360, 1880):
+        t.thing(drawn("15_lookout", 4, 40), x, QUAY - 76, depth=10)
     y0, y1 = QUAY - 8, 2352
     pier = span(6, 70, y1 - y0)
     t.ground.alpha_composite(pier, (MID - 35, y0))
     t.open.append((MID - 22, y0 - 6, MID + 22, y1 - 26))
     t.fishing.append(("Fish_Down", MID, y1 - 34, 56, 28))
     t.fishing.append(("Fish_Down_2", 600, QUAY - 20, 380, 30))
+    t.fishing.append(("Fish_Down_3", 1450, QUAY - 20, 180, 30))
     train = PROJECT + "/Image_Assets/Map_Objects/Train/"
     gallop = Image.open(train + "Sea_Gallop.webp").convert("RGBA")
     x, base = MID + 35 + 8 + gallop.width // 2, 2330
     t.boat(gallop, x, base)
     t.extra["Boats/Moored"][2].alpha_composite(Image.open(train + "Sea_Gallop_Open_Lights.webp").convert("RGBA"), (x - gallop.width // 2, base - gallop.height))
-    for n, x, wide in ((1, 430, 66), (3, 560, 96), (2, 720, 104), (1, 1700, 66), (3, 1820, 96)):
+    for n, x, wide in ((1, 300, 66), (3, 900, 96), (1, 1580, 66), (3, 1850, 96), (2, 1990, 104)):
         im = drawn("09_harbour_boats", n, wide)
         t.boat(im, x, QUAY + 30 + im.height)
 
@@ -366,11 +553,9 @@ def street_things(t):
     """Lamps along every street, benches with a view, washing and the notice board."""
     for level, (a, b) in enumerate(RANGE):
         for x in range(a + 40, b, 190):
-            y = round(EDGES[level](x)) - 74
             x = next((v for k in range(0, 72, 6) for v in (x + k, x - k) if t.free(v - 34, round(EDGES[level](v)) - 130, v + 34, round(EDGES[level](v)) - 70)), None)
             if x and abs(x - STREAM) > 60 and not (level == 1 and x < 700):
-                y = round(EDGES[level](x)) - 74
-                t.street_lamp(x, y)
+                t.street_lamp(x, round(EDGES[level](x)) - 74)
     for level, x, name, words in ((3, 1290, "Cable_Bench", "There's a brass plate on the bench. \"For Arthur, who said he'd just sit down for a minute.\""),
                                   (2, 1120, "Terrace_Bench", "It's a good bench. You can see the whole harbour, and somebody's washing."),
                                   (0, 1070, "Inn_Bench", "Somebody's scratched \"REGISTERED TO DEREK\" into the bench. Underneath it says \"NOT ANY MORE\".")):
@@ -380,19 +565,22 @@ def street_things(t):
     x = 940
     y = round(EDGES[3](x)) - 22
     t.read("Deck", "You can see all the way down to the sea from here. You can also see how many stairs there are.", x, y - 24, 90)
+    x, y = STREAM - 66, round(EDGES[0](STREAM)) + TALL + 40
+    t.read("Waterfall", "It takes nine seconds for the water to come all the way down. You counted. It's ten if you blink.", x, y, 70)
     t.thing(drawn("47_laundry_and_lobby", 6, 42), 1310, round(EDGES[0](1310)) - 84, depth=10)
-    heather(t, *[(x, round(EDGES[level](x)) - up, k) for level, x, up, k in ((0, 700, 100, 1), (0, 1420, 104, 1), (0, 1460, 98, 3), (1, 1040, 104, 1), (1, 1080, 96, 2), (1, 1610, 100, 1), (2, 740, 110, 1), (2, 1500, 104, 1), (2, 1540, 98, 2),
-                                                                              (3, 1110, 110, 1), (3, 1160, 104, 3), (3, 520, 100, 1), (3, 1560, 110, 1), (2, 1890, 100, 1), (0, 240, 100, 1), (0, 2040, 90, 1))])
+    heather(t, *[(x, round(EDGES[level](x)) - up, k) for level, x, up, k in ((0, 700, 100, 1), (0, 1420, 104, 1), (0, 1460, 98, 3), (0, 240, 100, 1), (0, 2040, 90, 1), (1, 1040, 104, 1), (1, 1610, 100, 1), (2, 740, 110, 3), (2, 1890, 100, 3))])
 
 
 def marks(t):
     front = lambda level, x, up=46: (x, round(EDGES[level](x)) - up)
-    for name, at in {"Train_Arrival": (420, 1340), "Boat_Arrival": (MID, 2230), "Boat_Captain": (MID + 56, 2036), "Welcome": (MID, 1912), "Cable_Arrival": (1420, 716), "Cable_Operator": (1470, 684),
+    for name, at in {"Train_Arrival": (420, 1180), "Boat_Arrival": (MID, 2230), "Boat_Captain": (MID + 56, 2036), "Welcome": (MID, 1912), "Cable_Arrival": (1420, 556), "Cable_Operator": (1470, 526), "Cable_Middle": (1350, 528),
+                     "Ticket_Seller": (299, 1956), "Ice_Cream": (761, 1956),
                      "Notice_Board": front(0, 1310, 72), "Shop_Queue_1": front(0, 1212, 74), "Shop_Queue_2": front(0, 1236, 66), "Shop_Queue_3": front(0, 1260, 58), "Shop_Queue_4": front(0, 1284, 48),
                      "View_Player": front(1, 1300, 40), "View_Olly": front(1, 1268, 46), "View_Ellie": front(1, 1332, 48), "View_Alexander": front(1, 1364, 40), "Fishing_Olly": (MID - 6, 2300)}.items():
         t.marker(name, *at)
     spots = [front(3, 700), front(3, 860), front(3, 1190), front(3, 1560), front(2, 480), front(2, 660), front(2, 1010), front(2, 1300), front(2, 1790), front(1, 720), front(1, 880),
-             front(1, 1160), front(1, 1500), front(1, 1800), front(1, 1910), (520, 1346), front(0, 380), front(0, 620), front(0, 840), front(0, 1480), (440, 1990), (780, 1990), (1300, 1960), (1800, 1990)]
+             front(1, 1160), front(1, 1500), front(1, 1800), front(1, 1910), (520, 1186), front(0, 380), front(0, 620), front(0, 900), front(0, 1480), (850, 2010), (1010, 1990), (1300, 1950), (1800, 2020),
+             (1560, 2020), (430, 1990), (560, 1950), (650, 2020), (1440, 1990), (490, 2030), (1960, 2020)]
     for i, at in enumerate(spots, 1):
         t.marker("Spot_%d" % i, *at)
     t.person("MR.DEBUG", 1190, 1930)
@@ -401,10 +589,11 @@ def marks(t):
 def walls(t):
     w = t.where
     ground = w["low"] | t.shelves[0]
-    shut = ~ground | t.face | t.stream | t.shelves[4]
+    shut = ~ground | t.face | t.stream | t.shelves[4] | t.crags
     for m in t.shelves[:4]:
         shut |= m & ~(shift(m, 0, -8))
     shut |= w["low"] & ~t.shelves[0] & ~(shift(w["low"], 6, 0) & shift(w["low"], -6, 0) & shift(w["low"], 0, -8))
+    shut[:, :176] = shut[:, W - 176:] = True
     for x0, y0, x1, y1 in t.open:
         shut[round(y0):round(y1), round(x0):round(x1)] = False
     t.block(picture_of(shut), 8)
@@ -412,169 +601,119 @@ def walls(t):
         t.solid(x, 0, 16, H)
 
 
-# -- the aquarium's ledge ------------------------------------------------------------------------------
-def cliff():
-    cw, ch_ = 1600, 1200
-    t = City("Goldridge_Cliff", cw // 16, ch_ // 16, seed=31)
-    t.start()
-    t.spawn = (780, 800)
-    w, t.open = t.where, []
-    edge, under = contour(780, 800, 1010, 120, 9, 0.7), contour(780, 800, 1140, 60, 9, 2.0)
-    wall, peak = contour(780, 800, 306, 90, 12, 1.1), contour(680, 760, 118, 40, 10, 2.3, 500)
-    sheer = rocks.STEP * 6
-    top, lower, back, summit = (shelf(t, e) for e in (edge, under, wall, peak))
-    t.fill("grass", 0, 0, cw, ch_)
-    walk = band(t, edge, 14, 84, 210, 1310)
-    streets = (t.drawing(("box", 250, 640, 1310, 740), ("box", 690, 640, 870, 960), ("round", 610, 770, 950, 1010)) | walk) & shift(top, 0, -14)
-    pave(t, streets)
-    faces = np.zeros_like(top)
-    for m, tall in ((lower, TALL), (top, TALL), (back, sheer), (summit, TALL)):
-        faces |= rocks.raise_rock(t, m, tall, paint_top=m is summit) & ~m
-    t.phone = {"steps": [lower, top, back, summit], "path": streets}
-    # the river comes over the wall, into a pool, and goes on over the edge
-    x = 1410
-    foot = round(wall(x)) + sheer
-    pool = rocks.rough_shape(t, [(x + 112 * math.cos(a), foot + 66 + 76 * math.sin(a)) for a in np.linspace(0, 6.28, 18)], 0.3, 8, 3)
-    out = t.drawing(("line", [(x, foot + 100), (x + 22, 700), (x - 6, 860), (x, 1200)], 46)) & (np.indices((ch_, cw))[0] > foot + 60)
-    above = t.drawing(("box", x - 56, 0, x + 56, round(wall(x)) + 2)) & ~faces
-    water(t, pool | (out & (top | lower) & ~faces) | above)
-    fall(t, x, wall(x) - 4, foot + 34, 116)
-    for e in (edge, under):
-        fall(t, x - 3, e(x) - 3, e(x) + TALL + 2, 52)
-    t.phone["wet"] = pool | out | above | t.drawing(("box", x - 56, 0, x + 56, foot + 40))
-    t.take(x - 140, 0, x + 140, foot + 160)
-    t.take(x - 44, foot, x + 60, ch_)
-    lawn = ~streets & ~faces & ~pool & ~out & ~above
-    t.grass = top & ~back & lawn
-    rail(t, edge, 210, 1370, [])
-    # the aquarium, with the sea standing up on its roof
-    t.front(drawn("3_aquarium", 1, 372), 780, 652, target="Goldridge_Aquarium", path=0, size=(44, 14), share=1)
-    t.put_up()
-    for u in (520, 1040):
-        t.thing(drawn("32_city_plaza", 6, 104), u, 672)
-    # the cable car: up to the ridge from one side, down to the town from the other
-    base = 654
-    cable(t, [(340, base - 92), (300, 236), (262, -10)], ((276, 80),))
-    cable(t, [(262, base - 74), (160, 960), (90, ch_ + 10)])
-    pylon = drawn("58_cable_car", 2, 66)
-    t.build(pylon, 300, 236 + pylon.height - 8, depth=16)
-    t.build(pylon, 160, 960 + 10, depth=16)
-    t.take(250, 100, 350, 340)
-    t.take(100, 860, 210, 980)
-    lit(t, "58_cable_car", 3, 136, 320, base)
-    booth = drawn("61_aquarium_more", 1, 62)
-    pink = recolour(booth, lambda c: (c[2], c[1] * 0.72 + 20, c[1] * 0.8 + 30) if c[2] > c[0] + 50 else c)
-    t.thing(booth, 570, 772, depth=30)
-    t.thing(pink, 1180, 772, depth=30)
-    im = drawn("11_fountains", 2, 96)
-    t.build(im, 780, 900, depth=im.height - 16, inset=6)
-    t.take(720, 810, 840, 904)
-    for u, v in ((420, 640), (640, 676), (920, 676), (1140, 640), (680, 850), (880, 850), (440, 752), (1060, 752), (380, 890), (560, 926), (1000, 926), (1200, 880)):
-        t.street_lamp(u, v)
-    for u in (480, 690, 870, 1080):
-        t.thing(drawn("15_lookout", 4, 40), u, round(edge(u)) - 44, depth=10)
-    t.thing(drawn("15_lookout", 3, 22), 780, round(edge(780)) - 26, depth=8)
-    for ground, boxes in ((top & ~back, ((20, 470, 230, 930), (400, 500, 570, 600), (1000, 500, 1240, 600), (1530, 470, cw - 20, 900), (1240, 600, 1330, 620))), (back & ~summit, ((20, 40, 240, 230), (370, 60, 1300, 260), (1490, 30, cw - 20, 220))), (lower & ~top, ((20, 900, cw - 20, 1190),))):
-        t.grass = ground & lawn
-        for box in boxes:
-            firs(t, *box)
-    t.grass = top & ~back & lawn
-    for spot in ((500, 850), (1080, 850)):
-        t.plant("teal_round", *spot)
-    heather(t, (430, 830, 1), (1150, 860, 1), (590, 810, 2), (980, 810, 2), (1270, 800, 1), (320, 800, 3), (400, 640, 1), (1260, 630, 1))
-    flowers(t, (450, 800, 3), (1130, 820, 5), (560, 880, 1), (1010, 880, 1))
-    t.read("Waterfall", "It takes nine seconds for the water to come down. You counted. It's ten if you blink.", x - 50, foot + 150, 120)
-    t.read("Rail", "You look over the rail. That's a long way down. The rail feels quite old.", 600, round(edge(600)) - 30, 60)
-    t.block(picture_of(~top | faces | back | pool | out | ~shift(top, 0, -10)), 8)
-    for side in (-10, cw - 6):
-        t.solid(side, 0, 16, ch_)
-    for name, at in {"Cable_Arrival": (320, 706), "Cable_Operator": (376, 680), "Ticket_Seller": (524, 762), "Ice_Cream": (1134, 762)}.items():
-        t.marker(name, *at)
-    for i, at in enumerate(((420, 712), (1230, 620), (630, 860), (820, 934), (940, 790), (1100, 700), (1260, 870), (1290, 700), (370, 830)), 1):
-        t.marker("Spot_%d" % i, *at)
-    return t
-
-
 # -- the top -------------------------------------------------------------------------------------------
+def cold(sheet, n, wide, deep=4):
+    return capped(drawn(sheet, n, wide), deep, n)
+
+
 def ridge():
     cw, ch_, lx = 1600, 1280, 833
     t = City("Goldridge_Ridge", cw // 16, ch_ // 16, seed=57)
     t.start()
     t.spawn = (lx, 760)
-    w, t.open = t.where, []
+    t.open = []
     plain = contour(800, 800, 900, 230, 10, 0.5)
 
     def edge(x):        # the lookout is where the edge comes forward
         return plain(x) + 62 / (1 + (abs(x - lx) / 130) ** 6)
-    downs = [contour(800, 800, 1250, 230, 10, 1.2), contour(800, 800, 1110, 220, 10, 2.6)]
-    backs = [contour(860, 900, 430, 120, 12, 0.8, 40), contour(840, 660, 290, 50, 12, 2.4, 120), contour(860, 420, 160, 30, 10, 1.0, 150)]
+    downs = [contour(800, 800, *e) for e in ((1690, 260, 12, 0.2), (1500, 250, 12, 2.2), (1310, 240, 12, 1.2), (1100, 226, 12, 2.6))]
+    backs = [contour(860, 900, 398, 90, 14, 0.8, 24), contour(840, 860, 230, 70, 14, 2.4, 40), contour(860, 700, 60, 40, 12, 1.0, 60)]
     top = shelf(t, edge)
-    tops = [shelf(t, e) for e in downs] + [top] + [shelf(t, e) for e in backs]
-    t.fill("mid", 0, 0, cw, ch_)
-    t.fill("grass", 0, 0, cw, ch_, picture_of(tops[0]))
+    lower, higher = [shelf(t, e) for e in downs], [shelf(t, e) for e in backs]
+    tops = lower + [top] + higher
+    ys, xs = np.indices((ch_, cw))
+    crags = np.zeros_like(top)
+    for i, (x, y, a, b) in enumerate(((0, 520, 190, 110), (cw, 540, 170, 120), (0, 700, 120, 70), (cw, 690, 96, 60))):
+        crags |= rocks.rough_shape(t, [(x + a * math.cos(k), y + b * math.sin(k)) for k in np.linspace(0, 6.28, 20)], 0.34, 9, 31 + i)
+    all_of_it = np.ones_like(top)
+    earth(t, all_of_it, 5)
     streets = t.drawing(("box", 270, 610, 1330, 690), ("box", 760, 640, 906, 860), ("round", 690, 760, 976, 1040), ("box", 1010, 580, 1330, 690), ("round", 1050, 750, 1250, 856), ("box", 1126, 680, 1174, 780)) & shift(top, 0, -14)
+    here = top & ~higher[0] & ~streets
+    lying = snow(t, [(here, 0.52), (higher[0] & ~higher[1], 0.66), (higher[1] & ~higher[2], 0.74), (higher[2], 0.82), (lower[3] & ~top, 0.44), (lower[2] & ~lower[3], 0.34), (lower[1] & ~lower[2], 0.24), (lower[0] & ~lower[1], 0.16)], 60)
     pave(t, streets)
     faces = np.zeros_like(top)
     for i, m in enumerate(tops):
-        faces |= rocks.raise_rock(t, m, TALL, paint_top=i > 3) & ~m
-    t.phone = {"steps": tops, "path": streets, "wet": ~shift(tops[0], 0, TALL) & (np.indices((ch_, cw))[0] > 600)}
-    lawn = ~streets & ~faces
-    t.grass = top & ~tops[3] & lawn
-    rail(t, edge, 634, 1040, [])
+        faces |= rocks.raise_rock(t, m, SHEER if m is not top or i < 4 else rocks.STEP * 3, paint_top=False) & ~m
+    snowy_lips(t, tops, 9)
+    earth(t, crags, 78)
+    snow(t, [(crags, 0.7)], 90)
+    faces |= rocks.raise_rock(t, crags, TALL, paint_top=False)
+    snowy_lips(t, [crags], 12)
+    haze(t, [(lower[2] & ~lower[3], 0.10), (lower[1] & ~lower[2], 0.20), (lower[0] & ~lower[1], 0.30)])
+    t.phone = {"steps": tops, "crags": crags, "snow": lying, "path": streets}
+    lawn = ~streets & ~faces & ~crags
+    t.face = faces
+    t.grass = top & ~higher[0] & lawn
+    rail(t, edge, 634, 1040, [], cold=True)
     # the arena, and the way down
-    t.front(drawn("4_arena", 1, 330), 1150, 600, target="Goldridge_Arena", path=0, size=(44, 14), share=1)
+    t.front(cold("4_arena", 1, 330, 9), 1150, 600, target="Goldridge_Arena", path=0, size=(44, 14), share=1)
     t.put_up()
     base = 624
-    cable(t, [(284, base - 74), (190, 850), (110, ch_ + 10)], ((155, 1040),))
-    pylon = drawn("58_cable_car", 2, 66)
+    pylon = cold("58_cable_car", 2, 66)
+    cable(t, [(284, base - 74), (190, 858), (110, ch_ + 10)], ((155, 1040),))
     t.build(pylon, 190, 850 + pylon.height - 8, depth=16)
     lit(t, "58_cable_car", 3, 136, 340, base)
-    t.take(130, 660, 260, 960)
+    snow_on_top(t, 340, base, drawn("58_cable_car", 3, 136), 8)
+    t.take(130, 660, 260, 980)
     t.take(80, 960, 200, ch_)
     for u, name in ((lx - 74, "Telescope"), (lx + 74, "Telescope_2")):
         v = round(edge(u)) - 26
-        t.build(drawn("15_lookout", 3, 22), u, v, depth=8)
+        t.build(cold("15_lookout", 3, 22, 3), u, v, depth=8)
         t.read(name, "It costs $1 to look through the telescope. It's pointing at the other telescope.", u, v - 8, 34)
+    t.read("Rail", "You look over the rail. It's mountain all the way down. The rail feels quite old.", lx, round(edge(lx)) - 30, 60)
     for u, v in ((430, 606), (610, 606), (790, 606), (970, 606), (1350, 624), (520, 704), (740, 720), (926, 720), (1080, 720), (1230, 720), (704, 850), (962, 850)):
         t.street_lamp(u, v)
     for u in (520, 700):
-        t.thing(drawn("15_lookout", 4, 40), u, 604, depth=10)
-    for u in (1000, 1300):
-        t.thing(drawn("32_city_plaza", 5, 56), u, 644)
-    for n, u, v, wide in ((13, 420, 780, 62), (14, 1330, 780, 44), (13, 1010, 256, 62), (13, 620, 262, 62)):
-        t.thing(drawn("59_mountain_plants", n, wide), u, v)
-    for ground, boxes in ((top & ~tops[3], ((30, 420, 240, 640), (420, 520, 940, 560), (1390, 470, cw - 20, 700), (420, 800, 620, 880), (1280, 800, 1400, 860))), (tops[3] & ~tops[4], ((40, 100, cw - 40, 420),)), (tops[1] & ~top, ((20, 700, cw - 20, 1100),)), (tops[0] & ~tops[1], ((20, 860, cw - 20, 1240),))):
-        t.grass = ground & lawn
-        for box in boxes:
-            firs(t, *box)
-    t.grass = top & ~tops[3] & lawn
-    heather(t, (480, 760, 1), (640, 770, 2), (600, 790, 1), (1010, 800, 1), (1290, 760, 1), (460, 596, 1), (860, 590, 1), (900, 594, 3), (1420, 760, 1), (330, 740, 3))
-    flowers(t, (540, 780, 3), (1030, 760, 5), (580, 850, 1), (1300, 820, 3))
+        t.thing(cold("15_lookout", 4, 40, 3), u, 604, depth=10)
+    t.take(264, 604, 1336, 712)
+    fire = drawn("74_camp_things", 9, 42)
+    t.thing(fire, 600, 760, depth=14)
+    t.light(600, 750, 2.6, 0.8)
+    t.read("Campfire", "Somebody's left the soup on. There's a note. \"HELP YOURSELF. IT'S MOSTLY SNOW.\"", 600, 760, 50)
+    bark = lambda c: (c[1] + 70, c[1] + 76, c[1] + 92) if c[1] > c[0] + 6 else c
+    t.thing(recolour(drawn("59_mountain_plants", 16, 58), bark), 556, 778)
+    t.build(capped(recolour(drawn("59_mountain_plants", 13, 62), bark), 5), 420, 780, depth=26)
+    t.take(385, 730, 455, 786)
     t.read("Stones", "It's an old standing stone, or it was, before it sat down. Somebody's carved a little square into it, with a picture in the top half. It looks a lot like a card.", 420, 780, 70)
-    t.block(picture_of(~top | faces | tops[3] | ~shift(top, 0, -10)), 8)
+    boulders(t, (1330, 780, 5, 56), (1400, 570, 6, 88), (470, 545, 4, 34), (270, 740, 4, 34), (1290, 850, 4, 32), (640, 545, 5, 50), (890, 480, 4, 34), (1010, 330, 5, 56), (620, 330, 6, 84), (1230, 340, 4, 32), (520, 830, 4, 30), cold=True)
+    bare = cold("59_mountain_plants", 6, 44, 2)
+    for u, v in ((660, 800), (1300, 740), (930, 545)):
+        if t.free(u - 22, v - 40, u + 22, v):
+            t.thing(bare, u, v, depth=10)
+    for ground, box, chance in ((top & ~higher[0], (30, 440, cw - 30, 880), 0.36), (higher[0] & ~higher[1], (30, 200, cw - 30, 420), 0.30), (higher[1] & ~higher[2], (30, 60, cw - 30, 250), 0.18),
+                                (lower[3] & ~top, (20, 760, cw - 20, 1130), 0.5), (lower[2] & ~lower[3], (20, 900, cw - 20, 1290), 0.62), (lower[1] & ~lower[2], (20, 1000, cw - 20, 1290), 0.72)):
+        t.grass = ground & lawn
+        pines(t, *box, chance, kinds=FROSTED, across=60, down=50)
+    t.block(picture_of(~top | faces | higher[0] | crags | ~shift(top, 0, -10)), 8)
     for side in (-10, cw - 6):
         t.solid(side, 0, 16, ch_)
     for name, at in {"Cable_Arrival": (340, 664), "Cable_Operator": (400, 652), "Lookout_Player": (816, 910), "Lookout_Olly": (784, 908), "Lookout_Ellie": (848, 910), "Lookout_Alexander": (880, 908),
                      "Giovanni": (1106, 800), "Silver": (1194, 800), "Card_Table": (1150, 790)}.items():
         t.marker(name, *at)
     t.build(drawn("66_battle_tables", 1, 48), 1150, 816, depth=20)
-    for i, at in enumerate(((430, 660), (500, 640), (600, 660), (690, 640), (880, 640), (640, 730), (1030, 740), (1050, 660), (1240, 660), (1300, 680), (1380, 660), (470, 740), (560, 730), (752, 850), (914, 850), (1280, 720), (400, 700), (780, 780)), 1):
+    for i, at in enumerate(((430, 660), (500, 640), (600, 660), (690, 640), (880, 640), (640, 730), (1030, 740), (1050, 660), (1240, 660), (1290, 684), (1322, 642), (470, 740), (556, 730), (752, 850), (914, 850), (1280, 720), (400, 700), (780, 780)), 1):
         t.marker("Spot_%d" % i, *at)
     for name, u, v in (("E-Card Registrar Xenia", 1070, 622), ("Points Clerk Isambard", 1232, 622), ("Arena Steward Marcelline", 1120, 640)):
         t.person(name, u, v)
     return t
 
 
+def haze(t, parts):
+    """The further down, the paler: cold air between here and there."""
+    px = np.array(t.ground).astype(float)
+    for m, by in parts:
+        px[m, :3] = px[m, :3] * (1 - by) + np.array((176, 190, 214)) * by
+    t.ground = Image.fromarray(px.astype(np.uint8))
+
+
+def snow_on_top(t, cx, base, im, deep):
+    """Snow on the roof of something that already stands there."""
+    white = np.array(capped(im, deep, 5))
+    white[(white == np.array(im)).all(axis=2)] = 0
+    t.over.alpha_composite(Image.fromarray(white), (round(cx - im.width / 2), base - im.height))
+
+
 # -- the mine ------------------------------------------------------------------------------------------
-def tracks(t, *pieces):
-    """Rails: (which way, x, y, how many). "h" goes right from x, "v" goes down from y, "turn" joins the track below to the one on the right."""
-    sheet = {"h": drawn("57_mine_inside", 1, 48), "v": drawn("57_mine_inside", 2, 28), "turn": drawn("57_mine_inside", 3, 41), "stop": drawn("57_mine_inside", 8, 47)}
-    for kind, x, y, n in pieces:
-        im = sheet[kind]
-        for i in range(n):
-            t.ground.alpha_composite(im, (x + i * 46 if kind == "h" else x, y + i * (im.height - 1) if kind == "v" else y))
-
-
 def lantern(t, x, y):
     im = drawn("16_inn_and_mine", 8, 24)
     t.build(im, x, y, depth=6, solid=False, glow=None)
@@ -588,6 +727,9 @@ def portal(t, cx, base, wide=104):
         t.solid(cx + side * (wide // 2 - 9) - 9, base - 10, 18, 10)
 
 
+TRACK = [(220, 830), (220, 720), (222, 640), (300, 604), (420, 612), (600, 664), (760, 660), (880, 640), (930, 560), (930, 420), (930, 342)]
+
+
 def mine():
     t = City("Goldridge_Mine", 75, 50, seed=125)
     t.start()
@@ -596,62 +738,78 @@ def mine():
     grain = noise(t, 46, 9) + noise(t, 18, 4) * 0.5
     halls = t.drawing(("round", 80, 400, 540, 760), ("round", 340, 60, 730, 370), ("round", 720, 90, 1140, 740), ("box", 172, 700, 268, 800),
                       ("line", [(440, 300), (430, 420), (420, 520)], 104), ("line", [(660, 230), (740, 250), (840, 260)], 130), ("line", [(460, 650), (640, 660), (820, 640)], 130))
-    from PIL import ImageFilter
     soft = np.asarray(picture_of(halls).filter(ImageFilter.GaussianBlur(12)), dtype=np.float32) / 255
     cave = soft + grain * 0.10 > 0.5
     cave |= t.drawing(("box", 176, 720, 264, 800))
-    stone = np.array(t.pattern(rocks.art()["top"], W, H).crop((0, 0, t.w, t.h))).astype(float)
-    stone[:, :, :3] = stone[:, :, :3] * (0.50, 0.47, 0.50)
-    px = stone.astype(np.uint8)
-    t.ground = Image.fromarray(px)
-    tall = rocks.STEP * 2
-    face = rocks.raise_rock(t, ~cave, tall, paint_top=False)
+    earth(t, np.ones_like(cave), 15)
+    px = np.array(t.ground).astype(float)
+    px[:, :, :3] *= (0.56, 0.54, 0.60)
+    t.ground = Image.fromarray(px.astype(np.uint8))
+    face = rocks.raise_rock(t, ~cave, TALL, paint_top=False)
     px = np.array(t.ground).astype(float)
     px[~cave] = (34, 29, 43, 255)
     px[face, :3] *= 0.88
-    edge = rocks.edge_of(cave)
-    px[edge] = (24, 20, 32, 255)
+    px[rocks.edge_of(cave)] = (24, 20, 32, 255)
     rim = ~cave & (shift(cave, 0, 5) | shift(cave, 5, 0) | shift(cave, -5, 0) | shift(cave, 0, -5))
     px[rim] = (72, 58, 66, 255)
     t.ground = Image.fromarray(px.astype(np.uint8))
     floor = cave & ~face
-    lake = rocks.rough_shape(t, [(985 + 118 * math.cos(a), 254 + 62 * math.sin(a)) for a in np.linspace(0, 6.28, 18)], 0.3, 8, 3) & floor
-    run = t.drawing(("line", curve([(1030, 280), (1016, 400), (950, 490), (956, 590), (1010, 690), (1000, 800)]), 42)) & floor
-    water(t, lake | run)
-    dim = np.array(t.ground).astype(float)
-    dim[lake | run, :3] *= (0.55, 0.72, 0.78)
-    t.ground = Image.fromarray(dim.astype(np.uint8))
-    t.fishing.append(("Fish_Up", 910, 322, 110, 26))
-    t.phone = {"cave": cave, "wet": lake | run}
-    tracks(t, ("v", 206, 690, 3), ("turn", 206, 650, 1), ("h", 246, 646, 10), ("stop", 706, 646, 1))
-    for x, n in ((420, 5), (462, 6), (504, 5)):
-        t.build(drawn("16_inn_and_mine", n, 38), x, 672, depth=14)
+    t.phone = {"cave": cave}
+    rails(t, TRACK, 0.86)
+    stop = drawn("57_mine_inside", 10, 46).crop((0, 0, 46, 8))
+    x, y = TRACK[-1]
+    t.build(beside(stop), x, y + 3, depth=8)
+    put = lambda sheet, n, x, base, wide, depth=None: t.build(drawn(sheet, n, wide), x, base, depth=depth or max(8, round(drawn(sheet, n, wide).height * 0.5)))
+    # by the way in: where the day's work is planned
+    put("74_camp_things", 10, 150, 566, 52)
+    put("57_mine_inside", 19, 118, 622, 26, 14)
+    put("57_mine_inside", 19, 118, 654, 26, 14)
+    put("57_mine_inside", 13, 262, 470, 66)
+    put("57_mine_inside", 18, 352, 534, 62)
+    put("57_mine_inside", 17, 300, 520, 34, 12)
+    put("57_mine_inside", 17, 476, 560, 34, 12)
     portal(t, 220, 742)
     portal(t, 428, 470)
-    for x, base, wide in ((520, 176, 74), (610, 190, 52), (1082, 420, 48)):
-        t.build(drawn("26_crystal_island", 1, wide), x, base, depth=18)
-        t.light(x, base - 18, 1.7, 0.5)
-    for n, x, base, wide in ((13, 150, 530, 66), (14, 420, 214, 42), (13, 800, 250, 62), (15, 1090, 600, 28)):
-        t.build(drawn("57_mine_inside", n, wide), x, base, depth=18)
-    t.build(drawn("57_mine_inside", 18, 62), 350, 560, depth=20)
-    for n, x, base in ((17, 300, 546), (16, 486, 326), (19, 120, 640), (19, 780, 470)):
-        t.build(drawn("57_mine_inside", n, 34 if n != 19 else 28), x, base, depth=14)
-    for x, y in ((250, 460), (370, 470), (470, 150), (670, 170), (860, 190), (1000, 160), (600, 632)):
+    portal(t, 640, 636, 112)
+    # the crystal wall
+    for n, x, base, wide in ((1, 470, 158, 62), (1, 540, 142, 78), (3, 614, 150, 66), (1, 672, 190, 44), (3, 396, 206, 44), (4, 700, 330, 34)):
+        put("91_crystal_cave", n, x, base, wide, 18)
+    t.light(550, 124, 2.8, 0.6)
+    put("57_mine_inside", 14, 378, 262, 42)
+    # the far end, where the gold was
+    for x, base, wide, n in ((800, 214, 66, 13), (868, 172, 42, 14), (1010, 176, 66, 13), (1086, 236, 40, 14), (1100, 420, 28, 15), (1106, 560, 30, 15)):
+        put("57_mine_inside", n, x, base, wide, 18)
+    for x, base, n in ((990, 300, 16), (1040, 330, 17), (1070, 470, 17), (770, 560, 17)):
+        put("57_mine_inside", n, x, base, 36, 14)
+    put("91_crystal_cave", 4, 1066, 640, 50, 18)
+    t.light(1066, 620, 1.7, 0.5)
+    put("57_mine_inside", 19, 760, 430, 28, 14)
+    put("57_mine_inside", 19, 760, 464, 28, 14)
+    put("91_crystal_cave", 1, 1090, 372, 34, 14)
+    put("35_warehouses", 6, 1040, 566, 36)
+    put("57_mine_inside", 17, 652, 262, 34, 12)
+    put("91_crystal_cave", 3, 1012, 700, 40, 16)
+    put("57_mine_inside", 11, 940, 190, 24, 6)
+    # the carts, on their rails
+    for x, y, n in ((560, 664, 5), (600, 676, 6), (930, 380, 5)):
+        t.build(drawn("16_inn_and_mine", n, 38), x, y, depth=14)
+    for x, y in ((250, 450), (370, 462), (470, 116), (670, 160), (850, 160), (1040, 140), (560, 620), (720, 616)):
         lantern(t, x, y)
-    for x, y in ((900, 520), (1000, 260), (220, 690), (430, 380), (870, 660), (560, 280)):
+    for x, y in ((910, 460), (220, 690), (430, 390), (1060, 500)):
         t.light(x, y, 2.6, 0.45)
-    t.read("Crystals", "You can see about forty of yourself in the crystal. Thirty-nine of them are doing the same thing as you.", 520, 178, 70)
-    t.read("Crystals_2", "The crystal's as clear as glass. Your reflection looks a little bit late.", 610, 192, 50)
-    t.read("Cart", "This one's gravel. Somebody's put a bit of glitter on the top.", 462, 676, 40)
-    t.read("Stream", "Something's shining in the stream. It's a bottle top. The one next to it is a bottle top as well.", 946, 560, 40)
-    t.block(picture_of(~floor | lake | run), 8)
+    t.read("Crystals", "You can see about forty of yourself in the crystal. Thirty-nine of them are doing the same thing as you.", 540, 146, 70)
+    t.read("Crystals_2", "The crystal's as clear as glass. Your reflection looks a little bit late.", 614, 152, 50)
+    t.read("Cart", "This one's gravel. Somebody's put a bit of glitter on the top.", 600, 680, 40)
+    t.read("Gravel", "Something's shining in the gravel. It's a bottle top. The one next to it is a bottle top as well.", 1040, 332, 40)
+    t.read("Map_Table", "It's a map of the mine. Somebody's written \"GOLD?\" on it in forty-one places, and crossed out forty-one of them.", 150, 566, 50)
+    t.block(picture_of(~floor), 8)
     t.solid(0, t.h - 12, t.w, 14)
     t.door("Goldridge_Harbour", 220, 780, "above", (84, 18))
-    for name, at in {"Old_Miner": (340, 600), "Pan_Player": (892, 490), "Pan_Olly": (924, 492), "Pan_Ellie": (858, 490), "Crystal_Wall": (560, 214), "Lake_Shore": (910, 334)}.items():
+    for name, at in {"Old_Miner": (330, 580), "Pan_Player": (1000, 360), "Pan_Olly": (1036, 368), "Pan_Ellie": (1012, 322), "Crystal_Wall": (560, 214)}.items():
         t.marker(name, *at)
-    for i, at in enumerate(((180, 590), (330, 716), (230, 520), (420, 270), (600, 250), (700, 260), (850, 400), (890, 620), (760, 690)), 1):
+    for i, at in enumerate(((180, 610), (330, 716), (230, 520), (420, 270), (600, 250), (700, 260), (850, 400), (850, 600), (760, 700)), 1):
         t.marker("Spot_%d" % i, *at)
     return t
 
 
-MAPS = {"Goldridge_Mine": mine, "Goldridge_Harbour": harbour, "Goldridge_Cliff": cliff, "Goldridge_Ridge": ridge}
+MAPS = {"Goldridge_Mine": mine, "Goldridge_Harbour": harbour, "Goldridge_Ridge": ridge}

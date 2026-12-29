@@ -233,19 +233,19 @@ const TABLE_TWO := [
 	["Alexander", "...He knew my name. I'm going to go and sit down. Oh! The last set's in the shop today. Skyridge. I named it after the view."],
 ]
 const MINE := [
-	["Ellie", "Shh. I'm panning."],
+	["Ellie", "Shh. I'm sieving."],
 	["Alexander", "She's been here since they opened. She's bought the hat."],
-	["Ellie", "It's a professional hat. Swirl. Tip. Swirl. You've got to respect the water."],
+	["Ellie", "It's a professional hat. Scoop. Shake. Scoop. You've got to respect the gravel."],
 	["Alexander", "Have you found anything?"],
 	["Ellie", "A button, and a smaller button."],
-	["Olly", "I've brought sandwiches! Mind out, it's a bit slippy down... whoops."],
-	["Ellie", "You've dropped your sandwich in my RIVER!"],
+	["Olly", "I've brought sandwiches! Mind out, it's a bit bumpy down... whoops."],
+	["Ellie", "You've dropped your sandwich in my GRAVEL!"],
 	["Olly", "It's alright, I can see it, it's just by this... huh. It's shiny."],
 ]
 const MINE_GOLD := [
 	["Alexander", "[!] Is that..."],
 	["Ellie", "HOURS. I've been doing this for HOURS, and you did it with CHEESE."],
-	["Olly", "It's for you, El. You did all the swirling."],
+	["Olly", "It's for you, El. You did all the shaking."],
 	["Ellie", "...Really? ...It's fool's gold, isn't it."],
 	["Olly", "Is it? I don't know. You can have it either way."],
 	["Ellie", "I'm going to put it on a string."],
@@ -772,7 +772,7 @@ func run_giovanni() -> void:
 
 
 # ============================================================
-# THE MINE, THE TUNNEL AND THE BOARD
+# THE MINE, THE BIG TANK AND THE BOARD
 # ============================================================
 
 func run_mine() -> void:

@@ -571,43 +571,57 @@ def palm(self, x, y):
 
 Sheet.palm = palm
 
-def mountain(name, scale, bare):
-    """A level of Goldridge: its shelves one above the other, the highest (from `bare` on) in rock, then its streets and water."""
+DIRT, CRAG, LYING = (204, 168, 124), (164, 128, 108), (240, 246, 255)
+
+
+def mountain(name, scale):
+    """The bottom or the top of Goldridge: its shelves one above the other in dirt and rock, with whatever lies or grows on them."""
     import map_goldridge as real
 
     town = real.MAPS[name]()
     s = Sheet(name, round(town.w * scale), round(town.h * scale), scale)
+    cold = "snow" in town.phone
 
-    def shape(mask):
-        return Image.fromarray(mask.astype("uint8") * 255).resize((s.w, s.h), Image.BOX).point(lambda v: 255 * (v > 110))
+    def shape(mask, least=110):
+        return Image.fromarray(mask.astype("uint8") * 255).resize((s.w, s.h), Image.BOX).point(lambda v: 255 * (v > least))
     if "land" in town.phone:
         s.shore(shape(town.phone["land"]))
-        s.paving(shape(town.phone["slab"]))
-    elif name == "Goldridge_Cliff":
-        s.grass(Image.new("L", s.im.size, 255))
+        s.im.paste(DIRT, (0, 0), shape(town.phone["slab"]))
+    else:
+        s.im.paste(DIRT, (0, 0, s.w, s.h))
     tall = max(3, round(real.TALL * scale * 0.6))
-    for i, step in enumerate(town.phone["steps"]):
+    for step, colour in [(m, DIRT) for m in town.phone["steps"]] + [(town.phone["crags"], CRAG)]:
         top = shape(step)
-        for by, colour in ((tall + 1, (112, 72, 24)), (tall, (176, 120, 72))):
+        for by, side in ((tall + 1, (88, 60, 48)), (tall, (140, 100, 80))):
             for k in range(by + 1):
-                s.im.paste(colour, (0, k), top)
-        s.im.paste((80, 136, 56) if i < bare else (200, 168, 128), (0, 0), top)
-        if i < bare:
-            s.grass(grown(top, -1))
-    if "path" in town.phone:
-        s.paving(shape(town.phone["path"]))
-    s.im.paste((88, 160, 232), (0, 0), shape(town.phone["wet"]))
+                s.im.paste(side, (0, k), top)
+        s.im.paste(colour, (0, 0), top)
+        s.im.paste((248, 252, 255) if cold else (232, 204, 164), (0, 0), ImageChops.subtract(top, grown(top, -1)))
+    walls = Image.new("L", (s.w, s.h), 0)
+    for step in town.phone["steps"] + [town.phone["crags"]]:
+        top = shape(step)
+        under = Image.new("L", (s.w, s.h), 0)
+        for k in range(tall + 2):
+            under.paste(255, (0, k), top)
+        walls = ImageChops.subtract(ImageChops.lighter(walls, under), top)
+    if cold:
+        s.im.paste(LYING, (0, 0), ImageChops.subtract(shape(town.phone["snow"]), walls))
+    else:
+        s.grass(ImageChops.subtract(shape(town.phone["green"]), walls))
+    s.paving(shape(town.phone["path"]))
+    if "wet" in town.phone:
+        s.im.paste((88, 160, 232), (0, 0), shape(town.phone["wet"]))
     for tree in town.trees:
-        s.fir(tree[1] * 16 + 24, tree[2] * 16 + 40)
+        s.fir(tree[1] * 16 + 24, tree[2] * 16 + 40, cold)
     return s
 
 
-def fir(self, x, y):
+def fir(self, x, y, cold=False):
     x, y = self.at(x, y)
     for i, row in enumerate(("..G..", ".GGG.", "..G..", ".GGG.", "GGGGG", "..B..")):
         for c, k in enumerate(row):
             if k != "." and 0 <= x - 2 + c < self.w and 0 <= y - 4 + i < self.h:
-                self.im.putpixel((x - 2 + c, y - 4 + i), {"G": (24, 96, 80), "B": (112, 72, 24)}[k])
+                self.im.putpixel((x - 2 + c, y - 4 + i), {"G": (208, 230, 240) if cold and i in (0, 1, 3) else (24, 96, 80), "B": (112, 72, 24)}[k])
 
 
 Sheet.fir = fir
@@ -620,27 +634,28 @@ def rope(s, *points):
 def gold_harbour():
     from map_goldridge import EDGES, MID, QUAY, STREAM
 
-    s = mountain("Goldridge_Harbour", 0.2, 6)
+    s = mountain("Goldridge_Harbour", 0.2)
     for level, row in enumerate(((320, 450, 580, 1610, 1830, 1944), (790, 920, 1210, 1330, 1440, 1800, 1920), (500, 620, 840, 960, 1090, 1220, 1390, 1800), (620, 950, 1250))):
         for i, x in enumerate(row):
             s.house(x - 34, EDGES[level](x) - 150, (TEAL, RED, SLATE)[(i + level) % 3])
     s.wood(MID - 35, QUAY, MID + 35, 2352)
-    s.rails(0, 690, 1262)
-    rope(s, (1420, 580), (1530, 330), (1610, 0))
-    s.icon("crane", 800, 610)
-    s.icon("tower", 1420, 610, paint=ORANGE)
-    s.icon("bed", 940, 1630, ("Goldridge_Inn", "Goldridge_Inn_Room"))
-    s.icon("shop", 1190, 1630, "Goldridge_Card_Shop")
-    s.icon("train", 420, 1262)
-    s.icon("fish", 520, 1920)
-    s.icon("stall", 1580, 1920)
+    s.rails(0, 690, 1096)
+    rope(s, (1420, 470), (1530, 240), (1610, 0))
+    s.icon("crane", 800, 460)
+    s.icon("tower", 1420, 460, paint=ORANGE)
+    s.icon("bed", 940, 1470, ("Goldridge_Inn", "Goldridge_Inn_Room"))
+    s.icon("shop", 1190, 1470, "Goldridge_Card_Shop")
+    s.icon("train", 420, 1104)
+    s.icon("fish", 530, 1830, ("Goldridge_Aquarium", "Goldridge_Aquarium_Tunnel"))
+    s.icon("stall", 1284, 1800)
+    s.icon("cup", 740, 1950)
     s.icon("rod", MID, 2330)
     s.icon("liner", 1290, 2260)
     return s
 
 
 def gold_ridge():
-    s = mountain("Goldridge_Ridge", 0.25, 4)
+    s = mountain("Goldridge_Ridge", 0.25)
     rope(s, (284, 550), (190, 850), (110, 1280))
     s.icon("tower", 340, 570, paint=ORANGE)
     s.icon("trophy", 1150, 530, "Goldridge_Arena")
@@ -661,27 +676,14 @@ def gold_mine():
     cave = shape(town.phone["cave"])
     s.im.paste(SLATE, (0, 0), grown(cave, 2))
     s.im.paste((150, 118, 90), (0, 0), cave)
-    s.im.paste((88, 160, 232), (0, 0), shape(town.phone["wet"]))
-    s.d.line([s.at(*p) for p in ((220, 800), (220, 676), (250, 660), (740, 660))], fill=GOLD, width=3)
-    s.icon("rod", 910, 330)
-    s.icon("crane", 350, 540)
+    s.d.line([s.at(*p) for p in real.TRACK], fill=GOLD, width=3)
+    s.icon("crane", 930, 380)
     s.icon("mind", 560, 165, paint=CYAN)
-    return s
-
-
-def gold_cliff():
-    s = mountain("Goldridge_Cliff", 0.25, 3)
-    rope(s, (340, 560), (300, 236), (262, 0))
-    rope(s, (262, 580), (160, 960), (90, 1200))
-    s.icon("fish", 780, 590, ("Goldridge_Aquarium", "Goldridge_Aquarium_Tunnel"))
-    s.icon("tower", 320, 600, paint=ORANGE)
-    s.icon("jets", 780, 860)
-    s.icon("cup", 1180, 750)
     return s
 
 
 if __name__ == "__main__":
     folder = sys.argv[2].rstrip("/\\") + "/" if "--look" in sys.argv else FOLDER
     names = [a for a in sys.argv[1:] if a in globals()]
-    for make in [globals()[n] for n in names] or (city, lake, island, gold_harbour, gold_ridge, gold_mine, gold_cliff):
+    for make in [globals()[n] for n in names] or (city, lake, island, gold_harbour, gold_ridge, gold_mine):
         make().save(folder)

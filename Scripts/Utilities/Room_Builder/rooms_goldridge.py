@@ -1,11 +1,11 @@
-"""Goldridge's rooms: the inn and its bunks, the card shop with the barred windows, the aquarium, the tunnel under
-the water and the arena."""
+"""Goldridge's rooms: the inn and its bunks, the card shop with the barred windows, the aquarium, the dark room
+with the big tank in it and the arena."""
 import numpy as np
 from PIL import ImageDraw
 
 from drawn import drawn
-from halls import MATS, Hall, ev, inn as inn_tile
-from room_kit import T, Area, Image, beside, carpet, flip, sea_window
+from halls import FLOORS, MATS, Hall, ev, inn as inn_tile
+from room_kit import T, Area, Image, beside, carpet, sea_window, sheet
 from room_props import P
 from scene_art import picture
 from town_kit import recolour
@@ -24,36 +24,62 @@ def pan():
     return recolour(drawn(BUNK, 10, 24), lambda c: (min(255, c[0] * 1.45 + 30), c[1] * 1.15 + 14, c[2] * 0.45))
 
 
+def bar(w, back):
+    """The inn's bar, its right-hand end running `back` pixels to the wall; the left-hand one stands against the room's side."""
+    front = drawn(BUNK, 2, 150, 31)
+    out = Image.new("RGBA", (w, back + front.height))
+    end = front.crop((0, 0, 14, 13))
+    for y in range(0, back + 4, 9):
+        out.paste(end.crop((0, 2, 14, 11)), (w - 14, y))
+    out.paste(end.crop((0, 0, 14, 2)), (w - 14, 0))
+    d = ImageDraw.Draw(out)
+    d.line((w - 14, 0, w - 14, back + 4), fill=front.getpixel((0, 6)))
+    d.line((w - 1, 0, w - 1, back + 4), fill=front.getpixel((0, 6)))
+    out.paste(front.crop((0, 0, 75, front.height)), (0, back), front.crop((0, 0, 75, front.height)))
+    for x in range(75, w - 75, 24):
+        out.paste(front.crop((63, 0, 87, front.height)), (x, back))
+    right = front.crop((75, 0, 150, front.height))
+    out.paste(right, (w - 75, back), right)
+    return out
+
+
 def inn():
     r = Hall("Goldridge_Inn", 25, 19, "log", "red_brown", wall_rows=3)
     r.way_out("Goldridge_Harbour", MATS["red"])
-    # the bar, with the mugs behind it and stools in front
-    r.hang(drawn(LODGE, 4, 38), 30, 20)
-    for x in (66, 94, 122):
+    # the bar stands right by the back wall, shut in at both ends, with the mugs and the pans over it
+    top, right = 98, 180
+    for x in (32, 148):
+        r.hang(drawn(LODGE, 4, 38), x, 18)
+    for x in (68, 90, 112):
         r.hang(pan(), x, 30)
-    r.counter(drawn(BUNK, 2, 138, 31), 80, 112, (("Innkeeper", -34), ("Food_Seller", 34)))
+    im = bar(right - 5, top - r.wall)
+    r.put(im, 5, r.wall)
+    r.solid(5, top, right - 5, 15)
+    r.solid(right - 14, r.wall - 20, 14, top - r.wall + 30)
+    for name, x in (("Innkeeper", 56), ("Food_Seller", 126)):
+        r.marker(name, x, top - 15)
     stool = drawn(BUNK, 3, 15)
-    for x in (24, 80, 136):
-        r.put(stool, x - 7, 146)
+    for x in (24, 91, 160):
+        r.put(stool, x - 7, 128)
     # the fire, with a rug to sit round
-    r.lay(drawn(LODGE, 13, 74), 226, 118)
-    r.stand(drawn(LODGE, 2, 54), 226, 86, depth=18)
-    r.stand(drawn(LODGE, 9, 28), 286, 98, depth=12)
-    r.hang(drawn(LODGE, 10, 34), 286, 20)
+    r.lay(drawn(LODGE, 13, 74), 252, 122)
+    r.stand(drawn(LODGE, 2, 54), 252, 86, depth=18)
+    r.stand(drawn(LODGE, 9, 28), 308, 100, depth=12)
+    r.hang(drawn(LODGE, 10, 34), 312, 20)
     r.wall_door(drawn("57_mine_inside", 11, 23), "Goldridge_Inn_Room", 358)
     # barrels to sit at, a stool on each side
     barrel, cloth = drawn(LODGE, 6, 76), drawn(LODGE, 7, 76)
-    for x, y, im in ((66, 228, barrel), (166, 228, cloth), (330, 208, barrel)):
+    for x, y, im in ((66, 228, barrel), (166, 228, cloth), (330, 214, barrel)):
         r.put(im, x - 38, y - im.height)
         r.solid(x - 14, y - 26, 28, 22)
-    for name, x, y in (("Table_Player", 37, 199), ("Table_Olly", 95, 199), ("Table_Ellie", 137, 199), ("Table_Alexander", 195, 199), ("Bill", 301, 179), ("By_The_Fire", 226, 110)):
+    for name, x, y in (("Table_Player", 37, 199), ("Table_Olly", 95, 199), ("Table_Ellie", 137, 199), ("Table_Alexander", 195, 199), ("Bill", 301, 185), ("By_The_Fire", 252, 112)):
         r.marker(name, x, y)
     r.stand(drawn(LODGE, 8, 20), 380, 290, depth=9)
-    for i, at in enumerate(((176, 140), (352, 130), (270, 170), (250, 250), (130, 262)), 1):
+    for i, at in enumerate(((200, 136), (352, 130), (262, 176), (250, 250), (118, 262)), 1):
         r.marker("Spot_%d" % i, *at)
-    r.signs.append(("Fire", "The fire's been lit since the inn opened. Nobody's ever found out how to put it out.", 226, 92, 50, 20))
-    lights(r, (80, 80), (358, 70), (66, 200), (166, 200), (330, 180))
-    r.light(226, 84, 2.2, 0.8)
+    r.signs.append(("Fire", "The fire's been lit since the inn opened. Nobody's ever found out how to put it out.", 252, 92, 50, 20))
+    lights(r, (90, 70), (358, 70), (66, 200), (166, 200), (330, 186))
+    r.light(252, 84, 2.2, 0.8)
     return r
 
 
@@ -159,15 +185,25 @@ SAYS = ("\"MAGIKARP AND FRIENDS. The Magikarp is the one in charge. Nobody knows
         "\"MANTINE. The little ones underneath are Remoraid. They think it's a bus.\"", "\"SEAKING. King of this tank. The Qwilfish didn't vote.\"")
 
 
+def doorway(w, h):
+    """The way into the dark room: the same white frame as the tanks, open at the bottom, with the light of the big tank behind."""
+    out = tank(w, h + 12).crop((0, 0, w, h))
+    d = ImageDraw.Draw(out)
+    d.rectangle((16, 15, w - 17, h), (26, 34, 66, 255))
+    d.rectangle((16, 15, w - 17, 52), (44, 112, 166, 255))
+    d.rectangle((16, 15, w - 17, 30), (70, 160, 200, 255))
+    d.rectangle((16, 53, w - 17, 57), (196, 202, 222, 255))
+    d.rectangle((16, 58, w - 17, 62), (40, 62, 104, 255))
+    out.alpha_composite(carpet(62, h - 62, (40, 80, 128, 255)), (w // 2 - 31, 64))
+    return out
+
+
 def aquarium():
     r = Hall("Goldridge_Aquarium", 60, 21, "blue", "stone", wall_rows=6)
     middle = r.w // 2
-    r.way_out("Goldridge_Cliff", MATS["blue"])
-    r.lay(carpet(62, 206, (52, 104, 158, 255)), middle, 216)
-    # the way into the tunnel is the tunnel itself: its first two ribs come right into the room
-    tube = drawn("3_aquarium", 4, 112)
-    mouth = tube.crop((0, tube.height - 122, 112, tube.height))
-    r.put(mouth, middle - 56, 0)
+    r.way_out("Goldridge_Harbour", MATS["blue"])
+    r.lay(carpet(62, 208, (52, 104, 158, 255)), middle, 216)
+    r.put(doorway(100, 98), middle - 50, 14)
     r.door("Goldridge_Aquarium_Tunnel", middle, 104, "below", (40, 16))
     r.arrivals.add("Goldridge_Aquarium_Tunnel")
     for i, x in enumerate((84, 226, 368, 592, 734, 876), 1):
@@ -195,85 +231,66 @@ def aquarium():
     return r
 
 
-def tunnel():
-    """A glass tube along the sea bed. Water above it, water below it, and the way back in the middle."""
-    w, h, top, low = 800, 288, 96, 176
+def viewing_room():
+    """Dark, with one enormous tank for a back wall and benches to sit and look at it."""
+    w, h, top, low = 800, 320, 10, 168
     r = Area("Goldridge_Aquarium_Tunnel", w // T, h // T)
-    r.ground.paste(sea_water(w, h, (64, 172, 210), (22, 86, 150)), (0, 0))
-    reef = ((60, 86, 10, 44), (150, 88, 1, 30), (232, 86, 7, 20), (318, 88, 10, 38), (470, 88, 5, 32), (556, 86, 7, 20), (640, 88, 3, 30), (736, 88, 10, 46),
-            (44, 282, 7, 24), (120, 284, 10, 48), (214, 284, 4, 34), (290, 284, 7, 22), (520, 284, 6, 34), (610, 284, 10, 46), (690, 284, 2, 34), (762, 284, 7, 24))
+    navy = recolour(sheet(FLOORS["navy"][0]).crop(FLOORS["navy"][1]), lambda c: (c[0] * 0.8 + 14, c[1] * 0.8 + 16, c[2] * 0.72 + 16))
+    for y in range(0, h, navy.height):
+        for x in range(0, w, navy.width):
+            r.ground.paste(navy, (x, y))
     d = ImageDraw.Draw(r.ground)
-    for y in (86, h - 11):
-        d.rectangle((0, y, w, y + 11), (214, 200, 156, 255))
-        d.line((0, y, w, y), (240, 230, 194, 255))
-        for x in range(9, w, 31):
-            d.line((x, y + 5, x + 7, y + 5), (188, 170, 128, 255))
-    for x, y, n, wide in reef:
-        im = drawn(REEF, n, wide)
-        r.put(im, x - wide // 2, y - im.height + 3)
-    # the stub of tube back to the hall, then the long one across it
-    white, grey, glass = (240, 242, 248, 255), (176, 182, 206, 255), (150, 224, 238, 255)
-    slab = drawn("3_aquarium", 4, 224).crop((86, 60, 138, 100)).convert("RGB")
-    lay = Image.new("RGBA", (w, h))
-    for x in range(0, w, 52):
-        for y in range(0, h, 40):
-            lay.paste(slab, (x, y))
-    seams = ImageDraw.Draw(lay)
-    for x in range(20, w, 40):
-        if not 366 < x < 434:
-            seams.line((x, 0, x, h), (198, 202, 214, 255))
-    d.rectangle((362, low, 438, h), glass, INK)
-    r.ground.paste(lay.crop((374, low - 20, 426, h)), (374, low - 20))
-    d.rectangle((-2, top, w + 2, low), glass, INK)
-    r.ground.paste(lay.crop((0, top + 14, w, low - 14)), (0, top + 14))
-    r.ground.paste(lay.crop((374, low - 20, 426, low + 6)), (374, low - 20))
-    for y in (top + 12, low - 16):
-        d.rectangle((0, y, w, y + 3), grey)
-        d.line((0, y, w, y), INK)
-    r.ground.paste(lay.crop((374, low - 20, 426, low + 6)), (374, low - 20))
-    for x in (371, 427):
-        d.rectangle((x - 1, low - 16, x + 2, h), grey)
+    d.rectangle((0, 0, w, top + 6), (30, 36, 66, 255))
+    # the light of the water on the floor
+    glow = Image.new("RGBA", (w, h))
+    gd = ImageDraw.Draw(glow)
+    for deep, by in ((64, 26), (42, 28), (20, 32)):
+        gd.rectangle((0, low, w, low + deep), (96, 206, 226, by + 0))
+        r.ground.alpha_composite(glow)
+        glow.paste((0, 0, 0, 0), (0, 0, w, h))
+    big = tank(w - 12, low - top, (10, 58, 74), (7, 112, 26), (1, 152, 44), (8, 278, 146), (7, 398, 26), (6, 440, 46), (5, 500, 44), (7, 546, 26), (10, 628, 84), (3, 694, 40), (7, 730, 26))
+    r.put(big, 6, top)
+    # posts, and the shine on the glass, go in front of whoever swims by
+    post = drawn("3_aquarium", 2, 150)
+    post = post.crop((0, 15, 16, post.height - 12)).resize((16, low - top - 27))
+    last = big.crop((big.width - 16, 15, big.width, big.height - 12))
+    for x in (6, 201, 395, 588, w - 22):
+        r.put(last if x == w - 22 else post, x, top + 15, over=True)
+        r.put(big.crop((20, 0, 36, 15)), x, top)
     shine = Image.new("RGBA", (w, h))
     sd = ImageDraw.Draw(shine)
-    for x in range(20, w, 80):
-        sd.polygon([(x, top + 10), (x + 7, top + 2), (x + 26, top + 2), (x + 19, top + 10)], (255, 255, 255, 110))
-        if not 330 < x < 440:
-            sd.polygon([(x + 20, low - 3), (x + 28, low - 11), (x + 40, low - 11), (x + 32, low - 3)], (255, 255, 255, 80))
-    r.ground.alpha_composite(shine)
-    # the ribs: bowed, because they go over your head
-    band = (INK, white, white, white, white, grey, grey, INK)
-    over = r.over.load()
-    for x in [k for k in range(0, w, 80) if k != 400]:
-        for y in range(top - 6, low + 7):
-            u = round(x - 11 * (1 - ((y - (top + low) / 2) / (low - top + 14) * 2) ** 2))
-            for i, c in enumerate(band):
-                if 0 <= u + i < w:
-                    over[u + i, y] = c if top - 6 < y < low + 6 else INK
-    for y in (low + 46, low + 92):
-        for x in range(356, 445):
-            v = round(y - 11 * (1 - ((x - 400) / 45) ** 2))
-            for i, c in enumerate(band):
-                if v + i < h:
-                    over[x, v + i] = c if 356 < x < 444 else INK
-    r.solid(0, 0, w, top + 4)
-    for x0, x1 in ((0, 374), (426, w)):
-        r.solid(x0, low - 6, x1 - x0, h - low + 6)
-    for x in (-T, w):
-        r.solid(x, 0, T + 2, h)
-    r.door("Goldridge_Aquarium", 400, h - 6, "above", (48, 12))
-    r.spawn = (400, 206)
-    for name, x in (("Player", 261), ("Olly", 299), ("Ellie", 501), ("Alexander", 539)):
-        r.marker("Bench_" + name, x, 132)
+    for x in (54, 250, 446, 640):
+        for off, wide in ((0, 16), (24, 6)):
+            u = x + off
+            sd.polygon([(u + 34, top + 18), (u + 34 + wide, top + 18), (u + wide, top + 84), (u, top + 84)], (255, 255, 255, 34))
+    r.over.alpha_composite(shine)
+    for x in (0, w - 5):
+        d.rectangle((x, 0, x + 4, h), (30, 36, 66, 255))
+    r.solid(0, 0, w, low - 8)
+    for x in (-T, w - 5):
+        r.solid(x, 0, T + 5, h)
+    r.solid(0, h, w, T)
+    r.put(MATS["blue"], 384, h - 18)
+    r.door("Goldridge_Aquarium", 400, h - 4, "above", (48, 12))
+    r.spawn = (400, h - 36)
+    bench = drawn(TANKS, 6, 42)
+    long = beside(bench, bench)
     for x in (280, 520):
-        r.stand(beside(P["bench_museum"], P["bench_museum"]), x, 146, depth=10, tall=False)
-    for name, x, y in (("Tank_1", 400, 46), ("Tank_2", 180, 234), ("Tank_3", 620, 234)):
-        r.marker(name, x, y)
-    for i, x in enumerate((116, 196, 596, 676), 1):
-        r.marker("Spot_%d" % i, x, 130)
-    r.signs.append(("Glass", "A Lapras goes past on the other side of the glass, and has a good look at you.", 200, top + 12, 60, 18))
-    r.signs.append(("Glass_2", "There's a nose print on the glass. It's on the outside.", 600, top + 12, 60, 18))
+        r.stand(long, x, 238, depth=10, tall=False)
+    for x in (140, 660):
+        r.stand(long, x, 276, depth=10, tall=False)
+    for name, x in (("Player", 261), ("Olly", 299), ("Ellie", 501), ("Alexander", 539)):
+        r.marker("Bench_" + name, x, 222)
+    r.marker("Tank_1", 400, top + 70)
+    for i, at in enumerate(((150, 206), (330, 200), (596, 206), (690, 200)), 1):
+        r.marker("Spot_%d" % i, *at)
+    fern = drawn("40_corridor", 9, 20)
+    for x in (18, w - 18):
+        r.stand(fern, x, h - 8, depth=12)
+    r.signs.append(("Glass", "A Lapras goes past on the other side of the glass, and has a good look at you.", 200, low + 10, 60, 24))
+    r.signs.append(("Glass_2", "There's a nose print on the glass. It's on the other side.", 640, low + 10, 60, 24))
     for x in range(60, w, 136):
-        r.light(x, 136, 1.6, 0.35)
+        r.light(x, 120, 1.6, 0.35)
     return r
 
 
@@ -351,4 +368,4 @@ def arena():
     return r
 
 
-ROOMS = {"Goldridge_Inn": inn, "Goldridge_Inn_Room": bunks, "Goldridge_Card_Shop": card_shop, "Goldridge_Aquarium": aquarium, "Goldridge_Aquarium_Tunnel": tunnel, "Goldridge_Arena": arena}
+ROOMS = {"Goldridge_Inn": inn, "Goldridge_Inn_Room": bunks, "Goldridge_Card_Shop": card_shop, "Goldridge_Aquarium": aquarium, "Goldridge_Aquarium_Tunnel": viewing_room, "Goldridge_Arena": arena}

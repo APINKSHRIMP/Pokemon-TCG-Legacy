@@ -91,14 +91,13 @@ Details, when a job needs them: `Chapter_2/CLAUDE_PROGRESS.md`, `Chapter_2_5/PRO
 | 22 | `Port_Silver_Lake` | The lake (big, outdoors) |
 | 23 | `Neo_Tournament_Reception` | Neo Tournament, reception |
 | 24 | `Neo_Tournament_Hall` | Neo Tournament, hall |
-| 25 | `Goldridge_Harbour` | Harbour and old town (big, outdoors) |
+| 25 | `Goldridge_Harbour` | Bottom of the mountain: harbour, aquarium and old town (big, outdoors) |
 | 26 | `Goldridge_Card_Shop` | Card shop in the old Assay Office |
 | 27 | `Goldridge_Inn` | The Gold Pan |
 | 28 | `Goldridge_Inn_Room` | Your room there |
-| 29 | `Goldridge_Cliff` | Terrace in front of the aquarium (big, outdoors) |
 | 30 | `Goldridge_Aquarium` | Aquarium |
-| 31 | `Goldridge_Aquarium_Tunnel` | Glass tunnel |
-| 32 | `Goldridge_Ridge` | Top of the mountain (big, outdoors) |
+| 31 | `Goldridge_Aquarium_Tunnel` | The dark room with the big tank |
+| 32 | `Goldridge_Ridge` | Top of the mountain, cold, with snow (big, outdoors) |
 | 33 | `Goldridge_Silph_Lobby` | Silph Co, lobby |
 | 34 | `Goldridge_Silph_Lab` | Silph Co, Alexander's lab |
 | 35 | `Goldridge_Arena` | Arena |
@@ -117,7 +116,7 @@ island=island_ellie_met,island_fished,island_olly_match
 shoot(){ APPDATA="$(cygpath -w "$T/$1")" timeout 115 python Scripts/Utilities/quiet_run.py res://Scenes/Autotest/Dev_Check.tscn -- --map=$2 --day=$3 --time=$TIME --set=$4 --flags=$5 --out="$(cygpath -w "$OUT")" 2>&1 | grep -E "SCRIPT ERROR|SAVED"; }
 P=Port_Silver; G=Goldridge; I=Southern_Island; S=region:silver,silver_stage:returned
 shoot 1 $P,${P}_Lake,${P}_Station,${P}_Hotel,${P}_Hotel_Corridor,${P}_Hotel_Room,${P}_Hotel_Room_Olly_Ellie,${P}_Hotel_Room_Alexander,${P}_Mirror_Room,${P}_Card_Mart,${P}_Flats,${P}_Food_Hall 6 $S $silver &
-shoot 2 ${G}_Harbour,${G}_Cliff,${G}_Ridge,${G}_Mine,${G}_Card_Shop,${G}_Inn,${G}_Inn_Room,${G}_Aquarium,${G}_Aquarium_Tunnel,${G}_Silph_Lobby,${G}_Silph_Lab,${G}_Arena 10 region:gold $gold &
+shoot 2 ${G}_Harbour,${G}_Ridge,${G}_Mine,${G}_Card_Shop,${G}_Inn,${G}_Inn_Room,${G}_Aquarium,${G}_Aquarium_Tunnel,${G}_Silph_Lobby,${G}_Silph_Lab,${G}_Arena 10 region:gold $gold &
 (shoot 3 ${P}_Gift_Shop,${P}_Restaurant,${P}_Town_Hall,Neo_Tournament_Reception,Neo_Tournament_Hall 6 $S $silver; shoot 3 $I,${I}_Card_Hut,${I}_Gift_Hut,${I}_Bait_Hut,${I}_Lodge,ColdWaterFishing,Train_Interior 14 region:harbour $island) &
 wait; ls "$OUT" | wc -l
 ```

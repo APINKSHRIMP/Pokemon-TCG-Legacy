@@ -95,7 +95,7 @@
 		"Sign_Castle": "Somebody's written KEEP OUT on the drawbridge. It's four inches wide."
 	},
 	"Goldridge_Harbour": {
-		"Platform": "\"PORT SILVER. 4 hours. Please stand behind the line. The other side of the line is a cliff.\"",
+		"Platform": "\"PORT SILVER. 4 hours. Please stand behind the line. The other side of the line is a train.\"",
 		"Minecarts": "Three old minecarts, full to the top with gold. A little sign says \"IT'S PAINT. SORRY.\"",
 		"Compass": "It's a compass set into the stone. North is up the stairs. So is everything else.",
 		"Stalls": "\"GOLDRIDGE FISH. If it's still moving, it's not for sale.\"",
@@ -103,22 +103,22 @@
 		"Cable_Bench": "There's a brass plate on the bench. \"For Arthur, who said he'd just sit down for a minute.\"",
 		"Terrace_Bench": "It's a good bench. You can see the whole harbour, and somebody's washing.",
 		"Inn_Bench": "Somebody's scratched \"REGISTERED TO DEREK\" into the bench. Underneath it says \"NOT ANY MORE\".",
-		"Deck": "You can see all the way down to the sea from here. You can also see how many stairs there are."
-	},
-	"Goldridge_Cliff": {
-		"Waterfall": "It takes nine seconds for the water to come down. You counted. It's ten if you blink.",
-		"Rail": "You look over the rail. That's a long way down. The rail feels quite old."
+		"Deck": "You can see all the way down to the sea from here. You can also see how many stairs there are.",
+		"Waterfall": "It takes nine seconds for the water to come all the way down. You counted. It's ten if you blink."
 	},
 	"Goldridge_Ridge": {
 		"Telescope": "It costs $1 to look through the telescope. It's pointing at the other telescope.",
 		"Telescope_2": "It costs $1 to look through the telescope. It's pointing at the other telescope.",
+		"Rail": "You look over the rail. It's mountain all the way down. The rail feels quite old.",
+		"Campfire": "Somebody's left the soup on. There's a note. \"HELP YOURSELF. IT'S MOSTLY SNOW.\"",
 		"Stones": "It's an old standing stone, or it was, before it sat down. Somebody's carved a little square into it, with a picture in the top half. It looks a lot like a card."
 	},
 	"Goldridge_Mine": {
 		"Crystals": "You can see about forty of yourself in the crystal. Thirty-nine of them are doing the same thing as you.",
 		"Crystals_2": "The crystal's as clear as glass. Your reflection looks a little bit late.",
 		"Cart": "This one's gravel. Somebody's put a bit of glitter on the top.",
-		"Stream": "Something's shining in the stream. It's a bottle top. The one next to it is a bottle top as well."
+		"Gravel": "Something's shining in the gravel. It's a bottle top. The one next to it is a bottle top as well.",
+		"Map_Table": "It's a map of the mine. Somebody's written \"GOLD?\" on it in forty-one places, and crossed out forty-one of them."
 	},
 	"Goldridge_Inn": {
 		"Fire": "The fire's been lit since the inn opened. Nobody's ever found out how to put it out."
@@ -140,7 +140,7 @@
 	},
 	"Goldridge_Aquarium_Tunnel": {
 		"Glass": "A Lapras goes past on the other side of the glass, and has a good look at you.",
-		"Glass_2": "There's a nose print on the glass. It's on the outside."
+		"Glass_2": "There's a nose print on the glass. It's on the other side."
 	},
 	"Goldridge_Arena": {
 		"Table": "It's the big table. There's a tiny card reader on each side, and a tiny sign. \"NO SOUP.\"",

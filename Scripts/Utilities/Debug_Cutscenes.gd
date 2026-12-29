@@ -223,7 +223,7 @@ static func entries() -> Array:
 			["Day 3 — Olly and the aquarium", "gold_aquarium"],
 			["Day 4 — getting Bill back", "gold_bill"],
 			["Day 5 — Giovanni and Silver's table", "gold_giovanni"],
-			["Day 6 — panning for gold", "gold_mine"],
+			["Day 6 — looking for gold", "gold_mine"],
 			["Day 7 — the aquarium at night", "gold_tunnel"],
 			["Day 8 — the Championship is announced", "gold_announce"],
 			["After the Championship — Giovanni's offer", "gold_sunset"],
@@ -642,7 +642,7 @@ static func _gold(fam: String, id: String) -> void:
 		_go_beside(map_path, Goldridge.CABLE_MARKER, Vector2.ZERO)
 	else:
 		_go(map_path, {Goldridge.INN_ROOM: Goldridge.INN, Goldridge.INN: Goldridge.HARBOUR, Goldridge.ARENA: Goldridge.RIDGE,
-				Goldridge.AQUARIUM: Goldridge.CLIFF, Goldridge.TUNNEL: Goldridge.AQUARIUM, SilverStory.HOTEL: SilverStory.CITY}[scene["map"]])
+				Goldridge.AQUARIUM: Goldridge.HARBOUR, Goldridge.TUNNEL: Goldridge.AQUARIUM, SilverStory.HOTEL: SilverStory.CITY}[scene["map"]])
 
 
 static func _cup(fam: String, id: String) -> void:

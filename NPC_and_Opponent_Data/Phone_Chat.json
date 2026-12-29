@@ -435,7 +435,7 @@
 					"I'm at the inn! There's a man here who's been telling the same story since breakfast. It's still really good."
 				],
 				"Goldridge_Mine": [
-					"I'm in the mine! Shh. I'm panning.",
+					"I'm in the mine! Shh. I'm sieving.",
 					"I've found a nail, a button and a bit of a teapot. It's going REALLY well."
 				],
 				"Goldridge_Aquarium": [
@@ -444,10 +444,8 @@
 			},
 			"you_at": {
 				"Goldridge_Harbour": [
-					"Are you in the old town? Take the stairs! No, don't. Take the cable car. I took the stairs."
-				],
-				"Goldridge_Cliff": [
-					"You're by the waterfall? Get an ice cream! Get me an ice cream! It'll melt. Get it anyway."
+					"Are you in the old town? Take the stairs! No, don't. Take the cable car. I took the stairs.",
+					"You're by the water? Get an ice cream! Get me an ice cream! It'll melt. Get it anyway."
 				],
 				"Goldridge_Ridge": [
 					"Are you up at the top? Don't look down. Actually, do. It's brilliant."
@@ -459,7 +457,7 @@
 					"You're in the card shop! What have you got? Don't tell me. What have you GOT?"
 				],
 				"Goldridge_Aquarium_Tunnel": [
-					"You're in the tunnel?! Is the Lapras there? Tell it I said hello."
+					"You're with the big tank?! Is the Lapras there? Tell it I said hello."
 				]
 			},
 			"slot": {
@@ -870,7 +868,7 @@
 					"You're by the pier? How's it looking? Is it flat? Is it biting?"
 				],
 				"Goldridge_Mine": [
-					"There's a lake at the back of the mine. Nobody knows how deep it is. I dropped a chip in and it never came back."
+					"There's a cart of gold at the back of the mine. Nobody's ever counted it. I put a chip in, and nobody's noticed."
 				],
 				"Goldridge_Ridge": [
 					"You're at the top? Bit thin, the air. I had to have two lunches."

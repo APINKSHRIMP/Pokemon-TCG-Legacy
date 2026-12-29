@@ -26,8 +26,8 @@ const RIDE_TIME := 4.5
 const BOB_HEIGHT := {TRAIN: 1.5, BOAT: 7.0, CABLE: 2.5}
 const BOB_TIME := {TRAIN: 0.12, BOAT: 0.9, CABLE: 1.7}
 const MOUNTAIN := "Mountain"
-## Each level's row on the mountain, and how many rows of it fill the screen.
-const STATIONS := {Goldridge.RIDGE: 677.0, Goldridge.CLIFF: 2306.0, Goldridge.HARBOUR: 2912.0}
+## Each station's row on the mountain, and how many rows of it fill the screen.
+const STATIONS := {Goldridge.RIDGE: 580.0, Goldridge.HARBOUR: 3850.0}
 const ROWS_SHOWN := 560.0
 const ROPE_COLOUR := Color("20242c")
 const CABIN_SIZE := 0.6

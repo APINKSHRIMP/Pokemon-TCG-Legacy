@@ -1,13 +1,12 @@
 class_name Goldridge
 extends RefCounted
-## GOLDRIDGE (chapter 2.5) -- what the three levels of the city share: when the train starts running, which doors are
+## GOLDRIDGE (chapter 2.5) -- what the bottom and the top of the mountain share: when the train starts running, which doors are
 ## still shut, the cable car, the e-Card desk, and the rule that every table's reader only takes e-Cards.
 ## Its scenes are GoldDays.SCENES.
 
 const INVITED_FLAG := "gold_invited"
 const CALL_ID := "gold_launch_call"
 const HARBOUR := "Goldridge_Harbour"
-const CLIFF := "Goldridge_Cliff"
 const RIDGE := "Goldridge_Ridge"
 const INN := "Goldridge_Inn"
 const INN_ROOM := "Goldridge_Inn_Room"
@@ -23,8 +22,8 @@ const SERVICES := [CABLE, REGISTRAR]
 const CABLE_MARKER := "Cable_Arrival"
 const CABLE_HOURS := 0.25
 ## The levels from the bottom up, and what the operator calls each.
-const LEVELS := [HARBOUR, CLIFF, RIDGE]
-const LEVEL_NAMES := {HARBOUR: "the old town", CLIFF: "the aquarium", RIDGE: "the ridge"}
+const LEVELS := [HARBOUR, RIDGE]
+const LEVEL_NAMES := {HARBOUR: "the old town", RIDGE: "the ridge"}
 
 const SHOP_SHUT := "There's a sign on the door. \"PACKS TOMORROW. The queue starts here. No pickaxes.\""
 const AQUARIUM_SHUT := "There's a sign on the door. \"OPENING ON DAY 3. The fish are still practising.\""
@@ -35,7 +34,7 @@ const ARENA_NIGHT := "It's shut for the night. The championship starts again in 
 const ARENA_AFTER := "It's locked. Somebody's left a sign on the door. \"THANK YOU FOR COMING. WHOSE CUSHION IS THIS?\""
 const MINE_SHUT := "There's a chain across, and a sign. \"MINE CLOSED FOR A TIDY. Open from day 6. Yes, we know it's a mine.\""
 const ROOM_SHUT := "I should find the others first. I don't even know which bunk's mine."
-const TUNNEL_SHUT := "The tunnel's shut for a bit. There's a sign with a picture of a Lapras and the word \"SOON\"."
+const TUNNEL_SHUT := "The big tank's shut for a bit. There's a sign with a picture of a Lapras and the word \"SOON\"."
 
 const CABLE_NOTHING := "No rush. It only goes the two ways."
 const CABLE_NOT_YET := "They're polishing the seats. Go and find your friends first. One of them's been stood down there since nine, with biscuits."
