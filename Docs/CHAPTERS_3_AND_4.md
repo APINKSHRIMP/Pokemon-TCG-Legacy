@@ -31,6 +31,8 @@ Written 29 December 2026 for a fresh Claude. The first part is what Olly asked f
 Commit after each step; each step must be playable on its own.
 
 **A. Make chapters 1 to 2.5 airtight.** Play through on the test tools from a new game to the end of the Championship: every day, every scene (many have never been followed to their end, `DEBUG` cutscene menu, `--film`), every opponent winnable, every card obtainable, no dead ends, every reward given. Write a short list of what is missing, then fix it. Then the small stories (section 4).
+Seen while filming the tour on 29 December, still open: Gym Plaza has no lamps lit at night and is very dark; the board in Port Silver's station lists Goldenrod but never Goldridge, although Platform 2 goes there once the tickets have come; behind the crane legs in the port the player can't be seen; the captain on Southern Island's pier (afternoon) and the guest by the fire in Goldridge's inn (evening) block a narrow way.
+Not moving yet: lanterns, clocks, screens, station boards, vending machines, port cranes, buoys (frames are ordered in `LIST_4.md`). The phone's world map hasn't been tried with mouse wheel, dragging or a controller.
 
 **B. EX League, the frame:** travel by plane (first time a scene, afterwards quick), the hub, shops with ex1 and ex2, Scott, always-on Stadiums that can't be replaced, boss bonus rules, miniboss and final boss gates, medals, the Elite Four building. A few hub opponents, playable from start to finish with placeholders in the four areas.
 
