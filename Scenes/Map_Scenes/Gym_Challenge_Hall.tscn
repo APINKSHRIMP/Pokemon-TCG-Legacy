@@ -4,6 +4,7 @@
 [ext_resource type="TileSet" uid="uid://butqsxecpp355" path="res://Image_Assets/Map_Sheets/Tile_Sets/Gym_Hall_Interior.tres" id="2_rkwje"]
 [ext_resource type="PackedScene" uid="uid://bprufyh8mxqom" path="res://Scenes/Objects/Player_Object_Scene.tscn" id="3_484m0"]
 [ext_resource type="Script" uid="uid://cphl8h5xtm64h" path="res://Scripts/Map_Scripts/Interactables_Script.gd" id="4_c3q6k"]
+[ext_resource type="Texture2D" path="res://Image_Assets/Map_Sheets/Image_Sheets/Gym_Challenge_Ring.png" id="5_ring"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rkwje"]
 size = Vector2(31, 5)
@@ -16,6 +17,49 @@ size = Vector2(104.25, 23)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_s8ing"]
 size = Vector2(61, 54)
+
+[sub_resource type="AtlasTexture" id="Ring_Chair"]
+atlas = ExtResource("5_ring")
+region = Rect2(0, 64, 24, 32)
+
+[sub_resource type="AtlasTexture" id="Ring_Commentator"]
+atlas = ExtResource("5_ring")
+region = Rect2(56, 64, 56, 32)
+
+[sub_resource type="AtlasTexture" id="Ring_Brock"]
+atlas = ExtResource("5_ring")
+region = Rect2(0, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="Ring_Misty"]
+atlas = ExtResource("5_ring")
+region = Rect2(56, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="Ring_Surge"]
+atlas = ExtResource("5_ring")
+region = Rect2(112, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="Ring_Erika"]
+atlas = ExtResource("5_ring")
+region = Rect2(168, 0, 56, 32)
+
+[sub_resource type="AtlasTexture" id="Ring_Koga"]
+atlas = ExtResource("5_ring")
+region = Rect2(0, 32, 56, 32)
+
+[sub_resource type="AtlasTexture" id="Ring_Sabrina"]
+atlas = ExtResource("5_ring")
+region = Rect2(56, 32, 56, 32)
+
+[sub_resource type="AtlasTexture" id="Ring_Blaine"]
+atlas = ExtResource("5_ring")
+region = Rect2(112, 32, 56, 32)
+
+[sub_resource type="AtlasTexture" id="Ring_Giovanni"]
+atlas = ExtResource("5_ring")
+region = Rect2(168, 32, 56, 32)
+
+[sub_resource type="RectangleShape2D" id="Ring_Desk"]
+size = Vector2(50, 15)
 
 [node name="HALL" type="Node2D" unique_id=1007463427]
 script = ExtResource("1_m8vm5")
@@ -98,20 +142,96 @@ scale = Vector2(-1, 1)
 tile_map_data = PackedByteArray("AAD1/wMAAQAsABwAAAD1/wQAAQAsAB0AAAD1/wUAAQAsAB4AAAD1/wYAAQAsAB8AAAD2/wMAAQAtABwAAAD2/wQAAQAtAB0AAAD2/wUAAQAtAB4AAAD2/wYAAQAtAB8AAAD3/wMAAQAuABwAAAD3/wQAAQAsABwAAAD3/wUAAQAsAB0AAAD3/wYAAQAsAB4AAAD4/wQAAQAtABwAAAD4/wUAAQAtAB0AAAD4/wYAAQAtAB4AAAD1/wcAAQAsAB8AAAD1/wgAAQAsAB8AAAD1/wkAAQAsAB8AAAD1/woAAQAsAB8AAAD1/wsAAQAsAB8AAAD2/wcAAQAtAB8AAAD2/wgAAQAtAB8AAAD2/wkAAQAtAB8AAAD2/woAAQAtAB8AAAD2/wsAAQAtAB8AAAD4/wcAAQAtAB8AAAD4/wgAAQAtAB8AAAD4/wkAAQAtAB8AAAD4/woAAQAtAB8AAAD4/wsAAQAtAB8AAAD3/wcAAQAsAB8AAAD3/wgAAQAsAB8AAAD3/wkAAQAsAB8AAAD3/woAAQAsAB8AAAD3/wsAAQAsAB8AAAD1/wwAAQAsAB8AAAD1/w0AAQAsAB8AAAD1/w4AAQAsAB8AAAD1/w8AAQAsAB8AAAD2/wwAAQAtAB8AAAD2/w0AAQAtAB8AAAD2/w4AAQAtAB8AAAD2/w8AAQAtAB8AAAD3/wwAAQAuACAAAAD3/w0AAQAuACAAAAD3/w4AAQAuACAAAAD3/w8AAQAuACAAAAD4/wwAAQAvACAAAAD4/w0AAQAvACAAAAD4/w4AAQAvACAAAAD4/w8AAQAvACAAAAD1/xAAAQAsAB8AAAD1/xEAAQAsAB8AAAD1/xIAAQAsAB8AAAD1/xMAAQAsAB8AAAD2/xAAAQAtAB8AAAD2/xEAAQAtAB8AAAD2/xIAAQAtAB8AAAD2/xMAAQAtAB8AAAD3/xAAAQAuACAAAAD3/xEAAQAuACAAAAD3/xIAAQAuACAAAAD3/xMAAQAuACAAAAD4/xAAAQAvACAAAAD4/xEAAQAvACAAAAD4/xIAAQAvACAAAAD4/xMAAQAvACAAAAD1/xQAAQAsACAAAAD1/xUAAQAsACEAAAD1/xYAAQAtACIAAAD1/xcAAQAtACIAAAD2/xQAAQAtACAAAAD2/xUAAQAtACEAAAD2/xYAAQAtACIAAAD2/xcAAQAtACIAAAD3/xQAAQAuACAAAAD3/xUAAQAuACEAAAD3/xYAAQAuACIAAAD3/xcAAQAtACIAAAD4/xQAAQAvACAAAAD4/xUAAQAtACAAAAD4/xYAAQAtACEAAAD4/xcAAQAtACIAAAD5/wQAAQAuABwAAAD5/wUAAQAsABwAAAD5/wYAAQAsAB0AAAD5/wcAAQAsAB4AAAD5/wgAAQAsAB8AAAD5/wkAAQAsAB8AAAD5/woAAQAsAB8AAAD6/wUAAQAtABwAAAD6/wYAAQAtAB0AAAD6/wcAAQAtAB4AAAD6/wgAAQAtAB8AAAD6/wkAAQAtAB8AAAD6/woAAQAsAB8AAAD7/wUAAQAuABwAAAD7/wYAAQAuAB0AAAD7/wcAAQAuAB4AAAD7/wgAAQAuAB8AAAD7/wkAAQAuACAAAAD7/woAAQAtAB8AAAD5/wsAAQAsAB8AAAD6/wsAAQAsAB8AAAD5/wwAAQAsAB8AAAD6/wwAAQAsAB8AAAD5/w0AAQAsAB8AAAD6/w0AAQAsAB8AAAD5/w4AAQAsAB8AAAD6/w4AAQAsAB8AAAD5/w8AAQAsAB8AAAD6/w8AAQAsAB8AAAD5/xAAAQAsAB8AAAD6/xAAAQAsAB8AAAD5/xEAAQAsAB8AAAD6/xEAAQAsAB8AAAD5/xIAAQAsAB8AAAD6/xIAAQAsAB8AAAD5/xMAAQAsAB8AAAD6/xMAAQAsAB8AAAD5/xQAAQAsAB8AAAD6/xQAAQAsAB8AAAD5/xUAAQAuACAAAAD6/xUAAQAvACAAAAD7/wsAAQAtAB8AAAD7/wwAAQAtAB8AAAD7/w0AAQAtAB8AAAD7/w4AAQAtAB8AAAD7/w8AAQAtAB8AAAD7/xAAAQAtAB8AAAD7/xEAAQAtAB8AAAD7/xIAAQAtAB8AAAD7/xMAAQAtAB8AAAD7/xQAAQAtAB8AAAD7/xUAAQAtAB8AAAD8/wwAAQAvACAAAAD8/wsAAQAvACAAAAD8/woAAQAvACAAAAD8/wkAAQAvACAAAAD8/wgAAQAvAB8AAAD8/wcAAQAvAB4AAAD8/wYAAQAvAB0AAAD8/w0AAQAvACAAAAD8/w4AAQAvACAAAAD8/w8AAQAvACAAAAD8/xAAAQAvACAAAAD8/xEAAQAvACAAAAD8/xIAAQAvACAAAAD8/xMAAQAvACAAAAD8/xQAAQAvACAAAAD8/xUAAQAvACAAAAD5/xYAAQAuACEAAAD5/xcAAQAuACIAAAD6/xYAAQAtACAAAAD6/xcAAQAtACEAAAD6/xgAAQAtACIAAAD7/xYAAQAuACAAAAD7/xcAAQAuACEAAAD7/xgAAQAuACIAAAD8/xYAAQAvACAAAAD8/xcAAQAvACEAAAD8/xgAAQAvACIAAAD5/xgAAQAtACIAAAD5/xkAAQAtACMAAAD6/xkAAQAuACMAAAD7/xkAAQAuACMAAAD8/xkAAQAvACMAAAD3/xgAAQAtACIAAAD4/xgAAQAsACIAAAD0/wMAAQArABwAAAD0/wQAAQArAB0AAAD0/wUAAQArAB4AAAD0/wYAAQArAB8AAAD0/wcAAQArAB4AAAD0/wgAAQArAB4AAAD0/wkAAQArAB4AAAD0/woAAQArAB4AAAD0/wsAAQArAB4AAAD0/wwAAQArAB4AAAD0/w0AAQArAB4AAAD0/w4AAQArAB4AAAD0/w8AAQArAB4AAAD0/xAAAQArAB4AAAD0/xEAAQArAB4AAAD0/xIAAQArAB4AAAD0/xMAAQArAB4AAAD0/xQAAQArACAAAAD0/xUAAQArACEAAAD0/xYAAQArACEAAAD2/xgAAQAtACIAAAD4/xkAAQAsACMAAAD0/xgAAQArACIAAAD1/xgAAQAsACIAAAD0/xcAAQArACEAAAD3/xkAAQAuACMAAAD1/xkAAQAsACMAAAD2/xkAAQAtACMAAAD0/xkAAQArACMAAAA=")
 tile_set = ExtResource("2_rkwje")
 
-[node name="Tables2" type="TileMapLayer" parent="Tile_Maps" unique_id=1316136579]
-scale = Vector2(0.5, 0.5)
-tile_map_data = PackedByteArray("AAAGACMAAQAgACUAAAAHACMAAQAhACUAAAAIACMAAQAkACUAAAAJACMAAQAlACUAAAAQACMAAQAgACUAAAARACMAAQAhACUAAAASACMAAQAkACUAAAATACMAAQAlACUAAAAaACMAAQAgACUAAAAbACMAAQAhACUAAAAcACMAAQAkACUAAAAdACMAAQAlACUAAAAkACMAAQAgACUAAAAlACMAAQAhACUAAAAmACMAAQAkACUAAAAnACMAAQAlACUAAAAGACQAAQAgACYAAAAGACUAAQAgACcAAAAHACQAAQAhACYAAAAHACUAAQAhACcAAAAIACQAAQAkACYAAAAIACUAAQAkACcAAAAJACQAAQAlACYAAAAJACUAAQAlACcAAAAQACQAAQAgACYAAAAQACUAAQAgACcAAAARACQAAQAhACYAAAARACUAAQAhACcAAAASACQAAQAkACYAAAASACUAAQAkACcAAAATACQAAQAlACYAAAATACUAAQAlACcAAAAaACQAAQAgACYAAAAaACUAAQAgACcAAAAbACQAAQAhACYAAAAbACUAAQAhACcAAAAcACQAAQAkACYAAAAcACUAAQAkACcAAAAdACQAAQAlACYAAAAdACUAAQAlACcAAAAkACQAAQAgACYAAAAkACUAAQAgACcAAAAlACQAAQAhACYAAAAlACUAAQAhACcAAAAmACQAAQAkACYAAAAmACUAAQAkACcAAAAnACQAAQAlACYAAAAnACUAAQAlACcAAAAGABYAAQAgACYAAAAGABcAAQAgACcAAAAHABYAAQAhACYAAAAHABcAAQAhACcAAAAIABYAAQAkACYAAAAIABcAAQAkACcAAAAJABYAAQAlACYAAAAJABcAAQAlACcAAAAQABYAAQAgACYAAAAQABcAAQAgACcAAAARABYAAQAhACYAAAARABcAAQAhACcAAAASABYAAQAkACYAAAASABcAAQAkACcAAAATABYAAQAlACYAAAATABcAAQAlACcAAAAaABYAAQAgACYAAAAaABcAAQAgACcAAAAbABYAAQAhACYAAAAbABcAAQAhACcAAAAcABYAAQAkACYAAAAcABcAAQAkACcAAAAdABYAAQAlACYAAAAdABcAAQAlACcAAAAkABYAAQAgACYAAAAkABcAAQAgACcAAAAlABYAAQAhACYAAAAlABcAAQAhACcAAAAmABYAAQAkACYAAAAmABcAAQAkACcAAAAnABYAAQAlACYAAAAnABcAAQAlACcAAAAGABUAAQAgACUAAAAHABUAAQAhACUAAAAIABUAAQAkACUAAAAJABUAAQAlACUAAAAQABUAAQAgACUAAAARABUAAQAhACUAAAASABUAAQAkACUAAAATABUAAQAlACUAAAAaABUAAQAgACUAAAAbABUAAQAhACUAAAAcABUAAQAkACUAAAAdABUAAQAlACUAAAAkABUAAQAgACUAAAAlABUAAQAhACUAAAAmABUAAQAkACUAAAAnABUAAQAlACUAAAA=")
-tile_set = ExtResource("2_rkwje")
-
-[node name="Seats" type="TileMapLayer" parent="Tile_Maps" unique_id=663306101]
-position = Vector2(-7, -1)
-scale = Vector2(0.5, 0.5)
-tile_map_data = PackedByteArray("AAAIACEAAQASABwAAAAIACIAAQASAB0AAAAIACYAAQASABwAAAAIACcAAQASAB0AAAAJACEAAQATABwAAAAJACIAAQATAB0AAAAJACYAAQATABwAAAAJACcAAQATAB0AAAASACEAAQASABwAAAASACIAAQASAB0AAAASACYAAQASABwAAAASACcAAQASAB0AAAATACEAAQATABwAAAATACIAAQATAB0AAAATACYAAQATABwAAAATACcAAQATAB0AAAAcACEAAQASABwAAAAcACIAAQASAB0AAAAcACYAAQASABwAAAAcACcAAQASAB0AAAAdACEAAQATABwAAAAdACIAAQATAB0AAAAdACYAAQATABwAAAAdACcAAQATAB0AAAAmACEAAQASABwAAAAmACIAAQASAB0AAAAmACYAAQASABwAAAAmACcAAQASAB0AAAAnACEAAQATABwAAAAnACIAAQATAB0AAAAnACYAAQATABwAAAAnACcAAQATAB0AAAAIABMAAQASABwAAAAIABgAAQASABwAAAAJABMAAQATABwAAAAJABgAAQATABwAAAASABMAAQASABwAAAASABgAAQASABwAAAATABMAAQATABwAAAATABgAAQATABwAAAAcABMAAQASABwAAAAcABgAAQASABwAAAAdABMAAQATABwAAAAdABgAAQATABwAAAAmABMAAQASABwAAAAmABgAAQASABwAAAAnABMAAQATABwAAAAnABgAAQATABwAAAAIABQAAQASAB0AAAAIABkAAQASAB0AAAAJABQAAQATAB0AAAAJABkAAQATAB0AAAASABQAAQASAB0AAAASABkAAQASAB0AAAATABQAAQATAB0AAAATABkAAQATAB0AAAAcABQAAQASAB0AAAAcABkAAQASAB0AAAAdABQAAQATAB0AAAAdABkAAQATAB0AAAAmABQAAQASAB0AAAAmABkAAQASAB0AAAAnABQAAQATAB0AAAAnABkAAQATAB0AAAA=")
-tile_set = ExtResource("2_rkwje")
-
 [node name="Plants" type="TileMapLayer" parent="Tile_Maps" unique_id=631399469]
 tile_map_data = PackedByteArray("AAD2//v/AQAQABQAAAD2//z/AQAQABUAAAD2//3/AQAQABYAAAD2//7/AQAQABcAAAD2////AQAQABgAAAD2/wAAAQAQABkAAAD3//v/AQARABQAAAD3//z/AQARABUAAAD3//3/AQARABYAAAD3//7/AQARABcAAAD3////AQARABgAAAD3/wAAAQARABkAAAAeAPz/AQAQABQAAAAeAP3/AQAQABUAAAAeAP7/AQAQABYAAAAeAP//AQAQABcAAAAeAAAAAQAQABgAAAAeAAEAAQAQABkAAAAfAPz/AQARABQAAAAfAP3/AQARABUAAAAfAP7/AQARABYAAAAfAP//AQARABcAAAAfAAAAAQARABgAAAAfAAEAAQARABkAAAD2/xUAAQAQABQAAAD2/xYAAQAQABUAAAD2/xcAAQAQABYAAAD2/xgAAQAQABcAAAD2/xkAAQAQABgAAAD2/xoAAQAQABkAAAD3/xUAAQARABQAAAD3/xYAAQARABUAAAD3/xcAAQARABYAAAD3/xgAAQARABcAAAD3/xkAAQARABgAAAD3/xoAAQARABkAAAAeABUAAQAQABQAAAAeABYAAQAQABUAAAAeABcAAQAQABYAAAAeABgAAQAQABcAAAAeABkAAQAQABgAAAAeABoAAQAQABkAAAAfABUAAQARABQAAAAfABYAAQARABUAAAAfABcAAQARABYAAAAfABgAAQARABcAAAAfABkAAQARABgAAAAfABoAAQARABkAAAA=")
 tile_set = ExtResource("2_rkwje")
+
+[node name="Ring" type="Node2D" parent="Tile_Maps"]
+
+[node name="Table_Brock" type="Sprite2D" parent="Tile_Maps/Ring"]
+position = Vector2(105, 301)
+texture = SubResource("Ring_Brock")
+centered = false
+
+[node name="Chair_Brock" type="Sprite2D" parent="Tile_Maps/Ring"]
+position = Vector2(121, 329)
+texture = SubResource("Ring_Chair")
+centered = false
+
+[node name="Table_Misty" type="Sprite2D" parent="Tile_Maps/Ring"]
+position = Vector2(209, 301)
+texture = SubResource("Ring_Misty")
+centered = false
+
+[node name="Chair_Misty" type="Sprite2D" parent="Tile_Maps/Ring"]
+position = Vector2(225, 329)
+texture = SubResource("Ring_Chair")
+centered = false
+
+[node name="Table_Surge" type="Sprite2D" parent="Tile_Maps/Ring"]
+position = Vector2(32, 248)
+texture = SubResource("Ring_Surge")
+centered = false
+
+[node name="Chair_Surge" type="Sprite2D" parent="Tile_Maps/Ring"]
+position = Vector2(48, 276)
+texture = SubResource("Ring_Chair")
+centered = false
+
+[node name="Table_Erika" type="Sprite2D" parent="Tile_Maps/Ring"]
+position = Vector2(282, 248)
+texture = SubResource("Ring_Erika")
+centered = false
+
+[node name="Chair_Erika" type="Sprite2D" parent="Tile_Maps/Ring"]
+position = Vector2(298, 276)
+texture = SubResource("Ring_Chair")
+centered = false
+
+[node name="Table_Koga" type="Sprite2D" parent="Tile_Maps/Ring"]
+position = Vector2(32, 176)
+texture = SubResource("Ring_Koga")
+centered = false
+
+[node name="Chair_Koga" type="Sprite2D" parent="Tile_Maps/Ring"]
+position = Vector2(48, 204)
+texture = SubResource("Ring_Chair")
+centered = false
+
+[node name="Table_Sabrina" type="Sprite2D" parent="Tile_Maps/Ring"]
+position = Vector2(282, 176)
+texture = SubResource("Ring_Sabrina")
+centered = false
+
+[node name="Chair_Sabrina" type="Sprite2D" parent="Tile_Maps/Ring"]
+position = Vector2(298, 204)
+texture = SubResource("Ring_Chair")
+centered = false
+
+[node name="Table_Blaine" type="Sprite2D" parent="Tile_Maps/Ring"]
+position = Vector2(105, 123)
+texture = SubResource("Ring_Blaine")
+centered = false
+
+[node name="Chair_Blaine" type="Sprite2D" parent="Tile_Maps/Ring"]
+position = Vector2(121, 151)
+texture = SubResource("Ring_Chair")
+centered = false
+
+[node name="Table_Giovanni" type="Sprite2D" parent="Tile_Maps/Ring"]
+position = Vector2(209, 123)
+texture = SubResource("Ring_Giovanni")
+centered = false
+
+[node name="Chair_Giovanni" type="Sprite2D" parent="Tile_Maps/Ring"]
+position = Vector2(225, 151)
+texture = SubResource("Ring_Chair")
+centered = false
+
+[node name="Table_Commentator" type="Sprite2D" parent="Tile_Maps/Ring"]
+position = Vector2(157, 212)
+texture = SubResource("Ring_Commentator")
+centered = false
 
 [node name="Collisions" type="StaticBody2D" parent="Tile_Maps" unique_id=2032730909]
 position = Vector2(185, 225)
@@ -121,36 +241,40 @@ position = Vector2(-185, -228)
 polygon = PackedVector2Array(30, 361, 30, 100, 340, 100, 340, 361, 212, 361, 212, 437, 354, 437, 354, 92, 16, 92, 15, 437, 158, 437, 158, 361)
 
 [node name="Desk" type="CollisionShape2D" parent="Tile_Maps/Collisions" unique_id=1679473440]
-position = Vector2(-121.5, 57.5)
-shape = SubResource("RectangleShape2D_rkwje")
+position = Vector2(-52, 86)
+shape = SubResource("Ring_Desk")
 
 [node name="Desk2" type="CollisionShape2D" parent="Tile_Maps/Collisions" unique_id=248700585]
-position = Vector2(-41.5, 57.5)
-shape = SubResource("RectangleShape2D_rkwje")
+position = Vector2(52, 86)
+shape = SubResource("Ring_Desk")
 
 [node name="Desk3" type="CollisionShape2D" parent="Tile_Maps/Collisions" unique_id=1868585297]
-position = Vector2(38.5, 57.5)
-shape = SubResource("RectangleShape2D_rkwje")
+position = Vector2(-125, 33)
+shape = SubResource("Ring_Desk")
 
 [node name="Desk4" type="CollisionShape2D" parent="Tile_Maps/Collisions" unique_id=1660164138]
-position = Vector2(118.5, 57.5)
-shape = SubResource("RectangleShape2D_rkwje")
+position = Vector2(125, 33)
+shape = SubResource("Ring_Desk")
 
 [node name="Desk5" type="CollisionShape2D" parent="Tile_Maps/Collisions" unique_id=1325574862]
-position = Vector2(-121.5, -54.5)
-shape = SubResource("RectangleShape2D_rkwje")
+position = Vector2(-125, -39)
+shape = SubResource("Ring_Desk")
 
 [node name="Desk6" type="CollisionShape2D" parent="Tile_Maps/Collisions" unique_id=76482464]
-position = Vector2(-41.5, -54.5)
-shape = SubResource("RectangleShape2D_rkwje")
+position = Vector2(125, -39)
+shape = SubResource("Ring_Desk")
 
 [node name="Desk7" type="CollisionShape2D" parent="Tile_Maps/Collisions" unique_id=1566969575]
-position = Vector2(38.5, -54.5)
-shape = SubResource("RectangleShape2D_rkwje")
+position = Vector2(-52, -92)
+shape = SubResource("Ring_Desk")
 
 [node name="Desk8" type="CollisionShape2D" parent="Tile_Maps/Collisions" unique_id=1167725245]
-position = Vector2(118.5, -54.5)
-shape = SubResource("RectangleShape2D_rkwje")
+position = Vector2(52, -92)
+shape = SubResource("Ring_Desk")
+
+[node name="Desk_Commentator" type="CollisionShape2D" parent="Tile_Maps/Collisions"]
+position = Vector2(0, -2)
+shape = SubResource("Ring_Desk")
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Tile_Maps/Collisions" unique_id=1017584327]
 

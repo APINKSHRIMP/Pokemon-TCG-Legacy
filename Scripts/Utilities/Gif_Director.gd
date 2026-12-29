@@ -613,8 +613,8 @@ func shot_gift() -> void:
 	await done()
 
 
-## The gym hall across a few days and times: the player stands still on the Poke Ball in the
-## middle of the star, facing down, while the crowd and the light change. --hold=secs per look.
+## The gym hall across a few days and times: the player stands still on the star in front of the
+## commentator's desk, facing down, while the crowd and the light change. --hold=secs per look.
 func shot_gymhall() -> void:
 	stock_slot()
 	var hold := float(_args.get("hold", "0.9"))
@@ -625,33 +625,12 @@ func shot_gymhall() -> void:
 		GameState.entering_from = "Gym_Challenge_Reception"
 		GameState.save_progress()
 		var s := await go("res://Scenes/Map_Scenes/Gym_Challenge_Hall.tscn", 2.0)
-		var star := s.get_node_or_null("Tile_Maps/STAR")
-		player().global_position = _map_centre(star if star != null else s)
+		player().global_position = GymChampionCutscene.CENTRE
 		player().set_direction("down")
 		await wait(1.2)   # camera catches up
 		rec(true)
 		await wait(hold)
 	await done()
-
-
-## The middle of every tile layer on a map, in global coordinates.
-func _map_centre(root: Node) -> Vector2:
-	var box := Rect2()
-	var first := true
-	var stack: Array = [root]
-	while not stack.is_empty():
-		var n: Node = stack.pop_back()
-		stack.append_array(n.get_children())
-		if n is TileMapLayer and (n as TileMapLayer).tile_set != null:
-			var l := n as TileMapLayer
-			var r := l.get_used_rect()
-			if r.size == Vector2i.ZERO:
-				continue
-			var ts := Vector2(l.tile_set.tile_size)
-			var g := Rect2(l.to_global(Vector2(r.position) * ts), Vector2(r.size) * ts * l.global_scale)
-			box = g if first else box.merge(g)
-			first = false
-	return box.get_center()
 
 
 ## The arrival: the taxi drives in at night while Olly's call plays over it.

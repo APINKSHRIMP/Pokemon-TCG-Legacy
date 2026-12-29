@@ -46,8 +46,8 @@ const PLAZA_SCENE := "res://Scenes/Map_Scenes/Gym_Plaza.tscn"
 # ------------------------------------------------------------
 const ANNOUNCER_NAME := "Announcer"
 const GIOVANNI_NAME := "Gym Challenge Giovanni"
-const CENTRE := Vector2(361.0, 268.0)
-const AISLE_Y : float = 268.0
+## In front of the commentator's desk, in the middle of the ring.
+const CENTRE := Vector2(361.0, 300.0)
 const WAY_OUT := Vector2(361.0, 478.0)
 const BEAT : float = 0.4
 
@@ -199,8 +199,7 @@ func run_hall() -> void:
 	await say(host, HALL_COME_HERE)
 	close_box()
 	var c := MapManager._opponents_container
-	var here := c.to_local(player.global_position)
-	await player_walk_path([c.to_global(Vector2(here.x, AISLE_Y)), c.to_global(CENTRE)])
+	await player_walk_path(MapPath.find(map, player.global_position, c.to_global(CENTRE)))
 	player_face("up")
 	await wait(BEAT)
 

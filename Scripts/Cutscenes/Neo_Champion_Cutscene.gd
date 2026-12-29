@@ -79,6 +79,9 @@ func run() -> void:
 	# furthest to go is in front, so nobody has to pass anybody.
 	var near: Vector2 = places[ORDER.reduce(func(a: String, b: String) -> String: return a if far[a] <= far[b] else b)]
 	var way := MapPath.find(map, door, near)
+	# No tiny last step round a corner: it slows the one in front and the others run into them.
+	if way.size() > 1 and (way[-2] as Vector2).distance_to(near) < MapPath.CELL:
+		way.remove_at(way.size() - 2)
 	var running := ORDER.duplicate()
 	running.sort_custom(func(a: String, b: String) -> bool: return near.distance_to(places[a]) > near.distance_to(places[b]))
 	for who: String in running:

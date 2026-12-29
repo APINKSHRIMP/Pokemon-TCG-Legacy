@@ -945,7 +945,7 @@ func shot_gymwalk() -> void:
 	await wait(0.15)
 	if brock != null:
 		var seat: Vector2 = (brock as Node2D).global_position + Vector2(0, float(_args.get("seat_dy", "44")))
-		await walk_to(Vector2(player().global_position.x, seat.y + float(_args.get("lane", "64"))), 3.0, false)
+		await walk_to(Vector2(player().global_position.x, seat.y + float(_args.get("lane", "0"))), 3.0, false)
 		await walk_to(seat, 4.0, true)
 		player().set_direction("up")
 	print("TRAILER: seated at ", player().global_position, " frame ", _frame)
