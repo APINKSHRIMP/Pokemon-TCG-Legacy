@@ -29,6 +29,25 @@ const ARRIVE := [
 	["Ellie", "And they STAYED?"],
 	["Alexander", "Wait until you see why. Come on. We're getting the cable car."],
 ]
+const HAMISH := "Cable Operator Hamish"
+## Where they wait and where Hamish stands, from the cabin's doorstep.
+const CABLE_QUEUE := {"": Vector2(0, 112), "Olly": Vector2(-13, 62), "Ellie": Vector2(13, 65), "Alexander": Vector2(0, 88)}
+const HAMISH_MEETS := Vector2(38, 52)
+const HAMISH_WAITS := Vector2(30, 32)
+const CABLE_HELLO := [
+	[HAMISH, "Good [TIME]! Is it the four of you? It takes four. It took five once, but one of them was a dog."],
+	["Olly", "Is it safe?"],
+	[HAMISH, "It's been going up and down for 60 years. It's never once gone sideways."],
+]
+const CABLE_BOARD := [HAMISH, "In you get, one at a time. Mind the step. There isn't one, but people like to be told."]
+const CABLE_AFTER := [HAMISH, "There we are. From now on you just walk in and it goes. No ticket, no button. I'm mostly here for the hat."]
+const CABLE_CLIMB := [
+	["Olly", "It's swinging. Is it meant to swing?"],
+	["Alexander", "That's the wind."],
+	["Olly", "And the creaking?"],
+	["Alexander", "That's also the wind."],
+	["Ellie", "There isn't any wind."],
+]
 const RIDGE := ["Alexander", "I wanted you to see this first, before anything else. Mind the edge. There's an edge."]
 const RIDGE_VIEW := [
 	["Ellie", "...Oh."],
@@ -401,8 +420,81 @@ func run_arrive() -> void:
 	await lines(ARRIVE)
 	close_box()
 	GoldDays.done("arrive")
-	finish()
+	await run_cable()
+
+
+## Everybody's first ride: Hamish sees them in one by one, and the cabin goes up the rope with all four of them in it.
+func run_cable() -> void:
+	await fade_out()
+	var car := map.get_node("Cable_Car")
+	var step: Vector2 = car.doorstep()
+	take_over([HAMISH])
+	add_person(HAMISH, marker("Cable_Operator"))
+	player.global_position = step + CABLE_QUEUE[""]
+	player_face("up")
+	for who: String in ORDER:
+		if friend(who) == null:
+			add_friend(who, step)
+		friend(who).global_position = step + CABLE_QUEUE[who]
+		friend(who).modulate.a = 1.0
+		friend(who).face("up")
+	await fade_in()
+	await walk_person(HAMISH, step + HAMISH_MEETS)
+	friend(HAMISH).face_position(player.global_position)
+	await lines(CABLE_HELLO)
+	close_box()
+	await walk_person(HAMISH, step + HAMISH_WAITS)
+	friend(HAMISH).face("down")
+	await line(CABLE_BOARD)
+	close_box()
+	for who: String in ["Olly", "Ellie", "Alexander"]:
+		_get_in(who, step)
+		await wait(0.55)
+	await nobody_busy()
+	await player_walk_to(step)
+	for follower: CanvasItem in get_tree().get_nodes_in_group(PokemonFollower.GROUP):
+		_vanish(follower)
+	await _vanish(player)
+	friend(HAMISH).face("left")
+	await line(CABLE_AFTER)
+	close_box()
+	await car.shut_doors()
+	car.depart()
+	await wait(0.6)
+	friend(HAMISH).face("up")
+	_follow(car.send_out())
+	await wait(2.2)
+	await lines(CABLE_CLIMB)
+	close_box()
+	await wait(BEAT)
+	GoldDays.done("cable")
+	finish(true)
 	Goldridge.ride(Goldridge.RIDGE)
+
+
+func _get_in(who: String, step: Vector2) -> void:
+	_busy += 1
+	var actor := friend(who)
+	await actor.glide_path([Vector2(step.x, actor.global_position.y), step], PARTY_SPEED)
+	await _vanish(actor)
+	_busy -= 1
+
+
+func _vanish(who: CanvasItem) -> void:
+	var tween := who.create_tween()
+	tween.tween_property(who, "modulate:a", 0.0, 0.2)
+	await tween.finished
+
+
+## The view goes along with `cabin` for as long as the map is there.
+func _follow(cabin: Node2D) -> void:
+	var view: Camera2D = player.camera
+	var share := 0.0
+	while is_instance_valid(cabin) and cabin.is_inside_tree() and is_inside_tree():
+		share = move_toward(share, 1.0, get_process_delta_time() / 1.2)
+		var there: Vector2 = player.camera_middle(cabin.global_position + Vector2(0.0, 40.0))
+		view.offset = (there - player.camera_middle(player.global_position)) * smoothstep(0.0, 1.0, share)
+		await get_tree().process_frame
 
 
 func run_ridge() -> void:

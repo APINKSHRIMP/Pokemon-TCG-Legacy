@@ -23,6 +23,9 @@ const SOUNDS := {TRAIN: "res://Audio/SFX/TrainWheels.ogg", BOAT: SoundManagerScr
 const LAYER := 120
 const FADE_TIME := 0.5
 const RIDE_TIME := 4.5
+## A ride taken every day.
+const QUICK_FADE_TIME := 0.18
+const QUICK_RIDE_TIME := 1.25
 const BOB_HEIGHT := {TRAIN: 1.5, BOAT: 7.0, CABLE: 2.5}
 const BOB_TIME := {TRAIN: 0.12, BOAT: 0.9, CABLE: 1.7}
 const MOUNTAIN := "Mountain"
@@ -37,6 +40,8 @@ var _scene := ""
 var _leaves := 12.0
 var _arrives := 12.0
 var _leftward := false
+var _fade_time := FADE_TIME
+var _ride_time := RIDE_TIME
 var _strips: Array[PassingScenery] = []
 var _vehicle: PassingScenery = null
 var _sound: AudioStreamPlayer = null
@@ -54,7 +59,7 @@ static func climb(from_map: String, to_map: String) -> void:
 	_next_climb = [STATIONS[from_map], STATIONS[to_map]]
 
 
-static func play(kind: String, scene_path: String, leaves: float, arrives: float) -> void:
+static func play(kind: String, scene_path: String, leaves: float, arrives: float, quick: bool = false) -> void:
 	var crossing := TravelCrossing.new()
 	crossing._kind = kind
 	crossing._scene = scene_path
@@ -62,6 +67,9 @@ static func play(kind: String, scene_path: String, leaves: float, arrives: float
 	crossing._arrives = arrives
 	crossing._leftward = _goes_left(kind, scene_path.get_file().get_basename())
 	crossing._climb = _next_climb
+	if quick:
+		crossing._fade_time = QUICK_FADE_TIME
+		crossing._ride_time = QUICK_RIDE_TIME
 	crossing.layer = LAYER
 	(Engine.get_main_loop() as SceneTree).root.add_child(crossing)
 	crossing._run()
@@ -77,7 +85,7 @@ func _run() -> void:
 	MapManager.cutscene_active = true
 	if MapManager._player != null and is_instance_valid(MapManager._player):
 		MapManager._player.lock_movement()
-	SoundManagerScript.fade_out_bgm(FADE_TIME)
+	SoundManagerScript.fade_out_bgm(_fade_time)
 	var black := ColorRect.new()
 	black.color = Color(0, 0, 0, 0)
 	black.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -87,20 +95,20 @@ func _run() -> void:
 	move_child(picture, 0)
 	_play_sound()
 	await _fade(black, 0.0)
-	await get_tree().create_timer(RIDE_TIME).timeout
-	create_tween().tween_property(_sound, "volume_db", SoundManagerScript.BGM_SILENT_DB, FADE_TIME * 2.0)
+	await get_tree().create_timer(_ride_time).timeout
+	create_tween().tween_property(_sound, "volume_db", SoundManagerScript.BGM_SILENT_DB, _fade_time * 2.0)
 	await _fade(black, 1.0)
 	picture.queue_free()
 	MapManager.cutscene_active = false
 	SceneCache.change_scene(_scene)
-	await get_tree().create_timer(FADE_TIME).timeout
+	await get_tree().create_timer(_fade_time).timeout
 	await _fade(black, 0.0)
 	queue_free()
 
 
 func _fade(sheet: ColorRect, to: float) -> void:
 	var tween := create_tween()
-	tween.tween_property(sheet, "color:a", to, FADE_TIME)
+	tween.tween_property(sheet, "color:a", to, _fade_time)
 	await tween.finished
 
 
@@ -139,7 +147,7 @@ func _build_picture() -> Control:
 	for picture: Sprite2D in root.get_children():
 		picture.scale = Vector2(zoom, zoom)
 	var tween := _vehicle.create_tween()
-	tween.tween_property(_vehicle, "position:x", -half if _leftward else screen.x + half, RIDE_TIME + FADE_TIME * 2.0)
+	tween.tween_property(_vehicle, "position:x", -half if _leftward else screen.x + half, _ride_time + _fade_time * 2.0)
 	_process(0.0)
 	return root
 
@@ -182,7 +190,7 @@ func _process(delta: float) -> void:
 	if _vehicle == null or not is_instance_valid(_vehicle):
 		return
 	_time += delta
-	var part := clampf(_time / (RIDE_TIME + FADE_TIME * 2.0), 0.0, 1.0)
+	var part := clampf(_time / (_ride_time + _fade_time * 2.0), 0.0, 1.0)
 	var hours := lerpf(_leaves, _arrives, part)
 	if _mountain != null and is_instance_valid(_mountain):
 		var tall := float(_mountain.texture.get_height())

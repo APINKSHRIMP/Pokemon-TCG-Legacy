@@ -20,10 +20,9 @@ const CABLE := "cable_car"
 const REGISTRAR := "gold_registrar"
 const SERVICES := [CABLE, REGISTRAR]
 const CABLE_MARKER := "Cable_Arrival"
+const CABIN_MARKER := "Cable_Cabin"
+## The first ride has all the time in the world. After that it costs nothing.
 const CABLE_HOURS := 0.25
-## The levels from the bottom up, and what the operator calls each.
-const LEVELS := [HARBOUR, RIDGE]
-const LEVEL_NAMES := {HARBOUR: "the old town", RIDGE: "the ridge"}
 
 const SHOP_SHUT := "There's a sign on the door. \"PACKS TOMORROW. The queue starts here. No pickaxes.\""
 const AQUARIUM_SHUT := "There's a sign on the door. \"OPENING ON DAY 3. The fish are still practising.\""
@@ -36,7 +35,6 @@ const MINE_SHUT := "There's a chain across, and a sign. \"MINE CLOSED FOR A TIDY
 const ROOM_SHUT := "I should find the others first. I don't even know which bunk's mine."
 const TUNNEL_SHUT := "The big tank's shut for a bit. There's a sign with a picture of a Lapras and the word \"SOON\"."
 
-const CABLE_NOTHING := "No rush. It only goes the two ways."
 const CABLE_NOT_YET := "They're polishing the seats. Go and find your friends first. One of them's been stood down there since nine, with biscuits."
 const REGISTRAR_MEET := [
 	"Welcome to the e-Card League! Sorry, I've got to read this off the card. \"Every match in Goldridge goes through a reader, and the reader never forgets.\" That sounds worse than it is.",
@@ -123,10 +121,9 @@ static func _arena_text() -> String:
 
 static func steps(npc: Node, seen: bool) -> Array:
 	if npc.npc_type == CABLE:
-		if not GoldDays.seen("ridge"):
-			return [{"text": CABLE_NOT_YET}]
-		var said: String = npc.repeat_text if seen and npc.repeat_text != "" else npc.meet_text
-		return [{"text": said}, {"do": _ask_level.bind(LEVELS.filter(func(level: String) -> bool: return level != MapManager.get_map_data()), 0)}]
+		if cable_refusal() != "":
+			return [{"text": cable_refusal()}]
+		return [{"text": npc.repeat_text if seen and npc.repeat_text != "" else npc.meet_text}]
 	if GameState.has_flag(League.GOLD_FLAG):
 		return _cup_steps() if GoldDays.seen("announce") else [{"text": REGISTRAR_REPEAT % GameState.league_xp(League.GOLD)}]
 	if not GoldDays.seen("launch"):
@@ -167,24 +164,36 @@ static func _join() -> void:
 	MapManager.show_big_notice(REGISTRAR_NOTICE, func() -> void: MapManager._end_or_next_step([], 0))
 
 
-static func _ask_level(levels: Array, i: int) -> void:
-	if i >= levels.size():
-		MapManager._run_npc_steps([{"text": CABLE_NOTHING}], 0)
-		return
-	var up := LEVELS.find(levels[i]) > LEVELS.find(MapManager.get_map_data())
-	var text := ("Up to %s?" if up else "Down to %s?") % LEVEL_NAMES[levels[i]]
-	MapManager.show_cutscene_choice(text if i == 0 else "Right you are. %s, then?" % text.trim_suffix("?"), {},
-			func() -> void:
-				MapManager.end_cutscene_message()
-				ride(levels[i]),
-			func() -> void: _ask_level.call_deferred(levels, i + 1))
+# ============================================================
+# THE CABLE CAR (Cable_Car.gd)
+# ============================================================
+
+## Why nobody gets into the cabin yet, "" when they do.
+static func cable_refusal() -> String:
+	return "" if GoldDays.seen("ridge") else CABLE_NOT_YET
 
 
-static func ride(level: String) -> void:
+## Whoever runs this station, from where they stand.
+static func operator_says(text: String) -> void:
+	for npc: Node in MapManager.get_tree().get_nodes_in_group("npcs"):
+		if npc.npc_type == CABLE:
+			var who := CharacterSchedule.merge_constants({}, "npcs", npc.npc_name)
+			MapManager.show_cutscene_message(text, {"name": who["friendly_name"], "sprite": who["sprite"],
+					"colour": who["message_colour"], "node": npc}, func() -> void: MapManager.end_cutscene_message())
+			return
+
+
+static func other_level() -> String:
+	return HARBOUR if MapManager.get_map_data() == RIDGE else RIDGE
+
+
+static func ride(level: String, quick: bool = false) -> void:
 	var leaves := GameState.clock_hours()
+	var hours := 0.0 if quick else CABLE_HOURS
 	TravelCrossing.climb(MapManager.get_map_data(), level)
-	Travel.pass_hours(CABLE_HOURS, Travel.GOLD)
-	Travel.leave_for(level, CABLE_MARKER, TravelCrossing.CABLE, leaves, CABLE_HOURS)
+	if not quick:
+		Travel.pass_hours(hours, Travel.GOLD)
+	Travel.leave_for(level, CABLE_MARKER, TravelCrossing.CABLE, leaves, hours, quick)
 
 
 # ============================================================

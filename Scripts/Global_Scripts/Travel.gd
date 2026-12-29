@@ -241,7 +241,7 @@ static func ride_boat(from_map: String) -> void:
 
 
 ## `leaves` and `hours`: what the light outside shows on the way.
-static func leave_for(map_name: String, marker: String, kind: String, leaves: float, hours: float) -> void:
+static func leave_for(map_name: String, marker: String, kind: String, leaves: float, hours: float, quick: bool = false) -> void:
 	GameState.entering_from = ""
 	GameState.arrive_at_marker = marker
-	TravelCrossing.play(kind, MAPS % map_name, leaves, leaves + hours)
+	TravelCrossing.play(kind, MAPS % map_name, leaves, leaves + hours, quick)

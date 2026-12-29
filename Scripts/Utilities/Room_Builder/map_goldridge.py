@@ -222,28 +222,51 @@ def water(t, mask):
     t.ground = Image.fromarray(px)
 
 
-def cable(t, points, cabins=()):
-    """The car's rope over the pylons, and a cabin on it."""
+def cable(t, points):
+    """The car's two ropes over the pylons. Cable_Car.gd runs the cabins along the markers."""
     d = ImageDraw.Draw(t.over)
     for (x0, y0), (x1, y1) in zip(points, points[1:]):
         for off in (-7, 7):
             d.line((x0 + off, y0, x1 + off, y1), fill=INK, width=3)
             d.line((x0 + off, y0, x1 + off, y1), fill=(148, 150, 160, 255), width=1)
-    for x, y in cabins:
-        im = drawn("58_cable_car", 4, 44)
-        t.over.alpha_composite(im, (round(x - 22), round(y)))
+    for i, at in enumerate(points, 1):
+        t.marker("Cable_Rope_%d" % i, *at)
 
 
-def lit(t, sheet, n, wide, cx, base):
+def boarding_deck(im):
+    """The station with its fence open in the middle and planks where the cabin stands."""
+    d, h = ImageDraw.Draw(im), im.height
+    left, right, top, front = 34, 102, h - 33, h - 6
+    d.rectangle((left, top, right, front), fill=(222, 160, 98, 255))
+    for i, y in enumerate(range(top + 4, front, 6)):
+        d.line((left, y, right, y), fill=(196, 128, 72, 255))
+        for x in range(left + 9 + i * 13 % 24, right, 24):
+            d.line((x, y - 5, x, y - 1), fill=(204, 138, 80, 255))
+    d.rectangle((left, front, right, h - 2), fill=(168, 98, 52, 255))
+    d.line((left, front, right, front), fill=(238, 186, 124, 255))
+    d.line((left, h - 1, right, h - 1), fill=INK)
+    return im
+
+
+def cable_station(t, n, cx, base):
+    """The cable car's station: up the front into the open cabin, everything else is shut off."""
+    lit(t, "58_cable_car", n, 136, cx, base, boarding_deck, solid=False)
+    for side in (-1, 1):
+        t.solid(cx + side * 40 - 26, base - 78, 52, 78)
+    t.solid(cx - 14, base - 78, 28, 78 - DECK)
+    t.marker("Cable_Cabin", cx, base)
+
+
+def lit(t, sheet, n, wide, cx, base, change=None, **more):
     """A house whose windows shine at night. The panes are found on the full-size drawing, where they are still blue."""
-    im, whole = drawn(sheet, n, wide), np.asarray(things(sheet)[n - 1]).astype(int)
+    im, whole = drawn(sheet, n, wide) if change is None else change(drawn(sheet, n, wide)), np.asarray(things(sheet)[n - 1]).astype(int)
     r, g, b, a = (whole[:, :, i] for i in range(4))
     glass = (a > 200) & (b >= r + 4) & (g >= r) & (b > 190)
     glass = np.asarray(picture_of(glass).resize(im.size, Image.BOX)) > 128
     glow = np.zeros(glass.shape + (4,), dtype=np.uint8)
     glow[glass] = (255, 224, 140, 255)
     t.ground.alpha_composite(Image.new("RGBA", (im.width, 9), (40, 32, 64, 80)), (round(cx - im.width / 2) + 5, base - 5))
-    t.build(im, cx, base, depth=round(im.height * 0.62), inset=3, glow=Image.fromarray(glow))
+    t.build(im, cx, base, depth=round(im.height * 0.62), inset=3, glow=Image.fromarray(glow), **more)
     t.take(cx - im.width / 2 - 4, base - im.height - 2, cx + im.width / 2 + 4, base + 6)
     return im
 
@@ -296,6 +319,8 @@ def pines(t, x0, y0, x1, y1, chance, kinds=PINES, across=46, down=38):
 # -- the bottom ----------------------------------------------------------------------------------------
 W, H, MID = 2240, 2464, 1120
 TALL = rocks.STEP * 2
+# How far a passenger gets up onto the cable car's platform.
+DECK = 30
 SHEER = rocks.STEP * 4
 QUAY = 2068
 EDGES = [contour(MID, 1120, *e) for e in ((1612, 150, 7, 1.0), (1316, 170, 8, 2.1), (1020, 190, 8, 0.4), (724, 210, 8, 3.0))]
@@ -491,12 +516,12 @@ def top_street(t):
     base = 510
     pylon = drawn("58_cable_car", 2, 66)
     head = 326 - pylon.height
-    cable(t, [(1420, base - 92), (1530, head + 8), (1610, -10)], ((1566, 80),))
+    cable(t, [(1420, base - 92), (1530, head + 8), (1610, -10)])
     t.build(pylon, 1530, 326, depth=16)
     t.take(1480, head - 10, 1580, 336)
     t.take(1440, 260, 1510, 380)
     t.take(1530, 0, 1640, head)
-    lit(t, "58_cable_car", 1, 136, 1420, base)
+    cable_station(t, 1, 1420, base)
     for side in (-1, 1):
         t.street_lamp(1420 + side * 84, base + 12)
 
@@ -650,9 +675,9 @@ def ridge():
     t.put_up()
     base = 624
     pylon = cold("58_cable_car", 2, 66)
-    cable(t, [(284, base - 74), (190, 858), (110, ch_ + 10)], ((155, 1040),))
+    cable(t, [(284, base - 74), (190, 858), (110, ch_ + 10)])
     t.build(pylon, 190, 850 + pylon.height - 8, depth=16)
-    lit(t, "58_cable_car", 3, 136, 340, base)
+    cable_station(t, 3, 340, base)
     snow_on_top(t, 340, base, drawn("58_cable_car", 3, 136), 8)
     t.take(130, 660, 260, 980)
     t.take(80, 960, 200, ch_)

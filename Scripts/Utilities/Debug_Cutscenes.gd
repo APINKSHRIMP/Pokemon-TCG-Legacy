@@ -215,6 +215,7 @@ static func entries() -> Array:
 		["GOLDRIDGE", [
 			["Port Silver — Alexander's call about the launch", "gold_call"],
 			["Day 1 — off the train", "gold_arrive"],
+			["Day 1 — the first cable car ride", "gold_cable"],
 			["Day 1 — the view from the ridge", "gold_ridge"],
 			["Day 1 — the Gold Pan, the reader, choose a deck", "gold_inn"],
 			["Day 2 — the Slowpoke at breakfast", "gold_breakfast"],
@@ -638,7 +639,7 @@ static func _gold(fam: String, id: String) -> void:
 		_go_beside(map_path, scene["mark"])
 	elif id == "arrive":
 		_go_beside(map_path, Travel.TRAIN_MARKER, Vector2.ZERO)
-	elif id == "ridge":
+	elif id in ["cable", "ridge"]:
 		_go_beside(map_path, Goldridge.CABLE_MARKER, Vector2.ZERO)
 	else:
 		_go(map_path, {Goldridge.INN_ROOM: Goldridge.INN, Goldridge.INN: Goldridge.HARBOUR, Goldridge.ARENA: Goldridge.RIDGE,

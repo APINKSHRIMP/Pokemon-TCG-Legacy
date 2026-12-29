@@ -20,7 +20,8 @@ const NEAR := 90.0
 
 const SCENES := {
 	"arrive": {"map": Goldridge.HARBOUR, "day": 1, "chain": true},
-	"ridge": {"map": Goldridge.RIDGE, "day": 1, "after": "arrive", "chain": true},
+	"cable": {"map": Goldridge.HARBOUR, "day": 1, "after": "arrive", "chain": true},
+	"ridge": {"map": Goldridge.RIDGE, "day": 1, "after": "cable", "chain": true},
 	"inn": {"map": Goldridge.INN, "day": 1, "after": "ridge", "chain": true},
 	"breakfast": {"map": Goldridge.INN, "day": 2, "times": DAYTIME, "after": "inn"},
 	"practice": {"map": Goldridge.INN_ROOM, "day": 2, "times": DAYTIME, "after": "breakfast", "chain": true},
