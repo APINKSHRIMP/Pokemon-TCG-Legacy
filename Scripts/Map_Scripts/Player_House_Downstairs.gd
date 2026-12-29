@@ -136,9 +136,6 @@ func _on_before_door_transition(_body: Node2D, target: String) -> bool:
 	if not target.contains("Upstairs") and GameState.is_arrival_night():
 		MapManager._show_message_with_ok(GameState.ARRIVAL_DOOR_TEXT)
 		return false
-	if not target.contains("Upstairs") and GymChampionCutscene.too_tired_to_leave():
-		MapManager.show_player_thought(GymChampionCutscene.DOOR_TEXT)
-		return false
 	if not target.contains("Upstairs") and _pass_twinkle != null:
 		_pick_up_pass()
 		return false

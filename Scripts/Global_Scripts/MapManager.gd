@@ -2941,6 +2941,16 @@ func _dismiss_pokemon(pokemon: Node, species_key: String, poke_name: String) -> 
 func confirm_sleep(do_sleep: Callable) -> void:
 	if message_panel == null or message_panel.visible:
 		return
+	if GymChampionCutscene.credits_due():
+		player_speaking = true
+		show_message_then(GymChampionCutscene.BED_TEXT, func():
+			_hide_message()
+			_ask_to_sleep(do_sleep))
+		return
+	_ask_to_sleep(do_sleep)
+
+
+func _ask_to_sleep(do_sleep: Callable) -> void:
 	var prompt := GameState.sleep_prompt_text()
 	var homeless := PokemonHome.homeless_at_bedtime()
 	player_speaking = true
@@ -4357,11 +4367,11 @@ func _handle_registration() -> void:
 				show_message_then(REGISTRAR_LOGIN, _reveal_tracker_app))))
 
 
-## True while the receptionist is selling TCG club membership: tracker already owned, Gym
-## Challenge complete, not a member yet.
+## True while the receptionist is selling TCG club membership: tracker already owned, the club
+## open, not a member yet.
 func _club_membership_on_offer() -> bool:
 	return GameState.has_item(TRACKER_ITEM) \
-			and GameState.has_flag(GameState.GYM_CHALLENGE_COMPLETE_FLAG) \
+			and GameState.has_flag(GameState.TOWN_HALL_CLUB_OPEN_FLAG) \
 			and not GameState.has_flag(GameState.TOWN_HALL_CLUB_FLAG)
 
 

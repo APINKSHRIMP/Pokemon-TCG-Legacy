@@ -17,6 +17,15 @@ func get_default_spawn() -> Vector2: return DEFAULT_SPAWN_POSITION
 func get_map_data_name() -> String: return "Gym_Plaza"
 func uses_time_of_day() -> bool: return true
 
+func _ready() -> void:
+	var ellie_due := GymChampionCutscene.ellie_due()
+	if ellie_due:
+		($Player as CharacterBody2D).lock_movement()
+	await super._ready()
+	if ellie_due:
+		GymChampionCutscene.start_ellie(self)
+
+
 func _scene_setup():
 	var time_of_day: String = GameState.get_time()
 	set_time_of_day(time_of_day)

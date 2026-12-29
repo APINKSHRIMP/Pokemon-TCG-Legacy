@@ -1595,6 +1595,8 @@ func sleep_prompt_text() -> String:
 		var custom: String = get_intro_profile().get("sleep_prompt", "")
 		if custom != "":
 			return custom
+	if GymChampionCutscene.credits_due():
+		return GymChampionCutscene.BED_PROMPT
 	var extra: String = BED_SLEEP_PROMPT_NIGHT_EXTRAS.get(get_date(), "") if Travel.in_harbour() else ""
 	if extra != "":
 		return BED_SLEEP_PROMPT_DEFAULT + " " + extra
@@ -2395,6 +2397,8 @@ func record_opponent_result(opponent_name: String, won: bool) -> void:
 ## Challenge is complete.
 const GYM_CHALLENGE_COMPLETE_FLAG := "gym_challenge_complete"
 ## Bought from the Town Hall Receptionist ($50) once the Gym Challenge is complete.
+## The card club upstairs opens the morning after the Gym Challenge is won.
+const TOWN_HALL_CLUB_OPEN_FLAG := "town_hall_club_open"
 const TOWN_HALL_CLUB_FLAG := "town_hall_club_member"
 ## Paid at the Gym Challenge Reception ($100, Gym Receptionist 1) by showing the Medal of
 ## Elders.

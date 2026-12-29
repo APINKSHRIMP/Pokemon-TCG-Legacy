@@ -63,7 +63,7 @@ const STORY_KEYS := [
 	ForestTrioCutscene.STAGE_KEY, ForestTrioCutscene.ELLIE_RESULT_KEY,
 	ForestTrioCutscene.ALEX_RESULT_KEY, ForestTrioCutscene.FOREST_TRIO_DONE_FLAG,
 	GymChampionCutscene.STAGE_KEY, GymChampionCutscene.RESULT_KEY, GymChampionCutscene.PRIZES_KEY,
-	GymChampionCutscene.TRAVEL_FLAG, ColdWaterCall.ANNOUNCED_FLAG, ColdWaterCall.PLAN_KEY, FishShopStaffCutscene.DONE_FLAG, "phone_log", "phone_read", "phone_said",
+	GymChampionCutscene.TRAVEL_FLAG, GameState.TOWN_HALL_CLUB_OPEN_FLAG, ColdWaterCall.ANNOUNCED_FLAG, ColdWaterCall.PLAN_KEY, FishShopStaffCutscene.DONE_FLAG, "phone_log", "phone_read", "phone_said",
 	SilverStory.KEY, SilverStory.CALLED_FLAG, TrainDepartureCutscene.WARNED_FLAG, SilverMorningCutscene.DECK_KEY,
 	SilverMorningCutscene.GIFT_KEY, PokemonSitter.MODE_KEY, PokemonSitter.NUMBER_FLAG, Travel.REGION_KEY,
 	Travel.REGION_CLOCKS, Travel.HOURS_AHEAD, Chapter.TWO_FLAG, Theft.RETURNED_FLAG,
@@ -159,7 +159,7 @@ static func entries() -> Array:
 		["FISH — MILESTONE CALLS (fish sent to FISH)", _fish_call_entries()],
 		["GYM CHALLENGE WON — THE END OF CHAPTER 1", [
 			["The hall — the Announcer, the prizes, everyone out", "champion_hall"],
-			["That night — Ellie outside your front gate", "champion_ellie"],
+			["Right outside the hall — Ellie's match", "champion_ellie"],
 			["After Ellie's match, player WON", "champion_ellie_won"],
 			["After Ellie's match, player LOST", "champion_ellie_lost"],
 			["Bed — the night and the credits", "champion_bed"],
@@ -465,7 +465,7 @@ static func launch(id: String) -> void:
 		"champion_hall", "champion_ellie", "champion_ellie_won", "champion_ellie_lost", "champion_bed", \
 				"champion_pass", "champion_call", "cold_water_call":
 			var morning := id in ["champion_pass", "champion_call", "cold_water_call"]
-			_post_intro(fam, 14 if morning else 13, "Morning" if morning else ("Evening" if id == "champion_hall" else "Night"))
+			_post_intro(fam, 14 if morning else 13, "Morning" if morning else ("Night" if id == "champion_bed" else "Evening"))
 			GameState.set_flag(GameState.GYM_CHALLENGE_COMPLETE_FLAG)
 			_set_beaten("Gym Challenge Giovanni", true)
 			match id:
@@ -473,14 +473,14 @@ static func launch(id: String) -> void:
 					_go_at(HALL, HALL_BY_GIOVANNI, "up")
 				"champion_ellie":
 					GameState.progress[GymChampionCutscene.STAGE_KEY] = GymChampionCutscene.STAGE_ELLIE
-					_go(HARBOUR)
+					_go_at(GymChampionCutscene.PLAZA_SCENE, GymChampionCutscene.PLAYER_ARRIVE, "down")
 				"champion_ellie_won", "champion_ellie_lost":
 					GameState.progress[GymChampionCutscene.STAGE_KEY] = GymChampionCutscene.STAGE_ELLIE_BATTLE
 					GameState.progress[GymChampionCutscene.RESULT_KEY] = id.trim_prefix("champion_ellie_")
-					_go(HARBOUR)
+					_go_at(GymChampionCutscene.PLAZA_SCENE, GymChampionCutscene.PLAYER_MEET, "down")
 				"champion_bed":
 					GameState.progress[GymChampionCutscene.STAGE_KEY] = GymChampionCutscene.STAGE_BED
-					_go(BEDROOM, "Player_House_Downstairs", func(room: Node): room._do_sleep())
+					_go(BEDROOM, "Player_House_Downstairs", func(room: Node): MapManager.confirm_sleep(room._do_sleep))
 				"champion_pass":
 					GameState.progress[GymChampionCutscene.STAGE_KEY] = GymChampionCutscene.STAGE_PASS
 					_go_at(HOUSE_DOWN, HOUSE_BY_THE_MAT, "down")

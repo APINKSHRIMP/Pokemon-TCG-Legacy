@@ -1006,7 +1006,7 @@
           "requires": {
             "conditions": [
               {
-                "flag": "gym_challenge_complete",
+                "flag": "town_hall_club_open",
                 "type": "flag_set"
               },
               {

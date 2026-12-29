@@ -2374,18 +2374,6 @@
     }
   },
   "opponents": {
-    "Ellie 11": {
-      "placeholder": true,
-      "move": "idle_down",
-      "says": {
-        "meet": "One last match before bed?",
-        "repeat": "One last match before bed?",
-        "first_win": "Ahhh I was SO close!",
-        "rematch_win": "Ahhh I was SO close!",
-        "loss": "I DID IT!!!"
-      },
-      "sleeve": "Van_Gogh_Eevee"
-    },
     "Olly 4": {
       "sleeve": "Karp",
       "says": {

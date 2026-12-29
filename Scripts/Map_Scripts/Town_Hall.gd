@@ -67,11 +67,11 @@ func _announce_medal_of_elders() -> void:
 
 ## Rope, stair collision and (when `animate_guard`) the guard's spot, from the flags.
 func refresh_club_access(animate_guard: bool = true) -> void:
-	var gym_done := GameState.has_flag(GameState.GYM_CHALLENGE_COMPLETE_FLAG)
+	var club_open := GameState.has_flag(GameState.TOWN_HALL_CLUB_OPEN_FLAG)
 	var member := GameState.has_flag(GameState.TOWN_HALL_CLUB_FLAG)
 	var rope := get_node_or_null("Tile_Maps/Rope") as CanvasItem
 	if rope != null:
-		rope.visible = not gym_done
+		rope.visible = not club_open
 	var stair_block := get_node_or_null("Collision/Stand") as CollisionShape2D
 	if stair_block != null:
 		stair_block.set_deferred("disabled", member)

@@ -1327,7 +1327,7 @@
       "Gang Nigel": {
         "at": "Gang_2",
         "move": "idle_cycle",
-        "days": "2-9999",
+        "days": "3-9999",
         "times": "M,A,E",
         "requires": "story: settled",
         "restrictions": {
@@ -1346,7 +1346,7 @@
       "Gang Kelly": {
         "at": "Gang_3",
         "move": "idle_cycle",
-        "days": "2-9999",
+        "days": "3-9999",
         "times": "M,A,E",
         "requires": "story: settled",
         "restrictions": {
@@ -1365,7 +1365,7 @@
       "Gang Shaz": {
         "at": "Gang_4",
         "move": "idle_cycle",
-        "days": "2-9999",
+        "days": "3-9999",
         "times": "A,E,N",
         "requires": "story: settled",
         "restrictions": {
@@ -1384,7 +1384,7 @@
       "Gang Dazza": {
         "at": "Gang_5",
         "move": "idle_cycle",
-        "days": "2-9999",
+        "days": "3-9999",
         "times": "A,E,N",
         "requires": "story: settled",
         "restrictions": {
@@ -1403,7 +1403,7 @@
       "Gang Spike": {
         "at": "Gang_6",
         "move": "idle_cycle",
-        "days": "3-9999",
+        "days": "4-9999",
         "times": "M,A,E",
         "requires": "story: settled",
         "restrictions": {
@@ -1422,7 +1422,7 @@
       "Gang Orson": {
         "at": "Gang_7",
         "move": "idle_cycle",
-        "days": "3-9999",
+        "days": "4-9999",
         "times": "A,E,N",
         "requires": "story: settled",
         "restrictions": {
@@ -1441,7 +1441,7 @@
       "Gang Bernadette": {
         "at": "Gang_Street_1",
         "move": "idle_cycle",
-        "days": "3-9999",
+        "days": "4-9999",
         "times": "M,A",
         "requires": "story: settled",
         "restrictions": {
@@ -1460,7 +1460,7 @@
       "Gang Lee": {
         "at": "Gang_Street_2",
         "move": "idle_cycle",
-        "days": "3-9999",
+        "days": "4-9999",
         "times": "M,A",
         "requires": "story: settled",
         "restrictions": {
@@ -1593,7 +1593,7 @@
       "Gang Shane": {
         "at": "Gang_Street_2",
         "move": "idle_down",
-        "days": "6-9999",
+        "days": "5-9999",
         "times": "E,N",
         "requires": "story: returned",
         "restrictions": {
@@ -1612,7 +1612,7 @@
       "Gang Kev": {
         "at": "Gang_1",
         "move": "idle_down",
-        "days": "6-9999",
+        "days": "5-9999",
         "times": "M,A,E,N",
         "requires": "story: returned",
         "restrictions": {
@@ -2480,7 +2480,7 @@
       "Gang Gavin": {
         "at": "Gang_1",
         "move": "idle_cycle",
-        "days": "6-9999",
+        "days": "5-9999",
         "times": "M,A,E",
         "requires": "story: returned",
         "restrictions": {
@@ -2499,7 +2499,7 @@
       "Gang Maude": {
         "at": "Gang_2",
         "move": "idle_cycle",
-        "days": "6-9999",
+        "days": "5-9999",
         "times": "M,A,E",
         "requires": "story: returned",
         "restrictions": {
@@ -2518,7 +2518,7 @@
       "Gang Trish": {
         "at": "Gang_3",
         "move": "idle_cycle",
-        "days": "6-9999",
+        "days": "5-9999",
         "times": "A,E",
         "requires": "story: returned",
         "restrictions": {
@@ -2537,7 +2537,7 @@
       "Gang Rodney": {
         "at": "Gang_4",
         "move": "idle_cycle",
-        "days": "6-9999",
+        "days": "5-9999",
         "times": "A,E,N",
         "requires": "story: returned",
         "restrictions": {

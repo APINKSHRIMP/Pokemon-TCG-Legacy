@@ -358,6 +358,18 @@
     }
   },
   "opponents": {
+    "Ellie 11": {
+      "placeholder": true,
+      "move": "idle_down",
+      "says": {
+        "meet": "One last match, champion?",
+        "repeat": "One last match, champion?",
+        "first_win": "Ahhh I was SO close!",
+        "rematch_win": "Ahhh I was SO close!",
+        "loss": "I DID IT!!!"
+      },
+      "sleeve": "Van_Gogh_Eevee"
+    },
     "Ace Trainer Blake": {
       "at": [1248, 1640],
       "move": {

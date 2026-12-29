@@ -4,13 +4,13 @@ extends Cutscene
 # ============================================================
 # WINNING THE GYM CHALLENGE - the end of Chapter 1
 # ============================================================
-# One night and one morning, carried across maps, a match and a sleep by STAGE_KEY:
+# The rest of the day and the next morning, carried across maps, a match and a sleep by STAGE_KEY:
 #
-#   HALL          the Announcer calls it, the prizes are handed over, everyone is sent home.
-#   ELLIE         that night, outside the player's front gate: one last match.
+#   HALL          the Announcer calls it, the prizes are handed over, everyone is sent out.
+#   ELLIE         right outside the hall: one last match.
 #   ELLIE_BATTLE  the match is on (or was quit part-way).
-#   BED           the player is home; the front door will not let them back out.
-#   PASS          the next morning: the credits have rolled and the travel pass is on the mat.
+#   BED           the player is free for the rest of the day; the credits wait for their bed.
+#   PASS          the next morning: the credits have rolled, the travel pass is on the mat and the card club is open.
 #   CALL          the pass is picked up; Ellie rings as soon as the player is outside.
 #   DONE          the train and the Sea Gallop are open (TRAVEL_FLAG).
 # ============================================================
@@ -38,8 +38,8 @@ const PRIZE_CASH := 5000
 const PRIZE_CARDS := ["base5-83", "base5-83"]
 
 const HARBOUR_MAP := "Celeste_Harbour"
-const HARBOUR_SCENE := "res://Scenes/Map_Scenes/Celeste_Harbour.tscn"
-const HOUSE_SCENE := "res://Scenes/Map_Scenes/Player_House_Downstairs.tscn"
+const PLAZA_MAP := "Gym_Plaza"
+const PLAZA_SCENE := "res://Scenes/Map_Scenes/Gym_Plaza.tscn"
 
 # ------------------------------------------------------------
 # THE HALL
@@ -67,35 +67,30 @@ const HALL_TRAVEL := [
 ]
 const HALL_LAST_CHEER := "One last time everybody, make some noise for your GYM CHALLENGE CHAMPION!!!"
 const HALL_OUT := [
-	"Right, that's your lot! Everybody out please, we've got the cleaners coming in.",
-	"That means you too, champion. Go home, get some sleep!",
+	"Right, that's your lot! Mind the confetti on the way out, it's slippery.",
+	"That means you too, champion. The cleaners want their floor back!",
 ]
 const CASH_TEXT := "You received $%s!"
 const CARDS_TEXT := "You received 2 Dark Raichu!"
-const LATER_TEXT := "Later that night..."
 
 # ------------------------------------------------------------
-# ELLIE, OUTSIDE THE FRONT GATE
+# ELLIE, OUTSIDE THE HALL
 # ------------------------------------------------------------
 const ELLIE_NAME := "Ellie 11"
-const ELLIE_WAIT := Vector2(-905.0, 1560.0)
-const PLAYER_ARRIVE := Vector2(-905.0, 1690.0)
-const PLAYER_MEET := Vector2(-905.0, 1592.0)
-const ELLIE_ASIDE := Vector2(-882.0, 1560.0)
-const ELLIE_LEAVES := [Vector2(-882.0, 1660.0), Vector2(-620.0, 1660.0)]
-const PLAYER_PATH := Vector2(-925.0, 1560.0)
-const PLAYER_DOOR := Vector2(-925.0, 1476.0)
-const ELLIE_WALK : float = 70.0
-const ELLIE_RUN : float = 120.0
+const ELLIE_WAIT := Vector2(1757.0, 1352.0)
+const PLAYER_ARRIVE := Vector2(1757.0, 1240.0)
+const PLAYER_MEET := Vector2(1757.0, 1318.0)
+const ELLIE_LEAVES := [Vector2(1757.0, 1800.0)]
+const ELLIE_WALK : float = 90.0
 
 const ELLIE_LINES := [
-	"THERE you are!!! I ran all the way back so I could beat you home!",
+	"THERE you are!!! I've been stood out here for ages, they wouldn't let me back in!",
 	"You actually won it. The whole thing! I screamed so loud the man in front of me dropped his drink.",
 	"And guess who came SECOND? ME!!! I got past seven of them! I was down to my very last Prize card and I could practically SEE it!",
 	"They gave me my own travel pass and everything! Alexander says he only lost because the lights were too bright.",
-	"So I was thinking on the way back... you've beaten every single Gym Leader there is.",
+	"So I was thinking while I waited... you've beaten every single Gym Leader there is.",
 	"Which means if I beat YOU, then technically I'm better than all of them!",
-	"I've been saving this deck. It's the best one I've ever made. One last match before bed?",
+	"I've been saving this deck. It's the best one I've ever made. One last match, right here?",
 ]
 const ELLIE_RESULT := {
 	"won": "Ahhh I was SO close! Okay fine, you really are the champion. I'm so proud of you!",
@@ -106,11 +101,12 @@ const ELLIE_AFTER := {
 	"lost": "I'm telling EVERYONE about this. Olly is going to be so sick of hearing about it by lunchtime.",
 }
 const ELLIE_BYE := [
-	"Right, you look like you're about to fall over. Go to bed!",
-	"Night night, champion!",
+	"Right, I'm going home. I've been shouting your name since this morning and I've got no voice left.",
+	"Go and enjoy the rest of your day. You're the CHAMPION! You can do whatever you like!",
 ]
 
-const DOOR_TEXT := "I can barely keep my eyes open. I really need to go to bed..."
+const BED_TEXT := "What a day! I can't believe after everything I finally won the gym challenge."
+const BED_PROMPT := "My travel pass should arrive first thing tomorrow morning, who knows where I'll go next!"
 const PASS_TEXT := "My unlimited travel pass has arrived from winning the Gym Challenge!"
 const TRAVEL_TEXT := "You can now travel to Port Silver via the Celeste Harbour Train Station, or to Southern Island via the Sea Gallop on the east dock!"
 
@@ -138,7 +134,7 @@ static func setup_hall(map_scene: Node2D) -> void:
 		cs.run_hall()
 
 
-## Celeste_Harbour.gd: Ellie is waiting, or her match has just been played or quit.
+## Gym_Plaza.gd: Ellie is waiting, or her match has just been played or quit.
 static func ellie_due() -> bool:
 	return stage() in [STAGE_ELLIE, STAGE_ELLIE_BATTLE]
 
@@ -149,19 +145,20 @@ static func start_ellie(map_scene: Node2D) -> void:
 	cs.run_ellie()
 
 
-## Player_House_Downstairs.gd's front door.
-static func too_tired_to_leave() -> bool:
-	return stage() == STAGE_BED
-
-
 static func pass_on_the_mat() -> bool:
 	return stage() == STAGE_PASS
 
 
-## Player_House_Upstairs.gd: the night after the win. The stage moves on first, so a quit during the
-## credits wakes up to the morning rather than another night.
+## The first night in bed since the win.
 static func credits_due() -> bool:
 	return stage() == STAGE_BED
+
+
+## Player_House_Upstairs.gd: the stage moves on before the credits, so a quit during them wakes up to the
+## morning rather than another night.
+static func night_after() -> void:
+	set_stage(STAGE_PASS)
+	GameState.set_flag(GameState.TOWN_HALL_CLUB_OPEN_FLAG)
 
 
 ## MapManager._try_story_reminder.
@@ -230,20 +227,11 @@ func run_hall() -> void:
 
 	SoundManagerScript.fade_out_bgm(FADE_TIME)
 	await fade_out()
-	await map.show_next_morning(_fade_layer, LATER_TEXT)
-	_night_falls()
 	set_stage(STAGE_ELLIE)
-	GameState.save_menu_return_state(HARBOUR_SCENE, PLAYER_ARRIVE, "up")
-	GameState.save_current_location(HARBOUR_SCENE, PLAYER_ARRIVE)
+	GameState.save_menu_return_state(PLAZA_SCENE, PLAYER_ARRIVE, "down")
+	GameState.save_current_location(PLAZA_SCENE, PLAYER_ARRIVE)
 	MapManager.cutscene_active = false
-	SceneCache.change_scene(HARBOUR_SCENE)
-
-
-## Whatever time the last match finished, the rest of the day has gone by.
-func _night_falls() -> void:
-	if GameState.get_time() != "Bedtime":
-		GameState.progress["time"] = "Night"
-	GameState.progress["time_points"] = 0
+	SceneCache.change_scene(PLAZA_SCENE)
 
 
 func _find_actor(who: String) -> Node2D:
@@ -261,10 +249,10 @@ func run_ellie() -> void:
 	var back := stage() == STAGE_ELLIE_BATTLE
 	var result := str(GameState.progress.get(RESULT_KEY, ""))
 	var ellie := speaker_for(ELLIE_NAME)
-	var actor := spawn(ELLIE_NAME, str(ellie["sprite"]), ELLIE_WAIT, "down")
+	var actor := spawn(ELLIE_NAME, str(ellie["sprite"]), ELLIE_WAIT, "up")
 	ellie["node"] = actor
 	player.global_position = PLAYER_MEET if back else PLAYER_ARRIVE
-	player_face("up")
+	player_face("down")
 	while MatchTransition.is_returning():
 		await get_tree().process_frame
 	await wait(BEAT * 2.0)
@@ -281,19 +269,14 @@ func run_ellie() -> void:
 	await say(ellie, ELLIE_AFTER.get(result, ELLIE_AFTER["won"]))
 	await say_all(ellie, ELLIE_BYE)
 	close_box()
-	await actor.glide_path([ELLIE_ASIDE], ELLIE_WALK)
-	actor.glide_path(ELLIE_LEAVES, ELLIE_RUN)
-	await wait(BEAT)
 	set_stage(STAGE_BED)
-	await player_walk_path([Vector2(PLAYER_PATH.x, PLAYER_MEET.y), PLAYER_DOOR])
-	var home := map
-	finish(true)
-	home.enter_scene(HOUSE_SCENE)
+	await actor.glide_path(ELLIE_LEAVES, ELLIE_WALK)
+	finish()
 
 
 func _ellie_battle() -> void:
 	close_box()
-	var entry := CharacterSchedule.find_opponent(HARBOUR_MAP, ELLIE_NAME, GameState.get_date(),
+	var entry := CharacterSchedule.find_opponent(PLAZA_MAP, ELLIE_NAME, GameState.get_date(),
 		GameState.get_time(), MapManager.evaluate_condition)
 	GameState.progress.erase(RESULT_KEY)
 	set_stage(STAGE_ELLIE_BATTLE)
