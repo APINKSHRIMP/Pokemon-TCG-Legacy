@@ -6,7 +6,7 @@ import os
 from PIL import ImageDraw
 
 from drawn import drawn
-from halls import FLOORS, MATS, WALLS, Hall, desk, ev, inn, lamp_on
+from halls import FLOORS, MATS, WALLS, Hall, desk, ev, inn, lamp_on, worktop
 from room_kit import HEAD_ROOM, LINE, PROJECT, Image, beside, carpet, on_top, sea_window, shade, sheet, sign
 from room_parts import doll, led_board
 from room_props import P
@@ -14,10 +14,12 @@ from room_props import P
 TELLY = ("TV", "There's nothing on.")     # what is on comes from TV_Guide.gd
 HOTEL, HALLWAY, DINER, KITCHEN, CARDS, GIFTS, SHOP, WASH, TRAINS = ("39_hotel_room", "40_corridor", "41_restaurant", "42_kitchen", "43_card_shop", "44_gift_shop", "13_shop_inside",
                                                                               "47_laundry_and_lobby", "45_station_inside")
+TOYS, WALL_THINGS, TABLES, GROCER, PLATES, MARKET = ("181_shelves_toys", "187_wall_things", "184_tables", "180_shelves_food", "191_kitchen_food",
+                                                           "198_market_boxes")
 
 
-def plant():
-    return inn(144, 198, 160, 224)
+def potted(n, width):
+    return drawn("190_plants_inside", n, width)
 
 
 def fern():
@@ -115,26 +117,31 @@ def framed(*cards):
 
 
 def card_mart():
-    r = Hall("Port_Silver_Card_Mart", 24, 16, "blue", "mint")
+    """Dark and long: one glass counter across the whole back wall, new cards on the left, a corner to play in on the right."""
+    r = Hall("Port_Silver_Card_Mart", 24, 16, "midnight", "walnut")
     r.way_out("Port_Silver", MATS["blue"])
     case, till = drawn(CARDS, 1, 34, 25), drawn(CARDS, 4, 34, 30)
-    for who, x in (("Deck_Seller", 74), ("Pack_Seller", 192), ("Card_Buyer", 310)):
-        r.counter(beside(case, case, till), x, 86, ((who, -17),), lift=5)
-    for x in (22, 133, 251, 362):
-        r.stand(drawn(CARDS, 5, 30), x, 70, depth=16)
-    for x, trio in ((78, ("neo1-9", "neo1-4", "neo1-18")), (192, ("base1-2", "base1-4", "base1-15")), (306, ("neo1-10", "neo1-11", "neo1-12"))):
+    r.counter(beside(*[case, till, case] * 3), 192, 86, (("Deck_Seller", -102), ("Pack_Seller", 0), ("Card_Buyer", 102)), lift=5)
+    for x in (22, 362):
+        r.close(drawn(CARDS, 5, 34), x, 100)
+    for x, trio in ((90, ("neo1-9", "neo1-4", "neo1-18")), (192, ("base1-2", "base1-4", "base1-15")), (294, ("neo1-10", "neo1-11", "neo1-12"))):
         r.hang(framed(*trio), x, 17)
-    # two tables to play at, and the bargain boxes
-    for x in (112, 272):
-        r.stand(drawn(CARDS, 11, 40), x, 176, tall=False, depth=26)
-        for side in (-1, 1):
-            r.stand(drawn(CARDS, 13, 16), x + side * 32, 172, tall=False, depth=14)
-    for x in (30, 354):
-        r.stand(drawn(CARDS, 10, 28), x, 196, tall=False, depth=22)
+    for x in (141, 243):
+        r.hang(drawn(WALL_THINGS, 5, 13), x, 20)
+    # shelves to look through, back to back
+    for x, y, n, w in ((40, 172, 6, 36), (78, 172, 6, 36), (40, 214, 10, 32), (78, 214, 10, 32)):
+        r.stand(drawn(CARDS, n, w), x, y, depth=18)
+    # two tables pushed together on a rug
+    r.lay(carpet(124, 72, (58, 92, 128, 255)), 306, 186)
+    for x in (286, 326):
+        r.stand(drawn(CARDS, 11, 40), x, 200, tall=False, depth=26)
+    for x in (254, 358):
+        r.stand(drawn(CARDS, 13, 16), x, 196, tall=False, depth=14)
+    r.stand(potted(10, 22), 366, 246, depth=11)
     r.marker("Ellie", 192, 160)
-    r.person("Card Mart Regular", 304, 216)
-    r.person("Card Mart Mum", 80, 214)
-    lights(r, (80, 60), (192, 60), (304, 60), (112, 170), (272, 170))
+    r.person("Card Mart Regular", 306, 224)
+    r.person("Card Mart Mum", 116, 226)
+    lights(r, (90, 60), (192, 60), (294, 60), (60, 170), (306, 180))
     return r
 
 
@@ -153,83 +160,101 @@ def doll_shelf(names):
 
 
 def gift_shop():
-    r = Hall("Port_Silver_Gift_Shop", 22, 15, "cream", "tan")
+    """Roses on the wall: the counter in the left-hand corner, the bears along the wall beside it, dolls on every table."""
+    r = Hall("Port_Silver_Gift_Shop", 22, 15, "roses", "cherry")
     r.way_out("Port_Silver", MATS["red"])
-    r.hang(sea_window(60, 26, panes=3), 176, 18)
-    case, coins, till = drawn(GIFTS, 5, 32, 25), drawn(GIFTS, 4, 30, 25), drawn(CARDS, 4, 34, 30)
-    r.counter(beside(case, till), 88, 86, (("Gift_Seller", -16),), lift=5)
-    r.counter(beside(coins, till), 264, 86, (("Doll_Seller", -17),), lift=5)
-    for x, which in ((36, 1), (140, 6), (212, 6), (318, 1)):
-        r.stand(drawn(GIFTS, which, 36 if which == 1 else 24), x, 78, depth=16)
-    for x, y, names in ((64, 160, DOLLS[:3]), (64, 208, DOLLS[3:6]), (288, 160, DOLLS[6:9]), (288, 208, (DOLLS[9], DOLLS[2], DOLLS[0]))):
-        r.stand(doll_shelf(names), x, y, depth=24)
-    r.stand(drawn(GIFTS, 7, 36), 176, 164, depth=18)
-    r.stand(drawn(GIFTS, 3, 26), 132, 214, depth=10)
-    r.stand(drawn(GIFTS, 2, 30), 220, 212, depth=16)
+    r.serve(worktop("stone", 204, 38, right=True, tills=(66, 160)), 5, 86, (("Gift_Seller", 50), ("Doll_Seller", 142)))
+    for name, x in (("Mew", 18), ("Celebi", 104), ("Ledyba", 184)):
+        toy = doll(name)
+        r.put(toy, x - toy.width // 2, 99 - toy.height)
+    r.hang(sea_window(60, 26, panes=3), 98, 17)
+    for x, n in ((236, 1), (278, 3), (320, 1)):
+        r.stand(drawn(TOYS, n, 38), x, 88, depth=16)
+    # the best of them on a round table in the middle of the shop, the rest on low shelves by the walls
+    r.lay(carpet(108, 64, (222, 160, 168, 255), (246, 226, 214, 255)), 112, 172)
+    table = drawn(TABLES, 7, 46)
+    r.stand(on_top(table, (doll("Butterfree"), 4, 17), (doll("Scyther"), 24, 17), (doll("Caterpie"), 15, 27)), 112, 192, depth=30)
+    r.stand(drawn(GIFTS, 3, 26), 24, 158, depth=10)
+    r.stand(drawn(GIFTS, 2, 30), 26, 220, depth=16)
+    for y, names in ((162, DOLLS[4:7]), (212, (DOLLS[8], DOLLS[9], DOLLS[1]))):
+        r.stand(doll_shelf(names), 306, y, depth=24)
+    r.stand(drawn(GIFTS, 7, 36), 248, 214, depth=18)
     r.person("Souvenir Hunter", 226, 154)
-    lights(r, (88, 60), (264, 60), (176, 150))
+    lights(r, (98, 60), (278, 60), (112, 160), (306, 160))
     return r
 
 
 def food_hall():
-    r = Hall("Port_Silver_Food_Hall", 26, 17, "glass", "stone")
+    """A covered market: the till in the right-hand corner, fridges and bread along the wall, an island of crates in the middle."""
+    r = Hall("Port_Silver_Food_Hall", 26, 17, "market", "flagstones")
     r.way_out("Port_Silver", MATS["green"])
-    # the till in the middle of the back wall, the fridges against the wall on both sides of it
-    fridge, till, case = drawn(SHOP, 7, 34), drawn(CARDS, 4, 34, 30), drawn(KITCHEN, 3, 44, 25)
-    r.counter(beside(case, till), 208, 86, (("Food_Seller", -16),), lift=5)
-    for x in (24, 58, 92, 324, 358, 392):
-        r.stand(fridge, x, 78, depth=14)
-    # four stalls in two rows with a wide aisle between
-    fruit, fish = drawn(SHOP, 5, 60), drawn(SHOP, 6, 60)
-    for x, y, stall in ((64, 168, fruit), (352, 168, fish), (64, 244, fish), (352, 244, fruit)):
-        r.stand(stall, x, y, depth=22)
-    r.stand(drawn(SHOP, 4, 34), 128, 168, depth=16)
-    r.stand(drawn(SHOP, 4, 34), 288, 168, depth=16)
+    r.serve(worktop("wood", 118, 40, left=True, tills=(80,)), 293, 88, (("Food_Seller", 344),))
+    for n, x in ((1, 324), (6, 388)):
+        cake = drawn(PLATES, 8 if n == 1 else 4, 18)
+        r.put(cake, x - 9, 91)
+    r.hang(drawn(WALL_THINGS, 3, 24), 352, 18)
+    for x in (24, 58, 92):
+        r.stand(drawn(SHOP, 7, 34), x, 78, depth=14)
+    for x, n in ((138, 1), (168, 2), (198, 3), (228, 4)):
+        r.stand(drawn(GROCER, n, 30), x, 80, depth=14)
+    # the crates, two rows deep, with the way round them
+    for y, row in ((160, (1, 2, 4)), (186, (2, 1, 3))):
+        for x, n in zip((170, 208, 246), row):
+            r.stand(drawn(MARKET, n, 38), x, y, tall=y == 160, depth=24)
+    r.stand(drawn(SHOP, 5, 60), 42, 178, depth=22)
+    r.stand(drawn(SHOP, 6, 60), 374, 190, depth=22)
+    for x, y, n in ((24, 226, 5), (52, 226, 6), (392, 236, 12), (366, 236, 13)):
+        r.stand(drawn(MARKET, n, 26), x, y, depth=14)
+    r.stand(on_top(drawn(GROCER, 11, 34), (drawn(PLATES, 4, 18), 8, 15)), 304, 190, depth=14)
     r.stand(P["trolley_front"], 128, 252, depth=16)
-    r.stand(P["trolley_front_red"], 288, 252, depth=16)
-    r.person("Free Sample Man", 256, 178)
-    r.person("Wonky Trolley Lady", 152, 224)
-    lights(r, (92, 60), (208, 60), (324, 60), (64, 180), (352, 180), (208, 200))
+    r.stand(P["trolley_front_red"], 28, 262, depth=16)
+    r.person("Free Sample Man", 304, 206)
+    r.person("Wonky Trolley Lady", 152, 230)
+    lights(r, (58, 60), (184, 60), (352, 60), (42, 170), (208, 170), (374, 180))
     return r
 
 
 def restaurant():
-    r = Hall("Port_Silver_Restaurant", 26, 18, "wood", "red_brown")
+    r = Hall("Port_Silver_Restaurant", 26, 18, "pier", "oak")
     r.way_out("Port_Silver", MATS["red"])
-    # the kitchen on the left behind its counter, with a floor of its own
-    r.floor("stone", 5, 48, 178, 112)
+    # the kitchen on the left behind its counter, tiled all round
+    r.paper("tiles", 5, 178)
+    r.floor("kitchen", 5, 48, 178, 112)
+    r.serve(worktop("steel", 178, 56, right=True), 5, 104, (("Server", 89),))
     for x, n, w in ((22, 5, 32), (58, 1, 32), (92, 6, 32), (134, 2, 44)):
         r.stand(drawn(KITCHEN, n, w), x, 72, depth=14)
     r.hang(drawn(KITCHEN, 9, 36), 58, 12)
     r.hang(drawn(KITCHEN, 7, 40), 118, 17)
-    side = drawn(KITCHEN, 3, 44, 25)
-    r.counter(beside(side, side, side, drawn(DINER, 9, 38, 30)), 89, 104, (("Server", 0),), lift=5)
-    r.hang(sea_window(60, 26, panes=3), 226, 18)
-    r.hang(sea_window(60, 26, panes=3), 302, 18)
-    r.hang(sea_window(60, 26, panes=3), 378, 18)
-    r.stand(drawn(DINER, 10, 40), 226, 78, depth=16)
-    # one long table for the champion's party, by the windows
-    chair, back = drawn(DINER, 4, 18), drawn(DINER, 5, 18)
+    for x, n in ((22, 4), (48, 5), (132, 7)):
+        r.put(drawn(PLATES, n, 18), x, 107)
+    for x in (226, 302, 378):
+        r.hang(sea_window(60, 26, panes=3), x, 17)
+    r.stand(drawn(DINER, 10, 40), 214, 78, depth=16)
+    chair = drawn(DINER, 4, 18)
     left, right = drawn(DINER, 6, 18), drawn(DINER, 7, 18)
 
-    def table(x, y, long=False):
-        im = drawn(DINER, 3, 62, 30) if long else drawn(DINER, 2, 34)
+    def table(x, y, n=2, *food):
+        im = drawn(DINER, 3, 62, 30) if n == 3 else drawn(DINER, n, 34)
         r.stand(im, x, y, tall=False, depth=im.height - 4)
+        for dish, dx in food:
+            plate = drawn(PLATES, dish, 16)
+            r.put(plate, x + dx - 8, y - im.height + 5)
         for px, seat in ((-1, left), (1, right)):
             r.put(seat, x + px * (im.width // 2 + 11) - 9, y - 32)
             r.solid(x + px * (im.width // 2 + 11) - 7, y - 18, 14, 10)
 
+    # one long table for the champion's party, by the windows
     for x in (324, 356):
         r.put(chair, x - 9, 92)
-    table(340, 146, True)
+    table(340, 146, 3)
     r.put(left, 288, 120)
     r.put(right, 374, 120)
     for name, x, y in (("Table_Player", 297, 108), ("Table_Ellie", 383, 108), ("Table_Olly", 297, 130), ("Table_Alexander", 383, 130), ("Games_Champion", 340, 86)):
         r.marker(name, x, y)
-    for x, y in ((66, 186), (66, 250), (160, 218), (272, 236), (364, 236)):
-        table(x, y)
-    r.stand(fern(), 18, 282, depth=12)
-    r.stand(fern(), 398, 282, depth=12)
+    for x, y, n, food in ((66, 186, 1, ((2, 0),)), (66, 250, 2, ((5, -7),)), (160, 218, 1, ((7, 0),)), (272, 236, 2, ((4, -7), (4, 8))), (364, 236, 1, ((3, 0),))):
+        table(x, y, n, *food)
+    for x in (18, 398):
+        r.stand(potted(9, 22), x, 282, depth=12)
     r.person("Fussy Diner", 39, 220)
     r.person("Birthday Boy", 133, 188)
     r.person("Hopeful Date", 245, 206)
@@ -240,7 +265,7 @@ def restaurant():
 
 # -- town hall, flats ----------------------------------------------------------------------------------
 def town_hall():
-    r = Hall("Port_Silver_Town_Hall", 26, 16, "wood", "navy")
+    r = Hall("Port_Silver_Town_Hall", 26, 16, "civic", "sandstone")
     r.way_out("Port_Silver", MATS["gold"])
     r.lay(carpet(56, 150, (52, 92, 104, 255)), 208, 160)
     for who, x in (("Registrar", 112), ("Points_Shop", 304)):
@@ -271,7 +296,7 @@ def town_hall():
 
 
 def flats():
-    r = Hall("Port_Silver_Flats", 26, 16, "cream", "slab")
+    r = Hall("Port_Silver_Flats", 26, 16, "sage", "olive")
     r.way_out("Port_Silver", MATS["blue"])
     # the lift nobody has ever seen work, the locked door to the stairs, and the post
     r.hang(inn(0, 264, 36, 296), 208, 16)
@@ -285,6 +310,7 @@ def flats():
     r.stand(fern(), 18, 248, depth=12)
     r.stand(fern(), 252, 66, depth=12)
     # the launderette: the machines along the wall, a table to fold on and a bench to wait on
+    r.floor("washroom", 266, 48, r.w - 5, 238)
     for x, which in ((292, 1), (338, 2), (384, 5)):
         r.stand(drawn(WASH, which, 46), x, 70, depth=16)
     r.stand(drawn(WASH, 4, 50), 338, 156, tall=False, depth=24)
@@ -392,47 +418,62 @@ def _recessed_wall(r, top, recesses, wide=80, deep=56):
 
 
 # -- the island's huts -----------------------------------------------------------------------------------
-def _hut(name):
-    r = Hall(name, 14, 10, "log", "brown")
+def _hut(name, wall, floor):
+    r = Hall(name, 14, 10, wall, floor)
     r.way_out("Southern_Island", MATS["green"])
     lights(r, (112, 60), (112, 120))
     return r
 
 
 def card_hut():
-    r = _hut("Southern_Island_Card_Hut")
-    case = drawn(CARDS, 1, 34, 25)
-    r.counter(beside(case, case, drawn(CARDS, 4, 34, 30)), 112, 86, (("Card_Seller", -17),), lift=5)
-    for x in (30, 194):
-        r.stand(drawn(CARDS, 5, 32), x, 76, depth=16)
-    r.stand(drawn(CARDS, 10, 28), 30, 142, tall=False, depth=22)
-    r.stand(plant(), 206, 150, depth=11)
+    """The counter in the left-hand corner, and a table by the door for anybody who can't wait."""
+    r = _hut("Southern_Island_Card_Hut", "umber", "driftwood")
+    r.counter(beside(drawn(CARDS, 1, 34, 25), drawn(CARDS, 1, 34, 25), drawn(CARDS, 4, 34, 30)), 56, 86, (("Card_Seller", 8),), lift=5)
+    r.close(drawn(CARDS, 5, 32), 123, 100)
+    r.hang(framed("base2-1", "base2-3", "base2-11"), 56, 17)
+    r.stand(drawn(CARDS, 6, 34), 164, 70, depth=14)
+    r.stand(drawn(CARDS, 6, 34), 200, 70, depth=14)
+    r.lay(carpet(84, 48, (74, 128, 126, 255)), 176, 122)
+    r.stand(drawn(CARDS, 11, 36), 176, 132, tall=False, depth=22)
+    for x in (148, 204):
+        r.stand(drawn(CARDS, 13, 14), x, 128, tall=False, depth=11)
+    r.stand(potted(12, 26), 24, 152, depth=11)
     return r
 
 
 def gift_hut():
-    r = _hut("Southern_Island_Gift_Hut")
-    r.counter(beside(drawn(GIFTS, 5, 32, 25), drawn(GIFTS, 4, 32, 25), drawn(CARDS, 4, 34, 30)), 112, 86, (("Gift_Seller", -16),), lift=5)
-    r.stand(P["surf_red"], 28, 74, depth=12)
-    r.stand(P["surf_blue"], 196, 74, depth=12)
-    r.stand(drawn(GIFTS, 3, 26), 28, 142, depth=10)
-    r.stand(drawn(GIFTS, 2, 30), 194, 140, depth=16)
+    """Turquoise and coral, with the counter on the right and the presents down the left."""
+    r = _hut("Southern_Island_Gift_Hut", "turquoise", "peach")
+    r.serve(worktop("wood", 116, 38, left=True, tills=(72,)), 103, 86, (("Gift_Seller", 148),))
+    for n, x in ((8, 124), (11, 200)):
+        r.put(drawn(MARKET, n, 18), x - 9, 82)
+    r.hang(drawn(WALL_THINGS, 2, 22), 164, 17)
+    r.stand(drawn(GIFTS, 6, 26), 24, 76, depth=14)
+    r.stand(P["surf_red"], 62, 72, depth=12)
+    r.stand(drawn(GIFTS, 4, 40), 32, 122, depth=16)
+    r.stand(drawn(GIFTS, 3, 26), 76, 126, depth=10)
+    r.stand(drawn(GIFTS, 2, 30), 200, 152, depth=16)
     return r
 
 
 def bait_hut():
-    r = _hut("Southern_Island_Bait_Hut")
-    r.counter(on_top(beside(drawn(KITCHEN, 3, 44, 25), drawn(CARDS, 4, 34, 30)), (P["bait_blue"], 26, 17)), 112, 86, (("Bait_Seller", -26),), lift=5)
-    r.stand(P["rods_wide"], 32, 74, depth=14)
-    r.stand(P["rods"], 192, 74, depth=14)
-    r.hang(P["fish_picture"], 112, 24)
-    for x, y, c in ((28, 128, "blue"), (28, 148, "yellow"), (196, 144, "green")):
-        r.stand(P["cool_" + c], x, y)
+    """A counter from wall to wall, the rods safely behind it."""
+    r = _hut("Southern_Island_Bait_Hut", "slate", "wet_slate")
+    r.serve(worktop("steel", 214, 42, tills=(150,)), 5, 90, (("Bait_Seller", 112),))
+    for c, x in (("blue", 26), ("yellow", 48), ("red", 70)):
+        r.put(P["bait_" + c], x - 8, 88)
+    r.stand(P["rods_wide"], 40, 78, depth=14)
+    r.stand(P["rods"], 184, 78, depth=14)
+    r.hang(P["fish_picture"], 112, 20)
+    r.stand(drawn(MARKET, 13, 26), 22, 150, depth=14)
+    r.stand(drawn(MARKET, 11, 26), 50, 150, depth=14)
+    for x, c in ((168, "green"), (202, "yellow")):
+        r.stand(P["cool_" + c], x, 150)
     return r
 
 
 def lodge():
-    r = _hut("Southern_Island_Lodge")
+    r = _hut("Southern_Island_Lodge", "sky", "bleached")
     r.lay(P["rug_round_sand"], 112, 110)
     # the window's glass is a hole: the sea behind it moves (Southern_Island_Lodge.gd)
     r.hang(sea_window(60, 28, panes=3), 112, 17)
@@ -448,8 +489,7 @@ def lodge():
     r.stand(drawn(CARDS, 12, 34), 48, 128, tall=False, depth=20)
     for x in (-1, 1):
         r.stand(drawn(CARDS, 13, 14), 48 + x * 26, 122, tall=False, depth=11)
-    r.stand(P["surf_blue"], 196, 70, depth=12)
-    r.stand(plant(), 206, 154, depth=11)
+    r.stand(potted(12, 30), 202, 154, depth=11)
     return r
 
 

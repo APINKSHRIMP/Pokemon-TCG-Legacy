@@ -4,6 +4,7 @@ The top row of every room stays empty so that tall things can stand against the 
 A keeper stands with their feet on the back edge of a counter: counter() puts both down together."""
 from PIL import ImageDraw
 
+import finishes
 from drawn import drawn
 from room_kit import HEAD_ROOM, LINE, T, Area, Image, Room, beside, carpet, shade, sheet, trim
 
@@ -44,10 +45,12 @@ class Hall(Area):
     def __init__(self, name, cols, rows, wall, floor, script=None, wall_rows=2):
         super().__init__(name, cols, rows, script)
         self.wall = (wall_rows + 1) * T
-        where, box = FLOORS[floor]
-        self.pave(sheet(where).crop(box), 0, self.wall, self.w, self.h)
-        where, box, rim = WALLS[wall]
-        face = sheet(where).crop(box)
+        self.floor(floor, 0, self.wall, self.w, self.h)
+        if wall in WALLS:
+            where, box, rim = WALLS[wall]
+            face = sheet(where).crop(box)
+        else:
+            face, rim = finishes.paper(wall)
         if face.height < 2 * T:
             tall = Image.new("RGBA", (face.width, 2 * T))
             tall.paste(face.resize((face.width, 2 * T), Image.NEAREST))
@@ -83,8 +86,18 @@ class Hall(Area):
         self.ground.paste(patch, (x0, y0))
 
     def floor(self, name, x0, y0, x1, y1):
-        where, box = FLOORS[name]
-        self.pave(sheet(where).crop(box), x0, y0, x1, y1)
+        """One of FLOORS or finishes.BOARDS, over the whole room or a part of it."""
+        if name in FLOORS:
+            where, box = FLOORS[name]
+            self.pave(sheet(where).crop(box), x0, y0, x1, y1)
+        else:
+            self.ground.paste(finishes.ground(name, x1 - x0, y1 - y0), (x0, y0))
+
+    def paper(self, name, x0, x1):
+        """Another wall over part of the back wall."""
+        face = finishes.paper(name)[0]
+        for x in range(x0, x1, face.width):
+            self.ground.paste(face.crop((0, 0, min(face.width, x1 - x), face.height)), (x, T))
 
     def way_out(self, target, mat=None, x=None):
         x = x or self.w // 2
@@ -102,6 +115,51 @@ class Hall(Area):
         for name, dx in keepers:
             self.marker(name, cx + dx, top - 15)
         return top + im.height - lift
+
+
+    def serve(self, im, x0, top, keepers=(), left=False, right=False):
+        """A counter from worktop() with its back edge at `top` and its ends run back to the wall: nobody gets behind it.
+        keepers: [(marker, x)]."""
+        back = top - self.wall
+        self.put(im, x0, self.wall)
+        self.solid(x0, top, im.width, 15)
+        for x, there in ((x0, left), (x0 + im.width - 14, right)):
+            if there:
+                self.solid(x, self.wall - HEAD_ROOM, 14, back + HEAD_ROOM + 4)
+        for name, x in keepers:
+            self.marker(name, x, top - 15)
+
+    def close(self, im, cx, foot, depth=16):
+        """A shelf that fills the gap between a counter's end and the wall."""
+        self.stand(im, cx, foot, depth=depth)
+        self.solid(cx - im.width / 2, self.wall - HEAD_ROOM, im.width, foot - self.wall + HEAD_ROOM)
+
+
+WORKTOPS = {"steel": "177_counters_modern", "wood": "178_counters_wood", "stone": "179_counters_stone"}
+
+
+def worktop(kind, w, back, left=False, right=False, tills=()):
+    """A counter of any width, `back` pixels away from the wall, with an end that runs back to it on either side.
+    tills: where the middle of each till stands."""
+    front, till = drawn(WORKTOPS[kind], 1, 56), drawn(WORKTOPS["wood"], 2, 56).crop((37, 3, 52, 18))
+    till.putdata([c if c[0] - c[2] < 44 else (0, 0, 0, 0) for c in till.getdata()])      # without the wood round it
+    out = Image.new("RGBA", (w, back + front.height))
+    for x in range(14, w - 14, 28):
+        out.paste(front.crop((14, 0, 14 + min(28, w - 14 - x), front.height)), (x, back))
+    out.paste(front.crop((0, 0, 14, front.height)), (0, back))
+    out.paste(front.crop((42, 0, 56, front.height)), (w - 14, back))
+    for x in tills:
+        out.alpha_composite(till, (x - 8, back + 2))
+    for x, there in ((0, left), (w - 14, right)):
+        if there:
+            row = Image.new("RGBA", (14, 1))
+            row.paste(front.crop((0, 8, 7, 9)), (0, 0))
+            row.paste(front.crop((49, 8, 56, 9)), (7, 0))
+            for y in range(back + 3):
+                out.paste(row, (x, y))
+            inner = x + 13 if x == 0 else x
+            out.paste(front.crop((20, 2, 21, 5)), (inner, back + 3))
+    return out
 
 
 def desk(w, colour="brown", sides=0):

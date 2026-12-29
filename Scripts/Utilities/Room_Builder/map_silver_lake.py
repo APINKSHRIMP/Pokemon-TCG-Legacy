@@ -1,16 +1,17 @@
-"""Port Silver Lake: a wide, quiet lake in a pine wood, with one path all the way round it.
+"""Port Silver Lake: a wide, quiet lake in grounds as well kept as a castle's, with a thick wood of firs all round them
+and one path all the way round the water.
 
-In from the south under the arch. The fishing pier is long and thin and comes down from the north shore, the boathouse
+In from the south under the arch, between clipped hedges. The fishing pier is long and thin and comes down from the north shore, the boathouse
 stands on its stilts in the west, the stream leaves under the bridge in the east and the picnic is on the grass by the arch.
 """
 import math
 
 import numpy as np
-from PIL import ImageDraw, ImageFilter
+from PIL import ImageChops, ImageDraw, ImageFilter
 
 from drawn import drawn
 from room_kit import Image
-from town_kit import Town, ch, flower, ramp, recolour
+from town_kit import T, Town, ch, flower, ramp, recolour
 
 W, H = 2560, 1760
 CX, CY = 1280, 800
@@ -22,6 +23,9 @@ ISLANDS = [(930, 700, 116, 54), (1640, 980, 92, 44)]
 PIER = (1280, 292, 610)                                        # middle, top, how far out
 JETTY = (590, 790, 660, 838)
 PICNIC = (1660, 1452)
+
+BEDS = (56, 124, 237, 303)                                     # flower beds, by their angle on the path
+FISHING = (1160, 540, 1920, 800)                               # the lines and the fish that come to them
 
 GRAVEL = recolour(ch(24, 26, 26, 28, False), ramp((0, (150, 148, 152)), (105, (166, 164, 168)), (124, (186, 184, 186)), (135, (200, 198, 198)), (150, (216, 215, 214))))
 FOAM, SAND, WET, LIP = (208, 236, 238), (206, 200, 180), (170, 170, 158), (78, 130, 110)
@@ -237,8 +241,9 @@ def furniture(t):
         x, y = on(PATH, a, 50)
         t.build(drawn("31_city_street", 3, 36), x, y + 4, depth=10)
         taken(t, x - 26, y - 24, x + 26, y + 10)
-    t.build(drawn("31_city_street", 4, 15), CX + 84, 1382, depth=8)
-    taken(t, CX + 72, 1350, CX + 96, 1386)
+    x, y = on(PATH, 328, 50)
+    t.build(drawn("31_city_street", 4, 15), x + 32, y + 2, depth=8)
+    taken(t, x + 22, y - 28, x + 42, y + 6)
     t.post("Sign_Deck", "Fishing Pier\nPlease throw back anything bigger than you.", PIER[0] + 44, 312)
     t.post("Sign_Fountain", "The Silver Fountain\nOn from breakfast until bedtime. Stand downwind for a free wash.", *(v + 0 for v in on(SHORE, 82, 42)))
     t.post("Sign_Swim", "No Swimming\nThe water's freezing and the Magikarp stare.", *on(SHORE, 128, 42))
@@ -270,23 +275,77 @@ def people(t):
     t.person("Lake Jogger", *on(PATH, 180))
 
 
+def soft(im):
+    """The bright green and the black edges of the drawn plants, brought down to the colours of these lawns."""
+    return recolour(im, lambda c: (38, 66, 64) if sum(c) < 130 else (c[0] * 0.72, c[1] * 0.9, c[2] * 0.95 + 26) if c[1] > c[2] * 1.3 and c[1] >= c[0] * 0.95 else c)
+
+
+def bed(t, cx, cy, w, h, *kinds):
+    """A raised flower bed: a low stone edge, dark earth and the flowers in rows, a colour to a row."""
+    x0, y0 = cx - w // 2, cy - h // 2
+    t.ground.alpha_composite(Image.new("RGBA", (w - 6, 4), (30, 50, 60, 90)), (x0 + 5, y0 + h - 1))
+    for inset, colour in enumerate(((92, 104, 112), (206, 210, 208), (160, 166, 168), (84, 72, 70), (112, 92, 82))):
+        t.ground.paste(colour + (255,), (x0 + inset, y0 + inset), t.rounded(w - inset * 2, h - inset * 2, 9 - inset))
+    rows = max(1, (h - 10) // 13)
+    for row in range(rows):
+        im = flower(kinds[row % len(kinds)])
+        many = (w - 16) // 15 - row % 2
+        for i in range(many):
+            t.ground.alpha_composite(im, (cx - (many * 15 - 15) // 2 + i * 15 - im.width // 2, y0 + 6 + row * 13))
+    t.solid(x0 + 2, y0 + 2, w - 4, h - 8)
+    taken(t, x0 - 8, y0 - 8, x0 + w + 8, y0 + h + 8)
+
+
+def gardens(t):
+    """Four beds by the path, and a hedge with a bed in front of it on either side of the arch."""
+    for a, kinds in zip(BEDS, ((3, 9, 3), (1, 9, 1), (6, 9, 6), (4, 9, 4))):
+        x, y = on(PATH, a, 74)
+        bed(t, x, y, 92, 50, *kinds)
+        for side in (-1, 1):
+            t.set("topiary_tall", x + side * 60, y + 24, depth=8, inset=3)
+            taken(t, x + side * 60 - 10, y - 12, x + side * 60 + 10, y + 28)
+    for side, kinds in ((-1, (6, 9)), (1, (3, 9))):
+        middle = CX + side * 176
+        t.hedge(middle - 56, 1506, middle + 56, 1530)
+        t.solid(middle - 56, 1506, 112, 18)
+        bed(t, middle, 1484, 104, 38, *kinds)
+        taken(t, middle - 62, 1500, middle + 62, 1536)
+
+
 def growing(t):
-    """Lily pads and stones in the water; flowers on the islands and a few drifts of them in the grass."""
+    """What grows by itself: lily pads, reeds and irises along the banks and round the islands, a few drifts of flowers."""
     w = t.where
-    pads = [ch(24, 42, 25, 43), ch(25, 42, 26, 43), ch(24, 43, 25, 44), ch(25, 43, 26, 44)]
-    for a, out in ((24, -56), (104, -52), (150, -60), (206, -54), (305, -50)):
-        cx, cy = on(SHORE, a, out)
-        for _ in range(8):
-            x, y = cx + round(t.rng.gauss(0, 24)), cy + round(t.rng.gauss(0, 15))
-            if w["lake"][y - 12:y + 12, x - 12:x + 12].all() and free(t, x - 9, y - 9, x + 9, y + 9):
-                t.flat(t.rng.choice(pads), x, y)
-                taken(t, x - 9, y - 9, x + 9, y + 9)
+    taken(t, *FISHING)
+    pads = [soft(drawn("218_swamp", n, wide)) for n, wide in ((6, 38), (7, 28), (8, 22), (9, 28), (10, 15))]
+    spots = [(on(SHORE, a, out), 7) for a, out in ((24, -54), (100, -46), (150, -58), (206, -54), (301, -46), (72, -48), (252, -48))]
+    spots += [((ISLANDS[0][0] - 60, ISLANDS[0][1] + 84), 4), ((ISLANDS[0][0] + 128, ISLANDS[0][1] - 30), 3), ((ISLANDS[1][0] + 40, ISLANDS[1][1] + 72), 4)]
+    for (cx, cy), count in spots:
+        for _ in range(count):
+            x, y = cx + round(t.rng.gauss(0, 34)), cy + round(t.rng.gauss(0, 13))
+            im = t.rng.choice(pads)
+            r, d = im.width // 2 + 3, im.height // 2 + 2
+            if w["lake"][y - d - 6:y + d + 6, x - r - 6:x + r + 6].all() and free(t, x - r, y - d, x + r, y + d):
+                t.flat(im, x, y)
+                taken(t, x - r, y - d, x + r, y + d)
+    reeds = [soft(drawn("218_swamp", n, wide)) for n, wide in ((3, 24), (4, 17), (5, 18))]
+    for a in (12, 30, 80, 92, 102, 140, 156, 200, 214, 244, 290, 300, 322, 350):
+        cx, cy = on(SHORE, a, -10)
+        for k in range(-2, 3):
+            x, y = cx + k * 15 + t.rng.randrange(-3, 4), cy + abs(k) * 2 + t.rng.randrange(-4, 9)
+            im = reeds[0] if k == 0 else t.rng.choice(reeds[1:])
+            if w["lake"][y - 5:y + 1, x - 5:x + 5].all() and free(t, x - 8, y - 22, x + 8, y + 2):
+                t.ground.alpha_composite(im, (x - im.width // 2, y - im.height))
+                if k in (-1, 2):      # an iris among them
+                    t.ground.alpha_composite(flower(2), (x - 6, y - 17))
+                taken(t, x - 6, y - 10, x + 6, y + 2)
     for a, out, n, wide in ((36, -42, 5, 40), (40, -60, 7, 20), (160, -40, 4, 48), (230, -40, 5, 38), (234, -58, 7, 20), (336, -44, 4, 46), (330, -62, 6, 26)):
         x, y = on(SHORE, a, out)
         im = drawn("10_rock_pools", n, wide)
         t.ground.alpha_composite(Image.new("RGBA", (wide - 6, 5), (30, 70, 106, 120)), (x - wide // 2 + 3, y - 2))
         t.ground.alpha_composite(im, (x - wide // 2, y - im.height))
     for i, (x, y, a, b) in enumerate(ISLANDS):
+        t.tree(("silver_fir_dark", "teal_fir")[i], x - 8, y + 14, solid=False)
+        taken(t, x - 40, y - 50, x + 30, y + 22)
         for _ in range(26):
             u, v = x + round(t.rng.uniform(-a, a) * 0.8), y + round(t.rng.uniform(-b, b) * 0.7)
             if w["land"][v - 4:v + 18, u - 4:u + 20].all() and free(t, u, v, u + 13, v + 13):
@@ -295,7 +354,8 @@ def growing(t):
     grass = w["open"] & ~w["path"] & ~w["lake"] & ~w["stream"] & ~w["land"]
     for _ in range(3):
         grass = grass & shift(grass, 3, 0) & shift(grass, -3, 0) & shift(grass, 0, 3) & shift(grass, 0, -3)
-    for x, y, kind in ((1010, 1420, 1), (1520, 1500, 5), (1830, 1300, 3), (2010, 1100, 1), (2060, 560, 5), (1640, 262, 3), (900, 262, 1), (470, 520, 5), (390, 990, 3), (640, 1270, 5), (1720, 1240, 1), (880, 1500, 3)):
+    for x, y, kind in ((1010, 1420, 1), (1560, 1510, 5), (1830, 1300, 3), (2010, 1100, 1), (2060, 560, 5), (1640, 262, 3), (900, 262, 1), (470, 520, 5), (390, 990, 3), (640, 1270, 5), (880, 1500, 3),
+                       (1930, 1010, 3), (640, 1040, 5), (690, 540, 3), (1880, 540, 1)):
         for _ in range(9):
             u, v = x + round(t.rng.gauss(0, 30)), y + round(t.rng.gauss(0, 17))
             if 0 < v < t.h - 18 and grass[v:v + 16, u:u + 16].all() and free(t, u, v, u + 14, v + 14):
@@ -304,21 +364,42 @@ def growing(t):
 
 
 def woods(t):
-    """Pines with a round tree here and there, in rows with room between them."""
-    open_, wet = t.where["open"], t.where["stream"]
-    kinds = ("teal_fir", "teal_fir", "teal_fir", "teal_round")
-    for row, base in enumerate(range(52, t.h + 70, 60)):
-        for x in range(4 + (row % 2) * 32, t.w + 30, 64):
-            u, v = x + t.rng.randrange(-4, 5), base + t.rng.randrange(-4, 5)
-            left, right = max(0, u - 30), min(t.w, u + 30)
-            if not open_[max(0, v - 66):min(t.h, v + 6), left:right].any() and not wet[max(0, v - 40):v + 30, left:right].any():
-                t.tree(t.rng.choice(kinds), u, v, solid=False)
+    """Firs shoulder to shoulder in staggered rows, the lower row always in front, blue ones and green ones in drifts."""
+    shut = ~t.where["open"] & ~t.busy
+    wet, drift = t.where["stream"], noise(t, 150, 21)
+    feet, dim = np.zeros((t.h, t.w), dtype=bool), Image.new("L", (t.w, t.h), 0)
+    d = ImageDraw.Draw(dim)
+    for i, row in enumerate(range(-3, t.h // T, 2)):
+        for col in range(-4 + i % 2 * 2, t.w // T, 4):
+            x, y = col * T, row * T
+            x0, x1, y1 = max(0, x + 6), min(t.w, x + 54), min(t.h, y + 62)
+            if x1 <= x0 or not shut[max(0, y + 12):y1, x0:x1].all() or wet[max(0, y + 30):y1, x0:x1].any():
+                continue
+            v = drift[min(max(0, y + 40), t.h - 1), min(max(0, x + 30), t.w - 1)]
+            t.trees.append(("silver_fir_dark" if v > 0.22 else "teal_fir", col, row, False))
+            d.polygon(((x + 30, y), (x + 60, y + 58), (x, y + 58)), fill=255)
+            d.ellipse((x - 4, y + 34, x + 64, y + 72), fill=255)
+            feet[max(0, y + 26):min(t.h, y + 64), max(0, x):min(t.w, x + 60)] = True
+    # the gaps between them are shut as well, and dark
+    im = picture_of(feet).resize((t.w // 4, t.h // 4), Image.NEAREST).filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.MinFilter(11))
+    t.wood = np.asarray(im.resize((t.w, t.h), Image.NEAREST)) > 127
+    dim = dim.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(5)).point(lambda v: 255 if v > 150 else 0)
+    shade = ImageChops.darker(dim, picture_of(~wet & ~t.busy))
+    t.fill("moss_dark", 0, 0, t.w, t.h, shade)
+
+
+def hedge_ends(t):
+    """Clipped bushes where the lawn runs out between the wood and the stream."""
+    for x, base in ((2268, 778), (2296, 774)):
+        im = soft(drawn("92_trees", 10, 30))
+        t.build(im, x, base, depth=14)
 
 
 def walls(t):
     """Where nobody can walk: the woods and the water, but not the wood laid over it."""
     w = t.where
-    shut = ~w["open"] | w["lake"] | w["stream"] | w["land"]
+    near = np.asarray(picture_of(w["open"]).resize((t.w // 4, t.h // 4), Image.NEAREST).filter(ImageFilter.MaxFilter(17)).resize((t.w, t.h), Image.NEAREST)) > 127
+    shut = t.wood | ~near | w["lake"] | w["stream"] | w["land"]
     for x0, y0, x1, y1 in (t.pier, (JETTY[0] - 20, JETTY[1] + 8, JETTY[2] + 16, JETTY[3] - 6), t.bridge):
         shut[round(y0):round(y1), round(x0):round(x1)] = False
     t.block(picture_of(shut), 8)
@@ -343,8 +424,10 @@ def lake():
     t.take = lambda *box: taken(t, *box)
     furniture(t)
     people(t)
+    gardens(t)
     growing(t)
     woods(t)
+    hedge_ends(t)
     walls(t)
     t.spawn = (CX, 1700)
     return t

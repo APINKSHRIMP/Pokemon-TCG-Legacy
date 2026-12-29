@@ -400,6 +400,11 @@ def first_tiles():
     return out, places
 
 
+def tile_shows(i, j):
+    """Whether there is anything on this tile of the fixed picture."""
+    return first_tiles()[0].crop((i * T, j * T, i * T + T, j * T + T)).getchannel("A").getbbox() is not None
+
+
 class Town(Area):
     def __init__(self, name, cols, rows, seed=7):
         super().__init__(name, cols, rows)
@@ -659,7 +664,8 @@ class Town(Area):
         return first_tiles()[0]
 
     def more_layers(self):
-        """Each tree's foot goes under people, its crown over them; trees that overlap get layers of their own."""
+        """Each tree's foot goes under people, its crown over them. Trees that overlap share as few layers as they can:
+        every tile of a tree goes one layer above whatever is in its cell already."""
         _, places = first_tiles()
         layers = [("Grass", -4, self.peel()[1])]
         for behind in (True, False):
@@ -668,12 +674,15 @@ class Town(Area):
                 if back != behind:
                     continue
                 px, py, w, h = places[name]
-                for part, into in ((range(h - 1, h), low), (range(0, h - 1), high)):
-                    cells = {(col + i, row + j): (py + j) * ACROSS + px + i for i in range(w) for j in part}
-                    at = max([k + 1 for k, taken in enumerate(into) if any(c in taken for c in cells)] or [0])
-                    if at == len(into):
-                        into.append({})
-                    into[at].update(cells)
+                for i in range(w):
+                    for j in range(h):
+                        into, cell = low if j == h - 1 else high, (col + i, row + j)
+                        if not tile_shows(px + i, py + j):
+                            continue
+                        at = next((k for k, taken in enumerate(into) if cell not in taken), len(into))
+                        if at == len(into):
+                            into.append({})
+                        into[at][cell] = (py + j) * ACROSS + px + i
             for parts, z, word in ((low, -2, "Trunks"), (high, 9 if behind else 11, "Crowns")):
                 for k, taken in enumerate(parts, 1):
                     cells = [(c, r, i) for (c, r), i in sorted(taken.items()) if 0 <= c < self.w // T and 0 <= r < self.h // T]

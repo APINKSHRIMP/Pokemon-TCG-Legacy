@@ -225,8 +225,8 @@
       "group": "static_2",
       "pattern": "idle_random",
       "at": [
-        2707,
-        1245
+        2070,
+        1060
       ],
       "tables": {
         "Morning": {
@@ -273,8 +273,8 @@
       "group": "static_3",
       "pattern": "idle_random",
       "at": [
-        1262,
-        1775
+        1010,
+        1470
       ],
       "tables": {
         "Morning": {
@@ -321,8 +321,8 @@
       "group": "static_4",
       "pattern": "idle_random",
       "at": [
-        2012,
-        416
+        2010,
+        490
       ],
       "tables": {
         "Morning": {
@@ -369,8 +369,8 @@
       "group": "static_5",
       "pattern": "idle_random",
       "at": [
-        552,
-        1257
+        640,
+        1225
       ],
       "tables": {
         "Morning": {
@@ -417,8 +417,8 @@
       "group": "static_6",
       "pattern": "idle_random",
       "at": [
-        2314,
-        1661
+        1860,
+        1250
       ],
       "tables": {
         "Morning": {
@@ -464,8 +464,8 @@
       "group": "flock_1",
       "template": "bird_flock",
       "at": [
-        970,
-        483
+        930,
+        385
       ],
       "tables": {
         "Morning": {
@@ -518,15 +518,15 @@
       "id": "surfacing_1",
       "template": "surfacing",
       "at": [
-        1400.0,
-        1545.0
+        1100.0,
+        1120.0
       ],
       "group": "surfacing_1",
       "region": [
-        1330,
-        1500,
-        1470,
-        1590
+        1030,
+        1075,
+        1170,
+        1165
       ],
       "tables": {
         "Morning": {
@@ -591,15 +591,15 @@
       "id": "surfacing_2",
       "template": "surfacing",
       "at": [
-        1570.0,
-        1565.0
+        1440.0,
+        1120.0
       ],
       "group": "surfacing_2",
       "region": [
-        1500,
-        1520,
-        1640,
-        1610
+        1370,
+        1075,
+        1510,
+        1165
       ],
       "tables": {
         "Morning": {
@@ -664,15 +664,15 @@
       "id": "surfacing_3",
       "template": "surfacing",
       "at": [
-        1465.0,
-        1470.0
+        1265.0,
+        1055.0
       ],
       "group": "surfacing_3",
       "region": [
-        1330,
-        1440,
-        1600,
-        1500
+        1130,
+        1030,
+        1400,
+        1080
       ],
       "tables": {
         "Morning": {
@@ -737,15 +737,15 @@
       "id": "surfacing_4",
       "template": "surfacing",
       "at": [
-        2330.0,
-        1170.0
+        1850.0,
+        855.0
       ],
       "group": "surfacing_4",
       "region": [
-        2230,
-        1080,
-        2430,
-        1260
+        1780,
+        810,
+        1920,
+        900
       ],
       "tables": {
         "Morning": {
@@ -822,15 +822,15 @@
       "id": "surfacing_5",
       "template": "surfacing",
       "at": [
-        1025.0,
-        1275.0
+        860.0,
+        1010.0
       ],
       "group": "surfacing_5",
       "region": [
-        900,
-        1190,
-        1150,
-        1360
+        780,
+        940,
+        940,
+        1080
       ],
       "tables": {
         "Morning": {
@@ -907,14 +907,14 @@
       "id": "surfacing_6",
       "template": "surfacing",
       "at": [
-        1120.0,
+        1125.0,
         770.0
       ],
       "group": "surfacing_6",
       "region": [
-        1000,
+        1070,
         700,
-        1240,
+        1180,
         840
       ],
       "tables": {
@@ -992,15 +992,15 @@
       "id": "surfacing_7",
       "template": "surfacing",
       "at": [
-        2060.0,
-        1160.0
+        1120.0,
+        480.0
       ],
       "group": "surfacing_7",
       "region": [
-        1960,
-        1080,
-        2160,
-        1240
+        1040,
+        440,
+        1200,
+        520
       ],
       "tables": {
         "Morning": {
@@ -1077,8 +1077,8 @@
       "id": "skittish_1",
       "template": "skittish",
       "at": [
-        679,
-        679
+        560,
+        640
       ],
       "group": "skittish_1",
       "flee": [
@@ -1140,8 +1140,8 @@
       "id": "skittish_2",
       "template": "skittish",
       "at": [
-        2527,
-        707
+        2200,
+        640
       ],
       "group": "skittish_2",
       "flee": [
@@ -1199,8 +1199,8 @@
       "id": "skittish_3",
       "template": "skittish",
       "at": [
-        2567,
-        1430
+        1960,
+        1150
       ],
       "group": "skittish_3",
       "flee": [
