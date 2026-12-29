@@ -997,6 +997,396 @@
       }
     ]
   },
+  "ex_theme_decks": {
+    "kind": "theme_deck",
+    "title": "EX Theme Decks",
+    "pages": [
+      {
+        "title": "Ruby & Sapphire",
+        "kind": "theme_deck",
+        "columns": 2,
+        "items": [
+          {
+            "name": "ex1_Ruby",
+            "cost": 700
+          },
+          {
+            "name": "ex1_Sapphire",
+            "cost": 700
+          }
+        ]
+      },
+      {
+        "title": "Sandstorm",
+        "kind": "theme_deck",
+        "columns": 2,
+        "items": [
+          {
+            "name": "ex2_Caravan",
+            "cost": 700
+          },
+          {
+            "name": "ex2_Oasis",
+            "cost": 700
+          }
+        ]
+      },
+      {
+        "title": "Dragon",
+        "kind": "theme_deck",
+        "columns": 2,
+        "flag": "ex_mini_desert",
+        "items": [
+          {
+            "name": "ex3_FireFang",
+            "cost": 700
+          },
+          {
+            "name": "ex3_WindBlast",
+            "cost": 700
+          }
+        ]
+      },
+      {
+        "title": "Magma vs Aqua",
+        "kind": "theme_deck",
+        "columns": 2,
+        "flag": "ex_mini_camp",
+        "items": [
+          {
+            "name": "ex4_Team Magma",
+            "cost": 700
+          },
+          {
+            "name": "ex4_Team Aqua",
+            "cost": 700
+          }
+        ]
+      },
+      {
+        "title": "Hidden Legends",
+        "kind": "theme_deck",
+        "columns": 2,
+        "flag": "ex_mini_desert",
+        "items": [
+          {
+            "name": "ex5_Forest Guardian",
+            "cost": 700
+          },
+          {
+            "name": "ex5_Wish Maker",
+            "cost": 700
+          }
+        ]
+      },
+      {
+        "title": "FireRed & LeafGreen",
+        "kind": "theme_deck",
+        "columns": 2,
+        "flag": "ex_mini_city",
+        "items": [
+          {
+            "name": "ex6_FireRed",
+            "cost": 700
+          },
+          {
+            "name": "ex6_LeafGreen",
+            "cost": 700
+          }
+        ]
+      },
+      {
+        "title": "Rocket Returns",
+        "kind": "theme_deck",
+        "columns": 2,
+        "flag": "ex_mini_camp",
+        "items": [
+          {
+            "name": "ex7_James",
+            "cost": 700
+          },
+          {
+            "name": "ex7_Jessie",
+            "cost": 700
+          }
+        ]
+      },
+      {
+        "title": "Deoxys",
+        "kind": "theme_deck",
+        "columns": 2,
+        "flag": "ex_mini_space",
+        "items": [
+          {
+            "name": "ex8_Jetstream",
+            "cost": 700
+          },
+          {
+            "name": "ex8_Starcharge",
+            "cost": 700
+          }
+        ]
+      },
+      {
+        "title": "Emerald",
+        "kind": "theme_deck",
+        "columns": 2,
+        "flag": "ex_mini_space",
+        "items": [
+          {
+            "name": "ex9_Hydrobloom",
+            "cost": 700
+          },
+          {
+            "name": "ex9_Wildfire",
+            "cost": 700
+          }
+        ]
+      },
+      {
+        "title": "Unseen Forces",
+        "kind": "theme_deck",
+        "columns": 2,
+        "flag": "ex_mini_city",
+        "items": [
+          {
+            "name": "ex10_Golden Sky",
+            "cost": 700
+          },
+          {
+            "name": "ex10_Silvery Ocean",
+            "cost": 700
+          }
+        ]
+      },
+      {
+        "title": "Power Keepers",
+        "kind": "theme_deck",
+        "columns": 2,
+        "flag": "ex_minis",
+        "items": [
+          {
+            "name": "ex16_Dark Blast",
+            "cost": 700
+          },
+          {
+            "name": "ex16_Mind Game",
+            "cost": 700
+          }
+        ]
+      }
+    ]
+  },
+  "holon_theme_decks": {
+    "kind": "theme_deck",
+    "title": "Holon Theme Decks",
+    "pages": [
+      {
+        "title": "Legend Maker",
+        "kind": "theme_deck",
+        "columns": 2,
+        "items": [
+          {
+            "name": "ex12_Groundbreaker",
+            "cost": 700
+          },
+          {
+            "name": "ex12_Shadowquake",
+            "cost": 700
+          }
+        ]
+      },
+      {
+        "title": "Delta Species",
+        "kind": "theme_deck",
+        "columns": 2,
+        "flag": "ex_mini_forest",
+        "items": [
+          {
+            "name": "ex11_Breakthrough",
+            "cost": 700
+          },
+          {
+            "name": "ex11_Steeplechase",
+            "cost": 700
+          }
+        ]
+      },
+      {
+        "title": "Holon Phantoms",
+        "kind": "theme_deck",
+        "columns": 2,
+        "flag": "ex_mini_forest",
+        "items": [
+          {
+            "name": "ex13_FireMist",
+            "cost": 700
+          },
+          {
+            "name": "ex13_FloodRush",
+            "cost": 700
+          }
+        ]
+      },
+      {
+        "title": "Crystal Guardians",
+        "kind": "theme_deck",
+        "columns": 2,
+        "flag": "ex_boss_village",
+        "items": [
+          {
+            "name": "ex14_Earth Shower",
+            "cost": 700
+          },
+          {
+            "name": "ex14_Green Cyclone",
+            "cost": 700
+          },
+          {
+            "name": "ex14_Storm Surge",
+            "cost": 700
+          }
+        ]
+      },
+      {
+        "title": "Dragon Frontiers",
+        "kind": "theme_deck",
+        "columns": 2,
+        "flag": "ex_boss_village",
+        "items": [
+          {
+            "name": "ex15_Power Wave",
+            "cost": 700
+          },
+          {
+            "name": "ex15_Shadow Blaze",
+            "cost": 700
+          }
+        ]
+      }
+    ]
+  },
+  "ex_points_shop": {
+    "kind": "sleeve",
+    "title": "Battle Points Shop",
+    "league_points": true,
+    "pages": [
+      {
+        "title": "Sleeves",
+        "kind": "sleeve",
+        "columns": 5,
+        "items": [
+          {
+            "name": "Jirachi",
+            "lp_cost": 150
+          },
+          {
+            "name": "Latias_Latios_3",
+            "lp_cost": 150
+          },
+          {
+            "name": "Solrock_Lunatone",
+            "lp_cost": 150
+          },
+          {
+            "name": "Gardevoir",
+            "lp_cost": 150
+          },
+          {
+            "name": "Energies",
+            "lp_cost": 150
+          },
+          {
+            "name": "Energies_2",
+            "lp_cost": 150
+          },
+          {
+            "name": "Pokemon_Sprites",
+            "lp_cost": 150
+          },
+          {
+            "name": "Raichu_2",
+            "lp_cost": 150
+          },
+          {
+            "name": "Togepi_2",
+            "lp_cost": 150
+          },
+          {
+            "name": "Muk",
+            "lp_cost": 150
+          },
+          {
+            "name": "Eeveelutions_2",
+            "lp_cost": 250
+          },
+          {
+            "name": "Eeveelutions_3",
+            "lp_cost": 250
+          },
+          {
+            "name": "Eeveelutions_5",
+            "lp_cost": 250
+          },
+          {
+            "name": "Ancient",
+            "lp_cost": 250
+          },
+          {
+            "name": "Floral_Flurry",
+            "lp_cost": 250
+          }
+        ]
+      },
+      {
+        "title": "Coins",
+        "kind": "coin",
+        "columns": 5,
+        "items": [
+          {
+            "name": "Treeko Green",
+            "lp_cost": 150
+          },
+          {
+            "name": "Torchic Red",
+            "lp_cost": 150
+          },
+          {
+            "name": "Combusken Red",
+            "lp_cost": 150
+          },
+          {
+            "name": "Blaziken Red",
+            "lp_cost": 150
+          },
+          {
+            "name": "Salamance Blue",
+            "lp_cost": 150
+          },
+          {
+            "name": "Rayquaza Green",
+            "lp_cost": 300
+          },
+          {
+            "name": "Deoxys Silver",
+            "lp_cost": 300
+          },
+          {
+            "name": "Treeko Torchic Mudkip Gold",
+            "lp_cost": 300
+          },
+          {
+            "name": "Blaziken Gold",
+            "lp_cost": 300
+          },
+          {
+            "name": "Salamance Gold",
+            "lp_cost": 300
+          }
+        ]
+      }
+    ]
+  },
   "gold_inn_food": {
     "kind": "food",
     "title": "The Gold Pan",

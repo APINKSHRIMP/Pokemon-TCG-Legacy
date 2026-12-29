@@ -1,0 +1,133 @@
+{
+ "map": "EX_Hotel",
+ "code": "Hotel",
+ "coin": "EX Hotel",
+ "emblems": [
+  "lantern",
+  "cup"
+ ],
+ "days": 6,
+ "crowd": [
+  1,
+  2,
+  2,
+  2
+ ],
+ "npcs": [
+  {
+   "name": "Receptionist Cressida",
+   "look": "f 1 black|formal blue|pencil skirt navy|light|flower red|notebook 8",
+   "colour": "dark_blue",
+   "at": "Receptionist",
+   "move": "idle_down",
+   "says": {
+    "meet": "Room 9's up in the lift, second door along. There's only the one door. We say second because it sounds bigger.",
+    "repeat": "Sleep well? The pillow's from Port Silver. It misses it."
+   },
+   "interact_facing": "any"
+  },
+  {
+   "name": "Hotel Guest Archibold",
+   "look": "m 4 white|classy wine|classy black|pale|glasses blue|newspaper 19",
+   "colour": "dark_red",
+   "at": "Sofa_1",
+   "move": "idle_down",
+   "says": {
+    "meet": "I came for the opening night. I sat down. I'm not getting up again, I've seen what it's like out there. It's all standing.",
+    "repeat": "You'd have to buy me a new sofa."
+   },
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "key",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_chairs_2"
+      }
+     ],
+     "first": "They tried to give me one of the new chairs. I said I'd wait until it had four legs.",
+     "after": "I've started charging people to look at it. The sofa."
+    }
+   ]
+  },
+  {
+   "name": "Hotel Guest Philomela",
+   "look": "f 2 white|turtleneck magenta|long skirt black|medium||teapot 32",
+   "colour": "light_red",
+   "at": "Sofa_3",
+   "move": "idle_down",
+   "says": {
+    "meet": "Breakfast's in the lift. It's on the way up. If you want seconds you go down again.",
+    "repeat": "I've had toast on every floor. There are two floors."
+   },
+   "times": "M,A",
+   "reactions": [
+    {
+     "id": "key",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_chairs_2"
+      }
+     ],
+     "first": "We've got one of Scott's new chairs in the lift now! It's a table. But it's a start.",
+     "after": "I sat on it. It's a table."
+    }
+   ]
+  }
+ ],
+ "opponents": [
+  {
+   "name": "Night Porter Lazarus",
+   "look": "m 1 white|vest blue|formal blue|dark|youngster blue|lantern 47",
+   "colour": "black",
+   "at": "Spot_1",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Lights Out",
+   "cards": "4 ex2-61, 3 ex2-4, 3 ex2-10, 3 ex2-69, 2 ex2-55, 2 ex2-8, 2 ex2-26, 4 ex1-89, 3 ex1-92, 3 ex1-86, 2 ex1-91, 2 ex1-82, 2 ex2-87, 3 ex1-93, 22 ex1-107",
+   "says": {
+    "meet": "I work nights. This is my evening. You're my breakfast.",
+    "repeat": "Shh. People are asleep. It's three in the afternoon.",
+    "first_win": "I'm off to bed.",
+    "rematch_win": "I've seen worse. It was dark, so I'm not sure.",
+    "loss": "Good night!"
+   }
+  },
+  {
+   "name": "Zookeeper Anselm",
+   "look": "m 2 green|t-shirt green|pants and boots beige|light|straw hat|bucket 49",
+   "colour": "dark_green",
+   "at": "Spot_5",
+   "stars": 2,
+   "prizes": 3,
+   "deck": "Feeding Time",
+   "cards": "4 ex3-60, 3 ex3-32, 3 ex3-51, 2 ex3-48, 3 ex3-54, 2 ex3-3, 3 ex1-48, 1 ex1-14, 4 ex1-89, 3 ex1-92, 3 ex1-86, 2 ex1-91, 2 ex1-82, 2 ex1-90, 23 ex1-106",
+   "says": {
+    "meet": "A Snorlax has got my coat on. I'm not getting it back. Would you?",
+    "repeat": "It suits it. Everybody says so.",
+    "first_win": "They'll have to feed themselves today.",
+    "rematch_win": "I'm going to stand in with the Wailmer. They understand.",
+    "loss": "Down in one!"
+   }
+  },
+  {
+   "name": "Dragon Dancer Valentina",
+   "look": "f 4 red|classy wine|evening wine|medium|flower red|flag 48",
+   "colour": "dark_red",
+   "at": "Spot_2",
+   "stars": 4,
+   "prizes": 4,
+   "deck": "Second Half of the Dragon",
+   "cards": "4 ex3-50, 3 ex3-42, 2 ex3-10, 3 ex3-26, 2 ex3-14, 3 ex3-75, 2 ex3-2, 4 ex1-89, 3 ex1-92, 3 ex1-86, 3 ex1-82, 2 ex2-88, 1 ex1-91, 3 ex2-93, 11 ex1-108, 11 ex1-106",
+   "says": {
+    "meet": "I'm the back legs. It's a very important part of the dragon.",
+    "repeat": "They've made me the middle. It's going well.",
+    "first_win": "My half's fine. It's the front half that lost.",
+    "rematch_win": "I'll be in here if you need me. I can't get out.",
+    "loss": "And everybody bows! Both ends!"
+   }
+  }
+ ]
+}

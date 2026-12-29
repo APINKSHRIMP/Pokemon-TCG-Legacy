@@ -1,0 +1,301 @@
+class_name ExLeague
+extends RefCounted
+## THE POKEMON EX LEAGUE (chapter 3) AND HOLON (chapter 4) -- both are the second player's. What the two regions share: who the
+## minibosses and bosses of each area are and what beating them opens, the packs on the shelves, the planes, the doors that
+## are still shut, and which cards may be played. Their scenes are in ExDays.
+##
+## Beating somebody in AREAS raises flags: ex_mini_<area>, ex_boss_<area>, then ex_minis / ex_bosses once the four of the
+## League are all done, ex_elite after the Elite Four and ex_champion after the last final. Characters files put people
+## there with "requires": "flag: ex_minis".
+
+const HUB := "EX_Hub"
+const SHOP := "EX_Card_Shop"
+const HOTEL := "EX_Hotel"
+const HOTEL_ROOM := "EX_Hotel_Room"
+const ELITE_HALL := "EX_Elite_Hall"
+## Each opens once everybody before it has been beaten.
+const CHAMBERS := ["EX_Elite_Sidney", "EX_Elite_Phoebe", "EX_Elite_Glacia", "EX_Elite_Drake", "EX_Elite_Final"]
+const CAMP := "EX_Camp"
+const DESERT := "EX_Desert"
+const SPACE := "EX_Space"
+const CITY := "EX_City"
+const FOREST := "Holon_Mirage_Forest"
+const VILLAGE := "Holon_Village"
+const ISLAND := "Holon_Crystal_Island"
+
+const MINI_FLAG := "ex_mini_%s"
+const BOSS_FLAG := "ex_boss_%s"
+const FIRST_MINI_FLAG := "ex_first_mini"
+const MINIS_FLAG := "ex_minis"
+const BOSSES_FLAG := "ex_bosses"
+const ELITE_FLAG := "ex_elite"
+const CHAMPION_FLAG := "ex_champion"
+const HOLON_FLAG := "holon_invited"
+const HOLON_DONE_FLAG := "holon_champion"
+
+## area -> `mini` and `boss` {who: [names], need: how many of them}, and the sets each opens.
+const AREAS := {
+	"camp": {"map": CAMP, "mini": {"who": ["Team Aqua Leader Archie", "Team Magma Leader Maxie"], "need": 1}, "sets": ["ex4", "ex7"],
+		"boss": {"who": ["Businessman Giovanni", "Rocket Partner Archie", "Rocket Partner Maxie"], "need": 3}},
+	"desert": {"map": DESERT, "mini": {"who": ["Dig Leader Cassandra"], "need": 1}, "sets": ["ex3", "ex5"],
+		"boss": {"who": ["Tomb Keeper Obadiah", "Tomb Keeper Isidora", "Tomb Keeper Ferdinand"], "need": 3}},
+	"space": {"map": SPACE, "mini": {"who": ["Mission Controller Octavia"], "need": 1}, "sets": ["ex8", "ex9"],
+		"boss": {"who": ["Psychic Twin Tate", "Psychic Twin Liza"], "need": 2}},
+	"city": {"map": CITY, "mini": {"who": ["Kimono Sister Umeko", "Kimono Sister Sayo", "Kimono Sister Kikyo", "Kimono Sister Azami", "Kimono Sister Hagi"], "need": 3},
+		"sets": ["ex6", "ex10"], "boss": {"who": ["City Leader Misty", "City Leader Sabrina"], "need": 2}},
+	"forest": {"map": FOREST, "mini": {"who": ["Nearly There Algernon"], "need": 1}, "sets": ["ex11", "ex13"]},
+	"village": {"map": VILLAGE, "boss": {"who": ["Holon Head Researcher"], "need": 1}, "sets_after_boss": ["ex14", "ex15"]},
+	"island": {"map": ISLAND, "boss": {"who": ["Crystal Champion"], "need": 1}},
+}
+const LEAGUE_AREAS := ["camp", "desert", "space", "city"]
+const ELITE := ["Elite Four Sidney", "Elite Four Phoebe", "Elite Four Glacia", "Elite Four Drake"]
+const FINALISTS := ["Ellie In The Final", "Olly In The Final", "Alexander In The Final", "The First Player"]
+const STARTING_SETS := ["ex1", "ex2"]
+const LAST_SET := "ex16"
+
+const MINI_NOTICE := {
+	"camp": "You've settled the camp's argument! Well, half of it.\nTeam Magma vs Team Aqua and Team Rocket Returns packs are now on sale in the League's card shop.",
+	"desert": "You've beaten the digging club!\nDragon and Hidden Legends packs are now on sale in the League's card shop.",
+	"space": "You've beaten Mission Control!\nDeoxys and Emerald packs are now on sale in the League's card shop.",
+	"city": "Three of the five sisters agree that you're good!\nFireRed & LeafGreen and Unseen Forces packs are now on sale in the League's card shop.",
+	"forest": "You're out of the woods!\nDelta Species and Holon Phantoms packs are now on sale in Holon.",
+}
+const MINIS_NOTICE := "All four areas know your name now!\nThe harder half of every area has opened, and Power Keepers packs are on sale in the League's card shop."
+const BOSS_NOTICE := {
+	"camp": "The camp is yours! There's a new badge drawn on the scoreboard, with a tent on it.",
+	"desert": "The three tombs have been beaten! There's a new badge drawn on the scoreboard, with a teacup on it.",
+	"space": "You've beaten the stars! There's a new badge drawn on the scoreboard, with a rocket on it.",
+	"city": "The city has bowed to you! There's a new badge drawn on the scoreboard, with a flower on it.",
+	"village": "The report is finished!\nCrystal Guardians and Dragon Frontiers packs are now on sale, and the boat to the crystal island is running.",
+}
+const BOSSES_NOTICE := "All four badges!\nThe doors of the Elite Hall are open."
+
+const FORMAT_EX := "ex"
+const FORMAT_HOLON := "holon"
+const FORMATS := [FORMAT_EX, FORMAT_HOLON]
+const HOLON_SETS := ["ex11", "ex12", "ex13", "ex14", "ex15"]
+const OTHER_EX_SETS := ["np", "pop1", "pop2", "pop3", "pop4", "pop5"]
+const CHIP_TEXT := {FORMAT_EX: "EX", FORMAT_HOLON: "Holon"}
+const RULE_TEXT := {
+	FORMAT_EX: "Only cards from the EX sets are allowed (basic Energy from any set is fine).",
+	FORMAT_HOLON: "Cards from outside go wrong in Holon. Only Legend Maker, Delta Species, Holon Phantoms, Crystal Guardians and Dragon Frontiers are allowed (basic Energy from any set is fine).",
+}
+
+const PILOT := "pilot"
+const SCOTT := "ex_scott"
+const SERVICES := [PILOT, SCOTT]
+const PLANE_HOURS := 3.0
+const PLANE_MARKER := "Plane_Arrival"
+## pilot -> where to, and what they say.
+const FLIGHTS := {
+	"Pilot Wilma": {"to": Travel.SILVER_DOCKS, "ask": "I fly to Port Silver and back. Three hours, one biscuit. Shall we go?"},
+	"Pilot Amelia": {"to": HUB, "ask": "The EX League's straight over there, about three hours. The seats go back, but only the one. Shall we go?"},
+	"Pilot Orville": {"to": FOREST, "ask": "Holon? Nobody can land at Holon, the compass goes round and round. I can put you down in the forest next to it. Shall we go?",
+		"shut": "This one goes to Holon. You need an invitation, and I need a compass that works."},
+	"Pilot Bessie": {"to": HUB, "ask": "Back to the EX League? I've left the engine running. I couldn't work out how to stop it. Shall we go?"},
+}
+const PLANE_LATE := "It's too dark to take off now. The runway's only lit by a man called Keith, and he's gone home. Come back in the morning."
+const PLANE_FOLLOWER := "Pokémon have to be in a Poké Ball for take-off. The last one pressed something. You'll have to take %s home first."
+
+const HALL_SHUT := "The Elite Hall's locked. There are four empty hooks on the door, for four badges."
+const HALL_NIGHT := "It's dark in there, and somebody's snoring. I'll come back in the morning."
+const CHAMBER_SHUT := "It won't open. There's a little sign. \"FINISH YOUR CARDS FIRST.\""
+const ROOM_SHUT := "I should ask at the desk first."
+const ISLAND_BOAT_HOURS := 1.0
+
+
+static func here() -> bool:
+	return Travel.region() in [Travel.EX, Travel.HOLON]
+
+
+static func format() -> String:
+	return FORMAT_HOLON if Travel.region() == Travel.HOLON else FORMAT_EX
+
+
+static func breaks(which: String, card_id: String) -> bool:
+	var set_id := card_id.get_slice("-", 0)
+	if which == FORMAT_HOLON:
+		return set_id not in HOLON_SETS
+	return not (set_id in OTHER_EX_SETS or GameDataManager.set_era(set_id) == "ex")
+
+
+# ============================================================
+# WHO HAS BEEN BEATEN
+# ============================================================
+
+static func has_beaten(who: String) -> bool:
+	return int(GameState.progress.get(GameState.OPPONENT_RECORD_KEY, {}).get(who, {}).get("w", 0)) > 0
+
+
+static func beaten_of(side: Dictionary) -> int:
+	return side.get("who", []).filter(has_beaten).size()
+
+
+## GameState.record_opponent_result: raises whatever this win completes.
+static func note_result(who: String, won: bool) -> void:
+	if not won or not here():
+		return
+	for area: String in AREAS:
+		for kind: String in ["mini", "boss"]:
+			var side: Dictionary = AREAS[area].get(kind, {})
+			if who in side.get("who", []) and beaten_of(side) >= int(side["need"]):
+				var flag: String = (MINI_FLAG if kind == "mini" else BOSS_FLAG) % area
+				if not GameState.has_flag(flag):
+					GameState.set_flag(flag)
+					if kind == "mini":
+						GameState.set_flag(FIRST_MINI_FLAG)
+					_tell((MINI_NOTICE if kind == "mini" else BOSS_NOTICE).get(area, ""))
+	_all_of(MINI_FLAG, MINIS_FLAG, MINIS_NOTICE)
+	_all_of(BOSS_FLAG, BOSSES_FLAG, BOSSES_NOTICE)
+	if ELITE.all(has_beaten):
+		GameState.set_flag(ELITE_FLAG)
+	if FINALISTS.all(has_beaten):
+		GameState.set_flag(CHAMPION_FLAG)
+	GameState.invalidate_set_unlocks()
+
+
+static func _all_of(each: String, all: String, words: String) -> void:
+	if not GameState.has_flag(all) and LEAGUE_AREAS.all(func(area: String) -> bool: return GameState.has_flag(each % area)):
+		GameState.set_flag(all)
+		_tell(words)
+
+
+const NOTICES := "ex_notices"
+
+static func _tell(words: String) -> void:
+	if words != "":
+		var waiting: Array = GameState.progress.get(NOTICES, [])
+		waiting.append(words)
+		GameState.progress[NOTICES] = waiting
+
+
+## What the last win opened, once the player is back on the map and nothing else is on screen.
+static func show_notices(map: BaseMapScene) -> void:
+	while is_instance_valid(map) and not (GameState.progress.get(NOTICES, []) as Array).is_empty():
+		await map.get_tree().create_timer(0.4).timeout
+		if not is_instance_valid(map) or MapManager.cutscene_active or MapManager.message_panel.visible or not map._player.can_move:
+			continue
+		var words: String = GameState.progress[NOTICES].pop_front()
+		GameState.save_progress()
+		SoundManagerScript.play_sfx(SoundManagerScript.SFX_gift_received)
+		MapManager.show_big_notice(words, func() -> void: MapManager.end_cutscene_message())
+
+
+# ============================================================
+# WHAT'S ON THE SHELVES
+# ============================================================
+
+static func packs_in_stock() -> Array:
+	if Travel.region() == Travel.HOLON:
+		return _holon_packs()
+	var stock := STARTING_SETS.duplicate()
+	for area: String in LEAGUE_AREAS:
+		if GameState.has_flag(MINI_FLAG % area):
+			stock.append_array(AREAS[area]["sets"])
+	stock.sort_custom(func(a: String, b: String) -> bool: return a.trim_prefix("ex").to_int() < b.trim_prefix("ex").to_int())
+	if GameState.has_flag(MINIS_FLAG):
+		stock.append(LAST_SET)
+	return stock
+
+
+static func _holon_packs() -> Array:
+	var stock := ["ex12"]
+	if GameState.has_flag(MINI_FLAG % "forest"):
+		stock.append_array(AREAS["forest"]["sets"])
+	if GameState.has_flag(BOSS_FLAG % "village"):
+		stock.append_array(AREAS["village"]["sets_after_boss"])
+	return stock
+
+
+# ============================================================
+# DOORS
+# ============================================================
+
+## Why a door here won't open just now ("" = it does).
+static func blocked_text(from_map: String, to_map: String) -> String:
+	if not here():
+		return ""
+	var chamber := CHAMBERS.find(to_map)
+	if chamber > 0 and CHAMBERS.find(from_map) < chamber:
+		return "" if ELITE.slice(0, chamber).all(has_beaten) else CHAMBER_SHUT
+	match to_map:
+		ELITE_HALL:
+			if from_map in CHAMBERS:
+				return ""
+			if not GameState.has_flag(BOSSES_FLAG):
+				return HALL_SHUT
+			return HALL_NIGHT if GameState.is_night_time() else ""
+		HOTEL_ROOM:
+			return "" if ExDays.seen("hotel") else ROOM_SHUT
+	return ""
+
+
+## Nobody battles until the player has a deck.
+static func no_opponents() -> bool:
+	return Travel.region() == Travel.EX and not ExDays.seen("arrive")
+
+
+# ============================================================
+# WHO TO TALK TO
+# ============================================================
+
+static func steps(npc: Node, seen: bool) -> Array:
+	if npc.npc_type == PILOT:
+		return _pilot_steps(npc)
+	return [{"text": scott_says(seen)}]
+
+
+static func _pilot_steps(npc: Node) -> Array:
+	var flight: Dictionary = FLIGHTS[npc.npc_name]
+	if flight["to"] == FOREST and (not GameState.has_flag(HOLON_FLAG) or not Travel.is_built(FOREST)):
+		return [{"text": flight["shut"]}]
+	if Travel.too_late():
+		return [{"text": PLANE_LATE}]
+	if GameState.get_follower() != "":
+		return [{"text": PLANE_FOLLOWER % PokemonHome.name_of(GameState.get_follower())}]
+	return [{"text": flight["ask"], "ask": true}]
+
+
+static func fly(pilot: String) -> void:
+	fly_to(FLIGHTS[pilot]["to"])
+
+
+static func fly_to(to_map: String, quick: bool = true) -> void:
+	var leaves := GameState.clock_hours()
+	Travel.pass_hours(PLANE_HOURS, {HUB: Travel.EX, FOREST: Travel.HOLON}.get(to_map, Travel.SILVER))
+	Travel.leave_for(to_map, PLANE_MARKER, TravelCrossing.PLANE, leaves, PLANE_HOURS, quick)
+
+
+## What Scott makes of how far the player has got.
+static func scott_says(seen: bool) -> String:
+	if GameState.has_flag(CHAMPION_FLAG):
+		return "Champion! I had a speech ready, and then I cried on it. Go anywhere, play anybody. It's your League now, mostly."
+	if GameState.has_flag(ELITE_FLAG):
+		return "You beat the Elite Four! There's just the final left. No, I'm not telling you who's in it. I've nearly told you twice."
+	if GameState.has_flag(BOSSES_FLAG):
+		return "Four badges! Straight up the steps, that's the Elite Hall. Sidney first, then Phoebe, then Glacia, then Drake. Wear something warm for Glacia."
+	if GameState.has_flag(MINIS_FLAG):
+		var bosses := LEAGUE_AREAS.filter(func(area: String) -> bool: return GameState.has_flag(BOSS_FLAG % area)).size()
+		return "The four areas have got their proper players out now, and there's a final boss in every one. You've got %d of the four badges. Bring your best deck, and maybe your second best." % bosses
+	var minis := LEAGUE_AREAS.filter(func(area: String) -> bool: return GameState.has_flag(MINI_FLAG % area)).size()
+	if minis > 0:
+		return "That's %d of the four areas! Win in the other %d and everybody stops going easy on you. They've promised me." % [minis, 4 - minis]
+	return "Camp to the east, desert to the west, space and the old city to the south. Every one has somebody in charge. Start wherever you like! I'd bring a hat for the desert." if seen \
+		else "I'm Scott! I arranged all of this. The arenas, the gates, the fountain, the queue. Everything except enough chairs."
+
+
+# ============================================================
+# WHO IS ON THE MAP
+# ============================================================
+
+const FIRST_PLAYER := "The First Player"
+
+## The player who came before stands in the final with their own name and face.
+static func recast(cast: Dictionary) -> Dictionary:
+	var first := SecondPlayer.other()
+	for section in ["opponents", "npcs"]:
+		for who: Dictionary in cast.get(section, []):
+			if who["name"] == FIRST_PLAYER:
+				who["friendly_name"] = str(first.get("name", "Champion"))
+				who["sprite"] = str(first.get("sprite", ""))
+	return cast

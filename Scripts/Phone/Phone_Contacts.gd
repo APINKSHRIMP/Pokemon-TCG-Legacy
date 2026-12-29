@@ -15,7 +15,8 @@ const HOME := "home"
 const KANTO := "kanto"
 const TRAVELLERS := ["Ellie", "Olly", "Alexander", "Mum", "Dad"]
 ## How the map names of each region away from the harbour start.
-const REGION_MAPS := {Travel.SILVER: ["Port_Silver", "Neo_Tournament"], Travel.GOLD: ["Goldridge"]}
+const REGION_MAPS := {Travel.SILVER: ["Port_Silver", "Neo_Tournament"], Travel.GOLD: ["Goldridge"],
+	Travel.EX: ["EX_"], Travel.HOLON: ["Holon_"]}
 const AWAY_POOLS := ["them_at", "slot", "day", "news", "any", "away", "story"]
 
 static var _chat: Dictionary = {}

@@ -7,7 +7,8 @@ const PACK_IMAGES_FOLDER   := "res://Image_Assets/Packs/"
 ## The map each shop's counter stands in; anything else is the harbour's Card Mart.
 const SHOP_MAPS := {"rocket_mart": "Rocket_Mart", "gym_mart": "Gym_Challenge_Reception",
 	"silver_mart": "Port_Silver_Card_Mart", "island_mart": "Southern_Island_Card_Hut",
-	"gold_mart": "Goldridge_Card_Shop", "aquarium_mart": "Goldridge_Aquarium"}
+	"gold_mart": "Goldridge_Card_Shop", "aquarium_mart": "Goldridge_Aquarium",
+	"ex_mart": ExLeague.SHOP, "holon_mart": ExLeague.VILLAGE, "mirage_mart": ExLeague.FOREST, "crystal_mart": ExLeague.ISLAND}
 
 # ─── Weighted mode ───────────────────────────────────────────────────────────
 # The Gym Plaza Weighed Pack Seller runs this same screen with GameState.current_shop_id set to
@@ -183,6 +184,8 @@ func _load_player_data() -> void:
 		unlocked_packs = ["si1"]
 	elif shop_id == "gold_mart":
 		unlocked_packs = Goldridge.packs_in_stock()
+	elif shop_id in ["ex_mart", "holon_mart", "mirage_mart", "crystal_mart"]:
+		unlocked_packs = ExLeague.packs_in_stock()
 	elif shop_id == "aquarium_mart":
 		unlocked_packs = ["ecard2"]
 	elif shop_id == "silver_mart":

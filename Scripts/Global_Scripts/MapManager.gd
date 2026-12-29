@@ -858,7 +858,7 @@ const FROM_CAST := "from_cast"
 func _load_and_spawn_opponents(entries: Array):
 	_load_constant_data()
 	# Morning 5 until the forest is entered: everyone is off to Verdant Forest.
-	if ForestReopening.holding() or SilverStory.no_opponents() or Goldridge.no_opponents():
+	if ForestReopening.holding() or SilverStory.no_opponents() or Goldridge.no_opponents() or ExLeague.no_opponents():
 		entries = entries.filter(func(entry) -> bool: return entry.get("story", false))
 	for entry in entries:
 		_place_at_marker(entry)
@@ -1404,7 +1404,7 @@ func _apply_actor_chips() -> void:
 		# ordinary opponent adds no pills and the row stays the length it was.
 		var is_neo: bool = current_opponent.restrictions.has("format")
 		if is_neo:
-			opponent_chips.append({ "text": Goldridge.CHIP_TEXT if Goldridge.here() else NeoRules.CHIP_TEXT, "icon_path": MSG_ICON_DIR + "neo_pill.png" })
+			opponent_chips.append({ "text": NeoRules.chip_text(), "icon_path": MSG_ICON_DIR + "neo_pill.png" })
 		if current_opponent.restrictions.get("no_baby_pokemon", false):
 			opponent_chips.append({ "text": NO_BABIES_TEXT, "icon_path": RESTRICTIONS_ICON })
 		elif not is_neo and not current_opponent.restrictions.is_empty():
@@ -1999,6 +1999,12 @@ func _on_yes_pressed():
 	if current_npc != null and current_npc.npc_type == "sea_gallop":
 		_hide_message()
 		Travel.ride_boat(_map_data)
+		return
+
+	if current_npc != null and current_npc.npc_type == ExLeague.PILOT:
+		var pilot: String = current_npc.npc_name
+		_hide_message()
+		ExLeague.fly(pilot)
 		return
 
 	# Juice vendor — handle purchase inline, bypass the shop/battle paths below
@@ -3121,6 +3127,13 @@ func _on_player_npc_interact(npc: Node):
 		npc.mark_as_met()
 		npc.refresh_bubble()
 		_run_npc_steps(Goldridge.steps(npc, known), 0)
+		return
+
+	if npc.npc_type in ExLeague.SERVICES:
+		var greeted: bool = npc.has_been_met()
+		npc.mark_as_met()
+		npc.refresh_bubble()
+		_run_npc_steps(ExLeague.steps(npc, greeted), 0)
 		return
 
 	# Card buyer: buys every copy of a card beyond the fourth, priced by rarity.

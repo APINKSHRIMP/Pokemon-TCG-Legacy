@@ -151,6 +151,8 @@ func _locked_door_text(target_map: String) -> String:
 		return SilverStory.blocked_text(get_map_data_name(), target_map)
 	if Goldridge.blocked_text(get_map_data_name(), target_map) != "":
 		return Goldridge.blocked_text(get_map_data_name(), target_map)
+	if ExLeague.blocked_text(get_map_data_name(), target_map) != "":
+		return ExLeague.blocked_text(get_map_data_name(), target_map)
 	if Travel.locked_text(get_map_data_name(), target_map) != "":
 		return Travel.locked_text(get_map_data_name(), target_map)
 	if target_map == "TownHall_Upstairs" and not DebugMode.is_enabled():
@@ -359,7 +361,7 @@ func _ready():
 
 	GuestBed.add_to(self)
 	Dolls.fill(self)
-	if not SilverStory.begin_on(self) and not GoldDays.begin_on(self) and not SilverDays.begin_on(self):
+	if not ExDays.begin_on(self) and not SilverStory.begin_on(self) and not GoldDays.begin_on(self) and not SilverDays.begin_on(self):
 		IslandStory.begin_on(self)
 
 	if MapManager.sail_arrival_pending:

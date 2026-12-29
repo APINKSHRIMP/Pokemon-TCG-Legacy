@@ -1,0 +1,15 @@
+{
+ "map": "EX_Hotel_Room",
+ "code": "Room",
+ "coin": "",
+ "emblems": [],
+ "days": 6,
+ "crowd": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "npcs": [],
+ "opponents": []
+}

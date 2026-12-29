@@ -152,5 +152,18 @@
 	},
 	"Port_Silver_Hotel_Room_Olly_Ellie": {
 		"TV": "There's nothing on."
+	},
+	"EX_Hub": {
+		"Tower": "It's shut. There's a note. \"The lift goes up. It has never said anything about down.\"",
+		"Pyramid": "It's shut, and dark. Somebody inside is saying \"Left. LEFT. Your other left.\"",
+		"Palace": "It's shut. The Pokemon in here made all their own decisions. They decided to go home.",
+		"Dome": "It's shut. You can hear one person clapping, a long way in.",
+		"Gold_Ball": "A big gold ball. It says \"DO NOT TOUCH\". It's covered in handprints.",
+		"Candyfloss": "Pink, white and blue candyfloss. The sign says \"SAME FLAVOUR. WE CHECKED.\"",
+		"Dumplings": "Little round dumplings. \"ONE EACH\", it says, and under that, \"YOU KNOW WHO YOU ARE\".",
+		"Darts": "You have to hit the target. The prizes are other targets.",
+		"Raffle": "A raffle. First prize is a chair. Everybody wants the chair.",
+		"Cafe": "The cafe's full. It's always full. Everybody's waiting for somebody else to get up.",
+		"Scoreboard": "The scoreboard. Four empty boxes, for four badges. Somebody's drawn it all by hand, and rubbed it out a lot."
 	}
 }

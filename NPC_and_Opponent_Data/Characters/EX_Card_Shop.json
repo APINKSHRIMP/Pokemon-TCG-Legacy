@@ -1,0 +1,147 @@
+{
+  "map": "EX_Card_Shop",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 6,
+    "loop": {
+      "from": 1,
+      "period": 6
+    }
+  },
+  "npcs": {
+    "Pack Seller Leopoldine": {
+      "at": "Pack_Seller",
+      "move": "idle_down",
+      "says": {
+        "meet": "Ruby & Sapphire and Sandstorm, fresh off the plane! The other sets are in the back. Scott says you have to beat somebody first. I don't make the rules. I'd sell you the lot.",
+        "repeat": "Beaten anybody new? I've got a whole room of boxes back there, and I can't get to the kettle."
+      },
+      "loop": false
+    },
+    "Deck Seller Hyacinth": {
+      "at": "Deck_Seller",
+      "move": "idle_down",
+      "says": {
+        "meet": "Theme decks! Sixty cards that already know each other. It's a lovely way to start. Have a look?",
+        "repeat": "They come in a box. The box is the best bit. Don't tell the cards."
+      },
+      "loop": false
+    },
+    "Points Clerk Cuthberta": {
+      "at": "Points_Seller",
+      "move": "idle_down",
+      "says": {
+        "meet": "Battle Points, please! You get them for winning. I get them for standing here. I've got nine.",
+        "repeat": "Something for the Battle Points? I'm saving up for the big one. I don't know what it is. It's under a cloth."
+      },
+      "loop": false
+    },
+    "Card Buyer Barnard": {
+      "at": "Spot_1",
+      "move": "idle_down",
+      "says": {
+        "meet": "I buy cards! Anything you've got more than 4 of. I'm no relation to the other one. We've got the same hat.",
+        "repeat": "Still buying! Anything past your 4th copy."
+      },
+      "loop": false
+    }
+  },
+  "opponents": {
+    "Locksmith Griselda": {
+      "at": [
+        "Spot_2"
+      ],
+      "says": {
+        "meet": "I'm locked out. Yes, I know. Yes, I'm aware. Everybody's said it.",
+        "repeat": "I got back in. My keys are now out here.",
+        "first_win": "That's got me picked.",
+        "rematch_win": "I'll let myself out. I won't, will I?",
+        "loss": "Click! Open sesame!"
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,2,4,5",
+          "times": "M"
+        },
+        {
+          "days": "1,3,4,6",
+          "times": "A"
+        },
+        {
+          "days": "1,4",
+          "times": "N"
+        },
+        {
+          "days": "2,3,5,6",
+          "times": "E"
+        }
+      ],
+      "sleeve": "Energy_Dragon"
+    },
+    "Twin Castor": {
+      "at": [
+        "Spot_3"
+      ],
+      "says": {
+        "meet": "My twin brother's got the other half of this deck. He won't give it back.",
+        "repeat": "He's still got it. We're not speaking. We share a room.",
+        "first_win": "That was his half's fault.",
+        "rematch_win": "I'm telling him you said he's better.",
+        "loss": "Did you see that? Did HE see that?"
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,3,4,6",
+          "times": "M"
+        },
+        {
+          "days": "1,2,4,5",
+          "times": "E"
+        },
+        {
+          "days": "2,3,5,6",
+          "times": "A"
+        },
+        {
+          "days": "3,6",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Energy_Water"
+    },
+    "Twin Pollux": {
+      "at": [
+        "Spot_4"
+      ],
+      "says": {
+        "meet": "My twin brother says I took half his deck. I took the good half.",
+        "repeat": "We've made up. I'm giving him back the Potion.",
+        "first_win": "He'll be so happy when he hears.",
+        "rematch_win": "Don't tell him. Tell him it rained.",
+        "loss": "I'm the good twin!"
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,2,4,5",
+          "times": "A"
+        },
+        {
+          "days": "1,3,4,6",
+          "times": "E"
+        },
+        {
+          "days": "2,3,5,6",
+          "times": "M"
+        },
+        {
+          "days": "2,5",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Gengar_4"
+    }
+  }
+}

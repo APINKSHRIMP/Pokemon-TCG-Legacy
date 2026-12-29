@@ -17,7 +17,7 @@ const STRIP_LENGTH := 36
 const STAMP_FALL := 0.16
 const STAMP_REST := 1.3
 
-static var next_scene: String = GameState.DEFAULT_START_SCENE
+static var next_scene: String = "res://Scenes/Intro_And_Animation_Scenes/Plane_Scene.tscn"
 
 var _book: Control
 var _photo: TextureRect
@@ -52,7 +52,7 @@ func _build_book() -> void:
 	_book.draw.connect(_draw_book)
 	add_child(_book)
 
-	_heading("EMERAND", Vector2(_photo_rect().position.x, 60), 36, INK)
+	_heading("PASSPORT", Vector2(_photo_rect().position.x, 60), 36, INK)
 	_photo = TextureRect.new()
 	_photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -71,7 +71,7 @@ func _build_book() -> void:
 	_birthday = _field("DD / MM", 5, Vector2(x, 236),
 		{"title": "Birthday (day / month)", "mode": "date", "submit": false})
 	_heading("From", Vector2(x, 324), 20, INK_SOFT)
-	_heading("Port Silver, the flats, number nine", Vector2(x, 352), 27, INK)
+	_heading("The seats at the back", Vector2(x, 352), 27, INK)
 	_heading("Reason for your visit", Vector2(x, 412), 20, INK_SOFT)
 	_heading("Cards", Vector2(x, 440), 27, INK)
 	_heading("Anything to declare", Vector2(x, 500), 20, INK_SOFT)
@@ -180,7 +180,7 @@ func _show_look(step: int) -> void:
 
 func _refresh(_text: String) -> void:
 	var who := _name.text.strip_edges().to_upper().replace(" ", "<")
-	_strip.text = ("P<EMR<<" + who).rpad(STRIP_LENGTH, "<")
+	_strip.text = ("P<TCG<<" + who).rpad(STRIP_LENGTH, "<")
 	_stamp_button.disabled = who.is_empty() or not UIInput.is_birthday(_birthday.text)
 
 
@@ -191,7 +191,7 @@ func _stamp() -> void:
 	_stamp_button.disabled = true
 	SoundManagerScript.stop_bgm()
 	var mark := Label.new()
-	mark.text = "WELCOME TO\nEMERAND"
+	mark.text = "EX LEAGUE\nCARDS ONLY"
 	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mark.add_theme_font_override("font", UITheme.font("name"))
 	mark.add_theme_font_size_override("font_size", 46)

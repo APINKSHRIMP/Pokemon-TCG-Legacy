@@ -168,7 +168,7 @@ HATS = {'mining': ('mining', 'miner'), 'cat': ('cat', 'cat'), 'youngster': ('you
 
 def split(words):
     a = words.split()
-    names = ('white', 'black', 'blue', 'brown', 'red', 'yellow', 'green', 'grey', 'navy', 'beige', 'purple', 'pink', 'aqua', 'wine', 'silver', 'light blue')
+    names = ('white', 'black', 'blue', 'brown', 'red', 'yellow', 'green', 'grey', 'navy', 'beige', 'purple', 'pink', 'aqua', 'wine', 'silver', 'light blue', 'orange', 'magenta')
     if words.endswith('light blue'): return words[:-11], 'light blue'
     return (' '.join(a[:-1]), a[-1]) if a[-1] in names and len(a) > 1 else (words, '')
 

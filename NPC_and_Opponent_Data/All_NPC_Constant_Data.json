@@ -2362,6 +2362,130 @@
       "sprite": "Bill",
       "message_colour": "light_pink",
       "friendly_name": "Bill"
+    },
+    "League Founder Scott": {
+      "sprite": "ExHub_01",
+      "message_colour": "orange",
+      "friendly_name": "Scott",
+      "npc_type": "ex_scott"
+    },
+    "Pilot Wilma": {
+      "sprite": "ExHub_02",
+      "message_colour": "aqua",
+      "friendly_name": "Wilma",
+      "npc_type": "pilot"
+    },
+    "Pilot Orville": {
+      "sprite": "ExHub_03",
+      "message_colour": "light_blue",
+      "friendly_name": "Orville",
+      "npc_type": "pilot"
+    },
+    "Scorekeeper Phineas": {
+      "sprite": "ExHub_04",
+      "message_colour": "lime",
+      "friendly_name": "Phineas"
+    },
+    "Queuer Bettany": {
+      "sprite": "ExHub_05",
+      "message_colour": "light_pink",
+      "friendly_name": "Bettany"
+    },
+    "Queuer Clement": {
+      "sprite": "ExHub_06",
+      "message_colour": "green",
+      "friendly_name": "Clement"
+    },
+    "Queuer Marjorie": {
+      "sprite": "ExHub_07",
+      "message_colour": "light_red",
+      "friendly_name": "Marjorie"
+    },
+    "Queuer Digory": {
+      "sprite": "ExHub_08",
+      "message_colour": "grey",
+      "friendly_name": "Digory"
+    },
+    "Queuer Ottilie": {
+      "sprite": "ExHub_09",
+      "message_colour": "lilac",
+      "friendly_name": "Ottilie"
+    },
+    "Candyfloss Seller Dilbert": {
+      "sprite": "ExHub_10",
+      "message_colour": "dark_pink",
+      "friendly_name": "Dilbert",
+      "npc_type": "food_seller",
+      "shop_id": "beach_desserts"
+    },
+    "Bun Seller Gertrude": {
+      "sprite": "ExHub_11",
+      "message_colour": "yellow",
+      "friendly_name": "Gertrude",
+      "npc_type": "food_seller",
+      "shop_id": "gold_inn_food"
+    },
+    "Radio Commentator Lysander": {
+      "sprite": "ExHub_12",
+      "message_colour": "dark_blue",
+      "friendly_name": "Lysander"
+    },
+    "Gate Guide Seraphina": {
+      "sprite": "ExHub_13",
+      "message_colour": "aqua",
+      "friendly_name": "Seraphina"
+    },
+    "Lamp Man Keith": {
+      "sprite": "ExHub_14",
+      "message_colour": "yellow",
+      "friendly_name": "Keith"
+    },
+    "Pack Seller Leopoldine": {
+      "sprite": "ExShop_01",
+      "message_colour": "purple",
+      "friendly_name": "Leopoldine",
+      "npc_type": "shop",
+      "shop_id": "ex_mart"
+    },
+    "Deck Seller Hyacinth": {
+      "sprite": "ExShop_02",
+      "message_colour": "light_pink",
+      "friendly_name": "Hyacinth",
+      "npc_type": "theme_deck_seller",
+      "shop_id": "ex_theme_decks"
+    },
+    "Points Clerk Cuthberta": {
+      "sprite": "ExShop_03",
+      "message_colour": "dark_pink",
+      "friendly_name": "Cuthberta",
+      "npc_type": "sleeve_seller",
+      "shop_id": "ex_points_shop"
+    },
+    "Card Buyer Barnard": {
+      "sprite": "ExShop_04",
+      "message_colour": "orange",
+      "friendly_name": "Barnard",
+      "npc_type": "card_buyer"
+    },
+    "Receptionist Cressida": {
+      "sprite": "ExHotel_01",
+      "message_colour": "dark_blue",
+      "friendly_name": "Cressida"
+    },
+    "Hotel Guest Archibold": {
+      "sprite": "ExHotel_02",
+      "message_colour": "dark_red",
+      "friendly_name": "Archibold"
+    },
+    "Hotel Guest Philomela": {
+      "sprite": "ExHotel_03",
+      "message_colour": "light_red",
+      "friendly_name": "Philomela"
+    },
+    "Hall Steward Rosamond": {
+      "sprite": "ExHall_01",
+      "message_colour": "white",
+      "friendly_name": "Rosamond"
     }
   },
   "opponents": {
@@ -7878,6 +8002,246 @@
       "cash_reward": "250",
       "coin_reward": "Palkia Silver",
       "stars": 5
+    },
+    "Beginner Ned": {
+      "sprite": "ExHub_15",
+      "deck": "Spare Parts",
+      "prize_cards": 2,
+      "coin_reward": "EX Hub 01",
+      "stars": 1,
+      "cash_reward": "145",
+      "message_colour": "lime",
+      "music": "Easy Battle 2 (PMDTD Foggy Forest)"
+    },
+    "Courier Marnie": {
+      "sprite": "ExHub_16",
+      "deck": "Next Day Delivery",
+      "prize_cards": 2,
+      "coin_reward": "EX Hub 02",
+      "stars": 1,
+      "cash_reward": "145",
+      "message_colour": "orange",
+      "music": "Laid Back Battle (Pinball Blue Field)"
+    },
+    "Busker Thelonious": {
+      "sprite": "ExHub_17",
+      "deck": "Three Chords",
+      "prize_cards": 2,
+      "coin_reward": "EX Hub 03",
+      "stars": 1,
+      "cash_reward": "145",
+      "message_colour": "purple",
+      "music": "Easy_battle (PMDTD Beach Cave)"
+    },
+    "Gardener Lavender": {
+      "sprite": "ExHub_18",
+      "deck": "Window Box",
+      "prize_cards": 2,
+      "coin_reward": "EX Hub 04",
+      "stars": 1,
+      "cash_reward": "145",
+      "message_colour": "green",
+      "music": "Easy Battle 2 (PMDTD Foggy Forest)"
+    },
+    "Student Crispian": {
+      "sprite": "ExHub_19",
+      "deck": "Late Homework",
+      "prize_cards": 2,
+      "coin_reward": "EX Hub 05",
+      "stars": 2,
+      "cash_reward": "170",
+      "message_colour": "dark_blue",
+      "music": "Jolly_battle (Pinball Hi Score Screen)"
+    },
+    "Bus Driver Sigmund": {
+      "sprite": "ExHub_20",
+      "deck": "Hot Sauce",
+      "prize_cards": 3,
+      "coin_reward": "EX Hub 06",
+      "stars": 2,
+      "cash_reward": "180",
+      "message_colour": "dark_red",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Red Scarf Augusta": {
+      "sprite": "ExHub_21",
+      "deck": "Wrong End of the Queue",
+      "prize_cards": 3,
+      "coin_reward": "EX Hub 07",
+      "stars": 2,
+      "cash_reward": "180",
+      "message_colour": "light_red",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
+    },
+    "Blue Scarf Meredith": {
+      "sprite": "ExHub_22",
+      "deck": "Pushing In",
+      "prize_cards": 3,
+      "coin_reward": "EX Hub 08",
+      "stars": 2,
+      "cash_reward": "180",
+      "message_colour": "light_blue",
+      "music": "Fun_battle (Pinball Red Field)"
+    },
+    "Umbrella Seller Fitzgerald": {
+      "sprite": "ExHub_23",
+      "deck": "Scattered Showers",
+      "prize_cards": 3,
+      "coin_reward": "EX Hub 09",
+      "stars": 1,
+      "cash_reward": "155",
+      "message_colour": "aqua",
+      "music": "Easy_battle (PMDTD Beach Cave)"
+    },
+    "Builder Ronaldo": {
+      "sprite": "ExHub_24",
+      "deck": "Scaffolding",
+      "prize_cards": 3,
+      "coin_reward": "EX Hub 10",
+      "stars": 2,
+      "cash_reward": "180",
+      "message_colour": "orange",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Office Worker Petronella": {
+      "sprite": "ExHub_25",
+      "deck": "Lunch Hour",
+      "prize_cards": 3,
+      "coin_reward": "EX Hub 11",
+      "stars": 2,
+      "cash_reward": "180",
+      "message_colour": "white",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
+    },
+    "Film Extra Roderick": {
+      "sprite": "ExHub_26",
+      "deck": "Sandstorm Take Two",
+      "prize_cards": 3,
+      "coin_reward": "EX Hub 12",
+      "stars": 1,
+      "cash_reward": "155",
+      "message_colour": "yellow",
+      "music": "Easy_battle (PMDTD Beach Cave)"
+    },
+    "Wind Machine Operator Bettina": {
+      "sprite": "ExHub_27",
+      "deck": "Somebody Left The Fan On",
+      "prize_cards": 3,
+      "coin_reward": "EX Hub 13",
+      "stars": 3,
+      "cash_reward": "205",
+      "message_colour": "light_red",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Archaeologist Erasmus": {
+      "sprite": "ExHub_28",
+      "deck": "Found in the Park",
+      "prize_cards": 4,
+      "coin_reward": "EX Hub 14",
+      "stars": 3,
+      "cash_reward": "215",
+      "message_colour": "orange",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)"
+    },
+    "Cactus Collector Dolores": {
+      "sprite": "ExHub_29",
+      "deck": "Don't Touch",
+      "prize_cards": 3,
+      "coin_reward": "EX Hub 15",
+      "stars": 2,
+      "cash_reward": "180",
+      "message_colour": "dark_green",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
+    },
+    "Sound Engineer Clementina": {
+      "sprite": "ExHub_30",
+      "deck": "Can You Hear That",
+      "prize_cards": 4,
+      "coin_reward": "EX Hub 16",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "lilac",
+      "music": "Fun_battle (Pinball Red Field)"
+    },
+    "Lifeguard Octavian": {
+      "sprite": "ExHub_31",
+      "deck": "Nobody Swims Here",
+      "prize_cards": 4,
+      "coin_reward": "EX Hub 17",
+      "stars": 3,
+      "cash_reward": "215",
+      "message_colour": "dark_red",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Snow Globe Maker Isidore": {
+      "sprite": "ExHub_32",
+      "deck": "Shake Well",
+      "prize_cards": 4,
+      "coin_reward": "EX Hub 18",
+      "stars": 3,
+      "cash_reward": "215",
+      "message_colour": "white",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)"
+    },
+    "Locksmith Griselda": {
+      "sprite": "ExShop_05",
+      "deck": "Locked Out",
+      "prize_cards": 4,
+      "coin_reward": "EX Shop 01",
+      "stars": 2,
+      "cash_reward": "190",
+      "message_colour": "grey",
+      "music": "Jolly_battle (Pinball Hi Score Screen)"
+    },
+    "Twin Castor": {
+      "sprite": "ExShop_06",
+      "deck": "Plus One",
+      "prize_cards": 3,
+      "coin_reward": "EX Shop 02",
+      "stars": 2,
+      "cash_reward": "180",
+      "message_colour": "aqua",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Twin Pollux": {
+      "sprite": "ExShop_07",
+      "deck": "Minus One",
+      "prize_cards": 3,
+      "coin_reward": "EX Shop 03",
+      "stars": 2,
+      "cash_reward": "180",
+      "message_colour": "light_blue",
+      "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
+    },
+    "Night Porter Lazarus": {
+      "sprite": "ExHotel_04",
+      "deck": "Lights Out",
+      "prize_cards": 4,
+      "coin_reward": "EX Hotel 01",
+      "stars": 3,
+      "cash_reward": "215",
+      "message_colour": "black",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Zookeeper Anselm": {
+      "sprite": "ExHotel_05",
+      "deck": "Feeding Time",
+      "prize_cards": 3,
+      "coin_reward": "EX Hotel 02",
+      "stars": 2,
+      "cash_reward": "180",
+      "message_colour": "dark_green",
+      "music": "Calm Battle 2 (PMDTD Crystal Cave)"
+    },
+    "Dragon Dancer Valentina": {
+      "sprite": "ExHotel_06",
+      "deck": "Second Half of the Dragon",
+      "prize_cards": 4,
+      "coin_reward": "EX Hotel 03",
+      "stars": 4,
+      "cash_reward": "240",
+      "message_colour": "dark_red",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
     }
   }
 }

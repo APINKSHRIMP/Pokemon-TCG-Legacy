@@ -363,6 +363,10 @@ const GOODBYE_THREE := [
 	["Ellie", "It's on you."],
 	["Alexander", "So it is. Bye!"],
 ]
+## Somebody else's story from here: the second player's.
+const PASSPORT := "res://Scenes/Intro_And_Animation_Scenes/Passport_Scene.tscn"
+const CHAPTER_THREE := "Chapter 3 is somebody else's story. You'll play as them until it's finished, and then you can swap back and forth. Start it now?"
+const CHAPTER_THREE_LATER := "Take your time. When you're ready, chapter 3 starts from the Swap app on your phone."
 const THE_END := "End of chapter 2.5"
 const THE_END_SIZE := 72
 
@@ -374,10 +378,6 @@ static func start(map_scene: Node2D, id: String) -> void:
 
 
 ## Everybody the map put here for these names steps out while the scene's own are on.
-func take_over(names: Array) -> void:
-	MapManager.set_people_visible(names, false)
-
-
 func friends_at(places: Dictionary, look: Vector2 = Vector2.INF) -> void:
 	for who: String in places:
 		var at: Array = places[who]
@@ -385,12 +385,6 @@ func friends_at(places: Dictionary, look: Vector2 = Vector2.INF) -> void:
 	if look != Vector2.INF:
 		for who: String in places:
 			friend(who).face_position(look)
-
-
-## The player comes over to a GLOBAL spot and looks at `at`.
-func come_to(spot: Vector2, at: Vector2) -> void:
-	await player_walk_path(MapPath.find(map, player.global_position, spot))
-	player_face_position(at)
 
 
 func everyone_out(names: Array) -> void:
@@ -590,7 +584,7 @@ func _leave_the_table(spot: Vector2) -> void:
 func _pick_deck() -> String:
 	var options: Array = []
 	for deck: String in DECKS:
-		options.append({"id": deck, "title": deck, "art": BOX % [DECKS[deck], deck], "cards": _showcase(deck)})
+		options.append({"id": deck, "title": deck, "art": BOX % [DECKS[deck], deck], "cards": _showcase(THEME_DECK % deck)})
 	var choice := IntroDeckChoice.show_on(map._ui_layer, options)
 	while true:
 		var deck: String = await choice.picked
@@ -599,17 +593,6 @@ func _pick_deck() -> String:
 			return deck
 		choice.reoffer()
 	return ""
-
-
-## The four Pokémon with the most HP.
-func _showcase(deck: String) -> Array:
-	var ids: Array = []
-	for row in JSON.parse_string(FileAccess.get_file_as_string(THEME_DECK % deck)):
-		if str(GameDataManager.card(row["id"]).get("supertype", "")).begins_with("Pok"):
-			ids.append(row["id"])
-	ids.sort_custom(func(a: String, b: String) -> bool:
-		return int(GameDataManager.card(a).get("hp", 0)) > int(GameDataManager.card(b).get("hp", 0)))
-	return ids.slice(0, 4)
 
 
 ## Somebody the map already has standing here, to speak for themselves.
@@ -1009,13 +992,21 @@ func run_party() -> void:
 	await title_card(THE_END, THE_END_SIZE)
 	GoldDays.done("party")
 	GameState.set_flag("chapter_two_and_a_half_complete")
+	GameState.set_flag(SecondPlayer.SWAP_FLAG)
 	for who: String in ORDER + ["Mum", "Dad"]:
 		friend(who).visible = false
 	player.global_position = door
+	GameState.save_progress()
 	SoundManagerScript.play_bgm(map.get_bgm_path())
 	await fade_in()
+	var onwards := await ask({}, CHAPTER_THREE)
+	close_box()
+	if not onwards:
+		await notice(CHAPTER_THREE_LATER)
 	MapManager.respawn_cast()
 	finish()
+	if onwards:
+		SceneCache.change_scene(PASSPORT)
 
 
 ## The next morning, by the hotel's front door: the plane.

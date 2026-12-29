@@ -193,6 +193,16 @@ const BGM_GOLDRIDGE_HARBOUR              := BGM_DIR + "Goldridge Harbour (ORAS F
 const BGM_GOLDRIDGE_RIDGE                := BGM_DIR + "Goldridge Ridge (DP Route 216)" + BGM_EXT
 const BGM_GOLDRIDGE_AQUARIUM             := BGM_DIR + "Goldridge Aquarium (ORAS Dive)" + BGM_EXT
 const BGM_GOLDRIDGE_MINE                 := BGM_DIR + "Goldridge Mine (BW2 Cave of Being)" + BGM_EXT
+const BGM_EX_HUB                         := BGM_DIR + "EX Hub (ORAS Slateport City)" + BGM_EXT
+const BGM_EX_CAMP                        := BGM_DIR + "EX Camp (ORAS Route 101)" + BGM_EXT
+const BGM_EX_DESERT                      := BGM_DIR + "EX Desert (BW Anville Town GBA Remix)" + BGM_EXT
+const BGM_EX_TOMBS                       := BGM_DIR + "EX Tombs (HGSS Rock Tunnel)" + BGM_EXT
+const BGM_EX_SPACE                       := BGM_DIR + "EX Space (BW2 Virbank City)" + BGM_EXT
+const BGM_EX_CITY                        := BGM_DIR + "EX City (RS Sootopolis City)" + BGM_EXT
+const BGM_EX_ELITE_HALL                  := BGM_DIR + "EX Elite Hall (ORAS Rustboro City)" + BGM_EXT
+const BGM_HOLON_FOREST                   := BGM_DIR + "Holon Forest (BW2 Strange House)" + BGM_EXT
+const BGM_HOLON_VILLAGE                  := BGM_DIR + "Holon Village (BW2 Humilau City GBA Remix)" + BGM_EXT
+const BGM_HOLON_ISLAND                   := BGM_DIR + "Holon Island (PMDTD On the Beach at Dusk)" + BGM_EXT
 const BGM_MIRROR_ROOM                    := BGM_DIR + "Mirror Room (ORAS Sealed Chamber)" + BGM_EXT
 ## Both floors.
 const BGM_TOWN_HALL                      := BGM_DIR + "Town Hall (ORAS Oceanic Museum)" + BGM_EXT

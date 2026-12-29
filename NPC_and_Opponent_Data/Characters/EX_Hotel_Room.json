@@ -1,0 +1,13 @@
+{
+  "map": "EX_Hotel_Room",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 6,
+    "loop": {
+      "from": 1,
+      "period": 6
+    }
+  },
+  "npcs": {},
+  "opponents": {}
+}

@@ -1184,6 +1184,9 @@ func validate_trainer_can_be_played(card: card_object, is_opponent: bool) -> Str
 	if "Stadium" in card.metadata.get("subtypes", []) and main.powers_and_bodies.is_ex13_delta_block_active(is_opponent):
 		return "Delta Block: you can't play Stadium cards!"
 
+	if "Stadium" in card.metadata.get("subtypes", []) and main.match_effects.stadium_locked():
+		return "%s is always in play here!" % main.current_stadium_card.metadata.get("name", "")
+
 	# Only cards that PRINT the clause are refused - older Stadiums may replace a same-named one.
 	if "Stadium" in card.metadata.get("subtypes", []) and main.current_stadium_card != null \
 			and main.current_stadium_card.metadata.get("name", "") == card.metadata.get("name", "") \
@@ -5548,6 +5551,9 @@ func display_stadium_card() -> void:
 # ---------- Stadium discard-to-owner helper (used when a stadium is removed by other effects) ----------
 func remove_current_stadium(reason: String = "") -> void:
 	if main.current_stadium_card == null:
+		return
+	if main.match_effects.stadium_locked():
+		await main.show_message("%s IS ALWAYS IN PLAY HERE!" % str(main.current_stadium_card.metadata.get("name", "")).to_upper())
 		return
 	var stadium = main.current_stadium_card
 	var owner_discard = main.opponent_discard_pile if main.current_stadium_owner_is_opponent else main.player_discard_pile
@@ -11713,7 +11719,7 @@ func effect_ex14_windstorm(is_opponent: bool) -> void:
 			for ac in p.attached_cards:
 				if "Pokémon Tool" in ac.metadata.get("subtypes", []):
 					tool_entries.append({"pokemon": p, "card": ac, "owner_is_opp": owner_is_opp})
-	var has_stadium = main.current_stadium_card != null
+	var has_stadium: bool = main.current_stadium_card != null and not main.match_effects.stadium_locked()
 	if tool_entries.is_empty() and not has_stadium:
 		await main.show_message("WINDSTORM: NO POKÉMON TOOLS OR STADIUMS IN PLAY!")
 		if main._should_bail(): return

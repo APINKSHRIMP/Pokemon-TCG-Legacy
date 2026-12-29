@@ -5663,7 +5663,7 @@ func execute_mega_thrash(attacker: card_object, defender: card_object, is_oppone
 
 # "If there is a Stadium card in play, discard it." (Mega Thrash, Detonate)
 func _discard_stadium_for_attack(attack_label: String) -> void:
-	if main.current_stadium_card == null:
+	if main.current_stadium_card == null or main.match_effects.stadium_locked():
 		return
 	var st_name = main.current_stadium_card.metadata.get("name", "STADIUM")
 	await main.trainer_effects.remove_current_stadium(attack_label)

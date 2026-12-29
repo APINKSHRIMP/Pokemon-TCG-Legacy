@@ -6112,7 +6112,7 @@ func _cpu_score_trainer_card_inner(card: card_object) -> float:
 
 
 func _cpu_score_stadium_generic(card: card_object) -> float:
-	if main.current_stadium_card != null and main.current_stadium_owner_is_opponent:
+	if main.match_effects.stadium_locked() or (main.current_stadium_card != null and main.current_stadium_owner_is_opponent):
 		return -50.0
 	var s := 32.0
 	if main.current_stadium_card != null:

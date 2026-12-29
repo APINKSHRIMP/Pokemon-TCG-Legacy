@@ -1,0 +1,656 @@
+{
+ "map": "EX_Hub",
+ "code": "Hub",
+ "coin": "EX Hub",
+ "emblems": [
+  "ball",
+  "cup",
+  "card",
+  "fan"
+ ],
+ "days": 6,
+ "crowd": [
+  8,
+  9,
+  8,
+  4
+ ],
+ "npcs": [
+  {
+   "name": "MR.DEBUG",
+   "at": [
+    0,
+    0
+   ],
+   "move": "idle_down",
+   "times": "M,A,E,N",
+   "says": {
+    "meet": "I AM MR.DEBUG",
+    "repeat": "I AM MR.DEBUG"
+   }
+  },
+  {
+   "name": "League Founder Scott",
+   "look": "m 4 black|collared wine|shorts white|light|glasses blue|cards 5",
+   "colour": "orange",
+   "at": "Scott",
+   "move": "idle_down",
+   "says": {
+    "meet": "(ExLeague.scott_says)",
+    "repeat": "(ExLeague.scott_says)"
+   },
+   "type": "ex_scott",
+   "dots": "#ffe27a"
+  },
+  {
+   "name": "Pilot Wilma",
+   "look": "f 3 ginger|trench brown|pants and boots beige|light|glasses blue|map 10",
+   "colour": "aqua",
+   "at": "Pilot",
+   "move": "idle_down",
+   "says": {
+    "meet": "(ExLeague.FLIGHTS)",
+    "repeat": "(ExLeague.FLIGHTS)"
+   },
+   "type": "pilot"
+  },
+  {
+   "name": "Pilot Orville",
+   "look": "m 2 white|trench beige|pants and boots navy|medium|glasses blue|telescope 9",
+   "colour": "light_blue",
+   "at": "Pilot_2",
+   "move": "idle_down",
+   "says": {
+    "meet": "(ExLeague.FLIGHTS)",
+    "repeat": "(ExLeague.FLIGHTS)"
+   },
+   "type": "pilot"
+  },
+  {
+   "name": "Scorekeeper Phineas",
+   "look": "m 1 ginger|t-shirt white|shorts red|pale|headband|clipboard 13",
+   "colour": "lime",
+   "at": [
+    1346,
+    1660
+   ],
+   "move": "idle_down",
+   "says": {
+    "meet": "I do the scoreboard. All of it. By hand. Somebody wins in the desert, I run there, I ask who won, and I run back.",
+    "repeat": "There's a phone in the hotel. I've been told I could just ring them. I don't like to bother people."
+   },
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "champ",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_champion"
+      }
+     ],
+     "first": "You're at the top. The very top. I had to stand on a box. I've had to get a box.",
+     "after": "I've gone over your name in gold. It's mustard. It's gold from here."
+    },
+    {
+     "id": "minis",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_scoreboard_3"
+      }
+     ],
+     "first": "I rang the desert this morning. They picked up. They were so pleased. We talked for an hour.",
+     "after": "I've missed about forty matches, I was on the phone."
+    }
+   ]
+  },
+  {
+   "name": "Queuer Bettany",
+   "look": "f 2 brown|scarf yellow|jeans blue|light|hair band|cards 12",
+   "colour": "light_pink",
+   "at": "Queue_1",
+   "move": "idle_down",
+   "says": {
+    "meet": "I'm at the front. I don't know how it happened. I stopped to tie my shoe, and when I looked up there was somebody behind me.",
+    "repeat": "I've tied both of them now. I'm out of shoes."
+   },
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "chair",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_queue_3"
+      }
+     ],
+     "first": "I've had my go on the chair. It's a good chair. I'm queueing again.",
+     "after": "You get two minutes each. Clement had three. We've spoken about it."
+    }
+   ]
+  },
+  {
+   "name": "Queuer Clement",
+   "look": "m 3 white|vest wine|formal grey|pale|feather hat|newspaper 7",
+   "colour": "green",
+   "at": "Queue_2",
+   "move": "idle_down",
+   "says": {
+    "meet": "I joined because there was one person here already, and she looked as if she knew something.",
+    "repeat": "She doesn't know anything. I've asked. I'm in too deep now."
+   },
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "chair",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_queue_3"
+      }
+     ],
+     "first": "I had three minutes on the chair. I lost count. I didn't lose count.",
+     "after": "It's got arms, you know. Little arms."
+    }
+   ]
+  },
+  {
+   "name": "Queuer Marjorie",
+   "look": "f 4 white|collared wine|long skirt blue|pale|bonnet|basket 26",
+   "colour": "light_red",
+   "at": "Queue_3",
+   "move": "idle_down",
+   "says": {
+    "meet": "I love a queue. You meet people. You don't get anywhere, but you meet people.",
+    "repeat": "I've brought sandwiches. You can have one if you're in the queue. Are you in the queue?"
+   },
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "chair",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_queue_3"
+      }
+     ],
+     "first": "A chair, of all things! I've got one at home. I've got six.",
+     "after": "I didn't need to sit down. I just didn't want to miss it."
+    }
+   ]
+  },
+  {
+   "name": "Queuer Digory",
+   "look": "m 2 blond|hoodie purple|jeans black|medium|beanie black|mug 15",
+   "colour": "grey",
+   "at": "Queue_4",
+   "move": "idle_down",
+   "says": {
+    "meet": "I thought that YOU knew what it was for.",
+    "repeat": "My mate's in the other queue. There isn't another queue. I'm a bit worried about him."
+   },
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "chair",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_queue_3"
+      }
+     ],
+     "first": "I found my mate. He'd been queueing at the back of the fountain. It was the fountain's queue. For pigeons.",
+     "after": "He had a lovely time, he says."
+    }
+   ]
+  },
+  {
+   "name": "Queuer Ottilie",
+   "look": "f 1 purple|open jacket orange|ribbon skirt blue|light|beret|umbrella 28",
+   "colour": "lilac",
+   "at": "Queue_5",
+   "move": "idle_down",
+   "says": {
+    "meet": "Are you joining? Lovely. That makes it a proper queue.",
+    "repeat": "It moved yesterday! Only a bit. It was Digory leaning."
+   },
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "chair",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_queue_3"
+      }
+     ],
+     "first": "I'm nearly at the front again. I can see the chair from here. There's a man in it.",
+     "after": "He's reading the paper. In a CHAIR. The cheek."
+    }
+   ]
+  },
+  {
+   "name": "Candyfloss Seller Dilbert",
+   "look": "m 1 pink|t-shirt white|jeans aqua|pale|youngster red|ice cream 21",
+   "colour": "dark_pink",
+   "at": [
+    968,
+    800
+   ],
+   "move": "idle_down",
+   "says": {
+    "meet": "Candyfloss! It's mostly air. I'm selling you coloured air on a stick. Want some?",
+    "repeat": "Back for more air?"
+   },
+   "type": "food_seller",
+   "shop_id": "beach_desserts",
+   "times": "M,A,E"
+  },
+  {
+   "name": "Bun Seller Gertrude",
+   "look": "f 3 blond|v-neck yellow|capri aqua|light|sun hat|tray 20",
+   "colour": "yellow",
+   "at": [
+    1270,
+    800
+   ],
+   "move": "idle_down",
+   "says": {
+    "meet": "Hot buns! Well, buns. They were hot in the desert. I'm not allowed back in the desert.",
+    "repeat": "Bun? It's a different one from last time. I think."
+   },
+   "type": "food_seller",
+   "shop_id": "gold_inn_food",
+   "times": "M,A,E"
+  },
+  {
+   "name": "Radio Commentator Lysander",
+   "look": "m 4 brown|classy navy|formal black|light|glasses red|microphone 17",
+   "colour": "dark_blue",
+   "at": [
+    1380,
+    1470
+   ],
+   "move": "idle_down",
+   "says": {
+    "meet": "\"And it's the final! And the crowd goes...\" Sorry, I'm practising. I've never done one before. What does a crowd go?",
+    "repeat": "\"And they've put a card down! It's a... card!\" It needs work."
+   },
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "elite",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_elite"
+      }
+     ],
+     "first": "\"[NAME] has beaten the Elite Four!\" I said it to a room full of people! One of them clapped! The rest were waiting for the lift!",
+     "after": "I've got the final next. I've written \"WOW\" on my hand, in case I forget."
+    },
+    {
+     "id": "bosses",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_bosses"
+      }
+     ],
+     "first": "\"Four badges, and the doors are open!\" How was that? I did the doors with my voice.",
+     "after": "I've got a jingle now. It's me humming."
+    },
+    {
+     "id": "minis",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_minis"
+      }
+     ],
+     "first": "\"All four areas, and it's only [TIME]!\" I put the time in. My old teacher said to always put the time in.",
+     "after": "I said \"Flygon\" live on air yesterday, and it was a kite."
+    }
+   ]
+  },
+  {
+   "name": "Gate Guide Seraphina",
+   "look": "f 4 ginger|collared navy|pencil skirt navy|medium|beret|flag 14",
+   "colour": "aqua",
+   "at": [
+    1000,
+    1230
+   ],
+   "move": "idle_down",
+   "says": {
+    "meet": "Desert's up on the left, the camp's up on the right. Space is down on the left, the old city's down on the right. I point at them all day. My arm's enormous.",
+    "repeat": "Just the one arm. The other one's normal."
+   },
+   "times": "M,A"
+  },
+  {
+   "name": "Lamp Man Keith",
+   "look": "m 3 brown|jumpsuit yellow|jumpsuit yellow|dark|beanie black|lantern 27",
+   "colour": "yellow",
+   "at": [
+    1290,
+    1840
+   ],
+   "move": "idle_down",
+   "says": {
+    "meet": "I'm the runway light. I stand here and I hold it up, and the plane lands next to me.",
+    "repeat": "She's only missed me the once. That was the fountain."
+   },
+   "times": "E"
+  }
+ ],
+ "opponents": [
+  {
+   "name": "Beginner Ned",
+   "look": "m 1 brown|hoodie green|jeans blue|light||mug 1",
+   "colour": "lime",
+   "at": "Spot_10",
+   "stars": 1,
+   "prizes": 2,
+   "deck": "Spare Parts",
+   "cards": "3 ex1-44, 2 ex1-29, 3 ex1-79, 2 ex1-38, 2 ex1-72, 1 ex1-46, 3 ex1-63, 2 ex1-42, 2 ex1-45, 1 ex1-47, 3 ex1-86, 3 ex1-91, 2 ex1-92, 3 ex1-89, 2 ex1-90, 1 ex1-83, 3 ex1-93, 12 ex1-105, 10 ex1-104",
+   "says": {
+    "meet": "I've never won a match. I'm very good at losing, though. Watch.",
+    "repeat": "Same again? I've been practising. I've got even better at it.",
+    "first_win": "There it is. Textbook.",
+    "rematch_win": "That one was close! It wasn't, was it?",
+    "loss": "I WON? Hang on. Stay there. I'm telling my mum."
+   }
+  },
+  {
+   "name": "Courier Marnie",
+   "look": "f 2 red|vest brown|shorts black|medium|youngster blue|notebook 22",
+   "colour": "orange",
+   "at": "Spot_7",
+   "stars": 1,
+   "prizes": 2,
+   "deck": "Next Day Delivery",
+   "cards": "3 ex1-52, 1 ex1-30, 3 ex1-39, 1 ex1-9, 3 ex2-72, 2 ex2-35, 2 ex2-36, 3 ex1-72, 2 ex1-46, 4 ex1-89, 3 ex1-92, 3 ex1-86, 2 ex1-90, 4 ex1-91, 24 ex1-109",
+   "says": {
+    "meet": "I've got a box for you. Sign here. It's not your box, but sign here.",
+    "repeat": "Were you in? I left a card. It was a holo.",
+    "first_win": "Return to sender.",
+    "rematch_win": "I'll try again between seven and seven.",
+    "loss": "Delivered! With a smile and everything."
+   }
+  },
+  {
+   "name": "Busker Thelonious",
+   "look": "m 4 white|scarf red|jeans black|dark|fedora|microphone 23",
+   "colour": "purple",
+   "at": "Spot_3",
+   "stars": 1,
+   "prizes": 2,
+   "deck": "Three Chords",
+   "cards": "2 ex2-31, 4 ex2-68, 3 ex2-30, 3 ex1-77, 2 ex1-19, 3 ex1-55, 2 ex1-21, 3 ex1-48, 1 ex1-14, 3 ex1-86, 3 ex1-89, 2 ex1-92, 3 ex1-91, 2 ex1-90, 2 ex1-88, 22 ex1-106",
+   "says": {
+    "meet": "I know three songs and one deck. The deck's better.",
+    "repeat": "Any requests? Not that one.",
+    "first_win": "Cheers, you've been a lovely crowd.",
+    "rematch_win": "I'll play you out. It's the sad one.",
+    "loss": "Thank you! I'm here every day! I missed my plane!"
+   }
+  },
+  {
+   "name": "Gardener Lavender",
+   "look": "f 3 green|t-shirt green|jumpsuit alt blue|light|straw hat|flowers 18",
+   "colour": "green",
+   "at": "Spot_1",
+   "stars": 1,
+   "prizes": 2,
+   "deck": "Window Box",
+   "cards": "4 ex1-78, 2 ex1-43, 2 ex1-26, 2 ex1-2, 2 ex1-6, 3 ex1-75, 2 ex1-31, 1 ex1-11, 3 ex1-69, 2 ex1-16, 3 ex1-86, 4 ex1-89, 2 ex1-92, 3 ex1-91, 3 ex1-90, 22 ex1-104",
+   "says": {
+    "meet": "I do the flower boxes. One of them's got a tree in it. I'm keeping an eye on it.",
+    "repeat": "It's grown. The tree. I've lost the bench.",
+    "first_win": "Cut right back. It'll do me good.",
+    "rematch_win": "I'll come up again in spring.",
+    "loss": "Look at that! Full bloom!"
+   }
+  },
+  {
+   "name": "Student Crispian",
+   "look": "m 2 black|school|school|pale|glasses blue|notebook 25",
+   "colour": "dark_blue",
+   "at": "Spot_5",
+   "stars": 2,
+   "prizes": 2,
+   "deck": "Late Homework",
+   "cards": "4 ex1-66, 3 ex1-34, 2 ex1-7, 2 ex2-54, 2 ex2-26, 3 ex2-61, 2 ex2-4, 4 ex1-89, 3 ex1-92, 3 ex1-86, 2 ex1-91, 2 ex1-90, 2 ex1-82, 2 ex1-81, 1 ex2-88, 23 ex1-107",
+   "says": {
+    "meet": "I'm studying for an exam. It's this. This is the exam.",
+    "repeat": "I'm allowed notes this time.",
+    "first_win": "Can I have it back? I'd like to resit.",
+    "rematch_win": "See me after class. I'm talking to myself.",
+    "loss": "Full marks! Out of ten! I got eleven!"
+   }
+  },
+  {
+   "name": "Bus Driver Sigmund",
+   "look": "m 3 ginger|collared navy|formal grey|medium|youngster blue|flag 29",
+   "colour": "dark_red",
+   "at": "Spot_8",
+   "stars": 2,
+   "prizes": 3,
+   "deck": "Hot Sauce",
+   "cards": "4 ex1-73, 3 ex1-28, 2 ex1-3, 3 ex2-65, 2 ex2-15, 1 ex1-100, 2 ex2-59, 2 ex2-51, 4 ex1-89, 3 ex1-92, 3 ex1-90, 3 ex1-91, 3 ex1-86, 2 ex1-82, 23 ex1-108",
+   "says": {
+    "meet": "I'm on my break. It's a long break. There are forty people on that bus.",
+    "repeat": "They're still on there. I waved.",
+    "first_win": "All change, please.",
+    "rematch_win": "This bus terminates here.",
+    "loss": "Mind the doors!"
+   }
+  },
+  {
+   "name": "Red Scarf Augusta",
+   "look": "f 1 red|hoodie red|jeans black|pale|hair band|cards 32",
+   "colour": "light_red",
+   "at": "Spot_11",
+   "stars": 2,
+   "prizes": 3,
+   "deck": "Wrong End of the Queue",
+   "cards": "4 ex1-61, 2 ex1-4, 3 ex3-72, 3 ex1-62, 2 ex1-17, 3 ex1-73, 2 ex1-27, 1 ex1-15, 4 ex1-89, 3 ex1-92, 3 ex1-86, 2 ex1-91, 3 ex1-90, 2 ex1-82, 12 ex1-108, 11 ex1-105",
+   "says": {
+    "meet": "There's a red side and a blue side at the camp. I'm red. I've been told it's not a personality. It's going very well.",
+    "repeat": "Still red! I had my kitchen done.",
+    "first_win": "I've gone the colour of my scarf, haven't I?",
+    "rematch_win": "I'll go and stand next to something redder.",
+    "loss": "RED! That's for all of us!"
+   }
+  },
+  {
+   "name": "Blue Scarf Meredith",
+   "look": "f 4 blue|hoodie blue|jeans navy|light|ribbon|cards 34",
+   "colour": "light_blue",
+   "at": "Spot_12",
+   "stars": 2,
+   "prizes": 3,
+   "deck": "Pushing In",
+   "cards": "3 ex1-51, 2 ex1-22, 3 ex1-59, 2 ex1-41, 2 ex1-13, 3 ex1-48, 2 ex1-14, 3 ex1-77, 2 ex1-19, 4 ex1-89, 3 ex1-92, 3 ex1-86, 2 ex1-91, 2 ex1-90, 2 ex1-82, 22 ex1-106",
+   "says": {
+    "meet": "The blue side's the calm side. We don't push in. We flow.",
+    "repeat": "Augusta's painted her kitchen red. I've flooded mine. By accident, but I'm saying it's on purpose.",
+    "first_win": "That's washed me out.",
+    "rematch_win": "I'll come back on the tide. About ten past four.",
+    "loss": "Splashdown!"
+   }
+  },
+  {
+   "name": "Umbrella Seller Fitzgerald",
+   "look": "m 4 white|trench navy|formal black|pale|fedora|umbrella 31",
+   "colour": "aqua",
+   "at": "Spot_4",
+   "stars": 1,
+   "prizes": 3,
+   "deck": "Scattered Showers",
+   "cards": "4 ex2-66, 3 ex2-46, 2 ex2-7, 3 ex1-77, 2 ex1-19, 2 ex2-83, 1 ex1-14, 2 ex2-68, 1 ex2-30, 4 ex1-89, 3 ex1-92, 3 ex1-86, 3 ex1-91, 3 ex1-90, 2 ex1-82, 22 ex1-106",
+   "says": {
+    "meet": "Umbrellas! It isn't raining. It will be when I've finished.",
+    "repeat": "Still dry. I'm ruined.",
+    "first_win": "That's my rainy day gone.",
+    "rematch_win": "I might try sun cream.",
+    "loss": "It's POURING! In a good way!"
+   }
+  },
+  {
+   "name": "Builder Ronaldo",
+   "look": "m 1 black|tank navy|pants and boots beige|dark|mining|spade 33",
+   "colour": "orange",
+   "at": "Spot_16",
+   "stars": 2,
+   "prizes": 3,
+   "deck": "Scaffolding",
+   "cards": "4 ex1-25, 3 ex1-37, 2 ex1-1, 3 ex2-71, 2 ex2-23, 2 ex1-18, 3 ex1-56, 2 ex1-33, 4 ex1-89, 3 ex1-92, 3 ex1-90, 3 ex1-86, 2 ex1-91, 1 ex1-82, 4 ex1-94, 19 ex1-105",
+   "says": {
+    "meet": "I built the hall with the big door. I started with the door. In hindsight, that's why it's so big.",
+    "repeat": "I'm on the new bench now. It's going to be sixteen floors.",
+    "first_win": "Knocked right down.",
+    "rematch_win": "I'll send you the bill. It'll be more than I said.",
+    "loss": "Solid as a rock! Usually!"
+   }
+  },
+  {
+   "name": "Office Worker Petronella",
+   "look": "f 2 blond|collared white|pencil skirt grey|light|glasses red|mug 38",
+   "colour": "white",
+   "at": "Spot_13",
+   "stars": 2,
+   "prizes": 3,
+   "deck": "Lunch Hour",
+   "cards": "4 ex1-45, 3 ex1-47, 2 ex1-12, 3 ex1-72, 2 ex1-46, 3 ex1-44, 2 ex1-5, 1 ex1-96, 4 ex1-89, 3 ex1-92, 3 ex1-86, 2 ex1-88, 3 ex1-91, 2 ex1-82, 11 ex1-105, 12 ex1-106",
+   "says": {
+    "meet": "I've got fifty minutes and a sandwich. Deal.",
+    "repeat": "Forty-eight minutes. Talk less.",
+    "first_win": "I've spilt mayonnaise on my Slaking.",
+    "rematch_win": "I'm going back to work. I like it there. It's quiet.",
+    "loss": "And with ten minutes left for the crisps!"
+   }
+  },
+  {
+   "name": "Film Extra Roderick",
+   "look": "m 2 ginger|scarf brown|pants and boots beige|medium|straw hat|goggles 35",
+   "colour": "yellow",
+   "at": "Spot_2",
+   "stars": 1,
+   "prizes": 3,
+   "deck": "Sandstorm Take Two",
+   "cards": "4 ex2-75, 3 ex2-21, 2 ex2-82, 2 ex2-71, 3 ex1-62, 2 ex1-17, 2 ex2-13, 2 ex1-18, 3 ex1-56, 2 ex1-8, 4 ex1-89, 3 ex1-92, 3 ex1-86, 2 ex1-91, 2 ex1-82, 21 ex1-105",
+   "says": {
+    "meet": "I play a rock in the film. I'm the rock on the left.",
+    "repeat": "They've made me a bigger rock. It's a big day.",
+    "first_win": "Cut!",
+    "rematch_win": "My agent said this would happen.",
+    "loss": "And that's a wrap!"
+   }
+  },
+  {
+   "name": "Wind Machine Operator Bettina",
+   "look": "f 1 white|jumpsuit red|jumpsuit red|dark|glasses blue|laptop 40",
+   "colour": "light_red",
+   "at": "Spot_17",
+   "stars": 3,
+   "prizes": 3,
+   "deck": "Somebody Left The Fan On",
+   "cards": "4 ex1-72, 3 ex1-46, 3 ex2-81, 3 ex2-37, 3 ex3-75, 2 ex3-2, 2 ex2-14, 1 ex2-18, 4 ex1-89, 3 ex1-92, 3 ex1-86, 3 ex3-88, 2 ex1-91, 2 ex1-82, 11 ex1-106, 11 ex1-109",
+   "says": {
+    "meet": "I do the sandstorm in the desert when the wind's got a day off. It's a very big fan. I've lost two hats and a colleague. He came back.",
+    "repeat": "Turn it off? I'd love to. It's ever so quiet when it's off.",
+    "first_win": "That's blown over.",
+    "rematch_win": "I'll find the switch one day.",
+    "loss": "Hold on to something!"
+   }
+  },
+  {
+   "name": "Archaeologist Erasmus",
+   "look": "m 3 white|vest beige|pants and boots beige|light|straw hat|map 37",
+   "colour": "orange",
+   "at": "Spot_9",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Found in the Park",
+   "cards": "4 ex2-90, 4 ex2-92, 4 ex2-27, 2 ex2-1, 4 ex2-42, 2 ex2-3, 3 ex2-14, 4 ex1-89, 3 ex1-92, 2 ex2-87, 2 ex1-86, 2 ex1-82, 1 ex1-88, 2 ex2-93, 11 ex1-105, 10 ex1-104",
+   "says": {
+    "meet": "I dug this up in the desert. It's a deck. It's from last week.",
+    "repeat": "I've labelled everything. You're \"small, cross\".",
+    "first_win": "Back in the ground with me.",
+    "rematch_win": "It belongs in a museum. So do I, my knees say.",
+    "loss": "A remarkable find!"
+   }
+  },
+  {
+   "name": "Cactus Collector Dolores",
+   "look": "f 3 black|v-neck green|long skirt black|medium|sun hat|flowers 42",
+   "colour": "dark_green",
+   "at": "Spot_33",
+   "stars": 2,
+   "prizes": 3,
+   "deck": "Don't Touch",
+   "cards": "4 ex2-58, 3 ex2-2, 3 ex2-77, 2 ex2-49, 2 ex2-22, 2 ex2-11, 3 ex2-64, 2 ex2-29, 4 ex1-89, 3 ex1-92, 3 ex1-86, 3 ex1-91, 2 ex1-90, 2 ex1-82, 4 ex1-93, 18 ex1-104",
+   "says": {
+    "meet": "Don't touch that one. Or that one. Did you touch that one?",
+    "repeat": "You've still got one in your sleeve, dear.",
+    "first_win": "That smarts.",
+    "rematch_win": "I'll go and hug something. Not here.",
+    "loss": "I did say not to touch!"
+   }
+  },
+  {
+   "name": "Sound Engineer Clementina",
+   "look": "f 2 cyan|turtleneck black|jeans grey|pale|headband|microphone 44",
+   "colour": "lilac",
+   "at": "Spot_34",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Can You Hear That",
+   "cards": "4 ex3-79, 3 ex3-47, 3 ex3-4, 3 ex2-75, 2 ex2-21, 3 ex3-55, 2 ex3-29, 1 ex3-5, 4 ex1-89, 3 ex1-92, 3 ex1-86, 3 ex1-82, 2 ex1-91, 1 ex2-88, 12 ex1-105, 11 ex1-104",
+   "says": {
+    "meet": "Can you hear that hum? Good. Nobody else can. They've stopped inviting me.",
+    "repeat": "It's an F sharp. I've had to move house.",
+    "first_win": "Silence. Lovely, actually.",
+    "rematch_win": "I'll listen back to that and cry.",
+    "loss": "Turn it UP!"
+   }
+  },
+  {
+   "name": "Lifeguard Octavian",
+   "look": "m 1 blond|tank red|shorts red|dark|sun hat|goggles 39",
+   "colour": "dark_red",
+   "at": "Spot_32",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Nobody Swims Here",
+   "cards": "4 ex3-58, 3 ex3-39, 1 ex3-92, 3 ex3-54, 2 ex3-13, 3 ex1-77, 2 ex1-19, 1 ex1-99, 4 ex1-89, 3 ex1-92, 3 ex1-86, 3 ex1-82, 2 ex1-91, 3 ex3-87, 23 ex1-106",
+   "says": {
+    "meet": "I've been a lifeguard for eleven years. There isn't a pool. There was a mix-up.",
+    "repeat": "I rescued a duck today. It didn't want me to.",
+    "first_win": "I'm out of my depth.",
+    "rematch_win": "I'll blow my whistle. I'm allowed one a day.",
+    "loss": "Everybody out of the water!"
+   }
+  },
+  {
+   "name": "Snow Globe Maker Isidore",
+   "look": "m 4 cyan|turtleneck white|formal blue|light|beanie purple|lantern 41",
+   "colour": "white",
+   "at": "Spot_29",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Shake Well",
+   "cards": "4 ex3-44, 3 ex2-84, 2 ex2-50, 4 ex3-73, 3 ex3-6, 3 ex3-16, 2 ex2-54, 2 ex2-26, 1 ex1-101, 4 ex1-89, 3 ex1-92, 3 ex1-86, 2 ex1-82, 1 ex1-91, 11 ex1-106, 12 ex1-107",
+   "says": {
+    "meet": "I make little cities with snow in. I've put you in one. You're by the bin.",
+    "repeat": "I've moved you. You're next to a lamp now.",
+    "first_win": "Oh, that's cracked it.",
+    "rematch_win": "I need to settle. Give me a minute.",
+    "loss": "Shaken! Not stirred, that's somebody else!"
+   }
+  }
+ ]
+}

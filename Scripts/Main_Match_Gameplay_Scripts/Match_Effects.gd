@@ -51,11 +51,14 @@ extends Node
 #   heads_chance             {percent:75}                       own coin flips land on heads X% of the time
 #   attack_energy_to_hand    {}                                 Energy discarded by an attack's own cost or effect returns to hand
 #   starting_bench           {card_id:"basep-99", count:3}     the opponent's Bench holds that many copies from the start, taken out of the deck
-#   starting_stadium         {card_id:"gym1-115"}              that Stadium is in play from the start, an extra card on top of the deck
+#   starting_stadium         {card_id:"gym1-115", locked:true} that Stadium is in play from the start, an extra card on top of the deck;
+#                                                               locked = it can never be replaced or discarded
+#   weakness_multiplier      {pokemon_type:"Water", multiplier:3} Weakness to that type multiplies by X ("applies_to" = the attacker's side)
 #
 # "pokemon_name" is optional on attack_damage_bonus, damage_reduction, no_weakness, no_self_damage, heads_chance,
 # attack_energy_to_hand, no_status_effects, free_retreat, end_of_turn_heal, end_of_turn_damage, ignore_resistance:
 # the rule then covers just the pokemon whose name contains it ("Brock's", "Pikachu").
+# ignore_resistance also takes "pokemon_type": only attacks of that type ignore it.
 # starting_stadium: "applies_to" says whose card it is (the opponent's unless it is "player").
 # end_of_turn_heal and end_of_turn_damage also take "active_only" and "own_turn_only" (true = after that side's own
 # turn only). end_of_turn_damage: "idle_only" (true = only when that side didn't attack this turn), "from" names what
@@ -82,7 +85,7 @@ const KNOWN_TYPES := [
 	"energy_attach_full_heal", "energy_attach_halve_hp", "evolve_full_heal", "extra_energy_per_turn",
 	"max_hp_modifier", "poison_damage_multiplier", "bench_size_limit", "opening_hand_size",
 	"attack_damage_bonus", "damage_reduction", "no_weakness", "no_self_damage", "heads_chance",
-	"attack_energy_to_hand", "starting_stadium", "starting_bench",
+	"attack_energy_to_hand", "starting_stadium", "starting_bench", "weakness_multiplier",
 ]
 
 # ── Setup ─────────────────────────────────────────────────────────────────────────────────
@@ -212,9 +215,18 @@ func ignore_weakness(attacker_is_opponent: bool) -> bool:
 	return _active("ignore_weakness", attacker_is_opponent) \
 		or _active("ignore_weakness_and_resistance", attacker_is_opponent)
 
-func ignore_resistance(attacker_is_opponent: bool, attacker = null) -> bool:
-	return _active_for("ignore_resistance", attacker_is_opponent, attacker) \
-		or _active("ignore_weakness_and_resistance", attacker_is_opponent)
+func ignore_resistance(attacker_is_opponent: bool, attacker = null, attacking_types: Array = []) -> bool:
+	for e in _matching("ignore_resistance", attacker_is_opponent):
+		if _covers(e, attacker) and (not e.has("pokemon_type") or str(e["pokemon_type"]) in attacking_types):
+			return true
+	return _active("ignore_weakness_and_resistance", attacker_is_opponent)
+
+# What Weakness to one of these types multiplies by, 0 = whatever the card says.
+func weakness_multiplier(attacker_is_opponent: bool, weakness_type: String) -> int:
+	for e in _matching("weakness_multiplier", attacker_is_opponent):
+		if str(e.get("pokemon_type", "")) == weakness_type:
+			return int(e.get("multiplier", 3))
+	return 0
 
 # "Global" variants for damage calls that don't know the attacker (CPU planning):
 # only true when the effect applies to both sides, so planning never sees a one-sided rule.
@@ -386,6 +398,9 @@ func starting_stadium() -> Dictionary:
 			return e
 	return {}
 
+func stadium_locked() -> bool:
+	return bool(starting_stadium().get("locked", false))
+
 # Takes the cards the opponent's Bench opens with out of `deck`. One Basic Pokemon always stays behind for the opening hand.
 func take_starting_bench(deck: Array) -> Array:
 	var out := []
@@ -454,7 +469,11 @@ static func _describe_effect(e: Dictionary) -> String:
 			return "%s POKÉMON DEAL +%d ATTACK DAMAGE" % [str(e.get("pokemon_type", "?")).to_upper(), int(e.get("amount", 0))]
 		"ignore_weakness":
 			return "ATTACKS IGNORE WEAKNESS"
+		"weakness_multiplier":
+			return "WEAKNESS TO %s IS x%d" % [str(e.get("pokemon_type", "")).to_upper(), int(e.get("multiplier", 3))]
 		"ignore_resistance":
+			if e.has("pokemon_type"):
+				return "NO RESISTANCE TO %s" % str(e["pokemon_type"]).to_upper()
 			return "ATTACKS IGNORE RESISTANCE" if not e.has("pokemon_name") else "%s IGNORE RESISTANCE" % _subject(e)
 		"ignore_weakness_and_resistance":
 			return "ATTACKS IGNORE WEAKNESS AND RESISTANCE"
@@ -548,5 +567,6 @@ static func _describe_effect(e: Dictionary) -> String:
 		"starting_bench":
 			return "%d MORE %s START ON THE OPPONENT'S BENCH" % [int(e.get("count", 1)), str(GameDataManager.card(str(e.get("card_id", ""))).get("name", "POKÉMON")).to_upper()]
 		"starting_stadium":
-			return "%s IS IN PLAY FROM THE START" % str(GameDataManager.card(str(e.get("card_id", ""))).get("name", "A STADIUM")).to_upper()
+			var stadium := str(GameDataManager.card(str(e.get("card_id", ""))).get("name", "A STADIUM")).to_upper()
+			return ("%s IS ALWAYS IN PLAY" if bool(e.get("locked", false)) else "%s IS IN PLAY FROM THE START") % stadium
 	return ""

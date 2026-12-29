@@ -10279,6 +10279,9 @@ func calculate_final_damage(base_damage: int, attacking_types: Array, defending_
 				continue
 			if weakness_type in attacking_types:
 				var value = weakness["value"]
+				var more: int = 0 if attacker_pokemon == null else match_effects.weakness_multiplier(match_effects.is_card_on_opponent_side(attacker_pokemon), weakness_type)
+				if more > 0:
+					value = "×%d" % more
 				if "×" in value:
 					var multiplier = int(value.replace("×", "").strip_edges())
 					damage = damage * multiplier
@@ -10326,7 +10329,7 @@ func calculate_final_damage(base_damage: int, attacking_types: Array, defending_
 	# MATCH EFFECT: ignore_resistance — same side-awareness rules as ignore_weakness above
 	if not skip_resistance:
 		if attacker_pokemon != null:
-			skip_resistance = match_effects.ignore_resistance(match_effects.is_card_on_opponent_side(attacker_pokemon), attacker_pokemon)
+			skip_resistance = match_effects.ignore_resistance(match_effects.is_card_on_opponent_side(attacker_pokemon), attacker_pokemon, attacking_types)
 		else:
 			skip_resistance = match_effects.ignore_resistance_global()
 	if not skip_resistance:

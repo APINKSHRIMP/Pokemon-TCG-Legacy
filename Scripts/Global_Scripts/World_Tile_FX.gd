@@ -149,6 +149,7 @@ const SHEETS := {
 		["gust", 20, 8, 21, 9],       # ground grass
 		# Left still on purpose: flower box (28,21-22).
 	],
+	"res://Image_Assets/Map_Sheets/Image_Sheets/EX_Hub.png": TOWN_KIT,
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Goldridge_Harbour.png": TOWN_KIT,
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Goldridge_Mine.png": TOWN_KIT,
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Goldridge_Ridge.png": TOWN_KIT,

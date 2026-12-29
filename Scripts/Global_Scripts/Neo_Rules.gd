@@ -32,7 +32,7 @@ static func restrictions_for(own: Dictionary, deck: String) -> Dictionary:
 	if own.has("format") or Travel.in_harbour() or (Travel.in_silver() and not SilverStory.reached("returned")):
 		return own
 	var rules := own.duplicate(true)
-	rules["format"] = Goldridge.FORMAT if Goldridge.here() else format_of(deck)
+	rules["format"] = ExLeague.format() if ExLeague.here() else Goldridge.FORMAT if Goldridge.here() else format_of(deck)
 	return rules
 
 
@@ -49,15 +49,24 @@ static func breaks(format: String, card_id: String) -> bool:
 		return false
 	if format == Goldridge.FORMAT:
 		return Goldridge.breaks(card_id)
+	if format in ExLeague.FORMATS:
+		return ExLeague.breaks(format, card_id)
 	var set_id := card_id.get_slice("-", 0)
 	if set_id in NEO_SETS or (set_id == PROMO_SET and int(card_id.get_slice("-", 1)) >= FIRST_NEO_PROMO):
 		return false
 	return format == NEO or set_id not in PLUS_SETS or str(card.get("name", "")) in BANNED
 
 
+## What the message box shows for the format of wherever the player is.
+static func chip_text() -> String:
+	return ExLeague.CHIP_TEXT[ExLeague.format()] if ExLeague.here() else Goldridge.CHIP_TEXT if Goldridge.here() else CHIP_TEXT
+
+
 static func rule_line(format: String) -> String:
 	if format == Goldridge.FORMAT:
 		return Goldridge.RULE_TEXT
+	if format in ExLeague.FORMATS:
+		return ExLeague.RULE_TEXT[format]
 	return RULE_TEXT[format] % ", ".join(BANNED) if format == NEO_PLUS else RULE_TEXT[format]
 
 

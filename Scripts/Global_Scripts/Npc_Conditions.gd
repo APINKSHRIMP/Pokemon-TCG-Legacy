@@ -64,6 +64,8 @@ static func evaluate_extra(cond: Dictionary) -> bool:
 		"day":
 			return GameState.get_date() >= int(cond.get("min", 1))
 		"scene":   # one of SilverDays' is waiting to be walked into
+			if ExDays.scenes().has(str(cond["scene"])):
+				return ExDays.is_due(str(cond["scene"]))
 			return GoldDays.is_due(str(cond["scene"])) if GoldDays.SCENES.has(str(cond["scene"])) else SilverDays.is_due(str(cond["scene"]))
 		"medal":
 			return medal_tier(str(cond.get("medal", ""))) >= maxi(0, int(cond.get("tier", -1)))

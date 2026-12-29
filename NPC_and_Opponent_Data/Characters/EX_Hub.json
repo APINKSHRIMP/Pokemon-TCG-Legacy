@@ -1,0 +1,844 @@
+{
+  "map": "EX_Hub",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 6,
+    "loop": {
+      "from": 1,
+      "period": 6
+    }
+  },
+  "npcs": {
+    "MR.DEBUG": {
+      "at": [1210, 1630],
+      "move": "idle_down",
+      "says": {
+        "meet": "I AM MR.DEBUG",
+        "repeat": "I AM MR.DEBUG"
+      },
+      "times": "M,A,E,N"
+    },
+    "League Founder Scott": {
+      "at": "Scott",
+      "move": "idle_down",
+      "says": {
+        "meet": "(ExLeague.scott_says)",
+        "repeat": "(ExLeague.scott_says)"
+      },
+      "loop": false
+    },
+    "Pilot Wilma": {
+      "at": "Pilot",
+      "move": "idle_down",
+      "says": {
+        "meet": "(ExLeague.FLIGHTS)",
+        "repeat": "(ExLeague.FLIGHTS)"
+      },
+      "loop": false
+    },
+    "Pilot Orville": {
+      "at": "Pilot_2",
+      "move": "idle_down",
+      "says": {
+        "meet": "(ExLeague.FLIGHTS)",
+        "repeat": "(ExLeague.FLIGHTS)"
+      },
+      "loop": false
+    },
+    "Scorekeeper Phineas": {
+      "at": [
+        1346,
+        1660
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I do the scoreboard. All of it. By hand. Somebody wins in the desert, I run there, I ask who won, and I run back.",
+        "repeat": "There's a phone in the hotel. I've been told I could just ring them. I don't like to bother people."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "champ",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_champion"
+            }
+          ],
+          "first": "You're at the top. The very top. I had to stand on a box. I've had to get a box.",
+          "after": "I've gone over your name in gold. It's mustard. It's gold from here."
+        },
+        {
+          "id": "minis",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_scoreboard_3"
+            }
+          ],
+          "first": "I rang the desert this morning. They picked up. They were so pleased. We talked for an hour.",
+          "after": "I've missed about forty matches, I was on the phone."
+        }
+      ]
+    },
+    "Queuer Bettany": {
+      "at": "Queue_1",
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm at the front. I don't know how it happened. I stopped to tie my shoe, and when I looked up there was somebody behind me.",
+        "repeat": "I've tied both of them now. I'm out of shoes."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "chair",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_queue_3"
+            }
+          ],
+          "first": "I've had my go on the chair. It's a good chair. I'm queueing again.",
+          "after": "You get two minutes each. Clement had three. We've spoken about it."
+        }
+      ]
+    },
+    "Queuer Clement": {
+      "at": "Queue_2",
+      "move": "idle_down",
+      "says": {
+        "meet": "I joined because there was one person here already, and she looked as if she knew something.",
+        "repeat": "She doesn't know anything. I've asked. I'm in too deep now."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "chair",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_queue_3"
+            }
+          ],
+          "first": "I had three minutes on the chair. I lost count. I didn't lose count.",
+          "after": "It's got arms, you know. Little arms."
+        }
+      ]
+    },
+    "Queuer Marjorie": {
+      "at": "Queue_3",
+      "move": "idle_down",
+      "says": {
+        "meet": "I love a queue. You meet people. You don't get anywhere, but you meet people.",
+        "repeat": "I've brought sandwiches. You can have one if you're in the queue. Are you in the queue?"
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "chair",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_queue_3"
+            }
+          ],
+          "first": "A chair, of all things! I've got one at home. I've got six.",
+          "after": "I didn't need to sit down. I just didn't want to miss it."
+        }
+      ]
+    },
+    "Queuer Digory": {
+      "at": "Queue_4",
+      "move": "idle_down",
+      "says": {
+        "meet": "I thought that YOU knew what it was for.",
+        "repeat": "My mate's in the other queue. There isn't another queue. I'm a bit worried about him."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "chair",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_queue_3"
+            }
+          ],
+          "first": "I found my mate. He'd been queueing at the back of the fountain. It was the fountain's queue. For pigeons.",
+          "after": "He had a lovely time, he says."
+        }
+      ]
+    },
+    "Queuer Ottilie": {
+      "at": "Queue_5",
+      "move": "idle_down",
+      "says": {
+        "meet": "Are you joining? Lovely. That makes it a proper queue.",
+        "repeat": "It moved yesterday! Only a bit. It was Digory leaning."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "chair",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_queue_3"
+            }
+          ],
+          "first": "I'm nearly at the front again. I can see the chair from here. There's a man in it.",
+          "after": "He's reading the paper. In a CHAIR. The cheek."
+        }
+      ]
+    },
+    "Candyfloss Seller Dilbert": {
+      "at": [
+        968,
+        800
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Candyfloss! It's mostly air. I'm selling you coloured air on a stick. Want some?",
+        "repeat": "Back for more air?"
+      },
+      "times": "M,A,E"
+    },
+    "Bun Seller Gertrude": {
+      "at": [
+        1270,
+        800
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Hot buns! Well, buns. They were hot in the desert. I'm not allowed back in the desert.",
+        "repeat": "Bun? It's a different one from last time. I think."
+      },
+      "times": "M,A,E"
+    },
+    "Radio Commentator Lysander": {
+      "at": [
+        1380,
+        1470
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "\"And it's the final! And the crowd goes...\" Sorry, I'm practising. I've never done one before. What does a crowd go?",
+        "repeat": "\"And they've put a card down! It's a... card!\" It needs work."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "elite",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_elite"
+            }
+          ],
+          "first": "\"[NAME] has beaten the Elite Four!\" I said it to a room full of people! One of them clapped! The rest were waiting for the lift!",
+          "after": "I've got the final next. I've written \"WOW\" on my hand, in case I forget."
+        },
+        {
+          "id": "bosses",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_bosses"
+            }
+          ],
+          "first": "\"Four badges, and the doors are open!\" How was that? I did the doors with my voice.",
+          "after": "I've got a jingle now. It's me humming."
+        },
+        {
+          "id": "minis",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_minis"
+            }
+          ],
+          "first": "\"All four areas, and it's only [TIME]!\" I put the time in. My old teacher said to always put the time in.",
+          "after": "I said \"Flygon\" live on air yesterday, and it was a kite."
+        }
+      ]
+    },
+    "Gate Guide Seraphina": {
+      "at": [
+        1000,
+        1230
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Desert's up on the left, the camp's up on the right. Space is down on the left, the old city's down on the right. I point at them all day. My arm's enormous.",
+        "repeat": "Just the one arm. The other one's normal."
+      },
+      "times": "M,A"
+    },
+    "Lamp Man Keith": {
+      "at": [
+        1290,
+        1840
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm the runway light. I stand here and I hold it up, and the plane lands next to me.",
+        "repeat": "She's only missed me the once. That was the fountain."
+      },
+      "times": "E"
+    }
+  },
+  "opponents": {
+    "Beginner Ned": {
+      "at": [
+        "Spot_10"
+      ],
+      "says": {
+        "meet": "I've never won a match. I'm very good at losing, though. Watch.",
+        "repeat": "Same again? I've been practising. I've got even better at it.",
+        "first_win": "There it is. Textbook.",
+        "rematch_win": "That one was close! It wasn't, was it?",
+        "loss": "I WON? Hang on. Stay there. I'm telling my mum."
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,2,4,5",
+          "times": "M"
+        },
+        {
+          "days": "1,2,4,5",
+          "times": "E"
+        },
+        {
+          "days": "3,6",
+          "times": "A"
+        }
+      ],
+      "sleeve": "PikaPika"
+    },
+    "Courier Marnie": {
+      "at": [
+        "Spot_7"
+      ],
+      "says": {
+        "meet": "I've got a box for you. Sign here. It's not your box, but sign here.",
+        "repeat": "Were you in? I left a card. It was a holo.",
+        "first_win": "Return to sender.",
+        "rematch_win": "I'll try again between seven and seven.",
+        "loss": "Delivered! With a smile and everything."
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,2,4,5",
+          "times": "M"
+        },
+        {
+          "days": "1,4",
+          "times": "E"
+        },
+        {
+          "days": "2,5",
+          "times": "N"
+        },
+        {
+          "days": "3,6",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Pikachu_Drawing"
+    },
+    "Busker Thelonious": {
+      "at": [
+        "Spot_3"
+      ],
+      "says": {
+        "meet": "I know three songs and one deck. The deck's better.",
+        "repeat": "Any requests? Not that one.",
+        "first_win": "Cheers, you've been a lovely crowd.",
+        "rematch_win": "I'll play you out. It's the sad one.",
+        "loss": "Thank you! I'm here every day! I missed my plane!"
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,4",
+          "times": "M"
+        },
+        {
+          "days": "1,4",
+          "times": "E"
+        },
+        {
+          "days": "2,3,5,6",
+          "times": "A"
+        },
+        {
+          "days": "2,5",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Pikachu_Tail"
+    },
+    "Gardener Lavender": {
+      "at": [
+        "Spot_1"
+      ],
+      "says": {
+        "meet": "I do the flower boxes. One of them's got a tree in it. I'm keeping an eye on it.",
+        "repeat": "It's grown. The tree. I've lost the bench.",
+        "first_win": "Cut right back. It'll do me good.",
+        "rematch_win": "I'll come up again in spring.",
+        "loss": "Look at that! Full bloom!"
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,4",
+          "times": "M"
+        },
+        {
+          "days": "1,4",
+          "times": "E"
+        },
+        {
+          "days": "2,3,5,6",
+          "times": "A"
+        },
+        {
+          "days": "2,5",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Pokeball_1_3_Ultra"
+    },
+    "Student Crispian": {
+      "at": [
+        "Spot_5"
+      ],
+      "says": {
+        "meet": "I'm studying for an exam. It's this. This is the exam.",
+        "repeat": "I'm allowed notes this time.",
+        "first_win": "Can I have it back? I'd like to resit.",
+        "rematch_win": "See me after class. I'm talking to myself.",
+        "loss": "Full marks! Out of ten! I got eleven!"
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,4",
+          "times": "M"
+        },
+        {
+          "days": "1,4",
+          "times": "E"
+        },
+        {
+          "days": "2,3,5,6",
+          "times": "A"
+        },
+        {
+          "days": "2,5",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Pokemon_Blocks_2"
+    },
+    "Bus Driver Sigmund": {
+      "at": [
+        "Spot_8"
+      ],
+      "says": {
+        "meet": "I'm on my break. It's a long break. There are forty people on that bus.",
+        "repeat": "They're still on there. I waved.",
+        "first_win": "All change, please.",
+        "rematch_win": "This bus terminates here.",
+        "loss": "Mind the doors!"
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,4",
+          "times": "M"
+        },
+        {
+          "days": "1,3,4,6",
+          "times": "E"
+        },
+        {
+          "days": "2,5",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Raichu"
+    },
+    "Red Scarf Augusta": {
+      "at": [
+        "Spot_11"
+      ],
+      "says": {
+        "meet": "There's a red side and a blue side at the camp. I'm red. I've been told it's not a personality. It's going very well.",
+        "repeat": "Still red! I had my kitchen done.",
+        "first_win": "I've gone the colour of my scarf, haven't I?",
+        "rematch_win": "I'll go and stand next to something redder.",
+        "loss": "RED! That's for all of us!"
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,3,4,6",
+          "times": "M"
+        },
+        {
+          "days": "1,3,4,6",
+          "times": "E"
+        },
+        {
+          "days": "2,5",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Sandygast"
+    },
+    "Blue Scarf Meredith": {
+      "at": [
+        "Spot_12"
+      ],
+      "says": {
+        "meet": "The blue side's the calm side. We don't push in. We flow.",
+        "repeat": "Augusta's painted her kitchen red. I've flooded mine. By accident, but I'm saying it's on purpose.",
+        "first_win": "That's washed me out.",
+        "rematch_win": "I'll come back on the tide. About ten past four.",
+        "loss": "Splashdown!"
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,3,4,6",
+          "times": "M"
+        },
+        {
+          "days": "1,4",
+          "times": "N"
+        },
+        {
+          "days": "2,5",
+          "times": "A"
+        },
+        {
+          "days": "3,6",
+          "times": "E"
+        }
+      ],
+      "sleeve": "Squirtle"
+    },
+    "Umbrella Seller Fitzgerald": {
+      "at": [
+        "Spot_4"
+      ],
+      "says": {
+        "meet": "Umbrellas! It isn't raining. It will be when I've finished.",
+        "repeat": "Still dry. I'm ruined.",
+        "first_win": "That's my rainy day gone.",
+        "rematch_win": "I might try sun cream.",
+        "loss": "It's POURING! In a good way!"
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,2,4,5",
+          "times": "A"
+        },
+        {
+          "days": "1,4",
+          "times": "N"
+        },
+        {
+          "days": "3,6",
+          "times": "M"
+        },
+        {
+          "days": "3,6",
+          "times": "E"
+        }
+      ],
+      "sleeve": "Sylveon_Chib"
+    },
+    "Builder Ronaldo": {
+      "at": [
+        "Spot_16"
+      ],
+      "says": {
+        "meet": "I built the hall with the big door. I started with the door. In hindsight, that's why it's so big.",
+        "repeat": "I'm on the new bench now. It's going to be sixteen floors.",
+        "first_win": "Knocked right down.",
+        "rematch_win": "I'll send you the bill. It'll be more than I said.",
+        "loss": "Solid as a rock! Usually!"
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,2,4,5",
+          "times": "A"
+        },
+        {
+          "days": "1,4",
+          "times": "N"
+        },
+        {
+          "days": "3,6",
+          "times": "M"
+        },
+        {
+          "days": "3,6",
+          "times": "E"
+        }
+      ],
+      "sleeve": "Tyranitar_2"
+    },
+    "Office Worker Petronella": {
+      "at": [
+        "Spot_13"
+      ],
+      "says": {
+        "meet": "I've got fifty minutes and a sandwich. Deal.",
+        "repeat": "Forty-eight minutes. Talk less.",
+        "first_win": "I've spilt mayonnaise on my Slaking.",
+        "rematch_win": "I'm going back to work. I like it there. It's quiet.",
+        "loss": "And with ten minutes left for the crisps!"
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,2,4,5",
+          "times": "A"
+        },
+        {
+          "days": "1,4",
+          "times": "N"
+        },
+        {
+          "days": "3,6",
+          "times": "M"
+        },
+        {
+          "days": "3,6",
+          "times": "E"
+        }
+      ],
+      "sleeve": "Van_Gogh_Smeargle"
+    },
+    "Film Extra Roderick": {
+      "at": [
+        "Spot_2"
+      ],
+      "says": {
+        "meet": "I play a rock in the film. I'm the rock on the left.",
+        "repeat": "They've made me a bigger rock. It's a big day.",
+        "first_win": "Cut!",
+        "rematch_win": "My agent said this would happen.",
+        "loss": "And that's a wrap!"
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,4",
+          "times": "A"
+        },
+        {
+          "days": "2,3,5,6",
+          "times": "E"
+        },
+        {
+          "days": "3,6",
+          "times": "M"
+        }
+      ],
+      "sleeve": "Wobuffet"
+    },
+    "Wind Machine Operator Bettina": {
+      "at": [
+        "Spot_17"
+      ],
+      "says": {
+        "meet": "I do the sandstorm in the desert when the wind's got a day off. It's a very big fan. I've lost two hats and a colleague. He came back.",
+        "repeat": "Turn it off? I'd love to. It's ever so quiet when it's off.",
+        "first_win": "That's blown over.",
+        "rematch_win": "I'll find the switch one day.",
+        "loss": "Hold on to something!"
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,4",
+          "times": "A"
+        },
+        {
+          "days": "2,3,5,6",
+          "times": "M"
+        },
+        {
+          "days": "2,3,5,6",
+          "times": "E"
+        }
+      ],
+      "sleeve": "24_Slowpoke"
+    },
+    "Archaeologist Erasmus": {
+      "at": [
+        "Spot_9"
+      ],
+      "says": {
+        "meet": "I dug this up in the desert. It's a deck. It's from last week.",
+        "repeat": "I've labelled everything. You're \"small, cross\".",
+        "first_win": "Back in the ground with me.",
+        "rematch_win": "It belongs in a museum. So do I, my knees say.",
+        "loss": "A remarkable find!"
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,4",
+          "times": "A"
+        },
+        {
+          "days": "2,3,5,6",
+          "times": "M"
+        },
+        {
+          "days": "2,5",
+          "times": "E"
+        },
+        {
+          "days": "3,6",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Celestial_Espeon"
+    },
+    "Cactus Collector Dolores": {
+      "at": [
+        "Spot_33"
+      ],
+      "says": {
+        "meet": "Don't touch that one. Or that one. Did you touch that one?",
+        "repeat": "You've still got one in your sleeve, dear.",
+        "first_win": "That smarts.",
+        "rematch_win": "I'll go and hug something. Not here.",
+        "loss": "I did say not to touch!"
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,3,4,6",
+          "times": "A"
+        },
+        {
+          "days": "2,5",
+          "times": "M"
+        },
+        {
+          "days": "2,5",
+          "times": "E"
+        },
+        {
+          "days": "3,6",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Charizard_Sugi"
+    },
+    "Sound Engineer Clementina": {
+      "at": [
+        "Spot_34"
+      ],
+      "says": {
+        "meet": "Can you hear that hum? Good. Nobody else can. They've stopped inviting me.",
+        "repeat": "It's an F sharp. I've had to move house.",
+        "first_win": "Silence. Lovely, actually.",
+        "rematch_win": "I'll listen back to that and cry.",
+        "loss": "Turn it UP!"
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,3,4,6",
+          "times": "A"
+        },
+        {
+          "days": "2,5",
+          "times": "M"
+        },
+        {
+          "days": "2,5",
+          "times": "E"
+        },
+        {
+          "days": "3,6",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Dragonite_4"
+    },
+    "Lifeguard Octavian": {
+      "at": [
+        "Spot_32"
+      ],
+      "says": {
+        "meet": "I've been a lifeguard for eleven years. There isn't a pool. There was a mix-up.",
+        "repeat": "I rescued a duck today. It didn't want me to.",
+        "first_win": "I'm out of my depth.",
+        "rematch_win": "I'll blow my whistle. I'm allowed one a day.",
+        "loss": "Everybody out of the water!"
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,3,4,6",
+          "times": "A"
+        },
+        {
+          "days": "2,5",
+          "times": "M"
+        },
+        {
+          "days": "2,5",
+          "times": "E"
+        },
+        {
+          "days": "3,6",
+          "times": "N"
+        }
+      ],
+      "sleeve": "Eeveelutions_ETB_1"
+    },
+    "Snow Globe Maker Isidore": {
+      "at": [
+        "Spot_29"
+      ],
+      "says": {
+        "meet": "I make little cities with snow in. I've put you in one. You're by the bin.",
+        "repeat": "I've moved you. You're next to a lamp now.",
+        "first_win": "Oh, that's cracked it.",
+        "rematch_win": "I need to settle. Give me a minute.",
+        "loss": "Shaken! Not stirred, that's somebody else!"
+      },
+      "move": "idle_down",
+      "when": [
+        {
+          "days": "1,2,4,5",
+          "times": "E"
+        },
+        {
+          "days": "2,5",
+          "times": "M"
+        },
+        {
+          "days": "3,6",
+          "times": "A"
+        }
+      ],
+      "sleeve": "Energies_2"
+    }
+  }
+}

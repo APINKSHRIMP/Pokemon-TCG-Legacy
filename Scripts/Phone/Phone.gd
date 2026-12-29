@@ -24,7 +24,7 @@ const APPS := [
 	{"id": "games",    "name": "Games"},
 	{"id": "uplink",   "name": "Uplink", "flag": PokemonStorage.FLAG},
 	{"id": "dolls",    "name": "Dolls", "flag": Dolls.FLAG},
-	{"id": "swap",     "name": "Swap", "flag": SecondPlayer.HANDED_OVER},
+	{"id": "swap",     "name": "Swap", "flag": SecondPlayer.SWAP_FLAG},
 ]
 const APP_SCRIPTS := {
 	"calls":    "res://Scripts/Phone/Phone_Calls_App.gd",

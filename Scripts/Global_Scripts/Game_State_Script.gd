@@ -2175,6 +2175,8 @@ func league_active() -> bool:
 			return has_flag(League.NEO_FLAG)
 		League.GOLD:
 			return has_flag(League.GOLD_FLAG)
+		League.EX:
+			return has_flag(League.EX_FLAG)
 	return has_item("Map")   # MapManager.TRACKER_ITEM
 
 func _league_wallet(league_id: String = "") -> Dictionary:
@@ -2386,6 +2388,7 @@ func record_opponent_result(opponent_name: String, won: bool) -> void:
 	entry["w" if won else "l"] = int(entry.get("w" if won else "l", 0)) + 1
 	records[opponent_name] = entry
 	Tournament.note_result(opponent_name, won)
+	ExLeague.note_result(opponent_name, won)
 	save_progress()
 
 # ============================================================

@@ -1,0 +1,122 @@
+{
+ "map": "EX_Card_Shop",
+ "code": "Shop",
+ "coin": "EX Shop",
+ "emblems": [
+  "card",
+  "fan"
+ ],
+ "days": 6,
+ "crowd": [
+  2,
+  2,
+  2,
+  1
+ ],
+ "npcs": [
+  {
+   "name": "Pack Seller Leopoldine",
+   "look": "f 1 blond|classy wine|classy black|light|glasses blue|cards 6",
+   "colour": "purple",
+   "at": "Pack_Seller",
+   "move": "idle_down",
+   "says": {
+    "meet": "Ruby & Sapphire and Sandstorm, fresh off the plane! The other sets are in the back. Scott says you have to beat somebody first. I don't make the rules. I'd sell you the lot.",
+    "repeat": "Beaten anybody new? I've got a whole room of boxes back there, and I can't get to the kettle."
+   },
+   "type": "shop",
+   "shop_id": "ex_mart"
+  },
+  {
+   "name": "Deck Seller Hyacinth",
+   "look": "f 3 pink|collared white|ribbon skirt blue|pale|flower blue|clipboard 16",
+   "colour": "light_pink",
+   "at": "Deck_Seller",
+   "move": "idle_down",
+   "says": {
+    "meet": "Theme decks! Sixty cards that already know each other. It's a lovely way to start. Have a look?",
+    "repeat": "They come in a box. The box is the best bit. Don't tell the cards."
+   },
+   "type": "theme_deck_seller",
+   "shop_id": "ex_theme_decks"
+  },
+  {
+   "name": "Points Clerk Cuthberta",
+   "look": "f 4 white|vest wine|long skirt black|medium|glasses red|notebook 30",
+   "colour": "dark_pink",
+   "at": "Points_Seller",
+   "move": "idle_down",
+   "says": {
+    "meet": "Battle Points, please! You get them for winning. I get them for standing here. I've got nine.",
+    "repeat": "Something for the Battle Points? I'm saving up for the big one. I don't know what it is. It's under a cloth."
+   },
+   "type": "sleeve_seller",
+   "shop_id": "ex_points_shop"
+  },
+  {
+   "name": "Card Buyer Barnard",
+   "look": "m 2 brown|trench beige|formal brown|light|fedora|scales 3",
+   "colour": "orange",
+   "at": "Spot_1",
+   "move": "idle_down",
+   "says": {
+    "meet": "I buy cards! Anything you've got more than 4 of. I'm no relation to the other one. We've got the same hat.",
+    "repeat": "Still buying! Anything past your 4th copy."
+   },
+   "type": "card_buyer"
+  }
+ ],
+ "opponents": [
+  {
+   "name": "Locksmith Griselda",
+   "look": "f 2 purple|jumpsuit black|jumpsuit black|light|youngster yellow|scales 46",
+   "colour": "grey",
+   "at": "Spot_2",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Locked Out",
+   "cards": "4 ex1-25, 3 ex1-37, 1 ex2-95, 2 ex2-71, 2 ex2-23, 3 ex3-21, 3 ex2-9, 3 ex3-71, 2 ex3-28, 4 ex1-89, 3 ex1-92, 3 ex1-86, 2 ex1-82, 2 ex1-91, 4 ex1-94, 10 ex1-105, 9 ex1-104",
+   "says": {
+    "meet": "I'm locked out. Yes, I know. Yes, I'm aware. Everybody's said it.",
+    "repeat": "I got back in. My keys are now out here.",
+    "first_win": "That's got me picked.",
+    "rematch_win": "I'll let myself out. I won't, will I?",
+    "loss": "Click! Open sesame!"
+   }
+  },
+  {
+   "name": "Twin Castor",
+   "look": "m 3 blue|school|school|pale|ribbon|cards 43",
+   "colour": "aqua",
+   "at": "Spot_3",
+   "stars": 2,
+   "prizes": 3,
+   "deck": "Plus One",
+   "cards": "4 ex3-8, 2 ex3-7, 4 ex3-64, 3 ex3-27, 1 ex3-89, 4 ex3-61, 3 ex3-35, 1 ex1-97, 4 ex1-89, 3 ex1-92, 3 ex1-86, 2 ex1-91, 2 ex1-82, 1 ex1-81, 23 ex1-109",
+   "says": {
+    "meet": "My twin brother's got the other half of this deck. He won't give it back.",
+    "repeat": "He's still got it. We're not speaking. We share a room.",
+    "first_win": "That was his half's fault.",
+    "rematch_win": "I'm telling him you said he's better.",
+    "loss": "Did you see that? Did HE see that?"
+   }
+  },
+  {
+   "name": "Twin Pollux",
+   "look": "m 3 blue|t-shirt white|jeans blue|pale|ribbon|cards 45",
+   "colour": "light_blue",
+   "at": "Spot_4",
+   "stars": 2,
+   "prizes": 3,
+   "deck": "Minus One",
+   "cards": "4 ex3-7, 2 ex3-8, 4 ex1-52, 2 ex1-9, 2 ex1-39, 3 ex2-72, 1 ex2-98, 2 ex2-35, 2 ex2-36, 4 ex1-89, 3 ex1-92, 3 ex1-86, 3 ex1-91, 2 ex1-82, 1 ex1-90, 22 ex1-109",
+   "says": {
+    "meet": "My twin brother says I took half his deck. I took the good half.",
+    "repeat": "We've made up. I'm giving him back the Potion.",
+    "first_win": "He'll be so happy when he hears.",
+    "rematch_win": "Don't tell him. Tell him it rained.",
+    "loss": "I'm the good twin!"
+   }
+  }
+ ]
+}

@@ -72,6 +72,28 @@ func notice(text: String) -> void:
 	close_box()
 
 
+## These people of the map's own make way for the scene's.
+func take_over(names: Array) -> void:
+	MapManager.set_people_visible(names, false)
+
+
+## The player comes over to a GLOBAL spot and looks at `at`.
+func come_to(spot: Vector2, at: Vector2) -> void:
+	await player_walk_path(MapPath.find(map, player.global_position, spot))
+	player_face_position(at)
+
+
+## The four Pokémon with the most HP in a deck file.
+func _showcase(path: String) -> Array:
+	var ids: Array = []
+	for row in JSON.parse_string(FileAccess.get_file_as_string(path)):
+		if str(GameDataManager.card(row["id"]).get("supertype", "")).begins_with("Pok"):
+			ids.append(row["id"])
+	ids.sort_custom(func(a: String, b: String) -> bool:
+		return int(GameDataManager.card(a).get("hp", 0)) > int(GameDataManager.card(b).get("hp", 0)))
+	return ids.slice(0, 4)
+
+
 ## The player and these people turn to the water below with a rod each.
 func go_fishing(who: Array) -> void:
 	player_face("down")

@@ -8,6 +8,7 @@ extends CanvasLayer
 const TRAIN := "train"
 const BOAT := "boat"
 const CABLE := "cable"
+const PLANE := "plane"
 const ART := "res://Image_Assets/Map_Objects/Train/%s.webp"
 const BACKDROP := "Sea_Backdrop"
 ## The backdrop's rows, from and to, and how fast they go by (its px a second): the clouds, the islands, then the sea
@@ -17,17 +18,17 @@ const BANDS := [[0, 190, 10.0], [190, 256, 30.0], [256, 304, 55.0], [304, 352, 9
 const BRIDGE := "Bridge"
 const BRIDGE_ROW := 396.0
 const BRIDGE_SPEED := 420.0
-const VEHICLES := {TRAIN: "Train", BOAT: "Sea_Gallop", CABLE: "Cable_Car"}
-const VEHICLE_Y := {TRAIN: 0.62, BOAT: 0.70, CABLE: 0.52}
-const SOUNDS := {TRAIN: "res://Audio/SFX/TrainWheels.ogg", BOAT: SoundManagerScript.BGM_OCEAN_CLOSE, CABLE: "res://Audio/SFX/TrainWheels.ogg"}
+const VEHICLES := {TRAIN: "Train", BOAT: "Sea_Gallop", CABLE: "Cable_Car", PLANE: "Plane"}
+const VEHICLE_Y := {TRAIN: 0.62, BOAT: 0.70, CABLE: 0.52, PLANE: 0.30}
+const SOUNDS := {TRAIN: "res://Audio/SFX/TrainWheels.ogg", BOAT: SoundManagerScript.BGM_OCEAN_CLOSE, CABLE: "res://Audio/SFX/TrainWheels.ogg", PLANE: SoundManagerScript.BGM_OCEAN_CLOSE}
 const LAYER := 120
 const FADE_TIME := 0.5
 const RIDE_TIME := 4.5
 ## A ride taken every day.
 const QUICK_FADE_TIME := 0.18
 const QUICK_RIDE_TIME := 1.25
-const BOB_HEIGHT := {TRAIN: 1.5, BOAT: 7.0, CABLE: 2.5}
-const BOB_TIME := {TRAIN: 0.12, BOAT: 0.9, CABLE: 1.7}
+const BOB_HEIGHT := {TRAIN: 1.5, BOAT: 7.0, CABLE: 2.5, PLANE: 5.0}
+const BOB_TIME := {TRAIN: 0.12, BOAT: 0.9, CABLE: 1.7, PLANE: 1.6}
 const MOUNTAIN := "Mountain"
 ## Each station's row on the mountain, and how many rows of it fill the screen.
 const STATIONS := {Goldridge.RIDGE: 580.0, Goldridge.HARBOUR: 3850.0}

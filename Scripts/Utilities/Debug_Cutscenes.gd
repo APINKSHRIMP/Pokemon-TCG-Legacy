@@ -30,6 +30,7 @@ const FRIEND_HOUSE := "res://Scenes/Map_Scenes/%s_House_Downstairs.tscn"
 const FOREST := "res://Scenes/Map_Scenes/Verdant_Forest.tscn"
 const SILVER_CITY := "res://Scenes/Map_Scenes/Port_Silver.tscn"
 const PASSPORT := "res://Scenes/Intro_And_Animation_Scenes/Passport_Scene.tscn"
+const PLANE := "res://Scenes/Intro_And_Animation_Scenes/Plane_Scene.tscn"
 const FOREST_BY_KEY_CAMPER := Vector2(3590.0, 440.0)
 const FOREST_BY_WINDMILL_DOOR := Vector2(3516.0, -90.0)
 ## Seconds after the new map appears before a talk-started cutscene is kicked off.
@@ -75,7 +76,9 @@ const STORY_KEYS := [
 	IslandStory.OLLY_FISHING_FLAG, IslandStory.OLLY_MATCH_FLAG, IslandStory.DAYS_KEY, IslandStory.LAST_DAY_KEY,
 	Goldridge.INVITED_FLAG, GoldDays.SLOT_KEY, GoldDaysCutscene.DECK_KEY,
 	GoldCup.STATE_KEY, GoldCup.RESULT_KEY, GoldCup.ENTERED_FLAG, GoldCup.WON_FLAG, League.GOLD_FLAG, Travel.REGION_DECKS,
-	"bill_himself_again", "chapter_two_and_a_half_complete",
+	"bill_himself_again", "chapter_two_and_a_half_complete", ExDays.SLOT_KEY, ExDays.WHEN_KEY, ExHubCutscene.DECK_KEY, League.EX_FLAG,
+	ExLeague.NOTICES, ExLeague.FIRST_MINI_FLAG, ExLeague.MINIS_FLAG, ExLeague.BOSSES_FLAG, ExLeague.ELITE_FLAG, ExLeague.CHAMPION_FLAG,
+	ExLeague.HOLON_FLAG, ExLeague.HOLON_DONE_FLAG,
 ]
 
 
@@ -250,6 +253,7 @@ static func entries() -> Array:
 			["The passport — somebody new", "passport"],
 			["The second player in Celeste Harbour, a stranger", "second_harbour"],
 			["The second player in Port Silver, a stranger", "second_silver"],
+			["The flight to the EX League", "plane"],
 			["Everything handed over — swap on the phone", "handed_over"],
 		]],
 		["WINDMILL", [
@@ -263,7 +267,19 @@ static func entries() -> Array:
 			["Telling them about Mewtwo — at Alexander's house", "mewtwo_tell_alexander"],
 			["Telling them about Mewtwo — Ellie and Olly at home", "mewtwo_tell_couple"],
 		]],
-	]
+	] + _ex_entries()
+
+
+## The EX League and Holon: one group for each class of ExDays, named by its GROUP.
+static func _ex_entries() -> Array:
+	var groups := {}
+	for id: String in ExDays.scenes():
+		var scene: Dictionary = ExDays.scenes()[id]
+		var group: String = scene["cast"].GROUP
+		if not groups.has(group):
+			groups[group] = []
+		groups[group].append([str(scene["title"]), "ex_" + id])
+	return groups.keys().map(func(group: String) -> Array: return [group, groups[group]])
 
 
 ## One button per FISH milestone call in Phone_Calls.json, per keeper who has one.
@@ -287,10 +303,12 @@ static func launch(id: String) -> void:
 		# ---- chapter 3 ----
 		"passport":
 			SceneCache.change_scene(PASSPORT)
+		"plane":
+			_second_player(fam)
+			SceneCache.change_scene(PLANE)
 		"second_harbour", "second_silver", "handed_over":
 			GameState.give_cards("base1-4, base1-4, base1-58")
-			_in_silver(fam, 12, "returned")
-			SecondPlayer.begin({"name": "Number Nine", "sprite": "1BrendanEmerald", "date_of_birth": "09/09"})
+			_second_player(fam)
 			if id == "second_harbour":
 				_go(HARBOUR)
 				return
@@ -544,6 +562,8 @@ static func launch(id: String) -> void:
 		_:
 			if id.begins_with("day_"):
 				_silver_day(fam, id.trim_prefix("day_"))
+			elif id.begins_with("ex_"):
+				_ex(fam, id.trim_prefix("ex_"))
 			elif id.begins_with("gold_"):
 				_gold(fam, id.trim_prefix("gold_"))
 			elif id.begins_with("cup_"):
@@ -646,6 +666,45 @@ static func _gold(fam: String, id: String) -> void:
 				Goldridge.AQUARIUM: Goldridge.HARBOUR, Goldridge.TUNNEL: Goldridge.AQUARIUM, SilverStory.HOTEL: SilverStory.CITY}[scene["map"]])
 
 
+## Somebody new on the EX island, the morning after 2.5.
+static func _second_player(fam: String) -> void:
+	_in_silver(fam, 12, "returned")
+	SecondPlayer.begin({"name": "Number Nine", "sprite": "1BrendanEmerald", "date_of_birth": "09/09"})
+
+
+## One of ExDays' scenes, with every scene and flag it needs behind it.
+static func _ex(fam: String, id: String) -> void:
+	_second_player(fam)
+	var scene: Dictionary = ExDays.scenes()[id]
+	if id != "arrive":
+		var deck: String = ExHubCutscene.DECKS.keys()[0]
+		GameState.grant_deck_file(ExCutscene.THEME_DECK % [ExHubCutscene.DECKS[deck][0], deck], deck)
+		GameState.update_current_data({"deck": deck})
+		GameState.set_flag(League.EX_FLAG)
+	var region: String = scene.get("region", Travel.EX)
+	if region == Travel.HOLON:
+		GameState.set_flag(ExLeague.HOLON_FLAG)
+		GameState.set_flag(ExLeague.CHAMPION_FLAG)
+		Travel.pass_hours(ExLeague.PLANE_HOURS, Travel.HOLON)
+	GameState.set_clock(12, {"Morning": 11.0, "Afternoon": 13.0, "Evening": 18.0, "Night": 21.0}[scene.get("times", ["Morning"])[0]])
+	if id != "arrive":
+		GameState.set_flag(ExDays.SEEN % "arrive")
+	var before: String = scene.get("after", "")
+	while before != "":
+		GameState.set_flag(ExDays.SEEN % before)
+		before = ExDays.scenes()[before].get("after", "")
+	var flags: Variant = scene.get("flag", [])
+	for flag: String in (flags if flags is Array else [flags]):
+		GameState.set_flag(flag)
+	var map_path: String = Travel.MAPS % scene["map"]
+	if id == "arrive":
+		_go_beside(map_path, ExLeague.PLANE_MARKER, Vector2.ZERO)
+	elif scene.has("mark"):
+		_go_beside(map_path, scene["mark"], scene.get("debug_from", BESIDE))
+	else:
+		_go(map_path, str(scene.get("from", "")))
+
+
 static func _cup(fam: String, id: String) -> void:
 	_in_gold(fam, "sunset", GoldCup.FIRST_DAY, "Afternoon")
 	GameState.progress.erase(GoldCup.STATE_KEY)
@@ -730,6 +789,8 @@ static func _reset_story() -> void:
 		GameState.progress.erase(SilverDays.SEEN % id)
 	for id: String in GoldDays.SCENES:
 		GameState.progress.erase(GoldDays.SEEN % id)
+	for id: String in ExDays.scenes():
+		GameState.progress.erase(ExDays.SEEN % id)
 	GameState.progress["time_points"] = 0
 	GameState.forced_opponent_overrides = {}
 	GameState.clear_menu_return_state()

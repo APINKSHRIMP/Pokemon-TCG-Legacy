@@ -17,21 +17,27 @@ const NEO := "neo"
 ## The Kahuna Challenge: points to spend, no ranks.
 const ISLAND := "island"
 const GOLD := "gold"
+## The EX League and Holon share one purse.
+const EX := "ex"
 ## Set at Port Silver's Town Hall.
 const NEO_FLAG := "neo_league_registered"
 ## Set by Xenia, outside the arena.
 const GOLD_FLAG := "gold_league_registered"
+## Set when Scott has said hello.
+const EX_FLAG := "ex_league_registered"
 const ICONS := {
 	BASE: "res://Image_Assets/Icons/Reward_Icons/league_points_icon.png",
 	NEO: "res://Image_Assets/Icons/Reward_Icons/neo_points_icon.png",
 	ISLAND: "res://Image_Assets/Icons/Reward_Icons/kahuna_points_icon.png",
 	GOLD: "res://Image_Assets/Icons/Reward_Icons/e_points_icon.png",
+	EX: "res://Image_Assets/Icons/Reward_Icons/ex_points_icon.png",
 }
-const POINTS := {BASE: "League Points", NEO: "Neo Points", ISLAND: "Kahuna Points", GOLD: "E-Points"}
-const SHORT := {BASE: "LP", NEO: "NP", ISLAND: "KP", GOLD: "EP"}
+const POINTS := {BASE: "League Points", NEO: "Neo Points", ISLAND: "Kahuna Points", GOLD: "E-Points", EX: "Battle Points"}
+const SHORT := {BASE: "LP", NEO: "NP", ISLAND: "KP", GOLD: "EP", EX: "BP"}
 ## Where a league shop sends somebody who hasn't joined.
 const SIGN_UP := {BASE: "registered at the front desk", NEO: "registered at the front desk",
-	ISLAND: "signed up at the kiosk next door", GOLD: "registered at the next desk along"}
+	ISLAND: "signed up at the kiosk next door", GOLD: "registered at the next desk along",
+	EX: "said hello to Scott"}
 
 const OpponentRatings := preload("res://Scripts/Global_Scripts/Opponent_Ratings.gd")
 
@@ -51,7 +57,7 @@ static func config() -> Dictionary:
 static func current() -> String:
 	if IslandStory.on_island():
 		return ISLAND
-	return {Travel.HARBOUR: BASE, Travel.SILVER: NEO, Travel.GOLD: GOLD}[Travel.region()]
+	return {Travel.HARBOUR: BASE, Travel.SILVER: NEO, Travel.GOLD: GOLD, Travel.EX: EX, Travel.HOLON: EX}[Travel.region()]
 
 
 static func has_ranks() -> bool:

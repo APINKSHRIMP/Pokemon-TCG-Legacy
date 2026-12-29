@@ -92,7 +92,7 @@ var _new_card_ids        : Dictionary      = {}
 # Indices into _pack_cards that earned the "Bonus!" flourish: the extra rare slot on a standard
 # pack, or every card of a god pack.
 ## Rarities that glitter as they come out.
-const SPARKLING := ["Rare Holo", "Rare Shining", "Rare Secret"]
+const SPARKLING := ["Rare Holo", "Rare Shining", "Rare Secret", "Rare Holo EX", "Rare Holo Star"]
 var _bonus_indices       : Dictionary      = {}
 
 
@@ -704,6 +704,9 @@ func _generate_pack_cards(set_id: String) -> Array:
 	var holo_rares : Array = []   # Rare Holo only — pulled exclusively for god packs
 	var rare_pool  : Array = []   # rares + holo_rares — used for the standard rare slot
 	var super_rares : Array = []
+	var ex_rares   : Array = []
+	var stars      : Array = []
+	var letters    : Array = []   # the Unown A to Z of Unseen Forces: never in the rare slot
 
 	for card in all_cards:
 		if _is_basic_energy(card):
@@ -712,11 +715,18 @@ func _generate_pack_cards(set_id: String) -> Array:
 			"Common":    commons.append(card)
 			"Uncommon":  uncommons.append(card)
 			"Rare":
+				if set_id.begins_with("ex") and card.get("name", "") == "Unown":
+					letters.append(card)
+					continue
 				rares.append(card)
 				rare_pool.append(card)
 			"Rare Holo":
 				holo_rares.append(card)
 				rare_pool.append(card)
+			"Rare Holo EX":
+				ex_rares.append(card)
+			"Rare Holo Star":
+				stars.append(card)
 			"Rare Shining", "Rare Secret":
 				if set_id not in NO_SUPER_RARES:
 					super_rares.append(card)
@@ -766,6 +776,8 @@ func _generate_pack_cards(set_id: String) -> Array:
 	var is_god_pack: bool = god_pack_available \
 			and ((standard_number % GOD_PACK_GUARANTEE == 0) or (randf() < GOD_PACK_CHANCE))
 
+	if is_god_pack:
+		holo_rares.append_array(ex_rares)
 	if is_god_pack and holo_rares.size() > 0:
 		GameState.bump_counter("god_packs_opened")   # MEDALS: the secret "Super Lucky!" medal
 		var god_result : Array = []
@@ -777,6 +789,9 @@ func _generate_pack_cards(set_id: String) -> Array:
 				# Every card of a god pack is a bonus, so all of them get the flourish.
 				_bonus_indices[god_result.size() - 1] = true
 		return god_result
+
+	if set_id.begins_with("ex"):
+		return _generate_ex_pack(commons, uncommons, rares, holo_rares, ex_rares, stars, super_rares, letters)
 
 	# ── Standard pack ───────────────────────────────────────────
 	#
@@ -819,6 +834,49 @@ func _generate_pack_cards(set_id: String) -> Array:
 
 	return result
 
+
+## An EX pack: 9 cards. The reverse holo's place goes to one more card of the set, whatever its rarity, because
+## the game has no separate reverse holos. The rare comes last and is a Star, a secret card, a Pokemon-ex, a holo or a plain rare.
+func _generate_ex_pack(commons: Array, uncommons: Array, rares: Array, holo_rares: Array, ex_rares: Array,
+		stars: Array, secrets: Array, letters: Array) -> Array:
+	var used_ids : Dictionary = {}
+	var result   : Array = []
+	for _i in range(EX_COMMONS):
+		result.append(_pick_unique(commons, used_ids))
+	for _i in range(EX_UNCOMMONS):
+		result.append(_pick_unique(uncommons, used_ids))
+	var any_card : Array = letters
+	if letters.is_empty() or randf() >= EX_LETTER_CHANCE:
+		any_card = commons + uncommons + rares + holo_rares
+	result.append(_pick_unique(any_card, used_ids))
+
+	var rare_slot : Array = rares
+	var special   : bool  = true
+	var roll      : float = randf()
+	if roll < EX_STAR_CHANCE and not stars.is_empty():
+		rare_slot = stars
+	elif roll < EX_STAR_CHANCE + EX_SECRET_CHANCE and not secrets.is_empty():
+		rare_slot = secrets
+	elif roll < EX_STAR_CHANCE + EX_SECRET_CHANCE + EX_EX_CHANCE:
+		rare_slot = ex_rares
+	else:
+		special = false
+		if roll < EX_STAR_CHANCE + EX_SECRET_CHANCE + EX_EX_CHANCE + EX_HOLO_CHANCE:
+			rare_slot = holo_rares
+	result.append(_pick_unique(rare_slot, used_ids))
+	if special:
+		_bonus_indices[result.size() - 1] = true
+	return result
+
+
+const EX_COMMONS       := 5
+const EX_UNCOMMONS     := 2
+## About what a box of 36 gives: half a Star, half a secret card, 3 Pokemon-ex, 9 holo rares.
+const EX_STAR_CHANCE   := 1.0 / 72.0
+const EX_SECRET_CHANCE := 1.0 / 72.0
+const EX_EX_CHANCE     := 1.0 / 12.0
+const EX_HOLO_CHANCE   := 0.25
+const EX_LETTER_CHANCE := 0.25
 
 ## Shining and secret rares, in the packs that have them. Dark Raichu is a prize, not a pull.
 const SUPER_RARE_CHANCE := 0.1

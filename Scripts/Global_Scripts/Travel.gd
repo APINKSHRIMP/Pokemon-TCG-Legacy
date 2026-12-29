@@ -1,7 +1,7 @@
 class_name Travel
 extends RefCounted
 ## TRAVEL -- the trains from Port Silver to Celeste Harbour and to Goldridge, and the Sea Gallop from Celeste
-## Harbour to Southern Island and from Port Silver to Goldridge. All need the Travel Pass and stop at LAST_DEPARTURE.
+## Harbour to Southern Island and from Port Silver to Goldridge (the planes are ExLeague.FLIGHTS). All need the Travel Pass and stop at LAST_DEPARTURE.
 ##
 ## REGIONS. Each region keeps its own day and clock; progress["date"] / ["time"] / ["time_points"]
 ## are always the ones of the region the player is in, and the other regions' days wait in
@@ -14,6 +14,8 @@ extends RefCounted
 const HARBOUR := "harbour"
 const SILVER := "silver"
 const GOLD := "gold"
+const EX := "ex"
+const HOLON := "holon"
 const REGION_KEY := "region"
 const REGION_CLOCKS := "region_clocks"
 ## region -> the deck in use when the player last left it.
@@ -26,7 +28,7 @@ const ISLAND_BOAT_HOURS := 1.0
 const GOLD_BOAT_HOURS := 4.0
 const LAST_DEPARTURE := 20.0
 ## region -> the day and hour the first train always gets in (Port Silver: the night before its day 1).
-const FIRST_ARRIVAL := {SILVER: [0, 21.0], GOLD: [1, 11.0]}
+const FIRST_ARRIVAL := {SILVER: [0, 21.0], GOLD: [1, 11.0], EX: [1, 10.0], HOLON: [1, 11.0]}
 
 const MAPS := "res://Scenes/Map_Scenes/%s.tscn"
 const HARBOUR_STATION := "TrainStation"
@@ -43,7 +45,8 @@ const PLACE_NAMES := {HARBOUR_STATION: "Celeste Harbour", SILVER_STATION: "Port 
 const BOATS := {"Celeste_Harbour": "Southern_Island", "Southern_Island": "Celeste_Harbour",
 		SILVER_DOCKS: GOLD_STATION, GOLD_STATION: SILVER_DOCKS}
 ## Which way the picture of a boat trip runs: a trip to a lower number is a trip home.
-const DISTANCE := {HARBOUR_STATION: 0, "Celeste_Harbour": 0, SILVER_STATION: 1, SILVER_DOCKS: 1, "Southern_Island": 1, GOLD_STATION: 2}
+const DISTANCE := {HARBOUR_STATION: 0, "Celeste_Harbour": 0, SILVER_STATION: 1, SILVER_DOCKS: 1, "Southern_Island": 1, GOLD_STATION: 2,
+		ExLeague.HUB: 3, ExLeague.FOREST: 4}
 const TRAIN_MARKER := "Train_Arrival"
 const PLATFORM_2_MARKER := "Train_Arrival_2"
 const BOAT_MARKER := "Boat_Arrival"

@@ -13,8 +13,10 @@ extends RefCounted
 ## over (is_retired), fishes, catches, eats, dresses and buys dolls, but has no cards: nobody challenges them, no card
 ## counter serves them and no shop shows them a sleeve or a coin (sells).
 
-## In both saves once the first player has given everything away. The Swap app needs it.
+## In both saves once the first player has given everything away.
 const HANDED_OVER := "handed_over"
+## Puts the Swap app on the phone: from the end of chapter 2.5, where it starts chapter 3.
+const SWAP_FLAG := "swap_app"
 
 ## What moves across besides the cards: lists in progress.
 const COLLECTIONS := ["coins", "sleeves", "energy_styles", "packs_unlocked"]
@@ -27,7 +29,7 @@ const CARD_COUNTERS := ["shop", "card_buyer", "weighted_pack_seller", "theme_dec
 const SLEEVE_SHOPS := ["gym_plaza_sleeves", "forest_sleeves", "card_mart_sleeves", "league_shop", "coin_mart"]
 const CARD_GOODS := ["sleeve", "coin", "theme_deck"]
 ## Region -> the day it is there when the second player first turns up: after everything the first one saw.
-const FIRST_DAYS := {Travel.HARBOUR: 40, Travel.SILVER: 30, Travel.GOLD: 20}
+const FIRST_DAYS := {Travel.HARBOUR: 40, Travel.SILVER: 30, Travel.GOLD: 20, Travel.EX: 1}
 const FIRST_HOUR := 9.0
 
 static var _lines: Dictionary = {}
@@ -70,8 +72,10 @@ static func _open_the_world() -> void:
 	var clocks := {}
 	for region: String in FIRST_DAYS:
 		clocks[region] = {"date": FIRST_DAYS[region], "hour": FIRST_HOUR}
+	clocks.erase(Travel.EX)
+	GameState.progress[Travel.REGION_KEY] = Travel.EX
 	GameState.progress[Travel.REGION_CLOCKS] = clocks
-	GameState.set_clock(FIRST_DAYS[Travel.region()], FIRST_HOUR)
+	GameState.set_clock(FIRST_DAYS[Travel.EX], FIRST_HOUR)
 
 
 ## The first player, with nothing left to play with.
@@ -114,6 +118,8 @@ static func recast(cast: Dictionary) -> Dictionary:
 		cast["opponents"] = []
 	if not is_active():
 		return cast
+	if ExLeague.here():
+		return ExLeague.recast(cast)
 	cast["opponents"] = cast.get("opponents", []).filter(func(who: Dictionary) -> bool:
 		return not str(who["name"]).get_slice(" ", 0) in FRIENDS)
 	for who: Dictionary in cast.get("npcs", []):
@@ -206,6 +212,7 @@ static func hand_over() -> void:
 	for file in DirAccess.get_files_at(store + "Player_Decks/"):
 		if file.ends_with(".json"):
 			DirAccess.copy_absolute(store + "Player_Decks/" + file, _free_deck_path(file))
+	GameState.set_flag(SWAP_FLAG)
 	for key: String in COLLECTIONS:
 		var mine: Array = GameState.progress.get(key, [])
 		for thing in given[key]:

@@ -24,6 +24,26 @@
 	"menu_scene": "res://Scenes/Main_Menu_Scenes/Pack_Purchase.tscn",
 	"return_mode": "spawn_position"
   },
+  "ex_mart": {
+	"always_open": true,
+	"menu_scene": "res://Scenes/Main_Menu_Scenes/Pack_Purchase.tscn",
+	"return_mode": "spawn_position"
+  },
+  "mirage_mart": {
+	"always_open": true,
+	"menu_scene": "res://Scenes/Main_Menu_Scenes/Pack_Purchase.tscn",
+	"return_mode": "spawn_position"
+  },
+  "holon_mart": {
+	"always_open": true,
+	"menu_scene": "res://Scenes/Main_Menu_Scenes/Pack_Purchase.tscn",
+	"return_mode": "spawn_position"
+  },
+  "crystal_mart": {
+	"always_open": true,
+	"menu_scene": "res://Scenes/Main_Menu_Scenes/Pack_Purchase.tscn",
+	"return_mode": "spawn_position"
+  },
   "aquarium_mart": {
 	"always_open": true,
 	"menu_scene": "res://Scenes/Main_Menu_Scenes/Pack_Purchase.tscn",
