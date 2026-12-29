@@ -7,7 +7,7 @@
 4. Only when you reach Holon: `Map_Pictures/HOLON_CANVAS.md` (every word on Olly's canvas). **Do not open the canvas pictures with `read_asset`:** one of them costs over 100,000 tokens.
 
 ## Why the maps failed
-Olly's complaint is nearly always the same: no thought in the layout. The builders scatter props, and many props are drawn in code (`interior_art.py`, `silver_detail.py`, `goldridge_art.py`) although real tiles exist. Patching the old
+Olly's complaint is nearly always the same: no thought in the layout. The builders scatter props, and many props were drawn in code although real tiles exist. Patching the old
 builders note by note will not fix that. Redesign each map; keep only what Olly praised.
 
 Olly liked: the island's palm and beach layout, Port Silver's pink tree street as an idea, containers, the lake as a place, the late/soon/here board, the compass, cable car, waterfall, old mine, barred windows in the assay office, the aquarium and the
@@ -28,17 +28,18 @@ glass tunnel as ideas. Everything Olly called an "idea" needs a new picture, not
 
 ## Order of work
 1. **Done (29 December):** the two samples (island and hotel lobby, before and after in `Map_Pictures/Sample_1` to `Sample_3`), and everything that isn't a map: chapters 1, 2 and 2.5, Bill, Mewtwo, VS packs, set order, the two players' rules.
-2. **Wait for Olly's verdict on the samples.** No other map before that.
-3. The other maps, in the order of the notes: island huts and lodge, Port Silver, its rooms, the lake, the tournament, Goldridge. A page of pictures per group.
+2. **Done (29 December):** Olly said yes to the style ("much much better as a general rule") and asked for two things to be watched everywhere: nobody cut in half by furniture, and shopkeepers well behind their desks.
+3. **Done (29 December):** all the other maps of chapters 2 and 2.5, inside and out, with their phone maps. Pages of before and after: `Map_Pictures/After_29_December`. Olly's notes on them come first.
 4. Always-on Stadiums and boss rules, then the EX League: hub and camp first, then desert, space, city, the Elite Four, the ending and the two players.
 5. Holon.
 
 Port Silver needs a real street plan: districts, streets that bend and end somewhere, calmer flats with fewer windows but the same size, a harbour with big cranes and one huge freight ship. Goldridge has to read as a town climbing a mountain.
 
 ## ChatGPT
-Draws picture sheets and nothing else, in `D:\PKM TCG LEGACY\From ChatGPT`. Sheets 2 to 5, `1a_ship`, `1b_cranes` and 06 to 26 are made and have the right view; `1_harbour` doesn't (only its low stone quay may be used). Sheets 27 to 100 are ordered in `NEXT_CHATGPT.md`.
+Draws picture sheets and nothing else, in `D:\PKM TCG LEGACY\From ChatGPT`. Sheets 2 to 5, `1a_ship`, `1b_cranes` and 06 to 26 are made and have the right view; `1_harbour` doesn't (only its low stone quay may be used). Sheets 27 to 100 are ordered in `NEXT_CHATGPT.md`, 101 to 220 in `NEXT_CHATGPT_2.md`.
 Cut them out of the magenta, shrink to the tile grid and match the colours; use a piece only if it sits well beside the real tiles. Scott, Glacia and Drake come from official or existing sprites, not from ChatGPT.
 
 Leave `C:\Pokemon TCG Legacy Astra` alone: unsaved work, no longer needed, but Olly's to delete.
 
-Still on the ridge map until the style is agreed: the clouds round it and its signs. Only the Silph tower is gone.
+## Building and checking a map
+Everything comes out of `Scripts/Utilities/Room_Builder` (`drawn.py` cuts the ChatGPT sheets, `halls.py` has the halls and stands, `city_kit.py` streets and lit windows, `rocks.py` cliffs, `town_kit.py` trees and water). Look first with `--look FOLDER`, then build, import, and run `Dev_Check` with `--walk` (can everything be reached?), `--people` (is anybody covered?) and the scenes with `--cutscene=ID --film`.

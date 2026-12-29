@@ -21,15 +21,14 @@ Every scene is in the debug cutscene menu under GOLDRIDGE, THE e-CARD CHAMPIONSH
 - The bot that plays the player's side loses most matches to nearly everybody, so the win rates are only good for comparing opponents with each other.
 
 ## Last round (25 December, night)
-- Things to read on every Goldridge map (`Reading_Spots.gd`), passing remarks, fishing from the pier, the harbour wall and the mine lake.
+- Things to read on every Goldridge map (set in the map builder), passing remarks, fishing from the pier, the harbour wall and the mine lake.
 - Outdoor maps made from one picture (Port Silver, lake, island, Goldridge) keep the camera on the picture: `camera_stays_on_map()` in the map script. Camera offsets go through `Player.camera_middle()`.
 - `--walk` also reports fishing spots nobody can stand in.
 
 ## Played through (25 December, late night)
 - One save from the evening after the Neo Tournament to the removal van: the call, the train both ways, days 1 to 10, 600 E-Points won in matches, the Championship with a win, a Retry, a Quit and a load in the middle, the mirror lost and won, the party. No dead ends left. You can also take the Sea Gallop from the docks in Port Silver (Ferryman Fergal at both ends, `Travel.gd`): same rules as the train, played through on the first trip and later ones.
 - Fixed on the way: the friends' lines keep up with the Championship and nobody is in two places; the arena door says why it's shut; people standing beside a sign can be talked to (`Player.faces_a_person()`).
-- **Looks:** every house in the old town is made of the same timber parts (`painted()` in `goldridge_town.py`: four roofs, seven paints, shops and workshops), so doors and windows are one size everywhere. It has painted houses, shop fronts, gardens, stalls, washing and a waterfall (`goldridge_town.py`: `STREETS` and `FRONTS` in `map_goldridge.py` say what stands where). Ridge with real grass and soft clouds below, aquarium terrace with beds and banners, calmer rock everywhere. The other rooms were looked at by day and night and left as they were.
-- The spots in `Reading_Spots.gd` belong to things in the pictures: when a map changes, look whether the bench or stall is still there.
+- **Looks:** all ten maps were redrawn on 29 December (`map_goldridge.py`, `rooms_goldridge.py`): five streets on the shelves of a green mountain, timber houses, a stream down one side, the aquarium with its wave roof, the arena on the ridge.
 
 ## Shown instead of told (25 December, last)
 - **The last shot** (`Removal_Van.gd`): Port Silver in the evening, set up far away from the hotel map with its own camera, a van being loaded outside the flats, one box to read, and the drive past the hotel. Then "End of chapter 2.5" as a title (`Cutscene.title_card()`). Van, boxes and door: `Image_Assets/Map_Objects/Removal_Van/`; the van is the delivery van from the city map, turned round and painted white.
