@@ -164,7 +164,7 @@
       ]
     },
     "Gastly Hunter Pip": {
-      "at": [3340, 1600],
+      "at": [3290, 1593],
       "move": "idle_up_random",
       "says": {
         "meet": "I wish I saw a Gastly. Everyone says they float about in here at night, but every time I turn round there's nothing there.",
@@ -479,7 +479,7 @@
       ]
     },
     "Shiny Seeker Juno": {
-      "at": [2460, 670],
+      "at": [2433, 633],
       "move": "idle_cycle",
       "says": {
         "meet": "I once saw a Ledyba in completely the wrong colours. I rubbed my eyes and it was gone. I've been looking for another for three years.",
@@ -2158,7 +2158,7 @@
         "speed": 40,
         "mode": "pingpong",
         "steps": [
-          {"to": [2800, 0]}
+          {"to": [1370, 0]}
         ]
       },
       "says": {
