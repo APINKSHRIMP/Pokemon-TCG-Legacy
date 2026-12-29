@@ -5,13 +5,15 @@ render_mode blend_add, unshaded;
 
 #include "res://Scripts/Shaders/Time_Of_Day_Grade.gdshaderinc"
 
+uniform bool still = false;   // the option for less movement
 varying flat float light;
 
 void vertex() {
+	float now = still ? 0.0 : TIME;
 	float ph = INSTANCE_CUSTOM.x * TAU;
-	float shiver = 0.86 + 0.07 * sin(TIME * 7.3 + ph) + 0.05 * sin(TIME * 12.1 + ph * 3.0) + 0.08 * sin(TIME * 2.1 + ph);
+	float shiver = 0.86 + 0.07 * sin(now * 7.3 + ph) + 0.05 * sin(now * 12.1 + ph * 3.0) + 0.08 * sin(now * 2.1 + ph);
 	light = INSTANCE_CUSTOM.y * shiver * mix(INSTANCE_CUSTOM.z, 1.0, clamp(tod_curve.w, 0.0, 1.0));
-	VERTEX *= 0.97 + 0.04 * sin(TIME * 5.1 + ph);
+	VERTEX *= 0.97 + 0.04 * sin(now * 5.1 + ph);
 }
 
 void fragment() {

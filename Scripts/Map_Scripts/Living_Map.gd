@@ -178,6 +178,7 @@ func _fires(data: Dictionary, dice: RandomNumberGenerator, still: bool) -> void:
 	if not pools.is_empty():
 		var look := ShaderMaterial.new()
 		look.shader = GLOW_SHADER
+		look.set_shader_parameter("still", still)
 		_squares(pools, look, AIR_Z)
 
 
