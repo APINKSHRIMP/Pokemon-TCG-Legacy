@@ -1,15 +1,18 @@
 """Port Silver's rooms and the island's huts, in Celeste Harbour's tiles with the furniture drawn for them.
 
 Every room: a door you can see the way out of, what the room is for against the back wall, and a clear floor between."""
+import colorsys
 import os
 
 from PIL import ImageDraw
 
 from drawn import drawn
-from halls import FLOORS, MATS, WALLS, Hall, desk, ev, inn, lamp_on, worktop
+from halls import FLOORS, MATS, WALLS, Hall, a_till, desk, ev, inn, lamp_on, worktop
 from room_kit import HEAD_ROOM, LINE, PROJECT, Image, beside, carpet, on_top, sea_window, shade, sheet, sign
 from room_parts import doll, led_board
 from room_props import P
+from rooms_arena import hsv
+from town_kit import recolour
 
 TELLY = ("TV", "There's nothing on.")     # what is on comes from TV_Guide.gd
 HOTEL, HALLWAY, DINER, KITCHEN, CARDS, GIFTS, SHOP, WASH, TRAINS = ("39_hotel_room", "40_corridor", "41_restaurant", "42_kitchen", "43_card_shop", "44_gift_shop", "13_shop_inside",
@@ -116,27 +119,60 @@ def framed(*cards):
     return out
 
 
+WALNUT = hsv(lambda h, s, v: (0.035, min(1, s * 1.05), v * 0.62) if 0.02 < h < 0.16 and s > 0.25 else (h, s, v))
+DOLL_THINGS, DARK = "272_doll_shop", "273_card_mart_dark"
+
+
+BLUE, RED, GOLD, GREEN, PURPLE = (0.60, 0.55), (0.02, 0.60), (0.12, 0.60), (0.36, 0.40), (0.75, 0.35)
+
+
+def dark_shelf(n, wide, rows, tall=None, start=0.27):
+    """A dark shelf or glass case with its own colour of box on every board; rows are (hue, saturation).
+    start: how far down the boards begin."""
+    im = drawn(DARK, n, wide, tall)
+    px, top = im.load(), round(im.height * start)
+    for y in range(top, im.height):
+        hue, sat = rows[(y - top) * len(rows) // (im.height - top)]
+        for x in range(im.width):
+            c = px[x, y]
+            if c[3] and c[0] > 190 and c[1] > 130 and c[0] - c[2] > 50:
+                v = c[0] / 255
+                px[x, y] = tuple(round(k * 255) for k in colorsys.hsv_to_rgb(hue, sat, v * 0.86)) + (255,)
+    return im
+
+
+def white_till():
+    """A till with its body filled in, for a counter that isn't white."""
+    till = a_till()
+    around = Image.new("L", (till.width + 2, till.height + 2))
+    around.paste(till.getchannel("A").point(lambda a: 255 if a else 0), (1, 1))
+    ImageDraw.floodfill(around, (0, 0), 128)
+    body = around.crop((1, 1, till.width + 1, till.height + 1)).point(lambda v: 255 if v == 0 else 0)
+    till.paste((226, 222, 214, 255), (0, 0), body)
+    return till
+
+
 def card_mart():
     """Dark and long: one glass counter across the whole back wall, new cards on the left, a corner to play in on the right."""
     r = Hall("Port_Silver_Card_Mart", 24, 16, "midnight", "walnut")
     r.way_out("Port_Silver", MATS["blue"])
-    case, till = drawn(CARDS, 1, 34, 25), drawn(CARDS, 4, 34, 30)
-    r.counter(beside(*[case, till, case] * 3), 192, 86, (("Deck_Seller", -102), ("Pack_Seller", 0), ("Card_Buyer", 102)), lift=5)
+    till = on_top(drawn(DARK, 2, 34, 26), (white_till(), 10, 11))
+    r.counter(beside(*[part for a, b in ((BLUE, RED), (GOLD, GREEN), (PURPLE, BLUE)) for part in (dark_shelf(1, 34, (a,), 26, 0.5), till, dark_shelf(1, 34, (b,), 26, 0.5))]), 192, 86, (("Deck_Seller", -102), ("Pack_Seller", 0), ("Card_Buyer", 102)), lift=5)
     for x in (22, 362):
-        r.close(drawn(CARDS, 5, 34), x, 100)
+        r.close(dark_shelf(4, 34, (BLUE, RED, GOLD, GREEN)), x, 100)
     for x, trio in ((90, ("neo1-9", "neo1-4", "neo1-18")), (192, ("base1-2", "base1-4", "base1-15")), (294, ("neo1-10", "neo1-11", "neo1-12"))):
         r.hang(framed(*trio), x, 17)
     for x in (141, 243):
         r.hang(drawn(WALL_THINGS, 5, 13), x, 20)
     # shelves to look through, back to back
-    for x, y, n, w in ((40, 172, 6, 36), (78, 172, 6, 36), (40, 214, 10, 32), (78, 214, 10, 32)):
-        r.stand(drawn(CARDS, n, w), x, y, depth=18)
+    for x, y, rows in ((40, 172, (BLUE, PURPLE)), (77, 172, (RED, GOLD)), (40, 220, (GREEN, BLUE)), (77, 220, (GOLD, RED))):
+        r.stand(dark_shelf(5, 36, rows), x, y, depth=18)
     # two tables pushed together on a rug
     r.lay(carpet(124, 72, (58, 92, 128, 255)), 306, 186)
     for x in (286, 326):
-        r.stand(drawn(CARDS, 11, 40), x, 200, tall=False, depth=26)
+        r.stand(recolour(drawn(CARDS, 11, 40), WALNUT), x, 200, tall=False, depth=26)
     for x in (254, 358):
-        r.stand(drawn(CARDS, 13, 16), x, 196, tall=False, depth=14)
+        r.stand(recolour(drawn(CARDS, 13, 16), WALNUT), x, 196, tall=False, depth=14)
     r.stand(potted(10, 22), 366, 246, depth=11)
     r.marker("Ellie", 192, 160)
     r.person("Card Mart Regular", 306, 224)
@@ -168,13 +204,13 @@ def gift_shop():
         toy = doll(name)
         r.put(toy, x - toy.width // 2, 99 - toy.height)
     r.hang(sea_window(60, 26, panes=3), 98, 17)
-    for x, n in ((236, 1), (278, 3), (320, 1)):
-        r.stand(drawn(TOYS, n, 38), x, 88, depth=16)
+    for im, x in ((drawn(DOLL_THINGS, 1, 46), 240), (drawn(DOLL_THINGS, 2, 40), 285), (drawn(TOYS, 1, 38), 326)):
+        r.stand(im, x, 88, depth=16)
     # the best of them on a round table in the middle of the shop, the rest on low shelves by the walls
     r.lay(carpet(108, 64, (222, 160, 168, 255), (246, 226, 214, 255)), 112, 172)
-    table = drawn(TABLES, 7, 46)
-    r.stand(on_top(table, (doll("Butterfree"), 4, 17), (doll("Scyther"), 24, 17), (doll("Caterpie"), 15, 27)), 112, 192, depth=30)
-    r.stand(drawn(GIFTS, 3, 26), 24, 158, depth=10)
+    table = drawn(DOLL_THINGS, 4, 48)
+    r.stand(on_top(table, (doll("Butterfree"), 6, 13), (doll("Scyther"), 26, 13), (doll("Caterpie"), 17, 19)), 112, 192, depth=30)
+    r.stand(drawn(DOLL_THINGS, 3, 34), 26, 160, depth=12)
     r.stand(drawn(GIFTS, 2, 30), 26, 220, depth=16)
     for y, names in ((162, DOLLS[4:7]), (212, (DOLLS[8], DOLLS[9], DOLLS[1]))):
         r.stand(doll_shelf(names), 306, y, depth=24)

@@ -138,11 +138,17 @@ class Hall(Area):
 WORKTOPS = {"steel": "177_counters_modern", "wood": "178_counters_wood", "stone": "179_counters_stone"}
 
 
+def a_till():
+    """A till by itself, without the counter round it."""
+    till = drawn(WORKTOPS["wood"], 2, 56).crop((37, 3, 52, 18))
+    till.putdata([c if c[0] - c[2] < 44 else (0, 0, 0, 0) for c in till.getdata()])
+    return till
+
+
 def worktop(kind, w, back, left=False, right=False, tills=()):
     """A counter of any width, `back` pixels away from the wall, with an end that runs back to it on either side.
     tills: where the middle of each till stands."""
-    front, till = drawn(WORKTOPS[kind], 1, 56), drawn(WORKTOPS["wood"], 2, 56).crop((37, 3, 52, 18))
-    till.putdata([c if c[0] - c[2] < 44 else (0, 0, 0, 0) for c in till.getdata()])      # without the wood round it
+    front, till = drawn(WORKTOPS[kind], 1, 56), a_till()
     out = Image.new("RGBA", (w, back + front.height))
     for x in range(14, w - 14, 28):
         out.paste(front.crop((14, 0, 14 + min(28, w - 14 - x), front.height)), (x, back))

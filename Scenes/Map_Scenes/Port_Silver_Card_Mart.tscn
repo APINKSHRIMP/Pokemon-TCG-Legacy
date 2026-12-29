@@ -26,18 +26,15 @@ size = Vector2(34, 61)
 size = Vector2(36, 9)
 
 [sub_resource type="RectangleShape2D" id="Box_8"]
-size = Vector2(32, 9)
-
-[sub_resource type="RectangleShape2D" id="Box_9"]
 size = Vector2(40, 17)
 
-[sub_resource type="RectangleShape2D" id="Box_10"]
+[sub_resource type="RectangleShape2D" id="Box_9"]
 size = Vector2(16, 5)
 
-[sub_resource type="RectangleShape2D" id="Box_11"]
+[sub_resource type="RectangleShape2D" id="Box_10"]
 size = Vector2(22, 4)
 
-[sub_resource type="RectangleShape2D" id="Box_12"]
+[sub_resource type="RectangleShape2D" id="Box_11"]
 size = Vector2(36, 10)
 
 [sub_resource type="Gradient" id="Fade"]
@@ -451,6 +448,7 @@ texture = ExtResource("2")
 10:6/0 = 0
 11:6/0 = 0
 12:6/0 = 0
+13:6/0 = 0
 
 [sub_resource type="TileSet" id="Tiles"]
 sources/0 = SubResource("Atlas")
@@ -467,7 +465,7 @@ tile_set = SubResource("Tiles")
 
 [node name="Overhead" type="TileMapLayer" parent="TILE_MAPS"]
 z_index = 10
-tile_map_data = PackedByteArray("AAAAAAMAAAAjAAUAAAABAAMAAAAkAAUAAAACAAMAAAAlAAUAAAAVAAMAAAAmAAUAAAAWAAMAAAAnAAUAAAAXAAMAAAAoAAUAAAAAAAQAAAApAAUAAAABAAQAAAAqAAUAAAACAAQAAAArAAUAAAAVAAQAAAAsAAUAAAAWAAQAAAAtAAUAAAAXAAQAAAAuAAUAAAAAAAUAAAAvAAUAAAABAAUAAAAwAAUAAAACAAUAAAAxAAUAAAAVAAUAAAAyAAUAAAAWAAUAAAAzAAUAAAAXAAUAAAA0AAUAAAABAAgAAAA1AAUAAAACAAgAAAA2AAUAAAADAAgAAAA3AAUAAAAEAAgAAAA4AAUAAAAFAAgAAAA5AAUAAAABAAkAAAA6AAUAAAACAAkAAAA7AAUAAAADAAkAAAA8AAUAAAAEAAkAAAA9AAUAAAAFAAkAAAA+AAUAAAABAAsAAAA/AAUAAAACAAsAAAAAAAYAAAADAAsAAAABAAYAAAAEAAsAAAACAAYAAAAFAAsAAAADAAYAAAABAAwAAAAEAAYAAAACAAwAAAAFAAYAAAADAAwAAAAGAAYAAAAEAAwAAAAHAAYAAAAFAAwAAAAIAAYAAAAWAA0AAAAJAAYAAAAXAA0AAAAKAAYAAAAWAA4AAAALAAYAAAAXAA4AAAAMAAYAAAA=")
+tile_map_data = PackedByteArray("AAAAAAIAAAAjAAUAAAABAAIAAAAkAAUAAAACAAIAAAAlAAUAAAAVAAIAAAAmAAUAAAAWAAIAAAAnAAUAAAAXAAIAAAAoAAUAAAAAAAMAAAApAAUAAAABAAMAAAAqAAUAAAACAAMAAAArAAUAAAAVAAMAAAAsAAUAAAAWAAMAAAAtAAUAAAAXAAMAAAAuAAUAAAAAAAQAAAAvAAUAAAABAAQAAAAwAAUAAAACAAQAAAAxAAUAAAAVAAQAAAAyAAUAAAAWAAQAAAAzAAUAAAAXAAQAAAA0AAUAAAAAAAUAAAA1AAUAAAABAAUAAAA2AAUAAAACAAUAAAA3AAUAAAAVAAUAAAA4AAUAAAAWAAUAAAA5AAUAAAAXAAUAAAA6AAUAAAABAAgAAAA7AAUAAAACAAgAAAA8AAUAAAADAAgAAAA9AAUAAAAEAAgAAAA+AAUAAAAFAAgAAAA/AAUAAAABAAkAAAAAAAYAAAACAAkAAAABAAYAAAADAAkAAAACAAYAAAAEAAkAAAADAAYAAAAFAAkAAAAEAAYAAAABAAsAAAA7AAUAAAACAAsAAAA8AAUAAAADAAsAAAA9AAUAAAAEAAsAAAA+AAUAAAAFAAsAAAA/AAUAAAABAAwAAAAFAAYAAAACAAwAAAAGAAYAAAADAAwAAAAHAAYAAAAEAAwAAAAIAAYAAAAFAAwAAAAJAAYAAAAWAA0AAAAKAAYAAAAXAA0AAAALAAYAAAAWAA4AAAAMAAYAAAAXAA4AAAANAAYAAAA=")
 tile_set = SubResource("Tiles")
 
 [node name="Collision" type="StaticBody2D" parent="."]
@@ -513,36 +511,36 @@ position = Vector2(40, 158.5)
 shape = SubResource("Box_7")
 
 [node name="Solid11" type="CollisionShape2D" parent="Collision"]
-position = Vector2(78, 158.5)
+position = Vector2(77, 158.5)
 shape = SubResource("Box_7")
 
 [node name="Solid12" type="CollisionShape2D" parent="Collision"]
-position = Vector2(40, 200.5)
-shape = SubResource("Box_8")
+position = Vector2(40, 206.5)
+shape = SubResource("Box_7")
 
 [node name="Solid13" type="CollisionShape2D" parent="Collision"]
-position = Vector2(78, 200.5)
-shape = SubResource("Box_8")
+position = Vector2(77, 206.5)
+shape = SubResource("Box_7")
 
 [node name="Solid14" type="CollisionShape2D" parent="Collision"]
 position = Vector2(286, 182.5)
-shape = SubResource("Box_9")
+shape = SubResource("Box_8")
 
 [node name="Solid15" type="CollisionShape2D" parent="Collision"]
 position = Vector2(326, 182.5)
-shape = SubResource("Box_9")
+shape = SubResource("Box_8")
 
 [node name="Solid16" type="CollisionShape2D" parent="Collision"]
 position = Vector2(254, 184.5)
-shape = SubResource("Box_10")
+shape = SubResource("Box_9")
 
 [node name="Solid17" type="CollisionShape2D" parent="Collision"]
 position = Vector2(358, 184.5)
-shape = SubResource("Box_10")
+shape = SubResource("Box_9")
 
 [node name="Solid18" type="CollisionShape2D" parent="Collision"]
 position = Vector2(366, 237)
-shape = SubResource("Box_11")
+shape = SubResource("Box_10")
 
 [node name="LIGHTS" type="Node2D" parent="."]
 
@@ -604,7 +602,7 @@ position = Vector2(192, 222)
 
 [node name="DoorArea_Port_Silver" type="CollisionShape2D" parent="Door Areas"]
 position = Vector2(192, 252)
-shape = SubResource("Box_12")
+shape = SubResource("Box_11")
 metadata/target_scene = "res://Scenes/Map_Scenes/Port_Silver.tscn"
 metadata/spawn_side = "above"
 

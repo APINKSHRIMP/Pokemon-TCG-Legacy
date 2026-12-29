@@ -77,15 +77,13 @@ def chair(cloth=None):
     return recolour(out, cloth) if cloth else out
 
 
-def commentator(w, cloth=None):
-    """The commentator's desk, with a screen at each end and a microphone."""
-    desk = drawn(INSIDE, 1, w)
-    if cloth:
-        desk = recolour(desk, cloth)
+def commentator(n, w):
+    """The commentator's round desk with a screen at each end: 3 silver and gold, 4 red and blue."""
+    desk = drawn("265_commentator", n, w)
     screen = drawn(OFFICE, 5, 13)
     out = Image.new("RGBA", (w, desk.height + 4))
     out.alpha_composite(desk, (0, 4))
-    for x in (7, w - 20):
+    for x in (4, w - 17):
         out.alpha_composite(screen, (x, 0))
     return out
 
@@ -207,9 +205,9 @@ def hall():
     star = recolour(star.crop(star.getbbox()), hsv(lambda h, s, v: (0.115, 0.62, 0.80) if s > 0.42 or v < 0.8 else (0.64, 0.10, 0.80)))
     r.lay(star.resize((star.width * 4 // 5, star.height * 4 // 5), 0), MIDDLE, CENTRE + 26)
     r.marker("Announcer", MIDDLE, CENTRE + 8)
-    desk = commentator(58)
-    r.put(desk, MIDDLE - 29, CENTRE + 19)
-    r.solid(MIDDLE - 29, CENTRE + 23, 58, 15)
+    desk = commentator(3, 54)
+    r.put(desk, MIDDLE - 27, CENTRE + 16)
+    r.solid(MIDDLE - 27, CENTRE + 21, 54, 18)
     # Clair's stage, and a table for each of the others
     for name, dx, dy in AROUND:
         x, y = MIDDLE + round(dx * RADIUS[0]), CENTRE + round(dy * RADIUS[1])
@@ -256,11 +254,11 @@ def hall():
 
 def gym_challenge_ring():
     """The Gym Challenge Hall's tables on one sheet, 56 x 32 each, four across, then the chair and the commentator's desk."""
-    out = Image.new("RGBA", (224, 96))
+    out = Image.new("RGBA", (224, 104))
     for i, leader in enumerate(("Brock", "Misty", "Lt. Surge", "Erika", "Koga", "Sabrina", "Blaine", "Giovanni")):
         out.alpha_composite(table(leader, 50), (i % 4 * 56 + 3, i // 4 * 32 + 2))
     out.alpha_composite(chair(), (4, 66))
-    out.alpha_composite(commentator(56, paint(0.985, 0.95, 1.1, BLUE)), (56, 64))
+    out.alpha_composite(commentator(4, 52), (58, 64))
     out.save(os.path.join(PROJECT, SHEETS, RING + ".png"), optimize=True)
 
 

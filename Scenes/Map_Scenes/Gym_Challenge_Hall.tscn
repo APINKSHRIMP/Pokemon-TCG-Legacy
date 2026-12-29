@@ -24,7 +24,7 @@ region = Rect2(0, 64, 24, 32)
 
 [sub_resource type="AtlasTexture" id="Ring_Commentator"]
 atlas = ExtResource("5_ring")
-region = Rect2(56, 64, 56, 32)
+region = Rect2(56, 64, 56, 40)
 
 [sub_resource type="AtlasTexture" id="Ring_Brock"]
 atlas = ExtResource("5_ring")
@@ -229,7 +229,7 @@ texture = SubResource("Ring_Chair")
 centered = false
 
 [node name="Table_Commentator" type="Sprite2D" parent="Tile_Maps/Ring"]
-position = Vector2(157, 212)
+position = Vector2(157, 210)
 texture = SubResource("Ring_Commentator")
 centered = false
 
