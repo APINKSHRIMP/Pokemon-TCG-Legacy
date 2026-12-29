@@ -48,11 +48,11 @@ def slabs(rng):
     return soften(out, 0.55)
 
 
-def lit_windows(im, rng, share=0.6, top=0.2):
-    """What glows at night: the blue panes of a drawn building, some of them."""
+def lit_windows(im, rng, share=0.6, top=0.2, least=110):
+    """What glows at night: the blue panes of a drawn building, some of them. `least`: how blue a pane has to be."""
     px = np.asarray(im).astype(int)
     r, g, b, a = (px[:, :, i] for i in range(4))
-    pane = (a > 200) & (b > r + 60) & (b > 110) & (g < b - 6)
+    pane = (a > 200) & (b > r + 60) & (b > least) & (g < b - 6)
     pane[:round(im.height * top)] = False
     out = np.zeros(px.shape, dtype=np.uint8)
     seen = np.zeros(pane.shape, dtype=bool)
@@ -185,10 +185,14 @@ class City(Town):
             self.door(target, cx, base - 6, "below", size)
 
     def put_up(self):
+        """The buildings, from the back to the front: each hides whatever stands behind it, copings, lights and all."""
         for im, cx, base, depth, glow in sorted(self.fronts, key=lambda f: f[2]):
             shade = Image.new("RGBA", (im.width + 8, 12), (0, 0, 0, 0))
             ImageDraw.Draw(shade).rounded_rectangle((4, 0, im.width + 7, 8), 4, fill=(40, 32, 64, 80))
             self.ground.alpha_composite(shade, (round(cx - im.width / 2), base - 5))
+            body, at = split_shadow(im)[0].getchannel("A").point(lambda v: 255 * (v > 0)), (round(cx - im.width / 2), round(base - im.height))
+            for behind in (self.over, self.glow_ground, self.glow_over):
+                behind.paste((0, 0, 0, 0), at, body)
             self.build(im, cx, base, depth, inset=2, glow=glow)
 
     def thing(self, im, cx, base, depth=None, **more):

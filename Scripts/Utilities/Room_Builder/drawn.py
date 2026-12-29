@@ -65,8 +65,8 @@ def things(name):
     return _sheets[name]
 
 
-def reduce(im, size, colours=28):
-    """Smaller, with hard edges and few colours, like everything else on the maps."""
+def reduce(im, size, colours=28, black=62):
+    """Smaller, with hard edges and few colours, like everything else on the maps. `black`: how dark an outline is."""
     a = np.asarray(im, dtype=np.float32)
     solid = a[:, :, 3:] / 255
     small = np.dstack([np.asarray(Image.fromarray(ch).resize(size, Image.BOX)) for ch in np.moveaxis(np.dstack([a[:, :, :3] * solid, solid]), 2, 0)])
@@ -74,8 +74,8 @@ def reduce(im, size, colours=28):
     rgb = np.clip(small[:, :, :3] / np.maximum(cover, 0.01)[:, :, None], 0, 255)
     # the dark outline must survive the shrinking
     grey = Image.fromarray(np.where(a[:, :, 3] > 0, a[:, :, :3].mean(axis=2), 255).astype(np.float32))
-    dark = np.asarray(Image.fromarray((np.asarray(grey) < 62).astype(np.float32)).resize(size, Image.BOX)) > 0.42
-    ink = a[:, :, :3][(np.asarray(grey) < 62) & (a[:, :, 3] > 0)]
+    dark = np.asarray(Image.fromarray((np.asarray(grey) < black).astype(np.float32)).resize(size, Image.BOX)) > 0.42
+    ink = a[:, :, :3][(np.asarray(grey) < black) & (a[:, :, 3] > 0)]
     if len(ink):
         rgb[dark] = np.median(ink, axis=0)
     out = Image.fromarray(np.round(rgb).astype(np.uint8)).quantize(colours, Image.MEDIANCUT, dither=Image.NONE).convert("RGBA")

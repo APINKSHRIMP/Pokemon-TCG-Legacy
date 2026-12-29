@@ -1592,7 +1592,7 @@
       "sleeve": "Diglett"
     },
     "Mechanic Alun": {
-      "at": [730, 1060],
+      "at": [730, 1050],
       "move": "idle_random",
       "says": {
         "meet": "I can get any engine going with this spanner.",
@@ -2882,7 +2882,7 @@
       "sleeve": "Ninetales"
     },
     "Ward Clerk Leighton": {
-      "at": [730, 1060],
+      "at": [730, 1050],
       "move": "idle_random",
       "says": {
         "meet": "The hospital garden's full of butterflies.",

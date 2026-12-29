@@ -331,14 +331,11 @@ def station():
     recesses = ((40, 1, "TrainStation", "Train_Arrival"), (376, 2, "Town_3", "Train_Arrival_2"))
     _recessed_wall(r, 80, [x for x, *_ in recesses])
     stairs = drawn(WASH, 8, 60)
-    row = ev(312, 416, 392, 440)
-    gate = Image.new("RGBA", (80, row.height))      # from wall to wall
-    for x in range(80):
-        gate.paste(row.crop((min(max(x - 40 + row.width // 2, 0), row.width - 1), 0, min(max(x - 40 + row.width // 2, 0), row.width - 1) + 1, row.height)), (x, 0))
+    gate = drawn("239_station_hall", 1, 80, 32)      # from wall to wall
     for x, number, target, arrival in recesses:
         r.put(stairs, x + 40 - stairs.width // 2, 80 - stairs.height)
-        r.put(gate, x + 40 - gate.width // 2, 114 - gate.height)
-        r.over.alpha_composite(gate.crop((0, 0, gate.width, 12)), (x + 40 - gate.width // 2, 114 - gate.height))
+        r.put(gate, x, 114 - gate.height)
+        r.over.alpha_composite(gate.crop((0, 0, gate.width, 12)), (x, 114 - gate.height))
         r.solid(x, 98, 80, 13)
         arrows = ev(416, 368, 448, 400)
         r.put(arrows.crop((0, 0, arrows.width, 15)), x + 6, 115)
@@ -367,6 +364,7 @@ def station():
     r.stand(drawn("31_city_street", 4, 15), 20, 136, depth=11)
     for x, y in ((20, 180), (196, 328), (300, 328)):
         r.stand(fern(), x, y, depth=12)
+    r.stand(drawn("239_station_hall", 6, 48), 38, 236, depth=16)
     # left luggage
     for x in (404, 454):
         r.stand(drawn(TRAINS, 6, 46), x, 240, depth=16)
