@@ -1,7 +1,7 @@
 class_name GoldDays
 extends RefCounted
 ## THE DAYS IN GOLDRIDGE. Every scene waits in its place from its day on until the player walks in, at most one per time
-## of day (the first day's four follow straight on from each other).
+## of day (the first day's follow straight on from each other).
 ##
 ##   map      where it plays. With `mark` it waits at that Marker2D; without, it starts on the way in
 ##   day      the first day it can happen          times    the times of day it can
@@ -10,7 +10,7 @@ extends RefCounted
 ##   silver   it plays in Port Silver, not here
 ##
 ## `"requires": "scene: arrive"` in a Characters file puts somebody there while a scene is waiting, and
-## `"requires": "flag: gold_day_lab"` once it has been seen.
+## `"requires": "flag: gold_day_inn"` once it has been seen.
 
 const SEEN := "gold_day_%s"
 const SLOT_KEY := "gold_scene_slot"
@@ -21,20 +21,17 @@ const NEAR := 90.0
 const SCENES := {
 	"arrive": {"map": Goldridge.HARBOUR, "day": 1, "chain": true},
 	"ridge": {"map": Goldridge.RIDGE, "day": 1, "after": "arrive", "chain": true},
-	"lab": {"map": Goldridge.LAB, "day": 1, "after": "ridge", "chain": true},
-	"inn": {"map": Goldridge.INN, "day": 1, "after": "lab", "chain": true},
+	"inn": {"map": Goldridge.INN, "day": 1, "after": "ridge", "chain": true},
 	"breakfast": {"map": Goldridge.INN, "day": 2, "times": DAYTIME, "after": "inn"},
-	"practice": {"map": Goldridge.LAB, "day": 2, "times": DAYTIME, "after": "breakfast"},
+	"practice": {"map": Goldridge.INN_ROOM, "day": 2, "times": DAYTIME, "after": "breakfast", "chain": true},
 	"launch": {"map": Goldridge.ARENA, "day": 2, "times": LATE, "after": "practice", "chain": true},
-	"fever": {"map": Goldridge.HARBOUR, "mark": "Rocket_Stall", "day": 3, "times": DAYTIME, "after": "launch"},
 	"aquarium": {"map": Goldridge.AQUARIUM, "day": 3, "times": DAYTIME, "after": "launch"},
-	"bill": {"map": Goldridge.LAB, "day": 4, "times": DAYTIME, "after": "launch"},
-	"clouds": {"map": Goldridge.RIDGE, "mark": "Lookout_Player", "day": 5, "times": DAYTIME, "after": "launch"},
-	"giovanni": {"map": Goldridge.RIDGE, "mark": "Card_Table", "day": 5, "times": DAYTIME, "after": "clouds"},
+	"bill": {"map": Goldridge.INN, "day": 4, "times": DAYTIME, "after": "launch"},
+	"giovanni": {"map": Goldridge.RIDGE, "mark": "Card_Table", "day": 5, "times": DAYTIME, "after": "launch"},
 	"mine": {"map": Goldridge.MINE, "mark": "Pan_Player", "day": 6, "times": DAYTIME, "after": "aquarium"},
 	"tunnel": {"map": Goldridge.TUNNEL, "day": 7, "times": LATE, "after": "aquarium"},
-	"announce": {"map": Goldridge.HARBOUR, "mark": "Rocket_Stall", "day": 8, "times": DAYTIME, "after": "fever"},
-	"sunset": {"map": Goldridge.RIDGE, "mark": "Lookout_Player", "day": 9, "times": ["Afternoon", "Evening"], "after": "clouds",
+	"announce": {"map": Goldridge.HARBOUR, "mark": "Notice_Board", "day": 8, "times": DAYTIME, "after": "launch"},
+	"sunset": {"map": Goldridge.RIDGE, "mark": "Lookout_Player", "day": 9, "times": ["Afternoon", "Evening"], "after": "announce",
 		"flag": GoldCup.WON_FLAG},
 	"party": {"map": SilverStory.HOTEL, "day": 1, "times": ["Afternoon", "Evening", "Night"], "after": "sunset", "silver": true},
 }
@@ -71,9 +68,6 @@ static func begin_on(map: BaseMapScene) -> bool:
 	if Travel.in_harbour():
 		return false
 	var here := map.get_map_data_name()
-	if here == Goldridge.ARENA and GoldDaysCutscene.back_from_match():
-		GoldDaysCutscene.start(map, "launch_after")
-		return true
 	for id: String in SCENES:
 		var scene: Dictionary = SCENES[id]
 		if scene["map"] != here or seen(id):

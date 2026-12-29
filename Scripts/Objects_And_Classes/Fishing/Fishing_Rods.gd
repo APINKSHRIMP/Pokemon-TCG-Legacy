@@ -151,6 +151,8 @@ static func permit_for_map(map_data: String) -> String:
 
 ## "" when the player may fish on this map, else the message saying why not.
 static func fishing_blocked_reason(map_data: String) -> String:
+	if not SecondPlayer.can_catch():
+		return SecondPlayer.no_catching("no_fishing")
 	if not has_any_rod():
 		return NO_ROD_MESSAGE
 	var permit := permit_for_map(map_data)

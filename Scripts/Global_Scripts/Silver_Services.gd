@@ -22,10 +22,10 @@ const REGISTRAR_THANKS := [
 ]
 const REGISTRAR_REPEAT := "You're all registered! Your Neo Points can be spent just over there. No, I can't give you extra. Everybody asks."
 
-const UPLINK_NOTICE := "The Uplink has been added to your phone!\nSend up to 3 Pokémon in and bring them out again, wherever you are."
+const UPLINK_NOTICE := "The Uplink has been added to your phone!\nSend up to 3 Pokémon in and bring them out again, wherever you are.\nIt's for Pokémon only. Never put a person in it."
 const BILL_REPEAT := [
 	"How's the Uplink? Is it working? You can tell me if it's not working. Please don't tell me if it's not working.",
-	"I once got stuck as half a Pokémon in my own teleporter. Always check the door's shut, that's my advice.",
+	"I once got stuck as half a Pokémon in my own teleporter. That's why it's Pokémon only. I'm allowed to risk me. I'm not allowed to risk anybody else.",
 	"Three spaces doesn't sound like many, but you should see what the first version did with two.",
 	"Alexander's still stood looking at that crane. He's had a good idea, I can tell. He goes very quiet and then he forgets to eat.",
 ]

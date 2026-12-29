@@ -365,7 +365,7 @@ func _load_inventory() -> void:
 	_pages = []
 	if block.get("pages") is Array:
 		for page in block["pages"]:
-			if page is Dictionary and (not page.has("set") or GameState.is_set_unlocked(String(page["set"]))) \
+			if page is Dictionary and SecondPlayer.sells(String(page.get("kind", shop_kind))) and (not page.has("set") or GameState.is_set_unlocked(String(page["set"]))) \
 					and (not page.has("flag") or GameState.has_flag(String(page["flag"]))):
 				_pages.append(page)
 	if _pages.is_empty():

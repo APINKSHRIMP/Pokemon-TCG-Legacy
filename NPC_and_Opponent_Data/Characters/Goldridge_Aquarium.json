@@ -18,12 +18,12 @@
       },
       "loop": false
     },
-    "Head Of Rods Montague": {
+    "Head Of Fish Montague": {
       "at": "Rod_Desk",
       "move": "idle_down",
       "says": {
-        "meet": "No fishing in the aquarium. You'd think that would go without saying. I've got 14 rods behind this desk. I do have Aquapolis packs, though?",
-        "repeat": "I've got 15 rods now. Packs? You're allowed those near the fish."
+        "meet": "I'm Head of Fish. It's a small department. It's me, and about 200 of them. I've got Aquapolis packs as well, if you'd like some?",
+        "repeat": "Still me. Still about 200 of them. Packs? You're allowed those near the fish."
       },
       "loop": false
     }

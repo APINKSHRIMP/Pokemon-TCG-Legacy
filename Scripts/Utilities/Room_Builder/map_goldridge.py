@@ -230,7 +230,7 @@ def harbour():
                 t.build(a.yucca(x+u),x+u,b+71,solid=False)
     stops(t,dict(Train_Arrival=(724,1580),Boat_Arrival=(1568,2192),Boat_Captain=(1664,2200),
         Welcome=(1568,1960),Cable_Arrival=(2100,406),Cable_Operator=(2160,366),
-        Rocket_Stall=(2168,1154),Rocket_1=(2150,1126),Rocket_2=(2190,1126),
+        Notice_Board=(2168,1154),
         Shop_Queue_1=(1976,1170),Shop_Queue_2=(2004,1180),Shop_Queue_3=(2028,1198),Shop_Queue_4=(2054,1218),
         View_Player=(1440,864),View_Olly=(1408,864),View_Ellie=(1472,864),View_Alexander=(1504,864),
         Fishing_Olly=(1496,2280)),[(848,412),(1320,384),(1760,408),(2336,364),
@@ -319,42 +319,23 @@ def detail(t):
         t.boat(prop(name),x,y)
 
 
-def glasshouse(arena=False):
-    w,h=(420,300) if arena else (260,460)
+def glasshouse():
+    w,h=420,300
     im,d=a.canvas(w,h)
-    if arena:
-        for i,c in ((0,a.INK),(4,'#7196b0'),(12,'#f2ffff'),(22,'#427383'),(26,'#7ec7cc')):
-            d.ellipse((i,i,w-1-i,340-i),c)
-        for x in range(45,210,35):
-            d.arc((x,24,w-x,306),180,360,'#d8ecec',4)
-        d.rectangle((0,159,419,299),'#f8faf8',a.INK)
-        for x in range(8,416,27):
-            d.rectangle((x,163,x+22,294),'#5c7894',a.INK)
-            d.rectangle((x+1,168,x+20,258),'#91c6d9')
-            d.line((x+2,195,x+19,173),'#ddf8fb',3)
-        d.rectangle((0,192,419,200),'#148490',a.INK)
-        d.rectangle((133,143,287,298),'#dae8eb',a.INK)
-        d.ellipse((172,153,248,229),'#246578',a.INK)
-        for u in range(185,238,8):
-            d.rectangle((u,175,u+u%5+2,207),'#c9fbf0')
-    else:
-        d.rectangle((9,30,250,459),'#dce5e4',a.INK)
-        d.rectangle((30,12,225,30),'#879eab',a.INK)
-        for x in (44,69,145,169,193):
-            d.rectangle((x,7,x+19,23),'#e8f5f7',a.INK)
-            d.ellipse((x+2,8,x+16,21),'#7897a3',a.INK)
-        for y in range(38,447,30):
-            for x in range(16,236,22):
-                d.rectangle((x,y,x+20,y+23),'#56849f',a.INK)
-                d.rectangle((x+1,y+2,x+18,y+20),'#a5d1e1')
-                d.line((x+1,y+14,x+14,y+1),'#d5edee',2)
-            d.line((10,y+25,247,y+25),'#ffffff',3)
-        for x in (0,80,162,244):
-            d.rectangle((x,30,x+15,459),'#edf2eb','#49596d')
-            d.line((x+12,33,x+12,455),'#a4bbc7',3)
-        d.rectangle((0,338,259,348),'#168593',a.INK)
-        d.rectangle((77,0,182,96),'#f7ffff',a.INK)
-        d.polygon([(102,24),(160,24),(149,37),(120,37),(155,65),(146,78),(98,78),(110,64),(134,64),(99,36)],'#148895')
+    for i,c in ((0,a.INK),(4,'#7196b0'),(12,'#f2ffff'),(22,'#427383'),(26,'#7ec7cc')):
+        d.ellipse((i,i,w-1-i,340-i),c)
+    for x in range(45,210,35):
+        d.arc((x,24,w-x,306),180,360,'#d8ecec',4)
+    d.rectangle((0,159,419,299),'#f8faf8',a.INK)
+    for x in range(8,416,27):
+        d.rectangle((x,163,x+22,294),'#5c7894',a.INK)
+        d.rectangle((x+1,168,x+20,258),'#91c6d9')
+        d.line((x+2,195,x+19,173),'#ddf8fb',3)
+    d.rectangle((0,192,419,200),'#148490',a.INK)
+    d.rectangle((133,143,287,298),'#dae8eb',a.INK)
+    d.ellipse((172,153,248,229),'#246578',a.INK)
+    for u in range(185,238,8):
+        d.rectangle((u,175,u+u%5+2,207),'#c9fbf0')
     x=w//2
     d.rectangle((x-56,h-56,x+56,h-1),'#38546b',a.INK)
     for u in (x-20,x):
@@ -403,11 +384,11 @@ def ridge():
         g.beds(t,x0,x1,y,k*5)
     d.arc((940,602,1444,1108),0,360,'#458f96',7)
     d.arc((952,614,1432,1096),0,360,'#8fc3bf',2)
-    for x,y,is_arena in ((714,820,False),(1664,818,True)):
-        im=glasshouse(is_arena)
+    for x,y in ((1664,818),):
+        im=glasshouse()
         t.build(im,x,y,depth=86,glow=windows(im,t.rng,.48,.04))
-        t.sign('ARENA' if is_arena else 'SILPH CO',x,y-50,(28,82,99,255),over=False)
-        t.door('Goldridge_Arena' if is_arena else 'Goldridge_Silph_Lobby',x,y-6,'below')
+        t.sign('ARENA',x,y-50,(28,82,99,255),over=False)
+        t.door('Goldridge_Arena',x,y-6,'below')
         for dx in (-80,80):
             light(t,x+dx,y+36)
     lift(t,374,736)

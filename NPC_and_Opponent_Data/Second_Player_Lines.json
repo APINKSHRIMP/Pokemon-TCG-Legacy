@@ -23,7 +23,7 @@
     },
     "Alexander": {
       "before": {
-        "meet": "Good [TIME]. I'm Alexander. Not Alan, and not Alexandra. I'm saying it early this time.",
+        "meet": "Good [TIME]. I'm Alexander. I've got a question about your cards, but I'll let you sit down first.",
         "repeat": "You remembered! Most people need about four goes."
       },
       "after": {
@@ -98,6 +98,15 @@
     "No cards? Not even one? I've never had to say this before. Have you thought about fishing?"
   ],
   "not_registered": "You're not on the list! Nobody plays in Celeste Harbour until they've signed up at the Town Hall. I don't make the rules. I just enjoy them.",
-  "fish": ["Hiya! You're new. I'm meant to say something about the waters, but I've lost the card. Have you got a rod?", "No? Everybody gets a rod. It's the one thing Olly was really clear about."],
-  "fish_notice": "You received the Proto Rod and the Celeste Harbour Fishing Permit!"
+  "fish": [
+    "Hiya! You're new. Do you fish at all?",
+    "No? That's alright. [OTHER] does enough of it for two people. Have a look round the tanks, though. Looking's free."
+  ],
+  "fish_again": [
+    "Come to look at the tanks? Good choice. That one in the corner's been waiting for you."
+  ],
+  "no_fishing": "It's very nice water. You'll leave the fish in it to [OTHER].",
+  "no_net": "You don't have a net. You have cards. Wild Pokemon are [OTHER]'s job.",
+  "gym_desk": "You've missed the Gym Challenge! [OTHER] won it. There's a plaque. You're very welcome to come and look at the plaque.",
+  "captain": "I take fishing folk out, and I can tell that you aren't one. You've got dry sleeves."
 }

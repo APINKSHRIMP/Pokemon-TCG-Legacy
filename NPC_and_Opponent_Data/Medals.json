@@ -1232,22 +1232,6 @@
   "emblem": "glyph:fists"
  },
  {
-  "id": "breakfast_club",
-  "name": "Breakfast Club",
-  "group": "Feats",
-  "kind": "stat",
-  "stat": "scanned",
-  "tiers": [
-   10,
-   50,
-   100,
-   175,
-   251
-  ],
-  "desc": "Ask %d e-Card Pokemon what they had for breakfast.",
-  "emblem": "glyph:toast"
- },
- {
   "id": "ecard_champion",
   "name": "e-Card Champion",
   "group": "Feats",

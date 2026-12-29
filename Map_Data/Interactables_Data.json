@@ -112,7 +112,7 @@
 		"Cable_Bench": "There's a brass plate on the bench. \"For Arthur, who said he'd just sit down for a minute.\"",
 		"Terrace_Bench": "It's a good bench. You can see the whole harbour, and somebody's washing.",
 		"Deck": "You can see all the way down to the sea from here. You can also see how many stairs there are.",
-		"Inn_Bench": "Somebody's scratched \"I SCANNED MY GRAN\" into the bench. Underneath it says \"RARE\".",
+		"Inn_Bench": "Somebody's scratched \"REGISTERED TO DEREK\" into the bench. Underneath it says \"NOT ANY MORE\".",
 		"Platform": "\"PORT SILVER. 4 hours. Please stand behind the line. The other side of the line is a cliff.\"",
 		"Stalls": "\"GOLDRIDGE FISH. If it's still moving, it's not for sale.\"",
 		"Stalls_2": "\"ROPE, BUCKETS, HATS. Also fish. Everybody here sells fish.\"",
@@ -125,10 +125,10 @@
 		"Rail": "You look over the rail. That's a long way down. The rail feels quite old."
 	},
 	"Goldridge_Ridge": {
-		"Weather": "\"GOLDRIDGE WEATHER STATION. Today: cloud. Tomorrow: the other side of the cloud.\"",
+		"Weather": "\"GOLDRIDGE WEATHER STATION. Today: wind. Tomorrow: the same wind, coming back.\"",
 		"Stage": "There's a lot of confetti between the boards. It'll be here for years.",
-		"Stones": "It's an old standing stone. Somebody's carved a little square into it, with a picture in the top half. That can't be right.",
-		"Stones_2": "The stone's a bit warm. A sign says \"PLEASE DON'T SCAN THE STONES\".",
+		"Stones": "It's an old standing stone. Somebody's carved a little square into it, with a picture in the top half. It looks a lot like a card.",
+		"Stones_2": "The stone's a bit warm. A sign says \"PLEASE DON'T LICK THE STONES\".",
 		"Telescope": "It costs $1 to look through the telescope. It's pointing at the other telescope.",
 		"Telescope_2": "It costs $1 to look through the telescope. It's pointing at the other telescope."
 	},
@@ -150,16 +150,6 @@
 		"Safe": "It's the old gold safe. There's a label on it. \"HOLOS\".",
 		"Rack": "All the cards are sorted by weight. It's an old habit."
 	},
-	"Goldridge_Silph_Lobby": {
-		"Gate": "The gate goes \"ping\" when you walk through it. A little screen says \"HUMAN. COMMON.\"",
-		"Plant": "It's a plastic plant. Somebody's been watering it."
-	},
-	"Goldridge_Silph_Lab": {
-		"Reader": "It's the very first reader. It's been shown four thousand cards and a slice of toast. It liked the toast.",
-		"Tube": "It's a big glass tube with a light in it. It doesn't do anything. Every lab has to have one.",
-		"Tube_2": "This one doesn't do anything either.",
-		"Phone": "There's a note on the phone. \"If it's Bill, please speak slowly. He's thinking.\""
-	},
 	"Goldridge_Aquarium": {
 		"Tank_1": "\"MAGIKARP AND FRIENDS. The Magikarp is the one in charge. Nobody knows why.\"",
 		"Tank_2": "\"HORSEA. They hold on to things with their tails so that they don't float off. So does the keeper.\"",
@@ -169,7 +159,7 @@
 		"Tank_6": "\"SEAKING. King of this tank. The Qwilfish didn't vote.\""
 	},
 	"Goldridge_Aquarium_Tunnel": {
-		"Glass": "Something big goes past on the other side of the glass, and has a good look at you.",
+		"Glass": "A Lapras goes past on the other side of the glass, and has a good look at you.",
 		"Glass_2": "There's a nose print on the glass. It's on the outside."
 	},
 	"Goldridge_Arena": {

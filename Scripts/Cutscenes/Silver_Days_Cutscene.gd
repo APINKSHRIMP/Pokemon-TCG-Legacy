@@ -46,6 +46,9 @@ const DOCKS_UPLINK := [
 	["Bill", "My storage system's never worked without a ball. Fifteen years, and I just thought that was how it was! And then he sorted it out in a fortnight. In his bedroom!"],
 	["Alexander", "It was the living room. We've called it the Uplink. There's only room for 3, and it's a bit cosy, but they don't get hungry in there, or tired, or lonely. For them it's like a blink."],
 	["Bill", "And it runs on a phone! That bit was him as well. I did the noise it makes."],
+	["Bill", "One rule, and it's a big one. POKÉMON ONLY. Never, ever a person. Don't put your hand in. Don't put your sandwich in. I've written it on the lid."],
+	["Olly", "What happens if a person goes in?"],
+	["Bill", "Best not to ask while there's food about."],
 	["Alexander", "You don't keep yours in Poké Balls either, [NAME]. So we'd like you to have the first one. Pass us your phone."],
 ]
 const DOCKS_AFTER := [
@@ -167,12 +170,12 @@ const DINNER_SILPH := [
 	["Olly", "I've ordered. FIVE of the fish. I was hungry."],
 	["Alexander", "I've got some news. I went to see Silph Co. And I've signed it."],
 	["Ellie", "[!] You've SIGNED it?!"],
-	["Alexander", "It's my scanner and their factory. And it isn't for Pokémon this time. It's for cards. There'll be a row of tiny dots down the edge, and when you run it through the scanner, the card wakes up."],
-	["Ellie", "What do you mean, WAKES UP?!"],
-	["Alexander", "It can play you a tune. Or a little game. Or tell you what the Pokémon had for breakfast, if we can get that bit working. They're calling them e-Cards."],
+	["Alexander", "It's my scanner and their factory. And it isn't for Pokémon this time. It's for cards. There'll be a row of tiny dots down the edge, and when you run it through the scanner, the card knows it's yours."],
+	["Ellie", "What do you mean, it KNOWS?!"],
+	["Alexander", "If somebody takes it, it won't work for them. Not ever. I started drawing it the night your bag went. They're calling them e-Cards."],
 	["Olly", "What's the \"e\" for?"],
 	["Alexander", "I've asked four people. Nobody knows. They've already printed the boxes."],
-	["Ellie", "A brand new kind of card, and it's YOURS. I'm going to cry on my fish."],
+	["Ellie", "You made it because of OUR BAG? I'm going to cry on my fish."],
 	["Alexander", "They're nearly ready. And when they are, you three are having the first ones."],
 ]
 

@@ -9,7 +9,7 @@ const TITLE_SIZE := 30
 const LINE_SIZE := 17
 ## The lettering is drawn this much bigger than it is shown, so it stays sharp when the camera is close.
 const SHARP := 4.0
-const LAUNCH_LINE := "by ALAN DEXTER"
+const LAUNCH_LINE := "by ALEXANDER"
 const LAUNCH_LOGO := preload("res://Image_Assets/Map_Objects/Expedition_Logo.webp")
 const LOGO_HEIGHT := 78.0
 const SPOT_SHADER := preload("res://Scripts/Shaders/Stage_Spot.gdshader")
@@ -33,9 +33,6 @@ func _ready() -> void:
 	if GoldCup.is_on():
 		HallCrowd.fill(self, CROWD)
 		show_round()
-	elif GoldDaysCutscene.back_from_match():
-		HallCrowd.fill(self, CROWD)
-		show_on_screen(GoldDaysCutscene.LAUNCH_ANSWER[0], GoldDaysCutscene.LAUNCH_ANSWER[1], GoldDaysCutscene.LAUNCH_POKEMON)
 	elif GoldDays.is_due("launch"):
 		HallCrowd.fill(self, CROWD)
 		show_logo(LAUNCH_LOGO, LAUNCH_LINE)

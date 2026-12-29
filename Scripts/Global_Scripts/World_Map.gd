@@ -176,8 +176,6 @@ const INTERIORS := {
 	"Goldridge_Inn": ["Goldridge_Harbour", Vector2(354, 352)],
 	"Goldridge_Inn_Room": ["Goldridge_Harbour", Vector2(354, 352)],
 	"Goldridge_Card_Shop": ["Goldridge_Harbour", Vector2(622, 352)],
-	"Goldridge_Silph_Lobby": ["Goldridge_Ridge", Vector2(286, 316)],
-	"Goldridge_Silph_Lab": ["Goldridge_Ridge", Vector2(286, 316)],
 	"Goldridge_Arena": ["Goldridge_Ridge", Vector2(666, 312)],
 	"Port_Silver_Station":         ["Port_Silver", Vector2(296, 336)],
 	"Port_Silver_Hotel":           ["Port_Silver", Vector2(296, 204)],

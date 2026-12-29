@@ -11,6 +11,8 @@ const SAID_KEPT := 60
 const WEIGHTS := {"news": 4, "them_at": 3, "you_at": 3, "day": 3, "slot": 2, "any": 2}
 const HOME := "home"
 ## Everyone who came along on the train lives in Port Silver from then on.
+## Where Alexander works from the end of chapter 2.5 on: nowhere the player can go.
+const KANTO := "kanto"
 const TRAVELLERS := ["Ellie", "Olly", "Alexander", "Mum", "Dad"]
 ## How the map names of each region away from the harbour start.
 const REGION_MAPS := {Travel.SILVER: ["Port_Silver", "Neo_Tournament"], Travel.GOLD: ["Goldridge"]}
@@ -76,6 +78,8 @@ static func where_is(who: String) -> Dictionary:
 static func home_region(who: String) -> String:
 	if not who in TRAVELLERS or not Chapter.two_started():
 		return Travel.HARBOUR
+	if who == "Alexander" and GoldDays.seen("party"):
+		return KANTO
 	var gone := Goldridge.is_open() if who == "Alexander" else GoldDays.seen("arrive")
 	return Travel.GOLD if gone and not GoldDays.seen("sunset") else Travel.SILVER
 

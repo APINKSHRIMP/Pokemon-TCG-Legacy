@@ -13,7 +13,6 @@ const COLOURS := {
 	"games":    Color("8A5BD6"),
 	"uplink":   Color("1FA3A8"),
 	"dolls":    Color("D9668F"),
-	"scan":     Color("2B6F8F"),
 	"swap":     Color("2F9E6E"),
 }
 const INK := Color(1, 1, 1, 0.96)
@@ -116,15 +115,6 @@ func _picture(base: Color) -> void:
 			for side in [-1.0, 1.0]:
 				draw_circle(Vector2(6.0 * side, -3), 2.6, base, true, -1.0, true)
 			draw_circle(Vector2(0, 5), 3.6, base, true, -1.0, true)
-		"scan":
-			var card := StyleBoxFlat.new()
-			card.bg_color = INK
-			card.set_corner_radius_all(4)
-			draw_style_box(card, Rect2(-13, -19, 26, 38))
-			for y in 7:
-				draw_rect(Rect2(-10, -15 + y * 4.5, 4 if y % 2 == 0 else 2.5, 2.5), base)
-			draw_rect(Rect2(-3, -14, 12, 11), base)
-			draw_rect(Rect2(-20, 3, 40, 4), Color("7df0e2"))
 		"swap":
 			for side in [-1.0, 1.0]:
 				draw_circle(Vector2(11.0 * side, -9), 6.0, INK, true, -1.0, true)

@@ -1,6 +1,6 @@
 class_name GoldCup
 extends RefCounted
-## THE e-CARD CHAMPIONSHIP: 64 players, six rounds, one winner. The clerk in the Silph Co lobby takes the entry
+## THE e-CARD CHAMPIONSHIP: 64 players, six rounds, one winner. Xenia, outside the arena, takes the entry
 ## (ENTRY_POINTS E-Points won in all) and a copy of the deck; the arena opens the day after the news, and every round
 ## is played one after the other in a single visit. The clock stands still until it's over.
 ##

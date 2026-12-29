@@ -11,8 +11,6 @@ const CLIFF := "Goldridge_Cliff"
 const RIDGE := "Goldridge_Ridge"
 const INN := "Goldridge_Inn"
 const INN_ROOM := "Goldridge_Inn_Room"
-const LOBBY := "Goldridge_Silph_Lobby"
-const LAB := "Goldridge_Silph_Lab"
 const ARENA := "Goldridge_Arena"
 const SHOP := "Goldridge_Card_Shop"
 const AQUARIUM := "Goldridge_Aquarium"
@@ -32,7 +30,7 @@ const SHOP_SHUT := "There's a sign on the door. \"PACKS TOMORROW. The queue star
 const AQUARIUM_SHUT := "There's a sign on the door. \"OPENING ON DAY 3. The fish are still practising.\""
 const ARENA_SHUT := "It's all ladders and cables in there. Somebody's shouting \"Who's got the big screwdriver?\""
 const ARENA_BETWEEN := "It's locked. There's a note. \"THE CONFETTI IS BEING COUNTED. PLEASE COME BACK FOR THE CHAMPIONSHIP.\""
-const ARENA_NOT_IN := "It's players only. You can sign up with Xenia, in the Silph Co lobby."
+const ARENA_NOT_IN := "It's players only. Xenia's stood just out here with the list."
 const ARENA_NIGHT := "It's shut for the night. The championship starts again in the morning."
 const ARENA_AFTER := "It's locked. Somebody's left a sign on the door. \"THANK YOU FOR COMING. WHOSE CUSHION IS THIS?\""
 const MINE_SHUT := "There's a chain across, and a sign. \"MINE CLOSED FOR A TIDY. Open from day 6. Yes, we know it's a mine.\""
@@ -40,10 +38,10 @@ const ROOM_SHUT := "I should find the others first. I don't even know which bunk
 const TUNNEL_SHUT := "The tunnel's shut for a bit. There's a sign with a picture of a Lapras and the word \"SOON\"."
 
 const CABLE_NOTHING := "No rush. It only goes the two ways."
-const CABLE_NOT_YET := "They're polishing the seats. Go and find your friends first, there was somebody down there with a sign."
+const CABLE_NOT_YET := "They're polishing the seats. Go and find your friends first. One of them's been stood down there since nine, with biscuits."
 const REGISTRAR_MEET := [
-	"Welcome to Silph Co! Sorry, I've got to read this off the card. \"Every match in Goldridge goes through a reader, and the reader never forgets.\" That sounds worse than it is.",
-	"Win, and it gives you E-Points. You can spend them over there. Lose, and it makes a little noise. We've asked for the noise to be changed.",
+	"Welcome to the e-Card League! Sorry, I've got to read this off the card. \"Every match in Goldridge goes through a reader, and the reader never forgets.\" That sounds worse than it is.",
+	"Win, and it gives you E-Points. You can spend them with Isambard, just over there. Lose, and it makes a little noise. We've asked for the noise to be changed.",
 ]
 const REGISTRAR_NOTICE := "You've joined the e-Card League!\nWin matches in Goldridge to earn E-Points."
 const REGISTRAR_REPEAT := "You've won %d E-Points in all, so far! It's just gone \"ping\". That's the nice noise."
@@ -53,8 +51,8 @@ const CUP_LATER := "Take your time. I'm here all day. I live quite near."
 const CUP_BAD_DECK := "The reader's gone red. It says: \"%s\""
 const CUP_NOTICE := "You're in the e-Card Championship!\nIt's in the arena from day 9. Go in any time before night."
 const CUP_IN := "You're number 1 of 64! That isn't a prediction, it's just the order they came in. It's in the arena, from day 9."
-const CUP_WON := "You WON! I put your name in the computer and it asked if I'd spelled \"champion\" right. I had."
-const REGISTRAR_EARLY := "The readers get switched on after the launch. If you touch one now it just says \"HELLO ALAN\"."
+const CUP_WON := "You WON! I put your name in the computer and it played a little tune. I didn't know that it could do that."
+const REGISTRAR_EARLY := "The readers get switched on after the launch. If you touch one now it just says \"PLEASE STOP\"."
 
 const FORMAT := "ecard"
 const SETS := ["ecard1", "ecard2", "ecard3"]
@@ -79,7 +77,7 @@ static func call_due() -> bool:
 
 ## Nobody battles until the player has an e-Card deck.
 static func no_opponents() -> bool:
-	return here() and not GoldDays.seen("lab")
+	return here() and not GoldDays.seen("inn")
 
 
 static func breaks(card_id: String) -> bool:
@@ -198,6 +196,6 @@ static func packs_in_stock() -> Array:
 	var stock := ["ecard1"]
 	if GameState.get_date() >= 4:
 		stock.append("ecard2")
-	if GoldDays.seen("clouds"):
+	if GoldDays.seen("giovanni"):
 		stock.append("ecard3")
 	return stock

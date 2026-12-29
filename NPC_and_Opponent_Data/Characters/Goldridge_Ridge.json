@@ -17,6 +17,33 @@
         "repeat": "Did you drop something? Everybody drops something. We've got 9 hats."
       },
       "loop": false
+    },
+    "E-Card Registrar Xenia": {
+      "at": [1590, 868],
+      "move": "idle_down",
+      "says": {
+        "meet": ".",
+        "repeat": "."
+      },
+      "loop": false
+    },
+    "Points Clerk Isambard": {
+      "at": [1738, 868],
+      "move": "idle_down",
+      "says": {
+        "meet": "You bring me E-Points, I give you things. I used to do this with money, but the points are shinier. Shall we?",
+        "repeat": "Back with more points? It goes \"ping\" when you spend them, too. I asked them to add that."
+      },
+      "loop": false
+    },
+    "Arena Steward Marcelline": {
+      "at": [1480, 880],
+      "move": "idle_down",
+      "says": {
+        "meet": "I look after the queue. There isn't one just now, so I'm looking after where it goes.",
+        "repeat": "Would you mind standing just there for a minute? ...Lovely. That's a queue."
+      },
+      "loop": false
     }
   },
   "opponents": {
@@ -86,7 +113,7 @@
         "repeat": "Oh, look! A Snorlax!",
         "first_win": "A cloud went over the sun.",
         "rematch_win": "It's going to rain on me specifically.",
-        "loss": "Not a cloud in the sky! They're all underneath."
+        "loss": "Not a cloud in the sky! I'll have to look at you instead."
       },
       "when": [
         {
@@ -334,7 +361,7 @@
       ],
       "move": "idle_down",
       "says": {
-        "meet": "Tomorrow will be cloudy. Below us. It's always cloudy below us. I love this job.",
+        "meet": "Tomorrow will be windy. It's always windy up here. I love this job.",
         "repeat": "Today's forecast: you, losing. Light winds.",
         "first_win": "I didn't predict that. I don't predict much.",
         "rematch_win": "Outlook: gloomy.",

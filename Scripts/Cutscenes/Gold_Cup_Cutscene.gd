@@ -19,7 +19,7 @@ const BACK_AGAIN := [ANNOUNCER, "And they're BACK! It's all exactly as you left 
 const CALL := [
 	[ANNOUNCER, "Round 1! [NAME] against %s! Shake hands! Not like that!"],
 	[ANNOUNCER, "Round 2! 32 of you left. That's one coach and a small car. [NAME] against %s!"],
-	[ANNOUNCER, "The last 16! And would you believe it, the man who BUILT the reader is about to be judged by it. [NAME] against... ALAN DEXTER!"],
+	[ANNOUNCER, "The last 16! And would you believe it, the man who BUILT the reader is about to be judged by it. [NAME] against... ALEXANDER!"],
 	[ANNOUNCER, "It's the quarter-final! The lights are warm, and so is the audience. [NAME] against %s!"],
 	[ANNOUNCER, "SEMI-FINAL! Two best friends, one table! [NAME] against %s!"],
 	[ANNOUNCER, "This is it. The FINAL. 64 came in, and there are two left. [NAME] against %s! Somebody hold my hand!"],
@@ -43,14 +43,14 @@ const NEWS := {
 }
 const LOST := "That's it, then. The board's waiting. Do you want to play this round again?"
 const QUIT_SURE := "If you quit, you start again from round 1, with any deck you like. Do you really want to quit?"
-const QUIT_LINE := [ANNOUNCER, "No shame in that at all! See Xenia in the lobby when you fancy another go. She'll put you back in."]
+const QUIT_LINE := [ANNOUNCER, "No shame in that at all! See Xenia outside when you fancy another go. She'll put you back in."]
 const WON := [
 	[ANNOUNCER, "IT'S OVER! The reader's gone \"ping\"! The reader has gone \"PING\"!"],
 	[ANNOUNCER, "Out of 64 players, there's ONE name left on that board! Your e-CARD CHAMPION is... [NAME]!!!"],
 ]
 const AFTER := [
 	["Ellie", "I LOST! I got to the FINAL and I LOST and it was the best one I've ever PLAYED! Come HERE!"],
-	["Olly", "Group hug. Come on. Alan, you as well."],
+	["Olly", "Group hug. Come on. You as well, mate."],
 	["Alexander", "I'm in it. I've been in it the whole time."],
 	["Mum", "That's my [NAME]! I've got no idea what happened, but everybody stood up!"],
 	["Dad", "I turned the old banner round. It still says \"NEO\" if you hold it up to the light."],

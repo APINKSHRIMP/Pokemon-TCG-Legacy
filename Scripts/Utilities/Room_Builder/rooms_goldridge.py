@@ -104,81 +104,6 @@ def bunk():
     return r
 
 
-def lobby():
-    r=shell('Silph_Lobby',30,20,'Ridge',(173,209,219),(208,221,226),(34,134,149),4,(32,32))
-    d=ImageDraw.Draw(r.ground)
-    d.rectangle((18,11,462,54),'#19324a',a.INK)
-    rng=Random(95)
-    for x in range(24,456,4):
-        for y in range(16,50,4):
-            if rng.randrange(2):
-                d.rectangle((x,y,x+2,y+2),'#92f4da')
-    r.hang(sign('SILPH CO',board=(34,74,100,255)),238,24)
-    for x in (90,230,367):
-        desk=fixture(96,'#8db5c2','#f6fffa',2)
-        r.stand(on_top(desk,(P['monitor'],12,14),(P['phone_blue'],66,12)),x,125,depth=20)
-        r.light(x,109)
-    r.wall_door(P['door_glass'],'Goldridge_Silph_Lab',430)
-    r.hang(sign('LAB'),430,10)
-    for x in (40,420):
-        for y in (184,264):
-            d.ellipse((x-18,y-15,x+18,y+9),'#73939c')
-            for j in range(8):
-                u,v=x+rng.randrange(-16,15),y-rng.randrange(7,34)
-                d.ellipse((u-5,v-6,u+5,v+6),rng.choice(('#31857b','#69ad83','#458264')),a.INK)
-            d.polygon([(x-13,y-14),(x+13,y-14),(x+9,y+4),(x-9,y+4)],'#fcffff',a.INK)
-            d.line((x-11,y-9,x+11,y-9),a.COPPER,3)
-            r.solid(x-14,y-14,28,20)
-    for x in (99,350):
-        r.stand(P['sofa_white'],x,207,depth=13)
-        r.stand(P['table_glass'],x,250,depth=14)
-    for rad in (66,59):
-        d.ellipse((232-rad,226-rad,232+rad,226+rad),outline='#5f9aab',width=2)
-    for x in (203,247):
-        d.rounded_rectangle((x,185,x+14,241),4,'#4f8294',a.INK)
-        d.rectangle((x+3,189,x+9,237),'#adfff5')
-        r.solid(x,225,15,16)
-    d.rectangle((203,184,261,196),'#2b5f7a',a.INK)
-    d.line((212,190,252,190),'#60ffcf',3)
-    stops(r,dict(Reception_Desk=(90,98),Registrar=(230,98),Points_Shop=(367,98),Player_Stop=(232,268)),
-        [(156,148),(296,154),(144,232),(314,232)])
-    return r
-
-
-def lab():
-    r=shell('Silph_Lab',22,16,'Silph_Lobby',(89,117,141),(149,174,190),(100,213,203),4,(32,16))
-    d=ImageDraw.Draw(r.ground)
-    for x in (79,180,278):
-        r.hang(P['board_white'],x,12)
-        for u in range(x-18,x+20,8):
-            d.line((u,26,u+6,14+u%9),'#22737d',2)
-    for x in (62,290):
-        d.rounded_rectangle((x-22,59,x+22,117),13,'#3a5068',a.INK)
-        d.rounded_rectangle((x-19,63,x+19,110),12,'#79d6df',a.MINT)
-        d.line((x-12,91,x+8,67),'#ceffff',3)
-        d.ellipse((x-21,102,x+21,119),'#286273',a.INK)
-        d.ellipse((x-15,105,x+15,114),'#9ffff1')
-        r.solid(x-20,99,40,16)
-        r.light(x,94)
-    for x in (90,264):
-        desk=fixture(94,'#4c6076','#a7d0d5',5)
-        r.stand(on_top(desk,(P['monitor'],4,17),(P['books'] if x==90 else P['phone_blue'],54,10)),x,199,depth=22)
-        r.put(P['office_yellow'],x-10,201)
-    for i in range(17):
-        x,y=66+i*19%62,176+i*7%10
-        d.rectangle((x,y,x+4,y+3),('#238c70','#e69553','#edecc8')[i%3],a.INK)
-    d.rounded_rectangle((130,62,222,104),5,'#bcc9d3',a.INK)
-    d.rectangle((136,70,215,89),'#284761')
-    d.rectangle((141,73,172,84),'#8ae4c9')
-    for x in (180,191,202):
-        d.rectangle((x,81,x+8,108),'#fffad5',a.INK)
-        d.rectangle((x+2,85,x+6,96),'#cf6954')
-    r.solid(130,80,92,22)
-    stops(r,dict(Alexander=(109,142),Bill=(135,127),Pod_1=(62,93),Pod_2=(290,93),
-        Player_Stop=(176,175),Olly=(147,157),Ellie=(210,157),Giovanni=(248,131)),[])
-    return r
-
-
 def arena():
     r=shell('Arena',40,30,'Ridge',(24,41,66),(37,57,79),(61,197,188),9,(32,32))
     d=ImageDraw.Draw(r.ground)
@@ -246,8 +171,8 @@ def assay():
     return r
 
 
-ROOMS={'Goldridge_Inn':inn,'Goldridge_Inn_Room':bunk,'Goldridge_Silph_Lobby':lobby,
-       'Goldridge_Silph_Lab':lab,'Goldridge_Arena':arena,'Goldridge_Card_Shop':assay}
+ROOMS={'Goldridge_Inn':inn,'Goldridge_Inn_Room':bunk,
+       'Goldridge_Arena':arena,'Goldridge_Card_Shop':assay}
 
 
 def mirror():

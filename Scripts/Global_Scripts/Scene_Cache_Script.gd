@@ -55,8 +55,6 @@ const SCENES_TO_PRELOAD: Array = [
 	"res://Scenes/Map_Scenes/Goldridge_Inn_Room.tscn",
 	"res://Scenes/Map_Scenes/Goldridge_Mine.tscn",
 	"res://Scenes/Map_Scenes/Goldridge_Ridge.tscn",
-	"res://Scenes/Map_Scenes/Goldridge_Silph_Lab.tscn",
-	"res://Scenes/Map_Scenes/Goldridge_Silph_Lobby.tscn",
 	"res://Scenes/Map_Scenes/Neo_Tournament_Hall.tscn",
 	"res://Scenes/Map_Scenes/Neo_Tournament_Reception.tscn",
 	"res://Scenes/Map_Scenes/Port_Silver.tscn",

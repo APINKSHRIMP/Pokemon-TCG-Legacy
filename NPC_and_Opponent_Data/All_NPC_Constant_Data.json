@@ -2180,7 +2180,7 @@
       "npc_type": "sleeve_seller",
       "shop_id": "aquarium_gifts"
     },
-    "Head Of Rods Montague": {
+    "Head Of Fish Montague": {
       "sprite": "GoldGuest_93",
       "message_colour": "light_blue",
       "friendly_name": "Montague",
@@ -2200,7 +2200,7 @@
       "npc_type": "sleeve_seller",
       "shop_id": "gold_points_shop"
     },
-    "Silph Greeter Marcelline": {
+    "Arena Steward Marcelline": {
       "sprite": "GoldGuest_84",
       "message_colour": "purple",
       "friendly_name": "Marcelline"
@@ -2273,7 +2273,12 @@
       "message_colour": "yellow",
       "friendly_name": "Alexander"
     },
-    "Alexander At The Lab": {
+    "Alexander In The Bunk Room": {
+      "sprite": "1Alexander",
+      "message_colour": "yellow",
+      "friendly_name": "Alexander"
+    },
+    "Alexander By The Arena": {
       "sprite": "1Alexander",
       "message_colour": "yellow",
       "friendly_name": "Alexander"
@@ -2292,16 +2297,6 @@
       "sprite": "GoldGuest_98",
       "message_colour": "orange",
       "friendly_name": "Announcer"
-    },
-    "Rocket Grunt Pip": {
-      "sprite": "TeamRocket_M",
-      "message_colour": "black",
-      "friendly_name": "Rocket Grunt"
-    },
-    "Rocket Grunt Mo": {
-      "sprite": "TeamRocket_M3",
-      "message_colour": "black",
-      "friendly_name": "Rocket Grunt"
     },
     "Giovanni On The Ridge": {
       "sprite": "Ex_Gym_Leader_Giovanni",
@@ -7805,18 +7800,6 @@
       "cash_reward": "250",
       "message_colour": "white",
       "music": "Tense Battle 2 (PMDX Buried Relic)"
-    },
-    "Ellie On Stage": {
-      "friendly_name": "Ellie",
-      "sprite": "1Ellie_Hoodie",
-      "message_colour": "light_pink",
-      "deck": "Ellie's Electric Garden",
-      "music": "Ellie Battle (PMDX Makuhita Dojo)",
-      "prize_cards": 4,
-      "cash_reward": "65",
-      "coin_reward": "Deoxys Red",
-      "pack_reward": "ecard1_a, ecard1_b",
-      "stars": 2
     },
     "Alexander Finalist": {
       "friendly_name": "Alexander",

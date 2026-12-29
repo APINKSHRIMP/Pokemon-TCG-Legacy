@@ -444,7 +444,9 @@ func _update_net() -> void:
 	var crouched: bool = can_move and UIInput.is_sneak_held()
 	var raised: bool = _net != null and is_instance_valid(_net) and _net.is_raised()
 	if not raised:
-		if crouched and pressed_now:
+		if crouched and pressed_now and not SecondPlayer.can_catch():
+			MapManager.show_interactable_message(SecondPlayer.no_catching("no_net"))
+		elif crouched and pressed_now:
 			if _net == null or not is_instance_valid(_net):
 				_net = BugNet.make_for(self)
 			_net.raise(current_direction)

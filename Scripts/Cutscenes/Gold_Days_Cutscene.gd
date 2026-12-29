@@ -1,86 +1,86 @@
 class_name GoldDaysCutscene
 extends PartyCutscene
 ## The friends' days in Goldridge (GoldDays.SCENES): the arrival, the launch of the e-Cards, getting Bill back, the
-## view, the mine, the aquarium at night, and what comes after the Championship.
+## mine, the aquarium at night, and what comes after the Championship.
 
-const GREETER := "Silph Greeter Marcelline"
 const BILL := "Bill"
 const SLOWPOKE := "Bill The Slowpoke"
 const MINER := "Old Miner Jebediah"
-const RODS := "Head Of Rods Montague"
+const FISH := "Head Of Fish Montague"
 const INNKEEPER := "Innkeeper Theodora"
 const PRESIDENT := "Silph President"
 const GIOVANNI := "Giovanni"
 const SILVER := "Silver"
-const ROCKETS := ["Rocket Grunt Pip", "Rocket Grunt Mo"]
-const SMIHT := "Mr Smiht"
-const ELLIE_MATCH := "Ellie On Stage"
 const DECK_KEY := "gold_starter_deck"
-const RESULT_KEY := "gold_launch_result"
-const BATTLE_KEY := "gold_launch_battle"
 const DECKS := {"Echo": "ecard1", "Electric Garden": "ecard1"}
 const THEME_DECK := "res://NPC_and_Opponent_Data/Theme_Decks/Expedition/%s.json"
 const BOX := "res://Image_Assets/Theme_Decks/%s_%s.png"
 const BILL_CARD := "ecard1-137"
-const CLOUDS_FLAG := "gold_clouds_lifted"
 const VIEW := preload("res://Image_Assets/Backgrounds_And_Borders/Lookout_View.webp")
 const VIEW_Z := 950
+const LADDER := Vector2(358, 80)
 const VIEW_FADE := 1.2
 const RUN := 150.0
 
 const ARRIVE := [
-	[GREETER, "Hello! Hello! Are you Alexandra's friends?"],
-	["Olly", "...Who?"],
-	[GREETER, "It's on my sign. \"ALEXANDRA'S FRIENDS\". I've got three biscuits and a pass for the cable car."],
-	["Ellie", "That's us. I think. We'll take the biscuits, anyway."],
+	["Alexander", "You came! All of you! I've been stood here since nine. I've got biscuits. I had more biscuits."],
 	["Olly", "Look at this place! It's a whole town going up a hill! Who builds a town going UP?"],
-	[GREETER, "They were following the gold. It kept getting higher. Then it ran out, and they were all just stood up here."],
-	[GREETER, "Alexandra's waiting at the very top. Shall we?"],
+	["Alexander", "They were following the gold. It kept getting higher. Then it ran out, and they were all just stood up here."],
+	["Ellie", "And they STAYED?"],
+	["Alexander", "Wait until you see why. Come on. We're getting the cable car."],
 ]
-const RIDGE := [
-	["Ellie", "I can't see my own feet!"],
-	["Alexander", "[NAME]! You came! You're all here! Mind the edge. There's an edge."],
-	["Alexander", "This is the best view in the country. On a clear day you can see Port Silver."],
-	["Olly", "And what can you see today, mate?"],
-	["Alexander", "...That's a bench, I think."],
-	["Alexander", "Come up to the lab! It's the tall building with the big S on it. If you hit a wall, go left."],
+const RIDGE := ["Alexander", "I wanted you to see this first, before anything else. Mind the edge. There's an edge."]
+const RIDGE_VIEW := [
+	["Ellie", "...Oh."],
+	["Alexander", "There's the bridge. There's Port Silver. That's the hotel, [NAME]. That's your mum's washing."],
+	["Olly", "And that's home, right at the back. That little bit. You can see the harbour."],
+	["Ellie", "It looks so small. We came all that way."],
+	["Ellie", "Nobody say anything for a minute."],
 ]
-const LAB := [
-	["Alexander", "This is it. This is where I've been. That's my name on the door!"],
-	["Ellie", "It says ALEXANDRA."],
-	["Alexander", "I know. They're ever so nice about it. I haven't found the right moment."],
-	["Alexander", "Look at this card. See the strip down the side? Now watch the reader."],
-	["", "The reader hums. It thinks. It goes \"ping\"."],
-	["", "\"PIDGEY. FEELING: FINE. BREAKFAST: A CHIP. NOT ITS OWN CHIP.\""],
-	["Olly", "[!] It knows what it had for BREAKFAST?!"],
-	["Alexander", "It keeps score, it checks the rules, it knows every card in every deck. It took me four months."],
-	["Olly", "What did MINE have for breakfast?"],
-	["Alexander", "...Nobody ever asks about the other bits."],
-	["Ellie", "And you're telling everybody about it tomorrow night? In front of people?"],
-	["Alexander", "Me? No! Bill's doing the speech. He's written 900 words. I'm just stood at the side. I just built it."],
-	["Alexander", "You can't play up here without e-Cards, so you two can have the first ones out of the box. One each. You pick, [NAME]."],
-]
-const SURE := "%s? It suits you. Are you sure?"
-const GOT_DECK := "You received the %s deck!"
-const LAB_AFTER := [
-	["Ellie", "Then I'll have the other one! It's MINE. Nobody touch it. I'm going to learn all of their names."],
-	["Olly", "What do I get?"],
-	["Alexander", "There's a mug."],
-	["Olly", "[!] There's a MUG?!"],
-	["Alexander", "We're all staying at the inn, down in the old town. It's one room for the four of us. I hope nobody snores."],
-	["Ellie", "He snores."],
-	["Olly", "I breathe with confidence."],
+const RIDGE_AFTER := [
+	["Olly", "I'm hungry."],
+	["Ellie", "That was eleven seconds."],
+	["Alexander", "That's the arena, up here with us. It's tomorrow night. I'm trying not to look at it."],
+	["Alexander", "We're staying at the Gold Pan, down in the old town. There's something I want to show you when we get there."],
+	["Olly", "Is it food?"],
+	["Alexander", "It's next to food."],
 ]
 const INN := [
-	[INNKEEPER, "Good [TIME]! Party of four, name of... it says \"Mr A. Lexander\"."],
-	["Alexander", "Yes. That's me. That's fine."],
-	[INNKEEPER, "One room, two sets of bunks and a proper bed for whoever wins the argument. It's up the ladder."],
+	[INNKEEPER, "Good [TIME]! Party of four? That's one room, two sets of bunks and a proper bed for whoever wins the argument. It's up the ladder."],
 	["Olly", "Bagsy top!"],
 	["Ellie", "You can't bagsy top, you fell out of the bottom one in Port Silver."],
 	["Alexander", "Where's Bill? He said he'd be here by now. He was so excited, he said he'd found a much quicker way than the train."],
 	["Olly", "He'll be fine, mate. How lost can you get?"],
 ]
 const INN_NOTICE := "While in Goldridge, you can sleep in the bunk room at the Gold Pan. It's up the ladder."
+const READER := [
+	["Alexander", "Right. This is it. This is what I've been doing."],
+	["", "Alexander puts a little grey box on the table. He moves the ketchup so that the box is in the middle."],
+	["Ellie", "It's a box."],
+	["Alexander", "It's a reader. See the strip down the side of this card? Every e-Card has one, and no two are the same. Put it through, [NAME]."],
+	["", "The reader hums. It thinks. It goes \"ping\"."],
+	["", "\"PIDGEY. REGISTERED TO [NAME].\""],
+	["Alexander", "And that's it. It's yours. It's yours if you drop it, and it's yours if somebody picks it up. Nobody else can ever play a match with it."],
+	["Olly", "What if somebody nicks it?"],
+	["Alexander", "Then they've nicked a picture of a Pidgey."],
+	["Ellie", "...This is about the bag, isn't it?"],
+	["Alexander", "I made a lot of diagrams when that bag went. None of them helped. This would've helped."],
+	["Olly", "That's the best box I've ever seen, mate."],
+	["Ellie", "And you're telling everybody about it tomorrow night? In front of PEOPLE?"],
+	["Alexander", "Me? No! Bill's doing the speech. He's written 900 words. I'm just stood at the side. I just built it."],
+	["Alexander", "You can't play up here without e-Cards, so you two can have the first ones out of the box. One each. You pick, [NAME]."],
+]
+const SURE := "%s? It suits you. Are you sure?"
+const GOT_DECK := "You received the %s deck!"
+const READER_AFTER := [
+	["Ellie", "Then I'll have the other one! It's MINE. It is, look, it says so! \"REGISTERED TO ELLIE\"! I'm going to learn all of their names."],
+	["Olly", "What do I get?"],
+	["Alexander", "There's a mug."],
+	["Olly", "[!] There's a MUG?!"],
+	["Alexander", "I'm in a room with all three of you tonight. I hope nobody snores."],
+	["Ellie", "He snores."],
+	["Olly", "I breathe with confidence."],
+]
 
 const BREAKFAST := [
 	["Olly", "There's a Slowpoke in that chair."],
@@ -92,9 +92,11 @@ const BREAKFAST := [
 	[SLOWPOKE, "...ex...an..."],
 	["Ellie", "Alexander. How was Bill getting here, exactly?"],
 	["Alexander", "He said he'd found a way that was free. He said he was going to use the..."],
-	["Alexander", "Oh no. The Uplink."],
-	["Ellie", "The Uplink that only works on Pokémon?"],
-	["Alexander", "It'll have looked for the closest match."],
+	["Alexander", "Oh no. The Uplink. He's put HIMSELF in the Uplink."],
+	["Ellie", "The one on [NAME]'s phone?! You said it was only for Pokémon!"],
+	["Alexander", "It IS only for Pokémon! Nobody's EVER meant to put a person in it! He's told me about forty times. He's written it on the lid."],
+	["Olly", "He's done alright, though. He's just a bit pink."],
+	["Alexander", "He's been so lucky. It didn't know what he was, so it looked for the closest match. It could have been so much worse than this."],
 	[SLOWPOKE, "...der."],
 	["Olly", "Morning, Bill! Sausage?"],
 	["Alexander", "He's got 900 words to say TONIGHT! At this speed that's... he'll finish on Sunday!"],
@@ -103,7 +105,7 @@ const BREAKFAST := [
 	["Olly", "..."],
 	["Ellie", "..."],
 	["Alexander", "...No."],
-	["Ellie", "Go up to the lab and practise. [NAME] can be the audience."],
+	["Ellie", "Go upstairs and practise. [NAME] can be the audience."],
 ]
 const PRACTICE := [
 	["Alexander", "Right. \"Ladies and gentlemen. Hello. I am a man.\" No. That's not in it."],
@@ -122,76 +124,65 @@ const PRACTICE_END := [
 ]
 
 const LAUNCH_ONE := [
-	[PRESIDENT, "Good evening! I'm the president of Silph Co, and it's my great pleasure to introduce the man behind all of this. Mr ALAN DEXTER!"],
-	["Olly", "WOOO! GO ON, ALAN!"],
-	["Alexander", "Hello. I'm... thank you. Good evening. If you look at the big screen behind me, you'll see the first..."],
+	[PRESIDENT, "Good evening! I'm the president of Silph Co, and we've come all the way from Kanto for this. Here's the man who built it. ALEXANDER!"],
+	["Olly", "WOOO! GO ON, MATE!"],
+	["Alexander", "Hello. Thank you. Good evening. If you look at the big screen behind me, you'll see the first..."],
 	["Alexander", "...You'd have seen the first of 64 slides."],
 	["Ellie", "Oh no. He's got nothing. He's just got cards."],
 ]
+const LAUNCH_THIEF := [
+	["Alexander", "...Right. Forget the slides. Is there anybody here who'd like to steal something?"],
+	["Olly", "Me! I'll do it! What are we stealing?"],
+]
+const LAUNCH_STEAL := [
+	["Alexander", "This is my Cubone. It's my favourite card. Take it off me."],
+	["", "Olly takes the card. He says sorry."],
+	["Alexander", "Don't say sorry, you're a thief. Now try and play it."],
+]
 const LAUNCH_TWO := [
-	["Alexander", "...Right. Forget the slides. Can I just tell you something?"],
-	["Alexander", "When I was little, I used to line my cards up on the windowsill before school. And all day long, I'd wonder what they were getting up to."],
-	["Alexander", "I'd come home and they'd all be in the same places. But I always thought, well, they WOULD be. They'd have heard me on the stairs."],
-	["Alexander", "I never stopped wondering. So I built the thing that asks them."],
-	["Olly", "I'm not crying. You're crying. The Slowpoke's crying."],
+	["Olly", "[!] It won't have it! It KNOWS!"],
+	["Alexander", "On the way to Port Silver, somebody picked up the wrong bag. My friends lost every card they had. They got them back. Hardly anybody does. I looked it up."],
+	["Alexander", "So that's what it does. That's all it does. It knows whose they are."],
+	["Ellie", "I'm not crying. YOU'RE crying. The Slowpoke's crying."],
 ]
 const LAUNCH_CARD := "ecard1-103"
 const LAUNCH_POKEMON := preload("res://Image_Assets/Pokemon_Sprites/Field_Guide_Sprites/104_Cubone.webp")
-const LAUNCH_ANSWER := ["CUBONE", "FEELING: BRAVE\nBREAKFAST: TOAST, AT THE WINDOW\nIT WAITED FOR YOU"]
+const LAUNCH_ANSWER := ["CUBONE", "REGISTERED TO ALEXANDER\nNOT YOURS, SORRY"]
 const LAUNCH_VIEW := Vector2(320, 226)
 const SPEECH_VIEW := Vector2(320, 272)
 const CARD_WIDTH := 26.0
-const LAUNCH_THREE := [
-	[PRESIDENT, "Well! I think we'd all like a go with that! Who'll play the very first match? You two, at the front!"],
-	["Ellie", "[!] US?! Come on, [NAME]! I've learned all their names!"],
-]
-const LAUNCH_WON := ["Ellie", "You got me! On a STAGE! I don't even mind. Did you hear it go \"ping\"?"]
-const LAUNCH_LOST := ["Ellie", "I WON! On a STAGE! It went \"ping\"! It went \"ping\" for ME!"]
+const LAUNCH_THREE := [PRESIDENT, "Well! I think we'd all like one of those! The readers are ON! Thank you, and mind the step!"]
 const LAUNCH_AFTER := [
 	["Alexander", "I did it. I did a speech. I don't remember any of it. Was I wearing trousers?"],
-	["Olly", "You were brilliant, mate. There's a queue to hold your pen."],
-	["Alexander", "I've put something on your phone, [NAME]. It's the Scan app. Point it at any e-Card Pokémon you own. Go on. I know what you're going to ask it."],
-	["Ellie", "They've switched all the readers on! You can sign up at Silph Co for E-Points, and the card shop's open tomorrow!"],
-	["Alexander", "And tomorrow we'll get Bill back. Or the day after. He's got a rosette. He won it at the inn, and he won't take it off."],
+	["Olly", "You were brilliant, mate. Three people have asked me how I got into stealing."],
+	["Ellie", "They've switched all the readers on! You can sign up for E-Points with Xenia, right outside the doors, and the card shop's open tomorrow!"],
+	["Olly", "There was a man at the door giving these out. I got you one. I got me one. I got me two."],
+	["Alexander", "And tomorrow I'll start on getting Bill back. I just need a couple of days with his notes. He's got a rosette. He won it at the inn, and he won't take it off."],
 ]
-const SCAN_NOTICE := "The Scan app has been added to your phone!\nFind out what your e-Card Pokémon have been up to."
 
-const FEVER := [
-	[ROCKETS[0], "Jenuine cards! Get your jenuine Pokeman cards! Cheep!"],
-	["Ellie", "This one says CHARZARD."],
-	[ROCKETS[1], "Yeah. He's the main one."],
-	["Olly", "Is that MEWTHREE?"],
-	[ROCKETS[1], "They made another."],
-	["", "Ellie holds CHARZARD up to the reader."],
-	["", "\"FEELING: PAPER. BREAKFAST: NONE. THIS ISN'T A POKÉMON.\""],
-	["Ellie", "You've drawn the strip on. In felt-tip."],
-	[ROCKETS[0], "It took ages!"],
-	["Olly", "...I'll take a BLASTOYS."],
-	["Ellie", "OLLY!"],
-	["Olly", "He's got a little hat on!"],
-	["Ellie", "The real ones are in the card shop, [NAME]. There's a queue. There's a man in it with a sieve."],
-]
+const LAUNCH_COIN := "Deoxys Red"
+const LAUNCH_NOTICE := "You received the red Deoxys coin!"
 const AQUARIUM := [
-	[RODS, "Stop right there. What's that?"],
-	["Olly", "What's what?"],
-	[RODS, "That. The fishing rod. In the aquarium."],
-	["Olly", "Oh, this? I didn't even know I had it on me."],
-	["Ellie", "You asked me if it matched your shoes."],
-	[RODS, "It goes behind the desk with the others. Here's your ticket. Number 14."],
-	["Olly", "I've got a ticket for my rod. Like it's a coat."],
-	["Olly", "Look at them, though. Look at them all. You could just stand here. All day. They'd just go past."],
-	[RODS, "...Would you, as it happens, be looking for a job?"],
+	["Olly", "Look at them. Look at them ALL. You could just stand here. All day. They'd just go past."],
+	["Ellie", "He hasn't blinked since we came in."],
+	[FISH, "Don't tap the glass, please. Don't wave at the glass either. They wave back, and then we're here all day."],
+	["Olly", "That Qwilfish has got a sore fin. The left one. He's only turning one way."],
+	[FISH, "...He IS only turning one way. I've been looking at him all week. I thought he liked it."],
+	[FISH, "You wouldn't, as it happens, be looking for a job? Just while you're here?"],
 	["Olly", "[!]"],
 	["Ellie", "Oh, he's gone. He's gone, [NAME]. We've lost him. Come on, they've got Aquapolis packs at the desk."],
 ]
 const BILL_HELLO := [
-	["Alexander", "Right, I've worked it out. The Uplink needs to know who he's supposed to be. So I've printed him a strip."],
-	["Ellie", "You've made BILL a card?"],
-	["Alexander", "It's got everything on it. Height, weight, favourite soup. Point your phone at it, [NAME]. Everybody else stand back. Bill, stay where you are."],
-	[SLOWPOKE, "..."],
-	["Alexander", "He's very good at that."],
+	["Alexander", "Right. I've read every one of his notes. Forty of them are about soup. This one isn't."],
+	["Alexander", "\"IF I EVER GET STUCK AS SOMETHING, SEND ME THROUGH AGAIN AND TELL IT MY NAME. DON'T WORRY. I KNOW THE RISKS, AND THEY'RE MINE.\" There's a drawing of him waving."],
+	["Ellie", "Is it safe?"],
+	["Alexander", "Going in is. He's a Slowpoke, and it's good with Slowpoke. It's the coming out. So I'm asking him, not you. Bill? Are you sure?"],
+	[SLOWPOKE, "...yes..."],
+	["Olly", "That was quick, for him."],
+	["Alexander", "Get your phone out then, [NAME]. Open the Uplink, and send him in."],
 ]
-const BILL_SCAN := "\"BILL. FEELING: SLOW. BREAKFAST: SAUSAGES. NOT HIS OWN SAUSAGES.\""
+const BILL_IN := "Slowpoke has been sent to the Uplink."
+const BILL_NAME := "\"NAME?\" Alexander types it in for you. B. I. L. L. He checks it twice."
 const BILL_BACK := [
 	[BILL, "...and in conclusion, thank you all for coming!"],
 	["Olly", "Welcome back, mate."],
@@ -200,35 +191,26 @@ const BILL_BACK := [
 	[BILL, "YOU did? Did you do the bit about the soup?"],
 	["Alexander", "There was a bit about soup?"],
 	[BILL, "It was MOSTLY soup!"],
-	["Ellie", "What was it like, being a Slowpoke?"],
+	["Ellie", "You got in the UPLINK! You told US that nobody's allowed in the Uplink!"],
+	[BILL, "And nobody is! Not you, not him, not one finger! It's for Pokémon. It takes you apart, and it only really knows how to put THEM back together."],
+	[BILL, "I've been doing this for fifteen years. I know exactly what can go wrong, so I only ever risk me. Turning into a Slowpoke is the GOOD one."],
+	["Olly", "What's the bad one?"],
+	[BILL, "Every atom in your body explodes."],
+	["Olly", "..."],
+	["Alexander", "And you did that to save on a TRAIN TICKET?!"],
+	[BILL, "They've gone up AGAIN, Alexander."],
+	["Ellie", "What was it like, though? Being a Slowpoke?"],
 	[BILL, "Lovely. I had one thought, and I've still got most of it."],
 	[BILL, "Here, [NAME], have these. They named a card after me. I turned up to fix something, and they thought I was joking."],
 ]
 const BILL_GIFT := "You received 4 copies of Bill's Maintenance!"
 const BILL_BYE := [
 	[BILL, "Right, I'd better be off. Can I keep the rosette?"],
-	["Alexander", "You earned it. Get the cable car DOWN, Bill. Down. To the station."],
-	[BILL, "Down. Got it. The one with the arrow."],
-	["Olly", "...He's got in the one going up."],
-	["Alexander", "This is the top. There isn't an up."],
+	["Alexander", "You earned it. Get the TRAIN, Bill. It's got seats. You come out the same shape."],
+	[BILL, "The train. Got it."],
+	["Olly", "...He's gone up the ladder."],
+	["Alexander", "That's the bunk room."],
 	["Alexander", "He'll be fine."],
-]
-const CLOUDS := [
-	["Olly", "It's moving. Look. The cloud. It's going."],
-]
-const CLOUDS_VIEW := [
-	["Ellie", "...Oh."],
-	["Alexander", "There's the bridge. There's Port Silver. That's the hotel, [NAME]. That's your mum's washing."],
-	["Olly", "And that's home, right at the back. That little bit. You can see the harbour."],
-	["Ellie", "It looks so small. We came all that way."],
-	["Alexander", "...I said, didn't I? On a clear day."],
-	["Olly", "You did say, mate."],
-	["Ellie", "Nobody say anything for a minute."],
-]
-const CLOUDS_AFTER := [
-	["Olly", "I'm hungry."],
-	["Ellie", "That was eleven seconds."],
-	["Alexander", "Oh! The last set's in the shop today. Skyridge. I named it after this bench."],
 ]
 const TABLE_ONE := [
 	[SILVER, "Your go."],
@@ -240,14 +222,15 @@ const TABLE_ONE := [
 ]
 const TABLE_TWO := [
 	["Alexander", "Um. That was me. Sorry. Is it broken?"],
-	[GIOVANNI, "It's Alexander, isn't it?"],
-	["Alexander", "[!]"],
-	["", "Alexander looks round to see who he means."],
-	["Alexander", "...Yes. Yes, it IS. How did you...?"],
-	[GIOVANNI, "It's the name on the patent. I read things before I buy them."],
-	["Alexander", "Buy them?"],
-	[GIOVANNI, "Hm? Nothing. Carry on. It's a very good machine."],
+	[GIOVANNI, "On the contrary. My son put one of my cards in his deck this morning."],
+	[SILVER, "It was on the floor."],
+	[GIOVANNI, "It was in my pocket. And your machine said \"NOT YOURS, SORRY\", out loud, in front of a man with an ice cream."],
+	[SILVER, "...It's clever. It's really annoying, but it's clever."],
+	[GIOVANNI, "Ten years ago I'd have had that machine dropped in the sea. Now I find I'd quite like to own it."],
+	["Alexander", "Own it?"],
+	[GIOVANNI, "Hm? Nothing. Carry on. It's very good work, Alexander."],
 	[SILVER, "It's STILL your go."],
+	["Alexander", "...He knew my name. I'm going to go and sit down. Oh! The last set's in the shop today. Skyridge. I named it after the view."],
 ]
 const MINE := [
 	["Ellie", "Shh. I'm panning."],
@@ -286,39 +269,32 @@ const TUNNEL_DARK := [
 	["Olly", "I come and tell them goodnight. I know it's daft."],
 	["Ellie", "It's not daft."],
 ]
-const LAMP_FISH := ["170_Chinchou", "171_Lanturn"]
-const AFTER_CLOSING := Color(0.24, 0.32, 0.56)
-const BIG_SHAPE := preload("res://Image_Assets/Map_Objects/Big_Shape.png")
-const BIG_SHAPE_SHADER := preload("res://Scripts/Shaders/Big_Shape.gdshader")
-const BIG_LENGTH := 1180.0
-const BIG_HEIGHT := 250.0
-const BIG_TIME := 8.5
-const BIG_Z := 40
-const TUNNEL_BIG := [
-	["Olly", "...That's not on the list."],
+const TUNNEL_NIGHT := [
+	["Olly", "Night, Lanturn. Night, Chinchou. Night, other Chinchou."],
+	["Ellie", "...Night, Mantine."],
+	["Alexander", "Do I say it to all of them, or is one enough?"],
 	["Ellie", "Pass the chips."],
 ]
+const LAMP_FISH := ["170_Chinchou", "171_Lanturn"]
+const AFTER_CLOSING := Color(0.24, 0.32, 0.56)
 const ANNOUNCE := [
 	["Ellie", "[NAME]! It's up! It's on the board! The e-CARD CHAMPIONSHIP! 64 players, and only ONE of them wins!"],
 	["Olly", "That's 63 people going home sad. I don't like those numbers."],
-	["Alexander", "You need 600 E-Points to get in. All three of us have done it. I don't know how you're doing, but Xenia does. She's at the desk in the Silph Co lobby."],
-	[ROCKETS[0], "Tickets! Get your tickets! We've bought every single one!"],
-	["Ellie", "These are for YESTERDAY."],
-	[ROCKETS[1], "...That's why they were cheep."],
-	[GIOVANNI, "How much for the stall?"],
-	[ROCKETS[0], "[!] B-BOSS! Er. All of it? That's five of them at three dollars, and nine at... hang on. Carry the two."],
-	[GIOVANNI, "Forty-two dollars. Here's fifty. Buy a dictionary."],
-	[ROCKETS[1], "Yes, boss. How do you spell it?"],
+	["Alexander", "You need 600 E-Points to get in. All three of us have done it. I don't know how you're doing, but Xenia does. She's outside the arena."],
+	["Ellie", "If it's you and me in the final, [NAME], I'm not going easy on you. I'm going to be SO nice about it, but I'm not going easy."],
+	["Alexander", "The readers have never done 64 people in one go. I've brought spare batteries. I've brought spare spare batteries."],
 	["Olly", "Your mum's entered as well, [NAME]. Your dad put her name down. She thinks it's bingo."],
 ]
 const SUNSET := [
-	["Alexander", "You WON it. All six. I keep checking the reader. It just says your name. It's even spelled right."],
+	["Alexander", "You WON it. All six. I keep checking the reader. It just says your name."],
 	[GIOVANNI, "Good [TIME]. I shan't keep you. Alexander, a question."],
 	[GIOVANNI, "What would you make, if nobody ever told you no?"],
 	["Alexander", "...Bigger ones."],
 	[GIOVANNI, "Bigger cards?"],
 	["Alexander", "Bigger Pokémon. On the cards. Ones that count for two. With the numbers so big that they don't fit in the corner."],
-	[GIOVANNI, "Bakushin makes the cards. I would like you to make them for me. Take your time."],
+	[GIOVANNI, "I bought Silph Co on Tuesday. It came with a desk. I would like you to sit at it and make them for me."],
+	["Alexander", "Silph Co's in Saffron City."],
+	[GIOVANNI, "It is. There's an aeroplane. Take your time."],
 	["Alexander", "...Can I ask my friends first?"],
 	[GIOVANNI, "I'd think less of you if you didn't."],
 ]
@@ -331,21 +307,43 @@ const SUNSET_NO := [
 const SUNSET_END := [
 	["Ellie", "You've been building it in your head since he asked. I can hear it."],
 	["Olly", "Do it, mate. Get me on a card. I don't need to be big. I just want a hat."],
-	[GIOVANNI, "Your contract. It's in gold. Do check the name."],
-	["", "\"ALEXANDER\"."],
-	["Alexander", "...It's right. It's all there. It's got both of the A's."],
+	["Alexander", "It's a really long way, though. It's a whole different bit of the map."],
+	["Ellie", "Then we'll ring you up every single day. You'll get sick of us."],
+	["Alexander", "...I won't."],
+	["Alexander", "Yes, please. Sir. Yes. When do I start?"],
+	[GIOVANNI, "Monday. I'm told that the canteen's very good."],
+	["Olly", "[!] There's a CANTEEN?"],
 	["Ellie", "Party! Party at your mum and dad's, [NAME]! In Port Silver! Last one on the train buys the crisps!"],
 ]
 const PARTY := [
-	["Ellie", "TO THE CHAMPION! And to Alexander, who's got a proper job! And to Olly, who's got a hat!"],
+	["Ellie", "TO THE CHAMPION! And to Alexander, who's got a proper job! And to Olly, who's got a bucket!"],
 	["Olly", "Deputy Head of Crabs. They're keeping it open for me."],
 	["Mum", "I got through to the second round, you know. I had a lovely time. I still don't know what an Active is."],
 	["Dad", "I turned the banner round and wrote on the back. It was perfectly good fabric."],
-	["Alexander", "I start on Monday. In the tower. I've got a desk by the window. I'm going to line some cards up on the sill."],
-	["Ellie", "And we'll come and bother you every single lunchtime."],
+	["Alexander", "My plane's in the morning. I've packed. I've unpacked. I've packed again, but with a list."],
+	["Olly", "I got you something for the desk. It's a crab. It isn't a real crab."],
+	["Alexander", "...I've never lived anywhere that wasn't round the corner from all of you."],
+	["Ellie", "It's only Kanto! We'll come and bother you. We'll bring sandwiches."],
 	["Alexander", "...Good."],
 ]
-const RemovalVan := preload("res://Scripts/Cutscenes/Removal_Van.gd")
+const GOODBYE_ONE := [
+	["Alexander", "Right. That's everything. I've got my ticket, my other ticket and the crab."],
+	["Mum", "Ring us when you land, love. And when you get there. And when you've had your tea."],
+	["Ellie", "Come HERE. All of you. Everybody in."],
+	["Alexander", "I'm going to miss the plane."],
+	["Ellie", "Ten more seconds."],
+]
+const GOODBYE_TWO := [
+	["Alexander", "Bye, then. ...I don't really know how to do this bit."],
+	["Olly", "You just walk out of the door, mate."],
+	["Alexander", "Walk out of the door. Right. I can do that."],
+]
+const GOODBYE_THREE := [
+	["Olly", "...Give it a second."],
+	["Alexander", "I've left my coat."],
+	["Ellie", "It's on you."],
+	["Alexander", "So it is. Bye!"],
+]
 const THE_END := "End of chapter 2.5"
 const THE_END_SIZE := 72
 
@@ -354,10 +352,6 @@ static func start(map_scene: Node2D, id: String) -> void:
 	var cs := GoldDaysCutscene.new()
 	cs.install(map_scene)
 	cs.call("run_" + id)
-
-
-static func back_from_match() -> bool:
-	return GameState.has_flag(BATTLE_KEY) and GameState.progress.has(RESULT_KEY)
 
 
 ## Everybody the map put here for these names steps out while the scene's own are on.
@@ -372,12 +366,6 @@ func friends_at(places: Dictionary, look: Vector2 = Vector2.INF) -> void:
 	if look != Vector2.INF:
 		for who: String in places:
 			friend(who).face_position(look)
-
-
-## This one isn't with the others today.
-func _leave_out(who: String) -> void:
-	friend(who).visible = false
-	_cast.erase(who)
 
 
 ## The player comes over to a GLOBAL spot and looks at `at`.
@@ -399,12 +387,17 @@ func everyone_out(names: Array) -> void:
 
 func run_arrive() -> void:
 	behind_the_door()
-	_leave_out("Alexander")
-	var greeter := add_person(GREETER, marker("Welcome"), "left")
+	var alex := friend("Alexander")
+	_cast.erase("Alexander")
+	var there := marker("Welcome")
+	alex.global_position = there
+	alex.modulate.a = 1.0
+	alex.face_position(player.global_position)
 	await wait(0.6)
-	await walk_party(MapPath.trimmed(player.global_position, MapPath.find(map, player.global_position, greeter.global_position), 40.0)[-1])
-	await gather(greeter.global_position)
-	greeter.face_position(player.global_position)
+	await walk_party(MapPath.trimmed(player.global_position, MapPath.find(map, player.global_position, there), 40.0)[-1])
+	await gather(there)
+	_cast["Alexander"] = alex
+	alex.face_position(player.global_position)
 	await lines(ARRIVE)
 	close_box()
 	GoldDays.done("arrive")
@@ -414,27 +407,65 @@ func run_arrive() -> void:
 
 func run_ridge() -> void:
 	behind_the_door()
-	_leave_out("Alexander")
 	await wait(0.6)
-	var alex := spawn("Alexander", LOOKS["Alexander"], marker("Lookout_Alexander"))
 	await walk_party(marker("Lookout_Player"))
-	_cast["Alexander"] = alex
-	all_face(alex.global_position)
-	alex.face_position(player.global_position)
-	await lines(RIDGE)
+	await gather(marker("Lookout_Player") + Vector2(0, 200))
+	await line(RIDGE)
+	close_box()
+	player_face("down")
+	for who: String in ORDER:
+		friend(who).face("down")
+	var view := await _show_view()
+	await wait(2.0)
+	await lines(RIDGE_VIEW)
+	close_box()
+	await wait(5.0)
+	await _hide_view(view)
+	for who: String in ORDER:
+		friend(who).face_position(player.global_position)
+	await lines(RIDGE_AFTER)
 	close_box()
 	GoldDays.done("ridge")
 	await everyone_out(ORDER)
 	finish()
 
 
-func run_lab() -> void:
-	friends_at({"Alexander": ["Alexander"], "Ellie": ["Ellie"], "Olly": ["Olly"]})
-	var alex := friend("Alexander")
-	await come_to(marker("Player_Stop"), alex.global_position)
-	for who: String in ORDER:
-		friend(who).face_position(player.global_position if who == "Alexander" else alex.global_position)
-	await lines(LAB)
+## What they can see from the railing, over the whole screen.
+func _show_view() -> Sprite2D:
+	var camera: Camera2D = player.camera
+	var screen := map.get_viewport_rect().size / camera.zoom
+	var view := Sprite2D.new()
+	view.texture = VIEW
+	view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	view.scale = Vector2.ONE * maxf(screen.x / VIEW.get_width(), screen.y / VIEW.get_height())
+	view.z_index = VIEW_Z
+	view.modulate.a = 0.0
+	map.add_child(view)
+	view.global_position = camera.get_screen_center_position()
+	var tween := view.create_tween()
+	tween.tween_property(view, "modulate:a", 1.0, VIEW_FADE)
+	await tween.finished
+	return view
+
+
+func _hide_view(view: Sprite2D) -> void:
+	var tween := view.create_tween()
+	tween.tween_property(view, "modulate:a", 0.0, VIEW_FADE)
+	await tween.finished
+	view.queue_free()
+
+
+func run_inn() -> void:
+	behind_the_door()
+	var door := player.global_position
+	var keeper := marker("Innkeeper")
+	await walk_party(keeper + Vector2(0, 46))
+	await gather(keeper)
+	_cast[INNKEEPER] = _on_the_map(INNKEEPER)
+	await lines(INN)
+	close_box()
+	await sit_down("Table")
+	await lines(READER)
 	close_box()
 	if not GameState.progress.has(DECK_KEY):
 		var deck := await _pick_deck()
@@ -445,12 +476,23 @@ func run_lab() -> void:
 		MapManager.show_pack_reveal(GOT_DECK % deck, BOX % [DECKS[deck], deck], func(): line_advanced.emit())
 		await line_advanced
 		close_box()
-	await lines(LAB_AFTER)
+	await lines(READER_AFTER)
 	close_box()
-	GoldDays.done("lab")
-	await everyone_out(["Ellie", "Olly"])
-	MapManager.respawn_cast()
+	await notice(INN_NOTICE)
+	GoldDays.done("inn")
+	await _leave_the_table(door)
 	finish()
+
+
+## Up from the table behind a fade: the others are gone and the player stands at `spot`.
+func _leave_the_table(spot: Vector2) -> void:
+	await fade_out()
+	for who: String in ORDER:
+		friend(who).visible = false
+	player.global_position = spot
+	player_face("up")
+	await fade_in()
+	MapManager.respawn_cast()
 
 
 func _pick_deck() -> String:
@@ -478,21 +520,6 @@ func _showcase(deck: String) -> Array:
 	return ids.slice(0, 4)
 
 
-func run_inn() -> void:
-	behind_the_door()
-	var keeper := marker("Innkeeper")
-	await walk_party(keeper + Vector2(0, 46))
-	await gather(keeper)
-	_cast[INNKEEPER] = _on_the_map(INNKEEPER)
-	await lines(INN)
-	close_box()
-	await notice(INN_NOTICE)
-	GoldDays.done("inn")
-	await everyone_out(ORDER)
-	MapManager.respawn_cast()
-	finish()
-
-
 ## Somebody the map already has standing here, to speak for themselves.
 func _on_the_map(who: String) -> Node:
 	for node in MapManager._opponents_container.get_children():
@@ -513,22 +540,15 @@ func run_breakfast() -> void:
 	await lines(BREAKFAST)
 	close_box()
 	GoldDays.done("breakfast")
-	await fade_out()
-	for who: String in ORDER:
-		friend(who).visible = false
-	player.global_position = door
-	player_face("up")
-	await fade_in()
-	MapManager.respawn_cast()
+	await _leave_the_table(door)
 	finish()
 
 
 func run_practice() -> void:
-	take_over([SLOWPOKE, "Alexander At The Lab"])
 	friends_at({"Alexander": ["Alexander"]})
 	var bill := add_person(SLOWPOKE, marker("Bill"))
 	var alex := friend("Alexander")
-	await come_to(marker("Player_Stop"), alex.global_position)
+	await come_to(alex.global_position + Vector2(-8, 34), alex.global_position)
 	alex.face_position(player.global_position)
 	await lines(PRACTICE)
 	if await ask(speaker("Alexander"), LINE_ONE):
@@ -579,30 +599,50 @@ func run_launch() -> void:
 	await lines(LAUNCH_ONE.slice(3))
 	close_box()
 	await wait(1.2)
-	await lines(LAUNCH_TWO.slice(0, -1))
+	await lines(LAUNCH_THIEF)
+	close_box()
+	var olly := friend("Olly")
+	await olly.glide_path([olly.global_position + Vector2(0, 30), stage + Vector2(26, 30), stage + Vector2(26, 2)], PARTY_SPEED)
+	olly.face("left")
+	alex.face("right")
+	await lines(LAUNCH_STEAL)
 	close_box()
 	look_at_point(LAUNCH_VIEW, 1.4)
-	await _scan_a_card(alex)
+	await _scan_a_card(olly)
 	map.show_answer(LAUNCH_POKEMON, LAUNCH_ANSWER[0], LAUNCH_ANSWER[1])
-	await wait(6.5)
-	await line(LAUNCH_TWO[-1])
+	await wait(5.0)
+	await line(LAUNCH_TWO[0])
+	alex.face("down")
+	await lines(LAUNCH_TWO.slice(1))
 	close_box()
 	celebrate()
 	await map.house_lights(hall, 0.8)
 	await wait(2.5)
-	await lines(LAUNCH_THREE)
+	await line(LAUNCH_THREE)
 	close_box()
+	await _after_the_launch()
+
+
+func _after_the_launch() -> void:
 	await fade_out()
-	GameState.set_flag(BATTLE_KEY)
-	GameState.progress.erase(RESULT_KEY)
-	GameState.save_current_location(map.get_scene_path(), player.position)
-	await fade_in(0.1)
-	var other: String = DECKS.keys().filter(func(deck: String) -> bool: return deck != GameState.progress.get(DECK_KEY, "Echo"))[0]
-	MapManager.start_forced_battle(CharacterSchedule.merge_constants({"name": ELLIE_MATCH}, "opponents", ELLIE_MATCH), {
-		"result_key": RESULT_KEY, "deck": "Ellie's " + other, "no_time_advance": true,
-		"first_win_text": "How did you DO that? In front of all these people!",
-		"rematch_win_text": "How did you DO that? In front of all these people!",
-		"loss_text": "I'm not even going to pretend to be calm about this!"})
+	map.clear_screen()
+	for who: String in [PRESIDENT, SLOWPOKE]:
+		friend(who).visible = false
+	for who: String in ORDER:
+		friend(who).global_position = marker("Waiting_" + who)
+		friend(who).face_position(player.global_position)
+	player_face_position(marker("Waiting_Olly").lerp(marker("Waiting_Ellie"), 0.5))
+	look_at_point(player.global_position, 0.01)
+	SoundManagerScript.play_bgm(map.get_bgm_path())
+	await fade_in()
+	await lines(LAUNCH_AFTER)
+	close_box()
+	GameState.add_coin_to_collection(LAUNCH_COIN)
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gift_received)
+	await notice(LAUNCH_NOTICE)
+	GoldDays.done("launch")
+	await everyone_out(ORDER)
+	finish()
 
 
 ## A card is held up in the light, and then it goes through the reader.
@@ -629,51 +669,14 @@ func _scan_a_card(who: CutsceneActor) -> void:
 	await wait(0.6)
 
 
-func run_launch_after() -> void:
-	friends_at({"Olly": ["Waiting_Olly"], "Ellie": ["Waiting_Ellie"], "Alexander": ["Waiting_Alexander"]})
-	player.global_position = marker("Waiting_Player")
-	var middle := marker("Waiting_Olly").lerp(marker("Waiting_Ellie"), 0.5)
-	while MatchTransition.is_returning():
-		await get_tree().process_frame
-	await wait(BEAT * 2.0)
-	all_face(middle)
-	for who: String in ORDER:
-		friend(who).face_position(player.global_position)
-	await line(LAUNCH_WON if GameState.progress.get(RESULT_KEY, "") == "won" else LAUNCH_LOST)
-	await lines(LAUNCH_AFTER)
-	close_box()
-	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gift_received)
-	await notice(SCAN_NOTICE)
-	GameState.progress.erase(BATTLE_KEY)
-	GoldDays.done("launch")
-	await everyone_out(ORDER)
-	finish()
-
-
 # ============================================================
 # THE OLD TOWN AND THE AQUARIUM
 # ============================================================
 
-func run_fever() -> void:
-	take_over(ROCKETS)
-	add_person(ROCKETS[0], marker("Rocket_1"))
-	add_person(ROCKETS[1], marker("Rocket_2"))
-	var stall := marker("Rocket_1").lerp(marker("Rocket_2"), 0.5)
-	add_friend("Ellie", marker("Rocket_Stall") + Vector2(-26, 4), "up")
-	add_friend("Olly", marker("Rocket_Stall") + Vector2(26, 4), "up")
-	await come_to(marker("Rocket_Stall") + Vector2(0, 8), stall)
-	await lines(FEVER)
-	close_box()
-	GoldDays.done("fever")
-	await everyone_out(["Ellie", "Olly"])
-	MapManager.respawn_cast()
-	finish()
-
-
 func run_aquarium() -> void:
 	take_over(["Olly At The Aquarium"])
 	var desk := marker("Rod_Desk")
-	_cast[RODS] = _on_the_map(RODS)
+	_cast[FISH] = _on_the_map(FISH)
 	add_friend("Ellie", player.global_position).modulate.a = 0.0
 	add_friend("Olly", player.global_position).modulate.a = 0.0
 	await walk_party(desk + Vector2(0, 50))
@@ -689,21 +692,27 @@ func run_aquarium() -> void:
 
 
 func run_bill() -> void:
-	take_over([SLOWPOKE, "Alexander At The Lab"])
-	friends_at({"Alexander": ["Alexander"], "Ellie": ["Ellie"], "Olly": ["Olly"]})
-	var slow := add_person(SLOWPOKE, marker("Pod_2") + Vector2(0, 34))
-	await come_to(marker("Player_Stop"), slow.global_position)
-	for who: String in ORDER:
-		friend(who).face_position(player.global_position)
+	take_over([SLOWPOKE, "Olly At The Inn", "Ellie At The Inn", "Alexander At The Inn"])
+	var slow := add_person(SLOWPOKE, marker("By_The_Fire"))
+	var spot := slow.global_position
+	friends_at({"Alexander": ["By_The_Fire", Vector2(-34, 26)], "Ellie": ["By_The_Fire", Vector2(30, 24)],
+			"Olly": ["By_The_Fire", Vector2(48, 44)]}, spot)
+	await come_to(spot + Vector2(0, 48), spot)
 	await lines(BILL_HELLO)
 	close_box()
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_phone_connecting)
-	await wait(1.0)
-	await say({}, BILL_SCAN)
-	close_box()
-	await fade_out(0.25)
+	await wait(0.6)
+	var going := slow.create_tween()
+	going.tween_property(slow, "modulate:a", 0.0, 0.7)
+	await going.finished
 	slow.visible = false
-	var bill := add_person(BILL, slow.global_position)
+	await line(["", BILL_IN])
+	await line(["", BILL_NAME])
+	close_box()
+	SoundManagerScript.play_sfx(SoundManagerScript.SFX_phone_connecting)
+	await wait(1.4)
+	await fade_out(0.25)
+	var bill := add_person(BILL, spot)
 	await fade_in(0.25)
 	await SpeechEmote.play(bill, "!")
 	for who: String in ORDER:
@@ -719,7 +728,7 @@ func run_bill() -> void:
 	close_box()
 	GameState.set_flag("bill_himself_again")
 	GoldDays.done("bill")
-	await send_away(BILL, map.to_global(map.get_default_spawn()))
+	await send_away(BILL, LADDER)
 	await wait(1.2)
 	await lines(BILL_BYE.slice(3))
 	close_box()
@@ -731,59 +740,6 @@ func run_bill() -> void:
 # ============================================================
 # THE RIDGE
 # ============================================================
-
-func run_clouds() -> void:
-	friends_at({"Olly": ["Lookout_Olly"], "Ellie": ["Lookout_Ellie"], "Alexander": ["Lookout_Alexander"]})
-	await come_to(marker("Lookout_Player"), marker("Lookout_Player") + Vector2(0, 200))
-	for who: String in ORDER:
-		friend(who).face("down")
-	await lines(CLOUDS)
-	close_box()
-	GameState.set_flag(CLOUDS_FLAG)
-	var cover := map.get_node_or_null("Clouds") as CanvasItem
-	if cover != null:
-		var tween := cover.create_tween()
-		tween.tween_property(cover, "modulate:a", 0.0, 4.0)
-		tween.tween_callback(cover.queue_free)
-	await wait(3.0)
-	var view := await _show_view()
-	await wait(2.0)
-	await lines(CLOUDS_VIEW)
-	close_box()
-	await wait(5.0)
-	await _hide_view(view)
-	await lines(CLOUDS_AFTER)
-	close_box()
-	GoldDays.done("clouds")
-	await everyone_out(ORDER)
-	MapManager.respawn_cast()
-	finish()
-
-
-## What they can see from the railing, over the whole screen.
-func _show_view() -> Sprite2D:
-	var camera: Camera2D = player.camera
-	var screen := map.get_viewport_rect().size / camera.zoom
-	var view := Sprite2D.new()
-	view.texture = VIEW
-	view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	view.scale = Vector2.ONE * maxf(screen.x / VIEW.get_width(), screen.y / VIEW.get_height())
-	view.z_index = VIEW_Z
-	view.modulate.a = 0.0
-	map.add_child(view)
-	view.global_position = camera.get_screen_center_position()
-	var tween := view.create_tween()
-	tween.tween_property(view, "modulate:a", 1.0, VIEW_FADE)
-	await tween.finished
-	return view
-
-
-func _hide_view(view: Sprite2D) -> void:
-	var tween := view.create_tween()
-	tween.tween_property(view, "modulate:a", 0.0, VIEW_FADE)
-	await tween.finished
-	view.queue_free()
-
 
 func run_giovanni() -> void:
 	take_over([GIOVANNI, SILVER, "Giovanni On The Ridge", "Silver On The Ridge"])
@@ -800,15 +756,14 @@ func run_giovanni() -> void:
 	var alex := add_friend("Alexander", player.global_position + Vector2(90, 10), "left")
 	await alex.glide_to(player.global_position + Vector2(26, 0), PARTY_SPEED)
 	alex.face_position(gio.global_position)
-	await lines(TABLE_TWO.slice(0, 3))
-	close_box()
-	alex.face("down")
-	await wait(0.6)
-	alex.face("right")
-	await wait(0.6)
-	await line(TABLE_TWO[3])
+	await lines(TABLE_TWO.slice(0, 5))
+	alex.face_position(silver.global_position)
+	await line(TABLE_TWO[5])
 	alex.face_position(gio.global_position)
-	await lines(TABLE_TWO.slice(4))
+	await lines(TABLE_TWO.slice(6, 9))
+	alex.face_position(player.global_position)
+	player_face_position(alex.global_position)
+	await line(TABLE_TWO[9])
 	close_box()
 	GoldDays.done("giovanni")
 	await everyone_out(["Alexander"])
@@ -874,11 +829,10 @@ func run_tunnel() -> void:
 	await wait(2.0)
 	await lines(TUNNEL_DARK)
 	close_box()
-	await wait(1.8)
-	await _something_big()
-	await wait(1.6)
-	await lines(TUNNEL_BIG)
+	await wait(3.0)
+	await lines(TUNNEL_NIGHT)
 	close_box()
+	await wait(1.6)
 	GoldDays.done("tunnel")
 	await fade_out()
 	night.queue_free()
@@ -899,58 +853,16 @@ func _only_lamp_fish(on: bool) -> void:
 			node.visible = not on
 
 
-## Something swims over the tunnel, head first and longer than the tunnel itself, and takes its time.
-func _something_big() -> void:
-	var tanks: Dictionary = map.TANKS
-	var windows: Array[Rect2] = []
-	for tank in ["Tank_1", "Tank_2"]:
-		windows.append(Rect2(marker(tank) - tanks[tank][0] * 0.5, tanks[tank][0]).grow_individual(26, 4, 26, 4))
-	var look := ShaderMaterial.new()
-	look.shader = BIG_SHAPE_SHADER
-	look.set_shader_parameter("upper", Vector2(windows[0].position.y, windows[0].end.y))
-	look.set_shader_parameter("lower", Vector2(windows[1].position.y, windows[1].end.y))
-	look.set_shader_parameter("sides", Vector2(windows[0].position.x, windows[0].end.x))
-	var shape := Sprite2D.new()
-	shape.name = "Big_Shape"
-	shape.texture = BIG_SHAPE
-	shape.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	shape.material = look
-	shape.scale = Vector2(BIG_LENGTH, BIG_HEIGHT) / BIG_SHAPE.get_size()
-	shape.z_index = BIG_Z
-	map.add_child(shape)
-	shape.global_position = Vector2(windows[0].position.x - BIG_LENGTH * 0.5, windows[0].position.lerp(windows[1].end, 0.5).y)
-	var swim := shape.create_tween()
-	swim.tween_property(shape, "global_position:x", windows[0].end.x + BIG_LENGTH * 0.5, BIG_TIME)
-	await swim.finished
-	shape.queue_free()
-
-
 func run_announce() -> void:
-	take_over(ROCKETS)
-	add_person(ROCKETS[0], marker("Rocket_1"))
-	add_person(ROCKETS[1], marker("Rocket_2"))
-	var stall := marker("Rocket_Stall")
-	friends_at({"Ellie": ["Rocket_Stall", Vector2(-28, 10)], "Olly": ["Rocket_Stall", Vector2(28, 10)], "Alexander": ["Rocket_Stall", Vector2(54, 16)]})
-	await come_to(stall + Vector2(0, 26), stall)
+	var board := marker("Notice_Board")
+	friends_at({"Ellie": ["Notice_Board", Vector2(-28, 10)], "Olly": ["Notice_Board", Vector2(28, 10)], "Alexander": ["Notice_Board", Vector2(54, 16)]})
+	await come_to(board + Vector2(0, 26), board)
 	for who: String in ORDER:
 		friend(who).face_position(player.global_position)
-	await lines(ANNOUNCE.slice(0, 3))
-	for who: String in ORDER:
-		friend(who).face("up")
-	await lines(ANNOUNCE.slice(3, 6))
-	close_box()
-	var gio := add_person(GIOVANNI, stall + Vector2(-140, 20), "right")
-	await gio.glide_to(stall + Vector2(-56, 14), PARTY_SPEED)
-	gio.face("up")
-	await lines(ANNOUNCE.slice(6, 10))
-	close_box()
-	await send_away(GIOVANNI, stall + Vector2(-240, 20), PARTY_SPEED, 160.0)
-	for who: String in ORDER:
-		friend(who).face_position(player.global_position)
-	await line(ANNOUNCE[10])
+	await lines(ANNOUNCE)
 	close_box()
 	GoldDays.done("announce")
-	await everyone_out(ORDER + ROCKETS)
+	await everyone_out(ORDER)
 	MapManager.respawn_cast()
 	finish()
 
@@ -973,9 +885,10 @@ func run_sunset() -> void:
 	friend("Alexander").face_position(player.global_position)
 	player_face_position(friend("Alexander").global_position)
 	await lines(SUNSET_YES if await ask(speaker("Alexander"), SUNSET_ASK) else SUNSET_NO)
-	await lines(SUNSET_END.slice(0, 2))
+	await lines(SUNSET_END.slice(0, 5))
 	all_face(gio.global_position)
-	await lines(SUNSET_END.slice(2))
+	await lines(SUNSET_END.slice(5, 7))
+	await lines(SUNSET_END.slice(7))
 	close_box()
 	GoldDays.done("sunset")
 	await everyone_out(ORDER + [GIOVANNI])
@@ -993,16 +906,14 @@ func run_party() -> void:
 	celebrate()
 	await lines(PARTY)
 	close_box()
-	SoundManagerScript.fade_out_bgm(2.0)
 	await fade_out(1.2)
-	var van := RemovalVan.new()
-	van.set_up(map)
-	await fade_in(1.6)
-	await van.play()
-	await fade_out(1.6)
-	van.queue_free()
-	player.camera.make_current()
+	if not GameState.is_night_time():
+		GameState.advance_time("Night")
+	GameState.sleep_until_next_day()
 	map.refresh_time_visuals()
+	await _see_him_off(door)
+	SoundManagerScript.fade_out_bgm(2.0)
+	await fade_out(1.6)
 	await title_card(THE_END, THE_END_SIZE)
 	GoldDays.done("party")
 	GameState.set_flag("chapter_two_and_a_half_complete")
@@ -1013,3 +924,35 @@ func run_party() -> void:
 	await fade_in()
 	MapManager.respawn_cast()
 	finish()
+
+
+## The next morning, by the hotel's front door: the plane.
+func _see_him_off(door: Vector2) -> void:
+	var stand := door + Vector2(0, -74)
+	player.global_position = stand
+	var spots := {"Alexander": Vector2(0, 34), "Ellie": Vector2(-26, 0), "Olly": Vector2(26, 0), "Mum": Vector2(-14, -28), "Dad": Vector2(14, -28)}
+	var alex := friend("Alexander")
+	for who: String in spots:
+		friend(who).global_position = stand + spots[who]
+		friend(who).face("up" if who == "Alexander" else "down")
+	player_face("down")
+	await fade_in(1.2)
+	await lines(GOODBYE_ONE.slice(0, 3))
+	close_box()
+	for who: String in ["Ellie", "Olly"]:
+		friend(who).glide_to(alex.global_position + Vector2(-13 if who == "Ellie" else 13, -4), PARTY_SPEED)
+	await wait(0.8)
+	await lines(GOODBYE_ONE.slice(3))
+	await lines(GOODBYE_TWO)
+	close_box()
+	await send_away("Alexander", door)
+	await wait(1.4)
+	await line(GOODBYE_THREE[0])
+	close_box()
+	alex.visible = true
+	alex.modulate.a = 1.0
+	await alex.glide_to(door + Vector2(0, -14), PARTY_SPEED)
+	await lines(GOODBYE_THREE.slice(1))
+	close_box()
+	await send_away("Alexander", door)
+	await wait(2.0)

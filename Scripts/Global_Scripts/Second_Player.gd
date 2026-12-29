@@ -8,8 +8,10 @@ extends RefCounted
 ## goes back and forth between the two.
 ##
 ## The second player meets the old towns as a stranger: _open_the_world() leaves the stories there told, and recast()
-## gives people the lines in Second_Player_Lines.json. The first one, once everything is handed over (is_retired),
-## still fishes, eats, dresses and buys dolls, but has no cards: nobody challenges them and no card counter serves them.
+## gives people the lines in Second_Player_Lines.json. All the cards and all the matches are theirs, but they never
+## fish or catch a Pokemon (can_catch) and the timed events aren't for them. The first one, once everything is handed
+## over (is_retired), fishes, catches, eats, dresses and buys dolls, but has no cards: nobody challenges them, no card
+## counter serves them and no shop shows them a sleeve or a coin (sells).
 
 ## In both saves once the first player has given everything away. The Swap app needs it.
 const HANDED_OVER := "handed_over"
@@ -21,8 +23,9 @@ const LINES_PATH := "res://NPC_and_Opponent_Data/Second_Player_Lines.json"
 const FRIENDS := ["Olly", "Ellie", "Alexander", "Mum", "Dad"]
 ## Counters with nothing for somebody without a card.
 const CARD_COUNTERS := ["shop", "card_buyer", "weighted_pack_seller", "theme_deck_battler", "theme_deck_seller",
-		"registrar", "gym_registrar", "neo_registrar", "neo_desk", "kahuna_kiosk", "gold_registrar"]
-const SLEEVE_SHOPS := ["gym_plaza_sleeves", "forest_sleeves", "card_mart_sleeves"]
+		"registrar", "gym_registrar", "neo_registrar", "neo_desk", "kahuna_kiosk", "gold_registrar", "games_champion", "coin_flipper", "juice_vendor"]
+const SLEEVE_SHOPS := ["gym_plaza_sleeves", "forest_sleeves", "card_mart_sleeves", "league_shop", "coin_mart"]
+const CARD_GOODS := ["sleeve", "coin", "theme_deck"]
 ## Region -> the day it is there when the second player first turns up: after everything the first one saw.
 const FIRST_DAYS := {Travel.HARBOUR: 40, Travel.SILVER: 30, Travel.GOLD: 20}
 const FIRST_HOUR := 9.0
@@ -74,6 +77,21 @@ static func _open_the_world() -> void:
 ## The first player, with nothing left to play with.
 static func is_retired() -> bool:
 	return not is_active() and GameState.has_flag(HANDED_OVER)
+
+
+## Rods and nets are for the first player.
+static func can_catch() -> bool:
+	return not is_active()
+
+
+## What the second player thinks at the water ("no_fishing") or when they reach for a net ("no_net").
+static func no_catching(key: String) -> String:
+	return str(_text(key)).replace("[OTHER]", str(other().get("name", "")))
+
+
+## May a shop show whoever is playing its pages of this kind?
+static func sells(kind: String) -> bool:
+	return not (is_retired() and kind in CARD_GOODS)
 
 
 # ============================================================
@@ -130,19 +148,17 @@ static func steps(npc: Node, seen: bool) -> Array:
 		return [{"text": (_text("retired") as Array)[absi(hash(npc.npc_name)) % 3]}] if turned_away else []
 	if not is_active():
 		return []
-	if FishShopDialogue.is_keeper(npc.npc_name) and not GameState.has_flag(GameState.FISH_SHOP_INTRO_FLAG):
-		return (_text("fish") as Array).map(func(line: String) -> Dictionary: return {"text": line}) + [{"do": _give_rod}]
+	if FishShopDialogue.is_keeper(npc.npc_name):
+		var first := str(other().get("name", ""))
+		return (_text("fish_again" if seen else "fish") as Array).map(func(line: String) -> Dictionary:
+			return {"text": line.replace("[OTHER]", first)})
+	if npc.npc_type == "fishing_captain" and Travel.in_harbour():
+		return [{"text": _text("captain")}]
+	if npc.npc_type == "gym_registrar":
+		return [{"text": str(_text("gym_desk")).replace("[OTHER]", str(other().get("name", "")))}]
 	if npc.npc_type in ["neo_registrar", "neo_desk"]:
 		return [{"text": npc.repeat_text if seen else npc.meet_text}]
 	return []
-
-
-static func _give_rod() -> void:
-	GameState.add_item_to_collection(FishShopIntroCutscene.PROTO_ROD)
-	GameState.add_item_to_collection(FishShopIntroCutscene.CELESTE_PERMIT)
-	GameState.set_flag(GameState.FISH_SHOP_INTRO_FLAG)
-	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gift_received)
-	MapManager.show_big_notice(_text("fish_notice"), func() -> void: MapManager._end_or_next_step([], 0))
 
 
 ## Why an opponent won't play them just now, "" when they will.

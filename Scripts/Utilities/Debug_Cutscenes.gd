@@ -73,9 +73,9 @@ const STORY_KEYS := [
 	SilverRivalCutscene.RESULT_KEY, PokemonStorage.FLAG, "neo_tournament_entered",
 	IslandStory.ENTERED_FLAG, IslandStory.CROWNED_FLAG, IslandStory.MET_ELLIE_FLAG, IslandStory.FISHED_FLAG,
 	IslandStory.OLLY_FISHING_FLAG, IslandStory.OLLY_MATCH_FLAG, IslandStory.DAYS_KEY, IslandStory.LAST_DAY_KEY,
-	Goldridge.INVITED_FLAG, GoldDays.SLOT_KEY, GoldDaysCutscene.DECK_KEY, GoldDaysCutscene.RESULT_KEY, GoldDaysCutscene.BATTLE_KEY,
+	Goldridge.INVITED_FLAG, GoldDays.SLOT_KEY, GoldDaysCutscene.DECK_KEY,
 	GoldCup.STATE_KEY, GoldCup.RESULT_KEY, GoldCup.ENTERED_FLAG, GoldCup.WON_FLAG, League.GOLD_FLAG, Travel.REGION_DECKS,
-	"bill_himself_again", GoldDaysCutscene.CLOUDS_FLAG, "chapter_two_and_a_half_complete",
+	"bill_himself_again", "chapter_two_and_a_half_complete",
 ]
 
 
@@ -215,24 +215,19 @@ static func entries() -> Array:
 		["GOLDRIDGE", [
 			["Port Silver — Alexander's call about the launch", "gold_call"],
 			["Day 1 — off the train", "gold_arrive"],
-			["Day 1 — the ridge, in cloud", "gold_ridge"],
-			["Day 1 — the lab, choose a deck", "gold_lab"],
-			["Day 1 — checking in at the Gold Pan", "gold_inn"],
+			["Day 1 — the view from the ridge", "gold_ridge"],
+			["Day 1 — the Gold Pan, the reader, choose a deck", "gold_inn"],
 			["Day 2 — the Slowpoke at breakfast", "gold_breakfast"],
 			["Day 2 — Alexander practises", "gold_practice"],
 			["Day 2 — the launch", "gold_launch"],
-			["Day 2 — after the first match, player WON", "gold_launch_won"],
-			["Day 2 — after the first match, player LOST", "gold_launch_lost"],
-			["Day 3 — jenuine cards", "gold_fever"],
 			["Day 3 — Olly and the aquarium", "gold_aquarium"],
 			["Day 4 — getting Bill back", "gold_bill"],
-			["Day 5 — the clouds lift", "gold_clouds"],
 			["Day 5 — Giovanni and Silver's table", "gold_giovanni"],
 			["Day 6 — panning for gold", "gold_mine"],
 			["Day 7 — the aquarium at night", "gold_tunnel"],
 			["Day 8 — the Championship is announced", "gold_announce"],
-			["After the Championship — the contract", "gold_sunset"],
-			["Port Silver — the winners' party", "gold_party"],
+			["After the Championship — Giovanni's offer", "gold_sunset"],
+			["Port Silver — the winners' party, Alexander leaves", "gold_party"],
 		]],
 		["THE e-CARD CHAMPIONSHIP", [
 			["Round 1 — walking in", "cup_0"],
@@ -617,12 +612,10 @@ static func _in_gold(fam: String, id: String, day: int, time: String) -> void:
 		if before == id:
 			break
 		GameState.set_flag(GoldDays.SEEN % before)
-	if day > 1 or GoldDays.seen("lab"):
+	if day > 1 or GoldDays.seen("inn"):
 		GameState.progress[GoldDaysCutscene.DECK_KEY] = "Echo"
 		GameState.grant_deck_file(GoldDaysCutscene.THEME_DECK % "Echo", "Echo")
 		GameState.update_current_data({"deck": "Echo"})
-	if GoldDays.seen("clouds"):
-		GameState.set_flag(GoldDaysCutscene.CLOUDS_FLAG)
 	if GoldDays.seen("launch"):
 		GameState.set_flag(League.GOLD_FLAG)
 
@@ -633,16 +626,10 @@ static func _gold(fam: String, id: String) -> void:
 		GameState.set_flag(SilverDays.SEEN % "dinner_silph")
 		_go(Travel.MAPS % SilverStory.CITY, SilverStory.HOTEL)
 		return
-	var after_match := id.trim_prefix("launch_") if id in ["launch_won", "launch_lost"] else ""
-	if after_match != "":
-		id = "launch"
 	var scene: Dictionary = GoldDays.SCENES[id]
 	_in_gold(fam, id, int(scene["day"]), str(scene.get("times", ["Morning"])[0]))
 	if scene.has("flag"):
 		GameState.set_flag(scene["flag"])
-	if after_match != "":
-		GameState.set_flag(GoldDaysCutscene.BATTLE_KEY)
-		GameState.progress[GoldDaysCutscene.RESULT_KEY] = after_match
 	if scene.has("silver"):
 		Travel.pass_hours(Travel.TRAIN_HOURS, Travel.SILVER)
 		GameState.set_clock(GameState.get_date(), 18.0)
@@ -654,7 +641,7 @@ static func _gold(fam: String, id: String) -> void:
 	elif id == "ridge":
 		_go_beside(map_path, Goldridge.CABLE_MARKER, Vector2.ZERO)
 	else:
-		_go(map_path, {Goldridge.LAB: Goldridge.LOBBY, Goldridge.INN: Goldridge.HARBOUR, Goldridge.ARENA: Goldridge.RIDGE,
+		_go(map_path, {Goldridge.INN_ROOM: Goldridge.INN, Goldridge.INN: Goldridge.HARBOUR, Goldridge.ARENA: Goldridge.RIDGE,
 				Goldridge.AQUARIUM: Goldridge.CLIFF, Goldridge.TUNNEL: Goldridge.AQUARIUM, SilverStory.HOTEL: SilverStory.CITY}[scene["map"]])
 
 

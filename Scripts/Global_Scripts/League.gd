@@ -19,7 +19,7 @@ const ISLAND := "island"
 const GOLD := "gold"
 ## Set at Port Silver's Town Hall.
 const NEO_FLAG := "neo_league_registered"
-## Set at the desk in Silph Co's lobby.
+## Set by Xenia, outside the arena.
 const GOLD_FLAG := "gold_league_registered"
 const ICONS := {
 	BASE: "res://Image_Assets/Icons/Reward_Icons/league_points_icon.png",

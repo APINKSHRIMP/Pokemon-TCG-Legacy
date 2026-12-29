@@ -349,7 +349,7 @@ func _names(cast: Dictionary, doc: Dictionary = {}) -> Array:
 	for section in ["npcs", "opponents"]:
 		for entry in cast[section]:
 			var name: String = entry.get("name", "")
-			if doc.get(section, {}).get(name, {}).get("loop", true):
+			if not entry.get("placeholder", false) and doc.get(section, {}).get(name, {}).get("loop", true):
 				out.append(name)
 	out.sort()
 	return out

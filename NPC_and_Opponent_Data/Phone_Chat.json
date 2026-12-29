@@ -10,7 +10,8 @@
 		"  slot     by Morning / Afternoon / Evening / Night.   day: by '5', '3-6' or '4 E' (day then times).",
 		"  news     rules with `says`.   any: always possible.",
 		"A line is a string, or a list of strings for several message boxes. [NAME], [TIME] and expression tags such as [SAD] work as in Phone_Calls.json.",
-		"  silver   the same pools for Port Silver: from the day everyone travels there, them_at / slot / day / news / any / away / story come from this block instead, and its you_at is added to the usual one."
+		"  silver   the same pools for Port Silver: from the day everyone travels there, them_at / slot / day / news / any / away / story come from this block instead, and its you_at is added to the usual one.",
+		"  gold / kanto   the same for Goldridge, and for Alexander once he works in Saffron City."
 	],
 	"Ellie": {
 		"look": {
@@ -458,7 +459,7 @@
 					"You're in the card shop! What have you got? Don't tell me. What have you GOT?"
 				],
 				"Goldridge_Aquarium_Tunnel": [
-					"You're in the tunnel?! Is the big one there? Tell it I said hello."
+					"You're in the tunnel?! Is the Lapras there? Tell it I said hello."
 				]
 			},
 			"slot": {
@@ -466,7 +467,7 @@
 					"There's a sausage here as long as my arm. I've measured."
 				],
 				"Afternoon": [
-					"I scanned my Clefairy and it did a DANCE about a biscuit. I haven't stopped smiling."
+					"I registered my Clefairy and the machine said its name! And mine! TOGETHER! I haven't stopped smiling."
 				],
 				"Evening": [
 					"All the lights go on up the hill, one street at a time. It's like somebody's tidying up the dark."
@@ -858,7 +859,7 @@
 					"Deputy Head of Crabs speaking. Oh, it's you. Hiya, mate."
 				],
 				"Goldridge_Harbour": [
-					"I'm on the pier with the rod. They let me have it back at the weekend."
+					"I'm on the pier with the rod. I'm not on till this afternoon."
 				]
 			},
 			"you_at": {
@@ -890,8 +891,8 @@
 				]
 			},
 			"any": [
-				"I scanned my Magikarp. It said \"IT MISSED.\" I've never felt so close to anybody.",
-				"They gave me a badge with my name on it. They spelled it right first time. Don't tell Alexander."
+				"I registered my Magikarp. It said \"ARE YOU SURE?\" I've never been so sure.",
+				"They gave me a badge with my name on it. I've shown it to the crabs. I've shown it to all of the crabs."
 			],
 			"hello": [
 				"Alright, mate!",
@@ -1248,15 +1249,43 @@
 				"I keep nearly saying I'm going to be the best. Then I have a biscuit instead."
 			]
 		},
+		"kanto": {
+			"hello": [
+				"[NAME]! Hang on, I'll just shut the door. I've got a DOOR.",
+				"Hello! It's me, from Kanto! It sounds exactly the same as here, doesn't it?"
+			],
+			"bye": [
+				"Bye! Say hello to everybody. Do it one at a time.",
+				"I'd better go. There's a meeting about the next meeting."
+			],
+			"them_at": {
+				"home": [
+					"I'm at my desk! The crab's here. Three people have asked about the crab.",
+					"I'm in the canteen. Tell Olly it's pie. Don't tell him it's pie EVERY day, he'll move in.",
+					"I'm in the lift. It's got a sofa in it. I don't know why. I've sat on it, though."
+				]
+			},
+			"slot": {
+				"Morning": ["I got here two hours early. The door was locked. I've met the cleaner, she's lovely."],
+				"Afternoon": ["I've drawn one that's so big it only fits half a Charizard. They asked if I could make it bigger."],
+				"Evening": ["Everybody's gone home. I'm just finishing one thing. I said that at five."],
+				"Night": ["You can see the trains from my flat. I've started waving. One of them hooted."]
+			},
+			"any": [
+				"Giovanni came down to look at the drawings. He said \"hm\". They tell me that's the good one.",
+				"Ellie rings every day at one. Olly rings at one as well, so mostly they get each other.",
+				"There's a machine here that makes seven kinds of soup. I sent Bill a photo. He's asked me what it's called.",
+				"I put a note on my door that says \"ALEXANDER\". I keep going out so that I can come back in."
+			]
+		},
 		"gold": {
 			"them_at": {
 				"home": [
 					"I'm in the bunk room. I've got the top one. I've put a rail on it. I've put a rail on Olly's as well.",
-					"I'm somewhere up on the ridge. I can't be more exact. It's quite cloudy."
+					"I'm somewhere up on the ridge. I can't be more exact. My hat's over my eyes. It's very windy."
 				],
-				"Goldridge_Silph_Lab": [
-					"I'm in the lab! I've lost my pen. It's behind my ear. I've found my pen.",
-					"I'm in the lab. Somebody's just called me Alan and I answered. I think it's happening."
+				"Goldridge_Inn_Room": [
+					"I'm in the bunk room, reading Bill's notes. He's drawn a face on every page. I think it's meant to be me."
 				],
 				"Goldridge_Inn": [
 					"I'm at the inn. People keep sending over puddings. I've had to start a list."
@@ -1266,11 +1295,8 @@
 				]
 			},
 			"you_at": {
-				"Goldridge_Silph_Lobby": [
-					"You're in the lobby? That big card strip on the wall's a real one. If you scan it, it says \"WALL\"."
-				],
 				"Goldridge_Arena": [
-					"Are you in the arena? I had a dream about that room. I was wearing slippers."
+					"Are you in the arena? I had a dream about that room. I was wearing slippers. I checked, on the night. Shoes."
 				],
 				"Goldridge_Card_Shop": [
 					"You're in the shop? The drawers are all still labelled for gold. I looked under \"nuggets\". It was Potions."
@@ -1281,7 +1307,7 @@
 					"I've had the same breakfast as my Bulbasaur. Half a lettuce. I don't recommend it."
 				],
 				"Afternoon": [
-					"I've been fixing the reader that says HELLO ALAN. It says HELLO ALANA now."
+					"I've been fixing the reader that says PLEASE STOP. It says PLEASE now. It's a start."
 				],
 				"Evening": [
 					"I like it when they turn the machines off. You can hear the wind trying the windows."
@@ -1291,8 +1317,8 @@
 				]
 			},
 			"any": [
-				"The strips hold about 2,000 letters. Most Pokemon only need about ten. Slowpoke needed one.",
-				"Somebody wrote in to say that the app made them feel bad for their Weedle. I wrote back. I said the Weedle was fine."
+				"The strips hold about 2,000 letters. I only needed your name. I've left the rest blank, in case you get a longer one.",
+				"Somebody wrote in because their Weedle's registered to their brother now. I wrote back. I said brothers can sort that out with a biscuit."
 			],
 			"hello": [
 				"Hello! It's me. Oh, you rang me. Hello!",
@@ -1300,7 +1326,7 @@
 			],
 			"bye": [
 				"Bye! Thanks for ringing. I mean it.",
-				"Speak soon! Come up to the lab, if you like."
+				"Speak soon! Come and find me, if you like."
 			]
 		}
 	},

@@ -13,7 +13,7 @@
       "at": "Cable_Operator",
       "move": "idle_down",
       "says": {
-        "meet": "This is the middle one. Up for a view of a cloud, down for a sandwich.",
+        "meet": "This is the middle one. Up for the view, down for a sandwich.",
         "repeat": "Mind the gap! It's a big one. It's most of the mountain."
       },
       "loop": false

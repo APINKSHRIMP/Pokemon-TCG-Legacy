@@ -159,7 +159,10 @@
             }
           },
           {
-            "requires": {"type": "flag_set", "flag": "neo_champion_seen"},
+            "requires": {
+              "type": "flag_set",
+              "flag": "neo_champion_seen"
+            },
             "says": {
               "meet": "There's my champ! I've told every guest. I've told the lift.",
               "repeat": "Four doors? No, there are three rooms on that floor. I've counted. I've got three keys."
@@ -527,17 +530,6 @@
           },
           {
             "requires": {
-              "type": "flag_set",
-              "flag": "gold_day_party"
-            },
-            "times": "E,N,B",
-            "says": {
-              "meet": "The six little soaps were still here. They'd kept the room exactly how I left it. I got a bit emotional about a soap.",
-              "repeat": "I'm going to keep one for the new place. For luck."
-            }
-          },
-          {
-            "requires": {
               "type": "all",
               "conditions": [
                 {
@@ -545,17 +537,8 @@
                   "flag": "neo_champion_seen"
                 },
                 {
-                  "type": "any",
-                  "conditions": [
-                    {
-                      "type": "flag_not_set",
-                      "flag": "silver_day_dinner_silph"
-                    },
-                    {
-                      "type": "flag_set",
-                      "flag": "gold_day_party"
-                    }
-                  ]
+                  "type": "flag_not_set",
+                  "flag": "silver_day_dinner_silph"
                 }
               ]
             },
@@ -594,17 +577,8 @@
                   "flag": "silver_day_breakfast"
                 },
                 {
-                  "type": "any",
-                  "conditions": [
-                    {
-                      "type": "flag_not_set",
-                      "flag": "silver_day_dinner_silph"
-                    },
-                    {
-                      "type": "flag_set",
-                      "flag": "gold_day_party"
-                    }
-                  ]
+                  "type": "flag_not_set",
+                  "flag": "silver_day_dinner_silph"
                 }
               ]
             },
@@ -623,17 +597,8 @@
                   "stage": "returned"
                 },
                 {
-                  "type": "any",
-                  "conditions": [
-                    {
-                      "type": "flag_not_set",
-                      "flag": "silver_day_dinner_silph"
-                    },
-                    {
-                      "type": "flag_set",
-                      "flag": "gold_day_party"
-                    }
-                  ]
+                  "type": "flag_not_set",
+                  "flag": "silver_day_dinner_silph"
                 }
               ]
             },
@@ -880,17 +845,6 @@
           },
           {
             "requires": {
-              "type": "flag_set",
-              "flag": "gold_day_party"
-            },
-            "times": "M,A",
-            "says": {
-              "meet": "Somebody at the crates called me \"Alexander\" this morning. I didn't know where to look.",
-              "repeat": "The crane driver's got a Pidgey card. I didn't bring a reader. I just asked her how it was."
-            }
-          },
-          {
-            "requires": {
               "type": "all",
               "conditions": [
                 {
@@ -898,17 +852,8 @@
                   "flag": "neo_champion_seen"
                 },
                 {
-                  "type": "any",
-                  "conditions": [
-                    {
-                      "type": "flag_not_set",
-                      "flag": "silver_day_dinner_silph"
-                    },
-                    {
-                      "type": "flag_set",
-                      "flag": "gold_day_party"
-                    }
-                  ]
+                  "type": "flag_not_set",
+                  "flag": "silver_day_dinner_silph"
                 }
               ]
             },
@@ -947,17 +892,8 @@
                   "flag": "bill_left"
                 },
                 {
-                  "type": "any",
-                  "conditions": [
-                    {
-                      "type": "flag_not_set",
-                      "flag": "silver_day_dinner_silph"
-                    },
-                    {
-                      "type": "flag_set",
-                      "flag": "gold_day_party"
-                    }
-                  ]
+                  "type": "flag_not_set",
+                  "flag": "silver_day_dinner_silph"
                 }
               ]
             },
@@ -976,17 +912,8 @@
                   "stage": "returned"
                 },
                 {
-                  "type": "any",
-                  "conditions": [
-                    {
-                      "type": "flag_not_set",
-                      "flag": "silver_day_dinner_silph"
-                    },
-                    {
-                      "type": "flag_set",
-                      "flag": "gold_day_party"
-                    }
-                  ]
+                  "type": "flag_not_set",
+                  "flag": "silver_day_dinner_silph"
                 }
               ]
             },
@@ -2842,8 +2769,8 @@
               ]
             },
             "says": {
-              "meet": "I dreamed the reader could read ME. It said I'd had toast. I HAD had toast.",
-              "repeat": "I'm going to have something else tomorrow, just to see."
+              "meet": "I dreamed that I put my hand in the reader. It said \"REGISTERED TO ELLIE\".",
+              "repeat": "I've asked her about it. She says she'll look after me."
             },
             "times": "N"
           },
@@ -2866,8 +2793,8 @@
               ]
             },
             "says": {
-              "meet": "A lady asked me to sign her card. I wrote \"Alexander\". She asked me who that was.",
-              "repeat": "I told her I was Alan's friend."
+              "meet": "A lady asked me to sign her card. I practised on a napkin first. Then she asked me to sign the napkin as well.",
+              "repeat": "I've never needed a signature before. I've gone for a tidy one."
             },
             "times": "N"
           },
@@ -2935,8 +2862,8 @@
             },
             "times": "N",
             "says": {
-              "meet": "I've read the contract four times. It's still got the right name on it.",
-              "repeat": "I'll read it once more. For fun."
+              "meet": "I've read the contract four times. There's a bit in it about holidays. I'm allowed holidays.",
+              "repeat": "I've already picked them. They're all coming to see you lot."
             }
           }
         ],
@@ -2958,136 +2885,10 @@
             }
           ]
         },
-        "times": "N",
+        "times": "M,A,E,N",
         "says": {
           "meet": "...pie...",
           "repeat": "...warm..."
-        },
-        "loop": false
-      }
-    }
-  },
-  "Goldridge_Silph_Lab": {
-    "npcs": {
-      "Alexander At The Lab": {
-        "at": "Alexander",
-        "move": "idle_down",
-        "when": [
-          {
-            "requires": {
-              "type": "all",
-              "conditions": [
-                {
-                  "type": "flag_set",
-                  "flag": "gold_day_lab"
-                },
-                {
-                  "type": "flag_not_set",
-                  "flag": "gold_day_practice"
-                },
-                {
-                  "type": "flag_not_set",
-                  "flag": "gold_day_party"
-                }
-              ]
-            },
-            "says": {
-              "meet": "I'd offer you a chair, but I've used it to build a different chair.",
-              "repeat": "That's my desk, there. The other one's where I put things so that my desk looks tidy."
-            },
-            "times": "M,A"
-          },
-          {
-            "requires": {
-              "type": "all",
-              "conditions": [
-                {
-                  "type": "flag_set",
-                  "flag": "gold_day_launch"
-                },
-                {
-                  "type": "flag_not_set",
-                  "flag": "gold_day_bill"
-                },
-                {
-                  "type": "flag_not_set",
-                  "flag": "gold_day_party"
-                }
-              ]
-            },
-            "says": {
-              "meet": "Bill's fine! He's just slow. I'm nearly there. I need the strip, a phone, and for him to stand still. He's got that last one covered.",
-              "repeat": "Come back on day 4. I'll have it ready."
-            },
-            "times": "M,A"
-          },
-          {
-            "requires": {
-              "type": "all",
-              "conditions": [
-                {
-                  "type": "flag_set",
-                  "flag": "gold_day_bill"
-                },
-                {
-                  "type": "flag_not_set",
-                  "flag": "gold_day_sunset"
-                },
-                {
-                  "type": "flag_not_set",
-                  "flag": "gold_day_party"
-                }
-              ]
-            },
-            "says": {
-              "meet": "I keep getting letters. \"Dear Alan, my Pidgey says it had chips. We didn't HAVE chips.\" I'm writing back to all of them.",
-              "repeat": "I've done forty. I've got eleven thousand left."
-            },
-            "times": "M,A"
-          },
-          {
-            "requires": {
-              "type": "all",
-              "conditions": [
-                {
-                  "type": "flag_set",
-                  "flag": "gold_day_sunset"
-                },
-                {
-                  "type": "flag_not_set",
-                  "flag": "gold_day_party"
-                }
-              ]
-            },
-            "says": {
-              "meet": "I'm clearing my desk. I found a sandwich from the first week. It's got its own strip.",
-              "repeat": "I think I'm really going to miss it here. And then I think about the big ones."
-            },
-            "times": "M,A"
-          }
-        ],
-        "loop": false
-      },
-      "Bill The Slowpoke": {
-        "at": "Bill",
-        "move": "idle_down",
-        "requires": {
-          "type": "all",
-          "conditions": [
-            {
-              "type": "flag_set",
-              "flag": "gold_day_breakfast"
-            },
-            {
-              "type": "flag_not_set",
-              "flag": "gold_day_bill"
-            }
-          ]
-        },
-        "times": "M,A,E",
-        "says": {
-          "meet": "...der...",
-          "repeat": "...lunch..."
         },
         "loop": false
       }
@@ -3457,7 +3258,7 @@
               "conditions": [
                 {
                   "type": "flag_set",
-                  "flag": "gold_day_clouds"
+                  "flag": "gold_day_giovanni"
                 },
                 {
                   "type": "flag_not_set",
@@ -3471,7 +3272,7 @@
             },
             "times": "E",
             "says": {
-              "meet": "I come up here when the lab gets loud. You can see the hotel, if you know which bit to squint at.",
+              "meet": "I come up here when I've been indoors too long. You can see the hotel, if you know which bit to squint at.",
               "repeat": "I can't see it today. I still like knowing it's there."
             }
           },
@@ -3539,8 +3340,58 @@
             },
             "times": "E",
             "says": {
-              "meet": "I wanted one more look. You can just see the tower from here. That's going to be my window.",
-              "repeat": "I'll wave. You won't see me. But I'll wave."
+              "meet": "I wanted one more look. You can't see Saffron City from here. I've tried from all of the benches.",
+              "repeat": "It's that way, I think. Past the sea. And then past the other sea."
+            }
+          }
+        ]
+      },
+      "Alexander By The Arena": {
+        "at": [
+          1420,
+          930
+        ],
+        "move": "idle_down",
+        "loop": false,
+        "when": [
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "gold_day_bill"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_sunset"
+                }
+              ]
+            },
+            "times": "M,A",
+            "says": {
+              "meet": "I'm mending the reader by the door. It registered a man's sandwich. He won't share it now.",
+              "repeat": "I keep getting letters. Somebody's little sister nicked his Dugtrio, and she had to give it BACK. He's sent me a drawing."
+            }
+          },
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "gold_day_sunset"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_party"
+                }
+              ]
+            },
+            "times": "M,A",
+            "says": {
+              "meet": "I'm showing Marcelline how to look after the readers when I'm gone. She only had one question. It was \"what's this?\"",
+              "repeat": "I think I'm really going to miss it here. And then I think about the big ones."
             }
           }
         ]
@@ -3579,7 +3430,7 @@
             "times": "M",
             "says": {
               "meet": "The fish here are massive. They've got nothing to do but swim uphill.",
-              "repeat": "They won't let me fish at work. So I fish here, and then I go and say sorry to the ones at work."
+              "repeat": "I fish here in the mornings, and then I go and look after the ones at work. They don't talk about it, and I don't talk about it."
             },
             "days": "3-99/2"
           },
@@ -3680,52 +3531,6 @@
             "days": "3-99/2"
           }
         ]
-      },
-      "Rocket Grunt Pip": {
-        "at": "Rocket_1",
-        "move": "idle_down",
-        "requires": {
-          "type": "all",
-          "conditions": [
-            {
-              "type": "flag_set",
-              "flag": "gold_day_fever"
-            },
-            {
-              "type": "flag_not_set",
-              "flag": "gold_day_announce"
-            }
-          ]
-        },
-        "times": "M,A,E",
-        "says": {
-          "meet": "Pokeman cards! Two for five, or one for five!",
-          "repeat": "No refunds. No refund's what we call our refunds."
-        },
-        "loop": false
-      },
-      "Rocket Grunt Mo": {
-        "at": "Rocket_2",
-        "move": "idle_down",
-        "requires": {
-          "type": "all",
-          "conditions": [
-            {
-              "type": "flag_set",
-              "flag": "gold_day_fever"
-            },
-            {
-              "type": "flag_not_set",
-              "flag": "gold_day_announce"
-            }
-          ]
-        },
-        "times": "M,A,E",
-        "says": {
-          "meet": "I do the drawings. I can do horses, but there's no call for it.",
-          "repeat": "I'm working on a MEWFOUR."
-        },
-        "loop": false
       }
     }
   },
@@ -3749,6 +3554,37 @@
           "repeat": "Gulliver says that I've got the tidiest drawers he's ever seen. I've got a gift."
         },
         "loop": false
+      }
+    }
+  },
+  "Goldridge_Inn_Room": {
+    "npcs": {
+      "Alexander In The Bunk Room": {
+        "at": "Alexander",
+        "move": "idle_down",
+        "loop": false,
+        "when": [
+          {
+            "requires": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "flag_set",
+                  "flag": "gold_day_launch"
+                },
+                {
+                  "type": "flag_not_set",
+                  "flag": "gold_day_bill"
+                }
+              ]
+            },
+            "times": "M,A",
+            "says": {
+              "meet": "Bill's fine! He's just slow. I'm reading his notes. All of them. He writes things down on whatever's nearest, so one of them's a banana.",
+              "repeat": "I'll have it worked out by day 4. I'm not going to rush it. You really, REALLY don't rush it."
+            }
+          }
+        ]
       }
     }
   }
