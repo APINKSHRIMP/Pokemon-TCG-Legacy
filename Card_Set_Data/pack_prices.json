@@ -66,5 +66,69 @@
   {
     "pack": "ecard3",
     "cost": "300"
+  },
+  {
+    "pack": "ex1",
+    "cost": "300"
+  },
+  {
+    "pack": "ex2",
+    "cost": "300"
+  },
+  {
+    "pack": "ex3",
+    "cost": "300"
+  },
+  {
+    "pack": "ex4",
+    "cost": "325"
+  },
+  {
+    "pack": "ex5",
+    "cost": "325"
+  },
+  {
+    "pack": "ex6",
+    "cost": "325"
+  },
+  {
+    "pack": "ex7",
+    "cost": "350"
+  },
+  {
+    "pack": "ex8",
+    "cost": "350"
+  },
+  {
+    "pack": "ex9",
+    "cost": "350"
+  },
+  {
+    "pack": "ex10",
+    "cost": "375"
+  },
+  {
+    "pack": "ex11",
+    "cost": "375"
+  },
+  {
+    "pack": "ex12",
+    "cost": "375"
+  },
+  {
+    "pack": "ex13",
+    "cost": "400"
+  },
+  {
+    "pack": "ex14",
+    "cost": "400"
+  },
+  {
+    "pack": "ex15",
+    "cost": "400"
+  },
+  {
+    "pack": "ex16",
+    "cost": "425"
   }
 ]
