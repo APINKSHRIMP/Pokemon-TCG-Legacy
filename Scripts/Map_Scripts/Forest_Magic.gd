@@ -1,13 +1,14 @@
 extends Node2D
 ## Verdant Forest's magic: mushrooms that glow after dark, fireflies in the evening, cool shade under the
-## trees and thin fog at night. Where everything stands is in DATA: one line per mushroom,
-## [x, y of its foot, picture], and the squares the fireflies live in.
+## trees and thin fog at night. Where everything stands is in DATA: one line per mushroom and
+## per plant (ferns and bluebells), [x, y of its foot, picture], and the squares the fireflies live in.
 ## Everything is drawn in blocks, so that only what is on the screen costs anything.
 
 const TimeOfDayGrade := preload("res://Scripts/Global_Scripts/Time_Of_Day_Grade.gd")
 const DATA := "res://Map_Data/Verdant_Forest_Magic.json"
 const MUSHROOMS := preload("res://Image_Assets/Map_Objects/Forest/Glow_Mushrooms.png")
 const MUSHROOMS_LIT := preload("res://Image_Assets/Map_Objects/Forest/Glow_Mushrooms_Lit.png")
+const PLANTS := preload("res://Image_Assets/Map_Objects/Forest/Forest_Plants.png")
 const SHADE := preload("res://Image_Assets/Map_Objects/Forest/Forest_Shade.png")
 const MUSHROOM_SHADER := preload("res://Scripts/Shaders/Forest_Mushroom.gdshader")
 const GLOW_SHADER := preload("res://Scripts/Shaders/Forest_Glow.gdshader")
@@ -64,6 +65,7 @@ func setup(player: Node2D) -> void:
 
 	_shade(area, false, SHADE_BY_DAY, 0)
 	_shade(area, true, CROWNS_BY_DAY, CROWN_Z)
+	_plants(data)
 	_mushrooms(data, still)
 	_fog = _material(FOG_SHADER, {"size": area.size, "speed": 0.0 if still else 1.0})
 	_quad(area, _fog, 0)
@@ -88,6 +90,20 @@ func _process(_delta: float) -> void:
 	var feet := _player.global_position.y + 15.0
 	for mushroom in _landmarks:
 		mushroom.z_index = 1 if mushroom.global_position.y > feet else 0
+
+
+## They don't glow: the time of day and the lamps colour them like everything else on the ground.
+func _plants(data: Dictionary) -> void:
+	var blocks := {}
+	for m: Array in data["plants"]:
+		var p: Array = data["plant_pictures"][m[2]]
+		var foot := Vector2(m[0], m[1])
+		var from := Rect2(p[0], p[1], p[2], p[3])
+		blocks.get_or_add(Vector2i((foot / BLOCK).floor()), []).append([Rect2(foot - Vector2(floorf(from.size.x * 0.5), from.size.y), from.size), from])
+	for block: Vector2i in blocks:
+		_block(null, 0, func(canvas: Node2D) -> void:
+			for one: Array in blocks[block]:
+				canvas.draw_texture_rect_region(PLANTS, one[0], one[1]))
 
 
 func _mushrooms(data: Dictionary, still: bool) -> void:
