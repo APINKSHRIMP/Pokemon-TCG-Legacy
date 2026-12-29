@@ -163,7 +163,7 @@ def gift_shop():
     """Roses on the wall: the counter in the left-hand corner, the bears along the wall beside it, dolls on every table."""
     r = Hall("Port_Silver_Gift_Shop", 22, 15, "roses", "cherry")
     r.way_out("Port_Silver", MATS["red"])
-    r.serve(worktop("stone", 204, 38, right=True, tills=(66, 160)), 5, 86, (("Gift_Seller", 50), ("Doll_Seller", 142)))
+    r.serve(worktop("stone", 204, 38, right=True, tills=(66, 160)), 5, 86, (("Gift_Seller", 71), ("Doll_Seller", 165)))
     for name, x in (("Mew", 18), ("Celebi", 104), ("Ledyba", 184)):
         toy = doll(name)
         r.put(toy, x - toy.width // 2, 99 - toy.height)
@@ -188,7 +188,7 @@ def food_hall():
     """A covered market: the till in the right-hand corner, fridges and bread along the wall, an island of crates in the middle."""
     r = Hall("Port_Silver_Food_Hall", 26, 17, "market", "flagstones")
     r.way_out("Port_Silver", MATS["green"])
-    r.serve(worktop("wood", 118, 40, left=True, tills=(80,)), 293, 88, (("Food_Seller", 344),))
+    r.serve(worktop("wood", 118, 40, left=True, tills=(80,)), 293, 88, (("Food_Seller", 373),))
     for n, x in ((1, 324), (6, 388)):
         cake = drawn(PLATES, 8 if n == 1 else 4, 18)
         r.put(cake, x - 9, 91)
@@ -426,7 +426,7 @@ def _hut(name, wall, floor):
 def card_hut():
     """The counter in the left-hand corner, and a table by the door for anybody who can't wait."""
     r = _hut("Southern_Island_Card_Hut", "umber", "driftwood")
-    r.counter(beside(drawn(CARDS, 1, 34, 25), drawn(CARDS, 1, 34, 25), drawn(CARDS, 4, 34, 30)), 56, 86, (("Card_Seller", 8),), lift=5)
+    r.counter(beside(drawn(CARDS, 1, 34, 25), drawn(CARDS, 1, 34, 25), drawn(CARDS, 4, 34, 30)), 56, 86, (("Card_Seller", 30),), lift=5)
     r.close(drawn(CARDS, 5, 32), 123, 100)
     r.hang(framed("base2-1", "base2-3", "base2-11"), 56, 17)
     r.stand(drawn(CARDS, 6, 34), 164, 70, depth=14)
@@ -442,7 +442,7 @@ def card_hut():
 def gift_hut():
     """Turquoise and coral, with the counter on the right and the presents down the left."""
     r = _hut("Southern_Island_Gift_Hut", "turquoise", "peach")
-    r.serve(worktop("wood", 116, 38, left=True, tills=(72,)), 103, 86, (("Gift_Seller", 148),))
+    r.serve(worktop("wood", 116, 38, left=True, tills=(72,)), 103, 86, (("Gift_Seller", 175),))
     for n, x in ((8, 124), (11, 200)):
         r.put(drawn(MARKET, n, 18), x - 9, 82)
     r.hang(drawn(WALL_THINGS, 2, 22), 164, 17)
@@ -457,7 +457,7 @@ def gift_hut():
 def bait_hut():
     """A counter from wall to wall, the rods safely behind it."""
     r = _hut("Southern_Island_Bait_Hut", "slate", "wet_slate")
-    r.serve(worktop("steel", 214, 42, tills=(150,)), 5, 90, (("Bait_Seller", 112),))
+    r.serve(worktop("steel", 214, 42, tills=(107,)), 5, 90, (("Bait_Seller", 112),))
     for c, x in (("blue", 26), ("yellow", 48), ("red", 70)):
         r.put(P["bait_" + c], x - 8, 88)
     r.stand(P["rods_wide"], 40, 78, depth=14)

@@ -687,10 +687,10 @@ position = Vector2(734, 73)
 position = Vector2(876, 73)
 
 [node name="Rod_Desk" type="Marker2D" parent="."]
-position = Vector2(79, 255)
+position = Vector2(107, 255)
 
 [node name="Gift_Seller" type="Marker2D" parent="."]
-position = Vector2(848, 255)
+position = Vector2(876, 255)
 
 [node name="Keeper" type="Marker2D" parent="."]
 position = Vector2(540, 160)

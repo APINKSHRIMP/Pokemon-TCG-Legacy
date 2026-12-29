@@ -283,7 +283,7 @@ texture = SubResource("Glow")
 texture_scale = 1.4
 
 [node name="Card_Seller" type="Marker2D" parent="."]
-position = Vector2(64, 71)
+position = Vector2(86, 71)
 
 [node name="NPCS" type="Node2D" parent="."]
 

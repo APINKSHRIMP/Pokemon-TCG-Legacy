@@ -116,7 +116,7 @@ def card_shop():
     r.way_out("Goldridge_Harbour", MATS["gold"])
     case, till = drawn(CARDS, 1, 34, 25), drawn(CARDS, 4, 34, 30)
     for who, x in (("Pack_Seller", 66), ("Deck_Seller", 176), ("Card_Buyer", 286)):
-        r.counter(beside(case, till), x, 88, ((who, -17),), lift=5)
+        r.counter(beside(case, till), x, 88, ((who, 13),), lift=5)
         r.hang(barred(), x, 17)
     for x in (18, 121, 231, 334):
         r.stand(drawn(CARDS, 5, 28), x, 70, depth=16)
@@ -218,8 +218,8 @@ def aquarium():
         r.stand(bench, x, 206, depth=12)
     # the fishing desk on the left, the presents on the right
     case, till = drawn("44_gift_shop", 5, 32, 25), drawn(CARDS, 4, 34, 30)
-    r.counter(beside(drawn("44_gift_shop", 4, 30, 25), till), 96, 270, (("Rod_Desk", -17),), lift=5)
-    r.counter(beside(case, till), 864, 270, (("Gift_Seller", -16),), lift=5)
+    r.counter(beside(drawn("44_gift_shop", 4, 30, 25), till), 96, 270, (("Rod_Desk", 11),), lift=5)
+    r.counter(beside(case, till), 864, 270, (("Gift_Seller", 12),), lift=5)
     fern = drawn("40_corridor", 9, 20)
     for x in (18, 942):
         r.stand(fern, x, 318, depth=12)

@@ -19553,7 +19553,7 @@ position = Vector2(1470, 526)
 position = Vector2(1350, 528)
 
 [node name="Ticket_Seller" type="Marker2D" parent="."]
-position = Vector2(299, 1956)
+position = Vector2(389, 1956)
 
 [node name="Ice_Cream" type="Marker2D" parent="."]
 position = Vector2(761, 1956)

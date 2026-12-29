@@ -599,7 +599,7 @@ def street_things(t):
 def marks(t):
     front = lambda level, x, up=46: (x, round(EDGES[level](x)) - up)
     for name, at in {"Train_Arrival": (420, 1180), "Boat_Arrival": (MID, 2230), "Boat_Captain": (MID + 56, 2036), "Welcome": (MID, 1912), "Cable_Arrival": (1420, 556), "Cable_Operator": (1470, 526), "Cable_Middle": (1350, 528),
-                     "Ticket_Seller": (299, 1956), "Ice_Cream": (761, 1956),
+                     "Ticket_Seller": (389, 1956), "Ice_Cream": (761, 1956),
                      "Notice_Board": front(0, 1310, 72), "Shop_Queue_1": front(0, 1212, 74), "Shop_Queue_2": front(0, 1236, 66), "Shop_Queue_3": front(0, 1260, 58), "Shop_Queue_4": front(0, 1284, 48),
                      "View_Player": front(1, 1300, 40), "View_Olly": front(1, 1268, 46), "View_Ellie": front(1, 1332, 48), "View_Alexander": front(1, 1364, 40), "Fishing_Olly": (MID - 6, 2300)}.items():
         t.marker(name, *at)
