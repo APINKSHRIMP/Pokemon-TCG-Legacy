@@ -16,7 +16,7 @@ const FX_BEND := 2
 const FX_SEA := 3
 const FX_POND := 4
 const FX_GUST := 5
-const FX_BEACH := 6
+const FX_FRAMES := 7
 
 const TILE := 16
 
@@ -110,7 +110,7 @@ const SHEETS := {
 		["bend", 46, 51, 49, 52],     # tall grass planter
 		["bend_tiles", 42, 81, 42, 88],  # flower clumps column
 		["bend_tiles", 52, 86, 52, 86],  # potted flowers
-		# Sea (whole deep/shallow blocks incl. their edges), ponds, beach surf
+		# Sea (whole deep/shallow blocks incl. their edges), ponds
 		# Last two numbers: how much the waves move here (1 = full), and at the block's rim -- the
 		# rim is the next-lighter shade, so it matches the shade next door and the two blend.
 		["sea_edge", 0, 34, 3, 37, 1.0, 0.75],   # darkest blue block incl. its rim...
@@ -123,10 +123,6 @@ const SHEETS := {
 		["pond", 14, 58, 15, 59],     # pond with rock
 		["pond", 14, 62, 15, 63],     # pond island
 		["pond", 16, 50, 19, 53],     # big pond
-		["beach", 8, 46, 11, 46],     # sand island edges (shallow water painted in)
-		["beach", 8, 49, 11, 49],
-		["beach", 8, 47, 8, 48],
-		["beach", 11, 47, 11, 48],
 		# Ground grass
 		["gust", 16, 27, 17, 28],
 		["gust", 28, 6, 29, 7],
@@ -155,11 +151,23 @@ const SHEETS := {
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Southern_Island.png": TOWN_KIT,
 }
 
+## Blocks of tiles that play frames: sheet -> {picture, blocks: [[column, row, tiles across, tiles down, first column and row
+## in the picture, pictures a second, how many]]}. Made by Utilities/Living_Maps/frames.py; drawn frames from anywhere else
+## only need to take a strip's place in the picture.
+const FRAMES_LIST := "res://Map_Data/Living/Frames.json"
+
 static var _textures := {}   # sheet path -> ImageTexture (or null when the sheet has no FX)
+static var _frames := {}
+
+
+static func frames_of(sheet_path: String) -> Dictionary:
+	if _frames.is_empty() and FileAccess.file_exists(FRAMES_LIST):
+		_frames = JSON.parse_string(FileAccess.get_file_as_string(FRAMES_LIST))
+	return _frames.get(sheet_path, {})
 
 
 ## The lookup texture for a sheet, or null if nothing on it is tagged. One pixel per atlas tile:
-## r = effect id; g/b = sway weight at the tile's top/bottom edge (canopy/bend).
+## r = effect id; g/b = sway weight at the tile's top/bottom edge (canopy/bend). The lower half is for tiles with frames.
 static func texture_for(sheet: Texture2D) -> Texture2D:
 	if sheet == null:
 		return null
@@ -167,16 +175,26 @@ static func texture_for(sheet: Texture2D) -> Texture2D:
 	if _textures.has(path):
 		return _textures[path]
 	var tex: ImageTexture = null
-	if SHEETS.has(path):
+	var framed := frames_of(path)
+	if SHEETS.has(path) or not framed.is_empty():
 		var cols := int(ceil(sheet.get_width() / float(TILE)))
 		var rows := int(ceil(sheet.get_height() / float(TILE)))
-		var img := Image.create(cols, rows, false, Image.FORMAT_RGBA8)
+		var img := Image.create(cols, rows * 2, false, Image.FORMAT_RGBA8)
 		img.fill(Color(0, 0, 0, 0))
-		for entry: Array in SHEETS[path]:
+		for entry: Array in SHEETS.get(path, []):
 			_paint(img, entry)
+		for block: Array in framed.get("blocks", []):
+			_paint_frames(img, block, rows)
 		tex = ImageTexture.create_from_image(img)
 	_textures[path] = tex
 	return tex
+
+
+static func _paint_frames(img: Image, block: Array, rows: int) -> void:
+	for y in int(block[3]):
+		for x in int(block[2]):
+			img.set_pixel(int(block[0]) + x, int(block[1]) + y, Color8(FX_FRAMES, int(block[4]), int(block[5]), int(block[2])))
+			img.set_pixel(int(block[0]) + x, int(block[1]) + y + rows, Color8(x, y, roundi(float(block[6]) * 8.0), int(block[7])))
 
 
 static func _paint(img: Image, entry: Array) -> void:
@@ -188,7 +206,7 @@ static func _paint(img: Image, entry: Array) -> void:
 	var h := float(y1 - y0 + 1)
 	for y in range(y0, y1 + 1):
 		for x in range(x0, x1 + 1):
-			if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height():
+			if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height() / 2:
 				continue
 			var c := Color(0, 0, 0, 1.0 / 255.0)
 			match kind:
@@ -214,8 +232,6 @@ static func _paint(img: Image, entry: Array) -> void:
 						c.g = rim / 255.0
 				"pond", "glint":
 					c.r = FX_POND / 255.0
-				"beach":
-					c.r = FX_BEACH / 255.0
 				"gust":
 					c.r = FX_GUST / 255.0
 				_:

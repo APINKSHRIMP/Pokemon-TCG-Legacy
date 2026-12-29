@@ -14,6 +14,7 @@ extends RefCounted
 const WORLD_SHADER := preload("res://Scripts/Shaders/World_Time_Grade.gdshader")
 const NO_GRADE_GROUP := "no_time_grade"
 const WorldTileFX = preload("res://Scripts/Global_Scripts/World_Tile_FX.gd")
+const LivingShores = preload("res://Scripts/Global_Scripts/Living_Shores.gd")
 ## Images whose file name starts with this sway as a painted tree wall (World_Time_Grade image_sway).
 const TREE_LINE_PREFIX := "TreeLine"
 
@@ -328,7 +329,7 @@ static func grade_node(node: Node, map_root: Node) -> void:
 		n = n.get_parent()
 	item.use_parent_material = false
 	if node is TileMapLayer:
-		item.material = _material_for_tilemap(node as TileMapLayer)
+		item.material = _material_for_tilemap(node as TileMapLayer, map_root)
 	elif _is_tree_line_image(node):
 		item.material = _tree_line_material()
 	else:
@@ -366,13 +367,15 @@ static func _shared_world_material() -> ShaderMaterial:
 
 ## One material per sheet (and lights sheet) so its lights overlay can ride along; sheets
 ## without one share the plain world material.
-static func _material_for_tilemap(layer: TileMapLayer) -> ShaderMaterial:
+static func _material_for_tilemap(layer: TileMapLayer, map_root: Node) -> ShaderMaterial:
 	var sheet := _sheet_path(layer.tile_set)
 	if sheet == "":
 		return _shared_world_material()
 	var surf_path := sheet.get_basename() + SURF_SUFFIX
 	var has_surf := layer.name == SURF_LAYER and ResourceLoader.exists(surf_path)
-	var cache_key := sheet + "|" + _lights_suffix + ("|surf" if has_surf else "")
+	var shore := LivingShores.for_layer(map_root, layer)
+	var still := GameState.is_motion_reduced()
+	var cache_key := "%s|%s|%s|%s|%s" % [sheet, _lights_suffix, has_surf, shore.get("title", ""), still]
 	if _sheet_materials.has(cache_key):
 		return _sheet_materials[cache_key]
 	var mat := _shared_world_material()
@@ -383,7 +386,7 @@ static func _material_for_tilemap(layer: TileMapLayer) -> ShaderMaterial:
 	var atlas := _first_atlas(layer.tile_set)
 	# Wind sway / sea waves / pond glints per tile (World_Tile_FX.gd).
 	var fx_map := WorldTileFX.texture_for(atlas.texture if atlas != null else null)
-	if has_lights or fx_map != null:
+	if has_lights or fx_map != null or not shore.is_empty():
 		mat = ShaderMaterial.new()
 		mat.shader = WORLD_SHADER
 		mat.set_shader_parameter("tile_px", TILE_PX)
@@ -394,9 +397,15 @@ static func _material_for_tilemap(layer: TileMapLayer) -> ShaderMaterial:
 		if fx_map != null:
 			mat.set_shader_parameter("has_fx", true)
 			mat.set_shader_parameter("fx_map", fx_map)
+			mat.set_shader_parameter("still", still)
+			var framed := WorldTileFX.frames_of(atlas.texture.resource_path)
+			if not framed.is_empty():
+				mat.set_shader_parameter("frames", load(framed["picture"]))
 		if has_surf:
 			mat.set_shader_parameter("has_surf", true)
 			mat.set_shader_parameter("surf_map", load(surf_path))
+		if not shore.is_empty():
+			LivingShores.put_on(mat, shore)
 	_sheet_materials[cache_key] = mat
 	return mat
 

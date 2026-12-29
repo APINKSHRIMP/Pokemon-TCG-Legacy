@@ -56,7 +56,6 @@ uniform float sea_distort = 26.62;
 uniform float sea_shade = 0.0192;
 uniform float sea_crest = 0.0128;
 uniform float sea_glint_amount = 0.7;    // sun glints on the sea (x world_glint density)
-uniform float surf_reach_px = 2.24;
 uniform float surf_foam = 0.9;           // whiteness of the foam line
 uniform float surf_wet = 0.12;           // how much darker sand looks right after a wave
 uniform float pond_distort = 1.0;        // tiny ripple warp
@@ -79,7 +78,7 @@ const int FX_BEND = 2;
 const int FX_SEA = 3;
 const int FX_POND = 4;
 const int FX_GUST = 5;
-const int FX_BEACH = 6;
+const int FX_FRAMES = 7;
 
 varying vec2 world_px;      // canvas position, so gusts and waves roll across the whole map
 varying float lamp_glint;   // fragment -> light(): sparkle a lamp's light can bring out
@@ -90,9 +89,26 @@ varying float lamp_glint;   // fragment -> light(): sparkle a lamp's light can b
 // the beach), green = bare sand or water.
 uniform bool has_surf = false;
 uniform sampler2D surf_map : filter_linear, repeat_disable;
-uniform float surf_run_px = 4.0;       // how far a wave runs up the sand
+uniform float surf_run_px = 6.0;       // how far a wave runs up the sand
 uniform float surf_start_px = 11.0;    // how far out its white line first shows
 uniform float surf_beat = 0.15;        // waves per second
+
+// ---- LIVING WATER ----------------------------------------------------------------------------
+// What every water pixel of a map does (Living_Shores.gd, made by Utilities/Living_Maps/shores.py):
+// alpha = its kind, grey = how far it lies from the bank, the sand or the splash.
+uniform bool has_shore = false;
+uniform sampler2D shore_map : filter_nearest, repeat_disable;
+uniform sampler2D shore_index : filter_nearest, repeat_disable;   // map block -> its place in shore_map
+uniform vec2 shore_at;                 // world px of the first block's corner
+uniform float shore_foam = 0.85;       // whiteness of the foam on walls, piers and rocks
+uniform float river_speed = 26.0;      // px a second
+uniform float fall_speed = 64.0;
+
+// ---- FRAMES -----------------------------------------------------------------------------------
+// Tiles that play frames (World_Tile_FX.gd, Map_Data/Living/Frames.json): flags, sails, fountains.
+uniform bool still = false;            // the option for less movement: frames stop
+uniform sampler2D frames : filter_nearest, repeat_disable;
+varying flat float model_scale;
 
 // ---- BOATS (World_Boat_Bob.gd gives each moored boat its own copy of this material) ----------
 // The whole boat bobs as one piece around boat_pivot.
@@ -234,12 +250,7 @@ float sparkle(vec2 p, float density, float size, float spread, float seed) {
 
 // A wave at map spot p: its white line rolls in, runs up the sand as a thin sheet of water and
 // slides back, leaving the sand dark until it dries. Each stretch of beach keeps its own time.
-vec3 surf(vec3 rgb, vec2 p) {
-	vec4 s = texture(surf_map, p * 0.5 / vec2(textureSize(surf_map, 0)));
-	float d = (s.r * 255.0 - 128.0) / 8.0;
-	if (s.g < 0.5 || abs(d) > 14.0) {
-		return rgb;
-	}
+vec3 surf_at(vec3 rgb, vec2 p, float d) {
 	float run = surf_run_px * (1.0 + 0.4 * (world_wave - 1.0));
 	float u = fract(TIME * surf_beat + noise2(p * 0.004) * 2.5);
 	float coming = min(u / 0.6, 1.0);
@@ -251,12 +262,107 @@ vec3 surf(vec3 rgb, vec2 p) {
 	float behind = front - d;
 	float passed = smoothstep(0.0, 1.0, behind);
 	if (d > 0.0) {
-		float wet = max(passed, 1.0 - coming) * (1.0 - smoothstep(run - 1.5, run + 0.5, d));
+		float wet = max(passed, going > 0.0 ? 1.0 : 1.0 - coming) * (1.0 - smoothstep(run - 1.5, run + 0.5, d));
 		rgb *= 1.0 - surf_wet * wet;
 		rgb = mix(rgb, vec3(0.60, 0.86, 0.88), 0.5 * passed);
 	}
 	float line = smoothstep(-0.7, 0.3, behind) * (1.0 - smoothstep(0.8, 3.4, behind));
 	return mix(rgb, vec3(0.97, 0.99, 1.0), line * white * surf_foam * (0.5 + 0.5 * broken));
+}
+
+vec3 surf(vec3 rgb, vec2 p) {
+	vec4 s = texture(surf_map, p * 0.5 / vec2(textureSize(surf_map, 0)));
+	float d = (s.r * 255.0 - 128.0) / 8.0;
+	return s.g < 0.5 || abs(d) > 14.0 ? rgb : surf_at(rgb, p, d);
+}
+
+// Whole pixels only: every edge below is a step on the map's own pixel grid.
+vec3 living_water(vec3 rgb, vec2 p) {
+	ivec2 at = ivec2(floor(p - shore_at));
+	ivec2 block = at / 64;
+	ivec2 blocks = textureSize(shore_index, 0);
+	if (at.x < 0 || at.y < 0 || block.x >= blocks.x || block.y >= blocks.y) {
+		return rgb;
+	}
+	vec4 slot = texelFetch(shore_index, block, 0);
+	if (slot.r == 0.0) {
+		return rgb;
+	}
+	ivec2 cell = ivec2(slot.rg * 255.0 + 0.5) - ivec2(1, 0);
+	vec4 s = texelFetch(shore_map, cell * 64 + at - block * 64, 0);
+	int kind = int(s.a * 255.0 + 0.5);
+	if (kind == 0) {
+		return rgb;
+	}
+	float grey = s.r * 255.0;
+	float d = grey / 8.0;
+	vec2 q = floor(p);
+	vec3 foam = vec3(0.95, 0.985, 1.0);
+	if (kind == 100 || kind == 120) {
+		return surf_at(rgb, q, (grey - 128.0) / 8.0);
+	}
+	if (kind == 80) {
+		// The sea against stone: a broken line that swells and thins, and a fainter one sliding back out.
+		float place = noise2(q * 0.021) * 3.0;
+		float beat = TIME * 0.17 + place;
+		float swell = 0.5 + 0.5 * sin(beat * TAU);
+		float torn = noise2(q * 0.27 + vec2(TIME * 0.35, -TIME * 0.22));
+		float wide = (0.5 + 2.4 * swell) * (0.2 + 1.2 * torn);
+		if (d < wide) {
+			return mix(rgb, foam, shore_foam * (0.5 + 0.4 * step(d, wide - 0.9)));
+		}
+		float out_u = fract(beat + 0.72);
+		float ring = mix(2.0, 10.5, out_u);
+		if (abs(d - ring) < 0.55 && torn > 0.42 + 0.25 * out_u) {
+			return mix(rgb, foam, 0.42 * (1.0 - out_u));
+		}
+		return rgb;
+	}
+	if (kind == 40) {
+		// Still water: a thin bright rim, and now and then a ring leaving the bank.
+		float beat = TIME * 0.10 + noise2(q * 0.017) * 4.0;
+		float torn = noise2(q * 0.23 + vec2(TIME * 0.12, TIME * 0.17));
+		if (d < 1.2 && torn > 0.36) {
+			return mix(rgb, foam, 0.34);
+		}
+		float u = fract(beat);
+		if (abs(d - mix(1.0, 9.5, u)) < 0.55 && torn > 0.38) {
+			return mix(rgb, foam, 0.26 * (1.0 - u));
+		}
+		return rgb;
+	}
+	if (kind == 160) {
+		// A stream: short bright dashes carried along, quicker in the middle, and foam on the banks.
+		float run = TIME * river_speed * (0.7 + 0.3 * smoothstep(1.0, 9.0, d));
+		float lane = floor(q.x / 2.0);
+		float y = q.y - floor(run) + hash11(lane) * 97.0;
+		float h = hash12(vec2(lane, floor(y / 22.0)));
+		float dash = step(mod(y, 22.0), 4.0 + 8.0 * h) * step(0.72, h);
+		vec3 c = mix(rgb, vec3(0.66, 0.88, 1.0), 0.55 * dash);
+		float torn = noise2(vec2(q.x * 0.3, (q.y - floor(run * 0.6)) * 0.16));
+		return d < 2.6 * torn ? mix(c, foam, 0.6) : c;
+	}
+	if (kind == 200) {
+		// Falling water: long strands of three blues, white where it goes over the edge.
+		float run = floor(TIME * fall_speed);
+		float strand = noise2(vec2(q.x * 0.36, (q.y - run) * 0.045));
+		float thin = noise2(vec2(q.x * 0.9 + 40.0, (q.y - run * 1.25) * 0.07));
+		vec3 c = mix(vec3(0.318, 0.612, 0.878), vec3(0.561, 0.773, 0.933), step(0.47, strand));
+		c = mix(c, vec3(0.80, 0.92, 0.99), step(0.70, thin));
+		float lip = 2.0 + 6.0 * noise2(vec2(q.x * 0.55, TIME * 1.6));
+		return d < lip ? foam : c;
+	}
+	if (kind == 220) {
+		// Spray: the cloud boils, its rim comes and goes.
+		float boil = noise2(q * vec2(0.24, 0.30) + vec2(0.0, TIME * 1.7));
+		float puff = noise2(q * 0.11 - vec2(TIME * 0.5, TIME * 0.8));
+		vec3 c = mix(vec3(0.66, 0.84, 0.96), foam, step(0.52, 0.55 * boil + 0.45 * puff + 0.05 * min(d, 4.0)));
+		return c;
+	}
+	// A basin: rings run out from where the water lands.
+	float u = fract((d * 2.0 - TIME * 7.0) / 13.0);
+	float faint = clamp(1.0 - d / 24.0, 0.0, 1.0);
+	return mix(rgb, vec3(0.78, 0.92, 1.0), step(u, 0.11) * 0.6 * faint);
 }
 
 // Pixel art drawn with soft one-screen-pixel edges between texels instead of hard nearest steps,
@@ -303,6 +409,7 @@ vec4 tile_sample(sampler2D tex, vec2 tps, vec2 cell, vec2 lp) {
 
 void vertex() {
 	node_modulate = COLOR;
+	model_scale = length(MODEL_MATRIX[0].xy);
 	world_px = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 	boat_fix_uv = vec2(0.0);
 	if (boat) {
@@ -423,44 +530,17 @@ void fragment() {
 						* sparkle(pc, glint_density * pond_glint_amount * world_glint_shape.x, world_glint_shape.y, world_glint_shape.z, 0.0);
 				lamp_glint = sparkle(pc, lamp_glint_density * pond_lamp_glint, 0.4, 0.6, 71.0);
 			}
-		} else if (fx == FX_BEACH) {
-			// Sand edge with painted shallow water.
-			bool water_here = is_water(c);
-			float d = 9.0;
-			for (int r = 1; r <= 5; r++) {
-				for (int k = 0; k < 8; k++) {
-					float a = float(k) * TAU / 8.0;
-					vec2 dir = vec2(cos(a), sin(a));
-					vec4 s = tile_sample(TEXTURE, TEXTURE_PIXEL_SIZE, cell, lp + dir * float(r));
-					if (is_water(s) != water_here) {
-						d = min(d, float(r));
-					}
-				}
-				if (d < 9.0) {
-					break;
-				}
-			}
-			// The wave arriving here (same rolling crests as the open sea).
-			float wave = 0.5 + 0.5 * sin(swell_phase(wp) - 0.6);
-			wave = smoothstep(0.0, 1.0, wave);
-			float reach = mix(-1.0, surf_reach_px * (1.0 + 0.5 * (world_wave - 1.0)), wave * wave);
-			float broken = smoothstep(0.25, 0.65, noise2(pc * 0.45 + vec2(TIME * 0.6, -TIME * 0.4)));
-			if (water_here) {
-				// Foam churning just off the sand as each wave breaks.
-				float foam = wave * (1.0 - smoothstep(0.0, 3.0, d)) * (0.5 + 0.5 * broken);
-				c.rgb = mix(c.rgb, vec3(0.97, 0.99, 1.0), foam * surf_foam);
-				lamp_glint = sparkle(pc, lamp_glint_density * sea_lamp_glint, 0.4, 0.6, 71.0);
-			} else if (d < 9.0) {
-				if (d <= reach) {
-					// Water running up the sand, with a white foam line at its front.
-					vec3 swash = mix(c.rgb, vec3(0.56, 0.80, 0.95), 0.6);
-					float front = 1.0 - smoothstep(0.3, 1.4, reach - d);
-					c.rgb = mix(swash, vec3(0.98, 0.99, 1.0), front * surf_foam * (0.65 + 0.35 * broken));
-				} else if (d <= surf_reach_px + 0.5) {
-					// Darker wet sand where the last wave reached, drying as it pulls back.
-					c.rgb *= 1.0 - surf_wet * (1.0 - wave) * (1.0 - d / (surf_reach_px + 1.0));
-				}
-			}
+		} else if (fx == FX_FRAMES) {
+			// Which picture strip: g, b = its first tile in `frames`, a = tiles across. The lower half of the
+			// lookup holds this tile's place in the block, the pictures a second (x 8) and how many there are.
+			ivec4 strip = ivec4(f * 255.0 + 0.5);
+			ivec4 play = ivec4(fx_at(ivec2(cell) + ivec2(0, textureSize(fx_map, 0).y / 2)) * 255.0 + 0.5);
+			vec2 facing = vec2(dFdx(UV.x) * dFdx(wp.x) < 0.0 ? -1.0 : 1.0, 1.0);   // a mirrored tile
+			vec2 corner = floor(wp - facing * (lp + vec2(play.xy) * tile_px) * model_scale + 0.5);
+			float turn = still ? 0.0 : TIME * float(play.z) / 8.0 + hash12(corner) * float(play.w);
+			int now = int(turn) % max(play.w, 1);
+			ivec2 px = ivec2(clamp(lp, vec2(0.0), vec2(tile_px - 0.01)));
+			c = texelFetch(frames, (strip.yz + play.xy + ivec2(now * strip.w, 0)) * int(tile_px) + px, 0) * node_modulate;
 		} else if (fx == FX_GUST) {
 			float d = dot(pc, vec2(0.94, 0.34)) - TIME * gust_speed;
 			float band = pow(max(sin(d * TAU / gust_spacing), 0.0), 4.0);
@@ -483,6 +563,9 @@ void fragment() {
 
 	if (has_surf) {
 		c.rgb = surf(c.rgb, wp);
+	}
+	if (has_shore && c.a > 0.5) {
+		c.rgb = living_water(c.rgb, wp);
 	}
 
 	day_albedo = c.rgb;

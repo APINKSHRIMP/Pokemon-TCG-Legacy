@@ -16,6 +16,11 @@ extends Node
 ##     --items=a,b                  key items owned
 ##     --unlock=base2,base3         sets whose packs are on sale;  --cash=N  extra money
 ##     --at=x,y --zoom=2            a close-up around a point instead of the whole map
+##     --strip=8 [--every=0.15]     with --at=x,y or --at=NAME:x,y;NAME:x,y (more places): that many pictures in a row of each, in one sheet
+##       --cut=480x300              how much of the screen round the point each picture shows
+##     --survey                     no close-up: the bare map a pixel for a pixel (no people, light or movement) as MAP_raw.png and
+##                                  every tile on it as MAP_cells.json, for Scripts/Utilities/Living_Maps/living_maps.py
+##       --region=x,y,w,h           only this part of the map
 ##     --walk [--step=4]            no picture: finds everywhere the player can walk to from the doors, saves it as MAP_walk.png
 ##                                  (white = reachable, red = off the map) and lists ways off the map, and people, signs and doors nobody can get to
 ##     --people                     no picture of the map: a close-up of everybody on it in one sheet, MAP_people.png, and lists who is
@@ -54,6 +59,7 @@ const BARE_ENOUGH := 1500     # this many steps on nothing and the flood has mad
 const FILM_CELL := Vector2i(480, 270)
 const FILM_COLUMNS := 4
 const SHORT_IDLE := 3
+const EFFECTS := ["Living_Map.gd", "Water_Jets.gd", "Forest_Magic.gd", "Station_Train.gd"]
 const MONKEY_STUCK := 150.0   # game seconds without anything new on the screen
 const CARD_ASTRAY := 6.0      # seconds a card may be on its way from one place to the next
 const MONKEY_MEMORY := 8
@@ -494,6 +500,14 @@ func _shoot(map_name: String) -> void:
 	var cam := Camera2D.new()
 	scene.add_child(cam)
 	var view := get_viewport().get_visible_rect().size
+	if _args.has("survey"):
+		cam.zoom = Vector2.ONE
+		cam.make_current()
+		await _survey(map_name, cam, bounds)
+		return
+	if _args.has("strip"):
+		await _strips(map_name, cam)
+		return
 	if _args.has("at"):
 		var at := String(_args["at"]).split(",")
 		cam.global_position = Vector2(float(at[0]), float(at[1]))
@@ -507,6 +521,86 @@ func _shoot(map_name: String) -> void:
 	var file := "%s/%s_%s_%s.png" % [_args.get("out", "user://"), map_name, _args.get("day", "13"), _args.get("time", "Afternoon")]
 	get_viewport().get_texture().get_image().save_png(file)
 	print("SAVED %s bounds %s" % [file, bounds])
+
+
+func _survey(map_name: String, cam: Camera2D, bounds: Rect2) -> void:
+	var scene := get_tree().current_scene
+	for who in get_tree().get_nodes_in_group("npcs") + get_tree().get_nodes_in_group("opponents") + get_tree().get_nodes_in_group("pokemon"):
+		(who as CanvasItem).hide()
+	(scene.get_node("Player") as CanvasItem).hide()
+	if _args.has("region"):
+		var r := String(_args["region"]).split_floats(",")
+		bounds = Rect2(r[0], r[1], r[2], r[3])
+	var layers := []
+	for node in scene.find_children("*", "", true, false):
+		var script := node.get_script() as Script
+		if node is CanvasLayer or node is Light2D or script != null and script.resource_path.get_file() in EFFECTS:
+			node.hide()
+		if not node is CanvasItem:
+			continue
+		var item := node as CanvasItem
+		if item.material is ShaderMaterial and (item.material as ShaderMaterial).get_shader_parameter("boat") == true:
+			item.hide()
+		item.material = null
+		var layer := node as TileMapLayer
+		if layer == null or layer.tile_set == null or not layer.is_visible_in_tree():
+			continue
+		var cells := []
+		for cell in layer.get_used_cells():
+			var atlas := layer.tile_set.get_source(layer.get_cell_source_id(cell)) as TileSetAtlasSource
+			if atlas == null:
+				continue
+			var tile := layer.get_cell_atlas_coords(cell)
+			cells.append([cell.x, cell.y, tile.x, tile.y, layer.get_cell_alternative_tile(cell), atlas.texture.resource_path.get_file()])
+		var z := 0
+		var up: Node = layer
+		while up is CanvasItem:
+			z += (up as CanvasItem).z_index
+			up = up.get_parent() if (up as CanvasItem).z_as_relative else null
+		layers.append({"name": String(scene.get_path_to(layer)), "z": z, "at": [layer.global_position.x, layer.global_position.y],
+				"scale": layer.global_scale.x, "cells": cells})
+	var file := FileAccess.open("%s/%s_cells.json" % [_args.get("out", "user://"), map_name], FileAccess.WRITE)
+	file.store_string(JSON.stringify({"bounds": [bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y], "layers": layers}))
+	file.close()
+	var view := Vector2i(get_viewport().get_visible_rect().size)
+	var picture := Image.create_empty(int(bounds.size.x), int(bounds.size.y), false, Image.FORMAT_RGB8)
+	for y in range(0, int(bounds.size.y), view.y):
+		for x in range(0, int(bounds.size.x), view.x):
+			cam.global_position = bounds.position + Vector2(x, y) + Vector2(view) * 0.5
+			for i in 3:
+				await RenderingServer.frame_post_draw
+			var shot := get_viewport().get_texture().get_image()
+			shot.convert(Image.FORMAT_RGB8)
+			picture.blit_rect(shot, Rect2i(Vector2i.ZERO, view), Vector2i(x, y))
+	picture.save_png("%s/%s_raw.png" % [_args.get("out", "user://"), map_name])
+	print("SAVED SURVEY ", map_name)
+
+
+## What moves: a row of pictures of each place in --at, one every --every seconds.
+func _strips(map_name: String, cam: Camera2D) -> void:
+	var every := float(_args.get("every", "0.15"))
+	var count := int(_args["strip"])
+	var cut := String(_args.get("cut", "480x300"))
+	var size := Vector2i(int(cut.get_slice("x", 0)), int(cut.get_slice("x", 1)))
+	(get_tree().current_scene.get_node("Player") as CanvasItem).hide()
+	cam.zoom = Vector2.ONE * float(_args.get("zoom", "2.5"))
+	cam.make_current()
+	for place in String(_args["at"]).split(";", false):
+		var place_name := place.get_slice(":", 0) if ":" in place else place.replace(",", "_")
+		var at := place.get_slice(":", place.get_slice_count(":") - 1).split(",")
+		cam.global_position = Vector2(float(at[0]), float(at[1]))
+		for i in 20:
+			await get_tree().process_frame
+		var sheet := Image.create_empty(size.x * mini(count, FILM_COLUMNS), size.y * ceili(count / float(FILM_COLUMNS)), false, Image.FORMAT_RGB8)
+		for i in count:
+			await RenderingServer.frame_post_draw
+			var shot := get_viewport().get_texture().get_image()
+			shot.convert(Image.FORMAT_RGB8)
+			sheet.blit_rect(shot, Rect2i((shot.get_size() - size) / 2, size), Vector2i(i % FILM_COLUMNS, i / FILM_COLUMNS) * size)
+			await get_tree().create_timer(every).timeout
+		var file := "%s/%s_%s_%s.png" % [_args.get("out", "user://"), map_name, place_name, _args.get("time", "Afternoon")]
+		sheet.save_png(file)
+		print("SAVED ", file)
 
 
 func _look_at_people(map_name: String) -> void:
