@@ -13,7 +13,7 @@ const TANKS := {
 func get_scene_path() -> String: return "res://Scenes/Map_Scenes/Goldridge_Aquarium.tscn"
 func get_map_data_name() -> String: return "Goldridge_Aquarium"
 func get_bgm_path() -> String: return SoundManagerScript.BGM_GOLDRIDGE_AQUARIUM
-func get_default_spawn() -> Vector2: return Vector2(320, 442)
+func get_default_spawn() -> Vector2: return Vector2(480, 302)
 
 
 func _ready() -> void:

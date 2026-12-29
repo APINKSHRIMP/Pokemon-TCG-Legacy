@@ -377,17 +377,6 @@ def first_tiles():
     return out, places
 
 
-def fx_lines():
-    """What World_Tile_FX.gd needs to know about the fixed tiles."""
-    _, places = first_tiles()
-    lines = []
-    for name, (x, y, w, h) in places.items():
-        kind = WATERS[name][1] if name in WATERS else "gust" if name in GRASSES else "canopy"
-        extra = "".join(", %g" % a for a in WATERS[name][2]) if name in WATERS else ""
-        lines.append('\t\t["%s", %d, %d, %d, %d%s],   # %s' % (kind, x, y, x + w - 1, y + h - 1, extra, name))
-    return "\n".join(lines)
-
-
 class Town(Area):
     def __init__(self, name, cols, rows, seed=7):
         super().__init__(name, cols, rows)

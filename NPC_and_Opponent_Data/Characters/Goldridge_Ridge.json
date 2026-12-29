@@ -19,7 +19,7 @@
       "loop": false
     },
     "E-Card Registrar Xenia": {
-      "at": [1590, 868],
+      "at": [1070, 622],
       "move": "idle_down",
       "says": {
         "meet": ".",
@@ -28,7 +28,7 @@
       "loop": false
     },
     "Points Clerk Isambard": {
-      "at": [1738, 868],
+      "at": [1232, 622],
       "move": "idle_down",
       "says": {
         "meet": "You bring me E-Points, I give you things. I used to do this with money, but the points are shinier. Shall we?",
@@ -37,7 +37,7 @@
       "loop": false
     },
     "Arena Steward Marcelline": {
-      "at": [1480, 880],
+      "at": [1120, 640],
       "move": "idle_down",
       "says": {
         "meet": "I look after the queue. There isn't one just now, so I'm looking after where it goes.",

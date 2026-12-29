@@ -179,9 +179,9 @@ func _champion() -> void:
 	celebrate()
 	SoundManagerScript.play_bgm(SoundManagerScript.BGM_VICTORY)
 	await _show_board()
+	await gather(marker("Announcer"))
 	for who: String in ORDER:
 		friend(who).face_position(player.global_position)
-	await gather(player.global_position)
 	await lines(AFTER)
 	close_box()
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gift_received)

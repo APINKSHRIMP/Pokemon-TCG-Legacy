@@ -10,7 +10,7 @@
   },
   "npcs": {
     "MR.DEBUG": {
-      "at": [1632, 1958],
+      "at": [1190, 1930],
       "move": "idle_down",
       "times": "M,A,E,N",
       "says": {

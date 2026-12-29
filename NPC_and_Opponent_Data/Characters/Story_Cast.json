@@ -3348,8 +3348,8 @@
       },
       "Alexander By The Arena": {
         "at": [
-          1420,
-          930
+          1196,
+          648
         ],
         "move": "idle_down",
         "loop": false,

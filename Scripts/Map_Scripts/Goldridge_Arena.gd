@@ -3,7 +3,7 @@ extends BaseMapScene
 ## is the middle of it), dark until something's on.
 
 const CROWD := 0.92
-const SCREEN := Vector2(440, 128)
+const SCREEN := Vector2(424, 118)
 const SCREEN_INK := Color("9ff7ee")
 const TITLE_SIZE := 30
 const LINE_SIZE := 17
@@ -25,7 +25,7 @@ const CUP_TEXT := "e-CARD CHAMPIONSHIP"
 func get_scene_path() -> String: return "res://Scenes/Map_Scenes/Goldridge_Arena.tscn"
 func get_map_data_name() -> String: return "Goldridge_Arena"
 func get_bgm_path() -> String: return SoundManagerScript.BGM_NEO_TOURNAMENT_HALL
-func get_default_spawn() -> Vector2: return Vector2(320, 442)
+func get_default_spawn() -> Vector2: return Vector2(392, 638)
 
 
 func _ready() -> void:

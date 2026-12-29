@@ -10,6 +10,12 @@ H = 64
 DARK = '#233344'
 BRASS = '#edb366'
 CREAM = '#f6e5bd'
+INK = '#373446'
+STONE = '#ead5b1'
+SLATE = '#49526a'
+FLOOR = 32
+ROOFS = [('#444a65', '#626d87', '#8592a3'), ('#71454a', '#a65b4b', '#d17d58'),
+         ('#344957', '#436778', '#65929a')]
 
 
 def panel(d, x, y, w, h, fill, outline=None):

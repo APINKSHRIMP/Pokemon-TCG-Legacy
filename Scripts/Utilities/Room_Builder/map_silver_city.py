@@ -490,15 +490,3 @@ def city():
 
 
 MAPS = {"Port_Silver": city}
-
-
-def pond(t, cx, cy, rx, ry, water="pond"):
-    """A round garden pond with a stone rim."""
-    d = ImageDraw.Draw(t.ground)
-    for grow, colour in ((6, (92, 100, 104, 255)), (5, (214, 218, 214, 255)), (2, (150, 158, 160, 255)), (0, (44, 92, 122, 255))):
-        d.ellipse((cx - rx - grow, cy - ry - grow, cx + rx + grow, cy + ry + grow), fill=colour)
-    mask = Image.new("L", (rx * 2 + 1, ry * 2 - 3), 0)
-    ImageDraw.Draw(mask).ellipse((0, 0, rx * 2, ry * 2 - 4), fill=255)
-    t.fill(water, cx - rx, cy - ry + 4, cx + rx + 1, cy + ry + 1, mask)
-    t.solid(cx - rx - 4, cy - ry * 0.7, rx * 2 + 8, ry * 1.4)
-    t.solid(cx - rx * 0.7, cy - ry - 2, rx * 1.4, ry * 2)

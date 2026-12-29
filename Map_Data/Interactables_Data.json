@@ -95,29 +95,24 @@
 		"Sign_Castle": "Somebody's written KEEP OUT on the drawbridge. It's four inches wide."
 	},
 	"Goldridge_Harbour": {
-		"Minecarts": "Three old minecarts, full to the top with gold. A little sign says \"IT'S PAINT. SORRY.\"",
-		"Cable_Bench": "There's a brass plate on the bench. \"For Arthur, who said he'd just sit down for a minute.\"",
-		"Terrace_Bench": "It's a good bench. You can see the whole harbour, and somebody's washing.",
-		"Deck": "You can see all the way down to the sea from here. You can also see how many stairs there are.",
-		"Inn_Bench": "Somebody's scratched \"REGISTERED TO DEREK\" into the bench. Underneath it says \"NOT ANY MORE\".",
 		"Platform": "\"PORT SILVER. 4 hours. Please stand behind the line. The other side of the line is a cliff.\"",
+		"Minecarts": "Three old minecarts, full to the top with gold. A little sign says \"IT'S PAINT. SORRY.\"",
+		"Compass": "It's a compass set into the stone. North is up the stairs. So is everything else.",
 		"Stalls": "\"GOLDRIDGE FISH. If it's still moving, it's not for sale.\"",
 		"Stalls_2": "\"ROPE, BUCKETS, HATS. Also fish. Everybody here sells fish.\"",
-		"Compass": "It's a compass set into the stone. North is up the stairs. So is everything else."
+		"Cable_Bench": "There's a brass plate on the bench. \"For Arthur, who said he'd just sit down for a minute.\"",
+		"Terrace_Bench": "It's a good bench. You can see the whole harbour, and somebody's washing.",
+		"Inn_Bench": "Somebody's scratched \"REGISTERED TO DEREK\" into the bench. Underneath it says \"NOT ANY MORE\".",
+		"Deck": "You can see all the way down to the sea from here. You can also see how many stairs there are."
 	},
 	"Goldridge_Cliff": {
 		"Waterfall": "It takes nine seconds for the water to come down. You counted. It's ten if you blink.",
-		"Pond": "\"Please don't throw coins in the pond. The Swanna have started saving up.\"",
-		"Little_Pond": "Something small looks up at you, thinks about it, and goes back down.",
 		"Rail": "You look over the rail. That's a long way down. The rail feels quite old."
 	},
 	"Goldridge_Ridge": {
-		"Weather": "\"GOLDRIDGE WEATHER STATION. Today: wind. Tomorrow: the same wind, coming back.\"",
-		"Stage": "There's a lot of confetti between the boards. It'll be here for years.",
-		"Stones": "It's an old standing stone. Somebody's carved a little square into it, with a picture in the top half. It looks a lot like a card.",
-		"Stones_2": "The stone's a bit warm. A sign says \"PLEASE DON'T LICK THE STONES\".",
 		"Telescope": "It costs $1 to look through the telescope. It's pointing at the other telescope.",
-		"Telescope_2": "It costs $1 to look through the telescope. It's pointing at the other telescope."
+		"Telescope_2": "It costs $1 to look through the telescope. It's pointing at the other telescope.",
+		"Stones": "It's an old standing stone, or it was, before it sat down. Somebody's carved a little square into it, with a picture in the top half. It looks a lot like a card."
 	},
 	"Goldridge_Mine": {
 		"Crystals": "You can see about forty of yourself in the crystal. Thirty-nine of them are doing the same thing as you.",
@@ -126,9 +121,7 @@
 		"Stream": "Something's shining in the stream. It's a bottle top. The one next to it is a bottle top as well."
 	},
 	"Goldridge_Inn": {
-		"Fire": "The fire's been lit since the inn opened. Nobody's ever found out how to put it out.",
-		"Pans": "Three gold pans on the wall. One has a hole in it. That's the one that belonged to the man who found nothing.",
-		"Chest": "It's a prize wheel. It's got two prizes on it. They're both soup."
+		"Fire": "The fire's been lit since the inn opened. Nobody's ever found out how to put it out."
 	},
 	"Goldridge_Inn_Room": {
 		"TV": "There's nothing on."
