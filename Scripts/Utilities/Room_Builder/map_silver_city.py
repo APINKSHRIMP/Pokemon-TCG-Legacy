@@ -473,10 +473,7 @@ def port(t):
     crane = drawn("1b_cranes", 1, 226)
     for x in (230, 560, 880):
         t.build(crane, x, 2070, depth=112, inset=8, solid=False)
-        for side in (-100, 76):
-            t.solid(x + side, 1958, 28, 34)
-            t.solid(x + side, 2040, 28, 28)
-        t.solid(x - 100, 2008, 204, 34)
+        t.solid(x - 100, 1836, 204, 232)
         t.take(x - 116, 1670, x + 116, 2070)
     small = flip(drawn("1b_cranes", 2, 78))
     t.build(small, 1490, 2112, depth=90, inset=6)

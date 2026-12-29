@@ -8,6 +8,7 @@ extends BaseMapScene
 const SCENE_PATH = "res://Scenes/Map_Scenes/Gym_Plaza.tscn"
 
 const DEFAULT_SPAWN_POSITION             = Vector2(1763, 1810)
+const LAMPS := 0.62       # how bright the forest's lamps are here
 
 func get_scene_path() -> String:     return SCENE_PATH
 ## The same tracks as the Gym Challenge Reception, so the music runs on through the door, plus
@@ -56,6 +57,7 @@ func set_time_of_day(time: String) -> void:
 	east.get_node("SHADOW_VERTICAL").visible = not is_night
 
 	# Lamps come on at dusk; Time_Of_Day_Grade.lights_strength() fades them up through Evening.
-	if not (is_night or time == "Evening"):
-		for lamp in find_children("ForestLamp*"):
-			lamp.get_node("PointLight2D2").visible = false
+	for lamp in find_children("ForestLamp*"):
+		var light := lamp.get_node("PointLight2D2") as PointLight2D
+		light.visible = is_night or time == "Evening"
+		light.energy *= LAMPS

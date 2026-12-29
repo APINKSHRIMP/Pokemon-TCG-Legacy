@@ -184,7 +184,7 @@
       ]
     },
     "Taxi Driver Mo": {
-      "at": [2270, 1600],
+      "at": [2296, 1600],
       "move": {
         "pattern": "random_wander",
         "radius": 20,
@@ -320,7 +320,7 @@
       ]
     },
     "Orange Seller's Son Marco": {
-      "at": [1704, 1932],
+      "at": [1722, 1932],
       "move": "idle_right_random",
       "says": {
         "meet": "My dad grows oranges on the next island over. He says these islands have the best in the whole world, and I'm not arguing. I've had eleven today.",

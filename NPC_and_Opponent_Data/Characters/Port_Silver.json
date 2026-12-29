@@ -135,7 +135,7 @@
       }
     },
     "Dock Crane Operator": {
-      "at": [692, 2000],
+      "at": [682, 2000],
       "days": "1-7",
       "times": "M,A",
       "move": "idle_random",

@@ -388,7 +388,7 @@ def station():
     for x in (188, 292):
         r.solid(x, 112, 16, 30)
     r.marker("Station_Staff", 248, 135)
-    r.hang(led_board([("CELESTE", "HERE", False), ("CELESTE", "LATE", True), ("GOLDENROD", "SOON", False)], 96), 248, 81)
+    r.hang(led_board([("CELESTE", "HERE", False), ("GOLDRIDGE", "LATE", True), ("GOLDENROD", "SOON", False)], 96), 248, 81)
     # somewhere to wait
     bench = drawn(TRAINS, 5, 48)
     for x in (52, 116):
