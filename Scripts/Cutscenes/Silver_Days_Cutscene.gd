@@ -9,6 +9,8 @@ const RUN := 150.0
 const PYJAMAS := "1Ellie_Pyjamas"
 const OLLY_AT_HOME := "1Olly_Jeans"
 const BILL_LEFT_FLAG := "bill_left"
+## From in front of a platform's gates to behind them.
+const THROUGH_THE_GATE := -52.0
 
 const DINNER_ONE := [
 	["Olly", "There they are! Sit down, sit down. I've ordered."],
@@ -290,7 +292,7 @@ func run_bill_leaves() -> void:
 	alex.face_position(bill.global_position)
 	await lines(BILL_BACK)
 	close_box()
-	await _board(platform + Vector2(110, 0))
+	await _board(marker(Travel.PLATFORM_2_MARKER))
 	alex.face_position(player.global_position)
 	await lines(BILL_GONE)
 	close_box()
@@ -303,7 +305,7 @@ func run_bill_leaves() -> void:
 func _board(at: Vector2) -> void:
 	var bill := friend("Bill")
 	await walk_person("Bill", at)
-	await bill.glide_path([bill.global_position + Vector2(0, -14)], PARTY_SPEED)
+	await bill.glide_path([bill.global_position + Vector2(0, THROUGH_THE_GATE)], PARTY_SPEED)
 	var tween := bill.create_tween()
 	tween.tween_property(bill, "modulate:a", 0.0, 0.25)
 	await tween.finished

@@ -122,7 +122,7 @@ wait; ls "$OUT" | wc -l
 ```
 
 - **By night:** put `TIME=Night` in front of the first line (`TIME=Night; cd ...`).
-- **Close-ups:** add `--at=X,Y --zoom=1.5` (one map and one point per run, at most three runs at once). The window is 3840 x 1080, so that shows 2560 x 720 of the map. Sizes: Port Silver 4096 x 2560, lake 3200 x 2240, Goldridge harbour 3200 x 2400, ridge 2400 x 1600, island 2048 x 1536, cliff 2000 x 1200, mine 1200 x 800.
+- **Close-ups:** add `--at=X,Y --zoom=1.5` (one map and one point per run, at most three runs at once). The window is 3840 x 1080, so that shows 2560 x 720 of the map. Sizes: Port Silver 3520 x 2400, lake 3200 x 2240, Goldridge harbour 3200 x 2400, ridge 2400 x 1600, island 2048 x 1536, cliff 2000 x 1200, mine 1200 x 800.
 - The arena and the Neo hall only fill up on the day of an event. That's right.
 
 ## 5. The story

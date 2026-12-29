@@ -10,7 +10,7 @@
   },
   "npcs": {
     "MR.DEBUG": {
-      "at": [150, 952],
+      "at": [150, 930],
       "move": "idle_down",
       "times": "M,A,E,N",
       "says": {
@@ -28,7 +28,7 @@
       "loop": false
     },
     "Fountain Painter": {
-      "at": [2200, 1284],
+      "at": [1824, 1380],
       "days": "1-7",
       "times": "M,A",
       "move": "idle_left",
@@ -38,7 +38,7 @@
       }
     },
     "Silver Traffic Warden": {
-      "at": [2549, 672],
+      "at": [3034, 864],
       "days": "1-7",
       "times": "M,A,E",
       "move": "idle_up",
@@ -48,7 +48,7 @@
       }
     },
     "Bakushin Window Cleaner": {
-      "at": [2664, 1312],
+      "at": [2636, 1470],
       "days": "1,3,5-7",
       "times": "M,A",
       "move": "idle_up",
@@ -58,7 +58,7 @@
       }
     },
     "Bakushin Employee": {
-      "at": [2590, 1352],
+      "at": [2560, 1503],
       "days": "1-3,5-6",
       "times": "A,E",
       "move": {
@@ -75,7 +75,7 @@
       }
     },
     "Tourist With A Map": {
-      "at": [1716, 300],
+      "at": [1740, 200],
       "days": "1-3",
       "times": "M,A",
       "move": "idle_up",
@@ -85,7 +85,7 @@
       }
     },
     "Statue Man": {
-      "at": [1836, 1066],
+      "at": [1806, 1150],
       "days": "1-7",
       "times": "A,E",
       "move": "idle_down",
@@ -95,7 +95,7 @@
       }
     },
     "Square Busker": {
-      "at": [2176, 1036],
+      "at": [2176, 1062],
       "days": "1-7",
       "times": "E,N",
       "move": "idle_down",
@@ -105,7 +105,7 @@
       }
     },
     "Neo Cup Painter": {
-      "at": [1960, 1400],
+      "at": [1936, 1440],
       "days": "1-7",
       "times": "M,A",
       "move": "idle_up",
@@ -115,7 +115,7 @@
       }
     },
     "First In The Queue": {
-      "at": [1862, 1400],
+      "at": [2170, 1503],
       "days": "1-7",
       "times": "A,E,N",
       "move": "idle_random",
@@ -125,7 +125,7 @@
       }
     },
     "Bus Stop Man": {
-      "at": [1286, 846],
+      "at": [1386, 892],
       "days": "1-7",
       "times": "M,A,E",
       "move": "idle_random",
@@ -135,7 +135,7 @@
       }
     },
     "Dock Crane Operator": {
-      "at": [880, 1986],
+      "at": [692, 2000],
       "days": "1-7",
       "times": "M,A",
       "move": "idle_random",
@@ -145,7 +145,7 @@
       }
     },
     "Dock Container Counter": {
-      "at": [1110, 1950],
+      "at": [1264, 1946],
       "days": "1,3-4,6-7",
       "times": "M,A,E",
       "move": {
@@ -162,7 +162,7 @@
       }
     },
     "Dock Sailor With The Crate": {
-      "at": [214, 1716],
+      "at": [1284, 1836],
       "days": "1-3,5,7",
       "times": "M,A",
       "move": "idle_random",
@@ -172,7 +172,7 @@
       }
     },
     "Rock Pool Kid": {
-      "at": [2780, 1570],
+      "at": [2840, 1734],
       "days": "1-7",
       "times": "M,A",
       "move": "idle_random",
@@ -182,7 +182,7 @@
       }
     },
     "Rock Pool Regular": {
-      "at": [3440, 1500],
+      "at": [2990, 2012],
       "days": "1-7",
       "times": "A,E",
       "move": "idle_down",
@@ -192,7 +192,7 @@
       }
     },
     "Row House Gardener": {
-      "at": [960, 650],
+      "at": [420, 650],
       "days": "1-7",
       "times": "M,A",
       "move": {
@@ -209,7 +209,7 @@
       }
     },
     "City Jogger Petra": {
-      "at": [1700, 360],
+      "at": [1760, 330],
       "days": "1,3,5-7",
       "times": "M,E",
       "move": {
@@ -231,7 +231,7 @@
       }
     },
     "Night Shift Baker": {
-      "at": [1148, 1378],
+      "at": [930, 1503],
       "days": "1-7",
       "times": "N",
       "move": "idle_random",
@@ -241,7 +241,7 @@
       }
     },
     "Moon Watcher": {
-      "at": [1960, 2030],
+      "at": [2006, 2160],
       "days": "1-7",
       "times": "N",
       "move": "idle_down",
@@ -251,7 +251,7 @@
       }
     },
     "Lost Delivery Driver": {
-      "at": [2690, 434],
+      "at": [520, 652],
       "days": "1,3,5,7",
       "times": "A,E",
       "move": "idle_random",
@@ -263,7 +263,7 @@
   },
   "opponents": {
     "School Kid Alfie": {
-      "at": [2140, 1300],
+      "at": [2096, 1150],
       "move": "idle_random",
       "says": {
         "meet": "I found this deck on a bench. I've looked everywhere for the owner. Well, I've looked behind the bench.",
@@ -284,20 +284,20 @@
         {
           "days": "5",
           "times": "M",
-          "at": [1350, 800],
+          "at": [1290, 892],
           "move": "idle_down"
         },
         {
           "days": "7",
           "times": "A",
-          "at": [1350, 800],
+          "at": [1290, 892],
           "move": "idle_down"
         }
       ],
       "sleeve": "1_Default_Japanese_Old"
     },
     "Rounders Captain Barney": {
-      "at": [1010, 960],
+      "at": [960, 908],
       "move": "idle_random",
       "says": {
         "meet": "There was a queue for the bus, so I got on at the front of it. Apparently that's frowned upon.",
@@ -318,18 +318,18 @@
         {
           "days": "4",
           "times": "M",
-          "at": [2900, 1190]
+          "at": [3024, 1200]
         },
         {
           "days": "7",
           "times": "A",
-          "at": [2900, 1190]
+          "at": [3024, 1200]
         }
       ],
       "sleeve": "Pokeball_3"
     },
     "Karate Student Hiroshi": {
-      "at": [660, 930],
+      "at": [620, 924],
       "move": "idle_right",
       "says": {
         "meet": "I've kicked this lamp post a thousand times today. Neither of us is getting anywhere.",
@@ -346,7 +346,7 @@
         {
           "days": "3",
           "times": "A",
-          "at": [2480, 1664],
+          "at": [2400, 1664],
           "move": "idle_random"
         },
         {
@@ -356,14 +356,14 @@
         {
           "days": "7",
           "times": "M",
-          "at": [2480, 1664],
+          "at": [2400, 1664],
           "move": "idle_random"
         }
       ],
       "sleeve": "Katakana"
     },
     "Little Lottie": {
-      "at": [2100, 1130],
+      "at": [1720, 1460],
       "move": "idle_random",
       "says": {
         "meet": "TOOT! Grandad gave me this whistle. Mummy isn't talking to Grandad.",
@@ -384,18 +384,18 @@
         {
           "days": "5",
           "times": "A",
-          "at": [2180, 1510]
+          "at": [2050, 1503]
         },
         {
           "days": "6",
           "times": "M",
-          "at": [2180, 1510]
+          "at": [2050, 1503]
         }
       ],
       "sleeve": "Chibis"
     },
     "Shop Assistant Priya": {
-      "at": [910, 1186],
+      "at": [890, 1048],
       "move": "idle_down",
       "says": {
         "meet": "Don't move! There's a coin by your foot and I've only got four hundred more to pick up.",
@@ -412,13 +412,13 @@
         {
           "days": "3",
           "times": "E",
-          "at": [1330, 1378],
+          "at": [1360, 1503],
           "move": "idle_random"
         },
         {
           "days": "5",
           "times": "M",
-          "at": [1330, 1378],
+          "at": [1360, 1503],
           "move": "idle_random"
         },
         {
@@ -429,7 +429,7 @@
       "sleeve": "24_Pikachu"
     },
     "School Kid Martha": {
-      "at": [2030, 690],
+      "at": [2152, 894],
       "move": "idle_down",
       "says": {
         "meet": "My homework's under this ink somewhere. It was about neatness.",
@@ -446,7 +446,7 @@
         {
           "days": "4,5",
           "times": "M",
-          "at": [1700, 1200]
+          "at": [1690, 1165]
         },
         {
           "days": "6",
@@ -456,7 +456,7 @@
       "sleeve": "Van_Gogh_Smeargle"
     },
     "Grower Bramley": {
-      "at": [1590, 1330],
+      "at": [1590, 1503],
       "move": "idle_random",
       "says": {
         "meet": "Pick your own strawberries, $2 a punnet! You'd be amazed how many people pay to do my job for me.",
@@ -477,18 +477,18 @@
         {
           "days": "4",
           "times": "M",
-          "at": [1950, 566]
+          "at": [2212, 1262]
         },
         {
           "days": "7",
           "times": "E",
-          "at": [1950, 566]
+          "at": [2212, 1262]
         }
       ],
       "sleeve": "Van_Gogh_Sunflora"
     },
     "Twins Bea and Dee": {
-      "at": [2156, 1336],
+      "at": [1920, 1330],
       "move": "idle_random",
       "says": {
         "meet": "We're knitting one scarf from both ends. We've met in the middle and now we can't get out.",
@@ -505,18 +505,18 @@
         {
           "days": "3",
           "times": "M",
-          "at": [3420, 1210]
+          "at": [3440, 1046]
         },
         {
           "days": "5",
           "times": "A",
-          "at": [3420, 1210]
+          "at": [3440, 1046]
         }
       ],
       "sleeve": "PikachuPikachu"
     },
     "Bird Lady Mavis": {
-      "at": [1900, 872],
+      "at": [1888, 894],
       "move": "idle_random",
       "says": {
         "meet": "I only came out with one bag of seed. That was in the spring.",
@@ -537,18 +537,18 @@
         {
           "days": "4",
           "times": "M",
-          "at": [1500, 594]
+          "at": [1726, 640]
         },
         {
           "days": "5",
           "times": "A",
-          "at": [1500, 594]
+          "at": [1726, 640]
         }
       ],
       "sleeve": "Onions_Far"
     },
     "Swimmer Dominic": {
-      "at": [2960, 1452],
+      "at": [2960, 1724],
       "move": "idle_random",
       "says": {
         "meet": "There's a foam party in that rock pool! It's just me and a Staryu so far, but it's early.",
@@ -569,18 +569,18 @@
         {
           "days": "6",
           "times": "N",
-          "at": [2700, 1720]
+          "at": [2832, 1790]
         },
         {
           "days": "7",
           "times": "E",
-          "at": [2700, 1720]
+          "at": [2832, 1790]
         }
       ],
       "sleeve": "Ludicolo"
     },
     "Ranger Heather": {
-      "at": [1840, 1650],
+      "at": [1960, 1664],
       "move": "idle_random",
       "says": {
         "meet": "I'm the early warning system. So far I've warned people about rain, a loose drain and you.",
@@ -597,7 +597,7 @@
         {
           "days": "3",
           "times": "M",
-          "at": [3300, 890]
+          "at": [3420, 900]
         },
         {
           "days": "5",
@@ -606,13 +606,13 @@
         {
           "days": "7",
           "times": "N",
-          "at": [3300, 890]
+          "at": [3420, 900]
         }
       ],
       "sleeve": "Mew_4"
     },
     "Glider Felix": {
-      "at": [3440, 794],
+      "at": [3010, 1700],
       "move": "idle_random",
       "says": {
         "meet": "I jumped off the top of the Bakushin tower. They'd like me to stop doing that.",
@@ -629,18 +629,18 @@
         {
           "days": "3",
           "times": "A",
-          "at": [1290, 1740]
+          "at": [1610, 1850]
         },
         {
           "days": "5",
           "times": "M",
-          "at": [1290, 1740]
+          "at": [1610, 1850]
         }
       ],
       "sleeve": "Pikachu_Sky"
     },
     "Nursery Worker Bryony": {
-      "at": [1390, 962],
+      "at": [1360, 1050],
       "move": "idle_random",
       "says": {
         "meet": "Nap time went brilliantly today. The children didn't sleep, but I had a lovely one.",
@@ -657,18 +657,18 @@
         {
           "days": "3",
           "times": "E",
-          "at": [770, 594]
+          "at": [760, 652]
         },
         {
           "days": "4",
           "times": "N",
-          "at": [770, 594]
+          "at": [760, 652]
         }
       ],
       "sleeve": "Blissey"
     },
     "Actress Genevieve": {
-      "at": [2650, 960],
+      "at": [2740, 1060],
       "move": "idle_random",
       "says": {
         "meet": "Act one, scene one. A stranger approaches. They're a bit shorter than I'd imagined.",
@@ -689,18 +689,18 @@
         {
           "days": "6",
           "times": "E",
-          "at": [2140, 874]
+          "at": [2290, 898]
         },
         {
           "days": "7",
           "times": "A",
-          "at": [2140, 874]
+          "at": [2290, 898]
         }
       ],
       "sleeve": "Opening_Scene"
     },
     "Rich Boy Rafferty": {
-      "at": [3340, 1470],
+      "at": [3318, 1756],
       "move": "idle_random",
       "says": {
         "meet": "My fishing rod cost more than that boat. I haven't caught anything, but I've done it in style.",
@@ -717,13 +717,13 @@
         {
           "days": "4,6",
           "times": "N",
-          "at": [1962, 1760]
+          "at": [2130, 1866]
         }
       ],
       "sleeve": "Gholdengo_3"
     },
     "Runner Keiko": {
-      "at": [2470, 985],
+      "at": [2350, 1050],
       "move": {
         "pattern": "route",
         "speed": 110,
@@ -731,20 +731,20 @@
         "steps": [
           {
             "to": [
-              685,
+              550,
               0
             ]
           },
           {
             "to": [
-              685,
-              496
+              550,
+              340
             ]
           },
           {
             "to": [
-              0,
-              496
+              550,
+              0
             ]
           }
         ]
@@ -769,7 +769,7 @@
       "sleeve": "Pikachu_Drawing"
     },
     "Street Cleaner Gordon": {
-      "at": [2430, 850],
+      "at": [2440, 1050],
       "move": {
         "pattern": "random_wander",
         "speed": 30,
@@ -797,18 +797,18 @@
         {
           "days": "6",
           "times": "A",
-          "at": [1000, 1378]
+          "at": [1040, 1503]
         },
         {
           "days": "7",
           "times": "E",
-          "at": [1000, 1378]
+          "at": [1040, 1503]
         }
       ],
       "sleeve": "Onions_Far_G"
     },
     "Proud Dad Geoff": {
-      "at": [2100, 1130],
+      "at": [1720, 1460],
       "move": "idle_random",
       "says": {
         "meet": "He wanted a shoulder ride. That was on Tuesday.",
@@ -829,18 +829,18 @@
         {
           "days": "6",
           "times": "A",
-          "at": [2600, 1590]
+          "at": [2340, 1710]
         },
         {
           "days": "7",
           "times": "M",
-          "at": [2600, 1590]
+          "at": [2340, 1710]
         }
       ],
       "sleeve": "Charizard_Comic"
     },
     "Cheeky Kid Ralph": {
-      "at": [3096, 790],
+      "at": [3200, 1060],
       "move": "idle_random",
       "says": {
         "meet": "These are my apples. I found them on a tree, in a garden, behind a wall.",
@@ -857,12 +857,12 @@
         {
           "days": "4",
           "times": "M",
-          "at": [1130, 594]
+          "at": [620, 652]
         },
         {
           "days": "5",
           "times": "A",
-          "at": [1130, 594]
+          "at": [620, 652]
         },
         {
           "days": "6",
@@ -872,7 +872,7 @@
       "sleeve": "Pikachu_Yurutoo"
     },
     "Fairy Tilly": {
-      "at": [3250, 1450],
+      "at": [3240, 1732],
       "move": "idle_random",
       "says": {
         "meet": "I'm a real fairy. I can fly off that wall, but Mum says not on a school day.",
@@ -889,7 +889,7 @@
         {
           "days": "4",
           "times": "A",
-          "at": [1900, 872]
+          "at": [1888, 894]
         },
         {
           "days": "5",
@@ -898,13 +898,13 @@
         {
           "days": "7",
           "times": "E",
-          "at": [1900, 872]
+          "at": [1888, 894]
         }
       ],
       "sleeve": "Cleffa"
     },
     "Maths Teacher Mr Pemberton": {
-      "at": [1890, 700],
+      "at": [1790, 800],
       "move": "idle_random",
       "says": {
         "meet": "If I've got six cards and you take away four, what have I got? A grudge.",
@@ -925,18 +925,18 @@
         {
           "days": "4",
           "times": "E",
-          "at": [1430, 560]
+          "at": [1780, 700]
         },
         {
           "days": "7",
           "times": "M",
-          "at": [1430, 560]
+          "at": [1780, 700]
         }
       ],
       "sleeve": "Unown"
     },
     "Hedge Trimmer Linden": {
-      "at": [2760, 440],
+      "at": [840, 652],
       "move": "idle_up",
       "says": {
         "meet": "It was going to be a Ponyta. Then I sneezed. It's a hedge now.",
@@ -953,7 +953,7 @@
         {
           "days": "4,5",
           "times": "E",
-          "at": [2100, 560]
+          "at": [2284, 1262]
         },
         {
           "days": "6",
@@ -963,7 +963,7 @@
       "sleeve": "Type_Green"
     },
     "Estate Agent Portia": {
-      "at": [1040, 594],
+      "at": [930, 652],
       "move": "idle_random",
       "says": {
         "meet": "One bedroom, very cosy, lovely sea view. You can see the sea if you stand in the bath.",
@@ -984,13 +984,13 @@
         {
           "days": "5,6",
           "times": "E",
-          "at": [3226, 790]
+          "at": [3330, 1060]
         }
       ],
       "sleeve": "Pokemon_Blocks"
     },
     "School Kid Harvey": {
-      "at": [1282, 1378],
+      "at": [1270, 1503],
       "move": "idle_random",
       "says": {
         "meet": "I've put nineteen coins in the claw machine to win a keyring. It's a really good keyring.",
@@ -1007,7 +1007,7 @@
         {
           "days": "3,4",
           "times": "E",
-          "at": [1620, 1250]
+          "at": [1700, 1370]
         },
         {
           "days": "7",
@@ -1017,7 +1017,7 @@
       "sleeve": "Eeveelutions_Sprite"
     },
     "Swimmer Jodie": {
-      "at": [2520, 1580],
+      "at": [2790, 1714],
       "move": "idle_random",
       "says": {
         "meet": "The timetable says the tide's due at quarter past. It's never late, unlike the trains.",
@@ -1034,18 +1034,18 @@
         {
           "days": "4",
           "times": "A",
-          "at": [3300, 1800]
+          "at": [3300, 1700]
         },
         {
           "days": "5",
           "times": "E",
-          "at": [3300, 1800]
+          "at": [3300, 1700]
         }
       ],
       "sleeve": "Latias_Latios_3"
     },
     "Strongman Gunther": {
-      "at": [1400, 1760],
+      "at": [1860, 1850],
       "move": "idle_random",
       "says": {
         "meet": "We've got the tug of war final on Sunday. The other team's got a tugboat.",
@@ -1062,7 +1062,7 @@
         {
           "days": "4,7",
           "times": "N",
-          "at": [560, 1950]
+          "at": [1100, 2036]
         },
         {
           "days": "6",
@@ -1072,7 +1072,7 @@
       "sleeve": "Machamp"
     },
     "Electrician Dean": {
-      "at": [2980, 1000],
+      "at": [3060, 1060],
       "move": "idle_random",
       "says": {
         "meet": "I fixed all these street lights. Except that one. We don't talk about that one.",
@@ -1089,7 +1089,7 @@
         {
           "days": "3,6",
           "times": "N",
-          "at": [2810, 830]
+          "at": [3190, 864]
         },
         {
           "days": "4",
@@ -1099,7 +1099,7 @@
       "sleeve": "Pikachu_Kzzzap_Black"
     },
     "Cabbie Vernon": {
-      "at": [220, 952],
+      "at": [240, 926],
       "move": "idle_down",
       "says": {
         "meet": "I'd run you across town, but the kettle's just gone on. You can't rush a kettle.",
@@ -1116,13 +1116,13 @@
         {
           "days": "5,7",
           "times": "N",
-          "at": [400, 952]
+          "at": [420, 926]
         }
       ],
       "sleeve": "24_Larvitar"
     },
     "Clubber Saskia": {
-      "at": [1010, 960],
+      "at": [960, 908],
       "move": "idle_random",
       "says": {
         "meet": "My feet hurt, my ears are ringing and the night bus is only a rumour. Best night ever.",
@@ -1143,18 +1143,18 @@
         {
           "days": "5",
           "times": "E",
-          "at": [2520, 1364]
+          "at": [2640, 1503]
         },
         {
           "days": "7",
           "times": "N",
-          "at": [2520, 1364]
+          "at": [2640, 1503]
         }
       ],
       "sleeve": "Umbreon_Chib"
     },
     "Swimmer Orla": {
-      "at": [2960, 1452],
+      "at": [2960, 1724],
       "move": "idle_random",
       "says": {
         "meet": "The lido's shut for water damage. I've read the notice twice.",
@@ -1171,7 +1171,7 @@
       "sleeve": "Totodile"
     },
     "Camper Elspeth": {
-      "at": [1500, 594],
+      "at": [1726, 640],
       "move": "idle_random",
       "says": {
         "meet": "My tent sleeps four. That's three more than I managed.",
@@ -1188,7 +1188,7 @@
       "sleeve": "Spinarak"
     },
     "Cameraman Ivor": {
-      "at": [2140, 1300],
+      "at": [2096, 1150],
       "move": "idle_random",
       "says": {
         "meet": "I filmed a whole wedding with the lens cap on.",
@@ -1199,30 +1199,30 @@
       },
       "when": [
         {"days": "3", "times": "M,A"},
-        {"days": "4", "times": "M", "at": [1960, 872]},
-        {"days": "6", "times": "M", "at": [1860, 600]}
+        {"days": "4", "times": "M", "at": [1664, 892]},
+        {"days": "6", "times": "M", "at": [1780, 560]}
       ],
       "sleeve": "Ninetales"
     },
     "Cyclist Torquil": {
-      "at": [3226, 790],
+      "at": [3330, 1060],
       "move": "idle_random",
       "says": {
         "meet": "I've fitted a dynamo to my bike to charge the lights.",
-        "repeat": "It's the only reason I keep going uphill.",
+        "repeat": "It's the only reason I keep pedalling.",
         "first_win": "You've left me standing.",
         "rematch_win": "I'll need another gear.",
         "loss": "All downhill from here."
       },
       "when": [
         {"days": "3", "times": "M,A"},
-        {"days": "4", "times": "A", "at": [2900, 1190]},
+        {"days": "4", "times": "A", "at": [3024, 1200]},
         {"days": "7", "times": "M"}
       ],
       "sleeve": "Lightning_ETB"
     },
     "Reporter Fenella": {
-      "at": [1400, 1760],
+      "at": [1860, 1850],
       "move": "idle_random",
       "says": {
         "meet": "I'm covering the ferry strike. Both ferries have turned up.",
@@ -1239,7 +1239,7 @@
       "sleeve": "Unown"
     },
     "Constable Barnabas": {
-      "at": [1960, 872],
+      "at": [1664, 892],
       "move": "idle_random",
       "says": {
         "meet": "Somebody's handed in a single roller skate.",
@@ -1256,7 +1256,7 @@
       "sleeve": "Machamp"
     },
     "Supporter Angharad": {
-      "at": [2140, 874],
+      "at": [2290, 898],
       "move": "idle_random",
       "says": {
         "meet": "I knitted a scarf for the relay team.",
@@ -1267,30 +1267,30 @@
       },
       "when": [
         {"days": "3", "times": "A,E"},
-        {"days": "4", "times": "M", "at": [1900, 872]},
-        {"days": "5", "times": "M", "at": [1900, 872]}
+        {"days": "4", "times": "M", "at": [1888, 894]},
+        {"days": "5", "times": "M", "at": [1888, 894]}
       ],
       "sleeve": "Van_Gogh_Sunflora"
     },
     "Skier Solveig": {
-      "at": [2520, 1580],
+      "at": [2790, 1714],
       "move": "idle_random",
       "says": {
         "meet": "I've come to complain about the snow report.",
-        "repeat": "It says powder. That's sand.",
+        "repeat": "It says powder. That's rock.",
         "first_win": "I went straight through the netting.",
         "rematch_win": "You've shaved seconds off that.",
         "loss": "I think that merits a little flag."
       },
       "when": [
         {"days": "3", "times": "A,E"},
-        {"days": "5", "times": "M", "at": [2960, 1452]},
-        {"days": "6", "times": "A", "at": [2960, 1452]}
+        {"days": "5", "times": "M", "at": [2960, 1724]},
+        {"days": "6", "times": "A", "at": [2960, 1724]}
       ],
       "sleeve": "Wailord"
     },
     "Scientist Oswin": {
-      "at": [1590, 1330],
+      "at": [1590, 1503],
       "move": "idle_random",
       "says": {
         "meet": "My kiln's finally hot enough. Now I can't remember what I made.",
@@ -1307,7 +1307,7 @@
       "sleeve": "Charmander_ETB"
     },
     "Teacher Morwen": {
-      "at": [1860, 600],
+      "at": [1780, 560],
       "move": "idle_random",
       "says": {
         "meet": "I've had to give my glasses their own peg in class.",
@@ -1318,13 +1318,13 @@
       },
       "when": [
         {"days": "3", "times": "A,E"},
-        {"days": "4", "times": "A", "at": [1960, 872]},
-        {"days": "7", "times": "M", "at": [1960, 872]}
+        {"days": "4", "times": "A", "at": [1664, 892]},
+        {"days": "7", "times": "M", "at": [1664, 892]}
       ],
       "sleeve": "Slowpoke_2"
     },
     "Collector Llewelyn": {
-      "at": [2760, 440],
+      "at": [840, 652],
       "move": "idle_random",
       "says": {
         "meet": "I bought a doorbell that plays the local anthem.",
@@ -1341,7 +1341,7 @@
       "sleeve": "Electrode"
     },
     "Veteran Wilfred": {
-      "at": [220, 952],
+      "at": [240, 926],
       "move": "idle_random",
       "says": {
         "meet": "I can sleep standing up on the train.",
@@ -1358,7 +1358,7 @@
       "sleeve": "Energy_Fighting"
     },
     "Paddler Kitto": {
-      "at": [3250, 1450],
+      "at": [3240, 1732],
       "move": "idle_random",
       "says": {
         "meet": "I jumped in so hard I got the lifeguard wet.",
@@ -1369,13 +1369,13 @@
       },
       "when": [
         {"days": "3", "times": "E"},
-        {"days": "6", "times": "M", "at": [2960, 1452]},
-        {"days": "4", "times": "M", "at": [2960, 1452]}
+        {"days": "6", "times": "M", "at": [2960, 1724]},
+        {"days": "4", "times": "M", "at": [2960, 1724]}
       ],
       "sleeve": "Poliwrath"
     },
     "Lass Anwen": {
-      "at": [520, 900],
+      "at": [540, 922],
       "move": "idle_random",
       "says": {
         "meet": "My alarm clock wakes next door before it wakes me.",
@@ -1386,13 +1386,13 @@
       },
       "when": [
         {"days": "3", "times": "A,E"},
-        {"days": "7", "times": "M", "at": [770, 594]},
-        {"days": "6", "times": "N", "at": [770, 594]}
+        {"days": "7", "times": "M", "at": [760, 652]},
+        {"days": "6", "times": "N", "at": [760, 652]}
       ],
       "sleeve": "Wigglytuff"
     },
     "Beautician Leonora": {
-      "at": [1010, 960],
+      "at": [960, 908],
       "move": "idle_random",
       "says": {
         "meet": "I've put heated insoles in my best shoes.",
@@ -1409,10 +1409,10 @@
       "sleeve": "Arcanine"
     },
     "Trainer Catrin": {
-      "at": [1960, 872],
+      "at": [1664, 892],
       "move": "idle_random",
       "says": {
-        "meet": "I've started timing my runs up the hill.",
+        "meet": "I've started timing my runs up to the lake.",
         "repeat": "My best time includes a stop for chips.",
         "first_win": "You've set a new course record.",
         "rematch_win": "I didn't even get the chips out.",
@@ -1426,7 +1426,7 @@
       "sleeve": "Mew_3"
     },
     "Guide Cadwaladr": {
-      "at": [2300, 1520],
+      "at": [2290, 1503],
       "move": "idle_random",
       "says": {
         "meet": "My walking tour's lost eight people since the bakery.",
@@ -1437,13 +1437,13 @@
       },
       "when": [
         {"days": "3", "times": "A,E"},
-        {"days": "4", "times": "M", "at": [2180, 1510]},
-        {"days": "5", "times": "M", "at": [2180, 1510]}
+        {"days": "4", "times": "M", "at": [2050, 1503]},
+        {"days": "5", "times": "M", "at": [2050, 1503]}
       ],
       "sleeve": "Lucario"
     },
     "Swimmer Huw": {
-      "at": [2960, 1452],
+      "at": [2960, 1724],
       "move": "idle_random",
       "says": {
         "meet": "I've washed my trunks with a red sock.",
@@ -1454,13 +1454,13 @@
       },
       "when": [
         {"days": "3", "times": "E,N"},
-        {"days": "4", "times": "E", "at": [3250, 1450]},
+        {"days": "4", "times": "E", "at": [3240, 1732]},
         {"days": "7", "times": "M"}
       ],
       "sleeve": "Lapras_2"
     },
     "Collector Osric": {
-      "at": [520, 900],
+      "at": [540, 922],
       "move": "idle_random",
       "says": {
         "meet": "There's a spider living in my bicycle basket.",
@@ -1477,7 +1477,7 @@
       "sleeve": "Bulbasaur"
     },
     "Trainer Alwyn": {
-      "at": [3226, 790],
+      "at": [3330, 1060],
       "move": "idle_random",
       "says": {
         "meet": "I can see the lighthouse from my bedroom.",
@@ -1494,7 +1494,7 @@
       "sleeve": "Magnemite"
     },
     "Pupil Eirlys": {
-      "at": [770, 594],
+      "at": [760, 652],
       "move": "idle_random",
       "says": {
         "meet": "I rang the number on my lunchbox to see who'd answer.",
@@ -1511,7 +1511,7 @@
       "sleeve": "Mew_2"
     },
     "Collector Rhodri": {
-      "at": [2180, 1510],
+      "at": [2050, 1503],
       "move": "idle_random",
       "says": {
         "meet": "I've bought a job lot of birthday candles.",
@@ -1528,7 +1528,7 @@
       "sleeve": "Starter_Charizard"
     },
     "Trainer Romilly": {
-      "at": [660, 930],
+      "at": [620, 924],
       "move": "idle_random",
       "says": {
         "meet": "I asked for a sunny room at the hotel.",
@@ -1539,13 +1539,13 @@
       },
       "when": [
         {"days": "3", "times": "N"},
-        {"days": "7", "times": "N", "at": [1010, 960]},
-        {"days": "5", "times": "M", "at": [1010, 960]}
+        {"days": "7", "times": "N", "at": [960, 908]},
+        {"days": "5", "times": "M", "at": [960, 908]}
       ],
       "sleeve": "Caterpie"
     },
     "Swimmer Arianwen": {
-      "at": [2600, 1590],
+      "at": [2340, 1710],
       "move": "idle_random",
       "says": {
         "meet": "I wrote my locker number on my hand in washable ink.",
@@ -1556,13 +1556,13 @@
       },
       "when": [
         {"days": "3", "times": "E,N"},
-        {"days": "4", "times": "N", "at": [3250, 1450]},
-        {"days": "6", "times": "M", "at": [3250, 1450]}
+        {"days": "4", "times": "N", "at": [3240, 1732]},
+        {"days": "6", "times": "M", "at": [3240, 1732]}
       ],
       "sleeve": "Squirtle"
     },
     "Gardener Aled": {
-      "at": [1010, 960],
+      "at": [960, 908],
       "move": "idle_random",
       "says": {
         "meet": "The hotel asked me to tidy the beds. I've done the roses.",
@@ -1577,7 +1577,7 @@
       "sleeve": "Exeggutor"
     },
     "Goalie Ailsa": {
-      "at": [2520, 1364],
+      "at": [2640, 1503],
       "move": "idle_random",
       "says": {
         "meet": "I've got a bruise shaped like the county.",
@@ -1592,7 +1592,7 @@
       "sleeve": "Diglett"
     },
     "Mechanic Alun": {
-      "at": [730, 1128],
+      "at": [730, 1060],
       "move": "idle_random",
       "says": {
         "meet": "I can get any engine going with this spanner.",
@@ -1607,7 +1607,7 @@
       "sleeve": "Energy_Lightning"
     },
     "Boat Hire Alys": {
-      "at": [1400, 1760],
+      "at": [1860, 1850],
       "move": "idle_random",
       "says": {
         "meet": "I charge by the hour. The tide's my best customer.",
@@ -1622,7 +1622,7 @@
       "sleeve": "Squirtle_2"
     },
     "Diver Alasdair": {
-      "at": [1290, 1740],
+      "at": [1610, 1850],
       "move": "idle_random",
       "says": {
         "meet": "Somebody dropped a watch off the pier in 1983.",
@@ -1637,7 +1637,7 @@
       "sleeve": "Psyduck_3"
     },
     "Surveyor Annis": {
-      "at": [3300, 890],
+      "at": [3420, 900],
       "move": "idle_random",
       "says": {
         "meet": "I measured the shelter twice. It's bigger inside.",
@@ -1652,7 +1652,7 @@
       "sleeve": "Starter_Venusaur"
     },
     "Potter Angus": {
-      "at": [1590, 1330],
+      "at": [1590, 1503],
       "move": "idle_random",
       "says": {
         "meet": "I make the little dishes they put your change in.",
@@ -1667,7 +1667,7 @@
       "sleeve": "Vulpixes"
     },
     "Deckhand Aoife": {
-      "at": [1840, 1650],
+      "at": [1960, 1664],
       "move": "idle_random",
       "says": {
         "meet": "It's my first day ashore in six months.",
@@ -1682,7 +1682,7 @@
       "sleeve": "Starter_Blastoise"
     },
     "Caretaker Aneurin": {
-      "at": [910, 1186],
+      "at": [890, 1048],
       "move": "idle_random",
       "says": {
         "meet": "The museum pays me to dust a collection of dust samples.",
@@ -1697,7 +1697,7 @@
       "sleeve": "24_Larvitar"
     },
     "Tailor Arwen": {
-      "at": [1430, 1378],
+      "at": [1440, 1503],
       "move": "idle_random",
       "says": {
         "meet": "I've got two identical suits and one hanger.",
@@ -1712,7 +1712,7 @@
       "sleeve": "Energy_Psychic"
     },
     "Florist Arwel": {
-      "at": [1330, 1378],
+      "at": [1360, 1503],
       "move": "idle_random",
       "says": {
         "meet": "I caught the bouquet at my sister's wedding.",
@@ -1727,7 +1727,7 @@
       "sleeve": "Energy_Grass"
     },
     "Usher Avril": {
-      "at": [2520, 1364],
+      "at": [2640, 1503],
       "move": "idle_random",
       "says": {
         "meet": "I show people to their seats at the cinema.",
@@ -1742,7 +1742,7 @@
       "sleeve": "Raichu"
     },
     "Sweep Arwyn": {
-      "at": [2760, 440],
+      "at": [840, 652],
       "move": "idle_random",
       "says": {
         "meet": "I found a postcard up a chimney this week.",
@@ -1757,7 +1757,7 @@
       "sleeve": "Energy_Fire"
     },
     "Singer Betsan": {
-      "at": [1950, 566],
+      "at": [2212, 1262],
       "move": "idle_random",
       "says": {
         "meet": "I'm in the choir at the boating club.",
@@ -1772,7 +1772,7 @@
       "sleeve": "Jellicent"
     },
     "Steward Bedwyr": {
-      "at": [2810, 830],
+      "at": [3190, 864],
       "move": "idle_random",
       "says": {
         "meet": "My job's to count everyone on the excursion.",
@@ -1787,7 +1787,7 @@
       "sleeve": "Gengar_4"
     },
     "Glazier Bethan": {
-      "at": [3096, 790],
+      "at": [3200, 1060],
       "move": "idle_random",
       "says": {
         "meet": "It took three of us to carry the new window here.",
@@ -1802,7 +1802,7 @@
       "sleeve": "Tyranitar_2"
     },
     "Electrician Benji": {
-      "at": [2480, 1664],
+      "at": [2400, 1664],
       "move": "idle_random",
       "says": {
         "meet": "I changed the bulb in the lighthouse.",
@@ -1817,7 +1817,7 @@
       "sleeve": "Leafeon"
     },
     "Courier Bronwen": {
-      "at": [2650, 960],
+      "at": [2740, 1060],
       "move": "idle_random",
       "says": {
         "meet": "Someone posted me a parcel to save me a trip.",
@@ -1832,7 +1832,7 @@
       "sleeve": "Pikachu_Power_Grid"
     },
     "Lifeguard Berwyn": {
-      "at": [2960, 1452],
+      "at": [2960, 1724],
       "move": "idle_random",
       "says": {
         "meet": "I mark the high tide in chalk every day.",
@@ -1847,7 +1847,7 @@
       "sleeve": "Energy_Water"
     },
     "Glassmaker Carys": {
-      "at": [1010, 960],
+      "at": [960, 908],
       "move": "idle_random",
       "says": {
         "meet": "I blew a glass swan for the hotel lobby.",
@@ -1862,7 +1862,7 @@
       "sleeve": "Type_Red"
     },
     "Pianist Blaise": {
-      "at": [660, 930],
+      "at": [620, 924],
       "move": "idle_random",
       "says": {
         "meet": "I tune pianos by ear. The hotel one took all day.",
@@ -1877,7 +1877,7 @@
       "sleeve": "Wobuffet"
     },
     "Porter Ceinwen": {
-      "at": [220, 952],
+      "at": [240, 926],
       "move": "idle_random",
       "says": {
         "meet": "That suitcase has done more miles than its owner.",
@@ -1892,7 +1892,7 @@
       "sleeve": "Pokeball_Black"
     },
     "Orchard Keeper Bowen": {
-      "at": [1950, 566],
+      "at": [2212, 1262],
       "move": "idle_random",
       "says": {
         "meet": "We've started charging the bats rent.",
@@ -1907,7 +1907,7 @@
       "sleeve": "Type_Green"
     },
     "Camper Ceridwen": {
-      "at": [3226, 790],
+      "at": [3330, 1060],
       "move": "idle_random",
       "says": {
         "meet": "My caravan's got a sea view from every window.",
@@ -1922,7 +1922,7 @@
       "sleeve": "Pikachus"
     },
     "Photographer Bryn": {
-      "at": [770, 594],
+      "at": [760, 652],
       "move": "idle_random",
       "says": {
         "meet": "I got a cracking picture of the lake at dawn.",
@@ -1937,7 +1937,7 @@
       "sleeve": "Type_Blue"
     },
     "Librarian Cerys": {
-      "at": [1960, 872],
+      "at": [1664, 892],
       "move": "idle_random",
       "says": {
         "meet": "I've put all the mind reading books on a different shelf.",
@@ -1952,7 +1952,7 @@
       "sleeve": "Espeon_Timeless"
     },
     "Confectioner Brynmor": {
-      "at": [1590, 1330],
+      "at": [1590, 1503],
       "move": "idle_random",
       "says": {
         "meet": "I made a batch of toffee that sets in seconds.",
@@ -1967,7 +1967,7 @@
       "sleeve": "Charizard_Crimson"
     },
     "Breakdown Driver Ceryn": {
-      "at": [2430, 850],
+      "at": [2440, 1050],
       "move": "idle_random",
       "says": {
         "meet": "I've had to tow my own van home.",
@@ -1982,7 +1982,7 @@
       "sleeve": "Substitute"
     },
     "Decorator Byron": {
-      "at": [2760, 440],
+      "at": [840, 652],
       "move": "idle_random",
       "says": {
         "meet": "The paint tin says dry in two hours.",
@@ -1997,7 +1997,7 @@
       "sleeve": "Muk"
     },
     "Shutter Fitter Clodagh": {
-      "at": [3096, 790],
+      "at": [3200, 1060],
       "move": "idle_random",
       "says": {
         "meet": "I tested the storm shutters from outside.",
@@ -2012,7 +2012,7 @@
       "sleeve": "Pikachu_Pixel"
     },
     "Grocer Caradoc": {
-      "at": [1500, 1218],
+      "at": [1566, 1296],
       "move": "idle_random",
       "says": {
         "meet": "We've stopped selling loose peas.",
@@ -2027,7 +2027,7 @@
       "sleeve": "Toedscool"
     },
     "Locksmith Delyth": {
-      "at": [2300, 1520],
+      "at": [2290, 1503],
       "move": "idle_random",
       "says": {
         "meet": "I've got the only spare key to the shop.",
@@ -2042,7 +2042,7 @@
       "sleeve": "Karp"
     },
     "Architect Caspar": {
-      "at": [220, 952],
+      "at": [240, 926],
       "move": "idle_random",
       "says": {
         "meet": "My first building's just gone up.",
@@ -2057,7 +2057,7 @@
       "sleeve": "Mewtwo_Chib"
     },
     "Geologist Eluned": {
-      "at": [2960, 1452],
+      "at": [2960, 1724],
       "move": "idle_random",
       "says": {
         "meet": "That cliff's been moving a centimetre a year.",
@@ -2072,10 +2072,10 @@
       "sleeve": "Nidoking"
     },
     "Warden Celyn": {
-      "at": [3250, 1450],
+      "at": [3240, 1732],
       "move": "idle_random",
       "says": {
-        "meet": "The beach bonfire permit came through at last.",
+        "meet": "The harbour bonfire permit came through at last.",
         "repeat": "It's valid for last Tuesday.",
         "first_win": "That put me out.",
         "rematch_win": "Still a bit of smoke left.",
@@ -2087,7 +2087,7 @@
       "sleeve": "Heatran"
     },
     "Watchmaker Enfys": {
-      "at": [1330, 1378],
+      "at": [1360, 1503],
       "move": "idle_random",
       "says": {
         "meet": "I can fix a clock with my eyes closed.",
@@ -2102,7 +2102,7 @@
       "sleeve": "Ludicolo"
     },
     "Technician Conall": {
-      "at": [2650, 960],
+      "at": [2740, 1060],
       "move": "idle_random",
       "says": {
         "meet": "I wired up the new emergency lights.",
@@ -2117,7 +2117,7 @@
       "sleeve": "Minun"
     },
     "Archivist Freya": {
-      "at": [1400, 1760],
+      "at": [1860, 1850],
       "move": "idle_random",
       "says": {
         "meet": "My grandad took a photo here every summer.",
@@ -2132,7 +2132,7 @@
       "sleeve": "Magikarp"
     },
     "Optician Dafydd": {
-      "at": [1430, 1378],
+      "at": [1440, 1503],
       "move": "idle_random",
       "says": {
         "meet": "I found my first pair of specs in a drawer.",
@@ -2147,7 +2147,7 @@
       "sleeve": "Slowpoke"
     },
     "Bell Ringer Gwyneth": {
-      "at": [1040, 594],
+      "at": [930, 652],
       "move": "idle_random",
       "says": {
         "meet": "We practise on Thursdays with the clappers tied up.",
@@ -2162,7 +2162,7 @@
       "sleeve": "Floral_Flurry"
     },
     "Upholsterer Dai": {
-      "at": [1590, 1330],
+      "at": [1590, 1503],
       "move": "idle_random",
       "says": {
         "meet": "I put a zip on the wrong side of a cushion.",
@@ -2177,7 +2177,7 @@
       "sleeve": "Machamp"
     },
     "Stoker Haf": {
-      "at": [1400, 1760],
+      "at": [1860, 1850],
       "move": "idle_random",
       "says": {
         "meet": "I brought a hot potato from the engine room.",
@@ -2192,7 +2192,7 @@
       "sleeve": "Charizard_ETB"
     },
     "Engineer Denzil": {
-      "at": [2480, 1664],
+      "at": [2400, 1664],
       "move": "idle_random",
       "says": {
         "meet": "I built a little dam in the bath to show the children.",
@@ -2207,7 +2207,7 @@
       "sleeve": "Pyukumuku"
     },
     "Stagehand Heledd": {
-      "at": [2520, 1364],
+      "at": [2640, 1503],
       "move": "idle_random",
       "says": {
         "meet": "The green room's beige. Nobody warned me.",
@@ -2222,7 +2222,7 @@
       "sleeve": "Porygon_Grass"
     },
     "Ferry Pilot Dewi": {
-      "at": [1290, 1740],
+      "at": [1610, 1850],
       "move": "idle_random",
       "says": {
         "meet": "I've crossed this harbour eleven thousand times.",
@@ -2237,7 +2237,7 @@
       "sleeve": "Totodile"
     },
     "Track Marshal Iona": {
-      "at": [2520, 1364],
+      "at": [2640, 1503],
       "move": "idle_random",
       "says": {
         "meet": "I fired the starting pistol and the entire crowd ran.",
@@ -2252,7 +2252,7 @@
       "sleeve": "Charizard"
     },
     "Allotment Holder Dilwyn": {
-      "at": [1950, 566],
+      "at": [2212, 1262],
       "move": "idle_random",
       "says": {
         "meet": "The man next door grows marrows the size of canoes.",
@@ -2267,7 +2267,7 @@
       "sleeve": "Venusaur_Tropical"
     },
     "Conjurer Jemima": {
-      "at": [1900, 872],
+      "at": [1888, 894],
       "move": "idle_random",
       "says": {
         "meet": "Pick a card. Actually, could you put that one back?",
@@ -2282,7 +2282,7 @@
       "sleeve": "Solrock_Lunatone"
     },
     "Linesman Edric": {
-      "at": [770, 594],
+      "at": [760, 652],
       "move": "idle_random",
       "says": {
         "meet": "Someone's painted the touchline through my garden.",
@@ -2297,7 +2297,7 @@
       "sleeve": "Energy_Fighting"
     },
     "Scrap Dealer Kerensa": {
-      "at": [1400, 1760],
+      "at": [1860, 1850],
       "move": "idle_random",
       "says": {
         "meet": "I've sold the same wheelbarrow three times this week.",
@@ -2312,7 +2312,7 @@
       "sleeve": "Raichu_2"
     },
     "Toll Collector Elgan": {
-      "at": [3300, 890],
+      "at": [3420, 900],
       "move": "idle_random",
       "says": {
         "meet": "Pedestrians go free. That includes you.",
@@ -2327,10 +2327,10 @@
       "sleeve": "Muk"
     },
     "Reservoir Keeper Llinos": {
-      "at": [1500, 594],
+      "at": [1726, 640],
       "move": "idle_random",
       "says": {
-        "meet": "I can tell how much rain we've had by looking at that hill.",
+        "meet": "I can tell how much rain we've had by looking at that drain.",
         "repeat": "If I can see it, we're short.",
         "first_win": "You've opened the floodgates.",
         "rematch_win": "That's another inch gone.",
@@ -2342,7 +2342,7 @@
       "sleeve": "Squirtle"
     },
     "Auctioneer Emrys": {
-      "at": [1330, 1378],
+      "at": [1360, 1503],
       "move": "idle_random",
       "says": {
         "meet": "I sold a whole box of missing socks this afternoon.",
@@ -2357,7 +2357,7 @@
       "sleeve": "Charizard_Comic"
     },
     "Cloakroom Attendant Lorna": {
-      "at": [2180, 1510],
+      "at": [2050, 1503],
       "move": "idle_random",
       "says": {
         "meet": "Somebody left a coat with a cloakroom ticket in it.",
@@ -2372,7 +2372,7 @@
       "sleeve": "Gardevoir"
     },
     "Beekeeper Euan": {
-      "at": [1010, 960],
+      "at": [960, 908],
       "move": "idle_random",
       "says": {
         "meet": "My bees have developed a taste for the hotel's marmalade.",
@@ -2387,7 +2387,7 @@
       "sleeve": "Bulbasaur"
     },
     "Blacksmith Mairead": {
-      "at": [1840, 1650],
+      "at": [1960, 1664],
       "move": "idle_random",
       "says": {
         "meet": "I put a lovely curl on the end of every railing.",
@@ -2402,7 +2402,7 @@
       "sleeve": "Energy_Metal"
     },
     "Baker Ewan": {
-      "at": [1390, 962],
+      "at": [1360, 1050],
       "move": "idle_random",
       "says": {
         "meet": "My night shift starts as soon as the last bus leaves.",
@@ -2417,7 +2417,7 @@
       "sleeve": "Energy_Darkness"
     },
     "Driving Instructor Mari": {
-      "at": [2430, 850],
+      "at": [2440, 1050],
       "move": "idle_random",
       "says": {
         "meet": "I've taught three generations of one family to reverse.",
@@ -2432,7 +2432,7 @@
       "sleeve": "Murkrow"
     },
     "Pruner Finbar": {
-      "at": [2100, 560],
+      "at": [2284, 1262],
       "move": "idle_random",
       "says": {
         "meet": "The council asked me to cut the hedge into a ship.",
@@ -2447,7 +2447,7 @@
       "sleeve": "Magnezone"
     },
     "Dance Tutor Megan": {
-      "at": [1290, 1740],
+      "at": [1610, 1850],
       "move": "idle_random",
       "says": {
         "meet": "I've invented a dance based on the ferry crossing.",
@@ -2462,7 +2462,7 @@
       "sleeve": "Lapras_2"
     },
     "Columnist Finlay": {
-      "at": [1960, 872],
+      "at": [1664, 892],
       "move": "idle_random",
       "says": {
         "meet": "I've got a weekly column in the local paper.",
@@ -2477,7 +2477,7 @@
       "sleeve": "PikachuPikachu"
     },
     "Seed Merchant Mhairi": {
-      "at": [1430, 1378],
+      "at": [1440, 1503],
       "move": "idle_random",
       "says": {
         "meet": "I've swapped a packet of beans for a pocketful of peas.",
@@ -2492,7 +2492,7 @@
       "sleeve": "Caterpie"
     },
     "Bookbinder Fraser": {
-      "at": [1330, 1378],
+      "at": [1360, 1503],
       "move": "idle_random",
       "says": {
         "meet": "People leave the strangest things between pages.",
@@ -2507,7 +2507,7 @@
       "sleeve": "Mew_4"
     },
     "Ticket Clerk Morag": {
-      "at": [220, 952],
+      "at": [240, 926],
       "move": "idle_random",
       "says": {
         "meet": "I keep every ticket with a funny number.",
@@ -2522,7 +2522,7 @@
       "sleeve": "Lucario"
     },
     "Lock Keeper Gwilym": {
-      "at": [1400, 1760],
+      "at": [1860, 1850],
       "move": "idle_random",
       "says": {
         "meet": "I've been winding that handle since breakfast.",
@@ -2537,11 +2537,11 @@
       "sleeve": "Squirtle_2"
     },
     "Coal Merchant Nesta": {
-      "at": [1590, 1330],
+      "at": [1590, 1503],
       "move": "idle_random",
       "says": {
         "meet": "I promise same day delivery anywhere in town.",
-        "repeat": "I'm regretting the new flats on the hill.",
+        "repeat": "I'm regretting the new flats. All of them.",
         "first_win": "You made light work of that.",
         "rematch_win": "Another load shifted.",
         "loss": "I had a bit in reserve."
@@ -2552,7 +2552,7 @@
       "sleeve": "Charmander_ETB"
     },
     "Postie Harri": {
-      "at": [3226, 790],
+      "at": [3330, 1060],
       "move": "idle_random",
       "says": {
         "meet": "There's a letter here addressed to the red door by the sea.",
@@ -2567,7 +2567,7 @@
       "sleeve": "Exeggutor"
     },
     "Weather Observer Niamh": {
-      "at": [1900, 872],
+      "at": [1888, 894],
       "move": "idle_random",
       "says": {
         "meet": "My rain gauge overflowed. I've put a bucket under it.",
@@ -2582,7 +2582,7 @@
       "sleeve": "Starter_Blastoise"
     },
     "Test Pilot Iestyn": {
-      "at": [2520, 1580],
+      "at": [2790, 1714],
       "move": "idle_random",
       "says": {
         "meet": "I'm grounded until the wind drops.",
@@ -2597,7 +2597,7 @@
       "sleeve": "Arcanine"
     },
     "Nursery Owner Pippa": {
-      "at": [1950, 566],
+      "at": [2212, 1262],
       "move": "idle_random",
       "says": {
         "meet": "I started with one little cutting from my aunt.",
@@ -2612,7 +2612,7 @@
       "sleeve": "Starter_Venusaur"
     },
     "Road Inspector Ifan": {
-      "at": [2430, 850],
+      "at": [2440, 1050],
       "move": "idle_random",
       "says": {
         "meet": "There's a pothole deep enough to need its own postcode.",
@@ -2627,7 +2627,7 @@
       "sleeve": "Diglett"
     },
     "Stage Manager Rhoswen": {
-      "at": [2520, 1364],
+      "at": [2640, 1503],
       "move": "idle_random",
       "says": {
         "meet": "The trapdoor opens on the word farewell.",
@@ -2642,7 +2642,7 @@
       "sleeve": "Sandygast"
     },
     "Bugler Iolo": {
-      "at": [1400, 1760],
+      "at": [1860, 1850],
       "move": "idle_random",
       "says": {
         "meet": "They asked me to play a farewell as the boat left.",
@@ -2657,7 +2657,7 @@
       "sleeve": "Gyarados"
     },
     "Gas Fitter Rhian": {
-      "at": [2760, 440],
+      "at": [840, 652],
       "move": "idle_random",
       "says": {
         "meet": "I can hear a leaking pipe from the other end of the road.",
@@ -2672,7 +2672,7 @@
       "sleeve": "Koffing"
     },
     "Storm Chaser Iori": {
-      "at": [3250, 1450],
+      "at": [3240, 1732],
       "move": "idle_random",
       "says": {
         "meet": "I spent all day chasing one cloud up the coast.",
@@ -2687,7 +2687,7 @@
       "sleeve": "Pikachu_Sky"
     },
     "Bonfire Steward Rona": {
-      "at": [2960, 1452],
+      "at": [2960, 1724],
       "move": "idle_random",
       "says": {
         "meet": "We've built a bonfire in the shape of a castle.",
@@ -2702,7 +2702,7 @@
       "sleeve": "Starter_Charizard"
     },
     "Crane Driver Irfon": {
-      "at": [1290, 1740],
+      "at": [1610, 1850],
       "move": "idle_random",
       "says": {
         "meet": "I can lift twenty tonnes with my little finger.",
@@ -2717,7 +2717,7 @@
       "sleeve": "Tyranitar_2"
     },
     "Platform Guard Sian": {
-      "at": [1390, 962],
+      "at": [1360, 1050],
       "move": "idle_random",
       "says": {
         "meet": "A whole coach party got off here looking for the coach.",
@@ -2732,7 +2732,7 @@
       "sleeve": "Psyduck_3"
     },
     "Landlady Jac": {
-      "at": [3096, 790],
+      "at": [3200, 1060],
       "move": "idle_random",
       "says": {
         "meet": "Every room's taken. Even the one with the sloping floor.",
@@ -2747,7 +2747,7 @@
       "sleeve": "Umbreon_Moon"
     },
     "Foundry Worker Sioned": {
-      "at": [220, 952],
+      "at": [240, 926],
       "move": "idle_random",
       "says": {
         "meet": "I cast the bell for the station clock.",
@@ -2762,7 +2762,7 @@
       "sleeve": "Gholdengo_3"
     },
     "Shell Collector Jago": {
-      "at": [2600, 1590],
+      "at": [2340, 1710],
       "move": "idle_random",
       "says": {
         "meet": "My best shell sounds exactly like the sea.",
@@ -2777,7 +2777,7 @@
       "sleeve": "Pokeball_1_4_Master"
     },
     "Kiln Keeper Siobhan": {
-      "at": [1590, 1330],
+      "at": [1590, 1503],
       "move": "idle_random",
       "says": {
         "meet": "The tiles came out a lovely shade of blue.",
@@ -2792,7 +2792,7 @@
       "sleeve": "Umbreon_Timeless"
     },
     "Footpath Warden Keir": {
-      "at": [1500, 594],
+      "at": [1726, 640],
       "move": "idle_random",
       "says": {
         "meet": "I've put a little arrow on every bend in the path.",
@@ -2807,7 +2807,7 @@
       "sleeve": "Weezing"
     },
     "Meter Reader Sorcha": {
-      "at": [1040, 594],
+      "at": [930, 652],
       "move": "idle_random",
       "says": {
         "meet": "The meter's behind a very protective rose bush.",
@@ -2822,7 +2822,7 @@
       "sleeve": "Electrode"
     },
     "Sailmaker Kester": {
-      "at": [1400, 1760],
+      "at": [1860, 1850],
       "move": "idle_random",
       "says": {
         "meet": "I made a sail out of old hotel sheets.",
@@ -2837,7 +2837,7 @@
       "sleeve": "Energy_Grass"
     },
     "Harbour Master Tesni": {
-      "at": [1290, 1740],
+      "at": [1610, 1850],
       "move": "idle_random",
       "says": {
         "meet": "I've asked everyone to tie their boats up twice today.",
@@ -2852,7 +2852,7 @@
       "sleeve": "Wailord"
     },
     "Station Announcer Lachlan": {
-      "at": [910, 1186],
+      "at": [890, 1048],
       "move": "idle_random",
       "says": {
         "meet": "I've been announcing trains from an empty platform.",
@@ -2867,7 +2867,7 @@
       "sleeve": "Gengar_4"
     },
     "Fireman Una": {
-      "at": [220, 952],
+      "at": [240, 926],
       "move": "idle_random",
       "says": {
         "meet": "I shovel coal on the heritage train at weekends.",
@@ -2882,7 +2882,7 @@
       "sleeve": "Ninetales"
     },
     "Ward Clerk Leighton": {
-      "at": [730, 1128],
+      "at": [730, 1060],
       "move": "idle_random",
       "says": {
         "meet": "The hospital garden's full of butterflies.",
@@ -2897,7 +2897,7 @@
       "sleeve": "Spinarak"
     },
     "Night Porter Verity": {
-      "at": [1000, 1378],
+      "at": [1040, 1503],
       "move": "idle_random",
       "says": {
         "meet": "I've got a flask of tea for the last train home.",

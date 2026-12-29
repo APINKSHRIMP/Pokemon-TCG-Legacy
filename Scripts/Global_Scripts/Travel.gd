@@ -42,9 +42,10 @@ const PLACE_NAMES := {HARBOUR_STATION: "Celeste Harbour", SILVER_STATION: "Port 
 ## map -> where its Sea Gallop goes.
 const BOATS := {"Celeste_Harbour": "Southern_Island", "Southern_Island": "Celeste_Harbour",
 		SILVER_DOCKS: GOLD_STATION, GOLD_STATION: SILVER_DOCKS}
-## Which way the picture runs: a trip to a lower number is a trip home.
+## Which way the picture of a boat trip runs: a trip to a lower number is a trip home.
 const DISTANCE := {HARBOUR_STATION: 0, "Celeste_Harbour": 0, SILVER_STATION: 1, SILVER_DOCKS: 1, "Southern_Island": 1, GOLD_STATION: 2}
 const TRAIN_MARKER := "Train_Arrival"
+const PLATFORM_2_MARKER := "Train_Arrival_2"
 const BOAT_MARKER := "Boat_Arrival"
 
 const NO_TICKET_TEXT := "These gates need a ticket, and train tickets cost a fortune."

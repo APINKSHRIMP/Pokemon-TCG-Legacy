@@ -54,15 +54,15 @@
       "id": "fishing_spot_1",
       "template": "fishing_spot",
       "at": [
-        3114,
-        1828
+        3112,
+        1874
       ],
       "group": "fishing_spot_1",
       "region": [
-        2884,
-        1750,
-        3344,
-        1906
+        2890,
+        1780,
+        3334,
+        1950
       ],
       "tables": {
         "Morning": {
@@ -168,7 +168,7 @@
       "pattern": "idle_random",
       "at": [
         1560,
-        1833
+        1700
       ],
       "tables": {
         "Morning": {
@@ -215,8 +215,8 @@
       "group": "static_2",
       "pattern": "idle_random",
       "at": [
-        3261,
-        888
+        3250,
+        904
       ],
       "tables": {
         "Morning": {
@@ -263,8 +263,8 @@
       "group": "static_3",
       "pattern": "idle_random",
       "at": [
-        1684,
-        693
+        1722,
+        860
       ],
       "tables": {
         "Morning": {
@@ -310,8 +310,8 @@
       "template": "burying",
       "group": "static_4",
       "at": [
-        2816,
-        1800
+        2870,
+        1716
       ],
       "tables": {
         "Morning": {
@@ -362,8 +362,8 @@
       "template": "burying",
       "group": "static_5",
       "at": [
-        3440,
-        1880
+        3420,
+        2150
       ],
       "tables": {
         "Morning": {
@@ -414,8 +414,8 @@
       "group": "flock_1",
       "template": "bird_flock",
       "at": [
-        1892,
-        1285
+        1760,
+        1420
       ],
       "tables": {
         "Morning": {
@@ -468,8 +468,8 @@
       "id": "roof_1",
       "template": "static",
       "at": [
-        414,
-        180
+        81,
+        306
       ],
       "group": "roof_1",
       "pattern": "asleep_on_roof",
@@ -532,8 +532,8 @@
       "id": "roof_2",
       "template": "static",
       "at": [
-        574,
-        148
+        220,
+        272
       ],
       "group": "roof_2",
       "pattern": "asleep_on_roof",
@@ -600,8 +600,8 @@
       "id": "roof_3",
       "template": "static",
       "at": [
-        734,
-        180
+        370,
+        778
       ],
       "group": "roof_3",
       "pattern": "asleep_on_roof",
@@ -632,8 +632,8 @@
       "id": "roof_4",
       "template": "static",
       "at": [
-        1040,
-        180
+        537,
+        83
       ],
       "group": "roof_4",
       "pattern": "asleep_on_roof",
@@ -696,8 +696,8 @@
       "id": "roof_5",
       "template": "static",
       "at": [
-        1200,
-        148
+        788,
+        284
       ],
       "group": "roof_5",
       "pattern": "asleep_on_roof",
@@ -760,8 +760,8 @@
       "id": "roof_6",
       "template": "static",
       "at": [
-        1360,
-        180
+        1015,
+        47
       ],
       "group": "roof_6",
       "pattern": "asleep_on_roof",
@@ -800,8 +800,8 @@
       "id": "roof_7",
       "template": "static",
       "at": [
-        452,
-        518
+        1206,
+        744
       ],
       "group": "roof_7",
       "pattern": "asleep_on_roof",
@@ -852,8 +852,8 @@
       "id": "roof_8",
       "template": "static",
       "at": [
-        578,
-        518
+        958,
+        1387
       ],
       "group": "roof_8",
       "pattern": "asleep_on_roof",
@@ -916,8 +916,8 @@
       "id": "roof_9",
       "template": "static",
       "at": [
-        704,
-        518
+        1349,
+        562
       ],
       "group": "roof_9",
       "pattern": "asleep_on_roof",
@@ -984,8 +984,8 @@
       "id": "roof_10",
       "template": "static",
       "at": [
-        1024,
-        650
+        1998,
+        744
       ],
       "group": "roof_10",
       "pattern": "asleep_on_roof",
@@ -1048,8 +1048,8 @@
       "id": "roof_11",
       "template": "static",
       "at": [
-        1695,
-        649
+        1530,
+        737
       ],
       "group": "roof_11",
       "pattern": "asleep_on_roof",
@@ -1116,8 +1116,8 @@
       "id": "roof_12",
       "template": "static",
       "at": [
-        1770,
-        649
+        2600,
+        1062
       ],
       "group": "roof_12",
       "pattern": "asleep_on_roof",
@@ -1168,8 +1168,8 @@
       "id": "roof_13",
       "template": "static",
       "at": [
-        2712,
-        148
+        1488,
+        1380
       ],
       "group": "roof_13",
       "pattern": "asleep_on_roof",
@@ -1232,8 +1232,8 @@
       "id": "roof_14",
       "template": "static",
       "at": [
-        2872,
-        180
+        1929,
+        547
       ],
       "group": "roof_14",
       "pattern": "asleep_on_roof",
@@ -1296,8 +1296,8 @@
       "id": "roof_15",
       "template": "static",
       "at": [
-        2952,
-        180
+        2188,
+        68
       ],
       "group": "roof_15",
       "pattern": "asleep_on_roof",
@@ -1348,8 +1348,8 @@
       "id": "roof_16",
       "template": "static",
       "at": [
-        3112,
-        148
+        2413,
+        313
       ],
       "group": "roof_16",
       "pattern": "asleep_on_roof",
@@ -1412,8 +1412,8 @@
       "id": "roof_17",
       "template": "static",
       "at": [
-        3448,
-        180
+        2064,
+        744
       ],
       "group": "roof_17",
       "pattern": "asleep_on_roof",
@@ -1476,8 +1476,8 @@
       "id": "roof_18",
       "template": "static",
       "at": [
-        2270,
-        606
+        1200,
+        1382
       ],
       "group": "roof_18",
       "pattern": "asleep_on_roof",
@@ -1540,8 +1540,8 @@
       "id": "roof_19",
       "template": "static",
       "at": [
-        2494,
-        603
+        815,
+        1152
       ],
       "group": "roof_19",
       "pattern": "asleep_on_roof",
@@ -1592,8 +1592,8 @@
       "id": "roof_20",
       "template": "static",
       "at": [
-        2900,
-        640
+        2115,
+        1303
       ],
       "group": "roof_20",
       "pattern": "asleep_on_roof",
@@ -1644,8 +1644,8 @@
       "id": "roof_21",
       "template": "static",
       "at": [
-        3450,
-        574
+        2773,
+        1140
       ],
       "group": "roof_21",
       "pattern": "asleep_on_roof",
@@ -1708,8 +1708,8 @@
       "id": "roof_22",
       "template": "static",
       "at": [
-        1580,
-        1060
+        2671,
+        327
       ],
       "group": "roof_22",
       "pattern": "asleep_on_roof",
@@ -1760,8 +1760,8 @@
       "id": "roof_23",
       "template": "static",
       "at": [
-        1722,
-        1122
+        2945,
+        90
       ],
       "group": "roof_23",
       "pattern": "asleep_on_roof",
@@ -1812,8 +1812,8 @@
       "id": "roof_24",
       "template": "static",
       "at": [
-        1868,
-        1154
+        890,
+        795
       ],
       "group": "roof_24",
       "pattern": "asleep_on_roof",
@@ -1864,8 +1864,8 @@
       "id": "roof_25",
       "template": "static",
       "at": [
-        2306,
-        1122
+        3192,
+        355
       ],
       "group": "roof_25",
       "pattern": "asleep_on_roof",
@@ -1916,8 +1916,8 @@
       "id": "roof_26",
       "template": "static",
       "at": [
-        2446,
-        1154
+        1064,
+        1137
       ],
       "group": "roof_26",
       "pattern": "asleep_on_roof",
@@ -1980,8 +1980,8 @@
       "id": "roof_27",
       "template": "static",
       "at": [
-        2712,
-        1174
+        3438,
+        1173
       ],
       "group": "roof_27",
       "pattern": "asleep_on_roof",
@@ -2012,8 +2012,8 @@
       "id": "roof_28",
       "template": "static",
       "at": [
-        2850,
-        1140
+        78,
+        1700
       ],
       "group": "roof_28",
       "pattern": "asleep_on_roof",
@@ -2064,8 +2064,8 @@
       "id": "roof_29",
       "template": "static",
       "at": [
-        2906,
-        1140
+        2412,
+        1158
       ],
       "group": "roof_29",
       "pattern": "asleep_on_roof",
@@ -2116,8 +2116,8 @@
       "id": "roof_30",
       "template": "static",
       "at": [
-        3404,
-        1154
+        1340,
+        770
       ],
       "group": "roof_30",
       "pattern": "asleep_on_roof",
@@ -2168,8 +2168,8 @@
       "id": "roof_31",
       "template": "static",
       "at": [
-        984,
-        1632
+        420,
+        1689
       ],
       "group": "roof_31",
       "pattern": "asleep_on_roof",
@@ -2220,8 +2220,8 @@
       "id": "roof_32",
       "template": "static",
       "at": [
-        1560,
-        1566
+        866,
+        1697
       ],
       "group": "roof_32",
       "pattern": "asleep_on_roof",
@@ -2284,8 +2284,8 @@
       "id": "roof_33",
       "template": "static",
       "at": [
-        2040,
-        1632
+        212,
+        1699
       ],
       "group": "roof_33",
       "pattern": "asleep_on_roof",
@@ -2336,8 +2336,8 @@
       "id": "roof_34",
       "template": "static",
       "at": [
-        2192,
-        1632
+        936,
+        1162
       ],
       "group": "roof_34",
       "pattern": "asleep_on_roof",

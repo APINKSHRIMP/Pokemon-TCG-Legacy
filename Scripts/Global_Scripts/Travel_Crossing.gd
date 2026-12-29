@@ -1,8 +1,8 @@
 class_name TravelCrossing
 extends CanvasLayer
-## The few seconds between two places: the train running along the bridge across the sea (or the
-## Sea Gallop on it), left to right for a trip out and right to left coming home, while the light turns
-## from the hour it leaves at to the hour it gets in. The cable car goes up or down Goldridge's mountain instead.
+## The few seconds between two places, while the light turns from the hour it leaves at to the hour it gets in.
+## The train on its bridge runs to the left towards Port Silver, whose station the line enters from the right, and
+## to the right away from it. The Sea Gallop goes left to right for a trip out and right to left coming home. The cable car goes up or down Goldridge's mountain instead.
 ## Sits on the root so the map can change behind it.
 
 const TRAIN := "train"
@@ -36,7 +36,7 @@ var _kind := TRAIN
 var _scene := ""
 var _leaves := 12.0
 var _arrives := 12.0
-var _homeward := false
+var _leftward := false
 var _strips: Array[PassingScenery] = []
 var _vehicle: PassingScenery = null
 var _sound: AudioStreamPlayer = null
@@ -60,11 +60,17 @@ static func play(kind: String, scene_path: String, leaves: float, arrives: float
 	crossing._scene = scene_path
 	crossing._leaves = leaves
 	crossing._arrives = arrives
-	crossing._homeward = int(Travel.DISTANCE.get(scene_path.get_file().get_basename(), 0)) < int(Travel.DISTANCE.get(MapManager.get_map_data(), 0))
+	crossing._leftward = _goes_left(kind, scene_path.get_file().get_basename())
 	crossing._climb = _next_climb
 	crossing.layer = LAYER
 	(Engine.get_main_loop() as SceneTree).root.add_child(crossing)
 	crossing._run()
+
+
+static func _goes_left(kind: String, to_map: String) -> bool:
+	if kind == TRAIN:
+		return to_map == Travel.SILVER_STATION
+	return int(Travel.DISTANCE.get(to_map, 0)) < int(Travel.DISTANCE.get(MapManager.get_map_data(), 0))
 
 
 func _run() -> void:
@@ -125,15 +131,15 @@ func _build_picture() -> Control:
 		strip.position.y *= zoom
 	_vehicle = PassingScenery.open(ART % VEHICLES[_kind])
 	_vehicle.centered = true
-	_vehicle.flip_h = _homeward
+	_vehicle.flip_h = _leftward
 	_vehicle_y = screen.y * VEHICLE_Y[_kind]
 	var half := _vehicle.texture.get_width() * zoom * 0.5
-	_vehicle.position = Vector2(screen.x + half if _homeward else -half, _vehicle_y)
+	_vehicle.position = Vector2(screen.x + half if _leftward else -half, _vehicle_y)
 	root.add_child(_vehicle)
 	for picture: Sprite2D in root.get_children():
 		picture.scale = Vector2(zoom, zoom)
 	var tween := _vehicle.create_tween()
-	tween.tween_property(_vehicle, "position:x", -half if _homeward else screen.x + half, RIDE_TIME + FADE_TIME * 2.0)
+	tween.tween_property(_vehicle, "position:x", -half if _leftward else screen.x + half, RIDE_TIME + FADE_TIME * 2.0)
 	_process(0.0)
 	return root
 
@@ -184,7 +190,7 @@ func _process(delta: float) -> void:
 		_mountain.region_rect = Rect2(0, clampf(row, 0.0, tall - _width), _mountain.texture.get_width(), _width)
 		_mountain.show_hour(hours)
 	for strip in _strips:
-		strip.show_from((-_time if _homeward else _time) * strip.speed, _width)
+		strip.show_from((-_time if _leftward else _time) * strip.speed, _width)
 		strip.show_hour(hours)
 	_vehicle.show_hour(hours)
 	_vehicle.position.y = _vehicle_y + sin(_time / BOB_TIME[_kind] * TAU) * BOB_HEIGHT[_kind]

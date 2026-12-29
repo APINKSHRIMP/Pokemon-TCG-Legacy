@@ -1,9 +1,9 @@
 extends Sprite2D
 
-## The train that comes in every so often, waits at the buffers and goes back out.
+## The train that comes in from the right every so often, waits with its nose at the buffers and goes back out.
 ##
 ## Used via preload (no class_name):
-##   StationTrain.add_to(map, Vector2(572, 734))   # its nose at the buffers, its wheels on the rail
+##   StationTrain.add_to(map, Vector2(2522, 684), 3520.0)   # its nose at the buffers, its wheels on the rail
 
 const ART := "res://Image_Assets/Map_Objects/Train/Train.webp"
 const SIZE := Vector2(544.0, 72.0)
@@ -15,10 +15,10 @@ const GAP := Vector2(35.0, 70.0)
 const DEPTH := 9              ## over the track, under the roofs
 
 
-static func add_to(map: Node, nose: Vector2) -> Sprite2D:
+static func add_to(map: Node, nose: Vector2, map_edge: float) -> Sprite2D:
 	var train: Sprite2D = load("res://Scripts/Objects_And_Classes/Station_Train.gd").new()
-	train.position = Vector2(-SIZE.x - 20.0, nose.y - WHEELS)
-	train.set_meta("stop", nose.x - SIZE.x)
+	train.position = Vector2(map_edge + 20.0, nose.y - WHEELS)
+	train.set_meta("stop", nose.x)
 	map.add_child(train)
 	return train
 

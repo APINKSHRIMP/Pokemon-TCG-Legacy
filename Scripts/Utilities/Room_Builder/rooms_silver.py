@@ -3,9 +3,11 @@
 Every room: a door you can see the way out of, what the room is for against the back wall, and a clear floor between."""
 import os
 
+from PIL import ImageDraw
+
 from drawn import drawn
-from halls import MATS, Hall, desk, ev, inn, lamp_on
-from room_kit import PROJECT, Image, beside, carpet, on_top, sea_window
+from halls import FLOORS, MATS, WALLS, Hall, desk, ev, inn, lamp_on
+from room_kit import HEAD_ROOM, LINE, PROJECT, Image, beside, carpet, on_top, sea_window, shade, sheet, sign
 from room_parts import doll, led_board
 from room_props import P
 
@@ -297,62 +299,96 @@ def flats():
 
 # -- the station ---------------------------------------------------------------------------------------
 def station():
-    """Tickets by the door, a gate and a flight of steps to each platform, and the luggage nobody collects."""
-    r = Hall("Port_Silver_Station", 31, 17, "grey", "slab")
+    """Two flights of steps up to the platforms, each in its own recess with the gates right across it, and the tickets between."""
+    r = Hall("Port_Silver_Station", 31, 21, "grey", "slab")
     r.way_out("Port_Silver", MATS["blue"])
-    stairs, gate, bench = drawn(WASH, 8, 48), drawn(TRAINS, 3, 26), drawn(TRAINS, 5, 48)
-    for x, number, target in ((184, 1, "TrainStation"), (294, 2, "Town_3")):
-        r.put(stairs, x - 24, 58 - stairs.height)
-        r.hang(PLATFORM_SIGNS[number - 1](), x, 12)
-        r.door(target, x, 50, "below")
-        r.solid(x - 25, 40, 6, 16)
-        r.solid(x + 19, 40, 6, 16)
-        for side in (-1, 1):
-            r.stand(drawn(TRAINS, 2, 16), x + side * 26, 112, depth=9)
-        r.put(gate.crop((gate.width - 10, 0, gate.width, gate.height)), x - 5, 112 - gate.height)
-        r.solid(x - 5, 103, 10, 6)
+    recesses = ((40, 1, "TrainStation", "Train_Arrival"), (376, 2, "Town_3", "Train_Arrival_2"))
+    _recessed_wall(r, 80, [x for x, *_ in recesses])
+    stairs = drawn(WASH, 8, 60)
+    row = ev(312, 416, 392, 440)
+    gate = Image.new("RGBA", (80, row.height))      # from wall to wall
+    for x in range(80):
+        gate.paste(row.crop((min(max(x - 40 + row.width // 2, 0), row.width - 1), 0, min(max(x - 40 + row.width // 2, 0), row.width - 1) + 1, row.height)), (x, 0))
+    for x, number, target, arrival in recesses:
+        r.put(stairs, x + 40 - stairs.width // 2, 80 - stairs.height)
+        r.put(gate, x + 40 - gate.width // 2, 114 - gate.height)
+        r.over.alpha_composite(gate.crop((0, 0, gate.width, 12)), (x + 40 - gate.width // 2, 114 - gate.height))
+        r.solid(x, 98, 80, 13)
+        arrows = ev(416, 368, 448, 400)
+        r.put(arrows.crop((0, 0, arrows.width, 15)), x + 6, 115)
+        r.put(arrows.crop((0, 16, arrows.width, 31)), x + 44, 115)
+        r.hang(sign(str(number), board=(32, 85, 105, 255)), x + 96 if number == 1 else x - 16, 86)
+        r.door(target, x + 40, 118, "below", (72, 12))
+        r.marker(arrival, x + 40, 148)
     # Arrival only. Travel keeps control of the existing Platform 2 lock.
-    r.door("Goldridge_Harbour", 294, 50, "below")
+    r.door("Goldridge_Harbour", 416, 118, "below", (72, 12))
     r.arrivals.add("Goldridge_Harbour")
-    r.marker("Train_Arrival", 184, 84)
     # tickets, and the board nobody believes
-    r.put(desk(104, "brown", 38), 368, 48)
-    r.solid(368, 86, 104, 13)
-    for x in (368, 456):
-        r.solid(x, 48, 16, 30)
-    r.marker("Station_Staff", 420, 71)
-    r.hang(led_board([("CELESTE", "HERE", False), ("CELESTE", "LATE", True), ("GOLDENROD", "SOON", False)], 96), 420, 17)
+    r.put(desk(120, "blue", 38), 188, 112)
+    r.solid(188, 150, 120, 13)
+    for x in (188, 292):
+        r.solid(x, 112, 16, 30)
+    r.marker("Station_Staff", 248, 135)
+    r.hang(led_board([("CELESTE", "HERE", False), ("CELESTE", "LATE", True), ("GOLDENROD", "SOON", False)], 96), 248, 81)
     # somewhere to wait
-    for x in (52, 112):
-        for y in (170, 214):
+    bench = drawn(TRAINS, 5, 48)
+    for x in (52, 116):
+        for y in (278, 318):
             r.stand(bench, x, y, depth=14)
-    for x in (24, 52):
-        r.stand(drawn(HALLWAY, 4, 25), x, 66, depth=14)
-    r.stand(drawn("31_city_street", 4, 15), 78, 64, depth=11)
-    r.stand(drawn(TRAINS, 8, 22), 239, 78, depth=10)
-    for x in (120, 344, 484):
-        r.stand(fern(), x, 64, depth=12)
+    r.stand(drawn(TRAINS, 8, 22), 476, 182, depth=10)
+    for x in (152, 344):
+        r.stand(drawn(HALLWAY, 4, 25), x, 132, depth=14)
+    r.stand(drawn("31_city_street", 4, 15), 20, 136, depth=11)
+    for x, y in ((20, 180), (196, 328), (300, 328)):
+        r.stand(fern(), x, y, depth=12)
     # left luggage
-    r.stand(drawn(TRAINS, 6, 46), 404, 168, depth=16)
-    r.stand(drawn(TRAINS, 6, 46), 454, 168, depth=16)
-    r.counter(drawn("41_restaurant", 3, 70, 25), 430, 214, (("", 0),))
+    for x in (404, 454):
+        r.stand(drawn(TRAINS, 6, 46), x, 240, depth=16)
+    r.counter(drawn("41_restaurant", 3, 70, 25), 430, 286, (("", 0),))
     r.markers.pop()
-    r.stand(drawn(TRAINS, 7, 36), 366, 240, depth=16)
-    r.marker("Police_Officer", 256, 152)
-    r.person("Silver Trainspotter", 128, 84)
-    r.person("Hat Box Lady", 330, 206)
-    r.person("Commuter Adrian", 344, 132)
-    r.person("Left Luggage Basil", 430, 199)
-    lights(r, (112, 60), (239, 60), (420, 60), (80, 180), (248, 180), (420, 190))
+    r.stand(drawn(TRAINS, 7, 36), 368, 312, depth=16)
+    r.marker("Police_Officer", 256, 216)
+    r.person("Silver Trainspotter", 150, 160)
+    r.person("Hat Box Lady", 336, 262)
+    r.person("Commuter Adrian", 340, 184)
+    r.person("Left Luggage Basil", 430, 271)
+    lights(r, (80, 90), (248, 124), (416, 90), (90, 240), (248, 240), (420, 250))
     return r
 
 
-def _platform(box):
-    return lambda: ev(*box)
+def _recessed_wall(r, top, recesses, wide=80, deep=56):
+    """Moves a Hall's back wall down to `top`, with recesses `wide` across and `deep` pixels back in it."""
+    where, box, rim = WALLS["grey"]
+    face, rim = sheet(where).crop(box), rim + (255,)
+    foot = top + face.height
+    r.ground.paste((0, 0, 0, 255), (0, 0, r.w, top))
+    r.pave(sheet(FLOORS["slab"][0]).crop(FLOORS["slab"][1]), 0, foot - 48, r.w, foot + 16)
+    r.solids = [b for b in r.solids if b[1] > 48 or b[2] < r.w]
+    d = ImageDraw.Draw(r.ground)
 
+    def wall(x0, x1, y):
+        for x in range(x0, x1, face.width):
+            r.ground.paste(face.crop((0, 0, min(face.width, x1 - x), face.height)), (x, y))
+        d.rectangle((x0, y - 4, x1 - 1, y - 1), rim)
+        d.line((x0, y - 5, x1 - 1, y - 5), LINE)
+        r.ground.alpha_composite(Image.new("RGBA", (x1 - x0, 3), (30, 24, 50, 60)), (x0, y + face.height))
 
-# Celeste Harbour's own signs for its two platforms
-PLATFORM_SIGNS = (_platform((88, 296, 104, 304)), _platform((106, 296, 121, 304)))
+    at = 0
+    d.rectangle((0, top - deep - 5, r.w, foot), (0, 0, 0, 255))
+    for x in recesses:
+        r.pave(sheet(FLOORS["slab"][0]).crop(FLOORS["slab"][1]), x, top - deep + face.height, x + wide, foot + 1)
+        wall(x, x + wide, top - deep)
+    for x in [*recesses, r.w]:
+        wall(at, x, top)
+        r.solid(at, 0, x - at, foot - HEAD_ROOM)
+        at = x + wide
+    for x in recesses:
+        for u, line in ((x - 4, x - 5), (x + wide, x + wide + 4)):
+            d.rectangle((u, top - deep - 4, u + 3, top - 1), rim)
+            d.line((line, top - deep - 5, line, top - 5), LINE)
+    for u, line in ((0, 4), (r.w - 4, r.w - 5)):
+        d.rectangle((u, top - 4, u + 3, foot + 20), rim)
+        d.line((line, top, line, foot + 20), shade(rim, 0.6))
 
 
 # -- the island's huts -----------------------------------------------------------------------------------

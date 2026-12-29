@@ -79,6 +79,7 @@ def lit_windows(im, rng, share=0.6, top=0.2):
 
 class City(Town):
     """A town made of masks: where the roads, the pavements and the land are, as arrays of yes and no."""
+    paving = PAVING
 
     def start(self):
         none = np.zeros((self.h, self.w), dtype=bool)
@@ -119,7 +120,7 @@ class City(Town):
         w["slab"] &= ~w["road"]
         w["walk"] &= ~w["slab"]
         px = np.array(self.ground)
-        stone, big = np.array(self.pattern(PAVING, self.w, self.h)), np.array(self.pattern(slab, self.w, self.h))
+        stone, big = np.array(self.pattern(self.paving, self.w, self.h)), np.array(self.pattern(slab, self.w, self.h))
         px[w["walk"]] = stone[w["walk"]]
         px[w["slab"]] = big[w["slab"]]
         px[w["road"]] = ASPHALT

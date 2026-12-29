@@ -14,9 +14,9 @@
 		{"id": "plaza_bike_racks", "item": "linking-cord", "at": [2007, 1855]}
 	],
 	"Port_Silver": [
-		{"id": "silver_rock_pools", "item": "kings-rock", "at": ["Rock_Pool_Ellie", 230, 60]},
-		{"id": "silver_docks", "item": "metal-coat", "at": ["Docks_Bill", 116, 165]},
-		{"id": "silver_tower", "item": "up-grade", "at": ["Tower_Front", 92, -36]}
+		{"id": "silver_rock_pools", "item": "kings-rock", "at": ["Rock_Pool_Ellie", -264, 376]},
+		{"id": "silver_docks", "item": "metal-coat", "at": ["Docks_Bill", 222, 204]},
+		{"id": "silver_tower", "item": "up-grade", "at": ["Tower_Front", -70, 44]}
 	],
 	"Port_Silver_Lake": [
 		{"id": "lake_inlet", "item": "dragon-scale", "at": [2180, 730]}

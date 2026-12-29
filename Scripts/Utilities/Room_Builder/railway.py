@@ -3,6 +3,7 @@ from pathlib import Path
 from random import Random
 from PIL import Image, ImageDraw
 from room_kit import PROJECT, sign
+from town_kit import ch
 
 
 W = 1024
@@ -13,102 +14,10 @@ CREAM = '#f6e5bd'
 INK = '#373446'
 STONE = '#ead5b1'
 SLATE = '#49526a'
-FLOOR = 32
-ROOFS = [('#444a65', '#626d87', '#8592a3'), ('#71454a', '#a65b4b', '#d17d58'),
-         ('#344957', '#436778', '#65929a')]
 
 
 def panel(d, x, y, w, h, fill, outline=None):
     d.rectangle((x, y, x+w-1, y+h-1), fill, outline)
-
-
-def pane(d, x, y, curtain, balcony=False):
-    panel(d, x-10, y-2, 20, 23, '#865c57')
-    panel(d, x-9, y-2, 18, 22, STONE, INK)
-    panel(d, x-7, y, 14, 18, '#567287')
-    panel(d, x-6, y+2, 12, 15, '#a4cedd')
-    for side in (-1, 1):
-        edge = x-6 if side == -1 else x+5
-        d.polygon([(edge,y+1),(edge-side*3,y+1),(edge,y+13)], curtain)
-    d.line((x-4,y+14,x+3,y+7), '#d5f1ef')
-    panel(d,x-1,y,2,18,'#f6e3bf')
-    panel(d,x-7,y+5,14,2,'#f6e3bf')
-    panel(d,x-10,y+19,20,2,'#fff0cd')
-    if balcony:
-        for i in range(-12,13,4):
-            panel(d,x+i,y+13,2,9,INK)
-        for j in (12,21):
-            panel(d,x-13,y+j,28,3,INK)
-            panel(d,x-13,y+j,28,1,'#9295a2')
-
-
-def door(d, x, bottom, public=False):
-    y = bottom-28
-    panel(d,x-12,y-2,24,30,STONE,INK)
-    panel(d,x-9,y,18,28,'#38576a' if not public else '#25293b',INK)
-    if not public:
-        for dx in (-6,1):
-            panel(d,x+dx,y+3,5,10,'#accddb','#263850')
-            panel(d,x+dx,y+16,5,9,'#54778a','#263850')
-        panel(d,x-6,y+14,3,2,'#ffd16d')
-        panel(d,x+12,y+7,4,8,SLATE,INK)
-        d.point((x+13,y+9),'#ff8d61')
-    else:
-        for dx in (-8,5):
-            panel(d,x+dx,y+1,3,26,'#90b9c6')
-        panel(d,x-8,y+25,16,3,'#8b827a')
-    panel(d,x-12,y-3,24,2,'#fff1ce')
-
-
-def residence(w, floors, style, public=False):
-    h = floors*FLOOR+36
-    im = Image.new('RGBA',(w,h))
-    d = ImageDraw.Draw(im)
-    dark, tile, light = ROOFS[style%3]
-    panel(d,0,5,w,31,dark,INK)
-    for y in range(7,33,5):
-        panel(d,1,y,w-2,4,tile)
-        panel(d,1,y,w-2,1,light)
-        for x in range(3+y%2*5,w-1,10):
-            panel(d,x,y,1,4,dark)
-    panel(d,0,5,w,2,light)
-    panel(d,9,0,11,16,'#b67254',INK)
-    panel(d,7,0,15,5,STONE,INK)
-    panel(d,11,1,7,2,INK)
-    if style%5 == 1:
-        d.line((w-16,17,w-16,4),INK,2)
-        d.pieslice((w-24,1,w-9,14),15,195,'#d6dbdb',INK)
-        d.line((w-16,10,w-11,3),SLATE,2)
-    panel(d,0,35,w,h-35,'#ae6955',INK)
-    for y in range(36,h-1,4):
-        for x in range(-4 if y%8 else 0,w,9):
-            panel(d,x,y,8,3,('#ca8766','#d99670','#ce8965')[(x+y)%3 if y%8 else (x+y//4)%3])
-    for i in range(floors):
-        y = h-(i+1)*FLOOR
-        panel(d,0,y,w,4,'#91594c')
-        panel(d,0,y,w,2,STONE)
-        for k in range(-(w//48),w//48+1):
-            x = w//2+k*24
-            if not k and not i:
-                door(d,x,h,public)
-            else:
-                pane(d,x,y+7,('#e57561','#f2bc68','#62978f')[(style+k+i)%3],
-                     i>0 and not k and (w>90 or style%2==0))
-    if floors>=7:
-        panel(d,w-31,14,21,12,'#939b9d',INK)
-        for y in range(17,25,3):
-            panel(d,w-28,y,15,1,SLATE)
-        if style%3==0:
-            panel(d,w-10,0,2,24,INK)
-            panel(d,w-11,0,4,3,'#ff8050')
-    for x in (0,w-4):
-        panel(d,x,33,4,h-33,SLATE,INK)
-        panel(d,x+1,35,1,h-37,'#a1b0b3')
-        for y in range(50,h,32):
-            panel(d,x,y,4,2,INK)
-    panel(d,0,32,w,5,SLATE,INK)
-    panel(d,0,33,w,1,'#b8c6c7')
-    return im
 
 
 def carriage(r):
@@ -222,45 +131,60 @@ def landscape():
         panel(d,x+12,40,5,9,'#734642')
     for x in (32,60,157,202,290,379,396,515,565,588,731,766,789,916,937,958):
         tree(d,x,49+rng.randrange(5),x)
-    d=ImageDraw.Draw(layers['Near'])
-    for y in (47,55):
-        panel(d,0,y,W,3,'#564551')
-        panel(d,0,y,W,1,'#ddbb83')
-    for x in range(16,W,32):
-        panel(d,x,44,5,20,'#a46c42',DARK)
-    for x in range(66,W,256):
-        panel(d,x,0,6,64,'#495262',DARK)
-        panel(d,x+1,0,1,64,'#abbaad')
-        panel(d,x-9,8,24,3,DARK)
-        for y in (33,40,47):
-            panel(d,x+1,y,4,3,'#ffc95c')
-    for x in (38,56,139,152,171,332,414,432,449,671,690,709,848,975):
-        tree(d,x,69,x)
+    layers['Near'].alpha_composite(parapet(W),(0,36))
     return layers
+
+
+def parapet(w):
+    """The white wall along the line, the way Celeste Harbour's viaduct has it."""
+    im=Image.new('RGBA',(w,28))
+    d=ImageDraw.Draw(im)
+    panel(d,0,14,w,26,'#dfe3e2')
+    for y in range(20,40,5):
+        panel(d,0,y,w,1,'#b9c2c4')
+        for x in range(y%2*8,w,16):
+            panel(d,x,y,1,5,'#b9c2c4')
+    panel(d,0,10,w,5,'#f8f8f4',DARK)
+    panel(d,0,16,w,2,'#8d9aa2')
+    for x in range(48,w,128):
+        panel(d,x,3,18,37,'#eceeea',DARK)
+        panel(d,x+2,20,14,20,'#d2d8d8')
+        panel(d,x-2,0,22,7,'#ffffff',DARK)
+    return im
+
+
+def tower(w,h,body,rim):
+    """One of the city's blocks from behind the railway: flat roof, rows of blue glass."""
+    im=Image.new('RGBA',(w,h))
+    d=ImageDraw.Draw(im)
+    panel(d,0,5,w,h-5,body,DARK)
+    panel(d,2,6,w-4,2,rim)
+    panel(d,w//2-9,0,18,7,rim,DARK)
+    for y in range(12,h-3,8):
+        panel(d,5,y,w-10,5,'#2f4f9a','#27355c')
+        for x in range(6,w-7,9):
+            panel(d,x,y+1,6,3,'#4f7fd0')
+    return im
 
 
 def stops(layers):
     city=layers['City']
     d=ImageDraw.Draw(city)
-    panel(d,0,55,W,9,'#768285')
-    for i,x in enumerate((45,125,205,600,680,760)):
-        city.alpha_composite(residence(80,3,i//2), (x,-14))
-    for x in (15,34,286,587,862,970):
-        tree(d,x,62,x)
-    for x in (365,908):
-        panel(d,x+6,2,36,10,'#5f677b',DARK)
-        panel(d,x,9,48,50,'#2a3548',DARK)
-        for u in range(x+3,x+44,7):
-            for y in range(12,58,6):
-                panel(d,u,y,5,4,'#637d91')
-        panel(d,x+18,24,13,16,DARK)
-        d.line((x+21,26,x+21,37,x+27,37,x+27,31,x+21,31),'#ec4d43',2)
-    for x in range(305,558,44):
-        panel(d,x,28,44,36,'#948885',DARK)
-        d.ellipse((x+4,36,x+39,76),'#4b4650','#d2bba1',3)
-        panel(d,x+7,55,30,9,'#4b4650')
-        panel(d,x,28,44,5,'#75626a',DARK)
-        panel(d,x,29,44,1,CREAM)
+    panel(d,0,55,W,9,'#8d949d')
+    paints=(('#b7bdc6','#dfe3e8'),('#77839c','#9aa6bd'),('#a78474','#c6a28f'),('#d8dade','#f4f5f4'),('#c9bda6','#e6dcc6'),('#93a7c2','#b9c9de'))
+    rng=Random(88)
+    for back in (True,False):
+        x,i=(-20 if back else 6),(3 if back else 0)
+        while x<W-30:
+            w=rng.randrange(44,66)
+            h=rng.randrange(44,60) if back else rng.randrange(26,46)
+            if x+w<W:
+                im=tower(w,h,*paints[i%6])
+                if back:
+                    im=Image.blend(im,Image.composite(Image.new('RGBA',im.size,(150,180,205,255)),Image.new('RGBA',im.size),im.getchannel('A')),0.4)
+                city.alpha_composite(im,(max(x,0),60-h))
+            x+=w+rng.randrange(4,26 if back else 60)
+            i+=1
     station=layers['Station']
     d=ImageDraw.Draw(station)
     panel(d,0,39,W,25,'#b1a89c')
@@ -319,10 +243,8 @@ def lights(layers):
                     out.putpixel((x,y),rgb(colour)+(255,))
         return out
     one=lambda x,y:0
-    flat=lambda x,y:((x-45)//80,(x-45)%80//27,(y+14)//32)
-    office=lambda x,y:((x-908 if x>800 else x-365)//7,(y-12)//6,x>800)
     out={'Shore':lamps('Shore',{rgb('#4c7884'):('#ffd98a',0.8,lambda x,y:x//24)}),
-        'City':lamps('City',{rgb('#a4cedd'):('#ffdc93',0.7,flat),rgb('#637d91'):('#f6dc9c',0.45,office),rgb('#ec4d43'):('#ff6a5a',1,one)}),
+        'City':lamps('City',{rgb('#4f7fd0'):('#ffdc93',0.45,lambda x,y:(x//9,y//8))}),
         'Station':lamps('Station',{rgb('#fff2b3'):('#fff2b3',1,one),rgb('#fff6d6'):('#fff6d6',1,one)})}
     halo=Image.new('RGBA',(W,H))
     for x in range(32,W,196):
@@ -336,10 +258,34 @@ def lights(layers):
     return out
 
 
+def bridge():
+    """The viaduct on its white piers in the sea, for the crossing: Celeste Harbour's parapet, two pixels to one."""
+    wide=896
+    im=Image.new('RGBA',(wide,72))
+    d=ImageDraw.Draw(im)
+    for x in range(0,wide,112):
+        panel(d,x,24,112,36,'#c9cfcb')
+        d.ellipse((x+12,34,x+100,100),'#7d8a94',DARK)
+        d.ellipse((x+15,38,x+97,100),(0,0,0,0))
+        panel(d,x+15,60,82,12,(0,0,0,0))
+        for y in range(34,60,5):
+            for u in range(x+y%2*5,x+112,11):
+                if im.getpixel((min(u,wide-1),y))[:3]==(201,207,203):
+                    d.line((u,y,min(u+8,wide-1),y),'#aab4b4')
+        for u in (x,x+98):
+            panel(d,u,58,14,12,'#dfe3e0')
+            panel(d,u,68,14,3,'#5d6b7c')
+    for x in range(0,wide,16):
+        for row in range(3):
+            im.alpha_composite(ch(37+x//16%7,48+row,38+x//16%7,49+row,False),(x,row*16-10)) if row else im.alpha_composite(ch(37+x//16%7,48,38+x//16%7,49,False).crop((0,10,16,16)),(x,0))
+    return im.resize((wide*2,144),Image.NEAREST)
+
+
 def save_views():
     root=Path(PROJECT)/'Image_Assets/Map_Objects/Train_View'
     root.mkdir(parents=True,exist_ok=True)
     layers=stops(landscape())
+    bridge().save(Path(PROJECT)/'Image_Assets/Map_Objects/Train/Bridge.webp',lossless=True)
     for name,im in layers.items():
         im.save(root/(name+'.png'))
     for name,im in lights(layers).items():

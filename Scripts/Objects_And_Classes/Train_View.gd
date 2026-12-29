@@ -2,7 +2,7 @@ class_name TrainView
 extends Node2D
 ## THE VIEW FROM A MOVING TRAIN. Strips of scenery (STRIPS, as tall as the wall with the windows in it) run
 ## behind the see-through glass of the map's Ground layer, the near ones fast and the far ones slowly, at an
-## hour of their own. A journey goes: the open sea, land_ahead(), town_ahead(), slow_to(), stop_at_station(),
+## hour of their own. The train runs to the left, as it does out of Celeste Harbour. A journey goes: the open sea, land_ahead(), town_ahead(), slow_to(), stop_at_station(),
 ## open_door(). A strip with a "_Open_Lights.png" beside it lights up after dark.
 
 signal stopped
@@ -67,8 +67,8 @@ func _ready() -> void:
 	_width = ground.get_used_rect().size.x * ground.tile_set.tile_size.x
 	for strip: String in SPEEDS:
 		var picture := PassingScenery.open(STRIPS % strip, SPEEDS[strip])
-		picture.look("starts", strip in ["City", "Station"])
-		picture.look("ends", strip == "Station")
+		picture.look("starts", strip == "Station")
+		picture.look("ends", strip in ["City", "Station"])
 		add_child(picture)
 		_strips[strip] = picture
 	_strips["Sea"].look("near_from", CLOSE_WATER_ROW)
@@ -108,7 +108,7 @@ func slow_to(share: float, seconds: float) -> void:
 
 ## Brakes evenly until the platform stands outside, in `seconds` or as long as it needs to come into sight.
 func stop_at_station(seconds: float) -> void:
-	var way := (_width * 0.5 + STATION_MIDDLE) / float(SPEEDS["Station"])
+	var way: float = (_width * 0.5 + _strips["Station"].texture.get_width() - STATION_MIDDLE) / float(SPEEDS["Station"])
 	seconds = maxf(seconds, way * 2.0 / pace)
 	var from := _run
 	var length := pace * seconds * 0.5
@@ -161,7 +161,7 @@ func _show_strips(delta: float) -> void:
 	position.y = sin(_run * SWAY_SPEED) * SWAY * _speed
 	for strip: String in _strips:
 		var picture: PassingScenery = _strips[strip]
-		var from := _run * picture.speed
+		var from := -_run * picture.speed
 		var width := _width
 		match strip:
 			"Shore":
@@ -169,25 +169,29 @@ func _show_strips(delta: float) -> void:
 				picture.position.y = LAND_RISES * (1.0 - smoothstep(0.0, 1.0, _land_up))
 			"City":
 				picture.visible = _city_run != INF
-				from = (_run - _city_run) * picture.speed - _width if picture.visible else 0.0
+				from = picture.texture.get_width() - (_run - _city_run) * picture.speed if picture.visible else 0.0
 			"Near":
-				width = _platform_edge()
+				var edge := maxf(_platform_edge(), 0.0)
+				picture.position.x = edge
+				from += edge
+				width = _width - edge
 				picture.visible = width > 0.0
 			"Station":
 				picture.visible = _station_run != INF
-				from = -_platform_edge()
+				from = picture.texture.get_width() - _platform_edge()
 			"Sea":
-				picture.look("near_run", _run * CLOSE_WATER_SPEED)
+				picture.look("near_run", -_run * CLOSE_WATER_SPEED)
 		picture.show_from(from, width)
 		if strip in SMEARED:
 			picture.look("smear", picture.speed * _speed * delta)
 
 
-## Where the platform begins, from the left of the map: beyond its right side until the train brakes.
+## Where the platform ends, from the left of the map: it comes in from there once the train brakes.
 func _platform_edge() -> float:
 	if _station_run == INF:
-		return _width
-	return minf(_width * 0.5 - STATION_MIDDLE + (_station_run - _run) * float(SPEEDS["Station"]), _width)
+		return 0.0
+	var picture: PassingScenery = _strips["Station"]
+	return _width * 0.5 + picture.texture.get_width() - STATION_MIDDLE - (_station_run - _run) * picture.speed
 
 
 func _show_hour() -> void:
