@@ -57,7 +57,7 @@ def ride():
         if n == 3:
             gold.snow_on_top(t, W // 2, y, gold.drawn("58_cable_car", n, 136), 8)
         for side in (-1, 1):
-            t.street_lamp(W // 2 + side * 88, y + 12)
+            (gold.stone_lantern if n == 3 else City.street_lamp)(t, W // 2 + side * 88, y + 12)
     t.take(W // 2 - 26, 0, W // 2 + 26, H)
     for y in range(1150, BOTTOM - 300, 620):
         t.thing(gold.capped(gold.drawn("58_cable_car", 2, 66), 5) if y < 2000 else gold.drawn("58_cable_car", 2, 66), W // 2 + 60, y, depth=16)

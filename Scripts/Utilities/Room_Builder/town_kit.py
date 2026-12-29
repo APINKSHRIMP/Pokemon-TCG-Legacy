@@ -10,6 +10,7 @@ import random
 import numpy as np
 from PIL import ImageChops, ImageDraw
 
+from drawn import reduce, things
 from room_kit import T, Area, Image, sheet, sign, trim
 
 HOME = os.path.expanduser("~")
@@ -291,7 +292,7 @@ BARK = ramp((0, (48, 46, 54)), (50, (112, 108, 112)), (90, (196, 192, 186)), (13
 
 
 PINE = ramp((0, (14, 30, 36)), (55, (28, 64, 66)), (95, (42, 92, 88)), (135, (66, 122, 108)), (175, (102, 156, 132)), (215, (150, 194, 164)), (255, (204, 228, 206)))
-FROST = ramp((0, (16, 34, 46)), (55, (34, 74, 82)), (95, (54, 104, 108)), (132, (84, 138, 138)), (150, (172, 202, 214)), (180, (226, 236, 246)), (255, (250, 252, 255)))
+FROST = ramp((0, (16, 34, 46)), (55, (34, 74, 82)), (95, (54, 104, 108)), (150, (84, 138, 138)), (188, (168, 200, 212)), (214, (230, 239, 248)), (255, (250, 252, 255)))
 
 
 def leaves(im, colours, trunk=None):
@@ -299,20 +300,21 @@ def leaves(im, colours, trunk=None):
     return recolour(im, lambda c: colours(c) if c[1] > c[0] * 0.98 or c[1] > 120 and c[1] > c[2] * 1.4 and c[1] > c[0] * 0.8 else trunk(c) if trunk else c)
 
 
-def _pine(colours, short=0, slim=0):
-    """The mountain's pine, four tiles tall. short: rows taken out of its middle; slim: columns taken out beside its trunk."""
-    im = ch(10, 0, 14, 5, False)
-    if short:
-        out = Image.new("RGBA", im.size)
-        out.paste(im.crop((0, 0, 64, 26)), (0, short))
-        out.paste(im.crop((0, 26 + short, 64, 80)), (0, 26 + short))
-        im = out
-    if slim:
-        out = Image.new("RGBA", im.size)
-        out.paste(im.crop((0, 0, 32 - slim, 80)), (slim, 0))
-        out.paste(im.crop((32, 0, 64 - slim, 80)), (32, 0))
-        im = out
-    return leaves(im.crop((0, 0, 64, 64)), colours)
+MOUNTAIN = {"": 1, "_slim": 3, "_broad": 5, "_short": 7, "_tall": 8, "_wide": 10}      # which of the ten drawn pines
+
+
+def _pine(kind, frost=False):
+    """A dark mountain pine, three tiles across and five tall, and its shadow. frost: with a dusting of snow."""
+    n = MOUNTAIN[kind]
+    whole = things("242b" if frost else "241b")[n - 1]
+    im = reduce(whole, (round(whole.width * 0.168), round(whole.height * 0.168)), 18)
+    foot = round(im.height * 0.885)
+    crown = recolour(im, FROST if frost else PINE)
+    crown.paste(recolour(im.crop((0, foot, im.width, im.height)), lambda c: (c[0] * 0.86, c[1] * 0.84, c[2] * 0.86)), (0, foot))
+    out = Image.new("RGBA", (48, 80))
+    ImageDraw.Draw(out).ellipse((24 - im.width // 2 + 3, 67, 24 + im.width // 2 - 2, 79), fill=(40, 32, 64, 80))
+    out.alpha_composite(crown, ((48 - im.width) // 2, 77 - im.height))
+    return out
 
 
 # -- tiles with a fixed place at the top of every sheet made here (World_Tile_FX.gd moves them) ---------
@@ -335,8 +337,7 @@ def _tree_art():
         "teal_round": (leaves(ch(3, 9, 6, 12, False), TEAL), 26, 12), "silver_round": (leaves(ch(0, 3, 3, 6, False), SILVER), 24, 12),
         "birch": (leaves(ch(6, 9, 10, 14, False), BIRCH, BARK), 18, 12), "snowy": (leaves(big, SNOWY), 28, 14), "snowy_small": (leaves(ch(0, 9, 3, 12, False), SNOWY), 26, 12),
         "palm_tall": (_palm(160, 272, 208, 352), 14, 10), "palm_mid": (_palm(112, 288, 160, 352), 14, 10), "palm_low": (_palm(64, 304, 112, 352), 14, 10),
-        "pine": (_pine(PINE), 26, 14), "pine_short": (_pine(TEAL, short=10), 26, 14), "pine_slim": (_pine(PINE, slim=4), 24, 14),
-        "frost": (_pine(FROST), 26, 14), "frost_short": (_pine(FROST, short=10), 26, 14), "frost_slim": (_pine(FROST, slim=4), 24, 14),
+        **{"pine" + kind: (_pine(kind), 20, 12) for kind in MOUNTAIN}, **{"frost" + kind: (_pine(kind, True), 20, 12) for kind in MOUNTAIN},
     }
 
 

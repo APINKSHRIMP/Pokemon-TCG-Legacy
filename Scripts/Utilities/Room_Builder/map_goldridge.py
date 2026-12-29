@@ -20,8 +20,8 @@ from town_kit import art, flower, recolour, soften
 
 INK = (52, 40, 48, 255)
 STAIR = 97
-PINES = ("pine", "pine", "pine_slim", "pine_short", "teal_fir")
-FROSTED = ("frost", "frost", "frost_slim", "frost_short")
+PINES = tuple("pine" + kind for kind in ("", "_broad", "_tall", "_wide", "_short", "_slim"))
+FROSTED = tuple("frost" + kind for kind in ("", "_broad", "_tall", "_wide", "_short", "_slim"))
 DIRT = recolour(art("gen5tiles").crop((32, 4607, 64, 4639)), lambda c: (c[0] * 0.55 + 66, c[1] * 0.62 + 50, c[2] * 0.58 + 48))
 ROCK = recolour(art("gen5tiles").crop((32, 16, 64, 48)), lambda c: (c[0] * 0.98, c[1] * 0.96, c[2] * 0.98))
 SNOW = recolour(art("gen5tiles").crop((32, 1600, 64, 1632)), lambda c: (c[0] * 0.95, c[1] * 0.99 + 2, min(255, c[2] * 1.02)))
@@ -208,7 +208,7 @@ def heather(t, *spots):
     """Low bushes: (x, y, 1 purple or 2 white or 3 green)."""
     for x, y, kind in spots:
         im = drawn("59_mountain_plants", {1: 8, 2: 10, 3: 12}[kind], {1: 34, 2: 30, 3: 24}[kind])
-        if t.free(x - 18, y - im.height, x + 18, y):
+        if t.free(x - 18, y - im.height, x + 18, y + 30):
             t.thing(im, x, y, depth=8)
 
 
@@ -271,6 +271,44 @@ def lit(t, sheet, n, wide, cx, base, change=None, **more):
     return im
 
 
+def night_glow(day, night, n, size):
+    """What shines on the night copy of a drawn building: the warm yellow in it that is another colour by day."""
+    a, b = (np.asarray(things(sheet)[n - 1].resize(size, Image.BOX)).astype(int) for sheet in (day, night))
+    warm = (a[:, :, 3] > 128) & (b[:, :, 0] > 185) & (b[:, :, 0] > b[:, :, 2] + 60) & (a[:, :, 2] > a[:, :, 0] - 40)
+    out = np.zeros(b.shape, dtype=np.uint8)
+    out[warm] = (255, 224, 140, 255)
+    out[warm & (b[:, :, 1] > 215)] = (255, 240, 184, 255)
+    return Image.fromarray(out)
+
+
+def stone_lantern(t, x, base):
+    """The lamps of the cold top: squat, of stone, with a warm window."""
+    im = drawn("249b", 5, 19)
+    px = np.asarray(im).astype(int)
+    glow = np.zeros(px.shape, dtype=np.uint8)
+    glow[(px[:, :, 3] > 200) & (px[:, :, 0] > 190) & (px[:, :, 0] > px[:, :, 2] + 70)] = (255, 232, 150, 255)
+    t.build(im, x, base, depth=9, inset=4, glow=Image.fromarray(glow))
+    t.take(x - 11, base - 14, x + 11, base + 3)
+    t.light(x, base - im.height + 14, 2.3, 0.62)
+
+
+def cold_house(t, n, cx, base):
+    """A house of the top street. Its chimney's smoke is Living_Map's, so the drawn puffs come off."""
+    whole = things("248b")[n - 1]
+    k = 112 / whole.width
+    lit(t, "248b", n, 112, cx, base, lambda im: crop_top(im, round(66 * k)))
+
+
+def crop_top(im, rows):
+    im.paste((0, 0, 0, 0), (0, 0, im.width, rows))
+    return im
+
+
+def firewood(t, x, base, cold=False):
+    im = drawn("249b", 2, 34)
+    t.thing(capped(im, 3, 4) if cold else im, x, base, depth=14)
+
+
 def cards_sign():
     """Three cards on a little board: what the shop sells, without a word."""
     im = Image.new("RGBA", (44, 30))
@@ -311,9 +349,10 @@ def flowers(t, *beds):
                 t.take(u, v, u + 14, v + 14)
 
 
-def pines(t, x0, y0, x1, y1, chance, kinds=PINES, across=46, down=38):
-    for _ in range(2):
-        t.grow(kinds, x0, y0, x1, y1, across, down, chance * 0.72, keep=22, loose=17)
+def pines(t, x0, y0, x1, y1, chance, kinds=PINES, across=46, down=38, rounds=3):
+    """rounds: how often the gaps are gone over again; the more, the closer they stand."""
+    for _ in range(rounds):
+        t.grow(kinds, x0, y0, x1, y1, across, down, chance * 0.72, keep=20, loose=17, tall=62 if rounds < 5 else 50)
 
 
 # -- the bottom ----------------------------------------------------------------------------------------
@@ -427,15 +466,17 @@ def harbour():
     boulders(t, (110, 1560, 5, 60), (2150, 1540, 6, 92), (90, 1150, 4, 34), (470, 830, 5, 54), (2010, 820, 6, 88), (700, 560, 4, 32), (1610, 560, 5, 56), (1250, 640, 4, 30), (1960, 560, 6, 90),
              (430, 545, 6, 92), (1500, 660, 4, 30), (1010, 960, 4, 30), (350, 900, 4, 36), (1840, 1650, 4, 34), (2030, 1730, 5, 52), (232, 1760, 5, 50), (1560, 1720, 4, 34), (1290, 1245, 4, 30))
     lawns = [(20, 1236, W - 20, 1600), (20, 960, W - 20, 1300), (20, 660, W - 20, 1000), (20, 420, W - 20, 700)]
-    for m, (x0, y0, x1, y1), chance in zip(levels, lawns, TREES):
+    for m, (x0, y0, x1, y1), chance, rounds in zip(levels, lawns, TREES, (7, 5, 3, 2)):
         t.grass = open_ground & m & ~crags
-        pines(t, x0, y0 - 150, x1, y1, chance)
+        pines(t, x0, y0 - 150, x1, y1, chance, rounds=rounds)
     t.grass = open_ground & built & (ys < QUAY - 90)
-    pines(t, 190, 1600, 2050, 1970, 0.8)
+    pines(t, 190, 1600, 2050, 1970, 0.95, rounds=7)
     t.grass = tops[4] & ~faces & ~line
     pines(t, 20, 20, W - 20, 400, 0.3)
     t.grass = crags
     pines(t, 24, 340, W - 24, 1460, 0.8)
+    t.grass = open_ground & ~crags
+    old_wood(t)
     t.grass = open_ground & grown
     flowers(t, (700, 1480, 3), (1330, 1490, 5), (1060, 1170, 1), (1580, 1180, 3), (1880, 1190, 1), (1500, 1800, 5), (820, 1760, 3))
     walls(t)
@@ -529,8 +570,11 @@ def top_street(t):
 def waterfront(t):
     """The aquarium on the left, the square with the compass and its two stalls in the middle, the pier in front."""
     base = 1880
-    t.front(drawn("3_aquarium", 1, 372), 530, base, target="Goldridge_Aquarium", path=0, size=(44, 14), share=1)
+    hall = drawn("251_aquarium_mountain", 1, 372, colours=44)
+    t.front(hall, 530, base, target="Goldridge_Aquarium", path=0, size=(40, 14), glow=night_glow("251_aquarium_mountain", "296_night_aquarium_mountain", 1, hall.size))
     t.put_up()
+    for side in (-1, 1):
+        t.thing(drawn("251b", 9, 46), 530 + side * 78, base + 6, depth=14)
     booth = drawn("61_aquarium_more", 1, 62)
     pink = recolour(booth, lambda c: (c[2], c[1] * 0.72 + 20, c[1] * 0.8 + 30) if c[2] > c[0] + 50 else c)
     t.thing(booth, 344, 1966, depth=30)
@@ -592,6 +636,8 @@ def street_things(t):
     t.read("Deck", "You can see all the way down to the sea from here. You can also see how many stairs there are.", x, y - 24, 90)
     x, y = STREAM - 66, round(EDGES[0](STREAM)) + TALL + 40
     t.read("Waterfall", "It takes nine seconds for the water to come all the way down. You counted. It's ten if you blink.", x, y, 70)
+    for level, x in ((0, 516), (0, 1888), (1, 1866), (2, 1154), (2, 1866), (3, 1016)):
+        firewood(t, x, round(EDGES[level](x)) - 90)
     t.thing(drawn("47_laundry_and_lobby", 6, 42), 1310, round(EDGES[0](1310)) - 84, depth=10)
     heather(t, *[(x, round(EDGES[level](x)) - up, k) for level, x, up, k in ((0, 700, 100, 1), (0, 1420, 104, 1), (0, 1460, 98, 3), (0, 240, 100, 1), (0, 2040, 90, 1), (1, 1040, 104, 1), (1, 1610, 100, 1), (2, 740, 110, 3), (2, 1890, 100, 3))])
 
@@ -629,6 +675,45 @@ def walls(t):
 # -- the top -------------------------------------------------------------------------------------------
 def cold(sheet, n, wide, deep=4):
     return capped(drawn(sheet, n, wide), deep, n)
+
+
+def dull(im):
+    """Dead wood that has been out in the weather."""
+    return recolour(im, lambda c: c if c[2] > 190 else (c[0] * 0.66 + 22, c[1] * 0.74 + 24, c[2] * 0.8 + 26))
+
+
+def old_wood(t):
+    """What the miners left of the wood on the upper streets, and what grows there now."""
+    for x, y, n, wide in ((520, 640, 5, 34), (560, 660, 6, 24), (1330, 620, 5, 34), (1840, 600, 6, 26), (1130, 560, 6, 24), (330, 800, 7, 52), (1500, 850, 5, 34), (1010, 830, 6, 24), (640, 800, 6, 24),
+                          (1420, 1120, 6, 24), (1960, 880, 5, 34), (90, 690, 5, 34), (2130, 700, 7, 50)):
+        im = recolour(drawn("243_pines_dead", n, wide), lambda c: (c[0] * 0.86 + 6, c[1] * 0.9 + 14, c[2] * 0.9 + 18))
+        for off in (0, 24, -24, 48, -48, 72, -72):
+            if t.green(x + off - wide / 2, y - 14, x + off + wide / 2, y + 2) and t.free(x + off - wide / 2 - 3, y - im.height, x + off + wide / 2 + 3, y + 5):
+                t.thing(im, x + off, y, depth=12)
+                break
+    for _ in range(700):
+        x, y, n = t.rng.randint(30, t.w - 30), t.rng.randint(420, 1500), t.rng.choice((11, 12, 12, 10))
+        if t.rng.random() < y / 2200:
+            continue
+        im = drawn("243_pines_dead", n, {10: 30, 11: 22, 12: 15}[n])
+        if t.green(x - 14, y - 10, x + 14, y + 2) and t.free(x - 26, y - 22, x + 26, y + 12):
+            t.ground.alpha_composite(recolour(im, lambda c: (c[0] * 0.92, c[1] * 1.02, c[2] * 0.78)), (x - im.width // 2, y - im.height))
+            t.take(x - 60, y - 50, x + 60, y + 40)
+
+
+def arena_glow():
+    """The round windows, the two lamps at the door, and the ring lit from inside."""
+    im = drawn("250b", 2, 330, colours=44)
+    px = np.asarray(im).astype(int)
+    r, g, b, a = (px[:, :, i] for i in range(4))
+    out = np.zeros(px.shape, dtype=np.uint8)
+    low, aside = np.indices(r.shape)[0] > im.height * 0.72, np.abs(np.indices(r.shape)[1] - im.width // 2)
+    out[(a > 200) & low & (aside > 60) & (b > r + 8) & (b > 120)] = (255, 224, 140, 255)
+    out[(a > 200) & low & (aside < 52) & (r > 200) & (r > b + 60) & (g > 150)] = (255, 236, 168, 255)
+    return Image.fromarray(out)
+
+
+BRAZIERS = ((1014, 630), (1288, 630))
 
 
 def ridge():
@@ -671,8 +756,10 @@ def ridge():
     t.grass = top & ~higher[0] & lawn
     rail(t, edge, 634, 1040, [], cold=True)
     # the arena, and the way down
-    t.front(cold("4_arena", 1, 330, 9), 1150, 600, target="Goldridge_Arena", path=0, size=(44, 14), share=1)
+    t.front(drawn("250b", 2, 330, colours=44), 1150, 606, target="Goldridge_Arena", path=0, size=(44, 14), glow=arena_glow())
     t.put_up()
+    cold_house(t, 2, 520, 596)
+    cold_house(t, 1, 724, 596)
     base = 624
     pylon = cold("58_cable_car", 2, 66)
     cable(t, [(284, base - 74), (190, 858), (110, ch_ + 10)])
@@ -686,10 +773,21 @@ def ridge():
         t.build(cold("15_lookout", 3, 22, 3), u, v, depth=8)
         t.read(name, "It costs $1 to look through the telescope. It's pointing at the other telescope.", u, v - 8, 34)
     t.read("Rail", "You look over the rail. It's mountain all the way down. The rail feels quite old.", lx, round(edge(lx)) - 30, 60)
-    for u, v in ((430, 606), (610, 606), (790, 606), (970, 606), (1350, 624), (520, 704), (740, 720), (926, 720), (1080, 720), (1230, 720), (704, 850), (962, 850)):
-        t.street_lamp(u, v)
-    for u in (520, 700):
-        t.thing(cold("15_lookout", 4, 40, 3), u, 604, depth=10)
+    for u, v in ((430, 606), (632, 606), (856, 606), (964, 606), (1350, 624), (520, 704), (740, 720), (926, 720), (1080, 720), (1230, 720), (704, 850), (962, 850)):
+        stone_lantern(t, u, v)
+    t.thing(cold("15_lookout", 4, 40, 3), 910, 604, depth=10)
+    firewood(t, 596, 594, cold=True)
+    t.thing(cold("249b", 3, 40, 2), 808, 598, depth=10)
+    t.take(446, 712, 500, 790)
+    for u, v in BRAZIERS:
+        t.build(drawn("249_cold_things", 1, 24), u, v, depth=27)
+        t.take(u - 14, v - 26, u + 14, v + 3)
+        t.light(u, v - 22, 2.2, 0.7)
+    for u, v, n, wide in ((458, 602, 14, 30), (958, 708, 14, 34), (708, 706, 10, 26)):
+        t.thing(drawn("247b" if n == 14 else "247_snow_bits", n, wide), u, v, depth=8)
+    for u, v, n, wide in ((1000, 800, 12, 50), (500, 806, 11, 56)):
+        t.flat(drawn("247b", n, wide), u, v)
+        t.take(u - wide // 2, v - 14, u + wide // 2, v + 14)
     t.take(264, 604, 1336, 712)
     fire = drawn("74_camp_things", 9, 42)
     t.thing(fire, 600, 760, depth=14)
@@ -701,10 +799,8 @@ def ridge():
     t.take(385, 730, 455, 786)
     t.read("Stones", "It's an old standing stone, or it was, before it sat down. Somebody's carved a little square into it, with a picture in the top half. It looks a lot like a card.", 420, 780, 70)
     boulders(t, (1330, 780, 5, 56), (1400, 570, 6, 88), (470, 545, 4, 34), (270, 740, 4, 34), (1290, 850, 4, 32), (640, 545, 5, 50), (890, 480, 4, 34), (1010, 330, 5, 56), (620, 330, 6, 84), (1230, 340, 4, 32), (520, 830, 4, 30), cold=True)
-    bare = cold("59_mountain_plants", 6, 44, 2)
-    for u, v in ((660, 800), (1300, 740), (930, 545)):
-        if t.free(u - 22, v - 40, u + 22, v):
-            t.thing(bare, u, v, depth=10)
+    for u, v, n in ((660, 806, 2), (1306, 760, 4), (930, 560, 3)):
+        t.thing(dull(cold("243_pines_dead", n, 40, 3)), u, v, depth=10)
     for ground, box, chance in ((top & ~higher[0], (30, 440, cw - 30, 880), 0.36), (higher[0] & ~higher[1], (30, 200, cw - 30, 420), 0.30), (higher[1] & ~higher[2], (30, 60, cw - 30, 250), 0.18),
                                 (lower[3] & ~top, (20, 760, cw - 20, 1130), 0.5), (lower[2] & ~lower[3], (20, 900, cw - 20, 1290), 0.62), (lower[1] & ~lower[2], (20, 1000, cw - 20, 1290), 0.72)):
         t.grass = ground & lawn
@@ -785,42 +881,47 @@ def mine():
     x, y = TRACK[-1]
     t.build(beside(stop), x, y + 3, depth=8)
     put = lambda sheet, n, x, base, wide, depth=None: t.build(drawn(sheet, n, wide), x, base, depth=depth or max(8, round(drawn(sheet, n, wide).height * 0.5)))
-    # by the way in: where the day's work is planned
-    put("74_camp_things", 10, 150, 566, 52)
-    put("57_mine_inside", 19, 118, 622, 26, 14)
-    put("57_mine_inside", 19, 118, 654, 26, 14)
-    put("57_mine_inside", 13, 262, 470, 66)
-    put("57_mine_inside", 18, 352, 534, 62)
-    put("57_mine_inside", 17, 300, 520, 34, 12)
-    put("57_mine_inside", 17, 476, 560, 34, 12)
+    # by the way in: where the day's work is planned, and what is taken along
+    put("252b", 8, 146, 566, 54)
+    put("252b", 11, 330, 474, 62, 16)
+    put("252b", 2, 262, 482, 50, 16)
+    put("252b", 1, 112, 634, 44, 16)
+    put("252b", 10, 118, 690, 44)
+    put("57_mine_inside", 18, 352, 548, 62)
+    put("57_mine_inside", 17, 470, 556, 34, 12)
     portal(t, 220, 742)
     portal(t, 428, 470)
     portal(t, 640, 636, 112)
     # the crystal wall
-    for n, x, base, wide in ((1, 470, 158, 62), (1, 540, 142, 78), (3, 614, 150, 66), (1, 672, 190, 44), (3, 396, 206, 44), (4, 700, 330, 34)):
-        put("91_crystal_cave", n, x, base, wide, 18)
+    for n, x, base, wide in ((4, 470, 164, 56), (6, 398, 212, 44), (4, 546, 152, 78), (5, 622, 160, 56), (6, 690, 206, 46), (3, 704, 330, 40)):
+        put("253b", n, x, base, wide, 18)
     t.light(550, 124, 2.8, 0.6)
-    put("57_mine_inside", 14, 378, 262, 42)
-    # the far end, where the gold was
-    for x, base, wide, n in ((800, 214, 66, 13), (868, 172, 42, 14), (1010, 176, 66, 13), (1086, 236, 40, 14), (1100, 420, 28, 15), (1106, 560, 30, 15)):
+    put("253b", 2, 372, 268, 38, 18)
+    put("253b", 10, 410, 330, 26, 10)
+    t.light(410, 318, 1.2, 0.4)
+    # the far end, where the gold was, and what was lying behind it
+    for x, base, wide, n in ((800, 214, 66, 13), (868, 172, 42, 14), (1086, 236, 40, 14), (1100, 420, 28, 15), (1106, 560, 30, 15)):
         put("57_mine_inside", n, x, base, wide, 18)
+    put("253b", 8, 1000, 178, 84, 18)
     for x, base, n in ((990, 300, 16), (1040, 330, 17), (1070, 470, 17), (770, 560, 17)):
         put("57_mine_inside", n, x, base, 36, 14)
-    put("91_crystal_cave", 4, 1066, 640, 50, 18)
+    put("253b", 5, 1066, 644, 50, 18)
     t.light(1066, 620, 1.7, 0.5)
-    put("57_mine_inside", 19, 760, 430, 28, 14)
-    put("57_mine_inside", 19, 760, 464, 28, 14)
-    put("91_crystal_cave", 1, 1090, 372, 34, 14)
-    put("35_warehouses", 6, 1040, 566, 36)
-    put("57_mine_inside", 17, 652, 262, 34, 12)
-    put("91_crystal_cave", 3, 1012, 700, 40, 16)
+    put("252b", 7, 776, 420, 52, 18)
+    put("252b", 3, 770, 500, 48, 20)
+    put("253b", 4, 1088, 378, 36, 14)
+    put("252b", 5, 1034, 566, 52)
+    put("253b", 9, 1100, 290, 28, 10)
+    put("253b", 1, 944, 726, 50, 20)
+    put("253b", 6, 1006, 706, 42, 16)
+    put("253b", 2, 520, 736, 36, 16)
     put("57_mine_inside", 11, 940, 190, 24, 6)
     # the carts, on their rails
-    for x, y, n in ((560, 664, 5), (600, 676, 6), (930, 380, 5)):
-        t.build(drawn("16_inn_and_mine", n, 38), x, y, depth=14)
-    for x, y in ((250, 450), (370, 462), (470, 116), (670, 160), (850, 160), (1040, 140), (560, 620), (720, 616)):
+    for x, y, n, wide in ((548, 668, 10, 42), (600, 680, 10, 42), (930, 384, 9, 32)):
+        t.build(drawn("254_rails_long", n, wide), x, y, depth=14)
+    for x, y in ((250, 450), (370, 462), (470, 116), (662, 146), (842, 166), (912, 150), (560, 620), (720, 616)):
         lantern(t, x, y)
-    for x, y in ((910, 460), (220, 690), (430, 390), (1060, 500)):
+    for x, y in ((1060, 220), (910, 460), (220, 690), (430, 390), (1060, 500)):
         t.light(x, y, 2.6, 0.45)
     t.read("Crystals", "You can see about forty of yourself in the crystal. Thirty-nine of them are doing the same thing as you.", 540, 146, 70)
     t.read("Crystals_2", "The crystal's as clear as glass. Your reflection looks a little bit late.", 614, 152, 50)

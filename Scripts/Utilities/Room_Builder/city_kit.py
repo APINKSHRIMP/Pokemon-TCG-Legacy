@@ -223,17 +223,17 @@ class City(Town):
                 if 12 < u < self.w - 12 and 60 < v < self.h and self.where["walk"][min(self.h - 1, round(v)), round(u)] and self.free(u - 7, v - 8, u + 7, v + 2):
                     self.street_lamp(u, round(v))
 
-    def grow(self, kinds, x0, y0, x1, y1, across=70, down=60, chance=1.0, keep=26, loose=9):
-        """Trees over a stretch of grass, never into each other or anything else."""
+    def grow(self, kinds, x0, y0, x1, y1, across=70, down=60, chance=1.0, keep=26, loose=9, tall=58):
+        """Trees over a stretch of grass, never into each other or anything else. tall: how much room one needs behind its foot."""
         row = 0
         y = y0
         while y <= y1:
             x = x0 + (across // 2 if row % 2 else 0)
             while x <= x1:
                 u, v = x + self.rng.randint(-loose, loose), y + self.rng.randint(-loose, loose)
-                if self.rng.random() < chance and self.green(u - 14, v - 10, u + 14, v + 4) and self.free(u - keep, v - 58, u + keep, v + 6):
+                if self.rng.random() < chance and self.green(u - 14, v - 10, u + 14, v + 4) and self.free(u - keep, v - tall, u + keep, v + 6):
                     self.tree(self.rng.choice(kinds), u, v)
-                    self.take(u - keep, v - 58, u + keep, v + 6)
+                    self.take(u - keep, v - tall, u + keep, v + 6)
                 x += across
             y += down
             row += 1

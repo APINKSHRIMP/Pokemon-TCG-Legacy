@@ -26,31 +26,31 @@ def pan():
 
 def bar(w, back):
     """The inn's bar, its right-hand end running `back` pixels to the wall; the left-hand one stands against the room's side."""
-    front = drawn(BUNK, 2, 150, 31)
-    out = Image.new("RGBA", (w, back + front.height))
-    end = front.crop((0, 0, 14, 13))
-    for y in range(0, back + 4, 9):
-        out.paste(end.crop((0, 2, 14, 11)), (w - 14, y))
-    out.paste(end.crop((0, 0, 14, 2)), (w - 14, 0))
-    d = ImageDraw.Draw(out)
-    d.line((w - 14, 0, w - 14, back + 4), fill=front.getpixel((0, 6)))
-    d.line((w - 1, 0, w - 1, back + 4), fill=front.getpixel((0, 6)))
-    out.paste(front.crop((0, 0, 75, front.height)), (0, back), front.crop((0, 0, 75, front.height)))
-    for x in range(75, w - 75, 24):
-        out.paste(front.crop((63, 0, 87, front.height)), (x, back))
-    right = front.crop((75, 0, 150, front.height))
-    out.paste(right, (w - 75, back), right)
+    whole = drawn("255b", 3, 150)
+    side, top = 17, whole.height - 34
+    out = Image.new("RGBA", (w, back + 34))
+    front = whole.crop((0, top, whole.width, whole.height))
+    out.paste(front.crop((side, 0, 60, 34)), (0, back))
+    for x in range(43, w - 60, 40):
+        out.paste(front.crop((56, 0, 96, 34)), (x, back))
+    out.paste(front.crop((whole.width - 60, 0, whole.width, 34)), (w - 60, back))
+    d, wood, ink = ImageDraw.Draw(out), front.getpixel((75, 6)), front.getpixel((75, 33))
+    d.rectangle((w - side, 0, w - 1, back + 6), fill=wood)
+    d.line((w - side, 0, w - side, back + 1), fill=ink)
+    d.line((w - 1, 0, w - 1, back + 12), fill=ink)
+    d.line((w - 2, 0, w - 2, back + 10), fill=front.getpixel((75, 13)))
     return out
 
 
 def inn():
     r = Hall("Goldridge_Inn", 25, 19, "log", "red_brown", wall_rows=3)
     r.way_out("Goldridge_Harbour", MATS["red"])
-    # the bar stands right by the back wall, shut in at both ends, with the mugs and the pans over it
+    # the bar stands right by the back wall, shut in at both ends, with the bottles and the pans behind it
     top, right = 98, 180
-    for x in (32, 148):
-        r.hang(drawn(LODGE, 4, 38), x, 18)
-    for x in (68, 90, 112):
+    for x in (36, 135):
+        shelf = drawn("255b", 2, 56)
+        r.put(shelf, x - 28, r.wall + 3 - shelf.height)
+    for x in (75, 97):
         r.hang(pan(), x, 30)
     im = bar(right - 5, top - r.wall)
     r.put(im, 5, r.wall)
@@ -58,6 +58,8 @@ def inn():
     r.solid(right - 14, r.wall - 20, 14, top - r.wall + 30)
     for name, x in (("Innkeeper", 56), ("Food_Seller", 126)):
         r.marker(name, x, top - 15)
+    taps = drawn("255b", 6, 30)
+    r.put(taps, 91 - 15, top + 7 - taps.height, over=True)
     stool = drawn(BUNK, 3, 15)
     for x in (24, 91, 160):
         r.put(stool, x - 7, 128)
@@ -231,6 +233,29 @@ def aquarium():
     return r
 
 
+def wide_tank(w, h, *inside):
+    """A whole wall of water in a dark steel frame: (the tank, the posts that stand in front of it). inside: (sheet, thing on it, x, width)."""
+    left, middle = (drawn("256_aquarium_viewing", n, wide, h) for n, wide in ((1, 131), (2, 124)))
+    lid, foot, post = 26, 32, 18
+    out, posts = Image.new("RGBA", (w, h)), Image.new("RGBA", (w, h))
+    water = sand(sea_water(w, h - lid - foot), 10)
+    for sheet_name, n, x, wide in inside:
+        im = drawn(sheet_name, n, wide)
+        water.alpha_composite(im, (round(x - im.width / 2), water.height - 3 - im.height))
+    out.paste(water, (0, lid))
+    bays, line = 4, middle.crop((60, 0, 61, h))
+    for x in range(w):
+        out.paste(line.crop((0, 0, 1, lid)), (x, 0))
+        out.paste(line.crop((0, h - foot, 1, h)), (x, h - foot))
+    d = ImageDraw.Draw(out)
+    for x in range(w // 24, w, w // 12):
+        d.line((x, h - foot + 10, x, h - 3), fill=(24, 24, 52, 255))
+    side = left.crop((0, lid, post, h - foot))
+    for x in range(bays + 1):
+        posts.paste(side, (min(w - post, max(0, w * x // bays - post // 2)), lid))
+    return out, posts
+
+
 def viewing_room():
     """Dark, with one enormous tank for a back wall and benches to sit and look at it."""
     w, h, top, low = 800, 320, 10, 168
@@ -248,15 +273,11 @@ def viewing_room():
         gd.rectangle((0, low, w, low + deep), (96, 206, 226, by + 0))
         r.ground.alpha_composite(glow)
         glow.paste((0, 0, 0, 0), (0, 0, w, h))
-    big = tank(w - 12, low - top, (10, 58, 74), (7, 112, 26), (1, 152, 44), (8, 278, 146), (7, 398, 26), (6, 440, 46), (5, 500, 44), (7, 546, 26), (10, 628, 84), (3, 694, 40), (7, 730, 26))
+    big, posts = wide_tank(w - 12, low - top, ("257b", 1, 74, 92), ("257b", 9, 142, 34), ("257b", 11, 28, 18), ("257b", 4, 262, 116), ("257b", 10, 338, 18), ("257b", 7, 362, 42),
+                           ("257b", 2, 474, 96), ("257b", 11, 536, 18), ("257b", 6, 566, 48), ("257b", 9, 620, 34), ("257b", 3, 690, 86), ("257b", 8, 754, 38), ("257b", 10, 648, 18))
     r.put(big, 6, top)
     # posts, and the shine on the glass, go in front of whoever swims by
-    post = drawn("3_aquarium", 2, 150)
-    post = post.crop((0, 15, 16, post.height - 12)).resize((16, low - top - 27))
-    last = big.crop((big.width - 16, 15, big.width, big.height - 12))
-    for x in (6, 201, 395, 588, w - 22):
-        r.put(last if x == w - 22 else post, x, top + 15, over=True)
-        r.put(big.crop((20, 0, 36, 15)), x, top)
+    r.put(posts, 6, top, over=True)
     shine = Image.new("RGBA", (w, h))
     sd = ImageDraw.Draw(shine)
     for x in (54, 250, 446, 640):
@@ -273,8 +294,7 @@ def viewing_room():
     r.put(MATS["blue"], 384, h - 18)
     r.door("Goldridge_Aquarium", 400, h - 4, "above", (48, 12))
     r.spawn = (400, h - 36)
-    bench = drawn(TANKS, 6, 42)
-    long = beside(bench, bench)
+    long = drawn("256_aquarium_viewing", 5, 82, 29)
     for x in (280, 520):
         r.stand(long, x, 238, depth=10, tall=False)
     for x in (140, 660):

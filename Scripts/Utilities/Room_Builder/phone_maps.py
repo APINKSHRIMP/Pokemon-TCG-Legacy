@@ -671,6 +671,8 @@ def gold_harbour():
 def gold_ridge():
     s = mountain("Goldridge_Ridge", 0.25)
     rope(s, (284, 550), (190, 850), (110, 1280))
+    for x in (520, 724):
+        s.house(x - 34, 540, SLATE)
     s.icon("tower", 340, 570, paint=ORANGE)
     s.icon("trophy", 1150, 530, "Goldridge_Arena")
     s.icon("stage", 1150, 800)

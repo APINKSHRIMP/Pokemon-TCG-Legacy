@@ -78,12 +78,18 @@ const TOWN_KIT := [
 	["canopy", 60, 7, 62, 11],   # palm_tall
 	["canopy", 0, 12, 2, 15],   # palm_mid
 	["canopy", 3, 12, 5, 14],   # palm_low
-	["canopy", 6, 12, 9, 14],   # pine
-	["canopy", 10, 12, 13, 14],   # pine_short
-	["canopy", 14, 12, 17, 14],   # pine_slim
-	["canopy", 18, 12, 21, 14],   # frost
-	["canopy", 22, 12, 25, 14],   # frost_short
-	["canopy", 26, 12, 29, 14],   # frost_slim
+	["canopy", 6, 12, 8, 15],   # pine
+	["canopy", 9, 12, 11, 15],   # pine_slim
+	["canopy", 12, 12, 14, 15],   # pine_broad
+	["canopy", 15, 12, 17, 15],   # pine_short
+	["canopy", 18, 12, 20, 15],   # pine_tall
+	["canopy", 21, 12, 23, 15],   # pine_wide
+	["canopy", 24, 12, 26, 15],   # frost
+	["canopy", 27, 12, 29, 15],   # frost_slim
+	["canopy", 30, 12, 32, 15],   # frost_broad
+	["canopy", 33, 12, 35, 15],   # frost_short
+	["canopy", 36, 12, 38, 15],   # frost_tall
+	["canopy", 39, 12, 41, 15],   # frost_wide
 ]
 
 const SHEETS := {
