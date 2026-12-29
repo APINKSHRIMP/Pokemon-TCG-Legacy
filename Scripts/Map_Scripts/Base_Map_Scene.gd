@@ -291,6 +291,7 @@ func _ready():
 	_scene_setup()
 	if uses_time_of_day() or uses_interior_grade():
 		TimeOfDayGrade.style_lights(self, GameState.clock_hours())
+	LivingMap.add_to(self, _player)
 	if not uses_time_of_day():
 		_apply_curtains(GameState.get_time())
 
