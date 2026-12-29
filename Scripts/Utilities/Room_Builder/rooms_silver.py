@@ -338,7 +338,7 @@ def station():
     r.counter(drawn("41_restaurant", 3, 70, 25), 430, 214, (("", 0),))
     r.markers.pop()
     r.stand(drawn(TRAINS, 7, 36), 366, 240, depth=16)
-    r.marker("Police_Officer", 160, 136)
+    r.marker("Police_Officer", 256, 152)
     r.person("Silver Trainspotter", 128, 84)
     r.person("Hat Box Lady", 330, 206)
     r.person("Commuter Adrian", 344, 132)

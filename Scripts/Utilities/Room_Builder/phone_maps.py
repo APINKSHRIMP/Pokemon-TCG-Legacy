@@ -408,110 +408,79 @@ class Sheet:
 
 
 def city():
-    from map_silver_city import COLS, FRONT, LAND, ROWS, SQUARE, WALK
-    s = Sheet("Port_Silver", 512, 320, 0.125)
-    x0, _, x1, y1 = LAND
-    land = s.mask(LAND)
+    import map_silver_city as real
+
+    s = Sheet("Port_Silver", 512, 335, 512 / real.W)
+    town = real.City("Port_Silver", real.W // 16, real.H // 16)
+    real.shapes(town)
+
+    def shape(*names):
+        whole = np.logical_or.reduce([town.where[n] for n in names])
+        return Image.fromarray(whole.astype("uint8") * 255).resize((s.w, s.h), Image.BOX).point(lambda v: 255 * (v > 100))
+    land = shape("land")
     s.shore(land)
-    s.tarmac(land)
-    s.forest(s.mask((x0, 0, WALK[0], 226), (WALK[1], 0, x1, 226)))
-    s.paving(s.mask((WALK[0], 0, WALK[1], FRONT)))
-    for name, (a, b) in COLS.items():
-        for row, (p, q) in ROWS.items():
-            green = row == 1
-            lay = s.mask((a, p, b, q))
-            s.im.paste((64, 72, 80), (0, 0), lay)
-            (s.grass if green else s.paving)(grown(lay, -1))
-    ends = [v for pair in COLS.values() for v in pair]
-    for p, q in ((ROWS[1][1], ROWS[2][0]), (ROWS[2][1], ROWS[3][0]), (ROWS[3][1], FRONT)):
-        for a, b in COLS.values():
-            s.dashes(a + 24, (p + q) / 2, b - 8, (p + q) / 2)
-    for i in range(1, 10, 2):
-        if ends[i] != WALK[0]:
-            for p, q in ROWS.values():
-                s.dashes((ends[i] + ends[i + 1]) / 2, p + 24, (ends[i] + ends[i + 1]) / 2, q - 8)
-    s.paving(s.mask((x0, FRONT, 2420, y1)))
-    s.sand(s.mask((2420, FRONT + 24, x1, y1)), ((200, 196, 200), (168, 164, 172)))
-    s.paving(s.mask((2420, FRONT, x1, FRONT + 24)))
-    pools = Image.new("L", s.im.size)
-    d = ImageDraw.Draw(pools)
-    for a, p, b, q in ((2484, 1724, 2640, 1800), (2680, 1700, 2756, 1744), (2868, 1738, 3364, 1926), (3424, 1750, 3492, 1796), (3562, 1728, 3706, 1798),
-                       (2452, 1852, 2540, 1912), (2590, 1842, 2728, 1922), (3458, 1850, 3616, 1920)):
-        d.rounded_rectangle(s.at(a, p, b, q), 6, fill=255)
-    s.im.paste((40, 88, 40), (0, 0), grown(pools, 1))
-    s.im.paste((136, 192, 240), (0, 0), pools)
-    s.im.paste((72, 128, 208), (0, 0), grown(pools, -1))
-    # the lines: one for trains, one for the tram
-    s.rails(0, 1312, 1088)
-    s.d.rectangle(s.at(1304, 1096, 1320, 1248), fill=NAVY)
-    for y in (1514, 1530):
-        s.d.line(s.at(424, y, 3670, y), fill=(96, 100, 116))
-    # the square and its fountain
-    cx, cy = (SQUARE[0] + SQUARE[2]) / 2, (SQUARE[1] + SQUARE[3]) / 2
-    square = s.mask(SQUARE)
-    s.im.paste(NAVY, (0, 0), square)
-    s.paving(grown(square, -1), ((224, 196, 168), (200, 168, 140), (240, 220, 196)))
-    s.icon("jets", cx, cy)
-    # the bird park's pond
-    s.d.ellipse(s.at(1650, 322, 1790, 372), fill=(136, 192, 240), outline=(40, 88, 40))
-    s.icon("bird", 1890, 400)
-    roofs = [(96,108,136),(168,88,72),(64,104,120)]
-    for start,count,style in ((414,5,0),(960,6,2),(2712,6,1),(3368,5,2)):
-        for i in range(count):
-            x = start+i*80
-            s.house(x,414,roofs[(style+i//2)%3])
-            s.d.line(s.at(x-40,448,x+40,448),fill=NAVY)
-            s.d.line(s.at(x-9,448,x+9,448),fill=(156,96,64))
-    s.icon("leaf", 2183, 380)
-    for x in (2290, 2350, 2410, 2470):
-        for y in (300, 372):
-            a, p, b, q = s.at(x - 20, y - 18, x + 20, y + 18)
-            s.d.rectangle((a, p, b, q), fill=(160, 104, 56), outline=(104, 168, 64))
-    s.icon("home", 578, 820, ("Port_Silver_Flats",))
-    s.house(452, 862, roofs[0])
-    s.house(704, 862, roofs[1])
-    s.icon("tower", 1184, 820, "Port_Silver_Hotel")
-    s.d.rectangle(s.at(981,742,1088,791),fill=CYAN,outline=NAVY)
-    for x in (2710,3100):
-        s.d.rectangle(s.at(x-28,792,x+28,840),fill=RED,outline=NAVY)
-    for x in (452,984,2040):
-        s.d.rectangle(s.at(x-55,1650,x+55,1744),fill=SLATE,outline=NAVY)
-        s.d.rectangle(s.at(x-55,1650,x+55,1700),fill=(88,131,176),outline=NAVY)
-    for x in (1176,1384,1850):
-        for i,c in enumerate((TEAL,RED,ORANGE)):
-            u=x+i*46-62
-            s.d.rectangle(s.at(u,1660,u+42,1700),fill=c,outline=NAVY)
-    s.icon("shop", 1736, 820, "Port_Silver_Card_Mart")
-    s.icon("hall", 2300, 820, "Port_Silver_Town_Hall")
-    s.icon("cards", 2456, 820)
-    s.icon("trophy", 2900, 810, "Neo_Tournament_Reception", GOLD)
-    for x in (3158,3672):
-        s.d.rectangle(s.at(x-58,638,x+58,890),fill=SLATE,outline=NAVY)
-        for y in range(660,884,32):
-            s.d.line(s.at(x-48,y,x+48,y),fill=CYAN)
-    s.icon("b", 3497, 800)
-    s.icon("train", 1184, 1340, "Port_Silver_Station")
-    s.icon("bike", 570, 1360)
-    s.icon("stick", 1580, 1230)
-    s.icon("cup", 1727, 1330, "Port_Silver_Food_Hall")
-    s.icon("gift", 2304, 1330, "Port_Silver_Gift_Shop")
-    s.icon("note", 2706, 1310)
-    s.icon("fork", 2873, 1310, "Port_Silver_Restaurant")
-    s.icon("stage", 3404, 1310)
-    s.icon("crane", 700, 1690)
-    s.icon("anchor", 1560, 1700)
-    s.icon("fish", 2192, 1700)
-    s.icon("rod", 3114, 1660)
-    for left,right in ((370,1970),(2126,3724)):
-        s.d.line([s.at(x,132+39*math.sin(x/103)+11*math.cos(x/41)) for x in range(left,right,16)],fill=(224,192,128),width=2)
-    for a,b in COLS.values():
-        s.d.line(s.at(a+40,578,b-40,578),fill=TEAL,width=2)
-    for box in ((3508,1220,3708,1270),(3490,1330,3728,1390),(2984,1204,3184,1384)):
-        s.grass(s.mask(box))
-    s.icon("sail",2196,2130)
-    s.icon("sail",180,360)
-    s.icon("liner", 1240, 2110)
-    s.icon("sail", 3920, 1300)
+    s.sand(land)
+    high = shape("high")
+    s.im.paste((112, 72, 24), (0, 3), ImageChops.multiply(high, s.mask((2424, 0, real.W, real.H))))
+    s.grass(high)
+    s.forest(ImageChops.subtract(s.mask((0, 0, 1640, 330), (0, 330, 600, 640), (1764, 0, 2240, 330), (2840, 0, real.W, 480), (0, 1100, 540, 1530)), grown(shape("walk", "road"), 1)))
+    s.paving(shape("walk", "slab"))
+    road = shape("road")
+    s.im.paste((64, 72, 80), (0, 0), road)
+    s.im.paste((168, 168, 184), (0, 0), grown(road, -1))
+    s.rails(0, 610, real.RAILS - 70)
+
+    def pool(points, by=0):
+        m = Image.new("L", s.im.size)
+        ImageDraw.Draw(m).polygon([s.at(*p) for p in points], fill=255)
+        s.im.paste((112, 72, 24), (0, 0), grown(m, 1))
+        s.im.paste((72, 128, 208), (0, 0), m)
+    pool(real.POOL)
+    for x, y in ((2716, 1690), (2540, 1800), (2990, 1810), (3216, 1790), (3440, 1450), (2990, 1356)):
+        pool([(x + 34 * math.cos(a), y + 24 * math.sin(a)) for a in np.linspace(0, 6.28, 14)])
+    s.d.ellipse(s.at(1300, 670, 1540, 776), fill=(136, 192, 240), outline=(40, 88, 40))
+    pink = (240, 152, 184)
+    for y in (1010, 1080, 1320):
+        for x in (real.AVENUE - 92, real.AVENUE + 92):
+            u, v = s.at(x, y)
+            s.d.ellipse((u - 4, v - 4, u + 4, v + 4), fill=pink, outline=NAVY)
+    s.icon("jets", *real.FOUNTAIN)
+
+    def block(x, base, wide, tall, fill=SLATE):
+        s.d.rectangle(s.at(x - wide / 2, base - tall, x + wide / 2, base), fill=fill, outline=NAVY)
+        a, p, b, q = s.at(x - wide / 2, base - tall, x + wide / 2, base)
+        for v in range(p + 3, q - 1, 3):
+            s.d.line((a + 2, v, b - 2, v), fill=CYAN)
+    for x, base in ((2350, 376), (2610, 392), (2744, 410), (3096, 762), (3226, 762), (3356, 762)):
+        block(x, base, 96, 190)
+    for x in (716, 834, 1094, 1212):
+        block(x, 560, 90, 110)
+    for x in (2450, 2576):
+        block(x, 1340, 96, 200)
+    for x in (86, 222, 452, 620):
+        s.d.rectangle(s.at(x - 58, 1590, x + 58, 1668), fill=(88, 131, 176), outline=NAVY)
+    for x in (548, 1000, 1220):
+        for i, c in enumerate((TEAL, RED, ORANGE)):
+            s.d.rectangle(s.at(x - 80 + i * 54, 1780, x - 34 + i * 54, 1830), fill=c, outline=NAVY)
+    s.icon("train", 340, 860, "Port_Silver_Station")
+    s.icon("bed", 975, 750, ("Port_Silver_Hotel", "Port_Silver_Hotel_Corridor", "Port_Silver_Hotel_Room", "Port_Silver_Hotel_Room_Alexander", "Port_Silver_Hotel_Room_Olly_Ellie", "Port_Silver_Mirror_Room"))
+    s.icon("hall", 1960, 780, "Port_Silver_Town_Hall")
+    s.icon("home", 2480, 330, "Port_Silver_Flats")
+    s.icon("shop", 870, 1100, "Port_Silver_Card_Mart")
+    s.icon("stage", 1050, 1100)
+    s.icon("cup", 1000, 1310, "Port_Silver_Food_Hall")
+    s.icon("gift", 1250, 1310, "Port_Silver_Gift_Shop")
+    s.icon("fork", 1420, 1310, "Port_Silver_Restaurant")
+    s.icon("trophy", 1862, 1270, ("Neo_Tournament_Reception", "Neo_Tournament_Hall"), GOLD)
+    s.icon("b", 2700, 1200)
+    s.icon("note", 1400, 480)
+    s.icon("leaf", 1950, 460)
+    s.icon("crane", 330, 1900)
+    s.icon("crane", 760, 1900)
+    s.icon("anchor", 1066, 1640)
+    s.icon("liner", 2150, 1960)
+    s.icon("rod", 3120, 1550)
+    s.icon("liner", 3090, 2180)
     return s
 
 

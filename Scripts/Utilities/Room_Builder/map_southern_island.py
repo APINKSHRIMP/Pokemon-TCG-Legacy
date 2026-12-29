@@ -96,7 +96,8 @@ def sea(t):
     """Four blues, darker the further out."""
     w = t.where
     shoal = Image.new("L", (t.w, t.h), 0)
-    ImageDraw.Draw(shoal).ellipse((1846, 960, 1926, 1000), fill=255)
+    for box in t.shoals:
+        ImageDraw.Draw(shoal).ellipse(box, fill=255)
     small = np.asarray(picture_of(w["land"] | (np.asarray(shoal) > 0)).resize((t.w // 4, t.h // 4), Image.BOX), dtype=np.float32) > 127
     far = Image.fromarray(away(small, 48).astype(np.float32)).resize((t.w, t.h), Image.BICUBIC)
     far = np.asarray(far) * 4 + noise(t, 40, 8) * 13 + noise(t, 15, 9) * 4
@@ -104,6 +105,7 @@ def sea(t):
     t.fill("ocean", 0, 0, t.w, t.h)
     for name, reach in (("reef", 142), ("shallows", 84), ("lagoon", 36)):
         t.fill(name, 0, 0, t.w, t.h, picture_of((far < reach) | (far < reach + 7) & dots))
+    t.sea_only = t.ground.copy()
 
 
 def ground(t):
@@ -474,6 +476,7 @@ class Island(Town):
 
 def island():
     t = Island("Southern_Island", 128, 96, seed=9)
+    t.shoals = [(1846, 960, 1926, 1000)]
     for name, x, y in MARKERS:
         t.marker(name, x, y)
     for name, x, y in PEOPLE:
