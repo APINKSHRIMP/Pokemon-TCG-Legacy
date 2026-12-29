@@ -24,6 +24,7 @@ PIER = (1280, 292, 610)                                        # middle, top, ho
 JETTY = (590, 790, 660, 838)
 PICNIC = (1660, 1452)
 
+CASTLE, WATER_PLANTS = "275_castle_garden", "276_lilies"
 BEDS = (56, 124, 237, 303)                                     # flower beds, by their angle on the path
 FISHING = (1160, 540, 1920, 800)                               # the lines and the fish that come to them
 
@@ -201,8 +202,8 @@ def wood(t):
     t.build(house, x1 + 40, jy1 + 6, depth=70, inset=3)
     taken(t, x0 - 30, jy0 - 120, x1 + 110, jy1 + 40)
     t.read("Sign_Boats", "Boats for Hire\nShut. The man who minds them has gone for a row.", x1 - 6, jy1 - 34, 60)
-    for n, x, base, wide in ((5, 806, 830, 58), (6, 812, 882, 54)):
-        t.boat(drawn("36_lake_things", n, wide), x, base)
+    for im, x, base in ((drawn("36_lake_things", 5, 58), 806, 830), (drawn(WATER_PLANTS, 10, 60), 812, 890)):
+        t.boat(im, x, base)
         taken(t, x - 40, base - 50, x + 40, base + 10)
 
 
@@ -239,7 +240,7 @@ def furniture(t):
         City.street_lamp(t, x, y + 8)
     for a in (32, 148, 212, 328, 258, 282):
         x, y = on(PATH, a, 50)
-        t.build(drawn("31_city_street", 3, 36), x, y + 4, depth=10)
+        t.build(drawn(CASTLE, 10, 42), x, y + 4, depth=10)
         taken(t, x - 26, y - 24, x + 26, y + 10)
     x, y = on(PATH, 328, 50)
     t.build(drawn("31_city_street", 4, 15), x + 32, y + 2, depth=8)
@@ -254,7 +255,7 @@ def furniture(t):
     t.ground.alpha_composite(cloth, (x - 33, y - cloth.height // 2))
     taken(t, x - 40, y - 34, x + 74, y + 34)
     t.person("Picnic Planner", x + 52, y + 4)
-    for u, v in ((x + 150, y - 48), (x - 120, y + 10)):
+    for u, v in ((x + 150, y - 48), (x - 110, y + 10)):
         t.build(drawn("36_lake_things", 7, 46), u, v, depth=30, inset=2)
         taken(t, u - 30, v - 50, u + 30, v + 8)
     t.post("Sign_Picnic", "Picnic Area\nPlease take your crumbs home. The Psyduck don't share.", x - 58, y - 30)
@@ -280,43 +281,39 @@ def soft(im):
     return recolour(im, lambda c: (38, 66, 64) if sum(c) < 130 else (c[0] * 0.72, c[1] * 0.9, c[2] * 0.95 + 26) if c[1] > c[2] * 1.3 and c[1] >= c[0] * 0.95 else c)
 
 
-def bed(t, cx, cy, w, h, *kinds):
-    """A raised flower bed: a low stone edge, dark earth and the flowers in rows, a colour to a row."""
-    x0, y0 = cx - w // 2, cy - h // 2
-    t.ground.alpha_composite(Image.new("RGBA", (w - 6, 4), (30, 50, 60, 90)), (x0 + 5, y0 + h - 1))
-    for inset, colour in enumerate(((92, 104, 112), (206, 210, 208), (160, 166, 168), (84, 72, 70), (112, 92, 82))):
-        t.ground.paste(colour + (255,), (x0 + inset, y0 + inset), t.rounded(w - inset * 2, h - inset * 2, 9 - inset))
-    rows = max(1, (h - 10) // 13)
-    for row in range(rows):
-        im = flower(kinds[row % len(kinds)])
-        many = (w - 16) // 15 - row % 2
-        for i in range(many):
-            t.ground.alpha_composite(im, (cx - (many * 15 - 15) // 2 + i * 15 - im.width // 2, y0 + 6 + row * 13))
-    t.solid(x0 + 2, y0 + 2, w - 4, h - 8)
-    taken(t, x0 - 8, y0 - 8, x0 + w + 8, y0 + h + 8)
+def bed(t, n, cx, base, wide):
+    """A raised bed in a low stone wall: 6 white flowers, 7 purple and pink ones."""
+    im = soft(drawn(CASTLE, n, wide, colours=36))
+    t.build(im, cx, base, depth=im.height - 8, inset=2)
+    taken(t, cx - wide // 2 - 8, base - im.height - 8, cx + wide // 2 + 8, base + 8)
 
 
 def gardens(t):
-    """Four beds by the path, and a hedge with a bed in front of it on either side of the arch."""
-    for a, kinds in zip(BEDS, ((3, 9, 3), (1, 9, 1), (6, 9, 6), (4, 9, 4))):
+    """Four beds by the path with an urn at each end, a clipped hedge with a bed in front of it on either side of the arch,
+    and a sundial between the benches at the top of the lake."""
+    for a, n in zip(BEDS, (7, 6, 6, 7)):
         x, y = on(PATH, a, 74)
-        bed(t, x, y, 92, 50, *kinds)
+        bed(t, n, x, y + 22, 96)
         for side in (-1, 1):
-            t.set("topiary_tall", x + side * 60, y + 24, depth=8, inset=3)
-            taken(t, x + side * 60 - 10, y - 12, x + side * 60 + 10, y + 28)
-    for side, kinds in ((-1, (6, 9)), (1, (3, 9))):
+            t.build(soft(drawn(CASTLE, 9 if n == 6 else 8, 25)), x + side * 68, y + 22, depth=10)
+            taken(t, x + side * 68 - 15, y - 12, x + side * 68 + 15, y + 28)
+    for side, n in ((-1, 7), (1, 6)):
         middle = CX + side * 176
-        t.hedge(middle - 56, 1506, middle + 56, 1530)
-        t.solid(middle - 56, 1506, 112, 18)
-        bed(t, middle, 1484, 104, 38, *kinds)
-        taken(t, middle - 62, 1500, middle + 62, 1536)
+        for k in (-1, 0, 1):
+            t.build(soft(drawn(CASTLE, 3, 37)), middle + k * 36, 1478, depth=20)
+        bed(t, n, middle, 1522, 104)
+        taken(t, middle - 66, 1440, middle + 66, 1530)
+    x, y = on(PATH, 270, 44)
+    t.build(drawn(CASTLE, 12, 30), x, y, depth=12)
+    taken(t, x - 20, y - 40, x + 20, y + 6)
+    t.read("Sundial", "It's a sundial. According to this, it's quarter past cloud.", x, y - 6, 40)
 
 
 def growing(t):
     """What grows by itself: lily pads, reeds and irises along the banks and round the islands, a few drifts of flowers."""
     w = t.where
     taken(t, *FISHING)
-    pads = [soft(drawn("218_swamp", n, wide)) for n, wide in ((6, 38), (7, 28), (8, 22), (9, 28), (10, 15))]
+    pads = [soft(drawn(WATER_PLANTS, n, wide)) for n, wide in ((1, 34), (1, 26), (2, 36), (2, 28), (3, 34))]
     spots = [(on(SHORE, a, out), 7) for a, out in ((24, -54), (100, -46), (150, -58), (206, -54), (301, -46), (72, -48), (252, -48))]
     spots += [((ISLANDS[0][0] - 60, ISLANDS[0][1] + 84), 4), ((ISLANDS[0][0] + 128, ISLANDS[0][1] - 30), 3), ((ISLANDS[1][0] + 40, ISLANDS[1][1] + 72), 4)]
     for (cx, cy), count in spots:
@@ -327,16 +324,14 @@ def growing(t):
             if w["lake"][y - d - 6:y + d + 6, x - r - 6:x + r + 6].all() and free(t, x - r, y - d, x + r, y + d):
                 t.flat(im, x, y)
                 taken(t, x - r, y - d, x + r, y + d)
-    reeds = [soft(drawn("218_swamp", n, wide)) for n, wide in ((3, 24), (4, 17), (5, 18))]
+    reeds = [recolour(soft(drawn(WATER_PLANTS, n, wide)), lambda c: (56, 98, 74) if c[:3] == (38, 66, 64) else c) for n, wide in ((4, 27), (6, 22), (6, 18), (5, 26))]
     for a in (12, 30, 80, 92, 102, 140, 156, 200, 214, 244, 290, 300, 322, 350):
         cx, cy = on(SHORE, a, -10)
         for k in range(-2, 3):
             x, y = cx + k * 15 + t.rng.randrange(-3, 4), cy + abs(k) * 2 + t.rng.randrange(-4, 9)
-            im = reeds[0] if k == 0 else t.rng.choice(reeds[1:])
+            im = reeds[0] if k == 0 else reeds[3] if k in (-1, 2) else t.rng.choice(reeds[1:3])
             if w["lake"][y - 5:y + 1, x - 5:x + 5].all() and free(t, x - 8, y - 22, x + 8, y + 2):
                 t.ground.alpha_composite(im, (x - im.width // 2, y - im.height))
-                if k in (-1, 2):      # an iris among them
-                    t.ground.alpha_composite(flower(2), (x - 6, y - 17))
                 taken(t, x - 6, y - 10, x + 6, y + 2)
     for a, out, n, wide in ((36, -42, 5, 40), (40, -60, 7, 20), (160, -40, 4, 48), (230, -40, 5, 38), (234, -58, 7, 20), (336, -44, 4, 46), (330, -62, 6, 26)):
         x, y = on(SHORE, a, out)
