@@ -17,6 +17,7 @@ SHADE = (40, 32, 64, 80)
 SLOTS = ["pine" + k for k in town_kit.MOUNTAIN] + ["frost" + k for k in town_kit.MOUNTAIN]      # each three tiles wide and five tall
 GREEN, PINES, BLOSSOM, PALMS = "701_trees_green_v2", "702_trees_pine_v2", "703_trees_blossom", "704_trees_palm"
 BUSHES, ROCKS = "706_bushes_hedges", "99_rocks"
+COTTAGES = "cottages"      # green, red and blue roof, thatch, teal roof, pink roof
 LAMPS = "200_lamps"
 LAMP = {"city": 2, "harbour": 6, "camp": 3, "paper": 5, "modern": 1}
 BENCH = {"front": 7, "back": 7, "right": 17, "left": 17, "stone": 8, "stone_back": 8, "stone_right": 14, "stone_left": 14}
@@ -30,13 +31,13 @@ WIDE = {
     "22_old_city": {1: 82, 2: 96, 3: 100, 4: 104, 5: 17, 6: 17}, "80_old_city_more": {1: 98, 2: 108, 3: 98, 4: 84, 5: 60, 6: 100}, "83_red_bridges": {1: 72, 2: 72},
     "35_warehouses": {1: 132, 2: 132, 3: 132, 5: 30, 6: 32, 7: 26, 9: 24}, "207_towers": {1: 66, 2: 62, 3: 66}, "208_stations": {4: 184},
     "80b_old_city_more": {4: 80, 5: 44, 6: 98}, "81_garden": {20: 80}, "65_festival": {3: 14, 14: 46}, "37_bridges": {2: 86}, "278_ex_stalls": {1: 50, 3: 50}, "258b": {1: 17, 2: 17, 3: 17, 4: 18, 5: 18}, "26_crystal_island": {1: 78, 2: 40, 6: 120},
-    "86_holon_houses": {1: 92, 2: 104, 3: 92, 4: 94, 5: 98, 6: 100}, "86b_holon_houses": {1: 80, 2: 78, 3: 84, 4: 86, 5: 84, 7: 64, 8: 84}, "88_holon_farm": {1: 96, 2: 42, 3: 56, 4: 56, 17: 22, 18: 22, 19: 22},
+    "88_holon_farm": {2: 42, 3: 56, 4: 56, 17: 22, 18: 22, 19: 22},
     "21_space": {1: 168, 4: 94}, "77_space_base": {1: 104, 2: 98, 3: 66, 4: 66, 7: 62, 10: 46, 11: 26}, "79_rocket_site": {1: 80, 2: 116, 3: 66, 5: 104},
     "76_moon_ground": {1: 46, 2: 34, 3: 28, 4: 34, 5: 22, 6: 30, 7: 18, 8: 15, 12: 74}, "91_crystal_cave": {1: 32, 3: 28},
     "202_houses_country": {n: 98 for n in range(1, 7)}, "275_castle_garden": {5: 60, 6: 60, 7: 60, 8: 22, 9: 22, 10: 30, 12: 24, 13: 52, 14: 46},
 }
 ## the picture of a sheet after dark
-AFTER_DARK = {"25_holon_village": "108_night_holon_village", "86_holon_houses": "120_night_holon_houses", "21_space": "106_night_space", "35_warehouses": "113_night_warehouses"}
+AFTER_DARK = {"25_holon_village": "108_night_holon_village", "21_space": "106_night_space", "35_warehouses": "113_night_warehouses"}
 
 
 WOOD = ch(32, 4.6, 38, 9, False).crop((0, 1, 96, 70))
@@ -56,7 +57,7 @@ def planks(w, h):
 
 def piece(sheet, n):
     """A plant from the sheets that are drawn on the tiles, or a painted thing at its own width."""
-    return quarter(sheet, n) if sheet[:3] in ("701", "702", "703", "704", "705", "706") else drawn(sheet, n, WIDE[sheet][n], colours=40)
+    return quarter(sheet, n) if sheet == COTTAGES or sheet[:3] in ("701", "702", "703", "704", "705", "706") else drawn(sheet, n, WIDE[sheet][n], colours=40)
 
 
 def glass(im, colour=(255, 236, 168, 255)):
@@ -257,7 +258,7 @@ class Kit(City):
         im = piece(sheet, n)
         if sheet in AFTER_DARK:
             glow = night_glow(sheet, AFTER_DARK[sheet], n, im.size)
-        elif sheet == "202_houses_country":
+        elif sheet in ("202_houses_country", COTTAGES):
             glow = small_windows(sheet, n, im.size)
         elif sheet in SHINES:
             glow = SHINES[sheet](im)
@@ -365,4 +366,4 @@ class Kit(City):
         return whole
 
 
-__all__ = ["BLOSSOM", "BUSHES", "GREEN", "CANAL", "COBBLES", "EARTH", "Ground", "Kit", "LAKE", "LAMPS", "PALMS", "PINES", "ROCKS", "STREET", "glass", "greener", "keep_clear", "lit", "marks", "picture_of", "piece", "quarter", "recolour", "run_on", "shift"]
+__all__ = ["BLOSSOM", "BUSHES", "GREEN", "CANAL", "COBBLES", "COTTAGES", "EARTH", "Ground", "Kit", "LAKE", "LAMPS", "PALMS", "PINES", "ROCKS", "STREET", "glass", "greener", "keep_clear", "lit", "marks", "picture_of", "piece", "quarter", "recolour", "run_on", "shift"]

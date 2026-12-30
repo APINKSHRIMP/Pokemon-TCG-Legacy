@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 WHERE = "D:/PKM TCG LEGACY/From ChatGPT"
+OWN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Own_Sheets")      # those that came by themselves
 _sheets, _cut = {}, {}
 
 
@@ -40,7 +41,8 @@ def _parts(solid, step=4):
 def things(name):
     """The separate things on a sheet, row by row, each in its full size."""
     if name not in _sheets:
-        px = np.array(Image.open("%s/%s.png" % (WHERE, name)).convert("RGBA"))
+        own = "%s/%s.png" % (OWN, name)
+        px = np.array(Image.open(own if os.path.exists(own) else "%s/%s.png" % (WHERE, name)).convert("RGBA"))
         r, g, b = (px[:, :, i].astype(int) for i in range(3))
         back = (r - g > 96) & (b - g > 96) & (abs(r - b) < 90)
         px[back] = 0
@@ -92,7 +94,7 @@ def drawn(name, number, width, height=None, colours=28):
 
 
 def quarter(name, number, night=None):
-    """A thing from one of the sheets drawn at exactly four times its size (701 and up), or its night copy."""
+    """A thing from one of the sheets drawn at exactly four times its size (701 and up, and the cottages), or its night copy."""
     key = (night or name, number, "quarter")
     if key not in _cut:
         im = things(night or name)[number - 1]

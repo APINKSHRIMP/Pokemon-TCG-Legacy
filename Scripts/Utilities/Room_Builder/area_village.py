@@ -6,9 +6,9 @@ from PIL import Image
 import rocks
 from map_goldridge import fall
 from rooms_holon import card_shop, guest_house, lab
-from tile_kit import BUSHES, CANAL, COBBLES, GREEN, ROCKS, STREET, Ground, Kit, keep_clear, marks, picture_of, piece, recolour, run_on, shift
+from tile_kit import BUSHES, CANAL, COBBLES, COTTAGES, GREEN, ROCKS, STREET, Ground, Kit, keep_clear, marks, picture_of, piece, recolour, run_on, shift
 
-VILLAGE, HOUSES, MORE, FARM = "25_holon_village", "86_holon_houses", "86b_holon_houses", "88_holon_farm"
+VILLAGE, FARM = "25_holon_village", "88_holon_farm"
 SPACE, URNS = "77_space_base", "275_castle_garden"
 
 W, H = 1392, 1264
@@ -26,10 +26,10 @@ NORTH, LANE, SOUTH, EAST = (184, 328, 1208, 376), (40, 568, 472, 616), (40, 1016
 STREETS = (NORTH, LANE, SOUTH, EAST, (408, 328, 984, 856), (984, 808, 1336, 856), (1288, 568, 1336, 856), SQUARE, (FOREST_X - 24, -8, FOREST_X + 24, 376), (FOREST_X - 24, 568, FOREST_X + 24, 1064),
            (CX - 24, 808, CX + 24, 1064), (LAKE_X - 24, 808, LAKE_X + 24, H + 32), (STEPS - 24, 248, STEPS + 24, 376), (CX - 24, 296, CX + 24, 344), (GUEST[0] - 24, 968, GUEST[0] + 24, 1032), (SHOP[0] - 24, 968, SHOP[0] + 24, 1032))
 PATHS = ((520, CY - 24, 856, CY + 24), (CX - 24, 600, CX + 24, 760), PLAZA)       # on the island
-NORTH_ROW = ((296, MORE, 1), (424, MORE, 3), (538, MORE, 5))
-FARM_ROW = ((72, FARM, 1), (184, HOUSES, 2), (296, VILLAGE, 2))
-EAST_ROW = ((1048, MORE, 2), (1176, MORE, 8), (1304, MORE, 1))
-SOUTH_ROW = ((88, HOUSES, 3), (312, HOUSES, 4), (440, MORE, 3))
+NORTH_ROW = ((284, COTTAGES, 1), (404, COTTAGES, 6), (524, COTTAGES, 2))
+FARM_ROW = ((72, COTTAGES, 5), (184, COTTAGES, 6), (296, VILLAGE, 2))
+EAST_ROW = ((1048, COTTAGES, 2), (1176, COTTAGES, 1), (1304, COTTAGES, 6))
+SOUTH_ROW = ((88, COTTAGES, 6), (312, COTTAGES, 2), (440, COTTAGES, 5))
 BASES = {NORTH_ROW: (292, 328), FARM_ROW: (532, 568), EAST_ROW: (532, 568), SOUTH_ROW: (980, 1016)}
 APPLES = (1208, 772)
 ORCHARD, FIELDS, YARD = (996, 648, 1136, 784), (28, 660, 172, 860), (1208, 906, 1344, 1070)
@@ -208,7 +208,7 @@ def farm(t):
 def east(t):
     row(t, EAST_ROW)
     x, base = APPLES
-    house(t, HOUSES, 5, x, base)
+    house(t, COTTAGES, 5, x, base)
     t.read("Apple_House", "The blue apples have all been picked. They taste of red apples. It's been a very difficult year for the label people.", x, base, 40)
     x0, y0, x1, y1 = ORCHARD
     for k in range(6):
@@ -220,8 +220,9 @@ def east(t):
 
 
 def south(t):
-    house(t, HOUSES, 2, *GUEST, "Holon_Guest_House")
-    house(t, HOUSES, 6, *SHOP, "Holon_Card_Shop")
+    # thatch and glass: nobody else in the village has either
+    house(t, COTTAGES, 4, *GUEST, "Holon_Guest_House")
+    house(t, COTTAGES, 3, *SHOP, "Holon_Card_Shop")
     row(t, SOUTH_ROW)
     t.read("Old_House", "There's a hole in the roof, round the back, the shape of a plus. There's a bucket under it. The bucket's the shape of a plus.", 88, 980, 30)
     t.read("Greenhouse", "\"GREENHOUSE\", it says on the door. It's a house. It isn't green. Visitors come from miles away.", 312, 980, 30)
@@ -248,7 +249,7 @@ def ends(t):
     t.door("Holon_Lake", LAKE_X, H - 10, "above", (48, 14))
 
 
-LAMP_SPOTS = ((168, 150), (248, 150), (168, 400), (360, 320), (488, 320), (580, 320), (800, 320), (960, 320), (1080, 296), (1160, 296), (396, 410), (396, 660), (992, 410), (992, 640),
+LAMP_SPOTS = ((168, 150), (248, 150), (168, 400), (344, 320), (464, 320), (580, 320), (800, 320), (960, 320), (1080, 296), (1160, 296), (396, 410), (396, 660), (992, 410), (992, 640),
               (612, 690), (764, 690), (616, 556), (760, 556), (176, 640), (176, 940), (240, 760), (1112, 640), (1280, 700), (640, 904), (736, 904),
               (240, 1086), (400, 1086), (520, 1086), (720, 1086), (920, 906), (1160, 906), (920, 1118), (1160, 1118), (240, 560), (1240, 560), (1000, 1226), (1080, 1226))
 BENCH_SPOTS = ((640, 688, "back"), (736, 688, "back"), (926, 984, "right"), (1154, 984, "left"), (340, 1088, "front"))
