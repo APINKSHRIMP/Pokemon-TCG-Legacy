@@ -56,8 +56,8 @@ Olly is the developer. There is also an Olly in the game (Ellie's boyfriend, the
 | Chapter 2, Port Silver | Finished: ten story days, about 180 opponents, Neo League, tournament with eight leaders |
 | Chapter 2.5, Goldridge | Finished: eight story days, 63 opponents, E-Points, Championship with 64 players |
 | The mirror (secret match against yourself) | Finished |
-| Chapter 3, Emerand | Only what needs no maps: passport, second player, handover, swapping, 24 people with decks. Reached from the debug menu only. **No map yet, waits for Olly's yes** |
-| Chapter 4, Holon | An idea, nothing built |
+| Chapter 3, the EX League | Finished: six maps in a ring (hub, airfield, camp, desert, space, old city), 264 opponents, Elite Four. See `CHAPTERS_3_AND_4.md` |
+| Chapter 4, Holon | Finished: forest, village, lake, crystal island and cave, 127 opponents. See `CHAPTERS_3_AND_4.md` |
 
 Also new everywhere: a phone with apps, a new menu, moving views from trains and boats, care for Pokemon left at home, passing remarks and signs to read.
 
@@ -140,13 +140,6 @@ Olly has a summary of all of it and will send changes by place and day ("Port Si
 
 The numbers are the ones Olly answers with.
 
-**Before chapter 3 can be built**
-1. Emerand as a harbour city with a mountain behind it and a beach in front, so that Magma (mountain) and Aqua (beach) are both nearly right? Or something else?
-2. Ned, the new player's neighbour, has never won a match and gives you your first deck. Keep, or somebody of Olly's own?
-3. The last fight is against the first player. Silent, because you always chose their words, or should they talk?
-4. Joining Magma or Aqua only changes your hoodie and who says hello. Enough?
-5. The second player can't enter the Neo Tournament or the e-Card Championship, because the first player has already won both. Right?
-
 **Balance**
 6. Silver on day 4 beats a plain Neo starter deck 77 % of the time. Too hard?
 7. In Port Silver the Fire starter wins 55 % of matches, Water 37 %, Grass 33 %. Even them out?
@@ -162,7 +155,6 @@ The numbers are the ones Olly answers with.
 
 **Later**
 15. Mr. Debug can still be reached in a release build. Take him out now, or just before anybody else plays?
-16. Chapter 4, Holon: the only fixed thing is that Alexander and Olly in the game look into the Delta Species. What does the new player do there?
 
 ## 7. Who does what
 
