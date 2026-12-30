@@ -3,13 +3,13 @@ extends BaseMapScene
 func get_scene_path() -> String: return "res://Scenes/Map_Scenes/EX_Camp.tscn"
 func get_map_data_name() -> String: return "EX_Camp"
 func get_bgm_path() -> String: return SoundManagerScript.BGM_EX_CAMP
-func get_default_spawn() -> Vector2: return Vector2(330, 1250)
+func get_default_spawn() -> Vector2: return Vector2(400, 800)
 func uses_time_of_day() -> bool: return true
 func camera_stays_on_map() -> bool: return true
 
 
 const BUBBLE := preload("res://Image_Assets/Map_Objects/Living/EX_Camp_Bubble.png")
-const BUBBLES := [Vector2(800, 574), Vector2(842, 598), Vector2(806, 612), Vector2(804, 470), Vector2(640, 82)]
+const BUBBLES := [Vector2(328, 430), Vector2(352, 440), Vector2(340, 116)]
 const BUBBLE_FRAMES := 4
 const BUBBLE_TIME := 0.42
 const BUBBLE_REST := 1.6

@@ -2,8 +2,6 @@
 
     python Scripts/Utilities/Room_Builder/phone_camp.py
 """
-import numpy as np
-
 import area_camp as real
 from phone_maps import BLUE, DRAWN, FOLDER, GOLD, GREEN, NAVY, ORANGE, RED, SLATE, Image, Sheet, grown
 
@@ -55,35 +53,38 @@ def camp():
 
     def shape(mask, least=110):
         return Image.fromarray(mask.astype("uint8") * 255).resize((s.w, s.h), Image.BOX).point(lambda v: 255 * (v > least))
-    p, (ys, xs) = town.phone, np.indices((real.H, real.W))
-    s.shore(shape(p["land"]))
-    s.grass(shape(p["land"]))
+    p = town.phone
+    dry = p["land"] & ~p["pond"]
+    s.shore(shape(dry))
+    s.grass(shape(dry))
     s.im.paste(RED_EARTH, (0, 0), shape(p["red"]))
     s.im.paste(NAVY, (0, 0), grown(shape(p["rock"] | p["face"]), 1))
     s.im.paste(RED_FACE, (0, 0), shape(p["face"]))
     s.im.paste(RED_ROCK, (0, 0), shape(p["rock"]))
     s.sand(shape(p["sand"]))
-    s.forest(shape(p["land"] & ~p["way"] & ~p["sand"] & ~p["red"] & ~p["rock"] & (ys > 1000) & (xs < 1300) & ((xs < 210) | (ys > 1500 + 22 * np.sin(xs / 90)))))
-    s.forest(shape(p["land"] & ~p["way"] & ~p["sand"] & (ys < 270) & (xs > real.MID) & (xs < 1290)))
+    s.forest(shape(town.thicket & p["land"]))
     s.track(shape(p["way"]))
-    s.im.paste(LAVA_EDGE, (0, 0), grown(shape(p["lava"], 80), 2))
-    s.im.paste(LAVA, (0, 0), shape(p["lava"], 80))
-    s.wood(real.STEPS - 40, 420, real.STEPS + 40, 510)
+    s.im.paste(LAVA_EDGE, (0, 0), grown(shape(p["lava"], 70), 1))
+    s.im.paste(LAVA, (0, 0), shape(p["lava"], 70))
+    s.wood(real.LAVA_X - 20, real.BIG_TENTS - real.LANE, real.LAVA_X + 20, real.BIG_TENTS + real.LANE)
     for box in real.DECKS + [real.JETTY]:
         s.wood(*box)
-    s.d.line([s.at(*q) for q in ((real.MID, real.NORTH_END + 90), (real.MID, real.AVENUE - 60), (real.MID - 60, real.AVENUE), (real.GATE_X, real.AVENUE))], fill=(255, 255, 255))
-    s.icon("tent", 474, 310, "EX_Camp_Magma_Tent", paint=RED)
-    s.icon("tent", 1690, 440, "EX_Camp_Aqua_Tent", paint=BLUE)
-    s.icon("tent", 450, 690, paint=RED)
-    s.icon("tent", 1370, 690, paint=BLUE)
-    s.icon("tent", real.MID, 370, paint=SLATE)
-    s.icon("tent", 620, 1410, paint=GREEN)
-    s.icon("stall", real.MID, 640)
-    s.icon("fire", real.MID, 850)
-    s.icon("basket", 620, 930, paint=GOLD)
-    s.icon("jets", 1520, 970)
-    s.icon("sail", 1804, 640)
-    s.icon("light", 1726, 1280)
+    s.d.line([s.at(real.MID, real.NORTH_END + 20), s.at(real.MID, real.HUB_ROAD - real.ROAD)], fill=(255, 255, 255))
+    s.icon("tent", real.RED_FIRE + 20, 214, "EX_Camp_Magma_Tent", paint=RED)
+    s.icon("tent", 1252, 244, "EX_Camp_Aqua_Tent", paint=BLUE)
+    s.icon("tent", real.MID, 210, paint=SLATE)
+    for middle, colour in ((real.RED_FIRE, RED), (real.BLUE_FIRE, BLUE)):
+        for dx in (-64, 64):
+            s.icon("tent", middle + dx, 380, paint=colour)
+            s.icon("tent", middle + dx, 590, paint=colour)
+    s.icon("basket", real.RED_FIRE, real.FIRES, paint=GOLD)
+    s.icon("fire", real.BLUE_FIRE, real.FIRES)
+    s.icon("stall", real.MID, 440)
+    s.icon("jets", 1100, 430)
+    s.icon("sail", 1352, 370)
+    s.icon("tent", 420, 910, paint=GREEN)
+    s.icon("fire", real.MID, real.SOUTH)
+    s.icon("light", 1210, 730)
     return s
 
 

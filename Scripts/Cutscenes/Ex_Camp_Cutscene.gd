@@ -322,12 +322,12 @@ func run_camp_bath() -> void:
 	await line(BATH[1])
 	friend(ARCHIE).face_position(player.global_position)
 	await talk(BATH.slice(2))
-	add_person(MAXIE, tub + Vector2(-190, 34), "right")
+	add_person(MAXIE, tub + Vector2(-190, 60), "right")
 	await walk_person(MAXIE, tub + Vector2(0, 60), STROLL)
 	_look_at_each_other(ARCHIE, MAXIE)
 	player_face("down")
 	await talk(BATH_MAXIE)
-	await send_away(MAXIE, tub + Vector2(-190, 34), HURRY)
+	await send_away(MAXIE, tub + Vector2(-190, 60), HURRY)
 	friend(ARCHIE).face_position(player.global_position)
 	player_face_position(friend(ARCHIE).global_position)
 	await talk(BATH_AFTER)
@@ -387,8 +387,8 @@ func run_camp_giovanni() -> void:
 	add_person(ARCHIE, stall + Vector2(26, 0), "left")
 	await come_to(stall + Vector2(0, 46), stall)
 	await talk(GIOVANNI_COMES.slice(0, 3))
-	add_person(GIOVANNI, stall + Vector2(-60, -210), "down")
-	await walk_person(GIOVANNI, stall + Vector2(-62, 34), STROLL)
+	add_person(GIOVANNI, stall + Vector2(-66, -196), "down")
+	await walk_person(GIOVANNI, stall + Vector2(-66, 34), STROLL)
 	friend(GIOVANNI).face("right")
 	friend(MAXIE).face_position(friend(GIOVANNI).global_position)
 	friend(ARCHIE).face_position(friend(GIOVANNI).global_position)
@@ -418,8 +418,8 @@ func run_camp_leaflet() -> void:
 	add_person(PROTON, front + Vector2(-44, 62), "right")
 	await come_to(front + Vector2(0, 66), front)
 	await talk(LEAFLET)
-	add_person(GIOVANNI, front + Vector2(46, 150), "up")
-	await walk_person(GIOVANNI, front + Vector2(44, 66), STROLL)
+	add_person(GIOVANNI, front + Vector2(66, 160), "up")
+	await walk_person(GIOVANNI, front + Vector2(66, 66), STROLL)
 	for who: String in [ARCHER, ARIANA, PETREL, PROTON]:
 		friend(who).face_position(friend(GIOVANNI).global_position)
 	friend(GIOVANNI).face("left")
@@ -430,7 +430,7 @@ func run_camp_leaflet() -> void:
 
 
 func run_camp_end() -> void:
-	var fire := marker("Meet") - Vector2(0, 58)
+	var fire := marker("Meet")
 	take_over([ARCHIE, MAXIE, GIOVANNI])
 	await fade_out()
 	player.global_position = fire
