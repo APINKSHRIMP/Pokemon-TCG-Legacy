@@ -6,6 +6,12 @@ extends BaseMapScene
 var _reroll := false
 
 
+func _ready() -> void:
+	var fought := GameState.current_opponent_name if GameState.returning_from_battle else ""
+	await super()
+	HallCommentary.begin(self, tournament_id(), fought)
+
+
 func tournament_id() -> String:
 	return Tournament.of_map(get_map_data_name())
 

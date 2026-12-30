@@ -96,7 +96,7 @@
 		"Sign_Castle": "Somebody's written KEEP OUT on the drawbridge. It's four inches wide."
 	},
 	"Goldridge_Harbour": {
-		"Platform": "\"PORT SILVER. 4 hours. Please stand behind the line. The other side of the line is a train.\"",
+		"Platform": "\"PORT SILVER. 30 minutes. Please stand behind the line. The other side of the line is a train.\"",
 		"Minecarts": "Three old minecarts, full to the top with gold. A little sign says \"IT'S PAINT. SORRY.\"",
 		"Compass": "It's a compass set into the stone. North is up the stairs. So is everything else.",
 		"Stalls": "\"GOLDRIDGE FISH. If it's still moving, it's not for sale.\"",
@@ -165,5 +165,84 @@
 		"Raffle": "A raffle. First prize is a chair. Everybody wants the chair.",
 		"Cafe": "The cafe's full. It's always full. Everybody's waiting for somebody else to get up.",
 		"Scoreboard": "The scoreboard. Four empty boxes, for four badges. Somebody's drawn it all by hand, and rubbed it out a lot."
+	},
+	"EX_Space": {
+		"Launch_Office": "A window for launches. It's shut. There's a note. \"BACK IN 10, 9, 8, 7...\"",
+		"Tanks": "Two huge tanks. One says \"FUEL\". The other one says \"TEA\". They're the same size.",
+		"Toffee_Apples": "Toffee apples. \"LITTLE RED PLANETS ON A STICK\", it says. One's got a bite out of it. \"DISCOVERED\", it says.",
+		"Moonbathing": "A sunbed and a parasol. A note says \"BACK SOON. DON'T MOVE THE MOON.\"",
+		"Dishes": "Three dishes, listening to space. So far they've got the shipping forecast, and somebody called Geoffrey.",
+		"Airlock": "An airlock. It's got two doors, so the space can't get in. The cat got in.",
+		"Solar_Panels": "Solar panels. It's nearly night here all day. They're doing their best.",
+		"Observatory": "The biggest telescope for miles. It's pointed at the hotel. \"They've got toast,\" says a note.",
+		"Planetarium": "A planetarium. You go indoors, in the dark, and look at a picture of outside.",
+		"Crystal": "A big green crystal. It hums, very quietly. It's the theme from a programme about cooking.",
+		"Pool": "The pool's full of stars. Somebody's thrown a coin in, for luck. Somebody else has thrown in a sock.",
+		"Meteorite": "A meteorite. It's round, it's grey, and it's got holes in where the raisins were.",
+		"Training": "The astronauts' training ground. Swings for floating, a climbing frame for ladders. The see-saw's just for fun."
+	},
+	"EX_Space_Centre": {
+		"Big_Screen": "The big screen. It shows the rocket, very large. In the corner there's a film about otters. Everybody's watching the corner.",
+		"Whiteboard": "\"REASONS WE HAVEN'T GONE YET.\" It's a long list. Number 6 is \"Tuesday\".",
+		"Robot_Arm": "A robot arm. It can land a spoon on the moon. They use it for the biscuits on the top shelf."
+	},
+	"EX_Camp": {
+		"Black_Tent": "A black tent, exactly on the line. Both sides say it belongs to the other side. Somebody inside is doing sums.",
+		"Volcano": "Team Magma's volcano. It's asleep. Somebody's left it a blanket and a \"SHH\" sign.",
+		"Saucepan": "A saucepan of beans. \"PROPERTY OF MAXIE\", it says on the handle. Under that, in blue, \"IS IT?\"",
+		"Red_Cave": "Team Magma's secret hideout. It's a broom cupboard. There are two brooms, and a rota.",
+		"Hot_Tub": "Team Magma's hot tub. It's 900 degrees. There's a rubber duck in it. There was.",
+		"Boardroom": "A desk, in a wood. There's a bell on it, and a bowl of mints. This is what the nine percent pays for.",
+		"Loud_Tent": "Somebody in there is trying to get to sleep by counting Mareep. Out loud. They've lost one, and they've gone back for it.",
+		"Bath": "A bath, out in the open. \"ARCHIE'S\", it says on the side. Under that, in red, \"HALF ARCHIE'S\".",
+		"Blue_Cave": "Team Aqua's secret hideout. It leaks. They're thrilled.",
+		"Submarine": "Team Aqua's submarine. It's a pedalo. There's a bell on the handlebars.",
+		"Lighthouse": "A lighthouse. Magma painted the top half and Aqua painted the bottom half. They both say that theirs is the half that works.",
+		"New_Sea": "A hole with water in it. It's Team Aqua's new sea. They've been carrying it over in a bucket since March.",
+		"Knots": "A table of knots, with their names. The last one's called \"HELP\".",
+		"New_Land": "A heap of earth in a pond, with a red flag on it. It's Team Magma's new land. So far, it's got room for one foot.",
+		"Big_Bush": "A bush. It's a really big one. You can see how it happened.",
+		"Moon_Dust": "Moon dust. It gets blown over from next door. Team Magma has counted it, and they say that it's land.",
+		"First_Blossom": "The first cherry tree. It's got two labels on it. One's red and one's blue, and they both say \"NOT OURS\".",
+		"Washing_Line": "A washing line. Red on the red side, blue on the blue side, and one red sock that's changed its mind."
+	},
+	"EX_Camp_Aqua_Tent": {
+		"Bath_Mat": "A bath mat, on its own, in the middle of nowhere. It's been hoovered.",
+		"Aqua_Pipes": "Pipes. They don't go anywhere. Team Aqua just likes having them about."
+	},
+	"EX_Camp_Magma_Tent": {
+		"Empty_Hook": "A hook in the cloth, at saucepan height. There's a little plaque under it. \"IT KNOWS WHERE IT LIVES.\"",
+		"Magma_Plan": "Team Magma's plan. \"1. More land. 2. Lunch.\" The first one's been crossed out and moved to the afternoon."
+	},
+	"EX_Desert": {
+		"Dish": "A dish, pointed at the sky. It's picking up the shipping forecast.",
+		"Tower": "Forty-one steps up, and then no more tower. Somebody's put a cushion on the last one.",
+		"Sun_Machine": "HIGH PRESSURE. It's got one button. The button's been pressed.",
+		"Rain_Machine": "LOW PRESSURE. There's a bucket under it, and a queue of buckets.",
+		"Tea_Urn": "The tea urn. It has its own stone, its own rug and its own lamp. The tombs share a torch.",
+		"Finds": "Everything they've dug up, with labels. \"SPOON.\" \"SPOON?\" \"NOT A SPOON.\"",
+		"Hole": "It's a hole. There's a smaller hole in it. That one's got a flag.",
+		"Old_Arch": "Two arches, three thousand years old. Somebody's hung their washing between them, so they still work.",
+		"Court": "A stone table with a ring in the middle. The scores are scratched down the side. It's three thousand years, nil.",
+		"Crater": "It's a rock from space. Edgar's put a price on it. It's come a long way to be 4 pounds.",
+		"Spring": "A smaller oasis, for people who find the big one a bit much.",
+		"Oasis": "It's real. You can tell, because there's a duck on it that wants paying.",
+		"Shade": "SHADE. Ten minutes for a coin. It moves, so you'll have to keep up with it.",
+		"Rock_Stall": "Rocks, a crystal, and a different rock. \"ALL FOUND BY ME, ON THIS TABLE.\"",
+		"Boat": "A rowing boat. The oars are in. There's a tide table on the seat, with a lot of crossing out.",
+		"Wind_Machine": "The wind. It's got three speeds: ON, MORE, and SORRY."
+	},
+	"EX_Tomb_Rock": {
+		"Slab": "Seven dots in a row. It's a very old message. Obadiah says that it's where the shelf used to be.",
+		"Stone_Box": "A great stone box with a carved lid. There's a note on it. \"CHEESE. DO NOT DISTURB.\""
+	},
+	"EX_Tomb_Ice": {
+		"Slab": "Seven dots, very old and very cold. There's an eighth one. That's chewing gum.",
+		"Stone_Box": "A great stone box, thousands of years old. It's full of milk. One of them's got \"FERDINAND'S\" on it, twice."
+	},
+	"EX_Tomb_Steel": {
+		"Slab": "Seven dots. Ferdinand's hung a tea towel hook in the middle one.",
+		"Fridge": "A fridge. In a tomb. It's not plugged in. It doesn't seem to mind.",
+		"Stone_Box": "Biscuit tins. They've all got sewing things in, except the one that says \"SEWING THINGS\"."
 	}
 }

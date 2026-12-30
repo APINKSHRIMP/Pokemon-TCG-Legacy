@@ -138,6 +138,7 @@ static func entries() -> Array:
 			["Registered — Ellie's match next (quit/resume)", "reg_ellie_next"],
 			["After Ellie's match, player WON (Alexander's match next)", "reg_after_ellie_won"],
 			["After Ellie's match, player LOST (Alexander's match next)", "reg_after_ellie_lost"],
+			["The SS Anne comes in (outside, first thing)", "ss_anne"],
 			["Ending — Alexander WON his match", "reg_end_alex_won"],
 			["Ending — Alexander LOST his match", "reg_end_alex_lost"],
 		]],
@@ -161,6 +162,10 @@ static func entries() -> Array:
 		]],
 		["FISH — MILESTONE CALLS (fish sent to FISH)", _fish_call_entries()],
 		["GYM CHALLENGE WON — THE END OF CHAPTER 1", [
+			["Walking in for the first time — the Announcer introduces you", "hall_intro"],
+			["After a match, WON — applause and the Announcer", "hall_won"],
+			["After a match, LOST — the Announcer", "hall_lost"],
+			["After the seventh win — only Giovanni left", "hall_boss"],
 			["The hall — the Announcer, the prizes, everyone out", "champion_hall"],
 			["Right outside the hall — Ellie's match", "champion_ellie"],
 			["After Ellie's match, player WON", "champion_ellie_won"],
@@ -478,6 +483,16 @@ static func launch(id: String) -> void:
 			_fish_shop_shift(fam, "olly" if id == "fish_intro_olly" else "alexander")
 			_go(FISH_SHOP, "Celeste_Harbour")
 
+		"ss_anne":
+			_post_intro(fam, SsAnneCutscene.DAY, "Morning")
+			_go(HARBOUR, "Player_House_Downstairs")
+
+		# ---- the Gym Challenge ----
+		"hall_intro", "hall_won", "hall_lost", "hall_boss":
+			_post_intro(fam, 13, "Afternoon")
+			GameState.set_flag(Tournament.INFO["gym"]["entry_flag"])
+			_hall_after("gym", id.trim_prefix("hall_"))
+
 		# ---- the Gym Challenge won ----
 		"champion_hall", "champion_ellie", "champion_ellie_won", "champion_ellie_lost", "champion_bed", \
 				"champion_pass", "champion_call", "cold_water_call":
@@ -621,6 +636,21 @@ static func _silver_day(fam: String, id: String) -> void:
 		_go_beside(map_path, scene["mark"])
 	else:
 		_go(map_path, SilverStory.CORRIDOR if scene["map"] == SilverStory.HOTEL else SilverStory.CITY)
+
+
+## A tournament's hall: walking in ("intro"), or just back from a match there.
+static func _hall_after(id: String, what: String) -> void:
+	var info: Dictionary = Tournament.INFO[id]
+	var leaders: Array = info["leaders"]
+	var hall: String = Travel.MAPS % info["map"]
+	if what == "intro":
+		_go(hall, str(info["map"]).replace("Hall", "Reception"))
+		return
+	GameState.set_flag(HallCommentary.INTRODUCED % id)
+	for leader: String in leaders.slice(0, 7 if what == "boss" else 1):
+		Tournament.note_result(leader, true)
+	var who: String = leaders[6 if what == "boss" else (0 if what == "won" else 2)]
+	_go(hall, "", func(map: BaseMapScene) -> void: HallCommentary.after_match(map, id, who, what != "lost"))
 
 
 ## Goldridge on `day` at `time`, with every scene before `id` seen.

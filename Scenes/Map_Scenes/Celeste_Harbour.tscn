@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://dslssbvbc204s" path="res://Image_Assets/Map_Objects/ssanne.png" id="3_bf13f"]
 [ext_resource type="Texture2D" uid="uid://dmmkgpf4106os" path="res://Image_Assets/Map_Objects/Forest/treelineshadow.png" id="3_bphsk"]
 [ext_resource type="Script" uid="uid://c8kspw0hm4x0s" path="res://Scripts/Shaders/lighthouse_light.gd" id="3_u8po5"]
-[ext_resource type="Texture2D" uid="uid://cm4lgnvbaa5o2" path="res://Image_Assets/Map_Sheets/Image_Sheets/Lighthouse_Light.png" id="4_401pq"]
+[ext_resource type="Shader" path="res://Scripts/Shaders/Lighthouse_Beam.gdshader" id="4_401pq"]
 [ext_resource type="Texture2D" uid="uid://bj6tvwuxqw1bg" path="res://Image_Assets/Map_Objects/SeaGallopSmallRight.png" id="4_a0lly"]
 [ext_resource type="Texture2D" uid="uid://5rb2vlanfegv" path="res://Image_Assets/Map_Objects/Forest/TreeLineThird.png" id="4_aw4ai"]
 [ext_resource type="PackedScene" uid="uid://bprufyh8mxqom" path="res://Scenes/Objects/Player_Object_Scene.tscn" id="5_a0lly"]
@@ -21,6 +21,9 @@
 [ext_resource type="Script" uid="uid://cphl8h5xtm64h" path="res://Scripts/Map_Scripts/Interactables_Script.gd" id="int_script"]
 [ext_resource type="Script" uid="uid://buuwmxu5npk2h" path="res://Scripts/Global_Scripts/Vehicle_Rotation.gd" id="vehicle_rotation_script"]
 [ext_resource type="Script" path="res://Scripts/Global_Scripts/Bike_Rotation.gd" id="bikerot"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lighthouse"]
+shader = ExtResource("4_401pq")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bf13f"]
 size = Vector2(11.25, 10.125)
@@ -7231,17 +7234,15 @@ shadow_enabled = true
 shadow_color = Color(0, 0, 0, 0.79607844)
 texture = SubResource("GradientTexture2D_2yuub")
 
-[node name="LighthouseLight" type="Node2D" parent="LIGHTS" unique_id=1682296073]
-position = Vector2(-692, 2434)
+[node name="LighthouseLight" type="ColorRect" parent="LIGHTS" unique_id=1682296073]
+z_index = 60
+material = SubResource("ShaderMaterial_lighthouse")
+offset_left = -1915.0
+offset_top = 1738.0
+offset_right = 485.0
+offset_bottom = 3238.0
+mouse_filter = 2
 script = ExtResource("3_u8po5")
-
-[node name="LighthouseCone" type="PointLight2D" parent="LIGHTS/LighthouseLight" unique_id=1236229627]
-position = Vector2(-25.000034, 40.999996)
-scale = Vector2(0.8125579, 0.9688423)
-color = Color(5.912981, 5.7798786, 1.6093352, 0.05882353)
-energy = 1.33
-texture = ExtResource("4_401pq")
-offset = Vector2(-0.38427734, 775.4363)
 
 [node name="LATENIGHTOFF" type="Control" parent="LIGHTS" unique_id=330749077]
 anchors_preset = 0

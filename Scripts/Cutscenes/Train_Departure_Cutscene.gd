@@ -25,7 +25,7 @@ const HELLO := [
 	["Ellie", "Your mum and dad are going to be so happy to see you, [NAME]. It's been over a month!"],
 ]
 const WARNING := [
-	["Alexander", "Hold on though. Port Silver's four hours away, and we could be there for a good while. If there's anything you still want to do here then do it first."],
+	["Alexander", "Hold on though. It's only half an hour on the train, but once we're in Port Silver we could be there for a good while. If there's anything you still want to do here then do it first."],
 	["Alexander", "The SS Anne's getting ready to leave, so most of the tourists and sailors will be gone by the time we're back."],
 	["Ellie", "The Gym Plaza's packing up too. If there's anyone you still want to battle, or anything you've been meaning to buy, now's the time."],
 ]

@@ -144,7 +144,7 @@ const ELLIE_BROKE_3    := "I know you'll pay me back, don't worry about it."
 ## Before Ellie's match: the SS Anne.
 const ELLIE_SS_ANNE := [
 	"It's so funny that we actually all ended up registering! I really didn't think I would, at least.",
-	"Do you want to go and check out the SS Anne? It's on its way straight from Vermilion!",
+	"Did you see the SS Anne coming in? It's come all the way from Vermilion!",
 	"I wish I was rich enough to travel the world on the SS Anne.",
 	"Maybe I'll become a world champion TCG player and win a free cruise!",
 ]

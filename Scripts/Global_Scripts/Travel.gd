@@ -23,12 +23,12 @@ const REGION_DECKS := "region_decks"
 const HOURS_AHEAD := "region_hours_ahead"
 
 const PASS_ITEM := "Travel_Pass"
-const TRAIN_HOURS := 4.0
+const TRAIN_HOURS := 0.5
 const ISLAND_BOAT_HOURS := 1.0
 const GOLD_BOAT_HOURS := 4.0
 const LAST_DEPARTURE := 20.0
 ## region -> the day and hour the first train always gets in (Port Silver: the night before its day 1).
-const FIRST_ARRIVAL := {SILVER: [0, 21.0], GOLD: [1, 11.0], EX: [1, 10.0], HOLON: [1, 11.0]}
+const FIRST_ARRIVAL := {SILVER: [0, 20.0], GOLD: [1, 11.0], EX: [1, 10.0], HOLON: [1, 11.0]}
 
 const MAPS := "res://Scenes/Map_Scenes/%s.tscn"
 const HARBOUR_STATION := "TrainStation"
@@ -59,7 +59,7 @@ const SPARE_PLATFORM_TEXT := "There's a chain across the stairs. This platform i
 const PLATFORM_2_TEXT := "This is the platform for Goldenrod. Trains to Celeste Harbour go from Platform 1."
 const FOLLOWER_TEXT := "The sign says no Pokémon on the train unless they're in a Poké Ball. I'll have to take %s home first."
 const BOAT_FOLLOWER_TEXT := "No Pokémon on deck unless they're in a Poké Ball. The last one bit the anchor. You'll have to take %s home first."
-const TRAIN_ASK := "Take the train to %s? The journey takes 4 hours."
+const TRAIN_ASK := "Take the train to %s? The journey takes about 30 minutes."
 
 const CAPTAIN_ASK := {
 	"Celeste_Harbour": "Ahoy! The Sea Gallop's ready to sail to Southern Island. It takes about an hour, and your travel pass covers it. Shall we go?",

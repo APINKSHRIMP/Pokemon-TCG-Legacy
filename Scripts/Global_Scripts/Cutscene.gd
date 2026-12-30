@@ -49,6 +49,7 @@ signal line_advanced
 const AUDIENCE_PREFIX := "Spec_"
 const CROWD_HOP_HEIGHT : float = 5.0
 const CROWD_HOP_TIME : float = 0.16
+const APPLAUSE := "res://Audio/SFX/Applause_Short.ogg"
 const CONFETTI_BURSTS := 3
 const CONFETTI_GAP : float = 1.1
 
@@ -136,6 +137,8 @@ func speaker_for(character_name: String, section: String = "opponents") -> Dicti
 
 ## One line, spoken by `speaker`.
 func say(speaker: Dictionary, text: String) -> void:
+	if _skipped:
+		await _never
 	MapManager.show_cutscene_message(text, speaker, func(): line_advanced.emit())
 	await line_advanced
 
@@ -243,6 +246,60 @@ func player_walk_path(points: Array, speed: float = PLAYER_WALK_SPEED) -> void:
 
 func wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
+	if _skipped:
+		await _never
+
+
+# ============================================================
+# SKIPPING
+# ============================================================
+# A small scene can be skipped with Escape / B: allow_skip() once it has begun, with whatever has to be
+# true afterwards in `at_the_end`. The scene stops where it is behind a black sheet and ends.
+
+const SKIP_FADE := 0.25
+const SKIP_LAYER := 80
+const SKIP_EDGE := 28.0
+
+signal _never
+
+var _skipped := false
+var _at_the_end := Callable()
+var _skip_hint: CanvasLayer = null
+
+
+func allow_skip(at_the_end: Callable = func() -> void: pass) -> void:
+	_at_the_end = at_the_end
+	_skip_hint = CanvasLayer.new()
+	_skip_hint.layer = SKIP_LAYER
+	add_child(_skip_hint)
+	var words := Label.new()
+	words.text = "B  Skip" if InputDevice.using_pad() else "Esc  Skip"
+	words.add_theme_font_override("font", UITheme.font("name"))
+	words.add_theme_font_size_override("font_size", 22)
+	words.add_theme_color_override("font_color", Color(1, 1, 1, 0.75))
+	words.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.55))
+	words.add_theme_constant_override("outline_size", 6)
+	words.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, int(SKIP_EDGE))
+	_skip_hint.add_child(words)
+
+
+func _input(event: InputEvent) -> void:
+	if _skip_hint == null or _skipped or not UIInput.is_cancel(event):
+		return
+	get_viewport().set_input_as_handled()
+	_skip()
+
+
+func _skip() -> void:
+	_skipped = true
+	_skip_hint.queue_free()
+	await fade_out(SKIP_FADE)
+	close_box()
+	_at_the_end.call()
+	if player != null and is_instance_valid(player):
+		player.camera.offset = Vector2.ZERO
+	await fade_in(SKIP_FADE)
+	finish()
 
 
 # ============================================================
@@ -266,6 +323,12 @@ func celebrate() -> void:
 		MapManager._juice_blue_celebrate()
 		_crowd_hops()
 		await get_tree().create_timer(CONFETTI_GAP).timeout
+
+
+## A short round of applause from whoever is watching.
+func applause() -> void:
+	SoundManagerScript.play_sfx_from_path(APPLAUSE)
+	_crowd_hops()
 
 
 func _crowd_hops() -> void:
@@ -331,6 +394,18 @@ func _ensure_fade_sheet() -> void:
 	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fade_layer.add_child(_fade_rect)
+
+
+## The view slides over to a GLOBAL point; the player's own position brings it back.
+func look_at_point(point: Vector2, seconds: float = 1.0) -> void:
+	var view: Camera2D = player.camera
+	view.create_tween().set_trans(Tween.TRANS_SINE).tween_property(view, "offset",
+		player.camera_middle(point) - player.camera_middle(player.global_position), seconds)
+
+
+## The view goes home to the player.
+func look_back(seconds: float = 1.0) -> void:
+	player.camera.create_tween().set_trans(Tween.TRANS_SINE).tween_property(player.camera, "offset", Vector2.ZERO, seconds)
 
 
 # ============================================================

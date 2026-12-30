@@ -4,7 +4,6 @@ extends Node2D
 ## per plant (ferns and bluebells), [x, y of its foot, picture], and the squares the fireflies live in.
 ## Everything is drawn in blocks, so that only what is on the screen costs anything.
 
-const TimeOfDayGrade := preload("res://Scripts/Global_Scripts/Time_Of_Day_Grade.gd")
 const DATA := "res://Map_Data/Verdant_Forest_Magic.json"
 const MUSHROOMS := preload("res://Image_Assets/Map_Objects/Forest/Glow_Mushrooms.png")
 const MUSHROOMS_LIT := preload("res://Image_Assets/Map_Objects/Forest/Glow_Mushrooms_Lit.png")
@@ -22,17 +21,11 @@ const GLOW_Z := 11
 const CROWN_Z := 16
 const FIREFLY_SIDE := 72.0
 const GLOW_COLOURS := {
-	"teal": Color(0.25, 0.95, 0.80), "blue": Color(0.30, 0.65, 1.0), "violet": Color(0.65, 0.40, 1.0),
-	"rose": Color(1.0, 0.40, 0.62), "gold": Color(1.0, 0.72, 0.28), "coral": Color(1.0, 0.50, 0.32), "pale": Color(0.25, 0.95, 0.80),
+	"teal": Color(0.10, 0.62, 0.50), "blue": Color(0.10, 0.34, 0.78), "violet": Color(0.42, 0.16, 0.76),
+	"rose": Color(0.78, 0.14, 0.40), "gold": Color(0.78, 0.46, 0.08), "coral": Color(0.80, 0.26, 0.12), "pale": Color(0.10, 0.62, 0.50),
 }
 ## How wide a pool of light each size gives, and how strong.
-const GLOW_SIZES := {
-	"giant": [150.0, 0.26], "tall": [116.0, 0.25], "big": [84.0, 0.30], "medium": [60.0, 0.26], "small": [40.0, 0.22], "tiny": [28.0, 0.18],
-}
-## These also cast a real light, stop feet and stand in front of whoever walks behind them.
-const LANDMARKS := {"giant": 230.0, "tall": 170.0}
-const SOLID := ["giant", "tall", "big"]
-const LANDMARK_ENERGY := 0.55
+const GLOW_SIZES := {"medium": [52.0, 0.24], "small": [36.0, 0.20], "tiny": [26.0, 0.16]}
 ## The street lamps' share of their usual light, so that the forest between them stays dark.
 const LAMPS := 0.6
 ## Fog and its strength at that hour: none before the night.
@@ -41,13 +34,12 @@ const FOG_AT_FIRST := 0.6
 const FOG_FULL_HOUR := 22.0
 const GLOW_START_HOUR := 13.0
 const GLOW_FULL_HOUR := 20.0
-## By day the caps keep a faint shine.
-const GLOW_BY_DAY := 0.3
+## The caps are never lit all the way, and by day they keep a faint shine.
+const GLOW_FULL := 0.72
+const GLOW_BY_DAY := 0.2
 const SHADE_BY_DAY := 0.42
 const CROWNS_BY_DAY := 0.45
 
-var _player: Node2D
-var _landmarks: Array[Sprite2D] = []
 var _fog: ShaderMaterial
 var _caps: ShaderMaterial
 var _pools: ShaderMaterial
@@ -56,7 +48,6 @@ var _pool: GradientTexture2D
 
 
 func setup(player: Node2D) -> void:
-	_player = player
 	name = "ForestMagic"
 	var still := GameState.is_motion_reduced()
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA))
@@ -77,19 +68,12 @@ func setup(player: Node2D) -> void:
 
 func show_hour(hours: float) -> void:
 	var glow := clampf(inverse_lerp(GLOW_START_HOUR, GLOW_FULL_HOUR, hours), 0.0, 1.0)
-	_caps.set_shader_parameter("strength", maxf(glow, GLOW_BY_DAY))
+	_caps.set_shader_parameter("strength", maxf(glow * GLOW_FULL, GLOW_BY_DAY))
 	_pools.set_shader_parameter("strength", glow)
 	_swarm.set_shader_parameter("strength", glow)
 	var amount := 0.0 if hours < FOG_HOUR else clampf(remap(hours, FOG_HOUR, FOG_FULL_HOUR, FOG_AT_FIRST, 1.0), 0.0, 1.0)
 	_fog.set_shader_parameter("amount", amount)
 	(get_node("Fog") as CanvasItem).visible = amount > 0.0
-
-
-## Whoever walks behind a big one is behind it.
-func _process(_delta: float) -> void:
-	var feet := _player.global_position.y + 15.0
-	for mushroom in _landmarks:
-		mushroom.z_index = 1 if mushroom.global_position.y > feet else 0
 
 
 ## They don't glow: the time of day and the lamps colour them like everything else on the ground.
@@ -112,8 +96,6 @@ func _mushrooms(data: Dictionary, still: bool) -> void:
 	var pictures: Dictionary = data["pictures"]
 	var blocks := {}
 	var pools := {}
-	var body := StaticBody2D.new()
-	add_child(body)
 	for m: Array in data["mushrooms"]:
 		var foot := Vector2(m[0], m[1])
 		var kind := String(m[2]).get_slice("/", 0)
@@ -125,12 +107,7 @@ func _mushrooms(data: Dictionary, still: bool) -> void:
 			var from := Rect2(p[0], p[1], p[2], p[3])
 			var to := Rect2(foot - Vector2(floorf(from.size.x * 0.5), from.size.y), from.size)
 			height = from.size.y
-			if LANDMARKS.has(size):
-				_landmark(from, foot, GLOW_COLOURS[kind], LANDMARKS[size])
-			else:
-				blocks.get_or_add(block, []).append([to, from])
-			if size in SOLID:
-				_solid(body, foot, from.size.x * 0.42)
+			blocks.get_or_add(block, []).append([to, from])
 		var wide: float = GLOW_SIZES[size][0]
 		var colour: Color = GLOW_COLOURS[kind]
 		colour.a = GLOW_SIZES[size][1]
@@ -152,36 +129,6 @@ func _block(look: Material, z: int, draws: Callable) -> void:
 	canvas.z_index = z
 	canvas.draw.connect(draws.bind(canvas))
 	add_child(canvas)
-
-
-func _landmark(from: Rect2, foot: Vector2, colour: Color, wide: float) -> void:
-	var sprite := Sprite2D.new()
-	sprite.texture = MUSHROOMS
-	sprite.region_enabled = true
-	sprite.region_rect = from
-	sprite.centered = false
-	sprite.offset = Vector2(-floorf(from.size.x * 0.5), -from.size.y)
-	sprite.position = foot
-	sprite.material = _caps
-	add_child(sprite)
-	_landmarks.append(sprite)
-	var light := PointLight2D.new()
-	light.texture = _pool
-	light.texture_scale = wide / _pool.get_width()
-	light.position = Vector2(0.0, -from.size.y * 0.4)
-	light.color = colour
-	light.energy = LANDMARK_ENERGY
-	light.set_meta(TimeOfDayGrade.LIGHT_WANTED_META, true)
-	light.set_meta(TimeOfDayGrade.LIGHT_FULL_ENERGY_META, LANDMARK_ENERGY)
-	sprite.add_child(light)
-
-
-func _solid(body: StaticBody2D, foot: Vector2, wide: float) -> void:
-	var shape := CollisionShape2D.new()
-	shape.shape = RectangleShape2D.new()
-	(shape.shape as RectangleShape2D).size = Vector2(wide, 5.0)
-	shape.position = foot - Vector2(0.0, 3.0)
-	body.add_child(shape)
 
 
 func _fireflies(spots: Array, still: bool) -> void:

@@ -1,4 +1,4 @@
-"""Moving pictures for blocks of tiles on the map sheets: fountains, flags, awnings, wind turbines, the windmill, torches.
+"""Moving pictures for blocks of tiles on the map sheets: fountains, flags, awnings, wind turbines, torches.
 
     python Scripts/Utilities/Living_Maps/frames.py
 
@@ -196,66 +196,6 @@ def big_turbine(a, count):
     return out
 
 
-def windmill(a, count):
-    """The old mill: its six sails are lifted off the tower, one good one is copied round, and they turn a sixth of the way."""
-    h, w = a.shape[:2]
-    ys, xs = np.mgrid[0:h, 0:w].astype(float)
-    cx, cy, flat = 143 - 32, 104.4 + 48, 0.75
-    r, g, b = (a[..., i].astype(int) for i in range(3))
-    dark = (a[..., 3] > 0) & (r < 104) & (g < 96) & (b < 74)
-    angles = [math.atan2(y / flat, x) for x, y in ((97, -26), (14.5, -76), (-82, -44), (-97, 26), (-14.5, 76), (82, 44))]
-    ux, uy = xs - cx, (ys - cy) / flat
-    region = np.hypot(ux, uy) < 38
-    for turn in angles:
-        along, side = ux * math.cos(turn) + uy * math.sin(turn), np.abs(uy * math.cos(turn) - ux * math.sin(turn))
-        region |= (along > 0) & (along < 111) & (side < 25)
-    near_roof = (ys < cy - 26) & ~((np.abs(xs - cx - (cy - ys) * 0.19) < 21) & (ys > 74)) & (np.abs(ux) < 72)
-    sails = region & (a[..., 3] > 0) & (r < 125) & ~((b > 88) & (r > 100)) & ~(near_roof & ~dark)
-    sails &= ~((r > 90) & (r - b > 70))
-    tower = a.copy()
-    left = np.interp(ys[:, 0], [0, 56, 92, 158, 188, 200, 230], [44, 43, 39, 32, 32, 32, 75])
-    right = np.interp(ys[:, 0], [0, 58, 112, 150, 176, 204, 230], [177, 177, 183, 187, 187, 178, 146])
-    for y in range(h):
-        row, gone = a[y], sails[y]
-        known = np.flatnonzero(~gone & (row[:, 3] == 255))
-        for x in np.flatnonzero(gone):
-            if x < left[y] or x > right[y] or known.size == 0:
-                tower[y, x] = 0
-            else:
-                mirror = int(round(left[y] + right[y] - x))
-                if 0 <= mirror < w and not gone[mirror] and row[mirror, 3] == 255:
-                    tower[y, x] = row[mirror]
-                else:
-                    tower[y, x] = row[known[np.argmin(np.abs(known - x))]]
-    turn = math.atan2(-26 / flat, 97)
-    out = []
-    for i in range(count):
-        f = tower.copy()
-        shade = np.zeros((h, w), bool)
-        sail = np.zeros_like(a)
-        for k in range(6):
-            back = math.radians(60 * (k + i / count))
-            # A tenth shorter than painted: that is as far as the map's tiles go on both sides.
-            x = 1.11 * (ux * math.cos(back) + uy * math.sin(back))
-            y = 1.11 * (-ux * math.sin(back) + uy * math.cos(back))
-            sx, sy = np.round(cx + x).astype(int), np.round(cy + y * flat).astype(int)
-            ok = (sx >= 0) & (sy >= 0) & (sx < w) & (sy < h)
-            along, side = x * math.cos(turn) + y * math.sin(turn), y * math.cos(turn) - x * math.sin(turn)
-            ok &= (along > 26) & (along < 106) & (np.abs(side) < 21)
-            got = np.zeros((h, w), bool)
-            got[ok] = sails[sy[ok], sx[ok]] & dark[sy[ok], sx[ok]]
-            sail[got] = a[np.clip(sy, 0, h - 1), np.clip(sx, 0, w - 1)][got]
-        moved = np.roll(np.roll(sail[..., 3] > 0, 3, 0), 2, 1)
-        shade = moved & (f[..., 3] == 255) & (sail[..., 3] == 0)
-        f[shade, :3] = (f[shade, :3] * 0.86).astype(np.uint8)
-        f[sail[..., 3] > 0] = sail[sail[..., 3] > 0]
-        hub = (np.hypot(ux, uy) < 34) & (a[..., 3] > 0)
-        solid = np.where(dark[..., None], a, np.array((62, 64, 48, 255), np.uint8))
-        f[hub] = solid[hub]
-        out.append(f)
-    return out
-
-
 def flame(w, h, count, seed=1):
     """A little fire `w` by `h`, looping."""
     ys, xs = np.mgrid[0:h, 0:w].astype(float)
@@ -301,7 +241,6 @@ BLOCKS = [
     (C, 50, 33, 6, 2, awning([(0, 0, 96, 32)], hem=0), 12, 6), (C, 50, 37, 6, 2, awning([(0, 0, 96, 32)], hem=0), 12, 6),
     (V, 13, 25, 4, 2, awning([(9, 2, 26, 32), (37, 2, 55, 32)], hem=0), 12, 6),
     (C, 40, 76, 1, 2, torch, 10, 9),
-    (V, 19, 29, 14, 15, windmill, 16, 5),
 ]
 
 

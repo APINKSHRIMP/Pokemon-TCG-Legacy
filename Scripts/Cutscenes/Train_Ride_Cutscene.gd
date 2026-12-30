@@ -5,9 +5,9 @@ extends PartyCutscene
 ## Ellie's cards in it too, off the luggage rack. The train slows, the guard speaks, everyone gets up for their
 ## bags, the platform comes to a stop outside, and only then do they find out.
 
-const LEAVES_AT := 17.0
-const TALK_UNTIL := 18.25
-const HEART_UNTIL := 19.5
+const LEAVES_AT := 19.0
+const TALK_UNTIL := 19.4
+const HEART_UNTIL := 19.7
 const THIEF := "Burglar"
 const CREEP_SPEED := 26.0
 const RUN_SPEED := 130.0
@@ -43,7 +43,7 @@ const GUARD := {"name": "Guard", "sprite": "DepotAgent", "colour": "dark_green"}
 const STOLEN_NOTICE := "Your cards, your money and your travel pass have all been stolen!\nAnd so have all of Ellie's."
 
 const TALK := [
-	["Olly", "Four whole hours with nothing to do but look at the sea. This might be the best day of my life."],
+	["Olly", "Half an hour with nothing to do but look at the sea. This might be the best day of my life."],
 	["Alexander", "You can't fish out of a train window, Olly."],
 	["Olly", "Not with THAT attitude."],
 	["Ellie", "What a mad few weeks it's been though. It feels like [NAME] only just moved in!"],
@@ -114,7 +114,7 @@ var _sitting := true
 static func leave_harbour() -> void:
 	SilverStory.set_stage("train")
 	Travel.pass_hours(Travel.TRAIN_HOURS, Travel.SILVER)
-	Travel.leave_for(Travel.TRAIN_INTERIOR, "Seat_Player", TravelCrossing.TRAIN, LEAVES_AT - 0.5, 0.5)
+	Travel.leave_for(Travel.TRAIN_INTERIOR, "Seat_Player", TravelCrossing.TRAIN, LEAVES_AT - 0.1, 0.1)
 
 
 static func start(map_scene: Node2D) -> void:

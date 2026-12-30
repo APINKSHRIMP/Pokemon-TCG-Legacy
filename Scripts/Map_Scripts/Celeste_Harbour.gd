@@ -87,6 +87,8 @@ func _ready() -> void:
 			_start_cafe_after_battle()
 		else:
 			CafeBreakfastCutscene.unseat_after_load(self)
+			if SsAnneCutscene.is_due(self):
+				SsAnneCutscene.start(self)
 		CafeBreakfastCutscene.register(self)
 		return
 
