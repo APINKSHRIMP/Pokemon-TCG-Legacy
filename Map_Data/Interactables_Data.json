@@ -238,21 +238,18 @@
 		"Menu": "The menu. \"Noodles. Better noodles. Noodles that you'll tell people about.\""
 	},
 	"EX_City": {
-		"Pagoda": "The pagoda has five floors. The stairs only go up to the fourth. The fifth is for the view, from outside.",
-		"Temple": "You ring the bell. Somebody a long way off shouts \"IT'S OPEN\".",
-		"Raked_Sand": "Sand, raked into perfect circles. There's one footprint, right in the middle. It's yours. You don't know how.",
 		"Tea_House": "\"TEA\", it says. Then \"NO COFFEE\". Then, smaller, \"PLEASE STOP ASKING HAROLD\".",
-		"Baths": "The baths. \"HOT\", \"HOTTER\" and \"PLEASE KNOCK\".",
 		"Lantern_Maker": "Lanterns for every occasion. \"Birthday\", \"Festival\", \"Couldn't Find the Switch\".",
-		"Old_Tree": "The tree's 900 years old. There's a card stuck in it, right at the top. Nobody says whose.",
-		"Small_Shrine": "A very small shrine. Somebody's left a sandwich, and somebody else has left a note asking whose sandwich it is.",
-		"Bench": "A bench at the end of the path. It looks at some bamboo. The bamboo looks back.",
-		"Garden_Hut": "The hut's for looking at the pond in silence. Four people are inside, arguing about whose turn it is to be silent.",
-		"Apples": "Toffee apples. \"One of them's an onion. Good luck.\"",
-		"Goldfish": "A tank of goldfish. If you win one, you have to come and visit it.",
-		"Noodle_Bar": "The noodle bar. There's one star on the door. It's a sticker. It was there when they moved in.",
-		"Sea_Gate": "A gate, in the sea. You could walk through it, if you were a fish. The fish go round.",
-		"Fish_Stall": "Fresh fish. It's so fresh that one of them's looking at the prices."
+		"Baths": "The baths. \"HOT\", \"HOTTER\" and \"PLEASE KNOCK\".",
+		"Pagoda": "The pagoda has five floors. The stairs only go up to the fourth. The fifth is for the view, from outside.",
+		"Old_Tree": "The tree's 900 years old. It's small for its age. There's a card stuck in it, right at the top. Nobody says whose.",
+		"Noodle_Bar": "The noodle shop. There's one star on the door. It's a sticker. It was there when they moved in.",
+		"Goldfish": "A barrel of goldfish. If you win one, you have to come and visit it.",
+		"Raked_Sand": "Sand, raked into perfect lines. There's one footprint, right in the middle. It's yours. You don't know how.",
+		"Temple": "You ring the bell. Somebody a long way off shouts \"IT'S OPEN\".",
+		"Garden_Hut": "A bench for looking at the pond in silence. It seats four. They take turns to be silent.",
+		"Sea_Gate": "A gate, in the water. You could walk through it, if you were a fish. The fish go round.",
+		"Small_Shrine": "A very small shrine. Somebody's left a sandwich, and somebody else has left a note asking whose sandwich it is."
 	},
 	"EX_Airfield": {
 		"Hangar_1": "Hangar one. It's full of deckchairs.",

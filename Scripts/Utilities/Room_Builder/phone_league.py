@@ -55,7 +55,7 @@ NAMES = {"EX_Space": "Space Centre", "EX_Desert": "Desert", "EX_Camp": "Camp", "
 camp, city, desert = phone_camp.real, phone_city.real, phone_desert.real
 ## (map, its door in the world's px), and the same on the other side
 ROADS = [(("EX_Hub", 0, hub.GATES["EX_Desert"][1] - 68), ("EX_Desert", desert.W, desert.PLAZA_ROAD)), (("EX_Hub", hub.W, hub.GATES["EX_Camp"][1] - 68), ("EX_Camp", 0, camp.ROAD)), (("EX_Hub", hub.GATES["EX_Space"][0], 0), ("EX_Space", 752, 1120)),
-         (("EX_Hub", hub.AIRFIELD[0], hub.H), ("EX_Airfield", air.HUB_X, 0)), (("EX_Hub", hub.GATES["EX_City"][0], hub.H), ("EX_City", 150, 0))]
+         (("EX_Hub", hub.AIRFIELD[0], hub.H), ("EX_Airfield", air.HUB_X, 0)), (("EX_Hub", hub.GATES["EX_City"][0], hub.H), ("EX_City", 160, 0))]
 
 
 def shapes(town, s):

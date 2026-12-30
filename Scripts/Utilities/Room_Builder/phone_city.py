@@ -6,7 +6,7 @@ import area_city as real
 from phone_maps import BLUE, DRAWN, FOLDER, GOLD, NAVY, RED, SLATE, Image, Sheet, grown
 
 SCALE = 0.25                    # of the sheet; it is saved at twice its size
-CREAM, MOSS, CANAL, HILL_EDGE, LACQUER, PINK, ROOF = (244, 230, 200), (120, 190, 140), (92, 176, 240), (150, 160, 190), (222, 76, 66), (244, 150, 190), (92, 116, 176)
+CREAM, MOSS, CANAL, LACQUER, PINK, ROOF = (244, 230, 200), (120, 190, 140), (92, 176, 240), (222, 76, 66), (244, 150, 190), (92, 116, 176)
 DRAWN["pagoda"] = (BLUE, """
 .....#.....
 ....###....
@@ -76,43 +76,30 @@ def city():
     def shape(mask, least=110):
         return Image.fromarray(mask.astype("uint8") * 255).resize((s.w, s.h), Image.BOX).point(lambda v: 255 * (v > least))
     p = town.phone
-    s.shore(shape(p["land"]))
-    s.grass(shape(p["land"]))
-    s.im.paste(MOSS, (0, 0), shape(p["moss"]))
-    s.sand(shape(p["beach"]))
-    s.forest(shape(town.wood & p["land"]))
-    s.forest(shape(town.grove))
-    s.im.paste(NAVY, (0, 0), grown(shape(p["stone"] & ~p["water"]), 1))
-    s.im.paste(CREAM, (0, 0), shape(p["stone"]))
-    s.im.paste(HILL_EDGE, (0, 0), grown(shape(town.top), 1))
-    s.im.paste(CREAM, (0, 0), shape(town.top))
+    s.grass(Image.new("L", (s.w, s.h), 255))
+    s.sand(shape(p["sand"]))
+    s.forest(shape(town.forest))
+    s.im.paste(MOSS, (0, 0), shape(town.grove))
+    s.im.paste(NAVY, (0, 0), grown(shape(p["way"] & ~p["water"]), 1))
+    s.im.paste(CREAM, (0, 0), shape(p["way"]))
     s.im.paste(NAVY, (0, 0), grown(shape(p["water"], 80), 1))
     s.im.paste(CANAL, (0, 0), shape(p["water"], 80))
-    for x0, y0, x1, y1 in bridges():
-        s.d.rectangle((*s.at(x0, y0), *s.at(x1, y1)), fill=LACQUER, outline=NAVY)
-    s.wood(*real.JETTY)
-    for base, xs in ((real.ROW_A, (233, 320, 407, 775, 862, 1016, 1102, 1188, 1274)), (real.ROW_B, (233, 320, 407, 492, 728, 816, 1016, 1102, 1188, 1274)),
-                     (real.ROW_C, (936, 1023, 1197)), (1126, (318,))):
-        for x in xs:
-            s.house(x, base, ROOF)
-    s.icon("pagoda", real.AXIS, 200)
-    s.icon("mask", 514, 470, "EX_City_Theatre")
-    s.icon("blossom", real.AXIS, 625)
-    s.icon("bowl", 688, 470, "EX_City_Restaurant")
-    s.icon("bowl", real.AXIS, 1010, paint=SLATE)
-    s.icon("stall", real.AXIS - 86, 930)
-    s.icon("basket", real.AXIS + 86, 930, paint=GOLD)
-    s.icon("sea_gate", real.SEA_GATE[0], real.SEA_GATE[1] - 40)
-    s.icon("sail", 960, 1110)
-    s.icon("sea_gate", real.GATE_X, 160, paint=SLATE)
+    middle = (real.CANAL[0] + real.CANAL[2]) // 2
+    for y in (real.NORTH, real.MIDDLE, real.SOUTH):
+        s.d.rectangle((*s.at(middle - 36, y - 20), *s.at(middle + 36, y + 20)), fill=LACQUER, outline=NAVY)
+    for box in (real.JETTY, real.JETTY_END):
+        s.wood(*box)
+    for x, base in ((250, real.ROW_A), (250, real.ROW_B), (366, real.ROW_B), (544, real.ROW_B), (790, real.ROW_B), (926, real.ROW_B)):
+        s.house(x, base, ROOF)
+    s.icon("pagoda", real.PAGODA[0], 170)
+    s.icon("mask", real.THEATRE[0], 180, "EX_City_Theatre")
+    s.icon("blossom", *real.TREE)
+    s.icon("bowl", real.RESTAURANT[0], 190, "EX_City_Restaurant")
+    s.icon("bowl", real.NOODLES[0], 650, paint=SLATE)
+    s.icon("sea_gate", *real.SEA_GATE)
+    s.icon("sail", 790, 836)
+    s.icon("sea_gate", real.WEST, 130, paint=SLATE)
     return s
-
-
-def bridges():
-    """Where the red bridges are, in world pixels."""
-    across = [(real.STREAM_X, sum(street) // 2, 64) for street in (real.NORTH, real.MIDDLE, real.BANK)] + [(real.POND[0] + side * 72, real.POND[1], 76) for side in (-1, 1)]
-    down = [(x, real.CANAL_Y) for x in (real.GATE_X, real.AXIS, real.QUAY_X)]
-    return [(x - w // 2, y - 18, x + w // 2, y + 18) for x, y, w in across] + [(x - 22, y - 38, x + 22, y + 38) for x, y in down]
 
 
 if __name__ == "__main__":

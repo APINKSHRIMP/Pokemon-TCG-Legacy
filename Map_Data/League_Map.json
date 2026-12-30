@@ -13,6 +13,18 @@
 				600
 			]
 		},
+		"EX_City": {
+			"name": "Old City",
+			"label": [
+				1668,
+				1838
+			],
+			"scale": 0.5,
+			"offset": [
+				1380,
+				1396
+			]
+		},
 		"EX_Desert": {
 			"name": "Desert",
 			"label": [
@@ -60,18 +72,6 @@
 				860,
 				700
 			]
-		},
-		"EX_City": {
-			"name": "Old City",
-			"label": [
-				1740,
-				2022
-			],
-			"scale": 0.5,
-			"offset": [
-				1380,
-				1396
-			]
 		}
 	},
 	"rooms": {
@@ -82,6 +82,14 @@
 		"EX_Camp_Aqua_Tent": [
 			1976,
 			692
+		],
+		"EX_City_Theatre": [
+			1636,
+			1486
+		],
+		"EX_City_Restaurant": [
+			1564,
+			1492
 		],
 		"EX_Tomb_Steel": [
 			300,
@@ -134,14 +142,6 @@
 		"EX_Hotel_Room": [
 			1382,
 			956
-		],
-		"EX_City_Theatre": [
-			1636,
-			1632
-		],
-		"EX_City_Restaurant": [
-			1724,
-			1632
 		]
 	}
 }

@@ -315,7 +315,7 @@ func run_city_table() -> void:
 	_place({UMEKO: Vector2(-54, 26), SAYO: Vector2(-27, 32), KIKYO: Vector2(0, 35), AZAMI: Vector2(27, 32), HAGI: Vector2(54, 26)}, front, front)
 	await come_to(front + Vector2(-70, 6), front)
 	await talk(TABLE)
-	await _file_off([UMEKO, SAYO, KIKYO, AZAMI, HAGI], front + Vector2(-52, 180))
+	await _file_off([UMEKO, SAYO, KIKYO, AZAMI, HAGI], front + Vector2(170, 30))
 	friend(CLOTHILDE).face_position(player.global_position)
 	player_face_position(front)
 	await talk(TABLE_AFTER)
@@ -347,7 +347,7 @@ func run_city_whisper() -> void:
 	var spot := marker("Whisper")
 	take_over(SISTERS)
 	await come_to(spot, spot + Vector2(0, 40))
-	var from := {UMEKO: Vector2(-170, 30), SAYO: Vector2(170, 30), KIKYO: Vector2(-170, 30), AZAMI: Vector2(170, 30), HAGI: Vector2(-170, 30)}
+	var from := {UMEKO: Vector2(-120, 20), SAYO: Vector2(120, 20), KIKYO: Vector2(-120, 20), AZAMI: Vector2(120, 20), HAGI: Vector2(-120, 20)}
 	for who: String in SISTERS:
 		var actor := add_person(who, spot + from[who])
 		var side := 24.0 * signf(from[who].x)
@@ -382,7 +382,7 @@ func run_city_holiday() -> void:
 	await come_to(quay + Vector2(0, -6), quay + Vector2(0, 40))
 	_all_look_at([MISTY, SABRINA], player.global_position)
 	await talk(HOLIDAY)
-	add_person(LANCELOT, quay + Vector2(-200, -4), "right")
+	add_person(LANCELOT, quay + Vector2(-150, -4), "right")
 	await walk_person(LANCELOT, quay + Vector2(-34, -4), HURRY)
 	friend(LANCELOT).face("right")
 	_all_look_at([MISTY, SABRINA], friend(LANCELOT).global_position)
@@ -392,9 +392,9 @@ func run_city_holiday() -> void:
 	player_face("down")
 	await talk(HOLIDAY_LANCELOT.slice(8))
 	await give_cards([HOLIDAY_CARD], HOLIDAY_NOTICE)
-	send_away(LANCELOT, quay + Vector2(-200, -4), HURRY)
+	send_away(LANCELOT, quay + Vector2(-150, -4), HURRY)
 	await wait(0.4)
-	await send_away(MISTY, quay + Vector2(-200, 0), STROLL)
+	await send_away(MISTY, quay + Vector2(-150, 0), STROLL)
 	end("city_holiday")
 
 
