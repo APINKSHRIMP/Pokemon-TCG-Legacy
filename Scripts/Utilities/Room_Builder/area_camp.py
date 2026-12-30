@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 from city_kit import curve, drawn
 from room_kit import flip
 from rooms_camp import aqua_tent, magma_tent
-from tile_kit import BUSHES, GREEN, ROCKS, Ground, Kit, keep_clear, marks, picture_of, quarter, recolour, run_on, shift
+from tile_kit import BUSHES, GREEN, ROCKS, Ground, Kit, greener, keep_clear, marks, picture_of, quarter, recolour, run_on, shift
 
 W, H, MID = 1120, 912, 500               # MID is the line
 ROAD = 560
@@ -31,11 +31,9 @@ CHALK = (250, 248, 238, 255)
 DEBUG_AT = (60, 616)
 
 
-def greener(c):
-    """The drawn grass, in the green of the rest of the game."""
-    if c[1] >= c[0] and c[1] > c[2] + 14:
-        return c[0] * 0.86, c[1], c[2] * 0.74
-    return (c[0] * 0.74, c[1] * 0.97, min(255, c[2] * 1.14)) if c[2] >= c[0] + 8 else c
+def brighter(c):
+    """The same, and the water in the blue of the rest of the game."""
+    return (c[0] * 0.74, c[1] * 0.97, min(255, c[2] * 1.14)) if c[2] >= c[0] + 8 else greener(c)
 
 
 def softer(c):
@@ -44,7 +42,7 @@ def softer(c):
     return tuple(v * 0.74 + grey * 0.2 + 14 for v in c)
 
 
-SHORE = Ground("711_lake_shore_tiles_v2", 1, greener)
+SHORE = Ground("711_lake_shore_tiles_v2", 1, brighter)
 PATH = Ground("712_lake_ground_tiles", 1, greener)
 WOOD = ("oak_a", "oak_b", "oak_c", "oak_d", "oak_e", "oak_f")
 
@@ -197,7 +195,7 @@ def aqua(t):
     t.read("Loud_Tent", "Somebody in there is trying to get to sleep by counting Mareep. Out loud. They've lost one, and they've gone back for it.", *LOUD, 40)
     standing(t, recolour(drawn("73_blue_base", 12, 44), softer), *BATH, depth=24)
     t.read("Bath", "A bath, out in the open. \"ARCHIE'S\", it says on the side. Under that, in red, \"HALF ARCHIE'S\".", *BATH, 46)
-    for n, u, v in ((2, 770, 462), (4, 798, 462), (4, 822, 462)):
+    for n, u, v in ((2, 770, 462), (4, 798, 462), (4, 848, 462)):
         thing(t, n, u, v, 12)
     x, base = WASHING
     line = quarter("734_camp_things", 10)

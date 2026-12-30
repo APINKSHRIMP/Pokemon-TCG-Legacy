@@ -6,7 +6,7 @@ from PIL import Image
 import rocks
 from map_goldridge import fall
 from rooms_holon import card_shop, guest_house, lab
-from tile_kit import BUSHES, GREEN, ROCKS, Ground, Kit, keep_clear, marks, picture_of, quarter, recolour, run_on, shift
+from tile_kit import BUSHES, GREEN, ROCKS, Ground, Kit, greener, keep_clear, marks, picture_of, quarter, recolour, run_on, shift
 
 HOUSES, INSTITUTE, TOWER, CANAL_SHEET, GARDEN = "721_village_houses", "722_village_institute", "723_village_tower", "725_village_canal", "726_village_garden"
 SPACE, PLANTERS, CAMP, FOUNTAINS = "773_space_buildings", "772_hub_things", "734_camp_things", "710_fountains"
@@ -32,11 +32,6 @@ BASES = {NORTH_ROW: (292, 328), FARM_ROW: (532, 568), EAST_ROW: (532, 568), SOUT
 APPLES = (1208, 772)
 ORCHARD, FIELDS, YARD = (996, 648, 1136, 784), (28, 660, 172, 860), (1208, 906, 1344, 1070)
 DEBUG_AT = (1364, 1130)
-
-
-def greener(c):
-    """The drawn grass, in the green of the rest of the game."""
-    return (c[0] * 0.84, c[1] * 1.0, c[2] * 0.76) if c[1] >= c[0] and c[1] > c[2] + 14 else c
 
 
 def paler(c):

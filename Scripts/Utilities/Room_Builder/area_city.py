@@ -5,7 +5,7 @@ import numpy as np
 from drawn import drawn
 from room_kit import Image
 from rooms_city import restaurant, theatre
-from tile_kit import BENCHES, BLOSSOM, BUSHES, GREEN, ROCKS, Ground, Kit, keep_clear, marks, picture_of, quarter, recolour, run_on, shift
+from tile_kit import BENCHES, BLOSSOM, BUSHES, GREEN, ROCKS, Ground, Kit, greener, keep_clear, marks, picture_of, quarter, recolour, run_on, shift
 
 W, H = 1152, 896
 WEST, EAST = 160, 1032                    # the two avenues
@@ -27,11 +27,6 @@ STREETS = ((WEST - HALF, 0, WEST + HALF, SOUTH + HALF), *((WEST - HALF, y - HALF
            (EAST - 32, 112, EAST + 32, NORTH), SQUARE, (432, 656, 480, SOUTH), (800, 192, 944, NORTH), (WEST - HALF, SOUTH, 416, 816))
 DEBUG_AT = (1096, 700)
 NIGHT = {"741_city_houses": "805_night_741_city_houses", "742_city_landmarks": "806_night_742_city_landmarks"}
-
-
-def greener(c):
-    """The drawn grass, in the green of the rest of the game."""
-    return (c[0] * 0.84, c[1] * 1.0, c[2] * 0.76) if c[1] >= c[0] and c[1] > c[2] + 14 else c
 
 
 def warmer(c):

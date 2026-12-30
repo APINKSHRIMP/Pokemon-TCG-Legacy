@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from city_kit import curve
-from tile_kit import BUSHES, PINES, ROCKS, Ground, Kit, keep_clear, marks, picture_of, quarter, run_on, shift
+from tile_kit import BUSHES, PINES, ROCKS, Ground, Kit, greener, keep_clear, marks, picture_of, quarter, run_on, shift
 
 W, H = 1280, 1040
 ROAD_X = 208                             # the road up to Holon
@@ -23,17 +23,21 @@ SHRINE = (104, 560)
 POLE = (860, 372)
 DEBUG_AT = (1216, 992)
 
-SHORE = Ground("711_lake_shore_tiles_v2", 1)
-REEDS = Ground("711_lake_shore_tiles_v2", 2)
-STONE = Ground("711_lake_shore_tiles_v2", 3)
-PATH = Ground("712_lake_ground_tiles", 1)
-DAMP = Ground("712_lake_ground_tiles", 2)
+def brighter(c):
+    """The grass and the water in the green and the blue of the rest of the game."""
+    return (c[0] * 0.8, c[1] * 0.97, min(255, c[2] * 1.1)) if c[2] >= c[0] + 8 else greener(c)
+
+
+SHORE = Ground("711_lake_shore_tiles_v2", 1, brighter)
+REEDS = Ground("711_lake_shore_tiles_v2", 2, brighter)
+STONE = Ground("711_lake_shore_tiles_v2", 3, brighter)
+PATH = Ground("712_lake_ground_tiles", 1, brighter)
+DAMP = Ground("712_lake_ground_tiles", 2, brighter)
 WOOD = ("pine_a", "pine_b", "pine_c", "pine_d", "pine_e")
 
 
 class Lake(Kit):
     trees_of = {name: (PINES, n) for n, name in enumerate(WOOD, 1)}
-    tint = {name: lambda c: (c[0] * 0.70 + 6, c[1] * 0.86 + 8, c[2] * 0.94 + 30) for name in WOOD}
     lays = {"grass": (SHORE, 0), "tarn": (SHORE, 1)}
 
 
@@ -155,11 +159,7 @@ def afloat(t):
         t.boat(im, x, y, name)
         t.take(x - 30, y - im.height - 2, x + 30, y + 8)
     x, base = POLE
-    im = Image.new("RGBA", (7, 36))
-    d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, 6, 35), fill=(228, 230, 224, 255), outline=(94, 102, 112, 255))
-    for k in range(5):
-        d.line((2, 5 + k * 6, 4 if k % 2 else 5, 5 + k * 6), fill=(196, 92, 76, 255) if k == 3 else (84, 122, 156, 255))
+    im = quarter("734_camp_things", 13)
     t.build(im, x, base, depth=6, inset=1)
     t.take(x - 12, base - 36, x + 12, base + 8)
     t.read("Water_Mark", "It says how high the lake is. Same as yesterday. There's four hundred pages of yesterday.", x, 312, 40)

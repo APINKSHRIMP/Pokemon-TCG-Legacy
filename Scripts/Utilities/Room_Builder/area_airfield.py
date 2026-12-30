@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 import map_southern_island as isl
 from map_ex_hub import paint
-from tile_kit import GREEN, PALMS, Ground, Kit, keep_clear, marks, picture_of, quarter, run_on, shift
+from tile_kit import GREEN, PALMS, Ground, Kit, greener, keep_clear, marks, picture_of, quarter, run_on, shift
 
 W, H = 1504, 928
 HUB_X = 1296
@@ -22,13 +22,6 @@ TAXIWAYS = (416, 1008)
 RED, BLUE, FREE = (628, 392), (332, 392), (924, 392)
 THINGS, ROADS, HANGARS = "755_air_things", "754_air_ground_tiles", "753_air_hangars"
 BARS, WHITE_LINE, YELLOW_DOWN, YELLOW_ACROSS = 19, 21, 22, 23
-
-
-def greener(c):
-    """The drawn grass, in the green of the rest of the game."""
-    if c[1] >= c[0] and c[1] > c[2] + 14:
-        return c[0] * 0.86, c[1], c[2] * 0.74
-    return c
 
 
 TARMAC, PATH = Ground(ROADS, 1, greener, swap=True), Ground("712_lake_ground_tiles", 1, greener)

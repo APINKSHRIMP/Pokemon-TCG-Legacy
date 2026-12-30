@@ -34,10 +34,10 @@ const THOMASINA := "Biscuit Arm Operator Thomasina"
 const URSULA := "Button Presser Ursula"
 
 const RUN := 130.0
-const PAD_PLAYER := Vector2(262, 460)
-const PAD_CROWD := {EUSTACE: Vector2(222, 456), ALOYSIUS: Vector2(306, 450), PERDITA: Vector2(348, 466), RUDYARD: Vector2(182, 464)}
-const PAD_LATE := Vector2(416, 460)
-const PAD_VIEW := Vector2(262, 310)
+const PAD_PLAYER := Vector2(212, 452)
+const PAD_CROWD := {EUSTACE: Vector2(172, 448), ALOYSIUS: Vector2(256, 442), PERDITA: Vector2(298, 456), RUDYARD: Vector2(132, 456)}
+const PAD_LATE := Vector2(376, 452)
+const PAD_VIEW := Vector2(212, 300)
 
 const COUNT_ONE := [
 	[EUSTACE, "[!] You're just in time! It goes up in ten seconds!"],
@@ -125,10 +125,10 @@ const SANDWICH_THREE := [
 const SANDWICH_GIFT := ["ex9-83", "ex9-83"]
 const SANDWICH_NOTICE := "You received 2 Rare Candy. One's got pickle on it."
 
-const ROCK_PLAYER := Vector2(1040, 972)
-const ROCK_CROWD := {QUIGLEY: Vector2(1080, 968), FENWICK: Vector2(1002, 968)}
-const ROCK_FROM := Vector2(880, 980)
-const ROCK_LATE := Vector2(850, 980)
+const ROCK_PLAYER := Vector2(250, 776)
+const ROCK_CROWD := {QUIGLEY: Vector2(290, 772), FENWICK: Vector2(212, 772)}
+const ROCK_FROM := Vector2(100, 776)
+const ROCK_LATE := Vector2(86, 776)
 const ROCK_ONE := [
 	[QUIGLEY, "[!] Don't breathe! Sorry. Breathe over there."],
 	[QUIGLEY, "The big one's old news. Look at THIS. It was right next to it. A little one! It must be four billion years old."],
@@ -157,9 +157,9 @@ const ROCK_LATE_WORDS := [
 const ROCK_GIFT := ["ex8-89", "ex8-36", "ex8-47"]
 const ROCK_NOTICE := "You received Meteor Falls, Lunatone and Solrock! There are crumbs in the envelope."
 
-const VISIT_PLAYER := Vector2(1040, 704)
-const VISIT_FROM := Vector2(912, 636)
-const VISIT_ZEBEDEE := Vector2(1040, 806)
+const VISIT_PLAYER := Vector2(816, 690)
+const VISIT_FROM := Vector2(690, 628)
+const VISIT_ZEBEDEE := Vector2(816, 792)
 const VISIT_ONE := [
 	[VISITOR, "[!] GREETINGS. I am a Deoxys. I am from space."],
 	[VISITOR, "Take me to your... is there a toilet?"],
@@ -191,8 +191,8 @@ const VISIT_THREE := [
 const VISIT_GIFT := ["ex8-16", "ex8-18"]
 const VISIT_NOTICE := "You received 2 Deoxys! Neither of them has a zip."
 
-const TWINS_PLAYER := Vector2(1040, 656)
-const TWINS_LATE := Vector2(1200, 640)
+const TWINS_PLAYER := Vector2(816, 644)
+const TWINS_LATE := Vector2(970, 628)
 const TWINS_ONE := [
 	[TATE, "We've been..."],
 	[LIZA, "...expecting you."],
@@ -227,9 +227,9 @@ const TWINS_TWO := [
 const TWINS_GIFT := ["ex9-4"]
 const TWINS_NOTICE := "You received Gardevoir! It was holding page three together."
 
-const LAUNCH_CROWD := {EUSTACE: Vector2(222, 456), ALOYSIUS: Vector2(306, 450), PERDITA: Vector2(380, 460), RUDYARD: Vector2(182, 464), NORBERT: Vector2(150, 452), HORTENSE: Vector2(342, 474),
-		TATE: Vector2(206, 492), LIZA: Vector2(240, 494)}
-const LAUNCH_LATE := Vector2(446, 460)
+const LAUNCH_CROWD := {EUSTACE: Vector2(172, 446), ALOYSIUS: Vector2(256, 442), PERDITA: Vector2(330, 450), RUDYARD: Vector2(132, 456), NORBERT: Vector2(100, 444), HORTENSE: Vector2(292, 460),
+		TATE: Vector2(156, 474), LIZA: Vector2(190, 474)}
+const LAUNCH_LATE := Vector2(396, 446)
 const LAUNCH_ONE := [
 	[EUSTACE, "[!] [NAME]! It's today! It's REALLY today!"],
 	[EUSTACE, "The ladder's a lift. The sandwich is on a plate. And I've glued the pages together."],
@@ -273,8 +273,8 @@ const LAUNCH_NOTICE := "You received a silver Deoxys coin! It's been to space. I
 const LAUNCH_DECK := ["EX Deoxys", "Starcharge"]
 
 const PUFF := preload("res://Image_Assets/Map_Objects/EX_Space_Puff.png")
-const TOWER := Vector2(344, 404)
-const ROCKET_FOOT := 74.0
+const TOWER := Vector2(290, 406)
+const ROCKET_FOOT := 86.0
 const ROCKET_HIGH := 600.0
 const SHAKE := 1.5
 const SHAKE_TIME := 1.6

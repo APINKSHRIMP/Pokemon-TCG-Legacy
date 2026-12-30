@@ -11,7 +11,7 @@ from town_kit import recolour
 
 SHADE = (40, 32, 64, 80)
 SLOTS = ["pine" + k for k in town_kit.MOUNTAIN] + ["frost" + k for k in town_kit.MOUNTAIN]      # each three tiles wide and five tall
-GREEN, PINES, BLOSSOM, PALMS = "701_trees_green", "702_trees_pine", "703_trees_blossom", "704_trees_palm"
+GREEN, PINES, BLOSSOM, PALMS = "701_trees_green_v2", "702_trees_pine_v2", "703_trees_blossom", "704_trees_palm"
 BUSHES, ROCKS, LAMPS, BENCHES = "706_bushes_hedges", "707_rocks", "708_lamps", "709_benches"
 LAMP = {"city": 1, "harbour": 2, "camp": 3, "paper": 4, "modern": 5}
 BENCH = {"front": 1, "back": 2, "right": 3, "left": 4, "stone": 5, "stone_back": 6, "stone_right": 7, "stone_left": 8}
@@ -33,6 +33,11 @@ def paper(im):
     px[~red] = 0
     px[red, :3] = np.round(px[red, :3] * 0.6 + np.array((255, 214, 150)) * 0.4)
     return Image.fromarray(px)
+
+
+def greener(c):
+    """The drawn grass, in the green of the rest of the game."""
+    return (c[0] * 0.84, c[1], c[2] * 0.76) if c[1] >= c[0] and c[1] > c[2] + 14 else c
 
 
 def run_on(t, way):
@@ -297,4 +302,4 @@ def night_panes(day, night):
     return Image.fromarray(out)
 
 
-__all__ = ["BENCHES", "BLOSSOM", "BUSHES", "GREEN", "Ground", "Kit", "LAMPS", "PALMS", "PINES", "ROCKS", "glass", "keep_clear", "marks", "picture_of", "quarter", "recolour", "run_on", "shift"]
+__all__ = ["BENCHES", "BLOSSOM", "BUSHES", "GREEN", "Ground", "Kit", "LAMPS", "PALMS", "PINES", "ROCKS", "glass", "greener", "keep_clear", "marks", "picture_of", "quarter", "recolour", "run_on", "shift"]

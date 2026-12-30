@@ -167,16 +167,15 @@
 		"Scoreboard": "The scoreboard. Four empty boxes, for four badges. Somebody's drawn it all by hand, and rubbed it out a lot."
 	},
 	"EX_Space": {
-		"Tanks": "Two huge tanks. One says \"FUEL\". The other one says \"TEA\". They're the same size.",
+		"Rocket_Pad": "The launch pad. There are two buttons. One says \"UP\" and one says \"TEA\". The \"TEA\" one's nearly worn away.",
 		"Launch_Office": "A window for launches. It's shut. There's a note. \"BACK IN 10, 9, 8, 7...\"",
 		"Dishes": "Three dishes, listening to space. So far they've got the shipping forecast, and somebody called Geoffrey.",
-		"Toffee_Apples": "Toffee apples. \"LITTLE RED PLANETS ON A STICK\", it says. One's got a bite out of it. \"DISCOVERED\", it says.",
 		"Observatory": "The biggest telescope for miles. It's pointed at the hotel. \"They've got toast,\" says a note.",
 		"Planetarium": "A planetarium. You go indoors, in the dark, and look at a picture of outside.",
-		"Crystal": "A big green crystal. It hums, very quietly. It's the theme from a programme about cooking.",
-		"Pool": "The pool's full of stars. Somebody's thrown a coin in, for luck. Somebody else has thrown in a sock.",
 		"Airlock": "An airlock. It's got two doors, so the space can't get in. The cat got in.",
-		"Solar_Panels": "Solar panels. It's nearly night here all day. They're doing their best.",
+		"Crystal": "A big blue crystal. It hums, very quietly. It's the theme from a programme about cooking.",
+		"Toffee_Apples": "Toffee apples. \"LITTLE RED PLANETS ON A STICK\", it says. One's got a bite out of it. \"DISCOVERED\", it says.",
+		"Pool": "The sea's full of stars. Somebody's thrown a coin in, for luck. Somebody else has thrown in a sock.",
 		"Meteorite": "A meteorite. It's round, it's grey, and it's got holes in where the raisins were."
 	},
 	"EX_Space_Centre": {

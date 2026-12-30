@@ -55,8 +55,8 @@
 			"template": "static",
 			"group": "static_1",
 			"at": [
-				640,
-				940
+				676,
+				752
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -103,8 +103,8 @@
 			"template": "static",
 			"group": "static_2",
 			"at": [
-				610,
-				330
+				460,
+				372
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -151,8 +151,8 @@
 			"template": "static",
 			"group": "static_3",
 			"at": [
-				1346,
-				960
+				1000,
+				660
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -199,8 +199,8 @@
 			"template": "static",
 			"group": "static_4",
 			"at": [
-				540,
-				506
+				610,
+				540
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -247,8 +247,8 @@
 			"template": "static",
 			"group": "static_5",
 			"at": [
-				150,
-				700
+				90,
+				630
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -295,7 +295,7 @@
 			"template": "skittish",
 			"group": "skittish_1",
 			"at": [
-				1000,
+				720,
 				300
 			],
 			"flee": [
@@ -348,8 +348,8 @@
 			"template": "skittish",
 			"group": "skittish_2",
 			"at": [
-				560,
-				972
+				700,
+				770
 			],
 			"flee": [
 				"left",
@@ -401,8 +401,8 @@
 			"template": "bird_flock",
 			"group": "bird_flock_1",
 			"at": [
-				880,
-				300
+				610,
+				260
 			],
 			"tables": {
 				"Morning": {
@@ -449,8 +449,8 @@
 			"template": "burying",
 			"group": "burying_1",
 			"at": [
-				280,
-				984
+				330,
+				750
 			],
 			"up_time": 8,
 			"tables": {
