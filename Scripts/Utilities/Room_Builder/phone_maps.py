@@ -445,14 +445,11 @@ def city():
     s.d.rectangle((a, b, c, d), fill=(236, 236, 230), outline=NAVY)
     s.rails(x0, real.W, top + 90)
 
-    def pool(points):
-        m = Image.new("L", s.im.size)
-        ImageDraw.Draw(m).polygon([s.at(*p) for p in points], fill=255)
-        s.im.paste(NAVY, (0, 0), grown(m, 1))
-        s.im.paste((72, 128, 208), (0, 0), m)
-    pool(real.POOL)
-    for x, y in ((2756, 1820), (2830, 1984), (2990, 2100), (3190, 2116), (3330, 2060)):
-        pool([(x + 40 * math.cos(a), y + 28 * math.sin(a)) for a in np.linspace(0, 6.28, 14)])
+    a, b, c, d = s.at(*real.POOL)
+    s.d.rounded_rectangle((a - 1, b - 1, c + 1, d + 1), 5, fill=(72, 128, 208), outline=NAVY)
+    for x in (2804, 3036, 3268):
+        a, b, c, d = s.at(x - 24, 2070, x + 24, 2106)
+        s.d.ellipse((a, b, c, d), fill=(72, 128, 208), outline=NAVY)
     pink = (240, 152, 184)
     for y in (1128, 1400):
         for x in (real.AXIS - 122, real.AXIS + 122):
@@ -501,7 +498,7 @@ def city():
     s.icon("anchor", real.HARBOUR_OFFICE, 1760)
     s.icon("liner", 480, 2230)
     s.icon("liner", 2160, 2170)
-    s.icon("rod", 3124, 1740)
+    s.icon("rod", 3036, 1750)
     return s
 
 

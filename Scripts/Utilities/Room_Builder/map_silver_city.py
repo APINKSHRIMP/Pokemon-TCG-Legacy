@@ -1,9 +1,9 @@
 """Port Silver: a grey, built-up port city.
 
-The railway comes in from the right on the white brick viaduct and stops behind the station. The main street runs from
-edge to edge, closed at both ends; Quay Street loops off it round the shops, the fountain, the Neo hall and the Bakushin
-tower. The flats stand on a lane in the north-west, the container port lies along the bottom left, the ferry and the small
-boats in the middle, and the grey rock pools at the bottom right. From the fountain it is one straight walk between the
+Every street is dead straight and every corner square. The railway comes in from the right on the white brick viaduct and
+stops behind the station. The main street runs from edge to edge, closed at both ends; Quay Street goes off it round the
+shops, the fountain, the Neo hall and the Bakushin tower. The flats stand on a lane in the north-west, the container port
+lies along the bottom left, the ferry and the small boats in the middle, and the grey rock pool at the bottom right. From the fountain it is one straight walk between the
 towers up to the lake. Whatever can be entered has a doormat and light in its door; everything else has its shutter down or stands behind a wall. In the south-east corner
 they are still building.
 """
@@ -16,57 +16,98 @@ from PIL import ImageDraw
 import map_southern_island as isl
 import rocks
 from city_blocks import TOWERS, doormat, kerb_wall, shop, shutter, tower, things, viaduct, wall, wall_down
-from city_kit import HALF, WALK, PAVING, City, drawn, flip, lit_windows, noise, picture_of, quay_wall, shift, slabs
+from city_kit import HALF, PAVING, City, along, drawn, flip, lit_windows, noise, picture_of, quay_wall, shift
+from planes import INK, RED as RED_STRIPE, plane
 from room_kit import PROJECT, Image
 from drawn import reduce
-from town_kit import PAINT, _tree_art_cached, recolour, soften, split_shadow
+from town_kit import PAINT, _tree_art_cached, ch, recolour, soften, split_shadow
 
 W, H = 3520, 2400
-MAIN = [(-80, 1000), (500, 1000), (1000, 962), (1500, 950), (2100, 950), (2700, 985), (3100, 1000), (3620, 1000)]
-QUAY = [(560, 1004), (560, 1200), (560, 1440), (640, 1552), (780, 1560), (1500, 1560), (2300, 1560), (2740, 1560), (2890, 1546), (2970, 1430), (2970, 1200), (2970, 1004)]
-LANE = [(1080, 960), (1080, 760), (1070, 640), (980, 600), (700, 600), (300, 600)]
-DRIVE = [(1000, 1560), (1000, 1616)]
-CIRCLE = (290, 600)
+STREET, QUAY_STREET = 980, 1560                   # the middle of the two long streets
+WEST, EAST = 572, 2955                            # and of the two that join them
+MAIN = [(-80, STREET), (W + 80, STREET)]
+QUAY = [(WEST, STREET), (WEST, QUAY_STREET), (EAST, QUAY_STREET), (EAST, STREET)]
+LANE = [(1082, STREET), (1082, 600), (250, 600)]
+DRIVE = [(1000, QUAY_STREET), (1000, 1670)]
+KERB = 12                                         # how round the corners of the kerbs are
 AXIS = 1760                                       # the lake path, the avenue and the fountain, all in one line
 FOUNTAIN = (AXIS, 1268)
 PORT = (0, 1632, 1560, 2080)
 PROMENADE = 1780
+SQUARE = (1604, 1068, 2324, 1490)
+CAR_PARK = (2820, 806, 3490, 872)
 LOWER = (1560, 1806, 2640, 1884)
 PIER = (1990, 2054, 2270)                         # left, right, how far out
 ROCKS = 2640                                      # from here on the coast is rock
 STREET_EDGE = 1632                                # where the town ends above the port and the rocks
 HARBOUR_OFFICE = 1098
-SHORE = [(2610, 1600), (3580, 1600), (3580, 2236), (3420, 2190), (3260, 2262), (3060, 2240), (2900, 2262), (2760, 2170), (2690, 2030), (2640, 1930), (2610, 1880)]
-POOL = [(2884, 1858), (2924, 1792), (3034, 1768), (3174, 1774), (3294, 1798), (3338, 1858), (3304, 1920), (3194, 1950), (3054, 1958), (2934, 1926)]
+SHORE = [(2636, 1600), (3580, 1600), (3580, 2216), (3004, 2216), (2972, 2178), (2716, 2178), (2636, 2098)]
+POOL = (2804, 1788, 3268, 1968)                   # all square, with the same way round it on every side
+RIM = 7                                           # its stone edge
+LEDGE = (3432, 1684, 3580, 2064)
+REACH, SINKS = 48, 60                             # how far from the water you can still cast
 VIADUCT = (2480, 560)                             # its end, and its upper edge
+CROSSINGS = [(0, x) for x in (890, 1530, AXIS, 2030, 2640)] + [(2, x) for x in (860, AXIS, 2115, 2600)]     # the street, and where: at the doors
 WALL_NORTH, WALL_SOUTH = 1110, 1670           # the foot of the walls that turn their back on a street
 SITE = (3044, 1404, 3520, 1632)                   # where they are still building
 
-STATION, HOTEL, TOWN_HALL, FLATS = (2640, 884), (2030, 876), (1530, 876), (640, 526)
-MART, FOOD, GIFTS, PIER_NINE, NEO, TOWER = (815, 1250), (815, 1478), (890, 884), (2510, 1732), (2115, 1478), (2600, 1440)
+STATION, HOTEL, TOWN_HALL, FLATS = (2640, 884), (2030, 884), (1530, 884), (640, 526)
+MART, FOOD, GIFTS, PIER_NINE, NEO, TOWER = (815, 1250), (815, 1478), (890, 884), (2510, 1732), (2115, 1478), (2600, 1446)
+CONCRETE, ROCK = (168, 172, 180), (166, 172, 190)
 BLUE, GREEN, RED = (92, 128, 190), (92, 150, 110), (196, 92, 80)
 
 
 def shapes(t):
     t.start()
     w = t.where
-    for points, half, walk, dashes in ((MAIN, HALF, WALK, True), (QUAY, HALF, WALK, True), (LANE, 34, 26, False), (DRIVE, 34, 0, False)):
-        t.road(points, half, walk, dashes)
-    cx, cy = CIRCLE
-    w["road"] |= t.drawing(("round", cx - 70, cy - 58, cx + 70, cy + 58), ("box", 2850, 872, 3400, 926), ("box", 3300, 900, 3372, 960))
+    for points, half, dashes in ((MAIN, HALF, True), (QUAY, HALF, True), (LANE, 34, False), (DRIVE, 34, False)):
+        t.road(points, half, 0, dashes)
+    w["road"] |= t.drawing(("box", 2850, 872, 3400, 908), ("box", 3300, 872, 3372, STREET))
+    w["road"] = rounded(w["road"], KERB)
     high = t.drawing(("box", 0, 0, W, STREET_EDGE), ("box", *PORT), ("box", PORT[2], STREET_EDGE, ROCKS, PROMENADE))
-    w["slab"] |= t.drawing(("box", PORT[0], PORT[1] + 20, PORT[2], PORT[3]), ("box", *LOWER), ("box", PIER[0], LOWER[3] - 4, PIER[1], PIER[2]),
-                           ("box", 1604, 1072, 1916, 1488), ("box", 1916, 1100, 2320, 1488), ("box", 2520, 1444, 2680, 1488),
-                           ("box", 2470, 890, 2800, 912), ("box", 2820, 800, 3490, 872), ("box", PORT[2], 1640, ROCKS, PROMENADE))
+    t.concrete = t.drawing(("box", PORT[0], PORT[1] + 20, PORT[2], PORT[3]), ("box", *CAR_PARK))
+    t.cobbled = t.drawing(("box", *SQUARE), ("box", PORT[2] + 1, STREET_EDGE, ROCKS, PROMENADE))
+    w["slab"] |= t.concrete | t.cobbled
+    w["walk"] |= t.drawing(("box", *LOWER), ("box", PIER[0], LOWER[3] - 4, PIER[1], PIER[2]))
     # the only grass: along the path to the lake
     green = t.drawing(("box", AXIS - 92, 0, AXIS - 33, 430), ("box", AXIS + 33, 0, AXIS + 92, 430))
     w["walk"] |= high & ~green
-    stone = isl.blob(t, SHORE, noise(t, 46, 5), 9, 0.3)
+    stone = isl.blob(t, SHORE, noise(t, 46, 5), 9, 0.14)
     low = stone | t.drawing(("box", *LOWER), ("box", PIER[0], LOWER[3] - 4, PIER[1], PIER[2]))
     w.update(high=high, low=low & ~high, land=high | low, stone=stone & ~high & ~t.drawing(("box", LOWER[0], PROMENADE, LOWER[2], LOWER[3])), green=green)
     t.yards = t.drawing(("box", 0, 0, AXIS - 104, 540), ("box", 0, 540, 176, 880), ("box", 180, 684, 1014, 880), ("box", 1152, 540, AXIS - 104, 872),
                         ("box", AXIS + 104, 0, W, 560), ("box", AXIS + 104, 560, 2470, 872), ("box", 0, WALL_NORTH, 486, WALL_SOUTH), ("box", 3046, WALL_NORTH, W, STREET_EDGE),
                         ("box", 660, WALL_NORTH, 1590, 1240), ("box", 760, 1340, 1590, 1470), ("box", 2336, WALL_NORTH, 2860, 1430))
+
+
+def spread(m, r):
+    """Everything within r pixels of m; the edge of the map goes on beyond it."""
+    wide = np.pad(m, r, mode="edge")
+    out = np.zeros_like(wide)
+    for dy in range(-r, r + 1):
+        reach = math.isqrt(r * r - dy * dy)
+        run = np.cumsum(np.pad(wide, ((0, 0), (reach + 1, reach))), axis=1, dtype=np.int32)
+        out |= shift(run[:, 2 * reach + 1:] > run[:, :-2 * reach - 1], 0, dy)
+    return out[r:-r, r:-r]
+
+
+def rounded(m, r):
+    """The same shape with every corner, inside and outside, r pixels round."""
+    m = ~spread(~spread(m, r), r)
+    return spread(~spread(~m, r), r)
+
+
+def quiet(w, h, colour, seed, every=700):
+    """Calm ground of one colour, with a small mark here and there."""
+    rng = Random(seed)
+    im = Image.new("RGBA", (w, h), colour + (255,))
+    d = ImageDraw.Draw(im)
+    dark, light = (tuple(round(v * k) for v in colour) + (255,) for k in (0.92, 1.05))
+    for _ in range(w * h // every):
+        x, y, long = rng.randrange(w), rng.randrange(h), rng.randint(2, 5)
+        d.line((x, y, x + long, y), fill=dark)
+        d.line((x + 1, y + 1, x + long + 1, y + 1), fill=light)
+    return im
 
 
 # -- buildings -----------------------------------------------------------------------------------------
@@ -98,12 +139,27 @@ def skyline(t, x0, x1, base, room, least=0.7, wide=(104, 118), edge=False):
 
 class Port(City):
     paving = recolour(PAVING, lambda c: (sum(c) / 3 * 0.93, sum(c) / 3 * 0.95, sum(c) / 3 * 1.0))
+    cobbles = recolour(soften(ch(4, 52, 8, 54, False), 0.62), lambda c: tuple(min(v * 0.4 + sum(c) / 3 * 0.6 * k, 199 + 3 * i) - 8 for i, (v, k) in enumerate(zip(c, (0.96, 0.99, 1.05)))))
 
     def __init__(self, *size):
         super().__init__(*size)
         self.roofs = []          # (middle of the roof, its height on the map, base, width, height) of every building
         self.mats = []
         self.placed = []         # (kind, middle, base) of every tower
+
+    def road(self, points, half=HALF, walk=0, dashes=True):
+        """Straight pieces with square corners; each is a road of its own."""
+        for i, ((x0, y0), (x1, y1)) in enumerate(zip(points, points[1:])):
+            start, end = half * (i > 0), half * (i < len(points) - 2)
+            dx, dy = (x1 > x0) - (x1 < x0), (y1 > y0) - (y1 < y0)
+            u0, v0, u1, v1 = x0 - dx * start, y0 - dy * start, x1 + dx * end, y1 + dy * end
+            across, down = half * (dy != 0), half * (dx != 0)
+            self.where["road"] |= self.drawing(("box", min(u0, u1) - across, min(v0, v1) - down, max(u0, u1) + across, max(v0, v1) + down))
+            self.roads.append(([p[:2] for p in along([(x0, y0), (x1, y1)], 8)] + [(x1, y1)], half, dashes))
+
+    def junction(self, x, y, line, reach=64):
+        """No dashes where another road comes in, nor on a crossing."""
+        return super().junction(x, y, line, reach) or any(self.roads[n][0] is line and abs(x - at) < 34 for n, at in CROSSINGS)
 
     def street_lamp(self, x, base, *more):
         super().street_lamp(x, base, *more)
@@ -175,10 +231,10 @@ def buildings(t):
     t.stand_up(drawn("204_public_buildings", 6, 138), 502, 884)
     t.stand("dark", 626, 884, 98, 166)
     t.closed_shop("books", 750, 884, 136)
-    t.closed_shop("arcade", 1222, 876, 130)
-    t.stand_up(shutter_of(drawn("27b_hotel", 3, 150), (0.38, 0.74, 0.62, 0.975)), 1364, 876)
-    t.closed_shop("flowers", 2234, 876, 142)
-    t.stand("wave", 2366, 876, 102, 168)
+    t.closed_shop("arcade", 1222, 884, 130)
+    t.stand_up(shutter_of(drawn("27b_hotel", 3, 150), (0.38, 0.74, 0.62, 0.975)), 1364, 884)
+    t.closed_shop("flowers", 2234, 884, 142)
+    t.stand("wave", 2366, 884, 102, 168)
     # the shopping lane, both sides of it
     t.stand("old_sand", 704, 1250, 92, 146)
     t.stand("dark_round", 928, 1250, 98, 142)
@@ -194,8 +250,8 @@ def buildings(t):
     t.stand("dark_stepped", 1438, 1478, 98, 146)
     t.stand("beacon", 1544, 1478, 96, 140)
     # the offices
-    t.stand("glass_round", 2414, 1446, 118, 336)
-    t.closed_shop("coffee", 2782, 1470)
+    t.stand("glass_round", 2414, 1450, 118, 336)
+    t.closed_shop("coffee", 2782, 1478)
     skyline(t, 2700, 2862, 1318, 206, wide=(76, 82))
     skyline(t, 2340, 2508, 1240, 128, wide=(76, 80))
     # a launderette among the flats
@@ -208,9 +264,9 @@ def buildings(t):
     skyline(t, AXIS + 106, W - 6, 292, 288, edge=True)
     skyline(t, 1160, AXIS - 104, 526, 240)
     skyline(t, 1160, AXIS - 104, 716, 190)
-    skyline(t, AXIS + 106, 2470, 500, 215)
-    skyline(t, AXIS + 106, 2470, 696, 200)
-    skyline(t, 2486, W - 6, 552, 270, edge=True)
+    skyline(t, AXIS + 106, 2470, 526, 215)
+    skyline(t, AXIS + 106, 2470, 716, 190)
+    skyline(t, 2486, W - 6, 526, 270, edge=True)
     skyline(t, 8, 168, 700, 170, wide=(76, 80), edge=True)
     skyline(t, 8, 168, 880, 160, wide=(76, 80), edge=True)
     skyline(t, 8, 482, 1352, 236, edge=True)
@@ -256,13 +312,13 @@ def fences(t):
     close_gaps(t, 526, 574, 862)
     wall_down(t, 176, 506, 902)
     wall_down(t, 1014, 668, 888)
-    wall_down(t, 1150, 506, 880)
+    wall_down(t, 1150, 506, 888)
     # up to the lake
     for x in (AXIS - 98, AXIS + 98):
         wall_down(t, x, 8, 884)
     close_gaps(t, 884, 180, 1014)
-    close_gaps(t, 876, 1154, AXIS - 98)
-    close_gaps(t, 876, AXIS + 98, 2496)
+    close_gaps(t, 884, 1154, AXIS - 98)
+    close_gaps(t, 884, AXIS + 98, 2496)
     # south of the main street
     wall_down(t, 490, WALL_NORTH - 40, WALL_SOUTH)
     wall_down(t, 3040, WALL_NORTH - 40, SITE[1])
@@ -274,11 +330,11 @@ def fences(t):
     close_gaps(t, 1478, 734, 1598)
     # the offices
     for x in (2330, 2870):
-        wall_down(t, x, WALL_NORTH - 40, 1474)
+        wall_down(t, x, WALL_NORTH - 40, 1480)
     for x in (2508, 2692):
-        wall_down(t, x, 1400, 1474)
-    wall(t, 2330, 2508, 1474, "low", (2414,))
-    close_gaps(t, 1470, 2692, 2870)
+        wall_down(t, x, 1400, 1480)
+    wall(t, 2330, 2508, 1478, "low", (2414,))
+    close_gaps(t, 1478, 2692, 2870)
     road_ends(t)
 
 
@@ -286,15 +342,15 @@ def road_ends(t):
     """The main street is shut at both ends: barriers right across it, and a hut for whoever minds them."""
     block, bar = drawn("235_road_ends", 1, 34), drawn("226_walls_gates", 9, 52)
     for x, side in ((22, 1), (W - 22, -1)):
-        wall_down(t, x, 890, 962)
-        wall_down(t, x, 1042, WALL_NORTH)
-        for y in (986, 1014, 1042):
+        wall_down(t, x, 890, STREET - 38)
+        wall_down(t, x, STREET + 42, WALL_NORTH)
+        for y in (STREET - 14, STREET + 14, STREET + 42):
             t.ground.alpha_composite(block, (x - block.width // 2, y - block.height))
-        t.solid(x - 17, 950, 34, 100)
-        t.take(x - 20, 940, x + 20, 1050)
-        for y in (988, 1034):
+        t.solid(x - 17, STREET - 50, 34, 100)
+        t.take(x - 20, STREET - 60, x + 20, STREET + 50)
+        for y in (STREET - 12, STREET + 34):
             t.thing(flip(bar) if side < 0 else bar, x + side * 50, y, depth=12)
-    hut(t, 72, 948)
+    hut(t, 72, 930)
 
 
 def hut(t, x, base):
@@ -376,7 +432,10 @@ def land(t):
     for k in ("walk", "slab", "road"):
         w[k] &= w["land"]
     w["walk"] &= ~w["stone"]
-    t.lay_streets(slabs(t.rng))
+    paved = t.pattern(t.cobbles, t.w, t.h)
+    paved.paste(quiet(t.w, t.h, CONCRETE, 3), (0, 0), picture_of(t.concrete))
+    t.lay_streets(paved)
+    border(t, t.cobbled & ~w["road"])
     px = np.array(t.ground)
     dim = t.yards & ~w["road"]
     px[dim, :3] = np.round(px[dim, :3] * np.array((0.83, 0.84, 0.87)))
@@ -392,6 +451,15 @@ def land(t):
     t.open = [(1660, PROMENADE - 14, 1740, LOWER[1] + 14), (2260, PROMENADE - 14, 2340, LOWER[1] + 14)]
 
 
+def border(t, m):
+    """A light stone edge round a square, where it meets the pavement."""
+    px = np.array(t.ground)
+    here = m & shift(t.hard, 6, 0) & shift(t.hard, -6, 0) & shift(t.hard, 0, 6) & shift(t.hard, 0, -6)
+    for by, colour in ((5, (150, 156, 164, 255)), (4, (206, 210, 214, 255)), (1, (112, 118, 126, 255))):
+        px[rocks.edge_of(m, by) & here] = colour
+    t.ground = Image.fromarray(px)
+
+
 def stairs(t, cx):
     """From the promenade down to the lower quay."""
     im = drawn("34_quay_set", 6, 96)
@@ -402,52 +470,58 @@ def stairs(t, cx):
 
 
 def shore(t):
-    """The rock pools: bare grey rock down to the water, in ledges, and whatever the tide left behind."""
-    stone = t.where["stone"]
+    """The rock pool: bare grey rock down to the water, one long ledge at the side, and room to stand and fish all round."""
+    stone, side = t.where["stone"], np.indices((t.h, t.w))[1] >= ROCKS
+    calm = np.array(quiet(t.w, t.h, ROCK, 9, 1100))
+
+    def smooth(m, light=1.0):
+        px = np.array(t.ground)
+        inside = m & shift(m, 3, 0) & shift(m, -3, 0) & shift(m, 0, 3) & shift(m, 0, -3)
+        px[inside, :3] = np.round(calm[inside, :3] * light)
+        t.ground = Image.fromarray(px)
     t.face |= rocks.raise_rock(t, stone, 17, shade=False)
-    # lighter and darker patches, so that no pattern shows
-    px = np.array(t.ground).astype(float)
-    grain = noise(t, 58, 71) + noise(t, 21, 72) * 0.5
-    px[stone & (grain > 0.42), :3] *= 1.05
-    px[stone & (grain < -0.42), :3] *= 0.92
-    t.ground = Image.fromarray(np.clip(np.round(px), 0, 255).astype(np.uint8))
-    t.face |= rocks.raise_rock(t, t.where["high"] & (np.indices((t.h, t.w))[1] >= ROCKS), rocks.STEP, paint_top=False) & stone
-    faces = np.zeros((t.h, t.w), dtype=bool)
-    t.shelf = np.zeros_like(faces)
-    for i, points in enumerate(([(2722, 1960), (2790, 1920), (2870, 1950), (2920, 2010), (2900, 2070), (2810, 2090), (2736, 2050)],
-                                [(3380, 1700), (3460, 1684), (3580, 1684), (3580, 2060), (3470, 2050), (3410, 1960), (3396, 1830)])):
-        top = rocks.rough_shape(t, points, 0.3, 8, 21 + i) & stone
-        faces |= rocks.raise_rock(t, top)
-        t.shelf |= top
-    upper = rocks.rough_shape(t, [(3450, 1690), (3580, 1690), (3580, 1880), (3490, 1870), (3444, 1790)], 0.3, 7, 30) & t.shelf
-    faces |= rocks.raise_rock(t, upper)
-    t.shelf_edges = np.zeros_like(faces)
-    for m in (t.shelf, upper):
-        t.shelf_edges |= m & ~(shift(m, 7, 0) & shift(m, -7, 0) & shift(m, 0, 5))
-    t.open += [rocks.steps_up(t, 2812, 2124, 76), rocks.steps_up(t, 3452, 2086, 76), rocks.steps_up(t, 2740, STREET_EDGE + 38, 92), rocks.steps_up(t, 2970, STREET_EDGE + 38, 92)]
-    t.face |= faces
-    px = np.array(t.ground).astype(float)
-    px[t.shelf, :3] = np.clip(px[t.shelf, :3] * 1.07, 0, 255)
-    t.ground = Image.fromarray(np.round(px).astype(np.uint8))
-    # the one pool everybody fishes in, with nothing in it but water and fish
-    pool = rocks.rough_shape(t, POOL, 0.35, 9, 44)
-    rocks.big_pool(t, pool)
-    t.pools = pool
-    t.take(2860, 1730, 3370, 1990)
-    for n, x, base, wide in ((9, 2830, 2012, 70), (8, 2756, 1850, 108), (10, 2990, 2130, 74), (9, 3190, 2150, 82), (10, 3330, 2090, 66), (10, 3400, 1770, 0)):
-        if wide:
-            im = drawn("10_rock_pools", n, wide)
-            t.ground.alpha_composite(im, (x - wide // 2, base - im.height))
-            t.solid(x - wide / 2 + 5, base - im.height + 6, wide - 10, im.height - 16)
-            t.take(x - wide / 2, base - im.height, x + wide / 2, base)
-    for n, x, y, wide in ((4, 2684, 1776, 58), (6, 2712, 1796, 30), (7, 2700, 1930, 22), (5, 2954, 2050, 44), (6, 2986, 2060, 28), (4, 3090, 2210, 66), (6, 3050, 2222, 30), (5, 3270, 2200, 46),
-                          (7, 3300, 2210, 22), (4, 3350, 1750, 56), (6, 2872, 1722, 28), (5, 2880, 2190, 44), (4, 3120, 2060, 54), (7, 3150, 2070, 22), (5, 3390, 2150, 40)):
+    smooth(stone)
+    t.face |= rocks.raise_rock(t, t.where["high"] & side, rocks.STEP, paint_top=False) & stone
+    t.shelf = rounded(t.drawing(("box", *LEDGE)), 20) & stone
+    t.face |= rocks.raise_rock(t, t.shelf)
+    smooth(t.shelf, 1.07)
+    t.shelf_edges = t.shelf & ~(shift(t.shelf, 7, 0) & shift(t.shelf, -7, 0) & shift(t.shelf, 0, 5))
+    t.open += [rocks.steps_up(t, 3478, LEDGE[3] + 38, 66), rocks.steps_up(t, 2740, STREET_EDGE + 38, 92), rocks.steps_up(t, 2970, STREET_EDGE + 38, 92)]
+    big_pool(t)
+    for n, x, base, wide in ((9, 2804, 2106, 44), (8, 3036, 2106, 52), (10, 3268, 2106, 42)):
+        im = drawn("10_rock_pools", n, wide)
+        t.ground.alpha_composite(im, (x - wide // 2, base - im.height))
+        t.solid(x - wide / 2 + 3, base - im.height + 4, wide - 6, im.height - 10)
+        t.take(x - wide / 2, base - im.height, x + wide / 2, base)
+    for n, x, y, wide in ((4, 2668, 1700, 28), (6, 2690, 1706, 16), (4, 3412, 1700, 28), (6, 3390, 1706, 16), (5, 2700, 2128, 22), (7, 2718, 2134, 12), (5, 3376, 2176, 22), (7, 3358, 2182, 12),
+                          (4, 3500, 1752, 30), (6, 3478, 1760, 17), (5, 3504, 1950, 24), (4, 2676, 1950, 26), (7, 2696, 1956, 13)):
         rocks.boulder(t, n, x, y, wide)
         t.take(x - wide / 2, y - wide * 0.7, x + wide / 2, y)
-    # shells and a starfish the sea has left in the hollows
-    for n, x, y in ((18, 2700, 1710), (19, 3040, 2030), (17, 3230, 2030), (14, 3330, 2000), (13, 3100, 2110)):
+    for n, x, y in ((18, 2730, 1890), (19, 2920, 2130), (17, 3330, 2040), (14, 3180, 2090), (13, 3356, 1790)):      # what the sea has left
         t.ground.alpha_composite(drawn("49_beach", n, 12), (x, y))
     grey_rock(t)
+
+
+def big_pool(t):
+    """The one pool everybody fishes in, with nothing in it but water and fish: a stone edge, and a few rocks at its corners."""
+    x0, y0, x1, y1 = POOL
+    water = rounded(t.drawing(("box", *POOL)), 22)
+    t.pools = rounded(t.drawing(("box", x0 - RIM, y0 - RIM, x1 + RIM, y1 + RIM)), 22 + RIM)
+    t.fill("pool", 0, 0, t.w, t.h, picture_of(water))
+    px = np.array(t.ground)
+    px[t.pools & ~water] = (190, 197, 214, 255)
+    px[(shift(water, 0, 3) | shift(water, 3, 0) | shift(water, -3, 0)) & ~water] = (146, 152, 172, 255)
+    px[rocks.edge_of(t.pools)] = (58, 60, 82, 255)
+    px[water & ~shift(water, 0, 5)] = (44, 104, 142, 255)
+    px[water & shift(water, 0, 5) & ~shift(water, 0, 7)] = (160, 216, 232, 255)
+    px[rocks.edge_of(water)] = (58, 60, 82, 255)
+    t.ground = Image.fromarray(px)
+    t.take(x0 - 60, y0 - 60, x1 + 60, y1 + 60)
+    for x, inwards in ((x0 + 4, 1), (x1 - 4, -1)):
+        for y, down in ((y0 + 8, 1), (y1 + 6, -1)):
+            stones = [(5, 0, 0, 22), (6, 19, -5 * down, 17), (7, 34, -7 * down, 13), (6, -4, 15 * down, 16), (7, -5, 28 * down, 12)]
+            for n, dx, dy, wide in sorted(stones, key=lambda stone: stone[2]):
+                rocks.boulder(t, n, x + dx * inwards, y + dy, wide)
 
 
 def grey_rock(t):
@@ -522,9 +596,9 @@ def car_park(t):
     for i, kind in ((0, 6), (1, 6), (2, 6), (4, 5), (5, 7), (7, 5)):
         vehicle(t, kind, 2852 + i * 52 + 27, 864)
     t.thing(drawn("33_parking", 4, 16), 3340, 850)
-    t.take(2820, 800, 3490, 940)
-    kerb_wall(t, 3376, W - 26, 932)
-    kerb_wall(t, 2830, 3290, 940)
+    t.take(2820, 800, 3490, 926)
+    kerb_wall(t, 3376, W - 26, 926)
+    kerb_wall(t, 2830, 3290, 926)
     t.thing(drawn("237_industry", 5, 66), 3440, 862, depth=26)
 
 
@@ -579,7 +653,7 @@ def furniture(t):
     for n, x, y, wide in ((6, 1440, 906, 74), (5, 1300, 898, 15), (5, 1482, 1268, 15), (3, 2524, 906, 34), (3, 2756, 906, 34), (4, 2490, 906, 15), (9, 1954, 892, 30), (9, 2106, 892, 30),
                           (9, 1450, 892, 30), (9, 1610, 892, 30), (3, 928, 1268, 34), (3, 1164, 1268, 34), (4, 1226, 1268, 15), (3, 1428, 1268, 34), (9, 948, 1498, 30), (9, 1192, 1498, 30), (3, 1440, 1498, 34),
                           (3, 750, 902, 34), (9, 626, 900, 30), (3, 2366, 894, 34), (3, 1716, 1664, 34), (3, 1810, 1664, 34), (3, 2120, 1664, 34), (3, 2340, 1664, 34), (4, 1840, 1664, 15),
-                          (10, 2160, 1664, 18), (9, 2424, 1746, 30), (9, 2596, 1746, 30), (3, 2538, 1482, 34), (3, 2662, 1482, 34), (3, 430, 562, 34), (3, 1006, 562, 34), (5, 716, 562, 15)):
+                          (10, 2160, 1664, 18), (9, 2424, 1746, 30), (9, 2596, 1746, 30), (3, 2538, 1490, 34), (3, 2662, 1490, 34), (3, 430, 562, 34), (3, 1006, 562, 34), (5, 716, 562, 15)):
         t.thing(drawn("31_city_street", n, wide), x, y, depth=12)
     t.thing(drawn("238_station_front", 6, 38), 2796, 900)
     for x in range(1600, 2420, 136):
@@ -589,7 +663,7 @@ def furniture(t):
         t.street_lamp(AXIS + (-44 if i % 2 else 44), y)
     for x in (762, 980, 1262, 1372, 1590):
         t.street_lamp(x, 1270 if x != 1262 else 1338)
-    for x, y in ((2446, 900), (2830, 900), (592, 562), (688, 562), (2530, 1470), (2670, 1470), (3440, 956), (2690, 1640), (3010, 1640)):
+    for x, y in ((2446, 902), (592, 562), (688, 562), (2516, 1494), (2684, 1494), (3440, 936), (2690, 1640), (3010, 1640)):
         t.street_lamp(x, y)
     for x in (1600, 1900, 2420, 2610):
         t.street_lamp(x, LOWER[3] - 8)
@@ -613,6 +687,21 @@ def railway(t):
         t.ground.alpha_composite(stop, (x0 + 8, y - 6))
 
 
+def seaplane():
+    """The League's red plane, as big as at the airfield, on two floats."""
+    im = plane(door_open=False)
+    out = Image.new("RGBA", (im.width, im.height + 7))
+    d = ImageDraw.Draw(out)
+    for x0, x1, y, legs in ((30, 116, 69, True), (52, 98, 90, False)):
+        for x in (x0 + 17, x1 - 15) if legs else ():
+            d.line((x, y - 13, x, y), fill=INK, width=3)
+            d.line((x, y - 13, x, y), fill=(206, 206, 220, 255))
+        d.rounded_rectangle((x0, y - 1, x1, y + 8), 4, fill=(240, 240, 248, 255), outline=INK)
+        d.line((x0 + 4, y + 4, x1 - 4, y + 4), fill=RED_STRIPE, width=2)
+    out.alpha_composite(im)
+    return out
+
+
 def boats(t):
     """Everything afloat lies along something you can step off."""
     for n, x, wide in ((1, 1610, 66), (3, 1704, 96), (2, 1824, 104), (1, 1930, 62), (3, 2250, 96), (1, 2370, 66), (2, 2490, 100)):
@@ -624,8 +713,7 @@ def boats(t):
     t.boat(gallop, x, base)
     t.extra["Boats/Moored"][2].alpha_composite(Image.open(train + "Sea_Gallop_Open_Lights.webp").convert("RGBA"), (x - gallop.width // 2, base - gallop.height))
     # the seaplane from the EX League, nose to the harbour wall
-    from planes import seaplane
-    t.boat(seaplane(), PIER[0] - 176, 2250)
+    t.boat(seaplane(), PIER[0] - 92, 2256)
     # the big one, under the cranes
     t.boat(drawn("1a_ship", 1, 720, colours=40), 500, 2356)
     for n, x, y in ((1, 2560, 2150), (4, 2480, 2300), (1, 1440, 2290)):
@@ -641,9 +729,9 @@ def trees(t):
             pit(t, "round", AXIS + side * 66, y)
 
 
-MARKERS = {"Station_Front": (2640, 910), "Hotel_Front": (2030, 896), "Rock_Pool_Olly": (3084, 1744), "Rock_Pool_Ellie": (3164, 1744), "Rock_Pool_Player": (3124, 1744),
+MARKERS = {"Station_Front": (2640, 910), "Hotel_Front": (2030, 906), "Rock_Pool_Olly": (2996, 1756), "Rock_Pool_Ellie": (3076, 1756), "Rock_Pool_Player": (3036, 1756),
            "Docks_Alexander": (984, 1806), "Docks_Bill": (1028, 1806), "Boat_Arrival": (2024, 2210), "Boat_Captain": (2036, 2060), "Plane_Arrival": (PIER[0] + 44, 2236), "Plane_Pilot": (PIER[0] + 18, 2252), "Lake_Entrance": (AXIS, 96),
-           "Burglar_Start": (AXIS, 930), "Burglar_Escape": (AXIS - 40, 800), "Tower_Front": (2600, 1462), "Silver_Meet": (AXIS, 1080),
+           "Burglar_Start": (AXIS, 914), "Burglar_Escape": (AXIS - 40, 800), "Tower_Front": (2600, 1470), "Silver_Meet": (AXIS, 1080),
            "Gang_1": (708, 1286), "Gang_2": (780, 1300), "Gang_3": (850, 1286), "Gang_4": (930, 1304), "Gang_5": (1010, 1288), "Gang_6": (1110, 1304),
            "Gang_7": (1210, 1286), "Gang_8": (1320, 1304), "Gang_9": (1400, 1286), "Gang_10": (1500, 1304),
            "Gang_Street_1": (660, 640), "Gang_Street_2": (2180, 900), "Gang_Street_3": (2760, 1500), "Gang_Street_4": (1000, 1840)}
@@ -651,7 +739,12 @@ MARKERS = {"Station_Front": (2640, 910), "Hotel_Front": (2030, 896), "Rock_Pool_
 
 def places(t):
     t.door("Port_Silver_Lake", AXIS, 26, "below", (56, 20))
-    t.fishing.append(("Fish_Down", 3124, 1750, 330, 30))
+    x0, y0, x1, y1 = POOL
+    middle, wide = (x0 + x1) / 2, x1 - x0
+    reach = y1 - y0 - SINKS                       # a cast to the side comes down lower than it was thrown
+    side = y0 + reach / 2
+    t.fishing += [("Fish_Down", middle, y0 - 24, wide, REACH), ("Fish_Up", middle, y1 + 24, wide, REACH),
+                  ("Fish_Right", x0 - 24, side, REACH, reach), ("Fish_Left", x1 + 24, side, REACH, reach)]
     for name, at in MARKERS.items():
         t.marker(name, *at)
     for text in READ:
@@ -660,14 +753,14 @@ def places(t):
 
 READ = (
     ("Sign_Station", "Port Silver Station\nThe next train is on time. We're as surprised as you are.", 2730, 880, 60),
-    ("Sign_Hotel", "Silver Quay Hotel\nBreakfast is from seven. The pool is on the roof, so please use the stairs and not the window.", 2106, 872, 50),
+    ("Sign_Hotel", "Silver Quay Hotel\nBreakfast is from seven. The pool is on the roof, so please use the stairs and not the window.", 2106, 880, 50),
     ("Sign_Bus_Stop", "Buses to everywhere\nEvery ten minutes, or three at once every half an hour.", 1440, 900, 70),
     ("Sign_Flats", "Quayside Flats\nNo ball games. That means you, number nine.", 686, 522, 30),
     ("Sign_Card_Mart", "Port Silver Card Mart\nNew packs in! Please open them in the shop, because we like to watch.", 856, 1244, 36),
-    ("Sign_Cinema", "Tonight: a very long film about a lighthouse. Tomorrow: the other half.", 1364, 870, 90),
-    ("Sign_Town_Hall", "Town Hall\nPlease take a ticket. If the ticket machine's broken, please take a ticket to report it.", 1590, 870, 40),
+    ("Sign_Cinema", "Tonight: a very long film about a lighthouse. Tomorrow: the other half.", 1364, 878, 90),
+    ("Sign_Town_Hall", "Town Hall\nPlease take a ticket. If the ticket machine's broken, please take a ticket to report it.", 1590, 878, 40),
     ("Sign_Neo_Cup", "Home of the Neo Cup\nNo running, no shouting and no bending the cards.", 2060, 1472, 40),
-    ("Sign_Tower", "Bakushin\nAll visitors must sign the book. Has anybody seen the book?", 2600, 1436, 60),
+    ("Sign_Tower", "Bakushin\nAll visitors must sign the book. Has anybody seen the book?", 2600, 1442, 60),
     ("Sign_Food_Hall", "Food Hall\nSmell everything. Pay for some of it.", 866, 1472, 40),
     ("Sign_Bakery", "Bakery\nWe bake all night, so please buy a bun and keep us awake.", 1070, 1472, 60),
     ("Sign_Gifts", "Silver Gifts\nPresents for everybody you forgot about until now.", 930, 878, 30),
@@ -698,7 +791,7 @@ T_ = 16
 
 def city():
     t = Port("Port_Silver", W // 16, H // 16)
-    t.spawn = (2640, 930)
+    t.spawn = (2640, 914)
     shapes(t)
     buildings(t)
     land(t)
@@ -706,7 +799,7 @@ def city():
     shore(t)
     back_walls(t)
     t.put_up()
-    for n, x in ((0, 890), (0, 1530), (0, AXIS), (0, 2030), (0, 2640), (1, 860), (1, AXIS), (1, 2115), (1, 2600)):
+    for n, x in CROSSINGS:
         t.zebra(n, x)
     fences(t)
     building_site(t)

@@ -54,15 +54,237 @@
       "id": "fishing_spot_1",
       "template": "fishing_spot",
       "at": [
-        3112,
-        1874
+        3036,
+        1878
       ],
       "group": "fishing_spot_1",
       "region": [
-        2890,
-        1780,
-        3334,
-        1950
+        2806,
+        1788,
+        3266,
+        1968
+      ],
+      "tables": {
+        "Morning": {
+          "table": [
+            {
+              "species": "347_Anorith",
+              "percent": 24
+            },
+            {
+              "species": "348_Armaldo",
+              "percent": 10
+            },
+            {
+              "species": "345_Lileep",
+              "percent": 24
+            },
+            {
+              "species": "346_Cradily",
+              "percent": 10
+            },
+            {
+              "species": "767_Wimpod",
+              "percent": 25
+            },
+            {
+              "species": "768_Golisopod",
+              "percent": 7
+            }
+          ]
+        },
+        "Afternoon": {
+          "table": [
+            {
+              "species": "558_Crustle",
+              "percent": 29
+            },
+            {
+              "species": "558_Crustle",
+              "percent": 9,
+              "big": true,
+              "fish_size": 1.75
+            },
+            {
+              "species": "138_Omanyte",
+              "percent": 34
+            },
+            {
+              "species": "139_Omastar",
+              "percent": 11
+            },
+            {
+              "species": "950_Klawf",
+              "percent": 17
+            }
+          ]
+        },
+        "Evening": {
+          "table": [
+            {
+              "species": "618_Stunfisk",
+              "percent": 25
+            },
+            {
+              "species": "852_Clobbopus",
+              "percent": 26
+            },
+            {
+              "species": "853_Grapploct",
+              "percent": 12
+            },
+            {
+              "species": "739_Crabrawler",
+              "percent": 26
+            },
+            {
+              "species": "740_Crabominable",
+              "percent": 11
+            }
+          ]
+        },
+        "Night": {
+          "table": [
+            {
+              "species": "871_Pincurchin",
+              "percent": 37
+            },
+            {
+              "species": "120_Staryu",
+              "percent": 47
+            },
+            {
+              "species": "121_Starmie",
+              "percent": 16
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fishing_spot_2",
+      "template": "fishing_spot",
+      "at": [
+        2872,
+        1878
+      ],
+      "group": "fishing_spot_1",
+      "region": [
+        2804,
+        1788,
+        2940,
+        1968
+      ],
+      "tables": {
+        "Morning": {
+          "table": [
+            {
+              "species": "347_Anorith",
+              "percent": 24
+            },
+            {
+              "species": "348_Armaldo",
+              "percent": 10
+            },
+            {
+              "species": "345_Lileep",
+              "percent": 24
+            },
+            {
+              "species": "346_Cradily",
+              "percent": 10
+            },
+            {
+              "species": "767_Wimpod",
+              "percent": 25
+            },
+            {
+              "species": "768_Golisopod",
+              "percent": 7
+            }
+          ]
+        },
+        "Afternoon": {
+          "table": [
+            {
+              "species": "558_Crustle",
+              "percent": 29
+            },
+            {
+              "species": "558_Crustle",
+              "percent": 9,
+              "big": true,
+              "fish_size": 1.75
+            },
+            {
+              "species": "138_Omanyte",
+              "percent": 34
+            },
+            {
+              "species": "139_Omastar",
+              "percent": 11
+            },
+            {
+              "species": "950_Klawf",
+              "percent": 17
+            }
+          ]
+        },
+        "Evening": {
+          "table": [
+            {
+              "species": "618_Stunfisk",
+              "percent": 25
+            },
+            {
+              "species": "852_Clobbopus",
+              "percent": 26
+            },
+            {
+              "species": "853_Grapploct",
+              "percent": 12
+            },
+            {
+              "species": "739_Crabrawler",
+              "percent": 26
+            },
+            {
+              "species": "740_Crabominable",
+              "percent": 11
+            }
+          ]
+        },
+        "Night": {
+          "table": [
+            {
+              "species": "871_Pincurchin",
+              "percent": 37
+            },
+            {
+              "species": "120_Staryu",
+              "percent": 47
+            },
+            {
+              "species": "121_Starmie",
+              "percent": 16
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fishing_spot_3",
+      "template": "fishing_spot",
+      "at": [
+        3200,
+        1878
+      ],
+      "group": "fishing_spot_1",
+      "region": [
+        3132,
+        1788,
+        3268,
+        1968
       ],
       "tables": {
         "Morning": {
@@ -216,7 +438,7 @@
       "pattern": "idle_random",
       "at": [
         3250,
-        904
+        892
       ],
       "tables": {
         "Morning": {
@@ -801,7 +1023,7 @@
       "template": "static",
       "at": [
         1222,
-        772
+        780
       ],
       "group": "roof_7",
       "pattern": "asleep_on_roof",
@@ -985,7 +1207,7 @@
       "template": "static",
       "at": [
         2030,
-        737
+        745
       ],
       "group": "roof_10",
       "pattern": "asleep_on_roof",
@@ -1049,7 +1271,7 @@
       "template": "static",
       "at": [
         1530,
-        737
+        745
       ],
       "group": "roof_11",
       "pattern": "asleep_on_roof",
@@ -1117,7 +1339,7 @@
       "template": "static",
       "at": [
         2600,
-        1070
+        1076
       ],
       "group": "roof_12",
       "pattern": "asleep_on_roof",
@@ -1232,8 +1454,8 @@
       "id": "roof_14",
       "template": "static",
       "at": [
-        1927,
-        560
+        1926,
+        564
       ],
       "group": "roof_14",
       "pattern": "asleep_on_roof",
@@ -1348,8 +1570,8 @@
       "id": "roof_16",
       "template": "static",
       "at": [
-        2407,
-        312
+        2411,
+        356
       ],
       "group": "roof_16",
       "pattern": "asleep_on_roof",
@@ -1413,7 +1635,7 @@
       "template": "static",
       "at": [
         2234,
-        764
+        772
       ],
       "group": "roof_17",
       "pattern": "asleep_on_roof",
@@ -1708,8 +1930,8 @@
       "id": "roof_22",
       "template": "static",
       "at": [
-        2684,
-        372
+        2676,
+        310
       ],
       "group": "roof_22",
       "pattern": "asleep_on_roof",
@@ -1864,8 +2086,8 @@
       "id": "roof_25",
       "template": "static",
       "at": [
-        3195,
-        347
+        3190,
+        330
       ],
       "group": "roof_25",
       "pattern": "asleep_on_roof",
@@ -2065,7 +2287,7 @@
       "template": "static",
       "at": [
         2414,
-        1158
+        1162
       ],
       "group": "roof_29",
       "pattern": "asleep_on_roof",
@@ -2117,7 +2339,7 @@
       "template": "static",
       "at": [
         1364,
-        770
+        778
       ],
       "group": "roof_30",
       "pattern": "asleep_on_roof",
