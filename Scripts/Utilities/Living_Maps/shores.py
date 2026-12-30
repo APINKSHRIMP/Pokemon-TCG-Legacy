@@ -40,6 +40,10 @@ MAPS = {
     "DeepOceanFishing": {"beach": True},
     "ColdWaterFishing": {},
     "Southern_Island": {"surf": True},
+    "Holon_Crystal_Island": {"beach": True},
+    "EX_Airfield": {"beach": True},
+    "EX_Camp": {"beach": True},
+    "EX_Desert": {"beach": True},
     "Goldridge_Harbour": {
         "river": [(1650, 0, 1760, 1660)],
         "fall": [(1672, 0, 1729, 122), (1679, 144, 1737, 268), (1662, 313, 1720, 437), (1672, 653, 1729, 716), (1680, 970, 1738, 1032),
