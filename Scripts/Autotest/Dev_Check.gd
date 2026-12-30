@@ -184,6 +184,7 @@ func _play_on(from: String) -> void:
 
 
 func _monkey(seconds: float) -> void:
+	DebugMode._resolved = 0   # the developer tools write project files
 	_match_tester = load("res://Scripts/Autotest/Autotest_Runner.gd").new()
 	var dice := RandomNumberGenerator.new()
 	dice.seed = int(_args.get("seed", "1"))

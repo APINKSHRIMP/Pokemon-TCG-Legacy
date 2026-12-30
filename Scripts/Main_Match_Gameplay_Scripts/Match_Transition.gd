@@ -296,8 +296,9 @@ func _run() -> void:
 	# Steps 1-2, or the cover fade for the other two entry points.
 	if _mode == Mode.OVERWORLD:
 		_stripes.modulate.a = 0.0
-		var zt := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		zt.tween_property(_bg.material, "shader_parameter/progress", 1.0, _t(ZOOM_TIME))
+		if _bg != null:
+			create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT) \
+				.tween_property(_bg.material, "shader_parameter/progress", 1.0, _t(ZOOM_TIME))
 		if not await _wait(_t(ZOOM_TIME)): return
 		# The stripes come in late and slowly, from the moment the badge starts.
 		create_tween().tween_property(_stripes, "modulate:a", 1.0, _t(STRIPES_FADE))

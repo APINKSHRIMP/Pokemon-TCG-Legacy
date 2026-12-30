@@ -1,0 +1,608 @@
+{
+	"flyers": {
+		"Morning": {
+			"chance": 25,
+			"interval": 25,
+			"table": [
+				{
+					"species": "267_Beautifly",
+					"percent": 100,
+					"min": 1,
+					"max": 2
+				}
+			]
+		},
+		"Afternoon": {
+			"chance": 25,
+			"interval": 25,
+			"table": [
+				{
+					"species": "267_Beautifly",
+					"percent": 100,
+					"min": 1,
+					"max": 2
+				}
+			]
+		},
+		"Evening": {
+			"chance": 25,
+			"interval": 25,
+			"table": [
+				{
+					"species": "269_Dustox",
+					"percent": 100,
+					"min": 1,
+					"max": 2
+				}
+			]
+		},
+		"Night": {
+			"chance": 25,
+			"interval": 25,
+			"table": [
+				{
+					"species": "314_Illumise",
+					"percent": 50,
+					"min": 1,
+					"max": 2
+				},
+				{
+					"species": "313_Volbeat",
+					"percent": 50,
+					"min": 1,
+					"max": 2
+				}
+			]
+		}
+	},
+	"spawn_points": [
+		{
+			"id": "static_1",
+			"template": "static",
+			"group": "static_1",
+			"at": [
+				784,
+				352
+			],
+			"pattern": "idle_random",
+			"tables": {
+				"Morning": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "285_Shroomish",
+							"percent": 100
+						}
+					]
+				},
+				"Afternoon": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "286_Breloom",
+							"percent": 100
+						}
+					]
+				},
+				"Evening": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "273_Seedot",
+							"percent": 100
+						}
+					]
+				},
+				"Night": {
+					"chance": 50,
+					"table": [
+						{
+							"species": "302_Sableye",
+							"percent": 100
+						}
+					]
+				}
+			}
+		},
+		{
+			"id": "static_2",
+			"template": "static",
+			"group": "static_2",
+			"at": [
+				1184,
+				880
+			],
+			"pattern": "idle_random",
+			"tables": {
+				"Morning": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "285_Shroomish",
+							"percent": 100
+						}
+					]
+				},
+				"Afternoon": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "286_Breloom",
+							"percent": 100
+						}
+					]
+				},
+				"Evening": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "273_Seedot",
+							"percent": 100
+						}
+					]
+				},
+				"Night": {
+					"chance": 50,
+					"table": [
+						{
+							"species": "302_Sableye",
+							"percent": 100
+						}
+					]
+				}
+			}
+		},
+		{
+			"id": "static_3",
+			"template": "static",
+			"group": "static_3",
+			"at": [
+				152,
+				1464
+			],
+			"pattern": "idle_random",
+			"tables": {
+				"Morning": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "285_Shroomish",
+							"percent": 100
+						}
+					]
+				},
+				"Afternoon": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "286_Breloom",
+							"percent": 100
+						}
+					]
+				},
+				"Evening": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "273_Seedot",
+							"percent": 100
+						}
+					]
+				},
+				"Night": {
+					"chance": 50,
+					"table": [
+						{
+							"species": "302_Sableye",
+							"percent": 100
+						}
+					]
+				}
+			}
+		},
+		{
+			"id": "static_4",
+			"template": "static",
+			"group": "static_4",
+			"at": [
+				1000,
+				1224
+			],
+			"pattern": "idle_random",
+			"tables": {
+				"Morning": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "285_Shroomish",
+							"percent": 100
+						}
+					]
+				},
+				"Afternoon": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "286_Breloom",
+							"percent": 100
+						}
+					]
+				},
+				"Evening": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "273_Seedot",
+							"percent": 100
+						}
+					]
+				},
+				"Night": {
+					"chance": 50,
+					"table": [
+						{
+							"species": "302_Sableye",
+							"percent": 100
+						}
+					]
+				}
+			}
+		},
+		{
+			"id": "static_5",
+			"template": "static",
+			"group": "static_5",
+			"at": [
+				1544,
+				880
+			],
+			"pattern": "idle_random",
+			"tables": {
+				"Morning": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "285_Shroomish",
+							"percent": 100
+						}
+					]
+				},
+				"Afternoon": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "286_Breloom",
+							"percent": 100
+						}
+					]
+				},
+				"Evening": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "273_Seedot",
+							"percent": 100
+						}
+					]
+				},
+				"Night": {
+					"chance": 50,
+					"table": [
+						{
+							"species": "302_Sableye",
+							"percent": 100
+						}
+					]
+				}
+			}
+		},
+		{
+			"id": "static_6",
+			"template": "static",
+			"group": "static_6",
+			"at": [
+				304,
+				912
+			],
+			"pattern": "idle_random",
+			"tables": {
+				"Morning": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "285_Shroomish",
+							"percent": 100
+						}
+					]
+				},
+				"Afternoon": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "286_Breloom",
+							"percent": 100
+						}
+					]
+				},
+				"Evening": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "273_Seedot",
+							"percent": 100
+						}
+					]
+				},
+				"Night": {
+					"chance": 50,
+					"table": [
+						{
+							"species": "302_Sableye",
+							"percent": 100
+						}
+					]
+				}
+			}
+		},
+		{
+			"id": "static_7",
+			"template": "static",
+			"group": "static_7",
+			"at": [
+				1680,
+				1312
+			],
+			"pattern": "idle_random",
+			"tables": {
+				"Morning": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "285_Shroomish",
+							"percent": 100
+						}
+					]
+				},
+				"Afternoon": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "286_Breloom",
+							"percent": 100
+						}
+					]
+				},
+				"Evening": {
+					"chance": 60,
+					"table": [
+						{
+							"species": "273_Seedot",
+							"percent": 100
+						}
+					]
+				},
+				"Night": {
+					"chance": 50,
+					"table": [
+						{
+							"species": "302_Sableye",
+							"percent": 100
+						}
+					]
+				}
+			}
+		},
+		{
+			"id": "skittish_1",
+			"template": "skittish",
+			"group": "skittish_1",
+			"at": [
+				584,
+				1464
+			],
+			"flee": [
+				"left",
+				"right",
+				"up",
+				"down"
+			],
+			"tables": {
+				"Morning": {
+					"chance": 50,
+					"table": [
+						{
+							"species": "265_Wurmple",
+							"percent": 100
+						}
+					]
+				},
+				"Afternoon": {
+					"chance": 50,
+					"table": [
+						{
+							"species": "252_Treecko",
+							"percent": 100
+						}
+					]
+				},
+				"Evening": {
+					"chance": 50,
+					"table": [
+						{
+							"species": "290_Nincada",
+							"percent": 100
+						}
+					]
+				},
+				"Night": {
+					"chance": 45,
+					"table": [
+						{
+							"species": "292_Shedinja",
+							"percent": 100
+						}
+					]
+				}
+			}
+		},
+		{
+			"id": "skittish_2",
+			"template": "skittish",
+			"group": "skittish_2",
+			"at": [
+				960,
+				632
+			],
+			"flee": [
+				"left",
+				"right",
+				"up",
+				"down"
+			],
+			"tables": {
+				"Morning": {
+					"chance": 50,
+					"table": [
+						{
+							"species": "265_Wurmple",
+							"percent": 100
+						}
+					]
+				},
+				"Afternoon": {
+					"chance": 50,
+					"table": [
+						{
+							"species": "252_Treecko",
+							"percent": 100
+						}
+					]
+				},
+				"Evening": {
+					"chance": 50,
+					"table": [
+						{
+							"species": "290_Nincada",
+							"percent": 100
+						}
+					]
+				},
+				"Night": {
+					"chance": 45,
+					"table": [
+						{
+							"species": "292_Shedinja",
+							"percent": 100
+						}
+					]
+				}
+			}
+		},
+		{
+			"id": "skittish_3",
+			"template": "skittish",
+			"group": "skittish_3",
+			"at": [
+				1320,
+				352
+			],
+			"flee": [
+				"left",
+				"right",
+				"up",
+				"down"
+			],
+			"tables": {
+				"Morning": {
+					"chance": 50,
+					"table": [
+						{
+							"species": "265_Wurmple",
+							"percent": 100
+						}
+					]
+				},
+				"Afternoon": {
+					"chance": 50,
+					"table": [
+						{
+							"species": "252_Treecko",
+							"percent": 100
+						}
+					]
+				},
+				"Evening": {
+					"chance": 50,
+					"table": [
+						{
+							"species": "290_Nincada",
+							"percent": 100
+						}
+					]
+				},
+				"Night": {
+					"chance": 45,
+					"table": [
+						{
+							"species": "292_Shedinja",
+							"percent": 100
+						}
+					]
+				}
+			}
+		},
+		{
+			"id": "skittish_4",
+			"template": "skittish",
+			"group": "skittish_4",
+			"at": [
+				328,
+				512
+			],
+			"flee": [
+				"left",
+				"right",
+				"up",
+				"down"
+			],
+			"tables": {
+				"Morning": {
+					"chance": 50,
+					"table": [
+						{
+							"species": "265_Wurmple",
+							"percent": 100
+						}
+					]
+				},
+				"Afternoon": {
+					"chance": 50,
+					"table": [
+						{
+							"species": "252_Treecko",
+							"percent": 100
+						}
+					]
+				},
+				"Evening": {
+					"chance": 50,
+					"table": [
+						{
+							"species": "290_Nincada",
+							"percent": 100
+						}
+					]
+				},
+				"Night": {
+					"chance": 45,
+					"table": [
+						{
+							"species": "292_Shedinja",
+							"percent": 100
+						}
+					]
+				}
+			}
+		}
+	]
+}
