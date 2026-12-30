@@ -737,6 +737,8 @@ static func _small(fam: String, id: String) -> void:
 		GameState.set_flag(ExDays.SEEN % "hotel")
 		if region == Travel.HOLON:
 			Travel.pass_hours(ExLeague.PLANE_HOURS, Travel.HOLON)
+			for other: String in ExDays.scenes():
+				GameState.set_flag(ExDays.SEEN % other, ExDays.scenes()[other].get("region", "") == Travel.HOLON or ExDays.seen(other))
 	else:
 		_post_intro(fam, day, "Morning")
 	var letter: String = str(scene.get("times", "M"))[0]

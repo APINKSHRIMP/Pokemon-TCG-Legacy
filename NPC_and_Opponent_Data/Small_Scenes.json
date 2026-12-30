@@ -6260,5 +6260,1948 @@
     "My wife says if I ever finish her I'll have to go somewhere. So there's no hurry."
    ]
   ]
+ },
+ {
+  "id": "pink_line",
+  "title": "The forest's edge — where it turns pink",
+  "map": "Holon_Mirage_Forest",
+  "at": [
+   1680,
+   372
+  ],
+  "times": "M,A",
+  "region": "holon",
+  "cast": {
+   "Green Side Man": [
+    "NPC111",
+    1650,
+    346,
+    "right",
+    "dark_green"
+   ],
+   "Pink Side Woman": [
+    "NPC121",
+    1710,
+    346,
+    "left",
+    "light_pink"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Pink Side Woman",
+    "I'm in Holon now. Are you in Holon?"
+   ],
+   [
+    "say",
+    "Green Side Man",
+    "I'm still in the forest. It's just here, look. Green. Pink."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "hop",
+    "Green Side Man"
+   ],
+   [
+    "say",
+    "Green Side Man",
+    "My left foot's in Holon!"
+   ],
+   [
+    "say",
+    "Pink Side Woman",
+    "How is it?"
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "say",
+    "Green Side Man",
+    "Same foot."
+   ],
+   [
+    "face",
+    "Pink Side Woman",
+    "player"
+   ],
+   [
+    "say",
+    "Pink Side Woman",
+    "We've come four hundred miles for this. It's going very well."
+   ]
+  ]
+ },
+ {
+  "id": "two_compasses",
+  "title": "The forest path — two compasses",
+  "map": "Holon_Mirage_Forest",
+  "at": [
+   850,
+   1450
+  ],
+  "times": "M,A",
+  "region": "holon",
+  "cast": {
+   "North Finder": [
+    "NPC96",
+    824,
+    1430,
+    "right",
+    "orange"
+   ],
+   "Other North Finder": [
+    "NPC252",
+    874,
+    1430,
+    "left",
+    "light_blue"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "North Finder",
+    "North's that way."
+   ],
+   [
+    "say",
+    "Other North Finder",
+    "Mine says it's that way."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "face",
+    "North Finder",
+    "down"
+   ],
+   [
+    "face",
+    "Other North Finder",
+    "up"
+   ],
+   [
+    "say",
+    "North Finder",
+    "We could go in the middle."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "face",
+    "North Finder",
+    "Other North Finder"
+   ],
+   [
+    "face",
+    "Other North Finder",
+    "North Finder"
+   ],
+   [
+    "say",
+    "Other North Finder",
+    "That's the pack stall."
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "North Finder",
+    "Then we've been agreeing all morning."
+   ],
+   [
+    "face",
+    "Other North Finder",
+    "player"
+   ],
+   [
+    "say",
+    "Other North Finder",
+    "Nine times. I've got some lovely holos."
+   ]
+  ]
+ },
+ {
+  "id": "every_leaf",
+  "title": "The big tree — a name for every leaf",
+  "map": "Holon_Mirage_Forest",
+  "at": [
+   870,
+   990
+  ],
+  "times": "M,A",
+  "region": "holon",
+  "cast": {
+   "Leaf Namer": [
+    "Preschooler_F",
+    846,
+    966,
+    "up",
+    "lime"
+   ],
+   "Leaf Namer's Dad": [
+    "NPC292",
+    894,
+    968,
+    "left",
+    "light_blue"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Leaf Namer",
+    "That one's Susan. That one's Little Susan. That one's Keith."
+   ],
+   [
+    "say",
+    "Leaf Namer's Dad",
+    "How many have you done?"
+   ],
+   [
+    "say",
+    "Leaf Namer",
+    "Three."
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "face",
+    "Leaf Namer's Dad",
+    "up"
+   ],
+   [
+    "wait",
+    0.9
+   ],
+   [
+    "say",
+    "Leaf Namer's Dad",
+    "There's a good few to go."
+   ],
+   [
+    "say",
+    "Leaf Namer",
+    "The rest are all Susan."
+   ],
+   [
+    "hop",
+    "Leaf Namer"
+   ],
+   [
+    "face",
+    "Leaf Namer's Dad",
+    "player"
+   ],
+   [
+    "say",
+    "Leaf Namer's Dad",
+    "Oh, thank goodness."
+   ]
+  ]
+ },
+ {
+  "id": "bedtime_owl",
+  "title": "The forest at night — who?",
+  "map": "Holon_Mirage_Forest",
+  "at": [
+   960,
+   1000
+  ],
+  "times": "N",
+  "region": "holon",
+  "cast": {
+   "Owl Listener": [
+    "NPC187",
+    936,
+    976,
+    "up",
+    "dark_green"
+   ],
+   "Owl Listener's Friend": [
+    "NPC216",
+    984,
+    976,
+    "left",
+    "lilac"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "",
+    "\"Hoo,\" says something in the tree."
+   ],
+   [
+    "say",
+    "Owl Listener",
+    "It's me. Vernon."
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "say",
+    "",
+    "\"Hoo?\""
+   ],
+   [
+    "say",
+    "Owl Listener",
+    "VERNON."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Owl Listener's Friend",
+    "It's an owl. They only know the one word."
+   ],
+   [
+    "say",
+    "Owl Listener",
+    "He's asked me every night for a week. I don't like to be rude."
+   ],
+   [
+    "face",
+    "Owl Listener",
+    "player"
+   ],
+   [
+    "say",
+    "",
+    "\"Hoo?\""
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "Owl Listener",
+    "That one's for you."
+   ]
+  ]
+ },
+ {
+  "id": "pink_dye",
+  "title": "The village road — it won't wash out",
+  "map": "Holon_Village",
+  "at": [
+   470,
+   620
+  ],
+  "times": "M,A",
+  "region": "holon",
+  "cast": {
+   "White Trousers Man": [
+    "NPC294",
+    446,
+    600,
+    "right",
+    "white"
+   ],
+   "Laundry Lady": [
+    "NPC158",
+    496,
+    600,
+    "left",
+    "lilac"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "White Trousers Man",
+    "I only sat down for a minute."
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "face",
+    "White Trousers Man",
+    "up"
+   ],
+   [
+    "wait",
+    0.9
+   ],
+   [
+    "face",
+    "White Trousers Man",
+    "Laundry Lady"
+   ],
+   [
+    "say",
+    "Laundry Lady",
+    "Oh yes. That's grass, that is. It doesn't come out."
+   ],
+   [
+    "say",
+    "White Trousers Man",
+    "What do people usually do?"
+   ],
+   [
+    "say",
+    "Laundry Lady",
+    "They sit down again, and make it even."
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "face",
+    "White Trousers Man",
+    "player"
+   ],
+   [
+    "say",
+    "White Trousers Man",
+    "Does it look on purpose?"
+   ]
+  ]
+ },
+ {
+  "id": "blue_toast",
+  "title": "The well — blue toast",
+  "map": "Holon_Village",
+  "at": [
+   330,
+   930
+  ],
+  "times": "M,A",
+  "region": "holon",
+  "cast": {
+   "Toast Man": [
+    "NPC239",
+    306,
+    910,
+    "right",
+    "light_blue"
+   ],
+   "Toast Man's Neighbour": [
+    "NPC237",
+    356,
+    910,
+    "left",
+    "light_pink"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Toast Man",
+    "I've made toast with the blue flour. It's gone browner."
+   ],
+   [
+    "say",
+    "Toast Man's Neighbour",
+    "So it's brown."
+   ],
+   [
+    "say",
+    "Toast Man",
+    "No, it's blue. It's a browner blue."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Toast Man's Neighbour",
+    "How do you know when it's done?"
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "Toast Man",
+    "The smoke alarm."
+   ],
+   [
+    "face",
+    "Toast Man",
+    "player"
+   ],
+   [
+    "say",
+    "Toast Man",
+    "Have a Pokemon card. I've got jam on it. The jam's fine. The jam's from away."
+   ],
+   [
+    "give",
+    "base1-102, base1-102",
+    "You received 2 Water Energy! They're a bit sticky."
+   ]
+  ]
+ },
+ {
+  "id": "hum_choir",
+  "title": "Under the tower — humming along",
+  "map": "Holon_Village",
+  "at": [
+   840,
+   1056
+  ],
+  "times": "M,A,E",
+  "region": "holon",
+  "cast": {
+   "Low Hummer": [
+    "NPC38",
+    808,
+    1036,
+    "up",
+    "orange"
+   ],
+   "High Hummer": [
+    "NPC290",
+    840,
+    1030,
+    "up",
+    "light_red"
+   ],
+   "Late Hummer": [
+    "NPC219",
+    872,
+    1036,
+    "up",
+    "light_blue"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Low Hummer",
+    "Hmmmmmm."
+   ],
+   [
+    "say",
+    "High Hummer",
+    "Hmmmmmm!"
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Late Hummer",
+    "Hmm."
+   ],
+   [
+    "face",
+    "Low Hummer",
+    "Late Hummer"
+   ],
+   [
+    "face",
+    "High Hummer",
+    "Late Hummer"
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "say",
+    "Late Hummer",
+    "Sorry. I was thinking."
+   ],
+   [
+    "say",
+    "High Hummer",
+    "We're doing it with the tower. It's never missed a note."
+   ],
+   [
+    "say",
+    "Low Hummer",
+    "It's never had a sandwich, either. We break at one."
+   ],
+   [
+    "face",
+    "High Hummer",
+    "player"
+   ],
+   [
+    "say",
+    "High Hummer",
+    "You can join, if you like. We need somebody who does the gaps."
+   ]
+  ]
+ },
+ {
+  "id": "apple_test",
+  "title": "The orchard — red or green",
+  "map": "Holon_Village",
+  "at": [
+   1600,
+   1010
+  ],
+  "times": "M,A",
+  "region": "holon",
+  "cast": {
+   "Apple Buyer": [
+    "NPC263",
+    1576,
+    992,
+    "right",
+    "yellow"
+   ],
+   "Apple Buyer's Daughter": [
+    "Preschooler_F2",
+    1626,
+    994,
+    "left",
+    "light_pink"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Apple Buyer",
+    "It's purple."
+   ],
+   [
+    "say",
+    "Apple Buyer's Daughter",
+    "It says red."
+   ],
+   [
+    "say",
+    "Apple Buyer",
+    "I can see what it says. I can also see the apple."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "Apple Buyer's Daughter",
+    "Which one's wrong?"
+   ],
+   [
+    "wait",
+    0.9
+   ],
+   [
+    "face",
+    "Apple Buyer",
+    "player"
+   ],
+   [
+    "say",
+    "Apple Buyer",
+    "I came out for some fruit. I didn't come out for this."
+   ]
+  ]
+ },
+ {
+  "id": "night_shift",
+  "title": "The village at night — the light's still on",
+  "map": "Holon_Village",
+  "at": [
+   900,
+   440
+  ],
+  "times": "N",
+  "region": "holon",
+  "cast": {
+   "Sleepy Scientist": [
+    "NPC152",
+    874,
+    424,
+    "up",
+    "lime"
+   ],
+   "Wide Awake Scientist": [
+    "NPC234",
+    926,
+    424,
+    "left",
+    "lilac"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Sleepy Scientist",
+    "We should go home."
+   ],
+   [
+    "say",
+    "Wide Awake Scientist",
+    "We should. We've only got one more thing to measure."
+   ],
+   [
+    "say",
+    "Sleepy Scientist",
+    "What is it?"
+   ],
+   [
+    "say",
+    "Wide Awake Scientist",
+    "How long we've been here."
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "face",
+    "Sleepy Scientist",
+    "down"
+   ],
+   [
+    "say",
+    "Sleepy Scientist",
+    "We'd have to stay to find out."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "face",
+    "Wide Awake Scientist",
+    "player"
+   ],
+   [
+    "say",
+    "Wide Awake Scientist",
+    "That's what I like about this job. It's never done. Goodnight!"
+   ],
+   [
+    "leave",
+    "Wide Awake Scientist",
+    900,
+    280
+   ]
+  ]
+ },
+ {
+  "id": "best_scientist",
+  "title": "The laboratory — the best mug",
+  "map": "Holon_Lab",
+  "at": [
+   272,
+   276
+  ],
+  "times": "M,A",
+  "region": "holon",
+  "cast": {
+   "Mug Owner": [
+    "NPC308",
+    246,
+    262,
+    "right",
+    "light_blue"
+   ],
+   "Other Mug Owner": [
+    "NPC52",
+    298,
+    262,
+    "left",
+    "light_red"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Mug Owner",
+    "That's mine. It says \"World's Best Scientist\"."
+   ],
+   [
+    "say",
+    "Other Mug Owner",
+    "So does this one."
+   ],
+   [
+    "say",
+    "Mug Owner",
+    "They can't both be right."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Other Mug Owner",
+    "We could test it."
+   ],
+   [
+    "emote",
+    "Mug Owner",
+    "!"
+   ],
+   [
+    "say",
+    "Mug Owner",
+    "How?"
+   ],
+   [
+    "say",
+    "Other Mug Owner",
+    "Who can finish their tea first."
+   ],
+   [
+    "wait",
+    0.9
+   ],
+   [
+    "hop",
+    "Mug Owner"
+   ],
+   [
+    "hop",
+    "Other Mug Owner"
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "Mug Owner",
+    "It was a draw. Write that down."
+   ],
+   [
+    "face",
+    "Other Mug Owner",
+    "player"
+   ],
+   [
+    "say",
+    "Other Mug Owner",
+    "This is how most of it gets done."
+   ]
+  ]
+ },
+ {
+  "id": "the_bitey_bed",
+  "title": "The guest house — which bed?",
+  "map": "Holon_Guest_House",
+  "at": [
+   208,
+   214
+  ],
+  "times": "A,E",
+  "region": "holon",
+  "cast": {
+   "Tired Guest": [
+    "NPC96",
+    178,
+    206,
+    "right",
+    "orange"
+   ],
+   "Tired Guest's Wife": [
+    "NPC121",
+    238,
+    206,
+    "left",
+    "light_pink"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Tired Guest",
+    "The keeper said that the red one bites."
+   ],
+   [
+    "say",
+    "Tired Guest's Wife",
+    "He was joking."
+   ],
+   [
+    "say",
+    "Tired Guest",
+    "He was wearing a glove."
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "say",
+    "Tired Guest's Wife",
+    "We'll take the blue one."
+   ],
+   [
+    "say",
+    "Tired Guest",
+    "The blue one's got a note on it. \"DON'T LOOK UNDER ME.\""
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "face",
+    "Tired Guest's Wife",
+    "player"
+   ],
+   [
+    "say",
+    "Tired Guest's Wife",
+    "Is there a hotel?"
+   ]
+  ]
+ },
+ {
+  "id": "wrong_type",
+  "title": "The card shop — fire, but wet",
+  "map": "Holon_Card_Shop",
+  "at": [
+   208,
+   178
+  ],
+  "times": "M,A",
+  "region": "holon",
+  "cast": {
+   "Puzzled Shopper": [
+    "NPC187",
+    182,
+    196,
+    "up",
+    "dark_green"
+   ],
+   "Puzzled Shopper's Friend": [
+    "NPC294",
+    234,
+    196,
+    "left",
+    "aqua"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Puzzled Shopper",
+    "It's a Charmander. And it's Lightning."
+   ],
+   [
+    "say",
+    "Puzzled Shopper's Friend",
+    "And this one's a Squirtle that's on fire."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Puzzled Shopper",
+    "So which one puts the other one out?"
+   ],
+   [
+    "wait",
+    1.0
+   ],
+   [
+    "face",
+    "Puzzled Shopper's Friend",
+    "player"
+   ],
+   [
+    "say",
+    "Puzzled Shopper's Friend",
+    "We've been stood here since they opened."
+   ]
+  ]
+ },
+ {
+  "id": "loud_crisps",
+  "title": "The lake — the loudest crisps",
+  "map": "Holon_Lake",
+  "at": [
+   440,
+   320
+  ],
+  "times": "M,A",
+  "region": "holon",
+  "cast": {
+   "Crisp Eater": [
+    "NPC219",
+    416,
+    302,
+    "right",
+    "orange"
+   ],
+   "Crisp Eater's Friend": [
+    "NPC277",
+    466,
+    302,
+    "left",
+    "light_blue"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "",
+    "CRUNCH."
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "face",
+    "Crisp Eater's Friend",
+    "player"
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "face",
+    "Crisp Eater's Friend",
+    "Crisp Eater"
+   ],
+   [
+    "say",
+    "Crisp Eater's Friend",
+    "You could suck it."
+   ],
+   [
+    "say",
+    "Crisp Eater",
+    "It's a CRISP."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "",
+    "crunch."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Crisp Eater's Friend",
+    "Better."
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "say",
+    "",
+    "Four people behind the reeds say \"shh\"."
+   ],
+   [
+    "face",
+    "Crisp Eater",
+    "player"
+   ],
+   [
+    "say",
+    "Crisp Eater",
+    "I've got a yoghurt in here as well. I'm too scared to open it."
+   ]
+  ]
+ },
+ {
+  "id": "staring_at_water",
+  "title": "The jetty — nothing's happening",
+  "map": "Holon_Lake",
+  "at": [
+   1022,
+   1020
+  ],
+  "times": "M,A,E",
+  "region": "holon",
+  "cast": {
+   "Lake Watcher": [
+    "NPC263",
+    996,
+    1000,
+    "up",
+    "aqua"
+   ],
+   "New Lake Watcher": [
+    "NPC277",
+    1046,
+    1000,
+    "up",
+    "lime"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "New Lake Watcher",
+    "What are we looking at?"
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Lake Watcher",
+    "The lake."
+   ],
+   [
+    "wait",
+    1.0
+   ],
+   [
+    "say",
+    "New Lake Watcher",
+    "What does it do?"
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "say",
+    "Lake Watcher",
+    "This."
+   ],
+   [
+    "wait",
+    1.2
+   ],
+   [
+    "hop",
+    "New Lake Watcher"
+   ],
+   [
+    "say",
+    "New Lake Watcher",
+    "I think I saw it!"
+   ],
+   [
+    "face",
+    "Lake Watcher",
+    "player"
+   ],
+   [
+    "say",
+    "Lake Watcher",
+    "They've got a gift for it."
+   ]
+  ]
+ },
+ {
+  "id": "whispered_order",
+  "title": "The tea stall — whispering",
+  "map": "Holon_Lake",
+  "at": [
+   1640,
+   820
+  ],
+  "times": "M,A",
+  "region": "holon",
+  "cast": {
+   "Whispering Man": [
+    "NPC111",
+    1614,
+    806,
+    "right",
+    "lime"
+   ],
+   "Whispering Woman": [
+    "NPC214",
+    1664,
+    806,
+    "left",
+    "light_red"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Whispering Man",
+    "(Do you want a scone?)"
+   ],
+   [
+    "say",
+    "Whispering Woman",
+    "(A stone?)"
+   ],
+   [
+    "say",
+    "Whispering Man",
+    "(A SCONE.)"
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Whispering Woman",
+    "(What would I do with a stone?)"
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "face",
+    "Whispering Man",
+    "player"
+   ],
+   [
+    "say",
+    "Whispering Man",
+    "(Twenty-two years, we've been married.)"
+   ],
+   [
+    "say",
+    "Whispering Woman",
+    "(Who's been buried?)"
+   ]
+  ]
+ },
+ {
+  "id": "ducks_meeting",
+  "title": "The meadow — a private meeting",
+  "map": "Holon_Lake",
+  "at": [
+   1690,
+   1338
+  ],
+  "times": "M,A",
+  "region": "holon",
+  "cast": {
+   "Duck Reporter": [
+    "NPC271",
+    1664,
+    1330,
+    "left",
+    "dark_red"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Duck Reporter",
+    "Get down! They'll see you. I've been following those ducks since Tuesday."
+   ],
+   [
+    "say",
+    "",
+    "Why?"
+   ],
+   [
+    "say",
+    "Duck Reporter",
+    "They go round the lake. And then they go round it AGAIN."
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "say",
+    "Duck Reporter",
+    "Who's paying for it?"
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "face",
+    "Duck Reporter",
+    "player"
+   ],
+   [
+    "say",
+    "Duck Reporter",
+    "Take this. If anybody asks, I was a bush."
+   ],
+   [
+    "give",
+    "base1-99, base1-99",
+    "You received 2 Grass Energy!"
+   ]
+  ]
+ },
+ {
+  "id": "half_a_moon",
+  "title": "The lake at night — two moons",
+  "map": "Holon_Lake",
+  "at": [
+   1010,
+   910
+  ],
+  "times": "N",
+  "region": "holon",
+  "cast": {
+   "Moon Boy": [
+    "Preschooler_M",
+    990,
+    890,
+    "down",
+    "light_blue"
+   ],
+   "Moon Boy's Gran": [
+    "NPC158",
+    1030,
+    890,
+    "left",
+    "lilac"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Moon Boy",
+    "There's two moons, Gran. One up there, and one in the water."
+   ],
+   [
+    "say",
+    "Moon Boy's Gran",
+    "So there are."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Moon Boy",
+    "Which one's ours?"
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "say",
+    "Moon Boy's Gran",
+    "The wet one. It's nearer."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "hop",
+    "Moon Boy"
+   ],
+   [
+    "say",
+    "Moon Boy",
+    "Hello, moon!"
+   ],
+   [
+    "face",
+    "Moon Boy's Gran",
+    "player"
+   ],
+   [
+    "say",
+    "Moon Boy's Gran",
+    "It waves back, if there's a bit of wind."
+   ]
+  ]
+ },
+ {
+  "id": "towel_line",
+  "title": "The beach — a very good towel",
+  "map": "Holon_Crystal_Island",
+  "at": [
+   1160,
+   1470
+  ],
+  "times": "M,A",
+  "region": "holon",
+  "cast": {
+   "Towel Woman": [
+    "NPC289",
+    1134,
+    1452,
+    "right",
+    "orange"
+   ],
+   "Towel Man": [
+    "NPC78",
+    1186,
+    1452,
+    "left",
+    "yellow"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Towel Woman",
+    "I put this towel down at six this morning."
+   ],
+   [
+    "say",
+    "Towel Man",
+    "And I put this towel down at six this morning."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Towel Woman",
+    "There's four hundred metres of beach."
+   ],
+   [
+    "say",
+    "Towel Man",
+    "This is the good bit."
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "say",
+    "Towel Woman",
+    "We could put them next to each other."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "emote",
+    "Towel Man",
+    "!"
+   ],
+   [
+    "say",
+    "Towel Man",
+    "That's a bigger towel."
+   ],
+   [
+    "face",
+    "Towel Woman",
+    "player"
+   ],
+   [
+    "say",
+    "Towel Woman",
+    "Do you play cards? We've suddenly got a lot of room."
+   ]
+  ]
+ },
+ {
+  "id": "message_bottle",
+  "title": "The stall — a letter in a bottle",
+  "map": "Holon_Crystal_Island",
+  "at": [
+   790,
+   1360
+  ],
+  "times": "M,A",
+  "region": "holon",
+  "cast": {
+   "Bottle Finder": [
+    "NPC219",
+    766,
+    1342,
+    "right",
+    "light_blue"
+   ],
+   "Bottle Finder's Sister": [
+    "NPC216",
+    816,
+    1342,
+    "left",
+    "orange"
+   ]
+  },
+  "steps": [
+   [
+    "hop",
+    "Bottle Finder"
+   ],
+   [
+    "say",
+    "Bottle Finder",
+    "There's a letter in it! There's a letter in the bottle!"
+   ],
+   [
+    "say",
+    "Bottle Finder's Sister",
+    "Read it out!"
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "say",
+    "Bottle Finder",
+    "\"Dear whoever finds this. Have you seen my other bottle?\""
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "say",
+    "Bottle Finder's Sister",
+    "Write back."
+   ],
+   [
+    "say",
+    "Bottle Finder",
+    "What on?"
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "face",
+    "Bottle Finder",
+    "player"
+   ],
+   [
+    "say",
+    "Bottle Finder",
+    "Have you got a bottle?"
+   ]
+  ]
+ },
+ {
+  "id": "lost_at_limbo",
+  "title": "The islet — the runner-up's speech",
+  "map": "Holon_Crystal_Island",
+  "at": [
+   950,
+   1050
+  ],
+  "times": "A,E",
+  "region": "holon",
+  "cast": {
+   "Speech Maker": [
+    "NPC265",
+    924,
+    1034,
+    "right",
+    "grey"
+   ],
+   "Speech Listener": [
+    "NPC237",
+    974,
+    1034,
+    "left",
+    "light_pink"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Speech Maker",
+    "I'd like to thank my mum, and my deck, and whoever invented Potions."
+   ],
+   [
+    "say",
+    "Speech Listener",
+    "Did you win?"
+   ],
+   [
+    "say",
+    "Speech Maker",
+    "No. I went out on the first morning."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Speech Maker",
+    "But I'd WRITTEN it."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "face",
+    "Speech Listener",
+    "player"
+   ],
+   [
+    "say",
+    "Speech Listener",
+    "It's the third time today. The bit about his mum gets longer."
+   ]
+  ]
+ },
+ {
+  "id": "warm_or_cold",
+  "title": "The warm pool — it's lovely once you're in",
+  "map": "Holon_Crystal_Island",
+  "at": [
+   1392,
+   810
+  ],
+  "times": "M,A",
+  "region": "holon",
+  "cast": {
+   "Toe Dipper": [
+    "NPC95",
+    1368,
+    790,
+    "right",
+    "light_blue"
+   ],
+   "Toe Dipper's Friend": [
+    "NPC154",
+    1418,
+    790,
+    "left",
+    "aqua"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Toe Dipper",
+    "Is it warm?"
+   ],
+   [
+    "say",
+    "Toe Dipper's Friend",
+    "It's called the warm pool."
+   ],
+   [
+    "say",
+    "Toe Dipper",
+    "They could've called it that to be funny."
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "hop",
+    "Toe Dipper"
+   ],
+   [
+    "say",
+    "Toe Dipper",
+    "It's WARM!"
+   ],
+   [
+    "say",
+    "Toe Dipper's Friend",
+    "I did say."
+   ],
+   [
+    "face",
+    "Toe Dipper",
+    "player"
+   ],
+   [
+    "say",
+    "Toe Dipper",
+    "I got married in the last one of these. By accident. I'm careful now."
+   ]
+  ]
+ },
+ {
+  "id": "cave_whisper",
+  "title": "The echo — it's got an accent",
+  "map": "Holon_Crystal_Cave",
+  "at": [
+   1440,
+   470
+  ],
+  "times": "M,A,E,N",
+  "region": "holon",
+  "cast": {
+   "Echo Tester": [
+    "NPC292",
+    1416,
+    450,
+    "up",
+    "light_blue"
+   ],
+   "Echo Tester's Wife": [
+    "NPC237",
+    1466,
+    450,
+    "left",
+    "light_pink"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Echo Tester",
+    "HELLO!"
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "say",
+    "",
+    "\"...hello.\""
+   ],
+   [
+    "say",
+    "Echo Tester's Wife",
+    "It's shy."
+   ],
+   [
+    "say",
+    "Echo Tester",
+    "LOVELY CAVE YOU'VE GOT!"
+   ],
+   [
+    "wait",
+    0.9
+   ],
+   [
+    "say",
+    "",
+    "\"...thank you.\""
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "face",
+    "Echo Tester",
+    "Echo Tester's Wife"
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "face",
+    "Echo Tester",
+    "player"
+   ],
+   [
+    "say",
+    "Echo Tester",
+    "That's not how those work, is it?"
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "",
+    "\"...sorry.\""
+   ]
+  ]
+ },
+ {
+  "id": "wet_socks",
+  "title": "The waterfall — one dry sock",
+  "map": "Holon_Crystal_Cave",
+  "at": [
+   380,
+   620
+  ],
+  "times": "M,A,E,N",
+  "region": "holon",
+  "cast": {
+   "Wet Sock Man": [
+    "NPC111",
+    356,
+    604,
+    "right",
+    "lime"
+   ],
+   "Dry Sock Man": [
+    "NPC78",
+    406,
+    604,
+    "left",
+    "yellow"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Wet Sock Man",
+    "I've got one dry sock left."
+   ],
+   [
+    "say",
+    "Dry Sock Man",
+    "I've got one, too."
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "say",
+    "Wet Sock Man",
+    "Together, we're one person who's fine."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Dry Sock Man",
+    "We could play for them. The winner gets both."
+   ],
+   [
+    "emote",
+    "Wet Sock Man",
+    "!"
+   ],
+   [
+    "say",
+    "Wet Sock Man",
+    "Best of three. A sock's a sock."
+   ],
+   [
+    "face",
+    "Dry Sock Man",
+    "player"
+   ],
+   [
+    "say",
+    "Dry Sock Man",
+    "People think that it's all about trophies."
+   ]
+  ]
+ },
+ {
+  "id": "dont_touch",
+  "title": "The glass bridge — don't look down",
+  "map": "Holon_Crystal_Cave",
+  "at": [
+   904,
+   1170
+  ],
+  "times": "M,A,E,N",
+  "region": "holon",
+  "cast": {
+   "Bridge Freezer": [
+    "NPC271",
+    880,
+    1150,
+    "up",
+    "dark_red"
+   ],
+   "Bridge Freezer's Son": [
+    "Preschooler_M2",
+    930,
+    1150,
+    "left",
+    "lime"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Bridge Freezer's Son",
+    "It's only glass, Dad."
+   ],
+   [
+    "say",
+    "Bridge Freezer",
+    "That's what I don't like about it."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Bridge Freezer's Son",
+    "Shut your eyes, and I'll tell you when you're over."
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "hop",
+    "Bridge Freezer"
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "Bridge Freezer's Son",
+    "You're over!"
+   ],
+   [
+    "say",
+    "Bridge Freezer",
+    "Am I?"
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Bridge Freezer's Son",
+    "No."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "face",
+    "Bridge Freezer's Son",
+    "player"
+   ],
+   [
+    "say",
+    "Bridge Freezer's Son",
+    "We'll go round."
+   ]
+  ]
  }
 ]
