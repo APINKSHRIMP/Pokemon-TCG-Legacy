@@ -1,0 +1,248 @@
+{
+  "map": "EX_City_Theatre",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 1,
+    "loop": {
+      "from": 1,
+      "period": 1
+    }
+  },
+  "npcs": {
+    "Stage Director Lancelot": {
+      "at": "Stage_Foot",
+      "move": "idle_down",
+      "says": {
+        "meet": "It's a play about an Eevee who can't decide. It's five hours long. It was two, but then it wouldn't decide.",
+        "repeat": "We've got everything but a lead. The lead's under a cushion somewhere, licking its foot."
+      },
+      "times": "M,A,E,N",
+      "reactions": [
+        {
+          "id": "boss",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_city"
+            }
+          ],
+          "first": "The papers loved it! \"An evening\", it says. I'm having that framed.",
+          "after": "We're doing it again tomorrow, with a different ending. We don't know what it is. Nor does it."
+        }
+      ]
+    },
+    "Seat Finder Millicent": {
+      "at": [
+        170,
+        316
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "Tickets, please. Row C's that one. I know that they're only cushions. I've got a torch and a job.",
+        "repeat": "Mind the step. There isn't one. I like to say it."
+      },
+      "times": "A,E,N"
+    }
+  },
+  "opponents": {
+    "City Leader Misty": {
+      "at": [
+        "Stage_Left"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm on HOLIDAY. I came to look at boats. Then somebody gave me a fan and a script. Well, I'm up here now. Shall we give them a proper match? Front row, you'll get wet.",
+        "repeat": "Encore? Oh, go on. I've still got sand in my shoes.",
+        "first_win": "That's a wrap! I've been washed off the stage! Oh, that was FUN.",
+        "rematch_win": "Again! You're worse than the sea for getting everywhere.",
+        "loss": "Take a bow! No, I meant me."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 34
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Togepi_2",
+      "match_effects": [
+        {
+          "type": "weakness_multiplier",
+          "pokemon_type": "Water",
+          "multiplier": 3,
+          "applies_to": "opponent"
+        },
+        {
+          "type": "type_damage_bonus",
+          "pokemon_type": "Water",
+          "amount": 20,
+          "applies_to": "opponent"
+        }
+      ]
+    },
+    "City Leader Sabrina": {
+      "at": [
+        "Stage_Right"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I knew that they'd ask us. I packed a costume. Misty thinks that it was a coincidence. I also know how this match ends. I'm not telling you. It's rude to talk in a theatre.",
+        "repeat": "You're back. I'd kept your seat warm. I sat in it.",
+        "first_win": "That isn't how it ended when I looked. How lovely. I haven't had a surprise since March.",
+        "rematch_win": "Another surprise. I might have to start writing these down.",
+        "loss": "That's the ending that I saw. I'd hoped for a song."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 34
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Umbreon_Moon",
+      "match_effects": [
+        {
+          "type": "ignore_resistance",
+          "pokemon_type": "Psychic",
+          "applies_to": "opponent"
+        },
+        {
+          "type": "type_damage_bonus",
+          "pokemon_type": "Psychic",
+          "amount": 10,
+          "applies_to": "opponent"
+        }
+      ]
+    },
+    "Understudy Lucasta": {
+      "at": [
+        "Seat_4"
+      ],
+      "move": "idle_up",
+      "says": {
+        "meet": "I'm the understudy. I know every part. I'm not saying that I'd LIKE Umeko to have a cold. I've brought her an ice cream, that's all.",
+        "repeat": "She's fine. She's as strong as a horse. I know the horse's lines, too.",
+        "first_win": "I forgot my line. It was, \"I win.\"",
+        "rematch_win": "I've been written out.",
+        "loss": "My big moment! Is anybody filming this?"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 8
+      },
+      "sleeve": "Venusaur_Tropical"
+    },
+    "Front Row Fan Beauregard": {
+      "at": [
+        "Seat_1"
+      ],
+      "move": "idle_up",
+      "says": {
+        "meet": "I've seen it 30 times. I cry at the same bit. It's when they sell the ice creams, and there's only mint left.",
+        "repeat": "31. There was only mint.",
+        "first_win": "I'm in bits. Good bits. It was very moving.",
+        "rematch_win": "I'd like my money back.",
+        "loss": "BRAVO! That was for me."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 12
+      },
+      "sleeve": "1_Default_English"
+    },
+    "Prop Maker Gwendolen": {
+      "at": [
+        "Seat_12"
+      ],
+      "move": "idle_up",
+      "says": {
+        "meet": "I made that tree. I made those rocks. I made the sandwiches. Somebody ate one. They said that it was fine.",
+        "repeat": "They've had another one. I'm using cheaper cardboard now.",
+        "first_win": "I've come unstuck.",
+        "rematch_win": "That needs more glue.",
+        "loss": "It held! It's only tape, but it HELD!"
+      },
+      "requires": "flag: ex_minis",
+      "times": "M,A,E,N",
+      "sleeve": "Arcanine"
+    },
+    "Curtain Puller Kelvin": {
+      "at": [
+        "Seat_16"
+      ],
+      "move": "idle_up",
+      "says": {
+        "meet": "I pull the curtain up. Then I pull it down. In between, I have a sandwich. I once got it the wrong way round.",
+        "repeat": "I ate the curtain. No. Not really. I had a bite.",
+        "first_win": "It's curtains for me. I've been saving that.",
+        "rematch_win": "Down it comes.",
+        "loss": "And UP she goes!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 22
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Charizard"
+    },
+    "Theatre Critic Octavius": {
+      "at": [
+        "Seat_24"
+      ],
+      "move": "idle_up",
+      "says": {
+        "meet": "I'm a critic. I didn't like the door. The mat was predictable. You had a strong entrance, though. A bit too much walking.",
+        "repeat": "I've reviewed my breakfast. It lacked an ending.",
+        "first_win": "A bold work. I hated it. Five stars.",
+        "rematch_win": "The sequel's worse. Four stars.",
+        "loss": "A triumph! I'd say so myself, and I shall, at length."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 34
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Chibis"
+    }
+  }
+}

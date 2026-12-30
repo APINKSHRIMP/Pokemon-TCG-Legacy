@@ -1,0 +1,106 @@
+{
+  "map": "EX_City_Restaurant",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 1,
+    "loop": {
+      "from": 1,
+      "period": 1
+    }
+  },
+  "npcs": {
+    "Restaurant Owner Clothilde": {
+      "at": "Owner",
+      "move": "idle_down",
+      "says": {
+        "meet": "A table for one? Sit anywhere. Not there. That's for five. It's been booked every Friday for 11 years.",
+        "repeat": "They've never come. I put the swans out anyway."
+      },
+      "times": "M,A,E,N",
+      "reactions": [
+        {
+          "id": "boss",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_city"
+            }
+          ],
+          "first": "They CAME. All five, and the little one. They said that it was perfect. Then they went for noodles. I went with them!",
+          "after": "I've put it in the book again for Friday. They'll only come for the starter. I'll get my coat."
+        }
+      ]
+    }
+  },
+  "opponents": {
+    "Slow Eater Temperance": {
+      "at": [
+        "Spot_1"
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "You should chew everything 40 times. It's very good for you. I came in for breakfast.",
+        "repeat": "38. 39. Now you've made me swallow.",
+        "first_win": "That's hard to swallow. Give me a minute. 40 minutes.",
+        "rematch_win": "I bit off more than I could chew.",
+        "loss": "And THAT is what comes of chewing!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 4
+      },
+      "sleeve": "Pyukumuku"
+    },
+    "Noodle Judge Algernon": {
+      "at": [
+        "Spot_2"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "I judge noodles. You drop one, and listen. That's a good one. The one down at the market went \"clack\".",
+        "repeat": "I gave the market one star. They've put it on the door. They're very pleased.",
+        "first_win": "I've gone all soft.",
+        "rematch_win": "Overdone.",
+        "loss": "Perfectly cooked! That's me!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 12
+      },
+      "sleeve": "Rocket_Giovanni"
+    },
+    "Bill Splitter Denise": {
+      "at": [
+        "Spot_3"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "There were eight of us. I only had a side salad. They've left me with the bill, and somebody's nan.",
+        "repeat": "She's lovely, actually. She had the prawns.",
+        "first_win": "I'm in the red.",
+        "rematch_win": "I'll owe you.",
+        "loss": "Keep the change! There isn't any. I've checked."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 28
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Spinarak"
+    }
+  }
+}

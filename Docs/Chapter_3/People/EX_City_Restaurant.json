@@ -1,0 +1,109 @@
+{
+ "map": "EX_City_Restaurant",
+ "area": "city",
+ "code": "Restaurant",
+ "coin": "EX Restaurant",
+ "emblems": [
+  "cup",
+  "fan"
+ ],
+ "waves": [
+  0,
+  4,
+  8,
+  12,
+  0,
+  22,
+  28,
+  34
+ ],
+ "npcs": [
+  {
+   "name": "Restaurant Owner Clothilde",
+   "look": "f 1 white|collared wine|formal black|light|hair band|tray 20",
+   "colour": "orange",
+   "at": "Owner",
+   "move": "idle_down",
+   "times": "M,A,E,N",
+   "says": {
+    "meet": "A table for one? Sit anywhere. Not there. That's for five. It's been booked every Friday for 11 years.",
+    "repeat": "They've never come. I put the swans out anyway."
+   },
+   "type": "food_seller",
+   "shop_id": "silver_restaurant",
+   "reactions": [
+    {
+     "id": "boss",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_boss_city"
+      }
+     ],
+     "first": "They CAME. All five, and the little one. They said that it was perfect. Then they went for noodles. I went with them!",
+     "after": "I've put it in the book again for Friday. They'll only come for the starter. I'll get my coat."
+    }
+   ]
+  }
+ ],
+ "opponents": [
+  {
+   "name": "Slow Eater Temperance",
+   "look": "f 3 brown|scarf brown|long skirt blue|pale|glasses red|bread 34",
+   "colour": "orange",
+   "at": "Spot_1",
+   "move": "idle_right",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Forty Chews",
+   "core": "3 ex6-80, 2 ex6-14+, 3 ex6-37, 3 ex6-23",
+   "says": {
+    "meet": "You should chew everything 40 times. It's very good for you. I came in for breakfast.",
+    "repeat": "38. 39. Now you've made me swallow.",
+    "first_win": "That's hard to swallow. Give me a minute. 40 minutes.",
+    "rematch_win": "I bit off more than I could chew.",
+    "loss": "And THAT is what comes of chewing!"
+   },
+   "wave": 2
+  },
+  {
+   "name": "Noodle Judge Algernon",
+   "look": "m 2 brown|classy beige|formal brown|light|bonnet|mug 1",
+   "colour": "orange",
+   "at": "Spot_2",
+   "move": "idle_left",
+   "stars": 3,
+   "prizes": 5,
+   "deck": "Al Dente",
+   "core": "3 ex6-1+, 3 ex6-52+, 3 ex6-30",
+   "says": {
+    "meet": "I judge noodles. You drop one, and listen. That's a good one. The one down at the market went \"clack\".",
+    "repeat": "I gave the market one star. They've put it on the door. They're very pleased.",
+    "first_win": "I've gone all soft.",
+    "rematch_win": "Overdone.",
+    "loss": "Perfectly cooked! That's me!"
+   },
+   "wave": 4
+  },
+  {
+   "name": "Bill Splitter Denise",
+   "look": "f 4 ginger|classy wine|pencil skirt black|medium|glasses blue|cards 6",
+   "colour": "yellow",
+   "at": "Spot_3",
+   "move": "idle_left",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "You Had The Prawns",
+   "core": "3 ex10-39+, 3 ex10-101+, 2 ex10-20",
+   "says": {
+    "meet": "There were eight of us. I only had a side salad. They've left me with the bill, and somebody's nan.",
+    "repeat": "She's lovely, actually. She had the prawns.",
+    "first_win": "I'm in the red.",
+    "rematch_win": "I'll owe you.",
+    "loss": "Keep the change! There isn't any. I've checked."
+   },
+   "wave": 7,
+   "requires": "flag: ex_minis"
+  }
+ ]
+}

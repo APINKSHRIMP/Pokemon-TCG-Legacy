@@ -1,0 +1,1387 @@
+{
+  "map": "EX_City",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 1,
+    "loop": {
+      "from": 1,
+      "period": 1
+    }
+  },
+  "npcs": {
+    "MR.DEBUG": {
+      "at": [1800, 690],
+      "move": "idle_down",
+      "says": {
+        "meet": "I AM MR.DEBUG",
+        "repeat": "I AM MR.DEBUG"
+      },
+      "times": "M,A,E,N"
+    },
+    "Gate Minder Isembard": {
+      "at": "Gate_Side",
+      "move": "idle_down",
+      "says": {
+        "meet": "Welcome to the old city! Mind the gate. It's 600 years old. I've leaned on it for 40 of them.",
+        "repeat": "The gate's never been shut. We've lost the other half of the instructions."
+      },
+      "times": "M,A,E,N",
+      "reactions": [
+        {
+          "id": "mini",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_mini_city"
+            }
+          ],
+          "first": "You've beaten the sisters! Which of them's right, then? No. Don't tell me. I've got to live here.",
+          "after": "They've stopped arguing by my gate. It's ever so quiet. I've started humming."
+        }
+      ]
+    },
+    "Noodle Cook Alf": {
+      "at": "Cook",
+      "move": "idle_down",
+      "says": {
+        "meet": "Noodles! They're not good. I'll be honest, because you'll find out. Five ladies come every Friday, mind.",
+        "repeat": "I changed the recipe once. They sent it back. They said that it tasted of something."
+      },
+      "times": "M,A,E,N",
+      "reactions": [
+        {
+          "id": "boss",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_city"
+            }
+          ],
+          "first": "They went to the posh place, and then they came back HERE. I had to go and stand in the cupboard for a bit.",
+          "after": "Five of the usual, and one small one, for the Eevee. It's sent it back."
+        }
+      ]
+    },
+    "Lantern Lighter Myfanwy": {
+      "at": "Lamps",
+      "move": "idle_down",
+      "says": {
+        "meet": "There's 61 lanterns in the city. By the time that I've lit the last one, it's nearly time to blow out the first.",
+        "repeat": "I lit 61 and counted 62. I'm not going back to look."
+      },
+      "times": "E,N"
+    },
+    "Goldfish Man Terence": {
+      "at": "Fish",
+      "move": "idle_down",
+      "says": {
+        "meet": "Win a goldfish! Nobody's ever won one. They're very quick, and they've started to know people.",
+        "repeat": "That one's Kevin. He's been here longer than me. He does the accounts."
+      },
+      "times": "A,E,N"
+    },
+    "Early Riser Noreen": {
+      "at": "Early",
+      "move": "idle_down",
+      "says": {
+        "meet": "I like the city before anybody's up. There's 40 of us now. It's packed.",
+        "repeat": "I've moved it to half past four. Don't tell the others."
+      },
+      "times": "M"
+    },
+    "Boat Hirer Olaf": {
+      "at": "Boats",
+      "move": "idle_down",
+      "says": {
+        "meet": "Boats for hire. They're all out. No, those ones are in. They don't go. They're for looking at.",
+        "repeat": "Somebody asked for a boat that floats AND steers. I said, pick one."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "boss",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_city"
+            }
+          ],
+          "first": "That Misty took the red one out and it WENT. It's never done that for me. I felt a bit left out.",
+          "after": "I've been talking to the boat, like Misty does. It isn't listening."
+        }
+      ]
+    },
+    "Sand Raker Benedicta": {
+      "at": "Raker",
+      "move": "idle_down",
+      "says": {
+        "meet": "I rake the sand into circles. It's very calming. Please don't look at it like that. You're making a draught.",
+        "repeat": "Somebody's stood in the middle. There's one footprint. HOW IS THERE ONE?"
+      },
+      "times": "M,A"
+    },
+    "Eevee": {
+      "at": "Eevee",
+      "move": "idle_down",
+      "says": {
+        "meet": "Eevee! It looks at you. It looks at the stone in your pocket. It looks at the clouds. It hasn't decided.",
+        "repeat": "It's still thinking about it. It's in no hurry at all."
+      },
+      "times": "M,A,E,N",
+      "reactions": [
+        {
+          "id": "boss",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_city"
+            }
+          ],
+          "first": "Eevee! It's got a bit of noodle on its nose. It's decided to keep it.",
+          "after": "It's decided to sit down. Everybody claps."
+        }
+      ]
+    }
+  },
+  "opponents": {
+    "Kimono Sister Umeko": {
+      "at": [
+        "Umeko"
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "Flareon's the sensible one. You save on heating. Everybody else is being silly. Shall we?",
+        "repeat": "It's still Flareon. I've checked.",
+        "first_win": "Well, I'm still warm.",
+        "rematch_win": "I've gone out.",
+        "loss": "Toasty!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 12
+      },
+      "sleeve": "Energy_Darkness",
+      "match_effects": [
+        {
+          "type": "retreat_cost_modifier",
+          "amount": -1,
+          "applies_to": "both"
+        }
+      ],
+      "reactions": [
+        {
+          "id": "boss",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_city"
+            }
+          ],
+          "first": "We've been to the restaurant. It was wonderful. I kept looking at the door.",
+          "after": "I'll have the usual. I know that it's bad. It's OUR bad."
+        }
+      ]
+    },
+    "Kimono Sister Sayo": {
+      "at": [
+        "Sayo"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "Vaporeon, obviously. It does the washing up by lying in it. You can't argue with that. The others do.",
+        "repeat": "I've brought a towel this time.",
+        "first_win": "I'm soaked. I'd planned to be.",
+        "rematch_win": "That's me wrung out.",
+        "loss": "Splish, splash, and thank you."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 12
+      },
+      "sleeve": "Energy_Psychic",
+      "match_effects": [
+        {
+          "type": "retreat_cost_modifier",
+          "amount": -1,
+          "applies_to": "both"
+        }
+      ],
+      "reactions": [
+        {
+          "id": "boss",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_city"
+            }
+          ],
+          "first": "The napkins were folded into swans. I didn't know what to do with my hands.",
+          "after": "There's no swans here. There's one napkin, and we share it."
+        }
+      ]
+    },
+    "Kimono Sister Kikyo": {
+      "at": [
+        "Kikyo"
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "It's Jolteon it's quick it's tidy it's never late are you ready I'm ready!",
+        "repeat": "Again? Good! Quick! I've been waiting SECONDS!",
+        "first_win": "That was over fast! I respect that!",
+        "rematch_win": "Quicker than the first time! Lovely!",
+        "loss": "Done! Next! Oh, it's still you!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 12
+      },
+      "sleeve": "Gardevoir",
+      "match_effects": [
+        {
+          "type": "retreat_cost_modifier",
+          "amount": -1,
+          "applies_to": "both"
+        }
+      ],
+      "reactions": [
+        {
+          "id": "boss",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_city"
+            }
+          ],
+          "first": "It came so FAST there! I'd nothing to complain about while I waited!",
+          "after": "Four minutes now. I've started a list."
+        }
+      ]
+    },
+    "Kimono Sister Azami": {
+      "at": [
+        "Azami"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "Umbreon. It glows in the dark. I've never stubbed my toe. I shouldn't have to say any more than that.",
+        "repeat": "I saw you coming. I see very well.",
+        "first_win": "You've put my light out.",
+        "rematch_win": "Out again. I'll find the switch.",
+        "loss": "I'm glowing. I don't do it often."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 12
+      },
+      "sleeve": "Jigglypuff",
+      "match_effects": [
+        {
+          "type": "retreat_cost_modifier",
+          "amount": -1,
+          "applies_to": "both"
+        }
+      ],
+      "reactions": [
+        {
+          "id": "boss",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_city"
+            }
+          ],
+          "first": "It was so well lit. I could see everybody. Everybody could see ME.",
+          "after": "This lamp's been broken since we were 12. I love this lamp."
+        }
+      ]
+    },
+    "Kimono Sister Hagi": {
+      "at": [
+        "Hagi"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "You're going to ask why it's Espeon. You're going to say, \"Hello\" first. There. I've saved us a minute.",
+        "repeat": "I knew that you'd be back. I told Kikyo. She'd already gone.",
+        "first_win": "I knew that'd happen. I was hoping to be wrong.",
+        "rematch_win": "I didn't even look this time.",
+        "loss": "You played very well. You'll say, \"Did I?\""
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 12
+      },
+      "sleeve": "Latias_Latios_3",
+      "match_effects": [
+        {
+          "type": "retreat_cost_modifier",
+          "amount": -1,
+          "applies_to": "both"
+        }
+      ],
+      "reactions": [
+        {
+          "id": "boss",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_city"
+            }
+          ],
+          "first": "I said that we'd be back here by nine. We were back by half past eight.",
+          "after": "I know what you're about to say. No, go on. I like hearing it."
+        }
+      ]
+    },
+    "Blossom Sitter Pansy": {
+      "at": [
+        "Spot_1"
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "You look at the blossom, you eat a sandwich. You aren't supposed to eat the blossom. I know that now.",
+        "repeat": "I've brought a lid.",
+        "first_win": "I've got petals in my shoes AND I've lost.",
+        "rematch_win": "I'm just going to look at the tree.",
+        "loss": "That's a good end to a sandwich!"
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Machamp"
+    },
+    "Picnic Guest Geoffrey": {
+      "at": [
+        "Spot_2"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "I was invited for noon. It's a lovely mat. Nobody's come. I'm starting to think that this is somebody else's mat.",
+        "repeat": "I've met her now. It IS somebody else's mat.",
+        "first_win": "I should've stayed lying down.",
+        "rematch_win": "I'm going to roll over and think about that.",
+        "loss": "I won! I'm barely awake!"
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Mew_3"
+    },
+    "Path Sweeper Moira": {
+      "at": [
+        "Spot_5"
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "I sweep the petals up at eight. By ten past, there's more. I think that the tree's doing it on purpose.",
+        "repeat": "I looked at the tree yesterday, very firmly. It dropped a branch.",
+        "first_win": "Swept away.",
+        "rematch_win": "I've been put in the bin.",
+        "loss": "A clean sweep! I've waited 20 years to say that!"
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Mewtwo_Silhouette"
+    },
+    "Temple Visitor Simeon": {
+      "at": [
+        "Spot_6"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Shh. It's a place of peace. My phone's gone off nine times. It's my mum. She wants to know if it's peaceful.",
+        "repeat": "Ten.",
+        "first_win": "I've found inner peace. It's under all the losing.",
+        "rematch_win": "That's her again. I'm not telling her about this.",
+        "loss": "Yes, Mum. I WON. No, I'm not shouting."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Ninetales"
+    },
+    "Sand Admirer Saffron": {
+      "at": [
+        "Spot_7"
+      ],
+      "move": "idle_up",
+      "says": {
+        "meet": "I've been looking at this sand for two hours. I think it's moved. Nobody believes me.",
+        "repeat": "It moved again. It went left.",
+        "first_win": "You've left your footprints all over me.",
+        "rematch_win": "I'll rake myself up in a minute.",
+        "loss": "Lovely lines. Mine, I mean."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Oricorio_Yellow"
+    },
+    "Lantern Carrier Lysander": {
+      "at": [
+        "Spot_8"
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "I'm carrying a light for the festival. Nobody's told me when it is. I've been carrying it since June.",
+        "repeat": "It's warm, though. I'll say that for it.",
+        "first_win": "I've gone out.",
+        "rematch_win": "You're all puff, you are.",
+        "loss": "Light the way! It's that way! I think!"
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Pikachu_Ditto"
+    },
+    "Holiday Snapper Suzette": {
+      "at": [
+        "Spot_9"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "Could you stand there? No, there. Now could you not be in it?",
+        "repeat": "I've got 900 pictures of the tree. It blinked in most of them.",
+        "first_win": "I've cut my own head off again.",
+        "rematch_win": "You took that very well. I didn't.",
+        "loss": "Say, \"Cheese\"! I say it when I win!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 4
+      },
+      "sleeve": "Pikachu_Sky"
+    },
+    "Fan Seller Augustin": {
+      "at": [
+        "Spot_10"
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "I'm a fan maker. I'm my own biggest fan. That's the joke. I made it in the spring. The fan, and the joke.",
+        "repeat": "It's a slow trade. It's quicker if you wave it.",
+        "first_win": "That's taken the wind out of me.",
+        "rematch_win": "I've folded.",
+        "loss": "That went down a breeze!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 4
+      },
+      "sleeve": "Pokeball_1_2_Great"
+    },
+    "Guidebook Reader Lorraine": {
+      "at": [
+        "Spot_11"
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "It says here that the tree's on the left. So the book's upside down, or the city is.",
+        "repeat": "It says that you'll be friendly, and that you shut at five.",
+        "first_win": "It didn't mention that.",
+        "rematch_win": "I'll put a note in the margin.",
+        "loss": "Page 40! \"Visitors usually lose here!\""
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 4
+      },
+      "sleeve": "Pokemon_Blocks"
+    },
+    "Cat Counter Gaspard": {
+      "at": [
+        "Spot_12"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "There's eleven cats in this square. You can only see two. That's what they want.",
+        "repeat": "Twelve. One of them's a hat.",
+        "first_win": "They're all looking at me. They saw that.",
+        "rematch_win": "I've been knocked off the table.",
+        "loss": "That's one for the cats!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 4
+      },
+      "sleeve": "Pyukumuku"
+    },
+    "Canal Dipper Petunia": {
+      "at": [
+        "Spot_33"
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "I dropped my phone in here. I've found four phones. None of them's mine. One's ringing.",
+        "repeat": "It's for you.",
+        "first_win": "I'm in over my head.",
+        "rematch_win": "That was the deep end.",
+        "loss": "Got one! It's a win! And a boot!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 4
+      },
+      "sleeve": "Rocket_Giovanni"
+    },
+    "Barrow Puller Ferdie": {
+      "at": [
+        "Spot_50"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I pull people round the city in a cart. It's downhill to here. So that's everybody, and they won't get out.",
+        "repeat": "I've got a family of six in there. They've put curtains up.",
+        "first_win": "That's a flat tyre.",
+        "rematch_win": "I'll get out and walk.",
+        "loss": "Hold on to your hat! Oh. You haven't got one."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 4
+      },
+      "sleeve": "Spinarak"
+    },
+    "Moss Expert Demelza": {
+      "at": [
+        "Spot_25"
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "There's 40 kinds of moss in this wood. I've got a favourite. I can't say which. They're all listening.",
+        "repeat": "It's the third one. Don't look at it.",
+        "first_win": "I've been stood on.",
+        "rematch_win": "I'm soft and damp, and I've lost.",
+        "loss": "It grows on you, doesn't it?"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 8
+      },
+      "sleeve": "Sylveon"
+    },
+    "Bamboo Listener Ferdinanda": {
+      "at": [
+        "Spot_26"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "Shh. If you're very quiet, you can hear the bamboo grow. It creaks. It sounds like a door. It MIGHT be a door.",
+        "repeat": "It was a door.",
+        "first_win": "I didn't hear that coming.",
+        "rematch_win": "I heard it that time. It didn't help.",
+        "loss": "Hear that? That's me. I'm humming."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 8
+      },
+      "sleeve": "Type_Red"
+    },
+    "Lost Rambler Malcolm": {
+      "at": [
+        "Spot_28"
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "I'm not lost. I've been to this bench four times. If I was lost, I wouldn't know that.",
+        "repeat": "Five. We've got to know each other quite well, me and the bench.",
+        "first_win": "Now I'm lost.",
+        "rematch_win": "Back to the bench.",
+        "loss": "THAT'S the way! I've found something! It was a win!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 8
+      },
+      "sleeve": "Van_Gogh_Pikachu"
+    },
+    "Pond Painter Babette": {
+      "at": [
+        "Spot_31"
+      ],
+      "move": "idle_up",
+      "says": {
+        "meet": "I'm painting the pond. It's gone round the edge twice while I was doing the middle. I've painted a lamp instead.",
+        "repeat": "The lamp's moved.",
+        "first_win": "A brush with defeat. Sorry. I'm sorry.",
+        "rematch_win": "I'll paint over that.",
+        "loss": "That's going in a frame!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 8
+      },
+      "sleeve": "Wigglytuff"
+    },
+    "Rice Cake Champion Randolph": {
+      "at": [
+        "Spot_38"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I hold the record. 41 rice cakes in ten minutes. Nobody else has ever tried. I think that they saw my face.",
+        "repeat": "I've had 12 today. I'm resting.",
+        "first_win": "I'm stuffed.",
+        "rematch_win": "That's gone down the wrong way.",
+        "loss": "41 and a win! Somebody hold my trousers!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 8
+      },
+      "sleeve": "24_Pikachu"
+    },
+    "Firework Tester Velma": {
+      "at": [
+        "Spot_39"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Stand back! No, further! It's only a small one. The last one was only a small one. There used to be a shed.",
+        "repeat": "I've got both my eyebrows today. Look.",
+        "first_win": "Fizzled.",
+        "rematch_win": "That was a damp one.",
+        "loss": "WHOOSH! That's it! That's the noise!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 8
+      },
+      "sleeve": "Caterpie"
+    },
+    "Old Champion Montgomery": {
+      "at": [
+        "Spot_44"
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "I was the champion here in my day. It was a Wednesday. Take a card, any... no, that's the other thing I do.",
+        "repeat": "I've still got it. I can't remember where I put it.",
+        "first_win": "I'm retiring. Again. There's cake.",
+        "rematch_win": "That's my third retirement this week.",
+        "loss": "Still got it! It was in my other coat!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 12
+      },
+      "sleeve": "Charizard_ETB"
+    },
+    "Hedge Trimmer Hildegard": {
+      "at": [
+        "Spot_24"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "I'm cutting this one into a swan. It was going to be a horse. It was going to be a bigger horse.",
+        "repeat": "It's a potato now. It's a good potato.",
+        "first_win": "You've had a bit too much off the top.",
+        "rematch_win": "Snip. That's me.",
+        "loss": "Look at that! It's grown on me!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 12
+      },
+      "sleeve": "Dragonite_2"
+    },
+    "Net Mender Seamus": {
+      "at": [
+        "Spot_42"
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "This net's got a hole in it. They've all got holes in them, but this one's got a BIG hole in it.",
+        "repeat": "I've sewn it up. Now I can't get my hand out.",
+        "first_win": "You slipped right through.",
+        "rematch_win": "There's another hole. It's in my plan.",
+        "loss": "Caught you! Hang on. Stay there. I'll get the bucket."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 12
+      },
+      "sleeve": "Eeveelutions_8"
+    },
+    "Tea Drinker Doris": {
+      "at": [
+        "Spot_19"
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "I'll have a tea, then a cake, then another tea, for the cake. Then I'll be ready. Sit down, love. It's a long pot.",
+        "repeat": "There's a drop left. There's always a drop left.",
+        "first_win": "I'm all milk and no biscuit.",
+        "rematch_win": "It's gone cold.",
+        "loss": "Lovely. I'll pour."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 12
+      },
+      "sleeve": "Energies"
+    },
+    "Mime Student Fitzgerald": {
+      "at": [
+        "Spot_20"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "...! ...? He's in a box. He feels all round it. There's a door. He's very relieved.",
+        "repeat": "He's in the box again. He's got a chair in there now.",
+        "first_win": "He cries one big tear, and wipes it off with a very large hanky that isn't there.",
+        "rematch_win": "He leaves. He walks down some stairs. There aren't any stairs.",
+        "loss": "\"YES!\" he says. He puts his hand over his mouth."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 12
+      },
+      "sleeve": "Energy_Fire"
+    },
+    "Kite Flyer Josephina": {
+      "at": [
+        "Spot_49"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I've got three kites up. The red one's warm, the yellow one hums, and the blue one's brought me some snow.",
+        "repeat": "I've let go of one. It's still there. It waved.",
+        "first_win": "I've come down with a bump.",
+        "rematch_win": "It's in the tree. Everything I own's in that tree.",
+        "loss": "Look at it GO!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "city",
+        "min": 12
+      },
+      "sleeve": "Espeon_Umbreon_Constellations"
+    },
+    "Lamp Changer Rowan": {
+      "at": [
+        "Spot_17"
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "It takes one person to change a lamp. It takes nine to stand about saying that it's straight.",
+        "repeat": "It's not straight. I KNOW that it's not straight.",
+        "first_win": "That's the bulb gone.",
+        "rematch_win": "I'll do it in the dark, then.",
+        "loss": "Let there be light! There. No, it's flickering."
+      },
+      "requires": "flag: ex_minis",
+      "times": "M,A,E,N",
+      "sleeve": "Gholdengo_3"
+    },
+    "Thread Spinner Leocadia": {
+      "at": [
+        "Spot_29"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "I spin my own silk. Well. Trevor does. I hold the basket. He doesn't like to be watched.",
+        "repeat": "Trevor's working on a cardigan. It's got eight arms.",
+        "first_win": "I'm hanging by a thread.",
+        "rematch_win": "Trevor says that he'd have done that differently.",
+        "loss": "All sewn up! Say well done to Trevor."
+      },
+      "requires": "flag: ex_minis",
+      "times": "M,A,E,N",
+      "sleeve": "Katakana"
+    },
+    "Flower Arranger Ivy": {
+      "at": [
+        "Spot_35"
+      ],
+      "move": "idle_up",
+      "says": {
+        "meet": "Three flowers and a twig. It took me nine days. It was going to be four flowers, but I lost my nerve.",
+        "repeat": "I've moved the twig.",
+        "first_win": "I've wilted.",
+        "rematch_win": "I'll put myself in some water.",
+        "loss": "It's balanced! Nobody breathe!"
+      },
+      "requires": "flag: ex_minis",
+      "times": "M,A,E,N",
+      "sleeve": "Lucario"
+    },
+    "Herbal Expert Mortimer": {
+      "at": [
+        "Spot_30"
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "I make a tea that's good for everything. It tastes awful, so you know that it's working. It might only be awful.",
+        "repeat": "I tried it on a plant. It went to live next door.",
+        "first_win": "I need a sip of my own. I'd rather lose.",
+        "rematch_win": "That was bitter.",
+        "loss": "See? It works! I can't feel my tongue!"
+      },
+      "requires": "flag: ex_minis",
+      "times": "M,A,E,N",
+      "sleeve": "Magnezone"
+    },
+    "Kettle Collector Clarissa": {
+      "at": [
+        "Spot_21"
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "This one's iron. It weighs as much as I do. We went on the train together. I had to buy it a ticket.",
+        "repeat": "It got a window seat.",
+        "first_win": "I've boiled dry.",
+        "rematch_win": "I'll let that cool down.",
+        "loss": "It's whistling! It does that when it's proud!"
+      },
+      "requires": "flag: ex_minis",
+      "times": "M,A,E,N",
+      "sleeve": "Mew_ETB"
+    },
+    "Night Watchman Aloysius": {
+      "at": [
+        "Spot_22"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "I'm the night watchman. I can't sleep in the day, so I come and watch it as well. It's much the same. There's more ice cream.",
+        "repeat": "All's well. I've written it down. I write it down every time.",
+        "first_win": "I didn't see that. Don't tell anybody.",
+        "rematch_win": "I'll have to write that in the book.",
+        "loss": "All's well! It's VERY well!"
+      },
+      "requires": "flag: ex_minis",
+      "times": "M,A,E,N",
+      "sleeve": "Mix_Au_Lait"
+    },
+    "Squid Fisherman Herbert": {
+      "at": [
+        "Spot_46"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I caught one this big. No, this big. I'll need somebody else to hold their arms out as well.",
+        "repeat": "It was THIS big. You weren't here for the first bit. Stand over there.",
+        "first_win": "It got away.",
+        "rematch_win": "It got away, and it took my hat.",
+        "loss": "THIS big! You saw that!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 22
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Onions_Sir"
+    },
+    "Portrait Artist Seraphina": {
+      "at": [
+        "Spot_3"
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "I'll draw you in five minutes. I only do noses. I give people the nose, and they can do the rest at home.",
+        "repeat": "I've had complaints about the noses. They're very good noses. They're not THEIR noses.",
+        "first_win": "I'll rub that out.",
+        "rematch_win": "That's one for the bin.",
+        "loss": "A masterpiece! It's mostly nose!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 22
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "PikaPikachu_YE"
+    },
+    "Slow Walker Egbert": {
+      "at": [
+        "Spot_36"
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "I set off for the market on Sunday. I could see it from the start. It's not going anywhere, and nor am I, much.",
+        "repeat": "I've got as far as here. I'm going to have a sit down on the way to the sit down.",
+        "first_win": "That was a bit quick for me.",
+        "rematch_win": "Is it finished? I was still on the first bit.",
+        "loss": "Slow and steady! It's mostly slow!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 22
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Pikachu_Kzzzap_Black"
+    },
+    "Statue Impersonator Roger": {
+      "at": [
+        "Spot_43"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "... Don't tell anybody. I'm a statue. I've been here since nine. There was a pigeon. We don't talk about the pigeon.",
+        "repeat": "It came back. It's brought a twig.",
+        "first_win": "I'm not moved.",
+        "rematch_win": "I blinked, didn't I?",
+        "loss": "I moved! I punched the air! I'll have to start again!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 22
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Pikachus"
+    },
+    "Bath House Regular Thelma": {
+      "at": [
+        "Spot_23"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "I've been in the really hot one. I went in on Tuesday, and I came out a different colour. Lovely. Ten out of ten.",
+        "repeat": "I'm a prune. I'm a very relaxed prune.",
+        "first_win": "I've gone cold.",
+        "rematch_win": "That's my plug pulled out.",
+        "loss": "I'm steaming!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 22
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Pokeball_2"
+    },
+    "Bear Spotter Ludovic": {
+      "at": [
+        "Spot_27"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "I've been looking for bears all week. I haven't seen one. This big chap's been helping me. He's got a lovely coat.",
+        "repeat": "He's gone home for a sleep. He said that he'd be back in March.",
+        "first_win": "I can't bear it.",
+        "rematch_win": "I'll go and hibernate.",
+        "loss": "Roar! That's what he does. I'm learning."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 22
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Poliwrath"
+    },
+    "Nurse On Holiday Janice": {
+      "at": [
+        "Spot_14"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm on holiday. I'm not looking at your posture. I'm not. Put your shoulders back.",
+        "repeat": "How's the knee? You haven't told me about a knee. I can tell.",
+        "first_win": "I'll need a lie down and a jelly.",
+        "rematch_win": "Take two of those and call me in the morning.",
+        "loss": "All better! You're not. I am."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 28
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Raichu_Ditto"
+    },
+    "Karate Teacher Maximilian": {
+      "at": [
+        "Spot_15"
+      ],
+      "move": "idle_right",
+      "says": {
+        "meet": "First, we bow. Then you bow. Then I bow back. I once met somebody else who does that. We missed our lunch.",
+        "repeat": "We bow. No, after you. No, after YOU.",
+        "first_win": "I bow. I'm staying down here for a bit.",
+        "rematch_win": "My belt's come undone.",
+        "loss": "HAI! That's karate for, \"Sorry, was that your foot?\""
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 28
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Slowpoke_2"
+    },
+    "Sunrise Greeter Celestina": {
+      "at": [
+        "Spot_18"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "I come up here to say good morning to the sun. It's never said it back. I think that it's shy.",
+        "repeat": "I said good morning, and somebody said, \"What time is it?\" It was a man in a tent.",
+        "first_win": "The sun's gone in.",
+        "rematch_win": "I'll try again tomorrow. It's very reliable.",
+        "loss": "Good MORNING!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 28
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Starter_Blastoise"
+    },
+    "Ice Sculptor Astrid": {
+      "at": [
+        "Spot_16"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "I carved an ice swan in the square. It's a duck now. By teatime it'll be a puddle, with a note.",
+        "repeat": "It's a puddle. It's got a duck in it, so that's nice.",
+        "first_win": "I've melted.",
+        "rematch_win": "Drip.",
+        "loss": "Cool! That's the only one that I know."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 28
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Togepi_2"
+    },
+    "Boat Whistler Warren": {
+      "at": [
+        "Spot_47"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "If you whistle from here, something whistles back. I think that it's a wall. It's a very musical wall.",
+        "repeat": "It did a verse on its own this morning.",
+        "first_win": "I've run out of puff.",
+        "rematch_win": "It whistled at ME. I know when I'm being laughed at.",
+        "loss": "Listen! It's clapping! It might be waves."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 28
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Umbreon_Moon"
+    },
+    "Prank Victim Aldous": {
+      "at": [
+        "Spot_40"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "Something keeps taking my hat. It's this one. It gives me a different one back. I've been a sailor and a cook.",
+        "repeat": "I had a crown on this morning. I was quite sorry to see that one go.",
+        "first_win": "It's got my shoes.",
+        "rematch_win": "I'm going home in somebody's bonnet.",
+        "loss": "I won, and I've got a HAT!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 28
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Venusaur_Tropical"
+    },
+    "Stove Mender Bathsheba": {
+      "at": [
+        "Spot_37"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I mend the stoves on the stalls. I mended the apple man's. It does toast now. It ONLY does toast.",
+        "repeat": "He's put a sign up. He's a toast man. He seems happier.",
+        "first_win": "That's gone cold.",
+        "rematch_win": "I think that you've got to turn it off and on again. I mean me.",
+        "loss": "It's lit! Nobody touch anything!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 34
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "1_Default_English"
+    },
+    "Riddle Setter Balthazar": {
+      "at": [
+        "Spot_32"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "What has a bed, but never sleeps? It's a river. I shouldn't have said. I get excited.",
+        "repeat": "What gets wetter the more it dries? A towel. I've done it AGAIN.",
+        "first_win": "I don't get it.",
+        "rematch_win": "The answer's, \"Me\". The question's, \"Who lost?\"",
+        "loss": "What's got two thumbs, and just won? I'm not telling you! It's me!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 34
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Arcanine"
+    },
+    "Paper Folder Mirabel": {
+      "at": [
+        "Spot_34"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "I fold paper. That's a crane. That's a frog. That's my electricity bill. It's a very good frog, too.",
+        "repeat": "They've sent another bill. I've got a pond of them now.",
+        "first_win": "I've creased up.",
+        "rematch_win": "I've been folded.",
+        "loss": "And you pull the tail, and it WINS!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 34
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Charizard"
+    },
+    "Rock Balancer Peregrine": {
+      "at": [
+        "Spot_51"
+      ],
+      "move": "idle_left",
+      "says": {
+        "meet": "I put one stone on another stone. Then I put another one on. People cry. I don't know why. It's three stones.",
+        "repeat": "I'm on seven. Walk away slowly.",
+        "first_win": "And down it all comes.",
+        "rematch_win": "I'm the one at the bottom.",
+        "loss": "Eight! EIGHT! Oh, no, I shouted."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 34
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Chibis"
+    },
+    "Wave Counter Shona": {
+      "at": [
+        "Spot_48"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "4,011. 4,012. I'm counting the waves. I had to start again when somebody asked me the time. It was four thousand and something.",
+        "repeat": "7. Don't ask. A boat went past.",
+        "first_win": "I've lost count, AND I've lost.",
+        "rematch_win": "1.",
+        "loss": "4,013! That's a personal best!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "city",
+            "min": 34
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Eeveelutions"
+    }
+  }
+}

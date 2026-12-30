@@ -288,5 +288,23 @@
 		"Spotters": "Plane spotters' benches. Somebody's scratched the score into one. \"PLANES 2. BIRDS 611.\"",
 		"Lighthouse": "A lighthouse. It's switched off when a plane's coming, because the pilots keep following it.",
 		"Goldeen": "\"WIN A GOLDEEN\". There's only one left. It's doing very well."
+	},
+	"Holon_Mirage_Forest": {
+		"Platform": "A platform. The timetable says the next train's at 4.15. It doesn't say which year.",
+		"Wagon": "A wagon full of stones. A label says \"CURSED. THIS WAY UP.\"",
+		"Power_Tree": "The Power Tree. If you've dropped any Energy, it hands it back. It's never once asked where you found it.",
+		"Plane": "The blue plane. There's a branch in the left engine, with a nest on it, and somebody very cross in the nest.",
+		"Cloakroom": "A hollow tree with coat hooks in it. It's the cloakroom. Somebody's handed in a door.",
+		"Giant_Stump": "A giant stump. Somebody's counted the rings. There's a chalk mark at 412, and then \"lost count, sorry\".",
+		"Shelves": "A stump with shelves on it. They're mushrooms. Somebody's put a library book on one.",
+		"Cursed_Stone": "A cursed stone. If you've got a Poké-Power, it gives you a bit of a headache. If you haven't, it's lovely to lean on.",
+		"Carved_Stone": "Old carvings. Nobody can read them. The experts think it's either a warning or a bus timetable.",
+		"Igloo": "An igloo. There's a doormat, a bell, and a very small sign that says \"PLEASE SHUT THE DOOR\". There isn't a door.",
+		"Ice_Hole": "A hole in the ice. The water's 24 degrees. The ice isn't having it.",
+		"Strange_Cave": "The Strange Cave. If you shout \"hello\", it shouts \"who is it?\"",
+		"Amber": "A big lump of amber. There's something asleep in it. It's snoring, very, very slowly.",
+		"Tent": "A tent. The guy ropes have been here so long that something's nesting in the knots.",
+		"Arrows": "Four arrows. One says \"HOLON\". One says \"ALSO HOLON\". One says \"NOT HOLON\", and the last one says \"LUNCH\".",
+		"Old_Pool": "An old pool with steps. There's a coin at the bottom, and a note. \"IOU one wish.\""
 	}
 }

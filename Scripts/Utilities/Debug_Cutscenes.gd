@@ -272,7 +272,7 @@ static func entries() -> Array:
 			["Telling them about Mewtwo — at Alexander's house", "mewtwo_tell_alexander"],
 			["Telling them about Mewtwo — Ellie and Olly at home", "mewtwo_tell_couple"],
 		]],
-	] + _ex_entries()
+	] + _ex_entries() + _small_entries()
 
 
 ## The EX League and Holon: one group for each class of ExDays, named by its GROUP.
@@ -288,6 +288,15 @@ static func _ex_entries() -> Array:
 		for variant: String in variants:
 			groups[group].append([str(variants[variant]), "ex_%s@%s" % [id, variant]])
 	groups[ExHubCutscene.GROUP].append(["Talk to Wilma — the plane takes off", "plane_leaves"])
+	return groups.keys().map(func(group: String) -> Array: return [group, groups[group]])
+
+
+## The small scenes of everyday life, one group for each map.
+static func _small_entries() -> Array:
+	var groups := {}
+	for scene: Dictionary in SmallScene.scenes():
+		var group := "EVERYDAY — " + str(scene["map"]).replace("_", " ").to_upper()
+		groups.get_or_add(group, []).append([scene["title"], "small_" + scene["id"]])
 	return groups.keys().map(func(group: String) -> Array: return [group, groups[group]])
 
 
@@ -585,6 +594,8 @@ static func launch(id: String) -> void:
 		_:
 			if id.begins_with("day_"):
 				_silver_day(fam, id.trim_prefix("day_"))
+			elif id.begins_with("small_"):
+				_small(fam, id.trim_prefix("small_"))
 			elif id.begins_with("ex_"):
 				_ex(fam, id.trim_prefix("ex_"))
 			elif id.begins_with("gold_"):
@@ -708,6 +719,26 @@ static func _gold(fam: String, id: String) -> void:
 static func _second_player(fam: String) -> void:
 	_in_silver(fam, 12, "returned")
 	SecondPlayer.begin({"name": "Number Nine", "sprite": "1BrendanEmerald", "date_of_birth": "09/09"})
+
+
+## One small scene on the first day it can happen, with the player a few steps away.
+static func _small(fam: String, id: String) -> void:
+	var scene: Dictionary = SmallScene.scenes().filter(func(entry: Dictionary) -> bool: return entry["id"] == id)[0]
+	var day := int(str(scene.get("days", "2")).get_slice("-", 0))
+	var region: String = scene.get("region", Travel.HARBOUR)
+	if region == Travel.SILVER:
+		_in_silver(fam, maxi(day, 2), "settled")
+	elif region == Travel.GOLD:
+		_in_gold(fam, "aquarium", maxi(day, 2), "Morning")
+	else:
+		_post_intro(fam, day, "Morning")
+	var letter: String = str(scene.get("times", "M"))[0]
+	GameState.set_clock(GameState.get_date(), {"M": 9.0, "A": 13.0, "E": 18.0, "N": 21.0}[letter])
+	GameState.set_flag(SsAnneCutscene.SEEN_FLAG)
+	for other: Dictionary in SmallScene.scenes():
+		GameState.set_flag(SmallScene.SEEN % other["id"], other["id"] != id)
+	var at: Array = scene["at"]
+	_go_at(Travel.MAPS % scene["map"], Vector2(at[0], at[1]) + Vector2(0.0, 40.0), "up")
 
 
 ## One of ExDays' scenes, with every scene and flag it needs behind it.
@@ -840,6 +871,9 @@ static func _reset_story() -> void:
 		GameState.progress.erase(GoldDays.SEEN % id)
 	for id: String in ExDays.scenes():
 		GameState.progress.erase(ExDays.SEEN % id)
+	for scene: Dictionary in SmallScene.scenes():
+		GameState.progress.erase(SmallScene.SEEN % scene["id"])
+	GameState.progress.erase(SmallScene.SLOT_KEY)
 	GameState.progress["time_points"] = 0
 	GameState.forced_opponent_overrides = {}
 	GameState.clear_menu_return_state()

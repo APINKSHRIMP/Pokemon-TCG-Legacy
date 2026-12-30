@@ -2716,7 +2716,7 @@
       "message_colour": "orange",
       "friendly_name": "Clothilde",
       "npc_type": "food_seller",
-      "shop_id": "gold_inn_food"
+      "shop_id": "silver_restaurant"
     },
     "Gate Minder Isembard": {
       "sprite": "ExCity_01",
@@ -2728,7 +2728,7 @@
       "message_colour": "orange",
       "friendly_name": "Alf",
       "npc_type": "food_seller",
-      "shop_id": "gold_inn_food"
+      "shop_id": "silver_restaurant"
     },
     "Lantern Lighter Myfanwy": {
       "sprite": "ExCity_03",
@@ -2816,6 +2816,69 @@
       "sprite": "ExAir_08",
       "message_colour": "yellow",
       "friendly_name": "Wanda"
+    },
+    "Pilot Bessie": {
+      "sprite": "ExHolonForest_01",
+      "message_colour": "blue",
+      "friendly_name": "Bessie",
+      "npc_type": "pilot"
+    },
+    "Pack Seller Edie": {
+      "sprite": "ExHolonForest_02",
+      "message_colour": "orange",
+      "friendly_name": "Edie",
+      "npc_type": "shop",
+      "shop_id": "mirage_mart"
+    },
+    "Locker Keeper Hopkin": {
+      "sprite": "ExHolonForest_03",
+      "message_colour": "brown",
+      "friendly_name": "Hopkin"
+    },
+    "Fieldworker Olwyn": {
+      "sprite": "ExHolonForest_04",
+      "message_colour": "beige",
+      "friendly_name": "Olwyn"
+    },
+    "Stone Reader Selby": {
+      "sprite": "ExHolonForest_05",
+      "message_colour": "green",
+      "friendly_name": "Selby"
+    },
+    "Cave Caller Lyle": {
+      "sprite": "ExHolonForest_06",
+      "message_colour": "purple",
+      "friendly_name": "Lyle"
+    },
+    "Stationmaster Errol": {
+      "sprite": "ExHolonForest_07",
+      "message_colour": "navy",
+      "friendly_name": "Errol"
+    },
+    "Igloo Owner Ramsay": {
+      "sprite": "ExHolonForest_08",
+      "message_colour": "blue",
+      "friendly_name": "Ramsay"
+    },
+    "Patrol Leader Blanche": {
+      "sprite": "ExHolonForest_09",
+      "message_colour": "green",
+      "friendly_name": "Blanche"
+    },
+    "Scout Perry": {
+      "sprite": "ExHolonForest_10",
+      "message_colour": "green",
+      "friendly_name": "Perry"
+    },
+    "Cub Birdie": {
+      "sprite": "ExHolonForest_11",
+      "message_colour": "green",
+      "friendly_name": "Birdie"
+    },
+    "Moth Counter Vesper": {
+      "sprite": "ExHolonForest_12",
+      "message_colour": "purple",
+      "friendly_name": "Vesper"
     }
   },
   "opponents": {
@@ -11022,6 +11085,246 @@
       "cash_reward": "260",
       "message_colour": "lime",
       "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Rambler Gerard": {
+      "sprite": "ExHolonForest_13",
+      "deck": "Watch Your Step",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 01",
+      "stars": 3,
+      "cash_reward": "225",
+      "message_colour": "brown",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Boulder Climber Oonagh": {
+      "sprite": "ExHolonForest_14",
+      "deck": "That Rock Moved",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 02",
+      "stars": 3,
+      "cash_reward": "225",
+      "message_colour": "red",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)"
+    },
+    "Dog Walker Dermot": {
+      "sprite": "ExHolonForest_15",
+      "deck": "The Cat Knows The Way",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 03",
+      "stars": 3,
+      "cash_reward": "225",
+      "message_colour": "wine",
+      "music": "Medium Battle 5 (PMDX Mt Steel)"
+    },
+    "Leaf Sweeper Delia": {
+      "sprite": "ExHolonForest_16",
+      "deck": "Leaf It To Me",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 04",
+      "stars": 3,
+      "cash_reward": "225",
+      "message_colour": "orange",
+      "music": "Medium_battle 2 (PMDTD Amp Plains)"
+    },
+    "Puddle Tester Merle": {
+      "sprite": "ExHolonForest_17",
+      "deck": "Don't Step In That",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 05",
+      "stars": 3,
+      "cash_reward": "225",
+      "message_colour": "yellow",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Lamp Lighter Irma": {
+      "sprite": "ExHolonForest_18",
+      "deck": "The Torch Needs Batteries",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 06",
+      "stars": 3,
+      "cash_reward": "225",
+      "message_colour": "navy",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)"
+    },
+    "Explorer Cassius": {
+      "sprite": "ExHolonForest_19",
+      "deck": "We've Been Here Ages",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 07",
+      "stars": 3,
+      "cash_reward": "225",
+      "message_colour": "white",
+      "music": "Medium Battle 5 (PMDX Mt Steel)"
+    },
+    "Picnicker Myra": {
+      "sprite": "ExHolonForest_20",
+      "deck": "Campfire Rules",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 08",
+      "stars": 3,
+      "cash_reward": "225",
+      "message_colour": "pink",
+      "music": "Medium_battle 2 (PMDTD Amp Plains)"
+    },
+    "Angler Osmond": {
+      "sprite": "ExHolonForest_21",
+      "deck": "It Was This Big",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 09",
+      "stars": 3,
+      "cash_reward": "225",
+      "message_colour": "beige",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Birdwatcher Linnet": {
+      "sprite": "ExHolonForest_22",
+      "deck": "Lost The Butterfly",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 10",
+      "stars": 3,
+      "cash_reward": "225",
+      "message_colour": "green",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)"
+    },
+    "Surveyor Honor": {
+      "sprite": "ExHolonForest_23",
+      "deck": "North Is Everywhere",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 11",
+      "stars": 3,
+      "cash_reward": "225",
+      "message_colour": "grey",
+      "music": "Medium Battle 5 (PMDX Mt Steel)"
+    },
+    "Stargazer Rosina": {
+      "sprite": "ExHolonForest_24",
+      "deck": "What Time Is It",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 12",
+      "stars": 3,
+      "cash_reward": "225",
+      "message_colour": "navy",
+      "music": "Medium_battle 2 (PMDTD Amp Plains)"
+    },
+    "Plumber Amory": {
+      "sprite": "ExHolonForest_25",
+      "deck": "Twice The Current",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 13",
+      "stars": 3,
+      "cash_reward": "225",
+      "message_colour": "blue",
+      "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
+    },
+    "Metal Collector Roscoe": {
+      "sprite": "ExHolonForest_26",
+      "deck": "Compass Trouble",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 14",
+      "stars": 3,
+      "cash_reward": "225",
+      "message_colour": "orange",
+      "music": "jazzy_battle (PTCG Grass Lightning Club)"
+    },
+    "Fossil Finder Averil": {
+      "sprite": "ExHolonForest_27",
+      "deck": "Older Than The Path",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 15",
+      "stars": 4,
+      "cash_reward": "250",
+      "message_colour": "beige",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Ghost Hunter Wolfgang": {
+      "sprite": "ExHolonForest_28",
+      "deck": "Something Behind You",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 16",
+      "stars": 4,
+      "cash_reward": "250",
+      "message_colour": "black",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Beetle Keeper Rafe": {
+      "sprite": "ExHolonForest_29",
+      "deck": "Found It Under A Rock",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 17",
+      "stars": 4,
+      "cash_reward": "250",
+      "message_colour": "green",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Mushroom Picker Clemency": {
+      "sprite": "ExHolonForest_30",
+      "deck": "Whatever You're Having",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 18",
+      "stars": 4,
+      "cash_reward": "250",
+      "message_colour": "red",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Nearly There Algernon": {
+      "sprite": "ExHolonForest_31",
+      "deck": "Just Round This Bend",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 19",
+      "stars": 4,
+      "cash_reward": "250",
+      "message_colour": "green",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Ice Skater Arabella": {
+      "sprite": "ExHolonForest_32",
+      "deck": "Ice To Meet You",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 20",
+      "stars": 4,
+      "cash_reward": "250",
+      "message_colour": "blue",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Doll Mender Agnetha": {
+      "sprite": "ExHolonForest_33",
+      "deck": "Who's Got My Doll",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 21",
+      "stars": 4,
+      "cash_reward": "250",
+      "message_colour": "wine",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Cartographer Jolyon": {
+      "sprite": "ExHolonForest_34",
+      "deck": "Round In Circles",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 22",
+      "stars": 4,
+      "cash_reward": "250",
+      "message_colour": "white",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Geologist Winthrop": {
+      "sprite": "ExHolonForest_35",
+      "deck": "Three Big Rocks",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 23",
+      "stars": 4,
+      "cash_reward": "250",
+      "message_colour": "brown",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Tree Hugger Unity": {
+      "sprite": "ExHolonForest_36",
+      "deck": "Hold On Tight",
+      "prize_cards": 5,
+      "coin_reward": "Holon Forest 24",
+      "stars": 4,
+      "cash_reward": "250",
+      "message_colour": "green",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
     }
   }
 }

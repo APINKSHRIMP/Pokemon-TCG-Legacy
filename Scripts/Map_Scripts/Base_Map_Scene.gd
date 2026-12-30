@@ -363,6 +363,7 @@ func _ready():
 	Dolls.fill(self)
 	if not ExDays.begin_on(self) and not SilverStory.begin_on(self) and not GoldDays.begin_on(self) and not SilverDays.begin_on(self):
 		IslandStory.begin_on(self)
+		SmallScene.wait_on(self)
 
 	if MapManager.sail_arrival_pending:
 		MapManager.sail_arrival_pending = false

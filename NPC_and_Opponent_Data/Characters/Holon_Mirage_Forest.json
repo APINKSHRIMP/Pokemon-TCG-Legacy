@@ -1,0 +1,666 @@
+{
+  "map": "Holon_Mirage_Forest",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 1,
+    "loop": {
+      "from": 1,
+      "period": 1
+    }
+  },
+  "npcs": {
+    "MR.DEBUG": {
+      "at": [116, 1500],
+      "move": "idle_down",
+      "says": {
+        "meet": "I AM MR.DEBUG",
+        "repeat": "I AM MR.DEBUG"
+      },
+      "times": "M,A,E,N"
+    },
+    "Pilot Bessie": {
+      "at": "Pilot",
+      "move": "idle_down",
+      "says": {
+        "meet": "Back to the EX League? I've left the engine running. I couldn't work out how to stop it. Shall we go?",
+        "repeat": "I've been round the plane twice. There's only one of it. That's a good start."
+      },
+      "times": "M,A,E,N"
+    },
+    "Pack Seller Edie": {
+      "at": "Packs",
+      "move": "idle_down",
+      "says": {
+        "meet": "Packs! Fresh packs! I set up here to catch people on their way in. Nobody's got out yet, so I catch them all day.",
+        "repeat": "Have a pack, dear. You can always follow the wrappers back."
+      },
+      "times": "M,A,E,N"
+    },
+    "Locker Keeper Hopkin": {
+      "at": "Locker",
+      "move": "idle_down",
+      "says": {
+        "meet": "Your cards are quite safe. They're on the third hook. Next to the door.",
+        "repeat": "No, the door's not locked. It isn't on anything."
+      },
+      "times": "M,A,E,N",
+      "reactions": [
+        {
+          "id": "mini",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_mini_forest"
+            }
+          ],
+          "first": "You beat Algernon? He handed in an umbrella on his way past. He said he'd be ten minutes. That was Tuesday.",
+          "after": "It's a nice umbrella. I'm going to give it one more week."
+        }
+      ]
+    },
+    "Fieldworker Olwyn": {
+      "at": "w1",
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm studying the top of this tree. I've been at it for nine years. So far, it's leaves.",
+        "repeat": "Leaf. Leaf. Leaf. Oh! No. Leaf."
+      },
+      "times": "M,A,E,N"
+    },
+    "Stone Reader Selby": {
+      "at": "w2",
+      "move": "idle_down",
+      "says": {
+        "meet": "I've translated the first line! It says, \"PLEASE\". I'm very excited about the next one.",
+        "repeat": "It could be \"PLEASE BEWARE\". It could be \"PLEASE KEEP OFF THE GRASS\". We're standing on the grass."
+      },
+      "times": "M,A,E,N",
+      "reactions": [
+        {
+          "id": "mini",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_mini_forest"
+            }
+          ],
+          "first": "I've got the second line! It says \"MIND\". \"PLEASE MIND\". Please mind WHAT?",
+          "after": "I tripped over it on the way to tell you. It says \"THE STONE\"."
+        }
+      ]
+    },
+    "Cave Caller Lyle": {
+      "at": "w3",
+      "move": "idle_down",
+      "says": {
+        "meet": "HELLO! ...It says \"who is it?\" I say \"it's Lyle!\" And it says \"Lyle who?\" It's the best cave.",
+        "repeat": "I told it a joke. It said it'd heard it. It must've been me, yesterday."
+      },
+      "times": "M,A,E"
+    },
+    "Stationmaster Errol": {
+      "at": "w4",
+      "move": "idle_down",
+      "says": {
+        "meet": "The 4.15's running a bit late. About sixty years. Would you like to sit down?",
+        "repeat": "I'm not worried. If I leave now, it'll come."
+      },
+      "times": "M,A,E,N"
+    },
+    "Igloo Owner Ramsay": {
+      "at": "w5",
+      "move": "idle_down",
+      "says": {
+        "meet": "I moved here for the weather. It's only this bit. If you take four steps that way, you'll want a sun hat.",
+        "repeat": "Do shut the door on your way out. I know. I KNOW there isn't one."
+      },
+      "times": "M,A,E,N"
+    },
+    "Patrol Leader Blanche": {
+      "at": "g1",
+      "move": "idle_down",
+      "says": {
+        "meet": "We aren't lost. We're having a walk. It's a long walk. It's got a night in it.",
+        "repeat": "Everybody's here. One, two... Perry, stand still. Two. That's everybody."
+      },
+      "times": "M,A,E,N",
+      "reactions": [
+        {
+          "id": "mini",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_mini_forest"
+            }
+          ],
+          "first": "We can go home now! We've voted. We're having one more go round the tree.",
+          "after": "It's a lovely tree. You don't notice, when you're not lost."
+        }
+      ]
+    },
+    "Scout Perry": {
+      "at": "g2",
+      "move": "idle_down",
+      "says": {
+        "meet": "I said that we should turn left. Nobody listened. Then we turned left. It was wrong.",
+        "repeat": "I've got a badge for map reading. I found it. It was on the floor."
+      },
+      "times": "M,A,E"
+    },
+    "Cub Birdie": {
+      "at": "g3",
+      "move": "idle_down",
+      "says": {
+        "meet": "I know the way out. It's by the pink grass. Nobody's asked me.",
+        "repeat": "They still haven't asked me. I'm having a biscuit."
+      },
+      "times": "M,A,E"
+    },
+    "Moth Counter Vesper": {
+      "at": "n1",
+      "move": "idle_down",
+      "says": {
+        "meet": "Shh. Two hundred and six. Two hundred and... was that one, or was that dust?",
+        "repeat": "Two hundred and seven. I'm counting the dust."
+      },
+      "times": "E,N"
+    }
+  },
+  "opponents": {
+    "Rambler Gerard": {
+      "at": [
+        "a1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I've walked this wood for years. I know every tree. That one's Kevin. That one's also Kevin.",
+        "repeat": "Morning! It's always morning under here. It's one of the problems.",
+        "first_win": "I took a wrong turn in the middle. It's what I do.",
+        "rematch_win": "I took the same wrong turn. At least I know it now.",
+        "loss": "Straight there, with no stops! That's never happened to me before."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Eeveelutions_2"
+    },
+    "Boulder Climber Oonagh": {
+      "at": [
+        "a2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I sat on a rock for my lunch. It had its lunch as well. We shared a table.",
+        "repeat": "Is this one a rock? Poke it. You poke it.",
+        "first_win": "They just rolled away! I'd only just got them comfy.",
+        "rematch_win": "I think that they roll slower for you.",
+        "loss": "Rocks! They don't look like much. That's how they get you."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Eeveelutions_ETB_4"
+    },
+    "Dog Walker Dermot": {
+      "at": [
+        "a3"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I came in with a dog. I've got a cat now. I don't ask questions, in here.",
+        "repeat": "She's a very good cat. She fetches. I do wonder.",
+        "first_win": "She's walked off! She does that. She's coming back. No, that's a different one.",
+        "rematch_win": "Two cats, now. I came in with a DOG.",
+        "loss": "Good girl! See? She even shook hands."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Energy_Darkness"
+    },
+    "Leaf Sweeper Delia": {
+      "at": [
+        "a4"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm sweeping the forest. I started at that end. It's behind me again. It's always behind me.",
+        "repeat": "I did this bit this morning. LOOK at it.",
+        "first_win": "All over the floor. You can clear those up yourself.",
+        "rematch_win": "I'd only just got them into a pile!",
+        "loss": "Swept away! I've waited all year to say that."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Energy_Psychic"
+    },
+    "Puddle Tester Merle": {
+      "at": [
+        "a5"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "This puddle's fine. That one goes up to your knee. That one isn't a puddle, and it's got eyes.",
+        "repeat": "I found a new one! I'm still in it.",
+        "first_win": "My sock's come off. It's stuck. It's stayed on its own.",
+        "rematch_win": "The other sock! They're together again now.",
+        "loss": "You stepped in it! Everybody steps in it!"
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Gardevoir"
+    },
+    "Lamp Lighter Irma": {
+      "at": [
+        "a6"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "There are thirty-eight lamps in this wood. I light one, and I walk to the next one. By the last one, the first one's out.",
+        "repeat": "Thirty-eight. I've not sat down since March.",
+        "first_win": "It's gone dark. No, I had my eyes shut. I didn't want to see it.",
+        "rematch_win": "You've blown me out again. I've only got so many matches.",
+        "loss": "Bright as a button! Hold this lamp. I'm having a sit."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Jigglypuff"
+    },
+    "Explorer Cassius": {
+      "at": [
+        "b1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm the first person who's ever stood here! Look! There's no... whose sandwich is that?",
+        "repeat": "I'm the second person who's ever stood here.",
+        "first_win": "Beaten! I'll name this spot after it. It's already got a name. It's the same one.",
+        "rematch_win": "I'm calling it Spot Two.",
+        "loss": "A discovery! I've discovered that I'm quite good!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "forest",
+        "min": 3
+      },
+      "sleeve": "Latias_Latios_3"
+    },
+    "Picnicker Myra": {
+      "at": [
+        "b2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Rule one, no running round the fire. Rule two, no more marshmallows. I had to put that in after Friday.",
+        "repeat": "Rule three's new. It's about YOU.",
+        "first_win": "You've put my fire out! It's in the rules. It's under \"do not\".",
+        "rematch_win": "Out again. I'm eating them cold.",
+        "loss": "And THAT'S why there's a rule four!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "forest",
+        "min": 3
+      },
+      "sleeve": "Machamp"
+    },
+    "Angler Osmond": {
+      "at": [
+        "b3"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I caught a Wailord in that hole. I had to put it back. I couldn't get it back up the hole to put it back.",
+        "repeat": "It's a small hole. It was a big day.",
+        "first_win": "The one that got away. That's all of them, that is.",
+        "rematch_win": "I'm telling everybody that you were THIS big.",
+        "loss": "Got you! Hold still. I need a photo, or they'll never believe me."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "forest",
+        "min": 3
+      },
+      "sleeve": "Mew_3"
+    },
+    "Birdwatcher Linnet": {
+      "at": [
+        "b4"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Shh! There's a very rare bird in that tree. It's a leaf. It's a very rare leaf.",
+        "repeat": "I've seen it again! It's fallen off.",
+        "first_win": "It flew away. I mean that. The whole deck, it was the wind.",
+        "rematch_win": "I'm not even looking at birds now. I'm watching YOU.",
+        "loss": "Spotted! I'm putting you in the book. You're between the owl and the other owl."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "forest",
+        "min": 3
+      },
+      "sleeve": "Mewtwo_Silhouette"
+    },
+    "Surveyor Honor": {
+      "at": [
+        "c1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "My compass goes round and round in here. I've put a pencil through it. It's a very good fan.",
+        "repeat": "North's that way. And that way. I've written down both.",
+        "first_win": "According to this, I won. It's upside down. No. It isn't.",
+        "rematch_win": "I've measured it. You're forty percent better, and I'm slightly to the left.",
+        "loss": "North! I KNEW it was one of them!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "forest",
+        "min": 6
+      },
+      "sleeve": "Ninetales"
+    },
+    "Stargazer Rosina": {
+      "at": [
+        "c2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "You can't see the stars from here. You can't see the sky from here. I'm starting to think I should've asked.",
+        "repeat": "I can see one! It's Vesper's lamp.",
+        "first_win": "The stars said that I'd win. I couldn't see them. I made it up.",
+        "rematch_win": "I'm going to buy a watch.",
+        "loss": "It was written in the stars! Somewhere up there. Behind Kevin."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "forest",
+        "min": 6
+      },
+      "sleeve": "Oricorio_Yellow"
+    },
+    "Plumber Amory": {
+      "at": [
+        "c3"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Somebody rang about a leak. It's a pool. I said \"it's a pool\". They said \"well, it's WET\".",
+        "repeat": "I've had a proper look. It's still a pool.",
+        "first_win": "That'll be the washers. It's always the washers.",
+        "rematch_win": "I'm sending you the bill for that one.",
+        "loss": "Tightened that right up! It'll last you twenty years."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "forest",
+        "min": 6
+      },
+      "sleeve": "Pikachu_Ditto"
+    },
+    "Metal Collector Roscoe": {
+      "at": [
+        "c4"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm the reason that all of the compasses are wrong. I've got four hundred spoons in this coat.",
+        "repeat": "Don't stand too close. You'll lose your keys.",
+        "first_win": "That was the wrong pocket. I threw spoons at you, at one point.",
+        "rematch_win": "I've dropped a fork. I didn't know I HAD a fork.",
+        "loss": "CLANG! That's what that was. That was a clang."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "forest",
+        "min": 6
+      },
+      "sleeve": "Pikachu_Sky"
+    },
+    "Fossil Finder Averil": {
+      "at": [
+        "d1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I dug this up on Monday. It's two hundred million years old, and it's already bitten me.",
+        "repeat": "It's settling in. It's eaten my lunch, and the box.",
+        "first_win": "I'm putting them back in the ground. They need a rest.",
+        "rematch_win": "They aren't what they were. They were in charge of the sea, once.",
+        "loss": "Two hundred million years, and they've still got it!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "forest",
+        "min": 10
+      },
+      "sleeve": "Pokeball_1_2_Great"
+    },
+    "Ghost Hunter Wolfgang": {
+      "at": [
+        "d2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I've hunted ghosts for eleven years, and I've never seen one. The tall lady who comes with me hasn't, either.",
+        "repeat": "What tall lady? The one behind... oh. She was there a minute ago.",
+        "first_win": "I felt a chill. No, that's the ice. It's just over there.",
+        "rematch_win": "Even she's laughing at me now.",
+        "loss": "Boo! Sorry. I've wanted to do that for eleven years."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "forest",
+        "min": 10
+      },
+      "sleeve": "Pokemon_Blocks"
+    },
+    "Beetle Keeper Rafe": {
+      "at": [
+        "d3"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I looked under a rock, and THIS was there! I put the rock back. It'd already seen me.",
+        "repeat": "I've named it Susan. It's got eight blades, and it likes grapes.",
+        "first_win": "Susan's sulking. She's gone back under.",
+        "rematch_win": "She won't come out until you've said sorry.",
+        "loss": "SUSAN! Drop it. Drop the player, Susan."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "forest",
+        "min": 10
+      },
+      "sleeve": "Pyukumuku"
+    },
+    "Mushroom Picker Clemency": {
+      "at": [
+        "d4"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "The green ones are safe. The gold ones are safe. The small ones make you talk to trees. Kevin says hello.",
+        "repeat": "Kevin's asking after you.",
+        "first_win": "I had a small one with my breakfast. I thought that you were winning since Tuesday.",
+        "rematch_win": "Kevin SAID that you'd win. He's very smug about it.",
+        "loss": "Lovely! Would you like one for the road? No? Kevin said that you'd say that."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "forest",
+        "min": 10
+      },
+      "sleeve": "Rocket_Giovanni"
+    },
+    "Nearly There Algernon": {
+      "at": [
+        "Algernon"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "You've caught me at a good moment. I'm nearly there! I've been nearly there since Tuesday.\nA quick game? You can walk with me afterwards. It's ten minutes. It's always ten minutes.",
+        "repeat": "Ten minutes, I should think. Shall we have a game first?",
+        "first_win": "Well, that's that. I'd better get on. It's...\nIs that grass PINK?\nIt's been behind the tent. It's been behind the tent since TUESDAY.",
+        "rematch_win": "I could've gone home. I went as far as the pink, and I came back for my mug.",
+        "loss": "There! And I'm nearly there, as well! It's my day!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "forest",
+        "min": 15
+      },
+      "sleeve": "Spinarak"
+    },
+    "Ice Skater Arabella": {
+      "at": [
+        "e1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I can do a spin! Watch! ...I can't stop doing a spin!",
+        "repeat": "I've stopped! I've been sick, but I've stopped.",
+        "first_win": "I slipped. I'm on ICE. I've got an excuse all day long.",
+        "rematch_win": "I slipped again. I'm getting good at it.",
+        "loss": "And she lands it! The crowd goes wild! That's you. Go wild."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_mini_forest"
+          },
+          {
+            "type": "area_wins",
+            "area": "forest",
+            "min": 16
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Sylveon"
+    },
+    "Doll Mender Agnetha": {
+      "at": [
+        "e2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I mend lost dolls. This one's Margaret. I sewed her mouth back on, and now she won't be quiet.",
+        "repeat": "Margaret says you've got a kind face. She wants it back.",
+        "first_win": "Margaret's furious. I'd leave by the big path, if I were you.",
+        "rematch_win": "She's written your name down. I didn't know that she could write.",
+        "loss": "Margaret! Don't gloat. It isn't nice."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_mini_forest"
+          },
+          {
+            "type": "area_wins",
+            "area": "forest",
+            "min": 16
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Type_Red"
+    },
+    "Cartographer Jolyon": {
+      "at": [
+        "e3"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I drew the map of this wood! It's a circle. I was here for a month before I noticed.",
+        "repeat": "I'm doing a new map. It's a bigger circle.",
+        "first_win": "I had it all planned out. The plan was a circle.",
+        "rematch_win": "Back where I started! That's what the map says.",
+        "loss": "You came at me from behind, and I was there as well! That's circles for you."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_mini_forest"
+          },
+          {
+            "type": "area_wins",
+            "area": "forest",
+            "min": 16
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Van_Gogh_Pikachu"
+    },
+    "Geologist Winthrop": {
+      "at": [
+        "e4"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I've got three rocks. One's cold, one's heavy, and one keeps looking at me.",
+        "repeat": "They've moved in the night. I've drawn round them now.",
+        "first_win": "Beaten on rocks! I'm a doctor of ROCKS!",
+        "rematch_win": "I'll put it in my paper. It'll be a small paper.",
+        "loss": "Rock solid! I've got a whole book of those. Nobody's asked me to stop, because nobody's come."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_mini_forest"
+          },
+          {
+            "type": "area_wins",
+            "area": "forest",
+            "min": 16
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Wigglytuff"
+    },
+    "Tree Hugger Unity": {
+      "at": [
+        "e5"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I hug one tree every day. This one takes a week. I'm on the other side by Thursday.",
+        "repeat": "I'd hug you, but I'm booked until spring.",
+        "first_win": "I'm not upset. I'm going to go and hold something with bark on it.",
+        "rematch_win": "The tree says that you were very good. I'm not speaking to the tree.",
+        "loss": "Come here! No? Alright. It's your loss. It's actually your loss!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_mini_forest"
+          },
+          {
+            "type": "area_wins",
+            "area": "forest",
+            "min": 16
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "24_Pikachu"
+    }
+  }
+}

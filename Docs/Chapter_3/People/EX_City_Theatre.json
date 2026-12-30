@@ -1,0 +1,229 @@
+{
+ "map": "EX_City_Theatre",
+ "area": "city",
+ "code": "Theatre",
+ "coin": "EX Theatre",
+ "emblems": [
+  "fan",
+  "lantern"
+ ],
+ "waves": [
+  0,
+  4,
+  8,
+  12,
+  0,
+  22,
+  28,
+  34
+ ],
+ "npcs": [
+  {
+   "name": "Stage Director Lancelot",
+   "look": "m 2 ginger|classy wine|formal black|light|beret|microphone 23",
+   "colour": "dark_red",
+   "at": "Stage_Foot",
+   "move": "idle_down",
+   "times": "M,A,E,N",
+   "says": {
+    "meet": "It's a play about an Eevee who can't decide. It's five hours long. It was two, but then it wouldn't decide.",
+    "repeat": "We've got everything but a lead. The lead's under a cushion somewhere, licking its foot."
+   },
+   "reactions": [
+    {
+     "id": "boss",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_boss_city"
+      }
+     ],
+     "first": "The papers loved it! \"An evening\", it says. I'm having that framed.",
+     "after": "We're doing it again tomorrow, with a different ending. We don't know what it is. Nor does it."
+    }
+   ]
+  },
+  {
+   "name": "Seat Finder Millicent",
+   "look": "f 1 black|classy black|classy black|light|ribbon|lantern 40",
+   "colour": "light_pink",
+   "at": [
+    170,
+    316
+   ],
+   "move": "idle_right",
+   "times": "A,E,N",
+   "says": {
+    "meet": "Tickets, please. Row C's that one. I know that they're only cushions. I've got a torch and a job.",
+    "repeat": "Mind the step. There isn't one. I like to say it."
+   }
+  }
+ ],
+ "opponents": [
+  {
+   "name": "City Leader Misty",
+   "sprite": "Ex_Gym_Leader_Misty",
+   "colour": "aqua",
+   "at": "Stage_Left",
+   "move": "idle_down",
+   "stars": 5,
+   "prizes": 6,
+   "deck": "I'm On My Holidays",
+   "wave": 8,
+   "requires": "flag: ex_minis",
+   "cards": "4 ex6-82, 1 ex6-50, 4 ex6-104, 3 ex6-67, 3 ex6-109, 1 ex10-115, 4 ex2-88, 4 ex6-88, 3 ex5-92, 3 ex10-89, 3 ex1-86, 2 ex6-102, 2 ex6-97, 1 ex6-90, 3 ex3-88, 19 ex1-106",
+   "effects": [
+    {
+     "type": "weakness_multiplier",
+     "pokemon_type": "Water",
+     "multiplier": 3,
+     "applies_to": "opponent"
+    },
+    {
+     "type": "type_damage_bonus",
+     "pokemon_type": "Water",
+     "amount": 20,
+     "applies_to": "opponent"
+    }
+   ],
+   "says": {
+    "meet": "I'm on HOLIDAY. I came to look at boats. Then somebody gave me a fan and a script. Well, I'm up here now. Shall we give them a proper match? Front row, you'll get wet.",
+    "repeat": "Encore? Oh, go on. I've still got sand in my shoes.",
+    "first_win": "That's a wrap! I've been washed off the stage! Oh, that was FUN.",
+    "rematch_win": "Again! You're worse than the sea for getting everywhere.",
+    "loss": "Take a bow! No, I meant me."
+   }
+  },
+  {
+   "name": "City Leader Sabrina",
+   "sprite": "Ex_Gym_Leader_Sabrina",
+   "colour": "purple",
+   "at": "Stage_Right",
+   "move": "idle_down",
+   "stars": 5,
+   "prizes": 6,
+   "deck": "I've Read The Ending",
+   "wave": 8,
+   "requires": "flag: ex_minis",
+   "cards": "4 ex6-63, 2 ex6-34, 3 ex6-108, 3 ex10-55, 2 ex10-102, 2 ex6-110, 2 ex6-111, 4 ex2-88, 4 ex6-88, 3 ex5-92, 3 ex10-89, 3 ex3-88, 2 ex1-86, 2 ex6-102, 2 ex6-97, 1 ex6-90, 18 ex1-107",
+   "effects": [
+    {
+     "type": "ignore_resistance",
+     "pokemon_type": "Psychic",
+     "applies_to": "opponent"
+    },
+    {
+     "type": "type_damage_bonus",
+     "pokemon_type": "Psychic",
+     "amount": 10,
+     "applies_to": "opponent"
+    }
+   ],
+   "says": {
+    "meet": "I knew that they'd ask us. I packed a costume. Misty thinks that it was a coincidence. I also know how this match ends. I'm not telling you. It's rude to talk in a theatre.",
+    "repeat": "You're back. I'd kept your seat warm. I sat in it.",
+    "first_win": "That isn't how it ended when I looked. How lovely. I haven't had a surprise since March.",
+    "rematch_win": "Another surprise. I might have to start writing these down.",
+    "loss": "That's the ending that I saw. I'd hoped for a song."
+   }
+  },
+  {
+   "name": "Understudy Lucasta",
+   "look": "f 2 purple|v-neck purple|ribbon skirt pink|light|ribbon|notebook 24",
+   "colour": "purple",
+   "at": "Seat_4",
+   "move": "idle_up",
+   "stars": 3,
+   "prizes": 5,
+   "deck": "Just In Case",
+   "core": "3 ex6-4, 3 ex6-14+, 3 ex6-25+",
+   "says": {
+    "meet": "I'm the understudy. I know every part. I'm not saying that I'd LIKE Umeko to have a cold. I've brought her an ice cream, that's all.",
+    "repeat": "She's fine. She's as strong as a horse. I know the horse's lines, too.",
+    "first_win": "I forgot my line. It was, \"I win.\"",
+    "rematch_win": "I've been written out.",
+    "loss": "My big moment! Is anybody filming this?"
+   },
+   "wave": 3
+  },
+  {
+   "name": "Front Row Fan Beauregard",
+   "look": "m 1 blond|formal black|formal black|light|ribbon|cards 45",
+   "colour": "yellow",
+   "at": "Seat_1",
+   "move": "idle_up",
+   "stars": 3,
+   "prizes": 5,
+   "deck": "Third Time This Week",
+   "core": "3 ex6-9+, 3 ex6-106+, 2 ex6-19",
+   "says": {
+    "meet": "I've seen it 30 times. I cry at the same bit. It's when they sell the ice creams, and there's only mint left.",
+    "repeat": "31. There was only mint.",
+    "first_win": "I'm in bits. Good bits. It was very moving.",
+    "rematch_win": "I'd like my money back.",
+    "loss": "BRAVO! That was for me."
+   },
+   "wave": 4
+  },
+  {
+   "name": "Prop Maker Gwendolen",
+   "look": "f 4 brown|jumpsuit blue|jumpsuit blue|medium|headband|basket 6",
+   "colour": "dark_blue",
+   "at": "Seat_12",
+   "move": "idle_up",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "It's Made Of Cardboard",
+   "core": "3 ex10-116+, 3 ex10-12+, 2 ex10-15",
+   "says": {
+    "meet": "I made that tree. I made those rocks. I made the sandwiches. Somebody ate one. They said that it was fine.",
+    "repeat": "They've had another one. I'm using cheaper cardboard now.",
+    "first_win": "I've come unstuck.",
+    "rematch_win": "That needs more glue.",
+    "loss": "It held! It's only tape, but it HELD!"
+   },
+   "wave": 5,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Curtain Puller Kelvin",
+   "look": "m 3 brown|t-shirt green|jeans black|dark|beanie purple|rope 25",
+   "colour": "green",
+   "at": "Seat_16",
+   "move": "idle_up",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Up Or Down",
+   "core": "3 ex10-39+, 3 ex10-18+, 2 ex10-34",
+   "says": {
+    "meet": "I pull the curtain up. Then I pull it down. In between, I have a sandwich. I once got it the wrong way round.",
+    "repeat": "I ate the curtain. No. Not really. I had a bite.",
+    "first_win": "It's curtains for me. I've been saving that.",
+    "rematch_win": "Down it comes.",
+    "loss": "And UP she goes!"
+   },
+   "wave": 6,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Theatre Critic Octavius",
+   "look": "m 4 black|classy grey|formal grey|pale|glasses blue|notebook 19",
+   "colour": "purple",
+   "at": "Seat_24",
+   "move": "idle_up",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Two Stars, Good Cushions",
+   "core": "3 ex10-14+, 3 ex10-49+, 2 ex10-31, 2 ex10-55",
+   "says": {
+    "meet": "I'm a critic. I didn't like the door. The mat was predictable. You had a strong entrance, though. A bit too much walking.",
+    "repeat": "I've reviewed my breakfast. It lacked an ending.",
+    "first_win": "A bold work. I hated it. Five stars.",
+    "rematch_win": "The sequel's worse. Four stars.",
+    "loss": "A triumph! I'd say so myself, and I shall, at length."
+   },
+   "wave": 8,
+   "requires": "flag: ex_minis"
+  }
+ ]
+}
